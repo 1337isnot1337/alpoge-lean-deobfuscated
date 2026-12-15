@@ -104,11 +104,11 @@ theorem scaled_single_column_volume_bound {ι κ τ : Type} [Fintype ι] [Fintyp
     (A : ι → κ ⊕ Unit → ℚ) (γ : τ → ℚ) (l : τ → ι) (ρ : ℚ) (B : ℝ) (hA : 0 < determinantValue w A) (hρ : ρ ≠ 0)
     (hγ : ∀ k, w (γ k) ≤ w ρ) (hRhoAux8 : w ρ ≤ B) (hKernelEq : ∀ a, ∑ k, γ k * A (l k) (.inl a) = 0) :
     w (∑ k, γ k * A (l k) (.inr ())) * determinantValue w (fun α => A α ∘ .inl) ≤ archimedeanFactor2 w N * B * determinantValue w A := by
-  have hRhoAux17 : 0 < w ρ := w.pos_iff.2 hρ
+  have hWeightPos12 : 0 < w ρ := w.pos_iff.2 hρ
   have hsum : ∀ x, ∑ k, γ k / ρ * A (l k) x = (∑ k, γ k * A (l k) x) / ρ := fun x => by
     rw [Finset.sum_div]; exact Finset.sum_congr rfl fun k _ => by ring
   have h := hN A (fun _ k => γ k / ρ) l hA
-    (fun _ k => by rw [map_div₀, div_le_one hRhoAux17]; exact hγ k)
+    (fun _ k => by rw [map_div₀, div_le_one hWeightPos12]; exact hγ k)
     (fun _ a => by rw [hsum, hKernelEq a, zero_div])
   rw [Matrix.det_unique, Matrix.of_apply, hsum, map_div₀] at h
   set S := w (∑ k, γ k * A (l k) (.inr ()))
@@ -120,7 +120,7 @@ theorem scaled_single_column_volume_bound {ι κ τ : Type} [Fintype ι] [Fintyp
     have h0 : 0 ≤ S / w ρ * V₁ := by positivity
     nlinarith [mul_neg_of_neg_of_pos (not_le.1 hneg) hA]
   calc S * V₁ = w ρ * (S / w ρ * V₁) := by field_simp
-    _ ≤ w ρ * (archimedeanFactor2 w N * determinantValue w A) := mul_le_mul_of_nonneg_left h hRhoAux17.le
+    _ ≤ w ρ * (archimedeanFactor2 w N * determinantValue w A) := mul_le_mul_of_nonneg_left h hWeightPos12.le
     _ ≤ B * (archimedeanFactor2 w N * determinantValue w A) := mul_le_mul_of_nonneg_right hRhoAux8 (mul_nonneg hs hA.le)
     _ = archimedeanFactor2 w N * B * determinantValue w A := by ring
 
@@ -131,30 +131,30 @@ theorem scaled_alternating_det_volume_bound {ι κ μ : Type} [Fintype ι] [Fint
       (∀ a x, ∑ t, c t * A (l t) (.inl a) * A (r t) x = 0 ∧ ∑ t, c t * A (l t) x * A (r t) (.inl a) = 0) →
       w (Matrix.of fun a b => ∑ t, c t * A (l t) (.inr a) * A (r t) (.inr b)).det *
         determinantValue w (fun α => A α ∘ .inl) ^ 2 ≤ archimedeanFactor2 w N * determinantValue w A ^ 2)
-    (A : ι → κ ⊕ μ → ℚ) (C : Fin n → ℚ) (ignoreExtra hStructure7 : Fin n → ι) (ρ : ℚ) (B : ℝ) (hA : 0 < determinantValue w A) (hρ : ρ ≠ 0)
+    (A : ι → κ ⊕ μ → ℚ) (C : Fin n → ℚ) (leftIndex5 hStructure7 : Fin n → ι) (ρ : ℚ) (B : ℝ) (hA : 0 < determinantValue w A) (hρ : ρ ≠ 0)
     (hC : ∀ k, w (C k) ≤ w ρ) (hRhoAux8 : w ρ ≤ B)
-    (hMemRadical : ∀ a x, ∑ k, (C k * A (ignoreExtra k) (.inl a) * A (hStructure7 k) x - C k * A (hStructure7 k) (.inl a) * A (ignoreExtra k) x) = 0 ∧
-      ∑ k, (C k * A (ignoreExtra k) x * A (hStructure7 k) (.inl a) - C k * A (hStructure7 k) x * A (ignoreExtra k) (.inl a)) = 0) :
-    w (Matrix.of fun a b => ∑ k, (C k * A (ignoreExtra k) (.inr a) * A (hStructure7 k) (.inr b) -
-        C k * A (hStructure7 k) (.inr a) * A (ignoreExtra k) (.inr b))).det * determinantValue w (fun α => A α ∘ .inl) ^ 2 ≤
+    (hCommute38 : ∀ a x, ∑ k, (C k * A (leftIndex5 k) (.inl a) * A (hStructure7 k) x - C k * A (hStructure7 k) (.inl a) * A (leftIndex5 k) x) = 0 ∧
+      ∑ k, (C k * A (leftIndex5 k) x * A (hStructure7 k) (.inl a) - C k * A (hStructure7 k) x * A (leftIndex5 k) (.inl a)) = 0) :
+    w (Matrix.of fun a b => ∑ k, (C k * A (leftIndex5 k) (.inr a) * A (hStructure7 k) (.inr b) -
+        C k * A (hStructure7 k) (.inr a) * A (leftIndex5 k) (.inr b))).det * determinantValue w (fun α => A α ∘ .inl) ^ 2 ≤
       archimedeanFactor2 w N * B ^ Fintype.card μ * determinantValue w A ^ 2 := by
-  have hRhoAux17 : 0 < w ρ := w.pos_iff.2 hρ
+  have hWeightPos12 : 0 < w ρ := w.pos_iff.2 hρ
   set c : Fin n ⊕ Fin n → ℚ := Sum.elim (fun k => C k / ρ) fun k => -(C k / ρ)
-  set l : Fin n ⊕ Fin n → ι := Sum.elim ignoreExtra hStructure7
-  set r : Fin n ⊕ Fin n → ι := Sum.elim hStructure7 ignoreExtra
+  set l : Fin n ⊕ Fin n → ι := Sum.elim leftIndex5 hStructure7
+  set r : Fin n ⊕ Fin n → ι := Sum.elim hStructure7 leftIndex5
   have key : ∀ x y, ∑ t, c t * A (l t) x * A (r t) y =
-      (∑ k, (C k * A (ignoreExtra k) x * A (hStructure7 k) y - C k * A (hStructure7 k) x * A (ignoreExtra k) y)) / ρ := fun x y => by
+      (∑ k, (C k * A (leftIndex5 k) x * A (hStructure7 k) y - C k * A (hStructure7 k) x * A (leftIndex5 k) y)) / ρ := fun x y => by
     simp only [c, l, r, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
     rw [Finset.sum_div, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun k _ => by ring
   have h := hN A c l r hA
     (fun t => by
       rcases t with k | k
-      · simp only [c, Sum.elim_inl]; rw [map_div₀, div_le_one hRhoAux17]; exact hC k
-      · simp only [c, Sum.elim_inr]; rw [map_neg_eq_map, map_div₀, div_le_one hRhoAux17]; exact hC k)
-    (fun a x => ⟨by rw [key, (hMemRadical a x).1, zero_div], by rw [key, (hMemRadical a x).2, zero_div]⟩)
-  set M := Matrix.of fun a b => ∑ k, (C k * A (ignoreExtra k) (.inr a) * A (hStructure7 k) (.inr b) -
-    C k * A (hStructure7 k) (.inr a) * A (ignoreExtra k) (.inr b))
+      · simp only [c, Sum.elim_inl]; rw [map_div₀, div_le_one hWeightPos12]; exact hC k
+      · simp only [c, Sum.elim_inr]; rw [map_neg_eq_map, map_div₀, div_le_one hWeightPos12]; exact hC k)
+    (fun a x => ⟨by rw [key, (hCommute38 a x).1, zero_div], by rw [key, (hCommute38 a x).2, zero_div]⟩)
+  set M := Matrix.of fun a b => ∑ k, (C k * A (leftIndex5 k) (.inr a) * A (hStructure7 k) (.inr b) -
+    C k * A (hStructure7 k) (.inr a) * A (leftIndex5 k) (.inr b))
   have hM : (Matrix.of fun a b => ∑ t, c t * A (l t) (.inr a) * A (r t) (.inr b)) = ρ⁻¹ • M := by
     ext a b; simp only [Matrix.of_apply, key, Matrix.smul_apply, smul_eq_mul, M]; ring
   rw [hM, Matrix.det_smul, map_mul, map_pow, map_inv₀] at h
@@ -162,7 +162,7 @@ theorem scaled_alternating_det_volume_bound {ι κ μ : Type} [Fintype ι] [Fint
   set V₁ := determinantValue w (fun α => A α ∘ .inl)
   have hV₁ : 0 ≤ V₁ ^ 2 := sq_nonneg _
   have hS : 0 ≤ S := w.nonneg _
-  have hp : 0 < w ρ ^ Fintype.card μ := pow_pos hRhoAux17 _
+  have hp : 0 < w ρ ^ Fintype.card μ := pow_pos hWeightPos12 _
   have hs : 0 ≤ archimedeanFactor2 w N := by
     by_contra hneg
     have h0 : 0 ≤ (w ρ)⁻¹ ^ Fintype.card μ * S * V₁ ^ 2 := by positivity
@@ -171,7 +171,7 @@ theorem scaled_alternating_det_volume_bound {ι κ μ : Type} [Fintype ι] [Fint
         rw [inv_pow]; field_simp
     _ ≤ w ρ ^ Fintype.card μ * (archimedeanFactor2 w N * determinantValue w A ^ 2) := mul_le_mul_of_nonneg_left h hp.le
     _ ≤ B ^ Fintype.card μ * (archimedeanFactor2 w N * determinantValue w A ^ 2) :=
-        mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hRhoAux17.le hRhoAux8 _) (mul_nonneg hs (pow_pos hA 2).le)
+        mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hWeightPos12.le hRhoAux8 _) (mul_nonneg hs (pow_pos hA 2).le)
     _ = archimedeanFactor2 w N * B ^ Fintype.card μ * determinantValue w A ^ 2 := by ring
 
 end Preliminaries
@@ -214,39 +214,39 @@ namespace ArithmeticCore.V.AbcCriteria.stages2
 open Module StatementData Filter ArithmeticCore.V.AbcCriteria.Assumptions2 ComputableBound
 
 theorem contact_approximation_reduction_holds : ContactApproximationReduction := by
-  intro values slot_optional_label_card_le limitData productFormula forms2 exists_stage_bound bracket 𝒮 X Φ n r c r' f₀ g₀ b v t μ 𝒯 hΦ hb hWitness ht hSpan
-    hinv hKernelEq hlast hMemRadical hDetAux4 hTSpec11 hUpper
+  intro values hSlotCard hLimitData hProductFormula hForms hStageBound bracket 𝒮 X Φ n r c r' f₀ g₀ b v t μ 𝒯 hΦ hb hWitness ht hSpan
+    hinv hKernelEq hlast hCommute38 hDetAlg2 hVanish69 hUpper
   classical
-  obtain ⟨hq, -, -, hNonzero, -, -, -, hDetValNe⟩ := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
-  obtain ⟨hLabelBound, hnon, -⟩ := slot_optional_label_card_le
+  obtain ⟨hq, -, -, hPairingNe, -, -, -, hValuesAux⟩ := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
+  obtain ⟨hCard, hnon, -⟩ := hSlotCard
   have hb₁ : GridBoundary X fun x : Fin r ⊕ Fin c => b (.inl x) :=
     ⟨fun _ => hb.1 _, hb.2.comp Sum.inl Sum.inl_injective⟩
   have hu : GridBoundary X fun a : Fin r => b (.inl (.inl a)) :=
     ⟨fun _ => hb.1 _, hb.2.comp (fun a : Fin r => Sum.inl (Sum.inl a)) (Sum.inl_injective.comp Sum.inl_injective)⟩
-  obtain ⟨hV, hProductLimit⟩ := limitData 𝒮 X Φ _ b r' v hΦ hb hWitness hSpan
-  obtain ⟨hV₁, hLimitFull⟩ := limitData 𝒮 X Φ _ (fun x : Fin r ⊕ Fin c => b (.inl x)) (r + c)
+  obtain ⟨hV, hLimit⟩ := hLimitData 𝒮 X Φ _ b r' v hΦ hb hWitness hSpan
+  obtain ⟨hV₁, hLimitFull⟩ := hLimitData 𝒮 X Φ _ (fun x : Fin r ⊕ Fin c => b (.inl x)) (r + c)
     (fun j => b (.inl (finSumFinEquiv.symm j))) hΦ hb₁
     ⟨fun _ => hb₁.1 _, hb₁.2.comp _ finSumFinEquiv.symm.injective⟩
     (congrArg (Submodule.span X.K) (finSumFinEquiv.symm.surjective.range_comp _).symm)
-  obtain ⟨hVAux3, hLimitLeft2⟩ := limitData 𝒮 X Φ _ (fun a : Fin r => b (.inl (.inl a))) r
+  obtain ⟨hVLeft, hLimitLeft2⟩ := hLimitData 𝒮 X Φ _ (fun a : Fin r => b (.inl (.inl a))) r
     (fun a => b (.inl (.inl a))) hΦ hu hu rfl
-  obtain ⟨N₁, hN₁⟩ := forms2 Φ (Fin r ⊕ Fin c) Unit (Fin n)
-  obtain ⟨N₂, hN₂⟩ := exists_stage_bound Φ (Fin r) (Fin c) (Fin n ⊕ Fin n)
-  have hAgree : ∀ p ∈ 𝒯, ∀ z ∈ Submodule.span X.K (Set.range b), logDerivPairing p.1 p.2 z = logDerivPairing f₀ g₀ z :=
-    fun p hp _ hz => log_deriv_pairing_eq_on_span (hTSpec11 p hp).1 hz
+  obtain ⟨N₁, hN₁⟩ := hForms Φ (Fin r ⊕ Fin c) Unit (Fin n)
+  obtain ⟨N₂, hN₂⟩ := hStageBound Φ (Fin r) (Fin c) (Fin n ⊕ Fin n)
+  have hPairingEqOnSpan : ∀ p ∈ 𝒯, ∀ z ∈ Submodule.span X.K (Set.range b), logDerivPairing p.1 p.2 z = logDerivPairing f₀ g₀ z :=
+    fun p hp _ hz => log_deriv_pairing_eq_on_span (hVanish69 p hp).1 hz
   have hmem : ∀ x y : Fin r ⊕ Fin c, ⁅b (.inl x), b (.inl y)⁆ ∈ Submodule.span X.K (Set.range b) := fun x y =>
     hinv _ (Submodule.subset_span ⟨_, rfl⟩) _ (Submodule.subset_span ⟨_, rfl⟩)
-  have hVanishLeft : ∀ p ∈ 𝒯, ∀ x, logDerivPairing p.1 p.2 (b (.inl x)) = 0 := fun p hp x => ((hTSpec11 p hp).1 _).trans (hKernelEq x)
-  have hLin2 : ∀ p ∈ 𝒯, ∀ z, ∑ k, t * X.ι (p.2 k) * X.ι (b z (p.1 k) / p.1 k) =
+  have hPairingInlZero : ∀ p ∈ 𝒯, ∀ x, logDerivPairing p.1 p.2 (b (.inl x)) = 0 := fun p hp x => ((hVanish69 p hp).1 _).trans (hKernelEq x)
+  have hSumIdentity : ∀ p ∈ 𝒯, ∀ z, ∑ k, t * X.ι (p.2 k) * X.ι (b z (p.1 k) / p.1 k) =
       t * X.ι (logDerivPairing f₀ g₀ (b z)) := by
     intro p hp z
-    rw [← (hTSpec11 p hp).1 z, logDerivPairing, map_sum, Finset.mul_sum]
+    rw [← (hVanish69 p hp).1 z, logDerivPairing, map_sum, Finset.mul_sum]
     exact Finset.sum_congr rfl fun k _ => by rw [map_mul]; ring
   obtain ⟨C, hC⟩ : ∃ C : (Fin n → X.K) × (Fin n → X.K) → Fin n → (Fin n → Fin 3) → Fin n → 𝒮.𝔸.L,
       C = fun p l χ k => t * X.ι (p.2 l * logDerivCoefficient (fun k => p.2 k / p.2 l) χ k) := ⟨_, rfl⟩
   obtain ⟨φ, hφ⟩ : ∃ φ : (Fin n → X.K) × (Fin n → X.K) → Fin n → (Fin n → Fin 3) → Fin n → X.K,
       φ = fun p l χ k => logDerivArgument p.1 (fun k => p.2 k / p.2 l) χ k := ⟨_, rfl⟩
-  have hMulAux10 : ∀ p ∈ 𝒯, ∀ (l : Fin n) (χ : Fin n → Fin 3), p.2 l ≠ 0 →
+  have hChiCases : ∀ p ∈ 𝒯, ∀ (l : Fin n) (χ : Fin n → Fin 3), p.2 l ≠ 0 →
       (∀ k, χ k = 0 → p.2 k / p.2 l = 0) → (∀ k, χ k = 1 → p.2 k / p.2 l ≠ 0) →
       (∀ k, χ k ≠ 0 → χ k ≠ 1 → 1 + p.2 k / p.2 l ≠ 0) → ∀ x y : Fin r ⊕ Fin c,
       ∑ k, (C p l χ k * X.ι (b (.inl x) (p.1 k) / p.1 k) * X.ι (b (.inl y) (φ p l χ k) / φ p l χ k) -
@@ -254,27 +254,27 @@ theorem contact_approximation_reduction_holds : ContactApproximationReduction :=
         t * X.ι (logDerivPairing f₀ g₀ ⁅b (.inl x), b (.inl y)⁆) := by
     intro p hp l χ hl h0 h1 h2 x y
     subst hC hφ
-    rw [← hAgree p hp _ (hmem x y), log_deriv_pairing_lie_bracket bracket p.1 p.2 _ _ hl
+    rw [← hPairingEqOnSpan p hp _ (hmem x y), log_deriv_pairing_lie_bracket bracket p.1 p.2 _ _ hl
       (fun k D => deriv_eq_coeff_mul_log_deriv p.1 (fun k => p.2 k / p.2 l) χ k (h0 k) (h1 k) (h2 k) D) _ _
-      (hVanishLeft p hp x) (hVanishLeft p hp y), map_sum, Finset.mul_sum]
+      (hPairingInlZero p hp x) (hPairingInlZero p hp y), map_sum, Finset.mul_sum]
     exact Finset.sum_congr rfl fun k _ => by simp only [map_mul, map_sub]; ring
-  obtain ⟨growthProp, hMatrixSpec6⟩ : ∃ growthProp : Matrix (Fin c) (Fin c) 𝒮.𝔸.L,
-      growthProp = Matrix.of fun a a' => t * X.ι (logDerivPairing f₀ g₀ ⁅b (.inl (.inr a)), b (.inl (.inr a'))⁆) := ⟨_, rfl⟩
-  have hML : growthProp.det =
+  obtain ⟨coeffMatrix, hMatrixSpec6⟩ : ∃ coeffMatrix : Matrix (Fin c) (Fin c) 𝒮.𝔸.L,
+      coeffMatrix = Matrix.of fun a a' => t * X.ι (logDerivPairing f₀ g₀ ⁅b (.inl (.inr a)), b (.inl (.inr a'))⁆) := ⟨_, rfl⟩
+  have hML : coeffMatrix.det =
       t ^ c * X.ι (Matrix.of fun a a' => logDerivPairing f₀ g₀ ⁅b (.inl (.inr a)), b (.inl (.inr a'))⁆).det := by
-    have h : growthProp = t • X.ι.mapMatrix (Matrix.of fun a a' => logDerivPairing f₀ g₀ ⁅b (.inl (.inr a)), b (.inl (.inr a'))⁆) := by
+    have h : coeffMatrix = t • X.ι.mapMatrix (Matrix.of fun a a' => logDerivPairing f₀ g₀ ⁅b (.inl (.inr a)), b (.inl (.inr a'))⁆) := by
       ext a a'; simp [hMatrixSpec6]
     rw [h, Matrix.det_smul, Fintype.card_fin, RingHom.map_det]
-  have hCastNonneg2 : ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i 0 = 0 := (hq 0).mono fun i h => by simpa using h
+  have hValZero : ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i 0 = 0 := (hq 0).mono fun i h => by simpa using h
   have hEventuallyValNe : ∀ᶠ i in 𝒮.U, ∀ p ∈ 𝒯, ∀ k, t * X.ι (p.2 k) ≠ 0 → 𝒮.𝔸.val i (t * X.ι (p.2 k)) ≠ 0 :=
     (eventually_all_finset 𝒯).2 fun p _ => eventually_all.2 fun k => by
       by_cases h0 : t * X.ι (p.2 k) = 0
       · exact Eventually.of_forall fun i h => (h h0).elim
-      · exact (hNonzero _ h0).mono fun i hi _ => hi
+      · exact (hPairingNe _ h0).mono fun i hi _ => hi
   have projSplit : ∀ᶠ i in 𝒮.U, ∀ p ∈ 𝒯, ∀ z, 𝒮.𝔸.val i (∑ k, t * X.ι (p.2 k) * X.ι (b z (p.1 k) / p.1 k)) =
       ∑ k, 𝒮.𝔸.val i (t * X.ι (p.2 k)) * 𝒮.𝔸.val i (X.ι (b z (p.1 k) / p.1 k)) :=
     (eventually_all_finset 𝒯).2 fun p _ => eventually_all.2 fun z => eventually_val_sum_mul 𝒮 values _ _
-  have hMulEq3 : ∀ᶠ i in 𝒮.U, ∀ p ∈ 𝒯, ∀ k l, 𝒮.𝔸.val i (t * X.ι (p.2 l) * X.ι (p.2 k / p.2 l)) =
+  have hValRatio : ∀ᶠ i in 𝒮.U, ∀ p ∈ 𝒯, ∀ k l, 𝒮.𝔸.val i (t * X.ι (p.2 l) * X.ι (p.2 k / p.2 l)) =
       𝒮.𝔸.val i (t * X.ι (p.2 l)) * 𝒮.𝔸.val i (X.ι (p.2 k / p.2 l)) :=
     (eventually_all_finset 𝒯).2 fun p _ => eventually_all.2 fun k => eventually_all.2 fun l => 𝒮.𝔸.val_mul _ _
   have hEventuallyValOneAdd : ∀ᶠ i in 𝒮.U, ∀ p ∈ 𝒯, ∀ k l,
@@ -294,8 +294,8 @@ theorem contact_approximation_reduction_holds : ContactApproximationReduction :=
           𝒮.𝔸.val i (X.ι (b (.inl y) (p.1 k) / p.1 k))) :=
     (eventually_all_finset 𝒯).2 fun p _ => eventually_all.2 fun l => eventually_all.2 fun χ =>
       eventually_all.2 fun x => eventually_all.2 fun y => eventually_val_sum_sub_triple_products 𝒮 values _ _ _ _ _
-  have hEventuallyValDet : ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i growthProp.det = (growthProp.map (𝒮.𝔸.val i)).det := hDetValNe (Fin c) growthProp
-  have LocalLogApproximationAndSeparation : ∀ᶠ i in 𝒮.U, ∀ w,
+  have hEventuallyValDet : ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i coeffMatrix.det = (coeffMatrix.map (𝒮.𝔸.val i)).det := hValuesAux (Fin c) coeffMatrix
+  have hValBound : ∀ᶠ i in 𝒮.U, ∀ w,
       placeNorm w (𝒮.𝔸.val i (t * X.ι (logDerivPairing f₀ g₀ (b (.inr ()))))) *
           determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w) ≤
         archimedeanFactor2 (stageFactor w) N₁ * bound 𝒮 μ i w ^ 1 * determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X b) i w) ∧
@@ -304,38 +304,38 @@ theorem contact_approximation_reduction_holds : ContactApproximationReduction :=
           determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun a : Fin r => b (.inl (.inl a))) i w) ^ 2 ≤
         archimedeanFactor2 (stageFactor w) N₂ * bound 𝒮 μ i w ^ c *
           determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w) ^ 2 := by
-    filter_upwards [hUpper, hCastNonneg2, hEventuallyValNe, projSplit, hMulEq3, hEventuallyValOneAdd, hEventuallyValAdd, hEventuallyValRelation, hEventuallyValDet, hV, hV₁] with
-      i hs e0 hValNe7 hValEq22 hEventually18 hValOneAdd hAddMem2 hValRelation hDetEventually2 hNormLe hStageData3
+    filter_upwards [hUpper, hValZero, hEventuallyValNe, projSplit, hValRatio, hEventuallyValOneAdd, hEventuallyValAdd, hEventuallyValRelation, hEventuallyValDet, hV, hV₁] with
+      i hs e0 hValNe7 hValEq22 hEventually18 hValOneAdd hAddMem2 hValRelation hDetEventually2 hRange35 hStageData3
     intro w
-    obtain ⟨p, hp, hAux3⟩ := hs w
+    obtain ⟨p, hp, hWitness2⟩ := hs w
     obtain ⟨k₀, hk₀⟩ : ∃ k, p.2 k ≠ 0 := by
       by_contra hcon; push_neg at hcon
-      apply hlast; rw [← (hTSpec11 p hp).1]; simp [logDerivPairing, hcon]
+      apply hlast; rw [← (hVanish69 p hp).1]; simp [logDerivPairing, hcon]
     obtain ⟨l, -, hl⟩ := Finset.exists_max_image Finset.univ
       (fun k => stageFactor w (𝒮.𝔸.val i (t * X.ι (p.2 k)))) ⟨k₀, Finset.mem_univ _⟩
     have hle : ∀ k, stageFactor w (𝒮.𝔸.val i (t * X.ι (p.2 k))) ≤ stageFactor w (𝒮.𝔸.val i (t * X.ι (p.2 l))) :=
       fun k => hl k (Finset.mem_univ _)
-    have hRhoPos2 : 0 < stageFactor w (𝒮.𝔸.val i (t * X.ι (p.2 l))) :=
+    have hStagePos : 0 < stageFactor w (𝒮.𝔸.val i (t * X.ι (p.2 l))) :=
       lt_of_lt_of_le ((stageFactor w).pos_iff.2 (hValNe7 p hp k₀ (mul_ne_zero ht ((map_ne_zero _).2 hk₀)))) (hle k₀)
-    have hρ : 𝒮.𝔸.val i (t * X.ι (p.2 l)) ≠ 0 := (stageFactor w).pos_iff.1 hRhoPos2
-    have hCoordNe4 : p.2 l ≠ 0 := by
+    have hρ : 𝒮.𝔸.val i (t * X.ι (p.2 l)) ≠ 0 := (stageFactor w).pos_iff.1 hStagePos
+    have hPlNe : p.2 l ≠ 0 := by
       intro h0; apply hρ; rw [h0, map_zero, mul_zero, e0]
-    have hRhoAux8 : stageFactor w (𝒮.𝔸.val i (t * X.ι (p.2 l))) ≤ bound 𝒮 μ i w := by rw [hLabelBound]; exact (hAux3 l).2.2
-    have hA : ∀ z, ∑ k, 𝒮.𝔸.val i (t * X.ι (p.2 k)) * importedIteratedJumpAckermannBound X Φ (logDerivFamily X b) i w ⟨p.1 k, (hAux3 k).1⟩ z =
+    have hRhoAux8 : stageFactor w (𝒮.𝔸.val i (t * X.ι (p.2 l))) ≤ bound 𝒮 μ i w := by rw [hCard]; exact (hWitness2 l).2.2
+    have hA : ∀ z, ∑ k, 𝒮.𝔸.val i (t * X.ι (p.2 k)) * importedIteratedJumpAckermannBound X Φ (logDerivFamily X b) i w ⟨p.1 k, (hWitness2 k).1⟩ z =
         𝒮.𝔸.val i (t * X.ι (logDerivPairing f₀ g₀ (b z))) := fun z => by
-      rw [← hLin2 p hp z, hValEq22 p hp z]
-      exact Finset.sum_congr rfl fun k _ => by simp only [admissible_row_eq_val_log_deriv 𝒮 X Φ b i w (hAux3 k).1 (hAux3 k).2.1]
+      rw [← hSumIdentity p hp z, hValEq22 p hp z]
+      exact Finset.sum_congr rfl fun k _ => by simp only [admissible_row_eq_val_log_deriv 𝒮 X Φ b i w (hWitness2 k).1 (hWitness2 k).2.1]
     refine ⟨?_, ?_⟩
     ·
       have h := scaled_single_column_volume_bound (stageFactor w) N₁ (hN₁ ℚ (stageFactor w)) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X b) i w)
-        (fun k => 𝒮.𝔸.val i (t * X.ι (p.2 k))) (fun k => ⟨p.1 k, (hAux3 k).1⟩) _ _ (hNormLe.1 w) hρ hle hRhoAux8
+        (fun k => 𝒮.𝔸.val i (t * X.ι (p.2 k))) (fun k => ⟨p.1 k, (hWitness2 k).1⟩) _ _ (hRange35.1 w) hρ hle hRhoAux8
         (fun a => (hA (.inl a)).trans (by rw [hKernelEq a, map_zero, mul_zero, e0]))
-      rw [hA, hLabelBound] at h
+      rw [hA, hCard] at h
       rw [pow_one]; exact h
     ·
       obtain ⟨χ, hχ⟩ : ∃ χ : Fin n → Fin 3, χ = fun k =>
           if p.2 k / p.2 l = 0 then 0 else if X.admissibleTermAssignment i w (p.2 k / p.2 l) then 1 else 2 := ⟨_, rfl⟩
-      have hCases : ∀ k, (χ k = 0 ∧ p.2 k / p.2 l = 0) ∨
+      have hRatioCases : ∀ k, (χ k = 0 ∧ p.2 k / p.2 l = 0) ∨
           (χ k = 1 ∧ p.2 k / p.2 l ≠ 0 ∧ X.admissibleTermAssignment i w (p.2 k / p.2 l)) ∨
           (χ k = 2 ∧ p.2 k / p.2 l ≠ 0 ∧ ¬ X.admissibleTermAssignment i w (p.2 k / p.2 l)) := by
         intro k; subst hχ
@@ -345,10 +345,10 @@ theorem contact_approximation_reduction_holds : ContactApproximationReduction :=
           · exact Or.inr (Or.inl ⟨by simp only [if_neg h0, if_pos h1], h0, h1⟩)
           · exact Or.inr (Or.inr ⟨by simp only [if_neg h0, if_neg h1], h0, h1⟩)
       have ex := fun k => log_deriv_choice_cases p.1 (fun k => p.2 k / p.2 l) χ k
-      have hOneLeK : ∀ k, C p l χ k = t * X.ι (p.2 l * logDerivCoefficient (fun k => p.2 k / p.2 l) χ k) :=
+      have hCEq : ∀ k, C p l χ k = t * X.ι (p.2 l * logDerivCoefficient (fun k => p.2 k / p.2 l) χ k) :=
         fun k => by rw [hC]
-      have hMapEq41 : ∀ k, φ p l χ k = logDerivArgument p.1 (fun k => p.2 k / p.2 l) χ k := fun k => by rw [hφ]
-      have hcBound3 : ∀ k, ¬ X.admissibleTermAssignment i w (p.2 k / p.2 l) →
+      have hPhiEq : ∀ k, φ p l χ k = logDerivArgument p.1 (fun k => p.2 k / p.2 l) χ k := fun k => by rw [hφ]
+      have hNonAdmCase : ∀ k, ¬ X.admissibleTermAssignment i w (p.2 k / p.2 l) →
           (∃ q, w = some q) ∧ 1 + p.2 k / p.2 l ∈ Φ ∧ X.admissibleTermAssignment i w (1 + p.2 k / p.2 l) ∧
             1 + p.2 k / p.2 l ≠ 0 := by
         intro k hna
@@ -356,100 +356,100 @@ theorem contact_approximation_reduction_holds : ContactApproximationReduction :=
         obtain ⟨q, hwq, _, hne1⟩ := hna
         subst hwq
         have hmul := hEventually18 p hp k l
-        rw [mul_assoc, ← map_mul, mul_div_cancel₀ _ hCoordNe4] at hmul
+        rw [mul_assoc, ← map_mul, mul_div_cancel₀ _ hPlNe] at hmul
         have hg1 : stageFactor (some q) (𝒮.𝔸.val i (X.ι (p.2 k / p.2 l))) ≤ 1 := by
           have h := hle k
           rw [hmul, map_mul] at h
-          exact (mul_le_iff_le_one_right hRhoPos2).1 h
+          exact (mul_le_iff_le_one_right hStagePos).1 h
         have hlt : stageFactor (some q) (𝒮.𝔸.val i (X.ι (p.2 k / p.2 l))) < 1 :=
-          lt_of_le_of_ne hg1 (by rw [hLabelBound]; exact hne1)
+          lt_of_le_of_ne hg1 (by rw [hCard]; exact hne1)
         have h1 : stageFactor (some q) (𝒮.𝔸.val i (X.ι (1 + p.2 k / p.2 l))) = 1 := by
           rw [map_add, map_one, hValOneAdd p hp k l]; exact abs_one_add_eq_one_of_lt_one2 (hnon q) hlt
-        have hNeZero : 1 + p.2 k / p.2 l ≠ 0 := by
+        have hOneAddNe : 1 + p.2 k / p.2 l ≠ 0 := by
           intro h0; rw [h0, map_zero, e0, map_zero] at h1; exact zero_ne_one h1
-        refine ⟨⟨q, rfl⟩, ((hTSpec11 p hp).2 k l).2.resolve_left hNeZero, ?_, hNeZero⟩
+        refine ⟨⟨q, rfl⟩, ((hVanish69 p hp).2 k l).2.resolve_left hOneAddNe, ?_, hOneAddNe⟩
         intro q' hq' _
         cases hq'
-        rw [← hLabelBound]; exact h1
+        rw [← hCard]; exact h1
       have h0 : ∀ k, χ k = 0 → p.2 k / p.2 l = 0 := fun k h => by
-        rcases hCases k with ⟨_, hg⟩ | ⟨h', -⟩ | ⟨h', -⟩
+        rcases hRatioCases k with ⟨_, hg⟩ | ⟨h', -⟩ | ⟨h', -⟩
         · exact hg
         · exact absurd (h.symm.trans h') (by decide)
         · exact absurd (h.symm.trans h') (by decide)
       have h1 : ∀ k, χ k = 1 → p.2 k / p.2 l ≠ 0 := fun k h => by
-        rcases hCases k with ⟨h', -⟩ | ⟨_, hg, -⟩ | ⟨h', -⟩
+        rcases hRatioCases k with ⟨h', -⟩ | ⟨_, hg, -⟩ | ⟨h', -⟩
         · exact absurd (h.symm.trans h') (by decide)
         · exact hg
         · exact absurd (h.symm.trans h') (by decide)
       have h2 : ∀ k, χ k ≠ 0 → χ k ≠ 1 → 1 + p.2 k / p.2 l ≠ 0 := fun k c0 c1 => by
-        rcases hCases k with ⟨h', -⟩ | ⟨h', -⟩ | ⟨_, hg, hna⟩
+        rcases hRatioCases k with ⟨h', -⟩ | ⟨h', -⟩ | ⟨_, hg, hna⟩
         · exact absurd h' c0
         · exact absurd h' c1
-        · exact (hcBound3 k hna).2.2.2
+        · exact (hNonAdmCase k hna).2.2.2
       have hφ' : ∀ k, φ p l χ k ∈ Φ ∧ X.admissibleTermAssignment i w (φ p l χ k) := by
-        intro k; rw [hMapEq41 k]
-        rcases hCases k with ⟨h, -⟩ | ⟨h, hg, ha⟩ | ⟨h, hg, hna⟩
-        · rw [((ex k).1 h).2]; exact ⟨(hAux3 k).1, (hAux3 k).2.1⟩
-        · rw [((ex k).2.1 h).2]; exact ⟨((hTSpec11 p hp).2 k l).1.resolve_left hg, ha⟩
-        · rw [((ex k).2.2 h).2]; exact ⟨(hcBound3 k hna).2.1, (hcBound3 k hna).2.2.1⟩
-      have hUpperBound3 : ∀ k, stageFactor w (𝒮.𝔸.val i (C p l χ k)) ≤ stageFactor w (𝒮.𝔸.val i (t * X.ι (p.2 l))) := by
-        intro k; rw [hOneLeK k]
-        rcases hCases k with ⟨h, -⟩ | ⟨h, -, -⟩ | ⟨h, hg, hna⟩
-        · simp only [((ex k).1 h).1, mul_zero, map_zero, e0]; exact hRhoPos2.le
-        · simp only [((ex k).2.1 h).1]; rw [mul_div_cancel₀ _ hCoordNe4]; exact hle k
-        · obtain ⟨⟨q, hq⟩, -⟩ := hcBound3 k hna
+        intro k; rw [hPhiEq k]
+        rcases hRatioCases k with ⟨h, -⟩ | ⟨h, hg, ha⟩ | ⟨h, hg, hna⟩
+        · rw [((ex k).1 h).2]; exact ⟨(hWitness2 k).1, (hWitness2 k).2.1⟩
+        · rw [((ex k).2.1 h).2]; exact ⟨((hVanish69 p hp).2 k l).1.resolve_left hg, ha⟩
+        · rw [((ex k).2.2 h).2]; exact ⟨(hNonAdmCase k hna).2.1, (hNonAdmCase k hna).2.2.1⟩
+      have hStageLe : ∀ k, stageFactor w (𝒮.𝔸.val i (C p l χ k)) ≤ stageFactor w (𝒮.𝔸.val i (t * X.ι (p.2 l))) := by
+        intro k; rw [hCEq k]
+        rcases hRatioCases k with ⟨h, -⟩ | ⟨h, -, -⟩ | ⟨h, hg, hna⟩
+        · simp only [((ex k).1 h).1, mul_zero, map_zero, e0]; exact hStagePos.le
+        · simp only [((ex k).2.1 h).1]; rw [mul_div_cancel₀ _ hPlNe]; exact hle k
+        · obtain ⟨⟨q, hq⟩, -⟩ := hNonAdmCase k hna
           simp only [((ex k).2.2 h).1]
-          rw [mul_add, mul_one, mul_div_cancel₀ _ hCoordNe4, map_add, mul_add, hAddMem2 p hp k l]
+          rw [mul_add, mul_one, mul_div_cancel₀ _ hPlNe, map_add, mul_add, hAddMem2 p hp k l]
           subst hq
           exact ((hnon q) _ _).trans (max_le le_rfl (hle k))
       have hB : ∀ x y : Fin r ⊕ Fin c, ∑ k, (𝒮.𝔸.val i (C p l χ k) *
-            importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hAux3 k).1⟩ x *
+            importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hWitness2 k).1⟩ x *
             importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨φ p l χ k, (hφ' k).1⟩ y -
           𝒮.𝔸.val i (C p l χ k) *
             importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨φ p l χ k, (hφ' k).1⟩ x *
-            importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hAux3 k).1⟩ y) =
+            importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hWitness2 k).1⟩ y) =
           𝒮.𝔸.val i (t * X.ι (logDerivPairing f₀ g₀ ⁅b (.inl x), b (.inl y)⁆)) := fun x y => by
-        rw [← hMulAux10 p hp l χ hCoordNe4 h0 h1 h2 x y, hValRelation p hp l χ x y]
+        rw [← hChiCases p hp l χ hPlNe h0 h1 h2 x y, hValRelation p hp l χ x y]
         exact Finset.sum_congr rfl fun k _ => by
-          simp only [admissible_row_eq_val_log_deriv 𝒮 X Φ _ i w (hAux3 k).1 (hAux3 k).2.1, admissible_row_eq_val_log_deriv 𝒮 X Φ _ i w (hφ' k).1 (hφ' k).2]
+          simp only [admissible_row_eq_val_log_deriv 𝒮 X Φ _ i w (hWitness2 k).1 (hWitness2 k).2.1, admissible_row_eq_val_log_deriv 𝒮 X Φ _ i w (hφ' k).1 (hφ' k).2]
       have h := scaled_alternating_det_volume_bound (stageFactor w) N₂ (hN₂ ℚ (stageFactor w))
         (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w)
-        (fun k => 𝒮.𝔸.val i (C p l χ k)) (fun k => ⟨p.1 k, (hAux3 k).1⟩) (fun k => ⟨φ p l χ k, (hφ' k).1⟩)
-        _ _ (hStageData3.1 w) hρ hUpperBound3 hRhoAux8
-        (fun a x => ⟨(hB (.inl a) x).trans (by rw [hMemRadical a x, map_zero, mul_zero, e0]),
-          (hB x (.inl a)).trans (by rw [← lie_skew, log_deriv_pairing_neg, hMemRadical a x, neg_zero, map_zero, mul_zero, e0])⟩)
-      have hDet4 : (Matrix.of fun a a' : Fin c => ∑ k, (𝒮.𝔸.val i (C p l χ k) *
-            importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hAux3 k).1⟩ (.inr a) *
+        (fun k => 𝒮.𝔸.val i (C p l χ k)) (fun k => ⟨p.1 k, (hWitness2 k).1⟩) (fun k => ⟨φ p l χ k, (hφ' k).1⟩)
+        _ _ (hStageData3.1 w) hρ hStageLe hRhoAux8
+        (fun a x => ⟨(hB (.inl a) x).trans (by rw [hCommute38 a x, map_zero, mul_zero, e0]),
+          (hB x (.inl a)).trans (by rw [← lie_skew, log_deriv_pairing_neg, hCommute38 a x, neg_zero, map_zero, mul_zero, e0])⟩)
+      have hMatrixEq : (Matrix.of fun a a' : Fin c => ∑ k, (𝒮.𝔸.val i (C p l χ k) *
+            importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hWitness2 k).1⟩ (.inr a) *
             importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨φ p l χ k, (hφ' k).1⟩ (.inr a') -
           𝒮.𝔸.val i (C p l χ k) *
             importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨φ p l χ k, (hφ' k).1⟩ (.inr a) *
-            importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hAux3 k).1⟩ (.inr a'))).det =
+            importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hWitness2 k).1⟩ (.inr a'))).det =
           𝒮.𝔸.val i
             (t ^ c * X.ι (Matrix.of fun a a' => logDerivPairing f₀ g₀ ⁅b (.inl (.inr a)), b (.inl (.inr a'))⁆).det) := by
         rw [← hML, hDetEventually2]; congr 1; ext a a'
         rw [Matrix.of_apply, hB (.inr a) (.inr a'), hMatrixSpec6]; rfl
-      rw [hDet4, hLabelBound, Fintype.card_fin] at h
+      rw [hMatrixEq, hCard, Fintype.card_fin] at h
       exact h
-  have lin := productFormula 𝒮
+  have lin := hProductFormula 𝒮
     (fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w))
     (fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X b) i w)) _ _ μ N₁ 1
     (t * X.ι (logDerivPairing f₀ g₀ (b (.inr ())))) (mul_ne_zero ht ((map_ne_zero _).2 hlast))
     (by
-      filter_upwards [LocalLogApproximationAndSeparation, hV, hV₁] with i hL hWitness hv₁
-      exact ⟨hv₁.2, hWitness.2, fun w => ⟨hv₁.1 w, hWitness.1 w, (hL w).1⟩⟩) hLimitFull hProductLimit
-  have exists_biadditive_polarization := productFormula 𝒮
+      filter_upwards [hValBound, hV, hV₁] with i hL hWitness hv₁
+      exact ⟨hv₁.2, hWitness.2, fun w => ⟨hv₁.1 w, hWitness.1 w, (hL w).1⟩⟩) hLimitFull hLimit
+  have hProduct := hProductFormula 𝒮
     (fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun a : Fin r => b (.inl (.inl a))) i w) ^ 2)
     (fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w) ^ 2) _ _ μ N₂ c
     (t ^ c * X.ι (Matrix.of fun a a' => logDerivPairing f₀ g₀ ⁅b (.inl (.inr a)), b (.inl (.inr a'))⁆).det)
-    (mul_ne_zero (pow_ne_zero _ ht) ((map_ne_zero _).2 hDetAux4))
+    (mul_ne_zero (pow_ne_zero _ ht) ((map_ne_zero _).2 hDetAlg2))
     (by
-      filter_upwards [LocalLogApproximationAndSeparation, hV₁, hVAux3] with i hL hv₁ hv₀
+      filter_upwards [hValBound, hV₁, hVLeft] with i hL hv₁ hv₀
       refine ⟨hv₀.2.subset fun w hw => ?_, hv₁.2.subset fun w hw => ?_,
         fun w => ⟨pow_pos (hv₀.1 w) 2, pow_pos (hv₁.1 w) 2, (hL w).2⟩⟩
       all_goals (rw [Function.mem_support] at hw ⊢; rw [Real.log_pow] at hw; exact right_ne_zero_of_mul hw))
     ((hLimitLeft2.const_mul 2).congr fun i => (normalized_log_volume_sq_eq_twice 𝒮 X Φ _ i).symm)
     ((hLimitFull.const_mul 2).congr fun i => (normalized_log_volume_sq_eq_twice 𝒮 X Φ _ i).symm)
-  push_cast at lin exists_biadditive_polarization
+  push_cast at lin hProduct
   linarith
 
 end ArithmeticCore.V.AbcCriteria.stages2

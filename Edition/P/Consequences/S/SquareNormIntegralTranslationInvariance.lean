@@ -49,25 +49,25 @@ private lemma measurePreserving_T_zpow_smul (n : ℤ) :
   ext A hA
   rw [Measure.map_apply (measurable_T_zpow_smul n) hA, measurableEmbedding_coe.comap_apply,
     measurableEmbedding_coe.comap_apply]
-  have hLevelSet : ((↑) : ℍ → ℂ) '' ((fun τ : ℍ => T ^ n • τ) ⁻¹' A) =
+  have hImage : ((↑) : ℍ → ℂ) '' ((fun τ : ℍ => T ^ n • τ) ⁻¹' A) =
       (fun z : ℂ => z + n) ⁻¹' (((↑) : ℍ → ℂ) '' A) := by
     ext z
     constructor
     · rintro ⟨τ, hτ, rfl⟩
       exact ⟨T ^ n • τ, hτ, coe_T_zpow_smul_eq τ⟩
     · rintro ⟨σ, hσ, hz⟩
-      have hMapAux4 : 0 < z.im := by
+      have hzImPos : 0 < z.im := by
         have := σ.im_pos
         rw [← coe_im, hz] at this
         simpa using this
-      refine ⟨⟨z, hMapAux4⟩, ?_, rfl⟩
-      show T ^ n • (⟨z, hMapAux4⟩ : ℍ) ∈ A
-      have heq : T ^ n • (⟨z, hMapAux4⟩ : ℍ) = σ := by
+      refine ⟨⟨z, hzImPos⟩, ?_, rfl⟩
+      show T ^ n • (⟨z, hzImPos⟩ : ℍ) ∈ A
+      have heq : T ^ n • (⟨z, hzImPos⟩ : ℍ) = σ := by
         apply UpperHalfPlane.ext
         rw [coe_T_zpow_smul_eq, hz]
       rw [heq]
       exact hσ
-  rw [hLevelSet, measure_preimage_add_right]
+  rw [hImage, measure_preimage_add_right]
 
 private lemma periodic_apply_T_zpow_smul (g : ℍ → ℂ) (hg : ∀ τ : ℍ, g (T • τ) = g τ) (n : ℤ) (τ : ℍ) :
     g (T ^ n • τ) = g τ := by

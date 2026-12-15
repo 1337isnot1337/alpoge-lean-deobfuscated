@@ -46,8 +46,8 @@ theorem card_frame_label_le {d s b : ℕ} (hd : d ≤ b) (hs : s ≤ b) (S : Fin
 
 theorem has_small_quotient_mono2 (hH : ComplexGrowthBoundProperties) {X a b s : ℕ} {K : IntermediateFunctionField s} {f : K} (hX : 2 ≤ X) (h : HasBoundedFractionRepresentation X a f)
     (hab : a ≤ b) : HasBoundedFractionRepresentation X b f := by
-  obtain ⟨y, z, hy, hz, hyPolar, sz, hZero, e⟩ := h
-  exact ⟨y, z, hy, hz, (hH s X a b y y hX).1 hyPolar hab, (hH s X a b z z hX).1 sz hab, hZero, e⟩
+  obtain ⟨y, z, hy, hz, hsy, sz, hSep, e⟩ := h
+  exact ⟨y, z, hy, hz, (hH s X a b y y hX).1 hsy hab, (hH s X a b z z hX).1 sz hab, hSep, e⟩
 
 theorem map_aeval_int6 {R S ι : Type} [CommRing R] [CommRing S] [Algebra ℤ R] [Algebra ℤ S] (f : R →+* S) (v : ι → R)
     (P : MvPolynomial ι ℤ) : f (aeval v P) = aeval (fun i => f (v i)) P := by
@@ -84,7 +84,7 @@ theorem small_relation_or_model_of_bound {G G' : ℕ → ℕ} (hH : ComplexGrowt
     (hD : CoordinateDerivationsExist) (hT : BoundedMinorRelations G) (hR : BoundedPresentationExists G) (hV : FrameValuesSmall G) (hA : StageSlotsSmall G) (hM : ModelConstructionExists)
     (hP : ModelLiftExists) (hQ : GoodSpecializationExists) (hG : ∀ b, iteratedModelBound G b ≤ G' b) : SmallRelationOrModel G' := by
   intro X b s r d F _ _ x₀ S₀ hd hsr h0 h1 hX hdb hs
-  have hsb : s ≤ b := by omega
+  have hsLeB : s ≤ b := by omega
   have σ : Fin d ≃ (F →ₐ[ℚ] ℂ) := (Fintype.equivFinOfCardEq ((AlgHom.card ℚ F ℂ).trans hd)).symm
   obtain ⟨𝔽⟩ := hF X b s r d F x₀ S₀ σ hd hsr (by omega) hX hdb
   haveI : FiniteDimensional (RationalFunctionField4 s) (ThetaField 𝔽.Θ) :=
@@ -99,33 +99,33 @@ theorem small_relation_or_model_of_bound {G G' : ℕ → ℕ} (hH : ComplexGrowt
   rw [addGrowthBound] at e₁ e₂ e₃ e₄ hn
   have house : ∀ n, G b ≤ n → HasComplexGrowthBound X n 𝔽.Θ := fun n h => (hH s X (G b) n 𝔽.Θ 𝔽.Θ hX).1 𝔽.hΘ.1 h
   have values := hV X (G b) b₁ s d _ _ 𝔽 hX (by omega) (by omega) (by omega)
-  obtain ⟨S, root, par, pos, P, hRoot5, hDetAux4, hHouse, hDistBound⟩ := hT X b₂ s (OrbitIndex d) 𝔽.Θ 𝒟
+  obtain ⟨S, root, par, pos, P, hRootSpec, hDetLe, hHouse, hDistBound⟩ := hT X b₂ s (OrbitIndex d) 𝔽.Θ 𝒟
     (frameValue 𝔽.rootOfUnity2 𝔽.conj) hX hs (by omega) (house _ (by omega)) (𝔽.hΘ.2.trans (by omega))
     fun a => has_small_quotient_mono2 hH hX (values a).1 (by omega)
-  let 𝒯 : EliminationTree 𝒟 (frameValue 𝔽.rootOfUnity2 𝔽.conj) X (G b₂) S := ⟨root, par, pos, P, hRoot5, hDetAux4, hHouse, hDistBound⟩
+  let 𝒯 : EliminationTree 𝒟 (frameValue 𝔽.rootOfUnity2 𝔽.conj) X (G b₂) S := ⟨root, par, pos, P, hRootSpec, hDetLe, hHouse, hDistBound⟩
   have family := hA X (G b) (G b₂) b₃ s d _ _ 𝔽 𝒟 S 𝒯 hX (by omega) (by omega) (by omega) (by omega)
     fun i => ⟨fun e => h0 ((σ i).toRingHom.injective (e.trans (map_zero _).symm)),
       fun e => h1 ((σ i).toRingHom.injective (e.trans (map_one _).symm))⟩
   obtain ⟨R⟩ := hR X b₄ s (FrameLabel d s S) 𝔽.Θ 𝒯.frameLabelValue hX (by omega)
-    ((card_frame_label_le hdb hsb S).trans (by omega)) (house _ (by omega)) (𝔽.hΘ.2.trans (by omega))
+    ((card_frame_label_le hdb hsLeB S).trans (by omega)) (house _ (by omega)) (𝔽.hΘ.2.trans (by omega))
     fun φ => has_small_quotient_mono2 hH hX (family φ).2 (by omega)
   by_cases hδ : aeval S₀.leftCoordinateMap R.δ = 0
   · exact .inl ⟨R.δ, R.ne.1, (hS _ X (G b₄) (G' b) R.δ R.δ hX).1 R.small.2.1 (by omega), hδ⟩
-  obtain ⟨𝓜, small, published_result, exists_decomp2⟩ := hM X (G b₂) (G b₄) (G' b) s d 𝔽.Θ 𝒟 𝔽.rootOfUnity2 𝔽.conj S 𝒯 R hX (by omega)
+  obtain ⟨𝓜, small, hModelSpec, hModelBound⟩ := hM X (G b₂) (G b₄) (G' b) s d 𝔽.Θ 𝒟 𝔽.rootOfUnity2 𝔽.conj S 𝒯 R hX (by omega)
     (by omega) fun φ => (family φ).1
   have hfac : (G b + d).factorial ≤ (G b + b).factorial := Nat.factorial_le (by omega)
   obtain ⟨L, _, _, _, σ', ϑ, Γ, point, func, mem, hconj, hprim⟩ := hP X (G b) (G b₄) (G' b) s d F x₀ σ S₀.leftCoordinateMap 𝔽 S
-    𝒯.frameLabelValue R 𝓜 hd (by omega) exists_decomp2 published_result hδ (fun _ => rfl) rfl
+    𝒯.frameLabelValue R 𝓜 hd (by omega) hModelBound hModelSpec hδ (fun _ => rfl) rfl
   obtain ⟨g, A, gen, minor, frames⟩ := hQ X (G b₂) s d (ThetaField 𝔽.Θ) 𝒟 𝔽.rootOfUnity2 𝔽.conj S 𝒯 L Γ
     (𝓜.val Empty.elim S₀.leftCoordinateMap ϑ) func (fun φ => ⟨(family φ).1, mem φ⟩) (lift_root_pow_factorial_eq_one 𝔽) hprim (coord_var_eq_aeval_conjugates 𝔽)
   rw [show (fun i => 𝓜.val Empty.elim S₀.leftCoordinateMap ϑ (conjIndex i)) = fun i => σ' i x₀ from funext hconj] at gen frames
   refine .inr ⟨L, inferInstance, inferInstance, inferInstance, σ', _, ϑ, g, A, S, 𝓜, small, point, gen, minor,
-    fun H hNonzero => ?_⟩
-  obtain ⟨β, π, hfr, hph⟩ := frames H hNonzero
+    fun H hFrameArg => ?_⟩
+  obtain ⟨β, π, hfr, hph⟩ := frames H hFrameArg
   refine ⟨β, π, fun a => ?_, ?_⟩
-  · rw [congrFun (congrFun exists_decomp2.index.1 β) a]
+  · rw [congrFun (congrFun hModelBound.index.1 β) a]
     exact hfr a
-  · rw [congrFun exists_decomp2.index.2 β]
+  · rw [congrFun hModelBound.index.2 β]
     exact hph
 
 theorem eventually_small_relation_or_model : SmallRelationOrModelOfInputs := fun G _ hH hS hF hD hT hR hV hA hM hP hQ =>

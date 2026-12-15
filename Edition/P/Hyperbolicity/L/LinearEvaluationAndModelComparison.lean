@@ -41,13 +41,13 @@ namespace ArithmeticCore.Hyperbolic2.Log2
 open LinearEvaluation
 
 theorem linear_eval_model_comparison_step : RightPointwiseCondition := by
-  intro hCMul _ hT3 hFAux k K _ _ _ _ Y₀ Y n s d g hK hg hlog
+  intro hCMul _ hT hFAux k K _ _ _ _ Y₀ Y n s d g hK hg hLogLt
   have : CharZero k := (algebraMap k ℂ).charZero
-  choose hLocalExists2 b₀ hb₀ hloc using fun b => isSmoothMonomialModel.local hlog b
+  choose hLocalExists2 b₀ hb₀ hloc using fun b => isSmoothMonomialModel.local hLogLt b
   have hS : ProductCompatibility Y₀ Y g d n b₀ := ⟨hK, hg, hLocalExists2, hb₀, hloc⟩
-  obtain ⟨D⟩ := arithmeticData_nonempty hS hT3 hFAux
-  obtain ⟨C₀, G, hG, hGAtX, hC₀⟩ := exists_cone_of_smooth_charts Y hK hLocalExists2
-  have hPeriod : ∀ y ∈ C₀.periodPoints2, y ≠ 0 ∧ ∀ (F : MvPolynomial (Fin (Y.M + 1)) k) (e : ℕ),
+  obtain ⟨D⟩ := arithmeticData_nonempty hS hT hFAux
+  obtain ⟨C₀, G, hG, hGSpec, hC₀⟩ := exists_cone_of_smooth_charts Y hK hLocalExists2
+  have hPointsNonzero : ∀ y ∈ C₀.periodPoints2, y ≠ 0 ∧ ∀ (F : MvPolynomial (Fin (Y.M + 1)) k) (e : ℕ),
       F.IsHomogeneous e → aeval Y.x F = 0 → aeval y F = 0 := fun y hy => (hC₀ y).1 hy
   have hExistsCoeffs3 : ∀ i l, ∃ A : Fin D.S → MvPolynomial (Fin (Y.M + 1)) ℂ, ∀ y ∈ C₀.periodPoints2,
       MvPolynomial.eval y (∑ j, map (algebraMap k ℂ) (D.σ i j) *
@@ -69,7 +69,7 @@ theorem linear_eval_model_comparison_step : RightPointwiseCondition := by
         have := (hA l').mul (D.hBHom l')
         convert this using 1
         omega
-    have := (hPeriod y hy).2 _ _ hH (by rw [map_sub, hAx, sub_self])
+    have := (hPointsNonzero y hy).2 _ _ hH (by rw [map_sub, hAx, sub_self])
     rw [map_sub, sub_eq_zero] at this
     have e1 : (∑ j, map (algebraMap k ℂ) (D.σ i j) * pderiv j (map (algebraMap k ℂ) (D.B l))) =
         map (algebraMap k ℂ) (∑ j, D.σ i j * pderiv j (D.B l)) := by
@@ -88,7 +88,7 @@ theorem linear_eval_model_comparison_step : RightPointwiseCondition := by
       degrees := ⟨fun i l => (D.hSigmaHom i l).map _, fun i a => (D.hThetaHom i a).map _,
         fun a => (D.hUHom a).map _⟩
       eval_pairing_cancels := hExistsCoeffs3
-      fibre := assemble_compatible_cone_data hCMul hS D C₀ G hG hGAtX hC₀ }
+      fibre := assemble_compatible_cone_data hCMul hS D C₀ G hG hGSpec hC₀ }
   refine ⟨C, fun a => (D.ω a).comp (LinearMap.inl K _ _), fun a => D.ω a (0, 1),
     ⟨hC₀, D.σ, D.θ, D.u, fun i l => rfl, fun i a => rfl, fun a => ⟨rfl, (D.hUEval3 a).symm⟩, ?_⟩,
     arithmetic_forms_valuation_condition hS D, ?_⟩
@@ -104,6 +104,6 @@ theorem linear_eval_model_comparison_step : RightPointwiseCondition := by
       simp only [D.hThetaEval3, map_smul, smul_eq_mul]
       rfl
   · rintro y ⟨hy, hB⟩
-    exact exists_homogeneous_coordinate_lift hS D y (hPeriod y hy).2 (hPeriod y hy).1 hB
+    exact exists_homogeneous_coordinate_lift hS D y (hPointsNonzero y hy).2 (hPointsNonzero y hy).1 hB
 
 end ArithmeticCore.Hyperbolic2.Log2

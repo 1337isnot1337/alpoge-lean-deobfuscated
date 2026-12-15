@@ -74,7 +74,7 @@ theorem coordinate_subspace_empty : coordinateSubspace (∅ : Finset (Fin 4)) = 
   · rintro rfl i _
     rfl
 
-theorem exists_embedding_complement (V : Submodule ℂ (Fin 4 → ℂ)) :
+theorem exists_coordinate_complement (V : Submodule ℂ (Fin 4 → ℂ)) :
     ∃ J : Finset (Fin 4), IsCompl (coordinateSubspace J) V := by
   classical
   let S := (Finset.univ : Finset (Finset (Fin 4))).filter fun J => Disjoint (coordinateSubspace J) V

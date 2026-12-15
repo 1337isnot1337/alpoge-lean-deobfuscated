@@ -27,12 +27,12 @@ private theorem mulVec_map_ne_zero {p : ℕ} (g : SL(2, ℤ)) {v : Fin 2 → ZMo
     (g.1.map ((↑) : ℤ → ZMod p)).mulVec v ≠ 0 := by
   intro h
   apply hWitness
-  have hDetAux4 : (g.1.map ((↑) : ℤ → ZMod p)).det = 1 := by
+  have hDetModP : (g.1.map ((↑) : ℤ → ZMod p)).det = 1 := by
     have := (Int.castRingHom (ZMod p)).map_det g.1
     rw [g.2, map_one] at this
     exact this.symm
   calc v = ((g.1.map ((↑) : ℤ → ZMod p)).adjugate * g.1.map ((↑) : ℤ → ZMod p)).mulVec v := by
-        rw [Matrix.adjugate_mul, hDetAux4, one_smul, Matrix.one_mulVec]
+        rw [Matrix.adjugate_mul, hDetModP, one_smul, Matrix.one_mulVec]
     _ = 0 := by rw [← Matrix.mulVec_mulVec, h, Matrix.mulVec_zero]
 
 private noncomputable instance FrickeIndex.slMulAction (p : ℕ) :
@@ -77,8 +77,8 @@ private theorem isIntegral_of_monic_root_coeff_mem (F : Subfield ℂ) {z : ℂ} 
   change q.eval₂ F.subtype z = 0
   rw [← Polynomial.eval_map, hq, hz]
 
-theorem ModularExpansionData.basis_value_mem_field_range (hTranslate2 : orbitPolynomialIntegral) (hJEstimate5 : jIntegralExpansion) (hLocal34 : frickeInvariance)
-    (hComp9 : frickeIntegralExpansion) (hPairs : wpDifferenceUnits) (hIndexJ : jSurjectiveOrbits) (hJRel : latticeJEqJ)
+theorem ModularExpansionData.basis_value_mem_field_range (hOrbitIntegral : orbitPolynomialIntegral) (hPolyInput4 : jIntegralExpansion) (hFrickeInv2 : frickeInvariance)
+    (hFrickeExpansion : frickeIntegralExpansion) (hWpUnits2 : wpDifferenceUnits) (hIndexJ : jSurjectiveOrbits) (hLatticeJ : latticeJEqJ)
     (hF : WeierstrassPFiberDescription) {p : ℕ} [Fact p.Prime] {t : ZMod p} {N A r : ℕ}
     {b : Fin r → ℍ → ℂ} {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}
     {m : Matrix (Fin 2) (Fin 2) (ZMod p) → Fin r → Fin r → cyclotomicIntegers p}
@@ -88,32 +88,32 @@ theorem ModularExpansionData.basis_value_mem_field_range (hTranslate2 : orbitPol
     (hw : ∀ k v, v ≠ 0 → frickeFunction k p v τ ∈ ι.fieldRange) (hL : ModularExpansionData t N A r b β n m R)
     (i : Fin r) : b i τ ∈ ι.fieldRange := by
   classical
-  obtain ⟨T, hTfin, hTSpec12, f, γ, c, hfc, -, -, hfe, hfi, -⟩ := hL.exists_equivariant_family_with_perm_lift
-  have hExp : ∀ a : T ⊕ FrickeIndex p, ∃ β' : ℕ → cyclotomicIntegers p,
+  obtain ⟨T, hTfin, hTSpec, f, γ, c, hfc, -, -, hfe, hfi, -⟩ := hL.exists_equivariant_family_with_perm_lift
+  have hSeqExists : ∀ a : T ⊕ FrickeIndex p, ∃ β' : ℕ → cyclotomicIntegers p,
       HasShiftedQExpansion p (A + p) (Sum.elim f (scaledFricke p) a) fun k => (β' k : ℂ) := by
     rintro (a | w)
     · exact HasShiftedQExpansion.exists_shifted_cyclotomic_coeffs (fun k => (γ a k).2) (hfe a) p
-    · obtain ⟨φ, hφ, hPhiEq3⟩ := hComp9 w.2 p w.1.1 w.1.2
+    · obtain ⟨φ, hφ, hPhiSpec⟩ := hFrickeExpansion w.2 p w.1.1 w.1.2
       rw [add_comm]
-      exact HasShiftedQExpansion.exists_shifted_cyclotomic_coeffs hφ hPhiEq3 A
-  choose β' hβ' using hExp
+      exact HasShiftedQExpansion.exists_shifted_cyclotomic_coeffs hφ hPhiSpec A
+  choose β' hβ' using hSeqExists
   have hinv : ∀ (g : SL(2, ℤ)) a τ', Sum.elim f (scaledFricke p) (g • a) (g • τ') =
       Sum.elim f (scaledFricke p) a τ' := by
     rintro g (a | w) τ'
     · exact hfi g a τ'
     · change scaledFricke p (g • w) (g • τ') = scaledFricke p w τ'
-      rw [scaledFricke_smul, hLocal34]
+      rw [scaledFricke_smul, hFrickeInv2]
       rfl
   let K := IntermediateField.adjoin ι.fieldRange
     (Set.range fun a : T ⊕ FrickeIndex p => Sum.elim f (scaledFricke p) a τ)
   have hFE : ι.fieldRange ≤ K.toSubfield := fun x hx => K.algebraMap_mem ⟨x, hx⟩
-  have hvBound : ∀ a, Sum.elim f (scaledFricke p) a τ ∈ K.toSubfield := fun a =>
+  have hMemSubfield : ∀ a, Sum.elim f (scaledFricke p) a τ ∈ K.toSubfield := fun a =>
     IntermediateField.subset_adjoin _ _ ⟨a, rfl⟩
   have hint : ∀ a, IsIntegral ι.fieldRange (Sum.elim f (scaledFricke p) a τ) := by
     intro a
-    obtain ⟨P, hPm, hPc, hPe⟩ := exists_monic_polynomial_root_of_j_mem hTranslate2 (Sum.elim f (scaledFricke p)) (A + p)
+    obtain ⟨P, hPSpec, hPc, hPe⟩ := exists_monic_polynomial_root_of_j_mem hOrbitIntegral (Sum.elim f (scaledFricke p)) (A + p)
       (fun a => ⟨fun k => (β' a k : ℂ), fun k => (β' a k).2, hβ' a⟩) hinv ι.fieldRange hcyc τ hj a
-    exact isIntegral_of_monic_root_coeff_mem _ hPm hPc hPe
+    exact isIntegral_of_monic_root_coeff_mem _ hPSpec hPc hPe
   have : Algebra.IsAlgebraic ι.fieldRange K :=
     IntermediateField.isAlgebraic_adjoin (by rintro _ ⟨a, rfl⟩; exact hint a)
   have halg : ∀ z ∈ K.toSubfield, ∃ P : Polynomial ℂ, P ≠ 0 ∧ (∀ k, P.coeff k ∈ ι.fieldRange) ∧
@@ -127,15 +127,15 @@ theorem ModularExpansionData.basis_value_mem_field_range (hTranslate2 : orbitPol
       exact (q.coeff k).2
     · rw [Polynomial.eval_map]
       exact hq
-  have hMul3 : b i τ ∈ K.toSubfield := by
+  have hBMem : b i τ ∈ K.toSubfield := by
     rw [← hfc i]
-    exact hvBound (Sum.inl (c i))
-  refine mem_base_of_fixed_by_embeddings ι.fieldRange K.toSubfield hFE halg (b i τ) hMul3 fun s hs => ?_
-  obtain ⟨g, hg⟩ := exists_smul_matching_conjugate_values hTranslate2 hJEstimate5 (Sum.elim f (scaledFricke p)) β' (A + p) hβ'
+    exact hMemSubfield (Sum.inl (c i))
+  refine mem_base_of_fixed_by_embeddings ι.fieldRange K.toSubfield hFE halg (b i τ) hBMem fun s hs => ?_
+  obtain ⟨g, hg⟩ := exists_smul_matching_conjugate_values hOrbitIntegral hPolyInput4 (Sum.elim f (scaledFricke p)) β' (A + p) hβ'
     hinv (RingEquiv.refl _) (Equiv.refl _) (fun _ _ => rfl) K.toSubfield
-    (fun x hx => hFE (hcyc x hx)) s (fun x hx => hs x (hcyc x hx)) τ τ hvBound (hFE hj)
+    (fun x hx => hFE (hcyc x hx)) s (fun x hx => hs x (hcyc x hx)) τ τ hMemSubfield (hFE hj)
     (hs _ hj).symm
-  have hFrickeInvariant : ∀ (k : Fin 3) v, v ≠ 0 →
+  have hFrickeInv : ∀ (k : Fin 3) v, v ≠ 0 →
       frickeFunction k p ((g.1.map ((↑) : ℤ → ZMod p)).mulVec v) τ = frickeFunction k p v τ := by
     intro k v hWitness
     have hmem : (frickeScale k p : ℂ) *
@@ -147,14 +147,14 @@ theorem ModularExpansionData.basis_value_mem_field_range (hTranslate2 : orbitPol
     refine mul_left_cancel₀ ?_ h3
     exact Nat.cast_ne_zero.2
       (pow_ne_zero _ (mul_ne_zero (by norm_num) (Fact.out : p.Prime).ne_zero))
-  obtain ⟨γ', hGamma2, hSiegel⟩ := congruence_orbit_of_fricke_eq hLocal34 hPairs hIndexJ hJRel hF hp τ g hFrickeInvariant
+  obtain ⟨γ', hGammaSpec, hGammaAux⟩ := congruence_orbit_of_fricke_eq hFrickeInv2 hWpUnits2 hIndexJ hLatticeJ hF hp τ g hFrickeInv
   have h4 : f (g • c i) τ = b i τ := by
     calc f (g • c i) τ = f (g • c i) (g • g⁻¹ • τ) := by rw [smul_inv_smul]
       _ = f (c i) (g⁻¹ • τ) := hfi g (c i) _
-      _ = b i (γ' • τ) := by rw [hfc, hSiegel]
-      _ = b i τ := hL.level γ' i hGamma2 τ
-  have he : (⟨b i τ, hMul3⟩ : K.toSubfield) =
-      ⟨Sum.elim f (scaledFricke p) (g • Sum.inl (c i)) τ, hvBound _⟩ :=
+      _ = b i (γ' • τ) := by rw [hfc, hGammaAux]
+      _ = b i τ := hL.level γ' i hGammaSpec τ
+  have he : (⟨b i τ, hBMem⟩ : K.toSubfield) =
+      ⟨Sum.elim f (scaledFricke p) (g • Sum.inl (c i)) τ, hMemSubfield _⟩ :=
     Subtype.ext h4.symm
   rw [he, hg (Sum.inl (c i))]
   exact congrFun (hfc i) τ

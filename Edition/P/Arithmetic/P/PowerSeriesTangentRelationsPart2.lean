@@ -270,7 +270,7 @@ theorem tangent_relation : FormalTangentLiftDichotomyReduction := by
       (by rw [hMapEqnConstant, Polynomial.derivative_map, Polynomial.eval_map]; exact (hTangent7 i).1)
     exact ⟨η, by rwa [Polynomial.eval_map] at h0, hc⟩
   choose η hη hConstCoeff6 using hlift
-  have hEtaLe : ∀ i, PowerSeries.coeff 1 (η i) = ∑ j, e j * w j i := fun i => coeff_one_root_eq_sum_tangent S w hTangent7 e i (hη i) (hConstCoeff6 i)
+  have hCoeffOne : ∀ i, PowerSeries.coeff 1 (η i) = ∑ j, e j * w j i := fun i => coeff_one_root_eq_sum_tangent S w hTangent7 e i (hη i) (hConstCoeff6 i)
   set z : Fin s ⊕ Fin r → PowerSeries ℚ := Sum.elim (joinedRays S e) η with hz
   set γ : Fin d → PowerSeries ℚ := fun l => PowerSeries.C ((S.scale : ℚ)⁻¹) * aeval z (tripleForm S l) with hγ
   have hScaleRatNeZero : (S.scale : ℚ) ≠ 0 := Int.cast_ne_zero.mpr S.leadingBound.1
@@ -291,7 +291,7 @@ theorem tangent_relation : FormalTangentLiftDichotomyReduction := by
   have hGammaCoeffOne : ∀ l, PowerSeries.coeff 1 (γ l) = ∑ j, e j * Matrix.of (tangentVector S w) j l := by
     intro l
     rw [hcoeff, coeff_aeval_triple_form]
-    simp only [hz, Sum.elim_inl, Sum.elim_inr, coeff_one_joined_rays, hEtaLe, Matrix.of_apply, tangentVector]
+    simp only [hz, Sum.elim_inl, Sum.elim_inr, coeff_one_joined_rays, hCoeffOne, Matrix.of_apply, tangentVector]
     simp only [mul_add, Finset.mul_sum, Finset.sum_add_distrib]
     congr 1
     · exact Finset.sum_congr rfl fun _ _ => by field_simp

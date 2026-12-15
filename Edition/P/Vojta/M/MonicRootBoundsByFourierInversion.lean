@@ -137,10 +137,10 @@ private lemma coeff_fourier_inversion {τ : Type} [Fintype τ] [DecidableEq τ] 
     simp
 
 private lemma root_coeff_abs_le_of_monic {τ : Type} [Fintype τ] {g : ℕ} {W : Polynomial (MvPolynomial τ ℤ)}
-    {q : MvPolynomial τ ℤ} (hW : W.Monic) (hFrame : UnivariateCoefficientBound g W) (hq : W.eval q = 0) (m : τ →₀ ℕ) :
+    {q : MvPolynomial τ ℤ} (hW : W.Monic) (hBound150 : UnivariateCoefficientBound g W) (hq : W.eval q = 0) (m : τ →₀ ℕ) :
     ((q.coeff m).natAbs : ℝ) ≤ 1 + g * 2 ^ g := by
   classical
-  have hdeg : q.totalDegree ≤ g := root_total_degree_le_of_monic hW (fun k => (hFrame.2 k).1) hq
+  have hTotalDegLe7 : q.totalDegree ≤ g := root_total_degree_le_of_monic hW (fun k => (hBound150.2 k).1) hq
   by_cases hm : m ∈ q.support
   swap
   · rw [notMem_support_iff.mp hm]
@@ -149,13 +149,13 @@ private lemma root_coeff_abs_le_of_monic {τ : Type} [Fintype τ] {g : ℕ} {W :
   have hN : g + 1 ≠ 0 := by omega
   have hω := Complex.isPrimitiveRoot_exp (g + 1) hN
   set ω := Complex.exp (2 * Real.pi * Complex.I / ((g + 1 : ℕ) : ℂ))
-  have hExp : ∀ a ∈ q.support, ∀ i, a i < g + 1 := fun a ha i =>
-    Nat.lt_succ_of_le (((monomial_le_degreeOf i ha).trans (degreeOf_le_totalDegree q i)).trans hdeg)
-  have hBase4 : ‖ω‖ = 1 := hω.norm'_eq_one hN
-  have hVal2 : ∀ k : τ → Fin (g + 1),
+  have hExpLt3 : ∀ a ∈ q.support, ∀ i, a i < g + 1 := fun a ha i =>
+    Nat.lt_succ_of_le (((monomial_le_degreeOf i ha).trans (degreeOf_le_totalDegree q i)).trans hTotalDegLe7)
+  have hOmegaNorm : ‖ω‖ = 1 := hω.norm'_eq_one hN
+  have hEvalNorm : ∀ k : τ → Fin (g + 1),
       ‖eval₂ (Int.castRingHom ℂ) (fun i => ω ^ (k i : ℕ)) q‖ ≤ 1 + g * 2 ^ g := by
     intro k
-    have hz : ∀ i, ‖ω ^ (k i : ℕ)‖ = 1 := fun i => by rw [norm_pow, hBase4, one_pow]
+    have hz : ∀ i, ‖ω ^ (k i : ℕ)‖ = 1 := fun i => by rw [norm_pow, hOmegaNorm, one_pow]
     set φ := eval₂Hom (Int.castRingHom ℂ) (fun i => ω ^ (k i : ℕ))
     have h0 : (W.map φ).eval (φ q) = 0 := by
       rw [Polynomial.eval_map, Polynomial.eval₂_at_apply, hq, map_zero]
@@ -167,12 +167,12 @@ private lemma root_coeff_abs_le_of_monic {τ : Type} [Fintype τ] {g : ℕ} {W :
         gcongr with i hi
         rw [Polynomial.coeff_map]
         refine (norm_eval_unit_le_coeff_abs_sum _ hz).trans ?_
-        exact_mod_cast (hFrame.2 i).2
+        exact_mod_cast (hBound150.2 i).2
       _ ≤ 1 + g * 2 ^ g := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
         gcongr
-        exact_mod_cast hFrame.1
-  have hc := coeff_fourier_inversion hω q hExp m (hExp m hm)
+        exact_mod_cast hBound150.1
+  have hc := coeff_fourier_inversion hω q hExpLt3 m (hExpLt3 m hm)
   have hle : ‖(q.coeff m : ℂ)‖ * ((g + 1 : ℕ) : ℝ) ^ Fintype.card τ ≤
       ((g + 1 : ℕ) : ℝ) ^ Fintype.card τ * (1 + g * 2 ^ g) := by
     calc ‖(q.coeff m : ℂ)‖ * ((g + 1 : ℕ) : ℝ) ^ Fintype.card τ
@@ -185,8 +185,8 @@ private lemma root_coeff_abs_le_of_monic {τ : Type} [Fintype τ] {g : ℕ} {W :
       _ ≤ ∑ _k : τ → Fin (g + 1), (1 + g * 2 ^ g : ℝ) := by
         refine Finset.sum_le_sum fun k _ => ?_
         rw [norm_mul, norm_prod]
-        simp only [norm_pow, hBase4, one_pow, Finset.prod_const_one, mul_one]
-        exact hVal2 k
+        simp only [norm_pow, hOmegaNorm, one_pow, Finset.prod_const_one, mul_one]
+        exact hEvalNorm k
       _ = ((g + 1 : ℕ) : ℝ) ^ Fintype.card τ * (1 + g * 2 ^ g) := by
         simp [Finset.card_univ]
         ring
@@ -195,11 +195,11 @@ private lemma root_coeff_abs_le_of_monic {τ : Type} [Fintype τ] {g : ℕ} {W :
   rw [Complex.norm_intCast] at h2
   simpa [Nat.cast_natAbs] using h2
 
-private lemma card_support_le_of_total_degree_le11 {τ : Type} [Fintype τ] {g : ℕ} (q : MvPolynomial τ ℤ) (hdeg : q.totalDegree ≤ g) :
+private lemma card_support_le_of_total_degree_le11 {τ : Type} [Fintype τ] {g : ℕ} (q : MvPolynomial τ ℤ) (hTotalDegLe7 : q.totalDegree ≤ g) :
     q.support.card ≤ (g + 1) ^ Fintype.card τ := by
   classical
-  have hExp : ∀ a ∈ q.support, ∀ i, a i ≤ g := fun a ha i =>
-    ((monomial_le_degreeOf i ha).trans (degreeOf_le_totalDegree q i)).trans hdeg
+  have hExpLt3 : ∀ a ∈ q.support, ∀ i, a i ≤ g := fun a ha i =>
+    ((monomial_le_degreeOf i ha).trans (degreeOf_le_totalDegree q i)).trans hTotalDegLe7
   calc q.support.card ≤ (Finset.univ : Finset (τ → Fin (g + 1))).card := by
         refine Finset.card_le_card_of_injOn (fun a i => ⟨min (a i) g, by omega⟩)
           (fun _ _ => Finset.mem_coe.mpr (Finset.mem_univ _)) ?_
@@ -207,7 +207,7 @@ private lemma card_support_le_of_total_degree_le11 {τ : Type} [Fintype τ] {g :
         ext i
         have h := congrArg (fun f : τ → Fin (g + 1) => (f i : ℕ)) hab
         simp only at h
-        rw [min_eq_left (hExp a ha i), min_eq_left (hExp b hb i)] at h
+        rw [min_eq_left (hExpLt3 a ha i), min_eq_left (hExpLt3 b hb i)] at h
         exact h
     _ = (g + 1) ^ Fintype.card τ := by simp [Finset.card_univ]
 
@@ -219,29 +219,29 @@ private lemma self_le_growth_iterate5 {G : ℕ → ℕ} (hG : Good G) : ∀ k x,
     omega
 
 theorem monic_root_bound_of_lift : MonicRootBoundOfLift := by
-  intro G G' hG g τ _ W q hτ hW hFrame hq
-  have hdeg : q.totalDegree ≤ g := root_total_degree_le_of_monic hW (fun k => (hFrame.2 k).1) hq
-  have hgGrowth : (g + 2) ^ (g + 2) ≤ G' g := by
+  intro G G' hG g τ _ W q hτ hW hBound150 hq
+  have hTotalDegLe7 : q.totalDegree ≤ g := root_total_degree_le_of_monic hW (fun k => (hBound150.2 k).1) hq
+  have hPowLeG : (g + 2) ^ (g + 2) ≤ G' g := by
     refine (hG.1.2 g).trans ((self_le_growth_iterate5 hG.1 98 (G g)).trans ?_)
     rw [← Function.iterate_succ_apply]
     exact hG.2 g
   have hsq : g * g + 2 * g ≤ (g + 2) ^ (g + 2) := by
     have : (g + 2) ^ 2 ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     nlinarith
-  refine ⟨hdeg.trans (by nlinarith), ?_⟩
+  refine ⟨hTotalDegLe7.trans (by nlinarith), ?_⟩
   have hCoeffBound : ∀ a, (q.coeff a).natAbs ≤ 1 + g * 2 ^ g := fun a => by
-    exact_mod_cast root_coeff_abs_le_of_monic hW hFrame hq a
+    exact_mod_cast root_coeff_abs_le_of_monic hW hBound150 hq a
   have hg2 : g + 1 ≤ 2 ^ g := Nat.lt_two_pow_self
   calc ∑ a ∈ q.support, (q.coeff a).natAbs ≤ ∑ _a ∈ q.support, (1 + g * 2 ^ g) := Finset.sum_le_sum fun a _ => hCoeffBound a
     _ = q.support.card * (1 + g * 2 ^ g) := by rw [Finset.sum_const, smul_eq_mul]
     _ ≤ (2 ^ g) ^ g * (2 ^ g * 2 ^ g) := by
       gcongr
-      · exact (card_support_le_of_total_degree_le11 q hdeg).trans
+      · exact (card_support_le_of_total_degree_le11 q hTotalDegLe7).trans
           ((Nat.pow_le_pow_right (by omega) hτ).trans (Nat.pow_le_pow_left hg2 g))
       · nlinarith
     _ = 2 ^ (g * g + 2 * g) := by
       rw [← pow_mul, ← pow_add, two_mul]
       ring
-    _ ≤ 2 ^ G' g := Nat.pow_le_pow_right (by omega) (hsq.trans hgGrowth)
+    _ ≤ 2 ^ G' g := Nat.pow_le_pow_right (by omega) (hsq.trans hPowLeG)
 
 end ArithmeticCore.V.Vojta.Size2

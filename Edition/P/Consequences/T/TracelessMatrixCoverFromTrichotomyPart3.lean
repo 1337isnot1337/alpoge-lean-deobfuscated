@@ -56,8 +56,8 @@ theorem traceless_cover_of_not_contains_sl (hD : MatrixSubgroupTrichotomy) (hp :
       ∀ g ∈ G, (∀ s : ZMod p, (g : Matrix (Fin 2) (Fin 2) (ZMod p)) ≠ s • 1) →
         ∃ (k : Fin m) (c : ZMod p), (g : Matrix (Fin 2) (Fin 2) (ZMod p)) * J k = c • (J k * g) := by
   classical
-  rcases hD p G with hSL | ⟨-, hidx⟩ | ⟨ψ, hPsiNonneg, hAlgebraMapEq, hψ⟩
-  · exact absurd hSL hG
+  rcases hD p G with hScalar | ⟨-, hidx⟩ | ⟨ψ, hPsiMem22, hPsiDet, hψ⟩
+  · exact absurd hScalar hG
   · set Z := Subgroup.center (GL (Fin 2) (ZMod p)) with hDataZ
     let e := Finite.equivFin (G ⧸ Z.subgroupOf G)
     let rep : Fin (Nat.card (G ⧸ Z.subgroupOf G)) → Matrix (Fin 2) (Fin 2) (ZMod p) :=
@@ -66,7 +66,7 @@ theorem traceless_cover_of_not_contains_sl (hD : MatrixSubgroupTrichotomy) (hp :
       fun k => rep k - ((rep k).trace / 2) • 1
     let J : Fin (Nat.card (G ⧸ Z.subgroupOf G)) → Matrix (Fin 2) (Fin 2) (ZMod p) :=
       fun k => if F k = 0 then !![1, 0; 0, -1] else F k
-    refine add_invertible_shifts_to_cover hp G _ hidx J (fun k => ?_) (fun g hgLe hg => ?_)
+    refine add_invertible_shifts_to_cover hp G _ hidx J (fun k => ?_) (fun g hgMem22 hg => ?_)
     · by_cases hk : F k = 0
       · simp only [J, hk, ite_true]
         refine ⟨fun h => ?_, ?_⟩
@@ -75,10 +75,10 @@ theorem traceless_cover_of_not_contains_sl (hD : MatrixSubgroupTrichotomy) (hp :
         · simp [trace_fin_two]
       · simp only [J, hk, ite_false]
         exact ⟨hk, trace_sub_half_trace_smul_one hp (rep k)⟩
-    · let g' : G := ⟨g, hgLe⟩
+    · let g' : G := ⟨g, hgMem22⟩
       obtain ⟨h, hh⟩ := QuotientGroup.mk_out_eq_mul (Z.subgroupOf G) g'
-      have hZAux4 : ((h : G) : GL (Fin 2) (ZMod p)) ∈ Z := Subgroup.mem_subgroupOf.mp h.2
-      obtain ⟨s, hs⟩ := Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar.mp hZAux4
+      have hMemZ : ((h : G) : GL (Fin 2) (ZMod p)) ∈ Z := Subgroup.mem_subgroupOf.mp h.2
+      obtain ⟨s, hs⟩ := Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar.mp hMemZ
       set k := e (QuotientGroup.mk g')
       have hrep : rep k = s • (g : Matrix (Fin 2) (Fin 2) (ZMod p)) := by
         have hk : e.symm k = QuotientGroup.mk g' := e.symm_apply_apply _
@@ -87,7 +87,7 @@ theorem traceless_cover_of_not_contains_sl (hD : MatrixSubgroupTrichotomy) (hp :
           Matrix.mul_smul, mul_one]
       have hF : F k ≠ 0 := by
         intro h0
-        have hFourK := eq_scalar_of_traceless_part_zero (rep k) h0
+        have hRep := eq_scalar_of_traceless_part_zero (rep k) h0
         have hs0 : s ≠ 0 := by
           rintro rfl
           have hu := (((e.symm k).out : G) : GL (Fin 2) (ZMod p)).isUnit
@@ -96,15 +96,15 @@ theorem traceless_cover_of_not_contains_sl (hD : MatrixSubgroupTrichotomy) (hp :
           rw [this] at hu
           exact not_isUnit_zero hu
         apply hg (s⁻¹ * ((rep k).trace / 2))
-        rw [mul_smul, ← hFourK, hrep, smul_smul, inv_mul_cancel₀ hs0, one_smul]
+        rw [mul_smul, ← hRep, hrep, smul_smul, inv_mul_cancel₀ hs0, one_smul]
       refine ⟨k, 1, ?_⟩
       rw [show J k = F k by simp [J, hF], one_smul]
       simp only [F, hrep]
       simp only [mul_sub, sub_mul, Matrix.mul_smul, Matrix.smul_mul, mul_one, one_mul]
-  · have ha := exists_shift_det_ne_zero (by omega) ψ hAlgebraMapEq
-    refine add_invertible_shifts_to_cover hp G 1 (by norm_num) (fun _ => ψ) (fun _ => ⟨hPsiNonneg, hAlgebraMapEq⟩)
-      (fun g hgLe _ => ?_)
-    obtain ⟨c, hc⟩ := hψ g hgLe
+  · have ha := exists_shift_det_ne_zero (by omega) ψ hPsiDet
+    refine add_invertible_shifts_to_cover hp G 1 (by norm_num) (fun _ => ψ) (fun _ => ⟨hPsiMem22, hPsiDet⟩)
+      (fun g hgMem22 _ => ?_)
+    obtain ⟨c, hc⟩ := hψ g hgMem22
     exact ⟨0, c, hc⟩
 
 end ArithmeticResults

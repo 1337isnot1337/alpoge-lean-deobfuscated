@@ -65,7 +65,7 @@ private theorem quot_of_size_ratio_and_initial_label {b : Fin (r + 1)} (hb : ξ 
     {m : ℕ} (hm : 2 ≤ m) : QuotOfSize2 m ξ (ξ l / ξ b) ∧ QuotOfSize2 m ξ (shiftedChartRatio ξ b β l) := by
   have hX : ∀ i, Bounded2 m (X i : MvPolynomial (Fin (r + 1)) ℤ) := fun i =>
     bounded_mono2 ((polynomial_bound_properties2 (Fin (r + 1)) (Fin (r + 1)) 1 1 0 0).2.2.1 i) (by omega)
-  have hSqLe : Bounded2 m (X b + X l : MvPolynomial (Fin (r + 1)) ℤ) :=
+  have hSumProp : Bounded2 m (X b + X l : MvPolynomial (Fin (r + 1)) ℤ) :=
     bounded_mono2 ((polynomial_bound_properties2 (Fin (r + 1)) (Fin (r + 1)) 1 1 (X b) (X l)).2.2.2.2.2.1
       ((polynomial_bound_properties2 (Fin (r + 1)) (Fin (r + 1)) 1 1 0 0).2.2.1 b)
       ((polynomial_bound_properties2 (Fin (r + 1)) (Fin (r + 1)) 1 1 0 0).2.2.1 l)) hm
@@ -76,7 +76,7 @@ private theorem quot_of_size_ratio_and_initial_label {b : Fin (r + 1)} (hb : ξ 
   cases h : β l with
   | false => exact hq
   | true =>
-    refine ⟨X b + X l, X b, hSqLe, hX b, by simpa using hb, ?_⟩
+    refine ⟨X b + X l, X b, hSumProp, hX b, by simpa using hb, ?_⟩
     simp only [map_add, aeval_X, cond_true]
     field_simp
 
@@ -92,8 +92,8 @@ private theorem pow_bound_le_iterate_three (hG : Good G) (g : ℕ) : (2 ^ (g + 1
   have h2 : (g + 1) ^ (g + 1) ≤ A :=
     (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) (by omega))
   have h3 : g * g ≤ A := by
-    have h6 : g * g ≤ (g + 2) ^ 2 := by nlinarith
-    exact h6.trans (Nat.pow_le_pow_right (by omega) (by omega))
+    have hSqLe2 : g * g ≤ (g + 2) ^ 2 := by nlinarith
+    exact hSqLe2.trans (Nat.pow_le_pow_right (by omega) (by omega))
   calc (2 ^ (g + 1) + 1) ^ (g + 1) ^ (g + 1) * g * g
         = (2 ^ (g + 1) + 1) ^ (g + 1) ^ (g + 1) * (g * g) := by ring
     _ ≤ A ^ A * A := Nat.mul_le_mul ((Nat.pow_le_pow_left h1 _).trans (Nat.pow_le_pow_right hA1 h2)) h3
@@ -148,11 +148,11 @@ theorem finite_and_card_admissible_path_pair (hG : Good G) (hΦ : Φ.DataAndLaws
   let F : Finset K := S.biUnion fun H => (specializedUnivariate (combinedParameters c U ξ T) H).roots.toFinset
   have hmem : ∀ β : AdmissiblePathPair g Φ c U T, β.1.1 ∈ F := by
     intro β
-    obtain ⟨H, hHNonneg, hErrorBound, hHNonneg2⟩ := β.2.1
-    refine Finset.mem_biUnion.2 ⟨H, Finset.mem_filter.2 ⟨mem_polynomial_box_of_bounded hErrorBound, hHNonneg, hErrorBound⟩, ?_⟩
-    rw [Multiset.mem_toFinset, Polynomial.mem_roots (specialized_univariate_ne_zero hΦ.2.2.2.2.1 hHNonneg), Polynomial.IsRoot,
+    obtain ⟨H, hHNeZero14, hHBounded4, hHEval7⟩ := β.2.1
+    refine Finset.mem_biUnion.2 ⟨H, Finset.mem_filter.2 ⟨mem_polynomial_box_of_bounded hHBounded4, hHNeZero14, hHBounded4⟩, ?_⟩
+    rw [Multiset.mem_toFinset, Polynomial.mem_roots (specialized_univariate_ne_zero hΦ.2.2.2.2.1 hHNeZero14), Polynomial.IsRoot,
       eval_specialized_univariate]
-    exact hHNonneg2
+    exact hHEval7
   let f : AdmissiblePathPair g Φ c U T → F × Fin Φ.n := fun β => (⟨β.1.1, hmem β⟩, β.1.2)
   have hf : Function.Injective f := by
     intro β β' h
@@ -181,59 +181,58 @@ theorem finite_and_card_admissible_path_pair (hG : Good G) (hΦ : Φ.DataAndLaws
 
 theorem alg_of_size_algebra_map_parameter (hΦ : Φ.DataAndLawsOfSize g c U T) (j : γ) :
     AlgOfSize2 g (combinedParameters c U ξ T) (algebraMap k K (c j)) := by
-  obtain ⟨H, hHNonneg, hErrorBound, hHNonneg2⟩ := hΦ.2.2.2.2.2.1 j
-  refine ⟨rename (Option.map Sum.inl) H, fun h => hHNonneg (rename_injective _ (Option.map_injective Sum.inl_injective)
-    (by rw [h, map_zero])), (polynomial_bound_properties2 (Option U) (Option (U ⊕ T)) g g H 0).2.2.2.2.2.2.2.2.2.1 hErrorBound _, ?_⟩
+  obtain ⟨H, hHNeZero14, hHBounded4, hHEval7⟩ := hΦ.2.2.2.2.2.1 j
+  refine ⟨rename (Option.map Sum.inl) H, fun h => hHNeZero14 (rename_injective _ (Option.map_injective Sum.inl_injective)
+    (by rw [h, map_zero])), (polynomial_bound_properties2 (Option U) (Option (U ⊕ T)) g g H 0).2.2.2.2.2.2.2.2.2.1 hHBounded4 _, ?_⟩
   rw [aeval_rename]
   have e : ((fun o : Option (U ⊕ T) => o.elim (algebraMap k K (c j)) (combinedParameters c U ξ T)) ∘ Option.map Sum.inl) =
       algebraMap k K ∘ fun o : Option U => o.elim (c j) fun j : U => c j := by
     funext o
     cases o <;> rfl
-  rw [e, aeval_algebraMap_apply, hHNonneg2, map_zero]
+  rw [e, aeval_algebraMap_apply, hHEval7, map_zero]
 
 theorem algOfSize_coord (hΦ : Φ.DataAndLawsOfSize g c U T) (l : Fin (r + 1)) :
     AlgOfSize2 g (combinedParameters c U ξ T) (ξ l) :=
   (hΦ.2.2.2.2.2.2 l).1
 
-theorem algOfSize_ratio_and_label (hL : Size2.BoxEstimates G) (hG : Good G) (hΦ : Φ.DataAndLawsOfSize g c U T)
-    {b : Fin (r + 1)} (hb : ξ b ≠ 0)
+theorem algOfSize_ratio_and_label (hL : Size2.BoxEstimates G) (hG : Good G) (hΦ : Φ.DataAndLawsOfSize g c U T) {b : Fin (r + 1)} (hb : ξ b ≠ 0)
     (β : Fin (r + 1) → Bool) (l : Fin (r + 1)) :
     AlgOfSize2 (G^[2] g) (combinedParameters c U ξ T) (ξ l / ξ b) ∧
       AlgOfSize2 (G^[2] g) (combinedParameters c U ξ T) (shiftedChartRatio ξ b β l) := by
-  obtain ⟨-, hResult2, -⟩ := hL
+  obtain ⟨-, hRankCriterion, -⟩ := hL
   let E : IndependentParameterField := { K := K, τ := U ⊕ T, y := combinedParameters c U ξ T, indep := hΦ.2.2.2.2.1 }
   have hw : ∀ l, AlgOfSize2 (G g) E.y (ξ l) := fun l => algOfSize_mono2 (hG.le_growth_iterate 1 g) (hΦ.2.2.2.2.2.2 l).1
   have h2 : 2 ≤ G g := by have := hG.add_two_le_growth g; omega
-  obtain ⟨hqLower, hTwoLe7⟩ := quot_of_size_ratio_and_initial_label hb β l h2
-  exact ⟨(hResult2 E (G g) (Fin (r + 1))).1 ξ _ hw hqLower, (hResult2 E (G g) (Fin (r + 1))).1 ξ _ hw hTwoLe7⟩
+  obtain ⟨hFirstBound, hSecondBound⟩ := quot_of_size_ratio_and_initial_label hb β l h2
+  exact ⟨(hRankCriterion E (G g) (Fin (r + 1))).1 ξ _ hw hFirstBound, (hRankCriterion E (G g) (Fin (r + 1))).1 ξ _ hw hSecondBound⟩
 
 theorem alg_of_size_inv_and_log_deriv (hL : Size2.BoxEstimates G) (hG : Good G) (hΦ : Φ.DataAndLawsOfSize g c U T) {m : ℕ} (hm : g ≤ m)
     {u : K} (hu : AlgOfSize2 m (combinedParameters c U ξ T) u) (i : Fin Φ.n) :
     AlgOfSize2 (G^[3] m) (combinedParameters c U ξ T) u⁻¹ ∧ AlgOfSize2 (G^[3] m) (combinedParameters c U ξ T) (Φ.D i u / u) := by
   haveI := rat_scalar_tower_of_char_zero (k := k) (K := K)
-  obtain ⟨hMAux8, -, -, -, -, -, -, hDerivationAux, -⟩ := hL
+  obtain ⟨hLFirst, -, -, -, -, -, -, hLEighth, -⟩ := hL
   let E : IndependentParameterField := { K := K, τ := U ⊕ T, y := combinedParameters c U ξ T, indep := hΦ.2.2.2.2.1 }
   have hcard : Fintype.card E.τ ≤ m := (card_sum_le_of_dataOfSize hΦ).trans hm
-  have hinv : AlgOfSize2 (G m) E.y u⁻¹ := (hMAux8 E m u u hu hu).2.2.2.1
+  have hinv : AlgOfSize2 (G m) E.y u⁻¹ := (hLFirst E m u u hu hu).2.2.2.1
   have hD : AlgOfSize2 (G m) E.y (Φ.D i u) :=
-    hDerivationAux E m ((Φ.D i).restrictScalars ℚ) u ⟨hcard, hcard, alg_of_size_deriv_combined_parameter hΦ i hm⟩ hu
+    hLEighth E m ((Φ.D i).restrictScalars ℚ) u ⟨hcard, hcard, alg_of_size_deriv_combined_parameter hΦ i hm⟩ hu
   have hq : AlgOfSize2 (G (G m)) E.y (Φ.D i u / u) := by
     rw [div_eq_mul_inv]
-    exact (hMAux8 E (G m) _ _ hD hinv).2.1
+    exact (hLFirst E (G m) _ _ hD hinv).2.1
   exact ⟨algOfSize_mono2 (hG.iterate_growth_le_tower (i := 1) (j := 3) (by norm_num) le_rfl) hinv,
     algOfSize_mono2 (hG.iterate_growth_le_tower (i := 2) (j := 3) (by norm_num) le_rfl) hq⟩
 
 theorem alg_of_size_log_jacobian6 (hL : Size2.BoxEstimates G) (hG : Good G) (hΦ : Φ.DataAndLawsOfSize g c U T) {m : ℕ} (hm : g ≤ m)
     (y : Fin Φ.n → K) (hy : ∀ i, AlgOfSize2 m (combinedParameters c U ξ T) (y i)) :
     AlgOfSize2 (G^[5] m) (combinedParameters c U ξ T) (frameLogJacobian4 Φ y) := by
-  have hEntryBound : ∀ a t, AlgOfSize2 (G^[3] m) (combinedParameters c U ξ T) (Φ.D t (y a) / y a) := fun a t =>
+  have hAlgSize : ∀ a t, AlgOfSize2 (G^[3] m) (combinedParameters c U ξ T) (Φ.D t (y a) / y a) := fun a t =>
     (alg_of_size_inv_and_log_deriv hL hG hΦ hm (hy a) t).2
-  obtain ⟨-, hResult2, -⟩ := hL
+  obtain ⟨-, hRankCriterion, -⟩ := hL
   let E : IndependentParameterField := { K := K, τ := U ⊕ T, y := combinedParameters c U ξ T, indep := hΦ.2.2.2.2.1 }
   have hn : Fintype.card (Fin Φ.n) ≤ G^[3] m := by
     rw [Fintype.card_fin]
     exact ((n_le_of_dataOfSize hΦ).trans hm).trans (hG.le_growth_iterate 3 m)
-  have h := (hResult2 E (G^[3] m) (Fin Φ.n)).2 (Matrix.of fun a t => Φ.D t (y a) / y a) hn fun a t => hEntryBound a t
+  have h := (hRankCriterion E (G^[3] m) (Fin Φ.n)).2 (Matrix.of fun a t => Φ.D t (y a) / y a) hn fun a t => hAlgSize a t
   rw [← Function.iterate_succ_apply' G 3 m] at h
   exact algOfSize_mono2 (hG.iterate_growth_le_tower (by norm_num) le_rfl) h
 

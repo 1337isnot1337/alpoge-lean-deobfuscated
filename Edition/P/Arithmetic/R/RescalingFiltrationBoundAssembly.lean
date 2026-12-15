@@ -36,25 +36,24 @@ private lemma sum_powers_le_tenth_power {X a b : ℕ} (hX : 2 ≤ X) (ha : a ≤
     exact Nat.mul_le_mul_right _ hX
   omega
 
-theorem combine_split_span_bounds : PeriodRepresentation.weightedSpanLawsStatement → RescalingTransitionMatrixBound →
-    RescaledActiveCoeffBound →
+theorem combine_split_span_bounds : PeriodRepresentation.weightedSpanLawsStatement → RescalingTransitionMatrixBound → RescaledActiveCoeffBound →
     RescaledCoeffSpanDecomposition → RescaledChartFiltration := by
-  intro hS hTRpow hBe hBaseGe p _ m Γ θ D k c ε N δ K S ι κ η _ _ _ _ _ _ Q e x u' t u y v w 𝔅 I hΓ hk hQ hTransform hδ
+  intro hS hTRpow hBe hBaseGe p _ m Γ θ D k c ε N δ K S ι κ η _ _ _ _ _ _ Q e x u' t u y v w 𝔅 I hΓ hk hQ hWeight hδ
     ht hx hWitness hu hxs hBoundE2 hSetAux hI
   obtain ⟨u₁, hu₁, -⟩ := hu.2
-  have hLevelSet : RescalingHypotheses p m Γ θ D k c ε N δ Q e x u' t u y v w :=
-    ⟨hΓ, hk, hQ, hTransform, hδ, ht, hx, hWitness, hu, hxs, hBoundE2⟩
-  obtain ⟨M, hsum, hidx, hw, hPowLe⟩ := hTRpow p m Γ θ D k c ε N δ K S ι κ η Q e x u' t u u₁ y v w hLevelSet hu₁
-  have hLow4 := hBe p m Γ θ D k c ε N δ K S ι κ η Q e x u' t u u₁ y v w 𝔅 hLevelSet hu₁ hSetAux
-  have hTorsion := hBaseGe p m Γ θ D k c ε N δ K S ι κ η Q e x u' t u u₁ y v w 𝔅 hLevelSet hu₁ hLow4
+  have hSetup : RescalingHypotheses p m Γ θ D k c ε N δ Q e x u' t u y v w :=
+    ⟨hΓ, hk, hQ, hWeight, hδ, ht, hx, hWitness, hu, hxs, hBoundE2⟩
+  obtain ⟨M, hsum, hidx, hw, hMBound⟩ := hTRpow p m Γ θ D k c ε N δ K S ι κ η Q e x u' t u u₁ y v w hSetup hu₁
+  have hBeApplied := hBe p m Γ θ D k c ε N δ K S ι κ η Q e x u' t u u₁ y v w 𝔅 hSetup hu₁ hSetAux
+  have hBaseApplied := hBaseGe p m Γ θ D k c ε N δ K S ι κ η Q e x u' t u u₁ y v w 𝔅 hSetup hu₁ hBeApplied
   have hδ1 : δ ≤ 1 := by rcases hδ with ⟨h, -⟩ | ⟨h, -⟩ <;> omega
-  have hNLeK : N + δ ≤ k + 1 := by omega
-  have hJoin : (θ + 1) * p ^ m = θ * p ^ m + p ^ m := by ring
-  have hwX : ((c + k + 2) ^ 5 : ℕ) + ((c + k + 2) ^ 5 : ℕ) ≤ ((c + k + 2) ^ 10 : ℕ) :=
+  have hNDeltaLe : N + δ ≤ k + 1 := by omega
+  have hThetaSuccMul : (θ + 1) * p ^ m = θ * p ^ m + p ^ m := by ring
+  have hPowFiveAdd : ((c + k + 2) ^ 5 : ℕ) + ((c + k + 2) ^ 5 : ℕ) ≤ ((c + k + 2) ^ 10 : ℕ) :=
     sum_powers_le_tenth_power (by omega) (by norm_num) (by norm_num)
-  have hXBound13 : ((c + k + 2) ^ 6 : ℕ) + ((c + k + 2) ^ 5 : ℕ) ≤ ((c + k + 2) ^ 10 : ℕ) :=
+  have hPowSixAdd : ((c + k + 2) ^ 6 : ℕ) + ((c + k + 2) ^ 5 : ℕ) ≤ ((c + k + 2) ^ 10 : ℕ) :=
     sum_powers_le_tenth_power (by omega) (by norm_num) (by norm_num)
-  have hBAux2 : ((k + 2) ^ 5 : ℕ) + ((k + 2) ^ 5 : ℕ) ≤ ((k + 2) ^ 10 : ℕ) :=
+  have hPowFiveAddK : ((k + 2) ^ 5 : ℕ) + ((k + 2) ^ 5 : ℕ) ≤ ((k + 2) ^ 10 : ℕ) :=
     sum_powers_le_tenth_power (by omega) (by norm_num) (by norm_num)
   rw [hsum I hI, Finset.mul_sum]
   refine Submodule.sum_mem _ fun J _ => ?_
@@ -63,13 +62,13 @@ theorem combine_split_span_bounds : PeriodRepresentation.weightedSpanLawsStateme
   have hJI := hidx J I hM
   by_cases hIndexJ : index p m Γ J < θ * p ^ m
   · apply Submodule.mem_sup_right
-    have h1 := hLow4 J hIndexJ
-    have h2 := hw J I (N + δ) hNLeK
+    have h1 := hBeApplied J hIndexJ
+    have h2 := hw J I (N + δ) hNDeltaLe
     rw [mul_left_comm]
-    exact mul_mem_span_product hS h1 h2 (by exact_mod_cast hwX)
+    exact mul_mem_span_product hS h1 h2 (by exact_mod_cast hPowFiveAdd)
   · push_neg at hIndexJ
-    have h1 := hTorsion J (lt_of_le_of_lt hJI hI)
-    have h2 := hPowLe J I (by omega)
+    have h1 := hBaseApplied J (lt_of_le_of_lt hJI hI)
+    have h2 := hMBound J I (by omega)
     have h3 := hw J I δ (by omega)
     have hsplit : u.coeff 0 ^ ((N + δ) * p ^ m) *
         ((rescaledWittJet p m Q x u₁ e δ ((θ + 1) * p ^ m + 1)).coeff J * M J I) =
@@ -79,7 +78,7 @@ theorem combine_split_span_bounds : PeriodRepresentation.weightedSpanLawsStateme
     rw [hsplit]
     obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.mp h1
     rw [← hab, add_mul]
-    exact Submodule.add_mem_sup (mul_mem_span_product hS ha h2 (by exact_mod_cast hBAux2))
-      (mul_mem_span_product hS hb h3 (by exact_mod_cast hXBound13))
+    exact Submodule.add_mem_sup (mul_mem_span_product hS ha h2 (by exact_mod_cast hPowFiveAddK))
+      (mul_mem_span_product hS hb h3 (by exact_mod_cast hPowSixAdd))
 
 end ArithmeticCore.FixedDegree2

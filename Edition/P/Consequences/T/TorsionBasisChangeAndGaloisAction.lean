@@ -54,36 +54,36 @@ theorem galois_action_of_cyclotomic_basis
   intro F _ _ W p _ hΔ e he ζ hζ σ M hM
   have hp : p.Prime := Fact.out
   have : NeZero p := ⟨hp.ne_zero⟩
-  have hMInjective : Function.Injective M.mulVec := fun v w hvw =>
+  have hMulVecInjective : Function.Injective M.mulVec := fun v w hvw =>
     he.1 (galois_action_injective W σ (by rw [hM, hM, hvw]))
   rcases lt_or_ge p 3 with hp3 | hp3
   · obtain rfl : p = 2 := by have := hp.two_le; omega
-    have hDetAux4 : IsUnit M.det :=
-      (Matrix.isUnit_iff_isUnit_det M).mp (Matrix.mulVec_injective_iff_isUnit.mp hMInjective)
+    have hDet29 : IsUnit M.det :=
+      (Matrix.isUnit_iff_isUnit_det M).mp (Matrix.mulVec_injective_iff_isUnit.mp hMulVecInjective)
     have h1 : M.det.val = 1 := by
       have hlt := ZMod.val_lt M.det
       have h0 : M.det.val ≠ 0 := by
         rw [Ne, ZMod.val_eq_zero]
-        exact hDetAux4.ne_zero
+        exact hDet29.ne_zero
       omega
     rw [h1, pow_one, hζ.eq_neg_one_of_two_right, map_neg, map_one]
-  · obtain ⟨e₀, zetaZero, he₀, hZetaZero, hact⟩ := h F W p hΔ hp3
-    obtain ⟨t, g, hSigmaZeta, hσ⟩ := hact σ
-    obtain ⟨Q, hQ, hEApply2⟩ := exists_torsion_basis_change_matrix he he₀
-    have hMapEq2 : Q * M = g.1ᵀ * diagonal ![1, t] * Q := by
+  · obtain ⟨e₀, basisParam, he₀, hBasisCondition, hact⟩ := h F W p hΔ hp3
+    obtain ⟨t, g, hGCondition, hσ⟩ := hact σ
+    obtain ⟨Q, hQ, hBasisChange⟩ := exists_torsion_basis_change_matrix he he₀
+    have hMatrixIntertwine : Q * M = g.1ᵀ * diagonal ![1, t] * Q := by
       refine Matrix.ext_iff_mulVec.mpr fun v => he₀.1 ?_
-      rw [← Matrix.mulVec_mulVec, ← hEApply2, ← hM, hEApply2, hσ, ← Matrix.mulVec_mulVec,
+      rw [← Matrix.mulVec_mulVec, ← hBasisChange, ← hM, hBasisChange, hσ, ← Matrix.mulVec_mulVec,
         ← Matrix.mulVec_mulVec, Matrix.mulVec_transpose]
       congr 2
       ext i
       fin_cases i <;> simp [Matrix.mulVec_diagonal]
-    have hDetAux4 : M.det = t := by
-      have hd := congrArg Matrix.det hMapEq2
+    have hDet29 : M.det = t := by
+      have hd := congrArg Matrix.det hMatrixIntertwine
       simp only [Matrix.det_mul, Matrix.det_transpose, Matrix.SpecialLinearGroup.det_coe,
         Matrix.det_diagonal, Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
         one_mul] at hd
       exact mul_left_cancel₀ hQ (hd.trans (mul_comm _ _))
-    obtain ⟨k, -, rfl⟩ := hZetaZero.eq_pow_of_pow_eq_one hζ.pow_eq_one
-    rw [hDetAux4, map_pow, hSigmaZeta, ← pow_mul, ← pow_mul, mul_comm]
+    obtain ⟨k, -, rfl⟩ := hBasisCondition.eq_pow_of_pow_eq_one hζ.pow_eq_one
+    rw [hDet29, map_pow, hGCondition, ← pow_mul, ← pow_mul, mul_comm]
 
 end ArithmeticResults

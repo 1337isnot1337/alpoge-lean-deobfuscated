@@ -23,10 +23,10 @@ theorem prime_selection_bound_holds (a N d : ℕ) (hd : 1 ≤ d) : NumberFieldPr
     (max (max (growthIndex a N d) (selectionIndex a N d)) ((10 ^ 4 * complexityBlockSize a N d ^ 8 * (selectionIndex a N d + 1)) ^ 2))
     ((selectionIndex a N d + 1 + 1) * complexityBlockSize a N d) := by
   have h5 := five_le_bound a N d
-  have hBound5 := five_mul_le_bound a N d
-  have hkBound2 : scaledPrimeThreshold a N d ≤ complexityBlockSize a N d := le_trans (Nat.le_self_pow (by norm_num) _) (number_field_vanishing_reduction.1 _)
+  have hSizeAux := five_mul_le_bound a N d
+  have hSizeLe : scaledPrimeThreshold a N d ≤ complexityBlockSize a N d := le_trans (Nat.le_self_pow (by norm_num) _) (number_field_vanishing_reduction.1 _)
   have hLeSelfPow : complexityBlockSize a N d ≤ complexityBlockSize a N d ^ 8 := Nat.le_self_pow (by norm_num) _
-  have hkAux : 1000 * complexityBlockSize a N d ≤ PositivelyHomogeneous.hSecondCoord (complexityBlockSize a N d) := by unfold PositivelyHomogeneous.hSecondCoord; omega
+  have hThousand : 1000 * complexityBlockSize a N d ≤ PositivelyHomogeneous.hSecondCoord (complexityBlockSize a N d) := by unfold PositivelyHomogeneous.hSecondCoord; omega
   have hι : Fintype.card (PositivelyHomogeneous.ExtendedIndex2 (Fin 5 × Fin d) Unit 1) = 5 * d + 5 := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_unit]
   have hκ : Fintype.card (PositivelyHomogeneous.RelationIndex (Fin 2 × Fin d) Unit 1) = 2 * d + 2 := by
@@ -50,22 +50,22 @@ theorem base_supplement_of_selection {a N d J₀ Q : ℕ} (hO : NumberFieldPrime
   have hlt' := lt_of_not_ge hlt
   have hIndexJ : (0 : ℝ) ≤ ((explicitHeightThreshold a N d * (Q + 1) : ℕ) : ℝ) * curveComplexity G α β lam :=
     mul_nonneg (Nat.cast_nonneg _) hX
-  have hJNonneg : (J₀ : ℝ) ≤ StatementData.ht t := by linarith
+  have hJLeHt : (J₀ : ℝ) ≤ StatementData.ht t := by linarith
   have hc : ((explicitHeightThreshold a N d * (Q + 1) : ℕ) : ℝ) * curveComplexity G α β lam < StatementData.ht t := by
     linarith [Nat.cast_nonneg (α := ℝ) J₀]
   obtain ⟨J, hParamIndex, m0, z, tauExt, M, hJLe, hJQ, hTauNonneg, hz, hρ, hnx, hγ, hMBound, hMk, hp⟩ :=
-    auxiliary_construction_holds resultant_coeff_bound_holds explicit_lift_bound_holds a N d J₀ Q F hd G α β lam hD s t hst hc hJNonneg
+    auxiliary_construction_holds resultant_coeff_bound_holds explicit_lift_bound_holds a N d J₀ Q F hd G α β lam hD s t hst hc hJLeHt
   obtain ⟨p, hpp, σ, hSigma, hkp, -, hpBound⟩ := hO F hd J z (rho2 hParamIndex m0) (fun _ => 0) (fun _ => degreeBound17 a N + 1)
     (fun l => tauExt * wt a l) (fun _ => d * degreeBound17 a N * tauExt) M hJLe hJQ hz hρ
     (fun j _ => ⟨le_trans (curve_bound_succ_le a N) (curve_bound_le_extended_bound a N d), hnx,
       mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) hTauNonneg, hγ⟩)
     hMBound hMk
   have hk : hCompat8 a N < p := lt_of_le_of_lt (curve_bound_le_extended_bound a N d) hkp
-  obtain ⟨TaggedIndex, hG2, hNonzero⟩ := embedding_product_nonvanishing_holds a N d (scaledPrimeThreshold a N d) p σ hParamIndex m0 z tauExt hTauNonneg (twice_mul_curve_bound_le a N d) fun i => by
+  obtain ⟨hEmbed, hEmbedBound, hPairingNe⟩ := embedding_product_nonvanishing_holds a N d (scaledPrimeThreshold a N d) p σ hParamIndex m0 z tauExt hTauNonneg (twice_mul_curve_bound_le a N d) fun i => by
     obtain ⟨α', β', alpha, hFBound, hDAux, hDistBound, hxz, hx, hm, hEval⟩ := hp p (σ i) hSigma hkp
     exact single_witt_witness a N p hk (hParamIndex.map (MvPolynomial.map (σ i))) (σ i m0) (fun l => σ i (z l)) α' β' alpha hFBound hDAux hDistBound hxz
       hx hm hEval
-  exact hNonzero (hpBound TaggedIndex hG2)
+  exact hPairingNe (hpBound hEmbed hEmbedBound)
 
 theorem imported_below_indices {X d k : ℕ} (hd : 1 ≤ d) (hX : 30 * d ≤ X) (hk : ImportedBelow X 288 (2 * k + 2)) :
     ImportedBelow X (3100000000000000 * d) (PrimeBounds.explicitGrowth 2 (amplifiedRuleSystemSize (10 * d) 1 2 k)) ∧
@@ -110,10 +110,10 @@ theorem weighted_parameter_height_bound : WeightedHeightLinearDegreeExponents :=
   · exact (((ImportedBelow.mk hc).mul ((((hQ.succ_of_scale_by_q h2).succ_of_scale_by_q h2).mul hK').succ_of_scale_by_q h2)).mono h2 (by omega)).le
   · exact max_le (max_le (hIndexJ.mono h2 (by omega)).le (hQ.mono h2 (by omega)).le) (hS.mono h2 (by omega)).le
 
-theorem transfer {X Y B H L S T h : ℝ} {e e' f f' k : ℕ} (hX : 2 ≤ X) (hH : 0 ≤ H) (hL : 0 ≤ L) (hWAuxiliary : 0 ≤ Y)
+theorem transfer {X Y B H L S T h : ℝ} {e e' f f' k : ℕ} (hX : 2 ≤ X) (hH : 0 ≤ H) (hL : 0 ≤ L) (hYNonneg11 : 0 ≤ Y)
     (hY : Y ≤ X ^ e) (hB : B ≤ X ^ f) (he : e + 2 * k + 2 ≤ e') (hf : f + k ≤ f') (hS : S ≤ X ^ k * (1 + H))
     (hT : T ≤ Y * (1 + S + L) + B) (hh : h ≤ X ^ k * (1 + H + T)) : h ≤ X ^ e' * (1 + H + L) + X ^ f' := by
-  have h₁ := EffectiveMordell3.transfer (T := T - B) (h := h - X ^ k * B) hX hH hL hWAuxiliary hY he hS (by linarith) (by linarith)
+  have h₁ := EffectiveMordell3.transfer (T := T - B) (h := h - X ^ k * B) hX hH hL hYNonneg11 hY he hS (by linarith) (by linarith)
   have h₂ : X ^ k * B ≤ X ^ f' :=
     calc X ^ k * B ≤ X ^ k * X ^ f := mul_le_mul_of_nonneg_left hB (by positivity)
       _ = X ^ (f + k) := by ring
@@ -154,14 +154,14 @@ theorem smooth_plane_ratio_height_bound : sourceSmoothPlane := by
   have hH : 0 ≤ multivariateCoeffHeightSum G := Finset.sum_nonneg fun _ _ => ht_nonneg _
   have hL := log_abs_discr_nonneg43 F
   have hN' : (4 : ℝ) ≤ N := by exact_mod_cast hN
-  have hMulDegree : (15 : ℝ) * N ≤ 15 * N * d := le_mul_of_one_le_right (by positivity) (by exact_mod_cast hOneLeD16)
+  have hNLe : (15 : ℝ) * N ≤ 15 * N * d := le_mul_of_one_le_right (by positivity) (by exact_mod_cast hOneLeD16)
   have he : 16 * 10 ^ 7 * d + 2 * 6 + 2 ≤ 2 * 10 ^ 8 * d := by omega
   have hf' : 31 * 10 ^ 14 * d + 6 ≤ 4 * 10 ^ 15 * d := by omega
   generalize 16 * 10 ^ 7 * d = e at hT he
   generalize 2 * 10 ^ 8 * d = e' at he ⊢
   generalize 31 * 10 ^ 14 * d = g at hT hf'
   generalize 4 * 10 ^ 15 * d = g' at hf' ⊢
-  generalize (15 : ℝ) * N * d = X at hT hMulDegree ⊢
+  generalize (15 : ℝ) * N * d = X at hT hNLe ⊢
   have hX : (2 : ℝ) ≤ X := by linarith
   have hc : ((100 * (N + 1) ^ 6 : ℕ) : ℝ) ≤ X ^ 6 := by
     have h2 : ((N : ℝ) + 1) ^ 6 ≤ (X / 10) ^ 6 := pow_le_pow_left₀ (by positivity) (by linarith) 6

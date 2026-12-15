@@ -69,16 +69,16 @@ theorem WeightedSystem2.exists_system_realizing_mixed_products {γ κ J : Type} 
     · exact IsWeightedMonomial.left_pow a _
     · exact hmn ▸ (IsWeightedMonomial.abelianProd χ).mul (hH j)
     · exact (hG l).mul (.left a)
-  obtain ⟨B, hB, Y, hd, hr, hWitness⟩ := X.exists_system_of_weighted_forms hF (fun a => ⟨.inl a, fun _ _ => rfl⟩)
+  obtain ⟨B, hB, Y, hd, hr, hYProp⟩ := X.exists_system_of_weighted_forms hF (fun a => ⟨.inl a, fun _ _ => rfl⟩)
     (Fintype.card (κ × α) + Fintype.card J)
   have hy : ∀ s ξ l a, Y.value s ξ (.inr (.inr (l, a))) = G l (X.null s ξ) (X.form s ξ) * X.null s ξ a :=
-    fun s ξ l a => hWitness s ξ _
+    fun s ξ l a => hYProp s ξ _
   have hf : ∀ s ξ j, Y.value s ξ (.inr (.inl j)) = (∏ c, X.null s ξ (χ c)) * H j (X.null s ξ) (X.form s ξ) :=
-    fun s ξ j => hWitness s ξ _
-  obtain ⟨c, hc, exists_cubic_dominant⟩ := hl
+    fun s ξ j => hYProp s ξ _
+  obtain ⟨c, hc, hcLow⟩ := hl
   have low : ∀ s, ∀ ξ ∈ X.reduced, c * Real.exp (-(r * X.size ξ)) / 2 ≤ ‖Y.value s ξ ∘ (.inr ∘ .inr)‖ := by
     intro s ξ hξ
-    obtain ⟨l, h1⟩ := exists_cubic_dominant s ξ hξ
+    obtain ⟨l, h1⟩ := hcLow s ξ hξ
     obtain ⟨a, h2⟩ := X.lower s ξ hξ
     refine le_trans ?_ (norm_le_pi_norm _ (l, a))
     simp only [Function.comp_apply]
@@ -87,15 +87,15 @@ theorem WeightedSystem2.exists_system_realizing_mixed_products {γ κ J : Type} 
   refine ⟨B, Y, by omega, by omega, fun s ξ hξ e v h => ?_, fun j s δ hδ => ?_, fun s ξ hξ =>
     ⟨Y.value s ξ, ⟨s, ξ, hd ▸ hξ, 1, one_ne_zero, (one_smul _ _).symm⟩, hf s ξ, hy s ξ⟩⟩
   · rw [hr] at hξ
-    obtain ⟨l, h1⟩ := exists_cubic_dominant s ξ hξ
+    obtain ⟨l, h1⟩ := hcLow s ξ hξ
     refine X.eq_zero_of_scaled_null_deriv (hG l) hξ (norm_pos_iff.1 (lt_of_lt_of_le (by positivity) h1)) (e := e) fun a => ?_
     simpa only [Function.comp_apply, hy] using h (l, a)
   · obtain ⟨E, up⟩ := X.norm_null_prod_mul_monomial_le hχ (hH j)
     obtain ⟨K, hK, sub, mem⟩ := X.compact (2 * E / (δ * c) / (t - r))
     refine ⟨K, hK, hd ▸ sub, fun ξ hξ h0 => ?_, fun ξ hξ h => ?_⟩
-    · obtain ⟨s', combined, hXi, e, he, h⟩ := Y.reduce s ξ (hd ▸ sub hξ)
-      have h1 := low s' combined (hr ▸ hXi)
-      have h2 : Y.value s' combined ∘ (Sum.inr ∘ Sum.inr) = 0 := by
+    · obtain ⟨s', hsMem, hsLt, e, he, h⟩ := Y.reduce s ξ (hd ▸ sub hξ)
+      have h1 := low s' hsMem (hr ▸ hsLt)
+      have h2 : Y.value s' hsMem ∘ (Sum.inr ∘ Sum.inr) = 0 := by
         rw [h] at h0
         exact (smul_eq_zero_iff_right he).1 h0
       rw [h2, norm_zero] at h1

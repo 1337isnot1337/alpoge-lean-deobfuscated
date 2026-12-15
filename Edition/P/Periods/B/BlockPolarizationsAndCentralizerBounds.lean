@@ -78,14 +78,14 @@ end
 private theorem IsPrincipalPolarization.of_scaled_congruence (h : IsPrincipalPolarization j E) {F Γ : Matrix κ κ ℤ} {d : ℕ} (hd : d ≠ 0)
     (hΓ : Γ ∈ endomorphismRing j) (hF : IsUnit F.det) (alt : Fᵀ = -F) (e : d • F = Γᵀ * E * Γ) : IsPrincipalPolarization j F := by
   refine ⟨h.square, alt, ?_, hF⟩
-  have hDetAux4 : Γ.det ≠ 0 := fun h0 => by
+  have hDetNe : Γ.det ≠ 0 := fun h0 => by
     have := congrArg det e
     rw [det_mul, h0, mul_zero, ← Nat.cast_smul_eq_nsmul ℤ, det_smul] at this
     exact mul_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.2 hd)) hF.ne_zero this
   have hinj : Function.Injective (Γ.map ((↑) : ℤ → ℝ)).mulVec := by
     refine mulVec_injective_of_det_ne_zero ?_
     rw [← Int.cast_det]
-    exact Int.cast_ne_zero.2 hDetAux4
+    exact Int.cast_ne_zero.2 hDetNe
   have e' : (d : ℝ) • F.map ((↑) : ℤ → ℝ) = (Γ.map (↑))ᵀ * E.map (↑) * Γ.map (↑) := by
     ext a b
     have := congrArg (Int.cast : ℤ → ℝ) (congrFun₂ e a b)
@@ -102,11 +102,11 @@ theorem FinitelyManyPolarizations.hermitian_finiteness_bound {ι : Type} [Fintyp
   have hP : IsPrincipalPolarization (blockDiagonal fun _ : ι => j) (blockDiagonal fun _ : ι => E) := h.blockDiagonal4
   set D : Matrix (κ × ι) (κ × ι) ℤ := blockDiagonal fun _ : ι => E with hD
   have hmul : ∀ x y, Ψ (x * y) = Ψ x * Ψ y := fun x y => by simp only [Ψ, Matrix.map_mul, flatten_mul2]
-  have hBase4 : Ψ 1 = 1 := by
+  have hPsiOne : Ψ 1 = 1 := by
     simp only [Ψ, Matrix.map_one _ (map_zero _) (map_one _)]
     exact (flatten_diagonal_eq_block_diagonal 1).trans blockDiagonal_one
   have hmem : ∀ x, Ψ x ∈ endomorphismRing (blockDiagonal fun _ : ι => j) := fun x => flatten_mem_endomorphisms_iff.2 fun i k => (x i k).2
-  have hStarEq : ∀ x, D * Ψ xᴴ = (Ψ x)ᵀ * D := fun x => by
+  have hPsiConj : ∀ x, D * Ψ xᴴ = (Ψ x)ᵀ * D := fun x => by
     have e : (Ψ x)ᵀ = flattenBlockMatrix (of fun i k => (x k i).1ᵀ) := rfl
     rw [e, hD, ← flatten_diagonal_eq_block_diagonal, ← flatten_mul2, ← flatten_mul2]
     congr 1
@@ -119,14 +119,14 @@ theorem FinitelyManyPolarizations.hermitian_finiteness_bound {ι : Type} [Fintyp
     refine hP.of_scaled_congruence hd (hmem γ) ?_ ?_ ?_
     · rw [det_mul]
       refine hP.detIsUnit.mul (IsUnit.of_mul_eq_one (Ψ y).det ?_)
-      rw [← det_mul, ← hmul, hy, hBase4, det_one]
-    · rw [transpose_mul, hP.alternating, Matrix.mul_neg, ← hStarEq, hh]
-    · rw [← hStarEq, mul_assoc, ← hmul, ← e, ← mul_smul_comm]
+      rw [← det_mul, ← hmul, hy, hPsiOne, det_one]
+    · rw [transpose_mul, hP.alternating, Matrix.mul_neg, ← hPsiConj, hh]
+    · rw [← hPsiConj, mul_assoc, ← hmul, ← e, ← mul_smul_comm]
       rfl
   obtain ⟨M, rfl⟩ := flatten_bijective.2 U
   let u : Matrix ι ι (endomorphismRing j) := of fun i k => ⟨M i k, flatten_mem_endomorphisms_iff.1 hU i k⟩
   refine ⟨a, b, hab, u, ?_⟩
-  rw [show flattenBlockMatrix M = Ψ u from rfl, ← mul_assoc, ← hStarEq, mul_assoc, mul_assoc, ← hmul, ← hmul,
+  rw [show flattenBlockMatrix M = Ψ u from rfl, ← mul_assoc, ← hPsiConj, mul_assoc, mul_assoc, ← hmul, ← hmul,
     ((isUnit_iff_isUnit_det D).2 hP.detIsUnit).mul_right_inj, ← mul_assoc] at e
   exact map_injective Subtype.val_injective (flatten_bijective.1 e)
 

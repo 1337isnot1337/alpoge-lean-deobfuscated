@@ -25,7 +25,7 @@ private lemma sum_prime_factor_logs_le_log {n : ℕ} (hn : n ≠ 0) :
   refine Finset.sum_le_sum fun p hp => ?_
   have h1 : 0 < n.factorization p :=
     (Nat.prime_of_mem_primeFactors hp).factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hp)
-  have hFirst : (1 : ℝ) ≤ n.factorization p := by exact_mod_cast h1
+  have hOneLeFact : (1 : ℝ) ≤ n.factorization p := by exact_mod_cast h1
   have h2 : 0 ≤ Real.log p := Real.log_natCast_nonneg p
   nlinarith
 
@@ -61,11 +61,11 @@ private lemma exists_primitive_rescaling_le_six {A B : ℤ} (hAB : IsFourthSixth
   have h2 := hAB 2 Nat.prime_two
   have h3 := hAB 3 Nat.prime_three
   norm_num at h2 h3
-  obtain ⟨x, y, u, hu0, hU9, hx, hy, hx2, hx3⟩ : ∃ x y u : ℤ, 0 < u ∧ u ≤ 6 ∧
+  obtain ⟨x, y, u, hu0, huLeSix, hx, hy, hx2, hx3⟩ : ∃ x y u : ℤ, 0 < u ∧ u ≤ 6 ∧
       x * u ^ 4 = -12 * A ∧ y * u ^ 6 = 108 * B ∧ ¬ ((16 : ℤ) ∣ x ∧ (64 : ℤ) ∣ y) ∧
       ¬ ((81 : ℤ) ∣ x ∧ (729 : ℤ) ∣ y) := by
     by_cases c2 : (16 : ℤ) ∣ 12 * A ∧ (64 : ℤ) ∣ 108 * B <;>
-      by_cases finiteness_branch_of_auxiliary_results : (81 : ℤ) ∣ 12 * A ∧ (729 : ℤ) ∣ 108 * B
+      by_cases hDivByThreePowers : (81 : ℤ) ∣ 12 * A ∧ (729 : ℤ) ∣ 108 * B
     · refine ⟨-12 * A / 1296, 108 * B / 46656, 6, by norm_num, le_rfl, ?_, ?_, ?_, ?_⟩
       · rw [show (6 : ℤ) ^ 4 = 1296 by norm_num]; omega
       · rw [show (6 : ℤ) ^ 6 = 46656 by norm_num]; omega
@@ -84,7 +84,7 @@ private lemma exists_primitive_rescaling_le_six {A B : ℤ} (hAB : IsFourthSixth
     · refine ⟨-12 * A, 108 * B, 1, by norm_num, by norm_num, by ring, by ring, ?_, ?_⟩
       · omega
       · omega
-  refine ⟨x, y, u, hu0, hU9, hx, hy, fun p hp hxy => ?_⟩
+  refine ⟨x, y, u, hu0, huLeSix, hx, hy, fun p hp hxy => ?_⟩
   obtain ⟨h4, h6⟩ := hxy
   by_cases hp2 : p = 2
   · subst hp2
@@ -135,16 +135,16 @@ private lemma discriminant_prime_log_sum_le (A B : ℤ) (hD : shortDiscriminantF
   have hn : D.natAbs ≠ 0 := Int.natAbs_ne_zero.2 hD
   have hsplit := Finset.sum_filter_add_sum_filter_not D.natAbs.primeFactors
     (fun p => 5 ≤ p ∧ padicValInt p D ≤ 56) (fun p => Real.log (p : ℝ))
-  have hFilterSplit := Finset.sum_filter_add_sum_filter_not
+  have hSumSplit := Finset.sum_filter_add_sum_filter_not
     (D.natAbs.primeFactors.filter fun p => ¬ (5 ≤ p ∧ padicValInt p D ≤ 56))
     (fun p => p < 5) (fun p => Real.log (p : ℝ))
-  have hUpper : ∑ p ∈ (D.natAbs.primeFactors.filter
+  have hSmallPrimeSum : ∑ p ∈ (D.natAbs.primeFactors.filter
       fun p => ¬ (5 ≤ p ∧ padicValInt p D ≤ 56)).filter (fun p => p < 5), Real.log (p : ℝ) ≤
         ∑ p ∈ Finset.range 5, Real.log p := by
     refine Finset.sum_le_sum_of_subset_of_nonneg (fun p hp => ?_)
       fun p _ _ => Real.log_natCast_nonneg p
     exact Finset.mem_range.2 (Finset.mem_filter.1 hp).2
-  have hSetProp : ∑ p ∈ (D.natAbs.primeFactors.filter
+  have hLargePrimeSum : ∑ p ∈ (D.natAbs.primeFactors.filter
       fun p => ¬ (5 ≤ p ∧ padicValInt p D ≤ 56)).filter (fun p => ¬ p < 5), Real.log (p : ℝ) ≤
         ∑ p ∈ D.natAbs.primeFactors with 56 < D.natAbs.factorization p, Real.log p := by
     refine Finset.sum_le_sum_of_subset_of_nonneg (fun p hp => ?_)
@@ -152,85 +152,85 @@ private lemma discriminant_prime_log_sum_le (A B : ℤ) (hD : shortDiscriminantF
     simp only [Finset.mem_filter] at hp ⊢
     obtain ⟨⟨hpf, hnot⟩, h5⟩ := hp
     refine ⟨hpf, ?_⟩
-    have hWitness : padicValInt p D = D.natAbs.factorization p := by
+    have hPadicEq : padicValInt p D = D.natAbs.factorization p := by
       rw [Nat.factorization_def _ (Nat.prime_of_mem_primeFactors hpf)]
       rfl
     omega
   have hh := high_multiplicity_prime_logs_le hn
-  have hSumLogPrimes : ∑ p ∈ boundedValuationBadPrimes A B, Real.log (p : ℝ) =
+  have hBadPrimesSum : ∑ p ∈ boundedValuationBadPrimes A B, Real.log (p : ℝ) =
       ∑ p ∈ D.natAbs.primeFactors with 5 ≤ p ∧ padicValInt p D ≤ 56, Real.log (p : ℝ) := rfl
-  rw [hSumLogPrimes]
+  rw [hBadPrimesSum]
   linarith
 
 theorem discr_bound_of_weighted_radical_bound : RadicalToBadPrimeLogSum := by
-  intro hApproxOf
-  obtain ⟨C, hC⟩ := hApproxOf 1 one_pos
+  intro hBound
+  obtain ⟨C, hC⟩ := hBound 1 one_pos
   refine ⟨(Real.log 2 + 12 * Real.log 6 + Real.log (max C 1) + 14 * Real.log 432 +
     14 * ∑ p ∈ Finset.range 5, Real.log p + Real.log 31) / 14, fun A B hD hAB => ?_⟩
-  obtain ⟨x, y, u, hu0, hU9, hx, hy, hxy⟩ := exists_primitive_rescaling_le_six hAB
+  obtain ⟨x, y, u, hu0, huLeSix, hx, hy, hxy⟩ := exists_primitive_rescaling_le_six hAB
   have hk : (x ^ 3 - y ^ 2) * u ^ 12 = -432 * shortDiscriminantFactor A B := by
     have e : (x ^ 3 - y ^ 2) * u ^ 12 = (x * u ^ 4) ^ 3 - (y * u ^ 6) ^ 2 := by ring
     rw [e, hx, hy, shortDiscriminantFactor]
     ring
-  have hkReal : x ^ 3 - y ^ 2 ≠ 0 := by
+  have hDiffNe : x ^ 3 - y ^ 2 ≠ 0 := by
     intro h0
     rw [h0, zero_mul] at hk
     exact hD (by omega)
-  have hH := hC x y (fun h => hkReal (by rw [h, sub_self])) hxy
+  have hH := hC x y (fun h => hDiffNe (by rw [h, sub_self])) hxy
   rw [show (6 : ℝ) + 1 = ((7 : ℕ) : ℝ) by norm_num, Real.rpow_natCast] at hH
   push_cast at hH
   set k := x ^ 3 - y ^ 2 with hkDef
   set Q : ℝ := (weightedRadical x k : ℝ) with hQEq2
-  have hQLower : 1 ≤ Q := by
+  have hOneLeQ : 1 ≤ Q := by
     rw [hQEq2]
     exact_mod_cast weightedRadical_pos x k
-  have hQSeven : 1 ≤ Q ^ 7 := one_le_pow₀ hQLower
+  have hQSeven : 1 ≤ Q ^ 7 := one_le_pow₀ hOneLeQ
   set C₁ := max C 1 with hC₁
-  have hOneLeC11 : 1 ≤ C₁ := le_max_right _ _
-  have hU3 : (0 : ℝ) < u := by exact_mod_cast hu0
-  have hUpperBound26 : (u : ℝ) ≤ 6 := by exact_mod_cast hU9
+  have hOneLeCOne : 1 ≤ C₁ := le_max_right _ _
+  have hUPos : (0 : ℝ) < u := by exact_mod_cast hu0
+  have hULeSix : (u : ℝ) ≤ 6 := by exact_mod_cast huLeSix
   have hxR : |(x : ℝ)| * (u : ℝ) ^ 4 = 12 * |(A : ℝ)| := by
     have := congrArg (fun t : ℤ => |(t : ℝ)|) hx
-    simp only [Int.cast_mul, Int.cast_pow, abs_mul, abs_pow, abs_of_pos hU3, Int.cast_neg] at this
+    simp only [Int.cast_mul, Int.cast_pow, abs_mul, abs_pow, abs_of_pos hUPos, Int.cast_neg] at this
     rw [this]
     norm_num
   have hyR : |(y : ℝ)| * (u : ℝ) ^ 6 = 108 * |(B : ℝ)| := by
     have := congrArg (fun t : ℤ => |(t : ℝ)|) hy
-    simp only [Int.cast_mul, Int.cast_pow, abs_mul, abs_pow, abs_of_pos hU3] at this
+    simp only [Int.cast_mul, Int.cast_pow, abs_mul, abs_pow, abs_of_pos hUPos] at this
     rw [this]
     norm_num
-  have huFourth : (u : ℝ) ^ 4 ≤ 6 ^ 4 := pow_le_pow_left₀ hU3.le hUpperBound26 4
-  have huSixthLe : (u : ℝ) ^ 6 ≤ 6 ^ 6 := pow_le_pow_left₀ hU3.le hUpperBound26 6
-  have hXStep : |(A : ℝ)| ≤ 6 ^ 4 * |(x : ℝ)| := by
+  have hUPowFour : (u : ℝ) ^ 4 ≤ 6 ^ 4 := pow_le_pow_left₀ hUPos.le hULeSix 4
+  have hUPowSix : (u : ℝ) ^ 6 ≤ 6 ^ 6 := pow_le_pow_left₀ hUPos.le hULeSix 6
+  have hAbsALe : |(A : ℝ)| ≤ 6 ^ 4 * |(x : ℝ)| := by
     have := abs_nonneg (x : ℝ)
     have := abs_nonneg (A : ℝ)
     nlinarith
-  have hTotalBound : |(B : ℝ)| ≤ 6 ^ 6 * |(y : ℝ)| := by
+  have hAbsBLe : |(B : ℝ)| ≤ 6 ^ 6 * |(y : ℝ)| := by
     have := abs_nonneg (y : ℝ)
     have := abs_nonneg (B : ℝ)
     nlinarith
-  have hAuxBound3 : |(A : ℝ)| ^ 3 ≤ 6 ^ 12 * |(x : ℝ)| ^ 3 := by
-    calc |(A : ℝ)| ^ 3 ≤ (6 ^ 4 * |(x : ℝ)|) ^ 3 := pow_le_pow_left₀ (abs_nonneg _) hXStep 3
+  have hACubeLe : |(A : ℝ)| ^ 3 ≤ 6 ^ 12 * |(x : ℝ)| ^ 3 := by
+    calc |(A : ℝ)| ^ 3 ≤ (6 ^ 4 * |(x : ℝ)|) ^ 3 := pow_le_pow_left₀ (abs_nonneg _) hAbsALe 3
       _ = 6 ^ 12 * |(x : ℝ)| ^ 3 := by ring
-  have hTwoLe : (B : ℝ) ^ 2 ≤ 6 ^ 12 * (y : ℝ) ^ 2 := by
+  have hBSqLe : (B : ℝ) ^ 2 ≤ 6 ^ 12 * (y : ℝ) ^ 2 := by
     calc (B : ℝ) ^ 2 = |(B : ℝ)| ^ 2 := (sq_abs _).symm
-      _ ≤ (6 ^ 6 * |(y : ℝ)|) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hTotalBound 2
+      _ ≤ (6 ^ 6 * |(y : ℝ)|) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hAbsBLe 2
       _ = 6 ^ 12 * (y : ℝ) ^ 2 := by rw [mul_pow, sq_abs]; ring
   set M : ℝ := max (max (|(A : ℝ)| ^ 3) ((B : ℝ) ^ 2)) 2 with hMDef4
-  have hIndexJ : shortCurveHeight A B = Real.log M := rfl
-  have hxM : |(x : ℝ)| ^ 3 ≤ C * Q ^ 7 :=
+  have hLogEq : shortCurveHeight A B = Real.log M := rfl
+  have hXCubeLe : |(x : ℝ)| ^ 3 ≤ C * Q ^ 7 :=
     le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hH
-  have hyAux4 : (y : ℝ) ^ 2 ≤ C * Q ^ 7 :=
+  have hYSqLe : (y : ℝ) ^ 2 ≤ C * Q ^ 7 :=
     le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hH
-  have hMulDet : C * Q ^ 7 ≤ C₁ * Q ^ 7 :=
+  have hCLe : C * Q ^ 7 ≤ C₁ * Q ^ 7 :=
     mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
-  have hMReal : M ≤ 2 * 6 ^ 12 * C₁ * Q ^ 7 := by
-    have h1 : 1 ≤ C₁ * Q ^ 7 := one_le_mul_of_one_le_of_one_le hOneLeC11 hQSeven
+  have hMLe : M ≤ 2 * 6 ^ 12 * C₁ * Q ^ 7 := by
+    have h1 : 1 ≤ C₁ * Q ^ 7 := one_le_mul_of_one_le_of_one_le hOneLeCOne hQSeven
     refine max_le (max_le ?_ ?_) ?_ <;> nlinarith
   have hM1 : 1 ≤ M := le_trans (by norm_num) (le_max_right _ _)
-  have hLogM3 : Real.log M ≤ Real.log 2 + 12 * Real.log 6 + Real.log C₁ + 7 * Real.log Q := by
+  have hLogMLe : Real.log M ≤ Real.log 2 + 12 * Real.log 6 + Real.log C₁ + 7 * Real.log Q := by
     calc Real.log M ≤ Real.log (2 * 6 ^ 12 * C₁ * Q ^ 7) :=
-          Real.log_le_log (by linarith) hMReal
+          Real.log_le_log (by linarith) hMLe
       _ = Real.log 2 + 12 * Real.log 6 + Real.log C₁ + 7 * Real.log Q := by
           rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity)
             (by positivity), Real.log_mul (by norm_num) (by norm_num), Real.log_pow,
@@ -246,7 +246,7 @@ theorem discr_bound_of_weighted_radical_bound : RadicalToBadPrimeLogSum := by
       (432 : ℕ).primeFactors ∪ (shortDiscriminantFactor A B).natAbs.primeFactors := by
     rw [← Nat.primeFactors_mul (by norm_num) hD0]
     exact Nat.primeFactors_mono hdvd (by positivity)
-  have hLProdLower : ∑ p ∈ k.natAbs.primeFactors, Real.log p ≤
+  have hPrimeLogSum : ∑ p ∈ k.natAbs.primeFactors, Real.log p ≤
       Real.log 432 + ∑ p ∈ (shortDiscriminantFactor A B).natAbs.primeFactors, Real.log p := by
     have h1 := Finset.sum_le_sum_of_subset_of_nonneg hsub
       (f := fun p : ℕ => Real.log (p : ℝ)) fun p _ _ => Real.log_natCast_nonneg p
@@ -257,9 +257,9 @@ theorem discr_bound_of_weighted_radical_bound : RadicalToBadPrimeLogSum := by
     have h4 := sum_prime_factor_logs_le_log (n := 432) (by norm_num)
     push_cast at h4
     linarith
-  have hRankMul2 := log_weighted_radical_le_twice_sum x k
-  have hSumHeight := discriminant_prime_log_sum_le A B hD
-  have hLocalAux2 : Real.log (shortDiscriminantFactor A B).natAbs ≤ Real.log 31 + Real.log M := by
+  have hKBound := log_weighted_radical_le_twice_sum x k
+  have hDiscLogSum := discriminant_prime_log_sum_le A B hD
+  have hLogDiscLe : Real.log (shortDiscriminantFactor A B).natAbs ≤ Real.log 31 + Real.log M := by
     have habs : ((shortDiscriminantFactor A B).natAbs : ℝ) ≤ 31 * M := by
       rw [Nat.cast_natAbs, shortDiscriminantFactor]
       push_cast
@@ -274,9 +274,9 @@ theorem discr_bound_of_weighted_radical_bound : RadicalToBadPrimeLogSum := by
     have hpos : (0 : ℝ) < (shortDiscriminantFactor A B).natAbs := by exact_mod_cast Nat.pos_of_ne_zero hD0
     calc Real.log (shortDiscriminantFactor A B).natAbs ≤ Real.log (31 * M) := Real.log_le_log hpos habs
       _ = Real.log 31 + Real.log M := Real.log_mul (by norm_num) (by linarith)
-  have hJNonneg : 0 ≤ Real.log M := Real.log_nonneg hM1
+  have hLogMNonneg : 0 ≤ Real.log M := Real.log_nonneg hM1
   have h31 : 0 ≤ Real.log 31 := Real.log_nonneg (by norm_num)
-  rw [hIndexJ]
+  rw [hLogEq]
   linarith
 
 end ArithmeticResults

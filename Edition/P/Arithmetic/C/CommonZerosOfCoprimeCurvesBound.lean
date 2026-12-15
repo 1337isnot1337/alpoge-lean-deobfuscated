@@ -80,24 +80,23 @@ theorem nat_degree_resultant_le5 {f g : ℚ[X][X]} {r : ℕ} (m n : ℕ) (hf : �
     split_ifs <;> simp [hf]
 
 theorem common_zeros_card_le_of_natDegree_zero {r : ℕ} {G H : ℚ[X][X]} (hG : Irreducible G) (hGH : ¬ G ∣ H)
-    (hGBound3 : totalDegreeLe G r) (hHBound : totalDegreeLe H r) (h0 : G.natDegree = 0) :
+    (hGDeg5 : totalDegreeLe G r) (hHDeg : totalDegreeLe H r) (h0 : G.natDegree = 0) :
     {p : ℚ × ℚ | G.evalEval p.1 p.2 = 0 ∧ H.evalEval p.1 p.2 = 0}.encard ≤ (r * r : ℕ) := by
-  have hGAux8 : G = C (G.coeff 0) := eq_C_of_natDegree_eq_zero h0
-  have hg : G.coeff 0 ≠ 0 := fun h => hG.ne_zero (by rw [hGAux8, h, C_0])
-  refine encard_le_mul_of_fibre_root_counts _ (G.coeff 0) (fun x => H.map (evalRingHom x)) r r hg
-      (nat_degree_coeff_le_of_total_degree_le hGBound3 0)
-    (fun x hx hH => hGH ?_) (fun x => (natDegree_map_le).trans (natDegree_le2 hHBound)) ?_
+  have hGConst : G = C (G.coeff 0) := eq_C_of_natDegree_eq_zero h0
+  have hg : G.coeff 0 ≠ 0 := fun h => hG.ne_zero (by rw [hGConst, h, C_0])
+  refine encard_le_mul_of_fibre_root_counts _ (G.coeff 0) (fun x => H.map (evalRingHom x)) r r hg (nat_degree_coeff_le_of_total_degree_le hGDeg5 0)
+    (fun x hx hH => hGH ?_) (fun x => (natDegree_map_le).trans (natDegree_le2 hHDeg)) ?_
   · obtain ⟨u, hu⟩ := (dvd_iff_isRoot).2 hx
-    have hk : G = C (X - C x) * C u := by rw [hGAux8, hu, C_mul]
+    have hk : G = C (X - C x) * C u := by rw [hGConst, hu, C_mul]
     rcases hG.isUnit_or_isUnit hk with h | h
     · exact absurd (isUnit_C.1 h) (not_isUnit_X_sub_C x)
     · exact (h.dvd_mul_right.1 (hk ▸ dvd_rfl)).trans (C_X_sub_C_dvd_of_map_eval_eq_zero hH)
   · rintro ⟨x, y⟩ ⟨h1, h2⟩
     refine ⟨?_, by rwa [map_evalRingHom_eval]⟩
-    rwa [hGAux8, evalEval_C] at h1
+    rwa [hGConst, evalEval_C] at h1
 
 theorem common_zeros_card_le_of_natDegree_ne_zero {r : ℕ} {G H : ℚ[X][X]} (hG : Irreducible G) (hGH : ¬ G ∣ H)
-    (hGBound3 : totalDegreeLe G r) (hHBound : totalDegreeLe H r) (h0 : G.natDegree ≠ 0) :
+    (hGDeg5 : totalDegreeLe G r) (hHDeg : totalDegreeLe H r) (h0 : G.natDegree ≠ 0) :
     {p : ℚ × ℚ | G.evalEval p.1 p.2 = 0 ∧ H.evalEval p.1 p.2 = 0}.encard ≤ (2 * r ^ 2 * r : ℕ) := by
   let K := FractionRing ℚ[X]
   have hinj : Function.Injective (algebraMap ℚ[X] K) := IsFractionRing.injective ℚ[X] K
@@ -111,10 +110,9 @@ theorem common_zeros_card_le_of_natDegree_ne_zero {r : ℕ} {G H : ℚ[X][X]} (h
     rw [natDegree_map_eq_of_injective hinj, natDegree_map_eq_of_injective hinj, resultant_map_map, h, map_zero]
   obtain ⟨p, q, -, -, hpq⟩ := exists_mul_add_mul_eq_C_resultant G H le_rfl le_rfl (Or.inl h0)
   refine encard_le_mul_of_fibre_root_counts _ (resultant G H) (fun x => G.map (evalRingHom x)) (2 * r ^ 2) r hR ?_
-    (fun x _ => map_eval_ne_zero_of_irreducible2 hG h0 x) (fun x => (natDegree_map_le).trans (natDegree_le2 hGBound3)) ?_
-  · refine (nat_degree_resultant_le5 _ _ (nat_degree_coeff_le_of_total_degree_le hGBound3)
-      (nat_degree_coeff_le_of_total_degree_le hHBound)).trans ?_
-    have := Nat.mul_le_mul_right r (Nat.add_le_add (natDegree_le2 hGBound3) (natDegree_le2 hHBound))
+    (fun x _ => map_eval_ne_zero_of_irreducible2 hG h0 x) (fun x => (natDegree_map_le).trans (natDegree_le2 hGDeg5)) ?_
+  · refine (nat_degree_resultant_le5 _ _ (nat_degree_coeff_le_of_total_degree_le hGDeg5) (nat_degree_coeff_le_of_total_degree_le hHDeg)).trans ?_
+    have := Nat.mul_le_mul_right r (Nat.add_le_add (natDegree_le2 hGDeg5) (natDegree_le2 hHDeg))
     nlinarith
   · rintro ⟨x, y⟩ ⟨h1, h2⟩
     refine ⟨?_, by rwa [map_evalRingHom_eval]⟩
@@ -125,15 +123,15 @@ end CommonZeroCubicBound
 
 open CommonZeroCubicBound in
 theorem common_zero_bound_holds : CommonZeroCubicBound := by
-  intro r G H hG hGH hGBound3 hHBound
+  intro r G H hG hGH hGDeg5 hHDeg
   by_cases h0 : G.natDegree = 0
-  · refine (common_zeros_card_le_of_natDegree_zero hG hGH hGBound3 hHBound h0).trans ?_
+  · refine (common_zeros_card_le_of_natDegree_zero hG hGH hGDeg5 hHDeg h0).trans ?_
     have : r * r ≤ 2 * r ^ 3 := by
       rcases Nat.eq_zero_or_pos r with rfl | hr
       · simp
       · nlinarith
     exact_mod_cast this
-  · refine (common_zeros_card_le_of_natDegree_ne_zero hG hGH hGBound3 hHBound h0).trans ?_
+  · refine (common_zeros_card_le_of_natDegree_ne_zero hG hGH hGDeg5 hHDeg h0).trans ?_
     exact_mod_cast (by ring : 2 * r ^ 2 * r = 2 * r ^ 3).le
 
 end ArithmeticCore.IntegralPointCounting2.SaturatedFiltration

@@ -18,7 +18,7 @@ private theorem two_cubic_prod_nsmul_eq {K : Type} [Field K] (W : WeierstrassCur
     (hp : p.Prime) (hm : ¬ p ∣ m) (T : W.toAffine.Point) (hT : p • T = 0) :
     ∏ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • m • T).xRep 0) =
       ∏ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • T).xRep 0) := by
-  have hReductionBound : ∀ n : ℕ, n • T = (n % p) • T := by
+  have hNsmulModP : ∀ n : ℕ, n • T = (n % p) • T := by
     intro n
     conv_lhs => rw [← Nat.mod_add_div n p]
     rw [add_nsmul, mul_nsmul', smul_comm p (n / p) T, hT, nsmul_zero, add_zero]
@@ -58,7 +58,7 @@ private theorem two_cubic_prod_nsmul_eq {K : Type} [Field K] (W : WeierstrassCur
     exact ⟨k, hk, rfl⟩
   refine Finset.prod_nbij (fun k => k * m % p) hmaps hinj hsurj ?_
   intro k _
-  rw [smul_smul, hReductionBound (k * m)]
+  rw [smul_smul, hNsmulModP (k * m)]
 
 private theorem torsion_product_nsmul_eq {K : Type} [Field K] (W : WeierstrassCurve K) {p m : ℕ}
     (hp : p.Prime) (hm : ¬ p ∣ m) (T : W.toAffine.Point) (hT : p • T = 0) :
@@ -136,10 +136,10 @@ private theorem exists_linear_combination_of_indep {K : Type} [Field K] {u a : F
 
 private theorem false_of_two_lines_and_ratio_ne_pm_one {K : Type} [Field K] {u a b : Fin 2 → K} {t s c c' β α : K}
     (hua : ∀ x y : K, x • u + y • a = 0 → x = 0 ∧ y = 0)
-    (hUpperBound7 : ∀ x y : K, x • u + y • b = 0 → x = 0 ∧ y = 0)
+    (hCoeffsZero : ∀ x y : K, x • u + y • b = 0 → x = 0 ∧ y = 0)
     (hab : ∀ x y : K, x • a + y • b = 0 → x = 0 ∧ y = 0)
     (hb : b = β • u + α • a) (hc' : s • b + c' • u = (β * (t * s)) • u + α • (s • a + c • u))
-    (hs : s ≠ 0) (hPos12 : t ≠ 0) (htLower : t ≠ 1) (htm : t ≠ -1)
+    (hs : s ≠ 0) (htNeZero20 : t ≠ 0) (htNeOne : t ≠ 1) (htm : t ≠ -1)
     (hga : ∃ k : K, s • a + c • u = k • a ∨ s • a + c • u = k • b)
     (hgb : ∃ k : K, s • b + c' • u = k • a ∨ s • b + c' • u = k • b) : False := by
   have hβ : β ≠ 0 := by
@@ -154,38 +154,38 @@ private theorem false_of_two_lines_and_ratio_ne_pm_one {K : Type} [Field K] {u a
   obtain ⟨k, hk | hk⟩ := hga <;> obtain ⟨k', hk' | hk'⟩ := hgb
   ·
     have hc : c = 0 := (hua c (s - k) (by linear_combination (norm := module) hk)).1
-    have hcAux2 : c' = -(s * β) := by
+    have hcEq14 : c' = -(s * β) := by
       have := (hua (s * β + c') (s * α - k') (by
         rw [hb] at hk'
         linear_combination (norm := module) hk')).1
       linear_combination this
-    have h : β * s * t = 0 := by linear_combination -E + hcAux2 - α * hc
-    exact mul_ne_zero (mul_ne_zero hβ hs) hPos12 h
+    have h : β * s * t = 0 := by linear_combination -E + hcEq14 - α * hc
+    exact mul_ne_zero (mul_ne_zero hβ hs) htNeZero20 h
   ·
     have hc : c = 0 := (hua c (s - k) (by linear_combination (norm := module) hk)).1
-    have hcAux2 : c' = 0 := (hUpperBound7 c' (s - k') (by linear_combination (norm := module) hk')).1
-    have h : β * s * (t - 1) = 0 := by linear_combination -E + hcAux2 - α * hc
-    exact mul_ne_zero (mul_ne_zero hβ hs) (sub_ne_zero.mpr htLower) h
+    have hcEq14 : c' = 0 := (hCoeffsZero c' (s - k') (by linear_combination (norm := module) hk')).1
+    have h : β * s * (t - 1) = 0 := by linear_combination -E + hcEq14 - α * hc
+    exact mul_ne_zero (mul_ne_zero hβ hs) (sub_ne_zero.mpr htNeOne) h
   ·
     have h1 := hua (c - k * β) (s - k * α) (by
       rw [hb] at hk
       linear_combination (norm := module) hk)
-    have hcAux2 : c' = -(s * β) := by
+    have hcEq14 : c' = -(s * β) := by
       have := (hua (s * β + c') (s * α - k') (by
         rw [hb] at hk'
         linear_combination (norm := module) hk')).1
       linear_combination this
     have h : β * s * (t + 1) = 0 := by
-      linear_combination -E + hcAux2 - α * h1.1 + β * h1.2
+      linear_combination -E + hcEq14 - α * h1.1 + β * h1.2
     exact mul_ne_zero (mul_ne_zero hβ hs) (fun h' => htm (eq_neg_of_add_eq_zero_left h')) h
   ·
     have h1 := hua (c - k * β) (s - k * α) (by
       rw [hb] at hk
       linear_combination (norm := module) hk)
-    have hcAux2 : c' = 0 := (hUpperBound7 c' (s - k') (by linear_combination (norm := module) hk')).1
+    have hcEq14 : c' = 0 := (hCoeffsZero c' (s - k') (by linear_combination (norm := module) hk')).1
     have h : β * s * t = 0 := by
-      linear_combination -E + hcAux2 - α * h1.1 + β * h1.2
-    exact mul_ne_zero (mul_ne_zero hβ hs) hPos12 h
+      linear_combination -E + hcEq14 - α * h1.1 + β * h1.2
+    exact mul_ne_zero (mul_ne_zero hβ hs) htNeZero20 h
 
 private theorem exists_smul_of_mem_zmultiples_image {F : Type} [Field F]
     {W : WeierstrassCurve F} {p : ℕ} {e : (Fin 2 → ZMod p) →+ GeometricPoints W}
@@ -210,38 +210,38 @@ private theorem exists_ne_zero_eq_of_torsionBasis {F : Type} [Field F] {W : Weie
 private theorem galois_image_in_either_line {F : Type} [Field F] {W : WeierstrassCurve F}
     {p : ℕ} {e : (Fin 2 → ZMod p) →+ GeometricPoints W} (he : Function.Injective e)
     {T : Fin 2 → GeometricPoints W} {σ : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F}
-    {a b g : Fin 2 → ZMod p} (hTPowA : T 0 = e a) (hBoundAux4 : T 1 = e b) (i : Fin 2)
+    {a b g : Fin 2 → ZMod p} (hTZero5 : T 0 = e a) (hTOne3 : T 1 = e b) (i : Fin 2)
     (hi : galoisAction W σ (T i) = e g)
-    (hRewrite2 : ∀ i, ∃ j, galoisAction W σ (T i) ∈ AddSubgroup.zmultiples (T j)) :
+    (hImageZmultiples : ∀ i, ∃ j, galoisAction W σ (T i) ∈ AddSubgroup.zmultiples (T j)) :
     ∃ k : ZMod p, g = k • a ∨ g = k • b := by
-  obtain ⟨j, hj⟩ := hRewrite2 i
+  obtain ⟨j, hj⟩ := hImageZmultiples i
   rw [hi] at hj
   fin_cases j
-  · rw [Fin.zero_eta, hTPowA] at hj
+  · rw [Fin.zero_eta, hTZero5] at hj
     obtain ⟨k, hk⟩ := exists_smul_of_mem_zmultiples_image he hj
     exact ⟨k, Or.inl hk⟩
-  · rw [Fin.mk_one, hBoundAux4] at hj
+  · rw [Fin.mk_one, hTOne3] at hj
     obtain ⟨k, hk⟩ := exists_smul_of_mem_zmultiples_image he hj
     exact ⟨k, Or.inr hk⟩
 
 theorem torsion_line_galois_constraint : GaloisScalarProductConsequence := by
-  intro heAux htBound5 F _ _ W p T x y w hΔ hp hPow20 hd hRewrite2 hxy hj hwp
+  intro heAux hActionAux F _ _ W p T x y w hΔ hp hPowTwenty hd hImageZmultiples hxy hj hwp
   have : Fact p.Prime := ⟨hp⟩
-  by_cases hValEq : -((p : ℤ) ^ 2 - 1) * projectiveVanishingOrder w (jInv2 W) ≤ 12 * projectiveVanishingOrder w (p : F)
-  · exact Or.inl hValEq
+  by_cases hOrdLe7 : -((p : ℤ) ^ 2 - 1) * projectiveVanishingOrder w (jInv2 W) ≤ 12 * projectiveVanishingOrder w (p : F)
+  · exact Or.inl hOrdLe7
   right
   rintro ⟨hx, hy⟩
-  obtain ⟨e, he, -⟩ := htBound5 F W p hΔ (by omega)
+  obtain ⟨e, he, -⟩ := hActionAux F W p hΔ (by omega)
   have hS : finrank ℚ F * ({1, -1} : Finset (ZMod p)).card < p - 1 := by
     have h2 : ({1, -1} : Finset (ZMod p)).card ≤ 2 := Finset.card_le_two
     calc finrank ℚ F * ({1, -1} : Finset (ZMod p)).card ≤ finrank ℚ F * 2 :=
           Nat.mul_le_mul_left _ h2
       _ < p - 1 := by omega
-  obtain ⟨σ, u, t, s, hu, htS, hs, hSigmaBound, hσ, hr⟩ :=
-    heAux F W p w e hΔ hPow20 hwp he (lt_of_not_ge hValEq) {1, -1} hS
+  obtain ⟨σ, u, t, s, hu, htS, hs, hActionSpec, hσ, hr⟩ :=
+    heAux F W p w e hΔ hPowTwenty hwp he (lt_of_not_ge hOrdLe7) {1, -1} hS
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at htS
-  obtain ⟨a, ha0, hTPowA⟩ := exists_ne_zero_eq_of_torsionBasis hp he (hRewrite2.1 0)
-  obtain ⟨b, hNonneg6, hBoundAux4⟩ := exists_ne_zero_eq_of_torsionBasis hp he (hRewrite2.1 1)
+  obtain ⟨a, ha0, hTZero5⟩ := exists_ne_zero_eq_of_torsionBasis hp he (hImageZmultiples.1 0)
+  obtain ⟨b, hbSpec, hTOne3⟩ := exists_ne_zero_eq_of_torsionBasis hp he (hImageZmultiples.1 1)
   apply hr x y hx hy
   rw [hxy.1, hxy.2]
   by_cases hau : ∃ k : ZMod p, a = k • u
@@ -249,45 +249,45 @@ theorem torsion_line_galois_constraint : GaloisScalarProductConsequence := by
     have hk : k ≠ 0 := by
       rintro rfl
       exact ha0 (zero_smul _ u)
-    rw [hTPowA, torsion_product_zmod_smul_eq e u hk]
+    rw [hTZero5, torsion_product_zmod_smul_eq e u hk]
     ring
   by_cases hbu : ∃ k : ZMod p, b = k • u
   · obtain ⟨k, rfl⟩ := hbu
     have hk : k ≠ 0 := by
       rintro rfl
-      exact hNonneg6 (zero_smul _ u)
-    rw [hBoundAux4, torsion_product_zmod_smul_eq e u hk]
+      exact hbSpec (zero_smul _ u)
+    rw [hTOne3, torsion_product_zmod_smul_eq e u hk]
     ring
   exfalso
   have hab : ¬ ∃ k : ZMod p, b = k • a := by
     rintro ⟨k, hk⟩
-    apply hRewrite2.2.1
-    rw [hBoundAux4, hTPowA, hk, map_smul_val]
+    apply hImageZmultiples.2.1
+    rw [hTOne3, hTZero5, hk, map_smul_val]
     exact AddSubgroup.nsmul_mem _ (AddSubgroup.mem_zmultiples _) _
   have hua := coeffs_zero_of_not_smul hu hau
-  have hUpperBound7 := coeffs_zero_of_not_smul hu hbu
+  have hCoeffsZero := coeffs_zero_of_not_smul hu hbu
   have hab' := coeffs_zero_of_not_smul ha0 hab
-  have hInjective20 : Function.Injective (galoisAction W σ) :=
+  have hPointMapInjective : Function.Injective (galoisAction W σ) :=
     WeierstrassCurve.Affine.Point.map_injective _
-  have hPos12 : t ≠ 0 := by
+  have htNeZero20 : t ≠ 0 := by
     rintro rfl
     apply hu
     apply he.1
-    apply hInjective20
-    rw [hSigmaBound, zero_mul, zero_smul, map_zero, map_zero]
+    apply hPointMapInjective
+    rw [hActionSpec, zero_mul, zero_smul, map_zero, map_zero]
   have hs0 : s ≠ 0 := by
     rcases hs with rfl | rfl
     · exact one_ne_zero
     · exact neg_ne_zero.mpr one_ne_zero
   obtain ⟨c, hc⟩ := hσ a
   obtain ⟨c', hc'⟩ := hσ b
-  obtain ⟨β, α, hBetaBound6⟩ := exists_linear_combination_of_indep hu hua b
-  have hLin2 : s • b + c' • u = (β * (t * s)) • u + α • (s • a + c • u) := by
+  obtain ⟨β, α, hbDecomp⟩ := exists_linear_combination_of_indep hu hua b
+  have hSmulDecomp : s • b + c' • u = (β * (t * s)) • u + α • (s • a + c • u) := by
     apply he.1
-    rw [← hc', hBetaBound6, map_add, map_add, map_smul_val, map_smul_val, map_nsmul, map_nsmul, hSigmaBound,
+    rw [← hc', hbDecomp, map_add, map_add, map_smul_val, map_smul_val, map_nsmul, map_nsmul, hActionSpec,
       hc, ← map_smul_val, ← map_smul_val, ← map_add, smul_smul]
-  exact false_of_two_lines_and_ratio_ne_pm_one hua hUpperBound7 hab' hBetaBound6 hLin2 hs0 hPos12 htS.1 htS.2
-    (galois_image_in_either_line he.1 hTPowA hBoundAux4 0 (hTPowA ▸ hc) (hRewrite2.2.2 σ))
-    (galois_image_in_either_line he.1 hTPowA hBoundAux4 1 (hBoundAux4 ▸ hc') (hRewrite2.2.2 σ))
+  exact false_of_two_lines_and_ratio_ne_pm_one hua hCoeffsZero hab' hbDecomp hSmulDecomp hs0 htNeZero20 htS.1 htS.2
+    (galois_image_in_either_line he.1 hTZero5 hTOne3 0 (hTZero5 ▸ hc) (hImageZmultiples.2.2 σ))
+    (galois_image_in_either_line he.1 hTZero5 hTOne3 1 (hTOne3 ▸ hc') (hImageZmultiples.2.2 σ))
 
 end ArithmeticResults

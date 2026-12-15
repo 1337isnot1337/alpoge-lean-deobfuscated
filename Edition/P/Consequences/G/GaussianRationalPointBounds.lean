@@ -29,17 +29,17 @@ private theorem gaussian_embedding_injective {F : Type} [Field F] [CharZero F] {
     Function.Injective fun P : ℚ × ℚ => (P.1 : F) + j * P.2 := by
   rintro ⟨a, b⟩ ⟨c, d⟩ h
   simp only at h
-  have hBounded3 : b = d := by
+  have hbEqD : b = d := by
     by_contra hNonzero
     have hsub : ((b - d : ℚ) : F) ≠ 0 := by exact_mod_cast sub_ne_zero.mpr hNonzero
-    have hjBound3 : j = ((c - a) / (b - d) : ℚ) := by
+    have hjEq : j = ((c - a) / (b - d) : ℚ) := by
       push_cast at hsub ⊢
       field_simp
       linear_combination h
-    rw [hjBound3] at hj
+    rw [hjEq] at hj
     have hq : ((c - a) / (b - d)) ^ 2 = (-1 : ℚ) := by exact_mod_cast hj
     nlinarith [sq_nonneg ((c - a) / (b - d))]
-  subst hBounded3
+  subst hbEqD
   simp only [add_left_inj, Rat.cast_inj] at h
   rw [h]
 
@@ -95,7 +95,7 @@ private theorem neg_le_of_bounded {g : ℕ} {q : ℚ} (hq : RatHeightBound g q) 
     omega
   have hden : (1 : ℚ) ≤ q.den := by exact_mod_cast q.den_pos
   have hmul : q * q.den = q.num := Rat.mul_den_eq_num q
-  have hNumAux : -(g : ℚ) ≤ q.num := by exact_mod_cast hnum
+  have hNumGe : -(g : ℚ) ≤ q.num := by exact_mod_cast hnum
   by_contra h
   have h' := not_le.mp h
   have hg : (0 : ℚ) ≤ g := Nat.cast_nonneg g
@@ -133,7 +133,7 @@ private theorem exceptional_linear_point {R : ℕ} {q : ℚ} (hq : RatHeightBoun
   · simp [hH, MvPolynomial.aeval_monomial]
 
 theorem gaussian_rational_points_bound : RationalFourPointReduction := by
-  intro G G' hL hR hFP hCE g P hP hPb x y hdist
+  intro G G' hL hR hCBound hCE g P hP hPb x y hdist
   have hG := hL.1
   obtain ⟨F, _, _, hd, τ, j, hj, hτ⟩ := ArithmeticResults.AuxiliaryLemmas.exists_gaussian_quadratic_field
   set c : ℕ := g + 1 with hc
@@ -143,7 +143,7 @@ theorem gaussian_rational_points_bound : RationalFourPointReduction := by
     exact le_trans (by nlinarith) h
   have hb : G g1 ≤ G^[3] g := hG.growth_le_step hGrowthLe7
   have hAddTwoLe : g1 + 2 ≤ G g1 := hG.add_two_le_growth g1
-  have hScaledRankLe : ht j = 0 := by
+  have hHtJZero : ht j = 0 := by
     have h := ArithmeticResults.ht_pow j 4
     rw [show j ^ 4 = 1 by rw [show j ^ 4 = (j ^ 2) ^ 2 by ring, hj]; norm_num,
       ArithmeticResults.ht_one] at h
@@ -170,8 +170,8 @@ theorem gaussian_rational_points_bound : RationalFourPointReduction := by
       rw [← hpq, h0]; simp
     have := gaussian_embedding_injective hj (a₁ := ((P i).1 + c, (P i).2)) (a₂ := (0, 0)) h
     exact hpos i (Prod.mk.injEq _ _ _ _ ▸ this).1
-  have hlog := Real.log_two_lt_d9
-  have hcHAux : ht (c : F) ≤ g + 1 := by
+  have hLogTwo := Real.log_two_lt_d9
+  have hHtCLe : ht (c : F) ≤ g + 1 := by
     exact (ht_nat_cast_le5 c).trans_eq (by rw [hc]; push_cast; ring)
   have hph (i : Fin 4) : ht (p i) ≤ g1 := by
     have h1 := ArithmeticResults.ht_add_le ((P i).1 : F) (c : F)
@@ -184,7 +184,7 @@ theorem gaussian_rational_points_bound : RationalFourPointReduction := by
     linarith
   have hF : NumberFieldBound g1 F := ⟨by omega, (disc_abs_le_four_of_sqrt_neg_one hd hj).trans (by omega)⟩
   set z : F := (x : F) + (c : F) + j * y with hz
-  have hImTauSub : τ z = (x : F) + (c : F) - j * y := by
+  have hTauZ : τ z = (x : F) + (c : F) - j * y := by
     rw [hz, map_add, map_add, map_mul, map_ratCast, map_natCast, map_ratCast, hτ]; ring
   have hsq (i : Fin 4) : ∃ r : F, (z - p i) * τ (z - p i) = r ^ 2 := by
     obtain ⟨t, ht⟩ := hdist i
@@ -193,14 +193,14 @@ theorem gaussian_rational_points_bound : RationalFourPointReduction := by
       simp only [hz, hp]; push_cast; ring
     rw [hsub, mul_conj_gaussian_eq_norm τ hj hτ, ht]
     push_cast; ring
-  rcases hFP g1 F τ p hF hinj hNonzero hph z hsq with hex | hEvalZero5
+  rcases hCBound g1 F τ p hF hinj hNonzero hph z hsq with hex | hEvalZero5
   ·
-    rw [hImTauSub] at hex
+    rw [hTauZ] at hex
     have h := hCE (G g1) c F τ j hd hj hτ (by omega) x y hex
     exact exceptional_mono h (hL.le (hG.growth_le_step hb) (by norm_num))
   ·
     set b : ℕ := G g1 with hbDef
-    have hxz : (x : F) = (z + τ z) / 2 - c := by rw [hImTauSub, hz]; field_simp; ring
+    have hxz : (x : F) = (z + τ z) / 2 - c := by rw [hTauZ, hz]; field_simp; ring
     have h2 : ht (2 : F) ≤ Real.log 2 := by
       have := ArithmeticResults.ht_add_le (1 : F) 1
       rw [one_add_one_eq_two, ArithmeticResults.ht_one] at this; linarith
@@ -215,8 +215,8 @@ theorem gaussian_rational_points_bound : RationalFourPointReduction := by
     have hxR := (hR F x (3 * b)).2 hxh
     refine exceptional_mono (exceptional_linear_point hxR y) (hL.le (i := 6) ?_ (by norm_num))
     have h3 : 3 ≤ G^[3] g := hG.up ((by norm_num : 3 ≤ 1000).trans (hG.thousand_le_iterate g)) (by norm_num)
-    have hEstimate5 : 3 * b ≤ G^[4] g := hG.val_prod_le_add h3 hb
-    have hR' : 3 ^ (3 * b) ≤ G^[5] g := hG.twice_pow_le (hG.up h3 (by norm_num)) hEstimate5
+    have hThreeBLe : 3 * b ≤ G^[4] g := hG.val_prod_le_add h3 hb
+    have hR' : 3 ^ (3 * b) ≤ G^[5] g := hG.twice_pow_le (hG.up h3 (by norm_num)) hThreeBLe
     exact hG.val_prod_le_add (hG.up ((by norm_num : 2 ≤ 1000).trans (hG.thousand_le_iterate g)) (by norm_num)) hR'
 
 end ArithmeticResults.HomogeneousMap

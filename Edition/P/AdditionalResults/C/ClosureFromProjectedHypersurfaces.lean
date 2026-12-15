@@ -55,9 +55,9 @@ theorem mem_closure_of_projected_hypersurfaces {κ τ : Type} [Fintype κ] [Fint
   have hhom : (aeval a G * X i ^ (r - n)).IsHomogeneous r := by
     have := (hG.aeval a fun o => linear_form_polynomial_homogeneous _).mul (isHomogeneous_X_pow (R := ℂ) i (r - n))
     rwa [one_mul, Nat.add_sub_cancel' hnr] at this
-  have hWitness := hp _ hhom fun q hq => by rw [map_mul, he, (hz _).2 ⟨q, subset_closure hq, rfl⟩, zero_mul]
-  rw [map_mul, he, map_pow, eval_X, mul_eq_zero] at hWitness
-  obtain ⟨q, hq, e⟩ := (hz _).1 (hWitness.resolve_right (pow_ne_zero _ hi))
+  have hEval := hp _ hhom fun q hq => by rw [map_mul, he, (hz _).2 ⟨q, subset_closure hq, rfl⟩, zero_mul]
+  rw [map_mul, he, map_pow, eval_X, mul_eq_zero] at hEval
+  obtain ⟨q, hq, e⟩ := (hz _).1 (hEval.resolve_right (pow_ne_zero _ hi))
   refine hl ⟨q, hq, funext fun t => (congrFun e (some t)).symm⟩ ?_
   have e0 : l p = l q := congrFun e none
   simp [e0]

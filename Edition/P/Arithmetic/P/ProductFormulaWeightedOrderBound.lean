@@ -8,7 +8,7 @@ public import P.Arithmetic.L.LocalWeightsAndRadicalReduction
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open StatementData ArithmeticResults IsDedekindDomain NumberField Real Module
 
@@ -79,17 +79,14 @@ lemma finite_support_posLog_place (x : L) :
   exact hWitness (by simp [h1])
 
 lemma weight_mul_log_norm_le_of_order_bound {φ j : L} {p : ℕ} (hφ : φ ≠ 0) (hp : (p : L) ≠ 0) {g : HeightOneSpectrum (𝓞 L) → ℕ}
-    (hg : ∀ w, 3 * min 0 (projectiveVanishingOrder w j) - 144 * projectiveVanishingOrder w (p : L) + g w ≤
-        projectiveVanishingOrder w φ) (v : FinitePlace L) :
+    (hg : ∀ w, 3 * min 0 (projectiveVanishingOrder w j) - 144 * projectiveVanishingOrder w (p : L) + g w ≤ projectiveVanishingOrder w φ) (v : FinitePlace L) :
     (g (FinitePlace.maximalIdeal v) : ℝ) * log (Ideal.absNorm (FinitePlace.maximalIdeal v).asIdeal : ℝ) ≤
       -log (v φ) + 3 * posLog (v j) - 144 * log (v p) := by
   set w := FinitePlace.maximalIdeal v
   have hWitness : FinitePlace.mk w = v := FinitePlace.mk_maximalIdeal v
-  rw [← hWitness, log_finite_place_eq_neg_order_mul_log_norm w hφ, log_finite_place_eq_neg_order_mul_log_norm w hp,
-      posLog_place_eq_neg_min_order_mul w j]
+  rw [← hWitness, log_finite_place_eq_neg_order_mul_log_norm w hφ, log_finite_place_eq_neg_order_mul_log_norm w hp, posLog_place_eq_neg_min_order_mul w j]
   have hN := log_abs_norm_nonneg6 w
-  have h' : ((3 * min 0 (projectiveVanishingOrder w j) - 144 * projectiveVanishingOrder w (p : L) + g w : ℤ) :
-      ℝ) ≤ projectiveVanishingOrder w φ := by
+  have h' : ((3 * min 0 (projectiveVanishingOrder w j) - 144 * projectiveVanishingOrder w (p : L) + g w : ℤ) : ℝ) ≤ projectiveVanishingOrder w φ := by
     exact_mod_cast hg w
   have h'' := mul_le_mul_of_nonneg_right h' hN
   push_cast at h'' ⊢
@@ -124,7 +121,7 @@ theorem weighted_order_height_bound : WeightedOrderHeightBound := by
   rw [div_le_iff₀ hn, ← finsum_comp_equiv (FinitePlace.equivHeightOneSpectrum (K := L))]
   simp only [FinitePlace.equivHeightOneSpectrum_apply]
   have hle := weight_mul_log_norm_le_of_order_bound hφ hp0 hg
-  have hFiniteBound2 : (Function.support fun v : FinitePlace L =>
+  have hSupportFinite : (Function.support fun v : FinitePlace L =>
       -log (v φ) + 3 * posLog (v j) - 144 * log (v p)).Finite := by
     refine (((finite_support_log_finite_place3 hφ).union (finite_support_posLog_place j)).union
       (finite_support_log_finite_place3 hp0)).subset fun v hWitness => ?_
@@ -140,29 +137,29 @@ theorem weighted_order_height_bound : WeightedOrderHeightBound := by
     dsimp only at hR ⊢
     rw [hR] at h0
     exact le_antisymm h0 (mul_nonneg (Nat.cast_nonneg _) (log_abs_norm_nonneg6 _))
-  have hsum := finsum_le_finsum (hFiniteBound2.subset hsub) hFiniteBound2 hle
+  have hsum := finsum_le_finsum (hSupportFinite.subset hsub) hSupportFinite hle
   rw [finsum_sub_distrib, finsum_add_distrib, finsum_neg_distrib, ← mul_finsum, ← mul_finsum] at hsum
-  · have hPeriodic10 := log_product_formula4 hφ
+  · have hProdPhi := log_product_formula4 hφ
     have pp := log_product_formula4 hp0
     have hH := NumberField.logHeight₁_eq j
     have hinf : ∑ v : InfinitePlace L, (v.mult : ℝ) * log (v φ) ≤
         ∑ v : InfinitePlace L, (v.mult : ℝ) * (300 * log p + 3 * posLog (v j)) :=
       Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (log_infinite_place_le_of_embedding_bound hφ hp hσ v) (Nat.cast_nonneg _)
-    have hMult : ∑ v : InfinitePlace L, (v.mult : ℝ) = finrank ℚ L := by
+    have hSumMult : ∑ v : InfinitePlace L, (v.mult : ℝ) = finrank ℚ L := by
       exact_mod_cast InfinitePlace.sum_mult_eq
     have hpp : ∑ v : InfinitePlace L, (v.mult : ℝ) * log (v (p : L)) = finrank ℚ L * log p := by
-      simp only [infinite_place_nat_cast5, ← Finset.sum_mul, hMult]
-    have hPointwise : ∀ v : InfinitePlace L, (v.mult : ℝ) * (300 * log p + 3 * posLog (v j)) =
+      simp only [infinite_place_nat_cast5, ← Finset.sum_mul, hSumMult]
+    have hPlaceTerm : ∀ v : InfinitePlace L, (v.mult : ℝ) * (300 * log p + 3 * posLog (v j)) =
         300 * log p * v.mult + 3 * (v.mult * posLog (v j)) := fun v => by ring
     have hsplit : ∑ v : InfinitePlace L, (v.mult : ℝ) * (300 * log p + 3 * posLog (v j)) =
         300 * log p * finrank ℚ L + 3 * ∑ v : InfinitePlace L, (v.mult : ℝ) * posLog (v j) := by
-      simp only [hPointwise, Finset.sum_add_distrib, ← Finset.mul_sum, hMult]
-    have hHeight : ht j * finrank ℚ L = Height.logHeight₁ j := by
+      simp only [hPlaceTerm, Finset.sum_add_distrib, ← Finset.mul_sum, hSumMult]
+    have hHeightEq : ht j * finrank ℚ L = Height.logHeight₁ j := by
       rw [ht]
       field_simp
     have key : (3 * ht j + 444 * log p) * finrank ℚ L =
         3 * Height.logHeight₁ j + 444 * (finrank ℚ L * log p) := by
-      rw [← hHeight]
+      rw [← hHeightEq]
       ring
     rw [key]
     linarith
@@ -173,4 +170,4 @@ theorem weighted_order_height_bound : WeightedOrderHeightBound := by
     simp only [Set.mem_union, Function.mem_support, not_or, not_not] at hc
     exact hWitness (by simp [hc])
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

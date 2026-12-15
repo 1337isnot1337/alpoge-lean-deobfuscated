@@ -14,7 +14,7 @@ namespace SmoothHypersurfaces2.Vojta
 def CountIntegralOrbits : Prop := ∃ G : ℕ → ℕ, Computable G ∧ ∀ (n d : ℕ), 3 ≤ d → ∀ (K : Type) [Field K] [NumberField K]
   (S : Finset (HeightOneSpectrum (𝓞 K))),
   ∃ T : Finset (MvPolynomial (Fin n) ((S : Set (HeightOneSpectrum (𝓞 K))).integer K)),
-    (T.card : ℝ) ≤ Real.exp ((2 * finrank ℚ K) ^ G (n + d) * cond2 S) ∧ ∀ F, F.IsHomogeneous d → IsSmoothForm2 F →
+    (T.card : ℝ) ≤ Real.exp ((2 * finrank ℚ K) ^ G (n + d) * discriminantBound5 S) ∧ ∀ F, F.IsHomogeneous d → IsSmoothForm2 F →
       ∃ F₀ ∈ T, ∃ g : GL (Fin n) ((S : Set (HeightOneSpectrum (𝓞 K))).integer K), F = subst g.val F₀
 
 def FiniteOrbitsOfJacobianCondition : Prop := ∀ (n d : ℕ), 3 ≤ d → ∀ (K : Type) [Field K] [NumberField K] (S : Set (HeightOneSpectrum (𝓞 K))),

@@ -89,12 +89,12 @@ theorem components_add_eq_union (a : ∀ U, LiesOver3 W U → x ∈ U ∨ y ∈ 
 
 theorem not_mem_of_same_center (hf : Transcendental K f) (e : x + y = f) (a : ∀ U, LiesOver3 W U → x ∈ U ∨ y ∈ U) (hU : LiesOver3 W U)
     (hx : x ∈ U) (hy : y ∉ U) {U' : ValuationSubring L} (hU' : LiesOver3 W U') (c : compare_of_coordinate_dependence W f U = compare_of_coordinate_dependence W f U') : y ∉ U' := by
-  have hAtZero3 : f ≠ 0 := fun z => hf (z ▸ isAlgebraic_zero)
-  have binaryEquiv : f ∉ U := fun m => hy (by simpa [← e] using sub_mem m hx)
-  have i : f⁻¹ ∈ compare_of_coordinate_dependence W f U := inv_mem_local_ring ((U.mem_or_inv_mem f).resolve_left binaryEquiv)
+  have hfNeZero : f ≠ 0 := fun z => hf (z ▸ isAlgebraic_zero)
+  have hfNotMem : f ∉ U := fun m => hy (by simpa [← e] using sub_mem m hx)
+  have i : f⁻¹ ∈ compare_of_coordinate_dependence W f U := inv_mem_local_ring ((U.mem_or_inv_mem f).resolve_left hfNotMem)
   have dom := (h.valuationBounds K L W hW f hf U hU).2.2.2.2.2.2.2.1
-  have l : U.valuation f⁻¹ < 1 := valuation_inv_lt_one_iff.2 (.inr binaryEquiv)
-  have q : x * f⁻¹ = 1 - y * f⁻¹ := by rw [eq_sub_iff_add_eq, ← add_mul, e, mul_inv_cancel₀ hAtZero3]
+  have l : U.valuation f⁻¹ < 1 := valuation_inv_lt_one_iff.2 (.inr hfNotMem)
+  have q : x * f⁻¹ = 1 - y * f⁻¹ := by rw [eq_sub_iff_add_eq, ← add_mul, e, mul_inv_cancel₀ hfNeZero]
   have m : x * f⁻¹ ∈ compare_of_coordinate_dependence W f U := mem_local_ring_of_mem_all_above h hW hf hU fun U' hU' c => by
     have := ((dom U' hU').1 c _ i).1
     exact (a U' hU').elim (mul_mem · this) fun m => q ▸ sub_mem (one_mem _) (mul_mem m this)

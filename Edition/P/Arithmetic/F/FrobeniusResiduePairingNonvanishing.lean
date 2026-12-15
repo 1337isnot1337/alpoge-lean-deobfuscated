@@ -46,8 +46,8 @@ theorem isFrobeniusCorrection.exists_residueSum_ne_zero (hx : IsSeparatingElemen
   push Not at hcon
   set W := differentialDivisor k x with hW
   set Z : Divisor3 k F := principalDivisorOfFunction k e + (n : ℤ) • W with hDataZ
-  have hZPos : 0 ≤ Z := (mem_riemann_roch_iff_effective he0).1 he
-  have hTotalDegLe : W.degree = 2 * (genus2 k F : ℤ) - 2 := (degree_and_dimension_differentialDivisor hx).1
+  have hZNonneg : 0 ≤ Z := (mem_riemann_roch_iff_effective he0).1 he
+  have hWDeg : W.degree = 2 * (genus2 k F : ℤ) - 2 := (degree_and_dimension_differentialDivisor hx).1
   have hα : e ^ m • ε ∈ adeleSpace k F := (adeleSpace k F).smul_mem _ hε.1
   have hsub : W - (1 - (j : ℤ)) • W = (j : ℤ) • W := by rw [sub_smul, one_smul]; abel
   obtain ⟨f, hf⟩ := exists_const_approx_of_residues_vanish hx ((1 - (j : ℤ)) • W) hα (by
@@ -55,18 +55,18 @@ theorem isFrobeniusCorrection.exists_residueSum_ne_zero (hx : IsSeparatingElemen
     rw [hsub] at hh
     rw [smul_smul, mul_comm]
     exact hcon h hh)
-  have hPowNe2 : e ^ m ≠ 0 := pow_ne_zero _ he0
+  have hPowNe : e ^ m ≠ 0 := pow_ne_zero _ he0
   set hh := f / e ^ m with hHeightBound3
   have hValE : ∀ P : Place2 k F, P.1 e = WithZero.exp ((n : ℤ) * W P - Z P) := by
     intro P
     rw [Place2.v_eq_sum_V P he0, hDataZ, Finsupp.add_apply, Finsupp.smul_apply, principal_divisor_apply, smul_eq_mul]
     congr 1
     ring
-  have hApprox2 : ∀ P : Place2 k F,
+  have hValDiff : ∀ P : Place2 k F,
       P.1 (ε P - hh) ≤ WithZero.exp (-(p : ℤ) * W P + (m : ℤ) * Z P) := by
     intro P
     have h1 : e ^ m * (ε P - hh) = e ^ m * ε P - f := by
-      rw [hHeightBound3, mul_sub, mul_div_cancel₀ _ hPowNe2]
+      rw [hHeightBound3, mul_sub, mul_div_cancel₀ _ hPowNe]
     have h2 := hf P
     simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Finsupp.smul_apply] at h2
     rw [← h1, map_mul, map_pow, hValE P, ← WithZero.exp_nsmul] at h2
@@ -81,23 +81,23 @@ theorem isFrobeniusCorrection.exists_residueSum_ne_zero (hx : IsSeparatingElemen
     have hj' : (j : ℤ) = p + 1 - n * m := by omega
     rw [hj', nsmul_eq_mul]
     ring
-  have hDerivative : ∀ P : Place2 k F, P.1 (derivativeWrt k x (ε P - hh)) ≤
+  have hValMapDiff : ∀ P : Place2 k F, P.1 (derivativeWrt k x (ε P - hh)) ≤
       WithZero.exp ((1 - (p : ℤ)) * W P + ((m : ℤ) + 1) * Z P) := by
     intro P
-    have hZNonneg2 : 0 ≤ Z P := hZPos P
-    rcases hZNonneg2.eq_or_lt with h0 | h0
+    have hZPNonneg : 0 ≤ Z P := hZNonneg P
+    rcases hZPNonneg.eq_or_lt with h0 | h0
     · have h1 : P.1 (ε P - hh) ≤ WithZero.exp ((p : ℤ) * (-W P)) := by
-        refine (hApprox2 P).trans (WithZero.exp_le_exp.2 (le_of_eq ?_))
+        refine (hValDiff P).trans (WithZero.exp_le_exp.2 (le_of_eq ?_))
         rw [← h0]
         ring
       refine (valuation_deriv_le_of_p_multiple hx P p h1).trans (WithZero.exp_le_exp.2 (le_of_eq ?_))
       rw [← hW, ← h0]
       ring
-    · refine (valuation_deriv_le_of_le_exp hx P (hApprox2 P)).trans (WithZero.exp_le_exp.2 ?_)
+    · refine (valuation_deriv_le_of_le_exp hx P (hValDiff P)).trans (WithZero.exp_le_exp.2 ?_)
       rw [← hW]
       nlinarith
   set θ := x ^ (p - 1) + derivativeWrt k x hh with hθ
-  have hRingMem : θ ∈ combinedStageValue (((m : ℤ) + 1) • Z + (1 - (p : ℤ)) • W) := by
+  have hThetaMem : θ ∈ combinedStageValue (((m : ℤ) + 1) • Z + (1 - (p : ℤ)) • W) := by
     intro P
     have hsplit : θ = (x ^ (p - 1) + derivativeWrt k x (ε P)) - derivativeWrt k x (ε P - hh) := by
       rw [hθ, map_sub]
@@ -107,20 +107,20 @@ theorem isFrobeniusCorrection.exists_residueSum_ne_zero (hx : IsSeparatingElemen
     rw [hsplit]
     refine (Valuation.map_sub _ _ _).trans (max_le ?_ ?_)
     · refine (hε.2 P).trans (WithZero.exp_le_exp.2 ?_)
-      have : (0 : ℤ) ≤ ((m : ℤ) + 1) * Z P := mul_nonneg (by positivity) (hZPos P)
+      have : (0 : ℤ) ≤ ((m : ℤ) + 1) * Z P := mul_nonneg (by positivity) (hZNonneg P)
       rw [← hW]
       linarith
-    · refine (hDerivative P).trans (WithZero.exp_le_exp.2 (le_of_eq ?_))
+    · refine (hValMapDiff P).trans (WithZero.exp_le_exp.2 (le_of_eq ?_))
       ring
-  have hdeg : (((m : ℤ) + 1) • Z + (1 - (p : ℤ)) • W).degree < 0 := by
+  have hDegNeg : (((m : ℤ) + 1) • Z + (1 - (p : ℤ)) • W).degree < 0 := by
     have hZDeg : Z.degree = (n : ℤ) * W.degree := by
       rw [hDataZ, map_add, degree_principal_divisor, zero_add, map_zsmul, smul_eq_mul]
-    rw [map_add, map_zsmul, map_zsmul, hZDeg, hTotalDegLe, smul_eq_mul, smul_eq_mul]
+    rw [map_add, map_zsmul, map_zsmul, hZDeg, hWDeg, smul_eq_mul, smul_eq_mul]
     have hg' : (2 : ℤ) ≤ genus2 k F := by exact_mod_cast hg
     have hp' : (n : ℤ) * (m + 1) + 2 ≤ p := by exact_mod_cast hp
     nlinarith
-  rw [riemann_roch_eq_bot_of_degree_neg hdeg, Submodule.mem_bot] at hRingMem
-  exact pow_pred_add_derivative_ne_zero p hx hh hRingMem
+  rw [riemann_roch_eq_bot_of_degree_neg hDegNeg, Submodule.mem_bot] at hThetaMem
+  exact pow_pred_add_derivative_ne_zero p hx hh hThetaMem
 
 theorem isFrobeniusCorrection.exists_spanning_residueSum_ne_zero (hx : IsSeparatingElement k x) (hg : 2 ≤ genus2 k F)
     {ε : Place2 k F → F} (hε : isFrobeniusCorrection k p x ε) {n m j : ℕ} (hp : n * (m + 1) + 2 ≤ p)
@@ -131,12 +131,12 @@ theorem isFrobeniusCorrection.exists_spanning_residueSum_ne_zero (hx : IsSeparat
   push Not at hcon
   obtain ⟨φ, hφ⟩ := exists_functional_residueSum hx ((adeleSpace k F).smul_mem (e ^ m) hε.1)
   have hswap : ∀ h : F, (e ^ m * h) • ε = h • e ^ m • ε := fun h => by rw [smul_smul, mul_comm]
-  have hKer : Submodule.span k (Set.range η) ≤ LinearMap.ker φ := by
+  have hSpanKer : Submodule.span k (Set.range η) ≤ LinearMap.ker φ := by
     rw [Submodule.span_le]
     rintro _ ⟨i, rfl⟩
     rw [SetLike.mem_coe, LinearMap.mem_ker, hφ, ← hswap]
     exact hcon i
-  obtain ⟨h, hh, hNonzero⟩ := hε.exists_residueSum_ne_zero hx hg hp hj he he0
-  exact hNonzero (by rw [hswap, ← hφ]; exact hKer (hη hh))
+  obtain ⟨h, hh, hNotMem⟩ := hε.exists_residueSum_ne_zero hx hg hp hj he he0
+  exact hNotMem (by rw [hswap, ← hφ]; exact hSpanKer (hη hh))
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

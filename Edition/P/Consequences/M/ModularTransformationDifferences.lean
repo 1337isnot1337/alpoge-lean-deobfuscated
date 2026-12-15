@@ -26,8 +26,8 @@ theorem Gamma1_le_of_dvd {M N : ℕ} (h : M ∣ N) : Gamma1 N ≤ Gamma1 M := by
   rw [Gamma1_mem] at hγ ⊢
   obtain ⟨h1, h2, h3⟩ := hγ
   refine ⟨?_, ?_, ?_⟩
-  · have hFirst := congrArg (ZMod.castHom h (ZMod M)) h1
-    rwa [map_intCast, map_one] at hFirst
+  · have hCast := congrArg (ZMod.castHom h (ZMod M)) h1
+    rwa [map_intCast, map_one] at hCast
   · have h2' := congrArg (ZMod.castHom h (ZMod M)) h2
     rwa [map_intCast, map_one] at h2'
   · simpa using congrArg (ZMod.castHom h (ZMod M)) h3

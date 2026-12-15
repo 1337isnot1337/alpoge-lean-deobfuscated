@@ -38,13 +38,13 @@ theorem eventually_many_small_factors : ∃ K : ℕ, ∀ k ≥ K, ∀ (s : Finse
     (∀ i ∈ s, 0 < r i) → ∏ i ∈ s, r i ≤ (k / 2) ^ (k / 2) * 4 ^ k →
       29 * (k / 1200 + 1) < (s.filter (fun i => r i ^ 5 ≤ k ^ 6)).card := by
   refine ⟨2 ^ 100, fun k hk s r hs hr hP => ?_⟩
-  have hkBound6 : 2 ≤ k := le_trans (by norm_num) hk
-  have hKCube : 10000 ≤ k := le_trans (by norm_num) hk
+  have hTwoLeK : 2 ≤ k := le_trans (by norm_num) hk
+  have hKLarge : 10000 ≤ k := le_trans (by norm_num) hk
   have ht : 2 ^ (10 * k) ≤ k ^ (k / 10 + 1) :=
     calc 2 ^ (10 * k) ≤ 2 ^ (100 * (k / 10 + 1)) := Nat.pow_le_pow_right (by norm_num) (by omega)
       _ = (2 ^ 100) ^ (k / 10 + 1) := pow_mul _ _ _
       _ ≤ k ^ (k / 10 + 1) := Nat.pow_le_pow_left hk _
-  have hB := large_factor_count_mul_six_le hkBound6 s r hr (Nat.div_le_self k 2) hP ht
+  have hB := large_factor_count_mul_six_le hTwoLeK s r hr (Nat.div_le_self k 2) hP ht
   have hc := Finset.card_filter_add_card_filter_not (s := s) (fun i => r i ^ 5 ≤ k ^ 6)
   omega
 

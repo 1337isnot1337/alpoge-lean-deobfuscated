@@ -128,7 +128,7 @@ lemma absValue_sub_eq_of_lt {L : Type*} [Field L] (v : AbsoluteValue L ℝ)
 
 lemma opposite_eigenvectors_first_coords {p : ℕ} [Fact p.Prime] (hp : 3 ≤ p)
     (M : Matrix (Fin 2) (Fin 2) (ZMod p)) (u w : Fin 2 → ZMod p) (c : ZMod p) (hc : c ≠ 0)
-    (hu : u ≠ 0) (hw : w ≠ 0) (hUBound13 : u ᵥ* M = c • u) (hMAux5 : w ᵥ* M = -c • w) :
+    (hu : u ≠ 0) (hw : w ≠ 0) (hUEigen : u ᵥ* M = c • u) (hWNegEigen : w ᵥ* M = -c • w) :
     ¬ (u 0 = 0 ∧ w 0 = 0) ∧ (M 1 0 = 0 → u 0 = 0 ∨ w 0 = 0) := by
   have h2 : (2 : ZMod p) ≠ 0 := by
     intro h
@@ -136,27 +136,27 @@ lemma opposite_eigenvectors_first_coords {p : ℕ} [Fact p.Prime] (hp : 3 ≤ p)
     rw [ZMod.natCast_eq_zero_iff] at h'
     have := Nat.le_of_dvd (by norm_num) h'
     omega
-  have hTwoPow3 : c + c ≠ 0 := by rw [← two_mul]; exact mul_ne_zero h2 hc
-  have hu0 := congrFun hUBound13 0
-  have hu1 := congrFun hUBound13 1
-  have hw0 := congrFun hMAux5 0
-  have hw1 := congrFun hMAux5 1
+  have hcAddNe : c + c ≠ 0 := by rw [← two_mul]; exact mul_ne_zero h2 hc
+  have hu0 := congrFun hUEigen 0
+  have hu1 := congrFun hUEigen 1
+  have hw0 := congrFun hWNegEigen 0
+  have hw1 := congrFun hWNegEigen 1
   simp only [Matrix.vecMul, dotProduct, Fin.sum_univ_two, Pi.smul_apply, smul_eq_mul] at hu0 hu1
   simp only [Matrix.vecMul, dotProduct, Fin.sum_univ_two, Pi.smul_apply, smul_eq_mul] at hw0 hw1
-  refine ⟨fun ⟨ha, hb⟩ => ?_, fun hAux2 => ?_⟩
-  · have huOne2 : u 1 ≠ 0 := fun h => hu (funext fun i => by fin_cases i <;> simp [ha, h])
-    have hYw : w 1 ≠ 0 := fun h => hw (funext fun i => by fin_cases i <;> simp [hb, h])
+  refine ⟨fun ⟨ha, hb⟩ => ?_, fun hRel => ?_⟩
+  · have hu1Ne : u 1 ≠ 0 := fun h => hu (funext fun i => by fin_cases i <;> simp [ha, h])
+    have hw1Ne : w 1 ≠ 0 := fun h => hw (funext fun i => by fin_cases i <;> simp [hb, h])
     rw [ha, zero_mul, zero_add] at hu1
     rw [hb, zero_mul, zero_add] at hw1
-    have e1 := mul_left_cancel₀ huOne2 (hu1.trans (mul_comm _ _))
-    have e2 := mul_left_cancel₀ hYw (hw1.trans (mul_comm _ _))
-    exact hTwoPow3 (by linear_combination e2 - e1)
+    have e1 := mul_left_cancel₀ hu1Ne (hu1.trans (mul_comm _ _))
+    have e2 := mul_left_cancel₀ hw1Ne (hw1.trans (mul_comm _ _))
+    exact hcAddNe (by linear_combination e2 - e1)
   · by_contra hNonzero
     push Not at hNonzero
-    rw [hAux2, mul_zero, add_zero] at hu0 hw0
+    rw [hRel, mul_zero, add_zero] at hu0 hw0
     have e1 := mul_left_cancel₀ hNonzero.1 (hu0.trans (mul_comm _ _))
     have e2 := mul_left_cancel₀ hNonzero.2 (hw0.trans (mul_comm _ _))
-    exact hTwoPow3 (by linear_combination e2 - e1)
+    exact hcAddNe (by linear_combination e2 - e1)
 
 lemma coeff_zero_map_int_mul (V : PowerSeries ℤ) (E : PowerSeries ℂ) :
     (PowerSeries.map (Int.castRingHom ℂ) V * E).coeff 0 = (V.coeff 0 : ℂ) * E.coeff 0 := by
@@ -213,13 +213,13 @@ noncomputable def eFourCubeSubESixSquare : ModularForm 𝒮ℒ 12 :=
 
 lemma q_expansion_discriminant_eq : qExpansion 1 ModularForm.discriminant =
     (1728 : ℂ)⁻¹ • (qExpansion 1 ModularForm.E₄ ^ 3 - qExpansion 1 ModularForm.E₆ ^ 2) := by
-  have hFun : (ModularForm.discriminant : ℍ → ℂ) = ⇑((1728 : ℂ)⁻¹ • eFourCubeSubESixSquare) := by
+  have hDiscEq : (ModularForm.discriminant : ℍ → ℂ) = ⇑((1728 : ℂ)⁻¹ • eFourCubeSubESixSquare) := by
     funext τ
     simp only [eFourCubeSubESixSquare, FunLike.coe_smul, _root_.sub_apply, Pi.smul_apply,
       ModularForm.coe_mcast, ModularForm.coe_pow, Pi.pow_apply, smul_eq_mul,
       ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq]
     ring
-  rw [hFun, FunLike.coe_smul, ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL]
+  rw [hDiscEq, FunLike.coe_smul, ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL]
   simp only [eFourCubeSubESixSquare, FunLike.coe_sub, ModularForm.coe_mcast,
     ModularForm.qExpansion_sub one_pos one_mem_strictPeriods_SL,
     ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
@@ -228,10 +228,10 @@ lemma discriminant_integral_leading_term : ∃ D : PowerSeries ℤ,
     qExpansion 1 ModularForm.discriminant =
       PowerSeries.map (Int.castRingHom ℂ) (PowerSeries.X * D) ∧
         PowerSeries.constantCoeff D = 1 := by
-  set placesTheta := sigmaSeries4 3
-  set SubstitutionInvariance := sigmaSeries4 5
-  set D : PowerSeries ℤ := weightedSigmaQuotientSeries + 100 * placesTheta ^ 2 + 8000 * placesTheta ^ 3 - 147 * SubstitutionInvariance ^ 2
-  have hD : (1 + 240 * placesTheta) ^ 3 - (1 - 504 * SubstitutionInvariance) ^ 2 = 1728 * D := by
+  set sigmaThree := sigmaSeries4 3
+  set sigmaFive := sigmaSeries4 5
+  set D : PowerSeries ℤ := weightedSigmaQuotientSeries + 100 * sigmaThree ^ 2 + 8000 * sigmaThree ^ 3 - 147 * sigmaFive ^ 2
+  have hD : (1 + 240 * sigmaThree) ^ 3 - (1 - 504 * sigmaFive) ^ 2 = 1728 * D := by
     simp only [D]
     linear_combination (-144) * twelve_mul_weighted_sigma_quotient
   have hq : qExpansion 1 ModularForm.discriminant = PowerSeries.map (Int.castRingHom ℂ) D := by
@@ -288,11 +288,11 @@ lemma qParam_pow_eq_level_one (p : ℕ) (hp : 1 ≤ p) (τ : ℍ) :
   push_cast
   field_simp
 
-lemma exists_gamma_restriction_qExpansion (formHeight2 : ModularFormFromSlashFamily) (p : ℕ) (hp : 1 ≤ p) {k : ℤ}
+lemma exists_gamma_restriction_qExpansion (hModularFormOfSlash : ModularFormFromSlashFamily) (p : ℕ) (hp : 1 ≤ p) {k : ℤ}
     (f : ModularForm 𝒮ℒ k) : ∃ g : ModularForm (Gamma p) k, ⇑g = ⇑f ∧ ∀ γ : SL(2, ℤ),
       AnalyticAt ℂ (cuspFunction p (⇑g ∣[k] γ)) 0 ∧ qExpansion p (⇑g ∣[k] γ) =
         PowerSeries.mk fun m => if p ∣ m then (qExpansion 1 f).coeff (m / p) else 0 := by
-  refine formHeight2 p k (fun _ => ⇑f)
+  refine hModularFormOfSlash p k (fun _ => ⇑f)
     (fun _ m => if p ∣ m then (qExpansion 1 f).coeff (m / p) else 0) hp ?_ ?_ ?_
   · intro _ τ
     have h1 := ModularForm.hasSum_qExpansion f one_pos one_mem_strictPeriods_SL τ
@@ -324,35 +324,35 @@ lemma dilated_series_integral_leading_term (p r : ℕ) (hp : 1 ≤ p) (U : Power
   refine ⟨PowerSeries.mk fun m => if p ∣ m then U.coeff (m / p) else 0, ?_, ?_⟩
   · ext m
     simp only [PowerSeries.coeff_mk, PowerSeries.coeff_map, PowerSeries.coeff_X_pow_mul']
-    by_cases hpPow : p ∣ m
-    · obtain ⟨u, rfl⟩ := hpPow
+    by_cases hPDvdM : p ∣ m
+    · obtain ⟨u, rfl⟩ := hPDvdM
       have hpu : p * u / p = u := Nat.mul_div_cancel_left _ (by omega)
-      by_cases hRelation5 : r ≤ u
-      · have h1 : p * r ≤ p * u := Nat.mul_le_mul_left p hRelation5
+      by_cases hRLeU2 : r ≤ u
+      · have h1 : p * r ≤ p * u := Nat.mul_le_mul_left p hRLeU2
         have h2 : p * u - p * r = p * (u - r) := (Nat.mul_sub p u r).symm
-        simp [hpu, hRelation5, h1, h2, Nat.mul_div_cancel_left _ (by omega : 0 < p)]
-      · have h1 : ¬ p * r ≤ p * u := fun h => hRelation5 (Nat.le_of_mul_le_mul_left h (by omega))
-        simp [hpu, hRelation5, h1]
-    · have hnd : ∀ h : p * r ≤ m, ¬ p ∣ m - p * r := fun h hd => hpPow (by
+        simp [hpu, hRLeU2, h1, h2, Nat.mul_div_cancel_left _ (by omega : 0 < p)]
+      · have h1 : ¬ p * r ≤ p * u := fun h => hRLeU2 (Nat.le_of_mul_le_mul_left h (by omega))
+        simp [hpu, hRLeU2, h1]
+    · have hnd : ∀ h : p * r ≤ m, ¬ p ∣ m - p * r := fun h hd => hPDvdM (by
         have := Nat.dvd_add hd ⟨r, rfl⟩
         rwa [Nat.sub_add_cancel h] at this)
       by_cases h : p * r ≤ m
-      · simp [hpPow, h, hnd h]
-      · simp [hpPow, h]
+      · simp [hPDvdM, h, hnd h]
+      · simp [hPDvdM, h]
   · rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
     simp only [PowerSeries.coeff_mk, dvd_zero, ite_true, Nat.zero_div]
     rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, hU]
 
-lemma exists_gamma_product_cusp_expansion (formHeight2 : ModularFormFromSlashFamily) (p r j : ℕ) (hp : 1 ≤ p) :
+lemma exists_gamma_product_cusp_expansion (hModularFormOfSlash : ModularFormFromSlashFamily) (p r j : ℕ) (hp : 1 ≤ p) :
     ∃ (g : ModularForm (Gamma p) ((r : ℤ) * 12 + (j : ℤ) * 4)) (V : PowerSeries ℤ),
       (∀ τ, g τ = ModularForm.discriminant τ ^ r * ModularForm.E₄ τ ^ j) ∧
       PowerSeries.constantCoeff V = 1 ∧
       ∀ γ : SL(2, ℤ), AnalyticAt ℂ (cuspFunction p (⇑g ∣[(r : ℤ) * 12 + (j : ℤ) * 4] γ)) 0 ∧
         qExpansion p (⇑g ∣[(r : ℤ) * 12 + (j : ℤ) * 4] γ) =
           PowerSeries.map (Int.castRingHom ℂ) (PowerSeries.X ^ (p * r) * V) := by
-  obtain ⟨g, hg, hgq⟩ := exists_gamma_restriction_qExpansion formHeight2 p hp (discriminantE4Product r j)
-  obtain ⟨U, hU, hStepLe2⟩ := product_integral_leading_term r j
-  obtain ⟨V, hV, hV1⟩ := dilated_series_integral_leading_term p r hp U hStepLe2
+  obtain ⟨g, hg, hgq⟩ := exists_gamma_restriction_qExpansion hModularFormOfSlash p hp (discriminantE4Product r j)
+  obtain ⟨U, hU, hUSpec⟩ := product_integral_leading_term r j
+  obtain ⟨V, hV, hV1⟩ := dilated_series_integral_leading_term p r hp U hUSpec
   refine ⟨g, V, fun τ => by rw [hg, discriminantE4Product_apply], hV1, fun γ => ⟨(hgq γ).1, ?_⟩⟩
   rw [(hgq γ).2, hU, hV]
 

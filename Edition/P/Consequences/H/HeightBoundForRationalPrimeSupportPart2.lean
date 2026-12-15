@@ -36,20 +36,20 @@ theorem exists_prime_support_log_sum_le {K : Type} [Field K] [NumberField K] (x 
       (∀ v : HeightOneSpectrum (𝓞 K), projectiveVanishingOrder v x ≠ 0 → ∃ l ∈ S, (l : 𝓞 K) ∈ v.asIdeal) ∧
       ∑ l ∈ S, Real.log l ≤ 2 * finrank ℚ K * ht x := by
   classical
-  choose p hp hvAux6 hlog using exists_prime_below_log_le_log_norm (K := K)
+  choose p hp hPrimeBelowLog hValuationLe4 using exists_prime_below_log_le_log_norm (K := K)
   refine ⟨(valuationSupport x).image p, ?_, ?_, ?_⟩
   · intro l hl
     obtain ⟨v, -, rfl⟩ := Finset.mem_image.mp hl
     exact hp v
   · intro v hWitness
-    refine ⟨p v, Finset.mem_image_of_mem _ ((mem_valuationSupport_iff hx).mpr fun h1 ↦ hWitness ?_), hvAux6 v⟩
+    refine ⟨p v, Finset.mem_image_of_mem _ ((mem_valuationSupport_iff hx).mpr fun h1 ↦ hWitness ?_), hPrimeBelowLog v⟩
     simp [projectiveVanishingOrder, h1]
   · have hd : (0 : ℝ) < finrank ℚ K := by exact_mod_cast Module.finrank_pos
     calc ∑ l ∈ (valuationSupport x).image p, Real.log l
         ≤ ∑ v ∈ valuationSupport x, Real.log (p v) :=
           Finset.sum_image_le_of_nonneg fun _ _ ↦ Real.log_natCast_nonneg _
       _ ≤ ∑ v ∈ valuationSupport x, Real.log (Ideal.absNorm v.asIdeal : ℝ) :=
-          Finset.sum_le_sum fun v _ ↦ hlog v
+          Finset.sum_le_sum fun v _ ↦ hValuationLe4 v
       _ = finrank ℚ K * normalizedLogNormSum (valuationSupport x) := by
           rw [normalizedLogNormSum, mul_div_cancel₀ _ hd.ne']
       _ ≤ finrank ℚ K * (2 * ht x) :=

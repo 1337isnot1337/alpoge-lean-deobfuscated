@@ -15,7 +15,7 @@ noncomputable section
 namespace ArithmeticCore.ProofSteps
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta
 
-namespace LocalPoleEquationProperties
+namespace IntegralClosure4
 
 section Size
 variable {σ : Type}
@@ -33,9 +33,9 @@ theorem bounded_of_X_pow_mul {h : ℕ} (i : σ) :
 theorem exponent_le_of_X_pow_dvd {h a : ℕ} {i : σ} {c : MvPolynomial σ ℤ} (hc0 : c ≠ 0) (hc : Bounded2 h c)
     (hd : X i ^ a ∣ c) : a ≤ h := by
   obtain ⟨d, rfl⟩ := hd
-  have hdNonneg : d ≠ 0 := by rintro rfl; exact hc0 (mul_zero _)
+  have hdNe : d ≠ 0 := by rintro rfl; exact hc0 (mul_zero _)
   have := hc.1
-  rw [totalDegree_mul_of_isDomain (pow_ne_zero _ (X_ne_zero i)) hdNonneg, totalDegree_X_pow] at this
+  rw [totalDegree_mul_of_isDomain (pow_ne_zero _ (X_ne_zero i)) hdNe, totalDegree_X_pow] at this
   omega
 
 theorem exists_bounded_factor_not_X_dvd {h : ℕ} (i : σ) {c : MvPolynomial σ ℤ} (hc0 : c ≠ 0) (hc : Bounded2 h c) :
@@ -69,13 +69,13 @@ theorem exists_bounded_relation_not_divisible [CharZero K] {h : ℕ} {z : Fin n 
     ∃ p : Polynomial (MvPolynomial (Fin n) ℤ), (p.map (aeval z).toRingHom).eval a = 0 ∧
       (∀ l, Bounded2 h (p.coeff l)) ∧ ∃ l, ¬ X i ∣ p.coeff l := by
   classical
-  obtain ⟨H, hHNonneg, hErrorBound, hHLocal⟩ := ha
+  obtain ⟨H, hHNonneg, hErrorBound, hHSpec⟩ := ha
   set q := optionEquivLeft ℤ (Fin n) H with hq
   have hqb := (PolynomialBoundProperties.univariate_bound_option_equiv_left hErrorBound).2
-  have hqPos2 : q ≠ 0 := by
+  have hqNe : q ≠ 0 := by
     rw [hq]; exact fun h0 => hHNonneg ((optionEquivLeft ℤ (Fin n)).injective (h0.trans (map_zero _).symm))
   obtain ⟨l₀, hl₀⟩ : ∃ l, q.coeff l ≠ 0 := by
-    by_contra imported_bound_spec; push_neg at imported_bound_spec; exact hqPos2 (Polynomial.ext fun l => by simp [imported_bound_spec l])
+    by_contra imported_bound_spec; push_neg at imported_bound_spec; exact hqNe (Polynomial.ext fun l => by simp [imported_bound_spec l])
   have hex : ∃ a, ¬ ∀ l, X i ^ (a + 1) ∣ q.coeff l :=
     ⟨h, fun hd => by have := exponent_le_of_X_pow_dvd hl₀ (hqb l₀) (hd l₀); omega⟩
   set e := Nat.find hex with he
@@ -88,7 +88,7 @@ theorem exists_bounded_relation_not_divisible [CharZero K] {h : ℕ} {z : Fin n 
     rw [hp, Polynomial.coeff_C_mul]
   refine ⟨p, ?_, fun l => bounded_of_X_pow_mul i e ((hcoeff l) ▸ hqb l), ?_⟩
   · have h1 := ArithmeticCore.V.Main7.Compatibility.SimpleRootTowerLift.eval_map_option_equiv_left2 z a H
-    rw [hHLocal, ← hq, hp, Polynomial.map_mul, Polynomial.map_C, Polynomial.eval_mul, Polynomial.eval_C] at h1
+    rw [hHSpec, ← hq, hp, Polynomial.map_mul, Polynomial.map_C, Polynomial.eval_mul, Polynomial.eval_C] at h1
     refine (mul_eq_zero.mp h1).resolve_left ?_
     simpa using pow_ne_zero e (hz.ne_zero i)
   · obtain ⟨l, hl⟩ := not_forall.mp (Nat.find_spec hex)
@@ -97,6 +97,6 @@ theorem exists_bounded_relation_not_divisible [CharZero K] {h : ℕ} {z : Fin n 
 
 end Field
 
-end LocalPoleEquationProperties
+end IntegralClosure4
 
 end ArithmeticCore.ProofSteps

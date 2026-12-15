@@ -162,10 +162,10 @@ theorem IsCoefficientDual.coeff_eq_zero_of_dvd_sum_smul {α : Type} [Fintype α]
     {G : R[X][Y]} (hG : G.Monic) {v : α → R[X][Y]} (h : IsCoefficientDual L fun a => v a %ₘ G) {c : α → R}
     (hc : G ∣ ∑ a, c a • v a) : c = 0 := by
   refine h.eq_zero3 ?_
-  have hCongr3 : ∀ a, c a • v a %ₘ G = c a • (v a %ₘ G) := fun a => by
+  have hSmulMod : ∀ a, c a • v a %ₘ G = c a • (v a %ₘ G) := fun a => by
     rw [← algebraMap_smul R[X] (c a) (v a), smul_modByMonic, algebraMap_smul]
   rw [← (modByMonic_eq_zero_iff_dvd hG).2 hc, ← modByMonicHom_apply, map_sum]
-  simp only [modByMonicHom_apply, hCongr3]
+  simp only [modByMonicHom_apply, hSmulMod]
 
 theorem exists_rectangular_monomial_expansion {n : ℕ} {u : R[X][Y]} (hY : u.natDegree + 2 ≤ n)
     (hX : ∀ j, (u.coeff j).natDegree ≤ n) : ∃ c : Fin (n + 1) × Fin (n - 1) → R, u = ∑ a, c a • bivariateMonomial R n a := by

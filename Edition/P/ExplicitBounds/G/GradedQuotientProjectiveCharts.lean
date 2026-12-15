@@ -408,7 +408,7 @@ noncomputable def projCoordinateCover (hπ : Function.Surjective π) :
   U j := projChart (variable_image_mem_degree_one h j) one_pos ''ᵁ ⊤
   t j i := affineChartSection _ (Away.isLocalizationElem (variable_image_mem_degree_one h j)
     (variable_image_mem_degree_one h i))
-  hSegment j := (isAffineOpen_top _).image_of_isOpenImmersion _
+  hAffine6 j := (isAffineOpen_top _).image_of_isOpenImmersion _
   cover := by
     simp only [proj_chart_image_top]
     refine Proj.iSup_basicOpen_eq_top' 𝒜 _ (fun i => ⟨1, variable_image_mem_degree_one h i⟩)

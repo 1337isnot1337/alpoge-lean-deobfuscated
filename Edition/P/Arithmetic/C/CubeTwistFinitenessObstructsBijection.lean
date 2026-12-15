@@ -71,8 +71,8 @@ theorem exists_factor_ev_eq_zero {H : BivariateRatPolynomial} (hH : H ≠ 0) {z 
   obtain ⟨u, hu⟩ := UniqueFactorizationMonoid.factors_prod hH
   rw [← hu, ev, evalEval_mul, evalEval_multiset_prod, mul_eq_zero, Multiset.prod_eq_zero_iff] at hz
   rcases hz with hz | hz
-  · obtain ⟨G, hG, hGZero2⟩ := Multiset.mem_map.mp hz
-    exact ⟨G, Multiset.mem_toFinset.mpr hG, hGZero2⟩
+  · obtain ⟨G, hG, hGWitness⟩ := Multiset.mem_map.mp hz
+    exact ⟨G, Multiset.mem_toFinset.mpr hG, hGWitness⟩
   · exact absurd hz (u.isUnit.map (evalEvalRingHom z.1 z.2)).ne_zero
 
 theorem prime_eq_of_rat_cube_factor {p p' : ℕ} (hp : p.Prime) (hp' : p'.Prime) {r : ℚ}
@@ -93,7 +93,7 @@ end CubeTwistObstructionReduction
 
 open CubeTwistObstructionReduction in
 theorem nonbijectivity_reduction : CubeTwistObstructionReduction := by
-  intro hBalance hSigmaIntegral hExistsR f H a b hab hH hMapCondition3 hbij
+  intro hReduction hInput hExistsR f H a b hab hH hMapCondition3 hbij
   classical
   set S := (UniqueFactorizationMonoid.factors H).toFinset
   have hirr : ∀ G ∈ S, Irreducible G := fun G hG =>
@@ -103,12 +103,12 @@ theorem nonbijectivity_reduction : CubeTwistObstructionReduction := by
       {z | ev G z = 0 ∧ ∀ θ, R.evalEval ((ev f z - a) / (ev f z - b)) θ ≠ 0}.Finite := by
     intro G hG
     rw [Finset.mem_filter] at hG
-    rcases hSigmaIntegral f G a b (hirr G hG.1) hab with h | h | h
+    rcases hInput f G a b (hirr G hG.1) hab with h | h | h
     · exact absurd h hG.2
     · exact (false_of_injective_cofinite_image (hirr G hG.1).ne_zero hbij.1 h).elim
     · exact h
-  choose! R hSize hRAux4 hRAux hTenBound using hT
-  obtain ⟨p, hp, hpAux3⟩ : ∃ p : ℕ, p.Prime ∧
+  choose! R hRMonic hRCondition hRAdditionalCondition hTenBound using hT
+  obtain ⟨p, hp, hPNonroot⟩ : ∃ p : ℕ, p.Prime ∧
       ∀ G ∈ T, ∀ q : ℚ[X], aevalAeval (C (p : ℚ) * X ^ 3) q (R G) ≠ 0 := by
     have hfin : {p : ℕ | p.Prime ∧
         ∃ G ∈ T, ∃ q : ℚ[X], aevalAeval (C (p : ℚ) * X ^ 3) q (R G) = 0}.Finite := by
@@ -116,7 +116,7 @@ theorem nonbijectivity_reduction : CubeTwistObstructionReduction := by
         {p : ℕ | p.Prime ∧ ∃ q : ℚ[X], aevalAeval (C (p : ℚ) * X ^ 3) q (R G) = 0}.Finite)).subset
         ?_
       · rintro p ⟨hp, q, hq⟩ p' ⟨hp', q', hq'⟩
-        obtain ⟨r, hr⟩ := hExistsR (R G) p p' q q' (hSize G hG) (hRAux4 G hG) (hRAux G hG)
+        obtain ⟨r, hr⟩ := hExistsR (R G) p p' q q' (hRMonic G hG) (hRCondition G hG) (hRAdditionalCondition G hG)
           (by exact_mod_cast hp.ne_zero) (by exact_mod_cast hp'.ne_zero) hq hq'
         exact prime_eq_of_rat_cube_factor hp hp' hr
       · rintro p ⟨hp, G, hG, q, hq⟩
@@ -126,18 +126,18 @@ theorem nonbijectivity_reduction : CubeTwistObstructionReduction := by
   set c : ℚ := (p : ℚ)
   have hc : c ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
   set R' := ∏ G ∈ T, (R G).map (ResidueVector c) with hRPrimeDef2
-  have hRPrimeMonic : R'.Monic := monic_prod_of_monic _ _ fun G hG => (hSize G hG).map _
+  have hRPrimeMonic : R'.Monic := monic_prod_of_monic _ _ fun G hG => (hRMonic G hG).map _
   have hRPrimeNoRoot : ∀ q : ℚ[X], R'.eval q ≠ 0 := by
     intro q
     rw [hRPrimeDef2, eval_prod, Finset.prod_ne_zero_iff]
     intro G hG
     rw [eval_map_scaled_cube]
-    exact hpAux3 G hG q
-  have hBase4 : {s : ℚ | c * s ^ 3 = 1}.Finite := by
+    exact hPNonroot G hG q
+  have hCubeFinite : {s : ℚ | c * s ^ 3 = 1}.Finite := by
     refine Set.Subsingleton.finite fun s hs s' hs' => (Odd.pow_injective ⟨1, rfl⟩ ?_ : s = s')
     exact mul_left_cancel₀ hc (hs.trans hs'.symm)
   set A := {s : ℚ | ∀ θ, R'.evalEval s θ ≠ 0} \ {s | c * s ^ 3 = 1}
-  have hA : A.Infinite := (hBalance R' hRPrimeMonic hRPrimeNoRoot).sdiff hBase4
+  have hA : A.Infinite := (hReduction R' hRPrimeMonic hRPrimeNoRoot).sdiff hCubeFinite
   let e := Equiv.ofBijective _ hbij
   let t : ℚ → ℚ := fun s => (a - b * (c * s ^ 3)) / (1 - c * s ^ 3)
   let Φ : ℚ → ℚ × ℚ := fun s => e.symm (t s)
@@ -151,7 +151,7 @@ theorem nonbijectivity_reduction : CubeTwistObstructionReduction := by
     rcases mul_eq_zero.mp h3 with h3 | h3
     · exact absurd (sub_eq_zero.mp h3) hab
     · exact Odd.pow_injective ⟨1, rfl⟩ (mul_left_cancel₀ hc (sub_eq_zero.mp h3))
-  have hPhiInj3 : Set.InjOn Φ A := fun s hs s' hs' h => ht hs hs' (by rw [← hΦ, ← hΦ, h])
+  have hInjOn : Set.InjOn Φ A := fun s hs s' hs' h => ht hs hs' (by rw [← hΦ, ← hΦ, h])
   have hrel : ∀ s ∈ A, c * s ^ 3 * (ev f (Φ s) - b) = ev f (Φ s) - a := by
     intro s hs
     have := hden s hs
@@ -159,7 +159,7 @@ theorem nonbijectivity_reduction : CubeTwistObstructionReduction := by
     simp only [t]
     field_simp
     ring
-  have hDivBound : ∀ s ∈ A, (ev f (Φ s) - a) / (ev f (Φ s) - b) = c * s ^ 3 := by
+  have hRatioEq : ∀ s ∈ A, (ev f (Φ s) - a) / (ev f (Φ s) - b) = c * s ^ 3 := by
     intro s hs
     have hb : ev f (Φ s) - b ≠ 0 := by
       intro h0
@@ -170,32 +170,32 @@ theorem nonbijectivity_reduction : CubeTwistObstructionReduction := by
   set F := {z : ℚ × ℚ | ev H z ≠ 0 ∧ ∃ s : ℚ, c * s ^ 3 * (ev f z - b) = ev f z - a}
   have hF : (A ∩ Φ ⁻¹' F).Finite :=
     Set.Finite.of_finite_image ((hMapCondition3 c hc).subset (Set.image_subset_iff.mpr fun _ h => h.2))
-      (hPhiInj3.mono Set.inter_subset_left)
-  obtain ⟨G, hGAux3, hG⟩ : ∃ G ∈ S, {s | s ∈ A \ Φ ⁻¹' F ∧ ev G (Φ s) = 0}.Infinite := by
+      (hInjOn.mono Set.inter_subset_left)
+  obtain ⟨G, hGMem, hG⟩ : ∃ G ∈ S, {s | s ∈ A \ Φ ⁻¹' F ∧ ev G (Φ s) = 0}.Infinite := by
     by_contra hcon
     simp only [not_exists, not_and, Set.not_infinite] at hcon
     refine hA ((hF.union (S.finite_toSet.biUnion hcon)).subset ?_)
     intro s hs
     by_cases hsF : Φ s ∈ F
     · exact Or.inl ⟨hs, hsF⟩
-    · have hHNonneg : ev H (Φ s) = 0 := by
+    · have hHZero : ev H (Φ s) = 0 := by
         by_contra h0
         exact hsF ⟨h0, s, hrel s hs⟩
-      obtain ⟨G, hG, hGZero2⟩ := exists_factor_ev_eq_zero hH hHNonneg
-      exact Or.inr (Set.mem_biUnion (Finset.mem_coe.mpr hG) ⟨⟨hs, hsF⟩, hGZero2⟩)
+      obtain ⟨G, hG, hGWitness⟩ := exists_factor_ev_eq_zero hH hHZero
+      exact Or.inr (Set.mem_biUnion (Finset.mem_coe.mpr hG) ⟨⟨hs, hsF⟩, hGWitness⟩)
   have hsub : {s | s ∈ A \ Φ ⁻¹' F ∧ ev G (Φ s) = 0} ⊆ A := fun s hs => hs.1.1
-  by_cases hG4 : G ∈ T
+  by_cases hGMemT : G ∈ T
   ·
-    refine hG (Set.Finite.of_finite_image ((hTenBound G hG4).subset ?_) (hPhiInj3.mono hsub))
+    refine hG (Set.Finite.of_finite_image ((hTenBound G hGMemT).subset ?_) (hInjOn.mono hsub))
     rintro _ ⟨s, hs, rfl⟩
     refine ⟨hs.2, fun θ => ?_⟩
-    rw [hDivBound s hs.1.1, ← evalEval_map_scaled_cube]
+    rw [hRatioEq s hs.1.1, ← evalEval_map_scaled_cube]
     have := hs.1.1.1 θ
     rw [hRPrimeDef2, evalEval_prod, Finset.prod_ne_zero_iff] at this
-    exact this G hG4
+    exact this G hGMemT
   ·
-    rw [hTDef, Finset.mem_filter, not_and, not_not] at hG4
-    refine hG (Set.Finite.of_finite_image ((hG4 hGAux3).subset ?_) (ht.mono hsub))
+    rw [hTDef, Finset.mem_filter, not_and, not_not] at hGMemT
+    refine hG (Set.Finite.of_finite_image ((hGMemT hGMem).subset ?_) (ht.mono hsub))
     rintro _ ⟨s, hs, rfl⟩
     exact ⟨Φ s, hs.2, hΦ s⟩
 

@@ -10,7 +10,7 @@ namespace ArithmeticCore.NumberFields
 open NumberField Module
 open scoped nonZeroDivisors
 
-section TranscendenceBasisAlgSize
+section Setting2
 variable (F : Type) [Field F] [NumberField F]
 
 private lemma house_le_of_forall_infinite_place_le7 {x : F} {B : ℝ} (h : ∀ w : InfinitePlace F, w x ≤ B) :
@@ -42,7 +42,7 @@ private lemma one_le_log_approximation_scale : 1 ≤ logApproximationScale F := 
     one_le_pow₀ (Nat.one_le_cast.mpr finrank_pos)
   have he : 1 ≤ Real.exp (2 * logRootDiscriminant F) :=
     Real.one_le_exp (by linarith [log_root_discriminant_nonneg F])
-  have h6 : (6 : ℝ) ≤ Real.exp (logApproximationScale F) := by
+  have hNonnegPow2 : (6 : ℝ) ≤ Real.exp (logApproximationScale F) := by
     rw [exp_log_approximation_scale_eq]
     nlinarith
   by_contra h
@@ -133,7 +133,7 @@ private lemma degree_le_two_pow_clog_bound : finrank ℚ F ≤ 2 ^ dual_core_var
 private lemma two_le_field_parameter : 2 ≤ dual_core_variant F := by
   unfold dual_core_variant; omega
 
-end TranscendenceBasisAlgSize
+end Setting2
 
 section Bounds
 
@@ -146,7 +146,7 @@ private lemma shift_flag_size_le_power_bound {m n r g : ℕ} (hm : m ≤ n) (hn 
   have h4 : (100 * n * g) ^ (n + 3) = (10 * g) ^ n * (10 * n) ^ n * (100 * n * g) ^ 3 := by
     rw [pow_add, show 100 * n * g = 10 * g * (10 * n) by ring, mul_pow]
   have h5 : g ≤ g ^ 3 := Nat.le_self_pow (by norm_num) g
-  have h6 : 400 * n ^ 4 * g ≤ n * (100 * n * g) ^ 3 := by
+  have hNonnegPow2 : 400 * n ^ 4 * g ≤ n * (100 * n * g) ^ 3 := by
     calc 400 * n ^ 4 * g ≤ 1000000 * (n ^ 4 * g ^ 3) := by
           rw [← mul_assoc]; exact Nat.mul_le_mul (by omega) h5
       _ = n * (100 * n * g) ^ 3 := by ring
@@ -154,7 +154,7 @@ private lemma shift_flag_size_le_power_bound {m n r g : ℕ} (hm : m ≤ n) (hn 
   calc 40 * m ^ 4 * (r + g) * (r + 1) ^ m ≤ 40 * n ^ 4 * (10 * g) * (10 * g) ^ n := by
         gcongr; omega
     _ = (10 * g) ^ n * (400 * n ^ 4 * g) := by ring
-    _ ≤ (10 * g) ^ n * (n * (100 * n * g) ^ 3) := Nat.mul_le_mul_left _ h6
+    _ ≤ (10 * g) ^ n * (n * (100 * n * g) ^ 3) := Nat.mul_le_mul_left _ hNonnegPow2
     _ ≤ (10 * g) ^ n * ((10 * n) ^ n * (100 * n * g) ^ 3) := by gcongr
     _ = _ := by ring
 

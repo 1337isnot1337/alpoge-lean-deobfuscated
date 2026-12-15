@@ -31,14 +31,14 @@ theorem det_ne_zero_and_period_matrix {E : Matrix (Fin g) (Fin g) ℂ} (h : H.Po
     N.det ≠ 0 ∧ CellAssignment (N⁻¹ * E) := by
   have real : ∀ {A : Matrix (Fin g) (Fin g) ℂ}, (∀ i j, (A i j).im = 0) → A.map star = A :=
     fun hA => Matrix.ext fun i j => Complex.conj_eq_iff_im.2 (hA i j)
-  have powAct : ∀ (A : Matrix (Fin g) (Fin g) ℂ) (z : Fin g → ℂ),
+  have hStar : ∀ (A : Matrix (Fin g) (Fin g) ℂ) (z : Fin g → ℂ),
       star (A *ᵥ z) = A.map star *ᵥ star z := fun A z => by
     ext i; simp [mulVec, dotProduct]
   have mm : ∀ A B : Matrix (Fin g) (Fin g) ℂ, (A * B).map star = A.map star * B.map star :=
     fun A B => by ext i j; simp [mul_apply]
-  have height_bound_of_offdiag : ∀ A : Matrix (Fin g) (Fin g) ℂ, Aᴴ = (A.map star)ᵀ := fun A => rfl
+  have hConjT : ∀ A : Matrix (Fin g) (Fin g) ℂ, Aᴴ = (A.map star)ᵀ := fun A => rfl
   have c0 : (2 * Complex.I * c : ℂ) ≠ 0 := by simp [hc.ne']
-  have hNoPrimeFactor : Nᴴ * H * E - (Nᴴ * H * E).map star = (2 * Complex.I * c : ℂ) • 1 := by
+  have hDiff : Nᴴ * H * E - (Nᴴ * H * E).map star = (2 * Complex.I * c : ℂ) • 1 := by
     ext i j
     have := decodeShift i j
     rw [Matrix.sub_apply, map_apply, Complex.star_def, Complex.sub_conj, this, Matrix.smul_apply, Matrix.one_apply]
@@ -46,7 +46,7 @@ theorem det_ne_zero_and_period_matrix {E : Matrix (Fin g) (Fin g) ℂ} (h : H.Po
     ring
   have inj : ∀ z, N *ᵥ z = 0 → z = 0 := fun z hz => by
     have h1 : (Nᴴ * H * N) *ᵥ star z = 0 := by
-      rw [← real decodeCentered, ← powAct, ← mulVec_mulVec, hz, mulVec_zero, star_zero]
+      rw [← real decodeCentered, ← hStar, ← mulVec_mulVec, hz, mulVec_zero, star_zero]
     have h2 : N *ᵥ star z = 0 := by
       by_contra hn
       have := h.dotProduct_mulVec_pos hn
@@ -56,18 +56,18 @@ theorem det_ne_zero_and_period_matrix {E : Matrix (Fin g) (Fin g) ℂ} (h : H.Po
       rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, ← mulVec_mulVec,
         ← mulVec_mulVec, hy, mulVec_zero, mulVec_zero]
     have h4 := congrArg star (h3 _ h2)
-    rw [powAct, star_star, star_zero] at h4
+    rw [hStar, star_star, star_zero] at h4
     have h5 : (Nᴴ * H * E)ᴴ.map star = (Nᴴ * H * E)ᵀ := Matrix.ext fun _ _ => star_star _
-    have h6 := congrArg (fun A => Aᵀ *ᵥ z) hNoPrimeFactor
-    simp only [transpose_sub, sub_mulVec] at h6
-    rw [← h5, h4, ← height_bound_of_offdiag, h3 z hz, transpose_smul, transpose_one, smul_mulVec, one_mulVec,
-      sub_zero] at h6
-    exact (smul_eq_zero.1 h6.symm).resolve_left c0
+    have hT := congrArg (fun A => Aᵀ *ᵥ z) hDiff
+    simp only [transpose_sub, sub_mulVec] at hT
+    rw [← h5, h4, ← hConjT, h3 z hz, transpose_smul, transpose_one, smul_mulVec, one_mulVec,
+      sub_zero] at hT
+    exact (smul_eq_zero.1 hT.symm).resolve_left c0
   have inj' : Function.Injective N.mulVec :=
     (injective_iff_map_eq_zero N.mulVecLin).2 inj
   have d0 : N.det ≠ 0 := fun h0 => by
-    obtain ⟨v, v0, hWitness⟩ := exists_mulVec_eq_zero_iff.2 h0
-    exact v0 (inj v hWitness)
+    obtain ⟨v, v0, hv⟩ := exists_mulVec_eq_zero_iff.2 h0
+    exact v0 (inj v hv)
   have hG := h.conjTranspose_mul_mul_same inj'
   obtain ⟨Ω, rfl⟩ : ∃ Ω, E = N * Ω := ⟨N⁻¹ * E, by rw [mul_nonsing_inv_cancel_left _ _ d0.isUnit]⟩
   rw [nonsing_inv_mul_cancel_left _ _ d0.isUnit]
@@ -75,41 +75,41 @@ theorem det_ne_zero_and_period_matrix {E : Matrix (Fin g) (Fin g) ℂ} (h : H.Po
   have e1 : Nᴴ * H * (N * Ω) = Nᴴ * H * N * Ω := by simp only [Matrix.mul_assoc]
   have e2 : (N * Ω)ᴴ * H * (N * Ω) = Ωᴴ * (Nᴴ * H * N * Ω) := by
     simp only [conjTranspose_mul, Matrix.mul_assoc]
-  rw [e1] at hNoPrimeFactor
+  rw [e1] at hDiff
   rw [e2] at hIdem4
-  have inducedMap := real decodeCentered
+  have hReal := real decodeCentered
   generalize Nᴴ * H * N = G at *
-  have equalityExponent : Gᵀ = G := by rw [← inducedMap, ← height_bound_of_offdiag, hG.1.eq, inducedMap]
-  rw [mm, inducedMap] at hNoPrimeFactor
-  have k1_2 : G * Ω.map star = G * Ω - (2 * Complex.I * c : ℂ) • 1 := by rw [← hNoPrimeFactor]; abel
-  have k2 : Ωᴴ * G = Ωᵀ * G - (2 * Complex.I * c : ℂ) • 1 := by
-    have := congrArg transpose k1_2
-    rwa [transpose_mul, transpose_sub, transpose_mul, equalityExponent, transpose_smul, transpose_one] at this
-  have hLower8 := real hIdem4
-  have hFirstTerm : Ωᴴ.map star = Ωᵀ := by ext; simp
-  rw [mm, mm, inducedMap, hFirstTerm, k1_2, ← Matrix.mul_assoc Ωᴴ, k2, Matrix.mul_sub, Matrix.sub_mul,
+  have hGSymm : Gᵀ = G := by rw [← hReal, ← hConjT, hG.1.eq, hReal]
+  rw [mm, hReal] at hDiff
+  have hGOmega : G * Ω.map star = G * Ω - (2 * Complex.I * c : ℂ) • 1 := by rw [← hDiff]; abel
+  have hOmegaG : Ωᴴ * G = Ωᵀ * G - (2 * Complex.I * c : ℂ) • 1 := by
+    have := congrArg transpose hGOmega
+    rwa [transpose_mul, transpose_sub, transpose_mul, hGSymm, transpose_smul, transpose_one] at this
+  have hRealOmega := real hIdem4
+  have hStarT : Ωᴴ.map star = Ωᵀ := by ext; simp
+  rw [mm, mm, hReal, hStarT, hGOmega, ← Matrix.mul_assoc Ωᴴ, hOmegaG, Matrix.mul_sub, Matrix.sub_mul,
     Matrix.mul_assoc, sub_right_inj, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-    Matrix.one_mul] at hLower8
-  have hyPolar : Ωᵀ = Ω := smul_right_injective _ c0 hLower8
-  refine ⟨hyPolar, ?_⟩
+    Matrix.one_mul] at hRealOmega
+  have hOmegaSymm : Ωᵀ = Ω := smul_right_injective _ c0 hRealOmega
+  refine ⟨hOmegaSymm, ?_⟩
   obtain ⟨Y, hY⟩ : ∃ Y : Matrix (Fin g) (Fin g) ℂ, Y = (Ω.map Complex.im).map (↑) := ⟨_, rfl⟩
-  have one_le_y : Ω - Ω.map star = (2 * Complex.I : ℂ) • Y := by
+  have hImag : Ω - Ω.map star = (2 * Complex.I : ℂ) • Y := by
     ext i j
     rw [Matrix.sub_apply, map_apply, Complex.star_def, Complex.sub_conj, hY]
     simp
     ring
   have y2 : G * Y = (c : ℂ) • 1 := by
-    rw [← Matrix.mul_sub, one_le_y, Matrix.mul_smul, mul_smul _ (c : ℂ)] at hNoPrimeFactor
-    exact smul_right_injective _ (by simp) hNoPrimeFactor
-  have hCubeAux : Y = (c : ℂ) • G⁻¹ := by
+    rw [← Matrix.mul_sub, hImag, Matrix.mul_smul, mul_smul _ (c : ℂ)] at hDiff
+    exact smul_right_injective _ (by simp) hDiff
+  have hY2 : Y = (c : ℂ) • G⁻¹ := by
     have := congrArg (G⁻¹ * ·) y2
     simpa only [nonsing_inv_mul_cancel_left _ _ ((isUnit_iff_isUnit_det _).1 hG.isUnit),
       Matrix.mul_smul, Matrix.mul_one] using this
-  have hTripleLeQuadruple : Y.PosDef := hCubeAux ▸ hG.inv.smul (by exact_mod_cast hc)
+  have hYPos : Y.PosDef := hY2 ▸ hG.inv.smul (by exact_mod_cast hc)
   refine PosDef.of_dotProduct_mulVec_pos ?_ fun x hx => ?_
   · ext i j
-    simpa using congrArg Complex.im (congrFun (congrFun hyPolar i) j)
-  · have := hTripleLeQuadruple.dotProduct_mulVec_pos (x := hcLe2 x) fun h0 => hx (funext fun i => by
+    simpa using congrArg Complex.im (congrFun (congrFun hOmegaSymm i) j)
+  · have := hYPos.dotProduct_mulVec_pos (x := hcLe2 x) fun h0 => hx (funext fun i => by
       simpa [hcLe2] using congrFun h0 i)
     have e : star (hcLe2 x) ⬝ᵥ Y *ᵥ hcLe2 x = ((star x ⬝ᵥ Ω.map Complex.im *ᵥ x : ℝ) : ℂ) := by
       simp [hY, hcLe2, dotProduct, mulVec]

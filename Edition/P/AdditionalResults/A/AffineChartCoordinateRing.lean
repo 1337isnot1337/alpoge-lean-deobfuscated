@@ -99,15 +99,15 @@ include hj in
 theorem mem_chart_iff_isUnit_coord {i : Fin (r + 1)} (hi : T.degreeBound30 i) {R : Type} [CommRing R] [Algebra K R]
     (P : T.CoordinateFamily R) (h : ⊤ ≤ (ψ R P).toMul.left ⁻¹ᵁ chartOpen2 hψ j) :
     ⊤ ≤ (ψ R P).toMul.left ⁻¹ᵁ chartOpen2 hψ i ↔ IsUnit (value2 (ψ R P).toMul.left _ (ratio_const_of_sq_eq hψ hj i)) := by
-  have hWitness := chart_coords_eval_spec hψ hj P h
+  have hPsiProp := chart_coords_eval_spec hψ hj P h
   rw [preimage_chartOpen_top_iff_coords]
   constructor
   · rintro ⟨y, hy⟩
-    have e := congrFun (T.compatible3 hWitness hy) j
-    rw [(T.pointLift hWitness).1, Pi.smul_apply, smul_eq_mul] at e
+    have e := congrFun (T.compatible3 hPsiProp hy) j
+    rw [(T.pointLift hPsiProp).1, Pi.smul_apply, smul_eq_mul] at e
     exact IsUnit.of_mul_eq_one _ e.symm
   · rintro ⟨u, hu⟩
-    refine ⟨_, T.smul hi hWitness (u := ↑u⁻¹) ?_⟩
+    refine ⟨_, T.smul hi hPsiProp (u := ↑u⁻¹) ?_⟩
     rw [← hu, Units.inv_mul]
 
 end ProjectiveChartRealization

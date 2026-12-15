@@ -94,11 +94,11 @@ private lemma WeightedPolynomialBound.mono {x : ι → F} {d d' n n' : ℕ} {C C
 private lemma weighted_polynomial_bound_mul {x : ι → F} {d d' n n' : ℕ} {C C' : ℝ} {p q : F[X]}
     (hp : WeightedPolynomialBound x d n C p) (hq : WeightedPolynomialBound x d' n' C' q) (hC : 0 ≤ C) (hC' : 0 ≤ C') :
     WeightedPolynomialBound x (d + d') (n + n') ((d + d' + 1) * (C * C')) (p * q) := by
-  have hdeg : (p * q).natDegree ≤ d + d' := natDegree_mul_le.trans (add_le_add hp.1 hq.1)
-  refine ⟨hdeg, fun k => ?_⟩
+  have hDegMul : (p * q).natDegree ≤ d + d' := natDegree_mul_le.trans (add_le_add hp.1 hq.1)
+  refine ⟨hDegMul, fun k => ?_⟩
   have h0 : (0 : ℝ) ≤ (d + d' + 1) * (C * C') := mul_nonneg (by positivity) (mul_nonneg hC hC')
   by_cases hk : d + d' < k
-  · rw [coeff_eq_zero_of_natDegree_lt (hdeg.trans_lt hk)]
+  · rw [coeff_eq_zero_of_natDegree_lt (hDegMul.trans_lt hk)]
     exact weighted_tuple_bound_zero x _ h0
   · rw [coeff_mul]
     have hs := weighted_tuple_bound_sum (Finset.HasAntidiagonal.antidiagonal k)
@@ -192,7 +192,7 @@ private lemma mul_height_le_of_weighted_bound [AdmissibleAbsValues F] (x : ι �
     (hC : 1 ≤ C) {z : F} (hz : IsDominatedByPower x n C z) :
     mulHeight₁ z ≤ C ^ totalWeight F * ∏ i, mulHeight₁ (x i) ^ n := by
   have hg1 := one_le_tuple_product x
-  have hSup4 : (archAbsVal.map fun v ↦ max (v z) 1).prod ≤
+  have hArchProd : (archAbsVal.map fun v ↦ max (v z) 1).prod ≤
       C ^ totalWeight F * (archAbsVal.map fun v ↦ maxOneProduct x v ^ n).prod := by
     calc _ ≤ (archAbsVal.map fun v ↦ C * maxOneProduct x v ^ n).prod :=
           Multiset.prod_map_le_prod_map₀ _ _ (fun v _ => zero_le_one.trans (le_max_right _ _))
@@ -200,11 +200,11 @@ private lemma mul_height_le_of_weighted_bound [AdmissibleAbsValues F] (x : ι �
       _ = _ := by
           rw [Multiset.prod_map_mul, Multiset.map_const', Multiset.prod_replicate, totalWeight]
   have hfin := finite_mulSupport_max_one2 (F := F)
-  have hFiniteSupport6 : (fun v : nonarchAbsVal (K := F) ↦ maxOneProduct x v.val ^ n).HasFiniteMulSupport :=
+  have hFinMulSupp : (fun v : nonarchAbsVal (K := F) ↦ maxOneProduct x v.val ^ n).HasFiniteMulSupport :=
     (HasFiniteMulSupport.prod (fun i => hfin (x i)) Finset.univ).pow n
   have hna : ∏ᶠ v : nonarchAbsVal (K := F), max (v.val z) 1 ≤
       ∏ᶠ v : nonarchAbsVal (K := F), maxOneProduct x v.val ^ n :=
-    finprod_le_finprod₀ (hfin z) (fun v => zero_le_one.trans (le_max_right _ _)) hFiniteSupport6
+    finprod_le_finprod₀ (hfin z) (fun v => zero_le_one.trans (le_max_right _ _)) hFinMulSupp
       (fun v => max_le ((hz v.val).2 (isNonarchimedean v.val v.2)) (one_le_pow₀ (hg1 v.val)))
   have e1 : (archAbsVal.map fun v ↦ maxOneProduct x v ^ n).prod =
       ∏ i, (archAbsVal.map fun v ↦ max (v (x i)) 1).prod ^ n := by
@@ -222,12 +222,12 @@ private lemma mul_height_le_of_weighted_bound [AdmissibleAbsValues F] (x : ι �
       _ = ∏ i ∈ Finset.univ, ∏ᶠ v : nonarchAbsVal (K := F), max (v.val (x i)) 1 ^ n :=
           finprod_prod_comm _ _ fun i _ => (hfin (x i)).pow n
       _ = _ := Finset.prod_congr rfl fun i _ => (finprod_pow (hfin (x i)) n).symm
-  have e3 : ∏ i, mulHeight₁ (x i) ^ n = (archAbsVal.map fun v ↦ maxOneProduct x v ^ n).prod *
+  have hProdEq44 : ∏ i, mulHeight₁ (x i) ^ n = (archAbsVal.map fun v ↦ maxOneProduct x v ^ n).prod *
       ∏ᶠ v : nonarchAbsVal (K := F), maxOneProduct x v.val ^ n := by
     rw [e1, e2, ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl fun i _ => by rw [Height.mulHeight₁_eq, mul_pow]
-  rw [Height.mulHeight₁_eq, e3, ← mul_assoc]
-  exact mul_le_mul hSup4 hna (finprod_nonneg fun v => zero_le_one.trans (le_max_right _ _))
+  rw [Height.mulHeight₁_eq, hProdEq44, ← mul_assoc]
+  exact mul_le_mul hArchProd hna (finprod_nonneg fun v => zero_le_one.trans (le_max_right _ _))
     (mul_nonneg (pow_nonneg (zero_le_one.trans hC) _)
       (Multiset.prod_nonneg fun a ha => by
         obtain ⟨v, -, rfl⟩ := Multiset.mem_map.1 ha
@@ -241,7 +241,7 @@ private lemma ht_le_of_weighted_bound [NumberField F] (x : ι → F) {n : ℕ} {
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hP : (∏ i, mulHeight₁ (x i) ^ n) ≠ 0 :=
     Finset.prod_ne_zero_iff.mpr fun i _ => pow_ne_zero _ (mulHeight₁_ne_zero _)
-  have hlog : logHeight₁ z ≤ totalWeight F * Real.log C + n * ∑ i, logHeight₁ (x i) := by
+  have hHtLe : logHeight₁ z ≤ totalWeight F * Real.log C + n * ∑ i, logHeight₁ (x i) := by
     rw [logHeight₁_eq_log_mulHeight₁]
     calc Real.log (mulHeight₁ z) ≤ Real.log (C ^ totalWeight F * ∏ i, mulHeight₁ (x i) ^ n) :=
           Real.log_le_log (mulHeight₁_pos z) h
@@ -256,7 +256,7 @@ private lemma ht_le_of_weighted_bound [NumberField F] (x : ι → F) {n : ℕ} {
       finrank ℚ F * Real.log C + n * ∑ i, logHeight₁ (x i) := by
     field_simp
   rw [this, ← hw]
-  exact hlog
+  exact hHtLe
 
 end Height
 
@@ -266,7 +266,7 @@ variable {F K : Type} [Field F] [Field K] [Algebra F K]
 private def evalCurve (t y : K) (A : F[X][X]) : K := A.eval₂ (aeval t : F[X] →ₐ[F] K).toRingHom y
 
 private lemma resultant_ne_zero_of_eval_ne_zero {P A : F[X][X]} {t y : K} (hM : importedIsModel P t y)
-    (hNonneg : evalCurve t y A ≠ 0) : P.resultant A ≠ 0 := by
+    (hChartNe4 : evalCurve t y A ≠ 0) : P.resultant A ≠ 0 := by
   classical
   let s : F⟮t⟯ := IntermediateField.AdjoinSimple.gen F t
   let ψ : F[X] →+* F⟮t⟯ := (aeval s).toRingHom
@@ -278,7 +278,7 @@ private lemma resultant_ne_zero_of_eval_ne_zero {P A : F[X][X]} {t y : K} (hM : 
     intro p q hpq
     have : aeval t p = aeval t q := by rw [← h1, ← h1, hpq]
     exact (transcendental_iff_injective.mp hM.transcendental) this
-  have hRealization : ∀ B : F[X][X], aeval y (B.map ψ) = evalCurve t y B := fun B => by
+  have hAevalMap : ∀ B : F[X][X], aeval y (B.map ψ) = evalCurve t y B := fun B => by
     rw [aeval_def, eval₂_map, hcomp]
     rfl
   have hpos : 0 < finrank F⟮t⟯ K := hM.natDegree_eq ▸ hM.natDegree_pos
@@ -291,8 +291,8 @@ private lemma resultant_ne_zero_of_eval_ne_zero {P A : F[X][X]} {t y : K} (hM : 
   have hMinpolyDeg : (minpoly F⟮t⟯ y).natDegree = (P.map ψ).natDegree := by
     rw [natDegree_map_eq_of_injective hψ, hM.natDegree_eq, ← IntermediateField.adjoin.finrank hint,
       htop, IntermediateField.finrank_top']
-  have hRoot5 : aeval y (P.map ψ) = 0 := by rw [hRealization]; exact hM.root
-  obtain ⟨u, hu⟩ := minpoly.dvd F⟮t⟯ y hRoot5
+  have hPRoot : aeval y (P.map ψ) = 0 := by rw [hAevalMap]; exact hM.root
+  obtain ⟨u, hu⟩ := minpoly.dvd F⟮t⟯ y hPRoot
   have hP0 : P.map ψ ≠ 0 := by
     intro h0
     have := hM.natDegree_pos
@@ -310,8 +310,8 @@ private lemma resultant_ne_zero_of_eval_ne_zero {P A : F[X][X]} {t y : K} (hM : 
   have hMinpolyCoprime : IsCoprime (minpoly F⟮t⟯ y) (A.map ψ) := by
     rw [(minpoly.irreducible hint).coprime_iff_not_dvd]
     rintro ⟨w, hw⟩
-    apply hNonneg
-    rw [← hRealization, hw, map_mul, minpoly.aeval, zero_mul]
+    apply hChartNe4
+    rw [← hAevalMap, hw, map_mul, minpoly.aeval, zero_mul]
   have hUCoprime : IsCoprime u (A.map ψ) := by
     rw [hcu]
     exact isCoprime_one_left.of_isCoprime_of_dvd_left (isUnit_C.mpr hc0.isUnit).dvd
@@ -384,56 +384,56 @@ private lemma log_power_add_height_le_inverse_bound {g s : ℕ} {H S : ℝ} (hs 
       Nat.mul_le_mul (by omega) (by nlinarith)
     refine this.trans ?_
     nlinarith [Nat.zero_le (g * g), Nat.zero_le (g * g * g), Nat.zero_le (g * g * g * g)]
-  have hFirstBound4 : (1 + s) * (3 * (g + 1) * (g + 1)) ≤ arithmeticBound g := by
+  have hArithBound : (1 + s) * (3 * (g + 1) * (g + 1)) ≤ arithmeticBound g := by
     unfold arithmeticBound
     have : (1 + s) * (3 * (g + 1) * (g + 1)) ≤ (2 * g + 1) * (3 * (g + 1) * (g + 1)) :=
       Nat.mul_le_mul (by omega) le_rfl
     refine this.trans ?_
     nlinarith [Nat.zero_le (g * g), Nat.zero_le (g * g * g), Nat.zero_le (g * g * g * g)]
-  have hValAux10 : ((2 * s + 2 : ℕ) : ℝ) * ((s * g + g + 1 : ℕ) : ℝ) ≤ arithmeticBound g := by
+  have hCastBound : ((2 * s + 2 : ℕ) : ℝ) * ((s * g + g + 1 : ℕ) : ℝ) ≤ arithmeticBound g := by
     exact_mod_cast n1
-  have hDegBound17 : ((1 + s : ℕ) : ℝ) * (3 * (g + 1) * (g + 1)) ≤ arithmeticBound g := by exact_mod_cast hFirstBound4
+  have hArithCast : ((1 + s : ℕ) : ℝ) * (3 * (g + 1) * (g + 1)) ≤ arithmeticBound g := by exact_mod_cast hArithBound
   have e1 := mul_le_mul_of_nonneg_left hT (Nat.cast_nonneg (α := ℝ) (2 * s + 2))
   have e2 := mul_le_mul_of_nonneg_left hS (Nat.cast_nonneg (α := ℝ) (1 + s))
-  have e3 := mul_le_mul_of_nonneg_right hDegBound17 hH
-  rw [mul_assoc] at e3
-  push_cast at e1 e2 e3 hValAux10 ⊢
+  have hProdEq44 := mul_le_mul_of_nonneg_right hArithCast hH
+  rw [mul_assoc] at hProdEq44
+  push_cast at e1 e2 hProdEq44 hCastBound ⊢
   nlinarith
 
 end Bounds
 
 
 theorem degree_compatible_inv : InverseBound := by
-  intro F K _ _ _ _ P t y g H a hM hP hPointMem2 ha
-  obtain ⟨A, B, hB, hA, hBAux, hAH, hB8, he⟩ := ha
-  have hH : 0 ≤ H := (ht_nonneg4 (B.coeff 0)).trans (hB8 0)
-  have hNBound : (0 : ℝ) ≤ arithmeticBound g * (1 + H) := by positivity
+  intro F K _ _ _ _ P t y g H a hM hP hHeightLe ha
+  obtain ⟨A, B, hB, hA, hBAux, hAH, hB2, he⟩ := ha
+  have hH : 0 ≤ H := (ht_nonneg4 (B.coeff 0)).trans (hB2 0)
+  have hBoundNonneg : (0 : ℝ) ≤ arithmeticBound g * (1 + H) := by positivity
   by_cases ha0 : a = 0
   · subst ha0
     refine ⟨0, 1, one_ne_zero, ⟨by simp, fun i => by simp⟩, by simp, fun i j => ?_, fun j => ?_,
       by simp⟩
-    · simpa [ht_zero3] using hNBound
-    · rw [coeff_one]; split_ifs <;> simpa [StatementData.ht] using hNBound
+    · simpa [ht_zero3] using hBoundNonneg
+    · rw [coeff_one]; split_ifs <;> simpa [StatementData.ht] using hBoundNonneg
   classical
   have hBt : aeval t B ≠ 0 := fun h => hM.transcendental ⟨B, hB, h⟩
-  have hNonneg : evalCurve t y A ≠ 0 := by
+  have hChartNe4 : evalCurve t y A ≠ 0 := by
     rw [evalCurve, ← he]
     exact mul_ne_zero hBt ha0
   have hm1 : 1 ≤ P.natDegree := hM.natDegree_pos
-  have hProductBound3 : P.natDegree ≤ g := hP.1
+  have hPDeg : P.natDegree ≤ g := hP.1
   have hng : A.natDegree ≤ g := hA.1
-  have hg1 : 1 ≤ g := hm1.trans hProductBound3
+  have hg1 : 1 ≤ g := hm1.trans hPDeg
   have hmn : 0 < P.natDegree + A.natDegree := by omega
   set s := P.natDegree + A.natDegree with hs
   let x : Fin 3 × Fin (g + 1) × Fin (g + 1) → F := fun c =>
     if c.1 = 0 then (P.coeff c.2.1).coeff c.2.2
     else if c.1 = 1 then (A.coeff c.2.1).coeff c.2.2 else B.coeff c.2.2
-  have hNatDegEq : ∀ k, WeightedPolynomialBound x g 1 1 (P.coeff k) := fun k => by
+  have hPCoeff : ∀ k, WeightedPolynomialBound x g 1 1 (P.coeff k) := fun k => by
     by_cases hk : k ≤ g
     · exact weighted_bound_of_coeff_in_tuple (hP.2 k) fun j => ⟨(0, ⟨k, by omega⟩, j), by simp [x]⟩
     · rw [coeff_eq_zero_of_natDegree_lt (by omega)]
       exact weighted_polynomial_bound_zero x g 1 zero_le_one
-  have hAConditions : ∀ k, WeightedPolynomialBound x g 1 1 (A.coeff k) := fun k => by
+  have hACoeff : ∀ k, WeightedPolynomialBound x g 1 1 (A.coeff k) := fun k => by
     by_cases hk : k ≤ g
     · exact weighted_bound_of_coeff_in_tuple (hA.2 k) fun j => ⟨(1, ⟨k, by omega⟩, j), by simp [x]⟩
     · rw [coeff_eq_zero_of_natDegree_lt (by omega)]
@@ -445,9 +445,9 @@ theorem degree_compatible_inv : InverseBound := by
           Finset.sum_le_sum fun c _ => by
             simp only [x]
             split_ifs
-            · exact (ht_coeff_coeff_le_height P _ _).trans hPointMem2
+            · exact (ht_coeff_coeff_le_height P _ _).trans hHeightLe
             · exact hAH _ _
-            · exact hB8 _
+            · exact hB2 _
       _ = 3 * (g + 1) * (g + 1) * H := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_prod,
             Fintype.card_fin, Fintype.card_fin, nsmul_eq_mul]
@@ -459,11 +459,11 @@ theorem degree_compatible_inv : InverseBound := by
     refine Fin.addCases (fun j => ?_) (fun j => ?_) j
     · simp only [S, sylvester, Matrix.of_apply, Fin.addCases_left]
       split_ifs
-      · exact hAConditions _
+      · exact hACoeff _
       · exact weighted_polynomial_bound_zero x g 1 zero_le_one
     · simp only [S, sylvester, Matrix.of_apply, Fin.addCases_right]
       split_ifs
-      · exact hNatDegEq _
+      · exact hPCoeff _
       · exact weighted_polynomial_bound_zero x g 1 zero_le_one
   have hU : ∀ r i i' j', WeightedPolynomialBound x g 1 1 ((S.updateRow r (Pi.single i 1)) i' j') := by
     intro r i i' j'
@@ -474,15 +474,15 @@ theorem degree_compatible_inv : InverseBound := by
       · exact weighted_polynomial_bound_one x g 1
       · exact weighted_polynomial_bound_zero x g 1 zero_le_one
     · exact hS _ _
-  obtain ⟨complementDigitSum, hCProp⟩ : ∃ complementDigitSum : ℝ, complementDigitSum = (s.factorial : ℝ) * (((s * g + 1 : ℕ) : ℝ) * 1) ^ s :=
+  obtain ⟨factBound, hFactBound⟩ : ∃ factBound : ℝ, factBound = (s.factorial : ℝ) * (((s * g + 1 : ℕ) : ℝ) * 1) ^ s :=
     ⟨_, rfl⟩
-  have hDigitNonneg5 : 0 ≤ complementDigitSum := by rw [hCProp]; positivity
-  have hadj : ∀ i j, WeightedPolynomialBound x (s * g) s complementDigitSum (S.adjugate i j) := by
+  have hDigitNonneg5 : 0 ≤ factBound := by rw [hFactBound]; positivity
+  have hadj : ∀ i j, WeightedPolynomialBound x (s * g) s factBound (S.adjugate i j) := by
     intro i j
-    rw [Matrix.adjugate_apply, hCProp]
+    rw [Matrix.adjugate_apply, hFactBound]
     exact weighted_polynomial_bound_det zero_le_one _ (hU j i)
-  have hR : WeightedPolynomialBound x (s * g) s complementDigitSum (P.resultant A) := by
-    rw [hCProp]
+  have hR : WeightedPolynomialBound x (s * g) s factBound (P.resultant A) := by
+    rw [hFactBound]
     change WeightedPolynomialBound x (s * g) s _ S.det
     exact weighted_polynomial_bound_det zero_le_one S hS
   have h1 : (1 : F[X][X]) ∈ degreeLT F[X] s := by
@@ -490,16 +490,16 @@ theorem degree_compatible_inv : InverseBound := by
     exact_mod_cast hmn
   let adjSyl := adjSylvester (m := P.natDegree) (n := A.natDegree) P A ⟨1, h1⟩
   let V : F[X][X] := adjSyl.1
-  have auxiliaryBlockCompatibility : P * (adjSyl.2 : F[X][X]) + A * V = C (P.resultant A) := by
+  have hBezout : P * (adjSyl.2 : F[X][X]) + A * V = C (P.resultant A) := by
     have : ((sylvesterMap P A (le_refl P.natDegree) (le_refl A.natDegree) adjSyl)).1 = _ :=
       congr(($(sylveserMap_comp_adjSylvester P A (le_refl P.natDegree) (le_refl A.natDegree))
         ⟨1, h1⟩).1)
     simpa [Algebra.smul_def] using this
-  have hImage10 : V = ∑ i : Fin P.natDegree, C (S.adjugate (Fin.castAdd A.natDegree i) ⟨0, hmn⟩) *
+  have hVExpansion : V = ∑ i : Fin P.natDegree, C (S.adjugate (Fin.castAdd A.natDegree i) ⟨0, hmn⟩) *
       X ^ (i : ℕ) := adj_sylvester_one_fst_eq_sum P A h1 hmn
-  have hV : ∀ k, WeightedPolynomialBound x (s * g) s (P.natDegree * complementDigitSum) (V.coeff k) := by
+  have hV : ∀ k, WeightedPolynomialBound x (s * g) s (P.natDegree * factBound) (V.coeff k) := by
     intro k
-    rw [hImage10, finsetSum_coeff]
+    rw [hVExpansion, finsetSum_coeff]
     have := weighted_polynomial_bound_sum (Finset.univ : Finset (Fin P.natDegree))
       (fun i => (C (S.adjugate (Fin.castAdd A.natDegree i) ⟨0, hmn⟩) * X ^ (i : ℕ)).coeff k)
       (fun i _ => by
@@ -508,51 +508,51 @@ theorem degree_compatible_inv : InverseBound := by
         · exact hadj _ _
         · exact weighted_polynomial_bound_zero x _ _ hDigitNonneg5)
     simpa [Finset.card_univ, Fintype.card_fin] using this
-  have hDiffWeight : V.natDegree ≤ P.natDegree :=
+  have hVDegLe : V.natDegree ≤ P.natDegree :=
     natDegree_le_of_degree_le (le_of_lt (mem_degreeLT.mp adjSyl.1.2))
-  have hVAux8 : evalCurve t y V * evalCurve t y A = aeval t (P.resultant A) := by
-    have := congrArg (fun Q : F[X][X] => evalCurve t y Q) auxiliaryBlockCompatibility
+  have hEvalProduct : evalCurve t y V * evalCurve t y A = aeval t (P.resultant A) := by
+    have := congrArg (fun Q : F[X][X] => evalCurve t y Q) hBezout
     simp only [evalCurve, eval₂_add, eval₂_mul, hM.root, zero_mul, zero_add, eval₂_C] at this
     rw [mul_comm]
     exact this
-  obtain ⟨squareSite, hCf⟩ : ∃ squareSite : ℝ, squareSite = (((s * g + g + 1 : ℕ) : ℝ)) ^ (2 * s + 2) := ⟨_, rfl⟩
-  have hOneLeSq : 1 ≤ squareSite := by
+  obtain ⟨boundConst, hCf⟩ : ∃ boundConst : ℝ, boundConst = (((s * g + g + 1 : ℕ) : ℝ)) ^ (2 * s + 2) := ⟨_, rfl⟩
+  have hOneLeConst : 1 ≤ boundConst := by
     rw [hCf]; exact one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ s * g + g + 1))
-  have hconst : ((g : ℝ) + ((s * g : ℕ) : ℝ) + 1) * (1 * (P.natDegree * complementDigitSum)) ≤ squareSite := by
-    have := factorial_product_le_power (s := s) hProductBound3 hg1
-    calc ((g : ℝ) + ((s * g : ℕ) : ℝ) + 1) * (1 * (P.natDegree * complementDigitSum))
+  have hconst : ((g : ℝ) + ((s * g : ℕ) : ℝ) + 1) * (1 * (P.natDegree * factBound)) ≤ boundConst := by
+    have := factorial_product_le_power (s := s) hPDeg hg1
+    calc ((g : ℝ) + ((s * g : ℕ) : ℝ) + 1) * (1 * (P.natDegree * factBound))
         = (((g + s * g + 1) * (P.natDegree * (s.factorial * (s * g + 1) ^ s)) : ℕ) : ℝ) := by
-          rw [hCProp]; push_cast; ring
-      _ ≤ squareSite := by rw [hCf]; exact_mod_cast this
-  have hDigitLe3 : complementDigitSum ≤ ((g : ℝ) + ((s * g : ℕ) : ℝ) + 1) * (1 * (P.natDegree * complementDigitSum)) := by
-    have hOneLeM : (1 : ℝ) ≤ P.natDegree := by exact_mod_cast hm1
+          rw [hFactBound]; push_cast; ring
+      _ ≤ boundConst := by rw [hCf]; exact_mod_cast this
+  have hDigitLe3 : factBound ≤ ((g : ℝ) + ((s * g : ℕ) : ℝ) + 1) * (1 * (P.natDegree * factBound)) := by
+    have hOneLeDegP : (1 : ℝ) ≤ P.natDegree := by exact_mod_cast hm1
     have : (0 : ℝ) ≤ (g : ℝ) + ((s * g : ℕ) : ℝ) := by positivity
-    nlinarith [mul_le_mul_of_nonneg_right hOneLeM hDigitNonneg5]
-  have hBRel2 : ∀ k, WeightedPolynomialBound x (g + s * g) (1 + s) squareSite (B * V.coeff k) := fun k =>
+    nlinarith [mul_le_mul_of_nonneg_right hOneLeDegP hDigitNonneg5]
+  have hCoeffBound : ∀ k, WeightedPolynomialBound x (g + s * g) (1 + s) boundConst (B * V.coeff k) := fun k =>
     (weighted_polynomial_bound_mul hBaseW (hV k) zero_le_one (mul_nonneg (Nat.cast_nonneg _) hDigitNonneg5)).mono
       le_rfl le_rfl hconst (mul_nonneg (by positivity) (mul_nonneg zero_le_one
         (mul_nonneg (Nat.cast_nonneg _) hDigitNonneg5)))
-  have hTenBound : WeightedPolynomialBound x (g + s * g) (1 + s) squareSite (P.resultant A) :=
+  have hResultantBound : WeightedPolynomialBound x (g + s * g) (1 + s) boundConst (P.resultant A) :=
     hR.mono (by omega) (by omega) (hDigitLe3.trans hconst) hDigitNonneg5
-  have hHeight : ∀ z, IsDominatedByPower x (1 + s) squareSite z → ht z ≤ arithmeticBound g * (1 + H) := fun z hz =>
-    (ht_le_of_weighted_bound x hOneLeSq hz).trans (by rw [hCf]; exact log_power_add_height_le_inverse_bound (by omega) hH hsum)
-  have hNLe3 : g + s * g ≤ arithmeticBound g := by
+  have hHeightBound : ∀ z, IsDominatedByPower x (1 + s) boundConst z → ht z ≤ arithmeticBound g * (1 + H) := fun z hz =>
+    (ht_le_of_weighted_bound x hOneLeConst hz).trans (by rw [hCf]; exact log_power_add_height_le_inverse_bound (by omega) hH hsum)
+  have hDegLeArith : g + s * g ≤ arithmeticBound g := by
     unfold arithmeticBound
     have : g + s * g ≤ g + 2 * g * g := by nlinarith
     refine this.trans ?_
     nlinarith [Nat.zero_le (g * g), Nat.zero_le (g * g * g), Nat.zero_le (g * g * g * g)]
-  refine ⟨C B * V, P.resultant A, resultant_ne_zero_of_eval_ne_zero hM hNonneg,
-    ⟨(natDegree_C_mul_le _ _).trans (hDiffWeight.trans (hProductBound3.trans (le_trans (by omega) hNLe3))),
-      fun i => ?_⟩, hTenBound.1.trans hNLe3, fun i j => ?_, fun j => hHeight _ (hTenBound.2 j), ?_⟩
+  refine ⟨C B * V, P.resultant A, resultant_ne_zero_of_eval_ne_zero hM hChartNe4,
+    ⟨(natDegree_C_mul_le _ _).trans (hVDegLe.trans (hPDeg.trans (le_trans (by omega) hDegLeArith))),
+      fun i => ?_⟩, hResultantBound.1.trans hDegLeArith, fun i j => ?_, fun j => hHeightBound _ (hResultantBound.2 j), ?_⟩
   · rw [coeff_C_mul]
-    exact (hBRel2 i).1.trans hNLe3
+    exact (hCoeffBound i).1.trans hDegLeArith
   · rw [coeff_C_mul]
-    exact hHeight _ ((hBRel2 i).2 j)
-  · have hResultant2 : evalCurve t y V * (aeval t B * a) = aeval t (P.resultant A) := by
-      rw [he]; exact hVAux8
+    exact hHeightBound _ ((hCoeffBound i).2 j)
+  · have hEvalIdentity : evalCurve t y V * (aeval t B * a) = aeval t (P.resultant A) := by
+      rw [he]; exact hEvalProduct
     rw [eval₂_mul, eval₂_C]
     change aeval t (P.resultant A) * a⁻¹ = aeval t B * evalCurve t y V
-    rw [← hResultant2]
+    rw [← hEvalIdentity]
     field_simp
 
 end ArithmeticResults.Curves2

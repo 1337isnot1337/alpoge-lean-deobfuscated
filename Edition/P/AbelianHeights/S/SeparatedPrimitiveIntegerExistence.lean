@@ -155,9 +155,9 @@ public theorem exists_separated_primitive_integer : separatedGeneratorAtScale :=
   have hcov : (integralApproximationDegreeFactor n : ℝ) ≤ integralApproximationDegreeFactor d := by
     unfold integralApproximationDegreeFactor
     exact_mod_cast Nat.mul_le_mul (Nat.mul_le_mul_left 2 hL) (Nat.succ_le_succ hL)
-  have hConstSq : (0 : ℝ) ≤ integralApproximationDegreeFactor d := Nat.cast_nonneg _
+  have hImpoNonneg : (0 : ℝ) ≤ integralApproximationDegreeFactor d := Nat.cast_nonneg _
   have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg _
-  have hCNonneg : 3 ≤ C := by rw [hCDef15]; linarith
+  have hCGeThree : 3 ≤ C := by rw [hCDef15]; linarith
   have hsplit : C * (x + 1) = (integralApproximationDegreeFactor d : ℝ) * (x + 1) + (d + 3) * (x + 1) := by
     rw [hCDef15]; ring
   have h3 : (3 : ℝ) ≤ (d + 3) * (x + 1) := by nlinarith
@@ -165,7 +165,7 @@ public theorem exists_separated_primitive_integer : separatedGeneratorAtScale :=
       (integralApproximationDegreeFactor d : ℝ) * (x + 1) := by
     rw [add_comm 1 x]; exact mul_le_mul_of_nonneg_right hcov (by linarith)
   have hThreeLeH : 3 ≤ H := by
-    have := mul_nonneg hConstSq (show (0 : ℝ) ≤ x + 1 by linarith)
+    have := mul_nonneg hImpoNonneg (show (0 : ℝ) ≤ x + 1 by linarith)
     linarith
   set R := Real.exp H
   have hRNonneg : 0 ≤ R := (Real.exp_pos H).le
@@ -202,7 +202,7 @@ public theorem exists_separated_primitive_integer : separatedGeneratorAtScale :=
       rwa [sub_sub_cancel] at this
     have h4 : (d : ℝ) + 1 ≤ Real.exp C := by have := Real.add_one_le_exp C; linarith
     have h5 : R * n ≤ R * d := mul_le_mul_of_nonneg_left hnd hRNonneg
-    have h6 : R * (d + 1) ≤ R * Real.exp C := mul_le_mul_of_nonneg_left h4 hRNonneg
+    have hMulExpLe : R * (d + 1) ≤ R * Real.exp C := mul_le_mul_of_nonneg_left h4 hRNonneg
     rw [Real.exp_add]
     linarith
   have hLogNormLe : ∀ φ : L →+* ℂ, Real.log ‖φ a‖ ≤ H + C := by

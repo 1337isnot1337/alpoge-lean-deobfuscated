@@ -32,42 +32,42 @@ theorem exists_unit_basis_logJacobian_ne_zero (P : Pair) (O : ValuationSubring P
   obtain ⟨S, hS⟩ := exists_transcendence_basis_subfamily P y (adjoin_coordinate_ratios_eq_top P b)
   set w : Fin P.n → P.K := fun l => P.x (S l) / P.x b with hw
   have hw0 : ∀ l, w l ≠ 0 := fun l => div_ne_zero (P.x_ne _) (P.x_ne b)
-  have hWlEq : ∀ l, O.valuation (w l) ≤ 1 := fun l => (O.valuation_le_one_iff _).2 (hb _)
+  have hValLeOne : ∀ l, O.valuation (w l) ≤ 1 := fun l => (O.valuation_le_one_iff _).2 (hb _)
   refine ⟨S, fun l => decide (O.valuation (w l) ≠ 1), ?_, ?_⟩
   · set v : Fin P.n → P.K := fun l =>
       if decide (O.valuation (w l) ≠ 1) then 1 + P.x (S l) / P.x b else P.x (S l) / P.x b with hWitness
-    have hNz2 : ∀ l, v l ≠ 0 := by
+    have hvNeZero : ∀ l, v l ≠ 0 := by
       intro l
       simp only [hWitness]
       split_ifs with h
       · intro h0
         have h1 := Valuation.map_one_add_of_lt O.valuation
-          (lt_of_le_of_ne (hWlEq l) (of_decide_eq_true h))
+          (lt_of_le_of_ne (hValLeOne l) (of_decide_eq_true h))
         rw [h0, map_zero] at h1
         exact zero_ne_one h1
       · exact hw0 l
-    have hDerivative : ∀ l j, P.shiftDerivation j (v l) = P.shiftDerivation j (w l) := by
+    have hShiftEq : ∀ l j, P.shiftDerivation j (v l) = P.shiftDerivation j (w l) := by
       intro l j
       simp only [hWitness, hw]
       split_ifs
       · rw [map_add, Derivation.map_one_eq_zero, zero_add]
       · rfl
-    have hMapEq2 : (Matrix.of fun i j => P.shiftDerivation j (v i) / v i) =
+    have hMatrixEq : (Matrix.of fun i j => P.shiftDerivation j (v i) / v i) =
         Matrix.diagonal (fun l => w l / v l) * Matrix.of fun i j => P.shiftDerivation j (w i) / w i := by
       ext i j
-      rw [Matrix.diagonal_mul, Matrix.of_apply, Matrix.of_apply, hDerivative]
-      field_simp [hNz2 i, hw0 i]
-    have hlog : P.logJacobian2 v = (∏ l, w l / v l) * P.logJacobian2 w := by
+      rw [Matrix.diagonal_mul, Matrix.of_apply, Matrix.of_apply, hShiftEq]
+      field_simp [hvNeZero i, hw0 i]
+    have hLogJacEq : P.logJacobian2 v = (∏ l, w l / v l) * P.logJacobian2 w := by
       simp only [Pair.logJacobian2]
-      rw [hMapEq2, Matrix.det_mul, Matrix.det_diagonal]
-    rw [hlog]
-    exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun l _ => div_ne_zero (hw0 l) (hNz2 l))
+      rw [hMatrixEq, Matrix.det_mul, Matrix.det_diagonal]
+    rw [hLogJacEq]
+    exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun l _ => div_ne_zero (hw0 l) (hvNeZero l))
       (logJacobian_ne_zero_of_transcendence_basis P hS)
   · intro l
     by_cases h : O.valuation (w l) = 1
     · simp only [h, ne_eq, not_true_eq_false, decide_false, Bool.false_eq_true, ite_false]
       exact h
     · simp only [h, ne_eq, not_false_eq_true, decide_true, ite_true]
-      exact Valuation.map_one_add_of_lt O.valuation (lt_of_le_of_ne (hWlEq l) h)
+      exact Valuation.map_one_add_of_lt O.valuation (lt_of_le_of_ne (hValLeOne l) h)
 
 end ArithmeticCore.EffectiveHeights.LogFormBoundedPresentation

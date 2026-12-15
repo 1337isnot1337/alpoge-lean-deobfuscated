@@ -83,7 +83,7 @@ theorem tangent_form_coeff_bound : LogFormsCoeffBound := by
   intro K _ v κ q z y b hz hy p
   rw [logForms_eq_sum]
   have hb : 0 ≤ v (z b) := v.nonneg _
-  have hProdBound : ∀ i l j, v (z i * y j l) ≤ v (z b) ^ 2 := fun i l j => by
+  have hProdLe : ∀ i l j, v (z i * y j l) ≤ v (z b) ^ 2 := fun i l j => by
     rw [map_mul, sq]
     exact mul_le_mul (hz i) (hy j l) (v.nonneg _) hb
   constructor
@@ -91,13 +91,13 @@ theorem tangent_form_coeff_bound : LogFormsCoeffBound := by
     calc ∑ j, v (z p.1 * y j p.2 - z p.2 * y j p.1) ≤ ∑ _j : Fin q, 2 * v (z b) ^ 2 :=
           Finset.sum_le_sum fun j _ => by
             refine (v.sub_le_add _ _).trans ?_
-            linarith [hProdBound p.1 p.2 j, hProdBound p.2 p.1 j]
+            linarith [hProdLe p.1 p.2 j, hProdLe p.2 p.1 j]
       _ = 2 * q * v (z b) ^ 2 := by simp; ring
-  · intro hWitness
+  · intro hArg
     refine coeff_sup_norm_linear_form_le v _ (sq_nonneg _) fun j => ?_
     rw [sub_eq_add_neg]
-    refine (hWitness _ _).trans (max_le (hProdBound p.1 p.2 j) ?_)
+    refine (hArg _ _).trans (max_le (hProdLe p.1 p.2 j) ?_)
     rw [v.map_neg]
-    exact hProdBound p.2 p.1 j
+    exact hProdLe p.2 p.1 j
 
 end ArithmeticCore.WeightedCopyFamily.tangentFormMinorLowerBound

@@ -25,7 +25,7 @@ theorem finrank_eq_ncard_orders {V : Type} [AddCommGroup V] [Module k V] (ι : V
       ((Set.ncard_eq_zero h).1 hn).subset ⟨v, hWitness, h0, rfl⟩
     exact ⟨inferInstance, finrank_bot k V⟩
   | succ n ih =>
-    obtain ⟨_, ⟨w, hw, hw0, rfl⟩, hMin2⟩ := Set.exists_min_image _ id h (Set.nonempty_of_ncard_ne_zero (by omega))
+    obtain ⟨_, ⟨w, hw, hw0, rfl⟩, hMin⟩ := Set.exists_min_image _ id h (Set.nonempty_of_ncard_ne_zero (by omega))
     have ne : ∀ v ≠ 0, ι v ≠ 0 := fun v hWitness h0 => hWitness (hι (h0.trans ι.map_zero.symm))
     let l : V →ₗ[k] k :=
       { toFun := fun v => (ι v).coeff (ι w).order, map_add' := by simp, map_smul' := by simp [hs] }
@@ -38,7 +38,7 @@ theorem finrank_eq_ncard_orders {V : Type} [AddCommGroup V] [Module k V] (ι : V
         exact ⟨⟨v, hWitness, h0, rfl⟩, fun e => ne v h0 (HahnSeries.coeff_order_eq_zero.1 (e ▸ hv'))⟩
       · rintro ⟨⟨v, hWitness, h0, rfl⟩, e⟩
         exact ⟨v, ⟨hWitness, HahnSeries.coeff_eq_zero_of_lt_order
-          (lt_of_le_of_ne (hMin2 _ ⟨v, hWitness, h0, rfl⟩) (Ne.symm e))⟩, h0, rfl⟩
+          (lt_of_le_of_ne (hMin _ ⟨v, hWitness, h0, rfl⟩) (Ne.symm e))⟩, h0, rfl⟩
     obtain ⟨_, hf⟩ := ih (W ⊓ LinearMap.ker l) (hS ▸ h.sdiff) (by
       rw [hS, Set.ncard_sdiff_singleton_of_mem (by exact ⟨w, hw, hw0, rfl⟩), hn]; rfl)
     have hW : W = W ⊓ LinearMap.ker l ⊔ k ∙ w := by

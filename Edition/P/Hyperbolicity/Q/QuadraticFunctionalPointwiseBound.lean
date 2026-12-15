@@ -42,14 +42,14 @@ theorem tendsto_integral_of_L2_convergence {ι : Type} [Fintype ι] (G : Complex
     (hlip : ∀ y ∈ K, ∀ a b, |G y a - G y b| ≤ C * (‖a - b‖ * (‖a‖ + ‖b‖)))
     (hGZero10 : ∀ y, G y 0 = 0) {u : ℕ → ComplexVec n → ι → ℂ} {v : ComplexVec n → ι → ℂ}
     (hu : ∀ k i, MemLp (fun y => u k y i) 2) (hWitness : ∀ i, MemLp (fun y => v y i) 2)
-    (hAdjoinAux : ∀ k, ∀ y ∉ K, u k y = 0) (hVControl : ∀ y ∉ K, v y = 0)
+    (huSupport : ∀ k, ∀ y ∉ K, u k y = 0) (hvSupport : ∀ y ∉ K, v y = 0)
     (hlim : ∀ i, Tendsto (fun k => eLpNorm (fun y => u k y i - v y i) 2 volume) atTop (𝓝 0)) :
     Tendsto (fun k => ∫ y, G y (u k y)) atTop (𝓝 (∫ y, G y (v y))) := by
   have hu' : ∀ k, MemLp (u k) 2 := fun k => memLp_pi_iff.2 (hu k)
   have hv' : MemLp v 2 := memLp_pi_iff.2 hWitness
   have hint : ∀ k, Integrable (fun y => G y (u k y)) := fun k =>
-    integrable_of_quadratic_lipschitz G hG K C hlip hGZero10 (hu' k) (hAdjoinAux k)
-  have hGIntegrable : Integrable (fun y => G y (v y)) := integrable_of_quadratic_lipschitz G hG K C hlip hGZero10 hv' hVControl
+    integrable_of_quadratic_lipschitz G hG K C hlip hGZero10 (hu' k) (huSupport k)
+  have hGIntegrable : Integrable (fun y => G y (v y)) := integrable_of_quadratic_lipschitz G hG K C hlip hGZero10 hv' hvSupport
   have he : Tendsto (fun k => eLpNorm (u k - v) 2 volume) atTop (𝓝 0) := by
     have hsum : Tendsto (fun k => ∑ i, eLpNorm (fun y => u k y i - v y i) 2 volume) atTop (𝓝 0) := by
       simpa using tendsto_finsetSum Finset.univ (fun i _ => hlim i)
@@ -82,7 +82,7 @@ theorem tendsto_integral_of_L2_convergence {ι : Type} [Fintype ι] (G : Complex
     calc eLpNorm ((fun y => G y (u k y)) - fun y => G y (v y)) 1 volume
         ≤ eLpNorm (fun y => C * (‖u k y - v y‖ * (‖u k y‖ + ‖v y‖))) 1 volume :=
           eLpNorm_mono_real ((hint k).aestronglyMeasurable.sub hGIntegrable.aestronglyMeasurable)
-            (fun y => pointwise_quadratic_diff_bound2 G K C hlip (hAdjoinAux k) hVControl y)
+            (fun y => pointwise_quadratic_diff_bound2 G K C hlip (huSupport k) hvSupport y)
       _ = ‖C‖ₑ * eLpNorm (fun y => ‖u k y - v y‖ * (‖u k y‖ + ‖v y‖)) 1 volume :=
           eLpNorm_const_smul C (fun y => ‖u k y - v y‖ * (‖u k y‖ + ‖v y‖)) 1 volume
       _ ≤ ‖C‖ₑ * (eLpNorm (fun y => ‖u k y - v y‖) 2 volume *

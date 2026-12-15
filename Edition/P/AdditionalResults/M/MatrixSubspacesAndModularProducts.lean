@@ -186,7 +186,7 @@ structure AuxiliaryData (c : CoeffFamily p) (m₀ N₀ : ℕ) (t : ℕ × ℕ) (
     (R : LevelSubspace p → ℍ → ℍ → ℂ) : Prop extends Core t.1 N₀ A r b β n m R where
   agree : ∀ ψ : LevelSubspace p, ψ.IsAdmissible13 t → ∃ C : ℝ, ∀ τ₁ τ₂ : ℍ, C < τ₁.im * τ₂.im → modularJ τ₁ ≠ modularJ τ₂ →
     R ψ τ₁ τ₂ = modularRatio c ψ m₀ N₀ τ₁ τ₂
-  kappaWeight_le : ∀ ψ : LevelSubspace p, ψ.IsAdmissible13 t → ∀ k, secondCuspOrder k c ψ m₀ N₀ ≤ A
+  order_le2 : ∀ ψ : LevelSubspace p, ψ.IsAdmissible13 t → ∀ k, secondCuspOrder k c ψ m₀ N₀ ≤ A
   shape : ∀ ψ : LevelSubspace p, ψ.IsAdmissible13 t → ∃ G : MvPowerSeries (Fin 2) (cyclotomicIntegers p), ∀ e : Fin 2 →₀ ℕ,
     ∑ i, ∑ i', m ψ i i' * β i (e 0) * β i' (e 1) = n * MvPowerSeries.coeff e (G * truncatedSeries c ψ m₀)
 

@@ -22,9 +22,9 @@ def PowerfulTripleGap : Prop :=
 
 def BinaryFormValueLowerBound : Prop :=
   ∀ n : ℕ, ∀ ε > (0 : ℝ), ∃ A : ℝ, ∀ f : ℤ[X], (f.map (Int.castRingHom ℚ)).Separable →
-    f.natDegree = n → ∀ jetNorm : ℝ, 2 ≤ jetNorm → (∀ i, |(f.coeff i : ℝ)| ≤ jetNorm) → ∀ a b : ℤ, IsCoprime a b →
+    f.natDegree = n → ∀ base25 : ℝ, 2 ≤ base25 → (∀ i, |(f.coeff i : ℝ)| ≤ base25) → ∀ a b : ℤ, IsCoprime a b →
       homogenizedEval2 f a b ≠ 0 →
-        max |(a : ℝ)| |(b : ℝ)| ^ ((n : ℝ) - 2 - ε) ≤ jetNorm ^ A * |(homogenizedEval2 f a b : ℝ)|
+        max |(a : ℝ)| |(b : ℝ)| ^ ((n : ℝ) - 2 - ε) ≤ base25 ^ A * |(homogenizedEval2 f a b : ℝ)|
 
 def RadicalImpliesPowerfulTripleGap : Prop := SquarefreeValues.polynomialAbcBound → PowerfulTripleGap
 

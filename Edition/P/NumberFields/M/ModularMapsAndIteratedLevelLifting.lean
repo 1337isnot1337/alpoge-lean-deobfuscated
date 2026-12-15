@@ -90,8 +90,8 @@ theorem modular_input_estimates : ModularInputReduction := by
   case rep =>
     intro σ _ _ w a y e p m h
     obtain ⟨B, hB, hw⟩ := h
-    refine ⟨B, hB, fun P hP hBControl E hE => ?_⟩
-    obtain ⟨hfr, hd⟩ := hw P hP hBControl
+    refine ⟨B, hB, fun P hP hNotMem97 E hE => ?_⟩
+    obtain ⟨hfr, hd⟩ := hw P hP hNotMem97
     exact ⟨S.point2 w a P E, fun g hg => (hInput S P w E hP hfr hE.1).fix a g hg, hd E hE⟩
   case mono =>
     intro y e p m e' p' m' h he hp hm
@@ -193,7 +193,7 @@ open AuxiliaryTheory.PrimeCoordinates (pair2 ApproxEqualJointLaws)
 namespace EquivariantRenamingTransfer
 variable {Γ : Type}
 theorem approx_joint_laws_swap_of_indep {E₁ E₂ E₃ E₄ : SampleDomain → Γ} (h : Indep (pair2 E₄ E₃) (pair2 E₂ E₁))
-    (hIndepPair15 : Indep E₄ E₃) (h₂₁ : Indep E₂ E₁)
+    (hIndepOuter : Indep E₄ E₃) (h₂₁ : Indep E₂ E₁)
     (l : ApproxEqualJointLaws E₃ E₁) : ApproxEqualJointLaws (pair2 (pair2 E₄ E₃) (pair2 E₂ E₁))
         (pair2 (pair2 E₄ E₁) (pair2 E₂ E₃)) := by
   have all : ∀ a b c d : Γ, prob (fun ω => (E₄ ω = a ∧ E₃ ω = b) ∧ E₂ ω = c ∧ E₁ ω = d) =
@@ -201,7 +201,7 @@ theorem approx_joint_laws_swap_of_indep {E₁ E₂ E₃ E₄ : SampleDomain → 
                (prob (fun ω => E₂ ω = c) * prob fun ω => E₁ ω = d) := fun a b c d => by
     have e := h.2.2 (a, b) (c, d)
     simp only [Prod.mk.injEq] at e
-    rw [e, hIndepPair15.2.2, h₂₁.2.2, l b]
+    rw [e, hIndepOuter.2.2, h₂₁.2.2, l b]
   rintro ⟨⟨a, b⟩, c, d⟩
   simp only [Prod.mk.injEq]
   refine (all a b c d).trans (Eq.trans ?_
@@ -233,10 +233,10 @@ theorem equivariant_renaming_transfer : EquivariantRenamingReduction := by
     have d₂ := hDistLeOfIndep g h (PrimeCoordinates.indep_of_disjoint_supports hg hh hRenamedUnion)
     linarith [dist_triangle_right x (h • x) (g • x)]
   · have h' : Indep (pair2 (rename2 (g' * g) E) (rename2 g' E)) (pair2 (rename2 g E) E) := h
-    have hDistAux4 : dist x (g' • x) ≤ δ :=
+    have hDistXLe : dist x (g' • x) ≤ δ :=
       hIndepBound g' (h'.mono (PrimeCoordinates.Locality.snd_factors_through_pair _ _)
           (PrimeCoordinates.Locality.snd_factors_through_pair _ _))
-    have hDistMul : dist (g • x) ((g' * g) • x) ≤ δ :=
+    have hDistSmulLe : dist (g • x) ((g' * g) • x) ≤ δ :=
       hDistLeOfIndep _ g (h'.mono (PrimeCoordinates.Locality.fst_factors_through_pair _ _)
           (PrimeCoordinates.Locality.fst_factors_through_pair _ _))
     obtain ⟨γ, hγ⟩ := PrimeCoordinates.conj' (h'.1.pair2 h'.2.1)
@@ -257,7 +257,7 @@ theorem equivariant_renaming_transfer : EquivariantRenamingReduction := by
       (dist_box_eq_of_compatible _ _ _ _).trans (by rwa [dist_self, add_zero])
     have right : ∀ y : W.M.F, dist (y ⊞₂ g • x) (y ⊞₂ (g' * g) • x) ^ 2 ≤ δ ^ 2 := fun y =>
       pow_le_pow_left₀ dist_nonneg ((dist_box_eq_of_compatible _ _ _ _).trans (by rwa [dist_self, zero_add])) 2
-    have δ0 : 0 ≤ δ := dist_nonneg.trans hDistAux4
+    have δ0 : 0 ≤ δ := dist_nonneg.trans hDistXLe
     have q := normalize_to_quadric (x ⊞₂ g • x) (g' • x ⊞₂ g • x) (x ⊞₂ (g' * g) • x) (g' • x ⊞₂ (g' * g) • x)
     have prod := mul_le_mul (left (g • x)) (left ((g' * g) • x)) dist_nonneg δ0
     rw [box, ← mul_smul]
@@ -290,7 +290,7 @@ end LevelStepLiftingProof
 open LevelStepLiftingProof in
 theorem level_step_lifting : LevelStepLiftingReduction2 := by
   classical
-  intro hM hT hSumHeight A n S I y δ e m hSetAux hTranslate
+  intro hM hT hDistEstimate3 A n S I y δ e m hSetAux hTranslate
   have hK := hM S
   have hReduceSmul : ∀ (P : A.pairConsistencyIndicator) (k : finiteRenamingGroup), A.restrictValue P (k • y) = k • A.restrictValue P y := fun P k => A.reduce_action P k y
   refine ⟨?_, fun candidate h => ?_⟩
@@ -304,11 +304,11 @@ theorem level_step_lifting : LevelStepLiftingReduction2 := by
         obtain ⟨Γ, V, w, hE, hCommute13⟩ := hq hP
         exact ⟨Γ, V, w, ArithmeticCore.E.HasBoundedFibers.isWindowWeight.LevelStepLifting.dependsOn_finset_mono hE hIndexJ, hCommute13⟩)
       (fun P hP => by
-        by_cases hBControl : P ∈ exceptionalSet
-        · exact ⟨∅, fun h => absurd hBControl h⟩
-        · obtain ⟨Γ, V, w, hIndependence, hCommute13⟩ := h1 P hP hBControl
-          obtain ⟨J, hIndexJ⟩ := hIndependence.1
-          exact ⟨J, fun _ => ⟨Γ, V, w, hIndexJ, hIndependence, hCommute13⟩⟩)
+        by_cases hNotMem97 : P ∈ exceptionalSet
+        · exact ⟨∅, fun h => absurd hNotMem97 h⟩
+        · obtain ⟨Γ, V, w, hFixed71, hCommute13⟩ := h1 P hP hNotMem97
+          obtain ⟨J, hIndexJ⟩ := hFixed71.1
+          exact ⟨J, fun _ => ⟨Γ, V, w, hIndexJ, hFixed71, hCommute13⟩⟩)
     obtain ⟨g, K', hK', hRenaming⟩ := PrimeCoordinates.exists_involutive_swap_disjoint ((I ∪ N₀) \ I) (I ∪ (I ∪ N₀))
     have hIDisjointUnion : Disjoint I ((I ∪ N₀) \ I ∪ K') := Finset.disjoint_left.2 fun x hxI hx => by
       rcases Finset.mem_union.1 hx with h | h
@@ -326,15 +326,15 @@ theorem level_step_lifting : LevelStepLiftingReduction2 := by
         DependsOn V (N₀ : Set CoordSlot) ∧ Indep V (PrimeCoordinates.restrictTo I) ∧
         (∀ h : finiteRenamingGroup, rename2 h V = V → h • w = w) ∧
         (∀ g : finiteRenamingGroup, Indep (rename2 g V) V → dist w (g • w) ≤ δ) ∧ dist (A.restrictValue P y) w ≤ e :=
-      ⟨exceptionalSet, hB1, fun P hP hBControl => hN₀ P hP hBControl⟩
+      ⟨exceptionalSet, hB1, fun P hP hNotMem97 => hN₀ P hP hNotMem97⟩
     refine hK.mono (hK.and hLocalWitnesses hFixed54) le_rfl fun Q _ hQ => ?_
-    obtain ⟨⟨Γ, V, w, hVCondition, hIndependence, hfix, hDist8, hdist⟩, -, h2b, -⟩ := hQ
+    obtain ⟨⟨Γ, V, w, hVCondition, hFixed71, hfix, hSymBound, hdist⟩, -, h2b, -⟩ := hQ
     rw [hReduceSmul Q g] at h2b
     have hVDependsOnUnion : DependsOn V ((I ∪ ((I ∪ N₀) \ I) : Finset CoordSlot) : Set CoordSlot) :=
       ArithmeticCore.E.HasBoundedFibers.isWindowWeight.LevelStepLifting.dependsOn_finset_mono hVCondition (Finset.subset_union_right.trans hsub)
-    have hRenamedIndep := ArithmeticCore.E.HasBoundedFibers.isWindowWeight.Indep.indep_rename_and_pair_restriction V I ((I ∪ N₀) \ I) K' g hIDisjointUnion hKDisjointDiff hVDependsOnUnion hRenaming hIndependence
+    have hRenamedIndep := ArithmeticCore.E.HasBoundedFibers.isWindowWeight.Indep.indep_rename_and_pair_restriction V I ((I ∪ N₀) \ I) K' g hIDisjointUnion hKDisjointDiff hVDependsOnUnion hRenaming hFixed71
     refine ⟨Γ × Γ, PrimeCoordinates.pair2 (rename2 g V) V, w ⊞₂ g • w, hRenamedIndep.2, fun h hh => ?_,
-      fun g' => (hSumHeight (A.upper_companion Q) V w δ hIndependence.1 hfix hDist8).2 g g' hRenamedIndep.1, ?_⟩
+      fun g' => (hDistEstimate3 (A.upper_companion Q) V w δ hFixed71.1 hfix hSymBound).2 g g' hRenamedIndep.1, ?_⟩
     · have hA : rename2 h (rename2 g V) = rename2 g V := congrArg (fun F : SampleDomain → Γ × Γ => fun ω => (F ω).1) hh
       have hB : rename2 h V = V := congrArg (fun F : SampleDomain → Γ × Γ => fun ω => (F ω).2) hh
       have hw : h • w = w := hfix h hB
@@ -347,17 +347,17 @@ theorem level_step_lifting : LevelStepLiftingReduction2 := by
       calc h • (w ⊞₂ g • w) = h • w ⊞₂ h • (g • w) := EquivariantModel.actOn_add (A.upper_companion Q) h w (g • w)
         _ = w ⊞₂ g • w := by rw [hw, hFixSmul]
     · have hAddDistBound := MetricCone.dist_box_eq_of_compatible (A.restrictValue Q y) (g • A.restrictValue Q y) w (g • w)
-      have b1 := _root_.dist_smul g (A.restrictValue Q y) w
+      have hDistSmul3 := _root_.dist_smul g (A.restrictValue Q y) w
       have degree_blockSum_ge := dist_triangle (A.restrictValue Q (y ⊞₂ g • y)) (A.restrictValue Q y ⊞₂ g • A.restrictValue Q y) (w ⊞₂ g • w)
       linarith
   ·
     obtain ⟨-, -, hFixed54⟩ := hT S y (h • y) hSetAux (activeKeysBounded_smul S hSetAux h)
-    obtain ⟨P, hPMem, ⟨Γ, V, x, hIndependence, hfix, hDist8, hdist⟩, -, -, hPointCondition, -⟩ :=
+    obtain ⟨P, hPMem, ⟨Γ, V, x, hFixed71, hfix, hSymBound, hdist⟩, -, -, hPointCondition, -⟩ :=
       hK.exists_of_lt_card (hK.and hTranslate hFixed54) candidate
     rw [hReduceSmul P h] at hPointCondition
-    have hx := (hSumHeight (A.upper_companion P) V x δ hIndependence.1 hfix hDist8).1 h
+    have hx := (hDistEstimate3 (A.upper_companion P) V x δ hFixed71.1 hfix hSymBound).1 h
     have a1 := dist_triangle4 (A.restrictValue P y) x (h • x) (h • A.restrictValue P y)
-    have b1 := _root_.dist_smul h x (A.restrictValue P y)
+    have hDistSmul3 := _root_.dist_smul h x (A.restrictValue P y)
     have hDistSymm := dist_comm x (A.restrictValue P y)
     linarith
 
@@ -411,7 +411,7 @@ end IteratedLevelLifting
 
 open IteratedLevelLifting in
 theorem iterated_level_lifting : IteratedLevelLiftingReduction := by
-  intro hT hSumHeight A n S I Φ j₀ h a₀ a₁ a' μ hΦ ha₀ ha₁ ha' hμ j
+  intro hT hDistEstimate3 A n S I Φ j₀ h a₀ a₁ a' μ hΦ ha₀ ha₁ ha' hμ j
   have c0 : 0 ≤ S.c₀ := S.additionLawsExistIff.nonneg
   have hSizeCostNonneg : 0 ≤ S.sizeLogCost := by unfold IntervalDimensionModel.sizeLogCost; positivity
   have hTranslateNonneg : 0 ≤ S.translateWitt := Real.sqrt_nonneg _
@@ -422,10 +422,10 @@ theorem iterated_level_lifting : IteratedLevelLiftingReduction := by
     simp only [pow_zero, one_mul] at hρ hD
     push_cast at hm
     have low : S.ActiveKeysBounded y := ⟨compatibility_of_successive_data, ly.mono hρ, by linarith⟩
-    have hDist8 := (hSumHeight S I y δ e m low hsym).2 (by linarith)
+    have hSymBound := (hDistEstimate3 S I y δ e m low hsym).2 (by linarith)
     have hε : 0 ≤ 2 * δ + 2 * e + S.translateWitt := by linarith
-    have hle := hΦ.le y _ low hε fun l => hDist8 (h l)
-    have k1_2 : a₁ * (2 * δ + 2 * e + S.translateWitt) ≤ a₁ * (2 * δ + 2 * (e + S.translateWitt)) :=
+    have hle := hΦ.le y _ low hε fun l => hSymBound (h l)
+    have hMulLe73 : a₁ * (2 * δ + 2 * e + S.translateWitt) ≤ a₁ * (2 * δ + 2 * (e + S.translateWitt)) :=
       mul_le_mul_of_nonneg_left (by linarith) ha₁
     simp only [pow_zero, div_one, Nat.cast_zero, zero_mul, add_zero]
     linarith
@@ -441,7 +441,7 @@ theorem iterated_level_lifting : IteratedLevelLiftingReduction := by
       rw [e2]; exact hD
     have hDLeDominated : D + S.sizeLogCost ≤ S.Db := by nlinarith
     have low : S.ActiveKeysBounded y := ⟨compatibility_of_successive_data, ly.mono hRhoLeWidth, by linarith⟩
-    obtain ⟨⟨g, hoff, hgSpec⟩, -⟩ := hSumHeight S I y δ e m low hsym
+    obtain ⟨⟨g, hoff, hgSpec⟩, -⟩ := hDistEstimate3 S I y δ e m low hsym
     have fg : A.isFiniteBasic (g • y) := compatibility_of_successive_data.modularAction g
     have hStepGy : LocalModels.IsIntegerStep (g • y) ρ := EffectiveMixedShimuraModelForm.FiltrationApproximation.isIntegerStep_modularAction ly g
     have Dg : A.D (g • y) = A.D y := A.D_modularAction g compatibility_of_successive_data
@@ -462,7 +462,7 @@ theorem iterated_level_lifting : IteratedLevelLiftingReduction := by
     set Y := MetricCone.norm2 y.center2
     have hY : 0 ≤ Y := MetricCone.normOf_nonneg _
     have hc : 0 ≤ a₀ + j * a' := add_nonneg ha₀ (mul_nonneg (Nat.cast_nonneg j) ha')
-    have k1_2 : (a₀ + j * a') * MetricCone.norm2 (y ⊞₂ g • y).center2 ≤ (a₀ + j * a') * (2 * Y) :=
+    have hMulLe73 : (a₀ + j * a') * MetricCone.norm2 (y ⊞₂ g • y).center2 ≤ (a₀ + j * a') * (2 * Y) :=
       mul_le_mul_of_nonneg_left (centered_norm_box_smul_le g y) hc
     have haYNonneg : 0 ≤ a' * Y := mul_nonneg ha' hY
     nlinarith

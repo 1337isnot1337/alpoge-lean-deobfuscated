@@ -16,10 +16,10 @@ def OddPowerInjectionFromTower (z : ℕ) : Prop := ∀ n : ℕ, Odd n → (fun x
   Function.Injective fun p : ℚ × ℚ => p.1 ^ n + 3 * p.2 ^ n
 
 theorem radical_bound_of_constant_le {A : ℕ → ℕ → ℕ → ℕ} (hA : UniformZeroSumRadicalBound A) {B : ℕ} (hB : ∀ n ≤ 3, A n 1 0 ≤ B) : PrimitiveSumRadicalBound B := by
-  intro r x hr hsum hNormV hg i
+  intro r x hr hsum hArg hg i
   obtain ⟨n, rfl, two, three⟩ : ∃ n, r = n + 1 ∧ 2 ≤ n ∧ n ≤ 3 := ⟨r - 1, by omega, by omega, by omega⟩
   have h := radical_estimate_of_explicit_constant hA dependent_int_input primitive_pair_input
-    n 0 two x hsum hg hNormV i
+    n 0 two x hsum hg hArg i
   have hR : ((StatementData.abcRadical (∏ j, x j).natAbs : ℕ) : ℝ) = ∏ p ∈ (∏ j, x j).natAbs.primeFactors, (p : ℝ) := by
     rw [← Nat.cast_prod]
     rfl
@@ -50,7 +50,7 @@ theorem tower_rat_injective_of_le (z : ℕ) (hz : 421 ≤ z) : OddPowerInjection
   obtain ⟨y, rfl⟩ : ∃ y, z = y + 400 + 1 := ⟨z - 401, by omega⟩
   refine rat_injective_of_radical_bound (2 ^ 2 ^ StatementData.expTower 4 (y + 400)) (radical_bound_of_constant_le (uniform_zero_sum_radical_bound_of_proximity default_kappa39_valid
     zero_sum_frame_proximity_bound zero_sum_tail_height_bounds sum_coordinate_forms_discriminant_identity list_height_and_log_bounds)
-      fun m hm => ExplicitConstantsForm2.default_kappa40_zero_below (by omega) (by omega) (by omega)) n odd ?_
+      fun m hm => ExponentialSums.default_kappa40_zero_below (by omega) (by omega) (by omega)) n odd ?_
   rw [iterate_two_pow_eq_tower, StatementData.expTower, StatementData.expTower] at le
   exact (double_exp_dominates_threshold (le_trans (by omega) (le_tower 4 (y + 400))) (tower_add_le_tower_add_input 4 (y + 400) 1)).trans_le le
 

@@ -20,13 +20,13 @@ theorem prime_order_le_finrank_mul_order {L : Type} [Field L] [NumberField L] (E
   let u : HeightOneSpectrum (𝓞 E) :=
     ⟨w.asIdeal.under (𝓞 E), Ideal.IsPrime.under _ _, Ideal.IsIntegral.under_ne_bot (𝓞 E) w.ne_bot⟩
   have : w.asIdeal.LiesOver u.asIdeal := ⟨rfl⟩
-  have hValEq (y : E) : projectiveVanishingOrder w (algebraMap E L y) =
+  have hValRamif (y : E) : projectiveVanishingOrder w (algebraMap E L y) =
       (u.asIdeal.ramificationIdx' w.asIdeal : ℤ) * projectiveVanishingOrder u y := by
     simp only [projectiveVanishingOrder, ← HeightOneSpectrum.valuation_liesOver L u w y, WithZero.log_pow,
       nsmul_eq_mul, mul_neg]
   set e : ℕ := u.asIdeal.ramificationIdx' w.asIdeal
-  have hx' : projectiveVanishingOrder w x = e * projectiveVanishingOrder u ⟨x, hx⟩ := hValEq ⟨x, hx⟩
-  have hl' : projectiveVanishingOrder w (l : L) = e * projectiveVanishingOrder u (l : E) := by rw [← hValEq, map_natCast]
+  have hx' : projectiveVanishingOrder w x = e * projectiveVanishingOrder u ⟨x, hx⟩ := hValRamif ⟨x, hx⟩
+  have hl' : projectiveVanishingOrder w (l : L) = e * projectiveVanishingOrder u (l : E) := by rw [← hValRamif, map_natCast]
   have hpos : 0 < projectiveVanishingOrder u ⟨x, hx⟩ := by
     rw [hx'] at h
     exact pos_of_mul_pos_right h (by positivity)

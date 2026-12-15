@@ -93,29 +93,29 @@ omit [NumberField F] in
 lemma decompose_at_zero_with_derivative (a b : F) (w : F[X][X]) (hw : w.evalEval a b = 0) :
     ∃ w₁ w₂ : F[X][X], w = C (X - C a) * w₁ + (X - C (C b)) * w₂ ∧
       w₂.evalEval a b = (derivative w).evalEval a b := by
-  set haMem2 := w.map (evalRingHom a) with hwa
-  have h1 : C (X - C a) ∣ w - haMem2.map C := by
+  set evalPoly := w.map (evalRingHom a) with hwa
+  have h1 : C (X - C a) ∣ w - evalPoly.map C := by
     rw [Polynomial.C_dvd_iff_dvd_coeff]
     intro i
     simp only [coeff_sub, coeff_map, hwa, coe_evalRingHom]
     exact X_sub_C_dvd_sub_C_eval
   obtain ⟨w₁, hw₁⟩ := h1
-  have hb : haMem2.eval b = 0 := by
+  have hb : evalPoly.eval b = 0 := by
     rw [← hw, hwa, eval_map, evalEval, ← coe_evalRingHom, eval, Polynomial.hom_eval₂]
     simp
-  obtain ⟨w₂, hw₂⟩ : X - C b ∣ haMem2 := by rw [dvd_iff_isRoot]; exact hb
-  have hMapEq12 : haMem2.map C = (X - C (C b)) * w₂.map C := by
+  obtain ⟨w₂, hw₂⟩ : X - C b ∣ evalPoly := by rw [dvd_iff_isRoot]; exact hb
+  have hFactor : evalPoly.map C = (X - C (C b)) * w₂.map C := by
     rw [hw₂, Polynomial.map_mul]
     simp
   have hw' : w = C (X - C a) * w₁ + (X - C (C b)) * w₂.map C := by
-    rw [← hMapEq12, ← hw₁]
+    rw [← hFactor, ← hw₁]
     ring
   refine ⟨w₁, w₂.map C, hw', ?_⟩
   conv_rhs => rw [hw']
   simp [evalEval, derivative_mul]
 
 lemma clear_local_parameter_power_denominator (hV : PlaceResidueProperties) {P : F[X][X]} {t y : K}
-    (hM : importedIsModel P t y) {O : points2 F K} (htMemO : t ∈ O.1) (hY5 : y ∈ O.1)
+    (hM : importedIsModel P t y) {O : points2 F K} (htMem23 : t ∈ O.1) (hyMem52 : y ∈ O.1)
     (hs : residueValue O (evalBivariate5 t y (derivative P)) ≠ 0) (k : ℕ) :
     ∀ w : F[X][X], ∀ o ∈ O.1, evalBivariate5 t y w = (t - algebraMap F K (residueValue O t)) ^ k * o →
       ∃ u v : F[X][X], residueValue O (evalBivariate5 t y v) ≠ 0 ∧
@@ -123,16 +123,16 @@ lemma clear_local_parameter_power_denominator (hV : PlaceResidueProperties) {P :
   set a := residueValue O t with ha
   set b := residueValue O y with hb
   have hcst : ∀ c : F, algebraMap F K c ∈ O.1 := O.2.1
-  have hMemO13 : t - algebraMap F K a ∈ O.1 := sub_mem htMemO (hcst a)
-  have hTauNonneg : t - algebraMap F K a ≠ 0 := by
+  have hSubMem : t - algebraMap F K a ∈ O.1 := sub_mem htMem23 (hcst a)
+  have hSubNeZero4 : t - algebraMap F K a ≠ 0 := by
     intro h
     apply hM.transcendental
     rw [sub_eq_zero.1 h]
     exact isAlgebraic_algebraMap a
-  have hValuation : residueValue O (t - algebraMap F K a) = 0 := by
-    rw [value_sub3 hV htMemO (hcst a), ((hV F K).1 O).choose_spec.2.1 a, ha, sub_self]
+  have hValZero : residueValue O (t - algebraMap F K a) = 0 := by
+    rw [value_sub3 hV htMem23 (hcst a), ((hV F K).1 O).choose_spec.2.1 a, ha, sub_self]
   have homogeneousEvaluation : ∀ w : F[X][X], evalBivariate5 t y w ∈ O.1 ∧
-      residueValue O (evalBivariate5 t y w) = w.evalEval a b := fun w => chart_eval_mem_and_value hV htMemO hY5 w
+      residueValue O (evalBivariate5 t y w) = w.evalEval a b := fun w => chart_eval_mem_and_value hV htMem23 hyMem52 w
   have hP0 : evalBivariate5 t y P = 0 := hM.root
   obtain ⟨p₁, p₂, hP, hp₂⟩ := decompose_at_zero_with_derivative a b P (by
     rw [← (homogeneousEvaluation P).2, hP0]
@@ -140,10 +140,10 @@ lemma clear_local_parameter_power_denominator (hV : PlaceResidueProperties) {P :
     have := hφ 0
     rw [map_zero] at this
     exact this.symm)
-  have hValueNeZero6 : residueValue O (evalBivariate5 t y p₂) ≠ 0 := by
+  have hValNe : residueValue O (evalBivariate5 t y p₂) ≠ 0 := by
     rw [(homogeneousEvaluation p₂).2, hp₂, ← (homogeneousEvaluation (derivative P)).2]
     exact hs
-  have hEvalEq5 : evalBivariate5 t y P = (t - algebraMap F K a) * evalBivariate5 t y p₁ +
+  have hEvalSplit : evalBivariate5 t y P = (t - algebraMap F K a) * evalBivariate5 t y p₁ +
       (y - algebraMap F K b) * evalBivariate5 t y p₂ := by
     conv_lhs => rw [hP]
     simp [evalBivariate5]
@@ -156,11 +156,11 @@ lemma clear_local_parameter_power_denominator (hV : PlaceResidueProperties) {P :
   | succ k ih =>
     intro w o ho hw
     have hwv : w.evalEval a b = 0 := by
-      rw [← (homogeneousEvaluation w).2, hw, value_mul6 hV (pow_mem hMemO13 _) ho, pow_succ,
-        value_mul6 hV (pow_mem hMemO13 _) hMemO13, hValuation]
+      rw [← (homogeneousEvaluation w).2, hw, value_mul6 hV (pow_mem hSubMem _) ho, pow_succ,
+        value_mul6 hV (pow_mem hSubMem _) hSubMem, hValZero]
       simp
     obtain ⟨w₁, w₂, hw', -⟩ := decompose_at_zero_with_derivative a b w hwv
-    have hEval20 : evalBivariate5 t y w = (t - algebraMap F K a) * evalBivariate5 t y w₁ +
+    have hEvalSplitW : evalBivariate5 t y w = (t - algebraMap F K a) * evalBivariate5 t y w₁ +
         (y - algebraMap F K b) * evalBivariate5 t y w₂ := by
       conv_lhs => rw [hw']
       simp [evalBivariate5]
@@ -169,42 +169,42 @@ lemma clear_local_parameter_power_denominator (hV : PlaceResidueProperties) {P :
       have e1 : evalBivariate5 t y (w₁ * p₂ - w₂ * p₁) = evalBivariate5 t y w₁ * evalBivariate5 t y p₂ -
           evalBivariate5 t y w₂ * evalBivariate5 t y p₁ := by simp [evalBivariate5]
       rw [e1]
-      linear_combination (-(evalBivariate5 t y p₂)) * hEval20 + (evalBivariate5 t y w₂) * hEvalEq5 -
+      linear_combination (-(evalBivariate5 t y p₂)) * hEvalSplitW + (evalBivariate5 t y w₂) * hEvalSplit -
         (evalBivariate5 t y w₂) * hP0 + (evalBivariate5 t y p₂) * hw
     obtain ⟨u, v, hWitness, huv⟩ := ih (w₁ * p₂ - w₂ * p₁) (o * evalBivariate5 t y p₂)
-      (mul_mem ho (homogeneousEvaluation p₂).1) (mul_left_cancel₀ hTauNonneg key)
+      (mul_mem ho (homogeneousEvaluation p₂).1) (mul_left_cancel₀ hSubNeZero4 key)
     refine ⟨u, p₂ * v, ?_, ?_⟩
     · have e2 : evalBivariate5 t y (p₂ * v) = evalBivariate5 t y p₂ * evalBivariate5 t y v := by simp [evalBivariate5]
       rw [e2, value_mul6 hV (homogeneousEvaluation p₂).1 (homogeneousEvaluation v).1]
-      exact mul_ne_zero hValueNeZero6 hWitness
+      exact mul_ne_zero hValNe hWitness
     · have e2 : evalBivariate5 t y (p₂ * v) = evalBivariate5 t y p₂ * evalBivariate5 t y v := by simp [evalBivariate5]
       have e1 : evalBivariate5 t y (w₁ * p₂ - w₂ * p₁) = evalBivariate5 t y w₁ * evalBivariate5 t y p₂ -
           evalBivariate5 t y w₂ * evalBivariate5 t y p₁ := by simp [evalBivariate5]
       rw [e2, pow_succ]
       rw [e1] at huv
-      linear_combination (evalBivariate5 t y p₂ * evalBivariate5 t y v) * hEval20 -
-        (evalBivariate5 t y w₂ * evalBivariate5 t y v) * hEvalEq5 + (evalBivariate5 t y w₂ * evalBivariate5 t y v) * hP0 +
+      linear_combination (evalBivariate5 t y p₂ * evalBivariate5 t y v) * hEvalSplitW -
+        (evalBivariate5 t y w₂ * evalBivariate5 t y v) * hEvalSplit + (evalBivariate5 t y w₂ * evalBivariate5 t y v) * hP0 +
         (t - algebraMap F K a) * huv
 
 lemma derivation_mem_of_derivative_unit (hV : PlaceResidueProperties) {P : F[X][X]} {t y : K} (hM : importedIsModel P t y)
-    {D : Derivation F K K} (hD : D t = 1) {O : points2 F K} (htMemO : t ∈ O.1) (hY5 : y ∈ O.1)
+    {D : Derivation F K K} (hD : D t = 1) {O : points2 F K} (htMem23 : t ∈ O.1) (hyMem52 : y ∈ O.1)
     (hs : residueValue O (evalBivariate5 t y (derivative P)) ≠ 0) : ∀ f ∈ O.1, D f ∈ O.1 := by
   intro f hf
   set a := residueValue O t with ha
   have hcst : ∀ c : F, algebraMap F K c ∈ O.1 := O.2.1
   have homogeneousEvaluation : ∀ w : F[X][X], evalBivariate5 t y w ∈ O.1 ∧
-      residueValue O (evalBivariate5 t y w) = w.evalEval a (residueValue O y) := fun w => chart_eval_mem_and_value hV htMemO hY5 w
-  have hTauNonneg : t - algebraMap F K a ≠ 0 := by
+      residueValue O (evalBivariate5 t y w) = w.evalEval a (residueValue O y) := fun w => chart_eval_mem_and_value hV htMem23 hyMem52 w
+  have hSubNeZero4 : t - algebraMap F K a ≠ 0 := by
     intro h
     apply hM.transcendental
     rw [sub_eq_zero.1 h]
     exact isAlgebraic_algebraMap a
-  have hD2 : D y ∈ O.1 := by
+  have hDyMem : D y ∈ O.1 := by
     obtain ⟨P', hP'⟩ := exists_chart_eval_derivative_term (y := y) hD P
     have hP0 : evalBivariate5 t y P = 0 := hM.root
     rw [hP0, map_zero] at hP'
     have hinv := (inv_mem_and_point_eval_inv hV (homogeneousEvaluation (derivative P)).1 hs).1
-    have hNonzero : evalBivariate5 t y (derivative P) ≠ 0 := by
+    have hDerivNe : evalBivariate5 t y (derivative P) ≠ 0 := by
       intro h0
       apply hs
       rw [h0]
@@ -217,24 +217,24 @@ lemma derivation_mem_of_derivative_unit (hV : PlaceResidueProperties) {P : F[X][
       linear_combination -hP'
     rw [this]
     exact mul_mem (neg_mem (homogeneousEvaluation P').1) hinv
-  have hDerivZero5 : ∀ w : F[X][X], D (evalBivariate5 t y w) ∈ O.1 := by
+  have hDMem : ∀ w : F[X][X], D (evalBivariate5 t y w) ∈ O.1 := by
     intro w
     obtain ⟨w', hw'⟩ := exists_chart_eval_derivative_term (y := y) hD w
     rw [hw']
-    exact add_mem (homogeneousEvaluation w').1 (mul_mem (homogeneousEvaluation _).1 hD2)
-  have hfa2 : f ∈ F⟮t, y⟯ := by rw [hM.adjoin_eq]; trivial
-  obtain ⟨r, hr, s, hs', rfl⟩ := (IntermediateField.mem_adjoin_iff_div).1 hfa2
+    exact add_mem (homogeneousEvaluation w').1 (mul_mem (homogeneousEvaluation _).1 hDyMem)
+  have hfMem : f ∈ F⟮t, y⟯ := by rw [hM.adjoin_eq]; trivial
+  obtain ⟨r, hr, s, hs', rfl⟩ := (IntermediateField.mem_adjoin_iff_div).1 hfMem
   obtain ⟨u₀, rfl⟩ := exists_chart_eval_of_mem_adjoin hr
   obtain ⟨v₀, rfl⟩ := exists_chart_eval_of_mem_adjoin hs'
   by_cases hv₀ : evalBivariate5 t y v₀ = 0
   · rw [hv₀, div_zero, map_zero]
     exact zero_mem _
   obtain ⟨d, hNatDegEq, hMulAux⟩ := exists_common_degree_bound P v₀
-  obtain ⟨V, R, hR, -, hLocal26⟩ := exists_bounded_degree_eval_multiple hM hNatDegEq hMulAux hv₀
-  obtain ⟨R₁, hR₁, hNotDvd2⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd R hR a
+  obtain ⟨V, R, hR, -, hEvalRel⟩ := exists_bounded_degree_eval_multiple hM hNatDegEq hMulAux hv₀
+  obtain ⟨R₁, hR₁, hNotDvd⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd R hR a
   have hEvalNeZero26 : R₁.eval a ≠ 0 := by
     intro h
-    exact hNotDvd2 (dvd_iff_isRoot.2 h)
+    exact hNotDvd (dvd_iff_isRoot.2 h)
   set m := R.rootMultiplicity a
   set f := evalBivariate5 t y u₀ / evalBivariate5 t y v₀ with hF4
   have hfR : evalBivariate5 t y (u₀ * V) =
@@ -245,14 +245,14 @@ lemma derivation_mem_of_derivative_unit (hV : PlaceResidueProperties) {P : F[X][
       simp
     rw [e, hF4]
     field_simp
-    linear_combination (evalBivariate5 t y u₀) * hLocal26 + (evalBivariate5 t y u₀) * e2
+    linear_combination (evalBivariate5 t y u₀) * hEvalRel + (evalBivariate5 t y u₀) * e2
   have hEvalMem10 : aeval t R₁ ∈ O.1 := by
     have := (homogeneousEvaluation (C R₁)).1
     simpa [evalBivariate5] using this
-  obtain ⟨u, v, hWitness, huv⟩ := clear_local_parameter_power_denominator hV hM htMemO hY5 hs m (u₀ * V)
+  obtain ⟨u, v, hWitness, huv⟩ := clear_local_parameter_power_denominator hV hM htMem23 hyMem52 hs m (u₀ * V)
     (f * aeval t R₁) (mul_mem hf hEvalMem10) hfR
   set q := evalBivariate5 t y (C R₁ * v) with hq
-  have hqBound2 : q = aeval t R₁ * evalBivariate5 t y v := by rw [hq]; simp [evalBivariate5]
+  have hqEq : q = aeval t R₁ * evalBivariate5 t y v := by rw [hq]; simp [evalBivariate5]
   have hqv : residueValue O q ≠ 0 := by
     rw [(homogeneousEvaluation _).2]
     simp only [evalEval, eval_mul, eval_C]
@@ -260,10 +260,10 @@ lemma derivation_mem_of_derivative_unit (hV : PlaceResidueProperties) {P : F[X][
     exact mul_ne_zero hEvalNeZero26 hWitness
   have hfq : f * q = evalBivariate5 t y u := by
     rw [hfR] at huv
-    rw [hqBound2]
-    apply mul_left_cancel₀ (pow_ne_zero m hTauNonneg)
+    rw [hqEq]
+    apply mul_left_cancel₀ (pow_ne_zero m hSubNeZero4)
     linear_combination huv
-  have hInvLe3 := (inv_mem_and_point_eval_inv hV (homogeneousEvaluation _).1 hqv).1
+  have hqProp := (inv_mem_and_point_eval_inv hV (homogeneousEvaluation _).1 hqv).1
   have hQNeZero : q ≠ 0 := by
     intro h0
     apply hqv
@@ -278,6 +278,6 @@ lemma derivation_mem_of_derivative_unit (hV : PlaceResidueProperties) {P : F[X][
     field_simp
     linear_combination h1
   rw [hDf]
-  exact mul_mem (sub_mem (hDerivZero5 u) (mul_mem hf (hDerivZero5 _))) hInvLe3
+  exact mul_mem (sub_mem (hDMem u) (mul_mem hf (hDMem _))) hqProp
 
 end ArithmeticResults.Curves2.CurveHeightComparison

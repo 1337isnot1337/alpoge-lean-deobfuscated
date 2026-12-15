@@ -9,7 +9,7 @@ section
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.HeightElimination
 
 def exponentR2 (q t : ℕ) : ℕ := 6 * q * (t + 1)
@@ -55,4 +55,4 @@ def InstanceSizeBounds : Prop :=
     2 ≤ exponentR2 q t ∧ 5 * s + 2 ≤ auxiliaryLength s q t ∧
     10 * d * (2 * numeratorPower q m + 9 * d * q) ≤ requiredInstanceSize s m κ d q t
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3

@@ -57,11 +57,11 @@ theorem aeval_mem_and_val_aeval18 {K F σ : Type} [Field K] [Field F] (z : Ratio
     (Q : MvPolynomial σ ℤ) : aeval t Q ∈ z.A ∧ z.val (aeval t Q) = aeval (fun i => z.val (t i)) Q := by
   let t' : σ → z.A := fun i => ⟨t i, ht i⟩
   have h1 : z.A.subtype (aeval t' Q) = aeval t Q := (aeval_comp_ring_hom6 z.A.subtype t' Q).symm
-  have hVal2 : ∀ a : z.A, z.val a = z.φ a := fun a => by
+  have hValEq : ∀ a : z.A, z.val a = z.φ a := fun a => by
     simp [RationalPoint2.val, a.2]
   refine ⟨h1 ▸ (aeval t' Q).2, ?_⟩
-  rw [← h1, show z.A.subtype (aeval t' Q) = ((aeval t' Q : z.A) : K) from rfl, hVal2, ← aeval_comp_ring_hom6]
-  exact congrArg (fun t => aeval t Q) (funext fun i => (hVal2 (t' i)).symm)
+  rw [← h1, show z.A.subtype (aeval t' Q) = ((aeval t' Q : z.A) : K) from rfl, hValEq, ← aeval_comp_ring_hom6]
+  exact congrArg (fun t => aeval t Q) (funext fun i => (hValEq (t' i)).symm)
 
 theorem val_zero2 {K F : Type} [Field K] [Field F] (z : RationalPoint2 K F) : z.val 0 = 0 := by
   simpa using (aeval_mem_and_val_aeval18 z (fun i : Empty => i.elim) (fun i => i.elim) 0).2
@@ -121,19 +121,19 @@ open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field Arithmetic
 open Fintype (card)
 
 theorem compatibility_statement_holds : SimpleRootTowerLiftReduction := by
-  intro dual ext lift G G' hGG' additionLawsExistIff root X g μ F _ _ _ x f hX hf hRoot5 hμ
+  intro dual ext lift G G' hGG' hLaws root X g μ F _ _ _ x f hX hf hfAux hμ
   classical
   have hG := hGG'.1
-  obtain ⟨-, hResult2, -, -, hQuot, -, -, -, hGSize, -⟩ := additionLawsExistIff
+  obtain ⟨-, hSizeBound, -, -, hQuot, -, -, -, hGSize, -⟩ := hLaws
   obtain ⟨hind, -, htop, hcard, hcs, hws, hTs⟩ := hX
-  obtain ⟨hMemA, hwAux5, hT4⟩ := X.mem
+  obtain ⟨hMemA, hwMem, hTProp⟩ := X.mem
   let z₀ : RationalPoint2 X.K F := ⟨X.z.A, (Rat.castHom F).comp X.z.φ⟩
   have hz₀ : ∀ y, z₀.val y = (X.z.val y : F) := by
     intro y
     by_cases hy : y ∈ X.z.A
     · simp [RationalPoint2.val, hy, z₀]
     · simp [RationalPoint2.val, hy, z₀]
-  have hRangeAux : Subfield.closure (z₀.A : Set X.K) = ⊤ := by
+  have hClosureTop : Subfield.closure (z₀.A : Set X.K) = ⊤ := by
     refine eq_top_iff.2 fun a _ => ?_
     have ha : a ∈ gen (Sum.elim X.c X.w) := by rw [htop]; exact IntermediateField.mem_top
     have hle : (gen (Sum.elim X.c X.w)).toSubfield ≤ Subfield.closure (X.z.A : Set X.K) := by
@@ -142,7 +142,7 @@ theorem compatibility_statement_holds : SimpleRootTowerLiftReduction := by
       · rw [eq_ratCast]
         exact SubfieldClass.ratCast_mem _ q
       · exact Subfield.subset_closure (hMemA k)
-      · exact Subfield.subset_closure (hwAux5 k)
+      · exact Subfield.subset_closure (hwMem k)
     exact hle ha
   let ρ : μ → MvPolynomial (X.ι ⊕ μ) ℤ := fun l => rename (Sum.map id fun _ => l) (f l)
   have hSubstEq : ∀ l, subst (z₀.val ∘ X.w) (ρ l) =
@@ -152,23 +152,23 @@ theorem compatibility_statement_holds : SimpleRootTowerLiftReduction := by
     refine congrArg (fun t => aeval t (f l)) (funext fun j => ?_)
     rcases j with k | ⟨⟩ <;> rfl
   have het : IsRegularSystemAt (∅ : Finset μ) (fun i => subst (z₀.val ∘ X.w) (ρ i)) x := by
-    refine ⟨fun i _ => ?_, fun v _ hWitness => ?_⟩
+    refine ⟨fun i _ => ?_, fun v _ hvProp => ?_⟩
     · beta_reduce
       rw [hSubstEq, aeval_aeval_specialize_single]
-      simpa only [hz₀] using (hRoot5 i).1
+      simpa only [hz₀] using (hfAux i).1
     · funext i
-      have h := hWitness i (Finset.notMem_empty i)
+      have h := hvProp i (Finset.notMem_empty i)
       simp only [hSubstEq, pderiv_aeval_specialize_single, map_mul, pderiv_X] at h
       rw [Finset.sum_eq_single i (fun l _ hl => by simp [hl.symm])
         (fun hi => absurd (Finset.mem_univ i) hi)] at h
       simp only [Pi.single_eq_same, map_one, mul_one, aeval_aeval_specialize_single, hz₀] at h
-      exact (mul_eq_zero.1 h).resolve_right (hRoot5 i).2
+      exact (mul_eq_zero.1 h).resolve_right (hfAux i).2
   obtain ⟨K₁, _, _, x', z, hloc, hzSpec11, hx', hrel, -, hadj⟩ :=
-    lift X.K F X.ι μ z₀ X.w ∅ ρ x hwAux5 hRangeAux het
+    lift X.K F X.ι μ z₀ X.w ∅ ρ x hwMem hClosureTop het
   have : CharZero K₁ := charZero_of_injective_algebraMap (algebraMap X.K K₁).injective
   have hValMap : ∀ y ∈ X.z.A, algebraMap X.K K₁ y ∈ z.A ∧ z.val (algebraMap X.K K₁ y) = (X.z.val y : F) :=
     fun y hy => ⟨(hzSpec11 y hy).1, (hzSpec11 y hy).2.trans (hz₀ y)⟩
-  have hSumZero3 : ∀ l, aeval (Sum.elim (fun k => algebraMap X.K K₁ (X.w k)) fun _ => x' l) (f l) = 0 := by
+  have hRootEval : ∀ l, aeval (Sum.elim (fun k => algebraMap X.K K₁ (X.w k)) fun _ => x' l) (f l) = 0 := by
     intro l
     have h := hrel l (Finset.notMem_empty l)
     simp only [ρ, aeval_rename] at h
@@ -182,59 +182,59 @@ theorem compatibility_statement_holds : SimpleRootTowerLiftReduction := by
   have hpd : ∀ Q : MvPolynomial (X.ι ⊕ Unit) ℤ, pderiv none (rename (Sum.elim some fun _ => none) Q) =
       rename (Sum.elim some fun _ => none) (pderiv (.inr ()) Q) := fun Q => pderiv_rename he (Sum.inr ()) Q
   let P : μ → Polynomial K₁ := fun l => (W l).map (aeval fun k => algebraMap X.K K₁ (X.w k)).toRingHom
-  have hPEval3 : ∀ l y, (P l).eval y = aeval (Sum.elim (fun k => algebraMap X.K K₁ (X.w k)) fun _ => y) (f l) := by
+  have hEvalEq : ∀ l y, (P l).eval y = aeval (Sum.elim (fun k => algebraMap X.K K₁ (X.w k)) fun _ => y) (f l) := by
     intro l y
     rw [eval_map_option_equiv_left2, aeval_rename, option_elim_comp_sum_elim]
-  have hDerivAux7 : ∀ l y, (P l).derivative.eval y =
+  have hDerivEval : ∀ l y, (P l).derivative.eval y =
       aeval (Sum.elim (fun k => algebraMap X.K K₁ (X.w k)) fun _ => y) (pderiv (.inr ()) (f l)) := by
     intro l y
     rw [Polynomial.derivative_map, ← option_equiv_left_pderiv_none4, hpd, eval_map_option_equiv_left2, aeval_rename,
       option_elim_comp_sum_elim]
-  have hOmegaEval : ∀ l (j : X.ι ⊕ Unit), Sum.elim (fun k => algebraMap X.K K₁ (X.w k)) (fun _ => x' l) j ∈ z.A := by
+  have hArgMem : ∀ l (j : X.ι ⊕ Unit), Sum.elim (fun k => algebraMap X.K K₁ (X.w k)) (fun _ => x' l) j ∈ z.A := by
     intro l j
     rcases j with k | ⟨⟩
-    exacts [(hValMap _ (hwAux5 k)).1, (hx' l).1]
+    exacts [(hValMap _ (hwMem k)).1, (hx' l).1]
   have hValElim : ∀ l, (fun j : X.ι ⊕ Unit => z.val (Sum.elim (fun k => algebraMap X.K K₁ (X.w k)) (fun _ => x' l) j)) =
       Sum.elim (fun k => (X.z.val (X.w k) : F)) fun _ => x l := by
     intro l
     funext j
     rcases j with k | ⟨⟩
-    exacts [(hValMap _ (hwAux5 k)).2, (hx' l).2]
+    exacts [(hValMap _ (hwMem k)).2, (hx' l).2]
   have hP : ∀ l, P l ≠ 0 := by
     intro l h0
-    have h1 := hDerivAux7 l (x' l)
+    have h1 := hDerivEval l (x' l)
     rw [h0, Polynomial.derivative_zero, Polynomial.eval_zero] at h1
-    have h2 := (aeval_mem_and_val_aeval18 z _ (hOmegaEval l) (pderiv (.inr ()) (f l))).2
+    have h2 := (aeval_mem_and_val_aeval18 z _ (hArgMem l) (pderiv (.inr ()) (f l))).2
     rw [← h1, val_zero2, hValElim] at h2
-    exact (hRoot5 l).2 h2.symm
+    exact (hfAux l).2 h2.symm
   let P₀ : μ → Polynomial X.K := fun l => (W l).map (aeval X.w).toRingHom
-  have hPMap2 : ∀ l, (P₀ l).map (algebraMap X.K K₁) = P l := by
+  have hMapEq : ∀ l, (P₀ l).map (algebraMap X.K K₁) = P l := by
     intro l
     simp only [P₀, P, Polynomial.map_map]
     exact congrArg (fun φ => (W l).map φ) (RingHom.ext fun q => (aeval_comp_ring_hom6 _ X.w q).symm)
-  have hAlgebraic17 : ∀ l, IsAlgebraic X.K (x' l) := by
+  have hXAlg : ∀ l, IsAlgebraic X.K (x' l) := by
     intro l
     refine ⟨P₀ l, fun h => hP l ?_, ?_⟩
-    · rw [← hPMap2, h, Polynomial.map_zero]
-    · rw [Polynomial.aeval_def, ← Polynomial.eval_map, hPMap2, hPEval3]
-      exact hSumZero3 l
+    · rw [← hMapEq, h, Polynomial.map_zero]
+    · rw [Polynomial.aeval_def, ← Polynomial.eval_map, hMapEq, hEvalEq]
+      exact hRootEval l
   let E₁ : IndependentParameterField := @IndependentParameterField.mk K₁ _ _ (Fin X.m ⊕ Fin X.s) _ (algebraMap X.K K₁ ∘ X.y)
     (hind.map' (f := (algebraMap X.K K₁).toRatAlgHom) (algebraMap X.K K₁).injective)
   have hwSize : ∀ k, AlgOfSize2 g E₁.y (algebraMap X.K K₁ (X.w k)) := fun k => alg_of_size_map3 _ (hws k)
-  have hIndexCard3 : card (Fin X.m ⊕ Fin X.s) ≤ g := by omega
-  have hxSize : ∀ l, AlgOfSize2 (G (G g)) E₁.y (x' l) := by
+  have hCardLe : card (Fin X.m ⊕ Fin X.s) ≤ g := by omega
+  have hXSize : ∀ l, AlgOfSize2 (G (G g)) E₁.y (x' l) := by
     intro l
-    refine root E₁ (G g) (P l) (x' l) (hIndexCard3.trans (le_growth11 hG g)) (hP l)
+    refine root E₁ (G g) (P l) (x' l) (hCardLe.trans (le_growth11 hG g)) (hP l)
       (Polynomial.natDegree_map_le.trans ((hW l).1.trans (le_growth11 hG g))) (fun k => ?_) ?_
     · rw [Polynomial.coeff_map]
-      exact (hResult2 E₁ g X.ι).1 (fun k => algebraMap X.K K₁ (X.w k)) _ hwSize
+      exact (hSizeBound E₁ g X.ι).1 (fun k => algebraMap X.K K₁ (X.w k)) _ hwSize
         ⟨(W l).coeff k, 1, (hW l).2 k, bounded_one g, by simp, by simp⟩
-    · rw [hPEval3]
-      exact hSumZero3 l
-  have hAlgebraAux2 : Algebra.IsAlgebraic X.K K₁ := by
+    · rw [hEvalEq]
+      exact hRootEval l
+  have hIsAlgebraic : Algebra.IsAlgebraic X.K K₁ := by
     have h1 := IntermediateField.isAlgebraic_adjoin (K := X.K) (S := Set.range x') (by
       rintro _ ⟨l, rfl⟩
-      exact (hAlgebraic17 l).isIntegral)
+      exact (hXAlg l).isIntegral)
     refine ⟨fun a => ?_⟩
     have ha : a ∈ IntermediateField.adjoin X.K (Set.range x') := by rw [hadj]; exact IntermediateField.mem_top
     exact IntermediateField.isAlgebraic_iff.1 (h1.isAlgebraic ⟨a, ha⟩)
@@ -254,35 +254,35 @@ theorem compatibility_statement_holds : SimpleRootTowerLiftReduction := by
     rw [← this]
     exact isIntegral_algebraMap
   have hb₁ : IsTranscendenceBasis κ₁ T₁ := (Algebra.IsIntegral.isTranscendenceBasis_iff X.κ κ₁).1 hb₀
-  obtain ⟨D, hDSpec, hDStep⟩ := dual K₁ κ₁ X.s T₁ hb₁
-  have hLimit4 : ∀ a y, D a (algebraMap X.K K₁ y) = algebraMap X.K K₁ (X.D a y) := by
+  obtain ⟨D, hDDeriv, hDSpec2⟩ := dual K₁ κ₁ X.s T₁ hb₁
+  have hDCompat : ∀ a y, D a (algebraMap X.K K₁ y) = algebraMap X.K K₁ (X.D a y) := by
     intro a
     have h0 := ext X.K X.κ K₁ (Fin X.s) X.T X.basis
       ((D a).compAlgebraMap X.K - (Algebra.linearMap X.K K₁).compDer (X.D a)) (fun y hy => by
-        simp [X.vertical a y hy, hDSpec a _ (hκ₁ y hy)]) fun b => by
-        have := hDStep a b
+        simp [X.vertical a y hy, hDDeriv a _ (hκ₁ y hy)]) fun b => by
+        have := hDSpec2 a b
         simp only [T₁, Function.comp_apply] at this
         simp [this, X.dual, apply_ite (algebraMap X.K K₁)]
     intro y
     have := congrArg (fun d : Derivation ℚ X.K K₁ => d y) h0
     simpa [sub_eq_zero] using this
   let 𝒯 : TowerConstants2 X.K K₁ X.s :=
-    { κ := X.κ, T := X.T, basis := X.basis, logDeriv6 := hAlgebraAux2, D := D,
-      vertical := fun a y hy => hDSpec a _ (hκ₁ y hy), dual := hDStep }
+    { κ := X.κ, T := X.T, basis := X.basis, logDeriv6 := hIsAlgebraic, D := D,
+      vertical := fun a y hy => hDDeriv a _ (hκ₁ y hy), dual := hDSpec2 }
   have hgen : ∀ e ≥ g, Exceptional2 (G' e) (X.z.val ∘ X.y) ∨ ContainsAlgebraicElementsOfSize e (algebraMap X.K K₁ ∘ X.y) z := by
     intro e he
-    refine or_iff_not_imp_left.2 fun hNonzero f₁ hf₁ => ?_
+    refine or_iff_not_imp_left.2 fun hNotLeft f₁ hf₁ => ?_
     let ω : (X.γ ⊕ X.ι) ⊕ (Fin X.s ⊕ μ) → K₁ :=
       Sum.elim (Sum.elim (fun k => algebraMap X.K K₁ (X.c k)) fun k => algebraMap X.K K₁ (X.w k))
         (Sum.elim (fun i => algebraMap X.K K₁ (X.T i)) x')
-    let AdmissibleSubspaceSequence : Fin X.m ⊕ Fin X.s → (X.γ ⊕ X.ι) ⊕ (Fin X.s ⊕ μ) :=
+    let indexMap : Fin X.m ⊕ Fin X.s → (X.γ ⊕ X.ι) ⊕ (Fin X.s ⊕ μ) :=
       Sum.elim (fun k => .inl (.inl (X.j k))) fun i => .inr (.inl i)
-    have hOmegaAux6 : ω ∘ AdmissibleSubspaceSequence = E₁.y := by
+    have hOmegaComp : ω ∘ indexMap = E₁.y := by
       funext i
       rcases i with k | i <;> rfl
     have hOmegaMem6 : ∀ i, ω i ∈ z.A := by
       rintro ((k | k) | (i | l))
-      exacts [(hValMap _ (hMemA k)).1, (hValMap _ (hwAux5 k)).1, (hValMap _ (hT4 i)).1, (hx' l).1]
+      exacts [(hValMap _ (hMemA k)).1, (hValMap _ (hwMem k)).1, (hValMap _ (hTProp i)).1, (hx' l).1]
     have hK : ∀ y : X.K, algebraMap X.K K₁ y ∈ gen ω := by
       intro y
       have hy : y ∈ gen (Sum.elim X.c X.w) := by rw [htop]; exact IntermediateField.mem_top
@@ -305,8 +305,8 @@ theorem compatibility_statement_holds : SimpleRootTowerLiftReduction := by
       have ha : a ∈ IntermediateField.adjoin X.K (Set.range x') := by rw [hadj]; exact IntermediateField.mem_top
       exact hle ha
     have hL : g ≤ G (G e) := he.trans ((le_growth11 hG e).trans (le_growth11 hG _))
-    have hFrameCond : E₁.StructuralData (G (G e)) ω := by
-      refine ⟨hIndexCard3.trans hL, ?_, ?_⟩
+    have hOmegaProp : E₁.StructuralData (G (G e)) ω := by
+      refine ⟨hCardLe.trans hL, ?_, ?_⟩
       · simp only [Fintype.card_sum]
         have h1 := two_mul_le_growth hG e
         have h2 := le_growth11 hG (G e)
@@ -316,33 +316,33 @@ theorem compatibility_statement_holds : SimpleRootTowerLiftReduction := by
         · exact alg_of_size_mono2 hL (alg_of_size_map3 _ (hcs k))
         · exact alg_of_size_mono2 hL (hwSize k)
         · exact alg_of_size_mono2 hL (alg_of_size_map3 _ (hTs i))
-        · exact alg_of_size_mono2 (hG.1 (hG.1 he)) (hxSize l)
-    obtain ⟨a, b, -, hb, hNonneg6, hab⟩ := hQuot E₁ (G (G e)) _ ω f₁ hFrameCond
+        · exact alg_of_size_mono2 (hG.1 (hG.1 he)) (hXSize l)
+    obtain ⟨a, b, -, hb, hbProp, hab⟩ := hQuot E₁ (G (G e)) _ ω f₁ hOmegaProp
       (alg_of_size_mono2 ((le_growth11 hG e).trans (le_growth11 hG _)) hf₁) (by rw [hOmegaGen]; exact IntermediateField.mem_top)
-    obtain ⟨H, hH, hErrorBound, hspec⟩ := hGSize E₁ (G (G (G e))) _ ω AdmissibleSubspaceSequence b hOmegaAux6
-      (fun i => alg_of_size_mono2 (le_growth11 hG _) (hFrameCond.2.2 i)) hb hNonneg6
-    have homogeneous_eq_span_variable_pow : Specialises2 ω fun i => z.val (ω i) := fun Q hQ => by
+    obtain ⟨H, hH, hHProp, hspec⟩ := hGSize E₁ (G (G (G e))) _ ω indexMap b hOmegaComp
+      (fun i => alg_of_size_mono2 (le_growth11 hG _) (hOmegaProp.2.2 i)) hb hbProp
+    have hValSpec : Specialises2 ω fun i => z.val (ω i) := fun Q hQ => by
       rw [← (aeval_mem_and_val_aeval18 z ω hOmegaMem6 Q).2, hQ, val_zero2]
     by_cases hbz : z.val (aeval ω b) = 0
     · exfalso
-      apply hNonzero
-      have h1 := hspec F (fun i => z.val (ω i)) homogeneous_eq_span_variable_pow (by rw [← (aeval_mem_and_val_aeval18 z ω hOmegaMem6 b).2]; exact hbz)
-      have h2 : (fun i => z.val (ω i)) ∘ AdmissibleSubspaceSequence = fun i => Rat.castHom F (X.z.val (X.y i)) := by
+      apply hNotLeft
+      have h1 := hspec F (fun i => z.val (ω i)) hValSpec (by rw [← (aeval_mem_and_val_aeval18 z ω hOmegaMem6 b).2]; exact hbz)
+      have h2 : (fun i => z.val (ω i)) ∘ indexMap = fun i => Rat.castHom F (X.z.val (X.y i)) := by
         funext i
         rcases i with k | i
         · exact (hValMap _ (hMemA _)).2
-        · exact (hValMap _ (hT4 i)).2
+        · exact (hValMap _ (hTProp i)).2
       rw [h2, aeval_comp_ring_hom6] at h1
-      refine exceptional_mono ?_ ⟨H, hH, hErrorBound, (map_eq_zero_iff _ (Rat.castHom F).injective).1 h1⟩
+      refine exceptional_mono ?_ ⟨H, hH, hHProp, (map_eq_zero_iff _ (Rat.castHom F).injective).1 h1⟩
       exact (growth_iterate_mono_both hG (i := 4) (j := 99) (by norm_num) le_rfl).trans (hGG'.2 e)
     · have hinv := hloc _ (aeval_mem_and_val_aeval18 z ω hOmegaMem6 b).1 hbz
       have hf : f₁ = (aeval ω b)⁻¹ * aeval ω a := by
-        rw [← hab, ← mul_assoc, inv_mul_cancel₀ hNonneg6, one_mul]
+        rw [← hab, ← mul_assoc, inv_mul_cancel₀ hbProp, one_mul]
       rw [hf]
       exact mul_mem hinv (aeval_mem_and_val_aeval18 z ω hOmegaMem6 a).1
-  refine ⟨K₁, inferInstance, inferInstance, inferInstance, 𝒯, x', z, ⟨rfl, rfl⟩, hLimit4, fun l => ⟨?_, (hx' l).2⟩,
+  refine ⟨K₁, inferInstance, inferInstance, inferInstance, 𝒯, x', z, ⟨rfl, rfl⟩, hDCompat, fun l => ⟨?_, (hx' l).2⟩,
     hValMap, hgen⟩
   exact alg_of_size_mono2 ((growth_iterate_mono_both hG (i := 2) (j := 99) (by norm_num) le_rfl).trans (hGG'.2 g))
-    (hxSize l)
+    (hXSize l)
 
 end ArithmeticCore.V.Main7.Compatibility

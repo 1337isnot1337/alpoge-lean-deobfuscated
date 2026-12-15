@@ -26,11 +26,11 @@ theorem logDeriv_mem_of_finrank_eq (O : ValuationSubring E) (hk : ∀ a : k, alg
     exact Submodule.subset_span ⟨_, ⟨a, rfl⟩, rfl⟩
   push Not at hfix
   obtain ⟨τ, β, hτ⟩ := hfix
-  obtain ⟨γ, hγ, ⟨σ₀, hSigmaZero⟩, hsep⟩ := exists_separated_element (k := k) O hk hσ hτ
+  obtain ⟨γ, hγ, ⟨σ₀, hSigma0⟩, hsep⟩ := exists_separated_element (k := k) O hk hσ hτ
   have hbot : IntermediateField.adjoin K {γ} ≠ ⊥ := by
     rw [Ne, IntermediateField.adjoin_simple_eq_bot_iff, IntermediateField.mem_bot]
     rintro ⟨a, rfl⟩
-    exact hSigmaZero (σ₀.commutes a)
+    exact hSigma0 (σ₀.commutes a)
   have hlt : finrank (IntermediateField.adjoin K {γ}) E < n := by
     have h1 : finrank K (IntermediateField.adjoin K {γ}) ≠ 1 :=
       fun h => hbot (IntermediateField.finrank_eq_one_iff.mp h)

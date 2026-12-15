@@ -89,11 +89,11 @@ theorem Small2.eq_zero_of_size_eq_zero {Y : S.G.RationalPoint2 S.E} (h : C.Small
   exact hY.ext C.zeroEval
 
 theorem small_of_reduces_to_zero {u : S.G.RationalPoint2 S.E} (h : S.reducesTo2 O u 0) : C.Small2 u := by
-  obtain ⟨x, y, hx, hy, ⟨hXIntegral, o', -, hoPrimeSpec⟩, hxy⟩ := h
+  obtain ⟨x, y, hx, hy, ⟨hxIntegral, o', -, hProp⟩, hxy⟩ := h
   obtain ⟨c, -, rfl⟩ := C.zeroEval.exists_finite_approx_smul hy
   have he : ∀ l, O.valuation (C.e l) ≤ 1 := fun l => (O.valuation_le_one_iff _).2 (C.integral l)
-  have hxl : ∀ l, O.valuation (x l) ≤ 1 := fun l => (O.valuation_le_one_iff _).2 (hXIntegral l)
-  have heO : C.e C.o = 1 := C.inChart.2.1
+  have hxl : ∀ l, O.valuation (x l) ≤ 1 := fun l => (O.valuation_le_one_iff _).2 (hxIntegral l)
+  have hEOne : C.e C.o = 1 := C.inChart.2.1
   have hdiff : ∀ l, O.valuation (x l - c * C.e l) < 1 := fun l => by simpa using hxy l
   have hc : 1 ≤ O.valuation c := by
     by_contra hc
@@ -105,27 +105,27 @@ theorem small_of_reduces_to_zero {u : S.G.RationalPoint2 S.E} (h : S.reducesTo2 
       calc O.valuation (x o') = O.valuation ((x o' - c * C.e o') + c * C.e o') := by congr 1; ring
         _ ≤ max _ _ := Valuation.map_add _ _ _
         _ < 1 := max_lt (hdiff o') h1
-    exact h2.ne hoPrimeSpec
-  have hSelection : O.valuation (x C.o - c) < 1 := by simpa [heO] using hdiff C.o
+    exact h2.ne hProp
+  have hDiffO : O.valuation (x C.o - c) < 1 := by simpa [hEOne] using hdiff C.o
   have hxo : O.valuation (x C.o) = 1 := by
     have hxc : O.valuation (x C.o) = O.valuation c :=
       calc O.valuation (x C.o) = O.valuation ((x C.o - c) + c) := by congr 1; ring
-        _ = O.valuation c := Valuation.map_add_eq_of_lt_right _ (lt_of_lt_of_le hSelection hc)
+        _ = O.valuation c := Valuation.map_add_eq_of_lt_right _ (lt_of_lt_of_le hDiffO hc)
     exact le_antisymm (hxl _) (hxc ▸ hc)
   have hx0 : x C.o ≠ 0 := fun h0 => by simp [h0] at hxo
   refine ⟨(x C.o)⁻¹ • x, hx.smul (inv_ne_zero hx0), by simp [hx0], fun l => ?_⟩
-  have auxiliaryBlockCompatibility : ((x C.o)⁻¹ • x) l - C.e l = (x C.o)⁻¹ * ((x l - c * C.e l) - (x C.o - c) * C.e l) := by
+  have hScaleEq : ((x C.o)⁻¹ • x) l - C.e l = (x C.o)⁻¹ * ((x l - c * C.e l) - (x C.o - c) * C.e l) := by
     simp only [Pi.smul_apply, smul_eq_mul]
     field_simp
     ring
-  rw [auxiliaryBlockCompatibility, map_mul, map_inv₀, hxo, inv_one, one_mul]
+  rw [hScaleEq, map_mul, map_inv₀, hxo, inv_one, one_mul]
   refine lt_of_le_of_lt (Valuation.map_sub _ _ _) (max_lt (hdiff l) ?_)
   rw [map_mul]
-  exact lt_of_le_of_lt (mul_le_of_le_one_right' (he l)) hSelection
+  exact lt_of_le_of_lt (mul_le_of_le_one_right' (he l)) hDiffO
 
 theorem Small2.shift_nsmul {Q : S.G.RationalPoint2 S.E} (h : C.Small2 Q) (m : ℕ) : C.Small2 (m • Q) ∧
     ∀ l, O.valuation (C.normalizedRep2 (m • Q) l - C.e l - m * (C.normalizedRep2 Q l - C.e l)) ≤ C.size Q * C.size Q := by
-  obtain ⟨hQ, hOpenAux3⟩ := h.has_transfer
+  obtain ⟨hQ, hQSize⟩ := h.has_transfer
   have hs := h.size_lt_one2
   have hRestrictLe2 : ∀ l, O.valuation (C.normalizedRep2 Q l - C.e l) ≤ C.size Q := (C.size_le_iff3 Q _).1 le_rfl
   have hss : C.size Q * C.size Q ≤ C.size Q := mul_le_of_le_one_left' hs.le
@@ -135,16 +135,16 @@ theorem Small2.shift_nsmul {Q : S.G.RationalPoint2 S.E} (h : C.Small2 Q) (m : �
     refine ⟨⟨C.e, C.zeroEval, C.inChart.2.1, fun l => by simp⟩, fun l => by simp⟩
   | succ m ih =>
     obtain ⟨hm, hml⟩ := ih
-    obtain ⟨hM, hZero4⟩ := hm.has_transfer
-    have hWitness : O.valuation (m : S.E) ≤ 1 := (O.valuation_le_one_iff _).2 (natCast_mem O m)
+    obtain ⟨hM, hMSize⟩ := hm.has_transfer
+    have hmVal : O.valuation (m : S.E) ≤ 1 := (O.valuation_le_one_iff _).2 (natCast_mem O m)
     have hx : ∀ l, O.valuation (C.normalizedRep2 (m • Q) l - C.e l) ≤ C.size Q := fun l =>
       calc O.valuation (C.normalizedRep2 (m • Q) l - C.e l)
           = O.valuation ((C.normalizedRep2 (m • Q) l - C.e l - m * (C.normalizedRep2 Q l - C.e l)) +
               m * (C.normalizedRep2 Q l - C.e l)) := by congr 1; ring
         _ ≤ max _ _ := Valuation.map_add _ _ _
         _ ≤ C.size Q := max_le ((hml l).trans hss)
-            (by rw [map_mul]; exact (mul_le_of_le_one_left' hWitness).trans (hRestrictLe2 l))
-    obtain ⟨z, hz, hzSpec17, hz4⟩ := C.add (m • Q) Q _ _ (C.size Q) (C.size Q) hM hQ hZero4 hOpenAux3 hs hs hx hRestrictLe2
+            (by rw [map_mul]; exact (mul_le_of_le_one_left' hmVal).trans (hRestrictLe2 l))
+    obtain ⟨z, hz, hzSpec17, hzSpec⟩ := C.add (m • Q) Q _ _ (C.size Q) (C.size Q) hM hQ hMSize hQSize hs hs hx hRestrictLe2
     rw [succ_nsmul, C.restrict_eq_of_normalized_rep hz hzSpec17]
     refine ⟨⟨z, hz, hzSpec17, fun l => ?_⟩, fun l => ?_⟩
     · refine lt_of_le_of_lt ?_ hs
@@ -152,14 +152,14 @@ theorem Small2.shift_nsmul {Q : S.G.RationalPoint2 S.E} (h : C.Small2 Q) (m : �
           = O.valuation ((z l - C.normalizedRep2 (m • Q) l - C.normalizedRep2 Q l + C.e l) +
               ((C.normalizedRep2 (m • Q) l - C.e l) + (C.normalizedRep2 Q l - C.e l))) := by congr 1; ring
         _ ≤ max _ _ := Valuation.map_add _ _ _
-        _ ≤ C.size Q := max_le ((hz4 l).trans hss)
+        _ ≤ C.size Q := max_le ((hzSpec l).trans hss)
             ((Valuation.map_add _ _ _).trans (max_le (hx l) (hRestrictLe2 l)))
     · push_cast
       calc O.valuation (z l - C.e l - (m + 1) * (C.normalizedRep2 Q l - C.e l))
           = O.valuation ((z l - C.normalizedRep2 (m • Q) l - C.normalizedRep2 Q l + C.e l) +
               (C.normalizedRep2 (m • Q) l - C.e l - m * (C.normalizedRep2 Q l - C.e l))) := by congr 1; ring
         _ ≤ max _ _ := Valuation.map_add _ _ _
-        _ ≤ _ := max_le (hz4 l) (hml l)
+        _ ≤ _ := max_le (hzSpec l) (hml l)
 
 theorem Small2.size_nsmul_le {Q : S.G.RationalPoint2 S.E} (h : C.Small2 Q) (m : ℕ) :
     C.size (m • Q) ≤ max (O.valuation (m : S.E)) (C.size Q) * C.size Q := by

@@ -39,12 +39,12 @@ theorem ValuationUnitLemmas.one2 (el : EliminationExists) (substitution2 : Subst
       (Set.union_subset (Set.range_subset_iff.2 fun p => (s1 _ _).1) (Set.range_subset_iff.2 fun p => (s1 _ _).2))) (Set.union_subset (Set.pair_subset a1 a2) (Set.pair_subset hScaledLe hTagCapacity)),
     fun O' o' m => ?_⟩
   simp only [Set.union_subset_iff, Set.range_subset_iff, Set.pair_subset_iff] at m
-  obtain ⟨⟨⟨m1, rho_inv_mul_rho⟩, hBound2_2, hMul2⟩, hStep, hKeyAux⟩ := m
+  obtain ⟨⟨⟨m1, hRhoInv⟩, hHeightExists, hMul⟩, hStep, hKeyAux⟩ := m
   rw [hSubstEq]
-  obtain ⟨q, z, hOneLeZ2, topGram⟩ := hLogNonneg12 (k := k) (O := O') j (map j F').support (a := fun β => F'.coeff β) fun β => (congrArg (· ∈ O') (coeff_map j F' β)).mp (m1 β)
-  refine ⟨(gi n d ε L O' _ h2 (hValD O' o')).2 ⟨rho_inv_mul_rho, l, valuation_eq_one_iff_mem_and_inv_mem.2 ⟨scaleWitness, hKeyAux⟩⟩, q, z, hOneLeZ2, fun α => ?_⟩
-  obtain ⟨c, u, w⟩ := (sl n k L O' _ g I ⟨fun a b => ⟨hBound2_2 (a, b), hMul2 (a, b)⟩, s2, valuation_eq_one_iff_mem_and_inv_mem.2 ⟨a0, hStep⟩⟩ m1).1 α
-  exact (topGram c u).imp fun c' h => ⟨h.1, fun D => (w D).trans ((Finset.sum_congr rfl fun β _ => by rw [coeff_map]).trans (h.2 D))⟩
+  obtain ⟨q, z, hqMem, hzExp⟩ := hLogNonneg12 (k := k) (O := O') j (map j F').support (a := fun β => F'.coeff β) fun β => (congrArg (· ∈ O') (coeff_map j F' β)).mp (m1 β)
+  refine ⟨(gi n d ε L O' _ h2 (hValD O' o')).2 ⟨hRhoInv, l, valuation_eq_one_iff_mem_and_inv_mem.2 ⟨scaleWitness, hKeyAux⟩⟩, q, z, hqMem, fun α => ?_⟩
+  obtain ⟨c, u, w⟩ := (sl n k L O' _ g I ⟨fun a b => ⟨hHeightExists (a, b), hMul (a, b)⟩, s2, valuation_eq_one_iff_mem_and_inv_mem.2 ⟨a0, hStep⟩⟩ m1).1 α
+  exact (hzExp c u).imp fun c' h => ⟨h.1, fun D => (w D).trans ((Finset.sum_congr rfl fun β _ => by rw [coeff_map]).trans (h.2 D))⟩
 
 theorem finite_log_reduction_charts : EliminationExists → SubstitutionLaws → GoodReductionCriterion → NormalizedFrameExists → FrameDerivationRigidity → ValuationCompactness → FiniteLogReductionCharts := by
   intro el substitution2 gi frameExists2 sl hAux n d k K _ _ _ _ F 𝒯 d3 hF f h

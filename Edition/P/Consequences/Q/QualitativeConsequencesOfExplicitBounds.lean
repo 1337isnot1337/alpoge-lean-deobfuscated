@@ -24,16 +24,15 @@ theorem exists_monic_powerful_bound {M : ℕ → ℕ} (h : MonicPowerfulValueObs
 theorem exists_monic_power_rigidity_bound {M : ℕ → ℕ} (h : MonicPowerValueRigidity M) : PerfectPowerValuesRigidity :=
   fun r hr => ⟨M r, h r hr⟩
 
-theorem exists_separable_square_bound {M : ℕ → ℕ} (h : SeparableSquareValueObstruction M) :
-    DiscriminantIdealSquareCriterion.SeparableSquareRunBound :=
+theorem exists_separable_square_bound {M : ℕ → ℕ} (h : SeparableSquareValueObstruction M) : PolynomialGrowth3.SeparableSquareRunBound :=
   fun r hr => ⟨M r, h r hr⟩
 
 theorem exists_nonsquare_value_bound {M : ℕ → ℕ} (h : NonsquareValueObstruction M) :
-    DiscriminantIdealSquareCriterion.NonsquarePolynomialSquareRunBound :=
+    PolynomialGrowth3.NonsquarePolynomialSquareRunBound :=
   fun r => ⟨M r, fun f hf hr => h r f hf hr⟩
 
 theorem exists_cubic_progression_bound {M : ℕ} (h : CubicSquareProgressionObstruction M) :
-    DiscriminantIdealSquareCriterion.CubicSquareProgressionBound := ⟨M, h⟩
+    PolynomialGrowth3.CubicSquareProgressionBound := ⟨M, h⟩
 
 def FieldBoundConsequences : Prop :=
   (∀ (F : Type) [Field F] [NumberField F] (B : ℕ → ℕ),
@@ -45,8 +44,7 @@ def LineCircleBoundConsequences : Prop :=
   ∀ B, (LineDistancePropagation B → EuclideanLineOutlierBound) ∧ (CircleDistancePropagation B → EuclideanCircleOutlierBound)
 
 def CountAndVanishingConsequences : Prop :=
-  ∀ B, (FewOutliersOrBoundedCardinality B → RationalDistanceConcentration) ∧ (BoundedDegreeVanishingPolynomial B →
-      RationalDistanceSetsAlgebraic)
+  ∀ B, (FewOutliersOrBoundedCardinality B → RationalDistanceConcentration) ∧ (BoundedDegreeVanishingPolynomial B → RationalDistanceSetsAlgebraic)
 
 theorem distance_dichotomy_of_strong_bound {B : ℕ → ℕ} (h : BoundedOutliersOrBoundedDistances B) :
     FewOutliersOrBoundedDistances B :=

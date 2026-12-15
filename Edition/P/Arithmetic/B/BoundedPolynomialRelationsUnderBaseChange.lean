@@ -10,8 +10,7 @@ noncomputable section
 
 namespace ArithmeticCore.DiophantineExamples.Field
 
-open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
-    ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
+open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
 open IsDedekindDomain GaussNorm
 
 namespace growth_parameters_map
@@ -56,28 +55,28 @@ end growth_parameters_map
 
 theorem growth_parameters_map : GrowthParametersMap := by
   intro n c f E M _ _ i Φ Q Q' hQ hc
-  obtain ⟨π, g, h, A, U, r, invariantSubring, hW, hE, hA, hU, hdeg, hMon, hr, h1, h2, h3, h4⟩ := hc
+  obtain ⟨π, g, h, A, U, r, hPi, hW, hE, hA, hU, hHomog, hBounds, hr, h1, h2, h3, h4⟩ := hc
   refine ⟨map i π, map i g, map i h, map i A, map i U, r.map i,
-    fun a b d => map i (invariantSubring a b d), ?_⟩
-  have expo := growth_parameters_map.bounded_divisibility_relation_map i n f Φ Q Q' hQ
-  refine ⟨?_, fun a b d => expo _ (hE a b d), growth_parameters_map.within_bounds_map i n Q Q' hQ hA,
+    fun a b d => map i (hPi a b d), ?_⟩
+  have hRel := growth_parameters_map.bounded_divisibility_relation_map i n f Φ Q Q' hQ
+  refine ⟨?_, fun a b d => hRel _ (hE a b d), growth_parameters_map.within_bounds_map i n Q Q' hQ hA,
     growth_parameters_map.within_bounds_map i n Q Q' hQ hU,
-    lt_of_le_of_lt (Nat.add_le_add_right (growth_parameters_map.totalDegree_map_le2 i A) _) hdeg, hMon.map i, ?_,
+    lt_of_le_of_lt (Nat.add_le_add_right (growth_parameters_map.totalDegree_map_le2 i A) _) hHomog, hBounds.map i, ?_,
     ?_, ?_, ?_, ?_⟩
   · intro P hP
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hP
-    rcases hP with rfl | rfl | rfl <;> exact expo _ (hW _ (by simp))
+    rcases hP with rfl | rfl | rfl <;> exact hRel _ (hW _ (by simp))
   · rw [← growth_parameters_map.map_aeval_X_zero]; exact growth_parameters_map.within_bounds_map i n Q Q' hQ hr
   · simpa only [map_sub, map_mul, growth_parameters_map.map_aeval_X_zero] using map_dvd (map i) h1
   · simpa only [map_sub, map_mul, map_pow, growth_parameters_map.map_up2] using map_dvd (map i) h2
   · simpa only [map_sub, map_mul, map_pow, map_sum, growth_parameters_map.map_up2] using map_dvd (map i) h3
   · intro j a
-    obtain ⟨hFactBound, hFourB⟩ := h4 j a
+    obtain ⟨hLeft, hRight⟩ := h4 j a
     refine ⟨fun ha => ⟨?_, ?_⟩, ?_⟩
     · simpa only [map_sub, map_mul, map_pow, growth_parameters_map.map_up2, growth_parameters_map.map_ratioScalar_of_int_coeffs]
-        using map_dvd (map i) (hFactBound ha).1
+        using map_dvd (map i) (hLeft ha).1
     · simpa only [map_sub, map_mul, map_pow, map_add, growth_parameters_map.map_up2, growth_parameters_map.map_ratioScalar_of_int_coeffs]
-        using map_dvd (map i) (hFactBound ha).2
-    · simpa only [map_sub, map_mul, map_pow, growth_parameters_map.map_up2] using map_dvd (map i) hFourB
+        using map_dvd (map i) (hLeft ha).2
+    · simpa only [map_sub, map_mul, map_pow, growth_parameters_map.map_up2] using map_dvd (map i) hRight
 
 end ArithmeticCore.DiophantineExamples.Field

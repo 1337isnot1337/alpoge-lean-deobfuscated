@@ -23,7 +23,7 @@ theorem root_valuation_le_of_coeff_bound {K : Type*} [Field K] (v : Valuation K 
   have hy0 : v y ≠ 0 := (lt_of_le_of_lt zero_le hlt).ne'
   have hsum : p.eval y = (∑ i ∈ Finset.range p.natDegree, p.coeff i * y ^ i) + y ^ p.natDegree := by
     rw [Polynomial.eval_eq_sum_range, Finset.sum_range_succ, hp.coeff_natDegree, one_mul]
-  have hLow4 : v (∑ i ∈ Finset.range p.natDegree, p.coeff i * y ^ i) < v (y ^ p.natDegree) := by
+  have hLowerTermsLt : v (∑ i ∈ Finset.range p.natDegree, p.coeff i * y ^ i) < v (y ^ p.natDegree) := by
     refine v.map_sum_lt (by simpa using pow_ne_zero _ hy0) fun i hi => ?_
     have hi' : i < p.natDegree := Finset.mem_range.mp hi
     have hk : p.natDegree - i ≠ 0 := Nat.sub_ne_zero_of_lt hi'
@@ -33,7 +33,7 @@ theorem root_valuation_le_of_coeff_bound {K : Type*} [Field K] (v : Valuation K 
           mul_lt_mul_of_pos_right (pow_lt_pow_left₀ hlt zero_le hk) (pow_pos (pos_iff_ne_zero.mpr hy0) _)
       _ = v (y ^ p.natDegree) := by rw [← pow_add, Nat.sub_add_cancel hi'.le, map_pow]
   have heq : v (p.eval y) = v (y ^ p.natDegree) := by
-    rw [hsum]; exact Valuation.map_add_eq_of_lt_right v hLow4
+    rw [hsum]; exact Valuation.map_add_eq_of_lt_right v hLowerTermsLt
   rw [hy, map_zero, map_pow] at heq
   exact pow_ne_zero _ hy0 heq.symm
 

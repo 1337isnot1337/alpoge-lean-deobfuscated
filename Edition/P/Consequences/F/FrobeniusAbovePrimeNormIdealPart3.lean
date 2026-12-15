@@ -44,18 +44,18 @@ theorem exists_frobenius_at_of_prime_norm {K L : Type} [Field K] [NumberField K]
   obtain ⟨σ, hσ⟩ := IsArithFrobAt.exists_of_isInvariant (𝓞 K) (L ≃ₐ[K] L) w.asIdeal
   have hcard : Nat.card (𝓞 K ⧸ w.asIdeal.under (𝓞 K)) = l := by
     rw [Ideal.under_def, hw, ← hq, Ideal.absNorm_apply, Submodule.cardQuot_apply]
-  have hFrob2 : ∀ y : 𝓞 L, σ • y - y ^ l ∈ w.asIdeal := fun y ↦ hcard ▸ hσ y
+  have hFrob : ∀ y : 𝓞 L, σ • y - y ^ l ∈ w.asIdeal := fun y ↦ hcard ▸ hσ y
   refine ⟨σ, fun x hx ↦ ?_⟩
   obtain ⟨n, d, hnd⟩ := w.exists_primeCompl_mul_eq_of_integer x hx
   have hd : (d : 𝓞 L) ∉ w.asIdeal := d.2
-  have hSigmaEq : σ • (d : 𝓞 L) ∉ w.asIdeal := fun h ↦ hd (w.isPrime.mem_of_pow_mem l (by
-    have := sub_mem h (hFrob2 d)
+  have hSigmaNotMem : σ • (d : 𝓞 L) ∉ w.asIdeal := fun h ↦ hd (w.isPrime.mem_of_pow_mem l (by
+    have := sub_mem h (hFrob d)
     rwa [sub_sub_cancel] at this))
   have hz : σ • n * (d : 𝓞 L) ^ l - n ^ l * σ • (d : 𝓞 L) ∈ w.asIdeal := by
     have e : σ • n * (d : 𝓞 L) ^ l - n ^ l * σ • (d : 𝓞 L) =
         (σ • n - n ^ l) * (d : 𝓞 L) ^ l - n ^ l * (σ • (d : 𝓞 L) - (d : 𝓞 L) ^ l) := by ring
     rw [e]
-    exact sub_mem (Ideal.mul_mem_right _ _ (hFrob2 n)) (Ideal.mul_mem_left _ _ (hFrob2 d))
+    exact sub_mem (Ideal.mul_mem_right _ _ (hFrob n)) (Ideal.mul_mem_left _ _ (hFrob d))
   have hv1 : ∀ y : 𝓞 L, y ∉ w.asIdeal → w.valuation L (algebraMap (𝓞 L) L y) = 1 := fun y hy ↦ by
     rw [w.valuation_of_algebraMap, w.intValuation_eq_one_iff_mem_primeCompl]
     exact hy
@@ -66,9 +66,9 @@ theorem exists_frobenius_at_of_prime_norm {K L : Type} [Field K] [NumberField K]
     have h2 : (x * algebraMap (𝓞 L) L d) ^ l = algebraMap (𝓞 L) L n ^ l := by rw [hnd]
     simp only [map_sub, map_mul, map_pow, hc]
     linear_combination algebraMap (𝓞 L) L d ^ l * h1 - σ (algebraMap (𝓞 L) L d) * h2
-  have hAux := congrArg (w.valuation L) key
-  rw [map_mul, map_mul, map_pow, hv1 _ hSigmaEq, hv1 _ hd, one_pow, mul_one, mul_one] at hAux
-  rw [hAux, w.valuation_lt_one_iff_mem]
+  have hVal := congrArg (w.valuation L) key
+  rw [map_mul, map_mul, map_pow, hv1 _ hSigmaNotMem, hv1 _ hd, one_pow, mul_one, mul_one] at hVal
+  rw [hVal, w.valuation_lt_one_iff_mem]
   exact hz
 
 end ArithmeticResults

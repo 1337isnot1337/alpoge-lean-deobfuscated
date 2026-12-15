@@ -18,9 +18,9 @@ open NumberField Module
 private lemma linearIndependent_powers_of_generator {F : Type} [Field F] [NumberField F] {α : F}
     (hα : IsIntegral ℤ α) (hgen : IntermediateField.adjoin ℚ {α} = ⊤) :
     LinearIndependent ℚ (fun i : Fin (finrank ℚ F) => α ^ (i : ℕ)) := by
-  have hdeg : (minpoly ℚ α).natDegree = finrank ℚ F := by
+  have hMinpolyDeg : (minpoly ℚ α).natDegree = finrank ℚ F := by
     rw [← IntermediateField.adjoin.finrank hα.tower_top, hgen, IntermediateField.finrank_top']
-  have h := (linearIndependent_pow (K := ℚ) α).comp (Fin.cast hdeg.symm) (Fin.cast_injective _)
+  have h := (linearIndependent_pow (K := ℚ) α).comp (Fin.cast hMinpolyDeg.symm) (Fin.cast_injective _)
   simpa [Function.comp_def] using h
 
 private lemma isIntegral_integralBasis_repr {F : Type} [Field F] [NumberField F] {x : F}

@@ -71,7 +71,7 @@ private theorem separated_splits_card [Fintype ι] (ha : Function.Injective a) :
       omega
     obtain ⟨x, hx, y, hy, hxy, hMapEq27⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard hmaps
     rw [Finset.mem_range] at hx hy
-    have pairwise_first_rows_independent : ∀ x y, x < y → y < T.card - 1 → g x ≠ g y := fun x y hxy hy he => by
+    have hgInjective : ∀ x y, x < y → y < T.card - 1 → g x ≠ g y := fun x y hxy hy he => by
       have h1 := hFirstBound7 x (by omega)
       have h2 := hSecondBound8 y hy
       rw [← he] at h2
@@ -80,21 +80,21 @@ private theorem separated_splits_card [Fintype ι] (ha : Function.Injective a) :
           (by exact_mod_cast Nat.succ_le_of_lt hxy) hD.le) hn.le
       linarith
     rcases hxy.lt_or_gt with h | h
-    · exact pairwise_first_rows_independent x y h hy hMapEq27
-    · exact pairwise_first_rows_independent y x h hx hMapEq27.symm
+    · exact hgInjective x y h hy hMapEq27
+    · exact hgInjective y x h hx hMapEq27.symm
   obtain ⟨m, hm, hGap8⟩ := hGap8
   refine ⟨T.filter (fun l => v (a l - a i₀) ≤ m * D / T.card), Finset.filter_subset _ _,
     ⟨i₀, by simpa [hi₀] using div_nonneg (mul_nonneg m.cast_nonneg hD.le) hn.le⟩,
     ⟨j₀, by simpa [hjMem14, hDiffEq3] using hlt m (by omega)⟩, ?_⟩
   intro l hl l' hl' k hk k' hk'
   simp only [Finset.mem_filter, Finset.mem_sdiff, not_and, not_le] at hl hl'
-  have hIdentity := (hGap8 l' hl'.1).resolve_left (not_le.2 (hl'.2 hl'.1))
-  have hTriangle := v.sub_le (a l') (a l) (a i₀)
+  have hGapCase := (hGap8 l' hl'.1).resolve_left (not_le.2 (hl'.2 hl'.1))
+  have hSubLe := v.sub_le (a l') (a l) (a i₀)
   have hsplit : ((m : ℝ) + 1) * D / T.card = m * D / T.card + D / T.card := by ring
-  have hApproxDist : D < v (a l - a l') * T.card := by
+  have hDLtValSub : D < v (a l - a l') * T.card := by
     rw [← div_lt_iff₀ hn, v.map_sub]
     linarith [hl.2]
-  have hCardIota : (T.card : ℝ) ≤ Fintype.card ι := by exact_mod_cast T.card_le_univ
+  have hCardLe : (T.card : ℝ) ≤ Fintype.card ι := by exact_mod_cast T.card_le_univ
   nlinarith [hmax k hk k' hk', v.nonneg (a l - a l')]
 
 theorem separated_splits_card_and_one : separatedSplitBounds := by

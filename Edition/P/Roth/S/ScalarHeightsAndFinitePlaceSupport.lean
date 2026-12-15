@@ -25,9 +25,9 @@ private theorem affine_height_eq_log_height_div_finrank {n : ℕ} {x : Fin n →
 
 private theorem singleton_form_height_eq_log_height (a : K) :
     formHeight2 ![a] = logHeight₁ a / (Module.finrank ℚ K : ℝ) := by
-  have hNonzero : (![1, a] : Fin 2 → K) ≠ 0 := fun h => one_ne_zero (congrFun h 0)
+  have hVecNeZero : (![1, a] : Fin 2 → K) ≠ 0 := fun h => one_ne_zero (congrFun h 0)
   change absoluteLogProjectiveHeight ![1, a] = _
-  rw [affine_height_eq_log_height_div_finrank hNonzero, logHeight₁_eq_logHeight, logHeight_swap]
+  rw [affine_height_eq_log_height_div_finrank hVecNeZero, logHeight₁_eq_logHeight, logHeight_swap]
 
 private theorem finrank_cast_pos2 : (0 : ℝ) < (Module.finrank ℚ K : ℝ) := by
   exact_mod_cast Module.finrank_pos
@@ -62,7 +62,7 @@ private theorem log_norm_indicator_le_pos_log_add_inv (v : FinitePlace K) {a : K
     (if v a ≠ 1 then Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) else 0) ≤
       Real.posLog (v a) + Real.posLog (v a⁻¹) := by
   have h0 : 0 ≤ Real.posLog (v a) := Real.posLog_nonneg
-  have hAtZero : 0 ≤ Real.posLog (v a⁻¹) := Real.posLog_nonneg
+  have hPosLogNonneg : 0 ≤ Real.posLog (v a⁻¹) := Real.posLog_nonneg
   have hN : (0 : ℝ) < (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) := by
     have := HeightOneSpectrum.one_lt_absNorm v.maximalIdeal
     exact_mod_cast (Nat.zero_lt_one.trans this)

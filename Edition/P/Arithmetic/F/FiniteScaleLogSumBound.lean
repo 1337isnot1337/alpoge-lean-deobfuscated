@@ -57,10 +57,10 @@ theorem neg_log_le_abs_log_of_zpow_ratio (w : FinitePlace F) {y u : F} (hy : y �
   have l₂ := Real.log_le_log (by positivity) h₂
   rw [Real.log_one, Real.log_mul hy'.ne' (zpow_pos hu' _).ne', Real.log_zpow] at l₁
   rw [Real.log_one, Real.log_div (zpow_pos hu' _).ne' hy'.ne', Real.log_zpow] at l₂
-  have hlog : Real.log (w y) = e * Real.log (w u) := by push_cast at l₁; linarith
+  have hLogEq : Real.log (w y) = e * Real.log (w u) := by push_cast at l₁; linarith
   have hE : (1 : ℝ) ≤ |(e : ℝ)| := by
     rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs he
-  rw [hlog, abs_mul]
+  rw [hLogEq, abs_mul]
   calc -Real.log (w u) ≤ |Real.log (w u)| := neg_le_abs _
     _ = 1 * |Real.log (w u)| := (one_mul _).symm
     _ ≤ |(e : ℝ)| * |Real.log (w u)| := mul_le_mul_of_nonneg_right hE (abs_nonneg _)
@@ -69,16 +69,16 @@ end FiniteScaleLogSumBound
 
 open FiniteScaleLogSumBound in
 theorem finite_scale_log_sum_bound : FiniteScaleLogSumBound := by
-  intro F ι _ _ _ _ K D W x J u kappa κ₁ S hx hK
+  intro F ι _ _ _ _ K D W x J u hU κ₁ S hx hK
   obtain ⟨hu, -, h1, -⟩ := hK
   have hloc : ∀ w ∈ S.filter (fun w => (κ₁ w).kind = 1),
       -Real.log (w (u false)) ≤ ∑ l, |Real.log (w (x l))| := by
     intro w hw
     have hk := (Finset.mem_filter.mp hw).2
-    obtain ⟨⟨-, -, hPointwise2⟩, -, -, -, hb, -⟩ := h1 w
+    obtain ⟨⟨-, -, hWThird⟩, -, -, -, hb, -⟩ := h1 w
     obtain ⟨b₁, b₂⟩ := hb (κ₁ w).i₀
     calc -Real.log (w (u false)) ≤ |Real.log (w (x (κ₁ w).i₀))| :=
-          neg_log_le_abs_log_of_zpow_ratio w (hx _) (hu false).1 (hPointwise2 hk) b₁ (by simpa [hk] using b₂)
+          neg_log_le_abs_log_of_zpow_ratio w (hx _) (hu false).1 (hWThird hk) b₁ (by simpa [hk] using b₂)
       _ ≤ ∑ l, |Real.log (w (x l))| :=
           Finset.single_le_sum (f := fun l => |Real.log (w (x l))|)
             (fun _ _ => abs_nonneg _) (Finset.mem_univ _)

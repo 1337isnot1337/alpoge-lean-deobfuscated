@@ -28,7 +28,7 @@ theorem residue_cutoff_eq_bezout_infinity {x : K} (hx : IsSeparatingElement k x)
   have hab' : aeval x a * aeval x n + aeval x b * aeval x m = 1 := by simpa using congrArg (aeval x) hab
   have hfin : ∀ P : Place2 k K, P.1 x ≤ 1 → P.1 (α P) ≤ 1 := by
     intro P hP
-    have hgAux2 := hg P hP
+    have hgP := hg P hP
     have hn1 := valuation_aeval_le_one4 P hP n
     by_cases hn : P.1 (aeval x n) = 1
     · have h1 : aeval x (a * n) = 1 - aeval x b * aeval x m := by
@@ -41,35 +41,35 @@ theorem residue_cutoff_eq_bezout_infinity {x : K} (hx : IsSeparatingElement k x)
         simp only [exceptionalPlaceCutoff, archChart, hP, hn, and_self, ↓reduceIte, map_neg, map_mul, map_sub, map_add, map_pow,
           map_ofNat]
         linear_combination g * h3
-      have hMemSpan : P.1 (g * aeval x m ^ p) ≤ 1 := by
-        simpa only [map_mul, map_pow, hn, one_pow, mul_one] using hgAux2
+      have hPLeOne : P.1 (g * aeval x m ^ p) ≤ 1 := by
+        simpa only [map_mul, map_pow, hn, one_pow, mul_one] using hgP
       rw [e, map_mul]
-      exact mul_le_one' (valuation_aeval_le_one4 P hP _) hMemSpan
+      exact mul_le_one' (valuation_aeval_le_one4 P hP _) hPLeOne
     · have hlt : P.1 (aeval x n) < 1 := lt_of_le_of_ne hn1 hn
       have hAN : P.1 (aeval x (a * n)) < 1 := by
         rw [map_mul, map_mul]
         calc P.1 (aeval x a) * P.1 (aeval x n) ≤ 1 * P.1 (aeval x n) :=
               mul_le_mul_left (valuation_aeval_le_one4 P hP a) _
           _ < 1 := by rwa [one_mul]
-      have hCardLeM : P.1 (aeval x b * aeval x m) = 1 := by
+      have hPProdOne : P.1 (aeval x b * aeval x m) = 1 := by
         have : aeval x b * aeval x m = 1 - aeval x (a * n) := by rw [map_mul]; linear_combination hab'
         rw [this]
         exact Valuation.map_one_sub_of_lt _ hAN
-      have hPowBound8 : aeval x n ^ (3 * p) = aeval x n ^ (3 * p - N) * aeval x n ^ N := by
+      have hPowSplit : aeval x n ^ (3 * p) = aeval x n ^ (3 * p - N) * aeval x n ^ N := by
         rw [← pow_add, Nat.sub_add_cancel hN]
       have key : ψ * g * (aeval x b * aeval x m) ^ p =
           aeval x (a ^ (3 * p) * n ^ (3 * p - N) * b ^ p) * (g * aeval x n ^ N * aeval x m ^ p) := by
-        simp only [hψ, map_mul, map_pow, mul_pow, hPowBound8]
+        simp only [hψ, map_mul, map_pow, mul_pow, hPowSplit]
         ring
       have e : α P = ψ * g := by
         rw [hα]
         simp only [exceptionalPlaceCutoff, archChart, hP, hn, and_false, ↓reduceIte]
         ring
-      have hWitness : P.1 (ψ * g) = P.1 (ψ * g * (aeval x b * aeval x m) ^ p) := by
-        rw [map_mul P.1 (ψ * g), map_pow, hCardLeM, one_pow, mul_one]
-      rw [e, hWitness, key, map_mul]
-      exact mul_le_one' (valuation_aeval_le_one4 P hP _) hgAux2
-  have hAlphaAux : α ∈ boundedAdeleSpace (differentialDivisor k x) := by
+      have hPEq : P.1 (ψ * g) = P.1 (ψ * g * (aeval x b * aeval x m) ^ p) := by
+        rw [map_mul P.1 (ψ * g), map_pow, hPProdOne, one_pow, mul_one]
+      rw [e, hPEq, key, map_mul]
+      exact mul_le_one' (valuation_aeval_le_one4 P hP _) hgP
+  have hAlphaMem : α ∈ boundedAdeleSpace (differentialDivisor k x) := by
     intro P
     by_cases hP : P.1 x ≤ 1
     · refine (hfin P hP).trans ?_
@@ -79,14 +79,14 @@ theorem residue_cutoff_eq_bezout_infinity {x : K} (hx : IsSeparatingElement k x)
         rw [hα]
         simp [exceptionalPlaceCutoff, archChart, hP]
       simp [h0]
-  have hAlphaMem7 : α ∈ adeleSpace k K := ⟨_, hAlphaAux⟩
+  have hAlphaMemK : α ∈ adeleSpace k K := ⟨_, hAlphaMem⟩
   have hi := pole_supported_function_mem (k := k) x (ψ * g)
   have hsplit : exceptionalPlaceCutoff x (aeval x n) g = (α + archChart (k := k) x (ψ * g) + fun _ => g) - fun _ => ψ * g := by
     funext P
     simp only [Pi.add_apply, Pi.sub_apply, hα]
     ring
-  rw [hsplit, residueSum_sub hx (add_mem (add_mem hAlphaMem7 hi) (constant_mem_adeles _)) (constant_mem_adeles _),
-    residueSum_add hx (add_mem hAlphaMem7 hi) (constant_mem_adeles _), residueSum_add hx hAlphaMem7 hi, residueSum_of_mem_divisorSpace hx hAlphaAux,
+  rw [hsplit, residueSum_sub hx (add_mem (add_mem hAlphaMemK hi) (constant_mem_adeles _)) (constant_mem_adeles _),
+    residueSum_add hx (add_mem hAlphaMemK hi) (constant_mem_adeles _), residueSum_add hx hAlphaMemK hi, residueSum_of_mem_divisorSpace hx hAlphaMem,
     residueSum_const hx, residueSum_const hx]
   ring
 

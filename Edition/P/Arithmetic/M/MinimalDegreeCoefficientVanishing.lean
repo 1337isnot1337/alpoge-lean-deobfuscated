@@ -8,7 +8,7 @@ import P.Vojta.M.MaximalMinorsAndLowestDegreeVanishing
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2
+namespace ArithmeticCore.ExtendedVars.Variant.Size2
 open MvPolynomial
 
 namespace DerivativeVanishing
@@ -105,4 +105,4 @@ theorem differential_specialization_bound : DerivativeVanishing := by
   by_contra h
   exact absurd (hBeta α (mem_support_iff.2 h)) (not_le.2 hα)
 
-end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2
+end ArithmeticCore.ExtendedVars.Variant.Size2

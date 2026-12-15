@@ -86,12 +86,12 @@ private theorem computable_ternary_height_bound {K : ℕ → ℕ → ℕ → ℕ
     (hd : Computable d) (hH : Computable H) (hIndexJ : Computable J) :
     Computable fun a => translatedProductRadicalConstant K (d a) (H a) (J a) := by
   have hS := computable_translate_product_bound hd hH hIndexJ (computable_twice_height_add_three hH)
-  have hKS : Computable fun a =>
+  have hComputable : Computable fun a =>
       K (J a * d a) (translatedProductHeight (d a) (H a) (J a) (translationStep (H a))) 0 :=
     hK.comp (Computable.pair (computable_nat_mul2 hIndexJ hd) (Computable.pair hS (Computable.const 0)))
   exact computable_nat_add2
     (computable_nat_mul2 (computable_nat_mul2 hS (computable_nat_pow2 (Computable.const 2)
-      (computable_nat_mul2 hIndexJ hd))) hKS) hS
+      (computable_nat_mul2 hIndexJ hd))) hComputable) hS
 
 private theorem computable_degree_height_exp_scale {d H e b : α → ℕ} (hd : Computable d)
     (hH : Computable H) (he : Computable e) (hb : Computable b) :

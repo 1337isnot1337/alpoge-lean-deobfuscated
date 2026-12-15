@@ -101,36 +101,36 @@ end Helpers
 theorem BranchSetup.BranchIdentities.branch_conditions {β : BranchSetup σ} {π : k[X]} {a : Fin β.r → k}
     (h : β.BranchIdentities (G σ.baseChart) N π a) (hA : σ.IsPlaneAtlas ξ υ G N) (hd : π.natDegree = β.d)
     (ha : Function.Injective a) : β.BranchConditions ξ (σ.sectionValue3 ξ υ G N) π a := by
-  obtain ⟨hSizeBound29, hsep, hΔ⟩ := hA.to_chart_system.base_chart_properties
-  have hGNonneg : aevalAeval ξ υ (G σ.baseChart) = 0 := hSizeBound29.aeval_eq_zero
-  have hPiNeZero : 0 < π.natDegree := hd ▸ β.d_pos
+  obtain ⟨hPt, hsep, hΔ⟩ := hA.to_chart_system.base_chart_properties
+  have hGAevalZero : aevalAeval ξ υ (G σ.baseChart) = 0 := hPt.aeval_eq_zero
+  have hPiDegPos : 0 < π.natDegree := hd ▸ β.d_pos
   set n := σ.chartDegree2
   set t := aeval ξ π with ht
   set f := σ.sectionValue3 ξ υ G N
   set s0 := σ.s σ.baseChart 0
   set τ : Fin β.r → K := fun i => t - algebraMap k K (a i) with hτ
-  have htTranscendental : Transcendental k t := (transcendental_aeval_and_finrank hsep.1 hPiNeZero).1
-  have hTauNonneg : ∀ i, τ i ≠ 0 := fun i e => htTranscendental (by
+  have htTranscendental : Transcendental k t := (transcendental_aeval_and_finrank hsep.1 hPiDegPos).1
+  have hTauNeZero : ∀ i, τ i ≠ 0 := fun i e => htTranscendental (by
     rw [hτ, sub_eq_zero] at e
     rw [e]
     exact isAlgebraic_algebraMap _)
-  have hSection : ∀ s, f s = normalizedEval ξ υ (G σ.baseChart) n (σ.wt s) (N s) := fun s => rfl
-  have hWeight8 : σ.wt s0 = 4 := σ.sectionWeight _ _
-  have hCardAux4 : σ.chartTriple ξ υ G N σ.baseChart 0 = f s0 := by
-    rw [hSection, hWeight8]
+  have hfDef : ∀ s, f s = normalizedEval ξ υ (G σ.baseChart) n (σ.wt s) (N s) := fun s => rfl
+  have hWtSZero : σ.wt s0 = 4 := σ.sectionWeight _ _
+  have hEvalZeroEqF : σ.chartTriple ξ υ G N σ.baseChart 0 = f s0 := by
+    rw [hfDef, hWtSZero]
     rfl
-  have hNeZeroAux : f s0 ≠ 0 := hCardAux4 ▸ hA.to_chart_system.ne_zero σ.baseChart
+  have hfSZeroNeZero : f s0 ≠ 0 := hEvalZeroEqF ▸ hA.to_chart_system.ne_zero σ.baseChart
   have e1 : (∏ i, τ i) * f s0 ^ β.m = f β.eta * aeval ξ (derivative π) := by
-    have e := section_eval_eq_of_dvd_sub (n := n) (w := 4 * β.m) hGNonneg h.eta
+    have e := section_eval_eq_of_dvd_sub (n := n) (w := 4 * β.m) hGAevalZero h.eta
     have L : normalizedEval ξ υ (G σ.baseChart) n (4 * β.m)
         ((∏ i, C (π - C (a i))) * N s0 ^ β.m) = (∏ i, τ i) * f s0 ^ β.m := by
-      rw [show 4 * β.m = 0 + β.m * 4 by ring, weightedQuotient_mul, weightedQuotient_pow, section_eval_weight_zero, map_prod, hSection,
-        hWeight8]
+      rw [show 4 * β.m = 0 + β.m * 4 by ring, weightedQuotient_mul, weightedQuotient_pow, section_eval_weight_zero, map_prod, hfDef,
+        hWtSZero]
       simp [hτ, ht]
     have R : normalizedEval ξ υ (G σ.baseChart) n (4 * β.m)
         (N β.eta * (C (derivative π) * derivative (G σ.baseChart) ^ σ.chartDegree2)) =
         f β.eta * aeval ξ (derivative π) := by
-      rw [← β.wtEta, weightedQuotient_mul, hSection]
+      rw [← β.wtEta, weightedQuotient_mul, hfDef]
       congr 1
       rw [normalizedEval, map_mul, map_pow, aevalAeval_C, one_mul, mul_div_assoc, div_self (pow_ne_zero _ hΔ),
         mul_one]
@@ -138,59 +138,59 @@ theorem BranchSetup.BranchIdentities.branch_conditions {β : BranchSetup σ} {π
     exact e
   have e2 : ∀ i e, τ i * f (β.bot i e) = f (β.top i e) * f β.eta ^ (e.val + 1) := by
     intro i e
-    have e' := section_eval_eq_of_dvd_sub (n := n) (w := σ.wt (β.bot i e)) hGNonneg (h.factor i e)
+    have e' := section_eval_eq_of_dvd_sub (n := n) (w := σ.wt (β.bot i e)) hGAevalZero (h.factor i e)
     have L : normalizedEval ξ υ (G σ.baseChart) n (σ.wt (β.bot i e)) (C (π - C (a i)) * N (β.bot i e)) =
         τ i * f (β.bot i e) := by
       rw [← zero_add (σ.wt (β.bot i e)), weightedQuotient_mul, section_eval_weight_zero]
-      simp [hτ, ht, hSection]
+      simp [hτ, ht, hfDef]
     have R : normalizedEval ξ υ (G σ.baseChart) n (σ.wt (β.bot i e)) (N (β.top i e) * N β.eta ^ (e.val + 1)) =
         f (β.top i e) * f β.eta ^ (e.val + 1) := by
-      rw [β.eq_zero_of_large_weight, weightedQuotient_mul, weightedQuotient_pow]
+      rw [β.wtRelation, weightedQuotient_mul, weightedQuotient_pow]
     rw [← L, ← R]
     exact e'
-  have e3 : ∀ i, f s0 ^ β.M = τ i * f (β.mid2 i) +
+  have hfPowEq : ∀ i, f s0 ^ β.M = τ i * f (β.mid2 i) +
       ∑ e, f (β.inner2 i e) * (f (β.top i e) * f (β.bot i e)) := by
     intro i
-    have e' := section_eval_eq_of_dvd_sub (n := n) (w := 4 * β.M) hGNonneg (h.hCoeffDvd2 i)
+    have e' := section_eval_eq_of_dvd_sub (n := n) (w := 4 * β.M) hGAevalZero (h.hCoeffDvd2 i)
     have L : normalizedEval ξ υ (G σ.baseChart) n (4 * β.M) (N s0 ^ β.M) = f s0 ^ β.M := by
-      rw [show 4 * β.M = β.M * 4 by ring, weightedQuotient_pow, hSection, hWeight8]
+      rw [show 4 * β.M = β.M * 4 by ring, weightedQuotient_pow, hfDef, hWtSZero]
     have R : normalizedEval ξ υ (G σ.baseChart) n (4 * β.M) (C (π - C (a i)) * N (β.mid2 i) +
         ∑ e, N (β.inner2 i e) * (N (β.top i e) * N (β.bot i e))) =
         τ i * f (β.mid2 i) + ∑ e, f (β.inner2 i e) * (f (β.top i e) * f (β.bot i e)) := by
       rw [section_eval_add, section_eval_sum]
       congr 1
       · rw [← β.wtMid i, ← zero_add (σ.wt (β.mid2 i)), weightedQuotient_mul, section_eval_weight_zero]
-        simp [hτ, ht, hSection]
+        simp [hτ, ht, hfDef]
       · refine Finset.sum_congr rfl fun e _ => ?_
         rw [← β.wtSum i e, ← mul_assoc, weightedQuotient_mul, weightedQuotient_mul, mul_assoc]
     rw [← L, ← R]
     exact e'
-  have hProd3 : (∏ i, τ i) ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => hTauNonneg i
-  have hProdAux8 : (∏ i, τ i) * f s0 ^ β.m ≠ 0 := mul_ne_zero hProd3 (pow_ne_zero _ hNeZeroAux)
-  rw [e1] at hProdAux8
-  have hFactor3 : f β.eta ≠ 0 := left_ne_zero_of_mul hProdAux8
-  have hDerivPiNe : aeval ξ (derivative π) ≠ 0 := right_ne_zero_of_mul hProdAux8
+  have hProdTauNeZero : (∏ i, τ i) ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => hTauNeZero i
+  have hProdMulPowNeZero : (∏ i, τ i) * f s0 ^ β.m ≠ 0 := mul_ne_zero hProdTauNeZero (pow_ne_zero _ hfSZeroNeZero)
+  rw [e1] at hProdMulPowNeZero
+  have hfEtaNeZero : f β.eta ≠ 0 := left_ne_zero_of_mul hProdMulPowNeZero
+  have hDerivPiNeZero : aeval ξ (derivative π) ≠ 0 := right_ne_zero_of_mul hProdMulPowNeZero
   have hdt : derivativeWrt k ξ t = aeval ξ (derivative π) := by
     rw [ht, Derivation.map_aeval, derivative_self hsep, smul_eq_mul, mul_one]
-  have htSpec : IsSeparatingElement k t := (isSeparating_iff_derivative_ne_zero hsep).2 (hdt ▸ hDerivPiNe)
-  have hPlace2 : ∀ P, differentialOrder k t P = differentialDivisor k ξ P + P.ord2 (aeval ξ (derivative π)) := by
+  have htSep : IsSeparatingElement k t := (isSeparating_iff_derivative_ne_zero hsep).2 (hdt ▸ hDerivPiNeZero)
+  have hDiffDivT : ∀ P, differentialOrder k t P = differentialDivisor k ξ P + P.ord2 (aeval ξ (derivative π)) := by
     intro P
-    rw [← differentialDivisor_apply htSpec, differentialDivisor_change hsep htSpec, Finsupp.add_apply, principal_divisor_apply, hdt]
-  have hLow4 : ∀ (P : Place2 k K) s, f s ≠ 0 → -(σ.wt s * differentialDivisor k ξ P) ≤ P.ord2 (f s) := by
+    rw [← differentialDivisor_apply htSep, differentialDivisor_change hsep htSep, Finsupp.add_apply, principal_divisor_apply, hdt]
+  have hValFLower : ∀ (P : Place2 k K) s, f s ≠ 0 → -(σ.wt s * differentialDivisor k ξ P) ≤ P.ord2 (f s) := by
     intro P s hs
     have := neg_divisor_le_order_of_mem (P := P) hs (hA.mem s)
     simpa [Finsupp.smul_apply, smul_eq_mul] using this
-  have hValOne4 : ∀ P : Place2 k K, P.ord2 (∏ i, τ i) + β.m * P.ord2 (f s0) =
+  have hValProdEq : ∀ P : Place2 k K, P.ord2 (∏ i, τ i) + β.m * P.ord2 (f s0) =
       P.ord2 (f β.eta) + P.ord2 (aeval ξ (derivative π)) := by
     intro P
     have := congrArg P.ord2 e1
-    rwa [P.order_mul3 hProd3 (pow_ne_zero _ hNeZeroAux), P.order_mul3 hFactor3 hDerivPiNe, order_pow12] at this
+    rwa [P.order_mul3 hProdTauNeZero (pow_ne_zero _ hfSZeroNeZero), P.order_mul3 hfEtaNeZero hDerivPiNeZero, order_pow12] at this
   have hOrderBase : ∀ P : Place2 k K, P.1 ξ ≤ 1 → P.ord2 (f s0) = -(4 * differentialDivisor k ξ P) := by
     intro P hP
     have hc := ((hA.chart2 σ.baseChart).toBasePointFreeGeneratingTriple.valuation_le_one_iff_nonvanishing P).1
       (by rw [← RectangleRepresentation.chartX3, hA.xEq]; exact hP)
-    rw [hCardAux4] at hc
-    rw [(attains_bound_iff_order_eq hNeZeroAux).1 hc]
+    rw [hEvalZeroEqF] at hc
+    rw [(attains_bound_iff_order_eq hfSZeroNeZero).1 hc]
     simp [Finsupp.smul_apply]
   have hinf : ∀ P : Place2 k K, ¬P.1 ξ ≤ 1 → P.ord2 ξ = -1 ∧ P.ord2 t = -β.d := by
     intro P hP
@@ -198,11 +198,11 @@ theorem BranchSetup.BranchIdentities.branch_conditions {β : BranchSetup σ} {π
     have h2 : P.ord2 ξ < 0 := lt_of_not_ge fun c => hP ((P.order_nonneg_iff_valuation_le_one2 _).1 c)
     have hξ : P.ord2 ξ = -1 := by omega
     refine ⟨hξ, ?_⟩
-    have e := congrArg (· P) (pole_divisor_aeval ξ hPiNeZero)
+    have e := congrArg (· P) (pole_divisor_aeval ξ hPiDegPos)
     simp only [negPart_def, Finsupp.sup_apply, Finsupp.neg_apply, Finsupp.zero_apply,
       Finsupp.smul_apply, smul_eq_mul, principal_divisor_apply, hξ] at e
     rw [hd] at e
-    have hdNonneg : (0 : ℤ) < β.d := by exact_mod_cast β.d_pos
+    have hDPosInt : (0 : ℤ) < β.d := by exact_mod_cast β.d_pos
     rw [← ht, show max (- -1 : ℤ) 0 = 1 by norm_num, mul_one] at e
     omega
   have hreg : ∀ P : Place2 k K, P.1 ξ ≤ 1 → P.1 t ≤ 1 := fun P hP => valuation_aeval_le_one2 P hP π
@@ -210,17 +210,17 @@ theorem BranchSetup.BranchIdentities.branch_conditions {β : BranchSetup σ} {π
     P.1.map_sub_le (hreg P hP) (valuation_algebraMap_le_one4 P _)
   have hOrderNonneg : ∀ P : Place2 k K, P.1 ξ ≤ 1 → 0 ≤ differentialOrder k t P := fun P hP =>
     (P.order_nonneg_iff_valuation_le_one2 _).2 (valuation_derivative_le_one P (hreg P hP))
-  refine ⟨ha, htSpec, ?_, ?_, hinf⟩
+  refine ⟨ha, htSep, ?_, ?_, hinf⟩
   ·
-    intro P hP hTauMem3
-    have hu : ∀ i, P.1 (τ i) = 1 := fun i => le_antisymm (hTauLeOne4 P i hP) (not_lt.1 (hTauMem3 i))
+    intro P hP hTauNotLt
+    have hu : ∀ i, P.1 (τ i) = 1 := fun i => le_antisymm (hTauLeOne4 P i hP) (not_lt.1 (hTauNotLt i))
     have hpr : P.ord2 (∏ i, τ i) = 0 := by
       rw [Place2.ord2, map_prod, Finset.prod_eq_one fun i _ => hu i]
       simp
-    have h1 := hValOne4 P
+    have h1 := hValProdEq P
     have h2 := hOrderBase P hP
-    have h3 := hLow4 P β.eta hFactor3
-    have h4 := hPlace2 P
+    have h3 := hValFLower P β.eta hfEtaNeZero
+    have h4 := hDiffDivT P
     have h5 := hOrderNonneg P hP
     have hw := β.wtEta
     have hw' : ((σ.wt β.eta : ℕ) : ℤ) + 1 = 4 * β.m := by exact_mod_cast hw
@@ -231,14 +231,14 @@ theorem BranchSetup.BranchIdentities.branch_conditions {β : BranchSetup σ} {π
     linarith
   ·
     intro P i hPi
-    have hVal5 : P.1 (τ i) < 1 := hPi
+    have hTauLtOne : P.1 (τ i) < 1 := hPi
     have hP : P.1 ξ ≤ 1 := by
       by_contra hP
       have h1 := (hinf P hP).2
       have hti : t = τ i + algebraMap k K (a i) := by simp [hτ]
       have h2 : P.1 t ≤ 1 := by
         rw [hti]
-        exact P.1.map_add_le hVal5.le (valuation_algebraMap_le_one4 P _)
+        exact P.1.map_add_le hTauLtOne.le (valuation_algebraMap_le_one4 P _)
       have := (P.order_nonneg_iff_valuation_le_one2 t).2 h2
       have := β.d_pos
       omega
@@ -250,15 +250,15 @@ theorem BranchSetup.BranchIdentities.branch_conditions {β : BranchSetup σ} {π
         ring
       rw [hji, Valuation.map_add_eq_of_lt_left, P.2.2 _ hij]
       rw [P.2.2 _ hij]
-      exact hVal5
+      exact hTauLtOne
     have hpr : P.ord2 (∏ j, τ j) = P.ord2 (τ i) := by
       unfold Place2.ord2
       rw [map_prod, Finset.prod_eq_single i (fun j _ hj => hu j hj) (fun h => absurd (Finset.mem_univ i) h)]
     have hTauOrderPos : 1 ≤ P.ord2 (τ i) := by
-      have := (P.order_pos_iff_valuation_lt_one (hTauNonneg i)).2 hVal5
+      have := (P.order_pos_iff_valuation_lt_one (hTauNeZero i)).2 hTauLtOne
       omega
     have h0 := hOrderBase P hP
-    have hg0 : f s0 ^ β.M ≠ 0 := pow_ne_zero _ hNeZeroAux
+    have hg0 : f s0 ^ β.M ≠ 0 := pow_ne_zero _ hfSZeroNeZero
     have hOrderBasePow : P.ord2 (f s0 ^ β.M) = -(4 * β.M * differentialDivisor k ξ P) := by
       rw [order_pow12, h0]
       ring
@@ -271,72 +271,72 @@ theorem BranchSetup.BranchIdentities.branch_conditions {β : BranchSetup σ} {π
         refine Valuation.map_add_lt _ (valuation_lt_of_order_gt2 hg0 fun hc => ?_)
           (Valuation.map_sum_lt _ ((_root_.map_ne_zero _).2 hg0) fun e _ => valuation_lt_of_order_gt2 hg0 (hNonzero e))
         have hc' := right_ne_zero_of_mul hc
-        rw [P.order_mul3 (hTauNonneg i) hc', hOrderBasePow]
-        have hl := hLow4 P (β.mid2 i) hc'
+        rw [P.order_mul3 (hTauNeZero i) hc', hOrderBasePow]
+        have hl := hValFLower P (β.mid2 i) hc'
         have hw : ((σ.wt (β.mid2 i) : ℕ) : ℤ) = 4 * β.M := by exact_mod_cast β.wtMid i
         rw [hw] at hl
         linarith
-      rw [← e3 i] at hlt
+      rw [← hfPowEq i] at hlt
       exact lt_irrefl _ hlt
     have hc0 := left_ne_zero_of_mul he0
-    have htBound5 := right_ne_zero_of_mul he0
-    have hPos12 := left_ne_zero_of_mul htBound5
-    have hNonneg6 := right_ne_zero_of_mul htBound5
-    rw [P.order_mul3 hc0 htBound5, P.order_mul3 hPos12 hNonneg6, hOrderBasePow] at he
-    have lc := hLow4 P _ hc0
-    have lt := hLow4 P _ hPos12
-    have lb := hLow4 P _ hNonneg6
+    have hProdNeZero := right_ne_zero_of_mul he0
+    have hLeftNeZero := left_ne_zero_of_mul hProdNeZero
+    have hRightNeZero := right_ne_zero_of_mul hProdNeZero
+    rw [P.order_mul3 hc0 hProdNeZero, P.order_mul3 hLeftNeZero hRightNeZero, hOrderBasePow] at he
+    have lc := hValFLower P _ hc0
+    have lt := hValFLower P _ hLeftNeZero
+    have lb := hValFLower P _ hRightNeZero
     have hW : ((σ.wt (β.inner2 i e) : ℕ) : ℤ) + σ.wt (β.top i e) + σ.wt (β.bot i e) = 4 * β.M := by
       exact_mod_cast β.wtSum i e
-    have hDomainAux : (σ.wt (β.inner2 i e) : ℤ) * differentialDivisor k ξ P + σ.wt (β.top i e) * differentialDivisor k ξ P +
+    have hWtDiffSum : (σ.wt (β.inner2 i e) : ℤ) * differentialDivisor k ξ P + σ.wt (β.top i e) * differentialDivisor k ξ P +
         σ.wt (β.bot i e) * differentialDivisor k ξ P = 4 * β.M * differentialDivisor k ξ P := by
       rw [← hW]
       ring
     have hOrderTop : P.ord2 (f (β.top i e)) = -(σ.wt (β.top i e) * differentialDivisor k ξ P) := by linarith
     have hOrderBot : P.ord2 (f (β.bot i e)) = -(σ.wt (β.bot i e) * differentialDivisor k ξ P) := by linarith
     have hf2 := congrArg P.ord2 (e2 i e)
-    rw [P.order_mul3 (hTauNonneg i) hNonneg6, P.order_mul3 hPos12 (pow_ne_zero _ hFactor3), order_pow12, hOrderTop, hOrderBot] at hf2
+    rw [P.order_mul3 (hTauNeZero i) hRightNeZero, P.order_mul3 hLeftNeZero (pow_ne_zero _ hfEtaNeZero), order_pow12, hOrderTop, hOrderBot] at hf2
     push_cast at hf2
     have hwb : ((σ.wt (β.bot i e) : ℕ) : ℤ) = σ.wt (β.top i e) + (e.val + 1) * σ.wt β.eta := by
-      exact_mod_cast β.eq_zero_of_large_weight i e
+      exact_mod_cast β.wtRelation i e
     have hfac : P.ord2 (τ i) = (e.val + 1) * (P.ord2 (f β.eta) + σ.wt β.eta * differentialDivisor k ξ P) := by
       linear_combination hf2 + differentialDivisor k ξ P * hwb
-    have h1 := hValOne4 P
+    have h1 := hValProdEq P
     rw [hpr, h0] at h1
-    have h4 := hPlace2 P
+    have h4 := hDiffDivT P
     have hw' : ((σ.wt β.eta : ℕ) : ℤ) + 1 = 4 * β.m := by exact_mod_cast β.wtEta
     have key : differentialOrder k t P = P.ord2 (τ i) - (P.ord2 (f β.eta) + σ.wt β.eta * differentialDivisor k ξ P) := by
       linear_combination h4 - h1 + differentialDivisor k ξ P * hw'
-    have hDerivative : derivativeWrt k P.u (τ i) = derivativeWrt k P.u t := by simp [hτ]
-    have hDifferentialNe : derivativeWrt k P.u t ≠ 0 := (isSeparating_iff_derivative_ne_zero (uniformizer_isSeparating P)).1 htSpec
-    have hb := valuation_derivative_le P (hTauNonneg i)
-    rw [hDerivative, P.v_eq_sum_V hDifferentialNe, WithZero.exp_le_exp] at hb
+    have hDiffFuncTauEq : derivativeWrt k P.u (τ i) = derivativeWrt k P.u t := by simp [hτ]
+    have hDiffFuncNeZero : derivativeWrt k P.u t ≠ 0 := (isSeparating_iff_derivative_ne_zero (uniformizer_isSeparating P)).1 htSep
+    have hb := valuation_derivative_le P (hTauNeZero i)
+    rw [hDiffFuncTauEq, P.v_eq_sum_V hDiffFuncNeZero, WithZero.exp_le_exp] at hb
     have hq : P.ord2 (τ i) - 1 ≤ differentialOrder k t P := by
       show _ ≤ P.ord2 (derivativeWrt k P.u t)
       linarith
-    have hoLeOne : P.ord2 (f β.eta) + σ.wt β.eta * differentialDivisor k ξ P = 1 := by
+    have hValEtaAddEq : P.ord2 (f β.eta) + σ.wt β.eta * differentialDivisor k ξ P = 1 := by
       have hle : P.ord2 (f β.eta) + σ.wt β.eta * differentialDivisor k ξ P ≤ 1 := by linarith
       rcases le_or_gt (P.ord2 (f β.eta) + σ.wt β.eta * differentialDivisor k ξ P) 0 with hn | hn
       · have : ((e.val : ℤ) + 1) * (P.ord2 (f β.eta) + σ.wt β.eta * differentialDivisor k ξ P) ≤ 0 :=
           mul_nonpos_of_nonneg_of_nonpos (by positivity) hn
         linarith
       · omega
-    refine ⟨e, ?_, ?_, hFactor3, hoLeOne, ?_, ?_⟩
+    refine ⟨e, ?_, ?_, hfEtaNeZero, hValEtaAddEq, ?_, ?_⟩
     · show P.ord2 (τ i) = _
-      rw [hfac, hoLeOne, mul_one]
+      rw [hfac, hValEtaAddEq, mul_one]
     · show differentialOrder k t P = _
-      rw [key, hfac, hoLeOne]
+      rw [key, hfac, hValEtaAddEq]
       ring
-    · rw [attains_bound_iff_order_eq hPos12, hOrderTop]
+    · rw [attains_bound_iff_order_eq hLeftNeZero, hOrderTop]
       simp [Finsupp.smul_apply]
-    · rw [attains_bound_iff_order_eq hNonneg6, hOrderBot]
+    · rw [attains_bound_iff_order_eq hRightNeZero, hOrderBot]
       simp [Finsupp.smul_apply]
 
 theorem BranchSetup.BranchParameterConditions.branch_conditions {β : BranchSetup σ} {x : σ.ChartParameterIndex → k} {y : β.BranchParameterIndex → k}
     (h : BranchSetup.BranchParameterConditions y x) (hA : RectangleRepresentation.RealizesPlaneAtlas x ξ υ) :
     β.BranchConditions ξ (σ.sectionValue3 ξ υ (RectangleRepresentation.equation2 x) (RectangleRepresentation.baseNumerator x)) (BranchSetup.branchPolynomial y)
       (BranchSetup.branchValue y) := by
-  have hdeg : (∑ j : Fin β.d, monomial j.val (y (.coeff j))).degree < β.d := by
+  have hSumDegLt : (∑ j : Fin β.d, monomial j.val (y (.coeff j))).degree < β.d := by
     simpa only [← C_mul_X_pow_eq_monomial] using degree_sum_fin_lt fun j : Fin β.d => y (.coeff j)
   refine h.identities.branch_conditions hA.toIsPlaneAtlas ?_ fun i j hij => ?_
   · rw [BranchSetup.branchPolynomial, natDegree_add_eq_left_of_degree_lt (by rwa [degree_X_pow]), natDegree_X_pow]

@@ -19,14 +19,14 @@ open ArithmeticCore.Hyperbolic2.CircleMajorantApprox ArithmeticCore.Hyperbolic2.
 namespace ArithmeticCore.Hyperbolic2
 
 theorem levi_condition_implication : BaseToBaseConsequence := by
-  intro hL n Ω w hOmegaPos hw
-  refine ⟨fun ht => ⟨hw, fun y v hD => ?_⟩, isViscosityPsh_of_isPsh hOmegaPos⟩
+  intro hL n Ω w hwProp hw
+  refine ⟨fun ht => ⟨hw, fun y v hD => ?_⟩, isViscosityPsh_of_isPsh hwProp⟩
   rcases eq_or_ne v 0 with rfl | hWitness
   · simp [Real.circleAverage_const]
   have hS : ∀ ζ ∈ sphere (0 : ℂ) 1, y + ζ • v ∈ Ω := fun ζ hζ =>
     hD ζ (sphere_subset_closedBall hζ)
   have hcont : Continuous fun ζ : ℂ => y + ζ • v := by fun_prop
-  have hUSC : UpperSemicontinuousOn (fun ζ : ℂ => w (y + ζ • v)) (sphere 0 1) :=
+  have hUpperSemi : UpperSemicontinuousOn (fun ζ : ℂ => w (y + ζ • v)) (sphere 0 1) :=
     hw.1.comp (g := fun ζ : ℂ => y + ζ • v) hcont.continuousOn hS
   have hb : ∃ b, ∀ ζ ∈ sphere (0 : ℂ) 1, b ≤ w (y + ζ • v) := by
     have key : ∀ ζ ∈ sphere (0 : ℂ) 1, ∃ b, ∀ᶠ ζ' in 𝓝 ζ, b ≤ w (y + ζ' • v) := by
@@ -43,10 +43,10 @@ theorem levi_condition_implication : BaseToBaseConsequence := by
     have hle : B zetaZero ≤ w (y + ζ • v) := hZetaZero
     linarith [neg_abs_le (B zetaZero)]
   refine le_of_forall_pos_lt_add fun δ hδ => ?_
-  obtain ⟨h, hh, hgh, hCircleAverage⟩ := exists_continuous_majorant_circleAverage hUSC hb (δ := δ / 4) (by positivity)
+  obtain ⟨h, hh, hgh, hHBound⟩ := exists_continuous_majorant_circleAverage hUpperSemi hb (δ := δ / 4) (by positivity)
   obtain ⟨P, hP⟩ := exists_polynomial_re_approx_on_circle (h := fun ζ => h ζ + δ / 4) (hh.add continuous_const)
     (δ := δ / 4) (by positivity)
-  have hle : w y ≤ (P.eval 0).re := viscosity_psh_le_polynomial_on_disk hL hOmegaPos hw ht hWitness hD P fun ζ hζ => by
+  have hle : w y ≤ (P.eval 0).re := viscosity_psh_le_polynomial_on_disk hL hwProp hw ht hWitness hD P fun ζ hζ => by
     have h1 := hP ζ hζ
     have h2 := hgh ζ hζ
     rw [abs_lt] at h1
@@ -62,7 +62,7 @@ theorem levi_condition_implication : BaseToBaseConsequence := by
     show (P.eval ζ).re ≤ h ζ + δ / 2
     linarith [h1.2]
   rw [circleAverage_polynomial_re] at hmono
-  have hAdd2 : Real.circleAverage (fun ζ => h ζ + δ / 2) 0 1 = Real.circleAverage h 0 1 + δ / 2 := by
+  have hAvgShift : Real.circleAverage (fun ζ => h ζ + δ / 2) 0 1 = Real.circleAverage h 0 1 + δ / 2 := by
     rw [Real.circleAverage_fun_add hh.continuousOn.circleIntegrable'
       continuous_const.continuousOn.circleIntegrable', Real.circleAverage_const]
   linarith

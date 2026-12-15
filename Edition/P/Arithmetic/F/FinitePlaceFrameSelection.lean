@@ -25,50 +25,50 @@ private theorem finite_place_add_one_of_lt_one {F : Type} [Field F] [NumberField
 open Classical in
 theorem finite_frame_bound_of_separation : FiniteFrameBoundFromSeparation := by
   intro hLP S Λ lead hl F _ _ x v h hN hΛ w
-  obtain ⟨shiftedVertexProduct, I, hI, hbl, hle, hxb, hsup, hfr⟩ := hLP S Λ lead hl F x v h hN hΛ w.1 1 le_rfl
+  obtain ⟨vertexMap, I, hI, hbl, hle, hxb, hsup, hfr⟩ := hLP S Λ lead hl F x v h hN hΛ w.1 1 le_rfl
     (fun f m hm hf => by rw [one_mul]; exact LocalFrameBounds.finite_place_sum_le_of_forall_le w univ f m hm hf)
   set c : S.σ → Fin 3 := fun t =>
-    if I t ∈ Λ then 0 else if w (x (I t) / x (shiftedVertexProduct (S.β (.inl t)))) = 1 then 0 else 1 with hc
-  have hcSpec : ∀ t, (((c t : ℕ)) : F) =
-      if I t ∈ Λ then 0 else if w (x (I t) / x (shiftedVertexProduct (S.β (.inl t)))) = 1 then 0 else 1 := by
+    if I t ∈ Λ then 0 else if w (x (I t) / x (vertexMap (S.β (.inl t)))) = 1 then 0 else 1 with hc
+  have hcDef : ∀ t, (((c t : ℕ)) : F) =
+      if I t ∈ Λ then 0 else if w (x (I t) / x (vertexMap (S.β (.inl t)))) = 1 then 0 else 1 := by
     intro t
     simp only [hc]
     split_ifs <;> simp
-  have hr : ∀ t, w (x (I t) / x (shiftedVertexProduct (S.β (.inl t)))) ≤ 1 := fun t => by
+  have hr : ∀ t, w (x (I t) / x (vertexMap (S.β (.inl t)))) ≤ 1 := fun t => by
     rw [map_div₀]
     exact (div_le_one (w.1.pos (hxb t))).mpr (hle t)
-  have hout : ∀ t : S.GridBoundary lead, I t.1 ∉ Λ → w (S.frameRatio2 lead x (shiftedVertexProduct, I, c) t) = 1 := by
+  have hout : ∀ t : S.GridBoundary lead, I t.1 ∉ Λ → w (S.frameRatio2 lead x (vertexMap, I, c) t) = 1 := by
     intro t ht
-    simp only [System.frameRatio2, hcSpec, if_neg ht]
+    simp only [System.frameRatio2, hcDef, if_neg ht]
     split_ifs with h1
     · simpa using h1
     · exact finite_place_add_one_of_lt_one w (lt_of_le_of_ne (hr t.1) h1)
-  have hBounds2 : ∀ t : S.GridBoundary lead, I t.1 ∈ Λ →
-      S.frameRatio2 lead x (shiftedVertexProduct, I, c) t = x (I t.1) / x (shiftedVertexProduct (S.β (.inl t.1))) := by
+  have hRatio : ∀ t : S.GridBoundary lead, I t.1 ∈ Λ →
+      S.frameRatio2 lead x (vertexMap, I, c) t = x (I t.1) / x (vertexMap (S.β (.inl t.1))) := by
     intro t ht
-    simp only [System.frameRatio2, hcSpec, if_pos ht]
+    simp only [System.frameRatio2, hcDef, if_pos ht]
     simp
-  have hu : ∀ t, S.frameRatio2 lead x (shiftedVertexProduct, I, c) t ≠ 0 := by
+  have hu : ∀ t, S.frameRatio2 lead x (vertexMap, I, c) t ≠ 0 := by
     intro t
     by_cases ht : I t.1 ∈ Λ
-    · rw [hBounds2 t ht]
+    · rw [hRatio t ht]
       exact div_ne_zero (hΛ _ ht) (hxb t.1)
     · intro h0
       have := hout t ht
       rw [h0, map_zero] at this
       exact zero_ne_one this
   have hc0 : ∀ t : S.GridBoundary lead, I t.1 ∈ Λ → c t.1 = 0 := fun t ht => by simp [hc, ht]
-  obtain ⟨hJNonneg, hbound⟩ := hfr c hc0 hu
-  refine ⟨(shiftedVertexProduct, I, c), ⟨hJNonneg, hu⟩, ?_, fun I' J' hI' hJ' => ?_⟩
+  obtain ⟨hcProp, hbound⟩ := hfr c hc0 hu
+  refine ⟨(vertexMap, I, c), ⟨hcProp, hu⟩, ?_, fun I' J' hI' hJ' => ?_⟩
   · rintro ⟨t, ht⟩
     by_cases hMem41 : I t.1 ∈ Λ
-    · refine ⟨I t.1, hMem41, shiftedVertexProduct (S.β (.inl t.1)), (hbl t.1).trans (hI t.1).symm, ?_⟩
-      rw [hBounds2 t hMem41] at ht
+    · refine ⟨I t.1, hMem41, vertexMap (S.β (.inl t.1)), (hbl t.1).trans (hI t.1).symm, ?_⟩
+      rw [hRatio t hMem41] at ht
       have hlt := lt_of_le_of_ne (hr t.1) ht
       rw [map_div₀] at hlt
       exact (div_lt_one (w.1.pos (hxb t.1))).mp hlt
     · exact absurd (hout t hMem41) ht
-  · have hU : (∏ t : S.GridBoundary lead, if I t.1 ∈ Λ then 1 else w.1 (S.frameRatio2 lead x (shiftedVertexProduct, I, c) t)) = 1 :=
+  · have hU : (∏ t : S.GridBoundary lead, if I t.1 ∈ Λ then 1 else w.1 (S.frameRatio2 lead x (vertexMap, I, c) t)) = 1 :=
       Finset.prod_eq_one fun t _ => by
         split_ifs with ht
         · rfl

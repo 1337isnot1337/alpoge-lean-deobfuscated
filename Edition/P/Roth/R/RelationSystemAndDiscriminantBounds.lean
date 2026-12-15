@@ -53,7 +53,7 @@ theorem totalDegree_relationFamily_le (B : Fin q → Matrix (Fin N) (Fin N) R) (
       Fintype.card (ControlIndex N q r₁) * degreeMax + e + r₁ + N + 3 := by
   have hX : ∀ l : VariableIndex2 N q d r₁, (X l : MvPolynomial (VariableIndex2 N q d r₁) R).totalDegree ≤ 1 :=
     total_degree_X_le_one2
-  have hSqLe : ∀ l l' : VariableIndex2 N q d r₁, (X l * X l' : MvPolynomial (VariableIndex2 N q d r₁) R).totalDegree ≤ 2 :=
+  have hDegLeTwo : ∀ l l' : VariableIndex2 N q d r₁, (X l * X l' : MvPolynomial (VariableIndex2 N q d r₁) R).totalDegree ≤ 2 :=
     fun l l' => (totalDegree_mul _ _).trans (by have := hX l; have := hX l'; omega)
   have hC : ∀ a : R, (C a : MvPolynomial (VariableIndex2 N q d r₁) R).totalDegree = 0 := fun a => totalDegree_C a
   have hConstPowDegreeZero : ∀ (a : R) (n : ℕ), ((C a) ^ n : MvPolynomial (VariableIndex2 N q d r₁) R).totalDegree = 0 :=
@@ -65,7 +65,7 @@ theorem totalDegree_relationFamily_le (B : Fin q → Matrix (Fin N) (Fin N) R) (
   · refine (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ?_)
     refine (totalDegree_mul _ _).trans ?_
     have := hX (VariableIndex2.f670928 ρ); have := totalDegree_linearForm_le (d := d) (r₁ := r₁) B (matrixIndex ρ) i b; omega
-  · exact (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ((hSqLe _ _).trans (by omega)))
+  · exact (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ((hDegLeTwo _ _).trans (by omega)))
   · fin_cases k
     · refine (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ?_)
       refine (totalDegree_mul _ _).trans ?_
@@ -95,22 +95,21 @@ theorem totalDegree_relationFamily_le (B : Fin q → Matrix (Fin N) (Fin N) R) (
       have := hX (VariableIndex2.A g)
       have hw : (complementControlMonomial (d := d) R G g).totalDegree ≤ Fintype.card (ControlIndex N q r₁) * degreeMax := hP _
       omega
-    · refine (totalDegree_sub _ _).trans (max_le ?_ ((hSqLe _ _).trans (by omega)))
+    · refine (totalDegree_sub _ _).trans (max_le ?_ ((hDegLeTwo _ _).trans (by omega)))
       refine (totalDegree_mul _ _).trans ?_
       have := hxi j₁; rw [hC]; omega
-    · refine (totalDegree_sub _ _).trans (max_le ?_ ((hSqLe _ _).trans (by omega)))
+    · refine (totalDegree_sub _ _).trans (max_le ?_ ((hDegLeTwo _ _).trans (by omega)))
       refine (totalDegree_mul _ _).trans ?_
       rw [hC, zero_add]
       refine (totalDegree_add _ _).trans (max_le ((hxi j₂).trans (by omega)) ?_)
       refine (totalDegree_mul _ _).trans ?_
       have := hxi j₁; rw [hC]; omega
     · refine (totalDegree_sub _ _).trans (max_le ?_ (by rw [hC]; omega))
-      exact (totalDegree_add _ _).trans (max_le ((hSqLe _ _).trans (by omega)) ((hSqLe _ _).trans (by omega)))
+      exact (totalDegree_add _ _).trans (max_le ((hDegLeTwo _ _).trans (by omega)) ((hDegLeTwo _ _).trans (by omega)))
 
 end
 
-theorem controlExponent_le_maxExponent2 (N q t : ℕ) (g : ControlIndex N q (rankBound2 N t)) :
-    controlExponent N q t g ≤ maxExponent2 N q t := by
+theorem controlExponent_le_maxExponent2 (N q t : ℕ) (g : ControlIndex N q (rankBound2 N t)) : controlExponent N q t g ≤ maxExponent2 N q t := by
   have hs : ∑ i, (g.2 i : ℕ) ≤ N * rankBound2 N t :=
     calc ∑ i, (g.2 i : ℕ) ≤ ∑ _i : Fin N, rankBound2 N t :=
           Finset.sum_le_sum fun i _ => Nat.lt_succ_iff.1 (g.2 i).isLt
@@ -146,7 +145,7 @@ theorem relation_system_size_bounds2 : MultiIndexPresentationBounds := by
   have hNN : (N - 1) * N ≤ S ^ 3 := (Nat.mul_le_mul hN1 hN).trans h2
   have hNN' : N * (N - 1) ≤ S * S := Nat.mul_le_mul hN hN1
   have hdMulPairsLeCube : d * (N * (N - 1)) ≤ S ^ 3 := (Nat.mul_le_mul hd hNN').trans (by rw [pow_three])
-  have hProdLeCube : controlCount N q t * (N * (N - 1)) ≤ S ^ 3 := (Nat.mul_le_mul hT hNN').trans (by rw [pow_three])
+  have hCountMulLe : controlCount N q t * (N * (N - 1)) ≤ S ^ 3 := (Nat.mul_le_mul hT hNN').trans (by rw [pow_three])
   have hcard : Fintype.card (ControlIndex N q (rankBound2 N t)) = controlCount N q t := by
     simp [ControlIndex, controlCount]
   have hL : Fintype.card (VariableIndex2 N q d (rankBound2 N t)) = (N - 1) * N + d + d * (N * (N - 1)) + d +

@@ -14,8 +14,8 @@ private theorem submatrix_mul_apply_row {m N s : ℕ} (e₀ : Matrix (Fin m) (Fi
   rfl
 
 theorem selected_row_bound_of_sum_estimate : TangentPlaceBoundExistence := by
-  intro hSum2 F _ _ 𝒢 ι m N n M Λ ξ f u y U e₀ hM hWitness4 hy hJetIndex hBSpec s I
-  exact hSum2 F 𝒢 ι (Fin N) (Fin m) n M s Λ ξ f u y U (e₀.submatrix I id) hM hWitness4 hy hJetIndex
-    (fun w i => by rw [submatrix_mul_apply_row]; exact hBSpec w (I i))
+  intro hBase F _ _ 𝒢 ι m N n M Λ ξ f u y U e₀ hM hMem hy hData hBound s I
+  exact hBase F 𝒢 ι (Fin N) (Fin m) n M s Λ ξ f u y U (e₀.submatrix I id) hM hMem hy hData
+    (fun w i => by rw [submatrix_mul_apply_row]; exact hBound w (I i))
 
 end ArithmeticCore.V.AtlasAssembly.GermBounds.MatrixTransfer

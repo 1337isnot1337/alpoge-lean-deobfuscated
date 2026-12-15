@@ -37,14 +37,14 @@ private theorem radical_sq_dvd_of_powerful_product {a b m K R x y : ℤ} (hab : 
   · have hpp := Nat.prime_of_mem_primeFactors hp
     have hpa : (p : ℤ) ∣ a := Int.natCast_dvd.mpr (Nat.dvd_of_mem_primeFactors hp)
     have hpr : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hpp
-    by_cases hCastEq : (p : ℤ) ∣ K * R
-    · exact dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd hCastEq 2) a
-    · have hK : ¬(p : ℤ) ∣ K := fun h => hCastEq (dvd_mul_of_dvd_left h R)
-      have hR : ¬(p : ℤ) ∣ R := fun h => hCastEq (dvd_mul_of_dvd_right h K)
-      have hpPow : (p : ℤ) ∣ m := by
+    by_cases hpNotDvd5 : (p : ℤ) ∣ K * R
+    · exact dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd hpNotDvd5 2) a
+    · have hK : ¬(p : ℤ) ∣ K := fun h => hpNotDvd5 (dvd_mul_of_dvd_left h R)
+      have hR : ¬(p : ℤ) ∣ R := fun h => hpNotDvd5 (dvd_mul_of_dvd_right h K)
+      have hPDvdM : (p : ℤ) ∣ m := by
         have : (p : ℤ) ∣ K * m := by rw [← hab]; exact dvd_mul_of_dvd_left hpa b
         exact (hpr.dvd_or_dvd this).resolve_left hK
-      have hp2 : (p : ℤ) ^ 2 ∣ a * b := by rw [hab]; exact dvd_mul_of_dvd_right (hm p hpp hpPow) K
+      have hp2 : (p : ℤ) ^ 2 ∣ a * b := by rw [hab]; exact dvd_mul_of_dvd_right (hm p hpp hPDvdM) K
       have hpb : ¬(p : ℤ) ∣ b := fun h => hR (by
         rw [← hxy]; exact dvd_add (dvd_mul_of_dvd_right hpa x) (dvd_mul_of_dvd_right h y))
       have hcop : IsCoprime ((p : ℤ) ^ 2) b :=
@@ -66,39 +66,39 @@ private theorem natAbs_le_of_abs_le {x : ℤ} {H : ℕ} (h : |x| ≤ (H : ℤ)) 
 
 theorem powerful_value_bound_of_aux {K : ℕ → ℕ → ℕ → ℕ} (h : IntegerEvaluationRadicalBound K) :
     PowerfulValueArgumentBound (powerfulValueBound K) := by
-  intro f hf H hH n hermitian_pairing_neg_left hPowBound8
+  intro f hf H hH n hEvalNeZero41 hPowComp
   have hfNe : f ≠ 0 := by
     rintro rfl
     simp [simpleComplexRootCount] at hf
-  obtain ⟨A, B, hAB, hcop, hsep, hdeg⟩ := exists_integral_separable_factor f hf
+  obtain ⟨A, B, hAB, hcop, hsep, hDegSpec⟩ := exists_integral_separable_factor f hf
   obtain ⟨e, he⟩ : ∃ e, f.natDegree = e := ⟨_, rfl⟩
-  obtain ⟨H', hHReal⟩ : ∃ H', 2 ^ e * (e + 1) * H = H' := ⟨_, rfl⟩
-  rw [he, powerfulValueBound, hHReal]
-  have hNonneg : A ≠ 0 := by
+  obtain ⟨H', hScaleComp⟩ : ∃ H', 2 ^ e * (e + 1) * H = H' := ⟨_, rfl⟩
+  rw [he, powerfulValueBound, hScaleComp]
+  have hANe : A ≠ 0 := by
     rintro rfl
     exact hfNe (by rw [← hAB, zero_mul])
   have hB0 : B ≠ 0 := by
     rintro rfl
     exact hfNe (by rw [← hAB, mul_zero])
-  have hDegreeMul : A.natDegree + B.natDegree = e := by rw [← he, ← hAB, natDegree_mul hNonneg hB0]
-  have hCeilBound3 := abs_factor_coeff_le hfNe hAB he.le hH
+  have hDegSum : A.natDegree + B.natDegree = e := by rw [← he, ← hAB, natDegree_mul hANe hB0]
+  have hACoeff := abs_factor_coeff_le hfNe hAB he.le hH
   have hBc := abs_factor_coeff_le hfNe ((mul_comm B A).trans hAB) he.le hH
-  rw [hHReal] at hCeilBound3 hBc
-  obtain ⟨U, V, R, hR, hRBound3, hUV⟩ :=
-    exists_bounded_integer_bezout hcop (by omega : A.natDegree ≤ e) (by omega) hCeilBound3 hBc
+  rw [hScaleComp] at hACoeff hBc
+  obtain ⟨U, V, R, hR, hDegBound, hUV⟩ :=
+    exists_bounded_integer_bezout hcop (by omega : A.natDegree ≤ e) (by omega) hACoeff hBc
   rcases eq_or_ne n 0 with rfl | hn
   · simp only [abs_zero]
     positivity
   have hxy : U.eval n * A.eval n + V.eval n * B.eval n = R := by simpa using congrArg (eval n) hUV
   have hab : A.eval n * B.eval n = 1 * f.eval n := by rw [one_mul, ← eval_mul, hAB]
-  have ha : A.eval n ≠ 0 := fun h0 => hermitian_pairing_neg_left (by rw [← hAB, eval_mul, h0, zero_mul])
+  have ha : A.eval n ≠ 0 := fun h0 => hEvalNeZero41 (by rw [← hAB, eval_mul, h0, zero_mul])
   have hRadicalSqBound : abcRadical (A.eval n).natAbs ^ 2 ≤ (A.eval n).natAbs * R.natAbs ^ 2 := by
     have hpos : 0 < (A.eval n * (1 * R) ^ 2).natAbs :=
       Int.natAbs_pos.mpr (by rw [one_mul]; exact mul_ne_zero ha (pow_ne_zero 2 hR))
-    simpa [Int.natAbs_mul, Int.natAbs_pow] using Nat.le_of_dvd hpos (radical_sq_dvd_of_powerful_product hab hxy hPowBound8)
-  have hb := h A hsep H' 3 hCeilBound3 n hn ha
-  have hFour : (1 : ℝ) / (((3 : ℕ) : ℝ) + 1) = 1 / 4 := by norm_num
-  rw [hFour, show |(n : ℝ)| = (n.natAbs : ℝ) by rw [Nat.cast_natAbs, Int.cast_abs]] at hb
+    simpa [Int.natAbs_mul, Int.natAbs_pow] using Nat.le_of_dvd hpos (radical_sq_dvd_of_powerful_product hab hxy hPowComp)
+  have hb := h A hsep H' 3 hACoeff n hn ha
+  have hQuarter : (1 : ℝ) / (((3 : ℕ) : ℝ) + 1) = 1 / 4 := by norm_num
+  rw [hQuarter, show |(n : ℝ)| = (n.natAbs : ℝ) by rw [Nat.cast_natAbs, Int.cast_abs]] at hb
   have hX1 : (1 : ℝ) ≤ n.natAbs := by exact_mod_cast Int.natAbs_pos.mpr hn
   have hFourthPowerEq : ((n.natAbs : ℝ) ^ ((A.natDegree : ℝ) - 1 - 1 / 4)) ^ 4 =
       (n.natAbs : ℝ) ^ (4 * A.natDegree - 5) := by
@@ -108,27 +108,27 @@ theorem powerful_value_bound_of_aux {K : ℕ → ℕ → ℕ → ℕ} (h : Integ
     rw [Nat.cast_sub (by omega)]
     push_cast
     ring
-  have hEstimate20 : n.natAbs ^ (4 * A.natDegree - 5) ≤ (K A.natDegree H' 3 * abcRadical (A.eval n).natAbs) ^ 4 := by
-    have hNormProd : (n.natAbs : ℝ) ^ (4 * A.natDegree - 5) ≤
+  have hPowLeRad : n.natAbs ^ (4 * A.natDegree - 5) ≤ (K A.natDegree H' 3 * abcRadical (A.eval n).natAbs) ^ 4 := by
+    have hPowLeRadReal : (n.natAbs : ℝ) ^ (4 * A.natDegree - 5) ≤
         ((K A.natDegree H' 3 : ℝ) * (abcRadical (A.eval n).natAbs : ℝ)) ^ 4 := by
       rw [← hFourthPowerEq]
       exact pow_le_pow_left₀ (by positivity) hb 4
-    exact_mod_cast hNormProd
-  have hScaledK : K A.natDegree H' 3 ≤ ∑ a ∈ Finset.range (e + 1), K a H' 3 :=
+    exact_mod_cast hPowLeRadReal
+  have hSumBound47 : K A.natDegree H' 3 ≤ ∑ a ∈ Finset.range (e + 1), K a H' 3 :=
     Finset.single_le_sum (f := fun a => K a H' 3) (fun _ _ => Nat.zero_le _)
       (Finset.mem_range.mpr (by omega))
   have hS : ∑ i ∈ Finset.range (A.natDegree + 1), (A.coeff i).natAbs ≤ (e + 1) * H' :=
     calc _ ≤ ∑ _i ∈ Finset.range (A.natDegree + 1), H' :=
-          Finset.sum_le_sum fun i _ => natAbs_le_of_abs_le (hCeilBound3 i)
+          Finset.sum_le_sum fun i _ => natAbs_le_of_abs_le (hACoeff i)
       _ = (A.natDegree + 1) * H' := by simp
       _ ≤ (e + 1) * H' := Nat.mul_le_mul_right _ (by omega)
-  have hRb : R.natAbs ≤ bezoutConstantBound e H' := natAbs_le_of_abs_le hRBound3
+  have hRb : R.natAbs ≤ bezoutConstantBound e H' := natAbs_le_of_abs_le hDegBound
   have hAn := natAbs_eval_le_coeff_sum_mul_pow A hn
-  have hMainBound : n.natAbs ^ (2 * A.natDegree) * n.natAbs ^ (2 * A.natDegree - 5) ≤
+  have hPowSplit : n.natAbs ^ (2 * A.natDegree) * n.natAbs ^ (2 * A.natDegree - 5) ≤
       n.natAbs ^ (2 * A.natDegree) * (((e + 1) * H') ^ 2 * bezoutConstantBound e H' ^ 4 *
         (∑ a ∈ Finset.range (e + 1), K a H' 3) ^ 4) :=
     calc _ = n.natAbs ^ (4 * A.natDegree - 5) := by rw [← pow_add]; congr 1; omega
-      _ ≤ (K A.natDegree H' 3 * abcRadical (A.eval n).natAbs) ^ 4 := hEstimate20
+      _ ≤ (K A.natDegree H' 3 * abcRadical (A.eval n).natAbs) ^ 4 := hPowLeRad
       _ = K A.natDegree H' 3 ^ 4 * (abcRadical (A.eval n).natAbs ^ 2) ^ 2 := by ring
       _ ≤ (∑ a ∈ Finset.range (e + 1), K a H' 3) ^ 4 * ((A.eval n).natAbs * R.natAbs ^ 2) ^ 2 := by
           gcongr
@@ -138,7 +138,7 @@ theorem powerful_value_bound_of_aux {K : ℕ → ℕ → ℕ → ℕ} (h : Integ
       _ ≤ (∑ a ∈ Finset.range (e + 1), K a H' 3) ^ 4 *
           ((e + 1) * H' * n.natAbs ^ A.natDegree * bezoutConstantBound e H' ^ 2) ^ 2 := by gcongr
       _ = _ := by ring
-  have h2 := Nat.le_of_mul_le_mul_left hMainBound (pow_pos (Int.natAbs_pos.mpr hn) _)
+  have h2 := Nat.le_of_mul_le_mul_left hPowSplit (pow_pos (Int.natAbs_pos.mpr hn) _)
   have h3 : n.natAbs ≤ n.natAbs ^ (2 * A.natDegree - 5) := Nat.le_self_pow (by omega) _
   rw [Int.abs_eq_natAbs]
   exact_mod_cast h3.trans h2
@@ -153,7 +153,7 @@ theorem powerful_value_finite_of_bound {B : ℕ → ℕ → ℕ} (h : PowerfulVa
         (Finset.mem_range.mpr (by omega))
     · rw [coeff_eq_zero_of_natDegree_lt (by omega)]
       simp
-  exact (Set.finite_Icc _ _).subset fun n ⟨hermitian_pairing_neg_left, hp⟩ => abs_le.mp (h f hf _ hH n hermitian_pairing_neg_left hp)
+  exact (Set.finite_Icc _ _).subset fun n ⟨hEvalNeZero41, hp⟩ => abs_le.mp (h f hf _ hH n hEvalNeZero41 hp)
 
 private theorem primrec_nat_pow : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) :=
   (Primrec.nat_rec (f := fun _ : ℕ => 1) (g := fun a q => q.2 * a) (Primrec.const 1)
@@ -185,24 +185,24 @@ theorem computable_powerfulValueBound {K : ℕ → ℕ → ℕ → ℕ}
     (hK : Computable fun p : ℕ × ℕ × ℕ => K p.1 p.2.1 p.2.2) :
     Computable₂ (powerfulValueBound K) := by
   have hmul : Computable₂ ((· * ·) : ℕ → ℕ → ℕ) := Primrec.nat_mul.to_comp
-  have hPowBound8 : Computable₂ ((· ^ ·) : ℕ → ℕ → ℕ) := primrec_nat_pow.to_comp
+  have hPowComp : Computable₂ ((· ^ ·) : ℕ → ℕ → ℕ) := primrec_nat_pow.to_comp
   have he : Computable fun p : ℕ × ℕ => p.1 := Computable.fst
   have he1 : Computable fun p : ℕ × ℕ => p.1 + 1 := Computable.succ.comp he
-  have hHReal : Computable fun p : ℕ × ℕ => 2 ^ p.1 * (p.1 + 1) * p.2 :=
-    hmul.comp (hmul.comp (hPowBound8.comp (Computable.const 2) he) he1) Computable.snd
-  have hExpBound : Computable fun p : ℕ × ℕ => 2 * p.1 := hmul.comp (Computable.const 2) he
-  have hSuccComputable : Computable fun p : ℕ × ℕ => 2 ^ p.1 * (p.1 + 1) * p.2 + 1 := Computable.succ.comp hHReal
+  have hScaleComp : Computable fun p : ℕ × ℕ => 2 ^ p.1 * (p.1 + 1) * p.2 :=
+    hmul.comp (hmul.comp (hPowComp.comp (Computable.const 2) he) he1) Computable.snd
+  have hDoubleComp : Computable fun p : ℕ × ℕ => 2 * p.1 := hmul.comp (Computable.const 2) he
+  have hSuccComputable : Computable fun p : ℕ × ℕ => 2 ^ p.1 * (p.1 + 1) * p.2 + 1 := Computable.succ.comp hScaleComp
   have hFactorialComputable : Computable fun p : ℕ × ℕ =>
       (2 * p.1).factorial * (2 ^ p.1 * (p.1 + 1) * p.2 + 1) ^ (2 * p.1 + 1) :=
-    hmul.comp (primrec_nat_factorial.to_comp.comp hExpBound) (hPowBound8.comp hSuccComputable (Computable.succ.comp hExpBound))
-  have hBezout : Computable fun p : ℕ × ℕ => bezoutConstantBound p.1 (2 ^ p.1 * (p.1 + 1) * p.2) := by
+    hmul.comp (primrec_nat_factorial.to_comp.comp hDoubleComp) (hPowComp.comp hSuccComputable (Computable.succ.comp hDoubleComp))
+  have hComp : Computable fun p : ℕ × ℕ => bezoutConstantBound p.1 (2 ^ p.1 * (p.1 + 1) * p.2) := by
     unfold bezoutConstantBound
     exact hFactorialComputable
   have hsum := computable_sum_range2 (g := fun a H => K a H 3)
     (hK.comp (Computable.pair Computable.fst (Computable.pair Computable.snd (Computable.const 3))))
-  have hScaledK : Computable fun p : ℕ × ℕ =>
-      ∑ a ∈ Finset.range (p.1 + 1), K a (2 ^ p.1 * (p.1 + 1) * p.2) 3 := hsum.comp he1 hHReal
-  exact hmul.comp (hmul.comp (hPowBound8.comp (hmul.comp he1 hHReal) (Computable.const 2))
-    (hPowBound8.comp hBezout (Computable.const 4))) (hPowBound8.comp hScaledK (Computable.const 4))
+  have hSumBound47 : Computable fun p : ℕ × ℕ =>
+      ∑ a ∈ Finset.range (p.1 + 1), K a (2 ^ p.1 * (p.1 + 1) * p.2) 3 := hsum.comp he1 hScaleComp
+  exact hmul.comp (hmul.comp (hPowComp.comp (hmul.comp he1 hScaleComp) (Computable.const 2))
+    (hPowComp.comp hComp (Computable.const 4))) (hPowComp.comp hSumBound47 (Computable.const 4))
 
 end ArithmeticResults

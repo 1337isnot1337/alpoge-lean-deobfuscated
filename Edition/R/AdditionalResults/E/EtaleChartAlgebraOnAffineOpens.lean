@@ -18,15 +18,15 @@ noncomputable def chartBaseRingHom (g : V.toScheme ⟶ AffineSpace n W.toScheme)
     Γ(X, W) →+* Γ(Y, V) :=
   (W.topIso.inv ≫ (g ≫ (AffineSpace n W.toScheme ↘ W.toScheme)).appTop ≫ V.topIso.hom).hom
 
-noncomputable def chartVariableMap (g : V.toScheme ⟶ AffineSpace n W.toScheme) (j : n) : Γ(Y, V) :=
+noncomputable def pullbackCoord2 (g : V.toScheme ⟶ AffineSpace n W.toScheme) (j : n) : Γ(Y, V) :=
   V.topIso.hom.hom (g.appTop.hom (AffineSpace.coord (S := W.toScheme) j))
 
 noncomputable def chartEvalHom (hAffineW : IsAffineOpen W) (g : V.toScheme ⟶ AffineSpace n W.toScheme) :
     MvPolynomial n Γ(X, W) →+* Γ(Y, V) :=
-  MvPolynomial.eval₂Hom (chartBaseRingHom g) (chartVariableMap g)
+  MvPolynomial.eval₂Hom (chartBaseRingHom g) (pullbackCoord2 g)
 
 theorem chartEvalHom_X (hW : IsAffineOpen W) (g : V.toScheme ⟶ AffineSpace n W.toScheme) (j : n) :
-    chartEvalHom hW g (MvPolynomial.X j) = chartVariableMap g j := by
+    chartEvalHom hW g (MvPolynomial.X j) = pullbackCoord2 g j := by
   simp [chartEvalHom]
 
 private theorem resLE_appTop_eq {X' Y' : Scheme.{u}} (h : Y' ⟶ X') (W' : X'.Opens)
@@ -101,7 +101,7 @@ private theorem etale_comp_ringEquivs {R R' S S' : Type u} [CommRing R] [CommRin
     Algebra.Etale.of_equiv (R := R) (A := S) (AlgEquiv.ofRingEquiv (f := ringHomS) fun _ => rfl)
   exact Algebra.Etale.comp R' R S'
 
-private theorem appTop_comp_apply {A B C : Scheme.{u}} (f : A ⟶ B) (k : B ⟶ C) (z : Γ(C, ⊤)) :
+private theorem comp_app_top_hom_apply2 {A B C : Scheme.{u}} (f : A ⟶ B) (k : B ⟶ C) (z : Γ(C, ⊤)) :
     (f ≫ k).appTop.hom z = f.appTop.hom (k.appTop.hom z) :=
   congrArg (fun m : Γ(C, ⊤) ⟶ Γ(A, ⊤) => CommRingCat.Hom.hom m z) (Scheme.Hom.comp_appTop f k)
 
@@ -129,10 +129,10 @@ private theorem affineOpenIsoSpec_appTop {X' : Scheme.{u}} {W' : X'.Opens}
   have : IsAffine W'.toScheme := hW
   show (W'.toScheme.isoSpec.hom ≫ Spec.map W'.topIso.symm.hom).appTop.hom
       ((Scheme.ΓSpecIso Γ(X', W')).inv.hom a) = W'.topIso.inv.hom a
-  rw [appTop_comp_apply, specMap_appTop_gammaIso, isoSpec_appTop_gammaIso]
+  rw [comp_app_top_hom_apply2, specMap_appTop_gammaIso, isoSpec_appTop_gammaIso]
   rfl
 
-private noncomputable def chartSpecIso {X' : Scheme.{u}} {W' : X'.Opens} (hW : IsAffineOpen W')
+private noncomputable def affineSpaceOverAffineOpenIsoSpec {X' : Scheme.{u}} {W' : X'.Opens} (hW : IsAffineOpen W')
     (m : Type u) :
     AffineSpace m W'.toScheme ≅ Spec (CommRingCat.of (MvPolynomial m Γ(X', W'))) :=
   (AffineSpace.functor.obj (Opposite.op m)).mapIso (affineOpenIsoSpec hW) ≪≫
@@ -140,24 +140,24 @@ private noncomputable def chartSpecIso {X' : Scheme.{u}} {W' : X'.Opens} (hW : I
 
 private theorem chartSpecIso_appTop_X {X' : Scheme.{u}} {W' : X'.Opens} (hW : IsAffineOpen W')
     (m : Type u) (j : m) :
-    (chartSpecIso hW m).hom.appTop.hom
+    (affineSpaceOverAffineOpenIsoSpec hW m).hom.appTop.hom
         ((Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial m Γ(X', W')))).inv.hom
           (MvPolynomial.X j)) =
       AffineSpace.coord W'.toScheme j := by
   have key : (AffineSpace.SpecIso m Γ(X', W')).hom.appTop.hom
       ((Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial m Γ(X', W')))).inv.hom
         (MvPolynomial.X j)) = AffineSpace.coord (Spec Γ(X', W')) j := by
-    rw [← AffineSpace.SpecIso_inv_appTop_coord, ← appTop_comp_apply, Iso.hom_inv_id]
+    rw [← AffineSpace.SpecIso_inv_appTop_coord, ← comp_app_top_hom_apply2, Iso.hom_inv_id]
     simp
   show ((AffineSpace.map m (affineOpenIsoSpec hW).hom) ≫
       (AffineSpace.SpecIso m Γ(X', W')).hom).appTop.hom
       ((Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial m Γ(X', W')))).inv.hom
         (MvPolynomial.X j)) = AffineSpace.coord W'.toScheme j
-  rw [appTop_comp_apply, key, AffineSpace.map_appTop_coord]
+  rw [comp_app_top_hom_apply2, key, AffineSpace.map_appTop_coord]
 
 private theorem chartSpecIso_appTop_C {X' : Scheme.{u}} {W' : X'.Opens} (hW : IsAffineOpen W')
     (m : Type u) (a : Γ(X', W')) :
-    (chartSpecIso hW m).hom.appTop.hom
+    (affineSpaceOverAffineOpenIsoSpec hW m).hom.appTop.hom
         ((Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial m Γ(X', W')))).inv.hom
           (MvPolynomial.C a)) =
       (AffineSpace m W'.toScheme ↘ W'.toScheme).appTop.hom (W'.topIso.inv.hom a) := by
@@ -172,14 +172,14 @@ private theorem chartSpecIso_appTop_C {X' : Scheme.{u}} {W' : X'.Opens} (hW : Is
         (MvPolynomial.C a)) =
       (AffineSpace m (Spec Γ(X', W')) ↘ Spec Γ(X', W')).appTop.hom
         ((Scheme.ΓSpecIso Γ(X', W')).inv.hom a) := by
-    rw [← h1, ← appTop_comp_apply, ← AffineSpace.SpecIso_inv_over, ← Category.assoc,
+    rw [← h1, ← comp_app_top_hom_apply2, ← AffineSpace.SpecIso_inv_over, ← Category.assoc,
       Iso.hom_inv_id, Category.id_comp]
   show ((AffineSpace.map m (affineOpenIsoSpec hW).hom) ≫
       (AffineSpace.SpecIso m Γ(X', W')).hom).appTop.hom
       ((Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial m Γ(X', W')))).inv.hom
         (MvPolynomial.C a)) =
       (AffineSpace m W'.toScheme ↘ W'.toScheme).appTop.hom (W'.topIso.inv.hom a)
-  rw [appTop_comp_apply, key, ← appTop_comp_apply, AffineSpace.map_over, appTop_comp_apply,
+  rw [comp_app_top_hom_apply2, key, ← comp_app_top_hom_apply2, AffineSpace.map_over, comp_app_top_hom_apply2,
     affineOpenIsoSpec_appTop]
 
 theorem chartAlgebra_etale (hW : IsAffineOpen W) (hV : IsAffineOpen V)
@@ -189,26 +189,26 @@ theorem chartAlgebra_etale (hW : IsAffineOpen W) (hV : IsAffineOpen V)
   let : Algebra (MvPolynomial n Γ(X, W)) Γ(Y, V) := chartAlgebra4 hW g
   have : IsAffine V.toScheme := hV
   have : IsAffine W.toScheme := hW
-  have hLimit : Etale (g ≫ (chartSpecIso hW n).hom) := inferInstance
-  have hr : RingHom.Etale (g ≫ (chartSpecIso hW n).hom).appTop.hom :=
-    (HasRingHomProperty.iff_of_isAffine (P := @Etale)).mp hLimit
+  have hEtale : Etale (g ≫ (affineSpaceOverAffineOpenIsoSpec hW n).hom) := inferInstance
+  have hr : RingHom.Etale (g ≫ (affineSpaceOverAffineOpenIsoSpec hW n).hom).appTop.hom :=
+    (HasRingHomProperty.iff_of_isAffine (P := @Etale)).mp hEtale
   have hAlg := etale_of_ringHom_etale _ hr
   have h2 := etale_comp_ringEquivs
     (Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial n Γ(X, W)))).symm.commRingCatIsoToRingEquiv
-    (g ≫ (chartSpecIso hW n).hom).appTop.hom V.topIso.commRingCatIsoToRingEquiv hAlg
+    (g ≫ (affineSpaceOverAffineOpenIsoSpec hW n).hom).appTop.hom V.topIso.commRingCatIsoToRingEquiv hAlg
   refine etale_of_ringHom_eq ?_ h2
   refine MvPolynomial.ringHom_ext (fun a => ?_) (fun j => ?_)
   · have hC : chartEvalHom hW g (MvPolynomial.C a) = chartBaseRingHom g a := by simp [chartEvalHom]
-    show V.topIso.hom.hom ((g ≫ (chartSpecIso hW n).hom).appTop.hom
+    show V.topIso.hom.hom ((g ≫ (affineSpaceOverAffineOpenIsoSpec hW n).hom).appTop.hom
         ((Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial n Γ(X, W)))).inv.hom
           (MvPolynomial.C a))) = chartEvalHom hW g (MvPolynomial.C a)
-    rw [appTop_comp_apply, chartSpecIso_appTop_C, ← appTop_comp_apply, hC]
+    rw [comp_app_top_hom_apply2, chartSpecIso_appTop_C, ← comp_app_top_hom_apply2, hC]
     rfl
-  · show V.topIso.hom.hom ((g ≫ (chartSpecIso hW n).hom).appTop.hom
+  · show V.topIso.hom.hom ((g ≫ (affineSpaceOverAffineOpenIsoSpec hW n).hom).appTop.hom
         ((Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial n Γ(X, W)))).inv.hom
           (MvPolynomial.X j))) = chartEvalHom hW g (MvPolynomial.X j)
-    rw [appTop_comp_apply, chartSpecIso_appTop_X]
-    simp [chartEvalHom, chartVariableMap]
+    rw [comp_app_top_hom_apply2, chartSpecIso_appTop_X]
+    simp [chartEvalHom, pullbackCoord2]
 
 theorem chartAlgebra_ringHom_etale (hW : IsAffineOpen W) (hV : IsAffineOpen V)
     (g : V.toScheme ⟶ AffineSpace n W.toScheme) [Etale g] :

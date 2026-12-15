@@ -133,17 +133,17 @@ theorem ratio_extension_is_tangent (T : Finset ι) (polys5 : ι → MvPolynomial
         change z b * (z l / z b) - z l = 0
         rw [mul_div_cancel₀ _ hb, sub_self]
     · simp [ratioExtensionEquations, ratioVariable, ratioExtensionPoint]
-  · intro hDetAux4
-    obtain ⟨u, hu, hMAux3⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetAux4
+  · intro hDetZero
+    obtain ⟨u, hu, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetZero
     apply hu
-    have hAction4 : ∀ j,
+    have hJacobianKer : ∀ j,
         ∑ k, aeval (ratioExtensionPoint T x z) (pderiv (.inr k) (ratioExtensionEquations T polys5 indexedWittVariables z j)) * u k = 0 :=
-      fun j => by simpa [Matrix.mulVec, dotProduct] using congrFun hMAux3 j
-    have fiberSumTensor : ∀ i, u (.inl i) = 0 := by
+      fun j => by simpa [Matrix.mulVec, dotProduct] using congrFun hMulVecZero j
+    have hULeftZero : ∀ i, u (.inl i) = 0 := by
       have hw := hx.2 (fun l => if h : l ∈ T then 0 else u (.inl ⟨l, h⟩))
         (fun l hl => by simp [hl])
         (fun i hi => by
-          have h := hAction4 (.inl ⟨i, hi⟩)
+          have h := hJacobianKer (.inl ⟨i, hi⟩)
           rw [Fintype.sum_sum_type] at h
           simp only [ratioExtensionEquations, aeval_pderiv_rename_complement, pderiv_rename_ratio_eq_zero, map_zero, zero_mul,
             Finset.sum_const_zero, add_zero] at h
@@ -154,21 +154,21 @@ theorem ratio_extension_is_tangent (T : Finset ι) (polys5 : ι → MvPolynomial
       simpa [i.2] using congrFun hw i
     have hquot : ∀ b l, u (.inr (b, l, false)) = 0 := by
       intro b l
-      have h := hAction4 (.inr (b, l, false))
+      have h := hJacobianKer (.inr (b, l, false))
       rw [Fintype.sum_sum_type] at h
       by_cases hb : z b = 0
-      · simpa [ratioExtensionEquations, hb, ratioVariable, -pderiv_X, aeval_pderiv_X, fiberSumTensor] using h
-      · simpa [ratioExtensionEquations, hb, ratioVariable, -pderiv_X, aeval_pderiv_X, Derivation.leibniz, fiberSumTensor,
+      · simpa [ratioExtensionEquations, hb, ratioVariable, -pderiv_X, aeval_pderiv_X, hULeftZero] using h
+      · simpa [ratioExtensionEquations, hb, ratioVariable, -pderiv_X, aeval_pderiv_X, Derivation.leibniz, hULeftZero,
           original_variable_ne_ratio, extension_point_original_variable, hxc] using h
     have hshift : ∀ b l, u (.inr (b, l, true)) = 0 := by
       intro b l
-      have h := hAction4 (.inr (b, l, true))
+      have h := hJacobianKer (.inr (b, l, true))
       rw [Fintype.sum_sum_type] at h
-      simpa [ratioExtensionEquations, ratioVariable, -pderiv_X, aeval_pderiv_X, fiberSumTensor, hquot, Finset.sum_sub_distrib,
+      simpa [ratioExtensionEquations, ratioVariable, -pderiv_X, aeval_pderiv_X, hULeftZero, hquot, Finset.sum_sub_distrib,
         sub_mul] using h
     funext j
     rcases j with i | ⟨b, l, _ | _⟩
-    · exact fiberSumTensor i
+    · exact hULeftZero i
     · exact hquot b l
     · exact hshift b l
   · intro s j

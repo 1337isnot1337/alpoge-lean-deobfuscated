@@ -66,8 +66,8 @@ theorem fderiv_fderiv_nonpos_of_isLocalMax {f : E → ℝ} {x : E} (hf : ContDif
   set K : ℝ →L[ℝ] E := (ContinuousLinearMap.id ℝ ℝ).smulRight v
   set φ : ℝ → ℝ := fun t => f (x + K t)
   have hK0 : x + K 0 = x := by simp [K]
-  have hfNeZero2 : ContDiffAt ℝ 2 f (x + K 0) := by rw [hK0]; exact hf
-  have hφ : ContDiffAt ℝ 2 φ 0 := hfNeZero2.comp (0 : ℝ) (contDiffAt_const.add K.contDiff.contDiffAt)
+  have hContDiff : ContDiffAt ℝ 2 f (x + K 0) := by rw [hK0]; exact hf
+  have hφ : ContDiffAt ℝ 2 φ 0 := hContDiff.comp (0 : ℝ) (contDiffAt_const.add K.contDiff.contDiffAt)
   have hmax : IsLocalMax φ 0 := by
     have h' : IsLocalMax f (x + K 0) := by rw [hK0]; exact h
     exact h'.comp_continuous (g := fun t : ℝ => x + K t) (by fun_prop)
@@ -77,19 +77,19 @@ theorem fderiv_fderiv_nonpos_of_isLocalMax {f : E → ℝ} {x : E} (hf : ContDif
     show fderiv ℝ (fun t => fderiv ℝ φ t 1) 0 1 = _
     rw [fderiv_clm_apply hd (differentiableAt_const _)]
     simp only [add_apply, ContinuousLinearMap.flip_apply]
-    rw [hessian_comp_affine x K hfNeZero2 1 1, hK0]
+    rw [hessian_comp_affine x K hContDiff 1 1, hK0]
     simp [K]
   by_contra hpos
   push Not at hpos
-  have hMin2 := isLocalMin_of_deriv_deriv_pos (by rwa [e1]) hmax.deriv_eq_zero hφ.continuousAt
+  have hLocalMin := isLocalMin_of_deriv_deriv_pos (by rwa [e1]) hmax.deriv_eq_zero hφ.continuousAt
   have hconst : φ =ᶠ[𝓝 0] fun _ => φ 0 := by
-    filter_upwards [hmax, hMin2] with t h1 h2
+    filter_upwards [hmax, hLocalMin] with t h1 h2
     exact le_antisymm h1 h2
-  have hDerivative : deriv φ =ᶠ[𝓝 0] fun _ => 0 := by
+  have hDerivZero : deriv φ =ᶠ[𝓝 0] fun _ => 0 := by
     filter_upwards [hconst.eventuallyEq_nhds] with t ht
     rw [ht.deriv_eq]
     simp
-  have := hDerivative.deriv_eq
+  have := hDerivZero.deriv_eq
   rw [e1] at this
   simp at this
   linarith

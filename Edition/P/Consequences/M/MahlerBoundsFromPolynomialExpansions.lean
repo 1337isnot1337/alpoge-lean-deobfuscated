@@ -42,12 +42,12 @@ private lemma primitive_contract_mul_comp_neg_X {P : ℤ[X]} (hP : P.IsPrimitive
     rintro r ⟨q, hq⟩
     refine hP r ⟨q.comp (-X), ?_⟩
     rw [← comp_neg_X_comp_neg_X P, hq, mul_comp, C_comp]
-  have hProdBound : (expand ℤ 2 (contract 2 (P * P.comp (-X)))).IsPrimitive := by
+  have hPrimitive : (expand ℤ 2 (contract 2 (P * P.comp (-X)))).IsPrimitive := by
     rw [expand_contract_mul_comp_neg_X]
     exact hP.mul hneg
-  rw [isPrimitive_iff_isUnit_of_C_dvd] at hProdBound ⊢
+  rw [isPrimitive_iff_isUnit_of_C_dvd] at hPrimitive ⊢
   rintro r ⟨q, hq⟩
-  exact hProdBound r ⟨expand ℤ 2 q, by rw [hq, map_mul, expand_C]⟩
+  exact hPrimitive r ⟨expand ℤ 2 q, by rw [hq, map_mul, expand_C]⟩
 
 private lemma linear_prod_mul_comp_neg_X (S : Multiset ℂ) :
     (S.map fun α => X - C α).prod * (S.map fun α => X - C α).prod.comp (-X) =
@@ -162,14 +162,14 @@ private lemma list_prod_degree_mahler_bounds (l : List ℤ[X]) {K M : ℕ}
   induction l with
   | nil => simp
   | cons P l ih =>
-    obtain ⟨hIH, hStep41⟩ := ih fun Q hQ => h Q (List.mem_cons_of_mem P hQ)
-    obtain ⟨hNatDegEq, hPm⟩ := h P List.mem_cons_self
+    obtain ⟨hProdIH, hLenIH⟩ := ih fun Q hQ => h Q (List.mem_cons_of_mem P hQ)
+    obtain ⟨hProdP, hLenP⟩ := h P List.mem_cons_self
     rw [List.prod_cons, List.length_cons]
-    refine ⟨(natDegree_mul_le.trans (add_le_add hNatDegEq hIH)).trans
+    refine ⟨(natDegree_mul_le.trans (add_le_add hProdP hProdIH)).trans
       (by rw [add_mul, one_mul, add_comm]), ?_⟩
     rw [Polynomial.map_mul, mahlerMeasure_mul, add_mul, one_mul, pow_add,
       mul_comm (2 ^ (l.length * M) : ℝ)]
-    exact mul_le_mul hPm hStep41 (mahlerMeasure_nonneg _) (by positivity)
+    exact mul_le_mul hLenP hLenIH (mahlerMeasure_nonneg _) (by positivity)
 
 theorem degree_mahler_bounds_of_expand_dvd {F : ℤ[X]} (hF : F.IsPrimitive) {K C₀ : ℕ}
     (h : ∀ J : ℕ, 0 < J → ∃ ψ : ℤ[X], ψ ≠ 0 ∧ ψ.natDegree ≤ K ∧
@@ -178,11 +178,11 @@ theorem degree_mahler_bounds_of_expand_dvd {F : ℤ[X]} (hF : F.IsPrimitive) {K 
     F.natDegree ≤ K ∧ (F.map (Int.castRingHom ℂ)).mahlerMeasure ≤ 2 ^ (1 + K * K) := by
   have hinj : Function.Injective (Int.castRingHom ℚ) := (Int.castRingHom ℚ).injective_int
   have hIndexWeightEq : F.natDegree ≤ K := by
-    obtain ⟨ψ, hψ, hPsiEq5, -, hdvd⟩ := h 1 one_pos
+    obtain ⟨ψ, hψ, hPsiProp3, -, hdvd⟩ := h 1 one_pos
     rw [expand_one] at hdvd
     have := natDegree_le_of_dvd hdvd ((Polynomial.map_ne_zero_iff hinj).mpr hψ)
     rw [natDegree_map_eq_of_injective hinj, natDegree_map_eq_of_injective hinj] at this
-    exact this.trans hPsiEq5
+    exact this.trans hPsiProp3
   refine ⟨hIndexWeightEq, ?_⟩
   have hcard : Multiset.card (F.map (Int.castRingHom ℂ)).roots = F.natDegree := by
     rw [IsAlgClosed.card_roots_eq_natDegree,
@@ -193,12 +193,12 @@ theorem degree_mahler_bounds_of_expand_dvd {F : ℤ[X]} (hF : F.IsPrimitive) {K 
     rw [Ne, leadingCoeff_eq_zero, Polynomial.map_eq_zero_iff (Int.castRingHom ℂ).injective_int]
     exact hF.ne_zero
   set J := 2 ^ (F.natDegree * (K + C₀)) with hJDef2
-  have hIndexJ : 0 < J := by positivity
+  have hJPos : 0 < J := by positivity
   have htJ : F.natDegree * (K + C₀) ≤ J := Nat.lt_two_pow_self.le
-  obtain ⟨ψ, hψ, hPsiEq5, hPsiDiff, hdvd⟩ := h J hIndexJ
+  obtain ⟨ψ, hψ, hPsiProp3, hPsiSpec, hdvd⟩ := h J hJPos
   obtain ⟨P, hP, c, hc, hPc⟩ := exists_primitive_iterated_root_square hF hfac (F.natDegree * (K + C₀))
   rw [← hJDef2] at hc hPc
-  have hAux8 : (P.map (Int.castRingHom ℂ)).mahlerMeasure =
+  have hMahler : (P.map (Int.castRingHom ℂ)).mahlerMeasure =
       (F.map (Int.castRingHom ℂ)).mahlerMeasure ^ J := by
     rw [hPc, mahler_measure_scaled_linear_prod, Multiset.map_map, hc,
       mahlerMeasure_eq_leadingCoeff_mul_prod_roots, mul_pow, ← Multiset.prod_map_pow]
@@ -208,36 +208,36 @@ theorem degree_mahler_bounds_of_expand_dvd {F : ℤ[X]} (hF : F.IsPrimitive) {K 
   have hc0 : c ≠ 0 := by
     rintro rfl
     rw [norm_zero, eq_comm] at hc
-    exact ha (norm_eq_zero.mp (pow_eq_zero_iff hIndexJ.ne' |>.mp hc))
-  have hIdealDvd : P ∣ ψ ^ F.natDegree := by
+    exact ha (norm_eq_zero.mp (pow_eq_zero_iff hJPos.ne' |>.mp hc))
+  have hPDvd : P ∣ ψ ^ F.natDegree := by
     apply dvd_of_primitive_complex_map_dvd hP
     rw [hPc, (isUnit_C.mpr (Ne.isUnit hc0)).mul_left_dvd, Polynomial.map_pow, ← hcard]
     exact powered_roots_prod_dvd_of_expand_dvd hdvd
   have h3 : (F.map (Int.castRingHom ℂ)).mahlerMeasure ^ J ≤
       ((2 : ℝ) ^ (1 + F.natDegree * K)) ^ J := by
-    rw [← hAux8]
+    rw [← hMahler]
     calc (P.map (Int.castRingHom ℂ)).mahlerMeasure
         ≤ (ψ.map (Int.castRingHom ℂ)).mahlerMeasure ^ F.natDegree :=
-          mahler_measure_le_of_dvd_pow hψ hIdealDvd
+          mahler_measure_le_of_dvd_pow hψ hPDvd
       _ ≤ ((2 : ℝ) ^ (K + (K * J + C₀))) ^ F.natDegree :=
-          pow_le_pow_left₀ (mahlerMeasure_nonneg _) (mahler_measure_le_of_coeff_bound hPsiEq5 hPsiDiff) _
+          pow_le_pow_left₀ (mahlerMeasure_nonneg _) (mahler_measure_le_of_coeff_bound hPsiProp3 hPsiSpec) _
       _ = 2 ^ (F.natDegree * (K + C₀) + J * (F.natDegree * K)) := by rw [← pow_mul]; ring_nf
       _ ≤ 2 ^ (J + J * (F.natDegree * K)) := pow_le_pow_right₀ one_le_two (by omega)
       _ = ((2 : ℝ) ^ (1 + F.natDegree * K)) ^ J := by rw [← pow_mul]; ring_nf
-  refine ((pow_le_pow_iff_left₀ (mahlerMeasure_nonneg _) (by positivity) hIndexJ.ne').mp h3).trans ?_
+  refine ((pow_le_pow_iff_left₀ (mahlerMeasure_nonneg _) (by positivity) hJPos.ne').mp h3).trans ?_
   exact pow_le_pow_right₀ one_le_two (by gcongr)
 
 theorem list_prod_degree_coeff_bounds (l : List ℤ[X]) {L K M : ℕ} (hl : l.length ≤ L)
     (h : ∀ P ∈ l, P.natDegree ≤ K ∧ (P.map (Int.castRingHom ℂ)).mahlerMeasure ≤ 2 ^ M) :
     l.prod.natDegree ≤ L * K ∧ ∀ i, (l.prod.coeff i).natAbs ≤ 2 ^ (L * K + L * M) := by
   obtain ⟨hIndexWeightEq, hM⟩ := list_prod_degree_mahler_bounds l h
-  have hRankL : l.prod.natDegree ≤ L * K := hIndexWeightEq.trans (Nat.mul_le_mul_right K hl)
-  refine ⟨hRankL, fun i => ?_⟩
+  have hProdDeg : l.prod.natDegree ≤ L * K := hIndexWeightEq.trans (Nat.mul_le_mul_right K hl)
+  refine ⟨hProdDeg, fun i => ?_⟩
   have hML : (l.prod.map (Int.castRingHom ℂ)).mahlerMeasure ≤ 2 ^ (L * M) :=
     hM.trans (pow_le_pow_right₀ one_le_two (Nat.mul_le_mul_right M hl))
   have hch : ((l.prod.map (Int.castRingHom ℂ)).natDegree.choose i : ℝ) ≤ 2 ^ (L * K) := by
     rw [natDegree_map_eq_of_injective (Int.castRingHom ℂ).injective_int]
-    exact_mod_cast (Nat.choose_le_two_pow _ i).trans (Nat.pow_le_pow_right two_pos hRankL)
+    exact_mod_cast (Nat.choose_le_two_pow _ i).trans (Nat.pow_le_pow_right two_pos hProdDeg)
   have key := norm_coeff_le_choose_mul_mahlerMeasure i (l.prod.map (Int.castRingHom ℂ))
   rw [coeff_map, eq_intCast, Complex.norm_intCast] at key
   have : (|(l.prod.coeff i : ℝ)|) ≤ 2 ^ (L * K + L * M) := by

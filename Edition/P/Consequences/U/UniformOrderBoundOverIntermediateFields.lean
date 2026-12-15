@@ -38,7 +38,7 @@ theorem order_le_bound_of_fixing_subgroup {B : ℕ → ℕ} (hB : stableCyclicTo
   let W' : WeierstrassCurve F' := W.baseChange F'
   let P : GeometricPoints W →+ GeometricPoints W' :=
     mapAffinePointTo (φ : AlgebraicClosure F →+* AlgebraicClosure F') (map_base_change_algebraic_closure F' W φ)
-  have hDeltaAux : W'.Δ ≠ 0 := by
+  have hBaseChangeDeltaNeZero : W'.Δ ≠ 0 := by
     simp only [W', WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ]
     exact (map_ne_zero _).2 hΔ
   have hW' : NoComplexMultiplication W' := by
@@ -46,7 +46,7 @@ theorem order_le_bound_of_fixing_subgroup {B : ℕ → ℕ} (hB : stableCyclicTo
     intro τ L hL α hα
     rw [WeierstrassCurve.map_map] at hL
     exact hW (τ.comp (algebraMap F F')) L hL α hα
-  have hdeg : finrank ℚ F' ≤ m := by
+  have hFinrankLeM : finrank ℚ F' ≤ m := by
     rwa [Module.finrank_mul_finrank ℚ F F'] at hm
   have hact : ∀ τ, galoisAction W' τ (P T) ∈ AddSubgroup.zmultiples (P T) := by
     intro τ
@@ -72,7 +72,7 @@ theorem order_le_bound_of_fixing_subgroup {B : ℕ → ℕ} (hB : stableCyclicTo
         exact ⟨(φ.apply_symm_apply _).symm, (φ.apply_symm_apply _).symm⟩
     obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.mp (hT σ hσ)
     exact AddSubgroup.mem_zmultiples_iff.mpr ⟨k, by rw [hcomm, ← hk, map_zsmul]⟩
-  have hP := hB F' W' (P T) m hDeltaAux hW' hdeg hact
+  have hP := hB F' W' (P T) m hBaseChangeDeltaNeZero hW' hFinrankLeM hact
   rwa [addOrderOf_injective P (map_affine_point_to_injective _ _) T] at hP
 
 end ArithmeticResults.DegreeTheory

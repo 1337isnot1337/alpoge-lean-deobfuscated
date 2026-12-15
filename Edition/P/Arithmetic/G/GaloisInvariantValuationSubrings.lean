@@ -27,27 +27,27 @@ private theorem valuation_lt_iff_of_preserves (O : ValuationSubring E) (τ : E �
 
 theorem valuation_eq_of_preserves_subring [FiniteDimensional K E] (O : ValuationSubring E) (σ : E ≃ₐ[K] E)
     (hσ : ∀ x, σ x ∈ O ↔ x ∈ O) (x : E) : O.valuation (σ x) = O.valuation x := by
-  have hPowBound8 : ∀ n : ℕ, ∀ y, (σ ^ n) y ∈ O ↔ y ∈ O := by
+  have hPowMemIff : ∀ n : ℕ, ∀ y, (σ ^ n) y ∈ O ↔ y ∈ O := by
     intro n
     induction n with
     | zero => simp
     | succ n ih => intro y; rw [pow_succ, AlgEquiv.mul_apply, ih, hσ]
-  have hStep17 : ∀ n : ℕ, (σ ^ (n + 1)) x = (σ ^ n) (σ x) := fun n => by
+  have hPowSuccApply : ∀ n : ℕ, (σ ^ (n + 1)) x = (σ ^ n) (σ x) := fun n => by
     rw [pow_succ, AlgEquiv.mul_apply]
   have hper : (σ ^ orderOf σ) x = x := by rw [pow_orderOf_eq_one]; rfl
   have hpos : 0 < orderOf σ := orderOf_pos σ
   refine le_antisymm (not_lt.mp fun h => ?_) (not_lt.mp fun h => ?_)
   · have hm : StrictMono fun n : ℕ => O.valuation ((σ ^ n) x) :=
       strictMono_nat_of_lt_succ fun n => by
-      simp only [hStep17]
-      exact (valuation_lt_iff_of_preserves O _ (hPowBound8 n) _ _).mpr h
+      simp only [hPowSuccApply]
+      exact (valuation_lt_iff_of_preserves O _ (hPowMemIff n) _ _).mpr h
     have := hm hpos
     simp only [hper, pow_zero, AlgEquiv.one_apply] at this
     exact lt_irrefl _ this
   · have hm : StrictAnti fun n : ℕ => O.valuation ((σ ^ n) x) :=
       strictAnti_nat_of_succ_lt fun n => by
-      simp only [hStep17]
-      exact (valuation_lt_iff_of_preserves O _ (hPowBound8 n) _ _).mpr h
+      simp only [hPowSuccApply]
+      exact (valuation_lt_iff_of_preserves O _ (hPowMemIff n) _ _).mpr h
     have := hm hpos
     simp only [hper, pow_zero, AlgEquiv.one_apply] at this
     exact lt_irrefl _ this

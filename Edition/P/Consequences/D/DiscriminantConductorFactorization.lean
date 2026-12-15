@@ -25,21 +25,21 @@ private theorem pow_dvd_disc_iff_le_order {A B : ℤ} {p : ℕ} (hp : p.Prime) (
 private theorem dvd_b_of_dvd_a_of_dvd_disc {A B : ℤ} {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     (hA : (p : ℤ) ∣ A) (hD : (p : ℤ) ∣ discriminantForm A B) : (p : ℤ) ∣ B := by
   have hpz : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-  have hpDvdScaledBSq : (p : ℤ) ∣ 27 * B ^ 2 := by
+  have hpDvdB : (p : ℤ) ∣ 27 * B ^ 2 := by
     simpa [discriminantForm] using dvd_sub hD (dvd_mul_of_dvd_right (dvd_pow hA three_ne_zero) 4)
-  rcases hpz.dvd_or_dvd hpDvdScaledBSq with h | h
-  · have hPow27 : p ∣ 3 ^ 3 := by exact_mod_cast h
-    have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow hPow27)
+  rcases hpz.dvd_or_dvd hpDvdB with h | h
+  · have hpDvdTwentySeven : p ∣ 3 ^ 3 := by exact_mod_cast h
+    have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow hpDvdTwentySeven)
     omega
   · exact hpz.dvd_of_dvd_pow h
 
 private theorem conductor_exponent_le_disc_order {A B : ℤ} {p : ℕ} (hp : p.Prime)
     (hD : discriminantForm A B ≠ 0) : largePrimeConductorExponent p A B ≤ discriminantFactorValuation p A B := by
   unfold largePrimeConductorExponent
-  split_ifs with h5 hpAux hA
+  split_ifs with h5 hNotDvd35 hA
   · exact Nat.zero_le _
   · rw [← pow_dvd_disc_iff_le_order hp hD]
-    have hB := dvd_b_of_dvd_a_of_dvd_disc hp (not_lt.mp h5) hA hpAux
+    have hB := dvd_b_of_dvd_a_of_dvd_disc hp (not_lt.mp h5) hA hNotDvd35
     exact dvd_add (dvd_mul_of_dvd_right ((pow_dvd_pow _ (by norm_num)).trans
       (pow_dvd_pow_of_dvd hA 3)) 4) (dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd hB 2) 27)
   · rwa [← pow_dvd_disc_iff_le_order hp hD, pow_one]
@@ -49,19 +49,19 @@ private theorem conductor_product_factorization {A B : ℤ} {p : ℕ} (hp : p.Pr
     (hD : discriminantForm A B ≠ 0) :
     (conductorAwayFromTwoThree A B).factorization p = largePrimeConductorExponent p A B := by
   have hN : (discriminantForm A B).natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hD
-  have hPowBound8 (q : ℕ) : (if (q : ℤ) ∣ A then q ^ 2 else q) = q ^ (if (q : ℤ) ∣ A then 2 else 1) := by
+  have hPowIf (q : ℕ) : (if (q : ℤ) ∣ A then q ^ 2 else q) = q ^ (if (q : ℤ) ∣ A then 2 else 1) := by
     split_ifs <;> simp
   have hprime {q : ℕ} (hq : q ∈ (discriminantForm A B).natAbs.primeFactors.filter (5 ≤ ·)) : q.Prime :=
     Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hq).1
-  rw [conductorAwayFromTwoThree, Finset.prod_congr rfl fun q _ => hPowBound8 q,
+  rw [conductorAwayFromTwoThree, Finset.prod_congr rfl fun q _ => hPowIf q,
     Nat.factorization_prod fun q hq => pow_ne_zero _ (hprime hq).ne_zero, Finsupp.finsetSum_apply,
     Finset.sum_congr rfl fun q hq => by rw [(hprime hq).factorization_pow, Finsupp.single_apply],
     Finset.sum_ite_eq']
   simp only [largePrimeConductorExponent, Finset.mem_filter, Nat.mem_primeFactors, ne_eq, hN, not_false_eq_true,
     and_true, Int.natCast_dvd, hp, true_and]
   by_cases h5 : p < 5
-  · have hFiveBound : ¬ 5 ≤ p := by omega
-    simp [h5, hFiveBound]
+  · have hNotFive : ¬ 5 ≤ p := by omega
+    simp [h5, hNotFive]
   · simp [h5, not_lt.mp h5]
 
 private theorem conductor_product_dvd_disc {A B : ℤ} (hD : discriminantForm A B ≠ 0) :
@@ -98,25 +98,25 @@ private theorem local_condition_iff_quotient_pos {A B : ℤ} {p : ℕ} (hp : p.P
   have hdvd := pow_dvd_disc_iff_le_order hp hD
   have hnot : ¬ p < 5 := by omega
   simp only [IsLocalCorrectionPrime, excessDiscriminantExponent, largePrimeConductorExponent, hnot, false_or, ↓reduceIte]
-  by_cases hpAux : (p : ℤ) ∣ discriminantForm A B
+  by_cases hNotDvd35 : (p : ℤ) ∣ discriminantForm A B
   · have h1 := (hdvd 1).mp (by rwa [pow_one])
     by_cases hA : (p : ℤ) ∣ A
     · have h2 : (p : ℤ) ^ 2 ∣ discriminantForm A B := by
         have := conductor_exponent_le_disc_order hp hD
-        simp only [largePrimeConductorExponent, hnot, hpAux, hA, ↓reduceIte] at this
+        simp only [largePrimeConductorExponent, hnot, hNotDvd35, hA, ↓reduceIte] at this
         exact (hdvd 2).mpr this
-      simp only [hpAux, hA, ↓reduceIte, h2, true_and, forall_const, ← cube_dvd_disc_iff_sq_dvd_b hp h5 hA,
+      simp only [hNotDvd35, hA, ↓reduceIte, h2, true_and, forall_const, ← cube_dvd_disc_iff_sq_dvd_b hp h5 hA,
         hdvd]
       omega
-    · simp only [hpAux, hA, ↓reduceIte, IsEmpty.forall_iff, and_true, hdvd]
+    · simp only [hNotDvd35, hA, ↓reduceIte, IsEmpty.forall_iff, and_true, hdvd]
       omega
   · have h0 : discriminantFactorValuation p A B = 0 := by
       by_contra h
       have h1 := (hdvd 1).mpr (by omega)
       rw [pow_one] at h1
-      exact hpAux h1
-    simp only [hpAux, ↓reduceIte, h0]
-    exact iff_of_false (fun h => hpAux (dvd_of_mul_right_dvd (by simpa [pow_two] using h.1)))
+      exact hNotDvd35 h1
+    simp only [hNotDvd35, ↓reduceIte, h0]
+    exact iff_of_false (fun h => hNotDvd35 (dvd_of_mul_right_dvd (by simpa [pow_two] using h.1)))
       (by omega)
 
 theorem disc_conductor_factorization : DiscriminantFactorizationIdentities := by

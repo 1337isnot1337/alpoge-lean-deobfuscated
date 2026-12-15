@@ -77,8 +77,8 @@ theorem HasSubringQExpansion.mul {A : Subring ℂ} {n : ℕ} (hn : 0 < n) {f g :
     (hf : HasSubringQExpansion A n f) (hg : HasSubringQExpansion A n g) : HasSubringQExpansion A n (f * g) := by
   obtain ⟨K₁, β, hβ, hf⟩ := hf
   obtain ⟨K₂, γ, hγ, hg⟩ := hg
-  refine ⟨K₁ + K₂, fun k => ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal k, β ij.1 * γ ij.2,
-    fun k => A.sum_mem fun ij _ => A.mul_mem (hβ _) (hγ _), fun τ => ?_⟩
+  refine ⟨K₁ + K₂, fun k => ∑ idxPair7 ∈ Finset.HasAntidiagonal.antidiagonal k, β idxPair7.1 * γ idxPair7.2,
+    fun k => A.sum_mem fun idxPair7 _ => A.mul_mem (hβ _) (hγ _), fun τ => ?_⟩
   convert has_sum_q_series_mul hn hf hg τ using 1
   simp only [Pi.mul_apply, pow_add]
   ring

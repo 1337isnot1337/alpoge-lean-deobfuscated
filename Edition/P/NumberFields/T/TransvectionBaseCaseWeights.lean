@@ -369,20 +369,20 @@ theorem mapped_scaled_basis_eq_shifted (fr : WittFrameCombinationLaws ζ ξ κ) 
       value_zero_weight fr hDataZ]
     exact FiniteRankModel.isoTransfer_zero _ _
   · obtain ⟨k, hk⟩ : ∃ k, (j : ℕ) = k + 1 := ⟨(j : ℕ) - 1, by omega⟩
-    have hUpper13 : k < n := by omega
+    have hKLtN : k < n := by omega
     have hln : ∀ a : LevelVector p (j : ℕ), toFamily2 ((p : ZMod (p ^ ((j : ℕ) + 1))) • a) =
-        linearCombo a ((⟨k, hUpper13⟩ : Fin n) + 1) := by
+        linearCombo a ((⟨k, hKLtN⟩ : Fin n) + 1) := by
       intro a
       simp only [CoordinateModels.linearCombo, toFamily2]
       congr 2
       rw [show (j : ℕ) + 1 - ((k : ℕ) + 1) = 1 by omega, pow_one]
     rw [hln, shiftedWeight_of_succ _ hk]
     cases side
-    · have e := b.shiftValue () 0 ⟨k, hUpper13⟩ (by simp; omega)
+    · have e := b.shiftValue () 0 ⟨k, hKLtN⟩ (by simp; omega)
       simp only [reduce2, ZMod.val_zero, Nat.cast_zero, _root_.zero_smul, add_zero] at e
       refine e.trans ?_
       exact zeta_single fr hDataZ α _
-    · have e := b.unitValue () ⟨k, hUpper13⟩ (by simp; omega)
+    · have e := b.unitValue () ⟨k, hKLtN⟩ (by simp; omega)
       refine e.trans ?_
       exact zeta_single fr hDataZ γ _
 

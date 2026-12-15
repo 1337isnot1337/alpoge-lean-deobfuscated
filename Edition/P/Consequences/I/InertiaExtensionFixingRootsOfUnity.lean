@@ -43,30 +43,30 @@ private theorem spectral_norm_sub_roots_eq_one {M : ℕ} (hM : ‖(M : K)‖ = 1
     {ζ r : AlgebraicClosure K} (hζ : ζ ^ M = 1) (hr : r ^ M = 1) (hNonzero : r ≠ ζ) :
     spectralNorm K (AlgebraicClosure K) (ζ - r) = 1 := by
   classical
-  have hMBound : 0 < M := Nat.pos_of_ne_zero (by rintro rfl; simp at hM)
+  have hOrderPos3 : 0 < M := Nat.pos_of_ne_zero (by rintro rfl; simp at hM)
   let P : (AlgebraicClosure K)[X] := X ^ M - 1
-  have hPm : P.Monic := monic_X_pow_sub_C 1 hMBound.ne'
+  have hPMonic : P.Monic := monic_X_pow_sub_C 1 hOrderPos3.ne'
   have hmem : ∀ s, s ∈ P.roots ↔ s ^ M = 1 := by
     intro s
-    simp [P, mem_roots hPm.ne_zero, sub_eq_zero]
-  have hDerivative := (IsAlgClosed.splits P).eval_root_derivative hPm ((hmem ζ).2 hζ)
+    simp [P, mem_roots hPMonic.ne_zero, sub_eq_zero]
+  have hDerivEval := (IsAlgClosed.splits P).eval_root_derivative hPMonic ((hmem ζ).2 hζ)
   have hr' : r ∈ P.roots.erase ζ := (Multiset.mem_erase_of_ne hNonzero).2 ((hmem r).2 hr)
-  rw [← Multiset.cons_erase hr', Multiset.map_cons, Multiset.prod_cons] at hDerivative
+  rw [← Multiset.cons_erase hr', Multiset.map_cons, Multiset.prod_cons] at hDerivEval
   have hle : ∀ s : AlgebraicClosure K, s ^ M = 1 →
       spectralNorm K (AlgebraicClosure K) (ζ - s) ≤ 1 := by
     intro s hs
     have h := isNonarchimedean_spectralNorm (K := K) (L := AlgebraicClosure K) ζ (-s)
     rwa [← sub_eq_add_neg, spectralNorm_neg (Algebra.IsAlgebraic.isAlgebraic s),
-      spectral_norm_root_of_unity hMBound hζ, spectral_norm_root_of_unity hMBound hs,
+      spectral_norm_root_of_unity hOrderPos3 hζ, spectral_norm_root_of_unity hOrderPos3 hs,
       max_self] at h
-  have hN := congrArg (spectralMulAlgNorm K (AlgebraicClosure K)) hDerivative
+  have hN := congrArg (spectralMulAlgNorm K (AlgebraicClosure K)) hDerivEval
   have hlhs : spectralMulAlgNorm K (AlgebraicClosure K) (eval ζ (derivative P)) = 1 := by
     have : eval ζ (derivative P) = algebraMap K (AlgebraicClosure K) (M : K) * ζ ^ (M - 1) := by
       simp [P, derivative_X_pow]
     rw [this, map_mul, map_pow, spectralMulAlgNorm_def, spectralMulAlgNorm_def, spectralNorm_extends,
-      hM, spectral_norm_root_of_unity hMBound hζ, one_pow, one_mul]
+      hM, spectral_norm_root_of_unity hOrderPos3 hζ, one_pow, one_mul]
   rw [hlhs, map_mul, map_multiset_prod, Multiset.map_map] at hN
-  have hProdBound : (Multiset.map (spectralMulAlgNorm K (AlgebraicClosure K) ∘ fun a => ζ - a)
+  have hNormProd : (Multiset.map (spectralMulAlgNorm K (AlgebraicClosure K) ∘ fun a => ζ - a)
       ((P.roots.erase ζ).erase r)).prod ≤ 1 := by
     apply multiset_prod_le_one_of_mem_unit
     intro x hx
@@ -78,19 +78,19 @@ private theorem spectral_norm_sub_roots_eq_one {M : ℕ} (hM : ‖(M : K)‖ = 1
   rw [spectralMulAlgNorm_def] at hN
   nlinarith
 
-private theorem minpoly_eval_twisted_eq_zero_of_inertia {restrictHom2 : K ≃+* K} (hBounds2 : ∀ x, ‖x‖ ≤ 1 → ‖restrictHom2 x - x‖ < 1)
+private theorem minpoly_eval_twisted_eq_zero_of_inertia {sigmaAut : K ≃+* K} (hCloseToIdentity : ∀ x, ‖x‖ ≤ 1 → ‖sigmaAut x - x‖ < 1)
     {M : ℕ} (hM : ‖(M : K)‖ = 1) {ζ : AlgebraicClosure K} (hζ : ζ ^ M = 1) :
-    (minpoly K ζ).eval₂ ((algebraMap K (AlgebraicClosure K)).comp (restrictHom2 : K →+* K)) ζ = 0 := by
+    (minpoly K ζ).eval₂ ((algebraMap K (AlgebraicClosure K)).comp (sigmaAut : K →+* K)) ζ = 0 := by
   classical
-  have hMBound : 0 < M := Nat.pos_of_ne_zero (by rintro rfl; simp at hM)
+  have hOrderPos3 : 0 < M := Nat.pos_of_ne_zero (by rintro rfl; simp at hM)
   have hint : IsIntegral K ζ := Algebra.IsIntegral.isIntegral ζ
   have hfm : (minpoly K ζ).Monic := minpoly.monic hint
-  set g := (minpoly K ζ).map (restrictHom2 : K →+* K) with hg
+  set g := (minpoly K ζ).map (sigmaAut : K →+* K) with hg
   have hgm : g.Monic := hfm.map _
   rw [← eval₂_map, ← aeval_def]
   by_contra hNonzero
-  have hζ1 := spectral_norm_root_of_unity hMBound hζ
-  have hCoeffBound : ∀ i, ‖(minpoly K ζ).coeff i‖ ≤ 1 := (spectralValue_le_one_iff hfm).1 hζ1.le
+  have hζ1 := spectral_norm_root_of_unity hOrderPos3 hζ
+  have hCoeffLe : ∀ i, ‖(minpoly K ζ).coeff i‖ ≤ 1 := (spectralValue_le_one_iff hfm).1 hζ1.le
   have hlt : spectralNorm K (AlgebraicClosure K) (aeval ζ g) < 1 := by
     have h0 : aeval ζ g = aeval ζ (g - minpoly K ζ) := by rw [map_sub, minpoly.aeval, sub_zero]
     rw [h0, aeval_eq_sum_range]
@@ -100,13 +100,13 @@ private theorem minpoly_eval_twisted_eq_zero_of_inertia {restrictHom2 : K ≃+* 
     rw [Algebra.smul_def, ← spectralMulAlgNorm_def, map_mul, map_pow, spectralMulAlgNorm_def,
       spectralMulAlgNorm_def, spectralNorm_extends, hζ1, one_pow, mul_one, coeff_sub, hg,
       coeff_map]
-    exact hBounds2 _ (hCoeffBound i)
+    exact hCloseToIdentity _ (hCoeffLe i)
   have hdvd : g ∣ X ^ M - 1 := by
     have h : minpoly K ζ ∣ X ^ M - 1 := minpoly.dvd K ζ (by simp [hζ])
-    simpa [hg] using Polynomial.map_dvd (restrictHom2 : K →+* K) h
+    simpa [hg] using Polynomial.map_dvd (sigmaAut : K →+* K) h
   have hsplit : (g.map (algebraMap K (AlgebraicClosure K))).Splits := IsAlgClosed.splits _
   rw [hsplit.aeval_eq_prod_aroots_of_monic hgm] at hlt hNonzero
-  have hBase4 : spectralNorm K (AlgebraicClosure K) ((g.aroots (AlgebraicClosure K)).map
+  have hRootsNorm : spectralNorm K (AlgebraicClosure K) ((g.aroots (AlgebraicClosure K)).map
       (fun a => ζ - a)).prod = 1 := by
     rw [← spectralMulAlgNorm_def, map_multiset_prod, Multiset.map_map]
     apply Multiset.prod_eq_one
@@ -118,10 +118,10 @@ private theorem minpoly_eval_twisted_eq_zero_of_inertia {restrictHom2 : K ≃+* 
       have := congrArg (aeval r) hh
       simp only [map_sub, map_pow, aeval_X, map_one, map_mul, hr0, zero_mul] at this
       exact sub_eq_zero.1 this
-    have hrNeZero : r ≠ ζ := by
+    have hrNe : r ≠ ζ := by
       rintro rfl
       exact hNonzero (Multiset.prod_eq_zero (Multiset.mem_map.2 ⟨r, hr, sub_self r⟩))
-    exact spectral_norm_sub_roots_eq_one hM hζ hrM hrNeZero
+    exact spectral_norm_sub_roots_eq_one hM hζ hrM hrNe
   linarith
 
 omit [CompleteSpace K] [IsUltrametricDist K] in
@@ -164,44 +164,44 @@ private theorem mem_adjoin_single_root_of_unity {R : Subfield K} {y : AlgebraicC
     obtain ⟨ζ, e, l₁, l₂⟩ := merge M₁ M₂ ζ₁ ζ₂ h₁ h₂ e₁ e₂
     exact ⟨M₁ * M₂, ζ, by rw [Nat.cast_mul, norm_mul, h₁, h₂, one_mul], e, mul_mem (l₁ m₁) (l₂ m₂)⟩
 
-private theorem fixed_of_mem_adjoin_roots_of_unity {restrictHom2 : K ≃+* K}
-    (hBounds2 : ∀ x, ‖x‖ ≤ 1 → ‖restrictHom2 x - x‖ < 1) {F : Subfield K} (hF : ∀ c ∈ F, restrictHom2 c = c) {x : K}
+private theorem fixed_of_mem_adjoin_roots_of_unity {sigmaAut : K ≃+* K}
+    (hCloseToIdentity : ∀ x, ‖x‖ ≤ 1 → ‖sigmaAut x - x‖ < 1) {F : Subfield K} (hF : ∀ c ∈ F, sigmaAut c = c) {x : K}
     (hx : algebraMap K (AlgebraicClosure K) x ∈
       Algebra.adjoin F {ζ : AlgebraicClosure K | ∃ m : ℕ, ‖(m : K)‖ = 1 ∧ ζ ^ m = 1}) :
-    restrictHom2 x = x := by
+    sigmaAut x = x := by
   obtain ⟨M, ζ, hM, hζ, hy⟩ := mem_adjoin_single_root_of_unity hx
   rw [Algebra.adjoin_singleton_eq_range_aeval, AlgHom.mem_range] at hy
   obtain ⟨g, hg⟩ := hy
-  set profileSeq := g.map (algebraMap F K) with hKAux6
-  have hEvalZero29 : aeval ζ profileSeq = algebraMap K (AlgebraicClosure K) x := by
+  set mappedLift := g.map (algebraMap F K) with hKAux6
+  have hAevalEq : aeval ζ mappedLift = algebraMap K (AlgebraicClosure K) x := by
     rw [hKAux6, aeval_map_algebraMap, hg]
-  have hfix : profileSeq.map (restrictHom2 : K →+* K) = profileSeq := by
+  have hfix : mappedLift.map (sigmaAut : K →+* K) = mappedLift := by
     rw [hKAux6, Polynomial.map_map]
     congr 1
     ext c
     exact hF c c.2
-  have hAuxBound6 : AdjoinRoot.mk (minpoly K ζ) (C x) = AdjoinRoot.mk (minpoly K ζ) profileSeq := by
+  have hMkEq : AdjoinRoot.mk (minpoly K ζ) (C x) = AdjoinRoot.mk (minpoly K ζ) mappedLift := by
     rw [AdjoinRoot.mk_eq_mk]
     apply minpoly.dvd
-    rw [map_sub, aeval_C, hEvalZero29, sub_self]
-  have h := congrArg (AdjoinRoot.lift ((algebraMap K (AlgebraicClosure K)).comp (restrictHom2 : K →+* K)) ζ
-    (minpoly_eval_twisted_eq_zero_of_inertia hBounds2 hM hζ)) hAuxBound6
-  rw [AdjoinRoot.lift_mk, AdjoinRoot.lift_mk, eval₂_C, ← eval₂_map, hfix, ← aeval_def, hEvalZero29,
+    rw [map_sub, aeval_C, hAevalEq, sub_self]
+  have h := congrArg (AdjoinRoot.lift ((algebraMap K (AlgebraicClosure K)).comp (sigmaAut : K →+* K)) ζ
+    (minpoly_eval_twisted_eq_zero_of_inertia hCloseToIdentity hM hζ)) hMkEq
+  rw [AdjoinRoot.lift_mk, AdjoinRoot.lift_mk, eval₂_C, ← eval₂_map, hfix, ← aeval_def, hAevalEq,
     RingHom.comp_apply] at h
   exact (algebraMap K (AlgebraicClosure K)).injective (by simpa using h)
 
 end Helpers
 
 theorem exists_extension_fixing_unit_roots {K : Type} [NontriviallyNormedField K] [CompleteSpace K]
-    [IsUltrametricDist K] {restrictHom2 : K ≃+* K} (hiso : ∀ x, ‖restrictHom2 x‖ = ‖x‖)
-    (hBounds2 : ∀ x, ‖x‖ ≤ 1 → ‖restrictHom2 x - x‖ < 1) {n : ℕ} (hn : 0 < n) (hper : ∀ x, (⇑restrictHom2)^[n] x = x) :
+    [IsUltrametricDist K] {sigmaAut : K ≃+* K} (hiso : ∀ x, ‖sigmaAut x‖ = ‖x‖)
+    (hCloseToIdentity : ∀ x, ‖x‖ ≤ 1 → ‖sigmaAut x - x‖ < 1) {n : ℕ} (hn : 0 < n) (hper : ∀ x, (⇑sigmaAut)^[n] x = x) :
     ∃ σ' : AlgebraicClosure K ≃+* AlgebraicClosure K,
-      (∀ x, σ' (algebraMap K (AlgebraicClosure K) x) = algebraMap K (AlgebraicClosure K) (restrictHom2 x)) ∧
+      (∀ x, σ' (algebraMap K (AlgebraicClosure K) x) = algebraMap K (AlgebraicClosure K) (sigmaAut x)) ∧
       ∀ (m : ℕ) (ζ : AlgebraicClosure K), ‖(m : K)‖ = 1 → ζ ^ m = 1 → σ' ζ = ζ := by
   classical
-  let G : Subgroup (K ≃+* K) := Subgroup.zpowers restrictHom2
-  have hPowBound8 : restrictHom2 ^ n = 1 := by
-    have h : ∀ k x, (restrictHom2 ^ k) x = (⇑restrictHom2)^[k] x := by
+  let G : Subgroup (K ≃+* K) := Subgroup.zpowers sigmaAut
+  have hPowOne : sigmaAut ^ n = 1 := by
+    have h : ∀ k x, (sigmaAut ^ k) x = (⇑sigmaAut)^[k] x := by
       intro k
       induction k with
       | zero => intro x; rfl
@@ -212,29 +212,29 @@ theorem exists_extension_fixing_unit_roots {K : Type} [NontriviallyNormedField K
     ext x
     rw [h, hper]
     rfl
-  have : Finite G := finite_zpowers.2 (isOfFinOrder_iff_pow_eq_one.2 ⟨n, hn, hPowBound8⟩)
+  have : Finite G := finite_zpowers.2 (isOfFinOrder_iff_pow_eq_one.2 ⟨n, hn, hPowOne⟩)
   let F : Subfield K := FixedPoints.subfield G K
-  have hF : ∀ c ∈ F, restrictHom2 c = c := fun c hc => hc ⟨restrictHom2, Subgroup.mem_zpowers restrictHom2⟩
+  have hF : ∀ c ∈ F, sigmaAut c = c := fun c hc => hc ⟨sigmaAut, Subgroup.mem_zpowers sigmaAut⟩
   obtain ⟨α, hα⟩ := Field.exists_primitive_element F K
   let S : Set (AlgebraicClosure K) := {ζ | ∃ m : ℕ, ‖(m : K)‖ = 1 ∧ ζ ^ m = 1}
-  have hSetSpec5 : ∀ ζ ∈ S, IsAlgebraic F ζ := by
+  have hAlg : ∀ ζ ∈ S, IsAlgebraic F ζ := by
     rintro ζ ⟨m, hm, hζ⟩
     have hm0 : 0 < m := Nat.pos_of_ne_zero (by rintro rfl; simp at hm)
     exact (IsIntegral.of_pow hm0 (by rw [hζ]; exact isIntegral_one)).isAlgebraic
   let U : IntermediateField F (AlgebraicClosure K) := IntermediateField.adjoin F S
   have hU : ∀ y, y ∈ U → y ∈ Algebra.adjoin F S := by
     intro y hy
-    rw [← IntermediateField.adjoin_toSubalgebra_of_isAlgebraic hSetSpec5]
+    rw [← IntermediateField.adjoin_toSubalgebra_of_isAlgebraic hAlg]
     exact hy
   have : Algebra.IsAlgebraic F (AlgebraicClosure K) := Algebra.IsAlgebraic.trans F K _
   have : Algebra.IsAlgebraic U (AlgebraicClosure K) := Algebra.IsAlgebraic.tower_top (K := F) (L := U)
   have : Normal U (AlgebraicClosure K) := ⟨fun x => IsAlgClosed.splits _⟩
   set a := algebraMap K (AlgebraicClosure K) α with ha
-  have haIntegral : IsIntegral U a := Algebra.IsIntegral.isIntegral a
-  have hq : aeval (algebraMap K (AlgebraicClosure K) (restrictHom2 α)) (minpoly U a) = 0 := by
-    have hqm : (minpoly U a).Monic := minpoly.monic haIntegral
-    have hpSpec : ((minpoly F α).map (algebraMap F K)).Splits := Normal.splits inferInstance α
-    have hPolyNe4 : ((minpoly F α).map (algebraMap F K)).map (algebraMap K (AlgebraicClosure K)) ≠ 0 :=
+  have hIntegral : IsIntegral U a := Algebra.IsIntegral.isIntegral a
+  have hq : aeval (algebraMap K (AlgebraicClosure K) (sigmaAut α)) (minpoly U a) = 0 := by
+    have hqm : (minpoly U a).Monic := minpoly.monic hIntegral
+    have hSplits : ((minpoly F α).map (algebraMap F K)).Splits := Normal.splits inferInstance α
+    have hMapNe : ((minpoly F α).map (algebraMap F K)).map (algebraMap K (AlgebraicClosure K)) ≠ 0 :=
       Polynomial.map_ne_zero (Polynomial.map_ne_zero (minpoly.ne_zero (Algebra.IsIntegral.isIntegral α)))
     have hdvd : (minpoly U a).map (algebraMap U (AlgebraicClosure K)) ∣
         ((minpoly F α).map (algebraMap F K)).map (algebraMap K (AlgebraicClosure K)) := by
@@ -246,43 +246,43 @@ theorem exists_extension_fixing_unit_roots {K : Type} [NontriviallyNormedField K
     have hlift : (minpoly U a).map (algebraMap U (AlgebraicClosure K)) ∈
         Polynomial.lifts (algebraMap K (AlgebraicClosure K)) := by
       refine (IsAlgClosed.splits _).mem_lift_of_roots_mem_range (hqm.map _) _ fun r hr => ?_
-      have hr' := Multiset.mem_of_le (Polynomial.roots.le_of_dvd hPolyNe4 hdvd) hr
-      rw [hpSpec.roots_map] at hr'
+      have hr' := Multiset.mem_of_le (Polynomial.roots.le_of_dvd hMapNe hdvd) hr
+      rw [hSplits.roots_map] at hr'
       obtain ⟨s, -, rfl⟩ := Multiset.mem_map.1 hr'
       exact ⟨s, rfl⟩
-    obtain ⟨hConstantMem, hQAux3⟩ := hlift
-    rw [Polynomial.coe_mapRingHom] at hQAux3
-    have hfix : hConstantMem.map (restrictHom2 : K →+* K) = hConstantMem := by
+    obtain ⟨liftPoly, hLiftEq⟩ := hlift
+    rw [Polynomial.coe_mapRingHom] at hLiftEq
+    have hfix : liftPoly.map (sigmaAut : K →+* K) = liftPoly := by
       ext i
       rw [coeff_map]
-      apply fixed_of_mem_adjoin_roots_of_unity hBounds2 hF
-      have h : algebraMap K (AlgebraicClosure K) (hConstantMem.coeff i) =
+      apply fixed_of_mem_adjoin_roots_of_unity hCloseToIdentity hF
+      have h : algebraMap K (AlgebraicClosure K) (liftPoly.coeff i) =
           algebraMap U (AlgebraicClosure K) ((minpoly U a).coeff i) := by
-        rw [← coeff_map, hQAux3, coeff_map]
+        rw [← coeff_map, hLiftEq, coeff_map]
       rw [h]
       exact hU _ ((minpoly U a).coeff i).2
-    have h1 : eval α hConstantMem = 0 := by
+    have h1 : eval α liftPoly = 0 := by
       apply (algebraMap K (AlgebraicClosure K)).injective
-      rw [map_zero, ← eval₂_at_apply, ← eval_map, hQAux3, eval_map_algebraMap, ← ha, minpoly.aeval]
-    have h2 : eval (restrictHom2 α) hConstantMem = 0 := by
+      rw [map_zero, ← eval₂_at_apply, ← eval_map, hLiftEq, eval_map_algebraMap, ← ha, minpoly.aeval]
+    have h2 : eval (sigmaAut α) liftPoly = 0 := by
       rw [← hfix, eval_map]
-      change eval₂ (restrictHom2 : K →+* K) ((restrictHom2 : K →+* K) α) hConstantMem = 0
+      change eval₂ (sigmaAut : K →+* K) ((sigmaAut : K →+* K) α) liftPoly = 0
       rw [eval₂_at_apply, h1, map_zero]
-    rw [← eval_map_algebraMap, ← hQAux3, eval_map, eval₂_at_apply, h2, map_zero]
-  let φ : U⟮a⟯ →ₐ[U] AlgebraicClosure K := (IntermediateField.algHomAdjoinIntegralEquiv U haIntegral).symm
-    ⟨_, mem_aroots.2 ⟨minpoly.ne_zero haIntegral, hq⟩⟩
+    rw [← eval_map_algebraMap, ← hLiftEq, eval_map, eval₂_at_apply, h2, map_zero]
+  let φ : U⟮a⟯ →ₐ[U] AlgebraicClosure K := (IntermediateField.algHomAdjoinIntegralEquiv U hIntegral).symm
+    ⟨_, mem_aroots.2 ⟨minpoly.ne_zero hIntegral, hq⟩⟩
   let χ : AlgebraicClosure K →ₐ[U] AlgebraicClosure K := φ.liftNormal (AlgebraicClosure K)
   have hbij : Function.Bijective χ := Algebra.IsAlgebraic.algHom_bijective χ
   refine ⟨RingEquiv.ofBijective χ hbij, fun x => ?_, fun m ζ hm hζ => ?_⟩
-  · let g : G := ⟨restrictHom2, Subgroup.mem_zpowers restrictHom2⟩
+  · let g : G := ⟨sigmaAut, Subgroup.mem_zpowers sigmaAut⟩
     have heq : (χ.restrictScalars F).comp (IsScalarTower.toAlgHom F K (AlgebraicClosure K)) =
         (IsScalarTower.toAlgHom F K (AlgebraicClosure K)).comp
           (MulSemiringAction.toAlgHom F K g) := by
       refine AlgHom.ext_of_adjoin_eq_top (s := {α})
         (Algebra.adjoin_eq_top_of_primitive_element (Algebra.IsAlgebraic.isAlgebraic α) hα) ?_
       rintro y rfl
-      have hgen := IntermediateField.algHomAdjoinIntegralEquiv_symm_apply_gen U haIntegral
-        ⟨_, mem_aroots.2 ⟨minpoly.ne_zero haIntegral, hq⟩⟩
+      have hgen := IntermediateField.algHomAdjoinIntegralEquiv_symm_apply_gen U hIntegral
+        ⟨_, mem_aroots.2 ⟨minpoly.ne_zero hIntegral, hq⟩⟩
       have hc := AlgHom.liftNormal_commutes φ (AlgebraicClosure K) (IntermediateField.AdjoinSimple.gen U a)
       rw [IntermediateField.AdjoinSimple.algebraMap_gen] at hc
       simp only [AlgHom.comp_apply, AlgHom.restrictScalars_apply, IsScalarTower.coe_toAlgHom',

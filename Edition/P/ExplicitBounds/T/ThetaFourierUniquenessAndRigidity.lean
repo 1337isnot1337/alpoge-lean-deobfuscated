@@ -37,7 +37,7 @@ theorem period_laws_of_translation_sign {e : (n → ℤ) × (n → ℤ) → ℤ}
     (h : ∀ l, twisted_translate k (integerToRealPair l) F = (-1 : ℂ) ^ e l • F) : ThetaPeriodLaws k F := by
   have l1 (m : n → ℤ) : integerToRealPair (0, m) = (0, intVectorReal m) := by
     ext i <;> simp [integerToRealPair, intVectorReal]
-  have routing_lower_bound (m : n → ℤ) : integerToRealPair (m, 0) = (intVectorReal m, 0) := by
+  have hMapPair (m : n → ℤ) : integerToRealPair (m, 0) = (intVectorReal m, 0) := by
     ext i <;> simp [integerToRealPair, intVectorReal]
   refine ⟨fun a x m => ?_, fun x m => ?_⟩
   · have := congrFun (h (0, m)) (a, x)
@@ -47,7 +47,7 @@ theorem period_laws_of_translation_sign {e : (n → ℤ) × (n → ℤ) → ℤ}
     rw [← this, ← mul_assoc, ← exp_pi_i_add, dotProduct_comm]
     simp [exp_pi_i_zero]
   · have := congrFun (h (m, 0)) (0, x)
-    rw [he _ (by simp), zpow_zero, one_smul, twisted_translate, routing_lower_bound, symplecticPairing3] at this
+    rw [he _ (by simp), zpow_zero, one_smul, twisted_translate, hMapPair, symplecticPairing3] at this
     simp only [zero_dotProduct, sub_zero, complex_cast_real_dot_product, real_vector_cast_int,
       Prod.mk_add_mk, add_zero, zero_add] at this
     rw [← this, ← mul_assoc, ← exp_pi_i_add]
@@ -89,16 +89,16 @@ theorem twisted_fourier_coeff_shift (h : IsPeriodMatrix Ω) (hF : IsThetaForm Ω
 theorem eq_zero_of_residue_coeffs_zero {k : ℕ} (hk : k ≠ 0) (h : IsPeriodMatrix Ω)
     (hF : IsThetaForm Ω k F) (hi : ThetaPeriodLaws k F)
     (h0 : ∀ r : n → Fin k, twistedFourierCoeff k F 0 (fun i => r i) = 0) : F = 0 := by
-  have hK6 : (0 : ℤ) < k := by omega
+  have hkPos : (0 : ℤ) < k := by omega
   have h1 (l : n → ℤ) : twistedFourierCoeff k F 0 l = 0 := by
     let r : n → Fin k := fun i => ⟨(l i % k).toNat, by
-      have := Int.emod_lt_of_pos (l i) hK6
-      have := Int.emod_nonneg (l i) hK6.ne'
+      have := Int.emod_lt_of_pos (l i) hkPos
+      have := Int.emod_nonneg (l i) hkPos.ne'
       omega⟩
     have e : intVectorComplex l = intVectorComplex (fun i => r i) + (k : ℂ) • intVectorComplex fun i =>
       l i / k := funext fun i => by
       have h2 : l i = (r i : ℕ) + k * (l i / k) := by
-        simp only [r, Int.toNat_of_nonneg (Int.emod_nonneg (l i) hK6.ne'), Int.emod_add_mul_ediv]
+        simp only [r, Int.toNat_of_nonneg (Int.emod_nonneg (l i) hkPos.ne'), Int.emod_add_mul_ediv]
       simp only [intVectorComplex, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       exact_mod_cast h2
     have := twisted_fourier_coeff_shift h hF hi (intVectorReal fun i => l i / k) fun i => r i
@@ -159,7 +159,7 @@ theorem theta_zero_fourier_coeff (h : IsPeriodMatrix Ω) (a : n → ℝ) :
   have n1 (l : n → ℤ) (x : n → ℝ) : ‖expPiI (2 * (intVectorComplex l ⬝ᵥ complexifyVector x))‖ = 1 := by
     rw [← real_vector_cast_int, ← complex_cast_real_dot_product, expPiI, norm_exp]
     simp
-  have hFirstBound4 (l : n → ℤ) : ‖expPiI (intVectorComplex l ⬝ᵥ Ω *ᵥ intVectorComplex l)‖ =
+  have hNormEq (l : n → ℤ) : ‖expPiI (intVectorComplex l ⬝ᵥ Ω *ᵥ intVectorComplex l)‖ =
       Real.exp (-(Real.pi * (intVectorReal l ⬝ᵥ Ω.map im *ᵥ intVectorReal l))) := by
     rw [expPiI, norm_exp]
     simp [intVectorComplex, intVectorReal, dotProduct, mulVec]
@@ -171,7 +171,7 @@ theorem theta_zero_fourier_coeff (h : IsPeriodMatrix Ω) (a : n → ℝ) :
       n → ℤ, expPiI (intVectorComplex l ⬝ᵥ (Ω *ᵥ intVectorComplex l + 2 • complexifyVector x)) = 1
     simp only [e]
     rw [← integral_tsum_of_summable_integral_norm (fun l => integrableOn_unit_cube (by fun_prop)) (by
-      simpa [n1, hFirstBound4, measureReal_def, volume_unit_box_zero] using summable_lattice_gaussian2 h.2)]
+      simpa [n1, hNormEq, measureReal_def, volume_unit_box_zero] using summable_lattice_gaussian2 h.2)]
     simp only [integral_const_mul, integral_unit_cube_character]
     rw [tsum_eq_single 0 fun l hl => by simp [hl]]
     simp [z, exp_pi_i_zero]
@@ -197,12 +197,12 @@ theorem IsPeriodMatrix.card_independent_theta_le (h : IsPeriodMatrix Ω) {k : �
     (hF : ∀ i, IsThetaForm Ω k (F i))
     (hl : ∀ i l, twisted_translate k (integerToRealPair l) (F i) = (-1 : ℂ) ^ (k * (l.1 ⬝ᵥ l.2)) • F i)
     (hi : LinearIndependent ℂ F) : Fintype.card α ≤ k ^ Fintype.card n := by
-  have one_le_I_two := fun i => period_laws_of_translation_sign (k := k) (e := fun l =>
+  have hTerm := fun i => period_laws_of_translation_sign (k := k) (e := fun l =>
     k * (l.1 ⬝ᵥ l.2)) (fun l e => by simp [e]) (hl i)
   have : LinearIndependent ℂ fun i (r : n → Fin k) => twistedFourierCoeff k (F i) 0 fun j => r j :=
     Fintype.linearIndependent_iff.2 fun g hg => Fintype.linearIndependent_iff.1 hi g
       (eq_zero_of_residue_coeffs_zero hk h (theta_form_sum_smul hF g)
-        (ThetaPeriodLaws.sum_smul3 one_le_I_two g) fun r => by
+        (ThetaPeriodLaws.sum_smul3 hTerm g) fun r => by
         rw [twisted_fourier_coeff_sum_smul fun i => (hF i).continuous2]
         simpa using congrFun hg r)
   simpa using this.fintype_card_le_finrank
@@ -240,21 +240,21 @@ theorem period_deriv_zero_of_theta_scaling {U : Set ℂ} (hU : IsOpen U) {W : �
       (U ×ˢ Set.univ) := differentiableOn_pi.2 fun i => by
     simp only [Pi.add_apply, mulVec, dotProduct]
     exact (DifferentiableOn.fun_sum fun j _ => (w i j).fun_mul (by fun_prop)).fun_add (by fun_prop)
-  have hAnalytic2 : AnalyticOnNhd ℂ Φ (U ×ˢ Set.univ) :=
+  have hAnalytic : AnalyticOnNhd ℂ Φ (U ×ˢ Set.univ) :=
     (analytic_on_nhd_of_differentiable_on o (differentiable_exp_pi_i.comp_differentiableOn
       (DifferentiableOn.fun_sum fun j _ => DifferentiableOn.fun_mul (by fun_prop)
         (differentiableOn_pi.1 hDiff j)))).mul (analytic_theta_series o w hDiff fun z hz => h _ hz.1)
   have e1 : (fun a : RealCoordinatePair n => fderiv ℂ Φ (τ, complexifyVector a.1, complexifyVector a.2) (1,
     0)) = fun a => c * theta7 (W τ) a :=
-    Continuous.ext_on dense_torsion_pairs ((continuousOn_first_partial hAnalytic2).comp_continuous
+    Continuous.ext_on dense_torsion_pairs ((continuousOn_first_partial hAnalytic).comp_continuous
       (f := fun a : RealCoordinatePair n => (τ, complexifyVector a.1, complexifyVector a.2)) (by
         fun_prop) fun _ => ⟨hτ, trivial⟩)
       (continuous_const.mul (h τ hτ).theta_is_theta_form.continuous2)
-      fun a ha => (hasDerivAt_first_variable2 hAnalytic2 hτ (complexifyVector a.1,
+      fun a ha => (hasDerivAt_first_variable2 hAnalytic hτ (complexifyVector a.1,
         complexifyVector a.2)).deriv.symm.trans (k a ha)
   let D : Matrix n n ℂ := of fun i j => deriv (fun u => W u i j) τ
   have e2 (a : n → ℝ) : Real.pi * I * (complexifyVector a ⬝ᵥ D *ᵥ complexifyVector a) = c := by
-    have d1 := hasDerivAt_weighted_cube_integral2 hU hAnalytic2 (p := fun x => (complexifyVector a, complexifyVector x))
+    have d1 := hasDerivAt_weighted_cube_integral2 hU hAnalytic (p := fun x => (complexifyVector a, complexifyVector x))
       (by fun_prop)
       (w := fun x =>
         expPiI (-((1 : ℝ) * (complexifyVector a ⬝ᵥ complexifyVector x) + 2 *

@@ -55,12 +55,12 @@ private theorem remainder_monomial_mul_aeval [DecidableEq β] (ν : β → Polyn
     rw [Finsupp.add_apply, Finsupp.single_eq_of_ne (Finset.ne_of_mem_erase hb'), add_zero]
 
 theorem eq_zero_of_mem_ideal_of_degree_lt : reducedRemainderZero := by
-  intro K β _ _ ν r hr hdeg
+  intro K β _ _ ν r hr hNu
   classical
-  have hν : ∀ b, ν b ≠ 0 := fun b h => by simpa [h] using hdeg b
+  have hν : ∀ b, ν b ≠ 0 := fun b h => by simpa [h] using hNu b
   have hmonic : ∀ b, (monicNormalization (ν b)).Monic :=
     fun b => Polynomial.monic_mul_leadingCoeff_inv (hν b)
-  have hVanish2 : ∀ b g, multivariateRemainder ν (g * Polynomial.aeval (X b) (ν b)) = 0 := by
+  have hEvalMulZero : ∀ b g, multivariateRemainder ν (g * Polynomial.aeval (X b) (ν b)) = 0 := by
     intro b g
     induction g using MvPolynomial.induction_on' with
     | monomial α c =>
@@ -79,7 +79,7 @@ theorem eq_zero_of_mem_ideal_of_degree_lt : reducedRemainderZero := by
       have hlt : (Polynomial.X ^ α b : Polynomial K).degree < (monicNormalization (ν b)).degree := by
         rw [monicNormalization, Polynomial.degree_mul_leadingCoeff_inv _ (hν b),
           Polynomial.degree_X_pow, Polynomial.degree_eq_natDegree (hν b), Nat.cast_lt]
-        exact (monomial_le_degreeOf b hα).trans_lt (hdeg b)
+        exact (monomial_le_degreeOf b hα).trans_lt (hNu b)
       rw [coordinateRemainder, LinearMap.comp_apply, Polynomial.modByMonicHom_apply,
         (Polynomial.modByMonic_eq_self_iff (hmonic b)).2 hlt, AlgHom.toLinearMap_apply, map_pow,
         Polynomial.aeval_X]
@@ -87,6 +87,6 @@ theorem eq_zero_of_mem_ideal_of_degree_lt : reducedRemainderZero := by
     rw [monomial_eq, Finsupp.prod_fintype _ _ fun _ => pow_zero _, smul_eq_C_mul]
   obtain ⟨c, hc⟩ := Ideal.mem_span_range_iff_exists_fun.1 hr
   rw [← hfix, ← hc, map_sum]
-  exact Finset.sum_eq_zero fun b _ => hVanish2 b (c b)
+  exact Finset.sum_eq_zero fun b _ => hEvalMulZero b (c b)
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.Vojta

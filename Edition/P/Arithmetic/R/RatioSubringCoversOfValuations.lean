@@ -29,9 +29,9 @@ theorem additive_identities {ι : Type} [Fintype ι] (s : ι → Finset K) : ∃
   have v0 : ∀ i (a : v i), (a : K) ≠ 0 := fun i a => (Finset.mem_erase.1 a.2).1
   let e := Fintype.equivFin (ι × ∀ i, v i)
   let ρ : (∀ i, v i) → K := fun μ => ∏ i, (μ i : K)
-  have hrZeroCond : ∀ μ, ρ μ ≠ 0 := fun μ => Finset.prod_ne_zero_iff.2 fun i _ => v0 i _
+  have hRhoNe : ∀ μ, ρ μ ≠ 0 := fun μ => Finset.prod_ne_zero_iff.2 fun i _ => v0 i _
   refine ⟨_, fun j => ρ (e.symm j).2, Finset.univ.filter fun j => ((e.symm j).2 (e.symm j).1 : K) = 1,
-    fun j => (e.symm j).1, fun i => ⟨e (i, fun i => ⟨1, v1 i⟩), ?_, by simp⟩, fun j => hrZeroCond _, fun j hj a ha => ?_,
+    fun j => (e.symm j).1, fun i => ⟨e (i, fun i => ⟨1, v1 i⟩), ?_, by simp⟩, fun j => hRhoNe _, fun j hj a ha => ?_,
     fun W i hq hs => ?_⟩
   · rw [Finset.mem_filter, e.symm_apply_apply]; exact ⟨Finset.mem_univ _, rfl⟩
   · obtain ⟨⟨i, μ⟩, rfl⟩ := e.surjective j
@@ -39,8 +39,8 @@ theorem additive_identities {ι : Type} [Fintype ι] (s : ι → Finset K) : ∃
     simp only [e.symm_apply_apply] at ha
     rcases eq_or_ne a 0 with rfl | a0
     · exact zero_mem _
-    have mollify : a ∈ v i := Finset.mem_erase.2 ⟨a0, Finset.mem_insert_of_mem ha⟩
-    have := ratio_mem_ratioSubring (fun j => ρ (e.symm j).2) (e (i, Function.update μ i ⟨a, mollify⟩)) (e (i, μ))
+    have haMem : a ∈ v i := Finset.mem_erase.2 ⟨a0, Finset.mem_insert_of_mem ha⟩
+    have := ratio_mem_ratioSubring (fun j => ρ (e.symm j).2) (e (i, Function.update μ i ⟨a, haMem⟩)) (e (i, μ))
     simp only [e.symm_apply_apply] at this
     convert this using 1
     simp only [ρ]
@@ -156,22 +156,22 @@ theorem tensor_cone_of_compactness (h : HypValuationCompactness) : RationalCover
     exact m b⟩
   let t : κ → Finset K := fun j => s (τ j) ∪ Finset.univ.biUnion fun j' => insert (r j' / r j)
     ((g (τ j) (τ j')).image fun a => r j' / r j * a)
-  obtain ⟨N, ρ, J, σ, a1, a2, a3, hMulLeftLe⟩ := additive_identities t
+  obtain ⟨N, ρ, J, σ, a1, a2, a3, hFinal⟩ := additive_identities t
   refine ⟨N, ρ, fun j => r (σ j), J, fun j => τ (σ j), fun i => ?_,
     fun j hj => ⟨a2 j, h2 _, fun y hy => a3 j hj (Finset.mem_union_left _ hy)⟩, fun W hq => ?_,
     fun j hj j' _ => ⟨a3 j hj ?_, fun a => ⟨fun b => r (σ j') / r (σ j) * c _ _ a b, fun b => a3 j hj ?_, ?_⟩⟩⟩
   · obtain ⟨k, rfl⟩ := h1 i
     obtain ⟨j, hj, rfl⟩ := a1 k
     exact ⟨j, hj, rfl⟩
-  · obtain ⟨j, b1, b2⟩ := h3 W hq
-    refine hMulLeftLe W j hq fun y hy => ?_
+  · obtain ⟨j, hjMem, hjProp⟩ := h3 W hq
+    refine hFinal W j hq fun y hy => ?_
     rcases Finset.mem_union.1 hy with hy | hy
-    · exact b1 hy
+    · exact hjMem hy
     obtain ⟨j', -, hy⟩ := Finset.mem_biUnion.1 hy
     rcases Finset.mem_insert.1 hy with rfl | hy
-    · exact (b2 j').1
+    · exact (hjProp j').1
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 hy
-    exact (b2 j').2 a ha
+    exact (hjProp j').2 a ha
   · exact Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨σ j', Finset.mem_univ _, Finset.mem_insert_self _ _⟩)
   · exact Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨σ j', Finset.mem_univ _, Finset.mem_insert_of_mem
       (Finset.mem_image_of_mem _ (Finset.mem_image.2 ⟨(a, b), Finset.mem_univ _, rfl⟩))⟩)

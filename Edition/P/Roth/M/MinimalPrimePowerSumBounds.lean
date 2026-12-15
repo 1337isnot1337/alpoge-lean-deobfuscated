@@ -81,8 +81,8 @@ private lemma minimal_zero_sum_reduced_bound {A : ℕ → ℕ} (hA : ZeroSumRadi
       exact Finset.sum_congr rfl fun t _ => (hyb t).symm
     exact (mul_eq_zero.mp h).resolve_left hg
   have hPartialSumNe : ∀ J : Finset (Fin (m + 1)), J.Nonempty → J ≠ univ → ∑ t ∈ J, b t ≠ 0 := by
-    intro J hIndexJ hJPow h0
-    apply hsub J hIndexJ hJPow
+    intro J hIndexJ hJNe9 h0
+    apply hsub J hIndexJ hJNe9
     rw [Finset.sum_congr rfl fun t _ => hyb t, ← Finset.mul_sum, h0, mul_zero]
   have key := hA m b hSumZero hgcd hPartialSumNe
   refine ⟨g, b, hyb, fun t => ?_⟩
@@ -123,12 +123,12 @@ theorem minimal_sum_exponent_bound (A : ℕ → ℕ) : PrimeExponentBoundsOfHeig
       rw [← hISum, ← Finset.sum_coe_sort I]
       exact Equiv.sum_comp σ (fun x : I => c x * (p x : ℤ) ^ e x))
     (by
-      intro J hIndexJ hJPow
+      intro J hIndexJ hJNe9
       rw [show ∑ t ∈ J, c (f t) * (p (f t) : ℤ) ^ e (f t) =
           ∑ x ∈ J.map ⟨f, hinj⟩, c x * (p x : ℤ) ^ e x by rw [Finset.sum_map]; rfl]
       refine hISpec _ ?_ (hIndexJ.map)
       rw [Finset.ssubset_iff_subset_ne]
-      refine ⟨fun x hx => ?_, fun hMem => hJPow ?_⟩
+      refine ⟨fun x hx => ?_, fun hMem => hJNe9 ?_⟩
       · obtain ⟨t, -, rfl⟩ := Finset.mem_map.mp hx
         exact (σ t).2
       · rw [Finset.eq_univ_iff_forall]

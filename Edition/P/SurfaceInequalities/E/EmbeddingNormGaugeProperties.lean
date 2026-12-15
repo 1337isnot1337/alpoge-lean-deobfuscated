@@ -110,7 +110,7 @@ theorem countable_fibres_vanishing_combination (k : CurveFoundationInputs) (hK :
     by_cases h : aeval t b = 0
     · exact ⟨0, 1, by simp, by simp [e, h]⟩
     · exact ⟨a, b, h, by rw [e, div_mul_cancel₀ _ h]⟩
-  choose a b prodB hab using fun j => h1 (Algebra.trace E⟮t⟯ K (s j * u⁻¹))
+  choose a b hDenNe17 hab using fun j => h1 (Algebra.trace E⟮t⟯ K (s j * u⁻¹))
   have h2 : ∀ j, aeval t (a j * ∏ i ∈ Finset.univ.erase j, b i) =
       Algebra.trace E⟮t⟯ K (s j * u⁻¹) * ∏ i, aeval t (b i) := fun j => by
     rw [map_mul, hab, map_prod, mul_assoc, Finset.mul_prod_erase _ (fun i => aeval t (b i)) (Finset.mem_univ j)]
@@ -126,25 +126,25 @@ theorem countable_fibres_vanishing_combination (k : CurveFoundationInputs) (hK :
     have h4 := congrArg (aeval t) h3
     simp only [map_sum, map_smul, hp, map_zero, ← smul_mul_assoc, ← Finset.sum_mul] at h4
     have h5 : ∑ j, l (c j) • Algebra.trace E⟮t⟯ K (s j * u⁻¹) = 0 := Subtype.ext (by
-      simpa using (mul_eq_zero.1 h4).resolve_right (Finset.prod_ne_zero_iff.2 fun i _ => prodB i))
+      simpa using (mul_eq_zero.1 h4).resolve_right (Finset.prod_ne_zero_iff.2 fun i _ => hDenNe17 i))
     simp only [← LinearMap.map_smul_of_tower, ← map_sum, ← smul_mul_assoc, ← Finset.sum_mul] at h5
     rw [← hu, mul_inv_cancel₀ u0, ← map_one (algebraMap E⟮t⟯ K), Algebra.trace_algebraMap] at h5
     simp [finrank_pos.ne'] at h5
   have : Countable E := (finBasis ℚ E).equivFun.injective.countable
   refine ((Algebraic.countable E ℂ).union (finite_setOfPred_isRoot P0).countable).mono fun T hT => ?_
   refine or_iff_not_imp_left.2 fun h => ?_
-  obtain ⟨ψ, chart_first_theta_coord, chart_second_theta_coord⟩ := k.embed E K E ℂ (.id E) t T ht inferInstance h
+  obtain ⟨ψ, hPsiEmb, hPsiSpec⟩ := k.embed E K E ℂ (.id E) t T ht inferInstance h
   let _ := (ψ.comp (algebraMap E⟮t⟯ K)).toAlgebra
-  have h6 : ∀ j, ((p j).map σ).eval T = (∑ χ : K →ₐ[E⟮t⟯] ℂ, χ (s j * u⁻¹)) * ψ (∏ i, aeval t (b i)) := fun j => by
-    rw [← trace_eq_sum_embeddings, eval_map, ← chart_second_theta_coord, ← show ψ.comp (algebraMap E K) = σ from chart_first_theta_coord, ← hom_eval₂,
+  have hEvalP : ∀ j, ((p j).map σ).eval T = (∑ χ : K →ₐ[E⟮t⟯] ℂ, χ (s j * u⁻¹)) * ψ (∏ i, aeval t (b i)) := fun j => by
+    rw [← trace_eq_sum_embeddings, eval_map, ← hPsiSpec, ← show ψ.comp (algebraMap E K) = σ from hPsiEmb, ← hom_eval₂,
       ← aeval_def, hp, map_mul]
     rfl
-  simp only [Set.mem_ofPred_eq, IsRoot, eval_finsetSum, eval_mul, eval_C, h6, ← mul_assoc, ← Finset.sum_mul,
+  simp only [Set.mem_ofPred_eq, IsRoot, eval_finsetSum, eval_mul, eval_C, hEvalP, ← mul_assoc, ← Finset.sum_mul,
     Finset.mul_sum, map_mul]
   rw [Finset.sum_comm, Finset.sum_eq_zero fun χ _ => ?_, zero_mul]
   rw [← Finset.sum_mul]
   exact mul_eq_zero_of_left (hT ⟨χ.toRingHom, RingHom.ext fun x => (χ.commutes (algebraMap E _ x)).trans
-    (RingHom.congr_fun chart_first_theta_coord x)⟩ ((χ.commutes (AdjoinSimple.gen E t)).trans chart_second_theta_coord)) _
+    (RingHom.congr_fun hPsiEmb x)⟩ ((χ.commutes (AdjoinSimple.gen E t)).trans hPsiSpec)) _
 
 end PeriodGaugeProperties
 open PeriodGaugeProperties
@@ -164,7 +164,7 @@ theorem PeriodGaugeProperties : EstimatesOfSchemeInputs := by
     rw [enorm_eq_nnnorm (∑ j, c j * χ.1.1 (s j)), ← nnnorm_star (∑ j, c j * χ.1.1 (s j)), star_sum]
     simp only [star_mul']
     rfl
-  have hMeetEq : ∀ c : Fin n → ℂ, Measurable fun T => ∑' χ : {χ : embeddingsOver K σ // χ.1 t = T},
+  have hMeas : ∀ c : Fin n → ℂ, Measurable fun T => ∑' χ : {χ : embeddingsOver K σ // χ.1 t = T},
       ‖∑ j, c j * χ.1.1 (s j)‖ₑ ^ (2 / m : ℝ) := fun c =>
     measurable_tsum_embedding_fibre k hK ht s (Φ := fun z => ‖∑ j, c j * z j‖ₑ ^ (2 / m : ℝ)) (by fun_prop)
   have hMeasurableSum : ∀ j, Measurable fun T => ∑' χ : {χ : embeddingsOver K σ // χ.1 t = T}, ‖χ.1.1 (s j)‖ₑ ^ (2 / m : ℝ) := fun j =>
@@ -176,7 +176,7 @@ theorem PeriodGaugeProperties : EstimatesOfSchemeInputs := by
     rw [ENNReal.coe_mul, hI]
     unfold embeddingNormIntegral embeddingMass
     rw [← lintegral_finsetSum _ fun j _ => hMeasurableSum j, ← lintegral_const_mul' _ _ ENNReal.coe_ne_top,
-      ← lintegral_const_mul' _ _ ENNReal.coe_ne_top, ← lintegral_add_left ((hMeetEq c).const_mul _)]
+      ← lintegral_const_mul' _ _ ENNReal.coe_ne_top, ← lintegral_add_left ((hMeas c).const_mul _)]
     refine lintegral_mono fun T => ?_
     rw [← Summable.tsum_finsetSum fun _ _ => ENNReal.summable, ← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left,
       ← ENNReal.tsum_add]
@@ -191,10 +191,10 @@ theorem PeriodGaugeProperties : EstimatesOfSchemeInputs := by
   refine ⟨fun c => (key 1 one_pos 0 c).trans_lt ?_, continuous_of_weighted_rpow_bound hp key, fun c hc => pos_iff_ne_zero.2 fun e => ?_,
     fun a c => ?_⟩
   · simp [embeddingNormIntegral, hp, -ENNReal.coe_mul]
-  · obtain ⟨T, h1, h2⟩ := (((lintegral_eq_zero_iff (hMeetEq c)).1 e).and ((countable_fibres_vanishing_combination k hK ht hs hc (σ := σ)).ae_notMem _)).exists
+  · obtain ⟨T, h1, h2⟩ := (((lintegral_eq_zero_iff (hMeas c)).1 e).and ((countable_fibres_vanishing_combination k hK ht hs hc (σ := σ)).ae_notMem _)).exists
     exact h2 fun χ h => by simpa [hp, hp.not_gt] using ENNReal.tsum_eq_zero.1 h1 ⟨χ, h⟩
   · unfold embeddingNormIntegral
-    rw [← lintegral_const_mul _ (hMeetEq c)]
+    rw [← lintegral_const_mul _ (hMeas c)]
     simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum, enorm_mul, ENNReal.mul_rpow_of_nonneg _ _ hp.le,
       ENNReal.tsum_mul_left]
 

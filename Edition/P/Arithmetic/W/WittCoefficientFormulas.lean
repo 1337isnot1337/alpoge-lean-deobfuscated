@@ -55,10 +55,10 @@ theorem mul_witt_determinant_eq_sub_expansion [CharP S p] (u v L m : WittVector 
         m.coeff 0 ^ p * (u * L ^ (e + 1) - v * m ^ (e + 1)).coeff 1 +
         m.coeff 0 ^ p * (L.coeff 0 ^ p) ^ (e + 1) * u.coeff 1 - (m.coeff 0 ^ p) ^ (e + 2) * v.coeff 1 +
         m.coeff 0 ^ p * aeval ![u.coeff 0 * L.coeff 0 ^ (e + 1), -(v.coeff 0 * m.coeff 0 ^ (e + 1))] (teichmullerSumCoeffOne p) := by
-  have hPowBound8 : ∀ (z : S) (k : ℕ), (z ^ k) ^ p = (z ^ p) ^ k := fun z k => by rw [← pow_mul, ← pow_mul, mul_comm]
+  have hPowComm : ∀ (z : S) (k : ℕ), (z ^ k) ^ p = (z ^ p) ^ k := fun z k => by rw [← pow_mul, ← pow_mul, mul_comm]
   rw [sub_coeff_one hs hp, mul_coeff_one2 hs hp, mul_coeff_one2 hs hp, pow_succ_coeff_one hs hp, pow_succ_coeff_one hs hp]
   simp only [sub_coeff_zero, mul_coeff_zero2, pow_coeff_zero]
-  rw [sub_pow_char, mul_pow, mul_pow, hPowBound8, hPowBound8]
+  rw [sub_pow_char, mul_pow, mul_pow, hPowComm, hPowComm]
   simp only [wittDeterminant]
   ring
 

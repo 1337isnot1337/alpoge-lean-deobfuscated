@@ -66,7 +66,7 @@ theorem substitute_last_jacobian_det (f : Fin n → MvPolynomial (Fin (n + 1)) A
   classical
   set M := (substituteLast q).toRingHom.mapMatrix
     (Matrix.of fun i j => pderiv j (Fin.cons (α := fun _ => _) p (graphRelations f q) i)) with hM
-  have hDetAux4 : substituteLast q (jacobianDet2 (graphRelations f q) p) = M.det := by
+  have hDetEq : substituteLast q (jacobianDet2 (graphRelations f q) p) = M.det := by
     rw [jacobianDet2, hM, ← RingHom.map_det]; rfl
   have hl : Fin.natAdd (n + 1) (0 : Fin 1) = Fin.last (n + 1) := rfl
   have hc : ∀ i : Fin (n + 1), Fin.castAdd 1 i = i.castSucc := fun _ => rfl
@@ -85,13 +85,13 @@ theorem substitute_last_jacobian_det (f : Fin n → MvPolynomial (Fin (n + 1)) A
     simp only [hM, RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, hlast, map_sub,
       pderiv_X_self, pderiv_last_rename_castSucc]
     simp
-  rw [hDetAux4, ← Matrix.det_submatrix_equiv_self finSumFinEquiv M,
+  rw [hDetEq, ← Matrix.det_submatrix_equiv_self finSumFinEquiv M,
     ← Matrix.fromBlocks_toBlocks (M.submatrix finSumFinEquiv finSumFinEquiv)]
-  have hPowTwentyTwo : (M.submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₂ = 1 := by
+  have hBlock22 : (M.submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₂ = 1 := by
     refine Matrix.ext fun a b => ?_
     fin_cases a; fin_cases b
     simpa [Matrix.toBlocks₂₂, hl] using hD
-  rw [hPowTwentyTwo, Matrix.det_fromBlocks_one₂₂, jacobianDet2]
+  rw [hBlock22, Matrix.det_fromBlocks_one₂₂, jacobianDet2]
   congr 1
   refine Matrix.ext fun i j => ?_
   simp only [Matrix.sub_apply, Matrix.mul_apply, Matrix.toBlocks₁₁, Matrix.toBlocks₁₂,
@@ -172,11 +172,11 @@ end JacobianDerivationStableUnderSnoc
 theorem jacobian_presentation_snoc : DerivationSpanStep := by
   intro _ A B _ _ _ δ n x b hx
   obtain ⟨P, hPx, hP⟩ := hx
-  have hVal2 : (JacobianDerivationStableUnderSnoc.extend2 P b).val = Fin.snoc (α := fun _ => B) P.val b := rfl
+  have hSnocVal : (JacobianDerivationStableUnderSnoc.extend2 P b).val = Fin.snoc (α := fun _ => B) P.val b := rfl
   have hrel : (JacobianDerivationStableUnderSnoc.extend2 P b).relation =
       JacobianDerivationStableUnderSnoc.graphRelations P.relation (P.σ b) := rfl
-  refine ⟨JacobianDerivationStableUnderSnoc.extend2 P b, by rw [hVal2, hPx], fun p => ?_⟩
-  rw [hVal2, hrel, JacobianDerivationStableUnderSnoc.aeval_snoc_eq_aeval_substitute_last P.val b _ (P.aeval_val_σ b), AlgHom.comp_apply,
+  refine ⟨JacobianDerivationStableUnderSnoc.extend2 P b, by rw [hSnocVal, hPx], fun p => ?_⟩
+  rw [hSnocVal, hrel, JacobianDerivationStableUnderSnoc.aeval_snoc_eq_aeval_substitute_last P.val b _ (P.aeval_val_σ b), AlgHom.comp_apply,
     AlgHom.comp_apply, JacobianDerivationStableUnderSnoc.substitute_last_jacobian_det, hP]
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

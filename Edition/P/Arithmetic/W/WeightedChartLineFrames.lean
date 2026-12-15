@@ -24,13 +24,13 @@ abbrev ExtendedGridPoint (g d : ℕ) : Type := Fin 3 → Fin (gridDimension g d)
 
 def Datum3.HasReducedChartPair {g d : ℕ} (X : Datum3 g d) (e : Fin (gridDimension g d) → X.K) {l : HeightOneSpectrum (𝓞 X.F)}
     (r : GoodReductionWithPrimitiveCoord X.K X.closure2 X.L l) (la la' : ExtendedGridPoint g d) : Prop :=
-  ∃ (e' : Fin (gridDimension g d) → r.functionField3) (G G' : r.derivationConstants[X][Y]),
+  ∃ (e' : Fin (gridDimension g d) → r.functionField3) (G G' : r.ResidueField7[X][Y]),
     (∀ a, e' a = r.reduction.residueMap8 (algebraMap X.K X.L (e a / derivativeWrt X.F X.x r.coord ^ 4))) ∧
-    IsSeparatingPlaneChart (((4 : ℕ) : ℤ) • differentialDivisor r.derivationConstants (r.reduction.residueMap8 (algebraMap X.K X.L r.coord)))
+    IsSeparatingPlaneChart (((4 : ℕ) : ℤ) • differentialDivisor r.ResidueField7 (r.reduction.residueMap8 (algebraMap X.K X.L r.coord)))
       (evalLinearTriple e' la) G ∧
-    IsSeparatingPlaneChart (((4 : ℕ) : ℤ) • differentialDivisor r.derivationConstants (r.reduction.residueMap8 (algebraMap X.K X.L r.coord)))
+    IsSeparatingPlaneChart (((4 : ℕ) : ℤ) • differentialDivisor r.ResidueField7 (r.reduction.residueMap8 (algebraMap X.K X.L r.coord)))
       (evalLinearTriple e' la') G' ∧
-    ∀ P : Place2 r.derivationConstants r.functionField3,
+    ∀ P : Place2 r.ResidueField7 r.functionField3,
       (P.1 (chartX (evalLinearTriple e' la)) ≤ 1 ∧ P.1 (aeval (chartX (evalLinearTriple e' la)) (derivativeResultant2 (8 * g - 8) G)) = 1) ∨
         IsRegularChartAt (chartX (evalLinearTriple e' la')) (chartY (evalLinearTriple e' la')) G' P
 
@@ -51,7 +51,7 @@ structure ChartFrameData (la : s.σ.Γ → ExtendedGridPoint s.σ.g d) (X : Datu
   branch : ∀ t : X.L, t = algebraMap X.K X.L (aeval (chartX (evalLinearTriple e (la s.σ.baseChart))) π) →
     ∀ P : Place2 X.closure2 X.L, P.1 (algebraMap X.K X.L (chartX (evalLinearTriple e (la s.σ.baseChart)))) ≤ 1 →
       (∀ i, P.ev t ≠ algebraMap X.F X.closure2 (a i)) → P.ord2 (t - algebraMap X.closure2 X.L (P.ev t)) = 1
-  agreeOn : ∀ l (hl : l ∉ X.S), X.HasReducedChartPair e (X.place l hl) (la (pair l).1) (la (pair l).2)
+  goodReduction4 : ∀ l (hl : l ∉ X.S), X.HasReducedChartPair e (X.place l hl) (la (pair l).1) (la (pair l).2)
 
 private theorem Datum3.differential_change_mul_reverse {g d : ℕ} (X : Datum3 g d) {T : X.K} (hT : Transcendental X.F T) :
     derivativeWrt X.F T X.x * derivativeWrt X.F X.x T = 1 := by
@@ -190,9 +190,9 @@ def selectedLineFrames (hT : ChartTreeHypotheses) : FrameSystem X.F X.K s.LineIn
   parameterData v := selectedBranchLines (C.infinitePlaceQuadruples v)
   cellNonempty l := by
     split_ifs
-    · obtain ⟨v, hWitness⟩ := exists_admissible_marked_set (C.finite_place_shift_chain hT l ⟨0, by have := C.two_le; omega⟩)
+    · obtain ⟨v, hvSpec⟩ := exists_admissible_marked_set (C.finite_place_shift_chain hT l ⟨0, by have := C.two_le; omega⟩)
         (by rw [Finset.card_univ, Fintype.card_fin]; exact C.two_le)
-      exact ⟨_, v, hWitness, rfl⟩
+      exact ⟨_, v, hvSpec, rfl⟩
     · exact Set.singleton_nonempty _
   vertNonempty v := by
     obtain ⟨w, hw⟩ := exists_admissible_marked_set (C.infinite_place_shift_chain hT v ⟨0, by have := C.two_le; omega⟩)

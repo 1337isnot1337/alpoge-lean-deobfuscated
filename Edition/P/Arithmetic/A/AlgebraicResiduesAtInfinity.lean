@@ -62,32 +62,32 @@ theorem algebraic_residue_at_infinity : AlgebraicResidueAtInfinity := by
   have hinj := generic_fiber_aeval_aeval_injective f hd x ρ hxE hρ
   let j : E →+* Ω := IsFractionRing.lift (g := (aevalAeval (R := ℚ) x ρ).toRingHom) hinj
   have hj : ∀ g, j (ι g) = aevalAeval x ρ g := fun g => IsFractionRing.lift_algebraMap _ _
-  have hjSpec : ∀ c ∈ ℚ⟮ι f⟯, j c = algebraMap E Ω c :=
+  have hJOnBaseField : ∀ c ∈ ℚ⟮ι f⟯, j c = algebraMap E Ω c :=
     ring_hom_eq_on_adjoin_singleton f j (algebraMap E Ω) (by rw [hj, hρ])
-  have hjAux4 : j (ι (C X)) = x := by rw [hj, aevalAeval_X]
-  have hApprox : IsGenericPlaceAtInfinity f (O.comap j) := by
+  have hJXEqX : j (ι (C X)) = x := by rw [hj, aevalAeval_X]
+  have hComapGenericAtInfinity : IsGenericPlaceAtInfinity f (O.comap j) := by
     refine ⟨fun c hc => ?_, ?_⟩
-    · rw [ValuationSubring.mem_comap, hjSpec c hc]; exact hE c
-    · rw [ValuationSubring.mem_comap, hjAux4]; exact hx
+    · rw [ValuationSubring.mem_comap, hJOnBaseField c hc]; exact hE c
+    · rw [ValuationSubring.mem_comap, hJXEqX]; exact hx
   have hw : aevalAeval x ρ φ / x ∈ O := by
-    have := hφ _ hApprox
-    rwa [ValuationSubring.mem_comap, map_div₀, hj, hjAux4] at this
-  obtain ⟨R, hRBound, hR⟩ := exists_relation_inv_x_phi_div_x f φ hm hd
-  let isAction_right : E →ₐ[ℚ⟮ι f⟯] Ω := { j with commutes' := fun c => hjSpec c c.2 }
-  have hRAux10 : aevalAeval x⁻¹ (aevalAeval x ρ φ / x) R = 0 := by
-    have := congrArg isAction_right hR
-    have h1 : isAction_right (ι (C X))⁻¹ = x⁻¹ := by
+    have := hφ _ hComapGenericAtInfinity
+    rwa [ValuationSubring.mem_comap, map_div₀, hj, hJXEqX] at this
+  obtain ⟨R, hRNeZero, hR⟩ := exists_relation_inv_x_phi_div_x f φ hm hd
+  let baseAlgHom : E →ₐ[ℚ⟮ι f⟯] Ω := { j with commutes' := fun c => hJOnBaseField c c.2 }
+  have hEvalRZero : aevalAeval x⁻¹ (aevalAeval x ρ φ / x) R = 0 := by
+    have := congrArg baseAlgHom hR
+    have h1 : baseAlgHom (ι (C X))⁻¹ = x⁻¹ := by
       change j _ = _
-      rw [map_inv₀, hjAux4]
-    have h2 : isAction_right (ι φ / ι (C X)) = aevalAeval x ρ φ / x := by
+      rw [map_inv₀, hJXEqX]
+    have h2 : baseAlgHom (ι φ / ι (C X)) = aevalAeval x ρ φ / x := by
       change j _ = _
-      rw [map_div₀, hj, hjAux4]
+      rw [map_div₀, hj, hJXEqX]
     rwa [map_zero, map_aeval_aeval4, h1, h2] at this
   have hx1 : 1 < O.valuation x := by
     rw [← not_le, ValuationSubring.valuation_le_one_iff]; exact hx
   have hx0 : x ≠ 0 := fun h => hx (h ▸ O.zero_mem)
-  obtain ⟨R', hR', hRNonneg2⟩ := exists_relation_not_dvd_C_X R hRBound x⁻¹ _ (inv_ne_zero hx0) hRAux10
+  obtain ⟨R', hR', hEvalReducedZero⟩ := exists_relation_not_dvd_C_X R hRNeZero x⁻¹ _ (inv_ne_zero hx0) hEvalRZero
   have ht : O.valuation x⁻¹ < 1 := by rw [map_inv₀]; exact inv_lt_one_of_one_lt₀ hx1
-  exact exists_algebraic_residue_of_root (K := ℚ⟮ι f⟯) O (fun c => hE c) x⁻¹ _ ht hw R' hR' hRNonneg2
+  exact exists_algebraic_residue_of_root (K := ℚ⟮ι f⟯) O (fun c => hE c) x⁻¹ _ ht hw R' hR' hEvalReducedZero
 
 end ArithmeticCore.Deduction2.RationalValues2

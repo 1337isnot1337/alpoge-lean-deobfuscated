@@ -13,8 +13,8 @@ namespace ArithmeticResults
 open StatementData
 
 theorem combine_growth_and_countability : ReductionCasesImplyTraceBounds := by
-  intro hGrowth9 hCountable W p hp
+  intro hMain hSide W p hp
   have : Fact p.Prime := ⟨hp⟩
-  exact ⟨fun h => (hGrowth9 W p h).1, fun h => (hCountable W p h).1⟩
+  exact ⟨fun h => (hMain W p h).1, fun h => (hSide W p h).1⟩
 
 end ArithmeticResults

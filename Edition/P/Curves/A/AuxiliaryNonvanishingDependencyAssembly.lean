@@ -76,11 +76,11 @@ structure CurveArithmeticPrerequisites : Prop extends ExtendedFieldInputs where
   derive' : ChartDerivationReduction
   hPairingAux2 : RegularDifferentialReduction
   hPairingInput : GenusLeResidueGenus
-  hDerived : ReductionPreservesGenus
+  cancelsOnSteps2 : ReductionPreservesGenus
   hFieldInput4 : FinitePlaceValuationMembership
   hSubspaceInput : GoodReductionCriterion2
   hArithmeticAux2 : SmoothClosuresOfGoodReduction
-  exists_specialization_subalgebra : orthogonalCore
+  cocycle2 : orthogonalCore
   sections' : RegularFunctionsAndAffineCenters
   hAtlasInput2 : LocalAffinePresentation
   hAtlasExistenceReduction : ExistsEtaleAtlas
@@ -166,18 +166,18 @@ theorem AuxiliaryParameterEstimates.before (s : AuxiliaryParameterEstimates) (f 
   have derive' := s.linearInput hNormalize4 hVanishing6 hEstimates3 hGenerated11 hFiniteness2
   have hPairingAux2 := s.basisInput2 hBaseInput9 derive'
   have hPairingInput := s.pairingInput hExtension12 hArithmeticData2 hGenerated11 dimension' derive' hPairingAux2
-  have hDerived := s.orthogonalityInput hExtension12 hArithmeticData2 hNormBound27 hDegreeAux13 hDegreeLe7 dimension' hCurveAux4
+  have cancelsOnSteps2 := s.orthogonalityInput hExtension12 hArithmeticData2 hNormBound27 hDegreeAux13 hDegreeLe7 dimension' hCurveAux4
     hDimensionAux2 hFiniteEstimate2 hPairingInput
   have hFieldInput4 := s.projectionInput
-  have hSubspaceInput := s.subspaceInput hArithmeticData2 hClosure17 hFiniteness2 hDerived hFieldInput4
+  have hSubspaceInput := s.subspaceInput hArithmeticData2 hClosure17 hFiniteness2 cancelsOnSteps2 hFieldInput4
   have hArithmeticAux2 := s.coreInput e hGeneratorData2 hArithmeticData2 hHeightAux18
-  have exists_specialization_subalgebra := s.orthogonalCore2
+  have cocycle2 := s.orthogonalCore2
   have sections' := s.chartInput2
   have hAtlasInput2 := s.jacobianChart
-  have hAtlasExistenceReduction := s.atlasExistenceReduction exists_specialization_subalgebra sections' hAtlasInput2
+  have hAtlasExistenceReduction := s.atlasExistenceReduction cocycle2 sections' hAtlasInput2
   have hChartInput2 := s.atlasInput
   have hChartReduction := s.chartReduction hChartInput2
-  have hKernelInput := s.kernelInput hNormalize4 hExtrapolation hExtrapolationInput exists_specialization_subalgebra sections' hAtlasInput2
+  have hKernelInput := s.kernelInput hNormalize4 hExtrapolation hExtrapolationInput cocycle2 sections' hAtlasInput2
   have hScalarAux2 := s.penultimateReduction
   have hSections7 := s.kernelReduction hKernelInput
   have hKernelAux2 := s.mapReduction hNormalize4 hLocalData9 sections' hKernelInput
@@ -204,7 +204,7 @@ theorem AuxiliaryParameterEstimates.before (s : AuxiliaryParameterEstimates) (f 
     hExtrapolation, hVanishing6, hNonvanishing6, bounded', hNonvanishingBound, hGenerate, hGenerated11, hClosure17, hFiniteness2,
     hConclusion8, hBaseInput9, hFiniteAux3, hCurveInput4, match', hCurveMatch, hGenerationAux, hDegreeTheory, hCompanionBound, dimension',
     hCurveAux4, hDimensionAux2, hSpaceEq, hDifferentialAux, hModulusInput, hDifferentialInput, hDifferentialEstimate,
-    hFiniteEstimate2, derive', hPairingAux2, hPairingInput, hDerived, hFieldInput4, hSubspaceInput, hArithmeticAux2, exists_specialization_subalgebra,
+    hFiniteEstimate2, derive', hPairingAux2, hPairingInput, cancelsOnSteps2, hFieldInput4, hSubspaceInput, hArithmeticAux2, cocycle2,
     sections', hAtlasInput2, hAtlasExistenceReduction, hChartInput2, hChartReduction, hKernelInput, hScalarAux2, hSections7,
     hKernelAux2, exists_embedding_extension, hEquivInput, hMatrixData, hGlobalMatrixApproximationBound, hApproximationInput, hGlobalInput4, hLocalBound19, hGlobalBound,
     hGroupInput, hEquivAux4, words', hSectionAux3, hModelInput6, hComparisonInput5, hLocalModel6, hModelAux7⟩

@@ -112,19 +112,19 @@ theorem prod_fin_getElem_eq_prod {M : Type*} [CommMonoid M] (l : List M) (n : �
 theorem exists_complex_root_factorization (f : ℤ[X]) :
     ∃ α : Fin f.natDegree → ℂ, IsRootFactorization f α := by
   have hinj : Function.Injective (algebraMap ℤ ℂ) := (algebraMap ℤ ℂ).injective_int
-  have hdeg : (f.map (algebraMap ℤ ℂ)).natDegree = f.natDegree :=
+  have hNatDegMap : (f.map (algebraMap ℤ ℂ)).natDegree = f.natDegree :=
     natDegree_map_eq_of_injective hinj f
   have hcard : (f.map (algebraMap ℤ ℂ)).roots.card = (f.map (algebraMap ℤ ℂ)).natDegree :=
     IsAlgClosed.card_roots_eq_natDegree
   have hlen : ((f.map (algebraMap ℤ ℂ)).roots.toList.map fun a => X - C a).length =
       f.natDegree := by
-    rw [List.length_map, Multiset.length_toList, hcard, hdeg]
+    rw [List.length_map, Multiset.length_toList, hcard, hNatDegMap]
   refine ⟨fun i => (f.map (algebraMap ℤ ℂ)).roots.toList[(i : ℕ)]'(by
-    rw [Multiset.length_toList, hcard, hdeg]; exact i.2), ?_⟩
+    rw [Multiset.length_toList, hcard, hNatDegMap]; exact i.2), ?_⟩
   unfold IsRootFactorization
-  have hProdBound := prod_fin_getElem_eq_prod _ _ hlen
-  simp only [List.getElem_map] at hProdBound
-  rw [hProdBound, ← Multiset.prod_coe, ← Multiset.map_coe, Multiset.coe_toList,
+  have hGetElem := prod_fin_getElem_eq_prod _ _ hlen
+  simp only [List.getElem_map] at hGetElem
+  rw [hGetElem, ← Multiset.prod_coe, ← Multiset.map_coe, Multiset.coe_toList,
     ← leadingCoeff_map_of_injective hinj]
   exact (C_leadingCoeff_mul_prod_multiset_X_sub_C hcard).symm
 
@@ -144,14 +144,14 @@ theorem norm_root_le_mahlerMeasure (f : ℤ[X]) (hf : f ≠ 0) (z : ℂ) (hz : z
   have hlc : (1 : ℝ) ≤ |(f.leadingCoeff : ℝ)| := by
     have := Int.one_le_abs (leadingCoeff_ne_zero.mpr hf)
     rw [← Int.cast_abs]; exact_mod_cast this
-  have hRest : (1 : ℝ) ≤ ∏ j ∈ Finset.univ.erase i, max 1 ‖α j‖ :=
+  have hOneLeProd : (1 : ℝ) ≤ ∏ j ∈ Finset.univ.erase i, max 1 ‖α j‖ :=
     Finset.one_le_prod₀ fun j _ => le_max_left _ _
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), hi]
   have hm : ‖α i‖ ≤ max 1 ‖α i‖ := le_max_right _ _
   have h0 : (0 : ℝ) ≤ max 1 ‖α i‖ := le_trans zero_le_one (le_max_left _ _)
   calc ‖α i‖ ≤ max 1 ‖α i‖ := hm
     _ ≤ max 1 ‖α i‖ * ∏ j ∈ Finset.univ.erase i, max 1 ‖α j‖ :=
-        le_mul_of_one_le_right h0 hRest
+        le_mul_of_one_le_right h0 hOneLeProd
     _ ≤ _ := le_mul_of_one_le_left (by positivity) hlc
 
 theorem prod_pairs_mul_eq_pow {d : ℕ} (M : Fin d → ℝ) :
@@ -170,7 +170,7 @@ theorem norm_sub_le_two_mul_max2 (a b : ℂ) : ‖a - b‖ ≤ 2 * (max 1 ‖a�
   have h1 := norm_sub_le a b
   have ha := le_max_right 1 ‖a‖
   have hb := le_max_right 1 ‖b‖
-  have hA7 := le_max_left 1 ‖a‖
+  have hOneLeMaxA := le_max_left 1 ‖a‖
   have hb1 := le_max_left 1 ‖b‖
   nlinarith
 
@@ -196,14 +196,14 @@ theorem abs_discr_le_mahler_bound (discr : DiscrRootFormula) (f : ℤ[X]) (hf : 
       discrBoundConst d * ((∏ i, max 1 ‖α i‖) ^ (d - 1)) ^ 2 := by
     rw [discrBoundConst, ← prod_pairs_mul_eq_pow (fun i => max 1 ‖α i‖), ← mul_pow]
     simp only [Finset.prod_pow, Finset.prod_mul_distrib]
-  have hExp : (2 * d - 2) = (d - 1) * 2 := by omega
+  have hDegEq : (2 * d - 2) = (d - 1) * 2 := by omega
   calc |(f.leadingCoeff : ℝ)| ^ (2 * d - 2) * ∏ i, ∏ j ∈ Finset.Ioi i, ‖α i - α j‖ ^ 2
       ≤ |(f.leadingCoeff : ℝ)| ^ (2 * d - 2) *
           (discrBoundConst d * ((∏ i, max 1 ‖α i‖) ^ (d - 1)) ^ 2) := by
         rw [← heq]; gcongr
     _ = discrBoundConst d *
           (|(f.leadingCoeff : ℝ)| * ∏ i, max 1 ‖α i‖) ^ (2 * d - 2) := by
-        rw [hExp, mul_pow, ← pow_mul, pow_mul]
+        rw [hDegEq, mul_pow, ← pow_mul, pow_mul]
         ring
 
 theorem eval_homogenize_eq_sum2 (f : ℤ[X]) (n : ℕ) (x y : ℤ) :
@@ -227,9 +227,9 @@ theorem abs_eval_homogenize_le (f : ℤ[X]) (n : ℕ) (x y : ℤ) :
   calc ∑ kl ∈ Finset.HasAntidiagonal.antidiagonal n,
         |(f.coeff kl.1 : ℝ) * ((x : ℝ) ^ kl.1 * (y : ℝ) ^ kl.2)|
       ≤ ∑ ij3 ∈ Finset.HasAntidiagonal.antidiagonal n, size f * m ^ n := by
-        refine Finset.sum_le_sum fun kl hCeil => ?_
-        rw [Finset.HasAntidiagonal.mem_antidiagonal] at hCeil
-        rw [abs_mul, abs_mul, abs_pow, abs_pow, ← hCeil, pow_add]
+        refine Finset.sum_le_sum fun kl hKlMem => ?_
+        rw [Finset.HasAntidiagonal.mem_antidiagonal] at hKlMem
+        rw [abs_mul, abs_mul, abs_pow, abs_pow, ← hKlMem, pow_add]
         have hs : 0 ≤ size f := le_trans (abs_nonneg _) (abs_coeff_le_size f 0)
         gcongr
         exact abs_coeff_le_size f kl.1
@@ -247,15 +247,15 @@ theorem radical_and_size_estimates : CodeSizeBoundsStatement := by
     le_max_of_le_left (by linarith [(d.cast_nonneg : (0 : ℝ) ≤ d)]), fun f hf hd => ?_⟩
   have hc1 : (d : ℝ) + 1 ≤
       max ((d : ℝ) + 1) (discrBoundConst d * ((d : ℝ) + 1) ^ (2 * d - 2)) := le_max_left _ _
-  have hcBound3 : discrBoundConst d * ((d : ℝ) + 1) ^ (2 * d - 2) ≤
+  have hLeMax : discrBoundConst d * ((d : ℝ) + 1) ^ (2 * d - 2) ≤
       max ((d : ℝ) + 1) (discrBoundConst d * ((d : ℝ) + 1) ^ (2 * d - 2)) := le_max_right _ _
   set c := max ((d : ℝ) + 1) (discrBoundConst d * ((d : ℝ) + 1) ^ (2 * d - 2))
   have hs1 := one_le_size2 f hf
   have hmm := mahlerMeasure_le_size f d hd
-  have aut_preserves_and_inverse : (f.map (algebraMap ℤ ℂ)).mahlerMeasure ≤ c * size f :=
+  have hMahlerLe : (f.map (algebraMap ℤ ℂ)).mahlerMeasure ≤ c * size f :=
     hmm.trans (by gcongr)
   refine ⟨hs1, abs_coeff_le_size f, ?_, fun z hz =>
-    (norm_root_le_mahlerMeasure f hf z hz).trans aut_preserves_and_inverse, fun α hα => ?_, fun x y => ?_⟩
+    (norm_root_le_mahlerMeasure f hf z hz).trans hMahlerLe, fun α hα => ?_, fun x y => ?_⟩
   · obtain ⟨α, hα⟩ := exists_complex_root_factorization f
     have key := abs_discr_le_mahler_bound discr f hf α hα
     rw [← mahlerMeasure_eq_of_roots f α hα, hd] at key
@@ -268,7 +268,7 @@ theorem radical_and_size_estimates : CodeSizeBoundsStatement := by
           rw [mul_pow]; ring
       _ ≤ c * size f ^ (2 * d - 2) := by gcongr
   · rw [← mahlerMeasure_eq_of_roots f α hα]
-    exact aut_preserves_and_inverse
+    exact hMahlerLe
   · refine (abs_eval_homogenize_le f d x y).trans ?_
     have : 0 ≤ max |(x : ℝ)| |(y : ℝ)| ^ d := by positivity
     have : 0 ≤ size f := by linarith

@@ -154,7 +154,7 @@ private lemma resultant_ne_zero_of_coprime {K : Type} [Field K] (f g : K[X]) (m 
 
 private lemma exists_bounded_bezout_resultant_mul (f g : ℤ[X]) (m : ℕ) (hf : f.natDegree ≤ m)
     (hg : g.natDegree ≤ m) (T : ℤ[X]) (hT : T ∈ degreeLT ℤ (m + m))
-    (hT1 : ∀ i, |T.coeff i| ≤ 1) (B : ℤ) (hB0 : 0 ≤ B)
+    (hCoeffAbsLe : ∀ i, |T.coeff i| ≤ 1) (B : ℤ) (hB0 : 0 ≤ B)
     (hB : ∀ i j, |(sylvester f g m m).adjugate i j| ≤ B) :
     ∃ p q : ℤ[X], p.degree < m ∧ q.degree < m ∧
       (∀ i, |p.coeff i| ≤ (m + m : ℕ) * B) ∧
@@ -162,11 +162,11 @@ private lemma exists_bounded_bezout_resultant_mul (f g : ℤ[X]) (m : ℕ) (hf :
   set PQ := adjSylvester (m := m) (n := m) f g ⟨T, hT⟩ with hPQ
   have key := congrArg Subtype.val
     (LinearMap.congr_fun (sylveserMap_comp_adjSylvester f g hf hg) ⟨T, hT⟩)
-  have hDecomp2 := LinearMap.toMatrix_mulVec_repr (degreeLT.basis ℤ (m + m))
+  have hToMatrix := LinearMap.toMatrix_mulVec_repr (degreeLT.basis ℤ (m + m))
     (((degreeLT.basis ℤ m).prod (degreeLT.basis ℤ m)).reindex finSumFinEquiv)
     (adjSylvester (m := m) (n := m) f g) ⟨T, hT⟩
-  simp only [adjSylvester, LinearMap.toMatrix_toLin] at hDecomp2
-  rw [← adjSylvester, ← hPQ] at hDecomp2
+  simp only [adjSylvester, LinearMap.toMatrix_toLin] at hToMatrix
+  rw [← adjSylvester, ← hPQ] at hToMatrix
   have hbound : ∀ k, |((sylvester f g m m).adjugate.mulVec
       ((degreeLT.basis ℤ (m + m)).repr ⟨T, hT⟩)) k| ≤ (m + m : ℕ) * B := by
     intro k
@@ -177,13 +177,13 @@ private lemma exists_bounded_bezout_resultant_mul (f g : ℤ[X]) (m : ℕ) (hf :
           refine Finset.sum_le_sum fun j _ => ?_
           rw [abs_mul]
           have := hB k j
-          have := hT1 j
+          have := hCoeffAbsLe j
           nlinarith [abs_nonneg ((sylvester f g m m).adjugate k j), abs_nonneg (T.coeff j)]
       _ = (m + m : ℕ) * B := by simp
   refine ⟨PQ.1, PQ.2, mem_degreeLT.mp PQ.1.2, mem_degreeLT.mp PQ.2.2, fun i => ?_,
     fun i => ?_, ?_⟩
   · by_cases hi : i < m
-    · have := congrFun hDecomp2 (finSumFinEquiv (Sum.inl ⟨i, hi⟩))
+    · have := congrFun hToMatrix (finSumFinEquiv (Sum.inl ⟨i, hi⟩))
       simp only [Basis.repr_reindex_apply, Equiv.symm_apply_apply, Basis.prod_repr_inl,
         degreeLT.basis_repr] at this
       rw [← this]
@@ -192,7 +192,7 @@ private lemma exists_bounded_bezout_resultant_mul (f g : ℤ[X]) (m : ℕ) (hf :
         ((mem_degreeLT.mp PQ.1.2).trans_le (by exact_mod_cast not_lt.mp hi))]
       simpa using mul_nonneg (Nat.cast_nonneg (m + m)) hB0
   · by_cases hi : i < m
-    · have := congrFun hDecomp2 (finSumFinEquiv (Sum.inr ⟨i, hi⟩))
+    · have := congrFun hToMatrix (finSumFinEquiv (Sum.inr ⟨i, hi⟩))
       simp only [Basis.repr_reindex_apply, Equiv.symm_apply_apply, Basis.prod_repr_inr,
         degreeLT.basis_repr] at this
       rw [← this]
@@ -223,12 +223,12 @@ theorem binary_gradient_bounds_explicit (m : ℕ) (hm : 2 ≤ m) (D : ℕ)
   set ι := Int.castRingHom ℚ
   have hdm : (φ.map ι).natDegree = φ.natDegree :=
     natDegree_map_eq_of_injective (RingHom.injective_int _) φ
-  have hPhiNonneg : φ ≠ 0 := by
+  have hPhiNe : φ ≠ 0 := by
     rintro rfl
     exact hsq.1.ne_zero (Polynomial.map_zero ι)
-  have hdeg : φ.natDegree = m + 1 ∨ φ.natDegree = m := by
+  have hDegCases : φ.natDegree = m + 1 ∨ φ.natDegree = m := by
     rcases hsq.2 with h | h <;> rw [hdm] at h <;> omega
-  have hOneLeH : (1 : ℤ) ≤ H := (Int.one_le_abs (leadingCoeff_ne_zero.mpr hPhiNonneg)).trans (hH _)
+  have hOneLeH : (1 : ℤ) ≤ H := (Int.one_le_abs (leadingCoeff_ne_zero.mpr hPhiNe)).trans (hH _)
   have hφc : ∀ i, m + 1 < i → φ.coeff i = 0 := fun i hi =>
     coeff_eq_zero_of_natDegree_lt (by omega)
   have hfc : ∀ i, |f.coeff i| ≤ ((m : ℤ) + 1) * H := by
@@ -243,7 +243,7 @@ theorem binary_gradient_bounds_explicit (m : ℕ) (hm : 2 ≤ m) (D : ℕ)
     · rw [hφc _ (by omega)]
       simp only [zero_mul, abs_zero]
       positivity
-  have hSign5 : ∀ i, |g.coeff i| ≤ ((m : ℤ) + 1) * H := by
+  have hCoeffBound2 : ∀ i, |g.coeff i| ≤ ((m : ℤ) + 1) * H := by
     intro i
     rw [hgDef2, coeff_smul_sub_X_mul_derivative]
     by_cases hi : i ≤ m + 1
@@ -264,13 +264,13 @@ theorem binary_gradient_bounds_explicit (m : ℕ) (hm : 2 ≤ m) (D : ℕ)
     · subst h
       simp
     · rw [hφc _ (by omega), mul_zero]
-  have hS := abs_sylvester_entry_le f g m _ (by positivity) hfc hSign5
+  have hS := abs_sylvester_entry_le f g m _ (by positivity) hfc hCoeffBound2
   have hB1 : (1 : ℤ) ≤ ((m : ℤ) + 1) * H := by nlinarith
   have hadj := abs_adjugate_entry_le_factorial_pow _ _ hB1 hS
-  have hDetAux4 : |resultant f g m m| ≤ (m + m).factorial * (((m : ℤ) + 1) * H) ^ (m + m) := by
+  have hResBound : |resultant f g m m| ≤ (m + m).factorial * (((m : ℤ) + 1) * H) ^ (m + m) := by
     rw [resultant]
     simpa [Fintype.card_fin] using abs_det_le_factorial_mul_pow3 _ _ hS
-  have hRBound : resultant f g m m ≠ 0 := by
+  have hResNeZero : resultant f g m m ≠ 0 := by
     have hsep : IsCoprime (φ.map ι) (derivative (φ.map ι)) :=
       PerfectField.separable_iff_squarefree.mpr hsq.1
     have hu : IsUnit (((m + 1 : ℕ) : ℚ[X])) := by
@@ -285,23 +285,23 @@ theorem binary_gradient_bounds_explicit (m : ℕ) (hm : 2 ≤ m) (D : ℕ)
     have hcop : IsCoprime (f.map ι) (g.map ι) := by
       rw [e1, e2]
       exact h2.symm
-    have hCoeffBound : (f.map ι).coeff m ≠ 0 ∨ (g.map ι).coeff m ≠ 0 := by
+    have hLeadNe : (f.map ι).coeff m ≠ 0 ∨ (g.map ι).coeff m ≠ 0 := by
       simp only [coeff_map, map_ne_zero_iff _ (RingHom.injective_int ι)]
-      rcases hdeg with h | h
+      rcases hDegCases with h | h
       · left
         rw [hfDef, coeff_derivative]
         have : φ.coeff (m + 1) ≠ 0 := by
           rw [← h]
-          exact leadingCoeff_ne_zero.mpr hPhiNonneg
+          exact leadingCoeff_ne_zero.mpr hPhiNe
         exact mul_ne_zero this (by positivity)
       · right
         rw [hgDef2, coeff_smul_sub_X_mul_derivative]
         have : φ.coeff m ≠ 0 := by
           rw [← h]
-          exact leadingCoeff_ne_zero.mpr hPhiNonneg
+          exact leadingCoeff_ne_zero.mpr hPhiNe
         simpa using this
     have := resultant_ne_zero_of_coprime _ _ m (natDegree_map_le.trans hfd)
-      (natDegree_map_le.trans hgd) hcop hCoeffBound
+      (natDegree_map_le.trans hgd) hcop hLeadNe
     rw [resultant_map_map] at this
     intro h
     exact this (by simp [h])
@@ -309,7 +309,7 @@ theorem binary_gradient_bounds_explicit (m : ℕ) (hm : 2 ≤ m) (D : ℕ)
   obtain ⟨p₁, q₁, hp₁, hq₁, hpLeftBound, hqLeftBound, e₁⟩ := exists_bounded_bezout_resultant_mul f g m hfd hgd
     (X ^ (m + (m - 1))) (mem_degreeLT.mpr (by rw [degree_X_pow]; exact_mod_cast (by omega)))
     (fun i => by rw [coeff_X_pow]; split_ifs <;> simp) _ hB0 hadj
-  obtain ⟨p₂, q₂, hp₂, hq₂, hpRightBound, hQTwoBound, e₂⟩ := exists_bounded_bezout_resultant_mul f g m hfd hgd
+  obtain ⟨p₂, q₂, hp₂, hq₂, hpRightBound, hqDeg, e₂⟩ := exists_bounded_bezout_resultant_mul f g m hfd hgd
     1 (mem_degreeLT.mpr (by rw [degree_one]; exact_mod_cast (by omega)))
     (fun i => by rw [coeff_one]; split_ifs <;> simp) _ hB0 hadj
   have hnd : ∀ p : ℤ[X], p.degree < m → p.natDegree ≤ m - 1 := fun p hp =>
@@ -331,79 +331,79 @@ theorem binary_gradient_bounds_explicit (m : ℕ) (hm : 2 ≤ m) (D : ℕ)
       homogeneousEval m g x y * homogeneousEval (m - 1) p₂ x y = R * y ^ e := by
     intro x y
     rw [← form _ _ hp₂ hq₂, e₂, homogeneous_eval_const_mul_one]
-  set setB : ℤ := ((m + m : ℕ) : ℤ) * ((m + m).factorial * (((m : ℤ) + 1) * H) ^ (m + m))
+  set resBound : ℤ := ((m + m : ℕ) : ℤ) * ((m + m).factorial * (((m : ℤ) + 1) * H) ^ (m + m))
     with hBMax
-  have hPowLe : 2 * (m : ℤ) * setB ≤ (D : ℤ) * (H : ℤ) ^ D := by
-    have e3 : 2 * (m : ℤ) * setB =
+  have hBoundLe : 2 * (m : ℤ) * resBound ≤ (D : ℤ) * (H : ℤ) ^ D := by
+    have hBoundEq : 2 * (m : ℤ) * resBound =
         ((4 * m * m * (m + m).factorial * (m + 1) ^ (m + m) : ℕ) : ℤ) *
           (H : ℤ) ^ (m + m) := by
       rw [hBMax]
       push_cast
       rw [mul_pow]
       ring
-    rw [e3]
+    rw [hBoundEq]
     exact mul_le_mul (by exact_mod_cast (by omega)) (pow_le_pow_right₀ hOneLeH (by omega))
       (by positivity) (by positivity)
-  refine ⟨R, hRBound, ?_, fun x y => ⟨?_, ?_⟩⟩
-  · refine hDetAux4.trans (le_trans ?_ hPowLe)
+  refine ⟨R, hResNeZero, ?_, fun x y => ⟨?_, ?_⟩⟩
+  · refine hResBound.trans (le_trans ?_ hBoundLe)
     rw [hBMax]
     push_cast
     have : (1 : ℤ) ≤ 2 * m * (m + m) := by nlinarith
     nlinarith
-  · intro hxy q hqLower hTwoLe7
+  · intro hxy q hqPrime hqDvd
     have d1 : q ∣ R * x ^ e := by
       rw [← h₁]
-      exact dvd_add (dvd_mul_of_dvd_left hqLower _) (dvd_mul_of_dvd_left hTwoLe7 _)
+      exact dvd_add (dvd_mul_of_dvd_left hqPrime _) (dvd_mul_of_dvd_left hqDvd _)
     have d2 : q ∣ R * y ^ e := by
       rw [← h₂]
-      exact dvd_add (dvd_mul_of_dvd_left hqLower _) (dvd_mul_of_dvd_left hTwoLe7 _)
+      exact dvd_add (dvd_mul_of_dvd_left hqPrime _) (dvd_mul_of_dvd_left hqDvd _)
     obtain ⟨u, v, huv⟩ := hxy.pow (m := e) (n := e)
-    have hBezout2 : R = u * (R * x ^ e) + v * (R * y ^ e) := by linear_combination (-R) * huv
-    rw [hBezout2]
+    have hBezout : R = u * (R * x ^ e) + v * (R * y ^ e) := by linear_combination (-R) * huv
+    rw [hBezout]
     exact dvd_add (dvd_mul_of_dvd_right d1 _) (dvd_mul_of_dvd_right d2 _)
   · set M := max |x| |y| with hM
-    set ControlAssignment := max |homogeneousEval m f x y| |homogeneousEval m g x y| with hGAux2
-    have hP : ∀ p : ℤ[X], (∀ i, |p.coeff i| ≤ setB) →
-        |homogeneousEval (m - 1) p x y| ≤ m * setB * M ^ (m - 1) := by
+    set maxForm := max |homogeneousEval m f x y| |homogeneousEval m g x y| with hGAux2
+    have hP : ∀ p : ℤ[X], (∀ i, |p.coeff i| ≤ resBound) →
+        |homogeneousEval (m - 1) p x y| ≤ m * resBound * M ^ (m - 1) := by
       intro p hp
-      have := abs_homogeneous_eval_le (m - 1) p setB hp x y
+      have := abs_homogeneous_eval_le (m - 1) p resBound hp x y
       rwa [Nat.sub_add_cancel (by omega : 1 ≤ m)] at this
     have comb : ∀ P Q t : ℤ, homogeneousEval m f x y * Q + homogeneousEval m g x y * P = R * t →
-        |P| ≤ m * setB * M ^ (m - 1) → |Q| ≤ m * setB * M ^ (m - 1) →
-        |R| * |t| ≤ 2 * (m * setB * M ^ (m - 1)) * ControlAssignment := by
+        |P| ≤ m * resBound * M ^ (m - 1) → |Q| ≤ m * resBound * M ^ (m - 1) →
+        |R| * |t| ≤ 2 * (m * resBound * M ^ (m - 1)) * maxForm := by
       intro P Q t h hPb hQb
       rw [← abs_mul, ← h]
       calc _ ≤ |homogeneousEval m f x y * Q| + |homogeneousEval m g x y * P| := abs_add_le _ _
         _ = |homogeneousEval m f x y| * |Q| + |homogeneousEval m g x y| * |P| := by rw [abs_mul, abs_mul]
-        _ ≤ ControlAssignment * (m * setB * M ^ (m - 1)) + ControlAssignment * (m * setB * M ^ (m - 1)) := by
-            have hStepAux5 : 0 ≤ ControlAssignment := (abs_nonneg _).trans (le_max_left _ _)
-            exact add_le_add (mul_le_mul (le_max_left _ _) hQb (abs_nonneg _) hStepAux5)
-              (mul_le_mul (le_max_right _ _) hPb (abs_nonneg _) hStepAux5)
-        _ = 2 * (m * setB * M ^ (m - 1)) * ControlAssignment := by ring
+        _ ≤ maxForm * (m * resBound * M ^ (m - 1)) + maxForm * (m * resBound * M ^ (m - 1)) := by
+            have hMaxNonneg : 0 ≤ maxForm := (abs_nonneg _).trans (le_max_left _ _)
+            exact add_le_add (mul_le_mul (le_max_left _ _) hQb (abs_nonneg _) hMaxNonneg)
+              (mul_le_mul (le_max_right _ _) hPb (abs_nonneg _) hMaxNonneg)
+        _ = 2 * (m * resBound * M ^ (m - 1)) * maxForm := by ring
     have hx := comb _ _ _ (h₁ x y) (hP _ hpLeftBound) (hP _ hqLeftBound)
-    have hy := comb _ _ _ (h₂ x y) (hP _ hpRightBound) (hP _ hQTwoBound)
+    have hy := comb _ _ _ (h₂ x y) (hP _ hpRightBound) (hP _ hqDeg)
     rw [abs_pow] at hx hy
-    have hSqrtBound2 : |R| * M ^ e ≤ 2 * (m * setB * M ^ (m - 1)) * ControlAssignment := by
+    have hRMLe : |R| * M ^ e ≤ 2 * (m * resBound * M ^ (m - 1)) * maxForm := by
       rcases max_choice |x| |y| with h | h
       · rwa [show M ^ e = |x| ^ e by rw [hM, h]]
       · rwa [show M ^ e = |y| ^ e by rw [hM, h]]
-    have hGNonneg : 0 ≤ ControlAssignment := (abs_nonneg _).trans (le_max_left _ _)
-    have hBNonneg5 : 0 ≤ setB := by positivity
-    have hAux : M ^ m ≤ 2 * m * setB * ControlAssignment := by
-      have hMBound : 0 ≤ M := (abs_nonneg _).trans (le_max_left _ _)
-      rcases hMBound.lt_or_eq with hMp | hMz
-      · have hR1 : (1 : ℤ) ≤ |R| := Int.one_le_abs hRBound
+    have hMaxNonneg2 : 0 ≤ maxForm := (abs_nonneg _).trans (le_max_left _ _)
+    have hConstNonneg : 0 ≤ resBound := by positivity
+    have hMPowLe : M ^ m ≤ 2 * m * resBound * maxForm := by
+      have hMNonneg : 0 ≤ M := (abs_nonneg _).trans (le_max_left _ _)
+      rcases hMNonneg.lt_or_eq with hMp | hMz
+      · have hR1 : (1 : ℤ) ≤ |R| := Int.one_le_abs hResNeZero
         have hpos : 0 < M ^ (m - 1) := pow_pos hMp _
-        have : M ^ m * M ^ (m - 1) ≤ (2 * m * setB * ControlAssignment) * M ^ (m - 1) := by
+        have : M ^ m * M ^ (m - 1) ≤ (2 * m * resBound * maxForm) * M ^ (m - 1) := by
           calc M ^ m * M ^ (m - 1) = M ^ e := by rw [he, pow_add]
             _ ≤ |R| * M ^ e := le_mul_of_one_le_left (by positivity) hR1
-            _ ≤ 2 * (m * setB * M ^ (m - 1)) * ControlAssignment := hSqrtBound2
-            _ = (2 * m * setB * ControlAssignment) * M ^ (m - 1) := by ring
+            _ ≤ 2 * (m * resBound * M ^ (m - 1)) * maxForm := hRMLe
+            _ = (2 * m * resBound * maxForm) * M ^ (m - 1) := by ring
         exact le_of_mul_le_mul_right this hpos
       · rw [← hMz, zero_pow (by omega)]
         positivity
-    calc M ^ m ≤ 2 * m * setB * ControlAssignment := hAux
-      _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hPowLe) hGNonneg
+    calc M ^ m ≤ 2 * m * resBound * maxForm := hMPowLe
+      _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hBoundLe) hMaxNonneg2
 
 theorem binary_form_gradient_bounds : BinaryFormGradientBounds := by
   intro n hn

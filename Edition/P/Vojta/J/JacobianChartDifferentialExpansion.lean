@@ -34,17 +34,17 @@ private theorem inv_mem_localRing_of_notMem_prime {t : B} (ht : t ∉ q.asIdeal)
 private theorem mul_mem_localRing {a b : K} (ha : a ∈ localizationSet B q) (hb : b ∈ localizationSet B q) :
     a * b ∈ localizationSet B q := by
   obtain ⟨s, hs, hsa⟩ := ha
-  obtain ⟨t, ht, htBound5⟩ := hb
+  obtain ⟨t, ht, hMemB10⟩ := hb
   refine ⟨s * t, q.isPrime.mul_notMem hs ht, ?_⟩
-  have := B.mul_mem hsa htBound5
+  have := B.mul_mem hsa hMemB10
   simpa [mul_mul_mul_comm] using this
 
 private theorem add_mem_localRing {a b : K} (ha : a ∈ localizationSet B q) (hb : b ∈ localizationSet B q) :
     a + b ∈ localizationSet B q := by
   obtain ⟨s, hs, hsa⟩ := ha
-  obtain ⟨t, ht, htBound5⟩ := hb
+  obtain ⟨t, ht, hMemB10⟩ := hb
   refine ⟨s * t, q.isPrime.mul_notMem hs ht, ?_⟩
-  have := B.add_mem (B.mul_mem t.2 hsa) (B.mul_mem s.2 htBound5)
+  have := B.add_mem (B.mul_mem t.2 hsa) (B.mul_mem s.2 hMemB10)
   convert this using 1
   push_cast
   ring
@@ -124,17 +124,17 @@ private theorem localized_chart_differential_expansion (A : JacobianChart y n)
     (hw : w ∈ localizationSet (Algebra.adjoin k (Set.range A.x)) q) :
     ∃ c : Fin n → K, (∀ i, c i ∈ localizationSet (Algebra.adjoin k (Set.range A.x)) q) ∧
       KaehlerDifferential.D k K w = ∑ i, c i • KaehlerDifferential.D k K (A.x (.inl i)) := by
-  obtain ⟨t, ht, hSlotAdd⟩ := hw
+  obtain ⟨t, ht, htEq⟩ := hw
   have hScalarCondition : (t : K) ≠ 0 := fun h => ht (by
     have : t = 0 := Subtype.ext h
     rw [this]; exact q.asIdeal.zero_mem)
-  obtain ⟨c, hc, hca⟩ := chart_differential_expansion A hSlotAdd
+  obtain ⟨c, hc, hca⟩ := chart_differential_expansion A htEq
   obtain ⟨d, hd, hdt⟩ := chart_differential_expansion A t.2
   refine ⟨fun i => (t : K)⁻¹ * (c i - w * d i), fun i => mul_mem_localRing (inv_mem_localRing_of_notMem_prime ht)
     (by
       rw [sub_eq_add_neg]
       exact add_mem_localRing (mem_localRing_of_mem_subalgebra (hc i))
-        (neg_mem_localRing (mul_mem_localRing ⟨t, ht, hSlotAdd⟩ (mem_localRing_of_mem_subalgebra (hd i))))), ?_⟩
+        (neg_mem_localRing (mul_mem_localRing ⟨t, ht, htEq⟩ (mem_localRing_of_mem_subalgebra (hd i))))), ?_⟩
   · have h := Derivation.leibniz (KaehlerDifferential.D k K) (t : K) w
     rw [hca, hdt] at h
     have key : KaehlerDifferential.D k K w = (t : K)⁻¹ • ((t : K) • KaehlerDifferential.D k K w) :=
@@ -147,12 +147,12 @@ end Differentials
 
 theorem jacobian_chart_differential_expansion : ChartDifferentialExpansion := by
   classical
-  intro k K _ _ _ _ _ n y A hStepError
+  intro k K _ _ _ _ _ n y A hAlg
   have hloc : ∀ q, ∀ w ∈ localizationSet (Algebra.adjoin k (Set.range A.x)) q, ∃ c : Fin n → K,
       (∀ i, c i ∈ localizationSet (Algebra.adjoin k (Set.range A.x)) q) ∧
         KaehlerDifferential.D k K w = ∑ i, c i • KaehlerDifferential.D k K (A.x (.inl i)) :=
     fun q w hw => localized_chart_differential_expansion A q hw
-  refine ⟨⟨?_, fun w => ?_, fun q => isRegularLocalRing_chart_atPrime k A hStepError q, fun q =>
+  refine ⟨⟨?_, fun w => ?_, fun q => isRegularLocalRing_chart_atPrime k A hAlg q, fun q =>
     ⟨fun l => A.x (.inl l), fun l => mem_localRing_of_mem_subalgebra (Algebra.subset_adjoin ⟨_, rfl⟩),
       hloc q⟩⟩, hloc⟩
   · exact ⟨Finset.univ.image A.x, by simp⟩

@@ -34,11 +34,11 @@ public lemma log_height_aeval_le_of_degree_coeff_bounds {L : Type} [Field L] [Nu
   classical
   set T := ∑ f, logHeight₁ (ω f) with hTDef
   have hT : 0 ≤ T := Finset.sum_nonneg fun f _ => zero_le_logHeight₁ _
-  have hLogCard : 0 ≤ Real.log c := Real.log_nonneg hc1
+  have hLogCNonneg : 0 ≤ Real.log c := Real.log_nonneg hc1
   have hn : (0 : ℝ) ≤ finrank ℚ L := by positivity
   have hD0 : (0 : ℝ) ≤ D := Nat.cast_nonneg D
-  have hLogNonneg5 : 0 ≤ Real.log (D + 1) := Real.log_nonneg (by linarith)
-  have hPowBound8 : (1 : ℝ) ≤ (D + 1 : ℝ) ^ Fintype.card ι := one_le_pow₀ (by linarith)
+  have hLogDNonneg : 0 ≤ Real.log (D + 1) := Real.log_nonneg (by linarith)
+  have hOneLePow : (1 : ℝ) ≤ (D + 1 : ℝ) ^ Fintype.card ι := one_le_pow₀ (by linarith)
   have hmf : ∀ m ∈ Φ.support, ∀ f, m f ≤ D := fun m hm f =>
     (monomial_le_degreeOf f hm).trans ((degreeOf_le_totalDegree Φ f).trans hD)
   have hcard : (Φ.support.card : ℝ) ≤ (D + 1 : ℝ) ^ Fintype.card ι := by
@@ -86,7 +86,7 @@ public lemma log_height_aeval_le_of_degree_coeff_bounds {L : Type} [Field L] [Nu
     mul_le_mul_of_nonneg_right hcard (by positivity)
   have h3 : (finrank ℚ L : ℝ) * (Fintype.card ι * Real.log (D + 1)) ≤
       (D + 1 : ℝ) ^ Fintype.card ι * (finrank ℚ L * (Fintype.card ι * Real.log (D + 1))) :=
-    le_mul_of_one_le_left (by positivity) hPowBound8
+    le_mul_of_one_le_left (by positivity) hOneLePow
   nlinarith
 
 private lemma prod_one_sub_pow_coeff_bounds {ι : Type} [DecidableEq ι] (M : ℕ) (hM : 1 ≤ M)
@@ -114,21 +114,21 @@ private lemma prod_one_sub_pow_coeff_bounds {ι : Type} [DecidableEq ι] (M : �
     refine ⟨fun m => ?_, fun m j hj hm => ?_⟩
     · rw [key]
       split_ifs with h
-      · have hLe4 : m a ≠ 0 := by
+      · have hMNe : m a ≠ 0 := by
           have := h a
           simp only [Finsupp.single_eq_same] at this
           omega
-        rw [hs m a haSpec hLe4, zero_sub]
+        rw [hs m a haSpec hMNe, zero_sub]
         push_cast
         rw [abs_neg]
         exact hb _
       · simpa using hb m
     · rw [key]
       have hjNeA : j ≠ a := fun h => hj (h ▸ Finset.mem_insert_self _ _)
-      have hjT : j ∉ T := fun h => hj (Finset.mem_insert_of_mem h)
-      rw [hs m j hjT hm]
+      have hJNotMem : j ∉ T := fun h => hj (Finset.mem_insert_of_mem h)
+      rw [hs m j hJNotMem hm]
       split_ifs with h
-      · rw [hs _ j hjT]
+      · rw [hs _ j hJNotMem]
         · simp
         · simpa [Finsupp.single_apply, Ne.symm hjNeA] using hm
       · simp
@@ -144,10 +144,10 @@ public lemma exists_uniform_nonvanishing_poly_combo (d g : ℕ) (ι : Type) [Fin
   classical
   set M := (g + 1) * (d ^ d).factorial with hM
   have hM1 : 1 ≤ M := Nat.one_le_iff_ne_zero.mpr (by positivity)
-  have hMemSpan : g ≤ M := le_trans (Nat.le_succ g) (Nat.le_mul_of_pos_right _ (Nat.factorial_pos _))
+  have hGLeM : g ≤ M := le_trans (Nat.le_succ g) (Nat.le_mul_of_pos_right _ (Nat.factorial_pos _))
   set σ := Fintype.equivFin ι
   refine ⟨(Fintype.card ι + 1) * M, ?_⟩
-  intro L _ _ hL ω q hq hqBound hω
+  intro L _ _ hL ω q hq hqProp hω
   let Φ : ι → MvPolynomial ι ℤ := fun f =>
     X f ^ (M - g) * ∏ j ∈ Finset.univ.filter (fun j => σ j < σ f), (1 - X j ^ M)
   refine ⟨Φ, fun f => ?_, fun f m => ?_, fun w hw => ?_⟩
@@ -187,39 +187,39 @@ public lemma exists_uniform_nonvanishing_poly_combo (d g : ℕ) (ι : Type) [Fin
         Ideal.absNorm_dvd_norm_of_mem hw
       rw [show (q : 𝓞 L) = algebraMap ℤ (𝓞 L) (q : ℤ) by simp, Algebra.norm_algebraMap,
         RingOfIntegers.rank] at hdvd
-      have hDvd8 : Ideal.absNorm w.asIdeal ∣ q ^ finrank ℚ L := by exact_mod_cast hdvd
+      have hNormDvd : Ideal.absNorm w.asIdeal ∣ q ^ finrank ℚ L := by exact_mod_cast hdvd
       have hpos : 0 < q ^ finrank ℚ L := pow_pos hq.pos _
       have habs : Ideal.absNorm w.asIdeal = Fintype.card F := by
         rw [Ideal.absNorm_apply, Submodule.cardQuot_apply, Nat.card_eq_fintype_card]
       rw [← habs]
-      calc Ideal.absNorm w.asIdeal ≤ q ^ finrank ℚ L := Nat.le_of_dvd hpos hDvd8
+      calc Ideal.absNorm w.asIdeal ≤ q ^ finrank ℚ L := Nat.le_of_dvd hpos hNormDvd
         _ ≤ q ^ d := Nat.pow_le_pow_right hq.pos hL
-        _ ≤ d ^ d := Nat.pow_le_pow_left hqBound d
+        _ ≤ d ^ d := Nat.pow_le_pow_left hqProp d
     have hPowM : ∀ a : F, a ≠ 0 → a ^ M = 1 := by
       intro a ha
       have h1 : a ^ (Fintype.card F - 1) = 1 := FiniteField.pow_card_sub_one_eq_one a ha
       have h2 : 1 < Fintype.card F := Fintype.one_lt_card
-      have hWeightEq : Fintype.card F - 1 ∣ M :=
+      have hCardDvd : Fintype.card F - 1 ∣ M :=
         (Nat.dvd_factorial (by omega) (by omega)).trans (Dvd.intro_left _ rfl)
-      obtain ⟨k, hk⟩ := hWeightEq
+      obtain ⟨k, hk⟩ := hCardDvd
       rw [hk, pow_mul, h1, one_pow]
-    obtain ⟨f₀, hf₀, hMin2⟩ := (Finset.univ.filter (fun f => ω f ∉ w.asIdeal)).exists_min_image σ
+    obtain ⟨f₀, hf₀, hMinSpec⟩ := (Finset.univ.filter (fun f => ω f ∉ w.asIdeal)).exists_min_image σ
       (by obtain ⟨f, hf⟩ := hω w hw; exact ⟨f, by simp [hf]⟩)
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hf₀ hMin2
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hf₀ hMinSpec
     have hbelow : ∀ j, σ j < σ f₀ → π (ω j) = 0 := by
       intro j hj
       rw [Ideal.Quotient.eq_zero_iff_mem]
       by_contra hValAux3
-      exact absurd (hMin2 j hValAux3) (not_le.mpr hj)
-    have hPiPow : π (ω f₀) ^ M = 1 := hPowM _ (by rwa [Ne, Ideal.Quotient.eq_zero_iff_mem])
+      exact absurd (hMinSpec j hValAux3) (not_le.mpr hj)
+    have hPowOne : π (ω f₀) ^ M = 1 := hPowM _ (by rwa [Ne, Ideal.Quotient.eq_zero_iff_mem])
     have hsum : π (∑ f, aeval ω (Φ f) * ω f ^ g) = 1 := by
       have hValLe7 : ∀ f, π (aeval ω (Φ f) * ω f ^ g) = π (ω f) ^ M *
           ∏ j ∈ Finset.univ.filter (fun j => σ j < σ f), (1 - π (ω j) ^ M) := by
         intro f
         simp only [Φ, map_mul, map_pow, map_prod, map_sub, map_one, aeval_X]
-        rw [mul_right_comm, ← pow_add, Nat.sub_add_cancel hMemSpan]
+        rw [mul_right_comm, ← pow_add, Nat.sub_add_cancel hGLeM]
       rw [map_sum, Finset.sum_eq_single f₀]
-      · rw [hValLe7, hPiPow, one_mul]
+      · rw [hValLe7, hPowOne, one_mul]
         refine Finset.prod_eq_one fun j hj => ?_
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
         rw [hbelow j hj, zero_pow (by omega), sub_zero]
@@ -228,7 +228,7 @@ public lemma exists_uniform_nonvanishing_poly_combo (d g : ℕ) (ι : Type) [Fin
         rcases lt_or_gt_of_ne (σ.injective.ne hf) with h | h
         · rw [hbelow f h, zero_pow (by omega), zero_mul]
         · refine mul_eq_zero_of_right _ (Finset.prod_eq_zero (i := f₀) (by simp [h]) ?_)
-          rw [hPiPow, sub_self]
+          rw [hPowOne, sub_self]
       · simp
     rw [(Ideal.Quotient.eq_zero_iff_mem).mpr hmem] at hsum
     exact zero_ne_one hsum
@@ -239,10 +239,10 @@ private lemma int_eq_zero_of_mem_prime_small {R : Type*} [CommRing R] (P : Ideal
   by_contra h0
   have hlt : m.natAbs < q := by omega
   have hpos : 0 < m.natAbs := Int.natAbs_pos.mpr h0
-  have hNotDvd2 : ¬ q ∣ m.natAbs := fun h => absurd (Nat.le_of_dvd hpos h) (by omega)
+  have hNotDvd : ¬ q ∣ m.natAbs := fun h => absurd (Nat.le_of_dvd hpos h) (by omega)
   have hcop : IsCoprime m (q : ℤ) := by
     rw [Int.isCoprime_iff_gcd_eq_one, Int.gcd_eq_natAbs]
-    simpa using ((Nat.Prime.coprime_iff_not_dvd hq).mpr hNotDvd2).symm
+    simpa using ((Nat.Prime.coprime_iff_not_dvd hq).mpr hNotDvd).symm
   obtain ⟨a, b, hab⟩ := hcop
   have h1 : ((a * m + b * q : ℤ) : R) ∈ P := by
     push_cast
@@ -279,8 +279,8 @@ private lemma card_vanishing_combinations_le {R : Type*} [CommRing R] {ι : Type
       rcases hPp.mem_or_mem hdiff with h | h
       · exact h
       · exact absurd (hPp.mem_of_pow_mem g h) hf₀
-    have hLowerBound := (l f₀).isLt
-    have hlAux5 := (l' f₀).isLt
+    have hlLt := (l f₀).isLt
+    have hlPrimeLt := (l' f₀).isLt
     have h0 := int_eq_zero_of_mem_prime_small P hPp.ne_top hq hqMem19 _ (by omega) (by omega) hm
     funext f
     by_cases hf : f = f₀
@@ -299,7 +299,7 @@ private lemma primes_above_card_le_degree (L : Type) [Field L] [NumberField L] (
   classical
   set p : Ideal ℤ := Ideal.span {(q : ℤ)} with hp
   have hirr : Irreducible (q : ℤ) := (Nat.prime_iff_prime_int.mp hq).irreducible
-  have hp4 : p.IsMaximal := PrincipalIdealRing.isMaximal_of_irreducible hirr
+  have hMaximal : p.IsMaximal := PrincipalIdealRing.isMaximal_of_irreducible hirr
   have hfin := IsDedekindDomain.primesOver_finite p (𝓞 L)
   let _ : Fintype (p.primesOver (𝓞 L)) := hfin.fintype
   refine ⟨hfin.toFinset, ?_, ?_⟩
@@ -322,7 +322,7 @@ private lemma primes_above_card_le_degree (L : Type) [Field L] [NumberField L] (
     have hle : p ≤ Ideal.comap (algebraMap ℤ (𝓞 L)) w.asIdeal := by
       rw [hp, Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe, Ideal.mem_comap]
       simpa using hw
-    exact hp4.eq_of_le (Ideal.comap_ne_top _ w.isPrime.ne_top) hle
+    exact hMaximal.eq_of_le (Ideal.comap_ne_top _ w.isPrime.ne_top) hle
 
 public lemma exists_small_nonvanishing_combination (d g : ℕ) (ι : Type) [Fintype ι] (L : Type) [Field L]
     [NumberField L] (hL : finrank ℚ L ≤ d) (ω : ι → 𝓞 L) (q : ℕ) (hq : q.Prime) (hdLt2 : d < q)
@@ -332,7 +332,7 @@ public lemma exists_small_nonvanishing_combination (d g : ℕ) (ι : Type) [Fint
   classical
   obtain ⟨T, hTcard, hT⟩ := primes_above_card_le_degree L q hq
   set T' := T.filter fun P => P.IsPrime ∧ (q : 𝓞 L) ∈ P ∧ ∃ f, ω f ∉ P
-  have hBadCard : (Finset.univ.filter fun l : ι → Fin (d + 1) =>
+  have hFilterCard : (Finset.univ.filter fun l : ι → Fin (d + 1) =>
       ∃ P ∈ T', ∑ f, ((l f : ℕ) : 𝓞 L) * ω f ^ g ∈ P).card < (d + 1) ^ Fintype.card ι := by
     rcases T'.eq_empty_or_nonempty with hE | ⟨P₀, hP₀⟩
     · simp [hE]
@@ -404,7 +404,7 @@ public lemma exists_crt_idempotents (S : Finset Nat.Primes) : ∃ e : Nat.Primes
 
 public lemma exists_prime_above2 (L : Type) [Field L] [NumberField L] (q : ℕ)
     (hq : q.Prime) : ∃ w : HeightOneSpectrum (𝓞 L), (q : 𝓞 L) ∈ w.asIdeal := by
-  have hNonzero : Ideal.span {(q : 𝓞 L)} ≠ ⊤ := by
+  have hSpanNeTop : Ideal.span {(q : 𝓞 L)} ≠ ⊤ := by
     rw [Ne, Ideal.span_singleton_eq_top]
     intro hu
     have h1 := hu.map (Algebra.norm ℤ (S := 𝓞 L))
@@ -413,11 +413,11 @@ public lemma exists_prime_above2 (L : Type) [Field L] [NumberField L] (q : ℕ)
     rw [isUnit_pow_iff hr, Int.isUnit_iff] at h1
     have := hq.two_le
     omega
-  obtain ⟨M, hM, hle⟩ := Ideal.exists_le_maximal _ hNonzero
-  have hMBound3 : (q : 𝓞 L) ∈ M := hle (Ideal.mem_span_singleton_self _)
-  refine ⟨⟨M, hM.isPrime, ?_⟩, hMBound3⟩
+  obtain ⟨M, hM, hle⟩ := Ideal.exists_le_maximal _ hSpanNeTop
+  have hqMemM : (q : 𝓞 L) ∈ M := hle (Ideal.mem_span_singleton_self _)
+  refine ⟨⟨M, hM.isPrime, ?_⟩, hqMemM⟩
   rintro rfl
-  rw [Ideal.mem_bot, Nat.cast_eq_zero] at hMBound3
-  exact hq.ne_zero hMBound3
+  rw [Ideal.mem_bot, Nat.cast_eq_zero] at hqMemM
+  exact hq.ne_zero hqMemM
 
 end ArithmeticCore.AbelianHeights2

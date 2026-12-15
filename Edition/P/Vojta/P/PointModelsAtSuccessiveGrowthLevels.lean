@@ -15,7 +15,7 @@ open ArithmeticCore.V.Vojta
 structure ProjectiveModelInputs : Prop where
   additionLawsExistIff : GrowthIterationProperties
   height : holdsAfterForwardStep QuotientHeightBound
-  root : holdsAfterForwardStep Lang2.ImplicitDerivativeHeightBound
+  root : holdsAfterForwardStep Implicit.ImplicitDerivativeHeightBound
   kernel : holdsAfterForwardStep boundedLinearSolution
   inverse : holdsAfterForwardStep BoundedInverseAtRoot
   parameters : algebraicRelationFromLinearSolutions

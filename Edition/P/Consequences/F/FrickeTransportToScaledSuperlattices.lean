@@ -45,11 +45,11 @@ private lemma lattice_fricke_scale (k : Fin 3) {L L' : PeriodPair} {c : ℂ} (hc
 
 private lemma int_lattice_combo_eq_zero {τ : ℍ} {m n : ℤ} (h : (m : ℂ) + n * τ = 0) :
     m = 0 ∧ n = 0 := by
-  have hMapAux4 := congrArg Complex.im h
+  have hImEq := congrArg Complex.im h
   simp only [Complex.add_im, Complex.intCast_im, Complex.mul_im, Complex.intCast_re, coe_im,
-    coe_re, zero_mul, add_zero, zero_add, Complex.zero_im, mul_eq_zero] at hMapAux4
+    coe_re, zero_mul, add_zero, zero_add, Complex.zero_im, mul_eq_zero] at hImEq
   have hn : n = 0 := by
-    rcases hMapAux4 with h' | h'
+    rcases hImEq with h' | h'
     · exact_mod_cast h'
     · exact absurd h' τ.im_pos.ne'
   subst hn
@@ -65,9 +65,9 @@ private lemma automorphy_factor_ne_zero3 {X : Matrix (Fin 2) (Fin 2) ℤ} {τ₁
   intro h
   obtain ⟨hc, hd⟩ := int_lattice_combo_eq_zero (τ := τ₁) (m := X 1 1) (n := X 1 0)
     (by rw [← h]; ring)
-  have hDetAux4 := hX.1
-  rw [Matrix.det_fin_two, hc, hd] at hDetAux4
-  simp at hDetAux4
+  have hDet := hX.1
+  rw [Matrix.det_fin_two, hc, hd] at hDet
+  simp at hDet
 
 private lemma det_quotient_eq_first_column3 {X : Matrix (Fin 2) (Fin 2) ℤ} {τ₁ τ₂ : ℍ}
     (hX : IsMobiusTransform X τ₁ τ₂) : detAutomorphyQuotient X τ₁ = X 0 0 - X 1 0 * τ₂ := by
@@ -93,12 +93,12 @@ private lemma torsion_smul_sub_mul_mem_lattice (p : ℕ) [Fact p.Prime] (u : ℤ
   obtain ⟨k₀, hk₀⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 (h 0)
   obtain ⟨k₁, hk₁⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 (h 1)
   have hk₀' := congrArg (Int.cast : ℤ → ℂ) hk₀
-  have hCastK := congrArg (Int.cast : ℤ → ℂ) hk₁
-  push_cast at hk₀' hCastK
+  have hk1Cast := congrArg (Int.cast : ℤ → ℂ) hk₁
+  push_cast at hk₀' hk1Cast
   refine mem_period_lattice_iff.2 ⟨k₀, -k₁, ?_⟩
   rw [torsionPoint, torsionPoint, mul_div_assoc', div_sub_div_same, eq_div_iff hp]
   push_cast
-  linear_combination -hk₀' + (τ : ℂ) * hCastK
+  linear_combination -hk₀' + (τ : ℂ) * hk1Cast
 
 private lemma coset_card_add_one_eq_index {L L' : PeriodPair} {s : Finset ℂ}
     (hs : NonzeroLatticeCosetRepresentatives L L' s) (N : Submodule ℤ (Fin 2 → ℤ)) (φ : (Fin 2 → ℤ) →+ ℂ)
@@ -107,7 +107,7 @@ private lemma coset_card_add_one_eq_index {L L' : PeriodPair} {s : Finset ℂ}
   obtain ⟨hle, hmem, hinj, hcov⟩ := hs
   set q := QuotientAddGroup.mk' L.lattice.toAddSubgroup
   set ψ := q.comp φ
-  have hKer : ψ.ker = N.toAddSubgroup := by
+  have hKerEq : ψ.ker = N.toAddSubgroup := by
     ext w
     simp only [AddMonoidHom.mem_ker, ψ, AddMonoidHom.comp_apply, q, QuotientAddGroup.mk'_apply,
       QuotientAddGroup.eq_zero_iff, Submodule.mem_toAddSubgroup]
@@ -120,7 +120,7 @@ private lemma coset_card_add_one_eq_index {L L' : PeriodPair} {s : Finset ℂ}
       Set.mem_image, Set.mem_insert_iff, Finset.mem_coe]
     constructor
     · rintro ⟨w, rfl⟩
-      rcases hcov (φ w) ((hφ _).2 ⟨w, rfl⟩) with hL | ⟨t, ht, htBound4⟩
+      rcases hcov (φ w) ((hφ _).2 ⟨w, rfl⟩) with hL | ⟨t, ht, hEq110⟩
       · refine ⟨0, Or.inl rfl, ?_⟩
         simp only [ψ, q, AddMonoidHom.comp_apply, map_zero, eq_comm (a := (0 : _ ⧸ _)),
           QuotientAddGroup.mk'_apply, QuotientAddGroup.eq_zero_iff]
@@ -128,7 +128,7 @@ private lemma coset_card_add_one_eq_index {L L' : PeriodPair} {s : Finset ℂ}
       · refine ⟨t, Or.inr ht, ?_⟩
         simp only [ψ, q, AddMonoidHom.comp_apply, QuotientAddGroup.mk'_apply, QuotientAddGroup.eq]
         rw [neg_add_eq_sub, Submodule.mem_toAddSubgroup]
-        exact htBound4
+        exact hEq110
     · rintro ⟨t, ht | ht, rfl⟩
       · exact ⟨0, by simp [ψ, ht]⟩
       · obtain ⟨w, hw⟩ := (hφ t).1 (hmem t ht).1
@@ -149,14 +149,14 @@ private lemma coset_card_add_one_eq_index {L L' : PeriodPair} {s : Finset ℂ}
       rw [← SetLike.coe_sort_coe, hrange, Nat.card_coe_set_eq, Set.ncard_coe_finset]
     _ = Nat.card ((Fin 2 → ℤ) ⧸ ψ.ker) :=
       Nat.card_congr (QuotientAddGroup.quotientKerEquivRange ψ).toEquiv.symm
-    _ = Nat.card ((Fin 2 → ℤ) ⧸ N) := by rw [hKer]; rfl
+    _ = Nat.card ((Fin 2 → ℤ) ⧸ N) := by rw [hKerEq]; rfl
 
 private lemma card_matrix_cokernel_eq_abs_det {A : Matrix (Fin 2) (Fin 2) ℤ} (hA : A.det ≠ 0) :
     Nat.card ((Fin 2 → ℤ) ⧸ LinearMap.range (toLin' A)) = A.det.natAbs := by
   have hinj : Function.Injective (toLin' A) := by
-    refine (injective_iff_map_eq_zero _).mpr fun v hWitness ↦ ?_
-    rw [toLin'_apply] at hWitness
-    have h := congrArg (A.adjugate *ᵥ ·) hWitness
+    refine (injective_iff_map_eq_zero _).mpr fun v hvZero ↦ ?_
+    rw [toLin'_apply] at hvZero
+    have h := congrArg (A.adjugate *ᵥ ·) hvZero
     simp only [mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec, mulVec_zero] at h
     exact (smul_eq_zero.mp h).resolve_left hA
   rw [← Submodule.natAbs_det_equiv _ (LinearEquiv.ofInjective _ hinj)]
@@ -185,7 +185,7 @@ theorem exists_scaled_fricke_superlattice {τ₁ τ₂ : ℍ} {X : Matrix (Fin 2
   obtain ⟨s, hs⟩ := exists_nonzero_lattice_coset_reps hle
   refine ⟨Λ, s, hs, ?_, hΛ, fun k v ↦ ?_⟩
   · set A : Matrix (Fin 2) (Fin 2) ℤ := u • !![X 0 0, -X 0 1; -X 1 0, X 1 1] with hA
-    have hDetAux5 : A.det = u ^ 2 * X.det := by
+    have hDetEq : A.det = u ^ 2 * X.det := by
       rw [hA, det_smul, det_fin_two_of, det_fin_two, Fintype.card_fin]
       ring
     let φ : (Fin 2 → ℤ) →+ ℂ := AddMonoidHom.mk' (fun w ↦ ((w 0 : ℂ) + w 1 * τ₂) / c)
@@ -221,7 +221,7 @@ theorem exists_scaled_fricke_superlattice {τ₁ τ₂ : ℍ} {X : Matrix (Fin 2
         simp [hA, mulVec, dotProduct, Fin.sum_univ_two, hcEq]
         linear_combination ((u * v 0) : ℂ) * e₁ + (u * v 1 : ℂ) * e₂
     rw [coset_card_add_one_eq_index hs _ φ hφ hN, card_matrix_cokernel_eq_abs_det (by
-        rw [hDetAux5]; exact mul_ne_zero (pow_ne_zero _ hu) hX.1.ne'), hDetAux5, Int.natAbs_mul,
+        rw [hDetEq]; exact mul_ne_zero (pow_ne_zero _ hu) hX.1.ne'), hDetEq, Int.natAbs_mul,
       Int.natAbs_pow]
   · rw [lattice_fricke_scale k hc hg₂ hg₃ (fun z ↦ (hP z).1), fricke_eq_lattice_fricke]
     set w := X.map ((↑) : ℤ → ZMod p) *ᵥ v

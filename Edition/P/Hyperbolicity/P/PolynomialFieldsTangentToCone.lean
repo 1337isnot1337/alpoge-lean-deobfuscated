@@ -71,10 +71,10 @@ theorem eval_field_combination_tangent {n R : ℕ} {x : Fin N → K} (C₀ : Con
     intro i
     have hH : (∑ l, F i l * pderiv l (G j)).IsHomogeneous (degF + (e - 1)) :=
       IsHomogeneous.sum _ _ _ fun l _ => (hF i l).mul he.pderiv
-    have hHx : aeval x (∑ l, F i l * pderiv l (G j)) = 0 := by
+    have hAevalSum : aeval x (∑ l, F i l * pderiv l (G j)) = 0 := by
       simp only [map_sum, map_mul, hTwist3]
       exact pair_action_pderiv_sum_eq_zero (ν i) x he hx
-    have := hy _ _ hH hHx
+    have := hy _ _ hH hAevalSum
     simpa [map_sum, map_mul, mul_comm] using this
   simp only [evalGradient, evalFieldCombination, dotProduct, hG, pderiv_map, complex_eval_map_eq_aeval, Finset.mul_sum]
   rw [Finset.sum_comm]

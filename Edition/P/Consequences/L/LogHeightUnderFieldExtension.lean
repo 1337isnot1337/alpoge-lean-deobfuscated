@@ -118,27 +118,27 @@ private lemma sum_finitePlace_posLog_algebraMap (x : K') :
   have hc0 : ∀ q, (c q : ℝ) ≠ 0 := fun q => by
     exact_mod_cast (Nat.mul_pos (q.asIdeal.ramificationIdx_pos (𝓞 K'))
       (q.asIdeal.inertiaDeg_pos (𝓞 K'))).ne'
-  have hFun : (fun q : HeightOneSpectrum (𝓞 K) =>
+  have hPosLogEq : (fun q : HeightOneSpectrum (𝓞 K) =>
       (FinitePlace.equivHeightOneSpectrum.symm q (algebraMap K' K x)).posLog) =
       fun q => (c q : ℝ) * G (HeightOneSpectrum.under (𝓞 K') q) :=
     funext fun q => finitePlace_posLog_algebraMap K' K q x
-  have hFinite2 : (Function.support G).Finite := finite_support_finitePlace_posLog hx
-  have hFinite28 := finite_support_finitePlace_posLog (L := K) ((map_ne_zero (algebraMap K' K)).2 hx)
-  rw [hFun] at hFinite28
+  have hSuppFinite : (Function.support G).Finite := finite_support_finitePlace_posLog hx
+  have hSuppFiniteK := finite_support_finitePlace_posLog (L := K) ((map_ne_zero (algebraMap K' K)).2 hx)
+  rw [hPosLogEq] at hSuppFiniteK
   rw [← finsum_comp_equiv (FinitePlace.equivHeightOneSpectrum (K := K)).symm
       (f := fun w : FinitePlace K => (w (algebraMap K' K x)).posLog),
     ← finsum_comp_equiv (FinitePlace.equivHeightOneSpectrum (K := K')).symm
       (f := fun w : FinitePlace K' => (w x).posLog)]
-  rw [hFun, ← hG, finsum_eq_sum_of_support_subset _ hFinite28.coe_toFinset.ge,
-    finsum_eq_sum_of_support_subset _ hFinite2.coe_toFinset.ge]
-  rw [← Finset.sum_fiberwise_of_maps_to (s := hFinite28.toFinset) (t := hFinite2.toFinset)
+  rw [hPosLogEq, ← hG, finsum_eq_sum_of_support_subset _ hSuppFiniteK.coe_toFinset.ge,
+    finsum_eq_sum_of_support_subset _ hSuppFinite.coe_toFinset.ge]
+  rw [← Finset.sum_fiberwise_of_maps_to (s := hSuppFiniteK.toFinset) (t := hSuppFinite.toFinset)
     (g := HeightOneSpectrum.under (𝓞 K')) (fun q hq => ?_), Finset.mul_sum]
   · refine Finset.sum_congr rfl fun p hp => ?_
     rw [Finset.sum_congr rfl (g := fun q => (c q : ℝ) * G p)
       (fun q hq => by rw [(Finset.mem_filter.1 hq).2]), ← Finset.sum_mul]
     congr 1
     have hp' : G p ≠ 0 := (Set.Finite.mem_toFinset _).1 hp
-    exact_mod_cast sum_ramification_inertia_eq_finrank2 K' K p hFinite28.toFinset fun q hq =>
+    exact_mod_cast sum_ramification_inertia_eq_finrank2 K' K p hSuppFiniteK.toFinset fun q hq =>
       (Set.Finite.mem_toFinset _).2 (mul_ne_zero (hc0 q) (hq ▸ hp'))
   · exact (Set.Finite.mem_toFinset _).2 (right_ne_zero_of_mul ((Set.Finite.mem_toFinset _).1 hq))
 

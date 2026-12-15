@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.Size2
 open MvPolynomial
 
-namespace MonicRootAddMulBound
+namespace SizeBounds5
 
 theorem bounded_add2 {σ : Type} {g : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 g P)
     (hQ : Bounded2 g Q) :
@@ -20,8 +20,7 @@ theorem bounded_add2 {σ : Type} {g : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bou
   refine ⟨(totalDegree_add P Q).trans (max_le (hP.1.trans (Nat.le_succ g))
       (hQ.1.trans (Nat.le_succ g))), ?_⟩
   have h := ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_add_le P Q
-  have h' : ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 P +
-      ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 Q ≤ 2 ^ (g + 1) := by
+  have h' : ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 P + ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 Q ≤ 2 ^ (g + 1) := by
     have := Nat.add_le_add hP.2 hQ.2
     rw [pow_succ]
     unfold ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5
@@ -40,6 +39,6 @@ theorem bounded_mono92 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g
     Bounded2 g' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right (by norm_num) h)⟩
 
-end MonicRootAddMulBound
+end SizeBounds5
 
 end ArithmeticCore.V.Vojta.Size2

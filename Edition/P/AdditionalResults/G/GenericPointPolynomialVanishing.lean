@@ -22,7 +22,7 @@ theorem eventually_bounded {σ : Type} (H : MvPolynomial σ ℤ) : ∀ᶠ g in a
 theorem finite_bounded_polynomials3 (σ : Type) [Finite σ] (e : ℕ) : {H : MvPolynomial σ ℤ | Bounded2 e H}.Finite := by
   classical
   let mon : (σ → Fin (e + 1)) → σ →₀ ℕ := fun v => Finsupp.equivFunOnFinite.symm fun i => v i
-  have hMon : ∀ H : MvPolynomial σ ℤ, Bounded2 e H → ∀ a ∈ H.support, ∃ v, mon v = a :=
+  have hMonomial : ∀ H : MvPolynomial σ ℤ, Bounded2 e H → ∀ a ∈ H.support, ∃ v, mon v = a :=
     fun H hH a ha => ⟨fun i => ⟨a i, Nat.lt_succ_of_le
       ((Finsupp.le_degree i a).trans ((le_totalDegree ha).trans hH.1))⟩, Finsupp.ext fun i => by simp [mon]⟩
   have hcoeff : ∀ H : MvPolynomial σ ℤ, Bounded2 e H → ∀ a, (H.coeff a).natAbs ≤ 2 ^ e := fun H hH a => by
@@ -31,15 +31,15 @@ theorem finite_bounded_polynomials3 (σ : Type) [Finite σ] (e : ℕ) : {H : MvP
     · simp [notMem_support_iff.1 ha]
   refine Set.Finite.of_injOn (f := fun H v => H.coeff (mon v))
     (t := Set.univ.pi fun _ => Set.Icc (-(2 ^ e : ℤ)) (2 ^ e)) (fun H hH v _ => ?_)
-    (fun H hH H' hHReal h => ?_) (Set.Finite.pi fun _ => Set.finite_Icc _ _)
+    (fun H hH H' hEq h => ?_) (Set.Finite.pi fun _ => Set.finite_Icc _ _)
   · have := hcoeff H hH (mon v)
     exact abs_le.1 (by rw [Int.abs_eq_natAbs]; exact_mod_cast this)
   · ext a
     by_cases ha : a ∈ H.support
-    · obtain ⟨v, rfl⟩ := hMon H hH a ha
+    · obtain ⟨v, rfl⟩ := hMonomial H hH a ha
       exact congrFun h v
     by_cases ha' : a ∈ H'.support
-    · obtain ⟨v, rfl⟩ := hMon H' hHReal a ha'
+    · obtain ⟨v, rfl⟩ := hMonomial H' hEq a ha'
       exact congrFun h v
     rw [notMem_support_iff.1 ha, notMem_support_iff.1 ha']
 
@@ -102,12 +102,12 @@ theorem distance_bound_holds {E : ℕ → ℕ} (hQ : QuotientMinorHeightBound E)
     ((eventually_all.2 fun q : Fin m × Fin (m + 3) => eventually_bounded (trivialAbelianVariety m (linear_combination_not_torsion q.1) - trivialAbelianVariety m q.2)).and
       (eventually_bounded (1 : MvPolynomial (Fin m ⊕ Empty) ℤ)))).exists
   obtain ⟨H, hHNonneg, hH⟩ := exists_nonzero_vanishing_on_exceptional (Fin m) (E g)
-  refine ⟨H, E g, hHNonneg, fun F _ _ z z0 hOneLeZ2 topGram hz a b ha hb' => ?_⟩
+  refine ⟨H, E g, hHNonneg, fun F _ _ z z0 hTraceBounds hTopGram hz a b ha hb' => ?_⟩
   have hEvalEq : ∀ j, aeval (Sum.elim (fun k => z (linear_combination_not_torsion k)) fun e : Empty => e.elim) (trivialAbelianVariety m j) = z j := fun j => by
     induction j using fin_add_three_cases with
     | h0 => rw [z0, index_zero, map_zero]
-    | h1 => rw [hOneLeZ2, genericPoint_one, map_zero]
-    | h2 => rw [topGram, genericPoint_two, map_one]
+    | h1 => rw [hTraceBounds, genericPoint_one, map_zero]
+    | h2 => rw [hTopGram, genericPoint_two, map_one]
     | h k => rw [genericPoint_shift, aeval_X, Sum.elim_inl]
   have hQ' := hQ g (Fin m) Empty (Fin m × Fin (m + 3)) (fun e => e.elim)
     (fun q => trivialAbelianVariety m (linear_combination_not_torsion q.1) - trivialAbelianVariety m q.2) (fun _ => 1) hcard (fun e => e.elim) (fun q => ⟨hb q, hb1⟩)

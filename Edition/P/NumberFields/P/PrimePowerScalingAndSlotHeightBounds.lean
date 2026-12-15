@@ -142,7 +142,7 @@ theorem base_and_homogenizing_coord_bounds : baseAndHomogenizingCoordinateBounds
     have : (0 : ℝ) ≤ ackermannBound2 n k τ l := Nat.cast_nonneg _
     nlinarith
   · show (Q' : ℝ) * (logHouse (z l) - ((hQIndep n k q J * ackermannBound2 n k τ l : ℕ) : ℝ) * Real.log q) ≤ weightDenominator k * J
-    have hErrorBound4 : (stageCount n k : ℝ) * τ l ≤ ackermannBound2 n k τ l := Nat.le_ceil _
+    have hScaleLeCeil : (stageCount n k : ℝ) * τ l ≤ ackermannBound2 n k τ l := Nat.le_ceil _
     have h1 : τ l * J ≤ ackermannBound2 n k τ l * (J / (stageCount n k : ℝ)) := by
       rw [mul_div_assoc']
       rw [le_div_iff₀ hr]
@@ -238,7 +238,7 @@ theorem factor_slot_coordinate_bounds : factorSlotCoordinateBounds := by
     have hDivLeLevelCount : J / (stageCount n k * Real.log q) ≤ hQIndep n k q J := Nat.le_ceil _
     have hLogLevelCountLt : (hQIndep n k q J : ℝ) < J / (stageCount n k * Real.log q) + 1 :=
         Nat.ceil_lt_add_one (by positivity)
-    have hErrorBound4 : (stageCount n k : ℝ) * τ (u j) ≤ ackermannBound2 n k τ (u j) := Nat.le_ceil _
+    have hScaleLeCeil : (stageCount n k : ℝ) * τ (u j) ≤ ackermannBound2 n k τ (u j) := Nat.le_ceil _
     have hDivMulLogEq : J / (stageCount n k * Real.log q) * Real.log q = J / stageCount n k := by field_simp
     refine ⟨?_, ?_⟩
     · have key : (ackermannBound2 n k τ (u j) : ℝ) * baseWeight3 n k * (weightDenominator k * J) =
@@ -256,7 +256,7 @@ theorem factor_slot_coordinate_bounds : factorSlotCoordinateBounds := by
           rw [← hDivMulLogEq]; exact mul_le_mul_of_nonneg_right hDivLeLevelCount hlq.le
         have h4 : τ (u j) * J = (stageCount n k * τ (u j)) * (J / stageCount n k) := by field_simp
         rw [h4]
-        exact mul_le_mul hErrorBound4 h3 (by positivity) (Nat.cast_nonneg _)
+        exact mul_le_mul hScaleLeCeil h3 (by positivity) (Nat.cast_nonneg _)
       have hneg : (to_exp_poly q (z (u j)) : ℝ) * Real.log q - ((hQIndep n k q J * ackermannBound2 n k τ (u j) : ℕ) : ℝ) *
           Real.log q ≤ 0 := by
         push_cast; nlinarith
@@ -392,13 +392,13 @@ theorem bezout_slot_coordinate_bounds : bezoutSlotCoordinateBounds := by
       have hsx : ‖e ((((q : 𝓞 F) ^ (hQIndep n k q J + i + 1) - c j * x : 𝓞 F) : F))‖ ≤
           rootDiscriminantScale F * ‖e (x : F)‖ := by
         rw [w.norm_embedding_eq, w.norm_embedding_eq]; exact hDiff j w
-      have auxiliaryBlockCompatibility : e ((c j : 𝓞 F) : F) * e (x : F) =
+      have hEmbeddingMulEq : e ((c j : 𝓞 F) : F) * e (x : F) =
           (q : ℂ) ^ (hQIndep n k q J + i + 1) - e
               ((((q : 𝓞 F) ^ (hQIndep n k q J + i + 1) - c j * x : 𝓞 F) : F)) := by
         push_cast; simp only [map_sub, map_mul, map_pow, map_natCast]; ring
       have hNormProdLe : ‖e ((c j : 𝓞 F) : F)‖ * ‖e (x : F)‖ ≤
           (q : ℝ) ^ (hQIndep n k q J + 1) * (3 * ‖e (x : F)‖) + rootDiscriminantScale F * ‖e (x : F)‖ := by
-        rw [← norm_mul, auxiliaryBlockCompatibility]
+        rw [← norm_mul, hEmbeddingMulEq]
         refine (norm_sub_le _ _).trans ?_
         rw [norm_pow, Complex.norm_natCast]
         have hN : (q : ℝ) ^ (hQIndep n k q J + i + 1) =
@@ -412,7 +412,7 @@ theorem bezout_slot_coordinate_bounds : bezoutSlotCoordinateBounds := by
             ((q : ℝ) ^ (hQIndep n k q J + 1) * 3 + rootDiscriminantScale F) * ‖e (x : F)‖ := by
           nlinarith
         exact le_of_mul_le_mul_right this hU
-      have hqLower : (1 : ℝ) ≤ (q : ℝ) ^ (hQIndep n k q J + 1) :=
+      have hOneLeQPow : (1 : ℝ) ≤ (q : ℝ) ^ (hQIndep n k q J + 1) :=
           one_le_pow₀ (by exact_mod_cast hq.one_lt.le)
       nlinarith
 

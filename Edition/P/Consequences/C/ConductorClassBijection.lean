@@ -27,17 +27,17 @@ private lemma conductor_eq_of_class_eq (hinv : ConductorVariableChangeInvariance
 theorem class_bijection_of_primitive_models : ClassBijectionFromPrimitiveModels := by
   intro hex huniq hinv hfac X
   refine ⟨?_, ?_, ?_⟩
-  · rintro ⟨A, B⟩ ⟨hReductionBound, hD, hX⟩
+  · rintro ⟨A, B⟩ ⟨hPrim6, hD, hX⟩
     refine ⟨shortWeierstrassCurve A B, rfl, ?_, ?_⟩
     · rw [short_weierstrass_curve_discriminant]
       exact mul_ne_zero (by norm_num) (by exact_mod_cast hD)
-    · rwa [hfac A B hReductionBound hD]
-  · rintro ⟨A, B⟩ ⟨hReductionBound, -, -⟩ ⟨A', B'⟩ ⟨hReduction26, -, -⟩ h
-    obtain ⟨rfl, rfl⟩ := huniq A B A' B' hReductionBound hReduction26 h
+    · rwa [hfac A B hPrim6 hD]
+  · rintro ⟨A, B⟩ ⟨hPrim6, -, -⟩ ⟨A', B'⟩ ⟨hReductionB, -, -⟩ h
+    obtain ⟨rfl, rfl⟩ := huniq A B A' B' hPrim6 hReductionB h
     rfl
   · rintro _ ⟨E, rfl, hE, hX⟩
-    obtain ⟨A, B, hReductionBound, hD, hClosed4⟩ := hex E hE
-    refine ⟨(A, B), ⟨hReductionBound, hD, ?_⟩, hClosed4⟩
-    rwa [← hfac A B hReductionBound hD, conductor_eq_of_class_eq hinv hClosed4]
+    obtain ⟨A, B, hPrim6, hD, hEq⟩ := hex E hE
+    refine ⟨(A, B), ⟨hPrim6, hD, ?_⟩, hEq⟩
+    rwa [← hfac A B hPrim6 hD, conductor_eq_of_class_eq hinv hEq]
 
 end ArithmeticResults.ConductorCount2

@@ -44,8 +44,8 @@ def HeightNormalization (n k : ℕ) (hn : 0 < n) (τ : ι → ℝ) (E : ℕ) (F 
 def pivotTailWitt (n : ℕ) : WittVector p (CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s => n)) :=
   WittVector.mk p fun j => if h : 0 < j ∧ j < n then X ⟨(pairGradingTwist, j), h.2⟩ else 0
 
-def truncatedInversePow (n levelStepCount : ℕ) : WittVector p (CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s => n)) :=
-  ∑ i ∈ Finset.range n, (((-1 : ℤ) ^ i * ((levelStepCount + i - 1).choose i : ℤ) : ℤ) : WittVector p _) * pivotTailWitt
+def truncatedInversePow (n level22 : ℕ) : WittVector p (CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s => n)) :=
+  ∑ i ∈ Finset.range n, (((-1 : ℤ) ^ i * ((level22 + i - 1).choose i : ℤ) : ℤ) : WittVector p _) * pivotTailWitt
       (ι := ι) (φ := φ) (s := s) p K n ^ i
 
 def scaledSubstitution (n k : ℕ) (τ : ι → ℝ) : CoordPolynomial K (fun _ : ι => n) →ₐ[K] CoordPolynomial K (fun _ : ExtendedIndex2 ι φ s => n) :=
@@ -126,8 +126,8 @@ def SubstitutionLaws2 : Prop := ∀ (ι φ : Type) [Fintype ι] [Fintype φ] (n 
 
 def InversePowCoeffBounds : Prop := ∀ (ι φ : Type) [Fintype ι] [Fintype φ] (n s k : ℕ) (τ : ι → ℝ) (p : ℕ)
     [Fact p.Prime]
-  (K : Type) [Field K] (levelStepCount : ℕ), ∀ j < n,
-  (truncatedInversePow (ι := ι) (φ := φ) (s := s) p K n levelStepCount).coeff j ∈ scaledWeightAtMost p K n k τ ((n - 1) * p ^ j) ⊓
+  (K : Type) [Field K] (level22 : ℕ), ∀ j < n,
+  (truncatedInversePow (ι := ι) (φ := φ) (s := s) p K n level22).coeff j ∈ scaledWeightAtMost p K n k τ ((n - 1) * p ^ j) ⊓
     restrictSupport K {a : WittMultiIndex (fun _ : ExtendedIndex2 ι φ s => n) | ∀ v, a v ≠ 0 → v.1.1 = pairGradingTwist ∧ 0 < v.1.2}
 
 def WittMulSupportWeights : Prop := ∀ (p : ℕ) [Fact p.Prime] (j : ℕ), ∀ a ∈ (WittVector.wittMul p j).support,

@@ -56,14 +56,14 @@ end HeightBoundOfLocalProductBounds
 open HeightBoundOfLocalProductBounds
 
 theorem height_bound_of_local_product_bounds : HeightBoundOfLocalProductBounds := by
-  intro F _ _ L α β γ δ₁ δ₂ δ₃ ι κ₁ κ₂ κ₃ _ _ _ _ u w Z P₁ P₂ P₃ hL hu hw hDataZ hSup4 hnon
-  have hMBound4 : ∀ v : AbsoluteValue F ℝ, 0 < ⨆ i, v (Z i) := fun v ↦ by
-    obtain ⟨i, hi⟩ := Function.ne_iff.mp hDataZ
+  intro F _ _ L α β γ δ₁ δ₂ δ₃ ι κ₁ κ₂ κ₃ _ _ _ _ u w Z P₁ P₂ P₃ hL hu hw hFibreInterp hSup hnon
+  have hSupPos : ∀ v : AbsoluteValue F ℝ, 0 < ⨆ i, v (Z i) := fun v ↦ by
+    obtain ⟨i, hi⟩ := Function.ne_iff.mp hFibreInterp
     exact (v.pos hi).trans_le (Finite.le_ciSup_of_le i le_rfl)
   have hM : ∀ {κ : Type} (P : κ → F) (v : AbsoluteValue F ℝ), 0 ≤ ⨆ i, v (P i) := fun P v ↦
     Real.iSup_nonneg fun i ↦ v.nonneg _
   have hlhs : ∀ v : AbsoluteValue F ℝ, 0 < v u ^ α * (⨆ i, v (Z i)) ^ β := fun v ↦
-    mul_pos (pow_pos (v.pos hu) _) (pow_pos (hMBound4 v) _)
+    mul_pos (pow_pos (v.pos hu) _) (pow_pos (hSupPos v) _)
   obtain ⟨v₀, hv₀⟩ := Multiset.card_pos_iff_exists_mem.mp (NumberField.totalWeight_pos F)
   have hnz : ∀ {κ : Type} (P : κ → F) (δ : ℕ), P = 0 → δ ≠ 0 → (⨆ i, v₀ (P i)) ^ δ = 0 := by
     intro κ P δ hP hδ
@@ -71,28 +71,28 @@ theorem height_bound_of_local_product_bounds : HeightBoundOfLocalProductBounds :
     simp [zero_pow hδ]
   have hP1Cases : P₁ ≠ 0 ∨ δ₁ = 0 := by
     by_contra! h
-    have := hSup4 v₀ hv₀
+    have := hSup v₀ hv₀
     rw [hnz P₁ δ₁ h.1 h.2] at this
     exact (hlhs v₀).not_ge (by simpa using this)
   have hP2Cases : P₂ ≠ 0 ∨ δ₂ = 0 := by
     by_contra! h
-    have := hSup4 v₀ hv₀
+    have := hSup v₀ hv₀
     rw [hnz P₂ δ₂ h.1 h.2] at this
     exact (hlhs v₀).not_ge (by simpa using this)
   have hP3Cases : P₃ ≠ 0 ∨ δ₃ = 0 := by
     by_contra! h
-    have := hSup4 v₀ hv₀
+    have := hSup v₀ hv₀
     rw [hnz P₃ δ₃ h.1 h.2] at this
     exact (hlhs v₀).not_ge (by simpa using this)
   obtain ⟨h₁f, h₁⟩ := sup_mul_support_finite hP1Cases
   obtain ⟨h₂f, h₂⟩ := sup_mul_support_finite hP2Cases
   obtain ⟨h₃f, h₃⟩ := sup_mul_support_finite hP3Cases
-  obtain ⟨hPower, hZAux4⟩ := sup_mul_support_finite (δ := β) (Or.inl hDataZ)
+  obtain ⟨hSupFinite, hSupBound⟩ := sup_mul_support_finite (δ := β) (Or.inl hFibreInterp)
   have huf := (hasFiniteMulSupport (K := F) hu).pow α
   have hwf := (hasFiniteMulSupport (K := F) hw).pow γ
   have hrf := ((hwf.mul h₁f).mul h₂f).mul h₃f
   have hleft : placeProduct (fun v ↦ v u ^ α * (⨆ i, v (Z i)) ^ β) = mulHeight Z ^ β := by
-    rw [place_product_mul huf hPower, place_product_pow (hasFiniteMulSupport (K := F) hu), place_product_eq_one hu, hZAux4,
+    rw [place_product_mul huf hSupFinite, place_product_pow (hasFiniteMulSupport (K := F) hu), place_product_eq_one hu, hSupBound,
       one_pow, one_mul]
   have hright : placeProduct (fun v ↦ v w ^ γ * (⨆ i, v (P₁ i)) ^ δ₁ * (⨆ i, v (P₂ i)) ^ δ₂ *
       (⨆ i, v (P₃ i)) ^ δ₃) = mulHeight P₁ ^ δ₁ * mulHeight P₂ ^ δ₂ * mulHeight P₃ ^ δ₃ := by
@@ -103,12 +103,12 @@ theorem height_bound_of_local_product_bounds : HeightBoundOfLocalProductBounds :
         (⨆ i, v (P₂ i)) ^ δ₂ * (⨆ i, v (P₃ i)) ^ δ₃).prod := by
     refine (Multiset.prod_map_le_prod_map₀ _ (fun v ↦ L * (v w ^ γ * (⨆ i, v (P₁ i)) ^ δ₁ *
       (⨆ i, v (P₂ i)) ^ δ₂ * (⨆ i, v (P₃ i)) ^ δ₃)) (fun v _ ↦ (hlhs v).le)
-      fun v hWitness ↦ by simpa only [mul_assoc] using hSup4 v hWitness).trans_eq ?_
+      fun v hv2 ↦ by simpa only [mul_assoc] using hSup v hv2).trans_eq ?_
     rw [Multiset.prod_map_mul, Multiset.map_const', Multiset.prod_replicate]
   have hN : ∏ᶠ v : nonarchAbsVal (K := F), v.val u ^ α * (⨆ i, v.val (Z i)) ^ β ≤
       ∏ᶠ v : nonarchAbsVal (K := F), v.val w ^ γ * (⨆ i, v.val (P₁ i)) ^ δ₁ * (⨆ i, v.val (P₂ i)) ^ δ₂ *
         (⨆ i, v.val (P₃ i)) ^ δ₃ :=
-    finprod_le_finprod₀ (huf.mul hPower) (fun v ↦ (hlhs v.val).le) hrf fun v ↦ hnon v.val v.prop
+    finprod_le_finprod₀ (huf.mul hSupFinite) (fun v ↦ (hlhs v.val).le) hrf fun v ↦ hnon v.val v.prop
   have hProdNonneg15 : ∀ v : AbsoluteValue F ℝ, 0 ≤ v w ^ γ * (⨆ i, v (P₁ i)) ^ δ₁ * (⨆ i, v (P₂ i)) ^ δ₂ *
       (⨆ i, v (P₃ i)) ^ δ₃ := fun v ↦ by
     have := hM P₁ v; have := hM P₂ v; have := hM P₃ v; have := v.nonneg w

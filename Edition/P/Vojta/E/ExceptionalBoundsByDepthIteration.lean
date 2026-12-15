@@ -68,27 +68,27 @@ end IteratedExceptionalBound
 open IteratedExceptionalBound in
 theorem assemble_iterated_exceptional_bound : IteratedExceptionalBound := by
   unfold IteratedExceptionalBound
-  intro hMin _ hFiber hM hAdjoin4 hReduction9
+  intro hMin _ hFiber hM hAdjoin hReduction
   unfold LargeHeightDichotomy
-  intro F σ _ _ _ _ a β r R x V hP hIndexJ
-  generalize hJDef2 : ∑ i, logHeight₁ (x (.inl i)) = J at hIndexJ ⊢
+  intro F σ _ _ _ _ a β r R x V hP hHeightBound
+  generalize hJDef2 : ∑ i, logHeight₁ (x (.inl i)) = J at hHeightBound ⊢
   have hdim : card σ + finrank ℚ F ≤ a := by
     unfold isAdmissibleTangentData at hP
     exact hP.1
   have hτ : card (σ × Fin (finrank ℚ F)) ≤ a ^ 2 := by
     rw [Fintype.card_prod, Fintype.card_fin, sq]
     exact Nat.mul_le_mul (by omega) (by omega)
-  have hLogLeS : a ^ 2 ≤ towerBudget a β := (sq_le_initial_growth_bound a β).trans (initial_le_fourth_power_bound hM a β)
+  have hSqLeBudget : a ^ 2 ≤ towerBudget a β := (sq_le_initial_growth_bound a β).trans (initial_le_fourth_power_bound hM a β)
   have hpos : 0 < towerBudget a β := (initial_growth_bound_pos a β).trans_le (initial_le_fourth_power_bound hM a β)
   have hE := depth_pow_mul_le_exceptional_bound (β := β) hM hτ
-  obtain ⟨pts, hs0, hBaseProduct⟩ := hFiber.2
+  obtain ⟨baseSet, hs0, hBaseProduct⟩ := hFiber.2
   have h0 := hBaseProduct (towerBudget a β) (towerBudget a β)
     (depth a β ^ (2 * card (σ × Fin (finrank ℚ F)) + 2) * towerBudget a β) J le_rfl hpos
-    (le_trans (by exact_mod_cast Nat.pow_le_pow_right (by norm_num) (size_mono6 hE)) hIndexJ)
-  obtain ⟨𝒢', ε, c, X', L', -, -, hL', -, hc, hT, hSquareLt⟩ :=
-    hAdjoin4 pts (towerBudget a β) 2 (towerBudget a β) (depth a β) J (σ × Fin (finrank ℚ F)) (minpolyCoeffCoord x)
-      (by rw [hs0, zero_add]; exact hτ.trans hLogLeS) (third_weight_le_depth hM a β) h0
-  have hCountBound : ∀ k, 𝒢'.T k ∈ Set.range c := by
+    (le_trans (by exact_mod_cast Nat.pow_le_pow_right (by norm_num) (size_mono6 hE)) hHeightBound)
+  obtain ⟨𝒢', ε, c, X', L', -, -, hL', -, hc, hT, hCoverSpec⟩ :=
+    hAdjoin baseSet (towerBudget a β) 2 (towerBudget a β) (depth a β) J (σ × Fin (finrank ℚ F)) (minpolyCoeffCoord x)
+      (by rw [hs0, zero_add]; exact hτ.trans hSqLeBudget) (third_weight_le_depth hM a β) h0
+  have hTInRange : ∀ k, 𝒢'.T k ∈ Set.range c := by
     intro k
     apply hT
     rintro ⟨i, -⟩
@@ -96,14 +96,14 @@ theorem assemble_iterated_exceptional_bound : IteratedExceptionalBound := by
     omega
   have hh : ∀ k, logHeight₁ (minpolyCoeffCoord x k) ≤ 2 * J := by
     rintro ⟨i, m⟩
-    have hMin2 := hMin F (x (.inl i)) m
+    have hMinApplied := hMin F (x (.inl i)) m
     have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-    simp only [StatementData.ht, finrank_self, Nat.cast_one, div_one] at hMin2
-    rw [mul_add, mul_div_cancel₀ _ hd.ne', mul_one] at hMin2
+    simp only [StatementData.ht, finrank_self, Nat.cast_one, div_one] at hMinApplied
+    rw [mul_add, mul_div_cancel₀ _ hd.ne', mul_one] at hMinApplied
     have hi : logHeight₁ (x (.inl i)) ≤ J :=
       hJDef2 ▸ Finset.single_le_sum (fun j _ => zero_le_logHeight₁ (x (.inl j))) (Finset.mem_univ i)
     have ha : (finrank ℚ F : ℝ) ≤ J := by
-      refine le_trans ?_ hIndexJ
+      refine le_trans ?_ hHeightBound
       exact_mod_cast (show finrank ℚ F ≤ 2 ^ size (heightThreshold6 a β) by
         calc finrank ℚ F ≤ a ^ 2 := (by omega : finrank ℚ F ≤ a).trans (Nat.le_self_pow (by norm_num) a)
           _ ≤ heightThreshold6 a β := sq_le_exceptional_bound hM a β
@@ -111,7 +111,7 @@ theorem assemble_iterated_exceptional_bound : IteratedExceptionalBound := by
           _ ≤ 2 ^ size (heightThreshold6 a β) := Nat.lt_two_pow_self.le)
     change logHeight₁ ((minpoly ℚ (x (.inl i))).coeff m) ≤ 2 * J
     linarith
-  rcases hReduction9 F σ a β X' L' r J R x V 𝒢' c hP hSquareLt hCountBound (fun k => ⟨(hc k).1, (hc k).2, hh k⟩) with hx | hx
+  rcases hReduction F σ a β X' L' r J R x V 𝒢' c hP hCoverSpec hTInRange (fun k => ⟨(hc k).1, (hc k).2, hh k⟩) with hx | hx
   · left
     refine exceptional_mono (Nat.pow_le_pow_right (by norm_num) (size_mono6 ?_)) hx
     calc depth a β * L' ≤ depth a β * (depth a β ^ (2 * card (σ × Fin (finrank ℚ F)) + 1) * towerBudget a β) :=

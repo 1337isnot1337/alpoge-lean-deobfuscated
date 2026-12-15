@@ -20,7 +20,7 @@ public import P.Arithmetic.T.TensorActionIsMultiplicative
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 theorem theta_eta_transformation_expansion : ArithmeticResults.ThetaEtaTransformationAndExpansion :=
   theta_transformation_assembly theta_eta_T_transformation
@@ -29,4 +29,4 @@ theorem theta_eta_transformation_expansion : ArithmeticResults.ThetaEtaTransform
     (theta_component_nonvanishing theta_qExpansion_exists)
     (invariance_of_generators tensorAction_mul)
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

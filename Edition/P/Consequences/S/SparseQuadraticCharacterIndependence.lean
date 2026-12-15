@@ -89,13 +89,13 @@ theorem exists_shift_avoiding_affine_collisions {ι : Type} (S : Finset ι) (b :
         _ = Finset.univ.card := by rw [Finset.card_univ, ZMod.card])
   refine ⟨d, fun i hi j hj he => hd (Finset.mem_image.2
     ⟨(i, j), Finset.mem_product.2 ⟨hi, Finset.mem_range.2 hj⟩, ?_⟩)⟩
-  have hMJ : (m : ZMod p) - j ≠ 0 := by
+  have hSubNeZero : (m : ZMod p) - j ≠ 0 := by
     rw [← Nat.cast_sub hj.le, Ne, ZMod.natCast_eq_zero_iff]
     intro hdvd
     have := Nat.le_of_dvd (Nat.sub_pos_of_lt hj) hdvd
     omega
   simp only [f]
-  rw [div_eq_iff (mul_ne_zero (mul_ne_zero h2 hα) hMJ)]
+  rw [div_eq_iff (mul_ne_zero (mul_ne_zero h2 hα) hSubNeZero)]
   linear_combination he
 
 theorem quadratic_phase_fibre_sum_eq_zero (hψ : ψ ≠ 1) (k : ℕ) :
@@ -114,9 +114,9 @@ theorem quadratic_phase_fibre_sum_eq_zero (hψ : ψ ≠ 1) (k : ℕ) :
     · rw [Finset.filter_congr (q := fun i => b i = β) fun i hi => by simp [hc i hi]]
       exact sum_coeff_eq_zero_of_fixed_quadratic hψ S a b c α hc h β
     push Not at hc
-    obtain ⟨i₀, hi₀, hNonzero⟩ := hc
+    obtain ⟨i₀, hi₀, hIndexSpec⟩ := hc
     set a₀ := a i₀ with ha₀
-    have hα : α - a₀ ≠ 0 := sub_ne_zero.2 (Ne.symm hNonzero)
+    have hα : α - a₀ ≠ 0 := sub_ne_zero.2 (Ne.symm hIndexSpec)
     set S₀ := S.filter (a · = a₀) with hSZero
     set S₁ := S.filter (fun i => ¬ a i = a₀) with hS₁
     set m := S₀.card with hm
@@ -126,7 +126,7 @@ theorem quadratic_phase_fibre_sum_eq_zero (hψ : ψ ≠ 1) (k : ℕ) :
       Nat.pow_le_pow_right (by omega) (by
         calc 2 = 2 ^ 1 := by norm_num
           _ ≤ 2 ^ (k + 1) := Nat.pow_le_pow_right (by norm_num) (by omega))
-    have hFourBound : 4 < p := by
+    have hFourLtP : 4 < p := by
       have : 2 ^ 2 ≤ (S.card + 1) ^ 2 := Nat.pow_le_pow_left (by omega) 2
       omega
     have h2 : (2 : ZMod p) ≠ 0 := by
@@ -134,18 +134,18 @@ theorem quadratic_phase_fibre_sum_eq_zero (hψ : ψ ≠ 1) (k : ℕ) :
       intro hdvd
       have := Nat.le_of_dvd (by norm_num) hdvd
       omega
-    have hMBound2 : m ≤ S.card := by rw [hm, ← hcard]; omega
-    have hSize : S.card * m < p := by
-      calc S.card * m ≤ S.card * S.card := Nat.mul_le_mul_left _ hMBound2
+    have hMLeCard : m ≤ S.card := by rw [hm, ← hcard]; omega
+    have hCardMulMLtP : S.card * m < p := by
+      calc S.card * m ≤ S.card * S.card := Nat.mul_le_mul_left _ hMLeCard
         _ < (S.card + 1) ^ 2 := by nlinarith
         _ < p := lt_of_le_of_lt hsq hp
-    have hRltP : S.card < p :=
+    have hCardLtP : S.card < p :=
       lt_of_lt_of_le (by nlinarith : S.card < (S.card + 1) ^ 2) (lt_of_le_of_lt hsq hp).le
-    obtain ⟨d, hd⟩ := exists_shift_avoiding_affine_collisions S b β (α - a₀) m hα h2 (by omega) hSize
+    obtain ⟨d, hd⟩ := exists_shift_avoiding_affine_collisions S b β (α - a₀) m hα h2 (by omega) hCardMulMLtP
     set P : K[X] := ∏ i ∈ S₀, (X - C (ψ (b i * d))) with hP
     have hPdeg : P.natDegree = m := natDegree_finsetProd_X_sub_C_eq_card _ _
-    have hMonic2 : P.Monic := monic_prod_of_monic _ _ fun i _ => monic_X_sub_C _
-    have hPolyZero2 : ∀ i ∈ S₀, ∑ j ∈ Finset.range (m + 1), P.coeff j * ψ (b i * d) ^ j = 0 := by
+    have hPMonic : P.Monic := monic_prod_of_monic _ _ fun i _ => monic_X_sub_C _
+    have hCoeffSumZero : ∀ i ∈ S₀, ∑ j ∈ Finset.range (m + 1), P.coeff j * ψ (b i * d) ^ j = 0 := by
       intro i hi
       rw [← hPdeg, ← eval_eq_sum_range, hP, eval_prod]
       exact Finset.prod_eq_zero hi (by simp)
@@ -155,7 +155,7 @@ theorem quadratic_phase_fibre_sum_eq_zero (hψ : ψ ≠ 1) (k : ℕ) :
       intro t
       let T : ι → ℕ → K := fun i j => P.coeff j *
         (c i * (ψ (-a₀ * (t + j * d) ^ 2) * ψ (a i * (t + j * d) ^ 2 + b i * (t + j * d))))
-      have imported_bound_spec : ∑ i ∈ S, ∑ j ∈ Finset.range (m + 1), T i j = 0 := by
+      have hSumSZero : ∑ i ∈ S, ∑ j ∈ Finset.range (m + 1), T i j = 0 := by
         rw [Finset.sum_comm]
         refine Finset.sum_eq_zero fun j _ => ?_
         calc ∑ i ∈ S, T i j = P.coeff j * ψ (-a₀ * (t + j * d) ^ 2) *
@@ -163,7 +163,7 @@ theorem quadratic_phase_fibre_sum_eq_zero (hψ : ψ ≠ 1) (k : ℕ) :
               rw [Finset.mul_sum]
               exact Finset.sum_congr rfl fun i _ => by ring
           _ = 0 := by rw [h, mul_zero]
-      have hZeroTerm : ∑ i ∈ S₀, ∑ j ∈ Finset.range (m + 1), T i j = 0 := by
+      have hSumSZeroPart : ∑ i ∈ S₀, ∑ j ∈ Finset.range (m + 1), T i j = 0 := by
         refine Finset.sum_eq_zero fun i hi => ?_
         have hai : a i = a₀ := (Finset.mem_filter.1 hi).2
         calc ∑ j ∈ Finset.range (m + 1), T i j = c i * ψ (b i * t) *
@@ -176,18 +176,18 @@ theorem quadratic_phase_fibre_sum_eq_zero (hψ : ψ ≠ 1) (k : ℕ) :
                   b i * t + j • (b i * d) by rw [nsmul_eq_mul]; ring,
                 AddChar.map_add_eq_mul, AddChar.map_nsmul_eq_pow]
               ring
-          _ = 0 := by rw [hPolyZero2 i hi, mul_zero]
-      have hRest : ∑ i ∈ S₁, ∑ j ∈ Finset.range (m + 1), T i j = 0 := by
+          _ = 0 := by rw [hCoeffSumZero i hi, mul_zero]
+      have hSumSOnePart : ∑ i ∈ S₁, ∑ j ∈ Finset.range (m + 1), T i j = 0 := by
         have := Finset.sum_filter_add_sum_filter_not S (a · = a₀)
           (fun i => ∑ j ∈ Finset.range (m + 1), T i j)
-        rw [imported_bound_spec, hZeroTerm, zero_add] at this
+        rw [hSumSZero, hSumSZeroPart, zero_add] at this
         exact this
-      rw [Finset.sum_product, ← hRest]
+      rw [Finset.sum_product, ← hSumSOnePart]
       refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
       simp only [T]
       rw [quadratic_character_shift_identity]
       ring_nf
-    have hCompat : ((S₁ ×ˢ Finset.range (m + 1)).image fun x => a x.1 - a₀) ⊆
+    have hShiftImageSubset : ((S₁ ×ˢ Finset.range (m + 1)).image fun x => a x.1 - a₀) ⊆
         ((S.image a).erase a₀).image (· - a₀) := by
       intro y hy
       obtain ⟨⟨i, j⟩, hx, rfl⟩ := Finset.mem_image.1 hy
@@ -195,7 +195,7 @@ theorem quadratic_phase_fibre_sum_eq_zero (hψ : ψ ≠ 1) (k : ℕ) :
       obtain ⟨hiS, hia⟩ := Finset.mem_filter.1 hi
       exact Finset.mem_image.2 ⟨a i, Finset.mem_erase.2 ⟨hia, Finset.mem_image_of_mem a hiS⟩, rfl⟩
     have hk' : ((S₁ ×ˢ Finset.range (m + 1)).image fun x => a x.1 - a₀).card ≤ k := by
-      calc _ ≤ (((S.image a).erase a₀).image (· - a₀)).card := Finset.card_le_card hCompat
+      calc _ ≤ (((S.image a).erase a₀).image (· - a₀)).card := Finset.card_le_card hShiftImageSubset
         _ ≤ ((S.image a).erase a₀).card := Finset.card_image_le
         _ = (S.image a).card - 1 :=
           Finset.card_erase_of_mem (Finset.mem_image_of_mem a hi₀)
@@ -206,11 +206,11 @@ theorem quadratic_phase_fibre_sum_eq_zero (hψ : ψ ≠ 1) (k : ℕ) :
             Nat.pow_le_pow_left (by nlinarith) _
         _ = (S.card + 1) ^ 2 ^ (k + 1) := by rw [← pow_mul, ← pow_succ']
         _ < p := hp
-    have hIAux3 := ih (S₁ ×ˢ Finset.range (m + 1)) (fun x => a x.1 - a₀)
+    have hShiftInduction := ih (S₁ ×ˢ Finset.range (m + 1)) (fun x => a x.1 - a₀)
       (fun x => b x.1 + 2 * (a x.1 - a₀) * x.2 * d)
       (fun x => P.coeff x.2 * c x.1 * ψ ((a x.1 - a₀) * (x.2 * d) ^ 2 + b x.1 * (x.2 * d)))
       hk' hp' hnew (α - a₀) (β + 2 * (α - a₀) * m * d)
-    have hComparison3 : ((S₁ ×ˢ Finset.range (m + 1)).filter fun x : ι × ℕ => a x.1 - a₀ = α - a₀ ∧
+    have hShiftFilter : ((S₁ ×ˢ Finset.range (m + 1)).filter fun x : ι × ℕ => a x.1 - a₀ = α - a₀ ∧
         b x.1 + 2 * (a x.1 - a₀) * x.2 * d = β + 2 * (α - a₀) * m * d) =
         (S.filter fun i => a i = α ∧ b i = β) ×ˢ {m} := by
       ext ⟨i, j⟩
@@ -226,10 +226,10 @@ theorem quadratic_phase_fibre_sum_eq_zero (hψ : ψ ≠ 1) (k : ℕ) :
       · rintro ⟨⟨hi, ha, hb⟩, rfl⟩
         refine ⟨⟨⟨hi, ?_⟩, by omega⟩, by rw [ha], by rw [ha, hb]⟩
         rw [ha]
-        exact Ne.symm hNonzero
-    rw [hComparison3, Finset.sum_product] at hIAux3
-    simp only [Finset.sum_singleton] at hIAux3
-    have hlead : P.coeff m = 1 := by rw [← hPdeg]; exact hMonic2.coeff_natDegree
+        exact Ne.symm hIndexSpec
+    rw [hShiftFilter, Finset.sum_product] at hShiftInduction
+    simp only [Finset.sum_singleton] at hShiftInduction
+    have hlead : P.coeff m = 1 := by rw [← hPdeg]; exact hPMonic.coeff_natDegree
     have hsum : ∑ i ∈ S with a i = α ∧ b i = β,
         P.coeff m * c i * ψ ((a i - a₀) * (m * d) ^ 2 + b i * (m * d)) =
         ψ ((α - a₀) * (m * d) ^ 2 + β * (m * d)) * ∑ i ∈ S with a i = α ∧ b i = β, c i := by
@@ -238,8 +238,8 @@ theorem quadratic_phase_fibre_sum_eq_zero (hψ : ψ ≠ 1) (k : ℕ) :
       obtain ⟨-, ha, hb⟩ := Finset.mem_filter.1 hi
       rw [hlead, ha, hb]
       ring
-    rw [hsum] at hIAux3
-    exact (mul_eq_zero.1 hIAux3).resolve_left (add_char_apply_ne_zero2 ψ _)
+    rw [hsum] at hShiftInduction
+    exact (mul_eq_zero.1 hShiftInduction).resolve_left (add_char_apply_ne_zero2 ψ _)
 
 end SparseQuadraticCharacterIndependence
 

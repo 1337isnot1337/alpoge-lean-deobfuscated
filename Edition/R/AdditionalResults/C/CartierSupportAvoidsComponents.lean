@@ -40,7 +40,7 @@ private theorem mem_prime_of_not_mem_basic_open {X : Scheme.{u}} {U : X.Opens}
   rw [hU.fromSpec_primeIdealOf ⟨x, hx⟩] at h2
   exact h2
 
-private theorem generator_mem_prime_of_mem_support {X : Scheme.{u}} {I : X.IdealSheafData}
+private theorem mem_prime_ideal_of_mem_support {X : Scheme.{u}} {I : X.IdealSheafData}
     {U : X.affineOpens} {x : (X : Type u)} (hx : x ∈ U.1) {f : Γ(X, U.1)}
     (hf : f ∈ I.ideal U) (hxs : x ∈ I.support) :
     f ∈ (U.2.primeIdealOf ⟨x, hx⟩).asIdeal := by
@@ -61,7 +61,7 @@ theorem isEffectiveCartierIdeal.component_not_subset_support
   obtain ⟨U, f, hxU, hf, hIdealSpan⟩ := hD ξ
   have hfMem : f ∈ D.ideal U := by rw [hIdealSpan]; exact Ideal.subset_span rfl
   have hfp : f ∈ (U.2.primeIdealOf ⟨ξ, hxU⟩).asIdeal :=
-    generator_mem_prime_of_mem_support hxU hfMem (hsub hxiZ)
+    mem_prime_ideal_of_mem_support hxU hfMem (hsub hxiZ)
   have hMinimal : (U.2.primeIdealOf ⟨ξ, hxU⟩).asIdeal ∈ minimalPrimes Γ(X, U.1) := by
     refine ⟨⟨(U.2.primeIdealOf ⟨ξ, hxU⟩).isPrime, bot_le⟩, ?_⟩
     rintro q ⟨hq, -⟩ hqLe2

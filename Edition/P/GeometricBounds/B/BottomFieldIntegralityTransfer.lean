@@ -145,17 +145,17 @@ theorem clear {n : ℕ} (T : Fin n → K) (q : MvPolynomial (Fin n) (⊥ : Inter
       IsIntegral (Algebra.adjoin ℚ (Set.range T)) (aeval T c * x) := by
   classical
   obtain ⟨p, hp, hpx⟩ := hx
-  choose A Control hBAux hAB using fun k => (hR (p.coeff k : K)).1 (p.coeff k).2
+  choose A factor7 hBAux hAB using fun k => (hR (p.coeff k : K)).1 (p.coeff k).2
   obtain ⟨N, hN⟩ : ∃ N, p.natDegree = N := ⟨_, rfl⟩
-  refine ⟨∏ k ∈ Finset.range (N + 1), Control k, ?_, ?_⟩
+  refine ⟨∏ k ∈ Finset.range (N + 1), factor7 k, ?_, ?_⟩
   · rw [hq.dvd_finsetProd_iff]
     rintro ⟨k, -, hk⟩
     exact hBAux k hk
-  set c := ∏ k ∈ Finset.range (N + 1), Control k with hcEq
+  set c := ∏ k ∈ Finset.range (N + 1), factor7 k with hcEq
   have hcR : aeval T c ∈ R := (hR _).2 ⟨c, 1, hq.not_dvd_one, by simp⟩
   set s : R := ⟨aeval T c, hcR⟩
-  have hRoot5 := Polynomial.scaleRoots_eval₂_eq_zero (algebraMap R K) (s := s) hpx
-  have hMon : ((p.scaleRoots s).map (algebraMap R K)).Monic :=
+  have hScaleEvalZero := Polynomial.scaleRoots_eval₂_eq_zero (algebraMap R K) (s := s) hpx
+  have hScaleMonic : ((p.scaleRoots s).map (algebraMap R K)).Monic :=
     ((Polynomial.monic_scaleRoots_iff s).2 hp).map _
   have hlift : (p.scaleRoots s).map (algebraMap R K) ∈
       Polynomial.lifts (algebraMap (Algebra.adjoin ℚ (Set.range T)) K) := by
@@ -166,8 +166,8 @@ theorem clear {n : ℕ} (T : Fin n → K) (q : MvPolynomial (Fin n) (⊥ : Inter
       ⟨⟨_, h⟩, rfl⟩
     rcases lt_trichotomy k N with hk | hk | hk
     · have hsplit : (p.coeff k : K) * aeval T c =
-          aeval T (A k * ∏ j ∈ (Finset.range (N + 1)).erase k, Control j) := by
-        have hc : c = Control k * ∏ j ∈ (Finset.range (N + 1)).erase k, Control j :=
+          aeval T (A k * ∏ j ∈ (Finset.range (N + 1)).erase k, factor7 j) := by
+        have hc : c = factor7 k * ∏ j ∈ (Finset.range (N + 1)).erase k, factor7 j :=
           (Finset.mul_prod_erase _ _ (Finset.mem_range.2 (by omega))).symm
         rw [hc, map_mul, ← mul_assoc, hAB k, map_mul]
       obtain ⟨e, he⟩ : ∃ e, N - k = e + 1 := ⟨N - k - 1, by omega⟩
@@ -177,21 +177,21 @@ theorem clear {n : ℕ} (T : Fin n → K) (q : MvPolynomial (Fin n) (⊥ : Inter
       simp
     · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]
       simp
-  obtain ⟨Q, hQ, -, hQ2⟩ := Polynomial.lifts_and_degree_eq_and_monic hlift hMon
-  refine ⟨Q, hQ2, ?_⟩
+  obtain ⟨Q, hQ, -, hQMonic⟩ := Polynomial.lifts_and_degree_eq_and_monic hlift hScaleMonic
+  refine ⟨Q, hQMonic, ?_⟩
   rw [← Polynomial.eval_map, hQ, Polynomial.eval_map]
-  exact hRoot5
+  exact hScaleEvalZero
 
 end bounded_denominator_reduction
 
 theorem bounded_denominator_reduction : BoundedIntegralDenominatorReduction := by
-  intro hDBound3 hPL G hU5 g d X product_le_saturatedFamily
-  obtain ⟨H, hHNonneg, hErrorBound, hEntropyBound⟩ := hU5 g d X product_le_saturatedFamily
+  intro hDBound hPL G hU g d X hSaturated
+  obtain ⟨H, hHNonneg, hErrorBound, hEntropyBound⟩ := hU g d X hSaturated
   refine ⟨H, hHNonneg, hErrorBound, fun m f hf => ?_⟩
   by_contra hρ
-  have hTB := _root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.transcendence_basis_bot_of_rat X.basis
-  obtain ⟨q, v, R, B, e, hq, hvRho, hvAux, hR, hB, -, hMatVec, hunit⟩ :=
-    hDBound3 X.K ⊥ (_root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.fg_top_over_bot_of_adjoin_eq_top2 X.y X.top) X.n X.τ hTB _
+  have hBasisProp := _root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.transcendence_basis_bot_of_rat X.basis
+  obtain ⟨q, v, R, B, e, hq, hValProp, hValQLtOne, hR, hB, -, hBValLeOne, hunit⟩ :=
+    hDBound X.K ⊥ (_root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.fg_top_over_bot_of_adjoin_eq_top2 X.y X.top) X.n X.τ hBasisProp _
       (fun h => hρ (_root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.is_integral_of_subalgebra_subset _ _
         (fun x hx =>
           _root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.mem_adjoin_rat_of_mem_adjoin_bot hx) h))
@@ -201,110 +201,110 @@ theorem bounded_denominator_reduction : BoundedIntegralDenominatorReduction := b
   set O := v.valuationSubring with hODef
   have hE := v.isEquiv_valuation_valuationSubring
   have hmem : ∀ x, x ∈ O ↔ v x ≤ 1 := fun x => v.mem_valuationSubring_iff x
-  have hR2 : ∀ x ∈ R, v x ≤ 1 := fun x hx =>
-    hMatVec x ((hB x).2 (_root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.is_integral_of_mem_subalgebra9 R hx))
-  have haAux11 : ∀ c : MvPolynomial (Fin X.n) (⊥ : IntermediateField ℚ X.K), aeval X.τ c ∈ R :=
+  have hValLeOne : ∀ x ∈ R, v x ≤ 1 := fun x hx =>
+    hBValLeOne x ((hB x).2 (_root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.is_integral_of_mem_subalgebra9 R hx))
+  have hEvalMemR : ∀ c : MvPolynomial (Fin X.n) (⊥ : IntermediateField ℚ X.K), aeval X.τ c ∈ R :=
     fun c => (hR _).2 ⟨c, 1, hq.not_dvd_one, by simp⟩
-  have hEvalValLeOne : ∀ c : MvPolynomial (Fin X.n) ℚ, v (aeval X.τ c) ≤ 1 := fun c => by
+  have hValEvalLe : ∀ c : MvPolynomial (Fin X.n) ℚ, v (aeval X.τ c) ≤ 1 := fun c => by
     rw [← _root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.aeval_map_equiv_rat_bot]
-    exact hR2 _ (haAux11 _)
-  have hBaseEvalVal : ∀ c : MvPolynomial (Fin X.n) (⊥ : IntermediateField ℚ X.K),
+    exact hValLeOne _ (hEvalMemR _)
+  have hEvalProp : ∀ c : MvPolynomial (Fin X.n) (⊥ : IntermediateField ℚ X.K),
       ¬ MvPolynomial.mapEquiv (Fin X.n)
         (_root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.ratEquivBot (K := X.K)) q' ∣ c →
       v (aeval X.τ c) = 1 := by
     intro c hc
-    have hNonzero : aeval X.τ c ≠ 0 := by
+    have hEvalNeZero2 : aeval X.τ c ≠ 0 := by
       intro h0
       apply hc
-      rw [algebraicIndependent_iff.1 hTB.1 c h0]
+      rw [algebraicIndependent_iff.1 hBasisProp.1 c h0]
       exact dvd_zero _
-    have hinv : (aeval X.τ c)⁻¹ ∈ R := (hR _).2 ⟨1, c, hc, by rw [map_one, inv_mul_cancel₀ hNonzero]⟩
+    have hinv : (aeval X.τ c)⁻¹ ∈ R := (hR _).2 ⟨1, c, hc, by rw [map_one, inv_mul_cancel₀ hEvalNeZero2]⟩
     exact _root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.valuation_eq_one_of_le_of_inv_le v
-      (hR2 _ (haAux11 c)) (hR2 _ hinv) hNonzero
-  have hEvalValEqOne : ∀ c : MvPolynomial (Fin X.n) ℚ, ¬ q' ∣ c → v (aeval X.τ c) = 1 := by
+      (hValLeOne _ (hEvalMemR c)) (hValLeOne _ hinv) hEvalNeZero2
+  have hValEqOne : ∀ c : MvPolynomial (Fin X.n) ℚ, ¬ q' ∣ c → v (aeval X.τ c) = 1 := by
     intro c hc
     rw [← _root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.aeval_map_equiv_rat_bot]
-    exact hBaseEvalVal _ (by rwa [map_dvd_iff])
+    exact hEvalProp _ (by rwa [map_dvd_iff])
   have hcont : ContainsRationalsAndCoordinates O X.τ := by
     refine ⟨fun r => (hmem _).2 ?_, fun j => (hmem _).2 ?_⟩
     · have h : (r : X.K) = aeval X.τ (MvPolynomial.C r) := by
         rw [aeval_C]
         exact (eq_ratCast (algebraMap ℚ X.K) r).symm
       rw [h]
-      exact hEvalValLeOne _
+      exact hValEvalLe _
     · have h : X.τ j = aeval X.τ (MvPolynomial.X j : MvPolynomial (Fin X.n) ℚ) :=
         (aeval_X _ _).symm
       rw [h]
-      exact hEvalValLeOne _
+      exact hValEvalLe _
   have hPrimeValLtOne : O.valuation (aeval X.τ q') < 1 := by
-    rw [_root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.aeval_map_equiv_rat_bot] at hvAux
-    exact hE.lt_one_iff_lt_one.1 hvAux
-  obtain ⟨hDivEq2, hlog⟩ := (hPL d X O).1 q' hq' hcont hPrimeValLtOne
-    (fun c hc => hE.eq_one_iff_eq_one.1 (hEvalValEqOne c hc))
-  obtain ⟨u, hu, hMain3⟩ := hf O hDivEq2
+    rw [_root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.aeval_map_equiv_rat_bot] at hValQLtOne
+    exact hE.lt_one_iff_lt_one.1 hValQLtOne
+  obtain ⟨hLogHeightDiv, hFactorCond⟩ := (hPL d X O).1 q' hq' hcont hPrimeValLtOne
+    (fun c hc => hE.eq_one_iff_eq_one.1 (hValEqOne c hc))
+  obtain ⟨u, hu, hUBound⟩ := hf O hLogHeightDiv
   have hfv : v f ≤ v (placeVolumeSum X.D u) ^ m := by
     rw [← map_pow]
     refine hE.le_iff_le.2 ?_
     rw [map_pow]
-    exact hMain3
-  have hFactorLower : aeval X.τ H = aeval X.τ (MvPolynomial.map (algebraMap ℤ ℚ) H) :=
+    exact hUBound
+  have hEvalCast : aeval X.τ H = aeval X.τ (MvPolynomial.map (algebraMap ℤ ℚ) H) :=
     (MvPolynomial.aeval_map_algebraMap ℚ _ _).symm
-  refine absurd hvRho (not_lt.2 ?_)
-  by_cases hCoeffAbs : q' ∣ MvPolynomial.map (algebraMap ℤ ℚ) H
-  · obtain ⟨r, hr⟩ := hCoeffAbs
-    have hHAux3 : v (aeval X.τ H) ≤ v (aeval X.τ q') := by
-      rw [hFactorLower, hr, map_mul, map_mul]
-      exact mul_le_of_le_one_right' (hEvalValLeOne r)
-    have hL : v (aeval X.τ q' * placeVolumeSum X.D u) ≤ 1 := (hmem _).1 (hlog u)
+  refine absurd hValProp (not_lt.2 ?_)
+  by_cases hDvd37 : q' ∣ MvPolynomial.map (algebraMap ℤ ℚ) H
+  · obtain ⟨r, hr⟩ := hDvd37
+    have hValHLe : v (aeval X.τ H) ≤ v (aeval X.τ q') := by
+      rw [hEvalCast, hr, map_mul, map_mul]
+      exact mul_le_of_le_one_right' (hValEvalLe r)
+    have hL : v (aeval X.τ q' * placeVolumeSum X.D u) ≤ 1 := (hmem _).1 (hFactorCond u)
     calc v (aeval X.τ H ^ m * f) = v (aeval X.τ H) ^ m * v f := by rw [map_mul, map_pow]
       _ ≤ v (aeval X.τ q') ^ m * v (placeVolumeSum X.D u) ^ m :=
-          mul_le_mul' (pow_le_pow_left' hHAux3 m) hfv
+          mul_le_mul' (pow_le_pow_left' hValHLe m) hfv
       _ = v (aeval X.τ q' * placeVolumeSum X.D u) ^ m := by rw [map_mul,   mul_pow]
       _ ≤ 1 := pow_le_one' hL m
-  · have hOneLeH : v (aeval X.τ H) = 1 := by
-      rw [hFactorLower]
-      exact hEvalValEqOne _ hCoeffAbs
-    obtain ⟨hGood, hDerivative⟩ := hEntropyBound O hcont (hE.eq_one_iff_eq_one.1 hOneLeH)
-    have hDivMem : ∀ x y, x ∈ O → v y = 1 → x / y ∈ O := fun x y hx hy => by
+  · have hValHOne : v (aeval X.τ H) = 1 := by
+      rw [hEvalCast]
+      exact hValEqOne _ hDvd37
+    obtain ⟨hValBound, hDerivative⟩ := hEntropyBound O hcont (hE.eq_one_iff_eq_one.1 hValHOne)
+    have hDivMemO : ∀ x y, x ∈ O → v y = 1 → x / y ∈ O := fun x y hx hy => by
       rw [hmem, map_div₀, hy, div_one]
       exact (hmem _).1 hx
-    have hAux : ∀ z ∈ B, v z = 1 → ∀ j, X.D j z / z ∈ O := by
-      intro z hz hLt j
+    have hLogDerivMem : ∀ z ∈ B, v z = 1 → ∀ j, X.D j z / z ∈ O := by
+      intro z hz hValZOne j
       obtain ⟨c, hc, hint⟩ :=
         _root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.clear X.τ _ hq R hR z ((hB z).1 hz)
-      have hc1 := hBaseEvalVal c hc
-      have hzBound7 : v (aeval X.τ c * z) = 1 := by rw [map_mul, hc1, hLt, one_mul]
+      have hc1 := hEvalProp c hc
+      have hValProdOne : v (aeval X.τ c * z) = 1 := by rw [map_mul, hc1, hValZOne, one_mul]
       have h1 : X.D j (aeval X.τ c * z) ∈ O := hDerivative _ hint j
       have h2 : X.D j (aeval X.τ c) ∈ O :=
         hDerivative _ (_root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.is_integral_of_mem_subalgebra9 _
           (_root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.aeval_bot_mem_adjoin_rat X.τ c)) j
-      have hcNeZero : aeval X.τ c ≠ 0 := fun h => by simp [h] at hc1
-      have hzAux12 : z ≠ 0 := fun h => by simp [h] at hLt
-      have auxiliaryBlockCompatibility : X.D j z / z =
+      have hEvalNeZero : aeval X.τ c ≠ 0 := fun h => by simp [h] at hc1
+      have hZNeZero : z ≠ 0 := fun h => by simp [h] at hValZOne
+      have hLogDeriv7 : X.D j z / z =
           X.D j (aeval X.τ c * z) / (aeval X.τ c * z) - X.D j (aeval X.τ c) / aeval X.τ c := by
         rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]
         field_simp
         ring
-      rw [auxiliaryBlockCompatibility]
-      exact sub_mem (hDivMem _ _ h1 hzBound7) (hDivMem _ _ h2 hc1)
+      rw [hLogDeriv7]
+      exact sub_mem (hDivMemO _ _ h1 hValProdOne) (hDivMemO _ _ h2 hc1)
     have hentry : ∀ j i, X.D j (u i) / u i ∈ O := by
       intro j i
-      have hu1 : v (u i) = 1 := hE.eq_one_iff_eq_one.2 (hu hGood i)
+      have hu1 : v (u i) = 1 := hE.eq_one_iff_eq_one.2 (hu hValBound i)
       obtain ⟨a, ha, b, hb, hvb, hab⟩ := hunit (u i) hu1
-      have hbNeZero : b ≠ 0 := fun h => by simp [h] at hvb
+      have hBNeZero : b ≠ 0 := fun h => by simp [h] at hvb
       have hva : v a = 1 := by rw [← hab, map_mul, hu1, hvb, one_mul]
       have hane : a ≠ 0 := fun h => by simp [h] at hva
-      have hy : u i = a / b := (eq_div_iff hbNeZero).2 hab
-      have auxiliaryBlockCompatibility : X.D j (u i) / u i = X.D j a / a - X.D j b / b := by
+      have hy : u i = a / b := (eq_div_iff hBNeZero).2 hab
+      have hLogDeriv7 : X.D j (u i) / u i = X.D j a / a - X.D j b / b := by
         rw [hy, Derivation.leibniz_div, smul_eq_mul, smul_eq_mul, smul_eq_mul]
         field_simp
-      rw [auxiliaryBlockCompatibility]
-      exact sub_mem (hAux a ha hva j) (hAux b hb hvb j)
-    have hvProp : v (placeVolumeSum X.D u) ≤ 1 :=
+      rw [hLogDeriv7]
+      exact sub_mem (hLogDerivMem a ha hva j) (hLogDerivMem b hb hvb j)
+    have hVolLeOne : v (placeVolumeSum X.D u) ≤ 1 :=
       (hmem _).1 (_root_.ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm.bounded_denominator_reduction.det_mem_valuation_subring8 O _
         fun j i => hentry j i)
-    calc v (aeval X.τ H ^ m * f) = v f := by rw [map_mul, map_pow, hOneLeH, one_pow, one_mul]
+    calc v (aeval X.τ H ^ m * f) = v f := by rw [map_mul, map_pow, hValHOne, one_pow, one_mul]
       _ ≤ v (placeVolumeSum X.D u) ^ m := hfv
-      _ ≤ 1 := pow_le_one' hvProp m
+      _ ≤ 1 := pow_le_one' hVolLeOne m
 
 end ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm

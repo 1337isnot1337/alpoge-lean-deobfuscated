@@ -422,7 +422,7 @@ theorem exists_short_parity_representative (d : 8 ∣ r) (z : r ≠ 0) {K : ℕ}
     (n : ℝ) + if j = i then 1 else 0 := fun j => by
     obtain ⟨n, hn⟩ := hb.1 j (Set.mem_univ _)
     refine ⟨n, ?_⟩
-    have hMulEqOne : (t : ℚ) ≠ 0 := by positivity
+    have htNe : (t : ℚ) ≠ 0 := by positivity
     have : 8 * (boundedToRationalPair b).1 j = 2 * (n : ℚ) + if j = i then 1 else 0 := by
       simp only [zsmul_eq_mul, mul_one, Prod.smul_fst, Prod.fst_sub, Pi.smul_apply,
         Pi.sub_apply] at hn

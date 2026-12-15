@@ -50,10 +50,10 @@ theorem elliptic_bound_of_hyperelliptic {c : ℕ} (hc : SuperellipticHeightBound
   intro A B x y hD hxy H hA hB
   set f : ℚ[X] := (weierstrassCubic A B).map (Int.castRingHom ℚ) with hF4
   have hf : f = X ^ 3 + C (A : ℚ) * X + C (B : ℚ) := weierstrassCubic_map A B
-  have hDerivAux2 : 4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2 ≠ 0 := by exact_mod_cast hD
-  have hMon : f.Monic := by rw [hf]; monicity!
-  have hdeg : f.natDegree = 3 := by rw [hf]; compute_degree!
-  have hsq : Squarefree f := by rw [hf]; exact (separable_of_disc_ne_zero hDerivAux2).squarefree
+  have hDiscNe : 4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2 ≠ 0 := by exact_mod_cast hD
+  have hMonic : f.Monic := by rw [hf]; monicity!
+  have hNatDeg : f.natDegree = 3 := by rw [hf]; compute_degree!
+  have hsq : Squarefree f := by rw [hf]; exact (separable_of_disc_ne_zero hDiscNe).squarefree
   have hint : ∀ i, IsIntegral ℤ (f.coeff i) := by
     intro i
     rw [hF4, coeff_map, eq_intCast, ← eq_intCast (algebraMap ℤ ℚ)]
@@ -65,31 +65,31 @@ theorem elliptic_bound_of_hyperelliptic {c : ℕ} (hc : SuperellipticHeightBound
     exact v.valuation_le_one _
   have heq : (y : ℚ) ^ 2 = f.eval (x : ℚ) := by
     rw [hf]; simp only [eval_add, eval_pow, eval_X, eval_mul, eval_C]; exact_mod_cast hxy
-  have h := hc ℚ (finrank_self ℚ) f hMon hdeg hsq hint ∅ 2 x y rfl (hSI x) (hSI y) heq
+  have h := hc ℚ (finrank_self ℚ) f hMonic hNatDeg hsq hint ∅ 2 x y rfl (hSI x) (hSI y) heq
   simp only [Rat.numberField_discr, Int.cast_one, abs_one, Real.log_one, add_zero,
     normalizedLogNormSum, Finset.sum_empty, zero_div] at h
   rw [ht_intCast2] at h
   set L := Real.log (max H 2) with hL
-  have hLogTwo : (1 : ℝ) / 2 < Real.log 2 := by
+  have hHalfLtLog : (1 : ℝ) / 2 < Real.log 2 := by
     have := Real.log_two_gt_d9
     linarith
   have hL2 : Real.log 2 ≤ L := Real.log_le_log two_pos (le_max_right _ _)
   have hcoeff : ∀ i ∈ Finset.range (f.natDegree + 1), ht (f.coeff i) ≤ L := by
     intro i hi
-    rw [hdeg, Finset.mem_range] at hi
+    rw [hNatDeg, Finset.mem_range] at hi
     rw [hF4, coeff_map, eq_intCast, ht_intCast2]
     apply Real.log_le_log (lt_of_lt_of_le one_pos (le_max_right _ _))
     apply max_le _ (le_trans one_le_two (le_max_right _ _))
-    have hLogNonneg3 : |(A : ℝ)| ≤ max H 2 := le_trans hA (le_max_left _ _)
-    have hBAux8 : |(B : ℝ)| ≤ max H 2 := le_trans hB (le_max_left _ _)
+    have hALe : |(A : ℝ)| ≤ max H 2 := le_trans hA (le_max_left _ _)
+    have hBLe : |(B : ℝ)| ≤ max H 2 := le_trans hB (le_max_left _ _)
     have h2 : (0 : ℝ) ≤ max H 2 := le_trans zero_le_two (le_max_right _ _)
     have h1 : (1 : ℝ) ≤ max H 2 := le_trans one_le_two (le_max_right _ _)
     interval_cases i <;>
       simp only [weierstrassCubic, coeff_add, coeff_X_pow, coeff_C_mul, coeff_X, coeff_C] <;>
-      norm_num [hLogNonneg3, hBAux8, h1]
+      norm_num [hALe, hBLe, h1]
   have hsum : coefficientHeightSum f ≤ 4 * L := by
     have := Finset.sum_le_card_nsmul _ _ _ hcoeff
-    simpa [coefficientHeightSum, hdeg] using this
+    simpa [coefficientHeightSum, hNatDeg] using this
   have hc0 : (0 : ℝ) ≤ c := Nat.cast_nonneg c
   show Real.log (max |(x : ℝ)| 1) ≤ ((6 * c : ℕ) : ℝ) * L
   push_cast

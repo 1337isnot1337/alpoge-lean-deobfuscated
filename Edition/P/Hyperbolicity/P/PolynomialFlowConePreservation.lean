@@ -67,11 +67,11 @@ private theorem eval_eq_zero_of_flow_jets_zero {N R : ℕ} (σ : Fin R → Fin N
 private theorem gradient_dot_tangent_eq_zero (hC : ConeGeometry3) {N n : ℕ} (C : Cone N n) {P : MvPolynomial (Fin N) ℂ}
     (hP : ∀ z ∈ C.periodPoints2, eval z P = 0) {z : ComplexVec N} (hz : z ∈ C.periodPoints2) {V : ComplexVec N} (hV : C.IsTangent2 z V) :
     evalGradient P z ⬝ᵥ V = 0 := by
-  obtain ⟨hScale9, ⟨V₀, hframe⟩, hSpan, growthLabelVertex, -⟩ := (hC N n C).2.2 z hz
+  obtain ⟨hScale, ⟨V₀, hframe⟩, hSpan, hChartExists, -⟩ := (hC N n C).2.2 z hz
   obtain ⟨L, hL, hDerivEq21⟩ := PolynomialGradientEuler.hasStrictFDerivAt_eval P z
-  obtain ⟨χ, hχ, hInitial, hRealization⟩ := growthLabelVertex V₀ hframe
-  have hChiNeZero : χ 0 = z := by simpa [chartFrame2] using congrFun hInitial 0
-  have hKer : ∀ a, L ((Fin.cons z V₀ : Fin (n + 1) → ComplexVec N) a) = 0 := by
+  obtain ⟨χ, hχ, hInitial, hChiSpec⟩ := hChartExists V₀ hframe
+  have hChi0 : χ 0 = z := by simpa [chartFrame2] using congrFun hInitial 0
+  have hLConsZero : ∀ a, L ((Fin.cons z V₀ : Fin (n + 1) → ComplexVec N) a) = 0 := by
     intro a
     refine Fin.cases ?_ (fun j => ?_) a
     · have h1 : HasDerivAt (fun s : ℂ => s • z) z 1 := by
@@ -80,7 +80,7 @@ private theorem gradient_dot_tangent_eq_zero (hC : ConeGeometry3) {N n : ℕ} (C
         hL.hasFDerivAt.comp_hasDerivAt_of_eq (1 : ℂ) h1 (by simp)
       have hEvalZero62 : (fun s : ℂ => eval (s • z) P) =ᶠ[𝓝 1] fun _ => 0 := by
         filter_upwards [eventually_ne_nhds one_ne_zero] with s hs
-        exact hP _ (hScale9 s hs).1
+        exact hP _ (hScale s hs).1
       simpa using hd.unique ((hasDerivAt_const (1 : ℂ) (0 : ℂ)).congr_of_eventuallyEq hEvalZero62)
     · have hj : fderiv ℂ χ 0 (restrictToVar j) = V₀ j := by simpa [chartFrame2] using congrFun hInitial j.succ
       have h1 : HasDerivAt (fun s : ℂ => s • (restrictToVar j : ComplexVec n)) (restrictToVar j) 0 := by
@@ -88,12 +88,12 @@ private theorem gradient_dot_tangent_eq_zero (hC : ConeGeometry3) {N n : ℕ} (C
       have h2 : HasDerivAt (fun s : ℂ => χ (s • restrictToVar j)) (fderiv ℂ χ 0 (restrictToVar j)) 0 :=
         hχ.differentiableAt.hasFDerivAt.comp_hasDerivAt_of_eq (0 : ℂ) h1 (by simp)
       have hd : HasDerivAt (fun s : ℂ => eval (χ (s    • restrictToVar j)) P) (L (fderiv ℂ χ 0 (restrictToVar j))) 0 :=
-        hL.hasFDerivAt.comp_hasDerivAt_of_eq (0 : ℂ)   h2 (by simp [hChiNeZero])
+        hL.hasFDerivAt.comp_hasDerivAt_of_eq (0 : ℂ)   h2 (by simp [hChi0])
       have ht : Tendsto (fun s : ℂ => s • (restrictToVar j : ComplexVec n)) (𝓝 0) (𝓝 0) := by
         have hc : Continuous fun s : ℂ => s • (restrictToVar j : ComplexVec n) := continuous_id.smul continuous_const
         simpa using hc.tendsto 0
       have hEvalZero62 : (fun s : ℂ => eval (χ (s • restrictToVar j)) P) =ᶠ[𝓝 0] fun _ => 0 := by
-        filter_upwards [ht.eventually hRealization] with s hs
+        filter_upwards [ht.eventually hChiSpec] with s hs
         exact hP _ hs.1
       have := hd.unique ((hasDerivAt_const (0 : ℂ) (0  : ℂ)).congr_of_eventuallyEq hEvalZero62)
       simpa [hj] using this
@@ -101,7 +101,7 @@ private theorem gradient_dot_tangent_eq_zero (hC : ConeGeometry3) {N n : ℕ} (C
       LinearMap.ker (L : ComplexVec N →ₗ[ℂ] ℂ) := by
     rw [Submodule.span_le]
     rintro _ ⟨a, rfl⟩
-    exact hKer a
+    exact hLConsZero a
   rw [← hDerivEq21]
   exact hle (hSpan _ hframe V hV)
 
@@ -214,7 +214,7 @@ theorem flow_one_mem_boundary_compl_or_zero (hC : ConeGeometry3) {N n : ℕ} (C 
     rw [norm_one] at this
     linarith
   have hmem : (0 : ℂ) ∈ ball (1 : ℂ) 2 := by rw [mem_ball, dist_comm, dist_zero_right, norm_one]; norm_num
-  have hIterate : ∀ k, (fieldDerivation C.field c)^[k] (C.basePolys l) ∈ restrictedBoundaryIdeal C := by
+  have hIterMem : ∀ k, (fieldDerivation C.field c)^[k] (C.basePolys l) ∈ restrictedBoundaryIdeal C := by
     intro k
     induction k with
     | zero => exact boundary_ideal_mem_restricted (Ideal.subset_span ⟨l, rfl⟩)
@@ -222,7 +222,7 @@ theorem flow_one_mem_boundary_compl_or_zero (hC : ConeGeometry3) {N n : ℕ} (C 
       rw [Function.iterate_succ_apply']
       exact restricted_boundary_deriv_mem hC C c ih
   refine eval_eq_zero_of_flow_jets_zero C.field c hg (C.basePolys l) hsub hmem fun k => ?_
-  obtain ⟨Q, hQ, hPQ⟩ := hIterate k
+  obtain ⟨Q, hQ, hPQ⟩ := hIterMem k
   rw [hPQ _ h1, eval_boundary_ideal_eq_zero hQ hb]
 
 end ArithmeticCore.Hyperbolic2.Log2.PolynomialFlowConePreservation

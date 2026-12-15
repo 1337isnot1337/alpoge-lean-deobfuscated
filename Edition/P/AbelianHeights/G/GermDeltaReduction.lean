@@ -16,24 +16,24 @@ variable {p g n n' : ℕ} {ι B S R K : Type} [CommRing B] [CommRing S] [CommRin
 private theorem p_derivation_maps_into_overlap (𝒟 : DifferentialReductionData g n n' ι B S R K) {e : K} {η : S → K}
     (hη : IsPDerivation p 𝒟.red e η) {c c' : ι} (hreg : ∀ w ∈ 𝒟.baseAlg c', η w ∈ 𝒟.chart2 c')
     {v : S} (hWitness : v ∈ 𝒟.baseAlg c) : η v ∈ 𝒟.overlap c c' := by
-  obtain ⟨τ, hτ, hValuation, θ, hθ, hTauFix4⟩ := 𝒟.exists_overlap_multiplier c c' v hWitness
+  obtain ⟨τ, hτ, hTauOverlap, θ, hθ, hThetaOverlap⟩ := 𝒟.exists_overlap_multiplier c c' v hWitness
   have key : η v = θ ^ p * (η (τ * v) - 𝒟.red v ^ p * η τ) := by
-    rw [hη.map_mul, add_sub_cancel_right, ← mul_assoc, ← mul_pow, hTauFix4, one_pow, one_mul]
+    rw [hη.map_mul, add_sub_cancel_right, ← mul_assoc, ← mul_pow, hThetaOverlap, one_pow, one_mul]
   rw [key]
-  exact mul_mem (pow_mem hθ p) (sub_mem (𝒟.chart_le_overlap_right c c' (hreg _ hValuation))
+  exact mul_mem (pow_mem hθ p) (sub_mem (𝒟.chart_le_overlap_right c c' (hreg _ hTauOverlap))
     (mul_mem (pow_mem (𝒟.chart_le_overlap_left c c' (𝒟.good_of_mem c v hWitness)) p)
       (𝒟.chart_le_overlap_right c c' (hreg τ hτ))))
 
 theorem germ_delta_reduction : GermDeltaReduction := by
-  intro hloc hExp p _ g n n' ι B S R K _ _ _ _ _ _ _ 𝒟 ε δ hδ
+  intro hloc hReduction p _ g n n' ι B S R K _ _ _ _ _ _ _ 𝒟 ε δ hδ
   choose derivFamily hDerivSpec8 using hloc p g n n' ι B S R K 𝒟 ε δ hδ
   set o := 𝒟.origin
-  have hInitial : ∀ c, IsPDerivation p 𝒟.red 0 fun v => derivFamily c v - derivFamily o v := fun c => by
+  have hDeltaDiffRed : ∀ c, IsPDerivation p 𝒟.red 0 fun v => derivFamily c v - derivFamily o v := fun c => by
     have := (hDerivSpec8 c).1.sub2 (hDerivSpec8 o).1
     rwa [sub_self] at this
-  choose k hk hDual using fun c => hExp p g n n' ι B S R K K 𝒟 𝒟.red _ (hInitial c) fun b => by
+  choose k hk hDual using fun c => hReduction p g n n' ι B S R K K 𝒟 𝒟.red _ (hDeltaDiffRed c) fun b => by
     rw [(hDerivSpec8 c).2.1, (hDerivSpec8 o).2.1, sub_self]
-  have hOverlap : ∀ a c c', k c a - k c' a ∈ 𝒟.overlap c c' := fun a c c' => by
+  have hDiffOverlap : ∀ a c c', k c a - k c' a ∈ 𝒟.overlap c c' := fun a c c' => by
     obtain ⟨m, u, v, huv, hu⟩ := 𝒟.dual c a
     rw [hDual c a m u v hu, hDual c' a m u v hu, ← Finset.sum_sub_distrib]
     refine sum_mem fun i _ => ?_
@@ -41,7 +41,7 @@ theorem germ_delta_reduction : GermDeltaReduction := by
     exact mul_mem (pow_mem (𝒟.chart_le_overlap_left c c' (𝒟.good_of_mem c _ (huv i).1)) p)
       (sub_mem (𝒟.chart_le_overlap_left c c' ((hDerivSpec8 c).2.2 _ (huv i).2))
         (p_derivation_maps_into_overlap 𝒟 (hDerivSpec8 c').1 (hDerivSpec8 c').2.2 (huv i).2))
-  choose z hz using fun a => 𝒟.cech (fun c => k c a) fun c c' => hOverlap a c c'
+  choose z hz using fun a => 𝒟.cech (fun c => k c a) fun c c' => hDiffOverlap a c c'
   refine ⟨fun v => derivFamily o v + ∑ a, z a * 𝒟.red (𝒟.baseDeriv a v) ^ p, ⟨?_, fun b => ?_, ?_⟩⟩
   · have := (hDerivSpec8 o).1.add (IsPDerivation.sum2 Finset.univ z (fun _ => 0) _ fun a _ =>
       of_derivation_pow 𝒟.red (𝒟.baseDeriv a))

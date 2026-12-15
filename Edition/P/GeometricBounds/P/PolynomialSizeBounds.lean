@@ -81,9 +81,9 @@ theorem polynomial_size_bounds : IntegerPolynomialSizeBounds2 := by
   have hs1 := one_le_size2 f hf
   have hs0 : 0 ≤ size f := by linarith
   have hmm := mahlerMeasure_le_size f d hd
-  have aut_preserves_and_inverse : (f.map (algebraMap ℤ ℂ)).mahlerMeasure ≤ ResidueVector d * size f :=
+  have hMahler : (f.map (algebraMap ℤ ℂ)).mahlerMeasure ≤ ResidueVector d * size f :=
     hmm.trans (mul_le_mul_of_nonneg_right (polynomial_size_bounds.succ_le_size_const d) hs0)
-  refine ⟨?_, fun z hz => (norm_root_le_mahlerMeasure f hf z hz).trans aut_preserves_and_inverse,
+  refine ⟨?_, fun z hz => (norm_root_le_mahlerMeasure f hf z hz).trans hMahler,
     fun α hα => ?_, fun x y => ?_⟩
   · obtain ⟨α, hα⟩ := exists_complex_root_factorization f
     have key := abs_discr_le_mahler_bound discr_root_formula f hf α hα
@@ -99,7 +99,7 @@ theorem polynomial_size_bounds : IntegerPolynomialSizeBounds2 := by
       _ ≤ ResidueVector d * size f ^ (2 * d - 2) :=
           mul_le_mul_of_nonneg_right (polynomial_size_bounds.discr_const_mul_pow_le d) hp
   · rw [← mahlerMeasure_eq_of_roots f α hα]
-    exact aut_preserves_and_inverse
+    exact hMahler
   · refine (abs_eval_homogenize_le f d x y).trans ?_
     have hm : 0 ≤ max |(x : ℝ)| |(y : ℝ)| ^ d := by positivity
     exact mul_le_mul_of_nonneg_right

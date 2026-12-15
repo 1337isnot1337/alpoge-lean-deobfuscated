@@ -70,10 +70,10 @@ private theorem log_placeNorm_placeScale_prime_ge {n M : ℕ} (hM : 1 ≤ M) {q 
     rw [Real.log_inv, Real.log_pow]
     push_cast
     ring
-  have hPowBound8 : ((q : ℕ) : ℝ) ^ m ≤ (M : ℝ) ^ 2 := by
+  have hPowLeSq : ((q : ℕ) : ℝ) ^ m ≤ (M : ℝ) ^ 2 := by
     exact_mod_cast Nat.pow_log_le_self (q : ℕ) (pow_ne_zero 2 (by omega : M ≠ 0))
   have hm : (m : ℝ) * Real.log (q : ℕ) ≤ 2 * Real.log M := by
-    have := Real.log_le_log (by positivity) hPowBound8
+    have := Real.log_le_log (by positivity) hPowLeSq
     rwa [Real.log_pow, Real.log_pow] at this
   have hlq : Real.log (q : ℕ) ≤ Real.log (n + 1) :=
     Real.log_le_log (by linarith) (by exact_mod_cast (show (q : ℕ) ≤ n + 1 by omega))
@@ -166,8 +166,8 @@ theorem transfer_witness_lift_scaled (hP : stages2.ProductFormulaProperties) (hB
   classical
   have hcast : ∀ C : β → ℚ, (Rat.cast ∘ C : β → ℚ) = C := fun C => funext fun _ => Rat.cast_id _
   obtain ⟨-, hBf⟩ := hB μ (𝒢.z.val ∘ f) hf
-  obtain ⟨-, hSumBound34⟩ := hB ι (𝒢.z.val ∘ ξ) hξ
-  have hMBound : (0 : ℝ) < M := by exact_mod_cast hM
+  obtain ⟨-, hBound⟩ := hB ι (𝒢.z.val ∘ ξ) hξ
+  have hMPos : (0 : ℝ) < M := by exact_mod_cast hM
   rcases w with _ | q
   ·
     have hw := h (stages2.stageFactor none) y
@@ -179,7 +179,7 @@ theorem transfer_witness_lift_scaled (hP : stages2.ProductFormulaProperties) (hB
       rw [abs_of_nonneg (by positivity)]
       nlinarith
     obtain ⟨C', hC'⟩ := hw.1 1 hj (fun l => hy l)
-    · refine ⟨((M : ℚ) ^ 2)⁻¹ • C', (hSumBound34 none 1 _).2 fun l => ?_⟩
+    · refine ⟨((M : ℚ) ^ 2)⁻¹ • C', (hBound none 1 _).2 fun l => ?_⟩
       have hs : placeScale n M none = ((M : ℚ) ^ 2)⁻¹ := by simp [placeScale]
       rw [hs, smul_vecMul, smul_vecMul, ← smul_add, Pi.smul_apply, smul_eq_mul, mul_div_assoc, place_norm_mul4]
       have hValEq14 : placeNorm none ((M : ℚ) ^ 2)⁻¹ = ((M : ℝ) ^ 2)⁻¹ := by simp [placeNorm]
@@ -200,7 +200,7 @@ theorem transfer_witness_lift_scaled (hP : stages2.ProductFormulaProperties) (hB
         mul_one]
       exact hl
     obtain ⟨C', hC'⟩ := hw.1 1 (fun j hj => by simpa using one_le_placeNorm_mul_nat q hj) ha
-    · refine ⟨(((q : ℕ) : ℚ) ^ (m + 1)) • C', (hSumBound34 (some q) 1 _).2 fun l => ?_⟩
+    · refine ⟨(((q : ℕ) : ℚ) ^ (m + 1)) • C', (hBound (some q) 1 _).2 fun l => ?_⟩
       have hs : placeScale n M (some q) • y = (((q : ℕ) : ℚ) ^ (m + 1)) • (((q : ℕ) : ℚ) • y) := by
         rw [smul_smul, ← pow_succ]
         simp [placeScale, hQLe21, m]

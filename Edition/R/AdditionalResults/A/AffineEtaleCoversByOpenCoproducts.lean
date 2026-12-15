@@ -126,13 +126,13 @@ theorem exists_reduced_affine_etale_cover {k : Type u} [Field k] (Y : Scheme.{u}
         Etale g ∧ Surjective g ∧ g ≫ p = q := by
   have hsub : Subsingleton ↥(Spec (CommRingCat.of k)) := subsingleton_spec_field k
   have hcs : CompactSpace ↥(Spec (CommRingCat.of k)) := inferInstance
-  have hConstMulLe : CompactSpace ↥Y := by
+  have hCompactY : CompactSpace ↥Y := by
     constructor
     have h := (‹QuasiCompact p›).isCompact_preimage Set.univ isOpen_univ isCompact_univ
     rwa [Set.preimage_univ] at h
-  obtain ⟨ι, hι, U, hAffine2, hCover16⟩ := exists_finite_affine_open_cover Y
+  obtain ⟨ι, hι, U, hOpenAffine, hCover16⟩ := exists_finite_affine_open_cover Y
   have : Finite ι := hι
-  have hW : IsAffine (openCoproduct Y U) := is_affine_open_coproduct Y U hAffine2
+  have hW : IsAffine (openCoproduct Y U) := is_affine_open_coproduct Y U hOpenAffine
   have : CompactSpace ↥(openCoproduct Y U) := inferInstance
   refine ⟨openCoproduct Y U, openCoproductMap Y U ≫ p, openCoproductMap Y U, hW,
     is_reduced_open_coproduct Y U, ?_, ?_, etale_open_coproduct_map Y U,

@@ -42,37 +42,37 @@ private lemma variable_change_is_padic_model (W : WeierstrassCurve ℤ) (C : Var
   rfl
 
 theorem conductor_bounds_of_tate_data : ConductorBoundsOfTateData := by
-  intro hConductorFormula formHeight2 hAdd W p _ hΔ hMin2 f hf
-  obtain ⟨C, κ, hu, hκ⟩ := formHeight2 W p hΔ hMin2
-  have hDeltaAux : (C • W.baseChange ℤ_[p]).Δ = W.Δ := by
+  intro hConductorFormula hExistsChange hAdd W p _ hΔ hLocalMinimal f hf
+  obtain ⟨C, κ, hu, hκ⟩ := hExistsChange W p hΔ hLocalMinimal
+  have hDeltaEq : (C • W.baseChange ℤ_[p]).Δ = W.Δ := by
     simp [variableChange_Δ, hu, baseChange, map_Δ]
-  have hNormC4 : (C • W.baseChange ℤ_[p]).c₄ = W.c₄ := by
+  have hC4Eq : (C • W.baseChange ℤ_[p]).c₄ = W.c₄ := by
     simp [variableChange_c₄, hu, baseChange, map_c₄]
   have hE : ((W.baseChange ℚ).baseChange ℚ_[p]).Δ ≠ 0 := by
     simpa [baseChange, map_Δ] using hΔ
   have hChangedModel := hConductorFormula p _ hE _ κ (variable_change_is_padic_model W C) hκ
   rw [← hf] at hChangedModel
-  have hPowAux3 : (p : ℤ_[p]) ∣ (C • W.baseChange ℤ_[p]).Δ ↔ (p : ℤ) ∣ W.Δ := by
-    rw [hDeltaAux, padic_dvd_int_iff]
-  have hDvdC4 : (p : ℤ_[p]) ∣ (C • W.baseChange ℤ_[p]).c₄ ↔ (p : ℤ) ∣ W.c₄ := by
-    rw [hNormC4, padic_dvd_int_iff]
+  have hPDvdDeltaIff : (p : ℤ_[p]) ∣ (C • W.baseChange ℤ_[p]).Δ ↔ (p : ℤ) ∣ W.Δ := by
+    rw [hDeltaEq, padic_dvd_int_iff]
+  have hPDvdC4Iff : (p : ℤ_[p]) ∣ (C • W.baseChange ℤ_[p]).c₄ ↔ (p : ℤ) ∣ W.c₄ := by
+    rw [hC4Eq, padic_dvd_int_iff]
   by_cases hI : ∃ n, κ = .importedTypeI n
   · obtain ⟨n, rfl⟩ := hI
     obtain ⟨h₁, h₂, h₃⟩ := hκ
-    have hWitness := valuation_eq_of_pow_dvd_not_succ_dvd h₁ h₂
+    have hCombined := valuation_eq_of_pow_dvd_not_succ_dvd h₁ h₂
     simp only [KodairaSymbol2.componentCount2] at hChangedModel
     rcases Nat.eq_zero_or_pos n with rfl | hn
-    · have hpDvdDelta : ¬ (p : ℤ) ∣ W.Δ := fun h ↦ h₂ (by simpa using hPowAux3.2 h)
-      exact ⟨fun _ ↦ by omega, fun h ↦ absurd h hpDvdDelta, fun h ↦ absurd h hpDvdDelta⟩
-    · have hpDvdDelta : (p : ℤ) ∣ W.Δ := hPowAux3.1 ((dvd_pow_self _ hn.ne').trans h₁)
-      have hpc : ¬ (p : ℤ) ∣ W.c₄ := fun h ↦ h₃.resolve_left hn.ne' (hDvdC4.2 h)
-      exact ⟨fun h ↦ absurd hpDvdDelta h, fun _ _ ↦ by omega, fun _ h ↦ absurd h hpc⟩
+    · have hDvdDisc3 : ¬ (p : ℤ) ∣ W.Δ := fun h ↦ h₂ (by simpa using hPDvdDeltaIff.2 h)
+      exact ⟨fun _ ↦ by omega, fun h ↦ absurd h hDvdDisc3, fun h ↦ absurd h hDvdDisc3⟩
+    · have hDvdDisc3 : (p : ℤ) ∣ W.Δ := hPDvdDeltaIff.1 ((dvd_pow_self _ hn.ne').trans h₁)
+      have hpc : ¬ (p : ℤ) ∣ W.c₄ := fun h ↦ h₃.resolve_left hn.ne' (hPDvdC4Iff.2 h)
+      exact ⟨fun h ↦ absurd hDvdDisc3 h, fun _ _ ↦ by omega, fun _ h ↦ absurd h hpc⟩
   · push Not at hI
-    have hChangedDisc : (C • W.baseChange ℤ_[p]).Δ ≠ 0 := by
-      rw [hDeltaAux]
+    have hDeltaNeZero : (C • W.baseChange ℤ_[p]).Δ ≠ 0 := by
+      rw [hDeltaEq]
       exact_mod_cast hΔ
-    obtain ⟨hc, hlo, hhi⟩ := hAdd p _ κ hChangedDisc hκ hI
-    have hpDvdDelta : (p : ℤ) ∣ W.Δ := hPowAux3.1 (dvd_of_one_le_valuation hChangedDisc (by omega))
-    exact ⟨fun h ↦ absurd hpDvdDelta h, fun _ h ↦ absurd (hDvdC4.1 hc) h, fun _ _ ↦ by omega⟩
+    obtain ⟨hc, hlo, hhi⟩ := hAdd p _ κ hDeltaNeZero hκ hI
+    have hDvdDisc3 : (p : ℤ) ∣ W.Δ := hPDvdDeltaIff.1 (dvd_of_one_le_valuation hDeltaNeZero (by omega))
+    exact ⟨fun h ↦ absurd hDvdDisc3 h, fun _ h ↦ absurd (hPDvdC4Iff.1 hc) h, fun _ _ ↦ by omega⟩
 
 end ArithmeticResults

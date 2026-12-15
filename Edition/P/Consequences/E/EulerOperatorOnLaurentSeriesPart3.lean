@@ -53,7 +53,7 @@ private theorem eulerDeriv_mul (f g : LaurentSeries ℂ) :
   rw [HahnSeries.coeff_add, HahnSeries.coeff_mul_left' f.isPWO_support (eulerDeriv_support_subset f),
     HahnSeries.coeff_mul_right' g.isPWO_support (eulerDeriv_support_subset g), eulerDeriv_coeff,
     HahnSeries.coeff_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun ij hij => ?_
+  refine Finset.sum_congr rfl fun pair24 hij => ?_
   obtain ⟨-, -, hsum⟩ := Finset.mem_antidiagonal.1 hij
   rw [eulerDeriv_coeff, eulerDeriv_coeff, ← hsum]
   push_cast
@@ -104,7 +104,7 @@ private theorem le_of_mem_support_of_coeff_eq_zero {x : LaurentSeries ℂ} {a n 
 private theorem mul_coeff_eq_zero_of_lt_add {x y : LaurentSeries ℂ} {a b : ℤ} (hx : ∀ m < a, x.coeff m = 0)
     (hy : ∀ m < b, y.coeff m = 0) {n : ℤ} (hn : n < a + b) : (x * y).coeff n = 0 := by
   rw [HahnSeries.coeff_mul]
-  refine Finset.sum_eq_zero fun ij hij => ?_
+  refine Finset.sum_eq_zero fun pair24 hij => ?_
   obtain ⟨h1, h2, h3⟩ := Finset.mem_antidiagonal.1 hij
   have := le_of_mem_support_of_coeff_eq_zero hx h1
   have := le_of_mem_support_of_coeff_eq_zero hy h2
@@ -113,7 +113,7 @@ private theorem mul_coeff_eq_zero_of_lt_add {x y : LaurentSeries ℂ} {a b : ℤ
 private theorem mul_coeff_add_eq_mul_coeff {x y : LaurentSeries ℂ} {a b : ℤ} (hx : ∀ m < a, x.coeff m = 0)
     (hy : ∀ m < b, y.coeff m = 0) : (x * y).coeff (a + b) = x.coeff a * y.coeff b := by
   rw [HahnSeries.coeff_mul]
-  refine Finset.sum_eq_single (a, b) (fun ij hij hNonzero => ?_) (fun hab => ?_)
+  refine Finset.sum_eq_single (a, b) (fun pair24 hij hNonzero => ?_) (fun hab => ?_)
   · obtain ⟨h1, h2, h3⟩ := Finset.mem_antidiagonal.1 hij
     have := le_of_mem_support_of_coeff_eq_zero hx h1
     have := le_of_mem_support_of_coeff_eq_zero hy h2
@@ -150,7 +150,7 @@ private theorem exists_poly_eulerDeriv_eq_of_bounded {J : LaurentSeries ℂ} (hI
     (hJ' : ∀ n < -1, J.coeff n = 0) (N : ℕ) :
     ∀ h : LaurentSeries ℂ, (∀ k : ℕ, (J ^ k * h).coeff 0 = 0) → (∀ n < -(N : ℤ), h.coeff n = 0) →
       ∃ P : Polynomial ℂ, eulerDeriv (Polynomial.aeval J P) = h := by
-  have hJNonneg : J ≠ 0 := fun h0 => by simp [h0] at hIndexJ
+  have hJNeZero : J ≠ 0 := fun h0 => by simp [h0] at hIndexJ
   induction N with
   | zero =>
     intro h hh hLow4
@@ -178,7 +178,7 @@ private theorem exists_poly_eulerDeriv_eq_of_bounded {J : LaurentSeries ℂ} (hI
     set Q : Polynomial ℂ := Polynomial.monomial (N + 1) (-(c / (N + 1)))
     obtain ⟨P, hP⟩ := ih (h - eulerDeriv (Polynomial.aeval J Q))
       (fun k => by
-        rw [mul_sub, HahnSeries.coeff_sub, hh, pow_mul_eulerDeriv_aeval_coeff_zero hJNonneg, sub_zero])
+        rw [mul_sub, HahnSeries.coeff_sub, hh, pow_mul_eulerDeriv_aeval_coeff_zero hJNeZero, sub_zero])
       (fun n hn => by
         rw [HahnSeries.coeff_sub, eulerDeriv_aeval_monomial_coeff]
         rcases lt_or_eq_of_le (show n ≤ -((N + 1 : ℕ) : ℤ) by omega) with h1 | h1

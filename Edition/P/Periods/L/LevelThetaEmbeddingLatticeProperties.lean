@@ -313,7 +313,7 @@ theorem relIndex_le_relationDegree_mul (hPeriod12 : IsPeriodMatrix Ω) (h : IsPr
     simp only [AddMonoidHom.mem_ker, hφ, QuotientAddGroup.eq_zero_iff, hL, map_smul,
       mem_latticePreimage_iff,
       smul_right_inj N₁]
-  have jet_block_map_eq_top (z) : ∃ a, z = periodMap Ω' ((N : ℝ) • a) :=
+  have hExistsScaled (z) : ∃ a, z = periodMap Ω' ((N : ℝ) • a) :=
     ⟨(N : ℝ)⁻¹ • P.symm z, by simp [N₁, ← hP]⟩
   have card : (latticePreimage T).relIndex H = Nat.card (H.map φ) :=
     ker ▸ AddSubgroup.relIndex_ker ..
@@ -321,15 +321,15 @@ theorem relIndex_le_relationDegree_mul (hPeriod12 : IsPeriodMatrix Ω) (h : IsPr
   refine (card.trans (Set.ncard_eq_toFinset_card _ fin)).trans_le (embeds.card_le_of_linearIndependent3 (fun M => ?_)
     (S := {s | (fun a => s ⬝ᵥ thetaCoordinate2 N Ω a) ∈ S}) fun z => ?_)
   · refine (h.exists_homogeneous_chart_numerator hPeriod12 hN N₀ δ₀ exponent M).imp fun Q hQ => ⟨hQ.1, hQ.2.1, fun z => ?_⟩
-    obtain ⟨a, rfl⟩ := jet_block_map_eq_top z
+    obtain ⟨a, rfl⟩ := hExistsScaled z
     obtain ⟨κ, -, hκ⟩ := hf ((N : ℝ) • a)
     rw [hκ, map_smul, eval_smul_of_isHomogeneous hQ.2.1, hQ.2.2, mul_zero]
-  · obtain ⟨a, rfl⟩ := jet_block_map_eq_top z
-    obtain ⟨κ, kappa, hκ⟩ := hf ((N : ℝ) • a)
+  · obtain ⟨a, rfl⟩ := hExistsScaled z
+    obtain ⟨κ, hKappaMem, hκ⟩ := hf ((N : ℝ) • a)
     rw [Set.Finite.mem_toFinset, ← hφ, SetLike.mem_coe, ← AddSubgroup.mem_comap,
       AddSubgroup.comap_map_eq, ker,
       sup_eq_left.2 le, hH, hκ]
-    simp only [dotProduct_smul, smul_eq_zero_iff_right kappa]
+    simp only [dotProduct_smul, smul_eq_zero_iff_right hKappaMem]
     refine ⟨fun k s hs => k _ hs, fun k F hF => ?_⟩
     obtain ⟨s, hs⟩ := hPeriod12.exists_theta_translate_expansion hN N₀ (F := F) (by
       simpa using (hS F hF).hTranslate6) (by simpa using (hS F hF).period)
@@ -354,7 +354,7 @@ theorem theta_vanishing_subgroup_near_rational : ThetaZeroLocusProjection := by
       zero_mem' := fun t => by simp
       smul_mem' := fun s v hWitness t => (smul_smul t s v).symm ▸ hWitness _ }
   obtain ⟨e, he, hW⟩ := exists_projection_of_complex_stable hPeriod12 W fun v hWitness w hw t => (hH _).2 fun F hF =>
-    IsHolomorphicAtIdentity.zero_on_imaginary_line_of_zero_on_line (hS F hF).hTranslate6 hw (fun s => (hH _).1 (hWitness s) F hF) t
+    LocalSections.zero_on_imaginary_line_of_zero_on_line (hS F hF).hTranslate6 hw (fun s => (hH _).1 (hWitness s) F hF) t
   have mem (x) : e x ∈ H := one_smul ℝ (e x) ▸ (hW _).1 (he.idempotent x) 1
   have low (l) : (N : ℝ) • (integerToRealPair l - e (integerToRealPair l)) ∈ H := by
     rw [smul_sub, ← map_smul]

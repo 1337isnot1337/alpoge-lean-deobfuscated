@@ -59,7 +59,7 @@ theorem place_abs_add_le_mul_max (w : Option Nat.Primes) (μ : ℝ) (hμ : 1 ≤
     have h := (placeAbsoluteValue none).add_le a b
     have ha := le_max_left (placeAbsoluteValue none a) (placeAbsoluteValue none b)
     have hb := le_max_right (placeAbsoluteValue none a) (placeAbsoluteValue none b)
-    have hMuUpper := h2 rfl
+    have hTwoLe26 := h2 rfl
     nlinarith
   | some q =>
     have := Fact.mk q.2
@@ -127,41 +127,41 @@ theorem independent_vertical_derivations_basis2 {𝒮 : ProductCompatibility} (X
   · intro hjs
     exact absurd hj hjs
 
-theorem log_comparison_of_product_eq {coef2 slack5 δ d c a e scaledDerivative consistentBlockSum VertexInputIndex : ℝ} (hd : coef2 = d) (hδ : 0 < δ) (hdPos : 0 < d)
+theorem log_comparison_of_product_eq {coef2 slack5 δ d c a e localTerm2 consistentBlockSum logTerm7 : ℝ} (hd : coef2 = d) (hδ : 0 < δ) (hdPos : 0 < d)
     (hc : 0 < c) (ha : 0 ≤ a) (he : 0 ≤ e) (hR : a * e = δ * d * c) (hle : e ≤ slack5)
-    (hloc : -Real.log c + scaledDerivative ≤ consistentBlockSum + VertexInputIndex) :
-    Real.log coef2 + Real.log δ ≤ Real.log slack5 + (Real.log a - scaledDerivative) + consistentBlockSum + VertexInputIndex := by
+    (hloc : -Real.log c + localTerm2 ≤ consistentBlockSum + logTerm7) :
+    Real.log coef2 + Real.log δ ≤ Real.log slack5 + (Real.log a - localTerm2) + consistentBlockSum + logTerm7 := by
   subst hd
   have hpos : 0 < a * e := by rw [hR]; positivity
   have ha' : 0 < a := lt_of_le_of_ne ha fun h => by rw [← h, zero_mul] at hpos; exact lt_irrefl 0 hpos
-  have heBound2 : 0 < e := lt_of_le_of_ne he fun h => by rw [← h, mul_zero] at hpos; exact lt_irrefl 0 hpos
+  have hePos : 0 < e := lt_of_le_of_ne he fun h => by rw [← h, mul_zero] at hpos; exact lt_irrefl 0 hpos
   have h1 := congrArg Real.log hR
-  rw [Real.log_mul ha'.ne' heBound2.ne', Real.log_mul (by positivity) hc.ne', Real.log_mul hδ.ne' hdPos.ne'] at h1
-  have h2 := Real.log_le_log heBound2 hle
+  rw [Real.log_mul ha'.ne' hePos.ne', Real.log_mul (by positivity) hc.ne', Real.log_mul hδ.ne' hdPos.ne'] at h1
+  have h2 := Real.log_le_log hePos hle
   linarith
 
-theorem local_log_correction_bound {w : Option Nat.Primes} {P : Finset (Option Nat.Primes)} {D_one_pos n N : ℕ} {M μ c scaledDerivative consistentBlockSum VertexInputIndex : ℝ}
-    (hD0 : 0 < D_one_pos) (hM : 2 ≤ M) (hn : n ≤ N) (hnone : none ∈ P)
-    (hP : ∀ q : Nat.Primes, some q ∈ P → (q : ℕ) ∣ D_one_pos) (hc : 0 < c)
-    (hZetaAux5 : w ∈ P → μ = M) (hμ1 : w ∉ P → μ = 1) (hc1 : 1 ≤ μ ^ n * c)
-    (hInP : w ∈ P → VertexInputIndex = N * Real.log M + Real.log D_one_pos) (hNotInP : w ∉ P → VertexInputIndex = 0)
-    (hI0 : w = none → scaledDerivative = 0) (hIq : ∀ q : Nat.Primes, w = some q → scaledDerivative ≤ Real.log (q : ℕ)) (hENonneg : 0 ≤ consistentBlockSum)
-    (hExpandEq : ∀ q : Nat.Primes, w = some q → w ∉ P → consistentBlockSum = Real.log (q : ℕ) ∨ ((q : ℕ) : ℝ) ≤ c ∨ scaledDerivative = 0) :
-    -Real.log c + scaledDerivative ≤ consistentBlockSum + VertexInputIndex := by
-  have hMBound : 0 < M := by linarith
+theorem local_log_correction_bound {w : Option Nat.Primes} {P : Finset (Option Nat.Primes)} {denom14 n N : ℕ} {M μ c localTerm2 consistentBlockSum logTerm7 : ℝ}
+    (hD0 : 0 < denom14) (hM : 2 ≤ M) (hn : n ≤ N) (hnone : none ∈ P)
+    (hP : ∀ q : Nat.Primes, some q ∈ P → (q : ℕ) ∣ denom14) (hc : 0 < c)
+    (hMuIn : w ∈ P → μ = M) (hμ1 : w ∉ P → μ = 1) (hc1 : 1 ≤ μ ^ n * c)
+    (hInP : w ∈ P → logTerm7 = N * Real.log M + Real.log denom14) (hNotInP : w ∉ P → logTerm7 = 0)
+    (hI0 : w = none → localTerm2 = 0) (hIq : ∀ q : Nat.Primes, w = some q → localTerm2 ≤ Real.log (q : ℕ)) (hConsistentNonneg : 0 ≤ consistentBlockSum)
+    (hPrimeCase2 : ∀ q : Nat.Primes, w = some q → w ∉ P → consistentBlockSum = Real.log (q : ℕ) ∨ ((q : ℕ) : ℝ) ≤ c ∨ localTerm2 = 0) :
+    -Real.log c + localTerm2 ≤ consistentBlockSum + logTerm7 := by
+  have hMPos : 0 < M := by linarith
   have hLogMNonneg : 0 ≤ Real.log M := Real.log_nonneg (by linarith)
-  have hLogNonneg41 : 0 ≤ Real.log (D_one_pos : ℝ) := Real.log_nonneg (by exact_mod_cast hD0)
+  have hLogNonneg : 0 ≤ Real.log (denom14 : ℝ) := Real.log_nonneg (by exact_mod_cast hD0)
   by_cases hw : w ∈ P
   · rw [hInP hw]
-    rw [hZetaAux5 hw] at hc1
+    rw [hMuIn hw] at hc1
     have h := Real.log_le_log one_pos hc1
-    rw [Real.log_one, Real.log_mul (pow_pos hMBound _).ne' hc.ne', Real.log_pow] at h
+    rw [Real.log_one, Real.log_mul (pow_pos hMPos _).ne' hc.ne', Real.log_pow] at h
     have hnN : (n : ℝ) * Real.log M ≤ N * Real.log M :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast hn) hLogMNonneg
-    have hI : scaledDerivative ≤ Real.log D_one_pos := by
+    have hI : localTerm2 ≤ Real.log denom14 := by
       rcases w with _ | q
       · rw [hI0 rfl]
-        exact hLogNonneg41
+        exact hLogNonneg
       · refine (hIq q rfl).trans (Real.log_le_log (by exact_mod_cast q.2.pos) ?_)
         exact_mod_cast Nat.le_of_dvd hD0 (hP q hw)
     linarith
@@ -170,8 +170,8 @@ theorem local_log_correction_bound {w : Option Nat.Primes} {P : Finset (Option N
     have hlc : 0 ≤ Real.log c := Real.log_nonneg hc1
     rcases w with _ | q
     · exact absurd hnone hw
-    · have hDimLe10 := hIq q rfl
-      rcases hExpandEq q rfl hw with h | h | h
+    · have hIqSpec := hIq q rfl
+      rcases hPrimeCase2 q rfl hw with h | h | h
       · linarith
       · have := Real.log_le_log (by exact_mod_cast q.2.pos) h
         linarith
@@ -183,9 +183,9 @@ open Local2
 
 theorem combine_lifted_derivation_conditions : LocalVolumeComparisonStep := by
   classical
-  intro values points volume hDualDerivations split exists_relation_nonzero_residue 𝒮 X Φ b r t D v hΦ hSumBound ht hD hWitness hvt
-  obtain ⟨Δ, hΔ, hsplit⟩ := split 𝒮 X b r t D v hSumBound hD hWitness hvt
-  have hData4 : ∀ compositeMap : Fin X.s → Φ, ∃ (E : Fin X.s → Derivation ℚ X.K X.K) (𝒯 : Finset (Fin b → X.K))
+  intro values points volume hAux split hRelNonzero 𝒮 X Φ b r t D v hΦ hHyp ht hD hWitness hvt
+  obtain ⟨Δ, hΔ, hsplit⟩ := split 𝒮 X b r t D v hHyp hD hWitness hvt
+  have hDerivChoice : ∀ compositeMap : Fin X.s → Φ, ∃ (E : Fin X.s → Derivation ℚ X.K X.K) (𝒯 : Finset (Fin b → X.K))
       (S G : Finset X.K) (n : ℕ), (∀ τ ∈ 𝒯, ∀ a, τ a ∈ adjoinParameters X.κ t) ∧
       (logJacobianDet X.D (fun k => (compositeMap k : X.K)) ≠ 0 → relativeDerivationSpace X.κ E (fun k => (compositeMap k : X.K)) ∧
         (∀ c ∈ S, c ∈ (⊥ : IntermediateField ℚ X.K)) ∧ ∀ σ : ScaledPoint X.K, σ.AdmissibleScale G S → ∃ τ ∈ 𝒯,
@@ -194,25 +194,25 @@ theorem combine_lifted_derivation_conditions : LocalVolumeComparisonStep := by
               1 < σ.size (logJacobianDet (E ∘ B) τ) ∨ ∀ a, σ.size (τ a) = 1)) := by
     intro compositeMap
     by_cases h : logJacobianDet X.D (fun k => (compositeMap k : X.K)) ≠ 0
-    · obtain ⟨hbasis, E, hE⟩ := (hDualDerivations 𝒮 X).1 _ h
-      obtain ⟨𝒯, S, G, n, hTSpec11, hS, hσ⟩ := exists_relation_nonzero_residue X.K X.κ X.s b _ E t hbasis hE ht
-      exact ⟨E, 𝒯, S, G, n, hTSpec11, fun _ => ⟨hE, hS, hσ⟩⟩
+    · obtain ⟨hbasis, E, hE⟩ := (hAux 𝒮 X).1 _ h
+      obtain ⟨𝒯, S, G, n, hTSpec, hS, hσ⟩ := hRelNonzero X.K X.κ X.s b _ E t hbasis hE ht
+      exact ⟨E, 𝒯, S, G, n, hTSpec, fun _ => ⟨hE, hS, hσ⟩⟩
     · exact ⟨X.D, ∅, ∅, ∅, 0, by simp, fun h' => absurd h' h⟩
-  choose E 𝒯 S G n hTSpec11 hCurveData using hData4
-  have hwAux7 : ∀ c : X.K, ∃ q : ℚ, c ∈ (⊥ : IntermediateField ℚ X.K) → algebraMap ℚ X.K q = c := by
+  choose E 𝒯 S G n hTSpec combined_spec using hDerivChoice
+  have hRatRep : ∀ c : X.K, ∃ q : ℚ, c ∈ (⊥ : IntermediateField ℚ X.K) → algebraMap ℚ X.K q = c := by
     intro c
     by_cases hc : c ∈ (⊥ : IntermediateField ℚ X.K)
     · obtain ⟨q, hq⟩ := IntermediateField.mem_bot.1 hc
       exact ⟨q, fun _ => hq⟩
     · exact ⟨0, fun h => absurd h hc⟩
-  choose ρ hρ using hwAux7
-  obtain ⟨hasBoundedSpanningSet, hSumAux4⟩ : ∃ hasBoundedSpanningSet : Finset X.K, ∀ compositeMap, ∀ c ∈ S compositeMap, c ∈ hasBoundedSpanningSet :=
+  choose ρ hρ using hRatRep
+  obtain ⟨boundedSet, hBoundedSpan⟩ : ∃ boundedSet : Finset X.K, ∀ compositeMap, ∀ c ∈ S compositeMap, c ∈ boundedSet :=
     ⟨Finset.univ.biUnion S, fun compositeMap c hc => Finset.mem_biUnion.2 ⟨compositeMap, Finset.mem_univ _, hc⟩⟩
-  obtain ⟨D_one_pos, hD0, hDenDvd5⟩ : ∃ D_one_pos : ℕ, 0 < D_one_pos ∧ ∀ c ∈ hasBoundedSpanningSet, (ρ c).den ∣ D_one_pos :=
-    ⟨∏ c ∈ hasBoundedSpanningSet, (ρ c).den, Finset.prod_pos fun c _ => (ρ c).den_pos, fun c hc => Finset.dvd_prod_of_mem _ hc⟩
+  obtain ⟨denom14, hD0, hDenDvd5⟩ : ∃ denom14 : ℕ, 0 < denom14 ∧ ∀ c ∈ boundedSet, (ρ c).den ∣ denom14 :=
+    ⟨∏ c ∈ boundedSet, (ρ c).den, Finset.prod_pos fun c _ => (ρ c).den_pos, fun c hc => Finset.dvd_prod_of_mem _ hc⟩
   obtain ⟨P, hNoneMem, hP1, hP2⟩ : ∃ P : Finset (Option Nat.Primes), none ∈ P ∧
-      (∀ q : Nat.Primes, some q ∈ P → (q : ℕ) ∣ D_one_pos) ∧ ∀ q : Nat.Primes, (q : ℕ) ∣ D_one_pos → some q ∈ P := by
-    refine ⟨insert none (D_one_pos.primeFactors.attach.image fun p => some ⟨p.1, Nat.prime_of_mem_primeFactors p.2⟩),
+      (∀ q : Nat.Primes, some q ∈ P → (q : ℕ) ∣ denom14) ∧ ∀ q : Nat.Primes, (q : ℕ) ∣ denom14 → some q ∈ P := by
+    refine ⟨insert none (denom14.primeFactors.attach.image fun p => some ⟨p.1, Nat.prime_of_mem_primeFactors p.2⟩),
       Finset.mem_insert_self _ _, ?_, ?_⟩
     · intro q hq
       rcases Finset.mem_insert.1 hq with h | h
@@ -224,15 +224,15 @@ theorem combine_lifted_derivation_conditions : LocalVolumeComparisonStep := by
     · intro q hq
       apply Finset.mem_insert_of_mem
       exact Finset.mem_image.2 ⟨⟨q, Nat.mem_primeFactors.2 ⟨q.2, hq, hD0.ne'⟩⟩, Finset.mem_attach _ _, rfl⟩
-  obtain ⟨M, hM, hPowerBound⟩ : ∃ M : ℝ, 2 ≤ M ∧ ∀ w ∈ P, ∀ c ∈ hasBoundedSpanningSet, placeNorm w (ρ c) ≤ M := by
-    refine ⟨2 + ∑ w ∈ P, ∑ c ∈ hasBoundedSpanningSet, placeNorm w (ρ c), ?_, ?_⟩
-    · have := Finset.sum_nonneg fun w (_ : w ∈ P) => Finset.sum_nonneg fun c (_ : c ∈ hasBoundedSpanningSet) => place_norm_nonneg w (ρ c)
+  obtain ⟨M, hM, hHeightBound⟩ : ∃ M : ℝ, 2 ≤ M ∧ ∀ w ∈ P, ∀ c ∈ boundedSet, placeNorm w (ρ c) ≤ M := by
+    refine ⟨2 + ∑ w ∈ P, ∑ c ∈ boundedSet, placeNorm w (ρ c), ?_, ?_⟩
+    · have := Finset.sum_nonneg fun w (_ : w ∈ P) => Finset.sum_nonneg fun c (_ : c ∈ boundedSet) => place_norm_nonneg w (ρ c)
       linarith
     · intro w hw c hc
-      have h1 : placeNorm w (ρ c) ≤ ∑ c' ∈ hasBoundedSpanningSet, placeNorm w (ρ c') :=
+      have h1 : placeNorm w (ρ c) ≤ ∑ c' ∈ boundedSet, placeNorm w (ρ c') :=
         Finset.single_le_sum (f := fun c' => placeNorm w (ρ c')) (fun c' _ => place_norm_nonneg w _) hc
-      have h2 : ∑ c' ∈ hasBoundedSpanningSet, placeNorm w (ρ c') ≤ ∑ w' ∈ P, ∑ c' ∈ hasBoundedSpanningSet, placeNorm w' (ρ c') :=
-        Finset.single_le_sum (f := fun w' => ∑ c' ∈ hasBoundedSpanningSet, placeNorm w' (ρ c'))
+      have h2 : ∑ c' ∈ boundedSet, placeNorm w (ρ c') ≤ ∑ w' ∈ P, ∑ c' ∈ boundedSet, placeNorm w' (ρ c') :=
+        Finset.single_le_sum (f := fun w' => ∑ c' ∈ boundedSet, placeNorm w' (ρ c'))
           (fun w' _ => Finset.sum_nonneg fun c' _ => place_norm_nonneg w' _) hw
       linarith
   obtain ⟨N, hN⟩ : ∃ N : ℕ, ∀ compositeMap, n compositeMap ≤ N :=
@@ -242,10 +242,10 @@ theorem combine_lifted_derivation_conditions : LocalVolumeComparisonStep := by
     refine ⟨Finset.univ.biUnion 𝒯, fun compositeMap τ h => Finset.mem_biUnion.2 ⟨compositeMap, Finset.mem_univ _, h⟩, ?_⟩
     intro τ h a
     obtain ⟨compositeMap, -, h'⟩ := Finset.mem_biUnion.1 h
-    exact hTSpec11 compositeMap τ h' a
-  obtain ⟨hasMonomialDominance, hDiffAt3, hGLePow, hGAux3, hPolyFamily, hGAux⟩ : ∃ hasMonomialDominance : Finset X.K, (∀ f ∈ Φ, f ∈ hasMonomialDominance) ∧ (∀ compositeMap, ∀ g ∈ G compositeMap, g ∈ hasMonomialDominance) ∧
-      (∀ compositeMap, ∀ c ∈ S compositeMap, c ∈ hasMonomialDominance) ∧ (∀ compositeMap, ∀ τ ∈ 𝒯 compositeMap, ∀ a, τ a ∈ hasMonomialDominance) ∧
-      ∀ compositeMap, ∀ τ ∈ 𝒯 compositeMap, ∀ B : Fin b → Fin X.s, logJacobianDet (E compositeMap ∘ B) τ ∈ hasMonomialDominance :=
+    exact hTSpec compositeMap τ h' a
+  obtain ⟨dominanceSet, hDiffAt3, hGLePow, hGAux2, hPolyFamily, hGAuxTwo⟩ : ∃ dominanceSet : Finset X.K, (∀ f ∈ Φ, f ∈ dominanceSet) ∧ (∀ compositeMap, ∀ g ∈ G compositeMap, g ∈ dominanceSet) ∧
+      (∀ compositeMap, ∀ c ∈ S compositeMap, c ∈ dominanceSet) ∧ (∀ compositeMap, ∀ τ ∈ 𝒯 compositeMap, ∀ a, τ a ∈ dominanceSet) ∧
+      ∀ compositeMap, ∀ τ ∈ 𝒯 compositeMap, ∀ B : Fin b → Fin X.s, logJacobianDet (E compositeMap ∘ B) τ ∈ dominanceSet :=
     ⟨Φ ∪ Finset.univ.biUnion G ∪ Finset.univ.biUnion S ∪
         Finset.univ.biUnion (fun compositeMap => (𝒯 compositeMap).biUnion fun τ => Finset.univ.image τ) ∪
         Finset.univ.biUnion (fun compositeMap => (𝒯 compositeMap).biUnion fun τ =>
@@ -261,16 +261,16 @@ theorem combine_lifted_derivation_conditions : LocalVolumeComparisonStep := by
       fun compositeMap τ hτ B => Finset.mem_union_right _ (Finset.mem_biUnion.2
         ⟨compositeMap, Finset.mem_univ _, Finset.mem_biUnion.2 ⟨τ, hτ, Finset.mem_image.2 ⟨B, Finset.mem_univ _, rfl⟩⟩⟩)⟩
   have hV := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
-  obtain ⟨_, hVolume2⟩ := volume 𝒮 X Φ X.s X.D hΦ (independent_vertical_derivations_basis2 X)
-  obtain ⟨_, hVolume⟩ := volume 𝒮 X Φ r v hΦ hWitness
-  have hPeriod := points 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸 X.K X.ι hasMonomialDominance
-  have hValInv : ∀ᶠ i in 𝒮.U, ∀ compositeMap : Fin X.s → Φ, logJacobianDet X.D (fun k => (compositeMap k : X.K)) ≠ 0 → ∀ c ∈ S compositeMap,
+  obtain ⟨_, hVolume3⟩ := volume 𝒮 X Φ X.s X.D hΦ (independent_vertical_derivations_basis2 X)
+  obtain ⟨_, hVolumeR⟩ := volume 𝒮 X Φ r v hΦ hWitness
+  have hPoints := points 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸 X.K X.ι dominanceSet
+  have hEventualNe : ∀ᶠ i in 𝒮.U, ∀ compositeMap : Fin X.s → Φ, logJacobianDet X.D (fun k => (compositeMap k : X.K)) ≠ 0 → ∀ c ∈ S compositeMap,
       𝒮.𝔸.val i (X.ι c) = ρ c := by
     refine Filter.eventually_all.2 fun compositeMap => ?_
     by_cases hg : logJacobianDet X.D (fun k => (compositeMap k : X.K)) ≠ 0
     · have hc : ∀ᶠ i in 𝒮.U, ∀ c ∈ S compositeMap, 𝒮.𝔸.val i (X.ι c) = ρ c := by
         refine (Filter.eventually_all_finset _).2 fun c hc => ?_
-        have h1 : X.ι (algebraMap ℚ X.K (ρ c)) = X.ι c := congrArg X.ι (hρ c ((hCurveData compositeMap hg).2.1 c hc))
+        have h1 : X.ι (algebraMap ℚ X.K (ρ c)) = X.ι c := congrArg X.ι (hρ c ((combined_spec compositeMap hg).2.1 c hc))
         have h2 : X.ι (algebraMap ℚ X.K (ρ c)) = ((ρ c : ℚ) : 𝒮.𝔸.L) :=
           eq_ratCast (X.ι.comp (algebraMap ℚ X.K)) (ρ c)
         filter_upwards [hV.1 (ρ c)] with i hi
@@ -278,7 +278,7 @@ theorem combine_lifted_derivation_conditions : LocalVolumeComparisonStep := by
         exact hi.trans (Rat.cast_id (ρ c))
       filter_upwards [hc] with i hi _ using hi
     · exact Filter.Eventually.of_forall fun i h => absurd h hg
-  have hValDiscNe : ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i (X.ι Δ) ≠ 0 := hV.2.2.2.1 _ ((map_ne_zero X.ι).2 hΔ)
+  have hDeltaNe : ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i (X.ι Δ) ≠ 0 := hV.2.2.2.1 _ ((map_ne_zero X.ι).2 hΔ)
   have hmul : ∀ᶠ i in 𝒮.U, ∀ (compositeMap : Fin X.s → Φ) (B : Fin b → Fin X.s) (B' : Fin r → Fin X.s), ∀ τ ∈ 𝒯 compositeMap,
       𝒮.𝔸.val i ((X.ι (logJacobianDet D τ) * X.ι (logJacobianDet v ((fun k => (compositeMap k : X.K)) ∘ B'))) ^ 2) =
         (𝒮.𝔸.val i (X.ι (logJacobianDet D τ)) * 𝒮.𝔸.val i (X.ι (logJacobianDet v ((fun k => (compositeMap k : X.K)) ∘ B')))) ^ 2 ∧
@@ -288,65 +288,65 @@ theorem combine_lifted_derivation_conditions : LocalVolumeComparisonStep := by
     Filter.eventually_all.2 fun compositeMap => Filter.eventually_all.2 fun B => Filter.eventually_all.2 fun B' =>
       (Filter.eventually_all_finset _).2 fun τ _ =>
         (eventually_val_mul_sq _ _ _).and (eventually_val_triple_mul_sq _ _ _ _)
-  refine ⟨Δ, tupleSet, P, N * Real.log M + Real.log D_one_pos, hΔ, hSetSpec3, ?_⟩
-  filter_upwards [hVolume2, hVolume, hPeriod, hValInv, hValDiscNe, hmul] with i hi1 hDivUpper hCases3 hDegAux3 hMulLe42 hSixBound2
-  obtain ⟨z, hz⟩ := hCases3
+  refine ⟨Δ, tupleSet, P, N * Real.log M + Real.log denom14, hΔ, hSetSpec3, ?_⟩
+  filter_upwards [hVolume3, hVolumeR, hPoints, hEventualNe, hDeltaNe, hmul] with i hi1 hAgree16 hExistsZ2 hDegAux3 hMulLe42 hSixBound2
+  obtain ⟨z, hz⟩ := hExistsZ2
   intro w
-  obtain ⟨hWitness26, ⟨f, hf, hfne, hDeg4⟩, -⟩ := hi1.1 w
-  obtain ⟨-, -, hComp2⟩ := hDivUpper.1 w
+  obtain ⟨hwMem, ⟨f, hf, hfne, hfSpec⟩, -⟩ := hi1.1 w
+  obtain ⟨-, -, hGrowth⟩ := hAgree16.1 w
   obtain ⟨compositeMap, rfl⟩ : ∃ compositeMap : Fin X.s → Φ, (fun k => (compositeMap k : X.K)) = f := ⟨fun k => ⟨f k, (hf k).1⟩, rfl⟩
-  obtain ⟨hE, -, hσ⟩ := hCurveData compositeMap hfne
+  obtain ⟨hE, -, hσ⟩ := combined_spec compositeMap hfne
   have hμ1 : (1 : ℝ) ≤ if w ∈ P then M else 1 := by
     split_ifs
     · linarith
     · exact le_rfl
-  have hMuUpper : w = none → (2 : ℝ) ≤ if w ∈ P then M else 1 := by
+  have hTwoLe26 : w = none → (2 : ℝ) ≤ if w ∈ P then M else 1 := by
     rintro rfl
     rw [if_pos hNoneMem]
     exact hM
-  have hAdmissible3 : ScaledPoint.AdmissibleScale (ScaledPoint.mk ℚ z (placeAbsoluteValue w) (if w ∈ P then M else 1) hμ1 (place_abs_add_le_mul_max w _ hμ1 hMuUpper))
+  have hScaledValue : ScaledPoint.AdmissibleScale (ScaledPoint.mk ℚ z (placeAbsoluteValue w) (if w ∈ P then M else 1) hμ1 (place_abs_add_le_mul_max w _ hμ1 hTwoLe26))
       (G compositeMap) (S compositeMap) := by
     refine ⟨fun g hg => (hz g (hGLePow compositeMap g hg)).1, fun c hc => ?_⟩
     show placeNorm w (z.val c) ≤ if w ∈ P then M else 1
-    rw [(hz c (hGAux3 compositeMap c hc)).2, hDegAux3 compositeMap hfne c hc]
+    rw [(hz c (hGAux2 compositeMap c hc)).2, hDegAux3 compositeMap hfne c hc]
     split_ifs with hw
-    · exact hPowerBound w hw c (hSumAux4 compositeMap c hc)
+    · exact hHeightBound w hw c (hBoundedSpan compositeMap c hc)
     · rcases w with _ | q
       · exact absurd hNoneMem hw
-      · exact place_norm_le_one_of_not_dvd_den fun hq => hw (hP2 q (Nat.dvd_trans hq (hDenDvd5 c (hSumAux4 compositeMap c hc))))
-  obtain ⟨τ, hτ, B, hc1, hcBound3⟩ := hσ _ hAdmissible3
-  simp only [ScaledPoint.size] at hc1 hcBound3
-  have hCastC : logJacobianDet (E compositeMap ∘ B) τ ≠ 0 := by
+      · exact place_norm_le_one_of_not_dvd_den fun hq => hw (hP2 q (Nat.dvd_trans hq (hDenDvd5 c (hBoundedSpan compositeMap c hc))))
+  obtain ⟨τ, hτ, B, hc1, hcBound⟩ := hσ _ hScaledValue
+  simp only [ScaledPoint.size] at hc1 hcBound
+  have hJacNe : logJacobianDet (E compositeMap ∘ B) τ ≠ 0 := by
     intro h0
     rw [h0, val_zero7, map_zero, mul_zero] at hc1
     exact absurd hc1 (by norm_num)
-  rw [(hz _ (hGAux compositeMap τ hτ B)).2] at hc1 hcBound3
-  simp only [place_absolute_value_apply] at hc1 hcBound3
+  rw [(hz _ (hGAuxTwo compositeMap τ hτ B)).2] at hc1 hcBound
+  simp only [place_absolute_value_apply] at hc1 hcBound
   have hc0 : 0 < placeNorm w (𝒮.𝔸.val i (X.ι (logJacobianDet (E compositeMap ∘ B) τ))) :=
     pos_of_mul_pos_right (lt_of_lt_of_le one_pos hc1) (pow_nonneg (zero_le_one.trans hμ1) _)
-  have hInjSub : Function.Injective B := by
-    intro a a' haLe
+  have hBInj : Function.Injective B := by
+    intro a a' hBEq
     by_contra hNonzero
-    apply hCastC
+    apply hJacNe
     unfold logJacobianDet
-    exact Matrix.det_zero_of_row_eq hNonzero (funext fun k => by simp only [Matrix.of_apply, Function.comp_apply, haLe])
-  obtain ⟨B', hB'⟩ := hsplit _ (E compositeMap) hE B hInjSub
-  have auxiliaryBlockCompatibility := hB' τ (hTSpec11 compositeMap τ hτ)
-  have hDTau2 : logJacobianDet D τ ≠ 0 := by
+    exact Matrix.det_zero_of_row_eq hNonzero (funext fun k => by simp only [Matrix.of_apply, Function.comp_apply, hBEq])
+  obtain ⟨B', hB'⟩ := hsplit _ (E compositeMap) hE B hBInj
+  have hBAux := hB' τ (hTSpec compositeMap τ hτ)
+  have hDetNe : logJacobianDet D τ ≠ 0 := by
     intro h0
-    rw [h0, zero_mul, zero_pow two_ne_zero] at auxiliaryBlockCompatibility
-    exact pow_ne_zero 2 (mul_ne_zero (mul_ne_zero hΔ hfne) hCastC) auxiliaryBlockCompatibility.symm
-  have hEqMap := congrArg X.ι auxiliaryBlockCompatibility
-  simp only [map_pow, map_mul] at hEqMap
-  have hR := congrArg (fun x => placeAbsoluteValue w (𝒮.𝔸.val i x)) hEqMap
+    rw [h0, zero_mul, zero_pow two_ne_zero] at hBAux
+    exact pow_ne_zero 2 (mul_ne_zero (mul_ne_zero hΔ hfne) hJacNe) hBAux.symm
+  have hImageEq := congrArg X.ι hBAux
+  simp only [map_pow, map_mul] at hImageEq
+  have hR := congrArg (fun x => placeAbsoluteValue w (𝒮.𝔸.val i x)) hImageEq
   rw [(hSixBound2 compositeMap B B' τ hτ).1, (hSixBound2 compositeMap B B' τ hτ).2, AbsoluteValue.map_pow, AbsoluteValue.map_pow,
     AbsoluteValue.map_mul, AbsoluteValue.map_mul, AbsoluteValue.map_mul] at hR
   have hR' := (sq_eq_sq₀ (mul_nonneg ((placeAbsoluteValue w).nonneg _) ((placeAbsoluteValue w).nonneg _))
     (mul_nonneg (mul_nonneg ((placeAbsoluteValue w).nonneg _) ((placeAbsoluteValue w).nonneg _)) ((placeAbsoluteValue w).nonneg _))).1 hR
   simp only [place_absolute_value_apply] at hR'
-  refine ⟨τ, hAllMem2 compositeMap τ hτ, hDTau2, ?_⟩
-  refine log_comparison_of_product_eq hDeg4 (by simpa using (placeAbsoluteValue w).pos hMulLe42) (hDeg4 ▸ hWitness26) hc0 (place_norm_nonneg _ _)
-    (place_norm_nonneg _ _) hR' (hComp2 _ fun k => hf (B' k)) ?_
+  refine ⟨τ, hAllMem2 compositeMap τ hτ, hDetNe, ?_⟩
+  refine log_comparison_of_product_eq hfSpec (by simpa using (placeAbsoluteValue w).pos hMulLe42) (hfSpec ▸ hwMem) hc0 (place_norm_nonneg _ _)
+    (place_norm_nonneg _ _) hR' (hGrowth _ fun k => hf (B' k)) ?_
   refine local_log_correction_bound (μ := if w ∈ P then M else 1) hD0 hM (hN compositeMap) hNoneMem hP1 hc0 (fun hw => if_pos hw)
     (fun hw => if_neg hw) hc1 (fun hw => if_pos hw) (fun hw => if_neg hw) ?_ ?_ ?_ ?_
   · rintro rfl
@@ -363,15 +363,15 @@ theorem combine_lifted_derivation_conditions : LocalVolumeComparisonStep := by
       · exact Real.log_nonneg (by exact_mod_cast q.2.one_lt.le)
       · exact le_rfl
   · rintro q rfl hw
-    by_cases hqAux6 : q ∈ 𝒮.E i
+    by_cases hqMem35 : q ∈ 𝒮.E i
     · left
       simp only [Option.elim_some]
-      rw [if_pos hqAux6]
+      rw [if_pos hqMem35]
     · right
       have hunit : ∀ j, placeNorm (some q) (z.val (compositeMap j : X.K)) = 1 := fun j => by
         rw [(hz _ (hDiffAt3 _ (hf j).1)).2]
-        exact (hf j).2 q rfl hqAux6
-      rcases hcBound3 (if_neg hw) hunit with h | h
+        exact (hf j).2 q rfl hqMem35
+      rcases hcBound (if_neg hw) hunit with h | h
       · left
         exact prime_le_place_norm_of_one_lt h
       · right

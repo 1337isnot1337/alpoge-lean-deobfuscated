@@ -61,11 +61,11 @@ theorem exists_padic_norm_power_generator (K : AlgebraicIntermediateField) [Numb
     rw [hk, ← zpow_natCast]
     exact zpow_le_zpow_right_of_le_one₀ hc0 hc1 (padic_valuation_le_finrank K ι)
   refine ⟨π, fun w hw hlo hhi => ?_⟩
-  have hZero : (⟨w, hw⟩ : K) ≠ 0 := fun h => by
+  have hSubNe : (⟨w, hw⟩ : K) ≠ 0 := fun h => by
     have : w = 0 := congrArg Subtype.val h
     rw [this, map_zero, norm_zero] at hlo
     exact absurd hlo (not_le.2 hp0)
-  have hm := IndexSet.norm_eq_uniformizer_norm_pow ι hπ hZero
+  have hm := IndexSet.norm_eq_uniformizer_norm_pow ι hπ hSubNe
   set m := -WithZero.log ((IndexSet.primeOfPadicEmbedding ι).valuation K ⟨w, hw⟩)
   change ‖eA w‖ = ‖ι π‖ ^ m at hm
   have hm0 : 0 ≤ m := by
@@ -94,7 +94,7 @@ theorem inertia_values_card_le (F : IntermediateField k E) [FiniteDimensional k 
       (∀ τ ∈ F.fixingSubgroup, isFrobeniusLift (normValuationSubring (eA.comp (φ : E →+* RationalAlgebraicClosure))) 1 τ → τ a = a) ∧
         (normValuationSubring (eA.comp (φ : E →+* RationalAlgebraicClosure))).valuation a = γ}.encard ≤
       (Module.finrank ℚ k * Module.finrank k F + 1 : ℕ) := by
-  set hE5 := eA.comp (φ : E →+* RationalAlgebraicClosure)
+  set embComp := eA.comp (φ : E →+* RationalAlgebraicClosure)
   have : Algebra.IsAlgebraic k E := IsAlgClosure.isAlgebraic
   let F' : AlgebraicIntermediateField := (F.restrictScalars ℚ).map (φ : E →ₐ[ℚ] RationalAlgebraicClosure)
   have hF : FiniteDimensional ℚ F := Module.Finite.trans k F
@@ -102,13 +102,13 @@ theorem inertia_values_card_le (F : IntermediateField k E) [FiniteDimensional k 
   have : FiniteDimensional ℚ F' :=
     LinearEquiv.finiteDimensional (IntermediateField.equivMap (F.restrictScalars ℚ) (φ : E →ₐ[ℚ] RationalAlgebraicClosure)).toLinearEquiv
   have : NumberField F' := ⟨⟩
-  have hdeg : Module.finrank ℚ F' = Module.finrank ℚ k * Module.finrank k F := by
+  have hFinrankMul : Module.finrank ℚ F' = Module.finrank ℚ k * Module.finrank k F := by
     rw [← (IntermediateField.equivMap (F.restrictScalars ℚ) (φ : E →ₐ[ℚ] RationalAlgebraicClosure)).toLinearEquiv.finrank_eq,
       Module.finrank_mul_finrank ℚ k F]
     rfl
   have hmem : ∀ x ∈ F, φ x ∈ F' := fun x hx => ⟨x, hx, rfl⟩
-  have step : ∀ a : E, (∀ τ ∈ F.fixingSubgroup, isFrobeniusLift (normValuationSubring hE5) 1 τ → τ a = a) →
-      ∃ w : F', ‖hE5 a‖ = ‖eA w‖ := fun a ha => by
+  have step : ∀ a : E, (∀ τ ∈ F.fixingSubgroup, isFrobeniusLift (normValuationSubring embComp) 1 τ → τ a = a) →
+      ∃ w : F', ‖embComp a‖ = ‖eA w‖ := fun a ha => by
     refine IndexSet.inertia_fixed_norm_descent F' p eA (φ a) fun g hg => ?_
     let τ : E ≃ₐ[k] E := AlgEquiv.ofRingEquiv (f := (φ.toRingEquiv.trans g.1).trans φ.symm.toRingEquiv)
       fun c => φ.injective (by
@@ -118,28 +118,28 @@ theorem inertia_values_card_le (F : IntermediateField k E) [FiniteDimensional k 
     have hτ : ∀ x, φ (τ x) = g.1 (φ x) := fun x => φ.apply_symm_apply _
     have hTauFix : τ ∈ F.fixingSubgroup := (IntermediateField.mem_fixingSubgroup_iff _ _).2 fun x hx => φ.injective (by
       rw [hτ]; exact g.2 _ (hmem x hx))
-    have hTauMem : isFrobeniusLift (normValuationSubring hE5) 1 τ := frobeniusLike_of_norm hE5 τ 1 fun b hb => by
+    have hPairing : isFrobeniusLift (normValuationSubring embComp) 1 τ := frobeniusLike_of_norm embComp τ 1 fun b hb => by
       change ‖eA (φ (τ b - b ^ 1))‖ < 1
       rw [map_sub, hτ, map_pow]
       exact hg (φ b) hb
-    rw [← hτ, ha τ hTauFix hTauMem]
+    rw [← hτ, ha τ hTauFix hPairing]
   obtain ⟨π, hN⟩ := exists_padic_norm_power_generator F' eA
-  have hsub : {γ | (normValuationSubring hE5).valuation (p : E) ≤ γ ∧ γ ≤ 1 ∧ ∃ a,
-      (∀ τ ∈ F.fixingSubgroup, isFrobeniusLift (normValuationSubring hE5) 1 τ → τ a = a) ∧ (normValuationSubring hE5).valuation a = γ} ⊆
-      (fun m => (normValuationSubring hE5).valuation (φ.symm (π ^ m))) '' (Finset.range (Module.finrank ℚ F' + 1) : Set ℕ) := by
+  have hsub : {γ | (normValuationSubring embComp).valuation (p : E) ≤ γ ∧ γ ≤ 1 ∧ ∃ a,
+      (∀ τ ∈ F.fixingSubgroup, isFrobeniusLift (normValuationSubring embComp) 1 τ → τ a = a) ∧ (normValuationSubring embComp).valuation a = γ} ⊆
+      (fun m => (normValuationSubring embComp).valuation (φ.symm (π ^ m))) '' (Finset.range (Module.finrank ℚ F' + 1) : Set ℕ) := by
     rintro γ ⟨hlo, hhi, a, ha, rfl⟩
-    have hp : ‖hE5 (p : E)‖ = (p : ℝ)⁻¹ := by rw [map_natCast]; exact torsionInput.norm_prime_eq_inv3
+    have hp : ‖embComp (p : E)‖ = (p : ℝ)⁻¹ := by rw [map_natCast]; exact torsionInput.norm_prime_eq_inv3
     rw [valuation_le_iff_norm_le, hp] at hlo
-    rw [← map_one (normValuationSubring hE5).valuation, valuation_le_iff_norm_le, map_one, norm_one] at hhi
+    rw [← map_one (normValuationSubring embComp).valuation, valuation_le_iff_norm_le, map_one, norm_one] at hhi
     obtain ⟨w, hw⟩ := step a ha
     obtain ⟨m, hm, hmw⟩ := hN w w.2 (hw ▸ hlo) (hw ▸ hhi)
     refine ⟨m, by simpa [Nat.lt_succ_iff] using hm, ?_⟩
     rw [valuation_eq_iff_norm_eq]
-    change ‖eA (φ (φ.symm (π ^ m)))‖ = ‖hE5 a‖
+    change ‖eA (φ (φ.symm (π ^ m)))‖ = ‖embComp a‖
     rw [φ.apply_symm_apply, map_pow, norm_pow, hw, hmw]
   calc _ ≤ _ := Set.encard_le_encard hsub
     _ ≤ _ := Set.encard_image_le _ _
-    _ = _ := by rw [Set.encard_coe_eq_coe_finsetCard, Finset.card_range, hdeg]
+    _ = _ := by rw [Set.encard_coe_eq_coe_finsetCard, Finset.card_range, hFinrankMul]
 
 end PrimeAndFrobeniusLiftStatement
 end ArithmeticResults.LogCotangent2

@@ -30,7 +30,7 @@ private theorem value_sum_smul_derivation {n : ℕ} (a : Fin ω.g) (c : Fin n �
 theorem exists_normalized_frame (Φ₀ : ω.GenericFrame o ξ) :
     ∃ (Φ : ω.GenericFrame o ξ) (a : Fin Φ.n → Fin ω.g), ∀ i j, Φ.e i (a j) = if i = j then 1 else 0 := by
   classical
-  obtain ⟨m, e', σ, hmem, hKronecker, hrep⟩ := FieldDerivations.exists_coordinate_basis (Submodule.span k (Set.range Φ₀.e))
+  obtain ⟨m, e', σ, hmem, hSigma, hrep⟩ := FieldDerivations.exists_coordinate_basis (Submodule.span k (Set.range Φ₀.e))
   choose β hβ using fun s => (Submodule.mem_span_range_iff_exists_fun k).mp (hmem s)
   have hγ : ∀ i j, ∑ s, Φ₀.e i (σ s) * β s j = if i = j then 1 else 0 := by
     intro i j
@@ -44,7 +44,7 @@ theorem exists_normalized_frame (Φ₀ : ω.GenericFrame o ξ) :
     exact Finset.sum_comm
   obtain ⟨D', hD'⟩ : ∃ D' : Fin m → Derivation k K K, ∀ s, D' s = ∑ i, algebraMap k K (β s i) • Φ₀.D i :=
     ⟨_, fun _ => rfl⟩
-  have hVal2 : ∀ s a, ω.value2 a o ξ (D' s) = algebraMap k K (e' s a) := by
+  have hValueCoord : ∀ s a, ω.value2 a o ξ (D' s) = algebraMap k K (e' s a) := by
     intro s a
     have h1 : e' s a = ∑ i, β s i * Φ₀.e i a := by
       rw [← hβ s]
@@ -55,9 +55,9 @@ theorem exists_normalized_frame (Φ₀ : ω.GenericFrame o ξ) :
     rw [Fintype.linearIndependent_iff]
     intro c hc t
     have h := congrArg (fun D : Derivation k K K => ω.value2 (σ t) o ξ D) hc
-    simp only [value_sum_smul_derivation, hVal2, hKronecker] at h
+    simp only [value_sum_smul_derivation, hValueCoord, hSigma] at h
     simpa [importedLogForms.value2] using h
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span K (Set.range D') := by
+  have hTopLeSpan : ⊤ ≤ Submodule.span K (Set.range D') := by
     rw [← Φ₀.D.span_eq, Submodule.span_le]
     rintro _ ⟨i, rfl⟩
     have h : Φ₀.D i = ∑ s, algebraMap k K (Φ₀.e i (σ s)) • D' s := by
@@ -67,12 +67,12 @@ theorem exists_normalized_frame (Φ₀ : ω.GenericFrame o ξ) :
       simp [apply_ite (algebraMap k K), ite_smul]
     rw [h]
     exact Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
-  refine ⟨⟨Φ₀.inChart, Φ₀.adjoin, m, Module.Basis.mk hli homogeneous_eq_span_variable_pow, e', ?_, ?_, ?_⟩, σ, hKronecker⟩
+  refine ⟨⟨Φ₀.inChart, Φ₀.adjoin, m, Module.Basis.mk hli hTopLeSpan, e', ?_, ?_, ?_⟩, σ, hSigma⟩
   · refine Fintype.linearIndependent_iff.mpr fun c hc t => ?_
     have h := congrFun hc (σ t)
-    simpa [Finset.sum_apply, hKronecker] using h
+    simpa [Finset.sum_apply, hSigma] using h
   · intro s a
-    simpa using hVal2 s a
+    simpa using hValueCoord s a
   · intro b hb s l
     simp only [Module.Basis.mk_apply, hD', derivation_sum_apply, Derivation.smul_apply, smul_eq_mul]
     exact Subalgebra.sum_mem _ fun i _ =>

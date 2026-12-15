@@ -13,9 +13,9 @@ variable {𝔽 : Type} [Field 𝔽] [NumberField 𝔽]
 private theorem ideal_pow_classNumber_is_principal {I : Ideal (𝓞 𝔽)} (hI : I ≠ ⊥) :
     (I ^ classNumber 𝔽).IsPrincipal := by
   have hI' : I ∈ nonZeroDivisors (Ideal (𝓞 𝔽)) := mem_nonZeroDivisors_of_ne_zero hI
-  have hPowBound8 : (⟨I ^ classNumber 𝔽, pow_mem hI' _⟩ : nonZeroDivisors (Ideal (𝓞 𝔽))) =
+  have hIdealClassPowEq : (⟨I ^ classNumber 𝔽, pow_mem hI' _⟩ : nonZeroDivisors (Ideal (𝓞 𝔽))) =
       ⟨I, hI'⟩ ^ classNumber 𝔽 := rfl
-  rw [← ClassGroup.mk0_eq_one_iff (pow_mem hI' _), hPowBound8, map_pow]
+  rw [← ClassGroup.mk0_eq_one_iff (pow_mem hI' _), hIdealClassPowEq, map_pow]
   exact pow_card_eq_one
 
 theorem exists_pow_factorization_at_prime (ℓ : ℕ) (hℓ : ℓ.Prime) {a : 𝓞 𝔽} (ha : a ≠ 0) :

@@ -42,7 +42,7 @@ private theorem exists_bounded_degree_poly_ratio {ι F E Ω : Type} [Field F] [F
     (hr : ∀ j, algebraMap E Ω (r j) * u ∈ Submodule.span F (Set.range x)) (b : ι) :
     ∃ P : Polynomial E, P ≠ 0 ∧ P.natDegree ≤ t ∧ Polynomial.aeval (x b / u) P = 0 := by
   set S := Submodule.span F (Set.range x) with hS
-  have hSLe7 : S ^ ((g + 1) * t) ≤ W := by
+  have hSPowLe : S ^ ((g + 1) * t) ≤ W := by
     rw [hS, Submodule.span_pow, Submodule.span_le]
     intro y hy
     obtain ⟨f, rfl⟩ := Set.mem_pow.1 hy
@@ -75,7 +75,7 @@ private theorem exists_bounded_degree_poly_ratio {ι F E Ω : Type} [Field F] [F
         (by rw [div_mul_cancel₀ _ u₀]; exact Submodule.subset_span ⟨b, rfl⟩))
       rw [← pow_add, Finset.card_fin, ← add_one_mul, Finset.prod_mul_distrib, Finset.prod_const,
         Finset.card_fin] at this
-      convert hSLe7 this using 1
+      convert hSPowLe this using 1
       simp only [Algebra.smul_def, map_prod, map_pow]
       ring
     have h5 := (LinearIndependent.of_comp W.subtype (v := fun e => ⟨_, h4 e⟩) (by exact h3)).fintype_card_le_finrank

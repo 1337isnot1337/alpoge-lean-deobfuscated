@@ -74,15 +74,15 @@ theorem bounded_fibers_of_free_coordinates (h : HypFreeCoordinates) : GeneratedR
   rintro s (rfl | rfl | rfl) <;> rw [tensor_gen_equiv_iff_mul_injective H]
   · exact part false
   · exact part true
-  · have hAtZero3 : Δ.f ≠ 0 := fun e => G.tr (e ▸ isAlgebraic_zero)
+  · have hfNe : Δ.f ≠ 0 := fun e => G.tr (e ▸ isAlgebraic_zero)
     have l : ∀ b, Δ.ring R b ≤ gen R (Set.range fun x : _ × _ => Δ.e x.1 / Δ.u x.2) := fun b =>
       gen_mono le_rfl (Set.range_subset_iff.2 fun i => ⟨(i, b), rfl⟩)
-    refine (mul_injective_transfer_of_localization H (l false) ⟨Δ.f, (G.mem false).2⟩ hAtZero3 (l true (G.mem true).2)
+    refine (mul_injective_transfer_of_localization H (l false) ⟨Δ.f, (G.mem false).2⟩ hfNe (l true (G.mem true).2)
       (exists_pow_mul_mem_gen (G.mem false).2 ?_)).2 (part false)
     rintro _ ⟨⟨i, _ | _⟩, rfl⟩
     · exact ⟨0, mem_gen_of_mem ⟨i, by simp⟩⟩
     · refine ⟨2, mem_gen_of_mem ⟨i, ?_⟩⟩
       change Δ.e i / Δ.η = Δ.f ^ 2 * (Δ.e i / (Δ.η * Δ.f ^ 2))
-      rw [← div_div, mul_div_cancel₀ _ (pow_ne_zero 2 hAtZero3)]
+      rw [← div_div, mul_div_cancel₀ _ (pow_ne_zero 2 hfNe)]
 
 end ArithmeticCore.Pipeline

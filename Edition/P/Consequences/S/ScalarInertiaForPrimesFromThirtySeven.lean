@@ -90,60 +90,60 @@ private lemma valuation_algebra_map_eq_one3 {w : HeightOneSpectrum (𝓞 L)}
   rw [vanishing_order_algebraMap_eq_mul_ramification hwv, vanishing_order_zero_of_val_one v hx, mul_zero]
 
 theorem inertia_action_scalar_of_j_nonexceptional
-    (hW8 : frickeInvariance) (hWBound : frickeIntegralExpansion) (hWAux4 : frickeRelations) (hScale : wpDifferenceUnits)
-    (hTranslate2 : orbitPolynomialIntegral) (hHoms : matrixAgreementRigidity) (hGen4 : jSurjectiveOrbits) (hIndexJ : latticeJEqJ)
-    (hQLower : QExpansionPolynomialInJ) (hQProp : SymmetricFunctionsPolynomialInJ)
+    (hFrickeInv : frickeInvariance) (hFrickeExp : frickeIntegralExpansion) (hFricke3 : frickeRelations) (hWpUnits : wpDifferenceUnits)
+    (hOrbitPoly : orbitPolynomialIntegral) (hRigidity7 : matrixAgreementRigidity) (hSurjective7 : jSurjectiveOrbits) (hIndexJ : latticeJEqJ)
+    (hQExpPoly : QExpansionPolynomialInJ) (hSymmPoly : SymmetricFunctionsPolynomialInJ)
     {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) {p : ℕ} [Fact p.Prime] (hp : 37 ≤ p) {ι : L →+* ℂ}
     {ζ : L} (hζ : IsPrimitiveRoot ζ p) (P : CompatibleTorsionBasis F L W p ι ζ) {w : HeightOneSpectrum (𝓞 L)}
-    {v : HeightOneSpectrum (𝓞 F)} (hwv : LiesAbovePrime2 w v) (hvSix : projectiveVanishingOrder v (6 * p : F) = 0)
-    (hj₁ : v.valuation F (jInv2 W) ≤ 1) (hjZero : ¬ v.valuation F (jInv2 W) < 1)
+    {v : HeightOneSpectrum (𝓞 F)} (hwv : LiesAbovePrime2 w v) (hOrdZero3 : projectiveVanishingOrder v (6 * p : F) = 0)
+    (hj₁ : v.valuation F (jInv2 W) ≤ 1) (hValNotLt : ¬ v.valuation F (jInv2 W) < 1)
     (hj₂ : ¬ v.valuation F (jInv2 W - 1728) < 1) {σ : L ≃ₐ[F] L}
     {M : Matrix (Fin 2) (Fin 2) (ZMod p)} (hσ : IsInertiaAt2 w σ) (hM : RepresentsTorsionAction P.e σ M) :
     ∃ s : ZMod p, M = s • 1 := by
   have hj : 0 ≤ projectiveVanishingOrder v (jInv2 W) := vanishing_order_nonneg_of_val_le_one v hj₁
-  have hjNe : v.valuation F (jInv2 W) = 1 := le_antisymm hj₁ (not_lt.1 hjZero)
+  have hValJ : v.valuation F (jInv2 W) = 1 := le_antisymm hj₁ (not_lt.1 hValNotLt)
   have h1728 : v.valuation F (1728 : F) ≤ 1 := by
     exact_mod_cast prime_valuation_nat_cast_le_one v 1728
-  have hvJSub : v.valuation F (jInv2 W - 1728) = 1 :=
+  have hValJSub : v.valuation F (jInv2 W - 1728) = 1 :=
     le_antisymm ((Valuation.map_sub _ _ _).trans (max_le hj₁ h1728)) (not_lt.1 hj₂)
-  obtain ⟨isAction_right, hjSpec⟩ : ∃ isAction_right : L, isAction_right = algebraMap F L (jInv2 W) := ⟨_, rfl⟩
-  have hValAux3 : w.valuation L isAction_right = 1 := by rw [hjSpec]; exact valuation_algebra_map_eq_one3 hwv hjNe
-  have hwJSub : w.valuation L (isAction_right - 1728) = 1 := by
-    rw [hjSpec, ← map_ofNat (algebraMap F L) 1728, ← map_sub]
-    exact valuation_algebra_map_eq_one3 hwv hvJSub
+  obtain ⟨jInvL, hJInvL⟩ : ∃ jInvL : L, jInvL = algebraMap F L (jInv2 W) := ⟨_, rfl⟩
+  have hValJL : w.valuation L jInvL = 1 := by rw [hJInvL]; exact valuation_algebra_map_eq_one3 hwv hValJ
+  have hValJSubL : w.valuation L (jInvL - 1728) = 1 := by
+    rw [hJInvL, ← map_ofNat (algebraMap F L) 1728, ← map_sub]
+    exact valuation_algebra_map_eq_one3 hwv hValJSub
   set X : (Fin 2 → ZMod p) → L := fun b => (P.e b).xRep 0 + algebraMap F L W.b₂ / 12 with hX
   set C : L := algebraMap F L (W.c₄ * W.c₆ / W.Δ) with hC
   set D : L := algebraMap F L W.Δ ^ 2 with hD
-  have hCAux15 : C ^ 12 = isAction_right ^ 4 * (isAction_right - 1728) ^ 6 / D := by
+  have hCPow : C ^ 12 = jInvL ^ 4 * (jInvL - 1728) ^ 6 / D := by
     rw [hC, ← map_pow, c4_c6_div_disc_pow_twelve W hΔ, map_div₀, map_mul, map_pow, map_pow,
-      map_pow, map_sub, map_ofNat, hjSpec]
-  have hStd : w.valuation L (C ^ 12) * w.valuation L D = 1 := by
+      map_pow, map_sub, map_ofNat, hJInvL]
+  have hValProd : w.valuation L (C ^ 12) * w.valuation L D = 1 := by
     have hD0 : D ≠ 0 := pow_ne_zero _ ((map_ne_zero _).2 hΔ)
-    rw [← map_mul, hCAux15, div_mul_cancel₀ _ hD0, map_mul, map_pow, map_pow, hValAux3, hwJSub]
+    rw [← map_mul, hCPow, div_mul_cancel₀ _ hD0, map_mul, map_pow, map_pow, hValJL, hValJSubL]
     simp
   have hint : ∀ a, a ≠ 0 → w.valuation L (C * X a) ≤ 1 := by
     intro a ha
-    have hY := valuation_normalized_torsion_x_le_one hW8 hWBound hWAux4 hScale hTranslate2 hHoms hGen4 hIndexJ hΔ hp hζ P hwv hvSix
+    have hY := valuation_normalized_torsion_x_le_one hFrickeInv hFrickeExp hFricke3 hWpUnits hOrbitPoly hRigidity7 hSurjective7 hIndexJ hΔ hp hζ P hwv hOrdZero3
       hj a ha
     have h12 : w.valuation L ((C * X a) ^ 12) ≤ 1 := by
       have e : (C * X a) ^ 12 = C ^ 12 * D * (X a ^ 12 / D) := by
         have hD0 : D ≠ 0 := pow_ne_zero _ ((map_ne_zero _).2 hΔ)
         field_simp
-      rw [e, map_mul, map_mul, hStd, one_mul]
+      rw [e, map_mul, map_mul, hValProd, one_mul]
       exact hY
     rw [map_pow] at h12
     exact (pow_le_one_iff (by norm_num)).1 h12
-  have hSigmaX2 : ∀ a, σ (X a) = X (M.mulVec a) := by
+  have hSigmaX : ∀ a, σ (X a) = X (M.mulVec a) := by
     intro a
     simp only [hX]
     rw [map_add, map_div₀, AlgEquiv.commutes, map_ofNat, ← point_map_x_rep σ, hM a]
-  have hApprox2 : ∀ a, a ≠ 0 → w.valuation L (C * X (M.mulVec a) - C * X a) < 1 := by
+  have hValLt : ∀ a, a ≠ 0 → w.valuation L (C * X (M.mulVec a) - C * X a) < 1 := by
     intro a ha
     have h := hσ (C * X a) (hint a ha)
-    rwa [map_mul, hC, AlgEquiv.commutes, ← hC, hSigmaX2] at h
+    rwa [map_mul, hC, AlgEquiv.commutes, ← hC, hSigmaX] at h
   have hsep : ∀ a b, a ≠ 0 → b ≠ 0 → a ≠ b → a ≠ -b → w.valuation L (C * X a - C * X b) = 1 := by
     intro a b ha hb hab hab'
-    have hU := valuation_normalized_x_difference_eq_one hW8 hWBound hWAux4 hScale hTranslate2 hHoms hGen4 hIndexJ hΔ hp hζ P hwv hvSix
+    have hU := valuation_normalized_x_difference_eq_one hFrickeInv hFrickeExp hFricke3 hWpUnits hOrbitPoly hRigidity7 hSurjective7 hIndexJ hΔ hp hζ P hwv hOrdZero3
       hj a b ha hb hab hab'
     have e : (C * X a - C * X b) ^ 12 =
         C ^ 12 * D * (((P.e a).xRep 0 - (P.e b).xRep 0) ^ 12 / algebraMap F L W.Δ ^ 2) := by
@@ -153,30 +153,30 @@ theorem inertia_action_scalar_of_j_nonexceptional
       field_simp
       ring
     have h12 : w.valuation L (C * X a - C * X b) ^ 12 = 1 := by
-      rw [← map_pow, e, map_mul, map_mul, hStd, one_mul, hU]
+      rw [← map_pow, e, map_mul, map_mul, hValProd, one_mul, hU]
     exact (pow_eq_one_iff_of_nonneg zero_le (by norm_num)).1 h12
-  have hpPow : ∀ a, M.mulVec a = a ∨ M.mulVec a = -a := by
+  have hMulVecPM : ∀ a, M.mulVec a = a ∨ M.mulVec a = -a := by
     intro a
     rcases eq_or_ne a 0 with rfl | ha
     · left
       simp
-    have hMEstimate : M.mulVec a ≠ 0 := by
+    have hMulVecNe : M.mulVec a ≠ 0 := by
       intro h0
       have h := hM a
       rw [h0, map_zero] at h
       exact point_map_ne_zero σ
-        (fun h' => ha (P.embed_injective2 (by rw [h', map_zero]))) h
+        (fun h' => ha (P.hInjective45 (by rw [h', map_zero]))) h
     by_contra hNonzero
     push Not at hNonzero
-    have h1 := hsep _ _ hMEstimate ha hNonzero.1 hNonzero.2
-    have h2 := hApprox2 a ha
+    have h1 := hsep _ _ hMulVecNe ha hNonzero.1 hNonzero.2
+    have h2 := hValLt a ha
     rw [h1] at h2
     exact lt_irrefl _ h2
-  have hSeventh : 7 ≤ p := by omega
+  have hpGeSeven : 7 ≤ p := by omega
   have hμ : ({1, -1} : Finset (Matrix (Fin 2) (Fin 2) (ZMod p))).card ≤ 6 :=
     (Finset.card_le_two).trans (by norm_num)
-  obtain ⟨U, hU, hMU⟩ := hHoms p {1, -1} M 1 hSeventh hμ fun a => by
-    rcases hpPow a with h | h
+  obtain ⟨U, hU, hMU⟩ := hRigidity7 p {1, -1} M 1 hpGeSeven hμ fun a => by
+    rcases hMulVecPM a with h | h
     · exact ⟨1, by simp, by simp [h]⟩
     · exact ⟨-1, by simp, by simp [h, Matrix.neg_mulVec]⟩
   rw [Matrix.mul_one] at hMU

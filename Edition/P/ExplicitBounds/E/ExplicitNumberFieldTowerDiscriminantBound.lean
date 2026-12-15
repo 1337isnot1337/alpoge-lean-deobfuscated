@@ -35,13 +35,13 @@ theorem discr_prime_power_le {k : Type} [Field k] [NumberField k] {n p : ℕ}
     rw [hc, Int.cast_mul, norm_mul, norm_natAbs]
     exact mul_le_of_le_one_right (norm_nonneg _) (IsUltrametricDist.norm_intCast_le_one _ _)
   have h5 := torsionInput.norm_natCast_mul_ordProj_eq_one (p := p) (Int.natAbs_ne_zero.2 (discr_ne_zero k))
-  have h6 : ((p ^ (discr k).natAbs.factorization p : ℕ) : ℝ) ≤
+  have hPowLe : ((p ^ (discr k).natAbs.factorization p : ℕ) : ℝ) ≤
       ((finrank ℚ L * p : ℕ) : ℝ) ^ (2 * finrank ℚ L ^ 2) := by
     calc _ ≤ ((finrank ℚ L * p : ℕ) : ℝ) ^ (2 * finrank ℚ L ^ 2) *
           ‖((discr k).natAbs : PadicAlgCl p)‖ * (p ^ (discr k).natAbs.factorization p : ℕ) :=
           le_mul_of_one_le_left (by positivity) (h3.trans (by gcongr))
       _ = _ := by rw [mul_assoc, h5, mul_one]
-  refine (Nat.cast_le (α := ℝ)).1 (h6.trans ?_)
+  refine (Nat.cast_le (α := ℝ)).1 (hPowLe.trans ?_)
   norm_cast
   rw [pow_mul p, pow_succ p]
   exact (Nat.pow_le_pow_left (Nat.mul_le_mul_right p (h1.trans (Nat.lt_pow_self hp.out.one_lt).le))
@@ -95,9 +95,9 @@ theorem log_discr_tower_le {n : ℕ} (hn : finrank ℚ L ≤ n) (S : Finset (Pla
     (h : ∀ w ∉ S, ¬ dividesInteger w n.factorial → ∀ g, IsInertiaElement w g → ∀ z ∈ L, g.1 z = z) :
     log |(discr L : ℝ)| ≤ discrExponentBound n * (∑ w ∈ S,
       log (Ideal.absNorm w.asIdeal) + log |(discr K : ℝ)| + 1) := by
-  have hNonzero (w : Place4 K) : Ideal.absNorm w.asIdeal ≠ 0 :=
+  have hAbsNormNeZero (w : Place4 K) : Ideal.absNorm w.asIdeal ≠ 0 :=
     mt Ideal.absNorm_eq_zero_iff.1 w.ne_bot
-  have hS := prod_ne_zero_iff.2 fun w (_ : w ∈ S) => hNonzero w
+  have hS := prod_ne_zero_iff.2 fun w (_ : w ∈ S) => hAbsNormNeZero w
   have hD := Int.natAbs_ne_zero.2 (discr_ne_zero K)
   have hF := n.factorial_ne_zero
   have habs (a : ℤ) : |(a : ℝ)| = a.natAbs := by rw [Nat.cast_natAbs, Int.cast_abs]
@@ -108,7 +108,7 @@ theorem log_discr_tower_le {n : ℕ} (hn : finrank ℚ L ≤ n) (S : Finset (Pla
     rw [Nat.cast_mul, mul_assoc, Nat.cast_succ]
     exact mul_le_mul ha (by nlinarith [mul_nonneg (n ^ n).cast_nonneg hx]) (by
       positivity) a.cast_nonneg
-  rw [← log_prod fun w _ => Nat.cast_ne_zero.2 (hNonzero w), ← Nat.cast_prod, habs, habs]
+  rw [← log_prod fun w _ => Nat.cast_ne_zero.2 (hAbsNormNeZero w), ← Nat.cast_prod, habs, habs]
   have := discr_le_pow_of_prime_support hn (mul_ne_zero hF (mul_ne_zero hS hD)) fun p hp hd => by
     have := Fact.mk hp
     by_contra hc

@@ -63,12 +63,12 @@ theorem weighted_homogeneous_power_decomposition : WeightedHomogeneousPowerDecom
       have h2 := natDegree_sub_le_of_le (natDegree_X_pow_le (R := K) (T * δ + n)) hr
       omega
   refine ⟨_, _, ?_, embed_homogenize_isWeightedHomogeneous p a N hq, embed_homogenize_isWeightedHomogeneous p a N hr⟩
-  have hPowBound8 : (Δ ^ T).homogenize (T * Δ.natDegree) = Δ.homogenize Δ.natDegree ^ T := by
+  have hHomogPow : (Δ ^ T).homogenize (T * Δ.natDegree) = Δ.homogenize Δ.natDegree ^ T := by
     simpa using homogenize_finsetProd (s := Finset.range T) (p := fun _ => Δ) (n := fun _ => Δ.natDegree)
       fun _ _ => le_rfl
   have h1 := homogenize_mul _ _ (natDegree_pow Δ T).le hq
   have h2 := homogenize_mul _ (1 : K[X]) hr (n := n) (by simp)
-  rw [Nat.add_sub_of_le (hle.trans (Nat.le_add_right _ _)), hPowBound8] at h1
+  rw [Nat.add_sub_of_le (hle.trans (Nat.le_add_right _ _)), hHomogPow] at h1
   rw [mul_one, homogenize_one] at h2
   have h := congrArg (fun f : K[X] => embedHomogeneousPair K N (f.homogenize (T * δ + n))) hdm
   simp only [homogenize_add, h1, h2, homogenize_X_pow le_rfl, Nat.sub_self, pow_zero, mul_one, map_add, map_mul,

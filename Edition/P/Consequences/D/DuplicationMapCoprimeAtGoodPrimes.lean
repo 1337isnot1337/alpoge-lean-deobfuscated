@@ -13,7 +13,7 @@ namespace ArithmeticResults
 
 open WeierstrassCurve
 
-private theorem prime_dvd_dupMap_implies_double_root {A B a b : ℤ} {p : ℕ} (hp : p.Prime) (hFifth : 5 ≤ p)
+private theorem prime_dvd_dupMap_implies_double_root {A B a b : ℤ} {p : ℕ} (hp : p.Prime) (hFiveLe4 : 5 ≤ p)
     (hab : IsCoprime a b) (hU : (p : ℤ) ∣ duplicationForms A B ![a, b] 0)
     (hV : (p : ℤ) ∣ duplicationForms A B ![a, b] 1) :
     ¬ (p : ℤ) ∣ b ∧ (p : ℤ) ∣ a ^ 3 + A * a * b ^ 2 + B * b ^ 3 ∧
@@ -29,8 +29,8 @@ private theorem prime_dvd_dupMap_implies_double_root {A B a b : ℤ} {p : ℕ} (
       exact dvd_add hU (dvd_mul_of_dvd_left hb _)
     exact hpPrimeInt.not_isUnit (hab.isUnit_of_dvd' (hpPrimeInt.dvd_of_dvd_pow ha4) hb)
   have hF : (p : ℤ) ∣ a ^ 3 + A * a * b ^ 2 + B * b ^ 3 := by
-    rcases hpPrimeInt.dvd_or_dvd hV with hFourB | hF
-    · rcases hpPrimeInt.dvd_or_dvd hFourB with h4 | h
+    rcases hpPrimeInt.dvd_or_dvd hV with hDvdV | hF
+    · rcases hpPrimeInt.dvd_or_dvd hDvdV with h4 | h
       · have : p ∣ 4 := by exact_mod_cast h4
         exact absurd (Nat.le_of_dvd (by norm_num) this) (by omega)
       · exact absurd h hb
@@ -47,41 +47,41 @@ private theorem rat_p_integral_and_dvd_of_mul_pow {p : ℕ} [Fact p.Prime] {q : 
     isPadicallyIntegral p q ∧ ((p : ℤ) ∣ n → vanishesModuloPrime p q) := by
   rcases eq_or_ne q 0 with rfl | hq
   · exact ⟨by simp [isPadicallyIntegral], fun _ => Or.inl rfl⟩
-  have hNonneg6 : b ≠ 0 := by rintro rfl; exact hb (dvd_zero _)
-  have hqAux5 : (b : ℚ) ≠ 0 := by exact_mod_cast hNonneg6
-  have hVal2 : padicValRat p q = padicValInt p n := by
-    rw [← padicValRat.of_int, ← h, padicValRat.mul hq (pow_ne_zero _ hqAux5),
+  have hbNe23 : b ≠ 0 := by rintro rfl; exact hb (dvd_zero _)
+  have hbNe : (b : ℚ) ≠ 0 := by exact_mod_cast hbNe23
+  have hPadicEq : padicValRat p q = padicValInt p n := by
+    rw [← padicValRat.of_int, ← h, padicValRat.mul hq (pow_ne_zero _ hbNe),
       padicValRat.pow, padicValRat.of_int, padicValInt.eq_zero_of_not_dvd hb]
     simp
-  refine ⟨by rw [isPadicallyIntegral, hVal2]; exact_mod_cast Nat.zero_le _, fun hn => Or.inr ?_⟩
+  refine ⟨by rw [isPadicallyIntegral, hPadicEq]; exact_mod_cast Nat.zero_le _, fun hn => Or.inr ?_⟩
   have hnNeZero : n ≠ 0 := by
     rintro rfl
-    simp [hq, hqAux5] at h
-  rw [hVal2]
+    simp [hq, hbNe] at h
+  rw [hPadicEq]
   have := (padicValInt_dvd_iff (p := p) 1 n).mp (by simpa using hn)
   rcases this with h0 | h1
   · exact absurd h0 hnNeZero
   · exact_mod_cast h1
 
 theorem not_prime_dvd_dupMap_gcd_nonsingular : NonsingularDuplicationGcdUnit := by
-  intro A B _ p hp hFifth P hP a b hab ⟨t, ht⟩ hdvd
+  intro A B _ p hp hFiveLe4 P hP a b hab ⟨t, ht⟩ hdvd
   have := Fact.mk hp
   have hU : (p : ℤ) ∣ duplicationForms A B ![a, b] 0 := hdvd.trans (Int.gcd_dvd_left _ _)
   have hV : (p : ℤ) ∣ duplicationForms A B ![a, b] 1 := hdvd.trans (Int.gcd_dvd_right _ _)
-  obtain ⟨hb, hF, hG⟩ := prime_dvd_dupMap_implies_double_root hp hFifth hab hU hV
-  have hPos12 := congrFun ht 0
-  have htLower := congrFun ht 1
+  obtain ⟨hb, hF, hG⟩ := prime_dvd_dupMap_implies_double_root hp hFiveLe4 hab hU hV
+  have htZero := congrFun ht 0
+  have htOne := congrFun ht 1
   cases P with
   | zero =>
-    have hNonneg6 : (b : ℚ) = 0 := by simpa [Affine.Point.xRep] using htLower
-    exact hb (by rw [show b = 0 by exact_mod_cast hNonneg6]; exact dvd_zero _)
+    have hbNe23 : (b : ℚ) = 0 := by simpa [Affine.Point.xRep] using htOne
+    exact hb (by rw [show b = 0 by exact_mod_cast hbNe23]; exact dvd_zero _)
   | some x y h =>
     simp only [Affine.Point.xRep_some, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Pi.smul_apply, smul_eq_mul, mul_one] at hPos12 htLower
-    have hNonneg6 : (b : ℚ) ≠ 0 := by
+      Pi.smul_apply, smul_eq_mul, mul_one] at htZero htOne
+    have hbNe23 : (b : ℚ) ≠ 0 := by
       intro h0
       exact hb (by rw [show b = 0 by exact_mod_cast h0]; exact dvd_zero _)
-    have hx : x * (b : ℚ) ^ 1 = a := by rw [hPos12, htLower]; ring
+    have hx : x * (b : ℚ) ^ 1 = a := by rw [htZero, htOne]; ring
     have hy : y ^ 2 * (b : ℚ) ^ 3 = ((a ^ 3 + A * a * b ^ 2 + B * b ^ 3 : ℤ) : ℚ) := by
       have he := (Affine.equation_iff x y).mp h.1
       simp only [shortWeierstrassCurve] at he

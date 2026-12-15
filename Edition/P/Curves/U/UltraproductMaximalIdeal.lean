@@ -35,10 +35,10 @@ theorem ultraNullIdeal_isMaximal (𝒰 : Ultrafilter ℕ) (L : ℕ → Type)
     obtain ⟨k, hk⟩ := h'.exists
     exact one_ne_zero hk
   · have hx' : ¬ ∀ᶠ k in (𝒰 : Filter ℕ), x k = 0 := hx
-    have hNonzero : ∀ᶠ k in (𝒰 : Filter ℕ), x k ≠ 0 := Ultrafilter.eventually_not.2 hx'
+    have hEventuallyNe : ∀ᶠ k in (𝒰 : Filter ℕ), x k ≠ 0 := Ultrafilter.eventually_not.2 hx'
     have hmem : x * (fun k => (x k)⁻¹) - 1 ∈ J := hIJ (by
       change ∀ᶠ k in (𝒰 : Filter ℕ), (x * (fun k => (x k)⁻¹) - 1) k = 0
-      filter_upwards [hNonzero] with k hk
+      filter_upwards [hEventuallyNe] with k hk
       simp [hk])
     have h1 := J.sub_mem (J.mul_mem_right (fun k => (x k)⁻¹) hxJ) hmem
     simpa using h1

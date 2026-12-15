@@ -34,28 +34,28 @@ theorem volume_hyperbolic_ball (z : ℍ) {ρ : ℝ} (hρ : 0 < ρ) :
   simp only [mul_one]
   rw [← lintegral_indicator Metric.isOpen_ball.measurableSet,
     ← Complex.lintegral_comp_polarCoord_symm]
-  set hrZeroCond := Real.tanh (ρ / 2) with hr0
+  set tanhHalf := Real.tanh (ρ / 2) with hr0
   have hc : 0 < Real.cosh (ρ / 2) := Real.cosh_pos _
-  have hrPos3 : 0 < hrZeroCond := by
+  have hrPos3 : 0 < tanhHalf := by
     rw [hr0, Real.tanh_eq_sinh_div_cosh]
     exact div_pos (Real.sinh_pos_iff.2 (by positivity)) hc
-  have hrLtOne : hrZeroCond < 1 := Real.tanh_lt_one _
+  have hrLtOne : tanhHalf < 1 := Real.tanh_lt_one _
   set g : ℝ → ℝ := fun r ↦ r * (4 / (1 - r ^ 2) ^ 2) with hg
   have key : ∀ p ∈ polarCoord.target,
-      ENNReal.ofReal p.1 • (Metric.ball (0 : ℂ) hrZeroCond).indicator
+      ENNReal.ofReal p.1 • (Metric.ball (0 : ℂ) tanhHalf).indicator
         (fun w ↦ ENNReal.ofReal (4 / (1 - ‖w‖ ^ 2) ^ 2)) (Complex.polarCoord.symm p) =
-      (Set.Iio hrZeroCond).indicator (fun r ↦ ENNReal.ofReal (g r)) p.1
+      (Set.Iio tanhHalf).indicator (fun r ↦ ENNReal.ofReal (g r)) p.1
           * (fun _ : ℝ ↦ (1 : ENNReal)) p.2 := by
     intro p hp
     have hp1 : 0 < p.1 := hp.1
     have hn : ‖Complex.polarCoord.symm p‖ = p.1 := by
       rw [Complex.norm_polarCoord_symm, abs_of_pos hp1]
-    by_cases h : p.1 < hrZeroCond
-    · have hm : Complex.polarCoord.symm p ∈ Metric.ball (0 : ℂ) hrZeroCond := by
+    by_cases h : p.1 < tanhHalf
+    · have hm : Complex.polarCoord.symm p ∈ Metric.ball (0 : ℂ) tanhHalf := by
         rw [mem_ball_zero_iff, hn]; exact h
       rw [Set.indicator_of_mem hm, Set.indicator_of_mem (Set.mem_Iio.2 h), hn, smul_eq_mul, mul_one,
         hg, ← ENNReal.ofReal_mul hp1.le]
-    · have hm : Complex.polarCoord.symm p ∉ Metric.ball (0 : ℂ) hrZeroCond := by
+    · have hm : Complex.polarCoord.symm p ∉ Metric.ball (0 : ℂ) tanhHalf := by
         rw [mem_ball_zero_iff, hn]; exact h
       rw [Set.indicator_of_notMem hm, Set.indicator_of_notMem (fun h' ↦ h (Set.mem_Iio.1 h'))]
       simp
@@ -65,17 +65,17 @@ theorem volume_hyperbolic_ball (z : ℍ) {ρ : ℝ} (hρ : 0 < ρ) :
       ((Measurable.ennreal_ofReal (by fun_prop)).indicator measurableSet_Iio).aemeasurable
       aemeasurable_const,
     lintegral_indicator measurableSet_Iio, Measure.restrict_restrict measurableSet_Iio]
-  have hI : Set.Iio hrZeroCond ∩ Set.Ioi 0 = Set.Ioo 0 hrZeroCond := by
+  have hI : Set.Iio tanhHalf ∩ Set.Ioi 0 = Set.Ioo 0 tanhHalf := by
     ext x; simp [and_comm]
-  have hcont : ContinuousOn g (Set.Icc 0 hrZeroCond) := by
+  have hcont : ContinuousOn g (Set.Icc 0 tanhHalf) := by
     refine continuousOn_id.mul (continuousOn_const.div (by fun_prop) fun x hx ↦ ?_)
     have : x ^ 2 < 1 := by nlinarith [hx.1, hx.2]
     exact pow_ne_zero _ (by linarith)
-  have hint : IntegrableOn g (Set.Ioo 0 hrZeroCond) :=
+  have hint : IntegrableOn g (Set.Ioo 0 tanhHalf) :=
     (hcont.integrableOn_Icc).mono_set Set.Ioo_subset_Icc_self
-  have hnn : 0 ≤ᵐ[volume.restrict (Set.Ioo 0 hrZeroCond)] g :=
+  have hnn : 0 ≤ᵐ[volume.restrict (Set.Ioo 0 tanhHalf)] g :=
     ae_restrict_of_forall_mem measurableSet_Ioo fun x hx ↦ mul_nonneg hx.1.le (by positivity)
-  have hderiv : ∀ x ∈ Set.uIcc 0 hrZeroCond,
+  have hderiv : ∀ x ∈ Set.uIcc 0 tanhHalf,
       HasDerivAt (fun r : ℝ ↦ 2 / (1 - r ^ 2)) (g x) x := by
     intro x hx
     rw [Set.uIcc_of_le hrPos3.le] at hx

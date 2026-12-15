@@ -17,18 +17,18 @@ theorem smooth_of_mapped_basis {R R' S S' : Type} [CommRing R] [CommRing R'] [Co
   let ψ : R' ⊗[R] S →ₐ[R'] S' :=
     Algebra.TensorProduct.lift (Algebra.ofId R' S') φ (fun _ _ => Commute.all _ _)
   let b' : Basis κ R' S' := Basis.mk hli (hSpan45 ▸ le_rfl)
-  let tagInput : Basis κ R' (R' ⊗[R] S) := Algebra.TensorProduct.basis R' b
-  have hψ : ∀ i, ψ (tagInput i) = b' i := by
+  let hPsiEq : Basis κ R' (R' ⊗[R] S) := Algebra.TensorProduct.basis R' b
+  have hψ : ∀ i, ψ (hPsiEq i) = b' i := by
     intro i
-    simp [ψ, tagInput, b', Algebra.TensorProduct.basis_apply]
-  have hLin2 : ψ.toLinearMap = (tagInput.equiv b' (Equiv.refl κ)).toLinearMap :=
-    tagInput.ext fun i => by simp [hψ]
+    simp [ψ, hPsiEq, b', Algebra.TensorProduct.basis_apply]
+  have hNatDegreeMap : ψ.toLinearMap = (hPsiEq.equiv b' (Equiv.refl κ)).toLinearMap :=
+    hPsiEq.ext fun i => by simp [hψ]
   have hbij : Function.Bijective ψ := by
-    have h : (ψ : R' ⊗[R] S → S') = tagInput.equiv b' (Equiv.refl κ) := by
+    have h : (ψ : R' ⊗[R] S → S') = hPsiEq.equiv b' (Equiv.refl κ) := by
       funext x
-      exact LinearMap.congr_fun hLin2 x
+      exact LinearMap.congr_fun hNatDegreeMap x
     rw [h]
-    exact (tagInput.equiv b' (Equiv.refl κ)).bijective
+    exact (hPsiEq.equiv b' (Equiv.refl κ)).bijective
   exact Algebra.Smooth.of_equiv (AlgEquiv.ofBijective ψ hbij)
 
 end ArithmeticCore.MilnorWood2.StepBounds.Divisor2.SmoothBasisBaseChange

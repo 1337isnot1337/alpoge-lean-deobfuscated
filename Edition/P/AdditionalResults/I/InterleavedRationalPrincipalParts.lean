@@ -14,7 +14,7 @@ public import P.Consequences.R.RationalApproximationAndAuxiliaryBounds
 open ArithmeticResults UpperHalfPlane Matrix Real Module
 open scoped MatrixGroups Classical
 
-namespace LargeGaloisImages.hKPow
+namespace LargeGaloisImages.Proof10
 noncomputable section
 
 variable {p : ℕ} [Fact p.Prime]
@@ -34,37 +34,35 @@ theorem determinantIndicator_apply (S : ModMatrix p → Prop) (k m : ℕ) (X : M
   · simp
 
 theorem sum_entries_eq_eval_indicator {lam : (ℕ × ModMatrix p →₀ ℚ) →ₗ[ℚ] ℚ}
-    (hLamBound : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) (S : ModMatrix p → Prop) (m : ℕ) :
+    (hVanish82 : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) (S : ModMatrix p → Prop) (m : ℕ) :
     (∑ X, if S X then dualCoeff lam m X else 0) = ((lam (determinantIndicator S m) : ℝ) : ℂ) := by
   rw [determinantIndicator, map_sum]
   push_cast
   refine Finset.sum_congr rfl fun X _ => ?_
   by_cases h : (m : ZMod p) = X.det
   · by_cases h' : S X <;> simp [h, h', dualCoeff]
-  · have := hLamBound _ (Submodule.mem_sup_right (Submodule.subset_span (Or.inl ⟨m, X, h, rfl⟩)))
+  · have := hVanish82 _ (Submodule.mem_sup_right (Submodule.subset_span (Or.inl ⟨m, X, h, rfl⟩)))
     simp [h, dualCoeff, this]
 
 def subspaceIndicatorTerm (U : Sub p) (j : ℕ) : ℕ × ModMatrix p →₀ ℚ :=
   if j % 2 = 0 then determinantIndicator (· ∈ U) (j / 2 + 1) else determinantIndicator (OrthogonalToSubspace U) (j / 2 + 1)
 def interleavedWeight (p i y j : ℕ) : ℝ := if j % 2 = 0 then haMem2 y (j / 2 + 1) else dualWeight p i y (j / 2 + 1)
 
-theorem interleaved_indicator_even (U : Sub p) (k : ℕ) : subspaceIndicatorTerm U (2 * k) =
-    determinantIndicator (· ∈ U) (k + 1) := by simp [subspaceIndicatorTerm]
-theorem interleaved_indicator_odd (U : Sub p) (k : ℕ) : subspaceIndicatorTerm U (2 * k + 1) =
-    determinantIndicator (OrthogonalToSubspace U) (k + 1) := by
+theorem interleaved_indicator_even (U : Sub p) (k : ℕ) : subspaceIndicatorTerm U (2 * k) = determinantIndicator (· ∈ U) (k + 1) := by simp [subspaceIndicatorTerm]
+theorem interleaved_indicator_odd (U : Sub p) (k : ℕ) : subspaceIndicatorTerm U (2 * k + 1) = determinantIndicator (OrthogonalToSubspace U) (k + 1) := by
   rw [subspaceIndicatorTerm, ite_eq_right (by omega)]; congr 1; omega
 theorem interleaved_weight_even (p i y k : ℕ) : interleavedWeight p i y (2 * k) = haMem2 y (k + 1) := by simp [interleavedWeight]
 theorem interleaved_weight_odd (p i y k : ℕ) : interleavedWeight p i y (2 * k + 1) = dualWeight p i y (k + 1) := by
   rw [interleavedWeight, ite_eq_right (by omega)]; congr 1; omega
 
 theorem has_sum_interleaved_evaluation {lam : (ℕ × ModMatrix p →₀ ℚ) →ₗ[ℚ] ℚ}
-    (hLamBound : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) {G : ModMatrix p → ℍ → ℂ}
+    (hVanish82 : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) {G : ModMatrix p → ℍ → ℂ}
     (hG : IsDualWeightTwoMatrixForm G (dualCoeff lam)) {i y : ℕ}
     (hi : i ≤ 4) (hy : 1 ≤ y) {U : Sub p} (hU : finrank (ZMod p) U = i) :
     HasSum (fun j => interleavedWeight p i y j * (lam (subspaceIndicatorTerm U j) : ℝ))
       (-(lam (determinantIndicator (· ∈ U) 0 + (y / p ^ (4 - i) : ℚ) • determinantIndicator (OrthogonalToSubspace U) 0) : ℝ)) := by
   obtain ⟨s, h1, h2⟩ := hasSum_neg_of_dualForm hG hi hy hU
-  simp only [sum_entries_eq_eval_indicator hLamBound] at h1 h2
+  simp only [sum_entries_eq_eval_indicator hVanish82] at h1 h2
   rw [← hasSum_nat_add_iff' 1] at h1 h2
   rw [← Complex.hasSum_ofReal]
   have h := HasSum.even_add_odd (f := fun j => ((interleavedWeight p i y j * (lam (subspaceIndicatorTerm U j) : ℝ) : ℝ) : ℂ))
@@ -80,9 +78,8 @@ theorem sum_range_twice_eq_even_add_odd {A : Type*} [AddCommMonoid A] (f : ℕ �
   | zero => simp
   | succ M ih => rw [mul_add, mul_one, Finset.sum_range_succ, Finset.sum_range_succ, ih, Finset.sum_range_succ, add_assoc]
 
-theorem exists_modular_form_with_principal_part (hL : MatrixFourierIdentities) (hT : RationalWeightApproximation)
-    [FiniteDimensional ℚ (MatrixPrincipalPartQuotient p)]
-    (hDual : ∀ lam : (ℕ × ModMatrix p →₀ ℚ) →ₗ[ℚ] ℚ, (∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) →
+theorem exists_modular_form_with_principal_part (hL : MatrixFourierIdentities) (hT : RationalWeightApproximation) [FiniteDimensional ℚ (MatrixPrincipalPartQuotient p)]
+    (hExtension34 : ∀ lam : (ℕ × ModMatrix p →₀ ℚ) →ₗ[ℚ] ℚ, (∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) →
       ∃ G, IsDualWeightTwoMatrixForm G (dualCoeff lam)) {i y : ℕ} (hi : i ≤ 4) (hy : 1 ≤ y) :
     ∃ (M : ℕ) (a b : ℕ → ℚ), p ^ 2 ≤ M ∧ a 0 = 1 ∧ b 0 = y / p ^ (4 - i) ∧ (∀ m, M < m → a m = 0 ∧ b m = 0) ∧
       (∀ m, 0 < m → m ≤ M → (haMem2 y m / 2 ≤ a m ∧ a m ≤ 2 * haMem2 y m) ∧
@@ -100,8 +97,7 @@ theorem exists_modular_form_with_principal_part (hL : MatrixFourierIdentities) (
     unfold interleavedWeight haMem2 dualWeight
     split_ifs <;> positivity
   obtain ⟨m₀, hm₀, ⟨M, hM⟩, w, hw, hrel⟩ := hT (I → MatrixPrincipalPartQuotient p)
-    (fun U => mk (determinantIndicator (· ∈ U.1) 0 + (y / p ^ (4 - i) : ℚ) • determinantIndicator
-        (OrthogonalToSubspace U.1) 0)) (fun j U => mk (subspaceIndicatorTerm U.1 j))
+    (fun U => mk (determinantIndicator (· ∈ U.1) 0 + (y / p ^ (4 - i) : ℚ) • determinantIndicator (OrthogonalToSubspace U.1) 0)) (fun j U => mk (subspaceIndicatorTerm U.1 j))
     (interleavedWeight p i y) hpos (fun f => by
       have e : ∀ v : I → MatrixPrincipalPartQuotient p, (f v : ℝ) = ∑ U, (f (Pi.single U (v U)) : ℝ) := fun v => by
         conv_lhs => rw [← Finset.univ_sum_single v, map_sum]
@@ -109,12 +105,12 @@ theorem exists_modular_form_with_principal_part (hL : MatrixFourierIdentities) (
       rw [e, ← Finset.sum_neg_distrib]
       conv => enter [1, j]; rw [e, Finset.mul_sum]
       refine hasSum_sum fun U _ => ?_
-      have hLamBound : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p,
+      have hVanish82 : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p,
           (f ∘ₗ LinearMap.single ℚ (fun _ : I => MatrixPrincipalPartQuotient p) U ∘ₗ mk) P = 0 := fun P hP => by
         have : mk P = 0 := (Submodule.Quotient.mk_eq_zero _).2 hP
         simp [this]
-      obtain ⟨G, hG⟩ := hDual _ hLamBound
-      exact has_sum_interleaved_evaluation hLamBound hG hi hy U.2) (2 * p ^ 2) 2 (by norm_num)
+      obtain ⟨G, hG⟩ := hExtension34 _ hVanish82
+      exact has_sum_interleaved_evaluation hVanish82 hG hi hy U.2) (2 * p ^ 2) 2 (by norm_num)
   refine ⟨M, fun m => if m = 0 then 1 else if m ≤ M then w (2 * (m - 1)) else 0,
     fun m => if m = 0 then y / p ^ (4 - i) else if m ≤ M then w (2 * (m - 1) + 1) else 0, ?_, by simp, by simp,
     fun m hm => ?_, fun m hm hmM => ?_, fun U hU => ?_⟩
@@ -132,10 +128,8 @@ theorem exists_modular_form_with_principal_part (hL : MatrixFourierIdentities) (
     rw [interleaved_weight_odd] at h2 h4
     simp only [Nat.succ_ne_zero, hmM, ite_true, ite_false, Nat.add_sub_cancel]
     refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith [h1.1, h1.2, h2.1, h2.2]
-  · set P : ℕ × ModMatrix p →₀ ℚ := determinantIndicator (· ∈ U) 0 + (y / p ^ (4 - i) : ℚ) • determinantIndicator
-      (OrthogonalToSubspace U) 0 +
-      ∑ k ∈ Finset.range M, (w (2 * k) • determinantIndicator (· ∈ U) (k + 1) + w (2 * k + 1) •
-          determinantIndicator (OrthogonalToSubspace U) (k + 1)) with hP
+  · set P : ℕ × ModMatrix p →₀ ℚ := determinantIndicator (· ∈ U) 0 + (y / p ^ (4 - i) : ℚ) • determinantIndicator (OrthogonalToSubspace U) 0 +
+      ∑ k ∈ Finset.range M, (w (2 * k) • determinantIndicator (· ∈ U) (k + 1) + w (2 * k + 1) • determinantIndicator (OrthogonalToSubspace U) (k + 1)) with hP
     have hmem : P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p := by
       have h := congrFun hrel ⟨U, hU⟩
       rw [hM, sum_range_twice_eq_even_add_odd] at h
@@ -144,15 +138,15 @@ theorem exists_modular_form_with_principal_part (hL : MatrixFourierIdentities) (
       change mk P = 0
       rw [← h, hP, map_add mk _ (Finset.sum _ _), map_sum]
       simp only [map_add, map_smul]
-    have hDetAux4 : ∀ X : ModMatrix p, (-X).det = X.det := fun X => by simp [Matrix.det_neg]
-    obtain ⟨F, hF, hFP⟩ := exists_realization_of_even_det_support hL (P := P) (fun m X => by
-        simp only [hP, Finsupp.add_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply, determinantIndicator_apply, hDetAux4,
+    have hDetNeg : ∀ X : ModMatrix p, (-X).det = X.det := fun X => by simp [Matrix.det_neg]
+    obtain ⟨F, hF, hFSpec⟩ := exists_realization_of_even_det_support hL (P := P) (fun m X => by
+        simp only [hP, Finsupp.add_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply, determinantIndicator_apply, hDetNeg,
           is_ortho_neg_iff, neg_mem_iff])
-      (fun m X hNonzero => by
+      (fun m X hMem => by
         by_contra hc
-        apply hNonzero
+        apply hMem
         simp [hP, determinantIndicator_apply, hc]) hmem
-    refine ⟨F, P, hF, hFP, fun m X hX => ?_⟩
+    refine ⟨F, P, hF, hFSpec, fun m X hX => ?_⟩
     simp only [hP, Finsupp.add_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply, determinantIndicator_apply, hX, and_true,
       smul_eq_mul, mul_ite, mul_one, mul_zero]
     rcases m with _ | k
@@ -161,4 +155,4 @@ theorem exists_modular_form_with_principal_part (hL : MatrixFourierIdentities) (
         simp [h1, h2, h3, Finset.sum_add_distrib]
 
 end
-end LargeGaloisImages.hKPow
+end LargeGaloisImages.Proof10

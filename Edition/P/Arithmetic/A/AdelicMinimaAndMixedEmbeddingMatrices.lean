@@ -41,10 +41,10 @@ theorem admissible_sets_are_subgroups : AdmissibleSetsAreSubgroups := by
   · intro a ha w l
     rw [mulVec_neg, Pi.neg_apply]
     exact neg_le_one_of_le_one (ha w l)
-  · rintro a b ⟨haMem22, hao⟩ ⟨hBetaT2, hbo⟩
+  · rintro a b ⟨haMem22, hao⟩ ⟨hbSpec, hbo⟩
     refine ⟨fun w hw l => ?_, fun w hw k => ?_⟩
     · rw [mulVec_add, Pi.add_apply]
-      exact add_le_one_of_le_one (haMem22 w hw l) (hBetaT2 w hw l)
+      exact add_le_one_of_le_one (haMem22 w hw l) (hbSpec w hw l)
     · rw [Pi.add_apply]
       exact add_le_one_of_le_one (hao w hw k) (hbo w hw k)
   · refine ⟨fun w _ l => ?_, fun w _ k => ?_⟩
@@ -89,8 +89,8 @@ theorem extend_by_zero_single (j : Fin (s + 1)) (k : Fin j) :
   funext i
   by_cases h : i.val < j.val
   · simp [extendByZero9, h, Pi.single_apply, Fin.ext_iff]
-  · have hNonzero : i ≠ Fin.castLE j.is_le k := fun e => h (e ▸ k.is_lt)
-    simp [extendByZero9, h, hNonzero]
+  · have hINe : i ≠ Fin.castLE j.is_le k := fun e => h (e ▸ k.is_lt)
+    simp [extendByZero9, h, hINe]
 
 theorem initial_submatrix_mulVec (M : Matrix ι (Fin s) F) (j : Fin (s + 1)) (a : Fin j → F) :
     M.submatrix id (Fin.castLE j.is_le) *ᵥ a = M *ᵥ extendByZero9 j a := by
@@ -115,7 +115,7 @@ theorem mul_initial_column_matrix_mulVec [NumberField F] [Fintype ι] [Decidable
     (P * initialColumnMatrix V C j) *ᵥ a = (P * V) *ᵥ (C *ᵥ extendByZero9 j a) := by
   rw [← mulVec_mulVec, initial_column_matrix_mulVec, mulVec_mulVec]
 
-section KernelLocalData
+section NumberFieldBounds7
 variable [NumberField F] [Fintype ι] [DecidableEq ι]
 
 theorem mem_initial_admissible_vectors_iff (V : Matrix ι (Fin s) F) (Φ : FinitePlace F → Matrix ι ι F)
@@ -129,7 +129,7 @@ theorem initial_column_archimedean_size (V : Matrix ι (Fin s) F) (C : Matrix (F
     archimedeanSize (initialColumnMatrix V C j) a = archimedeanSize V (C *ᵥ extendByZero9 j a) := by
   simp only [archimedeanSize, initial_column_matrix_mulVec]
 
-end KernelLocalData
+end NumberFieldBounds7
 
 def initialColumnLinearMap (C : Matrix (Fin s) (Fin s) F) (j : Fin (s + 1)) :
     (Fin j → F) →ₗ[F] (Fin s → F) where
@@ -174,14 +174,14 @@ theorem initial_columns_realize_minima : InitialColumnsRealizeMinima := by
   intro F ι _ _ _ _ s V Φ S hV C hC j
   have hinj : Function.Injective fun a => C *ᵥ extendByZero9 j a :=
     (mulVec_injective_of_det_ne_zero hC.1).comp (extend_by_zero_injective j)
-  refine ⟨⟨fun a b h => ?_, hV.2⟩, fun k => ⟨?_, fun a ha hSpan => ?_⟩, fun k => ?_⟩
+  refine ⟨⟨fun a b h => ?_, hV.2⟩, fun k => ⟨?_, fun a ha hRel => ?_⟩, fun k => ?_⟩
   · rw [initial_column_matrix_mulVec, initial_column_matrix_mulVec] at h
     exact hinj (hV.1 h)
   · rw [mem_initial_admissible_vectors_iff, mulVec_extend_by_zero_single]
     exact (hC.2 _).1
   · rw [mem_initial_admissible_vectors_iff] at ha
     rw [initial_column_archimedean_size, initial_column_archimedean_size, mulVec_extend_by_zero_single]
-    refine (hC.2 _).2 _ ha fun hmem => hSpan ?_
+    refine (hC.2 _).2 _ ha fun hmem => hRel ?_
     have h' := Submodule.span_mono (R := F) (earlier_columns_subset_basis_image C j k) hmem
     rw [← coe_initial_column_linear_map (C := C), Submodule.span_image] at h'
     obtain ⟨b, hb, hba⟩ := h'
@@ -229,18 +229,18 @@ theorem row_expansion_by_minor_ratios [Field L] (M : Matrix ι (Fin n) L) (τ : 
 end MaximalMinorRowExpansion
 
 theorem maximal_minor_row_expansion : MaximalMinorRowExpansion := by
-  intro L ι _ _ _ w n M ⟨τ₀, hTauHalf⟩
+  intro L ι _ _ _ w n M ⟨τ₀, hTau0⟩
   have : Nonempty (Fin n → ι) := ⟨τ₀⟩
   obtain ⟨τ, hτ⟩ := Finite.exists_max fun τ : Fin n → ι => w (M.submatrix τ id).det
-  have hDetAux4 : (M.submatrix τ id).det ≠ 0 := by
+  have hMinorNe : (M.submatrix τ id).det ≠ 0 := by
     intro h
     have h₀ := hτ τ₀
     rw [h, map_zero] at h₀
-    exact hTauHalf (w.eq_zero.mp (le_antisymm h₀ (w.nonneg _)))
-  refine ⟨τ, hDetAux4, hτ, fun l => ⟨fun r => (M.submatrix (Function.update τ r l) id).det /
-    (M.submatrix τ id).det, fun r => ?_, MaximalMinorRowExpansion.row_expansion_by_minor_ratios M τ hDetAux4 l⟩⟩
+    exact hTau0 (w.eq_zero.mp (le_antisymm h₀ (w.nonneg _)))
+  refine ⟨τ, hMinorNe, hτ, fun l => ⟨fun r => (M.submatrix (Function.update τ r l) id).det /
+    (M.submatrix τ id).det, fun r => ?_, MaximalMinorRowExpansion.row_expansion_by_minor_ratios M τ hMinorNe l⟩⟩
   rw [map_div₀]
-  exact (div_le_one (w.pos hDetAux4)).mpr (hτ _)
+  exact (div_le_one (w.pos hMinorNe)).mpr (hτ _)
 
 end ArithmeticCore.FixedDegree2
 
@@ -249,7 +249,7 @@ end
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open NumberField NumberField.mixedEmbedding NumberField.InfinitePlace Matrix
-open ArithmeticCore.Roth2.Subspace2 (mixedEmbeddingCoords mixed_coordinates_apply)
+open ArithmeticCore.Geometry3.Minkowski (mixedEmbeddingCoords mixed_coordinates_apply)
 open scoped Classical
 
 namespace MixedEmbeddingMatrixBound

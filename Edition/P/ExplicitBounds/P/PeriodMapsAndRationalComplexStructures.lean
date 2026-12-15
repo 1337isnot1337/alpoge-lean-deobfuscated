@@ -31,7 +31,7 @@ structure ArithmeticThetaData {M : AlgebraicIntermediateField} (E : ℚ → Rati
   cont : ∀ N : ℕ, N ≠ 0 → ∃ S : Finset RationalAlgebraicClosure, ∀ g : absoluteFixingGroup M, (∀ z ∈ S, g.1 z = z) →
     ∀ y, N • y = 0 → Φ g y = y
   hPointwise27 : ∃ m, ∀ g : absoluteFixingGroup M, IsInertiaAboveBound m g.1 → ∀ (j : ℕ) y, 2 ^ j • y = 0 → Φ g y = y
-  hcLe2 : ∀ e : RationalAlgebraicClosure →+* ℂ, ∃ Ω F, IsPeriodMatrix Ω ∧ IsSignedThetaSection Ω (integerLattice2 n) F ∧
+  hEmbeddings3 : ∀ e : RationalAlgebraicClosure →+* ℂ, ∃ Ω F, IsPeriodMatrix Ω ∧ IsSignedThetaSection Ω (integerLattice2 n) F ∧
     ∀ N : ℕ, N ≠ 0 → ∃ U : RationalCoordinatePair n →ₗ[ℚ] RationalCoordinatePair n,
     (∀ l ∈ integerLattice2 n, U l ∈ integerLattice2 n) ∧ ∀ a, N • a ∈ integerLattice2 n →
       e (θ a) = F (rationalToRealPair (U a)) ∧
@@ -179,18 +179,18 @@ theorem symplectic_period_block_factorization (h : IsPeriodMatrix Ω)
   obtain ⟨T, rfl⟩ : ∃ T : RealCoordinatePair n ≃ₗ[ℝ] RealCoordinatePair n, T₀ = T :=
     ⟨.ofBijective T₀ (bijective_of_symplectic k), rfl⟩
   replace k : ∀ a b, symplecticPairing3 (T a) (T b) = symplecticPairing3 a b := k
-  obtain ⟨J, hFirstCond, hSum8, hCubic⟩ := exists_positive_complex_structure2 h
+  obtain ⟨J, hJCompat2, hJSquare, hJPositive⟩ := exists_positive_complex_structure2 h
   obtain ⟨E, hE⟩ := h.exists_period_map_equiv
   let φ := T.trans E.toLinearEquiv
-  have hPhiEq11 : ∀ a, φ a = periodMap Ω (T a) := fun a => congrFun hE _
+  have hPhiEq : ∀ a, φ a = periodMap Ω (T a) := fun a => congrFun hE _
   let K := fun a => T.symm (J (T a))
-  have φK : ∀ a, φ (K a) = Complex.I • φ a := fun a => by rw [hPhiEq11, hPhiEq11, T.apply_symm_apply, hFirstCond]
+  have φK : ∀ a, φ (K a) = Complex.I • φ a := fun a => by rw [hPhiEq, hPhiEq, T.apply_symm_apply, hJCompat2]
   have k' : ∀ a b, symplecticPairing3 (T.symm a) b = symplecticPairing3 a (T b) := fun a b => by
     rw [← k, T.apply_symm_apply]
-  have k2 : ∀ a b, symplecticPairing3 (K a) (K b) = symplecticPairing3 a b ∧
+  have hPairingSymm : ∀ a b, symplecticPairing3 (K a) (K b) = symplecticPairing3 a b ∧
     symplecticPairing3 (K a) b = symplecticPairing3 (K b) a := fun a b =>
-    ⟨by rw [k', T.apply_symm_apply, (hSum8 _ _).1, k], by rw [k', k', (hSum8 _ _).2]⟩
-  have hLower8 : ∀ a ≠ 0, 0 < symplecticPairing3 (K a) a := fun a ha => k' _ _ ▸ hCubic _ (by simpa using ha)
+    ⟨by rw [k', T.apply_symm_apply, (hJSquare _ _).1, k], by rw [k', k', (hJSquare _ _).2]⟩
+  have hPairingPos : ∀ a ≠ 0, 0 < symplecticPairing3 (K a) a := fun a ha => k' _ _ ▸ hJPositive _ (by simpa using ha)
   have e : ∀ a : RealCoordinatePair n,
     φ a = firstPeriodBlock2 Ω T.toLinearMap *ᵥ complexifyVector a.1 + secondPeriodBlock2 Ω
     T.toLinearMap *ᵥ complexifyVector a.2 :=
@@ -198,7 +198,7 @@ theorem symplectic_period_block_factorization (h : IsPeriodMatrix Ω)
       conv_lhs => rw [show a = ∑ i, a.1 i • (Pi.single i 1, 0) + ∑ i, a.2 i • (0, Pi.single i 1) by
         ext i <;> simp [Prod.fst_sum, Prod.snd_sum, Pi.single_apply]]
       simp only [map_add, map_sum, map_smul]
-      simp only [hPhiEq11]
+      simp only [hPhiEq]
       ext i
       simp [firstPeriodBlock2, secondPeriodBlock2, mulVec, dotProduct, complexifyVector, mul_comm]
   generalize firstPeriodBlock2 Ω T.toLinearMap = A, secondPeriodBlock2 Ω T.toLinearMap = N at e ⊢
@@ -214,10 +214,10 @@ theorem symplectic_period_block_factorization (h : IsPeriodMatrix Ω)
       have z : (0, x) + K (0, y) = 0 := φ.map_eq_zero_iff.1 (by
         rw [map_add, φK, e, e]
         simpa [c0, mulVec_add, mulVec_smul] using q)
-      have hyPos : ((0, y) : RealCoordinatePair n) = 0 := by_contra fun m => (hLower8 _ m).ne' (by
+      have hZeroPair : ((0, y) : RealCoordinatePair n) = 0 := by_contra fun m => (hPairingPos _ m).ne' (by
         rw [eq_neg_of_add_eq_zero_right z]
         simp [symplecticPairing3])
-      obtain rfl : y = 0 := congrArg Prod.snd hyPos
+      obtain rfl : y = 0 := congrArg Prod.snd hZeroPair
       simp only [mulVecLin_apply, c0, smul_zero, add_zero] at q ⊢
       have : φ (0, x) = 0 := by rw [e, c0, mulVec_zero, zero_add, q]
       rw [show x = 0 from congrArg Prod.snd (φ.map_eq_zero_iff.1 this), c0])
@@ -232,13 +232,13 @@ theorem symplectic_period_block_factorization (h : IsPeriodMatrix Ω)
       ext i
       apply Complex.ext <;> simp [periodMap, complexifyVector, mulVec, dotProduct])
   have s1 : ∀ i j, (W i j).re = (W j i).re ∧ (W i j).im = (W j i).im := fun i j => by
-    have := k2 (0, W.map im *ᵥ Pi.single i 1) (0, W.map im *ᵥ Pi.single j 1)
+    have := hPairingSymm (0, W.map im *ᵥ Pi.single i 1) (0, W.map im *ᵥ Pi.single j 1)
     simp only [w] at this
     simpa [symplecticPairing3, sub_eq_zero, neg_add_eq_zero] using this
   refine ⟨u'.ne_zero, ⟨Matrix.ext fun i j => Complex.ext (s1 j i).1 (s1 j i).2,
     .of_dotProduct_mulVec_pos (Matrix.ext fun i j => by simpa using (s1 j i).2) fun x hx => ?_⟩,
-    fun a => (hPhiEq11 a).symm.trans (p a).symm⟩
-  have := hLower8 (0, W.map im *ᵥ x) fun q => hx (by
+    fun a => (hPhiEq a).symm.trans (p a).symm⟩
+  have := hPairingPos (0, W.map im *ᵥ x) fun q => hx (by
     have := w x
     rw [q] at this
     have z : φ (K 0) = 0 := by rw [φK, map_zero, smul_zero]
@@ -370,14 +370,14 @@ structure PeriodComplexStructure2 (Ω : Matrix n n ℂ) (P : RealCoordinatePair 
 theorem exists_period_complex_structure2 (h : IsPeriodMatrix Ω) :
     ∃ P J j, PeriodComplexStructure2 Ω P J j := by
   obtain ⟨P, hP⟩ := h.exists_period_map_equiv
-  obtain ⟨J, hFirstCond, hSum8, hCubic⟩ := exists_positive_complex_structure2 h
-  rw [← hP] at hFirstCond
+  obtain ⟨J, hJCompat2, hJSquare, hJPositive⟩ := exists_positive_complex_structure2 h
+  rw [← hP] at hJCompat2
   let J' : RealCoordinatePair n →ₗ[ℝ] RealCoordinatePair n :=
-    ⟨⟨J, fun a b => P.injective (by simp only [hFirstCond, map_add, smul_add])⟩,
-    fun t a => P.injective (by simp only [hFirstCond, map_smul, RingHom.id_apply]; exact smul_comm _ _ _)⟩
+    ⟨⟨J, fun a b => P.injective (by simp only [hJCompat2, map_add, smul_add])⟩,
+    fun t a => P.injective (by simp only [hJCompat2, map_smul, RingHom.id_apply]; exact smul_comm _ _ _)⟩
   exact ⟨P.toLinearEquiv, J', fun l =>
-    applyRatFunctional l ∘ₗ J'.restrictScalars ℚ ∘ₗ ratPairToRealLinear, congrFun hP, hFirstCond,
-    fun _ _ => rfl, fun a b => (hSum8 a b).2, hCubic⟩
+    applyRatFunctional l ∘ₗ J'.restrictScalars ℚ ∘ₗ ratPairToRealLinear, congrFun hP, hJCompat2,
+    fun _ _ => rfl, fun a b => (hJSquare a b).2, hJPositive⟩
 
 variable {P : RealCoordinatePair n ≃ₗ[ℝ] (n → ℂ)} {J : RealCoordinatePair n →ₗ[ℝ] RealCoordinatePair n} {j : (ℝ →ₗ[ℚ] ℚ) →
     RationalCoordinatePair n →ₗ[ℚ] RationalCoordinatePair n}

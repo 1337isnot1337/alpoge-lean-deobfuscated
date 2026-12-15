@@ -34,14 +34,14 @@ theorem coeffs_eq_zero_of_pow_sum_mem {P : ValuationSubring K} (hP : ∀ a, alge
 theorem pole_existence_of_rational_places : PlaceFactsGivePole := by
   intro cl pl k K _ _ _ _ g j hg ⟨t, ht⟩
   by_contra! hno
-  have hStepError (y : K) (hy : (j y).order ≠ 0) := hg.2 y fun ⟨a, ha⟩ => hy (ha ▸ order_map_algebra_map_eq_zero3 j a)
-  obtain ⟨h1, h2, -⟩ := hStepError t (by omega)
-  obtain ⟨h0, _, h3⟩ := hStepError t⁻¹ (by rw [order_map_inv]; omega)
+  have hOrderZero (y : K) (hy : (j y).order ≠ 0) := hg.2 y fun ⟨a, ha⟩ => hy (ha ▸ order_map_algebra_map_eq_zero3 j a)
+  obtain ⟨h1, h2, -⟩ := hOrderZero t (by omega)
+  obtain ⟨h0, _, h3⟩ := hOrderZero t⁻¹ (by rw [order_map_inv]; omega)
   rw [show k⟮t⁻¹⟯ = k⟮t⟯ from le_antisymm (adjoin_simple_le_iff.2 (inv_mem (mem_adjoin_simple_self k t)))
     (adjoin_simple_le_iff.2 (inv_mem_iff.1 (mem_adjoin_simple_self k t⁻¹)))] at h3
   obtain ⟨m, hm, hgm⟩ := (h3.and (eventually_gt_atTop g)).exists
-  obtain ⟨z, hz, hzt, hEvalAux⟩ := exists_simple_pole_integral_mul cl j h1 ht
-  obtain ⟨W, _, hW, hWAux4⟩ := exists_bounded_integral_remainders h1 m
+  obtain ⟨z, hz, hzt, hZSpec⟩ := exists_simple_pole_integral_mul cl j h1 ht
+  obtain ⟨W, _, hW, hWSpec⟩ := exists_bounded_integral_remainders h1 m
   obtain ⟨Q, hQ⟩ := exists_valuationSubring_order_nonneg j
   have hL := (cl k K t⁻¹ h0 ‹_›).2.2.2.1 m
   rw [inv_inv] at hL
@@ -54,7 +54,7 @@ theorem pole_existence_of_rational_places : PlaceFactsGivePole := by
   let T := R.mkQ ∘ₗ (polePowerSpace k t⁻¹ m).subtype.coprod (Fintype.linearCombination k fun i : Fin m => z ^ (i.1 + 1))
   have hr : LinearMap.range T ≤ W.map R.mkQ := by
     rintro _ ⟨⟨f, c⟩, rfl⟩
-    obtain ⟨w, hw, h⟩ := hWAux4 (f.1 + ∑ i, c i • z ^ (i.1 + 1)) (by
+    obtain ⟨w, hw, h⟩ := hWSpec (f.1 + ∑ i, c i • z ^ (i.1 + 1)) (by
       rw [add_mul, Finset.sum_mul]
       refine ((hL _).1 f.2).2.add (IsIntegral.sum _ fun i _ => ?_)
       obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt i.2
@@ -66,7 +66,7 @@ theorem pole_existence_of_rational_places : PlaceFactsGivePole := by
     rintro ⟨f, c⟩ h
     have h := (is_integral_iff_mem_valuation_subrings t (f.1 + ∑ i, c i • z ^ (i.1 + 1))).1 ((Submodule.Quotient.mk_eq_zero R).1 h)
     have hf : IsRegularAwayFromCenter j f.1 := fun P hP hy => (P.mem_or_inv_mem t).elim (fun htP => (add_mem_cancel_right
-      (sum_mem fun i _ => (Algebra.smul_def (c i) (z ^ (i.1 + 1))).symm ▸ mul_mem (hP _) (pow_mem (hEvalAux P hP htP hy) _))).1
+      (sum_mem fun i _ => (Algebra.smul_def (c i) (z ^ (i.1 + 1))).symm ▸ mul_mem (hP _) (pow_mem (hZSpec P hP htP hy) _))).1
         (h P hP htP)) ((is_integral_iff_mem_valuation_subrings _ _).1 ((hL _).1 f.2).1 P hP)
     obtain ⟨a, ha⟩ := mem_base_of_mem_all_valuationSubrings hg (f := f.1) fun P hP => by
       by_cases! hy : ∃ y ∈ P, (j y).order < 0

@@ -10,7 +10,7 @@ public import P.Arithmetic.G.GenericCurveGenusSpecialization
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial ArithmeticResults.Curves2 IntermediateField
 
 namespace NonModelLocusWitness
@@ -21,7 +21,7 @@ theorem exists_model_of_irreducible {k : Type} [Field k] (G : k[X][X]) (hpos : 0
   set P := G.map (algebraMap k[X] (FractionRing k[X])) with hP
   have : Fact (Irreducible P) := ⟨hirr⟩
   set t : AdjoinRoot P := algebraMap (FractionRing k[X]) (AdjoinRoot P) (algebraMap k[X] _ X) with ht
-  have hAeval : ∀ p : k[X], aeval t p =
+  have hBNeZero : ∀ p : k[X], aeval t p =
       algebraMap (FractionRing k[X]) (AdjoinRoot P) (algebraMap k[X] (FractionRing k[X]) p) := by
     intro p
     rw [ht, aeval_algebraMap_apply, aeval_algebraMap_apply, aeval_X_left_apply]
@@ -31,12 +31,12 @@ theorem exists_model_of_irreducible {k : Type} [Field k] (G : k[X][X]) (hpos : 0
   have hmem : ∀ l : FractionRing k[X], algebraMap (FractionRing k[X]) (AdjoinRoot P) l ∈ k⟮t⟯ := by
     intro l
     obtain ⟨a, b, -, rfl⟩ := IsFractionRing.div_surjective k[X] l
-    rw [map_div₀, ← hAeval, ← hAeval]
+    rw [map_div₀, ← hBNeZero, ← hBNeZero]
     exact div_mem (algebra_adjoin_le_adjoin k _ (aeval_mem_adjoin_singleton k t))
       (algebra_adjoin_le_adjoin k _ (aeval_mem_adjoin_singleton k t))
   refine ⟨AdjoinRoot P, inferInstance, inferInstance, t, AdjoinRoot.root P, ?_, ?_, ?_, hpos, ?_⟩
   · rintro ⟨p, hp, h0⟩
-    rw [hAeval] at h0
+    rw [hBNeZero] at h0
     exact hp (hinj (by simpa using h0))
   · rw [eq_top_iff]
     rintro x -
@@ -50,7 +50,7 @@ theorem exists_model_of_irreducible {k : Type} [Field k] (G : k[X][X]) (hpos : 0
       refine mul_mem (adjoin.mono _ _ _ (by simp) (hmem l)) (pow_mem (subset_adjoin _ _ (by simp)) n)
   · have h : (aeval t : k[X] →ₐ[k] AdjoinRoot P).toRingHom =
         (algebraMap (FractionRing k[X]) (AdjoinRoot P)).comp (algebraMap k[X] (FractionRing k[X])) :=
-      RingHom.ext hAeval
+      RingHom.ext hBNeZero
     rw [h, ← eval₂_map, ← hP]
     exact AdjoinRoot.eval₂_root P
   · have hP0 : P ≠ 0 := hirr.ne_zero
@@ -131,7 +131,7 @@ theorem exists_factorization_of_reducible [IsDomain R] (G : R[X][X]) (hpos : 0 <
     rw [irreducible_iff] at hirr; push Not at hirr; exact hirr hunit
   have hP0 : G.map (doubleFractionEmbed R) ≠ 0 := fun h => by rw [h, natDegree_zero] at hIndexWeightEq; omega
   have ha0 : a ≠ 0 := by rintro rfl; exact hP0 (by rw [hab, zero_mul])
-  have hNonneg6 : b ≠ 0 := by rintro rfl; exact hP0 (by rw [hab, mul_zero])
+  have hMapNeZero : b ≠ 0 := by rintro rfl; exact hP0 (by rw [hab, mul_zero])
   obtain ⟨α, hα, hA⟩ := exists_mul_mem_lifts _ _ (exists_clear_denominators6 R) a
   obtain ⟨β, hβ, hB⟩ := exists_mul_mem_lifts _ _ (exists_clear_denominators6 R) b
   obtain ⟨A, hA⟩ := (mem_lifts _).1 hA
@@ -144,7 +144,7 @@ theorem exists_factorization_of_reducible [IsDomain R] (G : R[X][X]) (hpos : 0 <
       natDegree_C_mul ((map_ne_zero_iff _ hinj).2 (nonZeroDivisors.ne_zero hβ))]
   refine ⟨A, B, α * β, mul_ne_zero (nonZeroDivisors.ne_zero hα) (nonZeroDivisors.ne_zero hβ),
     hNatDegreeEq2 ▸ natDegree_pos_iff_degree_pos.2 (degree_pos_of_ne_zero_of_nonunit ha0 ha),
-    hNatDeg8 ▸ natDegree_pos_iff_degree_pos.2 (degree_pos_of_ne_zero_of_nonunit hNonneg6 hb), ?_⟩
+    hNatDeg8 ▸ natDegree_pos_iff_degree_pos.2 (degree_pos_of_ne_zero_of_nonunit hMapNeZero hb), ?_⟩
   apply map_injective _ hinj
   rw [Polynomial.map_mul, Polynomial.map_mul, hA, hB, Polynomial.map_C, hab, map_mul, C_mul]
   ring
@@ -183,7 +183,7 @@ theorem exists_specialization_to_poly {F : Type} [Field F] [CharZero F] {n : ℕ
     simpa using sum_coefficientVector_monomials hG
 
 theorem finrank_le_natDegree_of_root {F K : Type} [Field F] [Field K] [Algebra F K] {G H : F[X][X]} {t y : K}
-    (hG : importedIsModel G t y) (hH : H ≠ 0) (hRoot5 : H.eval₂ (aeval t : F[X] →ₐ[F] K).toRingHom y = 0) :
+    (hG : importedIsModel G t y) (hH : H ≠ 0) (hEvalZero87 : H.eval₂ (aeval t : F[X] →ₐ[F] K).toRingHom y = 0) :
     Module.finrank F⟮t⟯ K ≤ H.natDegree := by
   let g : F[X] →+* F⟮t⟯ := (aeval (AdjoinSimple.gen F t)).toRingHom
   have hg : ∀ p : F[X], algebraMap F⟮t⟯ K (g p) = aeval t p := fun p => by
@@ -193,42 +193,42 @@ theorem finrank_le_natDegree_of_root {F K : Type} [Field F] [Field K] [Algebra F
     refine (injective_iff_map_eq_zero g).2 fun p hp => ?_
     by_contra hp0
     exact hG.transcendental ⟨p, hp0, by rw [← hg, hp, map_zero]⟩
-  have hQNonneg : H.map g ≠ 0 := (Polynomial.map_ne_zero_iff hginj).2 hH
+  have hMapNeZeroOfLead : H.map g ≠ 0 := (Polynomial.map_ne_zero_iff hginj).2 hH
   have hQ : aeval y (H.map g) = 0 := by
     rw [aeval_def, eval₂_map]
-    convert hRoot5 using 2
+    convert hEvalZero87 using 2
     exact RingHom.ext hg
   have htop : F⟮t⟯⟮y⟯ = ⊤ := by
     apply restrictScalars_injective F
     rw [adjoin_simple_adjoin_simple, restrictScalars_top]
     exact hG.adjoin_eq
-  have hint : IsIntegral F⟮t⟯ y := IsAlgebraic.isIntegral ⟨H.map g, hQNonneg, hQ⟩
+  have hint : IsIntegral F⟮t⟯ y := IsAlgebraic.isIntegral ⟨H.map g, hMapNeZeroOfLead, hQ⟩
   have hfin := adjoin.finrank hint
   rw [htop, finrank_top'] at hfin
   rw [hfin, ← natDegree_map_eq_of_injective hginj H]
-  exact natDegree_le_natDegree (minpoly.degree_le_of_ne_zero _ _ hQNonneg hQ)
+  exact natDegree_le_natDegree (minpoly.degree_le_of_ne_zero _ _ hMapNeZeroOfLead hQ)
 
 theorem not_model_of_factorization {R F K : Type} [CommRing R] [Field F] [Field K] [Algebra F K] (φ : R →+* F)
     {Q A B : R[X][X]} {d : R[X]} (hAB : A * B = C d * Q) (hA : 0 < A.natDegree) (hB : 0 < B.natDegree)
-    (hd : φ d.leadingCoeff ≠ 0) (hlAux : φ A.leadingCoeff.leadingCoeff ≠ 0)
-    (hMuAux2 : φ B.leadingCoeff.leadingCoeff ≠ 0) (t y : K) :
+    (hd : φ d.leadingCoeff ≠ 0) (hALeadNe : φ A.leadingCoeff.leadingCoeff ≠ 0)
+    (hBLeadNe : φ B.leadingCoeff.leadingCoeff ≠ 0) (t y : K) :
     ¬ importedIsModel (Q.map (mapRingHom φ)) t y := by
   intro hG
-  have hNonzero : ∀ p : R[X], φ p.leadingCoeff ≠ 0 → p.map φ ≠ 0 := fun p hp h0 => hp (by
+  have hAMapNeZero : ∀ p : R[X], φ p.leadingCoeff ≠ 0 → p.map φ ≠ 0 := fun p hp h0 => hp (by
     rw [leadingCoeff, ← coeff_map, h0, coeff_zero])
-  have hNatDegreeEq2 := natDegree_map_of_leadingCoeff_ne_zero (mapRingHom φ) (hNonzero _ hlAux)
-  have hNatDeg8 := natDegree_map_of_leadingCoeff_ne_zero (mapRingHom φ) (hNonzero _ hMuAux2)
-  have hNonneg : A.map (mapRingHom φ) ≠ 0 := ne_zero_of_natDegree_gt (hNatDegreeEq2 ▸ hA)
+  have hNatDegreeEq2 := natDegree_map_of_leadingCoeff_ne_zero (mapRingHom φ) (hAMapNeZero _ hALeadNe)
+  have hNatDeg8 := natDegree_map_of_leadingCoeff_ne_zero (mapRingHom φ) (hAMapNeZero _ hBLeadNe)
+  have hProdMapEq : A.map (mapRingHom φ) ≠ 0 := ne_zero_of_natDegree_gt (hNatDegreeEq2 ▸ hA)
   have hB0 : B.map (mapRingHom φ) ≠ 0 := ne_zero_of_natDegree_gt (hNatDeg8 ▸ hB)
-  have hMapEq12 : A.map (mapRingHom φ) * B.map (mapRingHom φ) = C (d.map φ) * Q.map (mapRingHom φ) := by
+  have hDegMapLe : A.map (mapRingHom φ) * B.map (mapRingHom φ) = C (d.map φ) * Q.map (mapRingHom φ) := by
     rw [← Polynomial.map_mul, hAB, Polynomial.map_mul, Polynomial.map_C, coe_mapRingHom]
   have hIndexWeightEq : (Q.map (mapRingHom φ)).natDegree = A.natDegree + B.natDegree := by
-    rw [← natDegree_C_mul (hNonzero _ hd), ← hMapEq12, natDegree_mul hNonneg hB0, hNatDegreeEq2, hNatDeg8]
-  have hRoot5 := congrArg (eval₂ (aeval t : F[X] →ₐ[F] K).toRingHom y) hMapEq12
-  rw [eval₂_mul, eval₂_mul, hG.root, mul_zero, mul_eq_zero] at hRoot5
+    rw [← natDegree_C_mul (hAMapNeZero _ hd), ← hDegMapLe, natDegree_mul hProdMapEq hB0, hNatDegreeEq2, hNatDeg8]
+  have hEvalZero87 := congrArg (eval₂ (aeval t : F[X] →ₐ[F] K).toRingHom y) hDegMapLe
+  rw [eval₂_mul, eval₂_mul, hG.root, mul_zero, mul_eq_zero] at hEvalZero87
   have hfin := hG.natDegree_eq
-  rcases hRoot5 with h | h
-  · have := finrank_le_natDegree_of_root hG hNonneg h
+  rcases hEvalZero87 with h | h
+  · have := finrank_le_natDegree_of_root hG hProdMapEq h
     omega
   · have := finrank_le_natDegree_of_root hG hB0 h
     omega
@@ -256,22 +256,22 @@ theorem non_model_locus_proper : NonModelLocusWitness := by
   · refine ⟨1, fun h => Ideal.IsPrime.ne_top ‹_› ((Ideal.eq_top_iff_one _).2 h), ?_⟩
     intro F _ _ K _ _ G t y hG hle hst
     obtain ⟨φ, -, hφ⟩ := exists_specialization_to_poly hle hst
-    have hRankBound := natDegree_map_le (f := mapRingHom φ) (p := universalBivariate ℘)
-    rw [hφ, h0] at hRankBound
+    have hFactorEq := natDegree_map_le (f := mapRingHom φ) (p := universalBivariate ℘)
+    rw [hφ, h0] at hFactorEq
     exact absurd hG.natDegree_pos (by omega)
-  · have hlAux : A.leadingCoeff.leadingCoeff ≠ 0 :=
+  · have hALeadNe : A.leadingCoeff.leadingCoeff ≠ 0 :=
       leadingCoeff_ne_zero.2 (leadingCoeff_ne_zero.2 (ne_zero_of_natDegree_gt hA))
-    have hMuAux2 : B.leadingCoeff.leadingCoeff ≠ 0 :=
+    have hBLeadNe : B.leadingCoeff.leadingCoeff ≠ 0 :=
       leadingCoeff_ne_zero.2 (leadingCoeff_ne_zero.2 (ne_zero_of_natDegree_gt hB))
     obtain ⟨f, hf⟩ := Ideal.Quotient.mk_surjective
       (d.leadingCoeff * A.leadingCoeff.leadingCoeff * B.leadingCoeff.leadingCoeff)
     refine ⟨f, fun h => ?_, ?_⟩
     · rw [← Ideal.Quotient.eq_zero_iff_mem, hf] at h
-      exact mul_ne_zero (mul_ne_zero (leadingCoeff_ne_zero.2 hd) hlAux) hMuAux2 h
+      exact mul_ne_zero (mul_ne_zero (leadingCoeff_ne_zero.2 hd) hALeadNe) hBLeadNe h
     · intro F _ _ K _ _ G t y hG hle hst
-      obtain ⟨φ, hPhiFNe, hφ⟩ := exists_specialization_to_poly hle hst
-      rw [hf, map_mul, map_mul] at hPhiFNe
+      obtain ⟨φ, hDegNeZero, hφ⟩ := exists_specialization_to_poly hle hst
+      rw [hf, map_mul, map_mul] at hDegNeZero
       rw [← hφ] at hG
-      exact not_model_of_factorization φ hAB hA hB (left_ne_zero_of_mul (left_ne_zero_of_mul hPhiFNe))
-        (right_ne_zero_of_mul (left_ne_zero_of_mul hPhiFNe)) (right_ne_zero_of_mul hPhiFNe) t y hG
-end ArithmeticCore.forAllCurveFunctionFields
+      exact not_model_of_factorization φ hAB hA hB (left_ne_zero_of_mul (left_ne_zero_of_mul hDegNeZero))
+        (right_ne_zero_of_mul (left_ne_zero_of_mul hDegNeZero)) (right_ne_zero_of_mul hDegNeZero) t y hG
+end ArithmeticCore.hData34

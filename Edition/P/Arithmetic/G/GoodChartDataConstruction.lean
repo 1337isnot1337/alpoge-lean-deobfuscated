@@ -38,8 +38,8 @@ include h hW
 theorem valuation_derivation_ratio_eq_one (hd : d ≠ 0) (V : ResidualTranscendentalValuation L W) {x y : L} (hx : HasTranscendentalResidue K V.V x) (hy : HasTranscendentalResidue K V.V y) :
     V.V.valuation (d x / d y) = 1 := by
   obtain ⟨x0, -, _, -, a⟩ := h.derive K L W hW d hd V x hx
-  obtain ⟨hyPos, -, _, -, b⟩ := h.derive K L W hW d hd V y hy
-  exact valuation_eq_one_of_unit2 (div_ne_zero x0 hyPos) (b x hx.1).1 (by rw [inv_div]; exact (a y hy.1).1)
+  obtain ⟨hDerive, -, _, -, b⟩ := h.derive K L W hW d hd V y hy
+  exact valuation_eq_one_of_unit2 (div_ne_zero x0 hDerive) (b x hx.1).1 (by rw [inv_div]; exact (a y hy.1).1)
 
 theorem exists_stable_model (hQ : Function.Injective Q) (hg : 2 < 2 * genus2 K L + m) :
     ∃ (f : L) (ν : MarkedReductionData W f Q), ν.IsStable2 := by
@@ -52,11 +52,11 @@ theorem exists_stable_model (hQ : Function.Injective Q) (hg : 2 < 2 * genus2 K L
       exact ih _ (e ▸ lt) f' ν' rfl
 
 theorem exists_stable_nonvanishing (ν : MarkedReductionData W f Q) (hν : ν.IsStable2) : ∃ (f : L) (ν : MarkedReductionData W f Q), ν.IsStable2 ∧ ν.HasSimpleMarkedFibersAndDivisor := by
-  obtain ⟨-, ⟨c, -, -, hc⟩, slotDegree⟩ := h.sections K L W hW f ν.tr
+  obtain ⟨-, ⟨c, -, -, hc⟩, hSection⟩ := h.sections K L W hW f ν.tr
   obtain ⟨_, _, hV, -⟩ := h.basic K L W hW
   obtain ⟨n, hn⟩ := ((h.closure K L W hW f ν.tr).1.image fun V => 2 * V.g + 2 * ν.formally_smooth_special_fiber V + 2).bddAbove
-  obtain ⟨c', -, -, hc'⟩ := slotDegree c c |n|
-  obtain ⟨_, f', ν', -, e, e₁, e₂, t, -⟩ := h.matrixPair K L W hW f m Q ν c' fun V hf => by
+  obtain ⟨c', -, -, hc'⟩ := hSection c c |n|
+  obtain ⟨_, f', ν', -, e, e₁, e₂, t, -⟩ := h.sublatticeExtend K L W hW f m Q ν c' fun V hf => by
     have := (hV V).1
     have tr := ((hV V).2.2.1 f).1 hf
     have := finite_dimensional_over_parameter tr
@@ -76,19 +76,19 @@ theorem exists_good_chart_data (hd : d ≠ 0) (hC : IsDerivationDivisor d C) (ν
   obtain ⟨c', -, hD', hc'⟩ := (h.sections K L W hW f ν.tr).2.2 c c 7
   have deg : ∀ V ∈ residualTranscendenceLocus W f, (c'.E V).degree = 8 * (2 * V.g - 2 + ν.formally_smooth_special_fiber V) := fun V hf => by
     rw [hc', map_add, map_zsmul, smul_eq_mul, hc V hf]; ring
-  obtain ⟨η, f', ν', div, e, e₁, e₂, t, hV⟩ := h.matrixPair K L W hW f m Q ν c' fun V hf => by
+  obtain ⟨η, f', ν', div, e, e₁, e₂, t, hV⟩ := h.sublatticeExtend K L W hW f m Q ν c' fun V hf => by
     have := hν V hf
     have : 0 ≤ V.g := Int.natCast_nonneg _
     rw [deg V hf]; omega
-  obtain ⟨V₀, hVAux3⟩ := (h.closure K L W hW f ν.tr).2.1
-  have hEtaPos : η ≠ 0 := fun z => by simpa [z] using (hV V₀ hVAux3).1
+  obtain ⟨V₀, hClosure⟩ := (h.closure K L W hW f ν.tr).2.1
+  have hEtaNeZero : η ≠ 0 := fun z => by simpa [z] using (hV V₀ hClosure).1
   have d0 := derivation_ne_zero_of_transcendental3 hd ν.tr
-  refine ⟨f', η * η * d f ^ 16, ⟨ν', t, fun V hf => ?_⟩, by simp [hEtaPos, d0], ?_, fun V hf => ?_⟩
+  refine ⟨f', η * η * d f ^ 16, ⟨ν', t, fun V hf => ?_⟩, by simp [hEtaNeZero, d0], ?_, fun V hf => ?_⟩
   · rw [e] at hf
     have := hν V hf
     have : ν.componentBranchCount V ≤ ν.formally_smooth_special_fiber V := le_add_of_nonneg_right (Int.natCast_nonneg _)
     rw [(hV V hf).2, deg V hf, (stage_values_congr e₁ e₂ V).1]; omega
-  · rw [← div, hD', hD, principal_divisor_mul (mul_ne_zero hEtaPos hEtaPos) (pow_ne_zero _ d0), principal_divisor_mul hEtaPos hEtaPos, ← zpow_natCast, principal_divisor_zpow]
+  · rw [← div, hD', hD, principal_divisor_mul (mul_ne_zero hEtaNeZero hEtaNeZero) (pow_ne_zero _ d0), principal_divisor_mul hEtaNeZero hEtaNeZero, ← zpow_natCast, principal_divisor_zpow]
     module
   · rw [mul_div_assoc, ← div_pow, map_mul, map_mul, map_pow, valuation_derivation_ratio_eq_one h hW hd V (e ▸ hf :) hf, (hV V (e ▸ hf)).1]
     simp
@@ -97,16 +97,16 @@ theorem GoodGeneratorData.inv2 (hd : d ≠ 0) (hC : IsDerivationDivisor d C) (H 
   obtain ⟨ν, t, deg⟩ := H.components2
   obtain ⟨⟨ν', e₁, e₂, t'⟩, -⟩ := h.toImportedCharts K L W hW f m Q ν t d C hd hC
   have e := (h.closure K L W hW f ν.tr).2.2.1
-  have hAtZero3 : f ≠ 0 := fun z => ν.tr (z ▸ isAlgebraic_zero)
+  have hFNeZero : f ≠ 0 := fun z => ν.tr (z ▸ isAlgebraic_zero)
   obtain ⟨_, _, hV, -⟩ := h.basic K L W hW
-  refine ⟨⟨ν', t', fun V hf => ?_⟩, mul_ne_zero H.ne (pow_ne_zero _ hAtZero3), ?_, fun V hf => ?_⟩
+  refine ⟨⟨ν', t', fun V hf => ?_⟩, mul_ne_zero H.ne (pow_ne_zero _ hFNeZero), ?_, fun V hf => ?_⟩
   · rw [e] at hf
     have := (hV V).1
     have tr := ((hV V).2.2.1 f).1 hf
     rw [(stage_values_congr e₁ e₂ V).1, V.reduce_inv3 (valuation_eq_one_of_symmetric hf), ← zpow_neg_one, principal_divisor_zpow, neg_one_zsmul, negPart_neg,
       degree_zero_divisor_eq_finrank tr, ← degree_pole_divisor_eq_finrank tr]
     exact deg V hf
-  · rw [principal_divisor_mul H.ne (pow_ne_zero _ hAtZero3), add_right_comm, H.div, ← zpow_neg_one, ← zpow_natCast, principal_divisor_zpow, principal_divisor_zpow,
+  · rw [principal_divisor_mul H.ne (pow_ne_zero _ hFNeZero), add_right_comm, H.div, ← zpow_neg_one, ← zpow_natCast, principal_divisor_zpow, principal_divisor_zpow,
       neg_one_zsmul, negPart_neg, eq_add_of_sub_eq (posPart_sub_negPart (principalDivisorOfFunction K f))]
     module
   · have hf' : V ∈ residualTranscendenceLocus W f := e ▸ hf

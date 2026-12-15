@@ -46,9 +46,9 @@ theorem finite_log_det_support_and_bound [CharZero E] [IsAlgClosed L] (lo : Loca
 end MatrixLemmas2
 open MatrixLemmas2 in
 theorem invariant_height_slope_bound : Local2 → TensorActionLaws → SubmodularDegreeExists → HeightBoundFromInvariant := by
-  intro lo al dl E L ι _ _ _ _ _ _ A g hAdmissible61 Λ κ a m d i n x f _ scaledBoxBudget sl d0 i0 hIncl hf hAtZero3 inv
+  intro lo al dl E L ι _ _ _ _ _ _ A g hAdmissible61 Λ κ a m d i n x f _ hAdm sl d0 i0 hIdx hf hIsoId inv
   classical
-  choose k b e u _ hEntry14 t using fun p => (lo L ι ι Λ _ (A.hNonarch3 p)).2 ⊤ κ n (g p) (scaledBoxBudget p) fun _ _ => trivial
+  choose k b e u _ hEntry14 t using fun p => (lo L ι ι Λ _ (A.hNonarch3 p)).2 ⊤ κ n (g p) (hAdm p) fun _ _ => trivial
   have st := fun (s : ℕ) (l : Λ) => finite_log_det_support_and_bound lo dl hAdmissible61 e u (sl l) (fun j : {j : {j // s < n j} // κ j = l} => j.1.1) (Subtype.val_injective.comp Subtype.val_injective) (fun j => j.2) fun p r c j => by
     by_cases h : s < n r
     · exact hEntry14 p _ _ fun w => c ⟨⟨⟨r, h⟩, w.trans j.2⟩, rfl⟩
@@ -62,25 +62,25 @@ theorem invariant_height_slope_bound : Local2 → TensorActionLaws → Submodula
     have l := al L ι m d n (b p) h (A.e p ∘ x)
     obtain ⟨c1, c2⟩ := l.2.2.2.2.2 (fun i j => (t p i j).2.2) fun _ _ => rfl
     have c0 : nestedMinorProduct n (b p) ≠ 0 := c1.trans_ne ((l.2.2.2.1 hn).2.2 (IsUnit.mk0 _ h0)).ne_zero
-    have finiteness_branch_of_auxiliary_results : lead d n (A.e p ∘ x) = fun I => (A.e p).toRatAlgHom (lead d n x I) := _root_.funext fun I => by simp [lead, apply_ite (A.e p)]
-    have slotLabels := inv L h (lead d n (A.e p ∘ x)) (fun i j c => (ite_eq_right_iff.2 fun _ => hEntry14 p i j c)) hn h0
-    rw [← (c2 (fun I c => hIncl I fun z => c ((congrArg (A.e p) z).trans (map_zero _))) d0).1, finiteness_branch_of_auxiliary_results, ← comp_aeval_apply, ← c1] at slotLabels
-    have widthFactor := bound (A.hNonarch3 p) (A.nat p) hf (z := lead d n (act2 (b p) (A.e p ∘ x))) (Real.iSup_nonneg fun I => (A.v p).nonneg (act2 (b p) (A.e p ∘ x) I)) fun I => by
+    have hLeadMap : lead d n (A.e p ∘ x) = fun I => (A.e p).toRatAlgHom (lead d n x I) := _root_.funext fun I => by simp [lead, apply_ite (A.e p)]
+    have hInv := inv L h (lead d n (A.e p ∘ x)) (fun i j c => (ite_eq_right_iff.2 fun _ => hEntry14 p i j c)) hn h0
+    rw [← (c2 (fun I c => hIdx I fun z => c ((congrArg (A.e p) z).trans (map_zero _))) d0).1, hLeadMap, ← comp_aeval_apply, ← c1] at hInv
+    have hBound := bound (A.hNonarch3 p) (A.nat p) hf (z := lead d n (act2 (b p) (A.e p ∘ x))) (Real.iSup_nonneg fun I => (A.v p).nonneg (act2 (b p) (A.e p ∘ x) I)) fun I => by
       refine le_trans ?_ (Finite.le_ciSup _ I)
       rw [lead]
       split_ifs
       exacts [le_rfl, (A.v p).map_zero.trans_le ((A.v p).nonneg _)]
     have n1 := (A.v p).pos c0
-    have hFirstBound4 := (A.v p).pos ((map_ne_zero (A.e p)).2 hAtZero3)
-    rw [slotLabels, map_mul, map_pow] at widthFactor
-    have hPowerLower2 := Real.log_le_log (mul_pos (pow_pos n1 i) hFirstBound4) widthFactor
-    rw [Real.log_mul (pow_pos n1 i).ne' hFirstBound4.ne', Real.log_pow, Real.log_pow, nestedMinorProduct, log_abs_prod_eq_sum _ _ _ c0] at hPowerLower2
+    have hVPos := (A.v p).pos ((map_ne_zero (A.e p)).2 hIsoId)
+    rw [hInv, map_mul, map_pow] at hBound
+    have hLogLe := Real.log_le_log (mul_pos (pow_pos n1 i) hVPos) hBound
+    rw [Real.log_mul (pow_pos n1 i).ne' hVPos.ne', Real.log_pow, Real.log_pow, nestedMinorProduct, log_abs_prod_eq_sum _ _ _ c0] at hLogLe
     rw [e, (al L ι m d n _ _ _).1, (((lo L ι ι ι _ (A.hNonarch3 p)).1 (k p) 1 1).1 (u p)).2.2, Finset.sum_sigma]
-    refine le_of_eq_of_le (congrArg₂ (· + ·) (congrArg ((i : ℝ) * ·) (Finset.sum_congr rfl fun s w => ?_)) rfl) hPowerLower2
-    have hLowerBound6 := det_eq_prod_blocks_of_blockDiagonal (κ := fun j : {j // s < n j} => κ j) (b := (b p).submatrix Subtype.val Subtype.val) fun i j c => hEntry14 p _ _ c
-    rw [hLowerBound6, log_abs_prod_eq_sum _ _ _ (hLowerBound6.symm.trans_ne (Finset.prod_ne_zero_iff.1 c0 s w))]
+    refine le_of_eq_of_le (congrArg₂ (· + ·) (congrArg ((i : ℝ) * ·) (Finset.sum_congr rfl fun s w => ?_)) rfl) hLogLe
+    have hSubBound := det_eq_prod_blocks_of_blockDiagonal (κ := fun j : {j // s < n j} => κ j) (b := (b p).submatrix Subtype.val Subtype.val) fun i j c => hEntry14 p _ _ c
+    rw [hSubBound, log_abs_prod_eq_sum _ _ _ (hSubBound.symm.trans_ne (Finset.prod_ne_zero_iff.1 c0 s w))]
     rfl
-  rw [A.prod _ hAtZero3, add_zero, Nat.cast_mul, mul_assoc, mul_le_mul_iff_right₀ (Nat.cast_pos.2 i0), Finset.sum_sigma] at key
+  rw [A.prod _ hIsoId, add_zero, Nat.cast_mul, mul_assoc, mul_le_mul_iff_right₀ (Nat.cast_pos.2 i0), Finset.sum_sigma] at key
   rw [logHeight5, mul_neg, ← count2]
   refine (neg_le_neg key).trans ?_
   rw [← Finset.sum_neg_distrib]

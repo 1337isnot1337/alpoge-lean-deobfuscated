@@ -122,43 +122,41 @@ private theorem relation_size_estimate_le_pow (m : ℕ) :
   nlinarith
 
 theorem bounded_universal_relation {m : ℕ} {P : Polynomial (MvPolynomial (Fin r) E)} {t : ι → ℕ} (hr : r ≤ m)
-    (hι : Fintype.card ι ≤ m) (ht : ∀ i, t i ≤ m) (hNatDegEq : P.natDegree ≤ m) (hPc : ∀ k, (P.coeff k).totalDegree ≤ m) :
+    (hι : Fintype.card ι ≤ m) (ht : ∀ i, t i ≤ m) (hNatDegLe6 : P.natDegree ≤ m) (hPc : ∀ k, (P.coeff k).totalDegree ≤ m) :
     Bounded2 ((m + 2) ^ (m + 4)) (universalRelation P t) := by
   refine BoundedSpecialisation.bounded_mono91 (relation_size_estimate_le_pow m) ?_
   unfold universalRelation
-  have hPointwise : ∀ k ∈ Finset.range (P.natDegree + 1), ∀ α ∈ (P.coeff k).support,
+  have hCoeffSuppProp : ∀ k ∈ Finset.range (P.natDegree + 1), ∀ α ∈ (P.coeff k).support,
       Bounded2 (1 + m * (m * (m + 2)) + m * (2 * m + 1))
         (X (.inr (.inl (k, α))) * (∏ j ∈ α.support, universalLinearForm (ι := ι) j ^ α j) * weightedLinearForm t ^ k) := by
     intro k hk α hα
     have hk' : k ≤ m := by
       have := Finset.mem_range.1 hk
       omega
-    have hProdBound : Bounded2 (m * (m * (m + 2))) (∏ j ∈ α.support, universalLinearForm (ι := ι) j ^ α j) := by
+    have hMonomialProp : Bounded2 (m * (m * (m + 2))) (∏ j ∈ α.support, universalLinearForm (ι := ι) j ^ α j) := by
       refine BoundedSpecialisation.bounded_mono91 ?_ (BoundedSpecialisation.bounded_finset_prod α.support _ fun j _ =>
         BoundedSpecialisation.bounded_mono91 (Nat.mul_le_mul_right _ ((exponent_le_totalDegree hα j).trans (hPc k)))
           (AlgebraicRootSizeReduction.bounded_pow (bounded_universal_linear_form hι j) (α j)))
       refine Nat.mul_le_mul_right _ ((Finset.card_le_univ _).trans ?_)
       simpa using hr
-    have hInitialBound : Bounded2 (m * (2 * m + 1)) (weightedLinearForm (r := r) t ^ k) :=
-      BoundedSpecialisation.bounded_mono91 (Nat.mul_le_mul_right _ hk') (AlgebraicRootSizeReduction.bounded_pow
-          (bounded_weighted_linear_form hι ht) k)
-    exact AlgebraicRootSizeReduction.bounded_mul46 (AlgebraicRootSizeReduction.bounded_mul46
-        (BoundedSpecialisation.bounded_X _) hProdBound) hInitialBound
+    have hDegBound41 : Bounded2 (m * (2 * m + 1)) (weightedLinearForm (r := r) t ^ k) :=
+      BoundedSpecialisation.bounded_mono91 (Nat.mul_le_mul_right _ hk') (AlgebraicRootSizeReduction.bounded_pow (bounded_weighted_linear_form hι ht) k)
+    exact AlgebraicRootSizeReduction.bounded_mul46 (AlgebraicRootSizeReduction.bounded_mul46 (BoundedSpecialisation.bounded_X _) hMonomialProp) hDegBound41
   have hinner : ∀ k ∈ Finset.range (P.natDegree + 1),
       Bounded2 (1 + m * (m * (m + 2)) + m * (2 * m + 1) + (m + 1) ^ m) (∑ α ∈ (P.coeff k).support,
         X (.inr (.inl (k, α))) * (∏ j ∈ α.support, universalLinearForm (ι := ι) j ^ α j) * weightedLinearForm t ^ k) :=
     fun k hk => BoundedSpecialisation.bounded_mono91
       (Nat.add_le_add_left ((card_support_le_of_total_degree_le4 (hPc k)).trans (Nat.pow_le_pow_right (Nat.succ_pos m) hr)) _)
-      (AlgebraicRootSizeReduction.bounded_sum5 _ _ (hPointwise k hk))
+      (AlgebraicRootSizeReduction.bounded_sum5 _ _ (hCoeffSuppProp k hk))
   refine BoundedSpecialisation.bounded_mono91 ?_ (AlgebraicRootSizeReduction.bounded_sum5 _ _ hinner)
   rw [Finset.card_range]
   omega
 
 theorem total_degree_linear_form_substitution_le {m : ℕ} (ℓ : Fin r → ι → E) (P : Polynomial (MvPolynomial (Fin r) E)) (t : ι → ℕ)
-    (hNatDegEq : P.natDegree ≤ m) (hPc : ∀ k, (P.coeff k).totalDegree ≤ m) : (linearFormSubstitution ℓ P t).totalDegree ≤ 2 * m := by
-  have hEvalEq6 : ∀ j, (tripleForm ℓ j).totalDegree ≤ 1 := fun j => totalDegree_finsetSum_le fun i _ =>
+    (hNatDegLe6 : P.natDegree ≤ m) (hPc : ∀ k, (P.coeff k).totalDegree ≤ m) : (linearFormSubstitution ℓ P t).totalDegree ≤ 2 * m := by
+  have hTotalDegLeOne : ∀ j, (tripleForm ℓ j).totalDegree ≤ 1 := fun j => totalDegree_finsetSum_le fun i _ =>
     (totalDegree_mul _ _).trans (by rw [totalDegree_C, totalDegree_X])
-  have hInitialBound : (weightedLinearForm2 (E := E) t).totalDegree ≤ 1 := totalDegree_finsetSum_le fun i _ =>
+  have hDegBound41 : (weightedLinearForm2 (E := E) t).totalDegree ≤ 1 := totalDegree_finsetSum_le fun i _ =>
     (totalDegree_mul _ _).trans (by rw [← map_natCast (C (σ := ι)), totalDegree_C, totalDegree_X])
   rw [relation_poly_eq_sum]
   refine totalDegree_finsetSum_le fun k hk => totalDegree_finsetSum_le fun α hα => ?_
@@ -169,10 +167,10 @@ theorem total_degree_linear_form_substitution_le {m : ℕ} (ℓ : Fin r → ι �
     refine (totalDegree_mul _ _).trans ?_
     rw [totalDegree_C, zero_add]
     refine (totalDegree_finsetProd _ _).trans ((Finset.sum_le_sum fun j _ =>
-      (totalDegree_pow _ _).trans (by simpa using Nat.mul_le_mul_left (α j) (hEvalEq6 j))).trans ?_)
+      (totalDegree_pow _ _).trans (by simpa using Nat.mul_le_mul_left (α j) (hTotalDegLeOne j))).trans ?_)
     exact (le_totalDegree hα).trans (hPc k)
   have h2 : (weightedLinearForm2 t ^ k).totalDegree ≤ m :=
-    (totalDegree_pow _ _).trans ((Nat.mul_le_mul_left k hInitialBound).trans (by omega))
+    (totalDegree_pow _ _).trans ((Nat.mul_le_mul_left k hDegBound41).trans (by omega))
   exact (totalDegree_mul _ _).trans (by omega)
 
 private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {g g' : ℕ} {y : τ → K} {x : K} (h : g ≤ g')
@@ -182,22 +180,20 @@ private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {g g' : ℕ} {y : �
 
 theorem relation_degree_and_coeff_size {G : ℕ → ℕ} (hG : Size2.QuotientClosure G) (B : IndependentParameterField) {E ι : Type} [Field E]
     [Algebra E B.K] [Fintype ι] {r m : ℕ} (ℓ : Fin r → ι → E) (P : Polynomial (MvPolynomial (Fin r) E)) (t : ι → ℕ)
-    (hr : r ≤ m) (hι : Fintype.card ι ≤ m) (ht : ∀ i, t i ≤ m) (hNatDegEq : P.natDegree ≤ m)
+    (hr : r ≤ m) (hι : Fintype.card ι ≤ m) (ht : ∀ i, t i ≤ m) (hNatDegLe6 : P.natDegree ≤ m)
     (hPc : ∀ k, (P.coeff k).totalDegree ≤ m) (hℓ : ∀ k i, AlgOfSize2 m B.y (algebraMap E B.K (ℓ k i)))
     (hPs : ∀ k α, AlgOfSize2 m B.y (algebraMap E B.K ((P.coeff k).coeff α))) :
     (linearFormSubstitution ℓ P t).totalDegree ≤ 2 * m ∧
       ∀ β, AlgOfSize2 (G ((m + 2) ^ (m + 4))) B.y (algebraMap E B.K ((linearFormSubstitution ℓ P t).coeff β)) := by
-  refine ⟨total_degree_linear_form_substitution_le ℓ P t hNatDegEq hPc, fun β => ?_⟩
-  have hProductBound3 : m ≤ (m + 2) ^ (m + 4) := le_trans (by omega) (relation_size_estimate_le_pow m)
+  refine ⟨total_degree_linear_form_substitution_le ℓ P t hNatDegLe6 hPc, fun β => ?_⟩
+  have hmLePow : m ≤ (m + 2) ^ (m + 4) := le_trans (by omega) (relation_size_estimate_le_pow m)
   have hw : ∀ v, AlgOfSize2 ((m + 2) ^ (m + 4)) B.y (algebraMap E B.K (incidenceValues ℓ P v)) := by
     rintro (⟨k, α⟩ | ⟨j, i⟩)
-    · exact alg_of_size_mono2 hProductBound3 (hPs k α)
-    · exact alg_of_size_mono2 hProductBound3 (hℓ j i)
-  refine (hG B _ (RelationParameterIndex r ι)).1 _ _ hw ⟨(sumAlgEquiv ℤ ι (RelationParameterIndex r ι)
-      (universalRelation P t)).coeff β, 1,
-    BoundedSpecialisation.bounded_coeff_sum_alg_equiv6 (bounded_universal_relation hr hι ht hNatDegEq hPc) β, ?_, by simp, ?_⟩
-  · simpa using BoundedSpecialisation.bounded_C (σ := RelationParameterIndex r ι) (g :=
-      (m + 2) ^ (m + 4)) 1 (by simp [Nat.one_le_two_pow])
+    · exact alg_of_size_mono2 hmLePow (hPs k α)
+    · exact alg_of_size_mono2 hmLePow (hℓ j i)
+  refine (hG B _ (RelationParameterIndex r ι)).1 _ _ hw ⟨(sumAlgEquiv ℤ ι (RelationParameterIndex r ι) (universalRelation P t)).coeff β, 1,
+    BoundedSpecialisation.bounded_coeff_sum_alg_equiv6 (bounded_universal_relation hr hι ht hNatDegLe6 hPc) β, ?_, by simp, ?_⟩
+  · simpa using BoundedSpecialisation.bounded_C (σ := RelationParameterIndex r ι) (g := (m + 2) ^ (m + 4)) 1 (by simp [Nat.one_le_two_pow])
   · rw [map_one, one_mul, relation_coeff_eq_aeval, ← aeval_algebraMap_apply]
     rfl
 

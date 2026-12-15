@@ -23,7 +23,7 @@ private lemma valuation_lt_one_of_sq_lt_one {y : K} (h : v (y ^ 2) < 1) : v y < 
 
 private lemma one_le_x_diff_of_singular_reduction {A B x y x₃ y₃ : K} (h3 : v 3 = 1) (hA : v A ≤ 1)
     (e : y ^ 2 = x ^ 3 + A * x + B) (e₃ : y₃ ^ 2 = x₃ ^ 3 + A * x₃ + B)
-    (hx₃ : v x₃ ≤ 1) (hThirdAux2 : v y₃ < 1) (hd₃ : v (3 * x₃ ^ 2 + A) < 1)
+    (hx₃ : v x₃ ≤ 1) (hyThirdValLtOne : v y₃ < 1) (hd₃ : v (3 * x₃ ^ 2 + A) < 1)
     (n : ¬ (v x ≤ 1 ∧ v y < 1 ∧ v (3 * x ^ 2 + A) < 1)) : 1 ≤ v (x₃ - x) := by
   by_contra hlt
   push Not at hlt
@@ -42,7 +42,7 @@ private lemma one_le_x_diff_of_singular_reduction {A B x y x₃ y₃ : K} (h3 : 
       linear_combination e - e₃
     rw [this]
     refine v.map_add_lt ?_ ?_
-    · rw [map_pow]; exact pow_lt_one₀ zero_le hThirdAux2 two_ne_zero
+    · rw [map_pow]; exact pow_lt_one₀ zero_le hyThirdValLtOne two_ne_zero
     · rw [Valuation.map_neg, map_mul]
       exact lt_of_le_of_lt (mul_le_of_le_one_right' hq) hlt
   have hd : v (3 * x ^ 2 + A) < 1 := by
@@ -60,9 +60,9 @@ private lemma third_point_avoids_singular_reduction {A B x₁ y₁ x₂ y₂ x�
     (n₁ : ¬ (v x₁ ≤ 1 ∧ v y₁ < 1 ∧ v (3 * x₁ ^ 2 + A) < 1))
     (n₂ : ¬ (v x₂ ≤ 1 ∧ v y₂ < 1 ∧ v (3 * x₂ ^ 2 + A) < 1)) :
     ¬ (v x₃ ≤ 1 ∧ v y₃ < 1 ∧ v (3 * x₃ ^ 2 + A) < 1) := by
-  rintro ⟨hx₃, hThirdAux2, hd₃⟩
-  have ha := one_le_x_diff_of_singular_reduction h3 hA e₁ e₃ hx₃ hThirdAux2 hd₃ n₁
-  have hb := one_le_x_diff_of_singular_reduction h3 hA e₂ e₃ hx₃ hThirdAux2 hd₃ n₂
+  rintro ⟨hx₃, hyThirdValLtOne, hd₃⟩
+  have ha := one_le_x_diff_of_singular_reduction h3 hA e₁ e₃ hx₃ hyThirdValLtOne hd₃ n₁
+  have hb := one_le_x_diff_of_singular_reduction h3 hA e₂ e₃ hx₃ hyThirdValLtOne hd₃ n₂
   set p := v (x₃ - x₁) * v (x₃ - x₂)
   have hp1 : 1 ≤ p := one_le_mul ha hb
   have hℓ : v ℓ ^ 2 ≤ p := by
@@ -88,7 +88,7 @@ private lemma third_point_avoids_singular_reduction {A B x₁ y₁ x₂ y₂ x�
       _ ≤ p * v y₃ ^ 2 := mul_le_mul' hℓ le_rfl
   have hp0 : 0 < p := lt_of_lt_of_le zero_lt_one hp1
   have h1 : p ≤ v y₃ ^ 2 := (mul_le_mul_iff_right₀ hp0).mp hsq
-  exact absurd (hp1.trans h1) (not_le.mpr (pow_lt_one₀ zero_le hThirdAux2 two_ne_zero))
+  exact absurd (hp1.trans h1) (not_le.mpr (pow_lt_one₀ zero_le hyThirdValLtOne two_ne_zero))
 
 private lemma neg_avoids_singular_reduction {A B : K} {P : (shortWeierstrassCurve2 A B).toAffine.Point}
     (hP : ¬ HasSingularReduction2 v P) : ¬ HasSingularReduction2 v (-P) := by

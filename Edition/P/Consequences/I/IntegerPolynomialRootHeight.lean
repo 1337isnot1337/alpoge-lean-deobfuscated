@@ -98,12 +98,12 @@ private lemma mul_height_root_le_sum_abs_coeff_pow {f : ℤ[X]} {α : K} (hf : f
     (hα : aeval α f = 0) :
     mulHeight₁ α ≤ (∑ i ∈ range (f.natDegree + 1), |(f.coeff i : ℝ)|) ^ totalWeight K := by
   set S := ∑ i ∈ range (f.natDegree + 1), |(f.coeff i : ℝ)|
-  have hdeg : 0 < f.natDegree := by
+  have hDegPos23 : 0 < f.natDegree := by
     by_contra h0
-    have hAtZero : f.natDegree = 0 := by omega
-    rw [eq_C_of_natDegree_eq_zero hAtZero, aeval_C, algebraMap_int_eq, eq_intCast,
+    have hNatDegZero : f.natDegree = 0 := by omega
+    rw [eq_C_of_natDegree_eq_zero hNatDegZero, aeval_C, algebraMap_int_eq, eq_intCast,
       Int.cast_eq_zero] at hα
-    exact hf (by rw [eq_C_of_natDegree_eq_zero hAtZero, hα, map_zero])
+    exact hf (by rw [eq_C_of_natDegree_eq_zero hNatDegZero, hα, map_zero])
   have hc : (f.leadingCoeff : K) ≠ 0 := by
     exact_mod_cast leadingCoeff_ne_zero.mpr hf
   have hB : (fun v : AdmissibleAbsValues.nonarchAbsVal (K := K) ↦
@@ -128,13 +128,13 @@ private lemma mul_height_root_le_sum_abs_coeff_pow {f : ℤ[X]} {α : K} (hf : f
           finprod_le_finprod₀ hBD (fun v ↦ by positivity)
             (by simp [Function.HasFiniteMulSupport]) fun v ↦
             nonarch_leading_coeff_mul_max_root_le_one
-              (AdmissibleAbsValues.isNonarchimedean v.val v.prop) hdeg hα
+              (AdmissibleAbsValues.isNonarchimedean v.val v.prop) hDegPos23 hα
       _ = 1 := finprod_one
-  have hSup4 : ((AdmissibleAbsValues.archAbsVal (K := K)).map
+  have hArchProd : ((AdmissibleAbsValues.archAbsVal (K := K)).map
       (fun v ↦ v (f.leadingCoeff : K) * max (v α) 1)).prod ≤
       ((AdmissibleAbsValues.archAbsVal (K := K)).map (fun _ ↦ S)).prod :=
     Multiset.prod_map_le_prod_map₀ _ _ (fun v _ ↦ by positivity)
-      fun v _ ↦ leading_coeff_mul_max_root_le_sum_abs_coeff v hdeg hα
+      fun v _ ↦ leading_coeff_mul_max_root_le_sum_abs_coeff v hDegPos23 hα
   have hS : 0 ≤ S := sum_nonneg fun i _ ↦ abs_nonneg _
   calc mulHeight₁ α
       = ((AdmissibleAbsValues.archAbsVal (K := K)).map (· (f.leadingCoeff : K))).prod *
@@ -148,7 +148,7 @@ private lemma mul_height_root_le_sum_abs_coeff_pow {f : ℤ[X]} {α : K} (hf : f
         rw [mulHeight₁_eq, Multiset.prod_map_mul, finprod_mul_distrib hB hD]
         ring
     _ ≤ ((AdmissibleAbsValues.archAbsVal (K := K)).map (fun _ ↦ S)).prod * 1 :=
-        mul_le_mul hSup4 hfin (finprod_nonneg fun v ↦ by positivity)
+        mul_le_mul hArchProd hfin (finprod_nonneg fun v ↦ by positivity)
           (Multiset.prod_nonneg fun x hx ↦ by
             obtain ⟨_, _, rfl⟩ := Multiset.mem_map.mp hx; exact hS)
     _ = S ^ totalWeight K := by
@@ -157,7 +157,7 @@ private lemma mul_height_root_le_sum_abs_coeff_pow {f : ℤ[X]} {α : K} (hf : f
 theorem root_height_bound_of_coeff_power : RootHeightLogBound := by
   intro r A
   refine ⟨Real.log (r + 1) / Real.log 2 + |A|, ?_⟩
-  intro K _ _ α f X hX hf hdeg hcoeff hα
+  intro K _ _ α f X hX hf hDegPos23 hcoeff hα
   set S := ∑ i ∈ range (f.natDegree + 1), |(f.coeff i : ℝ)|
   have hlc : (1 : ℝ) ≤ S := by
     have h1 : (1 : ℝ) ≤ |(f.leadingCoeff : ℝ)| := by
@@ -168,29 +168,29 @@ theorem root_height_bound_of_coeff_power : RootHeightLogBound := by
       (self_mem_range_succ _)
   have hn : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   have hw : totalWeight K = Module.finrank ℚ K := NumberField.totalWeight_eq_finrank K
-  have hHeight : ht α ≤ Real.log S := by
+  have hHtLeLog : ht α ≤ Real.log S := by
     unfold ht
     rw [div_le_iff₀ hn, logHeight₁]
     calc Real.log (mulHeight₁ α) ≤ Real.log (S ^ totalWeight K) :=
           Real.log_le_log (mulHeight₁_pos α) (mul_height_root_le_sum_abs_coeff_pow hf hα)
       _ = Real.log S * Module.finrank ℚ K := by rw [Real.log_pow, hw]; ring
-  have hXRange : 0 < X ^ A := Real.rpow_pos_of_pos (by linarith) A
-  have hSumBound2 : S ≤ (r + 1) * X ^ A := by
+  have hXPowPos : 0 < X ^ A := Real.rpow_pos_of_pos (by linarith) A
+  have hSLe : S ≤ (r + 1) * X ^ A := by
     calc S ≤ ∑ _i ∈ range (f.natDegree + 1), X ^ A := sum_le_sum fun i _ ↦ hcoeff i
       _ = (f.natDegree + 1) * X ^ A := by simp
       _ ≤ (r + 1) * X ^ A := by
           gcongr
   have hLogLe : Real.log 2 ≤ Real.log X := Real.log_le_log (by norm_num) hX
-  have hLogTwo : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hLogTwoPos : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hr : 0 ≤ Real.log (r + 1) := Real.log_nonneg (by linarith [(r.cast_nonneg : (0 : ℝ) ≤ r)])
-  calc ht α ≤ Real.log S := hHeight
-    _ ≤ Real.log ((r + 1) * X ^ A) := Real.log_le_log (by linarith) hSumBound2
+  calc ht α ≤ Real.log S := hHtLeLog
+    _ ≤ Real.log ((r + 1) * X ^ A) := Real.log_le_log (by linarith) hSLe
     _ = Real.log (r + 1) + A * Real.log X := by
-        rw [Real.log_mul (by positivity) hXRange.ne', Real.log_rpow (by linarith)]
+        rw [Real.log_mul (by positivity) hXPowPos.ne', Real.log_rpow (by linarith)]
     _ ≤ Real.log (r + 1) / Real.log 2 * Real.log X + |A| * Real.log X := by
         refine add_le_add ?_ (mul_le_mul_of_nonneg_right (le_abs_self A)
-          (hLogTwo.le.trans hLogLe))
-        rw [div_mul_eq_mul_div, le_div_iff₀ hLogTwo]
+          (hLogTwoPos.le.trans hLogLe))
+        rw [div_mul_eq_mul_div, le_div_iff₀ hLogTwoPos]
         exact mul_le_mul_of_nonneg_left hLogLe hr
     _ = (Real.log (r + 1) / Real.log 2 + |A|) * Real.log X := by ring
 

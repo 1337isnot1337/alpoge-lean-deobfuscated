@@ -45,11 +45,11 @@ theorem exists_trace_point [CharZero k] (hρ : Homogeneous2 ρ) {ω : importedLo
     refine Fintype.sum_equiv e _ _ fun σ => ?_
     rw [G.map_map2 hρ]
     rfl
-  obtain ⟨o', z, hz, hSizeAux5⟩ := importedLogForms.RationalPoint2.exists_normalized_rep hρ (S : ω.RationalPoint2 (AlgebraicClosure C))
-  have hFixed37 : ∀ l (τ : AlgebraicClosure C ≃ₐ[C] AlgebraicClosure C), τ (z l) = z l := fun l τ => by
-    have h1 := G.map_has_coords hρ ((τ : AlgebraicClosure C →ₐ[C] AlgebraicClosure C).restrictScalars k) hSizeAux5
+  obtain ⟨o', z, hz, hzSpec⟩ := importedLogForms.RationalPoint2.exists_normalized_rep hρ (S : ω.RationalPoint2 (AlgebraicClosure C))
+  have hFixed : ∀ l (τ : AlgebraicClosure C ≃ₐ[C] AlgebraicClosure C), τ (z l) = z l := fun l τ => by
+    have h1 := G.map_has_coords hρ ((τ : AlgebraicClosure C →ₐ[C] AlgebraicClosure C).restrictScalars k) hzSpec
     rw [hfix τ] at h1
-    obtain ⟨u, -, hu⟩ := hSizeAux5.exists_finite_approx_smul h1
+    obtain ⟨u, -, hu⟩ := hzSpec.exists_finite_approx_smul h1
     have hu1 : u = 1 := by
       have := congrFun hu o'
       simp only [AlgHom.coe_restrictScalars', AlgEquiv.coe_algHom, Pi.smul_apply, smul_eq_mul, hz.2.1,
@@ -58,15 +58,14 @@ theorem exists_trace_point [CharZero k] (hρ : Homogeneous2 ρ) {ω : importedLo
     have := congrFun hu l
     simpa [hu1] using this
   have hmem : S ∈ (G.map hρ (IsScalarTower.toAlgHom k C (AlgebraicClosure C))).range := by
-    rw [G.mem_range_map_iff_coords_mem hρ _ hSizeAux5 hz.2.1]
+    rw [G.mem_range_map_iff_coords_mem hρ _ hzSpec hz.2.1]
     intro l
-    obtain ⟨c, hc⟩ := mem_range_of_galois_fixed (hFixed37 l)
+    obtain ⟨c, hc⟩ := mem_range_of_galois_fixed (hFixed l)
     exact ⟨c, hc⟩
   obtain ⟨Q, hQ⟩ := hmem
   exact ⟨Q, hQ⟩
 
-theorem exists_descended_point [CharZero k] (hρ : Homogeneous2 ρ) {ω : importedLogForms ρ} (G : ω.importedGroupLaw)
-    {C C₁ : Type} [Field C]
+theorem exists_descended_point [CharZero k] (hρ : Homogeneous2 ρ) {ω : importedLogForms ρ} (G : ω.importedGroupLaw) {C C₁ : Type} [Field C]
     [Field C₁] [Algebra k C] [Algebra C C₁] [Algebra k C₁] [IsScalarTower k C C₁] [FiniteDimensional C C₁]
     {o : Fin (r + 1)} {x : Fin (r + 1) → C₁} (hx : ω.InChart2 o x) :
     ∃ (s : Finset (C₁ →ₐ[C] AlgebraicClosure C)) (o' : Fin (r + 1)) (y : Fin (r + 1) → C), 0 < s.card ∧
@@ -74,13 +73,12 @@ theorem exists_descended_point [CharZero k] (hρ : Homogeneous2 ρ) {ω : import
         ω.value2 a o' (fun l => algebraMap C (AlgebraicClosure C) (y l)) D =
           ∑ σ ∈ s, ω.value2 a o (fun l => σ (x l)) D := by
   classical
-  obtain ⟨P, hP⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hx.2.2 ⟨o,
-      hx.1, by rw [hx.2.1]; exact one_ne_zero⟩
+  obtain ⟨P, hP⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hx.2.2 ⟨o, hx.1, by rw [hx.2.1]; exact one_ne_zero⟩
   obtain ⟨Q, hQ⟩ := exists_trace_point hρ G (C := C) (P : G.RationalPoint2 C₁)
-  obtain ⟨o', y, hy, hQLe8⟩ := importedLogForms.RationalPoint2.exists_normalized_rep hρ (Q : ω.RationalPoint2 C)
+  obtain ⟨o', y, hy, hySpec⟩ := importedLogForms.RationalPoint2.exists_normalized_rep hρ (Q : ω.RationalPoint2 C)
   haveI : Nonempty (C₁ →ₐ[C] AlgebraicClosure C) := ⟨IsAlgClosed.lift⟩
   refine ⟨Finset.univ, o', y, Finset.univ_nonempty.card_pos, hy, fun D a => ?_⟩
-  have hQ' := G.map_has_coords hρ (IsScalarTower.toAlgHom k C (AlgebraicClosure C)) hQLe8
+  have hQ' := G.map_has_coords hρ (IsScalarTower.toAlgHom k C (AlgebraicClosure C)) hySpec
   refine (G.sum_term_eq_triple_form hρ a D hQ' (inChart_map _ hy)).symm.trans ?_
   rw [hQ, map_sum]
   refine Finset.sum_congr rfl fun σ _ => ?_

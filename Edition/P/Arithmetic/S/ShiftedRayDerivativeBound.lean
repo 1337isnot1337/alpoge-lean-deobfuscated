@@ -37,9 +37,9 @@ theorem coeff_homogeneous_slice (n j : ℕ) (G : BinaryPolynomial2) : (homogeneo
   split_ifs with h
   · rw [Finset.sum_eq_single (Finsupp.single 0 j + Finsupp.single 1 (n - j))]
     · simp
-    · intro m hm hNonzero
+    · intro m hm hMExtra
       rw [Finset.mem_filter] at hm
-      have hj : m 0 ≠ j := fun hj => hNonzero (by rw [binary_exponent_decomposition m, hj, show m 1 = n - j by omega])
+      have hj : m 0 ≠ j := fun hj => hMExtra (by rw [binary_exponent_decomposition m, hj, show m 1 = n - j by omega])
       simp only [hj, ↓reduceIte]
     · intro hnot
       rw [Finset.mem_filter, not_and_or] at hnot
@@ -51,8 +51,7 @@ theorem coeff_homogeneous_slice (n j : ℕ) (G : BinaryPolynomial2) : (homogeneo
     have hj : m 0 ≠ j := by omega
     simp only [hj, ↓reduceIte]
 
-theorem homogeneous_slice_eq_zero_of_lt {D n : ℕ} {G : BinaryPolynomial2} (h : SupportDegreeBound D G) (hn :
-    D < n) : homogeneousSlice n G = 0 :=
+theorem homogeneous_slice_eq_zero_of_lt {D n : ℕ} {G : BinaryPolynomial2} (h : SupportDegreeBound D G) (hn : D < n) : homogeneousSlice n G = 0 :=
   Finset.sum_eq_zero fun m hm => by
     rw [Finset.mem_filter] at hm
     exact absurd (h m hm.1) (by omega)
@@ -81,8 +80,7 @@ theorem homogeneous_slice_iterated_pderiv (j : ℕ) : ∀ (n : ℕ) (G : BinaryP
     rw [Function.iterate_succ_apply, ih, homogeneous_slice_pderiv, ← Function.iterate_succ_apply,
       show n + j + 1 = n + (j + 1) by omega]
 
-theorem support_degree_bound_pderiv {D : ℕ} {G : BinaryPolynomial2} (h : SupportDegreeBound (D + 1) G) :
-    SupportDegreeBound D (pderiv 0 G) := by
+theorem support_degree_bound_pderiv {D : ℕ} {G : BinaryPolynomial2} (h : SupportDegreeBound (D + 1) G) : SupportDegreeBound D (pderiv 0 G) := by
   intro m hm
   rw [mem_support_iff, coeff_pderiv] at hm
   have := h _ (mem_support_iff.2 (left_ne_zero_of_mul hm))
@@ -208,7 +206,7 @@ theorem exists_shifted_ray_derivative_bound (f : BinaryPolynomial2) (k : ℕ) (a
   generalize hg : (pderiv 0)^[k - 1] f = g
   have hgi : ∀ i, (pderiv 0)^[i] g = (pderiv 0)^[i + (k - 1)] f := fun i => by
     rw [← hg, Function.iterate_add_apply]
-  have hdeg : ∀ i, SupportDegreeBound (k + 2 - i) ((pderiv 0)^[i] g) := fun i => by
+  have hIteratedPderivBound : ∀ i, SupportDegreeBound (k + 2 - i) ((pderiv 0)^[i] g) := fun i => by
     rw [hgi]
     exact support_degree_bound_iterated_pderiv _ (hf.mono (by omega))
   have hpg : pderiv 0 g = (pderiv 0)^[k] f :=
@@ -228,9 +226,9 @@ theorem exists_shifted_ray_derivative_bound (f : BinaryPolynomial2) (k : ℕ) (a
     rw [hm] at e1 e2
     rw [e1, nsmul_eq_mul]
     exact mul_ne_zero (by positivity) e2
-  have hdNonneg : (slice a g).natDegree ≤ k + 2 := nat_degree_ray_slice_le (hdeg 0) a
-  have hBasicBound : (slice a (pderiv 0 g)).natDegree ≤ k + 1 :=
-    nat_degree_ray_slice_le (by simpa using hdeg 1) a
+  have hSliceDegreeBound : (slice a g).natDegree ≤ k + 2 := nat_degree_ray_slice_le (hIteratedPderivBound 0) a
+  have hPderivSliceDegreeBound : (slice a (pderiv 0 g)).natDegree ≤ k + 1 :=
+    nat_degree_ray_slice_le (by simpa using hIteratedPderivBound 1) a
   obtain ⟨b, hb⟩ : ∃ b : ℝ,
       (slice a g).coeff (k + 1) + b * (slice a (pderiv 0 g)).coeff (k + 1) = 0 :=
     ⟨-(slice a g).coeff (k + 1) / (slice a (pderiv 0 g)).coeff (k + 1), by
@@ -250,9 +248,9 @@ theorem exists_shifted_ray_derivative_bound (f : BinaryPolynomial2) (k : ℕ) (a
         (∑ j ∈ Finset.range (k + 1), |(slice a ((pderiv 0)^[i + 2] g)).coeff j|) * |b| ^ (i + 2),
       fun v hWitness => ?_⟩
   have hP : (horizontalSlice v g).natDegree < k + 1 + 1 + 1 :=
-    (nat_degree_horizontal_slice_le (hdeg 0) v).trans_lt (by omega)
+    (nat_degree_horizontal_slice_le (hIteratedPderivBound 0) v).trans_lt (by omega)
   have hF0 : (horizontalSlice v g).eval (a * v) = (slice a g).eval v := by rw [eval_horizontal_slice, slice_eval_eq_aeval]
-  have hOneLeF : (Polynomial.derivative (horizontalSlice v g)).eval (a * v) = (slice a (pderiv 0 g)).eval v := by
+  have hDerivativeEvalEq : (Polynomial.derivative (horizontalSlice v g)).eval (a * v) = (slice a (pderiv 0 g)).eval v := by
     rw [derivative_horizontal_slice, eval_horizontal_slice, slice_eval_eq_aeval]
   have hFi : ∀ i, |(Polynomial.hasseDeriv (i + 1 + 1) (horizontalSlice v g)).eval (a * v) * b ^ (i + 1 + 1)| ≤
       (∑ j ∈ Finset.range (k + 1), |(slice a ((pderiv 0)^[i + 2] g)).coeff j|) * |b| ^ (i + 2) *
@@ -262,7 +260,7 @@ theorem exists_shifted_ray_derivative_bound (f : BinaryPolynomial2) (k : ℕ) (a
         (slice a ((pderiv 0)^[i + 2] g)).eval v := by
       rw [iterated_derivative_horizontal_slice, eval_horizontal_slice, slice_eval_eq_aeval]
     have hs := abs_eval_le_sum_abs_coeff_mul_pow7 (slice a ((pderiv 0)^[i + 2] g)) k
-      (nat_degree_ray_slice_le ((hdeg (i + 2)).mono (by omega)) a) v hWitness
+      (nat_degree_ray_slice_le ((hIteratedPderivBound (i + 2)).mono (by omega)) a) v hWitness
     rw [abs_mul, abs_pow]
     calc _ ≤ |(Polynomial.derivative^[i + 1 + 1] (horizontalSlice v g)).eval (a * v)| * |b| ^ (i + 1 + 1) :=
           mul_le_mul_of_nonneg_right (abs_hasse_deriv_le_iterated_deriv _ _ _) (by positivity)
@@ -274,7 +272,7 @@ theorem exists_shifted_ray_derivative_bound (f : BinaryPolynomial2) (k : ℕ) (a
   rw [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C] at hqv
   rw [← eval_horizontal_slice, eval_add_eq_sum_hasseDeriv _ _ hP,
     Finset.sum_range_succ', Finset.sum_range_succ', zero_add, pow_one, pow_zero, mul_one,
-    Polynomial.hasseDeriv_one, Polynomial.hasseDeriv_zero, LinearMap.id_apply, hOneLeF, hF0, add_assoc,
+    Polynomial.hasseDeriv_one, Polynomial.hasseDeriv_zero, LinearMap.id_apply, hDerivativeEvalEq, hF0, add_assoc,
     show ∀ x y : ℝ, x * b + y = y + b * x from fun x y => by ring]
   have hS := (Finset.abs_sum_le_sum_abs _ _).trans
     (Finset.sum_le_sum fun i (_ : i ∈ Finset.range (k + 1)) => hFi i)

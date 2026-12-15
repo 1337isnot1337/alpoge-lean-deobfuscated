@@ -25,18 +25,18 @@ theorem mem_integral_closure_of_trace_integral {u : K} (hu : η.IsIntegralOverPa
     (h : ∀ j, j < η.degree3 → HasIntegralCoeffs l (((n.factorial : F)⁻¹) • η.tracePoly (u ^ (j + 1)))) :
     u ∈ η.localIntegralClosure l := by
   have hP := charPoly_monic (η := η) u
-  have hdeg := natDegree_charPoly (η := η) u
+  have hCoeff := natDegree_charPoly (η := η) u
   have key : ∀ j, j ≤ η.degree3 → aeval η.T ((η.charPoly u).coeff (η.degree3 - j)) ∈ η.localIntegralClosure l := by
     intro j
     induction j using Nat.strong_induction_on with
     | _ j ih =>
       intro hj
       rcases Nat.eq_zero_or_pos j with rfl | hj0
-      · rw [Nat.sub_zero, ← hdeg, hP.coeff_natDegree, map_one]
+      · rw [Nat.sub_zero, ← hCoeff, hP.coeff_natDegree, map_one]
         exact one_mem _
       obtain ⟨m, hm⟩ : j ∣ n.factorial := Nat.dvd_factorial hj0 (hj.trans hn)
       have hm0 : (m : F) ≠ 0 := Nat.cast_ne_zero.2 fun h0 => Nat.factorial_ne_zero n (by simp [hm, h0])
-      have hApply5 : (j : F) ≠ 0 := Nat.cast_ne_zero.2 hj0.ne'
+      have hjNeZero : (j : F) ≠ 0 := Nat.cast_ne_zero.2 hj0.ne'
       have h1 : C (m : F) * C ((n.factorial : F)⁻¹) * C (j : F) = 1 := by
         rw [← C_mul, ← C_mul, ← C_1, hm]
         congr 1
@@ -59,7 +59,7 @@ theorem mem_integral_closure_of_trace_integral {u : K} (hu : η.IsIntegralOverPa
   · have := key (η.degree3 - k) (Nat.sub_le _ _)
     rw [Nat.sub_sub_self hk] at this
     exact integral_coeffs_of_aeval_mem_order this
-  · rw [coeff_eq_zero_of_natDegree_lt (hdeg ▸ hk)]
+  · rw [coeff_eq_zero_of_natDegree_lt (hCoeff ▸ hk)]
     intro i
     simp
 

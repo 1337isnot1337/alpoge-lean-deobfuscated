@@ -39,9 +39,9 @@ theorem RationalEquationData.Valid2.exists_bounded_witt_pairing_element (h : P.V
   classical
   set N : WeightedBasisIndex s.σ.g → A[X][Y] := fun j => u.chartNumerator c (s.basis j) %ₘ u.equation2 c with hN
   have hE := hu.size_equation_le hG hs c
-  have hNBound2 : ∀ j, sumPartialDegrees (N j) ≤ G^[i + 20] b := fun j =>
+  have hRowDegreeN : ∀ j, sumPartialDegrees (N j) ≤ G^[i + 20] b := fun j =>
     aux_size_le_iterate_two hG ((trivialSize A).doubleCoverPoly.mod_by_monic_size_le hG (hu.size_coordinateNumerator_le hG hs c (s.basis j)) hE)
-  have hDiff2 : sumPartialDegrees (u.equation2 c) ≤ G^[i + 20] b := hG.up (aux_size_le_iterate_two hG hE) (by omega)
+  have hEquationDegreeBound : sumPartialDegrees (u.equation2 c) ≤ G^[i + 20] b := hG.up (aux_size_le_iterate_two hG hE) (by omega)
   have hnum : sumPartialDegrees P.num ≤ G^[i + 20] b := hG.up (aux_size_le_iterate_two hG hP.num) (by omega)
   have hden : sumPartialDegrees P.den ≤ G^[i + 20] b := hG.up (aux_size_le_iterate_two hG hP.den) (by omega)
   have hpc : sumPartialDegrees P.leftPoly3 ≤ G^[i + 20] b := hG.up (aux_size_le_iterate_two hG hP.leftPoly3) (by omega)
@@ -59,7 +59,7 @@ theorem RationalEquationData.Valid2.exists_bounded_witt_pairing_element (h : P.V
     have := (trivialSize A).doubleCoverPoly.twice_pow_le hG (hP.size_normalizedConstCoeff_le hG) (hG.up he (by omega))
     rw [trivialSize_poly_eq_natDegree] at this
     exact hG.up this (by omega)
-  have hBasicBound : 1 ≤ G^[i + 20] b := hG.one_le_bound3
+  have hOneLeIterate : 1 ≤ G^[i + 20] b := hG.one_le_bound3
   have hk : 14 * (G^[i + 20] b * (G^[i + 20] b + 1) ^ 2) + 1 ≤ G^[i + 50] b := by
     have h1 : G^[i + 20] b + 1 ≤ G^[i + 21] b := hG.add_one_le_iterate_succ le_rfl
     have h2 : (G^[i + 20] b + 1) ^ 2 ≤ G^[i + 22] b := by
@@ -70,7 +70,7 @@ theorem RationalEquationData.Valid2.exists_bounded_witt_pairing_element (h : P.V
     have h4 : 14 * (G^[i + 20] b * (G^[i + 20] b + 1) ^ 2) ≤ G^[i + 24] b :=
       hG.val_prod_le_add (i := i + 23) (hG.le_iterate_add_two_of_le_thousand2 (i := i + 21) (by norm_num)) h3
     exact hG.up (hG.add_one_le_iterate_succ h4) (by omega)
-  generalize G^[i + 20] b = d at hNBound2 hDiff2 hnum hden hpc hwc hn ha hpn hBasicBound hk
+  generalize G^[i + 20] b = d at hRowDegreeN hEquationDegreeBound hnum hden hpc hwc hn ha hpn hOneLeIterate hk
   refine ⟨14 * (d * (d + 1) ^ 2) + 1, hk, fun p _ j j' m hm => ?_⟩
   set Z := P.selectiveStack u c e with hZDef
   by_cases hNonzero : IsEmpty (WittPoint p A)
@@ -82,43 +82,43 @@ theorem RationalEquationData.Valid2.exists_bounded_witt_pairing_element (h : P.V
       bivariateCoeffSet P.leftPoly3 ∪ bivariateCoeffSet P.rightPoly3 ∪ coeffRange P.n ∪ coeffRange P.a ∪
         coeffRange (P.normalizedConstantCoeff ^ e) ∪ ⋃ i, bivariateCoeffSet (u.chartNumerator c (s.basis i) %ₘ u.equation2 c) → bivariateCoeffSet Q ⊆ Z :=
     fun hQ => hQ.trans (Set.subset_insert _ _)
-  have hOneLeZ : ∀ {q : A[X]}, coeffRange q ⊆ bivariateCoeffSet (u.equation2 c) ∪ bivariateCoeffSet P.num ∪ bivariateCoeffSet P.den ∪
+  have hCoeffSubset : ∀ {q : A[X]}, coeffRange q ⊆ bivariateCoeffSet (u.equation2 c) ∪ bivariateCoeffSet P.num ∪ bivariateCoeffSet P.den ∪
       bivariateCoeffSet P.leftPoly3 ∪ bivariateCoeffSet P.rightPoly3 ∪ coeffRange P.n ∪ coeffRange P.a ∪
         coeffRange (P.normalizedConstantCoeff ^ e) ∪ ⋃ i, bivariateCoeffSet (u.chartNumerator c (s.basis i) %ₘ u.equation2 c) → coeffRange q ⊆ Z :=
     fun hQ => hQ.trans (Set.subset_insert _ _)
-  have hZPos : ∀ a ∈ Z, residueEvaluation p a ∈ Φ.F d 0 := fun a ha => by
+  have hLiftMem : ∀ a ∈ Z, residueEvaluation p a ∈ Φ.F d 0 := fun a ha => by
     rw [hΦ, mem_wittEvaluationFiltration_iff]
     exact weighted_level_mono subset_rfl (by omega) (liftToZero_mem_evaluatedFiltration ha)
   have hZc : ∀ a ∈ Z, (firstCoeff.comp g) a ∈ Φ.F d 0 := fun a ha => by
     rw [RingHom.comp_apply, hg0]
-    exact hZPos a ha
-  have hZAux8 : ∀ a ∈ Z, g a ∈ (Φ.Estimates7 p).F d 0 := fun a ha => by
-    refine RingBifiltration.mem_wittFiltration_iff.2 ⟨by rw [hg0]; exact hZPos a ha, ?_⟩
+    exact hLiftMem a ha
+  have hgMem : ∀ a ∈ Z, g a ∈ (Φ.Estimates7 p).F d 0 := fun a ha => by
+    refine RingBifiltration.mem_wittFiltration_iff.2 ⟨by rw [hg0]; exact hLiftMem a ha, ?_⟩
     rw [hg1, show ((p : ℤ) * d) = ((p * d : ℕ) : ℤ) by push_cast; ring, hΦ, mem_wittEvaluationFiltration_iff]
     exact weighted_level_mono subset_rfl (by nlinarith) (firstWittCoeff_mem_evaluatedFiltration ha)
   set D := P.wittRemainderData u c e g with hDDef
-  have hGAux2 : D.G.Monic := (RectangleRepresentation.equation_monic u.core c).map _
+  have hGMonic : D.G.Monic := (RectangleRepresentation.equation_monic u.core c).map _
   have hm' : D.m.Monic := (h.chartCoeff2.monic3.pow e).map _
   have hD : D.isBoundedBivariate Φ d := by
-    refine ⟨bounded_bivariate_map_of_coeff_mem hZAux8 (hZ2 ?_) (by omega), bounded_bivariate_map_of_coeff_mem hZAux8 (hZ2 ?_) (by omega),
-      bounded_bivariate_map_of_coeff_mem hZAux8 (hZ2 ?_) (by omega), bounded_bivariate_const_of_coeff_mem hZc (hOneLeZ ?_) (by omega),
-      bounded_bivariate_const_of_coeff_mem hZc (hOneLeZ ?_) (by omega), bounded_bivariate_const_of_coeff_mem hZc (hOneLeZ ?_) (by omega),
+    refine ⟨bounded_bivariate_map_of_coeff_mem hgMem (hZ2 ?_) (by omega), bounded_bivariate_map_of_coeff_mem hgMem (hZ2 ?_) (by omega),
+      bounded_bivariate_map_of_coeff_mem hgMem (hZ2 ?_) (by omega), bounded_bivariate_const_of_coeff_mem hZc (hCoeffSubset ?_) (by omega),
+      bounded_bivariate_const_of_coeff_mem hZc (hCoeffSubset ?_) (by omega), bounded_bivariate_const_of_coeff_mem hZc (hCoeffSubset ?_) (by omega),
       bounded_bivariate_map_of_coeff_mem hZc (hZ2 ?_) (by omega)⟩ <;> intro a ha <;> simp only [Set.mem_union] <;> tauto
-  have hNAux : ∀ i, Φ.isBoundedBivariate d ((N i).map (mapRingHom (residueEvaluation p))) := fun i =>
-    bounded_bivariate_map_of_coeff_mem hZPos (hZ2 fun a ha => Set.mem_union_right _ (Set.mem_iUnion.2 ⟨i, ha⟩)) (hNBound2 i)
+  have hFamily : ∀ i, Φ.isBoundedBivariate d ((N i).map (mapRingHom (residueEvaluation p))) := fun i =>
+    bounded_bivariate_map_of_coeff_mem hLiftMem (hZ2 fun a ha => Set.mem_union_right _ (Set.mem_iUnion.2 ⟨i, ha⟩)) (hRowDegreeN i)
   have hPb : Φ.isBoundedBivariate d (P.leftPoly3.map (mapRingHom (residueEvaluation p))) :=
-    bounded_bivariate_map_of_coeff_mem hZPos (hZ2 fun a ha => by simp only [Set.mem_union]; tauto) (by omega)
+    bounded_bivariate_map_of_coeff_mem hLiftMem (hZ2 fun a ha => by simp only [Set.mem_union]; tauto) (by omega)
   set B := (P.basisPairingPolynomial u c j j' m (p + 1)).map (mapRingHom (residueEvaluation p)) with hBDef
   have hB : B ∈ (Φ.importedPlaneHeightTheorem d).F (m * (d * (d + 1) ^ 2) + d * (d + 1) ^ 2 + (p + 1) * (d * (d + 1) ^ 2)) 0 := by
-    have h1 := (Φ.importedPlaneHeightTheorem d).mul_mem ((Φ.importedPlaneHeightTheorem d).mul_mem ((Φ.importedPlaneHeightTheorem d).pow_mem_scaled_span (hNAux j).mem_bivariateFiltration m)
-      (hNAux j').mem_bivariateFiltration) ((Φ.importedPlaneHeightTheorem d).pow_mem_scaled_span hPb.mem_bivariateFiltration (p + 1))
+    have h1 := (Φ.importedPlaneHeightTheorem d).mul_mem ((Φ.importedPlaneHeightTheorem d).mul_mem ((Φ.importedPlaneHeightTheorem d).pow_mem_scaled_span (hFamily j).mem_bivariateFiltration m)
+      (hFamily j').mem_bivariateFiltration) ((Φ.importedPlaneHeightTheorem d).pow_mem_scaled_span hPb.mem_bivariateFiltration (p + 1))
     rw [hBDef, RationalEquationData.basisPairingPolynomial, Polynomial.map_mul, Polynomial.map_mul, Polynomial.map_pow,
       Polynomial.map_pow]
     exact (Φ.importedPlaneHeightTheorem d).mem_of_le3 h1 (le_of_eq (by push_cast; ring)) (by simp)
-  have hr := WittRemainderData.value_mem_filtration hD hGAux2 hm' hB (p + 1)
+  have hr := WittRemainderData.value_mem_filtration hD hGMonic hm' hB (p + 1)
   have hp2 := (Fact.out : p.Prime).two_le
-  have hDegAux3 : 4 ≤ j.1.1 := (Finset.mem_Icc.1 j.1.2).1
-  have hFourAux5 : 4 * m ≤ p + 1 := (Nat.mul_le_mul_right m hDegAux3).trans (by omega)
+  have hFourLeJ : 4 ≤ j.1.1 := (Finset.mem_Icc.1 j.1.2).1
+  have hMulLe : 4 * m ≤ p + 1 := (Nat.mul_le_mul_right m hFourLeJ).trans (by omega)
   have hmp : (m : ℤ) + p + 2 ≤ 4 * p := by omega
   have hD0 : (0 : ℤ) ≤ (d : ℤ) * ((d : ℤ) + 1) ^ 2 := by positivity
   have hr' : D.value2 B (p + 1) ∈ Φ.F ((14 * (d * (d + 1) ^ 2) * p : ℕ) : ℤ) 1 := by
@@ -134,12 +134,12 @@ theorem RationalEquationData.Valid2.exists_bounded_witt_pairing_element (h : P.V
     refine RingHom.ext fun a => ?_
     simp [homogeneousEvaluation, hg0, WittPoint.residueMap8, WittVector.constantCoeff_apply]
   have hgx : (mapLattice ev).comp g = x.truncatedRealization := hgt x
-  have hCoeff2 : D.mapLattice ev = P.wittRemainderData u c e x.truncatedRealization := by
+  have hMapDataEq : D.mapLattice ev = P.wittRemainderData u c e x.truncatedRealization := by
     simp only [hDDef, WittRemainderData.mapLattice, RationalEquationData.wittRemainderData, mapWittCoeffs, Polynomial.map_map, mapRingHom_comp, hgx, hz]
-  have hBEstimate : B.map (mapRingHom ev) = (P.basisPairingPolynomial u c j j' m (p + 1)).map (mapRingHom x.residueMap8) := by
+  have hMapBEq : B.map (mapRingHom ev) = (P.basisPairingPolynomial u c j j' m (p + 1)).map (mapRingHom x.residueMap8) := by
     rw [hBDef, Polynomial.map_map, mapRingHom_comp]
     rfl
   change _ = ev (D.value2 B (p + 1))
-  rw [WittRemainderData.map_value2 D hGAux2 hm' ev B (p + 1), hCoeff2, hBEstimate]
+  rw [WittRemainderData.map_value2 D hGMonic hm' ev B (p + 1), hMapDataEq, hMapBEq]
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

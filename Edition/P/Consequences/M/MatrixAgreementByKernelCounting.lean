@@ -20,7 +20,7 @@ private theorem card_mul_vec_kernel_le_of_ne_zero {p : ℕ} [Fact p.Prime]
     push Not at hc
     exact hA (Matrix.ext hc)
   obtain ⟨k, hkj⟩ : ∃ k : Fin 2, k ≠ j := ⟨j + 1, by fin_cases j <;> decide⟩
-  have hZeroTerm : ∀ u : Fin 2 → ZMod p, A.mulVec u = 0 → u k = 0 → u = 0 := by
+  have hKerTrivial : ∀ u : Fin 2 → ZMod p, A.mulVec u = 0 → u k = 0 → u = 0 := by
     intro u hu hk
     have hi := congrFun hu i
     simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Pi.zero_apply] at hi
@@ -31,7 +31,7 @@ private theorem card_mul_vec_kernel_le_of_ne_zero {p : ℕ} [Fact p.Prime]
         refine Finset.card_le_card_of_injOn (fun v => v k) (fun _ _ => Finset.mem_univ _) ?_
         intro v hWitness w hw hvw
         simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hWitness hw
-        have := hZeroTerm (v - w) (by rw [Matrix.mulVec_sub, hWitness, hw, sub_zero])
+        have := hKerTrivial (v - w) (by rw [Matrix.mulVec_sub, hWitness, hw, sub_zero])
           (by simp only [Pi.sub_apply]; exact sub_eq_zero.2 hvw)
         exact sub_eq_zero.1 this
     _ = p := by rw [Finset.card_univ, ZMod.card]

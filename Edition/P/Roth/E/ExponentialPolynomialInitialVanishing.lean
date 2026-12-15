@@ -58,11 +58,11 @@ private theorem self_difference_eq_zero_of_degree_zero (a : F) {P : F[X]}
 
 private theorem self_difference_nat_degree_lt (a : F) {P : F[X]} (hP : 0 < P.natDegree) :
     (weightedShiftDifference a a P).natDegree < P.natDegree := by
-  have hdeg : (P.comp (X + C 1)).natDegree = P.natDegree := by
+  have hShiftDegree : (P.comp (X + C 1)).natDegree = P.natDegree := by
     rw [natDegree_comp, natDegree_X_add_C, mul_one]
   have hR : P.comp (X + C 1) ≠ 0 := by
     intro h0
-    rw [h0, natDegree_zero] at hdeg
+    rw [h0, natDegree_zero] at hShiftDegree
     omega
   have hlt : (P.comp (X + C 1) - P).natDegree < P.natDegree := by
     by_cases h0 : P.comp (X + C 1) - P = 0
@@ -70,9 +70,9 @@ private theorem self_difference_nat_degree_lt (a : F) {P : F[X]} (hP : 0 < P.nat
       exact hP
     · refine natDegree_lt_natDegree h0 ?_
       have hd : (P.comp (X + C 1)).degree = P.degree := by
-        rw [degree_eq_natDegree hR, degree_eq_natDegree (ne_zero_of_natDegree_gt hP), hdeg]
+        rw [degree_eq_natDegree hR, degree_eq_natDegree (ne_zero_of_natDegree_gt hP), hShiftDegree]
       have hl : (P.comp (X + C 1)).leadingCoeff = P.leadingCoeff := by
-        rw [leadingCoeff, hdeg, shift_coeff_eq_leading_coeff]
+        rw [leadingCoeff, hShiftDegree, shift_coeff_eq_leading_coeff]
       exact hd ▸ degree_sub_lt_left hd hR hl
   have : weightedShiftDifference a a P = C a * (P.comp (X + C 1) - P) := by
     unfold weightedShiftDifference
@@ -82,7 +82,7 @@ private theorem self_difference_nat_degree_lt (a : F) {P : F[X]} (hP : 0 < P.nat
 
 private theorem nat_degree_zero_of_shift_invariant [CharZero F] {P : F[X]}
     (h : P.comp (X + C 1) = P) : P.natDegree = 0 := by
-  have hVal2 : ∀ k : ℕ, P.eval (k : F) = P.eval 0 := by
+  have hEvalConst : ∀ k : ℕ, P.eval (k : F) = P.eval 0 := by
     intro k
     induction k with
     | zero => simp
@@ -90,12 +90,12 @@ private theorem nat_degree_zero_of_shift_invariant [CharZero F] {P : F[X]}
       have hk := congrArg (eval (k : F)) h
       simp only [eval_comp, eval_add, eval_X, eval_C] at hk
       rw [Nat.cast_succ, hk, ih]
-  have hZeroTerm : P - C (P.eval 0) = 0 := by
+  have hSubConstZero : P - C (P.eval 0) = 0 := by
     refine eq_zero_of_infinite_isRoot _ ((Set.infinite_range_of_injective
       (Nat.cast_injective (R := F))).mono ?_)
     rintro x ⟨k, rfl⟩
-    simp [hVal2 k]
-  rw [sub_eq_zero.mp hZeroTerm, natDegree_C]
+    simp [hEvalConst k]
+  rw [sub_eq_zero.mp hSubConstZero, natDegree_C]
 
 private theorem exp_poly_initial_vanishing_induction [CharZero F] (N : ℕ) :
     ∀ (n : ℕ) (α : Fin n → F) (P : Fin n → F[X]),
@@ -108,16 +108,16 @@ private theorem exp_poly_initial_vanishing_induction [CharZero F] (N : ℕ) :
       (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
     omega
   | succ N ih =>
-    intro n α P hα hα0 hsum hEvalZero
+    intro n α P hα hα0 hsum hTermZero4
     rcases n with _ | m
     · exact fun i => i.elim0
     set a := α (Fin.last m) with ha
     set Q : Fin (m + 1) → F[X] := fun i => weightedShiftDifference (α i) a (P i) with hQDef
     have hVanishBelow : ∀ k < N, exponentialPolynomialValue α Q k = 0 := by
       intro k hk
-      rw [hQDef, exp_poly_sum_weighted_difference, hEvalZero (k + 1) (by omega), hEvalZero k (by omega), mul_zero,
+      rw [hQDef, exp_poly_sum_weighted_difference, hTermZero4 (k + 1) (by omega), hTermZero4 k (by omega), mul_zero,
         sub_zero]
-    have hNonzero : ∀ i : Fin m, Q (Fin.castSucc i) = 0 → P (Fin.castSucc i) = 0 := by
+    have hZeroImp : ∀ i : Fin m, Q (Fin.castSucc i) = 0 → P (Fin.castSucc i) = 0 := by
       intro i hi
       refine eq_zero_of_distinct_base_difference (fun h => ?_) hi
       exact (Fin.castSucc_lt_last i).ne (hα h)
@@ -129,14 +129,14 @@ private theorem exp_poly_initial_vanishing_induction [CharZero F] (N : ℕ) :
             ∑ i : Fin m, ((P (Fin.castSucc i)).natDegree + 1) :=
           Finset.sum_le_sum fun i _ => Nat.add_le_add_right (weighted_difference_nat_degree_le _ _ _) 1
         omega
-      have hEvalVanish : ∀ k < N, exponentialPolynomialValue (α ∘ Fin.castSucc) (Q ∘ Fin.castSucc) k = 0 := by
+      have hInitZero : ∀ k < N, exponentialPolynomialValue (α ∘ Fin.castSucc) (Q ∘ Fin.castSucc) k = 0 := by
         intro k hk
         rw [← hVanishBelow k hk]
         simp only [exponentialPolynomialValue, Function.comp_apply]
         rw [Fin.sum_univ_castSucc (n := m), hQLastZero, eval_zero, zero_mul, add_zero]
       have hcs : ∀ i : Fin m, P (Fin.castSucc i) = 0 := fun i =>
-        hNonzero i (ih m _ _ (hα.comp (Fin.castSucc_injective m)) (fun i => hα0 _) hsum' hEvalVanish i)
-      have h0 := hEvalZero 0 (Nat.succ_pos N)
+        hZeroImp i (ih m _ _ (hα.comp (Fin.castSucc_injective m)) (fun i => hα0 _) hsum' hInitZero i)
+      have h0 := hTermZero4 0 (Nat.succ_pos N)
       simp only [exponentialPolynomialValue] at h0
       rw [Fin.sum_univ_castSucc] at h0
       simp only [hcs, eval_zero, Finset.sum_const_zero, zero_add, pow_zero,
@@ -148,7 +148,7 @@ private theorem exp_poly_initial_vanishing_induction [CharZero F] (N : ℕ) :
       | last => exact hlast
       | cast i => exact hcs i
     · exfalso
-      have hSumQ : ∑ i, ((Q i).natDegree + 1) ≤ N := by
+      have hDegSumLe : ∑ i, ((Q i).natDegree + 1) ≤ N := by
         rw [Fin.sum_univ_castSucc]
         have h1 : ∑ i : Fin m, ((Q (Fin.castSucc i)).natDegree + 1) ≤
             ∑ i : Fin m, ((P (Fin.castSucc i)).natDegree + 1) :=
@@ -156,10 +156,10 @@ private theorem exp_poly_initial_vanishing_induction [CharZero F] (N : ℕ) :
         have h2 : (Q (Fin.last m)).natDegree < (P (Fin.last m)).natDegree :=
           self_difference_nat_degree_lt a (Nat.pos_of_ne_zero hd)
         omega
-      have hQNonneg := ih (m + 1) α Q hα hα0 hSumQ hVanishBelow (Fin.last m)
+      have hIhLast := ih (m + 1) α Q hα hα0 hDegSumLe hVanishBelow (Fin.last m)
       have hfix : (P (Fin.last m)).comp (X + C 1) = P (Fin.last m) := by
         have : C a * ((P (Fin.last m)).comp (X + C 1) - P (Fin.last m)) = 0 := by
-          rw [← hQNonneg, hQDef]
+          rw [← hIhLast, hQDef]
           simp only [weightedShiftDifference]
           ring
         rcases mul_eq_zero.mp this with h1 | h1
@@ -168,7 +168,7 @@ private theorem exp_poly_initial_vanishing_induction [CharZero F] (N : ℕ) :
       exact hd (nat_degree_zero_of_shift_invariant hfix)
 
 theorem exp_poly_initial_vanishing : ExpPolySumUniquenessSpec := by
-  intro F _ _ N n α P hα hα0 hsum hEvalZero
-  exact exp_poly_initial_vanishing_induction N n α P hα hα0 hsum hEvalZero
+  intro F _ _ N n α P hα hα0 hsum hTermZero4
+  exact exp_poly_initial_vanishing_induction N n α P hα hα0 hsum hTermZero4
 
 end ArithmeticCore.Roth2.Subspace2

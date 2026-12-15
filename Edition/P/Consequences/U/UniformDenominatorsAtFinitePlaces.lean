@@ -40,17 +40,17 @@ theorem sum_neg_log_finite_place_nat_cast_le2 {F : Type} [Field F] [NumberField 
   have hT : ∑ w ∈ T, -Real.log (w (R : F)) ≤ ∑ w ∈ U, -Real.log (w (R : F)) :=
     Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_right fun w _ _ =>
       neg_nonneg.mpr (Real.log_nonpos (hpos w).le (finite_place_nat_cast_le_one6 w R))
-  have hProdBound : ∏ᶠ w : FinitePlace F, w (R : F) = ∏ w ∈ U, w (R : F) :=
+  have hFinprodEq : ∏ᶠ w : FinitePlace F, w (R : F) = ∏ w ∈ U, w (R : F) :=
     finprod_eq_prod_of_mulSupport_subset _ fun w hw => Finset.mem_union_left _ (hfin.mem_toFinset.mpr hw)
   have hnorm : ∏ w ∈ U, w (R : F) = ((R : ℝ) ^ finrank ℚ F)⁻¹ := by
-    rw [← hProdBound, FinitePlace.prod_eq_inv_abs_norm hx]
+    rw [← hFinprodEq, FinitePlace.prod_eq_inv_abs_norm hx]
     have : (R : F) = algebraMap ℚ F (R : ℚ) := by simp
     rw [this, Algebra.norm_algebraMap]
     push_cast
     rw [abs_of_nonneg (by positivity)]
-  have hlog : ∑ w ∈ U, -Real.log (w (R : F)) = finrank ℚ F * Real.log R := by
+  have hLogSum : ∑ w ∈ U, -Real.log (w (R : F)) = finrank ℚ F * Real.log R := by
     rw [Finset.sum_neg_distrib, ← Real.log_prod fun w _ => (hpos w).ne', hnorm, Real.log_inv, neg_neg,
       Real.log_pow]
-  exact hT.trans hlog.le
+  exact hT.trans hLogSum.le
 
 end ArithmeticResults.LogCotangent2.LocalCodimensionTwoReduction

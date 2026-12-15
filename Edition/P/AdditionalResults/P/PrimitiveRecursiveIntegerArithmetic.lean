@@ -5,7 +5,7 @@ greatest common divisors, bounded integer lists and finite tuple operations.
 
 import Mathlib
 
-namespace AbelianVarietyArithmetic.pairConsistencyIndicator
+namespace AbelianVarietyArithmetic.ThetaCompatible
 
 open Encodable
 variable {α : Type*} [Primcodable α]
@@ -132,4 +132,4 @@ theorem prepend {β : Type*} [Primcodable β] {n : ℕ} {f : α → β} {g : α 
   · simpa using hf
   · simpa using coordinate4 hg i
 
-end AbelianVarietyArithmetic.pairConsistencyIndicator
+end AbelianVarietyArithmetic.ThetaCompatible

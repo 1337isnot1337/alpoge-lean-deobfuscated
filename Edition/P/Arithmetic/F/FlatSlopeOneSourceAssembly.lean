@@ -33,18 +33,18 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   second := elimination_step
   values := binary_values_reduction
   formula := binary_formula_reduction
-  laurent_embedding := evaluation_of_perturbation_weights
+  lift24 := evaluation_of_perturbation_weights
   base := base_pair_reduction
   finite := finite_place_triple_reduction
   infinite := infinite_place_triple_reduction
-  sums2 := number_field_order_height_formulas
+  chart7 := number_field_order_height_formulas
   cover := period_cover_reduction
   slope := slope_one_reduction
 
-theorem source_slope_one_of_criterion (prime_selection_bound_holds : UniformProjectiveBound) (h : ExplicitAbcInputs) (hIndependent2 : ExplicitAbc.CongruencesFromIdealApproximation) :
+theorem source_slope_one_of_criterion (hInput61 : UniformProjectiveBound) (h : ExplicitAbcInputs) (hCongruences : ExplicitAbc.CongruencesFromIdealApproximation) :
     sourceSlopeOneExplicit :=
-  explicit_slope_one_of_growth_bounds auxiliary_growth_le_two_pow (slope_one_abc_of_inputs h slope_one_ingredients hIndependent2 fractional_ideal_approximation small_ideal_element_of_approximation principal_ideal_approximation
+  explicit_slope_one_of_growth_bounds auxiliary_growth_le_two_pow (slope_one_abc_of_inputs h slope_one_ingredients hCongruences fractional_ideal_approximation small_ideal_element_of_approximation principal_ideal_approximation
     (Gadget.LocalCertificateExistence.auxiliary_polynomial_family_exists 3) (fun n hn => le_trans (by omega) (Nat.le_mul_of_pos_right (12000 * n)
-      (pow_pos (by unfold E.PrimeLifting.levelParameter2; omega) 2))) prime_selection_bound_holds)
+      (pow_pos (by unfold E.PrimeLifting.levelParameter2; omega) 2))) hInput61)
 
 end ArithmeticCore.Flat.One

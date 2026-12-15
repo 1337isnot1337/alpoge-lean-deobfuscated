@@ -28,33 +28,33 @@ theorem card_periodic_inter_coprime_mul {a b : ℕ} (h : a.Coprime b) (P R : ℕ
     (fun p => (Nat.chineseRemainder h p.1 p.2 : ℕ)) ?_ ?_ ?_ ?_
   · intro x hx
     simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hx
-    obtain ⟨hValLtOne8, hPx, hRescale⟩ := hx
-    have ha : 0 < a := Nat.pos_of_ne_zero (by rintro rfl; simp at hValLtOne8)
-    have hb : 0 < b := Nat.pos_of_ne_zero (by rintro rfl; simp at hValLtOne8)
+    obtain ⟨haSpec, hPx, hxSpec⟩ := hx
+    have ha : 0 < a := Nat.pos_of_ne_zero (by rintro rfl; simp at haSpec)
+    have hb : 0 < b := Nat.pos_of_ne_zero (by rintro rfl; simp at haSpec)
     simp only [Finset.coe_product, Finset.coe_filter, Finset.mem_range, Set.mem_prod, Set.mem_ofPred_eq]
-    exact ⟨⟨Nat.mod_lt _ ha, (hP x).mp hPx⟩, ⟨Nat.mod_lt _ hb, (hR x).mp hRescale⟩⟩
+    exact ⟨⟨Nat.mod_lt _ ha, (hP x).mp hPx⟩, ⟨Nat.mod_lt _ hb, (hR x).mp hxSpec⟩⟩
   · intro p hp
     simp only [Finset.coe_product, Finset.coe_filter, Finset.mem_range, Set.mem_prod,
       Set.mem_ofPred_eq] at hp
-    obtain ⟨⟨hOneLt3, h1⟩, ⟨hTwoLt, h2⟩⟩ := hp
-    have ha : a ≠ 0 := by rintro rfl; simp at hOneLt3
-    have hb : b ≠ 0 := by rintro rfl; simp at hTwoLt
+    obtain ⟨⟨hADvd, h1⟩, ⟨hBDvd, h2⟩⟩ := hp
+    have ha : a ≠ 0 := by rintro rfl; simp at hADvd
+    have hb : b ≠ 0 := by rintro rfl; simp at hBDvd
     have hc := (Nat.chineseRemainder h p.1 p.2).2
     simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq]
     refine ⟨Nat.chineseRemainder_lt_mul h p.1 p.2 ha hb, (hP _).mpr ?_, (hR _).mpr ?_⟩
-    · rw [hc.1, Nat.mod_eq_of_lt hOneLt3]
+    · rw [hc.1, Nat.mod_eq_of_lt hADvd]
       exact h1
-    · rw [hc.2, Nat.mod_eq_of_lt hTwoLt]
+    · rw [hc.2, Nat.mod_eq_of_lt hBDvd]
       exact h2
   · intro x hx
     simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hx
     have hc := (Nat.chineseRemainder h (x % a) (x % b)).2
-    have hCongr3 : (Nat.chineseRemainder h (x % a) (x % b) : ℕ) ≡ x [MOD a * b] :=
+    have hCRT : (Nat.chineseRemainder h (x % a) (x % b) : ℕ) ≡ x [MOD a * b] :=
       (Nat.modEq_and_modEq_iff_modEq_mul h).mp
         ⟨hc.1.trans (Nat.mod_modEq x a), hc.2.trans (Nat.mod_modEq x b)⟩
     have ha : a ≠ 0 := by rintro rfl; simp at hx
     have hb : b ≠ 0 := by rintro rfl; simp at hx
-    exact hCongr3.eq_of_lt_of_lt (Nat.chineseRemainder_lt_mul h _ _ ha hb) hx.1
+    exact hCRT.eq_of_lt_of_lt (Nat.chineseRemainder_lt_mul h _ _ ha hb) hx.1
   · intro p hp
     simp only [Finset.coe_product, Finset.coe_filter, Finset.mem_range, Set.mem_prod,
       Set.mem_ofPred_eq] at hp
@@ -101,10 +101,10 @@ theorem card_good_residues_succ_of_prime (f : ℤ[X]) {z : ℕ} (hp : (z + 1).Pr
     rw [Nat.coprime_mul_iff_right, Nat.coprime_pow_right_iff two_pos, hl, Finset.range_add_one (n := z + 1),
       Finset.forall_mem_insert]
     constructor
-    · rintro ⟨⟨hQx, hLogX⟩, hlast, hRest⟩
-      exact ⟨⟨hQx, hRest⟩, hLogX, hlast hp⟩
-    · rintro ⟨⟨hQx, hRest⟩, hLogX, hlast⟩
-      exact ⟨⟨hQx, hLogX⟩, fun _ => hlast, hRest⟩
+    · rintro ⟨⟨hQx, hLeft23⟩, hlast, hRight22⟩
+      exact ⟨⟨hQx, hRight22⟩, hLeft23, hlast hp⟩
+    · rintro ⟨⟨hQx, hRight22⟩, hLeft23, hlast⟩
+      exact ⟨⟨hQx, hLeft23⟩, fun _ => hlast, hRight22⟩
   · intro x
     refine and_congr (coprime_mod_iff x _).symm (forall₂_congr fun l' hl' => imp_congr_right fun hPremise4 => ?_)
     refine not_congr (sq_dvd_eval_iff_mod_of_sq_dvd f ?_ x)

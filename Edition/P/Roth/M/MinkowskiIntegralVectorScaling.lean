@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField NumberField.mixedEmbedding
 
-namespace MinkowskiScaling
+namespace Discriminant3
 
 variable {K : Type} [Field K] [NumberField K]
 
@@ -342,22 +342,22 @@ theorem exists_integral_scaling_with_height_bound {n : ℕ} (x : Fin n → K) (h
   refine ⟨t, htBound, hint, fun w => ?_, by rw [hHeightEq]; exact mul_pos hG hPPos⟩
   exact (hSlotAdd w).le.trans (Real.rpow_le_rpow hXPos.le hXLe (by positivity))
 
-end MinkowskiScaling
+end Discriminant3
 
 theorem integral_vector_scaling_bound : IntegralVectorScalingBound integralPointScalingConstant := by
   intro n d K _ _ hd x hx
   subst hd
-  obtain ⟨μ, hμ0, hint, hw, hR⟩ := MinkowskiScaling.exists_integral_scaling_with_height_bound x hx
+  obtain ⟨μ, hμ0, hint, hw, hR⟩ := Discriminant3.exists_integral_scaling_with_height_bound x hx
   set s : ℝ := 1 + Real.log |(discr K : ℝ)| with hs
-  set κ := MinkowskiScaling.scalingConstant K with hKappa4
-  have hKappaPos : 0 < κ := MinkowskiScaling.scaling_constant_pos
-  have hD1 := MinkowskiScaling.one_le_abs_discr (K := K)
+  set κ := Discriminant3.scalingConstant K with hKappa4
+  have hKappaPos : 0 < κ := Discriminant3.scaling_constant_pos
+  have hD1 := Discriminant3.one_le_abs_discr (K := K)
   have hs0 : 0 ≤ s := by
     have := Real.log_nonneg hD1
     rw [hs]
     linarith
   have hKappaLe : κ ≤ Real.exp (((Module.finrank ℚ K : ℝ) + 1) * s) :=
-    MinkowskiScaling.scaling_constant_le_exp_discr
+    Discriminant3.scaling_constant_le_exp_discr
   have hC : ((integralPointScalingConstant (Module.finrank ℚ K) : ℕ) : ℝ) * s =
       ((Module.finrank ℚ K : ℝ) + 1) * s + ((Module.finrank ℚ K : ℝ) + 1) * s := by
     simp only [integralPointScalingConstant]
@@ -370,7 +370,7 @@ theorem integral_vector_scaling_bound : IntegralVectorScalingBound integralPoint
     Real.one_le_exp (mul_nonneg (Nat.cast_nonneg _) hs0)
   have hOneLeDeg : (1 : ℝ) ≤ (Module.finrank ℚ K : ℝ) := Nat.one_le_cast.mpr Module.finrank_pos
   refine ⟨μ, hμ0, hint, fun w => ?_, ?_⟩
-  · rw [MinkowskiScaling.infinite_norm_smul2, Real.exp_add]
+  · rw [Discriminant3.infinite_norm_smul2, Real.exp_add]
     have hHeightRpow : relativeMultiplicativeHeight x ^ ((Module.finrank ℚ K : ℝ)⁻¹) = Real.exp (absoluteLogProjectiveHeight x) := by
       rw [Real.rpow_def_of_pos hR]
       unfold absoluteLogProjectiveHeight
@@ -391,15 +391,15 @@ theorem integral_vector_scaling_bound : IntegralVectorScalingBound integralPoint
           mul_le_mul (le_of_eq hHeightRpow) hKappaRpowLe (by positivity) (Real.exp_pos _).le
   · have hfin : ∏ᶠ v : FinitePlace K, finiteNorm2 v (μ • x) =
         (∏ᶠ v : FinitePlace K, v μ) * ∏ᶠ v : FinitePlace K, finiteNorm2 v x := by
-      simp_rw [MinkowskiScaling.finite_norm_smul2]
+      simp_rw [Discriminant3.finite_norm_smul2]
       exact finprod_mul_distrib (f := fun v : FinitePlace K => v μ)
         (g := fun v : FinitePlace K => finiteNorm2 v x) (FinitePlace.hasFiniteMulSupport hμ0)
-        (MinkowskiScaling.finite_norm_has_finite_mul_support x hx)
+        (Discriminant3.finite_norm_has_finite_mul_support x hx)
     have hpf := prod_abs_eq_one hμ0
     have hInfProdPos : 0 < ∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult :=
-      Finset.prod_pos fun w _ => pow_pos (MinkowskiScaling.infinite_norm_pos3 w x hx) _
+      Finset.prod_pos fun w _ => pow_pos (Discriminant3.infinite_norm_pos3 w x hx) _
     have hP0 : 0 ≤ ∏ᶠ v : FinitePlace K, finiteNorm2 v x :=
-      finprod_nonneg fun v => MinkowskiScaling.finite_norm_nonneg v x
+      finprod_nonneg fun v => Discriminant3.finite_norm_nonneg v x
     have hFinProdNonneg : 0 ≤ ∏ᶠ v : FinitePlace K, v μ := finprod_nonneg fun v => apply_nonneg v μ
     have hHeightSplit : relativeMultiplicativeHeight x = (∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult) *
         ∏ᶠ v : FinitePlace K, finiteNorm2 v x := rfl
@@ -412,9 +412,9 @@ theorem integral_vector_scaling_bound : IntegralVectorScalingBound integralPoint
         _ ≤ ∏ w : InfinitePlace K, ((κ ^ 2 * relativeMultiplicativeHeight x) ^ ((Module.finrank ℚ K : ℝ)⁻¹)) ^ w.mult :=
             Finset.prod_le_prod₀
               (fun w _ => pow_nonneg (mul_nonneg (apply_nonneg _ _)
-                (MinkowskiScaling.infinite_norm_pos3 w x hx).le) _)
+                (Discriminant3.infinite_norm_pos3 w x hx).le) _)
               (fun w _ => pow_le_pow_left₀ (mul_nonneg (apply_nonneg _ _)
-                (MinkowskiScaling.infinite_norm_pos3 w x hx).le) (hw w) _)
+                (Discriminant3.infinite_norm_pos3 w x hx).le) (hw w) _)
         _ = κ ^ 2 * relativeMultiplicativeHeight x := by
             rw [Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq,
               Real.rpow_inv_natCast_pow (mul_pos (pow_pos hKappaPos 2) hR).le Module.finrank_pos.ne']

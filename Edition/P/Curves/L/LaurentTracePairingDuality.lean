@@ -80,14 +80,14 @@ lemma residue_functional_zpow {t : K} (ht : Transcendental k t) (n : ℤ) :
 
 lemma residue_zpow_mul_aeval {t : K} (ht : Transcendental k t) (n : ℤ) (q : k[X]) :
     residueFunctional t ht (t ^ n * aeval t q) = if n + 1 ≤ 0 then q.coeff (-1 - n).toNat else 0 := by
-  have hPos12 := transcendental_ne_zero2 ht
+  have htNeZero9 := transcendental_ne_zero2 ht
   induction q using Polynomial.induction_on' with
   | add p q hp hq =>
     rw [map_add, mul_add, map_add, hp, hq, coeff_add]
     split_ifs <;> simp
   | monomial i a =>
     rw [aeval_monomial, show t ^ n * (algebraMap k K a * t ^ i) = a • t ^ (n + i) by
-      rw [zpow_add₀ hPos12, zpow_natCast, Algebra.smul_def]; ring, map_smul, residue_functional_zpow, coeff_monomial]
+      rw [zpow_add₀ htNeZero9, zpow_natCast, Algebra.smul_def]; ring, map_smul, residue_functional_zpow, coeff_monomial]
     by_cases h1 : n + i = -1
     · have h2 : n + 1 ≤ 0 := by omega
       have h3 : i = (-1 - n).toNat := by omega
@@ -109,7 +109,7 @@ lemma residue_aeval_eq_zero {t : K} (ht : Transcendental k t) (q : k[X]) : resid
 
 lemma residue_inv_sq_mul_aeval_inv {t : K} (ht : Transcendental k t) (q : k[X]) :
     residueFunctional t ht (t⁻¹ ^ 2 * aeval t⁻¹ q) = 0 := by
-  have hPos12 := transcendental_ne_zero2 ht
+  have htNeZero9 := transcendental_ne_zero2 ht
   induction q using Polynomial.induction_on' with
   | add p q hp hq => rw [map_add, mul_add, map_add, hp, hq, add_zero]
   | monomial i a =>
@@ -176,7 +176,7 @@ lemma pair_eq_zero_on_closure_sum {t : K} (ht : Transcendental k t) {s : K} (h0 
     (h1 : TraceIntegral k t⁻¹ (t ^ 2 * s)) {f : K}
     (hf : f ∈ (integralClosureAdjoin k t).toSubmodule ⊔ (integralClosureAdjoin k t⁻¹).toSubmodule) : pair2 t ht s f = 0 := by
   obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.1 hf
-  have hPos12 := transcendental_ne_zero2 ht
+  have htNeZero9 := transcendental_ne_zero2 ht
   rw [map_add, pair_eq_trace_expression, pair_eq_trace_expression]
   have hy' := h0 y hy
   rw [Algebra.adjoin_singleton_eq_range_aeval] at hy'
@@ -211,7 +211,7 @@ lemma dual_map_apply_quotient_mk (t : K) (ht : Transcendental k t) (N : Submodul
 lemma dual_map_injective {t : K} (ht : Transcendental k t) [FiniteDimensional k⟮t⟯ K]
     [Algebra.IsSeparable k⟮t⟯ K]
     (hM : ∀ f, f ∈ integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹ ↔ ∃ n : ℕ, t ^ n * f ∈ integralClosureAdjoin k t)
-    (hEvalFamily : ∀ f : K, ∃ c ∈ Algebra.adjoin k {t}, c ≠ 0 ∧
+    (hIntegralMul2 : ∀ f : K, ∃ c ∈ Algebra.adjoin k {t}, c ≠ 0 ∧
       IsIntegral (Algebra.adjoin k {t}) (c * f))
     (N : Submodule k K) (hN : ∀ s ∈ N, TraceIntegral k t s ∧ TraceIntegral k t⁻¹ (t ^ 2 * s)) :
     Function.Injective (Φ t ht N hN) := by
@@ -228,17 +228,17 @@ lemma dual_map_injective {t : K} (ht : Transcendental k t) [FiniteDimensional k�
     obtain ⟨q, hq⟩ := hd
     change aeval t q = _ at hq
     rw [parameter_trace_apply, ← hq]
-    have hqPos2 : q = 0 := by
+    have hQZero : q = 0 := by
       ext j
       rw [coeff_zero, ← residue_inv_pow_mul_aeval ht j q, hq, ← parameter_trace_apply, ← parameter_trace_mul_left (inv_pow_mem_adjoin_simple t _),
         show t⁻¹ ^ (j + 1) * (s.1 * b) = s.1 * (t⁻¹ ^ (j + 1) * b) by ring]
       refine h1 _ ((hM _).2 ⟨j + 1, ?_⟩)
       rwa [← mul_assoc, ← mul_pow, mul_inv_cancel₀ (transcendental_ne_zero2 ht), one_pow, one_mul]
-    rw [hqPos2, map_zero]
+    rw [hQZero, map_zero]
   have h3 : ∀ z, parameterTrace (k := k) t (s.1 * z) = 0 := by
     intro z
-    obtain ⟨c, hMemA, hc0, hci⟩ := hEvalFamily z
-    have hcF : c ∈ k⟮t⟯ := algebra_adjoin_le_adjoin k {t} hMemA
+    obtain ⟨c, hcAdjoin, hc0, hci⟩ := hIntegralMul2 z
+    have hcF : c ∈ k⟮t⟯ := algebra_adjoin_le_adjoin k {t} hcAdjoin
     have := h2 (c * z) hci
     rw [show s.1 * (c * z) = c * (s.1 * z) by ring, parameter_trace_mul_left hcF] at this
     exact (mul_eq_zero.1 this).resolve_left hc0
@@ -286,19 +286,19 @@ lemma Good.algebra_map_mul {t : K} {Λ : K →ₗ[k] k} (hG : Good t Λ) {b : K}
   rw [coeff_C_mul, hG.coeff (mul_mem (Subalgebra.algebraMap_mem _ a) hb), hG.coeff hb,
     mul_left_comm, ← Algebra.smul_def, map_smul, smul_eq_mul]
 
-lemma Good.phi_mul_parameter {t : K} {Λ : K →ₗ[k] k} (hG : Good t Λ) (hPos12 : t ≠ 0) {b : K}
+lemma Good.phi_mul_parameter {t : K} {Λ : K →ₗ[k] k} (hG : Good t Λ) (htNeZero9 : t ≠ 0) {b : K}
     (hb : b ∈ integralClosureAdjoin k t) : φ t Λ (t * b) = Polynomial.X * φ t Λ b := by
   ext j
   rw [hG.coeff (mul_mem (parameter_mem_closure t) hb)]
   cases j with
   | zero =>
-    rw [coeff_X_mul_zero, zero_add, pow_one, ← mul_assoc, inv_mul_cancel₀ hPos12, one_mul]
+    rw [coeff_X_mul_zero, zero_add, pow_one, ← mul_assoc, inv_mul_cancel₀ htNeZero9, one_mul]
     exact hG.1 b hb
   | succ j =>
-    rw [coeff_X_mul, hG.coeff hb, pow_succ, mul_assoc, ← mul_assoc t⁻¹, inv_mul_cancel₀ hPos12,
+    rw [coeff_X_mul, hG.coeff hb, pow_succ, mul_assoc, ← mul_assoc t⁻¹, inv_mul_cancel₀ htNeZero9,
       one_mul]
 
-lemma Good.aeval_mul3 {t : K} {Λ : K →ₗ[k] k} (hG : Good t Λ) (hPos12 : t ≠ 0) {b : K}
+lemma Good.aeval_mul3 {t : K} {Λ : K →ₗ[k] k} (hG : Good t Λ) (htNeZero9 : t ≠ 0) {b : K}
     (hb : b ∈ integralClosureAdjoin k t) (q : k[X]) : φ t Λ (aeval t q * b) = q * φ t Λ b := by
   refine Polynomial.induction_on q ?_ ?_ ?_
   · intro a
@@ -310,7 +310,7 @@ lemma Good.aeval_mul3 {t : K} {Λ : K →ₗ[k] k} (hG : Good t Λ) (hPos12 : t 
     rw [show Polynomial.aeval t (Polynomial.C a * Polynomial.X ^ (n + 1)) * b =
         t * (Polynomial.aeval t (Polynomial.C a * Polynomial.X ^ n) * b) by
           simp only [map_mul, aeval_C, aeval_X, map_pow]; ring,
-      hG.phi_mul_parameter hPos12 (mul_mem (aeval_mem_closure t _) hb), ih]
+      hG.phi_mul_parameter htNeZero9 (mul_mem (aeval_mem_closure t _) hb), ih]
     ring
 
 lemma Good.phi_sum {t : K} {Λ : K →ₗ[k] k} (hG : Good t Λ) {ι : Type} (S : Finset ι) (f : ι → K)
@@ -340,9 +340,9 @@ lemma exists_common_polynomial_denominator {t : K} {ι : Type} (S : Finset ι) (
   classical
   refine Finset.induction_on S ⟨1, one_ne_zero, by simp⟩ ?_
   intro a S ha ih
-  obtain ⟨d, hdNonneg, hd⟩ := ih
-  obtain ⟨d', r', hDNonneg4, hd'⟩ := exists_polynomial_denominator (y a)
-  refine ⟨d * d', mul_ne_zero hdNonneg hDNonneg4, fun i hi => ?_⟩
+  obtain ⟨d, hdProp2, hd⟩ := ih
+  obtain ⟨d', r', hDNeZero, hd'⟩ := exists_polynomial_denominator (y a)
+  refine ⟨d * d', mul_ne_zero hdProp2 hDNeZero, fun i hi => ?_⟩
   rcases Finset.mem_insert.1 hi with rfl | hi
   · exact ⟨d * r', by rw [map_mul, map_mul, mul_assoc, hd']⟩
   · obtain ⟨r, hr⟩ := hd i hi
@@ -350,21 +350,21 @@ lemma exists_common_polynomial_denominator {t : K} {ι : Type} (S : Finset ι) (
 
 lemma exists_trace_representative {t : K} (ht : Transcendental k t) [FiniteDimensional k⟮t⟯ K]
     [Algebra.IsSeparable k⟮t⟯ K]
-    (hEvalFamily : ∀ f : K, ∃ c ∈ Algebra.adjoin k {t}, c ≠ 0 ∧
+    (hIntegralMul2 : ∀ f : K, ∃ c ∈ Algebra.adjoin k {t}, c ≠ 0 ∧
       IsIntegral (Algebra.adjoin k {t}) (c * f))
     {Λ : K →ₗ[k] k} (hG : Good t Λ) :
     ∃ s : K, ∀ b ∈ integralClosureAdjoin k t, parameterTrace (k := k) t (s * b) = Polynomial.aeval t (φ t Λ b) := by
-  have hPos12 := transcendental_ne_zero2 ht
+  have htNeZero9 := transcendental_ne_zero2 ht
   let v := Module.finBasis k⟮t⟯ K
-  choose c hMemA hc0 hIAux using fun i => hEvalFamily (v i)
-  have hcF : ∀ i, c i ∈ k⟮t⟯ := fun i => algebra_adjoin_le_adjoin k {t} (hMemA i)
+  choose c hcAdjoin hc0 hIntegral96 using fun i => hIntegralMul2 (v i)
+  have hcF : ∀ i, c i ∈ k⟮t⟯ := fun i => algebra_adjoin_le_adjoin k {t} (hcAdjoin i)
   let w : _ → k⟮t⟯ := fun i => ⟨c i, hcF i⟩
   have hw : ∀ i, IsUnit (w i) :=
     fun i => isUnit_iff_ne_zero.2 (fun h => hc0 i (congrArg Subtype.val h))
   let e := v.isUnitSMul hw
   have he : ∀ i, (e i : K) = c i * v i := fun i => by
     simp only [e, Module.Basis.isUnitSMul_apply, Algebra.smul_def]; rfl
-  have heB : ∀ i, e i ∈ integralClosureAdjoin k t := fun i => by rw [he]; exact hIAux i
+  have heB : ∀ i, e i ∈ integralClosureAdjoin k t := fun i => by rw [he]; exact hIntegral96 i
   let g : k[X] →ₐ[k] k⟮t⟯ := Polynomial.aeval (AdjoinSimple.gen k t)
   have hg : ∀ q, ((g q : k⟮t⟯) : K) = Polynomial.aeval t q :=
     fun q => by simp [g]
@@ -374,11 +374,11 @@ lemma exists_trace_representative {t : K} (ht : Transcendental k t) [FiniteDimen
     rw [← Algebra.traceForm_apply]
     exact LinearMap.BilinForm.apply_toDual_symm_apply ..
   refine ⟨s, fun b hb => ?_⟩
-  obtain ⟨d, hdNonneg, hd⟩ := exists_common_polynomial_denominator Finset.univ (fun i => e.repr b i)
+  obtain ⟨d, hdProp2, hd⟩ := exists_common_polynomial_denominator Finset.univ (fun i => e.repr b i)
   choose r hr using fun i => hd i (Finset.mem_univ i)
   have hgd : Polynomial.aeval t d ≠ 0 := fun h =>
-    hdNonneg ((injective_iff_map_eq_zero _).1 (transcendental_iff_injective.1 ht) d h)
-  have hGDivSub : Polynomial.aeval t d * b = ∑ i, Polynomial.aeval t (r i) * e i := by
+    hdProp2 ((injective_iff_map_eq_zero _).1 (transcendental_iff_injective.1 ht) d h)
+  have hCombEq : Polynomial.aeval t d * b = ∑ i, Polynomial.aeval t (r i) * e i := by
     conv_lhs => rw [← e.sum_repr b]
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -386,8 +386,8 @@ lemma exists_trace_representative {t : K} (ht : Transcendental k t) [FiniteDimen
     rfl
   have h1 : g d • b = ∑ i, g (r i) • e i := by
     simp only [Algebra.smul_def, IntermediateField.algebraMap_apply, hg]
-    exact hGDivSub
-  have hRatioLe5 : g d * ψ b = g (d * φ t Λ b) := by
+    exact hCombEq
+  have hProdEq : g d * ψ b = g (d * φ t Λ b) := by
     calc g d * ψ b = ψ (g d • b) := by rw [map_smul, smul_eq_mul]
     _ = ∑ i, g (r i) * g (φ t Λ (e i)) := by
         rw [h1, map_sum]
@@ -395,22 +395,22 @@ lemma exists_trace_representative {t : K} (ht : Transcendental k t) [FiniteDimen
     _ = g (∑ i, r i * φ t Λ (e i)) := by simp only [map_sum, map_mul]
     _ = g (φ t Λ (∑ i, Polynomial.aeval t (r i) * e i)) := by
         rw [hG.phi_sum _ _ (fun i => mul_mem (aeval_mem_closure t _) (heB i))]
-        simp only [hG.aeval_mul3 hPos12 (heB _)]
-    _ = g (d * φ t Λ b) := by rw [← hGDivSub, hG.aeval_mul3 hPos12 hb]
-  have hThetaAux : ψ b = g (φ t Λ b) := by
-    rw [map_mul] at hRatioLe5
-    refine mul_left_cancel₀ (fun h => hgd ?_) hRatioLe5
+        simp only [hG.aeval_mul3 htNeZero9 (heB _)]
+    _ = g (d * φ t Λ b) := by rw [← hCombEq, hG.aeval_mul3 htNeZero9 hb]
+  have hPsiEq : ψ b = g (φ t Λ b) := by
+    rw [map_mul] at hProdEq
+    refine mul_left_cancel₀ (fun h => hgd ?_) hProdEq
     rw [← hg d, h]
     rfl
-  rw [parameter_trace_apply, hs, hThetaAux, hg]
+  rw [parameter_trace_apply, hs, hPsiEq, hg]
 
-lemma inv_pow_mul_aeval_mem_adjoin_inv {t : K} (hPos12 : t ≠ 0) {n : ℕ} {q : k[X]}
+lemma inv_pow_mul_aeval_mem_adjoin_inv {t : K} (htNeZero9 : t ≠ 0) {n : ℕ} {q : k[X]}
     (hq : ∀ j, n + 1 ≤ j → q.coeff j = 0) :
     t⁻¹ ^ n * Polynomial.aeval t q ∈ Algebra.adjoin k {t⁻¹} := by
-  have hdeg : q.natDegree < n + 1 := by
+  have hDegreeLt : q.natDegree < n + 1 := by
     have : q.natDegree ≤ n := natDegree_le_iff_coeff_eq_zero.2 fun j hj => hq j hj
     omega
-  rw [aeval_eq_sum_range' hdeg, Finset.mul_sum]
+  rw [aeval_eq_sum_range' hDegreeLt, Finset.mul_sum]
   refine Subalgebra.sum_mem _ fun i hi => ?_
   have hi' : i ≤ n := by
     have := Finset.mem_range.1 hi
@@ -420,34 +420,34 @@ lemma inv_pow_mul_aeval_mem_adjoin_inv {t : K} (hPos12 : t ≠ 0) {n : ℕ} {q :
     congr 1
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hi'
     rw [Nat.add_sub_cancel_left, pow_add, mul_comm (t⁻¹ ^ i) (t⁻¹ ^ m), mul_assoc, ← mul_pow,
-      inv_mul_cancel₀ hPos12, one_pow, mul_one]
+      inv_mul_cancel₀ htNeZero9, one_pow, mul_one]
   rw [e]
   exact Subalgebra.smul_mem _ (pow_mem (Algebra.subset_adjoin (Set.mem_singleton _)) _) _
 
 lemma dual_map_surjective {t : K} (ht : Transcendental k t) [FiniteDimensional k⟮t⟯ K]
     [Algebra.IsSeparable k⟮t⟯ K]
     (hM : ∀ f, f ∈ integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹ ↔ ∃ n : ℕ, t ^ n * f ∈ integralClosureAdjoin k t)
-    (hEvalFamily : ∀ f : K, ∃ c ∈ Algebra.adjoin k {t}, c ≠ 0 ∧
+    (hIntegralMul2 : ∀ f : K, ∃ c ∈ Algebra.adjoin k {t}, c ≠ 0 ∧
       IsIntegral (Algebra.adjoin k {t}) (c * f))
-    (hUpperEstimate : ∀ b ∈ integralClosureAdjoin k t, ∃ m₀ : ℕ, ∀ m, m₀ ≤ m → t⁻¹ ^ m * b ∈ integralClosureAdjoin k t⁻¹)
+    (hInvShift : ∀ b ∈ integralClosureAdjoin k t, ∃ m₀ : ℕ, ∀ m, m₀ ≤ m → t⁻¹ ^ m * b ∈ integralClosureAdjoin k t⁻¹)
     (N : Submodule k K) (hN : ∀ s ∈ N, TraceIntegral k t s ∧ TraceIntegral k t⁻¹ (t ^ 2 * s))
     (hN' : ∀ s, TraceIntegral k t s ∧ TraceIntegral k t⁻¹ (t ^ 2 * s) → s ∈ N) :
     Function.Surjective (Φ t ht N hN) := by
   intro l
-  have hPos12 := transcendental_ne_zero2 ht
+  have htNeZero9 := transcendental_ne_zero2 ht
   obtain ⟨Λ, hΛ⟩ := LinearMap.exists_extend (l.comp (Submodule.mkQ _) :
     (integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹).toSubmodule →ₗ[k] k)
-  have hLambdaEval : ∀ x (hx : x ∈ integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹),
+  have hMemSup : ∀ x (hx : x ∈ integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹),
       Λ x = l (Submodule.Quotient.mk ⟨x, hx⟩) := fun x hx => LinearMap.congr_fun hΛ ⟨x, hx⟩
   have hB0 : integralClosureAdjoin k t ≤ integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹ := le_sup_left
   have hB1 : integralClosureAdjoin k t⁻¹ ≤ integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹ := le_sup_right
   have hG : Good t Λ := by
-    refine ⟨fun b hb => ?_, fun b hb => ?_, hUpperEstimate⟩
-    · rw [hLambdaEval b (hB0 hb), (Submodule.Quotient.mk_eq_zero _).2, map_zero]
+    refine ⟨fun b hb => ?_, fun b hb => ?_, hInvShift⟩
+    · rw [hMemSup b (hB0 hb), (Submodule.Quotient.mk_eq_zero _).2, map_zero]
       exact Submodule.mem_sup_left hb
-    · rw [hLambdaEval b (hB1 hb), (Submodule.Quotient.mk_eq_zero _).2, map_zero]
+    · rw [hMemSup b (hB1 hb), (Submodule.Quotient.mk_eq_zero _).2, map_zero]
       exact Submodule.mem_sup_right hb
-  obtain ⟨s, hs⟩ := exists_trace_representative ht hEvalFamily hG
+  obtain ⟨s, hs⟩ := exists_trace_representative ht hIntegralMul2 hG
   have hsN : s ∈ N := by
     apply hN'
     refine ⟨fun f hf => ?_, fun f hf => ?_⟩
@@ -458,52 +458,52 @@ lemma dual_map_surjective {t : K} (ht : Transcendental k t) [FiniteDimensional k
       have hn2 : t ^ (n + 2) * f ∈ integralClosureAdjoin k t := by
         rw [pow_add, mul_comm (t ^ n), mul_assoc]
         exact mul_mem (pow_mem (parameter_mem_closure t) 2) hn
-      have h0 : t⁻¹ ^ n * t ^ n = 1 := by rw [← mul_pow, inv_mul_cancel₀ hPos12, one_pow]
+      have h0 : t⁻¹ ^ n * t ^ n = 1 := by rw [← mul_pow, inv_mul_cancel₀ htNeZero9, one_pow]
       have e1 : t ^ 2 * s * f = t⁻¹ ^ n * (s * (t ^ (n + 2) * f)) := by
         linear_combination (-(t ^ 2 * s * f)) * h0
       rw [e1, parameter_trace_mul_left (inv_pow_mem_adjoin_simple t n), hs _ hn2]
-      refine inv_pow_mul_aeval_mem_adjoin_inv hPos12 fun j hj => ?_
+      refine inv_pow_mul_aeval_mem_adjoin_inv htNeZero9 fun j hj => ?_
       rw [hG.coeff hn2]
       apply hG.2.1
       obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hj
       have h2 : t⁻¹ ^ (n + 2) * t ^ (n + 2) = 1 := by
-        rw [← mul_pow, inv_mul_cancel₀ hPos12, one_pow]
+        rw [← mul_pow, inv_mul_cancel₀ htNeZero9, one_pow]
       have e2 : t⁻¹ ^ (n + 1 + m + 1) * (t ^ (n + 2) * f) = t⁻¹ ^ m * f := by
         linear_combination (t⁻¹ ^ m * f) * h2
       rw [e2]
       exact mul_mem (pow_mem (parameter_mem_closure t⁻¹) m) hf
   refine ⟨⟨s, hsN⟩, ?_⟩
   ext ⟨x, hx⟩
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, Submodule.mkQ_apply, dual_map_apply_quotient_mk, ← hLambdaEval x hx,
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, Submodule.mkQ_apply, dual_map_apply_quotient_mk, ← hMemSup x hx,
     pair_eq_trace_expression]
   obtain ⟨n, hn⟩ := (hM x).1 hx
   have hn1 : t ^ (n + 1) * x ∈ integralClosureAdjoin k t := by
     rw [pow_succ, mul_comm (t ^ n), mul_assoc]
     exact mul_mem (parameter_mem_closure t) hn
-  have h1 : t⁻¹ ^ (n + 1) * t ^ (n + 1) = 1 := by rw [← mul_pow, inv_mul_cancel₀ hPos12, one_pow]
+  have h1 : t⁻¹ ^ (n + 1) * t ^ (n + 1) = 1 := by rw [← mul_pow, inv_mul_cancel₀ htNeZero9, one_pow]
   have e1 : s * x = t⁻¹ ^ (n + 1) * (s * (t ^ (n + 1) * x)) := by
     linear_combination (-(s * x)) * h1
   rw [e1, parameter_trace_mul_left (inv_pow_mem_adjoin_simple t _), hs _ hn1, residue_inv_pow_mul_aeval, hG.coeff hn1, ← mul_assoc, ← mul_pow,
-    inv_mul_cancel₀ hPos12, one_pow, one_mul]
+    inv_mul_cancel₀ htNeZero9, one_pow, one_mul]
 
 end separable_tangent_bound
 
 theorem separable_tangent_bound : ReductionOfStandardCharts := by
-  intro hE hS hSt k K _ _ _ _ hExt2 t N ht hN
-  have hfin := (hS k K hExt2).1 t ht.1
+  intro hE hS hSt k K _ _ _ _ baseData t N ht hN
+  have hfin := (hS k K baseData).1 t ht.1
   have := ht.2
-  have hClosed4 := hE.closure k K t ht.1 hfin
-  have hM := (hSt k K hExt2 t ht.1).2.2.1
-  have hUpperEstimate : ∀ b ∈ integralClosureAdjoin k t, ∃ m₀ : ℕ, ∀ m, m₀ ≤ m → t⁻¹ ^ m * b ∈ integralClosureAdjoin k t⁻¹ := by
+  have hClosureFact := hE.closure k K t ht.1 hfin
+  have hM := (hSt k K baseData t ht.1).2.2.1
+  have hInvShift : ∀ b ∈ integralClosureAdjoin k t, ∃ m₀ : ℕ, ∀ m, m₀ ≤ m → t⁻¹ ^ m * b ∈ integralClosureAdjoin k t⁻¹ := by
     intro b hb
-    obtain ⟨m₀, hm⟩ := Filter.eventually_atTop.1 (hClosed4.2.2.2.2 b hb)
+    obtain ⟨m₀, hm⟩ := Filter.eventually_atTop.1 (hClosureFact.2.2.2.2 b hb)
     refine ⟨m₀, fun m hm' => ?_⟩
-    have := ((hClosed4.2.2.2.1 m b).1 (hm m hm')).2
+    have := ((hClosureFact.2.2.2.1 m b).1 (hm m hm')).2
     rw [div_eq_mul_inv, mul_comm, ← inv_pow] at this
     exact this
   have hN1 : ∀ s ∈ N, TraceIntegral k t s ∧ TraceIntegral k t⁻¹ (t ^ 2 * s) := fun s hs => (hN s).1 hs
   exact ⟨LinearEquiv.ofBijective (separable_tangent_bound.Φ t ht.1 N hN1)
-    ⟨separable_tangent_bound.dual_map_injective ht.1 hM hClosed4.2.2.1 N hN1,
-      separable_tangent_bound.dual_map_surjective ht.1 hM hClosed4.2.2.1 hUpperEstimate N hN1 fun s hs => (hN s).2 hs⟩⟩
+    ⟨separable_tangent_bound.dual_map_injective ht.1 hM hClosureFact.2.2.1 N hN1,
+      separable_tangent_bound.dual_map_surjective ht.1 hM hClosureFact.2.2.1 hInvShift N hN1 fun s hs => (hN s).2 hs⟩⟩
 
 end ArithmeticCore.SmoothCurveData

@@ -13,62 +13,50 @@ namespace ArithmeticResults
 
 open StatementData
 
-theorem frobenius_growth_of_degree_identities (hReductionInput6 : RationalXDegreeParallelogram) (hSub : RationalMapDegreeComposition)
-    (hRepr2 : FrobeniusActionRationalXRep) (hKW2 : SignedFrobeniusKernelCard) (hGrowth9 :
-        DegreeCriteriaImplyGoodReduction) : GoodReductionTraceAndFrobenius :=
-  hGrowth9 hReductionInput6 hSub hRepr2 hKW2
+theorem frobenius_growth_of_degree_identities (hParallelogram2 : RationalXDegreeParallelogram) (hSub : RationalMapDegreeComposition)
+    (hFrobAction : FrobeniusActionRationalXRep) (hKernelCard : SignedFrobeniusKernelCard) (hGoodReduction8 : DegreeCriteriaImplyGoodReduction) : GoodReductionTraceAndFrobenius :=
+  hGoodReduction8 hParallelogram2 hSub hFrobAction hKernelCard
 
-theorem frobenius_result_of_both_reductions (hReductionInput6 : RationalXDegreeParallelogram) (hSub : RationalMapDegreeComposition)
-    (hRepr2 : FrobeniusActionRationalXRep) (hKW2 : SignedFrobeniusKernelCard) (hGrowth9 :
-        DegreeCriteriaImplyGoodReduction) (hCountable : BadReductionTraceAndFrobenius)
-    (hIter5 : ReductionCasesImplyTraceBounds) : primeTraceReductionBounds :=
-  hIter5 (frobenius_growth_of_degree_identities hReductionInput6 hSub hRepr2 hKW2 hGrowth9) hCountable
+theorem frobenius_result_of_both_reductions (hParallelogram2 : RationalXDegreeParallelogram) (hSub : RationalMapDegreeComposition)
+    (hFrobAction : FrobeniusActionRationalXRep) (hKernelCard : SignedFrobeniusKernelCard) (hGoodReduction8 : DegreeCriteriaImplyGoodReduction) (hBadReduction : BadReductionTraceAndFrobenius)
+    (hTraceBounds3 : ReductionCasesImplyTraceBounds) : primeTraceReductionBounds :=
+  hTraceBounds3 (frobenius_growth_of_degree_identities hParallelogram2 hSub hFrobAction hKernelCard hGoodReduction8) hBadReduction
 
-theorem consequence_of_frobenius_result (hIter5 : primeTraceReductionBounds) (hConsequence3 : coefficientBoundOfPrimeTraceBounds) :
+theorem consequence_of_frobenius_result (hTraceBounds3 : primeTraceReductionBounds) (hCoeffBound63 : coefficientBoundOfPrimeTraceBounds) :
     WeierstrassCoefficientBound :=
-  hConsequence3 hIter5
+  hCoeffBound63 hTraceBounds3
 
-theorem formal_point_result_of_uniqueness (hUniqueness : FormalSecondCoordinateUnique) (hReduction9 :
-    CoordinateUniquenessImpliesLogDiv) : FormalLogPrimeDivisibility :=
-  hReduction9 hUniqueness
+theorem formal_point_result_of_uniqueness (hUniqueness : FormalSecondCoordinateUnique) (hLogDiv : CoordinateUniquenessImpliesLogDiv) : FormalLogPrimeDivisibility :=
+  hLogDiv hUniqueness
 
 theorem formal_comparison_of_frobenius_data (hUniqueness : FormalSecondCoordinateUnique) (hFrobenius : FormalThirdIntersectionExists)
-    (hAdd : FormalChordLogRelation) (hComparison2 : FormalPointEvaluationAndTranscendence) (hSumAux : EvaluatedChordTripleSumZero)
-    (hReductionInput6 : RationalXDegreeParallelogram) (hSub : RationalMapDegreeComposition) (hRepr2 : FrobeniusActionRationalXRep)
-    (hKW2 : SignedFrobeniusKernelCard) (hGrowth9 : DegreeCriteriaImplyGoodReduction) (hCountable :
-        BadReductionTraceAndFrobenius) (hReduction9 : CoordinateUniquenessImpliesLogDiv)
+    (hAdd : FormalChordLogRelation) (hEvalTrans : FormalPointEvaluationAndTranscendence) (hChordSum : EvaluatedChordTripleSumZero)
+    (hParallelogram2 : RationalXDegreeParallelogram) (hSub : RationalMapDegreeComposition) (hFrobAction : FrobeniusActionRationalXRep)
+    (hKernelCard : SignedFrobeniusKernelCard) (hGoodReduction8 : DegreeCriteriaImplyGoodReduction) (hBadReduction : BadReductionTraceAndFrobenius) (hLogDiv : CoordinateUniquenessImpliesLogDiv)
     (hType : FrobeniusImpliesLogCongruences) : IntegralPointLogCongruences :=
-  hType hFrobenius hAdd hComparison2 hSumAux (frobenius_growth_of_degree_identities hReductionInput6 hSub hRepr2 hKW2 hGrowth9) hCountable
-    (formal_point_result_of_uniqueness hUniqueness hReduction9)
+  hType hFrobenius hAdd hEvalTrans hChordSum (frobenius_growth_of_degree_identities hParallelogram2 hSub hFrobAction hKernelCard hGoodReduction8) hBadReduction
+    (formal_point_result_of_uniqueness hUniqueness hLogDiv)
 
 theorem formal_sum_result_of_comparison (hUniqueness : FormalSecondCoordinateUnique) (hFrobenius : FormalThirdIntersectionExists)
-    (hAdd : FormalChordLogRelation) (hSpec9 : FormalLogUniquenessAndCoefficients) (hComparison2 : FormalPointEvaluationAndTranscendence)
-    (hSumAux : EvaluatedChordTripleSumZero) (hReductionInput6 : RationalXDegreeParallelogram) (hSub : RationalMapDegreeComposition)
-    (hRepr2 : FrobeniusActionRationalXRep) (hKW2 : SignedFrobeniusKernelCard) (hGrowth9 :
-        DegreeCriteriaImplyGoodReduction) (hCountable : BadReductionTraceAndFrobenius)
-    (hReduction9 : CoordinateUniquenessImpliesLogDiv) (hType : FrobeniusImpliesLogCongruences) (hPeriodInput4 :
-        FormalLogReconstructionCriterion) : LogCongruencesGiveIntegralPoint :=
-  hPeriodInput4 hUniqueness hSpec9
-    (formal_comparison_of_frobenius_data hUniqueness hFrobenius hAdd hComparison2 hSumAux hReductionInput6
-        hSub hRepr2 hKW2 hGrowth9 hCountable hReduction9
+    (hAdd : FormalChordLogRelation) (hSpec9 : FormalLogUniquenessAndCoefficients) (hEvalTrans : FormalPointEvaluationAndTranscendence)
+    (hChordSum : EvaluatedChordTripleSumZero) (hParallelogram2 : RationalXDegreeParallelogram) (hSub : RationalMapDegreeComposition)
+    (hFrobAction : FrobeniusActionRationalXRep) (hKernelCard : SignedFrobeniusKernelCard) (hGoodReduction8 : DegreeCriteriaImplyGoodReduction) (hBadReduction : BadReductionTraceAndFrobenius)
+    (hLogDiv : CoordinateUniquenessImpliesLogDiv) (hType : FrobeniusImpliesLogCongruences) (hReconstruct2 : FormalLogReconstructionCriterion) : LogCongruencesGiveIntegralPoint :=
+  hReconstruct2 hUniqueness hSpec9
+    (formal_comparison_of_frobenius_data hUniqueness hFrobenius hAdd hEvalTrans hChordSum hParallelogram2 hSub hFrobAction hKernelCard hGoodReduction8 hBadReduction hLogDiv
       hType)
 
 theorem combine_formal_and_frobenius_results (hUniqueness : FormalSecondCoordinateUnique) (hFrobenius : FormalThirdIntersectionExists)
-    (hAdd : FormalChordLogRelation) (hSpec9 : FormalLogUniquenessAndCoefficients) (hComparison2 : FormalPointEvaluationAndTranscendence)
-    (hSumAux : EvaluatedChordTripleSumZero) (hReductionInput6 : RationalXDegreeParallelogram) (hSub : RationalMapDegreeComposition)
-    (hRepr2 : FrobeniusActionRationalXRep) (hKW2 : SignedFrobeniusKernelCard) (hGrowth9 :
-        DegreeCriteriaImplyGoodReduction) (hCountable : BadReductionTraceAndFrobenius)
-    (hIter5 : ReductionCasesImplyTraceBounds) (hReduction9 : CoordinateUniquenessImpliesLogDiv) (hType :
-        FrobeniusImpliesLogCongruences) (hPeriodInput4 : FormalLogReconstructionCriterion)
-    (hIntegralScale : RecurrenceImpliesLogCongruences) (hAssume : AnalyticFormalPointRealization) (hConsequence3 :
-        coefficientBoundOfPrimeTraceBounds)
+    (hAdd : FormalChordLogRelation) (hSpec9 : FormalLogUniquenessAndCoefficients) (hEvalTrans : FormalPointEvaluationAndTranscendence)
+    (hChordSum : EvaluatedChordTripleSumZero) (hParallelogram2 : RationalXDegreeParallelogram) (hSub : RationalMapDegreeComposition)
+    (hFrobAction : FrobeniusActionRationalXRep) (hKernelCard : SignedFrobeniusKernelCard) (hGoodReduction8 : DegreeCriteriaImplyGoodReduction) (hBadReduction : BadReductionTraceAndFrobenius)
+    (hTraceBounds3 : ReductionCasesImplyTraceBounds) (hLogDiv : CoordinateUniquenessImpliesLogDiv) (hType : FrobeniusImpliesLogCongruences) (hReconstruct2 : FormalLogReconstructionCriterion)
+    (hRecurrence7 : RecurrenceImpliesLogCongruences) (hAnalyticReal : AnalyticFormalPointRealization) (hCoeffBound63 : coefficientBoundOfPrimeTraceBounds)
     (hIntegral49 : FormalLogAndAnalyticAssembly) : eichlerNegInverseYIntegralExpansion :=
   hIntegral49
-    (formal_sum_result_of_comparison hUniqueness hFrobenius hAdd hSpec9 hComparison2 hSumAux hReductionInput6
-        hSub hRepr2 hKW2 hGrowth9 hCountable hReduction9
-      hType hPeriodInput4)
-    hIntegralScale hAssume hSpec9 hUniqueness
-    (consequence_of_frobenius_result (frobenius_result_of_both_reductions hReductionInput6 hSub hRepr2 hKW2
-        hGrowth9 hCountable hIter5) hConsequence3)
+    (formal_sum_result_of_comparison hUniqueness hFrobenius hAdd hSpec9 hEvalTrans hChordSum hParallelogram2 hSub hFrobAction hKernelCard hGoodReduction8 hBadReduction hLogDiv
+      hType hReconstruct2)
+    hRecurrence7 hAnalyticReal hSpec9 hUniqueness
+    (consequence_of_frobenius_result (frobenius_result_of_both_reductions hParallelogram2 hSub hFrobAction hKernelCard hGoodReduction8 hBadReduction hTraceBounds3) hCoeffBound63)
 
 end ArithmeticResults

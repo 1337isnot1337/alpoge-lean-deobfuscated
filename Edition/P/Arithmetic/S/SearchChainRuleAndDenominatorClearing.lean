@@ -51,8 +51,8 @@ theorem derivation_aeval_eq_sum_pderiv39 {R A : Type} [CommRing R] [CommRing A] 
 theorem derivation_val_sum (hL : SignedPolynomialCorrectness) {R A : Type} [CommRing R] [CommRing A] [Algebra R A]
     (D : Derivation R A A) (x : ℕ → A) (s : Finset ℕ) (hs : ∀ i ∉ s, D (x i) = 0) (p : SearchProcedure2) :
     D (p.val x) = ∑ i ∈ s, (p.partialDerivative i).val x * D (x i) := by
-  obtain ⟨-, -, -, hd, -, hWitness, -⟩ := hL p p
-  rw [hWitness A x, derivation_aeval_eq_sum_pderiv39 D x s hs]
+  obtain ⟨-, -, -, hd, -, hLEq, -⟩ := hL p p
+  rw [hLEq A x, derivation_aeval_eq_sum_pderiv39 D x s hs]
   refine Finset.sum_congr rfl fun i _ => ?_
   obtain ⟨-, -, -, -, -, hv', -⟩ := hL (p.partialDerivative i) p
   rw [hv' A x, hd i]

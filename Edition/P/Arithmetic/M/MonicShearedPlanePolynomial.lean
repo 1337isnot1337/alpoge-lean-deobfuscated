@@ -48,14 +48,12 @@ theorem NestedTotalDegreeLE.mono {A : R[X][X]} {e f : ℕ} (h : NestedTotalDegre
 
 theorem nestedTotalDegreeLE_zero (e : ℕ) : NestedTotalDegreeLE (0 : R[X][X]) e := fun j ↦ by simp
 
-theorem NestedTotalDegreeLE.add {A B : R[X][X]} {e : ℕ} (ha : NestedTotalDegreeLE A e) (hb : NestedTotalDegreeLE B e) :
-    NestedTotalDegreeLE (A + B) e := fun j ↦ by
+theorem NestedTotalDegreeLE.add {A B : R[X][X]} {e : ℕ} (ha : NestedTotalDegreeLE A e) (hb : NestedTotalDegreeLE B e) : NestedTotalDegreeLE (A + B) e := fun j ↦ by
   rw [coeff_add]
   exact ⟨(natDegree_add_le _ _).trans (max_le (ha j).1 (hb j).1),
     fun hj ↦ by rw [(ha j).2 hj, (hb j).2 hj, add_zero]⟩
 
-theorem NestedTotalDegreeLE.mul {A B : R[X][X]} {e f : ℕ} (ha : NestedTotalDegreeLE A e) (hb : NestedTotalDegreeLE B f) :
-    NestedTotalDegreeLE (A * B) (e + f) := fun j ↦ by
+theorem NestedTotalDegreeLE.mul {A B : R[X][X]} {e f : ℕ} (ha : NestedTotalDegreeLE A e) (hb : NestedTotalDegreeLE B f) : NestedTotalDegreeLE (A * B) (e + f) := fun j ↦ by
   rw [coeff_mul]
   constructor
   · refine natDegree_sum_le_of_forall_le _ _ (fun x hx ↦ ?_)
@@ -126,13 +124,11 @@ theorem sheared_coeff_degree_bound (G : MvPolynomial (Fin 2) R) (N : ℕ) (a c :
   · have hs := sum_exponents_le_of_total_degree_le2 hG hd
     unfold term
     split_ifs with h
-    · exact (((nestedTotalDegreeLE_C _ (natDegree_C _).le).mul ((nestedTotalDegreeLE_shearLinear a c).pow _)).mul
-        (nestedTotalDegreeLE_X.pow _)).mono (by omega)
+    · exact (((nestedTotalDegreeLE_C _ (natDegree_C _).le).mul ((nestedTotalDegreeLE_shearLinear a c).pow _)).mul (nestedTotalDegreeLE_X.pow _)).mono (by omega)
     · rcases Nat.eq_zero_or_pos (d 0) with h0 | h0
       · rw [h0, show aggregate a c 0 = 0 by simp [aggregate], mul_zero, zero_mul]
         exact nestedTotalDegreeLE_zero N
-      · exact (((nestedTotalDegreeLE_C _ ((natDegree_C_mul_le _ _).trans natDegree_X_le)).mul
-          (nestedTotalDegreeLE_shearGeomSum a c _)).mul
+      · exact (((nestedTotalDegreeLE_C _ ((natDegree_C_mul_le _ _).trans natDegree_X_le)).mul (nestedTotalDegreeLE_shearGeomSum a c _)).mul
           (nestedTotalDegreeLE_X.pow _)).mono (by omega)
 
 theorem natDegree_linear_le_one (a c : R) : (ratio_scalar_descends a c).natDegree ≤ 1 :=
@@ -167,39 +163,38 @@ theorem sheared_monic_and_natDegree [Nontrivial R] (G : MvPolynomial (Fin 2) R) 
           refine natDegree_mul_le.trans ?_
           have h4 := (natDegree_mul_le (p := C (C (G.coeff d) * X)) (q := aggregate a c (d 0)))
           omega
-  have hdeg : (∑ d ∈ G.support, term G N a c d).degree < (N : WithBot ℕ) :=
+  have hDegLt : (∑ d ∈ G.support, term G N a c d).degree < (N : WithBot ℕ) :=
     (degree_le_of_natDegree_le htail).trans_lt (by exact_mod_cast (by omega : N - 1 < N))
-  refine ⟨monic_X_pow_add hdeg, ?_⟩
+  refine ⟨monic_X_pow_add hDegLt, ?_⟩
   rw [shearMatrix, natDegree_add_eq_left_of_degree_lt (by rwa [degree_X_pow]), natDegree_X_pow]
 
 theorem eval_sheared_polynomial {L : Type*} [CommRing L] (φ : R →+* L) (G : MvPolynomial (Fin 2) R) (N : ℕ) (c : R)
     (hN : 1 ≤ N) (hG : G.totalDegree ≤ N) (t y : L) :
-    φ ((topDegreeSpecialization G N).eval c) * (shearMatrix G N ((topDegreeSpecialization G N).eval c) c).eval₂
-        (eval₂RingHom φ t) (φ ((topDegreeSpecialization G N).eval c) * y)
+    φ ((topDegreeSpecialization G N).eval c) * (shearMatrix G N ((topDegreeSpecialization G N).eval c) c).eval₂ (eval₂RingHom φ t) (φ ((topDegreeSpecialization G N).eval c) * y)
       = φ ((topDegreeSpecialization G N).eval c) ^ N * MvPolynomial.eval₂ φ ![t + φ c * y, y] G := by
   set a := (topDegreeSpecialization G N).eval c with ha
   set A := φ a with hA
   set ev : R[X][X] →+* L := eval₂RingHom (eval₂RingHom φ t) (A * y) with homogeneousEvaluation
   change A * ev (shearMatrix G N a c) = _
-  have hCReal : ∀ x, ev (C (C x)) = φ x := fun x ↦ by simp [ev]
+  have hEvalCC : ∀ x, ev (C (C x)) = φ x := fun x ↦ by simp [ev]
   have hCX : ∀ x, ev (C (C x * X)) = φ x * t := fun x ↦ by simp [ev]
   have hX : ev X = A * y := by simp [ev]
-  have hConstLe : ev (C (C c) * X) = φ c * (A * y) := by rw [map_mul, hCReal, hX]
-  have hLin2 : ev (ratio_scalar_descends a c) = A * (t + φ c * y) := by
-    rw [ratio_scalar_descends, map_add, hCX, hConstLe]
+  have hEvalCX : ev (C (C c) * X) = φ c * (A * y) := by rw [map_mul, hEvalCC, hX]
+  have hEvalRatio : ev (ratio_scalar_descends a c) = A * (t + φ c * y) := by
+    rw [ratio_scalar_descends, map_add, hCX, hEvalCX]
     ring
   have htail : ∀ p, ev (aggregate a c p) * (A * t) = (A * (t + φ c * y)) ^ p - (φ c * (A * y)) ^ p := fun p ↦ by
     have h := congrArg ev (shear_geom_sum_mul_add a c p)
-    rw [map_add, map_mul, map_pow, map_pow, hCX, hConstLe, hLin2] at h
+    rw [map_add, map_mul, map_pow, map_pow, hCX, hEvalCX, hEvalRatio] at h
     linear_combination h
-  have hPointwise : ∀ d ∈ G.support, A * ev (term G N a c d) = A ^ N * (φ (G.coeff d) * ((t + φ c * y) ^ d 0 * y ^ d 1))
+  have hTermEval : ∀ d ∈ G.support, A * ev (term G N a c d) = A ^ N * (φ (G.coeff d) * ((t + φ c * y) ^ d 0 * y ^ d 1))
       - A ^ N * y ^ N * (if d 0 + d 1 = N then φ (G.coeff d) * φ c ^ d 0 else 0) := by
     intro d hd
     have hs := sum_exponents_le_of_total_degree_le2 hG hd
     unfold term
     split_ifs with h1 h2 h2
     · omega
-    · rw [map_mul, map_mul, map_pow, map_pow, hLin2, hCReal, hX, map_mul, map_pow]
+    · rw [map_mul, map_mul, map_pow, map_pow, hEvalRatio, hEvalCC, hX, map_mul, map_pow]
       have hN' : N = (N - 1 - (d 0 + d 1)) + d 0 + d 1 + 1 := by omega
       generalize N - 1 - (d 0 + d 1) = k at hN' ⊢
       rw [← hA, hN']
@@ -215,7 +210,7 @@ theorem eval_sheared_polynomial {L : Type*} [CommRing L] (φ : R →+* L) (G : M
     rw [hA, ha, topDegreeSpecialization, eval_finset_sum, map_sum]
     refine Finset.sum_congr rfl fun d _ ↦ ?_
     split_ifs <;> simp [eval_monomial]
-  have hGAux5 : MvPolynomial.eval₂ φ ![t + φ c * y, y] G =
+  have hEvalSum : MvPolynomial.eval₂ φ ![t + φ c * y, y] G =
       ∑ d ∈ G.support, φ (G.coeff d) * ((t + φ c * y) ^ d 0 * y ^ d 1) := by
     rw [MvPolynomial.eval₂_eq']
     simp [Fin.prod_univ_two]
@@ -223,9 +218,9 @@ theorem eval_sheared_polynomial {L : Type*} [CommRing L] (φ : R →+* L) (G : M
         rw [shearMatrix, map_add, map_pow, hX, map_sum, mul_add, Finset.mul_sum]
     _ = A * (A * y) ^ N + ∑ d ∈ G.support, (A ^ N * (φ (G.coeff d) * ((t + φ c * y) ^ d 0 * y ^ d 1))
           - A ^ N * y ^ N * (if d 0 + d 1 = N then φ (G.coeff d) * φ c ^ d 0 else 0)) := by
-        rw [Finset.sum_congr rfl hPointwise]
+        rw [Finset.sum_congr rfl hTermEval]
     _ = A * (A * y) ^ N + A ^ N * MvPolynomial.eval₂ φ ![t + φ c * y, y] G - A ^ N * y ^ N * A := by
-        rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum, ← htop, hGAux5]
+        rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum, ← htop, hEvalSum]
         ring
     _ = A ^ N * MvPolynomial.eval₂ φ ![t + φ c * y, y] G := by ring
 

@@ -36,15 +36,15 @@ theorem coordinate_action_mul : renameFamilyComposition := by
 
 theorem assemble_witt_coordinate_laws (h1 : profileRestriction) (h2 : profileMarginal) (h3 : profileRenaming) (h4 : profileTransferByDisagreement) (h5 : disagreementUnderFunctions)
     (h6 : sizedTailBound)
-    (h7 : profileBoundedCoordinateShift) (hMulLe33 : freshProductFamilyExistence) (hGrowth : profileExtensionByShiftedFamily) (hPowerLowerBound : disagreementRenaming) (hEleven : finiteSupportRenamingCoupling)
+    (h7 : profileBoundedCoordinateShift) (hMulLe33 : freshProductFamilyExistence) (hTwoLe34 : profileExtensionByShiftedFamily) (hPowerLowerBound : disagreementRenaming) (hTransferDefect : finiteSupportRenamingCoupling)
     (h12 : localRenamingCoupling)
-    (h13 : centeredCoordinateCoupling) (hFour : profileToUniformResidues) (hPowerBound13 : modApproxExistence) (hSixteenLe : modApproxWithFreshSupport) (hNumericalBound : modApproxTransferByDisagreement)
-    (hPow18 : modApproxRenaming)
-    (hPow19 : modApproxSurjectiveAdditiveMap) (hPow20 : modApproxCoordinateUpdate) (h21 : modApproxCoordinateUpdateInverse) (hPowTwentyTwo : modApproxDifferenceEntropyBound) (h23 : disagreementSymmetry) (hTwentyFour : disagreementTriangle)
-    (hPow25 : ModularApproximationMonotonicity)
+    (h13 : centeredCoordinateCoupling) (hUniformResidues : profileToUniformResidues) (hPowerBound13 : modApproxExistence) (hFreshSupport : modApproxWithFreshSupport) (hTransferByDisagreement : modApproxTransferByDisagreement)
+    (hSurjectiveMap : modApproxRenaming)
+    (hFirstStep8 : modApproxSurjectiveAdditiveMap) (hCoordUpdate3 : modApproxCoordinateUpdate) (h21 : modApproxCoordinateUpdateInverse) (hEntropyBound8 : modApproxDifferenceEntropyBound) (h23 : disagreementSymmetry) (hDisagreementTriangle : disagreementTriangle)
+    (hCoordinateBound2 : ModularApproximationMonotonicity)
     (hCoordBound13 : modApproxRestriction) (hFinal29 : commonProfileRenamingCoupling) : wittCoordinateLaws :=
-  ⟨h1, h2, h3, h4, h5, h6, h7, hMulLe33, hGrowth, hPowerLowerBound, coordinate_action_mul, hEleven, h12, h13, hFour, hPowerBound13, hSixteenLe, hNumericalBound, hPow18,
-      hPow19, hPow20, h21, hPowTwentyTwo, h23, hTwentyFour,
-    hPow25, hCoordBound13, coordinate_bound_mono2, coordinate_multiplier_of_linear_map h7, hFinal29⟩
+  ⟨h1, h2, h3, h4, h5, h6, h7, hMulLe33, hTwoLe34, hPowerLowerBound, coordinate_action_mul, hTransferDefect, h12, h13, hUniformResidues, hPowerBound13, hFreshSupport, hTransferByDisagreement, hSurjectiveMap,
+      hFirstStep8, hCoordUpdate3, h21, hEntropyBound8, h23, hDisagreementTriangle,
+    hCoordinateBound2, hCoordBound13, coordinate_bound_mono2, coordinate_multiplier_of_linear_map h7, hFinal29⟩
 
 end ArithmeticCore.E

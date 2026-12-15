@@ -22,8 +22,8 @@ theorem infinite_place_le_archimedean_size (V : Matrix ι (Fin s) F) (a : Fin s 
 
 theorem archimedean_size_pos (V : Matrix ι (Fin s) F) (a : Fin s → F) (hV : Function.Injective V.mulVec)
     (ha : a ≠ 0) : 0 < archimedeanSize V a := by
-  have extended_coordinate_height_bounds : V *ᵥ a ≠ 0 := fun h => ha (hV (by rw [h, Matrix.mulVec_zero]))
-  obtain ⟨l, hl⟩ := Function.ne_iff.mp extended_coordinate_height_bounds
+  have hVaNe : V *ᵥ a ≠ 0 := fun h => ha (hV (by rw [h, Matrix.mulVec_zero]))
+  obtain ⟨l, hl⟩ := Function.ne_iff.mp hVaNe
   obtain ⟨w⟩ := (inferInstance : Nonempty (InfinitePlace F))
   exact (w.pos_iff.mpr hl).trans_le (infinite_place_le_archimedean_size V a w l)
 

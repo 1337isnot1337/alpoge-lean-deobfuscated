@@ -18,16 +18,16 @@ theorem card_subgroup_dvd_vanishing_order (P : HeightOneSpectrum (𝓞 L))
     (H : Subgroup (L ≃ₐ[F] L)) (hH : H ≤ inertiaSubgroup2 F P) {y : L} (hy : ∀ σ ∈ H, σ y = y) :
     (Nat.card H : ℤ) ∣ projectiveVanishingOrder P y := by
   set K : IntermediateField F L := IntermediateField.fixedField H
-  have hyAux : y ∈ K := (IntermediateField.mem_fixedField_iff H y).mpr hy
+  have hyMemK : y ∈ K := (IntermediateField.mem_fixedField_iff H y).mpr hy
   let v : HeightOneSpectrum (𝓞 K) :=
     ⟨P.asIdeal.comap (algebraMap (𝓞 K) (𝓞 L)), Ideal.comap_isPrime _ _,
       Ideal.IsIntegral.under_ne_bot (𝓞 K) P.ne_bot⟩
-  have hLiesOver6 : P.asIdeal.LiesOver v.asIdeal := ⟨rfl⟩
-  have hVal2 := HeightOneSpectrum.valuation_liesOver L v P (⟨y, hyAux⟩ : K)
-  have hValEq : projectiveVanishingOrder P y =
-      (v.asIdeal.ramificationIdx' P.asIdeal : ℤ) * projectiveVanishingOrder v (⟨y, hyAux⟩ : K) := by
-    change -WithZero.log (P.valuation L (algebraMap K L ⟨y, hyAux⟩)) = _
-    rw [← hVal2, WithZero.log_pow, projectiveVanishingOrder, nsmul_eq_mul, mul_neg]
+  have hLiesOver : P.asIdeal.LiesOver v.asIdeal := ⟨rfl⟩
+  have hValLiesOver := HeightOneSpectrum.valuation_liesOver L v P (⟨y, hyMemK⟩ : K)
+  have hOrderRam : projectiveVanishingOrder P y =
+      (v.asIdeal.ramificationIdx' P.asIdeal : ℤ) * projectiveVanishingOrder v (⟨y, hyMemK⟩ : K) := by
+    change -WithZero.log (P.valuation L (algebraMap K L ⟨y, hyMemK⟩)) = _
+    rw [← hValLiesOver, WithZero.log_pow, projectiveVanishingOrder, nsmul_eq_mul, mul_neg]
   have hcard : Nat.card (L ≃ₐ[K] L) = Nat.card H :=
     (Nat.card_congr (IntermediateField.subgroupEquivAlgEquiv H).toEquiv).symm
   have : IsGalois K L := IsGalois.of_card_aut_eq_finrank K L
@@ -51,7 +51,7 @@ theorem card_subgroup_dvd_vanishing_order (P : HeightOneSpectrum (𝓞 L))
         exact h
       exact (HeightOneSpectrum.valuation_lt_one_iff_mem (K := L) P _).mp h3
     rw [htop, Subgroup.card_top, hcard]
-  rw [hValEq, he]
+  rw [hOrderRam, he]
   exact dvd_mul_right _ _
 
 end ArithmeticResults

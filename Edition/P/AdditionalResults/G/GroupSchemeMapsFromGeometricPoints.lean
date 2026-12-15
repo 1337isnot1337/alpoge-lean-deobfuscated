@@ -26,8 +26,8 @@ theorem hom_ext_of_geometric_points [IsAlgClosed Ω] {T Y : CategoryTheory.Over 
   · rw [dense_iff_closure_eq, closure_closedPoints]
   · have : IsClosedImmersion (T.left.fromSpecResidueField x) := isClosed_singleton_iff_isClosedImmersion.1 hx
     obtain ⟨φ, hφ⟩ := Spec.map_surjective (T.left.fromSpecResidueField x ≫ T.hom)
-    have exists_finite_type_of_affine : LocallyOfFiniteType (Spec.map φ) := by rw [hφ]; infer_instance
-    have ft' : φ.hom.FiniteType := (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).1 exists_finite_type_of_affine
+    have hLocFinite : LocallyOfFiniteType (Spec.map φ) := by rw [hφ]; infer_instance
+    have ft' : φ.hom.FiniteType := (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).1 hLocFinite
     let _ : Algebra K (T.left.residueField x) := φ.hom.toAlgebra
     have : Algebra.FiniteType K (T.left.residueField x) := ft'
     have : Module.Finite K (T.left.residueField x) := finite_of_finite_type_of_isJacobsonRing _ _

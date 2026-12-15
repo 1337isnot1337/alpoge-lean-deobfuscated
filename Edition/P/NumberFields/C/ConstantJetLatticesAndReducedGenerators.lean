@@ -139,17 +139,17 @@ theorem one_le_embedding_norm_of_ne_zero {a : 𝓞 F} (ha : a ≠ 0) : 1 ≤ ‖
   rw [euclideanIntegerEmbedding_apply]
   exact hw1.trans ((normAtPlace_apply w (a : F)).symm.le.trans (norm_at_place_le_euclidean_norm _ w))
 
-private theorem exists_pos_nat_mul_mem_of_nonzero_mul_mem {L : Submodule ℤ (𝓞 F)} {Δ : 𝓞 F} (hDiscNeZero : Δ ≠ 0)
+private theorem exists_pos_nat_mul_mem_of_nonzero_mul_mem {L : Submodule ℤ (𝓞 F)} {Δ : 𝓞 F} (hDeltaNe18 : Δ ≠ 0)
     (hΔ : ∀ t : 𝓞 F, Δ * t ∈ L) : ∃ M : ℕ, 0 < M ∧ ∀ t : 𝓞 F, (M : 𝓞 F) * t ∈ L := by
   refine ⟨Ideal.absNorm (Ideal.span {Δ}), ?_, fun t => ?_⟩
   · exact Nat.pos_of_ne_zero (by
       rw [Ne, Ideal.absNorm_eq_zero_iff, Ideal.span_singleton_eq_bot]
-      exact hDiscNeZero)
+      exact hDeltaNe18)
   · obtain ⟨s, hs⟩ := Ideal.mem_span_singleton'.1 (Ideal.absNorm_mem (Ideal.span {Δ}))
     rw [← hs, mul_comm s, mul_assoc]
     exact hΔ _
 
-theorem exists_bounded_constant_jet_generators (hR : ConstantTaylorJetClosure) (reduced : LatticeBasisAndCoordinateBounds) (m : ℕ) {Δ : 𝓞 F} (hDiscNeZero : Δ ≠ 0)
+theorem exists_bounded_constant_jet_generators (hR : ConstantTaylorJetClosure) (reduced : LatticeBasisAndCoordinateBounds) (m : ℕ) {Δ : 𝓞 F} (hDeltaNe18 : Δ ≠ 0)
     (hΔ : ∀ t : 𝓞 F, HasConstantTaylorJet m (Δ * t)) :
     ∃ (k : ℕ) (β : Fin k → 𝓞 F), k ≤ finrank ℚ F ∧ (∀ j, HasConstantTaylorJet m (β j)) ∧
       (∀ j, house ((β j : 𝓞 F) : F) ≤
@@ -163,7 +163,7 @@ theorem exists_bounded_constant_jet_generators (hR : ConstantTaylorJetClosure) (
     have h := Submodule.finrank_le L
     rwa [Module.finrank_eq_card_basis v, Fintype.card_fin, RingOfIntegers.rank] at h
   set ψ : 𝓞 F →+ euclidean.mixedSpace F := euclideanIntegerEmbedding with hPsiEq
-  have hPsiInjective : Function.Injective ψ := by
+  have hInj : Function.Injective ψ := by
     intro a a' h
     rw [hPsiEq, euclideanIntegerEmbedding_apply, euclideanIntegerEmbedding_apply] at h
     have h2 := (euclidean.toMixed F).symm.injective h
@@ -176,10 +176,10 @@ theorem exists_bounded_constant_jet_generators (hR : ConstantTaylorJetClosure) (
       rfl
     rw [h, ← Submodule.map_span, v.span_eq, Submodule.map_top, LinearMap.mem_range]
     rfl
-  set bounded_growth : Fin k → mixedSpace F := fun i => mixedEmbedding F ((v i : 𝓞 F) : F) with hMixedEmbeddingDef
-  have htop : ⊤ ≤ Submodule.span ℝ (Set.range bounded_growth) := by
-    obtain ⟨M, hM, hML⟩ := exists_pos_nat_mul_mem_of_nonzero_mul_mem hDiscNeZero (L := L) hΔ
-    have hDataZ : ∀ p : L, mixedEmbedding F ((p : 𝓞 F) : F) ∈ Submodule.span ℝ (Set.range bounded_growth) := by
+  set embeddedUnits : Fin k → mixedSpace F := fun i => mixedEmbedding F ((v i : 𝓞 F) : F) with hMixedEmbeddingDef
+  have htop : ⊤ ≤ Submodule.span ℝ (Set.range embeddedUnits) := by
+    obtain ⟨M, hM, hML⟩ := exists_pos_nat_mul_mem_of_nonzero_mul_mem hDeltaNe18 (L := L) hΔ
+    have hMemSpan : ∀ p : L, mixedEmbedding F ((p : 𝓞 F) : F) ∈ Submodule.span ℝ (Set.range embeddedUnits) := by
       intro p
       let Φ : L →+ mixedSpace F := (mixedEmbedding F).toAddMonoidHom.comp
         ((algebraMap (𝓞 F) F).toAddMonoidHom.comp L.subtype.toAddMonoidHom)
@@ -187,7 +187,7 @@ theorem exists_bounded_constant_jet_generators (hR : ConstantTaylorJetClosure) (
         conv_lhs => rw [← v.sum_repr p]
         rw [map_sum]
         simp only [map_zsmul]
-      have hp : mixedEmbedding F ((p : 𝓞 F) : F) = ∑ i, (v.repr p i : ℝ) • bounded_growth i := by
+      have hp : mixedEmbedding F ((p : 𝓞 F) : F) = ∑ i, (v.repr p i : ℝ) • embeddedUnits i := by
         change Φ p = _
         rw [hΦ]
         exact Finset.sum_congr rfl fun i _ => (Int.cast_smul_eq_zsmul ℝ _ _).symm
@@ -195,7 +195,7 @@ theorem exists_bounded_constant_jet_generators (hR : ConstantTaylorJetClosure) (
       exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
     rw [← (latticeBasis F).span_eq, Submodule.span_le]
     rintro _ ⟨j, rfl⟩
-    have hj := hDataZ ⟨(M : 𝓞 F) * RingOfIntegers.basis F j, hML _⟩
+    have hj := hMemSpan ⟨(M : 𝓞 F) * RingOfIntegers.basis F j, hML _⟩
     have he : mixedEmbedding F (((M : 𝓞 F) * RingOfIntegers.basis F j : 𝓞 F) : F) =
         (M : ℝ) • latticeBasis F j := by
       rw [latticeBasis_apply, integralBasis_apply, Nat.cast_smul_eq_nsmul, nsmul_eq_mul]
@@ -205,32 +205,32 @@ theorem exists_bounded_constant_jet_generators (hR : ConstantTaylorJetClosure) (
     have hM' : (M : ℝ) ≠ 0 := by exact_mod_cast hM.ne'
     have := Submodule.smul_mem _ (M : ℝ)⁻¹ hj
     rwa [smul_smul, inv_mul_cancel₀ hM', one_smul] at this
-  have projHeight_factorial : finrank ℚ F ≤ k := by
-    have h1 := finrank_range_le_card (R := ℝ) bounded_growth
+  have hDegLe : finrank ℚ F ≤ k := by
+    have h1 := finrank_range_le_card (R := ℝ) embeddedUnits
     rw [Fintype.card_fin] at h1
     unfold Set.finrank at h1
-    have h2 : finrank ℝ (⊤ : Submodule ℝ (mixedSpace F)) ≤ finrank ℝ (Submodule.span ℝ (Set.range bounded_growth)) :=
+    have h2 : finrank ℝ (⊤ : Submodule ℝ (mixedSpace F)) ≤ finrank ℝ (Submodule.span ℝ (Set.range embeddedUnits)) :=
       Submodule.finrank_mono htop
     rw [finrank_top, mixedEmbedding.finrank] at h2
     omega
-  have hSizeEq2 : LinearIndependent ℝ bounded_growth :=
+  have hLinIndep : LinearIndependent ℝ embeddedUnits :=
     linearIndependent_of_top_le_span_of_card_eq_finrank htop
       (by rw [Fintype.card_fin, mixedEmbedding.finrank]; omega)
   have hb : LinearIndependent ℝ b :=
-    hSizeEq2.map' (euclidean.toMixed F).symm.toLinearEquiv.toLinearMap
+    hLinIndep.map' (euclidean.toMixed F).symm.toLinearEquiv.toLinearMap
       (LinearMap.ker_eq_bot.mpr (euclidean.toMixed F).symm.injective)
-  have hM4 : ∀ z ∈ Submodule.span ℤ (Set.range b), z ≠ 0 → 1 ≤ 1 * ‖z‖ := by
-    intro z hz hZero
+  have hNormGe : ∀ z ∈ Submodule.span ℤ (Set.range b), z ≠ 0 → 1 ≤ 1 * ‖z‖ := by
+    intro z hz hzNe
     obtain ⟨p, rfl⟩ := (hmem z).1 hz
     rw [one_mul]
-    refine one_le_embedding_norm_of_ne_zero fun h => hZero ?_
+    refine one_le_embedding_norm_of_ne_zero fun h => hzNe ?_
     rw [h, map_zero]
   set ρ' := house (Δ : F) * Real.exp (logRootDiscriminant F) with hRhoLeLam
-  have hDual : ∀ y ∈ Submodule.span ℝ (Set.range b), y ≠ 0 →
+  have hLowerNorm : ∀ y ∈ Submodule.span ℝ (Set.range b), y ≠ 0 →
       isTraceFreeDualVector (Submodule.span ℤ (Set.range b)) y → 1 ≤ ρ' * ‖y‖ := by
     intro y _ hy0 hy
     set p := traceDual3 (euclidean.toMixed F y)
-    obtain ⟨α, hα, hAlphaP⟩ := exists_codifferent_of_integral_pairing (mixedEmbedding F (Δ : F) * p) fun t => by
+    obtain ⟨α, hα, hAlphaEq⟩ := exists_codifferent_of_integral_pairing (mixedEmbedding F (Δ : F) * p) fun t => by
       obtain ⟨q, hq⟩ := hy (ψ (Δ * t)) ((hmem _).2 ⟨⟨Δ * t, hΔ t⟩, rfl⟩)
       refine ⟨q, ?_⟩
       rw [← hq, hPsiEq, euclideanIntegerEmbedding_apply, inner_eq_mixed_trace_pairing, ← mixed_trace_pairing_mul_right]
@@ -238,26 +238,26 @@ theorem exists_bounded_constant_jet_generators (hR : ConstantTaylorJetClosure) (
       rw [map_mul]
     have hα0 : α ≠ 0 := by
       rintro rfl
-      rw [map_zero] at hAlphaP
-      have hDeltaNeZero : (Δ : F) ≠ 0 := by exact_mod_cast hDiscNeZero
+      rw [map_zero] at hAlphaEq
+      have hDeltaNeZero : (Δ : F) ≠ 0 := by exact_mod_cast hDeltaNe18
       have hp0 : p = 0 := by
         have h1 : mixedEmbedding F ((Δ : F)⁻¹) * (mixedEmbedding F (Δ : F) * p) = p := by
           rw [← mul_assoc, ← map_mul, inv_mul_cancel₀ hDeltaNeZero, map_one, one_mul]
-        rw [← h1, ← hAlphaP, mul_zero]
+        rw [← h1, ← hAlphaEq, mul_zero]
       apply hy0
       have h2 : traceDual3 (euclidean.toMixed F y) = traceDual3 (euclidean.toMixed F 0) := by
         rw [map_zero]
         exact hp0.trans (by simp [traceDual3]; rfl)
       exact (euclidean.toMixed F).injective (trace_dual_injective h2)
-    have hBounds2 : hasIntegralTracePairings (id : 𝓞 F → 𝓞 F) α := by
+    have hIntegral : hasIntegralTracePairings (id : 𝓞 F → 𝓞 F) α := by
       intro i
       obtain ⟨q, hq⟩ := (FractionalIdeal.mem_dual one_ne_zero).1 hα (i : F)
         ((FractionalIdeal.mem_one_iff _).2 ⟨i, rfl⟩)
       exact ⟨q, by simpa [Algebra.traceForm_apply] using hq.symm⟩
-    have hLow4 := trace_integral_house_lower_bound F α hBounds2 hα0
-    have hInd2 : house α ≤ house (Δ : F) * ‖y‖ := by
+    have hAlphaProp := trace_integral_house_lower_bound F α hIntegral hα0
+    have hHouseLe : house α ≤ house (Δ : F) * ‖y‖ := by
       refine house_le_of_infinite_place_le3 fun w => ?_
-      rw [← normAtPlace_apply w α, hAlphaP]
+      rw [← normAtPlace_apply w α, hAlphaEq]
       refine (norm_at_place_le_euclidean_norm _ w).trans ?_
       refine (euclidean_norm_mul_le_of_place_bound _ p (house_nonneg (Δ : F)) fun w' => ?_).trans ?_
       · rw [normAtPlace_apply]
@@ -267,21 +267,21 @@ theorem exists_bounded_constant_jet_generators (hR : ConstantTaylorJetClosure) (
       rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
     calc (1 : ℝ) = Real.exp (logRootDiscriminant F) * Real.exp (-logRootDiscriminant F) := he.symm
       _ ≤ Real.exp (logRootDiscriminant F) * (house (Δ : F) * ‖y‖) :=
-          mul_le_mul_of_nonneg_left (hLow4.trans hInd2) (Real.exp_pos _).le
+          mul_le_mul_of_nonneg_left (hAlphaProp.trans hHouseLe) (Real.exp_pos _).le
       _ = ρ' * ‖y‖ := by rw [hRhoLeLam]; ring
-  obtain ⟨b', hSpanEq, hlen, hCoord⟩ := reduced (euclidean.mixedSpace F) k b 1 ρ' hb hM4 hDual
+  obtain ⟨b', hBasisSpan, hlen, hBasisBound⟩ := reduced (euclidean.mixedSpace F) k b 1 ρ' hb hNormGe hLowerNorm
   have hPreimages : ∀ j, ∃ p : L, ψ p = b' j := fun j =>
-    (hmem _).1 (hSpanEq ▸ Submodule.subset_span ⟨j, rfl⟩)
+    (hmem _).1 (hBasisSpan ▸ Submodule.subset_span ⟨j, rfl⟩)
   choose β hβ using hPreimages
   refine ⟨k, fun j => (β j : 𝓞 F), hk, fun j => (β j).2, fun j => ?_, fun y hy => ?_⟩
   · exact (house_le_embedding_norm2 _).trans ((hβ j).symm ▸ hlen j)
-  · have hyL : ψ y ∈ Submodule.span ℤ (Set.range b') := hSpanEq ▸ (hmem _).2 ⟨⟨y, hy⟩, rfl⟩
+  · have hyL : ψ y ∈ Submodule.span ℤ (Set.range b') := hBasisSpan ▸ (hmem _).2 ⟨⟨y, hy⟩, rfl⟩
     obtain ⟨c, hc⟩ := Submodule.mem_span_range_iff_exists_fun ℤ |>.1 hyL
-    refine ⟨c, hPsiInjective ?_, fun j => ?_⟩
+    refine ⟨c, hInj ?_, fun j => ?_⟩
     · rw [← hc, map_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [← zsmul_eq_mul, map_zsmul, hβ j]
-    · have h := hCoord (fun j => (c j : ℝ)) j
+    · have h := hBasisBound (fun j => (c j : ℝ)) j
       have hs : ∑ j, (c j : ℝ) • b' j = ψ y := by
         rw [← hc]
         exact Finset.sum_congr rfl fun j _ => Int.cast_smul_eq_zsmul ℝ _ _

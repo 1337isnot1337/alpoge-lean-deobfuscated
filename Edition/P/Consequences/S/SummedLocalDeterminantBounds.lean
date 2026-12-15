@@ -16,7 +16,7 @@ open StatementData IsDedekindDomain NumberField Real Module
 
 theorem sum_log_norm_le_of_local_bounds {L : Type} [Field L] [NumberField L] {ρ j₁ j₂ : L}
     {p N A : ℕ} {g : HeightOneSpectrum (𝓞 L) → ℝ} (hN : 0 < N)
-    (hg : ∀ w, 0 ≤ g w) (hAux5 : ∀ w, WeightedJOrderBound p A N ρ j₁ j₂ w (g w)) :
+    (hg : ∀ w, 0 ≤ g w) (hLocalBound40 : ∀ w, WeightedJOrderBound p A N ρ j₁ j₂ w (g w)) :
     (N : ℝ) * ∑ᶠ w, g w * log (Ideal.absNorm w.asIdeal : ℝ) ≤
       ∑ᶠ w, (projectiveVanishingOrder w ρ : ℝ) * log (Ideal.absNorm w.asIdeal : ℝ) +
         (A / p : ℝ) * (∑ᶠ w, max 0 (-(projectiveVanishingOrder w j₁ : ℝ)) * log (Ideal.absNorm w.asIdeal : ℝ) +
@@ -33,7 +33,7 @@ theorem sum_log_norm_le_of_local_bounds {L : Type} [Field L] [NumberField L] {ρ
   have hg0 : ∀ w, w ∉ S → g w = 0 := by
     intro w hw
     obtain ⟨h1, h2, h3⟩ := hoff w hw
-    have h := hAux5 w
+    have h := hLocalBound40 w
     simp only [WeightedJOrderBound, weightedNegativeJOrders, h1, h2, h3, Int.cast_zero, min_self, add_zero,
       mul_zero, zero_add] at h
     have hNPos : (0 : ℝ) < N := by exact_mod_cast hN
@@ -51,7 +51,7 @@ theorem sum_log_norm_le_of_local_bounds {L : Type} [Field L] [NumberField L] {ρ
     Finset.mul_sum, ← Finset.sum_add_distrib, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun w _ => ?_
   have hl := (log_abs_norm_pos2 w).le
-  have h := hAux5 w
+  have h := hLocalBound40 w
   simp only [WeightedJOrderBound, weightedNegativeJOrders] at h
   have hm : ∀ a : ℝ, min 0 a = -max 0 (-a) := fun a => by
     rcases le_total 0 a with ha | ha

@@ -31,8 +31,8 @@ theorem coeff_norm_sum_monomials_le {ι σ : Type} (s : Finset ι) (f : ι → �
   classical
   have hsub : (∑ j ∈ s, monomial (f j) (c j)).support ⊆ s.image f := by
     intro e he
-    obtain ⟨j, hj, hBasisMem2⟩ := Finset.mem_biUnion.1 (support_sum he)
-    rw [Finset.mem_singleton.1 (support_monomial_subset hBasisMem2)]
+    obtain ⟨j, hj, hjCoeff⟩ := Finset.mem_biUnion.1 (support_sum he)
+    rw [Finset.mem_singleton.1 (support_monomial_subset hjCoeff)]
     exact Finset.mem_image_of_mem f hj
   calc _ ≤ ∑ e ∈ s.image f, ((∑ j ∈ s, monomial (f j) (c j)).coeff e).natAbs := Finset.sum_le_sum_of_subset hsub
     _ = ∑ j ∈ s, ((∑ j ∈ s, monomial (f j) (c j)).coeff (f j)).natAbs := Finset.sum_image hf
@@ -99,9 +99,9 @@ theorem growth_iterate_le_lift_of_le_99 {G G' : ℕ → ℕ} (hL : Lift G G') {i
 
 theorem mul_exp_growth_succ_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') (g : ℕ) : (g : ℝ) * Real.exp (G (g + 1)) ≤ G' g := by
   set c := G (g + 1)
-  have hSign5 : g ≤ c := (Nat.le_succ g).trans ((Nat.le_succ _).trans (succ_le_growth3 hL.1 (g + 1)))
+  have hgLeC : g ≤ c := (Nat.le_succ g).trans ((Nat.le_succ _).trans (succ_le_growth3 hL.1 (g + 1)))
   have hc : c ≤ G (G g) := hL.1.1 (succ_le_growth3 hL.1 g)
-  have hEstimate20 : g * 3 ^ c ≤ G' g := by
+  have hGThreeBound : g * 3 ^ c ≤ G' g := by
     calc g * 3 ^ c ≤ (c + 2) ^ 2 * (c + 2) ^ c := by
           apply Nat.mul_le_mul
           · nlinarith
@@ -115,7 +115,7 @@ theorem mul_exp_growth_succ_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') (g : �
         gcongr
         rw [← Real.exp_one_pow]
         exact pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_three.le c
-    _ ≤ G' g := by exact_mod_cast hEstimate20
+    _ ≤ G' g := by exact_mod_cast hGThreeBound
 
 
 theorem sum_log_norm_le_log_radical_product {m : ℕ} (a : Fin (m + 2) → ℤ) (ha : ∀ j, a j ≠ 0) (S : Set (FinitePlace ℚ))
@@ -123,7 +123,7 @@ theorem sum_log_norm_le_log_radical_product {m : ℕ} (a : Fin (m + 2) → ℤ) 
     ∑ᶠ w ∈ S, importedCharts.logNorm2 w ≤ Real.log (abcRadical (∏ j, a j).natAbs) := by
   obtain ⟨e, he⟩ := ArithmeticCore.V.AbcCriteria.Assumptions2.rational_finite_place_prime_equivalence
   set f : FinitePlace ℚ → ℕ := fun w => (e w : ℕ)
-  have hProdBound : ∏ j, a j ≠ 0 := Finset.prod_ne_zero_iff.2 fun j _ => ha j
+  have hProdNeZero : ∏ j, a j ≠ 0 := Finset.prod_ne_zero_iff.2 fun j _ => ha j
   have hsub : f '' S ⊆ ((∏ j, a j).natAbs.primeFactors : Set ℕ) := by
     rintro _ ⟨w, hw, rfl⟩
     obtain ⟨j, hj⟩ := hS w hw
@@ -136,7 +136,7 @@ theorem sum_log_norm_le_log_radical_product {m : ℕ} (a : Fin (m + 2) → ℤ) 
       simp [h1]
     rw [Finset.mem_coe, Nat.mem_primeFactors]
     exact ⟨(e w).2, Int.natCast_dvd.1 (hdvd.trans (Finset.dvd_prod_of_mem a (Finset.mem_univ j))),
-      Int.natAbs_ne_zero.2 hProdBound⟩
+      Int.natAbs_ne_zero.2 hProdNeZero⟩
   have hinj : Set.InjOn f S := fun w _ w' _ h => e.injective (Subtype.ext h)
   have hfin : (f '' S).Finite := (Finset.finite_toSet _).subset hsub
   calc ∑ᶠ w ∈ S, importedCharts.logNorm2 w = ∑ᶠ w ∈ S, Real.log (f w : ℝ) :=
@@ -172,8 +172,8 @@ end AbcRadicalBound
 open AbcRadicalBound MvPolynomial NumberField Height ArithmeticCore.V.Vojta StatementData in
 theorem primitive_sum_bound_of_tuple_height : PrimitiveSumOfTupleHeight := by
   intro G G' hL hT g n hn a hsum hgcd
-  have hGLePow : G g ≤ G' g := growth_iterate_le_lift_of_le_99 hL (i := 1) (by norm_num) g
-  have hg1 : g + 1 ≤ G' g := (succ_le_growth3 hL.1 g).trans hGLePow
+  have hGLeG : G g ≤ G' g := growth_iterate_le_lift_of_le_99 hL (i := 1) (by norm_num) g
+  have hg1 : g + 1 ≤ G' g := (succ_le_growth3 hL.1 g).trans hGLeG
   rcases n with _ | m
   · right
     intro i
@@ -221,17 +221,17 @@ theorem primitive_sum_bound_of_tuple_height : PrimitiveSumOfTupleHeight := by
     induction i using Fin.cases with
     | zero => simp [Fin.init, inv_mul_cancel₀ ha0]
     | succ i => simp [hx, Fin.init, div_eq_inv_mul]
-  rcases hT g m (by omega) ℚ x with ⟨H, hHNonneg, hErrorBound, hHx⟩ | hBounded3
+  rcases hT g m (by omega) ℚ x with ⟨H, hHNe15, hBounded40, hEvalEq77⟩ | hBounded3
   · left
-    refine ⟨homogenize4 (G g) H, G g, homogenize_on_ne_zero hHNonneg, homogenize_is_homogeneous5 hErrorBound.1,
-      bounded_mono115 hGLePow (bounded_homogenize_on hErrorBound), ?_⟩
+    refine ⟨homogenize4 (G g) H, G g, homogenize_on_ne_zero hHNe15, homogenize_is_homogeneous5 hBounded40.1,
+      bounded_mono115 hGLeG (bounded_homogenize_on hBounded40), ?_⟩
     apply Int.cast_injective (α := ℚ)
     rw [← ArithmeticCore.V.PairHeightApplications.aeval_int_cast_eq_cast_eval, Int.cast_zero]
-    have hPoint4 : (fun i => ((Fin.init a i : ℤ) : ℚ)) = (a 0 : ℚ) • (Fin.cons 1 x : Fin (m + 1) → ℚ) := by
+    have hVecEq : (fun i => ((Fin.init a i : ℤ) : ℚ)) = (a 0 : ℚ) • (Fin.cons 1 x : Fin (m + 1) → ℚ) := by
       rw [hcons, smul_smul, mul_inv_cancel₀ ha0, one_smul]
       rfl
-    rw [hPoint4, ArithmeticCore.V.PairHeightApplications.aeval_smul_of_is_homogeneous5 (homogenize_is_homogeneous5 hErrorBound.1),
-      aeval_homogenize_on_cons_one, hHx, mul_zero]
+    rw [hVecEq, ArithmeticCore.V.PairHeightApplications.aeval_smul_of_is_homogeneous5 (homogenize_is_homogeneous5 hBounded40.1),
+      aeval_homogenize_on_cons_one, hEvalEq77, mul_zero]
   · right
     have hdisc : Real.log |((discr ℚ : ℤ) : ℝ)| = 0 := by rw [discr_rat]; simp
     simp only [growthValue, Module.finrank_self, hdisc, add_zero, mul_one] at hBounded3
@@ -257,7 +257,7 @@ theorem primitive_sum_bound_of_tuple_height : PrimitiveSumOfTupleHeight := by
         simp only [hx, map_div₀, imported_bound_spec, div_one]
     set M : ℝ := ((⨆ i, |Fin.init a i| : ℤ) : ℝ) with hMDef
     set R : ℝ := (abcRadical (∏ j, a j).natAbs : ℝ) with hRDef
-    have hRBound : 0 < R := by rw [hRDef]; exact_mod_cast ArithmeticCore.V.PairHeightApplications.one_le_natural_radical6 _
+    have hRPos : 0 < R := by rw [hRDef]; exact_mod_cast ArithmeticCore.V.PairHeightApplications.one_le_natural_radical6 _
     have hM : ∀ j : Fin (m + 1), |(a j.castSucc : ℝ)| ≤ M := fun j => by
       rw [hMDef, ← Int.cast_abs]
       exact_mod_cast le_ciSup (Set.finite_range fun j => |Fin.init a j|).bddAbove j
@@ -267,14 +267,14 @@ theorem primitive_sum_bound_of_tuple_height : PrimitiveSumOfTupleHeight := by
         exact_mod_cast Int.one_le_abs (ha _)
       exact h1.trans (hM 0)
     have hε : (0 : ℝ) ≤ 1 + 1 / (g + 1) := by positivity
-    have hlog : Real.log M ≤ (1 + 1 / (g + 1)) * Real.log R + G (g + 1) := by
+    have hLogMBound : Real.log M ≤ (1 + 1 / (g + 1)) * Real.log R + G (g + 1) := by
       rw [hh] at hBounded3
       exact hBounded3.trans (by gcongr)
-    have hMPowerBound : M ≤ Real.exp (G (g + 1)) * R ^ (1 + 1 / (g + 1) : ℝ) := by
+    have hMBound : M ≤ Real.exp (G (g + 1)) * R ^ (1 + 1 / (g + 1) : ℝ) := by
       calc M = Real.exp (Real.log M) := (Real.exp_log (by linarith)).symm
-        _ ≤ Real.exp ((1 + 1 / (g + 1)) * Real.log R + G (g + 1)) := Real.exp_le_exp.2 hlog
+        _ ≤ Real.exp ((1 + 1 / (g + 1)) * Real.log R + G (g + 1)) := Real.exp_le_exp.2 hLogMBound
         _ = Real.exp (G (g + 1)) * R ^ (1 + 1 / (g + 1) : ℝ) := by
-          rw [Real.rpow_def_of_pos hRBound, ← Real.exp_add]
+          rw [Real.rpow_def_of_pos hRPos, ← Real.exp_add]
           ring_nf
     have imported_bound_spec : ∀ i, |(a i : ℝ)| ≤ (m + 1) * M := fun i => by
       induction i using Fin.lastCases with
@@ -289,9 +289,9 @@ theorem primitive_sum_bound_of_tuple_height : PrimitiveSumOfTupleHeight := by
       | cast j =>
         have : (1 : ℝ) ≤ m + 1 := by have := (Nat.cast_nonneg m : (0 : ℝ) ≤ m); linarith
         exact (hM j).trans (le_mul_of_one_le_left (by linarith) this)
-    have hProductBound3 : (m + 1 : ℝ) ≤ g := by exact_mod_cast hn
+    have hmLe : (m + 1 : ℝ) ≤ g := by exact_mod_cast hn
     have hK : (m + 1 : ℝ) * Real.exp (G (g + 1)) ≤ G' g :=
-      (mul_le_mul_of_nonneg_right hProductBound3 (Real.exp_pos _).le).trans (mul_exp_growth_succ_le_lift hL g)
+      (mul_le_mul_of_nonneg_right hmLe (Real.exp_pos _).le).trans (mul_exp_growth_succ_le_lift hL g)
     intro i
     calc |(a i : ℝ)| ≤ (m + 1) * M := imported_bound_spec i
       _ ≤ (m + 1) * (Real.exp (G (g + 1)) * R ^ (1 + 1 / (g + 1) : ℝ)) := by gcongr

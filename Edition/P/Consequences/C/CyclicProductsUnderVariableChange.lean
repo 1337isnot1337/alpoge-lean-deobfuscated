@@ -24,17 +24,17 @@ private lemma importedTwoCubic_variableChange {K : Type} [Field K] (W : Weierstr
 
 theorem cyclic_product_of_variable_change : PointEquivImpliesProductInvariance := by
   classical
-  intro hPeriod K _ W C
-  obtain ⟨e, he⟩ := hPeriod K W C
+  intro hMain K _ W C
+  obtain ⟨e, he⟩ := hMain K W C
   refine ⟨e, fun p T _ hT => ?_⟩
-  have hProdBound : ∏ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • e T).xRep 0) =
+  have hProdEq : ∏ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • e T).xRep 0) =
       ((C.u : K) ^ 6) ^ (p - 1) * ∏ k ∈ Finset.Ico 1 p, importedTwoCubic (C • W) ((k • T).xRep 0) := by
     rw [← Nat.card_Ico 1 p, ← Finset.prod_const, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun k hk => ?_
     rw [Finset.mem_Ico] at hk
-    have hkLeT : k • T ≠ 0 := nsmul_ne_zero_of_lt_addOrderOf (by omega) (hT ▸ hk.2)
-    rw [← map_nsmul, he _ hkLeT, importedTwoCubic_variableChange]
-  rw [normalizedTorsionProduct, normalizedTorsionProduct, hProdBound, variableChange_Δ, Units.val_inv_eq_inv_val]
+    have hkTNe : k • T ≠ 0 := nsmul_ne_zero_of_lt_addOrderOf (by omega) (hT ▸ hk.2)
+    rw [← map_nsmul, he _ hkTNe, importedTwoCubic_variableChange]
+  rw [normalizedTorsionProduct, normalizedTorsionProduct, hProdEq, variableChange_Δ, Units.val_inv_eq_inv_val]
   have hu : (C.u : K) ^ 12 ≠ 0 := pow_ne_zero _ C.u.ne_zero
   generalize ∏ k ∈ Finset.Ico 1 p, importedTwoCubic (C • W) ((k • T).xRep 0) = P
   rw [mul_pow, mul_pow, ← pow_mul, ← pow_mul, inv_pow, inv_pow, div_eq_mul_inv, div_eq_mul_inv,

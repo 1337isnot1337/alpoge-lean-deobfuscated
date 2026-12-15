@@ -15,27 +15,27 @@ open Polynomial.Bivariate (swap)
 open scoped Classical
 
 theorem sum_fiber_discrepancy_eq_zero : BoxPolynomialBasics → CurveFiberRootFacts → ClosedFiberDiscrepancySumZero := by
-  intro bound6 comparison2 L _ m O₁ O₂ approxClosure c₁ c₂ hdeg h
-  have swapLabel := fun G : L[X][X] => bound6 L m m 0 0 G 0
-  have c₁' := (swapLabel O₁).2.2.2.2.2.2.2.2.2.1 _ c₁
+  intro hBase hStep L _ m O₁ O₂ IsRelativelyClose c₁ c₂ hCompat h
+  have hBoundZero := fun G : L[X][X] => hBase L m m 0 0 G 0
+  have c₁' := (hBoundZero O₁).2.2.2.2.2.2.2.2.2.1 _ c₁
   have flip : ∀ O : L[X][X], IsAdmissibleCurve m O → ∀ x y, x ∈ periodPoints2 (swap O) y ↔ y ∈ periodPoints2 O x := fun O c x y => by
-    rw [(comparison2 L m _ y ((swapLabel O).2.2.2.2.2.2.2.2.2.1 _ c)).2.2, (comparison2 L m _ x c).2.2, ← (swapLabel O).2.2.2.2.2.2.1 (x, y)]
+    rw [(hStep L m _ y ((hBoundZero O).2.2.2.2.2.2.2.2.2.1 _ c)).2.2, (hStep L m _ x c).2.2, ← (hBoundZero O).2.2.2.2.2.2.1 (x, y)]
     rfl
   set n := yDegree O₁ * degreeInX O₂ with hn
-  let c : L → ℕ := fun x' => ∑ v ∈ approxClosure, ∑ y ∈ periodPoints2 O₁ v, if x' ∈ periodPoints2 (swap O₂) y then 1 else 0
-  have sub : ∀ v ∈ approxClosure, ∀ y ∈ periodPoints2 O₁ v, (approxClosure.filter fun x' => x' ∈ periodPoints2 (swap O₂) y) = periodPoints2 (swap O₂) y := by
+  let c : L → ℕ := fun x' => ∑ v ∈ IsRelativelyClose, ∑ y ∈ periodPoints2 O₁ v, if x' ∈ periodPoints2 (swap O₂) y then 1 else 0
+  have sub : ∀ v ∈ IsRelativelyClose, ∀ y ∈ periodPoints2 O₁ v, (IsRelativelyClose.filter fun x' => x' ∈ periodPoints2 (swap O₂) y) = periodPoints2 (swap O₂) y := by
     intro v hWitness y hy
     ext x'
     exact ⟨fun h' => (mem_filter.1 h').2, fun h' => mem_filter.2 ⟨(h v hWitness).2 x' ⟨y, hy, h'⟩, h'⟩⟩
-  have total : ∑ x' ∈ approxClosure, c x' = ∑ elem3 ∈ approxClosure, n := by
+  have total : ∑ x' ∈ IsRelativelyClose, c x' = ∑ elem3 ∈ IsRelativelyClose, n := by
     rw [sum_comm]
     refine sum_congr rfl fun v hWitness => ?_
     rw [sum_comm, hn, ← (h v hWitness).1.1, ← smul_eq_mul, ← sum_const]
     refine sum_congr rfl fun y hy => ?_
     rw [← card_filter, sub v hWitness y hy, (h v hWitness).1.2 y hy]
-  have le : ∀ x' ∈ approxClosure, c x' ≤ n := by
+  have le : ∀ x' ∈ IsRelativelyClose, c x' ≤ n := by
     intro x' _
-    have e : c x' = ∑ v ∈ approxClosure, ∑ y ∈ periodPoints2 O₂ x', if v ∈ periodPoints2 (swap O₁) y then 1 else 0 := by
+    have e : c x' = ∑ v ∈ IsRelativelyClose, ∑ y ∈ periodPoints2 O₂ x', if v ∈ periodPoints2 (swap O₁) y then 1 else 0 := by
       refine sum_congr rfl fun v _ => ?_
       rw [← card_filter, ← card_filter]
       congr 1
@@ -43,15 +43,15 @@ theorem sum_fiber_discrepancy_eq_zero : BoxPolynomialBasics → CurveFiberRootFa
       simp only [mem_filter, flip O₁ c₁, flip O₂ c₂, and_comm]
     rw [e, sum_comm]
     calc _ ≤ ∑ _y ∈ periodPoints2 O₂ x', degreeInX O₁ := sum_le_sum fun y _ => by
-          rw [← card_filter, ← (swapLabel O₁).2.2.2.2.2.2.2.2.1]
-          exact (card_le_card fun v hWitness => (mem_filter.1 hWitness).2).trans (comparison2 L m _ y c₁').2.1
+          rw [← card_filter, ← (hBoundZero O₁).2.2.2.2.2.2.2.2.1]
+          exact (card_le_card fun v hWitness => (mem_filter.1 hWitness).2).trans (hStep L m _ y c₁').2.1
       _ ≤ degreeInX O₁ * yDegree O₂ := by
-          rw [sum_const, smul_eq_mul, mul_comm]; exact Nat.mul_le_mul_left _ (comparison2 L m _ x' c₂).2.1
-      _ ≤ n := hdeg
+          rw [sum_const, smul_eq_mul, mul_comm]; exact Nat.mul_le_mul_left _ (hStep L m _ x' c₂).2.1
+      _ ≤ n := hCompat
   have eq := (sum_eq_sum_iff_of_le le).1 total
   unfold fiberDiscrepancy
   rw [sum_sub_distrib, sub_eq_zero, ← hn]
-  calc ∑ v ∈ approxClosure, (n : L) * v = ∑ x' ∈ approxClosure, ∑ v ∈ approxClosure, ∑ y ∈ periodPoints2 O₁ v, if x' ∈ periodPoints2 (swap O₂) y then x' else 0 := by
+  calc ∑ v ∈ IsRelativelyClose, (n : L) * v = ∑ x' ∈ IsRelativelyClose, ∑ v ∈ IsRelativelyClose, ∑ y ∈ periodPoints2 O₁ v, if x' ∈ periodPoints2 (swap O₂) y then x' else 0 := by
         refine sum_congr rfl fun x' hx' => ?_
         rw [← eq x' hx']
         simp only [c, Nat.cast_sum, sum_mul, Nat.cast_ite, Nat.cast_one, Nat.cast_zero, ite_mul, one_mul, zero_mul]
@@ -63,9 +63,9 @@ theorem sum_fiber_discrepancy_eq_zero : BoxPolynomialBasics → CurveFiberRootFa
         rw [← sum_filter, sub v hWitness y hy]
 
 theorem hSix2 : ExistsNonzeroFiberDiscrepancy := by
-  intro L _ _ O₁ O₂ approxClosure hNonzero h
+  intro L _ _ O₁ O₂ IsRelativelyClose hSubringData h
   obtain ⟨φ⟩ : Nonempty (L →+* ℂ) := inferInstance
-  obtain ⟨v, hWitness, hmax⟩ := exists_max_image approxClosure (fun v => Complex.normSq (φ v)) hNonzero
+  obtain ⟨v, hWitness, hmax⟩ := exists_max_image IsRelativelyClose (fun v => Complex.normSq (φ v)) hSubringData
   refine ⟨v, hWitness, fun h0 => ?_⟩
   obtain ⟨full, ⟨v', ⟨y', hy', hv'⟩, hne'⟩, closed⟩ := h v hWitness
   have e : ∑ y ∈ periodPoints2 O₁ v, ∑ x' ∈ periodPoints2 (swap O₂) y, (v - x') = 0 := by
@@ -74,7 +74,7 @@ theorem hSix2 : ExistsNonzeroFiberDiscrepancy := by
       fun y hy => by rw [sum_sub_distrib, sum_const, nsmul_eq_mul, full.2 y hy]
     rw [sum_congr rfl this, sum_sub_distrib, sum_const, nsmul_eq_mul, full.1, fiberDiscrepancy, Nat.cast_mul, mul_assoc]
   let t : L →+ ℝ := Complex.reAddGroupHom.comp ((AddMonoidHom.mulLeft (starRingEnd ℂ (φ v))).comp φ.toAddMonoidHom)
-  have ht : ∀ x' ∈ approxClosure, Complex.normSq (φ v - φ x') ≤ 2 * t (v - x') := by
+  have ht : ∀ x' ∈ IsRelativelyClose, Complex.normSq (φ v - φ x') ≤ 2 * t (v - x') := by
     intro x' hx'
     have := hmax x' hx'
     simp only [Complex.normSq_apply] at this

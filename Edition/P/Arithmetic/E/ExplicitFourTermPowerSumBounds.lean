@@ -54,10 +54,10 @@ theorem auxLogBound_le_ack (b : ℕ) : iteratedTowerGrowth b ≤ ack 12 b :=
 
 theorem jump_iterate_properties {G : ℕ → ℕ} (h : Good G) :
     ExplicitInequalities2.BoundedNumberFieldZero (jump2^[2] G) ∧ BoundedCommonExtension fun m => jump2^[2] G m * (2 * m + 3) :=
-  have hInvJNonneg : IteratedLift 1 G (jump2^[1] G) := ⟨h, fun _ => le_rfl⟩
-  have hFirstCond : IteratedLift 1 (jump2^[1] G) (jump2^[2] G) := ⟨h.jump_iterate_step_bounded 1, fun _ => le_rfl⟩
-  ⟨IntegralPointCounting.small_solution_of_lift _ _ hFirstCond (Curves2.discriminant_and_northcott_bounds _ _ hInvJNonneg.lift) (IntegralPointCounting.elimination_bounds_of_lift _ _ hInvJNonneg.lift),
-    field_bound_of_monotone_curve_bound (h.jump_iterate_step_bounded 2).1 (Curves2.discriminant_and_northcott_bounds _ _ hFirstCond.lift)⟩
+  have hJumpOne : IteratedLift 1 G (jump2^[1] G) := ⟨h, fun _ => le_rfl⟩
+  have hJumpTwo : IteratedLift 1 (jump2^[1] G) (jump2^[2] G) := ⟨h.jump_iterate_step_bounded 1, fun _ => le_rfl⟩
+  ⟨IntegralPointCounting.small_solution_of_lift _ _ hJumpTwo (Curves2.discriminant_and_northcott_bounds _ _ hJumpOne.lift) (IntegralPointCounting.elimination_bounds_of_lift _ _ hJumpOne.lift),
+    field_bound_of_monotone_curve_bound (h.jump_iterate_step_bounded 2).1 (Curves2.discriminant_and_northcott_bounds _ _ hJumpTwo.lift)⟩
 
 theorem uniform_count_consequences_hold : HeightBoundStatement2 ackTwelveBound (growthValue ackTwelveBound) iteratedTowerGrowth (fun m => iteratedTowerGrowth m * (2 * m + 3))
     (composedConstUniform polynomialTransferDenominator polynomialTransferConstant E.explicitTotalBound) :=

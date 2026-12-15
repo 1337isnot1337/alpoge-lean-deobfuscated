@@ -28,13 +28,13 @@ theorem approx {K R : Type} [Field K] [CommRing R] [IsDedekindDomain R] [Algebra
     obtain ⟨r, hr⟩ := hdx (x v) (Finset.mem_image_of_mem x hWitness)
     exact ⟨r, by rw [hr, Algebra.smul_def]⟩
   choose! y hy using hy
-  have hdNonneg : d ≠ 0 := nonZeroDivisors.ne_zero hd
+  have hDNeZero : d ≠ 0 := nonZeroDivisors.ne_zero hd
   set D : K := algebraMap R K d with hD
   have hD0 : D ≠ 0 := by
     rw [hD]; exact (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hd)
-  have hSpan : Ideal.span {d} ≠ 0 := by
-    rw [Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot]; exact hdNonneg
-  set T : Finset (HeightOneSpectrum R) := s ∪ (Ideal.finite_factors hSpan).toFinset with hT
+  have hSpanNeZero : Ideal.span {d} ≠ 0 := by
+    rw [Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot]; exact hDNeZero
+  set T : Finset (HeightOneSpectrum R) := s ∪ (Ideal.finite_factors hSpanNeZero).toFinset with hT
   have hM : ∀ v : HeightOneSpectrum R, ∃ k : ℕ,
       exp (-(k : ℤ)) < v.valuation K D * (v.valuation K c)⁻¹ ∧
       exp (-(k : ℤ)) < v.valuation K D := by
@@ -57,54 +57,54 @@ theorem approx {K R : Type} [Field K] [CommRing R] [IsDedekindDomain R] [Algebra
     rw [exp_le_exp, neg_le_neg_iff, Int.ofNat_le]
     exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) hWitness
   refine ⟨algebraMap R K g / D, fun v hWitness => ?_, fun v hWitness => ?_⟩
-  · have hVZero : v ∈ T := Finset.mem_union_left _ hWitness
-    have hgEq := hg v hVZero
-    simp only [hWitness, ↓reduceIte] at hgEq
+  · have hVMem : v ∈ T := Finset.mem_union_left _ hWitness
+    have hgv := hg v hVMem
+    simp only [hWitness, ↓reduceIte] at hgv
     have key : c * (algebraMap R K g / D - x v) * D = c * algebraMap R K (g - y v) := by
       rw [map_sub, hy v hWitness]; field_simp
-    have hcSpec : v.valuation K c ≠ 0 := (Valuation.ne_zero_iff _).2 hc
-    have hDSpec : v.valuation K D ≠ 0 := (Valuation.ne_zero_iff _).2 hD0
+    have hValNeZero : v.valuation K c ≠ 0 := (Valuation.ne_zero_iff _).2 hc
+    have hValNe19 : v.valuation K D ≠ 0 := (Valuation.ne_zero_iff _).2 hD0
     have h3 : v.valuation K (c * (algebraMap R K g / D - x v)) * v.valuation K D ≤
         v.valuation K D := by
       rw [← map_mul, key, map_mul]
       calc v.valuation K c * v.valuation K (algebraMap R K (g - y v))
           ≤ v.valuation K c * (v.valuation K D * (v.valuation K c)⁻¹) :=
-            by gcongr; exact (hbound v hVZero _ hgEq).trans (hM v).1.le
+            by gcongr; exact (hbound v hVMem _ hgv).trans (hM v).1.le
         _ = v.valuation K D := by
-            rw [mul_comm, mul_assoc, inv_mul_cancel₀ hcSpec, mul_one]
+            rw [mul_comm, mul_assoc, inv_mul_cancel₀ hValNeZero, mul_one]
     calc v.valuation K (c * (algebraMap R K g / D - x v))
         = v.valuation K (c * (algebraMap R K g / D - x v)) * v.valuation K D *
-            (v.valuation K D)⁻¹ := by rw [mul_assoc, mul_inv_cancel₀ hDSpec, mul_one]
+            (v.valuation K D)⁻¹ := by rw [mul_assoc, mul_inv_cancel₀ hValNe19, mul_one]
       _ ≤ v.valuation K D * (v.valuation K D)⁻¹ := by gcongr
-      _ = 1 := mul_inv_cancel₀ hDSpec
-  · have hDSpec : v.valuation K D ≠ 0 := (Valuation.ne_zero_iff _).2 hD0
+      _ = 1 := mul_inv_cancel₀ hValNe19
+  · have hValNe19 : v.valuation K D ≠ 0 := (Valuation.ne_zero_iff _).2 hD0
     have h3 : v.valuation K (algebraMap R K g) ≤ v.valuation K D := by
-      by_cases hVZero : v ∈ T
-      · have hgEq := hg v hVZero
-        simp only [hWitness, ↓reduceIte, sub_zero] at hgEq
-        exact (hbound v hVZero g hgEq).trans (hM v).2.le
-      · have hWeightEq : d ∉ v.asIdeal := by
-          intro hWeightEq
-          apply hVZero
+      by_cases hVMem : v ∈ T
+      · have hgv := hg v hVMem
+        simp only [hWitness, ↓reduceIte, sub_zero] at hgv
+        exact (hbound v hVMem g hgv).trans (hM v).2.le
+      · have hdMem11 : d ∉ v.asIdeal := by
+          intro hdMem11
+          apply hVMem
           rw [hT, Finset.mem_union, Set.Finite.mem_toFinset]
-          exact Or.inr (Ideal.dvd_span_singleton.2 hWeightEq)
+          exact Or.inr (Ideal.dvd_span_singleton.2 hdMem11)
         rw [hD, valuation_of_algebraMap (K := K) v d,
-          (intValuation_eq_one_iff_mem_primeCompl v d).2 hWeightEq]
+          (intValuation_eq_one_iff_mem_primeCompl v d).2 hdMem11]
         exact valuation_le_one v g
     have key : v.valuation K (algebraMap R K g / D) * v.valuation K D =
         v.valuation K (algebraMap R K g) := by
       rw [← map_mul, div_mul_cancel₀ _ hD0]
     calc v.valuation K (algebraMap R K g / D)
         = v.valuation K (algebraMap R K g / D) * v.valuation K D *
-            (v.valuation K D)⁻¹ := by rw [mul_assoc, mul_inv_cancel₀ hDSpec, mul_one]
+            (v.valuation K D)⁻¹ := by rw [mul_assoc, mul_inv_cancel₀ hValNe19, mul_one]
       _ ≤ v.valuation K D * (v.valuation K D)⁻¹ := by rw [key]; gcongr
-      _ = 1 := mul_inv_cancel₀ hDSpec
+      _ = 1 := mul_inv_cancel₀ hValNe19
 
 theorem exists_refinement4 {K : Type} [Field K] {A : Subring K} [IsDedekindDomain A]
     [IsFractionRing A K] (W : ValuationSubring K) (hW : (A : Set K) ⊆ W) (htop : W ≠ ⊤) :
     ∃ v : HeightOneSpectrum A, W = (v.valuation K).valuationSubring := by
   classical
-  have hLeOne2 : ∀ a : A, W.valuation (a : K) ≤ 1 := fun a =>
+  have hValLeOne : ∀ a : A, W.valuation (a : K) ≤ 1 := fun a =>
     (W.valuation_le_one_iff _).2 (hW a.2)
   let p : Ideal A :=
     { carrier := {a | W.valuation (a : K) < 1}
@@ -115,7 +115,7 @@ theorem exists_refinement4 {K : Type} [Field K] {A : Subring K} [IsDedekindDomai
       smul_mem' := fun r a ha => by
         show W.valuation ((r : K) * a) < 1
         rw [map_mul]
-        exact lt_of_le_of_lt (mul_le_of_le_one_left' (hLeOne2 r)) ha }
+        exact lt_of_le_of_lt (mul_le_of_le_one_left' (hValLeOne r)) ha }
   have hmem : ∀ a : A, a ∈ p ↔ W.valuation (a : K) < 1 := fun a => Iff.rfl
   have hp : p.IsPrime := by
     refine ⟨?_, ?_⟩
@@ -125,8 +125,8 @@ theorem exists_refinement4 {K : Type} [Field K] {A : Subring K} [IsDedekindDomai
       rw [hmem, hmem]
       by_contra h
       push Not at h
-      have ha := le_antisymm (hLeOne2 a) h.1
-      have hb := le_antisymm (hLeOne2 b) h.2
+      have ha := le_antisymm (hValLeOne a) h.1
+      have hb := le_antisymm (hValLeOne b) h.2
       rw [ha, hb, one_mul] at hab
       exact lt_irrefl _ hab
   obtain ⟨x, hx⟩ : ∃ x, x ∉ W := by
@@ -136,10 +136,10 @@ theorem exists_refinement4 {K : Type} [Field K] {A : Subring K} [IsDedekindDomai
   have hx0 : x ≠ 0 := fun h => hx (h ▸ W.zero_mem)
   have hxv : 1 < W.valuation x := by
     rw [← not_le, W.valuation_le_one_iff]; exact hx
-  obtain ⟨n, e, he, hNonzero⟩ := IsFractionRing.div_surjective (A := A) x⁻¹
+  obtain ⟨n, e, he, hDivEq⟩ := IsFractionRing.div_surjective (A := A) x⁻¹
   have he0 : algebraMap A K e ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors he
   have hn : algebraMap A K n = x⁻¹ * algebraMap A K e := by
-    rw [← hNonzero, div_mul_cancel₀ _ he0]
+    rw [← hDivEq, div_mul_cancel₀ _ he0]
   have hnNeZero : n ≠ 0 := by
     rintro rfl
     rw [map_zero, eq_comm, mul_eq_zero] at hn
@@ -149,7 +149,7 @@ theorem exists_refinement4 {K : Type} [Field K] {A : Subring K} [IsDedekindDomai
     change W.valuation (algebraMap A K n) < 1
     rw [hn, map_mul, map_inv₀]
     calc (W.valuation x)⁻¹ * W.valuation (algebraMap A K e) ≤ (W.valuation x)⁻¹ :=
-          mul_le_of_le_one_right' (hLeOne2 e)
+          mul_le_of_le_one_right' (hValLeOne e)
       _ < 1 := inv_lt_one_of_one_lt₀ hxv
   have hbot : p ≠ ⊥ := by
     intro h
@@ -159,11 +159,11 @@ theorem exists_refinement4 {K : Type} [Field K] {A : Subring K} [IsDedekindDomai
   refine ⟨v, ?_⟩
   have hsub : v.valuationSubringAtPrime K ≤ W := by
     rintro y ⟨a, s, hs, rfl⟩
-    have hs1 : W.valuation (s : K) = 1 := le_antisymm (hLeOne2 s) (not_lt.1 hs)
+    have hs1 : W.valuation (s : K) = 1 := le_antisymm (hValLeOne s) (not_lt.1 hs)
     rw [← W.valuation_le_one_iff, map_mul, map_inv₀]
     change W.valuation (a : K) * (W.valuation (s : K))⁻¹ ≤ 1
     rw [hs1, inv_one, mul_one]
-    exact hLeOne2 a
+    exact hValLeOne a
   rw [← valuationSubringAtPrime_eq_valuationSubring]
   exact (ValuationSubring.eq_of_le_of_ne_top _ hsub htop).symm
 
@@ -179,7 +179,7 @@ theorem scaled_approximation_of_dedekind : ScaledApproximationOfDedekindData := 
       (IsDedekindDomain.HeightOneSpectrum.valuationSubring_valuation_injective K).injOn
   obtain ⟨f, h1, h2⟩ :=
     scaled_approximation_of_dedekind.approx s (fun v => a (v.valuation K).valuationSubring) hc
-  refine ⟨f, fun P hP => ?_, fun P hP hAAux => ?_⟩
+  refine ⟨f, fun P hP => ?_, fun P hP hPProp => ?_⟩
   · by_cases htop : P = ⊤
     · subst htop; exact ValuationSubring.mem_top _
     obtain ⟨v, rfl⟩ := scaled_approximation_of_dedekind.exists_refinement4 P (hS P hP) htop
@@ -187,7 +187,7 @@ theorem scaled_approximation_of_dedekind : ScaledApproximationOfDedekindData := 
     exact (Valuation.mem_valuationSubring_iff _ _).2 (h1 v hWitness)
   · by_cases htop : P = ⊤
     · subst htop; exact ValuationSubring.mem_top _
-    obtain ⟨v, rfl⟩ := scaled_approximation_of_dedekind.exists_refinement4 P hAAux htop
+    obtain ⟨v, rfl⟩ := scaled_approximation_of_dedekind.exists_refinement4 P hPProp htop
     have hWitness : v ∉ s := by simp only [s, Finset.mem_preimage]; exact hP
     exact (Valuation.mem_valuationSubring_iff _ _).2 (h2 v hWitness)
 

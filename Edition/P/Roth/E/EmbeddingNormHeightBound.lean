@@ -36,16 +36,16 @@ theorem max_one_norm_le_exp_height : EmbeddingHeightBound := by
     · exact le_ciSup_of_le (Finite.bddAbove_range fun i => w (x i)) 0 (by simp [x])
     · exact le_ciSup_of_le (Finite.bddAbove_range fun i => w (x i)) 1
         (by simp [x, w, InfinitePlace.apply])
-  have hPowBound8 : infiniteNorm2 w x ≤ infiniteNorm2 w x ^ w.mult :=
+  have hNormLePow : infiniteNorm2 w x ≤ infiniteNorm2 w x ^ w.mult :=
     le_self_pow₀ (hI w) InfinitePlace.mult_ne_zero
-  have hRest : 1 ≤ ∏ w' ∈ Finset.univ.erase w, infiniteNorm2 w' x ^ w'.mult :=
+  have hOneLeProd : 1 ≤ ∏ w' ∈ Finset.univ.erase w, infiniteNorm2 w' x ^ w'.mult :=
     Finset.one_le_prod₀ fun w' _ => one_le_pow₀ (hI w')
-  have hProdBound : infiniteNorm2 w x ^ w.mult ≤ ∏ w' : InfinitePlace F, infiniteNorm2 w' x ^ w'.mult := by
+  have hPowLeProd : infiniteNorm2 w x ^ w.mult ≤ ∏ w' : InfinitePlace F, infiniteNorm2 w' x ^ w'.mult := by
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ w)]
-    exact le_mul_of_one_le_right (zero_le_one.trans ((hI w).trans hPowBound8)) hRest
+    exact le_mul_of_one_le_right (zero_le_one.trans ((hI w).trans hNormLePow)) hOneLeProd
   have hfin : 1 ≤ ∏ᶠ v : FinitePlace F, finiteNorm2 v x := one_le_finprod hF
   unfold relativeMultiplicativeHeight
-  calc max 1 ‖σ α‖ ≤ ∏ w' : InfinitePlace F, infiniteNorm2 w' x ^ w'.mult := hw.trans (hPowBound8.trans hProdBound)
+  calc max 1 ‖σ α‖ ≤ ∏ w' : InfinitePlace F, infiniteNorm2 w' x ^ w'.mult := hw.trans (hNormLePow.trans hPowLeProd)
     _ ≤ _ := le_mul_of_one_le_right
         (zero_le_one.trans (Finset.one_le_prod₀ fun w' _ => one_le_pow₀ (hI w'))) hfin
 

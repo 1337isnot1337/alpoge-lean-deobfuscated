@@ -55,13 +55,13 @@ theorem exists_integral_nonzero_jacobian2 [IsDiscreteValuationRing V] {p : K} (p
   have k : ∀ w : R, ∃ k : ℕ, p ^ k • w ∈ V := fun w => by
     obtain ⟨a, b, h, rfl⟩ := IsFractionRing.div_surjective V w
     obtain ⟨q, e⟩ : ∃ q : V, algebraMap K R p = q := ⟨⟨_, (V.valuation_le_one_iff _).1 p1.le⟩, rfl⟩
-    have prodB := nonZeroDivisors.ne_zero h
+    have hNeZero := nonZeroDivisors.ne_zero h
     obtain ⟨ϖ, ir⟩ := IsDiscreteValuationRing.exists_irreducible V
-    obtain ⟨k, s⟩ := IsDiscreteValuationRing.associated_pow_irreducible prodB ir
+    obtain ⟨k, s⟩ := IsDiscreteValuationRing.associated_pow_irreducible hNeZero ir
     obtain ⟨t, ht⟩ := s.dvd.trans (pow_dvd_pow_of_dvd (Ideal.mem_span_singleton.1 (ir.maximalIdeal_eq.le ((V.valuation_lt_one_iff q).2 (e ▸ p1)))) k)
     refine ⟨k, ?_⟩
     rw [Algebra.smul_def, map_pow, e, show (q : R) ^ k = b * t from congrArg Subtype.val ht, mul_right_comm]
-    exact mul_mem ((mul_div_cancel₀ (a : R) fun z => prodB (Subtype.ext z)).symm ▸ a.2 : (b : R) * (a / b) ∈ V) t.2
+    exact mul_mem ((mul_div_cancel₀ (a : R) fun z => hNeZero (Subtype.ext z)).symm ▸ a.2 : (b : R) * (a / b) ∈ V) t.2
   choose k hk using fun i => k (y i)
   refine ⟨_, hk, ?_⟩
   rw [show (Matrix.of fun a b => D a (p ^ k b • y b)) = Matrix.diagonal fun b => algebraMap K R (p ^ k b) from Matrix.ext fun a b => by

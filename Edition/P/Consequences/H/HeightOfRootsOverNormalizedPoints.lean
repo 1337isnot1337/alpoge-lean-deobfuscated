@@ -19,12 +19,12 @@ theorem logHeight_normalized_eq {F κ : Type} [Field F] [NumberField F] [Finite 
     logHeight (fun o : Option κ => o.elim 1 fun i => P i / P i₀) = logHeight P := by
   have := Fintype.ofFinite κ
   set Q : Option κ → F := fun o => o.elim (P i₀) P
-  have hSmulCompat : (P i₀)⁻¹ • Q = fun o : Option κ => o.elim 1 fun i => P i / P i₀ := by
+  have hInvSmulQ : (P i₀)⁻¹ • Q = fun o : Option κ => o.elim 1 fun i => P i / P i₀ := by
     funext o
     cases o with
     | none => simp [Q, hP₀]
     | some i => simp [Q, div_eq_inv_mul]
-  rw [← hSmulCompat, logHeight_smul_eq_logHeight Q (inv_ne_zero hP₀)]
+  rw [← hInvSmulQ, logHeight_smul_eq_logHeight Q (inv_ne_zero hP₀)]
   apply le_antisymm
   · convert logHeight_comp_le (fun o : Option κ => o.elim i₀ id) P using 2
     funext o
@@ -40,11 +40,11 @@ theorem logHeight_root_le3 {F κ : Type} [Field F] [NumberField F] [Finite κ]
   have := Fintype.ofFinite κ
   have hcard : (Multiset.card (AdmissibleAbsValues.archAbsVal (K := F)) : ℝ) = finrank ℚ F := by
     exact_mod_cast totalWeight_eq_finrank F
-  have hRoot5 :=
+  have hEvalBound :=
     ArithmeticCore.V.Northcott3.log_height_root_le_of_sum_eq_zero (fun j => aeval (fun i => P i / P i₀) (A j)) hlead y hy
-  have hVal2 := logHeight_aeval_le2 A hA (fun i => P i / P i₀)
-  rw [logHeight_normalized_eq P i₀ hP₀] at hVal2
-  rw [hcard] at hRoot5
+  have hEvalRatio := logHeight_aeval_le2 A hA (fun i => P i / P i₀)
+  rw [logHeight_normalized_eq P i₀ hP₀] at hEvalRatio
+  rw [hcard] at hEvalBound
   linarith
 
 end ArithmeticResults.GeneratedCotangent2.LocalHeightEstimates

@@ -40,7 +40,7 @@ theorem siegelParam_open_preconnected_nonempty :
     IsOpen {u : ScalarSymmetricCoords g | IsPeriodMatrix (symmetricPeriodMatrix u)} ∧
     IsPreconnected {u : ScalarSymmetricCoords g | IsPeriodMatrix (symmetricPeriodMatrix u)} ∧
     {u : ScalarSymmetricCoords g | IsPeriodMatrix (symmetricPeriodMatrix u)}.Nonempty := by
-  refine ⟨isOpen_iff_mem_nhds.2 fun u hu => ?_, Convex.isPreconnected fun u hu v hWitness a b a0 prodB exists_fourth_roots =>
+  refine ⟨isOpen_iff_mem_nhds.2 fun u hu => ?_, Convex.isPreconnected fun u hu v hv a b a0 hbNonneg hab =>
     ?_, ?_⟩
   · obtain ⟨c, c0, hc⟩ := exists_pos_def_l1_lower_bound hu.2
     have h1 : ∀ᶠ x in nhds u, ∀ i j,
@@ -52,14 +52,14 @@ theorem siegelParam_open_preconnected_nonempty :
           (c / 2) (by positivity)
       filter_upwards [this] with x hx
       exact le_of_lt (by simpa [Real.dist_eq] using hx)
-    filter_upwards [h1] with v hWitness
+    filter_upwards [h1] with v hv
     refine siegel_iff_posDef_im.2 fun x hx => ?_
     have h2 : |x ⬝ᵥ ((symmetricPeriodMatrix v).map Complex.im - (symmetricPeriodMatrix u).map Complex.im) *ᵥ x| ≤ c /
       2 * (∑ i, |x i|) * ∑ i, |x i| := by
       refine abs_dot_product_le_l1_mul _ _ fun i => ?_
       change |((symmetricPeriodMatrix v).map Complex.im - (symmetricPeriodMatrix u).map Complex.im) i ⬝ᵥ x| ≤ _
       rw [dotProduct_comm]
-      exact abs_dot_product_le_l1_mul _ _ fun j => hWitness i j
+      exact abs_dot_product_le_l1_mul _ _ fun j => hv i j
     obtain ⟨i, hi⟩ := Function.ne_iff.1 hx
     have s : 0 < ∑ i, |x i| := (abs_pos.2 hi).trans_le
       (Finset.single_le_sum (f := fun i => |x i|) (fun _ _ => abs_nonneg _) (Finset.mem_univ i))
@@ -73,7 +73,7 @@ theorem siegelParam_open_preconnected_nonempty :
       b • (symmetricPeriodMatrix v).map Complex.im := by
       ext i j; simp [symmetricPeriodMatrix]
     have h1 := siegel_iff_posDef_im.1 hu x hx
-    have h2 := siegel_iff_posDef_im.1 hWitness x hx
+    have h2 := siegel_iff_posDef_im.1 hv x hx
     rw [e, add_mulVec, smul_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul, dotProduct_smul,
       smul_eq_mul,
       smul_eq_mul]
@@ -185,12 +185,12 @@ theorem deriv_zero_of_quarter_point_deriv_zero {θ : ℂ → RationalCoordinateP
       have d2 := hasDerivAt_mul_cube_zero t ih hx he
       simp only [add_zero] at d1
       have u1 := (((a (x + e)).hasDerivAt.mul ((a (x + e)).hasDerivAt.fun_pow 3))).unique d1
-      have hOneLeZ2 : deriv (θ · (x + e)) 0 = 0 := by
+      have hInCone4 : deriv (θ · (x + e)) 0 = 0 := by
         have : 4 * θ 0 (x + e) ^ 3 * deriv (θ · (x + e)) 0 = 0 := by
           refine Eq.trans ?_ u1; push_cast; ring
         simpa [ne] using this
       have hDerivUnique := (((a x).hasDerivAt.mul ((a (x + e)).hasDerivAt.fun_pow 3))).unique d2
-      have hDerivZero : deriv (θ · x) 0 = 0 := by simpa [hOneLeZ2, ne] using hDerivUnique
+      have hDerivZero : deriv (θ · x) 0 = 0 := by simpa [hInCone4, ne] using hDerivUnique
       exact (a x).hasDerivAt.congr_deriv hDerivZero
   rintro x ⟨j, hj⟩
   refine (key j x ?_).deriv
@@ -277,7 +277,7 @@ theorem one_le_pow_mul_norm_thetaNull (d : 2 ∣ r) (z : r ≠ 0) (s : IsPeriodM
     1 ≤ 2 ^ g * ‖thetaValueVector r Ω‖ := by
   obtain ⟨x, x1, hx⟩ := exists_max_norm_thetaChar s
   obtain ⟨c, hc⟩ := (theta_satisfies_addition_law s two_ne_zero).hSixProd
-  have hPos13 := norm_nonneg (thetaValueVector r Ω)
+  have hNormNonneg := norm_nonneg (thetaValueVector r Ω)
   set N := ‖thetaValueVector r Ω‖ with hN
   set S := ‖theta7 Ω x‖
   have key : ∀ a : RationalCoordinatePair (Fin g), 2 ^ g * ‖theta7 Ω (rationalToRealPair a)‖ ^ 4 ≤ 2 ^ g *
@@ -311,7 +311,7 @@ theorem one_le_pow_mul_norm_thetaNull (d : 2 ∣ r) (z : r ≠ 0) (s : IsPeriodM
   have p : (1 : ℝ) ≤ 2 ^ g := one_le_pow₀ one_le_two
   by_contra! H
   have : N ≤ 1 := by nlinarith
-  have : N ^ 3 ≤ N := pow_le_of_le_one hPos13 this (by norm_num)
+  have : N ^ 3 ≤ N := pow_le_of_le_one hNormNonneg this (by norm_num)
   nlinarith
 
 end ArithBounds.CoordinateBoundParameters.oddChar.Cone
@@ -369,38 +369,38 @@ theorem exists_continuous_deriv_thetaChar {U : Set ℂ} (hU : IsOpen U) {W : ℂ
   have o : IsOpen (U ×ˢ (Set.univ : Set ((Fin g → ℂ) × (Fin g → ℂ)))) := hU.prod isOpen_univ
   have w (i j) : DifferentiableOn ℂ (fun z : ℂ × (Fin g → ℂ) × (Fin g → ℂ) => W z.1 i j)
       (U ×ˢ Set.univ) := ((hW i j).comp differentiable_fst).differentiableOn
-  have hOneLeZ2 : DifferentiableOn ℂ (fun z : ℂ × (Fin g → ℂ) × (Fin g → ℂ) => W z.1 *ᵥ z.2.1 + z.2.2)
+  have hInCone4 : DifferentiableOn ℂ (fun z : ℂ × (Fin g → ℂ) × (Fin g → ℂ) => W z.1 *ᵥ z.2.1 + z.2.2)
       (U ×ˢ Set.univ) := differentiableOn_pi.2 fun i => by
     simp only [Pi.add_apply, mulVec, dotProduct]
     exact (DifferentiableOn.fun_sum fun j _ => (w i j).fun_mul (by fun_prop)).fun_add (by fun_prop)
-  have hAnalytic2 : AnalyticOnNhd ℂ Φ (U ×ˢ Set.univ) :=
+  have hAnalytic : AnalyticOnNhd ℂ Φ (U ×ˢ Set.univ) :=
     (analytic_on_nhd_of_differentiable_on o (differentiable_exp_pi_i.comp_differentiableOn
       (DifferentiableOn.fun_sum fun j _ => DifferentiableOn.fun_mul (by fun_prop)
-        (differentiableOn_pi.1 hOneLeZ2 j)))).mul (analytic_theta_series o w hOneLeZ2 fun z hz => h _ hz.1)
+        (differentiableOn_pi.1 hInCone4 j)))).mul (analytic_theta_series o w hInCone4 fun z hz => h _ hz.1)
   exact ⟨fun a => fderiv ℂ Φ (τ, complexifyVector a.1, complexifyVector a.2) (1, 0),
-    (continuousOn_first_partial hAnalytic2).comp_continuous
+    (continuousOn_first_partial hAnalytic).comp_continuous
     (f := fun a : RealCoordinatePair (Fin g) => (τ, complexifyVector a.1, complexifyVector a.2)) (by
       fun_prop) fun _ => ⟨hτ, trivial⟩,
-    fun a => hasDerivAt_first_variable2 hAnalytic2 hτ (complexifyVector a.1, complexifyVector a.2)⟩
+    fun a => hasDerivAt_first_variable2 hAnalytic hτ (complexifyVector a.1, complexifyVector a.2)⟩
 
 theorem fderiv_thetaMap_injective (d : 4 ∣ r) (z : r ≠ 0) {u : ScalarSymmetricCoords g}
     (s : IsPeriodMatrix (symmetricPeriodMatrix u)) :
     Function.Injective (fderiv ℂ (thetaConeParametrization r) u) := by
   refine (injective_iff_map_eq_zero _).2 fun t ht => ?_
   let W : ℂ → Matrix (Fin g) (Fin g) ℂ := fun x => symmetricPeriodMatrix (u + x • t)
-  have hExponentPos : W 0 = symmetricPeriodMatrix u := by simp [W]
-  have inverseScale3 (i j) (x : ℂ) : HasDerivAt (fun x => W x i j) (t.2 s(i, j)) x := by
+  have hWZero : W 0 = symmetricPeriodMatrix u := by simp [W]
+  have hWDeriv (i j) (x : ℂ) : HasDerivAt (fun x => W x i j) (t.2 s(i, j)) x := by
     simpa [W, symmetricPeriodMatrix] using ((hasDerivAt_id x).mul_const (t.2 s(i, j))).const_add (u.2 s(i, j))
-  have hW (i j) : Differentiable ℂ fun x => W x i j := fun x => (inverseScale3 i j x).differentiableAt
+  have hW (i j) : Differentiable ℂ fun x => W x i j := fun x => (hWDeriv i j x).differentiableAt
   have o : IsOpen {x : ℂ | IsPeriodMatrix (W x)} :=
     siegelParam_open_preconnected_nonempty.1.preimage (f := fun x : ℂ => u + x • t) (by fun_prop)
-  have m : (0 : ℂ) ∈ {x : ℂ | IsPeriodMatrix (W x)} := show IsPeriodMatrix (W 0) from hExponentPos ▸ s
+  have m : (0 : ℂ) ∈ {x : ℂ | IsPeriodMatrix (W x)} := show IsPeriodMatrix (W 0) from hWZero ▸ s
   obtain ⟨D, c, hD⟩ := exists_continuous_deriv_thetaChar o hW (fun _ => id) m
-  have hDelta5 (a) : HasDerivAt (fun x : ℂ => Complex.exp (u.1 + x * t.1) * theta7 (W x) a)
+  have hDerivExp (a) : HasDerivAt (fun x : ℂ => Complex.exp (u.1 + x * t.1) * theta7 (W x) a)
       (Complex.exp u.1 * (t.1 * theta7 (symmetricPeriodMatrix u) a + D a)) 0 := by
     refine ((((hasDerivAt_id (0 : ℂ)).mul_const t.1).const_add u.1).cexp.fun_mul (hD a)).congr_deriv
       ?_
-    simp only [id, zero_mul, add_zero, hExponentPos]
+    simp only [id, zero_mul, add_zero, hWZero]
     ring
   have l : HasDerivAt (fun x : ℂ => thetaConeParametrization r (u + x • t)) 0 0 :=
     ht ▸ (analyticOnNhd_thetaMap u s).differentiableAt.hasFDerivAt.hasLineDerivAt t
@@ -408,7 +408,7 @@ theorem fderiv_thetaMap_injective (d : 4 ∣ r) (z : r ≠ 0) {u : ScalarSymmetr
     Complex.exp (u.1 + x * t.1) * theta7 (W x) (rationalToRealPair a))
     (Filter.mem_of_superset (o.mem_nhds m) fun x hx => thetaChar_satisfies_relations hx _)
     (thetaChar_nonvanishing_shift m (Complex.exp_ne_zero _)) (fun a =>
-      (hDelta5 _).differentiableAt) fun a ha => by
+      (hDerivExp _).differentiableAt) fun a ha => by
       obtain ⟨q, rfl⟩ := d
       obtain ⟨b, y, rfl⟩ := exists_torsion_rep_add_lattice z (b := a) (by
         rw [mul_comm, mul_smul]; exact nsmul_mem ha _)
@@ -424,22 +424,22 @@ theorem fderiv_thetaMap_injective (d : 4 ∣ r) (z : r ≠ 0) {u : ScalarSymmetr
     Continuous.ext_on (dense_pow_division_points le_rfl)
       ((s.theta_is_theta_form.continuous2.const_mul _).add c) continuous_const (by
       rintro _ ⟨a, ha, rfl⟩
-      exact (mul_eq_zero.1 ((hDelta5 _).deriv.symm.trans (k a ha))).resolve_left (Complex.exp_ne_zero _))
-  have t2 : t.2 = 0 := funext fun i => Sym2.inductionOn i fun i j => (inverseScale3 i j 0).deriv.symm.trans
+      exact (mul_eq_zero.1 ((hDerivExp _).deriv.symm.trans (k a ha))).resolve_left (Complex.exp_ne_zero _))
+  have t2 : t.2 = 0 := funext fun i => Sym2.inductionOn i fun i j => (hWDeriv i j 0).deriv.symm.trans
     (period_deriv_zero_of_theta_scaling (c := -t.1) o (fun i j => (hW i j).differentiableOn) (fun _ =>
       id) m
-      (fun a _ => by rw [(hD a).deriv, hExponentPos]; linear_combination congrFun e a) i j)
+      (fun a _ => by rw [(hD a).deriv, hWZero]; linear_combination congrFun e a) i j)
   obtain ⟨a, ha⟩ := Function.ne_iff.1 s.theta_ne_zero
-  have BlockIndex : W = fun _ => symmetricPeriodMatrix u := by
+  have hWConst : W = fun _ => symmetricPeriodMatrix u := by
     funext x
     ext i j
     simp [W, symmetricPeriodMatrix, t2]
-  have D_one_pos : D a = 0 := by
+  have hDaZero : D a = 0 := by
     have := hD a
-    rw [BlockIndex] at this
+    rw [hWConst] at this
     exact this.unique (hasDerivAt_const _ _)
   have := congrFun e a
-  rw [D_one_pos, add_zero] at this
+  rw [hDaZero, add_zero] at this
   exact Prod.ext ((mul_eq_zero.1 this).resolve_right ha) t2
 
 end ArithBounds.CoordinateBoundParameters.oddChar.Cone

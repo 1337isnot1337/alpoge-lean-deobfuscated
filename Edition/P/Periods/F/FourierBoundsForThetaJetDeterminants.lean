@@ -288,12 +288,12 @@ private theorem bounded_fourier_weighted_theta_sum (e : Bool) (b : BoundedCoordi
         (c * weightedThetaJetSeries e (thetaPointOfCoords M ξ).1 (if e then (thetaPointOfCoords M ξ).2 else 0)
           (boundedToRealPair b) t) := by
   let v : (Fin g → ℤ) → Fin g → ℤ := fun l i => M * l i + (b.1 i : ℕ)
-  have hWitness : ∀ l i, (M : ℂ) * shiftedIndex3 (boundedToRealPair b) l i = v l i := fun l i => by
+  have hScaleEq : ∀ l i, (M : ℂ) * shiftedIndex3 (boundedToRealPair b) l i = v l i := fun l i => by
     have : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (b.1 i).pos.ne'
     simp only [shiftedIndex3, boundedToRealPair, v]
     push_cast
     field_simp
-  have hPointwise : ∀ ξ l,
+  have hExpSum : ∀ ξ l,
     p (v l) * expPiI ((fun i => 2 * (l i : ℂ) + (boundedToRealPair b).1 i) ⬝ᵥ complexifyVector
     (boundedToRealPair b).2) *
       fourierMonomial (shiftedThetaExponent (if e then M else 0) (v l)) ξ =
@@ -301,15 +301,15 @@ private theorem bounded_fourier_weighted_theta_sum (e : Bool) (b : BoundedCoordi
         (c * (thetaJetWeight e (shiftedIndex3 (boundedToRealPair b) l) t *
         (expPiI (2 * (shiftedIndex3 (boundedToRealPair b) l ⬝ᵥ if e then (thetaPointOfCoords M ξ).2 else 0)) *
           term (thetaPointOfCoords M ξ).1 (boundedToRealPair b) l))) := fun ξ l => by
-    rw [mul_assoc, ← theta_term_eq_phase_mul_monomial e b (hWitness l), ← hw _ _ (hWitness l)]
+    rw [mul_assoc, ← theta_term_eq_phase_mul_monomial e b (hScaleEq l), ← hw _ _ (hScaleEq l)]
     ring
-  simp only [weightedThetaJetSeries, ← tsum_mul_left, ← hPointwise]
+  simp only [weightedThetaJetSeries, ← tsum_mul_left, ← hExpSum]
   refine bounded_expansion_of_finite_fibres (fun l => ?_) (fun d => ?_) fun ξ hξ => ?_
   · refine ((IsSumOfRootsOfUnity.int_cast2 (p (v l))).mul (.of_finite_order (theta_phase_of_finite_order b l))).mono ?_
     exact (mul_one _).trans_le (hp _ _ (natAbs_le_theta_exponent_degree _ (v l)))
   · obtain ⟨s, hs, hl⟩ := exists_finset_covering_lattice_box b d.degree
     exact ⟨s, hs, fun l e => hl l fun i => e ▸ natAbs_le_theta_exponent_degree _ (v l) i⟩
-  · simp only [hPointwise]
+  · simp only [hExpSum]
     exact ((summable_weighted_theta_terms2 hξ.2 e _ (boundedToRealPair b) t).of_norm.mul_left _).mul_left
       _
 

@@ -13,10 +13,10 @@ public import P.Arithmetic.R.RootConstraintReductionConditions
 namespace ArithmeticCore.Gadget.LocalCertificateExistence
 
 theorem auxiliary_family_exists_of_components2 (hA : MatrixToRootAuxiliaryExistence) (hC : RootAuxiliaryFromConstraintsAndElimination2)
-    (hAuxiliaryPolynomials : ∀ q l : ℕ, MatrixAuxiliaryExistence 2 q (matrixAuxiliaryOffset q) (certificateDepth q l) l)
-    (hExists6 : ∀ S N : ℕ, BoundedHomogeneousElimination S N ((fun N : ℕ => (N + 1) * N)^[S] N)) (q : ℕ) :
+    (hAux75 : ∀ q l : ℕ, MatrixAuxiliaryExistence 2 q (matrixAuxiliaryOffset q) (certificateDepth q l) l)
+    (hCert4 : ∀ S N : ℕ, BoundedHomogeneousElimination S N ((fun N : ℕ => (N + 1) * N)^[S] N)) (q : ℕ) :
     auxiliaryPolynomialFamilyExists q (rootAuxiliaryOffset q) (certificateDepth q) (certificateSizeBound q) := fun l =>
-  hC q (matrixAuxiliaryOffset q + 2) (certificateDepth q l) l (certificateSizeBound q l) (hA q (matrixAuxiliaryOffset q) (certificateDepth q l) l (hAuxiliaryPolynomials q l))
-    (hExists6 _ _)
+  hC q (matrixAuxiliaryOffset q + 2) (certificateDepth q l) l (certificateSizeBound q l) (hA q (matrixAuxiliaryOffset q) (certificateDepth q l) l (hAux75 q l))
+    (hCert4 _ _)
 
 end ArithmeticCore.Gadget.LocalCertificateExistence

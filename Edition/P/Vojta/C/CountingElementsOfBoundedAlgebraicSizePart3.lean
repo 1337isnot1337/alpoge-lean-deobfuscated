@@ -71,7 +71,7 @@ private theorem bounded_polynomials_finite_card_le (g : ℕ) [Fintype σ] [Decid
       exact_mod_cast natAbs_coeff_le_of_bounded3 hH (finsuppOfFinFunction g m)
     exact abs_le.mp h
   have inj : Set.InjOn ψ {H : MvPolynomial σ ℤ | Bounded2 g H} := by
-    intro H hH H' hHReal h
+    intro H hH H' hHEq h
     ext d
     by_cases hd : ∀ i, d i ≤ g
     · have hm : finsuppOfFinFunction g (fun i => ⟨d i, Nat.lt_succ_of_le (hd i)⟩) = d := by
@@ -87,7 +87,7 @@ private theorem bounded_polynomials_finite_card_le (g : ℕ) [Fintype σ] [Decid
         intro hmem
         have := (PolynomialBoundProperties.exponent_le_total_degree_of_mem_support4 P hmem i).trans hP.1
         omega
-      rw [zero H hH, zero H' hHReal]
+      rw [zero H hH, zero H' hHEq]
   have hT : (T : Set ((σ → Fin (g + 1)) → ℤ)).Finite := T.finite_toSet
   refine ⟨Set.Finite.of_finite_image (hT.subset (Set.image_subset_iff.mpr maps)) inj, ?_⟩
   refine (Set.ncard_le_ncard_of_injOn ψ maps inj hT).trans (le_of_eq ?_)
@@ -104,10 +104,10 @@ private theorem alg_of_size_finite_card_le (E : IndependentParameterField) (g : 
   obtain ⟨hB, hcard⟩ := bounded_polynomials_finite_card_le (σ := Option E.τ) g
   set R : Finset E.K := hB.toFinset.biUnion fun H => (specializePolynomial2 E.y H).roots.toFinset
   have sub : {f | AlgOfSize2 g E.y f} ⊆ R := by
-    rintro f ⟨H, hHNonneg, hH, hf⟩
+    rintro f ⟨H, hHMem, hH, hf⟩
     simp only [R, Finset.coe_biUnion, Set.Finite.coe_toFinset, Set.mem_iUnion, Finset.mem_coe,
       Multiset.mem_toFinset, exists_prop]
-    refine ⟨H, hH, (Polynomial.mem_roots (specialize_ne_zero E.indep hHNonneg)).mpr ?_⟩
+    refine ⟨H, hH, (Polynomial.mem_roots (specialize_ne_zero E.indep hHMem)).mpr ?_⟩
     rw [Polynomial.IsRoot.def, eval_specialize3]
     exact hf
   refine ⟨R.finite_toSet.subset sub, ?_⟩
@@ -131,14 +131,14 @@ private theorem alg_of_size_finite_card_le (E : IndependentParameterField) (g : 
 private theorem tower_bound_le_iterate_six {G : ℕ → ℕ} (hG : Good G) (g : ℕ) :
     (2 * 2 ^ g + 1) ^ (g + 1) ^ (g + 1) * g ≤ G^[6] g := by
   have l1 : g ≤ G^[1] g := hG.le_growth_iterate 1 g
-  have one_le_I_one : 1 ≤ G^[1] g := by have := hG.add_le_iterate 1 g; omega
+  have hIterOne : 1 ≤ G^[1] g := by have := hG.add_le_iterate 1 g; omega
   have t2 : 2 ≤ G^[2] g := by have := hG.add_le_iterate 2 g; omega
   have p2 : 2 ^ g ≤ G^[2] g := hG.two_pow_le_growth l1
-  have hBound2_2 : 2 * 2 ^ g ≤ G^[3] g := hG.val_prod_le_add t2 p2
-  have hMulLeftLe : 2 * 2 ^ g + 1 ≤ G^[4] g := hG.val_add_le hBound2_2 (hG.up one_le_I_one (by norm_num))
-  have s2 : g + 1 ≤ G^[2] g := hG.val_add_le l1 one_le_I_one
-  have fourCoordinateTensor : (g + 1) ^ (g + 1) ≤ G^[4] g := hG.up (hG.twice_pow_le s2 s2) (by norm_num)
-  exact hG.val_prod_le_add (hG.twice_pow_le hMulLeftLe fourCoordinateTensor) (hG.le_growth_iterate 5 g)
+  have hIterThree : 2 * 2 ^ g ≤ G^[3] g := hG.val_prod_le_add t2 p2
+  have hIterFour : 2 * 2 ^ g + 1 ≤ G^[4] g := hG.val_add_le hIterThree (hG.up hIterOne (by norm_num))
+  have s2 : g + 1 ≤ G^[2] g := hG.val_add_le l1 hIterOne
+  have hPowLe : (g + 1) ^ (g + 1) ≤ G^[4] g := hG.up (hG.twice_pow_le s2 s2) (by norm_num)
+  exact hG.val_prod_le_add (hG.twice_pow_le hIterFour hPowLe) (hG.le_growth_iterate 5 g)
 
 theorem alg_of_size_count_of_lift : AlgebraicSizeCountReduction := fun _ _ hL E g hτ =>
   ⟨(alg_of_size_finite_card_le E g hτ).1, (alg_of_size_finite_card_le E g hτ).2.trans (hL.le (tower_bound_le_iterate_six hL.1 g) (by norm_num))⟩

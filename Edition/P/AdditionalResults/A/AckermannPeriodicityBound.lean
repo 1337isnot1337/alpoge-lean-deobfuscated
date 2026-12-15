@@ -8,6 +8,6 @@ set_option autoImplicit false
 
 namespace ImportedFramework
 
-def UniformGenerationBound : Prop := EffectiveCompactness.UniformEventualPeriodicity fun σ => ack (20 * σ + 40) σ
+def UniformGenerationBound : Prop := AckermannBounds4.UniformEventualPeriodicity fun σ => ack (20 * σ + 40) σ
 
 end ImportedFramework

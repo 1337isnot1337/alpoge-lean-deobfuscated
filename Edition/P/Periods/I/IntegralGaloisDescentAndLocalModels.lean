@@ -388,24 +388,24 @@ theorem conjugate_eval2_of_fixed_coeffs {σ : Γ} (h : ∀ i, GaloisCompatible �
 end
 
 theorem assemble_reduction_away_from_prime {r : ℕ} (hr : r.Prime) (scheme : IntegralChartsGiveGoodReduction) (regular : ChartIntegralityLocalToGlobal)
-    (iso : GoodReductionIsogenyInvariant) (balanced_transfer : ThetaIntegralityPropagation r) (retract : IntegralThetaModelExists r)
+    (iso : GoodReductionIsogenyInvariant) (hKey29 : ThetaIntegralityPropagation r) (retract : IntegralThetaModelExists r)
       (basis : TorsionThetaDivisibility)
     (bounded : IntegralThetaNormalizationExists r) (model : ArithmeticThetaSystemExists) : GoodReductionCriterion4 (· ≠ r) := by
   intro K _ A w E ne good
   have : Algebra.IsAlgebraic ℚ AlgebraicClosureRat := AlgebraicClosure.isAlgebraic ℚ
   obtain ⟨e⟩ : Nonempty (AlgebraicClosureRat →+* ℂ) := ⟨(IsAlgClosed.lift : AlgebraicClosureRat →ₐ[ℚ] ℂ).toRingHom⟩
-  obtain ⟨k, X, cont, exists_poly_derivation_extends, model⟩ := model K A e
-  replace exists_poly_derivation_extends := exists_poly_derivation_extends w E r hr ne.symm good
+  obtain ⟨k, X, cont, hGood, model⟩ := model K A e
+  replace hGood := hGood w E r hr ne.symm good
   have nd : ¬ E.p ∣ r := fun d => ne ((Nat.prime_dvd_prime_iff_eq Fact.out hr).1 d)
-  obtain ⟨W, N, Q', Q, q, n, κ, ret, bal⟩ := retract K e _ k X E.p E.e nd exists_poly_derivation_extends cont
-  obtain ⟨kappa, -, -, low⟩ := bounded K e _ k X E.p E.e nd exists_poly_derivation_extends cont
+  obtain ⟨W, N, Q', Q, q, n, κ, hRetract, bal⟩ := retract K e _ k X E.p E.e nd hGood cont
+  obtain ⟨hUpper, -, -, low⟩ := bounded K e _ k X E.p E.e nd hGood cont
   obtain ⟨π, hπ⟩ : ∃ π : (valuationSubringAt w).toSubring, Irreducible π :=
     IsDiscreteValuationRing.exists_irreducible (valuationSubringAt w)
   have s₀ : 16 * r ^ 2 * q ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (by decide) (pow_ne_zero _ hr.ne_zero)) ret.ne_zero
+    mul_ne_zero (mul_ne_zero (by decide) (pow_ne_zero _ hr.ne_zero)) hRetract.ne_zero
   have even : Even (16 * r ^ 2 * q) := ⟨8 * r ^ 2 * q, by ring⟩
-  obtain ⟨⟨m, ψ, b, rat⟩, step⟩ := basis K e _ k X w E r _ π hr.two_le s₀ even hπ exists_poly_derivation_extends cont
-    ⟨kappa, fun z => (low 0).2.2.elim fun _ h => h.1 (by simp [z]), fun a => by
+  obtain ⟨⟨m, ψ, b, rat⟩, step⟩ := basis K e _ k X w E r _ π hr.two_le s₀ even hπ hGood cont
+    ⟨hUpper, fun z => (low 0).2.2.elim fun _ h => h.1 (by simp [z]), fun a => by
       have b₀ : BoundedCoordinatePair (Fin (dimension6 A)) r := (low 0).2.2.choose
       simpa using (low (a - boundedToRationalPair b₀)).2.1 b₀⟩
   obtain ⟨B, c, u, i, hSurj28, co⟩ := model _ m ψ s₀ ⟨r ^ 2 * q, mul_assoc ..⟩ b.form (fun F h => by
@@ -413,12 +413,12 @@ theorem assemble_reduction_away_from_prime {r : ℕ} (hr : r.Prime) (scheme : In
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i,
       rfl⟩)) rat
   refine iso K A B w i (scheme K B w _ c π hπ (regular K B w E e _ c π fun R _ hR => ?_))
-  have key := balanced_transfer _ _ k _ X W N Q' Q q n κ _ R m ψ ret bal
+  have key := hKey29 _ _ k _ X W N Q' Q q n κ _ R m ψ hRetract bal
     (Subring.map_le_iff_le_comap.2 hR.ge) b
-  refine ⟨fun P P' x y hx hy chainAction gy => ?_, fun Φ Ψ d l hΦ hΨ rel P x hx chainAction => ?_⟩
+  refine ⟨fun P P' x y hx hy hGen26 gy => ?_, fun Φ Ψ d l hΦ hΨ rel P x hx hGen26 => ?_⟩
   · obtain ⟨⟨a, rfl⟩, a', rfl⟩ := And.intro (hSurj28 P) (hSurj28 P')
     obtain ⟨⟨μ, rfl⟩, ν, rfl⟩ := And.intro ((co a).conjProportional_smul_iff.1 hx) ((co a').conjProportional_smul_iff.1 hy)
-    obtain ⟨ξ, h⟩ := (key a _ (generates_smul_one_iff.1 chainAction)).1 a' _ (generates_smul_one_iff.1 gy)
+    obtain ⟨ξ, h⟩ := (key a _ (generates_smul_one_iff.1 hGen26)).1 a' _ (generates_smul_one_iff.1 gy)
     exact ⟨(Units.mk0 ξ h.1)⁻¹ • (ψ · (a - a')), map_sub u a a' ▸ (co _).conjProportional_smul_iff.2 ⟨_, rfl⟩,
       generates_smul_one_iff.2 h⟩
   obtain ⟨a, rfl⟩ := hSurj28 P
@@ -439,7 +439,7 @@ theorem assemble_reduction_away_from_prime {r : ℕ} (hr : r.Prime) (scheme : In
     have lt := norm_lt_one_of_pow_sub_uniformizer (O := (valuationSubringAt w).toSubring) (mem_valuationSubringAt_iff E) hπ int (rel P y p)
     exact step _ (fun a => eval₂ f (ψ · a) Φ) ((even.pow_of_ne_zero two_ne_zero).mul_left d) form.1
       (fun σ => conjugate_eval2_of_fixed_coeffs (rat σ) (fix σ) Φ) j t ht _ val lt
-  have := (key a _ (generates_smul_one_iff.1 chainAction)).2 d _ (form.2 _) low
+  have := (key a _ (generates_smul_one_iff.1 hGen26)).2 d _ (form.2 _) low
   rw [Pi.smul_apply, smul_eq_mul, Units.val_inv_eq_inv_val, inv_pow, div_inv_eq_mul, mul_assoc,
     ← div_eq_inv_mul, mul_comm] at this
   rwa [Units.smul_def, eval_smul_of_homogeneous12 _ hΦ]

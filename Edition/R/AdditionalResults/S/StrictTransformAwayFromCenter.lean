@@ -28,10 +28,10 @@ theorem strict_transform_on_complement {X X₁ : Scheme.{u}} [IsNoetherian X₁]
     (π : X₁ ⟶ X) (Z D : X.IdealSheafData) :
     (strictTransformIdeal π Z D).comap (Scheme.Opens.ι (exceptionalComplement π Z)) =
       (D.comap π).comap (Scheme.Opens.ι (exceptionalComplement π Z)) := by
-  have hQuasiCompact2 : QuasiCompact (Scheme.Opens.ι (exceptionalComplement π Z)) := inferInstance
-  have hqLower : QuasiCompact
+  have hQCIota : QuasiCompact (Scheme.Opens.ι (exceptionalComplement π Z)) := inferInstance
+  have hQCSubscheme : QuasiCompact
       (((D.comap π).comap (Scheme.Opens.ι (exceptionalComplement π Z))).subschemeι) := inferInstance
-  have hTwoLe7 : QuasiCompact
+  have hQCComp : QuasiCompact
       ((((D.comap π).comap (Scheme.Opens.ι (exceptionalComplement π Z))).subschemeι) ≫
         Scheme.Opens.ι (exceptionalComplement π Z)) := inferInstance
   have h1 : strictTransformIdeal π Z D =

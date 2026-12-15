@@ -27,22 +27,22 @@ private theorem aeval_eq_zero_of_specialises {γ K F : Type} [Field K] [CharZero
 
 theorem exists_ring_hom_of_mutual_specialisation {γ k L : Type} [Field k] [CharZero k] [Field L] [CharZero L] {c : γ → k} (hc : gen c = ⊤)
     {W : γ → L} (h₁ : Specialises2 c W) (h₂ : Specialises2 W c) : ∃ ψ : k →+* L, ∀ j, ψ (c j) = W j := by
-  let toPoint2 : MvPolynomial γ ℚ →ₐ[ℚ] k := aeval c
+  let evalBase : MvPolynomial γ ℚ →ₐ[ℚ] k := aeval c
   let evalHom : MvPolynomial γ ℚ →ₐ[ℚ] L := aeval W
-  let T := toPoint2.range
-  let f : MvPolynomial γ ℚ →+* T := toPoint2.rangeRestrict.toRingHom
-  have hf : Function.Surjective f := toPoint2.rangeRestrict_surjective
-  have hKer : RingHom.ker f ≤ RingHom.ker evalHom.toRingHom := by
+  let T := evalBase.range
+  let f : MvPolynomial γ ℚ →+* T := evalBase.rangeRestrict.toRingHom
+  have hf : Function.Surjective f := evalBase.rangeRestrict_surjective
+  have hKerLe : RingHom.ker f ≤ RingHom.ker evalHom.toRingHom := by
     intro q hq
     rw [RingHom.mem_ker] at hq ⊢
     exact aeval_eq_zero_of_specialises h₁ q (congrArg Subtype.val hq)
-  let liftMap : T →+* L := f.liftOfSurjective hf ⟨evalHom.toRingHom, hKer⟩
-  have hDet : ∀ q, liftMap (f q) = evalHom q := fun q => f.liftOfSurjective_comp_apply hf _ q
-  have hinj : Function.Injective liftMap := by
+  let liftHom : T →+* L := f.liftOfSurjective hf ⟨evalHom.toRingHom, hKerLe⟩
+  have hLiftComp : ∀ q, liftHom (f q) = evalHom q := fun q => f.liftOfSurjective_comp_apply hf _ q
+  have hinj : Function.Injective liftHom := by
     rw [injective_iff_map_eq_zero]
     intro t ht
     obtain ⟨q, rfl⟩ := hf t
-    rw [hDet] at ht
+    rw [hLiftComp] at ht
     exact Subtype.ext (aeval_eq_zero_of_specialises h₂ q ht)
   haveI : IsFractionRing T k := IsFractionRing.of_field T k fun z => by
     have hz : z ∈ gen c := hc ▸ IntermediateField.mem_top
@@ -50,8 +50,8 @@ theorem exists_ring_hom_of_mutual_specialisation {γ k L : Type} [Field k] [Char
     rw [Algebra.adjoin_range_eq_range_aeval] at ha hb
     exact ⟨⟨a, ha⟩, ⟨b, hb⟩, rfl⟩
   refine ⟨IsFractionRing.lift hinj, fun j => ?_⟩
-  have hj : c j = algebraMap T k (f (X j)) := by simp [f, toPoint2]
-  rw [hj, IsFractionRing.lift_algebraMap, hDet]
+  have hj : c j = algebraMap T k (f (X j)) := by simp [f, evalBase]
+  rw [hj, IsFractionRing.lift_algebraMap, hLiftComp]
   simp [evalHom]
 
 end orthogonalCore

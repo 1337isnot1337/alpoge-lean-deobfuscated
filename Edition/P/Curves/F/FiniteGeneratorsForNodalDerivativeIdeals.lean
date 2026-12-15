@@ -54,7 +54,7 @@ lemma derivation_mem_derived_ideal_of_nodal (h : IsNodal2 δ) (b : B) : δ b ∈
       (Subsingleton.elim _ _)
   obtain ⟨⟨j, hj⟩, rfl⟩ := Ideal.toCotangent_surjective _ y
   rw [KaehlerDifferential.kerCotangentToTensor_toCotangent] at hy
-  have hjMemJ : j ∈ Ideal.span (Set.range δ) := by
+  have hjMemSpan : j ∈ Ideal.span (Set.range δ) := by
     rw [RingHom.mem_ker, Ideal.Quotient.algebraMap_eq, Ideal.Quotient.eq_zero_iff_mem] at hj
     exact hj
   have he := congrArg
@@ -69,7 +69,7 @@ lemma derivation_mem_derived_ideal_of_nodal (h : IsNodal2 δ) (b : B) : δ b ∈
     exact span_range_mul_self_le_derived_ideal δ (Ideal.mul_mem_mul hr (lift_kaehler_differential_mem_span_range δ n))
   have h1 := hle he
   simp only [Submodule.mem_comap, map_sub, Derivation.liftKaehlerDifferential_comp_D] at h1
-  have h2 : δ j ∈ derivedIdeal δ := Ideal.subset_span ⟨j, hjMemJ, rfl⟩
+  have h2 : δ j ∈ derivedIdeal δ := Ideal.subset_span ⟨j, hjMemSpan, rfl⟩
   simpa using Ideal.sub_mem _ h2 h1
 
 lemma derived_ideal_eq_span_range_of_nodal (h : IsNodal2 δ) : derivedIdeal δ = Ideal.span (Set.range δ) := by
@@ -107,7 +107,7 @@ theorem nodal_derivative_ideal_generators : AtlasCoverStep := by
     have := JacobianIdealSelfGenerated.span_range_fg_of_finite_type δ hf
     rw [← JacobianIdealSelfGenerated.derived_ideal_eq_span_range_of_nodal δ h] at this
     exact this
-  obtain ⟨t, ht, hSpan⟩ := (Submodule.fg_span_iff_fg_span_finset_subset _).mp hfg
+  obtain ⟨t, ht, hSpanEq⟩ := (Submodule.fg_span_iff_fg_span_finset_subset _).mp hfg
   have hpre : ∀ x : t, ∃ u ∈ Ideal.span (Set.range δ), δ u = x :=
     fun x => ht (Finset.mem_coe.mpr x.2)
   choose u hu hDeltaLe2 using hpre
@@ -122,6 +122,6 @@ theorem nodal_derivative_ideal_generators : AtlasCoverStep := by
       refine ⟨t.equivFin ⟨y, hy⟩, ?_⟩
       simp [hDeltaLe2]
   rw [hrange, ← JacobianIdealSelfGenerated.derived_ideal_eq_span_range_of_nodal δ h]
-  exact hSpan.symm
+  exact hSpanEq.symm
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

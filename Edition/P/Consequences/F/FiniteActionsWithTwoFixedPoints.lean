@@ -39,13 +39,13 @@ private theorem fix_or_swap_of_orbit_pair {H X : Type*} [Group H] [MulAction H X
   have ha : h • a ∈ MulAction.orbit H a := MulAction.mem_orbit a h
   have hb : h • b ∈ MulAction.orbit H a :=
     MulAction.mem_orbit_of_mem_orbit h (by rw [hO]; exact Or.inr rfl)
-  have hNonzero : h • a ≠ h • b := fun e => hab (smul_left_cancel h e)
+  have hSmulNe : h • a ≠ h • b := fun e => hab (smul_left_cancel h e)
   rw [hO] at ha hb
   rcases ha with ha | ha <;> rcases hb with hb | hb
-  · exact absurd (ha.trans hb.symm) hNonzero
+  · exact absurd (ha.trans hb.symm) hSmulNe
   · exact Or.inl ⟨ha, hb⟩
   · exact Or.inr ⟨ha, hb⟩
-  · exact absurd (ha.trans hb.symm) hNonzero
+  · exact absurd (ha.trans hb.symm) hSmulNe
 
 private theorem exists_ne_one_of_one_lt_card {H : Type*} [Group H] [Finite H] {K : Subgroup H}
     (hK : 1 < Nat.card K) : ∃ h ∈ K, h ≠ 1 := by
@@ -75,43 +75,43 @@ theorem trichotomy_of_two_fixed_points {H X : Type*} [Group H] [Finite H] [MulAc
     rw [← orbit_defect_sum_of_two_fixed_points h2, finsum_eq_sum_of_fintype, Multiset.map_map]
     change ∑ ω ∈ T, (Nat.card H - f ω) = _
     exact Finset.sum_filter_of_ne (fun ω _ h => by omega)
-  rcases branch_divisor_classification hn hs hsum with h1 | hEleven | h2s | ⟨hmem, h5⟩
+  rcases branch_divisor_classification hn hs hsum with h1 | hEntry17 | h2s | ⟨hmem, h5⟩
   · exact Or.inl h1
   · by_cases hn1 : Nat.card H = 1
     · exact Or.inl hn1
-    have hT : T.card = 2 := by simpa using congrArg Multiset.card hEleven
-    obtain ⟨a, b, hab, hLocal11⟩ := Finset.card_eq_two.mp hT
-    have hBase4 : ∀ ω ∈ T, f ω = 1 := fun ω hω => by
+    have hT : T.card = 2 := by simpa using congrArg Multiset.card hEntry17
+    obtain ⟨a, b, hab, hTEq⟩ := Finset.card_eq_two.mp hT
+    have hAllOne : ∀ ω ∈ T, f ω = 1 := fun ω hω => by
       have hm : f ω ∈ T.val.map f := Multiset.mem_map_of_mem f hω
-      rw [hEleven] at hm
+      rw [hEntry17] at hm
       simpa using hm
     obtain ⟨x, rfl⟩ := Quotient.mk''_surjective a
     obtain ⟨y, rfl⟩ := Quotient.mk''_surjective b
     have fx := smul_eq_of_card_orbit_one (H := H)
-      ((hf x).symm.trans (hBase4 _ (by rw [hLocal11]; simp)))
-    have hFixE := smul_eq_of_card_orbit_one (H := H)
-      ((hf y).symm.trans (hBase4 _ (by rw [hLocal11]; simp)))
+      ((hf x).symm.trans (hAllOne _ (by rw [hTEq]; simp)))
+    have hFixedEq := smul_eq_of_card_orbit_one (H := H)
+      ((hf y).symm.trans (hAllOne _ (by rw [hTEq]; simp)))
     have hxy : x ≠ y := fun e => hab (e ▸ rfl)
     have : Nontrivial H := Finite.one_lt_card_iff_nontrivial.mp (by omega)
     obtain ⟨h, hh⟩ := exists_ne (1 : H)
-    exact Or.inr (Or.inl ⟨x, y, hxy, fun g => Or.inl ⟨fx g, hFixE g⟩, h, hh, fx h, hFixE h⟩)
-  · obtain ⟨ω, hω, hWitnessEq2⟩ := Multiset.mem_map.mp h2s
+    exact Or.inr (Or.inl ⟨x, y, hxy, fun g => Or.inl ⟨fx g, hFixedEq g⟩, h, hh, fx h, hFixedEq h⟩)
+  · obtain ⟨ω, hω, hfEqTwo⟩ := Multiset.mem_map.mp h2s
     have hlt := (Finset.mem_filter.mp hω).2
     obtain ⟨x0, rfl⟩ := Quotient.mk''_surjective ω
-    rw [hf] at hWitnessEq2 hlt
-    obtain ⟨a, b, hab, hO⟩ := Set.ncard_eq_two.mp ((Nat.card_coe_set_eq _).symm.trans hWitnessEq2)
+    rw [hf] at hfEqTwo hlt
+    obtain ⟨a, b, hab, hO⟩ := Set.ncard_eq_two.mp ((Nat.card_coe_set_eq _).symm.trans hfEqTwo)
     have ha : a ∈ MulAction.orbit H x0 := by rw [hO]; exact Or.inl rfl
-    have hOrbit4 : MulAction.orbit H a = {a, b} := (MulAction.orbit_eq_iff.mpr ha).trans hO
+    have hOrbitA : MulAction.orbit H a = {a, b} := (MulAction.orbit_eq_iff.mpr ha).trans hO
     have hcard := card_orbit_mul_card_stabilizer (H := H) a
-    rw [MulAction.orbit_eq_iff.mpr ha, hWitnessEq2] at hcard
+    rw [MulAction.orbit_eq_iff.mpr ha, hfEqTwo] at hcard
     obtain ⟨h, hst, hh⟩ := exists_ne_one_of_one_lt_card (K := MulAction.stabilizer H a)
       (by omega)
-    have hfa2 : h • a = a := hst
+    have hFixA : h • a = a := hst
     have hfb : h • b = b := by
-      rcases fix_or_swap_of_orbit_pair hab hOrbit4 h with hFrameEstimate | hFrameEstimate
-      · exact hFrameEstimate.2
-      · exact absurd (hfa2.symm.trans hFrameEstimate.1) hab
-    exact Or.inr (Or.inl ⟨a, b, hab, fix_or_swap_of_orbit_pair hab hOrbit4, h, hh, hfa2, hfb⟩)
+      rcases fix_or_swap_of_orbit_pair hab hOrbitA h with hCase | hCase
+      · exact hCase.2
+      · exact absurd (hFixA.symm.trans hCase.1) hab
+    exact Or.inr (Or.inl ⟨a, b, hab, fix_or_swap_of_orbit_pair hab hOrbitA, h, hh, hFixA, hfb⟩)
   · refine Or.inr (Or.inr ⟨hmem, fun h => ?_⟩)
     by_cases hh : h = 1
     · exact ⟨1, by simp, by simp [hh]⟩
@@ -119,19 +119,19 @@ theorem trichotomy_of_two_fixed_points {H X : Type*} [Group H] [Finite H] [MulAc
       (by rw [h2 h hh]; norm_num)
     have hst : h ∈ MulAction.stabilizer H x := hx
     have hcard := card_orbit_mul_card_stabilizer (H := H) x
-    have hNontrivial : 1 < Nat.card (MulAction.stabilizer H x) := by
+    have hStabNontriv : 1 < Nat.card (MulAction.stabilizer H x) := by
       rw [Finite.one_lt_card_iff_nontrivial]
       exact ⟨⟨⟨h, hst⟩, 1, fun e => hh (congrArg Subtype.val e)⟩⟩
-    have hSelection : 0 < Nat.card (MulAction.orbit H x) :=
+    have hOrbitPos : 0 < Nat.card (MulAction.orbit H x) :=
       Nat.card_pos_iff.mpr ⟨⟨⟨x, MulAction.mem_orbit_self x⟩⟩, inferInstance⟩
     have hlt : Nat.card (MulAction.orbit H x) < Nat.card H := by nlinarith
-    have hMemRange : Nat.card (MulAction.orbit H x) ∈ T.val.map f := by
+    have hOrbitMem : Nat.card (MulAction.orbit H x) ∈ T.val.map f := by
       rw [← hf]
       exact Multiset.mem_map_of_mem f (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rwa [hf]⟩)
-    have hle := h5 _ hMemRange
+    have hle := h5 _ hOrbitMem
     have hStabCardLeFive : Nat.card (MulAction.stabilizer H x) ≤ 5 := by nlinarith
     refine ⟨Nat.card (MulAction.stabilizer H x), Finset.mem_Icc.mpr ⟨by omega, hStabCardLeFive⟩, ?_⟩
-    have hPowBound8 := pow_card_eq_one' (G := MulAction.stabilizer H x) (x := ⟨h, hst⟩)
-    exact congrArg Subtype.val hPowBound8
+    have hPowCard := pow_card_eq_one' (G := MulAction.stabilizer H x) (x := ⟨h, hst⟩)
+    exact congrArg Subtype.val hPowCard
 
 end ArithmeticResults

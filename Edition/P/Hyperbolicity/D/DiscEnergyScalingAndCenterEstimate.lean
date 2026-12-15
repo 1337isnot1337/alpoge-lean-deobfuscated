@@ -57,21 +57,21 @@ theorem mono16 {C : Pair N n} {T T' : ℝ} {X : ℂ → ComplexVec N} {c : ℂ �
 theorem disc_bound_component {ι E : Type} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
     {T : ℝ} {b : ℂ → ι → E} (hb : isBoundedAnalyticDisk T b) (i : ι) :
     isBoundedAnalyticDisk T (fun z => b z i) := by
-  have hbIntegrable : AnalyticOnNhd ℂ (fun z => b z i) (closedBall 0 1) := fun z hz => analyticAt_pi_iff.1 (hb.1 z hz) i
-  refine ⟨hbIntegrable, fun z hz => (norm_le_pi_norm (b z) i).trans (hb.2.1 z hz), ?_⟩
-  have hPoint4 : ∀ w ∈ ball (0 : ℂ) 1, ‖deriv (fun z => b z i) w‖ ^ 2 ≤ ‖deriv b w‖ ^ 2 := fun w hw => by
+  have hCompAnalytic : AnalyticOnNhd ℂ (fun z => b z i) (closedBall 0 1) := fun z hz => analyticAt_pi_iff.1 (hb.1 z hz) i
+  refine ⟨hCompAnalytic, fun z hz => (norm_le_pi_norm (b z) i).trans (hb.2.1 z hz), ?_⟩
+  have hDerivNormLe : ∀ w ∈ ball (0 : ℂ) 1, ‖deriv (fun z => b z i) w‖ ^ 2 ≤ ‖deriv b w‖ ^ 2 := fun w hw => by
     have hw' := ball_subset_closedBall hw
-    have hDerivative : deriv (fun z => b z i) w = deriv b w i :=
+    have hDerivComp : deriv (fun z => b z i) w = deriv b w i :=
       (congrFun (deriv_pi fun i => (analyticAt_pi_iff.1 (hb.1 w hw') i).differentiableAt) i).symm
-    rw [hDerivative]
+    rw [hDerivComp]
     exact pow_le_pow_left₀ (norm_nonneg _) (norm_le_pi_norm _ i) 2
   have hi1 : IntegrableOn (fun w => ‖deriv (fun z => b z i) w‖ ^ 2) (ball (0 : ℂ) 1) :=
-    ((hbIntegrable.deriv.continuousOn.norm.pow 2).integrableOn_compact (isCompact_closedBall 0 1)).mono_set
+    ((hCompAnalytic.deriv.continuousOn.norm.pow 2).integrableOn_compact (isCompact_closedBall 0 1)).mono_set
       ball_subset_closedBall
-  have hDivUpper : IntegrableOn (fun w => ‖deriv b w‖ ^ 2) (ball (0 : ℂ) 1) :=
+  have hIntegrable : IntegrableOn (fun w => ‖deriv b w‖ ^ 2) (ball (0 : ℂ) 1) :=
     ((hb.1.deriv.continuousOn.norm.pow 2).integrableOn_compact (isCompact_closedBall 0 1)).mono_set
       ball_subset_closedBall
-  exact (setIntegral_mono_on hi1 hDivUpper measurableSet_ball hPoint4).trans hb.2.2
+  exact (setIntegral_mono_on hi1 hIntegrable measurableSet_ball hDerivNormLe).trans hb.2.2
 
 theorem analyticOnNhd_eval_combination {R P : ℕ} (σ : Fin R → Fin P → MvPolynomial (Fin N) ℂ) {s : Set ℂ}
     {X : ℂ → ComplexVec N} {w : ℂ → ComplexVec R} (hX : AnalyticOnNhd ℂ X s) (hw : AnalyticOnNhd ℂ w s) :
@@ -93,27 +93,27 @@ theorem deriv_id_smul_at_zero {w : ℂ → ComplexVec N} (hw : DifferentiableAt 
 theorem pair_point_condition_smul {C : Pair N n} {x : ComplexVec N} {v : ℝ} (h : C.SlopeInequality2 x v) {a : ℂ} (ha : a ≠ 0) :
     C.SlopeInequality2 (a • x) v := by
   intro c
-  obtain ⟨hf, hWitness, hSpan2⟩ := C.degrees
+  obtain ⟨hf, hDegMid, hDegLast⟩ := C.degrees
   set d : Fin n → ComplexVec C.R := fun j => a ^ C.e • c j with hd
-  have hLin2 : ∀ {R P : ℕ} (σ : Fin R → Fin P → MvPolynomial (Fin N) ℂ) (y : ComplexVec N) (w : ComplexVec R) (t : ℂ),
+  have hShiftGeneral : ∀ {R P : ℕ} (σ : Fin R → Fin P → MvPolynomial (Fin N) ℂ) (y : ComplexVec N) (w : ComplexVec R) (t : ℂ),
       evalFieldCombination σ y (t • w) = t • evalFieldCombination σ y w := by
     intro R P σ y w t
     funext l
     simp only [evalFieldCombination, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ => by ring
-  have hField : ∀ w : ComplexVec C.R, evalFieldCombination C.field (a • x) w = a ^ C.e • evalFieldCombination C.field x w := by
+  have hFieldHomog : ∀ w : ComplexVec C.R, evalFieldCombination C.field (a • x) w = a ^ C.e • evalFieldCombination C.field x w := by
     intro w
     funext l
     simp only [evalFieldCombination, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [eval_smul_of_isHomogeneous (hf i l)]
     ring
-  have hVal2 : ∀ w : ComplexVec C.R, evalFieldCombination C.value (a • x) w = a ^ (C.e + C.k) • evalFieldCombination C.value x w := by
+  have hValueHomog : ∀ w : ComplexVec C.R, evalFieldCombination C.value (a • x) w = a ^ (C.e + C.k) • evalFieldCombination C.value x w := by
     intro w
     funext l
     simp only [evalFieldCombination, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [eval_smul_of_isHomogeneous (hWitness i l)]
+    rw [eval_smul_of_isHomogeneous (hDegMid i l)]
     ring
   have hV : C.valueFrame (a • x) c =
       fun i => (Fin.cons (a ^ (C.k + 1)) (fun _ => a ^ C.k) : Fin (n + 1) → ℂ) i • C.valueFrame x d i := by
@@ -121,8 +121,8 @@ theorem pair_point_condition_smul {C : Pair N n} {x : ComplexVec N} {v : ℝ} (h
     refine Fin.cases ?_ (fun j => ?_) i
     · funext l
       simp only [Pair.valueFrame, Fin.cons_zero, Pi.smul_apply, smul_eq_mul]
-      exact eval_smul_of_isHomogeneous (hSpan2 l) a x
-    · simp only [Pair.valueFrame, Fin.cons_succ, hVal2, hd, hLin2, smul_smul, pow_add]
+      exact eval_smul_of_isHomogeneous (hDegLast l) a x
+    · simp only [Pair.valueFrame, Fin.cons_succ, hValueHomog, hd, hShiftGeneral, smul_smul, pow_add]
       ring_nf
   have hF : (Fin.cons (a • x) (fun j => evalFieldCombination C.field (a • x) (c j)) : Fin (n + 1) → ComplexVec N) =
       fun i => (Fin.cons a (fun _ => 1) : Fin (n + 1) → ℂ) i •
@@ -130,7 +130,7 @@ theorem pair_point_condition_smul {C : Pair N n} {x : ComplexVec N} {v : ℝ} (h
     funext i
     refine Fin.cases ?_ (fun j => ?_) i
     · simp
-    · simp [hField, hd, hLin2]
+    · simp [hFieldHomog, hd, hShiftGeneral]
   rw [hV, gram_smul_each, hF, gram_smul_each, normSq_smul3]
   simp only [Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ, norm_one, one_pow, Finset.prod_const_one,
     Finset.prod_const, Finset.card_univ, Fintype.card_fin, norm_pow, mul_one]
@@ -175,10 +175,10 @@ private lemma continuousOn_tripleForm_deriv (hWeightNorm2 : FormRepresentationIn
     (hφ : isScaleInvariantSmooth φ) {X : ℂ → ComplexVec N} (hX : AnalyticOnNhd ℂ X (closedBall 0 1))
     (hXC : ∀ z ∈ closedBall (0 : ℂ) 1, X z ∈ C.periodPoints2) :
     ContinuousOn (fun z => C.tripleForm δ φ (X z) (deriv X z)) (closedBall 0 1) := by
-  obtain ⟨H, hHCont, hHeightEq3⟩ := (hWeightNorm2 N n C δ φ hφ).1
+  obtain ⟨H, hHCont, hHBound⟩ := (hWeightNorm2 N n C δ φ hφ).1
   have hcomp : ContinuousOn (fun z => H (X z)) (closedBall 0 1) := hHCont.comp hX.continuousOn hXC
   refine (continuous_matrix_quadratic_form.comp_continuousOn (hcomp.prodMk hX.deriv.continuousOn)).congr fun z hz => ?_
-  exact ((hHeightEq3 (X z) (hXC z hz)).2 (deriv X z))
+  exact ((hHBound (X z) (hXC z hz)).2 (deriv X z))
 
 private lemma integrableOn_log_weighted_tripleForm (hWeightNorm2 : FormRepresentationInput) (hSecondary : diskGreenFormulas) (C : MetricCone3 N n) (δ : ℝ)
     {φ : ComplexVec N → ℝ} (hφ : isScaleInvariantSmooth φ) {X : ℂ → ComplexVec N} (hX : AnalyticOnNhd ℂ X (closedBall 0 1))
@@ -198,21 +198,21 @@ theorem disc_rescaling_invariants (hWeightNorm2 : FormRepresentationInput) (hGra
     (∀ x, (∃ c : ℂ, Y 0 = c • x) → C.IsAdmissibleDisc x (fun z => e z • Y z)) ∧
     C.weightedGreenEnergy δ φ (fun z => e z • Y z) = C.weightedGreenEnergy δ φ Y ∧
     projectiveMetricSq (e 0 • Y 0) (deriv (fun z => e z • Y z) 0) = projectiveMetricSq (Y 0) (deriv Y 0) := by
-  have hDataZ : AnalyticOnNhd ℂ (fun z => e z • Y z) (closedBall 0 1) := he.smul hY
+  have hAnalytic : AnalyticOnNhd ℂ (fun z => e z • Y z) (closedBall 0 1) := he.smul hY
   have hZC : ∀ z ∈ closedBall (0 : ℂ) 1, e z • Y z ∈ C.periodPoints2 := fun z hz =>
     (((idempotence2 N n C.toCone).2.2 (Y z) (hYPeriod z hz)).1 (e z) (he0 z hz)).1
-  have hZInv : ∀ z ∈ ball (0 : ℂ) 1, e z • Y z ∈ C.openLocus := fun z hz =>
+  have hScaledMem : ∀ z ∈ ball (0 : ℂ) 1, e z • Y z ∈ C.openLocus := fun z hz =>
     ((pairLaws N n C.toPair (Y z) (hYPeriod z (ball_subset_closedBall hz))).2.2.1 (hYMem28 z hz)).1 (e z)
       (he0 z (ball_subset_closedBall hz))
   have hd : ∀ z ∈ closedBall (0 : ℂ) 1,
       deriv (fun z => e z • Y z) z = e z • deriv Y z + deriv e z • Y z := fun z hz =>
     deriv_smul (he z hz).differentiableAt (hY z hz).differentiableAt
   have h0 : (0 : ℂ) ∈ closedBall (0 : ℂ) 1 := by simp
-  refine ⟨fun x ⟨c, hc⟩ => ⟨⟨fun z hz => (hDataZ z (ball_subset_closedBall hz)).differentiableAt.differentiableWithinAt,
-      hZInv⟩, ⟨e 0 * c, by simp [hc, mul_smul]⟩, ?_⟩, ?_, ?_⟩
+  refine ⟨fun x ⟨c, hc⟩ => ⟨⟨fun z hz => (hAnalytic z (ball_subset_closedBall hz)).differentiableAt.differentiableWithinAt,
+      hScaledMem⟩, ⟨e 0 * c, by simp [hc, mul_smul]⟩, ?_⟩, ?_, ?_⟩
   · have hcont : ContinuousOn (fun z => normSq2 (deriv (fun z => e z • Y z) z) / normSq2 (e z • Y z)) (closedBall 0 1) :=
-      (continuous_normSq2.comp_continuousOn hDataZ.deriv.continuousOn).div
-        (continuous_normSq2.comp_continuousOn hDataZ.continuousOn) fun z hz => (normSq_pos6 (hZC z hz).1).ne'
+      (continuous_normSq2.comp_continuousOn hAnalytic.deriv.continuousOn).div
+        (continuous_normSq2.comp_continuousOn hAnalytic.continuousOn) fun z hz => (normSq_pos6 (hZC z hz).1).ne'
     exact (hcont.integrableOn_compact (isCompact_closedBall 0 1)).mono_set ball_subset_closedBall
   · obtain ⟨b, hb⟩ := (hWeightNorm2 N n C δ φ hφ).2.1
     unfold MetricCone3.weightedGreenEnergy
@@ -263,7 +263,7 @@ theorem disc_energy_zero_le_of_nonneg (hWeightNorm2 : FormRepresentationInput) (
   unfold MetricCone3.weightedGreenEnergy
   refine setIntegral_mono_on (integrableOn_log_weighted_tripleForm hWeightNorm2 hSecondary C 0 hφ hX hXC)
     (integrableOn_log_weighted_tripleForm hWeightNorm2 hSecondary C δ hφ hX hXC) measurableSet_ball fun z hz => ?_
-  have hlog : Real.log ‖z‖ ≤ 0 := Real.log_nonpos (norm_nonneg _) (le_of_lt (by simpa using hz))
+  have hLogNonpos : Real.log ‖z‖ ≤ 0 := Real.log_nonpos (norm_nonneg _) (le_of_lt (by simpa using hz))
   have hw : 0 ≤ 2 / Real.pi * (-Real.log ‖z‖) := mul_nonneg (by positivity) (by linarith)
   have hy := hXC z (ball_subset_closedBall hz)
   have hq : 0 ≤ realQuadraticForm (Matrix.of (C.centeredComb (X z))) (deriv X z) :=

@@ -9,7 +9,7 @@ public import P.Consequences.P.PolynomialSquareRunReductions
 
 @[expose] public section
 
-namespace ArithmeticResults.DiscriminantIdealSquareCriterion
+namespace ArithmeticResults.PolynomialGrowth3
 
 open Polynomial
 
@@ -57,10 +57,10 @@ private theorem norm_discr_le_mahlerMeasure_pow (f : ℂ[X]) (hpos : 0 < f.natDe
     ring
   have hinner : ∀ α ∈ f.roots, ((f.roots.erase α).map fun β => ‖α - β‖).prod ≤
       2 ^ k * m α ^ k * (P / m α) := fun α hα => by
-    have hAlphaBound : m α ≠ 0 := (one_pos.trans_le (hm1 α)).ne'
-    have hCardLePrime : ((f.roots.erase α).map m).prod = P / m α := by
-      rw [hP, ← Multiset.prod_map_erase hα, mul_div_cancel_left₀ _ hAlphaBound]
-    have hCardCast : Multiset.card (f.roots.erase α) = k := by
+    have hmNe : m α ≠ 0 := (one_pos.trans_le (hm1 α)).ne'
+    have hProdErase : ((f.roots.erase α).map m).prod = P / m α := by
+      rw [hP, ← Multiset.prod_map_erase hα, mul_div_cancel_left₀ _ hmNe]
+    have hCardErase : Multiset.card (f.roots.erase α) = k := by
       rw [Multiset.card_erase_of_mem hα, hcard]
       rfl
     calc ((f.roots.erase α).map fun β => ‖α - β‖).prod
@@ -69,15 +69,15 @@ private theorem norm_discr_le_mahlerMeasure_pow (f : ℂ[X]) (hpos : 0 < f.natDe
             fun β _ => norm_sub_le_two_mul_max α β
       _ = 2 ^ k * m α ^ k * (P / m α) := by
           rw [Multiset.prod_map_mul, Multiset.prod_map_mul, Multiset.map_const',
-            Multiset.prod_replicate, Multiset.map_const', Multiset.prod_replicate, hCardCast,
-            hCardLePrime]
-  have hProdBound : (f.roots.map fun α => ((f.roots.erase α).map fun β => ‖α - β‖).prod).prod ≤
+            Multiset.prod_replicate, Multiset.map_const', Multiset.prod_replicate, hCardErase,
+            hProdErase]
+  have hDiscBound : (f.roots.map fun α => ((f.roots.erase α).map fun β => ‖α - β‖).prod).prod ≤
       2 ^ ((k + 1) * k) * P ^ (2 * k) := by
-    have hTermNonneg3 : ∀ α ∈ f.roots, 0 ≤ ((f.roots.erase α).map fun β => ‖α - β‖).prod :=
+    have hProdNonneg : ∀ α ∈ f.roots, 0 ≤ ((f.roots.erase α).map fun β => ‖α - β‖).prod :=
       fun α _ => Multiset.prod_nonneg fun x hx => by
         obtain ⟨β, -, rfl⟩ := Multiset.mem_map.1 hx
         exact norm_nonneg _
-    refine (Multiset.prod_map_le_prod_map₀ _ _ hTermNonneg3 hinner).trans_eq ?_
+    refine (Multiset.prod_map_le_prod_map₀ _ _ hProdNonneg hinner).trans_eq ?_
     rw [Multiset.prod_map_mul, Multiset.prod_map_mul, Multiset.prod_map_div, Multiset.map_const',
       Multiset.prod_replicate, Multiset.prod_map_pow, Multiset.map_const',
       Multiset.prod_replicate, hcard, ← hP]
@@ -88,7 +88,7 @@ private theorem norm_discr_le_mahlerMeasure_pow (f : ℂ[X]) (hpos : 0 < f.natDe
   calc ‖f.leadingCoeff‖ ^ (2 * k) *
         (f.roots.map fun α => ((f.roots.erase α).map fun β => ‖α - β‖).prod).prod
       ≤ ‖f.leadingCoeff‖ ^ (2 * k) * (2 ^ ((k + 1) * k) * P ^ (2 * k)) :=
-        mul_le_mul_of_nonneg_left hProdBound (by positivity)
+        mul_le_mul_of_nonneg_left hDiscBound (by positivity)
     _ = 2 ^ ((k + 1) * k) * (‖f.leadingCoeff‖ ^ (2 * k) * P ^ (2 * k)) := by ring
 
 private lemma discr_map_intCast_complex {g : ℤ[X]} (hpos : 0 < g.natDegree) :
@@ -102,10 +102,10 @@ private lemma discr_map_intCast_complex {g : ℤ[X]} (hpos : 0 < g.natDegree) :
     (natDegree_pos_iff_degree_pos.1 (hn ▸ hpos))
   rw [derivative_map, hn, resultant_map_map,
     resultant_deriv (natDegree_pos_iff_degree_pos.1 hpos), hlc] at h
-  have hCoeffAux2 : (g.leadingCoeff : ℂ) ≠ 0 :=
+  have hLeadNe : (g.leadingCoeff : ℂ) ≠ 0 :=
     Int.cast_ne_zero.2 (leadingCoeff_ne_zero.2 (ne_zero_of_natDegree_gt hpos))
   simp only [map_mul, map_pow, map_neg, map_one, eq_intCast] at h
-  exact (mul_left_cancel₀ (mul_ne_zero (pow_ne_zero _ (neg_ne_zero.2 one_ne_zero)) hCoeffAux2) h).symm
+  exact (mul_left_cancel₀ (mul_ne_zero (pow_ne_zero _ (neg_ne_zero.2 one_ne_zero)) hLeadNe) h).symm
 
 theorem log_discr_le_mahler_bound : LogDiscrMahlerBound := by
   intro g hg
@@ -132,4 +132,4 @@ theorem log_discr_le_mahler_bound : LogDiscrMahlerBound := by
         push_cast [Nat.cast_sub hg]
         ring
 
-end ArithmeticResults.DiscriminantIdealSquareCriterion
+end ArithmeticResults.PolynomialGrowth3

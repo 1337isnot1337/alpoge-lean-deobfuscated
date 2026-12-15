@@ -90,7 +90,7 @@ private theorem coeff_mul_mem {n : ℕ} (r : κ → WittVector p S) (u : WittVec
   classical
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hj' : j ≤ m := by omega
-  have hDataZ : ∀ k < m + 1, (wittVariables p (fun _ : Unit => m + 1) K ()).coeff k ∈
+  have hCoeffMem : ∀ k < m + 1, (wittVariables p (fun _ : Unit => m + 1) K ()).coeff k ∈
       weightAtMost p _ K 1 (1 * ((p : ℝ) ^ (k + 1) / (p : ℝ) ^ (m + 1))) := by
     intro k hk
     simp only [wittVariables, WittVector.coeff_mk, hk, ↓reduceDIte]
@@ -100,7 +100,7 @@ private theorem coeff_mul_mem {n : ℕ} (r : κ → WittVector p S) (u : WittVec
     ring
   have h1 := (ArithmeticCore.UniformSelection.IsSplitGadget.witt_variable_coeffwise_degree_zero (p := p) (K := K) (dep := fun _ : Unit => m + 1) (κ := κ) (m + 1) m 1
     (1 * ((p : ℝ) / (p : ℝ) ^ (m + 1))) i).mul
-    (ArithmeticCore.UniformSelection.IsSplitGadget.map_C_coeffwise_degree_one m (CoordIndex fun _ : κ => m + 1) 1 1 _ hDataZ) j hj'
+    (ArithmeticCore.UniformSelection.IsSplitGadget.map_C_coeffwise_degree_one m (CoordIndex fun _ : κ => m + 1) 1 1 _ hCoeffMem) j hj'
   have h2 := (ArithmeticCore.UniformSelection.IsSplitGadget.witt_variable_exact_degree_one (p := p) (K := UniformSelection.SplitGadget.JetCoeffIndex K (m + 1) Unit) (m + 1) m i).mul
     (ArithmeticCore.UniformSelection.IsSplitGadget.map_C_exact_degree_zero (dep := fun _ : κ => m + 1) m ((p : ℝ) / (p : ℝ) ^ (m + 1))
       (wittVariables p (fun _ : Unit => m + 1) K ())) j hj'
@@ -111,11 +111,11 @@ private theorem coeff_mul_mem {n : ℕ} (r : κ → WittVector p S) (u : WittVec
       (p : ℝ) ^ (j + 1) / (p : ℝ) ^ (m + 1) := by
     push_cast; ring
   rw [ArithmeticCore.UniformSelection.IsSplitGadget.mem_exact_weight_filtration, e2] at h2
-  have hFirst := ArithmeticCore.UniformSelection.IsSplitGadget.mem_coeffwise_weight_at_most.1 h1
-  rw [e1] at hFirst
+  have hSpecEq := ArithmeticCore.UniformSelection.IsSplitGadget.mem_coeffwise_weight_at_most.1 h1
+  rw [e1] at hSpecEq
   rw [witt_family_coeff_eq (K := K) r u i hj', MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_eq]
   refine Submodule.sum_mem _ fun a ha => ?_
-  refine Submodule.mul_mem_mul_rev ⟨MvPolynomial.monomial a 1, mem_exactWeight_iff.2 fun b hb => ?_, ?_⟩ ⟨_, hFirst a, rfl⟩
+  refine Submodule.mul_mem_mul_rev ⟨MvPolynomial.monomial a 1, mem_exactWeight_iff.2 fun b hb => ?_, ?_⟩ ⟨_, hSpecEq a, rfl⟩
   · rw [Finset.mem_singleton.mp (MvPolynomial.support_monomial_subset hb)]
     exact mem_exactWeight_iff.1 h2 a ha
   · change MvPolynomial.aeval (fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2)
@@ -132,13 +132,13 @@ private theorem ev_monomial_mul_mem (hL : PeriodRepresentation.weightedSpanLawsS
   | zero => simpa [indexWeight] using one_mem_exact_weight_mul_filtration hL n r u
   | single_add v e f _ _ ih =>
     rw [← one_mul (1 : K), ← MvPolynomial.monomial_mul_monomial, map_mul]
-    have hWitness : ev K (fun _ : κ => n) (fun i => r i * u) (MvPolynomial.monomial (Finsupp.single v e) 1) =
+    have hEvMonomial : ev K (fun _ : κ => n) (fun i => r i * u) (MvPolynomial.monomial (Finsupp.single v e) 1) =
         (r v.1.1 * u).coeff v.1.2 ^ e := by
       rw [← MvPolynomial.X_pow_eq_monomial, map_pow]
       change MvPolynomial.aeval (fun v : CoordIndex (fun _ : κ => n) => (r v.1.1 * u).coeff v.1.2) (MvPolynomial.X v) ^ e = _
       rw [MvPolynomial.aeval_X]
     have h := mul_mem_exact_weight_mul_filtration hL n r u (pow_mem_exact_weight_mul_filtration hL n r u (coeff_mul_mem r u v.1.1 v.2) e) ih
-    rw [hWitness]
+    rw [hEvMonomial]
     have hd : indexWeight p 1 (Finsupp.single v e + f) = e * ((p : ℝ) ^ (v.1.2 + 1) / (p : ℝ) ^ n) + indexWeight p 1 f := by
       simp [indexWeight, Finsupp.weight_single, coordWeight]
     rwa [hd]
@@ -167,9 +167,9 @@ theorem span_mul_le (hL : PeriodRepresentation.weightedSpanLawsStatement) {p : �
   have hm : MvPolynomial.monomial a (P.coeff a) = P.coeff a • MvPolynomial.monomial a (1 : K) := by
     rw [MvPolynomial.smul_monomial, smul_eq_mul, mul_one]
   rw [hm, map_smul]
-  have hA7 := mem_weightedDegGeOne.1 hP.1 a ha
-  have haAux6 := mem_weightAtMost_iff.1 hP.2 a ha
-  exact Submodule.smul_mem _ _ (mul_le_mul' (hA _ hA7 haAux6) (hB _ haAux6) (ev_monomial_mul_mem hL r u a))
+  have hMemA := mem_weightedDegGeOne.1 hP.1 a ha
+  have hWeightB := mem_weightAtMost_iff.1 hP.2 a ha
+  exact Submodule.smul_mem _ _ (mul_le_mul' (hA _ hMemA hWeightB) (hB _ hWeightB) (ev_monomial_mul_mem hL r u a))
 
 
 end ArithmeticCore.FixedDegree2

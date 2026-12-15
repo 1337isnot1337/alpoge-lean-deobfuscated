@@ -45,7 +45,7 @@ theorem radical_agreement_bound : RadicalTripleBoundOfNaturalAbc := by
     (Nat.coprime_one_left _) (by ring)
   set r : ℝ := (abcRadical (1 * (y * (y + 2)) * (y + 1) ^ 2) : ℝ)
   have hr0 : 0 ≤ r := Nat.cast_nonneg _
-  have hDistLe : r ≤ y := by
+  have hRLeY : r ≤ y := by
     have : (abcRadical (1 * (y * (y + 2)) * (y + 1) ^ 2) : ℝ) ≤ ((y - x : ℕ) : ℝ) := by exact_mod_cast hr
     exact this.trans (by exact_mod_cast Nat.sub_le y x)
   push_cast at hle
@@ -54,16 +54,16 @@ theorem radical_agreement_bound : RadicalTripleBoundOfNaturalAbc := by
     have : K * r ^ (1 + 1 / 2 : ℝ) ≤ 0 :=
       mul_nonpos_of_nonpos_of_nonneg (not_lt.1 hK) (Real.rpow_nonneg hr0 _)
     nlinarith
-  have hPowBound8 : (y : ℝ) ^ (1 + 1 / 2 : ℝ) = y * √y := by
+  have hRpowEq : (y : ℝ) ^ (1 + 1 / 2 : ℝ) = y * √y := by
     rw [Real.rpow_add hy, Real.rpow_one, Real.sqrt_eq_rpow]
   have hs := Real.sqrt_pos.2 hy
   have hsq := Real.mul_self_sqrt hy.le
-  have hMainBound : (y : ℝ) * y ≤ K * (y * √y) := by
+  have hYSqLe : (y : ℝ) * y ≤ K * (y * √y) := by
     calc (y : ℝ) * y ≤ ((y : ℝ) + 1) ^ 2 := by nlinarith
       _ ≤ K * r ^ (1 + 1 / 2 : ℝ) := hle
       _ ≤ K * (y * √y) := by
-        rw [← hPowBound8]
-        exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hr0 hDistLe (by norm_num)) hK.le
+        rw [← hRpowEq]
+        exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hr0 hRLeY (by norm_num)) hK.le
   have hsK : √y ≤ K := by
     have : √y * (y * √y) ≤ K * (y * √y) := by nlinarith
     exact le_of_mul_le_mul_right this (by positivity)

@@ -12,7 +12,7 @@ import R.AdditionalResults.L.LogarithmicDerivativeIdeals
 namespace SchemeGeometry
 namespace CoordinateDerivations2
 
-private theorem derivation_finset_sum_apply {R : Type*} [CommRing R] {A : Type*} [CommRing A]
+private theorem sum_derivation_apply18 {R : Type*} [CommRing R] {A : Type*} [CommRing A]
     [Algebra R A] {μ : Type*} (u : Finset μ) (D : μ → Derivation R A A) (x : A) :
     (∑ j ∈ u, D j) x = ∑ j ∈ u, (D j) x := by
   classical
@@ -44,7 +44,7 @@ theorem chart_partial_mem_sup
     (hD : Ideal.map φ (derivIdeal k J) ≤ Ideal.span {coord2 k ι S₁ s ^ c} * L')
     (g : S₁) (hg : g ∈ L) :
     partialDerivation2 k ι S₁ i g ∈ L ⊔ L' := by
-  have hMapSpan : Ideal.span (⇑φ '' (J : Set S)) = Ideal.map φ J := by
+  have hSpanImage : Ideal.span (⇑φ '' (J : Set S)) = Ideal.map φ J := by
     rw [← Ideal.map_span, Ideal.span_eq]
   have hgen : ∀ x ∈ (⇑φ '' (J : Set S)),
       partialDerivation2 k ι S₁ i x ∈ Ideal.span {coord2 k ι S₁ s ^ (c + 1)} * (L ⊔ L') := by
@@ -58,26 +58,26 @@ theorem chart_partial_mem_sup
     obtain ⟨z, hz, hzeq⟩ := Ideal.mem_span_singleton_mul.mp (hD h2)
     rw [h1, ← hzeq]
     exact Ideal.mem_span_singleton_mul.mpr ⟨z, Submodule.mem_sup_right hz, by ring⟩
-  have hG4 : Ideal.span (⇑φ '' (J : Set S))
+  have hSpanImageLe : Ideal.span (⇑φ '' (J : Set S))
       ≤ Ideal.span {coord2 k ι S₁ s ^ (c + 1)} * (L ⊔ L') := by
-    rw [hMapSpan, ← hIndexJ]
+    rw [hSpanImage, ← hIndexJ]
     exact Ideal.mul_mono_right le_sup_left
   have hmem : coord2 k ι S₁ s ^ (c + 1) * g ∈ Ideal.span (⇑φ '' (J : Set S)) := by
-    rw [hMapSpan, ← hIndexJ]
+    rw [hSpanImage, ← hIndexJ]
     exact Ideal.mem_span_singleton_mul.mpr ⟨g, hg, rfl⟩
-  have key := deriv_mem_of_mem_span (partialDerivation2 k ι S₁ i) hG4 hgen hmem
-  have hD2 : partialDerivation2 k ι S₁ i (coord2 k ι S₁ s) = 0 :=
+  have key := deriv_mem_of_mem_span (partialDerivation2 k ι S₁ i) hSpanImageLe hgen hmem
+  have hDerivCoord : partialDerivation2 k ι S₁ i (coord2 k ι S₁ s) = 0 :=
     partial_derivation_coord_of_ne k ι S₁ i s his
   have hDerivPowZero : partialDerivation2 k ι S₁ i (coord2 k ι S₁ s ^ (c + 1)) = 0 := by
-    rw [Derivation.leibniz_pow, hD2, smul_zero, smul_zero]
-  have hExp : partialDerivation2 k ι S₁ i (coord2 k ι S₁ s ^ (c + 1) * g)
+    rw [Derivation.leibniz_pow, hDerivCoord, smul_zero, smul_zero]
+  have hDerivProd : partialDerivation2 k ι S₁ i (coord2 k ι S₁ s ^ (c + 1) * g)
       = coord2 k ι S₁ s ^ (c + 1) * partialDerivation2 k ι S₁ i g := by
     rw [Derivation.leibniz, hDerivPowZero, smul_zero, add_zero, smul_eq_mul]
-  rw [hExp] at key
-  obtain ⟨w, hw, hwAux3⟩ := Ideal.mem_span_singleton_mul.mp key
+  rw [hDerivProd] at key
+  obtain ⟨w, hw, hwEq⟩ := Ideal.mem_span_singleton_mul.mp key
   have hnz : coord2 k ι S₁ s ^ (c + 1) ∈ nonZeroDivisors S₁ := pow_mem hnzd (c + 1)
   have h0 : (partialDerivation2 k ι S₁ i g - w) * coord2 k ι S₁ s ^ (c + 1) = 0 := by
-    linear_combination -hwAux3
+    linear_combination -hwEq
   have h1 : partialDerivation2 k ι S₁ i g - w = 0 :=
     (mem_nonZeroDivisors_iff.mp hnz).2 _ h0
   have h2 : partialDerivation2 k ι S₁ i g = w := by
@@ -99,7 +99,7 @@ theorem map_relative_deriv_ideal_le [Fintype ι]
           * logDerivIdeal k (Ideal.span {coord2 k ι S₁ i}) J₁ := by
   obtain ⟨e, rfl⟩ : ∃ e, m = e + 1 := ⟨m - 1, by omega⟩
   simp only [Nat.add_sub_cancel]
-  have hEval15 : ∀ f ∈ J, ∃ f₁ ∈ J₁, φ f = coord2 k ι S₁ s ^ (e + 1) * f₁ := by
+  have hFactor : ∀ f ∈ J, ∃ f₁ ∈ J₁, φ f = coord2 k ι S₁ s ^ (e + 1) * f₁ := by
     intro f hf
     obtain ⟨f₁, hf₁, hfe⟩ := Ideal.mem_span_singleton_mul.mp (hIndexJ (Ideal.mem_map_of_mem φ hf))
     exact ⟨f₁, hf₁, hfe.symm⟩
@@ -117,30 +117,30 @@ theorem map_relative_deriv_ideal_le [Fintype ι]
   refine ⟨?_, ?_⟩
   · intro f hf
     rw [Ideal.mem_comap]
-    obtain ⟨f₁, hf₁, hfe⟩ := hEval15 f hf
+    obtain ⟨f₁, hf₁, hfe⟩ := hFactor f hf
     refine Ideal.mem_span_singleton_mul.mpr ⟨coord2 k ι S₁ s * f₁, ?_, ?_⟩
     · exact le_logDerivIdeal k (Ideal.span {coord2 k ι S₁ i}) J₁ (J₁.mul_mem_left _ hf₁)
     · rw [hfe]; ring
   · intro D hD f hf
     rw [Ideal.mem_comap]
-    obtain ⟨f₁, hf₁, hfe⟩ := hEval15 f hf
+    obtain ⟨f₁, hf₁, hfe⟩ := hFactor f hf
     have hpd : ∀ j : ι, j ≠ i →
         partialDerivation2 k ι S₁ j f₁ ∈ logDerivIdeal k (Ideal.span {coord2 k ι S₁ i}) J₁ := by
       intro j hj
       exact deriv_mem_logDerivIdeal k (Ideal.span {coord2 k ι S₁ i}) J₁
         (partialDerivation2 k ι S₁ j) (htan j hj) hf₁
-    have hEventually7 : coord2 k ι S₁ i * partialDerivation2 k ι S₁ i f₁
+    have hCoordDerivMem : coord2 k ι S₁ i * partialDerivation2 k ι S₁ i f₁
         ∈ logDerivIdeal k (Ideal.span {coord2 k ι S₁ i}) J₁ := by
       have h := deriv_mem_logDerivIdeal k (Ideal.span {coord2 k ι S₁ i}) J₁
         ((coord2 k ι S₁ i) • partialDerivation2 k ι S₁ i) hCoordSmulDeriv hf₁
       rwa [derivation_smul_apply] at h
-    have hNondeg4 : D (coord2 k ι S i) ∈ Ideal.span {coord2 k ι S i} :=
+    have hDCoordMem : D (coord2 k ι S i) ∈ Ideal.span {coord2 k ι S i} :=
       (mem_preservingDerivations_span_singleton k (coord2 k ι S i) D).mp hD
-    obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.mp hNondeg4
+    obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.mp hDCoordMem
     have hDf : φ (D f) = ∑ j : ι, φ (D (coord2 k ι S j)) * φ (partialDerivation2 k ι S j f) := by
       have h0 : D f = ∑ j : ι, D (coord2 k ι S j) * partialDerivation2 k ι S j f := by
         conv_lhs => rw [derivation_eq_sum_partials k ι S D]
-        rw [derivation_finset_sum_apply]
+        rw [sum_derivation_apply18]
         exact Finset.sum_congr rfl (fun j _ => derivation_smul_apply _ _ _)
       rw [h0, map_sum]
       exact Finset.sum_congr rfl (fun j _ => map_mul φ _ _)
@@ -157,15 +157,15 @@ theorem map_relative_deriv_ideal_le [Fintype ι]
       rw [h1, h2]
       exact Ideal.mem_span_singleton_mul.mpr
         ⟨φ a * coord2 k ι S₁ s * (coord2 k ι S₁ i * partialDerivation2 k ι S₁ i f₁),
-          Ideal.mul_mem_left _ _ hEventually7, by ring⟩
-    · have hAux : φ (partialDerivation2 k ι S j f)
+          Ideal.mul_mem_left _ _ hCoordDerivMem, by ring⟩
+    · have hPhiDerivMem : φ (partialDerivation2 k ι S j f)
           ∈ Ideal.span {coord2 k ι S₁ s ^ e}
               * logDerivIdeal k (Ideal.span {coord2 k ι S₁ i}) J₁ := by
         by_cases hjT : j ∈ T
         · by_cases hjs : j = s
           · rw [hjs]
             have h1 := map_deriv_center_factor k ι S S₁ φ T s hSmoothEtale hs hout hsMem19 hnzd f f₁ e hfe
-            have hSumBound : coord2 k ι S₁ s * partialDerivation2 k ι S₁ s f₁ + ((e + 1 : ℕ) : S₁) * f₁
+            have hDerivFormula : coord2 k ι S₁ s * partialDerivation2 k ι S₁ s f₁ + ((e + 1 : ℕ) : S₁) * f₁
                 - ∑ l ∈ T.erase s, coord2 k ι S₁ l * partialDerivation2 k ι S₁ l f₁
                 ∈ logDerivIdeal k (Ideal.span {coord2 k ι S₁ i}) J₁ := by
               refine Ideal.sub_mem _ (Ideal.add_mem _ ?_ ?_) ?_
@@ -175,10 +175,10 @@ theorem map_relative_deriv_ideal_le [Fintype ι]
               · refine Ideal.sum_mem _ ?_
                 intro l _
                 by_cases hli : l = i
-                · rw [hli]; exact hEventually7
+                · rw [hli]; exact hCoordDerivMem
                 · exact Ideal.mul_mem_left _ _ (hpd l hli)
             rw [h1]
-            exact Ideal.mem_span_singleton_mul.mpr ⟨_, hSumBound, rfl⟩
+            exact Ideal.mem_span_singleton_mul.mpr ⟨_, hDerivFormula, rfl⟩
           · have h1 :=
               map_deriv_of_mem_ne_factor k ι S S₁ φ T s hSmoothEtale hs hout hnzd j hjT hjs f f₁ e hfe
             rw [h1]
@@ -189,7 +189,7 @@ theorem map_relative_deriv_ideal_le [Fintype ι]
           exact Ideal.mem_span_singleton_mul.mpr
             ⟨coord2 k ι S₁ s * partialDerivation2 k ι S₁ j f₁,
               Ideal.mul_mem_left _ _ (hpd j hji), by ring⟩
-      exact Ideal.mul_mem_left _ _ hAux
+      exact Ideal.mul_mem_left _ _ hPhiDerivMem
 
 theorem map_iterated_relative_deriv_ideal_le [Fintype ι]
     (hSmoothEtale : ∀ i ∈ T, i ≠ s → φ (coord2 k ι S i) = coord2 k ι S₁ i * coord2 k ι S₁ s)

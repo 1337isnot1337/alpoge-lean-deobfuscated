@@ -36,24 +36,24 @@ theorem summable_norm_q_series_of_has_sum {n : ℕ} (hn : 0 < n) {β : ℕ → �
 theorem has_sum_q_series_mul {n : ℕ} (hn : 0 < n) {β γ : ℕ → ℂ} {F G : ℍ → ℂ}
     (hF : ∀ τ : ℍ, HasSum (fun k => β k * qParam n τ ^ k) (F τ))
     (hG : ∀ τ : ℍ, HasSum (fun k => γ k * qParam n τ ^ k) (G τ)) (τ : ℍ) :
-    HasSum (fun k => (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal k, β ij.1 * γ ij.2) *
+    HasSum (fun k => (∑ idxPair7 ∈ Finset.HasAntidiagonal.antidiagonal k, β idxPair7.1 * γ idxPair7.2) *
       qParam n τ ^ k)
       (F τ * G τ) := by
   have hf := summable_norm_q_series_of_has_sum hn hF τ
   have hg := summable_norm_q_series_of_has_sum hn hG τ
-  have hPointwise : (fun k => ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal k,
-      β ij.1 * qParam n τ ^ ij.1 * (γ ij.2 * qParam n τ ^ ij.2)) = fun k =>
-      (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal k, β ij.1 * γ ij.2) * qParam n τ ^ k := by
+  have hCoeffEq : (fun k => ∑ idxPair7 ∈ Finset.HasAntidiagonal.antidiagonal k,
+      β idxPair7.1 * qParam n τ ^ idxPair7.1 * (γ idxPair7.2 * qParam n τ ^ idxPair7.2)) = fun k =>
+      (∑ idxPair7 ∈ Finset.HasAntidiagonal.antidiagonal k, β idxPair7.1 * γ idxPair7.2) * qParam n τ ^ k := by
     funext k
     rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun ij hij => ?_
+    refine Finset.sum_congr rfl fun idxPair7 hij => ?_
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
     rw [← hij, pow_add]
     ring
   have hs := (summable_norm_sum_mul_antidiagonal_of_summable_norm hf hg).of_norm
   have he := tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hf hg
   rw [(hF τ).tsum_eq, (hG τ).tsum_eq] at he
-  rw [hPointwise] at hs he
+  rw [hCoeffEq] at hs he
   rw [he]
   exact hs.hasSum
 

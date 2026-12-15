@@ -74,7 +74,7 @@ private theorem loc_map_family {σ τ : Type} [Fintype σ] (φ : (σ → ℤ) �
 
 theorem single_step_contraction_reduction : singleStepContractionStatement2 := by
   intro X _ _ _ σ _ Z pt hDataZ
-  obtain ⟨-, -, -, -, hEval3, -, -, -, -, hCompAux, hComp, -, -, -, -, -, -, -, -, -, -, -, -,
+  obtain ⟨-, -, -, -, hFifthPiece, -, -, -, -, hTenthPiece, hComp, -, -, -, -, -, -, -, -, -, -, -, -,
       hLocal4, hInput,
     -, -, -, -, -⟩ := E.InfiniteDepthScaling.infinite_depth_scaling_laws.var
   refine ⟨⟨1, ?_, by simp⟩, ?_, ?_, ?_⟩
@@ -84,9 +84,9 @@ theorem single_step_contraction_reduction : singleStepContractionStatement2 := b
   · rintro φ φ' p δ p' δ' ⟨g, hg, hd⟩ ⟨g', hg', hd'⟩
     refine ⟨g * g', ?_, ?_⟩
     · have h1 : IsAdapted (renameFamily2 g (renameFamily2 g' Z)) (renameFamily2 g (map_mem2 φ' Z)) p' :=
-        hCompAux _ _ _ g (fun α => (hDataZ α).rename2 g') (loc_map_family φ' Z hDataZ) hg'
+        hTenthPiece _ _ _ g (fun α => (hDataZ α).rename2 g') (loc_map_family φ' Z hDataZ) hg'
       have h2 : IsAdapted (map_mem2 φ' (renameFamily2 g Z)) (map_mem2 φ' (map_mem2 φ Z)) p :=
-        hEval3 (renameFamily2 g Z) (map_mem2 φ Z) p hg fun β v => φ' v β
+        hFifthPiece (renameFamily2 g Z) (map_mem2 φ Z) p hg fun β v => φ' v β
       rw [hComp, add_comm]
       exact hInput _ _ _ _ _ h1 h2
     · calc dist ((g * g') • pt) pt ≤ dist (g • g' • pt) (g • pt) + dist (g • pt) pt := by
@@ -359,7 +359,7 @@ private theorem exists_front_chain_index (hR : LayeredChainIndexLaws K dep τ) (
     ∃ i : Fin (K.Q ^ 13 + 1), scaledCeiling K τ (G.SignedDigitExpansion.slot β) = (i : ℕ) + 1 ∧
       base_proof K dep τ (β, false) = .inl (β, i) := by
   refine ⟨Fin.ofNat _ ⌈(τ (G.SignedDigitExpansion.slot β) : ℝ) * (K.Q : ℝ) ^ 13⌉₊, ?_, rfl⟩
-  have h := (hR.mem_ker_of_span (G.SignedDigitExpansion.slot β)).2.1
+  have h := (hR.tagBounds (G.SignedDigitExpansion.slot β)).2.1
   unfold scaledCeiling at h ⊢
   rw [Fin.val_ofNat, Nat.mod_eq_of_lt (by omega)]
 

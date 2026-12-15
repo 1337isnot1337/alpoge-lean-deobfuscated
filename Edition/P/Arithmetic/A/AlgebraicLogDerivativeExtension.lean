@@ -16,20 +16,20 @@ open StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main
 
 theorem log_deriv_mem_algebraic_closure {G : ℕ → ℕ} (alg : AlgebraicDerivativeGrowthBound G) {P : Pair}
     {T : Fin P.n → Fin (P.M + 1)}
-    (hTB : IsTranscendenceBasis ℚ (algebraMap P.K (AlgebraicClosure P.K) ∘ P.x ∘ T))
+    (hTransBasis14 : IsTranscendenceBasis ℚ (algebraMap P.K (AlgebraicClosure P.K) ∘ P.x ∘ T))
     (O : ValuationSubring P.K) (O' : ValuationSubring (AlgebraicClosure P.K))
-    (hOAux : ∀ a : P.K, algebraMap P.K _ a ∈ O' ↔ a ∈ O) (hQ : ∀ q : ℚ, (q : P.K) ∈ O) {g : ℕ}
+    (hExtends2 : ∀ a : P.K, algebraMap P.K _ a ∈ O' ↔ a ∈ O) (hQ : ∀ q : ℚ, (q : P.K) ∈ O) {g : ℕ}
     (hn : P.n ≤ g) (hM : P.M + 1 ≤ g) (hx : ∀ l, AlgOfSize2 g (P.x ∘ T) (P.x l))
     (θ : Derivation ℚ P.K P.K) (hθ : ∀ a, AlgOfSize2 (G g) (P.x ∘ T) a → θ a / a ∈ O)
     (D : Derivation ℚ (AlgebraicClosure P.K) (AlgebraicClosure P.K))
     (hD : ∀ a, D (algebraMap P.K _ a) = algebraMap P.K _ (θ a)) (z : AlgebraicClosure P.K)
     (hz : AlgOfSize2 g (algebraMap P.K _ ∘ P.x ∘ T) z) : D z / z ∈ O' := by
-  let E : IndependentParameterField := ⟨AlgebraicClosure P.K, Fin P.n, algebraMap P.K _ ∘ P.x ∘ T, hTB.1⟩
+  let E : IndependentParameterField := ⟨AlgebraicClosure P.K, Fin P.n, algebraMap P.K _ ∘ P.x ∘ T, hTransBasis14.1⟩
   have : IsAlgClosed E.K := inferInstanceAs (IsAlgClosed (AlgebraicClosure P.K))
   have hQ' : ∀ q : ℚ, (q : E.K) ∈ O' := fun q => by
-    rw [show (q : E.K) = algebraMap P.K _ q from (map_ratCast _ q).symm, hOAux]
+    rw [show (q : E.K) = algebraMap P.K _ q from (map_ratCast _ q).symm, hExtends2]
     exact hQ q
-  have product_le_saturatedFamily : E.StructuralData g (algebraMap P.K E.K ∘ P.x) := by
+  have hMappedProp : E.StructuralData g (algebraMap P.K E.K ∘ P.x) := by
     refine ⟨by simp only [E, Fintype.card_fin]; omega, by simp only [Fintype.card_fin]; omega,
       fun l => ?_⟩
     exact (EffectiveDerivationBounds.HasBoundedGaussianWitness.algOfSize_algebraMap_iff _ _ _).2 (hx l)
@@ -37,9 +37,9 @@ theorem log_deriv_mem_algebraic_closure {G : ℕ → ℕ} (alg : AlgebraicDeriva
     intro a ha hs
     obtain ⟨a₀, rfl⟩ := EffectiveDerivationBounds.HasBoundedGaussianWitness.exists_preimage_of_mem_gen P ha
     refine ⟨?_, fun h => h.elim⟩
-    rw [hD, ← map_div₀, O'.valuation_le_one_iff, hOAux]
+    rw [hD, ← map_div₀, O'.valuation_le_one_iff, hExtends2]
     exact hθ a₀ ((EffectiveDerivationBounds.HasBoundedGaussianWitness.algOfSize_algebraMap_iff _ _ _).1 hs)
-  have h := (alg E O' g (Fin (P.M + 1)) (algebraMap P.K E.K ∘ P.x) hQ' product_le_saturatedFamily False D hB z
+  have h := (alg E O' g (Fin (P.M + 1)) (algebraMap P.K E.K ∘ P.x) hQ' hMappedProp False D hB z
     (EffectiveDerivationBounds.HasBoundedGaussianWitness.isAlgebraic_algebraicClosure P z) hz).1
   exact (O'.valuation_le_one_iff _).1 h
 
@@ -47,13 +47,13 @@ theorem is_algebraic_of_basis_or_inv_mem {M : Type} [Field M] [CharZero M] {s : 
     (hy : IsTranscendenceBasis ℚ y) (R : Subalgebra ℚ M) (hR : ∀ c, y c ∈ R ∨ (y c)⁻¹ ∈ R)
     (x : M) : IsAlgebraic R x := by
   set F := IntermediateField.adjoin ℚ (R : Set M)
-  have point_count_hypotheses_is_formula : ∀ c, y c ∈ F := by
+  have hyMem : ∀ c, y c ∈ F := by
     intro c
     rcases hR c with h | h
     · exact IntermediateField.subset_adjoin ℚ _ h
     · simpa using F.inv_mem (IntermediateField.subset_adjoin ℚ (R : Set M) h)
   have hle : IntermediateField.adjoin ℚ (Set.range y) ≤ F :=
-    IntermediateField.adjoin_le_iff.2 (Set.range_subset_iff.2 point_count_hypotheses_is_formula)
+    IntermediateField.adjoin_le_iff.2 (Set.range_subset_iff.2 hyMem)
   have h₁ := hy.isAlgebraic_field
   let : Algebra (IntermediateField.adjoin ℚ (Set.range y)) F :=
     (IntermediateField.inclusion hle).toRingHom.toAlgebra

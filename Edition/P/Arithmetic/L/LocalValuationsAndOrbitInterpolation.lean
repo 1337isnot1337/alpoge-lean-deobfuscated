@@ -224,10 +224,10 @@ theorem exponent_le_floor_order {w : pairConsistencyIndicator L} {q : ℕ} (hq :
 
 theorem LocalFrame.valuation_le_one_of_mem {η ζ A : Type} {E : ζ → Type} [Fintype η] [Fintype ζ] [Fintype A] [∀ i, Fintype (E i)]
     [∀ i, DecidableEq (E i)] (T : LocalFrame L η ζ A E) (w : pairConsistencyIndicator L)
-    (hProd : ∀ i σ, w.valuation L (T.exceptionRateNNReal i σ) ≤ 1) (hScaleEstimate13 : ∀ i σ, w.valuation L (T.ep' i σ) ≤ 1)
-    (hz : ∀ i σ, w.valuation L (T.ep' i σ * T.z i σ) ≤ 1) (hYY : ∀ j a, w.valuation L (T.auxCoord2 j a) ≤ 1)
-    (hNormV : w.valuation L T.binaryEncode ≤ 1) : ∀ t ∈ T.forms2, w.valuation L t ≤ 1 := by
-  have hCoeffBound27 : ∀ (i : ζ) (c : E i → L), (∀ σ, w.valuation L (c σ) ≤ 1) →
+    (hErrorIntegral : ∀ i σ, w.valuation L (T.exceptionRateNNReal i σ) ≤ 1) (hEpPrimeVal : ∀ i σ, w.valuation L (T.ep' i σ) ≤ 1)
+    (hz : ∀ i σ, w.valuation L (T.ep' i σ * T.z i σ) ≤ 1) (hFactorValLeOne : ∀ j a, w.valuation L (T.auxCoord2 j a) ≤ 1)
+    (hScalarValLeOne : w.valuation L T.binaryEncode ≤ 1) : ∀ t ∈ T.forms2, w.valuation L t ≤ 1 := by
+  have hIntegralBound : ∀ (i : ζ) (c : E i → L), (∀ σ, w.valuation L (c σ) ≤ 1) →
       ∀ k, w.valuation L ((T.interpolationNumerator i c).coeff k) ≤ 1 := by
     intro i c hc k
     unfold LocalFrame.interpolationNumerator
@@ -235,17 +235,17 @@ theorem LocalFrame.valuation_le_one_of_mem {η ζ A : Type} {E : ζ → Type} [F
     apply (w.valuation L).map_sum_le
     intro σ _
     rw [coeff_C_mul, map_mul]
-    exact mul_le_one' (hc σ) (valuation_coeff_prod_X_sub_C_le_one (w.valuation L) _ _ (fun σ' => hProd i σ') k)
+    exact mul_le_one' (hc σ) (valuation_coeff_prod_X_sub_C_le_one (w.valuation L) _ _ (fun σ' => hErrorIntegral i σ') k)
   rintro t (rfl | ⟨i, k, rfl | rfl | rfl⟩ | ⟨j, k, rfl⟩ | ⟨μ, -, rfl⟩)
-  · exact hNormV
-  · exact valuation_coeff_prod_X_sub_C_le_one (w.valuation L) _ _ (hProd i) k
-  · exact hCoeffBound27 i _ (hScaleEstimate13 i) k
-  · exact hCoeffBound27 i _ (fun σ => by simpa using hz i σ) k
-  · exact valuation_coeff_prod_X_sub_C_le_one (w.valuation L) _ _ (hYY j) k
+  · exact hScalarValLeOne
+  · exact valuation_coeff_prod_X_sub_C_le_one (w.valuation L) _ _ (hErrorIntegral i) k
+  · exact hIntegralBound i _ (hEpPrimeVal i) k
+  · exact hIntegralBound i _ (fun σ => by simpa using hz i σ) k
+  · exact valuation_coeff_prod_X_sub_C_le_one (w.valuation L) _ _ (hFactorValLeOne j) k
   · apply (w.valuation L).map_sum_le
     intro a _
     rw [map_prod]
-    exact Finset.prod_le_one' (fun j _ => by rw [map_pow]; exact pow_le_one' (hYY j a) _)
+    exact Finset.prod_le_one' (fun j _ => by rw [map_pow]; exact pow_le_one' (hFactorValLeOne j a) _)
 
 theorem log_height_int_cast_eq_integer_log_height (z : ℤ) : Height.logHeight₁ (z : ℚ) = integerLogHeight z := by
   rw [Height.logHeight₁_eq_log_mulHeight₁, Rat.mulHeight₁_eq_max, integerLogHeight]
@@ -259,9 +259,9 @@ theorem logHeight₁_natCast {M : ℕ} (hM : 0 < M) : Height.logHeight₁ (M : �
 
 theorem log_height_coeff_le_twice {a : ℚ[X]} {h : ℝ} (ha : HasHeightBound a h) (k : ℕ) :
     Height.logHeight₁ (a.coeff k) ≤ 2 * h := by
-  obtain ⟨M, hM, hLogM2, hz⟩ := ha
-  obtain ⟨z, hSizeBound18, hLogHeight2⟩ := hz k
-  rw [hSizeBound18, div_eq_mul_inv]
+  obtain ⟨M, hM, hMBound, hz⟩ := ha
+  obtain ⟨z, hzEq, hEvalZero⟩ := hz k
+  rw [hzEq, div_eq_mul_inv]
   calc Height.logHeight₁ ((z : ℚ) * (M : ℚ)⁻¹)
       ≤ Height.logHeight₁ (z : ℚ) + Height.logHeight₁ ((M : ℚ)⁻¹) := Height.logHeight₁_mul_le _ _
     _ = integerLogHeight z + Real.log M := by rw [Height.logHeight₁_inv, log_height_int_cast_eq_integer_log_height, logHeight₁_natCast hM]
@@ -280,9 +280,9 @@ theorem padic_val_prime_power_product {s : Finset ℕ} (hs : ∀ q ∈ s, q.Prim
     induction t using Finset.induction_on with
     | empty => simp
     | @insert a t ha ih =>
-      have htSpec : t ⊆ s := (Finset.subset_insert _ _).trans ht
-      have has_transfer : a ∈ s := ht (Finset.mem_insert_self _ _)
-      have ha0 : (a : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (hs a has_transfer).ne_zero
+      have htSub : t ⊆ s := (Finset.subset_insert _ _).trans ht
+      have haMem : a ∈ s := ht (Finset.mem_insert_self _ _)
+      have ha0 : (a : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (hs a haMem).ne_zero
       have hz : padicValRat p ((a : ℚ) ^ n a) = n a * padicValRat p a := by
         obtain ⟨m, hm | hm⟩ := Int.eq_nat_or_neg (n a)
         · rw [hm, zpow_natCast, padicValRat.pow _]
@@ -290,12 +290,12 @@ theorem padic_val_prime_power_product {s : Finset ℕ} (hs : ∀ q ∈ s, q.Prim
           ring
       rw [Finset.prod_insert ha, Finset.sum_insert ha,
         padicValRat.mul (zpow_ne_zero _ ha0)
-          (show (∏ q ∈ t, (q : ℚ) ^ n q) ≠ 0 from prime_power_product_ne_zero (fun q hq => (hs q (htSpec hq)).ne_zero) n),
-        hz, ih htSpec]
+          (show (∏ q ∈ t, (q : ℚ) ^ n q) ≠ 0 from prime_power_product_ne_zero (fun q hq => (hs q (htSub hq)).ne_zero) n),
+        hz, ih htSub]
       congr 1
       by_cases hap : a = p
       · rw [if_pos hap, hap, padicValRat.self (hs p hp).one_lt, mul_one]
-      · haveI : Fact a.Prime := ⟨hs a has_transfer⟩
+      · haveI : Fact a.Prime := ⟨hs a haMem⟩
         rw [if_neg hap, padicValRat.of_nat, padicValNat_primes (Ne.symm hap)]
         simp
   rw [prodRatZPow, key s le_rfl, Finset.sum_ite_eq' s p n, if_pos hp]
@@ -307,7 +307,7 @@ theorem log_height_prime_power_product_le {s : Finset ℕ} (hs : ∀ q ∈ s, q 
   | empty => simp
   | @insert a t ha ih =>
     rw [Finset.prod_insert ha, Finset.sum_insert ha]
-    have hPowBound8 : Height.logHeight₁ ((a : ℚ) ^ n a) = (|n a| : ℝ) * Real.log a := by
+    have hLogHeight : Height.logHeight₁ ((a : ℚ) ^ n a) = (|n a| : ℝ) * Real.log a := by
       have ha0 : 0 < a := Nat.pos_of_ne_zero (hs a (Finset.mem_insert_self _ _))
       obtain ⟨m, hm | hm⟩ := Int.eq_nat_or_neg (n a)
       · rw [hm, zpow_natCast, Height.logHeight₁_pow, logHeight₁_natCast ha0]
@@ -318,7 +318,7 @@ theorem log_height_prime_power_product_le {s : Finset ℕ} (hs : ∀ q ∈ s, q 
         ≤ Height.logHeight₁ ((a : ℚ) ^ n a) + Height.logHeight₁ (∏ q ∈ t, (q : ℚ) ^ n q) :=
           Height.logHeight₁_mul_le _ _
       _ ≤ _ := by
-          rw [hPowBound8]
+          rw [hLogHeight]
           exact add_le_add le_rfl (ih fun q hq => hs q (Finset.mem_insert_of_mem hq))
 
 def separationExponent (δ B : ℕ) : ℕ := (δ + 1) ^ 4 + 1 + δ ^ 2 * (2 * B + 1)
@@ -338,11 +338,11 @@ theorem interpolation_exponent_add_le (δ B : ℕ) : interpolationExponent2 δ B
     (Nat.le_succ δ).trans (by simpa using Nat.pow_le_pow_right (Nat.succ_pos δ) (show 1 ≤ 5 by norm_num))
   have h4 : 1 ≤ (δ + 1) ^ 5 := Nat.one_le_pow _ _ (Nat.succ_pos δ)
   have h5 : δ ^ 3 * B ≤ (δ + 1) ^ 5 * B := Nat.mul_le_mul_right _ h2
-  have h6 : δ * B ≤ (δ + 1) ^ 5 * B := Nat.mul_le_mul_right _ h3
+  have hDeltaLe : δ * B ≤ (δ + 1) ^ 5 * B := Nat.mul_le_mul_right _ h3
   have h7 : B ≤ (δ + 1) ^ 5 * B := by nlinarith
   nlinarith
 
-section AllEffectiveValueStatements
+section GaloisExtension
 variable [IsGalois ℚ L]
 
 def integralEvaluationSubgroup {ι : Type} [Fintype ι] (Φ : EquivariantFamilyData L ι) (w : pairConsistencyIndicator L) (q : ℕ) : AddSubgroup ℚ[X] where
@@ -366,7 +366,7 @@ def evaluationDifferenceHom {ι : Type} [Fintype ι] (Φ : EquivariantFamilyData
 theorem prime_pow_valuation_bound {w : pairConsistencyIndicator L} {q : ℕ} (B : ℕ) : ValuationAtMostPow w q (B : ℤ) ((q : L) ^ B) := by
   rw [valuation_at_most_pow_iff, map_pow, zpow_natCast]
 
-theorem exists_local_separating_polynomial (hPairs : separatingInterpolantExists) (hDirLatticeFormula : ForwardChain) {ι : Type} [Fintype ι] (Φ : EquivariantFamilyData L ι) (w : pairConsistencyIndicator L)
+theorem exists_local_separating_polynomial (hSepInterp : separatingInterpolantExists) (hForward6 : ForwardChain) {ι : Type} [Fintype ι] (Φ : EquivariantFamilyData L ι) (w : pairConsistencyIndicator L)
     (q B C : ℕ) (hq : Over w q) (hB : Φ.Control w q B)
     (hC : C = (Nat.card (L ≃ₐ[ℚ] L) + 1) ^ 4 ∨
       C = 0 ∧ Nat.card (L ≃ₐ[ℚ] L) < q ∧ ∀ h, ActsTriviallyOnResidueField2 w h → h (Φ.ρ Φ.i₀) = Φ.ρ Φ.i₀) :
@@ -376,7 +376,7 @@ theorem exists_local_separating_polynomial (hPairs : separatingInterpolantExists
       ∀ i, i ≠ Φ.i₀ →
         w.valuation L (q : L) ^ (C : ℤ) ≤ w.valuation L (aeval (Φ.ρ Φ.i₀) a - aeval (Φ.ρ i) a) := by
   classical
-  obtain ⟨a₀, hPairMem10, hPairNe, hPairBound12⟩ := hPairs L ι Φ w q C hq hC
+  obtain ⟨a₀, hPairMem10, hPairNe, hPairBound12⟩ := hSepInterp L ι Φ w q C hq hC
   have hu0 : w.valuation L (q : L) ≠ 0 := valuation_prime_ne_zero_of_over hq
   have hu1 : w.valuation L (q : L) < 1 := valuation_lt_one_of_over hq
   let P := {p : ι × ι // p.1 ≠ p.2}
@@ -384,7 +384,7 @@ theorem exists_local_separating_polynomial (hPairs : separatingInterpolantExists
   let f : Fin (Fintype.card P) → integralEvaluationSubgroup Φ w q →+ L := fun j => evaluationDifferenceHom Φ w q (e.symm j).1.1 (e.symm j).1.2
   have hf : ∀ (j : Fin (Fintype.card P)) (g : integralEvaluationSubgroup Φ w q),
       f j g = aeval (Φ.ρ (e.symm j).1.1) (g : ℚ[X]) - aeval (Φ.ρ (e.symm j).1.2) (g : ℚ[X]) := fun _ _ => rfl
-  have hfNeZero2 : ∀ j g, ValuationAtMostPow w q 0 (f j g) := fun j g => by rw [hf]; exact (g.2.2 _).sub2 (g.2.2 _)
+  have hBaseDom : ∀ j g, ValuationAtMostPow w q 0 (f j g) := fun j g => by rw [hf]; exact (g.2.2 _).sub2 (g.2.2 _)
   have hfC : ∀ j, ∃ g, ¬ ValuationAtMostPow w q ((2 * B + 1 : ℕ) : ℤ) (f j g) := by
     intro j
     have hNonzero : (e.symm j).1.1 ≠ (e.symm j).1.2 := (e.symm j).2
@@ -410,8 +410,8 @@ theorem exists_local_separating_polynomial (hPairs : separatingInterpolantExists
       exact mul_le_mul' le_rfl hd
     have h2 := zpow_strict_antitone_of_lt_one hu0 hu1 (show ((2 * B : ℕ) : ℤ) < ((2 * B + 1 : ℕ) : ℤ) by omega)
     exact absurd (hNegOne2.trans_lt h2) (not_lt.2 h1)
-  obtain ⟨g, hg⟩ := hDirLatticeFormula L (integralEvaluationSubgroup Φ w q) w q (2 * B + 1) (Fintype.card P) f ⟨a₀, hPairMem10, hPairNe⟩ (C + 1)
-    hq hfNeZero2 hfC
+  obtain ⟨g, hg⟩ := hForward6 L (integralEvaluationSubgroup Φ w q) w q (2 * B + 1) (Fintype.card P) f ⟨a₀, hPairMem10, hPairNe⟩ (C + 1)
+    hq hBaseDom hfC
   let x : integralEvaluationSubgroup Φ w q := ⟨a₀, hPairMem10, hPairNe⟩ + (q ^ (C + 1)) • g
   have hxv : ∀ y : L, aeval y (x : ℚ[X]) = aeval y a₀ + (q : L) ^ (C + 1) * aeval y (g : ℚ[X]) := by
     intro y
@@ -436,10 +436,10 @@ theorem exists_local_separating_polynomial (hPairs : separatingInterpolantExists
           (q : L) ^ (C + 1) * (aeval (Φ.ρ Φ.i₀) (g : ℚ[X]) - aeval (Φ.ρ i) (g : ℚ[X])) := by
       rw [hxv, hxv]
       ring
-    have hUpper : ValuationAtMostPow w q ((C + 1 : ℕ) : ℤ)
+    have hDiffDom : ValuationAtMostPow w q ((C + 1 : ℕ) : ℤ)
         ((q : L) ^ (C + 1) * (aeval (Φ.ρ Φ.i₀) (g : ℚ[X]) - aeval (Φ.ρ i) (g : ℚ[X]))) := by
       simpa using (prime_pow_valuation_bound (w := w) (q := q) (C + 1)).mul hq ((g.2.2 _).sub2 (g.2.2 _))
-    rw [heq, valuation_add_eq_of_exponent_gap hq (M := (C : ℤ)) (by push_cast; omega) _ hUpper]
+    rw [heq, valuation_add_eq_of_exponent_gap hq (M := (C : ℤ)) (by push_cast; omega) _ hDiffDom]
     · rwa [zpow_natCast]
     · rwa [zpow_natCast]
 
@@ -452,9 +452,9 @@ theorem exists_local_orbit_weight_polynomial (hBase33 : orbitIndicatorInterpolan
   have hcard : 0 < Fintype.card ι := Fintype.card_pos_iff.2 ⟨Φ.i₀⟩
   have hValEq14 : ∀ i, aeval (Φ.ρ i) (a₀ + C ((q : ℚ) ^ (B + 1))) = aeval (Φ.ρ i) a₀ + (q : L) ^ (B + 1) :=
     fun i => by simp
-  have hqLower : ValuationAtMostPow w q 1 ((q : L) ^ (B + 1)) := (prime_pow_valuation_bound (B + 1)).mono hq (by omega)
-  have hqPos2 : ValuationAtMostPow w q 0 ((q : L) ^ (B + 1)) := (prime_pow_valuation_bound (B + 1)).mono hq (by omega)
-  have hBase4 : ValuationAtMostPow w q 0 (1 : L) := valuation_at_most_pow_zero_iff.2 (by rw [map_one])
+  have hPowDomOne : ValuationAtMostPow w q 1 ((q : L) ^ (B + 1)) := (prime_pow_valuation_bound (B + 1)).mono hq (by omega)
+  have hPowDomZero : ValuationAtMostPow w q 0 ((q : L) ^ (B + 1)) := (prime_pow_valuation_bound (B + 1)).mono hq (by omega)
+  have hOneOrderNonneg : ValuationAtMostPow w q 0 (1 : L) := valuation_at_most_pow_zero_iff.2 (by rw [map_one])
   refine ⟨a₀ + C ((q : ℚ) ^ (B + 1)), ?_, fun i => ?_, fun i hi => ?_, fun i hi => ?_⟩
   · exact (degree_add_le _ _).trans_lt (max_lt hIndexWeightEq (degree_C_le.trans_lt (by exact_mod_cast hcard)))
   · rw [hValEq14]
@@ -462,18 +462,18 @@ theorem exists_local_orbit_weight_polynomial (hBase33 : orbitIndicatorInterpolan
     · have h1 := ((ha₀ i).1 hi).mono hq (show (0 : ℤ) ≤ ((B + 2 : ℕ) : ℤ) by omega)
       have : aeval (Φ.ρ i) a₀ = (aeval (Φ.ρ i) a₀ - 1) + 1 := by ring
       rw [this]
-      exact (h1.add hBase4).add hqPos2
-    · exact (((ha₀ i).2 hi).mono hq (by omega)).add hqPos2
+      exact (h1.add hOneOrderNonneg).add hPowDomZero
+    · exact (((ha₀ i).2 hi).mono hq (by omega)).add hPowDomZero
   · rw [hValEq14, add_sub_right_comm]
-    exact (((ha₀ i).1 hi).mono hq (by omega)).add hqLower
+    exact (((ha₀ i).1 hi).mono hq (by omega)).add hPowDomOne
   · rw [hValEq14, add_sub_cancel_right]
     exact (ha₀ i).2 hi
-end AllEffectiveValueStatements
+end GaloisExtension
 
 section Approx
 variable [IsGalois ℚ L]
 
-theorem exists_global_separating_polynomial (hPairs : separatingInterpolantExists) (hDirLatticeFormula : ForwardChain) (hLift20 : combinedLocalInterpolant) {ι : Type} [Fintype ι] (Φ : EquivariantFamilyData L ι)
+theorem exists_global_separating_polynomial (hSepInterp : separatingInterpolantExists) (hForward6 : ForwardChain) (hLift20 : combinedLocalInterpolant) {ι : Type} [Fintype ι] (Φ : EquivariantFamilyData L ι)
     (Ps : Finset ℕ) (w : ℕ → pairConsistencyIndicator L) (B C : ℕ → ℕ)
     (h : ∀ q ∈ Ps, Over (w q) q ∧ Φ.Control (w q) q (B q) ∧ (C q = (Nat.card (L ≃ₐ[ℚ] L) + 1) ^ 4 ∨
       C q = 0 ∧ Nat.card (L ≃ₐ[ℚ] L) < q ∧ ∀ h, ActsTriviallyOnResidueField2 (w q) h → h (Φ.ρ Φ.i₀) = Φ.ρ Φ.i₀)) :
@@ -488,37 +488,37 @@ theorem exists_global_separating_polynomial (hPairs : separatingInterpolantExist
           (w q).valuation L (q : L) ^ (C q : ℤ) ≤ (w q).valuation L (aeval (Φ.ρ Φ.i₀) b - aeval (Φ.ρ i) b) := by
   classical
   have hex := fun q (hq : q ∈ Ps) =>
-    exists_local_separating_polynomial hPairs hDirLatticeFormula Φ (w q) q (B q) (C q) (h q hq).1 (h q hq).2.1 (h q hq).2.2
+    exists_local_separating_polynomial hSepInterp hForward6 Φ (w q) q (B q) (C q) (h q hq).1 (h q hq).2.1 (h q hq).2.2
   choose a ha using hex
   let a' : ℕ → ℚ[X] := fun q => if hq : q ∈ Ps then a q hq else 0
   have ha' : ∀ q (hq : q ∈ Ps), a' q = a q hq := fun q hq => dif_pos hq
-  obtain ⟨b, hIndexWeightEq, hHeightBound2, happ, hNonzero, hinj⟩ := hLift20 L ι Φ Ps w B
+  obtain ⟨b, hIndexWeightEq, hbBound9, happ, hNonzero, hinj⟩ := hLift20 L ι Φ Ps w B
     (fun q => C q + 1 + Fintype.card ι ^ 2 * (2 * B q + 1)) a'
     (fun q hq => ⟨(h q hq).1, (h q hq).2.1, by rw [ha' q hq]; exact (ha q hq).1,
       by rw [ha' q hq]; exact (ha q hq).2.1⟩)
-  refine ⟨b, hIndexWeightEq, hHeightBound2, hNonzero, hinj, fun q hq => ?_⟩
+  refine ⟨b, hIndexWeightEq, hbBound9, hNonzero, hinj, fun q hq => ?_⟩
   have hq' := (h q hq).1
-  have hApprox29 : ∀ i, ValuationAtMostPow (w q) q ((C q + 1 + Fintype.card ι ^ 2 * (2 * B q + 1) : ℕ) : ℤ)
+  have hEvalDiffOrder : ∀ i, ValuationAtMostPow (w q) q ((C q + 1 + Fintype.card ι ^ 2 * (2 * B q + 1) : ℕ) : ℤ)
       (aeval (Φ.ρ i) b - aeval (Φ.ρ i) (a q hq)) := fun i => by
     have := happ q hq i
     rwa [map_sub, ha' q hq] at this
-  obtain ⟨-, hint, hNondeg, hbase⟩ := ha q hq
+  obtain ⟨-, hint, hCoeffVal, hbase⟩ := ha q hq
   refine ⟨fun i => ?_, fun i j hij hNegOne2 => ?_, fun i hi => ?_⟩
   · have e : aeval (Φ.ρ i) b = (aeval (Φ.ρ i) b - aeval (Φ.ρ i) (a q hq)) + aeval (Φ.ρ i) (a q hq) := by ring
     rw [e]
-    exact ((hApprox29 i).mono hq' (by positivity)).add (hint i)
+    exact ((hEvalDiffOrder i).mono hq' (by positivity)).add (hint i)
   · have e : aeval (Φ.ρ i) b - aeval (Φ.ρ j) b =
         ((aeval (Φ.ρ i) b - aeval (Φ.ρ i) (a q hq)) - (aeval (Φ.ρ j) b - aeval (Φ.ρ j) (a q hq))) +
           (aeval (Φ.ρ i) (a q hq) - aeval (Φ.ρ j) (a q hq)) := by ring
     rw [e, valuation_at_most_pow_iff] at hNegOne2
-    exact Valuation4.not_add_le_of_le_of_not_le _ (valuation_at_most_pow_iff.1 ((hApprox29 i).sub2 (hApprox29 j)))
-      (fun h' => hNondeg i j hij (valuation_at_most_pow_iff.2 h')) hNegOne2
+    exact ValuationAux.not_add_le_of_le_of_not_le _ (valuation_at_most_pow_iff.1 ((hEvalDiffOrder i).sub2 (hEvalDiffOrder j)))
+      (fun h' => hCoeffVal i j hij (valuation_at_most_pow_iff.2 h')) hNegOne2
   · have e : aeval (Φ.ρ Φ.i₀) b - aeval (Φ.ρ i) b =
         (aeval (Φ.ρ Φ.i₀) (a q hq) - aeval (Φ.ρ i) (a q hq)) +
           ((aeval (Φ.ρ Φ.i₀) b - aeval (Φ.ρ Φ.i₀) (a q hq)) - (aeval (Φ.ρ i) b - aeval (Φ.ρ i) (a q hq))) := by
       ring
     rw [e, valuation_add_eq_of_exponent_gap hq' (M := (C q : ℤ)) (by omega) (hbase i hi)
-      ((hApprox29 Φ.i₀).sub2 (hApprox29 i))]
+      ((hEvalDiffOrder Φ.i₀).sub2 (hEvalDiffOrder i))]
     exact hbase i hi
 
 theorem exists_global_orbit_valuation_poly (hBase33 : orbitIndicatorInterpolant) (hLift20 : combinedLocalInterpolant) {ι : Type} [Fintype ι] (Φ : EquivariantFamilyData L ι)
@@ -533,24 +533,24 @@ theorem exists_global_orbit_valuation_poly (hBase33 : orbitIndicatorInterpolant)
   choose a ha using hex
   let a' : ℕ → ℚ[X] := fun q => if hq : q ∈ Ps then a q hq else 0
   have ha' : ∀ q (hq : q ∈ Ps), a' q = a q hq := fun q hq => dif_pos hq
-  obtain ⟨b, hIndexWeightEq, hHeightBound2, happ, hNonzero, -⟩ := hLift20 L ι Φ Ps w B (fun q => B q + 2) a'
+  obtain ⟨b, hIndexWeightEq, hbBound9, happ, hNonzero, -⟩ := hLift20 L ι Φ Ps w B (fun q => B q + 2) a'
     (fun q hq => ⟨(h q hq).1, (h q hq).2, by rw [ha' q hq]; exact (ha q hq).1,
       by rw [ha' q hq]; exact (ha q hq).2.1⟩)
-  refine ⟨b, hIndexWeightEq, hHeightBound2, hNonzero, fun q hq i => ?_⟩
+  refine ⟨b, hIndexWeightEq, hbBound9, hNonzero, fun q hq i => ?_⟩
   have hq' := (h q hq).1
-  have hApprox29 : ValuationAtMostPow (w q) q ((B q + 2 : ℕ) : ℤ) (aeval (Φ.ρ i) b - aeval (Φ.ρ i) (a q hq)) := by
+  have hEvalDiffOrder : ValuationAtMostPow (w q) q ((B q + 2 : ℕ) : ℤ) (aeval (Φ.ρ i) b - aeval (Φ.ρ i) (a q hq)) := by
     have := happ q hq i
     rwa [map_sub, ha' q hq] at this
-  obtain ⟨-, -, hApproxDist, hIdentity⟩ := ha q hq
+  obtain ⟨-, -, hValLow, hValBase⟩ := ha q hq
   refine ⟨fun hi => ?_, fun hi => ?_⟩
   · have e : aeval (Φ.ρ i) b = 1 + ((aeval (Φ.ρ i) (a q hq) - 1) + (aeval (Φ.ρ i) b - aeval (Φ.ρ i) (a q hq))) := by
       ring
     rw [e, valuation_add_eq_of_exponent_gap hq' (M := 0) (N := 1) (by norm_num) (by rw [map_one, zpow_zero])
-      ((hApproxDist i hi).add (hApprox29.mono hq' (by omega))), map_one]
+      ((hValLow i hi).add (hEvalDiffOrder.mono hq' (by omega))), map_one]
   · have e : aeval (Φ.ρ i) b = (q : L) ^ (B q + 1) +
         ((aeval (Φ.ρ i) (a q hq) - (q : L) ^ (B q + 1)) + (aeval (Φ.ρ i) b - aeval (Φ.ρ i) (a q hq))) := by ring
     rw [e, valuation_add_eq_of_exponent_gap hq' (M := ((B q + 1 : ℕ) : ℤ)) (N := ((B q + 2 : ℕ) : ℤ)) (by omega)
-      (by rw [map_pow, zpow_natCast]) ((hIdentity i hi).add hApprox29), map_pow]
+      (by rw [map_pow, zpow_natCast]) ((hValBase i hi).add hEvalDiffOrder), map_pow]
 
 theorem exists_global_orbit_indicator (hBase33 : orbitIndicatorInterpolant) (hLift20 : combinedLocalInterpolant) {ι : Type} [Fintype ι] (Φ : EquivariantFamilyData L ι)
     (Ps : Finset ℕ) (w : ℕ → pairConsistencyIndicator L) (B N : ℕ → ℕ) (h : ∀ q ∈ Ps, Over (w q) q ∧ Φ.Control (w q) q (B q)) :
@@ -564,30 +564,30 @@ theorem exists_global_orbit_indicator (hBase33 : orbitIndicatorInterpolant) (hLi
   choose a ha using hex
   let a' : ℕ → ℚ[X] := fun q => if hq : q ∈ Ps then a q hq else 0
   have ha' : ∀ q (hq : q ∈ Ps), a' q = a q hq := fun q hq => dif_pos hq
-  have hBase4 : ∀ q, ValuationAtMostPow (w q) q 0 (1 : L) := fun q => valuation_at_most_pow_zero_iff.2 (by rw [map_one])
+  have hOneOrderNonneg : ∀ q, ValuationAtMostPow (w q) q 0 (1 : L) := fun q => valuation_at_most_pow_zero_iff.2 (by rw [map_one])
   have hint : ∀ q (hq : q ∈ Ps) i, ValuationAtMostPow (w q) q 0 (aeval (Φ.ρ i) (a q hq)) := by
     intro q hq i
     by_cases hi : Φ.ControlledApprox (w q) i
     · have e : aeval (Φ.ρ i) (a q hq) = (aeval (Φ.ρ i) (a q hq) - 1) + 1 := by ring
       rw [e]
-      exact ((((ha q hq).2 i).1 hi).mono (h q hq).1 (by positivity)).add (hBase4 q)
+      exact ((((ha q hq).2 i).1 hi).mono (h q hq).1 (by positivity)).add (hOneOrderNonneg q)
     · exact (((ha q hq).2 i).2 hi).mono (h q hq).1 (by positivity)
-  obtain ⟨b, hIndexWeightEq, hHeightBound2, happ, -, -⟩ := hLift20 L ι Φ Ps w B N a'
+  obtain ⟨b, hIndexWeightEq, hbBound9, happ, -, -⟩ := hLift20 L ι Φ Ps w B N a'
     (fun q hq => ⟨(h q hq).1, (h q hq).2, by rw [ha' q hq]; exact (ha q hq).1,
       by rw [ha' q hq]; exact hint q hq⟩)
-  refine ⟨b, hIndexWeightEq, hHeightBound2, fun q hq i => ?_⟩
+  refine ⟨b, hIndexWeightEq, hbBound9, fun q hq i => ?_⟩
   have hq' := (h q hq).1
-  have hApprox29 : ValuationAtMostPow (w q) q (N q : ℤ) (aeval (Φ.ρ i) b - aeval (Φ.ρ i) (a q hq)) := by
+  have hEvalDiffOrder : ValuationAtMostPow (w q) q (N q : ℤ) (aeval (Φ.ρ i) b - aeval (Φ.ρ i) (a q hq)) := by
     have := happ q hq i
     rwa [map_sub, ha' q hq] at this
   have e : aeval (Φ.ρ i) b = (aeval (Φ.ρ i) b - aeval (Φ.ρ i) (a q hq)) + aeval (Φ.ρ i) (a q hq) := by ring
   refine ⟨?_, fun hi => ?_, fun hi => ?_⟩
   · rw [e]
-    exact (hApprox29.mono hq' (by positivity)).add (hint q hq i)
+    exact (hEvalDiffOrder.mono hq' (by positivity)).add (hint q hq i)
   · rw [e, add_sub_assoc]
-    exact hApprox29.add (((ha q hq).2 i).1 hi)
+    exact hEvalDiffOrder.add (((ha q hq).2 i).1 hi)
   · rw [e]
-    exact hApprox29.add (((ha q hq).2 i).2 hi)
+    exact hEvalDiffOrder.add (((ha q hq).2 i).2 hi)
 end Approx
 
 end ArithmeticCore.UniformSelection.Loc

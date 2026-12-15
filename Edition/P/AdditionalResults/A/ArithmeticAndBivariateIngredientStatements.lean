@@ -30,15 +30,15 @@ def hErrorNonneg2 : Prop := ∀ (L : Type) [Field L] [NumberField L] (w : Finite
   (w a ≤ 1 → (projectiveDistance w ![a, 1] ![b, 1] < 1 ↔ w (a - b) < 1))
 
 def embeddingDist_pseudometric_facts : Prop := ∀ (K L : Type) [Field K] [Field L] [NumberField L] (s s' : K →+* L) (p₀ D : ℕ) (Λ : CongruencePlaces s s' p₀)
-  (a b c : FinitePlace L → L), (∀ w ∈ Λ.S, 0 < Λ.primeWeight w) ∧ Λ.dist_eq3 D a b = Λ.dist_eq3 D b a ∧
-    Λ.dist_eq3 D a c ≤ Λ.dist_eq3 D a b + Λ.dist_eq3 D b c ∧ (1 ≤ D → Λ.dist_eq3 D a a = 0) ∧
-    ∑ w ∈ Λ.S.filter (fun w => ¬ projectiveDistance w ![a w, 1] ![b w, 1] < 1), Λ.primeWeight w ≤ Λ.dist_eq3 D a b
+  (a b c : FinitePlace L → L), (∀ w ∈ Λ.S, 0 < Λ.primeWeight w) ∧ Λ.averageDistance D a b = Λ.averageDistance D b a ∧
+    Λ.averageDistance D a c ≤ Λ.averageDistance D a b + Λ.averageDistance D b c ∧ (1 ≤ D → Λ.averageDistance D a a = 0) ∧
+    ∑ w ∈ Λ.S.filter (fun w => ¬ projectiveDistance w ![a w, 1] ![b w, 1] < 1), Λ.primeWeight w ≤ Λ.averageDistance D a b
 
 def exists_swapped_interval_data : Prop := ∀ (K L : Type) [Field K] [Field L] [NumberField L] (s s' : K →+* L) (p₀ : ℕ) (Λ : CongruencePlaces s s' p₀),
   ∃ Λ' : CongruencePlaces s' s p₀, Λ'.wt = Λ.wt
 
 def unitB_degree_eq_zero : Prop := ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] (S : PairedEmbeddingData K L) (τ : AffineShift K L)
-  (x : K), S.unitB τ (S.degree4 x) = 0
+  (x : K), S.pairDistance τ (S.degree4 x) = 0
 
 def exists_distinct_congruent_embeddings : Prop := ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] (j : L →+* AlgNumbers),
   (∀ σ : K →+* AlgNumbers, ∃ s : K →+* L, j.comp s = σ) → ∀ (w : FinitePlace L) (p : ℕ), (p : ℤ) ∣ discr K → w (p : L) < 1 →
@@ -48,7 +48,7 @@ def log_discr_le_sq_mul_sum_log_primes : Prop := ∀ (K : Type) [Field K] [Numbe
   Real.log |(discr K : ℝ)| ≤ (finrank ℚ K : ℝ) ^ 2 * ∑ p ∈ (discr K).natAbs.primeFactors, Real.log p
 
 def hRateLe : Prop := ∀ (K : Type) [Field K] [NumberField K] (p₀ : ℕ) (θ : ℝ), 0 ≤ θ →
-  (∀ σ σ' : K →+* AlgNumbers, σ ≠ σ' → ¬ HasUniformSpreadGain σ σ' p₀ θ) →
+  (∀ σ σ' : K →+* AlgNumbers, σ ≠ σ' → ¬ AdelicallyClose σ σ' p₀ θ) →
     Real.log |(discr K : ℝ)| ≤ (finrank ℚ K : ℝ) ^ 2 * ((finrank ℚ K : ℝ) ^ 2 * θ + 2 * p₀)
 
 def transferCost {L : Type} [Field L] (v : AbsoluteValue L ℝ) (r : ℕ) : ℝ :=
@@ -87,8 +87,8 @@ def WeightedDistanceSumBound : Prop := ∀ (K L : Type) [Field K] [Field L] [Num
   (∀ z, z ∈ Z ∨ z ∈ Z' → z.1 ∈ A ∧ z.2 ∈ A') →
   (∀ G ∈ box k k, (∀ z ∈ Z, ev G z = 0) ↔ ∀ z ∈ Z', ev G z = 0) → 2 * growthRate (boxEvalSpan L k k) Z + 1 ≤ p₀ →
   ∃ T ⊆ Z, ∃ T' ⊆ Z', T.card = growthRate (boxEvalSpan L k k) Z ∧ T'.card = growthRate (boxEvalSpan L k k) Z ∧
-    j * (∑ z ∈ T, Λ.dist_eq3 D (fun w => α w * z.1 + β w) (fun w => α' w * z.2 + β' w) -
-      ∑ z ∈ T', Λ.dist_eq3 D (fun w => α w * z.1 + β w) (fun w => α' w * z.2 + β' w) -
+    j * (∑ z ∈ T, Λ.averageDistance D (fun w => α w * z.1 + β w) (fun w => α' w * z.2 + β' w) -
+      ∑ z ∈ T', Λ.averageDistance D (fun w => α w * z.1 + β w) (fun w => α' w * z.2 + β' w) -
       ((growthRate (boxEvalSpan L k k) Z : ℝ) - growthRate (boxEvalSpan L (k - j * D) (k - j * D)) Z) * Λ.wt) ≤
         16 * growthRate (boxEvalSpan L k k) Z * n * U
 

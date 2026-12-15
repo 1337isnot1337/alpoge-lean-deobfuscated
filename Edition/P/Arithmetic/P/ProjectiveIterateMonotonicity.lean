@@ -9,7 +9,7 @@ namespace ArithmeticCore.FixedDegree2
 open ArithmeticCore.V.FourPointHypotheses
 
 theorem iterate_mono : ProjectiveMonotonicityFromGrowth := by
-  intro additionLawsExistIff d b b' h
-  exact ((additionLawsExistIff d).1.1.iterate (9 ^ 3)) h
+  intro hIterSpec d b b' h
+  exact ((hIterSpec d).1.1.iterate (9 ^ 3)) h
 
 end ArithmeticCore.FixedDegree2

@@ -39,12 +39,12 @@ private theorem scalar_height_coeff_add_sum_scaled_le {K : Type} [Field K] [Numb
     (ha : ∀ i, scalarHeight (a i) ≤ A) (l : ℕ) :
     scalarHeight ((P + ∑ i, C (a i) * X * Q i).coeff l) ≤ (m + 1) * (F + A + 1) := by
   have hmul := fun y z : K => (scalar_height_bounds_of_identities normalized_log_height_identities) K y z
-  have hXLe3 : ∀ i, scalarHeight ((X * Q i).coeff l) ≤ F := fun i => by
+  have hXQCoeffLe : ∀ i, scalarHeight ((X * Q i).coeff l) ≤ F := fun i => by
     cases l with
     | zero => rw [coeff_X_mul_zero]; exact scalar_height_zero_le_zero.trans hF
     | succ l => rw [coeff_X_mul]; exact hQ i l
-  have hPointwise : ∀ i, scalarHeight (a i * (X * Q i).coeff l) ≤ A + F := fun i =>
-    (hmul _ _).1.trans (add_le_add (ha i) (hXLe3 i))
+  have hCoeffHeight10 : ∀ i, scalarHeight (a i * (X * Q i).coeff l) ≤ A + F := fun i =>
+    (hmul _ _).1.trans (add_le_add (ha i) (hXQCoeffLe i))
   have hsum := (scalar_height_basic_facts K).1 (Fin m) Finset.univ
     (fun i => a i * (X * Q i).coeff l)
   simp only [Finset.card_univ, Fintype.card_fin] at hsum
@@ -54,10 +54,10 @@ private theorem scalar_height_coeff_add_sum_scaled_le {K : Type} [Field K] [Numb
   rw [hcoeff]
   have h1 := (hmul (P.coeff l) (∑ i, a i * (X * Q i).coeff l)).2
   have h2 : ∑ i, scalarHeight (a i * (X * Q i).coeff l) ≤ m * (A + F) := by
-    have := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hPointwise i
+    have := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hCoeffHeight10 i
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at this
     linarith
-  have hlog := log_two_le_one2
+  have hLogTwoLeOne := log_two_le_one2
   have h3 : (m : ℝ) * Real.log 2 ≤ m := mul_le_of_le_one_right (Nat.cast_nonneg m) log_two_le_one2
   have h4 := hP l
   nlinarith
@@ -74,7 +74,7 @@ private theorem scalar_height_monomial_reduction_coeff_le {K : Type} [Field K] [
     intro v b l
     have hF : (0 : ℝ) ≤ n * ((m : ℝ) + 1) ^ n * (h + D₀ + 1) := by positivity
     have hB : (0 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) * ((m : ℝ) + 1) ^ (n + 1) * (h + D₀ + 1) := by positivity
-    have hStep17 : ((m : ℝ) + 1) * (n * ((m : ℝ) + 1) ^ n * (h + D₀ + 1) + (D₀ + h) + 1) ≤
+    have hProductBound : ((m : ℝ) + 1) * (n * ((m : ℝ) + 1) ^ n * (h + D₀ + 1) + (D₀ + h) + 1) ≤
         ((n + 1 : ℕ) : ℝ) * ((m : ℝ) + 1) ^ (n + 1) * (h + D₀ + 1) := by
       have h1 : (1 : ℝ) ≤ ((m : ℝ) + 1) ^ n :=
         one_le_pow₀ (by linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)])
@@ -84,7 +84,7 @@ private theorem scalar_height_monomial_reduction_coeff_le {K : Type} [Field K] [
       rw [pow_succ]
       nlinarith [mul_le_mul_of_nonneg_left h1 (mul_nonneg h3 h2)]
     rw [monomialReduction]
-    split_ifs with hBounds2 hu hd
+    split_ifs with hMainIneq6 hu hd
     · rw [Pi.single_apply]
       split_ifs
       · rw [coeff_one]
@@ -94,12 +94,12 @@ private theorem scalar_height_monomial_reduction_coeff_le {K : Type} [Field K] [
       · rw [coeff_zero]
         exact scalar_height_zero_le_zero.trans hB
     · refine (scalar_height_coeff_add_sum_scaled_le _ _ _ _ (D₀ + h) hF (by positivity) (fun l => ih _ _ l)
-        (fun i l => ih _ _ l) (fun i => ?_) l).trans hStep17
+        (fun i l => ih _ _ l) (fun i => ?_) l).trans hProductBound
       have := scalar_height_int_cast_mul_le (-e i hu.choose) D₀ (by rw [abs_neg]; exact he _ _) (c i)
       push_cast at this
       linarith [hc i]
     · refine (scalar_height_coeff_add_sum_scaled_le _ _ _ _ (D₀ + h) hF (by positivity) (fun l => ih _ _ l)
-        (fun i l => ih _ _ l) (fun i => ?_) l).trans hStep17
+        (fun i l => ih _ _ l) (fun i => ?_) l).trans hProductBound
       have := scalar_height_int_cast_mul_le (e i hd.choose) D₀ (he _ _) (c i)
       linarith [hc i]
     · rw [Pi.zero_apply, coeff_zero]
@@ -111,7 +111,7 @@ theorem reduction_matrix_coeff_height_le {K : Type} [Field K] [NumberField K] {s
     scalarHeight ((laurentReductionMatrix D₀ c e a b).coeff l) ≤ coeffHeightBound s m D₀ h := by
   have hR := scalar_height_monomial_reduction_coeff_le (exponentRange s D₀) D₀ h c e he hc (monomialCountBound s D₀)
   simp only [laurentReductionMatrix, finsetSum_coeff, coeff_C_mul]
-  have hPointwise : ∀ i, scalarHeight (c i * (monomialReduction (exponentRange s D₀) c e (monomialCountBound s D₀)
+  have hCoeffHeight10 : ∀ i, scalarHeight (c i * (monomialReduction (exponentRange s D₀) c e (monomialCountBound s D₀)
       (centeredIntegerVector (exponentRange s D₀) a + e i) b).coeff l) ≤
       h + monomialCountBound s D₀ * ((m : ℝ) + 1) ^ monomialCountBound s D₀ * (h + D₀ + 1) :=
     fun i => ((scalar_height_bounds_of_identities normalized_log_height_identities) K _ _).1.trans
@@ -120,15 +120,15 @@ theorem reduction_matrix_coeff_height_le {K : Type} [Field K] [NumberField K] {s
     (monomialReduction (exponentRange s D₀) c e (monomialCountBound s D₀)
       (centeredIntegerVector (exponentRange s D₀) a + e i) b).coeff l)
   simp only [Finset.card_univ, Fintype.card_fin] at hsum
-  have h2 := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hPointwise i
+  have h2 := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hCoeffHeight10 i
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h2
   have h3 : (m : ℝ) * Real.log 2 ≤ m :=
     mul_le_of_le_one_right (Nat.cast_nonneg m) log_two_le_one2
   have hP : (0 : ℝ) ≤ ((m : ℝ) + 1) ^ monomialCountBound s D₀ := by positivity
-  have hBounds2 : (h : ℝ) + monomialCountBound s D₀ * ((m : ℝ) + 1) ^ monomialCountBound s D₀ * (h + D₀ + 1)
+  have hMainIneq6 : (h : ℝ) + monomialCountBound s D₀ * ((m : ℝ) + 1) ^ monomialCountBound s D₀ * (h + D₀ + 1)
       + 1 ≤ ((m : ℝ) + 1) ^ monomialCountBound s D₀ * (monomialCountBound s D₀ * (h + D₀ + 1) + 1)
         + h + 1 := by nlinarith
-  have hout := mul_le_mul_of_nonneg_left hBounds2 (Nat.cast_nonneg (α := ℝ) m)
+  have hout := mul_le_mul_of_nonneg_left hMainIneq6 (Nat.cast_nonneg (α := ℝ) m)
   unfold coeffHeightBound
   push_cast
   nlinarith

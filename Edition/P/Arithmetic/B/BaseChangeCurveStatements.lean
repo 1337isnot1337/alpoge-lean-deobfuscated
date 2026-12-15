@@ -11,7 +11,7 @@ public import Mathlib.RingTheory.Localization.FractionRing
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open ArithmeticResults.Curves2 (IsCurveFunctionField)
 open scoped TensorProduct
 
@@ -27,4 +27,4 @@ def TensorFractionDerivationExtension : Prop := ∀ (k K L : Type) [Field k] [Fi
       (∀ c : L, D (algebraMap (L ⊗[k] K) _ (c ⊗ₜ 1)) = algebraMap (L ⊗[k] K) _ (D₁ c ⊗ₜ 1)) ∧
       ∀ f : K, D (algebraMap (L ⊗[k] K) _ (1 ⊗ₜ f)) = algebraMap (L ⊗[k] K) _ (1 ⊗ₜ D₂ f)
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

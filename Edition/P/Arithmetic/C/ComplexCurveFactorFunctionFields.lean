@@ -94,24 +94,24 @@ theorem top_form_degree_and_dvd_of_mul {k : Type} [Field k] (Φ G : MvPolynomial
     exact ⟨by omega, h0 ▸ dvd_zero _⟩
   have hsP : (chartBlowup (Φ * G)).natDegree = (Φ * G).totalDegree :=
     le_antisymm (scaled_nat_degree_le_total_degree _) (Polynomial.le_natDegree_of_ne_zero (by rw [← top_form_eq_coeff_total_degree]; exact h0))
-  have hMatrixAux2 : chartBlowup Φ ≠ 0 := fun h => h0 (by rw [top_form_eq_coeff_total_degree, map_mul, h, zero_mul, Polynomial.coeff_zero])
+  have hSignNeZero : chartBlowup Φ ≠ 0 := fun h => h0 (by rw [top_form_eq_coeff_total_degree, map_mul, h, zero_mul, Polynomial.coeff_zero])
   have hsG : chartBlowup G ≠ 0 := fun h => h0 (by rw [top_form_eq_coeff_total_degree, map_mul, h, mul_zero, Polynomial.coeff_zero])
-  have hm := Polynomial.natDegree_mul hMatrixAux2 hsG
+  have hm := Polynomial.natDegree_mul hSignNeZero hsG
   rw [← map_mul, hsP, hd] at hm
   have h3 := scaled_nat_degree_le_total_degree Φ
   have h4 := scaled_nat_degree_le_total_degree G
-  have hRootEq3 : (chartBlowup Φ).natDegree = Φ.totalDegree := by omega
-  have hGEq8 : (chartBlowup G).natDegree = G.totalDegree := by omega
-  have hPhiEq : topForm Φ = (chartBlowup Φ).leadingCoeff := by rw [top_form_eq_coeff_total_degree, Polynomial.leadingCoeff, hRootEq3]
-  have hGEq : topForm G = (chartBlowup G).leadingCoeff := by rw [top_form_eq_coeff_total_degree, Polynomial.leadingCoeff, hGEq8]
-  have hParam3 : topForm (Φ * G) = (chartBlowup (Φ * G)).leadingCoeff := by
+  have hSignDegPhi : (chartBlowup Φ).natDegree = Φ.totalDegree := by omega
+  have hSignDegG : (chartBlowup G).natDegree = G.totalDegree := by omega
+  have hLeadPhi : topForm Φ = (chartBlowup Φ).leadingCoeff := by rw [top_form_eq_coeff_total_degree, Polynomial.leadingCoeff, hSignDegPhi]
+  have hLeadG : topForm G = (chartBlowup G).leadingCoeff := by rw [top_form_eq_coeff_total_degree, Polynomial.leadingCoeff, hSignDegG]
+  have hLeadProd : topForm (Φ * G) = (chartBlowup (Φ * G)).leadingCoeff := by
     rw [top_form_eq_coeff_total_degree, Polynomial.leadingCoeff, hsP]
-  rw [map_mul, Polynomial.leadingCoeff_mul, ← hPhiEq, ← hGEq] at hParam3
-  have hPhi : topForm Φ ≠ 0 := fun h => h0 (by rw [hParam3, h, zero_mul])
-  have hGNonneg : topForm G ≠ 0 := fun h => h0 (by rw [hParam3, h, mul_zero])
-  have hn' := Polynomial.natDegree_mul hPhi hGNonneg
-  rw [← hParam3, hn, hd] at hn'
-  exact ⟨by omega, ⟨topForm G, hParam3⟩⟩
+  rw [map_mul, Polynomial.leadingCoeff_mul, ← hLeadPhi, ← hLeadG] at hLeadProd
+  have hPhiNeZero9 : topForm Φ ≠ 0 := fun h => h0 (by rw [hLeadProd, h, zero_mul])
+  have hGNeZero16 : topForm G ≠ 0 := fun h => h0 (by rw [hLeadProd, h, mul_zero])
+  have hn' := Polynomial.natDegree_mul hPhiNeZero9 hGNeZero16
+  rw [← hLeadProd, hn, hd] at hn'
+  exact ⟨by omega, ⟨topForm G, hLeadProd⟩⟩
 
 theorem total_degree_prod_eq_sum {k : Type} [Field k] {r : ℕ} (Φ : Fin r → MvPolynomial (Fin 2) k)
     (h : ∀ j, Φ j ≠ 0) : (∏ j, Φ j).totalDegree = ∑ j, (Φ j).totalDegree := by
@@ -186,16 +186,16 @@ theorem finite_dimensional_over_first_coord (ht : Transcendental ℂ (ι P (X 0)
   set y := ι P (X 1) with hy
   let σ : Fin 2 ≃ Fin 2 := Equiv.swap 0 1
   let φ : MvPolynomial (Fin 1) ℂ →ₐ[ℂ] ℂ⟮x⟯ := aeval fun _ => AdjoinSimple.gen ℂ x
-  have hTagSpec : Transcendental ℂ (AdjoinSimple.gen ℂ x) := by
+  have hTranscend : Transcendental ℂ (AdjoinSimple.gen ℂ x) := by
     rw [← transcendental_algebraMap_iff (algebraMap ℂ⟮x⟯ (CurveFunctionField P)).injective,
       AdjoinSimple.algebraMap_gen]
     exact ht
   have hφ : Function.Injective φ :=
-    (algebraicIndependent_unique_type_iff (x := fun _ : Fin 1 => AdjoinSimple.gen ℂ x)).2 hTagSpec
-  let pairedRowProduct : MvPolynomial (Fin 2) ℂ →ₐ[ℂ] CurveFunctionField P :=
+    (algebraicIndependent_unique_type_iff (x := fun _ : Fin 1 => AdjoinSimple.gen ℂ x)).2 hTranscend
+  let evalAlgHom7 : MvPolynomial (Fin 2) ℂ →ₐ[ℂ] CurveFunctionField P :=
     ((Polynomial.aeval y).restrictScalars ℂ).comp ((Polynomial.mapAlgHom φ).comp
       ((finSuccEquiv ℂ 1).toAlgHom.comp (rename σ)))
-  have hOneLeF : (pairedRowProduct : MvPolynomial (Fin 2) ℂ →+* CurveFunctionField P) = ι P := by
+  have hHomEq : (evalAlgHom7 : MvPolynomial (Fin 2) ℂ →+* CurveFunctionField P) = ι P := by
     apply MvPolynomial.ringHom_ext
     · intro a
       rw [show (C a : MvPolynomial (Fin 2) ℂ) = algebraMap ℂ _ a from rfl]
@@ -203,13 +203,13 @@ theorem finite_dimensional_over_first_coord (ht : Transcendental ℂ (ι P (X 0)
       exact (image_C_eq_algebra_map P a).symm
     · intro i
       fin_cases i
-      · simp only [pairedRowProduct, σ, RingHom.coe_coe, AlgHom.comp_apply, AlgHom.restrictScalars_apply,
+      · simp only [evalAlgHom7, σ, RingHom.coe_coe, AlgHom.comp_apply, AlgHom.restrictScalars_apply,
           rename_X]
         have e : (Equiv.swap (0 : Fin 2) 1) 0 = Fin.succ (0 : Fin 1) := by decide
         erw [e, finSuccEquiv_X_succ]
         simp [φ]
         rfl
-      · simp only [pairedRowProduct, σ, RingHom.coe_coe, AlgHom.comp_apply, AlgHom.restrictScalars_apply,
+      · simp only [evalAlgHom7, σ, RingHom.coe_coe, AlgHom.comp_apply, AlgHom.restrictScalars_apply,
           rename_X]
         have e : (Equiv.swap (0 : Fin 2) 1) 1 = 0 := by decide
         erw [e, finSuccEquiv_X_zero]
@@ -225,7 +225,7 @@ theorem finite_dimensional_over_first_coord (ht : Transcendental ℂ (ι P (X 0)
     exact hP.out.ne_zero this
   have halg : IsAlgebraic ℂ⟮x⟯ y := by
     refine ⟨Q, hQ, ?_⟩
-    have h1 : pairedRowProduct P = ι P P := by rw [← hOneLeF]; rfl
+    have h1 : evalAlgHom7 P = ι P P := by rw [← hHomEq]; rfl
     have h2 : ι P P = 0 := (image_eq_zero_iff_dvd P P).2 dvd_rfl
     rw [← h2, ← h1]
     rfl
@@ -280,8 +280,8 @@ theorem first_coordinate_transcendental (hn : (topForm P).natDegree = P.totalDeg
   obtain ⟨G, hG⟩ := hp
   have hQ : Polynomial.aeval (X 0 : MvPolynomial (Fin 2) ℂ) p ≠ 0 :=
     fun h => hp0 ((transcendental_iff.1 (transcendental_X ℂ (0 : Fin 2))) p h)
-  have hGNonneg : G ≠ 0 := by rintro rfl; rw [mul_zero] at hG; exact hQ hG
-  have hd := degreeOf_mul_eq (n := (1 : Fin 2)) hP.out.ne_zero hGNonneg
+  have hGNeZero16 : G ≠ 0 := by rintro rfl; rw [mul_zero] at hG; exact hQ hG
+  have hd := degreeOf_mul_eq (n := (1 : Fin 2)) hP.out.ne_zero hGNeZero16
   rw [← hG, degree_of_second_aeval_first_eq_zero] at hd
   have := top_form_nat_degree_le_degree_of P
   omega
@@ -302,16 +302,16 @@ theorem complex_top_form_eq_map_rat_top (Ψ : MvPolynomial (Fin 2) ℤ) :
     topForm (map (Int.castRingHom ℂ) Ψ) = (top Ψ).map (algebraMap ℚ ℂ) := by
   have hinj : Function.Injective (Int.castRingHom ℂ) := Int.cast_injective
   rw [topForm, total_degree_map_of_injective _ hinj, homogeneous_component_map2, top]
-  set pairedRowProduct : MvPolynomial (Fin 2) ℤ →+* Polynomial ℂ := (Polynomial.mapRingHom (algebraMap ℚ ℂ)).comp
-    (aeval ![(1 : Polynomial ℚ), Polynomial.X]).toRingHom with hOneLeF
-  set BinaryField : MvPolynomial (Fin 2) ℤ →+* Polynomial ℂ :=
+  set evalAlgHom7 : MvPolynomial (Fin 2) ℤ →+* Polynomial ℂ := (Polynomial.mapRingHom (algebraMap ℚ ℂ)).comp
+    (aeval ![(1 : Polynomial ℚ), Polynomial.X]).toRingHom with hHomEq
+  set evalHom16 : MvPolynomial (Fin 2) ℤ →+* Polynomial ℂ :=
     (aeval ![(1 : Polynomial ℂ), Polynomial.X]).toRingHom.comp (map (Int.castRingHom ℂ)) with hNormSq
-  have h : pairedRowProduct = BinaryField := by
+  have h : evalAlgHom7 = evalHom16 := by
     apply MvPolynomial.ringHom_ext
     · intro a
-      exact RingHom.congr_fun (RingHom.ext_int (pairedRowProduct.comp C) (BinaryField.comp C)) a
+      exact RingHom.congr_fun (RingHom.ext_int (evalAlgHom7.comp C) (evalHom16.comp C)) a
     · intro i
-      fin_cases i <;> simp [pairedRowProduct, BinaryField]
+      fin_cases i <;> simp [evalAlgHom7, evalHom16]
   exact (congrArg (fun g => g (homogeneousComponent Ψ.totalDegree Ψ)) h).symm
 
 def linearForm7 (K : Type) [Field K] (a b c : ℤ) : MvPolynomial (Fin 2) K :=
@@ -328,12 +328,12 @@ theorem linear_coeffs_zero_of_affine_const {K : Type} [Field K] [CharZero K] (a 
     b = 0 ∧ c = 0 := by
   have e1 := congrArg (eval ![(0 : K), 0]) h
   have e2 := congrArg (eval ![(1 : K), 0]) h
-  have e3 := congrArg (eval ![(0 : K), 1]) h
+  have hEval := congrArg (eval ![(0 : K), 1]) h
   simp only [linearForm7, map_add, map_mul, eval_C, eval_X, Matrix.cons_val_zero, Matrix.cons_val_one,
-    mul_zero, mul_one, add_zero] at e1 e2 e3
+    mul_zero, mul_one, add_zero] at e1 e2 hEval
   constructor
   · exact_mod_cast (show (b : K) = 0 by linear_combination e2 - e1)
-  · exact_mod_cast (show (c : K) = 0 by linear_combination e3 - e1)
+  · exact_mod_cast (show (c : K) = 0 by linear_combination hEval - e1)
 
 theorem aeval_rat_affine_form {F : Type} [Field F] [CharZero F] (x y : F) (a b c : ℤ) :
     aeval ![x, y] (linearForm7 ℚ a b c) = (a : F) + b * x + c * y := by
@@ -350,17 +350,17 @@ theorem map_int_rat_complex2 (Ψ : MvPolynomial (Fin 2) ℤ) :
 theorem aeval_map_rat_to_complex (R : MvPolynomial (Fin 2) ℚ) (u v : Polynomial ℚ) :
     aeval ![u.map (algebraMap ℚ ℂ), v.map (algebraMap ℚ ℂ)] (map (algebraMap ℚ ℂ) R) =
       (aeval ![u, v] R).map (algebraMap ℚ ℂ) := by
-  set pairedRowProduct : MvPolynomial (Fin 2) ℚ →+* Polynomial ℂ :=
+  set evalAlgHom7 : MvPolynomial (Fin 2) ℚ →+* Polynomial ℂ :=
     (aeval ![u.map (algebraMap ℚ ℂ), v.map (algebraMap ℚ ℂ)]).toRingHom.comp
-      (map (algebraMap ℚ ℂ)) with hOneLeF
-  set BinaryField : MvPolynomial (Fin 2) ℚ →+* Polynomial ℂ :=
+      (map (algebraMap ℚ ℂ)) with hHomEq
+  set evalHom16 : MvPolynomial (Fin 2) ℚ →+* Polynomial ℂ :=
     (Polynomial.mapRingHom (algebraMap ℚ ℂ)).comp (aeval ![u, v]).toRingHom with hNormSq
-  have h : pairedRowProduct = BinaryField := by
+  have h : evalAlgHom7 = evalHom16 := by
     apply MvPolynomial.ringHom_ext
     · intro r
-      exact RingHom.congr_fun (RingHom.ext_rat (pairedRowProduct.comp C) (BinaryField.comp C)) r
+      exact RingHom.congr_fun (RingHom.ext_rat (evalAlgHom7.comp C) (evalHom16.comp C)) r
     · intro i
-      fin_cases i <;> simp [pairedRowProduct, BinaryField]
+      fin_cases i <;> simp [evalAlgHom7, evalHom16]
   exact congrArg (fun g => g R) h
 
 theorem dvd_of_aeval_zero_mod_coordinates {K : Type} [Field K] (ℓ P : MvPolynomial (Fin 2) K) (u v : Polynomial K)
@@ -417,7 +417,7 @@ theorem exists_linear_parametrization (a b c : ℤ) (hbc : ¬ (b = 0 ∧ c = 0))
       linear_combination (-(Polynomial.C (a : ℚ) + Polynomial.C (b : ℚ) * Polynomial.X)) * e2
 
 theorem factor_not_dvd_nonvanishing_form {F : Type} [Field F] [CharZero F] (Ψ : MvPolynomial (Fin 2) ℤ)
-    (hirr : Irreducible (map (Int.castRingHom ℚ) Ψ)) (x y : F) (hPoint4 : aeval ![x, y] Ψ = 0)
+    (hirr : Irreducible (map (Int.castRingHom ℚ) Ψ)) (x y : F) (hRoot51 : aeval ![x, y] Ψ = 0)
     (Φ : MvPolynomial (Fin 2) ℂ) (hΦ : ¬ IsUnit Φ) (hdvd : Φ ∣ map (Int.castRingHom ℂ) Ψ)
     (a b c : ℤ) (hWitness : (a : F) + b * x + c * y ≠ 0) : ¬ Φ ∣ linearForm7 ℂ a b c := by
   intro hl
@@ -433,43 +433,43 @@ theorem factor_not_dvd_nonvanishing_form {F : Type} [Field F] [CharZero F] (Ψ :
     have e : linearForm7 ℂ a 0 0 = C (a : ℂ) := by simp [linearForm7]
     rw [e]
     exact (isUnit_iff_ne_zero.2 ha).map C
-  have hLowerBound : linearForm7 ℂ a b c ≠ 0 := fun h0 => hbc (linear_coeffs_zero_of_affine_const (K := ℂ) a b c 0 (by rw [h0, map_zero]))
+  have hEndoNeZero : linearForm7 ℂ a b c ≠ 0 := fun h0 => hbc (linear_coeffs_zero_of_affine_const (K := ℂ) a b c 0 (by rw [h0, map_zero]))
   obtain ⟨G', hG'⟩ := hl
-  have hPhi : Φ ≠ 0 := by rintro rfl; rw [zero_mul] at hG'; exact hLowerBound hG'
-  have hGPrimeNonneg : G' ≠ 0 := by rintro rfl; rw [mul_zero] at hG'; exact hLowerBound hG'
-  have hd := totalDegree_mul_of_isDomain hPhi hGPrimeNonneg
+  have hPhiNeZero9 : Φ ≠ 0 := by rintro rfl; rw [zero_mul] at hG'; exact hEndoNeZero hG'
+  have hGNeZero : G' ≠ 0 := by rintro rfl; rw [mul_zero] at hG'; exact hEndoNeZero hG'
+  have hd := totalDegree_mul_of_isDomain hPhiNeZero9 hGNeZero
   rw [← hG'] at hd
-  have hBasicBound := affine_form_total_degree_le_one (K := ℂ) a b c
+  have hEndoProps := affine_form_total_degree_le_one (K := ℂ) a b c
   have hpos : 1 ≤ Φ.totalDegree := by
     by_contra h
     push Not at h
     have e := totalDegree_eq_zero_iff_eq_C.1 (by omega : Φ.totalDegree = 0)
     apply hΦ
     rw [e]
-    refine (isUnit_iff_ne_zero.2 fun h0 => hPhi ?_).map C
+    refine (isUnit_iff_ne_zero.2 fun h0 => hPhiNeZero9 ?_).map C
     rw [e, h0, map_zero]
-  obtain ⟨g, hG2⟩ : ∃ g, G' = C g := ⟨_, totalDegree_eq_zero_iff_eq_C.1 (by omega)⟩
-  have hg : g ≠ 0 := by rintro rfl; apply hGPrimeNonneg; rw [hG2, map_zero]
-  have hLogP2 : linearForm7 ℂ a b c ∣ map (Int.castRingHom ℂ) Ψ := by
+  obtain ⟨g, hGConst⟩ : ∃ g, G' = C g := ⟨_, totalDegree_eq_zero_iff_eq_C.1 (by omega)⟩
+  have hg : g ≠ 0 := by rintro rfl; apply hGNeZero; rw [hGConst, map_zero]
+  have hEndoDvd : linearForm7 ℂ a b c ∣ map (Int.castRingHom ℂ) Ψ := by
     refine dvd_trans ⟨C g⁻¹, ?_⟩ hdvd
-    rw [hG', hG2, mul_assoc, ← map_mul, mul_inv_cancel₀ hg, map_one, mul_one]
+    rw [hG', hGConst, mul_assoc, ← map_mul, mul_inv_cancel₀ hg, map_one, mul_one]
   obtain ⟨u, v, j, h0, h1, hℓ⟩ := exists_linear_parametrization a b c hbc
   have hρ : aeval ![u.map (algebraMap ℚ ℂ), v.map (algebraMap ℚ ℂ)]
       (map (Int.castRingHom ℂ) Ψ) = 0 := by
-    obtain ⟨H, hH⟩ := hLogP2
+    obtain ⟨H, hH⟩ := hEndoDvd
     rw [hH, map_mul, ← map_rat_affine_form_complex, aeval_map_rat_to_complex, hℓ, Polynomial.map_zero, zero_mul]
   rw [← map_int_rat_complex2, aeval_map_rat_to_complex] at hρ
-  have hRhoBound2 : aeval ![u, v] (map (Int.castRingHom ℚ) Ψ) = 0 :=
+  have hEvalZero : aeval ![u, v] (map (Int.castRingHom ℚ) Ψ) = 0 :=
     Polynomial.map_injective (algebraMap ℚ ℂ) (algebraMap ℚ ℂ).injective
       (by rw [hρ, Polynomial.map_zero])
-  obtain ⟨H, hH⟩ := dvd_of_aeval_zero_mod_coordinates _ _ u v j h0 h1 hRhoBound2
+  obtain ⟨H, hH⟩ := dvd_of_aeval_zero_mod_coordinates _ _ u v j h0 h1 hEvalZero
   rcases hirr.isUnit_or_isUnit hH with hu | hu
   · obtain ⟨r, -, hr⟩ := isUnit_iff_eq_C_of_isReduced.1 hu
     exact hbc (linear_coeffs_zero_of_affine_const a b c r hr)
   · obtain ⟨r, hr0, hr⟩ := isUnit_iff_eq_C_of_isReduced.1 hu
     apply hWitness
     have e := congrArg (aeval ![x, y]) hH
-    rw [← algebraMap_int_eq, aeval_map_algebraMap, hPoint4, map_mul, hr, aeval_C, aeval_rat_affine_form] at e
+    rw [← algebraMap_int_eq, aeval_map_algebraMap, hRoot51, map_mul, hr, aeval_C, aeval_rat_affine_form] at e
     have hr' : algebraMap ℚ F r ≠ 0 := (map_ne_zero _).2 hr0.ne_zero
     exact (mul_eq_zero.1 e.symm).resolve_right hr'
 
@@ -487,13 +487,13 @@ theorem cover_of_left_factor {c : Fin 4 → Fin 3 → ℤ} {f : Polynomial ℤ} 
 theorem exists_irreducible_list_prod {R : Type} [CommRing R] [IsDomain R] [UniqueFactorizationMonoid R] (P : R)
     (h0 : P ≠ 0) (h1 : ¬ IsUnit P) : ∃ l : List R, l.prod = P ∧ ∀ q ∈ l, Irreducible q := by
   obtain ⟨u, hu⟩ := UniqueFactorizationMonoid.factors_prod h0
-  have hNonzero : UniqueFactorizationMonoid.factors P ≠ 0 := by
+  have hFactorsNeZero : UniqueFactorizationMonoid.factors P ≠ 0 := by
     intro h
     apply h1
     rw [h, Multiset.prod_zero, one_mul] at hu
     rw [← hu]
     exact u.isUnit
-  obtain ⟨a, ha⟩ := Multiset.exists_mem_of_ne_zero hNonzero
+  obtain ⟨a, ha⟩ := Multiset.exists_mem_of_ne_zero hFactorsNeZero
   obtain ⟨t, ht⟩ := Multiset.exists_cons_of_mem ha
   have hirr : ∀ q ∈ UniqueFactorizationMonoid.factors P, Irreducible q :=
     fun q hq => UniqueFactorizationMonoid.irreducible_of_factor q hq
@@ -514,26 +514,26 @@ theorem exists_chart_of_irreducible_factor {F : Type} [Field F] [NumberField F] 
     (hG : Φ * G = map (Int.castRingHom ℂ) Ψ) :
     ∃ (L : Type) (_ : Field L) (_ : Algebra ℂ L) (x y : L), IsPlaneCurveModel n c f Φ L x y := by
   have : Fact (Irreducible Φ) := ⟨hΦ⟩
-  have hPhi := hΦ.ne_zero
-  have hGNonneg : G ≠ 0 := by rintro rfl; rw [mul_zero] at hG; exact hP0 hG.symm
+  have hPhiNeZero9 := hΦ.ne_zero
+  have hGNeZero16 : G ≠ 0 := by rintro rfl; rw [mul_zero] at hG; exact hP0 hG.symm
   have hinj : Function.Injective (Int.castRingHom ℂ) := Int.cast_injective
-  have hLogBound : (topForm (Φ * G)).natDegree = (Φ * G).totalDegree := by
+  have hDegProd : (topForm (Φ * G)).natDegree = (Φ * G).totalDegree := by
     rw [hG, complex_top_form_eq_map_rat_top, Polynomial.natDegree_map, total_degree_map_of_injective _ hinj]
     exact hF.inf.1
-  obtain ⟨hNormBound13, hdvd⟩ := top_form_degree_and_dvd_of_mul Φ G hPhi hGNonneg hLogBound
+  obtain ⟨factorPoly, hdvd⟩ := top_form_degree_and_dvd_of_mul Φ G hPhiNeZero9 hGNeZero16 hDegProd
   rw [hG, complex_top_form_eq_map_rat_top] at hdvd
   have hpos := one_le_total_degree_of_irreducible Φ hΦ
   have hTotalDegreeLe3 : Φ.totalDegree ≤ n := by
-    have h1 := totalDegree_mul_of_isDomain hPhi hGNonneg
+    have h1 := totalDegree_mul_of_isDomain hPhiNeZero9 hGNeZero16
     rw [hG, total_degree_map_of_injective _ hinj] at h1
     have h2 := hF.size.1.1
     omega
-  have hStepError := first_coordinate_transcendental Φ hNormBound13 hpos
+  have hComp := first_coordinate_transcendental Φ factorPoly hpos
   refine ⟨CurveFunctionField Φ, inferInstance, inferInstance, ι Φ (X 0), ι Φ (X 1),
-    ⟨⟨hΦ, hTotalDegreeLe3⟩, ?_, hF.jet_block_map_eq_top, ⟨hf, cover_of_left_factor hcov hG⟩, ?_⟩⟩
+    ⟨⟨hΦ, hTotalDegreeLe3⟩, ?_, hF.compat17, ⟨hf, cover_of_left_factor hcov hG⟩, ?_⟩⟩
   · intro t ht
     rw [ht]
-    refine ⟨hNormBound13, (hF.inf.2.1.map (f := algebraMap ℚ ℂ)).of_dvd hdvd, fun i => ?_⟩
+    refine ⟨factorPoly, (hF.inf.2.1.map (f := algebraMap ℚ ℂ)).of_dvd hdvd, fun i => ?_⟩
     have h3 := (hF.inf.2.2 i).map (Polynomial.mapRingHom (algebraMap ℚ ℂ))
     rw [Polynomial.coe_mapRingHom] at h3
     have h4 := h3.of_isCoprime_of_dvd_left hdvd
@@ -546,8 +546,8 @@ theorem exists_chart_of_irreducible_factor {F : Type} [Field F] [NumberField F] 
         (a : CurveFunctionField Φ) * 1 + b' * ι Φ (X 0) + c' * ι Φ (X 1) ≠ 0 := by
       intro a b' c' h h0
       rw [← hι, image_eq_zero_iff_dvd] at h0
-      exact factor_not_dvd_nonvanishing_form Ψ hF.exists_torsion_mul_eval_ne_zero x y hF.point.2.2 Φ hΦ.not_isUnit ⟨G, hG.symm⟩ a b' c' h h0
-    refine ⟨⟨⟨_, hStepError, finite_dimensional_over_first_coord Φ hStepError⟩, algebraic_mem_range_algebraMap Φ⟩, hStepError, adjoin_coordinates_eq_top Φ,
+      exact factor_not_dvd_nonvanishing_form Ψ hF.irred2 x y hF.point.2.2 Φ hΦ.not_isUnit ⟨G, hG.symm⟩ a b' c' h h0
+    refine ⟨⟨⟨_, hComp, finite_dimensional_over_first_coord Φ hComp⟩, algebraic_mem_range_algebraMap Φ⟩, hComp, adjoin_coordinates_eq_top Φ,
       by rw [aeval_coordinates_eq_image, (image_eq_zero_iff_dvd Φ Φ).2 dvd_rfl], ?_, fun i => ?_, fun i j hij => ?_⟩
     · have e : ∀ j, (∑ i, (c i j : CurveFunctionField Φ)) = 0 := fun j => by
         rw [← Int.cast_sum, hF.sum j, Int.cast_zero]
@@ -572,17 +572,17 @@ end split_frame_into_complex_charts
 
 theorem split_frame_into_complex_charts : ExistsComplexCurveModel := by
   intro F _ _ n Ψ c s b x y hF f hf hcov
-  have hMapInj : Function.Injective (Int.castRingHom ℂ) := Int.cast_injective
-  have hAtZero2 : Ψ ≠ 0 := by
+  have hCastInj : Function.Injective (Int.castRingHom ℂ) := Int.cast_injective
+  have hPsiNe : Ψ ≠ 0 := by
     rintro rfl
-    exact hF.exists_torsion_mul_eval_ne_zero.ne_zero (map_zero _)
+    exact hF.irred2.ne_zero (map_zero _)
   have hP0 : map (Int.castRingHom ℂ) Ψ ≠ 0 := by
     intro h
-    exact hAtZero2 (map_injective _ hMapInj (by rw [h, map_zero]))
-  have hPolyBound3 : (map (Int.castRingHom ℂ) Ψ).totalDegree = Ψ.totalDegree :=
-    split_frame_into_complex_charts.total_degree_map_of_injective _ hMapInj
+    exact hPsiNe (map_injective _ hCastInj (by rw [h, map_zero]))
+  have hMapDeg : (map (Int.castRingHom ℂ) Ψ).totalDegree = Ψ.totalDegree :=
+    split_frame_into_complex_charts.total_degree_map_of_injective _ hCastInj
   have hpos : 1 ≤ Ψ.totalDegree := by
-    have := split_frame_into_complex_charts.one_le_total_degree_of_irreducible _ hF.exists_torsion_mul_eval_ne_zero
+    have := split_frame_into_complex_charts.one_le_total_degree_of_irreducible _ hF.irred2
     rwa [split_frame_into_complex_charts.total_degree_map_of_injective _ Int.cast_injective] at this
   have hMapNotUnit : ¬ IsUnit (map (Int.castRingHom ℂ) Ψ) := by
     intro hu
@@ -590,19 +590,19 @@ theorem split_frame_into_complex_charts : ExistsComplexCurveModel := by
     have : (map (Int.castRingHom ℂ) Ψ).totalDegree = 0 := by rw [hr, totalDegree_C]
     omega
   obtain ⟨l, hFactorMem7, hFactorSpec5⟩ := split_frame_into_complex_charts.exists_irreducible_list_prod _ hP0 hMapNotUnit
-  have hProdBound : ∏ j : Fin l.length, l.get j = map (Int.castRingHom ℂ) Ψ := by
+  have hProdFactors : ∏ j : Fin l.length, l.get j = map (Int.castRingHom ℂ) Ψ := by
     rw [← Fin.prod_ofFn, List.ofFn_get, hFactorMem7]
   have hmem : ∀ j : Fin l.length, Irreducible (l.get j) := fun j => hFactorSpec5 _ (List.get_mem l j)
-  refine ⟨l.length, ?_, fun j => l.get j, hProdBound, fun j => ?_⟩
+  refine ⟨l.length, ?_, fun j => l.get j, hProdFactors, fun j => ?_⟩
   · have hsum := split_frame_into_complex_charts.total_degree_prod_eq_sum (fun j => l.get j) fun j => (hmem j).ne_zero
-    rw [hProdBound, hPolyBound3] at hsum
+    rw [hProdFactors, hMapDeg] at hsum
     calc l.length = ∑ _j : Fin l.length, 1 := by simp
       _ ≤ ∑ j : Fin l.length, (l.get j).totalDegree :=
         Finset.sum_le_sum fun j _ => split_frame_into_complex_charts.one_le_total_degree_of_irreducible _ (hmem j)
       _ = Ψ.totalDegree := hsum.symm
       _ ≤ n := hF.size.1.1
   · obtain ⟨G, hG⟩ := Finset.dvd_prod_of_mem (fun j => l.get j) (Finset.mem_univ j)
-    rw [hProdBound] at hG
+    rw [hProdFactors] at hG
     exact split_frame_into_complex_charts.exists_chart_of_irreducible_factor hF hf hcov hP0 (hmem j) hG.symm
 
 end ArithmeticCore.DiophantineExamples.Field

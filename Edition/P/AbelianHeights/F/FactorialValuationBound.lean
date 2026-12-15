@@ -16,7 +16,7 @@ open NumberField IsDedekindDomain
 open scoped Nat
 
 theorem factorial_valuation_bound_holds : factorialValuationBound := by
-  intro L _ _ g l w hl hLogAux α
+  intro L _ _ g l w hl hLevel α
   haveI := Fact.mk hl
   have hv1 : ∀ m : ℕ, w.valuation L (m : L) ≤ 1 := fun m => by simpa using w.valuation_le_one (m : 𝓞 L)
   set n := α.degree
@@ -32,13 +32,13 @@ theorem factorial_valuation_bound_holds : factorialValuationBound := by
     rintro rfl
     exact Nat.factorial_ne_zero n (by simpa using hnm)
   have he : e ≤ n := by
-    have hWitness : padicValNat l (n !) = e := by
+    have hPadicFact : padicValNat l (n !) = e := by
       rw [hnm, padicValNat.mul (pow_ne_zero _ hl.ne_zero) hm0, padicValNat.prime_pow,
         padicValNat.eq_zero_of_not_dvd hm, add_zero]
     have := sub_one_mul_padicValNat_factorial (p := l) n
-    rw [hWitness] at this
-    have hLamBound2 : 1 ≤ l - 1 := Nat.le_sub_of_add_le hl.two_le
-    calc e ≤ (l - 1) * e := Nat.le_mul_of_pos_left e hLamBound2
+    rw [hPadicFact] at this
+    have hOneLeSub : 1 ≤ l - 1 := Nat.le_sub_of_add_le hl.two_le
+    calc e ≤ (l - 1) * e := Nat.le_mul_of_pos_left e hOneLeSub
       _ = n - (l.digits n).sum := this
       _ ≤ n := Nat.sub_le _ _
   have hm1 : w.valuation L (m : L) = 1 := by
@@ -46,12 +46,12 @@ theorem factorial_valuation_bound_holds : factorialValuationBound := by
     have hmem : (m : 𝓞 L) ∈ w.asIdeal := (w.valuation_lt_one_iff_mem (K := L) (m : 𝓞 L)).1 (by simpa using hlt)
     have hcop : IsCoprime (l : ℤ) (m : ℤ) := Nat.isCoprime_iff_coprime.2 ((Nat.Prime.coprime_iff_not_dvd hl).2 hm)
     obtain ⟨a, b, hab⟩ := hcop
-    have hOneMem4 : (1 : 𝓞 L) ∈ w.asIdeal := by
+    have hOneMem : (1 : 𝓞 L) ∈ w.asIdeal := by
       have := congrArg (Int.cast : ℤ → 𝓞 L) hab
       push_cast at this
       rw [← this]
-      exact add_mem (Ideal.mul_mem_left _ _ hLogAux) (Ideal.mul_mem_left _ _ hmem)
-    exact w.isPrime.ne_top ((Ideal.eq_top_iff_one _).2 hOneMem4)
+      exact add_mem (Ideal.mul_mem_left _ _ hLevel) (Ideal.mul_mem_left _ _ hmem)
+    exact w.isPrime.ne_top ((Ideal.eq_top_iff_one _).2 hOneMem)
   calc w.valuation L ((l : L) ^ (2 * n)) = w.valuation L (l : L) ^ n * w.valuation L (l : L) ^ n := by
         rw [map_pow, two_mul, pow_add]
     _ ≤ w.valuation L (l : L) ^ n * w.valuation L (l : L) ^ e :=

@@ -96,11 +96,11 @@ private theorem arith_bound_pow {A E X y : ℕ} (hA : A ≤ 12 * E) (hE : 2 ≤ 
     (hX : X ≤ (y + 2) ^ (12 * E)) :
     A + (A + 7) * (30 * (y + 1) + 1) * X ≤ (y + 2) ^ (20 * E) := by
   have hS : 1 ≤ (y + 2) ^ (12 * E) := Nat.one_le_pow _ _ (by omega)
-  have hPowBound8 : 1024 * E ≤ (y + 2) ^ (E + 10) := by
+  have hLinLePow : 1024 * E ≤ (y + 2) ^ (E + 10) := by
     calc 1024 * E ≤ 1024 * 2 ^ E := Nat.mul_le_mul_left _ (Nat.lt_two_pow_self).le
       _ = 2 ^ (E + 10) := by rw [pow_add]; ring
       _ ≤ (y + 2) ^ (E + 10) := Nat.pow_le_pow_left (by omega) _
-  have hPowLe : (y + 2) ^ (E + 10) * (y + 2) ≤ (y + 2) ^ (8 * E) := by
+  have hPowMulLe : (y + 2) ^ (E + 10) * (y + 2) ≤ (y + 2) ^ (8 * E) := by
     rw [← pow_succ]; exact Nat.pow_le_pow_right (by omega) (by omega)
   have hsplit : (y + 2) ^ (20 * E) = (y + 2) ^ (8 * E) * (y + 2) ^ (12 * E) := by
     rw [← pow_add]; congr 1; ring
@@ -108,10 +108,10 @@ private theorem arith_bound_pow {A E X y : ℕ} (hA : A ≤ 12 * E) (hE : 2 ≤ 
     Nat.mul_le_mul (by omega) (by omega)
   rw [hsplit]
   generalize (y + 2) ^ (12 * E) = S at hX hS ⊢
-  generalize (y + 2) ^ (E + 10) = R at hPowBound8 hPowLe
-  generalize (y + 2) ^ (8 * E) = V at hPowLe ⊢
+  generalize (y + 2) ^ (E + 10) = R at hLinLePow hPowMulLe
+  generalize (y + 2) ^ (8 * E) = V at hPowMulLe ⊢
   have h1 : (A + 7) * (30 * (y + 1) + 1) * X ≤ 19 * E * (31 * (y + 2)) * S := Nat.mul_le_mul hQ hX
-  have h2 : 1024 * E * (y + 2) ≤ V := le_trans (Nat.mul_le_mul_right _ hPowBound8) hPowLe
+  have h2 : 1024 * E * (y + 2) ≤ V := le_trans (Nat.mul_le_mul_right _ hLinLePow) hPowMulLe
   have h3 : 1024 * E * (y + 2) * S ≤ V * S := Nat.mul_le_mul_right _ h2
   nlinarith [Nat.zero_le (E * y * S), Nat.zero_le (E * S)]
 
@@ -127,14 +127,14 @@ private theorem chain_bound_tower_le {T g n len y K E : ℕ} (hT : T ≤ (2 * g 
     exact Nat.pow_le_pow_left (by nlinarith) _
   have hk := chain_bound_add_two_le_pow hT' (by omega) hg (hn.trans hy) hlen
   have hX := pow_linear_le_pow_sq hy1 E
-  have hExp := arith_bound_pow (A := 2 * K) (by omega) hE hX
+  have hBound := arith_bound_pow (A := 2 * K) (by omega) hE hX
   calc T * (stageTotalBound T g n len + 2) ^ ((3 * y + 3 + 2) ^ (6 * E))
         ≤ (g + 2) ^ (2 * K) *
             ((g + 2) ^ ((2 * K + 7) * (30 * (y + 1) + 1))) ^ ((3 * y + 3 + 2) ^ (6 * E)) :=
         Nat.mul_le_mul hT' (Nat.pow_le_pow_left hk _)
     _ = (g + 2) ^ (2 * K + (2 * K + 7) * (30 * (y + 1) + 1) * (3 * y + 3 + 2) ^ (6 * E)) := by
         rw [← pow_mul, ← pow_add]
-    _ ≤ (g + 2) ^ ((y + 2) ^ (20 * E)) := Nat.pow_le_pow_right (by omega) hExp
+    _ ≤ (g + 2) ^ ((y + 2) ^ (20 * E)) := Nat.pow_le_pow_right (by omega) hBound
 
 theorem explicit_chain_tower_bound {T g n len y : ℕ} (hT : T ≤ (2 * g + 6) ^ 11 ^ 18) (hn : n ≤ y)
     (hlen : len ≤ y) (hy : y ≤ g) (hy1 : 1 ≤ y) :

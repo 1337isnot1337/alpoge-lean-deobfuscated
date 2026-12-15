@@ -64,10 +64,10 @@ theorem separated_translate_product_separable : SeparatedTranslateProductSeparab
   intro f hf
   refine ⟨⌈SeparatedTranslateProductSeparable.rootDistanceSum (f.map (Int.castRingHom ℚ))⌉₊, fun S hS => ?_⟩
   rw [SeparatedTranslateProductSeparable.map_translate_product_rat]
-  refine separable_prod' (fun s hs t ht hNonzero => ?_)
+  refine separable_prod' (fun s hs t ht hNe => ?_)
     (fun s _ => SeparatedTranslateProductSeparable.separable_comp_X_add_C hf _)
   refine SeparatedTranslateProductSeparable.coprime_translates_of_distance_gt hf.ne_zero ?_
-  have h := hS s hs t ht hNonzero
+  have h := hS s hs t ht hNe
   have h' : ((⌈SeparatedTranslateProductSeparable.rootDistanceSum (f.map (Int.castRingHom ℚ))⌉₊ : ℕ) : ℝ) < |(s : ℝ) - t| := by
     exact_mod_cast h
   exact (Nat.le_ceil _).trans_lt h'

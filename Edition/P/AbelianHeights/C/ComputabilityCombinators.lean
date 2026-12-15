@@ -346,9 +346,9 @@ theorem re_pred_exists_of_computable {q : A × B → Prop} (hq : ComputablePred 
 
 theorem re_pred_or {p q : A → Prop} (hp : REPred p) (hq : REPred q) : REPred fun a => p a ∨ q a := by
   obtain ⟨P, h1, -, h3⟩ := exists_monotone_computable_pred_of_re hp
-  obtain ⟨Q, hQSpec38, -, hLower8⟩ := exists_monotone_computable_pred_of_re hq
+  obtain ⟨Q, hQSpec38, -, hQSpec⟩ := exists_monotone_computable_pred_of_re hq
   refine (re_pred_of_computable_exists (computable_pred_or h1 hQSpec38)).of_eq fun a => ?_
-  rw [h3, hLower8, exists_or]
+  rw [h3, hQSpec, exists_or]
 
 theorem re_pred_comp {p : A → Prop} (hp : REPred p) {g : B → A} (hg : Computable g) :
     REPred fun b => p (g b) :=

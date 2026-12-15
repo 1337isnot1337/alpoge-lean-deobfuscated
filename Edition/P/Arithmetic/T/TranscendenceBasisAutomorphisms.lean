@@ -44,13 +44,13 @@ theorem mem_range_of_fixed_by_all_aut2 {E Ω : Type*} [Field E] [Field Ω] [Alge
       intro τ
       obtain ⟨σ, hσ⟩ :=
         exists_aut_extending_polynomial_equiv hB (MvPolynomial.mapEquiv _ τ.toRingEquiv)
-      have hSigmaAux4 : ∀ a : A, σ (a : Ω) = ((τ a : A) : Ω) := by
+      have hSigmaFix2 : ∀ a : A, σ (a : Ω) = ((τ a : A) : Ω) := by
         intro a
         simpa using hσ (C a)
       let sigmaExt : Ω ≃ₐ[E] Ω := AlgEquiv.ofRingEquiv (f := σ) (fun c => by
-        simpa using hSigmaAux4 (algebraMap E A c))
+        simpa using hSigmaFix2 (algebraMap E A c))
       apply Subtype.ext
-      rw [← hSigmaAux4]
+      rw [← hSigmaFix2]
       exact hx sigmaExt
     obtain ⟨c, hc⟩ := key
     exact ⟨c, by simpa using congrArg Subtype.val hc⟩
@@ -58,8 +58,8 @@ theorem mem_range_of_fixed_by_all_aut2 {E Ω : Type*} [Field E] [Field Ω] [Alge
     have hxA : Transcendental A x := fun h => halg (h.restrictScalars E)
     have hind : AlgebraicIndepOn A id ({x} : Set Ω) :=
       algebraicIndependent_unique_type_iff.mpr hxA
-    obtain ⟨T, hxScale, hT⟩ := exists_isTranscendenceBasis_superset hind
-    let i0 : T := ⟨x, hxScale rfl⟩
+    obtain ⟨T, hSubset, hT⟩ := exists_isTranscendenceBasis_superset hind
+    let i0 : T := ⟨x, hSubset rfl⟩
     let f : T → MvPolynomial T A := fun i => if i = i0 then X i + 1 else X i
     let g : T → MvPolynomial T A := fun i => if i = i0 then X i - 1 else X i
     let φ : MvPolynomial T A ≃ₐ[A] MvPolynomial T A :=
@@ -67,13 +67,13 @@ theorem mem_range_of_fixed_by_all_aut2 {E Ω : Type*} [Field E] [Field Ω] [Alge
         (by ext i : 1; by_cases h : i = i0 <;> simp [f, g, h])
         (by ext i : 1; by_cases h : i = i0 <;> simp [f, g, h])
     obtain ⟨σ, hσ⟩ := exists_aut_extending_polynomial_equiv hT φ.toRingEquiv
-    have hSigmaAux4 : ∀ a : A, σ (a : Ω) = a := by
+    have hSigmaFix2 : ∀ a : A, σ (a : Ω) = a := by
       intro a
       have h := hσ (algebraMap A (MvPolynomial T A) a)
       rw [AlgEquiv.coe_ringEquiv, AlgEquiv.commutes] at h
       simpa using h
     let sigmaExt : Ω ≃ₐ[E] Ω := AlgEquiv.ofRingEquiv (f := σ) (fun c => by
-      simpa using hSigmaAux4 (algebraMap E A c))
+      simpa using hSigmaFix2 (algebraMap E A c))
     have h1 : σ x = x + 1 := by
       simpa [φ, f, i0] using hσ (X i0)
     have h2 := hx sigmaExt

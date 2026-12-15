@@ -87,13 +87,13 @@ private lemma aeval_empty_eq_coeff_zero {K : Type} [Field K] (p : MvPolynomial E
 theorem exists_int_fraction_of_quot_empty {K : Type} [Field K] {s : ℕ} {x : K}
     (h : QuotOfSize2 s (Empty.elim : Empty → K) x) :
     ∃ a b : ℤ, b ≠ 0 ∧ (b : K) * x = a ∧ a.natAbs ≤ 2 ^ s ∧ b.natAbs ≤ 2 ^ s := by
-  obtain ⟨a, b, ha, hb, hNonneg6, hab⟩ := h
-  rw [aeval_empty_eq_coeff_zero] at hNonneg6 hab
+  obtain ⟨a, b, ha, hb, hABRel, hab⟩ := h
+  rw [aeval_empty_eq_coeff_zero] at hABRel hab
   rw [aeval_empty_eq_coeff_zero] at hab
   refine ⟨a.coeff 0, b.coeff 0, ?_, hab, nat_abs_coeff_le_of_bounded3 ha 0,
     nat_abs_coeff_le_of_bounded3 hb 0⟩
   intro h0
-  apply hNonneg6
+  apply hABRel
   simp [h0]
 
 private lemma exists_int_poly_clearing_denominators {K F : Type} [Field K] [Field F] [Algebra F K] {r : ℕ}
@@ -186,9 +186,9 @@ theorem exists_scaled_int_monic_relation {K F : Type} [Field K] [Field F] [Algeb
       calc N ^ (n - k - 1) ≤ (2 ^ B) ^ (n - k - 1) := Nat.pow_le_pow_left hNB _
         _ ≤ (2 ^ B) ^ d := Nat.pow_le_pow_right (Nat.one_le_two_pow) (by omega)
     have hC := (L (B * d) 0 0 0).2.2.2.1 _ hc
-    have hProdBound :=
+    have hBoundStep :=
       (L (B * d) (d * r + B + d) (C ((N : ℤ) ^ (n - k - 1))) (Q k)).2.2.2.2.2.2.1 hC (hQb k)
-    exact (L _ _ (f k) 0).1 hg hProdBound
+    exact (L _ _ (f k) 0).1 hg hBoundStep
   refine ⟨_, hmonic, ?_, ⟨?_, fun k => ?_⟩, ?_⟩
   · rw [Polynomial.natDegree_add_eq_left_of_degree_lt (by rwa [Polynomial.degree_X_pow]),
       Polynomial.natDegree_X_pow]
@@ -204,7 +204,7 @@ theorem exists_scaled_int_monic_relation {K F : Type} [Field K] [Field F] [Algeb
       split_ifs
       · exact hfb k
       · exact (L ((r + B + 1) * (d + 1)) 0 0 0).2.1
-  · have hLocal17 : ∀ i,
+  · have hMapCoeff : ∀ i,
         (aeval u).toRingHom (f i) = (N : K) ^ (n - i - 1) * (N * aeval u (W.coeff i)) := by
       intro i
       simp [hf, hQSpec8]
@@ -214,17 +214,17 @@ theorem exists_scaled_int_monic_relation {K F : Type} [Field K] [Field F] [Algeb
       rw [h1, map_one, one_mul] at hx
       simpa using hx
     rw [Polynomial.eval₂_add, Polynomial.eval₂_X_pow, Polynomial.eval₂_finsetSum]
-    simp only [Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_X_pow, hLocal17]
+    simp only [Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_X_pow, hMapCoeff]
     rw [Fin.sum_univ_eq_sum_range
       (fun i => (N : K) ^ (n - i - 1) * (N * aeval u (W.coeff i)) * ((N : K) * x) ^ i) n]
-    have hPointwise : ∀ i ∈ Finset.range n, (N : K) ^ (n - i - 1) * (N * aeval u (W.coeff i)) *
+    have hTermEq : ∀ i ∈ Finset.range n, (N : K) ^ (n - i - 1) * (N * aeval u (W.coeff i)) *
         ((N : K) * x) ^ i = (N : K) ^ n * (aeval u (W.coeff i) * x ^ i) := by
       intro i hi
       rw [Finset.mem_range] at hi
       rw [mul_pow, show (N : K) ^ n = (N : K) ^ (n - i - 1) * N * N ^ i by
         rw [← pow_succ, ← pow_add]; congr 1; omega]
       ring
-    rw [Finset.sum_congr rfl hPointwise, ← Finset.mul_sum, mul_pow, ← mul_add, add_comm (x ^ n), hx',
+    rw [Finset.sum_congr rfl hTermEq, ← Finset.mul_sum, mul_pow, ← mul_add, add_comm (x ^ n), hx',
       mul_zero]
 
 end ArithmeticCore.Specialization12

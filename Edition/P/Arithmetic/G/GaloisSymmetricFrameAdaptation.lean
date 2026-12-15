@@ -34,14 +34,14 @@ theorem sum_smul_sum_smul (a : Fin r → Ω) (G : Fin r → Fin r → Ω) (e : F
 
 theorem orthonormal_of_conjugate_coeffs {N : FiniteIntermediateField L t} {ν : NormalizedPlace L t → V → ℝ≥0} {e : Fin r → V} (hR : IsGaloisEquivariantNormFamily N ν e)
     (γ : Ω ≃ₐ[N.1] Ω) {b b' : NormalizedPlace L t} (hm : b.IsPullbackBy γ b') (G : Fin r → Fin r → Ω)
-    (hNear : IsOrthonormal2 b'.1 (ν b') fun i => ∑ j, G i j • e j) :
+    (hOrthonormal2 : IsOrthonormal2 b'.1 (ν b') fun i => ∑ j, G i j • e j) :
     IsOrthonormal2 b.1 (ν b) fun i => ∑ j, γ (G i j) • e j := by
   intro a
   have hsum : ∀ j, (∑ i, a i * γ (G i j)) = γ (∑ i, γ.symm (a i) * G i j) := fun j => by
     simp [map_sum, map_mul]
   rw [sum_smul_sum_smul]
   simp only [hsum]
-  rw [← hR γ b b' hm, ← sum_smul_sum_smul, hNear]
+  rw [← hR γ b b' hm, ← sum_smul_sum_smul, hOrthonormal2]
   congr 1
   funext i
   rw [hm, AlgEquiv.apply_symm_apply]
@@ -53,27 +53,27 @@ namespace ArithmeticCore.ValuedFunctionFields
 open IntermediateField
 
 theorem uniform_adaptation_step_holds : UniformAdaptationStep := by
-  intro _ hBlockBound _ hTorsionProd bound_of_input L Ω _ _ _ t hB V _ _ _ _ _ _ _ _ N ν r e he hR hA
+  intro _ hModel _ hLocal bound_of_input L Ω _ _ _ t hB V _ _ _ _ _ _ _ _ N ν r e he hR hA
   classical
-  have hM := hBlockBound L Ω t hB
-  obtain ⟨-, -, -, hlBound⟩ := hTorsionProd L Ω t hB V V V ν r e hA he
-  obtain ⟨s, hs⟩ := hM.finite N _ hlBound
+  have hM := hModel L Ω t hB
+  obtain ⟨-, -, -, hFinalProp⟩ := hLocal L Ω t hB V V V ν r e hA he
+  obtain ⟨s, hs⟩ := hM.finite N _ hFinalProp
   have hD : ∀ b : NormalizedPlace L t, ∃ (g : Matrix (Fin r) (Fin r) Ω) (c : Fin r → Ω), (∀ i j, g i j ∈ N.1) ∧
       IsOrthonormal2 b.1 (ν b) fun i => c i • ∑ j, g i j • e j :=
     fun b => bound_of_input L Ω t hB V V V N ν r e b he hR (hA.1 b)
-  choose g c hg hNear using hD
-  obtain ⟨N', hle, hmem, hGalois⟩ := hM.level N (s.biUnion fun b => Finset.univ.image (c b))
+  choose g c hg hOrthonormal2 using hD
+  obtain ⟨N', hle, hmem, hNSpec⟩ := hM.level N (s.biUnion fun b => Finset.univ.image (c b))
   refine ⟨N', hle, GaloisSymmetricFrames.independent_sections_mono hle hR, fun b => ?_⟩
-  rcases hs b with hb | ⟨b', hb', hAgreement⟩
+  rcases hs b with hb | ⟨b', hb', hRelated6⟩
   · refine ⟨1, fun i j => ?_, ?_⟩
     · by_cases h : i = j <;> simp [Matrix.one_apply, h, N'.1.one_mem, N'.1.zero_mem]
     · simpa [Matrix.one_apply] using hb
-  · obtain ⟨γ, hγ⟩ := hM.conj N b b' hAgreement
+  · obtain ⟨γ, hγ⟩ := hM.conj N b b' hRelated6
     have hc : ∀ i, c b' i ∈ N'.1 := fun i =>
       hmem _ (Finset.mem_biUnion.2 ⟨b', hb', Finset.mem_image_of_mem _ (Finset.mem_univ i)⟩)
     refine ⟨fun i j => γ (c b' i * g b' i j),
-      fun i j => GaloisSymmetricFrames.map_mem_of_is_galois hGalois γ (N'.1.mul_mem (hc i) (hle (hg b' i j))), ?_⟩
+      fun i j => GaloisSymmetricFrames.map_mem_of_is_galois hNSpec γ (N'.1.mul_mem (hc i) (hle (hg b' i j))), ?_⟩
     refine GaloisSymmetricFrames.orthonormal_of_conjugate_coeffs hR γ hγ _ ?_
-    simpa [Finset.smul_sum, smul_smul] using hNear b'
+    simpa [Finset.smul_sum, smul_smul] using hOrthonormal2 b'
 
 end ArithmeticCore.ValuedFunctionFields

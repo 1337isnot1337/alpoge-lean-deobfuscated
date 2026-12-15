@@ -93,12 +93,12 @@ private lemma abs_duplication_numerator_eq_fourth (hWitness : IsNonarchimedean v
 
 private lemma abs_two_cubic_mul_double_x_eq_fourth [DecidableEq K] (hWitness : IsNonarchimedean v)
     {W : WeierstrassCurve K} (hW : LocalBInvariantConditions v W) {P : W.toAffine.Point} (hP : P ≠ 0)
-    (hFixTwoP : P + P ≠ 0) (hx : 1 ≤ v (P.xRep 0)) :
+    (hDoubleNe4 : P + P ≠ 0) (hx : 1 ≤ v (P.xRep 0)) :
     v (importedTwoCubic W (P.xRep 0)) * v ((P + P).xRep 0) = v (P.xRep 0) ^ 4 := by
   cases P with
   | zero => exact absurd rfl hP
   | some x y h =>
-    have hy : y ≠ W.toAffine.negY x y := fun hy ↦ hFixTwoP (Point.add_self_of_Y_eq hy)
+    have hy : y ≠ W.toAffine.negY x y := fun hy ↦ hDoubleNe4 (Point.add_self_of_Y_eq hy)
     have hψ : importedTwoCubic W x ≠ 0 := (den_duplication_eq_zero_iff h.1).not.mpr hy
     simp only [Point.xRep_add_self_of_Y_ne h hy, Point.xRep_some, Matrix.cons_val_zero] at hx ⊢
     rw [← abs_duplication_numerator_eq_fourth hWitness hW hx, ← map_mul]
@@ -169,7 +169,7 @@ theorem local_torsion_product_of_duplication : AdditionRecurrenceImpliesDichotom
   have hDivBound : v (normalizedTorsionProduct W p T) =
       (∏ k ∈ Ico 1 p, v (importedTwoCubic W ((k • T).xRep 0))) ^ 2 / β ^ (p - 1) := by
     rw [normalizedTorsionProduct, map_div₀, map_pow, map_pow, map_prod, hΔ]
-  rcases hUpBounds β p f hBeta hBetaLe hp hp3 isForm_zero f_p hfBounds hPairMultiset with imported_bound_spec | ⟨hBounds2, hProdBound⟩
+  rcases hUpBounds β p f hBeta hBetaLe hp hp3 isForm_zero f_p hfBounds hPairMultiset with imported_bound_spec | ⟨hCoeffBounds6, hProdEq45⟩
   · left
     set g : ℕ → ℝ := fun k ↦ v ((k • T).xRep 0)
     have hg : ∀ k ∈ Ico 1 p, 1 ≤ g k := fun k _ ↦ one_le_abs_x_of_truncated_eq_one hW (imported_bound_spec k)
@@ -181,14 +181,14 @@ theorem local_torsion_product_of_duplication : AdditionRecurrenceImpliesDichotom
       have := abs_two_cubic_mul_double_x_eq_fourth hWitness hW (hSmulTNe k hk)
         (h2 ▸ hSmulTNe _ (double_mod_mem_nonzero_interval hp hp3 hk)) (hg k hk)
       rwa [h2] at this
-    have hProdBound := prod_congr rfl key
-    rw [prod_mul_distrib, prod_pow, prod_double_mod_eq_prod hp hp3] at hProdBound
+    have hProdEq45 := prod_congr rfl key
+    rw [prod_mul_distrib, prod_pow, prod_double_mod_eq_prod hp hp3] at hProdEq45
     set M := ∏ k ∈ Ico 1 p, g k
     have hM : 1 ≤ M := one_le_prod₀ hg
     have hD : 1 ≤ ∏ k ∈ Ico 1 p, v (importedTwoCubic W ((k • T).xRep 0)) := by
       have hD' : ∏ k ∈ Ico 1 p, v (importedTwoCubic W ((k • T).xRep 0)) = M ^ 3 := by
         refine mul_right_cancel₀ (by positivity : M ≠ 0) ?_
-        rw [hProdBound]
+        rw [hProdEq45]
         ring
       rw [hD']
       exact one_le_pow₀ hM
@@ -197,7 +197,7 @@ theorem local_torsion_product_of_duplication : AdditionRecurrenceImpliesDichotom
   · right
     have hψ : ∀ k ∈ Ico 1 p, v (importedTwoCubic W ((k • T).xRep 0)) = f k ^ 2 := by
       intro k hk
-      obtain ⟨hlo, hhi⟩ := hBounds2 k hk
+      obtain ⟨hlo, hhi⟩ := hCoeffBounds6 k hk
       have hx := abs_x_eq_truncated_of_interior hlo hhi
       rw [abs_two_cubic_eq_sq_of_intermediate hWitness hW (hx ▸ hlo) (hx ▸ hhi), hx]
     have hExp : p ^ 2 - 1 = p * (p - 1) + (p - 1) := by
@@ -206,7 +206,7 @@ theorem local_torsion_product_of_duplication : AdditionRecurrenceImpliesDichotom
       ring_nf
       omega
     rw [hDivBound, prod_congr rfl hψ, prod_pow, div_pow, ← pow_mul, ← pow_mul,
-      show 2 * (2 * p) = 4 * p by ring, hProdBound, div_eq_iff (by positivity), ← pow_mul, ← pow_add,
+      show 2 * (2 * p) = 4 * p by ring, hProdEq45, div_eq_iff (by positivity), ← pow_mul, ← pow_add,
       hExp, mul_comm (p - 1) p, add_comm]
 
 end ArithmeticResults

@@ -138,7 +138,7 @@ theorem IsAdmissibleData.exists_equivariant_exp_tail_series (H : IsAdmissibleDat
           MvPowerSeries.map σ.toRingHom (P ψ) = P (!![1, 0; 0, s⁻¹] * ψ * !![1, 0; 0, s]) := by
   choose P hP hP1 using exists_tail_coeffwise_prod c
   refine ⟨P, fun ψ hψ => ⟨hP1 ψ, ?_⟩, fun σ s hs hσ ψ hψ => ?_⟩
-  · obtain ⟨R, hRBound, hR, hsum⟩ := H.exists_summable_tail_radius hψ
+  · obtain ⟨R, hRPos34, hR, hsum⟩ := H.exists_summable_tail_radius hψ
     have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
     refine ⟨-(p * log (1 / 2 * R)) / (2 * π), fun τ₁ τ₂ h₁ h₂ => ?_⟩
     have hq : ∀ τ : ℍ, -(p * log (1 / 2 * R)) / (2 * π) < τ.im → ‖qParam p τ‖ ≤ 1 / 2 * R := by
@@ -157,12 +157,12 @@ theorem IsAdmissibleData.exists_equivariant_exp_tail_series (H : IsAdmissibleDat
           monomialValue3 ![qParam p τ₁, qParam p τ₂] (tailExponent x)) (fun x => by
         rw [norm_mul]
         exact (mul_le_of_le_one_left (norm_nonneg _) (ha _)).trans (norm_monomialValue_le hxR _))
-      (fun x => (monomialValue_const_le_of_ne_zero hRBound.le (by linarith) (tail_exponent_ne_zero x)).trans hR) hsum
-    have h := (hP ψ).hasSum_of_hasProd_values hRBound (by norm_num) (by norm_num)
+      (fun x => (monomialValue_const_le_of_ne_zero hRPos34.le (by linarith) (tail_exponent_ne_zero x)).trans hR) hsum
+    have h := (hP ψ).hasSum_of_hasProd_values hRPos34 (by norm_num) (by norm_num)
       (summable_bivariate_monomial_values (by norm_num) (by norm_num)) hx
-      (fun x => div_nonneg (mul_nonneg (abs_nonneg _) (monomialValue_const_nonneg hRBound.le _))
+      (fun x => div_nonneg (mul_nonneg (abs_nonneg _) (monomialValue_const_nonneg hRPos34.le _))
         (by linarith)) (hsum.div_const (1 - R))
-      (fun x => isValue_eulerFactor hRBound.le (by linarith) hxR (ha _) (tail_exponent_ne_zero x) _) hV
+      (fun x => isValue_eulerFactor hRPos34.le (by linarith) hxR (ha _) (tail_exponent_ne_zero x) _) hV
     convert h using 2 with e
     · simp [monomialValue3, mul_assoc]
     · rw [logTail, ← tsum_mul_left]
@@ -212,28 +212,28 @@ private lemma has_sum_discriminant_ratio_prod {a : cyclotomicIntegers p} (ha : �
     HasSum (fun n => ((PowerSeries.coeff n P : cyclotomicIntegers p) : ℂ) * T ^ n) V := by
   have hp := (Fact.out : p.Prime).pos
   obtain ⟨R, hR⟩ : ∃ R : ℝ, R = (‖T‖ + 1) / 2 := ⟨_, rfl⟩
-  have hT0 := norm_nonneg T
-  have hRBound : 0 < R := by linarith
+  have hNormNonneg := norm_nonneg T
+  have hRPos34 : 0 < R := by linarith
   have hR1 : R < 1 := by linarith
   have hTR : ‖T‖ ≤ R * R := by nlinarith [sq_nonneg (‖T‖ - 1)]
   have hxR : ∀ _ : Unit, ‖T‖ ≤ R := fun _ => by linarith
-  have hg := summable_geometric_of_lt_one hRBound.le hR1
+  have hg := summable_geometric_of_lt_one hRPos34.le hR1
   have hmono : ∀ {M : Type} [CommMonoid M] (y : M) (n : ℕ),
       monomialValue3 (fun _ : Unit => y) (Finsupp.single () n) = y ^ n := fun y n => by simp [monomialValue3]
   have hs : ∀ l : ℕ, 0 < l → Summable fun n : ℕ => 24 * R ^ (l * (n + 1)) / (1 - R) := fun l hl =>
     ((hg.comp_injective (i := fun n => l * (n + 1)) fun i j h => by
       simpa [hl.ne'] using h).mul_left 24).div_const _
-  have h := hP.hasSum_of_hasProd_values (φ := (cyclotomicIntegers p).subtype) (x := fun _ => T) hRBound hRBound.le hR1.le
+  have h := hP.hasSum_of_hasProd_values (φ := (cyclotomicIntegers p).subtype) (x := fun _ => T) hRPos34 hRPos34.le hR1.le
     ((Finsupp.uniqueEquiv (M := ℕ) ()).symm.summable_iff.1 (by
       convert hg using 2 with n
       exact hmono R n)) (fun _ => hTR)
     (m := fun n => 24 * R ^ (m * (n + 1)) / (1 - R) + 24 * R ^ (p * (n + 1)) / (1 - R))
     (fun n => by have := sub_pos.2 hR1; positivity) ((hs m hm).add (hs p hp)) (fun n => by
-      have h := (isValue_eulerFactor (φ := (cyclotomicIntegers p).subtype) hRBound.le hR1 hxR
+      have h := (isValue_eulerFactor (φ := (cyclotomicIntegers p).subtype) hRPos34.le hR1 hxR
         (a := a ^ (n + 1)) (k := Finsupp.single () (m * (n + 1)))
         (by simpa using pow_le_one₀ (norm_nonneg _) ha)
-        (Finsupp.single_ne_zero.2 (by positivity)) 24).mul hRBound.le hxR
-        (isValue_eulerFactor hRBound.le hR1 hxR (a := 1) (k := Finsupp.single () (p * (n + 1)))
+        (Finsupp.single_ne_zero.2 (by positivity)) 24).mul hRPos34.le hxR
+        (isValue_eulerFactor hRPos34.le hR1 hxR (a := 1) (k := Finsupp.single () (p * (n + 1)))
           (by simp) (Finsupp.single_ne_zero.2 (by positivity)) (-24))
       rw [← exp_add] at h
       simp only [hmono] at h
@@ -297,7 +297,7 @@ theorem exists_equivariant_twist_ratio_series :
           PowerSeries.map σ.toRingHom (V ψ k) = V (!![1, 0; 0, s⁻¹] * ψ * !![1, 0; 0, s]) k := by
   choose W hW hAux6 using exists_ratio_coeffwise_prod (p := p)
   have hp := (Fact.out : p.Prime).pos
-  have hValEq : ∀ ψ : ModMatrix p, levelFactor ψ - 1 + 1 = levelFactor ψ := fun ψ => by
+  have hSubAddCancel : ∀ ψ : ModMatrix p, levelFactor ψ - 1 + 1 = levelFactor ψ := fun ψ => by
     refine Nat.sub_add_cancel ?_
     rw [levelFactor]
     split_ifs
@@ -325,8 +325,8 @@ theorem exists_equivariant_twist_ratio_series :
       (div_ne_zero hΔ (qParam_ne_zero _))
     rw [hq, hq', ← hz] at hV
     have hP := hW (discriminantTwistRoot k ψ) (levelFactor ψ - 1)
-    rw [hValEq] at hP
-    have h := (has_sum_discriminant_ratio_prod ha.le (hValEq ψ ▸ Nat.succ_pos _) hP
+    rw [hSubAddCancel] at hP
+    have h := (has_sum_discriminant_ratio_prod ha.le (hSubAddCancel ψ ▸ Nat.succ_pos _) hP
       (norm_qParam_lt_one (by exact_mod_cast hp) τ.im_pos) hV).mul_left (discriminantTwistRoot k ψ : ℂ)
     convert h using 1
     · funext n
@@ -341,12 +341,12 @@ theorem exists_equivariant_twist_ratio_series :
     have hPsiPrimeEq : ψ' = !![ψ 0 0, ψ 0 1 * s; s⁻¹ * ψ 1 0, s⁻¹ * ψ 1 1 * s] := by
       rw [hψ', Matrix.eta_fin_two ψ]
       simp
-    have hZeroAux : ψ' 0 0 = ψ 0 0 := by simp [hPsiPrimeEq]
-    have hAux2 : ψ' 1 0 = s⁻¹ * ψ 1 0 := by simp [hPsiPrimeEq]
-    have hEleven : ψ' 1 1 = ψ 1 1 := by simp [hPsiPrimeEq, mul_right_comm, hs]
-    have ho : levelFactor ψ' = levelFactor ψ := by simp [levelFactor, hAux2, hs]
+    have hPsi00 : ψ' 0 0 = ψ 0 0 := by simp [hPsiPrimeEq]
+    have hPsi10 : ψ' 1 0 = s⁻¹ * ψ 1 0 := by simp [hPsiPrimeEq]
+    have hPsi11 : ψ' 1 1 = ψ 1 1 := by simp [hPsiPrimeEq, mul_right_comm, hs]
+    have ho : levelFactor ψ' = levelFactor ψ := by simp [levelFactor, hPsi10, hs]
     have hr : σ.toRingHom (discriminantTwistRoot k ψ) = discriminantTwistRoot k ψ' := by
-      rw [discriminantTwistRoot, discriminantTwistRoot, aut_zeta_pow_eq_mul_exponent σ hσ, hZeroAux, hAux2, hEleven]
+      rw [discriminantTwistRoot, discriminantTwistRoot, aut_zeta_pow_eq_mul_exponent σ hσ, hPsi00, hPsi10, hPsi11]
       congr 2
       by_cases h : ψ 1 0 = 0
       · simp [h]

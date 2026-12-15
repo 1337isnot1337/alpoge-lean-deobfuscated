@@ -21,10 +21,10 @@ theorem aeval_smul_of_isHomogeneous5 {R S σ : Type} [CommSemiring R] [CommSemir
   classical
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 theorem aeval_aeval3 {σ τ S : Type} [CommRing S] [Algebra k S] (f : τ → S) (g : σ → MvPolynomial τ k)
@@ -79,7 +79,7 @@ theorem loss_weight_homogeneous (c : Fin (F.r₁ + 1)) : (F.lossWeight c).IsHomo
   (F.exists_homogeneous_lift (F.D - 1) ((F.isHomog c).pow F.D)).choose_spec.1
 
 theorem loss_weight_sub_power_mem_span (c : Fin (F.r₁ + 1)) :
-    aeval F.Φ (F.lossWeight c) - F.deflatedFiber c ^ F.D ∈ Ideal.span (Set.range ρ) :=
+    aeval F.Φ (F.lossWeight c) - F.cofactor6 c ^ F.D ∈ Ideal.span (Set.range ρ) :=
   (F.exists_homogeneous_lift (F.D - 1) ((F.isHomog c).pow F.D)).choose_spec.2
 
 def coord2 (c : Fin (F.r₁ + 1)) (l : Fin (r + 1)) : MvPolynomial (Fin (F.r₁ + 1)) k :=
@@ -91,12 +91,12 @@ theorem coord_homogeneous (c : Fin (F.r₁ + 1)) (l : Fin (r + 1)) : (F.coord2 c
 
 theorem quotient_aeval_coord_eq (c : Fin (F.r₁ + 1)) (l : Fin (r + 1)) :
     Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (aeval F.Φ (F.coord2 c l)) =
-      Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (X l * (X (F.chart2 c) ^ (F.D - 1) * F.deflatedFiber c ^ F.D)) := by
+      Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (X l * (X (F.chart2 c) ^ (F.D - 1) * F.cofactor6 c ^ F.D)) := by
   rw [coord2, map_mul, map_mul, Ideal.Quotient.eq.2 (F.linear_form_sub_monomial_mem_span _ l), Ideal.Quotient.eq.2 (F.loss_weight_sub_power_mem_span c),
     ← map_mul, mul_assoc]
 
 theorem aeval_coord_sub_mem_span (c : Fin (F.r₁ + 1)) (l : Fin (r + 1)) :
-    aeval F.Φ (F.coord2 c l) - X l * (X (F.chart2 c) ^ (F.D - 1) * F.deflatedFiber c ^ F.D) ∈ Ideal.span (Set.range ρ) :=
+    aeval F.Φ (F.coord2 c l) - X l * (X (F.chart2 c) ^ (F.D - 1) * F.cofactor6 c ^ F.D) ∈ Ideal.span (Set.range ρ) :=
   Ideal.Quotient.eq.1 (F.quotient_aeval_coord_eq c l)
 
 abbrev RelationIndex4 : Type := Fin (F.r₁ + 1) ⊕ (Fin (F.r₁ + 1) × Fin F.n₀) ⊕ (Fin (F.r₁ + 1) × Fin (F.r₁ + 1))
@@ -132,15 +132,15 @@ theorem aeval_relation_poly_mem_span (hρ : Homogeneous2 ρ) (i : F.RelationInde
   have hl : ∀ b l, Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (aeval F.Φ (F.ratio_scalar_descends b l)) =
       Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (X l * X b ^ (F.D - 1)) := fun b l => Ideal.Quotient.eq.2 (F.linear_form_sub_monomial_mem_span b l)
   have hΦ : ∀ d, Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (F.Φ d) =
-      Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (X (F.chart2 d)) * Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (F.deflatedFiber d) := fun d => by
+      Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (X (F.chart2 d)) * Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (F.cofactor6 d) := fun d => by
     rw [F.eq_mul, map_mul]
   have hsub : ∀ (e : ℕ) (p : MvPolynomial (Fin (r + 1)) k), p.IsHomogeneous e → ∀ c,
       Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (aeval F.Φ (aeval (F.coord2 c) p)) =
-        Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (X (F.chart2 c) ^ (F.D - 1) * F.deflatedFiber c ^ F.D) ^ e * Ideal.Quotient.mk (Ideal.span (Set.range ρ)) p := by
+        Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (X (F.chart2 c) ^ (F.D - 1) * F.cofactor6 c ^ F.D) ^ e * Ideal.Quotient.mk (Ideal.span (Set.range ρ)) p := by
     intro e p hp c
     rw [aeval_aeval3, quotient_mk_aeval2]
     have : (fun l => Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (aeval F.Φ (F.coord2 c l))) =
-        Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (X (F.chart2 c) ^ (F.D - 1) * F.deflatedFiber c ^ F.D) •
+        Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (X (F.chart2 c) ^ (F.D - 1) * F.cofactor6 c ^ F.D) •
           fun l : Fin (r + 1) => Ideal.Quotient.mk (Ideal.span (Set.range ρ)) (X l : MvPolynomial (Fin (r + 1)) k) := by
       funext l
       simp only [Pi.smul_apply, smul_eq_mul]
@@ -169,12 +169,12 @@ theorem relations_vanish_on_chart (hρ : Homogeneous2 ρ) {T : ProjectiveGroupFu
     {P : T.CoordinateFamily R} {c : Fin (F.r₁ + 1)} {z : Fin (F.r₁ + 1) → R} (h : F.FieldInequalityAt T P c z) (i : Fin F.relationCount) :
     aeval z (F.indexedChartEquation i) = 0 := by
   obtain ⟨-, x, u, hx, hz⟩ := h
-  obtain ⟨-, hRhoX⟩ := T.pointLift hx
+  obtain ⟨-, hEq79⟩ := T.pointLift hx
   have hz' : z = u • fun d => aeval x (F.Φ d) := funext fun d => by rw [hz d, Pi.smul_apply, smul_eq_mul]
   obtain ⟨e, he⟩ := F.relation_poly_homogeneous hρ ((Fintype.equivFin F.RelationIndex4).symm i)
   change aeval z (F.chartEquation _) = 0
   rw [hz', aeval_smul_of_isHomogeneous5 he, ← aeval_aeval3,
-    aeval_eq_of_sub_mem_span hRhoX (q := 0) (by rw [sub_zero]; exact F.aeval_relation_poly_mem_span hρ _), map_zero, mul_zero]
+    aeval_eq_of_sub_mem_span hEq79 (q := 0) (by rw [sub_zero]; exact F.aeval_relation_poly_mem_span hρ _), map_zero, mul_zero]
 
 theorem exists_point_of_chart_solution {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.degreeBound30 j) {R : Type} [CommRing R] [Algebra k R]
     {c : Fin (F.r₁ + 1)} {z : Fin (F.r₁ + 1) → R} (hc : z c = 1) (hz : ∀ i, aeval z (F.indexedChartEquation i) = 0) :
@@ -207,15 +207,15 @@ theorem exists_point_of_chart_solution {T : ProjectiveGroupFunctor ρ} (hT : ∀
 theorem recover_chart_coords {T : ProjectiveGroupFunctor ρ} {R : Type} [CommRing R] [Algebra k R] {P : T.CoordinateFamily R} {c : Fin (F.r₁ + 1)}
     {z : Fin (F.r₁ + 1) → R} {x : Fin (r + 1) → R} {u : R} (hx : T.FieldInequalityAt P (F.chart2 c) x) (hc : z c = 1)
     (hz : ∀ d, z d = u * aeval x (F.Φ d)) : x = fun l => aeval z (F.coord2 c l) := by
-  obtain ⟨hxb, hRhoX⟩ := T.pointLift hx
+  obtain ⟨hxb, hEq79⟩ := T.pointLift hx
   have hz' : z = u • fun d => aeval x (F.Φ d) := funext fun d => by rw [hz d, Pi.smul_apply, smul_eq_mul]
-  have hu : u * aeval x (F.deflatedFiber c) = 1 := by
+  have hu : u * aeval x (F.cofactor6 c) = 1 := by
     have := hz c
     rw [hc, F.eq_mul, map_mul, aeval_X, hxb, one_mul] at this
     exact this.symm
   funext l
   rw [hz', aeval_smul_of_isHomogeneous5 (F.coord_homogeneous c l), ← aeval_aeval3,
-    aeval_eq_of_sub_mem_span hRhoX (F.aeval_coord_sub_mem_span c l)]
+    aeval_eq_of_sub_mem_span hEq79 (F.aeval_coord_sub_mem_span c l)]
   simp only [map_mul, map_pow, aeval_X, hxb, one_pow, one_mul]
   rw [mul_left_comm, ← mul_pow, hu, one_pow, mul_one]
 

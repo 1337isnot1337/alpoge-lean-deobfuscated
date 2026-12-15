@@ -27,7 +27,7 @@ theorem exists_finite_affine_refinement {X' X : Scheme.{u}} [CompactSpace X']
     ∃ (κ : Type u) (_ : Finite κ) (V : κ → X'.Opens) (β : κ → ι),
       (∀ a, IsAffineOpen (V a)) ∧ (∀ a, V a ≤ φ ⁻¹ᵁ (U (β a))) ∧ iSup V = ⊤ := by
   classical
-  have hSpMem : ∀ W : affineOpensSubordinate φ U,
+  have hCoverAffine : ∀ W : affineOpensSubordinate φ U,
       IsAffineOpen (W : X'.Opens) ∧ ∃ i, (W : X'.Opens) ≤ φ ⁻¹ᵁ (U i) :=
     fun W => (mem_affine_opens_subordinate_iff φ U).mp W.2
   have hcov : ∀ x : X', ∃ W : affineOpensSubordinate φ U, x ∈ ((W : X'.Opens) : Set X') := by
@@ -37,24 +37,24 @@ theorem exists_finite_affine_refinement {X' X : Scheme.{u}} [CompactSpace X']
       rw [← hU] at hx
       obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
       exact ⟨i, hi⟩
-    obtain ⟨W, hW, hxW, hPowerEstimate⟩ :=
+    obtain ⟨W, hW, hxW, hWSub⟩ :=
       TopologicalSpace.Opens.isBasis_iff_nbhd.mp (Scheme.isBasis_affineOpens X') hi
     have hW' : IsAffineOpen W := hW
-    exact ⟨⟨W, (mem_affine_opens_subordinate_iff φ U).mpr ⟨hW', i, hPowerEstimate⟩⟩, hxW⟩
+    exact ⟨⟨W, (mem_affine_opens_subordinate_iff φ U).mpr ⟨hW', i, hWSub⟩⟩, hxW⟩
   have hcomp : IsCompact (Set.univ : Set X') := isCompact_univ
   obtain ⟨t, ht⟩ := hcomp.elim_finite_subcover
       (fun W : affineOpensSubordinate φ U => ((W : X'.Opens) : Set X'))
       (fun W => (W : X'.Opens).isOpen) (fun x _ => Set.mem_iUnion.mpr (hcov x))
   refine ⟨{W : affineOpensSubordinate φ U // W ∈ t}, inferInstance, fun a => (a.1 : X'.Opens),
-    fun a => (hSpMem a.1).2.choose, fun a => (hSpMem a.1).1,
-    fun a => (hSpMem a.1).2.choose_spec, ?_⟩
+    fun a => (hCoverAffine a.1).2.choose, fun a => (hCoverAffine a.1).1,
+    fun a => (hCoverAffine a.1).2.choose_spec, ?_⟩
   refine SetLike.coe_injective ?_
   rw [TopologicalSpace.Opens.coe_top]
   refine Set.eq_univ_of_forall fun x => ?_
   have hx := ht (Set.mem_univ x)
   simp only [Set.mem_iUnion, exists_prop] at hx
-  obtain ⟨W, hWAux2, hxW⟩ := hx
-  exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨W, hWAux2⟩, hxW⟩
+  obtain ⟨W, hWMem, hxW⟩ := hx
+  exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨W, hWMem⟩, hxW⟩
 
 noncomputable def openCoproductHom {X' X : Scheme.{u}} (φ : X' ⟶ X) {ι κ : Type u}
     (U : ι → X.Opens) (V : κ → X'.Opens) (β : κ → ι)

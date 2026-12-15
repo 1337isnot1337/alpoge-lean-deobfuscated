@@ -9,7 +9,7 @@ public import P.Roth.S.SuccessiveMinimaAndSubspaceReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.Roth2.Subspace2.ReducedBasis
+namespace ArithmeticCore.Roth2.Subspace2.ScalarHeightBounds
 open NumberField Matrix
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
@@ -23,15 +23,15 @@ theorem zero_mem_integral_initial_span (x : Fin n → Fin n → K) (k : ℕ) : (
 
 theorem add_mem_integral_initial_span {x : Fin n → Fin n → K} {k : ℕ} {y z : Fin n → K}
     (hy : y ∈ integralInitialSpan x k) (hz : z ∈ integralInitialSpan x k) : y + z ∈ integralInitialSpan x k := by
-  obtain ⟨t, ht, hPos12, rfl⟩ := hy
+  obtain ⟨t, ht, htBound9, rfl⟩ := hy
   obtain ⟨u, hu, hu0, rfl⟩ := hz
-  refine ⟨t + u, fun i => (ht i).add (hu i), fun i hi => by simp [hPos12 i hi, hu0 i hi], ?_⟩
+  refine ⟨t + u, fun i => (ht i).add (hu i), fun i hi => by simp [htBound9 i hi, hu0 i hi], ?_⟩
   simp [add_smul, Finset.sum_add_distrib]
 
 theorem integral_smul_mem_integral_initial_span {x : Fin n → Fin n → K} {k : ℕ} {c : K} (hc : IsIntegral ℤ c)
     {z : Fin n → K} (hz : z ∈ integralInitialSpan x k) : c • z ∈ integralInitialSpan x k := by
-  obtain ⟨t, ht, hPos12, rfl⟩ := hz
-  refine ⟨c • t, fun i => hc.mul (ht i), fun i hi => by simp [hPos12 i hi], ?_⟩
+  obtain ⟨t, ht, htBound9, rfl⟩ := hz
+  refine ⟨c • t, fun i => hc.mul (ht i), fun i hi => by simp [htBound9 i hi], ?_⟩
   simp [Finset.smul_sum, smul_smul]
 
 theorem sum_mem_integral_initial_span {x : Fin n → Fin n → K} {k : ℕ} {ι : Type} (s : Finset ι)
@@ -40,8 +40,8 @@ theorem sum_mem_integral_initial_span {x : Fin n → Fin n → K} {k : ℕ} {ι 
 
 theorem integral_initial_span_mono {x : Fin n → Fin n → K} {k k' : ℕ} (h : k ≤ k') :
     integralInitialSpan x k ⊆ integralInitialSpan x k' := by
-  rintro z ⟨t, ht, hPos12, rfl⟩
-  exact ⟨t, ht, fun i hi => hPos12 i (h.trans hi), rfl⟩
+  rintro z ⟨t, ht, htBound9, rfl⟩
+  exact ⟨t, ht, fun i hi => htBound9 i (h.trans hi), rfl⟩
 
 theorem mem_integral_initial_span_succ (x : Fin n → Fin n → K) (l : Fin n) : x l ∈ integralInitialSpan x (l.val + 1) := by
   refine ⟨Pi.single l 1, fun i => ?_, fun i hi => ?_, ?_⟩
@@ -273,4 +273,4 @@ theorem mul_vec_add_sum_re_smul_eq_re {M : Matrix (Fin n) (Fin n) ℂ} {Y : Fin 
     simp [Matrix.mulVec, dotProduct, Finset.sum_apply, Complex.mul_re, Complex.mul_im, hM, hY, hV,
       Complex.re_sum, Complex.im_sum]
 
-end ArithmeticCore.Roth2.Subspace2.ReducedBasis
+end ArithmeticCore.Roth2.Subspace2.ScalarHeightBounds

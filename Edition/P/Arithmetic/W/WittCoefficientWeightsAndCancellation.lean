@@ -143,8 +143,8 @@ theorem weight_bound_of_lift_pow_mul (y : ι) (N : ℕ) {Q R : CoordPolynomial K
   have hs : Finsupp.single (zeroCoordIndex3 ι m y) (p ^ m * N) + a ∈ Q.support := by
     rw [mem_support_iff, hQ, frobenius_lift_X_pow_eq_monomial, coeff_monomial_mul, one_mul]
     exact mem_support_iff.mp (Finset.mem_coe.mp ha)
-  have hdeg : indexWeight p ω (Finsupp.single (zeroCoordIndex3 ι m y) (p ^ m * N) + a) ≤ γ := hmem (Finset.mem_coe.mpr hs)
-  rw [multiIndexWeight_add, index_weight_single_zero_coord] at hdeg
+  have hValLe : indexWeight p ω (Finsupp.single (zeroCoordIndex3 ι m y) (p ^ m * N) + a) ≤ γ := hmem (Finset.mem_coe.mpr hs)
+  rw [multiIndexWeight_add, index_weight_single_zero_coord] at hValLe
   show indexWeight p ω a ≤ γ - N * ω y
   linarith
 

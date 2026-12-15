@@ -170,10 +170,10 @@ theorem Cone.siegelProof (h : Cone U f) {κ : Type} [Fintype κ]
             exact Nat.mul_lt_mul_of_pos_right k.lt_succ_self (by positivity)
         _ ≤ _ := Nat.pow_le_pow_right k.succ_pos hκ))
   let e : (κ → Fin (k + 1)) → κ →₀ ℕ := fun β => Finsupp.equivFunOnFinite.symm fun j => (β j).1
-  have chartData4 : Function.Injective e := fun β β' z => funext fun j =>
+  have heInj : Function.Injective e := fun β β' z => funext fun j =>
     Fin.ext (congrFun (Finsupp.equivFunOnFinite.symm.injective z) j)
   refine ⟨∑ β, monomial (e β) (c β), fun z => c0 (funext fun β => ?_), fun u hu t => ?_⟩
-  · simpa [coeff_sum, coeff_monomial, chartData4.eq_iff] using congrArg (fun q : MvPolynomial _ _ => q.coeff (e β)) z
+  · simpa [coeff_sum, coeff_monomial, heInj.eq_iff] using congrArg (fun q : MvPolynomial _ _ => q.coeff (e β)) z
   have e1 : eval (fun j => eval (t • f u) (y j)) (∑ β, monomial (e β) (c β)) =
       eval (t • f u) (∑ β, c β • m β) := by
     simp [eval_monomial, Finsupp.prod_fintype, e, m, smul_eval]

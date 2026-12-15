@@ -78,7 +78,7 @@ theorem geometric_factor_le_pow (hk : 1 ≤ k) (hs : s ≤ a) :
 
 theorem stage_growth_factor_self_le_pow (hk : 1 ≤ k) (hs : s ≤ a) : baseSet2 k s s ≤
     ((2 * k + 2 : ℕ) : ℝ) ^ (4 * (a + 1) + (4 * a + 11)) := by
-  have hCast : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hOneLeK : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have he : (k : ℝ) ^ 2 / (3 * hEvalAux7 k) = 4 * (k : ℝ) ^ 4 := by unfold hEvalAux7; field_simp; ring
   have hc : growthScale k s 1 * hEvalAux7 k = 20 * (k : ℝ) ^ 2 * errorThreshold2 k s := by unfold errorThreshold2; field_simp
   have q := quartic_sum_le_two_mul_add_two_pow_four k

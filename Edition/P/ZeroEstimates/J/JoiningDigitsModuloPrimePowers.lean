@@ -12,7 +12,7 @@ public import Mathlib
 noncomputable section
 namespace ZeroEstimates
 
-def joinDigits (p n : ℕ) (x : ZMod (p ^ n)) (d : ZMod p) : ZMod (p ^ (n + 1)) :=
+def appendBasePDigit (p n : ℕ) (x : ZMod (p ^ n)) (d : ZMod p) : ZMod (p ^ (n + 1)) :=
   ((x.val + p ^ n * d.val : ℕ) : ZMod (p ^ (n + 1)))
 
 theorem add_mul_lt_pow_succ {p n x d : ℕ} (hx : x < p ^ n) (hd : d < p) : x + p ^ n * d < p ^ (n + 1) := by
@@ -22,17 +22,17 @@ theorem add_mul_lt_pow_succ {p n x d : ℕ} (hx : x < p ^ n) (hd : d < p) : x + 
     _ = p ^ (n + 1) := (pow_succ p n).symm
 
 theorem val_joinDigits {p n : ℕ} [NeZero p] (x : ZMod (p ^ n)) (d : ZMod p) :
-    (joinDigits p n x d).val = x.val + p ^ n * d.val := by
-  unfold joinDigits
+    (appendBasePDigit p n x d).val = x.val + p ^ n * d.val := by
+  unfold appendBasePDigit
   rw [ZMod.val_natCast, Nat.mod_eq_of_lt (add_mul_lt_pow_succ (ZMod.val_lt x) (ZMod.val_lt d))]
 
 theorem joinDigits_cast_down {p n : ℕ} [NeZero p] (x : ZMod (p ^ n)) (d : ZMod p) :
-    (((joinDigits p n x d).val : ℕ) : ZMod (p ^ n)) = x := by
+    (((appendBasePDigit p n x d).val : ℕ) : ZMod (p ^ n)) = x := by
   rw [val_joinDigits, Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, zero_mul, add_zero,
     ZMod.natCast_zmod_val]
 
 theorem joinDigits_injective {p n : ℕ} [NeZero p] :
-    Function.Injective fun residuePair : ZMod (p ^ n) × ZMod p => joinDigits p n residuePair.1 residuePair.2 := by
+    Function.Injective fun residuePair : ZMod (p ^ n) × ZMod p => appendBasePDigit p n residuePair.1 residuePair.2 := by
   rintro ⟨x, d⟩ ⟨x', d'⟩ h
   have hValEq := congrArg ZMod.val h
   simp only [val_joinDigits] at hValEq
@@ -49,8 +49,8 @@ theorem joinDigits_injective {p n : ℕ} [NeZero p] :
   exact ⟨ZMod.val_injective _ h1, ZMod.val_injective _ h2⟩
 
 theorem joinDigits_natCast {p n : ℕ} [NeZero p] (m : ℕ) :
-    joinDigits p n (m : ZMod (p ^ n)) ((m / p ^ n : ℕ) : ZMod p) = (m : ZMod (p ^ (n + 1))) := by
-  unfold joinDigits
+    appendBasePDigit p n (m : ZMod (p ^ n)) ((m / p ^ n : ℕ) : ZMod p) = (m : ZMod (p ^ (n + 1))) := by
+  unfold appendBasePDigit
   rw [ZMod.val_natCast, ZMod.val_natCast, ← Nat.mod_mul, ← pow_succ, ZMod.natCast_mod]
 
 def toFinClamped (c : ℕ) [NeZero c] (m : ℕ) : Fin c := if h : m < c then ⟨m, h⟩ else 0
@@ -86,9 +86,9 @@ theorem prime_mul_val_cast_eq {p n : ℕ} [NeZero p] {y : ZMod (p ^ n)} {Y : ℤ
   exact h4
 
 theorem prime_mul_joinDigits_eq {p n : ℕ} [NeZero p] {y : ZMod (p ^ n)} {Y : ℤ} (hy : y = (Y : ZMod (p ^ n)))
-    (d : ZMod p) : (p : ZMod (p ^ (n + 1))) * joinDigits p n y d = (((p : ℤ) * Y : ℤ) : ZMod (p ^ (n + 1))) := by
+    (d : ZMod p) : (p : ZMod (p ^ (n + 1))) * appendBasePDigit p n y d = (((p : ℤ) * Y : ℤ) : ZMod (p ^ (n + 1))) := by
   rw [← prime_mul_val_cast_eq hy]
-  unfold joinDigits
+  unfold appendBasePDigit
   have h : ((p : ZMod (p ^ (n + 1))) * ((p ^ n : ℕ) : ZMod (p ^ (n + 1)))) = 0 := by
     rw [← Nat.cast_mul, ← pow_succ', ZMod.natCast_self]
   push_cast at h ⊢

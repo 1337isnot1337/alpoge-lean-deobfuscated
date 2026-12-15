@@ -10,7 +10,7 @@ import P.Roth.A.AffineHeightUnderFieldEmbeddings
 section
 
 noncomputable section
-namespace ArithmeticCore.Roth2.Subspace2
+namespace ArithmeticCore.Geometry3.Minkowski
 open NumberField Matrix
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
@@ -18,7 +18,7 @@ variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 def spanFirstVectors (x : Fin n → Fin n → K) (k : ℕ) : Submodule K (Fin n → K) :=
   Submodule.span K (x '' {j | j.val < k})
 
-end ArithmeticCore.Roth2.Subspace2
+end ArithmeticCore.Geometry3.Minkowski
 
 end
 
@@ -27,7 +27,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.Roth2.Subspace2
+namespace ArithmeticCore.Geometry3.Minkowski
 open NumberField Matrix
 
 def PermutedCoordinateBound2 : Prop :=
@@ -36,7 +36,7 @@ def PermutedCoordinateBound2 : Prop :=
       ∀ j : Fin n, k ≤ j.val → ‖(M *ᵥ ∑ i, t i • x i) (π j)‖ ≤
         2 ^ (j.val - k) * ∑ i : Fin n, if i.val < k then ‖(M *ᵥ ∑ l, t l • x l) (π i)‖ else 0
 
-end ArithmeticCore.Roth2.Subspace2
+end ArithmeticCore.Geometry3.Minkowski
 
 end
 
@@ -45,7 +45,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.Roth2.Subspace2
+namespace ArithmeticCore.Geometry3.Minkowski
 open NumberField Matrix Filter Topology
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
@@ -87,7 +87,7 @@ theorem initial_span_eq_successive_span (g : Submodule K (Fin n → K) → Fin n
     rw [hs, Set.image_insert_eq, Submodule.span_insert, ih, sup_comm]
     rfl
 
-end ArithmeticCore.Roth2.Subspace2
+end ArithmeticCore.Geometry3.Minkowski
 
 end
 
@@ -96,7 +96,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.Roth2.Subspace2
+namespace ArithmeticCore.Geometry3.Minkowski
 open NumberField NumberField.mixedEmbedding Matrix Finset MeasureTheory
 open scoped Classical Kronecker
 
@@ -120,7 +120,7 @@ variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
 end Preliminaries8
 
-end ArithmeticCore.Roth2.Subspace2
+end ArithmeticCore.Geometry3.Minkowski
 
 end
 
@@ -129,7 +129,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.Roth2.Subspace2
+namespace ArithmeticCore.Geometry3.Minkowski
 open Matrix MeasureTheory Finset
 
 private theorem gram_det_eq {ι : Type*} [Fintype ι] [DecidableEq ι] (G : Matrix ι ι ℝ)
@@ -200,7 +200,7 @@ theorem exists_short_lattice_vector2 {ι : Type*} [Fintype ι] [DecidableEq ι]
     exact abs_lt.mpr (hxs p)
   exact Subtype.ext (h (x : ι → ℝ) x.2 hMulVecAbsLtRho)
 
-end ArithmeticCore.Roth2.Subspace2
+end ArithmeticCore.Geometry3.Minkowski
 
 end
 
@@ -209,7 +209,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.Roth2.Subspace2
+namespace ArithmeticCore.Geometry3.Minkowski
 open Finset Matrix
 
 theorem mul_vec_sum_smul_apply {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (x : Fin n → Fin n → ℂ)
@@ -390,7 +390,7 @@ theorem permuted_coordinate_bound2 : PermutedCoordinateBound2 := by
   exact le_pow_two_mul_initial_sum (fun i => ‖(M *ᵥ ∑ l, t l • x l) (π₀ i)‖) k
     (fun j' hj' => hVanishingTail j' t (fun i hi => ht i (by omega))) j hkj
 
-end ArithmeticCore.Roth2.Subspace2
+end ArithmeticCore.Geometry3.Minkowski
 
 end
 

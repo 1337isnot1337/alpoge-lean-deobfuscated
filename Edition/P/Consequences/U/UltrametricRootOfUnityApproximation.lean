@@ -37,14 +37,14 @@ private lemma nonarchimedean_sum_le4 (hna : IsNonarchimedean μ) {ι : Type*} (s
       (ih fun i hi => h i (Finset.mem_cons_of_mem hi)))
 
 private lemma sub_one_lt_of_prime_pow_sub_one_lt (hna : IsNonarchimedean μ) {p : ℕ} (hp : p.Prime)
-    (hMuPLtOne : μ (p : L) < 1) (hEstimate20 : ∀ n : ℕ, μ (n : L) ≤ 1) {w : L} (hw : μ w ≤ 1)
+    (hMuPLtOne : μ (p : L) < 1) (hNatLe : ∀ n : ℕ, μ (n : L) ≤ 1) {w : L} (hw : μ w ≤ 1)
     (h : μ (w ^ p - 1) < 1) : μ (w - 1) < 1 := by
   set S : L := ∑ k ∈ Finset.Ioo 0 p, w ^ (k - 1) * (-1) ^ (p - k - 1) * ((p.choose k / p : ℕ) : L)
     with hS4
   have hS : μ S ≤ 1 := by
     refine nonarchimedean_sum_le4 μ hna _ _ zero_le_one fun k _ => ?_
     rw [map_mul, map_mul, map_pow, map_pow, map_neg_eq_map, map_one, one_pow, mul_one]
-    exact (mul_le_mul (pow_le_one₀ (apply_nonneg μ w) hw) (hEstimate20 _) (apply_nonneg μ _)
+    exact (mul_le_mul (pow_le_one₀ (apply_nonneg μ w) hw) (hNatLe _) (apply_nonneg μ _)
       zero_le_one).trans (le_of_eq (one_mul 1))
   have key : (w - 1) ^ p = (w ^ p - 1) + ((-1) ^ p + 1) + (p : L) * w * (-1) * S := by
     rw [sub_eq_add_neg w 1, add_pow_prime_eq hp w (-1)]
@@ -61,13 +61,13 @@ private lemma sub_one_lt_of_prime_pow_sub_one_lt (hna : IsNonarchimedean μ) {p 
     calc μ (p : L) * μ w * μ S ≤ μ (p : L) * 1 * 1 := by
           gcongr
       _ < 1 := by simpa using hMuPLtOne
-  have hPowBound8 : μ ((w - 1) ^ p) < 1 := by
+  have hMuLt : μ ((w - 1) ^ p) < 1 := by
     rw [key]
     exact (hna _ _).trans_lt (max_lt ((hna _ _).trans_lt (max_lt h h2)) h3)
-  rwa [map_pow, pow_lt_one_iff_of_nonneg (apply_nonneg μ _) hp.ne_zero] at hPowBound8
+  rwa [map_pow, pow_lt_one_iff_of_nonneg (apply_nonneg μ _) hp.ne_zero] at hMuLt
 
 private lemma sub_one_lt_of_prime_power_close (hna : IsNonarchimedean μ) {p : ℕ} (hp : p.Prime)
-    (hMuPLtOne : μ (p : L) < 1) (hEstimate20 : ∀ n : ℕ, μ (n : L) ≤ 1) (a : ℕ) :
+    (hMuPLtOne : μ (p : L) < 1) (hNatLe : ∀ n : ℕ, μ (n : L) ≤ 1) (a : ℕ) :
     ∀ w : L, μ w ≤ 1 → μ (w ^ (p ^ a) - 1) < 1 → μ (w - 1) < 1 := by
   induction a with
   | zero => intro w _ h; simpa using h
@@ -77,7 +77,7 @@ private lemma sub_one_lt_of_prime_power_close (hna : IsNonarchimedean μ) {p : �
     have hwp : μ (w ^ p) ≤ 1 := by
       rw [map_pow]
       exact pow_le_one₀ (apply_nonneg μ w) hw
-    exact sub_one_lt_of_prime_pow_sub_one_lt μ hna hp hMuPLtOne hEstimate20 hw (ih (w ^ p) hwp h)
+    exact sub_one_lt_of_prime_pow_sub_one_lt μ hna hp hMuPLtOne hNatLe hw (ih (w ^ p) hwp h)
 
 private lemma one_le_multiset_prod (s : Multiset ℝ) (h : ∀ x ∈ s, 1 ≤ x) : 1 ≤ s.prod := by
   induction s using Multiset.induction_on with
@@ -90,13 +90,13 @@ private lemma one_le_multiset_prod (s : Multiset ℝ) (h : ∀ x ∈ s, 1 ≤ x)
 private lemma exists_close_root_of_unity {K : Type*} [Field K] [IsAlgClosed K] (ν : MulRingNorm K)
     {m : ℕ} (hm : m ≠ 0) {z : K} (h : ν (z ^ m - 1) < 1) : ∃ ζ : K, ζ ^ m = 1 ∧ ν (z - ζ) < 1 := by
   set P : K[X] := X ^ m - C 1 with hP
-  have hMon : P.Monic := monic_X_pow_sub_C 1 hm
-  have hProdBound : (P.roots.map fun a => X - C a).prod = P :=
-    prod_multiset_X_sub_C_of_monic_of_roots_card_eq hMon IsAlgClosed.card_roots_eq_natDegree
-  have hRealization := congrArg (eval z) hProdBound
-  rw [eval_multiset_prod, Multiset.map_map] at hRealization
-  simp only [Function.comp_def, eval_sub, eval_X, eval_C, hP, eval_pow] at hRealization
-  have hν := congrArg ν hRealization
+  have hMonic : P.Monic := monic_X_pow_sub_C 1 hm
+  have hProdRoots : (P.roots.map fun a => X - C a).prod = P :=
+    prod_multiset_X_sub_C_of_monic_of_roots_card_eq hMonic IsAlgClosed.card_roots_eq_natDegree
+  have hEval := congrArg (eval z) hProdRoots
+  rw [eval_multiset_prod, Multiset.map_map] at hEval
+  simp only [Function.comp_def, eval_sub, eval_X, eval_C, hP, eval_pow] at hEval
+  have hν := congrArg ν hEval
   rw [map_multiset_prod, Multiset.map_map] at hν
   by_contra hNonzero
   push Not at hNonzero
@@ -104,7 +104,7 @@ private lemma exists_close_root_of_unity {K : Type*} [Field K] [IsAlgClosed K] (
     refine one_le_multiset_prod _ fun x hx => ?_
     obtain ⟨a, ha, rfl⟩ := Multiset.mem_map.1 hx
     have hr : a ^ m = 1 := by
-      have := (mem_roots hMon.ne_zero).1 ha
+      have := (mem_roots hMonic.ne_zero).1 ha
       simpa [hP, sub_eq_zero] using this
     exact hNonzero a hr
   simp only [Function.comp_def] at hν
@@ -154,7 +154,7 @@ private instance openUnitBallIdealIsPrime : (openUnitBallIdeal K).IsPrime where
     exact lt_irrefl _ hxy
 
 private lemma finite_residue_of_frobenius {q : ℕ} (hq : 1 < q)
-    (hFrob2 : ∀ x : K, ‖x‖ ≤ 1 → ‖x ^ q - x‖ < 1) : Finite (unitBallSubring K ⧸ openUnitBallIdeal K) := by
+    (hFrobenius9 : ∀ x : K, ‖x‖ ≤ 1 → ‖x ^ q - x‖ < 1) : Finite (unitBallSubring K ⧸ openUnitBallIdeal K) := by
   classical
   set Q := unitBallSubring K ⧸ openUnitBallIdeal K
   set P : Q[X] := X ^ q - X with hP
@@ -167,7 +167,7 @@ private lemma finite_residue_of_frobenius {q : ℕ} (hq : 1 < q)
   rw [Finset.mem_coe, Multiset.mem_toFinset, mem_roots hP0, IsRoot, hP, eval_sub, eval_pow,
     eval_X, ← map_pow, ← map_sub, Ideal.Quotient.eq_zero_iff_mem]
   change ‖((x ^ q - x : unitBallSubring K) : K)‖ < 1
-  simpa using hFrob2 x x.2
+  simpa using hFrobenius9 x x.2
 
 end AlgebraicIntegers3
 
@@ -176,32 +176,32 @@ section Main
 variable {K : Type} [NontriviallyNormedField K] [CompleteSpace K] [IsUltrametricDist K]
 
 private lemma exists_close_powers_of_integral {q : ℕ} (hq : 1 < q)
-    (hFrob2 : ∀ x : K, ‖x‖ ≤ 1 → ‖x ^ q - x‖ < 1) {z : AlgebraicClosure K}
+    (hFrobenius9 : ∀ x : K, ‖x‖ ≤ 1 → ‖x ^ q - x‖ < 1) {z : AlgebraicClosure K}
     (hz : spectralNorm K (AlgebraicClosure K) z ≤ 1) :
     ∃ i j : ℕ, i < j ∧ spectralNorm K (AlgebraicClosure K) (z ^ j - z ^ i) < 1 := by
   set μ : MulRingNorm (AlgebraicClosure K) :=
     (spectralMulAlgNorm K (AlgebraicClosure K)).toMulRingNorm
   have hμ : ∀ y, μ y = spectralNorm K (AlgebraicClosure K) y := fun _ => rfl
   have hna : IsNonarchimedean μ := isNonarchimedean_spectralNorm
-  have := finite_residue_of_frobenius K hq hFrob2
+  have := finite_residue_of_frobenius K hq hFrobenius9
   set O := unitBallSubring K
   set I := openUnitBallIdeal K
   have hint : IsIntegral K z := Algebra.IsIntegral.isIntegral z
   set f := minpoly K z
   have hf : ∀ n, ‖f.coeff n‖ ≤ 1 := (spectralValue_le_one_iff (minpoly.monic hint)).1 hz
-  have hCoeffs2 : (↑f.coeffs : Set K) ⊆ O := by
+  have hCoeffs : (↑f.coeffs : Set K) ⊆ O := by
     intro c hc
     obtain ⟨n, -, rfl⟩ := mem_coeffs_iff.1 hc
     exact hf n
-  set F := f.toSubring O hCoeffs2
-  have hFAux2 : F.Monic := (monic_toSubring f O hCoeffs2).2 (minpoly.monic hint)
-  have hOneLeF : F ≠ 1 := by
+  set F := f.toSubring O hCoeffs
+  have hFMonic : F.Monic := (monic_toSubring f O hCoeffs).2 (minpoly.monic hint)
+  have hFNeOne : F ≠ 1 := by
     intro h
-    have hMapEq12 : F.map O.subtype = f := map_toSubring f O hCoeffs2
-    have hf1 : f = 1 := by rw [← hMapEq12, h, Polynomial.map_one]
+    have hFMap : F.map O.subtype = f := map_toSubring f O hCoeffs
+    have hf1 : f = 1 := by rw [← hFMap, h, Polynomial.map_one]
     exact minpoly.ne_one K z hf1
   set φ : O →+* AlgebraicClosure K := (algebraMap K (AlgebraicClosure K)).comp O.subtype
-  have hFAux4 : F.eval₂ φ z = 0 := by
+  have hFEval : F.eval₂ φ z = 0 := by
     rw [← eval₂_map, map_toSubring, ← aeval_def]
     exact minpoly.aeval K z
   set n := F.natDegree
@@ -210,8 +210,8 @@ private lemma exists_close_powers_of_integral {q : ℕ} (hq : 1 < q)
     intro j
     calc z ^ j = (X ^ j : O[X]).eval₂ φ z := by simp
       _ = (R j + F * ((X ^ j : O[X]) /ₘ F)).eval₂ φ z := by rw [modByMonic_add_div]
-      _ = (R j).eval₂ φ z := by rw [eval₂_add, eval₂_mul, hFAux4, zero_mul, add_zero]
-      _ = _ := eval₂_eq_sum_range' φ (natDegree_modByMonic_lt _ hFAux2 hOneLeF) z
+      _ = (R j).eval₂ φ z := by rw [eval₂_add, eval₂_mul, hFEval, zero_mul, add_zero]
+      _ = _ := eval₂_eq_sum_range' φ (natDegree_modByMonic_lt _ hFMonic hFNeOne) z
   set c : ℕ → Fin n → O ⧸ I := fun j i => Ideal.Quotient.mk I ((R j).coeff i)
   have key : ∀ a b, c a = c b → μ (z ^ a - z ^ b) < 1 := by
     intro a b hab
@@ -250,13 +250,13 @@ private lemma exists_prime_norm_lt_one {n : ℕ} (hn : n ≠ 0) (h : ‖(n : K)�
   | prime p hp => exact ⟨p, hp, h⟩
   | mul a b iha ihb =>
     rw [Nat.cast_mul, norm_mul] at h
-    obtain ⟨ha0, hNonneg6⟩ := mul_ne_zero_iff.1 hn
+    obtain ⟨ha0, hbNe⟩ := mul_ne_zero_iff.1 hn
     by_cases ha : ‖(a : K)‖ < 1
     · exact iha ha0 ha
     · push Not at ha
-      exact ihb hNonneg6 (lt_of_le_of_lt (le_mul_of_one_le_left (norm_nonneg _) ha) h)
+      exact ihb hbNe (lt_of_le_of_lt (le_mul_of_one_le_left (norm_nonneg _) ha) h)
 
-private lemma natCast_norm_eq_one_of_not_dvd [IsUltrametricDist K] {p m : ℕ} (hp : p.Prime) (hpSpec : ‖(p : K)‖ < 1)
+private lemma natCast_norm_eq_one_of_not_dvd [IsUltrametricDist K] {p m : ℕ} (hp : p.Prime) (hpNormLt : ‖(p : K)‖ < 1)
     (hm : ¬ p ∣ m) : ‖(m : K)‖ = 1 := by
   have hcop : Nat.gcd p m = 1 := (Nat.Prime.coprime_iff_not_dvd hp).2 hm
   have hz : ((Nat.gcd p m : ℕ) : ℤ) = p * Nat.gcdA p m + m * Nat.gcdB p m := Nat.gcd_eq_gcd_ab p m
@@ -287,7 +287,7 @@ private lemma natCast_norm_eq_one_of_not_dvd [IsUltrametricDist K] {p m : ℕ} (
 end Primes
 
 theorem integral_small_or_close_to_unit_root {K : Type} [NontriviallyNormedField K] [CompleteSpace K]
-    [IsUltrametricDist K] {q : ℕ} (hq : 1 < q) (hFrob2 : ∀ x : K, ‖x‖ ≤ 1 → ‖x ^ q - x‖ < 1)
+    [IsUltrametricDist K] {q : ℕ} (hq : 1 < q) (hFrobenius9 : ∀ x : K, ‖x‖ ≤ 1 → ‖x ^ q - x‖ < 1)
     {z : AlgebraicClosure K} (hz : spectralNorm K (AlgebraicClosure K) z ≤ 1) :
     spectralNorm K (AlgebraicClosure K) z < 1 ∨ ∃ (m : ℕ) (ζ : AlgebraicClosure K),
       ‖(m : K)‖ = 1 ∧ ζ ^ m = 1 ∧ spectralNorm K (AlgebraicClosure K) (z - ζ) < 1 := by
@@ -295,19 +295,19 @@ theorem integral_small_or_close_to_unit_root {K : Type} [NontriviallyNormedField
     (spectralMulAlgNorm K (AlgebraicClosure K)).toMulRingNorm
   have hμ : ∀ y, μ y = spectralNorm K (AlgebraicClosure K) y := fun _ => rfl
   have hna : IsNonarchimedean μ := isNonarchimedean_spectralNorm
-  have hLimit4 : ∀ k : K, μ (algebraMap K (AlgebraicClosure K) k) = ‖k‖ := fun k => spectralNorm_extends k
-  have hEstimate20 : ∀ n : ℕ, μ (n : AlgebraicClosure K) ≤ 1 := fun n => by
-    rw [← map_natCast (algebraMap K (AlgebraicClosure K)) n, hLimit4]
+  have hMuExt : ∀ k : K, μ (algebraMap K (AlgebraicClosure K) k) = ‖k‖ := fun k => spectralNorm_extends k
+  have hNatLe : ∀ n : ℕ, μ (n : AlgebraicClosure K) ≤ 1 := fun n => by
+    rw [← map_natCast (algebraMap K (AlgebraicClosure K)) n, hMuExt]
     exact IsUltrametricDist.norm_natCast_le_one K n
   rcases hz.lt_or_eq with hlt | heq
   · exact Or.inl hlt
   right
-  have hLt : μ z = 1 := heq
-  obtain ⟨i, j, hij, hPairSpec9⟩ := exists_close_powers_of_integral hq hFrob2 hz
+  have hMuZ : μ z = 1 := heq
+  obtain ⟨i, j, hij, hPairSpec9⟩ := exists_close_powers_of_integral hq hFrobenius9 hz
   have hd : μ (z ^ (j - i) - 1) < 1 := by
     have : z ^ j - z ^ i = z ^ i * (z ^ (j - i) - 1) := by
       rw [mul_sub, ← pow_add, Nat.add_sub_cancel' hij.le, mul_one]
-    rw [← hμ, this, map_mul, map_pow, hLt, one_pow, one_mul] at hPairSpec9
+    rw [← hμ, this, map_mul, map_pow, hMuZ, one_pow, one_mul] at hPairSpec9
     exact hPairSpec9
   have h4 : 4 ≤ 2 ^ q := by
     calc 4 = 2 ^ 2 := by norm_num
@@ -315,23 +315,23 @@ theorem integral_small_or_close_to_unit_root {K : Type} [NontriviallyNormedField
   have hN : ‖((2 ^ q - 2 : ℕ) : K)‖ < 1 := by
     have h2 : ‖(2 : K)‖ ≤ 1 := by
       simpa using IsUltrametricDist.norm_natCast_le_one K 2
-    have := hFrob2 2 h2
+    have := hFrobenius9 2 h2
     rw [Nat.cast_sub (by omega), Nat.cast_pow, Nat.cast_ofNat]
     exact this
-  obtain ⟨p, hp, hpSpec⟩ := exists_prime_norm_lt_one (K := K) (by omega) hN
+  obtain ⟨p, hp, hpNormLt⟩ := exists_prime_norm_lt_one (K := K) (by omega) hN
   have hMuPLtOne : μ (p : AlgebraicClosure K) < 1 := by
-    rw [← map_natCast (algebraMap K (AlgebraicClosure K)) p, hLimit4]
-    exact hpSpec
-  obtain ⟨a, m, hpPow, hdm⟩ := Nat.exists_eq_pow_mul_and_not_dvd (n := j - i) (by omega) p hp.ne_one
+    rw [← map_natCast (algebraMap K (AlgebraicClosure K)) p, hMuExt]
+    exact hpNormLt
+  obtain ⟨a, m, hDecomp, hdm⟩ := Nat.exists_eq_pow_mul_and_not_dvd (n := j - i) (by omega) p hp.ne_one
   have hm0 : m ≠ 0 := by
     rintro rfl
     omega
   have hw : μ ((z ^ m) ^ (p ^ a) - 1) < 1 := by
     rw [← pow_mul, mul_comm, ← hdm]
     exact hd
-  have hWlEq : μ (z ^ m) ≤ 1 := by rw [map_pow, hLt, one_pow]
-  have hFirstMoment := sub_one_lt_of_prime_power_close μ hna hp hMuPLtOne hEstimate20 a (z ^ m) hWlEq hw
-  obtain ⟨ζ, hζ, hApproxDist⟩ := exists_close_root_of_unity μ hm0 hFirstMoment
-  exact ⟨m, ζ, natCast_norm_eq_one_of_not_dvd hp hpSpec hpPow, hζ, hApproxDist⟩
+  have hMuPowLe : μ (z ^ m) ≤ 1 := by rw [map_pow, hMuZ, one_pow]
+  have hKey := sub_one_lt_of_prime_power_close μ hna hp hMuPLtOne hNatLe a (z ^ m) hMuPowLe hw
+  obtain ⟨ζ, hζ, hZetaProp⟩ := exists_close_root_of_unity μ hm0 hKey
+  exact ⟨m, ζ, natCast_norm_eq_one_of_not_dvd hp hpNormLt hDecomp, hζ, hZetaProp⟩
 
 end ArithmeticResults

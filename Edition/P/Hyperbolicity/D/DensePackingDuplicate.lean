@@ -90,19 +90,19 @@ private theorem exists_disjoint_dense_packing {S : Set E} {R : ℝ} (hS0 : μ S 
     intro x hx
     have hη : 0 < ε / (1 + ε) := by positivity
     have hEtaLe : ε / (1 + ε) ≤ 1 := (div_le_one (by positivity)).2 (by linarith)
-    obtain ⟨t, hPos12, htSpec⟩ :=
+    obtain ⟨t, htMem, hIooSub⟩ :=
       (mem_nhdsGT_iff_exists_Ioo_subset).1 (density_eventually_ball_bound μ hx.2 hη hEtaLe)
     obtain ⟨m, hm⟩ := exists_nat_one_div_lt
-      (div_pos (show (0 : ℝ) < t from hPos12) (show (0 : ℝ) < 1 + ε by linarith))
+      (div_pos (show (0 : ℝ) < t from htMem) (show (0 : ℝ) < 1 + ε by linarith))
     refine mem_iUnion.2 ⟨m, hx, fun s hs => ?_⟩
     have hr : (1 + ε) * s ∈ Ioo 0 t := by
       refine ⟨mul_pos (by linarith) hs.1, ?_⟩
       rw [mul_comm]
       exact (lt_div_iff₀ (by positivity)).1 (hs.2.trans hm)
     have key : μ (closedBall x ((1 + ε) * s)) < μ (S ∩ closedBall x ((1 + ε) * s)) +
-        μ (ball x (ε / (1 + ε) * ((1 + ε) * s))) := htSpec hr
-    have exists_integer_log_deriv_relation : ε / (1 + ε) * ((1 + ε) * s) = ε * s := by field_simp
-    rwa [exists_integer_log_deriv_relation] at key
+        μ (ball x (ε / (1 + ε) * ((1 + ε) * s))) := hIooSub hr
+    have hEpsEq : ε / (1 + ε) * ((1 + ε) * s) = ε * s := by field_simp
+    rwa [hEpsEq] at key
   have hlim := tendsto_measure_iUnion_atTop (μ := μ) hmono
   have hHalfLt : μ S / 2 < μ (⋃ m, goodSets m) :=
     (ENNReal.half_lt_self hS0 hMeasureFinite).trans_le (hD.trans (measure_mono hU))
@@ -180,10 +180,10 @@ theorem positive_measure_dense_packing : disjointBallPackingDensity := by
         exact ⟨fun hx => let ⟨R, hR⟩ := exists_nat_ge ‖x‖; ⟨R, hx, hR⟩, fun ⟨_, hx, _⟩ => hx⟩
       rw [hGU]
       exact measure_iUnion_null h
-    obtain ⟨c, hc, hRealization⟩ := exists_disjoint_dense_packing volume hR inter_subset_right
+    obtain ⟨c, hc, hcSpec⟩ := exists_disjoint_dense_packing volume hR inter_subset_right
     have hd : Module.finrank ℝ (ComplexVec n) = 2 * n := by
       simp [ComplexVec, Module.finrank_pi_fintype, Complex.finrank_real_complex, mul_comm]
-    refine ⟨c, hc, fun ε hε => (hRealization ε hε).mono fun s ⟨u, hcard, hSubset49, hud, hudSpec⟩ => ?_⟩
+    refine ⟨c, hc, fun ε hε => (hcSpec ε hε).mono fun s ⟨u, hcard, hSubset49, hud, hudSpec⟩ => ?_⟩
     refine ⟨u.card, fun i => u.equivFin.symm i, by rwa [hd] at hcard,
       fun i => (hSubset49 (Finset.mem_coe.2 (u.equivFin.symm i).2)).1,
       fun i j hij => hud (u.equivFin.symm i).2 (u.equivFin.symm j).2

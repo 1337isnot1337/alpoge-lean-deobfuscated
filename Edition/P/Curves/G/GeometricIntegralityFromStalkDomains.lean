@@ -18,20 +18,20 @@ theorem irreducible_of_connected_locally_irred {X : Type} [TopologicalSpace X] [
     (h : ∀ x : X, ∃ V : Set X, IsOpen V ∧ x ∈ V ∧ IsIrreducible V) :
     IrreducibleSpace X := by
   obtain ⟨x₀⟩ := ‹ConnectedSpace X›.toNonempty
-  obtain ⟨V₀, hVZero2, hx₀, hVAux3⟩ := h x₀
+  obtain ⟨V₀, hVZero2, hx₀, hV0Prop⟩ := h x₀
   have hopen : IsOpen (_root_.closure V₀) := by
     rw [isOpen_iff_forall_mem_open]
     intro y hy
     obtain ⟨V, hVo, hyV, hV⟩ := h y
     refine ⟨V, ?_, hVo, hyV⟩
-    have hNonzero : (V ∩ V₀).Nonempty := mem_closure_iff.mp hy V hVo hyV
+    have hInterNonempty : (V ∩ V₀).Nonempty := mem_closure_iff.mp hy V hVo hyV
     exact (subset_closure_inter_of_isPreirreducible_of_isOpen hV.isPreirreducible hVZero2
-      hNonzero).trans
+      hInterNonempty).trans
       (closure_mono Set.inter_subset_right)
   have huniv : _root_.closure V₀ = Set.univ :=
     (isClopen_iff.mp ⟨isClosed_closure, hopen⟩).resolve_left
       (Set.Nonempty.ne_empty ⟨x₀, subset_closure hx₀⟩)
-  have h2 : IsIrreducible (Set.univ : Set X) := huniv ▸ hVAux3.closure
+  have h2 : IsIrreducible (Set.univ : Set X) := huniv ▸ hV0Prop.closure
   exact (irreducibleSpace_def X).mpr h2
 
 theorem irreducible_generalizations_of_domain {X : Scheme.{0}} (x : X)
@@ -41,14 +41,14 @@ theorem irreducible_generalizations_of_domain {X : Scheme.{0}} (x : X)
     (X.fromSpecStalk x).continuous.continuousOn
 
 theorem component_eq_closure_generalizations {X : Scheme.{0}} (x : X) (hx : IsIrreducible {y : X | y ⤳ x})
-    {Z : Set X} (hDataZ : Z ∈ irreducibleComponents X) (hXBound4 : x ∈ Z) :
+    {Z : Set X} (hDataZ : Z ∈ irreducibleComponents X) (hxMem32 : x ∈ Z) :
     Z = _root_.closure {y : X | y ⤳ x} := by
   obtain ⟨ζ, hζ⟩ := QuasiSober.sober hDataZ.prop (isClosed_of_mem_irreducibleComponents Z hDataZ)
   have hζ' : _root_.closure ({ζ} : Set X) = Z := hζ
-  have hSpecializes5 : ζ ⤳ x := by rw [specializes_iff_mem_closure, hζ']; exact hXBound4
+  have hSpec : ζ ⤳ x := by rw [specializes_iff_mem_closure, hζ']; exact hxMem32
   have hsub : Z ⊆ _root_.closure {y : X | y ⤳ x} := by
     rw [← hζ']
-    exact closure_mono (Set.singleton_subset_iff.mpr hSpecializes5)
+    exact closure_mono (Set.singleton_subset_iff.mpr hSpec)
   exact hDataZ.eq_of_subset hx.closure hsub
 
 theorem irred_open_nhds_of_noetherian {Y : Scheme.{0}} [IsNoetherian Y]
@@ -61,15 +61,15 @@ theorem irred_open_nhds_of_noetherian {Y : Scheme.{0}} [IsNoetherian Y]
     rw [Set.sUnion_eq_biUnion, isOpen_compl_iff]
     exact NoetherianSpace.finite_irreducibleComponents.sdiff.isClosed_biUnion
       fun W hW ↦ isClosed_of_mem_irreducibleComponents W hW.1
-  have hClosed4 : _root_.closure V = irreducibleComponent y :=
+  have hClosureEq : _root_.closure V = irreducibleComponent y :=
     closure_sUnion_irreducibleComponents_sdiff_singleton
       NoetherianSpace.finite_irreducibleComponents
       _ (irreducibleComponent_mem_irreducibleComponents y)
-  refine ⟨V, hVo, ?_, isIrreducible_iff_closure.mp (hClosed4 ▸ isIrreducible_irreducibleComponent)⟩
+  refine ⟨V, hVo, ?_, isIrreducible_iff_closure.mp (hClosureEq ▸ isIrreducible_irreducibleComponent)⟩
   simp only [V, Set.mem_compl_iff, Set.mem_sUnion, not_exists, not_and]
-  intro W hW hyAux8
+  intro W hW hWNe
   refine hW.2 ?_
-  rw [Set.mem_singleton_iff, component_eq_closure_generalizations y (hG y) hW.1 hyAux8,
+  rw [Set.mem_singleton_iff, component_eq_closure_generalizations y (hG y) hW.1 hWNe,
     component_eq_closure_generalizations y (hG y) (irreducibleComponent_mem_irreducibleComponents y)
       mem_irreducibleComponent]
 
@@ -95,15 +95,15 @@ theorem stalk_domain_of_smooth_curve (hL : StandardSmoothCurveLocalDomain) {Z : 
     IsDomain (Z.presheaf.stalk z) := by
   obtain ⟨U, -, V, hV, hzV, e, hs⟩ :=
     SmoothOfRelativeDimension.exists_isStandardSmoothOfRelativeDimension (n := 1) (f := g) z
-  have hCoverTop : U = ⊤ := by
+  have hUTop : U = ⊤ := by
     refine eq_top_iff.mpr fun p _ => ?_
     have : g z ∈ U := e hzV
     rwa [Subsingleton.elim p (g z)]
-  subst hCoverTop
-  have hField : IsField Γ(Spec (.of K), ⊤) :=
+  subst hUTop
+  have hIsField : IsField Γ(Spec (.of K), ⊤) :=
     MulEquiv.isField (Field.toIsField K)
       (Scheme.ΓSpecIso (.of K)).commRingCatIsoToRingEquiv.toMulEquiv
-  let : Field Γ(Spec (.of K), ⊤) := hField.toField
+  let : Field Γ(Spec (.of K), ⊤) := hIsField.toField
   let : Algebra Γ(Spec (.of K), ⊤) Γ(Z, V) := (g.appLE ⊤ V e).hom.toAlgebra
   have h1 : Algebra.IsStandardSmoothOfRelativeDimension 1 Γ(Spec (.of K), ⊤) Γ(Z, V) := hs
   set p := (hV.primeIdealOf ⟨z, hzV⟩).asIdeal

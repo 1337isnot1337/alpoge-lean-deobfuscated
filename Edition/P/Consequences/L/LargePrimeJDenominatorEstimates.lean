@@ -26,35 +26,35 @@ private lemma two_pow_sixteen_le_doubleExp {k : ℕ} (hk : 4 ≤ k) : 2 ^ 16 ≤
 
 private lemma eighty_le_log_sq {p : ℕ} (hp : 2 ^ 16 ≤ p) : (80 : ℝ) ≤ log p ^ 2 := by
   have hp' : ((2 : ℝ) ^ 16) ≤ (p : ℝ) := by exact_mod_cast hp
-  have hlog : 16 * log 2 ≤ log p := by
+  have hLogPLower : 16 * log 2 ≤ log p := by
     calc 16 * log 2 = log ((2 : ℝ) ^ 16) := by rw [Real.log_pow]; norm_num
       _ ≤ log p := Real.log_le_log (by positivity) hp'
   have h2 := Real.log_two_gt_d9
-  have hEleven : (11 : ℝ) ≤ log p := by linarith
+  have hLogPEleven : (11 : ℝ) ≤ log p := by linarith
   nlinarith
 
 private lemma j_denominator_bound_of_large_prime (hN : EllipticArithmetic.ExplicitExceptionalJRadicalBound) {F : Type} [Field F]
     [NumberField F] (W : WeierstrassCurve F) {p : ℕ} (hΔ : W.Δ ≠ 0) (hp : p.Prime)
-    (hSixteenLe : 2 ^ 16 ≤ p) (hPowLe : ¬ GaloisImageContainsSL W p) :
+    (hPowSixteenLeP : 2 ^ 16 ≤ p) (hExcludedCase : ¬ GaloisImageContainsSL W p) :
     logDenominatorRadical (jInv2 W) ≤ 2 / (p + 1) * ht (jInv2 W) + log p ^ 2 := by
-  have h3 : 3 ≤ p := le_trans (by norm_num) hSixteenLe
-  have h := hN F W p hΔ hp h3 hPowLe
-  have h80 := eighty_le_log_sq hSixteenLe
+  have h3 : 3 ≤ p := le_trans (by norm_num) hPowSixteenLeP
+  have h := hN F W p hΔ hp h3 hExcludedCase
+  have h80 := eighty_le_log_sq hPowSixteenLeP
   simp only [EllipticArithmetic.baseHeightConstant, Nat.cast_ofNat] at h
   linarith
 
 theorem j_denominator_bound_threshold_160 : EllipticArithmeticFirstImplication := by
-  intro hN F _ _ W p hΔ hp hProd _ hPowLe
-  have hSixteenLe : 2 ^ 16 ≤ p := by
-    rw [hugePrimeThreshold_eq_doubleExponential] at hProd
-    exact le_trans (two_pow_sixteen_le_doubleExp (by norm_num)) hProd
-  exact j_denominator_bound_of_large_prime hN W hΔ hp hSixteenLe hPowLe
+  intro hN F _ _ W p hΔ hp hPrimeThreshold _ hExcludedCase
+  have hPowSixteenLeP : 2 ^ 16 ≤ p := by
+    rw [hugePrimeThreshold_eq_doubleExponential] at hPrimeThreshold
+    exact le_trans (two_pow_sixteen_le_doubleExp (by norm_num)) hPrimeThreshold
+  exact j_denominator_bound_of_large_prime hN W hΔ hp hPowSixteenLeP hExcludedCase
 
 theorem j_denominator_bound_threshold_2170 : EllipticArithmeticSecondImplication := by
-  intro hN F _ _ W p hΔ hp hProd _ hPowLe
-  have hSixteenLe : 2 ^ 16 ≤ p := by
-    rw [secondThreshold_eq_doubleExponential] at hProd
-    exact le_trans (two_pow_sixteen_le_doubleExp (by norm_num)) hProd
-  exact j_denominator_bound_of_large_prime hN W hΔ hp hSixteenLe hPowLe
+  intro hN F _ _ W p hΔ hp hPrimeThreshold _ hExcludedCase
+  have hPowSixteenLeP : 2 ^ 16 ≤ p := by
+    rw [secondThreshold_eq_doubleExponential] at hPrimeThreshold
+    exact le_trans (two_pow_sixteen_le_doubleExp (by norm_num)) hPrimeThreshold
+  exact j_denominator_bound_of_large_prime hN W hΔ hp hPowSixteenLeP hExcludedCase
 
 end ArithmeticResults

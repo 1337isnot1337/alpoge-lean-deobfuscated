@@ -44,9 +44,9 @@ theorem exists_mul_pow_mem_of_mem_minimal {I p : Ideal R} (hp : p ∈ I.minimalP
     ∃ s ∉ p, ∃ N : ℕ, s * f ^ N ∈ I := by
   haveI : p.IsPrime := hp.1.1
   let A := Localization.AtPrime p
-  have hMemRadical := IsLocalization.AtPrime.radical_map_of_mem_minimalPrimes (A := A) p I hp
+  have hRadical := IsLocalization.AtPrime.radical_map_of_mem_minimalPrimes (A := A) p I hp
   have hfA : algebraMap R A f ∈ (I.map (algebraMap R A)).radical := by
-    rw [hMemRadical]; exact Ideal.mem_map_of_mem _ hf
+    rw [hRadical]; exact Ideal.mem_map_of_mem _ hf
   obtain ⟨N, hN⟩ := hfA
   rw [← map_pow, IsLocalization.mem_map_algebraMap_iff p.primeCompl] at hN
   obtain ⟨⟨⟨a, ha⟩, ⟨t, ht⟩⟩, h⟩ := hN

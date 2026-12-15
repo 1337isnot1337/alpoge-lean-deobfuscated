@@ -25,48 +25,48 @@ end BijectionReduction
 
 open BijectionReduction in
 theorem assemble_bijection_obstructions : IntegerBijectionAssembly := by
-  intro hW hCAux7 hConeValue hData8 hQCAux hTLe4 hStep12 f hf
+  intro hW hCAux hConeValue hData hQCAux hTLe hStep f hf
   obtain ⟨hmaps, hinj, hsurj⟩ := hf
   have hInj : Function.Injective (val f) := fun a b h => hinj (Set.mem_univ a) (Set.mem_univ b) h
   have hpre : ∀ m : ℤ, ∃ z, val f z = m := fun m => by
     obtain ⟨z, -, hz⟩ := hsurj ⟨m, rfl⟩
     exact ⟨z, hz⟩
   rcases hW f with hS | hL | hT | ⟨hQ, -⟩
-  · obtain ⟨L, n₀, hL⟩ := hCAux7 f Set.univ (Or.inr rfl) hS fun n => by
+  · obtain ⟨L, n₀, hL⟩ := hCAux f Set.univ (Or.inr rfl) hS fun n => by
       obtain ⟨z, hz⟩ := hpre n
       exact ⟨z, Set.mem_univ _, by simpa using hz⟩
-    obtain ⟨L', n₁, hL'⟩ := hCAux7 (-f) Set.univ (Or.inr rfl) (power_saving_neg hS) fun n => by
+    obtain ⟨L', n₁, hL'⟩ := hCAux (-f) Set.univ (Or.inr rfl) (power_saving_neg hS) fun n => by
       obtain ⟨z, hz⟩ := hpre (-n)
       exact ⟨z, Set.mem_univ _, by simp [val_neg2, hz]⟩
-    choose pt hPoint4 using hpre
+    choose pt hPtSpec4 using hpre
     obtain ⟨x, y, hxy⟩ := hConeValue (L ∪ L' ∪ (Finset.Ioo (-(n₁ : ℤ)) n₀).image
       fun m => (Polynomial.C ((pt m).1 : ℚ), Polynomial.C ((pt m).2 : ℚ)))
     obtain ⟨m, hm⟩ := hmaps (Set.mem_univ ((x : ℤ), (y : ℤ)))
     by_cases h0 : (n₀ : ℤ) ≤ m
-    · obtain ⟨l, hl, z, -, hz, hLogNonneg2⟩ := hL m.toNat (by omega)
+    · obtain ⟨l, hl, z, -, hz, hzEval⟩ := hL m.toNat (by omega)
       have e : ((m.toNat : ℕ) : ℚ) = m := by
         rw [show ((m.toNat : ℕ) : ℚ) = ((m.toNat : ℤ) : ℚ) by norm_cast,
           Int.toNat_of_nonneg (by omega)]
-      have hFirstMoment : z = ((x : ℤ), (y : ℤ)) := hInj (by linarith)
-      subst hFirstMoment
-      exact hxy l (by simp [hl]) _ (by simpa using hLogNonneg2)
+      have hzEq11 : z = ((x : ℤ), (y : ℤ)) := hInj (by linarith)
+      subst hzEq11
+      exact hxy l (by simp [hl]) _ (by simpa using hzEval)
     by_cases h1 : m ≤ -(n₁ : ℤ)
-    · obtain ⟨l, hl, z, -, hz, hLogNonneg2⟩ := hL' (-m).toNat (by omega)
+    · obtain ⟨l, hl, z, -, hz, hzEval⟩ := hL' (-m).toNat (by omega)
       have e : (((-m).toNat : ℕ) : ℚ) = -m := by
         rw [show (((-m).toNat : ℕ) : ℚ) = (((-m).toNat : ℤ) : ℚ) by norm_cast,
           Int.toNat_of_nonneg (by omega)]
         push_cast
         ring
       rw [val_neg2] at hz
-      have hFirstMoment : z = ((x : ℤ), (y : ℤ)) := hInj (by linarith)
-      subst hFirstMoment
-      exact hxy l (by simp [hl]) _ (by simpa using hLogNonneg2)
-    · have hp : pt m = ((x : ℤ), (y : ℤ)) := hInj (by rw [hPoint4, hm])
+      have hzEq11 : z = ((x : ℤ), (y : ℤ)) := hInj (by linarith)
+      subst hzEq11
+      exact hxy l (by simp [hl]) _ (by simpa using hzEval)
+    · have hp : pt m = ((x : ℤ), (y : ℤ)) := hInj (by rw [hPtSpec4, hm])
       refine hxy _ (Finset.mem_union_right _
         (Finset.mem_image.2 ⟨m, Finset.mem_Ioo.2 ⟨by omega, by omega⟩, rfl⟩)) 0 ?_
       simp [hp]
-  · exact hData8 f Set.univ hL fun a _ b _ h => hInj h
-  · obtain ⟨n, hn⟩ := hStep12 f (hTLe4 f hT)
+  · exact hData f Set.univ hL fun a _ b _ h => hInj h
+  · obtain ⟨n, hn⟩ := hStep f (hTLe f hT)
     obtain ⟨z, hz⟩ := hpre n
     exact hn ⟨z, by simpa using hz⟩
   · exact hQCAux f hQ hInj

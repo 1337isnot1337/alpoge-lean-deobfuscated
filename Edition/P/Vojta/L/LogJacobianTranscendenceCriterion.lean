@@ -54,7 +54,7 @@ theorem algebraic_independent_of_log_dual {ι : Type} [DecidableEq ι] (κ : Int
     rw [div_eq_iff (hξ j)] at h1
     rw [h1]
     split_ifs <;> simp
-  refine algebraicIndependent_of_finite_type' (algebraMap κ K).injective fun t _ _ i hi haLe4 => ?_
+  refine algebraicIndependent_of_finite_type' (algebraMap κ K).injective fun t _ _ i hi hEval => ?_
   have hA : ∀ x ∈ Algebra.adjoin κ (ξ '' t), E i x = 0 :=
     derivation_eq_zero_on_adjoin2 κ (E i) (h.1 i) _ (by
       rintro _ ⟨j, hj, rfl⟩
@@ -66,11 +66,11 @@ theorem algebraic_independent_of_log_dual {ι : Type} [DecidableEq ι] (κ : Int
     simp [hE]
   have hex : ∃ n, ∃ p : Polynomial (Algebra.adjoin κ (ξ '' t)), p ≠ 0 ∧ Polynomial.aeval (ξ i) p = 0 ∧
       p.natDegree = n := by
-    obtain ⟨p, hp, hp0⟩ := haLe4
+    obtain ⟨p, hp, hp0⟩ := hEval
     exact ⟨_, p, hp, hp0, rfl⟩
   classical
-  obtain ⟨p, hp, hp0, hdeg⟩ := Nat.find_spec hex
-  have hDerivative : Polynomial.aeval (ξ i) (Polynomial.derivative p) = 0 := by
+  obtain ⟨p, hp, hp0, hpRoot⟩ := Nat.find_spec hex
+  have hDerivZero : Polynomial.aeval (ξ i) (Polynomial.derivative p) = 0 := by
     have h1 := congrArg d hp0
     rw [Derivation.map_aeval, map_zero, hd, smul_eq_mul] at h1
     exact (mul_eq_zero.mp h1).resolve_right (hξ i)
@@ -81,7 +81,7 @@ theorem algebraic_independent_of_log_dual {ι : Type} [DecidableEq ι] (κ : Int
     apply hp
     rw [Polynomial.eq_C_of_natDegree_eq_zero h0, hc, map_zero]
   have hNonzero : Polynomial.derivative p ≠ 0 := Polynomial.derivative_ne_zero.mpr hn
-  exact Nat.find_min hex ((Polynomial.natDegree_derivative_lt hn).trans_eq hdeg) ⟨_, hNonzero, hDerivative, rfl⟩
+  exact Nat.find_min hex ((Polynomial.natDegree_derivative_lt hn).trans_eq hpRoot) ⟨_, hNonzero, hDerivZero, rfl⟩
 
 end Field
 
@@ -94,7 +94,7 @@ theorem lift_of_basis_and_expansion : DerivationDetCriterionStep := by
   intro dual 𝒮 X
   refine ⟨fun ξ hξ => ?_, fun b t ht => ?_⟩
   · set M : Matrix (Fin X.s) (Fin X.s) X.K := Matrix.of fun a i => X.D a (ξ i) / ξ i with hM
-    have hDetAux4 : M.det ≠ 0 := hξ
+    have hDetNe : M.det ≠ 0 := hξ
     let E : Fin X.s → Derivation ℚ X.K X.K := fun c => ∑ a, M⁻¹ c a • X.D a
     have hE : relativeDerivationSpace X.κ E ξ := by
       refine ⟨fun c x hx => ?_, fun c j => ?_⟩
@@ -102,7 +102,7 @@ theorem lift_of_basis_and_expansion : DerivationDetCriterionStep := by
         rw [sum_smul_derivations_apply]
         exact Finset.sum_eq_zero fun a _ => by rw [X.vertical a x hx, mul_zero]
       · change (∑ a, M⁻¹ c a • X.D a) (ξ j) / ξ j = _
-        have h2 := congrFun (congrFun (Matrix.nonsing_inv_mul M (isUnit_iff_ne_zero.mpr hDetAux4)) c) j
+        have h2 := congrFun (congrFun (Matrix.nonsing_inv_mul M (isUnit_iff_ne_zero.mpr hDetNe)) c) j
         rw [Matrix.mul_apply, Matrix.one_apply] at h2
         rw [sum_smul_derivations_apply, Finset.sum_div]
         simp_rw [mul_div_assoc]

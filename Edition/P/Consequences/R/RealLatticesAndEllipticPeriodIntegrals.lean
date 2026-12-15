@@ -40,7 +40,7 @@ private lemma eisensteinG_real_of_real_invariants (hrec : EvenEisensteinRecurren
     have h : starRingEnd ℂ (60 * L.G 4) = 60 * L.G 4 := h₂
     rw [map_mul, map_ofNat] at h
     exact mul_left_cancel₀ (by norm_num) h
-  have h6 : starRingEnd ℂ (L.G 6) = L.G 6 := by
+  have hG6Real : starRingEnd ℂ (L.G 6) = L.G 6 := by
     have h : starRingEnd ℂ (140 * L.G 6) = 140 * L.G 6 := h₃
     rw [map_mul, map_ofNat] at h
     exact mul_left_cancel₀ (by norm_num) h
@@ -52,7 +52,7 @@ private lemma eisensteinG_real_of_real_invariants (hrec : EvenEisensteinRecurren
   · obtain rfl : n = 2 * k := by omega
     rcases (by omega : k = 2 ∨ k = 3 ∨ 4 ≤ k) with rfl | rfl | hPowSplit
     · exact h4
-    · exact h6
+    · exact hG6Real
     have key : starRingEnd ℂ (((2 * k + 1) * (k - 3) : ℂ) * ((2 * k - 1) * L.G (2 * k))) =
         ((2 * k + 1) * (k - 3) : ℂ) * ((2 * k - 1) * L.G (2 * k)) := by
       rw [hrec L k hPowSplit, map_mul, map_sum, map_ofNat]
@@ -61,9 +61,9 @@ private lemma eisensteinG_real_of_real_invariants (hrec : EvenEisensteinRecurren
       simp [map_ofNat, ih (2 * m) (by omega) (by omega), ih (2 * (k - m)) (by omega) (by omega)]
     simp only [map_mul, map_add, map_sub, map_natCast, map_ofNat, map_one] at key
     have hk : (k : ℂ) - 3 ≠ 0 := sub_ne_zero.2 (by exact_mod_cast (by omega : k ≠ 3))
-    have hkBound5 : (2 * k + 1 : ℂ) ≠ 0 := by exact_mod_cast (by omega : 2 * k + 1 ≠ 0)
-    have hkBound6 : (2 * k - 1 : ℂ) ≠ 0 := sub_ne_zero.2 (by exact_mod_cast (by omega : 2 * k ≠ 1))
-    exact mul_left_cancel₀ hkBound6 (mul_left_cancel₀ (mul_ne_zero hkBound5 hk) key)
+    have hTwoKAddOne : (2 * k + 1 : ℂ) ≠ 0 := by exact_mod_cast (by omega : 2 * k + 1 ≠ 0)
+    have hTwoKSubOne : (2 * k - 1 : ℂ) ≠ 0 := sub_ne_zero.2 (by exact_mod_cast (by omega : 2 * k ≠ 1))
+    exact mul_left_cancel₀ hTwoKSubOne (mul_left_cancel₀ (mul_ne_zero hTwoKAddOne hk) key)
   · rw [L.G_eq_zero_of_odd n ho, map_zero]
 
 private lemma weierstrassPExcept_conj_eventuallyEq (hrec : EvenEisensteinRecurrence) (L : PeriodPair)
@@ -71,7 +71,7 @@ private lemma weierstrassPExcept_conj_eventuallyEq (hrec : EvenEisensteinRecurre
     (fun z => L.weierstrassPExcept 0 z - (conjPeriodPair L).weierstrassPExcept 0 z) =ᶠ[𝓝 0]
       0 := by
   have h2 := (conjPeriodPair L).hasFPowerSeriesAt_weierstrassPExcept 0
-  have hCoeffBound : (fun i : ℕ => if i = 0 then (conjPeriodPair L).weierstrassPExcept 0 0 else
+  have hCoeffFun : (fun i : ℕ => if i = 0 then (conjPeriodPair L).weierstrassPExcept 0 0 else
       (i + 1) * (conjPeriodPair L).sumInvPow 0 (i + 2)) =
       fun i : ℕ => if i = 0 then L.weierstrassPExcept 0 0 else (i + 1) * L.sumInvPow 0 (i + 2) := by
     funext i
@@ -79,7 +79,7 @@ private lemma weierstrassPExcept_conj_eventuallyEq (hrec : EvenEisensteinRecurre
     · simp
     · rw [PeriodPair.sumInvPow_zero, PeriodPair.sumInvPow_zero, conj_eisensteinG,
         eisensteinG_real_of_real_invariants hrec L h₂ h₃ _ (by omega)]
-  rw [hCoeffBound] at h2
+  rw [hCoeffFun] at h2
   have h3 := (L.hasFPowerSeriesAt_weierstrassPExcept 0).sub h2
   rw [sub_self] at h3
   filter_upwards [h3.eventually_eq_zero] with z hz
@@ -99,26 +99,26 @@ private lemma weierstrassP_eq_conj_lattice (hrec : EvenEisensteinRecurrence) (L 
       (((L.lattice : Set ℂ) ∪ L'.lattice) \ {0})ᶜ := fun w hw =>
     (L.analyticOnNhd_weierstrassPExcept 0 w fun h => hw ⟨Or.inl h.1, h.2⟩).sub
       (L'.analyticOnNhd_weierstrassPExcept 0 w fun h => hw ⟨Or.inr h.1, h.2⟩)
-  have hZero := hF.eqOn_zero_of_preconnected_of_eventuallyEq_zero hU (fun h => h.2 rfl)
+  have hEqOnZero := hF.eqOn_zero_of_preconnected_of_eventuallyEq_zero hU (fun h => h.2 rfl)
     (weierstrassPExcept_conj_eventuallyEq hrec L h₂ h₃) (fun h => h.1.elim hz hz')
   have e1 := L.weierstrassPExcept_add 0 z
   have e2 := L'.weierstrassPExcept_add 0 z
   simp only [ZeroMemClass.coe_zero] at e1 e2
-  rw [← e1, ← e2, sub_eq_zero.1 hZero]
+  rw [← e1, ← e2, sub_eq_zero.1 hEqOnZero]
 
 private lemma mem_lattice_of_mem_conj (hrec : EvenEisensteinRecurrence) (L : PeriodPair)
     (h₂ : starRingEnd ℂ L.g₂ = L.g₂) (h₃ : starRingEnd ℂ L.g₃ = L.g₃) {l : ℂ}
     (hl : l ∈ (conjPeriodPair L).lattice) : l ∈ L.lattice := by
-  by_contra hlLeL
+  by_contra hlNotMem3
   set L' := conjPeriodPair L
   have hnhds : ((L'.lattice : Set ℂ) \ {l} ∪ L.lattice)ᶜ ∈ 𝓝 l :=
     ((L'.isClosed_of_subset_lattice sdiff_subset).union L.isClosed_lattice).isOpen_compl.mem_nhds
-      fun h => h.elim (fun h => h.2 rfl) hlLeL
+      fun h => h.elim (fun h => h.2 rfl) hlNotMem3
   have heq : L'.weierstrassP =ᶠ[𝓝[≠] l] L.weierstrassP := by
-    filter_upwards [nhdsWithin_le_nhds hnhds, self_mem_nhdsWithin] with z hz hz4
+    filter_upwards [nhdsWithin_le_nhds hnhds, self_mem_nhdsWithin] with z hz hzNe29
     exact (weierstrassP_eq_conj_lattice hrec L h₂ h₃ (fun h => hz (Or.inr h))
-      (fun h => hz (Or.inl ⟨h, hz4⟩))).symm
-  have hnn := (L.analyticOnNhd_weierstrassP l hlLeL).meromorphicOrderAt_nonneg
+      (fun h => hz (Or.inl ⟨h, hzNe29⟩))).symm
+  have hnn := (L.analyticOnNhd_weierstrassP l hlNotMem3).meromorphicOrderAt_nonneg
   rw [← meromorphicOrderAt_congr heq, L'.order_weierstrassP l hl] at hnn
   exact absurd hnn (by decide)
 
@@ -205,7 +205,7 @@ private lemma cubic_root_is_half_period_value (hF : WeierstrassPFiberDescription
     fun hz hw h1 h2 h => ((hF L).2 _ hz _ hw h).elim h1 h2
   have d₁₂ := ne n₁ n₂ (not_mem_lattice_of_nonintegral_coords2 L (α := 1 / 2) (β := -1 / 2) (by push_cast; ring)
     (by norm_num)) (not_mem_lattice_of_nonintegral_coords2 L (α := 1 / 2) (β := 1 / 2) (by push_cast; ring) (by norm_num))
-  have hDistAux4 := ne n₁ n₃ (not_mem_lattice_of_nonintegral_coords2 L (α := 0) (β := -1 / 2) (by push_cast; ring)
+  have hNe := ne n₁ n₃ (not_mem_lattice_of_nonintegral_coords2 L (α := 0) (β := -1 / 2) (by push_cast; ring)
     (by norm_num)) (not_mem_lattice_of_nonintegral_coords2 L (α := 1) (β := 1 / 2) (by push_cast; ring) (by norm_num))
   have d₂₃ := ne n₂ n₃ (not_mem_lattice_of_nonintegral_coords2 L (α := -1 / 2) (β := 0) (by push_cast; ring)
     (by norm_num)) (not_mem_lattice_of_nonintegral_coords2 L (α := 1 / 2) (β := 1) (by push_cast; ring) (by norm_num))
@@ -213,21 +213,21 @@ private lemma cubic_root_is_half_period_value (hF : WeierstrassPFiberDescription
   have r₂ := cubic_root_of_deriv_zero L n₂ (derivWeierstrassP_half_period_eq_zero L m₂)
   have r₃ := cubic_root_of_deriv_zero L n₃ (derivWeierstrassP_half_period_eq_zero L m₃)
   by_cases hx₁ : x = L.weierstrassP (L.ω₁ / 2)
-  · exact ⟨_, n₁, m₁, hx₁.symm, _, _, r₂, r₃, hx₁ ▸ d₁₂, hx₁ ▸ hDistAux4, d₂₃⟩
+  · exact ⟨_, n₁, m₁, hx₁.symm, _, _, r₂, r₃, hx₁ ▸ d₁₂, hx₁ ▸ hNe, d₂₃⟩
   by_cases hx₂ : x = L.weierstrassP (L.ω₂ / 2)
-  · exact ⟨_, n₂, m₂, hx₂.symm, _, _, r₁, r₃, hx₂ ▸ d₁₂.symm, hx₂ ▸ d₂₃, hDistAux4⟩
+  · exact ⟨_, n₂, m₂, hx₂.symm, _, _, r₁, r₃, hx₂ ▸ d₁₂.symm, hx₂ ▸ d₂₃, hNe⟩
   have hx₃ : x = L.weierstrassP ((L.ω₁ + L.ω₂) / 2) := by
     by_contra hx₃
     have h' := distinct_cubic_roots_sum_zero hx r₂ r₃ hx₂ hx₃ d₂₃
-    exact hx₁ (by linear_combination h' - distinct_cubic_roots_sum_zero r₁ r₂ r₃ d₁₂ hDistAux4 d₂₃)
-  exact ⟨_, n₃, m₃, hx₃.symm, _, _, r₁, r₂, hx₃ ▸ hDistAux4.symm, hx₃ ▸ d₂₃.symm, d₁₂⟩
+    exact hx₁ (by linear_combination h' - distinct_cubic_roots_sum_zero r₁ r₂ r₃ d₁₂ hNe d₂₃)
+  exact ⟨_, n₃, m₃, hx₃.symm, _, _, r₁, r₂, hx₃ ▸ hNe.symm, hx₃ ▸ d₂₃.symm, d₁₂⟩
 
 private lemma two_mul_mem_lattice_of_deriv_p_eq_zero (hF : WeierstrassPFiberDescription) (L : PeriodPair) {z : ℂ}
     (hz : z ∉ L.lattice) (h : L.derivWeierstrassP z = 0) : 2 * z ∈ L.lattice := by
-  obtain ⟨w, hw, hWeightAux4, hwz, -⟩ := cubic_root_is_half_period_value hF L (cubic_root_of_deriv_zero L hz h)
+  obtain ⟨w, hw, hwProp, hwz, -⟩ := cubic_root_is_half_period_value hF L (cubic_root_of_deriv_zero L hz h)
   rcases (hF L).2 z hz w hw hwz.symm with h1 | h1
-  · convert add_mem (add_mem h1 h1) hWeightAux4 using 1; ring
-  · convert sub_mem (add_mem h1 h1) hWeightAux4 using 1; ring
+  · convert add_mem (add_mem h1 h1) hwProp using 1; ring
+  · convert sub_mem (add_mem h1 h1) hwProp using 1; ring
 
 private lemma half_period_value_nondegenerate (hF : WeierstrassPFiberDescription) (L : PeriodPair) {h : ℂ}
     (hh : h ∉ L.lattice) (h2 : 2 * h ∈ L.lattice) :
@@ -246,36 +246,36 @@ private lemma improper_integral_of_inverse_ode {P f f' : ℝ → ℝ} {a : ℝ} 
   have hsub : Ioo 0 a ⊆ Ioc 0 a := Ioo_subset_Ioc_self
   have hneg : ∀ t ∈ Ioo 0 a, f' t < 0 := by
     by_contra! hcon
-    obtain ⟨t₀, ht₀, hT0Bound⟩ := hcon
+    obtain ⟨t₀, ht₀, ht0Spec⟩ := hcon
     have hpos : ∀ t ∈ Ioo 0 a, 0 < f' t := fun t ht => by
       by_contra! hle
-      obtain ⟨s, hs, hs0⟩ := isPreconnected_Ioo.intermediate_value ht ht₀ hContinuous9 ⟨hle, hT0Bound⟩
+      obtain ⟨s, hs, hs0⟩ := isPreconnected_Ioo.intermediate_value ht ht₀ hContinuous9 ⟨hle, ht0Spec⟩
       exact hf' s hs hs0
     have hmono : StrictMonoOn f (Ioc 0 a) :=
       strictMonoOn_of_hasDerivWithinAt_pos (f' := f') (convex_Ioc 0 a) hcont
         (fun t ht => (hf t (hsub (by simpa using ht))).hasDerivWithinAt)
         (fun t ht => hpos t (by simpa using ht))
-    obtain ⟨t, htLower, hSq⟩ :=
+    obtain ⟨t, hfGt, htMem⟩ :=
       ((hlim.eventually_gt_atTop (f (a / 2))).and (Ioo_mem_nhdsGT (half_pos ha))).exists
-    have : f t < f (a / 2) := hmono ⟨hSq.1, by linarith [hSq.2]⟩ ⟨half_pos ha, by linarith⟩ hSq.2
+    have : f t < f (a / 2) := hmono ⟨htMem.1, by linarith [htMem.2]⟩ ⟨half_pos ha, by linarith⟩ htMem.2
     linarith
   have hanti : StrictAntiOn f (Ioc 0 a) :=
     strictAntiOn_of_hasDerivWithinAt_neg (f' := f') (convex_Ioc 0 a) hcont
       (fun t ht => (hf t (hsub (by simpa using ht))).hasDerivWithinAt)
       (fun t ht => hneg t (by simpa using ht))
-  have hDTauMem : a ∈ Ioc 0 a := ⟨ha, le_rfl⟩
+  have haMem : a ∈ Ioc 0 a := ⟨ha, le_rfl⟩
   have himage : f '' Ioo 0 a = Ioi (f a) := by
     ext x
-    refine ⟨fun ⟨t, ht, hx⟩ => hx ▸ hanti (hsub ht) hDTauMem ht.2, fun hx => ?_⟩
-    obtain ⟨s, hs1, hSqrtLe4⟩ := ((hlim.eventually_gt_atTop x).and (Ioo_mem_nhdsGT ha)).exists
-    obtain ⟨t, ht, htx⟩ := intermediate_value_Icc' hSqrtLe4.2.le
-      (hcont.mono fun t ht => ⟨lt_of_lt_of_le hSqrtLe4.1 ht.1, ht.2⟩) ⟨le_of_lt hx, hs1.le⟩
-    exact ⟨t, ⟨lt_of_lt_of_le hSqrtLe4.1 ht.1,
+    refine ⟨fun ⟨t, ht, hx⟩ => hx ▸ hanti (hsub ht) haMem ht.2, fun hx => ?_⟩
+    obtain ⟨s, hs1, hsSq2⟩ := ((hlim.eventually_gt_atTop x).and (Ioo_mem_nhdsGT ha)).exists
+    obtain ⟨t, ht, htx⟩ := intermediate_value_Icc' hsSq2.2.le
+      (hcont.mono fun t ht => ⟨lt_of_lt_of_le hsSq2.1 ht.1, ht.2⟩) ⟨le_of_lt hx, hs1.le⟩
+    exact ⟨t, ⟨lt_of_lt_of_le hsSq2.1 ht.1,
       lt_of_le_of_ne ht.2 fun h => by subst h; exact (ne_of_gt hx) htx.symm⟩, htx⟩
   have hderiv : ∀ t ∈ Ioo 0 a, HasDerivWithinAt f (f' t) (Ioo 0 a) t :=
     fun t ht => (hf t (hsub ht)).hasDerivWithinAt
   have hinj : InjOn f (Ioo 0 a) := (hanti.mono hsub).injOn
-  have hBase4 : EqOn (fun t => |f' t| • (√(P (f t)))⁻¹) (fun _ => (1 : ℝ)) (Ioo 0 a) := by
+  have hJacobian : EqOn (fun t => |f' t| • (√(P (f t)))⁻¹) (fun _ => (1 : ℝ)) (Ioo 0 a) := by
     intro t ht
     dsimp only
     rw [smul_eq_mul, ← hsq t ht, Real.sqrt_sq_eq_abs, mul_inv_cancel₀ (abs_ne_zero.2 (hf' t ht))]
@@ -286,9 +286,9 @@ private lemma improper_integral_of_inverse_ode {P f f' : ℝ → ℝ} {a : ℝ} 
     have := hf' t ht
     positivity
   · rw [← himage, integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioo hderiv hinj]
-    exact (integrableOn_const (by simp) (by simp)).congr_fun hBase4.symm measurableSet_Ioo
+    exact (integrableOn_const (by simp) (by simp)).congr_fun hJacobian.symm measurableSet_Ioo
   · rw [← himage, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo hderiv hinj,
-      setIntegral_congr_fun measurableSet_Ioo hBase4]
+      setIntegral_congr_fun measurableSet_Ioo hJacobian]
     simp [ha.le]
 
 private lemma mobius_image_Ioi_eq_Ioo {a b c : ℝ} (hcb : c < b) (hba : b < a) :
@@ -333,7 +333,7 @@ private lemma elliptic_integral_Ioo_eq_Ioi {a b c : ℝ} (hcb : c < b) (hba : b 
     intro x hx y hy hxy
     have := inv_injective (mul_left_cancel₀ hk.ne' (add_left_cancel hxy))
     linarith
-  have hPoint4 : EqOn (fun x => |(a - c) * (b - c) * (-1 / (x - c) ^ 2)| •
+  have hSubstEq : EqOn (fun x => |(a - c) * (b - c) * (-1 / (x - c) ^ 2)| •
       (fun x => (√(4 * (x - a) * (x - b) * (x - c)))⁻¹) (c + (a - c) * (b - c) * (x - c)⁻¹))
       (fun x => (√(4 * (x - a) * (x - b) * (x - c)))⁻¹) (Ioi a) := by
     intro x hx
@@ -353,13 +353,13 @@ private lemma elliptic_integral_Ioo_eq_Ioi {a b c : ℝ} (hcb : c < b) (hba : b 
   constructor
   · rw [← mobius_image_Ioi_eq_Ioo hcb hba,
       integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi hderiv hinj]
-    exact hi.congr_fun hPoint4.symm measurableSet_Ioi
+    exact hi.congr_fun hSubstEq.symm measurableSet_Ioi
   · rw [← mobius_image_Ioi_eq_Ioo hcb hba,
       integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi hderiv hinj]
-    exact setIntegral_congr_fun measurableSet_Ioi hPoint4
+    exact setIntegral_congr_fun measurableSet_Ioi hSubstEq
 
 theorem real_lattice_period_integral : RealPeriodReduction := by
-  intro hF hrec W L Ω hL hOmegaPos
+  intro hF hrec W L Ω hL hPeriod
   set g₂ : ℝ := W.c₄ / 12 with hgTwoDef
   set g₃ : ℝ := W.c₆ / 216 with hgThreeDef
   have hg₂ : L.g₂ = (g₂ : ℂ) := by rw [hL.1, WeierstrassCurve.map_c₄]; simp [hgTwoDef]
@@ -371,15 +371,15 @@ theorem real_lattice_period_integral : RealPeriodReduction := by
     (Complex.conj_eq_iff_re.mp (by simpa using (weierstrassP_conj L hconj t).symm)).symm
   have hDerivPReal : ∀ t : ℝ, L.derivWeierstrassP t = ((L.derivWeierstrassP t).re : ℂ) := fun t =>
     (Complex.conj_eq_iff_re.mp (by simpa using (derivWeierstrassP_conj L hconj t).symm)).symm
-  have hTailBound : ∀ z ∈ L.lattice, ((2 * z.re : ℝ) : ℂ) ∈ L.lattice := fun z hz => by
+  have hTwoReMem : ∀ z ∈ L.lattice, ((2 * z.re : ℝ) : ℂ) ∈ L.lattice := fun z hz => by
     rw [← Complex.add_conj]; exact add_mem hz (hconj z hz)
-  obtain ⟨r, hr0, hRankAux⟩ : ∃ r : ℝ, r ≠ 0 ∧ (r : ℂ) ∈ L.lattice := by
+  obtain ⟨r, hr0, hrMem⟩ : ∃ r : ℝ, r ≠ 0 ∧ (r : ℂ) ∈ L.lattice := by
     by_contra hno
     push Not at hno
     have h1 : L.ω₁.re = 0 := by
-      by_contra h; exact hno _ (mul_ne_zero two_ne_zero h) (hTailBound _ L.ω₁_mem_lattice)
+      by_contra h; exact hno _ (mul_ne_zero two_ne_zero h) (hTwoReMem _ L.ω₁_mem_lattice)
     have h2 : L.ω₂.re = 0 := by
-      by_contra h; exact hno _ (mul_ne_zero two_ne_zero h) (hTailBound _ L.ω₂_mem_lattice)
+      by_contra h; exact hno _ (mul_ne_zero two_ne_zero h) (hTwoReMem _ L.ω₂_mem_lattice)
     have hp := LinearIndependent.pair_iff.1 L.indep
     obtain ⟨ha, hb⟩ := hp L.ω₂.im (-L.ω₁.im) (by
       apply Complex.ext <;> simp [Complex.real_smul, h1, h2]
@@ -387,29 +387,29 @@ theorem real_lattice_period_integral : RealPeriodReduction := by
     have hω : L.ω₁ = 0 := Complex.ext h1 (by simpa using hb)
     have := (hp 1 0 (by simp [hω])).1
     norm_num at this
-  have hOmegaNonneg : Ω ≠ 0 := by
-    rintro rfl; obtain ⟨n, hn⟩ := (hOmegaPos r).1 hRankAux; exact hr0 (by simpa using hn)
-  have hAbsOmegaPos : 0 < |Ω| := abs_pos.2 hOmegaNonneg
+  have hOmegaNeZero : Ω ≠ 0 := by
+    rintro rfl; obtain ⟨n, hn⟩ := (hPeriod r).1 hrMem; exact hr0 (by simpa using hn)
+  have hAbsOmegaPos : 0 < |Ω| := abs_pos.2 hOmegaNeZero
   have hAbsOmegaMem : ((|Ω| : ℝ) : ℂ) ∈ L.lattice := by
-    refine (hOmegaPos _).2 ?_
+    refine (hPeriod _).2 ?_
     rcases abs_choice Ω with h | h
     · exact ⟨1, by rw [h]; simp⟩
     · exact ⟨-1, by rw [h]; simp⟩
   have hnot : ∀ t : ℝ, 0 < t → t < |Ω| → (t : ℂ) ∉ L.lattice := by
     intro t h0 h1 hmem
-    obtain ⟨n, rfl⟩ := (hOmegaPos t).1 hmem
+    obtain ⟨n, rfl⟩ := (hPeriod t).1 hmem
     rcases eq_or_ne n 0 with rfl | hn
     · simp at h0
-    have hFirst : (1 : ℝ) ≤ |(n : ℝ)| := by exact_mod_cast Int.one_le_abs hn
+    have hAbsNGe : (1 : ℝ) ≤ |(n : ℝ)| := by exact_mod_cast Int.one_le_abs hn
     have : |(n : ℝ) * Ω| = |(n : ℝ)| * |Ω| := abs_mul _ _
     rw [abs_of_pos h0] at this
     nlinarith
   set a : ℝ := |Ω| / 2 with hA6
   have ha : 0 < a := by positivity
   have hAvoidLattice : ∀ t ∈ Ioc 0 a, (t : ℂ) ∉ L.lattice := fun t ht => hnot t ht.1 (by linarith [ht.2])
-  set P : ℝ → ℝ := fun x => 4 * x ^ 3 - g₂ * x - g₃ with hPEq
-  set f : ℝ → ℝ := fun t => (L.weierstrassP t).re with hF4
-  set f' : ℝ → ℝ := fun t => (L.derivWeierstrassP t).re with hDef13
+  set P : ℝ → ℝ := fun x => 4 * x ^ 3 - g₂ * x - g₃ with hPDef19
+  set f : ℝ → ℝ := fun t => (L.weierstrassP t).re with heDef4
+  set f' : ℝ → ℝ := fun t => (L.derivWeierstrassP t).re with hfDerivDef
   have hHasDerivP : ∀ z ∉ L.lattice, HasDerivAt L.weierstrassP (L.derivWeierstrassP z) z :=
     fun z hz => by simpa using (L.differentiableOn_weierstrassP.differentiableAt
       (L.isClosed_lattice.isOpen_compl.mem_nhds hz)).hasDerivAt
@@ -423,7 +423,7 @@ theorem real_lattice_period_integral : RealPeriodReduction := by
     hPolyProp t (hAvoidLattice t (Ioo_subset_Ioc_self ht))
   have hf' : ∀ t ∈ Ioo 0 a, f' t ≠ 0 := by
     intro t ht h0
-    have hz : L.derivWeierstrassP t = 0 := by rw [hDerivPReal t]; simpa [hDef13] using h0
+    have hz : L.derivWeierstrassP t = 0 := by rw [hDerivPReal t]; simpa [hfDerivDef] using h0
     have h2 := two_mul_mem_lattice_of_deriv_p_eq_zero hF L (hAvoidLattice t (Ioo_subset_Ioc_self ht)) hz
     exact hnot (2 * t) (by linarith [ht.1]) (by linarith [ht.2]) (by push_cast; exact h2)
   have hContinuous9 : ContinuousOn f' (Ioo 0 a) := by
@@ -437,7 +437,7 @@ theorem real_lattice_period_integral : RealPeriodReduction := by
       have h := L.weierstrassPExcept_add ⟨0, zero_mem _⟩ (t : ℂ)
       simp only [sub_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
         div_zero] at h
-      simp only [hF4, ← h]
+      simp only [heDef4, ← h]
       simp [inv_pow, ← Complex.ofReal_pow, ← Complex.ofReal_inv]
     have hc : Tendsto (fun t : ℝ => (L.weierstrassPExcept 0 t).re) (𝓝[>] 0) (𝓝 0) := by
       have h1 : ContinuousAt (L.weierstrassPExcept 0) ((0 : ℝ) : ℂ) := by
@@ -453,20 +453,20 @@ theorem real_lattice_period_integral : RealPeriodReduction := by
     filter_upwards [self_mem_nhdsWithin] with t ht
     exact (hE t (ne_of_gt ht)).symm
   obtain ⟨hpos, hint, heq⟩ := improper_integral_of_inverse_ode ha hf hf' hContinuous9 hsq hlim
-  set e : ℝ := f a with heDef
-  have haAux6 : 2 * (a : ℂ) ∈ L.lattice := by
+  set e : ℝ := f a with hRootDef
+  have hTwoAMem : 2 * (a : ℂ) ∈ L.lattice := by
     convert hAbsOmegaMem using 1; simp only [hA6]; push_cast; ring
-  have hLimitEq : (a : ℂ) ∉ L.lattice := hAvoidLattice a ⟨ha, le_rfl⟩
+  have haNotMem : (a : ℂ) ∉ L.lattice := hAvoidLattice a ⟨ha, le_rfl⟩
   have hPe : P e = 0 := by
-    have h := hPolyProp a hLimitEq
-    rw [show f' a = 0 by simp [hDef13, derivWeierstrassP_half_period_eq_zero L haAux6]] at h; linarith
-  have hNonzero := half_period_value_nondegenerate hF L hLimitEq haAux6
-  rw [hPReal a, hg₂] at hNonzero
+    have h := hPolyProp a haNotMem
+    rw [show f' a = 0 by simp [hfDerivDef, derivWeierstrassP_half_period_eq_zero L hTwoAMem]] at h; linarith
+  have hRelation := half_period_value_nondegenerate hF L haNotMem hTwoAMem
+  rw [hPReal a, hg₂] at hRelation
   have hne1 : 12 * e ^ 2 - g₂ ≠ 0 := by
-    intro h; apply hNonzero.1; simp only [heDef, hF4] at h ⊢; exact_mod_cast h
+    intro h; apply hRelation.1; simp only [hRootDef, heDef4] at h ⊢; exact_mod_cast h
   have hne2 : g₂ - 3 * e ^ 2 ≠ 0 := by
-    intro h; apply hNonzero.2; simp only [heDef, hF4] at h ⊢; exact_mod_cast h
-  have hgThreeEq : g₃ = 4 * e ^ 3 - g₂ * e := by simp only [hPEq] at hPe; linarith
+    intro h; apply hRelation.2; simp only [hRootDef, heDef4] at h ⊢; exact_mod_cast h
+  have hgThreeEq : g₃ = 4 * e ^ 3 - g₂ * e := by simp only [hPDef19] at hPe; linarith
   have hΔ : W.Δ = (g₂ - 3 * e ^ 2) * (12 * e ^ 2 - g₂) ^ 2 := by
     have hc := W.c_relation
     rw [show W.c₄ = 12 * g₂ by rw [hgTwoDef]; ring, show W.c₆ = 216 * g₃ by rw [hgThreeDef]; ring,
@@ -474,7 +474,7 @@ theorem real_lattice_period_integral : RealPeriodReduction := by
     linear_combination (1 / 1728 : ℝ) * hc
   have htwo : ∀ x, importedTwoCubic W x = P (x + W.b₂ / 12) := by
     intro x
-    simp only [importedTwoCubic, hPEq, hgTwoDef, hgThreeDef, WeierstrassCurve.c₄, WeierstrassCurve.c₆]
+    simp only [importedTwoCubic, hPDef19, hgTwoDef, hgThreeDef, WeierstrassCurve.c₄, WeierstrassCurve.c₆]
     ring
   have hshift : realPeriod W = 2 * ∫ y in {y | 0 < P y}, (√(P y))⁻¹ := by
     rw [realPeriod]
@@ -488,7 +488,7 @@ theorem real_lattice_period_integral : RealPeriodReduction := by
       ext y
       have hQ : 0 < 4 * y ^ 2 + 4 * e * y + 4 * e ^ 2 - g₂ := by nlinarith [sq_nonneg (2 * y + e)]
       have hfac : P y = (y - e) * (4 * y ^ 2 + 4 * e * y + 4 * e ^ 2 - g₂) := by
-        simp only [hPEq]; rw [hgThreeEq]; ring
+        simp only [hPDef19]; rw [hgThreeEq]; ring
       simp only [mem_ofPred_eq, mem_Ioi, hfac]
       rw [mul_pos_iff_of_pos_right hQ, sub_pos]
     have hDiscNotPos : ¬ 0 < W.Δ := by
@@ -496,12 +496,12 @@ theorem real_lattice_period_integral : RealPeriodReduction := by
     rw [hS, heq, hA6]; simp only [hDiscNotPos, ↓reduceIte]; ring
   · set s : ℝ := √(g₂ - 3 * e ^ 2) with hsDef
     have hs : 0 < s := Real.sqrt_pos.2 hRadicandPos
-    have hSqrtLe4 : s ^ 2 = g₂ - 3 * e ^ 2 := Real.sq_sqrt hRadicandPos.le
+    have hsSq2 : s ^ 2 = g₂ - 3 * e ^ 2 := Real.sq_sqrt hRadicandPos.le
     set b : ℝ := -e / 2 + s / 2 with hbDef
-    set c : ℝ := -e / 2 - s / 2 with hcEq
+    set c : ℝ := -e / 2 - s / 2 with hcDef14
     have hfac : ∀ y, P y = 4 * (y - e) * (y - b) * (y - c) := by
-      intro y; simp only [hPEq, hbDef, hcEq]; rw [hgThreeEq]; linear_combination (y - e) * hSqrtLe4
-    have hcb : c < b := by simp only [hbDef, hcEq]; linarith
+      intro y; simp only [hPDef19, hbDef, hcDef14]; rw [hgThreeEq]; linear_combination (y - e) * hsSq2
+    have hcb : c < b := by simp only [hbDef, hcDef14]; linarith
     have hbe : b < e := by
       rcases lt_or_ge b e with h | h
       · exact h
@@ -510,7 +510,7 @@ theorem real_lattice_period_integral : RealPeriodReduction := by
         · have := hpos b h'; rw [hfac] at this; simp at this
         · apply hne1
           have : 12 * e ^ 2 - g₂ = 4 * (e - b) * (e - c) := by
-            simp only [hbDef, hcEq]; linear_combination hSqrtLe4
+            simp only [hbDef, hcDef14]; linear_combination hsSq2
           rw [this, h']; ring
     have hS : {y | 0 < P y} = Ioo c b ∪ Ioi e := by
       ext y
@@ -533,14 +533,14 @@ theorem real_lattice_period_integral : RealPeriodReduction := by
         · have := mul_pos (mul_pos (sub_pos.2 h) (sub_pos.2 (hbe.trans h)))
             (sub_pos.2 ((hcb.trans hbe).trans h))
           nlinarith
-    have hFun : (fun y => (√(P y))⁻¹) = fun y => (√(4 * (y - e) * (y - b) * (y - c)))⁻¹ :=
+    have hSqrtEq : (fun y => (√(P y))⁻¹) = fun y => (√(4 * (y - e) * (y - b) * (y - c)))⁻¹ :=
       funext fun y => by rw [hfac]
-    rw [hFun] at hint heq
-    obtain ⟨hRegularity5, heq2⟩ := elliptic_integral_Ioo_eq_Ioi hcb hbe hint
-    have hValPos5 : 0 < W.Δ := by
+    rw [hSqrtEq] at hint heq
+    obtain ⟨hEqLeft, heq2⟩ := elliptic_integral_Ioo_eq_Ioi hcb hbe hint
+    have hDeltaPos : 0 < W.Δ := by
       rw [hΔ]; exact mul_pos hRadicandPos (lt_of_le_of_ne (sq_nonneg _) (pow_ne_zero 2 hne1).symm)
-    rw [hS, hFun, setIntegral_union _ measurableSet_Ioi hRegularity5 hint, heq2, heq, hA6]
-    · simp only [hValPos5, ↓reduceIte]; ring
+    rw [hS, hSqrtEq, setIntegral_union _ measurableSet_Ioi hEqLeft hint, heq2, heq, hA6]
+    · simp only [hDeltaPos, ↓reduceIte]; ring
     · exact Set.disjoint_left.2 fun y hy hy' => by
         simp only [mem_Ioo, mem_Ioi] at hy hy'; linarith [hy.2]
 

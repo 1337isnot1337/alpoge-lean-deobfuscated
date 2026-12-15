@@ -35,13 +35,13 @@ variable {E L M : Type} [Field E] [CharZero E] [Field L] [Field M] [Algebra E L]
 theorem derivation_eq_sum_dual_basis {σ : Type} [Fintype σ] [DecidableEq σ] {y : σ → L} (hy : IsTranscendenceBasis E y)
     (v : σ → Derivation E L L) (hWitness : ∀ i j, v i (y j) = if i = j then 1 else 0) (D : Derivation E M M) (f : L) :
     D (algebraMap L M f) = ∑ i, D (algebraMap L M (y i)) * algebraMap L M (v i f) := by
-  have hZeroTerm : D.compAlgebraMap L - ∑ i, D (algebraMap L M (y i)) • (Algebra.linearMap L M).compDer (v i) = 0 := by
+  have hDerivDecomp : D.compAlgebraMap L - ∑ i, D (algebraMap L M (y i)) • (Algebra.linearMap L M).compDer (v i) = 0 := by
     ext f
     rw [Derivation.zero_apply]
     refine FieldDerivations.derivation_zero_of_algebraic_adjoin _ ?_ (hy.isAlgebraic_field.isAlgebraic f)
     rintro _ ⟨j, rfl⟩
     simp [Derivation.compAlgebraMap_apply, hWitness]
-  have := congrArg (fun d : Derivation E L M => d f) hZeroTerm
+  have := congrArg (fun d : Derivation E L M => d f) hDerivDecomp
   simpa [Derivation.compAlgebraMap_apply, sub_eq_zero] using this
 
 theorem trdeg_le_of_derivation_embedding {n : Type} [Finite n] {ξ : n → L} (hξ : IntermediateField.adjoin E (Set.range ξ) = ⊤)
@@ -52,14 +52,14 @@ theorem trdeg_le_of_derivation_embedding {n : Type} [Finite n] {ξ : n → L} (h
   classical
   obtain ⟨t, y, hy⟩ := FieldDerivations.exists_finite_transcendence_basis (C := L) hξ
   obtain ⟨b, -⟩ := FieldDerivations.exists_dual_derivation_basis2 (K := L) hy
-  obtain ⟨m, e, σ, he, hδ, homogeneous_eq_span_variable_pow⟩ := FieldDerivations.exists_coordinate_basis (LinearMap.range W)
+  obtain ⟨m, e, σ, he, hδ, hSpanning6⟩ := FieldDerivations.exists_coordinate_basis (LinearMap.range W)
   have htm : t ≤ m := by
     refine card_le_of_linear_independent_mem_span (b.linearIndependent.map' W (LinearMap.ker_eq_bot.mpr hW)) e
       fun i => ?_
     show W (b i) ∈ _
-    rw [homogeneous_eq_span_variable_pow _ (LinearMap.mem_range_self W (b i))]
+    rw [hSpanning6 _ (LinearMap.mem_range_self W (b i))]
     exact Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
-  have hOneLe3 : m ≤ r := by
+  have hmLe : m ≤ r := by
     refine card_le_of_linear_independent_mem_span (K := M) (v := fun s a => algebraMap L M (e s a))
       (linear_independent_of_identity_minor3 (σ := σ) fun s s' => ?_) (fun j a => algebraMap E M (u j a)) fun s => ?_
     · show algebraMap L M (e s (σ s')) = _
@@ -70,7 +70,7 @@ theorem trdeg_le_of_derivation_embedding {n : Type} [Finite n] {ξ : n → L} (h
       rw [← hD]
       exact hu D
   rw [← hy.cardinalMk_eq_trdeg, Cardinal.mk_fin]
-  exact_mod_cast htm.trans hOneLe3
+  exact_mod_cast htm.trans hmLe
 
 theorem le_trdeg_of_independent_in_range {n : Type} [Finite n] {ξ : n → L} (hξ : IntermediateField.adjoin E (Set.range ξ) = ⊤)
     {g r : ℕ} (W : Derivation E L L →ₗ[L] (Fin g → L)) (u : Fin r → Fin g → E) (hu : LinearIndependent E u)
@@ -78,9 +78,9 @@ theorem le_trdeg_of_independent_in_range {n : Type} [Finite n] {ξ : n → L} (h
   classical
   obtain ⟨t, y, hy⟩ := FieldDerivations.exists_finite_transcendence_basis (C := L) hξ
   obtain ⟨b, -⟩ := FieldDerivations.exists_dual_derivation_basis2 (K := L) hy
-  obtain ⟨m, e, σ, he, hδ, homogeneous_eq_span_variable_pow⟩ := FieldDerivations.exists_coordinate_basis (Submodule.span E (Set.range u))
+  obtain ⟨m, e, σ, he, hδ, hSpanning6⟩ := FieldDerivations.exists_coordinate_basis (Submodule.span E (Set.range u))
   have hrm : r ≤ m := card_le_of_linear_independent_mem_span hu e fun j => by
-    rw [homogeneous_eq_span_variable_pow _ (Submodule.subset_span ⟨j, rfl⟩)]
+    rw [hSpanning6 _ (Submodule.subset_span ⟨j, rfl⟩)]
     exact Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
   have hφ : ∀ x ∈ Submodule.span E (Set.range u), (fun a => algebraMap E L (x a)) ∈ LinearMap.range W := by
     intro x hx

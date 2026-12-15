@@ -22,10 +22,10 @@ theorem progression_product_radical_bound {K : ℕ → ℕ → ℕ → ℕ} (hK 
     push_cast; rfl
   have hpos : 0 < ∏ t ∈ s, (a + t * b) :=
     Finset.prod_pos fun t _ => lt_of_lt_of_le ha (Nat.le_add_right _ _)
-  have hNonzero : homogenizedEval2 (∏ t ∈ s, (X + C (t : ℤ))) a b ≠ 0 := by
+  have hProdHomogNe : homogenizedEval2 (∏ t ∈ s, (X + C (t : ℤ))) a b ≠ 0 := by
     rw [homogenization_prod_X_add_C, hcast]
     exact_mod_cast hpos.ne'
-  have h := hK _ (separable_map_prod_X_add_C s) (W ^ s.card) n (abs_coeff_prod_X_add_le_pow hs) a b hcop hNonzero
+  have h := hK _ (separable_map_prod_X_add_C s) (W ^ s.card) n (abs_coeff_prod_X_add_le_pow hs) a b hcop hProdHomogNe
   rw [nat_degree_prod_X_add_C, homogenization_prod_X_add_C, hcast, Int.natAbs_natCast] at h
   simpa using h
 

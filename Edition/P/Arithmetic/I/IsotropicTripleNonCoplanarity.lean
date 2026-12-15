@@ -10,7 +10,7 @@ public import Mathlib.LinearAlgebra.CrossProduct
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open Matrix
 
@@ -40,14 +40,14 @@ private theorem eq_smul_of_cross_eq_zero {u w : Fin 3 → K} (hw : w ≠ 0) (h :
     | linear_combination -h2
 
 private theorem eq_smul_of_isotropic_orthogonal {x y : Fin 3 → K} (hx : x ≠ 0) (hxx : x ⬝ᵥ x = 0)
-    (hYY : y ⬝ᵥ y = 0) (hxy : x ⬝ᵥ y = 0) : ∃ l : K, y = l • x := by
+    (hyIso : y ⬝ᵥ y = 0) (hxy : x ⬝ᵥ y = 0) : ∃ l : K, y = l • x := by
   by_cases hw : crossProduct x y = 0
   · exact eq_smul_of_cross_eq_zero hx (by rw [← cross_anticomm, hw, neg_zero])
-  · have hDot : ∀ v : Fin 3 → K, v ⬝ᵥ v = v 0 * v 0 + v 1 * v 1 + v 2 * v 2 := fun v => by
+  · have hDotExpand : ∀ v : Fin 3 → K, v ⬝ᵥ v = v 0 * v 0 + v 1 * v 1 + v 2 * v 2 := fun v => by
       simp [dotProduct, Fin.sum_univ_three]
     have hxy' : x 0 * y 0 + x 1 * y 1 + x 2 * y 2 = 0 := by
       simpa [dotProduct, Fin.sum_univ_three] using hxy
-    rw [hDot] at hxx hYY
+    rw [hDotExpand] at hxx hyIso
     have hx' : crossProduct x (crossProduct x y) = 0 := by
       ext j
       fin_cases j <;>
@@ -61,9 +61,9 @@ private theorem eq_smul_of_isotropic_orthogonal {x y : Fin 3 → K} (hx : x ≠ 
       fin_cases j <;>
         simp only [cross_apply, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, cons_val_zero,
           cons_val_one, cons_val_two, head_cons, tail_cons, Pi.zero_apply]
-      · linear_combination x 0 * hYY - y 0 * hxy'
-      · linear_combination x 1 * hYY - y 1 * hxy'
-      · linear_combination x 2 * hYY - y 2 * hxy'
+      · linear_combination x 0 * hyIso - y 0 * hxy'
+      · linear_combination x 1 * hyIso - y 1 * hxy'
+      · linear_combination x 2 * hyIso - y 2 * hxy'
     obtain ⟨α, hα⟩ := eq_smul_of_cross_eq_zero hw hx'
     obtain ⟨β, hβ⟩ := eq_smul_of_cross_eq_zero hw hy'
     have hα0 : α ≠ 0 := by
@@ -78,7 +78,7 @@ end IsotropicNotInSpan
 
 open IsotropicNotInSpan in
 theorem isotropic_triple_not_coplanar : IsotropicNotInSpan := by
-  intro p _ hp u₁ secondVolume u₃ h₁ h₂ h₃ h12 h13 h23 a b h
+  intro p _ hp u₁ uMid u₃ h₁ h₂ h₃ h12 h13 h23 a b h
   have hu₁ : u₁ ≠ 0 := by
     rintro rfl
     exact h23 b (by simpa using h)
@@ -89,15 +89,15 @@ theorem isotropic_triple_not_coplanar : IsotropicNotInSpan := by
     rintro rfl
     exact h13 a (by simpa using h)
   have htwo : (2 : ZMod p) ≠ 0 := Ring.two_ne_zero (by rwa [ZMod.ringChar_zmod_n])
-  have hExp : u₃ ⬝ᵥ u₃ = 2 * a * b * (u₁ ⬝ᵥ secondVolume) := by
+  have hU3Dot : u₃ ⬝ᵥ u₃ = 2 * a * b * (u₁ ⬝ᵥ uMid) := by
     rw [h]
     simp only [add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul, h₁, h₂,
-      dotProduct_comm secondVolume u₁]
+      dotProduct_comm uMid u₁]
     ring
-  have hPairing : u₁ ⬝ᵥ secondVolume = 0 := by
-    rw [h₃] at hExp
-    simpa [htwo, ha, hb] using hExp.symm
-  obtain ⟨l, hl⟩ := eq_smul_of_isotropic_orthogonal hu₁ h₁ h₂ hPairing
+  have hOrth : u₁ ⬝ᵥ uMid = 0 := by
+    rw [h₃] at hU3Dot
+    simpa [htwo, ha, hb] using hU3Dot.symm
+  obtain ⟨l, hl⟩ := eq_smul_of_isotropic_orthogonal hu₁ h₁ h₂ hOrth
   exact h12 l hl
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

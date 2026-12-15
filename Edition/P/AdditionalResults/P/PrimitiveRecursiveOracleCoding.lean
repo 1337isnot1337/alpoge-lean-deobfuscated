@@ -68,13 +68,13 @@ theorem Good.exists_computable_counterexample_bound (h : Good P) (H : ∀ k t, �
         by_cases c : ∀ᶠ n in hyperfilter ℕ, u n / 2 ^ a % 2 = 1
         · exact c.mono fun n h => iff_of_true c h
         · exact (Ultrafilter.eventually_not.2 c).mono fun n h => iff_of_false c h
-    obtain ⟨n, n1, hFirstBound4, sampleDegrees⟩ := (e1.and (Nat.hyperfilter_le_atTop
+    obtain ⟨n, n1, hnLarge, hnSpec⟩ := (e1.and (Nat.hyperfilter_le_atTop
       ((eventually_gt_atTop e).and (eventually_ge_atTop (b (Nat.pair k e)))))).exists
-    exact he ((h _ _ _ n1).2 (hu n e hFirstBound4 sampleDegrees))
+    exact he ((h _ _ _ n1).2 (hu n e hnLarge hnSpec))
   refine ⟨fun k => Nat.find (ex k), Computable.find h3.computablePred ex, fun k t => ?_⟩
-  obtain ⟨e, e1, e2, e3⟩ := Nat.find_spec (ex k) (Nat.ofBits fun a : Fin (Nat.find (ex k)) => decide (t a))
+  obtain ⟨e, e1, e2, hBitsSpec⟩ := Nat.find_spec (ex k) (Nat.ofBits fun a : Fin (Nat.find (ex k)) => decide (t a))
     (Nat.ofBits_lt_two_pow _)
-  refine ⟨e, e1.le, fun c => e3 ((h _ _ _ fun a l => ?_).1 c)⟩
+  refine ⟨e, e1.le, fun c => hBitsSpec ((h _ _ _ fun a l => ?_).1 c)⟩
   have := Nat.testBit_ofBits_lt (fun a : Fin (Nat.find (ex k)) => decide (t a)) a (l.trans_le e2)
   rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_decide] at this
   exact this.symm

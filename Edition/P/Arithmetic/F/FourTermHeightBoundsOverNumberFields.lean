@@ -64,11 +64,11 @@ theorem logHeight_pair_bounds (hx : x ≠ 0) (hy : y ≠ 0) (g : product_le_sect
   have a3 := logHeight_add_le_finrank (2 * x / (x + 1) ^ 2) (-2)
   have hMulLeftLe := logHeight_add_le_finrank (2 * (2 * x / (x + 1) ^ 2)⁻¹) (-2)
   have hHeightMul := logHeight₁_mul_le 2 (2 * x / (x + 1) ^ 2)⁻¹
-  have hGrowth10 := logHeight₁_mul_le (2 * x) ((x + 1) ^ 2)⁻¹
+  have hLogMul := logHeight₁_mul_le (2 * x) ((x + 1) ^ 2)⁻¹
   have a7 := logHeight_add_le_finrank x 1
-  simp only [logHeight₁_pow, logHeight₁_one, logHeight₁_neg, logHeight₁_inv, Nat.cast_ofNat] at a1 a2 a3 hMulLeftLe hGrowth10 a7
+  simp only [logHeight₁_pow, logHeight₁_one, logHeight₁_neg, logHeight₁_inv, Nat.cast_ofNat] at a1 a2 a3 hMulLeftLe hLogMul a7
   rw [logHeight₁_inv] at hHeightMul
-  rw [← div_eq_mul_inv] at hGrowth10
+  rw [← div_eq_mul_inv] at hLogMul
   constructor <;> linarith [logHeight₁_mul_le 2 x]
 
 theorem logHeight_sum_bounded_of_degenerate (hx : x ≠ 0) (hy : y ≠ 0) (g : product_le_sections x y) (h : Lw (2 * x / (x + 1) ^ 2) = 0 ∨ x ^ 8 = 1 ∨ y ^ 8 = 1) :
@@ -110,78 +110,78 @@ theorem place_count_le_of_aux_bound {x y : F} (hx : x ≠ 0) (hy : y ≠ 0) (hG 
     have : v.valuation F 2 < 1 := lt_of_le_of_ne (v.valuation_le_one (K := F) 2) h
     rw [hk, ← exp_zero, exp_lt_exp] at this
     rw [hk, exp_le_exp]; omega).trans (logHeight_ofNat_le 2)
-  have hAAux5 : {v | v ∈ S ∨ v.valuation F 2 ≠ 1}.Finite := hS.union f2
+  have hFinite : {v | v ∈ S ∨ v.valuation F 2 ≠ 1}.Finite := hS.union f2
   rw [Nat.cast_one, one_mul] at c2
   obtain ⟨A, hA, c1⟩ : ∃ A : HeightOneSpectrum (𝓞 F) → Prop, (∀ v, A v ↔ (v ∈ S ∨ v.valuation F 2 ≠ 1)) ∧
       primeLogNormSum A ≤ _ := ⟨_, fun v => Iff.rfl, c1⟩
-  replace hAAux5 : {v | A v}.Finite := hAAux5.subset fun v hWitness => (hA v).1 hWitness
+  replace hFinite : {v | A v}.Finite := hFinite.subset fun v hWitness => (hA v).1 hWitness
   have hoff : ∀ v, ¬ A v → v ∉ S ∧ v.valuation F 2 = 1 := fun v hWitness => by
     rw [hA, not_or, not_not] at hWitness; exact hWitness
-  obtain ⟨Z, hDataZ⟩ : ∃ Z : HeightOneSpectrum (𝓞 F) → Prop,
+  obtain ⟨Z, hZ⟩ : ∃ Z : HeightOneSpectrum (𝓞 F) → Prop,
       ∀ v, Z v ↔ (¬ A v ∧ v.valuation F x < 1) := ⟨_, fun v => Iff.rfl⟩
   obtain ⟨Pl, hPl⟩ : ∃ Pl : HeightOneSpectrum (𝓞 F) → Prop,
       ∀ v, Pl v ↔ (¬ A v ∧ 1 < v.valuation F x) := ⟨_, fun v => Iff.rfl⟩
-  obtain ⟨IsBoundedData, hGZero2⟩ : ∃ IsBoundedData : HeightOneSpectrum (𝓞 F) → Prop,
-      ∀ v, IsBoundedData v ↔ (¬ A v ∧ v.valuation F (2 * x ^ 2 + 3 * x + 2) < 1) := ⟨_, fun v => Iff.rfl⟩
-  have hFamilyAux : ∀ v, Z v → v.valuation F x ≤ WithZero.exp (-((4 : ℕ) : ℤ)) := by
+  obtain ⟨zeroSet, hBoundedSet⟩ : ∃ zeroSet : HeightOneSpectrum (𝓞 F) → Prop,
+      ∀ v, zeroSet v ↔ (¬ A v ∧ v.valuation F (2 * x ^ 2 + 3 * x + 2) < 1) := ⟨_, fun v => Iff.rfl⟩
+  have hZVal : ∀ v, Z v → v.valuation F x ≤ WithZero.exp (-((4 : ℕ) : ℤ)) := by
     intro v hWitness
-    obtain ⟨hvAux7, hlt⟩ := (hDataZ v).1 hWitness
-    obtain ⟨hMem, h2⟩ := hoff v hvAux7
-    obtain ⟨m, hm, hxm, hPEq11⟩ := (curve_valuation_parity_and_order v x y hx hy hG h2 hg).1 hlt
+    obtain ⟨hPlaceLe3, hlt⟩ := (hZ v).1 hWitness
+    obtain ⟨hOff6, h2⟩ := hoff v hPlaceLe3
+    obtain ⟨m, hm, hxm, hValLe⟩ := (curve_valuation_parity_and_order v x y hx hy hG h2 hg).1 hlt
     have hm1 : m ≠ 1 := by
       rintro rfl
-      simp only [Nat.cast_one, mul_one] at hPEq11
-      exact hMulLe33 v hMem hPEq11
+      simp only [Nat.cast_one, mul_one] at hValLe
+      exact hMulLe33 v hOff6 hValLe
     rw [hxm, WithZero.exp_le_exp]
     omega
   have hPb : ∀ v, Pl v → v.valuation F x⁻¹ ≤ WithZero.exp (-((2 : ℕ) : ℤ)) := by
     intro v hWitness
-    obtain ⟨hvAux7, hlt⟩ := (hPl v).1 hWitness
-    obtain ⟨hMem, h2⟩ := hoff v hvAux7
+    obtain ⟨hPlaceLe3, hlt⟩ := (hPl v).1 hWitness
+    obtain ⟨hOff6, h2⟩ := hoff v hPlaceLe3
     obtain ⟨m, hm, hxm⟩ := (curve_valuation_parity_and_order v x y hx hy hG h2 hg).2.1 hlt
     rw [map_inv₀, hxm, ← WithZero.exp_neg, WithZero.exp_le_exp]
     omega
-  have hCoeffBound2 : ∀ v, IsBoundedData v → v.valuation F (2 * x ^ 2 + 3 * x + 2) ≤ WithZero.exp (-((2 : ℕ) : ℤ)) := by
+  have hBoundedVal : ∀ v, zeroSet v → v.valuation F (2 * x ^ 2 + 3 * x + 2) ≤ WithZero.exp (-((2 : ℕ) : ℤ)) := by
     intro v hWitness
-    obtain ⟨hvAux7, hlt⟩ := (hGZero2 v).1 hWitness
-    obtain ⟨hMem, h2⟩ := hoff v hvAux7
+    obtain ⟨hPlaceLe3, hlt⟩ := (hBoundedSet v).1 hWitness
+    obtain ⟨hOff6, h2⟩ := hoff v hPlaceLe3
     obtain ⟨m, hm, hgm⟩ := (curve_valuation_parity_and_order v x y hx hy hG h2 hg).2.2 hlt
     rw [hgm, WithZero.exp_le_exp]
     omega
-  have hCardAux8 := mul_count_le_log_height x 4 Z hx hFamilyAux
-  have hGenCond := mul_count_le_log_height x⁻¹ 2 Pl (inv_ne_zero hx) hPb
-  have hMonoEq := mul_count_le_log_height _ 2 IsBoundedData hg hCoeffBound2
-  rw [logHeight₁_inv] at hGenCond
+  have hZCount := mul_count_le_log_height x 4 Z hx hZVal
+  have hPlCount := mul_count_le_log_height x⁻¹ 2 Pl (inv_ne_zero hx) hPb
+  have hBoundedCount := mul_count_le_log_height _ 2 zeroSet hg hBoundedVal
+  rw [logHeight₁_inv] at hPlCount
   have hxf := finite_nonunit_valuations2 x hx
-  have hPower : {v | Z v}.Finite := hxf.subset fun v hWitness => ne_of_lt ((hDataZ v).1 hWitness).2
+  have hZFinite : {v | Z v}.Finite := hxf.subset fun v hWitness => ne_of_lt ((hZ v).1 hWitness).2
   have hPf : {v | Pl v}.Finite := hxf.subset fun v hWitness => ne_of_gt ((hPl v).1 hWitness).2
-  have hGf : {v | IsBoundedData v}.Finite :=
-    (finite_nonunit_valuations2 _ hg).subset fun v hWitness => ne_of_lt ((hGZero2 v).1 hWitness).2
-  have hFinPlG : {v | Pl v ∨ IsBoundedData v}.Finite := (hPf.union hGf).subset fun v hWitness => hWitness
-  have hFinZPlG : {v | Z v ∨ (Pl v ∨ IsBoundedData v)}.Finite := (hPower.union hFinPlG).subset fun v hWitness => hWitness
-  have hFinAll : {v | A v ∨ (Z v ∨ (Pl v ∨ IsBoundedData v))}.Finite := (hAAux5.union hFinZPlG).subset fun v hWitness => hWitness
+  have hGf : {v | zeroSet v}.Finite :=
+    (finite_nonunit_valuations2 _ hg).subset fun v hWitness => ne_of_lt ((hBoundedSet v).1 hWitness).2
+  have hPlFinite : {v | Pl v ∨ zeroSet v}.Finite := (hPf.union hGf).subset fun v hWitness => hWitness
+  have hZPlFinite : {v | Z v ∨ (Pl v ∨ zeroSet v)}.Finite := (hZFinite.union hPlFinite).subset fun v hWitness => hWitness
+  have hAllFinite : {v | A v ∨ (Z v ∨ (Pl v ∨ zeroSet v))}.Finite := (hFinite.union hZPlFinite).subset fun v hWitness => hWitness
   have hcov : ∀ v, (1 < v.valuation F x ∨ v.valuation F (x * (2 * x ^ 2 + 3 * x + 2)) < 1) →
-      A v ∨ (Z v ∨ (Pl v ∨ IsBoundedData v)) := by
+      A v ∨ (Z v ∨ (Pl v ∨ zeroSet v)) := by
     intro v hWitness
-    by_cases hvAux7 : A v
-    · exact Or.inl hvAux7
+    by_cases hPlaceLe3 : A v
+    · exact Or.inl hPlaceLe3
     right
     rcases hWitness with h | h
-    · exact Or.inr (Or.inl ((hPl v).2 ⟨hvAux7, h⟩))
+    · exact Or.inr (Or.inl ((hPl v).2 ⟨hPlaceLe3, h⟩))
     · rw [Valuation.map_mul] at h
       by_cases hx1 : v.valuation F x < 1
-      · exact Or.inl ((hDataZ v).2 ⟨hvAux7, hx1⟩)
-      · refine Or.inr (Or.inr ((hGZero2 v).2 ⟨hvAux7, ?_⟩))
+      · exact Or.inl ((hZ v).2 ⟨hPlaceLe3, hx1⟩)
+      · refine Or.inr (Or.inr ((hBoundedSet v).2 ⟨hPlaceLe3, ?_⟩))
         by_contra hg1
         push Not at hx1 hg1
         have : (1 : WithZero (Multiplicative ℤ)) ≤ _ :=
           (one_mul (1 : WithZero (Multiplicative ℤ))).symm.le.trans (mul_le_mul' hx1 hg1)
         exact absurd h (not_lt.2 this)
-  have h1 := count_mono_of_finite2 _ _ hFinAll hcov
-  have h2 := count_union_le2 A _ hAAux5 hFinZPlG
-  have h3 := count_union_le2 Z _ hPower hFinPlG
-  have h4 := count_union_le2 Pl IsBoundedData hPf hGf
-  push_cast at hCardAux8 hGenCond hMonoEq
+  have h1 := count_mono_of_finite2 _ _ hAllFinite hcov
+  have h2 := count_union_le2 A _ hFinite hZPlFinite
+  have h3 := count_union_le2 Z _ hZFinite hPlFinite
+  have h4 := count_union_le2 Pl zeroSet hPf hGf
+  push_cast at hZCount hPlCount hBoundedCount
   linarith
 
 theorem logHeight_le_of_avoiding_eighth_power {A : ℕ → ℕ → ℕ → ℕ → ℕ} (hA : LinearDiscriminantPolynomialBound A) {s : Fin 4 → F} (i : Fin 4) (s0 : ∀ j, s j ≠ 0)
@@ -190,12 +190,12 @@ theorem logHeight_le_of_avoiding_eighth_power {A : ℕ → ℕ → ℕ → ℕ �
     logHeight s ≤ 512 * primeLogNormSum (· ∈ S) +
       (finrank ℚ F * (84 ^ 2 * A 3 3 (finrank ℚ F) 8 + 84 ^ 3) : ℕ) * (1 + Real.log |(discr F : ℝ)|) := by
   have d0 : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 finrank_pos
-  have hNonneg2 : 0 ≤ Real.log |(discr F : ℝ)| := by rw [Real.log_abs]; exact Real.log_intCast_nonneg _
+  have hLogDiscNonneg : 0 ≤ Real.log |(discr F : ℝ)| := by rw [Real.log_abs]; exact Real.log_intCast_nonneg _
   have c0 : 0 ≤ primeLogNormSum (· ∈ S) := finsum_nonneg fun _ => finsum_nonneg fun _ => Real.log_natCast_nonneg _
   have p1 : 0 ≤ finrank ℚ F * (A 3 3 (finrank ℚ F) 8 * (1 + Real.log |(discr F : ℝ)|)) := by positivity
-  have p2 := mul_nonneg d0.le hNonneg2
+  have p2 := mul_nonneg d0.le hLogDiscNonneg
   push_cast
-  obtain ⟨σ, X, Y, l, hX, hYNonneg, hl, hG, hs⟩ := exists_exceptional_parametrization _ _ (fun j => (map_ne_zero _).2 (s0 j)) hY
+  obtain ⟨σ, X, Y, l, hX, hYSpec, hl, hG, hs⟩ := exists_exceptional_parametrization _ _ (fun j => (map_ne_zero _).2 (s0 j)) hY
   by_cases e : Lw (2 * X / (X + 1) ^ 2) = 0 ∨ X ^ 8 = 1 ∨ Y ^ 8 = 1
   · have := finiteDimensional_adjoin_pair (Algebra.IsIntegral.isIntegral (R := F) X) (Algebra.IsIntegral.isIntegral Y)
     have := NumberField.of_module_finite F F⟮X, Y⟯
@@ -203,7 +203,7 @@ theorem logHeight_le_of_avoiding_eighth_power {A : ℕ → ℕ → ℕ → ℕ �
     generalize F⟮X, Y⟯ = M at *
     lift X to M using m.1
     lift Y to M using m.2
-    have b := logHeight_sum_bounded_of_degenerate (x := X) (y := Y) (by simpa using hX) (by simpa using hYNonneg) (Subtype.ext hG)
+    have b := logHeight_sum_bounded_of_degenerate (x := X) (y := Y) (by simpa using hX) (by simpa using hYSpec) (Subtype.ext hG)
       (e.imp Subtype.ext (Or.imp Subtype.ext Subtype.ext))
     have r : ∀ j, logHeight₁ (((s (σ 0))⁻¹ • s ∘ σ) j) ≤ 296 * finrank ℚ F := fun j => by
       have o : ∀ j, ((exceptionalTuple X Y j : M) : AlgebraicClosure F) = exceptionalTuple (X : AlgebraicClosure F) Y j := fun j => by
@@ -221,10 +221,10 @@ theorem logHeight_le_of_avoiding_eighth_power {A : ℕ → ℕ → ℕ → ℕ �
     linarith [r 0, r 1, r 2, r 3]
   rw [not_or, not_or] at e
   have hF := fun j => (⟨s (σ j), hs j⟩ : l * exceptionalTuple X Y j ∈ Set.range (algebraMap F (AlgebraicClosure F)))
-  obtain ⟨hx, hy⟩ := parameters_descend_or_eighth_roots _ X Y l hX hYNonneg hl hG hF ((parameter_in_range_or_lw_zero _ X Y l hX hYNonneg hl hG hF).resolve_right e.1)
+  obtain ⟨hx, hy⟩ := parameters_descend_or_eighth_roots _ X Y l hX hYSpec hl hG hF ((parameter_in_range_or_lw_zero _ X Y l hX hYSpec hl hG hF).resolve_right e.1)
   obtain ⟨x, rfl⟩ := hx.resolve_right e.2.1
   obtain ⟨y, rfl⟩ := hy.resolve_right e.2.2
-  obtain ⟨π, c, x, y, hπ, hc, hx, hy, g, e'⟩ := descend_and_reindex_tuple _ s σ x y l (ne_zero_of_map hX) (ne_zero_of_map hYNonneg) hl
+  obtain ⟨π, c, x, y, hπ, hc, hx, hy, g, e'⟩ := descend_and_reindex_tuple _ s σ x y l (ne_zero_of_map hX) (ne_zero_of_map hYSpec) hl
     hG hs i
   have t := logHeight_le_sum_coords (exceptionalTuple x y)
   rw [← logHeight_smul_eq_logHeight _ hc, show c • exceptionalTuple x y = s ∘ π from funext fun j => (e' j).symm,
@@ -255,9 +255,9 @@ theorem logHeight_le_ack_of_local_conditions {s : Fin 4 → F} (p : Nondegenerat
     by_contra fun z => ((h v z k h1).2 j).elim h2.ne h3.not_ge
   have hMulLe33 : ∀ v ∉ S, v.valuation F (s i) ≠ exp (-8 : ℤ) * Finset.univ.sup fun j => v.valuation F (s j) :=
     fun v hWitness e => by
-      obtain ⟨k, -, hRewrite7⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun j => v.valuation F (s j)
-      refine (h v hWitness k fun j => (Finset.le_sup (Finset.mem_univ j)).trans_eq hRewrite7).1 ?_
-      rwa [map_div₀, div_eq_iff ((Valuation.ne_zero_iff _).2 (p.2.1 k)), ← hRewrite7]
+      obtain ⟨k, -, hSupEq⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun j => v.valuation F (s j)
+      refine (h v hWitness k fun j => (Finset.le_sup (Finset.mem_univ j)).trans_eq hSupEq).1 ?_
+      rwa [map_div₀, div_eq_iff ((Valuation.ne_zero_iff _).2 (p.2.1 k)), ← hSupEq]
   refine (height_bound_number_field F s p).elim (fun y => (logHeight_le_of_avoiding_eighth_power hS (linear_discriminant_bound_of_corollary (linear_disc_poly_bound_of_abc explicit_height_conductor_bound)) i p.2.1 y hMulLe33).trans
     (add_le_add (mul_le_mul_of_nonneg_right (Nat.ofNat_le_cast.2 ((show 512 ≤ 8 ^ 8 by norm_num).trans
       ((add_mul_pow_le_ack_add_seven 6 le_rfl le_rfl).2.2.trans (ack_mono_right 13 (by norm_num)))))

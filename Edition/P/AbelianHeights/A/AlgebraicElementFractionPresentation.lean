@@ -46,11 +46,11 @@ private def adjoinWithDenominators (hinj : Function.Injective (algebraMap A L)) 
     have hy0 : algebraMap A L q * x ≠ 0 := mul_ne_zero hq' hx0
     have halg : IsAlgebraic A (algebraMap A L q * x) :=
       Algebra.isAlgebraic_adjoin_singleton_iff.mpr hw _ hx
-    obtain ⟨t, ht, r, hr, hDenom2⟩ :=
+    obtain ⟨t, ht, r, hr, hAdjoinMul⟩ :=
       halg.exists_nonzero_eq_adjoin_mul (mem_nonZeroDivisors_of_ne_zero hy0)
     refine ⟨r, hr, ?_⟩
     have heq : algebraMap A L r * x⁻¹ = algebraMap A L q * t := by
-      rw [← hDenom2]
+      rw [← hAdjoinMul]
       field_simp
     rw [heq]
     exact Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ q)
@@ -86,21 +86,21 @@ private theorem leadingCoeff_pow_mul_dvd {g : A[X]} {w : L} (hpos : 0 < g.natDeg
     rintro rfl
     simp at hpos
   have hLeadG : g.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hg0
-  have hLeadF : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hfZero3
+  have hLeadNeZero : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hfZero3
   set e := m - g.natDegree
   have hp0 : C g.leadingCoeff * f ≠ 0 := mul_ne_zero (C_ne_zero.mpr hLeadG) hfZero3
   have hm0 : C f.leadingCoeff * X ^ e ≠ 0 :=
-    mul_ne_zero (C_ne_zero.mpr hLeadF) (pow_ne_zero _ X_ne_zero)
-  have hqPos2 : C f.leadingCoeff * X ^ e * g ≠ 0 := mul_ne_zero hm0 hg0
+    mul_ne_zero (C_ne_zero.mpr hLeadNeZero) (pow_ne_zero _ X_ne_zero)
+  have hProdNeZero : C f.leadingCoeff * X ^ e * g ≠ 0 := mul_ne_zero hm0 hg0
   have hpd : (C g.leadingCoeff * f).natDegree = m := by
     rw [natDegree_C_mul hLeadG, hd]
-  have hqBound : (C f.leadingCoeff * X ^ e * g).natDegree = m := by
-    rw [natDegree_mul hm0 hg0, natDegree_C_mul_X_pow _ _ hLeadF]
+  have hNatDegEq : (C f.leadingCoeff * X ^ e * g).natDegree = m := by
+    rw [natDegree_mul hm0 hg0, natDegree_C_mul_X_pow _ _ hLeadNeZero]
     omega
-  have hdeg : (C g.leadingCoeff * f - C f.leadingCoeff * X ^ e * g).degree <
+  have hDegLt : (C g.leadingCoeff * f - C f.leadingCoeff * X ^ e * g).degree <
       (C g.leadingCoeff * f).degree := by
     apply degree_sub_lt_left
-    · rw [degree_eq_natDegree hp0, degree_eq_natDegree hqPos2, hpd, hqBound]
+    · rw [degree_eq_natDegree hp0, degree_eq_natDegree hProdNeZero, hpd, hNatDegEq]
     · exact hp0
     · simp only [leadingCoeff_mul, leadingCoeff_C, leadingCoeff_X_pow]
       ring
@@ -109,7 +109,7 @@ private theorem leadingCoeff_pow_mul_dvd {g : A[X]} {w : L} (hpos : 0 < g.natDeg
     · rw [h0, natDegree_zero]
       omega
     · rw [← hpd]
-      exact natDegree_lt_natDegree h0 hdeg
+      exact natDegree_lt_natDegree h0 hDegLt
   have hw' : aeval w (C g.leadingCoeff * f - C f.leadingCoeff * X ^ e * g) = 0 := by
     simp [hf, hgRoot2]
   obtain ⟨n, Q, hQ⟩ := ih _ hlt' _ hw' rfl
@@ -134,20 +134,20 @@ theorem adjoin_root_presentation : AlgebraicGeneratorPolynomialData := by
     obtain ⟨c, rfl⟩ := natDegree_eq_zero.mp h0
     rw [aeval_C, map_eq_zero_iff _ hinj] at hgRoot2
     exact hg0 (by rw [hgRoot2, C_0])
-  have hDerivative : derivative g ≠ 0 := by
+  have hDerivNeZero : derivative g ≠ 0 := by
     intro h0
     exact hpos.ne' (derivative_eq_zero.mp h0)
   have hDerivEvalNe : aeval w (derivative g) ≠ 0 := fun h0 =>
-    hDerivative (hBelowFind _ h0 (natDegree_derivative_lt hpos.ne'))
-  have hCoeffMem18 : aeval w (derivative g) ∈ adjoinWithDenominators hinj w hw :=
+    hDerivNeZero (hBelowFind _ h0 (natDegree_derivative_lt hpos.ne'))
+  have hDerivMem : aeval w (derivative g) ∈ adjoinWithDenominators hinj w hw :=
     mem_fractionSubfield_iff.mpr ⟨1, one_ne_zero, derivative g, by simp⟩
-  obtain ⟨q', hq', h₀, hh₀⟩ := mem_fractionSubfield_iff.mp (Subfield.inv_mem _ hCoeffMem18)
-  have hEvalZero : aeval w (C q' - h₀ * derivative g) = 0 := by
+  obtain ⟨q', hq', h₀, hh₀⟩ := mem_fractionSubfield_iff.mp (Subfield.inv_mem _ hDerivMem)
+  have hAevalZero : aeval w (C q' - h₀ * derivative g) = 0 := by
     rw [map_sub, map_mul, aeval_C, ← hh₀, mul_assoc, inv_mul_cancel₀ hDerivEvalNe, mul_one, sub_self]
-  obtain ⟨n, Q, hQ⟩ := leadingCoeff_pow_mul_dvd hpos hBelowFind hgRoot2 _ hEvalZero
-  have hzAux6 : ∀ i, ∃ q : A, q ≠ 0 ∧ ∃ p : A[X], algebraMap A L q * z i = aeval w p := fun i =>
+  obtain ⟨n, Q, hQ⟩ := leadingCoeff_pow_mul_dvd hpos hBelowFind hgRoot2 _ hAevalZero
+  have hDenomExists : ∀ i, ∃ q : A, q ≠ 0 ∧ ∃ p : A[X], algebraMap A L q * z i = aeval w p := fun i =>
     mem_fractionSubfield_iff.mp (closure_le_fractionSubfield hinj w hw (hz i))
-  choose q hq p hp using hzAux6
+  choose q hq p hp using hDenomExists
   refine ⟨g, hpos, hgRoot2, hBelowFind, ∏ i, q i,
     fun i => C (∏ j ∈ Finset.univ.erase i, q j) * p i,
     Finset.prod_ne_zero_iff.mpr fun i _ => hq i, fun i => ?_,

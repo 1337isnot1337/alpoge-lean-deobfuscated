@@ -70,7 +70,7 @@ theorem exists_germ_fraction_of_mem_local_ring {U : 𝒳.Opens} (hU : IsAffineOp
 
 theorem exists_mul_mem_span_derivation_range (hC : WeightedCopyFamily.BoundedLinearSystemSolution) {O B : Type} [CommRing O] [CommRing B] [Algebra O B] [Nontrivial B]
     (t : 𝒳 ⟶ Spec (.of O)) (j : Spec (.of B) ⟶ 𝒳) [IsOpenImmersion j] (δ : Derivation O B B)
-    (hjAux : j ≫ t = spec (algebraMap O B)) (hδ : δ ≠ 0) (hD : IsDualising2 δ) (hN : IsNodal2 δ) :
+    (hFactorSpec7 : j ≫ t = spec (algebraMap O B)) (hδ : δ ≠ 0) (hD : IsDualising2 δ) (hN : IsNodal2 δ) :
     ∃ θ, IsNodalChart2 t j.opensRange θ ∧ ∀ (q : PrimeSpectrum B) (a : O), constants2 t a ∈ Submodule.span
       (localRing2 (j q)) {c | ∃ f ∈ regularFunctions j.opensRange, D (Base t) _ f = c • θ} →
         ∃ s ∉ q.asIdeal, s * algebraMap O B a ∈ Ideal.span (Set.range δ) := by
@@ -89,7 +89,7 @@ theorem exists_mul_mem_span_derivation_range (hC : WeightedCopyFamily.BoundedLin
     rw [Scheme.Hom.appIso_hom', Scheme.Hom.appLE_comp_appLE_assoc]
     generalize_proofs hle
     revert hle
-    rw [hjAux]
+    rw [hFactorSpec7]
     intro hle
     rw [show (spec (algebraMap O B)).appLE ⊤ ⊤ hle = (spec (algebraMap O B)).app ⊤ from
       Scheme.Hom.appLE_eq_app _]
@@ -131,17 +131,17 @@ theorem exists_mul_mem_span_derivation_range (hC : WeightedCopyFamily.BoundedLin
         change D (Base t) K (germ (x * y)) = germ x • D (Base t) K (germ y) +
           germ y • D (Base t) K (germ x)
         rw [map_mul, Derivation.leibniz] }
-  have hUpper2 := fun g => hC _ _ δ' hD' M d u g
+  have hCApplied := fun g => hC _ _ δ' hD' M d u g
   have hU : IsAffineOpen (j ''ᵁ ⊤) := by
     rw [Scheme.Hom.image_top_eq_opensRange]
     exact isAffineOpen_opensRange j
   obtain ⟨θ, hθ⟩ : ∃ θ : M, ∀ g, D (Base t) K (germ g) = germ (δ' g) • θ := by
     refine ⟨(germ (δ' u))⁻¹ • D (Base t) K (germ u), fun g => ?_⟩
-    have h1 := hUpper2 g
+    have h1 := hCApplied g
     change germ (δ' u) • D (Base t) K (germ g) = germ (δ' g) • D (Base t) K (germ u) at h1
     have h0 : germ (δ' u) ≠ 0 := fun h => hu (hinj (by rw [h, map_zero]))
     rw [smul_smul, mul_comm, ← smul_smul, ← h1, smul_smul, inv_mul_cancel₀ h0, one_smul]
-  have hPos14 : θ ≠ 0 := fun h =>
+  have hThetaNeZero : θ ≠ 0 := fun h =>
     hu (relative_derivation_zero_on_affine_chart t hUV hg hU (isAffineOpen_top _) (fun a => (hθ a).trans (by rw [h, smul_zero])) δ' u)
   refine ⟨θ, ⟨⊤, hUV, hg, hU, isAffineOpen_top _, δ', hD', hN', hθ⟩, fun q a ha => ?_⟩
   let ι : B →+* K := germ.comp f.symm.toRingHom
@@ -154,7 +154,7 @@ theorem exists_mul_mem_span_derivation_range (hC : WeightedCopyFamily.BoundedLin
       obtain ⟨_, ⟨_, b, rfl⟩, hb⟩ := hc
       refine ⟨1, one, δ (f b), Ideal.subset_span ⟨_, rfl⟩, ?_⟩
       rw [map_one, one_mul]
-      exact smul_left_injective K hPos14 (hb.symm.trans (hθ b))
+      exact smul_left_injective K hThetaNeZero (hb.symm.trans (hθ b))
     | zero => exact ⟨1, one, 0, zero_mem _, by simp⟩
     | add c c' _ _ h h' =>
       obtain ⟨s, hs, b, hb, h⟩ := h

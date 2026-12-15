@@ -91,12 +91,11 @@ lemma one_le_localRatio (hd : 3 ≤ d) (hα : Function.Injective α) (w : Finite
   rw [hi]
   exact (one_le_div (omitDiam_pos hd hα w i)).mpr (omitDiam_le_pairDiam hd w i)
 
-lemma pairDiam_eq_one_of_not_mem_badLocus (hd : 3 ≤ d) {w : FinitePlace E} (hw : w ∉ nonunitDifferencePlaces α) :
-    localDiameter α w = 1 := by
-  have hPair2 : (⟨0, by omega⟩ : Fin d) ≠ ⟨1, by omega⟩ := by simp [Fin.ext_iff]
+lemma pairDiam_eq_one_of_not_mem_badLocus (hd : 3 ≤ d) {w : FinitePlace E} (hw : w ∉ nonunitDifferencePlaces α) : localDiameter α w = 1 := by
+  have hZeroNeOneFin : (⟨0, by omega⟩ : Fin d) ≠ ⟨1, by omega⟩ := by simp [Fin.ext_iff]
   have : Nonempty (Fin d × Fin d) := ⟨(⟨0, by omega⟩, ⟨0, by omega⟩)⟩
   refine le_antisymm (ciSup_le fun p => place_sub_le_one_of_not_mem_badLocus hw _ _) ?_
-  exact (place_sub_eq_one_of_not_mem_badLocus hw hPair2).symm.le.trans (abs_sub_le_local_diameter α w _ _)
+  exact (place_sub_eq_one_of_not_mem_badLocus hw hZeroNeOneFin).symm.le.trans (abs_sub_le_local_diameter α w _ _)
 
 lemma omitDiam_eq_one_of_not_mem_badLocus (hd : 3 ≤ d) {w : FinitePlace E} (hw : w ∉ nonunitDifferencePlaces α) (i : Fin d) :
     combined_hypotheses α w i = 1 := by
@@ -130,7 +129,7 @@ lemma finsum_log_pairDiam_div_le_diffHeight (hd : 3 ≤ d) (hα : Function.Injec
   rw [finprod_div_distrib hM hY, NumberField.mulHeight_eq hx]
   have hpf := NumberField.prod_abs_eq_one hy0
   have hB' : 0 ≤ ∏ᶠ w : FinitePlace E, w (α a - α b) := finprod_nonneg fun w => (hwy w).le
-  have hBPrimeNonneg : (∏ᶠ w : FinitePlace E, w (α a - α b)) ≠ 0 := by
+  have hFinprodNeZero : (∏ᶠ w : FinitePlace E, w (α a - α b)) ≠ 0 := by
     intro h; rw [h, mul_zero] at hpf; exact zero_ne_one hpf
   have hB : 0 ≤ ∏ᶠ w : FinitePlace E, localDiameter α w :=
     finprod_nonneg fun w => (pairDiam_pos hd hα w).le
@@ -143,7 +142,7 @@ lemma finsum_log_pairDiam_div_le_diffHeight (hd : 3 ≤ d) (hα : Function.Injec
   calc (∏ᶠ w : FinitePlace E, localDiameter α w) / ∏ᶠ w : FinitePlace E, w (α a - α b)
       = (∏ v : InfinitePlace E, v (α a - α b) ^ v.mult) *
           ∏ᶠ w : FinitePlace E, localDiameter α w := by
-        rw [div_eq_iff hBPrimeNonneg]
+        rw [div_eq_iff hFinprodNeZero]
         linear_combination (-(∏ᶠ w : FinitePlace E, localDiameter α w)) * hpf
     _ ≤ _ := mul_le_mul_of_nonneg_right hA hB
 
@@ -167,7 +166,7 @@ lemma mul_local_pair_score_le_mul_diff_height (hd : 3 ≤ d) (hα : Function.Inj
   have h1 : ∑ p ∈ S, ∑ᶠ w, g w p ≤ ∑ p ∈ S, diffHeight2 α :=
     Finset.sum_le_sum fun p hp => finsum_log_pairDiam_div_le_diffHeight hd hα (Finset.mem_offDiag.mp hp).2.2
   rw [← finsum_sum_comm S (fun w p => g w p) hgs, Finset.sum_const, nsmul_eq_mul] at h1
-  have hCardS : (S.card : ℝ) = d * ((d : ℝ) - 1) := by
+  have hCardSEq : (S.card : ℝ) = d * ((d : ℝ) - 1) := by
     rw [hS, Finset.offDiag_card, Finset.card_univ, Fintype.card_fin,
       Nat.cast_sub (Nat.le_mul_self _), Nat.cast_mul]
     ring
@@ -186,8 +185,8 @@ lemma mul_local_pair_score_le_mul_diff_height (hd : 3 ≤ d) (hα : Function.Inj
       ring
     have hle : ∀ p ∈ T, Real.log (placeSeparationRatio α w) ≤ g w p := by
       intro p hp
-      obtain ⟨hp1, hp2, hTwelve3⟩ := Finset.mem_offDiag.mp hp
-      have hy := FinitePlace.pos_iff (w := w).mpr (sub_ne_zero.mpr (hα.ne hTwelve3))
+      obtain ⟨hp1, hp2, hpNe⟩ := Finset.mem_offDiag.mp hp
+      have hy := FinitePlace.pos_iff (w := w).mpr (sub_ne_zero.mpr (hα.ne hpNe))
       rw [hi]
       refine Real.log_le_log (div_pos (pairDiam_pos hd hα w) (omitDiam_pos hd hα w i)) ?_
       exact div_le_div_of_nonneg_left (pairDiam_pos hd hα w).le hy
@@ -212,16 +211,16 @@ lemma mul_local_pair_score_le_mul_diff_height (hd : 3 ≤ d) (hα : Function.Inj
     exact (Function.mem_support.mp hw) (Finset.sum_eq_zero fun p _ => hg0 w h p)
   have h3 := finsum_le_finsum hL hR h2
   rw [← mul_finsum] at h3
-  have hBasicBound : (0 : ℝ) < (d : ℝ) - 1 := by
+  have hdSubOnePos : (0 : ℝ) < (d : ℝ) - 1 := by
     have : (3 : ℝ) ≤ d := by exact_mod_cast hd
     linarith
   have h4 : ((d : ℝ) - 1) * ((d - 2 : ℝ) * localPairScore α) ≤
       ((d : ℝ) - 1) * (d * diffHeight2 α) := by
     have := h3.trans h1
-    rw [hCardS] at this
+    rw [hCardSEq] at this
     unfold localPairScore
     linarith
-  exact le_of_mul_le_mul_left h4 hBasicBound
+  exact le_of_mul_le_mul_left h4 hdSubOnePos
 
 end pair_score_bounds
 

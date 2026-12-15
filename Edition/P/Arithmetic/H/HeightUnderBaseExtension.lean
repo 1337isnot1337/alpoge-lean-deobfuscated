@@ -68,44 +68,44 @@ private lemma mul_height_algebra_map3 {ι : Type} [Finite ι] (x : ι → k) :
   choose y hy using hb
   set y' : ι → 𝓞 F := fun i => algebraMap (𝓞 k) (𝓞 F) (y i) with hy'
   have hcoe : ∀ i, ((y' i : 𝓞 F) : F) = algebraMap k F (y i : k) := fun _ => rfl
-  have hbAux3 : ((b : 𝓞 k) : k) ≠ 0 := by
+  have hbNe : ((b : 𝓞 k) : k) ≠ 0 := by
     exact_mod_cast nonZeroDivisors.coe_ne_zero b
-  have hbF : algebraMap k F ((b : 𝓞 k) : k) ≠ 0 := (map_ne_zero _).mpr hbAux3
+  have hbF : algebraMap k F ((b : 𝓞 k) : k) ≠ 0 := (map_ne_zero _).mpr hbNe
   have hyk : (fun i => (y i : k)) = ((b : 𝓞 k) : k) • x := by
     ext i
     rw [Pi.smul_apply, smul_eq_mul, ← Algebra.smul_def' (A := k) ((b : 𝓞 k)) (x i)]
     exact hy i
-  have point_count_hypotheses_is_formula : (fun i => ((y' i : 𝓞 F) : F)) =
+  have hyScale : (fun i => ((y' i : 𝓞 F) : F)) =
       algebraMap k F ((b : 𝓞 k) : k) • (fun i => algebraMap k F (x i)) := by
     ext i
     rw [hcoe, congrFun hyk i]
     simp
   have hk : Height.mulHeight x = Height.mulHeight (fun i => (y i : k)) := by
-    rw [hyk, Height.mulHeight_smul_eq_mulHeight _ hbAux3]
+    rw [hyk, Height.mulHeight_smul_eq_mulHeight _ hbNe]
   have hF : Height.mulHeight (fun i => algebraMap k F (x i)) =
       Height.mulHeight (fun i => (y' i : F)) := by
-    rw [point_count_hypotheses_is_formula, Height.mulHeight_smul_eq_mulHeight _ hbF]
+    rw [hyScale, Height.mulHeight_smul_eq_mulHeight _ hbF]
   have hYNe3 : (fun i => (y i : k)) ≠ 0 := by
     rw [hyk]
-    exact smul_ne_zero hbAux3 hx
+    exact smul_ne_zero hbNe hx
   have hYPrimeNe : (fun i => (y' i : F)) ≠ 0 := by
-    rw [point_count_hypotheses_is_formula]
+    rw [hyScale]
     refine smul_ne_zero hbF fun h => hx ?_
     ext i
     simpa using congrFun h i
-  have hSpan : Ideal.span (Set.range y') =
+  have hSpanMap : Ideal.span (Set.range y') =
       (Ideal.span (Set.range y)).map (algebraMap (𝓞 k) (𝓞 F)) := by
     rw [Ideal.map_span, ← Set.range_comp]
     rfl
   have hnorm : (Ideal.span (Set.range y')).absNorm =
       (Ideal.span (Set.range y)).absNorm ^ Module.finrank k F := by
-    rw [hSpan, Ideal.absNorm_algebraMap, IsFractionRing.finrank_eq (𝓞 k) k (𝓞 F) F]
-  have hProdBound : ∏ w : InfinitePlace F, (⨆ i, w (y' i)) ^ w.mult =
+    rw [hSpanMap, Ideal.absNorm_algebraMap, IsFractionRing.finrank_eq (𝓞 k) k (𝓞 F) F]
+  have hProdSup : ∏ w : InfinitePlace F, (⨆ i, w (y' i)) ^ w.mult =
       (∏ v : InfinitePlace k, (⨆ i, v (y i)) ^ v.mult) ^ Module.finrank k F := by
     rw [← prod_comap_pow_mult_eq_pow_finrank (fun v : InfinitePlace k => ⨆ i, v (y i))]
     simp_rw [hcoe, InfinitePlace.comap_apply]
-  have hRewrite7 := mul_height_mul_abs_norm_eq_prod y hYNe3
-  have hDecomp8 := mul_height_mul_abs_norm_eq_prod y' hYPrimeNe
+  have hMulHeightY := mul_height_mul_abs_norm_eq_prod y hYNe3
+  have hMulHeightYPrime := mul_height_mul_abs_norm_eq_prod y' hYPrimeNe
   have hN : ((Ideal.span (Set.range y)).absNorm : ℝ) ≠ 0 := by
     rw [Nat.cast_ne_zero, Ne, Ideal.absNorm_eq_zero_iff, Ideal.span_eq_bot]
     intro h
@@ -113,8 +113,8 @@ private lemma mul_height_algebra_map3 {ι : Type} [Finite ι] (x : ι → k) :
     ext i
     simp [h (y i) (Set.mem_range_self i)]
   rw [hF, hk]
-  rw [hProdBound, ← hRewrite7, hnorm, Nat.cast_pow, mul_pow] at hDecomp8
-  exact mul_right_cancel₀ (pow_ne_zero _ hN) hDecomp8
+  rw [hProdSup, ← hMulHeightY, hnorm, Nat.cast_pow, mul_pow] at hMulHeightYPrime
+  exact mul_right_cancel₀ (pow_ne_zero _ hN) hMulHeightYPrime
 
 theorem log_height_algebra_map {ι : Type} [Finite ι] (x : ι → k) :
     Height.logHeight (fun i => algebraMap k F (x i)) = Module.finrank k F * Height.logHeight x := by

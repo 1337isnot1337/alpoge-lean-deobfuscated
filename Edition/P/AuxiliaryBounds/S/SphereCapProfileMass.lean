@@ -1,0 +1,125 @@
+/- Reading edition
+Expresses the profile mass of signed-divisor data as an activity factor times a sum of
+terms. Bounds the squared norm of a top block by 3T and its pairing from below.
+-/
+
+module
+public import P.AuxiliaryBounds.S.SphereCapSetupData
+public import P.ZeroEstimates.S.ScaledReductionPairingAndDegreeBounds
+public import P.AuxiliaryBounds.I.IndependentShiftedResiduesAndDigits
+public import P.AuxiliaryBounds.G.GaloisIntegerLiftBasics
+
+namespace AuxiliaryTheory.AuxiliaryBounds
+end AuxiliaryTheory.AuxiliaryBounds
+open AuxiliaryTheory.AuxiliaryBounds
+
+@[expose] public section
+
+noncomputable section
+
+open MeasureTheory
+open scoped NNReal BigOperators NumberField
+
+namespace ZeroEstimates.Field.Quantitative2.LowerBound.CapSetup
+
+open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone LocalModels ZeroEstimates.Field ZeroEstimates.Field.Quantitative2
+
+variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
+
+namespace Data2
+
+variable {w : Setup2 L} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {c : ℕ} {σ₀ : Type} [Fintype σ₀] [DecidableEq σ₀]
+  {Nodes Grid : Type} [Fintype Nodes] [DecidableEq Nodes] [Fintype Grid] [DecidableEq Grid] {N : ℕ} [NeZero N]
+  {AlgNumbers : σ₀ ⊕ Unit → ℕ} [∀ γ, NeZero (AlgNumbers γ)] {C : Type} [Fintype C] [DecidableEq C] {p : Place2 L}
+  (D : Data2 w sc g c σ₀ Nodes Grid N AlgNumbers C p)
+
+theorem profileMass_signedDivisors_eq : profileMassSum sc.n D.frame4.b = D.frame4.betaScale2 * (D.baseAndLeftWeightMass + D.hDigitSumMem) := by
+  have hNormNonneg5 : 0 ≤ D.frame4.betaScale2 := le_trans g.beta_pos.le D.frame4.base_le
+  have hs : ∀ i, totalWeight5 sc.n (D.frame4.b i) = D.frame4.betaScale2 * totalWeight5 sc.n (D.frame4.a i) := by
+    intro i
+    simp only [totalWeight5, ProfilePerturbationData.b, NNReal.coe_mul, Real.coe_toNNReal _ hNormNonneg5, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [← MeasureTheory.integral_const_mul]
+    congr 1
+    funext μ
+    ring
+  simp only [profileMassSum, hs, ← Finset.mul_sum]
+  congr 1
+  rw [Fintype.sum_prod_type, Fintype.sum_option, Fintype.sum_sum_type]
+  simp only [baseAndLeftWeightMass, baseMoment, hDigitSumMem, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit]
+  ring
+
+theorem norm_top_sq_le (B : SignedDigitExpansion) (hB : B.Is fun o => (D.frame4.X o, D.frame4.T₀ o, D.Y o)) :
+    norm2 (B.top w.W) ^ 2 ≤ 3 * sc.T := by
+  have hT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
+  have hTop : B.top w.W = partitionValue w.W (fun o => (D.frame4.X o, D.frame4.T₀ o, D.Y o)) := by
+    rw [partitionValue, hB]
+    rfl
+  rw [hTop, normFromZero_partitionElement_sq hB.compare_of_coordinate_dependence]
+  refine (ZeroEstimates.entropy_le_log_card hB.compare_of_coordinate_dependence).trans ?_
+  rw [Fintype.card_prod, Fintype.card_prod, w.card_copy_sum, w.card_copy_sum]
+  rcases Nat.eq_zero_or_pos (Fintype.card Nodes) with h0 | h0
+  · rw [h0]
+    simp only [zero_mul, mul_zero, Nat.cast_zero, Real.log_zero]
+    linarith
+  · have hN : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)
+    have hQ : (0 : ℝ) < AlgNumbers (.inr ()) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _)
+    have hΘ : (0 : ℝ) < Fintype.card Nodes := by exact_mod_cast h0
+    push_cast
+    rw [Real.log_mul (pow_pos hN _).ne' (mul_pos hΘ (pow_pos hQ _)).ne',
+      Real.log_mul hΘ.ne' (pow_pos hQ _).ne', Real.log_pow, Real.log_pow]
+    have h1 := D.frame4.scale_bounds2.2
+    have h2 := (D.frame4.pow_bounds2 (.inr ())).2
+    have h3 : Real.log (Fintype.card Nodes) ≤ sc.T := by
+      rw [Real.log_le_iff_le_exp hΘ]
+      exact D.frame4.firstBound
+    linarith
+
+theorem gram_coord_lower_bound (B : SignedDigitExpansion) (hB : B.Is fun o => (D.frame4.X o, D.frame4.T₀ o, D.Y o)) :
+    -(D.baseAndLeftWeightMass + D.hDigitSumMem) - D.o / (g.β * sc.T ^ 2) ≤
+      pairing2 D.currentChainFiltration (ProjectiveFiltration.constantLift (primeFrobeniusData p.1.P) (w.restrictValue p (B.neg2 w.W))) := by
+  have hβ := g.beta_pos
+  have hT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
+  have hA : g.β ≤ D.frame4.betaScale2 := D.frame4.base_le
+  have hNormNonneg5 : 0 < D.frame4.betaScale2 := lt_of_lt_of_le hβ hA
+  have hk : sc.T ^ 60 ≤ (D.cur.k : ℝ) := by
+    rw [D.cur.hk]
+    exact Nat.le_ceil _
+  have hTPowSixtyPos : 0 < sc.T ^ 60 := by positivity
+  have hCurKPos : 0 < (D.cur.k : ℝ) := lt_of_lt_of_le hTPowSixtyPos hk
+  have hneg := D.cur.neg B (D.norm_top_sq_le B hB)
+  have hip := (w.res p).sum_gram_div_le_gram_constantLift D.cur.D D.cur.k D.frame4.betaScale2.toNNReal (B.neg2 w.W)
+  rw [Real.coe_toNNReal _ hNormNonneg5.le] at hip
+  refine le_trans ?_ hip
+  rw [le_div_iff₀ (mul_pos hCurKPos hNormNonneg5)]
+  refine le_trans ?_ hneg
+  rw [D.profileMass_signedDivisors_eq]
+  have hCurErrLe : D.cur.err ≤ D.o * (D.cur.k * D.frame4.betaScale2) := by
+    have e1 : D.o = 20 * g.β / sc.T ^ 20 := by
+      simp only [o, zpow_neg, zpow_ofNat]
+      ring
+    rw [e1]
+    have e2 : 20 * g.β / sc.T ^ 20 * (sc.T ^ 60 * g.β) = 20 * g.β ^ 2 * sc.T ^ 40 := by
+      field_simp
+    have hPowThirtyLeForty : sc.T ^ 30 ≤ sc.T ^ 40 := pow_le_pow_right₀ (by linarith) (by norm_num)
+    have hb2 : 0 < g.β ^ 2 := by positivity
+    calc D.cur.err ≤ g.β ^ 2 * sc.T ^ 30 := D.cur.graded_piece_map_le
+      _ ≤ 20 * g.β ^ 2 * sc.T ^ 40 := by
+        have h5 := mul_le_mul_of_nonneg_left hPowThirtyLeForty hb2.le
+        have hBetaTermNonneg : 0 ≤ g.β ^ 2 * sc.T ^ 40 := by positivity
+        linarith
+      _ = 20 * g.β / sc.T ^ 20 * (sc.T ^ 60 * g.β) := e2.symm
+      _ ≤ 20 * g.β / sc.T ^ 20 * (D.cur.k * D.frame4.betaScale2) := by gcongr
+  have hBetaTSqPos : 0 < g.β * sc.T ^ 2 := by positivity
+  have h4 : D.cur.err / (g.β * sc.T ^ 2) ≤ D.o / (g.β * sc.T ^ 2) * (D.cur.k * D.frame4.betaScale2) := by
+    rw [div_mul_eq_mul_div]
+    exact div_le_div_of_nonneg_right hCurErrLe hBetaTSqPos.le
+  have hScaledDiffEq : (-(D.baseAndLeftWeightMass + D.hDigitSumMem) - D.o / (g.β * sc.T ^ 2)) * (D.cur.k * D.frame4.betaScale2) =
+      -(D.cur.k * (D.frame4.betaScale2 * (D.baseAndLeftWeightMass + D.hDigitSumMem))) - D.o / (g.β * sc.T ^ 2) * (D.cur.k * D.frame4.betaScale2) := by
+    ring
+  rw [hScaledDiffEq]
+  linarith
+
+end Data2
+
+end ZeroEstimates.Field.Quantitative2.LowerBound.CapSetup

@@ -14,7 +14,7 @@ open NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses Ar
 
 theorem arithmetic_model_choice : LocalAgreementReduction2 := by
   classical
-  rintro exists_uniform_multiplier_of_lifts arch F _ _ σ _ _ r r' s K k D W l' 𝓛 c₀ ε x V A ν J Λ hr hK hk hLD hOpenAux2 hl hApprox
+  rintro hUniformMultiplierOfLifts arch F _ _ σ _ _ r r' s K k D W l' 𝓛 c₀ ε x V A ν J Λ hr hK hk hLD hOpenAux hl hApprox
       ⟨-, -, m, m0, hΛ, hB, hB'⟩ hIndexJ hH
     ⟨S, o, o', hZero30, hG, ho⟩ z
   choose B hB using hB
@@ -22,7 +22,7 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
   have x0 := hApprox.ne_zero
   have hCardSumLe : Fintype.card (σ ⊕ Fin r) ≤ K := by
     rwa [Fintype.card_sum, ← Fintype.card_congr ε, Fintype.card_fin, Fintype.card_fin]
-  have hWPos : 0 < W := lt_of_lt_of_le (by positivity) (hl.trans (hLD.trans hOpenAux2))
+  have hWPos : 0 < W := lt_of_lt_of_le (by positivity) (hl.trans (hLD.trans hOpenAux))
   have hOneLeW : (1 : ℝ) ≤ W := Nat.one_le_cast.2 hWPos
   have K0 : (0 : ℝ) ≤ K := K.cast_nonneg
   have d1 : (1 : ℝ) ≤ finrank ℚ F := Nat.one_le_cast.2 finrank_pos
@@ -37,7 +37,7 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
   have hKNonneg := mul_nonneg K0 hJNonneg
   obtain ⟨n, hn⟩ : ∃ n : AbsoluteValue F ℝ → ℝ, ∀ w, n w = ∑ l, |log (w (x l))| := ⟨_, fun _ => rfl⟩
   have n0 : ∀ w, 0 ≤ n w := fun w => hn w ▸ Finset.sum_nonneg fun _ _ => abs_nonneg _
-  have coordGrading : ∀ w l, |log (w (x l))| ≤ n w := fun w l =>
+  have hAbsLogLeN : ∀ w l, |log (w (x l))| ≤ n w := fun w l =>
     hn w ▸ Finset.single_le_sum (f := fun l => |log (w (x l))|) (fun _ _ => abs_nonneg _)
         (Finset.mem_univ l)
   have hSumBound : ∀ T : Finset (FinitePlace F), ∑ v : InfinitePlace F, v.mult * n v.1 + ∑ w ∈ T, n w.1 ≤
@@ -47,7 +47,7 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
     refine (Finset.sum_le_sum fun l _ => sum_abs_log_le_twice_degree_height (x l) T).trans ?_
     rw [← Finset.mul_sum, ← Finset.mul_sum]
     gcongr
-  have hWeightedSumNonneg3 : 0 ≤ ∑ v : InfinitePlace F, v.mult * n v.1 :=
+  have hWeightedSumNonneg : 0 ≤ ∑ v : InfinitePlace F, v.mult * n v.1 :=
       Finset.sum_nonneg fun v _ => mul_nonneg v.mult.cast_nonneg (n0 _)
   obtain ⟨N, hN⟩ : ∃ N : FinitePlace F → ℕ, ∀ w, N w = ∑ l, (order w (x l)).natAbs :=
       ⟨_, fun _ => rfl⟩
@@ -59,7 +59,7 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
     (Set.finite_iUnion fun l => finite_log_place_support (x l)).subset fun w h => by
       obtain ⟨l, -, h⟩ := Finset.exists_ne_zero_of_sum_ne_zero ((hn _).symm.trans_ne h)
       exact Set.mem_iUnion.2 ⟨l, abs_ne_zero.1 h⟩
-  obtain ⟨U, S₀, hS0Spec, U₁, U₂, U₃, U₄⟩ := exists_uniform_multiplier_of_lifts F (fun w => n w.1) W hWPos fin fun w => by
+  obtain ⟨U, S₀, hS0Spec, U₁, U₂, U₃, U₄⟩ := hUniformMultiplierOfLifts F (fun w => n w.1) W hWPos fin fun w => by
     rcases Nat.eq_zero_or_pos (N w) with h | h
     · exact .inl (by rw [nN, h, Nat.cast_zero, zero_mul])
     · exact .inr ((le_mul_of_one_le_left (log_prime_norm_pos w).le (Nat.one_le_cast.2 h)).trans
@@ -99,7 +99,7 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
       (D - l' + K + 2) * n w := ⟨_, fun _ => rfl⟩
   obtain ⟨β, hβ⟩ : ∃ β : GaussianRayAgreement σ s 𝓛.s r → F, ∀ κ, β κ = differenceQuotient u κ.real (κ.auxiliary_structure_of_components z D W l') :=
       ⟨_, fun _ => rfl⟩
-  have hAgreement3 : ∀ v : InfinitePlace F, ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.BoundedWithUnitMinors z W ∧
+  have hExistsKappaAtPlace : ∀ v : InfinitePlace F, ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.BoundedWithUnitMinors z W ∧
       (∀ i, v (differenceQuotient u κ.real (κ.int_matrix_ext_of_mod_mul_vec z i)) ≤ 1) ∧
       log (v (β κ)) + l' * o' v ≤ b v.1 + J := fun v => by
     have nat : ∀ j : ℕ, v.1 (j : F) = j := fun j => by
@@ -109,7 +109,7 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
       have := mul_le_mul_of_nonneg_left (t₂ v).2 W.cast_nonneg
       rwa [mul_add, mul_div_cancel₀ _ (by linarith), mul_comm (W : ℝ) 3] at this
     choose e e₁ e₂ using fun l => exists_bounded_normalizing_exponent v.1 (W := W) t0 (x0 l) (tpos v)
-      ((coordGrading _ l).trans ((div_le_iff₀' (by linarith)).1
+      ((hAbsLogLeN _ l).trans ((div_le_iff₀' (by linarith)).1
           ((le_add_of_nonneg_right zero_le_one).trans (t₂ v).1)))
     obtain ⟨κ, κ₁, κ₂, κ₃⟩ := local_model_log_estimate ε hApprox v.1 ⟨2, true, e, .inr ⟨0, hr⟩, τ₀, B' v⟩ u D l'
         ⟨e₁, nofun, nofun⟩
@@ -132,7 +132,7 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
         rw [Nat.cast_pow, log_pow, show ((4 : ℕ) : ℝ) = 2 ^ 2 by norm_num, log_pow]
         exact mul_le_mul_of_nonneg_left (by push_cast; linarith [log_two_lt_d9]) W.cast_nonneg)
     have h₃ : ((Fintype.card (σ ⊕ Fin r) * (D + 1) : ℕ) : ℝ) ≤ K * (W + 1) := by
-      exact_mod_cast Nat.mul_le_mul hCardSumLe (Nat.succ_le_succ hOpenAux2)
+      exact_mod_cast Nat.mul_le_mul hCardSumLe (Nat.succ_le_succ hOpenAux)
     have hm : log (v.1 m) ≤ Λ := le_trans (log_le_log (v.1.pos m0) (le_max_of_le_right
       ((InfinitePlace.norm_embedding_eq v _).ge.trans (norm_embedding_le_house _ _)))) hΛ
     have h₄ := (mul_le_mul_of_nonneg_left (add_le_add hm M₂) (Nat.cast_nonneg _)).trans
@@ -189,7 +189,7 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
         y - log (w.1 (primorial W)) →
         ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.BoundedWithUnitMinors z W ∧ (∀ i, w (differenceQuotient u κ.real (κ.int_matrix_ext_of_mod_mul_vec z i)) ≤ 1) ∧
           log (w (β κ)) + l' * o w ≤ b w.1 + (K + 1) * W * y := fun h₁ h₂ y h₃ => by
-      choose e e₁ e₂ using fun l => exists_bounded_normalizing_exponent w.1 (W := W) hS0Spec (x0 l) h₁ ((coordGrading _ l).trans h₂)
+      choose e e₁ e₂ using fun l => exists_bounded_normalizing_exponent w.1 (W := W) hS0Spec (x0 l) h₁ ((hAbsLogLeN _ l).trans h₂)
       obtain ⟨κ, κ₁, κ₂, κ₃⟩ := main 2 e (.inr ⟨0, hr⟩) ⟨e₁, nofun, nofun⟩ nofun e₂ nofun
       refine ⟨κ, κ₁, κ₂, hβ κ ▸ κ₃.trans ?_⟩
       change _ + (((W + ∑ l, (e l).natAbs : ℕ) : ℝ) - 0) * _ ≤ _
@@ -201,7 +201,7 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
     by_cases h0 : N w = 0
     · obtain ⟨κ, κ₁, κ₂, κ₃⟩ := main 0 0 (.inr ⟨0, hr⟩) ⟨fun _ => hWPos.le, fun _ => rfl, nofun⟩ nofun
           (exact 0 fun l => by
-        have := coordGrading w.1 l
+        have := hAbsLogLeN w.1 l
         rw [hNw, h0] at this
         simpa [-log_eq_zero] using this) nofun
       refine ⟨κ, κ₁, κ₂, hβ κ ▸ κ₃.trans ?_⟩
@@ -237,8 +237,8 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
             0 < order w (primorial W : F))
       rw [hNegLog, e]
       linarith [le_mul_of_one_le_left lq.le pos]
-  choose κ κ₁ κ₂ κ₃ using hAgreement3
-  choose κ' KappaTwo hKappaAux10 hPointwiseLe3 using key₁
+  choose κ κ₁ κ₂ κ₃ using hExistsKappaAtPlace
+  choose κ' KappaTwo hKappaAux10 hPlaceBound19 using key₁
   refine ⟨u, κ, κ', ?_, ?_, κ₂, hKappaAux10, ?_⟩
   · rintro ⟨_ | _, _ | _⟩
     · refine u₁ ▸ (QuotientAndDeterminantSizeBounds.height_le_log_house U).trans (U₁.trans ?_)
@@ -254,7 +254,7 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
       linarith [(div_le_iff₀' (by linarith)).2
           (h₁.trans (show _ ≤ finrank ℚ F * (2 * (K * J)) by linarith))]
     · exact hU1Eq ▸ (QuotientAndDeterminantSizeBounds.height_le_log_house m).trans (by linarith)
-    · exact u₄ ▸ (AuxiliaryTower.nat_cast_and_inverse_height_bound F M M0).2.trans (by linarith)
+    · exact u₄ ▸ (Finite2.nat_cast_and_inverse_height_bound F M M0).2.trans (by linarith)
   · rintro _ (⟨_, rfl⟩ | ⟨_, rfl⟩)
     exacts [κ₁ _, KappaTwo _]
   simp only [← hβ]
@@ -282,7 +282,7 @@ theorem arithmetic_model_choice : LocalAgreementReduction2 := by
         z₃ - (K + 1) * W * hZ4
   have hInfSum := Finset.sum_le_sum fun (v : InfinitePlace F) (_ : v ∈ Finset.univ) =>
     mul_le_mul_of_nonneg_left (κ₃ v) (v.mult.cast_nonneg (α := ℝ))
-  have hFinSum := Finset.sum_le_sum fun w (_ : w ∈ T) => hPointwiseLe3 w
+  have hFinSum := Finset.sum_le_sum fun w (_ : w ∈ T) => hPlaceBound19 w
   simp only [mul_add (InfinitePlace.mult _ : ℝ), mul_left_comm (InfinitePlace.mult _ : ℝ),
       Finset.sum_add_distrib,
     ← Finset.mul_sum, ← Finset.sum_mul, ← Nat.cast_sum, InfinitePlace.sum_mult_eq] at hInfSum

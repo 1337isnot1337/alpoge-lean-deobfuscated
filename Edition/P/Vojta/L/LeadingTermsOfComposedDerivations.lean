@@ -13,7 +13,7 @@ import P.Arithmetic.L.LocalPointEvaluationArithmetic
 noncomputable section
 namespace ArithmeticCore.V.Main7.Main9
 open ArithmeticCore.V.AbcCriteria.Main9 (generated_app)
-open ArithmeticCore.V.AbcCriteria.Main9.HasWeightedLeadingTerm (generated_app_succ generated_app_empty derivation_comp_smul weightedWordSum
+open ArithmeticCore.V.AbcCriteria.Main9.Witness4 (generated_app_succ generated_app_empty derivation_comp_smul weightedWordSum
   derivation_comb_comp_weighted_sum sum_comp_linear_map)
 open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly (mem_and_val_add mem_and_val_mul val_sum7 val_prod val_zero2 val_neg2)
 
@@ -169,20 +169,20 @@ theorem weighted_leading_term_formula : LeadingTermLeibnizIdentity := by
     simpa [generated_app_empty] using hF f hf 0 (Nat.zero_le m) Fin.elim0
   have hxA : ∀ n ≤ m, ∀ (a : Fin n → Fin r) l, generated_app (v ∘ a) (x l) ∈ z.A :=
     fun n hn a => (hA n hn a).2.2
-  have hLow4 := lower_order_mem_and_weighted_vanish v F z x y hS (fun n hn => hxA n hn.le) hy
+  have hStep := lower_order_mem_and_weighted_vanish v F z x y hS (fun n hn => hxA n hn.le) hy
     (sub_leading_mem_lower_order v F (Set.mem_insert h _) m c fun j b => Or.inr ⟨(j, b), rfl⟩)
   have hhMem : h ∈ z.A := hFMem5 h (Set.mem_insert h _)
-  have hMemA : ∀ j b, c j b ∈ z.A := fun j b => hFMem5 _ (Or.inr ⟨(j, b), rfl⟩)
-  have hA3 : ∀ a : Fin m → Fin r, ∏ j, c j (a j) ∈ z.A := fun a => prod_mem fun j _ => hMemA _ _
-  have hAAux6 : ∀ l, weightedWordSum v c (x l) ∈ z.A := fun l => by
+  have hcMem : ∀ j b, c j b ∈ z.A := fun j b => hFMem5 _ (Or.inr ⟨(j, b), rfl⟩)
+  have hProdMem : ∀ a : Fin m → Fin r, ∏ j, c j (a j) ∈ z.A := fun a => prod_mem fun j _ => hcMem _ _
+  have hTermMem : ∀ l, weightedWordSum v c (x l) ∈ z.A := fun l => by
     rw [leading_operator_apply]
-    exact sum_mem fun a _ => mul_mem (hA3 a) (hxA m le_rfl a l)
-  have hExpansion22 : ∀ l, z.val (weightedWordSum v c (x l)) =
+    exact sum_mem fun a _ => mul_mem (hProdMem a) (hxA m le_rfl a l)
+  have hValExpand : ∀ l, z.val (weightedWordSum v c (x l)) =
       ∑ a : Fin m → Fin r, (∏ j, z.val (c j (a j))) * z.val (generated_app (v ∘ a) (x l)) := fun l => by
     rw [leading_operator_apply]
-    rw [val_sum7 z _ _ fun a _ => mul_mem (hA3 a) (hxA m le_rfl a l)]
+    rw [val_sum7 z _ _ fun a _ => mul_mem (hProdMem a) (hxA m le_rfl a l)]
     refine Finset.sum_congr rfl fun a _ => ?_
-    rw [mem_and_val_mul z (hA3 a) (hxA m le_rfl a l), val_prod z _ _ fun j _ => hMemA _ _]
+    rw [mem_and_val_mul z (hProdMem a) (hxA m le_rfl a l), val_prod z _ _ fun j _ => hcMem _ _]
   have hsplit : ∀ l, (generated_app fun j => ∑ b, c j b • v b) (h * x l) =
       ((generated_app fun j => ∑ b, c j b • v b) ∘ₗ LinearMap.mulLeft ℚ h - h • weightedWordSum v c) (x l) +
         h * weightedWordSum v c (x l) := fun l => by
@@ -192,11 +192,11 @@ theorem weighted_leading_term_formula : LeadingTermLeibnizIdentity := by
           h • weightedWordSum v c) (x l)) + ∑ l, y l * (z.val h * z.val (weightedWordSum v c (x l))) := by
         rw [← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun l _ => ?_
-        rw [hsplit l, mem_and_val_add z (hLow4.1 l) (mul_mem hhMem (hAAux6 l)), mem_and_val_mul z hhMem (hAAux6 l), mul_add]
+        rw [hsplit l, mem_and_val_add z (hStep.1 l) (mul_mem hhMem (hTermMem l)), mem_and_val_mul z hhMem (hTermMem l), mul_add]
     _ = z.val h * ∑ a : Fin m → Fin r, (∏ j, z.val (c j (a j))) *
           ∑ l, y l * z.val (generated_app (v ∘ a) (x l)) := by
-        rw [hLow4.2, zero_add]
-        simp_rw [hExpansion22, Finset.mul_sum]
+        rw [hStep.2, zero_add]
+        simp_rw [hValExpand, Finset.mul_sum]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun l _ => ?_
         ring

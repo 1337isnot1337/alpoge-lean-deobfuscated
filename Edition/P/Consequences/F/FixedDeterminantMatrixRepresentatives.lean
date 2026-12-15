@@ -33,7 +33,7 @@ theorem triangular_rep_det {M : ℕ} {x : ℕ × ℕ} (hx : x ∈ triangularRepI
 
 theorem exists_triangular_rep_mul_sl {M : ℕ} (hM : 0 < M) (Z : Matrix (Fin 2) (Fin 2) ℤ) (hDataZ : Z.det = M) :
     ∃ x ∈ triangularRepIndices M, ∃ γ : SL(2, ℤ), Z = triangularRep M x * γ.1 := by
-  have hDetAux4 : Z 0 0 * Z 1 1 - Z 0 1 * Z 1 0 = M := by rw [← hDataZ, Matrix.det_fin_two]
+  have hDet29 : Z 0 0 * Z 1 1 - Z 0 1 * Z 1 0 = M := by rw [← hDataZ, Matrix.det_fin_two]
   have hBezout := Int.gcd_eq_gcd_ab (Z 1 0) (Z 1 1)
   obtain ⟨c', hc'⟩ : ((Z 1 0).gcd (Z 1 1) : ℤ) ∣ Z 1 0 := Int.gcd_dvd_left ..
   obtain ⟨d', hd'⟩ : ((Z 1 0).gcd (Z 1 1) : ℤ) ∣ Z 1 1 := Int.gcd_dvd_right ..
@@ -42,7 +42,7 @@ theorem exists_triangular_rep_mul_sl {M : ℕ} (hM : 0 < M) (Z : Matrix (Fin 2) 
   generalize Int.gcdA (Z 1 0) (Z 1 1) = A at hBezout
   generalize Int.gcdB (Z 1 0) (Z 1 1) = B at hBezout
   have hMFactor : (M : ℤ) = (Z 0 0 * d' - Z 0 1 * c') * g := by
-    rw [← hDetAux4, hc', hd']
+    rw [← hDet29, hc', hd']
     ring
   have hMPos : (0 : ℤ) < M := by exact_mod_cast hM
   have hg : 0 < g := by
@@ -96,23 +96,23 @@ theorem exists_triangular_rep_mul_sl {M : ℕ} (hM : 0 < M) (Z : Matrix (Fin 2) 
 
 theorem triangular_rep_index_unique {M : ℕ} {x y : ℕ × ℕ} (hx : x ∈ triangularRepIndices M) (hy : y ∈ triangularRepIndices M)
     (γ : SL(2, ℤ)) (h : triangularRep M x * γ.1 = triangularRep M y) : x = y := by
-  obtain ⟨hxd, hMBound, hxBound8, hxAux10⟩ := mem_triangular_rep_indices.mp hx
-  obtain ⟨hyStep, -, hyBound12, hyAux10⟩ := mem_triangular_rep_indices.mp hy
-  have hex : 0 < M / x.1 := Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hMBound) hxd) (by omega)
-  have hLoc5 : 0 < M / y.1 := Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hMBound) hyStep) (by omega)
-  have hDetAux4 : γ.1 0 0 * γ.1 1 1 - γ.1 0 1 * γ.1 1 0 = 1 := by rw [← Matrix.det_fin_two]; exact γ.2
-  have hTopLeft := congrFun (congrFun h 0) 0
-  have hEntry01 := congrFun (congrFun h 0) 1
-  have hEntry2 := congrFun (congrFun h 1) 0
-  have hPowEq := congrFun (congrFun h 1) 1
+  obtain ⟨hxd, hxSecond, hxBound8, hxAux10⟩ := mem_triangular_rep_indices.mp hx
+  obtain ⟨hyDvd, -, hyBound12, hy2LtY1⟩ := mem_triangular_rep_indices.mp hy
+  have hex : 0 < M / x.1 := Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hxSecond) hxd) (by omega)
+  have hDivPos : 0 < M / y.1 := Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hxSecond) hyDvd) (by omega)
+  have hDet29 : γ.1 0 0 * γ.1 1 1 - γ.1 0 1 * γ.1 1 0 = 1 := by rw [← Matrix.det_fin_two]; exact γ.2
+  have hEntry00 := congrFun (congrFun h 0) 0
+  have hEq01 := congrFun (congrFun h 0) 1
+  have hEq10 := congrFun (congrFun h 1) 0
+  have hEq11 := congrFun (congrFun h 1) 1
   simp only [triangularRep, Int.natCast_ediv, Fin.isValue, Matrix.mul_apply, of_apply, cons_val',
     cons_val_fin_one, cons_val_zero, Fin.sum_univ_two, cons_val_one, zero_mul, zero_add,
-    mul_eq_zero] at hTopLeft hEntry01 hEntry2 hPowEq
+    mul_eq_zero] at hEntry00 hEq01 hEq10 hEq11
   have hex' : (0 : ℤ) < (M : ℤ) / (x.1 : ℤ) := by exact_mod_cast hex
-  have hMDivPos : (0 : ℤ) < (M : ℤ) / (y.1 : ℤ) := by exact_mod_cast hLoc5
-  have hr : γ.1 1 0 = 0 := hEntry2.resolve_left hex'.ne'
-  rw [hr, mul_zero, sub_zero] at hDetAux4
-  rw [hr, mul_zero, add_zero] at hTopLeft
+  have hMDivPos : (0 : ℤ) < (M : ℤ) / (y.1 : ℤ) := by exact_mod_cast hDivPos
+  have hr : γ.1 1 0 = 0 := hEq10.resolve_left hex'.ne'
+  rw [hr, mul_zero, sub_zero] at hDet29
+  rw [hr, mul_zero, add_zero] at hEntry00
   have hs : 0 < γ.1 1 1 := by
     by_contra hc
     push Not at hc
@@ -120,19 +120,19 @@ theorem triangular_rep_index_unique {M : ℕ} {x y : ℕ × ℕ} (hx : x ∈ tri
   have hp : 0 < γ.1 0 0 := by nlinarith
   have hs1 : γ.1 1 1 = 1 := by nlinarith
   have hp1 : γ.1 0 0 = 1 := by nlinarith
-  rw [hp1, mul_one] at hTopLeft
-  rw [hs1, mul_one] at hEntry01
+  rw [hp1, mul_one] at hEntry00
+  rw [hs1, mul_one] at hEq01
   have h21 : (x.2 : ℤ) < x.1 := by exact_mod_cast hxAux10
-  have hStrictLt2 : (y.2 : ℤ) < y.1 := by exact_mod_cast hyAux10
-  have hxTwo2 : (0 : ℤ) ≤ x.2 := Int.natCast_nonneg _
-  have hyTwo : (0 : ℤ) ≤ y.2 := Int.natCast_nonneg _
+  have hyLt : (y.2 : ℤ) < y.1 := by exact_mod_cast hy2LtY1
+  have hx2Nonneg : (0 : ℤ) ≤ x.2 := Int.natCast_nonneg _
+  have hy2Nonneg : (0 : ℤ) ≤ y.2 := Int.natCast_nonneg _
   have hq : γ.1 0 1 = 0 := by
     rcases lt_trichotomy (γ.1 0 1) 0 with hq | hq | hq
     · nlinarith
     · exact hq
     · nlinarith
-  rw [hq, mul_zero, zero_add] at hEntry01
-  exact Prod.ext (by exact_mod_cast hTopLeft) (by exact_mod_cast hEntry01)
+  rw [hq, mul_zero, zero_add] at hEq01
+  exact Prod.ext (by exact_mod_cast hEntry00) (by exact_mod_cast hEq01)
 
 private noncomputable def chooseTriangularIndex (M : ℕ) (Z : Matrix (Fin 2) (Fin 2) ℤ) : ℕ × ℕ :=
   Classical.epsilon fun x => x ∈ triangularRepIndices M ∧ ∃ γ : SL(2, ℤ), Z = triangularRep M x * γ.1
@@ -147,16 +147,16 @@ private theorem choose_triangular_index_spec {M : ℕ} (hM : 0 < M) {Z : Matrix 
 private theorem choose_index_inv_mul_choose_index {M : ℕ} (hM : 0 < M) (g : SL(2, ℤ)) {x : ℕ × ℕ}
     (hx : x ∈ triangularRepIndices M) :
     chooseTriangularIndex M (g⁻¹.1 * triangularRep M (chooseTriangularIndex M (g.1 * triangularRep M x))) = x := by
-  obtain ⟨hy, hGammaAux5, h1⟩ := choose_triangular_index_spec hM (Z := g.1 * triangularRep M x)
+  obtain ⟨hy, hySpec, h1⟩ := choose_triangular_index_spec hM (Z := g.1 * triangularRep M x)
     (by rw [Matrix.det_mul, g.2, one_mul, triangular_rep_det hx])
   generalize chooseTriangularIndex M (g.1 * triangularRep M x) = y at hy h1 ⊢
-  obtain ⟨hz, invGamma, h2⟩ := choose_triangular_index_spec hM (Z := g⁻¹.1 * triangularRep M y)
+  obtain ⟨hz, hzSpec, h2⟩ := choose_triangular_index_spec hM (Z := g⁻¹.1 * triangularRep M y)
     (by rw [Matrix.det_mul, (g⁻¹).2, one_mul, triangular_rep_det hy])
   generalize chooseTriangularIndex M (g⁻¹.1 * triangularRep M y) = z at hz h2 ⊢
-  apply triangular_rep_index_unique hz hx (invGamma * hGammaAux5)
-  calc triangularRep M z * (invGamma * hGammaAux5).1 = triangularRep M z * invGamma.1 * hGammaAux5.1 := by
+  apply triangular_rep_index_unique hz hx (hzSpec * hySpec)
+  calc triangularRep M z * (hzSpec * hySpec).1 = triangularRep M z * hzSpec.1 * hySpec.1 := by
         rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_assoc]
-    _ = g⁻¹.1 * (triangularRep M y * hGammaAux5.1) := by rw [← h2, Matrix.mul_assoc]
+    _ = g⁻¹.1 * (triangularRep M y * hySpec.1) := by rw [← h2, Matrix.mul_assoc]
     _ = triangularRep M x := by
         rw [← h1, ← Matrix.mul_assoc, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
           Matrix.SpecialLinearGroup.coe_one, Matrix.one_mul]
@@ -187,17 +187,17 @@ noncomputable def inverseMobius (Z : Matrix (Fin 2) (Fin 2) ℤ) (τ : ℍ) : �
 
 private theorem int_linear_form_ne_zero {u v : ℤ} (h : u ≠ 0 ∨ v ≠ 0) (τ : ℍ) : (u : ℂ) * τ + v ≠ 0 := by
   intro h0
-  have hMapAux4 := congrArg Complex.im h0
-  have hTailBound := congrArg Complex.re h0
+  have hImPos11 := congrArg Complex.im h0
+  have hRe := congrArg Complex.re h0
   simp only [Complex.add_im, Complex.mul_im, Complex.intCast_re, Complex.intCast_im, zero_mul,
-    add_zero, Complex.zero_im, Complex.add_re, Complex.mul_re, sub_zero, Complex.zero_re] at hMapAux4 hTailBound
+    add_zero, Complex.zero_im, Complex.add_re, Complex.mul_re, sub_zero, Complex.zero_re] at hImPos11 hRe
   have hu : (u : ℝ) = 0 := by
-    rcases mul_eq_zero.mp hMapAux4 with h1 | h1
+    rcases mul_eq_zero.mp hImPos11 with h1 | h1
     · exact h1
     · exact absurd h1 τ.im_pos.ne'
-  rw [hu, zero_mul, zero_add] at hTailBound
+  rw [hu, zero_mul, zero_add] at hRe
   have hu' : u = 0 := by exact_mod_cast hu
-  have hv' : v = 0 := by exact_mod_cast hTailBound
+  have hv' : v = 0 := by exact_mod_cast hRe
   rcases h with h | h <;> contradiction
 
 private theorem inverse_mobius_denom_ne_zero {Z : Matrix (Fin 2) (Fin 2) ℤ} (hDataZ : Z.det ≠ 0) (τ : ℍ) :
@@ -225,11 +225,11 @@ private theorem inverse_mobius_im (Z : Matrix (Fin 2) (Fin 2) ℤ) (τ : ℍ) :
 
 theorem coe_inverse_mobius {Z : Matrix (Fin 2) (Fin 2) ℤ} (hDataZ : 0 < Z.det) (τ : ℍ) :
     (inverseMobius Z τ : ℂ) = ((Z 1 1 : ℂ) * τ - Z 0 1) / (Z 0 0 - Z 1 0 * τ) := by
-  have hMapAux4 : 0 < (((Z 1 1 : ℂ) * τ - Z 0 1) / (Z 0 0 - Z 1 0 * τ)).im := by
+  have hImPos11 : 0 < (((Z 1 1 : ℂ) * τ - Z 0 1) / (Z 0 0 - Z 1 0 * τ)).im := by
     rw [inverse_mobius_im]
     have hd : (0 : ℝ) < Z.det := by exact_mod_cast hDataZ
     exact div_pos (mul_pos hd τ.im_pos) (Complex.normSq_pos.mpr (inverse_mobius_denom_ne_zero hDataZ.ne' τ))
-  rw [inverseMobius, ofComplex_apply_of_im_pos hMapAux4]
+  rw [inverseMobius, ofComplex_apply_of_im_pos hImPos11]
 
 private theorem mobius_div_clear_denom (N D p q r s : ℂ) (hD : D ≠ 0) :
     (p * (N / D) + q) / (r * (N / D) + s) = (p * N + q * D) / (r * N + s * D) := by
@@ -243,16 +243,16 @@ private theorem inverse_mobius_div_clear_denom (N D a b c d : ℂ) (hD : D ≠ 0
 
 theorem inverse_mobius_mul_sl_right {Z : Matrix (Fin 2) (Fin 2) ℤ} (hDataZ : 0 < Z.det) (γ : SL(2, ℤ)) (τ : ℍ) :
     inverseMobius (Z * γ.1) τ = γ⁻¹ • inverseMobius Z τ := by
-  have hDetAux4 : 0 < (Z * γ.1).det := by rw [Matrix.det_mul, γ.2, mul_one]; exact hDataZ
+  have hDet29 : 0 < (Z * γ.1).det := by rw [Matrix.det_mul, γ.2, mul_one]; exact hDataZ
   apply UpperHalfPlane.ext
-  rw [coe_inverse_mobius hDetAux4, coe_specialLinearGroup_apply, coe_inverse_mobius hDataZ,
+  rw [coe_inverse_mobius hDet29, coe_specialLinearGroup_apply, coe_inverse_mobius hDataZ,
     mobius_div_clear_denom _ _ _ _ _ _ (inverse_mobius_denom_ne_zero hDataZ.ne' τ), Matrix.SpecialLinearGroup.SL2_inv_expl]
   simp [Matrix.mul_apply, Fin.sum_univ_two]
   congr 1 <;> ring
 
 theorem inverse_mobius_mul_sl_left {Z : Matrix (Fin 2) (Fin 2) ℤ} (hDataZ : 0 < Z.det) (g : SL(2, ℤ)) (τ : ℍ) :
     inverseMobius (g.1 * Z) (g • τ) = inverseMobius Z τ := by
-  have hDetAux4 : 0 < (g.1 * Z).det := by rw [Matrix.det_mul, g.2, one_mul]; exact hDataZ
+  have hDet29 : 0 < (g.1 * Z).det := by rw [Matrix.det_mul, g.2, one_mul]; exact hDataZ
   have hg : g.1 0 0 * g.1 1 1 - g.1 0 1 * g.1 1 0 = 1 := by rw [← Matrix.det_fin_two]; exact g.2
   have hD : (g.1 1 0 : ℂ) * τ + g.1 1 1 ≠ 0 := by
     refine int_linear_form_ne_zero ?_ τ
@@ -261,14 +261,14 @@ theorem inverse_mobius_mul_sl_left {Z : Matrix (Fin 2) (Fin 2) ℤ} (hDataZ : 0 
     rw [hc.1, hc.2] at hg
     simp at hg
   apply UpperHalfPlane.ext
-  rw [coe_inverse_mobius hDetAux4, coe_specialLinearGroup_apply, coe_inverse_mobius hDataZ]
+  rw [coe_inverse_mobius hDet29, coe_specialLinearGroup_apply, coe_inverse_mobius hDataZ]
   simp only [algebraMap_int_eq, eq_intCast, Complex.ofReal_intCast]
   rw [inverse_mobius_div_clear_denom _ _ _ _ _ _ hD]
-  have hgAux6 : (g.1 0 0 : ℂ) * g.1 1 1 - g.1 0 1 * g.1 1 0 = 1 := by exact_mod_cast hg
+  have hDetOne : (g.1 0 0 : ℂ) * g.1 1 1 - g.1 0 1 * g.1 1 0 = 1 := by exact_mod_cast hg
   simp only [Matrix.mul_apply, Fin.sum_univ_two]
   push_cast
   congr 1
-  · linear_combination ((Z 1 1 : ℂ) * τ - Z 0 1) * hgAux6
-  · linear_combination ((Z 0 0 : ℂ) - Z 1 0 * τ) * hgAux6
+  · linear_combination ((Z 1 1 : ℂ) * τ - Z 0 1) * hDetOne
+  · linear_combination ((Z 0 0 : ℂ) - Z 1 0 * τ) * hDetOne
 
 end ArithmeticResults

@@ -55,7 +55,7 @@ private lemma is_integral_cyclotomic_image {p : ℕ} [Fact p.Prime] {L : Type} [
     rw [map_mul]
     exact ihy.mul ihz
 
-theorem ModularExpansionData.weighted_neg_j_orders_le_eval_order (hTwoBound : TwoVariableQExpansionPolynomialInJ) {p : ℕ} [Fact p.Prime]
+theorem ModularExpansionData.weighted_neg_j_orders_le_eval_order (hQExpansionPoly : TwoVariableQExpansionPolynomialInJ) {p : ℕ} [Fact p.Prime]
     {t : ZMod p} {N A r : ℕ}
     {b : Fin r → ℍ → ℂ} {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}
     {m : Matrix (Fin 2) (Fin 2) (ZMod p) → Fin r → Fin r → cyclotomicIntegers p}
@@ -66,20 +66,20 @@ theorem ModularExpansionData.weighted_neg_j_orders_le_eval_order (hTwoBound : Tw
     (hψ : ψ.det = t) (ρ : L) (hρ : ι ρ = R ψ τ₁ τ₂) (w : HeightOneSpectrum (𝓞 L)) :
     weightedNegativeJOrders p A w j₁ j₂ ≤ projectiveVanishingOrder w ρ := by
   classical
-  choose P hP₀ hP₁ hPe using hL.esymm_eq_bivariate_j_polynomial hTwoBound
+  choose P hP₀ hP₁ hPe using hL.esymm_eq_bivariate_j_polynomial hQExpansionPoly
   set S := Finset.univ.filter fun ψ' : Matrix (Fin 2) (Fin 2) (ZMod p) => ψ'.det = t with hS
   set s : Multiset ℂ := S.val.map fun ψ' => R ψ' τ₁ τ₂ with hs
   set c : ℕ → L := fun k => MvPolynomial.eval₂ θ ![j₁, j₂] (MvPolynomial.C ((-1) ^ k) * P k)
     with hc
   have hinj : Function.Injective ι := ι.injective
-  have hMapC3 : ∀ k, ι (c k) = (-1) ^ k * s.esymm k := by
+  have hCoeffEsymm : ∀ k, ι (c k) = (-1) ^ k * s.esymm k := by
     intro k
     have hcomp : ι.comp θ = (cyclotomicIntegers p).subtype := RingHom.ext hθ
-    have thetaLevel : ι ∘ ![j₁, j₂] = ![modularJ τ₁, modularJ τ₂] := by
+    have hIotaPair : ι ∘ ![j₁, j₂] = ![modularJ τ₁, modularJ τ₂] := by
       funext i
       fin_cases i <;> simp [hj₁, hj₂]
     simp only [hc]
-    rw [MvPolynomial.eval₂_comp_left, hcomp, thetaLevel, MvPolynomial.eval₂_mul, MvPolynomial.eval₂_C,
+    rw [MvPolynomial.eval₂_comp_left, hcomp, hIotaPair, MvPolynomial.eval₂_mul, MvPolynomial.eval₂_C,
       ← hPe k τ₁ τ₂]
     simp
     rfl
@@ -87,21 +87,21 @@ theorem ModularExpansionData.weighted_neg_j_orders_le_eval_order (hTwoBound : Tw
   have hcard : Multiset.card s = d := by simp [hs, hd]
   set Q : Polynomial L :=
     ∑ k ∈ Finset.range (d + 1), Polynomial.C (c k) * Polynomial.X ^ (d - k) with hQ
-  have hQMap3 : Q.map ι = (s.map fun x => Polynomial.X - Polynomial.C x).prod := by
+  have hMapProd : Q.map ι = (s.map fun x => Polynomial.X - Polynomial.C x).prod := by
     rw [Multiset.prod_X_sub_X_eq_sum_esymm, hcard, hQ, Polynomial.map_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_pow, Polynomial.map_X, hMapC3]
+    rw [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_pow, Polynomial.map_X, hCoeffEsymm]
     simp [Polynomial.C_mul, mul_assoc]
   have hQMonic2 : Q.Monic := by
     have hm : (Q.map ι).Monic := by
-      rw [hQMap3]
+      rw [hMapProd]
       exact Polynomial.monic_multiset_prod_of_monic _ _ fun x _ => Polynomial.monic_X_sub_C x
     have hl := Polynomial.leadingCoeff_map_of_injective hinj Q
     rw [Polynomial.Monic] at hm ⊢
     rw [hm] at hl
     exact (map_eq_one_iff ι hinj).mp hl.symm
-  have hDegBound2 : Q.natDegree = d := by
-    rw [← Polynomial.natDegree_map_eq_of_injective hinj, hQMap3,
+  have hNatDegree : Q.natDegree = d := by
+    rw [← Polynomial.natDegree_map_eq_of_injective hinj, hMapProd,
       Polynomial.natDegree_multiset_prod_X_sub_C_eq_card, hcard]
   have hcoeff : ∀ k ≤ d, Q.coeff k = c (d - k) := by
     intro k hk
@@ -109,7 +109,7 @@ theorem ModularExpansionData.weighted_neg_j_orders_le_eval_order (hTwoBound : Tw
     simp only [Polynomial.coeff_C_mul_X_pow]
     rw [Finset.sum_eq_single (d - k)]
     · simp [Nat.sub_sub_self hk]
-    · intro b hb hNonzero
+    · intro b hb hbCond
       rw [Finset.mem_range] at hb
       rw [ite_eq_right_iff]
       intro h
@@ -117,7 +117,7 @@ theorem ModularExpansionData.weighted_neg_j_orders_le_eval_order (hTwoBound : Tw
     · intro h
       rw [Finset.mem_range] at h
       omega
-  have hRoot5 : Q.eval ρ = 0 := by
+  have hEvalRoot : Q.eval ρ = 0 := by
     apply hinj
     have hmem : ι ρ ∈ s := by
       rw [hρ, hs]
@@ -125,16 +125,16 @@ theorem ModularExpansionData.weighted_neg_j_orders_le_eval_order (hTwoBound : Tw
     have hdvd : Polynomial.X - Polynomial.C (ι ρ) ∣
         (s.map fun x => Polynomial.X - Polynomial.C x).prod :=
       Multiset.dvd_prod (Multiset.mem_map_of_mem _ hmem)
-    rw [map_zero, ← Polynomial.eval₂_at_apply, ← Polynomial.eval_map, hQMap3]
+    rw [map_zero, ← Polynomial.eval₂_at_apply, ← Polynomial.eval_map, hMapProd]
     exact Polynomial.eval_eq_zero_of_dvd_of_eval_eq_zero hdvd (by simp)
   have hM : min 0 (projectiveVanishingOrder w j₁ : ℝ) + min 0 (projectiveVanishingOrder w j₂ : ℝ) ≤ 0 := by
     linarith [min_le_left 0 (projectiveVanishingOrder w j₁ : ℝ), min_le_left 0 (projectiveVanishingOrder w j₂ : ℝ)]
   have hB : weightedNegativeJOrders p A w j₁ j₂ ≤ 0 := by
     unfold weightedNegativeJOrders
     exact mul_nonpos_of_nonneg_of_nonpos (by positivity) hM
-  refine monic_root_vanishing_order_ge w Q hQMonic2 _ hB ?_ ρ hRoot5
+  refine monic_root_vanishing_order_ge w Q hQMonic2 _ hB ?_ ρ hEvalRoot
   intro k hk
-  rw [hDegBound2] at hk ⊢
+  rw [hNatDegree] at hk ⊢
   rw [hcoeff k hk.le]
   have h1 := bivariate_eval_vanishing_order_lower w θ (is_integral_cyclotomic_image θ)
     (MvPolynomial.C ((-1) ^ (d - k)) * P (d - k)) ((d - k) * A / p)

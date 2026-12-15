@@ -22,14 +22,14 @@ theorem le_one_add_sum_mul_of_pow_le_weighted_sum {d : ℕ} (hd : 0 < d) {x ρ :
   by_contra hlt
   replace hlt := not_le.mp hlt
   have hsum : 0 ≤ ∑ r ∈ range d, c r := sum_nonneg fun r _ => hc r
-  have hRhoX : ρ ≤ x := by nlinarith
+  have hRhoLeX : ρ ≤ x := by nlinarith
   have hx0 : 0 < x := lt_of_le_of_lt (by positivity) hlt
   have key : ∀ r ∈ range d, c r * ρ ^ (d - r) * x ^ r ≤ c r * ρ * x ^ (d - 1) := by
     intro r hr
     have hr' : r < d := mem_range.mp hr
     obtain ⟨s, hs⟩ : ∃ s, d - r = s + 1 := ⟨d - r - 1, by omega⟩
-    have hBasicBound : d - 1 = s + r := by omega
-    rw [hs, hBasicBound, pow_succ, pow_add, mul_assoc, mul_assoc, mul_assoc]
+    have hDSub : d - 1 = s + r := by omega
+    rw [hs, hDSub, pow_succ, pow_add, mul_assoc, mul_assoc, mul_assoc]
     gcongr (c r) * ?_
     · exact hc r
     rw [← mul_assoc, mul_comm (ρ ^ s) ρ, mul_assoc]
@@ -60,7 +60,7 @@ theorem norm_aeval_le_coeff_norm_sum_mul_pow [Finite κ] {H : MvPolynomial κ k}
   refine (norm_sum_le _ _).trans (sum_le_sum fun m hm => ?_)
   rw [norm_mul, norm_prod]
   gcongr
-  have hdeg : ∑ i, m i = e := by
+  have hSumEq : ∑ i, m i = e := by
     have := hH (mem_support_iff.mp hm)
     rw [← this, Finsupp.weight_apply, Finsupp.sum_fintype]
     · simp
@@ -69,20 +69,20 @@ theorem norm_aeval_le_coeff_norm_sum_mul_pow [Finite κ] {H : MvPolynomial κ k}
         gcongr with i
         rw [norm_pow]
         exact pow_le_pow_left₀ (norm_nonneg _) (hy i) _
-    _ = ρ ^ e := by rw [prod_pow_eq_pow_sum, hdeg]
+    _ = ρ ^ e := by rw [prod_pow_eq_pow_sum, hSumEq]
 
 end HomogeneousPolynomialBounds
 
 open HomogeneousPolynomialBounds in
 theorem eval_bound_of_valuative_domination : PeriodPolynomialComparisonStep := by
-  intro _ k K κ _ _ _ _ _ n ξ t Δ Z F G hDataZ hdom
+  intro _ k K κ _ _ _ _ _ n ξ t Δ Z F G hGSpec hdom
   obtain ⟨d, H, hd, hH, heq⟩ := hdom.exists_homogeneous_monic_relation2
   set c : ℕ → ℝ := fun r => coeffNormSum (H r)
   refine ⟨((1 + ∑ r ∈ range d, c r)) ^ 2, fun p hp => ?_⟩
   set y : κ → ℂ := fun j => evalAt4 (complexifyPolynomial (G j)) p
   set x : ℂ := evalAt4 (complexifyPolynomial F) p
   set S : Polynomial (MvPolynomial (Fin n) k) := F ^ d + ∑ r ∈ range d, aeval G (H r) * F ^ r
-  have hVal2 : evalParamsVarsHom ξ t S = 0 := by
+  have hResidueZero : evalParamsVarsHom ξ t S = 0 := by
     have hcomp : ∀ r, evalParamsVarsHom ξ t (aeval G (H r)) = aeval (fun j => evalPolynomialAtParams ξ t (G j)) (H r) := by
       intro r
       rw [aeval_def, aeval_def, eval₂_comp_left]
@@ -91,7 +91,7 @@ theorem eval_bound_of_valuative_domination : PeriodPolynomialComparisonStep := b
       simp [evalParamsVarsHom]
     simp only [S, map_add, map_sum, map_mul, map_pow, hcomp, residue_hom_eq_fraction_value]
     exact heq
-  have hPoint4 : evalAtPointHom p S = 0 := hDataZ.point_eval_zero_of_residue_zero hVal2 hp
+  have hPointHomZero : evalAtPointHom p S = 0 := hGSpec.point_eval_zero_of_residue_zero hResidueZero hp
   have hAevalChange : ∀ r, evalAtPointHom p (aeval G (H r)) = aeval y (H r) := by
     intro r
     rw [aeval_def, aeval_def, eval₂_comp_left]
@@ -100,24 +100,24 @@ theorem eval_bound_of_valuative_domination : PeriodPolynomialComparisonStep := b
       simp [evalAtPointHom]
     · funext j
       exact point_eval_eq_eval_complexification p (G j)
-  have hEquation : x ^ d + ∑ r ∈ range d, aeval y (H r) * x ^ r = 0 := by
-    simpa only [S, map_add, map_sum, map_mul, map_pow, hAevalChange, point_eval_eq_eval_complexification] using hPoint4
+  have hRootRelation : x ^ d + ∑ r ∈ range d, aeval y (H r) * x ^ r = 0 := by
+    simpa only [S, map_add, map_sum, map_mul, map_pow, hAevalChange, point_eval_eq_eval_complexification] using hPointHomZero
   set ρ : ℝ := Real.sqrt (normSq2 y)
-  have hRhoPos : 0 ≤ ρ := Real.sqrt_nonneg _
-  have hSqAux : 0 ≤ normSq2 y := sum_nonneg fun _ _ => by positivity
+  have hRhoNonneg : 0 ≤ ρ := Real.sqrt_nonneg _
+  have hNormSqNonneg : 0 ≤ normSq2 y := sum_nonneg fun _ _ => by positivity
   have hy : ∀ j, ‖y j‖ ≤ ρ := by
     intro j
     apply Real.le_sqrt_of_sq_le
     exact single_le_sum (f := fun i => ‖y i‖ ^ 2) (fun _ _ => by positivity) (mem_univ j)
   have hbound : ‖x‖ ^ d ≤ ∑ r ∈ range d, c r * ρ ^ (d - r) * ‖x‖ ^ r := by
-    have : x ^ d = -∑ r ∈ range d, aeval y (H r) * x ^ r := eq_neg_of_add_eq_zero_left hEquation
+    have : x ^ d = -∑ r ∈ range d, aeval y (H r) * x ^ r := eq_neg_of_add_eq_zero_left hRootRelation
     rw [← norm_pow, this, norm_neg]
     refine (norm_sum_le _ _).trans (sum_le_sum fun r _ => ?_)
     rw [norm_mul, norm_pow]
     gcongr
     exact norm_aeval_le_coeff_norm_sum_mul_pow (hH r) y hy
-  have hRoot5 := le_one_add_sum_mul_of_pow_le_weighted_sum hd c hRhoPos (fun r => coeff_norm_sum_nonneg _) hbound
+  have hBoundApplied := le_one_add_sum_mul_of_pow_le_weighted_sum hd c hRhoNonneg (fun r => coeff_norm_sum_nonneg _) hbound
   calc ‖x‖ ^ 2 ≤ ((1 + ∑ r ∈ range d, c r) * ρ) ^ 2 := by gcongr
-    _ = (1 + ∑ r ∈ range d, c r) ^ 2 * normSq2 y := by rw [mul_pow, Real.sq_sqrt hSqAux]
+    _ = (1 + ∑ r ∈ range d, c r) ^ 2 * normSq2 y := by rw [mul_pow, Real.sq_sqrt hNormSqNonneg]
 
 end ArithmeticCore.Hyperbolic2

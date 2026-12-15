@@ -101,7 +101,7 @@ end EliminationEntryNormBound
 
 open EliminationEntryNormBound in
 theorem archimedean_matrix_entry_bound : EliminationEntryNormBound := by
-  intro F _ v r n f j A hA hdeg hc γ col
+  intro F _ v r n f j A hA hfProp hc γ col
   set B : ℝ := (n + 1) ^ r * A
   have hB : 1 ≤ B := one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])) hA
   have hsum : ∑ i, (col.1 i : ℕ) ≤ r * degreeBound13 r n := by
@@ -114,7 +114,7 @@ theorem archimedean_matrix_entry_bound : EliminationEntryNormBound := by
   calc ∏ i, coeffSumNorm2 v (f i ^ (col.1 i : ℕ)) ≤ ∏ i, B ^ (col.1 i : ℕ) :=
         Finset.prod_le_prod₀ (fun i _ => coeff_sum_norm_nonneg v _) fun i _ =>
           (coeff_norm_pow_le5 v _ _).trans (pow_le_pow_left₀ (coeff_sum_norm_nonneg v _)
-            (coeff_norm_le_of_degree_coeff_bound v _ A (by linarith) (hdeg i) (hc i)) _)
+            (coeff_norm_le_of_degree_coeff_bound v _ A (by linarith) (hfProp i) (hc i)) _)
     _ = B ^ ∑ i, (col.1 i : ℕ) := Finset.prod_pow_eq_pow_sum _ _ _
     _ ≤ B ^ (r * degreeBound13 r n) := pow_le_pow_right₀ hB hsum
 

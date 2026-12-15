@@ -221,7 +221,7 @@ theorem arithmetic_reduction_estimates_holds : ArithmeticReductionEstimates := b
     nlinarith
   have hCoprimeQ : IsCoprime s (Q : A.CoordPolynomial) := by simpa [hQDef] using hcop
   have hHouseLeQ : house (s : A.F) ≤ Q := by rw [hQCast]; linarith
-  have hGenerated2 : ∀ e, A.B.toEquivariantModel.Generated (C.E.product_le_sections e) :=
+  have hImageCondition : ∀ e, A.B.toEquivariantModel.Generated (C.E.product_le_sections e) :=
       fun e => (C.E.word_saturatedFamily_and_sections (fun v => (C.E.fin v).2) e e).2
   obtain ⟨fin, component2, mean, steps, hStepBound⟩ := hCardinalityBounds A C s Q hs hQ
   obtain ⟨𝔓, x, hPMem, hx, tor⟩ := hPeriodAux A C s Q hA hs hQ hCoprimeQ
@@ -232,8 +232,8 @@ theorem arithmetic_reduction_estimates_holds : ArithmeticReductionEstimates := b
     exact coprime_sub q.2 hYBound (hN v) (C.le v) hcop hAux
   have hsum := hSumAux A q n (vectorJet C s Q) (k * R) hDigitComboZero fin component2
   have hSectionsBound := hSections A C.E q n hDigitComboZero
-  have ev := fun j => hEAux A q n s Q j (C.E.product_le_sections (j + 1)) 𝔓 hA hst hQ hCoprimeQ hHouseLeQ (hGenerated2 _) hQNotMem
-  have hDivAt := fun j => hDiv A q n s Q j (C.E.product_le_sections j) hA hst hQ hCoprimeQ hHouseLeQ (hGenerated2 _)
+  have ev := fun j => hEAux A q n s Q j (C.E.product_le_sections (j + 1)) 𝔓 hA hst hQ hCoprimeQ hHouseLeQ (hImageCondition _) hQNotMem
+  have hDivAt := fun j => hDiv A q n s Q j (C.E.product_le_sections j) hA hst hQ hCoprimeQ hHouseLeQ (hImageCondition _)
   have step : ∀ j : ℕ, -degreeWithLocalHeight A q n ((vectorJet C s Q).step (((k * R : ℕ) : ℝ) - j)) ≤
       degreeWithLocalHeight A q n (C.E.product_le_sections j) - degreeWithLocalHeight A q n (C.E.product_le_sections (j + 1)) -
       Real.log Q * (FiniteRankModel.size2 (C.E.product_le_sections j) - j * FiniteRankModel.size2
@@ -261,7 +261,7 @@ theorem arithmetic_reduction_estimates_holds : ArithmeticReductionEstimates := b
   rw [hRadiusEq, C.H_eq_map_weight] at hSectionsBound
   simp only [C.component2, Finset.sum_neg_distrib] at hSectionsBound
   have hInitialDegreeNonpos : degreeWithLocalHeight A q n (C.E.product_le_sections 0) ≤ 0 := by
-    have d0 := A.dg.nonpos _ (hGenerated2 0)
+    have d0 := A.dg.nonpos _ (hImageCondition 0)
     have hInitialHeightZero : A.B.localHeight q (C.E.product_le_sections 0) n = 0 := by
       rw [SubmoduleModel.Sub.eq_of_isEmpty (C.E.product_le_sections 0) ⊥, ArithmeticModel2.localHeight, lift_bot, Closed2.heightAt_bot n.pt.2]
     unfold degreeWithLocalHeight
@@ -367,12 +367,12 @@ theorem arithmetic_reduction_estimates_holds : ArithmeticReductionEstimates := b
       have := mul_le_mul_of_nonneg_left e2 (sq_nonneg ((k     : ℝ) * R))
       linarith
   have hEvalErrorNonneg : 0 ≤ evaluationError 2000 k R H := by unfold evaluationError; positivity
-  have hErrorLeMul : evaluationError 2000 k R H ≤ (k + 1) * evaluationError 2000 k R H :=
+  have hErrorLeScaled : evaluationError 2000 k R H ≤ (k + 1) * evaluationError 2000 k R H :=
       le_mul_of_one_le_left hEvalErrorNonneg (by linarith)
   have hCubeTermNonneg : 0 ≤ (k : ℝ) ^ 3 * R ^ 2 * L := by positivity
   have hsq : 0 ≤ ((k : ℝ) * R) ^ 2 * Real.log (2 * k * R) := by positivity
   have hdl : 0 ≤ ((k : ℝ) * R) ^ 2 * degreeLogConstant A.F := by unfold degreeLogConstant; positivity
-  have hEvaluationErrorEq : evaluationError 2000 k R H = 2000 * ((k : ℝ) ^ 3 * R ^ 2 * L) + 2000 *
+  have hErrorExpansion : evaluationError 2000 k R H = 2000 * ((k : ℝ) ^ 3 * R ^ 2 * L) + 2000 *
       (((k : ℝ) * R) ^ 2 * Real.log (2 * k * R)) := by
     unfold evaluationError; ring
   have hFieldTermEq : ((k : ℝ) * R) ^ 2 * degreeLogConstant A.F =

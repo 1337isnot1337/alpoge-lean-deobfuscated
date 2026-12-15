@@ -59,7 +59,7 @@ theorem IsProjectiveTorusParametrization.additionLawsExistIff (h : IsProjectiveT
       rw [← map_sub]
       exact hT _ fun j => (h.inj _ _).1 (k j))
   intro a₀
-  obtain ⟨p, d, p1, p2, hStep16⟩ := R ⟨a₀, trivial⟩
+  obtain ⟨p, d, p1, p2, hPSpec⟩ := R ⟨a₀, trivial⟩
   obtain ⟨B, l, π, l1, routing_lower_bound, hSlot5, hDecomp42⟩ := exists_coefficient_projections (σ := Σ _ : J, ι) e
   obtain ⟨k₀, h₀⟩ := Function.ne_iff.1 p2
   obtain ⟨b, hb⟩ := not_forall.1 (mt (hDecomp42 (p k₀) _) h₀)
@@ -82,7 +82,7 @@ theorem IsProjectiveTorusParametrization.additionLawsExistIff (h : IsProjectiveT
       obtain ⟨m, hm⟩ := Finset.dvd_prod_of_mem n (Finset.mem_univ j)
       rw [hm, mul_comm, Pi.smul_apply, mul_smul]
       exact Λ.nsmul_mem (hn j) m)
-    obtain ⟨r, hr⟩ := hStep16 ⟨a, trivial⟩
+    obtain ⟨r, hr⟩ := hPSpec ⟨a, trivial⟩
     have c0 := fun j => smul_factor_ne_zero h (hx j)
     obtain ⟨t, t0, ht⟩ := exists_nonzero_scale_multihomogeneous (ι := fun _ => ι) (RingHom.id ℂ) c0 d
     obtain ⟨t', -, ht'⟩ := exists_nonzero_scale_multihomogeneous (ι := fun _ => ι) e c0 d

@@ -16,13 +16,13 @@ open NumberField Module Real StatementData ArithmeticResults.QuadraticModelGenus
 
 private lemma exists_irrational_sample {K : Type} [Field K] [NumberField K] {σ : K ≃ₐ[ℚ] K}
     {S : Set K} {B M : ℕ} (hB : B < M) (hS : BoundedBilinearIntersections σ S B) {e : Fin M → K}
-    (he : Function.Injective e) (hEraseSumLe : ∀ i, e i ∈ S) : ∃ i, ∀ q : ℚ, e i ≠ q := by
+    (he : Function.Injective e) (hMem204 : ∀ i, e i ∈ S) : ∃ i, ∀ q : ℚ, e i ≠ q := by
   by_contra! h
   have hmaps : Set.MapsTo e Set.univ
       {z ∈ S | 0 * z * σ z + 1 * z + (-1) * σ z + 0 = 0} := by
     intro i _
     obtain ⟨q, hq⟩ := h i
-    refine ⟨hEraseSumLe i, ?_⟩
+    refine ⟨hMem204 i, ?_⟩
     rw [hq, map_ratCast]
     ring
   have hle := (Set.encard_le_encard_of_injOn hmaps he.injOn).trans
@@ -45,7 +45,7 @@ private lemma normalized_error_le_height_add_one {m h J s : ℝ} (hm : 10200 ≤
   nlinarith [mul_nonneg (sub_nonneg.2 hm) (add_nonneg hh hIndexJ)]
 
 theorem quadratic_sample_bound_of_auxiliary : SmallHeightCoverReduction := by
-  intro hDomain hSimple hIntegralZero hDiscr B m t R C hB hm hInnerEq hSum K _ _ σ S e J hK hS hFew he hEraseSumLe
+  intro hDomain hSimple hIntegralZero hDiscr B m t R C hB hm hInnerEq hSum K _ _ σ S e J hK hS hFew he hMem204
     hIndexJ heJBound
   obtain ⟨P, hP0, hPdeg, hPe, hPBound⟩ :=
     hDomain (2 * m) (m ^ 2) (by nlinarith) K σ e J hK (by linarith) heJBound
@@ -55,7 +55,7 @@ theorem quadratic_sample_bound_of_auxiliary : SmallHeightCoverReduction := by
   have hSigmaE : DistinctNonzeroRoots (σ ∘ e) := ⟨σ.injective.comp he.1, fun a => by simpa using he.2 a⟩
   obtain ⟨x, ⟨hxS, hPx, hx⟩, hxe, hXBound⟩ := hSum K e (σ ∘ e) _ hK he hSigmaE hX
   refine hx ⟨hxe, ?_⟩
-  obtain ⟨i, hi⟩ := exists_irrational_sample hB hFew he.1 hEraseSumLe
+  obtain ⟨i, hi⟩ := exists_irrational_sample hB hFew he.1 hMem204
   have hRootSumLe : rootHeightSum e ≤ ((m ^ 2 : ℕ) : ℝ) * J := by
     calc rootHeightSum e ≤ ∑ _a : Fin (m ^ 2), J := Finset.sum_le_sum fun a _ => heJBound a
       _ = ((m ^ 2 : ℕ) : ℝ) * J := by
@@ -63,7 +63,7 @@ theorem quadratic_sample_bound_of_auxiliary : SmallHeightCoverReduction := by
   have hSigmaRootSumLe : rootHeightSum (σ ∘ e) ≤ ((m ^ 2 : ℕ) : ℝ) * J := by
     simpa [rootHeightSum, ht_algEquiv] using hRootSumLe
   have hsq (i : Fin (m ^ 2)) : IsSquare ((x - e i) * σ (x - e i)) := by
-    obtain ⟨q, hq⟩ := hS x hxS (e i) (hEraseSumLe i)
+    obtain ⟨q, hq⟩ := hS x hxS (e i) (hMem204 i)
     exact ⟨q, by rw [hq, sq]⟩
   obtain ⟨a, b, c, hab, hac, hbc, hABC⟩ :=
     hIntegralZero K (m ^ 2) e (σ ∘ e) x (by have := Nat.le_self_pow two_ne_zero m; omega) he hxe

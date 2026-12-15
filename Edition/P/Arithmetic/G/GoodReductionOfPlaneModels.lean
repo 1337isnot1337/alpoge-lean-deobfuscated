@@ -50,8 +50,8 @@ theorem IsPlaneModel.exists_reduction_of_valuation {x y : L} {G : k[X][Y]} (h : 
         (R.IsFrame2 x fun j : Fin (finrank k⟮x⟯ L) => y ^ (j : ℕ)) ∧ R.IsSeparatingReduction x ∧
         adjoin residueField6 {R.residueMap8 x, R.residueMap8 y} = ⊤ ∧ genus2 k L = genus2 residueField6 boundedField := by
   classical
-  have hnNonneg : 0 < G.natDegree := h.nat_degree_pos
-  have hnk : (G.natDegree : k) ≠ 0 := Nat.cast_ne_zero.2 hnNonneg.ne'
+  have hNatDegPos : 0 < G.natDegree := h.nat_degree_pos
+  have hnk : (G.natDegree : k) ≠ 0 := Nat.cast_ne_zero.2 hNatDegPos.ne'
   have hxs : IsSeparatingElement k x :=
     separating_of_finrank_ne_zero h.transcendental h.heightBound22 (by rw [← h.natDegree_eq]; exact hnk)
   have hSpanTop18 := h.span_powers_eq_top
@@ -78,17 +78,17 @@ theorem IsPlaneModel.exists_reduction_of_valuation {x y : L} {G : k[X][Y]} (h : 
   have hl : G ∈ lifts (mapRingHom (algebraMap V k)) := (lifts_iff_coeff_lifts G).2 fun j => by
     obtain ⟨q, hq⟩ := (mem_lifts (G.coeff j)).1 ((lifts_iff_coeff_lifts (f := algebraMap V k) _).2 fun i => ⟨⟨_, hc j i⟩, rfl⟩)
     exact ⟨q, by rw [coe_mapRingHom, hq]⟩
-  obtain ⟨G', hG', hGPrimeBound, hGPrimeMonic⟩ := lifts_and_natDegree_eq_and_monic hl h.monic
+  obtain ⟨G', hG', hDegEq, hMonic⟩ := lifts_and_natDegree_eq_and_monic hl h.monic
   have hirr : Irreducible (G'.map (mapRingHom r)) :=
     hT₁ V.toSubring (fun a ha => hV a (by simp [ha])) G' hG' residueField6 r
-  obtain ⟨boundedField, _, _, _, ξ, υ, hb⟩ := exists_plane_model_of_irreducible (hGPrimeMonic.map (mapRingHom r)) hirr
+  obtain ⟨boundedField, _, _, _, ξ, υ, hb⟩ := exists_plane_model_of_irreducible (hMonic.map (mapRingHom r)) hirr
   have h' : IsPlaneModel x y (G'.map (mapRingHom (algebraMap V k))) := by rw [hG']; exact h
-  obtain ⟨R, hResidueEq, -, hyAux8, hxr, hyr, projHeight_factorial⟩ :=
+  obtain ⟨R, hResidueEq, -, hResidueEq2, hxr, hyr, hReduction⟩ :=
     exists_frobenius_point_reduction V r IsLocalRing.residue_surjective hr₀ h' hb
   have hgen : adjoin residueField6 {R.residueMap8 x, R.residueMap8 y} = ⊤ := by
     rw [hxr, hyr]
     exact hb.heightBound22
-  have hfr := projHeight_factorial.power_frame_of_adjoin_eq_top hyAux8 hgen
+  have hfr := hReduction.power_frame_of_adjoin_eq_top hResidueEq2 hgen
   have hnb : (G.natDegree : residueField6) ≠ 0 := by
     intro h0
     have hu : (G.natDegree : V) * ⟨_, hinv⟩ = 1 :=
@@ -98,12 +98,12 @@ theorem IsPlaneModel.exists_reduction_of_valuation {x y : L} {G : k[X][Y]} (h : 
     change (G.natDegree : residueField6) * _ = 1 at this
     rw [h0, zero_mul] at this
     exact zero_ne_one this
-  have hsb : IsSeparatingElement residueField6 (R.residueMap8 x) := by
+  have hSeparating : IsSeparatingElement residueField6 (R.residueMap8 x) := by
     rw [hxr]
     refine separating_of_finrank_ne_zero hb.transcendental hb.heightBound22 ?_
-    rw [← hb.natDegree_eq, hGPrimeMonic.natDegree_map, hGPrimeBound]
+    rw [← hb.natDegree_eq, hMonic.natDegree_map, hDegEq]
     exact hnb
-  have hprim := projHeight_factorial.isSeparatingReduction_of_good hxs hsb
+  have hprim := hReduction.isSeparatingReduction_of_good hxs hSeparating
   have hGenusEq : genus2 k L = genus2 residueField6 boundedField :=
     hT₂ residueField6 boundedField R hfr (fun a ha => by rw [hResidueEq]; exact hV a (by simp [ha])) hprim
   exact ⟨residueField6, boundedField, inferInstance, inferInstance, inferInstance, hAlgClosed4, inferInstance, R, hResidueEq, hfr, hprim, hgen,

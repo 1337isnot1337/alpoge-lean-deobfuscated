@@ -79,14 +79,14 @@ theorem map_algebraic_fricke_value {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) {
   have hrel := congrArg (fun t => ι (algebraMap F L t)) W.c_relation
   simp only [map_mul, map_sub, map_pow, map_ofNat] at hrel
   have hD : ι (algebraMap F L W.Δ) ≠ 0 := (map_ne_zero ι).2 ((map_ne_zero _).2 hΔ)
-  have hC4_2 : latticeC4 P.τ = Λ.ω₂ ^ 4 * ι (algebraMap F L W.c₄) := by
+  have hC4Eq : latticeC4 P.τ = Λ.ω₂ ^ 4 * ι (algebraMap F L W.c₄) := by
     rw [latticeC4, PeriodPair.g₂, normalized_lattice_G hτ]
     linear_combination (12 * Λ.ω₂ ^ 4) * hg₂
-  have hC6_2 : latticeC6 P.τ = Λ.ω₂ ^ 6 * ι (algebraMap F L W.c₆) := by
+  have hC6Eq : latticeC6 P.τ = Λ.ω₂ ^ 6 * ι (algebraMap F L W.c₆) := by
     rw [latticeC6, PeriodPair.g₃, normalized_lattice_G hτ]
     linear_combination (216 * Λ.ω₂ ^ 6) * hg₃
-  have hDeltaAux : latticeDiscriminant P.τ = Λ.ω₂ ^ 12 * ι (algebraMap F L W.Δ) := by
-    rw [latticeDiscriminant, hC4_2, hC6_2]
+  have hDiscriminantScale : latticeDiscriminant P.τ = Λ.ω₂ ^ 12 * ι (algebraMap F L W.Δ) := by
+    rw [latticeDiscriminant, hC4Eq, hC6Eq]
     linear_combination (-Λ.ω₂ ^ 12 / 1728) * hrel
   have hX : torsionWeierstrassP p a P.τ =
       Λ.ω₂ ^ 2 * (ι ((P.e a).xRep 0) + ι (algebraMap F L W.b₂) / 12) := by
@@ -97,8 +97,8 @@ theorem map_algebraic_fricke_value {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) {
     rw [hτ]
     field_simp
   fin_cases k <;>
-    simp only [algebraicFrickeValue2, frickeFunction, map_div₀, map_mul, map_add, map_pow, map_ofNat, hC4_2,
-      hC6_2, hDeltaAux, hX] <;>
+    simp only [algebraicFrickeValue2, frickeFunction, map_div₀, map_mul, map_add, map_pow, map_ofNat, hC4Eq,
+      hC6Eq, hDiscriminantScale, hX] <;>
     field_simp
 
 end ArithmeticResults

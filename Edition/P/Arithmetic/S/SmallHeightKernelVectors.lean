@@ -53,8 +53,7 @@ private theorem mulVec_component_eval {m n : Type*} [Fintype n] (M : Matrix m n 
     ((M.mulVec v) i).1 o = (M.map (heightControlledRing.value2 o)).mulVec (fun j => (v j).1 o) i :=
   RingHom.map_mulVec (heightControlledRing.value2 o) M v i
 
-theorem heightControlledRing.exists_small_kernel_vector_avoiding {m n : Type*} [Fintype m] [Fintype n] (M :
-    Matrix m n (heightControlledRing F H))
+theorem heightControlledRing.exists_small_kernel_vector_avoiding {m n : Type*} [Fintype m] [Fintype n] (M : Matrix m n (heightControlledRing F H))
     (k : Ω → Type) [∀ o, Field (k o)] [∀ o, Algebra (F o) (k o)] (c : ℕ) (γ : Ω → Type) [∀ o, Finite (γ o)]
     (hγ : ∀ o, Nat.card (γ o) ≤ c) (l : ∀ o, γ o → Module.Dual (k o) (n → k o))
     (hl : ∀ o i, ∃ x : n → k o,
@@ -63,7 +62,7 @@ theorem heightControlledRing.exists_small_kernel_vector_avoiding {m n : Type*} [
       ∀ o i, l o i (fun j => algebraMap (F o) (k o) ((x j).1 o)) ≠ 0 := by
   classical
   obtain ⟨z, hz⟩ := heightControlledRing.exists_fibrewise_kernel_generators M
-  have hMz : ∀ a, M.mulVec (z a) = 0 := by
+  have hzKer : ∀ a, M.mulVec (z a) = 0 := by
     intro a
     funext i
     apply Subtype.ext
@@ -75,8 +74,8 @@ theorem heightControlledRing.exists_small_kernel_vector_avoiding {m n : Type*} [
   have hla : ∀ o i, ∃ a, l o i (fun j => algebraMap (F o) (k o) ((z a j).1 o)) ≠ 0 := by
     intro o i
     by_contra! h0
-    obtain ⟨x, hx, hLogX⟩ := hl o i
-    refine hLogX (functional_vanishes_of_base_kernel (M.map (heightControlledRing.value2 o)) (l o i) (fun y hy => ?_) x hx)
+    obtain ⟨x, hx, hxAvoid⟩ := hl o i
+    refine hxAvoid (functional_vanishes_of_base_kernel (M.map (heightControlledRing.value2 o)) (l o i) (fun y hy => ?_) x hx)
     have hy' : y ∈ Submodule.span (F o) (Set.range fun a j => (z a j).1 o) := by
       rw [hz o]; exact hy
     let g : (n → F o) →ₗ[F o] k o :=
@@ -88,11 +87,11 @@ theorem heightControlledRing.exists_small_kernel_vector_avoiding {m n : Type*} [
   let e : n → ℕ := fun a => (Fintype.equivFin n a : ℕ)
   have he : Function.Injective e := fun a b h => (Fintype.equivFin n).injective (Fin.ext h)
   let y : Fin (c * D + 1) → n → heightControlledRing F H := fun t j => ∑ a, ((t : ℕ) ^ e a : heightControlledRing F H) * z a j
-  have hMulVecY : ∀ t, M.mulVec (y t) = 0 := by
+  have hyKer : ∀ t, M.mulVec (y t) = 0 := by
     intro t
     have : y t = ∑ a, ((t : ℕ) ^ e a : heightControlledRing F H) • z a := by
       ext j; simp [y, Finset.sum_apply]
-    simp [this, Matrix.mulVec_sum, Matrix.mulVec_smul, hMz]
+    simp [this, Matrix.mulVec_sum, Matrix.mulVec_smul, hzKer]
   have ht : ∀ o, ∃ t : Fin (c * D + 1), ∀ i, l o i (fun j => algebraMap (F o) (k o) ((y t j).1 o)) ≠ 0 := by
     intro o
     have := Fintype.ofFinite (γ o)
@@ -105,7 +104,7 @@ theorem heightControlledRing.exists_small_kernel_vector_avoiding {m n : Type*} [
       apply ha
       have := congrArg (fun p => p.coeff (e a)) hQi
       simpa [Q, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, he.eq_iff] using this
-    have hdeg : (∏ i, Q i).natDegree < Fintype.card (Fin (c * D + 1)) := by
+    have hDegLt : (∏ i, Q i).natDegree < Fintype.card (Fin (c * D + 1)) := by
       rw [Fintype.card_fin]
       refine Nat.lt_succ_of_le ((Polynomial.natDegree_prod_le _ _).trans ?_)
       calc ∑ i, (Q i).natDegree ≤ ∑ _i : γ o, D :=
@@ -113,20 +112,20 @@ theorem heightControlledRing.exists_small_kernel_vector_avoiding {m n : Type*} [
               (Polynomial.natDegree_monomial_le _).trans (Fin.is_lt _).le
         _ = Fintype.card (γ o) * D := by simp
         _ ≤ c * D := Nat.mul_le_mul_right _ (by rw [← Nat.card_eq_fintype_card]; exact hγ o)
-    obtain ⟨t, hLocalAux4⟩ : ∃ t : Fin (c * D + 1), (∏ i, Q i).eval ((t : ℕ) : k o) ≠ 0 := by
+    obtain ⟨t, htEval⟩ : ∃ t : Fin (c * D + 1), (∏ i, Q i).eval ((t : ℕ) : k o) ≠ 0 := by
       by_contra! h0
       exact Finset.prod_ne_zero_iff.2 (fun i _ => hQ i)
         (Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero _
-          (Nat.cast_injective.comp Fin.val_injective) h0 hdeg)
+          (Nat.cast_injective.comp Fin.val_injective) h0 hDegLt)
     refine ⟨t, fun i => ?_⟩
-    rw [Polynomial.eval_prod, Finset.prod_ne_zero_iff] at hLocalAux4
-    convert hLocalAux4 i (Finset.mem_univ _) using 1
-    have hWitness : (fun j => algebraMap (F o) (k o) ((y t j).1 o)) =
+    rw [Polynomial.eval_prod, Finset.prod_ne_zero_iff] at htEval
+    convert htEval i (Finset.mem_univ _) using 1
+    have hMapEq : (fun j => algebraMap (F o) (k o) ((y t j).1 o)) =
         ∑ a, ((t : ℕ) : k o) ^ e a • fun j => algebraMap (F o) (k o) ((z a j).1 o) := by
       ext j
       change algebraMap (F o) (k o) (heightControlledRing.value2 o (∑ a, _)) = _
       simp [Finset.sum_apply]
-    simp [hWitness, Q, Polynomial.eval_finsetSum, mul_comm]
+    simp [hMapEq, Q, Polynomial.eval_finsetSum, mul_comm]
   choose t ht using ht
   refine ⟨fun j => ⟨fun o => (y (t o) j).1 o, heightControlledRing.finite_selection_mem (fun t => y t j) t⟩, ?_,
     fun o i => ht o i⟩
@@ -134,14 +133,14 @@ theorem heightControlledRing.exists_small_kernel_vector_avoiding {m n : Type*} [
   apply Subtype.ext
   funext o
   have := mulVec_component_eval M (y (t o)) o i
-  rw [hMulVecY] at this
+  rw [hyKer] at this
   rw [mulVec_component_eval]
   simpa using this.symm
 
 private structure KernelAvoidanceProblem (m n : Type) [Fintype n] (c : ℕ) : Type 1 where
   F : Type
-  [kerFixedField : Field F]
-  [binaryEquiv : NumberField F]
+  [fieldInstBase : Field F]
+  [numberFieldInst : NumberField F]
   k : Type
   [fieldInst2 : Field k]
   [alg : Algebra F k]
@@ -155,8 +154,7 @@ private structure KernelAvoidanceProblem (m n : Type) [Fintype n] (c : ℕ) : Ty
   l : γ → Module.Dual k (n → k)
   hl : ∀ i, ∃ x : n → k, (M.map (algebraMap F k)).mulVec x = 0 ∧ l i x ≠ 0
 
-attribute [local instance] KernelAvoidanceProblem.kerFixedField KernelAvoidanceProblem.binaryEquiv
-    KernelAvoidanceProblem.fieldInst2 KernelAvoidanceProblem.alg
+attribute [local instance] KernelAvoidanceProblem.fieldInstBase KernelAvoidanceProblem.numberFieldInst KernelAvoidanceProblem.fieldInst2 KernelAvoidanceProblem.alg
   KernelAvoidanceProblem.fin
 
 theorem exists_small_kernel_vector_avoiding (m n : Type) [Fintype m] [Fintype n] (c : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
@@ -169,11 +167,11 @@ theorem exists_small_kernel_vector_avoiding (m n : Type) [Fintype m] [Fintype n]
     ⟨fun d => d.M i j, 1, fun d => (d.hM i j).trans (by rw [one_mul]; exact le_max_right 1 d.B)⟩
   obtain ⟨x, hx, hxl⟩ := heightControlledRing.exists_small_kernel_vector_avoiding M' (fun d => d.k) c (fun d => d.γ) (fun d => d.hγ)
     (fun d => d.l) (fun d i => d.hl i)
-  obtain ⟨C, hC, hCx⟩ := heightControlledRing.finite_bddAbove x
+  obtain ⟨C, hC, hCBound⟩ := heightControlledRing.finite_bddAbove x
   refine ⟨C, hC, fun F _ _ k _ _ M B hB hM γ _ hγ l hl => ?_⟩
   let d : KernelAvoidanceProblem m n c :=
     { F := F, k := k, M := M, B := B, hB := hB, hM := hM, γ := γ, hγ := hγ, l := l, hl := hl }
-  refine ⟨fun j => (x j).1 d, ?_, fun j => (hCx j d).trans ?_, hxl d⟩
+  refine ⟨fun j => (x j).1 d, ?_, fun j => (hCBound j d).trans ?_, hxl d⟩
   · funext i
     have := mulVec_component_eval M' x d i
     rw [hx] at this

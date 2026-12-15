@@ -68,22 +68,22 @@ private lemma hasSum_prod_qExpansion_coeff {ι : Type*} (s : Finset ι) {N β : 
 
 theorem eq_zero_of_initial_q_coeffs_zero {N β : ℕ} (hN : 0 < N) {f : ℍ → ℂ}
     (hf : f ∈ boundedPoleModularFunctions N β) {c : ℕ → ℂ} (hc : HasQExpansionWithPole N β c f)
-    (hZeroTerm : ∀ n ≤ (Gamma N).index * β, c n = 0) : f = 0 := by
+    (hCoeffVanish9 : ∀ n ≤ (Gamma N).index * β, c n = 0) : f = 0 := by
   classical
-  obtain ⟨hinv, hExp⟩ := hf
+  obtain ⟨hinv, hfProp⟩ := hf
   have : NeZero N := ⟨hN.ne'⟩
   have : (Gamma N).Normal := Gamma_normal (N := N)
   set μ := (Gamma N).index with hμ
   let Q := SL(2, ℤ) ⧸ Gamma N
   let : Fintype Q := Fintype.ofFinite Q
-  have hCoset : ∀ a b : SL(2, ℤ), (QuotientGroup.mk a : Q) = QuotientGroup.mk b →
+  have hQuotEq : ∀ a b : SL(2, ℤ), (QuotientGroup.mk a : Q) = QuotientGroup.mk b →
       ∀ τ : ℍ, f (a • τ) = f (b • τ) := by
     intro a b hab τ
     have hmem : b * a⁻¹ ∈ Gamma N := by
       have h := (inferInstance : (Gamma N).Normal).conj_mem _ (QuotientGroup.eq.mp hab) a
       simpa [mul_assoc] using h
     rw [show b = b * a⁻¹ * a by group, mul_smul, hinv _ hmem]
-  choose d hd using fun x : Q ↦ hExp (Quotient.out x)
+  choose d hd using fun x : Q ↦ hfProp (Quotient.out x)
   let F : Q → ℍ → ℂ := fun x τ ↦ f (Quotient.out x • τ)
   have hProdInvariant : ∀ (δ : SL(2, ℤ)) (τ : ℍ), ∏ x, F x (δ • τ) = ∏ x, F x τ := by
     intro δ τ
@@ -91,24 +91,24 @@ theorem eq_zero_of_initial_q_coeffs_zero {N β : ℕ} (hN : 0 < N) {f : ℍ → 
           refine Finset.prod_congr rfl fun x _ ↦ ?_
           simp only [F]
           rw [← mul_smul]
-          refine hCoset _ _ ?_ τ
+          refine hQuotEq _ _ ?_ τ
           rw [QuotientGroup.out_eq', QuotientGroup.mk_mul, QuotientGroup.out_eq']
       _ = ∏ x, F x τ := Fintype.prod_equiv (Equiv.mulRight (QuotientGroup.mk δ : Q)) _ _
           fun _ ↦ rfl
-  have hBase4 : d 1 = c := by
-    have hOneLeF : F 1 = f := funext fun τ ↦ by
+  have hdOneEq : d 1 = c := by
+    have hFOne : F 1 = f := funext fun τ ↦ by
       rw [show F 1 τ = f (Quotient.out (1 : Q) • τ) from rfl,
-        hCoset _ 1 (by rw [QuotientGroup.out_eq', QuotientGroup.mk_one]) τ, one_smul]
+        hQuotEq _ 1 (by rw [QuotientGroup.out_eq', QuotientGroup.mk_one]) τ, one_smul]
     have h1 : HasQExpansionWithPole N β (d 1) (F 1) := hd 1
-    rw [hOneLeF] at h1
+    rw [hFOne] at h1
     exact coeffs_unique2 hN h1 hc
   have hcard : (Finset.univ : Finset Q).card = μ := by
     rw [Finset.card_univ, hμ, Subgroup.index_eq_card, Nat.card_eq_fintype_card]
-  have hLow4 : ∀ m ≤ μ * β,
+  have hCoeffZero : ∀ m ≤ μ * β,
       PowerSeries.coeff m (∏ x, PowerSeries.mk (d x)) = 0 := by
     have hdvd : (PowerSeries.X : PowerSeries ℂ) ^ (μ * β + 1) ∣ ∏ x, PowerSeries.mk (d x) :=
       (PowerSeries.X_pow_dvd_iff.mpr fun m hm ↦ by
-        simp [hBase4, hZeroTerm m (Nat.lt_succ_iff.mp hm)]).trans
+        simp [hdOneEq, hCoeffVanish9 m (Nat.lt_succ_iff.mp hm)]).trans
         (Finset.dvd_prod_of_mem _ (Finset.mem_univ 1))
     exact fun m hm ↦ PowerSeries.X_pow_dvd_iff.mp hdvd m (Nat.lt_succ_of_le hm)
   set e : ℕ → ℂ := fun n ↦ PowerSeries.coeff (n + μ * β) (∏ x, PowerSeries.mk (d x)) with heDef2
@@ -117,7 +117,7 @@ theorem eq_zero_of_initial_q_coeffs_zero {N β : ℕ} (hN : 0 < N) {f : ℍ → 
     have h1 := hasSum_prod_qExpansion_coeff Finset.univ hd τ
     rw [hcard, ← hasSum_nat_add_iff' (μ * β),
       Finset.sum_eq_zero fun i hi ↦ by
-        rw [hLow4 i (Finset.mem_range.mp hi).le, zero_mul], sub_zero] at h1
+        rw [hCoeffZero i (Finset.mem_range.mp hi).le, zero_mul], sub_zero] at h1
     have hq : qParam N τ ^ (μ * β) ≠ 0 := pow_ne_zero _ (qParam_ne_zero _)
     convert h1.div_const (qParam N τ ^ (μ * β)) using 1
     · funext n
@@ -146,11 +146,11 @@ theorem eq_zero_of_initial_q_coeffs_zero {N β : ℕ} (hN : 0 < N) {f : ℍ → 
         rw [Algebra.algebraMap_self, RingHom.id_apply, sub_mul]
       · rw [sub_self]
     simpa using q_coeff_zero_of_hasSum_zero hN hsum 0
-  have hGSize : ∀ τ, ∏ x ∈ Finset.univ, F x τ = 0 := fun τ ↦ by
+  have hProdZero : ∀ τ, ∏ x ∈ Finset.univ, F x τ = 0 := fun τ ↦ by
     rw [hconst, ← he0]
-    exact hLow4 (0 + μ * β) (by omega)
+    exact hCoeffZero (0 + μ * β) (by omega)
   obtain ⟨x, -, hx⟩ := HasQExpansionWithPole.exists_eq_zero_of_prod_eq_zero hN
-    (fun x _ ↦ hd x) hGSize
+    (fun x _ ↦ hd x) hProdZero
   funext τ
   simpa [F, smul_inv_smul] using congrFun hx ((Quotient.out x)⁻¹ • τ)
 

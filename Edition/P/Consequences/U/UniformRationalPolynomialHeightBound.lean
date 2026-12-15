@@ -31,29 +31,29 @@ private lemma mul_height_bound_of_cleared_coeffs {K : Type} [Field K] [CharZero 
     (hq : ∀ j, ∀ s ∈ (q j).support, ∃ m : ℤ, (D : K) * (q j).coeff s = m ∧ |(m : ℝ)| ≤ B) :
     mulHeightBound q ≤ (M * B) ^ totalWeight K := by
   have hD' : (D : K) ≠ 0 := Nat.cast_ne_zero.mpr hD
-  have hValEq3 (v : AbsoluteValue K ℝ) : 0 < v D := v.pos hD'
+  have hVDPos (v : AbsoluteValue K ℝ) : 0 < v D := v.pos hD'
   have hc (v : AbsoluteValue K ℝ) (c : K) : v c = (v D)⁻¹ * v ((D : K) * c) := by
-    rw [map_mul, inv_mul_cancel_left₀ (hValEq3 v).ne']
-  have hSup4 (v : AbsoluteValue K ℝ) :
+    rw [map_mul, inv_mul_cancel_left₀ (hVDPos v).ne']
+  have hCoeffSumBound2 (v : AbsoluteValue K ℝ) :
       ⨆ j, (AddMonoidAlgebra.coeff (q j)).sum (fun _ c ↦ v c) ≤ M * B * (v D)⁻¹ := by
-    have h₀ : 0 ≤ B * (v D)⁻¹ := mul_nonneg hB (inv_nonneg.mpr (hValEq3 v).le)
+    have h₀ : 0 ≤ B * (v D)⁻¹ := mul_nonneg hB (inv_nonneg.mpr (hVDPos v).le)
     refine Real.iSup_le (fun j ↦ ?_) (by rw [mul_assoc]; positivity)
     calc (AddMonoidAlgebra.coeff (q j)).sum (fun _ c ↦ v c)
         = ∑ s ∈ (q j).support, v ((q j).coeff s) := rfl
       _ ≤ ∑ s ∈ (q j).support, B * (v D)⁻¹ := by
           refine sum_le_sum fun s hs ↦ ?_
-          obtain ⟨m, hm, hBLe3⟩ := hq j s hs
+          obtain ⟨m, hm, hCoeffEq⟩ := hq j s hs
           rw [hc v, hm, mul_comm]
           gcongr
-          exact (absoluteValue_intCast_le_abs v m).trans hBLe3
+          exact (absoluteValue_intCast_le_abs v m).trans hCoeffEq
       _ = #(q j).support * (B * (v D)⁻¹) := by rw [sum_const, nsmul_eq_mul]
       _ ≤ M * (B * (v D)⁻¹) := by gcongr; exact_mod_cast hM j
       _ = M * B * (v D)⁻¹ := by ring
-  have hSupCoeffLe (v : nonarchAbsVal (K := K)) :
+  have hSupLe (v : nonarchAbsVal (K := K)) :
       ⨆ j, max (⨆ s : (q j).support, v.val ((q j).coeff s)) 1 ≤ (v.val D)⁻¹ := by
     have hWitness := isNonarchimedean _ v.prop
     have hD1 : v.val (D : K) ≤ 1 := hWitness.apply_natCast_le_one (by simp) (by simp)
-    have h1 : 1 ≤ (v.val D)⁻¹ := (one_le_inv₀ (hValEq3 v.val)).mpr hD1
+    have h1 : 1 ≤ (v.val D)⁻¹ := (one_le_inv₀ (hVDPos v.val)).mpr hD1
     refine Real.iSup_le (fun j ↦ max_le (Real.iSup_le (fun s ↦ ?_) (by positivity)) h1)
       (by positivity)
     obtain ⟨m, hm, -⟩ := hq j s s.prop
@@ -70,7 +70,7 @@ private lemma mul_height_bound_of_cleared_coeffs {K : Type} [Field K] [CharZero 
     obtain ⟨j⟩ := ‹Nonempty ι'›
     have h1 : 1 ≤ ⨆ j, max (⨆ s : (q j).support, v.val ((q j).coeff s)) 1 :=
       Finite.le_ciSup_of_le j (le_max_right _ _)
-    exact ne_of_gt (lt_of_lt_of_le (lt_of_le_of_ne h1 (Ne.symm hWitness)) (hSupCoeffLe v))
+    exact ne_of_gt (lt_of_lt_of_le (lt_of_le_of_ne h1 (Ne.symm hWitness)) (hSupLe v))
   calc mulHeightBound q
       = (archAbsVal.map fun v ↦ ⨆ j, (AddMonoidAlgebra.coeff (q j)).sum (fun _ c ↦ v c)).prod *
           ∏ᶠ v : nonarchAbsVal, ⨆ j, max (⨆ s : (q j).support, v.val ((q j).coeff s)) 1 :=
@@ -80,11 +80,11 @@ private lemma mul_height_bound_of_cleared_coeffs {K : Type} [Field K] [CharZero 
         refine mul_le_mul ?_ ?_ ?_ ?_
         · exact Multiset.prod_map_le_prod_map₀ _ _
             (fun v _ ↦ Real.iSup_nonneg fun j ↦ Finsupp.sum_nonneg fun _ _ ↦ by positivity)
-            fun v _ ↦ hSup4 v
+            fun v _ ↦ hCoeffSumBound2 v
         · exact finprod_le_finprod₀ hf
-            (fun v ↦ Real.iSup_nonneg fun j ↦ le_max_of_le_right zero_le_one) hg hSupCoeffLe
+            (fun v ↦ Real.iSup_nonneg fun j ↦ le_max_of_le_right zero_le_one) hg hSupLe
         · exact finprod_nonneg fun v ↦ Real.iSup_nonneg fun j ↦ le_max_of_le_right zero_le_one
-        · exact Multiset.prod_map_nonneg fun v _ ↦ by have := hValEq3 v; positivity
+        · exact Multiset.prod_map_nonneg fun v _ ↦ by have := hVDPos v; positivity
     _ = (M * B) ^ totalWeight K *
           ((archAbsVal.map fun v : AbsoluteValue K ℝ ↦ v (D : K)).prod *
             ∏ᶠ v : nonarchAbsVal (K := K), v.val (D : K))⁻¹ := by
@@ -140,13 +140,13 @@ theorem exists_log_height_bound_le_degree_mul {ι ι' : Type} [Finite ι] [Finit
           (fun _ _ ↦ abs_nonneg _) hs).trans
           (single_le_sum (f := fun j ↦ ∑ s ∈ (p j).support, |(((D : ℚ) * (p j).coeff s : ℚ) : ℝ)|)
             (fun _ _ ↦ sum_nonneg fun _ _ ↦ abs_nonneg _) (mem_univ j)))
-  have hPowBound8 : max (Height.mulHeightBound (fun j ↦ MvPolynomial.map (algebraMap ℚ F) (p j))) 1 ≤
+  have hHeightBoundLe : max (Height.mulHeightBound (fun j ↦ MvPolynomial.map (algebraMap ℚ F) (p j))) 1 ≤
       max (M * B) 1 ^ Height.totalWeight F :=
     max_le (key.trans (pow_le_pow_left₀ (mul_nonneg (Nat.cast_nonneg _) hB0) (le_max_left _ _) _))
       (one_le_pow₀ (le_max_right _ _))
   calc log (max (Height.mulHeightBound (fun j ↦ MvPolynomial.map (algebraMap ℚ F) (p j))) 1)
       ≤ log (max (M * B) 1 ^ Height.totalWeight F) :=
-        log_le_log (lt_of_lt_of_le one_pos (le_max_right _ _)) hPowBound8
+        log_le_log (lt_of_lt_of_le one_pos (le_max_right _ _)) hHeightBoundLe
     _ = log (max (M * B) 1) * finrank ℚ F := by
         rw [log_pow, totalWeight_eq_finrank, mul_comm]
 

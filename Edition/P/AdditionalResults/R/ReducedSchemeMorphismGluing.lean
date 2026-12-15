@@ -79,7 +79,7 @@ theorem ext' [IsReduced Y] (hM : HitsLocallyClosed M) {W Z B : Scheme.{0}} (i : 
   refine ⟨y, hy, equalizer.lift _ (h _ (l.symm ▸ a)) default, i.isOpenEmbedding.injective ?_⟩
   rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, equalizer.lift_ι_assoc, l, e']
 
-theorem exists_pow_eval_lower_bound [IsReduced Y] (hM : HitsLocallyClosed M) {I : Type} {A : I → Scheme.{0}} (i : ∀ a, A a ⟶ Y)
+theorem exists_glue_of_local [IsReduced Y] (hM : HitsLocallyClosed M) {I : Type} {A : I → Scheme.{0}} (i : ∀ a, A a ⟶ Y)
     [∀ a, IsOpenImmersion (i a)] (hi : ∀ Q ∈ M, ∃ a, Q default ∈ Set.range (i a))
     {Z B : Scheme.{0}} (z : Z ⟶ B) [IsSeparated z] {y : Y ⟶ B} (g : ∀ a, A a ⟶ Z)
     (e : ∀ a, g a ≫ z = i a ≫ y)
@@ -113,18 +113,18 @@ theorem exists_local_morphism_of_coordinates [IsReduced T.left] {ι : Type} (c :
       ⊤ ≤ P.1.left ⁻¹ᵁ W ∧ g ≫ X.hom = hW.fromSpec ≫ T.hom ∧
       ∀ (Q : S) q, q ≫ hW.fromSpec = Q.1.left → q ≫ g = (φ Q).left := by
   obtain ⟨j, -, hj, -⟩ := h₂ P h₁
-  obtain ⟨W, hW, hWidthBound, two_mul_dist_le_of_geodesics⟩ := exists_isAffineOpen_mem_and_subset
+  obtain ⟨W, hW, hxW, hWSub⟩ := exists_isAffineOpen_mem_and_subset
     (top_le_preimage_iff_default_mem.1 ((preimage_basic_open_iff_ev_ne_zero h₁ (s j)).2 hj.ne_zero))
-  have hLocalBound8 : W ≤ T.left.basicOpen (s j) := two_mul_dist_le_of_geodesics
-  have hMul7 : W ≤ V := hLocalBound8.trans (T.left.basicOpen_le _)
-  let s' : ι → Γ(T.left, W) := fun i => T.left.presheaf.map (homOfLE hMul7).op (s i)
+  have hWLeBasic : W ≤ T.left.basicOpen (s j) := hWSub
+  have hWLeV : W ≤ V := hWLeBasic.trans (T.left.basicOpen_le _)
+  let s' : ι → Γ(T.left, W) := fun i => T.left.presheaf.map (homOfLE hWLeV).op (s i)
   obtain ⟨u, hu⟩ : IsUnit (s' j) := by
     have := (T.left.toRingedSpace.isUnit_res_basicOpen (s j)).map
-      (T.left.presheaf.map (homOfLE hLocalBound8).op).hom
+      (T.left.presheaf.map (homOfLE hWLeBasic).op).hom
     exact (congrArg (fun f => IsUnit (f.hom (s j))) (T.left.presheaf.map_comp
-      (homOfLE (T.left.basicOpen_le (s j))).op (homOfLE hLocalBound8).op)).mpr this
-  let requiredDegree := Spec.preimage (hW.fromSpec ≫ T.hom)
-  let hB10 := Spec.preimage ((c.isAffineOpen_chart j).fromSpec ≫ X.hom)
+      (homOfLE (T.left.basicOpen_le (s j))).op (homOfLE hWLeBasic).op)).mpr this
+  let preimageT := Spec.preimage (hW.fromSpec ≫ T.hom)
+  let preimageX := Spec.preimage ((c.isAffineOpen_chart j).fromSpec ≫ X.hom)
   have inj : ∀ {a a' : Γ(T.left, W)}, (∀ (Q : S) (h : ⊤ ≤ Q.1.left ⁻¹ᵁ W),
       evalHom3 Q.1.left h a = evalHom3 Q.1.left h a') → a = a' := fun H =>
     sub_eq_zero.1 (eq_zero_of_vanishing_at_finite_set hS (by
@@ -132,31 +132,31 @@ theorem exists_local_morphism_of_coordinates [IsReduced T.left] {ι : Type} (c :
       rw [ev_eq_eval_hom h, map_sub, H ⟨Q, a⟩ h, sub_self]))
   have ch : ∀ (Q : S) (h : ⊤ ≤ Q.1.left ⁻¹ᵁ W), ⊤ ≤ (φ Q).left ⁻¹ᵁ c.U j ∧
       ∀ i, evalHom3 Q.1.left h (s' i * u⁻¹.1) = ev (φ Q).left (c.U j) (c.t j i) := fun Q h => by
-    have a := (h₂ Q fun x hx => hMul7 (h hx)).chart2 c j
-    simp only [← ev_restrict hMul7 h, ev_eq_eval_hom h] at a
+    have a := (h₂ Q fun x hx => hWLeV (h hx)).chart2 c j
+    simp only [← ev_restrict hWLeV h, ev_eq_eval_hom h] at a
     have b : IsUnit (evalHom3 Q.1.left h (s' j)) := hu ▸ u.isUnit.map _
     refine ⟨a.1.2 b, fun i => ?_⟩
     rw [map_mul, a.2 b i, mul_right_comm, ← map_mul, show T.left.presheaf.map _ (s j) = u.1 from
       hu.symm, u.mul_inv, map_one, one_mul]
   choose p hp using c.gen j
   have key : ∀ (Q : S) (h : ⊤ ≤ Q.1.left ⁻¹ᵁ W) b,
-      evalHom3 Q.1.left h (eval₂ requiredDegree.hom (fun i => s' i * u⁻¹.1) (p b)) = evalHom3 _ (ch Q h).1 b :=
+      evalHom3 Q.1.left h (eval₂ preimageT.hom (fun i => s' i * u⁻¹.1) (p b)) = evalHom3 _ (ch Q h).1 b :=
     fun Q h b => by
       rw [← ev_eq_eval_hom (ch Q h).1, hp b Ω e (φ Q) (ch Q h).1, eval₂_comp_left, ← CommRingCat.hom_comp,
         base_proof (Spec.map_preimage _) h (Over.w Q.1)]
       exact congrArg (fun x => eval₂ e x (p b)) (funext (ch Q h).2)
   let ψ : Γ(X.left, c.U j) ⟶ Γ(T.left, W) := CommRingCat.ofHom
-    { toFun := fun b => eval₂ requiredDegree.hom (fun i => s' i * u⁻¹.1) (p b)
+    { toFun := fun b => eval₂ preimageT.hom (fun i => s' i * u⁻¹.1) (p b)
       map_one' := inj fun Q h => by rw [key, map_one, map_one]
       map_zero' := inj fun Q h => by rw [key, map_zero, map_zero]
       map_mul' := fun a b => inj fun Q h => by rw [map_mul, key, key, key, map_mul]
       map_add' := fun a b => inj fun Q h => by rw [map_add, key, key, key, map_add] }
-  have hKey7 : ∀ (Q : S) h, ψ ≫ evalHom3 Q.1.left h = evalHom3 _ (ch Q h).1 := fun Q h =>
+  have hCompat : ∀ (Q : S) h, ψ ≫ evalHom3 Q.1.left h = evalHom3 _ (ch Q h).1 := fun Q h =>
     CommRingCat.hom_ext (RingHom.ext (key Q h))
-  refine ⟨W, hW, Spec.map ψ ≫ (c.isAffineOpen_chart j).fromSpec, top_le_preimage_iff_default_mem.2 hWidthBound, ?_, fun Q q e' => ?_⟩
-  · have : hB10 ≫ ψ = requiredDegree := CommRingCat.hom_ext (RingHom.ext fun a => inj fun Q h => by
-      have : (hB10 ≫ ψ) ≫ evalHom3 Q.1.left h = requiredDegree ≫ evalHom3 Q.1.left h := by
-        rw [Category.assoc, hKey7, base_proof (Spec.map_preimage _) h (Over.w Q.1),
+  refine ⟨W, hW, Spec.map ψ ≫ (c.isAffineOpen_chart j).fromSpec, top_le_preimage_iff_default_mem.2 hxW, ?_, fun Q q e' => ?_⟩
+  · have : preimageX ≫ ψ = preimageT := CommRingCat.hom_ext (RingHom.ext fun a => inj fun Q h => by
+      have : (preimageX ≫ ψ) ≫ evalHom3 Q.1.left h = preimageT ≫ evalHom3 Q.1.left h := by
+        rw [Category.assoc, hCompat, base_proof (Spec.map_preimage _) h (Over.w Q.1),
           base_proof (Spec.map_preimage _) _ (Over.w (φ Q))]
       exact congrArg (fun f => f.hom a) this)
     rw [Category.assoc, ← Spec.map_preimage ((c.isAffineOpen_chart j).fromSpec ≫ X.hom), ← Spec.map_comp, this,
@@ -164,7 +164,7 @@ theorem exists_local_morphism_of_coordinates [IsReduced T.left] {ι : Type} (c :
   · have h : ⊤ ≤ Q.1.left ⁻¹ᵁ W := fun x _ => by
       rw [← e']
       exact hW.range_fromSpec.le ⟨_, rfl⟩
-    rw [(cancel_mono hW.fromSpec).1 (e'.trans (factorial_mem_prime_of_log_norm_bound hW h).symm), ← Spec.map_comp_assoc, hKey7, factorial_mem_prime_of_log_norm_bound]
+    rw [(cancel_mono hW.fromSpec).1 (e'.trans (factorial_mem_prime_of_log_norm_bound hW h).symm), ← Spec.map_comp_assoc, hCompat, factorial_mem_prime_of_log_norm_bound]
 
 end EndoMap
 
@@ -192,7 +192,7 @@ theorem exists_hom_of_points [IsReduced T.left] [IsSeparated X.hom] {ι : Type} 
       q ≫ g a = q' ≫ g b := by
     rintro _ ⟨Q, a, rfl⟩ x y q q' b b'
     exact (g₃ x ⟨Q, a⟩ q b).trans (g₃ y ⟨Q, a⟩ q' b').symm
-  obtain ⟨f, f₁, f₂⟩ := exists_pow_eval_lower_bound hS (A := fun P => Spec Γ(T.left, W P)) (fun P => (hW P).fromSpec) c₁
+  obtain ⟨f, f₁, f₂⟩ := exists_glue_of_local hS (A := fun P => Spec Γ(T.left, W P)) (fun P => (hW P).fromSpec) c₁
     X.hom g g₂ c₂
   refine ⟨Over.homMk f f₁, fun P => Over.OverMorphism.ext ?_⟩
   have e₁ := factorial_mem_prime_of_log_norm_bound (hW P) (g₁ P)

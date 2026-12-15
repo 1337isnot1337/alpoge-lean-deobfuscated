@@ -23,11 +23,11 @@ theorem charpoly_map_eq_prod_embeddings2 (Ω : Type*) [Field Ω] [IsAlgClosed Ω
   apply Polynomial.eq_of_infinite_eval_eq
   refine Set.Infinite.mono ?_ (Set.infinite_range_of_injective (algebraMap k Ω).injective)
   rintro _ ⟨c, rfl⟩
-  have hDetAux4 : Algebra.lmul k K (algebraMap k K c - u) = algebraMap k (Module.End k K) c - Algebra.lmul k K u := by
+  have hLmulSub : Algebra.lmul k K (algebraMap k K c - u) = algebraMap k (Module.End k K) c - Algebra.lmul k K u := by
     ext x
     simp [Algebra.smul_def]
   change eval _ _ = eval _ _
-  rw [eval_map_algebraMap, aeval_algebraMap_apply_eq_algebraMap_eval, LinearMap.eval_charpoly, ← hDetAux4,
+  rw [eval_map_algebraMap, aeval_algebraMap_apply_eq_algebraMap_eval, LinearMap.eval_charpoly, ← hLmulSub,
     ← Algebra.norm_apply, Algebra.norm_eq_prod_embeddings k Ω, eval_prod]
   refine Finset.prod_congr rfl fun σ _ ↦ ?_
   rw [map_sub, AlgHom.commutes, eval_sub, eval_X, eval_C]
@@ -50,7 +50,7 @@ theorem newton_identity_trace_powers (u : K) {j : ℕ} (hj : j ≤ finrank k K) 
 
 theorem eq_zero_of_trace_pow_zero {u : K} (h : ∀ j, j < finrank k K → Algebra.trace k K (u ^ (j + 1)) = 0) :
     u = 0 := by
-  have hLow4 : ∀ j, 1 ≤ j → j ≤ finrank k K → (Algebra.lmul k K u).charpoly.coeff (finrank k K - j) = 0 := by
+  have hCoeffZero : ∀ j, 1 ≤ j → j ≤ finrank k K → (Algebra.lmul k K u).charpoly.coeff (finrank k K - j) = 0 := by
     intro j hj1 hjn
     have hs := newton_identity_trace_powers u hjn
     rw [Finset.sum_eq_zero] at hs
@@ -65,7 +65,7 @@ theorem eq_zero_of_trace_pow_zero {u : K} (h : ∀ j, j < finrank k K → Algebr
     rw [coeff_X_pow]
     rcases lt_trichotomy i (finrank k K) with hi | hi | hi
     · simp only [hi.ne, ↓reduceIte]
-      simpa [Nat.sub_sub_self hi.le] using hLow4 (finrank k K - i) (by omega) (by omega)
+      simpa [Nat.sub_sub_self hi.le] using hCoeffZero (finrank k K - i) (by omega) (by omega)
     · simp only [hi, ↓reduceIte]
       rw [← LinearMap.charpoly_natDegree]
       exact (LinearMap.charpoly_monic _).coeff_natDegree
@@ -79,12 +79,12 @@ theorem charpoly_coeff_isIntegral {A : Type*} [CommRing A] [Algebra A k] [Algebr
     {u : K} (hu : IsIntegral A u) (j : ℕ) : IsIntegral A ((Algebra.lmul k K u).charpoly.coeff j) := by
   let S := integralClosure A (AlgebraicClosure k)
   have hσ : ∀ σ : K →ₐ[k] AlgebraicClosure k, IsIntegral A (σ u) := fun σ ↦ hu.map (σ.restrictScalars A)
-  have hProdBound : ∏ σ : K →ₐ[k] AlgebraicClosure k, (X - C (σ u)) =
+  have hProdEq : ∏ σ : K →ₐ[k] AlgebraicClosure k, (X - C (σ u)) =
       (∏ σ : K →ₐ[k] AlgebraicClosure k, (X - C (⟨σ u, hσ σ⟩ : S))).map (algebraMap S _) := by
     simp [Polynomial.map_prod]
   have hmem : algebraMap S _ ((∏ σ : K →ₐ[k] AlgebraicClosure k, (X - C (⟨σ u, hσ σ⟩ : S))).coeff j) ∈ S :=
     ((∏ σ : K →ₐ[k] AlgebraicClosure k, (X - C (⟨σ u, hσ σ⟩ : S))).coeff j).2
-  rw [← coeff_map, ← hProdBound, ← charpoly_coeff_map_eq_prod] at hmem
+  rw [← coeff_map, ← hProdEq, ← charpoly_coeff_map_eq_prod] at hmem
   exact isIntegral_algebraMap_iff.mp hmem
 
 theorem charpoly_coeff_smul (c : k) (u : K) (j : ℕ) :
@@ -92,7 +92,7 @@ theorem charpoly_coeff_smul (c : k) (u : K) (j : ℕ) :
       c ^ (finrank k K - j) * (Algebra.lmul k K u).charpoly.coeff j := by
   classical
   apply (algebraMap k (AlgebraicClosure k)).injective
-  have hScale9 : ∀ s : Finset (K →ₐ[k] AlgebraicClosure k),
+  have hProdSub : ∀ s : Finset (K →ₐ[k] AlgebraicClosure k),
       (∏ σ ∈ s, (X - C (σ u))).scaleRoots (algebraMap k _ c) = ∏ σ ∈ s, (X - C (σ (c • u))) := by
     intro s
     induction s using Finset.induction_on with
@@ -100,9 +100,9 @@ theorem charpoly_coeff_smul (c : k) (u : K) (j : ℕ) :
     | insert a s ha ih =>
       rw [Finset.prod_insert ha, Finset.prod_insert ha, mul_scaleRoots_of_noZeroDivisors, ih,
         X_sub_C_scaleRoots, map_smul, Algebra.smul_def c (a u), mul_comm (a u)]
-  have hdeg : (∏ σ : K →ₐ[k] AlgebraicClosure k, (X - C (σ u))).natDegree = finrank k K := by
+  have hNatDegree : (∏ σ : K →ₐ[k] AlgebraicClosure k, (X - C (σ u))).natDegree = finrank k K := by
     rw [← charpoly_map_eq_prod_embeddings2, natDegree_map, LinearMap.charpoly_natDegree]
-  rw [map_mul, map_pow, charpoly_coeff_map_eq_prod, charpoly_coeff_map_eq_prod, ← hScale9, coeff_scaleRoots, hdeg,
+  rw [map_mul, map_pow, charpoly_coeff_map_eq_prod, charpoly_coeff_map_eq_prod, ← hProdSub, coeff_scaleRoots, hNatDegree,
     mul_comm]
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

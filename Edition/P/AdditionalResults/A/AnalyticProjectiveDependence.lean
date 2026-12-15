@@ -52,10 +52,10 @@ theorem cone_graph_zariski_closed (h : Cone U G) (hAnalytic2 : AnalyticOnNhd ℂ
         obtain ⟨k, hk⟩ := Function.ne_iff.1 (ne u hu)
         exact mul_ne_zero hi hk (congrFun e (i, k))
       hCompact2 := by
-        obtain ⟨K, hCoordEq26, k2, hLower8⟩ := h.hCompact2
-        refine ⟨K, hCoordEq26, k2, fun u hu => ?_⟩
-        obtain ⟨w, hw, c, hc⟩ := hLower8 u hu
-        obtain ⟨c', hc'⟩ := h₂ u hu w (k2 hw) ⟨c, hc⟩
+        obtain ⟨K, hCoordEq26, hKBound, hKMem⟩ := h.hCompact2
+        refine ⟨K, hCoordEq26, hKBound, fun u hu => ?_⟩
+        obtain ⟨w, hw, c, hc⟩ := hKMem u hu
+        obtain ⟨c', hc'⟩ := h₂ u hu w (hKBound hw) ⟨c, hc⟩
         exact ⟨w, hw, c * c', funext fun z => by simp [hc, hc']; ring⟩
       hFderivInj := fun u hu t c hc => by
         obtain ⟨k, hk⟩ := Function.ne_iff.1 (ne u hu)
@@ -104,8 +104,8 @@ theorem exists_poly_coord_ratio (h : Cone U G) (h₁ : IsLocallyOpenModuloScalar
     {u₀ : E} (hu : u₀ ∈ U) {k₀ : κ} (h₀ : f u₀ k₀ ≠ 0) (k : κ) :
     ∃ a b : MvPolynomial I ℂ, eval (G u₀) b ≠ 0 ∧ ∀ u ∈ U, f u k₀ ≠ 0 → ∀ c : ℂ,
       eval (c • G u) a * f u k₀ = eval (c • G u) b * f u k := by
-  have localVectors : IsOpen (U ×ˢ (Set.univ : Set ℂ)) := h.isOpen.prod isOpen_univ
-  have flattenMatrix : IsPreconnected (U ×ˢ (Set.univ : Set ℂ)) := h.conn.prod isPreconnected_univ
+  have hOpenProd : IsOpen (U ×ˢ (Set.univ : Set ℂ)) := h.isOpen.prod isOpen_univ
+  have hConnProd : IsPreconnected (U ×ˢ (Set.univ : Set ℂ)) := h.conn.prod isPreconnected_univ
   let ev : E × ℂ → MvPolynomial κ (MvPolynomial I ℂ) →+* ℂ := fun v =>
     eval₂Hom (eval (v.2 • G v.1)) ((f v.1 k₀)⁻¹ • f v.1)
   have den : ∀ j, ∃ (N : ℕ) (F : E × ℂ → ℂ), AnalyticOnNhd ℂ F (U ×ˢ Set.univ) ∧
@@ -127,22 +127,22 @@ theorem exists_poly_coord_ratio (h : Cone U G) (h₁ : IsLocallyOpenModuloScalar
       ring
   let P : Ideal (MvPolynomial κ (MvPolynomial I ℂ)) :=
     ⨅ v : {v : E × ℂ // v.1 ∈ U ∧ f v.1 k₀ ≠ 0}, RingHom.ker (ev v.1)
-  have hP5 : ∀ j, j ∈ P ↔ ∀ v : E × ℂ, v.1 ∈ U → f v.1 k₀ ≠ 0 → ev v j = 0 := fun j => by
+  have hMemP : ∀ j, j ∈ P ↔ ∀ v : E × ℂ, v.1 ∈ U → f v.1 k₀ ≠ 0 → ev v j = 0 := fun j => by
     simp only [P, Ideal.mem_iInf, RingHom.mem_ker, Subtype.forall, and_imp]
   have : P.IsPrime := ⟨fun e => one_ne_zero
-    ((map_one _).symm.trans ((hP5 1).1 (e ▸ Submodule.mem_top) (u₀, 1) hu h₀)), fun {j j'} H => by
-      rw [or_iff_not_imp_left, hP5, hP5]
+    ((map_one _).symm.trans ((hMemP 1).1 (e ▸ Submodule.mem_top) (u₀, 1) hu h₀)), fun {j j'} H => by
+      rw [or_iff_not_imp_left, hMemP, hMemP]
       push Not
       rintro ⟨v, v1, v2, v3⟩ w hMem115 hNotMemRange
       obtain ⟨N, F, a, b⟩ := den j
       obtain ⟨N', F', a', b'⟩ := den j'
-      have := analytic_eq_zero_of_ne_zero_imp localVectors flattenMatrix (a.mul (analytic_fst_coord hAnalytic2 k₀)) a' (v := v) ⟨v1, trivial⟩
-        (mul_ne_zero (b v v2 ▸ mul_ne_zero (pow_ne_zero _ v2) v3) v2) (fun z hOneLeZ2 topGram => by
-          have three_term_ratio_bound := right_ne_zero_of_mul topGram
-          have := (hP5 _).1 H z hOneLeZ2.1 three_term_ratio_bound
+      have := analytic_eq_zero_of_ne_zero_imp hOpenProd hConnProd (a.mul (analytic_fst_coord hAnalytic2 k₀)) a' (v := v) ⟨v1, trivial⟩
+        (mul_ne_zero (b v v2 ▸ mul_ne_zero (pow_ne_zero _ v2) v3) v2) (fun z hzU hMulNe => by
+          have hFNe := right_ne_zero_of_mul hMulNe
+          have := (hMemP _).1 H z hzU.1 hFNe
           rw [map_mul] at this
-          rw [b' z three_term_ratio_bound, (mul_eq_zero.1 this).resolve_left fun e =>
-            left_ne_zero_of_mul topGram (by rw [b z three_term_ratio_bound, e, mul_zero]), mul_zero]) w ⟨hMem115, trivial⟩
+          rw [b' z hFNe, (mul_eq_zero.1 this).resolve_left fun e =>
+            left_ne_zero_of_mul hMulNe (by rw [b z hFNe, e, mul_zero]), mul_zero]) w ⟨hMem115, trivial⟩
       rw [b' w hNotMemRange] at this
       exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero _ hNotMemRange)⟩
   obtain ⟨Ω, _, _, φ, hφ⟩ : ∃ (Ω : Type) (_ : Field Ω) (_ : IsAlgClosed Ω)
@@ -154,17 +154,17 @@ theorem exists_poly_coord_ratio (h : Cone U G) (h₁ : IsLocallyOpenModuloScalar
         Ideal.Quotient.eq_zero_iff_mem]⟩
   have := charZero_of_injective_ringHom ((φ.comp C).comp C).injective
   have hC : ∀ r, φ (C r) = 0 ↔ ∀ u ∈ U, ∀ c : ℂ, eval (c • G u) r = 0 := fun r => by
-    rw [hφ, hP5]
-    exact ⟨fun H u hu' c => analytic_eq_zero_of_ne_zero_imp localVectors flattenMatrix (analytic_fst_coord hAnalytic2 k₀) (analytic_eval_cone_smul h r) (v := (u₀, 1))
+    rw [hφ, hMemP]
+    exact ⟨fun H u hu' c => analytic_eq_zero_of_ne_zero_imp hOpenProd hConnProd (analytic_fst_coord hAnalytic2 k₀) (analytic_eval_cone_smul h r) (v := (u₀, 1))
       ⟨hu, trivial⟩ h₀ (fun v v1 v2 => by simpa [ev] using H v v1.1 v2) (u, c) ⟨hu', trivial⟩,
       fun H v v1 _ => by simpa [ev] using H v.1 v1 v.2⟩
   have one : φ (X k₀) = 1 := by
-    rw [← sub_eq_zero, ← map_one φ, ← map_sub, hφ, hP5]
+    rw [← sub_eq_zero, ← map_one φ, ← map_sub, hφ, hMemP]
     intro v _ v2
     simp [ev, v2]
   have sub : ∀ j : MvPolynomial κ (MvPolynomial I ℂ), (∀ u ∈ U, ∀ c t : ℂ,
       eval₂ (eval (c • G u)) (t • f u) j = 0) → φ j = 0 := fun j H =>
-    (hφ j).2 ((hP5 j).2 fun v v1 _ => H v.1 v1 _ _)
+    (hφ j).2 ((hMemP j).2 fun v v1 _ => H v.1 v1 _ _)
   obtain ⟨i₀, hi⟩ := Function.ne_iff.1 (h.ne u₀ hu)
   obtain ⟨a, b, hBaseCase9, hab⟩ := exists_ratio_of_unique_fibers φ (i₀ := i₀)
     (fun e => hi (by simpa using (hC _).1 e u₀ hu 1)) (fun x y y' hx H H' => by
@@ -173,9 +173,9 @@ theorem exists_poly_coord_ratio (h : Cone U G) (h₁ : IsLocallyOpenModuloScalar
         rwa [eval₂_sub, eval₂_X, eval₂_one, sub_eq_zero] at this
       obtain ⟨u, u1, ⟨c, rfl⟩, d, rfl⟩ := cone_graph_zariski_closed h hAnalytic2 ne h₂ hx
         (fun e => by simpa [e] using hCoordEq26 H) fun j hj => H j (sub j hj)
-      obtain ⟨u', hGridMem, ⟨c', e⟩, d', rfl⟩ := cone_graph_zariski_closed h hAnalytic2 ne h₂ hx
+      obtain ⟨u', huMem, ⟨c', e⟩, d', rfl⟩ := cone_graph_zariski_closed h hAnalytic2 ne h₂ hx
         (fun e => by simpa [e] using hCoordEq26 H') fun j hj => H' j (sub j hj)
-      obtain ⟨m, hm⟩ := h₂ u u1 u' hGridMem ⟨c⁻¹ * c', by
+      obtain ⟨m, hm⟩ := h₂ u u1 u' huMem ⟨c⁻¹ * c', by
         rw [mul_smul, ← e, inv_smul_smul₀ (left_ne_zero_of_smul hx)]⟩
       have a := hCoordEq26 H
       have a' := hCoordEq26 H'
@@ -187,34 +187,34 @@ theorem exists_poly_coord_ratio (h : Cone U G) (h₁ : IsLocallyOpenModuloScalar
   obtain ⟨a₀, a1, a2⟩ := exists_scale_integral_coordinates (eval (G u₀)) (fun c => ⟨C c, eval_C c⟩)
     { φ with commutes' := fun _ => rfl } one
     (⨅ v : U × ℂ × ℂ, RingHom.ker (eval₂Hom (eval (v.2.1 • G v.1)) (v.2.2 • f v.1)))
-    (fun j hj n => (hφ _).2 ((hP5 _).2 fun v v1 v2 => by
+    (fun j hj n => (hφ _).2 ((hMemP _).2 fun v v1 v2 => by
       change eval₂ _ _ _ = 0
       rw [eval₂_eq_eval_map, map_homogeneous_component]
       refine eval_component_zero_of_smul_zero (fun c => ?_) n
       rw [smul_smul, ← eval₂_eq_eval_map]
       exact Ideal.mem_iInf.1 hj (⟨v.1, v1⟩, v.2, _)))
-    fun y H hyPos => by
+    fun y H hyProp => by
       by_contra hy
       obtain ⟨u, u1, c, d, rfl⟩ := cone_graph_zariski_closed h hAnalytic2 ne h₂ (h.ne u₀ hu) hy fun j hj =>
         H j (Ideal.mem_iInf.2 fun v => hj v.1 v.1.2 _ _)
       obtain ⟨m, hm⟩ := h₂ u₀ hu u u1 c
       refine h₀ ?_
-      rw [hm, Pi.smul_apply, (smul_eq_zero.1 hyPos).resolve_left (left_ne_zero_of_smul hy), smul_zero]
-  obtain ⟨Q, hPowLe14, IsGoodPlace2⟩ := a2 k
-  change Q.eval₂ (φ.comp C) (φ (C a₀) * φ (X k)) = 0 at IsGoodPlace2
+      rw [hm, Pi.smul_apply, (smul_eq_zero.1 hyProp).resolve_left (left_ne_zero_of_smul hy), smul_zero]
+  obtain ⟨Q, hQMonic, hQEval⟩ := a2 k
+  change Q.eval₂ (φ.comp C) (φ (C a₀) * φ (X k)) = 0 at hQEval
   obtain ⟨a', b', c1, c2⟩ := exists_local_ratio_of_integral h h₁ hu (a := a₀ * a) (b := b)
-    (by simpa [hC] using hBaseCase9) hPowLe14 fun u u1 c hb => by
+    (by simpa [hC] using hBaseCase9) hQMonic fun u u1 c hb => by
       have e := (hC ((Q.scaleRoots b).eval (a₀ * a))).1 (by
         change (φ.comp C) _ = 0
         rw [← Polynomial.eval₂_at_apply, show (φ.comp C) (a₀ * a) =
           (φ.comp C) b * (φ (C a₀) * φ (X k)) by simp [← hab]; ring,
-          Polynomial.scaleRoots_eval₂_mul, IsGoodPlace2, mul_zero]) u u1 c
+          Polynomial.scaleRoots_eval₂_mul, hQEval, mul_zero]) u u1 c
       rw [← Polynomial.eval₂_at_apply, ← mul_div_cancel₀ (eval (c • G u) (a₀ * a)) hb,
         Polynomial.scaleRoots_eval₂_mul] at e
       exact (mul_eq_zero.1 e).resolve_left (pow_ne_zero _ hb)
   refine ⟨a', a₀ * b', by simp [a1, c1], fun u u1 huMem14 c => ?_⟩
   have e := (hC _).2 c2
-  have := (hP5 _).1 ((hφ (C a' - C (a₀ * b') * X k)).1 (mul_left_cancel₀ hBaseCase9 (by
+  have := (hMemP _).1 ((hφ (C a' - C (a₀ * b') * X k)).1 (mul_left_cancel₀ hBaseCase9 (by
     simp only [map_sub, map_mul] at e ⊢
     linear_combination -e - φ (C a₀) * φ (C b') * hab))) (u, c) u1 huMem14
   simp only [ev, map_sub, map_mul, eval₂Hom_C, eval₂Hom_X', Pi.smul_apply, smul_eq_mul] at this ⊢
@@ -299,7 +299,7 @@ theorem multihomogeneous_law_of_analytic (h : MultiCone U g) (h₁ : IsLocallyOp
     HasMultihomogeneousRepresentation (RingHom.id ℂ) (fun (u : U) j => g j u) fun u => f u := by
   classical
   intro u₀
-  obtain ⟨p, d, p1, p2, hStep16⟩ := exists_homogeneous_poly_rep (productCone h) (proj_open_tensor_prod h h₁) hAnalytic2 ne
+  obtain ⟨p, d, p1, p2, hPEq⟩ := exists_homogeneous_poly_rep (productCone h) (proj_open_tensor_prod h h₁) hAnalytic2 ne
     (fun u hu u' hu' ⟨c, hc⟩ => h₂ u hu u' hu' (exists_smul_of_prod_smul (h.ne u hu) hc)) u₀.2
   refine ⟨fun k => bind₁ (fun y : ∀ j, ι j => ∏ j, X ⟨j, y j⟩) (p k),
     d • ∑ j, Finsupp.single j 1, fun k => ?_, ?_, fun u => ?_⟩
@@ -313,7 +313,7 @@ theorem multihomogeneous_law_of_analytic (h : MultiCone U g) (h₁ : IsLocallyOp
     rw [← eval_prod_monomial_bind (fun s => g s.1 u₀ s.2) (p k)]
     have := congrFun e k
     exact this
-  · obtain ⟨c, hc⟩ := hStep16 u u.2
+  · obtain ⟨c, hc⟩ := hPEq u u.2
     refine ⟨c, funext fun k => ?_⟩
     have := congrFun hc k
     rw [← eval_prod_monomial_bind (fun s => g s.1 u s.2) (p k)] at this

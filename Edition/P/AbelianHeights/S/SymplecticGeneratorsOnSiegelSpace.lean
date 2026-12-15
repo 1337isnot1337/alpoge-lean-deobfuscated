@@ -107,7 +107,7 @@ theorem det_automorphy_partialInversion (τ : Matrix (Fin (g + 1)) (Fin (g + 1))
 
 theorem mobius_partialInversion {τ : Matrix (Fin (g + 1)) (Fin (g + 1)) ℂ} (hτ : τ 0 0 ≠ 0) :
     symplecticMobius (partialInversionSymplectic g) τ = partialInversionMatrix τ := by
-  have hDetAux4 : IsUnit (automorphyFactor3 (partialInversionSymplectic g) τ).det := by
+  have hDetUnit : IsUnit (automorphyFactor3 (partialInversionSymplectic g) τ).det := by
     rw [det_automorphy_partialInversion]
     exact isUnit_iff_ne_zero.2 hτ
   have hmul : partialInversionMatrix τ * automorphyFactor3 (partialInversionSymplectic g) τ =
@@ -117,6 +117,6 @@ theorem mobius_partialInversion {τ : Matrix (Fin (g + 1)) (Fin (g + 1)) ℂ} (h
     rw [Matrix.mul_apply, Fin.sum_univ_succ]
     refine Fin.cases ?_ (fun j => ?_) j <;> refine Fin.cases ?_ (fun i => ?_) i <;>
       simp [partialInversionMatrix, Matrix.one_apply, Fin.succ_ne_zero, Fin.succ_inj] <;> field_simp <;> ring
-  rw [symplecticMobius, ← hmul, Matrix.mul_nonsing_inv_cancel_right _ _ hDetAux4]
+  rw [symplecticMobius, ← hmul, Matrix.mul_nonsing_inv_cancel_right _ _ hDetUnit]
 
 end ArithmeticCore.AbelianHeights2

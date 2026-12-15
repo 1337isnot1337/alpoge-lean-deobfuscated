@@ -38,9 +38,9 @@ private theorem initial_embedding_closed_immersion {S X : Scheme.{u}} (ι : S �
 
 private theorem chosen_blowup_is_noetherian (hno : BlowupPreservesNoetherian.{u})
     {A : Scheme.{u}} (hA : AlgebraicGeometry.IsNoetherian A) (Z : A.IdealSheafData) :
-    AlgebraicGeometry.IsNoetherian (exists_tangent_cone Z) := by
+    AlgebraicGeometry.IsNoetherian (blowup2 Z) := by
   have := hA
-  exact hno A (exists_tangent_cone Z) (exists_tangent_cone.proj Z) Z (exists_tangent_cone.proj_isBlowup Z)
+  exact hno A (blowup2 Z) (blowup2.proj Z) Z (blowup2.proj_isBlowup Z)
 
 private theorem comap_pushforward_ideal_eq {S' A : Scheme.{u}} (σ : S' ⟶ A)
     [AlgebraicGeometry.IsClosedImmersion σ] (J : S'.IdealSheafData) :
@@ -58,12 +58,12 @@ private theorem exists_blowup_strict_transform_embedding (hres : BlowupRestricti
     [AlgebraicGeometry.IsClosedImmersion σ] (J : S'.IdealSheafData) {S'' : Scheme.{u}}
     (f : S'' ⟶ S') (hf : isBlowup f J)
     (hc : ∀ T ∈ irreducibleComponents ↥S', ¬ T ⊆ (J.support : Set ↥S')) :
-    ∃ τ : S'' ⟶ exists_tangent_cone (pushforwardIdeal σ J),
+    ∃ τ : S'' ⟶ blowup2 (pushforwardIdeal σ J),
       AlgebraicGeometry.IsClosedImmersion τ ∧
-      τ ≫ exists_tangent_cone.proj (pushforwardIdeal σ J) = f ≫ σ ∧
-      τ.ker = strictTransformIdeal (exists_tangent_cone.proj (pushforwardIdeal σ J)) (pushforwardIdeal σ J) σ.ker := by
-  have hπ : isBlowup (exists_tangent_cone.proj (pushforwardIdeal σ J)) (pushforwardIdeal σ J) :=
-    exists_tangent_cone.proj_isBlowup _
+      τ ≫ blowup2.proj (pushforwardIdeal σ J) = f ≫ σ ∧
+      τ.ker = strictTransformIdeal (blowup2.proj (pushforwardIdeal σ J)) (pushforwardIdeal σ J) σ.ker := by
+  have hπ : isBlowup (blowup2.proj (pushforwardIdeal σ J)) (pushforwardIdeal σ J) :=
+    blowup2.proj_isBlowup _
   have hcomap : (pushforwardIdeal σ J).comap σ = J := comap_pushforward_ideal_eq σ J
   have hsupp : ∀ T ∈ irreducibleComponents ↥S',
       ¬ (σ.base '' T) ⊆ ((pushforwardIdeal σ J).support : Set ↥A) := by
@@ -71,22 +71,22 @@ private theorem exists_blowup_strict_transform_embedding (hres : BlowupRestricti
     refine hc T hT ?_
     have h2 := (Set.image_subset_iff.mp hsub).trans (preimage_support_subset_comap_support σ (pushforwardIdeal σ J))
     rwa [hcomap] at h2
-  obtain ⟨ψ, hRegular2, hPsiContDiff⟩ := hres A (exists_tangent_cone (pushforwardIdeal σ J)) S' σ
-    (exists_tangent_cone.proj (pushforwardIdeal σ J)) (pushforwardIdeal σ J) hπ hsupp
-  rw [hcomap] at hPsiContDiff
-  have hab : hPsiContDiff.lift f hf.1 ≫ ψ = f := hPsiContDiff.closed_immersion_lift_comp f hf.1
-  have hba : hf.lift ψ hPsiContDiff.1 ≫ f = ψ := hf.closed_immersion_lift_comp ψ hPsiContDiff.1
-  have hProductEq7 : hPsiContDiff.lift f hf.1 ≫ hf.lift ψ hPsiContDiff.1 = 𝟙 S'' := by
-    refine hf.lift_injective3 hf.1 ?_ (Category.id_comp f)
+  obtain ⟨ψ, hPsiSpec, hPsiPb⟩ := hres A (blowup2 (pushforwardIdeal σ J)) S' σ
+    (blowup2.proj (pushforwardIdeal σ J)) (pushforwardIdeal σ J) hπ hsupp
+  rw [hcomap] at hPsiPb
+  have hab : hPsiPb.lift f hf.1 ≫ ψ = f := hPsiPb.lift_comp2 f hf.1
+  have hba : hf.lift ψ hPsiPb.1 ≫ f = ψ := hf.lift_comp2 ψ hPsiPb.1
+  have hLiftComp : hPsiPb.lift f hf.1 ≫ hf.lift ψ hPsiPb.1 = 𝟙 S'' := by
+    refine hf.lift_unique4 hf.1 ?_ (Category.id_comp f)
     rw [Category.assoc, hba, hab]
-  have hIdentity11 : hf.lift ψ hPsiContDiff.1 ≫ hPsiContDiff.lift f hf.1 = 𝟙 _ := by
-    refine hPsiContDiff.lift_injective3 hPsiContDiff.1 ?_ (Category.id_comp ψ)
+  have hLiftCompInv : hf.lift ψ hPsiPb.1 ≫ hPsiPb.lift f hf.1 = 𝟙 _ := by
+    refine hPsiPb.lift_unique4 hPsiPb.1 ?_ (Category.id_comp ψ)
     rw [Category.assoc, hab, hba]
-  have : IsIso (hPsiContDiff.lift f hf.1) := ⟨⟨hf.lift ψ hPsiContDiff.1, hProductEq7, hIdentity11⟩⟩
-  refine ⟨hPsiContDiff.lift f hf.1 ≫
-      (strictTransformIdeal (exists_tangent_cone.proj (pushforwardIdeal σ J)) (pushforwardIdeal σ J) σ.ker).subschemeι,
+  have : IsIso (hPsiPb.lift f hf.1) := ⟨⟨hf.lift ψ hPsiPb.1, hLiftComp, hLiftCompInv⟩⟩
+  refine ⟨hPsiPb.lift f hf.1 ≫
+      (strictTransformIdeal (blowup2.proj (pushforwardIdeal σ J)) (pushforwardIdeal σ J) σ.ker).subschemeι,
     inferInstance, ?_, ?_⟩
-  · rw [Category.assoc, ← hRegular2, ← Category.assoc, hab]
+  · rw [Category.assoc, ← hPsiSpec, ← Category.assoc, hab]
   · rw [Scheme.Hom.ker_comp_of_isIso]
     exact Scheme.IdealSheafData.ker_subschemeι _
 
@@ -96,10 +96,10 @@ private theorem exists_next_stage_embedding (hres : BlowupRestrictionProperty.{u
     (hσ : AlgebraicGeometry.IsClosedImmersion σ) (hA : AlgebraicGeometry.IsNoetherian A)
     (hc : ∀ T ∈ irreducibleComponents ↥(s.obj n),
         ¬ T ⊆ ((s.center n).support : Set ↥(s.obj n))) :
-    ∃ τ : s.obj (n + 1) ⟶ exists_tangent_cone (pushforwardIdeal σ (s.center n)),
+    ∃ τ : s.obj (n + 1) ⟶ blowup2 (pushforwardIdeal σ (s.center n)),
       AlgebraicGeometry.IsClosedImmersion τ ∧
-      τ ≫ exists_tangent_cone.proj (pushforwardIdeal σ (s.center n)) = s.map n ≫ σ ∧
-      τ.ker = strictTransformIdeal (exists_tangent_cone.proj (pushforwardIdeal σ (s.center n)))
+      τ ≫ blowup2.proj (pushforwardIdeal σ (s.center n)) = s.map n ≫ σ ∧
+      τ.ker = strictTransformIdeal (blowup2.proj (pushforwardIdeal σ (s.center n)))
           (pushforwardIdeal σ (s.center n)) σ.ker := by
   have := hσ
   have := hA
@@ -112,7 +112,7 @@ private def nextStageEmbedding (hres : BlowupRestrictionProperty.{u})
     (hσ : AlgebraicGeometry.IsClosedImmersion σ) (hA : AlgebraicGeometry.IsNoetherian A)
     (hc : ∀ T ∈ irreducibleComponents ↥(s.obj n),
         ¬ T ⊆ ((s.center n).support : Set ↥(s.obj n))) :
-    s.obj (n + 1) ⟶ exists_tangent_cone (pushforwardIdeal σ (s.center n)) :=
+    s.obj (n + 1) ⟶ blowup2 (pushforwardIdeal σ (s.center n)) :=
   (exists_next_stage_embedding hres hno s n hn A σ hσ hA hc).choose
 
 private theorem next_stage_embedding_closed_immersion (hres : BlowupRestrictionProperty.{u})
@@ -130,7 +130,7 @@ private theorem next_stage_embedding_comp_proj (hres : BlowupRestrictionProperty
     (hσ : AlgebraicGeometry.IsClosedImmersion σ) (hA : AlgebraicGeometry.IsNoetherian A)
     (hc : ∀ T ∈ irreducibleComponents ↥(s.obj n),
         ¬ T ⊆ ((s.center n).support : Set ↥(s.obj n))) :
-    nextStageEmbedding hres hno s n hn A σ hσ hA hc ≫ exists_tangent_cone.proj (pushforwardIdeal σ (s.center n)) =
+    nextStageEmbedding hres hno s n hn A σ hσ hA hc ≫ blowup2.proj (pushforwardIdeal σ (s.center n)) =
       s.map n ≫ σ :=
   (exists_next_stage_embedding hres hno s n hn A σ hσ hA hc).choose_spec.2.1
 
@@ -141,7 +141,7 @@ private theorem next_stage_embedding_ker (hres : BlowupRestrictionProperty.{u})
     (hc : ∀ T ∈ irreducibleComponents ↥(s.obj n),
         ¬ T ⊆ ((s.center n).support : Set ↥(s.obj n))) :
     (nextStageEmbedding hres hno s n hn A σ hσ hA hc).ker =
-      strictTransformIdeal (exists_tangent_cone.proj (pushforwardIdeal σ (s.center n)))
+      strictTransformIdeal (blowup2.proj (pushforwardIdeal σ (s.center n)))
         (pushforwardIdeal σ (s.center n)) σ.ker :=
   (exists_next_stage_embedding hres hno s n hn A σ hσ hA hc).choose_spec.2.2
 
@@ -160,7 +160,7 @@ private def pushforwardStageStep (hres : BlowupRestrictionProperty.{u})
     (n : ℕ) (st : PushforwardStage s n) :
     Σ t : PushforwardStage s (n + 1), (t.scheme3 ⟶ st.scheme3) :=
   if h : n < s.length then
-    ⟨{ scheme3 := exists_tangent_cone (pushforwardIdeal st.emb (s.center n))
+    ⟨{ scheme3 := blowup2 (pushforwardIdeal st.emb (s.center n))
        emb := nextStageEmbedding hres hno s n h st.scheme3 st.emb st.finiteType2
          (st.succLe (Nat.le_of_lt h)) (hCenterEq4 n h)
        finiteType2 := next_stage_embedding_closed_immersion hres hno s n h st.scheme3 st.emb
@@ -168,7 +168,7 @@ private def pushforwardStageStep (hres : BlowupRestrictionProperty.{u})
        succLe := fun _ =>
          chosen_blowup_is_noetherian hno (st.succLe (Nat.le_of_lt h))
            (pushforwardIdeal st.emb (s.center n)) },
-     exists_tangent_cone.proj (pushforwardIdeal st.emb (s.center n))⟩
+     blowup2.proj (pushforwardIdeal st.emb (s.center n))⟩
   else
     ⟨{ scheme3 := s.obj (n + 1)
        emb := 𝟙 (s.obj (n + 1))
@@ -184,7 +184,7 @@ private theorem pushforward_stage_step_is_blowup (hres : BlowupRestrictionProper
     isBlowup (pushforwardStageStep hres hno s hCenterEq4 n st).2 (pushforwardIdeal st.emb (s.center n)) := by
   unfold pushforwardStageStep
   rw [dif_pos h]
-  exact exists_tangent_cone.proj_isBlowup _
+  exact blowup2.proj_isBlowup _
 
 private theorem pushforward_stage_step_commutes (hres : BlowupRestrictionProperty.{u})
     (hno : BlowupPreservesNoetherian.{u}) {S : Scheme.{u}} (s : BlowupSequenceData S)

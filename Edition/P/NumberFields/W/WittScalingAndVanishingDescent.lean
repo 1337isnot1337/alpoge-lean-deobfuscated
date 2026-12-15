@@ -166,12 +166,12 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous
 open ArithmeticCore.E.PositivelyHomogeneous (HomogenizationLaws SubstitutionLaws2 InversePowCoeffBounds WittMulSupportWeights)
 
-theorem witt_null_space_descent_of_inputs (hH : HomogenizationLaws) (hΦ : SubstitutionLaws2) (hB : InversePowCoeffBounds) (hW : WittMulSupportWeights) (hAction : RelationCoefficientSubstitutionLaws)
-    (hBalance : HomogenizedRelationExactWeights)
-    (hRT : RelationProductTransferReduction) (hPLe : SelectedFrobeniusPowerTransfer) (hDegreeInput9 : BoundedSlotBezoutIdentity) (hN : LevelExponentAndDegreeBounds) (hC : NullSpaceTransferReduction)
+theorem witt_null_space_descent_of_inputs (hH : HomogenizationLaws) (hΦ : SubstitutionLaws2) (hB : InversePowCoeffBounds) (hW : WittMulSupportWeights) (hBase91 : RelationCoefficientSubstitutionLaws)
+    (hRelation62 : HomogenizedRelationExactWeights)
+    (hRT : RelationProductTransferReduction) (hFrobenius11 : SelectedFrobeniusPowerTransfer) (hBezout13 : BoundedSlotBezoutIdentity) (hN : LevelExponentAndDegreeBounds) (hC : NullSpaceTransferReduction)
     (hSc : ExactWeightScalingLaw)
-    (hHomogEval2 : HomogenizedEvaluationAtOne) (hCoeffVanish2 : ScaledSubstitutionEvaluation) (hE : HomogenizationSubstitutionImplication) (hDescent9 : WittNullSpaceDescentReduction) : WittNullSpaceDescent :=
-  hDescent9 (hC hH hΦ (hRT hH hΦ hB hW hAction hBalance) hPLe hDegreeInput9 hN) (hE hH hΦ hSc hHomogEval2 hCoeffVanish2)
+    (hHomogEval2 : HomogenizedEvaluationAtOne) (hExtra7 : ScaledSubstitutionEvaluation) (hE : HomogenizationSubstitutionImplication) (hDescent9 : WittNullSpaceDescentReduction) : WittNullSpaceDescent :=
+  hDescent9 (hC hH hΦ (hRT hH hΦ hB hW hBase91 hRelation62) hFrobenius11 hBezout13 hN) (hE hH hΦ hSc hHomogEval2 hExtra7)
 
 end ArithmeticCore.NumberFields.PositivelyHomogeneous
 
@@ -359,7 +359,7 @@ end HomogenizationSubstitutionImplication
 
 open HomogenizationSubstitutionImplication in
 theorem selectedEndpoint : HomogenizationSubstitutionImplication := by
-  intro _ _ hScale hESpec hCoeffVanish2 ι s n k hn τ p _ E P hP m z' hMulEqOne hOtherZSpec
+  intro _ _ hScale hESpec hExtra7 ι s n k hn τ p _ E P hP m z' hMulEqOne hOtherZSpec
   set c : PrimeCoordinates.PrimeFieldClosure p := (z' pairGradingTwist).coeff 0 with hcEq
   have hCoeffZeroMulC : m.coeff 0 * c = 1 := by
     rw [hcEq, ← WittVector.mul_coeff_zero, hMulEqOne, WittVector.one_coeff_zero]
@@ -390,7 +390,7 @@ theorem selectedEndpoint : HomogenizationSubstitutionImplication := by
       show WittVector.teichmuller p c * m * (WittVector.teichmuller p c⁻¹ * z' pairGradingTwist) =
         (WittVector.teichmuller p c * WittVector.teichmuller p c⁻¹) * (m * z' pairGradingTwist) by
           ring, hcc, hMulEqOne, one_mul]
-  rw [hCoeffVanish2 ι s n k τ p P x _ hn hxt hWitness] at h2
+  rw [hExtra7 ι s n k τ p P x _ hn hxt hWitness] at h2
   refine Eq.trans ?_ h2
   refine congrArg (fun y => ev (PrimeCoordinates.PrimeFieldClosure p) _ y P) (funext fun l => ?_)
   simp only [hx]

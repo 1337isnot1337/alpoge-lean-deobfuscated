@@ -18,10 +18,9 @@ variable {p : ℕ} [Fact p.Prime]
 private lemma sum_matrix_two_by_columns (F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ) :
     ∑ Z, F Z = ∑ a : Fin 2 → ZMod p, ∑ b : Fin 2 → ZMod p, F !![a 0, b 0; a 1, b 1] := by
   rw [← Fintype.sum_prod_type']
-  refine (Fintype.sum_bijective (fun exists_fourth_roots : (Fin 2 → ZMod p) × (Fin 2 → ZMod p) =>
-    !![exists_fourth_roots.1 0, exists_fourth_roots.2 0; exists_fourth_roots.1 1, exists_fourth_roots.2 1])
-        (Function.bijective_iff_has_inverse.2
-      ⟨fun Y => (fun i => Y i 0, fun i => Y i 1), fun exists_fourth_roots => ?_, fun Y => ?_⟩) _ _
+  refine (Fintype.sum_bijective (fun vecPair : (Fin 2 → ZMod p) × (Fin 2 → ZMod p) =>
+    !![vecPair.1 0, vecPair.2 0; vecPair.1 1, vecPair.2 1]) (Function.bijective_iff_has_inverse.2
+      ⟨fun Y => (fun i => Y i 0, fun i => Y i 1), fun vecPair => ?_, fun Y => ?_⟩) _ _
         fun _ => rfl).symm
   · ext i <;> fin_cases i <;> rfl
   · exact (Matrix.eta_fin_two Y).symm
@@ -108,10 +107,10 @@ private lemma square_lattice_G_six_eq_zero : (periodPairOf I).G 6 = 0 := by
   rw [← CharZero.eq_neg_self_iff, PeriodPair.G, ← tsum_neg, ← squareLatticeMulIEquiv.tsum_eq]
   congr 1 with l
   change ((Complex.I * l) ^ 6)⁻¹ = -((l : ℂ) ^ 6)⁻¹
-  have h6 : Complex.I ^ 6 = -1 := by
+  have hISix : Complex.I ^ 6 = -1 := by
     rw [show (6 : ℕ) = 2 * 3 by rfl, pow_mul, Complex.I_sq]
     norm_num
-  rw [mul_pow, h6, neg_one_mul, inv_neg]
+  rw [mul_pow, hISix, neg_one_mul, inv_neg]
 
 private lemma lattice_c6_I_eq_zero : latticeC6 I = 0 := by
   simp [latticeC6, PeriodPair.g₃, square_lattice_G_six_eq_zero]
@@ -132,9 +131,9 @@ private lemma lattice_discriminant_I_ne_zero (hS : wpDifferenceUnits) (hIndexJ :
   have hpos : (0 : ℝ) < ‖((p : ℂ) ^ m) ^ 2‖ := by
     exact norm_pos_iff.2 (pow_ne_zero _ (pow_ne_zero _
       (Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero)))
-  have hRealization : ∀ᶠ τ in nhds I, modularJ τ = 0 := by
+  have hDenomEq5 : ∀ᶠ τ in nhds I, modularJ τ = 0 := by
     filter_upwards [hc.eventually (Metric.ball_mem_nhds _ hpos)] with τ hτ
-    have huAux11 : u τ = 0 := by
+    have huZero : u τ = 0 := by
       by_contra hne'
       have hp0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
       have : (p : ℂ) ^ m * u τ * ((p : ℂ) ^ m / u τ) = ((p : ℂ) ^ m) ^ 2 := by
@@ -143,16 +142,16 @@ private lemma lattice_discriminant_I_ne_zero (hS : wpDifferenceUnits) (hIndexJ :
       exact lt_irrefl _ hτ
     have hd : latticeDiscriminant τ = 0 := by
       simp only [hu, wpDifferenceRatio, div_eq_zero_iff, pow_eq_zero_iff, ne_eq, OfNat.ofNat_ne_zero,
-        not_false_eq_true, sub_eq_zero] at huAux11
-      exact huAux11.resolve_left (hNonzero τ)
+        not_false_eq_true, sub_eq_zero] at huZero
+      exact huZero.resolve_left (hNonzero τ)
     rw [← hIndexJ, latticeJ, hd, div_zero]
   have hcont : ContinuousAt ofComplex (I : ℂ) :=
     (mdifferentiableAt_ofComplex (by simp : 0 < (I : ℂ).im)).continuousAt
   rw [ContinuousAt, ofComplex_apply] at hcont
   have hz : ∀ᶠ z in nhds (I : ℂ), modularJ (ofComplex z) - modularJ I = 0 :=
-    (hcont.eventually hRealization).mono fun z hz => by rw [hz, hRealization.self_of_nhds, sub_zero]
+    (hcont.eventually hDenomEq5).mono fun z hz => by rw [hz, hDenomEq5.self_of_nhds, sub_zero]
   have h3 := hO I
-  rw [analyticOrderAt_eq_top.2 hz, hRealization.self_of_nhds] at h3
+  rw [analyticOrderAt_eq_top.2 hz, hDenomEq5.self_of_nhds] at h3
   simp at h3
 
 private lemma lattice_c4_I_ne_zero (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ) (hO : jRamificationOrder) :
@@ -223,8 +222,7 @@ private lemma wp_eq_or_neg_of_fricke_one_eq_I (hS : wpDifferenceUnits) (hIndexJ 
   field_simp at h
   exact sq_eq_sq_iff_eq_or_eq_neg.1 h
 
-private lemma torsion_wp_rotate_at_i_and_ne_zero (hW : frickeInvariance) (hS : wpDifferenceUnits) (hIndexJ :
-    latticeJEqJ) (hO : jRamificationOrder)
+private lemma torsion_wp_rotate_at_i_and_ne_zero (hW : frickeInvariance) (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ) (hO : jRamificationOrder)
     (hp : 37 ≤ p) {a : Fin 2 → ZMod p} (ha : a ≠ 0) :
     torsionWeierstrassP p ![-a 1, a 0] I = -torsionWeierstrassP p a I ∧ torsionWeierstrassP p a I ≠ 0 := by
   obtain ⟨h0, h1, h2⟩ := rotate_ne_zero_and_ne_self_or_neg hp ha
@@ -262,17 +260,17 @@ private lemma eq_rotation_pow_of_pointwise_rotation (hp : 37 ≤ p) {M : Matrix 
   have ht := hn t
   rw [← e] at ht
   generalize quarterTurn p ^ (n s).val = U at hs ht
-  have hAction4 : ∀ i, M i 1 = U i 1 ∧ M i 0 = U i 0 := fun i => by
+  have hColsEq : ∀ i, M i 1 = U i 1 ∧ M i 0 = U i 0 := fun i => by
     have e1 := congrFun hs i
     have e2 := congrFun ht i
     simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
       Matrix.cons_val_one] at e1 e2
-    have e3 : M i 1 = U i 1 :=
+    have hColOneEq : M i 1 = U i 1 :=
       mul_right_cancel₀ (sub_ne_zero.2 hst) (by linear_combination e1 - e2)
-    exact ⟨e3, by linear_combination e1 - s * e3⟩
+    exact ⟨hColOneEq, by linear_combination e1 - s * hColOneEq⟩
   ext i j
   fin_cases j
-  exacts [(hAction4 i).2, (hAction4 i).1]
+  exacts [(hColsEq i).2, (hColsEq i).1]
 
 private lemma fricke_analytic_at_I (hE : frickeIntegralExpansion) (k : Fin 3) {a : Fin 2 → ZMod p}
     (ha : a ≠ 0) : AnalyticAt ℂ (fun z => frickeFunction k p a (ofComplex z)) Complex.I := by
@@ -301,9 +299,9 @@ private lemma fricke_aux_at_i_ne_zero (hW : frickeInvariance) (hE : frickeIntegr
   have h1 := fricke_analytic_at_I hE 1 ha
   have hj : analyticOrderAt (fun z : ℂ => modularJ (ofComplex z) - 1728) Complex.I = 2 := by
     simpa [j_at_I_eq_1728 hS hIndexJ hO] using hO I
-  have hajNe : AnalyticAt ℂ (fun z : ℂ => modularJ (ofComplex z) - 1728) Complex.I :=
+  have hAnalyticJ : AnalyticAt ℂ (fun z : ℂ => modularJ (ofComplex z) - 1728) Complex.I :=
     (analyticOrderAt_ne_zero.1 (by rw [hj]; norm_num)).1
-  have hOrder9 : analyticOrderAt (fun z => frickeFunction 1 p a (ofComplex z)) Complex.I = 0 := by
+  have hOrderZero : analyticOrderAt (fun z => frickeFunction 1 p a (ofComplex z)) Complex.I = 0 := by
     rw [h1.analyticOrderAt_eq_zero, of_complex_I]
     exact div_ne_zero (mul_ne_zero (pow_ne_zero _ (lattice_c4_I_ne_zero hS hIndexJ hO))
       (pow_ne_zero _ (torsion_wp_rotate_at_i_and_ne_zero hW hS hIndexJ hO hp ha).2)) (lattice_discriminant_I_ne_zero hS hIndexJ hO)
@@ -319,7 +317,7 @@ private lemma fricke_aux_at_i_ne_zero (hW : frickeInvariance) (hE : frickeIntegr
     funext z
     simpa [sq] using (hR p a (ofComplex z)).1
   have e2 := congrArg (analyticOrderAt · Complex.I) e
-  simp only [analyticOrderAt_mul h0 h0, analyticOrderAt_mul hajNe h1, hj, hOrder9] at e2
+  simp only [analyticOrderAt_mul h0 h0, analyticOrderAt_mul hAnalyticJ h1, hj, hOrderZero] at e2
   have h3 := add_le_add h2 h2
   rw [e2] at h3
   exact absurd h3 (by decide)
@@ -336,12 +334,12 @@ private lemma fricke_aux_rotation_eq_neg (hW : frickeInvariance) (hE : frickeInt
   have hd := (fricke_analytic_at_I hE 0 hb).differentiableAt.hasDerivAt
   rw [← hI] at hd
   have hc := hd.comp Complex.I hinv
-  have hRealization : (fun z => frickeFunction 0 p a (ofComplex z)) =ᶠ[nhds Complex.I]
+  have hDenomEq5 : (fun z => frickeFunction 0 p a (ofComplex z)) =ᶠ[nhds Complex.I]
       (fun z => frickeFunction 0 p ((quarterTurn p).mulVec a) (ofComplex z)) ∘ fun z : ℂ => (-z)⁻¹ := by
     filter_upwards [isOpen_upperHalfPlaneSet.mem_nhds (show 0 < Complex.I.im by simp)] with z hz
     rw [← fricke_quarter_turn_S hW, ofComplex_apply_of_im_pos hz, modular_S_smul,
       Function.comp_apply, ← ofComplex_apply (UpperHalfPlane.mk _ _)]
-  rw [frickeZeroDerivAtI, frickeZeroDerivAtI, (hc.congr_of_eventuallyEq hRealization).deriv, hI]
+  rw [frickeZeroDerivAtI, frickeZeroDerivAtI, (hc.congr_of_eventuallyEq hDenomEq5).deriv, hI]
   ring
 
 private lemma rotation_pow_mul_vec_and_fricke_aux (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hp : 37 ≤ p)
@@ -355,8 +353,8 @@ private lemma rotation_pow_mul_vec_and_fricke_aux (hW : frickeInvariance) (hE : 
     exact ⟨(rotate_ne_zero_and_ne_self_or_neg hp ih.1).1, by ring⟩
 
 private noncomputable def frickeAtAdjugate (h : GL (Fin 2) (ZMod p)) (τ : ℍ)
-    (lift2 : Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0}) : ℂ :=
-  frickeFunction lift2.1 p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate.mulVec lift2.2.1) τ
+    (indexPair9 : Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0}) : ℂ :=
+  frickeFunction indexPair9.1 p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate.mulVec indexPair9.2.1) τ
 
 private noncomputable def partialFourierRightTranslate (w : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ)
     (h : GL (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ :=
@@ -433,9 +431,9 @@ private lemma fricke_polynomial_differentiable_I (hE : frickeIntegralExpansion) 
   induction g using MvPolynomial.induction_on with
   | C a => simp
   | add f g hf hg => simpa using hf.fun_add hg
-  | mul_X f lift2 hf =>
+  | mul_X f indexPair9 hf =>
     simpa [frickeAtAdjugate] using hf.fun_mul
-      (fricke_analytic_at_I hE lift2.1 (gl_adjugate_mul_vec_ne_zero h lift2.2.2)).differentiableAt
+      (fricke_analytic_at_I hE indexPair9.1 (gl_adjugate_mul_vec_ne_zero h indexPair9.2.2)).differentiableAt
 
 private lemma adjugate_and_inv_eq_rotation_pow (hW : frickeInvariance) (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ)
     (hO : jRamificationOrder) (hp : 37 ≤ p) {h : GL (Fin 2) (ZMod p)}
@@ -447,23 +445,23 @@ private lemma adjugate_and_inv_eq_rotation_pow (hW : frickeInvariance) (hS : wpD
       exists_rotation_pow_of_fricke_eq_at_i hW hS hIndexJ hO hp ha (gl_adjugate_mul_vec_ne_zero h ha)
         (by simpa [frickeAtAdjugate] using congrFun e (1, ⟨a, ha⟩))
   refine ⟨n, hn, Units.inv_eq_of_mul_eq_one_right ?_⟩
-  have hDetAux4 := congrArg Matrix.det hn
-  rw [Matrix.det_adjugate, Matrix.det_pow] at hDetAux4
+  have hDetEq := congrArg Matrix.det hn
+  rw [Matrix.det_adjugate, Matrix.det_pow] at hDetEq
   simp only [Fintype.card_fin, Nat.add_one_sub_one, pow_one, quarterTurn, Matrix.det_fin_two_of,
-    mul_zero, mul_one, zero_sub, neg_neg, one_pow] at hDetAux4
-  rw [← hn, Matrix.mul_adjugate, hDetAux4, one_smul]
+    mul_zero, mul_one, zero_sub, neg_neg, one_pow] at hDetEq
+  rw [← hn, Matrix.mul_adjugate, hDetEq, one_smul]
 
 private lemma translated_fourier_eigen_quarter_turn {v : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} {ε : ℂ}
     (hU : ∀ X, matrixFourierTransform v X = ε * v X) {h : GL (Fin 2) (ZMod p)} {n : ℕ}
     (hn : ((h⁻¹ : GL (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p)) = quarterTurn p ^ n)
     (X : Matrix (Fin 2) (Fin 2) (ZMod p)) :
     partialFourierRightTranslate (secondColumnFourierTransform v) h X = ε ^ n * v X := by
-  have hLin2 : ∀ (c : ℂ) (f : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ) Y,
+  have hSmulApply : ∀ (c : ℂ) (f : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ) Y,
       secondColumnFourierTransform (fun Z => c * f Z) Y = c * secondColumnFourierTransform f Y := by
     intro c f Y
     simp only [secondColumnFourierTransform, Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _ => by ring
-  have hPowBound8 : ∀ (m : ℕ) Y,
+  have hTransformPow : ∀ (m : ℕ) Y,
       secondColumnFourierTransform v (Y * quarterTurn p ^ m) = ε ^ m * secondColumnFourierTransform v Y := by
     intro m
     induction m with
@@ -471,14 +469,13 @@ private lemma translated_fourier_eigen_quarter_turn {v : Matrix (Fin 2) (Fin 2) 
     | succ m ih =>
       intro Y
       rw [pow_succ, ← Matrix.mul_assoc, quarterTurn, ← partial_fourier_fourier_eq_right_S,
-        show matrixFourierTransform v = fun Z => ε * v Z from funext hU, hLin2, ← quarterTurn, ih]
+        show matrixFourierTransform v = fun Z => ε * v Z from funext hU, hSmulApply, ← quarterTurn, ih]
       ring
   rw [partialFourierRightTranslate, hn]
-  simp only [hPowBound8]
-  rw [hLin2, partial_fourier_involutive]
+  simp only [hTransformPow]
+  rw [hSmulApply, partial_fourier_involutive]
 
-theorem exists_iterated_deriv_at_i (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG : frickeGaloisAction)
-    (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ)
+theorem exists_iterated_deriv_at_i (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG : frickeGaloisAction) (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ)
     (hR : frickeRelations) (hO : jRamificationOrder) (hp : 37 ≤ p) (k : ℕ) (hk : k < 2) (v : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ)
     (hWitness : ∀ X, v (-X) = v X) (hU : ∀ X, matrixFourierTransform v X = (-1) ^ k * v X) :
     ∃ (n : ℕ) (F : Fin n → Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ) (a : Fin n → ℂ), (∀ i, IsBoundedDenominatorMatrixForm (F i)) ∧
@@ -522,14 +519,14 @@ theorem exists_iterated_deriv_at_i (hW : frickeInvariance) (hE : frickeIntegralE
   · refine ⟨fun l hl => ?_, ?_⟩
     · obtain rfl : l = 0 := by omega
       simp [of_complex_I, frickeAtAdjugate,   fricke_zero_I_eq_zero]
-    · have hDerivative := HasDerivAt.fun_sum (u := Finset.univ) fun (h : GL (Fin 2) (ZMod p)) _ =>
+    · have hDerivSum := HasDerivAt.fun_sum (u := Finset.univ) fun (h : GL (Fin 2) (ZMod p)) _ =>
         ((((fricke_analytic_at_I hE 0
           (gl_adjugate_mul_vec_ne_zero h ha)).differentiableAt.hasDerivAt.const_mul
             ((T.card : ℂ) * frickeZeroDerivAtI ![(1 : ZMod p), 0])⁻¹).mul
           (fricke_polynomial_differentiable_I hE h g).hasDerivAt).const_mul
             (partialFourierRightTranslate (secondColumnFourierTransform v) h X))
       simp only [iteratedDeriv_one, pow_one]
-      refine hDerivative.deriv.trans ?_
+      refine hDerivSum.deriv.trans ?_
       simp only [of_complex_I, fricke_zero_I_eq_zero, mul_zero, zero_mul, add_zero, ← mul_assoc]
       refine hsum _ fun h hh => ?_
       obtain ⟨m, hm', hm⟩ :=

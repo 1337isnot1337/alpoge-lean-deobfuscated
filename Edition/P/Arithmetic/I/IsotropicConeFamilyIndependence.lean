@@ -9,7 +9,7 @@ public import P.Arithmetic.C.CartanAndIsotropicStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open Matrix
 
@@ -17,12 +17,12 @@ namespace IsotropicAvoidingAssembly
 
 variable {p : ℕ} [Fact p.Prime]
 
-theorem linearIndependent_of_not_mem_span (u₁ secondVolume u₃ : Fin 3 → ZMod p) (h₁ : u₁ ≠ 0)
-    (h₂ : ∀ a : ZMod p, secondVolume ≠ a • u₁) (h₃ : ∀ a b : ZMod p, u₃ ≠ a • u₁ + b • secondVolume) :
-    LinearIndependent (ZMod p) ![u₁, secondVolume, u₃] := by
+theorem linearIndependent_of_not_mem_span (u₁ uSnd2 u₃ : Fin 3 → ZMod p) (h₁ : u₁ ≠ 0)
+    (h₂ : ∀ a : ZMod p, uSnd2 ≠ a • u₁) (h₃ : ∀ a b : ZMod p, u₃ ≠ a • u₁ + b • uSnd2) :
+    LinearIndependent (ZMod p) ![u₁, uSnd2, u₃] := by
   rw [Fintype.linearIndependent_iff]
   intro g hg
-  have hc : ∀ j, g 0 * u₁ j + g 1 * secondVolume j + g 2 * u₃ j = 0 := fun j => by
+  have hc : ∀ j, g 0 * u₁ j + g 1 * uSnd2 j + g 2 * u₃ j = 0 := fun j => by
     have := congrFun hg j
     simpa [Fin.sum_univ_three] using this
   by_cases hg2 : g 2 = 0
@@ -89,14 +89,14 @@ end IsotropicAvoidingAssembly
 
 open IsotropicAvoidingAssembly in
 theorem isotropic_family_independence : IsotropicAvoidingAssembly := by
-  intro hLine3 hind p _ hp V hV
+  intro hBase hind p _ hp V hV
   classical
   have hp2 : p ≠ 2 := by omega
-  obtain ⟨ν, hν, hNonzero⟩ := hLine3 p hp2
+  obtain ⟨ν, hν, hNonzero⟩ := hBase p hp2
   let B : Finset (ZMod p) := (V ×ˢ V).biUnion fun q =>
     Finset.univ.filter fun t => ∃ a b : ZMod p, ν t = a • q.1 + b • q.2
   have hB : B.card < p := by
-    have hVAux5 : V.card * V.card ≤ 36 * 36 := Nat.mul_le_mul hV hV
+    have hVSq : V.card * V.card ≤ 36 * 36 := Nat.mul_le_mul hV hV
     calc B.card ≤ ∑ q ∈ V ×ˢ V,
           (Finset.univ.filter fun t => ∃ a b : ZMod p, ν t = a • q.1 + b • q.2).card :=
           Finset.card_biUnion_le
@@ -111,7 +111,7 @@ theorem isotropic_family_independence : IsotropicAvoidingAssembly := by
     have := Finset.card_le_card (fun x _ => h x : (Finset.univ : Finset (ZMod p)) ⊆ B)
     rw [Finset.card_univ, ZMod.card] at this
     omega
-  have htSpec : t ≠ t + 1 := fun h => one_ne_zero (by linear_combination -h : (1 : ZMod p) = 0)
+  have htNeSucc : t ≠ t + 1 := fun h => one_ne_zero (by linear_combination -h : (1 : ZMod p) = 0)
   set w := ν (t + 1)
   set c := ν t ⬝ᵥ w with hc
   have hc0 : c ≠ 0 := by
@@ -120,8 +120,8 @@ theorem isotropic_family_independence : IsotropicAvoidingAssembly := by
       rw [add_dotProduct, dotProduct_add, dotProduct_add, dotProduct_comm w (ν t), ← hc, h0,
         (hν t).2, (hν (t + 1)).2]
       simp
-    refine hind p hp2 (ν t) w (ν t + w) (hν t).2 (hν (t + 1)).2 hiso (fun a => hNonzero t (t + 1) a htSpec)
-      (fun a h => hNonzero t (t + 1) (a - 1) htSpec ?_) (fun a h => hNonzero (t + 1) t (a - 1) htSpec.symm ?_) 1 1 ?_
+    refine hind p hp2 (ν t) w (ν t + w) (hν t).2 (hν (t + 1)).2 hiso (fun a => hNonzero t (t + 1) a htNeSucc)
+      (fun a h => hNonzero t (t + 1) (a - 1) htNeSucc ?_) (fun a h => hNonzero (t + 1) t (a - 1) htNeSucc.symm ?_) 1 1 ?_
     · rw [sub_smul, one_smul, ← h]
       abel
     · rw [sub_smul, one_smul, ← h]
@@ -131,24 +131,24 @@ theorem isotropic_family_independence : IsotropicAvoidingAssembly := by
   · rw [cross_dot_cross, (hν t).2, (hν (t + 1)).2, dotProduct_comm w (ν t), ← hc]
     simpa using hc0
   · intro w' h1 h2
-    have hCross : ν t ⨯₃ (ν t ⨯₃ w) = c • ν t := by
+    have hCrossCross : ν t ⨯₃ (ν t ⨯₃ w) = c • ν t := by
       rw [cross_cross_eq_smul_sub_smul', (hν t).2, ← hc]
       simp
-    have hZeroTerm : c • (w' ⨯₃ ν t) = 0 := by
+    have hSmulCross : c • (w' ⨯₃ ν t) = 0 := by
       have : w' ⨯₃ (ν t ⨯₃ (ν t ⨯₃ w)) = 0 := by
         rw [cross_cross_eq_smul_sub_smul', h2, dotProduct_comm (ν t) w', h1]
         simp
-      rw [hCross, map_smul] at this
+      rw [hCrossCross, map_smul] at this
       exact this
-    have hIdem : w' ⨯₃ ν t = 0 := (smul_eq_zero.mp hZeroTerm).resolve_left hc0
-    have hExp := cross_cross_eq_smul_sub_smul w' (ν t) w
-    rw [hIdem, ← hc] at hExp
-    simp only [map_zero, LinearMap.zero_apply] at hExp
+    have hCrossZero : w' ⨯₃ ν t = 0 := (smul_eq_zero.mp hSmulCross).resolve_left hc0
+    have hCrossExpand := cross_cross_eq_smul_sub_smul w' (ν t) w
+    rw [hCrossZero, ← hc] at hCrossExpand
+    simp only [map_zero, LinearMap.zero_apply] at hCrossExpand
     refine ⟨c⁻¹ * (w' ⬝ᵥ w), ?_⟩
-    rw [mul_smul, sub_eq_zero.mp hExp.symm, smul_smul, inv_mul_cancel₀ hc0, one_smul]
-  · intro v hWitness v' hv' a b h
+    rw [mul_smul, sub_eq_zero.mp hCrossExpand.symm, smul_smul, inv_mul_cancel₀ hc0, one_smul]
+  · intro v hvMem v' hv' a b h
     apply ht
     simp only [B, Finset.mem_biUnion, Finset.mem_product, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨(v, v'), ⟨hWitness, hv'⟩, a, b, h⟩
+    exact ⟨(v, v'), ⟨hvMem, hv'⟩, a, b, h⟩
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

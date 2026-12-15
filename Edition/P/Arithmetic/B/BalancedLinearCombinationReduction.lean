@@ -60,15 +60,15 @@ theorem two_small_translates_impossible (w : InfinitePlace F) (a b : F) (θ : �
   have h1 : ((k + 1 : ℕ) : ℝ) * w b ≤ w (a + ((j₁ + (k + 1) : ℕ) : F) * b) + w (a + (j₁ : F) * b) := by
     rw [← place_natCast_mul, e]; exact place_sub_le2 w _ _
   have hk : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos k
-  have hNonneg6 : 0 ≤ w b := apply_nonneg w b
+  have hWbNonneg : 0 ≤ w b := apply_nonneg w b
   have hwb : w b ≤ w (a + ((j₁ + (k + 1) : ℕ) : F) * b) + w (a + (j₁ : F) * b) := by nlinarith
   have he : Real.exp (θ - 5) = Real.exp 4 * Real.exp (θ - 9) := by
     rw [← Real.exp_add]; ring_nf
-  have hSixteenLe : (16 : ℝ) < Real.exp 4 := by
-    have hPow27 : (2.7 : ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
-    have hEstimate12 : Real.exp 4 = Real.exp 1 ^ 4 := by rw [← Real.exp_nat_mul]; norm_num
-    have hp := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2.7) hPow27 4
-    rw [hEstimate12]; norm_num at hp; linarith
+  have hSixteenLtExpFour : (16 : ℝ) < Real.exp 4 := by
+    have hExpOneLower : (2.7 : ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+    have hExpFourEqPow : Real.exp 4 = Real.exp 1 ^ 4 := by rw [← Real.exp_nat_mul]; norm_num
+    have hp := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2.7) hExpOneLower 4
+    rw [hExpFourEqPow]; norm_num at hp; linarith
   have hE : 0 < Real.exp (θ - 9) := Real.exp_pos _
   nlinarith [mul_le_mul_of_nonneg_left hwb (by linarith : (0 : ℝ) ≤ finrank ℚ F)]
 
@@ -77,7 +77,7 @@ theorem small_translate_index_unique (w : InfinitePlace F) (a b : F) (θ : ℝ) 
     (b₁ : (finrank ℚ F : ℝ) * w (a + j₁ * b) < Real.exp (θ - 9))
     (b₂ : (finrank ℚ F : ℝ) * w (a + j₂ * b) < Real.exp (θ - 9)) : j₁ = j₂ := by
   have hd : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hNonneg6 : 0 ≤ w b := apply_nonneg w b
+  have hWbNonneg : 0 ≤ w b := apply_nonneg w b
   have hE : 0 < Real.exp (θ - 9) := Real.exp_pos _
   have hExpLe12 : Real.exp (θ - 9) ≤ Real.exp (θ - 5) / 2 := by
     have he : Real.exp (θ - 5) = Real.exp 4 * Real.exp (θ - 9) := by
@@ -85,7 +85,7 @@ theorem small_translate_index_unique (w : InfinitePlace F) (a b : F) (θ : ℝ) 
     have h2 : (2 : ℝ) ≤ Real.exp 4 := by
       have := Real.add_one_le_exp (4 : ℝ); linarith
     rw [he]; nlinarith
-  rcases lt_or_ge (8 * finrank ℚ F * w b) (w a) with hUpper | hPowLe
+  rcases lt_or_ge (8 * finrank ℚ F * w b) (w a) with hWaLt | hWaGe
   ·
     exfalso
     have hmax : max (w a) (w b) = w a := max_eq_left (by nlinarith)
@@ -101,7 +101,7 @@ theorem small_translate_index_unique (w : InfinitePlace F) (a b : F) (θ : ℝ) 
       le_mul_of_one_le_left (apply_nonneg _ _) hd
     linarith
   · have hb : Real.exp (θ - 5) ≤ 8 * finrank ℚ F * w b :=
-      hab.trans (max_le hPowLe (le_mul_of_one_le_left hNonneg6 (by linarith)))
+      hab.trans (max_le hWaGe (le_mul_of_one_le_left hWbNonneg (by linarith)))
     rcases lt_trichotomy j₁ j₂ with h | h | h
     · exact (two_small_translates_impossible w a b θ hb h b₁ b₂).elim
     · exact h
@@ -122,10 +122,10 @@ theorem exists_small_nat_add_mul_lower_bound (a b : F) (θ : ℝ) (hab : ∀ w :
   choose f hf using h'
   have hc : Fintype.card (InfinitePlace F) < Fintype.card (Fin (4 * finrank ℚ F + 1)) := by
     rw [Fintype.card_fin]; have := card_infinite_places_le_finrank3 (F := F); omega
-  obtain ⟨i, i', hNonzero, heq⟩ := Fintype.exists_ne_map_eq_of_card_lt f hc
+  obtain ⟨i, i', hIndicesNe, heq⟩ := Fintype.exists_ne_map_eq_of_card_lt f hc
   have h2 := hf i'
   rw [← heq] at h2
-  exact hNonzero (Fin.ext (small_translate_index_unique (f i) a b θ (hab (f i)) (Nat.lt_succ_iff.1 i.2) (hf i) h2))
+  exact hIndicesNe (Fin.ext (small_translate_index_unique (f i) a b θ (hab (f i)) (Nat.lt_succ_iff.1 i.2) (hf i) h2))
 
 theorem exists_balanced_divisible_combination (hB : fractionalIdealPlaceBounds) (a b Δ : 𝓞 F) (θ : ℝ) (hΔ : Δ ≠ 0) (hab : a ≠ 0 ∨ b ≠ 0)
     (hN : 4 * Real.log (Ideal.absNorm (Ideal.span {a, b})) ≤ finrank ℚ F * θ) :
@@ -140,13 +140,13 @@ theorem exists_balanced_divisible_combination (hB : fractionalIdealPlaceBounds) 
     rcases hab with h' | h'
     · exact h' ha
     · exact h' hb
-  have hNeTop3 : Ideal.span {Δ} * Ideal.span ({a, b} : Set (𝓞 F)) ≠ ⊥ := by
+  have hIdealMulNeBot : Ideal.span {Δ} * Ideal.span ({a, b} : Set (𝓞 F)) ≠ ⊥ := by
     rw [Ne, Ideal.mul_eq_bot, not_or]
     exact ⟨by rw [Ideal.span_singleton_eq_bot]; exact hΔ, hSpanNe⟩
   have hI0 : ((Ideal.span {Δ} * Ideal.span ({a, b} : Set (𝓞 F)) : Ideal (𝓞 F)) : FractionalIdeal (𝓞 F)⁰ F) ≠ 0 := by
     intro h
-    exact hNeTop3 (FractionalIdeal.coeIdeal_eq_zero.1 h)
-  have hDelta17 : ((Algebra.norm ℤ Δ).natAbs : ℝ) ≤ Real.exp (logHouse Δ) ^ finrank ℚ F := by
+    exact hIdealMulNeBot (FractionalIdeal.coeIdeal_eq_zero.1 h)
+  have hNormDeltaLe : ((Algebra.norm ℤ Δ).natAbs : ℝ) ≤ Real.exp (logHouse Δ) ^ finrank ℚ F := by
     rw [Nat.cast_natAbs, Int.cast_abs]
     exact (abs_int_norm_le_house_pow_finrank Δ).trans (pow_le_pow_left₀ (house_nonneg _) (house_le_exp_log_house Δ) _)
   have hab' : ((Ideal.absNorm (Ideal.span ({a, b} : Set (𝓞 F))) : ℕ) : ℝ) ≤ Real.exp (θ / 4) ^ finrank ℚ F := by
@@ -157,14 +157,14 @@ theorem exists_balanced_divisible_combination (hB : fractionalIdealPlaceBounds) 
   have key : ((Algebra.norm ℤ Δ).natAbs : ℝ) * ((Ideal.absNorm (Ideal.span ({a, b} : Set (𝓞 F))) : ℕ) : ℝ) ≤
       Real.exp (logHouse Δ + θ / 4) ^ finrank ℚ F := by
     rw [Real.exp_add, mul_pow]
-    exact mul_le_mul hDelta17 hab' (Nat.cast_nonneg _) (by positivity)
+    exact mul_le_mul hNormDeltaLe hab' (Nat.cast_nonneg _) (by positivity)
   have hnorm : ((FractionalIdeal.absNorm ((Ideal.span {Δ} * Ideal.span ({a, b} : Set (𝓞 F)) : Ideal (𝓞 F)) :
       FractionalIdeal (𝓞 F)⁰ F) : ℚ) : ℝ) ≤ ∏ w : InfinitePlace F, Real.exp (logHouse Δ + θ / 4) ^ w.mult := by
     rw [FractionalIdeal.coeIdeal_absNorm, Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq, map_mul,
       Ideal.absNorm_span_singleton]
     exact_mod_cast key
-  obtain ⟨u, huAux3, hu⟩ := hB F _ (fun _ => Real.exp (logHouse Δ + θ / 4)) hI0 (fun _ => Real.exp_pos _) hnorm
-  obtain ⟨M, hMI, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).1 huAux3
+  obtain ⟨u, hUMem, hu⟩ := hB F _ (fun _ => Real.exp (logHouse Δ + θ / 4)) hI0 (fun _ => Real.exp_pos _) hnorm
+  obtain ⟨M, hMI, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).1 hUMem
   obtain ⟨z, hz, rfl⟩ := Ideal.mem_span_singleton_mul.1 hMI
   obtain ⟨x, y, rfl⟩ := Ideal.mem_span_pair.1 hz
   exact ⟨x, y, hu⟩
@@ -173,12 +173,12 @@ end LinearCombinationReduction
 
 open LinearCombinationReduction in
 theorem linear_combination_reduction : LinearCombinationReduction := by
-  intro hB hR F _ _ a b Δ θ hΔ ha hb hThetaLower5 hθ hab hN
+  intro hB hR F _ _ a b Δ θ hΔ ha hb hThetaBound hθ hab hN
   have hd : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hC := CoordDual.Data2.number_field_constant_bounds F
-  have hLBound : 0 ≤ logHouse Δ := HeightElimination.logHouse_nonneg2 Δ
-  have hTheta : 0 ≤ θ := by linarith
-  have hLogEq9 : 2 * (finrank ℚ F : ℝ) ≤ idealApproximationConstant F := by
+  have hLogHouseNonneg : 0 ≤ logHouse Δ := HeightElimination.logHouse_nonneg2 Δ
+  have hThetaNonneg : 0 ≤ θ := by linarith
+  have hTwiceFinrankLe : 2 * (finrank ℚ F : ℝ) ≤ idealApproximationConstant F := by
     have h1 : (1 : ℝ) ≤ Real.exp (logRootDiscriminant F) := Real.one_le_exp hC.1
     unfold idealApproximationConstant; nlinarith
   have hK : 3 * idealApproximationConstant F * Real.exp (logHouse Δ) ≤ Real.exp (θ / 32) := by
@@ -186,26 +186,26 @@ theorem linear_combination_reduction : LinearCombinationReduction := by
     calc 3 * idealApproximationConstant F * Real.exp (logHouse Δ) = Real.exp (Real.log (3 * idealApproximationConstant F) + logHouse Δ) := by
           rw [Real.exp_add, Real.exp_log h3]
       _ ≤ Real.exp (θ / 32) := Real.exp_le_exp.2 (by linarith)
-  have hExpAux3 : (1 : ℝ) ≤ Real.exp (logHouse Δ) := Real.one_le_exp hLBound
-  have hFinrankPos : (finrank ℚ F : ℝ) ≤ Real.exp (θ / 32) / 6 := by nlinarith
-  have hSumNe : a ≠ 0 ∨ b ≠ 0 := by
+  have hOneLeExpLogHouse : (1 : ℝ) ≤ Real.exp (logHouse Δ) := Real.one_le_exp hLogHouseNonneg
+  have hFinrankLeExpDivSix : (finrank ℚ F : ℝ) ≤ Real.exp (θ / 32) / 6 := by nlinarith
+  have hANeOrBNe : a ≠ 0 ∨ b ≠ 0 := by
     by_contra h
     push_neg at h
     obtain ⟨w⟩ : Nonempty (InfinitePlace F) := inferInstance
     have := hab w
     simp [h.1, h.2] at this <;> linarith [Real.exp_pos (θ - 5)]
-  obtain ⟨x, y, hM⟩ := exists_balanced_divisible_combination hB a b Δ θ hΔ hSumNe hN
-  obtain ⟨j, hj, hGood⟩ := exists_small_nat_add_mul_lower_bound (a : F) (b : F) θ hab
+  obtain ⟨x, y, hM⟩ := exists_balanced_divisible_combination hB a b Δ θ hΔ hANeOrBNe hN
+  obtain ⟨j, hj, hJSpec⟩ := exists_small_nat_add_mul_lower_bound (a : F) (b : F) θ hab
   obtain ⟨M, hMDef4⟩ : ∃ M : 𝓞 F, M = Δ * (x * a + y * b) := ⟨_, rfl⟩
   rw [← hMDef4] at hM
-  have hMBound6 : ∀ w : InfinitePlace F, w (M : F) ≤ Real.exp (θ / 32) * Real.exp (θ / 4) := by
+  have hPlaceMLe : ∀ w : InfinitePlace F, w (M : F) ≤ Real.exp (θ / 32) * Real.exp (θ / 4) := by
     intro w
     refine (hM w).2.trans ?_
     have e : 3 * idealApproximationConstant F * Real.exp (logHouse Δ + θ / 4) = 3 * idealApproximationConstant F * Real.exp (logHouse Δ) * Real.exp (θ / 4) := by
       rw [Real.exp_add]; ring
     rw [e]
     exact mul_le_mul_of_nonneg_right hK (Real.exp_pos _).le
-  have hMBound : M ≠ 0 := by
+  have hMNeZero : M ≠ 0 := by
     obtain ⟨w⟩ : Nonempty (InfinitePlace F) := inferInstance
     intro h0
     have h1 := (hM w).1
@@ -213,35 +213,35 @@ theorem linear_combination_reduction : LinearCombinationReduction := by
     have h2 : 0 < idealApproximationConstant F * Real.exp (logHouse Δ + θ / 4) := mul_pos (by linarith) (Real.exp_pos _)
     simp at h1
     linarith
-  refine ⟨j, M, hj, hMBound, Dvd.intro _ hMDef4.symm, ?_, ?_, ?_⟩
+  refine ⟨j, M, hj, hMNeZero, Dvd.intro _ hMDef4.symm, ?_, ?_, ?_⟩
   · have h1 : logHouse M ≤ Real.log (Real.exp (θ / 32) * Real.exp (θ / 4)) :=
       logHouse_le_log_of_house_le M (by rw [← Real.exp_add]; exact Real.one_le_exp (by linarith))
-        (house_le_of_places_le2 _ (by positivity) hMBound6)
+        (house_le_of_places_le2 _ (by positivity) hPlaceMLe)
     rw [← Real.exp_add, Real.log_exp] at h1
     linarith
   · intro w
-    have := hGood w
+    have := hJSpec w
     push_cast
     exact this
-  · intro N hNCubeLe
+  · intro N hNLower
     have hT : ∀ z : ℝ, z ≤ 3 * θ + -(θ / 2) → Real.exp z ≤ N * Real.exp (-(θ / 2)) := fun z hz =>
       calc Real.exp z ≤ Real.exp (3 * θ + -(θ / 2)) := Real.exp_le_exp.2 hz
         _ = Real.exp (3 * θ) * Real.exp (-(θ / 2)) := Real.exp_add _ _
-        _ ≤ N * Real.exp (-(θ / 2)) := mul_le_mul_of_nonneg_right hNCubeLe (Real.exp_pos _).le
-    have hNBound : (0 : ℝ) ≤ N := Nat.cast_nonneg N
-    have hT1 : (1 : ℝ) ≤ N * Real.exp (-(θ / 2)) := by
+        _ ≤ N * Real.exp (-(θ / 2)) := mul_le_mul_of_nonneg_right hNLower (Real.exp_pos _).le
+    have hNNonneg : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+    have hOneLeScaledN : (1 : ℝ) ≤ N * Real.exp (-(θ / 2)) := by
       have := hT 0 (by linarith); rwa [Real.exp_zero] at this
-    have hLogTLe : Real.log (N * Real.exp (-(θ / 2))) = Real.log N - θ / 2 := by
-      have hpBound : (0 : ℝ) < N := by nlinarith [Real.exp_pos (-(θ / 2))]
-      rw [Real.log_mul hpBound.ne' (Real.exp_pos _).ne', Real.log_exp]; ring
+    have hLogScaledN : Real.log (N * Real.exp (-(θ / 2))) = Real.log N - θ / 2 := by
+      have hNPos : (0 : ℝ) < N := by nlinarith [Real.exp_pos (-(θ / 2))]
+      rw [Real.log_mul hNPos.ne' (Real.exp_pos _).ne', Real.log_exp]; ring
     obtain ⟨g, hg⟩ : ∃ g : 𝓞 F, g = a + j * b := ⟨_, rfl⟩
     rw [← hg]
-    have hMain : ∀ w : InfinitePlace F, Real.exp (θ - 9) ≤ finrank ℚ F * w (g : F) := by
-      intro w; have := hGood w; rw [hg]; push_cast; exact this
+    have hPlaceGLower : ∀ w : InfinitePlace F, Real.exp (θ - 9) ≤ finrank ℚ F * w (g : F) := by
+      intro w; have := hJSpec w; rw [hg]; push_cast; exact this
     have hg0 : g ≠ 0 := by
       obtain ⟨w⟩ : Nonempty (InfinitePlace F) := inferInstance
       intro h0
-      have := hMain w
+      have := hPlaceGLower w
       rw [h0] at this
       simp at this
       linarith [Real.exp_pos (θ - 9)]
@@ -249,7 +249,7 @@ theorem linear_combination_reduction : LinearCombinationReduction := by
       (infinite_place_le_exp_log_house3 w a).trans (Real.exp_le_exp.2 ha)
     have hwb : ∀ w : InfinitePlace F, w (b : F) ≤ Real.exp θ := fun w =>
       (infinite_place_le_exp_log_house3 w b).trans (Real.exp_le_exp.2 hb)
-    have hPlaceBound3 : ∀ w : InfinitePlace F, w (g : F) ≤ 5 * finrank ℚ F * Real.exp θ := by
+    have hPlaceGUpper : ∀ w : InfinitePlace F, w (g : F) ≤ 5 * finrank ℚ F * Real.exp θ := by
       intro w
       rw [hg]
       push_cast
@@ -261,15 +261,15 @@ theorem linear_combination_reduction : LinearCombinationReduction := by
     obtain ⟨t, ht⟩ : ∃ t : 𝓞 F, t = (N : 𝓞 F) * Δ * (y - x * j) - c₀ * (Δ * g) := ⟨_, rfl⟩
     obtain ⟨s, hs⟩ : ∃ s : 𝓞 F, s = Δ * ((N : 𝓞 F) * x + c₀ * b) := ⟨_, rfl⟩
     rw [← ht] at hc₀
-    have auxiliaryBlockCompatibility : (N : 𝓞 F) * M = s * g + t * b := by rw [hs, ht, hMDef4, hg]; ring
-    have hSlotAdd : ∀ w : InfinitePlace F, w (t : F) ≤ Real.exp (θ / 32) ^ 2 * Real.exp θ := by
+    have hNMLinearCombination : (N : 𝓞 F) * M = s * g + t * b := by rw [hs, ht, hMDef4, hg]; ring
+    have hPlaceTLe : ∀ w : InfinitePlace F, w (t : F) ≤ Real.exp (θ / 32) ^ 2 * Real.exp θ := by
       intro w
       have h1 := hc₀ w
       have h2 : w ((Δ * g : 𝓞 F) : F) = w (Δ : F) * w (g : F) := by push_cast; exact map_mul w _ _
       rw [h2] at h1
       have hP : idealApproximationConstant F * Real.exp (logHouse Δ) ≤ Real.exp (θ / 32) / 3 := by linarith
-      have hDeltaBound21 : w (Δ : F) ≤ Real.exp (logHouse Δ) := infinite_place_le_exp_log_house3 w Δ
-      have hg' := hPlaceBound3 w
+      have hPlaceDeltaLe : w (Δ : F) ≤ Real.exp (logHouse Δ) := infinite_place_le_exp_log_house3 w Δ
+      have hg' := hPlaceGUpper w
       have hμ0 : 0 ≤ idealApproximationConstant F := by linarith
       calc w (t : F) ≤ idealApproximationConstant F * (w (Δ : F) * w (g : F)) := h1
         _ ≤ idealApproximationConstant F * (Real.exp (logHouse Δ) * (5 * finrank ℚ F * Real.exp θ)) := by
@@ -278,15 +278,15 @@ theorem linear_combination_reduction : LinearCombinationReduction := by
         _ ≤ (Real.exp (θ / 32) / 3) * (5 * (Real.exp (θ / 32) / 6)) * Real.exp θ := by
             gcongr
         _ ≤ Real.exp (θ / 32) ^ 2 * Real.exp θ := by nlinarith [Real.exp_pos θ, sq_nonneg (Real.exp (θ / 32))]
-    have hTwoLeE : Real.exp (θ / 32) ^ 2 * Real.exp θ = Real.exp (θ / 16 + θ) := by
+    have hExpSqMulEq : Real.exp (θ / 32) ^ 2 * Real.exp θ = Real.exp (θ / 16 + θ) := by
       rw [sq, ← Real.exp_add, ← Real.exp_add]; ring_nf
     have htT : ∀ w : InfinitePlace F, w (t : F) ≤ N * Real.exp (-(θ / 2)) := fun w =>
-      (hSlotAdd w).trans (by rw [hTwoLeE]; exact hT _ (by linarith))
+      (hPlaceTLe w).trans (by rw [hExpSqMulEq]; exact hT _ (by linarith))
     have e : ((s : 𝓞 F) : F) * (g : F) = (N : F) * (M : F) - (t : F) * (b : F) := by
-      have := congrArg (fun z : 𝓞 F => (z : F)) auxiliaryBlockCompatibility
+      have := congrArg (fun z : 𝓞 F => (z : F)) hNMLinearCombination
       push_cast at this
       linear_combination -this
-    have hSwap : ∀ w : InfinitePlace F, w (s : F) ≤ N * Real.exp (-(θ / 2)) := by
+    have hPlaceSLe : ∀ w : InfinitePlace F, w (s : F) ≤ N * Real.exp (-(θ / 2)) := by
       intro w
       obtain ⟨X, hX⟩ : ∃ X : ℝ,
           X = (N : ℝ) * (Real.exp (θ / 32) * Real.exp (θ / 4)) + Real.exp (θ / 32) ^ 2 * Real.exp θ * Real.exp θ :=
@@ -295,9 +295,9 @@ theorem linear_combination_reduction : LinearCombinationReduction := by
         rw [hX, ← map_mul, e]
         refine (place_sub_le2 w _ _).trans ?_
         rw [map_mul, map_mul, InfinitePlace.map_natCast]
-        exact add_le_add (mul_le_mul_of_nonneg_left (hMBound6 w) hNBound)
-          (mul_le_mul (hSlotAdd w) (hwb w) (apply_nonneg _ _) (by positivity))
-      have hXZero : 0 ≤ X := by rw [hX]; positivity
+        exact add_le_add (mul_le_mul_of_nonneg_left (hPlaceMLe w) hNNonneg)
+          (mul_le_mul (hPlaceTLe w) (hwb w) (apply_nonneg _ _) (by positivity))
+      have hXNonneg : 0 ≤ X := by rw [hX]; positivity
       have hTwoLeExpOne : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
       have hX1 : Real.exp (θ / 32) * Real.exp (θ / 4) * Real.exp (θ / 32) ≤ Real.exp (θ / 2 - 9) / 2 := by
         rw [← Real.exp_add, ← Real.exp_add]
@@ -306,42 +306,42 @@ theorem linear_combination_reduction : LinearCombinationReduction := by
         nlinarith [Real.exp_pos (θ / 32 + θ / 4 + θ / 32)]
       have hX2 : Real.exp (θ / 32) ^ 2 * Real.exp θ * Real.exp θ * Real.exp (θ / 32) ≤
           N * Real.exp (θ / 2 - 9) / 2 := by
-        have e3 : Real.exp (θ / 32) ^ 2 * Real.exp θ * Real.exp θ * Real.exp (θ / 32) =
+        have hExpProductEq : Real.exp (θ / 32) ^ 2 * Real.exp θ * Real.exp θ * Real.exp (θ / 32) =
             Real.exp (3 * θ / 32 + 2 * θ) := by
           rw [sq, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add]; ring_nf
-        rw [e3]
+        rw [hExpProductEq]
         have h1 : Real.exp (3 * θ / 32 + 2 * θ) * Real.exp 1 ≤ Real.exp (3 * θ) * Real.exp (θ / 2 - 9) := by
           rw [← Real.exp_add, ← Real.exp_add]; exact Real.exp_le_exp.2 (by linarith)
         have h2 : Real.exp (3 * θ) * Real.exp (θ / 2 - 9) ≤ N * Real.exp (θ / 2 - 9) :=
-          mul_le_mul_of_nonneg_right hNCubeLe (Real.exp_pos _).le
+          mul_le_mul_of_nonneg_right hNLower (Real.exp_pos _).le
         nlinarith [Real.exp_pos (3 * θ / 32 + 2 * θ)]
-      have hETBound : N * Real.exp (-(θ / 2)) * Real.exp (θ - 9) = N * Real.exp (θ / 2 - 9) := by
+      have hScaledNExpEq : N * Real.exp (-(θ / 2)) * Real.exp (θ - 9) = N * Real.exp (θ / 2 - 9) := by
         rw [mul_assoc, ← Real.exp_add]; ring_nf
       have hXE : X * Real.exp (θ / 32) ≤ N * Real.exp (-(θ / 2)) * Real.exp (θ - 9) := by
-        rw [hETBound, hX]
+        rw [hScaledNExpEq, hX]
         calc ((N : ℝ) * (Real.exp (θ / 32) * Real.exp (θ / 4)) + Real.exp (θ / 32) ^ 2 * Real.exp θ * Real.exp θ) *
               Real.exp (θ / 32)
             = N * (Real.exp (θ / 32) * Real.exp (θ / 4) * Real.exp (θ / 32)) +
                 Real.exp (θ / 32) ^ 2 * Real.exp θ * Real.exp θ * Real.exp (θ / 32) := by ring
           _ ≤ N * (Real.exp (θ / 2 - 9) / 2) + N * Real.exp (θ / 2 - 9) / 2 :=
-              add_le_add (mul_le_mul_of_nonneg_left hX1 hNBound) hX2
+              add_le_add (mul_le_mul_of_nonneg_left hX1 hNNonneg) hX2
           _ = N * Real.exp (θ / 2 - 9) := by ring
-      have hdStep : X * finrank ℚ F ≤ X * Real.exp (θ / 32) :=
-        mul_le_mul_of_nonneg_left (by linarith [hFinrankPos, Real.exp_pos (θ / 32)]) hXZero
-      have third_joint_of_generation_and_bounds : 0 < (finrank ℚ F : ℝ) * w (g : F) := lt_of_lt_of_le (Real.exp_pos _) (hMain w)
-      have hDegreeEstimate : N * Real.exp (-(θ / 2)) * Real.exp (θ - 9) ≤ N * Real.exp (-(θ / 2)) * (finrank ℚ F * w (g : F)) :=
-        mul_le_mul_of_nonneg_left (hMain w) (by positivity)
+      have hXFinrankLe : X * finrank ℚ F ≤ X * Real.exp (θ / 32) :=
+        mul_le_mul_of_nonneg_left (by linarith [hFinrankLeExpDivSix, Real.exp_pos (θ / 32)]) hXNonneg
+      have hFinrankPlaceGPos : 0 < (finrank ℚ F : ℝ) * w (g : F) := lt_of_lt_of_le (Real.exp_pos _) (hPlaceGLower w)
+      have hScaledExpLe : N * Real.exp (-(θ / 2)) * Real.exp (θ - 9) ≤ N * Real.exp (-(θ / 2)) * (finrank ℚ F * w (g : F)) :=
+        mul_le_mul_of_nonneg_left (hPlaceGLower w) (by positivity)
       by_contra hlt
       push_neg at hlt
-      have h3 := mul_lt_mul_of_pos_right hlt third_joint_of_generation_and_bounds
+      have h3 := mul_lt_mul_of_pos_right hlt hFinrankPlaceGPos
       have h4 : w (s : F) * w (g : F) * finrank ℚ F ≤ X * finrank ℚ F :=
         mul_le_mul_of_nonneg_right hsg (by linarith)
       have h5 : w (s : F) * ((finrank ℚ F : ℝ) * w (g : F)) = w (s : F) * w (g : F) * finrank ℚ F := by ring
       linarith
-    refine ⟨s, t, Dvd.intro _ hs.symm, Dvd.intro ((N : 𝓞 F) * (y - x * j) - c₀ * g) (by rw [ht]; ring), auxiliaryBlockCompatibility, ?_, ?_⟩
-    · rw [← hLogTLe]
-      exact logHouse_le_log_of_house_le s hT1 (house_le_of_places_le2 _ (by linarith) hSwap)
-    · rw [← hLogTLe]
-      exact logHouse_le_log_of_house_le t hT1 (house_le_of_places_le2 _ (by linarith) htT)
+    refine ⟨s, t, Dvd.intro _ hs.symm, Dvd.intro ((N : 𝓞 F) * (y - x * j) - c₀ * g) (by rw [ht]; ring), hNMLinearCombination, ?_, ?_⟩
+    · rw [← hLogScaledN]
+      exact logHouse_le_log_of_house_le s hOneLeScaledN (house_le_of_places_le2 _ (by linarith) hPlaceSLe)
+    · rw [← hLogScaledN]
+      exact logHouse_le_log_of_house_le t hOneLeScaledN (house_le_of_places_le2 _ (by linarith) htT)
 
 end ArithmeticCore.Flat

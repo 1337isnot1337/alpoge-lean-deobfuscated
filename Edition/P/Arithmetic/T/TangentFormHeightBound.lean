@@ -29,16 +29,16 @@ theorem add_scaled_error_le_of_cubic_bound {x c d A q m n : ℝ} (hd : 0 ≤ d) 
 end TangentFormHeightBound
 
 theorem tangent_form_height_bound : TangentFormHeightBound := by
-  intro hInitialColumn hScoreBound hRank hDeltaBound8 n ι τ F _ _ _ Λ ρ s z q y hcard hm hW hΛ hSizes2 htan hind
+  intro hInitialColumn hScoreBound hRank hDeltaBound n ι τ F _ _ _ Λ ρ s z q y hcard hm hW hΛ hSizes htan hind
   rcases Nat.eq_zero_or_pos q with rfl | hq
   · have h0 := hInitialColumn F τ Λ z y
     have hd : (0 : ℝ) ≤ 8 * (n + 1) ^ 3 * finrank ℚ F := by positivity
     simp only [Nat.cast_zero, zero_add, zero_mul, zero_div]
     linarith
-  · obtain ⟨N₀, hN⟩ := hScoreBound F ι τ n Λ ρ s z q y hq hcard hm hW hΛ hSizes2 htan hind
+  · obtain ⟨N₀, hN⟩ := hScoreBound F ι τ n Λ ρ s z q y hq hcard hm hW hΛ hSizes htan hind
     have hlim := hRank q s.k s.m N₀ _ _ _ _ s.pos hN
-    have hBranchBound : q ≤ n := by have := TangentFormHeightBound.lt_card_of_linear_independent_cons z y hind; omega
-    have hC := hDeltaBound8 n q s.m s.pos hBranchBound hm
+    have hqLe : q ≤ n := by have := TangentFormHeightBound.lt_card_of_linear_independent_cons z y hind; omega
+    have hC := hDeltaBound n q s.m s.pos hqLe hm
     exact hlim.trans (TangentFormHeightBound.add_scaled_error_le_of_cubic_bound (by positivity) hC)
 
 end ArithmeticCore.WeightedCopyFamily.tangentFormMinorLowerBound

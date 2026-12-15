@@ -37,17 +37,17 @@ end PrimeFactorThresholdsPrimitiveRecursive
 open PrimeFactorThresholdsPrimitiveRecursive in
 theorem prime_factor_thresholds_primrec : PrimeFactorThresholdsPrimitiveRecursive := by
   refine ⟨?_, ?_⟩
-  · have hAbsBound : Primrec (fun p : ℕ × ℕ => p.1) := Primrec.fst
-    have hLogLe : Primrec (fun p : ℕ × ℕ => p.2) := Primrec.snd
-    exact primrec_pointwise_add (primrec_succ hLogLe)
+  · have hFst4 : Primrec (fun p : ℕ × ℕ => p.1) := Primrec.fst
+    have hSndPrimrec : Primrec (fun p : ℕ × ℕ => p.2) := Primrec.snd
+    exact primrec_pointwise_add (primrec_succ hSndPrimrec)
       (primrec_mul_comp (Primrec.const 2400)
-        (primrec_square2 (primrec_mul_comp (primrec_succ hAbsBound) (primrec_cube hLogLe))))
-  · have hAbsBound : Primrec (fun p : ℕ × ℕ × ℕ => p.1) := Primrec.fst
+        (primrec_square2 (primrec_mul_comp (primrec_succ hFst4) (primrec_cube hSndPrimrec))))
+  · have hFst4 : Primrec (fun p : ℕ × ℕ × ℕ => p.1) := Primrec.fst
     have hbase : Primrec (fun p : ℕ × ℕ × ℕ => p.2.1) := Primrec.fst.comp Primrec.snd
     have hshift : Primrec (fun p : ℕ × ℕ × ℕ => p.2.2) := Primrec.snd.comp Primrec.snd
     exact primrec_pointwise_add hshift
       (primrec_mul_comp (Primrec.const 2)
-        (primrec_mul_comp (primrec_mul_comp (primrec_succ hAbsBound) (primrec_cube hshift))
+        (primrec_mul_comp (primrec_mul_comp (primrec_succ hFst4) (primrec_cube hshift))
           (primrec_square2 hbase)))
 
 end ArithmeticCore.ExplicitTowerInstances.ExplicitInequalities2

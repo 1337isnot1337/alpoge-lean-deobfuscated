@@ -115,13 +115,13 @@ private theorem jExponent_adjugate (H : IsAdmissibleData t N₀ m₀ c F) (hψ :
 
 theorem IsAdmissibleData.modularRatio_adjugate_swap (hF : MatrixFourierIdentities) (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.det = t)
     (τ₁ τ₂ : ℍ) : modularRatio c ψ m₀ N₀ τ₁ τ₂ = modularRatio c ψ.adjugate m₀ N₀ τ₂ τ₁ := by
-  have hAux2 : ψ.adjugate 1 0 = -ψ 1 0 := by simp [Matrix.adjugate_fin_two]
+  have hAdj10 : ψ.adjugate 1 0 = -ψ 1 0 := by simp [Matrix.adjugate_fin_two]
   have he : Even (jExponent c ψ m₀) := ⟨12 * ∑ k ∈ Finset.Icc 1 m₀,
     c ψ (-((p * k : ℕ) : ℤ) ^ 2) 0, by simp only [jExponent]; ring⟩
   simp only [modularRatio]
   rw [normalizedProduct_adjugate_swap hF H hψ, discriminantTwist_adjugate_zero, discriminantTwist_adjugate_one,
     jExponent_adjugate H hψ, ← neg_sub (modularJ τ₁) (modularJ τ₂), he.neg_zpow]
-  simp only [hAux2, neg_eq_zero]
+  simp only [hAdj10, neg_eq_zero]
   ring
 
 end ArithmeticResults

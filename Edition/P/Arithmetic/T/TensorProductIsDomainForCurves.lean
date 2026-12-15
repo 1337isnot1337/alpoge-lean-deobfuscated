@@ -14,7 +14,7 @@ public import Mathlib.RingTheory.Jacobson.Ring
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 namespace TensorProductIsDomain
 open Polynomial IntermediateField
 open scoped TensorProduct
@@ -25,15 +25,15 @@ theorem nat_degree_minpoly_eq_of_rel_alg_closed {Ω : Type} [Field Ω] [Algebra 
     (hK : ∀ x : K, IsAlgebraic k x → ∃ c : k, algebraMap k K c = x) {β : Ω} (hβ : IsIntegral k β) :
     (minpoly K β).natDegree = (minpoly k β).natDegree := by
   have hdvd := minpoly.dvd_map_of_isScalarTower k K β
-  have hAlgMapNeZero : IsIntegral K β := hβ.tower_top
+  have hIntK : IsIntegral K β := hβ.tower_top
   have hcoeff := isIntegral_coeff_of_dvd (minpoly k β) (minpoly K β) (minpoly.monic hβ)
-    (minpoly.monic hAlgMapNeZero) hdvd
+    (minpoly.monic hIntK) hdvd
   have hlifts : minpoly K β ∈ lifts (algebraMap k K) := by
     rw [lifts_iff_coeff_lifts]
     intro i
     obtain ⟨c, hc⟩ := hK _ (hcoeff i).isAlgebraic
     exact ⟨c, hc⟩
-  obtain ⟨r, hr, hNatDegLe, hrMonic⟩ := lifts_and_natDegree_eq_and_monic hlifts (minpoly.monic hAlgMapNeZero)
+  obtain ⟨r, hr, hDegEq, hrMonic⟩ := lifts_and_natDegree_eq_and_monic hlifts (minpoly.monic hIntK)
   have hr0 : aeval β r = 0 := by
     rw [← aeval_map_algebraMap K, hr, minpoly.aeval]
   have h1 : (minpoly k β).natDegree ≤ r.natDegree :=
@@ -51,7 +51,7 @@ theorem isDomain_tensor_finite_ext [CharZero k] (hK : ∀ x : K, IsAlgebraic k x
   let A : IntermediateField k (AlgebraicClosure K) := k⟮ι α⟯
   have hA : A = ι.fieldRange := by
     rw [AlgHom.fieldRange_eq_map, ← hα, IntermediateField.adjoin_map, Set.image_singleton]
-  have hLin2 : A.LinearDisjoint K := by
+  have hLinDisj : A.LinearDisjoint K := by
     refine IntermediateField.LinearDisjoint.of_basis_left (IntermediateField.adjoin.powerBasis hβ).basis ?_
     have h := nat_degree_minpoly_eq_of_rel_alg_closed (K := K) hK hβ
     have hli := linearIndependent_pow (K := K) (ι α)
@@ -61,7 +61,7 @@ theorem isDomain_tensor_finite_ext [CharZero k] (hK : ∀ x : K, IsAlgebraic k x
       simp [A]
     rw [hb]
     exact hli.comp (Fin.cast h.symm) (Fin.cast_injective h.symm)
-  have hdom := hLin2.isDomain
+  have hdom := hLinDisj.isDomain
   let e : k' ≃ₐ[k] A := (AlgEquiv.ofInjectiveField ι).trans (IntermediateField.equivOfEq hA.symm)
   exact (Algebra.TensorProduct.congr e (AlgEquiv.refl : K ≃ₐ[k] K)).toMulEquiv.isDomain
 
@@ -83,13 +83,13 @@ theorem mul_ne_zero_of_nonzero_coords
     (hy : TensorProduct.equivFinsuppOfBasisRight 𝒞 y j ≠ 0) : x * y ≠ 0 := by
   let eB := TensorProduct.equivFinsuppOfBasisRight (M := B) 𝒞
   have : IsJacobsonRing B := isJacobsonRing_of_finiteType (A := k)
-  obtain ⟨m, hm, hExpFactor⟩ : ∃ m : Ideal B, m.IsMaximal ∧ eB x i * eB y j ∉ m := by
+  obtain ⟨m, hm, hProdNotMem2⟩ : ∃ m : Ideal B, m.IsMaximal ∧ eB x i * eB y j ∉ m := by
     have hcj : eB x i * eB y j ∉ (⊥ : Ideal B).jacobson := by
       rw [IsJacobsonRing.out' ⊥ Ideal.isRadical_bot]
       simpa using mul_ne_zero hx hy
     simp only [Ideal.jacobson, Submodule.mem_sInf, Set.mem_ofPred_eq, not_forall] at hcj
-    obtain ⟨m, ⟨-, hm⟩, hExpFactor⟩ := hcj
-    exact ⟨m, hm, hExpFactor⟩
+    obtain ⟨m, ⟨-, hm⟩, hProdNotMem2⟩ := hcj
+    exact ⟨m, hm, hProdNotMem2⟩
   have hdom : NoZeroDivisors ((B ⧸ m) ⊗[k] K) := by
     let : Field (B ⧸ m) := Ideal.Quotient.field m
     have : Algebra.FiniteType k (B ⧸ m) :=
@@ -98,15 +98,15 @@ theorem mul_ne_zero_of_nonzero_coords
     have := hfin (B ⧸ m)
     infer_instance
   let ψ : B ⊗[k] K →ₐ[k] (B ⧸ m) ⊗[k] K := Algebra.TensorProduct.map (Ideal.Quotient.mkₐ k m) (AlgHom.id k K)
-  let ratIntegersEquivInt := TensorProduct.equivFinsuppOfBasisRight (M := B ⧸ m) 𝒞
+  let tensorEquiv := TensorProduct.equivFinsuppOfBasisRight (M := B ⧸ m) 𝒞
   have hψ : ∀ z : B ⊗[k] K, ∀ l, eB z l ∉ m → ψ z ≠ 0 := by
     intro z l hz h
-    have := congrArg (fun w => ratIntegersEquivInt w l) h
-    simp only [ψ, ratIntegersEquivInt, equivFinsupp_map_tensor, map_zero, Finsupp.coe_zero, Pi.zero_apply,
+    have := congrArg (fun w => tensorEquiv w l) h
+    simp only [ψ, tensorEquiv, equivFinsupp_map_tensor, map_zero, Finsupp.coe_zero, Pi.zero_apply,
       Finsupp.mapRange_apply] at this
     exact hz (Ideal.Quotient.eq_zero_iff_mem.1 this)
-  have h1 : ψ x ≠ 0 := hψ x i fun h => hExpFactor (m.mul_mem_right _ h)
-  have h2 : ψ y ≠ 0 := hψ y j fun h => hExpFactor (m.mul_mem_left _ h)
+  have h1 : ψ x ≠ 0 := hψ x i fun h => hProdNotMem2 (m.mul_mem_right _ h)
+  have h2 : ψ y ≠ 0 := hψ y j fun h => hProdNotMem2 (m.mul_mem_left _ h)
   intro hxy
   exact mul_ne_zero h1 h2 (by rw [← map_mul, hxy, map_zero])
 
@@ -155,7 +155,7 @@ theorem isDomain_tensor_of_finite
       have := congrArg eL hxy
       simp only [φ, eL, equivFinsupp_map_tensor] at this
       exact Finsupp.mapRange_injective _ _ Subtype.val_injective this
-    have hPhi3 : ∀ (x) (hx : x = a ∨ x = b), φ (lift x hx) = x := by
+    have hLift : ∀ (x) (hx : x = a ∨ x = b), φ (lift x hx) = x := by
       intro x hx
       apply eL.injective
       simp only [φ, eL, equivFinsupp_map_tensor]
@@ -164,14 +164,14 @@ theorem isDomain_tensor_of_finite
       simp [eL]
     let a' := lift a (Or.inl rfl)
     let b' := lift b (Or.inr rfl)
-    have hab' : a' * b' = 0 := hφ (by rw [map_mul, hPhi3 a (Or.inl rfl), hPhi3 b (Or.inr rfl), hab, map_zero])
+    have hab' : a' * b' = 0 := hφ (by rw [map_mul, hLift a (Or.inl rfl), hLift b (Or.inr rfl), hab, map_zero])
     have hca : eA a' i = ⟨eL a i, hmem a (Or.inl rfl) i⟩ := by rw [hlift a (Or.inl rfl)]; simp
     have hcb : eA b' j = ⟨eL b j, hmem b (Or.inr rfl) j⟩ := by rw [hlift b (Or.inr rfl)]; simp
-    have hCEq6 : eA a' i ≠ 0 := by rw [hca]; exact fun h => hi (congrArg Subtype.val h)
-    have hRepresentation : eA b' j ≠ 0 := by rw [hcb]; exact fun h => hj (congrArg Subtype.val h)
+    have hEaNe : eA a' i ≠ 0 := by rw [hca]; exact fun h => hi (congrArg Subtype.val h)
+    have hEbNe : eA b' j ≠ 0 := by rw [hcb]; exact fun h => hj (congrArg Subtype.val h)
     have : Algebra.FiniteType k A :=
       (Subalgebra.fg_iff_finiteType A).1 (Subalgebra.fg_adjoin_finset S)
-    exact mul_ne_zero_of_nonzero_coords hfin 𝒞 a' b' i j hCEq6 hRepresentation hab'
+    exact mul_ne_zero_of_nonzero_coords hfin 𝒞 a' b' i j hEaNe hEbNe hab'
   exact NoZeroDivisors.to_isDomain _
 
 end TensorProductIsDomain
@@ -179,4 +179,4 @@ end TensorProductIsDomain
 theorem tensor_isDomain_of_curve : TensorProductIsDomain := by
   intro k K L _ _ _ _ _ _ hK
   exact TensorProductIsDomain.isDomain_tensor_of_finite (fun k' _ _ _ => TensorProductIsDomain.isDomain_tensor_finite_ext hK.2 k') L
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

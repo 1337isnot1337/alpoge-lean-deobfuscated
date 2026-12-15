@@ -181,13 +181,13 @@ theorem log_pairs_on_fg (b : Fin (Y.M + 1)) : (fieldsOn Y₀ Y g d b₀ b).FG :=
 theorem log_pairs_change_chart (hS : ProductCompatibility Y₀ Y g d n b₀) (b c : Fin (Y.M + 1)) :
     ∀ w ∈ fieldsOn Y₀ Y g d b₀ b, ∃ e : ℕ, (Y.x b / Y.x c) ^ e • w ∈ fieldsOn Y₀ Y g d b₀ c := by
   intro w hw
-  obtain ⟨hA, hIndexJ, hE⟩ := mem_chart_log_pairs_iff.mp hw
+  obtain ⟨hA, hMemB, hE⟩ := mem_chart_log_pairs_iff.mp hw
   have hb := Y.x_ne b
   have hc := Y.x_ne c
   have hq : Y.x b / Y.x c ∈ Y.chart2 c := coord_ratio_mem_chart2 Y c b
   have hα : Y.x c / Y.x b ∈ Y.chart2 b := coord_ratio_mem_chart2 Y b c
   set D := w.1 with hDDef
-  have det_ratio_mem : ∀ i ∈ (Finset.univ : Finset (Fin (Y.M + 1))), ∃ T, ∀ e, T ≤ e →
+  have hEventualEach : ∀ i ∈ (Finset.univ : Finset (Fin (Y.M + 1))), ∃ T, ∀ e, T ≤ e →
       (Y.x b / Y.x c) ^ e * D (Y.x i / Y.x c) ∈ Y.chart2 c := by
     intro i _
     have hi := coord_ratio_mem_chart2 Y b i
@@ -205,7 +205,7 @@ theorem log_pairs_change_chart (hS : ProductCompatibility Y₀ Y g d n b₀) (b 
     exact sub_mem (h2 _ (by omega)) (h1 _ (by omega))
   set ρ : K := (Y₀.x (b₀ c) / Y₀.x (b₀ b)) ^ d with hRhoDef
   have hρ : ρ ∈ Y.chart2 b := hS.hChartLe2 b (pow_mem (coord_ratio_mem_chart2 Y₀ (b₀ b) (b₀ c)) d)
-  have hRhoBound2 : ρ⁻¹ ∈ Y.chart2 c := by
+  have hInvMemChart : ρ⁻¹ ∈ Y.chart2 c := by
     rw [hRhoDef, ← inv_pow, inv_div]
     exact hS.hChartLe2 c (pow_mem (coord_ratio_mem_chart2 Y₀ (b₀ c) (b₀ b)) d)
   have hgen : ∀ l, chartFunction Y₀ g d (b₀ c) l = chartFunction Y₀ g d (b₀ b) l / ρ := by
@@ -214,15 +214,15 @@ theorem log_pairs_change_chart (hS : ProductCompatibility Y₀ Y g d n b₀) (b 
     have := Y₀.x_ne (b₀ c)
     simp only [chartFunction, hRhoDef, div_pow]
     field_simp
-  have hRhoNeZero2 : ρ ≠ 0 := pow_ne_zero _ (div_ne_zero (Y₀.x_ne _) (Y₀.x_ne _))
-  have extendedStep2 : ∀ l ∈ (Finset.univ : Finset (Fin s)), ∃ T, ∀ e, T ≤ e →
+  have hRhoNeZero : ρ ≠ 0 := pow_ne_zero _ (div_ne_zero (Y₀.x_ne _) (Y₀.x_ne _))
+  have hEventualLinear : ∀ l ∈ (Finset.univ : Finset (Fin s)), ∃ T, ∀ e, T ≤ e →
       (Y.x b / Y.x c) ^ e * D (chartFunction Y₀ g d (b₀ c) l) ∈ chartFunctionSpan Y₀ Y g d (b₀ c) c := by
     intro l _
     have hfb : chartFunction Y₀ g d (b₀ b) l ∈ chartFunctionSpan Y₀ Y g d (b₀ b) b :=
       Submodule.subset_span ⟨l, rfl⟩
     have hfc : chartFunction Y₀ g d (b₀ c) l ∈ chartFunctionSpan Y₀ Y g d (b₀ c) c :=
       Submodule.subset_span ⟨l, rfl⟩
-    obtain ⟨e1, he1⟩ := boundary_span_change_chart hS b c _ (hIndexJ _ hfb)
+    obtain ⟨e1, he1⟩ := boundary_span_change_chart hS b c _ (hMemB _ hfb)
     obtain ⟨T, hT⟩ := eventually_ratio_pow_mul_mem_chart2 Y b c (hA _ hρ)
     refine ⟨max e1 T, fun e he => ?_⟩
     have : (Y.x b / Y.x c) ^ e * D (chartFunction Y₀ g d (b₀ c) l) =
@@ -234,9 +234,9 @@ theorem log_pairs_change_chart (hS : ProductCompatibility Y₀ Y g d n b₀) (b 
       simp only [smul_eq_mul]
       field_simp
     rw [this]
-    exact sub_mem (chart_mul_mem_submodule hRhoBound2 (chart_mul_mem_submodule (pow_mem hq _) he1))
-      (chart_mul_mem_submodule (mul_mem (hT e (le_of_max_le_right he)) hRhoBound2) hfc)
-  have of_finitelyGenerated : ∃ T, ∀ e, T ≤ e → (Y.x b / Y.x c) ^ e * (w.2 + D (Y.x c) / Y.x c) ∈ Y.chart2 c := by
+    exact sub_mem (chart_mul_mem_submodule hInvMemChart (chart_mul_mem_submodule (pow_mem hq _) he1))
+      (chart_mul_mem_submodule (mul_mem (hT e (le_of_max_le_right he)) hInvMemChart) hfc)
+  have hEventualMem : ∃ T, ∀ e, T ≤ e → (Y.x b / Y.x c) ^ e * (w.2 + D (Y.x c) / Y.x c) ∈ Y.chart2 c := by
     obtain ⟨T1, h1⟩ := eventually_ratio_pow_mul_mem_chart2 Y b c hE
     obtain ⟨thresholdY, h2⟩ := eventually_ratio_pow_mul_mem_chart2 Y b c (hA _ hα)
     refine ⟨max T1 thresholdY, fun e he => ?_⟩
@@ -250,17 +250,17 @@ theorem log_pairs_change_chart (hS : ProductCompatibility Y₀ Y g d n b₀) (b 
       ring
     rw [this]
     exact add_mem (h1 _ (le_of_max_le_left he)) (h2 _ (by omega))
-  obtain ⟨UniformBoundsAndPairImplication, hT4⟩ := exists_uniform_threshold_finset _ _ det_ratio_mem
-  obtain ⟨boundedVectorComparison, hTB⟩ := exists_uniform_threshold_finset _ _ extendedStep2
-  obtain ⟨ThreeCirclesBound, hTAux3⟩ := of_finitelyGenerated
-  obtain ⟨E, hEA, hTowerMono, hChartInv⟩ : ∃ E, UniformBoundsAndPairImplication ≤ E ∧ boundedVectorComparison ≤ E ∧ ThreeCirclesBound ≤ E :=
-    ⟨max UniformBoundsAndPairImplication (max boundedVectorComparison ThreeCirclesBound), by omega, by omega, by omega⟩
-  have hCeilBound3 : ∀ a ∈ Y.chart2 c, (Y.x b / Y.x c) ^ E * D a ∈ Y.chart2 c := by
+  obtain ⟨growthThreshold, hGrowthThreshold⟩ := exists_uniform_threshold_finset _ _ hEventualEach
+  obtain ⟨stepThreshold, hStepThreshold⟩ := exists_uniform_threshold_finset _ _ hEventualLinear
+  obtain ⟨circleThreshold, hCircleThreshold⟩ := hEventualMem
+  obtain ⟨E, hGrowthLeE, hStepLeE, hCircleLeE⟩ : ∃ E, growthThreshold ≤ E ∧ stepThreshold ≤ E ∧ circleThreshold ≤ E :=
+    ⟨max growthThreshold (max stepThreshold circleThreshold), by omega, by omega, by omega⟩
+  have hChartScaleMem : ∀ a ∈ Y.chart2 c, (Y.x b / Y.x c) ^ E * D a ∈ Y.chart2 c := by
     intro a ha
     induction ha using Algebra.adjoin_induction with
     | mem x hx =>
       obtain ⟨i, rfl⟩ := hx
-      exact hT4 i (Finset.mem_univ _) E hEA
+      exact hGrowthThreshold i (Finset.mem_univ _) E hGrowthLeE
     | algebraMap r => simp
     | add x y _ _ hx hy =>
       rw [map_add, mul_add]
@@ -273,13 +273,13 @@ theorem log_pairs_change_chart (hS : ProductCompatibility Y₀ Y g d n b₀) (b 
         ring
       rw [this]
       exact add_mem (mul_mem hx' hy) (mul_mem hy' hx)
-  have hWitness2 : ∀ h ∈ chartFunctionSpan Y₀ Y g d (b₀ c) c,
+  have hSpanScaleMem : ∀ h ∈ chartFunctionSpan Y₀ Y g d (b₀ c) c,
       (Y.x b / Y.x c) ^ E * D h ∈ chartFunctionSpan Y₀ Y g d (b₀ c) c := by
     intro h hh
     induction hh using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨l, rfl⟩ := hx
-      exact hTB l (Finset.mem_univ _) E hTowerMono
+      exact hStepThreshold l (Finset.mem_univ _) E hStepLeE
     | zero => simp
     | add x y _ _ hx hy =>
       rw [map_add, mul_add]
@@ -291,13 +291,13 @@ theorem log_pairs_change_chart (hS : ProductCompatibility Y₀ Y g d n b₀) (b 
         simp only [smul_eq_mul]
         ring
       rw [this]
-      exact add_mem (chart_mul_mem_submodule r.2 hx) (chart_mul_mem_submodule (hCeilBound3 _ r.2) hx')
+      exact add_mem (chart_mul_mem_submodule r.2 hx) (chart_mul_mem_submodule (hChartScaleMem _ r.2) hx')
   refine ⟨E, mem_chart_log_pairs_iff.mpr ⟨fun a ha => ?_, fun h hh => ?_, ?_⟩⟩
-  · simpa only [Prod.smul_fst, Derivation.smul_apply, smul_eq_mul] using hCeilBound3 a ha
-  · simpa only [Prod.smul_fst, Derivation.smul_apply, smul_eq_mul] using hWitness2 h hh
+  · simpa only [Prod.smul_fst, Derivation.smul_apply, smul_eq_mul] using hChartScaleMem a ha
+  · simpa only [Prod.smul_fst, Derivation.smul_apply, smul_eq_mul] using hSpanScaleMem h hh
   · simp only [Prod.smul_fst, Prod.smul_snd, Derivation.smul_apply, smul_eq_mul]
     rw [mul_div_assoc, ← mul_add]
-    exact hTAux3 E hChartInv
+    exact hCircleThreshold E hCircleLeE
 
 theorem formsOn_fg [CharZero k] (hS : ProductCompatibility Y₀ Y g d n b₀) (b : Fin (Y.M + 1)) :
     (dualLatticeAt Y₀ Y g d b₀ b).FG := by

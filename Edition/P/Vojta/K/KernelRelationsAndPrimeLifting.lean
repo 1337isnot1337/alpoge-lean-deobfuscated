@@ -17,7 +17,7 @@ namespace ArithmeticCore.V.HeightBounds3.SubstMap
 open StatementData MvPolynomial ArithmeticCore.V.Vojta
 open Fintype (card)
 
-namespace KernelBoundOfHeightEstimate
+namespace Core2
 
 def cramerVector {ι R : Type} {r : ℕ} [DecidableEq ι] [AddCommMonoid R] (e : Fin r → ι) (l₀ : ι)
     (v : Fin r → R) (d : R) :
@@ -54,7 +54,7 @@ theorem sum_mul_cramerVector {ι K : Type} [Fintype ι] [DecidableEq ι] [CommRi
 theorem sum_mul_cramerVector_eq_zero {μ ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (M : μ → ι → K) {r : ℕ}
     {f : Fin r → μ} {e : Fin r → ι} (he : Function.Injective e) (l₀ : ι)
-    (hSpan : ∀ m, M m ∈ Submodule.span K (Set.range (M ∘ f))) (m : μ) :
+    (hSpanRange3 : ∀ m, M m ∈ Submodule.span K (Set.range (M ∘ f))) (m : μ) :
     ∑ l, M m l * cramerVector e l₀
       (fun k => ((Matrix.of fun i j => M (f i) (e j)).updateCol k fun i => M (f i) l₀).det)
       (-(Matrix.of fun i j => M (f i) (e j)).det) l = 0 := by
@@ -64,7 +64,7 @@ theorem sum_mul_cramerVector_eq_zero {μ ι K : Type} [Fintype ι] [DecidableEq 
     { toFun := fun w => ∑ l, w l * a l
       map_add' := fun w w' => by simp [add_mul, Finset.sum_add_distrib]
       map_smul' := fun c w => by simp [mul_assoc, Finset.mul_sum] }
-  have hAction4 : ∀ i, φ (M (f i)) = 0 := fun i => by
+  have hVanish87 : ∀ i, φ (M (f i)) = 0 := fun i => by
     change ∑ l, M (f i) l * a l = 0
     rw [sum_mul_cramerVector he]
     have hWitness : ∀ k, (N.updateCol k fun i => M (f i) l₀).det = N.cramer (fun i => M (f i) l₀) k :=
@@ -76,8 +76,8 @@ theorem sum_mul_cramerVector_eq_zero {μ ι K : Type} [Fintype ι] [DecidableEq 
     rw [h]
     ring
   have hle : Submodule.span K (Set.range (M ∘ f)) ≤ LinearMap.ker φ :=
-    Submodule.span_le.mpr fun _ ⟨i, hi⟩ => hi ▸ hAction4 i
-  exact hle (hSpan m)
+    Submodule.span_le.mpr fun _ ⟨i, hi⟩ => hi ▸ hVanish87 i
+  exact hle (hSpanRange3 m)
 
 theorem injective_of_det_ne_zero {μ ι K : Type} [Field K] (M : μ → ι → K) {r : ℕ} {f : Fin r → μ}
     {e : Fin r → ι} (h : (Matrix.of fun i j => M (f i) (e j)).det ≠ 0) : Function.Injective e := by
@@ -104,7 +104,7 @@ theorem exists_not_mem_range_of_kernel_nonzero {μ ι K : Type} [Fintype ι] [Fi
     obtain ⟨k, rfl⟩ := imported_bound_spec l
     exact congrFun hz k)
 
-end KernelBoundOfHeightEstimate
+end Core2
 
 end ArithmeticCore.V.HeightBounds3.SubstMap
 
@@ -119,7 +119,7 @@ namespace ArithmeticCore.V.HeightBounds3.SubstMap
 open StatementData MvPolynomial ArithmeticCore.V.Vojta
 open Fintype (card)
 
-namespace CoordinateRelationOfKernelBound
+namespace Lemmas9
 
 def splitVariables2 {π ι : Type} (Q : MvPolynomial (π ⊕ ι) ℤ) : MvPolynomial ι (MvPolynomial π ℤ) :=
   sumAlgEquiv ℤ ι π (rename Sum.swap Q)
@@ -231,7 +231,7 @@ theorem exists_nonzero_solution_of_mass_lt {ι E F : Type} [Fintype ι] [Decidab
     obtain ⟨i, hi⟩ := hm
     exact Finset.sum_eq_zero fun β _ => by rw [coeff_smul, hε β m i hi, smul_zero]
 
-end CoordinateRelationOfKernelBound
+end Lemmas9
 
 end ArithmeticCore.V.HeightBounds3.SubstMap
 
@@ -242,7 +242,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
+namespace ArithmeticCore.ExtendedVars.Variant.RegularSystemPrimeLifting
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
 
 def complementJacobianDet {ι R : Type} [Fintype ι] [DecidableEq ι] [CommRing R] (T : Finset ι)
@@ -275,7 +275,7 @@ def PrimePointSpecialization : Prop := ∀ (K F ι : Type) [Field K] [CharZero K
 def RegularSystemLiftReduction : Prop := JacobianNonvanishingAtRegular → JacobianPrimeDescent → PrimePointSpecialization →
     SubstMap.RegularSystemExtension
 
-end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
+end ArithmeticCore.ExtendedVars.Variant.RegularSystemPrimeLifting
 
 end
 
@@ -284,23 +284,23 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
+namespace ArithmeticCore.ExtendedVars.Variant.RegularSystemPrimeLifting
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta
 
 theorem jacobian_eval_ne_zero_of_regular : JacobianNonvanishingAtRegular := by
-  intro ι R F _ _ _ _ _ T ρ x hx hDetAux4
+  intro ι R F _ _ _ _ _ T ρ x hx hInjective46
   classical
   set M : Matrix {l // l ∉ T} {l // l ∉ T} F := fun i j => aeval x (pderiv (j : ι) (ρ i))
   have hM : M.det = 0 :=
     (AlgHom.map_det (aeval x) (Matrix.of fun i j : {l // l ∉ T} =>
-        pderiv (j : ι) (ρ i))).symm.trans hDetAux4
+        pderiv (j : ι) (ρ i))).symm.trans hInjective46
   obtain ⟨w, hw0, hw⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hM
   set v : ι → F := fun l => if h : l ∈ T then 0 else w ⟨l, h⟩
   have hWitness : v = 0 := by
     refine hx.2 v (fun l hl => by simp [v, hl]) (fun i hi => ?_)
-    have hAction4 := congrFun hw ⟨i, hi⟩
-    simp only [Matrix.mulVec, dotProduct, Pi.zero_apply, M] at hAction4
-    rw [← hAction4]
+    have hVanish87 := congrFun hw ⟨i, hi⟩
+    simp only [Matrix.mulVec, dotProduct, Pi.zero_apply, M] at hVanish87
+    rw [← hVanish87]
     rw [← Fintype.sum_subtype_add_sum_subtype (· ∈ T)]
     simp [v, mul_comm]
     exact Finset.sum_congr rfl fun l _ => by simp [l.2]
@@ -309,7 +309,7 @@ theorem jacobian_eval_ne_zero_of_regular : JacobianNonvanishingAtRegular := by
   have hj := congrFun hWitness j
   simpa [v, j.2] using hj
 
-end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
+end ArithmeticCore.ExtendedVars.Variant.RegularSystemPrimeLifting
 
 end
 
@@ -318,7 +318,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
+namespace ArithmeticCore.ExtendedVars.Variant.RegularSystemPrimeLifting
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
 
 namespace RegularSystemLiftReduction
@@ -357,7 +357,7 @@ end RegularSystemLiftReduction
 
 open RegularSystemLiftReduction in
 theorem regular_system_lift_reduction : RegularSystemLiftReduction := by
-  intro hDetAux4 hCompare hlift K F π ι _ _ _ _ _ z p T ρ x hp hRangeAux het
+  intro hInjective46 hCompare hlift K F π ι _ _ _ _ _ z p T ρ x hp hRangeAux het
   classical
   let c : π → z.A := fun k => ⟨p k, hp k⟩
   let quotientMap : ι → MvPolynomial ι z.A := fun i => aeval (Sum.elim (fun k => C (c k)) X) (ρ i)
@@ -382,14 +382,14 @@ theorem regular_system_lift_reduction : RegularSystemLiftReduction := by
   have hJacNotMem : complementJacobianDet T quotientMap ∉ P := by
     intro h
     rw [hP, RingHom.mem_ker, coe_eval₂Hom, ← hAevalMap, ← complementJacobianDet_map, hMapSubst] at h
-    exact hDetAux4 ι F F T _ x het h
+    exact hInjective46 ι F F T _ x het h
   obtain ⟨q, hq, hqAux, hqRho, hqLeT⟩ := hCompare ι z.A T quotientMap P hPprime hmem hJacNotMem
   obtain ⟨K', _, _, x', z', hloc, hA, hx, hzLift, hind, hadj⟩ := hlift K F ι z T x q hq hRangeAux hqAux hqLeT
   refine ⟨K', inferInstance, inferInstance, x', z', hloc, hA, hx, fun i hi => ?_, hind, hadj⟩
   have h := hzLift (quotientMap i) (hqRho i hi)
   rwa [eval2_aeval_sumElim_C] at h
 
-end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
+end ArithmeticCore.ExtendedVars.Variant.RegularSystemPrimeLifting
 
 end
 

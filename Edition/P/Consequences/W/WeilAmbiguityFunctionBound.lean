@@ -41,7 +41,7 @@ private lemma sum_scaledAddChar_orthogonal (hp : 5 ≤ p) (a x y : ZMod p) :
     have h2p : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).1 (by exact_mod_cast h)
     have := Nat.le_of_dvd (by norm_num) h2p
     omega
-  have hLarge2 : (48 : ZMod p) ≠ 0 := by
+  have hFortyEightNe : (48 : ZMod p) ≠ 0 := by
     intro h
     have hpDvd4 : p ∣ 2 ^ 4 * 3 := (ZMod.natCast_eq_zero_iff _ p).1 (by exact_mod_cast h)
     rcases (Nat.Prime.dvd_mul hp').1 hpDvd4 with h' | h'
@@ -49,28 +49,28 @@ private lemma sum_scaledAddChar_orthogonal (hp : 5 ≤ p) (a x y : ZMod p) :
       omega
     · have := Nat.le_of_dvd (by norm_num) h'
       omega
-  have hPointwise : ∀ b : ZMod p, (48 : ZMod p)⁻¹ * (-(2 * x + a) * b) + -((48 : ZMod p)⁻¹ * (-(2 * y + a) * b)) =
+  have hLinearComb : ∀ b : ZMod p, (48 : ZMod p)⁻¹ * (-(2 * x + a) * b) + -((48 : ZMod p)⁻¹ * (-(2 * y + a) * b)) =
       b * ((48 : ZMod p)⁻¹ * 2 * (y - x)) := fun b => by ring
-  simp only [scaledAddChar, ← AddChar.map_neg_eq_conj, ← AddChar.map_add_eq_mul, hPointwise]
+  simp only [scaledAddChar, ← AddChar.map_neg_eq_conj, ← AddChar.map_add_eq_mul, hLinearComb]
   rw [AddChar.sum_mulShift _ (ZMod.isPrimitive_stdAddChar p), ZMod.card]
   by_cases hxy : x = y
   · subst hxy
     simp
-  · have hNonzero : (48 : ZMod p)⁻¹ * 2 * (y - x) ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (inv_ne_zero hLarge2) h2) (sub_ne_zero.2 (Ne.symm hxy))
-    simp [hNonzero, hxy]
+  · have hCoeffNe : (48 : ZMod p)⁻¹ * 2 * (y - x) ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (inv_ne_zero hFortyEightNe) h2) (sub_ne_zero.2 (Ne.symm hxy))
+    simp [hCoeffNe, hxy]
 
 private lemma sum_ambiguity_mul_conj (hp : 5 ≤ p) (u w : ZMod p → ℂ) :
     ∑ v : Fin 2 → ZMod p, ambiguityFunction u (v 1) (v 0) * starRingEnd ℂ (ambiguityFunction w (v 1) (v 0)) =
       (p : ℂ) * ((star w ⬝ᵥ u) * starRingEnd ℂ (star w ⬝ᵥ u)) := by
-  have hExp : ∀ a b, ambiguityFunction u a b * starRingEnd ℂ (ambiguityFunction w a b) = ∑ x, ∑ y,
+  have hAmbProd : ∀ a b, ambiguityFunction u a b * starRingEnd ℂ (ambiguityFunction w a b) = ∑ x, ∑ y,
       (u (x + a) * starRingEnd ℂ (u x) * (starRingEnd ℂ (w (y + a)) * w y)) *
         (scaledAddChar (-(2 * x + a) * b) * starRingEnd ℂ (scaledAddChar (-(2 * y + a) * b))) := by
     intro a b
     simp only [ambiguityFunction, map_sum, map_mul, Complex.conj_conj, Finset.sum_mul_sum]
     exact Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => by ring
   rw [← (piFinTwoEquiv fun _ => ZMod p).symm.sum_comp, Fintype.sum_prod_type]
-  simp only [piFinTwoEquiv_symm_apply, Fin.cons_zero, Fin.cons_one, hExp]
+  simp only [piFinTwoEquiv_symm_apply, Fin.cons_zero, Fin.cons_one, hAmbProd]
   rw [Finset.sum_comm]
   have hinner : ∀ a : ZMod p, ∑ b : ZMod p, ∑ x : ZMod p, ∑ y : ZMod p,
       (u (x + a) * starRingEnd ℂ (u x) * (starRingEnd ℂ (w (y + a)) * w y)) *
@@ -97,7 +97,7 @@ private lemma sum_ambiguity_mul_conj (hp : 5 ≤ p) (u w : ZMod p → ℂ) :
 private lemma ambiguityMatrix_weil_commute {ρ : SL(2, ZMod p) →* Matrix (ZMod p) (ZMod p) ℂ} (hρ : IsWeilRepresentation ρ)
     (g : SL(2, ZMod p)) (a b : ZMod p) :
     ambiguityMatrix (g 1 0 * b + g 1 1 * a) (g 0 0 * b + g 0 1 * a) * ρ g = ρ g * ambiguityMatrix a b := by
-  have hDetAux4 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
+  have hDet : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
     have := g.2
     rwa [det_fin_two] at this
   ext x z
@@ -108,26 +108,26 @@ private lemma ambiguityMatrix_weil_commute {ρ : SL(2, ZMod p) →* Matrix (ZMod
   by_cases hγ : g 1 0 = 0
   · obtain ⟨c, -, hc⟩ := hρ.2.2.2 g hγ
     rw [hc, hc]
-    simp only [hγ, zero_mul, zero_add, mul_zero, sub_zero] at hDetAux4 ⊢
+    simp only [hγ, zero_mul, zero_add, mul_zero, sub_zero] at hDet ⊢
     by_cases h1 : z - a = g 0 0 * x
-    · rw [ite_eq_left (by linear_combination h1 - a * hDetAux4), ite_eq_left h1]
+    · rw [ite_eq_left (by linear_combination h1 - a * hDet), ite_eq_left h1]
       refine scaledAddChar_mul_rearrange ?_
-      linear_combination (2 * g 0 1 * a * x - a * b + g 0 1 * g 1 1 * a ^ 2) * hDetAux4 + 2 * b * h1
-    · rw [ite_eq_right (fun h => h1 (by linear_combination h + a * hDetAux4)), ite_eq_right h1]
+      linear_combination (2 * g 0 1 * a * x - a * b + g 0 1 * g 1 1 * a ^ 2) * hDet + 2 * b * h1
+    · rw [ite_eq_right (fun h => h1 (by linear_combination h + a * hDet)), ite_eq_right h1]
       simp
   · obtain ⟨c, hc⟩ := hρ.2.2.1 g hγ
     rw [hc, hc]
     refine scaledAddChar_mul_rearrange ?_
     field_simp
-    linear_combination (2 * x * a + (g 1 0 * b + g 1 1 * a) * a) * hDetAux4
+    linear_combination (2 * x * a + (g 1 0 * b + g 1 1 * a) * a) * hDet
 
 private lemma ambiguity_weil_invariant {ρ : SL(2, ZMod p) →* Matrix (ZMod p) (ZMod p) ℂ} (hρ : IsWeilRepresentation ρ)
     (g : SL(2, ZMod p)) (φ : ZMod p → ℂ) (v : Fin 2 → ZMod p) :
     ambiguityFunction (ρ g *ᵥ φ) ((g.1 *ᵥ v) 1) ((g.1 *ᵥ v) 0) = ambiguityFunction φ (v 1) (v 0) := by
-  have hWitness : ∀ i, (g.1 *ᵥ v) i = g i 0 * v 0 + g i 1 * v 1 := fun i => by
+  have hMulVec : ∀ i, (g.1 *ᵥ v) i = g i 0 * v 0 + g i 1 * v 1 := fun i => by
     simp [mulVec, dotProduct, Fin.sum_univ_two]
   have hunit : (ρ g)ᴴ * ρ g = 1 := mul_eq_one_comm.mp (hρ.1 g)
-  rw [ambiguity_eq_dot_matrix, ambiguity_eq_dot_matrix, hWitness, hWitness, star_mulVec, ← dotProduct_mulVec,
+  rw [ambiguity_eq_dot_matrix, ambiguity_eq_dot_matrix, hMulVec, hMulVec, star_mulVec, ← dotProduct_mulVec,
     mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc, ambiguityMatrix_weil_commute hρ, ← Matrix.mul_assoc, hunit,
     Matrix.one_mul]
 

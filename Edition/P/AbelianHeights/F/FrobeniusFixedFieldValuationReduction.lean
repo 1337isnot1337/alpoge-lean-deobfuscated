@@ -104,9 +104,9 @@ def restrict2 {k R Ω : Type} [Field k] [CommRing R] [Field Ω] [Algebra k R] [A
 end FrobeniusPointReduction
 
 theorem frobenius_reduction_of_point_lift : FrobeniusReductionFromLift := by
-  intro hLift2 k Ω _ _ _ _ B O hO
+  intro hAssump k Ω _ _ _ _ B O hO
   let : Algebra k O := ((algebraMap k Ω).codRestrict O hO).toAlgebra
-  have hConstantsIntegral : ∀ c, (algebraMap k O c : Ω) = algebraMap k Ω c := fun _ => rfl
+  have hAlgMap : ∀ c, (algebraMap k O c : Ω) = algebraMap k Ω c := fun _ => rfl
   have : IsScalarTower k O Ω := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
   let : Algebra k (IsLocalRing.ResidueField O) :=
     ((IsLocalRing.residue O).comp (algebraMap k O)).toAlgebra
@@ -115,7 +115,7 @@ theorem frobenius_reduction_of_point_lift : FrobeniusReductionFromLift := by
     { IsLocalRing.residue O with commutes' := fun _ => rfl }
   have hres : ∀ a b : O, res a = res b → (a : Ω) - b ∈ O.nonunits := fun a b h =>
     O.mem_nonunits_iff_exists_mem_maximalIdeal.mpr ⟨_, Ideal.Quotient.eq.mp h⟩
-  have hb := hLift2 k O Ω B.toOver B.proper
+  have hb := hAssump k O Ω B.toOver B.proper
   let E : (spec k O ⟶ B.toOver) ≃* (spec k Ω ⟶ B.toOver) :=
     MulEquiv.ofBijective (FrobeniusPointReduction.precompPointHom (specMap2 incl)) hb
   let ρ := (FrobeniusPointReduction.precompPointHom (specMap2 res)).comp E.symm.toMonoidHom
@@ -125,20 +125,20 @@ theorem frobenius_reduction_of_point_lift : FrobeniusReductionFromLift := by
   · intro σ τ Q hc
     have hQ : Q = specMap2 incl ≫ E.symm Q := (hE Q _).mp rfl
     have key : ∀ (σ' : Ω →ₐ[k] Ω) (h : ∀ y : O, σ'.comp incl y ∈ O),
-        ρ (specMap2 σ' ≫ Q) = specMap2 (res.comp (FrobeniusPointReduction.restrict2 O hConstantsIntegral (σ'.comp incl) h)) ≫
+        ρ (specMap2 σ' ≫ Q) = specMap2 (res.comp (FrobeniusPointReduction.restrict2 O hAlgMap (σ'.comp incl) h)) ≫
           E.symm Q := by
       intro σ' h
-      have h0 : σ'.comp incl = incl.comp (FrobeniusPointReduction.restrict2 O hConstantsIntegral (σ'.comp incl) h) :=
+      have h0 : σ'.comp incl = incl.comp (FrobeniusPointReduction.restrict2 O hAlgMap (σ'.comp incl) h) :=
         AlgHom.ext fun _ => rfl
       have h1 : E.symm (specMap2 σ' ≫ Q) =
-          specMap2 (FrobeniusPointReduction.restrict2 O hConstantsIntegral (σ'.comp incl) h) ≫ E.symm Q := by
+          specMap2 (FrobeniusPointReduction.restrict2 O hAlgMap (σ'.comp incl) h) ≫ E.symm Q := by
         rw [hE]
         conv_lhs => rw [hQ]
         rw [← Category.assoc, FrobeniusPointReduction.specMap_comp_specMap, ← Category.assoc, FrobeniusPointReduction.specMap_comp_specMap]
         exact congr_arg (fun a => specMap2 a ≫ E.symm Q) h0
       rw [hρ, h1, ← Category.assoc, FrobeniusPointReduction.specMap_comp_specMap]
-    have h2 : res.comp (FrobeniusPointReduction.restrict2 O hConstantsIntegral (σ.comp incl) fun y => (hc y y.2).1) =
-        res.comp (FrobeniusPointReduction.restrict2 O hConstantsIntegral (τ.comp incl) fun y => (hc y y.2).2.1) := by
+    have h2 : res.comp (FrobeniusPointReduction.restrict2 O hAlgMap (σ.comp incl) fun y => (hc y y.2).1) =
+        res.comp (FrobeniusPointReduction.restrict2 O hAlgMap (τ.comp incl) fun y => (hc y y.2).2.1) := by
       ext y
       apply Ideal.Quotient.eq.mpr
       obtain ⟨_, hm⟩ := O.mem_nonunits_iff_exists_mem_maximalIdeal.mp (hc y y.2).2.2
@@ -149,10 +149,10 @@ theorem frobenius_reduction_of_point_lift : FrobeniusReductionFromLift := by
     have hq : 2 ≤ Fintype.card k ^ m :=
       (Fintype.one_lt_card (α := k)).trans_le (Nat.le_self_pow (by omega) _)
     let L := FrobeniusPointReduction.frobeniusFixedField k Ω m
-    have hIntegral10 : ∀ x : L, algebraMap L Ω x ∈ O := fun x =>
+    have hMemO : ∀ x : L, algebraMap L Ω x ∈ O := fun x =>
       FrobeniusPointReduction.mem_valuation_ring_of_pow_eq_self O hq (FrobeniusPointReduction.mem_frobenius_fixed_field_iff.mp x.2)
     let scalarEmbedding : L →ₐ[k] Ω := IsScalarTower.toAlgHom k L Ω
-    let isAction_right : L →ₐ[k] O := FrobeniusPointReduction.restrict2 O hConstantsIntegral scalarEmbedding hIntegral10
+    let intoO : L →ₐ[k] O := FrobeniusPointReduction.restrict2 O hAlgMap scalarEmbedding hMemO
     obtain ⟨⟨x, φ⟩, hx⟩ := (B.toOver.left.SpecToEquivOfField Ω).symm.surjective c.left
     simp only [Scheme.SpecToEquivOfField_symm_apply] at hx
     have hφ : ∀ t, φ t ∈ L := by
@@ -173,64 +173,64 @@ theorem frobenius_reduction_of_point_lift : FrobeniusReductionFromLift := by
       simp only [Scheme.residueFieldCongr_refl, Iso.refl_hom, Category.id_comp,
         CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_ofHom] at h3
       exact h3
-    let inducedMap3 : B.toOver.left.residueField x ⟶ CommRingCat.of L :=
+    let residueMap : B.toOver.left.residueField x ⟶ CommRingCat.of L :=
       CommRingCat.ofHom (φ.hom.codRestrict L hφ)
-    have hInjective5 : inducedMap3 ≫ CommRingCat.ofHom scalarEmbedding.toRingHom = φ := by ext t; rfl
-    let specPoint : Spec (.of L) ⟶ B.toOver.left := Spec.map inducedMap3 ≫ B.toOver.left.fromSpecResidueField x
-    have hDNonneg2 : Spec.map (CommRingCat.ofHom scalarEmbedding.toRingHom) ≫ specPoint = c.left := by
-      rw [← hx, ← Category.assoc, ← Spec.map_comp, hInjective5]
-    have hOver : specPoint ≫ B.toOver.hom = (spec k L).hom := by
+    have hResComp : residueMap ≫ CommRingCat.ofHom scalarEmbedding.toRingHom = φ := by ext t; rfl
+    let specPoint : Spec (.of L) ⟶ B.toOver.left := Spec.map residueMap ≫ B.toOver.left.fromSpecResidueField x
+    have hSpecComp : Spec.map (CommRingCat.ofHom scalarEmbedding.toRingHom) ≫ specPoint = c.left := by
+      rw [← hx, ← Category.assoc, ← Spec.map_comp, hResComp]
+    have hOverComp : specPoint ≫ B.toOver.hom = (spec k L).hom := by
       apply FrobeniusPointReduction.field_point_ext_of_base_change (CommRingCat.ofHom scalarEmbedding.toRingHom)
-      rw [← Category.assoc, hDNonneg2, Over.w c]
+      rw [← Category.assoc, hSpecComp, Over.w c]
       change Spec.map (CommRingCat.ofHom (algebraMap k Ω)) = Spec.map (CommRingCat.ofHom
         scalarEmbedding.toRingHom) ≫ Spec.map (CommRingCat.ofHom (algebraMap k L))
       rw [← Spec.map_comp]
       rfl
-    let c1_2 : spec k L ⟶ B.toOver := Over.homMk specPoint hOver
-    have hcLarge : specMap2 scalarEmbedding ≫ c1_2 = c := Over.OverMorphism.ext hDNonneg2
-    have hComponent : E.symm c = specMap2 isAction_right ≫ c1_2 := by
+    let overHom : spec k L ⟶ B.toOver := Over.homMk specPoint hOverComp
+    have hOverEq : specMap2 scalarEmbedding ≫ overHom = c := Over.OverMorphism.ext hSpecComp
+    have hSymmEq : E.symm c = specMap2 intoO ≫ overHom := by
       rw [hE]
-      conv_lhs => rw [← hcLarge]
+      conv_lhs => rw [← hOverEq]
       rw [← Category.assoc, FrobeniusPointReduction.specMap_comp_specMap]
       rfl
-    have hCoe : ρ c = specMap2 (res.comp isAction_right) ≫ c1_2 := by
-      rw [hρ, hComponent, ← Category.assoc, FrobeniusPointReduction.specMap_comp_specMap]
-    refine ⟨fun hLeading => ?_, fun R _ _ j f hj hf hN => ?_⟩
-    · rw [MonoidHom.mem_ker, hCoe] at hLeading
-      have h1 : c1_2 = 1 := by
+    have hRhoEq : ρ c = specMap2 (res.comp intoO) ≫ overHom := by
+      rw [hρ, hSymmEq, ← Category.assoc, FrobeniusPointReduction.specMap_comp_specMap]
+    refine ⟨fun hKer => ?_, fun R _ _ j f hj hf hN => ?_⟩
+    · rw [MonoidHom.mem_ker, hRhoEq] at hKer
+      have h1 : overHom = 1 := by
         apply Over.OverMorphism.ext
-        apply FrobeniusPointReduction.field_point_ext_of_base_change (CommRingCat.ofHom (res.comp isAction_right).toRingHom)
-        exact congr_arg (fun f => f.left) (hLeading.trans (MonObj.comp_one (specMap2 (res.comp isAction_right))).symm)
-      rw [← hcLarge, h1, MonObj.comp_one]
+        apply FrobeniusPointReduction.field_point_ext_of_base_change (CommRingCat.ofHom (res.comp intoO).toRingHom)
+        exact congr_arg (fun f => f.left) (hKer.trans (MonObj.comp_one (specMap2 (res.comp intoO))).symm)
+      rw [← hOverEq, h1, MonObj.comp_one]
     · have hj' : IsPreimmersion j.left := hj.toIsPreimmersion
-      let succRename : R →ₐ[k] O := FrobeniusPointReduction.restrict2 O hConstantsIntegral f hf
-      have hESpec : E.symm (specMap2 f ≫ j) = specMap2 succRename ≫ j := by
+      let liftedHom : R →ₐ[k] O := FrobeniusPointReduction.restrict2 O hAlgMap f hf
+      have hSymmComp : E.symm (specMap2 f ≫ j) = specMap2 liftedHom ≫ j := by
         rw [hE, ← Category.assoc, FrobeniusPointReduction.specMap_comp_specMap]
         rfl
-      rw [MonoidHom.mem_ker, map_div, div_eq_one, hCoe, hρ, hESpec, ← Category.assoc,
+      rw [MonoidHom.mem_ker, map_div, div_eq_one, hRhoEq, hρ, hSymmComp, ← Category.assoc,
         FrobeniusPointReduction.specMap_comp_specMap] at hN
       have hN' := congr_arg (fun f => f.left) hN
       simp only [Over.comp_left] at hN'
-      obtain ⟨b, hb⟩ := FrobeniusPointReduction.descend_point_through_preimmersion j.left specPoint (CommRingCat.ofHom (res.comp isAction_right).toRingHom)
-        (Spec.map (CommRingCat.ofHom (res.comp succRename).toRingHom)) hN'.symm
+      obtain ⟨b, hb⟩ := FrobeniusPointReduction.descend_point_through_preimmersion j.left specPoint (CommRingCat.ofHom (res.comp intoO).toRingHom)
+        (Spec.map (CommRingCat.ofHom (res.comp liftedHom).toRingHom)) hN'.symm
       obtain ⟨h, rfl⟩ := Spec.map_surjective b
       have hk : CommRingCat.ofHom (algebraMap k R) ≫ h = CommRingCat.ofHom (algebraMap k L) := by
         apply Spec.map_injective
         rw [Spec.map_comp]
         have h1 : j.left ≫ B.toOver.hom = Spec.map (CommRingCat.ofHom (algebraMap k R)) := Over.w j
         rw [← h1, ← Category.assoc, hb]
-        exact hOver
-      let perm2 : R →ₐ[k] L := { h.hom with commutes' := fun c => congr_arg (fun q => q.hom c) hk }
-      have hgSpec : specMap2 perm2 ≫ j = c1_2 := Over.OverMorphism.ext hb
-      refine ⟨scalarEmbedding.comp perm2, ?_, fun y => ⟨?_, ?_⟩⟩
-      · rw [← FrobeniusPointReduction.specMap_comp_specMap, Category.assoc, hgSpec, hcLarge]
-      · exact FrobeniusPointReduction.algebraic_of_frobenius_fixed hm (FrobeniusPointReduction.mem_frobenius_fixed_field_iff.mp (perm2 y).2)
-      · have h2 : Spec.map (CommRingCat.ofHom (res.comp succRename).toRingHom) =
-            Spec.map (h ≫ CommRingCat.ofHom (res.comp isAction_right).toRingHom) := by
+        exact hOverComp
+      let liftHom : R →ₐ[k] L := { h.hom with commutes' := fun c => congr_arg (fun q => q.hom c) hk }
+      have hCompEq : specMap2 liftHom ≫ j = overHom := Over.OverMorphism.ext hb
+      refine ⟨scalarEmbedding.comp liftHom, ?_, fun y => ⟨?_, ?_⟩⟩
+      · rw [← FrobeniusPointReduction.specMap_comp_specMap, Category.assoc, hCompEq, hOverEq]
+      · exact FrobeniusPointReduction.algebraic_of_frobenius_fixed hm (FrobeniusPointReduction.mem_frobenius_fixed_field_iff.mp (liftHom y).2)
+      · have h2 : Spec.map (CommRingCat.ofHom (res.comp liftedHom).toRingHom) =
+            Spec.map (h ≫ CommRingCat.ofHom (res.comp intoO).toRingHom) := by
           rw [Spec.map_comp]
           apply (cancel_mono j.left).mp
           rw [Category.assoc, hb]
           exact hN'
-        exact hres (succRename y) (isAction_right (perm2 y)) (congr_arg (fun q => q.hom y) (Spec.map_injective h2))
+        exact hres (liftedHom y) (intoO (liftHom y)) (congr_arg (fun q => q.hom y) (Spec.map_injective h2))
 
 end ArithmeticCore.AbelianHeights2.ArtinSchreier

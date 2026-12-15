@@ -35,10 +35,10 @@ theorem exists_gl_trace_of_separating_family {J : Type} (ℓ : J → (Fin n → 
     exact Finset.sum_congr rfl fun l _ => by rw [mul_comm, ← Algebra.traceForm_apply, LinearMap.BilinForm.apply_toDual_symm_apply]; rfl
   obtain ⟨κ, a, -, sp, li⟩ := exists_linearIndependent' K x
   have top : ⊤ ≤ Submodule.span K (Set.range (x ∘ a)) := sp ▸ (by_contra fun c => by
-    obtain ⟨f, hAtZero3, l⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 (mt eq_top_iff.1 c))
+    obtain ⟨f, hfNe, l⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 (mt eq_top_iff.1 c))
     have e : ∀ v, f v = ∑ l, f (fun k => if l = k then 1 else 0) * v l := fun v => (f.pi_apply_eq_sum_univ v).trans (Finset.sum_congr rfl fun _ _ => mul_comm _ _)
     have z := h (fun l => f fun k => if l = k then 1 else 0) fun j => by rw [← hx, ← e, l (Submodule.subset_span ⟨j, rfl⟩), map_zero]
-    exact hAtZero3 (LinearMap.ext fun v => (e v).trans (Finset.sum_eq_zero fun l _ => mul_eq_zero_of_left (congrFun z l) _)))
+    exact hfNe (LinearMap.ext fun v => (e v).trans (Finset.sum_eq_zero fun l _ => mul_eq_zero_of_left (congrFun z l) _)))
   let e := (Pi.basisFun K (Fin n)).indexEquiv (Basis.mk li top)
   obtain ⟨γ, hγ⟩ := (linearIndependent_cols_iff_isUnit (A := of fun l j => x (a (e j)) l)).1 (li.comp e e.injective)
   exact ⟨γ, a ∘ e, fun φ j => by rw [hγ]; exact hx _ φ⟩
@@ -48,16 +48,16 @@ theorem exists_gl_integral_bounded_trace_coords {m : ℕ} (b : Basis (Fin m) ℤ
   have : Algebra.IsAlgebraic ℤ L := ⟨fun x => (IsFractionRing.isAlgebraic_iff ℤ ℚ L).2 (Algebra.IsAlgebraic.isAlgebraic x)⟩
   have mu : ∀ φ, ∃ N ≠ (0 : ℤ), N • φ ∈ M K g := fun φ => (Algebra.IsAlgebraic.exists_integral_multiples ℤ (Finset.univ.image (G K g φ))).imp fun N q =>
     ⟨q.1, fun i _ => (congrArg (IsIntegral ℤ) (congrFun (map_zsmul (G K g) N φ) i)).mpr (q.2 _ (Finset.mem_image_of_mem _ (Finset.mem_univ i)))⟩
-  have scaleChain : ∀ x : M K g, x.1 = ∑ j, (b.repr x j : ℚ) • (b j).1 := fun x => by
+  have hRepr : ∀ x : M K g, x.1 = ∑ j, (b.repr x j : ℚ) • (b j).1 := fun x => by
     conv_lhs => rw [← b.sum_repr x]
     simp only [Submodule.coe_sum, Submodule.coe_smul, Int.cast_smul_eq_zsmul]
   let b' : Basis (Fin m) ℚ (Fin n → K) := .mk ((LinearIndependent.iff_fractionRing ℤ ℚ).1 (b.linearIndependent.map' (M K g).subtype (M K g).ker_subtype)) fun φ _ => by
     obtain ⟨N, hNNe4, q⟩ := mu φ
     refine (Submodule.smul_mem_iff _ (Int.cast_ne_zero.2 hNNe4 : (N : ℚ) ≠ 0)).1 ?_
-    rw [Int.cast_smul_eq_zsmul, show N • φ = _ from scaleChain ⟨_, q⟩]
+    rw [Int.cast_smul_eq_zsmul, show N • φ = _ from hRepr ⟨_, q⟩]
     exact sum_mem fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
   have co : ∀ (x : M K g) j, b'.coord j x.1 = b.repr x j := fun x j => by
-    rw [scaleChain x, Finset.sum_congr rfl fun k _ => congrArg _ (show (b k).1 = b' k from (Basis.mk_apply (v := (M K g).subtype ∘ b) _ _ k).symm)]
+    rw [hRepr x, Finset.sum_congr rfl fun k _ => congrArg _ (show (b k).1 = b' k from (Basis.mk_apply (v := (M K g).subtype ∘ b) _ _ k).symm)]
     exact congrFun (b'.repr_sum_self _) j
   obtain ⟨γ, a, h⟩ := exists_gl_trace_of_separating_family K b'.coord fun φ => b'.forall_coord_eq_zero_iff.1
   refine ⟨γ, fun φ j => ?_⟩

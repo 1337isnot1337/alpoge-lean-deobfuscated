@@ -34,25 +34,25 @@ theorem coeff_eq_zero_of_linearIndependent [CharZero k] [Fintype ι] [Algebra K 
   let pb := Field.powerBasisOfFiniteOfSeparable k E
   choose f hDegLt10 hf using fun i => pb.exists_eq_aeval ⟨c i, IntermediateField.subset_adjoin k _ ⟨i, rfl⟩⟩
   have ia : IsIntegral k (pb.gen : L) := pb.isIntegral_gen.map E.val
-  have normExponent := minpoly.monic (ia.tower_top (A := K))
-  obtain ⟨q, hFirstProduct, hSecondProduct, hDeltaLe4⟩ := Polynomial.lifts_and_natDegree_eq_and_monic ((Polynomial.lifts_iff_coeff_lifts (f := algebraMap k K) _).2 fun n => by
-    obtain ⟨y, hy⟩ := (Polynomial.lifts_iff_coeff_lifts _).1 (integralClosure.mem_lifts_of_monic_of_dvd_map K (minpoly.monic ia) normExponent (minpoly.dvd_map_of_isScalarTower k K _)) n
-    exact IntermediateField.mem_bot.1 (hg _ (hy ▸ IsIntegral.isAlgebraic y.2))) normExponent
-  have complexDimension2 : pb.dim ≤ (minpoly K (pb.gen : L)).natDegree := hSecondProduct ▸ pb.dim_le_natDegree_of_root hDeltaLe4.ne_zero (E.val.injective (by
+  have hMonic := minpoly.monic (ia.tower_top (A := K))
+  obtain ⟨q, hLifts, hDegEq, hMonicQ⟩ := Polynomial.lifts_and_natDegree_eq_and_monic ((Polynomial.lifts_iff_coeff_lifts (f := algebraMap k K) _).2 fun n => by
+    obtain ⟨y, hy⟩ := (Polynomial.lifts_iff_coeff_lifts _).1 (integralClosure.mem_lifts_of_monic_of_dvd_map K (minpoly.monic ia) hMonic (minpoly.dvd_map_of_isScalarTower k K _)) n
+    exact IntermediateField.mem_bot.1 (hg _ (hy ▸ IsIntegral.isAlgebraic y.2))) hMonic
+  have hDimLe : pb.dim ≤ (minpoly K (pb.gen : L)).natDegree := hDegEq ▸ pb.dim_le_natDegree_of_root hMonicQ.ne_zero (E.val.injective (by
     refine (Polynomial.aeval_algHom_apply E.val pb.gen q).symm.trans (Eq.trans ?_ (map_zero _).symm)
-    rw [← Polynomial.aeval_map_algebraMap K, hFirstProduct]
+    rw [← Polynomial.aeval_map_algebraMap K, hLifts]
     exact minpoly.aeval K _))
-  have hCoeffEq7 : ∀ i, c i = ∑ l : Fin (minpoly K (pb.gen : L)).natDegree, (f i).coeff l • (pb.gen : L) ^ (l : ℕ) := fun i => by
-    rw [← Finset.sum_range fun l => (f i).coeff l • (pb.gen : L) ^ l, ← Polynomial.aeval_eq_sum_range' ((hDegLt10 i).trans_le complexDimension2)]
+  have hCoeffSum : ∀ i, c i = ∑ l : Fin (minpoly K (pb.gen : L)).natDegree, (f i).coeff l • (pb.gen : L) ^ (l : ℕ) := fun i => by
+    rw [← Finset.sum_range fun l => (f i).coeff l • (pb.gen : L) ^ l, ← Polynomial.aeval_eq_sum_range' ((hDegLt10 i).trans_le hDimLe)]
     exact (congrArg E.val (hf i)).trans (Polynomial.aeval_algHom_apply E.val pb.gen _).symm
   have z := Fintype.linearIndependent_iff.1 (linearIndependent_pow (K := K) (pb.gen : L)) (fun l => ∑ i, (f i).coeff l • ψ i) (by
     rw [← h]
     simp only [Finset.sum_smul]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hCoeffEq7 i, Finset.smul_sum]
+    rw [hCoeffSum i, Finset.smul_sum]
     exact Finset.sum_congr rfl fun l _ => by rw [smul_assoc, smul_comm])
-  rw [hCoeffEq7 i]
+  rw [hCoeffSum i]
   exact Finset.sum_eq_zero fun l _ => by rw [Fintype.linearIndependent_iff.1 hψ (fun i => (f i).coeff l) (z l) i, zero_smul]
 variable [Algebra k F] [Algebra F L] [Algebra k L] [IsScalarTower k F L]
 theorem upper_companion (j : K →ₐ[k] L) (z : σ → K) (B : Subalgebra F L) (h : ∀ i, j (z i) ∈ B) : ∃ f : Algebra.adjoin k (range z) →+* B, Function.Injective f ∧ ∀ a, (f a : L) = j a :=
@@ -82,18 +82,18 @@ theorem spec [CharZero k] [Fintype ι] (hg : ∀ a : K, IsAlgebraic k a → a �
   intro h1
   let A := Algebra.adjoin k (range c)
   have _i : Algebra.FiniteType k A := (Subalgebra.fg_iff_finiteType _).1 (Subalgebra.fg_def.2 ⟨_, finite_range c, rfl⟩)
-  obtain ⟨s, g, gi, hSupp⟩ := exists_integral_inj_algHom_of_fg k A
+  obtain ⟨s, g, gi, hInj⟩ := exists_integral_inj_algHom_of_fg k A
   let t : Fin s → F := fun i => g (X i)
   have ht : AlgebraicIndependent k t := by
     rw [algebraicIndependent_iff_injective_aeval, show (aeval t : MvPolynomial (Fin s) k →ₐ[k] F) = A.val.comp g from algHom_ext fun i => aeval_X _ _]
     exact Subtype.val_injective.comp gi
   let φ : MvPolynomial (Fin s) K →ₐ[K] L := aeval (algebraMap F L ∘ t)
-  have hInjMap : Function.Injective φ := algebraicIndependent_iff_injective_aeval.1 (algebraicIndependent_baseChange hz algebraic_independent_generators ht)
+  have hInj2 : Function.Injective φ := algebraicIndependent_iff_injective_aeval.1 (algebraicIndependent_baseChange hz algebraic_independent_generators ht)
   let _i : Algebra (MvPolynomial (Fin s) K) L := φ.toRingHom.toAlgebra
   let B := integralClosure (MvPolynomial (Fin s) K) L
   have _i := RingHom.ker_isMaximal_of_surjective (constantCoeff : MvPolynomial (Fin s) K →+* K) fun a => ⟨C a, constantCoeff_C _ a⟩
   obtain ⟨Q, mQ, hQ⟩ := Ideal.exists_ideal_over_maximal_of_isIntegral (S := B) (RingHom.ker (constantCoeff : MvPolynomial (Fin s) K →+* K)) fun p hp => by
-    rw [hInjMap ((congrArg Subtype.val (RingHom.mem_ker.1 hp)).trans (map_zero φ).symm)]
+    rw [hInj2 ((congrArg Subtype.val (RingHom.mem_ker.1 hp)).trans (map_zero φ).symm)]
     exact zero_mem _
   let _i := Ideal.Quotient.field Q
   let π : MvPolynomial (Fin s) K →+* B ⧸ Q := (Ideal.Quotient.mk Q).comp (algebraMap _ B)
@@ -104,21 +104,21 @@ theorem spec [CharZero k] [Fintype ι] (hg : ∀ a : K, IsAlgebraic k a → a �
     rw [map_C, AlgHom.commutes, AlgHom.commutes, aeval_C, ← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply]) fun i => by
     show φ (map _ (X i)) = _
     rw [map_X, aeval_X]; rfl
-  have hB6 : ∀ a, u a ∈ B := fun a => by
-    obtain ⟨p, mp, hp⟩ := hSupp a
+  have huMem : ∀ a, u a ∈ B := fun a => by
+    obtain ⟨p, mp, hp⟩ := hInj a
     refine ⟨p.map (map (algebraMap k K)), mp.map _, ?_⟩
     rw [Polynomial.eval₂_map]
     exact (congrArg (fun f => p.eval₂ f (u a)) e1).trans ((Polynomial.hom_eval₂ p _ u a).symm.trans ((congrArg u hp).trans (map_zero u)))
-  let γ : A →+* B ⧸ Q := (Ideal.Quotient.mk Q).comp (u.codRestrict B hB6)
+  let γ : A →+* B ⧸ Q := (Ideal.Quotient.mk Q).comp (u.codRestrict B huMem)
   have e2 : ∀ p, γ (g p) = π (map (algebraMap k K) p) := fun p => congrArg (Ideal.Quotient.mk Q) (Subtype.ext (RingHom.congr_fun e1 p).symm)
-  obtain ⟨κ, _, γ, e, e3, hEstimate12⟩ : ∃ (κ : Type) (_ : Field κ) (γ : A →+* κ) (e : K →+* κ), (e.comp (algebraMap k K)).comp constantCoeff = γ.comp g.toRingHom ∧
+  obtain ⟨κ, _, γ, e, hComp, hInjE⟩ : ∃ (κ : Type) (_ : Field κ) (γ : A →+* κ) (e : K →+* κ), (e.comp (algebraMap k K)).comp constantCoeff = γ.comp g.toRingHom ∧
       ∑ i, e (ψ i) * γ ⟨c i, Algebra.subset_adjoin ⟨i, rfl⟩⟩ = 0 := by
     refine ⟨B ⧸ Q, inferInstance, γ, π.comp C, ringHom_ext (fun r => ?_) fun i => ?_, ?_⟩
     · refine Eq.trans ?_ (e2 _).symm
       rw [map_C, RingHom.comp_apply, constantCoeff_C]; rfl
     · refine Eq.trans ?_ (e2 _).symm
       rw [map_X, πX, RingHom.comp_apply, constantCoeff_X, map_zero]
-    · have : ∑ i, algebraMap _ B (C (ψ i) : MvPolynomial (Fin s) K) * u.codRestrict B hB6 ⟨c i, Algebra.subset_adjoin ⟨i, rfl⟩⟩ = 0 := by
+    · have : ∑ i, algebraMap _ B (C (ψ i) : MvPolynomial (Fin s) K) * u.codRestrict B huMem ⟨c i, Algebra.subset_adjoin ⟨i, rfl⟩⟩ = 0 := by
         refine Subtype.ext ((map_sum B.val _ _).trans (Eq.trans (Finset.sum_congr rfl fun i _ => ?_) h))
         show φ (C (ψ i)) * algebraMap F L (c i) = _
         rw [aeval_C, Algebra.smul_def, mul_comm]
@@ -129,10 +129,10 @@ theorem spec [CharZero k] [Fintype ι] (hg : ∀ a : K, IsAlgebraic k a → a �
   let _i := (e.comp (algebraMap k K)).toAlgebra
   have _i : IsScalarTower k K κ := .of_algebraMap_eq fun _ => rfl
   have := coeff_eq_zero_of_linearIndependent hg hψ (fun i => γ ⟨c i, Algebra.subset_adjoin ⟨i, rfl⟩⟩) (fun i => by
-    obtain ⟨p, mp, hp⟩ := hSupp ⟨c i, Algebra.subset_adjoin ⟨i, rfl⟩⟩
+    obtain ⟨p, mp, hp⟩ := hInj ⟨c i, Algebra.subset_adjoin ⟨i, rfl⟩⟩
     refine ⟨p.map constantCoeff, mp.map _, ?_⟩
     rw [Polynomial.eval₂_map]
-    exact (congrArg (fun f => p.eval₂ f _) e3).trans ((Polynomial.hom_eval₂ p _ γ _).symm.trans ((congrArg γ hp).trans (map_zero γ)))) hEstimate12 i
+    exact (congrArg (fun f => p.eval₂ f _) hComp).trans ((Polynomial.hom_eval₂ p _ γ _).symm.trans ((congrArg γ hp).trans (map_zero γ)))) hInjE i
   exact one_ne_zero ((map_one γ).symm.trans ((congrArg γ (Subtype.ext h1.symm)).trans this))
 end
 variable [CharZero k] (hg : ∀ a : K, IsAlgebraic k a → a ∈ (⊥ : IntermediateField k K)) (j : K →ₐ[k] L) {z : σ → K} (hz : IsTranscendenceBasis k z) (algebraic_independent_generators : AlgebraicIndependent F (j ∘ z))
@@ -175,11 +175,11 @@ theorem interp (h : IntermediateField.adjoin F (range j) = ⊤) (x : L) (hx : Is
   generalize (Algebra.TensorProduct.basis F (Module.Basis.ofVectorSpace k K)).repr q = q' at q0 e
   generalize (Algebra.TensorProduct.basis F (Module.Basis.ofVectorSpace k K)).repr p = p' at e
   generalize j ∘ Module.Basis.ofVectorSpace k K = v at q0 e li
-  have realSquareMatrix : ∀ l, Finsupp.linearCombination E v (Finsupp.mapRange (algebraMap F E) (map_zero _) l) = Finsupp.linearCombination F v l := fun l => by
+  have hLinComb : ∀ l, Finsupp.linearCombination E v (Finsupp.mapRange (algebraMap F E) (map_zero _) l) = Finsupp.linearCombination F v l := fun l => by
     rw [Finsupp.linearCombination_apply, Finsupp.linearCombination_apply, Finsupp.sum_mapRange_index (h := fun i (a : E) => a • v i) fun _ => zero_smul _ _]
     simp only [algebraMap_smul]
   have w := li (a₁ := IntermediateField.AdjoinSimple.gen F x • Finsupp.mapRange (algebraMap F E) (map_zero _) q') (a₂ := Finsupp.mapRange (algebraMap F E) (map_zero _) p') (by
-    rw [map_smul, realSquareMatrix, realSquareMatrix]; exact e)
+    rw [map_smul, hLinComb, hLinComb]; exact e)
   obtain ⟨i, hi⟩ := Finsupp.ne_iff.1 (show q' ≠ 0 from fun h => q0 (by rw [h, map_zero]))
   have : x * algebraMap F L (q' i) = algebraMap F L (p' i) := congrArg Subtype.val (DFunLike.congr_fun w i)
   exact IntermediateField.mem_bot.2 ⟨p' i / q' i, by rw [map_div₀, ← this, mul_div_cancel_right₀ _ ((map_ne_zero _).2 hi)]⟩
@@ -205,7 +205,7 @@ theorem exists_base_change_field {k K σ : Type} [Field k] [Field K] [Algebra k 
   have _i := hz.isAlgebraic_field
   obtain ⟨j₀, hj⟩ := IsAlgClosed.surjective_domRestrict_of_isAlgebraic (K := k) (L := IntermediateField.adjoin k (range z)) (M := M) (E := K)
     ((IsFractionRing.liftAlgHom (algebraicIndependent_iff_injective_aeval.1 hy')).comp hz.1.aevalEquivField.symm.toAlgHom)
-  have matrix_point_norm_two_sided : ∀ i, j₀ (z i) = y i := fun i => by
+  have hjz : ∀ i, j₀ (z i) = y i := fun i => by
     have := DFunLike.congr_fun hj (hz.1.aevalEquivField (algebraMap _ _ (MvPolynomial.X i : MvPolynomial σ k)))
     refine Eq.trans (congrArg j₀ ?_) (this.trans ((congrArg (IsFractionRing.liftAlgHom (algebraicIndependent_iff_injective_aeval.1 hy')) (hz.1.aevalEquivField.symm_apply_apply _)).trans
       ((IsFractionRing.lift_algebraMap (g := (MvPolynomial.aeval y : MvPolynomial σ k →ₐ[k] M).toRingHom) (algebraicIndependent_iff_injective_aeval.1 hy') _).trans (MvPolynomial.aeval_X _ _))))
@@ -215,6 +215,6 @@ theorem exists_base_change_field {k K σ : Type} [Field k] [Field K] [Algebra k 
   have top : IntermediateField.adjoin F (range j) = ⊤ := IntermediateField.lift_injective L (by
     rw [IntermediateField.lift_adjoin, IntermediateField.lift_top, ← range_comp]; rfl)
   refine ⟨L, inferInstance, inferInstance, inferInstance, inferInstance, j, top, ?_⟩
-  have algebraic_independent_generators : AlgebraicIndependent F (j ∘ z) := .of_comp L.val (by rwa [show L.val ∘ j ∘ z = y from funext matrix_point_norm_two_sided])
+  have algebraic_independent_generators : AlgebraicIndependent F (j ∘ z) := .of_comp L.val (by rwa [show L.val ∘ j ∘ z = y from funext hjz])
   exact (algebraic_independent_generators.isTranscendenceBasis_iff_isAlgebraic.2 (curve_valuation_ratio_cases j hz top)).cardinalMk_eq_trdeg.symm.trans hz.cardinalMk_eq_trdeg
 end UniformBounds2.FieldTensorLift

@@ -66,11 +66,11 @@ theorem tangent_vecMul_eq_self {ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ} 
     {V : Matrix σ (σ ⊕ Fin r) F} (hV : IsTangentData ρ x V) (u : σ ⊕ Fin r → F)
     (hu : ∀ i, ∑ l, aeval x (pderiv l (ρ i)) * u l = 0) : (fun i => u (.inl i)) ᵥ* V = u := by
   set d : σ ⊕ Fin r → F := u - (fun i => u (.inl i)) ᵥ* V with hd
-  have hVanish : ∀ i, d (.inl i) = 0 := by
+  have hdInlZero : ∀ i, d (.inl i) = 0 := by
     intro i
     simp only [hd, Pi.sub_apply, Matrix.vecMul, dotProduct, hV.2.2.1, mul_ite, mul_one, mul_zero,
       Finset.sum_ite_eq', Finset.mem_univ, if_true, sub_self]
-  have hKer : ∀ i, ∑ l, aeval x (pderiv l (ρ i)) * d l = 0 := by
+  have hSumPderiv : ∀ i, ∑ l, aeval x (pderiv l (ρ i)) * d l = 0 := by
     intro i
     have hV' : ∑ l, aeval x (pderiv l (ρ i)) * ((fun j => u (.inl j)) ᵥ* V) l = 0 := by
       simp only [Matrix.vecMul, dotProduct, Finset.mul_sum]
@@ -82,18 +82,18 @@ theorem tangent_vecMul_eq_self {ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ} 
             rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
         _ = 0 := by rw [h, mul_zero]
     simp only [hd, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib, hu i, hV', sub_self]
-  have hOneLe : (fun j => d (.inr j)) = 0 := by
+  have hdInrZero : (fun j => d (.inr j)) = 0 := by
     refine Matrix.eq_zero_of_mulVec_eq_zero hV.2.1 ?_
     funext i
-    have h := hKer i
+    have h := hSumPderiv i
     rw [Fintype.sum_sum_type] at h
-    simp only [hVanish, mul_zero, Finset.sum_const_zero, zero_add] at h
+    simp only [hdInlZero, mul_zero, Finset.sum_const_zero, zero_add] at h
     simpa [Matrix.mulVec, dotProduct] using h
   have hDZero10 : d = 0 := by
     funext l
     rcases l with i | j
-    · exact hVanish i
-    · exact congrFun hOneLe j
+    · exact hdInlZero i
+    · exact congrFun hdInrZero j
   exact (sub_eq_zero.1 hDZero10).symm
 
 theorem log_minor_eq_prod_inv_mul_det (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (c : γ → F) (t : Fin s → F) (ϑ : F) (x : σ ⊕ Fin r → F)
@@ -113,12 +113,12 @@ theorem tangent_complement_of_spanning : TangentComplementOfSpanningDirections :
   intro F γ σ _ _ _ _ _ s r e 𝒮 ρ c t ϑ z V A Λ
   dsimp only
   set x := 𝒮.coord2 c t ϑ
-  intro hΛ hx hV he hA hSpan hUpper
+  intro hΛ hx hV he hA hSolvable hExtra
   let Γ : Matrix (Fin (card σ)) σ F :=
     Matrix.of fun b i => x (.inl i) * 𝒮.logDeriv4 c t ϑ (Sum.elim (z b) 0) (.inl i)
-  have hField : ∀ b l, (Γ * V) b l = x l * 𝒮.logDeriv4 c t ϑ (Sum.elim (z b) 0) l := by
+  have hGammaV : ∀ b l, (Γ * V) b l = x l * 𝒮.logDeriv4 c t ϑ (Sum.elim (z b) 0) l := by
     intro b l
-    have h := tangent_vecMul_eq_self hV (fun l => x l * 𝒮.logDeriv4 c t ϑ (Sum.elim (z b) 0) l) (hUpper b).1
+    have h := tangent_vecMul_eq_self hV (fun l => x l * 𝒮.logDeriv4 c t ϑ (Sum.elim (z b) 0) l) (hExtra b).1
     rw [← congrFun h l]
     simp [Γ, Matrix.mul_apply, Matrix.vecMul, dotProduct]
   have hAx : ∀ j l, A j l = x l * 𝒮.logDeriv4 c t ϑ (Sum.elim 0 (Pi.single j 1)) l := by
@@ -127,16 +127,16 @@ theorem tangent_complement_of_spanning : TangentComplementOfSpanningDirections :
   have hsplit : ∀ b (y : Fin s → F) l,
       ((Γ * V) b + y ᵥ* A) l = x l * 𝒮.logDeriv4 c t ϑ (Sum.elim (z b) y) l := by
     intro b y l
-    rw [Pi.add_apply, hField, log_deriv_direction_split 𝒮 c t ϑ (z b) y, mul_add]
+    rw [Pi.add_apply, hGammaV, log_deriv_direction_split 𝒮 c t ϑ (z b) y, mul_add]
     simp only [Matrix.vecMul, dotProduct, hAx, Finset.mul_sum]
     congr 1
     exact Finset.sum_congr rfl fun j _ => by ring
   have hI₀ : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ (Sum.inl ∘ e) ≠ 0 := by
     rw [log_minor_eq_prod_inv_mul_det 𝒮 c t ϑ x A hA, he, Matrix.det_one, mul_one]
     exact Finset.prod_ne_zero_iff.2 fun i _ => inv_ne_zero (hx _)
-  have hDetAux4 : ∀ I, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 → (A.submatrix id I).det ≠ 0 := fun I hI hd =>
+  have hDetNe : ∀ I, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 → (A.submatrix id I).det ≠ 0 := fun I hI hd =>
     hI (by rw [log_minor_eq_prod_inv_mul_det 𝒮 c t ϑ x A hA, hd, mul_zero])
-  have hVanish2 : ∀ b y (I : Fin s → σ ⊕ Fin r), (∀ j, ((Γ * V) b + y ᵥ* A) (I j) = 0) →
+  have hZeroCols : ∀ b y (I : Fin s → σ ⊕ Fin r), (∀ j, ((Γ * V) b + y ᵥ* A) (I j) = 0) →
       ∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim (z b) y) (I j) = 0 := fun b y I h j => by
     have h' := h j
     rw [hsplit] at h'
@@ -145,9 +145,9 @@ theorem tangent_complement_of_spanning : TangentComplementOfSpanningDirections :
     rw [hsplit, mul_div_cancel_left₀ _ (hx l)]
   have h1 : ((1 : 𝓞 F) : F) = 1 := rfl
   refine ⟨card σ, Γ, 1, fun v => ?_, one_ne_zero, by rw [log_house_one6]; exact hΛ, fun w => ?_, fun w => ?_⟩
-  · obtain ⟨y, y', hYY⟩ := hSpan fun i => v i / x (.inl i)
+  · obtain ⟨y, y', hyEq⟩ := hSolvable fun i => v i / x (.inl i)
     refine ⟨y, y', funext fun i => ?_⟩
-    have h := hYY i
+    have h := hyEq i
     rw [log_deriv_direction_split, log_deriv_direction_weighted_sum, div_eq_iff (hx _)] at h
     rw [h]
     simp only [Pi.add_apply, Matrix.vecMul, dotProduct, Matrix.submatrix_apply, id, Γ, Matrix.of_apply, hAx,
@@ -161,10 +161,10 @@ theorem tangent_complement_of_spanning : TangentComplementOfSpanningDirections :
       have h := hMaxImage2 _ (Finset.mem_univ (Sum.inl ∘ e))
       rw [hz, map_zero] at h
       exact absurd (FinitePlace.pos_iff.2 hI₀) (not_lt.2 h)
-    refine ⟨I, hDetAux4 I hI, fun b y hDZero10 l => ?_⟩
+    refine ⟨I, hDetNe I hI, fun b y hDZero10 l => ?_⟩
     beta_reduce
     rw [h1, one_mul, hquot]
-    exact ((hUpper b).2 I y hI (hVanish2 b y I hDZero10) l).1 w fun I' => hMaxImage2 I' (Finset.mem_univ _)
+    exact ((hExtra b).2 I y hI (hZeroCols b y I hDZero10) l).1 w fun I' => hMaxImage2 I' (Finset.mem_univ _)
   · obtain ⟨I, -, hMaxImage2⟩ := Finset.exists_max_image Finset.univ (fun I => w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I))
       ⟨_, Finset.mem_univ (Sum.inl ∘ e)⟩
     have hI : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 := by
@@ -172,9 +172,9 @@ theorem tangent_complement_of_spanning : TangentComplementOfSpanningDirections :
       have h := hMaxImage2 _ (Finset.mem_univ (Sum.inl ∘ e))
       rw [hz, map_zero] at h
       exact absurd (InfinitePlace.pos_iff.2 hI₀) (not_lt.2 h)
-    refine ⟨I, hDetAux4 I hI, fun b y hDZero10 l => ?_⟩
+    refine ⟨I, hDetNe I hI, fun b y hDZero10 l => ?_⟩
     beta_reduce
     rw [hquot]
-    exact ((hUpper b).2 I y hI (hVanish2 b y I hDZero10) l).2 w fun I' => hMaxImage2 I' (Finset.mem_univ _)
+    exact ((hExtra b).2 I y hI (hZeroCols b y I hDZero10) l).2 w fun I' => hMaxImage2 I' (Finset.mem_univ _)
 
 end ArithmeticCore.V.AtlasAssembly

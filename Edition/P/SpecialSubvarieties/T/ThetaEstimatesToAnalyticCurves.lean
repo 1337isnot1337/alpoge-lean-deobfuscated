@@ -1,0 +1,34 @@
+/- Reading edition
+Combines theta estimates to obtain quartic moment bounds and a reduced Siegel
+parametrization, then uses additional parametrization hypotheses to derive an analytic
+curve criterion.
+-/
+
+import P.SpecialSubvarieties.T.ThetaFrameworkInstantiation
+import P.AdditionalResults.T.ThetaTailEstimates
+import P.AdditionalResults.T.ThetaTailBoundAssembly
+import P.AdditionalResults.T.ThetaAlgebraicityDegrees
+import P.AdditionalResults.S.SmallPointCountAssembly
+import P.SpecialSubvarieties.P.PowerSeriesTermDerivativeBound
+import P.SpecialSubvarieties.T.ThetaFourierJacobiCoefficientExtraction
+import P.SpecialSubvarieties.T.ThetaSeriesAnalyticDifferentiation
+import P.SpecialSubvarieties.Q.QuarticThetaMomentDegreeBound
+import P.SpecialSubvarieties.T.ThetaNonvanishingOnBoundedShifts
+import P.SpecialSubvarieties.M.MixedThetaBlockFactorization
+import P.SpecialSubvarieties.T.ThetaDifferentialSystemAssembly
+import P.SpecialSubvarieties.A.AnalyticCurvesFromCountingBounds
+
+set_option autoImplicit false
+namespace ZilberPink3.C
+open GrowthBounds.P
+
+theorem theta_tail_estimate : NormalizedThetaEstimates := tail_bound_proof profileMoment (GrowthBounds.E.controlled_toolkit profileMoment) GrowthBounds.E.theta_tail_estimate_proof
+theorem aevalTower_aeval_scaled : GrowthStatement := quartic_relation_proof profileMoment (thetaDecomposition_holds profileMoment) theta_quartic_addition_holds theta_tail_estimate
+theorem quartic_theta_moment_degree_bound : QuarticThetaMomentDegreeBound := QuarticThetaMomentDegreeBound.quartic_theta_moment_degree_bound profileMoment theta_tail_estimate aevalTower_aeval_scaled
+theorem reduced_siegel_parametrization : ReducedSiegelParametrization := reduced_siegel_parametrization_holds profileMoment theta_tail_estimate (derivative_formula_proof profileMoment (thetaDecomposition_holds profileMoment) theta_tail_estimate aevalTower_aeval_scaled) (GrowthBounds.ThetaAlgebraicity.algebraic_degree_proof profileMoment (thetaDecomposition_holds profileMoment) theta_tail_estimate) quartic_theta_moment_degree_bound
+theorem analytic_curve_of_theta_inputs (exists_int_lift_of_reduction : BoundedResidueBasisDegree) (ch : BoundedFrobeniusPrime) (thetaDifferentialClosure_proof : ThetaDifferentialClosure) (lim : TaggedLimitProperty) (hCombine15 : MixedParametrizationFromInputs)
+    (h : ∀ g M, logT 5 g M → GrowthBounds.Good g M (GrowthBounds.E 20 M)) : CountingToAnalyticCurve :=
+  SmallPointGapAndCounting.assembly_of_inputs GrowthBounds.RegularZeroBounds.complex_degree_closure_rules GrowthBounds.C.small_point_count_proof (Siegel2.AnalyticUniformization.siegel_analyticity_proof Siegel2.AnalyticUniformization.place_extension Siegel2.AnalyticUniformization.complex_structure_of_siegel_point Siegel2.AnalyticUniformization.siegel_action_properties) h PeriodDomainCompatibility.coe ThetaSeriesAnalyticDerivative.theta_series_analytic_derivative
+    (hCombine15 reduced_siegel_parametrization ch exists_int_lift_of_reduction (arithmeticSubgroup.nz GrowthBounds.E.theta_tail_estimate_proof) PeriodDomainCompatibility.coe thetaDifferentialClosure_proof (LocalIntegrality2.fourierJacobi_coefficient_proof ContDiffExponentialPowerSeries.quadratic_sub_and_cross_bounds exists_int_lift_of_reduction profileMoment theta_tail_estimate) lim)
+
+end ZilberPink3.C

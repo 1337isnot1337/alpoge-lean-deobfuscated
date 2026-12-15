@@ -59,7 +59,7 @@ private theorem projection_row_dot_self {y : ComplexVec N} (hy : y ≠ 0) (l : F
 private theorem projective_form_eq_projection_sum {y : ComplexVec N} (hy : y ≠ 0) (V : ComplexVec N) :
     projectiveMetricSq y V = (∑ l, ‖tangentProjection y l ⬝ᵥ V‖ ^ 2) / normSq2 y := by
   have hm := normSq_pos10 hy
-  have aut_preserves_and_inverse : (normSq2 y : ℂ) ≠ 0 := by exact_mod_cast hm.ne'
+  have hNormSqNe : (normSq2 y : ℂ) ≠ 0 := by exact_mod_cast hm.ne'
   have key : ((∑ l, ‖tangentProjection y l ⬝ᵥ V‖ ^ 2 : ℝ) : ℂ) =
       (normSq2 V : ℂ) - (‖star y ⬝ᵥ V‖ ^ 2 : ℝ) / (normSq2 y : ℂ) := by
     rw [← star_dot_self_eq_sq_norm2 V]
@@ -76,13 +76,13 @@ private theorem projective_form_eq_projection_sum {y : ComplexVec N} (hy : y ≠
           - (p / (normSq2 y : ℂ)) * (starRingEnd ℂ (V l) * y l)
           + (starRingEnd ℂ p / (normSq2 y : ℂ)) * (p / (normSq2 y : ℂ)) * (starRingEnd ℂ (y l) * y l) := fun l => by ring
     simp_rw [e1, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, hp, hp', hy2]
-    have hSqrtPos : ∑ l, starRingEnd ℂ (V l) * V l = star V ⬝ᵥ V := rfl
-    rw [hSqrtPos]
+    have hStarDot : ∑ l, starRingEnd ℂ (V l) * V l = star V ⬝ᵥ V := rfl
+    rw [hStarDot]
     field_simp
     ring
-  have hKey7 : (∑ l, ‖tangentProjection y l ⬝ᵥ V‖ ^ 2 : ℝ) = normSq2 V - ‖star y ⬝ᵥ V‖ ^ 2 / normSq2 y := by
+  have hProjSum : (∑ l, ‖tangentProjection y l ⬝ᵥ V‖ ^ 2 : ℝ) = normSq2 V - ‖star y ⬝ᵥ V‖ ^ 2 / normSq2 y := by
     exact_mod_cast key
-  rw [hKey7, projectiveMetricSq]
+  rw [hProjSum, projectiveMetricSq]
   field_simp
 
 theorem shiftedDetExpansion_sum_smul {K : ℕ} (σ : Fin R → Fin P → MvPolynomial (Fin N) ℂ) (y : ComplexVec N) (u : Fin K → ℂ)
@@ -115,15 +115,15 @@ theorem exists_decomposition_field_eval (hPL : PairFrameProperties) {C : Pair N 
       a₀ • C.valueFrame (X z) (c z) 0 + ∑ k, evalPairingMatrix C.value L X z i k • evalFieldCombination C.value (X z) (c z k) ∧
       (fun l => MvPolynomial.eval (X z) (C.field i l)) =
       a₀ • X z + ∑ k, evalPairingMatrix C.value L X z i k • evalFieldCombination C.field (X z) (c z k) := by
-  have hDual := (hX.1 z hz).2
+  have hXProp := (hX.1 z hz).2
   obtain ⟨a₀, a, hWitness, hf⟩ := ((hPL N n C (X z) (hX.1 z hz).1).2.1 (c z) (valid_frame_of_bounded_disc hX hz)).1
     (Pi.single i 1)
   have ha : ∀ k, a k = evalPairingMatrix C.value L X z i k := by
     intro k
     have h1 := congrArg (fun v => L z k.succ ⬝ᵥ v) hWitness
     have h2 : ∀ j, L z k.succ ⬝ᵥ evalFieldCombination C.value (X z) (c z j) = if k = j then 1 else 0 := fun j => by
-      simpa [Pair.valueFrame, Fin.succ_inj] using hDual k.succ j.succ
-    simp only [dotProduct_add, dotProduct_smul, dotProduct_sum, h2, hDual k.succ 0, row_combination_single] at h1
+      simpa [Pair.valueFrame, Fin.succ_inj] using hXProp k.succ j.succ
+    simp only [dotProduct_add, dotProduct_smul, dotProduct_sum, h2, hXProp k.succ 0, row_combination_single] at h1
     simpa [evalPairingMatrix, Fin.succ_ne_zero] using h1.symm
   refine ⟨a₀, ?_, ?_⟩
   · rw [← row_combination_single, hWitness]

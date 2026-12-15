@@ -139,9 +139,9 @@ private theorem exists_bounded_common_denominator {K σ : Type} [Field K] (v : �
   classical
   choose α β hα hβ hBetaNe10 hαβ using he
   refine ⟨∏ i, β i, fun j => α j * ∏ i ∈ Finset.univ.erase j, β i, ?_, fun j => ?_, ?_, fun j => ?_⟩
-  · have hProdBound := bounded_prod6 Finset.univ β fun i _ => hβ i
-    rw [Finset.card_univ, Fintype.card_fin] at hProdBound
-    exact bounded_mono62 (Nat.mul_le_mul_right _ (Nat.le_succ d)) hProdBound
+  · have hCardBound := bounded_prod6 Finset.univ β fun i _ => hβ i
+    rw [Finset.card_univ, Fintype.card_fin] at hCardBound
+    exact bounded_mono62 (Nat.mul_le_mul_right _ (Nat.le_succ d)) hCardBound
   · refine bounded_mono62 ?_
       (bounded_mul18 (hα j) (bounded_prod6 (Finset.univ.erase j) β fun i _ => hβ i))
     rw [Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, Fintype.card_fin]
@@ -162,13 +162,13 @@ private theorem mem_span_powers_of_primitive {L K : Type} [Field L] [Field K] [A
     exact hx
   rw [Algebra.adjoin_singleton_eq_range_aeval] at hx'
   obtain ⟨p, rfl⟩ := (AlgHom.mem_range _).1 hx'
-  have hMon := minpoly.monic hint
-  have hNonzero : minpoly L θ ≠ 1 := fun h1 => by
+  have hMonic := minpoly.monic hint
+  have hMinpolyNe : minpoly L θ ≠ 1 := fun h1 => by
     have := minpoly.natDegree_pos hint
     rw [h1, Polynomial.natDegree_one] at this
     exact lt_irrefl 0 this
   have hlt : (p %ₘ minpoly L θ).natDegree < n :=
-    (Polynomial.natDegree_modByMonic_lt p hMon hNonzero).trans_le hn
+    (Polynomial.natDegree_modByMonic_lt p hMonic hMinpolyNe).trans_le hn
   rw [← Polynomial.aeval_modByMonic_eq_self_of_root (minpoly.aeval L θ),
     Polynomial.aeval_eq_sum_range' hlt, Finset.sum_range]
   exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
@@ -185,62 +185,62 @@ private theorem algOfSize_aeval {G : ℕ → ℕ} (hR : Size2.QuotientClosure G)
   (hR E h σ).1 v _ hWitness ⟨q, 1, hq, bounded_one h, by simp, by simp⟩
 
 theorem generator_bound_holds : BoundedMonicRelationStatement := by
-  intro G G' hGG' additionLawsExistIff g X τ γ ι _ _ _ y c w hS
-  obtain ⟨hMAux8, hResult2, -, -, hQuot, hSpan4, -, -, -, -, -, hSigmaIntegral⟩ := additionLawsExistIff
+  intro G G' hGG' hAddLaws g X τ γ ι _ _ _ y c w hS
+  obtain ⟨hMAux, hResult, -, -, hQuot, hSpan, -, -, -, -, -, hSigmaIntegral⟩ := hAddLaws
   have hG := hGG'.1
   have hle : ∀ k ≤ 99, ∀ b, G^[k] b ≤ G' b := fun k hk b =>
     (iterate_le_iterate_of_le12 hG hk le_rfl).trans (hGG'.2 b)
   have hgk : ∀ k, g ≤ G^[k] g := fun k => self_le_iterate4 hG k g
-  have hStep17 : ∀ {i j : ℕ} (b : ℕ), i ≤ j → G^[i] b ≤ G^[j] b := fun b hij =>
+  have hIterMono : ∀ {i j : ℕ} (b : ℕ), i ≤ j → G^[i] b ≤ G^[j] b := fun b hij =>
     iterate_le_iterate_of_le12 hG hij le_rfl
   let E : IndependentParameterField := ⟨X.K, τ, y, hS.indep⟩
   let v : γ ⊕ Fin X.s → X.K := Sum.elim c X.T
   have hcard := hS.card_le
-  have hvAlgOfSize : ∀ i, AlgOfSize2 g y (v i) := by
+  have hvSize : ∀ i, AlgOfSize2 g y (v i) := by
     rintro (j | i)
     exacts [hS.size.1 j, hS.size.2.2 i]
   have hGradedFamily : ∀ h, g ≤ h → E.StructuralData h v := fun h hgh =>
     ⟨by change Fintype.card τ ≤ h; omega, by rw [Fintype.card_sum, Fintype.card_fin]; omega,
-      fun i => algOfSize_mono18 hgh (hvAlgOfSize i)⟩
+      fun i => algOfSize_mono18 hgh (hvSize i)⟩
   have hfin : FiniteDimensional (gen v) X.K := finiteDimensional_adjoin_frame X γ c hS.base
-  obtain ⟨theta2, -, hTheta2, hThetaAlg2, hDegreeBound5, hAdjoinJTop⟩ := hSigmaIntegral E g (γ ⊕ Fin X.s) ι v w (hGradedFamily g le_rfl)
+  obtain ⟨theta, -, hTheta, hThetaAlg, hDegreeBound, hAdjoinJTop⟩ := hSigmaIntegral E g (γ ⊕ Fin X.s) ι v w (hGradedFamily g le_rfl)
     ⟨by change Fintype.card τ ≤ g; omega, by omega, hS.size.2.1⟩
     fun l => IsAlgebraic.of_finite (gen v) (w l)
-  obtain ⟨d, hd⟩ : ∃ d, (minpoly (gen v) theta2).natDegree = d := ⟨_, rfl⟩
-  rw [hd] at hDegreeBound5
-  have hThetaIntegral2 : IsIntegral (gen v) theta2 := hThetaAlg2.isIntegral
-  have hAdjoinTheta : IntermediateField.adjoin (gen v) {theta2} = ⊤ := by
+  obtain ⟨d, hd⟩ : ∃ d, (minpoly (gen v) theta).natDegree = d := ⟨_, rfl⟩
+  rw [hd] at hDegreeBound
+  have hThetaInt : IsIntegral (gen v) theta := hThetaAlg.isIntegral
+  have hAdjoinTheta : IntermediateField.adjoin (gen v) {theta} = ⊤ := by
     rw [eq_top_iff]
     intro x _
-    have hsub : gen (Sum.elim c w) ≤ (IntermediateField.adjoin (gen v) {theta2}).restrictScalars ℚ := by
+    have hsub : gen (Sum.elim c w) ≤ (IntermediateField.adjoin (gen v) {theta}).restrictScalars ℚ := by
       refine IntermediateField.adjoin_le_iff.2 ?_
       rintro _ ⟨j | l, rfl⟩
-      · exact IntermediateField.algebraMap_mem (IntermediateField.adjoin (gen v) {theta2})
+      · exact IntermediateField.algebraMap_mem (IntermediateField.adjoin (gen v) {theta})
           (⟨c j, IntermediateField.subset_adjoin ℚ _ ⟨Sum.inl j, rfl⟩⟩ : gen v)
       · exact hAdjoinJTop l
     exact hsub (by rw [hS.top]; exact IntermediateField.mem_top)
-  have hd₂ : d ≤ G^[2] g := hDegreeBound5.trans (hStep17 (i := 1) g (by norm_num))
-  have hPowNonnegPrime : ∀ j ≤ d, AlgOfSize2 (G^[2] g) y (theta2 ^ j) := fun j hj =>
-    algOfSize_pow hResult2 E hTheta2 (hj.trans hDegreeBound5)
-  obtain ⟨a, ha, hDecomp⟩ := hSpan4 E (G^[2] g) (γ ⊕ Fin X.s) (Fin d) v (fun j : Fin d => theta2 ^ (j : ℕ))
-    (theta2 ^ d) (hGradedFamily _ (hgk 2))
+  have hd₂ : d ≤ G^[2] g := hDegreeBound.trans (hIterMono (i := 1) g (by norm_num))
+  have hPowSize : ∀ j ≤ d, AlgOfSize2 (G^[2] g) y (theta ^ j) := fun j hj =>
+    algOfSize_pow hResult E hTheta (hj.trans hDegreeBound)
+  obtain ⟨a, ha, hCombo2⟩ := hSpan E (G^[2] g) (γ ⊕ Fin X.s) (Fin d) v (fun j : Fin d => theta ^ (j : ℕ))
+    (theta ^ d) (hGradedFamily _ (hgk 2))
     ⟨by change Fintype.card τ ≤ _; have := hgk 2; omega, by rw [Fintype.card_fin]; exact hd₂,
-      fun j => hPowNonnegPrime j j.2.le⟩
-    (hPowNonnegPrime d le_rfl) (mem_span_powers_of_primitive hThetaIntegral2 hAdjoinTheta hd.le _)
+      fun j => hPowSize j j.2.le⟩
+    (hPowSize d le_rfl) (mem_span_powers_of_primitive hThetaInt hAdjoinTheta hd.le _)
   have hQuotSize : ∀ j, QuotOfSize2 (G^[4] g) v (a j) := fun j =>
     hQuot E (G^[3] g) _ v (a j) (hGradedFamily _ (hgk 3)) (ha j).2 (ha j).1
-  obtain ⟨q₀, N, hq₀, hN, hQPowNe, hCommonDenom⟩ := exists_bounded_common_denominator v a hQuotSize
-  have hdBound5 : d ≤ G^[4] g := hd₂.trans (hStep17 g (by norm_num))
+  obtain ⟨q₀, N, hq₀, hN, hDenom2, hCommonDenom⟩ := exists_bounded_common_denominator v a hQuotSize
+  have hdLe : d ≤ G^[4] g := hd₂.trans (hIterMono g (by norm_num))
   have h₅ : (d + 1) * G^[4] g ≤ G^[5] g :=
-    (succ_mul_le_growth hG hdBound5).trans_eq (Function.iterate_succ_apply' G 4 g).symm
+    (succ_mul_le_growth hG hdLe).trans_eq (Function.iterate_succ_apply' G 4 g).symm
   have h₆ : (d + 1) * G^[5] g ≤ G^[6] g :=
-    (succ_mul_le_growth hG (hdBound5.trans (hStep17 g (by norm_num)))).trans_eq
+    (succ_mul_le_growth hG (hdLe.trans (hIterMono g (by norm_num)))).trans_eq
       (Function.iterate_succ_apply' G 5 g).symm
-  obtain ⟨ϑ, hComparisonStep⟩ : ∃ ϑ, ϑ = aeval v q₀ * theta2 := ⟨_, rfl⟩
-  obtain ⟨f, hF4⟩ : ∃ f : Fin d → MvPolynomial (γ ⊕ Fin X.s) ℤ,
+  obtain ⟨ϑ, hThetaDef⟩ : ∃ ϑ, ϑ = aeval v q₀ * theta := ⟨_, rfl⟩
+  obtain ⟨f, hfSpec⟩ : ∃ f : Fin d → MvPolynomial (γ ⊕ Fin X.s) ℤ,
       f = fun k => N k * q₀ ^ (d - 1 - k) := ⟨_, rfl⟩
   have hf : ∀ k, Bounded2 (G^[6] g) (f k) := fun k => by
-    rw [hF4]
+    rw [hfSpec]
     refine bounded_mono62 ?_ (bounded_mul18 (hN k) (bounded_pow hq₀ (d - 1 - k)))
     calc (d + 1) * G^[4] g + (d - 1 - k) * ((d + 1) * G^[4] g) ≤ G^[5] g + d * G^[5] g :=
           add_le_add h₅ (Nat.mul_le_mul (by omega) h₅)
@@ -248,108 +248,108 @@ theorem generator_bound_holds : BoundedMonicRelationStatement := by
       _ ≤ G^[6] g := h₆
   obtain ⟨W, hW⟩ : ∃ W : Polynomial (MvPolynomial (γ ⊕ Fin X.s) ℤ),
       W = Polynomial.X ^ d - ∑ k : Fin d, Polynomial.C (f k) * Polynomial.X ^ (k : ℕ) := ⟨_, rfl⟩
-  have hWMonic3 : W.Monic := hW ▸ Polynomial.monic_X_pow_sub (Polynomial.degree_sum_fin_lt f)
-  have hTotalDegLe : W.degree = d := by
+  have hWMonic : W.Monic := hW ▸ Polynomial.monic_X_pow_sub (Polynomial.degree_sum_fin_lt f)
+  have hWDegree : W.degree = d := by
     rw [hW, Polynomial.degree_sub_eq_left_of_degree_lt
       (by rw [Polynomial.degree_X_pow]; exact Polynomial.degree_sum_fin_lt f),
       Polynomial.degree_X_pow]
-  have hFrame : UnivariateCoefficientBound (G^[6] g) W :=
-    hW ▸ univariate_bound_monic f (hdBound5.trans ((hStep17 g (by norm_num)))) hf
-  have hRoot5 : evalCoeffPoly c X.T ϑ W = 0 := by
+  have hWSize : UnivariateCoefficientBound (G^[6] g) W :=
+    hW ▸ univariate_bound_monic f (hdLe.trans ((hIterMono g (by norm_num)))) hf
+  have hEvalZero : evalCoeffPoly c X.T ϑ W = 0 := by
     simp only [evalCoeffPoly, hW, Polynomial.eval₂_sub, Polynomial.eval₂_X_pow,
       Polynomial.eval₂_finsetSum, Polynomial.eval₂_mul, Polynomial.eval₂_C]
-    rw [sub_eq_zero, hComparisonStep, mul_pow, hDecomp, Finset.mul_sum]
+    rw [sub_eq_zero, hThetaDef, mul_pow, hCombo2, Finset.mul_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
     have hk : aeval v q₀ ^ d = aeval v q₀ ^ (d - 1 - k) * aeval v q₀ * aeval v q₀ ^ (k : ℕ) := by
       rw [← pow_succ, ← pow_add]
       congr 1
       omega
     change _ = aeval v (f k) * _
-    rw [hF4, map_mul, map_pow, ← hCommonDenom k, mul_pow, hk]
+    rw [hfSpec, map_mul, map_pow, ← hCommonDenom k, mul_pow, hk]
     ring
   have hbL : (aeval v q₀)⁻¹ ∈ gen v := inv_mem (eval_params_and_vars_mem_adjoin c X.T q₀)
   have htop : IntermediateField.adjoin (gen v) {ϑ} = ⊤ := by
     rw [eq_top_iff, ← hAdjoinTheta, IntermediateField.adjoin_simple_le_iff]
-    have hThetaFactor2 : theta2 = algebraMap (gen v) X.K ⟨_, hbL⟩ * ϑ := by
-      change theta2 = (aeval v q₀)⁻¹ * ϑ
-      rw [hComparisonStep, ← mul_assoc, inv_mul_cancel₀ hQPowNe, one_mul]
+    have hThetaFactor2 : theta = algebraMap (gen v) X.K ⟨_, hbL⟩ * ϑ := by
+      change theta = (aeval v q₀)⁻¹ * ϑ
+      rw [hThetaDef, ← mul_assoc, inv_mul_cancel₀ hDenom2, one_mul]
     rw [hThetaFactor2]
     exact mul_mem (IntermediateField.algebraMap_mem _ _)
       (IntermediateField.mem_adjoin_simple_self _ ϑ)
   have hint : IsIntegral (gen v) ϑ := IsIntegral.of_finite (gen v) ϑ
-  have hdeg : (minpoly (gen v) ϑ).natDegree = d := by
-    rw [← hd, ← IntermediateField.adjoin.finrank hint, ← IntermediateField.adjoin.finrank hThetaIntegral2,
+  have hMinDeg : (minpoly (gen v) ϑ).natDegree = d := by
+    rw [← hd, ← IntermediateField.adjoin.finrank hint, ← IntermediateField.adjoin.finrank hThetaInt,
       htop, hAdjoinTheta]
-  have hDegreeW : W.degree = (minpoly (gen v) ϑ).degree := by
-    rw [hTotalDegLe, Polynomial.degree_eq_natDegree (minpoly.ne_zero hint), hdeg]
-  have hMin2 : Derivations2.IsMinimalForEvaluation c X.T ϑ W := by
+  have hDegEq : W.degree = (minpoly (gen v) ϑ).degree := by
+    rw [hWDegree, Polynomial.degree_eq_natDegree (minpoly.ne_zero hint), hMinDeg]
+  have hWProp : Derivations2.IsMinimalForEvaluation c X.T ϑ W := by
     intro p hp hpVanish k
-    have hLabelBound : p.map (evaluationHom2 c X.T) ∈ Polynomial.lifts (algebraMap (gen v) X.K) := by
+    have hMapLifts : p.map (evaluationHom2 c X.T) ∈ Polynomial.lifts (algebraMap (gen v) X.K) := by
       rw [Polynomial.lifts_iff_coeff_lifts]
       intro n
       rw [Polynomial.coeff_map]
       exact ⟨⟨_, eval_params_and_vars_mem_adjoin c X.T _⟩, rfl⟩
-    obtain ⟨hPlaceLPos, hpL⟩ := (Polynomial.mem_lifts _).1 hLabelBound
+    obtain ⟨pLift, hpL⟩ := (Polynomial.mem_lifts _).1 hMapLifts
     rw [← Polynomial.coeff_map, ← hpL]
-    by_cases h0 : hPlaceLPos = 0
+    by_cases h0 : pLift = 0
     · rw [h0, Polynomial.map_zero, Polynomial.coeff_zero]
     · exfalso
-      have hEvalAux21 : Polynomial.aeval ϑ hPlaceLPos = 0 := by
+      have hAevalZero : Polynomial.aeval ϑ pLift = 0 := by
         rw [Polynomial.aeval_def, ← Polynomial.eval_map, hpL, ← eval_at_root_eq_eval_map, hpVanish]
-      have hle' := minpoly.degree_le_of_ne_zero (gen v) ϑ h0 hEvalAux21
-      have h1 : hPlaceLPos.degree ≤ p.degree := by
-        rw [← Polynomial.degree_map hPlaceLPos (algebraMap (gen v) X.K), hpL]
+      have hle' := minpoly.degree_le_of_ne_zero (gen v) ϑ h0 hAevalZero
+      have h1 : pLift.degree ≤ p.degree := by
+        rw [← Polynomial.degree_map pLift (algebraMap (gen v) X.K), hpL]
         exact Polynomial.degree_map_le
-      exact lt_irrefl _ (hle'.trans_lt (h1.trans_lt (hp.trans_eq hDegreeW)))
+      exact lt_irrefl _ (hle'.trans_lt (h1.trans_lt (hp.trans_eq hDegEq)))
   have hDerivNe20 : evalCoeffPoly c X.T ϑ (Polynomial.derivative W) ≠ 0 := by
     intro hDerivNe20
     have hpos : 0 < W.natDegree := by
       rcases Nat.eq_zero_or_pos W.natDegree with h | h
       · exfalso
-        rw [Polynomial.eq_one_of_monic_natDegree_zero hWMonic3 h, eval_at_root_eq_eval_map,
-          Polynomial.map_one, Polynomial.eval_one] at hRoot5
-        exact one_ne_zero hRoot5
+        rw [Polynomial.eq_one_of_monic_natDegree_zero hWMonic h, eval_at_root_eq_eval_map,
+          Polynomial.map_one, Polynomial.eval_one] at hEvalZero
+        exact one_ne_zero hEvalZero
       · exact h
-    have h := hMin2 _ (Polynomial.degree_derivative_lt hWMonic3.ne_zero) hDerivNe20 (W.natDegree - 1)
-    rw [Polynomial.coeff_derivative, Nat.sub_add_cancel hpos, hWMonic3.coeff_natDegree, map_mul,
+    have h := hWProp _ (Polynomial.degree_derivative_lt hWMonic.ne_zero) hDerivNe20 (W.natDegree - 1)
+    rw [Polynomial.coeff_derivative, Nat.sub_add_cancel hpos, hWMonic.coeff_natDegree, map_mul,
       map_one, one_mul, map_add, map_natCast, map_one] at h
     exact (Nat.cast_add_one_ne_zero (W.natDegree - 1)) h
   have hThetaSize : AlgOfSize2 (G^[7] g) y ϑ := by
     have hb : AlgOfSize2 (G^[6] g) y (aeval v q₀) :=
-      algOfSize_aeval hResult2 E v (fun i => algOfSize_mono18 (hgk 5) (hvAlgOfSize i)) (bounded_mono62 h₅ hq₀)
-    rw [hComparisonStep]
-    exact (hMAux8 E (G^[6] g) _ _ hb (algOfSize_mono18 (hStep17 (i := 1) g (by norm_num)) hTheta2)).2.1
-  have hdBoundSeven : d ≤ G^[7] g := hdBound5.trans (hStep17 g (by norm_num))
-  have hPowBound8 : ∀ j < d, AlgOfSize2 (G^[8] g) y (ϑ ^ j) := fun j hj =>
-    algOfSize_pow hResult2 E hThetaSize (hj.le.trans hdBoundSeven)
+      algOfSize_aeval hResult E v (fun i => algOfSize_mono18 (hgk 5) (hvSize i)) (bounded_mono62 h₅ hq₀)
+    rw [hThetaDef]
+    exact (hMAux E (G^[6] g) _ _ hb (algOfSize_mono18 (hIterMono (i := 1) g (by norm_num)) hTheta)).2.1
+  have hdBoundSeven : d ≤ G^[7] g := hdLe.trans (hIterMono g (by norm_num))
+  have hPowSize2 : ∀ j < d, AlgOfSize2 (G^[8] g) y (ϑ ^ j) := fun j hj =>
+    algOfSize_pow hResult E hThetaSize (hj.le.trans hdBoundSeven)
   refine ⟨ϑ, W, algOfSize_mono18 (hle 7 (by norm_num) g) hThetaSize,
-    univariateCoefficientBound_mono2 (hle 6 (by norm_num) g) hFrame, hWMonic3, hRoot5, hDerivNe20, hMin2, ?_⟩
+    univariateCoefficientBound_mono2 (hle 6 (by norm_num) g) hWSize, hWMonic, hEvalZero, hDerivNe20, hWProp, ?_⟩
   intro g' hg' x hx
   have hgg : ∀ k, G^[k] g ≤ G^[k] g' := fun k => iterate_le_iterate_of_le12 hG le_rfl hg'
   have hgLeIterate : ∀ k, g' ≤ G^[k] g' := fun k => self_le_iterate4 hG k g'
-  have hdBoundEight : d ≤ G^[8] g' := hdBoundSeven.trans ((hStep17 g (by norm_num)).trans (hgg 8))
-  obtain ⟨e, he, hRepresentation6⟩ := hSpan4 E (G^[8] g') (γ ⊕ Fin X.s) (Fin d) v
+  have hdBoundEight : d ≤ G^[8] g' := hdBoundSeven.trans ((hIterMono g (by norm_num)).trans (hgg 8))
+  obtain ⟨e, he, hCombo⟩ := hSpan E (G^[8] g') (γ ⊕ Fin X.s) (Fin d) v
     (fun j : Fin d => ϑ ^ (j : ℕ)) x
     (hGradedFamily _ (hg'.trans (hgLeIterate 8)))
     ⟨by change Fintype.card τ ≤ _; have := hgLeIterate 8; omega, by rw [Fintype.card_fin]; exact hdBoundEight,
-      fun j => algOfSize_mono18 (hgg 8) (hPowBound8 j j.2)⟩
-    (algOfSize_mono18 (hgLeIterate 8) hx) (mem_span_powers_of_primitive hint htop hdeg.le x)
+      fun j => algOfSize_mono18 (hgg 8) (hPowSize2 j j.2)⟩
+    (algOfSize_mono18 (hgLeIterate 8) hx) (mem_span_powers_of_primitive hint htop hMinDeg.le x)
   have hquot : ∀ j, QuotOfSize2 (G^[10] g') v (e j) := fun j =>
     hQuot E (G^[9] g') _ v (e j) (hGradedFamily _ (hg'.trans (hgLeIterate 9))) (he j).2 (he j).1
-  obtain ⟨q, N', hq, hN', hqNe2, hNBound18⟩ := exists_bounded_common_denominator v e hquot
-  have hdBoundTen : d ≤ G^[10] g' := hdBoundEight.trans (hStep17 g' (by norm_num))
+  obtain ⟨q, N', hq, hN', hDenom, hQuotSpec⟩ := exists_bounded_common_denominator v e hquot
+  have hdBoundTen : d ≤ G^[10] g' := hdBoundEight.trans (hIterMono g' (by norm_num))
   have h₁₁ : (d + 1) * G^[10] g' ≤ G^[11] g' :=
     (succ_mul_le_growth hG hdBoundTen).trans_eq (Function.iterate_succ_apply' G 10 g').symm
   refine ⟨q, ∑ k : Fin d, Polynomial.C (N' k) * Polynomial.X ^ (k : ℕ),
     bounded_mono62 (h₁₁.trans (hle 11 (by norm_num) g')) hq,
     univariateCoefficientBound_mono2 (hle 11 (by norm_num) g')
-      (univariate_bound_sum N' (hdBoundTen.trans (hStep17 g' (by norm_num))) fun k => bounded_mono62 h₁₁ (hN' k)),
-    hqNe2, ?_⟩
-  rw [hRepresentation6, Finset.mul_sum]
+      (univariate_bound_sum N' (hdBoundTen.trans (hIterMono g' (by norm_num))) fun k => bounded_mono62 h₁₁ (hN' k)),
+    hDenom, ?_⟩
+  rw [hCombo, Finset.mul_sum]
   simp only [evalCoeffPoly, Polynomial.eval₂_finsetSum, Polynomial.eval₂_mul, Polynomial.eval₂_C,
     Polynomial.eval₂_X_pow]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [← mul_assoc]
-  exact congrArg (· * ϑ ^ (k : ℕ)) (hNBound18 k)
+  exact congrArg (· * ϑ ^ (k : ℕ)) (hQuotSpec k)
 
 end ArithmeticCore.V.Vojta.Field

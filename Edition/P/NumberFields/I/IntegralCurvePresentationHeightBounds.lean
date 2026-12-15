@@ -13,17 +13,17 @@ open NumberField Polynomial ArithmeticCore.D HeightElimination ArithmeticCore.D.
 
 variable {F : Type} [Field F] [NumberField F]
 
-theorem first_multiplier_le_of_relation {μ h X Z M U₂ U₁ : ℝ} (hμ : 2 ≤ μ) (hh : 0 ≤ h) (hPointNondeg : μ * Real.exp h ≤ 2 * X)
-    (hNondeg2 : X ≤ 3 * μ * Real.exp h) (hDataZ : Z ≤ 2 * X) (hM : M ≤ 9 * μ ^ 2) (hU₂ : U₂ ≤ μ * X) (hLogSumAddOneNonneg : 0 ≤ Z)
+theorem first_multiplier_le_of_relation {μ h X Z M U₂ U₁ : ℝ} (hμ : 2 ≤ μ) (hh : 0 ≤ h) (hMuExpLe : μ * Real.exp h ≤ 2 * X)
+    (hXLe12 : X ≤ 3 * μ * Real.exp h) (hDataZ : Z ≤ 2 * X) (hM : M ≤ 9 * μ ^ 2) (hU₂ : U₂ ≤ μ * X) (hLogSumAddOneNonneg : 0 ≤ Z)
     (hU₁ : U₁ * X ≤ M + U₂ * Z) : U₁ ≤ (8 / 3) * ((3 * μ) * (3 * μ)) * Real.exp h := by
-  have hEstimate45 : 1 ≤ Real.exp h := Real.one_le_exp hh
+  have hOneLeExp : 1 ≤ Real.exp h := Real.one_le_exp hh
   have hX : 0 < X := by nlinarith [Real.exp_pos h]
   have a1 : 9 * μ ^ 2 ≤ 18 * μ * X := by nlinarith
   have a2 : U₂ * Z ≤ μ * X * (2 * X) := mul_le_mul hU₂ hDataZ hLogSumAddOneNonneg (by nlinarith)
   have h2 : U₁ * X ≤ (18 * μ + 2 * μ * X) * X := by nlinarith
   have h3 := le_of_mul_le_mul_right h2 hX
-  have b1 : 2 * μ * X ≤ 2 * μ * (3 * μ * Real.exp h) := mul_le_mul_of_nonneg_left hNondeg2 (by linarith)
-  have b2 : 18 * μ ≤ 18 * μ ^ 2 * Real.exp h := by nlinarith
+  have hMulLe : 2 * μ * X ≤ 2 * μ * (3 * μ * Real.exp h) := mul_le_mul_of_nonneg_left hXLe12 (by linarith)
+  have hMuLe : 18 * μ ≤ 18 * μ ^ 2 * Real.exp h := by nlinarith
   nlinarith
 
 theorem log_house_bounds_of_place_estimates (t : F) (ht : ∀ w : InfinitePlace F, w t ≤ 2) {μ h E : ℝ} (hμ : 2 ≤ μ) (hh : 0 ≤ h)
@@ -34,8 +34,8 @@ theorem log_house_bounds_of_place_estimates (t : F) (ht : ∀ w : InfinitePlace 
     logHouse x ≤ h + 2 * E ∧ logHouse z ≤ h + 2 * E + 1 ∧ logHouse m₀ ≤ 4 * E ∧ logHouse u₁ ≤ h + 4 * E + 2 ∧ logHouse secondVolume ≤ h + 4 * E := by
   have hExpPos := Real.exp_pos h
   have he1 : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
-  have hETPow := six_le_exp_two
-  have hEAux2 : (3 * μ) * (3 * μ) ≤ Real.exp (4 * E) := by
+  have hBase87 := six_le_exp_two
+  have hSqLeExp : (3 * μ) * (3 * μ) ≤ Real.exp (4 * E) := by
     have := mul_le_mul h3μ h3μ (by positivity) (Real.exp_pos _).le
     rwa [← Real.exp_add, show 2 * E + 2 * E = 4 * E by ring] at this
   have hzt : ∀ w : InfinitePlace F, w (z : F) ≤ 2 * w (x : F) := by
@@ -66,7 +66,7 @@ theorem log_house_bounds_of_place_estimates (t : F) (ht : ∀ w : InfinitePlace 
       exact le_rfl
     have h4 := first_multiplier_le_of_relation hμ hh (hxw                   w).1 (hxw w).2 (hzt w) (hMuLe7 w).1 (hMuLe7 w).2 (apply_nonneg w _) h1
     have h5 : (8 / 3) * ((3 * μ) * (3 * μ)) * Real.exp h ≤ Real.exp 2 * Real.exp (4 * E) * Real.exp h := by
-      have := mul_le_mul (by linarith : (8 / 3      : ℝ) ≤ Real.exp 2) hEAux2 (by positivity) (Real.exp_pos 2).le
+      have := mul_le_mul (by linarith : (8 / 3      : ℝ) ≤ Real.exp 2) hSqLeExp (by positivity) (Real.exp_pos 2).le
       exact mul_le_mul_of_nonneg_right this hExpPos.le
     have e2 : Real.exp (h + 4 * E + 2) = Real.exp   2 * Real.exp (4 * E) * Real.exp h := by
       rw [Real.exp_add, Real.exp_add]; ring
@@ -76,13 +76,13 @@ theorem log_house_bounds_of_place_estimates (t : F) (ht : ∀ w : InfinitePlace 
     have h1 := (hMuLe7 w).2
     have h2 := (hxw w).2
     have h3 : μ * w (x : F) ≤ μ * (3 * μ * Real.exp h) := mul_le_mul_of_nonneg_left h2 (by linarith)
-    have h4 := mul_le_mul_of_nonneg_right hEAux2 hExpPos.le
+    have h4 := mul_le_mul_of_nonneg_right hSqLeExp hExpPos.le
     nlinarith
 
 theorem log_house_linear_relation_coeff_le (m₀ : 𝓞 F) (m : Fin 5 →₀ ℕ) :
     logHouse ((MvPolynomial.C m₀ - MvPolynomial.X 3 * MvPolynomial.X 0 - MvPolynomial.X 4 * MvPolynomial.X 2 :
       MvPolynomial (Fin 5) (𝓞 F)).coeff m) ≤ logHouse m₀ + 2 := by
-  have hHouseOne3 : house (1 : F) = 1 := by simpa using house_intCast (K := F) 1
+  have hHouseOne : house (1 : F) = 1 := by simpa using house_intCast (K := F) 1
   have hCoeffHouse : ∀ i j : Fin 5, house ((((MvPolynomial.X i * MvPolynomial.X j : MvPolynomial (Fin 5) (𝓞 F)).coeff m :
       𝓞 F)) : F) ≤ 1 := by
     intro i j
@@ -91,7 +91,7 @@ theorem log_house_linear_relation_coeff_le (m₀ : 𝓞 F) (m : Fin 5 →₀ ℕ
     split_ifs
     · rw [MvPolynomial.coeff_X]
       split_ifs
-      · simpa using hHouseOne3.le
+      · simpa using hHouseOne.le
       · simp [NumberField.house]
     · simp [NumberField.house]
   have hC : house ((((MvPolynomial.C m₀ : MvPolynomial (Fin 5) (𝓞 F)).coeff m : 𝓞 F)) : F) ≤
@@ -101,12 +101,12 @@ theorem log_house_linear_relation_coeff_le (m₀ : 𝓞 F) (m : Fin 5 →₀ ℕ
     split_ifs
     · exact le_rfl
     · simp [NumberField.house]
-  have hDecomp3 := house_le_exp_log_house m₀
-  have hLowerBound : 0 ≤ logHouse m₀ := Real.log_nonneg (le_max_left _ _)
-  have hETPow := six_le_exp_two
-  have e0 : 1 ≤ Real.exp (logHouse m₀) := Real.one_le_exp hLowerBound
-  have hEstimate12 : 6 * Real.exp (logHouse m₀) ≤ Real.exp 2 * Real.exp (logHouse m₀) :=
-    mul_le_mul_of_nonneg_right hETPow (Real.exp_pos _).le
+  have hLogHouseAux := house_le_exp_log_house m₀
+  have hLogHouseNonneg : 0 ≤ logHouse m₀ := Real.log_nonneg (le_max_left _ _)
+  have hBase87 := six_le_exp_two
+  have e0 : 1 ≤ Real.exp (logHouse m₀) := Real.one_le_exp hLogHouseNonneg
+  have hSixLe : 6 * Real.exp (logHouse m₀) ≤ Real.exp 2 * Real.exp (logHouse m₀) :=
+    mul_le_mul_of_nonneg_right hBase87 (Real.exp_pos _).le
   have hb : house ((((MvPolynomial.C m₀ - MvPolynomial.X 3 * MvPolynomial.X 0 - MvPolynomial.X 4 *
       MvPolynomial.X 2 : MvPolynomial (Fin 5) (𝓞 F)).coeff m : 𝓞 F)) : F) ≤ Real.exp (logHouse m₀ + 2) := by
     rw [MvPolynomial.coeff_sub, MvPolynomial.coeff_sub]
@@ -139,8 +139,8 @@ theorem log_house_le_of_exp_product_bound {a N : ℕ} {Λ B : ℝ} (y : 𝓞 F) 
     refine hy.trans ?_
     have e1 : (N : ℝ) ≤ Real.exp N := by linarith [Real.add_one_le_exp (N : ℝ)]
     have e2 : (a : ℝ) * N + 1 ≤ Real.exp (a * N) := Real.add_one_le_exp _
-    have e3 : Real.exp B ^ a = Real.exp (a * B) := (Real.exp_nat_mul _ _).symm
-    rw [e3]
+    have hExpPow : Real.exp B ^ a = Real.exp (a * B) := (Real.exp_nat_mul _ _).symm
+    rw [hExpPow]
     calc (N : ℝ) * (((a : ℝ) * N + 1) * Real.exp Λ * Real.exp (a * B))
         ≤ Real.exp N * (Real.exp (a * N) * Real.exp Λ * Real.exp (a * B)) := by gcongr
       _ = _ := by rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add]; ring_nf

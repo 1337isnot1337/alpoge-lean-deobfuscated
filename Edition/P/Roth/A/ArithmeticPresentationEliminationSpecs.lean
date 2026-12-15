@@ -49,10 +49,10 @@ structure ArithmeticPresentationWitness (N q d t u : ℕ) (B : Fin q → Matrix 
   coeff : ∀ x a, HeightElimination.logHouse ((homogeneousRelations (𝓞 F) B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (presentationWeightDenominator N q d t) (presentationDegreeGapProduct N q t) (presentationUpperDegree N q t) x).coeff a) ≤ o
   size : ∀ l, HeightElimination.logHouse (z l) ≤ presentationVariableWeight N q d t c h' l * J
   weight : ∀ l, presentationVariableWeight N q d t c h' l ≤ presentationParameterBound N q d t u
-  finalCost : ∀ ρ i, -(2 * d * N : ℝ) ≤ c ρ i ∧ c ρ i ≤ 1
+  hcBounds : ∀ ρ i, -(2 * d * N : ℝ) ≤ c ρ i ∧ c ρ i ≤ 1
   hb : 0 ≤ h'
-  hDegreeLe5 : shiftCoeff2 ≤ d
-  derivation_det_ne_zero : j₁ ≠ j₂
+  hCountLe6 : shiftCoeff2 ≤ d
+  hjNe7 : j₁ ≠ j₂
   sum_product_of_injective_placement : ∀ j ≤ d, integerLogHeight (Algebra.norm ℤ (z (alternatingVariable j))) ≤ (presentationParameterBound N q d t u : ℝ) * J ∧ 0 ≤ presentationStageWeightBound N q d t u h' j ∧
     presentationStageWeightBound N q d t u h' j + 1 / (presentationParameterBound N q d t u : ℝ) ≤ presentationStageExponent N q d t u j * (integerLogHeight (Algebra.norm ℤ (z (alternatingVariable j))) / J)
   ne : presentationNormProduct z B M M₀ ≠ 0

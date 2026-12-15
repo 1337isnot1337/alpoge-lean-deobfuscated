@@ -12,10 +12,10 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2.ArithmeticPeriodReduction
 
 private theorem periodic_of_injective_finite_maps_to {α : Type*} {f : α → α} (hf : Function.Injective f)
-    {S : Set α} (hS : S.Finite) (hMapEq12 : Set.MapsTo f S S) {a : α} (ha : a ∈ S) :
+    {S : Set α} (hS : S.Finite) (hMaps4 : Set.MapsTo f S S) {a : α} (ha : a ∈ S) :
     ∃ j : ℕ, j ≠ 0 ∧ f^[j] a = a := by
   obtain ⟨i, j, hij, h⟩ := hS.exists_lt_map_eq_of_forall_mem (f := fun n : ℕ => f^[n] a)
-    (fun n => hMapEq12.iterate n ha)
+    (fun n => hMaps4.iterate n ha)
   refine ⟨j - i, by omega, hf.iterate i ?_⟩
   rw [← Function.iterate_add_apply, Nat.add_sub_cancel' hij.le]
   exact h.symm
@@ -25,12 +25,12 @@ private theorem exists_common_period_of_finite {α : Type*} [DecidableEq α] (f 
   induction T using Finset.induction_on with
   | empty => exact ⟨1, one_ne_zero, by simp⟩
   | insert a T _ ih =>
-    obtain ⟨j, hj, hajNe⟩ := hT a (Finset.mem_insert_self a T)
-    obtain ⟨J, hIndexJ, hJEstimate3⟩ := ih (fun x hx => hT x (Finset.mem_insert_of_mem hx))
+    obtain ⟨j, hj, haSpec⟩ := hT a (Finset.mem_insert_self a T)
+    obtain ⟨J, hIndexJ, hTSpec⟩ := ih (fun x hx => hT x (Finset.mem_insert_of_mem hx))
     refine ⟨j * J, mul_ne_zero hj hIndexJ, fun x hx => ?_⟩
     rcases Finset.mem_insert.mp hx with rfl | hx
-    · exact Function.IsPeriodicPt.mul_const (f := f) hajNe J
-    · exact Function.IsPeriodicPt.const_mul (f := f) (hJEstimate3 x hx) j
+    · exact Function.IsPeriodicPt.mul_const (f := f) haSpec J
+    · exact Function.IsPeriodicPt.const_mul (f := f) (hTSpec x hx) j
 
 private theorem iterate_eq_coe_ring_hom_pow {L : Type*} [Field L] (s : L ≃+* L) (n : ℕ) :
     (⇑s)^[n] = ⇑((s : L →+* L) ^ n) := by
@@ -72,23 +72,23 @@ private theorem periodic_root_of_periodic_coeffs {L : Type*} [Field L] (s : L �
     (hq : q ≠ 0) (hcoeff : ∀ n, ∃ j : ℕ, j ≠ 0 ∧ (⇑s)^[j] (q.coeff n) = q.coeff n) {z : L}
     (hz : q.IsRoot z) : ∃ j : ℕ, j ≠ 0 ∧ (⇑s)^[j] z = z := by
   classical
-  obtain ⟨J, hIndexJ, hSpanLe⟩ := exists_common_period_of_finite (⇑s) (q.support.image q.coeff)
+  obtain ⟨J, hIndexJ, hCoeffSpec⟩ := exists_common_period_of_finite (⇑s) (q.support.image q.coeff)
     (fun c hc => by obtain ⟨n, -, rfl⟩ := Finset.mem_image.mp hc; exact hcoeff n)
   have hqt : q.map ((s : L →+* L) ^ J) = q := by
     ext n
     rw [Polynomial.coeff_map]
     by_cases hn : n ∈ q.support
-    · rw [← iterate_eq_coe_ring_hom_pow]; exact hSpanLe _ (Finset.mem_image_of_mem _ hn)
+    · rw [← iterate_eq_coe_ring_hom_pow]; exact hCoeffSpec _ (Finset.mem_image_of_mem _ hn)
     · rw [Polynomial.notMem_support_iff.mp hn, map_zero]
   have hmaps : Set.MapsTo ((s : L →+* L) ^ J) (q.roots.toFinset : Set L) (q.roots.toFinset : Set L) := by
     intro x hx
     simp only [Finset.mem_coe, Multiset.mem_toFinset, Polynomial.mem_roots hq, Polynomial.IsRoot.def] at hx ⊢
     rw [← hqt, Polynomial.eval_map, Polynomial.eval₂_at_apply, hx, map_zero]
-  obtain ⟨m, hm, hFirstMoment⟩ := periodic_of_injective_finite_maps_to (RingHom.injective _) (Finset.finite_toSet _) hmaps
+  obtain ⟨m, hm, hmMaps⟩ := periodic_of_injective_finite_maps_to (RingHom.injective _) (Finset.finite_toSet _) hmaps
     (a := z) (by simpa [Polynomial.mem_roots hq] using hz)
   refine ⟨J * m, mul_ne_zero hIndexJ hm, ?_⟩
   rw [Function.iterate_mul, iterate_eq_coe_ring_hom_pow]
-  exact hFirstMoment
+  exact hmMaps
 
 theorem exists_common_period_of_algebraic {E L : Type} [Field E] [Field L] [Algebra E L] (σ : E ≃+* E)
     (hσ : ∀ a, ∃ j : ℕ, j ≠ 0 ∧ σ^[j] a = a) (s : L ≃+* L)
@@ -102,14 +102,14 @@ theorem exists_common_period_of_algebraic {E L : Type} [Field E] [Field L] [Alge
     obtain ⟨i, hi, ha⟩ := hσ a
     refine (mem_periodic_subfield_iff s _).mpr ⟨i, hi, ?_⟩
     rw [← hSemiconj.iterate_right i a, ha])
-  have hFMem : IntermediateField.adjoin E (Y : Set L) ≤ K :=
+  have hAdjoinLe : IntermediateField.adjoin E (Y : Set L) ≤ K :=
     IntermediateField.adjoin_le_iff.mpr (fun y hy => (mem_periodic_subfield_iff s y).mpr ⟨j, hj, hY y hy⟩)
   refine exists_common_period_of_finite _ Z (fun z hz => ?_)
   obtain ⟨p, hp0, hpz⟩ := hDataZ z hz
   refine periodic_root_of_periodic_coeffs s (p.map (algebraMap _ L))
     (Polynomial.map_ne_zero hp0) (fun n => ?_) ?_
   · rw [Polynomial.coeff_map]
-    exact (mem_periodic_subfield_iff s _).mp (hFMem (p.coeff n).2)
+    exact (mem_periodic_subfield_iff s _).mp (hAdjoinLe (p.coeff n).2)
   · rw [Polynomial.IsRoot.def, Polynomial.eval_map, ← Polynomial.aeval_def]
     exact hpz
 

@@ -9,7 +9,7 @@ public import P.Arithmetic.W.WeightedModularAlgebraGaloisCriteria
 
 public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open UpperHalfPlane ModularForm EisensteinSeries ModularFormClass MvPolynomial Filter Function
   CongruenceSubgroup
@@ -92,7 +92,7 @@ private lemma qExpansion_coeff_level {N : ℕ} (hN : 1 ≤ N) {w : ℤ} (f : Mod
   have hq : Periodic.qParam N (τ : ℂ) ^ N = Periodic.qParam 1 (τ : ℂ) := by
     simp only [Periodic.qParam, ← Complex.exp_nat_mul]
     congr 1
-    have hNBound : (N : ℂ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
+    have hNNeZero : (N : ℂ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
     push_cast
     field_simp
   have h1 := ModularForm.hasSum_qExpansion (f := f) one_pos one_mem_strictPeriods_SL τ
@@ -104,19 +104,19 @@ private lemma qExpansion_coeff_level {N : ℕ} (hN : 1 ≤ N) {w : ℤ} (f : Mod
     have : ¬ N ∣ m := fun ⟨n, hn⟩ => hm ⟨n, hn.symm⟩
     simp [this]
 
-private lemma eisenstein_coeff_rational {k : ℕ} (hk : 3 ≤ k) (hke : Even k) (m : ℕ) :
+private lemma eisenstein_coeff_rational {k : ℕ} (hk : 3 ≤ k) (hkEven2 : Even k) (m : ℕ) :
     ∃ r : ℚ, (qExpansion 1 (E hk)).coeff m = r := by
-  rw [E_qExpansion_coeff hk hke m]
+  rw [E_qExpansion_coeff hk hkEven2 m]
   split_ifs
   · exact ⟨1, by simp⟩
   · exact ⟨-(2 * k / bernoulli k) * (ArithmeticFunction.sigma (k - 1) m), by push_cast; ring⟩
 
-private lemma eisenstein_qExpansion_map_eq {N : ℕ} (hN : 1 ≤ N) (σ : ℂ →+* ℂ) {k : ℕ} (hk : 3 ≤ k) (hke : Even k) :
+private lemma eisenstein_qExpansion_map_eq {N : ℕ} (hN : 1 ≤ N) (σ : ℂ →+* ℂ) {k : ℕ} (hk : 3 ≤ k) (hkEven2 : Even k) :
     PowerSeries.map σ (qExpansion N (E hk)) = qExpansion N (E hk) := by
   ext m
   rw [PowerSeries.coeff_map, qExpansion_coeff_level hN]
   split_ifs
-  · obtain ⟨r, hr⟩ := eisenstein_coeff_rational hk hke (m / N)
+  · obtain ⟨r, hr⟩ := eisenstein_coeff_rational hk hkEven2 (m / N)
     rw [hr, map_ratCast]
   · exact map_zero σ
 
@@ -175,4 +175,4 @@ theorem galois_conjugate_relation : GaloisConjugateRelations := by
   rw [aeval_rename_map_eq_zero hN G _ _ hG _ hR]
   rfl
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

@@ -16,7 +16,7 @@ namespace ArithmeticResults.HyperellipticHeights
 
 open Polynomial IntermediateField ArithmeticResults.Curves2
 
-section Differentials2
+section AuxiliaryLemmas19
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K] [Algebra (RatFunc k) K]
   [IsScalarTower k (RatFunc k) K]
@@ -41,7 +41,7 @@ private theorem finrank_adjoin_X_eq :
   ext c
   rfl
 
-end Differentials2
+end AuxiliaryLemmas19
 
 theorem exists_function_field_point : ExistsModelOfIrreducible := by
   intro k _ G hG hGHyp

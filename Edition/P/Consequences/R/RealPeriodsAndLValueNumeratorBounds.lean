@@ -43,20 +43,20 @@ private theorem eq_on_half_plane_of_eq_right {L G : ℂ → ℂ} {σ : ℝ} (hσ
     (hL : DifferentiableOn ℂ L {s : ℂ | σ < s.re}) (hG : Differentiable ℂ G)
     (h : ∀ s : ℂ, 2 < s.re → L s = G s) : ∀ s : ℂ, σ < s.re → L s = G s := by
   have hU : IsOpen {s : ℂ | σ < s.re} := isOpen_lt continuous_const Complex.continuous_re
-  have haAux2 := hL.analyticOnNhd hU
-  have hAux7 : AnalyticOnNhd ℂ G {s : ℂ | σ < s.re} := fun s _ => hG.analyticAt s
+  have hLAnalytic := hL.analyticOnNhd hU
+  have hGAnalytic : AnalyticOnNhd ℂ G {s : ℂ | σ < s.re} := fun s _ => hG.analyticAt s
   have hpre : IsPreconnected {s : ℂ | σ < s.re} := (convex_halfSpace_re_gt σ).isPreconnected
   have h3 : (3 : ℂ) ∈ {s : ℂ | σ < s.re} := by
     change σ < (3 : ℂ).re
     norm_num
     linarith
-  have hRealization : L =ᶠ[nhds (3 : ℂ)] G := by
+  have hEqNearThree : L =ᶠ[nhds (3 : ℂ)] G := by
     have hmem : {s : ℂ | (2 : ℝ) < s.re} ∈ nhds (3 : ℂ) :=
       (isOpen_lt continuous_const Complex.continuous_re).mem_nhds (by norm_num)
     filter_upwards [hmem] with s hs
     exact h s hs
   intro s hs
-  exact haAux2.eqOn_of_preconnected_of_eventuallyEq hAux7 hpre h3 hRealization hs
+  exact hLAnalytic.eqOn_of_preconnected_of_eventuallyEq hGAnalytic hpre h3 hEqNearThree hs
 
 open scoped Classical in
 private theorem curve_weighted_radical_eq_prod (W : WeierstrassCurve ℤ) :
@@ -125,7 +125,7 @@ private theorem reciprocal_pow_le_of_level_le {M N : ℕ} (n : ℕ) (h : (M : �
 private theorem quarter_pow_numerator_estimate {a b x y S : ℝ} (ha0 : 0 ≤ a) (hab : a ≤ b) (hx0 : 0 ≤ x) (hy : 0 ≤ y)
     (hxy : x ≤ 19 * y) (hS : 0 ≤ S) :
     10 ^ 9 * a ^ 3 * (1 * 10 ^ 4 * 1 * x * a) * S ≤ 10 ^ 15 * b ^ 4 * y * S := by
-  have hNonneg6 : 0 ≤ b := ha0.trans hab
+  have hbNonneg9 : 0 ≤ b := ha0.trans hab
   have h1 : a ^ 4 * x ≤ b ^ 4 * (19 * y) := by gcongr
   have hP : 0 ≤ b ^ 4 * y * S := by positivity
   calc 10 ^ 9 * a ^ 3 * (1 * 10 ^ 4 * 1 * x * a) * S = 10 ^ 13 * (a ^ 4 * x) * S := by ring
@@ -136,7 +136,7 @@ private theorem quarter_pow_numerator_estimate {a b x y S : ℝ} (ha0 : 0 ≤ a)
 private theorem reciprocal_pow_numerator_estimate {C a b x y S : ℝ} (hC : 0 ≤ C) (ha0 : 0 ≤ a) (hab : a ≤ b)
     (hx0 : 0 ≤ x) (hy : 0 ≤ y) (hxy : x ≤ 110592 * y) (hS : 0 ≤ S) :
     10 ^ 9 * a ^ 3 * (C * x) * S ≤ 10 ^ 15 * C * b ^ 3 * y * S := by
-  have hNonneg6 : 0 ≤ b := ha0.trans hab
+  have hbNonneg9 : 0 ≤ b := ha0.trans hab
   have hP : 0 ≤ C * b ^ 3 * y * S := by positivity
   calc 10 ^ 9 * a ^ 3 * (C * x) * S ≤ 10 ^ 9 * b ^ 3 * (C * (110592 * y)) * S := by gcongr
     _ = 110592 / 10 ^ 6 * (10 ^ 15 * C * b ^ 3 * y * S) := by ring
@@ -147,73 +147,70 @@ private theorem imported_size_root_nonneg {ε K : ℝ} (hK : 1 ≤ K) (N : ℕ) 
   have : 0 ≤ K * (36 * (N : ℝ)) ^ (1 + ε) := mul_nonneg (by linarith) (by positivity)
   positivity
 
-private theorem level_and_l_value_numerator_bound (hSumMul : CentralValueNumeratorBound) (hFApplied :
-    MinimalLevelOfFrickeEigenform) (rescaledSupportFiber : MinimalLevelDividesWeightedRadicalMul)
-    (hModularInput : CuspFormMellinContinuation) (hCoeffRel : WeierstrassLFunction) {ε K : ℝ} (hε : 0 < ε) (hEpsSmall : ε < 1 / 5)
-    (hK : 1 ≤ K) (hParameterBounds3 : StatementData.AbcInequalityAt ε K) (W : WeierstrassCurve ℤ) (Λ : PeriodPair) (M : ℕ)
+private theorem level_and_l_value_numerator_bound (hCentralValue2 : CentralValueNumeratorBound) (hMinLevel : MinimalLevelOfFrickeEigenform) (hMinLevelDvd2 : MinimalLevelDividesWeightedRadicalMul)
+    (hMellin4 : CuspFormMellinContinuation) (hWeierL3 : WeierstrassLFunction) {ε K : ℝ} (hε : 0 < ε) (hEpsLt5 : ε < 1 / 5)
+    (hK : 1 ≤ K) (hNatIneq2 : StatementData.AbcInequalityAt ε K) (W : WeierstrassCurve ℤ) (Λ : PeriodPair) (M : ℕ)
     (f : CuspForm (CongruenceSubgroup.Gamma0 M) 2) (w : ℤ) (σ : ℝ) (L : ℂ → ℂ) (hΔ : W.Δ ≠ 0)
-    (hMin2 : ∀ (C : WeierstrassCurve.VariableChange ℚ) (W' : WeierstrassCurve ℤ),
+    (hMinimal34 : ∀ (C : WeierstrassCurve.VariableChange ℚ) (W' : WeierstrassCurve ℤ),
       W'.baseChange ℚ = C • W.baseChange ℚ → |W.Δ| ≤ |W'.Δ|)
     (hg₂ : Λ.g₂ = (W.c₄ : ℂ) / 12) (hg₃ : Λ.g₃ = (W.c₆ : ℂ) / 216) (hM : 1 ≤ M)
     (hq : ∀ n : ℕ, (UpperHalfPlane.qExpansion 1 f).coeff n =
       (((W.baseChange ℚ).LFunction n : ℤ) : ℂ))
     (hw : w = 1 ∨ w = -1) (hf : ∀ τ τ' : UpperHalfPlane, (M : ℂ) * (τ : ℂ) * (τ' : ℂ) = -1 →
       f τ' = (w : ℂ) * (M : ℂ) * (τ : ℂ) ^ 2 * f τ)
-    (hσ : σ < 1) (hLocal : DifferentiableOn ℂ L {s : ℂ | σ < s.re})
-    (hLAux2 : ∀ s : ℂ, 3 / 2 < s.re → L s = (W.baseChange ℚ).LSeries s) (hLBound2 : L 1 ≠ 0) :
+    (hσ : σ < 1) (hLDiff2 : DifferentiableOn ℂ L {s : ℂ | σ < s.re})
+    (hLAgree : ∀ s : ℂ, 3 / 2 < s.re → L s = (W.baseChange ℚ).LSeries s) (hOneLe69 : L 1 ≠ 0) :
     ∃ G : ℂ → ℂ, (∀ s : ℂ, σ < s.re → L s = G s) ∧ IsFrickeEigenform f ∧
       (M : ℝ) ≤ 110592 * curveWeightedRadical W ∧ ∀ B : ℝ, CentralDerivativeBoundChoice f G 0 B →
         ∃ Ω : ℝ, (∀ x : ℝ, (x : ℂ) ∈ Λ.lattice ↔ ∃ n : ℤ, x = n * Ω) ∧ ∀ r : ℚ, L 1 = r * Ω →
           |(r.num : ℝ)| ≤ 10 ^ 9 * (1 + Real.log M) ^ 3 * B * importedSizeRoot ε K (curveWeightedRadical W) := by
   have hper : IsCompatiblePeriodPair (W.map (Int.castRingHom ℂ)) Λ :=
     ⟨by rw [hg₂, WeierstrassCurve.map_c₄]; simp, by rw [hg₃, WeierstrassCurve.map_c₆]; simp⟩
-  have hCurveData : isCompatibleModularCurveData W Λ f := ⟨hΔ, hMin2, hper, hM, hq⟩
+  have hSpec : isCompatibleModularCurveData W Λ f := ⟨hΔ, hMinimal34, hper, hM, hq⟩
   have hfr : IsFrickeEigenform f := by
     rcases hw with rfl | rfl
     · exact ⟨1, by simpa using hf⟩
     · exact ⟨-1, by simpa using hf⟩
-  have hIdentity4 := hCoeffRel W hΔ hMin2
-  have hFResult := hFApplied M f _ hM hq (by rw [hIdentity4.2.1]; norm_num) hfr
-  have hdvd := rescaledSupportFiber W _ M hΔ hIdentity4 hFResult
+  have hSpecW := hWeierL3 W hΔ hMinimal34
+  have hFApplied2 := hMinLevel M f _ hM hq (by rw [hSpecW.2.1]; norm_num) hfr
+  have hdvd := hMinLevelDvd2 W _ M hΔ hSpecW hFApplied2
   have hN1 := one_le_curve_weighted_radical W
   have hMN : M ≤ 110592 * curveWeightedRadical W :=
     Nat.le_of_dvd (by positivity) (by simpa using hdvd)
-  obtain ⟨G, hG⟩ := (hModularInput M f _ hM hq).1
-  have hGProperty2 : ∀ s : ℂ, σ < s.re → L s = G s := by
-    refine eq_on_half_plane_of_eq_right (by linarith) hLocal hG.1 fun s hs => ?_
-    rw [hLAux2 s (by linarith), hG.2 s hs]
+  obtain ⟨G, hG⟩ := (hMellin4 M f _ hM hq).1
+  have hLEqG : ∀ s : ℂ, σ < s.re → L s = G s := by
+    refine eq_on_half_plane_of_eq_right (by linarith) hLDiff2 hG.1 fun s hs => ?_
+    rw [hLAgree s (by linarith), hG.2 s hs]
     rfl
-  refine ⟨G, hGProperty2, hfr, by exact_mod_cast hMN, fun B hB => ?_⟩
-  obtain ⟨Ω, hOmegaPos⟩ := exists_real_lattice_generator2 Λ
-  refine ⟨Ω, hOmegaPos, fun r hr => ?_⟩
-  have h1 : L 1 = G 1 := hGProperty2 1 (by simpa using hσ)
-  rw [h1] at hr hLBound2
-  exact hSumMul ε K hε hEpsSmall hK hParameterBounds3 W Λ M f G B hCurveData hG hB Ω hOmegaPos r hr hLBound2
+  refine ⟨G, hLEqG, hfr, by exact_mod_cast hMN, fun B hB => ?_⟩
+  obtain ⟨Ω, hOmegaSpec7⟩ := exists_real_lattice_generator2 Λ
+  refine ⟨Ω, hOmegaSpec7, fun r hr => ?_⟩
+  have h1 : L 1 = G 1 := hLEqG 1 (by simpa using hσ)
+  rw [h1] at hr hOneLe69
+  exact hCentralValue2 ε K hε hEpsLt5 hK hNatIneq2 W Λ M f G B hSpec hG hB Ω hOmegaSpec7 r hr hOneLe69
 
 theorem l_value_numerator_bounds_of_inputs : CentralValueBoundChain := by
-  intro hSumMul hFApplied rescaledSupportFiber hModularInput hCoeffRel ε K hε hEpsSmall hK hParameterBounds3
+  intro hCentralValue2 hMinLevel hMinLevelDvd2 hMellin4 hWeierL3 ε K hε hEpsLt5 hK hNatIneq2
   refine ⟨?_, fun n => ?_⟩
-  · intro W Λ M f w σ L hΔ hMin2 hg₂ hg₃ hM hq hw hf hσ hLocal hLAux2 _ hLBound2
-    obtain ⟨G, -, hfr, hMN, hMainBound⟩ := level_and_l_value_numerator_bound hSumMul hFApplied rescaledSupportFiber
-        hModularInput hCoeffRel hε hEpsSmall hK hParameterBounds3
-      W Λ M f w σ L hΔ hMin2 hg₂ hg₃ hM hq hw hf hσ hLocal hLAux2 hLBound2
-    obtain ⟨Ω, hOmegaPos, hBounded3⟩ := hMainBound _ (Or.inl ⟨hfr, rfl⟩)
-    refine ⟨Ω, hOmegaPos, fun r hr => (hBounded3 r hr).trans ?_⟩
+  · intro W Λ M f w σ L hΔ hMinimal34 hg₂ hg₃ hM hq hw hf hσ hLDiff2 hLAgree _ hOneLe69
+    obtain ⟨G, -, hfr, hMN, hPeriodRel⟩ := level_and_l_value_numerator_bound hCentralValue2 hMinLevel hMinLevelDvd2 hMellin4 hWeierL3 hε hEpsLt5 hK hNatIneq2
+      W Λ M f w σ L hΔ hMinimal34 hg₂ hg₃ hM hq hw hf hσ hLDiff2 hLAgree hOneLe69
+    obtain ⟨Ω, hOmegaSpec7, hPeriodBound8⟩ := hPeriodRel _ (Or.inl ⟨hfr, rfl⟩)
+    refine ⟨Ω, hOmegaSpec7, fun r hr => (hPeriodBound8 r hr).trans ?_⟩
     rw [← curve_weighted_radical_eq_prod]
     obtain ⟨ha0, hab⟩ := one_add_log_bounds_of_level_le hM (one_le_curve_weighted_radical W) hMN
     have hx := quarter_pow_le_of_level_le hMN
     have hS := imported_size_root_nonneg (ε := ε) hK (curveWeightedRadical W)
     simp only [Nat.factorial_zero, Nat.cast_one, pow_zero, zero_add, pow_one]
     exact quarter_pow_numerator_estimate ha0 hab (by positivity) (by positivity) hx hS
-  · intro W Λ M f w σ L hΔ hMin2 hg₂ hg₃ hM hq hw hf hσ hLocal hLAux2 hDataZ hLBound2
-    obtain ⟨G, hGProperty2, -, hMN, hMainBound⟩ := level_and_l_value_numerator_bound hSumMul hFApplied
-        rescaledSupportFiber hModularInput hCoeffRel hε hEpsSmall hK hParameterBounds3
-      W Λ M f w σ L hΔ hMin2 hg₂ hg₃ hM hq hw hf hσ hLocal hLAux2 hLBound2
-    have hGZero2 : ∀ s : ℂ, 1 < s.re → G s ≠ 0 := fun s hs => by
-      rw [← hGProperty2 s (by linarith)]
-      exact hDataZ s hs
-    obtain ⟨Ω, hOmegaPos, hBounded3⟩ := hMainBound _ (Or.inr ⟨hGZero2, n, rfl⟩)
-    refine ⟨Ω, hOmegaPos, fun r hr => (hBounded3 r hr).trans ?_⟩
+  · intro W Λ M f w σ L hΔ hMinimal34 hg₂ hg₃ hM hq hw hf hσ hLDiff2 hLAgree hAux hOneLe69
+    obtain ⟨G, hLEqG, -, hMN, hPeriodRel⟩ := level_and_l_value_numerator_bound hCentralValue2 hMinLevel hMinLevelDvd2 hMellin4 hWeierL3 hε hEpsLt5 hK hNatIneq2
+      W Λ M f w σ L hΔ hMinimal34 hg₂ hg₃ hM hq hw hf hσ hLDiff2 hLAgree hOneLe69
+    have hGNe : ∀ s : ℂ, 1 < s.re → G s ≠ 0 := fun s hs => by
+      rw [← hLEqG s (by linarith)]
+      exact hAux s hs
+    obtain ⟨Ω, hOmegaSpec7, hPeriodBound8⟩ := hPeriodRel _ (Or.inr ⟨hGNe, n, rfl⟩)
+    refine ⟨Ω, hOmegaSpec7, fun r hr => (hPeriodBound8 r hr).trans ?_⟩
     rw [← curve_weighted_radical_eq_prod]
     obtain ⟨ha0, hab⟩ := one_add_log_bounds_of_level_le hM (one_le_curve_weighted_radical W) hMN
     have hx := reciprocal_pow_le_of_level_le n hMN

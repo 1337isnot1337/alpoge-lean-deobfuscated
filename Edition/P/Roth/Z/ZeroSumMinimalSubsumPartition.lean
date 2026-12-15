@@ -38,10 +38,10 @@ private theorem exists_minimal_vanishing_subsum {R ι : Type} [AddCommGroup R] [
       have := hINonzero.card_pos
       omega)
     exact hnz i (Finset.mem_singleton_self i) (by simpa using hISum)
-  · intro J hJI hJNe hJSum
+  · intro J hJI hJNotMem5 hJSum
     have hJC : J ∈ C := by
       simp only [hC, Finset.mem_filter, Finset.mem_powerset]
-      exact ⟨hJI.subset.trans hIS, hJNe, hJSum⟩
+      exact ⟨hJI.subset.trans hIS, hJNotMem5, hJSum⟩
     have h1 := hIMin J hJC
     have h2 := Finset.card_lt_card hJI
     omega
@@ -50,13 +50,13 @@ private theorem minimal_vanishing_subsum_congr {R ι : Type} [AddCommGroup R] {y
     {I : Finset ι} (h : ∀ i ∈ I, y i = z i) (hy : IsMinimalVanishingSubsum y I) :
     IsMinimalVanishingSubsum z I := by
   obtain ⟨hcard, hnz, hsum, hMinimal⟩ := hy
-  refine ⟨hcard, fun i hi => ?_, ?_, fun J hIndexJ hJNe => ?_⟩
+  refine ⟨hcard, fun i hi => ?_, ?_, fun J hIndexJ hJNotMem5 => ?_⟩
   · rw [← h i hi]
     exact hnz i hi
   · rw [← Finset.sum_congr rfl h]
     exact hsum
   · rw [← Finset.sum_congr rfl fun i hi => h i (hIndexJ.subset hi)]
-    exact hMinimal J hIndexJ hJNe
+    exact hMinimal J hIndexJ hJNotMem5
 
 private theorem exists_minimal_subsum_partition_aux {R ι : Type} [AddCommGroup R] [DecidableEq R] [Fintype ι]
     [DecidableEq ι] (n : ℕ) :
@@ -97,8 +97,8 @@ private theorem exists_minimal_subsum_partition_aux {R ι : Type} [AddCommGroup 
       · simpa [hy', h] using hi
   obtain ⟨P', hPartition8, hPartitionAux5, hPartitionSpec⟩ := ih _ hlt y' rfl hsum'
   have hout : ∀ J ∈ P', ∀ j ∈ J, j ∉ I := by
-    intro J hIndexJ j hj hIntegralQ
-    exact (hPartition8 J hIndexJ).2.1 j hj (by simp [hy', hIntegralQ])
+    intro J hIndexJ j hj hjMem20
+    exact (hPartition8 J hIndexJ).2.1 j hj (by simp [hy', hjMem20])
   have hYEq : ∀ J ∈ P', ∀ j ∈ J, y' j = y j := by
     intro J hIndexJ j hj
     simp [hy', hout J hIndexJ j hj]
@@ -112,14 +112,14 @@ private theorem exists_minimal_subsum_partition_aux {R ι : Type} [AddCommGroup 
     rcases Finset.mem_insert.mp hA with hA | hA <;> rcases Finset.mem_insert.mp hB with hB | hB
     · exact absurd (hA.trans hB.symm) hAB
     · rw [hA]
-      exact Finset.disjoint_left.mpr fun j hIntegralQ hjB => hout B hB j hjB hIntegralQ
+      exact Finset.disjoint_left.mpr fun j hjMem20 hjB => hout B hB j hjB hjMem20
     · rw [hB]
-      exact Finset.disjoint_left.mpr fun j hjA hIntegralQ => hout A hA j hjA hIntegralQ
+      exact Finset.disjoint_left.mpr fun j hjA hjMem20 => hout A hA j hjA hjMem20
     · exact hPartitionAux5 A hA B hB hAB
   · intro i hi
-    by_cases hiNotRange : i ∈ I
-    · exact ⟨I, Finset.mem_insert_self I P', hiNotRange⟩
-    · obtain ⟨J, hIndexJ, hiJ⟩ := hPartitionSpec i (by simp [hy', hiNotRange, hi])
+    by_cases hiMem8 : i ∈ I
+    · exact ⟨I, Finset.mem_insert_self I P', hiMem8⟩
+    · obtain ⟨J, hIndexJ, hiJ⟩ := hPartitionSpec i (by simp [hy', hiMem8, hi])
       exact ⟨J, Finset.mem_insert_of_mem hIndexJ, hiJ⟩
 
 theorem zero_sum_minimal_partition : MinimalZeroSumDecomposition := by

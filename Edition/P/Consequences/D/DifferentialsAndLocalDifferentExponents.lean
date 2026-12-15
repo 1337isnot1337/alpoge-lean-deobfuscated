@@ -10,7 +10,7 @@ public import Mathlib
 
 noncomputable section
 
-namespace ArithmeticResults.Curves2.IntegralBasisCharts.CorrectionSumBoundedByDisc
+namespace ArithmeticResults.Curves2.IntegralBasisCharts.LocalChart6
 
 open IsDedekindDomain WithZero
 
@@ -30,9 +30,9 @@ theorem exists_derivation_spanning_differentials (k K : Type) [Field k] [CharZer
   have hind : AlgebraicIndependent k T := algebraicIndependent_unique_type_iff.mpr ht
   let _ : Algebra (MvPolynomial Unit k) K :=
     (MvPolynomial.aeval T : MvPolynomial Unit k →ₐ[k] K).toRingHom.toAlgebra
-  have hMapEq12 : ∀ p, algebraMap (MvPolynomial Unit k) K p = MvPolynomial.aeval T p := fun _ => rfl
+  have hAlgMapEqAeval : ∀ p, algebraMap (MvPolynomial Unit k) K p = MvPolynomial.aeval T p := fun _ => rfl
   have _ : IsScalarTower k (MvPolynomial Unit k) K := IsScalarTower.of_algebraMap_eq fun r => by
-    rw [hMapEq12, MvPolynomial.algebraMap_eq, MvPolynomial.aeval_C]
+    rw [hAlgMapEqAeval, MvPolynomial.algebraMap_eq, MvPolynomial.aeval_C]
   have _ : FaithfulSMul (MvPolynomial Unit k) K :=
     (faithfulSMul_iff_algebraMap_injective _ _).2 hind
   have halg : ∀ x : K, IsAlgebraic (MvPolynomial Unit k) x := by
@@ -69,15 +69,15 @@ theorem exists_derivation_spanning_differentials (k K : Type) [Field k] [CharZer
     Algebra.FormallyEtale.comp (MvPolynomial Unit k) (FractionRing (MvPolynomial Unit k)) K
   have hb := KaehlerDifferential.isBaseChange_of_formallyEtale k (MvPolynomial Unit k) K
   let b := hb.basis (KaehlerDifferential.mvPolynomialBasis k Unit)
-  have hBetaT2 : b () = KaehlerDifferential.D k K t := by
+  have hBasisEqDt : b () = KaehlerDifferential.D k K t := by
     rw [IsBaseChange.basis_apply, KaehlerDifferential.mvPolynomialBasis_apply,
-      KaehlerDifferential.map_D, hMapEq12, MvPolynomial.aeval_X]
+      KaehlerDifferential.map_D, hAlgMapEqAeval, MvPolynomial.aeval_X]
   refine ⟨(b.coord ()).compDer (KaehlerDifferential.D k K), ?_, fun u => ?_⟩
   · change b.coord () (KaehlerDifferential.D k K t) = 1
-    rw [← hBetaT2, b.coord_apply, b.repr_self, Finsupp.single_eq_same]
+    rw [← hBasisEqDt, b.coord_apply, b.repr_self, Finsupp.single_eq_same]
   · change _ = b.coord () (KaehlerDifferential.D k K u) • _
     conv_lhs => rw [← b.sum_repr (KaehlerDifferential.D k K u)]
-    rw [Fintype.sum_unique, hBetaT2, b.coord_apply]
+    rw [Fintype.sum_unique, hBasisEqDt, b.coord_apply]
 
 section NumberFieldBounds5
 
@@ -125,11 +125,11 @@ theorem exists_denominator_not_mem_prime (P : HeightOneSpectrum B) {c : L}
     (hc : P.valuation L c ≤ 1) :
     ∃ y : B, y ∉ P.asIdeal ∧ ∃ z : B, algebraMap B L y * c = algebraMap B L z := by
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := B) c
-  have hNonneg6 : b ≠ 0 := nonZeroDivisors.ne_zero hb
+  have hbNeZero13 : b ≠ 0 := nonZeroDivisors.ne_zero hb
   have hbL : algebraMap B L b ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hb
-  obtain ⟨m, hm⟩ := exists_int_valuation_exp_neg P hNonneg6
+  obtain ⟨m, hm⟩ := exists_int_valuation_exp_neg P hbNeZero13
   obtain ⟨Q, hQ, hQP⟩ := exists_span_eq_prime_pow_mul P hm
-  obtain ⟨y, hQAux24, hyAux2⟩ := Set.not_subset.1 hQP
+  obtain ⟨y, hyMemQ, hyNotMem7⟩ := Set.not_subset.1 hQP
   have hvb : 0 < P.valuation L (algebraMap B L b) := by
     rw [P.valuation_of_algebraMap, hm]; exact exp_pos
   have ha : a ∈ P.asIdeal ^ m := by
@@ -137,9 +137,9 @@ theorem exists_denominator_not_mem_prime (P : HeightOneSpectrum B) {c : L}
       ← P.valuation_of_algebraMap (K := L)]
     rw [map_div₀] at hc
     exact (div_le_one₀ hvb).1 hc
-  have hmem : a * y ∈ Ideal.span {b} := hQ ▸ Ideal.mul_mem_mul ha hQAux24
+  have hmem : a * y ∈ Ideal.span {b} := hQ ▸ Ideal.mul_mem_mul ha hyMemQ
   obtain ⟨z, hz⟩ := Ideal.mem_span_singleton'.1 hmem
-  refine ⟨y, hyAux2, z, ?_⟩
+  refine ⟨y, hyNotMem7, z, ?_⟩
   have hz' := congrArg (algebraMap B L) hz
   simp only [map_mul] at hz'
   field_simp
@@ -158,28 +158,28 @@ theorem valuation_subring_top_or_contains_local (O : ValuationSubring L) (hB : �
       smul_mem' := fun c b hb => by
         simp only [Set.mem_ofPred_eq, smul_eq_mul, map_mul] at hb ⊢
         exact (mul_le_of_le_one_left' (hle c)).trans_lt hb }
-  have hMemIdeal : ∀ b, b ∈ I ↔ O.valuation (algebraMap B L b) < 1 := fun _ => Iff.rfl
+  have hMemIffValLtOne : ∀ b, b ∈ I ↔ O.valuation (algebraMap B L b) < 1 := fun _ => Iff.rfl
   have hinv : ∀ b, b ∉ I → (algebraMap B L b)⁻¹ ∈ O := fun b hb => by
-    rw [hMemIdeal, not_lt] at hb
+    rw [hMemIffValLtOne, not_lt] at hb
     rw [← O.valuation_le_one_iff, map_inv₀, le_antisymm (hle b) hb, inv_one]
   by_cases hI : I = ⊥
   · left
     intro c
     obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := B) c
-    have hB7 : b ∉ I := by
+    have hbNotMem : b ∉ I := by
       rw [hI]; exact fun h => nonZeroDivisors.ne_zero hb ((Submodule.mem_bot B).1 h)
     rw [div_eq_mul_inv]
-    exact mul_mem (hB a) (hinv b hB7)
+    exact mul_mem (hB a) (hinv b hbNotMem)
   · right
     have hprime : I.IsPrime := by
       refine ⟨fun h => ?_, fun {x y} hxy => ?_⟩
       · have h1 : (1 : B) ∈ I := h ▸ Submodule.mem_top
-        rw [hMemIdeal, map_one, map_one] at h1
+        rw [hMemIffValLtOne, map_one, map_one] at h1
         exact lt_irrefl _ h1
-      · rw [hMemIdeal, map_mul, map_mul] at hxy
+      · rw [hMemIffValLtOne, map_mul, map_mul] at hxy
         by_contra hNonzero
         push Not at hNonzero
-        rw [hMemIdeal, hMemIdeal, not_lt, not_lt] at hNonzero
+        rw [hMemIffValLtOne, hMemIffValLtOne, not_lt, not_lt] at hNonzero
         rw [le_antisymm (hle x) hNonzero.1, le_antisymm (hle y) hNonzero.2, mul_one] at hxy
         exact lt_irrefl _ hxy
     refine ⟨⟨I, hprime, hI⟩, fun c hc => ?_⟩
@@ -305,9 +305,9 @@ theorem exists_comap_generator_with_valuation [IsPrincipalIdealRing A] (P : Heig
   set α := Submodule.IsPrincipal.generator (P.asIdeal.comap (algebraMap A B))
   have hα : Ideal.span {α} = P.asIdeal.comap (algebraMap A B) :=
     Submodule.IsPrincipal.span_singleton_generator _
-  obtain ⟨b, hbData, hNonneg6⟩ := Submodule.exists_mem_ne_zero_of_ne_bot P.ne_bot
+  obtain ⟨b, hbMemP, hbNeZero13⟩ := Submodule.exists_mem_ne_zero_of_ne_bot P.ne_bot
   have hNonzero : P.asIdeal.comap (algebraMap A B) ≠ ⊥ :=
-    Ideal.under_ne_bot_of_integral_mem hNonneg6 hbData (IsIntegralClosure.isIntegral A L b)
+    Ideal.under_ne_bot_of_integral_mem hbNeZero13 hbMemP (IsIntegralClosure.isIntegral A L b)
   have hα0 : algebraMap A B α ≠ 0 := by
     intro h
     apply hNonzero
@@ -336,18 +336,18 @@ theorem mem_dual_one_iff_valuation_le [FiniteDimensional F L] [IsPrincipalIdealR
   rw [← inv_inv (FractionalIdeal.dual A F _), ← hD, FractionalIdeal.mem_inv_iff hD0]
   constructor
   · intro h P α e hα he
-    have hCharAux4 := hchar P
-    obtain ⟨y, hDivisor, hyAux2⟩ :=
+    have hCharP := hchar P
+    obtain ⟨y, hyMem54, hyNotMem7⟩ :=
       Set.not_subset.1 (different_not_le_prime_pow (F := F) (L := L) P hα he)
-    have hy0 : y ≠ 0 := fun h0 => hyAux2 (h0 ▸ Ideal.zero_mem _)
+    have hy0 : y ≠ 0 := fun h0 => hyNotMem7 (h0 ▸ Ideal.zero_mem _)
     obtain ⟨j, hj⟩ := exists_int_valuation_exp_neg P hy0
-    have hjProp : j < e := by
-      by_contra hjProp
-      apply hyAux2
+    have hjLtE : j < e := by
+      by_contra hjLtE
+      apply hyNotMem7
       rw [SetLike.mem_coe, ← P.intValuation_le_pow_iff_mem, hj, exp_le_exp]
       omega
     obtain ⟨b, hb⟩ := FractionalIdeal.mem_one_iff _ |>.1
-      (h _ ((FractionalIdeal.mem_coeIdeal _).2 ⟨y, hDivisor, rfl⟩))
+      (h _ ((FractionalIdeal.mem_coeIdeal _).2 ⟨y, hyMem54, rfl⟩))
     have hyL : algebraMap B L y ≠ 0 := by
       rw [Ne, ← map_zero (algebraMap B L)]; exact (IsFractionRing.injective B L).ne hy0
     have hvs : P.valuation L s = P.valuation L (s * algebraMap B L y) *
@@ -360,13 +360,13 @@ theorem mem_dual_one_iff_valuation_le [FiniteDimensional F L] [IsPrincipalIdealR
       _ = exp (j : ℤ) := one_mul _
       _ ≤ exp ((e : ℤ) - 1) := by rw [exp_le_exp]; omega
   · intro h y hy
-    obtain ⟨y, hDivisor, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).1 hy
+    obtain ⟨y, hyMem54, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).1 hy
     rw [FractionalIdeal.mem_one_iff]
     apply HeightOneSpectrum.mem_integers_of_valuation_le_one
     intro P
     obtain ⟨α, e, hα, he⟩ := exists_comap_generator_with_valuation (A := A) (F := F) (L := L) P
     have he0 := ramification_exponent_pos P hα he
-    have hy : y ∈ P.asIdeal ^ (e - 1) := different_le_prime_pow_pred (F := F) (L := L) P hα he hDivisor
+    have hy : y ∈ P.asIdeal ^ (e - 1) := different_le_prime_pow_pred (F := F) (L := L) P hα he hyMem54
     have hyv := (P.intValuation_le_pow_iff_mem y (e - 1)).2 hy
     rw [map_mul, P.valuation_of_algebraMap]
     calc P.valuation L s * P.intValuation y ≤ exp ((e : ℤ) - 1) * exp (-((e - 1 : ℕ) : ℤ)) :=
@@ -375,4 +375,4 @@ theorem mem_dual_one_iff_valuation_le [FiniteDimensional F L] [IsPrincipalIdealR
 
 end Different
 
-end ArithmeticResults.Curves2.IntegralBasisCharts.CorrectionSumBoundedByDisc
+end ArithmeticResults.Curves2.IntegralBasisCharts.LocalChart6

@@ -29,7 +29,7 @@ theorem addition_law_of_theta_identities {k : Type} [Field k] {r : ℕ} {e : ℚ
       HasAdditionLaw r (rationalThetaCoordinates (r ^ 2) e θ) := by
   have hRNeZero : r ≠ 0 := by omega
   have m0 : r ^ 2 ≠ 0 := pow_ne_zero 2 hRNeZero
-  have hValEqOne : ∀ a (b : BoundedCoordinatePair (Fin g) (r ^ 2)), rationalThetaCoordinates (r ^ 2) e θ a b = shiftedTheta e θ
+  have hPairEq : ∀ a (b : BoundedCoordinatePair (Fin g) (r ^ 2)), rationalThetaCoordinates (r ^ 2) e θ a b = shiftedTheta e θ
     (r ^ 2 • a) (boundedToRationalPair b) :=
     fun _ _ => rfl
   have : NeZero (r ^ 2) := ⟨m0⟩
@@ -38,7 +38,7 @@ theorem addition_law_of_theta_identities {k : Type} [Field k] {r : ℕ} {e : ℚ
     split_ifs with q
     · simp [q]
     · rw [Nat.cast_sub x.2.le, sub_add_cancel]
-  have hFailure : ∀ b : BoundedCoordinatePair (Fin g) (r ^ 2),
+  have hNegSub : ∀ b : BoundedCoordinatePair (Fin g) (r ^ 2),
     -boundedToRationalPair (-b) - boundedToRationalPair b ∈ integerLattice2 (Fin g) := fun b => by
     choose f hf using hDvdNeg
     have m1 : ((r ^ 2 : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.2 m0
@@ -51,23 +51,23 @@ theorem addition_law_of_theta_identities {k : Type} [Field k] {r : ℕ} {e : ℚ
       linear_combination -this
     exact mem_lattice_iff_integer_image.2 ⟨(fun i => -f (b.1 i), fun i => -f (b.2 i)),
       Prod.ext (funext fun i => k _) (funext fun i => k _)⟩
-  choose u u0 hu using fun b => shifted_theta_proportional_mod_lattice h (hFailure b)
-  have infinitePlace_natCast2 : ∀ a (b : BoundedCoordinatePair (Fin g) (r ^ 2)),
+  choose u u0 hu using fun b => shifted_theta_proportional_mod_lattice h (hNegSub b)
+  have hPairNeg : ∀ a (b : BoundedCoordinatePair (Fin g) (r ^ 2)),
     shiftedTheta e θ (-(r ^ 2 • a)) (boundedToRationalPair b) =
       u (-b) * rationalThetaCoordinates (r ^ 2) e θ a (-b) := fun a b => by
-    rw [hValEqOne, ← hu, neg_neg, ← shifted_theta_neg_neg h, neg_neg]
+    rw [hPairEq, ← hu, neg_neg, ← shifted_theta_neg_neg h, neg_neg]
   obtain ⟨c, c1, c2⟩ := hs 0
   rw [zero_add] at c2
   have cd : Fintype.card (Unit ⊕ Unit ⊕ Fin r ⊕ Fin (r - 2)) = 2 * r := by simp; omega
-  have project2 : ∀ B : RationalCoordinatePair (Fin g), (r - 2) • B = r • B - 2 • B := fun B => by
+  have hSubSmul : ∀ B : RationalCoordinatePair (Fin g), (r - 2) • B = r • B - 2 • B := fun B => by
     rw [eq_sub_iff_add_eq, ← add_smul, Nat.sub_add_cancel hr]
   refine ⟨fun a q => ?_, fun i j l => ?_⟩
   · obtain ⟨b, hBase75, hNormSub3⟩ := hs (r ^ 2 • a)
     obtain ⟨z, hz⟩ := mem_lattice_iff_integer_image.1 (sq_smul_mem_lattice hBase75)
     obtain ⟨i, h1, -⟩ := exists_lattice_rep_with_remainders m0 hz
-    obtain ⟨v, -, hWitness⟩ := shifted_theta_proportional_mod_lattice h h1
-    have := hWitness (r ^ 2 • a)
-    rw [← hValEqOne, q, Pi.zero_apply, mul_zero] at this
+    obtain ⟨v, -, hvSpec⟩ := shifted_theta_proportional_mod_lattice h h1
+    have := hvSpec (r ^ 2 • a)
+    rw [← hPairEq, q, Pi.zero_apply, mul_zero] at this
     exact mul_ne_zero (character_ne_zero h _) hNormSub3 this
   · obtain ⟨b, hBase75, hNormSub3⟩ :=
       hs (boundedToRationalPair i - boundedToRationalPair j + ∑ s, boundedToRationalPair (l s))
@@ -118,13 +118,13 @@ theorem addition_law_of_theta_identities {k : Type} [Field k] {r : ℕ} {e : ℚ
     · have := H (Sum.elim (fun _ => r ^ 2 • (a - b)) (Sum.elim (fun _ => -(r ^ 2 • (a + b)))
         (Sum.elim 0 fun _ => -(r ^ 2 • b)))) (-(r ^ 2 • b)) (by
           simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Finset.sum_const,
-          Finset.card_univ, Fintype.card_unit, Fintype.card_fin, Pi.zero_apply, project2]
+          Finset.card_univ, Fintype.card_unit, Fintype.card_fin, Pi.zero_apply, hSubSmul]
           module)
       simp only [Fintype.prod_sum_type, Sum.elim_inl, Sum.elim_inr, Fintype.prod_unique,
         shifted_theta_neg_neg h,
         Pi.zero_apply, shifted_theta_zero h, sub_self, zero_sub, neg_neg,
         show r ^ 2 • (a - b) - -(r ^ 2 • b) = r ^ 2 • a by module,
-        show -(r ^ 2 • (a + b)) - -(r ^ 2 • b) = -(r ^ 2 • a) by module, infinitePlace_natCast2, ← hValEqOne] at this
+        show -(r ^ 2 • (a + b)) - -(r ^ 2 • b) = -(r ^ 2 • a) by module, hPairNeg, ← hPairEq] at this
       simp only [map_sum, map_mul, map_prod, eval_C, eval_X, Sum.elim_inl, Sum.elim_inr]
       refine mul_left_cancel₀ g1 (Eq.trans ?_ (this.symm.trans (by ring)))
       rw [Finset.mul_sum]
@@ -172,12 +172,12 @@ private theorem eq_mod_lattice_of_theta_smul (h : IsPeriodMatrix Ω)
         torsion_point_eq_inv_smul_lattice]; simp [smul_smul]] at e
     have e1 := congrFun e ((4 : ℝ) • a)
     have e2 := congrFun e ((4 : ℝ) • a')
-    have e3 : twisted_translate 1 (boundedToRealPair r) (theta7 Ω)
+    have hProportional : twisted_translate 1 (boundedToRealPair r) (theta7 Ω)
       ((4 : ℝ) • a) = c * twisted_translate 1 (boundedToRealPair r) (theta7 Ω) ((4 : ℝ) • a') :=
       congrFun k r
     simp only [Pi.smul_apply, smul_eq_mul] at e1 e2
     refine mul_left_cancel₀ (exp_pi_i_ne_zero _) (e1.symm.trans ?_)
-    rw [mul_left_comm, ← e2, e3, mul_left_comm]
+    rw [mul_left_comm, ← e2, hProportional, mul_left_comm]
   have k₂ : ∀ x a i, thetaCoordinates 2 Ω ((2 : ℝ) • a + (8 : ℝ)⁻¹ • integerToRealPair x) i =
       expPiI (symplecticPairing3 (boundedToRealPair i) ((4 : ℝ)⁻¹ • integerToRealPair x) : ℝ) * expPiI
         (-symplecticPairing3 (integerToRealPair x) a : ℝ) *
@@ -282,16 +282,16 @@ theorem exists_theta_parametrization (h : IsPeriodMatrix Ω) :
     ∃ Λ, (∀ a, periodMap Ω a ∈ Λ ↔ a ∈ standardLattice g) ∧
     ThetaParametrization (RingHom.id ℂ) Λ (holomorphicThetaCoordinates 4 Ω) := by
   obtain ⟨P, hP⟩ := h.exists_period_map_equiv
-  obtain ⟨K, k1_2, k2⟩ := exists_compact_lattice_representatives (n := Fin g)
-  have logDetDefect : ∀ m, Differentiable ℂ (holomorphicThetaCoordinates m Ω) := fun m => differentiableOn_univ.1
+  obtain ⟨K, hKMem, hKSpec⟩ := exists_compact_lattice_representatives (n := Fin g)
+  have hDiff : ∀ m, Differentiable ℂ (holomorphicThetaCoordinates m Ω) := fun m => differentiableOn_univ.1
     (analytic_theta_coordinates (Ω := fun _ => Ω) (z := fun z => z) isOpen_univ (fun _ _ =>
       differentiableOn_const _)
       differentiableOn_id (fun _ _ => h) m).differentiableOn
   have mem : ∀ a, P a ∈ (standardLattice g).map (P : RealCoordinatePair (Fin g) →+ Fin g → ℂ) ↔
     a ∈ standardLattice g := fun a =>
     AddSubgroup.mem_map_iff_mem (f := (P : RealCoordinatePair (Fin g) →+ Fin g → ℂ)) P.injective
-  refine ⟨_, fun a => hP ▸ mem a, logDetDefect 4, fun z => ?_, fun z w => ?_, fun z t c k => ?_,
-    ⟨P '' K, k1_2.image P.continuous, fun z => ?_⟩, fun z _ _ _ => ⟨1, _, (one_smul _ _).symm⟩⟩
+  refine ⟨_, fun a => hP ▸ mem a, hDiff 4, fun z => ?_, fun z w => ?_, fun z t c k => ?_,
+    ⟨P '' K, hKMem.image P.continuous, fun z => ?_⟩, fun z _ _ _ => ⟨1, _, (one_smul _ _).symm⟩⟩
   · obtain ⟨a, rfl⟩ := P.surjective z
     rw [hP, theta_coords_eq_phase_smul_translates h]
     exact smul_ne_zero (inv_ne_zero (exp_pi_i_ne_zero _)) (h.theta_coordinates_ne_zero (by
@@ -319,9 +319,9 @@ theorem exists_theta_parametrization (h : IsPeriodMatrix Ω) :
       holomorphicThetaCoordinates 4 Ω z (D b) := fun z => funext fun b => by
       simp only [holomorphicThetaCoordinates, e1, smul_smul]
       norm_num
-    have d1 := ((logDetDefect 2 ((2 : ℂ) • z)).hasFDerivAt.comp z ((hasFDerivAt_id z).const_smul
+    have d1 := ((hDiff 2 ((2 : ℂ) • z)).hasFDerivAt.comp z ((hasFDerivAt_id z).const_smul
       (2 : ℂ))).unique
-      (funext e2 ▸ hasFDerivAt_pi.2 fun b => hasFDerivAt_pi'.1 (logDetDefect 4 z).hasFDerivAt (D b) :
+      (funext e2 ▸ hasFDerivAt_pi.2 fun b => hasFDerivAt_pi'.1 (hDiff 4 z).hasFDerivAt (D b) :
         HasFDerivAt (fun z => holomorphicThetaCoordinates 2 Ω ((2 : ℂ) • z)) _ z)
     refine (smul_eq_zero.1 (h.eq_zero_of_theta_two_deriv_smul (z := (2 : ℂ) • z) (t := (2 : ℂ) • t)
       (c := c)
@@ -329,7 +329,7 @@ theorem exists_theta_parametrization (h : IsPeriodMatrix Ω) :
     rw [e2]
     exact funext fun b => congrFun k (D b)
   · obtain ⟨a, rfl⟩ := P.surjective z
-    obtain ⟨x, hx, l, rfl⟩ := k2 a
+    obtain ⟨x, hx, l, rfl⟩ := hKSpec a
     exact ⟨_, ⟨x, hx, rfl⟩, by
       rw [← map_sub, mem, add_sub_cancel_left]; exact mem_standard_lattice_iff_int_pair.2 ⟨l, rfl⟩⟩
 

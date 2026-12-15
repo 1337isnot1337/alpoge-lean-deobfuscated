@@ -128,7 +128,7 @@ end ChartBranchData
 structure LineSelection (s : WeightedBasisSetup) (φ : Type) where
   lines : φ → Set s.LineIndex
   ε : φ → ℕ
-  epsilon_le_one_hundredth : ∀ f, ε f ≤ 1
+  hBoundOne6 : ∀ f, ε f ≤ 1
   A : ℕ
 
 structure ScaledChartTables (s : WeightedBasisSetup) (φ : Type) (R : Type) [CommRing R] where

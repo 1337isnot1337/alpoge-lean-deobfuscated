@@ -59,17 +59,17 @@ private lemma unit_mul_square_defect_ne_zero {n c : ℕ} (u : (ZMod n)ˣ)
   rw [← ZMod.natCast_eq_zero_iff, ← Units.mul_left_eq_zero (u := t), ← hu]
   linear_combination h0
 
-private lemma prime_power_cube_not_dvd_level (hFirstStep : ResidueClassCuspFormExistence) (hInput2 : PrimitiveShearEigenvalueExistence)
-    (hGalois : ShearEigenvalueUnitSquareConstraint) {W : WeierstrassCurve ℤ} {a : ℕ → ℤ} {M : ℕ} (hΔ : W.Δ ≠ 0)
+private lemma prime_power_cube_not_dvd_level (hLevelAux8 : ResidueClassCuspFormExistence) (hTraceAux2 : PrimitiveShearEigenvalueExistence)
+    (hShearConstraint : ShearEigenvalueUnitSquareConstraint) {W : WeierstrassCurve ℤ} {a : ℕ → ℤ} {M : ℕ} (hΔ : W.Δ ≠ 0)
     (hE : satisfiesWeierstrassRecurrence W a) (hM : IsMinimalCuspLevel a M) {p α : ℕ} (hp : p.Prime) (hα : 1 ≤ α)
     (h3 : 3 ≤ p ^ α) (u : (ZMod (p ^ α))ˣ)
     (hu : ∀ t : (ZMod (p ^ α))ˣ, 2 * (t : ZMod (p ^ α)) * ((u : ZMod (p ^ α)) ^ 2 - 1) ≠ 0) :
     ¬ (p ^ α) ^ 3 ∣ M := by
   intro hdvd
   have : NeZero (p ^ α) := ⟨pow_ne_zero _ hp.ne_zero⟩
-  obtain ⟨t, ht⟩ := hInput2 W a M p α hΔ hE hM hp hα hdvd
+  obtain ⟨t, ht⟩ := hTraceAux2 W a M p α hΔ hE hM hp hα hdvd
   obtain ⟨hM1, ⟨f, hf⟩, -⟩ := hM
-  obtain ⟨g, hg⟩ := hFirstStep a M (p ^ α) 1 hM1 ((pow_dvd_pow _ (by norm_num)).trans hdvd) ⟨f, hf⟩
+  obtain ⟨g, hg⟩ := hLevelAux8 a M (p ^ α) 1 hM1 ((pow_dvd_pow _ (by norm_num)).trans hdvd) ⟨f, hf⟩
   have hcoeff : ∀ n : ℕ, (qExpansion 1 g).coeff n =
       ((if (n : ZMod (p ^ α)) = 1 then a n else 0 : ℤ) : ℂ) := fun n ↦
     (ModularFormClass.qExpansion_coeff_unique (Γ := (Gamma1 M : Subgroup (GL (Fin 2) ℝ)))
@@ -78,8 +78,8 @@ private lemma prime_power_cube_not_dvd_level (hFirstStep : ResidueClassCuspFormE
     rintro rfl
     have h1 := hcoeff 1
     simp [hE.2.1, qExpansion_zero] at h1
-  have hDivEq2 : p ^ α ∣ M := (dvd_pow_self _ three_ne_zero).trans hdvd
-  have hPowLe : 4 < M / p ^ α := by
+  have hPowDvd : p ^ α ∣ M := (dvd_pow_self _ three_ne_zero).trans hdvd
+  have hQuotGt : 4 < M / p ^ α := by
     obtain ⟨c, hc⟩ := hdvd
     have hc0 : 1 ≤ c := by
       rcases Nat.eq_zero_or_pos c with h0 | h0
@@ -90,24 +90,24 @@ private lemma prime_power_cube_not_dvd_level (hFirstStep : ResidueClassCuspFormE
       exact Nat.mul_div_cancel_left _ (by omega)
     rw [hq]
     nlinarith
-  exact hu t (hGalois M (p ^ α) g _ (t : ZMod (p ^ α)) hDivEq2 hPowLe hg0 hcoeff (by rw [hg]; exact ht) u)
+  exact hu t (hShearConstraint M (p ^ α) g _ (t : ZMod (p ^ α)) hPowDvd hQuotGt hg0 hcoeff (by rw [hg]; exact ht) u)
 
 theorem level_bound_from_shear_eigenvalues : LevelBoundFromShearEigenvalues := by
-  intro hIter5 hGrowth9 hSBound2 hFirstStep hInput2 hGalois W a M hΔ hE hM
-  have hTwoBound : ¬ 2 ^ (14 + 1) ∣ M := by
-    have := prime_power_cube_not_dvd_level hFirstStep hInput2 hGalois hΔ hE hM (p := 2) (α := 5) Nat.prime_two (by norm_num)
+  intro hIter hGrowth hSBound hLevelAux8 hTraceAux2 hShearConstraint W a M hΔ hE hM
+  have hNotDvdTwo : ¬ 2 ^ (14 + 1) ∣ M := by
+    have := prime_power_cube_not_dvd_level hLevelAux8 hTraceAux2 hShearConstraint hΔ hE hM (p := 2) (α := 5) Nat.prime_two (by norm_num)
       (by norm_num) (ZMod.unitOfCoprime 3 (by norm_num))
       (unit_mul_square_defect_ne_zero (c := 16) _ (by rw [ZMod.coe_unitOfCoprime]; push_cast; ring)
         (by norm_num))
     simpa [← pow_mul] using this
   have hThreeBound3 : ¬ 3 ^ (5 + 1) ∣ M := by
-    have := prime_power_cube_not_dvd_level hFirstStep hInput2 hGalois hΔ hE hM (p := 3) (α := 2) Nat.prime_three (by norm_num)
+    have := prime_power_cube_not_dvd_level hLevelAux8 hTraceAux2 hShearConstraint hΔ hE hM (p := 3) (α := 2) Nat.prime_three (by norm_num)
       (by norm_num) (ZMod.unitOfCoprime 2 (by norm_num))
       (unit_mul_square_defect_ne_zero (c := 6) _ (by rw [ZMod.coe_unitOfCoprime]; push_cast; ring)
         (by norm_num))
     simpa [← pow_mul] using this
-  have hPrimeBound8 : ∀ p : ℕ, p.Prime → 5 ≤ p → ¬ p ^ (2 + 1) ∣ M := by
-    intro p hp hFifth
+  have hNotDvdP : ∀ p : ℕ, p.Prime → 5 ≤ p → ¬ p ^ (2 + 1) ∣ M := by
+    intro p hp hpCond
     have hcop : Nat.Coprime 2 (p ^ 1) :=
       Nat.Coprime.pow_right 1 ((Nat.coprime_primes Nat.prime_two hp).2 (by omega))
     have h6 : ¬ p ^ 1 ∣ 6 := by
@@ -115,15 +115,15 @@ theorem level_bound_from_shear_eigenvalues : LevelBoundFromShearEigenvalues := b
       intro h6
       have hle := Nat.le_of_dvd (by norm_num) h6
       interval_cases p <;> revert hp h6 <;> decide
-    have := prime_power_cube_not_dvd_level hFirstStep hInput2 hGalois hΔ hE hM (p := p) (α := 1) hp le_rfl (by simp; omega)
+    have := prime_power_cube_not_dvd_level hLevelAux8 hTraceAux2 hShearConstraint hΔ hE hM (p := p) (α := 1) hp le_rfl (by simp; omega)
       (ZMod.unitOfCoprime 2 hcop)
       (unit_mul_square_defect_ne_zero (c := 6) _ (by rw [ZMod.coe_unitOfCoprime]; push_cast; ring) h6)
     simpa [← pow_mul] using this
   rw [Nat.dvd_iff_prime_pow_dvd_dvd]
   intro p k hp hpk
-  by_cases hpDvdDelta : (p : ℤ) ∣ W.Δ
+  by_cases hpDvdDisc : (p : ℤ) ∣ W.Δ
   · have hmem : p ∈ W.Δ.natAbs.primeFactors :=
-      Nat.mem_primeFactors.2 ⟨hp, Int.natCast_dvd.1 hpDvdDelta, Int.natAbs_ne_zero.2 hΔ⟩
+      Nat.mem_primeFactors.2 ⟨hp, Int.natCast_dvd.1 hpDvdDisc, Int.natAbs_ne_zero.2 hΔ⟩
     have hfac : (if (p : ℤ) ∣ W.c₄ then p ^ 2 else p) ∣ curveWeightedRadical W :=
       Finset.dvd_prod_of_mem _ hmem
     by_cases hc : (p : ℤ) ∣ W.c₄
@@ -132,10 +132,10 @@ theorem level_bound_from_shear_eigenvalues : LevelBoundFromShearEigenvalues := b
           have := hp.two_le
           by_contra hNonzero
           push Not at hNonzero
-          have hFourBound : p = 4 := by omega
-          subst hFourBound
-          norm_num at hp) with rfl | rfl | hFifth
-      · have hk := exponent_le_of_pow_dvd_not_succ hpk hTwoBound
+          have hpEq : p = 4 := by omega
+          subst hpEq
+          norm_num at hp) with rfl | rfl | hpCond
+      · have hk := exponent_le_of_pow_dvd_not_succ hpk hNotDvdTwo
         refine (pow_dvd_pow 2 hk).trans ?_
         rw [show 2 ^ 14 = 2 ^ 12 * 2 ^ 2 by norm_num]
         exact mul_dvd_mul (dvd_mul_right _ _) hfac
@@ -143,21 +143,21 @@ theorem level_bound_from_shear_eigenvalues : LevelBoundFromShearEigenvalues := b
         refine (pow_dvd_pow 3 hk).trans ?_
         rw [show 3 ^ 5 = 3 ^ 3 * 3 ^ 2 by norm_num]
         exact mul_dvd_mul (dvd_mul_left _ _) hfac
-      · have hk := exponent_le_of_pow_dvd_not_succ hpk (hPrimeBound8 p hp hFifth)
+      · have hk := exponent_le_of_pow_dvd_not_succ hpk (hNotDvdP p hp hpCond)
         exact (pow_dvd_pow p hk).trans (hfac.trans (dvd_mul_left _ _))
     · simp only [hc, ↓reduceIte] at hfac
-      have hStepError : primeTrace W p ≠ 0 := by
+      have hNeZero : primeTrace W p ≠ 0 := by
         intro h0
-        have := (hIter5 W p hp).2 hpDvdDelta
+        have := (hIter W p hp).2 hpDvdDisc
         simp [h0, hc] at this
-      have hsq := hSBound2 a M p (primeTrace W p) hp hM hStepError fun n ↦ by
+      have hsq := hSBound a M p (primeTrace W p) hp hM hNeZero fun n ↦ by
         rw [hE.2.2 p n hp]
-        simp [goodReductionIndicator, hpDvdDelta]
+        simp [goodReductionIndicator, hpDvdDisc]
       have hk := exponent_le_of_pow_dvd_not_succ hpk (j := 1) (by simpa using hsq)
       exact (pow_dvd_pow p hk).trans ((pow_one p).symm ▸ hfac.trans (dvd_mul_left _ _))
-  · have hnd := hGrowth9 a M p (primeTrace W p) hp hM fun n ↦ by
+  · have hnd := hGrowth a M p (primeTrace W p) hp hM fun n ↦ by
       rw [hE.2.2 p n hp]
-      simp [goodReductionIndicator, hpDvdDelta]
+      simp [goodReductionIndicator, hpDvdDisc]
     have hk := exponent_le_of_pow_dvd_not_succ hpk (j := 0) (by simpa using hnd)
     obtain rfl : k = 0 := by omega
     simp

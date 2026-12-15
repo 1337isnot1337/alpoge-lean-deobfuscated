@@ -64,13 +64,13 @@ end NonarchimedeanEliminationEntryBound
 open NonarchimedeanEliminationEntryBound in
 theorem nonarch_elimination_entry_bound : NonarchimedeanEliminationEntryBound := by
   intro F _ v r n f j A hWitness hA hf γ col
-  have hNonneg : (0 : ℝ) ≤ A := zero_le_one.trans hA
+  have hANonneg : (0 : ℝ) ≤ A := zero_le_one.trans hA
   have hsum : ∑ i, (col.1 i : ℕ) ≤ r * degreeBound13 r n := by
     calc ∑ i, (col.1 i : ℕ) ≤ ∑ _i : Fin r, degreeBound13 r n :=
           Finset.sum_le_sum fun i _ => Nat.lt_succ_iff.mp (col.1 i).isLt
       _ = r * degreeBound13 r n := by simp
-  have hentry := abs_coeff_mul_le_of_nonarchimedean hWitness (pow_nonneg hNonneg _) (pow_nonneg zero_le_one _)
-    (nonarch_coeff_prod_pow_le hWitness f (fun i => (col.1 i : ℕ)) hNonneg hf Finset.univ)
+  have hentry := abs_coeff_mul_le_of_nonarchimedean hWitness (pow_nonneg hANonneg _) (pow_nonneg zero_le_one _)
+    (nonarch_coeff_prod_pow_le hWitness f (fun i => (col.1 i : ℕ)) hANonneg hf Finset.univ)
     (abs_coeff_pow_le_of_nonarchimedean hWitness zero_le_one (abs_coeff_X_le_one3 j) (col.2 : ℕ))
     (Finsupp.equivFunOnFinite.symm fun i => (γ i : ℕ))
   rw [one_pow, mul_one] at hentry

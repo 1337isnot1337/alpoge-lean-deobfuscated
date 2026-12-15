@@ -68,14 +68,14 @@ theorem totalDegree_frameValuePoly_le (b : OrbitIndex d) : (frameValuePoly b).to
 
 theorem coeffL1Norm_frameValuePoly_le (b : OrbitIndex d) : coeffNatAbsSum5 (frameValuePoly b) ≤ 3 * d.factorial := by
   have hX : coeffNatAbsSum5 (X none : MvPolynomial (Option (Fin d × Bool)) ℤ) = 1 := by rw [X, coeff_l1_norm_monomial]; rfl
-  have hPointwise : ∀ j, coeffNatAbsSum5 (X none ^ (j * (b.permIndex2 : ℕ)) * coordinateTransformPoly b.coord ((b.perm ^ j) b.start)) ≤ 2 := fun j =>
+  have hWeightLe : ∀ j, coeffNatAbsSum5 (X none ^ (j * (b.permIndex2 : ℕ)) * coordinateTransformPoly b.coord ((b.perm ^ j) b.start)) ≤ 2 := fun j =>
     (coeff_l1_norm_mul_le _ _).trans (by
       have := (coeff_l1_norm_pow_le (X none : MvPolynomial (Option (Fin d × Bool)) ℤ) (j * (b.permIndex2 : ℕ)))
       rw [hX, one_pow] at this
       nlinarith [coeffL1Norm_coordPoly_le b.coord ((b.perm ^ j) b.start)])
   have hsum : coeffNatAbsSum5 (∑ j ∈ Finset.range d.factorial,
       X none ^ (j * (b.permIndex2 : ℕ)) * coordinateTransformPoly b.coord ((b.perm ^ j) b.start)) ≤ 2 * d.factorial :=
-    (coeff_l1_norm_sum_le _ _).trans ((Finset.sum_le_sum fun j _ => hPointwise j).trans (by simp [mul_comm]))
+    (coeff_l1_norm_sum_le _ _).trans ((Finset.sum_le_sum fun j _ => hWeightLe j).trans (by simp [mul_comm]))
   have hc : coeffNatAbsSum5 (if b.shift then (1 : MvPolynomial (Option (Fin d × Bool)) ℤ) else 0) ≤ 1 := by
     split_ifs <;> simp [coeff_l1_norm_one, coeff_l1_norm_zero]
   have hpos := d.factorial_pos
@@ -90,9 +90,9 @@ theorem three_mul_le_two_pow_two_mul (n : ℕ) : 3 * n ≤ 2 ^ (2 * n) := by
 
 theorem small_frameValuePoly (b : OrbitIndex d) : Small2 2 (fourMulFactorialCube d) (frameValuePoly b) := by
   have hpos := d.factorial_pos
-  have hIneq2 : d.factorial ^ 2 ≤ 4 * d.factorial ^ 3 := by
+  have hFactSq : d.factorial ^ 2 ≤ 4 * d.factorial ^ 3 := by
     rw [pow_succ]; nlinarith [Nat.zero_le (d.factorial ^ 2)]
-  refine ⟨(totalDegree_frameValuePoly_le b).trans hIneq2, (coeffL1Norm_frameValuePoly_le b).trans
+  refine ⟨(totalDegree_frameValuePoly_le b).trans hFactSq, (coeffL1Norm_frameValuePoly_le b).trans
     ((three_mul_le_two_pow_two_mul _).trans (Nat.pow_le_pow_right (by norm_num) ?_))⟩
   unfold fourMulFactorialCube
   nlinarith [Nat.pow_le_pow_left hpos 2, Nat.pow_le_pow_left hpos 3]

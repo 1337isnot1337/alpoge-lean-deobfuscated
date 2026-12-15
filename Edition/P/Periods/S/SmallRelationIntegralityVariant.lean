@@ -27,7 +27,7 @@ theorem IntegralQuasiPeriodicFunction.div_mem_regularSubalgebra [IsLocalRing R] 
   have : NeZero (r ^ 2 * r ^ j) := ⟨by positivity⟩
   obtain ⟨G, hG⟩ : ∃ G : RealCoordinatePair (Fin h) → ℂ, G = fun x => F (((r ^ j : ℕ) : ℝ)⁻¹ • x) :=
     ⟨_, rfl⟩
-  have holomorphic : IsThetaForm W 1 G := by
+  have hSmallW : IsThetaForm W 1 G := by
     obtain ⟨f, f₁, f₂⟩ := hF.isThetaForm hW hB
     refine ⟨fun w => f (((r ^ j : ℕ) : ℂ)⁻¹ • w), by fun_prop, fun x => ?_⟩
     simp only [hG, f₂, period_map_smul, Prod.smul_fst, complexify_vector_smul, smul_dotProduct,
@@ -71,7 +71,7 @@ theorem IntegralQuasiPeriodicFunction.div_mem_regularSubalgebra [IsLocalRing R] 
   refine R.mul_mem (by
     simpa [mul_comm, mul_pow] using R.mul_mem (R.pow_mem inv h) (R.pow_mem inv h))
     (R.sum_mem fun c _ => ?_)
-  obtain ⟨a, ha⟩ := exists_eq_smul_translate hW holomorphic period c
+  obtain ⟨a, ha⟩ := exists_eq_smul_translate hW hSmallW period c
   obtain ⟨l, y, hy, one⟩ := b.exists_inverse_theta_translate2 (torsion_point_is_torsion c)
   have u : isTorsionPair (scaledLatticePoint r l) := isTorsionPair_inv_smul (lattice_cast_is_torsion l) r₀
   have h₁ : torsionFourierSum c G (scaledLatticePoint r l) ∈ R := by

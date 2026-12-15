@@ -13,7 +13,7 @@ public import P.Arithmetic.R.ResidueIndicatorsAndFiberBounds
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 namespace DerivationIntegrality2
 
 open Polynomial IntermediateField
@@ -55,27 +55,27 @@ theorem derivation_integrality_assembly : DerivationIntegrality2 := by
       exact one_ne_zero h
     have hu : D (1 + π) = D π := by simp
     have hlt : V.valuation π < 1 := (hπ.2.2 π hπ.1).2 ⟨1, V.one_mem, (mul_one π).symm⟩
-    have hVAux4 : ∀ a, s a / D π ∈ V := by
+    have hMemV10 : ∀ a, s a / D π ∈ V := by
       intro a
       have hreg : IsIntegralDifferentialAt k K V (s a • KaehlerDifferential.D k K t) :=
         (Submodule.mem_iInf _).1 ((Submodule.mem_iInf _).1 (hs a) V) hV
       have h := (hProdAux hDFamily k K t ht hfin V π hV hπ (s a)).1 hreg
       rwa [derivation_eq_directional_mul2 hCK ht D π, hDNe, mul_one]
-    obtain ⟨c, hVAux4, hSEq⟩ : ∃ c : A → K, (∀ a, c a ∈ V) ∧ ∀ a, s a = c a * D π :=
-      ⟨fun a => s a / D π, hVAux4, fun a => (div_mul_cancel₀ _ hDPiNe).symm⟩
+    obtain ⟨c, hMemV10, hSEq⟩ : ∃ c : A → K, (∀ a, c a ∈ V) ∧ ∀ a, s a = c a * D π :=
+      ⟨fun a => s a / D π, hMemV10, fun a => (div_mul_cancel₀ _ hDPiNe).symm⟩
     refine ⟨1 + π, V.add_mem _ _ V.one_mem hπ.1, inv_one_add_mem hlt, hu ▸ hDPiNe, fun a => ?_, ?_⟩
     · rw [hu, hSEq a, mul_div_cancel_right₀ _ hDPiNe]
-      exact hVAux4 a
+      exact hMemV10 a
     · intro a b
-      have he : ∀ a, differentialRatio k K π (c a) ∈ V := fun a => hDFamily k K t ht hfin V π hV hπ (c a) (hVAux4 a)
+      have he : ∀ a, differentialRatio k K π (c a) ∈ V := fun a => hDFamily k K t ht hfin V π hV hπ (c a) (hMemV10 a)
       have hW : s a * D (s b) - s b * D (s a) =
           D π ^ 3 * (c a * differentialRatio k K π (c b) - c b * differentialRatio k K π (c a)) := by
         simp only [hSEq, Derivation.leibniz, smul_eq_mul, derivation_eq_directional_mul2 hCK hValPi D (c a),
           derivation_eq_directional_mul2 hCK hValPi D (c b)]
         ring
       rw [hu, hW, mul_div_cancel_left₀ _ (pow_ne_zero 3 hDPiNe)]
-      exact V.sub_mem (V.mul_mem _ _ (hVAux4 a) (he b)) (V.mul_mem _ _ (hVAux4 b) (he a))
+      exact V.sub_mem (V.mul_mem _ _ (hMemV10 a) (he b)) (V.mul_mem _ _ (hMemV10 b) (he a))
   · push Not at hx
     exact ⟨t, hx t, hx _, by rw [hDNe]; exact one_ne_zero, fun _ => hx _, fun _ _ => hx _⟩
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

@@ -22,8 +22,8 @@ theorem atlas_is_transcendence_basis (hD : DualBasisAndAlgebraicRelations) {q s 
     refine h1.isTranscendenceBasis_iff_isAlgebraic.mpr ⟨fun f => ?_⟩
     by_contra hf
     have hind := (h1.option_iff_transcendental f).mpr hf
-    obtain ⟨H, hHNonneg, -, hH⟩ := ((hD k V 𝒜.τ h1).1 f).choose_spec
-    apply hHNonneg
+    obtain ⟨H, hHSpec, -, hH⟩ := ((hD k V 𝒜.τ h1).1 f).choose_spec
+    apply hHSpec
     apply MvPolynomial.map_injective (algebraMap ℤ ℚ) (RingHom.injective_int _)
     rw [map_zero]
     apply hind

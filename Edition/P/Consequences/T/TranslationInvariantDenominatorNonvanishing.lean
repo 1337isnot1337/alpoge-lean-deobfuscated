@@ -74,7 +74,7 @@ private theorem constant_coeff_scaled_reverse_eval (w : PowerSeries F) (q : F[X]
 
 private theorem denominator_ne_zero_of_series_embedding [CharZero F] (hι : Function.Injective ι)
     (A B e s : F) (N M : F[X]) (hQ : s ^ 2 = e ^ 3 + A * e + B) (hs : s ≠ 0)
-    (hcop : IsCoprime N M) (hdeg : N.degree < M.degree)
+    (hcop : IsCoprime N M) (hDegLt19 : N.degree < M.degree)
     (hyp : ∀ x y : L, y ^ 2 = x ^ 3 + algebraMap F L A * x + algebraMap F L B →
         (∀ q : F[X], q ≠ 0 → aeval x q ≠ 0) →
         (∀ q : F[X], q ≠ 0 →
@@ -85,16 +85,16 @@ private theorem denominator_ne_zero_of_series_embedding [CharZero F] (hι : Func
           aeval (((y + algebraMap F L s) / (x - algebraMap F L e)) ^ 2 - x - algebraMap F L e) N *
             aeval x M) :
     M.eval e ≠ 0 := by
-  intro hMAux2
+  intro hInput
   set xs : PowerSeries F := PowerSeries.X + PowerSeries.C e
-  obtain ⟨v, hWitness, hNz2⟩ := exists_sqrt_with_constant_coeff
+  obtain ⟨v, hWitness, hVSpec⟩ := exists_sqrt_with_constant_coeff
     (xs ^ 3 + PowerSeries.C A * xs + PowerSeries.C B) s (mul_ne_zero two_ne_zero hs)
     (by simp [xs, hQ])
   set w : PowerSeries F :=
     (v + PowerSeries.C s) ^ 2 - (xs + PowerSeries.C e) * PowerSeries.X ^ 2
   have hw0 : PowerSeries.constantCoeff w ≠ 0 := by
     have : PowerSeries.constantCoeff w = (2 * s) ^ 2 := by
-      simp [w, hNz2]
+      simp [w, hVSpec]
       ring
     rw [this]
     exact pow_ne_zero _ (mul_ne_zero two_ne_zero hs)
@@ -112,7 +112,7 @@ private theorem denominator_ne_zero_of_series_embedding [CharZero F] (hι : Func
     field_simp
     simp [w, xs, hC]
     ring
-  have hReduction : ι v ^ 2 = ι xs ^ 3 + algebraMap F L A * ι xs + algebraMap F L B := by
+  have hMapVSq : ι v ^ 2 = ι xs ^ 3 + algebraMap F L A * ι xs + algebraMap F L B := by
     rw [← map_pow, hWitness]
     simp [hC]
   have hxq : ∀ q : F[X], aeval (ι xs) q = ι (aeval xs q) := fun q => aeval_algHom_apply ι xs q
@@ -125,26 +125,26 @@ private theorem denominator_ne_zero_of_series_embedding [CharZero F] (hι : Func
       simp [xs]
     rw [hcoe, Ne, Polynomial.coe_eq_zero_iff, comp_X_add_C_eq_zero_iff]
     exact hq
-  have hTranscend : ∀ q : F[X], q ≠ 0 → aeval (ι w / ι PowerSeries.X ^ 2) q ≠ 0 := by
+  have hAevalNeZero : ∀ q : F[X], q ≠ 0 → aeval (ι w / ι PowerSeries.X ^ 2) q ≠ 0 := by
     intro q hq h
     have h1 := clear_pole_aeval_eq_reverse ι hι w hw0 q
     rw [h, mul_zero, eq_comm, ← map_zero ι] at h1
     have h2 := congrArg PowerSeries.constantCoeff (hι h1)
     rw [constant_coeff_scaled_reverse_eval, map_zero] at h2
     exact mul_ne_zero (pow_ne_zero _ hw0) (leadingCoeff_ne_zero.mpr hq) h2
-  have key := hyp (ι xs) (ι v) hReduction htx (by rw [hx']; exact hTranscend)
+  have key := hyp (ι xs) (ι v) hMapVSq htx (by rw [hx']; exact hAevalNeZero)
   rw [hx'] at key
   have hNe : N.eval e ≠ 0 := by
     intro hNe
     obtain ⟨a, b, hab⟩ := hcop
     have := congrArg (eval e) hab
-    simp [hNe, hMAux2] at this
+    simp [hNe, hInput] at this
   have hNNeZero : N ≠ 0 := by
     rintro rfl
     simp at hNe
-  have hMBound : M ≠ 0 := ne_zero_of_degree_gt hdeg
-  have hnm : N.natDegree < M.natDegree := natDegree_lt_natDegree hNNeZero hdeg
-  have hRatioLe5 := congrArg (fun z => ι PowerSeries.X ^ (2 * M.natDegree) * z) key
+  have hMNeZero : M ≠ 0 := ne_zero_of_degree_gt hDegLt19
+  have hnm : N.natDegree < M.natDegree := natDegree_lt_natDegree hNNeZero hDegLt19
+  have hScaledEq := congrArg (fun z => ι PowerSeries.X ^ (2 * M.natDegree) * z) key
   have hsplit : ι PowerSeries.X ^ (2 * M.natDegree) = ι PowerSeries.X ^
       (2 * (M.natDegree - N.natDegree)) * ι PowerSeries.X ^ (2 * N.natDegree) := by
     rw [← pow_add]
@@ -152,20 +152,20 @@ private theorem denominator_ne_zero_of_series_embedding [CharZero F] (hι : Func
     omega
   rw [mul_left_comm, clear_pole_aeval_eq_reverse ι hι w hw0 M, hxq, ← map_mul, hsplit, mul_assoc,
     ← mul_assoc (ι PowerSeries.X ^ (2 * N.natDegree)), clear_pole_aeval_eq_reverse ι hι w hw0 N, hxq,
-    ← map_pow, ← map_mul, ← map_mul] at hRatioLe5
-  have h3 := congrArg PowerSeries.constantCoeff (hι hRatioLe5)
+    ← map_pow, ← map_mul, ← map_mul] at hScaledEq
+  have h3 := congrArg PowerSeries.constantCoeff (hι hScaledEq)
   have hConstXs : PowerSeries.constantCoeff xs = e := by
     simp [xs]
   rw [map_mul, constant_coeff_scaled_reverse_eval, constant_coeff_aeval_polynomial, hConstXs, map_mul,
     map_pow, PowerSeries.constantCoeff_X, zero_pow (by omega), zero_mul] at h3
-  exact mul_ne_zero hNe (mul_ne_zero (pow_ne_zero _ hw0) (leadingCoeff_ne_zero.mpr hMBound)) h3
+  exact mul_ne_zero hNe (mul_ne_zero (pow_ne_zero _ hw0) (leadingCoeff_ne_zero.mpr hMNeZero)) h3
 
 end Embedding
 
 theorem translation_invariant_denominator_ne_zero : TranslationInvariantDenominatorNonzero := by
-  intro F _ _ A B e s N M hQ hs hcop hdeg hyp
+  intro F _ _ A B e s N M hQ hs hcop hDegLt19 hyp
   let _ : Algebra F (LaurentSeries F) := HahnSeries.instAlgebra
   exact denominator_ne_zero_of_series_embedding (L := LaurentSeries F) (HahnSeries.ofPowerSeriesAlg ℤ F)
-    HahnSeries.ofPowerSeries_injective A B e s N M hQ hs hcop hdeg (hyp (LaurentSeries F))
+    HahnSeries.ofPowerSeries_injective A B e s N M hQ hs hcop hDegLt19 (hyp (LaurentSeries F))
 
 end ArithmeticResults

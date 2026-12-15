@@ -111,13 +111,13 @@ lemma transcendental_of_differential_smul {F K : Type} [Field F] [NumberField F]
   obtain ⟨hfin, -, hbij⟩ := hsep F K hK.1
   have := hfin t ht
   have : Algebra.IsSeparable F⟮t⟯ K := Algebra.IsSeparable.of_integral F⟮t⟯ K
-  have htSpec : IsSeparatingTranscendental F t := ⟨ht, inferInstance⟩
-  have hDNe : KaehlerDifferential.D F K t ≠ 0 := by
+  have hSepElem : IsSeparatingTranscendental F t := ⟨ht, inferInstance⟩
+  have hDtNeZero : KaehlerDifferential.D F K t ≠ 0 := by
     intro h0
-    have h1 := (hbij t htSpec).1 (a₁ := 1) (a₂ := 0) (by simp [h0])
+    have h1 := (hbij t hSepElem).1 (a₁ := 1) (a₂ := 0) (by simp [h0])
     exact one_ne_zero h1
   intro halg
-  apply hDNe
+  apply hDtNeZero
   have hint := halg.isIntegral
   have hMinpolySep : (minpoly F u).Separable := (minpoly.irreducible hint).separable
   have h1 : KaehlerDifferential.D F K u = 0 := by
@@ -167,14 +167,14 @@ end box_estimate3
 
 theorem box_estimate3 : BoxEstimateStep := by
   intro g F K _ _ _ _ hK σ t u d φ f ht hd hD hφ hf
-  obtain ⟨M, f₁, f', h, e, hMAux6, he⟩ := g.exists_local_sheets_of_covering F K hK σ t u d d ht hd hD
+  obtain ⟨M, f₁, f', h, e, hSpec, he⟩ := g.exists_local_sheets_of_covering F K hK σ t u d d ht hd hD
   have key : ∀ n (z : M n), (e.symm ⟨n, z⟩).1 t = z ∧ (e.symm ⟨n, z⟩).1 u = f₁ n z ∧
       (e.symm ⟨n, z⟩).1 d = f' n z := by
     intro n z
     have := he (e.symm ⟨n, z⟩)
     rw [e.apply_symm_apply] at this
     exact ⟨this.1, this.2.1, this.2.2.1⟩
-  have hTControl : f = fun T => ∑' n, ∑' z : M n,
+  have hFEq : f = fun T => ∑' n, ∑' z : M n,
       (if (z : ℂ) = T then ‖f' n z‖ₑ ^ 2 * φ (f₁ n z) else 0) := by
     funext T
     rw [hf T]
@@ -182,33 +182,33 @@ theorem box_estimate3 : BoxEstimateStep := by
       (fun χ => ‖χ.1 d‖ₑ ^ 2 * φ (χ.1 u)) T).trans ?_
     refine tsum_congr fun n => tsum_congr fun z => ?_
     simp only [(key n z).1, (key n z).2.1, (key n z).2.2]
-  have hSelection : ∀ n, ContinuousOn (f₁ n) (M n) := fun n z hz =>
-    ((hMAux6 n).2.2.2.2 z hz).continuousAt.continuousWithinAt
-  have hc : ∀ n, Continuous fun z : M n => f₁ n z := fun n => (hSelection n).domRestrict
-  have hMem8 : ∀ n, Measurable fun z : M n => ‖f' n z‖ₑ ^ 2 * φ (f₁ n z) := fun n =>
-    ((continuous_enorm.comp (hMAux6 n).2.2.2.1.domRestrict).measurable.pow_const 2).mul
+  have hContOn : ∀ n, ContinuousOn (f₁ n) (M n) := fun n z hz =>
+    ((hSpec n).2.2.2.2 z hz).continuousAt.continuousWithinAt
+  have hc : ∀ n, Continuous fun z : M n => f₁ n z := fun n => (hContOn n).domRestrict
+  have hMeasTerm : ∀ n, Measurable fun z : M n => ‖f' n z‖ₑ ^ 2 * φ (f₁ n z) := fun n =>
+    ((continuous_enorm.comp (hSpec n).2.2.2.1.domRestrict).measurable.pow_const 2).mul
       (hφ.comp (hc n).measurable)
-  have hPhiAux10 : ∀ n, Measurable fun z : M n => φ (f₁ n z) := fun n => hφ.comp (hc n).measurable
-  have hSupportCond : ∀ n, Measurable fun T => ∑' z : M n,
+  have hMeasPhi : ∀ n, Measurable fun z : M n => φ (f₁ n z) := fun n => hφ.comp (hc n).measurable
+  have hMeasSum : ∀ n, Measurable fun T => ∑' z : M n,
       (if (z : ℂ) = T then ‖f' n z‖ₑ ^ 2 * φ (f₁ n z) else 0) := fun n =>
-    box_estimate3.measurable_fiber_tsum_of_injOn (f := fun z => z) (f' := fun _ => 1) (hMAux6 n).1
+    box_estimate3.measurable_fiber_tsum_of_injOn (f := fun z => z) (f' := fun _ => 1) (hSpec n).1
       (fun _ _ _ _ h => h) (fun z _ => hasDerivAt_id' z)
-      (fun z => ‖f' n z‖ₑ ^ 2 * φ (f₁ n z)) (hMem8 n)
+      (fun z => ‖f' n z‖ₑ ^ 2 * φ (f₁ n z)) (hMeasTerm n)
   have mU : ∀ n, Measurable fun U => ∑' z : M n,
       (if f₁ n z = U then φ (f₁ n z) else 0) := fun n =>
-    box_estimate3.measurable_fiber_tsum_of_injOn (hMAux6 n).1 (hMAux6 n).2.1 (hMAux6 n).2.2.2.2
-      (fun z => φ (f₁ n z)) (hPhiAux10 n)
-  refine ⟨hTControl ▸ Measurable.tsum hSupportCond, ?_⟩
+    box_estimate3.measurable_fiber_tsum_of_injOn (hSpec n).1 (hSpec n).2.1 (hSpec n).2.2.2.2
+      (fun z => φ (f₁ n z)) (hMeasPhi n)
+  refine ⟨hFEq ▸ Measurable.tsum hMeasSum, ?_⟩
   have hs : ∀ n, ∫⁻ T, ∑' z : M n,
       (if (z : ℂ) = T then ‖f' n z‖ₑ ^ 2 * φ (f₁ n z) else 0) =
         ∫⁻ U, ∑' z : M n, (if f₁ n z = U then φ (f₁ n z) else 0) := by
     intro n
-    rw [box_estimate3.lintegral_fiber_change_of_variables (hMAux6 n).1 (fun z => φ (f₁ n z)) (hMAux6 n).2.1 (hMAux6 n).2.2.2.2]
+    rw [box_estimate3.lintegral_fiber_change_of_variables (hSpec n).1 (fun z => φ (f₁ n z)) (hSpec n).2.1 (hSpec n).2.2.2.2]
     refine MeasureTheory.lintegral_congr fun T => tsum_congr fun z => ?_
     rw [mul_comm]
   have hu := box_estimate3.transcendental_of_differential_smul hK g.hExtension12 ht hd hD
   have : FiniteDimensional (IntermediateField.adjoin F {u}) K := (g.hExtension12 F K hK.1).1 u hu
-  rw [hTControl, MeasureTheory.lintegral_tsum fun n => (hSupportCond n).aemeasurable, tsum_congr hs,
+  rw [hFEq, MeasureTheory.lintegral_tsum fun n => (hMeasSum n).aemeasurable, tsum_congr hs,
     ← MeasureTheory.lintegral_tsum fun n => (mU n).aemeasurable,
     ← MeasureTheory.lintegral_const_mul _ hφ]
   refine MeasureTheory.lintegral_mono fun U => ?_

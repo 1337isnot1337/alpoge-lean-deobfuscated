@@ -26,28 +26,28 @@ theorem vanishes_on_set_iff_valuations (b : CurveArithmeticPrerequisites) (hWitn
 end rational_reduction_assembly
 
 theorem rational_reduction_assembly : AuxiliaryDataOfModelComparisons := by
-  intro b hDiscr3 hPairing2 hCardIter hGap3 hWitness hSpread hRankLe6 F _ _ P w O hO
-  obtain ⟨hF3, -, hgen, -⟩ := b.words' F P.C
+  intro b hFirstProp hSecondProp hThirdProp hGap3 hWitness hSpread hRankLe6 F _ _ P w O hO
+  obtain ⟨hWords, -, hgen, -⟩ := b.words' F P.C
   refine ⟨fun j I hg hj hI => ?_, fun u f hP => ?_⟩
-  · have hIdealLe3 : ∀ f (a : regularOff2 j), j f = a.1 →
+  · have hMemIff : ∀ f (a : regularOff2 j), j f = a.1 →
         (a ∈ I ↔ ∀ Q ∈ valuationRingsAt (P.Δ : Set P.C.X), Q.valuation f < 1) := by
-      intro f a hfa2
-      rw [hI f a hfa2]
+      intro f a hjfEq
+      rw [hI f a hjfEq]
       exact rational_reduction_assembly.vanishes_on_set_iff_valuations b hWitness P.C _ f
     constructor
     · intro hG
-      exact hDiscr3 F P.C.field P.C.genus2 w O j hO hgen hj.1 _ I hIdealLe3 (hSpread F P w O j hO hj hG)
+      exact hFirstProp F P.C.field P.C.genus2 w O j hO hgen hj.1 _ I hMemIff (hSpread F P w O j hO hj hG)
     · intro hD
-      exact hRankLe6 F P w O j hO hj (hPairing2 F P.C.field P.C.genus2 w O j hO hgen hj.1 hg _ I hIdealLe3 hD)
-  · obtain ⟨hu, huSpec, hMon, hDivEq2⟩ := hP
+      exact hRankLe6 F P w O j hO hj (hSecondProp F P.C.field P.C.genus2 w O j hO hgen hj.1 hg _ I hMemIff hD)
+  · obtain ⟨hu, hPSecond, hPThird, hPFourth⟩ := hP
     obtain ⟨j, hj⟩ := (b.hSectionAux3 F P.C).1 P.x
-    have hValEq : (j u).order < 0 := by
+    have hOrderNeg : (j u).order < 0 := by
       by_contra h
-      exact huSpec ((hj.2 u).1 (not_lt.1 h))
-    have hStepError : Transcendental F u := by
+      exact hPSecond ((hj.2 u).1 (not_lt.1 h))
+    have hTransc : Transcendental F u := by
       intro halg
-      obtain ⟨c, hc⟩ := hF3.2 u halg
-      apply huSpec
+      obtain ⟨c, hc⟩ := hWords.2 u halg
+      apply hPSecond
       rw [← hc]
       refine (hj.2 _).1 ?_
       rw [AlgHom.commutes]
@@ -55,15 +55,15 @@ theorem rational_reduction_assembly : AuxiliaryDataOfModelComparisons := by
         rw [HahnSeries.algebraMap_apply', PowerSeries.algebraMap_apply, Algebra.algebraMap_self,
           RingHom.id_apply, HahnSeries.ofPowerSeries_C]
       rw [hC, HahnSeries.order_C]
-    have h0 : HasRiemannRochGenus F P.C.field 0 := ((hCardIter F P.C.field).1 u hStepError hu).1
+    have h0 : HasRiemannRochGenus F P.C.field 0 := ((hThirdProp F P.C.field).1 u hTransc hu).1
     have hg0 : P.C.genus2 = 0 := by
       have e1 := ((b.hArithmeticData2 F P.C.field).1 _).1 hgen
       have e2 := ((b.hArithmeticData2 F P.C.field).1 _).1 h0
       exact e1.2.symm.trans e2.2
-    have hDiv4 : ∀ p : Polynomial F, f ∣ p ↔
+    have hDvdIff : ∀ p : Polynomial F, f ∣ p ↔
         ∀ Q ∈ valuationRingsAt (P.Δ : Set P.C.X), Q.valuation (Polynomial.aeval u p) < 1 := fun p =>
-      (hDivEq2 p).trans (rational_reduction_assembly.vanishes_on_set_iff_valuations b hWitness P.C _ _)
-    rw [← hGap3 F P.C.field P.C.genus2 w O j hO hgen hj.1 hg0 _ u f hu hValEq hMon hDiv4]
+      (hPFourth p).trans (rational_reduction_assembly.vanishes_on_set_iff_valuations b hWitness P.C _ _)
+    rw [← hGap3 F P.C.field P.C.genus2 w O j hO hgen hj.1 hg0 _ u f hu hOrderNeg hPThird hDvdIff]
     exact ⟨hSpread F P w O j hO hj, hRankLe6 F P w O j hO hj⟩
 
 end ArithmeticCore.SmoothCurveData

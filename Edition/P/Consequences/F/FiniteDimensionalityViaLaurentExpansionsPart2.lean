@@ -23,7 +23,7 @@ private theorem has_sum_laurent_mul_coeff (f g : LaurentSeries ℚ) (n : ℤ) :
     HasSum (fun i : ℤ => (f.coeff i : ℂ) * (g.coeff (n - i) : ℂ)) ((f * g).coeff n : ℂ) := by
   classical
   set s := Finset.antidiagonal f.isPWO_support g.isPWO_support n with hs
-  have hmem : ∀ ij ∈ s, ij.2 = n - ij.1 := fun ij hij => by
+  have hmem : ∀ pair23 ∈ s, pair23.2 = n - pair23.1 := fun pair23 hij => by
     simp only [hs, Finset.mem_antidiagonal] at hij
     omega
   have hinj : Set.InjOn Prod.fst (s : Set (ℤ × ℤ)) := fun x hx y hy hxy =>
@@ -32,7 +32,7 @@ private theorem has_sum_laurent_mul_coeff (f g : LaurentSeries ℚ) (n : ℤ) :
       ∑ i ∈ s.image Prod.fst, (f.coeff i : ℂ) * (g.coeff (n - i) : ℂ) := by
     rw [Finset.sum_image hinj, HahnSeries.coeff_mul]
     push_cast
-    exact Finset.sum_congr rfl fun ij hij => by rw [hmem ij hij]
+    exact Finset.sum_congr rfl fun pair23 hij => by rw [hmem pair23 hij]
   rw [hsum]
   refine hasSum_sum_of_ne_finset_zero fun i hi => ?_
   by_contra h
@@ -139,8 +139,8 @@ private noncomputable def principalPartCoeffSubmodule : Submodule ℚ (Matrix (F
   carrier := {u | ∃ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p,
     ∀ (m : ℕ) X (n : ℤ), -(m : ℤ) = p * n + negDetResidue X → P (m, X) = u X n}
   add_mem' := by
-    rintro u v ⟨P, hP, hu⟩ ⟨Q, hQ, hWitness⟩
-    exact ⟨P + Q, add_mem hP hQ, fun m X n h => by simp [hu m X n h, hWitness m X n h]⟩
+    rintro u v ⟨P, hP, hu⟩ ⟨Q, hQ, hv⟩
+    exact ⟨P + Q, add_mem hP hQ, fun m X n h => by simp [hu m X n h, hv m X n h]⟩
   zero_mem' := ⟨0, zero_mem _, fun _ _ _ _ => rfl⟩
   smul_mem' := by
     rintro r u ⟨P, hP, hu⟩
@@ -272,14 +272,14 @@ private theorem HasLaurentCoeffExpansion.has_complex_value {w : Matrix (Fin 2) (
       ((Function.Periodic.qParam p τ ^ negDetResidue X)⁻¹ * F X τ) := by
   have hp : (p : ℤ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   obtain ⟨A, c, hc, hw⟩ := hw
-  obtain ⟨⟨-, hs⟩, hLow4, hcong⟩ := hc X
+  obtain ⟨⟨-, hs⟩, hCoeffVanishAll, hcong⟩ := hc X
   set T := Function.Periodic.qParam p τ
   have hT : T ≠ 0 := Function.Periodic.qParam_ne_zero _
   have hinj : Function.Injective fun k : ℕ => (k : ℤ) - A := fun k l h => by
     simpa using h
   have h1 : HasSum (fun m : ℤ => c m X * T ^ m) (F X τ) := by
     refine (hinj.hasSum_iff fun i hi => ?_).1 ?_
-    · rw [hLow4 i (by
+    · rw [hCoeffVanishAll i (by
         by_contra h
         exact hi ⟨(i + A).toNat, by simp only; omega⟩), zero_mul]
     · convert (hs τ).mul_left (T ^ A)⁻¹ using 1
@@ -287,9 +287,9 @@ private theorem HasLaurentCoeffExpansion.has_complex_value {w : Matrix (Fin 2) (
         simp only [Function.comp_apply, zpow_sub₀ hT, zpow_natCast]
         ring
       · exact (inv_mul_cancel_left₀ (pow_ne_zero _ hT) _).symm
-  have hInjective : Function.Injective fun n : ℤ => p * n + negDetResidue X := fun k l h =>
+  have hAffineInj : Function.Injective fun n : ℤ => p * n + negDetResidue X := fun k l h =>
     mul_left_cancel₀ hp (add_right_cancel h)
-  have h2 := (hInjective.hasSum_iff fun m hm => by
+  have h2 := (hAffineInj.hasSum_iff fun m hm => by
     rw [hcong m fun h => hm (by
       obtain ⟨n, hn⟩ := exists_mul_add_neg_det_residue h
       exact ⟨n, hn.symm⟩), zero_mul]).2 h1
@@ -300,18 +300,18 @@ private theorem HasLaurentCoeffExpansion.has_complex_value {w : Matrix (Fin 2) (
   field_simp
 
 private theorem exists_nonsingular_laurent_series_matrix (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG : frickeGaloisAction)
-    (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ) (hGen4 : jSurjectiveOrbits) {a : ℕ → ℤ}
+    (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ) (hSurjective6 : jSurjectiveOrbits) {a : ℕ → ℤ}
     (ha : HasShiftedQExpansion 1 1 modularJ (fun k => (a k : ℂ))) :
     ∃ Φ : Matrix (Matrix (Fin 2) (Fin 2) (ZMod p)) (Matrix (Fin 2) (Fin 2) (ZMod p)) (LaurentSeries ℚ),
       Φ.det ≠ 0 ∧ ∀ l (k : ℕ), (fun X => (laurentSeriesFromNegOne a ^ k * Φ l X).coeff) ∈ principalPartCoeffSubmodule p := by
   classical
-  obtain ⟨τ, hτ⟩ := hGen4.1 1
+  obtain ⟨τ, hτ⟩ := hSurjective6.1 1
   set T := Function.Periodic.qParam p τ with hTDef
   have hT : T ≠ 0 := Function.Periodic.qParam_ne_zero _
   let S : Set (Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ) := {v | ∃ w : Matrix (Fin 2) (Fin 2) (ZMod p) → LaurentSeries ℚ,
     (∀ k : ℕ, (fun X => (laurentSeriesFromNegOne a ^ k * w X).coeff) ∈ principalPartCoeffSubmodule p) ∧
       ∀ X, HasLaurentSeriesSum (T ^ p) (w X) (v X)}
-  have hEvalEq6 : ∀ F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ, IsBoundedDenominatorMatrixForm F →
+  have hMatrixFamily : ∀ F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ, IsBoundedDenominatorMatrixForm F →
       (fun X => (T ^ negDetResidue X)⁻¹ * F X τ) ∈ S := fun F hF => by
     obtain ⟨w, hw⟩ := hF.exists_matching_laurent_series
     refine ⟨w, fun k => ?_, fun X => hw.has_complex_value X τ⟩
@@ -321,8 +321,8 @@ private theorem exists_nonsingular_laurent_series_matrix (hW : frickeInvariance)
     | zero => exact ⟨F, hF, by simpa using hw⟩
     | succ k ih =>
       obtain ⟨G, hGOne, hGSq⟩ := ih
-      exact ⟨_, hGOne.j_mul3 hGen4 ha, by simpa only [pow_succ', mul_assoc] using hGSq.j_mul3 ha⟩
-  have hSpan : Submodule.span ℂ S = ⊤ := by
+      exact ⟨_, hGOne.j_mul3 hSurjective6 ha, by simpa only [pow_succ', mul_assoc] using hGSq.j_mul3 ha⟩
+  have hSpanTop : Submodule.span ℂ S = ⊤ := by
     refine (Submodule.eq_top_iff_forall_basis_mem (Pi.basisFun ℂ _)).2 fun Y => ?_
     let r : Matrix (Fin 2) (Fin 2) (ZMod p) → ℚ := fun X => if X = Y then 1 else 0
     have hodd : (fun X => ((r X - r (-X) : ℚ) : ℂ)) ∈ S :=
@@ -344,24 +344,22 @@ private theorem exists_nonsingular_laurent_series_matrix (hW : frickeInvariance)
       by_cases h : X = Y <;> simp [r, h, one_add_one_eq_two]
     rw [he]
     exact Submodule.smul_mem _ _ (add_mem (Submodule.subset_span hodd) (Submodule.sum_mem _
-      fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span (hEvalEq6 _ (hF i)))))
-  obtain ⟨V, hV, hDetAux4⟩ := exists_nonsingular_matrix_of_span_top hSpan
+      fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span (hMatrixFamily _ (hF i)))))
+  obtain ⟨V, hV, hVProperty⟩ := exists_nonsingular_matrix_of_span_top hSpanTop
   choose w hw hVal2 using hV
-  exact ⟨Matrix.of w, det_ne_zero_of_complex_values (pow_ne_zero _ hT) hVal2 hDetAux4, hw⟩
+  exact ⟨Matrix.of w, det_ne_zero_of_complex_values (pow_ne_zero _ hT) hVal2 hVProperty, hw⟩
 
-theorem finite_dimensional_principal_part_quotient (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG :
-    frickeGaloisAction) (hS : wpDifferenceUnits)
-    (hIndexJ : latticeJEqJ) (hGen4 : jSurjectiveOrbits) {a : ℕ → ℤ} (ha : HasShiftedQExpansion 1 1 modularJ (fun k =>
-        (a k : ℂ))) (ha0 : a 0 = 1) : FiniteDimensional ℚ (MatrixPrincipalPartQuotient p) := by
+theorem finite_dimensional_principal_part_quotient (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG : frickeGaloisAction) (hS : wpDifferenceUnits)
+    (hIndexJ : latticeJEqJ) (hSurjective6 : jSurjectiveOrbits) {a : ℕ → ℤ} (ha : HasShiftedQExpansion 1 1 modularJ (fun k => (a k : ℂ))) (ha0 : a 0 = 1) : FiniteDimensional ℚ (MatrixPrincipalPartQuotient p) := by
   classical
   have hp : (0 : ℤ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  obtain ⟨Φ, hΦ, hN⟩ := exists_nonsingular_laurent_series_matrix (p := p) hW hE hG hS hIndexJ hGen4 ha
+  obtain ⟨Φ, hΦ, hN⟩ := exists_nonsingular_laurent_series_matrix (p := p) hW hE hG hS hIndexJ hSurjective6 ha
   obtain ⟨B, hB⟩ := exists_uniform_negative_coeff_bound Φ hΦ (J := laurentSeriesFromNegOne a) (by simp [int_coeff_series_coeff, ha0])
     (fun n hn => by simp [int_coeff_series_coeff, not_le.2 hn]) _ hN
   let s : Finset (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) :=
     (Finset.range (p * B + 1) ×ˢ Finset.univ).image fun x => Finsupp.single x 1
   let U := (matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p) ⊔ Submodule.span ℚ (s : Set (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ))
-  have hLow4 : ∀ (m : ℕ) (X : Matrix (Fin 2) (Fin 2) (ZMod p)), (m : ZMod p) ≠ X.det ∨ m ≤ p * B →
+  have hCoeffVanishAll : ∀ (m : ℕ) (X : Matrix (Fin 2) (Fin 2) (ZMod p)), (m : ZMod p) ≠ X.det ∨ m ≤ p * B →
       Finsupp.single (m, X) (1 : ℚ) ∈ U := by
     rintro m X (h | h)
     · exact Submodule.mem_sup_left (Submodule.mem_sup_right
@@ -373,15 +371,15 @@ theorem finite_dimensional_principal_part_quotient (hW : frickeInvariance) (hE :
     rw [Finsupp.coe_basisSingleOne]
     by_cases hm : (m : ZMod p) = X.det
     swap
-    · exact hLow4 m X (Or.inl hm)
+    · exact hCoeffVanishAll m X (Or.inl hm)
     obtain ⟨n, hn⟩ := exists_mul_add_neg_det_residue (m := -(m : ℤ)) (X := X) (by simp [hm])
-    obtain ⟨u, ⟨P, hP, hPEq2⟩, hu⟩ := hB (Pi.single X (HahnSeries.single n 1))
+    obtain ⟨u, ⟨P, hP, hPRep⟩, hu⟩ := hB (Pi.single X (HahnSeries.single n 1))
     set D := Finsupp.single (m, X) (1 : ℚ) - P with hD
-    have hUProp : D ∈ U := by
+    have hDMem : D ∈ U := by
       rw [← D.sum_single]
       refine Submodule.sum_mem _ fun ⟨m', X'⟩ hx => ?_
       rw [← Finsupp.smul_single_one]
-      refine Submodule.smul_mem _ _ (hLow4 m' X' ?_)
+      refine Submodule.smul_mem _ _ (hCoeffVanishAll m' X' ?_)
       by_contra hcon
       push Not at hcon
       obtain ⟨n', hn'⟩ := exists_mul_add_neg_det_residue (m := -(m' : ℤ)) (X := X') (by simp [hcon.1])
@@ -389,7 +387,7 @@ theorem finite_dimensional_principal_part_quotient (hW : frickeInvariance) (hE :
         have h1 : (p : ℤ) * B < m' := by exact_mod_cast hcon.2
         nlinarith [Int.natCast_nonneg (negDetResidue X')]
       refine Finsupp.mem_support_iff.1 hx ?_
-      rw [hD, Finsupp.sub_apply, hPEq2 m' X' n' hn', ← hu X' n' hlt, sub_eq_zero]
+      rw [hD, Finsupp.sub_apply, hPRep m' X' n' hn', ← hu X' n' hlt, sub_eq_zero]
       by_cases hX : X' = X
       · subst hX
         have hiff : m = m' ↔ n' = n := by
@@ -400,7 +398,7 @@ theorem finite_dimensional_principal_part_quotient (hW : frickeInvariance) (hE :
             omega
         simp [Finsupp.single_apply, HahnSeries.coeff_single, hiff]
       · simp [hX]
-    have := add_mem hUProp (Submodule.mem_sup_left hP)
+    have := add_mem hDMem (Submodule.mem_sup_left hP)
     simpa [hD] using this
   refine ⟨?_⟩
   rw [← (Submodule.map_mkQ_eq_top _ _).2 hU]

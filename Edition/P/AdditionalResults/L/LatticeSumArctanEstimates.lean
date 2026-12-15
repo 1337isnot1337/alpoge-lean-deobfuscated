@@ -41,7 +41,7 @@ theorem inv_sq_add_le_arctan_diff {y : ℝ} (hy : 1 / 2 ≤ y) (u : ℝ) :
     have := hξ.1; rw [div_lt_iff₀ hy0] at this; linarith
   have h2 : y * ξ < u + 1 := by
     have := hξ.2; rw [lt_div_iff₀ hy0] at this; linarith
-  have hWitness : (y * ξ) ^ 2 ≤ 3 * u ^ 2 + 2 := by
+  have hSqLe : (y * ξ) ^ 2 ≤ 3 * u ^ 2 + 2 := by
     rcases le_or_gt 0 (y * ξ) with h | h
     · nlinarith [mul_le_mul h2.le h2.le h (by linarith), sq_nonneg (u - 1), sq_nonneg u]
     · nlinarith [mul_le_mul (neg_le_neg h1.le) (neg_le_neg h1.le) (by linarith) (by linarith)]
@@ -58,7 +58,7 @@ theorem sum_inv_sq_shift_le {y : ℝ} (hy : 1 / 2 ≤ y) (x : ℝ) (S : Finset �
     simp only [hF]; push_cast
     exact sub_nonneg.2 (Real.arctan_strictMono.monotone
       (div_le_div_of_nonneg_right (by linarith) hy0.le))
-  have hPoint4 : ∀ q ∈ S, 1 / ((x + q) ^ 2 + y ^ 2) ≤ 9 / y * (F (q + 1) - F q) := fun q _ ↦ by
+  have hTermLe : ∀ q ∈ S, 1 / ((x + q) ^ 2 + y ^ 2) ≤ 9 / y * (F (q + 1) - F q) := fun q _ ↦ by
     have := inv_sq_add_le_arctan_diff hy (x + q)
     simp only [hF]; push_cast; rwa [show x + (q + 1) = x + q + 1 by ring]
   set N := S.sup Int.natAbs
@@ -67,7 +67,7 @@ theorem sum_inv_sq_shift_le {y : ℝ} (hy : 1 / 2 ≤ y) (x : ℝ) (S : Finset �
     have : q.natAbs ≤ N := Finset.le_sup (f := Int.natAbs) hq
     rw [Finset.mem_image]
     exact ⟨(q + N).toNat, by simp only [Finset.mem_range]; omega, by omega⟩
-  have hTelescoping2 : ∑ q ∈ S, (F (q + 1) - F q) ≤ Real.pi := by
+  have hSumLe : ∑ q ∈ S, (F (q + 1) - F q) ≤ Real.pi := by
     calc ∑ q ∈ S, (F (q + 1) - F q)
         ≤ ∑ q ∈ (Finset.range (2 * N + 1)).image (fun n : ℕ ↦ (n : ℤ) - N), (F (q + 1) - F q) :=
           Finset.sum_le_sum_of_subset_of_nonneg hsub fun q _ _ ↦ hmono q
@@ -83,7 +83,7 @@ theorem sum_inv_sq_shift_le {y : ℝ} (hy : 1 / 2 ≤ y) (x : ℝ) (S : Finset �
           have h2 := Real.neg_pi_div_two_lt_arctan ((x + (((((0 : ℕ) : ℤ) - N : ℤ)) : ℝ)) / y)
           linarith
   calc ∑ q ∈ S, 1 / ((x + q) ^ 2 + y ^ 2) ≤ ∑ q ∈ S, 9 / y * (F (q + 1) - F q) :=
-        Finset.sum_le_sum hPoint4
+        Finset.sum_le_sum hTermLe
     _ = 9 / y * ∑ q ∈ S, (F (q + 1) - F q) := by rw [Finset.mul_sum]
     _ ≤ 9 / y * Real.pi := by gcongr
     _ ≤ 36 / y := by
@@ -104,8 +104,8 @@ theorem sum_inv_latticeNormSq_le {τ : ℍ} (ht : 1 / 2 ≤ τ.im) {a d : ℕ} (
   have hdR : (d : ℝ) = n' * g := by
     have := congrArg (fun z : ℤ ↦ (z : ℝ)) hdn
     push_cast at this; exact this
-  have hgAux : (0 : ℝ) < g := by exact_mod_cast hg0
-  have haReal : (1 : ℝ) ≤ a := by exact_mod_cast ha
+  have hgPos : (0 : ℝ) < g := by exact_mod_cast hg0
+  have hOneLeA10 : (1 : ℝ) ≤ a := by exact_mod_cast ha
   have hcR : (1 : ℝ) ≤ |(c' : ℝ)| := by rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs hc'
   set y : ℝ := |(c' : ℝ)| * a * τ.im with hy
   have hy2 : 1 / 2 ≤ y := by
@@ -114,7 +114,7 @@ theorem sum_inv_latticeNormSq_le {τ : ℍ} (ht : 1 / 2 ≤ τ.im) {a d : ℕ} (
   set G : ℤ → ℝ := fun q ↦ 1 / ((c' * a * τ.re + q) ^ 2 + y ^ 2) with hG
   have hGNonneg : ∀ q, 0 ≤ G q := fun q ↦ by simp only [hG]; positivity
   set ψ : ℕ × ℤ → ℤ := fun p ↦ c' * p.1 + p.2 * n' with hψ
-  have hPointwise : ∀ b : ℕ, ∀ e : ℤ,
+  have hTermEq12 : ∀ b : ℕ, ∀ e : ℤ,
       1 / latticeNormSq τ (a, b, d) (c' * g) e = 1 / (g : ℝ) ^ 2 * G (ψ (b, e)) := by
     intro b e
     simp only [latticeNormSq, hG, hψ, hy, hdR]
@@ -128,9 +128,9 @@ theorem sum_inv_latticeNormSq_le {τ : ℍ} (ht : 1 / 2 ≤ τ.im) {a d : ℕ} (
     simp only [Prod.mk.injEq, hψ] at h
     obtain ⟨h1, h2⟩ := h
     have hdvd : n' ∣ ((b : ℤ) - b₁) * c' := ⟨e₁ - e, by linarith⟩
-    have hDvd8 : n' ∣ (b : ℤ) - b₁ :=
+    have hDvd : n' ∣ (b : ℤ) - b₁ :=
       Int.dvd_of_dvd_mul_left_of_gcd_one hdvd (by rw [Int.gcd_comm]; exact hcop)
-    have hCongr3 : (b₁ : ℤ) % n' = (b : ℤ) % n' := Int.modEq_iff_dvd.mpr hDvd8
+    have hMod : (b₁ : ℤ) % n' = (b : ℤ) % n' := Int.modEq_iff_dvd.mpr hDvd
     have e1 := Int.emod_add_mul_ediv (b : ℤ) n'
     have e2 := Int.emod_add_mul_ediv (b₁ : ℤ) n'
     rw [h1] at e1
@@ -153,7 +153,7 @@ theorem sum_inv_latticeNormSq_le {τ : ℍ} (ht : 1 / 2 ≤ τ.im) {a d : ℕ} (
         rw [Finset.sum_product, Finset.mul_sum]
         refine Finset.sum_congr rfl fun b _ ↦ ?_
         rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun e _ ↦ hPointwise b e
+        exact Finset.sum_congr rfl fun e _ ↦ hTermEq12 b e
     _ = 1 / (g : ℝ) ^ 2 *
         ∑ z ∈ (Finset.range d ×ˢ E).image (fun p : ℕ × ℤ ↦ ((p.1 : ℤ) / n', ψ p)), G z.2 := by
         rw [Finset.sum_image hinj]
@@ -169,20 +169,20 @@ theorem sum_inv_latticeNormSq_le {τ : ℍ} (ht : 1 / 2 ≤ τ.im) {a d : ℕ} (
         exact sum_inv_sq_shift_le hy2 _ _
     _ = 36 / (|((c' * g : ℤ) : ℝ)| * a * τ.im) := by
         have hc0 : |(c' : ℝ)| ≠ 0 := by positivity
-        have hPos12 : τ.im ≠ 0 := τ.im_pos.ne'
+        have hImPos14 : τ.im ≠ 0 := τ.im_pos.ne'
         push_cast
         rw [abs_mul, Nat.abs_cast, hy]
         field_simp
 
-theorem im_div_latticeNormSq_le {m : ℕ} (hm : 0 < m) {τ : ℍ} (htLower : 1 / 2 ≤ τ.im) (hSq : τ.im ≤ 2)
+theorem im_div_latticeNormSq_le {m : ℕ} (hm : 0 < m) {τ : ℍ} (hImGeHalf : 1 / 2 ≤ τ.im) (hImLeTwo : τ.im ≤ 2)
     {x : ℕ × ℕ × ℕ} (ha : 0 < x.1) (hd : 0 < x.2.2) {E : Finset ℤ} {c e : ℤ} (hce : (c, e) ≠ 0)
     (he : e ∈ E) :
     m * τ.im / latticeNormSq τ x c e ≤ 2 * m / (x.2.2 : ℝ) ^ 2 + 2 + m * τ.im *
       ∑ n ∈ Finset.Icc 1 m, ∑ e' ∈ E,
         (1 / latticeNormSq τ x n e' + 1 / latticeNormSq τ x (-n) e') := by
-  have hPos12 : 0 < τ.im := τ.im_pos
-  have hMBound2 : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have haReal : (1 : ℝ) ≤ x.1 := by exact_mod_cast ha
+  have hImPos14 : 0 < τ.im := τ.im_pos
+  have hOneLeM15 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hOneLeA10 : (1 : ℝ) ≤ x.1 := by exact_mod_cast ha
   have hdR : (0 : ℝ) < x.2.2 := by exact_mod_cast hd
   have hinv : ∀ c' e' : ℤ, 0 ≤ 1 / latticeNormSq τ x c' e' :=
     fun c' e' ↦ one_div_nonneg.mpr (latticeNormSq_nonneg τ x c' e')
@@ -190,8 +190,8 @@ theorem im_div_latticeNormSq_le {m : ℕ} (hm : 0 < m) {τ : ℍ} (htLower : 1 /
     (1 / latticeNormSq τ x n e' + 1 / latticeNormSq τ x (-n) e') with hS4
   have hS : 0 ≤ S := Finset.sum_nonneg fun n _ ↦ Finset.sum_nonneg fun e' _ ↦
     add_nonneg (hinv _ _) (hinv _ _)
-  have hPowLeS : 0 ≤ (m : ℝ) * τ.im * S := mul_nonneg (by positivity) hS
-  have hDistLe5 : 0 ≤ 2 * (m : ℝ) / (x.2.2 : ℝ) ^ 2 := by positivity
+  have hNonneg : 0 ≤ (m : ℝ) * τ.im * S := mul_nonneg (by positivity) hS
+  have hNonneg2 : 0 ≤ 2 * (m : ℝ) / (x.2.2 : ℝ) ^ 2 := by positivity
   by_cases hc0 : c = 0
   · subst hc0
     have he0 : e ≠ 0 := fun h ↦ hce (by simp [h])
@@ -207,15 +207,15 @@ theorem im_div_latticeNormSq_le {m : ℕ} (hm : 0 < m) {τ : ℍ} (htLower : 1 /
       _ ≤ 2 * m / (x.2.2 : ℝ) ^ 2 :=
           div_le_div_of_nonneg_right (by nlinarith) (by positivity)
       _ ≤ _ := by linarith
-  · by_cases hExpFactor : c.natAbs ≤ m
+  · by_cases hcLe9 : c.natAbs ≤ m
     · have hn : c.natAbs ∈ Finset.Icc 1 m :=
-        Finset.mem_Icc.mpr ⟨Int.natAbs_pos.mpr hc0, hExpFactor⟩
+        Finset.mem_Icc.mpr ⟨Int.natAbs_pos.mpr hc0, hcLe9⟩
       have hq : 1 / latticeNormSq τ x c e ≤
           1 / latticeNormSq τ x (c.natAbs : ℤ) e + 1 / latticeNormSq τ x (-(c.natAbs : ℤ)) e := by
         rcases Int.natAbs_eq c with h | h
         · rw [← h]; linarith [hinv (-c) e]
         · rw [← h]; linarith [hinv (c.natAbs : ℤ) e]
-      have hBounds2 : 1 / latticeNormSq τ x (c.natAbs : ℤ) e +
+      have hPairLe : 1 / latticeNormSq τ x (c.natAbs : ℤ) e +
           1 / latticeNormSq τ x (-(c.natAbs : ℤ)) e ≤ S := by
         refine le_trans ?_ (Finset.single_le_sum (f := fun n : ℕ ↦ ∑ e' ∈ E,
           (1 / latticeNormSq τ x n e' + 1 / latticeNormSq τ x (-n) e'))
@@ -225,11 +225,11 @@ theorem im_div_latticeNormSq_le {m : ℕ} (hm : 0 < m) {τ : ℍ} (htLower : 1 /
           (fun e' _ ↦ add_nonneg (hinv _ _) (hinv _ _)) he
       calc (m : ℝ) * τ.im / latticeNormSq τ x c e = m * τ.im * (1 / latticeNormSq τ x c e) := by
             rw [mul_one_div]
-        _ ≤ m * τ.im * S := mul_le_mul_of_nonneg_left (hq.trans hBounds2) (by positivity)
+        _ ≤ m * τ.im * S := mul_le_mul_of_nonneg_left (hq.trans hPairLe) (by positivity)
         _ ≤ _ := by linarith
-    · replace hExpFactor := not_le.mp hExpFactor
+    · replace hcLe9 := not_le.mp hcLe9
       have hcR : (m : ℝ) ≤ |(c : ℝ)| := by
-        rw [← Int.cast_abs, ← Int.natCast_natAbs]; exact_mod_cast hExpFactor.le
+        rw [← Int.cast_abs, ← Int.natCast_natAbs]; exact_mod_cast hcLe9.le
       have h1 : (m : ℝ) ^ 2 ≤ (c : ℝ) ^ 2 := by nlinarith [sq_abs (c : ℝ), abs_nonneg (c : ℝ)]
       have h2 : (1 : ℝ) ≤ (x.1 : ℝ) ^ 2 := by nlinarith
       have h3 : (m : ℝ) ^ 2 * τ.im ^ 2 ≤ ((c : ℝ) * x.1 * τ.im) ^ 2 := by
@@ -251,10 +251,10 @@ theorem sum_im_div_norm_sq_le {m : ℕ} (hm : 0 < m) {τ : ℍ} (hτ : τ ∈ Mo
     ∑ x ∈ heckeReps m,
         m * τ.im / ‖((w x).1 : ℂ) * (x.1 * τ + x.2.1) + (w x).2 * x.2.2‖ ^ 2 ≤
       10 ^ 4 * ArithmeticFunction.sigma 1 m * Real.log (2 * m) := by
-  have hPos12 : 0 < τ.im := τ.im_pos
-  have htLower : 1 / 2 ≤ τ.im := by
+  have hImPos14 : 0 < τ.im := τ.im_pos
+  have hImGeHalf : 1 / 2 ≤ τ.im := by
     nlinarith [ModularGroup.three_le_four_mul_im_sq_of_mem_fd hτ]
-  have hMBound2 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hOneLeM15 : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hnorm : ∀ x : ℕ × ℕ × ℕ, ‖((w x).1 : ℂ) * (x.1 * τ + x.2.1) + (w x).2 * x.2.2‖ ^ 2 =
       latticeNormSq τ x (w x).1 (w x).2 := by
     intro x
@@ -270,10 +270,10 @@ theorem sum_im_div_norm_sq_le {m : ℕ} (hm : 0 < m) {τ : ℍ} (hτ : τ ∈ Mo
     intro x hx
     simp only [heckeReps, Finset.mem_biUnion, Finset.mem_image,
       Nat.mem_divisorsAntidiagonal] at hx
-    obtain ⟨ad, ⟨hDep2, hm0⟩, b, _, rfl⟩ := hx
-    exact ⟨hDep2, Nat.pos_of_ne_zero fun h ↦ hm0 (by rw [← hDep2, h, zero_mul]),
-      Nat.pos_of_ne_zero fun h ↦ hm0 (by rw [← hDep2, h, mul_zero])⟩
-  have pathRayCut : ∑ x ∈ heckeReps m,
+    obtain ⟨ad, ⟨hProd20, hm0⟩, b, _, rfl⟩ := hx
+    exact ⟨hProd20, Nat.pos_of_ne_zero fun h ↦ hm0 (by rw [← hProd20, h, zero_mul]),
+      Nat.pos_of_ne_zero fun h ↦ hm0 (by rw [← hProd20, h, mul_zero])⟩
+  have hSumLe2 : ∑ x ∈ heckeReps m,
       m * τ.im / ‖((w x).1 : ℂ) * (x.1 * τ + x.2.1) + (w x).2 * x.2.2‖ ^ 2 ≤
         ∑ x ∈ heckeReps m, U x := by
     refine Finset.sum_le_sum fun x hx ↦ ?_
@@ -282,8 +282,8 @@ theorem sum_im_div_norm_sq_le {m : ℕ} (hm : 0 < m) {τ : ℍ} (hτ : τ ∈ Mo
     have he : (w x).2 ∈ E := by
       have : (w x).2.natAbs ≤ N₀ := Finset.le_sup (f := fun x ↦ (w x).2.natAbs) hx
       rw [hE, Finset.mem_Icc]; omega
-    exact im_div_latticeNormSq_le hm htLower hτ2 ha hd (by rw [Prod.mk.eta]; exact hw x hx) he
-  have hEstimate21 : ∑ x ∈ heckeReps m, U x =
+    exact im_div_latticeNormSq_le hm hImGeHalf hτ2 ha hd (by rw [Prod.mk.eta]; exact hw x hx) he
+  have hSumReindex : ∑ x ∈ heckeReps m, U x =
       ∑ ad ∈ m.divisorsAntidiagonal, ∑ b ∈ Finset.range ad.2, U (ad.1, b, ad.2) := by
     rw [heckeReps, Finset.sum_biUnion]
     · refine Finset.sum_congr rfl fun ad _ ↦ ?_
@@ -304,37 +304,37 @@ theorem sum_im_div_norm_sq_le {m : ℕ} (hm : 0 < m) {τ : ℍ} (hτ : τ ∈ Mo
     simpa [one_div] using this
   have step3 : ∀ ad ∈ m.divisorsAntidiagonal, ∑ b ∈ Finset.range ad.2, U (ad.1, b, ad.2) ≤
       2 * (ad.1 : ℝ) + 2 * ad.2 + 72 * ad.2 * (1 + Real.log m) := by
-    rintro ⟨a, d⟩ hDep2
-    obtain ⟨hDep2, hm0⟩ := Nat.mem_divisorsAntidiagonal.mp hDep2
-    simp only at hDep2 ⊢
-    have ha : 0 < a := Nat.pos_of_ne_zero fun h ↦ hm0 (by rw [← hDep2, h, zero_mul])
-    have hd : 0 < d := Nat.pos_of_ne_zero fun h ↦ hm0 (by rw [← hDep2, h, mul_zero])
-    have hCastEq12 : (a : ℝ) * d = m := by exact_mod_cast hDep2
-    have haReal : (0 : ℝ) < a := by exact_mod_cast ha
+    rintro ⟨a, d⟩ hProd20
+    obtain ⟨hProd20, hm0⟩ := Nat.mem_divisorsAntidiagonal.mp hProd20
+    simp only at hProd20 ⊢
+    have ha : 0 < a := Nat.pos_of_ne_zero fun h ↦ hm0 (by rw [← hProd20, h, zero_mul])
+    have hd : 0 < d := Nat.pos_of_ne_zero fun h ↦ hm0 (by rw [← hProd20, h, mul_zero])
+    have hadEq : (a : ℝ) * d = m := by exact_mod_cast hProd20
+    have hOneLeA10 : (0 : ℝ) < a := by exact_mod_cast ha
     have hdR : (0 : ℝ) < d := by exact_mod_cast hd
-    have hFiberSum : ∀ n ∈ Finset.Icc 1 m, ∑ b ∈ Finset.range d, ∑ e' ∈ E,
+    have hDoubleSumOnIcc : ∀ n ∈ Finset.Icc 1 m, ∑ b ∈ Finset.range d, ∑ e' ∈ E,
         (1 / latticeNormSq τ (a, b, d) n e' + 1 / latticeNormSq τ (a, b, d) (-n) e') ≤
           72 / (a * τ.im) * (1 / (n : ℝ)) := by
       intro n hn
       have hn1 := (Finset.mem_Icc.mp hn).1
-      have hnNonneg : (n : ℤ) ≠ 0 := by omega
+      have hIntCastNNeZero : (n : ℤ) ≠ 0 := by omega
       have hnR : (0 : ℝ) < n := by exact_mod_cast hn1
-      have h1 := sum_inv_latticeNormSq_le htLower ha hd hnNonneg E
-      have h2 := sum_inv_latticeNormSq_le htLower ha hd (neg_ne_zero.mpr hnNonneg) E
+      have h1 := sum_inv_latticeNormSq_le hImGeHalf ha hd hIntCastNNeZero E
+      have h2 := sum_inv_latticeNormSq_le hImGeHalf ha hd (neg_ne_zero.mpr hIntCastNNeZero) E
       push_cast at h1 h2
       rw [abs_neg, Nat.abs_cast] at h2
       rw [Nat.abs_cast] at h1
       simp only [Finset.sum_add_distrib]
       have : 36 / ((n : ℝ) * a * τ.im) = 36 / (a * τ.im) * (1 / n) := by
         field_simp
-      have hPowerLower : 72 / ((a : ℝ) * τ.im) = 2 * (36 / (a * τ.im)) := by ring
-      rw [hPowerLower]
+      have hDivEqTwice : 72 / ((a : ℝ) * τ.im) = 2 * (36 / (a * τ.im)) := by ring
+      rw [hDivEqTwice]
       linarith
     have hsum : ∑ b ∈ Finset.range d, ∑ n ∈ Finset.Icc 1 m, ∑ e' ∈ E,
         (1 / latticeNormSq τ (a, b, d) n e' + 1 / latticeNormSq τ (a, b, d) (-n) e') ≤
           72 / (a * τ.im) * (1 + Real.log m) := by
       rw [Finset.sum_comm]
-      calc _ ≤ ∑ n ∈ Finset.Icc 1 m, 72 / (a * τ.im) * (1 / (n : ℝ)) := Finset.sum_le_sum hFiberSum
+      calc _ ≤ ∑ n ∈ Finset.Icc 1 m, 72 / (a * τ.im) * (1 / (n : ℝ)) := Finset.sum_le_sum hDoubleSumOnIcc
         _ = 72 / (a * τ.im) * ∑ n ∈ Finset.Icc 1 m, 1 / (n : ℝ) := by rw [Finset.mul_sum]
         _ ≤ _ := by gcongr
     calc ∑ b ∈ Finset.range d, U (a, b, d)
@@ -347,7 +347,7 @@ theorem sum_im_div_norm_sq_le {m : ℕ} (hm : 0 < m) {τ : ℍ} (hτ : τ ∈ Mo
       _ ≤ d * (2 * m / (d : ℝ) ^ 2 + 2) + m * τ.im * (72 / (a * τ.im) * (1 + Real.log m)) := by
           gcongr
       _ = 2 * (a : ℝ) + 2 * d + 72 * d * (1 + Real.log m) := by
-          rw [← hCastEq12]
+          rw [← hadEq]
           field_simp
   have hσ : (ArithmeticFunction.sigma 1 m : ℝ) = ∑ i ∈ m.divisors, (i : ℝ) := by
     rw [ArithmeticFunction.sigma_apply]; push_cast; simp
@@ -355,15 +355,15 @@ theorem sum_im_div_norm_sq_le {m : ℕ} (hm : 0 < m) {τ : ℍ} (hτ : τ ∈ Mo
     Nat.sum_divisorsAntidiagonal (f := fun a _ ↦ (a : ℝ))
   have hσ2 : ∑ ad ∈ m.divisorsAntidiagonal, (ad.2 : ℝ) = ∑ i ∈ m.divisors, (i : ℝ) :=
     Nat.sum_divisorsAntidiagonal' (f := fun _ b ↦ (b : ℝ))
-  have hSigma : (0 : ℝ) ≤ ArithmeticFunction.sigma 1 m := by positivity
-  have hlog : Real.log (2 * m) = Real.log 2 + Real.log m :=
+  have hSigmaNonneg : (0 : ℝ) ≤ ArithmeticFunction.sigma 1 m := by positivity
+  have hLogTwoMul : Real.log (2 * m) = Real.log 2 + Real.log m :=
     Real.log_mul (by norm_num) (by positivity)
-  have hlm : 0 ≤ Real.log m := Real.log_nonneg hMBound2
-  have hLogTwo3 : (1 : ℝ) / 2 ≤ Real.log 2 := by
+  have hlm : 0 ≤ Real.log m := Real.log_nonneg hOneLeM15
+  have hHalfLeLogTwo : (1 : ℝ) / 2 ≤ Real.log 2 := by
     have := Real.one_sub_inv_le_log_of_pos (x := (2 : ℝ)) (by norm_num)
     norm_num at this ⊢; linarith
-  calc _ ≤ ∑ x ∈ heckeReps m, U x := pathRayCut
-    _ = ∑ ad ∈ m.divisorsAntidiagonal, ∑ b ∈ Finset.range ad.2, U (ad.1, b, ad.2) := hEstimate21
+  calc _ ≤ ∑ x ∈ heckeReps m, U x := hSumLe2
+    _ = ∑ ad ∈ m.divisorsAntidiagonal, ∑ b ∈ Finset.range ad.2, U (ad.1, b, ad.2) := hSumReindex
     _ ≤ ∑ ad ∈ m.divisorsAntidiagonal, (2 * (ad.1 : ℝ) + 2 * ad.2 + 72 * ad.2 * (1 + Real.log m)) :=
         Finset.sum_le_sum step3
     _ = (4 + 72 * (1 + Real.log m)) * ArithmeticFunction.sigma 1 m := by
@@ -371,7 +371,7 @@ theorem sum_im_div_norm_sq_le {m : ℕ} (hm : 0 < m) {τ : ℍ} (hτ : τ ∈ Mo
         rw [hσ1, hσ2, hσ]
         ring
     _ ≤ 10 ^ 4 * ArithmeticFunction.sigma 1 m * Real.log (2 * m) := by
-        rw [hlog]
-        nlinarith [mul_nonneg hSigma hlm]
+        rw [hLogTwoMul]
+        nlinarith [mul_nonneg hSigmaNonneg hlm]
 
 end ModularInvariant

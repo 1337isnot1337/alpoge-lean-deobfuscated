@@ -32,16 +32,16 @@ theorem extensions_nonempty (hz : ValuationExtensionAndCompactness) (W : Valuati
     rfl
   have hC : ∀ a : W, φ (C a) = algebraMap K L a := fun a => by simp [φ]
   have hX : φ X = f := by simp [φ]
-  have exists_fourth_roots : LiesOver3 W V := lies_above_of_mem_and_lt_one (fun a ha => hC ⟨a, ha⟩ ▸ mem _) fun a ha => by
+  have hPairAbove : LiesOver3 W V := lies_above_of_mem_and_lt_one (fun a ha => hC ⟨a, ha⟩ ▸ mem _) fun a ha => by
     have ha' := (W.valuation_le_one_iff a).1 ha.le
     rw [← hC ⟨a, ha'⟩, key, map_C, (residue_eq_zero_iff _).2 ((W.valuation_lt_one_iff ⟨a, ha'⟩).2 ha), C_0]
   have mv : HasTranscendentalResidue K V f := ⟨hX ▸ mem _, fun a => not_lt.1 fun c => by
-    have ha : a ∈ W := (exists_fourth_roots a).1 (by
+    have ha : a ∈ W := (hPairAbove a).1 (by
       have := sub_mem (hX ▸ mem X) ((V.valuation_le_one_iff _).1 c.le)
       rwa [sub_sub_cancel] at this)
     rw [← hC ⟨a, ha⟩, ← hX, ← map_sub, key, Polynomial.map_sub, map_X, map_C] at c
     exact X_sub_C_ne_zero _ c⟩
-  exact ⟨⟨V, exists_fourth_roots, f, mv⟩, mv⟩
+  exact ⟨⟨V, hPairAbove, f, mv⟩, mv⟩
 
 variable (W f) in
 def gaussExtensionCondition : Prop := ∀ V ∈ residualTranscendenceLocus W f, (∀ x, ∃ a : K, V.V.valuation x = V.V.valuation (algebraMap K L a)) ∧
@@ -75,9 +75,9 @@ theorem mem_iff_mem_of_mem_simpleField (hf : Transcendental K f) (g : gaussExten
   obtain rfl | q0 := eq_or_ne q 0
   · simp
   obtain ⟨c, hc⟩ := exists_scalar_valuation_one hf g q0
-  have hFirstProduct : aeval f q ≠ 0 := fun e => q0 (transcendental_iff.1 hf q e)
+  have hAevalNe : aeval f q ≠ 0 := fun e => q0 (transcendental_iff.1 hf q e)
   have e : aeval f (C c * q) * (aeval f p / aeval f q) = aeval f (C c * p) := by
-    rw [map_mul, map_mul, mul_assoc, mul_div_cancel₀ _ hFirstProduct]
+    rw [map_mul, map_mul, mul_assoc, mul_div_cancel₀ _ hAevalNe]
   rw [← mul_mem_iff_of_valuation_one (hc V hV), ← mul_mem_iff_of_valuation_one (hc V' hV'), e, (g V hV).2, (g V' hV').2]
 
 theorem exists_valuationSubring_extensions_eq_cover (hf : Transcendental K f) (g : gaussExtensionCondition W f) (ne : (residualTranscendenceLocus W f).Nonempty) :
@@ -85,11 +85,11 @@ theorem exists_valuationSubring_extensions_eq_cover (hf : Transcendental K f) (g
   obtain ⟨V, hV⟩ := ne
   have h0 : LiesOver3 (V.V.comap (algebraMap K⟮f⟯ L)) V.V := fun _ => Iff.rfl
   refine ⟨V.V.comap (algebraMap K⟮f⟯ L), fun U => ⟨fun h => ?_, ?_⟩⟩
-  · have exists_fourth_roots : LiesOver3 W U := fun a => ((h (algebraMap K _ a)).trans (h0 _).symm).trans (V.above a)
+  · have hPairAbove : LiesOver3 W U := fun a => ((h (algebraMap K _ a)).trans (h0 _).symm).trans (V.above a)
     have mv : HasTranscendentalResidue K U f := ⟨(h (AdjoinSimple.gen K f)).2 ((h0 _).1 hV.1), fun a => not_lt.1 fun c =>
       (hV.2 a).not_gt ((valuation_algebraMap_lt_one_iff2 h0 (AdjoinSimple.gen K f - algebraMap K _ a)).2
         ((valuation_algebraMap_lt_one_iff2 h (AdjoinSimple.gen K f - algebraMap K _ a)).1 c))⟩
-    exact ⟨⟨U, exists_fourth_roots, f, mv⟩, mv, rfl⟩
+    exact ⟨⟨U, hPairAbove, f, mv⟩, mv, rfl⟩
   · rintro ⟨V', hV', rfl⟩ a
     exact mem_iff_mem_of_mem_simpleField hf g hV' hV a.2
 

@@ -11,7 +11,7 @@ public import P.AdditionalResults.G.GeneralizedAbcAndLogarithmicPairBounds
 
 noncomputable section
 
-namespace ArithmeticResults.DiscriminantIdealSquareCriterion
+namespace ArithmeticResults.PolynomialGrowth3
 
 open StatementData MvPolynomial
 
@@ -46,7 +46,7 @@ def hypersurfacePair (m N : ℕ)
     (shiftDerivation : Module.Basis (Fin m) (RationalFunctionField2 m) (Derivation ℚ (RationalFunctionField2 m) (RationalFunctionField2 m)))
     (F : MvPolynomial (Fin (m + 1)) ℤ) (hF : F.IsHomogeneous N)
     (hadj : IntermediateField.adjoin ℚ (Set.range (genericCoordinates2 m)) = ⊤)
-    (hProp : aeval (genericCoordinates2 m) F ≠ 0) : Pair where
+    (hGenericNeZero : aeval (genericCoordinates2 m) F ≠ 0) : Pair where
   K := RationalFunctionField2 m
   M := m
   x := genericCoordinates2 m
@@ -59,7 +59,7 @@ def hypersurfacePair (m N : ℕ)
   g := fun _ => F
   deg := fun _ => N
   homogeneous := fun _ => hF
-  proper := ⟨0, hProp⟩
+  proper := ⟨0, hGenericNeZero⟩
 
 def coordinateQuotient (m e : ℕ) (F : MvPolynomial (Fin (m + 1)) ℤ) (i : Fin (m + 1)) :
     RationalFunctionField2 m :=
@@ -115,8 +115,8 @@ def SmoothChartPartialNonvanishing : Prop :=
       (Derivation ℚ (RationalFunctionField2 m) (RationalFunctionField2 m)))
     (F : MvPolynomial (Fin (m + 1)) ℤ) (hF : F.IsHomogeneous N)
     (hadj : IntermediateField.adjoin ℚ (Set.range (genericCoordinates2 m)) = ⊤)
-    (hProp : aeval (genericCoordinates2 m) F ≠ 0), HasOnlyTrivialSingularity F →
-    ∀ (b : Fin (m + 1)) (q : PrimeSpectrum ((hypersurfacePair m N shiftDerivation F hF hadj hProp).chart2 b)),
+    (hGenericNeZero : aeval (genericCoordinates2 m) F ≠ 0), HasOnlyTrivialSingularity F →
+    ∀ (b : Fin (m + 1)) (q : PrimeSpectrum ((hypersurfacePair m N shiftDerivation F hF hadj hGenericNeZero).chart2 b)),
       chartEval _ b F ∈ q.asIdeal →
         ∃ l : Fin m, chartEval _ b (pderiv (b.succAbove l) F) ∉ q.asIdeal
 
@@ -125,10 +125,10 @@ def CoordinateQuotientsAreLogForms : Prop :=
       (Derivation ℚ (RationalFunctionField2 m) (RationalFunctionField2 m)))
     (F : MvPolynomial (Fin (m + 1)) ℤ) (hF : F.IsHomogeneous N)
     (hadj : IntermediateField.adjoin ℚ (Set.range (genericCoordinates2 m)) = ⊤)
-    (hProp : aeval (genericCoordinates2 m) F ≠ 0),
+    (hGenericNeZero : aeval (genericCoordinates2 m) F ≠ 0),
     (∀ i j : Fin m, shiftDerivation j (genericCoordinates2 m i.succ) = if i = j then 1 else 0) → HasOnlyTrivialSingularity F →
       m + 1 ≤ N → ∀ i : Fin (m + 1),
-        (hypersurfacePair m N shiftDerivation F hF hadj hProp).IsLogForm2 1 0 (coordinateQuotient m (N - (m + 1)) F i)
+        (hypersurfacePair m N shiftDerivation F hF hadj hGenericNeZero).IsLogForm2 1 0 (coordinateQuotient m (N - (m + 1)) F i)
 
 def JacobianToCoordinateLogForms : Prop :=
   ChartJacobianDeterminant → LogDerivativeDeterminantFormula → SmoothChartPartialNonvanishing → CoordinateQuotientsAreLogForms
@@ -144,9 +144,9 @@ def TruncCountEqualsLogRadical : Prop :=
       (Derivation ℚ (RationalFunctionField2 m) (RationalFunctionField2 m)))
     (F : MvPolynomial (Fin (m + 1)) ℤ) (hF : F.IsHomogeneous N)
     (hadj : IntermediateField.adjoin ℚ (Set.range (genericCoordinates2 m)) = ⊤)
-    (hProp : aeval (genericCoordinates2 m) F ≠ 0) (y : Fin (m + 1) → ℤ),
+    (hGenericNeZero : aeval (genericCoordinates2 m) F ≠ 0) (y : Fin (m + 1) → ℤ),
     Finset.univ.gcd y = 1 → y 0 ≠ 0 → eval y F ≠ 0 →
-      (hypersurfacePair m N shiftDerivation F hF hadj hProp).truncCount2 (F := ℚ)
+      (hypersurfacePair m N shiftDerivation F hF hadj hGenericNeZero).truncCount2 (F := ℚ)
           (fun i => (y i : ℚ) / y 0) = Real.log (abcRadical (eval y F).natAbs)
 
 def PrimitivePowerHeightFormula : Prop :=
@@ -160,4 +160,4 @@ def SmoothFormRadicalAssembly : Prop :=
 
 def RadicalToPrimitiveUnitLocus : Prop := SmoothFormRadicalBound → PrimitiveUnitValueExceptionalLocus
 
-end ArithmeticResults.DiscriminantIdealSquareCriterion
+end ArithmeticResults.PolynomialGrowth3

@@ -31,12 +31,12 @@ theorem den [Algebra F L] [Fintype ι] (ρ : P → L) (h1 : (1 : L) ∈ range ρ
       obtain ⟨C, a⟩ := a
       obtain ⟨C', b⟩ := b
       exact ⟨C + C', (pow_add (Submodule.span F (range ρ)) C C').symm ▸ Submodule.mul_mem_mul a b⟩
-  have down2 : ∀ i, ∃ s ∈ Algebra.adjoin F (range ρ), s ≠ 0 ∧ s * w i ∈ Algebra.adjoin F (range ρ) := fun i => by
+  have hDenominators : ∀ i, ∃ s ∈ Algebra.adjoin F (range ρ), s ≠ 0 ∧ s * w i ∈ Algebra.adjoin F (range ρ) := fun i => by
     obtain ⟨r, hr, s, hs, e⟩ := mem_adjoin_iff_div.1 (hw i)
     by_cases z : s = 0
     · exact ⟨1, one_mem _, one_ne_zero, by rw [e, z, div_zero, mul_zero]; exact zero_mem _⟩
     · exact ⟨s, hs, z, by rw [e, mul_div_cancel₀ _ z]; exact hr⟩
-  choose s hs s0 hsNonzero2 using down2
+  choose s hs s0 hsNonzero2 using hDenominators
   obtain ⟨C₀, h₀⟩ := ev _ (prod_mem fun i (_ : i ∈ Finset.univ) => hs i)
   have e2 : ∀ i, ∃ C, (∏ j, s j) * w i ∈ Submodule.span F (range ρ) ^ C := fun i => ev _ (by
     rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ i), mul_assoc]
@@ -90,8 +90,8 @@ theorem exists_uniform_primitive_element [CharZero K] [Algebra K B] [FiniteDimen
   let u : Option (Option ι) → B := fun j => j.elim θ fun j => j.elim (aeval θ (minpoly K θ).derivative)⁻¹ b
   refine ⟨θ, minpoly K θ, Finset.univ.biUnion fun j => (minpoly K (u j)).coeffs, fun K' L _ _ _ β α h => ?_⟩
   have ev : ∀ (p : K[X]) (x : B), α (aeval x p) = aeval (α x) (p.map β) := fun p x => map_aeval_eq_aeval_map (RingHom.ext h) p x
-  have normExponent : ∀ x : B, (minpoly K x).Monic := fun x => minpoly.monic (Algebra.IsIntegral.isIntegral x)
-  refine ⟨fun x => ?_, (normExponent θ).map β, by rw [← ev, minpoly.aeval, map_zero], fun O => ?_⟩
+  have hMinpolyMonic : ∀ x : B, (minpoly K x).Monic := fun x => minpoly.monic (Algebra.IsIntegral.isIntegral x)
+  refine ⟨fun x => ?_, (hMinpolyMonic θ).map β, by rw [← ev, minpoly.aeval, map_zero], fun O => ?_⟩
   · have hx : x ∈ adjoin K {θ} := hθ ▸ trivial
     induction hx using IntermediateField.adjoin_induction with
     | mem x hx => exact hx ▸ mem_adjoin_simple_self _ _
@@ -105,15 +105,15 @@ theorem exists_uniform_primitive_element [CharZero K] [Algebra K B] [FiniteDimen
     by_cases z : (minpoly K (u j)).coeff n = 0
     · simp [z]
     · exact hγ ⟨_, Finset.mem_biUnion.2 ⟨j, Finset.mem_univ _, coeff_mem_coeffs z⟩⟩
-  have mem_roots_map_of_eval_eq_zero : ∀ γ, 1 ≤ γ → (∀ a : (Finset.univ.biUnion fun j => (minpoly K (u j)).coeffs : Finset K), O.valuation (algebraMap K' L (β a)) ≤ γ) →
+  have hValBound : ∀ γ, 1 ≤ γ → (∀ a : (Finset.univ.biUnion fun j => (minpoly K (u j)).coeffs : Finset K), O.valuation (algebraMap K' L (β a)) ≤ γ) →
       ∀ j, O.valuation (α (u j)) ≤ γ := fun γ h1 hγ j =>
-    valuation_le_of_monic_root O.valuation ((normExponent (u j)).map β) (by rw [← ev, minpoly.aeval, map_zero]) h1 (cf γ hγ j)
-  refine ⟨fun γ h1 hγ i => mem_roots_map_of_eval_eq_zero γ h1 hγ (some (some i)), fun hT => ?_⟩
+    valuation_le_of_monic_root O.valuation ((hMinpolyMonic (u j)).map β) (by rw [← ev, minpoly.aeval, map_zero]) h1 (cf γ hγ j)
+  refine ⟨fun γ h1 hγ i => hValBound γ h1 hγ (some (some i)), fun hT => ?_⟩
   have hT' := fun a => (O.valuation_le_one_iff _).2 (hT a)
   have c0 : ∀ n, algebraMap K' L (((minpoly K θ).map β).coeff n) ∈ O := fun n => (O.valuation_le_one_iff _).1 (cf 1 hT' none n)
-  have t0 : α θ ∈ O := (O.valuation_le_one_iff _).1 (mem_roots_map_of_eval_eq_zero 1 le_rfl hT' none)
+  have t0 : α θ ∈ O := (O.valuation_le_one_iff _).1 (hValBound 1 le_rfl hT' none)
   have d0 : aeval θ (minpoly K θ).derivative ≠ 0 := (Algebra.IsSeparable.isSeparable K θ).aeval_derivative_ne_zero (minpoly.aeval K θ)
-  have d1 : O.valuation (α (aeval θ (minpoly K θ).derivative)⁻¹) ≤ 1 := mem_roots_map_of_eval_eq_zero 1 le_rfl hT' (some none)
+  have d1 : O.valuation (α (aeval θ (minpoly K θ).derivative)⁻¹) ≤ 1 := hValBound 1 le_rfl hT' (some none)
   refine ⟨c0, le_antisymm ((O.valuation_le_one_iff _).2 ?_) ?_⟩
   · rw [aeval_eq_sum_range]
     refine sum_mem fun i _ => ?_
@@ -164,12 +164,12 @@ theorem trdeg_eq_of_adjoin_top {W : Type} [Field W] [Algebra k F] [Algebra k W] 
     forall_mem_range.2 fun i => isAlgebraic_of_mem (subset_adjoin W (range (algebraMap F K ∘ s)) ⟨i, rfl⟩)
   have a3 : ∀ c : F, IsAlgebraic (adjoin W (range (algebraMap F K ∘ s))) (RingHom.id K (algebraMap F K c)) := fun c =>
     isAlgebraic_image_of_algebraic_over_adjoin (algebraMap F K) a1 a2 (tb.isAlgebraic_field.isAlgebraic c)
-  have hMulLeftLe : ∀ y ∈ range (algebraMap W K), IsAlgebraic (adjoin W (range (algebraMap F K ∘ s))) (RingHom.id K y) :=
+  have hAlgebraic : ∀ y ∈ range (algebraMap W K), IsAlgebraic (adjoin W (range (algebraMap F K ∘ s))) (RingHom.id K y) :=
     forall_mem_range.2 fun c => isAlgebraic_of_mem (IntermediateField.algebraMap_mem _ c)
-  have al : Algebra.IsAlgebraic (adjoin W (range (algebraMap F K ∘ s))) K := ⟨fun x => isAlgebraic_image_of_algebraic_over_adjoin (RingHom.id K) a3 hMulLeftLe ((isAlgebraic_adjoin_of_eq_top top).isAlgebraic x)⟩
-  have hTranscendenceBasis : IsTranscendenceBasis W (algebraMap F K ∘ s) := hIndep73.isTranscendenceBasis_iff_isAlgebraic.2 (isAlgebraic_adjoin_iff_top.1 al)
+  have al : Algebra.IsAlgebraic (adjoin W (range (algebraMap F K ∘ s))) K := ⟨fun x => isAlgebraic_image_of_algebraic_over_adjoin (RingHom.id K) a3 hAlgebraic ((isAlgebraic_adjoin_of_eq_top top).isAlgebraic x)⟩
+  have hTransBasis : IsTranscendenceBasis W (algebraMap F K ∘ s) := hIndep73.isTranscendenceBasis_iff_isAlgebraic.2 (isAlgebraic_adjoin_iff_top.1 al)
   have e := (trdeg_add_eq k F (A := K)).trans (trdeg_add_eq k W (A := K)).symm
-  rw [← tb.cardinalMk_eq_trdeg, ← hTranscendenceBasis.cardinalMk_eq_trdeg, Cardinal.mk_fin, add_comm] at e
+  rw [← tb.cardinalMk_eq_trdeg, ← hTransBasis.cardinalMk_eq_trdeg, Cardinal.mk_fin, add_comm] at e
   exact (Cardinal.add_nat_inj n).1 e
 
 theorem exists_algHom_adjoin_top_trdeg_eq [Algebra k F] [Algebra F L] [Algebra k L] [IsScalarTower k F L] {S : Set L} {W : IntermediateField k L} {E : IntermediateField F L}

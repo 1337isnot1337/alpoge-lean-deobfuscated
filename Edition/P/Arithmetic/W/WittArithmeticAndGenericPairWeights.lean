@@ -10,7 +10,7 @@ import P.Arithmetic.W.WeightedHomogeneityOfWittOperations
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+namespace ArithmeticCore.Poly3.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace WittArithmeticWeightBounds
@@ -179,8 +179,7 @@ theorem witt_map_const_coeff_mem_weight_zero (c : WittVector p K) (j : ℕ) :
   rw [WittVector.map_coeff]
   exact C_mem_weight_at_most_zero2 _
 
-theorem X_mem_weight_at_most3 (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ weightAtMost p dep K ω
-    (ω v.1.1 * coordWeight p v) := by
+theorem X_mem_weight_at_most3 (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ weightAtMost p dep K ω (ω v.1.1 * coordWeight p v) := by
   classical
   refine mem_weightAtMost_iff.2 fun a ha => le_of_eq ?_
   rw [mem_support_iff, coeff_X] at ha
@@ -213,7 +212,7 @@ theorem witt_arithmetic_weight_bounds : WittArithmeticWeightBounds := by
     fun c j => witt_map_const_coeff_mem_weight_zero c j,
     fun l hl j hj => witt_variable_coeff_mem_weight_at_most m l hl j hj⟩
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Poly3.MonicPolynomialData
 
 end
 
@@ -222,9 +221,8 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination
-    ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Poly3
 
 namespace LowWeightTaylorRemainderBound
 
@@ -329,7 +327,7 @@ theorem ev_mem_degreeSubmodule {m : ℕ} (hCoordinateDependence : ∀ l, dep l =
 
 end degrees
 
-section Lemmas2
+section Truncation4
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (m : ℕ)
 
 abbrev AuxVar3 : Type := CoordIndex (fun _ : Fin 5 => m + 1) ⊕ Fin (m + 1)
@@ -369,7 +367,7 @@ theorem X_mem_filtration_weight {σ : Type} (w : σ → ℕ) (s : σ) : X s ∈ 
 theorem genericPair_hasWittDegreeBound {w : AuxVar3 m → ℕ} (a b : ℤ) (hab : a + b = 1)
     (hrel : ∀ (j₀ : Fin 5) (j : ℕ) (h : j < m + 1), (w (Sum.inl ⟨(j₀, j), h⟩) : ℤ) =
         a * (p : ℤ) ^ j)
-    (hKappaBound : ∀ (j : ℕ) (h : j < m + 1), (w (Sum.inr ⟨j, h⟩) : ℤ) = b * (p : ℤ) ^ j)
+    (hWeightEq19 : ∀ (j : ℕ) (h : j < m + 1), (w (Sum.inr ⟨j, h⟩) : ℤ) = b * (p : ℤ) ^ j)
     (c' : WittVector p K) (j₀ : Fin 5) (l : Fin 2) :
         WittAuxiliary.HasWittDegreeBound (weightedDegreeFiltration2 w) 1 m (genericPair p K m c' j₀ l) := by
   have hc : WittAuxiliary.HasWittDegreeBound (weightedDegreeFiltration2 (K := K) w) 0 m (WittVector.map C c') := fun j _ => by
@@ -380,13 +378,13 @@ theorem genericPair_hasWittDegreeBound {w : AuxVar3 m → ℕ} (a b : ℤ) (hab 
     exact X_mem_filtration_weight w _
   have hw : WittAuxiliary.HasWittDegreeBound (weightedDegreeFiltration2 (K := K) w) b m (genericTailWitt p K m) := fun j hj => by
     simp only [genericTailWitt, WittVector.coeff_mk, Nat.lt_succ_of_le hj, ↓reduceDIte]
-    rw [← hKappaBound j]
+    rw [← hWeightEq19 j]
     exact X_mem_filtration_weight w _
   fin_cases l
   · exact WittAuxiliary.HasWittDegreeBound.topPath
   · exact ((hc.mul hr).mul hw).of_eq2 (by rw [zero_add, hab])
 
-end Lemmas2
+end Truncation4
 
 section auxEvalHom
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {r m : ℕ}
@@ -394,19 +392,19 @@ variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {r m : ℕ}
   {w : WittVector p (CoordPolynomial K (auxVarDepth r m))} {c' : WittVector p K} {j₀ : Fin 5}
 
 theorem ev_genericPair_monomial_homogeneous {w' : AuxVar3 m → ℕ}
-    (hPush : ∀ l, WittAuxiliary.HasWittDegreeBound (weightedDegreeFiltration2 (K := K) w') 1 m (genericPair p K m c' j₀ l))
+    (hWeight34 : ∀ l, WittAuxiliary.HasWittDegreeBound (weightedDegreeFiltration2 (K := K) w') 1 m (genericPair p K m c' j₀ l))
     (I : WittMultiIndex (constantDepth 2 (m + 1))) :
     ev K (constantDepth 2 (m + 1)) (genericPair p K m c' j₀) (monomial I 1) ∈
       (weightedDegreeFiltration2 w').F (∑ v ∈ I.support, (I v : ℤ) * (1 * (p : ℤ) ^ v.1.2)) := by
   rw [ev, aeval_monomial, map_one, one_mul, Finsupp.prod]
-  exact prod_mem_filtration4 _ _ _ _ fun v _ => pow_mem_filtration4 _ (hPush v.1.1 v.1.2 (Nat.lt_succ_iff.1 v.2)) (I v)
+  exact prod_mem_filtration4 _ _ _ _ fun v _ => pow_mem_filtration4 _ (hWeight34 v.1.1 v.1.2 (Nat.lt_succ_iff.1 v.2)) (I v)
 
-theorem generic_pair_support_weight_bound {w' : AuxVar3 m → ℕ} (hPush : ∀ l,
+theorem generic_pair_support_weight_bound {w' : AuxVar3 m → ℕ} (hWeight34 : ∀ l,
     WittAuxiliary.HasWittDegreeBound (weightedDegreeFiltration2 (K := K) w') 1 m (genericPair p K m c' j₀ l))
     (I : WittMultiIndex (constantDepth 2 (m + 1))) {d : AuxVar3 m →₀ ℕ}
     (hd : d ∈ (ev K (constantDepth 2 (m + 1)) (genericPair p K m c' j₀) (monomial I 1)).support) :
     (Finsupp.weight w' d : ℝ) / (p : ℝ) ^ m = indexWeight p 1 I := by
-  have h := congrArg (Int.cast : ℤ → ℝ) (ev_genericPair_monomial_homogeneous hPush I d hd)
+  have h := congrArg (Int.cast : ℤ → ℝ) (ev_genericPair_monomial_homogeneous hWeight34 I d hd)
   push_cast at h
   rw [h, index_weight_one_eq_sum_of_constant_depth (fun _ => rfl), Finset.sum_div]
   refine Finset.sum_congr rfl fun v _ => ?_
@@ -433,7 +431,7 @@ end pairing_radical_bound
 
 end LowWeightTaylorRemainderBound
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Poly3.MonicPolynomialData
 
 end
 

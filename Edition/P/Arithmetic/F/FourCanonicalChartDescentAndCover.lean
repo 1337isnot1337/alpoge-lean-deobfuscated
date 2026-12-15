@@ -127,17 +127,17 @@ theorem exists_covering_chart_pair (hg : 2 ≤ g) (hc : 8 * (8 * g - 8) ^ 4 ≤ 
       ∀ P : Place2 X.closure2 X.L, P.ord2 (algebraMap X.K X.L (evalLinearTriple e la 0)) + X.fourCanonicalDivisor P ≤ 1 := by
   have hm (la : Fin 3 → α → Fin (c + 1)) : evalLinearTriple (fun a => algebraMap X.K X.L (e a)) la =
       fun i => algebraMap X.K X.L (evalLinearTriple e la i) := funext fun i => (algebraMap_section_triple i).symm
-  have heBound2 : Submodule.span X.closure2 (Set.range fun a => algebraMap X.K X.L (e a)) = combinedStageValue X.fourCanonicalDivisor :=
+  have hSpanEq : Submodule.span X.closure2 (Set.range fun a => algebraMap X.K X.L (e a)) = combinedStageValue X.fourCanonicalDivisor :=
     span_basis_eq_pluricanonical X.transcendental he
   have hg' : 2 * genus2 X.closure2 X.L + 1 ≤ 8 * g - 8 := by rw [X.genusEq]; omega
-  obtain ⟨la, la', G₁, groupOnePrime, h₁, h₁', hUpperEstimate, -, hcov⟩ :=
-    exists_covering_separating_charts (four_canonical_degree hg) hg' (nonzeroNatCasts_of_charZero _ c) hc heBound2
-  obtain ⟨G, hG, hGAux⟩ := exists_chart_equation h₁
-  obtain ⟨G', hG', hGPrimeSpec⟩ := exists_chart_equation h₁'
-  refine ⟨la, la', G, G', hGAux, hGPrimeSpec, fun P => ?_, fun P => ?_⟩
+  obtain ⟨la, la', G₁, hLaProp, h₁, h₁', hAux, -, hcov⟩ :=
+    exists_covering_separating_charts (four_canonical_degree hg) hg' (nonzeroNatCasts_of_charZero _ c) hc hSpanEq
+  obtain ⟨G, hG, hChartEq⟩ := exists_chart_equation h₁
+  obtain ⟨G', hG', hChartEqAlt⟩ := exists_chart_equation h₁'
+  refine ⟨la, la', G, G', hChartEq, hChartEqAlt, fun P => ?_, fun P => ?_⟩
   · simpa only [hG, hG', hm, algebraMap_chart_x, algebraMap_chart_y] using hcov P
   · rw [algebraMap_section_triple]
-    exact hUpperEstimate P
+    exact hAux P
 
 theorem IsFourCanonicalChart.exists_bounded_numerator_for_section (hg : 2 ≤ g) (h : X.IsFourCanonicalChart e la G) {s : X.K} (hs : s ∈ X.indexedComponent 4) :
     ∃ A : X.F[X][Y], A.degree < (8 * g - 8 : ℕ) ∧ TotalDegreeLE (8 * g - 8) A ∧
@@ -148,17 +148,17 @@ theorem IsFourCanonicalChart.exists_bounded_numerator_for_section (hg : 2 ≤ g)
   have hs' : algebraMap X.K X.L s ∈ combinedStageValue (((1 : ℕ) : ℤ) • X.fourCanonicalDivisor) := by
     rw [Nat.cast_one, one_smul]
     exact hs
-  obtain ⟨q, hqBound, hqt, hq⟩ :=
+  obtain ⟨q, hqMem, hqt, hq⟩ :=
     hc.importedPlaneHeightTheorem.exists_reduced_derivative_numerator hc.isDeg hc.is_separating_parameter2 ((hc.mem_iff_div_pow_mem_pole_space 1 _).1 hs')
   have hp := hc.importedPlaneHeightTheorem
   rw [natDegree_map_eq_of_injective hinj, h.natDegree_eq3 hg, Nat.add_sub_cancel_left] at hqt
   rw [← algebraMap_chart_x, ← algebraMap_chart_y] at hp hq
   rw [derivative_map, aevalAeval_base_change, pow_one, ← map_div₀, ← map_mul] at hq
-  obtain ⟨A, hA, hUpper4⟩ := hp.exists_coeffs_over_base_field (F := X.F) hqBound hq.symm
+  obtain ⟨A, hA, hAEq⟩ := hp.exists_coeffs_over_base_field (F := X.F) hqMem hq.symm
   subst hA
-  refine ⟨A, ?_, hqt.of_map_injective4 (algebraMap X.F X.closure2).injective, hUpper4.symm⟩
-  rw [degree_map_eq_of_injective hinj, natDegree_map_eq_of_injective hinj, h.natDegree_eq3 hg] at hqBound
-  exact hqBound
+  refine ⟨A, ?_, hqt.of_map_injective4 (algebraMap X.F X.closure2).injective, hAEq.symm⟩
+  rw [degree_map_eq_of_injective hinj, natDegree_map_eq_of_injective hinj, h.natDegree_eq3 hg] at hqMem
+  exact hqMem
 
 end Datum3
 

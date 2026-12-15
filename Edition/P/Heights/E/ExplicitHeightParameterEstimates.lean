@@ -11,17 +11,17 @@ namespace CanonicalHeights2.P.HeightParameterEstimates
 theorem height_parameter_bounds_of_scale_le {c κ G N d t ω Z U : ℝ} (c1 : 1 ≤ c) (hκ : 10 * c ^ 3 ≤ κ) (hGGe2 : 4 ≤ G) (hNPos4 : 1 ≤ N) (d1 : 1 ≤ d) (t0 : 0 ≤ t) (hDataZ : Z = 16 * c ^ 2 * G ^ 2 * N ^ 2 * d ^ 3)
     (hU : U = 2 * c ^ 2 * (G * ω + 1)) (h : Z * (t + 1) ≤ G * ω) : d + 2 * d ^ 3 * (U / Z) ≤ ω ∧ G * (N ^ 2 * t) ≤ ω ∧ 4 * (N ^ 2 * t) ≤ ω ∧ ω + U + c * (t + U) ≤ κ * (G * ω) ∧
       c * (c * (G * ω / κ + 1) + 1) < G * ω := by
-  have hG7 : 0 < G := by linarith
+  have hGPos : 0 < G := by linarith
   have c2 : 1 ≤ c ^ 2 := one_le_pow₀ c1
-  have finiteness_branch_of_auxiliary_results : c ^ 2 ≤ c ^ 3 := pow_le_pow_right₀ c1 (by norm_num)
+  have hCSqLeCube : c ^ 2 ≤ c ^ 3 := pow_le_pow_right₀ c1 (by norm_num)
   have cc : c ≤ c ^ 2 := le_self_pow₀ c1 two_ne_zero
   have N2 : 1 ≤ N ^ 2 := one_le_pow₀ hNPos4
   have d3 : d ≤ d ^ 3 := le_self_pow₀ d1 three_ne_zero
-  have w : 16 * c ^ 2 * G * N ^ 2 * d ^ 3 * (t + 1) ≤ ω := le_of_mul_le_mul_left (by rw [hDataZ] at h; linarith) hG7
-  have hWidthBound : 16 * 1 * G * N ^ 2 * 1 * (t + 0) ≤ ω := le_trans (by gcongr <;> linarith) w
-  have two_mul_dist_le_of_geodesics : 16 * 1 * 1 * 1 * d * (0 + 1) ≤ ω := le_trans (by gcongr; linarith) w
-  have hMul7 : 16 * c ^ 2 * 1 * 1 * 1 * (0 + 1) ≤ ω := le_trans (by gcongr <;> linarith) w
-  have hScaleLe4 : 16 * 1 * 1 * 1 * 1 * (t + 0) ≤ ω := le_trans (by gcongr <;> linarith) w
+  have w : 16 * c ^ 2 * G * N ^ 2 * d ^ 3 * (t + 1) ≤ ω := le_of_mul_le_mul_left (by rw [hDataZ] at h; linarith) hGPos
+  have hBoundG : 16 * 1 * G * N ^ 2 * 1 * (t + 0) ≤ ω := le_trans (by gcongr <;> linarith) w
+  have hBoundD : 16 * 1 * 1 * 1 * d * (0 + 1) ≤ ω := le_trans (by gcongr; linarith) w
+  have hBoundC : 16 * c ^ 2 * 1 * 1 * 1 * (0 + 1) ≤ ω := le_trans (by gcongr <;> linarith) w
+  have hBoundT : 16 * 1 * 1 * 1 * 1 * (t + 0) ≤ ω := le_trans (by gcongr <;> linarith) w
   have p : 0 ≤ N ^ 2 * t := by positivity
   have p' := mul_le_mul_of_nonneg_right hGGe2 p
   obtain ⟨V, hV⟩ : ∃ V, G * ω = V := ⟨_, rfl⟩
@@ -33,12 +33,12 @@ theorem height_parameter_bounds_of_scale_le {c κ G N d t ω Z U : ℝ} (c1 : 1 
     calc _ ≤ 2 * d ^ 3 * (4 * (c ^ 2 * V)) * 1 * 1 := by rw [mul_one, mul_one]; gcongr
       _ ≤ 2 * d ^ 3 * (4 * (c ^ 2 * V)) * G * N ^ 2 := by gcongr; linarith
       _ = _ := by rw [hDataZ, ← hV]; ring
-  have b1 := mul_le_mul_of_nonneg_right c2 hVNonneg3
-  have b2 := mul_le_mul_of_nonneg_right finiteness_branch_of_auxiliary_results hVNonneg3
-  have first_index_card_le_two_pow_T := mul_le_mul_of_nonneg_right cc hVNonneg3
-  have first_construction_cost_le_size := mul_le_mul_of_nonneg_right hκ hVNonneg3
-  have first_size_le_two_pow_T : c * (t + U) ≤ c * (V + 4 * (c ^ 2 * V)) := by gcongr; linarith
-  have hFirstBound : c ^ 2 * (V / κ) ≤ V / 2 := by
+  have hMulCSq := mul_le_mul_of_nonneg_right c2 hVNonneg3
+  have hMulW := mul_le_mul_of_nonneg_right hCSqLeCube hVNonneg3
+  have hMulCC := mul_le_mul_of_nonneg_right cc hVNonneg3
+  have hMulKappa := mul_le_mul_of_nonneg_right hκ hVNonneg3
+  have hCTLe : c * (t + U) ≤ c * (V + 4 * (c ^ 2 * V)) := by gcongr; linarith
+  have hCSqDiv : c ^ 2 * (V / κ) ≤ V / 2 := by
     rw [← mul_div_assoc, div_le_iff₀ (by linarith)]
     linarith
   rw [hV]
@@ -47,17 +47,17 @@ theorem height_parameter_bounds_of_scale_le {c κ G N d t ω Z U : ℝ} (c1 : 1 
 theorem small {Z c d t V : ℝ} {E e : ℕ} (c1 : 1 ≤ c) (hc : 7 * c ^ 2 ≤ Z) (hd : d ≤ Z) (hENe3 : E ≠ 0) (he : e ≤ E) (t0 : 0 ≤ t) (h : V ≤ Z ^ E * (t + 1))
     (l : d + 2 * c ^ 2 * (V + 1) ≤ Z ^ (E + 1) → 1 ≤ (Z ^ (E + 1)) ^ e * t) : 1 ≤ Z ^ (E + 1) ^ 2 * t ∧ V ≤ Z ^ (E + 1) ^ 2 * t := by
   have c2 : 1 ≤ c ^ 2 := one_le_pow₀ c1
-  have TraceOrthogonalAndProjectionBounds : 1 ≤ Z := by linarith
-  have a := le_self_pow₀ TraceOrthogonalAndProjectionBounds hENe3
-  have p : 1 ≤ (Z ^ (E + 1)) ^ E := one_le_pow₀ (one_le_pow₀ TraceOrthogonalAndProjectionBounds)
+  have hOneLeZ : 1 ≤ Z := by linarith
+  have a := le_self_pow₀ hOneLeZ hENe3
+  have p : 1 ≤ (Z ^ (E + 1)) ^ E := one_le_pow₀ (one_le_pow₀ hOneLeZ)
   have q : 1 ≤ (Z ^ (E + 1)) ^ E * t := (le_total 1 t).elim (one_le_mul_of_one_le_of_one_le p) fun t1 => (l (by
     have b : V + 1 ≤ 3 * Z ^ E := by nlinarith
     rw [pow_succ Z]
     nlinarith [mul_le_mul_of_nonneg_left b (zero_le_one.trans c2), mul_le_mul_of_nonneg_left hc (show 0 ≤ Z ^ E by positivity)])).trans
-      (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (one_le_pow₀ TraceOrthogonalAndProjectionBounds) he) t0)
+      (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (one_le_pow₀ hOneLeZ) he) t0)
   have r : t + 1 ≤ Z * ((Z ^ (E + 1)) ^ E * t) := by nlinarith [le_mul_of_one_le_left t0 p]
   have s : Z ^ E * (t + 1) ≤ Z ^ (E + 1) ^ 2 * t := (mul_le_mul_of_nonneg_left r (by positivity)).trans_eq (by ring)
-  exact ⟨(one_le_mul_of_one_le_of_one_le (TraceOrthogonalAndProjectionBounds.trans a) (by linarith)).trans s, h.trans s⟩
+  exact ⟨(one_le_mul_of_one_le_of_one_le (hOneLeZ.trans a) (by linarith)).trans s, h.trans s⟩
 
 theorem pow_le_tower_factorial_of_le_sq {x n : ℕ} (h : 2 ≤ x) (hn : n ≤ x ^ 2) : x ^ n ≤ (x ^ x ^ x ^ x ^ x).factorial :=
   have p : 0 < x := by omega

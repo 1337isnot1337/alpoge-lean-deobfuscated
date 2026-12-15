@@ -25,11 +25,11 @@ private theorem computable_sum_range11 {h : ℕ → ℕ} (hh : Computable h) :
       (hh.comp (Computable.fst.comp Computable.snd))).to₂
 
 private theorem computable_imported_base_bound3 {B : ℕ → ℕ} (hB : Computable B) : Computable (importedBaseBound B) := by
-  have hAdd2 : ∀ m, Computable fun k : ℕ => k + m := fun m =>
+  have hAddComputable : ∀ m, Computable fun k : ℕ => k + m := fun m =>
     Primrec.nat_add.to_comp.comp Computable.id (Computable.const m)
-  have hPowBound8 : Computable fun k : ℕ => (k + 2) ^ (k + 2) :=
-    (Primrec₂.unpaired'.1 Nat.Primrec.pow).to_comp.comp (hAdd2 2) (hAdd2 2)
-  exact Primrec.nat_add.to_comp.comp hPowBound8 ((computable_sum_range11 hB).comp (hAdd2 1))
+  have hPowComputable : Computable fun k : ℕ => (k + 2) ^ (k + 2) :=
+    (Primrec₂.unpaired'.1 Nat.Primrec.pow).to_comp.comp (hAddComputable 2) (hAddComputable 2)
+  exact Primrec.nat_add.to_comp.comp hPowComputable ((computable_sum_range11 hB).comp (hAddComputable 1))
 
 private theorem computable_iterate_jump5 (hIndexJ : ArithmeticCore.V.Vojta.GrowthAmplificationComputable) {G : ℕ → ℕ} (hG : Computable G)
     (n : ℕ) : Computable (jump2^[n] G) := by

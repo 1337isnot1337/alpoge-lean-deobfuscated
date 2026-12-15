@@ -1,0 +1,177 @@
+/- Reading edition
+Tracks degree and coefficient size of integer multivariate polynomials under products,
+differences, partial derivatives and a derivation step, and shows the
+polynomial-to-multivariable embedding intertwines derivatives.
+-/
+
+import P.Siegel.A.AlgebraicHeightBoundHypotheses
+
+set_option autoImplicit false
+
+noncomputable section
+namespace Siegel2.ValuationGaloisDescent
+open MvPolynomial Siegel2.FrobeniusProjectiveFiltration
+
+section
+variable {τ : Type} {f g : MvPolynomial τ ℤ} {D D' Y Y' : ℕ}
+def HasDyadicPermutationExpansion (f : MvPolynomial τ ℤ) (D Y : ℕ) : Prop := HasPermutationExpansion f D (2 ^ Y)
+lemma HasDyadicPermutationExpansion.mono (h : HasDyadicPermutationExpansion f D Y) (h1 : D ≤ D') (h2 : Y ≤ Y') : HasDyadicPermutationExpansion f D' Y' :=
+  HasPermutationExpansion.mono h h1 (pow_le_pow_right₀ (by norm_num) h2)
+lemma HasDyadicPermutationExpansion.mul (h : HasDyadicPermutationExpansion f D Y) (h' : HasDyadicPermutationExpansion g D' Y') : HasDyadicPermutationExpansion (f * g) (D + D') (Y + Y') := by
+  rw [HasDyadicPermutationExpansion, pow_add]; exact HasPermutationExpansion.mul h h'
+lemma HasDyadicPermutationExpansion.sub2 (h : HasDyadicPermutationExpansion f D Y) (h' : HasDyadicPermutationExpansion g D Y) : HasDyadicPermutationExpansion (f - g) D (Y + 1) := by
+  rw [HasDyadicPermutationExpansion, pow_succ, mul_two]; exact HasPermutationExpansion.sub2 h h'
+lemma HasDyadicPermutationExpansion.shiftDerivation (H : hErrorNonneg2) (h : HasDyadicPermutationExpansion f D Y) (i : τ) : HasDyadicPermutationExpansion (pderiv i f) D (D + Y) := by
+  rw [HasDyadicPermutationExpansion, pow_add]; exact (H τ f D _ i).1 h
+lemma HasDyadicPermutationExpansion.coord3 (i : τ) : HasDyadicPermutationExpansion (X i : MvPolynomial τ ℤ) 1 0 := by simpa [HasDyadicPermutationExpansion] using HasPermutationExpansion.X i
+lemma HasDyadicPermutationExpansion.exists_aux_bound_of_ack_estimates {n : ℕ} (h : n ≤ Y) : HasDyadicPermutationExpansion (C (n : ℤ) : MvPolynomial τ ℤ) 0 Y := (HasPermutationExpansion.C _).mono le_rfl (by
+  rw [Int.cast_natCast, Nat.abs_cast]
+  exact_mod_cast h.trans Nat.lt_two_pow_self.le)
+lemma HasDyadicPermutationExpansion.pow (i : τ) (k : ℕ) : HasDyadicPermutationExpansion (X i ^ k : MvPolynomial τ ℤ) k 0 := by simpa [HasDyadicPermutationExpansion] using (HasPermutationExpansion.X i).pow k
+
+def thetaChar (a b : τ) (P g : MvPolynomial τ ℤ) : MvPolynomial τ ℤ :=
+  pderiv a P * (X b * pderiv b g) - X b * pderiv b P * pderiv a g
+def HasLocalProductExpansion (a b : τ) (P : MvPolynomial τ ℤ) (m e k : ℕ) (g : MvPolynomial τ ℤ) : MvPolynomial τ ℤ :=
+  C (e : ℤ) * (pderiv a P * thetaChar a b P g - C (m : ℤ) * thetaChar a b P (pderiv a P) * g) -
+    C (k : ℤ) * (pderiv a P * pderiv a P * g)
+lemma HasDyadicPermutationExpansion.exceptionRateNNReal (H : hErrorNonneg2) (a b : τ) {P : MvPolynomial τ ℤ} {s : ℕ} (hP : HasDyadicPermutationExpansion P s s) (h : HasDyadicPermutationExpansion g D Y) :
+    HasDyadicPermutationExpansion (thetaChar a b P g) (s + 1 + D) (2 * s + D + Y + 1) :=
+  (((hP.shiftDerivation H a).mul ((HasDyadicPermutationExpansion.coord3 b).mul (h.shiftDerivation H b))).mono (by omega) (by omega)).sub2
+    ((((HasDyadicPermutationExpansion.coord3 b).mul (hP.shiftDerivation H b)).mul (h.shiftDerivation H a)).mono (by omega) (by omega))
+lemma HasDyadicPermutationExpansion.intStep (H : hErrorNonneg2) (a b : τ) {P : MvPolynomial τ ℤ} {s m e k : ℕ} (hP : HasDyadicPermutationExpansion P s s) (s1 : 1 ≤ s) (hm : m ≤ 2 * s)
+    (he : e ≤ s) (hk : k ≤ s) (h : HasDyadicPermutationExpansion g D Y) : HasDyadicPermutationExpansion (HasLocalProductExpansion a b P m e k g) (D + 3 * s) (Y + D + 11 * s) := by
+  have d := hP.shiftDerivation H a
+  have h1 : HasDyadicPermutationExpansion (pderiv a P * thetaChar a b P g - C (m : ℤ) * thetaChar a b P (pderiv a P) * g) (D + 3 * s) (7 * s + D + Y + 1 + 1) :=
+    ((d.mul (HasDyadicPermutationExpansion.exceptionRateNNReal H a b hP h)).mono (by omega) (by omega)).sub2
+      ((((HasDyadicPermutationExpansion.exists_aux_bound_of_ack_estimates hm).mul (HasDyadicPermutationExpansion.exceptionRateNNReal H a b hP d)).mul h).mono (by omega) (by omega))
+  have h2 : HasDyadicPermutationExpansion (HasLocalProductExpansion a b P m e k g) (D + 3 * s) (8 * s + D + Y + 2 + 1) :=
+    (((HasDyadicPermutationExpansion.exists_aux_bound_of_ack_estimates he).mul h1).mono (by omega) (by omega)).sub2
+      (((HasDyadicPermutationExpansion.exists_aux_bound_of_ack_estimates hk).mul ((d.mul d).mul h)).mono (by omega) (by omega))
+  exact h2.mono le_rfl (by omega)
+
+variable {L : Type} [Field L] (δ : Derivation ℤ L L) (x : τ → L) {a b : τ}
+lemma chain_of_normal (hab : a ≠ b) (hb : δ (x b) = x b) (h0 : ∀ i, i ≠ a → i ≠ b → δ (x i) = 0) (g : MvPolynomial τ ℤ) :
+    δ (aeval x g) = aeval x (pderiv a g) * δ (x a) + x b * aeval x (pderiv b g) := by
+  classical
+  induction g using MvPolynomial.induction_on with
+  | C n => rw [algHom_C, Derivation.map_algebraMap, pderiv_C, pderiv_C]; simp
+  | add p q hp hq => simp only [map_add, hp, hq]; ring
+  | mul_X p i hp =>
+    simp only [map_mul, aeval_X, Derivation.leibniz, smul_eq_mul, map_add, hp]
+    by_cases h1 : i = a
+    · subst h1
+      rw [pderiv_X_self, pderiv_X_of_ne hab, map_one, map_zero]; ring
+    · by_cases h2 : i = b
+      · subst h2
+        rw [pderiv_X_self, pderiv_X_of_ne h1, map_one, map_zero, hb]; ring
+      · rw [pderiv_X_of_ne h1, pderiv_X_of_ne h2, map_zero, h0 i h1 h2]; ring
+lemma exists_power_series_correction (hab : a ≠ b) (hb : δ (x b) = x b) (h0 : ∀ i, i ≠ a → i ≠ b → δ (x i) = 0) {P : MvPolynomial τ ℤ}
+    (hP : aeval x P = 0) (m e k : ℕ) {y : L} (hy : aeval x (pderiv a P) ^ m * y = aeval x g) :
+    aeval x (pderiv a P) ^ (m + 2) * (e * δ y - k * y) = aeval x (HasLocalProductExpansion a b P m e k g) := by
+  have c := chain_of_normal δ x hab hb h0
+  have c0 := c P
+  rw [hP, map_zero] at c0
+  have exceptionRateNNReal : ∀ g, aeval x (thetaChar a b P g) = aeval x (pderiv a P) * δ (aeval x g) := fun g => by
+    simp only [thetaChar, map_sub, map_mul, aeval_X, c g]
+    linear_combination (aeval x (pderiv a g)) * c0
+  simp only [HasLocalProductExpansion, map_sub, map_mul, exceptionRateNNReal, algHom_C, map_natCast]
+  generalize aeval x (pderiv a P) = d at hy ⊢
+  have hDerivPow : d * δ (d ^ m) = m * d ^ m * δ d := by
+    clear hy
+    induction m with
+    | zero => simp
+    | succ m ih => rw [pow_succ, Derivation.leibniz, smul_eq_mul, smul_eq_mul]; push_cast; linear_combination d * ih
+  rw [← hy, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
+  linear_combination (-(e : L) * d * y) * hDerivPow
+end
+
+def toOptionMvPolynomial {σ : Type} : Polynomial (MvPolynomial σ ℤ) →+* MvPolynomial (Option σ) ℤ :=
+  Polynomial.eval₂RingHom (rename some : MvPolynomial σ ℤ →ₐ[ℤ] _).toRingHom (X none)
+lemma toMvOption_monomial {σ : Type} (n : ℕ) (f : MvPolynomial σ ℤ) : toOptionMvPolynomial (Polynomial.monomial n f) = rename some f * X none ^ n := by
+  simp [toOptionMvPolynomial]
+lemma pderiv_none_comm_derivative {σ : Type} (p : Polynomial (MvPolynomial σ ℤ)) : pderiv none (toOptionMvPolynomial p) = toOptionMvPolynomial (Polynomial.derivative p) := by
+  classical
+  have z : ∀ f : MvPolynomial σ ℤ, pderiv none (rename some f) = 0 := fun f => by
+    induction f using MvPolynomial.induction_on with
+    | C n => rw [rename_C, pderiv_C]
+    | add p q hp hq => rw [map_add, map_add, hp, hq, add_zero]
+    | mul_X p i hp =>
+      rw [map_mul, rename_X, Derivation.leibniz, hp, pderiv_X_of_ne (by simp), smul_zero, smul_zero, add_zero]
+  induction p using Polynomial.induction_on' with
+  | add p q hp hq => simp only [map_add, hp, hq]
+  | monomial n f =>
+    rw [Polynomial.derivative_monomial, toMvOption_monomial, toMvOption_monomial, Derivation.leibniz, z, Derivation.leibniz_pow, pderiv_X_self]
+    simp only [smul_eq_mul, nsmul_eq_mul, map_mul, map_natCast]; ring
+lemma aeval_option_elim_eq_eval_map2 {σ L : Type} [Field L] (T : σ → L) (u : L) (p : Polynomial (MvPolynomial σ ℤ)) :
+    aeval (fun o : Option σ => o.elim u T) (toOptionMvPolynomial p) = (p.map (intPolyEval T)).eval u := by
+  induction p using Polynomial.induction_on' with
+  | add p q hp hq => simp only [map_add, hp, hq, Polynomial.map_add, Polynomial.eval_add]
+  | monomial n f =>
+    rw [toMvOption_monomial, Polynomial.map_monomial, Polynomial.eval_monomial, map_mul, map_pow, aeval_X, aeval_rename]; rfl
+
+theorem integral_bound_of_theta_dependence (H : hErrorNonneg2) (hFinal7 : MinpolyLiftBound) : DerivationDiscriminantBound := by
+  refine ⟨18, fun σ L _ _ _ _ T hT δ i₀ h1 h0 u X q Λ hXSpec hu hd hq hΛ hp => ?_⟩
+  obtain ⟨p, -, pd, pm, pc⟩ := hFinal7 σ L T hT u hu.1
+  obtain ⟨s, hs⟩ : ∃ s, s = X ^ 4 := ⟨_, rfl⟩
+  have s0 : 4 * (X * X) ≤ s := by
+    rw [hs, show X ^ 4 = X * X * (X * X) by ring]
+    exact Nat.mul_le_mul_right _ (Nat.mul_le_mul hXSpec hXSpec)
+  have x0 : 2 * X ≤ X * X := Nat.mul_le_mul_right _ hXSpec
+  have hP : HasDyadicPermutationExpansion (toOptionMvPolynomial p) s s := by
+    rw [p.as_sum_range, map_sum]
+    refine (HasPermutationExpansion.sum2 _ (D := s) (B := 2 ^ (X * X + X)) fun k hk => ?_).mono le_rfl ?_
+    · have hkLt := Finset.mem_range.1 hk
+      have c : HasDyadicPermutationExpansion (rename some (p.coeff k)) (X * X) (X * X + X) := fun t ρ r1 r2 => by
+        rw [aeval_rename]
+        refine (pc X _ (one_le_pow₀ (by norm_num)) hu k).mono (Nat.mul_le_mul_right _ (by omega)) ?_ _ ρ r1
+          fun i => r2 _
+        rw [← pow_succ', ← pow_mul]
+        exact pow_le_pow_right₀ (by norm_num) ((Nat.mul_le_mul_left _ hd).trans (le_of_eq (by ring)))
+      rw [toMvOption_monomial]
+      exact (c.mul (HasDyadicPermutationExpansion.pow none k)).mono (by omega) le_rfl
+    · have : ((Finset.range (p.natDegree + 1)).card : ℝ) ≤ 2 ^ X := by
+        rw [Finset.card_range]
+        exact_mod_cast (by omega : p.natDegree + 1 ≤ X + 1).trans Nat.lt_two_pow_self
+      refine (mul_le_mul_of_nonneg_right this (by positivity)).trans ?_
+      rw [← pow_add]; exact pow_le_pow_right₀ (by norm_num) (by omega)
+  let x : Option σ → L := fun o => o.elim u T
+  have e0 : aeval x (toOptionMvPolynomial p) = 0 := by rw [aeval_option_elim_eq_eval_map2, pm, Polynomial.eval_map, ← Polynomial.aeval_def, minpoly.aeval]
+  have e1 : aeval x (pderiv none (toOptionMvPolynomial p)) = biquadratic_eval_difference_bounds T u := by
+    rw [pderiv_none_comm_derivative, aeval_option_elim_eq_eval_map2, ← Polynomial.derivative_map, pm, Polynomial.derivative_map, Polynomial.eval_map,
+      ← Polynomial.aeval_def, biquadratic_eval_difference_bounds]
+  have key : ∃ g, HasDyadicPermutationExpansion g ((Λ.card + 1) * (3 * s)) ((Λ.card + 1) * (17 * (s * s))) ∧
+      biquadratic_eval_difference_bounds T u ^ (2 * Λ.card) * productOperator δ Λ (aeval x q) = aeval x g := by
+    have hSLeSq : s ≤ s * s := Nat.le_mul_self s
+    induction Λ using Finset.induction_on with
+    | empty => exact ⟨q, HasDyadicPermutationExpansion.mono hq (by simp; omega) (by simp; omega), by simp [productOperator]⟩
+    | insert a Λ ha ih =>
+      rw [Finset.card_insert_of_notMem ha] at hΛ ⊢
+      obtain ⟨g, g1, g2⟩ := ih (by omega) fun p h => hp p (Finset.mem_insert_of_mem h)
+      obtain ⟨a1, a2⟩ := hp a (Finset.mem_insert_self _ _)
+      have b : (Λ.card + 1) * (3 * s) ≤ 3 * (s * s) :=
+        (Nat.mul_le_mul_right _ (by omega : Λ.card + 1 ≤ s)).trans (le_of_eq (by ring))
+      refine ⟨_, (HasDyadicPermutationExpansion.intStep H none (some i₀) hP (m := 2 * Λ.card) (e := a.1) (k := a.2) (by omega) (by omega) (by omega)
+        (by omega) g1).mono (le_of_eq (by ring)) (by rw [add_mul (Λ.card + 1) 1, one_mul]; omega), ?_⟩
+      rw [← exists_power_series_correction δ x (a := none) (b := some i₀) (y := productOperator δ Λ (aeval x q)) (by simp) h1 (fun i n1 hIdx => by
+        obtain _ | i := i
+        · exact (n1 rfl).elim
+        · exact h0 i fun c => hIdx (congrArg some c)) e0 _ _ _ (by rw [e1]; exact g2), e1]
+      congr 1
+      rw [productOperator, Finset.prod_insert ha, map_mul, Module.End.mul_apply]
+      simp [productOperator]
+  obtain ⟨g, g1, g2⟩ := key
+  rw [g2]
+  have c1 : Λ.card + 1 ≤ s := by omega
+  have t : X ^ 18 = X ^ 6 * (s * (s * s)) := by rw [hs]; ring
+  have hScaledCubeLe : 64 * (s * (s * s)) ≤ X ^ 18 := t ▸ Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hXSpec 6)
+  have hXBound : X * ((Λ.card + 1) * (3 * s)) ≤ 3 * (s * (s * s)) :=
+    (Nat.mul_le_mul (by omega : X ≤ s) (Nat.mul_le_mul_right _ c1)).trans (le_of_eq (by ring))
+  have hCardBound : (Λ.card + 1) * (17 * (s * s)) ≤ 17 * (s * (s * s)) :=
+    (Nat.mul_le_mul_right _ c1).trans (le_of_eq (by ring))
+  refine (diagonalEqualizer.comp (T := T) (x := x) (E := X) (W := 2 ^ X) g1 (one_le_pow₀ (by norm_num)) fun o => ?_).mono (by omega) ?_
+  · obtain _ | i := o
+    · exact hu
+    · exact (diagonalEqualizer.coord3 i).mono (by omega) (one_le_pow₀ (by norm_num))
+  · rw [← pow_mul, ← pow_add]; exact pow_le_pow_right₀ (by norm_num) (by omega)
+
+end Siegel2.ValuationGaloisDescent

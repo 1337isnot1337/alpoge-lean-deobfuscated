@@ -25,10 +25,10 @@ theorem laurent_bound_of_absolute_values : FormsBoundImpliesVector := by
   have hf : {v : FinitePlace F | v ((η (i v.1)).coeff 0) ≠ 1}.Finite :=
     (Set.finite_iUnion fun j : {j // (η j).coeff 0 ≠ 0} => FinitePlace.hasFiniteMulSupport j.2).subset
       fun v hWitness => Set.mem_iUnion.2 ⟨⟨_, ne _⟩, hWitness⟩
-  have size2 : ∀ {f : FinitePlace F → ℝ}, {v | f v ≠ 1}.Finite → (fun v => Real.log (f v)).HasFiniteSupport :=
+  have hLogFinSupp : ∀ {f : FinitePlace F → ℝ}, {v | f v ≠ 1}.Finite → (fun v => Real.log (f v)).HasFiniteSupport :=
     fun hf => hf.subset fun v hWitness e => hWitness (by simp [e])
-  have pairing2 : ∀ (v : InfinitePlace F) {x : F}, x ≠ 0 → 0 < v x := fun v _ => v.1.pos
-  have hSumMul2 : ∀ (v : FinitePlace F) {x : F}, x ≠ 0 → 0 < v x := fun v _ => v.1.pos
+  have hInfPos : ∀ (v : InfinitePlace F) {x : F}, x ≠ 0 → 0 < v x := fun v _ => v.1.pos
+  have hFinPos : ∀ (v : FinitePlace F) {x : F}, x ≠ 0 → 0 < v x := fun v _ => v.1.pos
   refine le_of_eq_of_le ?_ (H (fun v => (a v : F) • η (i v.1)) (fun v => (b v : F) • η (i v.1))
     (fun v => ⟨smul _ _, by simp [ne], fun σ e => e ▸ hm _ σ⟩) (fun v => ⟨smul _ _, by simp [ne], hi _ v⟩)
     ((hf.union hb).subset fun v hWitness => by by_contra e; simp_all))
@@ -36,12 +36,12 @@ theorem laurent_bound_of_absolute_values : FormsBoundImpliesVector := by
   have e₂ : ∀ v : FinitePlace F, ⨆ i, v ((η i).coeff 0) = v ((η (i v.1)).coeff 0) := fun v => sup v.1
   rw [Height.logHeight_eq_log_mulHeight, mulHeight_eq (Function.ne_iff.2 ⟨i₀, h₀⟩)]
   simp only [e₁, e₂, HahnSeries.coeff_smul, smul_eq_mul, map_mul]
-  rw [Real.log_mul (Finset.prod_pos fun v _ => pow_pos (pairing2 v (ne _)) _).ne'
-    (finprod_induction (0 < ·) one_pos (fun _ _ => mul_pos) fun v => hSumMul2 v (ne _)).ne',
-    Real.log_prod fun v _ => (pow_pos (pairing2 v (ne _)) _).ne', Real.log_finprod fun v => hSumMul2 v (ne _)]
-  simp only [fun v => Real.log_mul (pairing2 v (a v).ne_zero).ne' (pairing2 v (ne v.1)).ne',
-    fun v => Real.log_mul (hSumMul2 v (b v).ne_zero).ne' (hSumMul2 v (ne v.1)).ne', Real.log_pow, mul_add, Finset.sum_add_distrib]
-  rw [finsum_add_distrib (size2 hb) (size2 hf)]
+  rw [Real.log_mul (Finset.prod_pos fun v _ => pow_pos (hInfPos v (ne _)) _).ne'
+    (finprod_induction (0 < ·) one_pos (fun _ _ => mul_pos) fun v => hFinPos v (ne _)).ne',
+    Real.log_prod fun v _ => (pow_pos (hInfPos v (ne _)) _).ne', Real.log_finprod fun v => hFinPos v (ne _)]
+  simp only [fun v => Real.log_mul (hInfPos v (a v).ne_zero).ne' (hInfPos v (ne v.1)).ne',
+    fun v => Real.log_mul (hFinPos v (b v).ne_zero).ne' (hFinPos v (ne v.1)).ne', Real.log_pow, mul_add, Finset.sum_add_distrib]
+  rw [finsum_add_distrib (hLogFinSupp hb) (hLogFinSupp hf)]
   ring
 
 end ArithmeticCore.MilnorWood2.Field

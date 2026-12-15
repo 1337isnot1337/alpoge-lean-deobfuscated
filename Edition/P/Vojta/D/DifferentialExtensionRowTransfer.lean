@@ -61,22 +61,22 @@ theorem div_mem_and_val_div_of_val_ne_zero (hl : InvMemOfValNeZero z) {x y : K} 
 
 theorem zpow_mem_and_val_zpow_of_val_ne_zero (hl : InvMemOfValNeZero z) {x : K} (hx : x ∈ z.A) (h : z.val x ≠ 0) (k : ℤ) :
     x ^ k ∈ z.A ∧ z.val (x ^ k) = z.val x ^ k := by
-  have hPowBound8 : ∀ n : ℕ, x ^ n ∈ z.A ∧ z.val (x ^ n) = z.val x ^ n := by
+  have hPowMem : ∀ n : ℕ, x ^ n ∈ z.A ∧ z.val (x ^ n) = z.val x ^ n := by
     intro n
     induction n with
     | zero => exact ⟨by simp, by simpa using val_one2 z⟩
     | succ n ih => exact ⟨by simpa [pow_succ] using mul_mem ih.1 hx,
           by rw [pow_succ, mem_and_val_mul z ih.1 hx, ih.2, pow_succ]⟩
   rcases Int.eq_nat_or_neg k with ⟨n, rfl | rfl⟩
-  · simpa using hPowBound8 n
-  · have hn : z.val (x ^ n) ≠ 0 := by rw [(hPowBound8 n).2]; exact pow_ne_zero n h
-    obtain ⟨hi, hWitness⟩ := inv_mem_and_val_inv_of_val_ne_zero z hl (hPowBound8 n).1 hn
-    rw [_root_.zpow_neg, zpow_natCast, _root_.zpow_neg, zpow_natCast, ← (hPowBound8 n).2]
+  · simpa using hPowMem n
+  · have hn : z.val (x ^ n) ≠ 0 := by rw [(hPowMem n).2]; exact pow_ne_zero n h
+    obtain ⟨hi, hWitness⟩ := inv_mem_and_val_inv_of_val_ne_zero z hl (hPowMem n).1 hn
+    rw [_root_.zpow_neg, zpow_natCast, _root_.zpow_neg, zpow_natCast, ← (hPowMem n).2]
     exact ⟨hi, hWitness⟩
 
 end Values
 
-section TranscendenceBasisAlgSize
+section GrowthSection2
 variable {G : ℕ → ℕ}
 
 theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ} (h : AlgOfSize2 g y x)
@@ -115,9 +115,9 @@ theorem alg_of_size_coord_derivation (sz : Size2.BoxEstimates G) (hG : Good G) {
   have hcard : card (Fin X.m ⊕ Fin X.s) ≤ g := by
     have := hX.card_le
     omega
-  have hgLe := (hG.lowerTail g).le
-  refine (sz.2.2.2.2.2.2.2.1 (independentParameterField X hX.indep) (G g) (X.D a) x ⟨hcard.trans hgLe, hcard.trans hgLe, fun i => ?_⟩
-    (alg_of_size_mono2 hx hgLe))
+  have hGLe := (hG.lowerTail g).le
+  refine (sz.2.2.2.2.2.2.2.1 (independentParameterField X hX.indep) (G g) (X.D a) x ⟨hcard.trans hGLe, hcard.trans hGLe, fun i => ?_⟩
+    (alg_of_size_mono2 hx hGLe))
   rcases i with k | t
   · have hc : X.c (X.j k) ∈ X.κ := by
       rw [hX.base]
@@ -176,7 +176,7 @@ theorem alg_of_size_div_zpow (sz : Size2.BoxEstimates G) {X : GaussianRayAgreeme
       exact he
   exact (sz.2.1 (independentParameterField X hX.indep) g (Fin 2)).1 ![f, y] _ (Fin.forall_fin_two.2 ⟨hf, hy⟩) hq
 
-end TranscendenceBasisAlgSize
+end GrowthSection2
 
 section JetIndex
 
@@ -251,29 +251,29 @@ theorem row_transfer_of_two_stage_lift : RationalRowTransformReduction := by
   classical
   have hG : Good G := hA.1.1
   have hH : Good H := hA.2.2.1
-  have hIndexJ : 0 ≤ J := by
+  have hJNonneg : 0 ≤ J := by
     obtain ⟨g', -, hs, -⟩ := hD.2.2
     exact (Nat.cast_nonneg _).trans hs.1
-  have hXG : X.StronglyAdmissible G (G g) J := mono G G' X g (G g) 1 J hG (hG.lowerTail g).le le_rfl
+  have hAdmissible : X.StronglyAdmissible G (G g) J := mono G G' X g (G g) 1 J hG (hG.lowerTail g).le le_rfl
         (fun b _ => iterate_le_two_stage_lift hA (by norm_num) b) hD
-  have hXFourth : X.StronglyAdmissible G (G^[4] g) J :=
+  have hAdmissibleIter : X.StronglyAdmissible G (G^[4] g) J :=
     mono G G' X g (G^[4] g) 4 J hG (hG.le_growth_iterate 4 g) le_rfl (fun b _ => iterate_le_two_stage_lift hA (by norm_num) b) hD
-  have hRG := (values X (G g) J).1 hXG
-  have hVal2 := (values X g J).2 ⟨hD.1, hD.2.1, hRG.2.2.1, hRG.2.2.2⟩
-  have hAX : ∀ x, AlgOfSize2 (G^[4] g) X.y x → x ∈ X.z.A := ((values X (G^[4] g) J).1 hXFourth).2.2.2
-  have hAtomCount2 : ∀ f ∈ Φ, AlgOfSize2 g X.y f := hΦ.2
-  have hMemX3 : ∀ f ∈ Φ, f ∈ X.z.A := fun f hf => hAX f (alg_of_size_mono2 (hAtomCount2 f hf) (hG.le_growth_iterate 4 g))
-  have hLogDerivMem6 : ∀ f ∈ Φ, ∀ a, X.D a f / f ∈ X.z.A := fun f hf a => hAX _ (alg_of_size_log_derivative sz hG hD.1 a (hAtomCount2 f hf))
-  have hNonzero : ∀ f : Φ, X.z.val f ≠ 0 := fun f => (hVal2 f (hAtomCount2 f f.2)).1 (h0 f f.2)
-  have hHeight : ∑ f : Φ, ht (X.z.val f) ≤ g * G g * J := by
-    calc ∑ f : Φ, ht (X.z.val f) ≤ ∑ _f : Φ, (G g * J : ℝ) := Finset.sum_le_sum fun f _ => (hVal2 f (hAtomCount2 f f.2)).2.1
+  have hValues := (values X (G g) J).1 hAdmissible
+  have hValuesG := (values X g J).2 ⟨hD.1, hD.2.1, hValues.2.2.1, hValues.2.2.2⟩
+  have hMemA : ∀ x, AlgOfSize2 (G^[4] g) X.y x → x ∈ X.z.A := ((values X (G^[4] g) J).1 hAdmissibleIter).2.2.2
+  have hBounded : ∀ f ∈ Φ, AlgOfSize2 g X.y f := hΦ.2
+  have hMemA2 : ∀ f ∈ Φ, f ∈ X.z.A := fun f hf => hMemA f (alg_of_size_mono2 (hBounded f hf) (hG.le_growth_iterate 4 g))
+  have hLogDerivMem6 : ∀ f ∈ Φ, ∀ a, X.D a f / f ∈ X.z.A := fun f hf a => hMemA _ (alg_of_size_log_derivative sz hG hD.1 a (hBounded f hf))
+  have hValNeZero : ∀ f : Φ, X.z.val f ≠ 0 := fun f => (hValuesG f (hBounded f f.2)).1 (h0 f f.2)
+  have hHeightSum : ∑ f : Φ, ht (X.z.val f) ≤ g * G g * J := by
+    calc ∑ f : Φ, ht (X.z.val f) ≤ ∑ _f : Φ, (G g * J : ℝ) := Finset.sum_le_sum fun f _ => (hValuesG f (hBounded f f.2)).2.1
       _ = Φ.card * (G g * J) := by simp
       _ ≤ g * (G g * J) :=
-        mul_le_mul_of_nonneg_right (by exact_mod_cast hΦ.1) (mul_nonneg (Nat.cast_nonneg _) hIndexJ)
+        mul_le_mul_of_nonneg_right (by exact_mod_cast hΦ.1) (mul_nonneg (Nat.cast_nonneg _) hJNonneg)
       _ = g * G g * J := by ring
   obtain ⟨u, B, hu, hB⟩ := exists_padic_normalizer_and_bad_primes (4 * g * (g + 1) * G g + 1) fun f : Φ => X.z.val f
-  obtain ⟨hLogLower, hBAux14, hGood⟩ := hB hNonzero
-  have hTwoLe : 2 * (g + 1) * mass2 B ≤ J := by
+  obtain ⟨hBMem, hBAux14, hGood⟩ := hB hValNeZero
+  have hMassLe : 2 * (g + 1) * mass2 B ≤ J := by
     have hm0 : 0 ≤ mass2 B := Finset.sum_nonneg fun q _ => Real.log_natCast_nonneg _
     have h1 : ((4 * g * (g + 1) * G g + 1 : ℕ) : ℝ) * mass2 B ≤ 2 * (g * G g * J) := hBAux14.trans (by linarith)
     push_cast at h1
@@ -282,8 +282,8 @@ theorem row_transfer_of_two_stage_lift : RationalRowTransformReduction := by
       push_cast
       nlinarith [mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ 2 * (g + 1))]
     exact le_of_mul_le_mul_left h2 (by positivity)
-  have hRBound3 := quadratic_mul_growth_add_two_le_iterate hA g
-  have hHAux8 : X.StronglyAdmissible H (H^[7] g) J :=
+  have hLift := quadratic_mul_growth_add_two_le_iterate hA g
+  have hAdmissibleH : X.StronglyAdmissible H (H^[7] g) J :=
     mono H G' X g (H^[7] g) 7 J hH (hH.le_growth_iterate 7 g) le_rfl (fun b _ => Lift.le hA.2.2 le_rfl (by norm_num)) hD
   have hut : ht ((u : ℕ) : ℚ) ≤ (H^[7] g : ℕ) * J := by
     rw [rat_ht_nat_cast_eq_log hu]
@@ -291,27 +291,27 @@ theorem row_transfer_of_two_stage_lift : RationalRowTransformReduction := by
     have h4 : 4 * g * (g + 1) * G g ≤ H^[7] g := by omega
     have h3 : ((2 * g * G g : ℕ) : ℝ) ≤ (H^[7] g : ℕ) := by exact_mod_cast h2.trans h4
     push_cast at h3
-    nlinarith [mul_le_mul_of_nonneg_right h3 hIndexJ]
-  obtain ⟨X', ε, g₂, ⟨a₀, hva, -⟩, hg12, -, hD'⟩ :=
-    adj X (H^[7] g) J Unit (fun _ => ((u : ℕ) : ℚ)) (by rw [Fintype.card_unit]; omega) (fun _ => hut) hHAux8
-  have hgLeNext : g ≤ g₂ := (hH.le_growth_iterate 7 g).trans hg12
+    nlinarith [mul_le_mul_of_nonneg_right h3 hJNonneg]
+  obtain ⟨X', ε, g₂, ⟨a₀, hva, -⟩, hStep, -, hD'⟩ :=
+    adj X (H^[7] g) J Unit (fun _ => ((u : ℕ) : ℚ)) (by rw [Fintype.card_unit]; omega) (fun _ => hut) hAdmissibleH
+  have hGLeG2 : g ≤ g₂ := (hH.le_growth_iterate 7 g).trans hStep
   have hX' : X'.Size2 g₂ := hD'.1
   have hWSize2 : AlgOfSize2 g₂ X'.y (X'.w (a₀ ())) := hX'.size.2.1 _
   have hyv : X'.z.val (X'.w (a₀ ())) = u := hva ()
   have hu0 : ((u : ℕ) : ℚ) ≠ 0 := by exact_mod_cast hu.ne'
   have hy0 : X'.w (a₀ ()) ≠ 0 := fun h => by rw [h, val_zero2] at hyv; exact hu0 hyv.symm
-  have hImageSize : ∀ f ∈ Φ, AlgOfSize2 g₂ X'.y (ε.j f) := fun f hf => alg_of_size_mono2 (ε.size g f (hAtomCount2 f hf)) hgLeNext
+  have hImageSize : ∀ f ∈ Φ, AlgOfSize2 g₂ X'.y (ε.j f) := fun f hf => alg_of_size_mono2 (ε.size g f (hBounded f hf)) hGLeG2
   set y := X'.w (a₀ ()) with hy
   set R := 4 * g * (g + 1) * G g + 1 with hR
   set S : Finset X'.K := insert (1 + y)
     ((Finset.univ ×ˢ Finset.Icc (-(R : ℤ)) R).image fun p : Φ × ℤ => ε.j p.1 / y ^ p.2) with hS
-  have hFewOpt : IsAdmissible8 (G^[6] g₂) X'.y S := by
+  have hGood2 : IsAdmissible8 (G^[6] g₂) X'.y S := by
     refine ⟨?_, fun x hx => ?_⟩
     · have hc : (Finset.univ ×ˢ Finset.Icc (-(R : ℤ)) R : Finset (Φ × ℤ)).card = Φ.card * (R + R + 1) := by
         rw [Finset.card_product, Finset.card_univ, Fintype.card_coe, Int.card_Icc]
         congr 1
         omega
-      have hCount2 := one_add_mul_double_succ_le_growth_iterate hG (hΦ.1.trans hgLeNext) (by omega : R ≤ g₂)
+      have hLevel := one_add_mul_double_succ_le_growth_iterate hG (hΦ.1.trans hGLeG2) (by omega : R ≤ g₂)
       calc S.card ≤ _ + 1 := Finset.card_insert_le _ _
         _ ≤ Φ.card * (R + R + 1) + 1 := by rw [← hc]; exact Nat.add_le_add_right Finset.card_image_le 1
         _ ≤ G^[4] g₂ := by omega
@@ -327,54 +327,54 @@ theorem row_transfer_of_two_stage_lift : RationalRowTransformReduction := by
       ((hG.thousand_le_iterate g₂).trans (hG.iterate_growth_le_tower (by norm_num) le_rfl))
     have a1 := hG.val_prod_le_add h4 (hG.up (i := 6) (j := 7) le_rfl (by norm_num))
     exact hG.val_add_le a1 (le_trans (by norm_num) (hG.add_le_iterate 8 g₂))
-  have hSpecAux : X'.StronglyAdmissible G (4 * G^[6] g₂ + 2) J := mono G G₁ X' g₂ _ 9 J hG
+  have hAdmissible2 : X'.StronglyAdmissible G (4 * G^[6] g₂ + 2) J := mono G G₁ X' g₂ _ 9 J hG
     ((hG.le_growth_iterate 6 g₂).trans (by omega)) hg₃ (fun b _ => (hG.iterate_growth_le_tower (by norm_num) le_rfl).trans (hA.1.2 b)) hD'
-  obtain ⟨Φ', hComp2, hsub⟩ := level X' (G^[6] g₂) S (size_mono24 hX' (hG.le_growth_iterate 6 g₂)) hFewOpt
-  obtain ⟨e', hOneLeE4, hLatticeNorm⟩ := free X' (E ∪ B) Φ' _ J trivial hSpecAux hComp2
-  have hA' : ∀ x, AlgOfSize2 (4 * G^[6] g₂ + 2) X'.y x → x ∈ X'.z.A := ((values X' _ J).1 hSpecAux).2.2.2
+  obtain ⟨Φ', hPhiCard, hsub⟩ := level X' (G^[6] g₂) S (size_mono24 hX' (hG.le_growth_iterate 6 g₂)) hGood2
+  obtain ⟨e', hOneLeE4, hFree⟩ := free X' (E ∪ B) Φ' _ J trivial hAdmissible2 hPhiCard
+  have hA' : ∀ x, AlgOfSize2 (4 * G^[6] g₂ + 2) X'.y x → x ∈ X'.z.A := ((values X' _ J).1 hAdmissible2).2.2.2
   have hle : ∀ x, AlgOfSize2 (G^[6] g₂) X'.y x → x ∈ X'.z.A := fun x hx => hA' x (alg_of_size_mono2 hx (by omega))
   have hyA : y ∈ X'.z.A := hle y (alg_of_size_mono2 hWSize2 (hG.le_growth_iterate 6 g₂))
-  have hValMem2 : ∀ f ∈ Φ, ε.j f ∈ X'.z.A ∧ X'.z.val (ε.j f) = X.z.val f := fun f hf => ε.val f (hMemX3 f hf)
-  have hOneAdd : 1 + y ∈ X'.z.A := add_mem (one_mem _) hyA
-  have hMulInv7 : X'.z.val (1 + y) = 1 + u := by rw [mem_and_val_add _ (one_mem _) hyA, val_one2, hyv]
+  have hTransfer : ∀ f ∈ Φ, ε.j f ∈ X'.z.A ∧ X'.z.val (ε.j f) = X.z.val f := fun f hf => ε.val f (hMemA2 f hf)
+  have hOneAddMem : 1 + y ∈ X'.z.A := add_mem (one_mem _) hyA
+  have hOneAddVal : X'.z.val (1 + y) = 1 + u := by rw [mem_and_val_add _ (one_mem _) hyA, val_one2, hyv]
   have hy1 : 1 + y ≠ 0 := fun h => by
-    rw [h, val_zero2] at hMulInv7
+    rw [h, val_zero2] at hOneAddVal
     have : (0 : ℚ) < 1 + u := by positivity
-    exact this.ne hMulInv7
-  have hq := div_mem_and_val_div_of_val_ne_zero _ X'.isLocal hOneAdd hyA (by rw [hyv]; exact hu0)
-  rw [hMulInv7, hyv] at hq
-  have hLogA : ∀ b, X'.D b (1 + y) / (1 + y) ∈ X'.z.A := fun b =>
+    exact this.ne hOneAddVal
+  have hq := div_mem_and_val_div_of_val_ne_zero _ X'.isLocal hOneAddMem hyA (by rw [hyv]; exact hu0)
+  rw [hOneAddVal, hyv] at hq
+  have hLogDerivMem : ∀ b, X'.D b (1 + y) / (1 + y) ∈ X'.z.A := fun b =>
     hle _ (alg_of_size_log_derivative sz hG (size_mono24 hX' ((hG.lowerTail g₂).le.trans (hG.lowerTail (G g₂)).le)) b (alg_of_size_one_add sz hG hX' hWSize2))
   have hImageLogDerivMem : ∀ f ∈ Φ, ∀ b, X'.D b (ε.j f) / ε.j f ∈ X'.z.A := fun f hf b =>
     hle _ (alg_of_size_mono2 (alg_of_size_log_derivative sz hG hX' b (hImageSize f hf)) (hG.iterate_growth_le_tower (by norm_num) le_rfl))
-  have hDivEq2 : ∀ f ∈ Φ, ∀ k : ℤ, X'.z.val (ε.j f / y ^ k) = X.z.val f / u ^ k := fun f hf k => by
-    obtain ⟨hpAux2, hvAux6⟩ := zpow_mem_and_val_zpow_of_val_ne_zero _ X'.isLocal hyA (by rw [hyv]; exact hu0) k
-    rw [(div_mem_and_val_div_of_val_ne_zero _ X'.isLocal (hValMem2 f hf).1 hpAux2 (by rw [hvAux6, hyv]; exact zpow_ne_zero _ hu0)).2, hvAux6, hyv, (hValMem2 f hf).2]
+  have hValDiv : ∀ f ∈ Φ, ∀ k : ℤ, X'.z.val (ε.j f / y ^ k) = X.z.val f / u ^ k := fun f hf k => by
+    obtain ⟨hPowMem2, hPowVal⟩ := zpow_mem_and_val_zpow_of_val_ne_zero _ X'.isLocal hyA (by rw [hyv]; exact hu0) k
+    rw [(div_mem_and_val_div_of_val_ne_zero _ X'.isLocal (hTransfer f hf).1 hPowMem2 (by rw [hPowVal, hyv]; exact zpow_ne_zero _ hu0)).2, hPowVal, hyv, (hTransfer f hf).2]
   have hsplit : ∀ f ∈ Φ, ∀ k : ℤ, X'.row X'.D (ε.j f / y ^ k) =
       X'.row X'.D (ε.j f) - ((k : ℚ) * ((1 + u) / u)) • X'.row X'.D (1 + y) := fun f hf k => by
     funext b
-    have hImageNe3 : ε.j f ≠ 0 := (map_ne_zero ε.j).2 (h0 f hf)
-    have hm := mul_mem hq.1 (hLogA b)
+    have hJNeZero : ε.j f ≠ 0 := (map_ne_zero ε.j).2 (h0 f hf)
+    have hm := mul_mem hq.1 (hLogDerivMem b)
     simp only [GaussianRayAgreement.row, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    rw [log_deriv_div_zpow _ hImageNe3 hy0, log_deriv_eq_mul_log_deriv_one_add _ hy0 hy1, val_sub13 _ (hImageLogDerivMem f hf b)
-      (mul_mem (intCast_mem _ k) hm), mem_and_val_mul _ (intCast_mem _ k) hm, val_int_cast3, mem_and_val_mul _ hq.1 (hLogA b), hq.2]
+    rw [log_deriv_div_zpow _ hJNeZero hy0, log_deriv_eq_mul_log_deriv_one_add _ hy0 hy1, val_sub13 _ (hImageLogDerivMem f hf b)
+      (mul_mem (intCast_mem _ k) hm), mem_and_val_mul _ (intCast_mem _ k) hm, val_int_cast3, mem_and_val_mul _ hq.1 (hLogDerivMem b), hq.2]
     ring
-  obtain ⟨e, σ, he, hRest⟩ := exists_invertible_row_transform_restriction ε.e e' hOneLeE4
+  obtain ⟨e, σ, he, hPerm⟩ := exists_invertible_row_transform_restriction ε.e e' hOneLeE4
   have hm : ∀ f ∈ Φ, ∀ a, (e *ᵥ X.row X.D f) a = (e' *ᵥ X'.row X'.D (ε.j f)) (σ a) := fun f hf a => by
     rw [row_map_of_differential_extension ext ε f (hLogDerivMem6 f hf)]
-    exact hRest _ a
-  have hjS : ∀ f ∈ Φ, ε.j f ∈ Φ' := fun f hf => hsub _ (Finset.mem_insert_of_mem (Finset.mem_image.2
+    exact hPerm _ a
+  have hPhiMem : ∀ f ∈ Φ, ε.j f ∈ Φ' := fun f hf => hsub _ (Finset.mem_insert_of_mem (Finset.mem_image.2
     ⟨(⟨f, hf⟩, 0), by simp, by simp⟩)) ((map_ne_zero ε.j).2 (h0 f hf))
   have hΛ : mass2 (E ∪ B) + J / ((4 * G^[6] g₂ + 2 : ℕ) + 1) ≤ mass2 E + J / (g + 1) := by
-    have hTowerMono : mass2 (E ∪ B) ≤ mass2 E + mass2 B := by
+    have hMassUnion : mass2 (E ∪ B) ≤ mass2 E + mass2 B := by
       have h := Finset.sum_union_inter (s₁ := E) (s₂ := B) (f := fun q : Nat.Primes => Real.log (q : ℕ))
-      have hAtZero : 0 ≤ ∑ q ∈ E ∩ B, Real.log (q : ℕ) := Finset.sum_nonneg fun q _ => Real.log_natCast_nonneg _
+      have hLogNonneg : 0 ≤ ∑ q ∈ E ∩ B, Real.log (q : ℕ) := Finset.sum_nonneg fun q _ => Real.log_natCast_nonneg _
       simp only [mass2]
       linarith
-    have hgIterate : g ≤ G^[6] g₂ := hgLeNext.trans (hG.le_growth_iterate 6 g₂)
-    have hgIterateReal : (g : ℝ) ≤ G^[6] g₂ := by exact_mod_cast hgIterate
+    have hGLeIter : g ≤ G^[6] g₂ := hGLeG2.trans (hG.le_growth_iterate 6 g₂)
+    have hgIterateReal : (g : ℝ) ≤ G^[6] g₂ := by exact_mod_cast hGLeIter
     have hd : J / ((4 * G^[6] g₂ + 2 : ℕ) + 1) ≤ J / (2 * (g + 1)) :=
-      div_le_div_of_nonneg_left hIndexJ (by positivity) (by push_cast; linarith)
+      div_le_div_of_nonneg_left hJNonneg (by positivity) (by push_cast; linarith)
     have hb : mass2 B ≤ J / (2 * (g + 1)) := by rw [le_div_iff₀ (by positivity)]; linarith
     have hh : J / (2 * (g + 1)) + J / (2 * (g + 1)) = J / (g + 1) := by field_simp; ring
     linarith
@@ -382,31 +382,31 @@ theorem row_transfer_of_two_stage_lift : RationalRowTransformReduction := by
     (m₁ := fun a => (e' *ᵥ X'.row X'.D (1 + y)) (σ a)) (fun f a => ?_) (fun q hq f a => ?_)
     (fun q f k hk hunit a => ?_) (fun q hq a => ?_) hGood⟩
   · rw [hm f f.2 a]
-    have h := hLatticeNorm none (ε.j f) (hjS f f.2) (fun q h => by cases h) (σ a)
+    have h := hFree none (ε.j f) (hPhiMem f f.2) (fun q h => by cases h) (σ a)
     simp only [placeNorm, bound, Option.elim] at h
     exact h.trans (Real.exp_le_exp.2 hΛ)
   · rw [hm f f.2 a]
-    have h := hLatticeNorm (some q) (ε.j f) (hjS f f.2) (fun q' h h' => by
+    have h := hFree (some q) (ε.j f) (hPhiMem f f.2) (fun q' h h' => by
       obtain rfl := Option.some.inj h
       exact absurd (Finset.mem_union.2 hq) h') (σ a)
     simp only [placeNorm, bound, Option.elim] at h
     exact_mod_cast h
-  · have hkMem : k ∈ Finset.Icc (-(R : ℤ)) R := Finset.mem_Icc.2 (abs_le.1 hk)
+  · have hKMem : k ∈ Finset.Icc (-(R : ℤ)) R := Finset.mem_Icc.2 (abs_le.1 hk)
     have hmem : ε.j f / y ^ k ∈ Φ' := hsub _ (Finset.mem_insert_of_mem (Finset.mem_image.2
-      ⟨(f, k), Finset.mem_product.2 ⟨Finset.mem_univ _, hkMem⟩, rfl⟩))
+      ⟨(f, k), Finset.mem_product.2 ⟨Finset.mem_univ _, hKMem⟩, rfl⟩))
       (div_ne_zero ((map_ne_zero ε.j).2 (h0 f f.2)) (zpow_ne_zero _ hy0))
-    have h := hLatticeNorm (some q) _ hmem (fun q' h _ => by
+    have h := hFree (some q) _ hmem (fun q' h _ => by
       obtain rfl := Option.some.inj h
       simp only [placeNorm, Option.elim]
-      rw [hDivEq2 f f.2 k, hunit, Rat.cast_one]) (σ a)
+      rw [hValDiv f f.2 k, hunit, Rat.cast_one]) (σ a)
     rw [hsplit f f.2 k, Matrix.mulVec_sub, Matrix.mulVec_smul] at h
     simp only [placeNorm, bound, Option.elim, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, mul_assoc] at h
     rw [hm f f.2 a]
     exact_mod_cast h
-  · have h := hLatticeNorm (some q) _ (hsub _ (Finset.mem_insert_self _ _) hy1) (fun q' h _ => by
+  · have h := hFree (some q) _ (hsub _ (Finset.mem_insert_self _ _) hy1) (fun q' h _ => by
       obtain rfl := Option.some.inj h
       simp only [placeNorm, Option.elim]
-      rw [hMulInv7, hq, Rat.cast_one]) (σ a)
+      rw [hOneAddVal, hq, Rat.cast_one]) (σ a)
     simp only [placeNorm, bound, Option.elim] at h
     exact_mod_cast h
 

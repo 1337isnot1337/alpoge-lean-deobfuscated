@@ -140,12 +140,12 @@ theorem log_deriv_quotient_add_nat [CharZero K] (D : Derivation ℚ K K) (c : �
 theorem tangent_vector_eq_of_pderiv_eq_zero (S : System) {x : S.σ ⊕ S.ν → F} {v : S.σ → S.σ ⊕ S.ν → F} (hx : S.satisfiesStageHypotheses x v) (s : S.σ)
     (w : S.σ ⊕ S.ν → F) (h1 : ∀ t, w (.inl t) = if s = t then 1 else 0)
     (h2 : ∀ i, ∑ l, w l * aeval x (pderiv l (S.ρ i)) = 0) : w = v s := by
-  obtain ⟨-, hDetAux4, hv1, hVSpec3⟩ := hx
+  obtain ⟨-, hW, hv1, hSpec⟩ := hx
   set δ : S.ν → F := fun j => w (.inr j) - v s (.inr j) with hδ
   have hmul : (Matrix.of fun i j => aeval x (pderiv (.inr j) (S.ρ i))).mulVec δ = 0 := by
     funext i
     have e1 := h2 i
-    have e2 := hVSpec3 s i
+    have e2 := hSpec s i
     rw [Fintype.sum_sum_type] at e1 e2
     simp only [h1] at e1
     simp only [hv1] at e2
@@ -154,7 +154,7 @@ theorem tangent_vector_eq_of_pderiv_eq_zero (S : System) {x : S.σ ⊕ S.ν → 
       w (.inr j) * aeval x (pderiv (.inr j) (S.ρ i)) - v s (.inr j) * aeval x (pderiv (.inr j) (S.ρ i))),
       Finset.sum_sub_distrib]
     linear_combination e1 - e2
-  have h0 := Matrix.eq_zero_of_mulVec_eq_zero hDetAux4 hmul
+  have h0 := Matrix.eq_zero_of_mulVec_eq_zero hW hmul
   funext l
   cases l with
   | inl t => rw [h1, hv1]
@@ -168,9 +168,9 @@ end Frames2
 open Frames2
 
 theorem frame_bound_from_log_jacobian_holds : frameBoundFromLogJacobian := by
-  intro hPartition4 S lead M ε hε
+  intro hInd S lead M ε hε
   classical
-  obtain ⟨G₀, hG₀⟩ := hPartition4 M.P
+  obtain ⟨G₀, hG₀⟩ := hInd M.P
     {k : S.Frame // (∀ i, coordinateTuple M k i ≠ 0) ∧ M.P.logJacobian2 (coordinateTuple M k) ≠ 0} (fun k => coordinateTuple M k.1)
     (fun k => k.2.1) (fun k => k.2.2) ε hε
   refine ⟨G₀ ∪ Finset.univ.image (fun l => (M.X l)⁻¹) ∪
@@ -187,7 +187,7 @@ theorem frame_bound_from_log_jacobian_holds : frameBoundFromLogJacobian := by
       (fun p : Fin M.P.n × (S.σ ⊕ S.ν) => M.P.shiftDerivation p.1 (M.X p.2)) (Finset.mem_univ (j, l)))))
   have hUinv : ∀ k i, (coordinateTuple M k i)⁻¹ ∈ z.A := fun k i => hG _ (Finset.mem_union_right _
     (Finset.mem_image_of_mem (fun p : S.Frame × Fin M.P.n => (coordinateTuple M p.1 p.2)⁻¹) (Finset.mem_univ (k, i))))
-  have hDerivative : ∀ j l, HasComplexValue z (M.P.shiftDerivation j (M.X l)) (v (M.free j).1 l) := by
+  have hDeriv : ∀ j l, HasComplexValue z (M.P.shiftDerivation j (M.X l)) (v (M.free j).1 l) := by
     intro j
     have hw : (fun l => z.φ ⟨_, hPMem j l⟩) = v (M.free j).1 := by
       refine tangent_vector_eq_of_pderiv_eq_zero S hx _ _ (fun t => ?_) (fun i => ?_)
@@ -212,8 +212,8 @@ theorem frame_bound_from_log_jacobian_holds : frameBoundFromLogJacobian := by
   have hLeadSpec : ∀ k, HasComplexValue z (M.P.logJacobian2 (coordinateTuple M k)) (S.frameLogJacobian lead x v k) := by
     intro k
     have h := HasComplexValue.det (z := z) (M := Matrix.of fun i j => M.P.shiftDerivation j (coordinateTuple M k i) / coordinateTuple M k i)
-      fun i j => log_deriv_quotient_add_nat (M.P.shiftDerivation j) (k.2.2 (M.free i) : ℕ) (hXSpec _) (hXSpec _) (hinv _) (hDerivative j _)
-        (hDerivative j _) (hUinv k i)
+      fun i j => log_deriv_quotient_add_nat (M.P.shiftDerivation j) (k.2.2 (M.free i) : ℕ) (hXSpec _) (hXSpec _) (hinv _) (hDeriv j _)
+        (hDeriv j _) (hUinv k i)
     refine h.congr_value ?_
     rw [System.frameLogJacobian, ← Matrix.det_submatrix_equiv_self M.free, ← Matrix.det_transpose]
     rfl

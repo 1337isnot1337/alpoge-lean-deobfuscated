@@ -164,7 +164,7 @@ private theorem exists_witt_solution_of_simple_roots (hRoot : henselLiftStatemen
       (Polynomial.derivative (specializedCoordPoly 𝒟 ξ v)).eval (y v) ≠ 0) :
     ∃ x : CoordinateFamily p ι K, IsCommonZero2 (Set.range 𝒟.rel) x ∧
       ∀ v : CoordIndex (fun _ : ι => 2), v.1.1 ∈ 𝒟.T ∨ v.1.2 = 0 → (x v.1.1).coeff v.1.2 = y v := by
-  have hyEq5 (v : CoordIndex (fun _ : ι => 2)) (hWitness : ¬(v.1.1 ∉ 𝒟.T ∧ v.1.2 = 0)) : y v = ξ v := by
+  have hYEq (v : CoordIndex (fun _ : ι => 2)) (hWitness : ¬(v.1.1 ∉ 𝒟.T ∧ v.1.2 = 0)) : y v = ξ v := by
     have h := (hy v).1
     rwa [specializedCoordPoly_of_frozen 𝒟 ξ hWitness, Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C,
       sub_eq_zero] at h
@@ -172,14 +172,14 @@ private theorem exists_witt_solution_of_simple_roots (hRoot : henselLiftStatemen
     (aeval fun t : 𝒟.T => wittFamilyOfTwoCoords y t.1).toRingHom
   have hφ : WittVector.constantCoeff.comp φ = parameterEval 𝒟 ξ := by
     refine ringHom_ext (fun n => by simp) fun t => ?_
-    have h := hyEq5 (zeroCoord2 t.1) fun h => h.1 t.2
+    have h := hYEq (zeroCoord2 t.1) fun h => h.1 t.2
     simp only [RingHom.comp_apply, φ, parameterEval, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
       aeval_X]
     exact h
   have hcoeff (q : Polynomial (MvPolynomial 𝒟.T ℤ)) (a : K) :
       (q.map φ).eval₂ WittVector.constantCoeff a = (q.map (parameterEval 𝒟 ξ)).eval a := by
     rw [Polynomial.eval₂_map, hφ, Polynomial.eval_map]
-  have hRoot5 (l : {l // l ∉ 𝒟.T}) :
+  have hLift (l : {l // l ∉ 𝒟.T}) :
       ∃ Y : WittVector p K, ((𝒟.ν l).map φ).eval Y = 0 ∧ Y.coeff 0 = y (zeroCoord2 l.1) := by
     have hWitness := hy (zeroCoord2 l.1)
     rw [specializedCoordPoly_zeroCoord] at hWitness
@@ -193,7 +193,7 @@ private theorem exists_witt_solution_of_simple_roots (hRoot : henselLiftStatemen
       exact hWitness.1
     · rw [Polynomial.derivative_map, hcoeff, ← Polynomial.derivative_map]
       exact hWitness.2
-  choose Y hY hYNonneg using hRoot5
+  choose Y hY hYNonneg using hLift
   let x : CoordinateFamily p ι K := fun l => if h : l ∈ 𝒟.T then wittFamilyOfTwoCoords y l else Y ⟨l, h⟩
   refine ⟨x, ?_, ?_⟩
   · rintro _ ⟨l, rfl⟩
@@ -235,18 +235,18 @@ private theorem bounded_mono173 {σ : Type} {P : MvPolynomial σ ℤ} {g g' : �
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right two_pos h)⟩
 
 private theorem presentation_bounds_mono2 [Fintype ι] [DecidableEq ι] {𝒟 : AlgebraicPresentation ι} {g g' : ℕ} (h : g ≤ g')
-    (hNormalize : 𝒟.Bounds19 g) : 𝒟.Bounds19 g' where
-  card_le := hNormalize.card_le.trans h
-  bounded l := ⟨(hNormalize.bounded l).1.trans h, fun k => bounded_mono173 h ((hNormalize.bounded l).2 k)⟩
-  pos := hNormalize.pos
-  normalization2 := bounded_mono173 h hNormalize.normalization2
-  normalizedBound := hNormalize.normalizedBound
-  normalizedSpec := hNormalize.normalizedSpec
+    (hSized4 : 𝒟.Bounds19 g) : 𝒟.Bounds19 g' where
+  card_le := hSized4.card_le.trans h
+  bounded l := ⟨(hSized4.bounded l).1.trans h, fun k => bounded_mono173 h ((hSized4.bounded l).2 k)⟩
+  pos := hSized4.pos
+  normalization2 := bounded_mono173 h hSized4.normalization2
+  normalizedBound := hSized4.normalizedBound
+  normalizedSpec := hSized4.normalizedSpec
 
 private theorem composite_growth_bounds_le_lift {G G' : ℕ → ℕ} (h : Lift G G') (g : ℕ) :
     G (3 * g + G g) + 2 * G g + (3 * g + G g) * G g + 3 * g +
       (2 * g + (3 * g + G g) * g + g * g) ≤ G' g ∧ 1 + (3 * g + G g) + 3 + g ≤ G' g := by
-  obtain ⟨⟨hmono, hPowLe⟩, CanMatch⟩ := h
+  obtain ⟨⟨hmono, hPowLe⟩, hGrowthRest⟩ := h
   have hsq (b : ℕ) : (b + 2) ^ 2 ≤ G b :=
     (Nat.pow_le_pow_right (by omega) (by omega)).trans (hPowLe b)
   have hle (b : ℕ) : b ≤ G b := by nlinarith [hsq b]
@@ -254,11 +254,11 @@ private theorem composite_growth_bounds_le_lift {G G' : ℕ → ℕ} (h : Lift G
   have h4 : 3 * g + G g ≤ G (G g) := by nlinarith [hsq (G g)]
   have hc : G (3 * g + G g) ≤ G (G (G g)) := hmono h4
   have hac : G g ≤ G (G (G g)) := (hle _).trans (hmono (hle _))
-  have hcFour : (G (G (G g)) + 2) ^ 4 ≤ G (G (G (G g))) :=
+  have hFourthLe : (G (G (G g)) + 2) ^ 4 ≤ G (G (G (G g))) :=
     (Nat.pow_le_pow_right (by omega) (by nlinarith [hle (G (G g))])).trans (hPowLe _)
-  have hIterate2 : G^[4] g ≤ G^[99] g :=
+  have hIterLe : G^[4] g ≤ G^[99] g :=
     Function.monotone_iterate_of_id_le (fun b => hle b) (by norm_num) g
-  have hfin : G (G (G (G g))) ≤ G' g := hIterate2.trans (CanMatch g)
+  have hfin : G (G (G (G g))) ≤ G' g := hIterLe.trans (hGrowthRest g)
   have h₁ : (3 * g + G g) * G g ≤ 2 * (G (G (G g)) * G (G (G g))) := by
     rw [← mul_assoc]; exact Nat.mul_le_mul (by omega) hac
   have h₂ : (3 * g + G g) * g ≤ 2 * (G (G (G g)) * G (G (G g))) := by
@@ -269,12 +269,12 @@ private theorem composite_growth_bounds_le_lift {G G' : ℕ → ℕ} (h : Lift G
   constructor <;> omega
 
 private theorem lead_coeff_zero_mul_remainder_eq_zero (hComp : wittEvalProperties) (hRoot : henselLiftStatement)
-    (hFiniteDegreeSteps : nullstellensatzSimpleRoots) (hLatticeCoordBound : reducedRemainderZero) [Fintype ι] [DecidableEq ι] {𝒟 : AlgebraicPresentation ι}
-    [IsAlgClosed K] [CharP K p] (hpos : ∀ l, 0 < (𝒟.ν l).natDegree) (hJac : 𝒟.derivativeProduct ∣ 𝒟.E)
+    (hFiniteDegreeSteps : nullstellensatzSimpleRoots) (hVanishing21 : reducedRemainderZero) [Fintype ι] [DecidableEq ι] {𝒟 : AlgebraicPresentation ι}
+    [IsAlgClosed K] [CharP K p] (hpos : ∀ l, 0 < (𝒟.ν l).natDegree) (hDvd42 : 𝒟.derivativeProduct ∣ 𝒟.E)
     {A' r c : JetCoeffIndex K 2 ι}
     {N : Submodule K (JetCoeffIndex K 2 ι)}
-    (hBase4 : ∀ l ∉ 𝒟.T, A'.degreeOf ⟨(l, 1), Nat.one_lt_two⟩ = 0)
-    (hEvalZero : ∀ x : CoordinateFamily p ι K, isNondegenerateWittPoint (Set.range 𝒟.rel) 𝒟.E x → ev K _ x A' = 0)
+    (hDegreeZero2 : ∀ l ∉ 𝒟.T, A'.degreeOf ⟨(l, 1), Nat.one_lt_two⟩ = 0)
+    (hVanishes2 : ∀ x : CoordinateFamily p ι K, isNondegenerateWittPoint (Set.range 𝒟.rel) 𝒟.E x → ev K _ x A' = 0)
     (hIndexWeightEq : ∀ l : {l // l ∉ 𝒟.T}, r.degreeOf ⟨(l.1, 0), Nat.two_pos⟩ < (𝒟.ν l).natDegree)
     (hr : c * (wittEvalZeroPow p K 𝒟.E ^ 3 * A') - r ∈
       Submodule.span K (Set.range fun l => (wittEvalPoly p K (𝒟.rel l)).coeff 0) * N) :
@@ -284,15 +284,15 @@ private theorem lead_coeff_zero_mul_remainder_eq_zero (hComp : wittEvalPropertie
   by_cases hξ : eval ξ ((wittEvalPoly p K 𝒟.lead).coeff 0) = 0
   · rw [hξ, zero_mul]
   have hlead (l : {l // l ∉ 𝒟.T}) : parameterEval 𝒟 ξ (𝒟.ν l).leadingCoeff ≠ 0 := by
-    have hXi : aeval (R := K) ξ ((wittEvalPoly p K 𝒟.lead).coeff 0) ≠ 0 := hξ
-    rw [map_coeff_zero_eq_aeval, AlgebraicPresentation.lead, map_prod] at hXi
-    have h' := Finset.prod_ne_zero_iff.1 hXi l (Finset.mem_univ _)
+    have hLeadNe : aeval (R := K) ξ ((wittEvalPoly p K 𝒟.lead).coeff 0) ≠ 0 := hξ
+    rw [map_coeff_zero_eq_aeval, AlgebraicPresentation.lead, map_prod] at hLeadNe
+    have h' := Finset.prod_ne_zero_iff.1 hLeadNe l (Finset.mem_univ _)
     rw [aeval_rename] at h'
     convert h' using 2
     simp only [parameterEval, aeval_X]
     rfl
   set I := specializedCoordIdeal 𝒟 ξ
-  have hNonzero (v : CoordIndex (fun _ : ι => 2)) : specializedCoordPoly 𝒟 ξ v ≠ 0 := by
+  have hSpecNe (v : CoordIndex (fun _ : ι => 2)) : specializedCoordPoly 𝒟 ξ v ≠ 0 := by
     by_cases hWitness : v.1.1 ∉ 𝒟.T ∧ v.1.2 = 0
     · obtain ⟨l, rfl⟩ : ∃ l : {l // l ∉ 𝒟.T}, v = zeroCoord2 l.1 :=
         ⟨⟨v.1.1, hWitness.1⟩, Subtype.ext (Prod.ext rfl hWitness.2)⟩
@@ -301,7 +301,7 @@ private theorem lead_coeff_zero_mul_remainder_eq_zero (hComp : wittEvalPropertie
       exact hpos l
     · rw [specializedCoordPoly_of_frozen 𝒟 ξ hWitness]
       exact Polynomial.X_sub_C_ne_zero _
-  have hVanish27 (y : CoordIndex (fun _ : ι => 2) → K)
+  have hRoots (y : CoordIndex (fun _ : ι => 2) → K)
       (hy : ∀ v, (specializedCoordPoly 𝒟 ξ v).eval (y v) = 0 ∧
         (Polynomial.derivative (specializedCoordPoly 𝒟 ξ v)).eval (y v) ≠ 0) :
       eval y (wittEvalZeroPow p K 𝒟.E * A') = 0 := by
@@ -323,29 +323,29 @@ private theorem lead_coeff_zero_mul_remainder_eq_zero (hComp : wittEvalPropertie
       obtain ⟨⟨l, j⟩, hj⟩ := v
       obtain rfl : j = 1 := by simp only at hcon hj; omega
       have h₁ := monomial_le_degreeOf ⟨(l, 1), hj⟩ (mem_support_iff.2 hm)
-      have h₂ := hBase4 l hcon.1
+      have h₂ := hDegreeZero2 l hcon.1
       have h₃ := Finsupp.mem_support_iff.1 hWitness
       omega
     rw [map_mul, hE, hA]
-    by_cases hENonneg : (aeval x 𝒟.E).coeff 0 = 0
-    · rw [hENonneg, zero_pow (Fact.out : p.Prime).ne_zero, zero_mul]
-    · rw [hEvalZero x ⟨hx0, hENonneg⟩, mul_zero]
-  have hSR := hFiniteDegreeSteps K _ (specializedCoordPoly 𝒟 ξ) (wittEvalZeroPow p K 𝒟.E * A') hNonzero hVanish27
-  have hIndexJ : Ideal.Quotient.mk I ((wittEvalPoly p K 𝒟.derivativeProduct).coeff 0) ^ 2 *
+    by_cases hEZero5 : (aeval x 𝒟.E).coeff 0 = 0
+    · rw [hEZero5, zero_pow (Fact.out : p.Prime).ne_zero, zero_mul]
+    · rw [hVanishes2 x ⟨hx0, hEZero5⟩, mul_zero]
+  have hSR := hFiniteDegreeSteps K _ (specializedCoordPoly 𝒟 ξ) (wittEvalZeroPow p K 𝒟.E * A') hSpecNe hRoots
+  have hQuotMul : Ideal.Quotient.mk I ((wittEvalPoly p K 𝒟.derivativeProduct).coeff 0) ^ 2 *
       Ideal.Quotient.mk I (wittEvalZeroPow p K 𝒟.E * A') = 0 := by
     rw [← quotient_mk_freezeVariables, freeze_jacobian_eq_prod_derivatives, ← map_pow, ← map_mul, Ideal.Quotient.eq_zero_iff_mem]
     exact hSR
-  obtain ⟨d, hd⟩ := hJac
+  obtain ⟨d, hd⟩ := hDvd42
   obtain ⟨k, hk⟩ : ∃ k, p = k + 1 :=
     ⟨p - 1, (Nat.sub_add_cancel (Fact.out : p.Prime).one_lt.le).symm⟩
   have hB : wittEvalZeroPow p K 𝒟.E ^ 3 * A' ∈ I := by
     set a := (wittEvalPoly p K 𝒟.derivativeProduct).coeff 0
     set b := (wittEvalPoly p K d).coeff 0
-    have hFrob : wittEvalZeroPow p K 𝒟.E = (a * b) ^ (k + 1) := by
+    have hFrobEq2 : wittEvalZeroPow p K 𝒟.E = (a * b) ^ (k + 1) := by
       rw [wittEvalZeroPow, hd, witt_eval_mul_coeff_zero, ← hk]
     have h : ((a * b) ^ (k + 1)) ^ 3 * A' =
         a ^ 2 * ((a * b) ^ (k + 1) * A') * (a ^ (2 * k) * b ^ (2 * (k + 1))) := by ring
-    rw [← Ideal.Quotient.eq_zero_iff_mem, hFrob, h, map_mul, map_mul, map_pow, ← hFrob, hIndexJ, zero_mul]
+    rw [← Ideal.Quotient.eq_zero_iff_mem, hFrobEq2, h, map_mul, map_mul, map_pow, ← hFrobEq2, hQuotMul, zero_mul]
   have hrel (l : {l // l ∉ 𝒟.T}) : (wittEvalPoly p K (𝒟.rel l)).coeff 0 ∈ I := by
     rw [← Ideal.Quotient.eq_zero_iff_mem, ← quotient_mk_freezeVariables, Ideal.Quotient.eq_zero_iff_mem]
     have h := freeze_coeff_zero_specialized_eval (p := p) 𝒟 ξ (𝒟.ν l) l
@@ -353,19 +353,19 @@ private theorem lead_coeff_zero_mul_remainder_eq_zero (hComp : wittEvalPropertie
     change partialSpecialization3 𝒟 ξ ((wittEvalPoly p K (evalNested _ _ (𝒟.ν l))).coeff 0) ∈ I
     rw [h]
     exact Ideal.subset_span ⟨_, rfl⟩
-  have hSpan : Submodule.span K (Set.range fun l => (wittEvalPoly p K (𝒟.rel l)).coeff 0) * N ≤
+  have hSpanMul : Submodule.span K (Set.range fun l => (wittEvalPoly p K (𝒟.rel l)).coeff 0) * N ≤
       I.restrictScalars K := by
     refine Submodule.mul_le.2 fun m hm n _ => I.mul_mem_right n ?_
     refine (Submodule.span_le (p := I.restrictScalars K)).2 ?_ hm
     rintro _ ⟨l, rfl⟩
     exact hrel l
-  have hrMem3 : r ∈ I := by
-    have h := I.sub_mem (I.mul_mem_left c hB) (hSpan hr)
+  have hrMem : r ∈ I := by
+    have h := I.sub_mem (I.mul_mem_left c hB) (hSpanMul hr)
     rwa [sub_sub_cancel] at h
   have hfr : partialSpecialization3 𝒟 ξ r ∈ I := by
     rw [← Ideal.Quotient.eq_zero_iff_mem, quotient_mk_freezeVariables, Ideal.Quotient.eq_zero_iff_mem]
-    exact hrMem3
-  have hReductionBound (v : CoordIndex (fun _ : ι => 2)) :
+    exact hrMem
+  have hDegLt (v : CoordIndex (fun _ : ι => 2)) :
       (partialSpecialization3 𝒟 ξ r).degreeOf v < (specializedCoordPoly 𝒟 ξ v).natDegree := by
     have hle := degreeOf_aeval_le_mul (fun u => if u.1.1 ∉ 𝒟.T ∧ u.1.2 = 0 then X u else C (ξ u)) v
       (if v.1.1 ∉ 𝒟.T ∧ v.1.2 = 0 then 1 else 0) ?_ r
@@ -387,49 +387,49 @@ private theorem lead_coeff_zero_mul_remainder_eq_zero (hComp : wittEvalPropertie
         · simp [huv, Ne.symm huv]
       · rw [ite_eq_right hu, degreeOf_C]
         exact Nat.zero_le _
-  have hZeroTerm := hLatticeCoordBound K _ (specializedCoordPoly 𝒟 ξ) (partialSpecialization3 𝒟 ξ r) hfr hReductionBound
-  rw [← eval_partial_specialization2 𝒟 ξ r, hZeroTerm, map_zero, mul_zero]
+  have hBound := hVanishing21 K _ (specializedCoordPoly 𝒟 ξ) (partialSpecialization3 𝒟 ξ r) hfr hDegLt
+  rw [← eval_partial_specialization2 𝒟 ξ r, hBound, map_zero, mul_zero]
 
 theorem normal_form_reduction_of_root_lifting : WittNullstellensatzOfReductions := by
-  intro hComp hRoot hFiniteDegreeSteps hLatticeCoordBound G G' hLift2 hPeriod5 hAux10 hInitialColumn ι _ _ 𝒟 g hg
-  obtain ⟨hsize, hExp⟩ := composite_growth_bounds_le_lift hLift2 g
+  intro hComp hRoot hFiniteDegreeSteps hVanishing21 G G' hLift3 hPeriod hAux2 hInitialColumn ι _ _ 𝒟 g hg
+  obtain ⟨hsize, hLiftSpec⟩ := composite_growth_bounds_le_lift hLift3 g
   set g₁ := 3 * g + G g with hg₁
-  refine ⟨1 + g₁ + 3 + g, hExp, fun p _ K _ _ _ A hA hEvalZero => ?_⟩
+  refine ⟨1 + g₁ + 3 + g, hLiftSpec, fun p _ K _ _ _ A hA hVanishes2 => ?_⟩
   have hp := (Fact.out : p.Prime)
-  by_cases hENonneg : 𝒟.E = 0
-  · have h : wittEvalZeroPow p K 𝒟.E = 0 := by simp [hENonneg, wittEvalZeroPow, wittEvalPoly, hp.ne_zero]
+  by_cases hEZero5 : 𝒟.E = 0
+  · have h : wittEvalZeroPow p K 𝒟.E = 0 := by simp [hEZero5, wittEvalZeroPow, wittEvalPoly, hp.ne_zero]
     rw [h, zero_pow (by omega), zero_mul]
     exact zero_mem _
-  obtain ⟨-, -, -, hgAux11⟩ := hPeriod5 ι 𝒟 g hg
-  obtain ⟨A', hApproxSpec6, hApproxAux4, hA'⟩ := hAux10 ι 𝒟 g hg p K A hA
-  have hDivEq2 (f : MvPolynomial ι ℤ) {b : ℕ} (hf : f.totalDegree ≤ b) :
+  obtain ⟨-, -, -, hgAux11⟩ := hPeriod ι 𝒟 g hg
+  obtain ⟨A', hASub, hApproxAux4, hA'⟩ := hAux2 ι 𝒟 g hg p K A hA
+  have hTotalDeg (f : MvPolynomial ι ℤ) {b : ℕ} (hf : f.totalDegree ≤ b) :
       (wittEvalPoly p K f).coeff 0 ∈ weightAtMost p _ K 1 b :=
     weight_at_most_mono21 ((div_le_self (Nat.cast_nonneg _) (by exact_mod_cast hp.one_lt.le)).trans
       (by exact_mod_cast hf)) (coeff_zero_mem_weightAtMost hComp f)
-  have hFrob (f : MvPolynomial ι ℤ) {b : ℕ} (hf : f.totalDegree ≤ b) :
+  have hFrobEq2 (f : MvPolynomial ι ℤ) {b : ℕ} (hf : f.totalDegree ≤ b) :
       wittEvalZeroPow p K f ∈ weightAtMost p _ K 1 b :=
     weight_at_most_mono21 (by exact_mod_cast hf) (coeff_zero_pow_mem_weightAtMost hComp f)
-  have hE := hFrob 𝒟.E hg.normalization2.1
+  have hE := hFrobEq2 𝒟.E hg.normalization2.1
   have hB : wittEvalZeroPow p K 𝒟.E ^ 3 * A' ∈ weightAtMost p _ K 1 g₁ :=
-    weight_at_most_mono21 (le_of_eq (by push_cast [g₁]; ring)) (mul_mem_weightAtMost (pow_mem_weight_le hE 3) hApproxSpec6)
-  obtain ⟨r, hNatDegLe, hr⟩ := hInitialColumn ι 𝒟 g₁ (presentation_bounds_mono2 (by omega) hg) p K _ hB
-  have hEvalVanish (x : CoordinateFamily p ι K) (hx : isNondegenerateWittPoint (Set.range 𝒟.rel) 𝒟.E x) : ev K _ x A' = 0 := by
+    weight_at_most_mono21 (le_of_eq (by push_cast [g₁]; ring)) (mul_mem_weightAtMost (pow_mem_weight_le hE 3) hASub)
+  obtain ⟨r, hrBound, hr⟩ := hInitialColumn ι 𝒟 g₁ (presentation_bounds_mono2 (by omega) hg) p K _ hB
+  have hVanish (x : CoordinateFamily p ι K) (hx : isNondegenerateWittPoint (Set.range 𝒟.rel) 𝒟.E x) : ev K _ x A' = 0 := by
     have h := ev_eq_zero_of_mem_weighted_coeff_span hComp (fun i => hx.1 _ ⟨i, rfl⟩) hA'
-    rwa [map_sub, map_mul, hEvalZero x hx, mul_zero, zero_sub, neg_eq_zero] at h
-  have hAux := lead_coeff_zero_mul_remainder_eq_zero hComp hRoot hFiniteDegreeSteps hLatticeCoordBound hg.pos hg.normalizedBound hApproxAux4
-    hEvalVanish hNatDegLe hr
-  have hLBound := hDivEq2 𝒟.lead hgAux11.1
-  have hLUpper := hFrob 𝒟.lead hgAux11.1
+    rwa [map_sub, map_mul, hVanishes2 x hx, mul_zero, zero_sub, neg_eq_zero] at h
+  have hPeriodic := lead_coeff_zero_mul_remainder_eq_zero hComp hRoot hFiniteDegreeSteps hVanishing21 hg.pos hg.normalizedBound hApproxAux4
+    hVanish hrBound hr
+  have hLeadA := hTotalDeg 𝒟.lead hgAux11.1
+  have hLeadB := hFrobEq2 𝒟.lead hgAux11.1
   have h₁ : (wittEvalPoly p K 𝒟.lead).coeff 0 * (wittEvalZeroPow p K 𝒟.lead ^ g₁ *
       (wittEvalZeroPow p K 𝒟.E ^ 3 * A')) ∈ relationIdealSpan p K 𝒟.rel (G g₁ + G g) := by
-    have h := mul_mem_span_mul_weightAtMost (b' := ((G g₁ + G g : ℕ) : ℝ)) hLBound (by push_cast; rfl) hr
-    rw [mul_sub, hAux, sub_zero] at h
+    have h := mul_mem_span_mul_weightAtMost (b' := ((G g₁ + G g : ℕ) : ℝ)) hLeadA (by push_cast; rfl) hr
+    rw [mul_sub, hPeriodic, sub_zero] at h
     refine mul_le_mul' (Submodule.span_mono ?_) le_rfl h
     rintro _ ⟨l, rfl⟩
     exact ⟨l, 0, Nat.two_pos, rfl⟩
   have hM : (wittEvalPoly p K 𝒟.lead).coeff 0 * wittEvalZeroPow p K 𝒟.lead ^ g₁ * wittEvalZeroPow p K 𝒟.E ^ 3 ∈
       weightAtMost p _ K 1 ((G g + g₁ * G g + 3 * g : ℕ) : ℝ) :=
-    weight_at_most_mono21 (le_of_eq (by push_cast; ring)) (mul_mem_weightAtMost (mul_mem_weightAtMost hLBound (pow_mem_weight_le hLUpper g₁)) (pow_mem_weight_le hE 3))
+    weight_at_most_mono21 (le_of_eq (by push_cast; ring)) (mul_mem_weightAtMost (mul_mem_weightAtMost hLeadA (pow_mem_weight_le hLeadB g₁)) (pow_mem_weight_le hE 3))
   have h₂ := mul_mem_span_mul_weightAtMost (b' := ((G g + (G g + g₁ * G g + 3 * g) : ℕ) : ℝ)) hM
     (by push_cast; rfl) hA'
   have h₃ : (wittEvalPoly p K 𝒟.lead).coeff 0 * wittEvalZeroPow p K 𝒟.lead ^ g₁ * wittEvalZeroPow p K 𝒟.E ^ 3 *
@@ -442,12 +442,12 @@ theorem normal_form_reduction_of_root_lifting : WittNullstellensatzOfReductions 
   obtain ⟨c₁, hc₁⟩ := hg.normalizedSpec
   obtain ⟨c₂, hc₂⟩ := hg.normalizedBound
   have hIndexWeightEq (f f' : MvPolynomial ι ℤ) (h : 𝒟.E = f * f') : f'.totalDegree ≤ g := by
-    have h' := totalDegree_mul_of_isDomain (left_ne_zero_of_mul (h ▸ hENonneg))
-      (right_ne_zero_of_mul (h ▸ hENonneg))
+    have h' := totalDegree_mul_of_isDomain (left_ne_zero_of_mul (h ▸ hEZero5))
+      (right_ne_zero_of_mul (h ▸ hEZero5))
     rw [← h] at h'
     have := hg.normalization2.1
     omega
-  have hPowBound8 : (wittEvalPoly p K 𝒟.E).coeff 0 ^ (p - 1) ∈ weightAtMost p _ K 1 g := by
+  have hCoeffMem : (wittEvalPoly p K 𝒟.E).coeff 0 ^ (p - 1) ∈ weightAtMost p _ K 1 g := by
     refine weight_at_most_mono21 ?_ (pow_mem_weight_le (coeff_zero_mem_weightAtMost hComp 𝒟.E) (p - 1))
     have hd : (𝒟.E.totalDegree : ℝ) ≤ g := by exact_mod_cast hg.normalization2.1
     calc ((p - 1 : ℕ) : ℝ) * (𝒟.E.totalDegree / p) ≤ p * (𝒟.E.totalDegree / p) :=
@@ -456,16 +456,16 @@ theorem normal_form_reduction_of_root_lifting : WittNullstellensatzOfReductions 
   have hQ : (wittEvalPoly p K c₁).coeff 0 * (wittEvalPoly p K 𝒟.E).coeff 0 ^ (p - 1) *
       wittEvalZeroPow p K c₁ ^ g₁ * wittEvalZeroPow p K c₂ ^ g ∈ weightAtMost p _ K 1 ((2 * g + g₁ * g + g * g : ℕ) : ℝ) :=
     weight_at_most_mono21 (le_of_eq (by push_cast; ring)) (mul_mem_weightAtMost (mul_mem_weightAtMost (mul_mem_weightAtMost
-      (hDivEq2 c₁ (hIndexWeightEq _ _ hc₁)) hPowBound8) (pow_mem_weight_le (hFrob c₁ (hIndexWeightEq _ _ hc₁)) g₁))
-      (pow_mem_weight_le (hFrob c₂ (hIndexWeightEq _ _ hc₂)) g))
-  have hWithin : wittEvalZeroPow p K 𝒟.E = (wittEvalPoly p K 𝒟.lead).coeff 0 *
+      (hTotalDeg c₁ (hIndexWeightEq _ _ hc₁)) hCoeffMem) (pow_mem_weight_le (hFrobEq2 c₁ (hIndexWeightEq _ _ hc₁)) g₁))
+      (pow_mem_weight_le (hFrobEq2 c₂ (hIndexWeightEq _ _ hc₂)) g))
+  have hFrobDecomp : wittEvalZeroPow p K 𝒟.E = (wittEvalPoly p K 𝒟.lead).coeff 0 *
       ((wittEvalPoly p K c₁).coeff 0 * (wittEvalPoly p K 𝒟.E).coeff 0 ^ (p - 1)) := by
     rw [← mul_assoc, ← witt_eval_mul_coeff_zero, ← hc₁, ← pow_succ',
       Nat.sub_add_cancel hp.one_lt.le, wittEvalZeroPow]
-  have hESecond : wittEvalZeroPow p K 𝒟.E = wittEvalZeroPow p K 𝒟.lead * wittEvalZeroPow p K c₁ := by
+  have hFrobLead : wittEvalZeroPow p K 𝒟.E = wittEvalZeroPow p K 𝒟.lead * wittEvalZeroPow p K c₁ := by
     simp only [wittEvalZeroPow]
     rw [hc₁, witt_eval_mul_coeff_zero, mul_pow]
-  have hEcThree : wittEvalZeroPow p K 𝒟.E = wittEvalZeroPow p K 𝒟.derivativeProduct * wittEvalZeroPow p K c₂ := by
+  have hFrobOther : wittEvalZeroPow p K 𝒟.E = wittEvalZeroPow p K 𝒟.derivativeProduct * wittEvalZeroPow p K c₂ := by
     simp only [wittEvalZeroPow]
     rw [hc₂, witt_eval_mul_coeff_zero, mul_pow]
   have hsplit : wittEvalZeroPow p K 𝒟.E ^ (1 + g₁ + 3 + g) * A =
@@ -478,7 +478,7 @@ theorem normal_form_reduction_of_root_lifting : WittNullstellensatzOfReductions 
           ((wittEvalPoly p K c₁).coeff 0 * (wittEvalPoly p K 𝒟.E).coeff 0 ^ (p - 1))) *
           (wittEvalZeroPow p K 𝒟.lead * wittEvalZeroPow p K c₁) ^ g₁ * wittEvalZeroPow p K 𝒟.E ^ 3 *
           (wittEvalZeroPow p K 𝒟.derivativeProduct * wittEvalZeroPow p K c₂) ^ g * A := by
-          rw [← hWithin, ← hESecond, ← hEcThree]
+          rw [← hFrobDecomp, ← hFrobLead, ← hFrobOther]
           ring
       _ = _ := by ring
   rw [hsplit]

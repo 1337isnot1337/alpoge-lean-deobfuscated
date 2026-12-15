@@ -39,8 +39,8 @@ theorem trace_sq_le_of_weight_decomposition {P : ℕ → Matrix (Fin r) (Fin r) 
   rw [e1, e2, trace_sum, Complex.re_sum, Finset.mul_sum]
   refine sum_le_sum fun k hk => ?_
   rw [trace_smul, smul_eq_mul, Complex.re_ofReal_mul]
-  have k1_2 : (k : ℝ) ≤ n := Nat.cast_le.2 (Nat.lt_succ_iff.1 (mem_range.1 hk))
-  have hK6 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  have hKLeN : (k : ℝ) ≤ n := Nat.cast_le.2 (Nat.lt_succ_iff.1 (mem_range.1 hk))
+  have hKNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   exact mul_le_mul_of_nonneg_right (by nlinarith) (h3 k)
 
 theorem commutator_finset_sum_smul {p : ℕ} (X : Matrix (Fin r) (Fin r) ℂ) (c : Fin p → ℂ) (Y : Fin p → Matrix (Fin r) (Fin r) ℂ) :
@@ -50,7 +50,7 @@ theorem commutator_finset_sum_smul {p : ℕ} (X : Matrix (Fin r) (Fin r) ℂ) (c
 theorem lower_bound_of_product_bounds {t a b S : ℝ} (t0 : 0 ≤ t) (S0 : 0 ≤ S) (h1 : 2 * t ≤ a * b) (h2 : a ^ 2 ≤ (n : ℝ) ^ 2 * r) (h3 : b ^ 2 ≤ t * S) :
     4 / ((n : ℝ) + 1) ^ 2 * (t / r) ≤ S := by
   have n0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have hrZeroCond : (0 : ℝ) ≤ r := Nat.cast_nonneg r
+  have hRNonneg : (0 : ℝ) ≤ r := Nat.cast_nonneg r
   rw [div_mul_div_comm]
   refine div_le_of_le_mul₀ (by positivity) S0 ?_
   rcases t0.eq_or_lt with rfl | t1
@@ -58,7 +58,7 @@ theorem lower_bound_of_product_bounds {t a b S : ℝ} (t0 : 0 ≤ t) (S0 : 0 ≤
     positivity
   · have h4 := (pow_le_pow_left₀ (by positivity) h1 2).trans ((mul_pow a b 2).trans_le (mul_le_mul h2 h3 (sq_nonneg b) (by positivity)))
     have h5 : 4 * t ≤ (n : ℝ) ^ 2 * (r * S) := le_of_mul_le_mul_left (by linarith) t1
-    have h6 : (n : ℝ) ^ 2 * (r * S) ≤ (n + 1) ^ 2 * (r * S) := mul_le_mul_of_nonneg_right (by nlinarith) (mul_nonneg hrZeroCond S0)
+    have hSqMulLe : (n : ℝ) ^ 2 * (r * S) ≤ (n + 1) ^ 2 * (r * S) := mul_le_mul_of_nonneg_right (by nlinarith) (mul_nonneg hRNonneg S0)
     linarith
 
 end ProjectiveVarieties2.OperatorModel.commData

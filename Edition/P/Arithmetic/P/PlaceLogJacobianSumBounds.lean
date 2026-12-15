@@ -43,8 +43,8 @@ theorem finite_place_log_add_indicator_le {F : Type} [Field F] [NumberField F] (
   have hle : Real.log (w x) ≤ log⁺ (w x) := by rw [Real.posLog_apply]; exact le_max_right _ _
   have hpos : 0 ≤ log⁺ (w x) := Real.posLog_nonneg
   split_ifs with h
-  · have hkReal : k ≠ 0 := by rintro rfl; simp [hk] at h
-    rcases lt_or_gt_of_ne hkReal with hneg | hPos4
+  · have hkNe : k ≠ 0 := by rintro rfl; simp [hk] at h
+    rcases lt_or_gt_of_ne hkNe with hneg | hPos4
     · have : (k : ℝ) ≤ -1 :=    by exact_mod_cast Int.le_sub_one_of_lt hneg
       nlinarith
     · have : (1 : ℝ) ≤ k :=     by exact_mod_cast hPos4

@@ -57,8 +57,8 @@ lemma exists_embedding_rpow_bound_of_sum (σ : E →+* ℂ) (d : Derivation E K 
     (fun i r r' h hP χ hχ => (hP χ hχ).trans h) s (fun i hi => closure_element_bounded_on_unit_disc σ u _ (ha i hi))
   obtain ⟨B, hB⟩ := exists_uniform_bound_finset_of_mono (fun i r => ∀ χ : embeddingsOver K σ, ‖χ.1 u‖ ≤ 1 → ‖χ.1 (b i)‖ ≤ r)
     (fun i r r' h hP χ hχ => (hP χ hχ).trans h) s (fun i hi => closure_element_bounded_on_unit_disc σ u _ (hb i hi))
-  have hSign2 : (0 : ℝ) < 2 / m := by positivity
-  have hp0 : (0 : ℝ) ≤ 2 / m := hSign2.le
+  have hTwoDivPos : (0 : ℝ) < 2 / m := by positivity
+  have hp0 : (0 : ℝ) ≤ 2 / m := hTwoDivPos.le
   have hp2 : (2 / m : ℝ) ≤ 2 := by
     have : (1 : ℝ) ≤ m := by exact_mod_cast hm
     rw [div_le_iff₀ (by positivity)]; nlinarith
@@ -86,7 +86,7 @@ lemma exists_embedding_rpow_bound_of_sum (σ : E →+* ℂ) (d : Derivation E K 
         ENNReal.rpow_le_rpow h1 hp0
     _ = ENNReal.ofReal B ^ (2 / m : ℝ) * (∑ i ∈ s, y i ^ m) ^ (2 / m : ℝ) := ENNReal.mul_rpow_of_nonneg _ _ hp0
     _ ≤ ENNReal.ofReal B ^ (2 / m : ℝ) * ((s.card + 1 : ℝ≥0∞) * ∑ i ∈ s, (y i ^ m) ^ (2 / m : ℝ)) := by
-        gcongr; exact sum_rpow_le_card_succ_mul_sum_rpow s _ _ hSign2 hp2
+        gcongr; exact sum_rpow_le_card_succ_mul_sum_rpow s _ _ hTwoDivPos hp2
     _ = _ := by
         rw [Finset.sum_congr rfl h2]; ring
 

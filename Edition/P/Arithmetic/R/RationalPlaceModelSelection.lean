@@ -153,17 +153,17 @@ theorem exists_nat_with_prescribed_place_logs (T : Finset Nat.Primes) (k : Nat.P
 
 theorem gaussian_ray_approximation : LocalAgreementReduction := by
   classical
-  rintro - - σ _ _ r r' s K k D W l' 𝓛 ε x V A ν J Λ hr hK hk hLD hOpenAux2 hl hLattice12 ⟨-, -, m₀, m₁, m0, m1, hΛ, hB⟩ hIndexJ hH
+  rintro - - σ _ _ r r' s K k D W l' 𝓛 ε x V A ν J Λ hr hK hk hLD hOpenAux hl hLattice12 ⟨-, -, m₀, m₁, m0, m1, hΛ, hB⟩ hBound hH
     ⟨S, o, o', hVanish50, hG, ho⟩ z
   choose B hB using hB
   have x0 := hLattice12.ne_zero
   have hCardSumLe : Fintype.card (σ ⊕ Fin r) ≤ K := by
     rwa [Fintype.card_sum, ← Fintype.card_congr ε, Fintype.card_fin, Fintype.card_fin]
-  have hWPos : 0 < W := lt_of_lt_of_le (by positivity) (hl.trans (hLD.trans hOpenAux2))
-  have hWLe3 : (1 : ℝ) ≤ W := Nat.one_le_cast.2 hWPos
+  have hWPos : 0 < W := lt_of_lt_of_le (by positivity) (hl.trans (hLD.trans hOpenAux))
+  have hWOne : (1 : ℝ) ≤ W := Nat.one_le_cast.2 hWPos
   obtain ⟨n, hn⟩ : ∃ n : Option Nat.Primes → ℝ, ∀ w, n w = ∑ l, |log (stageFactor w (x l))| := ⟨_, fun _ => rfl⟩
   have n0 : ∀ w, 0 ≤ n w := fun w => hn w ▸ Finset.sum_nonneg fun _ _ => abs_nonneg _
-  have coordGrading : ∀ w l, |log (stageFactor w (x l))| ≤ n w := fun w l =>
+  have hLogLe : ∀ w l, |log (stageFactor w (x l))| ≤ n w := fun w l =>
     hn w ▸ Finset.single_le_sum (f := fun l => |log (stageFactor w (x l))|) (fun _ _ => abs_nonneg _) (Finset.mem_univ l)
   have hSumNLe : ∀ T : Finset (Option Nat.Primes), ∑ w ∈ T, n w ≤ 2 * (K * J) := fun T => by
     simp only [hn]
@@ -220,7 +220,7 @@ theorem gaussian_ray_approximation : LocalAgreementReduction := by
     rintro (_ | q)
     · have inv : ∀ m : ℕ, log (stageFactor none (m : ℚ)⁻¹) = -log m := fun m => by rw [map_inv₀, stage_factor_none_nat, log_inv]
       choose e e₁ e₂ using fun l => exists_bounded_exponent_of_log_le (stageFactor none) (inv_ne_zero         (Nat.cast_ne_zero.2 M0)) (x0 l)
-        (by rwa [inv, neg_neg]) (by rw [inv, neg_neg]; exact (coordGrading _ l).trans M₂)
+        (by rwa [inv, neg_neg]) (by rw [inv, neg_neg]; exact (hLogLe _ l).trans M₂)
       obtain ⟨κ, κ₁, κ₂, κ₃⟩ := local_model_log_estimate ε hLattice12 (stageFactor none) ⟨2, true, e, .inr ⟨0, hr⟩, τ₀, B none⟩ u D l'
         ⟨e₁, nofun, nofun⟩ (by
           rintro (_ | _) <;> simp only [u₃, u₄, map_inv₀, stage_factor_none_nat] <;>
@@ -242,7 +242,7 @@ theorem gaussian_ray_approximation : LocalAgreementReduction := by
           rw [Nat.cast_pow, log_pow, show ((4 : ℕ) : ℝ) = 2 ^ 2 by norm_num, log_pow]
           exact mul_le_mul_of_nonneg_left (by push_cast; linarith [log_two_lt_d9]) W.cast_nonneg)
       have h₃ : ((Fintype.card (σ ⊕ Fin r) * (D + 1) : ℕ) : ℝ) ≤ K * (W + 1) := by
-        exact_mod_cast Nat.mul_le_mul hCardSumLe (Nat.succ_le_succ hOpenAux2)
+        exact_mod_cast Nat.mul_le_mul hCardSumLe (Nat.succ_le_succ hOpenAux)
       rw [log_mul (by positivity) (by positivity)] at hΛ
       have hLogSumNonneg : 0 ≤ log m₀ + log m₁ := add_nonneg (log_natCast_nonneg _) (log_natCast_nonneg _)
       have h₄ := mul_le_mul h₃ hΛ hLogSumNonneg (by positivity)
@@ -253,7 +253,7 @@ theorem gaussian_ray_approximation : LocalAgreementReduction := by
       have h₈ := mul_nonneg (by linarith : (0 : ℝ) ≤ D - l' + K + 1) (n0 none)
       change _ + (((W + ∑ l, (e l).natAbs : ℕ) : ℝ) - 0) * _ ≤ _ + J
       rw [u₃, u₄, inv, inv, stage_factor_none_nat, stage_factor_none_nat]
-      push_cast at hIndexJ
+      push_cast at hBound
       linarith
     · have lq := log_prime_pos q
       have hP : log (stageFactor (some q) (primorial W)) ≤ 0 := log_nonpos ((stageFactor _).nonneg _) (stage_factor_some_nat_le_one q _)
@@ -276,7 +276,7 @@ theorem gaussian_ray_approximation : LocalAgreementReduction := by
               rw [map_mul, map_mul, u₁, e]
             · exact ⟨0, by simp, fun l => val_nonneg q (by simpa [h₁ hk] using h₂ l)⟩
       simp only [u₁, hTrueFalseEq] at main
-      clear ho hB hG hVanish50 hH hIndexJ hΛ hl hSumNLe hn hU₁ fin M₁ M₂ M₃ u₃ u₄ hK hk hCardSumLe hLD hOpenAux2
+      clear ho hB hG hVanish50 hH hBound hΛ hl hSumNLe hn hU₁ fin M₁ M₂ M₃ u₃ u₄ hK hk hCardSumLe hLD hOpenAux
       have exact : ∀ e : σ ⊕ Fin r → ℤ, (∀ l, log (stageFactor (some q) (x l)) = e l * log (stageFactor (some q) U)) → ∀ l,
           stageFactor (some q) (x l / 1 * (U : ℚ) ^ (-e l)) ≤ 1 ∧ stageFactor (some q) (1 / x l * (U : ℚ) ^ (e l + 0)) ≤ 1 := fun e h l => by
         have p₁ := (stageFactor (some q)).pos (x0 l)
@@ -289,7 +289,7 @@ theorem gaussian_ray_approximation : LocalAgreementReduction := by
       have h₉ := mul_nonneg K0 (n0 (some q))
       by_cases h0 : N q = 0
       · obtain ⟨κ, κ₁, κ₂, κ₃⟩ := main 0 0 (.inr ⟨0, hr⟩) ⟨fun _ => hWPos.le, fun _ => rfl, nofun⟩ nofun (exact 0 fun l => by
-          have := coordGrading (some q) l
+          have := hLogLe (some q) l
           rw [hnNq, h0] at this
           simpa [-log_eq_zero] using this) nofun
         refine ⟨κ, κ₁, κ₂, κ₃.trans ?_⟩
@@ -313,11 +313,11 @@ theorem gaussian_ray_approximation : LocalAgreementReduction := by
           (Nat.one_le_cast.2 (Nat.pos_of_ne_zero h0))).trans hnNq.ge) hDSubLNonneg
         rw [← hN, hUq, Nat.cast_add, Nat.cast_mul 2, Nat.cast_ofNat]
         linarith
-      · have k1_2 : (N q : ℝ) ≤ W * (N q / W + 1 : ℕ) := by exact_mod_cast (Nat.lt_mul_div_succ _ hWPos).le
+      · have hNLeMul : (N q : ℝ) ≤ W * (N q / W + 1 : ℕ) := by exact_mod_cast (Nat.lt_mul_div_succ _ hWPos).le
         choose e e₁ e₂ using fun l => exists_bounded_exponent_of_log_le (stageFactor          (some q)) (W := W) (Nat.cast_ne_zero.2 hUPos) (x0 l)
           (by rw [hUq]; positivity) (by
             rw [hUq, ← mul_assoc]
-            exact (coordGrading _ l).trans (hnNq.trans_le (mul_le_mul_of_nonneg_right k1_2 lq.le)))
+            exact (hLogLe _ l).trans (hnNq.trans_le (mul_le_mul_of_nonneg_right hNLeMul lq.le)))
         obtain ⟨κ, κ₁, κ₂, κ₃⟩ := main 2 e (.inr ⟨0, hr⟩) ⟨e₁,  nofun, nofun⟩ nofun e₂ nofun
         refine ⟨κ, κ₁, κ₂, κ₃.trans ?_⟩
         change _ + (((W + ∑ l, (e l).natAbs : ℕ) : ℝ) - 0)      * _ ≤ _ + 0
@@ -336,11 +336,11 @@ theorem gaussian_ray_approximation : LocalAgreementReduction := by
         rw [hUq]
         linarith [mul_le_mul_of_nonneg_left h₂ (by positivity   : (0 : ℝ) ≤ K + 1)]
   choose κ κ₁ κ₂ κ₃ using key
-  clear ho hB hH hn coordGrading pole hU hK hCardSumLe hOpenAux2 τ₀ hLattice12 hr hN
+  clear ho hB hH hn hLogLe pole hU hK hCardSumLe hOpenAux τ₀ hLattice12 hr hN
   obtain ⟨e, he⟩ := AbcCriteria.Assumptions2.rational_finite_place_prime_equivalence
   have hLambdaBounds : 8 * (1 + Λ) ≤ J ∧ 0 ≤ Λ := by
     have hLamPos2 : 0 ≤ Λ := le_trans (by exact_mod_cast log_natCast_nonneg (m₀ * m₁)) hΛ
-    refine ⟨le_trans (mul_le_mul_of_nonneg_right ?_ (by linarith)) hIndexJ, hLamPos2⟩
+    refine ⟨le_trans (mul_le_mul_of_nonneg_right ?_ (by linarith)) hBound, hLamPos2⟩
     exact_mod_cast (Nat.le_mul_of_pos_right _ (by positivity)).trans_eq (mul_assoc _ _ _).symm
   have hJNonneg : 0 ≤ J := by linarith
   have hKJNonneg := mul_nonneg K0 hJNonneg
@@ -360,13 +360,13 @@ theorem gaussian_ray_approximation : LocalAgreementReduction := by
     · have := hSumNLe {none}
       rw [Finset.sum_singleton] at this
       refine u₃ ▸ (AuxiliaryTower.nat_cast_and_inverse_height_bound ℚ M M0).2.trans (le_of_mul_le_mul_left (a := (W : ℝ)) ?_ (by linarith))
-      linarith [mul_le_mul_of_nonneg_right hWLe3 hKJNonneg, mul_le_mul_of_nonneg_left (by linarith : 2 ≤ J) W.cast_nonneg]
+      linarith [mul_le_mul_of_nonneg_right hWOne hKJNonneg, mul_le_mul_of_nonneg_left (by linarith : 2 ≤ J) W.cast_nonneg]
     · exact hTrueFalseEq ▸ (AuxiliaryTower.nat_cast_and_inverse_height_bound ℚ m₀ m0.ne').1.trans (by linarith [log_natCast_nonneg m₁])
     · exact u₄ ▸ (AuxiliaryTower.nat_cast_and_inverse_height_bound ℚ m₁ m1.ne').2.trans (by linarith [log_natCast_nonneg m₀])
   · rintro _ (⟨_, rfl⟩ | ⟨_, rfl⟩) <;> exact κ₁ _
   · exact ((Rat.infinitePlace_apply w _).trans (by rw [place_properties.1, Rat.cast_abs]; rfl)).trans_le (κ₂ none i)
   · exact (((he w).2 _).trans (place_properties.1 _ _).symm).trans_le (κ₂ _ i)
-  clear κ₂ hU₁ fin u₁ hTrueFalseEq u₃ u₄ M₁ M₂ M₃ nN hIndexJ hΛ n0 hLambdaBounds
+  clear κ₂ hU₁ fin u₁ hTrueFalseEq u₃ u₄ M₁ M₂ M₃ nN hBound hΛ n0 hLambdaBounds
   obtain ⟨β, hβ⟩ : ∃ β : GaussianRayAgreement σ s 𝓛.s r → ℚ, β = fun κ => differenceQuotient u κ.real (κ.auxiliary_structure_of_components z D W l') := ⟨_, rfl⟩
   simp only [← congrFun hβ] at κ₃ ⊢
   have fβ : (Function.support fun w => log (stageFactor w (β (κ w)))).Finite :=

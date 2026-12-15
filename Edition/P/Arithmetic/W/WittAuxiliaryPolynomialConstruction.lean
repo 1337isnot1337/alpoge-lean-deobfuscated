@@ -84,15 +84,15 @@ def WeightedHomogeneousPowerDecomposition : Prop := ∀ (p : ℕ) (K : Type) [Fi
     β.IsWeightedHomogeneous (level2 (homogenizationWeights a N) p) (2 * N * (T * δ))
 
 def weightedHomogeneousRelationStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (ω : Fin 3 → ℕ) (eg D κ δ T e : ℕ)
-  (w0 hWLowerBound Q leftKer : hInitialBound3 K), ω 2 = 1 → twistedDerivation p K w0 ≠ 0 → twistedDerivation p K hWLowerBound = -(w0 ^ (p - 1) * twistedDerivation p K w0) →
+  (w0 hWLowerBound Q multiplier7 : hInitialBound3 K), ω 2 = 1 → twistedDerivation p K w0 ≠ 0 → twistedDerivation p K hWLowerBound = -(w0 ^ (p - 1) * twistedDerivation p K w0) →
   (twistedDerivation p K w0).IsWeightedHomogeneous (level2 ω p) eg → w0.IsWeightedHomogeneous (level2 ω p) (eg + ω 1) →
   hWLowerBound.IsWeightedHomogeneous (level2 ω p) (p * (eg + ω 1)) → Q.IsWeightedHomogeneous (level2 ω p) D →
-  leftKer.IsWeightedHomogeneous (level2 ω p) δ → leftKer ^ p * Q ∈ Ideal.span {MvPolynomial.X (2, 0) ^ (D + κ), w0, hWLowerBound} →
+  multiplier7.IsWeightedHomogeneous (level2 ω p) δ → multiplier7 ^ p * Q ∈ Ideal.span {MvPolynomial.X (2, 0) ^ (D + κ), w0, hWLowerBound} →
   e ≤ T * (D + κ) →
   ∃ P A inverseEquations hKPow : hInitialBound3 K, P.IsWeightedHomogeneous (level2 ω p) (T * D + 2 * p * eg) ∧
     (∀ ξ : Fin 3 × Fin 2 → K, MvPolynomial.eval ξ w0 = 0 →
       MvPolynomial.eval ξ P = MvPolynomial.eval ξ (twistedDerivation p K w0) ^ (2 * p) * MvPolynomial.eval ξ Q ^ T) ∧
-    leftKer ^ (p * T) * P = A * MvPolynomial.X (2, 0) ^ e + inverseEquations * w0 ^ p + hKPow * hWLowerBound ∧
+    multiplier7 ^ (p * T) * P = A * MvPolynomial.X (2, 0) ^ e + inverseEquations * w0 ^ p + hKPow * hWLowerBound ∧
     A.IsWeightedHomogeneous (level2 ω p) (p * T * δ + (T * D + 2 * p * eg) - e) ∧
     inverseEquations.IsWeightedHomogeneous (level2 ω p) (p * T * δ + (T * D + 2 * p * eg) - p * (eg + ω 1)) ∧
     hKPow.IsWeightedHomogeneous (level2 ω p) (p * T * δ + (T * D + 2 * p * eg) - p * (eg + ω 1))

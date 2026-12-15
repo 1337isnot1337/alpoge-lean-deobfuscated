@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.PadicCubicGrowth
 open Classical ArithmeticCore.ValuationComplexes Polynomial IntermediateField Module
 
-section Inputs
+section Auxiliary69
 variable (k K : Type) [Field k] [Field K] [Algebra k K]
 def IsCurveFunctionField : Prop :=
   (∃ t : K, Transcendental k t ∧ FiniteDimensional k⟮t⟯ K) ∧ ∀ x : K, IsAlgebraic k x → ∃ c : k, algebraMap k K c = x
@@ -36,7 +36,7 @@ def HighDegreeHypersurfaceNonDensity : Prop :=
   3 ≤ n → n < N → F.IsHomogeneous N →
   (∀ x : Fin n → AlgebraicClosure K, (∀ i, MvPolynomial.aeval x (MvPolynomial.pderiv i F) = 0) → x = 0) →
   ∃ G : MvPolynomial (Fin n) K, ¬ F ∣ G ∧ ∀ x : Fin n → K, MvPolynomial.eval x F = 0 → MvPolynomial.eval x G = 0
-end Inputs
+end Auxiliary69
 
 def DiagonalCurveSpecialization (Q : ∀ (k L : Type) [Field k] [Field L] [Algebra k L], Prop) : Prop :=
   ∀ (k : Type) [Field k] [NumberField k] (N : ℕ) (c : Fin 4 → k) (S : Set (Fin 4 → k)), 4 < N → (∀ i, c i ≠ 0) →
@@ -102,11 +102,11 @@ def LowGenusModelOfDimensionAndGenus : Prop := EventualPoleSpaceDimension → Qu
 def DiagonalCurveFromNondensity : Prop := HighDegreeHypersurfaceNonDensity → DiagonalCurveSpecialization fun _ _ _ _ _ => True
 def LowGenusDiagonalCurveReduction : Prop := (DiagonalCurveSpecialization fun _ _ _ _ _ => True) → UniformPointBoundByGenus → LowGenusModelExistence → DiagonalLowGenusModelReduction
 
-theorem cubic_transfer_of_atlas_reductions (h0 : padicApproximateLogExists) (h1 : ScaleCondition) (h2 : BasicBoundFromAdmissibleFrame) (h3 : CenteredPathApproximationExistence) (h4 : ChartConstructionOfPathApproximation) (h5 : GaussianGermValuationExistence) (h6 : GaussApproximationComparison)
-    (h7 : DerivationFlowFromSmoothCubic) (hMulLe33 : UnitDiscriminantAtlasReduction) (hGrowth : LargeParameterAtlasReduction) (hAux2 : CoreExistenceOfFlowAndAtlas) (hEleven : AdmissibleParameterForJ) (h12 : WeierstrassModelTransferImplication) (h13 : CubicTransferReduction) : PadicFlowAndCoreTransfer :=
-  h13 h0 (h12 hEleven) h7 (hMulLe33 (h4 h1 h2 h3) h5 h6 h7) (hGrowth (h4 h1 h2 h3) h5 h6 h7) hAux2
+theorem cubic_transfer_of_atlas_reductions (h0 : padicApproximateLogExists) (h1 : ScaleCondition) (h2 : BasicBoundFromAdmissibleFrame) (h3 : CenteredPathApproximationExistence) (h4 : ChartConstructionOfPathApproximation) (h5 : GaussianGermValuationExistence) (hPowBound44 : GaussApproximationComparison)
+    (h7 : DerivationFlowFromSmoothCubic) (hMulLe33 : UnitDiscriminantAtlasReduction) (hAtlasLarge : LargeParameterAtlasReduction) (hValEq61 : CoreExistenceOfFlowAndAtlas) (hAdmissible82 : AdmissibleParameterForJ) (h12 : WeierstrassModelTransferImplication) (h13 : CubicTransferReduction) : PadicFlowAndCoreTransfer :=
+  h13 h0 (h12 hAdmissible82) h7 (hMulLe33 (h4 h1 h2 h3) h5 hPowBound44 h7) (hAtlasLarge (h4 h1 h2 h3) h5 hPowBound44 h7) hValEq61
 
-theorem diagonal_curve_reduction_of_bounds (one_le_I_two : HighDegreeHypersurfaceNonDensity) (alpha_add_three_le_two_pow_I_two : UniformPointBoundByGenus) (one_le_second_constant : EventualPoleSpaceDimension) (scaled_second_constant_le_aux : QuadraticModelGenusFormula) (h1 : LowGenusModelOfDimensionAndGenus) (h2 : DiagonalCurveFromNondensity)
-    (h3 : LowGenusDiagonalCurveReduction) : DiagonalLowGenusModelReduction := h3 (h2 one_le_I_two) alpha_add_three_le_two_pow_I_two (h1 one_le_second_constant scaled_second_constant_le_aux)
+theorem diagonal_curve_reduction_of_bounds (hNoDense : HighDegreeHypersurfaceNonDensity) (hIotaTwo2 : UniformPointBoundByGenus) (hDichotomy12 : EventualPoleSpaceDimension) (hNullstellensatz10 : QuadraticModelGenusFormula) (h1 : LowGenusModelOfDimensionAndGenus) (h2 : DiagonalCurveFromNondensity)
+    (h3 : LowGenusDiagonalCurveReduction) : DiagonalLowGenusModelReduction := h3 (h2 hNoDense) hIotaTwo2 (h1 hDichotomy12 hNullstellensatz10)
 
 end ArithmeticCore.PadicCubicGrowth

@@ -67,10 +67,10 @@ theorem extend2 (E : Type) [Field E] (k : Subfield E) {ι : Type} (x : ι → E)
     have hτ : τ ⟨x j, hmem⟩ = (e (IsFractionRing.liftAlgHom hg (e.symm ⟨x j, hmem⟩)) : E) :=
       rfl
     rw [hτ, hsymm, IsFractionRing.liftAlgHom_apply, IsFractionRing.lift_algebraMap]
-    have hXAction : g.toRingHom (MvPolynomial.X j) =
+    have hGX : g.toRingHom (MvPolynomial.X j) =
         algebraMap _ _ (MvPolynomial.X j + MvPolynomial.C (c j)) := by
       simp [g, shift]
-    rw [hXAction, AlgebraicIndependent.aevalEquivField_algebraMap_apply_coe]
+    rw [hGX, AlgebraicIndependent.aevalEquivField_algebraMap_apply_coe]
     simp
     rfl
   · intro a ha
@@ -85,12 +85,12 @@ theorem transcendental_translation_embeddings : EllipseInputStep := by
   classical
   obtain ⟨s, hsub, hs⟩ := exists_isTranscendenceBasis_superset (R := k) (s := ({α} : Set E))
     ((algebraicIndependent_unique_type_iff (ι := ({α} : Set E))).2 hα)
-  let hInvJNonneg : s := ⟨α, hsub rfl⟩
+  let alphaElt : s := ⟨α, hsub rfl⟩
   choose σ hσ hk using fun n : ℕ =>
-    transcendental_translation_embeddings.extend2 E k (Subtype.val : s → E) hs (fun j => if j = hInvJNonneg then (n : k) else 0)
+    transcendental_translation_embeddings.extend2 E k (Subtype.val : s → E) hs (fun j => if j = alphaElt then (n : k) else 0)
   refine ⟨σ, ?_, hk⟩
   intro m n h
-  have h2 := (hσ m hInvJNonneg).symm.trans (h.trans (hσ n hInvJNonneg))
+  have h2 := (hσ m alphaElt).symm.trans (h.trans (hσ n alphaElt))
   have h3 := (algebraMap E (AlgebraicClosure E)).injective h2
   simp only at h3
   have h4 := add_left_cancel h3

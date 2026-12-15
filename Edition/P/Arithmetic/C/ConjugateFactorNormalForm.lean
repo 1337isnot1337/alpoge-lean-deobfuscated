@@ -54,7 +54,7 @@ theorem total_degree_inverse_substitution_le (α α' b b' : K) (G : MvPolynomial
     rw [this]; exact total_degree_affine_linear_le_one _ _ _
 
 theorem exists_asymmetric_conjugate_normal_form [CharZero K] (τ : K →+* K) (α α' : K) (hαα' : α ≠ α') (hTauAlpha : τ α = α')
-    (hTauAux13 : ∀ x, τ (τ x) = x) (hfix : ∀ x, τ x = x → x ∈ Set.range (algebraMap ℚ K))
+    (hInvol9 : ∀ x, τ (τ x) = x) (hfix : ∀ x, τ x = x → x ∈ Set.range (algebraMap ℚ K))
     (f : BinaryPolynomial2) (k : ℕ) (hk : 2 ≤ k) (c : ℚ) (hc : c ≠ 0) (R : MvPolynomial (Fin 2) K)
     (hR : R.totalDegree < 2 * k)
     (hf : map (algebraMap ℚ K) f =
@@ -65,32 +65,32 @@ theorem exists_asymmetric_conjugate_normal_form [CharZero K] (τ : K →+* K) (�
       (∃ m ∈ F.support, m 0 = k ∧ m 1 = k) ∧ ∃ m ∈ F.support, m 0 < m 1 := by
   set ι := algebraMap ℚ K with hι
   have hc' : ι c ≠ 0 := by simpa [hι] using hc
-  have hkReal : (k : K) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hTauAlphaPrime : τ α' = α := by rw [← hTauAlpha, hTauAux13]
-  set hRNonneg3 := inverseAffineFactorSubstitution α α' 0 0 R with hAdjoinDef
-  have hRBound : hRNonneg3.totalDegree < 2 * k := (total_degree_inverse_substitution_le _ _ _ _ R).trans_lt hR
-  set hFirstFamily := monomial (monoExp2 k k) (ι c) + hRNonneg3 with hFieldDef2
-  have hF0 : affineFactorSubstitution α α' 0 0 hFirstFamily = map ι f := by
+  have hKCastNeZero : (k : K) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hTauAlphaPrime : τ α' = α := by rw [← hTauAlpha, hInvol9]
+  set inverseRemainder := inverseAffineFactorSubstitution α α' 0 0 R with hAdjoinDef
+  have hRemainderDegreeLt : inverseRemainder.totalDegree < 2 * k := (total_degree_inverse_substitution_le _ _ _ _ R).trans_lt hR
+  set leadingPlusRemainder := monomial (monoExp2 k k) (ι c) + inverseRemainder with hFieldDef2
+  have hF0 : affineFactorSubstitution α α' 0 0 leadingPlusRemainder = map ι f := by
     rw [hFieldDef2, map_add, hAdjoinDef, factor_substitution_apply_inverse hαα', hf, ← const_mul_product_pow_eq_monomial]
     simp [affineFactorSubstitution]
-  have hTotalDegreeBound : hFirstFamily.totalDegree ≤ 2 * k := by
-    refine (totalDegree_add _ _).trans (max_le ?_ hRBound.le)
+  have hTotalDegreeBound : leadingPlusRemainder.totalDegree ≤ 2 * k := by
+    refine (totalDegree_add _ _).trans (max_le ?_ hRemainderDegreeLt.le)
     rw [totalDegree_monomial _ hc']
     rw [Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_two, binary_exponent_zero2, mono_exp_apply_one]
     omega
-  set ρ := hRNonneg3.coeff (monoExp2 (k - 1) k) with hρ
+  set ρ := inverseRemainder.coeff (monoExp2 (k - 1) k) with hρ
   set b : K := -ρ / (ι c * k) with hb
-  set F := shift b (τ b) hFirstFamily with hFDef
+  set F := shift b (τ b) leadingPlusRemainder with hFDef
   have hF : map ι f = affineFactorSubstitution α α' b (τ b) F := by rw [hFDef, factor_substitution_shift, hF0]
-  have hDegreeThreshold : ∀ m : Fin 2 →₀ ℕ, 2 * k ≤ m 0 + m 1 →
+  have hHighDegreeCoeff : ∀ m : Fin 2 →₀ ℕ, 2 * k ≤ m 0 + m 1 →
       F.coeff m = if monoExp2 k k = m then ι c else 0 := by
     intro m hm
     rw [hFDef, coeff_shift_eq_of_total_degree_le _ _ _ _ (hTotalDegreeBound.trans hm), hFieldDef2,
       AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_monomial,
-      coeff_eq_zero_of_totalDegree_lt (hRBound.trans_le ?_), add_zero]
+      coeff_eq_zero_of_totalDegree_lt (hRemainderDegreeLt.trans_le ?_), add_zero]
     change 2 * k ≤ m.degree
     rwa [Finsupp.degree_eq_sum, Fin.sum_univ_two]
-  have hEq5 : F.coeff (monoExp2 (k - 1) k) = 0 := by
+  have hCoeffPredZero : F.coeff (monoExp2 (k - 1) k) = 0 := by
     rw [hFDef, hFieldDef2, map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_shift_monomial,
       coeff_shift_eq_of_total_degree_le _ _ _ _ (by simp only [binary_exponent_zero2, mono_exp_apply_one]; omega)]
     simp only [binary_exponent_zero2, mono_exp_apply_one, Nat.sub_self, pow_zero, Nat.choose_self, Nat.cast_one, mul_one]
@@ -98,7 +98,7 @@ theorem exists_asymmetric_conjugate_normal_form [CharZero K] (τ : K →+* K) (�
       Nat.choose_symm_of_eq_add (by omega : k = (k - 1) + 1), Nat.choose_one_right, ← hρ, hb]
     field_simp
     ring
-  have hMapCast2 : map τ (map ι f) = map ι f := by
+  have hMapTauFixed : map τ (map ι f) = map ι f := by
     have h : τ.comp ι = ι := RingHom.ext_rat _ _
     rw [map_map, h]
   have hsym : F = rename (Equiv.swap 0 1) (map τ F) := by
@@ -106,7 +106,7 @@ theorem exists_asymmetric_conjugate_normal_form [CharZero K] (τ : K →+* K) (�
       fun p q hpq => by
         simpa [inverse_factor_substitution_apply hαα'] using congrArg (inverseAffineFactorSubstitution α α' b (τ b)) hpq)
     have h := map_factor_substitution τ α α' b (τ b) F
-    rw [hTauAlpha, hTauAlphaPrime, hTauAux13, ← hF, hMapCast2] at h
+    rw [hTauAlpha, hTauAlphaPrime, hInvol9, ← hF, hMapTauFixed] at h
     rw [factor_substitution_swap, ← hF, h]
   have hswap : ∀ m : Fin 2 →₀ ℕ,
       F.coeff (Finsupp.mapDomain (Equiv.swap 0 1) m) = τ (F.coeff m) := by
@@ -119,8 +119,8 @@ theorem exists_asymmetric_conjugate_normal_form [CharZero K] (τ : K →+* K) (�
   have hSwapOne3 : ∀ m : Fin 2 →₀ ℕ, Finsupp.mapDomain (Equiv.swap 0 1) m 1 = m 0 := by
     intro m
     simp
-  have hKLe : F.coeff (monoExp2 k k) = ι c := by
-    rw [hDegreeThreshold _ (by simp only [binary_exponent_zero2, mono_exp_apply_one]; omega)]
+  have hCoeffKK : F.coeff (monoExp2 k k) = ι c := by
+    rw [hHighDegreeCoeff _ (by simp only [binary_exponent_zero2, mono_exp_apply_one]; omega)]
     simp
   by_cases hlt : ∃ m ∈ F.support, m 0 < m 1
   · refine Or.inr ⟨F, b, hF, fun m hm => ⟨?_, ?_⟩, ⟨monoExp2 k k, ?_, by simp⟩, hlt⟩
@@ -128,12 +128,12 @@ theorem exists_asymmetric_conjugate_normal_form [CharZero K] (τ : K →+* K) (�
       push Not at hcon
       have hNonzero : monoExp2 k k ≠ m := fun h => by
         have := hcon.2; rw [← h] at this; simp at this
-      rw [mem_support_iff, hDegreeThreshold m hcon.1] at hm
+      rw [mem_support_iff, hHighDegreeCoeff m hcon.1] at hm
       simp [hNonzero] at hm
     · rintro ⟨h0, h1⟩
-      rw [mem_support_iff, eq_binary_exponent m, h1, show m 0 = k - 1 by omega, hEq5] at hm
+      rw [mem_support_iff, eq_binary_exponent m, h1, show m 0 = k - 1 by omega, hCoeffPredZero] at hm
       exact hm rfl
-    · rw [mem_support_iff, hKLe]; exact hc'
+    · rw [mem_support_iff, hCoeffKK]; exact hc'
   · left
     push Not at hlt
     have hdiag : ∀ m ∈ F.support, m 0 = m 1 := by
@@ -145,7 +145,7 @@ theorem exists_asymmetric_conjugate_normal_form [CharZero K] (τ : K →+* K) (�
       have := hlt _ hm'
       rw [hSwapZero2, hSwapOne3] at this
       omega
-    have hFixed42 : ∀ m ∈ F.support, τ (F.coeff m) = F.coeff m := by
+    have hCoeffsFixed : ∀ m ∈ F.support, τ (F.coeff m) = F.coeff m := by
       intro m hm
       rw [← hswap]
       congr 1
@@ -153,39 +153,39 @@ theorem exists_asymmetric_conjugate_normal_form [CharZero K] (τ : K →+* K) (�
       fin_cases i
       · simp [hSwapZero2, hdiag m hm]
       · simp [hSwapOne3, hdiag m hm]
-    set AnalyticCoverData : Polynomial K := ∑ m ∈ F.support, Polynomial.monomial (m 0) (F.coeff m) with hPK
-    have hAevalProd : Polynomial.aeval (X 0 * X 1 : MvPolynomial (Fin 2) K) AnalyticCoverData = F := by
+    set projectedPoly : Polynomial K := ∑ m ∈ F.support, Polynomial.monomial (m 0) (F.coeff m) with hPK
+    have hAevalProd : Polynomial.aeval (X 0 * X 1 : MvPolynomial (Fin 2) K) projectedPoly = F := by
       rw [hPK, map_sum]
       conv_rhs => rw [← F.support_sum_monomial_coeff]
       refine Finset.sum_congr rfl fun m hm => ?_
       have e : monoExp2 (m 0) (m 0) = m := by
         ext i; fin_cases i <;> simp [hdiag m hm]
       rw [Polynomial.aeval_monomial, algebraMap_eq, const_mul_product_pow_eq_monomial, e]
-    have hCoeffFixed : ∀ n, τ (AnalyticCoverData.coeff n) = AnalyticCoverData.coeff n := by
+    have hCoeffFixed : ∀ n, τ (projectedPoly.coeff n) = projectedPoly.coeff n := by
       intro n
       rw [hPK, Polynomial.finsetSum_coeff, map_sum]
       refine Finset.sum_congr rfl fun m hm => ?_
       rw [Polynomial.coeff_monomial]
-      split_ifs <;> simp [hFixed42 m hm]
-    obtain ⟨P, hP⟩ : ∃ P : Polynomial ℚ, P.map ι = AnalyticCoverData := by
+      split_ifs <;> simp [hCoeffsFixed m hm]
+    obtain ⟨P, hP⟩ : ∃ P : Polynomial ℚ, P.map ι = projectedPoly := by
       rw [← Polynomial.mem_lifts, Polynomial.lifts_iff_coeff_lifts]
       exact fun n => hfix _ (hCoeffFixed n)
-    have hPBound4 : AnalyticCoverData.coeff k = ι c := by
+    have hProjectedCoeffK : projectedPoly.coeff k = ι c := by
       rw [hPK, Polynomial.finsetSum_coeff, Finset.sum_eq_single (monoExp2 k k)]
-      · simp [hKLe]
+      · simp [hCoeffKK]
       · intro m hm hNonzero
         rw [Polynomial.coeff_monomial]
         split_ifs with h
         · exact absurd (by ext i; fin_cases i <;> simp [← h, hdiag m hm]) hNonzero
         · rfl
       · intro h
-        exact absurd (mem_support_iff.mpr (by rw [hKLe]; exact hc')) h
+        exact absurd (mem_support_iff.mpr (by rw [hCoeffKK]; exact hc')) h
     have hPdeg : 2 ≤ P.natDegree := by
       refine hk.trans (Polynomial.le_natDegree_of_ne_zero fun h0 => hc' ?_)
-      rw [← hPBound4, ← hP, Polynomial.coeff_map, h0, map_zero]
+      rw [← hProjectedCoeffK, ← hP, Polynomial.coeff_map, h0, map_zero]
     set st := affineFactorSubstitution α α' b (τ b) (X 0 * X 1) with hst
     have hMapSt : map τ st = st := by
-      rw [hst, map_factor_substitution, hTauAlpha, hTauAlphaPrime, hTauAux13]
+      rw [hst, map_factor_substitution, hTauAlpha, hTauAlphaPrime, hInvol9]
       simp only [affineFactorSubstitution, map_mul, map_X, aeval_X]
       simp [mul_comm]
     obtain ⟨Q, hQ⟩ : st ∈ Set.range (map ι) := by

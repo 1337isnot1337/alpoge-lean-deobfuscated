@@ -14,8 +14,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2
 open MvPolynomial
 
-theorem one_le_coeffNorm_of_squarefree {d : ℕ} {F : MvPolynomial (Fin 2) ℤ} (hF : SquarefreeHomogeneousForm d F) :
-    1 ≤ binaryCoeffNorm F := by
+theorem one_le_coeffNorm_of_squarefree {d : ℕ} {F : MvPolynomial (Fin 2) ℤ} (hF : SquarefreeHomogeneousForm d F) : 1 ≤ binaryCoeffNorm F := by
   have hF0 : F ≠ 0 := by
     rintro rfl
     have h := hF.2
@@ -29,11 +28,10 @@ theorem one_le_coeffNorm_of_squarefree {d : ℕ} {F : MvPolynomial (Fin 2) ℤ} 
   exact h1.trans (Finset.single_le_sum (f := fun m => |(F.coeff m : ℝ)|) (fun _ _ => abs_nonneg _) hm)
 
 theorem balanced_to_general_truncated_count : balancedToGeneralTruncatedCount := by
-  intro n d C κ β _ hPos F hF x y hxy hNonzero hPhiAux2
+  intro n d C κ β _ hPos F hF x y hxy hExtra hExtraTwo
   obtain ⟨G, u, v, hG, hGProperty, hu, huv, hv, hcop, hEval⟩ := exists_normalized_coprime_form_eval hF hxy
   obtain ⟨j, hj1, hjBound, hj⟩ := exists_neg_nat_eval_ne_zero hG
-  have hF' : SquarefreeHomogeneousForm d (linearChange (-(j : ℤ)) 1 1 0 G) :=
-      squarefree_form_linear_change_of_det_unit (Or.inr (by ring)) hG
+  have hF' : SquarefreeHomogeneousForm d (linearChange (-(j : ℤ)) 1 1 0 G) := squarefree_form_linear_change_of_det_unit (Or.inr (by ring)) hG
   have hCoeffNeZero : evalBinary (linearChange (-(j : ℤ)) 1 1 0 G) 1 0 ≠ 0 := by
     rw [eval_linear_change]
     simpa using hj
@@ -49,7 +47,7 @@ theorem balanced_to_general_truncated_count : balancedToGeneralTruncatedCount :=
     exact not_isCoprime_zero_zero hxy
   have hjOne : (1 : ℤ) ≤ j := by exact_mod_cast hj1
   have hjLe : (j : ℤ) ≤ d + 1 := by exact_mod_cast hjBound
-  have hdNonneg : (0 : ℤ) ≤ d := Nat.cast_nonneg d
+  have hDNonneg : (0 : ℤ) ≤ d := Nat.cast_nonneg d
   have hw : v ≤ u + j * v := by nlinarith
   have hw' : u + j * v ≤ (d + 2) * v := by nlinarith
   have hCoprime : IsCoprime v (u + j * v) := by
@@ -58,10 +56,10 @@ theorem balanced_to_general_truncated_count : balancedToGeneralTruncatedCount :=
   have hEvalEq : evalBinary (linearChange (-(j : ℤ)) 1 1 0 G) v (u + j * v) = evalBinary F x y := by
     rw [eval_linear_change, ← hEval]
     congr 1 <;> ring
-  have hLAuxiliary2 : 1 ≤ binaryCoeffNorm F := one_le_coeffNorm_of_squarefree hF
-  have hLocalAux : 0 < binaryCoeffNorm (linearChange (-(j : ℤ)) 1 1 0 G) :=
+  have hOneLeNorm : 1 ≤ binaryCoeffNorm F := one_le_coeffNorm_of_squarefree hF
+  have hTwistNormPos : 0 < binaryCoeffNorm (linearChange (-(j : ℤ)) 1 1 0 G) :=
     lt_of_lt_of_le one_pos (one_le_coeffNorm_of_squarefree hF')
-  have hTermNonneg23 : 0 ≤ binaryCoeffNorm G := Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hNormNonneg : 0 ≤ binaryCoeffNorm G := Finset.sum_nonneg fun _ _ => abs_nonneg _
   have hTensorBound : binaryCoeffNorm (linearChange (-(j : ℤ)) 1 1 0 G) ≤ ((d : ℝ) + 2) ^ d * binaryCoeffNorm F := by
     have hmax : max (|-(j : ℤ)| + |1|) (|1| + |0|) ≤ (d : ℤ) + 2 := by
       apply max_le <;> simp <;> omega
@@ -71,23 +69,23 @@ theorem balanced_to_general_truncated_count : balancedToGeneralTruncatedCount :=
     calc binaryCoeffNorm (linearChange (-(j : ℤ)) 1 1 0 G)
         ≤ ((max (|-(j : ℤ)| + |1|) (|1| + |0|) : ℤ) : ℝ) ^ d * binaryCoeffNorm G := padded_tensor_linear_change_le _ _ _ _ hG.1
       _ ≤ ((d : ℝ) + 2) ^ d * binaryCoeffNorm F :=
-        mul_le_mul (pow_le_pow_left₀ h3 h2 d) hGProperty hTermNonneg23 (by positivity)
+        mul_le_mul (pow_le_pow_left₀ h3 h2 d) hGProperty hNormNonneg (by positivity)
   have hHeightEq : pairHeight x y = (v : ℝ) := by
     simp only [pairHeight, hv, Int.cast_max, Int.cast_abs]
   have hCastEq : ((fullRangeConstant C d : ℕ) : ℝ) = ((C : ℝ) + 1) * ((d : ℝ) + 2) ^ 2 := by
     unfold fullRangeConstant
     push_cast
     ring
-  rw [hCastEq, hHeightEq] at hPhiAux2
+  rw [hCastEq, hHeightEq] at hExtraTwo
   rw [hHeightEq]
   have hvLe : (v : ℝ) ≤ ((u + (j : ℤ) * v : ℤ) : ℝ) := by exact_mod_cast hw
   have hMinEq : min (v : ℝ) ((u + (j : ℤ) * v : ℤ) : ℝ) = v := min_eq_left hvLe
   have hC : (C : ℝ) * (1 + Real.log (binaryCoeffNorm (linearChange (-(j : ℤ)) 1 1 0 G))) ≤
       Real.log (min (v : ℝ) ((u + (j : ℤ) * v : ℤ) : ℝ)) := by
     rw [hMinEq]
-    exact mul_one_add_log_le_of_growth_bound hLAuxiliary2 hLocalAux hTensorBound hPhiAux2
+    exact mul_one_add_log_le_of_growth_bound hOneLeNorm hTwistNormPos hTensorBound hExtraTwo
   have key := hPos (linearChange (-(j : ℤ)) 1 1 0 G) hF' hCoeffNeZero v (u + j * v) hvPos (by linarith) hCoprime
-    (by nlinarith) hw' (by rw [hEvalEq]; exact hNonzero) hC
+    (by nlinarith) hw' (by rw [hEvalEq]; exact hExtra) hC
   rw [hMinEq, hEvalEq] at key
   exact key
 

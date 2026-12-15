@@ -9,7 +9,7 @@ public import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 namespace PentagonalExpansion
 
@@ -42,4 +42,4 @@ theorem pentagonal_expansion : PentagonalExpansion := by
     rw [eulerFunction_eq_tprod hq] at h
     simpa only [PentagonalExpansion.pentagonal_coeff_cast] using h
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

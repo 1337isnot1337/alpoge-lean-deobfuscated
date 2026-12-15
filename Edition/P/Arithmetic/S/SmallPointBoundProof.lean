@@ -66,7 +66,7 @@ end SmallPointBoundAssembly
 
 open SmallPointBoundAssembly in
 theorem small_point_bound_holds : SmallPointBoundAssembly := by
-  intro hL hC G G' hGG' hS hT hP g k _ _ V q s 𝒜 hsize F _ _ _ P hU4
+  intro hL hC G G' hGG' hS hT hP g k _ _ V q s 𝒜 hsize F _ _ _ P hPSpec
   obtain ⟨hG, hG'⟩ := hGG'
   have hmono := Function.monotone_iterate_of_id_le (self_le_of_isGrowthFunction4 hG)
   have h₁ : g ≤ G g := self_le_of_isGrowthFunction4 hG g
@@ -74,12 +74,12 @@ theorem small_point_bound_holds : SmallPointBoundAssembly := by
   have h₃ : G (G g) ≤ G' g := (hmono (by norm_num : 2 ≤ 99) g).trans (hG' g)
   have h₄ : G (G (G g)) ≤ G' g := (hmono (by norm_num : 3 ≤ 99) g).trans (hG' g)
   have hqs : q + s ≤ g := hsize.1
-  obtain ⟨z, hEvalAux, hz⟩ := hP k V q s 𝒜 F P (hU4 0)
-  have hSize19 : 𝒜.Size2 (G (G g)) :=
+  obtain ⟨z, hzSpec, hz⟩ := hP k V q s 𝒜 F P (hPSpec 0)
+  have hSizeGG : 𝒜.Size2 (G (G g)) :=
     ⟨hsize.1.trans (h₁.trans h₂), fun i j => exceptional_mono (h₁.trans h₂) (hsize.2 i j)⟩
-  rcases hz _ hSize19 with hex | hgen
+  rcases hz _ hSizeGG with hex | hgen
   · exact Or.inl (exceptional_mono h₄ hex)
-  refine Or.inr fun w i hLocal3 j => ?_
+  refine Or.inr fun w i hwi j => ?_
   have : Nonempty (Fin s) := ⟨j⟩
   choose φ hφ using fun i => Finite.exists_max fun j => w.norm (P.value2 (𝒜.t i j))
   have hinv : ∀ i, AlgOfSize2 (G g) 𝒜.τ (𝒜.t i (φ i))⁻¹ := fun i =>
@@ -100,16 +100,16 @@ theorem small_point_bound_holds : SmallPointBoundAssembly := by
         _ = _ := one_mul _)
     F z w hgen (fun i => i.elim)
   have hB : 1 ≤ w.bound (factorialPNat (G (G g))) := ((hL F).2.1 w _ 1).1
-  have hVal2 : z.val (𝒜.t i₀ (φ i₀))⁻¹ = (z.val (𝒜.t i₀ (φ i₀)))⁻¹ :=
+  have hValInv : z.val (𝒜.t i₀ (φ i₀))⁻¹ = (z.val (𝒜.t i₀ (φ i₀)))⁻¹ :=
     val_inv16 z (hgen _ (exceptional_mono (h₁.trans h₂) (hsize.2 i₀ (φ i₀))))
       (hgen _ (exceptional_mono h₂ (hinv i₀))) (𝒜.ne_zero i₀ (φ i₀))
   have hmax : w.norm (P.value2 (𝒜.t i₀ (φ i₀))) ≤ w.bound (factorialPNat (G (G g))) := by
-    obtain ⟨-, hNormInv, hTermNonneg3, -⟩ := (hL F).1 w (P.value2 (𝒜.t i₀ (φ i₀))) 0
-    rw [hVal2, hEvalAux, hNormInv] at hi₀
-    rcases hTermNonneg3.eq_or_lt with h0 | hpos
+    obtain ⟨-, hLSecond, hLThird, -⟩ := (hL F).1 w (P.value2 (𝒜.t i₀ (φ i₀))) 0
+    rw [hValInv, hzSpec, hLSecond] at hi₀
+    rcases hLThird.eq_or_lt with h0 | hpos
     · rw [← h0]; exact zero_le_one.trans hB
     · rwa [← div_eq_mul_inv, one_le_div hpos] at hi₀
-  exact (hLocal3.2 i₀ (hU4 i₀) _ hB (fun j => (hφ i₀ j).trans hmax) j).trans
+  exact (hwi.2 i₀ (hPSpec i₀) _ hB (fun j => (hφ i₀ j).trans hmax) j).trans
     (bound_factorial_le_of_le hL w h₃)
 
 end ArithmeticCore.Complete2

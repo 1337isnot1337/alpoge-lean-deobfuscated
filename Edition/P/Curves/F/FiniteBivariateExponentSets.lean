@@ -31,21 +31,21 @@ theorem polynomial_result_of_finite_exponents : UltraproductPolynomialStep := by
     rw [hS, Set.Finite.mem_toFinset]
     exact (MvPolynomial.le_totalDegree (MvPolynomial.mem_support_iff.mpr hm)).trans (hG k).2
   set c : (Fin 2 →₀ ℕ) → K := fun m => e fun k => (G k).coeff m with hcEq
-  have hSRel : ∀ m, m ∉ S → c m = 0 := by
-    intro m hPowLeS
+  have hCoeffZero : ∀ m, m ∉ S → c m = 0 := by
+    intro m hmNotMem
     have : (fun k => (G k).coeff m) = 0 := funext fun k => by
       by_contra h
-      exact hPowLeS (hsupp k m h)
+      exact hmNotMem (hsupp k m h)
     simp [c, this]
   refine ⟨∑ m ∈ S, MvPolynomial.monomial m (c m), ?_, ?_, ?_, ?_⟩
   · intro h0
-    have imported_bound_spec : ∀ m ∈ S, ∀ᶠ k in (𝒰 : Filter ℕ), (G k).coeff m = 0 := by
+    have hEventuallyZero : ∀ m ∈ S, ∀ᶠ k in (𝒰 : Filter ℕ), (G k).coeff m = 0 := by
       intro m hm
       have : c m = 0 := by
         have := congrArg (fun p : MvPolynomial (Fin 2) K => p.coeff m) h0
         simpa [MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial, hm] using this
       exact (he.2 _).1 this
-    obtain ⟨k, hk⟩ := ((Filter.eventually_all_finset S).2 imported_bound_spec).exists
+    obtain ⟨k, hk⟩ := ((Filter.eventually_all_finset S).2 hEventuallyZero).exists
     apply (hG k).1
     ext m
     by_cases hm : m ∈ S
@@ -62,9 +62,9 @@ theorem polynomial_result_of_finite_exponents : UltraproductPolynomialStep := by
     rw [Finset.sum_ite_eq']
     split_ifs with hm
     · rfl
-    · exact (hSRel m hm).symm
+    · exact (hCoeffZero m hm).symm
   · intro z
-    have hPointwise : ∀ m : Fin 2 →₀ ℕ,
+    have hCoeffLimit : ∀ m : Fin 2 →₀ ℕ,
         ℓ (fun k => algebraMap (E k) (L k) ((G k).coeff m) * m.prod fun i a => z i k ^ a) =
           algebraMap K Ω (c m) * m.prod fun i a => ℓ (z i) ^ a := by
       intro m
@@ -83,12 +83,12 @@ theorem polynomial_result_of_finite_exponents : UltraproductPolynomialStep := by
       refine Finset.sum_subset (fun m hm => hsupp k m (MvPolynomial.mem_support_iff.mp hm)) ?_
       intro m _ hm
       simp [MvPolynomial.notMem_support_iff.mp hm]
-    have hFun : (fun k => MvPolynomial.aeval (fun i => z i k) (G k)) =
+    have hEvalEq : (fun k => MvPolynomial.aeval (fun i => z i k) (G k)) =
         ∑ m ∈ S, fun k =>
           algebraMap (E k) (L k) ((G k).coeff m) * m.prod fun i a => z i k ^ a := by
       funext k
       rw [hG', Finset.sum_apply]
-    rw [hFun, map_sum, map_sum]
-    simp only [MvPolynomial.aeval_monomial, hPointwise]
+    rw [hEvalEq, map_sum, map_sum]
+    simp only [MvPolynomial.aeval_monomial, hCoeffLimit]
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

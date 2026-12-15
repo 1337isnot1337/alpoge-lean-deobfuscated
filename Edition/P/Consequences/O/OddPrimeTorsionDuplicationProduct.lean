@@ -103,13 +103,13 @@ private lemma discriminant_le_duplication_max (hWitness : IsNonarchimedean v) {W
 
 private lemma discriminant_le_double_x_bound [DecidableEq K] (hWitness : IsNonarchimedean v)
     {W : WeierstrassCurve K} (h₂ : v W.b₂ ≤ 1) (h₄ : v W.b₄ ≤ 1) (h₆ : v W.b₆ ≤ 1)
-    (h₈ : v W.b₈ ≤ 1) {P : W.toAffine.Point} (hP : P ≠ 0) (hFixTwoP : P + P ≠ 0) :
+    (h₈ : v W.b₈ ≤ 1) {P : W.toAffine.Point} (hP : P ≠ 0) (hDoubleNe5 : P + P ≠ 0) :
     v W.Δ * max 1 (v (P.xRep 0)) ^ 4 ≤
       v (importedTwoCubic W (P.xRep 0)) * max 1 (v ((P + P).xRep 0)) := by
   cases P with
   | zero => exact absurd rfl hP
   | some x y h =>
-    have hy : y ≠ W.toAffine.negY x y := fun hy ↦ hFixTwoP (Point.add_self_of_Y_eq hy)
+    have hy : y ≠ W.toAffine.negY x y := fun hy ↦ hDoubleNe5 (Point.add_self_of_Y_eq hy)
     have hψ : importedTwoCubic W x ≠ 0 := (den_duplication_eq_zero_iff h.1).not.mpr hy
     rw [Point.xRep_add_self_of_Y_ne h hy]
     simp only [Point.xRep_some, Matrix.cons_val_zero]
@@ -157,16 +157,16 @@ theorem discriminant_pow_le_torsion_product : IntegralTorsionProductLowerBound :
     have := discriminant_le_double_x_bound hWitness h₂ h₄ h₆ h₈ (hSmulTNe k hk)
       (h2 ▸ hSmulTNe _ (double_mod_mem_nonzero_interval hp hp3 hk))
     rwa [h2] at this
-  have hProdBound := prod_le_prod₀ (fun k _ ↦ by positivity) key
+  have hProdLe := prod_le_prod₀ (fun k _ ↦ by positivity) key
   rw [prod_mul_distrib, prod_mul_distrib, prod_const, Nat.card_Ico, prod_pow,
-    prod_double_mod_eq_prod hp hp3] at hProdBound
+    prod_double_mod_eq_prod hp hp3] at hProdLe
   set M := ∏ k ∈ Ico 1 p, f k
   have hM : 1 ≤ M := one_le_prod₀ fun k _ ↦ le_max_left _ _
   have hψ : v W.Δ ^ (p - 1) ≤ ∏ k ∈ Ico 1 p, v (importedTwoCubic W ((k • T).xRep 0)) := by
     refine (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hM : 1 ≤ M ^ 3)).trans
       (le_of_mul_le_mul_right ?_ (by positivity : 0 < M))
     calc v W.Δ ^ (p - 1) * M ^ 3 * M = v W.Δ ^ (p - 1) * M ^ 4 := by ring
-      _ ≤ _ := hProdBound
+      _ ≤ _ := hProdLe
   unfold normalizedTorsionProduct
   rw [map_div₀, map_pow, map_pow, map_prod, le_div_iff₀ (pow_pos (v.pos hΔ) _), ← sq]
   exact pow_le_pow_left₀ (by positivity) hψ 2

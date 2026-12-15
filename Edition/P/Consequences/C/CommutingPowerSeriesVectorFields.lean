@@ -44,11 +44,11 @@ private theorem sum_smul_pderiv_comp_apply {σ R : Type} [Fintype σ] [CommRing 
     exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
 theorem sum_smul_pderiv_comm {σ R : Type} [Fintype σ] [CommRing R] {d : ℕ}
-    (cLift : Fin d → σ → MvPowerSeries σ R)
-    (h : ∀ i j t, ∑ t', cLift i t' * pderiv t' (cLift j t) = ∑ t', cLift j t' * pderiv t' (cLift i t))
+    (vecFields : Fin d → σ → MvPowerSeries σ R)
+    (h : ∀ i j t, ∑ t', vecFields i t' * pderiv t' (vecFields j t) = ∑ t', vecFields j t' * pderiv t' (vecFields i t))
     (i j : Fin d) (f : MvPowerSeries σ R) :
-    (∑ t, cLift i t • pderiv (R := R) t) ((∑ t, cLift j t • pderiv (R := R) t) f) =
-      (∑ t, cLift j t • pderiv (R := R) t) ((∑ t, cLift i t • pderiv (R := R) t) f) := by
+    (∑ t, vecFields i t • pderiv (R := R) t) ((∑ t, vecFields j t • pderiv (R := R) t) f) =
+      (∑ t, vecFields j t • pderiv (R := R) t) ((∑ t, vecFields i t • pderiv (R := R) t) f) := by
   rw [sum_smul_pderiv_comp_apply, sum_smul_pderiv_comp_apply]
   congr 1
   · rw [Finset.sum_comm]

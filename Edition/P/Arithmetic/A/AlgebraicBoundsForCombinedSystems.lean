@@ -46,10 +46,10 @@ def combinedFreeIndex {σ : Type} (ν : Type) (S : SumProductState σ) : S.U ⊕
 theorem combinedFreeIndex_bijective {σ : Type} (ν : Type) (S : SumProductState σ) : Function.Bijective (combinedFreeIndex ν S) := by
   constructor
   · refine Function.Injective.of_comp (f := Subtype.val) ?_
-    have hVal2 : Subtype.val ∘ combinedFreeIndex ν S = Sum.map Subtype.val (Sum.inl ∘ Subtype.val) := by
+    have hValComp : Subtype.val ∘ combinedFreeIndex ν S = Sum.map Subtype.val (Sum.inl ∘ Subtype.val) := by
       funext p
       rcases p with p | p <;> rfl
-    rw [hVal2]
+    rw [hValComp]
     exact Sum.map_injective.2 ⟨Subtype.val_injective, Sum.inl_injective.comp Subtype.val_injective⟩
   · rintro ⟨x, hx⟩
     rcases Finset.mem_disjSum.1 hx with ⟨a, ha, rfl⟩ | ⟨b, hb, rfl⟩
@@ -69,13 +69,13 @@ end CombinedSystemSize
 
 open CombinedSystemSize in
 theorem combined_system_algebraic_bounds : CombinedSystemAlgebraicBounds := by
-  intro G hG g σ ν K _ _ _ _ _ _ ρ S w hcard hρ hS hESpec2 hEigen
+  intro G hG g σ ν K _ _ _ _ _ _ ρ S w hcard hρ hS hwSpec hDisj
   refine ⟨fun j => ?_, fun l => ?_⟩
   · exact hG (2 * g) S.γ K S.U S.H (w ∘ .inl) (by have := hS.1; omega)
-      (fun j _ => bounded_mono126 (by omega) (hS.2.1 j)) hEigen j
+      (fun j _ => bounded_mono126 (by omega) (hS.2.1 j)) hDisj j
   · have hsize := hG (2 * g) (S.γ ⊕ (σ ⊕ ν)) K (combinedFreeIndices3 ν S) (combinedEquations ρ S) w
       (by rw [Fintype.card_sum]; have := hS.1; omega)
-      (fun i _ => bounded_mono126 (by omega) (combined_equation_bounded hρ hS i)) hESpec2 l
+      (fun i _ => bounded_mono126 (by omega) (combined_equation_bounded hρ hS i)) hwSpec l
     refine algOfSize_reindex_equiv (Equiv.ofBijective _ (combinedFreeIndex_bijective ν S)) ?_ hsize
     rintro (p | p) <;> rfl
 

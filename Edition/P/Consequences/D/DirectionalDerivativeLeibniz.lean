@@ -26,10 +26,10 @@ private lemma iteratedDeriv_comp_const_mul {h : ℂ → ℂ} {U : Set ℂ} (hU :
     have hd : DifferentiableAt ℂ (iteratedDeriv n h) (a * t) := by
       rw [iteratedDeriv_eq_iterate]
       exact (hh.iterated_deriv n _ ht).differentiableAt
-    have hDerivative : HasDerivAt (fun s => a ^ n * iteratedDeriv n h (a * s))
+    have hDeriv : HasDerivAt (fun s => a ^ n * iteratedDeriv n h (a * s))
         (a ^ n * (deriv (iteratedDeriv n h) (a * t) * (a * 1))) t :=
       (hd.hasDerivAt.comp t ((hasDerivAt_id t).const_mul a)).const_mul (a ^ n)
-    rw [iteratedDeriv_succ, heq.deriv_eq, hDerivative.deriv, iteratedDeriv_succ]
+    rw [iteratedDeriv_succ, heq.deriv_eq, hDeriv.deriv, iteratedDeriv_succ]
     ring
 
 private lemma torsionPoint_e1_eq_half_omega1 (Λ : PeriodPair) :
@@ -45,8 +45,7 @@ private lemma weierstrassProduct_along_line (p : ℕ) [Fact p.Prime] (Λ : Perio
     weightedWeierstrassPProductSum Λ c (![Λ.ω₁ / 2, Λ.ω₂ / 2] + t • ![1, a]) = ∑ m, c m *
       (Λ.weierstrassP (t + halfPeriodAddTorsionLift Λ ![1, 0] (m 0)) *
         Λ.weierstrassP (a * t + halfPeriodAddTorsionLift Λ ![0, 1] (m 1))) := by
-  simp only [weightedWeierstrassPProductSum, Fin.prod_univ_two, halfPeriodAddTorsionLift, torsionPoint_e1_eq_half_omega1,
-      torsionPoint_e2_eq_half_omega2]
+  simp only [weightedWeierstrassPProductSum, Fin.prod_univ_two, halfPeriodAddTorsionLift, torsionPoint_e1_eq_half_omega1, torsionPoint_e2_eq_half_omega2]
   refine Finset.sum_congr rfl fun m _ => ?_
   congr 1
   congr 1 <;> congr 1 <;> simp <;> ring
@@ -82,15 +81,15 @@ theorem directional_deriv_formula_holds : DirectionalDerivFormulaStep := by
       Λ.weierstrassP (a * t + halfPeriodAddTorsionLift Λ ![0, 1] (m 1))))
     fun m _ => contDiffAt_const.mul ((h1 m).mul (h2 m)).contDiffAt).trans
     (Finset.sum_congr rfl fun m _ => ?_)
-  have hLt := h1 m
+  have hz1 := h1 m
   have hz2 := h2 m
   have hn1 := (hnot p Λ (m 0) hp).1
   have hn2 := (hnot p Λ (m 1) hp).2
-  generalize halfPeriodAddTorsionLift Λ ![1, 0] (m 0) = z₁ at hLt hn1 ⊢
+  generalize halfPeriodAddTorsionLift Λ ![1, 0] (m 0) = z₁ at hz1 hn1 ⊢
   generalize halfPeriodAddTorsionLift Λ ![0, 1] (m 1) = z₂ at hz2 hn2 ⊢
   rw [iteratedDeriv_const_mul_field (c m)
       (fun t => Λ.weierstrassP (t + z₁) * Λ.weierstrassP (a * t + z₂)),
-    iteratedDeriv_fun_mul hLt.contDiffAt hz2.contDiffAt]
+    iteratedDeriv_fun_mul hz1.contDiffAt hz2.contDiffAt]
   congr 1
   refine Finset.sum_congr rfl fun r _ => ?_
   rw [iteratedDeriv_weierstrassP_affine Λ a z₂ hn2]

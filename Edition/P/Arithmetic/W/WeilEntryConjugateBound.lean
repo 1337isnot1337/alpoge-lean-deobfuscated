@@ -8,7 +8,7 @@ public import P.Arithmetic.A.AveragedThetaValueStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults ComplexConjugate
 open scoped MatrixGroups
@@ -58,19 +58,19 @@ open WeilEntriesConjugateBounded in
 theorem weil_entries_conj_bounded : WeilEntriesConjugateBounded := by
   intro p _ ρ hρ σ g x y
   obtain ⟨hunit, hint, -, -⟩ := hρ
-  have hAction4 : ∑ z, ρ g x z * conj (ρ g x z) = 1 := by
+  have hRowNormSq2 : ∑ z, ρ g x z * conj (ρ g x z) = 1 := by
     have h := congrFun (congrFun (hunit g) x) x
     simpa [Matrix.mul_apply, Matrix.conjTranspose_apply] using h
   have hRowNormSq : ∑ z, ((‖σ (ρ g x z)‖ ^ 2 : ℝ) : ℂ) = 1 := by
-    have h := congrArg σ hAction4
+    have h := congrArg σ hRowNormSq2
     rw [map_sum, map_one] at h
     rw [← h]
     refine Finset.sum_congr rfl fun z _ => ?_
     rw [map_mul, galois_commutes_conj_scaled p σ (hint g x z), Complex.mul_conj, Complex.normSq_eq_norm_sq]
-  have hNormProd : ∑ z, ‖σ (ρ g x z)‖ ^ 2 = 1 := by
+  have hRowNormSqSigma : ∑ z, ‖σ (ρ g x z)‖ ^ 2 = 1 := by
     exact_mod_cast hRowNormSq
   have hle : ‖σ (ρ g x y)‖ ^ 2 ≤ 1 :=
-    hNormProd ▸ Finset.single_le_sum (fun z _ => sq_nonneg ‖σ (ρ g x z)‖) (Finset.mem_univ y)
+    hRowNormSqSigma ▸ Finset.single_le_sum (fun z _ => sq_nonneg ‖σ (ρ g x z)‖) (Finset.mem_univ y)
   nlinarith [norm_nonneg (σ (ρ g x y))]
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

@@ -53,8 +53,7 @@ private theorem IsSeparatingPlaneChart.exists_scaled_deriv_expansion {s : Fin 3 
   have h0 := h.toBasePointFreeGeneratingTriple.ne_zero_of_ne_zero.1
   have hq' := hq.mono (Nat.sub_le (m + G.natDegree) 1)
   refine ⟨q, hq', ?_⟩
-  rw [h.derivative_section_eq_homogeneous, mul_left_comm, he, hq.homogeneous_eval_eq_pow_mul_aeval_aeval h0,
-      hq'.homogeneous_eval_eq_pow_mul_aeval_aeval h0, ← mul_assoc,
+  rw [h.derivative_section_eq_homogeneous, mul_left_comm, he, hq.homogeneous_eval_eq_pow_mul_aeval_aeval h0, hq'.homogeneous_eval_eq_pow_mul_aeval_aeval h0, ← mul_assoc,
     ← pow_succ', Nat.sub_add_cancel (by omega)]
 
 private theorem exists_deriv_pow_decomposition {s s' : Fin 3 → L} {G G' : k[X][Y]}
@@ -62,9 +61,9 @@ private theorem exists_deriv_pow_decomposition {s s' : Fin 3 → L} {G G' : k[X]
     (hg : 2 * genus2 k L + 1 ≤ n)
     (hcov : ∀ P, IsRegularChartAt (chartX s) (chartY s) G P ∨ IsRegularChartAt (chartX s') (chartY s') G' P)
     {j m : ℕ} (hm : 2 * j * n + 1 ≤ m) {w : L} (hw : w ∈ combinedStageValue ((m : ℤ) • A)) :
-    ∃ al ∈ combinedStageValue (((m - j * n : ℕ) : ℤ) • A), ∃ hAlg2 ∈ combinedStageValue (((m - j * n : ℕ) : ℤ) • A),
-      w = scaledPlaneDerivative s G ^ j * al + scaledPlaneDerivative s' G' ^ j * hAlg2 := by
-  have hPowBound8 {t : Fin 3 → L} {F : k[X][Y]} (ht : IsSeparatingPlaneChart A t F) :
+    ∃ al ∈ combinedStageValue (((m - j * n : ℕ) : ℤ) • A), ∃ hAlpha9 ∈ combinedStageValue (((m - j * n : ℕ) : ℤ) • A),
+      w = scaledPlaneDerivative s G ^ j * al + scaledPlaneDerivative s' G' ^ j * hAlpha9 := by
+  have hFromModel {t : Fin 3 → L} {F : k[X][Y]} (ht : IsSeparatingPlaneChart A t F) :
       F.natDegree = n ∧ scaledPlaneDerivative t F ^ j ∈ combinedStageValue (((j * n : ℕ) : ℤ) • A) ∧
         ∀ P, IsRegularChartAt (chartX t) (chartY t) F P →
           AttainsDivisorBound (((j * n : ℕ) : ℤ) • A) (scaledPlaneDerivative t F ^ j) P := by
@@ -74,8 +73,8 @@ private theorem exists_deriv_pow_decomposition {s s' : Fin 3 → L} {G G' : k[X]
       rwa [smul_smul, hF, ← Nat.cast_mul] at this
     · have := ((ht.nonvanishing_iff_good_reduction P).2 hP).pow j
       rwa [smul_smul, hF, ← Nat.cast_mul] at this
-  obtain ⟨-, hH, hHx⟩ := hPowBound8 h
-  obtain ⟨-, hHReal, hDegreeSpec⟩ := hPowBound8 h'
+  obtain ⟨-, hH, hHeightPow⟩ := hFromModel h
+  obtain ⟨-, hHeightPow2, hDegreeSpec⟩ := hFromModel h'
   have hg' : (2 * genus2 k L + 1 : ℤ) ≤ n := by exact_mod_cast hg
   have hm' : (2 * j * n + 1 : ℤ) ≤ m := by exact_mod_cast hm
   have hIndexWeightEq : 2 * (genus2 k L : ℤ) - 1 ≤
@@ -85,11 +84,11 @@ private theorem exists_deriv_pow_decomposition {s s' : Fin 3 → L} {G G' : k[X]
     nlinarith
   have hD : (m : ℤ) • A - ((j * n : ℕ) : ℤ) • A = ((m - j * n : ℕ) : ℤ) • A := by
     rw [← sub_smul, Nat.cast_sub (by nlinarith)]
-  obtain ⟨_, ⟨al, haLe4, rfl⟩, _, ⟨hAlg2, hAlBound, rfl⟩, rfl⟩ := Submodule.mem_sup.1
-    ((riemann_roch_eq_sup_of_no_common_zero hH hHReal (pow_ne_zero _ h.derivative_section_ne_zero)
-      (pow_ne_zero _ h'.derivative_section_ne_zero) (fun P => (hcov P).imp (hHx P) (hDegreeSpec P)) hIndexWeightEq).le hw)
-  rw [hD] at haLe4 hAlBound
-  exact ⟨al, haLe4, hAlg2, hAlBound, rfl⟩
+  obtain ⟨_, ⟨al, hAlMem, rfl⟩, _, ⟨hAlpha9, hAlBound, rfl⟩, rfl⟩ := Submodule.mem_sup.1
+    ((riemann_roch_eq_sup_of_no_common_zero hH hHeightPow2 (pow_ne_zero _ h.derivative_section_ne_zero)
+      (pow_ne_zero _ h'.derivative_section_ne_zero) (fun P => (hcov P).imp (hHeightPow P) (hDegreeSpec P)) hIndexWeightEq).le hw)
+  rw [hD] at hAlMem hAlBound
+  exact ⟨al, hAlMem, hAlpha9, hAlBound, rfl⟩
 
 theorem exists_two_chart_homogeneous_decomposition {s s' : Fin 3 → L} {G G' : k[X][Y]} (h : IsSeparatingPlaneChart A s G)
     (h' : IsSeparatingPlaneChart A s' G') (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n)
@@ -98,10 +97,10 @@ theorem exists_two_chart_homogeneous_decomposition {s s' : Fin 3 → L} {G G' : 
     ∃ q q' : k[X][Y], TotalDegreeLE (m - n) q ∧ TotalDegreeLE (m - n) q' ∧
       w = homogeneousEval4 (m - n) q (s 0) (s 1) (s 2) * scaledPlaneDerivative s G +
         homogeneousEval4 (m - n) q' (s' 0) (s' 1) (s' 2) * scaledPlaneDerivative s' G' := by
-  obtain ⟨al, haLe4, hAlg2, hAlBound, rfl⟩ := exists_deriv_pow_decomposition h h' hA hg hcov (j := 2) (by omega) hw
+  obtain ⟨al, hAlMem, hAlpha9, hAlBound, rfl⟩ := exists_deriv_pow_decomposition h h' hA hg hcov (j := 2) (by omega) hw
   have hN : G.natDegree = n := by have := h.natDegree_eq3; omega
   have hN' : G'.natDegree = n := by have := h'.natDegree_eq3; omega
-  obtain ⟨q, hq, he⟩ := h.exists_scaled_deriv_expansion (by omega) haLe4
+  obtain ⟨q, hq, he⟩ := h.exists_scaled_deriv_expansion (by omega) hAlMem
   obtain ⟨q', hq', hOneLeE4⟩ := h'.exists_scaled_deriv_expansion (by omega) hAlBound
   rw [hN, show m - 2 * n + n = m - n by omega] at hq he
   rw [hN', show m - 2 * n + n = m - n by omega] at hq' hOneLeE4
@@ -115,10 +114,10 @@ theorem exists_two_chart_expansion {s s' : Fin 3 → L} {G G' : k[X][Y]} (h : Is
     (hm : 2 * n + 1 ≤ m) {w : L} (hw : w ∈ combinedStageValue ((m : ℤ) • A)) :
     ∃ q q' : k[X][Y], TotalDegreeLE m q ∧ TotalDegreeLE m q' ∧
       w = homogeneousEval4 m q (s 0) (s 1) (s 2) + homogeneousEval4 m q' (s' 0) (s' 1) (s' 2) := by
-  obtain ⟨al, haLe4, hAlg2, hAlBound, rfl⟩ := exists_deriv_pow_decomposition h h' hA hg hcov (j := 1) (by omega) hw
+  obtain ⟨al, hAlMem, hAlpha9, hAlBound, rfl⟩ := exists_deriv_pow_decomposition h h' hA hg hcov (j := 1) (by omega) hw
   have hN : G.natDegree = n := by have := h.natDegree_eq3; omega
   have hN' : G'.natDegree = n := by have := h'.natDegree_eq3; omega
-  obtain ⟨q, hq, he⟩ := h.exists_scaled_deriv_expansion (by omega) haLe4
+  obtain ⟨q, hq, he⟩ := h.exists_scaled_deriv_expansion (by omega) hAlMem
   obtain ⟨q', hq', hOneLeE4⟩ := h'.exists_scaled_deriv_expansion (by omega) hAlBound
   rw [hN, show m - 1 * n + n = m by omega] at hq he
   rw [hN', show m - 1 * n + n = m by omega] at hq' hOneLeE4
@@ -146,8 +145,8 @@ theorem homogeneous_eval_space_eq_stage {io : Type} [Fintype io] {e : io → L} 
 theorem exists_homogeneous_pair_decomposition {io : Type} [Fintype io] {e : io → L} (hA : A.degree = n)
     (hg : 2 * genus2 k L + 1 ≤ n) (hc : NonzeroNatCastsThrough k (8 * n ^ 4))
     (he : Submodule.span k (Set.range e) = combinedStageValue A) {u v N : ℕ} {U V : L}
-    (hU : U ∈ combinedStageValue ((u : ℤ) • A)) (hV : V ∈ combinedStageValue ((v : ℤ) • A)) (hU3 : U ≠ 0) (hV0 : V ≠ 0)
-    (hVanish : ∀ P, AttainsDivisorBound ((u : ℤ) • A) U P ∨ AttainsDivisorBound ((v : ℤ) • A) V P)
+    (hU : U ∈ combinedStageValue ((u : ℤ) • A)) (hV : V ∈ combinedStageValue ((v : ℤ) • A)) (hUNe2 : U ≠ 0) (hV0 : V ≠ 0)
+    (hAttains : ∀ P, AttainsDivisorBound ((u : ℤ) • A) U P ∨ AttainsDivisorBound ((v : ℤ) • A) V P)
     (hN : u + v + 2 * n + 1 ≤ N) {w : L} (hw : w ∈ combinedStageValue ((N : ℤ) • A)) :
     ∃ b ∈ homogeneousEvalSpace k e (N - u), ∃ b' ∈ homogeneousEvalSpace k e (N - v), w = b * U + b' * V := by
   have hg' : (2 * genus2 k L + 1 : ℤ) ≤ n := by exact_mod_cast hg
@@ -156,7 +155,7 @@ theorem exists_homogeneous_pair_decomposition {io : Type} [Fintype io] {e : io �
     simp only [map_sub, map_zsmul, hA, smul_eq_mul]
     nlinarith
   obtain ⟨_, ⟨b, hb, rfl⟩, _, ⟨b', hb', rfl⟩, rfl⟩ :=
-    Submodule.mem_sup.1 ((riemann_roch_eq_sup_of_no_common_zero hU hV hU3 hV0 hVanish hIndexWeightEq).le hw)
+    Submodule.mem_sup.1 ((riemann_roch_eq_sup_of_no_common_zero hU hV hUNe2 hV0 hAttains hIndexWeightEq).le hw)
   have hsub (t : ℕ) (ht : t ≤ N) : (N : ℤ) • A - (t : ℤ) • A = ((N - t : ℕ) : ℤ) • A := by
     rw [← sub_smul, Nat.cast_sub ht]
   rw [hsub u (by omega)] at hb

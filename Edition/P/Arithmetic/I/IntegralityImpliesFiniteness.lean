@@ -52,10 +52,10 @@ theorem bounded_admissible_finite_of_denom : integralityImpliesFiniteness := by
   have hfin : (Set.univ.pi fun _ : Fin s =>
       {x : F | IsIntegral ℤ x ∧ ∀ φ : F →+* ℂ, ‖φ x‖ ≤ B}).Finite :=
     Set.Finite.pi fun _ => Embeddings.finite_of_norm_le F ℂ B
-  have hNBound : (N : F) ≠ 0 := Nat.cast_ne_zero.2 hN.ne'
+  have hNNe : (N : F) ≠ 0 := Nat.cast_ne_zero.2 hN.ne'
   have hinj : Function.Injective fun a : Fin s → F => fun k => (N : F) * a k := fun a b h =>
-    funext fun k => mul_left_cancel₀ hNBound (congrFun h k)
-  refine (hfin.preimage hinj.injOn).subset fun a ⟨hai, haReal⟩ => ?_
+    funext fun k => mul_left_cancel₀ hNNe (congrFun h k)
+  refine (hfin.preimage hinj.injOn).subset fun a ⟨hai, haMem⟩ => ?_
   simp only [Set.mem_preimage, Set.mem_pi, Set.mem_univ, Set.mem_ofPred_eq, true_implies]
   intro k
   refine ⟨hint a hai k, fun φ => ?_⟩
@@ -64,7 +64,7 @@ theorem bounded_admissible_finite_of_denom : integralityImpliesFiniteness := by
       (le_max_right _ _)
   have h1 : ‖φ (a k)‖ ≤ (∑ l, InfinitePlace.mk φ (U k l)) * max R 0 := by
     rw [← InfinitePlace.apply]
-    exact abs_coord_le_of_left_inverse V U hU a R haReal _ k
+    exact abs_coord_le_of_left_inverse V U hU a R haMem _ k
   have h2 : (∑ l, InfinitePlace.mk φ (U k l)) * max R 0 ≤
       ∑ k', ∑ φ' : F →+* ℂ, (∑ l, InfinitePlace.mk φ' (U k' l)) * max R 0 :=
     (Finset.single_le_sum (f := fun φ' : F →+* ℂ => (∑ l, InfinitePlace.mk φ' (U k l)) * max R 0)

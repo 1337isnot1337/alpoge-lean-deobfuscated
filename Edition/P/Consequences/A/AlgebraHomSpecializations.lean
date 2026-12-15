@@ -29,8 +29,7 @@ theorem aeval_comp_alg_hom {B C : Type} [CommRing B] [CommRing C] [Algebra E B] 
     (u : σ → B) (q : MvPolynomial σ E) : aeval (fun l => f (u l)) q = f (aeval u q) := by
   exact (DFunLike.congr_fun (MvPolynomial.comp_aeval u f) q).symm
 
-theorem Specializes3.specializesPolynomialRelations {W : σ → K} {w : σ → E} (h : Specializes3 E W w) :
-    SpecializesPolynomialRelations E W w := by
+theorem Specializes3.specializesPolynomialRelations {W : σ → K} {w : σ → E} (h : Specializes3 E W w) : SpecializesPolynomialRelations E W w := by
   obtain ⟨B, _, _, ι, φ, u, hι, hW, hw⟩ := h
   intro q hq
   have e1 : W = fun l => ι (u l) := funext fun l => (hW l).symm
@@ -64,13 +63,13 @@ theorem Specializes3.pair2 (i : K →ₐ[E] M) (j : L →ₐ[E] M) (hi : Functio
   obtain ⟨B, _, _, ι, φ, u, hι, hW, hw⟩ := h
   obtain ⟨B', _, _, ι', φ', u', hι', hW', hw'⟩ := h'
   let iR : TensorProduct E B B' →ₐ[E] M := Algebra.TensorProduct.productMap (i.comp ι) (j.comp ι')
-  have hiAux3 : Function.Injective iR := by
+  have hInjective : Function.Injective iR := by
     have : iR = (Algebra.TensorProduct.productMap i j).comp (Algebra.TensorProduct.map ι ι') :=
       Algebra.TensorProduct.ext' fun a b => by simp [iR]
     rw [this]
     exact hi.comp (TensorProduct.map_injective_of_flat_flat ι.toLinearMap ι'.toLinearMap hι hι')
   refine ⟨TensorProduct E B B', inferInstance, inferInstance, iR, Algebra.TensorProduct.productMap φ φ',
-    Sum.elim (fun l => u l ⊗ₜ 1) fun l => 1 ⊗ₜ u' l, hiAux3, ?_, ?_⟩
+    Sum.elim (fun l => u l ⊗ₜ 1) fun l => 1 ⊗ₜ u' l, hInjective, ?_, ?_⟩
   · rintro (l | l) <;> simp [iR, hW, hW']
   · rintro (l | l) <;> simp [hw, hw']
 

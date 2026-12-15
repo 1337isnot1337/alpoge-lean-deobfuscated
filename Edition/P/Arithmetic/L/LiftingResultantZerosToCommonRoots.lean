@@ -53,8 +53,8 @@ theorem fin_succ_equiv_coeff_top_eq_one {K : Type} [Field K] {q m : ℕ} {f : Mv
     simp only [Finsupp.cons_zero, Finsupp.cons_succ] at hw
     have hpos : 0 < ∑ i, s i := by
       obtain ⟨i, hi⟩ : ∃ i, s i ≠ 0 := by
-        by_contra imported_bound_spec
-        exact hs (Finsupp.ext fun i => not_not.1 fun h => imported_bound_spec ⟨i, h⟩)
+        by_contra hNoNonzeroCoeff
+        exact hs (Finsupp.ext fun i => not_not.1 fun h => hNoNonzeroCoeff ⟨i, h⟩)
       exact lt_of_lt_of_le (Nat.pos_of_ne_zero hi) (Finset.single_le_sum (by simp) (Finset.mem_univ i))
     omega
 
@@ -64,30 +64,30 @@ open ResultantCommonRootLifting in
 theorem exists_common_root_of_resultant_zero2 : ResultantCommonRootLifting := by
   intro K L _ _ _ _ q m f g hm hf hf1 hg t ht
   set φ : MvPolynomial (Fin q) K →+* L := (aeval t).toRingHom with hφ
-  have hFAux2 : (finSuccEquiv K q f).Monic := by
+  have hFinSuccMonic : (finSuccEquiv K q f).Monic := by
     have hc := fin_succ_equiv_coeff_top_eq_one hf hf1
     have hd : (finSuccEquiv K q f).natDegree = m :=
       le_antisymm (nat_degree_fin_succ_equiv_le hf)
         (Polynomial.le_natDegree_of_ne_zero (by rw [hc]; exact one_ne_zero))
     rw [Polynomial.Monic, Polynomial.leadingCoeff, hd, hc]
-  have hDiff : ((finSuccEquiv K q f).map φ).natDegree = m := by
-    rw [hFAux2.natDegree_map]
+  have hMapNatDegree : ((finSuccEquiv K q f).map φ).natDegree = m := by
+    rw [hFinSuccMonic.natDegree_map]
     exact le_antisymm (nat_degree_fin_succ_equiv_le hf)
       (Polynomial.le_natDegree_of_ne_zero (by rw [fin_succ_equiv_coeff_top_eq_one hf hf1]; exact one_ne_zero))
-  have hMapF : ((finSuccEquiv K q f).map φ).Monic := hFAux2.map φ
-  have hG2 : ((finSuccEquiv K q g).map φ).natDegree ≤ m :=
+  have hMapMonic : ((finSuccEquiv K q f).map φ).Monic := hFinSuccMonic.map φ
+  have hgMapDegLe : ((finSuccEquiv K q g).map φ).natDegree ≤ m :=
     (Polynomial.natDegree_map_le).trans (nat_degree_fin_succ_equiv_le hg)
   have hres : ((finSuccEquiv K q f).map φ).resultant ((finSuccEquiv K q g).map φ)
       ((finSuccEquiv K q f).map φ).natDegree m = 0 := by
-    rw [hDiff, Polynomial.resultant_map_map]
+    rw [hMapNatDegree, Polynomial.resultant_map_map]
     exact ht
-  rw [Polynomial.resultant_eq_prod_eval _ _ _ hG2 (IsAlgClosed.splits _), hMapF.leadingCoeff, one_pow,
+  rw [Polynomial.resultant_eq_prod_eval _ _ _ hgMapDegLe (IsAlgClosed.splits _), hMapMonic.leadingCoeff, one_pow,
     one_mul, Multiset.prod_eq_zero_iff, Multiset.mem_map] at hres
-  obtain ⟨T, hT, hDegreeEstimate⟩ := hres
+  obtain ⟨T, hT, hTSpec⟩ := hres
   refine ⟨T, ?_, ?_⟩
   · rw [← eval_map_fin_succ_equiv]
-    exact ((Polynomial.mem_roots hMapF.ne_zero).1 hT)
+    exact ((Polynomial.mem_roots hMapMonic.ne_zero).1 hT)
   · rw [← eval_map_fin_succ_equiv]
-    exact hDegreeEstimate
+    exact hTSpec
 
 end ArithmeticCore.WeightedCopyFamily.HasJacobianPowerIdentity

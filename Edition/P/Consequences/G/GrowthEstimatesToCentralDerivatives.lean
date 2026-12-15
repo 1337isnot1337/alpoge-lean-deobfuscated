@@ -16,10 +16,10 @@ private theorem card_divisors_le_two_sqrt (n : ℕ) :
     intro d hd
     rw [Nat.mem_divisors] at hd
     obtain ⟨⟨e, he⟩, hn⟩ := hd
-    have hdNonneg : 0 < d := Nat.pos_of_ne_zero (by rintro rfl; exact hn (by simpa using he))
+    have hdPos : 0 < d := Nat.pos_of_ne_zero (by rintro rfl; exact hn (by simpa using he))
     have he0 : 0 < e := Nat.pos_of_ne_zero (by rintro rfl; exact hn (by simpa using he))
     rcases Nat.le_sqrt_of_eq_mul he with h | h
-    · exact Finset.mem_union_left _ (Finset.mem_Icc.2 ⟨hdNonneg, h⟩)
+    · exact Finset.mem_union_left _ (Finset.mem_Icc.2 ⟨hdPos, h⟩)
     · refine Finset.mem_union_right _ (Finset.mem_image.2 ⟨e, Finset.mem_Icc.2 ⟨he0, h⟩, ?_⟩)
       rw [he, Nat.mul_div_cancel _ he0]
   have hcard : n.divisors.card ≤ 2 * n.sqrt := by
@@ -39,13 +39,13 @@ private theorem lseries_term_norm_le (a : ℕ → ℤ) (ha : satisfiesDivisorSqr
   split_ifs with hn
   · subst hn; simp
   · have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast Nat.one_le_iff_ne_zero.2 hn
-    have hnNonneg : (0 : ℝ) < n := by linarith
+    have hnPos : (0 : ℝ) < n := by linarith
     have h1 : ‖(a n : ℂ)‖ ≤ 2 * n := by
       rw [Complex.norm_intCast]
       calc |(a n : ℝ)| ≤ n.divisors.card * √(n : ℝ) := ha n
         _ ≤ 2 * √(n : ℝ) * √(n : ℝ) := by
           gcongr; exact card_divisors_le_two_sqrt   n
-        _ = 2 * n := by rw [mul_assoc, Real.mul_self_sqrt hnNonneg.le]
+        _ = 2 * n := by rw [mul_assoc, Real.mul_self_sqrt hnPos.le]
     have h2 : (n : ℝ) ^ (4 : ℝ) ≤ (n : ℝ) ^ s.re := Real.rpow_le_rpow_of_exponent_le hn1 hs
     have h3 : (n : ℝ) ^ (4 : ℝ) = (n : ℝ) ^ (4 : ℕ) := by
       rw [show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
@@ -87,15 +87,15 @@ private theorem lseries_norm_sub_one_le_half (a : ℕ → ℤ) (G : ℂ → ℂ)
     have h := (summable_nat_add_iff 2).2 ((Real.summable_one_div_nat_pow (p := 3)).2 (by norm_num))
     refine (h.mul_left 2).congr fun n => ?_
     push_cast; ring
-  have hSqrtBound : Summable fun n => ‖T (n + 2)‖ :=
+  have hSummable : Summable fun n => ‖T (n + 2)‖ :=
     Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hb hsum
-  have hT' : Summable T := (summable_nat_add_iff 2).1 (Summable.of_norm hSqrtBound)
-  have hGProperty : G s = 1 + ∑' n, T (n + 2) := by
+  have hT' : Summable T := (summable_nat_add_iff 2).1 (Summable.of_norm hSummable)
+  have hGExpand : G s = 1 + ∑' n, T (n + 2) := by
     rw [hG.2 s (by linarith), LSeries, ← hT, ← hT'.sum_add_tsum_nat_add 2]
     simp [Finset.sum_range_succ, hT, h1]
-  rw [hGProperty, add_sub_cancel_left]
-  calc ‖∑' n, T (n + 2)‖ ≤ ∑' n, ‖T (n + 2)‖ := norm_tsum_le_tsum_norm hSqrtBound
-    _ ≤ ∑' n : ℕ, 2 / (((n : ℝ) + 2) ^ 3) := hSqrtBound.tsum_le_tsum hb hsum
+  rw [hGExpand, add_sub_cancel_left]
+  calc ‖∑' n, T (n + 2)‖ ≤ ∑' n, ‖T (n + 2)‖ := norm_tsum_le_tsum_norm hSummable
+    _ ≤ ∑' n : ℕ, 2 / (((n : ℝ) + 2) ^ 3) := hSummable.tsum_le_tsum hb hsum
     _ ≤ 1 / 2 := tsum_two_div_cube_le_half
 
 private theorem norm_iterated_deriv_one_le {G : ℂ → ℂ} (hG : Differentiable ℂ G) (r : ℕ) {ρ B : ℝ}
@@ -105,28 +105,28 @@ private theorem norm_iterated_deriv_one_le {G : ℂ → ℂ} (hG : Differentiabl
     fun z hz => hB z (mem_sphere_iff_norm.1 hz).le
 
 public theorem growth_bounds_imply_derivative_bound : GrowthBoundsImplyDerivativeBound := by
-  intro hPG relativeDegreeError hRestrict r δ hδ
+  intro hPG hRelError hRestrict r δ hδ
   obtain ⟨A, hA⟩ := hPG
-  obtain ⟨C₁, ρ₁, hRho6, h₁⟩ := relativeDegreeError A δ hδ
-  obtain ⟨C₂, ρ₂, hRhoSecond, h₂⟩ := hRestrict δ hδ
+  obtain ⟨C₁, ρ₁, hRhoOnePos, h₁⟩ := hRelError A δ hδ
+  obtain ⟨C₂, ρ₂, hRhoTwoPos, h₂⟩ := hRestrict δ hδ
   refine ⟨max (r.factorial * C₁ / ρ₁ ^ r) (r.factorial * C₂ / ρ₂ ^ r), ?_⟩
-  intro M f a G θ hM hf hA7 ha hG hθ
+  intro M f a G θ hM hf hfCoeff ha hG hθ
   have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM
-  have hMBound : (0 : ℝ) < M := by linarith
+  have hMPos : (0 : ℝ) < M := by linarith
   rcases hθ with ⟨rfl, hz⟩ | ⟨rfl, hF⟩
   · have hb : ∀ s : ℂ, ‖s - 1‖ ≤ ρ₁ → ‖G s‖ ≤ C₁ * (M : ℝ) ^ δ := by
       intro s hs
-      have := h₁ G (log M) (Real.log_nonneg hM1) hG.1 hz (lseries_norm_sub_one_le_half a G hA7 ha hG)
+      have := h₁ G (log M) (Real.log_nonneg hM1) hG.1 hz (lseries_norm_sub_one_le_half a G hfCoeff ha hG)
         (fun s h0 h12 => hA M f a G hM hf ha hG s h0 h12) s hs
-      rwa [Real.rpow_def_of_pos hMBound, mul_comm (log _)]
+      rwa [Real.rpow_def_of_pos hMPos, mul_comm (log _)]
     calc ‖iteratedDeriv r G 1‖ ≤ r.factorial * (C₁ * (M : ℝ) ^ δ) / ρ₁ ^ r :=
-          norm_iterated_deriv_one_le hG.1 r hRho6 hb
+          norm_iterated_deriv_one_le hG.1 r hRhoOnePos hb
       _ = r.factorial * C₁ / ρ₁ ^ r * (M : ℝ) ^ (0 + δ) := by rw [zero_add]; ring
       _ ≤ _ := by gcongr; exact le_max_left _ _
   · have hb : ∀ s : ℂ, ‖s - 1‖ ≤ ρ₂ → ‖G s‖ ≤ C₂ * (M : ℝ) ^ (1 / 4 + δ) :=
       fun s hs => h₂ M f a G hM hf ha hG hF s hs
     calc ‖iteratedDeriv r G 1‖ ≤ r.factorial * (C₂ * (M : ℝ) ^ (1 / 4 + δ)) / ρ₂ ^ r :=
-          norm_iterated_deriv_one_le hG.1 r hRhoSecond hb
+          norm_iterated_deriv_one_le hG.1 r hRhoTwoPos hb
       _ = r.factorial * C₂ / ρ₂ ^ r * (M : ℝ) ^ (1 / 4 + δ) := by ring
       _ ≤ _ := by gcongr; exact le_max_right _ _
 

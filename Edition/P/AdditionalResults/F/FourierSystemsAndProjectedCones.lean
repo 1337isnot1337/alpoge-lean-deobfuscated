@@ -110,15 +110,15 @@ omit [Fintype κ] in
 private theorem exists_reduced_projected_parametrization {p : Option κ → ℂ} (hp : p ∈ X.projectedCone y f) :
     ∃ s, ∃ x : ℂ × (σ → ℂ), x.1 ≠ 0 ∧ x.2 ∈ X.reduced ∧ scaledProjection X y f s x = p := by
   obtain ⟨_, ⟨s, ξ, hξ, c, hc, rfl⟩, rfl⟩ := hp
-  obtain ⟨s', hsMem20, hXi, c', hc', h⟩ := X.reduce s ξ hξ
-  exact ⟨s', (c * c', hsMem20), mul_ne_zero hc hc', hXi, funext fun o => by simp [scaledProjection, h, mul_assoc]⟩
+  obtain ⟨s', hsMem20, hReduced25, c', hc', h⟩ := X.reduce s ξ hξ
+  exact ⟨s', (c * c', hsMem20), mul_ne_zero hc hc', hReduced25, funext fun o => by simp [scaledProjection, h, mul_assoc]⟩
 
 omit [Fintype κ] in
 private theorem exists_chart_preimage_for_index {p : Option κ → ℂ} (hp : p ∈ X.projectedCone y f) (s' : S) :
     ∃ x : ℂ × (σ → ℂ), x.2 ∈ X.domain ∧ scaledProjection X y f s' x = p := by
   obtain ⟨_, ⟨s, ξ, hξ, c, -, rfl⟩, rfl⟩ := hp
-  obtain ⟨hsMem20, hXi, c', -, h⟩ := X.conjugate s s' ξ hξ
-  exact ⟨(c * c', hsMem20), hXi, funext fun o => by simp [scaledProjection, h, mul_assoc]⟩
+  obtain ⟨hsMem20, hReduced25, c', -, h⟩ := X.conjugate s s' ξ hξ
+  exact ⟨(c * c', hsMem20), hReduced25, funext fun o => by simp [scaledProjection, h, mul_assoc]⟩
 
 private theorem analytic_at_chart (hAnalytic2 : ∀ s, AnalyticOnNhd ℂ (X.value s) X.domain) (s : S)
     {x : ℂ × (σ → ℂ)}
@@ -165,7 +165,7 @@ theorem exists_immersive_chart_of_dominates (hAnalytic2 : ∀ s, AnalyticOnNhd �
   obtain ⟨s, ⟨c, ξ⟩, hc, hξ, rfl⟩ := exists_reduced_projected_parametrization hp
   have hd := X.hSiegel4 hξ
   refine ⟨scaledProjection X y f s, (c, ξ), analytic_at_chart hAnalytic2 s hd, rfl, eventually_chart_mem_projected_cone hc hd, ?_⟩
-  rintro ⟨a, w⟩ hWitness
+  rintro ⟨a, w⟩ hPoint
   have hg : ∀ i, HasFDerivAt (fun z => X.value s z i) (fderiv ℂ (fun z => X.value s z i) ξ) ξ :=
     fun i =>
     (analyticAt_pi_iff.1 (hAnalytic2 s _ hd) i).differentiableAt.hasFDerivAt
@@ -173,7 +173,7 @@ theorem exists_immersive_chart_of_dominates (hAnalytic2 : ∀ s, AnalyticOnNhd �
     ((hg (o.elim f y)).comp (c, ξ) hasFDerivAt_snd)
   have hrel : ∀ l, c * fderiv ℂ (fun z => X.value s z (y l)) ξ w + X.value s ξ (y l) * a = 0 :=
     fun l => by
-    have := congrFun hWitness l
+    have := congrFun hPoint l
     rw [show fderiv ℂ (scaledProjection X y f s) (c, ξ) = _ from hφ.fderiv] at this
     simpa using this
   have hw : w = 0 := hy s ξ hξ (-a / c) w fun l => by
@@ -204,7 +204,7 @@ theorem mem_of_closure_of_coord_ne_zero (hAnalytic2 : ∀ s, AnalyticOnNhd ℂ (
     ⟨‖p o‖ / (‖p ∘ some‖ + 1), by positivity, by
       rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]; nlinarith⟩
   choose K hK hd h1 h2 using fun s => hf s δ hδ
-  choose m hm hmAux2 using fun s => exists_pos_lower_bound_on_compact hAnalytic2 s (hK s) (hd s) (h1 s)
+  choose m hm hBound112 using fun s => exists_pos_lower_bound_on_compact hAnalytic2 s (hK s) (hd s) (h1 s)
   have hcont : Continuous fun q : Option κ → ℂ => ‖q ∘ some‖ :=
     (continuous_pi fun l => continuous_apply (some l)).norm
   have hU : IsOpen {q : Option κ → ℂ | δ * ‖q ∘ some‖ < ‖q o‖ ∧ ‖q ∘ some‖ < ‖p ∘ some‖ + 1} :=
@@ -224,7 +224,7 @@ theorem mem_of_closure_of_coord_ne_zero (hAnalytic2 : ∀ s, AnalyticOnNhd ℂ (
     have hxK := h2 s _ hx (le_of_mul_le_mul_left hLeftCond.le (norm_pos_iff.2 hc))
     refine Set.mem_iUnion.2 ⟨s, x, ⟨?_, hxK⟩, rfl⟩
     rw [mem_closedBall_zero_iff, le_div_iff₀ (hm s)]
-    exact (mul_le_mul_of_nonneg_left (hmAux2 s _ hxK) (norm_nonneg _)).trans hRightCond.le
+    exact (mul_le_mul_of_nonneg_left (hBound112 s _ hxK) (norm_nonneg _)).trans hRightCond.le
 
 theorem mem_of_closure_of_none_ne_zero (hAnalytic2 : ∀ s, AnalyticOnNhd ℂ (X.value s) X.domain)
     (hf : X.HasCompactRatioSuperlevels y f) :
@@ -235,7 +235,7 @@ theorem exists_bound8 (hAnalytic2 : ∀ s, AnalyticOnNhd ℂ (X.value s) X.domai
     ∃ C : ℝ, ∀ p ∈ X.projectedCone y f, ‖p none‖ ≤ C * ‖p ∘ some‖ := by
   have key : ∀ s, ∃ C : ℝ, ∀ ξ ∈ X.reduced, ‖X.value s ξ f‖ ≤ C * ‖X.value s ξ ∘ y‖ := fun s => by
     obtain ⟨K, hK, hd, h1, h2⟩ := hf s 1 one_pos
-    obtain ⟨m, hm, hmAux2⟩ := exists_pos_lower_bound_on_compact hAnalytic2 s hK hd h1
+    obtain ⟨m, hm, hBound112⟩ := exists_pos_lower_bound_on_compact hAnalytic2 s hK hd h1
     obtain ⟨C, hC⟩ :=
       hK.exists_bound_of_continuousOn (continuousOn_pi.1 ((hAnalytic2 s).continuousOn.mono hd) f)
     refine ⟨max 1 (|C| / m), fun ξ hξ => ?_⟩
@@ -243,7 +243,7 @@ theorem exists_bound8 (hAnalytic2 : ∀ s, AnalyticOnNhd ℂ (X.value s) X.domai
     · have hValueEstimate := h2 ξ hξ h
       calc ‖X.value s ξ f‖ ≤ |C| / m * m := by
             rw [div_mul_cancel₀ _ hm.ne']; exact (hC ξ hValueEstimate).trans (le_abs_self C)
-        _ ≤ _ := mul_le_mul (le_max_right _ _) (hmAux2 ξ hValueEstimate) hm.le (by positivity)
+        _ ≤ _ := mul_le_mul (le_max_right _ _) (hBound112 ξ hValueEstimate) hm.le (by positivity)
     · exact (not_le.1 h).le.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _))
   choose C hC using key
   obtain ⟨D, hD⟩ := (Set.finite_range C).bddAbove

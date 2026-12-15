@@ -41,8 +41,8 @@ private lemma integralChartRing_le_valuation {L F : Type} [Field L] [NumberField
 
 theorem finite_log_cover_reduction : finiteLogCoverReduction := by
   intro hcover hSpan g
-  obtain ⟨M₀, hM5, h⟩ := hSpan g
-  refine ⟨M₀, hM5, fun M hM hdvd τ hτ L _ _ i y hy F _ _ ρ hρ m hm => ?_⟩
+  obtain ⟨M₀, hM0, h⟩ := hSpan g
+  refine ⟨M₀, hM0, fun M hM hdvd τ hτ L _ _ i y hy F _ _ ρ hρ m hm => ?_⟩
   obtain ⟨c, hc, hcs⟩ := h M hM hdvd τ hτ L i y hy F ρ hρ m hm
   let e := Fintype.equivFin (ThetaCharacteristic g M)
   refine ⟨c, Fintype.card (ThetaCharacteristic g M), fun k => integralChartRing hM ρ (e.symm k), hc,

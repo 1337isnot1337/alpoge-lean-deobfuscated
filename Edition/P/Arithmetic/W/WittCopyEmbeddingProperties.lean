@@ -16,7 +16,7 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials.SevenSlotEmbedding (mapCoo
 
 namespace copyEmbeddingProperties
 
-section importedLogarithmicGeneralBound
+section WeightedDegree3
 variable {p : ℕ} {ι κ : Type} {dep : ι → ℕ} {depPrime : κ → ℕ} {K : Type} [CommRing K]
   {S : Type} [CommRing S] [Algebra K S]
 
@@ -35,7 +35,7 @@ theorem rename_mem_weight_at_least3 (φ : κ → ι) (h : ∀ k, depPrime k = de
   rw [indexWeight_mapDomain_reindex]
   exact hQ (mem_support_iff.2 hb)
 
-end importedLogarithmicGeneralBound
+end WeightedDegree3
 
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (d r m : ℕ) (i : Fin d)
 

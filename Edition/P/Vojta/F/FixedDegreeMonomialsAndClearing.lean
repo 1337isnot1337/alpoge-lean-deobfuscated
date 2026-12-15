@@ -12,10 +12,9 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
-open MvPolynomial ArithmeticCore.V.QuotientAndDeterminantSizeBounds
-    ArithmeticCore.V.QuotientAndDeterminantSizeBounds.AuxiliaryPolynomials2
-open Size2.MonicRootAddMulBound (bounded_add2 bounded_mul26 bounded_mono92)
-open ExplicitBoundsAndTwoVarietyInputs.HypersurfaceHeightBound (bounded_rename22 bounded_neg2)
+open MvPolynomial ArithmeticCore.V.QuotientAndDeterminantSizeBounds ArithmeticCore.V.QuotientAndDeterminantSizeBounds.AuxiliaryPolynomials2
+open Size2.SizeBounds5 (bounded_add2 bounded_mul26 bounded_mono92)
+open ExplicitBoundsAndTwoVarietyInputs.Encoding4 (bounded_rename22 bounded_neg2)
 
 namespace ClearedMonomialBounds
 
@@ -55,7 +54,7 @@ theorem bounded_sub {τ : Type} {g : ℕ} {P Q : MvPolynomial τ ℤ} (hP : Boun
 theorem specialize_den_num_relation {γ α β σ μ : Type} (den : MvPolynomial (γ ⊕ α) ℤ)
     (num : β → MvPolynomial (γ ⊕ α) ℤ)
     (e : σ → α) (u : α) (a E g : ℕ) (mon : μ → σ →₀ ℕ) (hg : 1 ≤ g) (hden : Bounded2 g den)
-    (hnum : ∀ l, Bounded2 g (num l)) (ha : a ≤ g) (hE : E ≤ g) (hMon : ∀ i, (mon i).degree ≤ g)
+    (hnum : ∀ l, Bounded2 g (num l)) (ha : a ≤ g) (hE : E ≤ g) (hMonoMem : ∀ i, (mon i).degree ≤ g)
     (q : β ⊕ Bool ⊕ μ × μ) : Bounded2 (2 * g + 4) (clearedMonomial den num e u a E mon q) := by
   rcases q with l | b | ⟨b, i⟩
   · simp only [clearedMonomial]
@@ -80,7 +79,7 @@ theorem specialize_den_num_relation {γ α β σ μ : Type} (den : MvPolynomial 
       (bounded_rename22 (Sum.inr ∘ Sum.inl ∘ Sum.inl ∘ e) (bounded_monomial_one2 (mon i)))
     have h2 := bounded_mul26 (bounded_X (Sum.inr (Sum.inr (Sum.inl 3)) : γ ⊕ AuxiliaryRelationVar α β μ))
       (bounded_X (Sum.inr (Sum.inr (Sum.inr (Sum.inr (b, i, false)))) : γ ⊕ AuxiliaryRelationVar α β μ))
-    have h3 := bounded_add2 (bounded_mono92 (by have := hMon i; omega : 1 + (mon i).degree ≤ g + 1) h1)
+    have h3 := bounded_add2 (bounded_mono92 (by have := hMonoMem i; omega : 1 + (mon i).degree ≤ g + 1) h1)
       (bounded_mono92 (by omega : 1 + 1 ≤ g + 1) h2)
     exact bounded_mono92 (by omega) (bounded_sub
         (bounded_mono92 (by omega : 1 ≤ g + 1 + 1) (bounded_X _)) h3)

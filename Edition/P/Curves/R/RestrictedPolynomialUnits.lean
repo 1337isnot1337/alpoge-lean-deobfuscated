@@ -33,28 +33,28 @@ lemma pow_div_pow_eq_div_pow {K : Type*} [Field K] {M m : ℕ} (hm : 0 < m) (hd 
 
 lemma div_pow_eq_div_pow_mul {K : Type*} [Field K] (s a b : K) (m : ℕ) (ha : a / b ≠ 0) :
     s / b ^ m = s / a ^ m * (a / b) ^ m := by
-  have hCoeff3 : a ≠ 0 := (div_ne_zero_iff.mp ha).1
-  rw [div_pow, div_mul_div_comm, mul_comm (a ^ m) _, mul_div_mul_right _ _ (pow_ne_zero _ hCoeff3)]
+  have ha2 : a ≠ 0 := (div_ne_zero_iff.mp ha).1
+  rw [div_pow, div_mul_div_comm, mul_comm (a ^ m) _, mul_div_mul_right _ _ (pow_ne_zero _ ha2)]
 
 theorem restricted_polynomial_of_local_ring (hU : LocalRingProperties) : RelativeSemiampleFiniteCover := by
   intro X T _ _ π c O hc hg hO
   choose m hm V s hV hreg hunit using hg
-  have hCongr : ∀ y, ∃ V' : T.Opens, V' ∈ T.affineOpens ∧ π y ∈ V' ∧ V' ≤ V y :=
+  have hAffineNbhd : ∀ y, ∃ V' : T.Opens, V' ∈ T.affineOpens ∧ π y ∈ V' ∧ V' ≤ V y :=
     fun y =>
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp T.isBasis_affineOpens (hV y)
-  choose V' hWMem7 hUnitMem5 hVPrimeLe using hCongr
+  choose V' hWMem7 hUnitMem5 hVPrimeLe using hAffineNbhd
   have hnb : ∀ y, ∃ W : X.Opens, y ∈ W ∧ W ≤ O y ∧ W ≤ π ⁻¹ᵁ V' y ∧
       ∀ z ∈ W, IsUnitAt2 z (s y / c z ^ m y) := by
     intro y
-    obtain ⟨N, hPreSub, hOpenInter, hClosed3⟩ := mem_nhds_iff.mp (hc y)
+    obtain ⟨N, hNSub, hNOpen, hyN⟩ := mem_nhds_iff.mp (hc y)
     have hUo : IsOpen {z : X | IsUnitAt2 z (s y / c y ^ m y)} :=
       ((hU X).1 (s y / c y ^ m y)).2.1
     refine ⟨⟨((O y : Set X) ∩ π ⁻¹' (V' y : Set T)) ∩
         (N ∩ {z | IsUnitAt2 z (s y / c y ^ m y)}),
-      ((O y).isOpen.inter ((V' y).isOpen.preimage π.continuous)).inter (hOpenInter.inter hUo)⟩,
-      ⟨⟨hO y, hUnitMem5 y⟩, hClosed3, hunit y⟩, fun z hz => hz.1.1, fun z hz => hz.1.2, ?_⟩
+      ((O y).isOpen.inter ((V' y).isOpen.preimage π.continuous)).inter (hNOpen.inter hUo)⟩,
+      ⟨⟨hO y, hUnitMem5 y⟩, hyN, hunit y⟩, fun z hz => hz.1.1, fun z hz => hz.1.2, ?_⟩
     intro z hz
-    have h1 : IsUnitAt2 z (c y / c z) := hPreSub hz.2.1
+    have h1 : IsUnitAt2 z (c y / c z) := hNSub hz.2.1
     rw [div_pow_eq_div_pow_mul (s y) (c y) (c z) (m y) h1.1]
     exact isUnitAt_mul hz.2.2 (isUnitAt_pow h1 _)
   choose W hMemW14 hWIntegral2 hWV hWNondeg using hnb

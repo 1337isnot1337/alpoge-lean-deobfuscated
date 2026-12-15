@@ -231,8 +231,8 @@ theorem geometric_torsion_of_uniformization (h₁ : HasUniformizationCoordinates
   let _ := e.toAlgebra
   obtain ⟨c⟩ := h₁ K X
   obtain ⟨u, hu⟩ := c.exp (TorsionDescent.bound_and_nonvanishing_of_many_indices K ℂ)
-  obtain ⟨hCoordEq26, k2⟩ := h₂ K X c.U c.t _ u hu
-  obtain ⟨s, k⟩ := TorsionDescent.nsmul_surjective_of_lattice_quotient hu.surj hCoordEq26 k2 hn
+  obtain ⟨hCoordEq26, hSecond⟩ := h₂ K X c.U c.t _ u hu
+  obtain ⟨s, k⟩ := TorsionDescent.nsmul_surjective_of_lattice_quotient hu.surj hCoordEq26 hSecond hn
   rw [Fintype.card_fin] at k
   have : Finite (nsmulAddMonoidHom (α := CoordinateFamily X (TorsionDescent.bound_and_nonvanishing_of_many_indices K ℂ)) n).ker :=
     Nat.finite_of_card_ne_zero (k ▸ pow_ne_zero _ hn)

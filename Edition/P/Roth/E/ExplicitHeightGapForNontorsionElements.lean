@@ -101,13 +101,13 @@ private theorem card_bounded_polynomial_roots_le (d C : ℕ) :
 private theorem mem_bounded_roots_of_small_conjugates {x : K} (hx : IsIntegral ℤ x) (hφ : ∀ φ : K →+* ℂ, ‖φ x‖ ≤ 3) :
     x ∈ boundedPolynomialRoots K (Module.finrank ℚ K) (6 ^ Module.finrank ℚ K) := by
   classical
-  have hMin2 := minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hx
+  have hMinpoly := minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hx
   refine Finset.mem_biUnion.mpr ⟨minpoly ℤ x, mem_bounded_integer_polynomials _ ?_ ?_, ?_⟩
-  · rw [← (minpoly.monic hx).natDegree_map (algebraMap ℤ ℚ), ← hMin2]
+  · rw [← (minpoly.monic hx).natDegree_map (algebraMap ℤ ℚ), ← hMinpoly]
     exact minpoly.natDegree_le x
   · intro i
     have hb := Embeddings.coeff_bdd_of_norm_le (A := ℂ) hφ i
-    rw [hMin2, coeff_map, eq_intCast, Int.norm_cast_rat, Int.norm_eq_abs] at hb
+    rw [hMinpoly, coeff_map, eq_intCast, Int.norm_cast_rat, Int.norm_eq_abs] at hb
     have h3 : max (3 : ℝ) 1 = 3 := by norm_num
     rw [h3] at hb
     have hch : (((Module.finrank ℚ K).choose (Module.finrank ℚ K / 2) : ℕ) : ℝ) ≤
@@ -134,14 +134,14 @@ private theorem pow_sub_eq_one_of_pow_eq {γ : K} (h0 : γ ≠ 0) {a b : ℕ} (h
 
 theorem height_gap_of_not_root_of_unity : NonTorsionHeightLowerBound heightGapDenominator := by
   classical
-  intro K _ _ d hd γ hGamma hRoot5
+  intro K _ _ d hd γ hIntegral hBounded
   subst hd
-  have hdPos : (0 : ℝ) < (Module.finrank ℚ K : ℝ) := Nat.cast_pos.mpr Module.finrank_pos
-  have hhNonneg2 : 0 ≤ formHeight2 ![γ] := form_height_nonneg _
+  have hDegPos : (0 : ℝ) < (Module.finrank ℚ K : ℝ) := Nat.cast_pos.mpr Module.finrank_pos
+  have hHeightNonneg : 0 ≤ formHeight2 ![γ] := form_height_nonneg _
   have hE : (Module.finrank ℚ K : ℝ) * formHeight2 ![γ] =
       Real.log (relativeMultiplicativeHeight (Fin.cons 1 ![γ] : Fin (1 + 1) → K)) := by
     unfold formHeight2 absoluteLogProjectiveHeight
-    rw [mul_div_cancel₀ _ hdPos.ne']
+    rw [mul_div_cancel₀ _ hDegPos.ne']
   have hN1 : (1 : ℝ) ≤ (powerCountThreshold (Module.finrank ℚ K) : ℝ) := by
     unfold powerCountThreshold; exact_mod_cast Nat.le_add_left 1 _
   have hC : (heightGapDenominator (Module.finrank ℚ K) : ℝ) * formHeight2 ![γ] =
@@ -149,15 +149,15 @@ theorem height_gap_of_not_root_of_unity : NonTorsionHeightLowerBound heightGapDe
     unfold heightGapDenominator; push_cast; ring
   by_cases hint : ∀ v : FinitePlace K, v γ ≤ 1
   ·
-    have hInvMem := is_integral_of_finite_place_le_one γ hint
+    have hNormBound := is_integral_of_finite_place_le_one γ hint
     by_contra hlt
     push_neg at hlt
-    have hHeightNonneg13 : 0 ≤ (Module.finrank ℚ K : ℝ) * formHeight2 ![γ] := mul_nonneg hdPos.le hhNonneg2
-    have hUpper : (powerCountThreshold (Module.finrank ℚ K) : ℝ) * ((Module.finrank ℚ K : ℝ) * formHeight2 ![γ])
+    have hHeightNonneg13 : 0 ≤ (Module.finrank ℚ K : ℝ) * formHeight2 ![γ] := mul_nonneg hDegPos.le hHeightNonneg
+    have hProdLe : (powerCountThreshold (Module.finrank ℚ K) : ℝ) * ((Module.finrank ℚ K : ℝ) * formHeight2 ![γ])
         ≤ 1 := by
       have := mul_nonneg (zero_le_one.trans hN1) hHeightNonneg13
       linarith
-    have hPowBound8 : ∀ k : Fin (powerCountThreshold (Module.finrank ℚ K)), ∀ φ : K →+* ℂ,
+    have hConjBound : ∀ k : Fin (powerCountThreshold (Module.finrank ℚ K)), ∀ φ : K →+* ℂ,
         ‖φ (γ ^ ((k : ℕ) + 1))‖ ≤ 3 := by
       intro k φ
       have h1 := max_one_norm_le_exp_height K φ γ
@@ -170,7 +170,7 @@ theorem height_gap_of_not_root_of_unity : NonTorsionHeightLowerBound heightGapDe
         _ = Real.exp ((((k : ℕ) + 1 : ℕ) : ℝ) * ((Module.finrank ℚ K : ℝ) * formHeight2 ![γ])) := by
             rw [← Real.exp_nat_mul] <;> congr 1 <;> push_cast <;> ring
         _ ≤ Real.exp 1 := by
-            refine Real.exp_le_exp.mpr ((mul_le_mul_of_nonneg_right hk hHeightNonneg13).trans hUpper)
+            refine Real.exp_le_exp.mpr ((mul_le_mul_of_nonneg_right hk hHeightNonneg13).trans hProdLe)
         _ ≤ 3 := Real.exp_one_lt_d9.le.trans (by norm_num)
     have hinj : Function.Injective
         fun k : Fin (powerCountThreshold (Module.finrank ℚ K)) => γ ^ ((k : ℕ) + 1) := by
@@ -179,13 +179,13 @@ theorem height_gap_of_not_root_of_unity : NonTorsionHeightLowerBound heightGapDe
       by_contra hNonzero
       have hne' : (a : ℕ) ≠ b := fun h => hNonzero (Fin.ext h)
       rcases lt_or_gt_of_ne hne' with hab' | hab'
-      · exact hRoot5 _ (by omega) (pow_sub_eq_one_of_pow_eq hGamma (by omega) hab)
-      · exact hRoot5 _ (by omega) (pow_sub_eq_one_of_pow_eq hGamma (by omega) hab.symm)
+      · exact hBounded _ (by omega) (pow_sub_eq_one_of_pow_eq hIntegral (by omega) hab)
+      · exact hBounded _ (by omega) (pow_sub_eq_one_of_pow_eq hIntegral (by omega) hab.symm)
     have hcard : powerCountThreshold (Module.finrank ℚ K) ≤
         (boundedPolynomialRoots K (Module.finrank ℚ K) (6 ^ Module.finrank ℚ K)).card := by
       have := Finset.card_le_card_of_injOn (s := Finset.univ)
         (fun k : Fin (powerCountThreshold (Module.finrank ℚ K)) => γ ^ ((k : ℕ) + 1))
-        (fun k _ => mem_bounded_roots_of_small_conjugates (hInvMem.pow _) (hPowBound8 k)) hinj.injOn
+        (fun k _ => mem_bounded_roots_of_small_conjugates (hNormBound.pow _) (hConjBound k)) hinj.injOn
       simpa using this
     have hle := card_bounded_polynomial_roots_le (K := K) (Module.finrank ℚ K) (6 ^ Module.finrank ℚ K)
     unfold powerCountThreshold at hcard
@@ -199,10 +199,10 @@ theorem height_gap_of_not_root_of_unity : NonTorsionHeightLowerBound heightGapDe
       exact FinitePlace.two_le_norm_of_one_lt_norm K _ hWitness
     have hR : (2 : ℝ) ≤ relativeMultiplicativeHeight (Fin.cons 1 ![γ] : Fin (1 + 1) → K) :=
       h2.trans ((finite_place_le_pair_norm v γ).trans (pair_norm_le_relative_height v γ))
-    have hlog : Real.log 2 ≤ (Module.finrank ℚ K : ℝ) * formHeight2 ![γ] := by
+    have hLogTwoLe : Real.log 2 ≤ (Module.finrank ℚ K : ℝ) * formHeight2 ![γ] := by
       rw [hE]
       exact Real.log_le_log (by norm_num) hR
-    have hHeightNonneg13 : 0 ≤ (Module.finrank ℚ K : ℝ) * formHeight2 ![γ] := mul_nonneg hdPos.le hhNonneg2
+    have hHeightNonneg13 : 0 ≤ (Module.finrank ℚ K : ℝ) * formHeight2 ![γ] := mul_nonneg hDegPos.le hHeightNonneg
     have hm := mul_le_mul_of_nonneg_right hN1 hHeightNonneg13
     rw [hC]
     linarith [Real.log_two_gt_d9]

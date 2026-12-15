@@ -43,8 +43,8 @@ variable {g : ℕ} {γ k : Type} [Fintype γ] [Field k] [CharZero k] {c : γ →
   {o : Fin (r + 1)} {ξ : Fin (r + 1) → K} {Φ : ω.GenericFrame o ξ} {U : Finset γ} {T : Finset (Fin (r + 1))}
 
 private lemma frame_size_mono {g' : ℕ} (hΦ : Φ.DataAndLawsOfSize g c U T) (h : g ≤ g') : Φ.DataAndLawsOfSize g' c U T := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := hΦ
-  refine ⟨h1, h2.trans h, fun a b l => ?_, h4, h5, fun j => orthogonalCore.alg_of_size_mono2 h (h6 j),
+  obtain ⟨h1, h2, h3, h4, h5, hDerivMem, h7⟩ := hΦ
+  refine ⟨h1, h2.trans h, fun a b l => ?_, h4, h5, fun j => orthogonalCore.alg_of_size_mono2 h (hDerivMem j),
     fun l => ⟨orthogonalCore.alg_of_size_mono2 h (h7 l).1, fun i => orthogonalCore.alg_of_size_mono2 h ((h7 l).2 i)⟩⟩
   obtain ⟨q, hq, e⟩ := h3 a b l
   exact ⟨q, bounded_mono20 h hq, e⟩
@@ -82,24 +82,24 @@ private lemma exists_local_log_ratio_bound {F : Type} [Field F] [NumberField F] 
   have hS : 0 < w hFixedPair := FinitePlace.pos_iff.2 hf
   have hbdd : BddAbove (Set.range fun j : Option ι₀ => w (j.elim hFixedPair d)) := (Set.finite_range _).bddAbove
   have hSM : w hFixedPair ≤ ⨆ j : Option ι₀, w (j.elim hFixedPair d) := le_ciSup hbdd none
-  obtain ⟨j₀, hjZero⟩ := exists_eq_ciSup_of_finite (f := fun j : Option ι₀ => w (j.elim hFixedPair d))
+  obtain ⟨j₀, hSupAttained⟩ := exists_eq_ciSup_of_finite (f := fun j : Option ι₀ => w (j.elim hFixedPair d))
   cases j₀ with
   | none =>
-    change w hFixedPair = _ at hjZero
+    change w hFixedPair = _ at hSupAttained
     refine ⟨none, ?_⟩
     simp only [Option.elim_none, map_one, Real.log_one, ne_eq, not_true_eq_false, exists_const, if_false,
       sub_zero, add_zero]
-    rw [← hjZero]
+    rw [← hSupAttained]
     linarith
   | some i =>
-    change w (d i) = _ at hjZero
-    have hdPos : 0 < w (d i) := by rw [hjZero]; exact hS.trans_le hSM
-    have hdNonneg : d i ≠ 0 := fun h => by rw [h, map_zero] at hdPos; exact lt_irrefl _ hdPos
-    refine ⟨some ⟨i, hP i hdNonneg⟩, ?_⟩
-    have hl : Real.log (w ((some ⟨i, hP i hdNonneg⟩ : Option {i // P i}).elim 1 fun β => d β.1 / hFixedPair)) =
+    change w (d i) = _ at hSupAttained
+    have hdPos : 0 < w (d i) := by rw [hSupAttained]; exact hS.trans_le hSM
+    have hdNeZero : d i ≠ 0 := fun h => by rw [h, map_zero] at hdPos; exact lt_irrefl _ hdPos
+    refine ⟨some ⟨i, hP i hdNeZero⟩, ?_⟩
+    have hl : Real.log (w ((some ⟨i, hP i hdNeZero⟩ : Option {i // P i}).elim 1 fun β => d β.1 / hFixedPair)) =
         Real.log (w (d i)) - Real.log (w hFixedPair) := by
       rw [Option.elim_some, map_div₀, Real.log_div hdPos.ne' hS.ne']
-    rw [hl, ← hjZero]
+    rw [hl, ← hSupAttained]
     split <;> linarith
 
 open Classical in
@@ -144,45 +144,44 @@ private lemma iterate_bounds_of_lift {G G' : ℕ → ℕ} (hIndexJ : IteratedLif
       2 * G (G^[3] g + d) ≤ G' (g + d) := by
   have hG := hIndexJ.1
   have hj : ∀ b, jump2 G b ≤ G' b := fun b => by simpa using hIndexJ.2 b
-  have hJump : ∀ b n, n ≤ 6 → G^[n] b ≤ G' b := fun b n hn =>
+  have hIterLe : ∀ b n, n ≤ 6 → G^[n] b ≤ G' b := fun b n hn =>
     (hG.iterate_le_jump (le_trans (by linarith [hG.thousand_le_iterate b])
       (hG.iterate_growth_le_tower (by norm_num : 2 ≤ 99) le_rfl))).trans (hj b)
-  refine ⟨hJump g 4 (by norm_num), ?_, ?_, ?_⟩
+  refine ⟨hIterLe g 4 (by norm_num), ?_, ?_, ?_⟩
   · have h1 : g + 1 ≤ G^[1] g := by rw [Function.iterate_one]; exact hG.lowerTail g
     have h2 : g + 1 + (g + 1) ≤ G^[2] g := hG.val_add_le h1 h1
     have h3 : G^[2] g ≤ G^[3] g := hG.iterate_growth_le_tower (by norm_num) le_rfl
     omega
   · show 2 * G^[4] g ≤ G' g
     have h2 : 2 ≤ G^[4] g := le_trans (by omega) (hG.add_le_iterate 4 g)
-    exact (hG.val_prod_le_add h2 le_rfl : 2 * G^[4] g ≤ G^[5] g).trans (hJump g 5 (by norm_num))
+    exact (hG.val_prod_le_add h2 le_rfl : 2 * G^[4] g ≤ G^[5] g).trans (hIterLe g 5 (by norm_num))
   · have ha : G^[3] g ≤ G^[3] (g + d) := hG.iterate_growth_le_tower le_rfl (Nat.le_add_right g d)
     have hb : d ≤ G^[3] (g + d) := le_trans (Nat.le_add_left d g) (hG.le_growth_iterate 3 _)
     have hd : G (G^[3] g + d) ≤ G^[5] (g + d) := hG.growth_le_step (hG.val_add_le ha hb)
     have h2 : 2 ≤ G^[5] (g + d) := le_trans (by omega) (hG.add_le_iterate 5 _)
-    exact (hG.val_prod_le_add h2 hd : 2 * G (G^[3] g + d) ≤ G^[6] (g + d)).trans (hJump _ 6 (by norm_num))
+    exact (hG.val_prod_le_add h2 hd : 2 * G (G^[3] g + d) ≤ G^[6] (g + d)).trans (hIterLe _ 6 (by norm_num))
 
 end FinitePlaceHeightBound
 
 open FinitePlaceHeightBound in
 theorem finite_place_height_bound_holds : FinitePlaceHeightBound := by
   classical
-  intro G G' hIndexJ hT hLocalAux2 codim_bound_aux g γ k _ _ _ c r ι ρ hρ ω K _ _ _ o ξ Φ U T hΦ b hb hXiAux2
-      s hs hs0 hMemRadical F _ _ z hz V hV
+  intro G G' hIndexJ hT hLocalAux hCodimBound g γ k _ _ _ c r ι ρ hρ ω K _ _ _ o ξ Φ U T hΦ b hb hXiAux s hs hs0 hMemRadical F _ _ z hz V hV
   have hG : Good G := hIndexJ.1
-  obtain ⟨hBSq, hB1, hTwoLe, hProbBound⟩ := iterate_bounds_of_lift (g := g) hIndexJ (finrank ℚ F)
+  obtain ⟨hBSq, hB1, hBound, hBoundExtra⟩ := iterate_bounds_of_lift (g := g) hIndexJ (finrank ℚ F)
   set x : Fin (r + 1) → K := fun l => ξ l / ξ b
   set f : K := aeval x s
   set y := combinedParameters c U ξ T
   let E : IndependentParameterField := orthogonalCore.combinedParameterField hΦ
-  have hMAux8 : Size2.ArithmeticSizeBounds G := hT.1.1
-  have hDerivationAux : Size2.DerivationSizeBound G := hT.1.2.2.2.2.2.2.2.1
+  have hSize : Size2.ArithmeticSizeBounds G := hT.1.1
+  have hSizeProp : Size2.DerivationSizeBound G := hT.1.2.2.2.2.2.2.2.1
   have hle : ∀ {i j : ℕ}, i ≤ j → G^[i] g ≤ G^[j] g := fun h => hG.iterate_growth_le_tower h le_rfl
-  have hf2 : AlgOfSize2 (G^[2] g) y f := orthogonalCore.alg_of_size_aeval_coord_ratios hT hG hΦ hXiAux2 hs
+  have hf2 : AlgOfSize2 (G^[2] g) y f := orthogonalCore.alg_of_size_aeval_coord_ratios hT hG hΦ hXiAux hs
   have h0 : AlgOfSize2 (G g) y 0 := by
-    have h := (hMAux8 E g (ξ b) (ξ b) (hΦ.2.2.2.2.2.2 b).1 (hΦ.2.2.2.2.2.2 b).1).2.2.2.2.2 0 (by simp)
+    have h := (hSize E g (ξ b) (ξ b) (hΦ.2.2.2.2.2.2 b).1 (hΦ.2.2.2.2.2.2 b).1).2.2.2.2.2 0 (by simp)
     rw [Int.cast_zero] at h
     exact h
-  have product_le_saturatedFamily : ∀ i, E.StructuralData (G^[2] g) (fun j => ((Φ.D i).restrictScalars ℚ) (E.y j)) := fun i => by
+  have hDerivSpan : ∀ i, E.StructuralData (G^[2] g) (fun j => ((Φ.D i).restrictScalars ℚ) (E.y j)) := fun i => by
     have hc := card_sum_le_of_data_and_laws_of_size hΦ
     have hg2 : g ≤ G^[2] g := hG.le_growth_iterate 2 g
     refine ⟨hc.trans hg2, hc.trans hg2, fun j => ?_⟩
@@ -192,17 +191,17 @@ theorem finite_place_height_bound_holds : FinitePlaceHeightBound := by
       exact orthogonalCore.alg_of_size_mono2 (hle (i := 1) (by norm_num)) h0
     · exact orthogonalCore.alg_of_size_mono2 hg2 ((hΦ.2.2.2.2.2.2 t).2 i)
   have hDf : ∀ i, AlgOfSize2 (G^[3] g) y (Φ.D i f) := fun i =>
-    hDerivationAux E (G^[2] g) ((Φ.D i).restrictScalars ℚ) f (product_le_saturatedFamily i) hf2
-  have hfi : AlgOfSize2 (G^[3] g) y f⁻¹ := (hMAux8 E (G^[2] g) f f hf2 hf2).2.2.2.1
+    hSizeProp E (G^[2] g) ((Φ.D i).restrictScalars ℚ) f (hDerivSpan i) hf2
+  have hfi : AlgOfSize2 (G^[3] g) y f⁻¹ := (hSize E (G^[2] g) f f hf2 hf2).2.2.2.1
   have hq : ∀ i, AlgOfSize2 (G^[4] g) y (Φ.D i f / f) := fun i => by
     rw [div_eq_mul_inv]
-    exact (hMAux8 E (G^[3] g) _ _ (hDf i) hfi).2.1
-  have hExpansion : ∀ {a}, AlgOfSize2 (G^[4] g) y a → a ∈ z.A ∧ (a ≠ 0 → z.val a ≠ 0) := fun ha =>
+    exact (hSize E (G^[3] g) _ _ (hDf i) hfi).2.1
+  have hMemA : ∀ {a}, AlgOfSize2 (G^[4] g) y a → a ∈ z.A ∧ (a ≠ 0 → z.val a ≠ 0) := fun ha =>
     hz _ (orthogonalCore.alg_of_size_mono2 hBSq ha)
-  have hfA : f ∈ z.A := (hExpansion (orthogonalCore.alg_of_size_mono2 (hle (by norm_num)) hf2)).1
-  have hfz : z.val f ≠ 0 := (hExpansion (orthogonalCore.alg_of_size_mono2 (hle (by norm_num)) hf2)).2 hs0
-  have hzDist : ∀ i, z.val (Φ.D i f / f) = z.val (Φ.D i f) / z.val f := fun i =>
-    val_div_of_mem z (hExpansion (hq i)).1 hfA hs0 hfz
+  have hfA : f ∈ z.A := (hMemA (orthogonalCore.alg_of_size_mono2 (hle (by norm_num)) hf2)).1
+  have hfz : z.val f ≠ 0 := (hMemA (orthogonalCore.alg_of_size_mono2 (hle (by norm_num)) hf2)).2 hs0
+  have hValDiv : ∀ i, z.val (Φ.D i f / f) = z.val (Φ.D i f) / z.val f := fun i =>
+    val_div_of_mem z (hMemA (hq i)).1 hfA hs0 hfz
   obtain ⟨h, hh⟩ := LocalReducedDivisorReduction.nonempty_lift_int Φ hb
   let δ : Fin Φ.n → Derivation k (MvPolynomial (Fin (r + 1)) k) (MvPolynomial (Fin (r + 1)) k) :=
     fun i => LocalReducedDivisorReduction.polynomialVectorField (h i)
@@ -212,32 +211,31 @@ theorem finite_place_height_bound_holds : FinitePlaceHeightBound := by
   have hcodim : ∀ (L : Type) [Field L] [Algebra k L] (x' : Fin (r + 1) → L), SpecializesPolynomialRelations k x x' →
       (∀ j, aeval x' (τ j) = 0) → Algebra.trdeg k (IntermediateField.adjoin k (Set.range x')) + 2 ≤ Φ.n :=
     fun L _ _ x' hx' h0 =>
-      LocalReducedDivisorReduction.trdeg_add_two_le_of_derivatives_vanish hρ Φ hb hXiAux2 hh hs0 hMemRadical L x' hx'
-          (h0 none) fun i => h0 (some i)
+      LocalReducedDivisorReduction.trdeg_add_two_le_of_derivatives_vanish hρ Φ hb hXiAux hh hs0 hMemRadical L x' hx' (h0 none) fun i => h0 (some i)
   have hτ : ∀ j, aeval x (τ j) = j.elim f fun i => Φ.D i f := by
     intro j
     cases j with
     | none => rfl
     | some i => exact hδ i s
-  have hTauLe5 : ∀ j, AlgOfSize2 (G^[3] g) y (aeval x (τ j)) := by
+  have hEvalMem : ∀ j, AlgOfSize2 (G^[3] g) y (aeval x (τ j)) := by
     intro j
     rw [hτ]
     cases j with
     | none => exact orthogonalCore.alg_of_size_mono2 (hle (by norm_num)) hf2
     | some i => exact hDf i
-  have hPhiSpec2 : Φ.DataAndLawsOfSize (G^[3] g) c U T := frame_size_mono hΦ (hG.le_growth_iterate 3 g)
-  have hLt : HasFiniteFieldModel (G (G^[3] g)) y z := fun a ha => hz a (orthogonalCore.alg_of_size_mono2 hBSq ha)
+  have hPhiStage : Φ.DataAndLawsOfSize (G^[3] g) c U T := frame_size_mono hΦ (hG.le_growth_iterate 3 g)
+  have hzLift : HasFiniteFieldModel (G (G^[3] g)) y z := fun a ha => hz a (orthogonalCore.alg_of_size_mono2 hBSq ha)
   have hcard : Fintype.card (Option (Fin Φ.n)) ≤ G^[3] g := by
     rw [Fintype.card_option, Fintype.card_fin]
     exact (frame_dimension_succ_le hΦ).trans (hG.le_growth_iterate 3 g)
-  have h₁ := codim_bound_aux (G^[3] g) γ k c r ι ρ hρ ω K o ξ Φ U T hPhiSpec2 b hb hXiAux2 (Option (Fin Φ.n)) τ hcard hTauLe5 hcodim
-    F z hLt V hV
-  have h₂ := hLocalAux2 (G^[3] g) γ k c r ι ρ hρ ω K o ξ Φ U T hPhiSpec2 F z hLt
-  have key : ∀ w ∈ V, ∃ netParams : Option {β : K × Fin Φ.n // AlgOfSize2 (G^[3] g) y β.1 ∧ Φ.D β.2 β.1 ≠ 0},
+  have h₁ := hCodimBound (G^[3] g) γ k c r ι ρ hρ ω K o ξ Φ U T hPhiStage b hb hXiAux (Option (Fin Φ.n)) τ hcard hEvalMem hcodim
+    F z hzLift V hV
+  have h₂ := hLocalAux (G^[3] g) γ k c r ι ρ hρ ω K o ξ Φ U T hPhiStage F z hzLift
+  have key : ∀ w ∈ V, ∃ choice3 : Option {β : K × Fin Φ.n // AlgOfSize2 (G^[3] g) y β.1 ∧ Φ.D β.2 β.1 ≠ 0},
       -Real.log (w (z.val f)) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤
         -Real.log (⨆ j, w (z.val (aeval x (τ j)))) +
-          (Real.log (w (netParams.elim 1 fun β => z.val (Φ.D β.1.2 β.1.1 / β.1.1))) -
-            if ∃ _ : Unit, w (netParams.elim 1 fun β => z.val β.1.1) ≠ 1 then
+          (Real.log (w (choice3.elim 1 fun β => z.val (Φ.D β.1.2 β.1.1 / β.1.1))) -
+            if ∃ _ : Unit, w (choice3.elim 1 fun β => z.val β.1.1) ≠ 1 then
               Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) := by
     intro w _
     have hP : ∀ i, z.val (Φ.D i f) ≠ 0 → Φ.D i f ≠ 0 := fun i hi hD => hi (by rw [hD, val_zero2])
@@ -252,14 +250,14 @@ theorem finite_place_height_bound_holds : FinitePlaceHeightBound := by
     rw [e₁]
     cases c₀ with
     | none => simpa using hc₀
-    | some i => simpa [hzDist] using hc₀
-  choose! netParams hWeightLeFour using key
-  refine le_trans ?_ ((add_le_add h₁ (h₂ (fun _ => none) fun w => if w ∈ V then netParams w else none)).trans ?_)
+    | some i => simpa [hValDiv] using hc₀
+  choose! choice3 hWeightLeFour using key
+  refine le_trans ?_ ((add_le_add h₁ (h₂ (fun _ => none) fun w => if w ∈ V then choice3 w else none)).trans ?_)
   · rw [place_sum_eq_finite_sum _ _ rfl (fun _ => rfl) V _ fun w hw => by simp [hw], ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun w hw => ?_
     simp only [hw, ↓reduceIte]
     convert hWeightLeFour w hw
-  · have hE := twice_height_budget_le (g := g) ω hB1 hTwoLe hProbBound (fun j => z.val (algebraMap k K (c j)))
+  · have hE := twice_height_budget_le (g := g) ω hB1 hBound hBoundExtra (fun j => z.val (algebraMap k K (c j)))
       fun l => z.val (ξ l)
     linarith
 

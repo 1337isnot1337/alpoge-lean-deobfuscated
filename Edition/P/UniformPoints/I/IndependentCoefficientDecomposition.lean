@@ -10,8 +10,7 @@ noncomputable section
 namespace UniformPoints2.GeneralTypeSpecializationAndCovers.Y
 open MvPolynomial
 variable {Ω k σ : Type} [Field Ω] [Field k] [Algebra Ω k]
-theorem exists_independent_coeff_decomposition2 (A : MvPolynomial σ k) : ∃ (n : ℕ) (u : Fin n → k) (B : Fin n →
-    MvPolynomial σ Ω), LinearIndependent Ω u ∧
+theorem exists_independent_coeff_decomposition2 (A : MvPolynomial σ k) : ∃ (n : ℕ) (u : Fin n → k) (B : Fin n → MvPolynomial σ Ω), LinearIndependent Ω u ∧
     (∀ i, (B i).totalDegree ≤ A.totalDegree) ∧ A = ∑ i, C (u i) * map (algebraMap Ω k) (B i) := by
   classical
   obtain ⟨U, hU⟩ : ∃ U : Submodule Ω k, U = Submodule.span Ω ((A.support.image fun α => A.coeff α : Finset k) : Set k) := ⟨_, rfl⟩
@@ -22,29 +21,27 @@ theorem exists_independent_coeff_decomposition2 (A : MvPolynomial σ k) : ∃ (n
     · rw [notMem_support_iff.1 h]; exact U.zero_mem
   obtain ⟨b⟩ : Nonempty (Module.Basis (Fin (Module.finrank Ω U)) Ω U) := ⟨Module.finBasis Ω U⟩
   obtain ⟨r, hr⟩ : ∃ r : (σ →₀ ℕ) → Fin (Module.finrank Ω U) → Ω, ∀ α i, r α i = b.repr ⟨A.coeff α, mem α⟩ i := ⟨_, fun _ _ => rfl⟩
-  have hrZeroCond : ∀ α, α ∉ A.support → ∀ i, r α i = 0 := fun α h i => by
+  have hCoeffZero : ∀ α, α ∉ A.support → ∀ i, r α i = 0 := fun α h i => by
     have : (⟨A.coeff α, mem α⟩ : U) = 0 := Subtype.ext (notMem_support_iff.1 h)
     rw [hr, this, map_zero, Finsupp.coe_zero, Pi.zero_apply]
-  have modelInst : ∀ i β, (∑ α ∈ A.support, monomial α (r α i)).coeff β = r β i := fun i β => by
+  have hCoeff : ∀ i β, (∑ α ∈ A.support, monomial α (r α i)).coeff β = r β i := fun i β => by
     rw [coeff_sum]
     simp only [coeff_monomial]
     rw [Finset.sum_ite_eq']
     split_ifs with h
     · rfl
-    · exact (hrZeroCond β h i).symm
-  refine ⟨_, fun i => (b i : k), fun i => ∑ α ∈ A.support, monomial α (r α i), b.linearIndependent.map' U.subtype
-      (Submodule.ker_subtype U), fun i => ?_, MvPolynomial.ext _ _ fun β => ?_⟩
+    · exact (hCoeffZero β h i).symm
+  refine ⟨_, fun i => (b i : k), fun i => ∑ α ∈ A.support, monomial α (r α i), b.linearIndependent.map' U.subtype (Submodule.ker_subtype U), fun i => ?_, MvPolynomial.ext _ _ fun β => ?_⟩
   · exact (totalDegree_finset_sum _ _).trans (Finset.sup_le fun α h => (totalDegree_monomial_le _ _).trans (le_totalDegree h))
   · rw [coeff_sum]
-    simp only [coeff_C_mul, coeff_map, modelInst]
+    simp only [coeff_C_mul, coeff_map, hCoeff]
     calc A.coeff β = ((∑ i, r β i • b i : U) : k) := by
           simp only [hr]
           exact (congrArg Subtype.val (b.sum_repr ⟨A.coeff β, mem β⟩)).symm
       _ = ∑ i, (b i : k) * algebraMap Ω k (r β i) := by
           rw [AddSubmonoidClass.coe_finset_sum]
           exact Finset.sum_congr rfl fun i _ => by rw [Submodule.coe_smul, Algebra.smul_def, mul_comm]
-theorem eval_sum_eq_zero_iff_forall_eval_zero {n : ℕ} {u : Fin n → k} (li : LinearIndependent Ω u) (B : Fin n →
-    MvPolynomial σ Ω) (x : σ → Ω) :
+theorem eval_sum_eq_zero_iff_forall_eval_zero {n : ℕ} {u : Fin n → k} (li : LinearIndependent Ω u) (B : Fin n → MvPolynomial σ Ω) (x : σ → Ω) :
     eval (algebraMap Ω k ∘ x) (∑ i, C (u i) * map (algebraMap Ω k) (B i)) = 0 ↔ ∀ i, eval x (B i) = 0 := by
   have e : eval (algebraMap Ω k ∘ x) (∑ i, C (u i) * map (algebraMap Ω k) (B i)) = ∑ i, eval x (B i) • u i := by
     rw [map_sum]

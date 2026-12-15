@@ -60,11 +60,11 @@ theorem published_result : GenericFiberOpenAndFunctionField := by
   have : IsIntegral 𝒳 := isIntegral_of_irreducibleSpace_of_isReduced 𝒳
   refine ⟨inferInstance, this, ?_⟩
   have hgen : i (genericPoint C.X) = genericPoint 𝒳 := genericPoint_eq_of_isOpenImmersion i
-  have homogeneous_eq_span_variable_pow : i (genericPoint C.X) ⤳ genericPoint 𝒳 := hgen ▸ specializes_rfl
+  have hSpecializes : i (genericPoint C.X) ⤳ genericPoint 𝒳 := hgen ▸ specializes_rfl
   have w : t.appTop ≫ i.appTop = (spec O.subtype).appTop ≫ C.hom.appTop := by
     rw [← Scheme.Hom.comp_appTop, ← Scheme.Hom.comp_appTop, H.w]
   have key : t.appTop ≫ 𝒳.presheaf.germ ⊤ (genericPoint 𝒳) (by simp) ≫
-      𝒳.presheaf.stalkSpecializes homogeneous_eq_span_variable_pow ≫ i.stalkMap (genericPoint C.X) =
+      𝒳.presheaf.stalkSpecializes hSpecializes ≫ i.stalkMap (genericPoint C.X) =
       (spec O.subtype).appTop ≫ C.hom.appTop ≫
         C.X.presheaf.germ ⊤ (genericPoint C.X) (by simp) := by
     rw [TopCat.Presheaf.germ_stalkSpecializes_assoc, Scheme.Hom.germ_stalkMap, ← reassoc_of% w]

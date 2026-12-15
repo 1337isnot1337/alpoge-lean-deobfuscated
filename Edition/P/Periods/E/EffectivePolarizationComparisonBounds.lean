@@ -144,7 +144,7 @@ namespace Reduction24
 
 open Matrix
 
-section FiniteSIntegralMatrixCosets
+section MatrixPerturb
 variable {κ : Type} [Fintype κ] [DecidableEq κ] {j j' : Matrix κ κ ℝ} {E a : Matrix κ κ ℤ}
     {k k' : ℕ}
 
@@ -179,7 +179,7 @@ private theorem ScalesPolarization.conj_of_intertwines {r r' : Matrix κ κ Prof
       simp only [← ha, transpose_mul, mul_assoc]
     _ = _ := by rw [h, mul_smul_comm, smul_mul_assoc]
 
-end FiniteSIntegralMatrixCosets
+end MatrixPerturb
 
 open CategoryTheory
 
@@ -253,23 +253,23 @@ theorem AreIsomorphic.exists_polarization_comparison2 {K : AlgebraicIntermediate
       (∀ s, Intertwines2 (F.law s) (F'.law s) a a) ∧
         (F.complexᵀ * (polarizationComparisonConst t • E - aᵀ * E' * a).map ((↑) : ℤ → ℝ)).PosSemidef ∧
         (F.complexᵀ * (polarizationComparisonConst t • (aᵀ * E' * a) - E).map ((↑) : ℤ → ℝ)).PosSemidef := by
-  obtain ⟨a, unit, la, hAgreement2⟩ := iso.exists_intertwining_matrix F F'
+  obtain ⟨a, unit, la, hIsoEq⟩ := iso.exists_intertwining_matrix F F'
   have card : Fintype.card (symplecticIndex g) ≤ t := by
     rw [Fintype.card_sum, Fintype.card_fin]
     omega
-  obtain ⟨u, unit', hLabelCoord, hAdmissible4, small⟩ :=
+  obtain ⟨u, unit', hEquivariant, hFormEq, small⟩ :=
     exists_equivariant_unit_bounded_form _ _ F.complex F.law χ E (aᵀ * E' * a) t card dual hE
-    (hPolar8.conj_of_intertwines unit la) inv (fun s => (inv' s).conj_of_intertwines (hAgreement2 s)) fun s a ha =>
+    (hPolar8.conj_of_intertwines unit la) inv (fun s => (inv' s).conj_of_intertwines (hIsoEq s)) fun s a ha =>
       (galois_descent_of_period_matrices K A A e g F F a ha).1 s
   have linear : IntertwinesComplex F.complex F'.complex (a * u) := by
     unfold IntertwinesComplex at *
-    rw [intCast_map_mul2, mul_assoc, hLabelCoord, ← mul_assoc, la, mul_assoc]
+    rw [intCast_map_mul2, mul_assoc, hEquivariant, ← mul_assoc, la, mul_assoc]
   have pos := (hPolar8.conj_of_intertwines (unit.mul unit') linear).positive
   rw [show uᵀ * (aᵀ * E' * a) * u = (a * u)ᵀ * E' * (a * u) by
     simp only [transpose_mul, mul_assoc]] at small
   refine ⟨a * u, unit.mul unit', linear, fun s => ?_, posSemidef_smul_sub_mono hE.positive small le_self_add,
     posSemidef_smul_sub_mono pos (hE.list_reverse2 t.factorial_ne_zero pos small card) le_add_self⟩
-  rw [Intertwines2, intCast_map_mul2, ← mul_assoc, hAgreement2 s, mul_assoc, hAdmissible4 s, mul_assoc]
+  rw [Intertwines2, intCast_map_mul2, ← mul_assoc, hIsoEq s, mul_assoc, hFormEq s, mul_assoc]
 
 end Reduction24
 

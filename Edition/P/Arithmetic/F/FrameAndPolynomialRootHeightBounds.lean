@@ -17,7 +17,7 @@ namespace frame_and_root_height_bounds
 open AdmissibleAbsValues in
 theorem logHeight_le_of_place_bounds2 {K : Type} [Field K] [AdmissibleAbsValues K] {ι ι' : Type} [Finite ι]
     [Finite ι'] (x : ι → K) (y : ι' → K) (hx : x ≠ 0) (C : ℝ) (hC : 1 ≤ C)
-    (hSup4 : ∀ v ∈ archAbsVal (K := K), ∀ j, v (y j) ≤ C * ⨆ i, v (x i))
+    (hArch4 : ∀ v ∈ archAbsVal (K := K), ∀ j, v (y j) ≤ C * ⨆ i, v (x i))
     (hna : ∀ v ∈ nonarchAbsVal (K := K), ∀ j, v (y j) ≤ ⨆ i, v (x i)) :
     logHeight y ≤ totalWeight K * Real.log C + logHeight x := by
   rcases eq_or_ne y 0 with rfl | hy
@@ -36,7 +36,7 @@ theorem logHeight_le_of_place_bounds2 {K : Type} [Field K] [AdmissibleAbsValues 
       rw [e]
       exact Multiset.prod_map_le_prod_map₀ _ _
         (fun v _ ↦ Real.iSup_nonneg_of_nonnegHomClass v _)
-        fun v hWitness ↦ ciSup_le fun j ↦ hSup4 v hWitness j
+        fun v hWitness ↦ ciSup_le fun j ↦ hArch4 v hWitness j
     have hN : ∏ᶠ v : nonarchAbsVal (K := K), ⨆ j, v.val (y j) ≤
         ∏ᶠ v : nonarchAbsVal (K := K), ⨆ i, v.val (x i) :=
       finprod_le_finprod₀ (by fun_prop (disch := assumption))
@@ -46,7 +46,7 @@ theorem logHeight_le_of_place_bounds2 {K : Type} [Field K] [AdmissibleAbsValues 
     · exact finprod_nonneg fun v ↦ Real.iSup_nonneg_of_nonnegHomClass v.val _
     · exact mul_nonneg (by positivity)
         (Multiset.prod_map_nonneg fun v _ ↦ Real.iSup_nonneg_of_nonnegHomClass v _)
-  have hDegZero : 0 < C := by linarith
+  have hCPos : 0 < C := by linarith
   simp only [logHeight_eq_log_mulHeight]
   calc Real.log (mulHeight y) ≤ Real.log (C ^ totalWeight K * mulHeight x) :=
         Real.log_le_log (mulHeight_pos y) hle
@@ -68,10 +68,10 @@ theorem mul_le_of_mul_pow_le_mul_pow_pred {A B u : ℝ} {D : ℕ} (hD : 1 ≤ D)
   rw [e, ← mul_assoc] at h
   exact le_of_mul_le_mul_right h (pow_pos hu _)
 
-theorem pow_mul_pow_le_mul_pow_pred {M t u : ℝ} {i j D : ℕ} (hM : 1 ≤ M) (hPos12 : 0 ≤ t) (ht : t ≤ M) (hu : M ≤ u)
+theorem pow_mul_pow_le_mul_pow_pred {M t u : ℝ} {i j D : ℕ} (hM : 1 ≤ M) (htNonneg12 : 0 ≤ t) (ht : t ≤ M) (hu : M ≤ u)
     (hij : i + j ≤ D) (hj : j < D) : t ^ i * u ^ j ≤ M * u ^ (D - 1) := by
   have h1 : t ^ i ≤ M ^ (D - j) :=
-    (pow_le_pow_left₀ hPos12 ht i).trans (pow_le_pow_right₀ hM (by omega))
+    (pow_le_pow_left₀ htNonneg12 ht i).trans (pow_le_pow_right₀ hM (by omega))
   have h2 : M ^ (D - j) = M * M ^ (D - 1 - j) := by rw [← pow_succ']; congr 1; omega
   have h3 : M ^ (D - 1 - j) ≤ u ^ (D - 1 - j) := pow_le_pow_left₀ (by linarith) hu _
   have h4 : u ^ (D - 1 - j) * u ^ j = u ^ (D - 1) := by rw [← pow_add]; congr 1; omega
@@ -132,11 +132,11 @@ theorem nonarchimedean_scaled_y_le {K : Type} [Field K] (v : AbsoluteValue K ℝ
   refine mul_le_of_mul_pow_le_mul_pow_pred hD (by linarith) ?_
   rw [← map_pow, ← map_mul, leading_y_coeff_mul_pow_eq_neg_sum Ψ x y h0 ha, AbsoluteValue.map_neg]
   refine hWitness.apply_sum_le.trans (Real.iSup_le (fun m ↦ ?_) (by positivity))
-  obtain ⟨hm1, hHalfBound⟩ := mono (Finset.mem_of_mem_erase m.2) (Finset.ne_of_mem_erase m.2)
+  obtain ⟨hm1, hMonoNe⟩ := mono (Finset.mem_of_mem_erase m.2) (Finset.ne_of_mem_erase m.2)
   rw [map_mul, map_mul, map_pow, map_pow]
   calc _ ≤ 1 * (max (v x) 1 * v y ^ (Ψ.totalDegree - 1)) :=
         mul_le_mul (nonarchimedean_int_cast_le_one v hWitness _)
-          (pow_mul_pow_le_mul_pow_pred hM (v.nonneg _) (le_max_left _ _) hy.le hm1 hHalfBound) (by positivity) zero_le_one
+          (pow_mul_pow_le_mul_pow_pred hM (v.nonneg _) (le_max_left _ _) hy.le hm1 hMonoNe) (by positivity) zero_le_one
     _ = _ := one_mul _
 
 theorem scaled_y_abs_le {K : Type} [Field K] (v : AbsoluteValue K ℝ) (n : ℕ)
@@ -158,10 +158,10 @@ theorem scaled_y_abs_le {K : Type} [Field K] (v : AbsoluteValue K ℝ) (n : ℕ)
       v ((Ψ.coeff m : K) * (x ^ m 0 * y ^ m 1)) ≤
         ((Ψ.coeff m).natAbs : ℝ) * (max (v x) 1 * v y ^ (Ψ.totalDegree - 1)) := by
     intro m hm
-    obtain ⟨hm1, hHalfBound⟩ := mono (Finset.mem_of_mem_erase hm) (Finset.ne_of_mem_erase hm)
+    obtain ⟨hm1, hMonoNe⟩ := mono (Finset.mem_of_mem_erase hm) (Finset.ne_of_mem_erase hm)
     rw [map_mul, map_mul, map_pow, map_pow]
     exact mul_le_mul (abs_int_cast_le_natAbs v _)
-      (pow_mul_pow_le_mul_pow_pred hM (v.nonneg _) (le_max_left _ _) hy.le hm1 hHalfBound) (by positivity) (by positivity)
+      (pow_mul_pow_le_mul_pow_pred hM (v.nonneg _) (le_max_left _ _) hy.le hm1 hMonoNe) (by positivity) (by positivity)
   refine (Finset.sum_le_sum hT).trans ?_
   rw [← Finset.sum_mul, mul_assoc (2 ^ n : ℝ)]
   have hsub := (Finset.sum_le_sum_of_subset_of_nonneg (f := fun m ↦ ((Ψ.coeff m).natAbs : ℝ))
@@ -182,8 +182,8 @@ theorem top_coeff_totalDegree (Ψ : MvPolynomial (Fin 2) ℤ) :
   · intro m hm hNonzero
     simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, one_pow, one_mul]
     rw [MvPolynomial.mem_support_iff, coeff_homogeneousComponent] at hm
-    split_ifs at hm with hdeg
-    · rw [Finsupp.degree_eq_sum, Fin.sum_univ_two] at hdeg
+    split_ifs at hm with hDegree48
+    · rw [Finsupp.degree_eq_sum, Fin.sum_univ_two] at hDegree48
       have h1 : m 1 ≠ Ψ.totalDegree := by
         intro h1
         apply hNonzero
@@ -198,9 +198,9 @@ theorem top_coeff_totalDegree (Ψ : MvPolynomial (Fin 2) ℤ) :
 theorem degree_pos2 (Ψ : MvPolynomial (Fin 2) ℤ) (h : Irreducible (map (Int.castRingHom ℚ) Ψ)) :
     1 ≤ Ψ.totalDegree := by
   by_contra h0
-  have hAtZero : Ψ.totalDegree = 0 := by omega
-  rw [totalDegree_eq_zero_iff_eq_C] at hAtZero
-  rw [hAtZero, map_C] at h
+  have hTotalDegZero : Ψ.totalDegree = 0 := by omega
+  rw [totalDegree_eq_zero_iff_eq_C] at hTotalDegZero
+  rw [hTotalDegZero, map_C] at h
   rcases eq_or_ne ((Int.castRingHom ℚ) (Ψ.coeff 0)) 0 with h1 | h1
   · rw [h1, C_0] at h
     exact not_irreducible_zero h
@@ -302,9 +302,9 @@ theorem degree_mul_coeffBound_le_two_pow (n : ℕ) (hn : 1 ≤ n) : (6 * n ^ 2 +
         _ ≤ n ^ 3 := Nat.pow_le_pow_right hn (by norm_num)
     have a2 : n ^ 2 ≤ n ^ 3 := Nat.pow_le_pow_right hn (by norm_num)
     have a3 : 1 ≤ n ^ 3 := Nat.one_le_pow _ _ hn
-    have hMulLeftLe : (9 * n) ^ 3 ≤ (9 * n) ^ 7 := Nat.pow_le_pow_right (by omega) (by norm_num)
-    have hMulRightLe : (9 * n) ^ 3 = 729 * n ^ 3 := by ring
-    have hGrowth10 : (5 * n + 5) ^ 2 = 25 * n ^ 2 + 50 * n + 25 := by ring
+    have hPowThreeLeSeven : (9 * n) ^ 3 ≤ (9 * n) ^ 7 := Nat.pow_le_pow_right (by omega) (by norm_num)
+    have hCubeExpand : (9 * n) ^ 3 = 729 * n ^ 3 := by ring
+    have hSqExpand : (5 * n + 5) ^ 2 = 25 * n ^ 2 + 50 * n + 25 := by ring
     unfold auxDegreeBound3
     omega
   unfold coeffHeightBound2
@@ -320,18 +320,18 @@ namespace frame_and_root_height_bounds
 theorem frame_logHeight_le {F : Type} [Field F] [NumberField F] (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ)
     (c : Fin 4 → Fin 3 → ℤ) (s : Fin 4 → F) (b x y : F) (h : Frame n Ψ c s b x y) :
     logHeight s ≤ logHeight₁ x + finrank ℚ F * (3 * n + 2 : ℝ) := by
-  obtain ⟨hsize, hirr, hinf, -, -, hPoint4⟩ := h
-  obtain ⟨hProp, hs, h0⟩ := hPoint4
+  obtain ⟨hsize, hirr, hinf, -, -, hWitness2⟩ := h
+  obtain ⟨witness, hs, h0⟩ := hWitness2
   have hD := degree_pos2 Ψ hirr
   have ha := coeff_single_totalDegree_ne_zero Ψ hinf.1 hinf.2.1
   set a : ℤ := Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) with haDef
   have ha0 : (a : F) ≠ 0 := Int.cast_ne_zero.mpr ha
   have hb : b ≠ 0 := by
-    have := hProp.2.1 0
+    have := witness.2.1 0
     rw [hs 0] at this
     exact left_ne_zero_of_mul this
   set w : Fin 4 → F := fun i ↦ ratio_scalar_descends c (a : F) (a * x) (a * y) i with hw
-  have hSwap : s = (b / a) • w := by
+  have hSEqSmul : s = (b / a) • w := by
     funext i
     simp only [hs i, hw, ratio_scalar_descends, Pi.smul_apply, smul_eq_mul]
     field_simp
@@ -348,8 +348,8 @@ theorem frame_logHeight_le {F : Type} [Field F] [NumberField F] (n : ℕ) (Ψ : 
   have hC : (1 : ℝ) ≤ 3 * 4 ^ n := by
     have := one_le_pow₀ (M₀ := ℝ) (a := 4) (by norm_num) (n := n)
     linarith
-  have key := logHeight_le_of_place_bounds2 ![x, 1] w hx1 (3 * 4 ^ n) hC ?hSup4 ?hna
-  case hSup4 =>
+  have key := logHeight_le_of_place_bounds2 ![x, 1] w hx1 (3 * 4 ^ n) hC ?hArch4 ?hna
+  case hArch4 =>
     intro v _ j
     rw [iSup_abs_pair_one]
     have hM : 1 ≤ max (v x) 1 := le_max_right _ _
@@ -358,7 +358,7 @@ theorem frame_logHeight_le {F : Type} [Field F] [NumberField F] (n : ℕ) (Ψ : 
     have e2 : v ((a : F) * x) ≤ 2 ^ n * max (v x) 1 := by
       rw [map_mul]
       exact mul_le_mul ((abs_int_cast_le_natAbs v a).trans haS) (le_max_left _ _) (v.nonneg _) (by positivity)
-    have e3 : v ((a : F) * y) ≤ 2 ^ n * max (v x) 1 := scaled_y_abs_le v n Ψ hsize.1 x y h0 hD ha
+    have hValFactor : v ((a : F) * y) ≤ 2 ^ n * max (v x) 1 := scaled_y_abs_le v n Ψ hsize.1 x y h0 hD ha
     have t : ∀ k (z : F), v z ≤ 2 ^ n * max (v x) 1 →
         v ((c j k : F) * z) ≤ 2 ^ n * (2 ^ n * max (v x) 1) := fun k z hz ↦ by
       rw [map_mul]
@@ -369,7 +369,7 @@ theorem frame_logHeight_le {F : Type} [Field F] [NumberField F] (n : ℕ) (Ψ : 
     refine ((v.add_le _ _).trans (add_le_add (v.add_le _ _) le_rfl)).trans ?_
     rw [show (3 : ℝ) * 4 ^ n * max (v x) 1 = 2 ^ n * (2 ^ n * max (v x) 1) +
       2 ^ n * (2 ^ n * max (v x) 1) + 2 ^ n * (2 ^ n * max (v x) 1) by rw [h4]; ring]
-    exact add_le_add (add_le_add (t 0 _ e1) (t 1 _ e2)) (t 2 _ e3)
+    exact add_le_add (add_le_add (t 0 _ e1) (t 1 _ e2)) (t 2 _ hValFactor)
   case hna =>
     intro v hWitness j
     have hv' : IsNonarchimedean v := AdmissibleAbsValues.isNonarchimedean v hWitness
@@ -385,22 +385,22 @@ theorem frame_logHeight_le {F : Type} [Field F] [NumberField F] (n : ℕ) (Ψ : 
             mul_le_mul (nonarchimedean_int_cast_le_one v hv' _) (mul_le_mul (nonarchimedean_int_cast_le_one v hv' _) (le_max_left _ _)
               (v.nonneg _) zero_le_one) (by positivity) zero_le_one
         _ = _ := by ring
-    have e3 : v ((c j 2 : F) * (a * y)) ≤ max (v x) 1 := by
+    have hValFactor : v ((c j 2 : F) * (a * y)) ≤ max (v x) 1 := by
       rw [map_mul]
       calc _ ≤ 1 * max (v x) 1 :=
             mul_le_mul (nonarchimedean_int_cast_le_one v hv' _) (nonarchimedean_scaled_y_le v hv' Ψ x y h0 hD ha) (v.nonneg _) zero_le_one
         _ = _ := one_mul _
     show v (ratio_scalar_descends c (a : F) (a * x) (a * y) j) ≤ _
     unfold ratio_scalar_descends
-    exact (hv' _ _).trans (max_le ((hv' _ _).trans (max_le e1 e2)) e3)
-  rw [hSwap, logHeight_smul_eq_logHeight _ (div_ne_zero hb ha0), logHeight₁_eq_logHeight]
+    exact (hv' _ _).trans (max_le ((hv' _ _).trans (max_le e1 e2)) hValFactor)
+  rw [hSEqSmul, logHeight_smul_eq_logHeight _ (div_ne_zero hb ha0), logHeight₁_eq_logHeight]
   rw [totalWeight_eq_finrank] at key
   have hd : (0 : ℝ) ≤ finrank ℚ F := by positivity
   linarith [mul_le_mul_of_nonneg_left (log_three_mul_four_pow_le n) hd]
 
 theorem height_le_of_small_polynomial_root {F : Type} [Field F] [NumberField F] (n : ℕ) (hn : 1 ≤ n) (f : Polynomial ℤ)
     (hf : IsBoundedSeparablePolynomial n f) (x : F) (h0 : Polynomial.aeval x f = 0) : ht x ≤ auxDegreeBound3 n := by
-  obtain ⟨hsep, hdeg, hCoeffBound⟩ := hf
+  obtain ⟨hsep, hDegree48, hCoeffBound⟩ := hf
   have hfNeZero : f ≠ 0 := by
     intro h
     rw [h, Polynomial.map_zero] at hsep
@@ -415,12 +415,12 @@ theorem height_le_of_small_polynomial_root {F : Type} [Field F] [NumberField F] 
       hlead
   have hla : (f.leadingCoeff : F) ≠ 0 :=
     Int.cast_ne_zero.mpr (Polynomial.leadingCoeff_ne_zero.mpr hfNeZero)
-  have hBase4 : (![1] : Fin 1 → F) ≠ 0 := by
+  have hOneNeZero : (![1] : Fin 1 → F) ≠ 0 := by
     intro h1
     have := congrFun h1 0
     simp at this
-  have key := logHeight_le_of_place_bounds2 (![1] : Fin 1 → F) ((f.leadingCoeff : F) • ![x, 1]) hBase4 _ hS1 ?hSup4 ?hna
-  case hSup4 =>
+  have key := logHeight_le_of_place_bounds2 (![1] : Fin 1 → F) ((f.leadingCoeff : F) • ![x, 1]) hOneNeZero _ hS1 ?hArch4 ?hna
+  case hArch4 =>
     intro v _ j
     have hsup : ⨆ i, v ((![1] : Fin 1 → F) i) = 1 := by simp
     rw [hsup, mul_one]
@@ -448,24 +448,24 @@ theorem height_le_of_small_polynomial_root {F : Type} [Field F] [NumberField F] 
     refine (Finset.sum_le_sum hc).trans ?_
     rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
     gcongr
-  have hPowBound8 : ((6 * n ^ 2 + 1 : ℕ) : ℝ) * (coeffHeightBound2 n : ℝ) ≤ 2 ^ auxDegreeBound3 n := by
+  have hCountBound : ((6 * n ^ 2 + 1 : ℕ) : ℝ) * (coeffHeightBound2 n : ℝ) ≤ 2 ^ auxDegreeBound3 n := by
     exact_mod_cast degree_mul_coeffBound_le_two_pow n hn
-  have hlog : Real.log (∑ i ∈ Finset.range (f.natDegree + 1), ((f.coeff i).natAbs : ℝ)) ≤
+  have hLogSumBound : Real.log (∑ i ∈ Finset.range (f.natDegree + 1), ((f.coeff i).natAbs : ℝ)) ≤
       auxDegreeBound3 n := by
-    calc _ ≤ Real.log (2 ^ auxDegreeBound3 n) := Real.log_le_log (by linarith) (hsum.trans hPowBound8)
+    calc _ ≤ Real.log (2 ^ auxDegreeBound3 n) := Real.log_le_log (by linarith) (hsum.trans hCountBound)
       _ = auxDegreeBound3 n * Real.log 2 := by rw [Real.log_pow]
       _ ≤ auxDegreeBound3 n * 1 := by gcongr; linarith [Real.log_two_lt_d9]
       _ = auxDegreeBound3 n := mul_one _
   unfold ht
   rw [logHeight₁_eq_logHeight, div_le_iff₀ hd]
-  linarith [mul_le_mul_of_nonneg_left hlog hd.le]
+  linarith [mul_le_mul_of_nonneg_left hLogSumBound hd.le]
 
 end frame_and_root_height_bounds
 
 theorem frame_and_root_height_bounds : FrameHeightBounds := by
   intro F _ _ n Ψ c s b x y h
   refine ⟨frame_and_root_height_bounds.frame_logHeight_le n Ψ c s b x y h, fun f hf h0 ↦ ?_⟩
-  have hn : 1 ≤ n := (frame_and_root_height_bounds.degree_pos2 Ψ h.exists_torsion_mul_eval_ne_zero).trans h.size.1.1
+  have hn : 1 ≤ n := (frame_and_root_height_bounds.degree_pos2 Ψ h.irred2).trans h.size.1.1
   exact frame_and_root_height_bounds.height_le_of_small_polynomial_root n hn f hf x h0
 
 end ArithmeticCore.DiophantineExamples.Field

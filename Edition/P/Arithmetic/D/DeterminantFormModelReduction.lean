@@ -20,19 +20,19 @@ def tripleForm {t : ℕ} (c : Fin t → K) (z : Fin t → Fin m → Fin n → K)
   ∑ a, c a • (PiTensorProduct.tprod K fun e => wedgeD2 ℚ n (z a e) : PluriForm2 ℚ K n m)
 
 theorem ev_formSum_eq_sum_det_prod (δ : Basis (Fin n) K (Derivation ℚ K K)) (ev : PluriForm2 ℚ K n m →ₗ[K] K)
-    (hRealization : ∀ z : Fin m → Fin n → K, ev (PiTensorProduct.tprod K fun e => wedgeD2 ℚ n (z e)) =
+    (hPluriEval3 : ∀ z : Fin m → Fin n → K, ev (PiTensorProduct.tprod K fun e => wedgeD2 ℚ n (z e)) =
       ∏ e, (Matrix.of fun i j => δ j (z e i)).det)
     {t : ℕ} (c : Fin t → K) (z : Fin t → Fin m → Fin n → K) :
     ev (tripleForm c z) = ∑ a, c a * ∏ e, jacobianDet8 δ (z a e) := by
-  simp [tripleForm, map_sum, map_smul, hRealization, jacobianDet8]
+  simp [tripleForm, map_sum, map_smul, hPluriEval3, jacobianDet8]
 
 theorem exists_sum_prod_jacobian_of_mem_span (δ : Basis (Fin n) K (Derivation ℚ K K)) (O : ValuationSubring K) {y : K}
     (h : y ∈ Submodule.span O {w | ∃ z : Fin m → Fin n → O, w = ∏ e, jacobianDet8 δ fun a => z e a}) :
     ∃ (t : ℕ) (c : Fin t → K) (z : Fin t → Fin m → Fin n → K), (∀ a, c a ∈ O) ∧
       (∀ a e i, z a e i ∈ O) ∧ y = ∑ a, c a * ∏ e, jacobianDet8 δ (z a e) := by
   obtain ⟨t, c, g, hg⟩ := Submodule.mem_span_set'.1 h
-  choose traceOrthogonalCenter hzAux using fun a => (g a).2
-  refine ⟨t, fun a => c a, fun a e i => traceOrthogonalCenter a e i, fun a => (c a).2, fun a e i => (traceOrthogonalCenter a e i).2, ?_⟩
+  choose entries5 hzAux using fun a => (g a).2
+  refine ⟨t, fun a => c a, fun a e i => entries5 a e i, fun a => (c a).2, fun a e i => (entries5 a e i).2, ?_⟩
   rw [← hg]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [hzAux a, Algebra.smul_def]
@@ -65,7 +65,7 @@ def modelOfGenerators {N : ℕ} (η : Fin N → K) (hη : IntermediateField.adjo
     rintro _ ⟨i, rfl⟩
     exact mem_adjoin_restrictCoordinates η i
 
-theorem exists_regular_pluriforms_of_span (hRealization : PluriFormEvaluation) (δ : Basis (Fin n) K (Derivation ℚ K K))
+theorem exists_regular_pluriforms_of_span (hPluriEval3 : PluriFormEvaluation) (δ : Basis (Fin n) K (Derivation ℚ K K))
     (f : Fin (n + 1) → K) (hreg : ∀ i (O : ValuationSubring K), (∀ q : ℚ, (q : K) ∈ O) →
       f i ∈ Submodule.span O {w | ∃ z : Fin m → Fin n → O, w = ∏ e, jacobianDet8 δ fun a => z e a}) :
     ∃ (ev : PluriForm2 ℚ K n m →ₗ[K] K) (ω : Fin (n + 1) → PluriForm2 ℚ K n m),
@@ -74,7 +74,7 @@ theorem exists_regular_pluriforms_of_span (hRealization : PluriFormEvaluation) (
       ∀ i (O : ValuationSubring K), (∀ a : ℚ, algebraMap ℚ K a ∈ O) →
         IsRegularOn2 ℚ n m (O : Set K) (ω i) := by
   choose t c z hc hz hf using fun i => exists_sum_prod_jacobian_of_mem_span δ ⊤ (hreg i ⊤ fun _ => trivial)
-  obtain ⟨ev, hinj, hEval19⟩ := hRealization ℚ K n m δ
+  obtain ⟨ev, hinj, hEval19⟩ := hPluriEval3 ℚ K n m δ
   have hω : ∀ i, ev (tripleForm (c i) (z i)) = f i := fun i => (ev_formSum_eq_sum_det_prod δ ev hEval19 _ _).trans (hf i).symm
   refine ⟨ev, fun i => tripleForm (c i) (z i), hEval19, hω, fun i O hO => ?_⟩
   obtain ⟨t', c', z', hc', hz', hf'⟩ :=
@@ -120,8 +120,8 @@ theorem ev_mem_span_det_products (δ : Basis (Fin n) K (Derivation ℚ K K)) (ev
     ev ω ∈ Submodule.span (Algebra.adjoin ℚ (Set.range fun j => x j / x b))
       (Set.range fun I : Fin m → Fin n → Fin (M + 1) => ∏ e, jacobianDet8 δ fun a => x (I e a) / x b) := by
   refine mem_of_forall_isLocalMember _ _ fun q' => ?_
-  obtain ⟨t', c', z', hc', hz', hOmega⟩ := exists_det_expansion_of_regular δ ev hEval19 (hY b₁ (contractPrime2 hle q'))
-  rw [hOmega]
+  obtain ⟨t', c', z', hc', hz', hzSpec⟩ := exists_det_expansion_of_regular δ ev hEval19 (hY b₁ (contractPrime2 hle q'))
+  rw [hzSpec]
   exact isLocalMember_sum_det_products δ (fun j => x j / x b) q' c' z'
     (fun a => isLocalPoint_of_mem_localRing Y b₁ hle q' (hc' a))
     fun a e' j => isLocalPoint_of_mem_localRing Y b₁ hle q' (hz' a e' j)
@@ -130,12 +130,12 @@ end RegularFormsToModelStep
 
 open RegularFormsToModelStep in
 theorem tower_reduction_proof : RegularFormsToModelStep := by
-  intro hRealization hCongr3 K _ _ n N δ η hn hη hgen
+  intro hPluriEval3 hRegSpec K _ _ n N δ η hn hη hgen
   obtain ⟨m, f, hind, hreg⟩ := hgen n δ hn
-  obtain ⟨ev, ω, hEval19, hω, hVal2⟩ := exists_regular_pluriforms_of_span hRealization δ f hreg
-  obtain ⟨Y, hY⟩ := hCongr3 ℚ K n m (n + 1) ω ⟨modelOfGenerators η hη⟩ hVal2
-  obtain ⟨M, x, e, he, he0, hNonzero5, hx⟩ := exists_product_coordinates Y.x Y.x_ne η
-  refine ⟨M, m, x, f, ?_, hNonzero5, fun i => ?_, hind, fun i b => ?_⟩
+  obtain ⟨ev, ω, hEval19, hω, hEvalSpec⟩ := exists_regular_pluriforms_of_span hPluriEval3 δ f hreg
+  obtain ⟨Y, hY⟩ := hRegSpec ℚ K n m (n + 1) ω ⟨modelOfGenerators η hη⟩ hEvalSpec
+  obtain ⟨M, x, e, he, he0, heBound, hx⟩ := exists_product_coordinates Y.x Y.x_ne η
+  refine ⟨M, m, x, f, ?_, heBound, fun i => ?_, hind, fun i b => ?_⟩
   · rw [← he0, hx, Y.x_zero]
     simp [nonzeroHomogeneousCoordinates]
   · by_cases h : η i = 0

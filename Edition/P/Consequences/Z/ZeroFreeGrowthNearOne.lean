@@ -28,12 +28,12 @@ private lemma norm_one_sub_two_div_lt_one {s : ℂ} (hs : 1 < s.re) : ‖1 - 2 /
   nlinarith
 
 private lemma one_lt_re_two_div_one_sub {w : ℂ} (hw : ‖w‖ < 1) : 1 < (2 / (1 - w)).re := by
-  have hWeightAux4 : w.re * w.re + w.im * w.im < 1 := by
+  have hNormSqLt : w.re * w.re + w.im * w.im < 1 := by
     have := (sq_lt_one_iff₀ (norm_nonneg w)).mpr hw
     rwa [Complex.sq_norm, Complex.normSq_apply] at this
-  have hTailBound : w.re < 1 := by nlinarith [sq_nonneg w.im, sq_nonneg (w.re - 1)]
+  have hReLt : w.re < 1 := by nlinarith [sq_nonneg w.im, sq_nonneg (w.re - 1)]
   have hpos : 0 < (1 - w.re) ^ 2 + w.im ^ 2 := by
-    have := sub_pos.mpr hTailBound
+    have := sub_pos.mpr hReLt
     positivity
   have key : (2 / (1 - w)).re = 2 * (1 - w.re) / ((1 - w.re) ^ 2 + w.im ^ 2) := by
     rw [Complex.div_re, Complex.normSq_apply]
@@ -50,24 +50,24 @@ private lemma exists_holomorphic_log_on_disk {g : ℂ → ℂ} (hg : Differentia
       ∀ w ∈ Metric.ball (0 : ℂ) 1, Complex.exp (L w) = g w := by
   have hd : DifferentiableOn ℂ (fun w => deriv g w / g w) (Metric.ball 0 1) :=
     (hg.deriv Metric.isOpen_ball).div hg hg0
-  obtain ⟨L, hLBound, hL⟩ := hd.isExactOn_ball.with_val_at w₀ y
-  have hLocal : DifferentiableOn ℂ L (Metric.ball 0 1) :=
+  obtain ⟨L, hReductionSub, hL⟩ := hd.isExactOn_ball.with_val_at w₀ y
+  have hLDiff : DifferentiableOn ℂ L (Metric.ball 0 1) :=
     fun w hw => (hL w hw).differentiableAt.differentiableWithinAt
   have hk : DifferentiableOn ℂ (fun w => g w * Complex.exp (-L w)) (Metric.ball 0 1) :=
-    hg.mul hLocal.neg.cexp
+    hg.mul hLDiff.neg.cexp
   have hk' : Set.EqOn (deriv fun w => g w * Complex.exp (-L w)) 0 (Metric.ball 0 1) := by
     intro w hw
-    have hMain : HasDerivAt g (deriv g w) w :=
+    have hDeriv : HasDerivAt g (deriv g w) w :=
       (hg.differentiableAt (Metric.isOpen_ball.mem_nhds hw)).hasDerivAt
-    have := hMain.mul (hL w hw).neg.cexp
+    have := hDeriv.mul (hL w hw).neg.cexp
     refine this.deriv.trans ?_
     simp only [Pi.zero_apply]
     field_simp [hg0 w hw]
     ring
-  refine ⟨L, hLBound, hLocal, fun w hw => ?_⟩
+  refine ⟨L, hReductionSub, hLDiff, fun w hw => ?_⟩
   have hc := Metric.isOpen_ball.is_const_of_deriv_eq_zero (convex_ball (0 : ℂ) 1).isPreconnected
     hk hk' hw hw₀
-  simp only [hLBound, ← hy] at hc
+  simp only [hReductionSub, ← hy] at hc
   rw [← Complex.exp_add, add_neg_cancel, Complex.exp_zero, Complex.exp_neg,
     mul_inv_eq_one₀ (Complex.exp_ne_zero _)] at hc
   exact hc.symm
@@ -76,13 +76,13 @@ private lemma exists_holomorphic_log_right_half {G : ℂ → ℂ} (hG : Differen
     (hz : ∀ s : ℂ, 1 < s.re → G s ≠ 0) :
     ∃ h : ℂ → ℂ, DifferentiableOn ℂ h {s | 1 < s.re} ∧
       (∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) ∧ h 5 = Complex.log (G 5) := by
-  have hNonzero : ∀ w ∈ Metric.ball (0 : ℂ) 1, (1 : ℂ) - w ≠ 0 := by
+  have hOneSubNe : ∀ w ∈ Metric.ball (0 : ℂ) 1, (1 : ℂ) - w ≠ 0 := by
     intro w hw h
     rw [mem_ball_zero_iff, ← sub_eq_zero.mp h, norm_one] at hw
     exact lt_irrefl _ hw
   have hg : DifferentiableOn ℂ (fun w => G (2 / (1 - w))) (Metric.ball 0 1) := fun w hw =>
     (hG.differentiableAt.comp w ((differentiableAt_const 2).div
-      ((differentiableAt_const 1).sub differentiableAt_id) (hNonzero w hw))).differentiableWithinAt
+      ((differentiableAt_const 1).sub differentiableAt_id) (hOneSubNe w hw))).differentiableWithinAt
   have hg0 : ∀ w ∈ Metric.ball (0 : ℂ) 1, G (2 / (1 - w)) ≠ 0 := fun w hw =>
     hz _ (one_lt_re_two_div_one_sub (mem_ball_zero_iff.mp hw))
   have hw₀ : (3 / 5 : ℂ) ∈ Metric.ball (0 : ℂ) 1 := by
@@ -93,13 +93,13 @@ private lemma exists_holomorphic_log_right_half {G : ℂ → ℂ} (hG : Differen
   have h5 : (2 : ℂ) / (1 - 3 / 5) = 5 := by norm_num
   have hy : Complex.exp (Complex.log (G 5)) = G (2 / (1 - 3 / 5)) := by
     rw [h5, Complex.exp_log (hz 5 (by norm_num))]
-  obtain ⟨L, hLBound, hLocal, hLSpec5⟩ := exists_holomorphic_log_on_disk hg hg0 hw₀ hy
+  obtain ⟨L, hReductionSub, hLDiff, hLSpec⟩ := exists_holomorphic_log_on_disk hg hg0 hw₀ hy
   have hball : ∀ s : ℂ, 1 < s.re → 1 - 2 / s ∈ Metric.ball (0 : ℂ) 1 := fun s hs =>
     mem_ball_zero_iff.mpr (norm_one_sub_two_div_lt_one hs)
   have hs0 : ∀ s : ℂ, 1 < s.re → s ≠ 0 := fun s hs h => by
     rw [h, Complex.zero_re] at hs; linarith
   refine ⟨fun s => L (1 - 2 / s), fun s hs => ?_, fun s hs => ?_, ?_⟩
-  · have hL := hLocal.differentiableAt (Metric.isOpen_ball.mem_nhds (hball s hs))
+  · have hL := hLDiff.differentiableAt (Metric.isOpen_ball.mem_nhds (hball s hs))
     exact (hL.comp s ((differentiableAt_const 1).sub
       ((differentiableAt_const 2).div differentiableAt_id (hs0 s hs)))).differentiableWithinAt
   · have hinv : 2 / (1 - (1 - 2 / s)) = s := by
@@ -107,37 +107,37 @@ private lemma exists_holomorphic_log_right_half {G : ℂ → ℂ} (hG : Differen
       field_simp
       ring
     simp only
-    rw [hLSpec5 _ (hball s hs), hinv]
+    rw [hLSpec _ (hball s hs), hinv]
   · simp only
-    rw [show (1 : ℂ) - 2 / 5 = 3 / 5 by norm_num, hLBound]
+    rw [show (1 : ℂ) - 2 / 5 = 3 / 5 by norm_num, hReductionSub]
 
 private lemma log_branch_eq_principal {G h : ℂ → ℂ} (hG : Differentiable ℂ G)
     (h4 : ∀ s : ℂ, 4 ≤ s.re → ‖G s - 1‖ ≤ 1 / 2) (hh : DifferentiableOn ℂ h {s | 1 < s.re})
-    (hExp : ∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) (h5 : h 5 = Complex.log (G 5))
+    (hExpEq8 : ∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) (h5 : h 5 = Complex.log (G 5))
     {s : ℂ} (hs : 4 < s.re) : h s = Complex.log (G s) := by
   have hV : IsOpen {z : ℂ | 4 < z.re} := isOpen_lt continuous_const Complex.continuous_re
-  have hMemSlitPlane : ∀ z ∈ {z : ℂ | 4 < z.re}, G z ∈ Complex.slitPlane := by
+  have hSlit : ∀ z ∈ {z : ℂ | 4 < z.re}, G z ∈ Complex.slitPlane := by
     intro z hz
     have h1 := h4 z (le_of_lt hz)
     rw [show G z = 1 + (G z - 1) by ring]
     exact Complex.mem_slitPlane_of_norm_lt_one (by linarith)
-  have hGNonneg : ∀ z ∈ {z : ℂ | 4 < z.re}, G z ≠ 0 := fun z hz => Complex.slitPlane_ne_zero (hMemSlitPlane z hz)
+  have hGNe : ∀ z ∈ {z : ℂ | 4 < z.re}, G z ≠ 0 := fun z hz => Complex.slitPlane_ne_zero (hSlit z hz)
   have h1 : ∀ z ∈ {z : ℂ | 4 < z.re}, 1 < z.re := fun z hz => by
     have : 4 < z.re := hz
     linarith
-  have hRegularH : ∀ z ∈ {z : ℂ | 4 < z.re}, DifferentiableAt ℂ h z := fun z hz =>
+  have hDiff : ∀ z ∈ {z : ℂ | 4 < z.re}, DifferentiableAt ℂ h z := fun z hz =>
     hh.differentiableAt ((isOpen_lt continuous_const Complex.continuous_re).mem_nhds (h1 z hz))
   have hd : DifferentiableOn ℂ (fun z => h z - Complex.log (G z)) {z : ℂ | 4 < z.re} :=
-    fun z hz => ((hRegularH z hz).sub ((hG z).clog (hMemSlitPlane z hz))).differentiableWithinAt
+    fun z hz => ((hDiff z hz).sub ((hG z).clog (hSlit z hz))).differentiableWithinAt
   have hd' : Set.EqOn (deriv fun z => h z - Complex.log (G z)) 0 {z : ℂ | 4 < z.re} := by
     intro z hz
-    have hD := ((hRegularH z hz).sub ((hG z).clog (hMemSlitPlane z hz))).hasDerivAt
+    have hD := ((hDiff z hz).sub ((hG z).clog (hSlit z hz))).hasDerivAt
     have hE := hD.cexp
-    have hRealization : (fun _ : ℂ => (1 : ℂ)) =ᶠ[nhds z]
+    have hExpEq : (fun _ : ℂ => (1 : ℂ)) =ᶠ[nhds z]
         fun x => Complex.exp (h x - Complex.log (G x)) := by
       filter_upwards [hV.mem_nhds hz] with x hx
-      rw [Complex.exp_sub, Complex.exp_log (hGNonneg x hx), hExp x (h1 x hx), div_self (hGNonneg x hx)]
-    have h3 := (hE.congr_of_eventuallyEq hRealization).unique (hasDerivAt_const z 1)
+      rw [Complex.exp_sub, Complex.exp_log (hGNe x hx), hExpEq8 x (h1 x hx), div_self (hGNe x hx)]
+    have h3 := (hE.congr_of_eventuallyEq hExpEq).unique (hasDerivAt_const z 1)
     exact (mul_eq_zero.mp h3).resolve_left (Complex.exp_ne_zero _)
   have hFiveMem : (5 : ℂ) ∈ {z : ℂ | 4 < z.re} := by
     show (4 : ℝ) < (5 : ℂ).re
@@ -148,9 +148,9 @@ private lemma log_branch_eq_principal {G h : ℂ → ℂ} (hG : Differentiable �
 
 private lemma norm_log_branch_le_one {G h : ℂ → ℂ} (hG : Differentiable ℂ G)
     (h4 : ∀ s : ℂ, 4 ≤ s.re → ‖G s - 1‖ ≤ 1 / 2) (hh : DifferentiableOn ℂ h {s | 1 < s.re})
-    (hExp : ∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) (h5 : h 5 = Complex.log (G 5))
+    (hExpEq8 : ∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) (h5 : h 5 = Complex.log (G 5))
     {s : ℂ} (hs : 4 < s.re) : ‖h s‖ ≤ 1 := by
-  rw [log_branch_eq_principal hG h4 hh hExp h5 hs, show G s = 1 + (G s - 1) by ring]
+  rw [log_branch_eq_principal hG h4 hh hExpEq8 h5 hs, show G s = 1 + (G s - 1) by ring]
   have := h4 s hs.le
   have := Complex.norm_log_one_add_half_le_self this
   linarith
@@ -162,64 +162,64 @@ private lemma abs_mul_exp_neg_sq_le_one (u : ℝ) : |u| * Real.exp (-u ^ 2) ≤ 
 private lemma sublinear_rpow_le_affine {p ε : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) (hε : 0 < ε) :
     ∃ T : ℝ, 0 ≤ T ∧ ∀ x : ℝ, 0 ≤ x → x ^ p ≤ ε * x + T := by
   set X : ℝ := ε ^ (-(1 - p)⁻¹) with hX
-  have hXZero : 0 < X := Real.rpow_pos_of_pos hε _
-  have hXPow2 : X ^ (p - 1) = ε := by
+  have hXPos : 0 < X := Real.rpow_pos_of_pos hε _
+  have hXPowEq : X ^ (p - 1) = ε := by
     rw [hX, ← Real.rpow_mul hε.le, show p - 1 = -(1 - p) by ring, neg_mul_neg,
       inv_mul_cancel₀ (by linarith), Real.rpow_one]
-  refine ⟨X ^ p, Real.rpow_nonneg hXZero.le p, fun x hx => ?_⟩
-  rcases le_total x X with hxMem | hXAtx
-  · have h1 := Real.rpow_le_rpow hx hxMem hp0
+  refine ⟨X ^ p, Real.rpow_nonneg hXPos.le p, fun x hx => ?_⟩
+  rcases le_total x X with hxLe | hUpperLeX
+  · have h1 := Real.rpow_le_rpow hx hxLe hp0
     have h2 : 0 ≤ ε * x := mul_nonneg hε.le hx
     linarith
-  · have hx0 : 0 < x := hXZero.trans_le hXAtx
-    have h1 : x ^ (p - 1) ≤ X ^ (p - 1) := Real.rpow_le_rpow_of_nonpos hXZero hXAtx (by linarith)
+  · have hx0 : 0 < x := hXPos.trans_le hUpperLeX
+    have h1 : x ^ (p - 1) ≤ X ^ (p - 1) := Real.rpow_le_rpow_of_nonpos hXPos hUpperLeX (by linarith)
     have h2 : x ^ p = x ^ (p - 1) * x := by
       rw [Real.rpow_sub_one hx0.ne']
       field_simp
     have h3 : x ^ p ≤ ε * x := by
       rw [h2]
-      exact mul_le_mul_of_nonneg_right (h1.trans hXPow2.le) hx0.le
-    have h4 : 0 ≤ X ^ p := Real.rpow_nonneg hXZero.le p
+      exact mul_le_mul_of_nonneg_right (h1.trans hXPowEq.le) hx0.le
+    have h4 : 0 ≤ X ^ p := Real.rpow_nonneg hXPos.le p
     linarith
 
 private lemma norm_log_le_on_vertical_strip {G h : ℂ → ℂ} {a m η : ℝ} (ha : 1 ≤ a)
     (hm : 0 ≤ m) (hη : 0 < η) (hh : DifferentiableOn ℂ h {s | 1 < s.re})
-    (hExp : ∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) (hLogLe58 : ∀ s : ℂ, 4 < s.re → ‖h s‖ ≤ 1)
+    (hExpEq8 : ∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) (hLogLe58 : ∀ s : ℂ, 4 < s.re → ‖h s‖ ≤ 1)
     (hA : ∀ s : ℂ, 0 ≤ s.re → s.re ≤ 12 → ‖G s‖ ≤ Real.exp (a * (1 + |s.im| + m)))
-    {s : ℂ} (hs1 : 1 + η ≤ s.re) (hLeFifth : s.re ≤ 5) :
+    {s : ℂ} (hs1 : 1 + η ≤ s.re) (hReFive : s.re ≤ 5) :
     ‖h s‖ ≤ 16 * (a * (5 + |s.im| + m) + 1) / η := by
   set c : ℂ := 5 + s.im * Complex.I with hc
   have hM : 0 < a * (5 + |s.im| + m) := mul_pos (by linarith) (by positivity)
   have hR : 0 < 4 - η / 2 := by linarith
-  have hcRePos : ∀ z : ℂ, (c + z).re = 5 + z.re := fun z => by simp [hc]
-  have hcAux13 : ∀ z : ℂ, (c + z).im = s.im + z.im := fun z => by simp [hc]
-  have hFirstAux2 : ∀ z ∈ Metric.ball (0 : ℂ) (4 - η / 2), 1 < (c + z).re ∧ (c + z).re ≤ 12 := by
+  have hRe : ∀ z : ℂ, (c + z).re = 5 + z.re := fun z => by simp [hc]
+  have hIm : ∀ z : ℂ, (c + z).im = s.im + z.im := fun z => by simp [hc]
+  have hBallRe : ∀ z ∈ Metric.ball (0 : ℂ) (4 - η / 2), 1 < (c + z).re ∧ (c + z).re ≤ 12 := by
     intro z hz
     have h1 := (abs_le.mp ((Complex.abs_re_le_norm z).trans (mem_ball_zero_iff.mp hz).le))
-    rw [hcRePos]
+    rw [hRe]
     constructor <;> linarith [h1.1, h1.2]
   have hdiff : DifferentiableOn ℂ (fun z => h (c + z)) (Metric.ball 0 (4 - η / 2)) := by
     intro z hz
     have hU : {s : ℂ | 1 < s.re} ∈ nhds (c + z) :=
-      (isOpen_lt continuous_const Complex.continuous_re).mem_nhds (hFirstAux2 z hz).1
+      (isOpen_lt continuous_const Complex.continuous_re).mem_nhds (hBallRe z hz).1
     exact ((hh.differentiableAt hU).comp z (differentiableAt_id.const_add c)).differentiableWithinAt
   have hmaps : Set.MapsTo (fun z => h (c + z)) (Metric.ball 0 (4 - η / 2))
       {w | w.re ≤ a * (5 + |s.im| + m)} := by
     intro z hz
-    obtain ⟨h1, h12⟩ := hFirstAux2 z hz
-    have hGZero2 := hA (c + z) (by linarith) h12
-    rw [← hExp _ h1, Complex.norm_exp, Real.exp_le_exp] at hGZero2
-    have hMapAux4 : |(c + z).im| ≤ |s.im| + 4 := by
-      rw [hcAux13]
+    obtain ⟨h1, h12⟩ := hBallRe z hz
+    have hABound := hA (c + z) (by linarith) h12
+    rw [← hExpEq8 _ h1, Complex.norm_exp, Real.exp_le_exp] at hABound
+    have hImBound : |(c + z).im| ≤ |s.im| + 4 := by
+      rw [hIm]
       have := (Complex.abs_im_le_norm z).trans (mem_ball_zero_iff.mp hz).le
       have := abs_add_le s.im z.im
       linarith
     show (h (c + z)).re ≤ a * (5 + |s.im| + m)
     nlinarith
-  have hSubCenter : s - c = ((s.re - 5 : ℝ) : ℂ) := by
+  have hSubC : s - c = ((s.re - 5 : ℝ) : ℂ) := by
     apply Complex.ext <;> simp [hc]
   have hnz : ‖s - c‖ = 5 - s.re := by
-    rw [hSubCenter, Complex.norm_real, Real.norm_eq_abs, abs_of_nonpos (by linarith)]
+    rw [hSubC, Complex.norm_real, Real.norm_eq_abs, abs_of_nonpos (by linarith)]
     ring
   have hzb : s - c ∈ Metric.ball (0 : ℂ) (4 - η / 2) := by
     rw [mem_ball_zero_iff, hnz]
@@ -229,18 +229,18 @@ private lemma norm_log_le_on_vertical_strip {G h : ℂ → ℂ} {a m η : ℝ} (
   have hc1 : ‖h c‖ ≤ 1 := hLogLe58 c (by norm_num [hc])
   rw [hnz] at key
   have hd : η / 2 ≤ 4 - η / 2 - (5 - s.re) := by linarith
-  have hdNonneg : 0 < η / 2 := by linarith
+  have hEtaHalfPos : 0 < η / 2 := by linarith
   have t1 : 2 * (a * (5 + |s.im| + m)) * (5 - s.re) / (4 - η / 2 - (5 - s.re)) ≤
       2 * (a * (5 + |s.im| + m)) * 4 / (η / 2) :=
-    div_le_div₀ (by nlinarith) (by nlinarith) hdNonneg hd
+    div_le_div₀ (by nlinarith) (by nlinarith) hEtaHalfPos hd
   have t2 : ‖h c‖ * (4 - η / 2 + (5 - s.re)) / (4 - η / 2 - (5 - s.re)) ≤ 1 * 8 / (η / 2) :=
-    div_le_div₀ (by norm_num) (mul_le_mul hc1 (by linarith) (by linarith) (by norm_num)) hdNonneg hd
+    div_le_div₀ (by norm_num) (mul_le_mul hc1 (by linarith) (by linarith) (by norm_num)) hEtaHalfPos hd
   calc ‖h s‖ ≤ 2 * (a * (5 + |s.im| + m)) * 4 / (η / 2) + 1 * 8 / (η / 2) := by linarith
     _ = 16 * (a * (5 + |s.im| + m) + 1) / η := by field_simp; ring
 
 private lemma norm_log_le_on_interpolated_line {G h : ℂ → ℂ} {a m η : ℝ} (ha : 1 ≤ a) (hm : 0 ≤ m) (hη : 0 < η)
-    (hEtaLe : η ≤ 1 / 2) (hh : DifferentiableOn ℂ h {s | 1 < s.re})
-    (hExp : ∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) (hLogLe58 : ∀ s : ℂ, 4 < s.re → ‖h s‖ ≤ 1)
+    (hEtaLeHalf4 : η ≤ 1 / 2) (hh : DifferentiableOn ℂ h {s | 1 < s.re})
+    (hExpEq8 : ∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) (hLogLe58 : ∀ s : ℂ, 4 < s.re → ‖h s‖ ≤ 1)
     (hA : ∀ s : ℂ, 0 ≤ s.re → s.re ≤ 12 → ‖G s‖ ≤ Real.exp (a * (1 + |s.im| + m)))
     {z : ℂ} (hz : z.re = 1 + 2 * η) :
     ‖h z‖ ≤ Real.exp 25 *
@@ -254,7 +254,7 @@ private lemma norm_log_le_on_interpolated_line {G h : ℂ → ℂ} {a m η : ℝ
       nlinarith
     positivity
   set F : ℂ → ℂ := fun s => h s * Complex.exp ((s - t * Complex.I) ^ 2) with hF
-  have hNormExpSq : ∀ s : ℂ, ‖Complex.exp ((s - t * Complex.I) ^ 2)‖ =
+  have hNormExp : ∀ s : ℂ, ‖Complex.exp ((s - t * Complex.I) ^ 2)‖ =
       Real.exp (s.re ^ 2 - (s.im - t) ^ 2) := by
     intro s
     rw [Complex.norm_exp]
@@ -262,11 +262,11 @@ private lemma norm_log_le_on_interpolated_line {G h : ℂ → ℂ} {a m η : ℝ
     simp [sq]
   have hbound : ∀ s ∈ verticalClosedStrip (1 + η) 5, ‖F s‖ ≤ B := by
     intro s hs
-    obtain ⟨hs1, hLeFifth⟩ := hs
-    have hNormAux2 := norm_log_le_on_vertical_strip ha hm hη hh hExp hLogLe58 hA hs1 hLeFifth
-    simp only [hF, norm_mul, hNormExpSq]
+    obtain ⟨hs1, hReFive⟩ := hs
+    have hEstimate := norm_log_le_on_vertical_strip ha hm hη hh hExpEq8 hLogLe58 hA hs1 hReFive
+    simp only [hF, norm_mul, hNormExp]
     have hu := abs_mul_exp_neg_sq_le_one (s.im - t)
-    have mul_exp_mono : Real.exp (s.re ^ 2 - (s.im - t) ^ 2) ≤
+    have hExpBound : Real.exp (s.re ^ 2 - (s.im - t) ^ 2) ≤
         Real.exp 25 * Real.exp (-(s.im - t) ^ 2) := by
       rw [← Real.exp_add]
       apply Real.exp_le_exp.mpr
@@ -277,7 +277,7 @@ private lemma norm_log_le_on_interpolated_line {G h : ℂ → ℂ} {a m η : ℝ
     have he1 : Real.exp (-(s.im - t) ^ 2) ≤ 1 :=
       Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg (s.im - t)])
     have ha0 : 0 ≤ a := by linarith
-    have hFifthPowerBound : 0 ≤ a * (5 + |t| + m) + 1 := by
+    have hNonneg : 0 ≤ a * (5 + |t| + m) + 1 := by
       have := abs_nonneg t
       nlinarith
     have key : (a * (5 + |s.im| + m) + 1) * Real.exp (-(s.im - t) ^ 2) ≤
@@ -288,11 +288,11 @@ private lemma norm_log_le_on_interpolated_line {G h : ℂ → ℂ} {a m η : ℝ
         _ = (a * (5 + |t| + m) + 1) * Real.exp (-(s.im - t) ^ 2) +
             a * (|s.im - t| * Real.exp (-(s.im - t) ^ 2)) := by ring
         _ ≤ (a * (5 + |t| + m) + 1) * 1 + a * 1 :=
-            add_le_add (mul_le_mul_of_nonneg_left he1 hFifthPowerBound) (mul_le_mul_of_nonneg_left hu ha0)
+            add_le_add (mul_le_mul_of_nonneg_left he1 hNonneg) (mul_le_mul_of_nonneg_left hu ha0)
         _ = a * (6 + |t| + m) + 1 := by ring
     calc ‖h s‖ * Real.exp (s.re ^ 2 - (s.im - t) ^ 2)
         ≤ 16 * (a * (5 + |s.im| + m) + 1) / η * (Real.exp 25 * Real.exp (-(s.im - t) ^ 2)) :=
-          mul_le_mul hNormAux2 mul_exp_mono (Real.exp_pos _).le ((norm_nonneg _).trans hNormAux2)
+          mul_le_mul hEstimate hExpBound (Real.exp_pos _).le ((norm_nonneg _).trans hEstimate)
       _ = 16 * Real.exp 25 / η * ((a * (5 + |s.im| + m) + 1) * Real.exp (-(s.im - t) ^ 2)) := by
           ring
       _ ≤ 16 * Real.exp 25 / η * (a * (6 + |t| + m) + 1) :=
@@ -300,9 +300,9 @@ private lemma norm_log_le_on_interpolated_line {G h : ℂ → ℂ} {a m η : ℝ
       _ = B := by rw [hB]; ring
   have hright : ∀ s ∈ Complex.re ⁻¹' {(5 : ℝ)}, ‖F s‖ ≤ Real.exp 25 := by
     intro s hs
-    have hLeFifth : s.re = 5 := hs
-    simp only [hF, norm_mul, hNormExpSq, hLeFifth]
-    have h1 := hLogLe58 s (by rw [hLeFifth]; norm_num)
+    have hReFive : s.re = 5 := hs
+    simp only [hF, norm_mul, hNormExp, hReFive]
+    have h1 := hLogLe58 s (by rw [hReFive]; norm_num)
     have h2 : Real.exp (5 ^ 2 - (s.im - t) ^ 2) ≤ Real.exp 25 :=
       Real.exp_le_exp.mpr (by nlinarith [sq_nonneg (s.im - t)])
     calc ‖h s‖ * Real.exp (5 ^ 2 - (s.im - t) ^ 2) ≤ 1 * Real.exp 25 :=
@@ -310,7 +310,7 @@ private lemma norm_log_le_on_interpolated_line {G h : ℂ → ℂ} {a m η : ℝ
       _ = Real.exp 25 := one_mul _
   have hdc : DiffContOnCl ℂ F (verticalStrip (1 + η) 5) := by
     apply DifferentiableOn.diffContOnCl
-    have hClosed4 : closure (verticalStrip (1 + η) 5) ⊆ {s : ℂ | 1 < s.re} := by
+    have hClosure : closure (verticalStrip (1 + η) 5) ⊆ {s : ℂ | 1 < s.re} := by
       refine (closure_minimal (s := verticalStrip (1 + η) 5) (t := verticalClosedStrip (1 + η) 5)
         (Set.preimage_mono Set.Ioo_subset_Icc_self)
         (isClosed_Icc.preimage Complex.continuous_re)).trans ?_
@@ -318,7 +318,7 @@ private lemma norm_log_le_on_interpolated_line {G h : ℂ → ℂ} {a m η : ℝ
       have hs' : s.re ∈ Set.Icc (1 + η) 5 := hs
       show 1 < s.re
       linarith [hs'.1]
-    exact (hh.mono hClosed4).mul (by fun_prop : Differentiable ℂ
+    exact (hh.mono hClosure).mul (by fun_prop : Differentiable ℂ
       fun s : ℂ => Complex.exp ((s   - t * Complex.I) ^ 2)).differentiableOn
   have hzs : z ∈ verticalClosedStrip (1 + η) 5 := by
     show z.re ∈ Set.Icc (1 + η) 5
@@ -331,21 +331,21 @@ private lemma norm_log_le_on_interpolated_line {G h : ℂ → ℂ} {a m η : ℝ
       show s.re ∈ Set.Icc (1 + η) 5
       rw [hs']
       constructor <;> linarith)) hright
-  have hLamBound : (z.re - (1 + η)) / (5 - (1 + η)) = η / (4 - η) := by
+  have hRatio : (z.re - (1 + η)) / (5 - (1 + η)) = η / (4 - η) := by
     rw [hz]
     congr 1 <;> ring
-  rw [hLamBound] at h3
-  have hOneLeLam : η / (4 - η) ≤ 1 := by
+  rw [hRatio] at h3
+  have hDivLeOne3 : η / (4 - η) ≤ 1 := by
     rw [div_le_one (by linarith)]
     linarith
   have h4 : Real.exp 25 ^ (η / (4 - η)) ≤ Real.exp 25 := by
     calc Real.exp 25 ^ (η / (4 - η)) ≤ Real.exp 25 ^ (1 : ℝ) :=
-          Real.rpow_le_rpow_of_exponent_le (Real.one_le_exp (by norm_num)) hOneLeLam
+          Real.rpow_le_rpow_of_exponent_le (Real.one_le_exp (by norm_num)) hDivLeOne3
       _ = Real.exp 25 := Real.rpow_one _
   have h5 : ‖h z‖ ≤ ‖F z‖ := by
     have h0 : z.im - t = 0 := by rw [ht, sub_self]
     simp only [hF, norm_mul]
-    rw [hNormExpSq z, h0]
+    rw [hNormExp z, h0]
     exact le_mul_of_one_le_right (norm_nonneg _) (Real.one_le_exp (by nlinarith))
   calc ‖h z‖ ≤ B ^ (1 - η / (4 - η)) * Real.exp 25 ^ (η / (4 - η)) := h5.trans h3
     _ ≤ B ^ (1 - η / (4 - η)) * Real.exp 25 :=
@@ -353,15 +353,15 @@ private lemma norm_log_le_on_interpolated_line {G h : ℂ → ℂ} {a m η : ℝ
     _ = Real.exp 25 * B ^ (1 - η / (4 - η)) := mul_comm _ _
 
 private lemma norm_le_exp_on_shifted_vertical_line {G h : ℂ → ℂ} {a m η δ T : ℝ} (ha : 1 ≤ a) (hm : 0 ≤ m)
-    (hη : 0 < η) (hEtaLe : η ≤ 1 / 2) (hδ : 0 < δ) (hh : DifferentiableOn ℂ h {s | 1 < s.re})
-    (hExp : ∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) (hLogLe58 : ∀ s : ℂ, 4 < s.re → ‖h s‖ ≤ 1)
+    (hη : 0 < η) (hEtaLeHalf4 : η ≤ 1 / 2) (hδ : 0 < δ) (hh : DifferentiableOn ℂ h {s | 1 < s.re})
+    (hExpEq8 : ∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) (hLogLe58 : ∀ s : ℂ, 4 < s.re → ‖h s‖ ≤ 1)
     (hA' : ∀ s : ℂ, 0 ≤ s.re → s.re ≤ 12 → ‖G s‖ ≤ Real.exp (a * (1 + |s.im| + m)))
     (hT : ∀ x : ℝ, 0 ≤ x → x ^ (1 - η / (4 - η)) ≤
       δ / 2 * η / (16 * (Real.exp 25 * Real.exp 25) * a) * x + T)
     {z : ℂ} (hz' : z.re = 1 + 2 * η) :
     ‖G z‖ ≤ Real.exp (δ / 2 * (|z.im| + m) + (7 * (δ / 2) + Real.exp 25 * T)) := by
   have h1 : 1 < z.re := by rw [hz']; linarith
-  have hb := norm_log_le_on_interpolated_line ha hm hη hEtaLe hh hExp hLogLe58 hA' hz'
+  have hb := norm_log_le_on_interpolated_line ha hm hη hEtaLeHalf4 hh hExpEq8 hLogLe58 hA' hz'
   have hB0 : 0 ≤ 16 * Real.exp 25 * (a * (6 + |z.im| + m) + 1) / η := by
     have : 0 ≤ a * (6 + |z.im| + m) + 1 := by
       have := abs_nonneg z.im
@@ -372,7 +372,7 @@ private lemma norm_le_exp_on_shifted_vertical_line {G h : ℂ → ℂ} {a m η �
     apply mul_le_mul_of_nonneg_left _ (by linarith)
     rw [div_le_one (by linarith)]
     exact ha
-  have hH3 : ‖h z‖ ≤ δ / 2 * (|z.im| + m) + (7 * (δ / 2) + Real.exp 25 * T) := by
+  have hNormBound : ‖h z‖ ≤ δ / 2 * (|z.im| + m) + (7 * (δ / 2) + Real.exp 25 * T) := by
     calc ‖h z‖ ≤ Real.exp 25 *
           (16 * Real.exp 25 * (a * (6 + |z.im| + m) + 1) / η) ^ (1 - η / (4 - η)) := hb
       _ ≤ Real.exp 25 * (δ / 2 * η / (16 * (Real.exp 25 * Real.exp 25) * a) *
@@ -384,26 +384,26 @@ private lemma norm_le_exp_on_shifted_vertical_line {G h : ℂ → ℂ} {a m η �
           field_simp
           ring
       _ ≤ δ / 2 * (|z.im| + m) + (7 * (δ / 2) + Real.exp 25 * T) := by linarith
-  rw [← hExp z h1, Complex.norm_exp]
-  exact Real.exp_le_exp.mpr ((Complex.re_le_norm _).trans hH3)
+  rw [← hExpEq8 z h1, Complex.norm_exp]
+  exact Real.exp_le_exp.mpr ((Complex.re_le_norm _).trans hNormBound)
 
 private lemma norm_le_exp_near_one {G : ℂ → ℂ} {a m η κ D : ℝ} (ha : 1 ≤ a) (hm : 0 ≤ m)
-    (hη : 0 < η) (hEtaLe : η ≤ 1 / 2) (hκ : 0 ≤ κ) (hD : 0 ≤ D) (hG : Differentiable ℂ G)
+    (hη : 0 < η) (hEtaLeHalf4 : η ≤ 1 / 2) (hκ : 0 ≤ κ) (hD : 0 ≤ D) (hG : Differentiable ℂ G)
     (hA' : ∀ s : ℂ, 0 ≤ s.re → s.re ≤ 12 → ‖G s‖ ≤ Real.exp (a * (1 + |s.im| + m)))
     (hright : ∀ z : ℂ, z.re = 1 + 2 * η → ‖G z‖ ≤ Real.exp (κ * (|z.im| + m) + D))
     {s : ℂ} (hs : ‖s - 1‖ ≤ η) :
     ‖G s‖ ≤ Real.exp ((a * m + (a + 1 + a ^ 2)) * (3 * η) + (κ * m + (D + 1 + κ ^ 2)) + 1) := by
   set H : ℂ → ℂ := fun s => G s * Complex.exp ((s - 1) ^ 2) with hH
-  have hNormExpSq : ∀ s : ℂ, ‖Complex.exp ((s - 1) ^ 2)‖ = Real.exp ((s.re - 1) ^ 2 - s.im ^ 2) := by
+  have hNormExp : ∀ s : ℂ, ‖Complex.exp ((s - 1) ^ 2)‖ = Real.exp ((s.re - 1) ^ 2 - s.im ^ 2) := by
     intro s
     rw [Complex.norm_exp]
     congr 1
     simp [sq]
-  have hLift3 : ∀ s ∈ verticalClosedStrip 0 (1 + 2 * η),
+  have hHBound : ∀ s ∈ verticalClosedStrip 0 (1 + 2 * η),
       ‖H s‖ ≤ Real.exp (a * m + (a + 1 + a ^ 2)) := by
     intro s hs
     obtain ⟨h0, hσ⟩ := hs
-    simp only [hH, norm_mul, hNormExpSq]
+    simp only [hH, norm_mul, hNormExp]
     calc ‖G s‖ * Real.exp ((s.re - 1) ^ 2 - s.im ^ 2)
         ≤ Real.exp (a * (1 + |s.im| + m)) * Real.exp ((s.re - 1) ^ 2 - s.im ^ 2) :=
           mul_le_mul_of_nonneg_right (hA' s h0 (by linarith)) (Real.exp_pos _).le
@@ -411,13 +411,13 @@ private lemma norm_le_exp_near_one {G : ℂ → ℂ} {a m η κ D : ℝ} (ha : 1
           (Real.exp_add _ _).symm
       _ ≤ Real.exp (a * m + (a + 1 + a ^ 2)) := by
           apply Real.exp_le_exp.mpr
-          have hNondeg9 : 0 ≤ s.re * (2 - s.re) := mul_nonneg h0 (by linarith)
+          have hProdNonneg : 0 ≤ s.re * (2 - s.re) := mul_nonneg h0 (by linarith)
           nlinarith [sq_abs s.im, sq_nonneg (|s.im| - a)]
-  have hHouse : ∀ s ∈ Complex.re ⁻¹' {1 + 2 * η},
+  have hLineBound : ∀ s ∈ Complex.re ⁻¹' {1 + 2 * η},
       ‖H s‖ ≤ Real.exp (κ * m + (D + 1 + κ ^ 2)) := by
     intro s hs
     have hs' : s.re = 1 + 2 * η := hs
-    simp only [hH, norm_mul, hNormExpSq]
+    simp only [hH, norm_mul, hNormExp]
     calc ‖G s‖ * Real.exp ((s.re - 1) ^ 2 - s.im ^ 2)
         ≤ Real.exp (κ * (|s.im| + m) + D) * Real.exp ((s.re - 1) ^ 2 - s.im ^ 2) :=
           mul_le_mul_of_nonneg_right (hright s hs') (Real.exp_pos _).le
@@ -433,55 +433,55 @@ private lemma norm_le_exp_near_one {G : ℂ → ℂ} {a m η κ D : ℝ} (ha : 1
     have := Complex.abs_re_le_norm (s - 1)
     rw [Complex.sub_re, Complex.one_re] at this
     linarith
-  have hDiffSize : |s.im| ≤ η := by
+  have hImLe : |s.im| ≤ η := by
     have := Complex.abs_im_le_norm (s - 1)
     rw [Complex.sub_im, Complex.one_im, sub_zero] at this
     linarith
-  obtain ⟨hr1, hR5⟩ := abs_le.mp hsre
+  obtain ⟨hr1, hReUpper⟩ := abs_le.mp hsre
   have hss : s ∈ verticalClosedStrip 0 (1 + 2 * η) := by
     show s.re ∈ Set.Icc 0 (1 + 2 * η)
     constructor <;> linarith
   have h3 := norm_le_interp_of_mem_verticalClosedStrip' (f := H)
     (by linarith : (0 : ℝ) < 1 + 2 * η) hss hdc
-    ⟨_, by rintro _ ⟨z, hz, rfl⟩; exact hLift3 z hz⟩
-    (fun z hz => hLift3 z (by
+    ⟨_, by rintro _ ⟨z, hz, rfl⟩; exact hHBound z hz⟩
+    (fun z hz => hHBound z (by
       have hz' : z.re = 0 := hz
       show z.re ∈ Set.Icc 0 (1 + 2 * η)
       rw [hz']
-      constructor <;> linarith)) hHouse
+      constructor <;> linarith)) hLineBound
   simp only [sub_zero] at h3
   rw [← Real.exp_mul, ← Real.exp_mul, ← Real.exp_add] at h3
   have hσ : 0 < 1 + 2 * η := by linarith
-  have hLamNonneg : 0 ≤ s.re / (1 + 2 * η) := div_nonneg (by linarith) hσ.le
-  have hOneLeLam : s.re / (1 + 2 * η) ≤ 1 := by
+  have hRatioNonneg : 0 ≤ s.re / (1 + 2 * η) := div_nonneg (by linarith) hσ.le
+  have hDivLeOne3 : s.re / (1 + 2 * η) ≤ 1 := by
     rw [div_le_one hσ]
     linarith
-  have hUpper31 : 1 - s.re / (1 + 2 * η) ≤ 3 * η := by
+  have hOneSubRatioLe : 1 - s.re / (1 + 2 * η) ≤ 3 * η := by
     rw [one_sub_div hσ.ne', div_le_iff₀ hσ]
     nlinarith
   have hα : 0 ≤ a * m + (a + 1 + a ^ 2) := by nlinarith
   have hβ : 0 ≤ κ * m + (D + 1 + κ ^ 2) := by nlinarith
-  have hAuxStep : (a * m + (a + 1 + a ^ 2)) * (1 - s.re / (1 + 2 * η)) +
+  have hErrorTermBound : (a * m + (a + 1 + a ^ 2)) * (1 - s.re / (1 + 2 * η)) +
       (κ * m + (D + 1 + κ ^ 2)) * (s.re / (1 + 2 * η)) ≤
       (a * m + (a + 1 + a ^ 2)) * (3 * η) + (κ * m + (D + 1 + κ ^ 2)) :=
-    add_le_add (mul_le_mul_of_nonneg_left hUpper31 hα)
-      (le_of_le_of_eq (mul_le_mul_of_nonneg_left hOneLeLam hβ) (mul_one _))
+    add_le_add (mul_le_mul_of_nonneg_left hOneSubRatioLe hα)
+      (le_of_le_of_eq (mul_le_mul_of_nonneg_left hDivLeOne3 hβ) (mul_one _))
   have hGH : ‖G s‖ ≤ ‖H s‖ * Real.exp 1 := by
     have hi : s.im ^ 2 ≤ η ^ 2 := by
       rw [← sq_abs]
-      exact pow_le_pow_left₀ (abs_nonneg _) hDiffSize 2
-    have hEtaSmall2 : η ^ 2 ≤ 1 := by nlinarith
+      exact pow_le_pow_left₀ (abs_nonneg _) hImLe 2
+    have hEtaSqLeOne : η ^ 2 ≤ 1 := by nlinarith
     have hq : -1 ≤ (s.re - 1) ^ 2 - s.im ^ 2 := by
       linarith [sq_nonneg (s.re - 1)]
     have : ‖G s‖ * Real.exp (-1) ≤ ‖H s‖ := by
-      simp only [hH, norm_mul, hNormExpSq]
+      simp only [hH, norm_mul, hNormExp]
       exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hq) (norm_nonneg _)
     rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos 1)] at this
     exact this
   calc ‖G s‖ ≤ ‖H s‖ * Real.exp 1 := hGH
     _ ≤ Real.exp ((a * m + (a + 1 + a ^ 2)) * (3 * η) +
           (κ * m + (D + 1 + κ ^ 2))) * Real.exp 1 :=
-        mul_le_mul_of_nonneg_right (h3.trans (Real.exp_le_exp.mpr hAuxStep)) (Real.exp_pos _).le
+        mul_le_mul_of_nonneg_right (h3.trans (Real.exp_le_exp.mpr hErrorTermBound)) (Real.exp_pos _).le
     _ = _ := (Real.exp_add _ _).symm
 
 theorem zero_free_near_one_growth_bound : ZeroFreeNearOneGrowthBound := by
@@ -489,23 +489,23 @@ theorem zero_free_near_one_growth_bound : ZeroFreeNearOneGrowthBound := by
   obtain ⟨a, ha, hAa⟩ : ∃ a : ℝ, 1 ≤ a ∧ A ≤ a :=
     ⟨|A| + 1, by linarith [abs_nonneg A], by linarith [le_abs_self A]⟩
   have ha0 : 0 < 6 * a := by linarith
-  obtain ⟨η, hη, hEtaLe, hEtaBound17⟩ : ∃ η : ℝ, 0 < η ∧ η ≤ 1 / 2 ∧ 6 * a * η ≤ δ := by
+  obtain ⟨η, hη, hEtaLeHalf4, hEtaLe2⟩ : ∃ η : ℝ, 0 < η ∧ η ≤ 1 / 2 ∧ 6 * a * η ≤ δ := by
     refine ⟨min (1 / 2) (δ / (6 * a)), lt_min (by norm_num) (div_pos hδ ha0),
       min_le_left _ _, ?_⟩
     have := min_le_right (1 / 2 : ℝ) (δ / (6 * a))
     rw [le_div_iff₀ ha0] at this
     linarith
-  have hFourSubEta : 0 < 4 - η := by linarith
+  have hFourSubPos : 0 < 4 - η := by linarith
   have hp0 : 0 ≤ 1 - η / (4 - η) := by
-    rw [sub_nonneg, div_le_one hFourSubEta]
+    rw [sub_nonneg, div_le_one hFourSubPos]
     linarith
   have hp1 : 1 - η / (4 - η) < 1 := by
-    have := div_pos hη hFourSubEta
+    have := div_pos hη hFourSubPos
     linarith
   have hε : 0 < δ / 2 * η / (16 * (Real.exp 25 * Real.exp 25) * a) := by
     have : 0 < a := by linarith
     positivity
-  obtain ⟨T, hT0, hT⟩ := sublinear_rpow_le_affine hp0 hp1 hε
+  obtain ⟨T, hTNonneg, hT⟩ := sublinear_rpow_le_affine hp0 hp1 hε
   have hD : 0 ≤ 7 * (δ / 2) + Real.exp 25 * T := by
     have := Real.exp_pos 25
     nlinarith
@@ -518,13 +518,13 @@ theorem zero_free_near_one_growth_bound : ZeroFreeNearOneGrowthBound := by
     refine (hA s h0 h12).trans (Real.exp_le_exp.mpr ?_)
     have := abs_nonneg s.im
     nlinarith
-  obtain ⟨h, hh, hExp, h5⟩ := exists_holomorphic_log_right_half hG hz
-  have hLogLe58 : ∀ s : ℂ, 4 < s.re → ‖h s‖ ≤ 1 := fun s hs => norm_log_branch_le_one hG h4 hh hExp h5 hs
+  obtain ⟨h, hh, hExpEq8, h5⟩ := exists_holomorphic_log_right_half hG hz
+  have hLogLe58 : ∀ s : ℂ, 4 < s.re → ‖h s‖ ≤ 1 := fun s hs => norm_log_branch_le_one hG h4 hh hExpEq8 h5 hs
   have hright := fun (z : ℂ) (hz' : z.re = 1 + 2 * η) =>
-    norm_le_exp_on_shifted_vertical_line ha hm hη hEtaLe hδ hh hExp hLogLe58 hA' hT hz'
-  have hApproxDist := norm_le_exp_near_one ha hm hη hEtaLe (by linarith : (0 : ℝ) ≤ δ / 2) hD hG hA' hright hs
+    norm_le_exp_on_shifted_vertical_line ha hm hη hEtaLeHalf4 hδ hh hExpEq8 hLogLe58 hA' hT hz'
+  have hBound := norm_le_exp_near_one ha hm hη hEtaLeHalf4 (by linarith : (0 : ℝ) ≤ δ / 2) hD hG hA' hright hs
   rw [← Real.exp_add]
-  refine hApproxDist.trans (Real.exp_le_exp.mpr ?_)
-  nlinarith [mul_le_mul_of_nonneg_right hEtaBound17 hm, mul_le_mul_of_nonneg_right hEtaLe hc]
+  refine hBound.trans (Real.exp_le_exp.mpr ?_)
+  nlinarith [mul_le_mul_of_nonneg_right hEtaLe2 hm, mul_le_mul_of_nonneg_right hEtaLeHalf4 hc]
 
 end ArithmeticResults

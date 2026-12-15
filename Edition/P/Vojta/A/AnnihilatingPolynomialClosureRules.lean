@@ -96,11 +96,11 @@ theorem algebraic_rules_statement_holds : algebraicRulesStatement := by
       ite := ?_
       prod := ?_
       det := ?_ }
-  · intro P _ V I J f j hI hIndexJ
+  · intro P _ V I J f j hI hJCases
     refine cases' (fun π => ∃ a, j π = .inl a) ?_ ?_
     · refine congr' (hI _ Subtype.val (ShiftChainCondition.val .id') fun π => Classical.choose π.2) fun π τ => ?_
       exact congrArg (f π.1 τ) (Classical.choose_spec π.2)
-    · refine congr' (hIndexJ _ Subtype.val (ShiftChainCondition.val .id') fun π => Classical.choose (exists_inr_of_not_exists_inl2 _ π.2)) fun π τ => ?_
+    · refine congr' (hJCases _ Subtype.val (ShiftChainCondition.val .id') fun π => Classical.choose (exists_inr_of_not_exists_inl2 _ π.2)) fun π τ => ?_
       exact congrArg (f π.1 τ) (Classical.choose_spec (exists_inr_of_not_exists_inl2 _ π.2))
   · intro P _ V I S f g hS hf hg
     refine ⟨fun π τ τ' σ e => ?_, ?_⟩

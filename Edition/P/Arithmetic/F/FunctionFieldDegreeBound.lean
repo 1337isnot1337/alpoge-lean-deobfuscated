@@ -40,12 +40,12 @@ theorem aeval_map_option_equiv_left (y : X.K) (H : MvPolynomial (Option (Fin X.n
 
 theorem finrank_adjoin_coord_le {g : ℕ} (hX : X.Size2 g) (b : Fin (M + 1)) :
     finrank (Base X) (IntermediateField.adjoin (Base X) {X.x b}) ≤ g := by
-  obtain ⟨H, hHNonneg, ⟨hdeg, -⟩, hRealization⟩ := hX b
+  obtain ⟨H, hHNonneg, ⟨hHRel, -⟩, hEval⟩ := hX b
   set P : Polynomial (Base X) :=
     (optionEquivLeft ℤ (Fin X.n) H).map (aeval (baseCoord5 X)).toRingHom with hPEq
   have hP : Polynomial.aeval (X.x b) P = 0 := by
     rw [hPEq, aeval_map_option_equiv_left]
-    exact hRealization
+    exact hEval
   have hP0 : P ≠ 0 := by
     intro h
     apply hHNonneg
@@ -78,7 +78,7 @@ theorem finrank_adjoin_coord_le {g : ℕ} (hX : X.Size2 g) (b : Fin (M + 1)) :
   refine (Polynomial.natDegree_le_natDegree (minpoly.degree_le_of_ne_zero _ _ hP0 hP)).trans ?_
   refine (Polynomial.natDegree_map_le).trans ?_
   rw [natDegree_optionEquivLeft]
-  exact (degreeOf_le_totalDegree H none).trans hdeg
+  exact (degreeOf_le_totalDegree H none).trans hHRel
 
 theorem finrank_sup_adjoin_le {g : ℕ} (hX : X.Size2 g) (s : Finset (Fin (M + 1))) :
     finrank (Base X) ↥(s.sup fun b => (IntermediateField.adjoin (Base X) {X.x b} :

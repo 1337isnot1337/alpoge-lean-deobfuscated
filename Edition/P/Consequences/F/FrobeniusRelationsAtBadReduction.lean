@@ -20,20 +20,20 @@ section Frobenius
 
 variable {p : ℕ} [Fact p.Prime]
 
-private lemma singular_point_base_change {blockSubmodule : WeierstrassCurve (ZMod p)} {x₀ y₀ : ZMod p}
-    (h : IsSingularPoint2 blockSubmodule x₀ y₀) (L : Type*) [Field L] [Algebra (ZMod p) L] :
-    IsSingularPoint2 (blockSubmodule.baseChange L) (algebraMap (ZMod p) L x₀) (algebraMap (ZMod p) L y₀) := by
+private lemma singular_point_base_change {reducedCurve : WeierstrassCurve (ZMod p)} {x₀ y₀ : ZMod p}
+    (h : IsSingularPoint2 reducedCurve x₀ y₀) (L : Type*) [Field L] [Algebra (ZMod p) L] :
+    IsSingularPoint2 (reducedCurve.baseChange L) (algebraMap (ZMod p) L x₀) (algebraMap (ZMod p) L y₀) := by
   have e := congrArg (algebraMap (ZMod p) L) h.eqn
-  have hxBound3 := congrArg (algebraMap (ZMod p) L) h.dX
-  have hyBound2 := congrArg (algebraMap (ZMod p) L) h.hDependsY
-  simp only [map_add, map_mul, map_pow, map_ofNat, map_zero] at e hxBound3 hyBound2
-  exact ⟨e, hxBound3, hyBound2⟩
+  have hDX := congrArg (algebraMap (ZMod p) L) h.dX
+  have hImagDet := congrArg (algebraMap (ZMod p) L) h.dY
+  simp only [map_add, map_mul, map_pow, map_ofNat, map_zero] at e hDX hImagDet
+  exact ⟨e, hDX, hImagDet⟩
 
 private lemma tangent_ratio_frobenius {L : Type*} [Field L] [Algebra (ZMod p) L]
-    {blockSubmodule : WeierstrassCurve (ZMod p)} {x₀ y₀ : ZMod p} {α β : L} (σ : L →ₐ[ZMod p] L)
-    (hσ : ∀ z, σ z = z ^ p) (Q : (blockSubmodule.baseChange L).toAffine.Point) :
+    {reducedCurve : WeierstrassCurve (ZMod p)} {x₀ y₀ : ZMod p} {α β : L} (σ : L →ₐ[ZMod p] L)
+    (hσ : ∀ z, σ z = z ^ p) (Q : (reducedCurve.baseChange L).toAffine.Point) :
     singularMultiplicativeParameter (algebraMap (ZMod p) L x₀) (algebraMap (ZMod p) L y₀) (σ α) (σ β)
-        (Affine.Point.map (W' := blockSubmodule) σ Q) =
+        (Affine.Point.map (W' := reducedCurve) σ Q) =
       singularMultiplicativeParameter (algebraMap (ZMod p) L x₀) (algebraMap (ZMod p) L y₀) α β Q ^ p := by
   rcases Q with _ | ⟨x, y, hn⟩
   · exact (one_pow p).symm
@@ -43,18 +43,18 @@ private lemma tangent_ratio_frobenius {L : Type*} [Field L] [Algebra (ZMod p) L]
     simp only [map_sub, map_mul, AlgHom.commutes]
 
 private lemma frobenius_relation_distinct_tangents {L : Type*} [Field L] [Algebra (ZMod p) L]
-    {blockSubmodule : WeierstrassCurve (ZMod p)} {x₀ y₀ : ZMod p} {α β : L} (h : IsSingularPoint2 blockSubmodule x₀ y₀)
-    (hsum : α + β = -(blockSubmodule.baseChange L).a₁)
-    (hProdBound : α * β = -((blockSubmodule.baseChange L).a₂ + 3 * algebraMap (ZMod p) L x₀)) (hNonzero : α ≠ β)
+    {reducedCurve : WeierstrassCurve (ZMod p)} {x₀ y₀ : ZMod p} {α β : L} (h : IsSingularPoint2 reducedCurve x₀ y₀)
+    (hsum : α + β = -(reducedCurve.baseChange L).a₁)
+    (hRootProduct : α * β = -((reducedCurve.baseChange L).a₂ + 3 * algebraMap (ZMod p) L x₀)) (hNonzero : α ≠ β)
     (σ : L →ₐ[ZMod p] L) (hσ : ∀ z, σ z = z ^ p) (ε : ℤ)
     (hε : (σ α = α ∧ σ β = β ∧ ε = 1) ∨ (σ α = β ∧ σ β = α ∧ ε = -1))
-    (Q : (blockSubmodule.baseChange L).toAffine.Point) :
-    (p : ℤ) • Q + (-ε) • Affine.Point.map (W' := blockSubmodule) σ Q = 0 := by
+    (Q : (reducedCurve.baseChange L).toAffine.Point) :
+    (p : ℤ) • Q + (-ε) • Affine.Point.map (W' := reducedCurve) σ Q = 0 := by
   have hL := singular_point_base_change h L
   apply eq_zero_of_tangent_ratio_eq_one hL hNonzero
-  rw [tangent_ratio_add hL hsum hProdBound, tangent_ratio_zsmul hL hsum hProdBound,
-    tangent_ratio_zsmul hL hsum hProdBound, zpow_natCast]
-  have hV := singular_multiplicative_parameter_ne_zero hL hsum hProdBound Q
+  rw [tangent_ratio_add hL hsum hRootProduct, tangent_ratio_zsmul hL hsum hRootProduct,
+    tangent_ratio_zsmul hL hsum hRootProduct, zpow_natCast]
+  have hV := singular_multiplicative_parameter_ne_zero hL hsum hRootProduct Q
   have hm := tangent_ratio_frobenius (x₀ := x₀) (y₀ := y₀) (α := α) (β := β) σ hσ Q
   rcases hε with ⟨h1, h2, rfl⟩ | ⟨h1, h2, rfl⟩
   · rw [h1, h2] at hm
@@ -63,27 +63,27 @@ private lemma frobenius_relation_distinct_tangents {L : Type*} [Field L] [Algebr
     rw [hm, neg_neg, zpow_one, mul_inv_cancel₀ (pow_ne_zero _ hV)]
 
 private lemma p_smul_eq_zero_of_double_tangent {L : Type*} [Field L] [Algebra (ZMod p) L]
-    {blockSubmodule : WeierstrassCurve (ZMod p)} {x₀ y₀ α₀ : ZMod p} (h : IsSingularPoint2 blockSubmodule x₀ y₀)
-    (hsum : α₀ + α₀ = -blockSubmodule.a₁) (hProdBound : α₀ * α₀ = -(blockSubmodule.a₂ + 3 * x₀))
-    (Q : (blockSubmodule.baseChange L).toAffine.Point) : (p : ℤ) • Q = 0 := by
+    {reducedCurve : WeierstrassCurve (ZMod p)} {x₀ y₀ α₀ : ZMod p} (h : IsSingularPoint2 reducedCurve x₀ y₀)
+    (hsum : α₀ + α₀ = -reducedCurve.a₁) (hRootProduct : α₀ * α₀ = -(reducedCurve.a₂ + 3 * x₀))
+    (Q : (reducedCurve.baseChange L).toAffine.Point) : (p : ℤ) • Q = 0 := by
   have hL := singular_point_base_change h L
-  have hsum' : algebraMap (ZMod p) L α₀ + algebraMap (ZMod p) L α₀ = -(blockSubmodule.baseChange L).a₁ := by
+  have hsum' : algebraMap (ZMod p) L α₀ + algebraMap (ZMod p) L α₀ = -(reducedCurve.baseChange L).a₁ := by
     rw [← map_add, hsum, map_neg]; rfl
-  have hProdAux10 : algebraMap (ZMod p) L α₀ * algebraMap (ZMod p) L α₀ =
-      -((blockSubmodule.baseChange L).a₂ + 3 * algebraMap (ZMod p) L x₀) := by
-    rw [← map_mul, hProdBound, map_neg, map_add, map_mul, map_ofNat]; rfl
+  have hAlphaSq : algebraMap (ZMod p) L α₀ * algebraMap (ZMod p) L α₀ =
+      -((reducedCurve.baseChange L).a₂ + 3 * algebraMap (ZMod p) L x₀) := by
+    rw [← map_mul, hRootProduct, map_neg, map_add, map_mul, map_ofNat]; rfl
   have := charP_of_injective_algebraMap (algebraMap (ZMod p) L).injective p
-  apply eq_zero_of_limit_summand_eq_zero hL hsum' hProdAux10
-  rw [limit_summand_zsmul hL hsum' hProdAux10, Int.cast_natCast, CharP.cast_eq_zero, zero_mul]
+  apply eq_zero_of_limit_summand_eq_zero hL hsum' hAlphaSq
+  rw [limit_summand_zsmul hL hsum' hAlphaSq, Int.cast_natCast, CharP.cast_eq_zero, zero_mul]
 
 private lemma frobenius_relation_descends {K L : Type*} [Field K] [Field L] [Algebra (ZMod p) K]
-    [Algebra (ZMod p) L] {blockSubmodule : WeierstrassCurve (ZMod p)} (ι : K →ₐ[ZMod p] L)
+    [Algebra (ZMod p) L] {reducedCurve : WeierstrassCurve (ZMod p)} (ι : K →ₐ[ZMod p] L)
     (φ : K →ₐ[ZMod p] K) (σ : L →ₐ[ZMod p] L) (hcomm : ι.comp φ = σ.comp ι) (a : ℤ)
-    (hL : ∀ Q : (blockSubmodule.baseChange L).toAffine.Point,
-      (p : ℤ) • Q + a • Affine.Point.map (W' := blockSubmodule) σ Q = 0)
-    (P : (blockSubmodule.baseChange K).toAffine.Point) :
-    (p : ℤ) • P + a • Affine.Point.map (W' := blockSubmodule) φ P = 0 := by
-  apply Affine.Point.map_injective (W' := blockSubmodule) (f := ι)
+    (hL : ∀ Q : (reducedCurve.baseChange L).toAffine.Point,
+      (p : ℤ) • Q + a • Affine.Point.map (W' := reducedCurve) σ Q = 0)
+    (P : (reducedCurve.baseChange K).toAffine.Point) :
+    (p : ℤ) • P + a • Affine.Point.map (W' := reducedCurve) φ P = 0 := by
+  apply Affine.Point.map_injective (W' := reducedCurve) (f := ι)
   rw [map_zero, map_add, map_zsmul, map_zsmul, Affine.Point.map_map, hcomm,
     ← Affine.Point.map_map]
   exact hL _
@@ -94,7 +94,7 @@ private lemma exists_zmod_of_frobenius_fixed2 {L : Type*} [Field L] [Algebra (ZM
   simp only [not_exists] at hNonzero
   have hp1 : 1 < p := (Fact.out : p.Prime).one_lt
   have hP : (X ^ p - X : L[X]) ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero L hp1
-  have hdeg : (X ^ p - X : L[X]).natDegree = p := FiniteField.X_pow_card_sub_X_natDegree_eq L hp1
+  have hNatDegree : (X ^ p - X : L[X]).natDegree = p := FiniteField.X_pow_card_sub_X_natDegree_eq L hp1
   have hS : insert z (Finset.univ.image (algebraMap (ZMod p) L)) ⊆
       (X ^ p - X : L[X]).roots.toFinset := by
     intro w hw
@@ -174,21 +174,21 @@ private lemma cubic_double_root_of_c4_eq_zero (E : WeierstrassCurve F) (hΔ : E.
     (h1728 : (1728 : F) ≠ 0) {x₀ : F} (hx : 12 * x₀ = -E.b₂) :
     4 * x₀ ^ 3 + E.b₂ * x₀ ^ 2 + 2 * E.b₄ * x₀ + E.b₆ = 0 ∧
       12 * x₀ ^ 2 + 2 * E.b₂ * x₀ + 2 * E.b₄ = 0 := by
-  have hSixAux : E.c₆ = 0 := by
+  have hC6Zero : E.c₆ = 0 := by
     have := E.c_relation
     rw [hΔ, hc] at this
     exact pow_eq_zero_iff two_ne_zero |>.1 (by linear_combination this)
-  have hCSixEq : -E.b₂ ^ 3 + 36 * E.b₂ * E.b₄ - 216 * E.b₆ = 0 := hSixAux
-  have hCFourEq : E.b₂ ^ 2 - 24 * E.b₄ = 0 := hc
-  have hOneFortyFour : (144 : F) ≠ 0 := fun h0 => h1728 (by linear_combination 12 * h0)
+  have hC6Expr : -E.b₂ ^ 3 + 36 * E.b₂ * E.b₄ - 216 * E.b₆ = 0 := hC6Zero
+  have hC4Expr : E.b₂ ^ 2 - 24 * E.b₄ = 0 := hc
+  have hNe144 : (144 : F) ≠ 0 := fun h0 => h1728 (by linear_combination 12 * h0)
   constructor
   · have : 1728 * (4 * x₀ ^ 3 + E.b₂ * x₀ ^ 2 + 2 * E.b₄ * x₀ + E.b₆) = 0 := by
       linear_combination (4 * ((12 * x₀) ^ 2 - 12 * x₀ * E.b₂ + E.b₂ ^ 2) +
-        12 * E.b₂ * (12 * x₀ - E.b₂) + 288 * E.b₄) * hx - 8 * hCSixEq
+        12 * E.b₂ * (12 * x₀ - E.b₂) + 288 * E.b₄) * hx - 8 * hC6Expr
     exact (mul_eq_zero.1 this).resolve_left h1728
   · have : 144 * (12 * x₀ ^ 2 + 2 * E.b₂ * x₀ + 2 * E.b₄) = 0 := by
-      linear_combination (12 * (12 * x₀ - E.b₂) + 24 * E.b₂) * hx - 12 * hCFourEq
-    exact (mul_eq_zero.1 this).resolve_left hOneFortyFour
+      linear_combination (12 * (12 * x₀ - E.b₂) + 24 * E.b₂) * hx - 12 * hC4Expr
+    exact (mul_eq_zero.1 this).resolve_left hNe144
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -224,7 +224,7 @@ private lemma exists_singular_point_of_delta_zero (E : WeierstrassCurve (ZMod p)
 private lemma c4_eq_tangent_discriminant_sq {E : WeierstrassCurve F} {x₀ y₀ : F}
     (h : IsSingularPoint2 E x₀ y₀) : E.c₄ = (E.a₁ ^ 2 + 4 * (E.a₂ + 3 * x₀)) ^ 2 := by
   show (E.a₁ ^ 2 + 4 * E.a₂) ^ 2 - 24 * (2 * E.a₄ + E.a₁ * E.a₃) = _
-  linear_combination 48 * h.dX - 24 * E.a₁ * h.hDependsY
+  linear_combination 48 * h.dX - 24 * E.a₁ * h.dY
 
 private lemma local_coeff_eq_tangent_count_sub_one (W : WeierstrassCurve ℤ) {x₀ y₀ : ZMod p}
     (h : IsSingularPoint2 (W.map (Int.castRingHom (ZMod p))) x₀ y₀) :
@@ -234,7 +234,7 @@ private lemma local_coeff_eq_tangent_count_sub_one (W : WeierstrassCurve ℤ) {x
   set E := W.map (Int.castRingHom (ZMod p)) with hE
   set q : ZMod p → ZMod p := fun T => T ^ 2 + E.a₁ * T - (E.a₂ + 3 * x₀) with hq
   set g : ZMod p → ZMod p × ZMod p := fun T => (x₀ + q T, y₀ + T * q T) with hg
-  have hLevelSet : (Finset.univ.filter fun z : ZMod p × ZMod p => E.toAffine.Equation z.1 z.2) =
+  have hFilterEq : (Finset.univ.filter fun z : ZMod p × ZMod p => E.toAffine.Equation z.1 z.2) =
       insert (x₀, y₀) ((Finset.univ.filter fun T => ¬q T = 0).image g) := by
     ext ⟨x, y⟩
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
@@ -245,19 +245,19 @@ private lemma local_coeff_eq_tangent_count_sub_one (W : WeierstrassCurve ℤ) {x
       by_cases hx : x = x₀
       · left
         refine ⟨hx, ?_⟩
-        have hWitness : (y - y₀) ^ 2 = 0 := by rw [hx, sub_self] at hs; linear_combination hs
-        exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 hWitness)
+        have hSqZero : (y - y₀) ^ 2 = 0 := by rw [hx, sub_self] at hs; linear_combination hs
+        exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 hSqZero)
       · right
         have hu : x - x₀ ≠ 0 := sub_ne_zero.2 hx
         have hT : (y - y₀) / (x - x₀) * (x - x₀) = y - y₀ := div_mul_cancel₀ _ hu
-        have hTwoLe7 : q ((y - y₀) / (x - x₀)) * (x - x₀) ^ 2 = (x - x₀) * (x - x₀) ^ 2 := by
+        have hMulEq : q ((y - y₀) / (x - x₀)) * (x - x₀) ^ 2 = (x - x₀) * (x - x₀) ^ 2 := by
           simp only [hq]
           linear_combination
             ((y - y₀) / (x - x₀) * (x - x₀) + (y - y₀) + E.a₁ * (x - x₀)) * hT + hs
-        have hQLeT : q ((y - y₀) / (x - x₀)) = x - x₀ :=
-          mul_right_cancel₀ (pow_ne_zero 2 hu) hTwoLe7
-        refine ⟨(y - y₀) / (x - x₀), by rw [hQLeT]; exact hu, by rw [hQLeT]; ring, ?_⟩
-        rw [hQLeT, hT]
+        have hSlopeEq : q ((y - y₀) / (x - x₀)) = x - x₀ :=
+          mul_right_cancel₀ (pow_ne_zero 2 hu) hMulEq
+        refine ⟨(y - y₀) / (x - x₀), by rw [hSlopeEq]; exact hu, by rw [hSlopeEq]; ring, ?_⟩
+        rw [hSlopeEq, hT]
         ring
     · rintro (⟨rfl, rfl⟩ | ⟨T, -, rfl, rfl⟩)
       · rw [Affine.equation_iff]
@@ -277,16 +277,16 @@ private lemma local_coeff_eq_tangent_count_sub_one (W : WeierstrassCurve ℤ) {x
     have e1 : q T₁ = q T₂ := by linear_combination h12.1
     have e2 : (T₁ - T₂) * q T₁ = 0 := by linear_combination h12.2 - T₂ * e1
     exact sub_eq_zero.1 ((mul_eq_zero.1 e2).resolve_right hT₁)
-  have hCount : Nat.card {z : ZMod p × ZMod p // E.toAffine.Equation z.1 z.2} =
+  have hCardEq : Nat.card {z : ZMod p × ZMod p // E.toAffine.Equation z.1 z.2} =
       (Finset.univ.filter fun T => ¬q T = 0).card + 1 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype, hLevelSet, Finset.card_insert_of_notMem hnot,
+    rw [Nat.card_eq_fintype_card, Fintype.card_subtype, hFilterEq, Finset.card_insert_of_notMem hnot,
       Finset.card_image_of_injOn hinj]
   have hsplit := Finset.card_filter_add_card_filter_not
     (s := (Finset.univ : Finset (ZMod p))) (fun T => q T = 0)
   rw [Finset.card_univ, ZMod.card] at hsplit
   show (p : ℤ) - (Nat.card {z : ZMod p × ZMod p // E.toAffine.Equation z.1 z.2} : ℤ) =
     ((Finset.univ.filter fun T => q T = 0).card : ℤ) - 1
-  rw [hCount]
+  rw [hCardEq]
   push_cast
   omega
 
@@ -295,14 +295,14 @@ end Reduction
 theorem bad_reduction_frobenius_relation : BadReductionTraceAndFrobenius := by
   intro W p _ hΔ
   set E := W.map (Int.castRingHom (ZMod p)) with hE
-  have hDelta20 : E.Δ = 0 := by
+  have hDiscZero : E.Δ = 0 := by
     rw [hE, map_Δ]
     exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 hΔ
-  have hcFour : (p : ℤ) ∣ W.c₄ ↔ E.c₄ = 0 := by
+  have hC4Iff : (p : ℤ) ∣ W.c₄ ↔ E.c₄ = 0 := by
     rw [hE, map_c₄]
     exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).symm
-  obtain ⟨x₀, y₀, h⟩ := exists_singular_point_of_delta_zero E hDelta20
-  have hStepError := local_coeff_eq_tangent_count_sub_one W h
+  obtain ⟨x₀, y₀, h⟩ := exists_singular_point_of_delta_zero E hDiscZero
+  have hReduce := local_coeff_eq_tangent_count_sub_one W h
   have hdisc := c4_eq_tangent_discriminant_sq h
   suffices key : primeTrace W p ^ 2 = (if (p : ℤ) ∣ W.c₄ then 0 else 1) ∧
       ∀ (K : Type) [Field K] [Algebra (ZMod p) K] (φ : K →ₐ[ZMod p] K), (∀ z, φ z = z ^ p) →
@@ -311,9 +311,9 @@ theorem bad_reduction_frobenius_relation : BadReductionTraceAndFrobenius := by
     refine ⟨key.1, fun K _ _ φ hφ P => ?_⟩
     simp only [frobeniusQuadraticAction, zero_smul, add_zero]
     exact key.2 K φ hφ P
-  by_cases hRoot5 : ∃ α₀ : ZMod p, α₀ ^ 2 + E.a₁ * α₀ - (E.a₂ + 3 * x₀) = 0
-  · obtain ⟨α₀, hα₀⟩ := hRoot5
-    have hFilter3 : (Finset.univ.filter fun T : ZMod p => T ^ 2 + E.a₁ * T - (E.a₂ + 3 * x₀) = 0) =
+  by_cases hRootExists : ∃ α₀ : ZMod p, α₀ ^ 2 + E.a₁ * α₀ - (E.a₂ + 3 * x₀) = 0
+  · obtain ⟨α₀, hα₀⟩ := hRootExists
+    have hRootsEq : (Finset.univ.filter fun T : ZMod p => T ^ 2 + E.a₁ * T - (E.a₂ + 3 * x₀) = 0) =
         {α₀, -E.a₁ - α₀} := by
       ext T
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
@@ -329,48 +329,47 @@ theorem bad_reduction_frobenius_relation : BadReductionTraceAndFrobenius := by
         · linear_combination hα₀
     have hd : E.a₁ ^ 2 + 4 * (E.a₂ + 3 * x₀) = (α₀ - (-E.a₁ - α₀)) ^ 2 := by
       linear_combination (-4) * hα₀
-    rw [hFilter3] at hStepError
+    rw [hRootsEq] at hReduce
     by_cases hαβ : α₀ = -E.a₁ - α₀
-    · have hSqrtNonneg2 : primeTrace W p = 0 := by
-        rw [hStepError, ← hαβ, Finset.insert_eq_of_mem (Finset.mem_singleton_self _),
+    · have hTraceZero : primeTrace W p = 0 := by
+        rw [hReduce, ← hαβ, Finset.insert_eq_of_mem (Finset.mem_singleton_self _),
           Finset.card_singleton]
         norm_num
-      have hFourAux6 : E.c₄ = 0 := by rw [hdisc, hd, ← hαβ, sub_self]; ring
-      refine ⟨by rw [hSqrtNonneg2]; simp [hcFour.2 hFourAux6], fun K _ _ φ _ P => ?_⟩
-      rw [hSqrtNonneg2, neg_zero, zero_smul, add_zero]
+      have hCFour : E.c₄ = 0 := by rw [hdisc, hd, ← hαβ, sub_self]; ring
+      refine ⟨by rw [hTraceZero]; simp [hC4Iff.2 hCFour], fun K _ _ φ _ P => ?_⟩
+      rw [hTraceZero, neg_zero, zero_smul, add_zero]
       exact p_smul_eq_zero_of_double_tangent (α₀ := α₀) h (by linear_combination hαβ)
         (by linear_combination -hα₀ + α₀ * hαβ) P
-    · have hTrdegAux : primeTrace W p = 1 := by rw [hStepError, Finset.card_pair hαβ]; norm_num
-      have hFourAux6 : E.c₄ ≠ 0 := by
+    · have hTraceOne : primeTrace W p = 1 := by rw [hReduce, Finset.card_pair hαβ]; norm_num
+      have hCFour : E.c₄ ≠ 0 := by
         rw [hdisc, hd]
         exact pow_ne_zero _ (pow_ne_zero _ (sub_ne_zero.2 hαβ))
-      have hn : ¬(p : ℤ) ∣ W.c₄ := fun hd' => hFourAux6 (hcFour.1 hd')
-      refine ⟨by rw [hTrdegAux]; simp [hn], fun K _ _ φ hφ P => ?_⟩
-      rw [hTrdegAux]
+      have hn : ¬(p : ℤ) ∣ W.c₄ := fun hd' => hCFour (hC4Iff.1 hd')
+      refine ⟨by rw [hTraceOne]; simp [hn], fun K _ _ φ hφ P => ?_⟩
+      rw [hTraceOne]
       have hsum : algebraMap (ZMod p) K α₀ + algebraMap (ZMod p) K (-E.a₁ - α₀) =
           -(E.baseChange K).a₁ := by
         rw [← map_add, show α₀ + (-E.a₁ - α₀) = -E.a₁ by ring, map_neg]
         rfl
-      have hProdBound : algebraMap (ZMod p) K α₀ * algebraMap (ZMod p) K (-E.a₁ - α₀) =
+      have hRootProduct : algebraMap (ZMod p) K α₀ * algebraMap (ZMod p) K (-E.a₁ - α₀) =
           -((E.baseChange K).a₂ + 3 * algebraMap (ZMod p) K x₀) := by
         rw [← map_mul, show α₀ * (-E.a₁ - α₀) = -(E.a₂ + 3 * x₀) by linear_combination -hα₀,
           map_neg, map_add, map_mul, map_ofNat]
         rfl
-      exact frobenius_relation_distinct_tangents h hsum                  hProdBound (fun he =>
-          hαβ ((algebraMap (ZMod p) K).injective he)) φ hφ 1
+      exact frobenius_relation_distinct_tangents h hsum                  hRootProduct (fun he => hαβ ((algebraMap (ZMod p) K).injective he)) φ hφ 1
         (.inl ⟨AlgHom.commutes _ _, AlgHom.commutes _ _, rfl⟩) P
   · have hnone : (Finset.univ.filter fun T : ZMod p =>
         T ^ 2 + E.a₁ * T - (E.a₂ + 3 * x₀) = 0) = ∅ :=
-      Finset.filter_eq_empty_iff.2 fun T _ hT => hRoot5 ⟨T, hT⟩
-    have hLocalFormula2 : primeTrace W p = -1 := by rw [hStepError, hnone, Finset.card_empty]; norm_num
-    have hDiscrNeZero : E.a₁ ^ 2 + 4 * (E.a₂ + 3 * x₀) ≠ 0 := by
+      Finset.filter_eq_empty_iff.2 fun T _ hT => hRootExists ⟨T, hT⟩
+    have hTraceNegOne : primeTrace W p = -1 := by rw [hReduce, hnone, Finset.card_empty]; norm_num
+    have hDiscrNe : E.a₁ ^ 2 + 4 * (E.a₂ + 3 * x₀) ≠ 0 := by
       intro h0
-      apply hRoot5
+      apply hRootExists
       by_cases h2 : (2 : ZMod p) = 0
       · have hp : p = 2 := (Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1
           ((CharP.cast_eq_zero_iff (ZMod p) p 2).1 (by exact_mod_cast h2))
-        have hA7 : E.a₁ ^ 2 = 0 := by linear_combination h0 - 2 * (E.a₂ + 3 * x₀) * h2
-        have ha : E.a₁ = 0 := pow_eq_zero_iff two_ne_zero |>.1 hA7
+        have hA1Sq : E.a₁ ^ 2 = 0 := by linear_combination h0 - 2 * (E.a₂ + 3 * x₀) * h2
+        have ha : E.a₁ = 0 := pow_eq_zero_iff two_ne_zero |>.1 hA1Sq
         have hcc : (E.a₂ + 3 * x₀) ^ 2 = E.a₂ + 3 * x₀ :=
           (congrArg (fun n : ℕ => (E.a₂ + 3 * x₀) ^ n) hp.symm).trans (ZMod.pow_card _)
         exact ⟨E.a₂ + 3 * x₀, by rw [ha]; linear_combination hcc⟩
@@ -382,10 +381,10 @@ theorem bad_reduction_frobenius_relation : BadReductionTraceAndFrobenius := by
         have : 4 * ((-E.a₁ / 2) ^ 2 + E.a₁ * (-E.a₁ / 2) - (E.a₂ + 3 * x₀)) = 0 := by
           linear_combination (2 * (-E.a₁ / 2) + E.a₁) * ht - h0
         exact (mul_eq_zero.1 this).resolve_left h4
-    have hFourAux6 : E.c₄ ≠ 0 := by rw [hdisc]; exact pow_ne_zero _ hDiscrNeZero
-    have hn : ¬(p : ℤ) ∣ W.c₄ := fun hd' => hFourAux6 (hcFour.1 hd')
-    refine ⟨by rw [hLocalFormula2]; simp [hn], fun K _ _ φ hφ P => ?_⟩
-    rw [hLocalFormula2]
+    have hCFour : E.c₄ ≠ 0 := by rw [hdisc]; exact pow_ne_zero _ hDiscrNe
+    have hn : ¬(p : ℤ) ∣ W.c₄ := fun hd' => hCFour (hC4Iff.1 hd')
+    refine ⟨by rw [hTraceNegOne]; simp [hn], fun K _ _ φ hφ P => ?_⟩
+    rw [hTraceNegOne]
     let σ : AlgebraicClosure K →ₐ[ZMod p] AlgebraicClosure K :=
       FiniteField.frobeniusAlgHom (ZMod p) (AlgebraicClosure K)
     have hσ : ∀ z, σ z = z ^ p := fun z => by
@@ -401,11 +400,11 @@ theorem bad_reduction_frobenius_relation : BadReductionTraceAndFrobenius := by
       (by rw [show (X ^ 2 + C a₁ * X - C c : (AlgebraicClosure K)[X]).degree = 2 by
             compute_degree!]; norm_num)
     have hα' : α ^ 2 + a₁ * α - c = 0 := by simpa using hα.eq_zero
-    have hAnalytic : σ a₁ = a₁ := by rw [ha₁, AlgHom.commutes]
-    have hSigma4 : σ c = c := by rw [hc, AlgHom.commutes]
+    have hSigmaA1 : σ a₁ = a₁ := by rw [ha₁, AlgHom.commutes]
+    have hSigmaC : σ c = c := by rw [hc, AlgHom.commutes]
     have hsum : α + (-a₁ - α) = -(E.baseChange (AlgebraicClosure K)).a₁ := by
       rw [ha₁]; ring_nf; rfl
-    have hProdBound : α * (-a₁ - α) =
+    have hRootProduct : α * (-a₁ - α) =
         -((E.baseChange (AlgebraicClosure K)).a₂ + 3 * algebraMap (ZMod p) _ x₀) := by
       have hc' : c = (E.baseChange (AlgebraicClosure K)).a₂ + 3 * algebraMap (ZMod p) _ x₀ := by
         rw [hc, map_add, map_mul, map_ofNat]
@@ -414,25 +413,25 @@ theorem bad_reduction_frobenius_relation : BadReductionTraceAndFrobenius := by
       linear_combination -hα'
     have hNonzero : α ≠ -a₁ - α := by
       intro he
-      apply hDiscrNeZero
+      apply hDiscrNe
       apply (algebraMap (ZMod p) (AlgebraicClosure K)).injective
       rw [map_zero, map_add, map_pow, map_mul, map_ofNat, ← ha₁, ← hc]
       linear_combination -4 * hα' + (α - (-a₁ - α)) * he
-    have hSigmaAlpha : (σ α - α) * (σ α - (-a₁ - α)) = 0 := by
+    have hProdZero : (σ α - α) * (σ α - (-a₁ - α)) = 0 := by
       have := congrArg σ hα'
-      rw [map_zero, map_sub, map_add, map_mul, map_pow, hAnalytic, hSigma4] at this
+      rw [map_zero, map_sub, map_add, map_mul, map_pow, hSigmaA1, hSigmaC] at this
       linear_combination this - hα'
-    rcases mul_eq_zero.1 hSigmaAlpha with h1 | h1
+    rcases mul_eq_zero.1 hProdZero with h1 | h1
     · exfalso
       have hfix : α ^ p = α := by rw [← hσ]; exact sub_eq_zero.1 h1
       obtain ⟨a, rfl⟩ := exists_zmod_of_frobenius_fixed2 hfix
-      apply hRoot5
+      apply hRootExists
       refine ⟨a, (algebraMap (ZMod p) (AlgebraicClosure K)).injective ?_⟩
       rw [map_zero, map_sub, map_add (algebraMap _ _) (a ^ 2), map_mul, map_pow, ← ha₁, ← hc]
       exact hα'
-    · have hFirst : σ α = -a₁ - α := sub_eq_zero.1 h1
-      have h2' : σ (-a₁ - α) = α := by rw [map_sub, map_neg, hAnalytic, hFirst]; ring
+    · have hSigmaAlpha2 : σ α = -a₁ - α := sub_eq_zero.1 h1
+      have h2' : σ (-a₁ - α) = α := by rw [map_sub, map_neg, hSigmaA1, hSigmaAlpha2]; ring
       exact frobenius_relation_descends ι φ σ hcomm _
-        (frobenius_relation_distinct_tangents h hsum hProdBound hNonzero σ hσ (-1) (.inr ⟨hFirst, h2', rfl⟩)) P
+        (frobenius_relation_distinct_tangents h hsum hRootProduct hNonzero σ hσ (-1) (.inr ⟨hSigmaAlpha2, h2', rfl⟩)) P
 
 end ArithmeticResults

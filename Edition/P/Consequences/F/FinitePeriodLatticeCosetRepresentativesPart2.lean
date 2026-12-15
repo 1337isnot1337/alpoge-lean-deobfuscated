@@ -53,10 +53,10 @@ theorem exists_nonzero_lattice_coset_reps {L L' : PeriodPair} (h : L.lattice ≤
   · intro t ht
     obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp ht
     obtain ⟨f, hf, rfl⟩ := Finset.mem_image.mp hc
-    obtain ⟨-, hfProp2, hfAux2⟩ := Finset.mem_filter.mp hf
+    obtain ⟨-, hfMem24, hfNotMem4⟩ := Finset.mem_filter.mp hf
     have hd := hout f
-    refine ⟨?_, fun hL => hfAux2 ?_⟩
-    · have := add_mem hfProp2 (h hd)
+    refine ⟨?_, fun hL => hfNotMem4 ?_⟩
+    · have := add_mem hfMem24 (h hd)
       rwa [add_sub_cancel] at this
     · have := sub_mem hL hd
       rwa [sub_sub_cancel] at this
@@ -71,18 +71,18 @@ theorem exists_nonzero_lattice_coset_reps {L L' : PeriodPair} (h : L.lattice ≤
     rw [e1, e2] at e
     rw [e]
   · intro z hz
-    by_cases hLevel : z ∈ L.lattice
-    · exact Or.inl hLevel
+    by_cases hzMem44 : z ∈ L.lattice
+    · exact Or.inl hzMem44
     right
     obtain ⟨f, hf, hzf⟩ := exists_grid_rep_of_multiple_mem hn (hmul z hz)
-    have hfProp2 : f ∈ L'.lattice := by
+    have hfMem24 : f ∈ L'.lattice := by
       have := sub_mem hz (h hzf)
       rwa [sub_sub_cancel] at this
-    have hfAux2 : f ∉ L.lattice := fun hL => hLevel (by
+    have hfNotMem4 : f ∉ L.lattice := fun hL => hzMem44 (by
       have := add_mem hzf hL
       rwa [sub_add_cancel] at this)
     refine ⟨(q f).out, Finset.mem_image.mpr ⟨q f, Finset.mem_image.mpr ⟨f, ?_, rfl⟩, rfl⟩, ?_⟩
-    · exact Finset.mem_filter.mpr ⟨hf, hfProp2, hfAux2⟩
+    · exact Finset.mem_filter.mpr ⟨hf, hfMem24, hfNotMem4⟩
     · have := sub_mem hzf (hout f)
       have e : z - f - ((q f).out - f) = z - (q f).out := by ring
       rwa [e] at this

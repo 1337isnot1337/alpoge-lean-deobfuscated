@@ -112,9 +112,9 @@ theorem exists_common_support (hψ : IsNatural T ψ) {R S : Type} [CommRing R] [
     (hpq : (ψ R P).toMul.left p = (ψ S Q).toMul.left q) :
     ∃ (A : Type) (_ : CommRing A) (_ : Algebra K A) (g : R →ₐ[K] A) (h : S →ₐ[K] A) (w : PrimeSpectrum A),
       T.map g P = T.map h Q ∧ w.asIdeal.comap g = p.asIdeal ∧ w.asIdeal.comap h = q.asIdeal := by
-  obtain ⟨z, hLt, hz2⟩ := Scheme.Pullback.exists_preimage_pullback p q hpq
+  obtain ⟨z, hzFst, hz2⟩ := Scheme.Pullback.exists_preimage_pullback p q hpq
   have := exists_common_extension_of_eq_comp ψ hψ P Q _ _ pullback.condition z
-  rwa [hLt, hz2] at this
+  rwa [hzFst, hz2] at this
 
 def chartLocus (j : Fin (r + 1)) : Set G.X.left :=
   {x | ∃ (R : Type) (_ : CommRing R) (_ : Algebra K R) (P : T.CoordinateFamily R) (p : Spec (.of R)),

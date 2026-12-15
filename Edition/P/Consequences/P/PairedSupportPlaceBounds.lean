@@ -62,9 +62,8 @@ private lemma finite_pole_or_near_places {p q : Finset F} {z w : F} (hz : z ∉ 
   · exact Or.inr (Or.inl (Set.mem_biUnion ha h.ne))
   · exact Or.inr (Or.inr (Set.mem_biUnion hb h.ne))
 
-private lemma combinedSupport_le_pair_add_bad {N : ℕ} {p q : Finset F} {e : Fin N →
-    F} (he : QuadraticModelGenusFormula.DistinctNonzeroRoots e)
-    {S : Fin 2 → Finset (Fin N)} (hSZero : ∀ a ∈ S 0, e a ∈ p) (hS₁ : ∀ a ∈ S 1, e a ∈ q)
+private lemma combinedSupport_le_pair_add_bad {N : ℕ} {p q : Finset F} {e : Fin N → F} (he : QuadraticModelGenusFormula.DistinctNonzeroRoots e)
+    {S : Fin 2 → Finset (Fin N)} (hS0Mem2 : ∀ a ∈ S 0, e a ∈ p) (hS₁ : ∀ a ∈ S 1, e a ∈ q)
     {z w : F} (hz : z ∉ p) (hw : w ∉ q) :
     PairHeightReductions2.rootDifferenceLogRadical S e ![z, w] ≤ pairTruncCount p q z w + QuadraticModelGenusFormula.badPlaceSum e := by
   rw [PairHeightReductions2.rootDifferenceLogRadical, pairTruncCount, QuadraticModelGenusFormula.badPlaceSum, ← add_div]
@@ -77,7 +76,7 @@ private lemma combinedSupport_le_pair_add_bad {N : ℕ} {p q : Finset F} {e : Fi
     · exact Or.inl (Or.inr (Or.inl h))
   · exact Or.inr fun hg => h.ne ((hg a).2 b hab)
   · fin_cases i
-    · exact Or.inl (Or.inr (Or.inr (Or.inl ⟨e a, hSZero a ha, h⟩)))
+    · exact Or.inl (Or.inr (Or.inr (Or.inl ⟨e a, hS0Mem2 a ha, h⟩)))
     · exact Or.inl (Or.inr (Or.inr (Or.inr ⟨e a, hS₁ a ha, h⟩)))
 
 private lemma aeval_uniqueAlgEquiv_symm {σ R K : Type} [Unique σ] [CommRing R] [CommRing K]
@@ -116,8 +115,7 @@ private lemma bounded_uniqueAlgEquiv_of_bounded {σ : Type} [Unique σ] {B : ℕ
       _ = 2 ^ (2 * B) := by rw [← pow_add, two_mul]
 
 private lemma logHeight_step_point_le (hT : LogHeightLeSumCoordinateHeights2) {N : ℕ} (e : Fin N → F) (z w : F) :
-    QuadraticModelGenusFormula.normalizedLogHeight (QuadraticModelGenusFormula.configurationCoordinates e ![z,
-        w]) ≤ ∑ a, ht (e a) + ht z + ht w := by
+    QuadraticModelGenusFormula.normalizedLogHeight (QuadraticModelGenusFormula.configurationCoordinates e ![z, w]) ≤ ∑ a, ht (e a) + ht z + ht w := by
   calc QuadraticModelGenusFormula.normalizedLogHeight (QuadraticModelGenusFormula.configurationCoordinates e ![z, w])
       ≤ (∑ i, Height.logHeight₁ (QuadraticModelGenusFormula.configurationCoordinates e ![z, w] i)) / finrank ℚ F :=
         div_le_div_of_nonneg_right (hT F _ _) (Nat.cast_nonneg _)
@@ -129,29 +127,29 @@ private lemma logHeight_step_point_le (hT : LogHeightLeSumCoordinateHeights2) {N
         simp [Fin.sum_univ_two, add_assoc]
 
 theorem pair_support_bound : DualNumberProductReduction := by
-  intro G G' hL hT hCountable hMin exponentialPolynomialHeight hIn g F _ _ p q hF hp hq hp0 hqPos2 hpg hqAux14 hph hSumLeHalf z hz w hw
+  intro G G' hL hT hCountable hMin hHeightBound hIn g F _ _ p q hF hp hq hp0 hQNeZero hpg hQBound hph hQHeightBound z hz w hw
   classical
   have hG := hL.1
   set s := p ∪ q with hs
   let e : Fin s.card → F := fun a => (s.equivFin.symm a : F)
-  have heInjective : Function.Injective e := fun a b h => s.equivFin.symm.injective (Subtype.ext h)
+  have hEInjective : Function.Injective e := fun a b h => s.equivFin.symm.injective (Subtype.ext h)
   have he_eq : ∀ x (hx : x ∈ s), e (s.equivFin ⟨x, hx⟩) = x := by simp [e]
-  have hframe : QuadraticModelGenusFormula.DistinctNonzeroRoots e := ⟨heInjective, fun a h => by
+  have hframe : QuadraticModelGenusFormula.DistinctNonzeroRoots e := ⟨hEInjective, fun a h => by
     have := (s.equivFin.symm a).2
     simp only [e] at h
     rw [h, hs, Finset.mem_union] at this
-    exact this.elim hp0 hqPos2⟩
+    exact this.elim hp0 hQNeZero⟩
   have heHeightLe : ∀ a, ht (e a) ≤ g := fun a =>
-    (Finset.mem_union.1 (s.equivFin.symm a).2).elim (hph _) (hSumLeHalf _)
+    (Finset.mem_union.1 (s.equivFin.symm a).2).elim (hph _) (hQHeightBound _)
   have hN : s.card ≤ 2 * g := (Finset.card_union_le p q).trans (by omega)
   let P : Ideal (MvPolynomial (Fin s.card) ℚ) :=
     RingHom.ker (aeval e : MvPolynomial (Fin s.card) ℚ →ₐ[ℚ] F)
   have hP : QuadraticModelGenusFormula.IsGenericPrime P := ⟨RingHom.ker_isPrime _,
     fun a => by simp [P, RingHom.mem_ker, hframe.2 a],
-    fun a b hab => by simp [P, RingHom.mem_ker, sub_eq_zero, heInjective.ne hab]⟩
+    fun a b hab => by simp [P, RingHom.mem_ker, sub_eq_zero, hEInjective.ne hab]⟩
   have hcard : ∀ t ⊆ s, (Finset.univ.filter fun a => e a ∈ t).card = t.card := by
     intro t ht
-    rw [← Finset.card_image_of_injective _ heInjective]
+    rw [← Finset.card_image_of_injective _ hEInjective]
     congr 1
     ext x
     simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -191,11 +189,11 @@ theorem pair_support_bound : DualNumberProductReduction := by
       simp only [S, Matrix.cons_val_zero, Matrix.cons_val_one, Finset.mem_filter,
         Finset.mem_univ, true_and] at ha h <;> rwa [h]
   have hg1 : g ≤ G^[1] g := hG.le_growth_iterate 1 g
-  have hTwoLe4 : 2 ≤ G^[1] g := by have := hG.add_two_le_growth g; simp only [Function.iterate_one]; omega
-  have h2g : 2 * g ≤ G^[2] g := hG.val_prod_le_add hTwoLe4 hg1
-  have hg0 : 2 * g + 2 ≤ G^[3] g := hG.val_add_le h2g (hG.up hTwoLe4 (by norm_num : 1 ≤ 2))
-  have hDoubleLeIterate : 2 * G g ≤ G^[2] g := hG.val_prod_le_add hTwoLe4 le_rfl
-  have hgOneIterBound : g₁ ≤ G^[4] g := hG.val_add_le hg0 (hG.up hDoubleLeIterate (by norm_num : 2 ≤ 3))
+  have hTwoLeFirstIterate : 2 ≤ G^[1] g := by have := hG.add_two_le_growth g; simp only [Function.iterate_one]; omega
+  have h2g : 2 * g ≤ G^[2] g := hG.val_prod_le_add hTwoLeFirstIterate hg1
+  have hg0 : 2 * g + 2 ≤ G^[3] g := hG.val_add_le h2g (hG.up hTwoLeFirstIterate (by norm_num : 1 ≤ 2))
+  have hTwiceGLeSecondIterate : 2 * G g ≤ G^[2] g := hG.val_prod_le_add hTwoLeFirstIterate le_rfl
+  have hgOneIterBound : g₁ ≤ G^[4] g := hG.val_add_le hg0 (hG.up hTwiceGLeSecondIterate (by norm_num : 2 ≤ 3))
   rcases hIn g₁ s.card 2 0 P Fin.elim0 (by omega) hP hbasis S hS F e ![z, w]
     (fun r hr => RingHom.mem_ker.1 hr) hframe hx with hE | key
   · left
@@ -208,10 +206,10 @@ theorem pair_support_bound : DualNumberProductReduction := by
   have hg₀ : s.card ≤ 2 * g + 2 := by omega
   have heHeightBound : ∀ a, ht (e a) ≤ ((2 * g + 2 : ℕ) : ℝ) := fun a =>
     (heHeightLe a).trans (by exact_mod_cast (by omega : g ≤ 2 * g + 2))
-  have h₁ := exponentialPolynomialHeight (2 * g + 2) F s.card e (S 0) hg₀ heHeightBound heInjective.injOn z (hx 0)
-  have h₂ := exponentialPolynomialHeight (2 * g + 2) F s.card e (S 1) hg₀ heHeightBound heInjective.injOn w (hx 1)
-  have hCount := combinedSupport_le_pair_add_bad hframe (S := S) (by simp [S]) (by simp [S]) hz hw
-  have hse : ∑ a, ht (e a) ≤ 2 * g * g := by
+  have h₁ := hHeightBound (2 * g + 2) F s.card e (S 0) hg₀ heHeightBound hEInjective.injOn z (hx 0)
+  have h₂ := hHeightBound (2 * g + 2) F s.card e (S 1) hg₀ heHeightBound hEInjective.injOn w (hx 1)
+  have hFrameBound := combinedSupport_le_pair_add_bad hframe (S := S) (by simp [S]) (by simp [S]) hz hw
+  have hSumHeightLe : ∑ a, ht (e a) ≤ 2 * g * g := by
     refine (Finset.sum_le_card_nsmul _ _ _ fun a _ => heHeightLe a).trans ?_
     rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast hN) (Nat.cast_nonneg _)
@@ -222,8 +220,7 @@ theorem pair_support_bound : DualNumberProductReduction := by
   have hδ₁ : 1 / ((g₁ : ℝ) + 1) ≤ 1 := by
     rw [div_le_one (by positivity)]
     linarith [(Nat.cast_nonneg g₁ : (0 : ℝ) ≤ g₁)]
-  have hδ : 1 / ((g₁ : ℝ) + 1) * QuadraticModelGenusFormula.normalizedLogHeight
-      (QuadraticModelGenusFormula.configurationCoordinates e ![z, w]) ≤
+  have hδ : 1 / ((g₁ : ℝ) + 1) * QuadraticModelGenusFormula.normalizedLogHeight (QuadraticModelGenusFormula.configurationCoordinates e ![z, w]) ≤
       2 * g * g + 1 / ((g : ℝ) + 1) * ht z + 1 / ((g : ℝ) + 1) * ht w := by
     have a₁ := mul_le_mul_of_nonneg_left (logHeight_step_point_le hT e z w) hδ₀
     have a₂ := mul_le_of_le_one_left hHeightSumNonneg2 hδ₁
@@ -232,8 +229,7 @@ theorem pair_support_bound : DualNumberProductReduction := by
     rw [mul_add, mul_add] at a₁
     linarith
   let Y : Finset F := Finset.univ.image e ∪
-    (Finset.univ ×ˢ Finset.univ).image fun exists_fourth_roots : Fin s.card × Fin s.card =>
-        e exists_fourth_roots.1 - e exists_fourth_roots.2
+    (Finset.univ ×ˢ Finset.univ).image fun indexPair : Fin s.card × Fin s.card => e indexPair.1 - e indexPair.2
   have hY : ∀ y ∈ Y, ht y ≤ 2 * (g : ℝ) + 1 := by
     intro y hy
     simp only [Y, Finset.mem_union, Finset.mem_image, Finset.mem_product, Finset.mem_univ,
@@ -241,27 +237,27 @@ theorem pair_support_bound : DualNumberProductReduction := by
     rcases hy with ⟨a, rfl⟩ | ⟨a, b, rfl⟩
     · linarith [heHeightLe a, (Nat.cast_nonneg g : (0 : ℝ) ≤ g)]
     · linarith [ht_sub_le (e a) (e b), heHeightLe a, heHeightLe b, Real.log_two_lt_d9]
-  obtain ⟨T, hT3, hTAux2⟩ := hCountable F Y _ hY
-  have hYProperty : Y.card ≤ 2 * g + 2 * g * (2 * g) := by
+  obtain ⟨T, hTSpec, hTBound⟩ := hCountable F Y _ hY
+  have hCardYLe : Y.card ≤ 2 * g + 2 * g * (2 * g) := by
     refine (Finset.card_union_le _ _).trans (Nat.add_le_add ?_ ?_)
     · exact Finset.card_image_le.trans (by simpa using hN)
     · exact Finset.card_image_le.trans (by simpa using Nat.mul_le_mul hN hN)
-  have hBadCard : QuadraticModelGenusFormula.badPlaceSum e ≤ 2 * ((2 * g + 2 * g * (2 * g) : ℕ) : ℝ) * (2 * g + 1) := by
+  have hEBound : QuadraticModelGenusFormula.badPlaceSum e ≤ 2 * ((2 * g + 2 * g * (2 * g) : ℕ) : ℝ) * (2 * g + 1) := by
     have hsub : {v | ¬ QuadraticModelGenusFormula.IsGoodPlace e v} ⊆ (T : Set (HeightOneSpectrum (𝓞 F))) := by
       intro v hWitness
-      by_contra hVZero
-      refine hWitness fun a => ⟨hTAux2 v hVZero _ (Finset.mem_union_left _
-        (Finset.mem_image_of_mem e (Finset.mem_univ a))) (hframe.2 a), fun b hab => hTAux2 v hVZero _
+      by_contra hvMem24
+      refine hWitness fun a => ⟨hTBound v hvMem24 _ (Finset.mem_union_left _
+        (Finset.mem_image_of_mem e (Finset.mem_univ a))) (hframe.2 a), fun b hab => hTBound v hvMem24 _
           (Finset.mem_union_right _ (Finset.mem_image.2 ⟨(a, b), Finset.mem_univ _, rfl⟩))
-          (sub_ne_zero.2 (heInjective.ne hab))⟩
-    refine le_trans ?_ (hT3.trans ?_)
+          (sub_ne_zero.2 (hEInjective.ne hab))⟩
+    refine le_trans ?_ (hTSpec.trans ?_)
     · rw [QuadraticModelGenusFormula.badPlaceSum, normalizedLogNormSum]
       refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
       change ∑ᶠ v ∈ {v | ¬ QuadraticModelGenusFormula.IsGoodPlace e v}, _ ≤ _
       rw [finsum_mem_eq_finite_toFinset_sum _ (T.finite_toSet.subset hsub)]
       exact Finset.sum_le_sum_of_subset_of_nonneg (by simpa using hsub)
         fun v _ _ => Real.log_natCast_nonneg _
-    · have hYCardReal : (Y.card : ℝ) ≤ ((2 * g + 2 * g * (2 * g) : ℕ) : ℝ) := by exact_mod_cast hYProperty
+    · have hYCardReal : (Y.card : ℝ) ≤ ((2 * g + 2 * g * (2 * g) : ℕ) : ℝ) := by exact_mod_cast hCardYLe
       have : (0 : ℝ) ≤ 2 * g + 1 := by positivity
       nlinarith
   have hdisc : (G (g₁ + finrank ℚ F) : ℝ) * (1 + Real.log |(discr F : ℝ)|) ≤
@@ -269,7 +265,7 @@ theorem pair_support_bound : DualNumberProductReduction := by
     have h₀ : 0 ≤ Real.log |(discr F : ℝ)| := by
       rw [← Int.cast_abs]
       exact Real.log_intCast_nonneg _
-    have hlog : Real.log |(discr F : ℝ)| ≤ g := by
+    have hLogAbsDiscrLeG : Real.log |(discr F : ℝ)| ≤ g := by
       refine (Real.log_le_self (abs_nonneg _)).trans ?_
       rw [← Int.cast_abs, Int.abs_eq_natAbs]
       exact_mod_cast hF.2
@@ -279,18 +275,18 @@ theorem pair_support_bound : DualNumberProductReduction := by
   have hCardIterBound : 2 * g + 2 * g * (2 * g) ≤ G^[4] g :=
     hG.val_add_le (hG.up h2g (by norm_num : 2 ≤ 3)) (hG.val_prod_le_add h2g h2g)
   have hDoubleCardIterBound : 2 * (2 * g + 2 * g * (2 * g)) ≤ G^[5] g :=
-    hG.val_prod_le_add (hG.up hTwoLe4 (by norm_num : 1 ≤ 4)) hCardIterBound
-  have hTwoGSucc : 2 * g + 1 ≤ G^[3] g :=
-    hG.val_add_le h2g (hG.up (le_trans (by norm_num) hTwoLe4) (by norm_num : 1 ≤ 2))
-  have hgGrowth : G (g₁ + g) ≤ G^[6] g :=
+    hG.val_prod_le_add (hG.up hTwoLeFirstIterate (by norm_num : 1 ≤ 4)) hCardIterBound
+  have hTwiceGAddOneLeThird : 2 * g + 1 ≤ G^[3] g :=
+    hG.val_add_le h2g (hG.up (le_trans (by norm_num) hTwoLeFirstIterate) (by norm_num : 1 ≤ 2))
+  have hGSumLeSixthIterate : G (g₁ + g) ≤ G^[6] g :=
     hG.growth_le_step (hG.val_add_le hgOneIterBound (hG.up hg1 (by norm_num : 1 ≤ 4)))
-  have hOneLe31 : 1 + g ≤ G^[2] g := hG.val_add_le (le_trans (by norm_num) hTwoLe4) hg1
+  have hOneAddGLeSecond : 1 + g ≤ G^[2] g := hG.val_add_le (le_trans (by norm_num) hTwoLeFirstIterate) hg1
   have hK : 2 * (2 * g + 2 * g * (2 * g)) * (2 * g + 1) + 2 * g * g + G (g₁ + g) * (1 + g) +
       2 * G (2 * g + 2) ≤ G' g :=
     hL.le (hG.val_add_le (hG.val_add_le (hG.val_add_le
-      (hG.val_prod_le_add hDoubleCardIterBound (hG.up hTwoGSucc (by norm_num : 3 ≤ 5))) (hG.up hgg (by norm_num : 3 ≤ 6)))
-      (hG.val_prod_le_add hgGrowth (hG.up hOneLe31 (by norm_num : 2 ≤ 6))))
-      (hG.up (hG.val_prod_le_add (hG.up hTwoLe4 (by norm_num : 1 ≤ 4)) (hG.growth_le_step hg0))
+      (hG.val_prod_le_add hDoubleCardIterBound (hG.up hTwiceGAddOneLeThird (by norm_num : 3 ≤ 5))) (hG.up hgg (by norm_num : 3 ≤ 6)))
+      (hG.val_prod_le_add hGSumLeSixthIterate (hG.up hOneAddGLeSecond (by norm_num : 2 ≤ 6))))
+      (hG.up (hG.val_prod_le_add (hG.up hTwoLeFirstIterate (by norm_num : 1 ≤ 4)) (hG.growth_le_step hg0))
         (by norm_num : 5 ≤ 8))) (by norm_num)
   have hK' : 2 * ((2 * g + 2 * g * (2 * g) : ℕ) : ℝ) * (2 * g + 1) + 2 * g * g +
       G (g₁ + g) * (1 + g) + 2 * G (2 * g + 2) ≤ G' g := by exact_mod_cast hK

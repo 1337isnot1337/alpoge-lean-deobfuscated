@@ -28,7 +28,7 @@ variable {α β γ σ : Type} [Primcodable α] [Primcodable β] [Primcodable γ]
   Computable.snd.comp hf
 
 @[fun_prop] theorem fin_eval {n : ℕ} (i : Fin n) : Computable fun f : Fin n → σ => f i :=
-  (pairConsistencyIndicator.coordinate4 Primrec.id i).to_comp
+  (ThetaCompatible.coordinate4 Primrec.id i).to_comp
 
 theorem eq_zero_of_zsmul_eq_zero {f : β → γ → σ} (h : Primrec₂ f) {g : α → β} {k : α → γ} (hg : Computable g)
     (hk : Computable k) : Computable fun a => f (g a) (k a) := h.to_comp.comp hg hk
@@ -38,7 +38,7 @@ theorem eq_zero_of_zsmul_eq_zero {f : β → γ → σ} (h : Primrec₂ f) {g : 
   induction n with
   | zero => exact (Computable.const default).of_eq fun _ => Subsingleton.elim _ _
   | succ n ih =>
-    have h := (pairConsistencyIndicator.prepend (α := σ × (Fin n → σ)) Primrec.fst Primrec.snd).to_comp.comp
+    have h := (ThetaCompatible.prepend (α := σ × (Fin n → σ)) Primrec.fst Primrec.snd).to_comp.comp
       ((hf 0).pair (ih fun i => hf i.succ))
     exact h.of_eq fun a => Fin.cons_self_tail (f a)
 
@@ -51,9 +51,9 @@ include hf
 @[fun_prop] theorem computable_list_range4 : Computable fun a => List.range (f a) :=
   Primrec.list_range.to_comp.comp hf
 
-@[fun_prop] theorem natCast : Computable fun a => (f a : ℤ) := pairConsistencyIndicator.natCast.to_comp.comp hf
+@[fun_prop] theorem natCast : Computable fun a => (f a : ℤ) := ThetaCompatible.natCast.to_comp.comp hf
 
-@[fun_prop] theorem symmetricIntRange : Computable fun a => pairConsistencyIndicator.symmetricIntRange (f a) := pairConsistencyIndicator.symmetric_int_range.to_comp.comp hf
+@[fun_prop] theorem symmetricIntRange : Computable fun a => ThetaCompatible.symmetricIntRange (f a) := ThetaCompatible.symmetric_int_range.to_comp.comp hf
 
 @[fun_prop] theorem nat_unpair : Computable fun a => (f a).unpair := Computable.unpair.comp hf
 
@@ -87,7 +87,7 @@ include hg
   eq_zero_of_zsmul_eq_zero (Primrec₂.unpaired'.1 Nat.Primrec.pow) hf hg
 
 @[fun_prop] theorem nat_gcd2 : Computable fun a => Nat.gcd (f a) (g a) :=
-  (pairConsistencyIndicator.nat_gcd Primrec.fst Primrec.snd).to_comp.comp (hf.pair hg)
+  (ThetaCompatible.nat_gcd Primrec.fst Primrec.snd).to_comp.comp (hf.pair hg)
 
 end Nat
 
@@ -95,26 +95,26 @@ section Int
 variable {f g : α → ℤ} (hf : Computable f) (hg : Computable g)
 include hf
 
-@[fun_prop] theorem int_neg : Computable fun a => -f a := (pairConsistencyIndicator.neg2 Primrec.id).to_comp.comp hf
+@[fun_prop] theorem int_neg : Computable fun a => -f a := (ThetaCompatible.neg2 Primrec.id).to_comp.comp hf
 
 @[fun_prop] theorem nat_abs : Computable fun a => (f a).natAbs :=
-  (pairConsistencyIndicator.nat_abs Primrec.id).to_comp.comp hf
+  (ThetaCompatible.nat_abs Primrec.id).to_comp.comp hf
 
-@[fun_prop] theorem int_to_nat : Computable fun a => (f a).toNat := pairConsistencyIndicator.scaled_adjoint_product_nonneg.to_comp.comp hf
+@[fun_prop] theorem int_to_nat : Computable fun a => (f a).toNat := ThetaCompatible.scaled_adjoint_product_nonneg.to_comp.comp hf
 
 @[fun_prop] theorem int_pow {n : α → ℕ} (hn : Computable n) : Computable fun a => f a ^ n a :=
-  (pairConsistencyIndicator.pow Primrec.fst Primrec.snd).to_comp.comp (hf.pair hn)
+  (ThetaCompatible.pow Primrec.fst Primrec.snd).to_comp.comp (hf.pair hn)
 
 include hg
 
 @[fun_prop] theorem int_add : Computable fun a => f a + g a :=
-  (pairConsistencyIndicator.add Primrec.fst Primrec.snd).to_comp.comp (hf.pair hg)
+  (ThetaCompatible.add Primrec.fst Primrec.snd).to_comp.comp (hf.pair hg)
 
 @[fun_prop] theorem int_sub : Computable fun a => f a - g a :=
-  (pairConsistencyIndicator.sub2 Primrec.fst Primrec.snd).to_comp.comp (hf.pair hg)
+  (ThetaCompatible.sub2 Primrec.fst Primrec.snd).to_comp.comp (hf.pair hg)
 
 @[fun_prop] theorem int_mul2 : Computable fun a => f a * g a :=
-  (pairConsistencyIndicator.mul Primrec.fst Primrec.snd).to_comp.comp (hf.pair hg)
+  (ThetaCompatible.mul Primrec.fst Primrec.snd).to_comp.comp (hf.pair hg)
 
 end Int
 

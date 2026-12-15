@@ -33,16 +33,16 @@ theorem order_nonneg_iff2 : 0 ≤ projectiveVanishingOrder w x ↔ w.valuation L
 
 theorem factorial_order_le (e1 : 1 ≤ hEvalSingle w) (μ : ℕ) : projectiveVanishingOrder w (μ.factorial : L) ≤ μ * hEvalSingle w := by
   have := w.isPrime
-  have relativeMass : ringChar (𝓞 L ⧸ w.asIdeal) ≠ 0 := fun h => by simp [hEvalSingle, h, projectiveVanishingOrder] at e1
+  have hPGe3 : ringChar (𝓞 L ⧸ w.asIdeal) ≠ 0 := fun h => by simp [hEvalSingle, h, projectiveVanishingOrder] at e1
   have : Fact (ringChar (𝓞 L ⧸ w.asIdeal)).Prime :=
-    ⟨(CharP.char_is_prime_or_zero (𝓞 L ⧸ w.asIdeal) _).resolve_right relativeMass⟩
-  obtain ⟨v, t, map_uniformizer_lt_one_not_over, e⟩ := Nat.exists_eq_pow_mul_and_not_dvd μ.factorial_ne_zero _ this.out.ne_one
+    ⟨(CharP.char_is_prime_or_zero (𝓞 L ⧸ w.asIdeal) _).resolve_right hPGe3⟩
+  obtain ⟨v, t, hFactorialDecomp, e⟩ := Nat.exists_eq_pow_mul_and_not_dvd μ.factorial_ne_zero _ this.out.ne_one
   have v1 : v ≤ μ := ((padicValNat_dvd_iff_le μ.factorial_ne_zero).1 ⟨t, e⟩).trans (padicValNat_factorial_le _ μ)
   have t1 : w.valuation L (t : L) = 1 := by
     rw [← map_natCast (algebraMap (𝓞 L) L), HeightOneSpectrum.valuation_eq_one_iff_notMem,
       ← Ideal.Quotient.eq_zero_iff_mem, map_natCast, ringChar.spec]
-    exact map_uniformizer_lt_one_not_over
-  rw [e, Nat.cast_mul, Nat.cast_pow, order_mul19 (pow_ne_zero _ (by exact_mod_cast relativeMass)) (by
+    exact hFactorialDecomp
+  rw [e, Nat.cast_mul, Nat.cast_pow, order_mul19 (pow_ne_zero _ (by exact_mod_cast hPGe3)) (by
     rintro h; simp [h] at t1), order_pow21, projectiveVanishingOrder.eq_def w (t : L), t1, WithZero.log_one, neg_zero, add_zero]
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast v1) (zero_le_one.trans e1)
 
@@ -97,7 +97,7 @@ theorem height_component_bounds (j : L) : 0 ≤ ht j ∧ ∑ φ : L →+* ℂ, l
 theorem exists_product_of_conjugates (E : Ext) (ι : L →+* ℂ) {ξ : ℂ} (h : ∀ O : ValuationSubring ℂ, (∀ x, ι x ∈ O) → ξ ∈ O) :
     ∃ (d : ℕ) (x : L), 0 < d ∧ ∀ φ : L →+* ℂ, ∃ t : Multiset ℂ, t.card = d ∧ φ x = t.prod ∧
       ∀ z ∈ t, ∃ σ : ℂ ≃+* ℂ, (∀ y, σ (ι y) = φ y) ∧ σ ξ = z := by
-  obtain ⟨q, normExponent, ir, e⟩ : ∃ q : Polynomial L, q.Monic ∧ Irreducible q ∧ q.eval₂ ι ξ = 0 := by
+  obtain ⟨q, hQMonic, ir, e⟩ : ∃ q : Polynomial L, q.Monic ∧ Irreducible q ∧ q.eval₂ ι ξ = 0 := by
     let := ι.toAlgebra
     have a : ξ ∈ (integralClosure (Subring.closure ((integralClosure L ℂ).toSubring : Set ℂ)) ℂ).toSubring := by
       rw [← iInf_valuationSubring_superset, Subring.mem_iInf]
@@ -110,7 +110,7 @@ theorem exists_product_of_conjugates (E : Ext) (ι : L →+* ℂ) {ξ : ℂ} (h 
   have := NumberField.of_module_finite L (AdjoinRoot q)
   refine ⟨q.natDegree, (-1) ^ q.natDegree * q.coeff 0, ir.natDegree_pos, fun φ => ⟨(q.map φ).roots,
     by rw [← (IsAlgClosed.splits _).natDegree_eq_card_roots, Polynomial.natDegree_map], ?_, fun z hz => ?_⟩⟩
-  · rw [map_mul, ← Polynomial.coeff_map, (IsAlgClosed.splits _).coeff_zero_eq_prod_roots_of_monic (normExponent.map φ),
+  · rw [map_mul, ← Polynomial.coeff_map, (IsAlgClosed.splits _).coeff_zero_eq_prod_roots_of_monic (hQMonic.map φ),
       Polynomial.natDegree_map, map_pow, map_neg, map_one, ← mul_assoc, ← mul_pow]
     simp
   · obtain ⟨σ, hσ⟩ := (E _ (AdjoinRoot.lift ι ξ e)).1 (AdjoinRoot.lift φ z
@@ -127,19 +127,19 @@ theorem exists_order_bound_of_conjugates (E : Ext) (W : FinitePlaceFacts2) (ι :
       ∀ w c, c ≠ 0 → (∀ O, ExtendsPlace ι w O → ι c * ξ ∈ O) → 0 ≤ projectiveVanishingOrder w c + o w := by
   obtain ⟨d, x, d0, H⟩ := exists_product_of_conjugates E ι h
   have d1 : (0 : ℝ) < d := by positivity
-  obtain ⟨t, t1, t2, hEstimate13⟩ := H ι
+  obtain ⟨t, t1, t2, hTSpec23⟩ := H ι
   have x0 : x ≠ 0 := fun e => Multiset.prod_ne_zero (fun z => by
-    obtain ⟨σ, -, z⟩ := hEstimate13 0 z
+    obtain ⟨σ, -, z⟩ := hTSpec23 0 z
     exact (map_ne_zero σ).2 hXi2 z) (by rw [← t2, e, map_zero])
   refine ⟨fun w => (d : ℝ)⁻¹ * projectiveVanishingOrder w x, ⟨finite_support_of_order_zero x fun w e => by simp [e], ?_⟩, fun w c c0 hc => ?_⟩
   · rw [weighted_sum_const_mul, finiteHeightSum, finsum_order_log_norm_eq_sum_log_abs x0, ← mul_div_assoc, Finset.mul_sum]
     gcongr with φ
-    obtain ⟨t, t1, t2, hEstimate13⟩ := H φ
+    obtain ⟨t, t1, t2, hTSpec23⟩ := H φ
     rw [inv_mul_le_iff₀ d1, log_le_iff_le_exp (norm_pos_iff.2 ((map_ne_zero φ).2 x0)), exp_nat_mul, t2, ← t1]
     have : ∀ z ∈ t, ‖z‖ ≤ exp (F φ) := fun z hz => by
-      obtain ⟨σ, a, rfl⟩ := hEstimate13 z hz
+      obtain ⟨σ, a, rfl⟩ := hTSpec23 z hz
       exact (le_exp_log _).trans (exp_le_exp.2 (hF φ σ a))
-    clear t1 t2 hEstimate13
+    clear t1 t2 hTSpec23
     induction t using Multiset.induction_on with
     | empty => simp
     | cons z t ih =>
@@ -151,7 +151,7 @@ theorem exists_order_bound_of_conjugates (E : Ext) (W : FinitePlaceFacts2) (ι :
         rw [Multiset.prod_map_mul, Multiset.map_const', Multiset.prod_replicate, Multiset.map_id']]
       refine multiset_prod_mem _ fun z hz => ?_
       obtain ⟨u, hu, rfl⟩ := Multiset.mem_map.1 hz
-      obtain ⟨σ, a, rfl⟩ := hEstimate13 u hu
+      obtain ⟨σ, a, rfl⟩ := hTSpec23 u hu
       rw [← a, ← map_mul]
       exact hc (O.comap σ.toRingHom) fun y => (iff_of_eq (congrArg (· ∈ O) (a y))).trans (hO y).1
     rw [(hO _).1, ← order_nonneg_iff2, order_mul19 (pow_ne_zero _ c0) x0, order_pow21] at this
@@ -161,7 +161,7 @@ theorem exists_order_bound_of_conjugates (E : Ext) (W : FinitePlaceFacts2) (ι :
 
 variable {ι : L →+* ℂ} {O : ValuationSubring ℂ}
 
-theorem congruence_nonunit_and_div_mem (h : ExtendsPlace ι w O) {k : ℕ} {u v : ℂ} (c : CongruentAtPlace ι w k u v) (k1_2 : 1 ≤ k)
+theorem congruence_nonunit_and_div_mem (h : ExtendsPlace ι w O) {k : ℕ} {u v : ℂ} (c : CongruentAtPlace ι w k u v) (hKPos13 : 1 ≤ k)
     (hx : w.valuation L x = WithZero.exp (-1)) : u - v ∈ O.nonunits ∧ (u - v) / ι x ^ k ∈ O := by
   obtain ⟨a, e, l⟩ := c
   rw [← e, ← map_pow, ← map_div₀, h, ValuationSubring.mem_nonunits_iff_or, ← map_inv₀, h, map_div₀, map_pow, hx,
@@ -172,44 +172,44 @@ theorem congruence_nonunit_and_div_mem (h : ExtendsPlace ι w O) {k : ℕ} {u v 
   omega
 
 theorem c4_mem_of_j_mem (P : SixthRootPoint) (h : modularJ P.τ ∈ O) : P.c₄ ∈ O := by
-  rw [← lattice_j_eq_modular_j, latticeJ, ← P.additional_joint_input_proof, show P.u ^ 6 = (P.u ^ 2) ^ 3 by ring, ← div_pow, ← SixthRootPoint.c₄] at h
+  rw [← lattice_j_eq_modular_j, latticeJ, ← P.u_pow_six, show P.u ^ 6 = (P.u ^ 2) ^ 3 by ring, ← div_pow, ← SixthRootPoint.c₄] at h
   refine (O.mem_or_inv_mem _).elim id fun i => ?_
   by_cases z : P.c₄ = 0
   · exact z ▸ zero_mem O
   · convert mul_mem h (pow_mem i 2) using 1
     field_simp
 
-theorem weighted_congruence_bound_of_lift (E : Ext) (W : FinitePlaceFacts2) (hL : LiftStatement) (hLoc : Loc) : ComputableBound := by
-  intro p hp i y U hpLower one_le_y y2 c L _ _ ι τ P j j' hj hj' c1 c2 s k hs
-  obtain ⟨N, A, r, b, β, n, m, R, C⟩ := hL p i y hpLower one_le_y y2
+theorem weighted_congruence_bound_of_lift (E : Ext) (W : FinitePlaceFacts2) (hL : LiftStatement) (localization : Loc) : ComputableBound := by
+  intro p hp i y U hUCondition hOneLeY y2 c L _ _ ι τ P j j' hj hj' c1 c2 s k hs
+  obtain ⟨N, A, r, b, β, n, m, R, C⟩ := hL p i y hUCondition hOneLeY y2
   have p0 := hp.out.pos
-  choose μ one_le_I_one three_le_two_pow_I_one one_le_Co using fun t => C.order U τ t c
+  choose μ hMuSpec15 hMuBound15 hOrder25 using fun t => C.order U τ t c
   have d := core_mdifferentiable C.toCore c τ
   have J := j_product_ne_zero_of_nonCM c2
-  obtain ⟨ρ, hRhoPositive, rho4, e⟩ := leading_j_limit_and_modular_deriv p0 d (one_le_I_one _) J
-  obtain ⟨-, -, -, -, -, z⟩ := factorization_and_derivs_of_order p d (one_le_I_one P.τ)
-  replace one_le_Co := one_le_Co P.τ
-  generalize μ P.τ = ν at rho4 e z one_le_Co
+  obtain ⟨ρ, hRhoCondition, hRhoBound, e⟩ := leading_j_limit_and_modular_deriv p0 d (hMuSpec15 _) J
+  obtain ⟨-, -, -, -, -, z⟩ := factorization_and_derivs_of_order p d (hMuSpec15 P.τ)
+  replace hOrder25 := hOrder25 P.τ
+  generalize μ P.τ = ν at hRhoBound e z hOrder25
   have hXi2 : (-p : ℂ) ^ ν * (ρ * jFactor P.τ ^ ν) ≠ 0 :=
-    mul_ne_zero (pow_ne_zero _ (by simpa using p0.ne')) (mul_ne_zero hRhoPositive (pow_ne_zero _ J))
+    mul_ne_zero (pow_ne_zero _ (by simpa using p0.ne')) (mul_ne_zero hRhoCondition (pow_ne_zero _ J))
   have ha : A ≤ 10 ^ 8 * N * p := C.pole.trans (le_of_eq (by ring))
-  have hAtZero3 : (ν.factorial : L) ≠ 0 := by exact_mod_cast ν.factorial_ne_zero
-  have badPrime : ∀ (O : ValuationSubring ℂ) (s s' : L), ι s ∈ O → ι (s * j) ∈ O → ι s' ∈ O → ι (s' * j') ∈ O →
+  have hFactorialCastNeZero : (ν.factorial : L) ≠ 0 := by exact_mod_cast ν.factorial_ne_zero
+  have hValuationSubringBound : ∀ (O : ValuationSubring ℂ) (s s' : L), ι s ∈ O → ι (s * j) ∈ O → ι s' ∈ O → ι (s' * j') ∈ O →
       ι (s' ^ (10 ^ 8 * N + ν) * (s ^ (10 ^ 8 * N) * ν.factorial)) * ((-p) ^ ν * (ρ * jFactor P.τ ^ ν)) ∈ O := by
-    intro O s s' a1 a2 a3 hMulLeftLe
+    intro O s s' a1 a2 a3 hSPrimeJPrimeMem
     rw [map_mul, hj] at a2
-    rw [map_mul, hj'] at hMulLeftLe
-    have := ((scaled_core_integral_cusp_expansions C.toCore c ha a1 a2).iterate6 p0 ν).val p0 (a := 10 ^ 8 * N + ν) (by rw [add_mul]; omega) a3 hMulLeftLe
+    rw [map_mul, hj'] at hSPrimeJPrimeMem
+    have := ((scaled_core_integral_cusp_expansions C.toCore c ha a1 a2).iterate6 p0 ν).val p0 (a := 10 ^ 8 * N + ν) (by rw [add_mul]; omega) a3 hSPrimeJPrimeMem
     rw [iterated_modular_deriv_const_mul _ d] at this
     simpa only [e, map_mul, map_pow, map_natCast, mul_assoc] using this
   obtain ⟨o, h1, h2⟩ := exists_order_bound_of_conjugates E W ι hXi2 (fun O h => by
-      have := mul_mem (h (ν.factorial : L)⁻¹) (badPrime O 1 1 (h _) (h _) (h _) (h _))
-      rwa [← mul_assoc, ← map_mul, one_pow, one_pow, one_mul, one_mul, inv_mul_cancel₀ hAtZero3, map_one,
+      have := mul_mem (h (ν.factorial : L)⁻¹) (hValuationSubringBound O 1 1 (h _) (h _) (h _) (h _))
+      rwa [← mul_assoc, ← map_mul, one_pow, one_pow, one_mul, one_mul, inv_mul_cancel₀ hFactorialCastNeZero, map_one,
         one_mul] at this)
     (fun φ => 2 * 10 ^ 35 * (ν + N) * (log⁺ ‖φ j‖ + log⁺ ‖φ j'‖ + log p ^ 3)) fun φ σ h => by
-      simpa only [← hj, ← hj', h] using log_norm_le_of_first_nonzero_derivative C c hpLower J e hXi2 z σ
+      simpa only [← hj, ← hj', h] using log_norm_le_of_first_nonzero_derivative C c hUCondition J e hXi2 z σ
   obtain ⟨t0, t1, t2⟩ := height_component_bounds j
-  obtain ⟨htAux7, hToROne, hUpper20⟩ := height_component_bounds j'
+  obtain ⟨hJPrimeComponentBound, hJPrimeLower, hJPrimeUpper⟩ := height_component_bounds j'
   have e1 : ∀ w : HeightOneSpectrum (𝓞 L), (0 : ℝ) ≤ hEvalSingle w := fun w => by
     exact_mod_cast zero_le_one.trans ((W L).1 w).1
   have I : ∀ l : ℕ, l.Prime → WeightedSumBound (fun w : HeightOneSpectrum (𝓞 L) =>
@@ -218,13 +218,13 @@ theorem weighted_congruence_bound_of_lift (E : Ext) (W : FinitePlaceFacts2) (hL 
   have q : ∀ j : L, WeightedSumBound (fun w => if projectiveVanishingOrder w j < 0 ∧ projectiveVanishingOrder w (6 * p : L) = 0 then hEvalSingle w else 0) (badReductionHeight p j) ∧
       0 ≤ badReductionHeight p j := fun j => ⟨⟨finite_support_of_order_zero j fun w h => by simp [h], le_rfl⟩,
         weighted_sum_nonneg fun w => by split_ifs; exacts [e1 w, le_rfl]⟩
-  have hPos13 : (0 : ℝ) < N := by exact_mod_cast C.pos.1
-  have key := (h1.add ((hUpper20.mul (c := 10 ^ 8 * N + ν) (by positivity)).add ((t2.mul (c := 10 ^ 8 * N)
+  have hNPos : (0 : ℝ) < N := by exact_mod_cast C.pos.1
+  have key := (h1.add ((hJPrimeUpper.mul (c := 10 ^ 8 * N + ν) (by positivity)).add ((t2.mul (c := 10 ^ 8 * N)
     (by positivity)).add (((((I 2 Nat.prime_two).add (I 3 Nat.prime_three)).add (I p hp.out)).add
       ((q j).1.add (q j').1)).mul ν.cast_nonneg)))).le
     (a := fun w => N / 100 * ∑ Q ∈ s w, (lo y U τ Q.τ * k w Q : ℝ)) (fun w => by positivity) fun w => by
       have e2 := e1 w
-      obtain ⟨s1, s2, hSumEstimate3⟩ := hs w
+      obtain ⟨s1, s2, hLocalSpec⟩ := hs w
       by_cases g : projectiveVanishingOrder w (6 * p : L) = 0 ∧ 0 ≤ projectiveVanishingOrder w j ∧ 0 ≤ projectiveVanishingOrder w j'
       · obtain ⟨x, hx⟩ := w.valuation_exists_uniformizer L
         have x0 : x ≠ 0 := (Valuation.ne_zero_iff _).1 (hx ▸ WithZero.exp_ne_zero)
@@ -233,7 +233,7 @@ theorem weighted_congruence_bound_of_lift (E : Ext) (W : FinitePlaceFacts2) (hL 
             have lv := scaled_core_integral_cusp_expansions (O := O) (τ := τ) C.toCore c ha (one_mem O) (by
               rw [one_mul, ← hj, hO]; exact order_nonneg_iff2.1 g.2.1)
             simp only [one_pow, one_mul] at lv
-            have := hLoc O p A (R U τ) hpLower (by
+            have := localization O p A (R U τ) hUCondition (by
                 simpa only [map_inv₀, map_mul, map_ofNat, map_natCast] using
                   (hO _).2 (order_nonneg_iff2.1 (show 0 ≤ projectiveVanishingOrder w (6 * p : L)⁻¹ by rw [order_inv12]; omega)))
               lv P {Q ∈ s w | lo y U τ Q.τ ≠ 0} (fun Q => μ Q.τ) (fun Q => ι x ^ k w Q) ν ρ
@@ -242,9 +242,9 @@ theorem weighted_congruence_bound_of_lift (E : Ext) (W : FinitePlaceFacts2) (hL 
                 (Finset.mem_filter.1 h).2).elim fun X a => nonCM_of_compatible c1 a.1⟩)
               (s2.mono (Finset.coe_subset.2 (Finset.insert_subset_insert _ (Finset.filter_subset _ _))))
               (fun Q h => by
-                obtain ⟨-, -, -, k1_2, a, b, c⟩ := hSumEstimate3 Q (Finset.mem_filter.1 h).1
-                exact ⟨⟨(congruence_nonunit_and_div_mem hO a k1_2 hx).1, (congruence_nonunit_and_div_mem hO b k1_2 hx).1, fun v v0 => (congruence_nonunit_and_div_mem hO (c v v0) le_rfl hx).1⟩,
-                  (one_le_I_one _).ge, pow_ne_zero _ ((map_ne_zero ι).2 x0), (congruence_nonunit_and_div_mem hO a k1_2 hx).2, (congruence_nonunit_and_div_mem hO b k1_2 hx).2⟩) rho4
+                obtain ⟨-, -, -, hKPos13, a, b, c⟩ := hLocalSpec Q (Finset.mem_filter.1 h).1
+                exact ⟨⟨(congruence_nonunit_and_div_mem hO a hKPos13 hx).1, (congruence_nonunit_and_div_mem hO b hKPos13 hx).1, fun v v0 => (congruence_nonunit_and_div_mem hO (c v v0) le_rfl hx).1⟩,
+                  (hMuSpec15 _).ge, pow_ne_zero _ ((map_ne_zero ι).2 x0), (congruence_nonunit_and_div_mem hO a hKPos13 hx).2, (congruence_nonunit_and_div_mem hO b hKPos13 hx).2⟩) hRhoBound
             simp only [← pow_mul, Finset.prod_pow_eq_pow_sum] at this
             rw [map_inv₀, map_pow, mul_left_comm, ← div_eq_inv_mul]
             exact mul_mem (pow_mem (neg_mem (natCast_mem O p)) ν) this
@@ -254,17 +254,17 @@ theorem weighted_congruence_bound_of_lift (E : Ext) (W : FinitePlaceFacts2) (hL 
         rw [Nat.cast_sum, Finset.sum_filter, Finset.mul_sum]
         refine Finset.sum_le_sum fun Q _ => ?_
         split_ifs with l
-        · have : (N : ℝ) * lo y U τ Q.τ ≤ 100 * μ Q.τ := by exact_mod_cast three_le_two_pow_I_one Q.τ
+        · have : (N : ℝ) * lo y U τ Q.τ ≤ 100 * μ Q.τ := by exact_mod_cast hMuBound15 Q.τ
           push_cast
           nlinarith [mul_le_mul_of_nonneg_right this (k w Q).cast_nonneg]
         · simp [not_not.1 l]
-      · obtain ⟨u, u0, u1, hLeMul3, hLeU⟩ := exists_local_denominator w j
+      · obtain ⟨u, u0, u1, hULocalBound, hUDenominatorSpec⟩ := exists_local_denominator w j
         obtain ⟨v, v0, v1, v2, v3⟩ := exists_local_denominator w j'
-        have := h2 w _ (mul_ne_zero (pow_ne_zero _ v0) (mul_ne_zero (pow_ne_zero _ u0) hAtZero3)) fun O hO =>
-          badPrime O u v ((hO _).2 u1) ((hO _).2 hLeMul3) ((hO _).2 v1) ((hO _).2 v2)
-        rw [order_mul19 (pow_ne_zero _ v0) (mul_ne_zero (pow_ne_zero _ u0) hAtZero3), order_mul19 (pow_ne_zero _ u0) hAtZero3,
+        have := h2 w _ (mul_ne_zero (pow_ne_zero _ v0) (mul_ne_zero (pow_ne_zero _ u0) hFactorialCastNeZero)) fun O hO =>
+          hValuationSubringBound O u v ((hO _).2 u1) ((hO _).2 hULocalBound) ((hO _).2 v1) ((hO _).2 v2)
+        rw [order_mul19 (pow_ne_zero _ v0) (mul_ne_zero (pow_ne_zero _ u0) hFactorialCastNeZero), order_mul19 (pow_ne_zero _ u0) hFactorialCastNeZero,
           order_pow21, order_pow21, add_comm] at this
-        rw [Finset.sum_eq_zero fun Q h => (g ⟨(hSumEstimate3 Q h).1, (hSumEstimate3 Q h).2.1, (hSumEstimate3 Q h).2.2.1⟩).elim, mul_zero]
+        rw [Finset.sum_eq_zero fun Q h => (g ⟨(hLocalSpec Q h).1, (hLocalSpec Q h).2.1, (hLocalSpec Q h).2.2.1⟩).elim, mul_zero]
         refine this.trans ?_
         have f1 : (projectiveVanishingOrder w (ν.factorial : L) : ℝ) ≤ ν * hEvalSingle w := by exact_mod_cast factorial_order_le ((W L).1 w).1 ν
         have f2 : projectiveVanishingOrder w (6 * p : L) = projectiveVanishingOrder w (2 : L) + projectiveVanishingOrder w (3 : L) + projectiveVanishingOrder w (p : L) := by
@@ -272,33 +272,33 @@ theorem weighted_congruence_bound_of_lift (E : Ext) (W : FinitePlaceFacts2) (hL 
           norm_num
         push_cast
         refine add_le_add le_rfl (add_le_add (le_of_le_of_eq (mul_le_mul_of_nonneg_left v3 (by positivity))
-          (by ring)) (add_le_add (le_of_le_of_eq (mul_le_mul_of_nonneg_left hLeU (by positivity)) (by ring))
+          (by ring)) (add_le_add (le_of_le_of_eq (mul_le_mul_of_nonneg_left hUDenominatorSpec (by positivity)) (by ring))
             (f1.trans (mul_le_mul_of_nonneg_left ?_ ν.cast_nonneg))))
         split_ifs <;> first | linarith | omega
   have D : (0 : ℝ) < finrank ℚ L := by exact_mod_cast finrank_pos
-  have relativeMass : (37 : ℝ) ≤ p := by exact_mod_cast hpLower
+  have hPGe3 : (37 : ℝ) ≤ p := by exact_mod_cast hUCondition
   have l1 : 1 ≤ log p := by
     rw [le_log_iff_exp_le (by positivity)]
     linarith [exp_one_lt_d9]
-  have routing_lower_bound := le_self_pow₀ l1 three_ne_zero
-  have routing_index_count_le_two_pow_T : log (2 : ℕ) ≤ log p := log_le_log (by norm_num) (by push_cast; linarith)
-  have routing_cost_le_q_mul_overflow : log (3 : ℕ) ≤ log p := log_le_log (by norm_num) (by push_cast; linarith)
-  have hFirstProduct := (q j).2
-  have hSecondProduct := (q j').2
-  have hNeTwo := ν.cast_nonneg (α := ℝ)
+  have hLogPLeCube := le_self_pow₀ l1 three_ne_zero
+  have hLogTwoLeLogP : log (2 : ℕ) ≤ log p := log_le_log (by norm_num) (by push_cast; linarith)
+  have hLogThreeLeLogP : log (3 : ℕ) ≤ log p := log_le_log (by norm_num) (by push_cast; linarith)
+  have hJBound := (q j).2
+  have hJPrimeBound := (q j').2
+  have hNuCastNonneg := ν.cast_nonneg (α := ℝ)
   rw [weighted_sum_const_mul, ← Finset.mul_sum, mul_div_assoc] at key
   generalize hT : ht j + ht j' + log p ^ 3 + badReductionHeight p j + badReductionHeight p j' = T
   have a1 : (∑ φ : L →+* ℂ, (log⁺ ‖φ j‖ + log⁺ ‖φ j'‖ + log p ^ 3)) / finrank ℚ L ≤ T := by
     rw [div_le_iff₀' D, Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
       Embeddings.card L ℂ, nsmul_eq_mul, ← hT]
-    nlinarith [mul_nonneg D.le hFirstProduct, mul_nonneg D.le hSecondProduct]
-  have ten_pow_eight_le_T : 0 ≤ T := by linarith
+    nlinarith [mul_nonneg D.le hJBound, mul_nonneg D.le hJPrimeBound]
+  have hTNonneg : 0 ≤ T := by linarith
   have a2 := key.trans (add_le_add (mul_le_mul_of_nonneg_left a1 (by positivity)) (add_le_add
     (mul_le_mul_of_nonneg_left (show ht j' ≤ T by linarith) (by positivity)) (add_le_add
       (mul_le_mul_of_nonneg_left (show ht j ≤ T by linarith) (by positivity))
-      (mul_le_mul_of_nonneg_left (show _ ≤ 3 * T by linarith) hNeTwo))))
-  refine le_of_mul_le_mul_left ?_ hPos13
-  linarith [mul_le_mul_of_nonneg_right one_le_Co ten_pow_eight_le_T, mul_nonneg hPos13.le ten_pow_eight_le_T, mul_nonneg hNeTwo ten_pow_eight_le_T]
+      (mul_le_mul_of_nonneg_left (show _ ≤ 3 * T by linarith) hNuCastNonneg))))
+  refine le_of_mul_le_mul_left ?_ hNPos
+  linarith [mul_le_mul_of_nonneg_right hOrder25 hTNonneg, mul_nonneg hNPos.le hTNonneg, mul_nonneg hNuCastNonneg hTNonneg]
 
 end
 end LargeGaloisImages.B

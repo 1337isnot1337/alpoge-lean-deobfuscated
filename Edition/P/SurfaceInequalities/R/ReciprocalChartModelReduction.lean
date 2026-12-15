@@ -21,7 +21,7 @@ theorem curve_coordinates_integral_over_x (R K : Type) [CommRing R] [Field K] [A
     IsIntegral G.X := by
   haveI := G.openImmersionLeft
   haveI := G.openImmersionRight
-  have hReductionBound : IsReduced G.X := by
+  have hReduced27 : IsReduced G.X := by
     apply +allowSynthFailures isReduced_of_isReduced_stalk
     intro x
     have hx : x ∈ Set.range G.a ∪ Set.range G.b := G.cover ▸ Set.mem_univ x
@@ -145,7 +145,7 @@ theorem exists_alg_hom_equiv_points_in_open {R B k : Type} [CommRing R] [CommRin
       ∀ f, ∃ q : PrimeSpectrum B, q.asIdeal = RingHom.ker f ∧
         (e f).1 (IsLocalRing.closedPoint k) = j q := by
   classical
-  have hSingle4 : Subsingleton (Spec (.of k)) := inferInstanceAs (Subsingleton (PrimeSpectrum k))
+  have hSpecSubsingleton : Subsingleton (Spec (.of k)) := inferInstanceAs (Subsingleton (PrimeSpectrum k))
   have hsub : ∀ p : Spec (.of k) ⟶ X, p (IsLocalRing.closedPoint k) ∈ Set.range j →
       Set.range p ⊆ Set.range j := by
     rintro p hp _ ⟨z, rfl⟩
@@ -203,42 +203,42 @@ theorem encard_nonsmooth_points_eq_multiple_roots (F K : Type) [Field F] [Field 
       ¬(G.t.stalkMap (p (IsLocalRing.closedPoint k))).hom.FormallySmooth}.encard =
       {c : k | aeval c a = 0 ∧ aeval c a.derivative = 0}.encard := by
   classical
-  obtain ⟨δ, hDeltaNonneg, hKey9, -, hkAux2⟩ := h1.exists_dualising_nodal_derivation2
-  obtain ⟨δ', hDeltaPrime4, hShiftSpec7, -, hShiftBound3⟩ := h2.exists_dualising_nodal_derivation2
+  obtain ⟨δ, hDeltaSpec15, hDerivProp, -, hDeltaBound⟩ := h1.exists_dualising_nodal_derivation2
+  obtain ⟨δ', hDeltaSecond, hShiftSpec7, -, hShiftBound3⟩ := h2.exists_dualising_nodal_derivation2
   have := G.openImmersionLeft
   have := G.openImmersionRight
   obtain ⟨e1, he1⟩ := exists_alg_hom_equiv_points_in_open (k := k) G.t G.a G.leftComp
-  obtain ⟨e2, hESq⟩ := exists_alg_hom_equiv_points_in_open (k := k) G.t G.b G.rightComp
-  have hGDivSub : ∀ f : integralClosureAdjoin O x →ₐ[O] k,
+  obtain ⟨e2, he2Spec⟩ := exists_alg_hom_equiv_points_in_open (k := k) G.t G.b G.rightComp
+  have hSmoothIff : ∀ f : integralClosureAdjoin O x →ₐ[O] k,
       (G.t.stalkMap ((e1 f).1 (IsLocalRing.closedPoint k))).hom.FormallySmooth ↔
         ∃ b, f (δ b) ≠ 0 := by
     intro f
     obtain ⟨q, hq, hp⟩ := he1 f
-    rw [hp, stalkMap_formallySmooth_iff G.t G.a G.leftComp q, hS _ _ δ hKey9 hDeltaNonneg q.asIdeal, hq]
+    rw [hp, stalkMap_formallySmooth_iff G.t G.a G.leftComp q, hS _ _ δ hDerivProp hDeltaSpec15 q.asIdeal, hq]
     simp [RingHom.mem_ker]
-  have hRatioLe5 : ∀ f : integralClosureAdjoin O x⁻¹ →ₐ[O] k,
+  have hSmoothInvIff : ∀ f : integralClosureAdjoin O x⁻¹ →ₐ[O] k,
       (G.t.stalkMap ((e2 f).1 (IsLocalRing.closedPoint k))).hom.FormallySmooth ↔
         ∃ b, f (δ' b) ≠ 0 := by
     intro f
-    obtain ⟨q, hq, hp⟩ := hESq f
-    rw [hp, stalkMap_formallySmooth_iff G.t G.b G.rightComp q, hS _ _ δ' hShiftSpec7 hDeltaPrime4 q.asIdeal, hq]
+    obtain ⟨q, hq, hp⟩ := he2Spec f
+    rw [hp, stalkMap_formallySmooth_iff G.t G.b G.rightComp q, hS _ _ δ' hShiftSpec7 hDeltaSecond q.asIdeal, hq]
     simp [RingHom.mem_ker]
   have hFormallySmooth : ∀ f : integralClosureAdjoin O x⁻¹ →ₐ[O] k,
       (G.t.stalkMap ((e2 f).1 (IsLocalRing.closedPoint k))).hom.FormallySmooth := by
     intro f
-    rw [hRatioLe5]
+    rw [hSmoothInvIff]
     by_contra hcon
     push Not at hcon
     obtain ⟨E⟩ := hShiftBound3 k
-    obtain ⟨c, hc1, hcBound3⟩ := E ⟨f, hcon⟩
+    obtain ⟨c, hc1, hcSpec⟩ := E ⟨f, hcon⟩
     obtain ⟨u, v, huv⟩ := hc
     have := congrArg (aeval c) huv
-    simp [hc1, hcBound3] at this
-  obtain ⟨E⟩ := hkAux2 k
+    simp [hc1, hcSpec] at this
+  obtain ⟨E⟩ := hDeltaBound k
   let g : {f : integralClosureAdjoin O x →ₐ[O] k // ∀ b, f (δ b) = 0} →
       {p : Spec (.of k) ⟶ G.X | p ≫ G.t = spec (algebraMap O k) ∧
         ¬(G.t.stalkMap (p (IsLocalRing.closedPoint k))).hom.FormallySmooth} :=
-    fun f => ⟨(e1 f.1).1, (e1 f.1).2.1, by rw [hGDivSub]; push Not; exact f.2⟩
+    fun f => ⟨(e1 f.1).1, (e1 f.1).2.1, by rw [hSmoothIff]; push Not; exact f.2⟩
   have hg : Function.Bijective g := by
     constructor
     · intro f f' h
@@ -255,7 +255,7 @@ theorem encard_nonsmooth_points_eq_multiple_roots (F K : Type) [Field F] [Field 
           have := hFormallySmooth (e2.symm ⟨p, hs, h⟩)
           rwa [Equiv.apply_symm_apply] at this
       refine ⟨⟨e1.symm ⟨p, hs, hmem⟩, ?_⟩, ?_⟩
-      · have := hGDivSub (e1.symm ⟨p, hs, hmem⟩)
+      · have := hSmoothIff (e1.symm ⟨p, hs, hmem⟩)
         rw [Equiv.apply_symm_apply] at this
         intro b
         by_contra hb
@@ -272,12 +272,12 @@ theorem toImportedCharts (F K : Type) [Field F] [Field K] [Algebra F K] (O : Val
   have hy : y ∈ Set.range G.a ∪ Set.range G.b := by rw [G.cover]; trivial
   rcases hy with hy | hy
   · have := G.openImmersionLeft
-    obtain ⟨δ, hDeltaNonneg, hKey9, hDeltaN, -⟩ := h1.exists_dualising_nodal_derivation2
-    obtain ⟨θ, hθ⟩ := hP O (integralClosureAdjoin O x) G.X G.t G.a δ G.leftComp hDeltaNonneg hKey9 hDeltaN
+    obtain ⟨δ, hDeltaSpec15, hDerivProp, hDeltaNonzero, -⟩ := h1.exists_dualising_nodal_derivation2
+    obtain ⟨θ, hθ⟩ := hP O (integralClosureAdjoin O x) G.X G.t G.a δ G.leftComp hDeltaSpec15 hDerivProp hDeltaNonzero
     exact ⟨_, θ, hy, hθ⟩
   · have := G.openImmersionRight
-    obtain ⟨δ, hDeltaNonneg, hKey9, hDeltaN, -⟩ := h2.exists_dualising_nodal_derivation2
-    obtain ⟨θ, hθ⟩ := hP O (integralClosureAdjoin O x⁻¹) G.X G.t G.b δ G.rightComp hDeltaNonneg hKey9 hDeltaN
+    obtain ⟨δ, hDeltaSpec15, hDerivProp, hDeltaNonzero, -⟩ := h2.exists_dualising_nodal_derivation2
+    obtain ⟨θ, hθ⟩ := hP O (integralClosureAdjoin O x⁻¹) G.X G.t G.b δ G.rightComp hDeltaSpec15 hDerivProp hDeltaNonzero
     exact ⟨_, θ, hy, hθ⟩
 
 theorem reciprocal_chart_model_reduction : ReciprocalChartModelReduction := by
@@ -290,10 +290,10 @@ theorem reciprocal_chart_model_reduction : ReciprocalChartModelReduction := by
   obtain ⟨C, e, he, ⟨eK⟩, -⟩ := hB.hGroupInput F K x G' hK hx
   have hI := reciprocal_chart_model_reduction2.curve_coordinates_integral_over_x O K x G
   refine ⟨C, G.X, hI, G.t, e.hom ≫ i, ⟨eK⟩, fun ν => ?_⟩
-  have hProp : IsProper G.t := (hB.hGlobalInput4 O K x G hx0).1 (by
+  have hProper : IsProper G.t := (hB.hGlobalInput4 O K x G hx0).1 (by
     rintro ψ (rfl | rfl)
     exacts [h1.fin, h2.fin])
-  have hReductionBound : GeometricallyReduced G.t := reciprocal_chart_model_reduction2.geometricallyReduced_of_charts O K x G (by
+  have hReduced27 : GeometricallyReduced G.t := reciprocal_chart_model_reduction2.geometricallyReduced_of_charts O K x G (by
     rintro ψ (rfl | rfl) k _ _
     exacts [h1.red k, h2.red k])
   have hpb : IsPullback (e.hom ≫ i) C.hom G.t (Spec.map (CommRingCat.ofHom O.subtype)) := by
@@ -305,7 +305,7 @@ theorem reciprocal_chart_model_reduction : ReciprocalChartModelReduction := by
     have := H k (spec (algebraMap O k))
     rwa [reciprocal_chart_model_reduction2.encard_nonsmooth_points_eq_multiple_roots F K O x a a' hS h1 h2 hc G k] at this
   · intro H
-    refine ⟨hProp, hReductionBound, hpb, hch, fun k _ s => ?_⟩
+    refine ⟨hProper, hReduced27, hpb, hch, fun k _ s => ?_⟩
     obtain ⟨φ, rfl⟩ := Spec.map_surjective s
     let := φ.hom.toAlgebra
     have := reciprocal_chart_model_reduction2.encard_nonsmooth_points_eq_multiple_roots F K O x a a' hS h1 h2 hc G k

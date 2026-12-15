@@ -62,12 +62,12 @@ theorem scaled_error_le_abs_linear_bound (m d : ℕ) (C C' L : ℝ) (hL : 0 ≤ 
     _ = (m * |C| + |C'|) * (1 + L) := by ring
 
 theorem height_steps_of_count_and_forms : HeightConsequencesFromSpecialization := by
-  intro count forms2
+  intro count hCount
   refine ⟨fun 𝒟 frames P m k N f hf ε hε => ?_, fun frames P m k N f hf d ε hε => ?_⟩
   · by_cases hNonzero41 : f = 0
     · subst hNonzero41
       exact ⟨zeroSpecializationModel P N, fun d _ => ⟨0, zero_specialization_height_bound count P m k N d hε.le fun L _ => by simp⟩⟩
-    · obtain ⟨U, hU⟩ := forms2 𝒟 _ frames P m k N f hf hNonzero41 ε hε
+    · obtain ⟨U, hU⟩ := hCount 𝒟 _ frames P m k N f hf hNonzero41 ε hε
       refine ⟨U, fun d hd => ?_⟩
       obtain ⟨C, C', h⟩ := hU d hd
       exact ⟨m * |C| + |C'|, specialization_height_bound_mono_error h fun L hL => scaled_error_le_abs_linear_bound m d C C' L hL⟩
@@ -76,7 +76,7 @@ theorem height_steps_of_count_and_forms : HeightConsequencesFromSpecialization :
       refine ⟨zeroSpecializationModel P N, 0, zero_specialization_height_bound count P m k N d hε.le fun L hL => ?_⟩
       show 0 ≤ (m : ℝ) * (L / d) + 0
       exact add_nonneg (mul_nonneg (Nat.cast_nonneg m) (div_nonneg hL (Nat.cast_nonneg d))) le_rfl
-    · obtain ⟨U, hU⟩ := forms2 {d} _ (frames d) P m k N f hf hNonzero41 ε hε
+    · obtain ⟨U, hU⟩ := hCount {d} _ (frames d) P m k N f hf hNonzero41 ε hε
       obtain ⟨C, C', h⟩ := hU d (Set.mem_singleton d)
       refine ⟨U, m * (C / d) + C', specialization_height_bound_mono_error h fun L _ => le_of_eq ?_⟩
       show (m : ℝ) * ((L + C) / d) + C' = m * (L / d) + (m * (C / d) + C')

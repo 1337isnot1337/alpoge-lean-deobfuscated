@@ -9,12 +9,12 @@ import P.Curves.M.MarkedNodalFamiliesAndHeightInputs
 
 noncomputable section
 namespace ArithmeticCore.SmoothCurveData.MainAssembly
-open Polynomial IntermediateField NumberField Height MilnorWood2 Module ProjectiveLineIndex
+open Polynomial IntermediateField NumberField Height MilnorWood2 Module Evaluation8
 
 variable (b : WeightedCopyFamily.BaseIngredients) {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E] [Algebra F E] {n : ℕ}
 include b
 
-theorem ProjectiveLineIndex.exists_split_generator {P : Pair F} (σ : P.Split2 E n) {u : P.C.field} {f : F[X]} (h : P.IsPolynomial2 u f) :
+theorem Evaluation8.exists_split_generator {P : Pair F} (σ : P.Split2 E n) {u : P.C.field} {f : F[X]} (h : P.IsPolynomial2 u f) :
     ∃ (U : σ.C.field) (α : Fin n → E), f.map (algebraMap F E) = ∏ j, (.X - C (α j)) ∧ Function.Injective α ∧ E⟮U⟯ = ⊤ ∧
       U ∉ localRing2 σ.x.centre2 ∧ ∀ j, VanishesAt2 (σ.y j).centre2 (U - algebraMap E _ (α j)) := by
   obtain ⟨e, he, hWitness, hp, inj, ht⟩ := exists_point_valuation_equiv b σ.C
@@ -27,27 +27,27 @@ theorem ProjectiveLineIndex.exists_split_generator {P : Pair F} (σ : P.Split2 E
     exact (mem_adjoin_simple_iff E _).2 ⟨_, _, by rw [map_div₀, ev, ev]⟩))
   have hx : i u ∉ localRing2 σ.x.centre2 := fun c => h.2.1 (σ.point ▸ (hr _ _).1.1 c)
   have m := h.2.2.1.map (algebraMap F E)
-  have ignoreExtra (j) : (e (σ.y j).centre2).1.valuation (aeval (i u) (f.map (algebraMap F E))) < 1 := ev f ▸ (hWitness _ _).1
+  have hValLtOne (j) : (e (σ.y j).centre2).1.valuation (aeval (i u) (f.map (algebraMap F E))) < 1 := ev f ▸ (hWitness _ _).1
     ((hr _ _).2.2 ((h.2.2.2 f).1 dvd_rfl _ (σ.divisor.ge ⟨j, rfl⟩)))
-  have mu (j) := mem_of_monic_valuation_lt_one (e _).2 m (ignoreExtra j)
+  have mu (j) := mem_of_monic_valuation_lt_one (e _).2 m (hValLtOne j)
   choose α hα using fun j => (hp (σ.y j)).2 _ (mu j)
   have hα' (j) : (e (σ.y j).centre2).1.valuation (aeval (i u) (.X - C (α j) : E[X])) < 1 := by simpa using hα j
   have le (j l) (c : α j = α l) := val_le_exp_neg_one_of_lt_one hg (e _).2 (mu j) (e _).2 (mu l) (irreducible_X_sub_C _) (hα' j) (c ▸ hα' l)
-  have alphaEmb : Function.Injective α := fun j l c =>
+  have hAlphaInj : Function.Injective α := fun j l c =>
     σ.injective (inj (e.injective (Subtype.ext (le_antisymm (le j l c) (le l j c.symm)))))
   refine ⟨i u, α, eq_of_monic_of_associated m (monic_prod_of_monic _ _ fun j _ => monic_X_sub_C _)
-    (associated_of_dvd_dvd ?_ (Fintype.prod_dvd_of_coprime (pairwise_coprime_X_sub_C alphaEmb) fun j =>
-      dvd_iff_isRoot.2 (eval_eq_zero_of_valuation_lt_one (e _).2 (hα j) (ignoreExtra j)))), alphaEmb, hg, hx, fun j => (hWitness _ _).2 (hα j)⟩
+    (associated_of_dvd_dvd ?_ (Fintype.prod_dvd_of_coprime (pairwise_coprime_X_sub_C hAlphaInj) fun j =>
+      dvd_iff_isRoot.2 (eval_eq_zero_of_valuation_lt_one (e _).2 (hα j) (hValLtOne j)))), hAlphaInj, hg, hx, fun j => (hWitness _ _).2 (hα j)⟩
   obtain ⟨N, hN⟩ := dvd_pow_of_irreducible_dvd (p := ∏ j, (.X - C (α j))) m.ne_zero fun r hr' ⟨s, hs⟩ => by
-    obtain ⟨W, hW, hWMeasurable, l⟩ := exists_refinement4 (ht _ _ hx) hr'.not_isUnit
+    obtain ⟨W, hW, hWSpec, l⟩ := exists_refinement4 (ht _ _ hx) hr'.not_isUnit
     obtain ⟨z, hz⟩ := e.surjective ⟨W, hW⟩
     obtain rfl : (e z).1 = W := congrArg _ hz
     obtain ⟨j, rfl⟩ := σ.divisor.le (mem_delta_of_vanishes_polynomial b h ((hr z _).2.1 ((hWitness _ _).2 (by
-      rw [ev, hs, mul_comm, map_mul]; exact valuation_mul_lt_one8 (aeval_mem hW hWMeasurable s) l))))
-    exact (irreducible_dvd_of_aeval_val_lt_one hW hWMeasurable hr' l (hα' j)).trans (Finset.dvd_prod_of_mem _ (Finset.mem_univ j))
+      rw [ev, hs, mul_comm, map_mul]; exact valuation_mul_lt_one8 (aeval_mem hW hWSpec s) l))))
+    exact (irreducible_dvd_of_aeval_val_lt_one hW hWSpec hr' l (hα' j)).trans (Finset.dvd_prod_of_mem _ (Finset.mem_univ j))
   exact (((b.genus_zero_monic_model F).1 P).2 u f h).1.map.squarefree.isRadical N _ hN
 
-theorem ProjectiveLineIndex.line_model_of_diff_height_le {C : SmoothCurveData E} {x : C.RationalPoint2} {y : Fin n → C.RationalPoint2} {U : C.field} {α : Fin n → E}
+theorem Evaluation8.line_model_of_diff_height_le {C : SmoothCurveData E} {x : C.RationalPoint2} {y : Fin n → C.RationalPoint2} {U : C.field} {α : Fin n → E}
     {i j : Fin n} {H : ℝ} (hα : α j ≠ α i) (hU : E⟮U⟯ = ⊤) (hx : U ∉ localRing2 x.centre2)
     (hy : ∀ l, VanishesAt2 (y l).centre2 (U - algebraMap E _ (α l))) (hH : diffHeight2 α ≤ H) :
     BoundedMarkedPlaneModel (insert x (Set.range y)) 1 H := by

@@ -27,7 +27,7 @@ namespace SchemeGeometry
 
 structure SequencePullbackData {X' X : Scheme.{u}} (g : X' ⟶ X)
     (t : BlowupSequence2 X') (s : BlowupSequence2 X) where
-  comp : ∀ i : ℕ, i ≤ t.length → (t.modelOver i ⟶ s.modelOver i)
+  comp : ∀ i : ℕ, i ≤ t.length → (t.obj2 i ⟶ s.obj2 i)
   comp_zero : comp 0 (Nat.zero_le _) ≫ s.isoZero.hom = t.isoZero.hom ≫ g
   pullback : ∀ i : ℕ, ∀ hi : i < t.length,
     IsPullback (comp (i + 1) hi) (t.stepMap2 i) (s.stepMap2 i) (comp i hi.le)

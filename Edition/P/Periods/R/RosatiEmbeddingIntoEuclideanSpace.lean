@@ -84,11 +84,11 @@ theorem IsPrincipalPolarization.exists_adjoint_embedding2 (h : IsPrincipalPolari
   let φ : endomorphismRing j →+* Matrix κ κ ℝ :=
     (MulSemiringAction.toRingHom _ _ (ConjAct.toConjAct U)).comp (c.comp (endomorphismRing j).subtype)
   have hφ : ∀ a, φ a = U * c a * (U⁻¹ :) := fun _ => rfl
-  have hStepError : ∀ a, (φ a).trace = (a : Matrix κ κ ℤ).trace := fun a => by
+  have hTrace : ∀ a, (φ a).trace = (a : Matrix κ κ ℤ).trace := fun a => by
     rw [hφ, trace_mul_cycle, Units.inv_mul, Matrix.one_mul]
     simp [c, trace]
   refine (exists_traceEmbedding_of_injective φ (fun a b hab => ?_) (fun a => ⟨_, hadj a⟩) (fun a => ?_)
-    fun a => ⟨_, hStepError a⟩).imp fun F ⟨hF, hn⟩ => ⟨fun a => by rw [hF], fun a => by rw [hn, hStepError]; rfl⟩
+    fun a => ⟨_, hTrace a⟩).imp fun F ⟨hF, hn⟩ => ⟨fun a => by rw [hF], fun a => by rw [hn, hTrace]; rfl⟩
   · rw [hφ, hφ, Units.mul_left_inj, Units.mul_right_inj] at hab
     exact Subtype.ext (map_injective Int.cast_injective hab)
   · refine ((isUnit_transpose _).2 U.isUnit).mul_left_cancel ?_

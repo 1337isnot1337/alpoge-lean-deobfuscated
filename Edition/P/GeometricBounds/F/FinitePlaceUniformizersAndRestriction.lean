@@ -22,29 +22,29 @@ theorem uniformizer_and_restriction_facts : UniformizerAndRestrictionFacts := by
   intro E _ _ v
   set Q := v.maximalIdeal
   have hN : 1 < (Ideal.absNorm Q.asIdeal : ℝ) := mod_cast HeightOneSpectrum.one_lt_absNorm Q
-  have hWitness : ∀ x, v x =
+  have hvEq : ∀ x, v x =
       (WithZeroMulInt.toNNReal (HeightOneSpectrum.absNorm_ne_zero Q) (Q.valuation E x) : ℝ) := by
     intro x
     rw [← FinitePlace.norm_embedding_eq v x, FinitePlace.norm_embedding']
   constructor
   · obtain ⟨ϖ, hϖ⟩ := Q.valuation_exists_uniformizer E
-    have hVarpiPos : ϖ ≠ 0 := by
+    have hPiNeZero : ϖ ≠ 0 := by
       rintro rfl
       rw [map_zero] at hϖ
       exact WithZero.exp_ne_zero hϖ.symm
-    have hValPiNe : v ϖ = (Ideal.absNorm Q.asIdeal : ℝ)⁻¹ := by
-      rw [hWitness, hϖ, WithZeroMulInt.toNNReal_neg_apply _ WithZero.exp_ne_zero]
+    have hvPi : v ϖ = (Ideal.absNorm Q.asIdeal : ℝ)⁻¹ := by
+      rw [hvEq, hϖ, WithZeroMulInt.toNNReal_neg_apply _ WithZero.exp_ne_zero]
       rw [show (WithZero.unzero (WithZero.exp_ne_zero (a := (-1 : ℤ)))).toAdd = -1 from rfl]
       simp
-    refine ⟨ϖ, hVarpiPos, ?_, ?_, ?_⟩
-    · rw [hValPiNe]
+    refine ⟨ϖ, hPiNeZero, ?_, ?_, ?_⟩
+    · rw [hvPi]
       exact inv_lt_one_of_one_lt₀ hN
-    · rw [hValPiNe, Real.log_inv]
+    · rw [hvPi, Real.log_inv]
       rfl
     · intro x hx
       have hmono := WithZeroMulInt.toNNReal_strictMono (HeightOneSpectrum.one_lt_absNorm_nnreal Q)
-      rw [hWitness] at hx
-      rw [hWitness, hWitness, hϖ]
+      rw [hvEq] at hx
+      rw [hvEq, hvEq, hϖ]
       have hx' : Q.valuation E x < 1 := by
         rw [← hmono.lt_iff_lt, map_one]
         exact_mod_cast hx

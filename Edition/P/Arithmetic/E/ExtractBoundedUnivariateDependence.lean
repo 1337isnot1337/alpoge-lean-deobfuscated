@@ -88,24 +88,24 @@ theorem exists_bounded_dependent_coordinate : algebraicOfExceptional := by
     exact absurd (by rw [eq_C_of_isEmpty H, h0, map_zero]) hH
   set e := optionEraseEquiv T hi
   set ν := optionEquivLeft ℤ _ (rename e.symm H)
-  have hNu2 : UnivariateCoefficientBound g ν := univariate_bound_option_equiv_left3 (bounded_rename_of_injective28 e.symm.injective hb)
+  have hgNu : UnivariateCoefficientBound g ν := univariate_bound_option_equiv_left3 (bounded_rename_of_injective28 e.symm.injective hb)
   have hν : evalNested (fun l : T.erase i => t l) (t i) ν = 0 := by
     rw [option_univariate_eval_eq_aeval, aeval_rename, ← h0]
     congr 2
     funext l
     by_cases h : l.1 = i <;> simp [e, optionEraseEquiv, h]
   by_cases hk : ∃ k, aeval (fun l : T.erase i => t l) (ν.coeff k) ≠ 0
-  · exact ⟨i, hi, ν, hNu2, hk, hν⟩
+  · exact ⟨i, hi, ν, hgNu, hk, hν⟩
   push Not at hk
-  obtain ⟨k, hkReal⟩ : ∃ k, ν.coeff k ≠ 0 := by
+  obtain ⟨k, hCoeffNe⟩ : ∃ k, ν.coeff k ≠ 0 := by
     by_contra! h
-    have hSignBound : ν = 0 := Polynomial.ext fun k => by rw [h, Polynomial.coeff_zero]
+    have hNuZero : ν = 0 := Polynomial.ext fun k => by rw [h, Polynomial.coeff_zero]
     exact hH (rename_injective _ e.symm.injective
-      ((optionEquivLeft ℤ _).injective (hSignBound.trans (map_zero _).symm) |>.trans (map_zero _).symm))
-  obtain ⟨j, hj, hRoot5⟩ := ih _ (Finset.erase_ssubset hi) ⟨ν.coeff k, hkReal, hNu2.2 k, hk k⟩
+      ((optionEquivLeft ℤ _).injective (hNuZero.trans (map_zero _).symm) |>.trans (map_zero _).symm))
+  obtain ⟨j, hj, hjSpec⟩ := ih _ (Finset.erase_ssubset hi) ⟨ν.coeff k, hCoeffNe, hgNu.2 k, hk k⟩
   refine ⟨j, Finset.mem_of_mem_erase hj, isAlgebraicBounded.of_comp_injective
     (f := fun l : (T.erase i).erase j => (⟨l, Finset.mem_erase.2 ⟨Finset.ne_of_mem_erase l.2,
       Finset.mem_of_mem_erase (Finset.mem_of_mem_erase l.2)⟩⟩ : T.erase j))
-    (fun a b h => Subtype.ext (congrArg Subtype.val h :)) hRoot5⟩
+    (fun a b h => Subtype.ext (congrArg Subtype.val h :)) hjSpec⟩
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.Vojta

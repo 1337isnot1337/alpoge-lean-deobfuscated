@@ -40,31 +40,31 @@ theorem ModularExpansionData.coeff_sum_neg_matrix_eq {p : ℕ} [Fact p.Prime] {t
     {ψ : Matrix (Fin 2) (Fin 2) (ZMod p)} (hψ : ψ.det = t) (a a' : ℕ) :
     ∑ i, ∑ i', m (-ψ) i i' * β i a * β i' a' = ∑ i, ∑ i', m ψ i i' * β i a * β i' a' := by
   have hp : 0 < p := (Fact.out : p.Prime).pos
-  have hDetAux4 : (-ψ).det = t := by
+  have hNegDet : (-ψ).det = t := by
     rw [Matrix.det_neg, Fintype.card_fin, hψ]
     ring
-  have hRadius : ∀ τ₁ τ₂, R (-ψ) τ₁ τ₂ = R ψ τ₁ τ₂ := by
+  have hRNeg : ∀ τ₁ τ₂, R (-ψ) τ₁ τ₂ = R ψ τ₁ τ₂ := by
     intro τ₁ τ₂
-    have h := (hR.center_equivariant ψ 1 (-1) τ₁ τ₂ hψ).1
+    have h := (hR.transport7 ψ 1 (-1) τ₁ τ₂ hψ).1
     simpa [Matrix.map_neg, Matrix.map_one, Int.cast_zero, Int.cast_one] using h
   set c : Fin r → Fin r → ℂ := fun i i' => (m (-ψ) i i' : ℂ) - m ψ i i' with hc
-  have hFun : ∀ τ₁ τ₂, ∑ i, ∑ i', c i i' * b i τ₁ * b i' τ₂ = 0 := by
+  have hSumZero : ∀ τ₁ τ₂, ∑ i, ∑ i', c i i' * b i τ₁ * b i' τ₂ = 0 := by
     intro τ₁ τ₂
-    have h1 := hR.tensor (-ψ) τ₁ τ₂ hDetAux4
+    have h1 := hR.tensor (-ψ) τ₁ τ₂ hNegDet
     have h2 := hR.tensor ψ τ₁ τ₂ hψ
-    rw [hRadius] at h1
+    rw [hRNeg] at h1
     simp only [hc, sub_mul, Finset.sum_sub_distrib, ← h1, ← h2, sub_self]
-  have hExp : ∀ i (τ : ℍ), HasSum (fun k => (β i k : ℂ) * Function.Periodic.qParam p τ ^ k)
+  have hQExpansion : ∀ i (τ : ℍ), HasSum (fun k => (β i k : ℂ) * Function.Periodic.qParam p τ ^ k)
       (Function.Periodic.qParam p τ ^ A * b i τ) := fun i => (hR.expansion i).2
-  have hStep17 : ∀ τ₂, ∑ i, (∑ i', c i i' * b i' τ₂) * (β i a : ℂ) = 0 := fun τ₂ =>
-    qexp_linear_relation_coeff_zero hp hExp (fun τ₁ => by
-      rw [← hFun τ₁ τ₂]
+  have hCoeffSum : ∀ τ₂, ∑ i, (∑ i', c i i' * b i' τ₂) * (β i a : ℂ) = 0 := fun τ₂ =>
+    qexp_linear_relation_coeff_zero hp hQExpansion (fun τ₁ => by
+      rw [← hSumZero τ₁ τ₂]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [Finset.sum_mul]
       exact Finset.sum_congr rfl fun i' _ => by ring) a
   have h2 : ∑ i', (∑ i, c i i' * (β i a : ℂ)) * (β i' a' : ℂ) = 0 :=
-    qexp_linear_relation_coeff_zero hp hExp (fun τ₂ => by
-      rw [← hStep17 τ₂]
+    qexp_linear_relation_coeff_zero hp hQExpansion (fun τ₂ => by
+      rw [← hCoeffSum τ₂]
       simp only [Finset.sum_mul]
       rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun i' _ => by ring) a'

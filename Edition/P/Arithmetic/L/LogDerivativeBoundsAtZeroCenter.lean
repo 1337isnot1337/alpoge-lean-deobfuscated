@@ -11,15 +11,14 @@ namespace ArithmeticCore.PadicCubicGrowth
 open ArithmeticCore.ValuationComplexes Classical
 namespace RadiusTransitions
 
-section FiltrationGeometry3
+section PadicExtensions
 variable {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
   {l : PadicAlgCl p → PadicAlgCl p} {D : Derivation (PadicAlgCl p) F F} {A : SquareStepRayCover l D} {j : A.I}
   {a ρ : PadicAlgCl p} {o : Bool} {w : Valuation F Γ}
 local notation "K" => PadicAlgCl p
 local notation "ι" => algebraMap (PadicAlgCl p) F
 
-theorem AdmissibleRadiusDirection.exists_nearby_admissible_radius {c : K} (h : AdmissibleRadiusDirection c a ρ o)
-    {x y : ℝ} (hx : x < ‖ρ‖) (hy : ‖ρ‖ < y) : ∃ r > 0, x ≤ r ∧ r ≤ y ∧
+theorem AdmissibleRadiusDirection.exists_nearby_admissible_radius {c : K} (h : AdmissibleRadiusDirection c a ρ o) {x y : ℝ} (hx : x < ‖ρ‖) (hy : ‖ρ‖ < y) : ∃ r > 0, x ≤ r ∧ r ≤ y ∧
     (if o then ‖ρ‖ < r else r < ‖ρ‖) ∧ ∀ τ : K, min r ‖ρ‖ < ‖τ‖ → ‖τ‖ < max r ‖ρ‖ → AdmissibleRadius c a τ ∧
       if o then ‖ρ‖ < ‖τ‖ ∧ ‖τ‖ < y else x < ‖τ‖ ∧ ‖τ‖ < ‖ρ‖ := by
   have p0 : 0 < ‖ρ‖ := norm_pos_iff.2 h.2.1
@@ -48,36 +47,32 @@ theorem AdmissibleRadiusDirection.exists_nearby_admissible_radius {c : K} (h : A
     exact ⟨h.admissible_of_larger_radius t t'.2, t, t'.1⟩
 
 variable (A j) in
-theorem rat_restricts_of_zero_center (hc : A.c j ≠ 0) (h : AdmissibleRadius (A.c j) 0 ρ) (S :
-    DirectionalValuationSystem p K F D) (d : S.Dir)
-    (h0 : S.projectedUnitValuation = (A.H j).v 0 ρ) (hw : IsDirectionalGermValuation A j 0 ρ o (S.w d)) :
-        IsLogDerivativeCompatible S d := by
-  obtain ⟨hKappa, hKappaPos, hst⟩ := A.one4 j
+theorem rat_restricts_of_zero_center (hc : A.c j ≠ 0) (h : AdmissibleRadius (A.c j) 0 ρ) (S : DirectionalValuationSystem p K F D) (d : S.Dir)
+    (h0 : S.projectedUnitValuation = (A.H j).v 0 ρ) (hw : IsDirectionalGermValuation A j 0 ρ o (S.w d)) : IsLogDerivativeCompatible S d := by
+  obtain ⟨kappaJ, hKappaJPos, hst⟩ := A.one4 j
   simp only [if_neg hc] at hst
   have p0 : 0 < ‖ρ‖ := norm_pos_iff.2 h.2.1
   have hd : AdmissibleRadiusDirection (A.c j) 0 ρ o := ⟨h.1, h.2.1, by
     split_ifs
     exacts [⟨h.2.2.1, h.2.2.2.le⟩, ⟨h.2.2.1.le, h.2.2.2⟩]⟩
   have hconst : ∀ t : K, t ≠ 0 → size2 (S.w d (ι t)) = Real.log ‖t‖ := fun t _ => by rw [S.size, h0, (A.H j).norm]
-  have hbound : ∀ g : F, g ≠ 0 → ∀ τ : K, ‖((secondaryOrder (S.w d g) : ℤ) : K)‖ ≠ ‖τ‖ → D g / g - ι (hKappa * τ) ≠ 0 ∧
-      Real.log (‖hKappa‖ * max ‖((secondaryOrder (S.w d g) : ℤ) : K)‖ ‖τ‖) ≤ size2 (S.w d (D g / g - ι (hKappa * τ))) := by
+  have hbound : ∀ g : F, g ≠ 0 → ∀ τ : K, ‖((secondaryOrder (S.w d g) : ℤ) : K)‖ ≠ ‖τ‖ → D g / g - ι (kappaJ * τ) ≠ 0 ∧
+      Real.log (‖kappaJ‖ * max ‖((secondaryOrder (S.w d g) : ℤ) : K)‖ ‖τ‖) ≤ size2 (S.w d (D g / g - ι (kappaJ * τ))) := by
     intro g hg τ hτ
     obtain ⟨P, Q, hs, -⟩ := (A.H j).split g hg
-    obtain ⟨n1, hFirstBound4⟩ := rat_restricts_of_param_ne_zero.aeval_ne_zero_of_ratio_approx _ _ g P Q (hs 0 ρ h)
-    obtain ⟨ε, e, -, k1_2, k2, a1, a2⟩ := rat_restricts_of_param_ne_zero.exists_dominant_indices_both_sides P (fun e =>
-        n1 (by simp [e])) _ p0
-    obtain ⟨ε', e', -, k1', hSizeLower2, b1, b2⟩ := rat_restricts_of_param_ne_zero.exists_dominant_indices_both_sides Q
-        (fun e => hFirstBound4 (by simp [e])) _ p0
+    obtain ⟨n1, hN1Spec⟩ := rat_restricts_of_param_ne_zero.aeval_ne_zero_of_ratio_approx _ _ g P Q (hs 0 ρ h)
+    obtain ⟨ε, e, -, kOne, hKOne, a1, a2⟩ := rat_restricts_of_param_ne_zero.exists_dominant_indices_both_sides P (fun e => n1 (by simp [e])) _ p0
+    obtain ⟨ε', e', -, k1', hKOneAlt, hBoundOneAlt, hBoundTwoAlt⟩ := rat_restricts_of_param_ne_zero.exists_dominant_indices_both_sides Q (fun e => hN1Spec (by simp [e])) _ p0
     have m0 := lt_min e e'
     obtain ⟨k, k', dom⟩ : ∃ k k', ∀ t : ℝ, (if o then ‖ρ‖ < t ∧ t < ‖ρ‖ + min ε ε' else ‖ρ‖ - min ε ε' < t ∧ t < ‖ρ‖) →
         rat_restricts_of_param_ne_zero.IsStrictlyDominant P t k ∧ rat_restricts_of_param_ne_zero.IsStrictlyDominant Q t k' := by
       have l1 := min_le_left ε ε'
-      have routing_lower_bound := min_le_right ε ε'
+      have hMinLe := min_le_right ε ε'
       cases o
-      · exact ⟨k2, hSizeLower2, fun t ⟨t1, t2⟩ => ⟨a2 t (by linarith) t2, b2 t (by linarith) t2⟩⟩
-      · exact ⟨k1_2, k1', fun t ⟨t1, t2⟩ => ⟨a1 t t1 (by linarith), b1 t t1 (by linarith)⟩⟩
-    obtain ⟨r, hrZeroCond, -, -, r1, r2⟩ := hd.exists_nearby_admissible_radius (sub_lt_self _ m0) (lt_add_of_pos_right _ m0)
-    have e1 := (hw.dim_and_order_of_affine_log_norm h.2.1 hg (n := (k : ℤ) - k') hrZeroCond r1 fun σ t1 t2 => ⟨(r2 σ t1 t2).1,
+      · exact ⟨hKOne, hKOneAlt, fun t ⟨t1, t2⟩ => ⟨a2 t (by linarith) t2, hBoundTwoAlt t (by linarith) t2⟩⟩
+      · exact ⟨kOne, k1', fun t ⟨t1, t2⟩ => ⟨a1 t t1 (by linarith), hBoundOneAlt t t1 (by linarith)⟩⟩
+    obtain ⟨r, hRPos, -, -, r1, r2⟩ := hd.exists_nearby_admissible_radius (sub_lt_self _ m0) (lt_add_of_pos_right _ m0)
+    have e1 := (hw.dim_and_order_of_affine_log_norm h.2.1 hg (n := (k : ℤ) - k') hRPos r1 fun σ t1 t2 => ⟨(r2 σ t1 t2).1,
       (rat_restricts_of_param_ne_zero.ray_dim_of_ratio_approx (A.H j).toHypotheses2 σ (r2 σ t1 t2).1 g P Q (hs 0 σ (r2 σ t1 t2).1) k k'
         (dom _ (r2 σ t1 t2).2).1 (dom _ (r2 σ t1 t2).2).2).trans (by push_cast; rfl)⟩).2
     have hn : ‖((secondaryOrder (S.w d g) : ℤ) : K)‖ = ‖(((k : ℤ) - k' : ℤ) : K)‖ := by
@@ -85,50 +80,48 @@ theorem rat_restricts_of_zero_center (hc : A.c j ≠ 0) (h : AdmissibleRadius (A
       split_ifs
       exacts [by rw [Int.cast_neg, norm_neg], rfl]
     rw [hn] at hτ ⊢
-    have ev : EventuallyAlongRadius (A.c j) 0 ρ o fun σ => D g / g - ι (hKappa * τ) ≠ 0 ∧
-        Real.log (‖hKappa‖ * max ‖(((k : ℤ) - k' : ℤ) : K)‖ ‖τ‖) ≤ size2 ((A.H j).v 0 σ (D g / g - ι (hKappa * τ))) := by
+    have ev : EventuallyAlongRadius (A.c j) 0 ρ o fun σ => D g / g - ι (kappaJ * τ) ≠ 0 ∧
+        Real.log (‖kappaJ‖ * max ‖(((k : ℤ) - k' : ℤ) : K)‖ ‖τ‖) ≤ size2 ((A.H j).v 0 σ (D g / g - ι (kappaJ * τ))) := by
       refine ⟨|Real.log r - Real.log ‖ρ‖|, abs_pos.2 (sub_ne_zero.2 fun e => ?_), fun σ s t1 t2 => ?_⟩
-      · rw [Real.log_injOn_pos hrZeroCond p0 e] at r1
+      · rw [Real.log_injOn_pos hRPos p0 e] at r1
         simp at r1
       have s0 : 0 < ‖σ‖ := norm_pos_iff.2 s.2.1
       have : min r ‖ρ‖ < ‖σ‖ ∧ ‖σ‖ < max r ‖ρ‖ := by
         cases o
-        · rw [abs_of_neg (sub_neg.2 (Real.log_lt_log hrZeroCond r1)), abs_lt] at t2
-          exact ⟨min_lt_of_left_lt ((Real.log_lt_log_iff hrZeroCond s0).1 (by linarith [t2.1])), lt_max_of_lt_right t1⟩
+        · rw [abs_of_neg (sub_neg.2 (Real.log_lt_log hRPos r1)), abs_lt] at t2
+          exact ⟨min_lt_of_left_lt ((Real.log_lt_log_iff hRPos s0).1 (by linarith [t2.1])), lt_max_of_lt_right t1⟩
         · rw [abs_of_pos (sub_pos.2 (Real.log_lt_log p0 r1)), abs_lt] at t2
-          exact ⟨min_lt_of_right_lt t1, lt_max_of_lt_left ((Real.log_lt_log_iff s0 hrZeroCond).1 (by linarith [t2.2]))⟩
-      have complexDimension2 := dom _ (r2 σ this.1 this.2).2
-      exact rat_restricts_of_param_ne_zero.log_deriv_dim_lower_of_norm_ne (A.H j).toHypotheses2 hKappa hKappaPos
-          hst σ s g hg P Q (hs 0 σ s) k k' complexDimension2.1 complexDimension2.2 τ hτ
+          exact ⟨min_lt_of_right_lt t1, lt_max_of_lt_left ((Real.log_lt_log_iff s0 hRPos).1 (by linarith [t2.2]))⟩
+      have hDom := dom _ (r2 σ this.1 this.2).2
+      exact rat_restricts_of_param_ne_zero.log_deriv_dim_lower_of_norm_ne (A.H j).toHypotheses2 kappaJ hKappaJPos hst σ s g hg P Q (hs 0 σ s) k k' hDom.1 hDom.2 τ hτ
     obtain ⟨-, -, -, x0, -⟩ := ev.exists_admissible_of_eventually_within h
     refine ⟨x0, not_lt.1 fun hlt => ?_⟩
-    generalize D g / g - ι (hKappa * τ) = x at *
-    generalize Real.log (‖hKappa‖ * max ‖(((k : ℤ) - k' : ℤ) : K)‖ ‖τ‖) = L at *
-    have scaleChain : EventuallyAlongRadius (A.c j) 0 ρ o fun σ =>
+    generalize D g / g - ι (kappaJ * τ) = x at *
+    generalize Real.log (‖kappaJ‖ * max ‖(((k : ℤ) - k' : ℤ) : K)‖ ‖τ‖) = L at *
+    have hNbhd : EventuallyAlongRadius (A.c j) 0 ρ o fun σ =>
         |Real.log ‖σ‖ - Real.log ‖ρ‖| < (L - size2 (S.w d x)) / (|(secondaryOrder (S.w d x) : ℝ)| + 1) :=
       ⟨_, by have := sub_pos.2 hlt; positivity, fun _ _ _ t => t⟩
-    obtain ⟨σ, -, t, ⟨c1, c2⟩, finiteness_branch_of_auxiliary_results⟩ :=
-        ((ev.eventually_within_and scaleChain).eventually_within_and (hw x x0)).exists_admissible_of_eventually_within h
-    have slotLabels := (lt_div_iff₀ (by positivity)).1 c2
-    have widthFactor := c1.2
-    rw [finiteness_branch_of_auxiliary_results] at widthFactor
+    obtain ⟨σ, -, t, ⟨c1, c2⟩, hEvalT⟩ := ((ev.eventually_within_and hNbhd).eventually_within_and (hw x x0)).exists_admissible_of_eventually_within h
+    have hC2Mul := (lt_div_iff₀ (by positivity)).1 c2
+    have hC12 := c1.2
+    rw [hEvalT] at hC12
     nlinarith [neg_abs_le (secondaryOrder (S.w d x) : ℝ)]
-  refine ⟨hKappa, hKappaPos, fun g hg => ⟨?_, ?_⟩⟩
+  refine ⟨kappaJ, hKappaJPos, fun g hg => ⟨?_, ?_⟩⟩
   · by_cases hm : secondaryOrder (S.w d g) = 0
     · rw [hm]
       simp
-    have hmAux2 : ((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p) ≠ 0 := Int.cast_ne_zero.2 hm
+    have hOrderCastNe : ((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p) ≠ 0 := Int.cast_ne_zero.2 hm
     have h0 : ‖((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p)‖ ≠ ‖(0 : PadicAlgCl p)‖ := by
       rw [norm_zero]
-      exact norm_ne_zero_iff.2 hmAux2
-    obtain ⟨hNonzero, hle⟩ := hbound g hg 0 h0
-    simp only [mul_zero, map_zero, sub_zero, norm_zero] at hNonzero hle
-    have e1 : ((secondaryOrder (S.w d g) : ℤ) : F) * algebraMap (PadicAlgCl p) F hKappa =
-        algebraMap (PadicAlgCl p) F (((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p) * hKappa) := by
+      exact norm_ne_zero_iff.2 hOrderCastNe
+    obtain ⟨hBoundZero, hle⟩ := hbound g hg 0 h0
+    simp only [mul_zero, map_zero, sub_zero, norm_zero] at hBoundZero hle
+    have e1 : ((secondaryOrder (S.w d g) : ℤ) : F) * algebraMap (PadicAlgCl p) F kappaJ =
+        algebraMap (PadicAlgCl p) F (((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p) * kappaJ) := by
       rw [map_mul, map_intCast]
-    have hAuxBound6 : ((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p) * hKappa ≠ 0 := mul_ne_zero hmAux2 hKappaPos
+    have hProdNeZero12 : ((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p) * kappaJ ≠ 0 := mul_ne_zero hOrderCastNe hKappaJPos
     rw [e1, rat_restricts_of_param_ne_zero.base_indicator_le_iff_dim_le S d
-      ((_root_.map_ne_zero (algebraMap (PadicAlgCl p) F)).2 hAuxBound6) hNonzero, hconst _ hAuxBound6, norm_mul]
+      ((_root_.map_ne_zero (algebraMap (PadicAlgCl p) F)).2 hProdNeZero12) hBoundZero, hconst _ hProdNeZero12, norm_mul]
     rw [max_eq_left (norm_nonneg _)] at hle
     rwa [mul_comm]
   · intro κ hκ
@@ -136,38 +129,38 @@ theorem rat_restricts_of_zero_center (hc : A.c j ≠ 0) (h : AdmissibleRadius (A
       rintro rfl
       rw [map_zero, Valuation.map_zero] at hκ
       exact absurd hκ (not_lt.2 zero_le)
-    have hMapKappaNeZero : algebraMap (PadicAlgCl p) F κ ≠ 0 := (_root_.map_ne_zero _).2 hκ'
-    have hOrderNorm : ‖((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p)‖ = ‖κ / hKappa‖ := by
-      by_contra hNonzero
-      obtain ⟨hx, hle⟩ := hbound g hg (κ / hKappa) hNonzero
-      rw [mul_div_cancel₀ _ hKappaPos] at hx hle
+    have hKappaNe : algebraMap (PadicAlgCl p) F κ ≠ 0 := (_root_.map_ne_zero _).2 hκ'
+    have hNormOrder : ‖((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p)‖ = ‖κ / kappaJ‖ := by
+      by_contra hBoundZero
+      obtain ⟨hx, hle⟩ := hbound g hg (κ / kappaJ) hBoundZero
+      rw [mul_div_cancel₀ _ hKappaJPos] at hx hle
       have hle' : S.projectedUnitValuation (algebraMap (PadicAlgCl p) F κ) ≤
           S.projectedUnitValuation (D g / g - algebraMap (PadicAlgCl p) F κ) := by
-        rw [rat_restricts_of_param_ne_zero.base_indicator_le_iff_dim_le S d hMapKappaNeZero hx, hconst κ hκ']
+        rw [rat_restricts_of_param_ne_zero.base_indicator_le_iff_dim_le S d hKappaNe hx, hconst κ hκ']
         refine le_trans ?_ hle
         apply Real.log_le_log (norm_pos_iff.2 hκ')
-        have h2 : ‖κ‖ = ‖hKappa‖ * ‖κ / hKappa‖ := by
-          rw [norm_div, mul_div_cancel₀ _ (norm_ne_zero_iff.2 hKappaPos)]
+        have h2 : ‖κ‖ = ‖kappaJ‖ * ‖κ / kappaJ‖ := by
+          rw [norm_div, mul_div_cancel₀ _ (norm_ne_zero_iff.2 hKappaJPos)]
         rw [h2]
         exact mul_le_mul_of_nonneg_left (le_max_right _ _) (norm_nonneg _)
       exact absurd hκ (not_lt.2 hle')
-    have hmAux2 : ((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p) ≠ 0 := by
+    have hOrderCastNe : ((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p) ≠ 0 := by
       intro h
-      rw [h, norm_zero, eq_comm, norm_eq_zero] at hOrderNorm
-      exact div_ne_zero hκ' hKappaPos hOrderNorm
-    have hAuxBound6 : ((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p) * hKappa ≠ 0 := mul_ne_zero hmAux2 hKappaPos
-    have hnorm : ‖((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p) * hKappa‖ = ‖κ‖ := by
-      rw [norm_mul, hOrderNorm, norm_div, div_mul_cancel₀ _ (norm_ne_zero_iff.2 hKappaPos)]
-    have e1 : ((secondaryOrder (S.w d g) : ℤ) : F) * algebraMap (PadicAlgCl p) F hKappa =
-        algebraMap (PadicAlgCl p) F (((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p) * hKappa) := by
+      rw [h, norm_zero, eq_comm, norm_eq_zero] at hNormOrder
+      exact div_ne_zero hκ' hKappaJPos hNormOrder
+    have hProdNeZero12 : ((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p) * kappaJ ≠ 0 := mul_ne_zero hOrderCastNe hKappaJPos
+    have hnorm : ‖((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p) * kappaJ‖ = ‖κ‖ := by
+      rw [norm_mul, hNormOrder, norm_div, div_mul_cancel₀ _ (norm_ne_zero_iff.2 hKappaJPos)]
+    have e1 : ((secondaryOrder (S.w d g) : ℤ) : F) * algebraMap (PadicAlgCl p) F kappaJ =
+        algebraMap (PadicAlgCl p) F (((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p) * kappaJ) := by
       rw [map_mul, map_intCast]
-    have hm0 : algebraMap (PadicAlgCl p) F (((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p) * hKappa)
-        ≠ 0 := (_root_.map_ne_zero _).2 hAuxBound6
+    have hm0 : algebraMap (PadicAlgCl p) F (((secondaryOrder (S.w d g) : ℤ) : PadicAlgCl p) * kappaJ)
+        ≠ 0 := (_root_.map_ne_zero _).2 hProdNeZero12
     rw [e1]
     apply le_antisymm
-    · rw [rat_restricts_of_param_ne_zero.base_indicator_le_iff_dim_le S d hm0 hMapKappaNeZero, hconst _ hAuxBound6, hconst _ hκ', hnorm]
-    · rw [rat_restricts_of_param_ne_zero.base_indicator_le_iff_dim_le S d hMapKappaNeZero hm0, hconst _ hAuxBound6, hconst _ hκ', hnorm]
-end FiltrationGeometry3
+    · rw [rat_restricts_of_param_ne_zero.base_indicator_le_iff_dim_le S d hm0 hKappaNe, hconst _ hProdNeZero12, hconst _ hκ', hnorm]
+    · rw [rat_restricts_of_param_ne_zero.base_indicator_le_iff_dim_le S d hKappaNe hm0, hconst _ hProdNeZero12, hconst _ hκ', hnorm]
+end PadicExtensions
 
 end RadiusTransitions
 

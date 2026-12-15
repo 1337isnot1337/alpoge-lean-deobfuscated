@@ -40,9 +40,9 @@ theorem dyadic_block_or_neg_of_level_eq {N : ℕ} {Q : Finset ℤ} {k : ℕ} (hQ
     isDyadicBlock N Q ∨ isDyadicBlock N (Q.image fun n => -n) := by
   rcases Q.eq_empty_or_nonempty with h | ⟨x, hx⟩
   · exact Or.inl (Or.inl (by simp [h]))
-  have hlog : ∀ n ∈ Q, Nat.log 2 n.natAbs ≤ Nat.log 2 N := fun n hn =>
+  have hLogBound61 : ∀ n ∈ Q, Nat.log 2 n.natAbs ≤ Nat.log 2 N := fun n hn =>
     Nat.log_mono_right (by have := Finset.mem_Icc.1 (hQ hn); omega)
-  have hxFamily := Finset.mem_Icc.1 (hQ hx)
+  have hXBounds := Finset.mem_Icc.1 (hQ hx)
   by_cases hx0 : x = 0
   · refine Or.inl (Or.inl fun n hn => Finset.mem_singleton.2 ?_)
     have h1 := hk n hn
@@ -50,30 +50,30 @@ theorem dyadic_block_or_neg_of_level_eq {N : ℕ} {Q : Finset ℤ} {k : ℕ} (hQ
     unfold dyadicLevel at h1 h2
     split_ifs at h1 h2 <;> omega
   have hxb := two_pow_log_le_natAbs_lt hx0
-  have hJMem : 2 ^ Nat.log 2 x.natAbs ≤ N := by omega
-  have hl := hlog x hx
+  have hDyadicPowerLeN : 2 ^ Nat.log 2 x.natAbs ≤ N := by omega
+  have hl := hLogBound61 x hx
   rcases lt_or_gt_of_ne hx0 with hneg | hpos
-  · refine Or.inr (Or.inr ⟨Nat.log 2 x.natAbs, hJMem, fun m hm => ?_⟩)
+  · refine Or.inr (Or.inr ⟨Nat.log 2 x.natAbs, hDyadicPowerLeN, fun m hm => ?_⟩)
     obtain ⟨n, hn, rfl⟩ := Finset.mem_image.1 hm
     have h1 := hk n hn
     have h2 := hk x hx
-    have hl' := hlog n hn
-    have hnNonneg : n < 0 ∧ Nat.log 2 n.natAbs = Nat.log 2 x.natAbs := by
+    have hl' := hLogBound61 n hn
+    have hSignLog : n < 0 ∧ Nat.log 2 n.natAbs = Nat.log 2 x.natAbs := by
       unfold dyadicLevel at h1 h2
       split_ifs at h1 h2 <;> omega
     have hnb := two_pow_log_le_natAbs_lt (by omega : n ≠ 0)
-    rw [hnNonneg.2] at hnb
+    rw [hSignLog.2] at hnb
     rw [Finset.mem_Icc]
     omega
-  · refine Or.inl (Or.inr ⟨Nat.log 2 x.natAbs, hJMem, fun n hn => ?_⟩)
+  · refine Or.inl (Or.inr ⟨Nat.log 2 x.natAbs, hDyadicPowerLeN, fun n hn => ?_⟩)
     have h1 := hk n hn
     have h2 := hk x hx
-    have hl' := hlog n hn
-    have hnNonneg : 0 < n ∧ Nat.log 2 n.natAbs = Nat.log 2 x.natAbs := by
+    have hl' := hLogBound61 n hn
+    have hSignLog : 0 < n ∧ Nat.log 2 n.natAbs = Nat.log 2 x.natAbs := by
       unfold dyadicLevel at h1 h2
       split_ifs at h1 h2 <;> omega
     have hnb := two_pow_log_le_natAbs_lt (by omega : n ≠ 0)
-    rw [hnNonneg.2] at hnb
+    rw [hSignLog.2] at hnb
     rw [Finset.mem_Icc]
     omega
 
@@ -114,7 +114,7 @@ theorem eighth_moment_le_of_count_bound {Q : Finset ℤ} {R : ℝ} (hE : EighthM
   have hQ : (Q.image fun n : ℤ => -n).image (fun n => -n) = Q := by
     rw [Finset.image_image]
     simp
-  have hMass : coeffL2NormSq (Q.image fun n : ℤ => -n) (fun n => a (-n)) = coeffL2NormSq Q a := by
+  have hReflect3 : coeffL2NormSq (Q.image fun n : ℤ => -n) (fun n => a (-n)) = coeffL2NormSq Q a := by
     unfold coeffL2NormSq
     rw [Finset.sum_image fun x _ y _ hxy => neg_inj.1 hxy]
     simp
@@ -122,7 +122,7 @@ theorem eighth_moment_le_of_count_bound {Q : Finset ℤ} {R : ℝ} (hE : EighthM
       = ∫ t, ‖cubicWeylSum ((Q.image fun n : ℤ => -n).image fun n => -n) a t‖ ^ 8 := by rw [hQ]
     _ = ∫ t, ‖cubicWeylSum (Q.image fun n : ℤ => -n) (fun n => a (-n)) t‖ ^ 8 := hR _ a
     _ ≤ R * coeffL2NormSq (Q.image fun n : ℤ => -n) (fun n => a (-n)) ^ 4 := hE _ _ R h
-    _ = R * coeffL2NormSq Q a ^ 4 := by rw [hMass]
+    _ = R * coeffL2NormSq Q a ^ 4 := by rw [hReflect3]
 
 theorem sum_pow_four_le_pow_four_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ) (hf : ∀ i ∈ s, 0 ≤ f i) :
     ∑ i ∈ s, f i ^ 4 ≤ (∑ i ∈ s, f i) ^ 4 := by
@@ -137,55 +137,54 @@ theorem sum_pow_four_le_pow_four_sum {ι : Type*} (s : Finset ι) (f : ι → �
 end FullRangeEighthMomentBound
 
 open FullRangeEighthMomentBound in
-theorem full_range_eighth_moment_holds (hE : EighthMomentEnergyIdentity) (hS : EighthMomentPartitionBound) (hR :
-    ReflectionMomentInvariance) (hM : cubicCountMonotone)
+theorem full_range_eighth_moment_holds (hE : EighthMomentEnergyIdentity) (hS : EighthMomentPartitionBound) (hR : ReflectionMomentInvariance) (hM : cubicCountMonotone)
     (hL : LogFactorAbsorption) : FullRangeEighthMomentBound := by
   intro C hC ε hε N hN a
   have hε2 : 0 < ε / 2 := half_pos hε
-  obtain ⟨R, hRDef⟩ : ∃ R, R = max (C (ε / 2)) 0 * (N : ℝ) ^ (ε / 2) := ⟨_, rfl⟩
-  have hRBound : 0 ≤ R := hRDef ▸ mul_nonneg (le_max_right _ _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+  obtain ⟨R, hREq⟩ : ∃ R, R = max (C (ε / 2)) 0 * (N : ℝ) ^ (ε / 2) := ⟨_, rfl⟩
+  have hRNonneg : 0 ≤ R := hREq ▸ mul_nonneg (le_max_right _ _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
   let P : Fin (2 * Nat.log 2 N + 3) → Finset ℤ := fun k =>
     (Finset.Icc (-(N : ℤ)) N).filter fun n => dyadicLevel (Nat.log 2 N) n = k
   have hsplit := hS (2 * Nat.log 2 N + 3) (Finset.Icc (-(N : ℤ)) N) P a
     (fun j k hjk => Finset.disjoint_filter.2 fun n _ h1 h2 => hjk (Fin.ext (h1.symm.trans h2)))
     (fun k => Finset.filter_subset _ _)
     (fun n hn => ⟨⟨dyadicLevel (Nat.log 2 N) n, dyadic_level_lt_two_log_add_three hn⟩, Finset.mem_filter.2 ⟨hn, rfl⟩⟩)
-  have hUniform2 : ∀ k, ∫ t, ‖cubicWeylSum (P k) a t‖ ^ 8 ≤ R * coeffL2NormSq (P k) a ^ 4 := by
+  have hBlockMomentBound : ∀ k, ∫ t, ‖cubicWeylSum (P k) a t‖ ^ 8 ≤ R * coeffL2NormSq (P k) a ^ 4 := by
     intro k
     refine eighth_moment_le_of_count_bound hE hR ?_ a
-    rw [hRDef]
+    rw [hREq]
     rcases dyadic_block_or_neg_of_level_eq (Q := P k) (k := k) (Finset.filter_subset _ _)
       (fun n hn => (Finset.mem_filter.1 hn).2) with h | h
     · exact Or.inl (count_le_of_dyadic_block hC hM hε2 hN h)
     · exact Or.inr (count_le_of_dyadic_block hC hM hε2 hN h)
-  have hMass : ∑ k, coeffL2NormSq (P k) a = coeffL2NormSq (Finset.Icc (-(N : ℤ)) N) a :=
+  have hReflect3 : ∑ k, coeffL2NormSq (P k) a = coeffL2NormSq (Finset.Icc (-(N : ℤ)) N) a :=
     (Fin.sum_univ_eq_sum_range (fun k => ∑ n ∈ (Finset.Icc (-(N : ℤ)) N).filter
       (fun n => dyadicLevel (Nat.log 2 N) n = k), ‖a n‖ ^ 2) _).trans
       (Finset.sum_fiberwise_of_maps_to (fun n hn => Finset.mem_range.2 (dyadic_level_lt_two_log_add_three hn)) _)
-  have hExpNeg : ∑ k, coeffL2NormSq (P k) a ^ 4 ≤ coeffL2NormSq (Finset.Icc (-(N : ℤ)) N) a ^ 4 := by
-    rw [← hMass]
+  have hBlockNormSumBound : ∑ k, coeffL2NormSq (P k) a ^ 4 ≤ coeffL2NormSq (Finset.Icc (-(N : ℤ)) N) a ^ 4 := by
+    rw [← hReflect3]
     exact sum_pow_four_le_pow_four_sum _ _ fun k _ => Finset.sum_nonneg fun n _ => by positivity
-  have hlog := hL (ε / 2) hε2 N hN
+  have hLogBound61 := hL (ε / 2) hε2 N hN
   have hconst : 14 / (ε / 2 * Real.log 2) = 28 / (ε * Real.log 2) := by
     rw [div_mul_eq_mul_div, div_div_eq_mul_div]
     ring
-  rw [hconst] at hlog
+  rw [hconst] at hLogBound61
   have hNe : (N : ℝ) ^ ε = (N : ℝ) ^ (ε / 2) * (N : ℝ) ^ (ε / 2) := by
     rw [← Real.rpow_add (by exact_mod_cast hN : (0 : ℝ) < N), add_halves]
   calc ∫ t, ‖cubicWeylSum (Finset.Icc (-(N : ℤ)) N) a t‖ ^ 8
       ≤ ((2 * Nat.log 2 N + 3 : ℕ) : ℝ) ^ 7 * ∑ k, ∫ t, ‖cubicWeylSum (P k) a t‖ ^ 8 := hsplit
     _ ≤ ((2 * Nat.log 2 N + 3 : ℕ) : ℝ) ^ 7 * ∑ k, R * coeffL2NormSq (P k) a ^ 4 := by
         gcongr with k
-        exact hUniform2 k
+        exact hBlockMomentBound k
     _ = ((2 * Nat.log 2 N + 3 : ℕ) : ℝ) ^ 7 * (R * ∑ k, coeffL2NormSq (P k) a ^ 4) := by
         simp only [Finset.mul_sum]
     _ ≤ ((2 * Nat.log 2 N + 3 : ℕ) : ℝ) ^ 7 * (R * coeffL2NormSq (Finset.Icc (-(N : ℤ)) N) a ^ 4) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hExpNeg hRBound) (by positivity)
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hBlockNormSumBound hRNonneg) (by positivity)
     _ ≤ (28 / (ε * Real.log 2) + 3) ^ 7 * (N : ℝ) ^ (ε / 2) * (R * coeffL2NormSq (Finset.Icc (-(N : ℤ)) N) a ^ 4) :=
-        mul_le_mul_of_nonneg_right hlog (mul_nonneg hRBound (by positivity))
+        mul_le_mul_of_nonneg_right hLogBound61 (mul_nonneg hRNonneg (by positivity))
     _ = (28 / (ε * Real.log 2) + 3) ^ 7 * max (C (ε / 2)) 0 * (N : ℝ) ^ ε *
           coeffL2NormSq (Finset.Icc (-(N : ℤ)) N) a ^ 4 := by
-        rw [hNe, hRDef]
+        rw [hNe, hREq]
         ring
 
 end ArithmeticCore.IntegralPointCounting2.SumCubeCounting

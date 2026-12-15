@@ -41,20 +41,20 @@ theorem log_deriv_identity_of_coeff_formulas : coeffFormulasImplyLogDerivIdentit
   intro hW p _ k _ _ u y y' ρ m n hu hρ hy
   have hy₀ : y.coeff 0 * y'.coeff 0 = u.coeff 0 := by rw [← WittVector.mul_coeff_zero, hy]
   have hy0 : y.coeff 0 ≠ 0 := left_ne_zero_of_mul (hy₀ ▸ hu)
-  have hPrimePos : y'.coeff 0 ≠ 0 := right_ne_zero_of_mul (hy₀ ▸ hu)
-  have hBoundAux : ρ.coeff 0 * u.coeff 0 ^ m = u.coeff 0 ^ n * y.coeff 0 := by
+  have hCoeffNe : y'.coeff 0 ≠ 0 := right_ne_zero_of_mul (hy₀ ▸ hu)
+  have hCoeffEq : ρ.coeff 0 * u.coeff 0 ^ m = u.coeff 0 ^ n * y.coeff 0 := by
     rw [← pow_coeff_zero, ← pow_coeff_zero, ← WittVector.mul_coeff_zero,
       ← WittVector.mul_coeff_zero, hρ]
-  have hRhoPos : ρ.coeff 0 ≠ 0 := by
+  have hRhoCoeffNe : ρ.coeff 0 ≠ 0 := by
     rintro h
-    rw [h, zero_mul] at hBoundAux
-    exact mul_ne_zero (pow_ne_zero _ hu) hy0 hBoundAux.symm
+    rw [h, zero_mul] at hCoeffEq
+    exact mul_ne_zero (pow_ne_zero _ hu) hy0 hCoeffEq.symm
   have hL := congrArg (normalizedSecondCoeff p) hρ
-  rw [log_deriv_at_zero_mul hW hRhoPos (by rw [pow_coeff_zero]; exact pow_ne_zero _ hu),
+  rw [log_deriv_at_zero_mul hW hRhoCoeffNe (by rw [pow_coeff_zero]; exact pow_ne_zero _ hu),
     log_deriv_at_zero_mul hW (by rw [pow_coeff_zero]; exact pow_ne_zero _ hu) hy0,
     log_deriv_at_zero_pow hW hu, log_deriv_at_zero_pow hW hu] at hL
-  have hKeyTerm : normalizedSecondCoeff p ρ = (n - m) * normalizedSecondCoeff p u + normalizedSecondCoeff p y := by linear_combination hL
-  rw [hKeyTerm]
+  have hLogDerivEq : normalizedSecondCoeff p ρ = (n - m) * normalizedSecondCoeff p u + normalizedSecondCoeff p y := by linear_combination hL
+  rw [hLogDerivEq]
   simp only [normalizedSecondCoeff]
   rw [← hy₀]
   field_simp

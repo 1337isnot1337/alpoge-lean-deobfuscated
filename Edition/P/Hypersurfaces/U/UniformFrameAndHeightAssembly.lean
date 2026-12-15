@@ -70,13 +70,13 @@ structure FrameImplications : Prop where
 theorem uniform_frame_exists (hm : ExistsInvariantFormMetric) (l : FrameImplications) (x : ValuationLogChartInputs) : UniformFrameExistence :=
   have specializeParams4 := l.substitutionLaws
   have gi := l.goodReduction2 specializeParams4
-  have isFormula_set_eq := l.liftCriterion specializeParams4 (l.minor2 specializeParams4) l.lift
+  have hLift := l.liftCriterion specializeParams4 (l.minor2 specializeParams4) l.lift
   have sl := l.action3 specializeParams4
   have co := l.core hm l.elimination2 specializeParams4 gi l.latticeInput l.bounded_images_form_sublattice (l.positive specializeParams4 l.gramEstimates) (l.energyInvariance specializeParams4)
     (l.coefficientMinorBound l.gramEstimates) (l.importedSetup l.elimination2 specializeParams4 l.gramEstimates (l.derivativeGrowth specializeParams4 l.flow))
     (l.eliminationInput l.elimination2 specializeParams4) x.preservingFields x.companionInput
-  l.integral_log_tensor_expansion specializeParams4 l.latticeInput sl (l.base specializeParams4 l.latticeInput isFormula_set_eq sl) (l.radiusInput (l.desc l.latticeInput)) x.valuationResult
-    (l.coefficientDerivativeMatrix l.elimination2 specializeParams4 gi l.latticeInput co) (l.partialDiagonalSum l.elimination2 specializeParams4 gi isFormula_set_eq sl x.first_component)
+  l.integral_log_tensor_expansion specializeParams4 l.latticeInput sl (l.base specializeParams4 l.latticeInput hLift sl) (l.radiusInput (l.desc l.latticeInput)) x.valuationResult
+    (l.coefficientDerivativeMatrix l.elimination2 specializeParams4 gi l.latticeInput co) (l.partialDiagonalSum l.elimination2 specializeParams4 gi hLift sl x.first_component)
 
 theorem cases_of_input_bound (hm : ExistsInvariantFormMetric) (l : FrameImplications) (x : ValuationLogChartInputs) :
     SIntegralOrbitFiniteness ∧ SIntegralFormHeightBound ∧ IntegerFormCoefficientBound ∧ Szpiro2 ∧ EquivalentFormFiniteness :=
@@ -85,10 +85,10 @@ theorem cases_of_input_bound (hm : ExistsInvariantFormMetric) (l : FrameImplicat
   have ge := l.interp (l.heightDerivation l.elimination2 specializeParams4 gi (uniform_frame_exists hm l x) x.frameHeightBound l.sizeHeightComparison
     (l.specialize4 specializeParams4 l.patchState l.sizeHeightComparison l.specialized_root_bound))
   have ta := l.base_bound l.elimination2 specializeParams4 l.heightInput
-  have hMeasA2 := l.decomposition2 specializeParams4 l.heightInput l.sizeHeightComparison ta (l.substitutionBounds specializeParams4) (l.complexSubstBounds specializeParams4)
+  have hSymp := l.decomposition2 specializeParams4 l.heightInput l.sizeHeightComparison ta (l.substitutionBounds specializeParams4) (l.complexSubstBounds specializeParams4)
     (l.sectionFamily_exists l.heightInput (l.dualBasis l.reduced) (l.traceDual l.heightInput) l.basisInput) l.localInput ge
-  have sz := l.importedHypersurfaceSzpiroProof l.elimination2 specializeParams4 gi l.heightInput l.sizeHeightComparison l.glue hMeasA2
-  ⟨l.finiteness specializeParams4 l.heightInput ta (l.substitutionBounds specializeParams4) l.transferCert hMeasA2, l.first_effective_condition specializeParams4 l.heightInput l.sizeHeightComparison hMeasA2,
-    l.second_effective_condition specializeParams4 l.heightInput ta (l.substitutionBounds specializeParams4) (l.complexSubstBounds specializeParams4) l.reduced hMeasA2, sz, l.second_companion sz⟩
+  have sz := l.importedHypersurfaceSzpiroProof l.elimination2 specializeParams4 gi l.heightInput l.sizeHeightComparison l.glue hSymp
+  ⟨l.finiteness specializeParams4 l.heightInput ta (l.substitutionBounds specializeParams4) l.transferCert hSymp, l.first_effective_condition specializeParams4 l.heightInput l.sizeHeightComparison hSymp,
+    l.second_effective_condition specializeParams4 l.heightInput ta (l.substitutionBounds specializeParams4) (l.complexSubstBounds specializeParams4) l.reduced hSymp, sz, l.second_companion sz⟩
 
 end SmoothHypersurfaces2

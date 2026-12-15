@@ -9,7 +9,7 @@ public import P.Arithmetic.C.CartanAndIsotropicStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults IsDedekindDomain NumberField UpperHalfPlane CongruenceSubgroup Matrix
 open scoped MatrixGroups ModularForm Classical
@@ -61,4 +61,4 @@ def NormalizerModularFormConstruction : Prop :=
   ThetaEtaTransformationAndExpansion → ThetaEtaModularFormWithExpansion → NonarchimedeanModularValueBound → TransformedThetaCoefficientUnits → NonarchimedeanExtensionWithLargeResidueSet → NonarchimedeanUnitDetection →
     ThetaSumNonvanishingAtJPole
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

@@ -42,17 +42,17 @@ theorem exists_power_series_correction {V G : Set E} {U : E → Set E} (hV : Con
     (fun x hx => ⟨(hu y hy).1 x hx.1, (hu y' a).1 x hx.2⟩) ⟨c, d⟩
     (((hu y hy).2 w ⟨c, e⟩).trans ((hu y' a).2 w ⟨d, e⟩).symm) y' ⟨b, (h₁ y' a).1⟩).self_of_nhds
 
-theorem exists_pow_eval_lower_bound [ProperSpace E] (ex : ∀ x, ∃ f, ∀ᶠ y in 𝓝 x, L f y) : ∃ f, ∀ x, L f x := by
+theorem exists_glue_of_local [ProperSpace E] (ex : ∀ x, ∃ f, ∀ᶠ y in 𝓝 x, L f y) : ∃ f, ∀ x, L f x := by
   have k : ∀ ρ : ℝ, 0 ≤ ρ → ∃ f, ∀ x ∈ ball (0 : E) ρ, L f x := fun ρ hρ => by
     choose f hf using ex
     obtain ⟨δ, δ0, hδ⟩ := lebesgue_number_lemma_of_metric (isCompact_closedBall (0 : E) (ρ + 1))
       (c := fun x => interior {y | L (f x) y}) (fun _ => isOpen_interior)
       fun x _ => Set.mem_iUnion.2 ⟨x, mem_interior_iff_mem_nhds.2 (hf x)⟩
-    obtain ⟨ε, ε0, hAvgFirst, epsSmall⟩ : ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 ∧ ε + ε ≤ δ :=
+    obtain ⟨ε, ε0, hEpsLeOne, hTwoEpsLe⟩ : ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 ∧ ε + ε ≤ δ :=
       ⟨min 1 (δ / 2), by positivity, min_le_left _ _, by linarith [min_le_right 1 (δ / 2)]⟩
     have a : ∀ y : E, ‖y‖ ≤ ρ + 1 → ∃ f, ∀ x ∈ ball y (ε + ε), L f x := fun y hy =>
       (hδ y (mem_closedBall_zero_iff.2 hy)).elim fun i hi =>
-        ⟨f i, fun x hx => interior_subset (hi (ball_subset_ball epsSmall hx))⟩
+        ⟨f i, fun x hx => interior_subset (hi (ball_subset_ball hTwoEpsLe hx))⟩
     have b : ∀ n : ℕ, (n + 1) * ε ≤ ρ + 1 → ∃ f, ∀ x ∈ ball (0 : E) ((n + 1) * ε), L f x := by
       intro n hn
       induction n with
@@ -168,7 +168,7 @@ open ThetaGluing in
 theorem IsLocalThetaSystem.doubleLowerThreshold (h : IsLocalThetaSystem Λ R) (k : IsFullLattice2 Λ) : ∃ H ϑ, AuxIndex2 Λ H ϑ ∧ ∀ W q, R W q →
     ∀ z ∈ W, ∃ c : ℂ, c ≠ 0 ∧ ϑ z = c • q z := by
   obtain ⟨φ, H, m, hH, fl⟩ := h.flat k
-  obtain ⟨ϑ, hComparisonStep⟩ := exists_pow_eval_lower_bound (L := Loc R H φ)
+  obtain ⟨ϑ, hTheta⟩ := exists_glue_of_local (L := Loc R H φ)
     (fun f f' x ⟨W, q, c, a, b⟩ e => ⟨W, q, c, a, (b.and e).mono fun z d => d.2 ▸ d.1⟩)
     (fun f f' x a a' => (a'.composeLeft h m a).elim fun u b => ⟨_, fun y d => d.smul b.1, b.2⟩)
     (eventually_eq_on_preconnected h m) fun x => by
@@ -180,13 +180,13 @@ theorem IsLocalThetaSystem.doubleLowerThreshold (h : IsLocalThetaSystem Λ R) (k
       rw [norm_smul, Complex.norm_exp, c.2, mul_right_comm, ← Real.exp_add]
       simp
   refine ⟨H, ϑ, ⟨hH, fun x => ?_, fun l hl => ?_⟩, fun W q a z hz => ?_⟩
-  · obtain ⟨W, q, c, a, b⟩ := hComparisonStep x
+  · obtain ⟨W, q, c, a, b⟩ := hTheta x
     obtain ⟨d, e, -⟩ := h.holomorphic W q a
     exact (b.self_of_nhds.2.1.smul (e.differentiableAt (d.mem_nhds b.self_of_nhds.1))).congr_of_eventuallyEq
       (b.mono fun z p => p.2.2.2.1)
   · have a : ∀ x, Loc R H φ (fun z => Complex.exp (-(Real.pi * (hermitianForm H z l + hermitianForm H l l / 2))) •
         ϑ (z + l)) x := fun x => by
-      obtain ⟨W, q, c, a, b⟩ := hComparisonStep (x + l)
+      obtain ⟨W, q, c, a, b⟩ := hTheta (x + l)
       refine ⟨_, _, fun z => Complex.exp (-(Real.pi * (hermitianForm H z l + hermitianForm H l l / 2))) * c (z + l),
         h.remaining_condition l hl W q a, ?_⟩
       filter_upwards [(continuous_add_const l).continuousAt.tendsto.eventually b]
@@ -204,13 +204,13 @@ theorem IsLocalThetaSystem.doubleLowerThreshold (h : IsLocalThetaSystem Λ R) (k
       rw [mul_right_cancel₀ e this, mul_assoc, p₅, show Real.pi / 2 * (2 * (hermitianForm H z l + hermitianForm H l l / 2).re) =
         Real.pi * (hermitianForm H z l + hermitianForm H l l / 2).re by ring]
       field_simp
-    obtain ⟨u, b, c⟩ := (hComparisonStep 0).composeLeft h m (a 0)
+    obtain ⟨u, b, c⟩ := (hTheta 0).composeLeft h m (a 0)
     refine ⟨u, b, fun z => ?_⟩
-    have := (eventually_eq_on_preconnected h m Set.univ _ _ 0 isPreconnected_univ (fun y _ => ⟨(hComparisonStep y).smul b, a y⟩) trivial c
+    have := (eventually_eq_on_preconnected h m Set.univ _ _ 0 isPreconnected_univ (fun y _ => ⟨(hTheta y).smul b, a y⟩) trivial c
       z trivial).self_of_nhds
     rw [mul_comm, mul_smul, ← Pi.smul_apply u ϑ z, this, smul_smul, ← Complex.exp_add,
       add_neg_cancel, Complex.exp_zero, one_smul]
-  · obtain ⟨W', q', c, a', b⟩ := hComparisonStep z
+  · obtain ⟨W', q', c, a', b⟩ := hTheta z
     obtain ⟨p₁, -, p₃, p₄, -⟩ := b.self_of_nhds
     obtain ⟨d, -, d₂⟩ := h.rel W q W' q' a a'
     obtain ⟨d', -, d₃⟩ := h.rel W' q' W q a' a

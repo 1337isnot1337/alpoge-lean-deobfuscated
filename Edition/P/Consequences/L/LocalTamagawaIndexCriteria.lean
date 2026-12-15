@@ -23,8 +23,8 @@ def HasSingularReduction (W : WeierstrassCurve ℤ_[p]) (x y : ℚ_[p]) : Prop :
 theorem some_mem_iff_not_singular_reduction (W : WeierstrassCurve ℤ_[p]) {x y : ℚ_[p]}
     (h : (W.baseChange ℚ_[p]).toAffine.Nonsingular x y) :
     Affine.Point.some x y h ∈ importedNonsingularPoints W ↔ ¬ HasSingularReduction W x y := by
-  refine ⟨fun hP => hP x y h rfl, fun hP x' y' h' hExpandEq => ?_⟩
-  obtain ⟨rfl, rfl⟩ := Affine.Point.some.inj hExpandEq
+  refine ⟨fun hP => hP x y h rfl, fun hP x' y' h' hEq => ?_⟩
+  obtain ⟨rfl, rfl⟩ := Affine.Point.some.inj hEq
   exact hP
 
 theorem zero_mem_nonsingular_points (W : WeierstrassCurve ℤ_[p]) : 0 ∈ importedNonsingularPoints W :=

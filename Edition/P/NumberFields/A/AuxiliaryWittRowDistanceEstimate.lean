@@ -28,8 +28,7 @@ variable [Fact p.Prime]
 
 def wittShear2 (α γ : σ) (y : ResidueClosureWittVectors p) : Matrix σ σ (ResidueClosureWittVectors p) := 1 + Matrix.single α γ y
 
-theorem wittShear_mul_wittShear [Fintype σ] {α γ : σ} (hNonzero : α ≠ γ) (x y : ResidueClosureWittVectors p) :
-    wittShear2 α γ x * wittShear2 α γ y =
+theorem wittShear_mul_wittShear [Fintype σ] {α γ : σ} (hNonzero : α ≠ γ) (x y : ResidueClosureWittVectors p) : wittShear2 α γ x * wittShear2 α γ y =
     wittShear2 α γ (x + y) := by
   simp only [wittShear2, add_mul, mul_add, one_mul, mul_one,
       Matrix.single_mul_single_of_ne _ _ _ _ hNonzero.symm, add_zero,
@@ -50,8 +49,7 @@ theorem isFrame_of_isUnit [Fintype σ] {w : Matrix σ σ (ResidueClosureWittVect
 
 theorem updateRow_one_eq_wittShear {α γ : σ} (hNonzero : α ≠ γ) (y : ResidueClosureWittVectors p) :
     (1 : Matrix σ σ (ResidueClosureWittVectors p)).updateRow α
-        (Pi.single α (1 : ResidueClosureWittVectors p) + y • (Pi.single γ (1 : ResidueClosureWittVectors p) : σ →
-            ResidueClosureWittVectors p)) =
+        (Pi.single α (1 : ResidueClosureWittVectors p) + y • (Pi.single γ (1 : ResidueClosureWittVectors p) : σ → ResidueClosureWittVectors p)) =
       wittShear2 α γ y := by
   refine Matrix.ext fun r c => ?_
   by_cases hr : r = α
@@ -89,12 +87,10 @@ theorem tailWeight_antitone {n : ℕ} (b : Fin n → ℝ≥0) {l l' : ℕ} (h : 
   refine Finset.sum_le_sum fun j _ => ?_
   split_ifs with h1 h2 <;> first | exact le_rfl | positivity | omega
 
-def scaleRow (γ : σ) (s : ResidueClosureWittVectors p) (w : Matrix σ σ (ResidueClosureWittVectors p)) :
-    Matrix σ σ (ResidueClosureWittVectors p) :=
+def scaleRow (γ : σ) (s : ResidueClosureWittVectors p) (w : Matrix σ σ (ResidueClosureWittVectors p)) : Matrix σ σ (ResidueClosureWittVectors p) :=
   Matrix.of fun r c => (if r = γ then s else 1) * w r c
 
-theorem isUnit_radialRowFactor [Fintype σ] (γ : σ) {s : ResidueClosureWittVectors p} (hs : IsUnit s) {w :
-    Matrix σ σ (ResidueClosureWittVectors p)}
+theorem isUnit_radialRowFactor [Fintype σ] (γ : σ) {s : ResidueClosureWittVectors p} (hs : IsUnit s) {w : Matrix σ σ (ResidueClosureWittVectors p)}
     (hw : IsUnit w) :
     IsUnit (scaleRow γ s w) := by
   have e : scaleRow γ s w = Matrix.diagonal (fun r => if r = γ then s else 1) * w := by
@@ -106,8 +102,7 @@ theorem isUnit_radialRowFactor [Fintype σ] (γ : σ) {s : ResidueClosureWittVec
   · exact hs
   · exact isUnit_one
 
-theorem scale_column_inverse_row_wittShear {α γ : σ} (hNonzero : α ≠ γ) (t : (PrimeCoordinates.PrimeFieldClosure p)ˣ)
-    (z : ResidueClosureWittVectors p) :
+theorem scale_column_inverse_row_wittShear {α γ : σ} (hNonzero : α ≠ γ) (t : (PrimeCoordinates.PrimeFieldClosure p)ˣ) (z : ResidueClosureWittVectors p) :
     scaleWittColumn γ t (scaleRow γ (WittVector.teichmuller p
         ((t⁻¹ : (PrimeCoordinates.PrimeFieldClosure p)ˣ) : PrimeCoordinates.PrimeFieldClosure p)) (wittShear2 α γ z)) =
       wittShear2 α γ (z * WittVector.teichmuller p (t : PrimeCoordinates.PrimeFieldClosure p)) := by
@@ -161,10 +156,9 @@ theorem combination_scale_unit_row (hU : FrameUnitRowInvariance ξ) (E : σ → 
     · exact hs
     · exact isUnit_one
 
-theorem shear_base_of_precision_bound (lim : FiltrationApproximationLaws) (hξ : WittFrameBaseLaws ζ ξ) (hU :
-    FrameUnitRowInvariance ξ) (a : σ × Fin n → ℝ≥0)
+theorem shear_base_of_precision_bound (lim : FiltrationApproximationLaws) (hξ : WittFrameBaseLaws ζ ξ) (hU : FrameUnitRowInvariance ξ) (a : σ × Fin n → ℝ≥0)
     {α γ : σ}
-    (hNonzero : α ≠ γ) (i : ℕ) (hComp2 : ∀ m, level2 (fun j => a (α, j)) (m + i) ≤ level2 (fun j => a (γ, j)) m)
+    (hNonzero : α ≠ γ) (i : ℕ) (hCongrLe : ∀ m, level2 (fun j => a (α, j)) (m + i) ≤ level2 (fun j => a (γ, j)) m)
     (k : ℕ) :
     ∀ j, n ≤ j + k → ∀ (E : σ → SampleDomain → ZMod (p ^ n)) (χ : ResidueClosureWittVectors p), (Uniform2 fun ω β => E β ω) →
       ξ E (wittShear2 α γ ((p : ResidueClosureWittVectors p) ^ (i + j) * χ)) a = ζ E a := by
@@ -191,22 +185,19 @@ theorem shear_base_of_precision_bound (lim : FiltrationApproximationLaws) (hξ :
       rw [e]
       exact ih (j + 1) (by omega) E χ' hE
     set u : (PrimeCoordinates.PrimeFieldClosure p)ˣ := Units.mk0 (t 0) h0
-    set s : ResidueClosureWittVectors p := WittVector.teichmuller p ((u⁻¹ : (PrimeCoordinates.PrimeFieldClosure p)ˣ) :
-        PrimeCoordinates.PrimeFieldClosure p)
+    set s : ResidueClosureWittVectors p := WittVector.teichmuller p ((u⁻¹ : (PrimeCoordinates.PrimeFieldClosure p)ˣ) : PrimeCoordinates.PrimeFieldClosure p)
     have hTeichmullerMulEqOne : WittVector.teichmuller p (u : PrimeCoordinates.PrimeFieldClosure p) * s = 1 := by
       rw [← map_mul, Units.mul_inv, map_one]
     have hs : IsUnit s := IsUnit.of_mul_eq_one _ (by rw [mul_comm]; exact hTeichmullerMulEqOne)
-    set z : ResidueClosureWittVectors p := (p : ResidueClosureWittVectors p) ^ (i + j) + (p :
-        ResidueClosureWittVectors p) ^ (i + (j + 1)) * (χ' * s)
-    have hz : z * WittVector.teichmuller p (u : PrimeCoordinates.PrimeFieldClosure p) =
-        (p : ResidueClosureWittVectors p) ^ (i + j) * χ := by
+    set z : ResidueClosureWittVectors p := (p : ResidueClosureWittVectors p) ^ (i + j) + (p : ResidueClosureWittVectors p) ^ (i + (j + 1)) * (χ' * s)
+    have hz : z * WittVector.teichmuller p (u : PrimeCoordinates.PrimeFieldClosure p) = (p : ResidueClosureWittVectors p) ^ (i + j) * χ := by
       rw [hχ]
       have hts' := hTeichmullerMulEqOne
       simp only [u, Units.val_mk0] at hts'
       simp only [z, u, Units.val_mk0]
       linear_combination ((p : ResidueClosureWittVectors p) ^ (i + (j + 1)) * χ') * hts'
     have hF := integerShear_pow_action (p := p) E hNonzero (i + j)
-    have hEPrime : Uniform2 fun ω β => ∑ δ, ((integerShear α γ ((p : ℤ) ^ (i + j))) β δ : ZMod (p ^ n)) * E
+    have hNondegSum : Uniform2 fun ω β => ∑ δ, ((integerShear α γ ((p : ℤ) ^ (i + j))) β δ : ZMod (p ^ n)) * E
         δ ω := by
       have hF' : ∀ β ω, ∑ δ, ((integerShear α γ ((p : ℤ) ^ (i + j))) β δ : ZMod (p ^ n)) * E δ ω =
           Function.update E α (fun ω => E α ω + (p : ZMod (p ^ n)) ^ (i + j) * 1 * E γ ω) β ω :=
@@ -216,7 +207,7 @@ theorem shear_base_of_precision_bound (lim : FiltrationApproximationLaws) (hξ :
       convert ElementaryShear.nondegenerate_update_unimodular hE hNonzero isUnit_one ((p : ZMod (p ^ n)) ^ (i + j) * 1) using 3
       simp [Function.update_apply]
     have hShiftedAlphaLeGamma : ∀ m, level2 (fun l => a (α, l)) (m + (i + j)) ≤ level2 (fun l => a (γ, l)) m := fun m =>
-      (tailWeight_antitone _ (by omega)).trans (hComp2 m)
+      (tailWeight_antitone _ (by omega)).trans (hCongrLe m)
     have hmid : ξ E (wittShear2 α γ z) a = ζ E a := by
       have e : wittShear2 α γ z = wittShear2 α γ ((p : ResidueClosureWittVectors p) ^ (i + (j + 1)) * (χ' * s)) *
           (integerShear α γ ((p : ℤ) ^ (i + j))).map (Int.cast : ℤ → ResidueClosureWittVectors p) := by
@@ -224,9 +215,9 @@ theorem shear_base_of_precision_bound (lim : FiltrationApproximationLaws) (hξ :
             (((p : ℤ) ^ (i + j) : ℤ) : ResidueClosureWittVectors p) = z := by
           simp only [z]; push_cast; ring
         rw [map_integerShear, wittShear_mul_wittShear hNonzero, hz']
-      rw [e, ← hξ.pull E _ _ a hE hEPrime (isFrame_of_isUnit (isUnit_wittShear hNonzero _)),
-        ih (j + 1) (by omega) _ (χ' * s) hEPrime, hF, hξ.shearMatrix E a α γ (i + j) 1 hNonzero hE hShiftedAlphaLeGamma]
-    obtain ⟨N, -, hN⟩ := hξ.torusElement E γ hE
+      rw [e, ← hξ.pull E _ _ a hE hNondegSum (isFrame_of_isUnit (isUnit_wittShear hNonzero _)),
+        ih (j + 1) (by omega) _ (χ' * s) hNondegSum, hF, hξ.shearMatrix E a α γ (i + j) 1 hNonzero hE hShiftedAlphaLeGamma]
+    obtain ⟨N, -, hN⟩ := hξ.torAction E γ hE
     have hA := hN (scaleRow γ s (wittShear2 α γ z)) a u
         (isFrame_of_isUnit (isUnit_radialRowFactor γ hs (isUnit_wittShear hNonzero z)))
     beta_reduce at hA
@@ -244,9 +235,9 @@ end ShearBaseOfUnitInvariance
 
 open ShearBaseOfUnitInvariance in
 theorem shear_base_of_unit_invariance : ShearBaseOfUnitInvariance := by
-  intro lim p _ _ W n ζ ξ κ _ _ _ hξ _ hU σ _ _ E a α γ i χ hNonzero hE hComp2
+  intro lim p _ _ W n ζ ξ κ _ _ _ hξ _ hU σ _ _ E a α γ i χ hNonzero hE hCongrLe
   rw [updateRow_one_eq_wittShear hNonzero]
-  simpa using shear_base_of_precision_bound lim hξ hU a hNonzero i hComp2 n 0 (by omega) E χ hE
+  simpa using shear_base_of_precision_bound lim hξ hU a hNonzero i hCongrLe n 0 (by omega) E χ hE
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
 
@@ -267,8 +258,7 @@ namespace AuxiliaryWittRowDistanceBound
 
 variable {p : ℕ} [Fact p.Prime]
 
-theorem dist_valPreservingAut_smul {L : Type*} [CompleteValuedLattice L] (e :
-    AuxiliaryTheory.CoordinateModels.ValPreservingAut L) (x y : Filtration2 L) :
+theorem dist_valPreservingAut_smul {L : Type*} [CompleteValuedLattice L] (e : AuxiliaryTheory.CoordinateModels.ValPreservingAut L) (x y : Filtration2 L) :
     dist (e • x) (e • y) = dist x y :=
   Filtration2.dist_map_eq_of_inner_eq _ _ _ (AuxiliaryTheory.CoordinateModels.ValPreservingAut.inner_smul_smul e x y)
 
@@ -300,8 +290,7 @@ theorem nondegenerate_unit_family {q : ℕ} [NeZero q] {E : SampleDomain → ZMo
   have hf : Function.Surjective f := fun g => ⟨g (), funext fun _ => rfl⟩
   exact hE.comp (PrimeCoordinates.uniform_fibers_surjective_add_hom f hf)
 
-theorem is_frame_single_row_of_coeff_zero_ne_zero {C : Type} (w : Matrix Unit C (ResidueClosureWittVectors p))
-    (x : C) (h : (w () x).coeff 0 ≠ 0) :
+theorem is_frame_single_row_of_coeff_zero_ne_zero {C : Type} (w : Matrix Unit C (ResidueClosureWittVectors p)) (x : C) (h : (w () x).coeff 0 ≠ 0) :
     IsFrame2 w := by
   refine linearIndependent_unique_iff.2 fun e => h ?_
   exact congrFun e x
@@ -354,8 +343,7 @@ theorem dist_integralBlockRow_le {W : PrimeCoordinates.ResidueClosureModel p} [N
   exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hH) (by positivity)
 
 theorem auxiliaryWittRow_zero {A B : Type} [DecidableEq A] [DecidableEq B] (b : B) (k : A) (c : ℕ) :
-    teichmullerPairRow b k c (0 : PrimeCoordinates.PrimeFieldClosure p) = (integerPairRow b k 0).map (Int.cast : ℤ →
-        ResidueClosureWittVectors p) := by
+    teichmullerPairRow b k c (0 : PrimeCoordinates.PrimeFieldClosure p) = (integerPairRow b k 0).map (Int.cast : ℤ → ResidueClosureWittVectors p) := by
   ext u x
   rcases x with x | x <;> simp [teichmullerPairRow, integerPairRow, Pi.single_apply]
 
@@ -381,8 +369,7 @@ theorem auxiliary_witt_row_distance_bound : AuxiliaryWittRowDistanceBound := by
   set r := (integerPairRow b k ((p : ℤ) ^ c)).map (Int.cast : ℤ → ResidueClosureWittVectors p)
   set a : Unit × Fin n → ℝ≥0 := Pi.single ((), j) 1
   obtain ⟨N, hN, hN'⟩ := hMeasurable b
-  have hIntR : IsFrame2 (teichmullerPairRow b k c t) := is_frame_single_row_of_coeff_zero_ne_zero _ (Sum.inr b)
-      (by simp [teichmullerPairRow])
+  have hIntR : IsFrame2 (teichmullerPairRow b k c t) := is_frame_single_row_of_coeff_zero_ne_zero _ (Sum.inr b) (by simp [teichmullerPairRow])
   have hIntRPrime : IsFrame2 r := is_frame_single_row_of_coeff_zero_ne_zero _ (Sum.inr b) (by simp [r, integerPairRow])
   have hu : ∀ _ : Unit, IsUnit (WittVector.teichmuller p t) :=
       fun _ => tUnit.isUnit.map (WittVector.teichmuller p)
@@ -402,11 +389,11 @@ theorem auxiliary_witt_row_distance_bound : AuxiliaryWittRowDistanceBound := by
   have hDistLe : ∀ (y y' : W.M.F) (e : ℝ), 0 ≤ e → ControlledApprox y y' e → dist y y' ≤ e :=
     fun y y' e he h => (hRule p W.M fun _ => y).2.2 y y' e W.mass he h
   refine le_of_forall_pos_le_add fun ε hε => ?_
-  obtain ⟨D, hDBound, hNondeg3, hDNonneg3, hDConditions⟩ := (h₁.and
+  obtain ⟨D, hDBound, hNondeg, hDNonneg, hDConditions⟩ := (h₁.and
       (h₂.and ((eventually_div_prime_pow_le (p := p) c₁ (half_pos hε)).and
     (eventually_div_prime_pow_le (p := p) c₂ (half_pos hε))))).exists
-  have d₁ := hDistLe _ _ _ (half_pos hε).le (hDBound.mono hDNonneg3)
-  have d₂ := hDistLe _ _ _ (half_pos hε).le (hNondeg3.mono hDConditions)
+  have d₁ := hDistLe _ _ _ (half_pos hε).le (hDBound.mono hDNonneg)
+  have d₂ := hDistLe _ _ _ (half_pos hε).le (hNondeg.mono hDConditions)
   have bound := dist_integralBlockRow_le rule hz hY hY' b k ((p : ℤ) ^ c) j
   rw [← dist_valPreservingAut_smul (T D)]
   rw [dist_comm] at d₂

@@ -33,7 +33,7 @@ variable {K : Type} [Field K]
 structure ProjectiveCoordinateCover (X : Over (Spec (.of K))) (ι : Type) where
   U : ι → X.left.Opens
   t : ∀ j, ι → Γ(X.left, U j)
-  hSegment : ∀ j, IsAffineOpen (U j)
+  hAffine6 : ∀ j, IsAffineOpen (U j)
   cover : ⨆ j, U j = ⊤
   one : ∀ j, t j j = 1
   inf : ∀ i j, U j ⊓ U i = X.left.basicOpen (t j i)
@@ -170,7 +170,7 @@ theorem ProjectiveCoordinateCover.HasProjectiveCoords.ext {R : Type} [CommRing R
     (h : c.HasProjectiveCoords P.left x) (k : c.HasProjectiveCoords Q.left x) : P = Q := by
   obtain ⟨j, h1, h2, h3⟩ := h
   obtain ⟨hEval65, hApplied8⟩ := k.chart_iff_is_unit_and_coords_eq c j
-  refine Over.OverMorphism.ext (eq_of_sectionValues_eq (c.hSegment j) h1 (hEval65.2 h2) fun s => ?_)
+  refine Over.OverMorphism.ext (eq_of_sectionValues_eq (c.hAffine6 j) h1 (hEval65.2 h2) fun s => ?_)
   obtain ⟨p, hp⟩ := c.gen j s
   rw [hp R e P h1, hp R e Q (hEval65.2 h2)]
   exact congrArg (eval₂ e · p) (funext fun i => h2.mul_left_cancel ((h3 i).symm.trans (hApplied8 h2 i)))
@@ -194,21 +194,21 @@ theorem ProjectiveCoordinateCover.HasProjectiveCoords.descend4 {F Ω : Type} [Fi
       map_mul' a b := ψ.injective (by simp [hf])
       map_zero' := ψ.injective (by simp [hf])
       map_add' a b := ψ.injective (by simp [hf]) }
-  obtain ⟨hEval65, hApplied8⟩ := eval_section_from_spec (c.hSegment j) φ
-  have e2 : specMap3 ψ ≫ specMap3 φ ≫ (c.hSegment j).fromSpec = P.left := by
-    rw [← spec_sectionValueHom_fromSpec (c.hSegment j) h1,
+  obtain ⟨hEval65, hApplied8⟩ := eval_section_from_spec (c.hAffine6 j) φ
+  have e2 : specMap3 ψ ≫ specMap3 φ ≫ (c.hAffine6 j).fromSpec = P.left := by
+    rw [← spec_sectionValueHom_fromSpec (c.hAffine6 j) h1,
       show sectionValueHom h1 = ψ.comp φ from RingHom.ext fun s => (hf s).symm,
       ← Category.assoc]
     exact congrArg (· ≫ _) (Spec.map_comp (CommRingCat.ofHom φ) (CommRingCat.ofHom ψ)).symm
-  refine ⟨Over.homMk (specMap3 φ ≫ (c.hSegment j).fromSpec) ?_, ⟨j, hEval65, ?_, fun i => ψ.injective ?_⟩,
+  refine ⟨Over.homMk (specMap3 φ ≫ (c.hAffine6 j).fromSpec) ?_, ⟨j, hEval65, ?_, fun i => ψ.injective ?_⟩,
     e2⟩
-  · obtain ⟨g, hg⟩ := Spec.map_surjective ((specMap3 φ ≫ (c.hSegment j).fromSpec) ≫ X.hom)
-    have e3 : Spec.map (g ≫ CommRingCat.ofHom ψ) = specMap3 (ψ.comp e) := by
+  · obtain ⟨g, hg⟩ := Spec.map_surjective ((specMap3 φ ≫ (c.hAffine6 j).fromSpec) ≫ X.hom)
+    have hSpecMapEq : Spec.map (g ≫ CommRingCat.ofHom ψ) = specMap3 (ψ.comp e) := by
       rw [Spec.map_comp, hg, ← Category.assoc]
       exact (congrArg (· ≫ X.hom) e2).trans (Over.w P)
-    have hEstimate12 : g = CommRingCat.ofHom e := CommRingCat.hom_ext (RingHom.ext fun a =>
-      ψ.injective (congrArg (fun f => f.hom a) (Spec.map_injective e3)))
-    exact hg.symm.trans (congrArg Spec.map hEstimate12)
+    have hGEq : g = CommRingCat.ofHom e := CommRingCat.hom_ext (RingHom.ext fun a =>
+      ψ.injective (congrArg (fun f => f.hom a) (Spec.map_injective hSpecMapEq)))
+    exact hg.symm.trans (congrArg Spec.map hGEq)
   · exact Ne.isUnit fun m => h2.ne_zero (by simp [m])
   · refine (h3 i).trans ?_
     rw [map_mul, sectionValue_eq_hom h1, ← hf]
@@ -253,7 +253,7 @@ structure IsIrreducibleProjectiveImage {k G ι : Type} [Field k] (x : G → ι �
   inj : ∀ a b (c : k), x a = c • x b → a = b
   closed : ∀ y : ι → k, y ≠ 0 → (∀ p : MvPolynomial ι k,
     (∀ a (c : k), eval (c • x a) p = 0) → eval y p = 0) → ∃ (a : G) (c : k), y = c • x a
-  exists_torsion_mul_eval_ne_zero : ∀ p q : MvPolynomial ι k, (∀ a (c : k), eval (c • x a) (p * q) = 0) →
+  prime4 : ∀ p q : MvPolynomial ι k, (∀ a (c : k), eval (c • x a) (p * q) = 0) →
     (∀ a (c : k), eval (c • x a) p = 0) ∨ ∀ a (c : k), eval (c • x a) q = 0
 
 structure ThetaParametrization {k E ι : Type} [Field k] [NormedAddCommGroup E] [NormedSpace ℂ E] [Fintype ι]
@@ -288,7 +288,7 @@ structure GaloisProjectiveImage (k : AlgebraicIntermediateField) {G ι : Type} [
   closed : ∀ y : ι → RationalAlgebraicClosure, y ≠ 0 → (∀ p : MvPolynomial ι RationalAlgebraicClosure,
     (∀ a (c : RationalAlgebraicClosure), eval (c • x a) p = 0) → eval y p = 0) → ∃ (a : G) (c : RationalAlgebraicClosure),
       y = c • x a
-  exists_torsion_mul_eval_ne_zero : ∀ p q : MvPolynomial ι RationalAlgebraicClosure, (∀ a (c : RationalAlgebraicClosure), eval (c • x a) (p * q) = 0) →
+  prime4 : ∀ p q : MvPolynomial ι RationalAlgebraicClosure, (∀ a (c : RationalAlgebraicClosure), eval (c • x a) (p * q) = 0) →
     (∀ a (c : RationalAlgebraicClosure), eval (c • x a) p = 0) ∨ ∀ a (c : RationalAlgebraicClosure), eval (c • x a) q = 0
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
@@ -366,9 +366,9 @@ theorem theta_finite_product (h : ProjectiveLatticeUniformization e Λ f) :
     fun (z : J → E) (x : J → ι) => ∏ j, f (z j) (x j) := by
   have d : ∀ j i, Differentiable ℂ fun z : J → E => f (z j) i := fun j i =>
     (differentiable_pi.1 h.diff i).comp (differentiable_apply j)
-  have hSplitBound : Differentiable ℂ fun (z : J → E) (x : J → ι) => ∏ j, f (z j) (x j) :=
+  have hProdDiff : Differentiable ℂ fun (z : J → E) (x : J → ι) => ∏ j, f (z j) (x j) :=
     differentiable_pi.2 fun x => differentiable_finset_prod2 _ fun j => d j _
-  refine ⟨hSplitBound, fun z => ?_, fun z w => ?_, fun z t c k => ?_, ?_, fun z n hn hz => ?_⟩
+  refine ⟨hProdDiff, fun z => ?_, fun z w => ?_, fun z t c k => ?_, ?_, fun z n hn hz => ?_⟩
   · choose x hx using fun j => Function.ne_iff.1 (h.ne (z j))
     exact Function.ne_iff.2 ⟨x, Finset.prod_ne_zero_iff.2 fun k _ => hx k⟩
   · rw [tensor_proportional_iff fun j => h.ne (z j)]
@@ -377,14 +377,14 @@ theorem theta_finite_product (h : ProjectiveLatticeUniformization e Λ f) :
     choose x hx using fun j => Function.ne_iff.1 (h.ne (z j))
     have A : ∏ k ∈ Finset.univ.erase j, f (z k) (x k) ≠ 0 :=
       Finset.prod_ne_zero_iff.2 fun k _ => hx k
-    have hHAux7 := (differentiable_finset_prod2 (Finset.univ.erase j) (fun k =>
+    have hFDeriv := (differentiable_finset_prod2 (Finset.univ.erase j) (fun k =>
       d k (x k)) z).hasFDerivAt
-    generalize fderiv ℂ (fun z : J → E => ∏ k ∈ Finset.univ.erase j, f (z k) (x k)) z = H at hHAux7
+    generalize fderiv ℂ (fun z : J → E => ∏ k ∈ Finset.univ.erase j, f (z k) (x k)) z = H at hFDeriv
     refine h.vanishing4 (z j) (t j) (c - H t / ∏ k ∈ Finset.univ.erase j, f (z k) (x k)) (funext fun i =>
       ?_)
-    have a := hasFDerivAt_pi'.1 (hSplitBound z).hasFDerivAt (Function.update x j i)
+    have a := hasFDerivAt_pi'.1 (hProdDiff z).hasFDerivAt (Function.update x j i)
     have b := ((hasFDerivAt_pi'.1 (h.diff (z j)).hasFDerivAt i).comp z
-      (hasFDerivAt_apply (𝕜 := ℂ) j z)).fun_mul hHAux7
+      (hasFDerivAt_apply (𝕜 := ℂ) j z)).fun_mul hFDeriv
     simp only [prod_update_eq_mul_prod_erase2] at a
     have hEval65 := DFunLike.congr_fun (a.unique b) t
     have hApplied8 := congrFun k (Function.update x j i)
@@ -397,8 +397,8 @@ theorem theta_finite_product (h : ProjectiveLatticeUniformization e Λ f) :
     linear_combination -hEval65
   · obtain ⟨C, c1, c2⟩ := h.exists_compact
     refine ⟨Set.pi Set.univ fun _ => C, isCompact_univ_pi fun _ => c1, fun z => ?_⟩
-    choose w hWidthBound hNotMemRange using fun j => c2 (z j)
-    exact ⟨w, fun j _ => hWidthBound j, fun j _ => hNotMemRange j⟩
+    choose w hWSpec19 hNotMemRange using fun j => c2 (z j)
+    exact ⟨w, fun j _ => hWSpec19 j, fun j _ => hNotMemRange j⟩
   · choose c y hy using fun j => h.alg (z j) n hn (hz j trivial)
     exact ⟨∏ j, c j, fun x => ∏ j, y j (x j), funext fun x => by
       simp [hy, Finset.prod_mul_distrib]⟩

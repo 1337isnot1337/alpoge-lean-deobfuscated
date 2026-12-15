@@ -82,8 +82,8 @@ def BoundedUniversalPoint : Prop :=
   ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.DataAndLawsOfSize g θ → ∀ (K : Type) [Field K] [Algebra S.k K] (o : Fin (S.r + 1))
     (ζ : Fin (S.r + 1) → K), S.ω.IsGenericPoint2 o ζ →
     ∃ (K₀ : Type) (_ : Field K₀) (_ : Algebra S.k K₀) (_ : Algebra S.E K₀) (_ : IsScalarTower S.k S.E K₀)
-      (Z : S.G.RationalPoint2 K₀) (chartIndex4 : Fin (S.r + 1)) (zetaZero : Fin (S.r + 1) → K₀) (T₀ : Finset (Fin (S.r + 1))),
-      S.PointOfSize (G g) Z chartIndex4 zetaZero T₀ ∧ S.specialisations Z = Set.univ
+      (Z : S.G.RationalPoint2 K₀) (chartIndex4 : Fin (S.r + 1)) (ground2 : Fin (S.r + 1) → K₀) (T₀ : Finset (Fin (S.r + 1))),
+      S.PointOfSize (G g) Z chartIndex4 ground2 T₀ ∧ S.specialisations Z = Set.univ
 
 def BoundedDifferentialBasis : Prop :=
   ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.DataAndLawsOfSize g θ → ∀ (Ω : Type) [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]

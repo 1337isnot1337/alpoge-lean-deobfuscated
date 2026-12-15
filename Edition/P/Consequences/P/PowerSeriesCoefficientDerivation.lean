@@ -117,17 +117,17 @@ private theorem division_quotient_eq_rational_form (A B : K⟦X⟧) (p : ℕ) (x
       RatFunc.X - RatFunc.C (HahnSeries.ofPowerSeries ℤ K (x k)) := by
     intro k
     rw [map_sub, toRatFunc_X, toRatFunc_C]
-  have hNonzero : ∀ k, RatFunc.X - RatFunc.C (HahnSeries.ofPowerSeries ℤ K (x k)) ≠ 0 := by
+  have hLinearNe : ∀ k, RatFunc.X - RatFunc.C (HahnSeries.ofPowerSeries ℤ K (x k)) ≠ 0 := by
     intro k
     rw [← he]
     exact toRatFunc_ne_zero (Polynomial.X_sub_C_ne_zero _)
   have hQ : toRatFuncLaurent K (squaredRootProduct p x) ≠ 0 := by
     rw [squaredRootProduct, map_prod]
-    exact Finset.prod_ne_zero_iff.mpr fun k _ => by rw [map_pow, he]; exact pow_ne_zero 2 (hNonzero k)
+    exact Finset.prod_ne_zero_iff.mpr fun k _ => by rw [map_pow, he]; exact pow_ne_zero 2 (hLinearNe k)
   unfold veluXMap
   rw [map_add, add_div, map_mul, mul_div_assoc, div_self hQ, mul_one, toRatFunc_X]
   congr 1
-  have hPointwise : ∀ k ∈ Finset.Ico 1 p,
+  have hTerm : ∀ k ∈ Finset.Ico 1 p,
       RatFunc.C (3 * HahnSeries.ofPowerSeries ℤ K (x k) ^ 2 + HahnSeries.ofPowerSeries ℤ K A) /
           (RatFunc.X - RatFunc.C (HahnSeries.ofPowerSeries ℤ K (x k))) +
         2 * RatFunc.C (HahnSeries.ofPowerSeries ℤ K (x k) ^ 3 +
@@ -138,10 +138,10 @@ private theorem division_quotient_eq_rational_form (A B : K⟦X⟧) (p : ℕ) (x
           Polynomial.C (2 * (x k ^ 3 + A * x k + B))) /
         toRatFuncLaurent K ((Polynomial.X - Polynomial.C (x k)) ^ 2) := by
     intro k _
-    have h1 := hNonzero k
+    have h1 := hLinearNe k
     simp only [map_add, map_mul, map_pow, map_sub, toRatFunc_C, toRatFunc_X, map_ofNat] at h1 ⊢
     field_simp
-  rw [Finset.sum_congr rfl hPointwise, sum_div_eq_common_denominator _ _ _ fun k _ => toRatFunc_ne_zero
+  rw [Finset.sum_congr rfl hTerm, sum_div_eq_common_denominator _ _ _ fun k _ => toRatFunc_ne_zero
     (pow_ne_zero 2 (Polynomial.X_sub_C_ne_zero _)), divisionRemainderNumerator, squaredRootProduct, map_sum, map_prod]
   simp only [map_mul, map_prod]
 
@@ -173,8 +173,8 @@ private theorem wronskian_ne_zero (A B : K⟦X⟧) (p : ℕ) (x : ℕ → K⟦X�
         squaredRootProduct p x -
       (Polynomial.X * squaredRootProduct p x + divisionRemainderNumerator A B p x) *
         Polynomial.derivative (squaredRootProduct p x) ≠ 0 := by
-  have hMon : (squaredRootProduct p x).Monic := squaredRootProduct_monic p x
-  have hdeg : (squaredRootProduct p x).natDegree = 2 * (Finset.Ico 1 p).card :=
+  have hMonic : (squaredRootProduct p x).Monic := squaredRootProduct_monic p x
+  have hNatDeg : (squaredRootProduct p x).natDegree = 2 * (Finset.Ico 1 p).card :=
     natDegree_prod_sq_linear _ x
   have htail := remainder_natDegree_le A B p x
   set Q := squaredRootProduct p x with hQ
@@ -187,14 +187,14 @@ private theorem wronskian_ne_zero (A B : K⟦X⟧) (p : ℕ) (x : ℕ → K⟦X�
   rw [hW]
   intro h0
   have h1 : (Q ^ 2).coeff (2 * Q.natDegree) = 1 := by
-    have h := (hMon.pow 2).coeff_natDegree
-    rwa [hMon.natDegree_pow 2] at h
+    have h := (hMonic.pow 2).coeff_natDegree
+    rwa [hMonic.natDegree_pow 2] at h
   have h2 : (Polynomial.derivative M * Q - M * Polynomial.derivative Q).coeff
       (2 * Q.natDegree) = 0 := by
     rcases Nat.eq_zero_or_pos (Finset.Ico 1 p).card with hs | hs
-    · have hMBound : M = 0 := by
+    · have hMZero : M = 0 := by
         rw [hM, divisionRemainderNumerator, Finset.card_eq_zero.mp hs, Finset.sum_empty]
-      simp [hMBound]
+      simp [hMZero]
     · apply Polynomial.coeff_eq_zero_of_natDegree_lt
       refine (Polynomial.natDegree_sub_le _ _).trans_lt (max_lt ?_ ?_)
       · refine Polynomial.natDegree_mul_le.trans_lt ?_
@@ -207,20 +207,20 @@ private theorem wronskian_ne_zero (A B : K⟦X⟧) (p : ℕ) (x : ℕ → K⟦X�
   simp only [Polynomial.coeff_add, h1, h2, add_zero, Polynomial.coeff_zero] at hc
   exact one_ne_zero hc
 
-private theorem coeff_derivation_curve_identity (A B hFamily7 JacobianTransfer : K⟦X⟧) (N Q f W M : K⟦X⟧[X])
+private theorem coeff_derivation_curve_identity (A B veluA veluB : K⟦X⟧) (N Q f W M : K⟦X⟧[X])
     (hf : f = Polynomial.X ^ 3 + Polynomial.C A * Polynomial.X + Polynomial.C B)
-    (hDense : W = Polynomial.derivative N * Q - N * Polynomial.derivative Q)
-    (hMAux4 : M = coeffDerivative3 K N * Q - N * coeffDerivative3 K Q) (hW : W ≠ 0)
-    (hP : f * W ^ 2 = Q * (N ^ 3 + Polynomial.C hFamily7 * N * Q ^ 2 + Polynomial.C JacobianTransfer * Q ^ 3)) :
-    Q * (Polynomial.C (PowerSeries.derivative (R := K) hFamily7) * N * Q ^ 2 +
-        Polynomial.C (PowerSeries.derivative (R := K) JacobianTransfer) * Q ^ 3) =
+    (hWDef7 : W = Polynomial.derivative N * Q - N * Polynomial.derivative Q)
+    (hMDef9 : M = coeffDerivative3 K N * Q - N * coeffDerivative3 K Q) (hW : W ≠ 0)
+    (hP : f * W ^ 2 = Q * (N ^ 3 + Polynomial.C veluA * N * Q ^ 2 + Polynomial.C veluB * Q ^ 3)) :
+    Q * (Polynomial.C (PowerSeries.derivative (R := K) veluA) * N * Q ^ 2 +
+        Polynomial.C (PowerSeries.derivative (R := K) veluB) * Q ^ 3) =
       (Polynomial.C (PowerSeries.derivative (R := K) A) * Polynomial.X +
           Polynomial.C (PowerSeries.derivative (R := K) B)) * W ^ 2 +
         2 * f * W * Polynomial.derivative M - Polynomial.derivative f * W * M -
           2 * f * Polynomial.derivative W * M := by
   have h1 := congrArg (coeffDerivative3 K) hP
   have h2 := congrArg Polynomial.derivative hP
-  subst hf hDense hMAux4
+  subst hf hWDef7 hMDef9
   apply mul_left_cancel₀ hW
   simp only [pow_two, pow_three, coeff_derivation_add, coeff_derivation_sub, coeff_derivation_mul,
     coeff_derivation_C, coeff_derivation_X, coeff_derivation_derivative_comm, Polynomial.derivative_add,
@@ -235,22 +235,22 @@ private theorem coeff_derivation_curve_identity (A B hFamily7 JacobianTransfer :
 theorem quotient_curve_derivation_witness : VeluParameterDerivativeReduction := by
   intro K _ _ A B p x H
   have hI := division_quotient_eq_rational_form A B p x
-  have hQNonneg : squaredRootProduct p x ≠ 0 := (squaredRootProduct_monic p x).ne_zero
-  have hWNeZero := wronskian_ne_zero A B p x
-  have hAFour : HahnSeries.ofPowerSeries ℤ K (veluCoeffA A p x) =
+  have hProdNe : squaredRootProduct p x ≠ 0 := (squaredRootProduct_monic p x).ne_zero
+  have hWronskian := wronskian_ne_zero A B p x
+  have hCoeffA : HahnSeries.ofPowerSeries ℤ K (veluCoeffA A p x) =
       veluCoeffA (HahnSeries.ofPowerSeries ℤ K A) p (fun k => HahnSeries.ofPowerSeries ℤ K (x k)) := by
     simp only [veluCoeffA, map_sub, map_mul, map_sum, map_add, map_pow, map_ofNat]
-  have hPoly : HahnSeries.ofPowerSeries ℤ K (veluCoeffB A B p x) =
+  have hCoeffB : HahnSeries.ofPowerSeries ℤ K (veluCoeffB A B p x) =
       veluCoeffB (HahnSeries.ofPowerSeries ℤ K A) (HahnSeries.ofPowerSeries ℤ K B) p
         (fun k => HahnSeries.ofPowerSeries ℤ K (x k)) := by
     simp only [veluCoeffB, map_sub, map_mul, map_sum, map_add, map_pow, map_ofNat]
   set Q := squaredRootProduct p x
   set N := Polynomial.X * Q + divisionRemainderNumerator A B p x
-  set W := Polynomial.derivative N * Q - N * Polynomial.derivative Q with hDense
+  set W := Polynomial.derivative N * Q - N * Polynomial.derivative Q with hWDef7
   set f : K⟦X⟧[X] := Polynomial.X ^ 3 + Polynomial.C A * Polynomial.X + Polynomial.C B with hf
-  set M := coeffDerivative3 K N * Q - N * coeffDerivative3 K Q with hMAux4
-  set hFamily7 := veluCoeffA A p x
-  set JacobianTransfer := veluCoeffB A B p x
+  set M := coeffDerivative3 K N * Q - N * coeffDerivative3 K Q with hMDef9
+  set veluA := veluCoeffA A p x
+  set veluB := veluCoeffB A B p x
   have hfNeZero : f ≠ 0 := by
     intro h
     have h3 : f.coeff 3 = 1 := by
@@ -258,22 +258,22 @@ theorem quotient_curve_derivation_witness : VeluParameterDerivativeReduction := 
       simp
     rw [h, Polynomial.coeff_zero] at h3
     exact zero_ne_one h3
-  have hApply3 : toRatFuncLaurent K f =
+  have hMapEq : toRatFuncLaurent K f =
       weierstrassCubic2 (HahnSeries.ofPowerSeries ℤ K A) (HahnSeries.ofPowerSeries ℤ K B) := by
     simp [hf, weierstrassCubic2, toRatFunc_X, toRatFunc_C]
-  have hDerivative : ratFuncDerivative3 (toRatFuncLaurent K N / toRatFuncLaurent K Q) =
-      toRatFuncLaurent K W / toRatFuncLaurent K Q ^ 2 := ratfunc_deriv_div N Q hQNonneg
-  have hq := toRatFunc_ne_zero hQNonneg
-  have hw := toRatFunc_ne_zero hWNeZero
+  have hSchwarz : ratFuncDerivative3 (toRatFuncLaurent K N / toRatFuncLaurent K Q) =
+      toRatFuncLaurent K W / toRatFuncLaurent K Q ^ 2 := ratfunc_deriv_div N Q hProdNe
+  have hq := toRatFunc_ne_zero hProdNe
+  have hw := toRatFunc_ne_zero hWronskian
   have hfq := toRatFunc_ne_zero hfNeZero
   unfold VeluDifferentialIdentity at H
-  rw [← hI, ← hAFour, ← hPoly, ← hApply3, hDerivative, ← toRatFunc_C, ← toRatFunc_C] at H
-  have hP : f * W ^ 2 = Q * (N ^ 3 + Polynomial.C hFamily7 * N * Q ^ 2 + Polynomial.C JacobianTransfer * Q ^ 3) := by
+  rw [← hI, ← hCoeffA, ← hCoeffB, ← hMapEq, hSchwarz, ← toRatFunc_C, ← toRatFunc_C] at H
+  have hP : f * W ^ 2 = Q * (N ^ 3 + Polynomial.C veluA * N * Q ^ 2 + Polynomial.C veluB * Q ^ 3) := by
     apply toRatFuncLaurent_injective
     field_simp at H
     simp only [map_mul, map_add, map_pow]
     linear_combination H
-  have hT := congrArg (toRatFuncLaurent K) (coeff_derivation_curve_identity A B hFamily7 JacobianTransfer N Q f W M hf hDense hMAux4 hWNeZero hP)
+  have hT := congrArg (toRatFuncLaurent K) (coeff_derivation_curve_identity A B veluA veluB N Q f W M hf hWDef7 hMDef9 hWronskian hP)
   refine ⟨toRatFuncLaurent K M / toRatFuncLaurent K (f * W), ?_⟩
   have hPi := congrArg (toRatFuncLaurent K) hP
   have hd : Polynomial.derivative f = 3 * Polynomial.X ^ 2 + Polynomial.C A := by
@@ -295,14 +295,14 @@ theorem quotient_curve_derivation_witness : VeluParameterDerivativeReduction := 
     exact toRatFunc_ne_zero h2'
   rw [← hI]
   unfold weierstrassDifferentialOperator
-  rw [← hApply3, ratfunc_deriv_div M (f * W) (mul_ne_zero hfNeZero hWNeZero), ← hf']
+  rw [← hMapEq, ratfunc_deriv_div M (f * W) (mul_ne_zero hfNeZero hWronskian), ← hf']
   simp only [← toRatFunc_C, ← toRatFunc_X]
   simp only [map_mul, map_add, map_sub, map_pow, map_ofNat] at hT
   simp only [map_mul, map_add, map_pow] at hPi
   simp only [Polynomial.derivative_mul, map_mul, map_add, map_sub]
   have hg : (toRatFuncLaurent K N / toRatFuncLaurent K Q) ^ 3 +
-      toRatFuncLaurent K (Polynomial.C hFamily7) * (toRatFuncLaurent K N / toRatFuncLaurent K Q) +
-        toRatFuncLaurent K (Polynomial.C JacobianTransfer) =
+      toRatFuncLaurent K (Polynomial.C veluA) * (toRatFuncLaurent K N / toRatFuncLaurent K Q) +
+        toRatFuncLaurent K (Polynomial.C veluB) =
       toRatFuncLaurent K f * toRatFuncLaurent K W ^ 2 / toRatFuncLaurent K Q ^ 4 := by
     rw [eq_div_iff (pow_ne_zero 4 hq)]
     field_simp

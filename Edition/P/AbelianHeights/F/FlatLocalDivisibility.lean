@@ -6,7 +6,7 @@ idempotents using étale integral closure, and deduces localizations at primes a
 import Mathlib
 
 noncomputable section
-namespace ArithmeticCore.AbelianHeights2.TensorValuationExtension
+namespace ArithmeticCore.AbelianHeights2.LocalStructure4
 open MvPolynomial TensorProduct Algebra nonZeroDivisors
 
 variable {O B T σ : Type} [CommRing O] [CommRing B] [CommRing T]
@@ -150,4 +150,4 @@ theorem isDomain_localization_atPrime (q : Ideal B) [hq : q.IsPrime] : IsDomain 
   exact (em' (e ∈ q)).imp (fun z => ⟨⟨e, z⟩ * m, (mul_assoc _ _ _).trans p⟩) fun z =>
     ⟨⟨_, fun w => hq.one_notMem (by simpa using add_mem w z)⟩, r⟩
 
-end ArithmeticCore.AbelianHeights2.TensorValuationExtension
+end ArithmeticCore.AbelianHeights2.LocalStructure4

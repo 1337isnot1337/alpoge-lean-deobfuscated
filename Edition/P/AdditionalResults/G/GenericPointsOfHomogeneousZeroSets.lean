@@ -19,10 +19,10 @@ private theorem aeval_smul_of_isHomogeneous18 {R S σ : Type} [CommSemiring R] [
   classical
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 private theorem empty_constraints_iff_common_zero {y : Fin (r + 1) → E} : IsConstrainedCommonZero ρ ∅ y ↔ IsNonzeroCommonZero ρ y := by
@@ -58,8 +58,8 @@ private theorem mul_vanish_iff_of_irreducible (hirr : IsIrreducibleZeroLocus ρ 
   · intro h
     rcases hirr.2 p c a b hp hc fun y hy => h y (empty_constraints_iff_common_zero.1 hy) with h' | h'
     · exact fun y hy => h' y (empty_constraints_iff_common_zero.2 hy)
-    · obtain ⟨y, hy, hCoeff3⟩ := hNonzero
-      exact absurd (h' y (empty_constraints_iff_common_zero.2 hy)) hCoeff3
+    · obtain ⟨y, hy, hyNotMem⟩ := hNonzero
+      exact absurd (h' y (empty_constraints_iff_common_zero.2 hy)) hyNotMem
   · intro h y hy
     rw [map_mul, h y hy, zero_mul]
 
@@ -80,21 +80,21 @@ theorem exists_limit_of_approx (hρ : ArithmeticResults.LogCotangent2.Homogeneou
       ∀ b, ξ b ≠ 0 → ∀ a : MvPolynomial (Fin (r + 1)) k,
         (aeval (fun l => ξ l / ξ b) a = 0 ↔ ∀ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y → y b = 1 → aeval y a = 0) := by
   classical
-  obtain ⟨hyPos, hy0⟩ := hirr.1
-  replace hy0 : IsNonzeroCommonZero ρ hyPos := empty_constraints_iff_common_zero.1 hy0
-  obtain ⟨o, ho⟩ : ∃ o, hyPos o ≠ 0 := by
+  obtain ⟨commonZero, hy0⟩ := hirr.1
+  replace hy0 : IsNonzeroCommonZero ρ commonZero := empty_constraints_iff_common_zero.1 hy0
+  obtain ⟨o, ho⟩ : ∃ o, commonZero o ≠ 0 := by
     by_contra h
     push_neg at h
     exact hy0.1 (funext h)
-  have hy1 : IsNonzeroCommonZero ρ ((hyPos o)⁻¹ • hyPos) := common_zero_smul hρ hy0 (inv_ne_zero ho)
-  have hNormalize2 : ((hyPos o)⁻¹ • hyPos) o = 1 := by simp [ho]
-  have hXAux2 : ∃ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y ∧ aeval y (X o : MvPolynomial (Fin (r + 1)) k) ≠ 0 :=
+  have hy1 : IsNonzeroCommonZero ρ ((commonZero o)⁻¹ • commonZero) := common_zero_smul hρ hy0 (inv_ne_zero ho)
+  have hNormalize2 : ((commonZero o)⁻¹ • commonZero) o = 1 := by simp [ho]
+  have hExistsNonzero : ∃ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y ∧ aeval y (X o : MvPolynomial (Fin (r + 1)) k) ≠ 0 :=
     ⟨_, hy1, by simp [hNormalize2]⟩
-  have hTLeH3 : ∀ (a a' : MvPolynomial (Fin (r + 1)) k) (e : ℕ), a'.IsHomogeneous e →
+  have hHomogAux : ∀ (a a' : MvPolynomial (Fin (r + 1)) k) (e : ℕ), a'.IsHomogeneous e →
       (∀ x : Fin (r + 1) → E, x o = 1 → aeval x a' = aeval x a) →
       (a ∈ chartVanishingIdeal ρ E o ↔ ∀ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y → aeval y a' = 0) := by
     intro a a' e he hx
-    rw [mem_chart_vanishing_ideal_iff2, ← mul_vanish_iff_of_irreducible hirr he (isHomogeneous_X k o) hXAux2, ← chart_vanish_iff_mul_coord_vanish hρ he o]
+    rw [mem_chart_vanishing_ideal_iff2, ← mul_vanish_iff_of_irreducible hirr he (isHomogeneous_X k o) hExistsNonzero, ← chart_vanish_iff_mul_coord_vanish hρ he o]
     exact forall_congr' fun y => imp_congr_right fun _ => forall_congr' fun h1 => by rw [hx y h1]
   haveI : (chartVanishingIdeal ρ E o).IsPrime := by
     refine ⟨?_, fun {a b} hab => ?_⟩
@@ -105,8 +105,8 @@ theorem exists_limit_of_approx (hρ : ArithmeticResults.LogCotangent2.Homogeneou
       exact one_ne_zero this
     · obtain ⟨a', ha', hxa⟩ := ArithmeticResults.LogCotangent2.exists_homogeneous_chart_extension a o _ le_rfl
       obtain ⟨b', hb', hxb⟩ := ArithmeticResults.LogCotangent2.exists_homogeneous_chart_extension b o _ le_rfl
-      rw [hTLeH3 a a' _ ha' fun x h => hxa E x h, hTLeH3 b b' _ hb' fun x h => hxb E x h]
-      have hab' := (hTLeH3 (a * b) (a' * b') _ (ha'.mul hb') fun x h => by
+      rw [hHomogAux a a' _ ha' fun x h => hxa E x h, hHomogAux b b' _ hb' fun x h => hxb E x h]
+      have hab' := (hHomogAux (a * b) (a' * b') _ (ha'.mul hb') fun x h => by
         rw [map_mul, map_mul, hxa E x h, hxb E x h]).1 hab
       rcases hirr.2 a' b' _ _ ha' hb' fun y hy => hab' y (empty_constraints_iff_common_zero.1 hy) with h | h
       · exact Or.inl fun y hy => h y (empty_constraints_iff_common_zero.2 hy)
@@ -115,16 +115,16 @@ theorem exists_limit_of_approx (hρ : ArithmeticResults.LogCotangent2.Homogeneou
   let f : MvPolynomial (Fin (r + 1)) k →ₐ[k] FractionRing Q :=
     (IsScalarTower.toAlgHom k Q (FractionRing Q)).comp (Ideal.Quotient.mkₐ k _)
   have hf : ∀ p, aeval (fun l => f (X l)) p = f p := fun p => (DFunLike.congr_fun (aeval_unique f) p).symm
-  have hfNeZero2 : ∀ p, f p = 0 ↔ p ∈ chartVanishingIdeal ρ E o := by
+  have hfZeroIff : ∀ p, f p = 0 ↔ p ∈ chartVanishingIdeal ρ E o := by
     intro p
     simp only [f, AlgHom.comp_apply, IsScalarTower.toAlgHom_apply, Ideal.Quotient.mkₐ_eq_mk]
     rw [map_eq_zero_iff _ (IsFractionRing.injective Q (FractionRing Q))]
     exact Ideal.Quotient.eq_zero_iff_mem
   refine ⟨FractionRing Q, inferInstance, inferInstance, o, fun l => f (X l), ?_, ?_, ?_, ?_⟩
-  · rw [← sub_eq_zero, ← map_one f, ← map_sub, hfNeZero2]
+  · rw [← sub_eq_zero, ← map_one f, ← map_sub, hfZeroIff]
     exact fun y _ h1 => by simp [h1]
   · intro i
-    rw [hf, hfNeZero2]
+    rw [hf, hfZeroIff]
     exact fun y hy _ => hy.2 i
   · rw [eq_top_iff]
     intro z _
@@ -142,18 +142,18 @@ theorem exists_limit_of_approx (hρ : ArithmeticResults.LogCotangent2.Homogeneou
     exact div_mem (key p) (key q)
   · intro b hb a
     obtain ⟨a', ha', hxa⟩ := ArithmeticResults.LogCotangent2.exists_homogeneous_chart_extension a b _ le_rfl
-    have hBAux2 : ∃ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y ∧ aeval y (X b : MvPolynomial (Fin (r + 1)) k) ≠ 0 := by
+    have hExistsNonzeroB : ∃ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y ∧ aeval y (X b : MvPolynomial (Fin (r + 1)) k) ≠ 0 := by
       by_contra hcon
       push_neg at hcon
-      exact hb ((hfNeZero2 _).2 fun y hy _ => hcon y hy)
+      exact hb ((hfZeroIff _).2 fun y hy _ => hcon y hy)
     have h1 : aeval (fun l => f (X l) / f (X b)) a = (f (X b))⁻¹ ^ a.totalDegree * f a' := by
       rw [← hxa (FractionRing Q) _ (div_self hb), ← hf a']
       have : (fun l => f (X l) / f (X b)) = (f (X b))⁻¹ • fun l => f (X l) := by
         funext l
         simp [div_eq_inv_mul]
       rw [this, aeval_smul_of_isHomogeneous18 ha']
-    rw [h1, mul_eq_zero, or_iff_right (pow_ne_zero _ (inv_ne_zero hb)), hfNeZero2, hTLeH3 a' a' _ ha' fun _ _ => rfl,
-      ← mul_vanish_iff_of_irreducible hirr ha' (isHomogeneous_X k b) hBAux2, ← chart_vanish_iff_mul_coord_vanish hρ ha' b]
+    rw [h1, mul_eq_zero, or_iff_right (pow_ne_zero _ (inv_ne_zero hb)), hfZeroIff, hHomogAux a' a' _ ha' fun _ _ => rfl,
+      ← mul_vanish_iff_of_irreducible hirr ha' (isHomogeneous_X k b) hExistsNonzeroB, ← chart_vanish_iff_mul_coord_vanish hρ ha' b]
     exact forall_congr' fun y => imp_congr_right fun _ => forall_congr' fun h1 => by rw [hxa E y h1]
 
 theorem generic_aeval_zero_iff_vanishes (hρ : ArithmeticResults.LogCotangent2.Homogeneous2 ρ) (hirr : IsIrreducibleZeroLocus ρ ∅ E)
@@ -163,7 +163,7 @@ theorem generic_aeval_zero_iff_vanishes (hρ : ArithmeticResults.LogCotangent2.H
     {q : MvPolynomial (Fin (r + 1)) k} {m : ℕ} (hq : q.IsHomogeneous m) :
     aeval ξ q = 0 ↔ ∀ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y → aeval y q = 0 := by
   have ho := hξ o (by rw [hXiOne2]; exact one_ne_zero)
-  have hXi : (fun l => ξ l / ξ o) = ξ := by
+  have hNormalized : (fun l => ξ l / ξ o) = ξ := by
     funext l
     rw [hXiOne2, div_one]
   have hNonzero : ∃ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y ∧ aeval y (X o : MvPolynomial (Fin (r + 1)) k) ≠ 0 := by
@@ -174,7 +174,7 @@ theorem generic_aeval_zero_iff_vanishes (hρ : ArithmeticResults.LogCotangent2.H
       simp [h1] at this
     simp at h1
   have hq' := ho q
-  rw [hXi] at hq'
+  rw [hNormalized] at hq'
   rw [hq', chart_vanish_iff_mul_coord_vanish hρ hq o, mul_vanish_iff_of_irreducible hirr hq (isHomogeneous_X k o) hNonzero]
 
 end HomogeneousGenericPoints

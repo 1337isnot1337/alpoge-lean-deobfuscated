@@ -95,8 +95,8 @@ private lemma bivariate_char_poly_eval_eq_zero {s D : ℕ} (hD : 0 < D)
     ((polyCharPoly A).map (evalRingHom y)).eval u = 0 := by
   rw [bivariate_char_poly_eval]
   refine Matrix.exists_mulVec_eq_zero_iff.mp
-    ⟨fun b => monomialEval x (centeredIntegerVector D b), fun hWitness => ?_, ?_⟩
-  · have h := congrFun hWitness (fun _ => ⟨D, by omega⟩)
+    ⟨fun b => monomialEval x (centeredIntegerVector D b), fun hFunEq => ?_, ?_⟩
+  · have h := congrFun hFunEq (fun _ => ⟨D, by omega⟩)
     simp [centeredIntegerVector, monomialEval] at h
   · ext a
     simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, sub_mul, Finset.sum_sub_distrib,
@@ -104,8 +104,8 @@ private lemma bivariate_char_poly_eval_eq_zero {s D : ℕ} (hD : 0 < D)
       sub_self]
 
 theorem torus_exponential_sum_assembly : TorusLaurentNegativityGapReduction := by
-  intro hVanishingPoint hMainApp hRelLead hDet6 hRoot _ K _ _ σ s m D₀ h c e he hc hNormProd
-  have hNonzero : ({x : Fin s → ℂ | IsOnUnitTorus x}).Nonempty := ⟨fun _ => 1, fun _ => by simp⟩
+  intro hVanishingPoint hMainApp hRelLead hDet hRoot _ K _ _ σ s m D₀ h c e he hc hNormProd
+  have hTorusNonempty : ({x : Fin s → ℂ | IsOnUnitTorus x}).Nonempty := ⟨fun _ => 1, fun _ => by simp⟩
   have hcont : ContinuousOn (fun x => (laurentPolyEval (fun i => σ (c i)) e x).re)
       {x | IsOnUnitTorus x} :=
     continuousOn_of_forall_continuousAt fun x hx =>
@@ -113,15 +113,15 @@ theorem torus_exponential_sum_assembly : TorusLaurentNegativityGapReduction := b
         have h1 := hx j
         rw [h0, norm_zero] at h1
         exact zero_ne_one h1
-  obtain ⟨xs, hxs, hMin2⟩ := (unit_torus_compact s).exists_isMinOn hNonzero hcont
-  rw [isMinOn_iff] at hMin2
+  obtain ⟨xs, hxs, hMinOn⟩ := (unit_torus_compact s).exists_isMinOn hTorusNonempty hcont
+  rw [isMinOn_iff] at hMinOn
   by_cases hpos : 0 ≤ (laurentPolyEval (fun i => σ (c i)) e xs).re
-  · exact Or.inl fun x hx => hpos.trans (hMin2 x hx)
+  · exact Or.inl fun x hx => hpos.trans (hMinOn x hx)
   right
   push Not at hpos
   refine ⟨xs, hxs, ?_⟩
-  obtain ⟨A, hADegree, hHtLe4, hAApprox⟩ := hMainApp K σ s m D₀ h c e he hc
-  have hDPos : 0 < exponentRange s D₀ := by simp [exponentRange]
+  obtain ⟨A, hANonzero, hADeg, hAApprox⟩ := hMainApp K σ s m D₀ h c e he hc
+  have hExpPos : 0 < exponentRange s D₀ := by simp [exponentRange]
   have key : ∀ t : ℝ, 0 < t → ∃ x : Fin s → ℂ,
       (laurentPolyEval (fun i => σ (c i)) e xs).re ≤ (laurentPolyEval (fun i => σ (c i)) e x).re ∧
       (laurentPolyEval (fun i => σ (c i)) e x).re ≤
@@ -131,28 +131,28 @@ theorem torus_exponential_sum_assembly : TorusLaurentNegativityGapReduction := b
         (evalRingHom (laurentPolyEval (fun i => σ (c i)) e x))).eval
           (1 / ((t : ℂ) * (exponentRange s D₀ : ℂ))) = 0 := by
     intro t ht
-    obtain ⟨x, hx, hWeightedAux, hAevalZero4⟩ := hVanishingPoint s m (fun i => σ (c i)) e hNormProd (exponentRange s D₀) t ht
-    refine ⟨x, hMin2 x hx, ?_, hNormProd x hx, ?_⟩
-    · have h1 := hWeightedAux xs hxs
+    obtain ⟨x, hx, hxTorus, hxEval⟩ := hVanishingPoint s m (fun i => σ (c i)) e hNormProd (exponentRange s D₀) t ht
+    refine ⟨x, hMinOn x hx, ?_, hNormProd x hx, ?_⟩
+    · have h1 := hxTorus xs hxs
       have h2 := abs_le.mp (abs_cos_sum_le_two_mul (exponentRange s D₀) hx)
       have h3 := abs_le.mp (abs_cos_sum_le_two_mul (exponentRange s D₀) hxs)
       have h4 : cosineSumTest (exponentRange s D₀) xs - cosineSumTest (exponentRange s D₀) x ≤ 4 * s := by
         linarith [h2.1, h3.2]
       nlinarith [mul_le_mul_of_nonneg_left h4 ht.le]
-    · refine bivariate_char_poly_eval_eq_zero hDPos _ _ _ x fun a => ?_
+    · refine bivariate_char_poly_eval_eq_zero hExpPos _ _ _ x fun a => ?_
       have hx0 : ∀ j, x j ≠ 0 := fun j h0 => by
         have h1 := hx j
         rw [h0, norm_zero] at h1
         exact zero_ne_one h1
-      exact hAApprox _ x hx0 (fun j => hAevalZero4 j) a
-  have hRank := hRelLead (Fin s → Fin (2 * exponentRange s D₀)) (A.map (Polynomial.map σ))
+      exact hAApprox _ x hx0 (fun j => hxEval j) a
+  have hRelLeadApp := hRelLead (Fin s → Fin (2 * exponentRange s D₀)) (A.map (Polynomial.map σ))
     ((laurentPolyEval (fun i => σ (c i)) e xs).re : ℂ) fun ε hε U => by
       obtain ⟨V, hV⟩ : ∃ V : ℝ, V = |U| + 4 * s / ε + 1 := ⟨_, rfl⟩
       have hVPos : 0 < V := by rw [hV]; positivity
-      have hDAux5 : (1 : ℝ) ≤ (exponentRange s D₀ : ℝ) := by exact_mod_cast hDPos
+      have hExpGeOne : (1 : ℝ) ≤ (exponentRange s D₀ : ℝ) := by exact_mod_cast hExpPos
       obtain ⟨t, ht⟩ : ∃ t : ℝ, t = 1 / ((exponentRange s D₀ : ℝ) * V) := ⟨_, rfl⟩
       have htPos : 0 < t := by rw [ht]; positivity
-      have htMulEqOne : t * ((exponentRange s D₀ : ℝ) * V) = 1 := by
+      have htMul : t * ((exponentRange s D₀ : ℝ) * V) = 1 := by
         rw [ht]
         field_simp
       obtain ⟨x, h1, h2, h3, h4⟩ := key t htPos
@@ -173,22 +173,22 @@ theorem torus_exponential_sum_assembly : TorusLaurentNegativityGapReduction := b
           apply Complex.ext <;> simp [h3]
         rw [hfx, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
           abs_of_nonneg (by linarith)]
-        have hScale28 : ε * (4 * s / ε) = 4 * s := by field_simp
-        have hEpsilonV : 4 * (s : ℝ) < ε * V := by
+        have hEpsCancel : ε * (4 * s / ε) = 4 * s := by field_simp
+        have hSLt : 4 * (s : ℝ) < ε * V := by
           rw [hV]
           nlinarith [abs_nonneg U, mul_nonneg hε.le (abs_nonneg U)]
         have htV : t * V ≤ 1 := by
-          nlinarith [mul_le_mul_of_nonneg_left hDAux5 (mul_pos htPos hVPos).le]
-        nlinarith [mul_lt_mul_of_pos_right hEpsilonV htPos, mul_le_mul_of_nonneg_left htV hε.le]
+          nlinarith [mul_le_mul_of_nonneg_left hExpGeOne (mul_pos htPos hVPos).le]
+        nlinarith [mul_lt_mul_of_pos_right hSLt htPos, mul_le_mul_of_nonneg_left htV hε.le]
   rw [bivariate_char_poly_map σ A, leadingCoeff_map_of_injective (map_injective σ σ.injective),
-    coe_mapRingHom] at hRank
-  obtain ⟨hH, hdeg⟩ := hDet6 K (Fin s → Fin (2 * exponentRange s D₀)) (monomialCountBound s D₀)
-    (coeffHeightBound s m D₀ h) A hADegree hHtLe4
+    coe_mapRingHom] at hRelLeadApp
+  obtain ⟨hH, hDetBound⟩ := hDet K (Fin s → Fin (2 * exponentRange s D₀)) (monomialCountBound s D₀)
+    (coeffHeightBound s m D₀ h) A hANonzero hADeg
   have hcard : Fintype.card (Fin s → Fin (2 * exponentRange s D₀)) = (2 * exponentRange s D₀) ^ s := by simp
-  rw [hcard] at hH hdeg
+  rw [hcard] at hH hDetBound
   have hp : (polyCharPoly A).leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (bivariate_char_poly_ne_zero A)
-  have hBoundE2 : ((laurentPolyEval (fun i => σ (c i)) e xs).re : ℂ) ≠ 0 := by exact_mod_cast hpos.ne
-  have hR := hRoot K σ (polyCharPoly A).leadingCoeff _ hp (fun l => hH _ l) _ hBoundE2 hRank
+  have hReNeZero : ((laurentPolyEval (fun i => σ (c i)) e xs).re : ℂ) ≠ 0 := by exact_mod_cast hpos.ne
+  have hR := hRoot K σ (polyCharPoly A).leadingCoeff _ hp (fun l => hH _ l) _ hReNeZero hRelLeadApp
   rw [Complex.norm_real, Real.norm_eq_abs, abs_of_neg hpos] at hR
   have hG : ((polyCharPoly A).leadingCoeff.natDegree + 1 : ℝ) * 3 ^ (2 * Module.finrank ℚ K *
       determinantHeightBound ((2 * exponentRange s D₀) ^ s) (monomialCountBound s D₀) (coeffHeightBound s m D₀ h)) ≤
@@ -196,11 +196,11 @@ theorem torus_exponential_sum_assembly : TorusLaurentNegativityGapReduction := b
     unfold nonvanishingDepth
     push_cast
     gcongr
-    exact_mod_cast hdeg _
-  have hPowPos : 0 < ((polyCharPoly A).leadingCoeff.natDegree + 1 : ℝ) * 3 ^ (2 * Module.finrank ℚ K *
+    exact_mod_cast hDetBound _
+  have hFactorPos : 0 < ((polyCharPoly A).leadingCoeff.natDegree + 1 : ℝ) * 3 ^ (2 * Module.finrank ℚ K *
       determinantHeightBound ((2 * exponentRange s D₀) ^ s) (monomialCountBound s D₀) (coeffHeightBound s m D₀ h)) := by
     positivity
-  have h1 := one_div_le_one_div_of_le hPowPos hG
+  have h1 := one_div_le_one_div_of_le hFactorPos hG
   rw [neg_div]
   linarith
 

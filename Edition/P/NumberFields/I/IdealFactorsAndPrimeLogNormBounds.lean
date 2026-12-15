@@ -31,12 +31,12 @@ private lemma filtered_factors_prod_ne_zero (p : Ideal R → Prop) [DecidablePre
   ne_zero_of_dvd_ne_zero hI (filtered_factors_prod_dvd p hI)
 
 private lemma pred_of_filtered_prod_le_maximal (p : Ideal R → Prop) [DecidablePred p] {I 𝔪 : Ideal R}
-    (hMaxIdeal : 𝔪.IsMaximal)
+    (hMaximal21 : 𝔪.IsMaximal)
     (h : ((normalizedFactors I).filter p).prod ≤ 𝔪) : p 𝔪 := by
-  obtain ⟨q, hq, hqLe⟩ := (Ideal.IsPrime.multiset_prod_le hMaxIdeal.isPrime).1 h
+  obtain ⟨q, hq, hqLe⟩ := (Ideal.IsPrime.multiset_prod_le hMaximal21.isPrime).1 h
   have hprime := prime_of_normalized_factor q (Multiset.mem_of_mem_filter hq)
   have hmax : q.IsMaximal := (Ideal.isPrime_of_prime hprime).isMaximal hprime.ne_zero
-  rw [← hmax.eq_of_le hMaxIdeal.ne_top hqLe]
+  rw [← hmax.eq_of_le hMaximal21.ne_top hqLe]
   exact Multiset.of_mem_filter hq
 
 variable {k : ℕ} [DecidableEq (Ideal R)] (U : Fin k → Ideal R) (hU : ∀ v, U v ≠ 0)
@@ -280,12 +280,12 @@ theorem exists_prime_log_norm_approximation : LocalCoprimeDivisorSelection := by
       exact le_bot_iff.1 (h ▸ le_sup_left))
     have hCoprime : J ⊔ Ideal.span {((ℓ : ℕ) : 𝓞 F)} = ⊤ := by
       by_contra hNonzero
-      obtain ⟨𝔪, hMaxIdeal, hle⟩ := Ideal.exists_le_maximal _ hNonzero
+      obtain ⟨𝔪, hMaximal21, hle⟩ := Ideal.exists_le_maximal _ hNonzero
       have key : ∀ v₀, Ideal.span {a ℓ v₀} ≤ 𝔪 → w 𝔪 = v₀ := fun v₀ h => by
         rw [ha] at h
-        rcases hMaxIdeal.isPrime.mul_le.1 h with h | h
-        · exact pred_of_filtered_prod_le_maximal (w · = v₀) hMaxIdeal h
-        · refine absurd (top_le_iff.1 ?_) hMaxIdeal.ne_top
+        rcases hMaximal21.isPrime.mul_le.1 h with h | h
+        · exact pred_of_filtered_prod_le_maximal (w · = v₀) hMaximal21 h
+        · refine absurd (top_le_iff.1 ?_) hMaximal21.ne_top
           rw [← hFamily14 ℓ v₀]
           exact sup_le h (le_sup_right.trans hle)
       exact hvv' ((key v (le_sup_left.trans (le_sup_left.trans hle))).symm.trans
@@ -296,7 +296,7 @@ theorem exists_prime_log_norm_approximation : LocalCoprimeDivisorSelection := by
     exact ⟨x₁, x₂, Ideal.absNorm J, prime_not_dvd_abs_norm_of_coprime (ℓ : ℕ) hJNe hCoprime, hy⟩
   · intro v
     dsimp only
-    have hAbsNormEq2 : Ideal.absNorm (U v) = (Algebra.norm ℤ (u v)).natAbs :=
+    have hAbsNormU : Ideal.absNorm (U v) = (Algebra.norm ℤ (u v)).natAbs :=
         Ideal.absNorm_span_singleton _
     have hAn : Ideal.absNorm (A v) ≠ 0 := by
       rw [Ne, Ideal.absNorm_eq_zero_iff]
@@ -304,7 +304,7 @@ theorem exists_prime_log_norm_approximation : LocalCoprimeDivisorSelection := by
     have hNormNe : Ideal.absNorm (∏ v' ∈ Finset.univ.erase v, G v v') ≠ 0 := by
       rw [Ne, Ideal.absNorm_eq_zero_iff]
       exact Finset.prod_ne_zero_iff.2 fun v' _ => hGNeZero4 v v'
-    have hAddMem : ∀ ℓ : Nat.Primes,
+    have hPadicValNorm : ∀ ℓ : Nat.Primes,
         padicValInt ℓ (Algebra.norm ℤ (a ℓ v)) = (Ideal.absNorm (A v)).factorization ℓ :=
             fun ℓ => by
       have : Fact (ℓ : ℕ).Prime := ⟨ℓ.2⟩
@@ -320,7 +320,7 @@ theorem exists_prime_log_norm_approximation : LocalCoprimeDivisorSelection := by
             ((Ideal.absNorm (A v)).factorization ℓ : ℝ)) /
           (Module.finrank ℚ F : ℝ) := by
       rw [Finset.sum_div]
-      exact Finset.sum_congr rfl fun ℓ _ => by rw [hAddMem ℓ, mul_div_assoc]
+      exact Finset.sum_congr rfl fun ℓ _ => by rw [hPadicValNorm ℓ, mul_div_assoc]
     have hHeightEq : ArithmeticCore.NumberFields.logNorm2 (u v) =
         Real.log (Ideal.absNorm (U v)) / (Module.finrank ℚ F : ℝ) :=
       log_norm_eq_log_abs_norm_span_div_finrank (hu v)
@@ -351,7 +351,7 @@ theorem exists_prime_log_norm_approximation : LocalCoprimeDivisorSelection := by
       · refine (factor_log_sum_le_add_of_dvd_mul _ hAn hNormNe ?_).trans (add_le_add le_rfl (sum_log_mul_factorization_le_log _ _))
         rw [← map_mul]
         exact map_dvd _ (hUDvd v)
-      · rw [hAbsNormEq2] at hp
+      · rw [hAbsNormU] at hp
         have hp' : p ∈ T := Finset.mem_biUnion.2 ⟨v, Finset.mem_univ _, hp⟩
         exact ⟨⟨p, Nat.prime_of_mem_primeFactors hp⟩, Finset.mem_subtype.2 hp', rfl⟩
     have hSumLe : (∑ ℓ ∈ T.subtype Nat.Prime,

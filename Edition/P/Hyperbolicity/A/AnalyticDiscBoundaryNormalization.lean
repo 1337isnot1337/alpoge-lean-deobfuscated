@@ -319,8 +319,8 @@ theorem normalized_disc_energy_estimates : NormalizedLift := by
   refine ⟨T', ?_⟩
   intro X B L hF
   obtain ⟨hfr, hBAux, hFThird, hFFourth⟩ := hF
-  have hZero : (0 : ℂ) ∈ closedBall (0 : ℂ) 1 := by simp
-  have hT : 0 ≤ T := (norm_nonneg _).trans (hBAux.2.1 0 hZero)
+  have hZeroMem : (0 : ℂ) ∈ closedBall (0 : ℂ) 1 := by simp
+  have hT : 0 ≤ T := (norm_nonneg _).trans (hBAux.2.1 0 hZeroMem)
   have hK2 : K ^ 2 = N * T ^ 2 := by
     rw [hKDef, mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
   have hK : 0 ≤ K := mul_nonneg (Real.sqrt_nonneg _) hT

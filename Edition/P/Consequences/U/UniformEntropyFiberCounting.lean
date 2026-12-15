@@ -22,9 +22,9 @@ private lemma entropy_uniform_eq_sum_log {Ω α : Type} (s : Finset Ω) (V : Ω 
   obtain ⟨ω, hω, rfl⟩ := Finset.mem_image.mp hx
   have hpos : 0 < #{ω' ∈ s | V ω' = V ω} := Finset.card_pos.mpr ⟨ω, by simp [hω]⟩
   have hs : 0 < #s := Finset.card_pos.mpr ⟨ω, hω⟩
-  have hApplyMain : (FiniteDistribution.uniform2 s).hProb2 (fun ω' => V ω' = V ω) = #{ω' ∈ s | V ω' = V ω} / #s := by
+  have hProbEq : (FiniteDistribution.uniform2 s).hProb2 (fun ω' => V ω' = V ω) = #{ω' ∈ s | V ω' = V ω} / #s := by
     simp [FiniteDistribution.hProb2, FiniteDistribution.uniform2, div_eq_mul_inv]
-  rw [hApplyMain, nsmul_eq_mul, Real.negMulLog, Real.log_div (by positivity) (by positivity)]
+  rw [hProbEq, nsmul_eq_mul, Real.negMulLog, Real.log_div (by positivity) (by positivity)]
   field_simp
   ring
 
@@ -127,9 +127,9 @@ private lemma one_le_fiber_size {Ω β : Type} {s : Finset Ω} (Y : Ω → β) {
 
 private lemma fiber_size_mono {Ω β γ : Type} {s t : Finset Ω} (hst : s ⊆ t) (Y : Ω → β) (Z : Ω → γ) (ω : Ω)
     (h : ∀ ω' ∈ s, Y ω' = Y ω → Z ω' = Z ω) : fiberSize s Y ω ≤ fiberSize t Z ω :=
-  Finset.card_le_card fun ω' hOmega => by
-    rw [Finset.mem_filter] at hOmega ⊢
-    exact ⟨hst hOmega.1, h ω' hOmega.1 hOmega.2⟩
+  Finset.card_le_card fun ω' hMem205 => by
+    rw [Finset.mem_filter] at hMem205 ⊢
+    exact ⟨hst hMem205.1, h ω' hMem205.1 hMem205.2⟩
 
 private lemma fiber_size_congr {Ω β γ : Type} {s : Finset Ω} (Y : Ω → β) (Z : Ω → γ) (ω : Ω)
     (h : ∀ ω' ∈ s, Y ω' = Y ω ↔ Z ω' = Z ω) : fiberSize s Y ω = fiberSize s Z ω :=
@@ -137,33 +137,33 @@ private lemma fiber_size_congr {Ω β γ : Type} {s : Finset Ω} (Y : Ω → β)
 
 theorem count2 : TransferCostCountingContradiction := by
   unfold TransferCostCountingContradiction
-  intro hE η κ R₀ K _ _ P A B C N n₀ baseSetoid L hη hEtaLe hκ hCeilBound hR₀ hA hB hC hNonneg hCNonneg hAN hBN hScaled hR hm hmAux hsum hProdBound
+  intro hE η κ R₀ K _ _ P A B C N n₀ baseSetoid L hη hEtaLe hκ hCeilBound hR₀ hA hB hC hNonneg hCNonneg hAN hBN hCN hR hm hmAux hsum hHeightProd
     hres hL hdisj hcover hTotalBound2
-  have hAbsOmegaNeZero : (A ×ˢ B ×ˢ C).Nonempty := hA.product (hB.product hC)
-  have hAbsPos2 : (0 : ℝ) < #(A ×ˢ B ×ˢ C) := by exact_mod_cast hAbsOmegaNeZero.card_pos
+  have hProdNonempty : (A ×ˢ B ×ˢ C).Nonempty := hA.product (hB.product hC)
+  have hProdCardPos : (0 : ℝ) < #(A ×ˢ B ×ˢ C) := by exact_mod_cast hProdNonempty.card_pos
   have hCardTriple : (#(A ×ˢ B ×ˢ C) : ℝ) = #A * #B * #C := by simp [mul_assoc]
-  have hAPos : (0 : ℝ) < #A := by exact_mod_cast hA.card_pos
-  have hBPos : (0 : ℝ) < #B := by exact_mod_cast hB.card_pos
-  have hConstPos2 : (0 : ℝ) < #C := by exact_mod_cast hC.card_pos
+  have hACardPos : (0 : ℝ) < #A := by exact_mod_cast hA.card_pos
+  have hBCardPos : (0 : ℝ) < #B := by exact_mod_cast hB.card_pos
+  have hCCardPos : (0 : ℝ) < #C := by exact_mod_cast hC.card_pos
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hA.card_pos.trans_le hAN
   have hNPos : (0 : ℝ) < N := by linarith
   set m := Real.log N with hmDef
   have hκη : 0 < κ * η := mul_pos hκ hη
-  have hmLower : 60 ≤ κ * η * m := by rw [div_le_iff₀ hκη] at hm; linarith
+  have hSixtyLe : 60 ≤ κ * η * m := by rw [div_le_iff₀ hκη] at hm; linarith
   have hm0 : 0 < m := by have := div_pos (by norm_num : (0 : ℝ) < 60) hκη; linarith
-  have hEtaAux11 : 0 < η * m := mul_pos hη hm0
+  have hEtaMPos : 0 < η * m := mul_pos hη hm0
   set T := Real.exp (η * m) / 10 with hTDef
   have hT : 0 < T := by positivity
-  have hLogTLe : Real.log T = η * m - Real.log 10 := by
+  have hLogT : Real.log T = η * m - Real.log 10 := by
     rw [hTDef, Real.log_div (Real.exp_pos _).ne' (by norm_num), Real.log_exp]
   have hRZeroPos : (0 : ℝ) < R₀ := by exact_mod_cast hR₀
   have hLogTenR : Real.log (10 * R₀) = Real.log 10 + Real.log R₀ := Real.log_mul (by norm_num) hRZeroPos.ne'
-  have hLogBound3 : 0 ≤ Real.log R₀ := Real.log_nonneg (by exact_mod_cast hR₀)
-  set δ := η * m - Real.log (10 * R₀) with hDeltaDef
-  have hδ : 9 / 10 * (η * m) ≤ δ := by rw [hDeltaDef]; linarith
-  have hDeltaNonneg : 0 < δ := by linarith
-  have hLeOneDivT : δ ≤ Real.log T := by rw [hLogTLe, hDeltaDef, hLogTenR]; linarith
-  have hPowEq9 : (N : ℝ) ^ (-η) = Real.exp (-(η * m)) := by
+  have hLogR0Nonneg : 0 ≤ Real.log R₀ := Real.log_nonneg (by exact_mod_cast hR₀)
+  set δ := η * m - Real.log (10 * R₀) with hEtaDef4
+  have hδ : 9 / 10 * (η * m) ≤ δ := by rw [hEtaDef4]; linarith
+  have hDeltaPos : 0 < δ := by linarith
+  have hDeltaLe : δ ≤ Real.log T := by rw [hLogT, hEtaDef4, hLogTenR]; linarith
+  have hRpowEq : (N : ℝ) ^ (-η) = Real.exp (-(η * m)) := by
     rw [Real.rpow_def_of_pos hNPos]; congr 1; ring
   have hmem : ∀ ω ∈ A ×ˢ B ×ˢ C, ω.1 ∈ A ∧ ω.2.1 ∈ B ∧ ω.2.2 ∈ C := fun ω h => by simpa using h
   have htop : ∀ x y : K, Quotient.mk (⊤ : Setoid K) x = Quotient.mk ⊤ y := fun _ _ => Quotient.sound trivial
@@ -178,7 +178,7 @@ theorem count2 : TransferCostCountingContradiction := by
   obtain ⟨localProdFiber, hLocalProdFiberDef⟩ : ∃ f : SumProductState K → K × K × K → ℕ, ∀ τ ω,
       f τ ω = fiberSize (τ.A' ×ˢ B ×ˢ C)
         (fun ω => (ω.1 * ω.2.2, Quotient.mk τ.lam ω.1, Quotient.mk τ.mu ω.2.2)) ω := ⟨_, fun _ _ => rfl⟩
-  have hSlice : ∀ g : K × K × K → ℝ, ∑ ω ∈ A ×ˢ B ×ˢ C, g ω = ∑ τ ∈ L, ∑ ω ∈ τ.A' ×ˢ B ×ˢ C, g ω := by
+  have hSumSplit : ∀ g : K × K × K → ℝ, ∑ ω ∈ A ×ˢ B ×ˢ C, g ω = ∑ τ ∈ L, ∑ ω ∈ τ.A' ×ˢ B ×ˢ C, g ω := by
     intro g
     have hU : A ×ˢ B ×ˢ C = L.biUnion fun τ => τ.A' ×ˢ B ×ˢ C := by
       ext ⟨a, b, c⟩
@@ -190,11 +190,11 @@ theorem count2 : TransferCostCountingContradiction := by
       · rintro ⟨τ, hτ, ha, hb, hc⟩
         exact ⟨⟨τ, hτ, ha⟩, hb, hc⟩
     rw [hU, Finset.sum_biUnion]
-    intro τ hτ τ' hτ' hNonzero
-    exact Finset.disjoint_product.mpr (Or.inl (hdisj hτ hτ' hNonzero))
+    intro τ hτ τ' hτ' hNe
+    exact Finset.disjoint_product.mpr (Or.inl (hdisj hτ hτ' hNe))
   have hsub : ∀ τ ∈ L, τ.A' ×ˢ B ×ˢ C ⊆ A ×ˢ B ×ˢ C :=
     fun τ hτ => Finset.product_subset_product_left (hL τ hτ).1.1
-  have hAdapted5 : ∀ τ ∈ L, ∀ ω ∈ τ.A' ×ˢ B ×ˢ C, 1 ≤ localSumFiber τ ω ∧ localSumFiber τ ω ≤ sumFiber ω := by
+  have hFiberBounds : ∀ τ ∈ L, ∀ ω ∈ τ.A' ×ˢ B ×ˢ C, 1 ≤ localSumFiber τ ω ∧ localSumFiber τ ω ≤ sumFiber ω := by
     intro τ hτ ω hω
     rw [hLocalSumFiberDef, hSumFiberDef]
     exact ⟨one_le_fiber_size _ hω, fiber_size_mono (hsub τ hτ) _ _ ω fun ω' _ h => congrArg Prod.fst h⟩
@@ -202,7 +202,7 @@ theorem count2 : TransferCostCountingContradiction := by
     intro τ hτ ω hω
     rw [hLocalProdFiberDef, hProdFiberDef]
     exact ⟨one_le_fiber_size _ hω, fiber_size_mono (hsub τ hτ) _ _ ω fun ω' _ h => congrArg Prod.fst h⟩
-  have hVanish8 : ∀ τ ∈ L, τ.IsSeparated2 P → ∀ ω ∈ τ.A' ×ˢ B ×ˢ C, localSumFiber τ ω ≤ #C := by
+  have hLocalLe : ∀ τ ∈ L, τ.IsSeparated2 P → ∀ ω ∈ τ.A' ×ˢ B ×ˢ C, localSumFiber τ ω ≤ #C := by
     intro τ hτ hd ω hω
     obtain ⟨a₀, b₀, c₀⟩ := ω
     obtain ⟨ha, hb, hc⟩ : a₀ ∈ τ.A' ∧ b₀ ∈ B ∧ c₀ ∈ C := by simpa using hω
@@ -211,8 +211,8 @@ theorem count2 : TransferCostCountingContradiction := by
     refine (Finset.card_le_card (?_ : _ ⊆ {a₀} ×ˢ {b₀} ×ˢ C)).trans (by simp)
     rintro ⟨a, b, c⟩ h
     simp only [mem_filter, mem_product, mem_singleton, Prod.mk.injEq] at h ⊢
-    have haLe : a = a₀ := hd a h.1.1 a₀ ha h.2.2
-    subst haLe
+    have hAEq : a = a₀ := hd a h.1.1 a₀ ha h.2.2
+    subst hAEq
     exact ⟨rfl, add_left_cancel h.2.1, h.1.2.2⟩
   have hrx : ∀ τ ∈ L, ∀ ω, localProdFiber τ ω = #B * τ.hRep4 C ω.1 ω.2.2 := fun τ _ ω => by
     rw [hLocalProdFiberDef, product_fiber_size_eq]
@@ -228,9 +228,9 @@ theorem count2 : TransferCostCountingContradiction := by
     · intro ω' _
       simp only [Prod.mk.injEq, htop ω'.1 ω.1, true_and]
       exact and_comm
-    · intro ω' hOmega
-      simp only [Prod.mk.injEq, hres ω'.1 (hmem ω' hOmega).1 ω.1 (hmem ω hω).1, and_true]
-  have hDecomp20 : ∑ τ ∈ L, (#τ.A' / #A : ℝ) * τ.transferCost P B C = (∑ τ ∈ L, ∑ ω ∈ τ.A' ×ˢ B ×ˢ C,
+    · intro ω' hMem205
+      simp only [Prod.mk.injEq, hres ω'.1 (hmem ω' hMem205).1 ω.1 (hmem ω hω).1, and_true]
+  have hWeightedSum : ∑ τ ∈ L, (#τ.A' / #A : ℝ) * τ.transferCost P B C = (∑ τ ∈ L, ∑ ω ∈ τ.A' ×ˢ B ×ˢ C,
       (Real.log (localSumFiber τ ω) + Real.log (localProdFiber τ ω) - Real.log #C - Real.log #B)) / #(A ×ˢ B ×ˢ C) := by
     rw [Finset.sum_div]
     refine Finset.sum_congr rfl fun τ hτ => ?_
@@ -241,8 +241,8 @@ theorem count2 : TransferCostCountingContradiction := by
     field_simp
   rw [cond_entropy_uniform_eq] at hmAux
   simp only [← hProdFiberDef, ← hQuotProdFiberDef] at hmAux
-  have hWeightDiff : (SumProductState.initialState3 A n₀ baseSetoid).distancePotential P B C ≤ 6 * m := by
-    have hP := uniform_is_probability hAbsOmegaNeZero
+  have hSixM : (SumProductState.initialState3 A n₀ baseSetoid).distancePotential P B C ≤ 6 * m := by
+    have hP := uniform_is_probability hProdNonempty
     have hb : ∀ {α β : Type} (X : K × K × K → α) (Y : K × K × K → β) (t : Finset α) (M : ℝ),
         (∀ ω ∈ A ×ˢ B ×ˢ C, X ω ∈ t) → (#t : ℝ) ≤ M →
         (FiniteDistribution.uniform2 (A ×ˢ B ×ˢ C)).condEntropy X Y ≤ Real.log M := by
@@ -252,34 +252,34 @@ theorem count2 : TransferCostCountingContradiction := by
         intro x hx
         obtain ⟨ω, hω, rfl⟩ := Finset.mem_image.mp hx
         exact hX ω hω
-      have hpos : (0 : ℝ) < #((A ×ˢ B ×ˢ C).image X) := by exact_mod_cast (hAbsOmegaNeZero.image X).card_pos
+      have hpos : (0 : ℝ) < #((A ×ˢ B ×ˢ C).image X) := by exact_mod_cast (hProdNonempty.image X).card_pos
       refine h1.trans (h2.trans (Real.log_le_log hpos ?_))
       exact (by exact_mod_cast Finset.card_le_card hsub : (#((A ×ˢ B ×ˢ C).image X) : ℝ) ≤ #t).trans hM
-    have hCardLe5 : (#A : ℝ) ≤ N := by exact_mod_cast hAN
-    have hBRealBound : (#B : ℝ) ≤ N := by exact_mod_cast hBN
-    have hCRealBound : (#C : ℝ) ≤ N := by exact_mod_cast hScaled
+    have hACard : (#A : ℝ) ≤ N := by exact_mod_cast hAN
+    have hBCard : (#B : ℝ) ≤ N := by exact_mod_cast hBN
+    have hCCard : (#C : ℝ) ≤ N := by exact_mod_cast hCN
     have hAC : (#(A * C) : ℝ) ≤ N * N := by
       calc (#(A * C) : ℝ) ≤ #A * #C := by exact_mod_cast Finset.card_mul_le
         _ ≤ N * N := by gcongr
     have hLogNSq : Real.log (N * N) = 2 * m := by rw [Real.log_mul hNPos.ne' hNPos.ne']; ring
     unfold SumProductState.distancePotential SumProductState.extendedGroupLaw
     simp only [SumProductState.initialState3]
-    have t1 := hb (fun ω => ω.1) (fun ω => localBallFamily P n₀ ω.1) A N (fun ω h => (hmem ω h).1) hCardLe5
-    have t2 := hb (fun ω => ω.2.1) (fun ω => localBallFamily P n₀ ω.2.1) B N (fun ω h => (hmem ω h).2.1) hBRealBound
-    have hEstimate13 := hb (fun ω => ω.1) (fun ω => Quotient.mk (⊤ : Setoid K) ω.1) A N (fun ω h => (hmem ω h).1) hCardLe5
-    have zilber_pink_of_orthogonal_to_both := hb (fun ω => ω.2.2) (fun ω => Quotient.mk baseSetoid ω.2.2) C N (fun ω h => (hmem ω h).2.2) hCRealBound
-    have all_statements_of_orthogonal_to_both := hb (fun ω => ω.1 * ω.2.2) (fun ω => Quotient.mk (Setoid.comap Prod.snd baseSetoid) (ω.1, ω.2.2)) (A * C)
+    have t1 := hb (fun ω => ω.1) (fun ω => localBallFamily P n₀ ω.1) A N (fun ω h => (hmem ω h).1) hACard
+    have t2 := hb (fun ω => ω.2.1) (fun ω => localBallFamily P n₀ ω.2.1) B N (fun ω h => (hmem ω h).2.1) hBCard
+    have hBoundA := hb (fun ω => ω.1) (fun ω => Quotient.mk (⊤ : Setoid K) ω.1) A N (fun ω h => (hmem ω h).1) hACard
+    have hBoundC := hb (fun ω => ω.2.2) (fun ω => Quotient.mk baseSetoid ω.2.2) C N (fun ω h => (hmem ω h).2.2) hCCard
+    have hBoundAC := hb (fun ω => ω.1 * ω.2.2) (fun ω => Quotient.mk (Setoid.comap Prod.snd baseSetoid) (ω.1, ω.2.2)) (A * C)
       (N * N) (fun ω h => Finset.mul_mem_mul (hmem ω h).1 (hmem ω h).2.2) hAC
-    rw [hLogNSq] at all_statements_of_orthogonal_to_both
+    rw [hLogNSq] at hBoundAC
     linarith
-  have hSmallSumBound : (#{ω ∈ A ×ˢ B ×ˢ C | (sumFiber ω : ℝ) ≤ #C * T} : ℝ) ≤ #(A ×ˢ B ×ˢ C) / 10 := by
+  have hSmallCount : (#{ω ∈ A ×ˢ B ×ˢ C | (sumFiber ω : ℝ) ≤ #C * T} : ℝ) ≤ #(A ×ˢ B ×ˢ C) / 10 := by
     simp only [hSumFiberDef]
     refine (card_small_fibers_le _ (A + B) _
       (fun ω hω => Finset.add_mem_add (hmem ω hω).1 (hmem ω hω).2.1) (by positivity)).trans ?_
     rw [hCardTriple]
     calc (#(A + B) : ℝ) * (#C * T) ≤ (#A * #B * (N : ℝ) ^ (-η)) * (#C * T) :=
           mul_le_mul_of_nonneg_right hsum (by positivity)
-      _ = #A * #B * #C * (Real.exp (-(η * m)) * Real.exp (η * m)) / 10 := by rw [hPowEq9, hTDef]; ring
+      _ = #A * #B * #C * (Real.exp (-(η * m)) * Real.exp (η * m)) / 10 := by rw [hRpowEq, hTDef]; ring
       _ = #A * #B * #C / 10 := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
   have hSmallProdBound : (#{ω ∈ A ×ˢ B ×ˢ C | (prodFiber ω : ℝ) ≤ #B * T} : ℝ) ≤ #(A ×ˢ B ×ˢ C) / 10 := by
     simp only [hProdFiberDef]
@@ -287,16 +287,16 @@ theorem count2 : TransferCostCountingContradiction := by
       (fun ω hω => Finset.mul_mem_mul (hmem ω hω).1 (hmem ω hω).2.2) (by positivity)).trans ?_
     rw [hCardTriple]
     calc (#(A * C) : ℝ) * (#B * T) ≤ (#A * #C * (N : ℝ) ^ (-η)) * (#B * T) :=
-          mul_le_mul_of_nonneg_right hProdBound (by positivity)
-      _ = #A * #B * #C * (Real.exp (-(η * m)) * Real.exp (η * m)) / 10 := by rw [hPowEq9, hTDef]; ring
+          mul_le_mul_of_nonneg_right hHeightProd (by positivity)
+      _ = #A * #B * #C * (Real.exp (-(η * m)) * Real.exp (η * m)) / 10 := by rw [hRpowEq, hTDef]; ring
       _ = #A * #B * #C / 10 := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
   have hLogMono2 : ∀ {x y : ℕ}, 1 ≤ x → x ≤ y → Real.log x ≤ Real.log y := fun hx hxy =>
     Real.log_le_log (by exact_mod_cast hx) (by exact_mod_cast hxy)
   have he : ∀ τ ∈ L, ∀ ω ∈ τ.A' ×ˢ B ×ˢ C, 0 ≤ Real.log (sumFiber ω) - Real.log (localSumFiber τ ω) ∧
       0 ≤ Real.log (prodFiber ω) - Real.log (localProdFiber τ ω) := fun τ hτ ω hω =>
-    ⟨sub_nonneg.mpr (hLogMono2 (hAdapted5 τ hτ ω hω).1 (hAdapted5 τ hτ ω hω).2),
+    ⟨sub_nonneg.mpr (hLogMono2 (hFiberBounds τ hτ ω hω).1 (hFiberBounds τ hτ ω hω).2),
       sub_nonneg.mpr (hLogMono2 (hLocalProdFiberBounds τ hτ ω hω).1 (hLocalProdFiberBounds τ hτ ω hω).2)⟩
-  have hVanish9 : ∀ τ ∈ L, (#(τ.A' ×ˢ B ×ˢ C) : ℝ) ≤ ∑ ω ∈ τ.A' ×ˢ B ×ˢ C,
+  have hCardLe : ∀ τ ∈ L, (#(τ.A' ×ˢ B ×ˢ C) : ℝ) ≤ ∑ ω ∈ τ.A' ×ˢ B ×ˢ C,
       ((if (sumFiber ω : ℝ) ≤ #C * T then (1 : ℝ) else 0) + 2 * (if (prodFiber ω : ℝ) ≤ #B * T then (1 : ℝ) else 0) +
         2 / δ * ((Real.log (sumFiber ω) - Real.log (localSumFiber τ ω)) +
           (Real.log (prodFiber ω) - Real.log (localProdFiber τ ω)))) := by
@@ -306,21 +306,21 @@ theorem count2 : TransferCostCountingContradiction := by
     rcases (hL τ hτ).2.2 with hd | hx
     · rw [Finset.card_eq_sum_ones, Nat.cast_sum]
       refine Finset.sum_le_sum fun ω hω => ?_
-      obtain ⟨he1, hESq⟩ := he τ hτ ω hω
+      obtain ⟨he1, hBound138⟩ := he τ hτ ω hω
       have hpos : 0 ≤ 2 / δ * ((Real.log (sumFiber ω) - Real.log (localSumFiber τ ω)) +
           (Real.log (prodFiber ω) - Real.log (localProdFiber τ ω))) := by positivity
       by_cases h1 : (sumFiber ω : ℝ) ≤ #C * T
       · simp only [h1, ↓reduceIte]
         linarith [hg2 ω]
       · push Not at h1
-        have hLamBound2 : Real.log (#C * T) < Real.log (sumFiber ω) := Real.log_lt_log (by positivity) h1
-        rw [Real.log_mul hConstPos2.ne' hT.ne'] at hLamBound2
-        have hLogTwo3 : Real.log (localSumFiber τ ω) ≤ Real.log #C := hLogMono2 (hAdapted5 τ hτ ω hω).1 (hVanish8 τ hτ hd ω hω)
+        have hLogLt4 : Real.log (#C * T) < Real.log (sumFiber ω) := Real.log_lt_log (by positivity) h1
+        rw [Real.log_mul hCCardPos.ne' hT.ne'] at hLogLt4
+        have hLocalLogLe : Real.log (localSumFiber τ ω) ≤ Real.log #C := hLogMono2 (hFiberBounds τ hτ ω hω).1 (hLocalLe τ hτ hd ω hω)
         have hDeltaMul : δ ≤ (Real.log (sumFiber ω) - Real.log (localSumFiber τ ω)) +
             (Real.log (prodFiber ω) - Real.log (localProdFiber τ ω)) := by linarith
         have h2 : 2 ≤ 2 / δ * ((Real.log (sumFiber ω) - Real.log (localSumFiber τ ω)) +
             (Real.log (prodFiber ω) - Real.log (localProdFiber τ ω))) := by
-          rw [div_mul_eq_mul_div, le_div_iff₀ hDeltaNonneg]
+          rw [div_mul_eq_mul_div, le_div_iff₀ hDeltaPos]
           linarith
         linarith [hg1 ω, hg2 ω]
     · have hx' : (#(τ.A' ×ˢ B ×ˢ C) : ℝ) ≤
@@ -332,7 +332,7 @@ theorem count2 : TransferCostCountingContradiction := by
       have hnn : ∀ ω ∈ τ.A' ×ˢ B ×ˢ C, 0 ≤ 2 * ((if (prodFiber ω : ℝ) ≤ #B * T then (1 : ℝ) else 0) +
           1 / δ * ((Real.log (sumFiber ω) - Real.log (localSumFiber τ ω)) +
             (Real.log (prodFiber ω) - Real.log (localProdFiber τ ω)))) := fun ω hω => by
-        obtain ⟨he1, hESq⟩ := he τ hτ ω hω
+        obtain ⟨he1, hBound138⟩ := he τ hτ ω hω
         have := hg2 ω
         positivity
       calc ∑ ω ∈ τ.A' ×ˢ B ×ˢ C with τ.hRep4 C ω.1 ω.2.2 < R₀, 2 * ((1 : ℕ) : ℝ)
@@ -340,9 +340,9 @@ theorem count2 : TransferCostCountingContradiction := by
               2 * ((if (prodFiber ω : ℝ) ≤ #B * T then (1 : ℝ) else 0) +
                 1 / δ * ((Real.log (sumFiber ω) - Real.log (localSumFiber τ ω)) +
                   (Real.log (prodFiber ω) - Real.log (localProdFiber τ ω)))) := by
-            refine Finset.sum_le_sum fun ω hOmega => ?_
-            obtain ⟨hω, hlt⟩ := Finset.mem_filter.mp hOmega
-            obtain ⟨he1, hESq⟩ := he τ hτ ω hω
+            refine Finset.sum_le_sum fun ω hMem205 => ?_
+            obtain ⟨hω, hlt⟩ := Finset.mem_filter.mp hMem205
+            obtain ⟨he1, hBound138⟩ := he τ hτ ω hω
             have hpos : 0 ≤ 1 / δ * ((Real.log (sumFiber ω) - Real.log (localSumFiber τ ω)) +
                 (Real.log (prodFiber ω) - Real.log (localProdFiber τ ω))) := by positivity
             by_cases h2 : (prodFiber ω : ℝ) ≤ #B * T
@@ -350,22 +350,22 @@ theorem count2 : TransferCostCountingContradiction := by
               push_cast
               linarith
             · push Not at h2
-              have hLamBound2 : Real.log (#B * T) < Real.log (prodFiber ω) := Real.log_lt_log (by positivity) h2
-              rw [Real.log_mul hBPos.ne' hT.ne'] at hLamBound2
+              have hLogLt4 : Real.log (#B * T) < Real.log (prodFiber ω) := Real.log_lt_log (by positivity) h2
+              rw [Real.log_mul hBCardPos.ne' hT.ne'] at hLogLt4
               have hlt' : (localProdFiber τ ω : ℝ) < #B * R₀ := by
                 rw [hrx τ hτ ω]
                 push_cast
-                exact mul_lt_mul_of_pos_left (by exact_mod_cast hlt) hBPos
-              have hLogTwo3 : Real.log (localProdFiber τ ω) < Real.log (#B * R₀) :=
+                exact mul_lt_mul_of_pos_left (by exact_mod_cast hlt) hBCardPos
+              have hLocalLogLe : Real.log (localProdFiber τ ω) < Real.log (#B * R₀) :=
                 Real.log_lt_log (by exact_mod_cast (hLocalProdFiberBounds τ hτ ω hω).1) hlt'
-              rw [Real.log_mul hBPos.ne' hRZeroPos.ne'] at hLogTwo3
+              rw [Real.log_mul hBCardPos.ne' hRZeroPos.ne'] at hLocalLogLe
               have hDeltaMul : δ ≤ (Real.log (sumFiber ω) - Real.log (localSumFiber τ ω)) +
                   (Real.log (prodFiber ω) - Real.log (localProdFiber τ ω)) := by
-                rw [hDeltaDef, hLogTenR]
+                rw [hEtaDef4, hLogTenR]
                 linarith
               have h3 : 1 ≤ 1 / δ * ((Real.log (sumFiber ω) - Real.log (localSumFiber τ ω)) +
                   (Real.log (prodFiber ω) - Real.log (localProdFiber τ ω))) := by
-                rw [div_mul_eq_mul_div, le_div_iff₀ hDeltaNonneg]
+                rw [div_mul_eq_mul_div, le_div_iff₀ hDeltaPos]
                 linarith
               push_cast
               linarith [hg2 ω]
@@ -377,68 +377,68 @@ theorem count2 : TransferCostCountingContradiction := by
             refine Finset.sum_le_sum fun ω _ => ?_
             rw [mul_add, ← mul_assoc, mul_one_div]
             linarith [hg1 ω]
-  have hTotalWeight : (#(A ×ˢ B ×ˢ C) : ℝ) ≤ #(A ×ˢ B ×ˢ C) / 10 + 2 * (#(A ×ˢ B ×ˢ C) / 10) +
+  have hCardSplit : (#(A ×ˢ B ×ˢ C) : ℝ) ≤ #(A ×ˢ B ×ˢ C) / 10 + 2 * (#(A ×ˢ B ×ˢ C) / 10) +
       2 / δ * ∑ τ ∈ L, ∑ ω ∈ τ.A' ×ˢ B ×ˢ C, ((Real.log (sumFiber ω) - Real.log (localSumFiber τ ω)) +
         (Real.log (prodFiber ω) - Real.log (localProdFiber τ ω))) := by
     have h1 : ∑ ω ∈ A ×ˢ B ×ˢ C, (if (sumFiber ω : ℝ) ≤ #C * T then (1 : ℝ) else 0) ≤ #(A ×ˢ B ×ˢ C) / 10 := by
       rw [Finset.sum_boole]
-      exact hSmallSumBound
+      exact hSmallCount
     have h2 : ∑ ω ∈ A ×ˢ B ×ˢ C, (if (prodFiber ω : ℝ) ≤ #B * T then (1 : ℝ) else 0) ≤ #(A ×ˢ B ×ˢ C) / 10 := by
       rw [Finset.sum_boole]
       exact hSmallProdBound
-    rw [hSlice] at h1 h2
+    rw [hSumSplit] at h1 h2
     calc (#(A ×ˢ B ×ˢ C) : ℝ) = ∑ τ ∈ L, (#(τ.A' ×ˢ B ×ˢ C) : ℝ) := by
-          rw [Finset.card_eq_sum_ones, Nat.cast_sum, hSlice]
+          rw [Finset.card_eq_sum_ones, Nat.cast_sum, hSumSplit]
           simp
-      _ ≤ _ := Finset.sum_le_sum hVanish9
+      _ ≤ _ := Finset.sum_le_sum hCardLe
       _ = ∑ τ ∈ L, ∑ ω ∈ τ.A' ×ˢ B ×ˢ C, (if (sumFiber ω : ℝ) ≤ #C * T then (1 : ℝ) else 0) +
           2 * ∑ τ ∈ L, ∑ ω ∈ τ.A' ×ˢ B ×ˢ C, (if (prodFiber ω : ℝ) ≤ #B * T then (1 : ℝ) else 0) +
           2 / δ * ∑ τ ∈ L, ∑ ω ∈ τ.A' ×ˢ B ×ˢ C, ((Real.log (sumFiber ω) - Real.log (localSumFiber τ ω)) +
             (Real.log (prodFiber ω) - Real.log (localProdFiber τ ω))) := by
           simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
       _ ≤ _ := by gcongr
-  have hFactorEq11 : ∑ τ ∈ L, ∑ ω ∈ τ.A' ×ˢ B ×ˢ C, ((Real.log (sumFiber ω) - Real.log (localSumFiber τ ω)) +
+  have hLogSum : ∑ τ ∈ L, ∑ ω ∈ τ.A' ×ˢ B ×ˢ C, ((Real.log (sumFiber ω) - Real.log (localSumFiber τ ω)) +
         (Real.log (prodFiber ω) - Real.log (localProdFiber τ ω))) =
       ∑ ω ∈ A ×ˢ B ×ˢ C, (Real.log (sumFiber ω) + Real.log (quotProdFiber ω) - Real.log #C - Real.log #B) -
       ∑ τ ∈ L, ∑ ω ∈ τ.A' ×ˢ B ×ˢ C,
         (Real.log (localSumFiber τ ω) + Real.log (localProdFiber τ ω) - Real.log #C - Real.log #B) +
       ∑ ω ∈ A ×ˢ B ×ˢ C, (Real.log (prodFiber ω) - Real.log (quotProdFiber ω)) := by
-    rw [hSlice (fun ω => Real.log (sumFiber ω) + Real.log (quotProdFiber ω) - Real.log #C - Real.log #B),
-      hSlice (fun ω => Real.log (prodFiber ω) - Real.log (quotProdFiber ω)), ← Finset.sum_sub_distrib,
+    rw [hSumSplit (fun ω => Real.log (sumFiber ω) + Real.log (quotProdFiber ω) - Real.log #C - Real.log #B),
+      hSumSplit (fun ω => Real.log (prodFiber ω) - Real.log (quotProdFiber ω)), ← Finset.sum_sub_distrib,
       ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun τ _ => ?_
     rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun ω _ => ?_
     ring
-  rw [hstart, hDecomp20] at hTotalBound2
+  rw [hstart, hWeightedSum] at hTotalBound2
   set S := ∑ τ ∈ L, ∑ ω ∈ τ.A' ×ˢ B ×ˢ C, ((Real.log (sumFiber ω) - Real.log (localSumFiber τ ω)) +
     (Real.log (prodFiber ω) - Real.log (localProdFiber τ ω))) with hS4
   have hScaledEntropy : η / 70 * (SumProductState.initialState3 A n₀ baseSetoid).distancePotential P B C ≤ η / 70 * (6 * m) :=
-    mul_le_mul_of_nonneg_left hWeightDiff (by positivity)
+    mul_le_mul_of_nonneg_left hSixM (by positivity)
   have hAvgBound3 : S / #(A ×ˢ B ×ˢ C) ≤ η * m / 10 + 4 * Real.log 2 / κ := by
-    rw [hFactorEq11, add_div, sub_div]
+    rw [hLogSum, add_div, sub_div]
     linarith
   have hS : S ≤ #(A ×ˢ B ×ˢ C) * (η * m / 10 + 4 * Real.log 2 / κ) := by
-    rw [div_le_iff₀ hAbsPos2] at hAvgBound3
+    rw [div_le_iff₀ hProdCardPos] at hAvgBound3
     linarith
   have h1 : 7 / 10 * #(A ×ˢ B ×ˢ C) ≤ 2 / δ * (#(A ×ˢ B ×ˢ C) * (η * m / 10 + 4 * Real.log 2 / κ)) :=
     (by linarith : 7 / 10 * (#(A ×ˢ B ×ˢ C) : ℝ) ≤ 2 / δ * S).trans
       (mul_le_mul_of_nonneg_left hS (by positivity))
   have h3 : 7 / 10 * δ ≤ 2 * (η * m / 10 + 4 * Real.log 2 / κ) := by
-    have hFirst : (#(A ×ˢ B ×ˢ C) : ℝ) * (7 / 10) ≤
+    have hSevenTenths : (#(A ×ˢ B ×ˢ C) : ℝ) * (7 / 10) ≤
         #(A ×ˢ B ×ˢ C) * (2 * (η * m / 10 + 4 * Real.log 2 / κ) / δ) := by
       calc _ = 7 / 10 * (#(A ×ˢ B ×ˢ C) : ℝ) := by ring
         _ ≤ _ := h1
         _ = _ := by ring
-    have := le_of_mul_le_mul_left hFirst hAbsPos2
-    rwa [le_div_iff₀ hDeltaNonneg] at this
+    have := le_of_mul_le_mul_left hSevenTenths hProdCardPos
+    rwa [le_div_iff₀ hDeltaPos] at this
   have h5 := mul_le_mul_of_nonneg_right h3 hκ.le
-  have h6 : 2 * (η * m / 10 + 4 * Real.log 2 / κ) * κ = η * m * κ / 5 + 8 * Real.log 2 := by
+  have hKappaIdent : 2 * (η * m / 10 + 4 * Real.log 2 / κ) * κ = η * m * κ / 5 + 8 * Real.log 2 := by
     field_simp
     ring
   have h7 : 9 / 10 * (η * m) * κ ≤ δ * κ := mul_le_mul_of_nonneg_right hδ hκ.le
-  have hAuxBound : κ * η * m = η * m * κ := by ring
-  have hLogTwo : Real.log 2 < 0.7 := by have := Real.log_two_lt_d9; linarith
+  have hComm : κ * η * m = η * m * κ := by ring
+  have hLogTwoLt : Real.log 2 < 0.7 := by have := Real.log_two_lt_d9; linarith
   linarith
 
 end ArithmeticResults.SumProduct2

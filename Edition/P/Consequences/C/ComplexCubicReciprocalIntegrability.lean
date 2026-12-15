@@ -48,10 +48,10 @@ private lemma inv_norm_product_le_partial_fractions {x y z : ℂ} (hxy : x ≠ y
     have h3 : t - z ≠ 0 := sub_ne_zero.2 ht.2.2
     have h4 : x - y ≠ 0 := sub_ne_zero.2 hxy
     have h5 : x - z ≠ 0 := sub_ne_zero.2 hxz
-    have h6 : y - z ≠ 0 := sub_ne_zero.2 hyz
+    have hYSubZ : y - z ≠ 0 := sub_ne_zero.2 hyz
     have h7 : y - x ≠ 0 := sub_ne_zero.2 hxy.symm
-    have hAuxBound : z - x ≠ 0 := sub_ne_zero.2 hxz.symm
-    have hGrowth : z - y ≠ 0 := sub_ne_zero.2 hyz.symm
+    have hZSubX : z - x ≠ 0 := sub_ne_zero.2 hxz.symm
+    have hZSubY : z - y ≠ 0 := sub_ne_zero.2 hyz.symm
     have key : ((t - x) * (t - y) * (t - z))⁻¹ =
         ((x - y) * (x - z))⁻¹ * (t - x)⁻¹ + ((y - x) * (y - z))⁻¹ * (t - y)⁻¹ +
           ((z - x) * (z - y))⁻¹ * (t - z)⁻¹ := by
@@ -79,13 +79,13 @@ private lemma inv_norm_cubic_le_of_large_norm {x y z t : ℂ} (ht : 1 + 2 * (‖
   have h3 : ((1 + ‖t‖) / 4) ^ 3 ≤ ‖t - x‖ * ‖t - y‖ * ‖t - z‖ := by
     calc ((1 + ‖t‖) / 4) ^ 3 = (1 + ‖t‖) / 4 * ((1 + ‖t‖) / 4) * ((1 + ‖t‖) / 4) := by ring
       _ ≤ ‖t - x‖ * ‖t - y‖ * ‖t - z‖ := by gcongr
-  have hPowEq9 : (1 + ‖t‖) ^ (-(3 : ℝ)) = ((1 + ‖t‖) ^ 3)⁻¹ := by
+  have hRpowInv : (1 + ‖t‖) ^ (-(3 : ℝ)) = ((1 + ‖t‖) ^ 3)⁻¹ := by
     rw [Real.rpow_neg (by positivity)]
     norm_cast
   have hnorm : ‖4 * (t - x) * (t - y) * (t - z)‖ = 4 * (‖t - x‖ * ‖t - y‖ * ‖t - z‖) := by
     simp only [norm_mul, Complex.norm_ofNat]
     ring
-  rw [hPowEq9, hnorm, ← inv_inv (16 : ℝ), ← mul_inv]
+  rw [hRpowInv, hnorm, ← inv_inv (16 : ℝ), ← mul_inv]
   apply inv_anti₀ (by positivity)
   nlinarith
 
@@ -107,13 +107,13 @@ theorem complex_period_integrability : ComplexPeriodIntegrability := by
   have hint : Integrable h := integrable_inv_norm_on_closed_ball _
   have hnn : ∀ t, 0 ≤ h t := fun t =>
     Set.indicator_nonneg (fun _ _ => inv_nonneg.2 (norm_nonneg _)) t
-  have hIdentity : Integrable fun t : ℂ => (16 : ℝ) * (1 + ‖t‖) ^ (-(3 : ℝ)) :=
+  have hIntegrable : Integrable fun t : ℂ => (16 : ℝ) * (1 + ‖t‖) ^ (-(3 : ℝ)) :=
     (integrable_one_add_norm (by simp [Complex.finrank_real_complex]; norm_num)).const_mul 16
   refine Integrable.mono' (g := fun t => (‖(x - y) * (x - z)‖⁻¹ * h (t - x) +
       ‖(y - x) * (y - z)‖⁻¹ * h (t - y) + ‖(z - x) * (z - y)‖⁻¹ * h (t - z)) +
       16 * (1 + ‖t‖) ^ (-(3 : ℝ))) ?_ ?_ ?_
   · exact ((((hint.comp_sub_right x).const_mul _).add ((hint.comp_sub_right y).const_mul _)).add
-      ((hint.comp_sub_right z).const_mul _)).add hIdentity
+      ((hint.comp_sub_right z).const_mul _)).add hIntegrable
   · have hc : Continuous fun t : ℂ => importedTwoCubic W t := by
       unfold importedTwoCubic
       fun_prop
@@ -123,15 +123,15 @@ theorem complex_period_integrability : ComplexPeriodIntegrability := by
     have hx0 := norm_nonneg x
     have hy0 := norm_nonneg y
     have hNormNonneg9 := norm_nonneg z
-    have hSignAux : 0 ≤ (16 : ℝ) * (1 + ‖t‖) ^ (-(3 : ℝ)) := by positivity
+    have hMajorNonneg : 0 ≤ (16 : ℝ) * (1 + ‖t‖) ^ (-(3 : ℝ)) := by positivity
     by_cases ht : ‖t‖ ≤ 1 + 2 * M
-    · have hBounds2 : ∀ e : ℂ, ‖e‖ ≤ M → h (t - e) = ‖t - e‖⁻¹ := by
+    · have hHEq : ∀ e : ℂ, ‖e‖ ≤ M → h (t - e) = ‖t - e‖⁻¹ := by
         intro e he
         rw [hh, Set.indicator_of_mem]
         rw [mem_closedBall, dist_zero_right]
         have := norm_sub_le t e
         linarith
-      rw [hBounds2 x (by linarith), hBounds2 y (by linarith), hBounds2 z (by linarith)]
+      rw [hHEq x (by linarith), hHEq y (by linarith), hHEq z (by linarith)]
       have h4 : ‖4 * (t - x) * (t - y) * (t - z)‖⁻¹ ≤ ‖(t - x) * (t - y) * (t - z)‖⁻¹ := by
         rw [mul_assoc, mul_assoc, norm_mul, Complex.norm_ofNat, mul_inv, ← mul_assoc]
         have := inv_nonneg.2 (norm_nonneg ((t - x) * (t - y) * (t - z)))

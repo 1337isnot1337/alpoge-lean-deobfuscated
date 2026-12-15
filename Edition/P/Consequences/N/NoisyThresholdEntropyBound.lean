@@ -25,7 +25,7 @@ private lemma prob_mono2 {Ω : Type} (μ : FiniteDistribution Ω) (hμ : μ.IsPr
 private lemma prob_nonneg2 {Ω : Type} (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (E : Ω → Prop) : 0 ≤ μ.hProb2 E :=
   Finset.sum_nonneg fun ω _ => hμ.1 ω
 
-theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasics) (ε : ℝ) (hε : 0 < ε) (hLeOne : ε ≤ 1) :
+theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasics) (ε : ℝ) (hε : 0 < ε) (hEpsLe15 : ε ≤ 1) :
     ∃ θ : ℝ, 0 < θ ∧ θ ≤ 1 / 4 ∧ ∀ {Ω δ γ : Type} (μ : FiniteDistribution Ω) (Z V : Ω → ℤ) (c : Ω → δ) (W : Ω → γ), μ.IsProbability →
     (∀ (A : δ → ℤ → Prop) (B : ℤ → Prop), μ.hProb2 (fun ω => A (c ω) (Z ω) ∧ B (V ω)) =
       μ.hProb2 (fun ω => A (c ω) (Z ω)) * μ.hProb2 (fun ω => B (V ω))) →
@@ -36,8 +36,8 @@ theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasi
       R * (3 * ε / 256 * (∑ l ∈ μ.supp.image c, μ.hProb2 (fun ω => c ω = l) *
         tailWeight (μ.hProb2 (fun ω => c ω = l ∧ (R : ℝ) < Z ω) / μ.hProb2 (fun ω => c ω = l)) +
         μ.hProb2 (fun ω => (R : ℤ) < V ω)) + η) := by
-  obtain ⟨θ, hθ, hFourAux4, hW⟩ := UpperLevelWeights.exists_upper_level_weights ε hε hLeOne
-  refine ⟨θ, hθ, hFourAux4, ?_⟩
+  obtain ⟨θ, hθ, hThetaBound, hW⟩ := UpperLevelWeights.exists_upper_level_weights ε hε hEpsLe15
+  refine ⟨θ, hθ, hThetaBound, ?_⟩
   intro Ω δ γ μ Z V c W hμ hind hTheta r R hR hrR hneg hProbBound η hη
   have hw' := hμ.1
   have hrLeR : r ≤ R := by
@@ -65,12 +65,12 @@ theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasi
       3 * ε / 256 * (tailWeight (μ.hProb2 (fun ω => c ω = l ∧ (R : ℝ) < Z ω) / μ.hProb2 (fun ω => c ω = l)) + w)
         + η :=
     fun l => hW _ w η (hM l).1 (hM l).2 hw0 hwLeTheta hη
-  choose t q hPos12 htLower hqPos2 hqLower hbound using hex
+  choose t q htPos4 htLtOne3 hqPos2 hqLtOne2 hbound using hex
   have step : ∀ j ∈ range R, μ.condEntropy (fun ω => ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ)) W ≤ _ :=
-    fun j _ => ThresholdCrossingLoss.threshold_condEntropy_le_crossing_loss additionLawsExistIff μ Z V c W hμ hTheta _ t q hPos12 htLower hqPos2 hqLower
+    fun j _ => ThresholdCrossingLoss.threshold_condEntropy_le_crossing_loss additionLawsExistIff μ Z V c W hμ hTheta _ t q htPos4 htLtOne3 hqPos2 hqLtOne2
   refine (Finset.sum_le_sum step).trans ?_
   rw [Finset.sum_comm]
-  have hMuEq2 : ∑ l ∈ μ.supp.image c, μ.hProb2 (fun ω => c ω = l) = 1 := by
+  have hProbSumOne : ∑ l ∈ μ.supp.image c, μ.hProb2 (fun ω => c ω = l) = 1 := by
     have := BinaryEntropyBounds.sum_prob_event_fibers μ (fun _ => True) c
     simp only [true_and] at this
     rw [this]
@@ -91,17 +91,17 @@ theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasi
     set P := A / m with hPDef4
     have hm0 : 0 ≤ m := prob_nonneg2 μ hμ _
     have hANonneg : 0 ≤ A := prob_nonneg2 μ hμ _
-    have hBetaPos2 : A ≤ m := prob_mono2 μ hμ fun ω h => h.1
+    have hALeM : A ≤ m := prob_mono2 μ hμ fun ω h => h.1
     have hA : A = m * P := by
       rcases hm0.eq_or_lt with h0 | h0
-      · rw [← h0]; simp only [zero_mul]; exact le_antisymm (h0 ▸ hBetaPos2) hANonneg
+      · rw [← h0]; simp only [zero_mul]; exact le_antisymm (h0 ▸ hALeM) hANonneg
       · rw [hPDef4]; field_simp
-    have hNegLogT : 0 ≤ -Real.log (t l) := by linarith [Real.log_nonpos (hPos12 l).le (htLower l).le]
+    have hNegLogT : 0 ≤ -Real.log (t l) := by linarith [Real.log_nonpos (htPos4 l).le (htLtOne3 l).le]
     have hNegLogOneSubT : 0 ≤ -Real.log (1 - t l) := by
-      linarith [Real.log_nonpos (by linarith [htLower l] : 0 ≤ 1 - t l) (by linarith [hPos12 l])]
-    have hNegLogQ : 0 ≤ -Real.log (q l) := by linarith [Real.log_nonpos (hqPos2 l).le (hqLower l).le]
+      linarith [Real.log_nonpos (by linarith [htLtOne3 l] : 0 ≤ 1 - t l) (by linarith [htPos4 l])]
+    have hNegLogQ : 0 ≤ -Real.log (q l) := by linarith [Real.log_nonpos (hqPos2 l).le (hqLtOne2 l).le]
     have hNegLogOneSubQ : 0 ≤ -Real.log (1 - q l) := by
-      linarith [Real.log_nonpos (by linarith [hqLower l] : 0 ≤ 1 - q l) (by linarith [hqPos2 l])]
+      linarith [Real.log_nonpos (by linarith [hqLtOne2 l] : 0 ≤ 1 - q l) (by linarith [hqPos2 l])]
     have Sc : ∑ j ∈ range R, (μ.hProb2 fun ω => c ω = l ∧ ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ)) ≤ R * A := by
       have : ∀ j ∈ range R, (μ.hProb2 fun ω => c ω = l ∧ ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ)) ≤ A :=
         fun j _ => prob_mono2 μ hμ fun ω h => by
@@ -152,7 +152,7 @@ theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasi
       refine (Finset.sum_le_sum this).trans ?_
       rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
       have h5 : (r : ℝ) * A ≤ θ * R * A := mul_le_mul_of_nonneg_right hrR hANonneg
-      have h6 := mul_le_mul_of_nonneg_left hLowerTail (show (0 : ℝ) ≤ R by positivity)
+      have hMulLe78 := mul_le_mul_of_nonneg_left hLowerTail (show (0 : ℝ) ≤ R by positivity)
       nlinarith
     have hSumNotLt : ∑ j ∈ range R, (μ.hProb2 fun ω => c ω = l ∧ ¬ ((2 * R + j : ℕ) : ℝ) + 1 / 2 < (Z ω : ℝ) ∧
           ((2 * R + j : ℕ) : ℝ) + 1 / 2 < ((Z ω + V ω : ℤ) : ℝ)) ≤ R * (2 * θ * A + m * w) := by
@@ -174,7 +174,7 @@ theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasi
       refine (Finset.sum_le_sum this).trans ?_
       rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul, hProbEq]
       have h5 : (r : ℝ) * A ≤ θ * R * A := mul_le_mul_of_nonneg_right hrR hANonneg
-      have h6 := mul_le_mul_of_nonneg_left hUpperTail (show (0 : ℝ) ≤ R by positivity)
+      have hMulLe78 := mul_le_mul_of_nonneg_left hUpperTail (show (0 : ℝ) ≤ R by positivity)
       have h7 : ∀ x y : ℝ, (R : ℝ) * (x + y) = R * x + R * y := fun x y => by ring
       nlinarith
     simp only [Finset.sum_add_distrib, ← Finset.sum_mul, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
@@ -196,7 +196,7 @@ theorem exists_noisy_threshold_entropy_bound (additionLawsExistIff : EntropyBasi
     _ = _ := by
       rw [← Finset.mul_sum]
       congr 1
-      simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hMuEq2, one_mul, Finset.mul_sum]
+      simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hProbSumOne, one_mul, Finset.mul_sum]
       congr 2
       exact Finset.sum_congr rfl fun l _ => by ring
 

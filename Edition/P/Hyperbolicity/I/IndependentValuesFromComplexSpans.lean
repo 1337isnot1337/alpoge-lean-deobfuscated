@@ -49,8 +49,8 @@ theorem representativeOrZero {r : ℕ} (ξ : Fin n → K) (t : K) (A : Set (Poly
     (hS : LinearIndependent ℂ S) (hSpan : ∀ i, S i ∈ Submodule.span ℂ (complexifyPolynomial '' A)) :
     ∃ s : Fin r → K, LinearIndependent k s ∧ ∀ a, ∃ F ∈ A, s a = evalPolynomialAtParams ξ t F := by
   classical
-  obtain ⟨T, hT4, hSpan6, hLinearIndependent⟩ := exists_linearIndependent k A
-  have : Fintype T := (hA.subset hT4).fintype
+  obtain ⟨T, hTSub, hSpan2, hLinInd⟩ := exists_linearIndependent k A
+  have : Fintype T := (hA.subset hTSub).fintype
   have hcx : ∀ F ∈ Submodule.span k T,
       complexifyPolynomial F ∈ Submodule.span ℂ
         (Set.range fun x : T => complexifyPolynomial (x : Polynomial (MvPolynomial (Fin n) k))) := by
@@ -67,7 +67,7 @@ theorem representativeOrZero {r : ℕ} (ξ : Fin n → K) (t : K) (A : Set (Poly
     rintro _ ⟨i, rfl⟩
     refine Submodule.span_le.2 ?_ (hSpan i)
     rintro _ ⟨F, hF, rfl⟩
-    exact hcx F (hSpan6 ▸ Submodule.subset_span hF)
+    exact hcx F (hSpan2 ▸ Submodule.subset_span hF)
   have hr : r ≤ Fintype.card T := by
     have h1 := finrank_span_eq_card hS
     have : FiniteDimensional ℂ (Submodule.span ℂ (Set.range fun x : T =>
@@ -81,13 +81,13 @@ theorem representativeOrZero {r : ℕ} (ξ : Fin n → K) (t : K) (A : Set (Poly
     omega
   have hli : LinearIndependent k
       (fractionValueLinearMap ξ t ∘ (Subtype.val : T → Polynomial (MvPolynomial (Fin n) k))) := by
-    refine hLinearIndependent.map ?_
+    refine hLinInd.map ?_
     rw [Submodule.disjoint_def]
-    intro Q hQ hKer
-    rw [Subtype.range_coe, hSpan6] at hQ
-    exact hinj Q hQ hKer
+    intro Q hQ hQMem
+    rw [Subtype.range_coe, hSpan2] at hQ
+    exact hinj Q hQ hQMem
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := Fin r) (β := T) (by simpa using hr)
   exact ⟨fun a => evalPolynomialAtParams ξ t (e a : Polynomial (MvPolynomial (Fin n) k)), hli.comp e e.injective,
-    fun a => ⟨e a, hT4 (e a).2, rfl⟩⟩
+    fun a => ⟨e a, hTSub (e a).2, rfl⟩⟩
 
 end ArithmeticCore.Hyperbolic2.WeightedBoundDescent

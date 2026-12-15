@@ -64,11 +64,11 @@ theorem exists_nodal_dualising_derivation (hIndexJ : JacobianDerivationExists) (
     have h0 := Ideal.subset_span (s := Set.range δ) ⟨Ideal.Quotient.mk _ (MvPolynomial.X 0), rfl⟩
     have h1 := Ideal.subset_span (s := Set.range δ) ⟨Ideal.Quotient.mk _ (MvPolynomial.X 1), rfl⟩
     rw [key] at h0 h1
-    have hFirst := (Ideal.span (Set.range δ)).neg_mem h1
+    have hNegMem := (Ideal.span (Set.range δ)).neg_mem h1
     intro i
     fin_cases i
     · simpa using h0
-    · simpa using hFirst
+    · simpa using hNegMem
   refine ⟨δ, ⟨1, planeCurvePresentation (nodePolynomial a), hδ⟩, ?_, ?_⟩
   · have hcomp : (Ideal.Quotient.mkₐ A (Ideal.span (Set.range δ))).comp
         (Ideal.Quotient.mkₐ A (Ideal.span {nodePolynomial a})) =

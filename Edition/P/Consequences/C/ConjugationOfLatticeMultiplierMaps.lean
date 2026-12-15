@@ -55,23 +55,23 @@ private lemma exists_conjugate_superlattice_reps (hF : WeierstrassPFiberDescript
             mapAffinePoint (τ : ℂ →+* ℂ) (weierstrassPoint W₁ L₁ t) := by
   obtain ⟨L'', s'', hs'', e, he⟩ := exists_mapped_coset_representatives hF (τ : ℂ →+* ℂ) hL₁ hM₁ hs
   obtain ⟨hg₂, hg₃⟩ := compatible_invariants_map hL₁ hM₁
-  obtain ⟨hm₂, hmThreeBound⟩ := compatible_invariants_map hL₂ hM₂
+  obtain ⟨hm₂, hMTwoSpec⟩ := compatible_invariants_map hL₂ hM₂
   obtain ⟨h₂, h₃⟩ := map_sublattice_invariants_of_wp_equiv (τ : ℂ →+* ℂ) hs hs'' e (fun t ↦ (he t).1) hg₂ hg₃
-  obtain ⟨L₀, hLogEstimate, hGTwoScale, hGThreeScale, -⟩ := exists_rescaled_period_pair L₂ hβ
-  have hM4 : L'.lattice = L₀.lattice := by
+  obtain ⟨L₀, hLZeroSpec, hGTwoScale, hGThreeScale, -⟩ := exists_rescaled_period_pair L₂ hβ
+  have hLatticeEq : L'.lattice = L₀.lattice := by
     ext z
-    rw [hL', hLogEstimate]
+    rw [hL', hLZeroSpec]
   have hTauBeta : τ β ≠ 0 := (map_ne_zero τ).mpr hβ
-  obtain ⟨L₃, hLSpec4, hg23, hGThreeRescale, -⟩ := exists_rescaled_period_pair M₂ hTauBeta
-  have hLatticeEq3 : L''.lattice = L₃.lattice := by
-    have hgTwo2 : L'.g₂ = L₀.g₂ := by rw [PeriodPair.g₂, PeriodPair.g₂, eisenstein_eq_of_lattice_eq2 hM4]
-    have hgThree : L'.g₃ = L₀.g₃ := by rw [PeriodPair.g₃, PeriodPair.g₃, eisenstein_eq_of_lattice_eq2 hM4]
+  obtain ⟨L₃, hLThreeSpec, hGTwoRescale, hGThreeRescale, -⟩ := exists_rescaled_period_pair M₂ hTauBeta
+  have hLatticeEqLThree : L''.lattice = L₃.lattice := by
+    have hGTwoEq : L'.g₂ = L₀.g₂ := by rw [PeriodPair.g₂, PeriodPair.g₂, eisenstein_eq_of_lattice_eq2 hLatticeEq]
+    have hGThreeEq : L'.g₃ = L₀.g₃ := by rw [PeriodPair.g₃, PeriodPair.g₃, eisenstein_eq_of_lattice_eq2 hLatticeEq]
     refine lattice_eq_of_invariants_eq ?_ ?_
-    · rw [h₂, hgTwo2, hGTwoScale, hg23, hm₂, map_mul, map_pow]
+    · rw [h₂, hGTwoEq, hGTwoScale, hGTwoRescale, hm₂, map_mul, map_pow]
       rfl
-    · rw [h₃, hgThree, hGThreeScale, hGThreeRescale, hmThreeBound, map_mul, map_pow]
+    · rw [h₃, hGThreeEq, hGThreeScale, hGThreeRescale, hMTwoSpec, map_mul, map_pow]
       rfl
-  exact ⟨L'', s'', fun z ↦ by rw [hLatticeEq3, hLSpec4], hs'', e, he⟩
+  exact ⟨L'', s'', fun z ↦ by rw [hLatticeEqLThree, hLThreeSpec], hs'', e, he⟩
 
 private lemma uniformization_map_iff_wp_map (τ : ℂ →+* ℂ) (W : WeierstrassCurve ℂ) (L M : PeriodPair)
     (u v : ℂ) :
@@ -120,80 +120,80 @@ theorem conjugate_multiplier_and_point_map (hF : WeierstrassPFiberDescription) (
     {W₁ W₂ W₁' W₂' : WeierstrassCurve ℂ} (h₁ : W₁.map (τ : ℂ →+* ℂ) = W₁')
     (h₂ : W₂.map (τ : ℂ →+* ℂ) = W₂') {L₁ L₂ M₁ M₂ : PeriodPair} (hL₁ : IsCompatiblePeriodPair W₁ L₁)
     (hL₂ : IsCompatiblePeriodPair W₂ L₂) (hM₁ : IsCompatiblePeriodPair W₁' M₁) (hM₂ : IsCompatiblePeriodPair W₂' M₂)
-    {β : ℂ} (hBeta : β ≠ 0) (hβ : ∀ ω ∈ L₁.lattice, β * ω ∈ L₂.lattice) :
+    {β : ℂ} (hBetaNeZero2 : β ≠ 0) (hβ : ∀ ω ∈ L₁.lattice, β * ω ∈ L₂.lattice) :
     (∀ ω ∈ M₁.lattice, τ β * ω ∈ M₂.lattice) ∧
-      ∀ (Ψ : W₁.toAffine.Point →+ W₂.toAffine.Point) (auxMap : W₁'.toAffine.Point →+ W₂'.toAffine.Point),
+      ∀ (Ψ : W₁.toAffine.Point →+ W₂.toAffine.Point) (hMapSecond2 : W₁'.toAffine.Point →+ W₂'.toAffine.Point),
         (∀ z, Ψ (weierstrassPoint W₁ L₁ z) = weierstrassPoint W₂ L₂ (β * z)) →
-        (∀ z, auxMap (weierstrassPoint W₁' M₁ z) = weierstrassPoint W₂' M₂ (τ β * z)) →
-        ∀ P, mapAffinePointTo (τ : ℂ →+* ℂ) h₂ (Ψ P) = auxMap (mapAffinePointTo (τ : ℂ →+* ℂ) h₁ P) := by
+        (∀ z, hMapSecond2 (weierstrassPoint W₁' M₁ z) = weierstrassPoint W₂' M₂ (τ β * z)) →
+        ∀ P, mapAffinePointTo (τ : ℂ →+* ℂ) h₂ (Ψ P) = hMapSecond2 (mapAffinePointTo (τ : ℂ →+* ℂ) h₁ P) := by
   subst h₁ h₂
-  obtain ⟨L', hL', -⟩ := exists_rescaled_period_pair L₂ hBeta
+  obtain ⟨L', hL', -⟩ := exists_rescaled_period_pair L₂ hBetaNeZero2
   obtain ⟨s, hs⟩ := exists_nonzero_lattice_coset_reps (L := L₁) (L' := L') fun ω hω ↦ (hL' ω).mpr (hβ ω hω)
-  obtain ⟨L'', s'', hCompression, hs'', e, he⟩ :=
-    exists_conjugate_superlattice_reps hF τ hL₁ hL₂ hM₁ hM₂ hBeta hL' hs
-  refine ⟨fun ω hω ↦ (hCompression ω).mp (hs''.1 hω), fun Ψ auxMap hΨ hTransform2 P ↦ ?_⟩
-  change mapAffinePoint (τ : ℂ →+* ℂ) (Ψ P) = auxMap (mapAffinePoint (τ : ℂ →+* ℂ) P)
-  have hTauBeta : τ β ≠ 0 := (map_ne_zero τ).2 hBeta
+  obtain ⟨L'', s'', hLppSpec, hs'', e, he⟩ :=
+    exists_conjugate_superlattice_reps hF τ hL₁ hL₂ hM₁ hM₂ hBetaNeZero2 hL' hs
+  refine ⟨fun ω hω ↦ (hLppSpec ω).mp (hs''.1 hω), fun Ψ hMapSecond2 hΨ hPsiSpec P ↦ ?_⟩
+  change mapAffinePoint (τ : ℂ →+* ℂ) (Ψ P) = hMapSecond2 (mapAffinePoint (τ : ℂ →+* ℂ) P)
+  have hTauBeta : τ β ≠ 0 := (map_ne_zero τ).2 hBetaNeZero2
   have h0 : ∀ {W : WeierstrassCurve ℂ} {L : PeriodPair}, IsCompatiblePeriodPair W L →
       ∀ w ∈ L.lattice, weierstrassPoint W L w = 0 := fun hL w hw ↦
     (weierstrassPoint_eq_zero_iff hF hL w).2 hw
   have hsub : ∀ {W : WeierstrassCurve ℂ} {L : PeriodPair}, IsCompatiblePeriodPair W L → ∀ z w,
       weierstrassPoint W L (z - w) = weierstrassPoint W L z - weierstrassPoint W L w := fun hL z w ↦
     map_sub (weierstrassUniformizationHom hF hL) z w
-  have hZeroAux8 : ∀ {W : WeierstrassCurve ℂ},
+  have hMapZero : ∀ {W : WeierstrassCurve ℂ},
       mapAffinePoint (τ : ℂ →+* ℂ) (0 : W.toAffine.Point) = 0 := fun {_} ↦ rfl
-  have hMapEq12 : ∀ P Q : W₁.toAffine.Point, mapAffinePoint (τ : ℂ →+* ℂ) (P - Q) =
+  have hMapSub : ∀ P Q : W₁.toAffine.Point, mapAffinePoint (τ : ℂ →+* ℂ) (P - Q) =
       mapAffinePoint (τ : ℂ →+* ℂ) P - mapAffinePoint (τ : ℂ →+* ℂ) Q :=
     map_sub (mapAffinePointHom (τ : ℂ →+* ℂ))
   have hinj := mapAffinePoint_injective (τ : ℂ →+* ℂ) (W := W₁)
   obtain ⟨z, rfl⟩ := weierstrassPoint_surjective hF hL₁ P
-  obtain ⟨z', hZPrime⟩ := weierstrassPoint_surjective hF hM₁
+  obtain ⟨z', hzPrimeEq⟩ := weierstrassPoint_surjective hF hM₁
     (mapAffinePoint (τ : ℂ →+* ℂ) (weierstrassPoint W₁ L₁ z))
-  rw [← hZPrime, hΨ, hTransform2]
-  have hSubset4 : ∀ t : s, weierstrassPoint (W₁.map (τ : ℂ →+* ℂ)) M₁ (z' - e t) =
+  rw [← hzPrimeEq, hΨ, hPsiSpec]
+  have hPointShift : ∀ t : s, weierstrassPoint (W₁.map (τ : ℂ →+* ℂ)) M₁ (z' - e t) =
       mapAffinePoint (τ : ℂ →+* ℂ) (weierstrassPoint W₁ L₁ (z - t)) := fun t ↦ by
-    rw [hsub hM₁, hsub hL₁, hMapEq12, hZPrime, (he t).2]
-  have hKer : z ∈ L'.lattice ↔ z' ∈ L''.lattice := by
+    rw [hsub hM₁, hsub hL₁, hMapSub, hzPrimeEq, (he t).2]
+  have hLatticeIff : z ∈ L'.lattice ↔ z' ∈ L''.lattice := by
     constructor
     · intro hz
-      rcases hs.2.2.2 z hz with hLt | ⟨t, ht, hzt⟩
+      rcases hs.2.2.2 z hz with hNotInLattice | ⟨t, ht, hzt⟩
       · have h1 : weierstrassPoint (W₁.map (τ : ℂ →+* ℂ)) M₁ z' = 0 := by
-          rw [hZPrime, h0 hL₁ z hLt, hZeroAux8]
+          rw [hzPrimeEq, h0 hL₁ z hNotInLattice, hMapZero]
         exact hs''.1 ((weierstrassPoint_eq_zero_iff hF hM₁ z').1 h1)
       · have h1 : weierstrassPoint (W₁.map (τ : ℂ →+* ℂ)) M₁ (z' - e ⟨t, ht⟩) = 0 := by
-          rw [hSubset4, h0 hL₁ _ hzt, hZeroAux8]
+          rw [hPointShift, h0 hL₁ _ hzt, hMapZero]
         have h2 := hs''.1 ((weierstrassPoint_eq_zero_iff hF hM₁ _).1 h1)
         simpa using add_mem h2 (hs''.2.1 _ (e ⟨t, ht⟩).2).1
     · intro hz
-      rcases hs''.2.2.2 z' hz with hLt | ⟨t'', ht'', hzt⟩
-      · have h1 : weierstrassPoint W₁ L₁ z = 0 := hinj (by rw [← hZPrime, h0 hM₁ _ hLt, hZeroAux8])
+      rcases hs''.2.2.2 z' hz with hNotInLattice | ⟨t'', ht'', hzt⟩
+      · have h1 : weierstrassPoint W₁ L₁ z = 0 := hinj (by rw [← hzPrimeEq, h0 hM₁ _ hNotInLattice, hMapZero])
         exact hs.1 ((weierstrassPoint_eq_zero_iff hF hL₁ z).1 h1)
       · obtain ⟨t, ht⟩ : ∃ t : s, e t = ⟨t'', ht''⟩ := e.surjective _
         have h1 : weierstrassPoint W₁ L₁ (z - t) = 0 := by
           apply hinj
-          rw [← hSubset4, ht, hZeroAux8]
+          rw [← hPointShift, ht, hMapZero]
           exact h0 hM₁ _ hzt
         have h2 := hs.1 ((weierstrassPoint_eq_zero_iff hF hL₁ _).1 h1)
         simpa using add_mem h2 (hs.2.1 _ t.2).1
   by_cases hz : z ∈ L'.lattice
-  · rw [h0 hL₂ _ ((hL' z).1 hz), h0 hM₂ _ ((hCompression z').1 (hKer.1 hz)), hZeroAux8]
-  have hLt : z ∉ L₁.lattice := fun h ↦ hz (hs.1 h)
+  · rw [h0 hL₂ _ ((hL' z).1 hz), h0 hM₂ _ ((hLppSpec z').1 (hLatticeIff.1 hz)), hMapZero]
+  have hNotInLattice : z ∉ L₁.lattice := fun h ↦ hz (hs.1 h)
   have hzt : ∀ t : s, z - t ∉ L₁.lattice := fun t h ↦
     hz (by simpa using add_mem (hs.1 h) (hs.2.1 _ t.2).1)
-  obtain ⟨-, hP0, hD0⟩ := wp_map_of_point_map hF _ hL₁ hM₁ hLt hZPrime
-  have hPAux : ∀ t : s, M₁.weierstrassP (z' - e t) = τ (L₁.weierstrassP (z - t)) := fun t ↦
-    (wp_map_of_point_map hF _ hL₁ hM₁ (hzt t) (hSubset4 t)).2.1
-  have hDNe : ∀ t : s, M₁.derivWeierstrassP (z' - e t) = τ (L₁.derivWeierstrassP (z - t)) :=
-    fun t ↦ (wp_map_of_point_map hF _ hL₁ hM₁ (hzt t) (hSubset4 t)).2.2
+  obtain ⟨-, hP0, hD0⟩ := wp_map_of_point_map hF _ hL₁ hM₁ hNotInLattice hzPrimeEq
+  have hWpEq : ∀ t : s, M₁.weierstrassP (z' - e t) = τ (L₁.weierstrassP (z - t)) := fun t ↦
+    (wp_map_of_point_map hF _ hL₁ hM₁ (hzt t) (hPointShift t)).2.1
+  have hDerivWpEq : ∀ t : s, M₁.derivWeierstrassP (z' - e t) = τ (L₁.derivWeierstrassP (z - t)) :=
+    fun t ↦ (wp_map_of_point_map hF _ hL₁ hM₁ (hzt t) (hPointShift t)).2.2
   have hPe : ∀ t : s, M₁.weierstrassP (e t) = τ (L₁.weierstrassP t) := fun t ↦ (he t).1
-  obtain ⟨A₁, A₂⟩ := scaled_wp_and_deriv_coset_sums hBeta hL' hs z
-  obtain ⟨B₁, B₂⟩ := scaled_wp_and_deriv_coset_sums hTauBeta hCompression hs'' z'
-  refine (point_map_of_wp_map hF _ hL₂ hM₂ (fun h ↦ hKer.not.mp hz
-    ((hCompression z').2 h)) (fun h ↦ hz ((hL' z).2 h)) ?_ ?_).symm
+  obtain ⟨A₁, A₂⟩ := scaled_wp_and_deriv_coset_sums hBetaNeZero2 hL' hs z
+  obtain ⟨B₁, B₂⟩ := scaled_wp_and_deriv_coset_sums hTauBeta hLppSpec hs'' z'
+  refine (point_map_of_wp_map hF _ hL₂ hM₂ (fun h ↦ hLatticeIff.not.mp hz
+    ((hLppSpec z').2 h)) (fun h ↦ hz ((hL' z).2 h)) ?_ ?_).symm
   · rw [B₁, A₁, ← Finset.sum_coe_sort s'', ← e.sum_comp, ← Finset.sum_coe_sort s]
-    simp only [RingHom.coe_coe, map_mul, map_pow, map_inv₀, map_add, map_sum, map_sub, hP0, hPAux,
+    simp only [RingHom.coe_coe, map_mul, map_pow, map_inv₀, map_add, map_sum, map_sub, hP0, hWpEq,
       hPe]
   · rw [B₂, A₂, ← Finset.sum_coe_sort s'', ← e.sum_comp, ← Finset.sum_coe_sort s]
-    simp only [RingHom.coe_coe, map_mul, map_pow, map_inv₀, map_add, map_sum, hD0, hDNe]
+    simp only [RingHom.coe_coe, map_mul, map_pow, map_inv₀, map_add, map_sum, hD0, hDerivWpEq]
 
 end ArithmeticResults.DegreeTheory

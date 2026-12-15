@@ -112,13 +112,13 @@ theorem dvd_scaled_det_sub_scaled_det (x θ κ : B) (γ δ : J → ℕ → B) (W
   have hsum : ∑ l, ∑ j ∈ range n, (θ * γ l j - κ * δ l j) * W l j a b =
       θ * ∑ l, ∑ j ∈ range n, γ l j * W l j a b - κ * ∑ l, ∑ j ∈ range n, δ l j * W l j a b := by
     simp only [Finset.mul_sum, ← Finset.sum_sub_distrib, sub_mul, mul_assoc]
-  have hEntryBound : (θ • (κ • (1 : Matrix ι ι B) + ∑ l, ∑ j ∈ range n, γ l j • W l j)) a b -
+  have hEntryMem6 : (θ • (κ • (1 : Matrix ι ι B) + ∑ l, ∑ j ∈ range n, γ l j • W l j)) a b -
       (κ • (θ • (1 : Matrix ι ι B) + ∑ l, ∑ j ∈ range n, δ l j • W l j)) a b =
       ∑ l, ∑ j ∈ range n, (θ * γ l j - κ * δ l j) * W l j a b := by
     rw [hsum]
     simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.sum_apply, smul_eq_mul]
     ring
-  rw [hEntryBound]
+  rw [hEntryMem6]
   exact Finset.dvd_sum fun l _ => Finset.dvd_sum fun j hj =>
     dvd_mul_of_dvd_left (h l j (Finset.mem_range.1 hj)) _
 
@@ -143,9 +143,9 @@ section Quotient
 
 variable {B : Type} [CommRing B]
 
-theorem dvd_cross_difference_of_congruences (x : B) {K Θ N₀ nPrime2 c E₀ ePrime2 T₀ tPrime2 f fPrime Target2 targetNum targetDen : B} (hK : IsUnit K) (hN : IsUnit N₀)
-    (h₁ : x ∣ nPrime2 * fPrime - ePrime2 * tPrime2) (h₂ : x ∣ N₀ * Target2 - E₀ * T₀) (h₃ : x ∣ Θ * fPrime - K * targetNum)
-    (h₄ : x ∣ Θ * Target2 - K * targetDen) (h₅ : tPrime2 = f * T₀) (h₆ : nPrime2 = c * N₀) :
+theorem dvd_cross_difference_of_congruences (x : B) {K Θ N₀ nPrime2 c E₀ ePrime2 T₀ tPrime2 f fPrime fPrimePrime targetNum targetDen : B} (hK : IsUnit K) (hN : IsUnit N₀)
+    (h₁ : x ∣ nPrime2 * fPrime - ePrime2 * tPrime2) (h₂ : x ∣ N₀ * fPrimePrime - E₀ * T₀) (h₃ : x ∣ Θ * fPrime - K * targetNum)
+    (h₄ : x ∣ Θ * fPrimePrime - K * targetDen) (h₅ : tPrime2 = f * T₀) (h₆ : nPrime2 = c * N₀) :
     x ∣ ePrime2 * targetDen * f - c * targetNum * E₀ := by
   set π := Ideal.Quotient.mk (Ideal.span {x})
   have e : ∀ y z : B, x ∣ y - z ↔ π y = π z := fun y z => by
@@ -160,12 +160,12 @@ theorem dvd_cross_difference_of_congruences (x : B) {K Θ N₀ nPrime2 c E₀ eP
 
 end Quotient
 
-theorem det_smul_one_add_sum_mem (hDet6 : FilteredDeterminantBound) {B M ι J : Type} [CommRing B] [Algebra ℚ B] [Fintype ι] [DecidableEq ι]
+theorem det_smul_one_add_sum_mem (hTraceBound6 : FilteredDeterminantBound) {B M ι J : Type} [CommRing B] [Algebra ℚ B] [Fintype ι] [DecidableEq ι]
     [Fintype J] (S : WeightedFiltration B M) (θ : B) (δ : J → ℕ → B) (W : J → ℕ → Matrix ι ι B) (n : ℕ) (r : ℝ)
     (wt : J → ℕ → M → ℤ) (hθ : θ ∈ S.V 0 r) (hδ : ∀ l, ∀ j < n, δ l j ∈ S.V (-wt l j) r)
     (hW : ∀ l j a b, W l j a b ∈ S.V (wt l j) 3) :
     (θ • (1 : Matrix ι ι B) + ∑ l, ∑ j ∈ range n, δ l j • W l j).det ∈ S.V 0 (Fintype.card ι * (r + 3)) := by
-  have hEntryBound : ∀ a b, (θ • (1 : Matrix ι ι B) + ∑ l, ∑ j ∈ range n, δ l j • W l j) a b ∈ S.V 0 (r + 3) := by
+  have hEntryMem6 : ∀ a b, (θ • (1 : Matrix ι ι B) + ∑ l, ∑ j ∈ range n, δ l j • W l j) a b ∈ S.V 0 (r + 3) := by
     intro a b
     simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul]
     refine add_mem ?_ (sum_mem fun l _ => sum_mem fun j hj => ?_)
@@ -176,7 +176,7 @@ theorem det_smul_one_add_sum_mem (hDet6 : FilteredDeterminantBound) {B M ι J : 
         · exact zero_mem _
       exact mem_of_weight_eq_of_le S (S.mul_mem _ _ _ _ _ _ hθ h₁) (by simp) (by norm_num)
     · exact mem_of_weight_eq_of_le S (S.mul_mem _ _ _ _ _ _ (hδ l j (mem_range.1 hj)) (hW l j a b)) (by simp) le_rfl
-  have h := hDet6 B M S ι _ 0 0 (fun _ => r + 3) 0 fun a b => mem_of_weight_eq_of_le S (hEntryBound a b) (by simp) (by simp)
+  have h := hTraceBound6 B M S ι _ 0 0 (fun _ => r + 3) 0 fun a b => mem_of_weight_eq_of_le S (hEntryMem6 a b) (by simp) (by simp)
   exact mem_of_weight_eq_of_le S h (by simp) (le_of_eq (by simp; ring))
 
 end RestrictedHankelGrowthReduction
@@ -184,7 +184,7 @@ end RestrictedHankelGrowthReduction
 open RestrictedHankelGrowthReduction in
 theorem restricted_hankel_growth_reduction : RestrictedHankelGrowthReduction := by
   classical
-  intro exists_auxiliary_data2 hDerivLemma hDet6 hHeight hPeriod hThetaDelta hHankelBound k K _ _ _ _ hK 𝓑 ι M _ _ _ P p
+  intro exists_auxiliary_data2 hDerivLemma hTraceBound6 hHeight hPeriod hThetaDelta hHankelBound k K _ _ _ _ hK 𝓑 ι M _ _ _ P p
   obtain ⟨Γ, A, W, κ, γ, χ, hB, hData, hsize⟩ := exists_auxiliary_data2 k K hK 𝓑 ι M P p (Fintype.card 𝓑.Index2)
   obtain ⟨⟨T, hT, -⟩, -⟩ := hDerivLemma k K 𝓑 ι P
   have hmul : ∀ x y : P.L, restrictedTaylorSeries P p (x * y) = restrictedTaylorSeries P p x * restrictedTaylorSeries P p y := by
@@ -216,7 +216,7 @@ theorem restricted_hankel_growth_reduction : RestrictedHankelGrowthReduction := 
   set c : ℝ := 1 + (𝓑.m + 1) * (Fintype.card M * 9 * s + 3) with hc
   refine ⟨⌈4 * c / η⌉₊, fun e he D hD S hS => ?_⟩
   have hSubspace : AdmissibleCurveFiltration P p Γ S :=
-    ⟨fun g hg => hS.endpointCutWeight g (Finset.mem_union_left _ hg), hS.logDerivVector, hS.diff⟩
+    ⟨fun g hg => hS.hGammaMem16 g (Finset.mem_union_left _ hg), hS.hDerivMem29, hS.diff⟩
   obtain ⟨hA, hW⟩ := hsize S hSubspace
   obtain ⟨S', hS'⟩ := hHeight P.L M S M fun i => Pi.single i 1
   obtain ⟨S'', hS''⟩ := hPeriod (MvPolynomial M P.L) M S' s
@@ -240,10 +240,10 @@ theorem restricted_hankel_growth_reduction : RestrictedHankelGrowthReduction := 
   have hIterMem : ∀ e' ≤ Fintype.card 𝓑.Index2, (θ • (1 : Matrix (Fin (𝓑.m + 1)) (Fin (𝓑.m + 1)) _) +
       ∑ l, ∑ j ∈ range (2 * D), δ l j • (W e' l j).map fun a => PowerSeries.C (MvPolynomial.C a)).det ∈
       S''.V 0 ((𝓑.m + 1) * (Fintype.card M * 9 * s + 3)) := fun e' heLe =>
-    mem_of_weight_eq_of_le S'' (det_smul_one_add_sum_mem hDet6 S'' θ δ _ (2 * D) _ (fun l j => Pi.single l ((j : ℤ) + 1)) hθ hDeltaMem
+    mem_of_weight_eq_of_le S'' (det_smul_one_add_sum_mem hTraceBound6 S'' θ δ _ (2 * D) _ (fun l j => Pi.single l ((j : ℤ) + 1)) hθ hDeltaMem
       fun l j a b => by simpa using powerSeries_C_mem hS'' (constant_mem_of_mem hS' (hW e' heLe l j a b))) rfl
       (le_of_eq (by simp))
-  have hExp : ∀ e' : ℕ, expSeries2 (∑ i, MvPolynomial.C (((e' : P.L) - P.x (.inr (p i)) 𝓑.t)⁻¹) *
+  have hEvalSumInv : ∀ e' : ℕ, expSeries2 (∑ i, MvPolynomial.C (((e' : P.L) - P.x (.inr (p i)) 𝓑.t)⁻¹) *
       MvPolynomial.X i) ∈ S''.V 0 0 := by
     intro e'
     refine exp_series_mem_zero_weight hS'' (sum_mem fun i _ => ?_)
@@ -251,21 +251,21 @@ theorem restricted_hankel_growth_reduction : RestrictedHankelGrowthReduction := 
       have hmem : (e' : P.L) - P.x (.inr (p i)) 𝓑.t ∈ P.sub2 (insert (.inr (p i)) (Set.range Sum.inl)) :=
         sub_mem (natCast_mem _ e') (IntermediateField.subset_adjoin _ _
           (Set.mem_biUnion (Set.mem_insert _ _) ⟨𝓑.t, rfl⟩))
-      have h := neg_mem (hS.logDerivVector i _ hmem)
-      rw [map_sub, Derivation.map_natCast, P.pd_apply_x] at h
+      have h := neg_mem (hS.hDerivMem29 i _ hmem)
+      rw [map_sub, Derivation.map_natCast, P.pdOnVars] at h
       simp only [↓reduceIte, 𝓑.hTrans4, map_one] at h
       convert h using 1
       ring
     exact mem_of_weight_eq_of_le S' (S'.mul_mem _ _ _ _ _ _ (constant_mem_of_mem hS' hinv) (hX i))
       (by rw [← Pi.single_add, add_neg_cancel, Pi.single_zero]) (by norm_num)
   have hφ : shiftedParameterProduct P e / shiftedParameterProduct P 0 ∈ S.V 0 1 :=
-    hS.endpointCutWeight _ (mem_union_right _ (mem_image_of_mem _ (mem_range.2 (Nat.lt_succ_of_le he))))
+    hS.hGammaMem16 _ (mem_union_right _ (mem_image_of_mem _ (mem_range.2 (Nat.lt_succ_of_le he))))
   have hP := S''.mul_mem _ _ _ _ _ _ (S''.mul_mem _ _ _ _ _ _ (powerSeries_C_mem hS'' (constant_mem_of_mem hS' hφ))
-    (hIterMem e he)) (hExp 0)
-  have hQ := S''.mul_mem _ _ _ _ _ _ (hExp e) (hIterMem 0 (Nat.zero_le _))
-  have hNSpec2 : IsUnit (PowerSeries.C (MvPolynomial.C (shiftedParameterProduct P 0)) : PowerSeries (MvPolynomial M P.L)) :=
+    (hIterMem e he)) (hEvalSumInv 0)
+  have hQ := S''.mul_mem _ _ _ _ _ _ (hEvalSumInv e) (hIterMem 0 (Nat.zero_le _))
+  have hConstIsUnit : IsUnit (PowerSeries.C (MvPolynomial.C (shiftedParameterProduct P 0)) : PowerSeries (MvPolynomial M P.L)) :=
     ((isUnit_iff_ne_zero.2 hN₀).map _).map _
-  have key := dvd_cross_difference_of_congruences _ (hκ.pow _) hNSpec2 (hData e (2 * D)) (hData 0 (2 * D))
+  have key := dvd_cross_difference_of_congruences _ (hκ.pow _) hConstIsUnit (hData e (2 * D)) (hData 0 (2 * D))
     (dvd_scaled_det_sub_scaled_det _ θ κ γ δ _ (2 * D) fun l j hj => (hδ l j hj).2)
     (dvd_scaled_det_sub_scaled_det _ θ κ γ δ _ (2 * D) fun l j hj => (hδ l j hj).2)
     (by rw [← hmul, div_mul_cancel₀ _ hN₀])
@@ -283,18 +283,18 @@ theorem restricted_hankel_growth_reduction : RestrictedHankelGrowthReduction := 
     simp [restrictedTaylorSeries, segmentPoint]
   rw [hH]
   refine mem_of_weight_eq_of_le S' H rfl ?_
-  have hEightLe4 : 8 / η < s := by
+  have hEightDivLt : 8 / η < s := by
     rw [hs]
     push_cast
     linarith [Nat.le_ceil (8 / η)]
-  have hEtaPowBound : 8 < η * s := by rwa [div_lt_iff₀ hη, mul_comm] at hEightLe4
-  have hLowerBound21 : 4 * c ≤ η * D := by rw [← div_le_iff₀' hη]; exact Nat.ceil_le.1 hD
-  have hSPos3 : (0 : ℝ) < s := by positivity
-  have hDAux : (0 : ℝ) ≤ D := by positivity
-  have h₁ : 2 * D * c ≤ η * D ^ 2 / 2 := by nlinarith [mul_le_mul_of_nonneg_left hLowerBound21 hDAux]
+  have hEightLtEtaS : 8 < η * s := by rwa [div_lt_iff₀ hη, mul_comm] at hEightDivLt
+  have hFourCLe : 4 * c ≤ η * D := by rw [← div_le_iff₀' hη]; exact Nat.ceil_le.1 hD
+  have hSPos : (0 : ℝ) < s := by positivity
+  have hDNonneg : (0 : ℝ) ≤ D := by positivity
+  have h₁ : 2 * D * c ≤ η * D ^ 2 / 2 := by nlinarith [mul_le_mul_of_nonneg_left hFourCLe hDNonneg]
   have h₂ : 2 * D * (2 * D / s) ≤ η * D ^ 2 / 2 := by
-    rw [show (2 : ℝ) * D * (2 * D / s) = 4 * D ^ 2 / s by ring, div_le_iff₀ hSPos3]
-    nlinarith [mul_le_mul_of_nonneg_right hEtaPowBound.le (sq_nonneg (D : ℝ))]
+    rw [show (2 : ℝ) * D * (2 * D / s) = 4 * D ^ 2 / s by ring, div_le_iff₀ hSPos]
+    nlinarith [mul_le_mul_of_nonneg_right hEightLtEtaS.le (sq_nonneg (D : ℝ))]
   rw [mul_add]
   linarith
 

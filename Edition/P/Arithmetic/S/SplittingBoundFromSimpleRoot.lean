@@ -11,12 +11,12 @@ open Module
 open scoped Classical
 
 theorem splitting_bound_of_simple_root : AdaptedLinearSectionStatement := by
-  intro k A B ι _ _ _ Y n boxTensor Γ π D e r q g
+  intro k A B ι _ _ _ Y n hn Γ π D e r q g
   have n1 := g.pos
   have hG : ∀ β (i : ℤ) f, i ≤ 0 → (∀ j : ℕ, -i ≤ j → Y.coordinateForm f (β, j) = 0) → Y.G β i f := fun β i f hi h l hl => by
     rw [← h (-l - 1).toNat (by omega), Scheme2.polarPart_apply, show negativeSucc (-l - 1).toNat = l by rw [negativeSucc]; omega]
   let U : Submodule k (B × ℕ →₀ k) :=
-    { carrier := {v | (∀ y : B × ℕ, y.1 ∉ boxTensor → v y = 0) ∧ ∃ f ∈ Γ, ∀ y : B × ℕ, y.1 ∈ boxTensor → Y.coordinateForm f y = v y}
+    { carrier := {v | (∀ y : B × ℕ, y.1 ∉ hn → v y = 0) ∧ ∃ f ∈ Γ, ∀ y : B × ℕ, y.1 ∈ hn → Y.coordinateForm f y = v y}
       zero_mem' := ⟨fun _ _ => rfl, 0, zero_mem _, by simp⟩
       add_mem' := fun ⟨a, f, hf, b⟩ ⟨a', f', hf', b'⟩ => ⟨fun y h => by simp [a y h, a' y h], f + f', add_mem hf hf',
         fun y h => by simp [b y h, b' y h]⟩
@@ -39,7 +39,7 @@ theorem splitting_bound_of_simple_root : AdaptedLinearSectionStatement := by
     simp only []
     rw [← Finsupp.smul_single_one, map_smul]
     exact U.smul_mem _ (by simpa [σ] using hInU2 y 0 (by_contra fun c => Finsupp.mem_support_iff.1 hy (hWitness y c)))
-  have hSigmaNonneg : ∀ v ∈ U, σ v = 0 := fun v hWitness => Finset.sum_eq_zero fun y hy => by
+  have hSigmaZero : ∀ v ∈ U, σ v = 0 := fun v hWitness => Finset.sum_eq_zero fun y hy => by
     refine smul_eq_zero_of_right _ (hEpsAux5 y fun c => ?_)
     obtain ⟨x, hx, h⟩ := Finset.mem_image.1 c
     exact Finsupp.mem_support_iff.1 hy (hWitness.1 y (h ▸ g.off x hx))
@@ -60,20 +60,20 @@ theorem splitting_bound_of_simple_root : AdaptedLinearSectionStatement := by
     exact (Γ.sub_mem_iff_right hf').1 (g.low _ fun β hβ => hG β _ _ (by omega) fun j _ => by
       rw [map_sub, Finsupp.sub_apply, b _ hβ]; exact sub_self _)
   · obtain ⟨a, f', hf', b⟩ := key v
-    have h1 : y.1 ∈ boxTensor := by_contra fun c => Finsupp.mem_support_iff.1 hy (a y c)
+    have h1 : y.1 ∈ hn := by_contra fun c => Finsupp.mem_support_iff.1 hy (a y c)
     exact ⟨h1, not_le.1 fun c => Finsupp.mem_support_iff.1 hy
       ((b y h1).symm.trans (g.up _ hf' _ h1 _ (by rw [negativeSucc]; omega)))⟩
   · have := (Submodule.Quotient.eq U).2 (hInU2 (π x, j) 0 (Finset.mem_image_of_mem π hx))
     simp [σ, this, ← hEpsEq7 (π x, j) x hx rfl]
   · have : Finsupp.single (β, j) (1 : k) ∈ U := by
       obtain ⟨f, hf⟩ := g.approx (Finsupp.single (β, j) 1)
-      have hf' : ∀ y : B × ℕ, y.1 ∈ boxTensor → Y.coordinateForm f y = _ := fun y hy => hf y fun c => by
+      have hf' : ∀ y : B × ℕ, y.1 ∈ hn → Y.coordinateForm f y = _ := fun y hy => hf y fun c => by
         obtain ⟨x, hx, h⟩ := Finset.mem_image.1 c
         exact g.off x hx (h ▸ hy)
       refine ⟨fun y hy => Finsupp.single_eq_of_ne fun e => hy (e ▸ hβ), f, g.low f fun β' h => hG _ _ _ (by omega)
         fun i hi => (hf' _ h).trans (Finsupp.single_eq_of_ne fun e => ?_), hf'⟩
       have := (Prod.mk.inj e).2
       omega
-    simp [hSigmaNonneg _ this, (Submodule.Quotient.mk_eq_zero U).2 this]
+    simp [hSigmaZero _ this, (Submodule.Quotient.mk_eq_zero U).2 this]
 
 end ArithmeticCore.ValuedFunctionFields.Conjugation

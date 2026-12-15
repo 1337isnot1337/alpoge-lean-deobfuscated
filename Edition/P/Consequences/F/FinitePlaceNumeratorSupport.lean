@@ -86,15 +86,15 @@ theorem finite_support_log_sup_abs {α : Type} (s : Finset α) (y : α → F) (h
   refine hfin.subset fun w hw => ?_
   by_contra hout
   simp only [Set.mem_iUnion, Function.mem_mulSupport, not_exists, not_not] at hout
-  have hBase4 : ∀ a ∈ s, y a ≠ 0 → w (y a) = 1 := fun a ha h0 =>
+  have hUnitVal : ∀ a ∈ s, y a ≠ 0 → w (y a) = 1 := fun a ha h0 =>
     hout a (Finset.mem_filter.mpr ⟨ha, h0⟩)
   apply hw
   have hle : ∀ a : s, w (y a) ≤ 1 := fun a => by
     by_cases h0 : y a = 0
     · simp [h0]
-    · exact (hBase4 a a.2 h0).le
+    · exact (hUnitVal a a.2 h0).le
   have h1 : (⨆ a : s, w (y a)) = 1 :=
-    le_antisymm (ciSup_le hle) (Finite.le_ciSup_of_le ⟨a₀, ha₀⟩ (hBase4 a₀ ha₀ hy₀).ge)
+    le_antisymm (ciSup_le hle) (Finite.le_ciSup_of_le ⟨a₀, ha₀⟩ (hUnitVal a₀ ha₀ hy₀).ge)
   simp [h1]
 
 private theorem finite_place_pow_eq_apply_pow (v : HeightOneSpectrum (𝓞 F)) (c : F) (d : ℕ) :
@@ -157,11 +157,11 @@ theorem log_norm_sum_le_support_add_pos_log {r : ℕ} (z : Fin (r + 1) → F) {t
     (T : FinitePlace F → Prop) (hT : ∀ w, T w → w θ ≤ 1 → ∃ b, w t < w (z b) ^ e) :
     ∑ᶠ w : FinitePlace F, (if T w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) ≤
       logCoordinateRadical z t e + ∑ᶠ w : FinitePlace F, Real.posLog (w θ) := by
-  have hLogNormBound : ∀ w : FinitePlace F, 0 ≤ Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) :=
+  have hLogNormNonneg : ∀ w : FinitePlace F, 0 ≤ Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) :=
     fun w => Real.log_nonneg <| by
       exact_mod_cast (HeightOneSpectrum.one_lt_absNorm w.maximalIdeal).le
-  have hInput5 := logNumeratorSupport_nonneg z t e
-  have hLabelBound : 0 ≤ ∑ᶠ w : FinitePlace F, Real.posLog (w θ) :=
+  have hProduct := logNumeratorSupport_nonneg z t e
+  have hFinSumNonneg : 0 ≤ ∑ᶠ w : FinitePlace F, Real.posLog (w θ) :=
     finsum_nonneg fun w => Real.posLog_nonneg
   by_cases hfin : (Function.support fun w : FinitePlace F =>
       if T w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0).Finite
@@ -178,9 +178,9 @@ theorem log_norm_sum_le_support_add_pos_log {r : ℕ} (z : Fin (r + 1) → F) {t
         linarith
       · have := FinitePlaceExt.log_norm_le_log_of_one_lt w h1
         rw [Real.posLog_eq_log (by rw [abs_of_nonneg (by positivity)]; exact h1.le)]
-        split_ifs <;> linarith [hLogNormBound w]
+        split_ifs <;> linarith [hLogNormNonneg w]
     · rw [ite_eq_right hw]
-      split_ifs <;> linarith [hLogNormBound w]
+      split_ifs <;> linarith [hLogNormNonneg w]
   · rw [finsum_of_infinite_support hfin]
     linarith
 

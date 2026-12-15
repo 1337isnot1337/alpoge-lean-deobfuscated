@@ -15,8 +15,7 @@ open StatementData IsDedekindDomain NumberField Real Module UpperHalfPlane Matri
 open scoped MatrixGroups
 
 open Classical in
-theorem torsion_action_det_eq_cyclotomic_character (hPowLe8 : GaloisDetCyclotomicCompatibility) (hTB :
-    GeometricTorsionProductIdentity) {K L : Type}
+theorem torsion_action_det_eq_cyclotomic_character (hGaloisDet : GaloisDetCyclotomicCompatibility) (hTorsionProduct6 : GeometricTorsionProductIdentity) {K L : Type}
     [Field K] [NumberField K] [Field L] [Algebra K L] [IsGalois K L]
     (W : WeierstrassCurve K) (hW : W.Δ ≠ 0) (p : ℕ) [Fact p.Prime] (hp : 3 ≤ p)
     (e : (Fin 2 → ZMod p) →+ (W.baseChange L).toAffine.Point)
@@ -29,21 +28,21 @@ theorem torsion_action_det_eq_cyclotomic_character (hPowLe8 : GaloisDetCyclotomi
   let Φ := WeierstrassCurve.Affine.Point.map (W' := W) ι
   have hΦ : Function.Injective Φ := WeierstrassCurve.Affine.Point.map_injective _
   let e' : (Fin 2 → ZMod p) →+ GeometricPoints W := Φ.comp e
-  have hvAux6 (v : Fin 2 → ZMod p) : p • v = 0 := by
+  have hPSmulZero (v : Fin 2 → ZMod p) : p • v = 0 := by
     ext i
     simp [nsmul_eq_mul]
-  obtain ⟨e₀, ⟨he₀, hr₀⟩, -⟩ := hTB K W p hW hp
+  obtain ⟨e₀, ⟨he₀, hr₀⟩, -⟩ := hTorsionProduct6 K W p hW hp
   let g : (Fin 2 → ZMod p) ≃ {T : GeometricPoints W // p • T = 0} :=
-    Equiv.ofBijective (fun v => ⟨e₀ v, by rw [← map_nsmul, hvAux6, map_zero]⟩)
+    Equiv.ofBijective (fun v => ⟨e₀ v, by rw [← map_nsmul, hPSmulZero, map_zero]⟩)
       ⟨fun v w h => he₀ (congrArg Subtype.val h), fun T => by
         obtain ⟨v, hWitness⟩ := hr₀ T.1 T.2
         exact ⟨v, Subtype.ext hWitness⟩⟩
   let f : (Fin 2 → ZMod p) → {T : GeometricPoints W // p • T = 0} :=
-    fun v => ⟨e' v, by rw [← map_nsmul, hvAux6, map_zero]⟩
+    fun v => ⟨e' v, by rw [← map_nsmul, hPSmulZero, map_zero]⟩
   have hf : Function.Injective f := fun v w h => he (hΦ (congrArg Subtype.val h))
   have hgf : Function.Surjective (g.symm ∘ f) :=
     Finite.injective_iff_surjective.1 (g.symm.injective.comp hf)
-  have heBound2 : IsTorsionBasis W p e' := by
+  have hW2 : IsTorsionBasis W p e' := by
     refine ⟨fun v w h => he (hΦ h), fun T hT => ?_⟩
     obtain ⟨v, hWitness⟩ := hgf (g.symm ⟨T, hT⟩)
     exact ⟨v, congrArg Subtype.val (g.symm.injective hWitness)⟩
@@ -58,7 +57,7 @@ theorem torsion_action_det_eq_cyclotomic_character (hPowLe8 : GaloisDetCyclotomi
     change WeierstrassCurve.Affine.Point.map (W' := W)
       (τ : AlgebraicClosure K →ₐ[K] AlgebraicClosure K) (Φ (e v)) = Φ (e (M.mulVec v))
     rw [WeierstrassCurve.Affine.Point.map_map, hcomp, ← WeierstrassCurve.Affine.Point.map_map, hM]
-  have key := hPowLe8 K W p hW e' heBound2 (ι ζ) (hζ.map_of_injective ι.injective) τ M hact
+  have key := hGaloisDet K W p hW e' hW2 (ι ζ) (hζ.map_of_injective ι.injective) τ M hact
   exact ι.injective ((hτ ζ).symm.trans (key.trans (map_pow ι ζ _).symm))
 
 end ArithmeticResults

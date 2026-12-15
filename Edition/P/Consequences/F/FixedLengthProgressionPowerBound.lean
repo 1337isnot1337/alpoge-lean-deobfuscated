@@ -53,84 +53,84 @@ theorem progression_start_and_step_le {K : ℕ → ℕ → ℕ → ℕ} (hK : Ho
   obtain ⟨hn, hd, hnd, hl, hy⟩ := h
   obtain ⟨m, hm⟩ : ∃ m, m = max n d := ⟨_, rfl⟩
   have hm1 : 1 ≤ m := le_trans hn ((le_max_left n d).trans_eq hm.symm)
-  have hMBound2 : (1 : ℝ) ≤ m := by exact_mod_cast hm1
+  have hmGeOne : (1 : ℝ) ≤ m := by exact_mod_cast hm1
   have hmPos : (0 : ℝ) < m := by linarith
-  have hReal : (2 : ℝ) ≤ l := by exact_mod_cast hl
-  have hLowerBound : l ≠ 0 := by omega
-  have hkBound5 : (1 : ℝ) ≤ k := by
+  have hlGeTwo : (2 : ℝ) ≤ l := by exact_mod_cast hl
+  have hLNeZero : l ≠ 0 := by omega
+  have hkGeOne : (1 : ℝ) ≤ k := by
     have : 1 ≤ k := by omega
     exact_mod_cast this
-  have hLow4 := progression_product_radical_bound hK k 3 (s := Finset.range k) subset_rfl hn hnd
-  rw [Finset.card_range] at hLow4
-  have hProdBound : (∏ t ∈ Finset.range k, (n + t * d)) = y ^ l := hy
-  rw [hProdBound, natural_radical_pow y hLowerBound, ← Nat.cast_max, ← hm, ← hcEq] at hLow4
-  have hThreeLtFour : (1 : ℝ) / ((3 : ℕ) + 1) = 1 / 4 := by norm_num
-  rw [hThreeLtFour] at hLow4
+  have hBound := progression_product_radical_bound hK k 3 (s := Finset.range k) subset_rfl hn hnd
+  rw [Finset.card_range] at hBound
+  have hProdEq : (∏ t ∈ Finset.range k, (n + t * d)) = y ^ l := hy
+  rw [hProdEq, natural_radical_pow y hLNeZero, ← Nat.cast_max, ← hm, ← hcEq] at hBound
+  have hQuarter : (1 : ℝ) / ((3 : ℕ) + 1) = 1 / 4 := by norm_num
+  rw [hQuarter] at hBound
   have hypos : 0 < y := by
     rcases Nat.eq_zero_or_pos y with h0 | h0
     · have := progression_product_pos d k hn
-      rw [hy, h0, zero_pow hLowerBound] at this
+      rw [hy, h0, zero_pow hLNeZero] at this
       exact absurd this (lt_irrefl 0)
     · exact h0
   have hyR : (abcRadical y : ℝ) ≤ y := by exact_mod_cast naturalRadical_le_self3 hypos
   have hc0 : (0 : ℝ) ≤ c := Nat.cast_nonneg c
-  have hPowLe32 : y ^ l ≤ (k * m) ^ k := by rw [← hy, hm]; exact progression_product_le_pow n d k
-  have hPowLeReal : (y : ℝ) ^ l ≤ ((k : ℝ) * m) ^ k := by exact_mod_cast hPowLe32
-  have hValLe : (y : ℝ) ≤ ((k : ℝ) * m) ^ ((k : ℝ) / l) := by
+  have hPowLe : y ^ l ≤ (k * m) ^ k := by rw [← hy, hm]; exact progression_product_le_pow n d k
+  have hPowLeReal : (y : ℝ) ^ l ≤ ((k : ℝ) * m) ^ k := by exact_mod_cast hPowLe
+  have hyLe : (y : ℝ) ≤ ((k : ℝ) * m) ^ ((k : ℝ) / l) := by
     calc (y : ℝ) = ((y : ℝ) ^ l) ^ ((l : ℝ)⁻¹) :=
-          (Real.pow_rpow_inv_natCast (Nat.cast_nonneg y) hLowerBound).symm
+          (Real.pow_rpow_inv_natCast (Nat.cast_nonneg y) hLNeZero).symm
       _ ≤ (((k : ℝ) * m) ^ k) ^ ((l : ℝ)⁻¹) :=
           Real.rpow_le_rpow (by positivity) hPowLeReal (by positivity)
       _ = ((k : ℝ) * m) ^ ((k : ℝ) / l) := by
           rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity), div_eq_mul_inv]
-  have hDivLe6 : (k : ℝ) / l ≤ k := div_le_self (Nat.cast_nonneg k) (by linarith)
-  have hExp : (1 : ℝ) / 4 ≤ (k : ℝ) - 2 - 1 / 4 - k / l := by
+  have hDivLe : (k : ℝ) / l ≤ k := div_le_self (Nat.cast_nonneg k) (by linarith)
+  have hExpGe : (1 : ℝ) / 4 ≤ (k : ℝ) - 2 - 1 / 4 - k / l := by
     rcases hkLeLam with h5 | ⟨h4, h3⟩
-    · have hFiveLeK : (5 : ℝ) ≤ k := by exact_mod_cast h5
-      have : (k : ℝ) / l ≤ k / 2 :=     div_le_div_of_nonneg_left (Nat.cast_nonneg k) (by norm_num) hReal
+    · have hkGeFive : (5 : ℝ) ≤ k := by exact_mod_cast h5
+      have : (k : ℝ) / l ≤ k / 2 :=     div_le_div_of_nonneg_left (Nat.cast_nonneg k) (by norm_num) hlGeTwo
       linarith
-    · have hThreeLeL : (3 : ℝ) ≤ l := by exact_mod_cast h3
-      have hFourStep : (k : ℝ) = 4 := by exact_mod_cast h4
-      have : (k : ℝ) / l ≤ k / 3 :=     div_le_div_of_nonneg_left (Nat.cast_nonneg k) (by norm_num) hThreeLeL
-      rw [hFourStep] at this ⊢
+    · have hlGeThree : (3 : ℝ) ≤ l := by exact_mod_cast h3
+      have hkEqFour : (k : ℝ) = 4 := by exact_mod_cast h4
+      have : (k : ℝ) / l ≤ k / 3 :=     div_le_div_of_nonneg_left (Nat.cast_nonneg k) (by norm_num) hlGeThree
+      rw [hkEqFour] at this ⊢
       linarith
   have hchain : (m : ℝ) ^ ((k : ℝ) - 2 - 1 / 4) ≤ (k : ℝ) ^ k * c * (m : ℝ) ^ ((k : ℝ) / l) := by
-    calc (m : ℝ) ^ ((k : ℝ) - 2 - 1 / 4) ≤ c * abcRadical y := hLow4
+    calc (m : ℝ) ^ ((k : ℝ) - 2 - 1 / 4) ≤ c * abcRadical y := hBound
       _ ≤ c * y := mul_le_mul_of_nonneg_left hyR hc0
-      _ ≤ c * ((k : ℝ) * m) ^ ((k : ℝ) / l) := mul_le_mul_of_nonneg_left hValLe hc0
+      _ ≤ c * ((k : ℝ) * m) ^ ((k : ℝ) / l) := mul_le_mul_of_nonneg_left hyLe hc0
       _ = c * ((k : ℝ) ^ ((k : ℝ) / l) * (m : ℝ) ^ ((k : ℝ) / l)) := by
           rw [Real.mul_rpow (by positivity) (by positivity)]
       _ ≤ c * ((k : ℝ) ^ (k : ℝ) * (m : ℝ) ^ ((k : ℝ) / l)) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
-            (Real.rpow_le_rpow_of_exponent_le hkBound5 hDivLe6) (by positivity)) hc0
+            (Real.rpow_le_rpow_of_exponent_le hkGeOne hDivLe) (by positivity)) hc0
       _ = (k : ℝ) ^ k * c * (m : ℝ) ^ ((k : ℝ) / l) := by rw [Real.rpow_natCast]; ring
   have hsplit : (m : ℝ) ^ ((k : ℝ) - 2 - 1 / 4) =
       (m : ℝ) ^ ((k : ℝ) / l) * (m : ℝ) ^ ((k : ℝ) - 2 - 1 / 4 - k / l) := by
     rw [← Real.rpow_add hmPos]
     congr 1
     ring
-  have hQuarterPowLe : (m : ℝ) ^ ((1 : ℝ) / 4) ≤ (m : ℝ) ^ ((k : ℝ) - 2 - 1 / 4 - k / l) :=
-    Real.rpow_le_rpow_of_exponent_le hMBound2 hExp
+  have hRpowLe : (m : ℝ) ^ ((1 : ℝ) / 4) ≤ (m : ℝ) ^ ((k : ℝ) - 2 - 1 / 4 - k / l) :=
+    Real.rpow_le_rpow_of_exponent_le hmGeOne hExpGe
   have hq : (m : ℝ) ^ ((1 : ℝ) / 4) ≤ (k : ℝ) ^ k * c := by
     have hpos : 0 < (m : ℝ) ^ ((k : ℝ) / l) := by positivity
     have : (m : ℝ) ^ ((k : ℝ) / l) * (m : ℝ) ^ ((1 : ℝ) / 4) ≤
         (m : ℝ) ^ ((k : ℝ) / l) * ((k : ℝ) ^ k * c) := by
       calc (m : ℝ) ^ ((k : ℝ) / l) * (m : ℝ) ^ ((1 : ℝ) / 4)
           ≤ (m : ℝ) ^ ((k : ℝ) / l) * (m : ℝ) ^ ((k : ℝ) - 2 - 1 / 4 - k / l) :=
-            mul_le_mul_of_nonneg_left hQuarterPowLe hpos.le
+            mul_le_mul_of_nonneg_left hRpowLe hpos.le
         _ = (m : ℝ) ^ ((k : ℝ) - 2 - 1 / 4) := hsplit.symm
         _ ≤ (k : ℝ) ^ k * c * (m : ℝ) ^ ((k : ℝ) / l) := hchain
         _ = (m : ℝ) ^ ((k : ℝ) / l) * ((k : ℝ) ^ k * c) := mul_comm _ _
     exact le_of_mul_le_mul_left this hpos
-  have hmFour : (m : ℝ) ≤ ((k : ℝ) ^ k * c) ^ 4 := by
+  have hMLe : (m : ℝ) ≤ ((k : ℝ) ^ k * c) ^ 4 := by
     have h2 : ((m : ℝ) ^ ((1 : ℝ) / 4)) ^ 4 = m := by
       rw [show (1 : ℝ) / 4 = ((4 : ℕ) : ℝ)⁻¹ by norm_num]
       exact Real.rpow_inv_natCast_pow hmPos.le (by norm_num)
     calc (m : ℝ) = ((m : ℝ) ^ ((1 : ℝ) / 4)) ^ 4 := h2.symm
       _ ≤ ((k : ℝ) ^ k * c) ^ 4 := pow_le_pow_left₀ (by positivity) hq 4
-  have hBLe3 : m ≤ fixedLengthProgressionBound k c := by
+  have hMLeBound : m ≤ fixedLengthProgressionBound k c := by
     unfold fixedLengthProgressionBound
-    exact_mod_cast hmFour
-  exact ⟨((le_max_left n d).trans_eq hm.symm).trans hBLe3, ((le_max_right n d).trans_eq hm.symm).trans hBLe3⟩
+    exact_mod_cast hMLe
+  exact ⟨((le_max_left n d).trans_eq hm.symm).trans hMLeBound, ((le_max_right n d).trans_eq hm.symm).trans hMLeBound⟩
 
 end ArithmeticResults

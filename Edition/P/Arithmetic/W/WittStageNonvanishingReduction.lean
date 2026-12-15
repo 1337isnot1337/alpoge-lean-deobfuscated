@@ -174,7 +174,7 @@ theorem integer_witt_point_congr_of_near_integer (p : ℕ) [Fact p.Prime] (hn : 
 
 theorem witt_vanishing_from_stage_bounds : WittVanishingFromStageBounds := by
   intro h1 hOneAux h1f h2 hGrowth hAux ι κ φ _ _ _ n s k hι hκ hφ hEnergyNonneg hnk hLocalBound z ρ u g τ γ x p _ N y' dp dq hρ hu hp hN
-    hNCubeLe hcong hDeg5 hGapLe hRuleCount hMemAll F hF
+    hCong4 hcong hDeg5 hGapLe hRuleCount hGamma21 F hF
   by_contra hNonzero
   obtain ⟨i, hi, G, hG, hRank6⟩ := exists_stage_eval_ne_zero_of_mem_null2 p _ τ γ _ _ s F hF hNonzero
   have hs : 0 < s := by omega
@@ -189,7 +189,7 @@ theorem witt_vanishing_from_stage_bounds : WittVanishingFromStageBounds := by
   let i' : Fin s := ⟨i, hi⟩
   let L : Fin s := ⟨s - 1, by omega⟩
   have hiLeL : i' ≤ L := Fin.le_iff_val_le_val.2 (by simp only [i', L]; omega)
-  have hGrowthApp := hGrowth ι κ φ n s k hι hκ hφ hEnergyNonneg hnk hLocalBound z ρ u g τ γ x p N y' hMemAll (fun c => (hρ c).1) hu hp hN hNCubeLe
+  have hGrowthApp := hGrowth ι κ φ n s k hι hκ hφ hEnergyNonneg hnk hLocalBound z ρ u g τ γ x p N y' hGamma21 (fun c => (hρ c).1) hu hp hN hCong4
     hcong i' (fun _ => G) (fun _ => hG)
   have hEvalAtL : ev (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (y' (.inr (.inl L))))
       (∏ _a : Fin (hInCone k s (i' + 1) N), copyIndex (κ := κ) (φ := φ) (s := s) p n G) ≠ 0 := by
@@ -206,7 +206,7 @@ theorem witt_vanishing_from_stage_bounds : WittVanishingFromStageBounds := by
       LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) = stageConstraint κ n L := by
     simp only [stageConstraint, L, stage_slots_last_eq_univ hs]
   rw [hL] at hE
-  have hAuxApp := hAux h1 h1f h2 ι κ φ n s k hι hκ hφ hEnergyNonneg hnk hLocalBound z ρ u x p N y' dp dq hρ hu hp hN hNCubeLe hcong
+  have hAuxApp := hAux h1 h1f h2 ι κ φ n s k hι hκ hφ hEnergyNonneg hnk hLocalBound z ρ u x p N y' dp dq hρ hu hp hN hCong4 hcong
     hDeg5 hGapLe hRuleCount i'
   have hStageLeLast : expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i') ≤ expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n L) := by
     have hsub : stageSlots2 (ι := ι) (φ := φ) κ i' ⊆ stageSlots2 (ι := ι) (φ := φ) κ L := by

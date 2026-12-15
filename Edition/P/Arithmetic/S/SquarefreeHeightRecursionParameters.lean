@@ -34,11 +34,11 @@ theorem squarefree_height_bound_of_components {cF : ℕ → ℕ → ℕ → ℕ}
   unfold auxiliaryLengthBound
   generalize requiredInstanceSize s (estimates_of_tangent_lift (auxiliaryLength s q t)) (kf (auxiliaryLength s q t)) d q t = k at h1 h2 h3 h4 h5 ⊢
   have hs := hO.1 k
-  have hKLe : k ≤ importedBlockSize k := le_trans (by nlinarith) hs
+  have hkLe : k ≤ importedBlockSize k := le_trans (by nlinarith) hs
   exact hO.2 d _ _ _ _ k _ _ h2 (by rw [Fintype.card_fin]; omega) (by omega) (Nat.succ_pos _) h5 h4
     (hB _ _ _ _ _ _
       (by rw [Fintype.card_prod, Fintype.card_fin]; nlinarith [Nat.mul_le_mul h2 (show d ≤ k by omega)])
       (by rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]; nlinarith [show d ≤ k by omega])
-      (by rw [Fintype.card_unit]; omega) (Nat.succ_pos _) (h5.trans hKLe) (h4.trans hKLe))
+      (by rw [Fintype.card_unit]; omega) (Nat.succ_pos _) (h5.trans hkLe) (h4.trans hkLe))
 
 end ArithmeticCore.Gadget

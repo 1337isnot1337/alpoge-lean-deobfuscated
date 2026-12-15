@@ -23,27 +23,27 @@ private lemma ht_intCast (m : ℤ) : ht (m : ℚ) = Real.log (max |(m : ℝ)| 1)
 
 private lemma ht_div_of_gcd_eq_one {a b : ℤ} (hb : b ≠ 0) (h : Int.gcd a b = 1) :
     ht ((a : ℚ) / b) = Real.log (max |(a : ℝ)| |(b : ℝ)|) := by
-  wlog hNonneg6 : 0 < b generalizing a b
+  wlog hBNe15 : 0 < b generalizing a b
   · have := this (a := -a) (b := -b) (by omega) (by simpa using h) (by omega)
     simpa [neg_div_neg_eq] using this
   have hc : Nat.Coprime a.natAbs b.natAbs := h
-  have hden := Rat.den_div_eq_of_coprime hNonneg6 hc
+  have hden := Rat.den_div_eq_of_coprime hBNe15 hc
   have hd : ((((a : ℚ) / b).den : ℕ) : ℝ) = |(b : ℝ)| := by
-    rw [abs_of_pos (by exact_mod_cast hNonneg6)]; exact_mod_cast hden
-  rw [ht_rat_eq_logHeight, Rat.logHeight₁_eq_log_max, Rat.num_div_eq_of_coprime hNonneg6 hc, Nat.cast_max, hd,
+    rw [abs_of_pos (by exact_mod_cast hBNe15)]; exact_mod_cast hden
+  rw [ht_rat_eq_logHeight, Rat.logHeight₁_eq_log_max, Rat.num_div_eq_of_coprime hBNe15 hc, Nat.cast_max, hd,
     Nat.cast_natAbs, Int.cast_abs]
 
 private lemma rootCount_algClosure_eq_complex2 (n : ℕ) (f : ℤ[X]) :
     projectiveRootCount (AlgebraicClosure ℚ) n (f.map (Int.castRingHom ℚ)) = projectiveRootCount ℂ n f := by
-  have hdeg : (f.map (Int.castRingHom ℚ)).natDegree = f.natDegree :=
+  have hNatDegreeMap : (f.map (Int.castRingHom ℚ)).natDegree = f.natDegree :=
     natDegree_map_eq_of_injective (RingHom.injective_int _) f
   have hsplit : ((f.map (Int.castRingHom ℚ)).map (algebraMap ℚ (AlgebraicClosure ℚ))).Splits :=
     IsAlgClosed.splits _
-  have hCompat := hsplit.image_rootSet (IsAlgClosed.lift : AlgebraicClosure ℚ →ₐ[ℚ] ℂ)
+  have hRootSetImage := hsplit.image_rootSet (IsAlgClosed.lift : AlgebraicClosure ℚ →ₐ[ℚ] ℂ)
   have hC : (f.map (Int.castRingHom ℚ)).rootSet ℂ = f.rootSet ℂ := by
     rw [← algebraMap_int_eq]; exact rootSet_map _ _ f
   unfold projectiveRootCount
-  rw [hdeg, ← hC, ← hCompat]
+  rw [hNatDegreeMap, ← hC, ← hRootSetImage]
   congr 1
   exact (Set.ncard_image_of_injective _
     (IsAlgClosed.lift : AlgebraicClosure ℚ →ₐ[ℚ] ℂ).toRingHom.injective).symm
@@ -94,7 +94,7 @@ theorem thueIntConst_computable {c : ℕ → ℕ} (hc : Computable c) : Computab
 
 theorem thue_int_family_of_numberField {c : ℕ → ℕ} (hc : ∀ n, 3 ≤ n → BinaryFormHeightBoundAt 1 n 1 (c n)) :
     thueIntFamily (thueIntConst c) := by
-  intro n hn f hfDegree hroots H m x y hH hm hxy
+  intro n hn f hfProp hroots H m x y hH hm hxy
   have hcc := hc n hn
   have hc0 : (0 : ℝ) ≤ (c n : ℝ) := Nat.cast_nonneg _
   unfold thueIntConst
@@ -103,23 +103,23 @@ theorem thue_int_family_of_numberField {c : ℕ → ℕ} (hc : ∀ n, 3 ≤ n �
   have hL2 : Real.log 2 ≤ L := Real.log_le_log (by norm_num) (le_max_right _ _)
   have hLogTwo : (1 : ℝ) / 2 < Real.log 2 := by have := Real.log_two_gt_d9; linarith
   have hm1 : (1 : ℝ) ≤ |(m : ℝ)| := by exact_mod_cast Int.one_le_abs hm
-  have hLogQLe : |(m : ℝ)| ≤ max (max H |(m : ℝ)|) 2 := (le_max_right _ _).trans (le_max_left _ _)
-  have hLogM : Real.log |(m : ℝ)| ≤ L := Real.log_le_log (by linarith) hLogQLe
-  have hnNonneg : n ≠ 0 := by omega
-  have hComparison5 : 0 ≤ (c n : ℝ) * ((n : ℝ) + 3) := by positivity
+  have hAbsMLeMax : |(m : ℝ)| ≤ max (max H |(m : ℝ)|) 2 := (le_max_right _ _).trans (le_max_left _ _)
+  have hLogMLeL : Real.log |(m : ℝ)| ≤ L := Real.log_le_log (by linarith) hAbsMLeMax
+  have hNNeZero : n ≠ 0 := by omega
+  have hNonneg : 0 ≤ (c n : ℝ) * ((n : ℝ) + 3) := by positivity
   by_cases hy : y = 0
   · subst hy
     rw [homogenize_zero_right] at hxy
     have hdvd : x ^ n ∣ m := ⟨f.coeff n, by rw [← hxy]; ring⟩
-    have hx := abs_le_abs_of_pow_dvd hnNonneg hm hdvd
+    have hx := abs_le_abs_of_pow_dvd hNNeZero hm hdvd
     have hx0 : x ≠ 0 := by
       rintro rfl
-      rw [zero_pow hnNonneg, mul_zero] at hxy
+      rw [zero_pow hNNeZero, mul_zero] at hxy
       exact hm hxy.symm
     have hxpos : 0 < |(x : ℝ)| := abs_pos.mpr (Int.cast_ne_zero.mpr hx0)
     rw [Int.cast_zero, abs_zero, max_eq_left (abs_nonneg _)]
     calc Real.log |(x : ℝ)| ≤ Real.log |(m : ℝ)| := Real.log_le_log hxpos hx
-      _ ≤ L := hLogM
+      _ ≤ L := hLogMLeL
       _ ≤ (3 + (c n : ℝ) * (n + 3)) * L := by nlinarith
   · set g : ℕ := Int.gcd x y with hg
     have hg0 : 0 < g := Int.gcd_pos_of_ne_zero_right x hy
@@ -131,15 +131,15 @@ theorem thue_int_family_of_numberField {c : ℕ → ℕ} (hc : ∀ n, 3 ≤ n �
         rw [Int.gcd_mul_left]
         simp
       exact (Nat.eq_of_mul_eq_mul_left hg0 (h1.symm.trans (mul_one g).symm))
-    have hNonneg6 : b ≠ 0 := by
+    have hBNe15 : b ≠ 0 := by
       rintro rfl
       rw [mul_zero] at hb
       exact hy hb
     have hdvd : (g : ℤ) ^ n ∣ m := by
       rw [← hxy, ha, hb, homogenize_smul]
       exact dvd_mul_right _ _
-    have hgm : (g : ℝ) ≤ |(m : ℝ)| := by simpa using abs_le_abs_of_pow_dvd hnNonneg hm hdvd
-    have hgPos : (0 : ℝ) < g := by exact_mod_cast hg0
+    have hgm : (g : ℝ) ≤ |(m : ℝ)| := by simpa using abs_le_abs_of_pow_dvd hNNeZero hm hdvd
+    have hGPos : (0 : ℝ) < g := by exact_mod_cast hg0
     have key := hcc ℚ (Module.finrank_self ℚ) (f.map (Int.castRingHom ℚ))
       (by rwa [natDegree_map_eq_of_injective (RingHom.injective_int _)])
       (by rw [rootCount_algClosure_eq_complex2]; exact hroots)
@@ -147,18 +147,18 @@ theorem thue_int_family_of_numberField {c : ℕ → ℕ} (hc : ∀ n, 3 ≤ n �
       ∅ (m : ℚ) 1 (x : ℚ) (y : ℚ) (by exact_mod_cast hm) ⟨one_ne_zero, fun v _ => map_one _⟩
       (by exact_mod_cast hy) (sIntegral_intCast _ x) (sIntegral_intCast _ y)
       (by rw [homogenize_map_intCast, hxy, mul_one])
-    have hCoeffBound : ∀ i, ht ((f.map (Int.castRingHom ℚ)).coeff i) =
+    have hHtCoeffMap : ∀ i, ht ((f.map (Int.castRingHom ℚ)).coeff i) =
         Real.log (max |(f.coeff i : ℝ)| 1) := fun i => by
       rw [coeff_map, eq_intCast, ht_intCast]
-    have hXZero : 0 ≤ coefficientHeightSum (f.map (Int.castRingHom ℚ)) :=
-      Finset.sum_nonneg fun i _ => by rw [hCoeffBound]; exact Real.log_nonneg (le_max_right _ _)
+    have hHeightSumNonneg : 0 ≤ coefficientHeightSum (f.map (Int.castRingHom ℚ)) :=
+      Finset.sum_nonneg fun i _ => by rw [hHtCoeffMap]; exact Real.log_nonneg (le_max_right _ _)
     have hX : coefficientHeightSum (f.map (Int.castRingHom ℚ)) ≤ (n + 1) * L := by
       unfold coefficientHeightSum
       have hd : (f.map (Int.castRingHom ℚ)).natDegree ≤ n := by
         rwa [natDegree_map_eq_of_injective (RingHom.injective_int _)]
       calc _ ≤ ∑ i ∈ Finset.range ((f.map (Int.castRingHom ℚ)).natDegree + 1), L :=
             Finset.sum_le_sum fun i _ => by
-              rw [hCoeffBound]
+              rw [hHtCoeffMap]
               refine Real.log_le_log (lt_max_of_lt_right one_pos) (max_le ?_ ?_)
               · exact (hH i).trans ((le_max_left _ _).trans (le_max_left _ _))
               · exact (by norm_num : (1 : ℝ) ≤ 2).trans (le_max_right _ _)
@@ -166,9 +166,9 @@ theorem thue_int_family_of_numberField {c : ℕ → ℕ} (hc : ∀ n, 3 ≤ n �
         _ ≤ (n + 1) * L := by
           have h : (((f.map (Int.castRingHom ℚ)).natDegree : ℕ) : ℝ) ≤ n := by exact_mod_cast hd
           exact mul_le_mul_of_nonneg_right (by linarith) (by linarith)
-    have hIntHeight : ht (m : ℚ) ≤ L := by
+    have hHtMLeL : ht (m : ℚ) ≤ L := by
       rw [ht_intCast]
-      refine Real.log_le_log (lt_max_of_lt_right one_pos) (max_le hLogQLe ?_)
+      refine Real.log_le_log (lt_max_of_lt_right one_pos) (max_le hAbsMLeMax ?_)
       exact (by norm_num : (1 : ℝ) ≤ 2).trans (le_max_right _ _)
     have hS : normalizedLogNormSum (∅ : Finset (HeightOneSpectrum (𝓞 ℚ))) = 0 := by simp [normalizedLogNormSum]
     rw [hS, NumberField.discr_rat] at key
@@ -176,16 +176,16 @@ theorem thue_int_family_of_numberField {c : ℕ → ℕ} (hc : ∀ n, 3 ≤ n �
     have hq : (x : ℚ) / y = (a : ℚ) / b := by
       rw [ha, hb]; push_cast
       exact mul_div_mul_left _ _ (by exact_mod_cast hg0.ne')
-    rw [hq, ht_div_of_gcd_eq_one hNonneg6 hab] at key
-    have hMPos : 0 < max |(a : ℝ)| |(b : ℝ)| :=
-      lt_max_of_lt_right (abs_pos.mpr (Int.cast_ne_zero.mpr hNonneg6))
+    rw [hq, ht_div_of_gcd_eq_one hBNe15 hab] at key
+    have hMaxAbsPos : 0 < max |(a : ℝ)| |(b : ℝ)| :=
+      lt_max_of_lt_right (abs_pos.mpr (Int.cast_ne_zero.mpr hBNe15))
     have hmax : max |(x : ℝ)| |(y : ℝ)| = g * max |(a : ℝ)| |(b : ℝ)| := by
       rw [ha, hb]; push_cast
-      rw [abs_mul, abs_mul, abs_of_pos hgPos]
-      exact (mul_max_of_nonneg _ _ hgPos.le).symm
-    rw [hmax, Real.log_mul hgPos.ne' hMPos.ne']
-    have hLogBound36 : Real.log g ≤ L := (Real.log_le_log hgPos hgm).trans hLogM
-    have hConstLe : (c n : ℝ) * (1 + coefficientHeightSum (f.map (Int.castRingHom ℚ))) ≤ (c n : ℝ) * ((n + 3) * L) :=
+      rw [abs_mul, abs_mul, abs_of_pos hGPos]
+      exact (mul_max_of_nonneg _ _ hGPos.le).symm
+    rw [hmax, Real.log_mul hGPos.ne' hMaxAbsPos.ne']
+    have hLogGLeL : Real.log g ≤ L := (Real.log_le_log hGPos hgm).trans hLogMLeL
+    have hBoundMul : (c n : ℝ) * (1 + coefficientHeightSum (f.map (Int.castRingHom ℚ))) ≤ (c n : ℝ) * ((n + 3) * L) :=
       mul_le_mul_of_nonneg_left (by linarith) hc0
     nlinarith
 

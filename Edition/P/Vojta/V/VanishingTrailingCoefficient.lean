@@ -44,30 +44,30 @@ lemma aeval_trailing_coeff_eq_zero {F : Type} [Field F] (𝒢 : Germ F) {σ : Ty
     apply MvPolynomial.ringHom_ext
     · intro r; simp [θ]
     · intro i; simp [θ]
-  have hComp8 : 𝒢.z.φ.comp θ = (aeval (𝒢.z.val ∘ x)).toRingHom := by
+  have hComp : 𝒢.z.φ.comp θ = (aeval (𝒢.z.val ∘ x)).toRingHom := by
     apply MvPolynomial.ringHom_ext
     · intro r; simp [θ]
     · intro i; simp [θ, RationalPoint2.val, hx i]
-  set hAInvariant : 𝒢.z.A := ⟨g, hg⟩
-  have hgA : hAInvariant ≠ 0 := fun h => hg0 (congrArg Subtype.val h)
-  have hφg : 𝒢.z.φ hAInvariant = 0 := by simpa [RationalPoint2.val, hg, hAInvariant] using hValEq14
+  set gA : 𝒢.z.A := ⟨g, hg⟩
+  have hgA : gA ≠ 0 := fun h => hg0 (congrArg Subtype.val h)
+  have hφg : 𝒢.z.φ gA = 0 := by simpa [RationalPoint2.val, hg, gA] using hValEq14
   obtain ⟨R, hR⟩ : Polynomial.X ^ Q.natTrailingDegree ∣ Q :=
     Polynomial.X_pow_dvd_iff.mpr fun d hd => Polynomial.coeff_eq_zero_of_lt_natTrailingDegree hd
-  have h1 : Q.eval₂ θ hAInvariant = 0 := by
+  have h1 : Q.eval₂ θ gA = 0 := by
     apply Subtype.val_injective
-    have := Polynomial.hom_eval₂ Q θ 𝒢.z.A.subtype hAInvariant
+    have := Polynomial.hom_eval₂ Q θ 𝒢.z.A.subtype gA
     simp only [Subring.coe_subtype] at this
     rw [this, hθ]
-    simpa [hAInvariant] using hQ
-  have h2 : R.eval₂ θ hAInvariant = 0 := by
+    simpa [gA] using hQ
+  have h2 : R.eval₂ θ gA = 0 := by
     rw [hR, Polynomial.eval₂_mul, Polynomial.eval₂_X_pow] at h1
     exact (mul_eq_zero.mp h1).resolve_left (pow_ne_zero _ hgA)
   have h3 : Q.coeff Q.natTrailingDegree = R.coeff 0 := by
     have := Polynomial.coeff_X_pow_mul R Q.natTrailingDegree 0
     rw [← hR, zero_add] at this
     exact this
-  have h4 := Polynomial.hom_eval₂ R θ 𝒢.z.φ hAInvariant
-  rw [h2, hφg, Polynomial.eval₂_at_zero, map_zero, hComp8] at h4
+  have h4 := Polynomial.hom_eval₂ R θ 𝒢.z.φ gA
+  rw [h2, hφg, Polynomial.eval₂_at_zero, map_zero, hComp] at h4
   rw [h3]
   exact h4.symm
 
@@ -75,17 +75,17 @@ end ResidueRelationStatement
 
 open ResidueRelationStatement in
 theorem residueRelation : ResidueRelationStatement := by
-  intro F _ 𝒢 X L g hg hg0 hValEq14 ⟨P, hP0, ⟨hdeg, hnorm⟩, hgPower⟩
+  intro F _ 𝒢 X L g hg hg0 hValEq14 ⟨P, hP0, ⟨hPNorm, hnorm⟩, hP⟩
   set Q := optionEquivLeft ℤ (Fin 𝒢.s) P
   refine ⟨Q.coeff Q.natTrailingDegree, ?_, ?_, ?_, ?_⟩
   · have hQ : Q ≠ 0 := by simpa [Q] using hP0
     exact Polynomial.trailingCoeff_nonzero_iff_nonzero.mpr hQ
-  · exact (totalDegree_coeff_optionEquivLeft_le _ _ _ _).trans hdeg
+  · exact (totalDegree_coeff_optionEquivLeft_le _ _ _ _).trans hPNorm
   · intro e
     rw [optionEquivLeft_coeff_coeff]
     exact (nat_abs_coeff_le_coeff_l1_norm2 _ _).trans hnorm
   · refine aeval_trailing_coeff_eq_zero 𝒢 𝒢.T 𝒢.mem g hg hg0 hValEq14 Q ?_
     rw [← aeval_eq_eval_option_equiv_left4]
-    exact hgPower
+    exact hP
 
 end ArithmeticCore.V.AtlasAssembly

@@ -63,7 +63,7 @@ theorem exists_certificate_of_torsion_bounds (frames : HasGaloisTorsionLaws) (li
     ((s.isLatticeTheta_conjugate_self σ i).eval_eq_of_fixed_torsion M₀ (h.fixed σ q) (tor l)).symm
   obtain ⟨S, len, rat, ker⟩ := s.exists_bounded_height_relation_basis M₀ dvd_rfl h hψ
   have t0 : scaledLatticePoint (ν := Fin g) (certificateDenominator g k) 0 = 0 := by ext <;> simp [scaledLatticePoint, integerToRealPair]
-  have bound_of_combined_polynomial_families (a : BoundedCoordinatePair (Fin g) 8) (a') (q : integerRepresentatives a' = (2 * k) • integerRepresentatives a) :
+  have hShift (a : BoundedCoordinatePair (Fin g) 8) (a') (q : integerRepresentatives a' = (2 * k) • integerRepresentatives a) :
     e (w 0 a') = c * thetaNullValue 8 X.Ω a := by
     have : boundedToRealPair a' = boundedToRealPair a := by
       rw [torsion_point_eq_inv_smul_lattice, torsion_point_eq_inv_smul_lattice, q,
@@ -76,7 +76,7 @@ theorem exists_certificate_of_torsion_bounds (frames : HasGaloisTorsionLaws) (li
       thetaNullValue, this]
   have lt (a : Fin 8) : 2 * k * a < 16 * k := by nlinarith [a.2, k₀.bot_lt]
   choose y hy using fun a : BoundedCoordinatePair (Fin g) 8 =>
-    (⟨_, bound_of_combined_polynomial_families a (fun i => ⟨_, lt (a.1 i)⟩, fun i => ⟨_, lt (a.2 i)⟩)
+    (⟨_, hShift a (fun i => ⟨_, lt (a.1 i)⟩, fun i => ⟨_, lt (a.2 i)⟩)
     (by ext <;> simp [integerRepresentatives])⟩ : ∃ y, e y = c * thetaNullValue 8 X.Ω a)
   let R := LinearMap.funLeft ℂ ℂ fun l : BoundedCoordinatePair (Fin g) (16 * k * certificateDenominator g k) =>
     scaledLatticePoint (certificateDenominator g k) (integerRepresentatives l)
@@ -142,7 +142,7 @@ theorem exists_certificate_of_torsion_bounds (frames : HasGaloisTorsionLaws) (li
     simpa [v₂] using congrArg e (z l)
   · exact e.injective (by simpa [v₂] using z _)
   · exact ⟨fun i => e.injective (by simpa [v₂, q, t0] using (ho i).symm),
-      fun a a' p => e.injective (((congrArg (e <| w · a') q).trans (bound_of_combined_polynomial_families a a' p)).trans (hy a).symm)⟩
+      fun a a' p => e.injective (((congrArg (e <| w · a') q).trans (hShift a a' p)).trans (hy a).symm)⟩
   · have n₁ : 1 ≤ finrank ℚ K := finrank_pos
     have hDegreeBound : (m ^ relationDegree2 g (16 * k)) ^ 2 *
       (nestedBound3 B (relationDegree2 g (16 * k) * nestedBound3 B B) + 1) *

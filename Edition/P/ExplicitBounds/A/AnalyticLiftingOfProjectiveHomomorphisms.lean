@@ -69,15 +69,15 @@ theorem exists_local_analytic_left_inverse (h : IsProjectiveUniformization π f)
     AnalyticAt ℂ G ((f z₀ i)⁻¹ • f z₀) ∧ ∀ᶠ z in 𝓝 z₀, G ((f z i)⁻¹ • f z) = z := by
   obtain ⟨i, hi⟩ := Function.ne_iff.1 (h.ne z₀)
   replace hi : f z₀ i ≠ 0 := hi
-  have extendProfiles : AnalyticAt ℂ f z₀ :=
+  have hAnalytic62 : AnalyticAt ℂ f z₀ :=
     analytic_on_nhd_of_differentiable_on isOpen_univ h.diff.differentiableOn z₀ trivial
-  have hActive : AnalyticAt ℂ (fun z => f z i) z₀ := analyticAt_pi_iff.1 extendProfiles i
+  have hCoordAnalytic : AnalyticAt ℂ (fun z => f z i) z₀ := analyticAt_pi_iff.1 hAnalytic62 i
   obtain ⟨ch, hch⟩ : ∃ ch : (ν → ℂ) → ι → ℂ, ch = fun z => (f z i)⁻¹ • f z := ⟨_, rfl⟩
-  have ac : AnalyticAt ℂ ch z₀ := hch ▸ (hActive.inv hi).smul extendProfiles
+  have ac : AnalyticAt ℂ ch z₀ := hch ▸ (hCoordAnalytic.inv hi).smul hAnalytic62
   have ev : f =ᶠ[𝓝 z₀] fun z => f z i • ch z := by
-    filter_upwards [hActive.continuousAt.eventually_ne hi] with z hz
+    filter_upwards [hCoordAnalytic.continuousAt.eventually_ne hi] with z hz
     rw [hch, smul_smul, mul_inv_cancel₀ hz, one_smul]
-  have d := (hActive.differentiableAt.hasFDerivAt.fun_smul
+  have d := (hCoordAnalytic.differentiableAt.hasFDerivAt.fun_smul
     ac.differentiableAt.hasFDerivAt).congr_of_eventuallyEq ev
   have inj : LinearMap.ker (fderiv ℂ ch z₀ : (ν → ℂ) →ₗ[ℂ] ι → ℂ) = ⊥ := by
     rw [LinearMap.ker_eq_bot']
@@ -90,20 +90,20 @@ theorem exists_local_analytic_left_inverse (h : IsProjectiveUniformization π f)
     rw [hch, smul_smul]
   obtain ⟨L₀, hL⟩ := LinearMap.exists_leftInverse_of_injective _ inj
   let L := LinearMap.toContinuousLinearMap L₀
-  have errorRate : AnalyticAt ℂ (L ∘ ch) z₀ := (L.analyticAt _).comp ac
-  have hDepL : HasFDerivAt (L ∘ ch) (ContinuousLinearEquiv.refl ℂ (ν → ℂ) : (ν → ℂ) →L[ℂ] ν →
+  have hLChAnalytic : AnalyticAt ℂ (L ∘ ch) z₀ := (L.analyticAt _).comp ac
+  have hDeriv : HasFDerivAt (L ∘ ch) (ContinuousLinearEquiv.refl ℂ (ν → ℂ) : (ν → ℂ) →L[ℂ] ν →
     ℂ) z₀ := by
     refine (L.hasFDerivAt.comp z₀ ac.differentiableAt.hasFDerivAt).congr_fderiv ?_
     ext1 t
     exact LinearMap.congr_fun hL t
-  have c1_2 : ContDiffAt ℂ ⊤ (L ∘ ch) z₀ := errorRate.contDiffAt
+  have hLChSmooth : ContDiffAt ℂ ⊤ (L ∘ ch) z₀ := hLChAnalytic.contDiffAt
   have n0 : (⊤ : WithTop ℕ∞) ≠ 0 := by simp
-  refine ⟨i, c1_2.localInverse hDepL n0 ∘ L, hi, ?_, ?_⟩
-  · have := (c1_2.to_localInverse hDepL n0).analyticAt
+  refine ⟨i, hLChSmooth.localInverse hDeriv n0 ∘ L, hi, ?_, ?_⟩
+  · have := (hLChSmooth.to_localInverse hDeriv n0).analyticAt
     refine AnalyticAt.comp ?_ (L.analyticAt _)
     convert this using 1
     rw [hch]; rfl
-  · have := (c1_2.hasStrictFDerivAt' hDepL n0).eventually_left_inverse
+  · have := (hLChSmooth.hasStrictFDerivAt' hDeriv n0).eventually_left_inverse
     subst hch
     exact this
 
@@ -144,34 +144,34 @@ theorem exists_line_lift [NormedSpace ℝ E] [NormedSpace ℝ E'] [FiniteDimensi
     simpa only [zero_smul] using
       (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).smul_const a
   choose b₀ hEval65 hApplied8 using fun n : ℕ => o ((1 / ((n : ℝ) + 1)) • a)
-  obtain ⟨y, -, φ, hφ, b2⟩ := k.tendsto_subseq hEval65
-  have first_index_card_le_two_pow_T : ((0 : E), y) ∈ S := c.mem_of_tendsto
-    ((t0.comp hφ.tendsto_atTop).prodMk_nhds b2) (Eventually.of_forall fun n => hApplied8 _)
+  obtain ⟨y, -, φ, hφ, hLimit⟩ := k.tendsto_subseq hEval65
+  have hMemS : ((0 : E), y) ∈ S := c.mem_of_tendsto
+    ((t0.comp hφ.tendsto_atTop).prodMk_nhds hLimit) (Eventually.of_forall fun n => hApplied8 _)
   let g : ℕ → E × E' := fun n => ((1 / ((φ n : ℝ) + 1)) • a, b₀ (φ n) - y)
-  have g1 (n) : g n ∈ S := by simpa [g] using S.sub_mem (hApplied8 (φ n)) first_index_card_le_two_pow_T
+  have g1 (n) : g n ∈ S := by simpa [g] using S.sub_mem (hApplied8 (φ n)) hMemS
   have g2 : Tendsto g atTop (𝓝 0) :=
-    (t0.comp hφ.tendsto_atTop).prodMk_nhds (tendsto_sub_nhds_zero_iff.2 b2)
-  have hComp10 (n) : g n ≠ 0 := fun e =>
+    (t0.comp hφ.tendsto_atTop).prodMk_nhds (tendsto_sub_nhds_zero_iff.2 hLimit)
+  have hgNe (n) : g n ≠ 0 := fun e =>
     smul_ne_zero (by positivity : 1 / ((φ n : ℝ) + 1) ≠ 0) a0 (congrArg Prod.fst e)
   have := FiniteDimensional.proper_real (E × E')
   have hK : IsCompact (Metric.sphere (0 : E × E') 1 ∩ Prod.fst ⁻¹' (Submodule.span ℝ {a})) :=
     (isCompact_sphere _ _).inter_right
       ((Submodule.closed_of_finiteDimensional _).preimage continuous_fst)
-  obtain ⟨w, ⟨hWidthBound, two_mul_dist_le_of_geodesics⟩, ψ, hψ, hw⟩ := hK.tendsto_subseq (x := fun n => ‖g n‖⁻¹ • g n) fun n =>
-    ⟨mem_sphere_zero_iff_norm.2 (norm_smul_inv_norm (hComp10 n)), Submodule.smul_mem _ _
+  obtain ⟨w, ⟨hwNorm, hwMem⟩, ψ, hψ, hw⟩ := hK.tendsto_subseq (x := fun n => ‖g n‖⁻¹ • g n) fun n =>
+    ⟨mem_sphere_zero_iff_norm.2 (norm_smul_inv_norm (hgNe n)), Submodule.smul_mem _ _
       (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self a))⟩
   have key := torsionInput.smul_mem_of_rescaled_limit2 c (fun n => g1 (ψ n)) (fun n =>
-    norm_pos_iff.2 (hComp10 (ψ n)))
+    norm_pos_iff.2 (hgNe (ψ n)))
     (tendsto_zero_iff_norm_tendsto_zero.1 (g2.comp hψ.tendsto_atTop)) hw
-  obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.1 two_mul_dist_le_of_geodesics
+  obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.1 hwMem
   have t1 : t ≠ 0 := by
     rintro rfl
     rw [zero_smul] at ht
     have : w.2 = 0 := eq_zero_of_countable_vertical_line n fun s => by
       have := key s
       rwa [← Prod.mk.eta (p := w), ← ht, Prod.smul_mk, smul_zero] at this
-    rw [show w = 0 from Prod.ext ht.symm this] at hWidthBound
-    simp at hWidthBound
+    rw [show w = 0 from Prod.ext ht.symm this] at hwNorm
+    simp at hwNorm
   refine ⟨t⁻¹ • w.2, fun s => ?_⟩
   have := key (s * t⁻¹)
   rwa [mul_smul, ← Prod.mk.eta (p := w), ← ht, Prod.smul_mk t⁻¹, inv_smul_smul₀ t1] at this
@@ -182,10 +182,10 @@ theorem exists_linear_graph_in_subgroup [NormedSpace ℝ E] [NormedSpace ℝ E']
     (o : ∀ a, ∃ b ∈ C, (a, b) ∈ S) (n : {b | (0, b) ∈ S}.Countable) :
     ∃ L : E →ₗ[ℝ] E', ∀ a, (a, L a) ∈ S := by
   choose T hT using exists_line_lift c k o n
-  have huSpec3 (a b) (h : ∀ s : ℝ, s • (a, b) ∈ S) : T a = b :=
+  have hGraph (a b) (h : ∀ s : ℝ, s • (a, b) ∈ S) : T a = b :=
     sub_eq_zero.1 (eq_zero_of_countable_vertical_line n fun s => by
       simpa [smul_sub] using S.sub_mem (hT a s) (h s))
-  refine ⟨⟨⟨T, fun a b => huSpec3 _ _ fun s => ?_⟩, fun t a => huSpec3 _ _ fun s => ?_⟩, fun a => ?_⟩
+  refine ⟨⟨⟨T, fun a b => hGraph _ _ fun s => ?_⟩, fun t a => hGraph _ _ fun s => ?_⟩, fun a => ?_⟩
   · simpa [smul_add] using S.add_mem (hT a s) (hT b s)
   · simpa [mul_smul] using hT a (s * t)
   · have := hT a 1
@@ -235,15 +235,15 @@ theorem complex_matrix_of_analytic_graph {I ν J : Type} [Fintype I] [Fintype ν
   have hI (x : I → ℂ) : L (Complex.I • x) = Complex.I • L x := by
     let β : ℂ × ℂ → (I → ℂ) × (ν → ℂ) := fun p =>
       (a + p.1 • x + p.2 • Complex.I • x, L a + p.1 • L x + p.2 • L (Complex.I • x))
-    have basis4 : AnalyticAt ℂ β 0 := by
+    have hBetaAnalytic : AnalyticAt ℂ β 0 := by
       refine AnalyticAt.prod ?_ ?_ <;>
       exact (analyticAt_const.add (analyticAt_fst.smul analyticAt_const)).add
         (analyticAt_snd.smul analyticAt_const)
-    have hBetaPos : β 0 = (a, L a) := by simp [β]
+    have hBetaZero : β 0 = (a, L a) := by simp [β]
     have t : Tendsto (fun p : ℝ × ℝ => a + p.1 • x + p.2 • Complex.I • x) (𝓝 0) (𝓝 a) :=
       Continuous.tendsto' (by fun_prop) _ _ (by simp)
     have e (j) : ∀ᶠ p in 𝓝 0, Φ j (β p) = 0 :=
-      analytic_zero_of_real_pair_germ (F := fun p => Φ j (β p)) ((h j).comp_of_eq basis4 hBetaPos)
+      analytic_zero_of_real_pair_germ (F := fun p => Φ j (β p)) ((h j).comp_of_eq hBetaAnalytic hBetaZero)
         ((t.eventually z).mono fun p hp => by
         have := hp j
         rw [map_add, map_add, map_smul, map_smul] at this
@@ -253,7 +253,7 @@ theorem complex_matrix_of_analytic_graph {I ν J : Type} [Fintype I] [Fintype ν
     let w := L x + Complex.I • L (Complex.I • x)
     have t₃ : Tendsto (fun s : ℂ => L a + s • w) (𝓝 0) (𝓝 (L a)) :=
       Continuous.tendsto' (by fun_prop) _ _ (by simp)
-    have hLine2 (s : ℂ) : β (s, Complex.I * s) = (a, L a + s • w) := by
+    have hBetaLine (s : ℂ) : β (s, Complex.I * s) = (a, L a + s • w) := by
       refine Prod.ext ?_ ?_
       · change a + s • x + (Complex.I * s) • Complex.I • x = a
         rw [smul_smul, mul_right_comm, Complex.I_mul_I, neg_one_mul, neg_smul, add_neg_cancel_right]
@@ -261,14 +261,14 @@ theorem complex_matrix_of_analytic_graph {I ν J : Type} [Fintype I] [Fintype ν
         simp only [w, smul_add, smul_smul, add_assoc, mul_comm]
     have e₂ : (fun s : ℂ => L a + s • w) ⁻¹' {b ∈ U | ∀ j, Φ j (a, b) = 0} ∈ 𝓝 0 := by
       filter_upwards [t₃.eventually u, t₂.eventually (eventually_all.2 e)] with s h₁ h₂
-      exact ⟨h₁, fun j => hLine2 s ▸ h₂ j⟩
-    have w0 : w = 0 := by
-      by_contra w0
+      exact ⟨h₁, fun j => hBetaLine s ▸ h₂ j⟩
+    have hwZero : w = 0 := by
+      by_contra hwZero
       have c := n.preimage_of_injOn (f := fun s : ℂ => L a + s • w)
-        ((add_right_injective _).comp (smul_left_injective ℂ w0)).injOn
+        ((add_right_injective _).comp (smul_left_injective ℂ hwZero)).injOn
       obtain ⟨s, h₁, h₂⟩ := (c.dense_compl ℝ).inter_nhds_nonempty e₂
       exact h₁ h₂
-    have := congrArg (Complex.I • ·) w0
+    have := congrArg (Complex.I • ·) hwZero
     simp only [w, smul_add, smul_smul, Complex.I_mul_I, neg_one_smul, smul_zero] at this
     exact (add_neg_eq_zero.1 this).symm
   have k : ∀ {κ : Type} (c : ℂ) (z : κ → ℂ), c • z = c.re • z + c.im • Complex.I • z :=
@@ -343,12 +343,12 @@ theorem exists_matrix_lift_of_ratio_relation2 (e : torsionInput.IsProjectiveUnif
     (h : ∀ᶠ x in 𝓝 0, ∀ w i j, π w = μ x → f w j ≠ 0 →
       eval (fun o => o.elim (f w i / f w j) (τ x)) P = 0) :
     ∃ M : Matrix ν I ℂ, ∀ x, μ x = π (M *ᵥ x) := by
-  obtain ⟨O, hO, hO2, Package⟩ := eventually_nhds_iff.1 (h.and a.eventually_analyticAt)
+  obtain ⟨O, hO, hOOpen, hMemO⟩ := eventually_nhds_iff.1 (h.and a.eventually_analyticAt)
   have st : HasStrictFDerivAt τ (ContinuousLinearEquiv.refl ℂ (I → ℂ) : (I → ℂ) →L[ℂ] I → ℂ) 0 := by
     have := a.hasStrictFDerivAt
     rwa [d.fderiv] at this
   obtain ⟨r, hDivNe, hr⟩ :=
-    Metric.mem_nhds_iff.1 (st.map_nhds_eq_of_equiv ▸ image_mem_map (hO2.mem_nhds Package))
+    Metric.mem_nhds_iff.1 (st.map_nhds_eq_of_equiv ▸ image_mem_map (hOOpen.mem_nhds hMemO))
   obtain ⟨x₀, m₀, z, hz⟩ : ∃ x ∈ O, ∃ z, eval (fun o => o.elim z (τ x)) P ≠ 0 := by
     by_contra! k
     refine n (funext_set (fun o => o.elim Set.univ fun i => Metric.ball (τ 0 i) r) (fun o =>
@@ -362,41 +362,41 @@ theorem exists_matrix_lift_of_ratio_relation2 (e : torsionInput.IsProjectiveUnif
       cases o <;> rfl]
       at this
     rw [this, map_zero]
-  have isFormula_satisfaction := finite_specialized_polynomial_roots hz
+  have hAnalytic := finite_specialized_polynomial_roots hz
   have hAnalytic2 : ∀ i j, ∀ x ∈ O, ∀ w, f w j ≠ 0 → AnalyticAt ℂ (fun p : (I → ℂ) × (ν → ℂ) =>
       eval (fun o => o.elim (f p.2 i / f p.2 j) (τ p.1)) P) (x, w) := fun i j x m w k => by
-    have extendProfiles := (analytic_on_nhd_of_differentiable_on isOpen_univ e.diff.differentiableOn w
+    have hAnalytic62 := (analytic_on_nhd_of_differentiable_on isOpen_univ e.diff.differentiableOn w
       trivial).comp
       (x := (x, w)) analyticAt_snd
     refine AnalyticAt.aeval_mvPolynomial (fun o => ?_) P
     cases o
-    · exact (analyticAt_pi_iff.1 extendProfiles i).div (analyticAt_pi_iff.1 extendProfiles j) k
+    · exact (analyticAt_pi_iff.1 hAnalytic62 i).div (analyticAt_pi_iff.1 hAnalytic62 j) k
     · exact analyticAt_pi_iff.1 ((hO x m).2.comp (x := (x, w)) analyticAt_fst) _
   let S₀ := (π.comp (AddMonoidHom.snd (I → ℂ) _)).eqLocus (μ.comp (AddMonoidHom.fst _ (ν → ℂ)))
   obtain ⟨w₀, hw⟩ := e.hSurj28 (μ x₀)
-  obtain ⟨T, hUSpec3, hT⟩ : ∃ T : Set A, T.Finite ∧ ∀ b, (0, b) ∈ S₀.topologicalClosure → π b ∈ T := by
-    refine ⟨_, (Set.finite_iUnion (finite_image_of_finite_ratios2 e isFormula_satisfaction)).image (· - π w₀), fun b m =>
+  obtain ⟨T, hTFinite, hT⟩ : ∃ T : Set A, T.Finite ∧ ∀ b, (0, b) ∈ S₀.topologicalClosure → π b ∈ T := by
+    refine ⟨_, (Set.finite_iUnion (finite_image_of_finite_ratios2 e hAnalytic)).image (· - π w₀), fun b m =>
       ⟨π (b + w₀), ?_, by simp⟩⟩
     obtain ⟨j, hj⟩ := Function.ne_iff.1 (e.ne (b + w₀))
     refine Set.mem_iUnion.2 ⟨j, _, ⟨hj, fun i => ?_⟩, rfl⟩
     have m' := add_mem m (S₀.le_topologicalClosure (show (x₀, w₀) ∈ S₀ from hw))
     rw [Prod.mk_add_mk, zero_add] at m'
     have ev : ∀ᶠ p : (I → ℂ) × (ν → ℂ) in 𝓝 (x₀, b + w₀), p.1 ∈ O ∧ f p.2 j ≠ 0 :=
-      (continuous_fst.continuousAt.eventually (hO2.mem_nhds m₀)).and
+      (continuous_fst.continuousAt.eventually (hOOpen.mem_nhds m₀)).and
         ((((continuous_apply j).comp e.diff.continuous).comp
           continuous_snd).continuousAt.eventually_ne hj)
     exact tendsto_nhds_unique_of_frequently_eq (hAnalytic2 i j x₀ m₀ _ hj).continuousAt tendsto_const_nhds
       (((mem_closure_iff_frequently.1 m').and_eventually ev).mono fun p k =>
         (hO _ k.2.1).1 _ i j k.1 k.2.2)
-  obtain ⟨K, totalWidth, hK⟩ := e.exists_compact
-  obtain ⟨L, hL⟩ := exists_linear_graph_in_subgroup S₀.isClosed_topologicalClosure totalWidth (fun x => by
+  obtain ⟨K, hKSub, hK⟩ := e.exists_compact
+  obtain ⟨L, hL⟩ := exists_linear_graph_in_subgroup S₀.isClosed_topologicalClosure hKSub (fun x => by
     obtain ⟨w, p⟩ := e.hSurj28 (μ x)
     obtain ⟨b, m, q⟩ := hK w
     exact ⟨b, m, S₀.le_topologicalClosure (q.symm.trans p)⟩)
-      ((countable_preimage_of_finite2 e.isolated_kernel hUSpec3).mono hT)
+      ((countable_preimage_of_finite2 e.isolated_kernel hTFinite).mono hT)
   have eq : ∀ x, π (L x) = μ x :=
     fun x => sub_eq_zero.1 (add_hom_eq_zero_of_finite_range (π.comp L.toAddMonoidHom - μ)
-    (hUSpec3.subset (by
+    (hTFinite.subset (by
       rintro _ ⟨x, rfl⟩
       obtain ⟨w, p⟩ := e.hSurj28 (μ x)
       have := sub_mem (hL x) (S₀.le_topologicalClosure (show (x, w) ∈ S₀ from p))
@@ -404,13 +404,13 @@ theorem exists_matrix_lift_of_ratio_relation2 (e : torsionInput.IsProjectiveUnif
       have := hT _ this
       rwa [map_sub, p] at this)) x)
   obtain ⟨j, hj⟩ := Function.ne_iff.1 (e.ne (L x₀))
-  have powAct := (continuous_apply j).comp e.diff.continuous
+  have hContComp := (continuous_apply j).comp e.diff.continuous
   obtain ⟨M, hM⟩ :=
     complex_matrix_of_analytic_graph L (fun i => hAnalytic2 i j x₀ m₀ _ hj) (U := {w | f w j ≠ 0}) (by
-    filter_upwards [hO2.mem_nhds m₀,
-      (powAct.comp L.continuous_of_finiteDimensional).continuousAt.eventually_ne hj] with x p q i
-    exact (hO x p).1 _ i j (eq x) q) (powAct.continuousAt.eventually_ne hj)
-    ((countable_preimage_of_finite2 e.isolated_kernel (finite_image_of_finite_ratios2 e isFormula_satisfaction j)).mono fun w
+    filter_upwards [hOOpen.mem_nhds m₀,
+      (hContComp.comp L.continuous_of_finiteDimensional).continuousAt.eventually_ne hj] with x p q i
+    exact (hO x p).1 _ i j (eq x) q) (hContComp.continuousAt.eventually_ne hj)
+    ((countable_preimage_of_finite2 e.isolated_kernel (finite_image_of_finite_ratios2 e hAnalytic j)).mono fun w
       m => Set.mem_image_of_mem π m)
   exact ⟨M, fun x => by rw [← eq, hM]⟩
 

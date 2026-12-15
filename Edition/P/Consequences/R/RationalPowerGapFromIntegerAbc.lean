@@ -35,10 +35,10 @@ private theorem gcd_mul_reduced_radical_le (hR : NaturalRadicalProperties) {x y 
   obtain ⟨z', hz'⟩ : (g : ℤ) ∣ z := by
     rw [show z = -(x + y) by linarith]
     exact (dvd_add ⟨x', hx'⟩ ⟨y', hy'⟩).neg_right
-  have hDivEq2 : ∀ w w' : ℤ, w = g * w' → w / g = w' := by
+  have hDivCancel : ∀ w w' : ℤ, w = g * w' → w / g = w' := by
     rintro w w' rfl
     exact Int.mul_ediv_cancel_left _ hg
-  rw [hDivEq2 x x' hx', hDivEq2 y y' hy', hDivEq2 z z' hz']
+  rw [hDivCancel x x' hx', hDivCancel y y' hy', hDivCancel z z' hz']
   have hy0 : y' ≠ 0 := by rintro rfl; simp_all
   have hxr : abcRadical x'.natAbs ≤ abcRadical x.natAbs := hdvd _ _
     (Int.natAbs_dvd_natAbs.mpr (Dvd.intro_left _ hx'.symm)) (Int.natAbs_ne_zero.mpr hx)
@@ -58,7 +58,7 @@ private theorem gcd_mul_reduced_radical_le (hR : NaturalRadicalProperties) {x y 
 
 private theorem mul_rpow_le_of_mul_le {g R P : ℕ} {K ε : ℝ} (hε : 0 ≤ ε) (hK : 0 ≤ K)
     (hg : 1 ≤ g) (h : g * R ≤ P) : K * g * (R : ℝ) ^ (1 + ε) ≤ K * (P : ℝ) ^ (1 + ε) := by
-  have hgAux : (g : ℝ) * (R : ℝ) ^ (1 + ε) ≤ (P : ℝ) ^ (1 + ε) :=
+  have hGRpowLe : (g : ℝ) * (R : ℝ) ^ (1 + ε) ≤ (P : ℝ) ^ (1 + ε) :=
     calc (g : ℝ) * (R : ℝ) ^ (1 + ε) ≤ (g : ℝ) ^ (1 + ε) * (R : ℝ) ^ (1 + ε) := by
           gcongr
           exact Real.self_le_rpow_of_one_le (by exact_mod_cast hg) (by linarith)
@@ -70,62 +70,62 @@ private theorem mul_rpow_le_of_mul_le {g R P : ℕ} {K ε : ℝ} (hε : 0 ≤ ε
 
 theorem rational_power_gap_of_integer_abc : RationalPowerGapOfIntegerAbc := by
   intro hR ε K hε hK hE a b k q hb hba hab hk
-  obtain ⟨hmul, hPowBound8, hle, -⟩ := id hR
+  obtain ⟨hmul, hRProperty, hle, -⟩ := id hR
   have ha : (0 : ℝ) < a := by exact_mod_cast (show 0 < a by omega)
   have hbCastPos : (0 : ℝ) < b := by exact_mod_cast (show 0 < b by omega)
-  have hbAux3 : (0 : ℝ) < (b : ℝ) ^ k := by positivity
+  have hPowPos : (0 : ℝ) < (b : ℝ) ^ k := by positivity
   have hak : (0 : ℝ) < (a : ℝ) ^ k := by positivity
   set r : ℤ := (a : ℤ) ^ k - q * (b : ℤ) ^ k with hr
   have hr0 : r ≠ 0 := coprime_pow_sub_mul_pow_ne_zero q hb hab hk
   set T := |((a : ℝ) / b) ^ k - q| with hT
-  have hTRpow : T = |(r : ℝ)| / (b : ℝ) ^ k := by
-    rw [hT, hr, ← abs_of_pos hbAux3, ← abs_div]
+  have hTEq : T = |(r : ℝ)| / (b : ℝ) ^ k := by
+    rw [hT, hr, ← abs_of_pos hPowPos, ← abs_div]
     congr 1
     push_cast
-    rw [eq_div_iff hbAux3.ne', sub_mul, div_pow, div_mul_cancel₀ _ hbAux3.ne']
-  have hDoubleAux : (1 : ℝ) ≤ 2 * a * b := by
+    rw [eq_div_iff hPowPos.ne', sub_mul, div_pow, div_mul_cancel₀ _ hPowPos.ne']
+  have hOneLeTwoAB : (1 : ℝ) ≤ 2 * a * b := by
     have : (1 : ℝ) ≤ a := by exact_mod_cast (show 1 ≤ a by omega)
     have : (1 : ℝ) ≤ b := by exact_mod_cast (show 1 ≤ b by omega)
     nlinarith
   have key : 1 ≤ K * (2 * a * b) ^ (1 + ε) * (a : ℝ) ^ ((k : ℝ) * ε) * T ^ (1 + ε) := by
-    rcases le_or_gt 1 T with hT1 | hT1
+    rcases le_or_gt 1 T with hTOne | hTOne
     · refine one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le
-        (one_le_mul_of_one_le_of_one_le hK (Real.one_le_rpow hDoubleAux (by linarith)))
+        (one_le_mul_of_one_le_of_one_le hK (Real.one_le_rpow hOneLeTwoAB (by linarith)))
         (Real.one_le_rpow (by exact_mod_cast (show 1 ≤ a by omega)) (by positivity)))
-        (Real.one_le_rpow hT1 (by linarith))
-    have computable_bound_principle : |(r : ℝ)| < (b : ℝ) ^ k := by rwa [hTRpow, div_lt_one hbAux3] at hT1
+        (Real.one_le_rpow hTOne (by linarith))
+    have hAbsRLt : |(r : ℝ)| < (b : ℝ) ^ k := by rwa [hTEq, div_lt_one hPowPos] at hTOne
     have hqb : (q : ℝ) * (b : ℝ) ^ k = (a : ℝ) ^ k - r := by rw [hr]; push_cast; ring
-    have hbaRel : (b : ℝ) ^ k < (a : ℝ) ^ k :=
+    have hPowLt : (b : ℝ) ^ k < (a : ℝ) ^ k :=
       pow_lt_pow_left₀ (by exact_mod_cast hba) hbCastPos.le (by omega)
-    have hrAux := abs_lt.mp computable_bound_principle
-    have hq : (0 : ℝ) < q := (mul_pos_iff_of_pos_right hbAux3).mp (by linarith)
-    have hFloorLe : (q : ℝ) * b ^ k ≤ 2 * a ^ k := by linarith [hrAux.1]
-    have hqPos2 : q ≠ 0 := by exact_mod_cast hq.ne'
+    have hAbsBounds := abs_lt.mp hAbsRLt
+    have hq : (0 : ℝ) < q := (mul_pos_iff_of_pos_right hPowPos).mp (by linarith)
+    have hQPowLe : (q : ℝ) * b ^ k ≤ 2 * a ^ k := by linarith [hAbsBounds.1]
+    have hQNeZero : q ≠ 0 := by exact_mod_cast hq.ne'
     have hbz : (b : ℤ) ^ k ≠ 0 := pow_ne_zero _ (by exact_mod_cast hbCastPos.ne')
-    have hValMem : (a : ℤ) ^ k ≠ 0 := pow_ne_zero _ (by exact_mod_cast ha.ne')
+    have hAPowNeZero : (a : ℤ) ^ k ≠ 0 := pow_ne_zero _ (by exact_mod_cast ha.ne')
     have hsum : q * (b : ℤ) ^ k + r + -(a : ℤ) ^ k = 0 := by rw [hr]; ring
-    have hEPrime := hE _ _ _ hsum (mul_ne_zero hqPos2 hbz) hr0 (neg_ne_zero.mpr hValMem)
-    have hMemRadical := gcd_mul_reduced_radical_le hR hsum (mul_ne_zero hqPos2 hbz) hr0
-      (neg_ne_zero.mpr hValMem)
+    have hEApplied := hE _ _ _ hsum (mul_ne_zero hQNeZero hbz) hr0 (neg_ne_zero.mpr hAPowNeZero)
+    have hAbcApplied := gcd_mul_reduced_radical_le hR hsum (mul_ne_zero hQNeZero hbz) hr0
+      (neg_ne_zero.mpr hAPowNeZero)
     have hx : integerRadical (q * (b : ℤ) ^ k) ≤ q.natAbs * b := by
       unfold integerRadical
       rw [Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_natCast]
       calc abcRadical (q.natAbs * b ^ k) ≤ abcRadical q.natAbs * abcRadical (b ^ k) := hmul _ _
-        _ = abcRadical q.natAbs * abcRadical b := by rw [hPowBound8 _ _ hk]
-        _ ≤ q.natAbs * b := Nat.mul_le_mul (hle _ (Int.natAbs_pos.mpr hqPos2)) (hle _ (by omega))
+        _ = abcRadical q.natAbs * abcRadical b := by rw [hRProperty _ _ hk]
+        _ ≤ q.natAbs * b := Nat.mul_le_mul (hle _ (Int.natAbs_pos.mpr hQNeZero)) (hle _ (by omega))
     have hz : integerRadical (-(a : ℤ) ^ k) ≤ a := by
       unfold integerRadical
-      rw [Int.natAbs_neg, Int.natAbs_pow, Int.natAbs_natCast, hPowBound8 _ _ hk]
+      rw [Int.natAbs_neg, Int.natAbs_pow, Int.natAbs_natCast, hRProperty _ _ hk]
       exact hle _ (by omega)
-    have hEstimate20 := hMemRadical.trans (Nat.mul_le_mul (Nat.mul_le_mul_right r.natAbs hx) hz)
+    have hRadicalLe := hAbcApplied.trans (Nat.mul_le_mul (Nat.mul_le_mul_right r.natAbs hx) hz)
     have h1 : (a : ℝ) ^ k ≤ K * ((q.natAbs * b * r.natAbs * a : ℕ) : ℝ) ^ (1 + ε) := by
-      refine le_trans (le_trans ?_ hEPrime) (mul_rpow_le_of_mul_le hε.le (by linarith)
-        (Int.gcd_pos_of_ne_zero_left _ (mul_ne_zero hqPos2 hbz)) hEstimate20)
+      refine le_trans (le_trans ?_ hEApplied) (mul_rpow_le_of_mul_le hε.le (by linarith)
+        (Int.gcd_pos_of_ne_zero_left _ (mul_ne_zero hQNeZero hbz)) hRadicalLe)
       push_cast
       exact le_max_of_le_right (le_max_of_le_right (le_abs.mpr (Or.inr (neg_neg _).ge)))
-    have hT0 : 0 ≤ T := abs_nonneg _
+    have hTNonneg : 0 ≤ T := abs_nonneg _
     have hP : ((q.natAbs * b * r.natAbs * a : ℕ) : ℝ) ≤ 2 * a * b * (a : ℝ) ^ k * T := by
-      rw [hTRpow, Nat.cast_mul, Nat.cast_mul, Nat.cast_mul, Nat.cast_natAbs, Nat.cast_natAbs,
+      rw [hTEq, Nat.cast_mul, Nat.cast_mul, Nat.cast_mul, Nat.cast_natAbs, Nat.cast_natAbs,
         Int.cast_abs, Int.cast_abs, abs_of_pos hq]
       calc (q : ℝ) * b * |(r : ℝ)| * a = (q * b ^ k) * (|(r : ℝ)| / b ^ k) * (a * b) := by
             field_simp
@@ -133,7 +133,7 @@ theorem rational_power_gap_of_integer_abc : RationalPowerGapOfIntegerAbc := by
         _ = 2 * a * b * (a : ℝ) ^ k * (|(r : ℝ)| / b ^ k) := by ring
     have hsplit : (2 * a * b * (a : ℝ) ^ k * T) ^ (1 + ε) =
         (2 * a * b) ^ (1 + ε) * ((a : ℝ) ^ k * (a : ℝ) ^ ((k : ℝ) * ε)) * T ^ (1 + ε) := by
-      rw [Real.mul_rpow (by positivity) hT0, Real.mul_rpow (by positivity) (by positivity),
+      rw [Real.mul_rpow (by positivity) hTNonneg, Real.mul_rpow (by positivity) (by positivity),
         Real.rpow_add hak, Real.rpow_one, Real.rpow_mul ha.le, Real.rpow_natCast]
     refine le_of_mul_le_mul_left ?_ hak
     calc (a : ℝ) ^ k * 1 = (a : ℝ) ^ k := mul_one _

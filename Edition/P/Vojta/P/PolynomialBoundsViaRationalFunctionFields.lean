@@ -63,12 +63,12 @@ private theorem bounded_mono82 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ
   ⟨h.1.trans hg, h.2.trans (Nat.pow_le_pow_right two_pos hg)⟩
 
 private theorem growth_succ_le_iterate {G : ℕ → ℕ} (hG : Good G) (g : ℕ) : G (g + 1) ≤ G^[99] g := by
-  have auxiliaryBlockCompatibility : ∀ b, b + 1 ≤ G b := fun b =>
+  have hSuccLeG : ∀ b, b + 1 ≤ G b := fun b =>
     (Nat.le_succ _).trans ((Nat.le_self_pow (by omega) (b + 2)).trans (hG.2 b))
   have hmono : Monotone fun m => G^[m] g :=
-    fun m n h => Function.monotone_iterate_of_id_le (fun b => (Nat.le_succ b).trans (auxiliaryBlockCompatibility b)) h g
+    fun m n h => Function.monotone_iterate_of_id_le (fun b => (Nat.le_succ b).trans (hSuccLeG b)) h g
   calc G (g + 1) ≤ G^[2] g := by
-        rw [Function.iterate_succ_apply', Function.iterate_one]; exact hG.1 (auxiliaryBlockCompatibility g)
+        rw [Function.iterate_succ_apply', Function.iterate_one]; exact hG.1 (hSuccLeG g)
     _ ≤ G^[99] g := hmono (by norm_num)
 
 private def RatFunctionField (ι : Type) : Type := FractionRing (MvPolynomial ι ℚ)
@@ -115,7 +115,7 @@ private theorem X_sub_rename_ne_zero {ι : Type} (p : MvPolynomial ι ℤ) :
 theorem polynomial_bound_of_lift : PolynomialDependenceOfCount := by
   intro G G' hL hC g ι _ f hι hf
   classical
-  have hFrameCond : (rationalFunctionFrame ι).StructuralData (g + 1) (fun o => intPolynomialEmbedding ι (f o)) := by
+  have hGraded : (rationalFunctionFrame ι).StructuralData (g + 1) (fun o => intPolynomialEmbedding ι (f o)) := by
     refine ⟨hι.trans (Nat.le_succ g), ?_, fun o => ?_⟩
     · rw [Fintype.card_option]; omega
     · refine ⟨X none - rename some (f o), X_sub_rename_ne_zero _, bounded_X_sub_rename (hf o), ?_⟩
@@ -124,12 +124,12 @@ theorem polynomial_bound_of_lift : PolynomialDependenceOfCount := by
       rw [map_sub, aeval_X, aeval_rename, sub_eq_zero]
       exact ((aeval_comp_ring_hom7 (intPolynomialEmbedding ι) X (f o)).trans
         (congrArg _ (aeval_X_left_apply _))).symm
-  obtain ⟨H, hHNonneg, hErrorBound, hEstimate11⟩ := hC (rationalFunctionFrame ι) (g + 1) (Option ι) _ hFrameCond (by
+  obtain ⟨H, hHNonneg, hErrorBound, hEstimate⟩ := hC (rationalFunctionFrame ι) (g + 1) (Option ι) _ hGraded (by
     change Fintype.card ι < Fintype.card (Option ι)
     rw [Fintype.card_option]; omega)
   refine ⟨H, hHNonneg, bounded_mono82 hErrorBound ((growth_succ_le_iterate hL.1 g).trans (hL.2 g)), ?_⟩
   apply quotient_fraction_map_injective ι
   rw [map_zero]
-  exact (aeval_comp_ring_hom7 (intPolynomialEmbedding ι) f H).symm.trans hEstimate11
+  exact (aeval_comp_ring_hom7 (intPolynomialEmbedding ι) f H).symm.trans hEstimate
 
 end ArithmeticCore.V.Vojta.Size2

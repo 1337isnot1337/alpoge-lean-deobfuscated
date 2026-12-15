@@ -55,7 +55,7 @@ private theorem ae_eval_field_element_div (basicInput3 : nonIdealPolyAeNonzero) 
       thetaPolynomialEval3 i τ P z / thetaPolynomialEval3 i τ Q z := by
   have hex : ∃ PQ : MvPolynomial (ThetaCharacteristic g M) L × MvPolynomial (ThetaCharacteristic g M) L,
       ρ PQ.2 ≠ 0 ∧ ρ P / ρ Q = ρ PQ.1 / ρ PQ.2 := ⟨(P, Q), hQ, rfl⟩
-  have hExpansion : ∀ z, evalFieldElement i τ (Equiv.refl _) (fun _ => 1) ρ (ρ P / ρ Q) z =
+  have hEvalRatio : ∀ z, evalFieldElement i τ (Equiv.refl _) (fun _ => 1) ρ (ρ P / ρ Q) z =
       thetaPolynomialEval3 i τ hex.choose.1 z / thetaPolynomialEval3 i τ hex.choose.2 z := by
     intro z
     rw [evalFieldElement]
@@ -69,7 +69,7 @@ private theorem ae_eval_field_element_div (basicInput3 : nonIdealPolyAeNonzero) 
   filter_upwards [ae_eval_poly_ne_zero basicInput3 hτ hρ hQ,
     ae_eval_poly_ne_zero basicInput3 hτ hρ hQ'] with z hz hz'
   have h0 := eval_poly_eq_zero_of_mem_ideal hrel z
-  rw [hExpansion, div_eq_div_iff hz' hz]
+  rw [hEvalRatio, div_eq_div_iff hz' hz]
   simp only [thetaPolynomialEval3, eval₂_sub, eval₂_mul] at h0 ⊢
   linear_combination h0
 
@@ -166,12 +166,12 @@ private theorem analytic_on_nhd_eval_poly (hAn : ThetaSeriesAnalyticity) (hτ : 
 private theorem analytic_eq_zero_of_mul_eq_zero {f h : (Fin g → ℂ) → ℂ}
     (hf : AnalyticOnNhd ℂ f Set.univ) (hh : AnalyticOnNhd ℂ h Set.univ)
     (hfh : ∀ z, f z * h z = 0) (z₀ : Fin g → ℂ) (hz₀ : f z₀ ≠ 0) : ∀ z, h z = 0 := by
-  have hRealization : h =ᶠ[𝓝 z₀] 0 := by
+  have hEventuallyZero : h =ᶠ[𝓝 z₀] 0 := by
     filter_upwards [(hf z₀ (Set.mem_univ _)).continuousAt.eventually_ne hz₀] with z hz
     exact (mul_eq_zero.1 (hfh z)).resolve_left hz
   intro z
   exact hh.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ (Set.mem_univ z₀)
-    hRealization (Set.mem_univ z)
+    hEventuallyZero (Set.mem_univ z)
 
 private theorem exists_eq_zero_of_prod_analytic_zero {ι : Type} (S : Finset ι)
     (u : ι → (Fin g → ℂ) → ℂ) (hu : ∀ r, AnalyticOnNhd ℂ (u r) Set.univ)
@@ -184,12 +184,12 @@ private theorem exists_eq_zero_of_prod_analytic_zero {ι : Type} (S : Finset ι)
     · exact ⟨a, Finset.mem_insert_self a s, h0⟩
     push Not at h0
     obtain ⟨z₀, hz₀⟩ := h0
-    have hProdBound : AnalyticOnNhd ℂ (fun z => ∏ r ∈ s, u r z) Set.univ := by
+    have hProdAnalytic : AnalyticOnNhd ℂ (fun z => ∏ r ∈ s, u r z) Set.univ := by
       have := Finset.analyticOnNhd_prod (𝕜 := ℂ) s (fun r _ => hu r)
       convert this using 1
       funext z
       simp [Finset.prod_apply]
-    obtain ⟨r, hr, hr0⟩ := ih (analytic_eq_zero_of_mul_eq_zero (hu a) hProdBound
+    obtain ⟨r, hr, hr0⟩ := ih (analytic_eq_zero_of_mul_eq_zero (hu a) hProdAnalytic
       (fun z => by rw [← Finset.prod_insert (f := fun r => u r z) ha]; exact h z) z₀ hz₀)
     exact ⟨r, Finset.mem_insert_of_mem hr, hr0⟩
 
@@ -203,7 +203,7 @@ private theorem ae_eval_field_element_const_of_alg (hAn : ThetaSeriesAnalyticity
   set d := p.natDegree
   set R : MvPolynomial (ThetaCharacteristic g M) L :=
     ∑ n ∈ Finset.range (d + 1), C (p.coeff n) * P ^ n * Q ^ (d - n) with hR
-  have hRhoBound20 : ρ R = 0 := by
+  have hRhoR : ρ R = 0 := by
     have key : ρ R = ρ Q ^ d * Polynomial.aeval (ρ P / ρ Q) p := by
       rw [Polynomial.aeval_eq_sum_range, Finset.mul_sum, hR, map_sum]
       refine Finset.sum_congr rfl fun n hn => ?_
@@ -214,14 +214,14 @@ private theorem ae_eval_field_element_const_of_alg (hAn : ThetaSeriesAnalyticity
     rw [key, hpx, mul_zero]
   have hmem : R ∈ thetaRelationIdeal L i τ M := by
     rw [← hρ, RingHom.mem_ker]
-    exact hRhoBound20
-  have imported_bound_spec : ∀ z, ∑ n ∈ Finset.range (d + 1), i (p.coeff n) * thetaPolynomialEval3 i τ P z ^ n *
+    exact hRhoR
+  have hSumEq : ∀ z, ∑ n ∈ Finset.range (d + 1), i (p.coeff n) * thetaPolynomialEval3 i τ P z ^ n *
       thetaPolynomialEval3 i τ Q z ^ (d - n) = 0 := by
     intro z
     have h0 := eval_poly_eq_zero_of_mem_ideal hmem z
     simpa [hR, thetaPolynomialEval3, MvPolynomial.eval₂_sum] using h0
   have hp' : p.map i ≠ 0 := Polynomial.map_ne_zero hp0
-  have hRoot5 : ∀ z, thetaPolynomialEval3 i τ Q z ≠ 0 →
+  have hRootEval : ∀ z, thetaPolynomialEval3 i τ Q z ≠ 0 →
       (p.map i).eval (thetaPolynomialEval3 i τ P z / thetaPolynomialEval3 i τ Q z) = 0 := by
     intro z hz
     rw [Polynomial.eval_eq_sum_range, Polynomial.natDegree_map_eq_of_injective i.injective]
@@ -234,22 +234,22 @@ private theorem ae_eval_field_element_const_of_alg (hAn : ThetaSeriesAnalyticity
       have hn' : n ≤ d := Nat.lt_succ_iff.1 (Finset.mem_range.1 hn)
       rw [Polynomial.coeff_map, div_pow, ← pow_mul_pow_sub (thetaPolynomialEval3 i τ Q z) hn']
       field_simp
-    rw [e, imported_bound_spec z, mul_zero]
+    rw [e, hSumEq z, mul_zero]
   have hPa := analytic_on_nhd_eval_poly (i := i) hAn hτ P
   have hQa := analytic_on_nhd_eval_poly (i := i) hAn hτ Q
   have hPc : Continuous (thetaPolynomialEval3 i τ P) := continuousOn_univ.1 hPa.continuousOn
-  have hDenPos : Continuous (thetaPolynomialEval3 i τ Q) := continuousOn_univ.1 hQa.continuousOn
+  have hQCont : Continuous (thetaPolynomialEval3 i τ Q) := continuousOn_univ.1 hQa.continuousOn
   set S := (p.map i).roots.toFinset
   have hG : ∀ z, ∏ r ∈ S, (thetaPolynomialEval3 i τ P z - r * thetaPolynomialEval3 i τ Q z) = 0 := by
     have hcont : Continuous fun z =>
         ∏ r ∈ S, (thetaPolynomialEval3 i τ P z - r * thetaPolynomialEval3 i τ Q z) :=
-      continuous_finsetProd _ fun r _ => hPc.sub (continuous_const.mul hDenPos)
+      continuous_finsetProd _ fun r _ => hPc.sub (continuous_const.mul hQCont)
     have hae : (fun z => ∏ r ∈ S, (thetaPolynomialEval3 i τ P z - r * thetaPolynomialEval3 i τ Q z))
         =ᵐ[volume] fun _ => 0 := by
       filter_upwards [ae_eval_poly_ne_zero basicInput3 hτ hρ hQ] with z hz
       apply Finset.prod_eq_zero (i := thetaPolynomialEval3 i τ P z / thetaPolynomialEval3 i τ Q z)
       · rw [Multiset.mem_toFinset, Polynomial.mem_roots hp']
-        exact hRoot5 z hz
+        exact hRootEval z hz
       · rw [div_mul_cancel₀ _ hz, sub_self]
     intro z
     exact congrFun ((Continuous.ae_eq_iff_eq (μ := volume) hcont continuous_const).1 hae) z
@@ -341,7 +341,7 @@ private theorem exists_chart_specialization_on_max (hAn : ThetaSeriesAnalyticity
           (((k : thetaFunctionField hM ρ)) : F) z = φ k) ∧
       ∀ k ∈ m, φ k = 0 := by
   classical
-  obtain ⟨ψ, hψ, hComp15⟩ := exists_alg_closure_const_embedding hAn basicInput3 hτ hρ hM
+  obtain ⟨ψ, hψ, hPsiSpec⟩ := exists_alg_closure_const_embedding hAn basicInput3 hτ hρ hM
   have hCA : ∀ x : algebraicClosure L (thetaFunctionField hM ρ),
       (x : thetaFunctionField hM ρ) ∈ chartRing hM ρ b := fun x =>
     Algebra.subset_adjoin (Set.mem_union_left _ (mem_algebraicClosure_iff.1 x.2))
@@ -374,11 +374,11 @@ private theorem exists_chart_specialization_on_max (hAn : ThetaSeriesAnalyticity
     | mul x y hx hy ihx ihy =>
       change (⟨x, hx⟩ * ⟨y, hy⟩ : chartRing hM ρ b) ∈ _
       exact mul_mem ihx ihy
-  obtain ⟨φ, hPhiIota, hKerIff5⟩ := exists_ring_hom_vanishing_on_maximal m ψ
-  refine ⟨φ, fun a => (hPhiIota _).trans (hComp15 a), fun k hk => ?_, hKerIff5⟩
+  obtain ⟨φ, hPhiEq, hKerIff5⟩ := exists_ring_hom_vanishing_on_maximal m ψ
+  refine ⟨φ, fun a => (hPhiEq _).trans (hPsiSpec a), fun k hk => ?_, hKerIff5⟩
   filter_upwards [hψ ⟨(k : thetaFunctionField hM ρ), mem_algebraicClosure_iff.2 hk⟩] with z hz
   rw [hz]
-  exact (hPhiIota _).symm
+  exact (hPhiEq _).symm
 
 private theorem exists_continuous_extension_on_chart (hAn : ThetaSeriesAnalyticity) (basicInput3 : nonIdealPolyAeNonzero)
     (hτ : sourceSiegel τ) (hρ : isThetaRealization L i τ M F ρ) (hM : 0 < M) {b : ThetaCharacteristic g M}
@@ -410,7 +410,7 @@ private theorem exists_continuous_extension_on_chart (hAn : ThetaSeriesAnalytici
     intro h0
     apply hb
     exact Subtype.ext h0
-  obtain ⟨hBAux2, hXZero⟩ := div_ne_zero_iff.1 hbF
+  obtain ⟨hNumNe, hDenNe⟩ := div_ne_zero_iff.1 hbF
   obtain ⟨x, hx⟩ := k
   induction hx using Algebra.adjoin_induction with
   | mem x hx =>
@@ -422,8 +422,8 @@ private theorem exists_continuous_extension_on_chart (hAn : ThetaSeriesAnalytici
       have e : (((thetaRatio2 hM ρ c / thetaRatio2 hM ρ b : thetaFunctionField hM ρ)) :
           F) = ρ (X c) / ρ (X b) := by
         rw [IntermediateField.coe_div]
-        exact div_div_div_cancel_right₀ hXZero _ _
-      filter_upwards [ae_eval_field_element_div (P := X c) basicInput3 hτ hρ hBAux2] with z hz
+        exact div_div_div_cancel_right₀ hDenNe _ _
+      filter_upwards [ae_eval_field_element_div (P := X c) basicInput3 hτ hρ hNumNe] with z hz
       rw [e, hz]
       simp [thetaPolynomialEval3]
   | algebraMap a =>
@@ -455,7 +455,7 @@ private theorem continuous_on_theta_ratio_jacobian (hAn : ThetaSeriesAnalyticity
     ContinuousOn (fun z => (Matrix.of fun j k : Fin g =>
       fderiv ℂ (fun z => thetaSeries M τ z (I j) / thetaSeries M τ z b) z
         (Pi.single k 1)).det) {z | thetaSeries M τ z b ≠ 0} := by
-  have hDivBound : ∀ j, AnalyticOnNhd ℂ
+  have hRatioAnalytic : ∀ j, AnalyticOnNhd ℂ
       (fun z => thetaSeries M τ z (I j) / thetaSeries M τ z b)
       {z | thetaSeries M τ z b ≠ 0} := fun j =>
     ((hAn g M τ hτ (I j)).mono (Set.subset_univ _)).div
@@ -463,29 +463,29 @@ private theorem continuous_on_theta_ratio_jacobian (hAn : ThetaSeriesAnalyticity
   rw [continuousOn_iff_continuous_domRestrict]
   refine Continuous.matrix_det (continuous_matrix fun j k => ?_)
   exact continuousOn_iff_continuous_domRestrict.1
-    (((hDivBound j).fderiv.continuousOn).clm_apply continuousOn_const)
+    (((hRatioAnalytic j).fderiv.continuousOn).clm_apply continuousOn_const)
 
 theorem theta_chart_specialization_assembly : wedgesUnit_of_analytic := by
-  intro hAn basicInput3 hAnalyticInput hPointBounds2 hInvSize g
+  intro hAn basicInput3 hAnalyticInput hPointBounds hInvSize g
   obtain ⟨M₁, hM₁, hAnalyticBound⟩ := hAnalyticInput g
-  obtain ⟨M₂, hM₂, hPointBound5⟩ := hPointBounds2 g
-  obtain ⟨M₃, hMThree, hInvSizeBound⟩ := hInvSize g
+  obtain ⟨M₂, hM₂, hPointBound5⟩ := hPointBounds g
+  obtain ⟨M₃, hM3Pos, hInvSizeBound⟩ := hInvSize g
   refine ⟨M₁ * M₂ * M₃, by positivity, ?_⟩
-  intro M hM hDivEq2 τ hτ L _ _ i y hy F _ _ ρ hρ m hm b
-  have d₁ : M₁ ∣ M := (dvd_mul_of_dvd_left (dvd_mul_right M₁ M₂) M₃).trans hDivEq2
-  have d₂ : M₂ ∣ M := (dvd_mul_of_dvd_left (dvd_mul_left M₂ M₁) M₃).trans hDivEq2
-  have d₃ : M₃ ∣ M := (dvd_mul_left M₃ _).trans hDivEq2
-  obtain ⟨c, hc0, hbAux4⟩ := hInvSizeBound M hM d₃ τ hτ L i y hy F ρ hρ m hm
-  choose lifts3 hLiftMem11 hLiftSpec22 hJEv using hbAux4 b
-  let terms : (Fin g → ThetaCharacteristic g M) → chartRing hM ρ b := fun I => ⟨lifts3 I, hLiftMem11 I⟩
-  have hunit : Ideal.span (Set.range terms) = ⊤ := by
+  intro M hM hDvd τ hτ L _ _ i y hy F _ _ ρ hρ m hm b
+  have d₁ : M₁ ∣ M := (dvd_mul_of_dvd_left (dvd_mul_right M₁ M₂) M₃).trans hDvd
+  have d₂ : M₂ ∣ M := (dvd_mul_of_dvd_left (dvd_mul_left M₂ M₁) M₃).trans hDvd
+  have d₃ : M₃ ∣ M := (dvd_mul_left M₃ _).trans hDvd
+  obtain ⟨c, hc0, hcSpec⟩ := hInvSizeBound M hM d₃ τ hτ L i y hy F ρ hρ m hm
+  choose lifts3 hLiftMem11 hLiftSpec22 hJEv using hcSpec b
+  let chartElem : (Fin g → ThetaCharacteristic g M) → chartRing hM ρ b := fun I => ⟨lifts3 I, hLiftMem11 I⟩
+  have hunit : Ideal.span (Set.range chartElem) = ⊤ := by
     by_contra hNonzero
     obtain ⟨m', hm', hle⟩ := Ideal.exists_le_maximal _ hNonzero
-    obtain ⟨φ, hInjective5, hPhiSpec7, hKerIff5⟩ := exists_chart_specialization_on_max hAn basicInput3 hτ hρ hM b m'
-    obtain ⟨z₀, hz₀, hPhiEval9⟩ := hPointBound5 M hM d₂ τ hτ L i y hy F ρ hρ b φ hInjective5 hPhiSpec7
-    obtain ⟨I, hDetAux4⟩ := hAnalyticBound M hM d₁ τ hτ b z₀ hz₀
-    obtain ⟨G, hGAux, hGZero2, hGVanish⟩ :=
-      exists_continuous_extension_on_chart hAn basicInput3 hτ hρ hM φ hPhiSpec7 hz₀ hPhiEval9 (terms I)
+    obtain ⟨φ, hPhiInj, hPhiSpec7, hKerIff5⟩ := exists_chart_specialization_on_max hAn basicInput3 hτ hρ hM b m'
+    obtain ⟨z₀, hz₀, hPhiEval9⟩ := hPointBound5 M hM d₂ τ hτ L i y hy F ρ hρ b φ hPhiInj hPhiSpec7
+    obtain ⟨I, hIBound⟩ := hAnalyticBound M hM d₁ τ hτ b z₀ hz₀
+    obtain ⟨G, hGAnalytic, hGCont, hGEq⟩ :=
+      exists_continuous_extension_on_chart hAn basicInput3 hτ hρ hM φ hPhiSpec7 hz₀ hPhiEval9 (chartElem I)
     have hU : IsOpen {z | thetaSeries M τ z b ≠ 0} :=
       isOpen_ne_fun (continuousOn_univ.1 (hAn g M τ hτ b).continuousOn) continuous_const
     have hae : (fun z => c * G z) =ᵐ[volume.restrict {z | thetaSeries M τ z b ≠ 0}]
@@ -493,16 +493,16 @@ theorem theta_chart_specialization_assembly : wedgesUnit_of_analytic := by
           fderiv ℂ (fun z => thetaSeries M τ z (I j) / thetaSeries M τ z b) z
             (Pi.single k 1)).det := by
       refine ae_restrict_of_ae ?_
-      filter_upwards [hGVanish, hJEv I] with z h₁ h₂
+      filter_upwards [hGEq, hJEv I] with z h₁ h₂
       rw [← h₁]
       exact h₂
-    have hMonoEq : ContinuousOn (fun z => c * G z) {z | thetaSeries M τ z b ≠ 0} :=
-      continuousOn_const.mul hGAux
-    have heq : c * G z₀ = _ := Measure.eqOn_open_of_ae_eq hae hU hMonoEq
+    have hContOn : ContinuousOn (fun z => c * G z) {z | thetaSeries M τ z b ≠ 0} :=
+      continuousOn_const.mul hGAnalytic
+    have heq : c * G z₀ = _ := Measure.eqOn_open_of_ae_eq hae hU hContOn
       (continuous_on_theta_ratio_jacobian hAn hτ b I) hz₀
-    have hZeroTerm : φ (terms I) = 0 := hKerIff5 _ (hle (Ideal.subset_span ⟨I, rfl⟩))
-    rw [hGZero2, hZeroTerm, mul_zero] at heq
-    exact hDetAux4 heq.symm
+    have hPhiZero : φ (chartElem I) = 0 := hKerIff5 _ (hle (Ideal.subset_span ⟨I, rfl⟩))
+    rw [hGCont, hPhiZero, mul_zero] at heq
+    exact hIBound heq.symm
   rw [Ideal.eq_top_iff_one, Ideal.mem_span_range_iff_exists_fun] at hunit
   obtain ⟨a, ha⟩ := hunit
   let e := Fintype.equivFin (Fin g → ThetaCharacteristic g M)

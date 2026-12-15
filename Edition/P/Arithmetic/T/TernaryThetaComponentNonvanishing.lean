@@ -8,7 +8,7 @@ public import P.Arithmetic.T.ThetaComponentTransformationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults Matrix UpperHalfPlane
 
@@ -26,27 +26,27 @@ private lemma eq_of_cast_eq_of_small_norm {p : ℕ} (hp : 20 ≤ p) {v w : Fin 3
     (hw : w ⬝ᵥ w ≤ 38) (h : (fun i => (v i : ZMod p)) = fun i => (w i : ZMod p)) : v = w := by
   funext i
   have hd : (p : ℤ) ∣ w i - v i := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).mp (congrFun h i)
-  have hNormLe := abs_le_six_of_dotProduct_le hWitness i
+  have hVi := abs_le_six_of_dotProduct_le hWitness i
   have hwi := abs_le_six_of_dotProduct_le hw i
   have hlt : |w i - v i| < p := by
     have : (20 : ℤ) ≤ p := by exact_mod_cast hp
-    rw [abs_lt] at *; rw [abs_le] at hNormLe hwi; constructor <;> linarith
+    rw [abs_lt] at *; rw [abs_le] at hVi hwi; constructor <;> linarith
   linarith [Int.eq_zero_of_abs_lt_dvd hd hlt]
 
 private lemma exists_theta_component_ne_zero (h : ThetaComponentQExpansion) {p n : ℕ} [Fact p.Prime]
     {κ : (Fin 3 → ℤ) → ℤ} (hp : 20 ≤ p) (hn : n = 1 ∨ n = 7 ∨ n = 13 ∨ n = 19)
     (hκ : IsTernaryThetaKernel n κ) (v₀ : Fin 3 → ℤ) (hWitness : v₀ ⬝ᵥ v₀ = 2 * n) (h6 : (6 : ℤ) ∣ ∑ i, v₀ i) :
     ∃ (x : Fin 3 → ZMod p) (τ : ℍ), thetaComponent κ τ x ≠ 0 := by
-  have hThreeEight : (2 * n : ℤ) ≤ 38 := by rcases hn with rfl | rfl | rfl | rfl <;> norm_num
-  obtain ⟨b, hb, hNonneg6⟩ := h p n κ hp hn hκ (fun i => (v₀ i : ZMod p))
-  have hEvalBNe2 : b 0 = κ v₀ := by
-    rw [hNonneg6, finsum_eq_single _ v₀]
+  have hTwiceNLe : (2 * n : ℤ) ≤ 38 := by rcases hn with rfl | rfl | rfl | rfl <;> norm_num
+  obtain ⟨b, hb, hBFormula⟩ := h p n κ hp hn hκ (fun i => (v₀ i : ZMod p))
+  have hBZeroEqKappa : b 0 = κ v₀ := by
+    rw [hBFormula, finsum_eq_single _ v₀]
     · rw [finsum_eq_if, ite_eq_left ⟨hWitness, rfl⟩]
     · intro w hw
       rw [finsum_eq_if, ite_eq_right]
-      rintro ⟨hWeightAux4, hwx⟩
-      exact hw (eq_of_cast_eq_of_small_norm hp (hWeightAux4 ▸ hThreeEight) (hWitness ▸ hThreeEight) hwx)
-  have hKappaPos : κ v₀ ≠ 0 := by
+      rintro ⟨hWEq, hwx⟩
+      exact hw (eq_of_cast_eq_of_small_norm hp (hWEq ▸ hTwiceNLe) (hWitness ▸ hTwiceNLe) hwx)
+  have hKappaVNe : κ v₀ ≠ 0 := by
     intro h0
     have := hκ.1 v₀
     rw [ite_eq_left ⟨h6, by rw [hWitness]⟩, h0] at this
@@ -60,8 +60,8 @@ private lemma exists_theta_component_ne_zero (h : ThetaComponentQExpansion) {p n
     intro τ
     simpa [smul_eq_mul, imported_bound_spec τ] using (hb τ).2
   have ht := tendsto_atImInfty_of_hasSum_qExpansion hpos hsum
-  have hZeroAux : ((b 0 : ℤ) : ℂ) = 0 := tendsto_nhds_unique ht tendsto_const_nhds
-  exact hKappaPos (by rw [← hEvalBNe2]; exact_mod_cast hZeroAux)
+  have hBZeroCastEqZero : ((b 0 : ℤ) : ℂ) = 0 := tendsto_nhds_unique ht tendsto_const_nhds
+  exact hKappaVNe (by rw [← hBZeroEqKappa]; exact_mod_cast hBZeroCastEqZero)
 
 end ThetaNonvanishing
 
@@ -74,4 +74,4 @@ theorem theta_component_nonvanishing (h : ThetaComponentQExpansion) : ThetaCompo
   · exact exists_theta_component_ne_zero h hp (by norm_num) hκ ![4, -3, -1] (by decide) (by decide)
   · exact exists_theta_component_ne_zero h hp (by norm_num) hκ ![6, 1, -1] (by decide) (by decide)
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

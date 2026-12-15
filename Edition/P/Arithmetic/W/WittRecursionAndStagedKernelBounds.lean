@@ -275,7 +275,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.AuxVar.HeightEstimates2
+namespace ArithmeticCore.UniformSelection.AuxVar.Eval2
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
 
 section Weight
@@ -356,7 +356,7 @@ section Arithmetic
 
 end Arithmetic
 
-end ArithmeticCore.UniformSelection.AuxVar.HeightEstimates2
+end ArithmeticCore.UniformSelection.AuxVar.Eval2
 
 end
 

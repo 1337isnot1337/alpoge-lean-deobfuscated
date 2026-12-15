@@ -39,8 +39,7 @@ theorem form_height_le_of_norm_le {m k : ℕ} (l : Fin m → F) (α : Fin k → 
     (hF : ∀ v : FinitePlace F,
       finiteNorm2 v (Fin.cons 1 l : Fin (m + 1) → F) ≤ finiteNorm2 v (Fin.cons 1 α : Fin (k + 1) → F)) :
     formHeight2 l ≤ formHeight2 α := by
-  have hR : relativeMultiplicativeHeight (Fin.cons 1 l : Fin (m + 1) → F) ≤ relativeMultiplicativeHeight (Fin.cons 1 α :
-      Fin (k + 1) → F) := by
+  have hR : relativeMultiplicativeHeight (Fin.cons 1 l : Fin (m + 1) → F) ≤ relativeMultiplicativeHeight (Fin.cons 1 α : Fin (k + 1) → F) := by
     unfold relativeMultiplicativeHeight
     refine mul_le_mul ?_ ?_ ?_ ?_
     · exact Finset.prod_le_prod₀ (fun w _ => pow_nonneg (zero_le_one.trans (one_le_infiniteNorm_cons_one w l)) _)
@@ -60,17 +59,17 @@ theorem iSup_cons_approx_row_le (f : F → ℝ) (h1 : f 1 = 1) (hm : f (-1) ≤ 
       ⨆ k : Fin (n + 1), f ((Fin.cons 1 α : Fin (n + 1) → F) k) := by
   classical
   have hb := (Set.finite_range fun k : Fin (n + 1) => f ((Fin.cons 1 α : Fin (n + 1) → F) k)).bddAbove
-  have hBase4 : 1 ≤ ⨆ k : Fin (n + 1), f ((Fin.cons 1 α : Fin (n + 1) → F) k) :=
+  have hSupGeOne : 1 ≤ ⨆ k : Fin (n + 1), f ((Fin.cons 1 α : Fin (n + 1) → F) k) :=
     le_ciSup_of_le hb 0 (by simp [h1])
   refine ciSup_le fun k => ?_
   refine Fin.cases ?_ (fun k' => ?_) k
-  · simpa [h1] using hBase4
+  · simpa [h1] using hSupGeOne
   · refine Fin.cases ?_ (fun j => ?_) k'
     · exact le_ciSup_of_le hb i.succ (by simp [approximationForms])
     · by_cases hj : j = i
       · subst hj
-        simpa [approximationForms] using hm.trans hBase4
-      · simpa [approximationForms, Pi.single_apply, hj] using h0.trans hBase4
+        simpa [approximationForms] using hm.trans hSupGeOne
+      · simpa [approximationForms, Pi.single_apply, hj] using h0.trans hSupGeOne
 
 theorem nonneg_hom_neg_one_le {G : Type*} [FunLike G F ℝ] [MonoidWithZeroHomClass G F ℝ]
     [NonnegHomClass G F ℝ] (g : G) : g (-1) ≤ 1 := by

@@ -1,0 +1,34 @@
+/- Reading edition
+Combines the fractional ideal existence hypothesis and height estimates with the
+factorization and stage results to establish the enlarged system reduction.
+-/
+
+import P.NumberFields.B.BalancedFactorizationReductionPart2
+import P.NumberFields.B.BalancedMultipleFromPrincipalIdealPart2
+import P.NumberFields.B.BalancedElementHouseAndNormBoundsPart2
+import P.NumberFields.B.BalancedAlgebraicIntegerFactorizationPart3
+import P.NumberFields.F.FactorizationParameterEstimatesPart2
+import P.NumberFields.N.NullSubmoduleMapInclusionPart2
+import P.NumberFields.W.WittWeightScalingUnderReindexingPart3
+import P.NumberFields.W.WittCoordinateEvaluationReindexingPart3
+import P.NumberFields.F.FrobeniusLiftVariableReindexingPart3
+import P.NumberFields.W.WittPolynomialEvaluationUnderRenamingPart3
+import P.NumberFields.W.WittRelationSpaceReindexingPart3
+import P.NumberFields.F.FactorRelationPowerTransferPart2
+import P.NumberFields.F.FactorExtensionWeightMonotonicityPart2
+import P.NumberFields.E.ExtendedTupleLogHouseBoundsPart2
+import P.NumberFields.E.ExtendedRelationRenamingBoundsPart2
+import P.NumberFields.P.ProductLogNormBoundsPart2
+import P.NumberFields.L.LatticeBoundsAndMultilinearInterpolation
+
+namespace ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension
+
+theorem reduction_of_ideal_and_height_bounds (hE : FractionalIdealApproximation) (hT : heightRecursionProperties) : balancedToNonzeroVanishingReduction :=
+  reduction_of_factorization_and_bounds (bounded_factorization_of_balancing (balanced_multiple_of_ideal_approx hE) balanced_element_bounds) (factorization_bounds_of_height_bounds hT) extended_point_height_bounds extended_relation_bounds
+    extended_stage_and_norm_bounds (descend_factor_extension_vanishing null_space_map_of_stage_bounds reindex_weight_bounds (reindex_relation_space_le reindex_weight_bounds ev_reindex_witt_coordinates) transfer_frobenius_power_mod_relation ev_reindex_witt_coordinates
+      reindex_frobenius_lift_X eval_witt_variables_rename)
+
+theorem reduction_of_ideal_estimate_variant (hE : fractionalIdealPlaceBounds) (hT : heightRecursionProperties) : balancedToNonzeroVanishingReduction :=
+  reduction_of_ideal_and_height_bounds hE hT
+
+end ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension

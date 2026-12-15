@@ -63,7 +63,7 @@ end WeightedSpecializationNonvanishing
 
 open WeightedSpecializationNonvanishing in
 theorem val_ne_zero_of_locally_realizable : WeightedSpecializationNonvanishing := by
-  intro F _ 𝒢 a X L f hR hf hfNeZero2 hWitness
+  intro F _ 𝒢 a X L f hR hf hRank hLinIndep
   obtain ⟨hA, P, hP0, hPs, hPe⟩ := hf
   obtain ⟨-, -, hX, hH⟩ := hR
   set p := optionEquivLeft ℤ (Fin 𝒢.s) P with hp
@@ -72,7 +72,7 @@ theorem val_ne_zero_of_locally_realizable : WeightedSpecializationNonvanishing :
   set n := p.natTrailingDegree
   obtain ⟨q, hq⟩ : Polynomial.X ^ n ∣ p :=
     Polynomial.X_pow_dvd_iff.mpr fun d hd => Polynomial.coeff_eq_zero_of_lt_natTrailingDegree hd
-  have hqPos2 : q.coeff 0 = p.coeff n := by
+  have hCoeffZero : q.coeff 0 = p.coeff n := by
     rw [hq, Polynomial.coeff_X_pow_mul']; simp
   set Q := (optionEquivLeft ℤ (Fin 𝒢.s)).symm q
   have hQ : ∀ {S : Type} [CommRing S] (y : S) (t : Fin 𝒢.s → S),
@@ -83,19 +83,19 @@ theorem val_ne_zero_of_locally_realizable : WeightedSpecializationNonvanishing :
     rw [aeval_eq_eval_option_equiv_left6] at hPe
     rw [hQ]
     rw [← hp, hq, Polynomial.eval₂_mul, Polynomial.eval₂_X_pow] at hPe
-    exact (mul_eq_zero.mp hPe).resolve_left (pow_ne_zero _ hfNeZero2)
+    exact (mul_eq_zero.mp hPe).resolve_left (pow_ne_zero _ hRank)
   have hmem : ∀ o : Option (Fin 𝒢.s), o.elim f 𝒢.T ∈ 𝒢.z.A := by
     intro o; cases o
     · exact hA
     · exact 𝒢.mem _
-  obtain ⟨-, hVal2⟩ := aeval_mem_and_val_aeval12 𝒢.z _ hmem Q
+  obtain ⟨-, hzSpec⟩ := aeval_mem_and_val_aeval12 𝒢.z _ hmem Q
   have hcomp : (𝒢.z.val ∘ fun o : Option (Fin 𝒢.s) => o.elim f 𝒢.T) =
       fun o => o.elim 0 (𝒢.z.val ∘ 𝒢.T) := by
     funext o; cases o
-    · exact hWitness
+    · exact hLinIndep
     · rfl
-  rw [hQf, val_zero2, hcomp, hQ, Polynomial.eval₂_at_zero, hqPos2] at hVal2
-  refine hH (p.coeff n) ?_ ?_ hVal2.symm
+  rw [hQf, val_zero2, hcomp, hQ, Polynomial.eval₂_at_zero, hCoeffZero] at hzSpec
+  refine hH (p.coeff n) ?_ ?_ hzSpec.symm
   · exact mt Polynomial.trailingCoeff_eq_zero.mp hp0
   · simpa using small_mono10 (by omega) le_rfl (size_mono10 (Nat.le_succ L)) (small_option_equiv_left_coeff hPs n)
 

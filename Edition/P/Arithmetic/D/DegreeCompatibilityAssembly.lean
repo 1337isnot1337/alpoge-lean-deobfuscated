@@ -40,7 +40,7 @@ theorem assemble_degree_transfer_laws (hV : wittCoordinateLaws) (hW : limitEstim
     (hPrePaired : FunctionTransferReduction)
     (hPairedStep : CenteredGramEstimateReduction)
     (hPenultimate : DegreeRenamingReduction)
-    (degree_nat_scaling_of_laws : DegreeNatScalingReduction) :
+    (hStep88 : DegreeNatScalingReduction) :
     DegreeTransferLaws := by
   have hVWCondition2 : GradedFamilyOfGeodesicProfile := hInitialStep5 hV hW
   have hVWProperty : GradedFamilyTransvection := hEarlyStep hV hW
@@ -74,13 +74,13 @@ theorem assemble_degree_transfer_laws (hV : wittCoordinateLaws) (hW : limitEstim
   have hVWCondition : FunctionTransfer := hPrePaired hV hW
   have hJointConsequence : JointEstimateCombination := hPairedStep hV hW hJointTransfer hGramConsequence
   have hVWProperty3 : DegreeRenamingInvariance := hPenultimate hV hW
-  have nat_smul_degree_le : DegreeNatScalingBound := degree_nat_scaling_of_laws hV hW
+  have hStructure : DegreeNatScalingBound := hStep88 hV hW
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
       ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> assumption
 
-theorem assemble_degree_conclusions (hV : wittCoordinateLaws) (hW : limitEstimateLaws) (hR : DegreeTransferLaws) (hGeodesicReduction : GeodesicGradingEstimateReduction)
-    (hAdditionalInput : WittMassEstimateReduction) :
+theorem assemble_degree_conclusions (hV : wittCoordinateLaws) (hW : limitEstimateLaws) (hR : DegreeTransferLaws) (hLeft25 : GeodesicGradingEstimateReduction)
+    (hRight24 : WittMassEstimateReduction) :
     DegreeTransferConsequences :=
-  ⟨hGeodesicReduction hV hW hR, hAdditionalInput hV hW hR⟩
+  ⟨hLeft25 hV hW hR, hRight24 hV hW hR⟩
 
 end ArithmeticCore.E.DegreeCompatible

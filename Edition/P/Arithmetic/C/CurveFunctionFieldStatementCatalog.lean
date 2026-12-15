@@ -332,21 +332,21 @@ structure FunctionFieldInputs : Prop where
   frameExt : residueFrameChange
   normFull : residueTheorem
   dualCount : residueLogDeriv
-  dual_assembly_input : ResidueCriterionForApproximation
+  diffAux : ResidueCriterionForApproximation
   diffFull : weakApproximation
   weightEnergy : strongApproximation
   regularExt : fundamentalIdentity
   regular6 : orderPullbackRamification
-  sum_ramification_le_canonical : RiemannHurwitzFormula2
+  regularBasis : RiemannHurwitzFormula2
   regularMatrix : normOrderSum
   regularCover : charpolyReduction
   inertiaReg : galoisTransitive
   inertia : InertiaCardAndCharacterInjectivity
   matrixBase : integralClosureIff
-  matrixPair : BasePointFreePencilTrick
+  weightData3 : BasePointFreePencilTrick
   weightAux : pluricanonicalGenerates
   auxD : existsBaseExtension
-  tensor_isDomain_of_curve : TensorSquareIsDomain
+  localChart3 : TensorSquareIsDomain
   localLift2 : genusBaseInvariant
   localBase : placesBaseExtension
   frameLocal : rrDimBaseInvariant

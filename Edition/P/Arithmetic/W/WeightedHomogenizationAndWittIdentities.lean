@@ -136,10 +136,10 @@ theorem rename_pderiv_one_eq_hom_derivative (a N : ℕ) (G : K[X][X]) :
     induction c using Polynomial.induction_on' with
     | add c d hc hd => rw [map_add (monomial n) c d, weighted_homogenize_add, map_add, map_add, hc, hd, derivative_add, hom_add_of_disjoint]
     | monomial j k =>
-      have hAuxBound6 : (monomial j k : K[X]) * (n : K[X]) = monomial j (k * n) := by
+      have hMonomialMul : (monomial j k : K[X]) * (n : K[X]) = monomial j (k * n) := by
         rw [← C_mul_X_pow_eq_monomial, ← C_mul_X_pow_eq_monomial, C_mul, ← map_natCast (C : K →+* K[X]) n]
         ring
-      rw [weighted_homogenize_monomial, derivative_monomial, hAuxBound6]
+      rw [weighted_homogenize_monomial, derivative_monomial, hMonomialMul]
       rcases n with _ | n
       · simp [hom_eq_zero]
       · rw [Nat.add_sub_cancel, hom_monomial]
@@ -242,12 +242,12 @@ theorem rename_eq_hom_dehomogenize {a N e : ℕ} {n : ℤ} {C0 : MvPolynomial (F
   have hX := fraction_ring_var_ne_zero (K := K) (2, 0)
   rw [map_hom_eq_scaled_eval _ hw he hX, eval_dehomogenize_at_one, map_rename_zero_eq_eval]
   set W := algebraMap (hInitialBound3 K) (WittPairFunctionField K) (MvPolynomial.X (2, 0))
-  have hPoint4 : (fun j : Fin 3 => algebraMap (hInitialBound3 K) (WittPairFunctionField K) (MvPolynomial.X (j, 0))) = fun j =>
+  have hXFun : (fun j : Fin 3 => algebraMap (hInitialBound3 K) (WittPairFunctionField K) (MvPolynomial.X (j, 0))) = fun j =>
       W ^ homogenizationWeights a N j * ![algebraMap (hInitialBound3 K) (WittPairFunctionField K) (MvPolynomial.X (0, 0)) / W ^ (2 * N),
         algebraMap (hInitialBound3 K) (WittPairFunctionField K) (MvPolynomial.X (1, 0)) / W ^ (2 * N * a), 1] j := by
     funext j
     fin_cases j <;> simp [homogenizationWeights, W] <;> field_simp
-  rw [hPoint4, eval_weighted_homogeneous_scale2 _ hC]
+  rw [hXFun, eval_weighted_homogeneous_scale2 _ hC]
 
 theorem hom_mul {a N e e' : ℕ} {n n' : ℤ} {u v : K[X][X]} (hu : LaurentPoly a n u) (hWitness : LaurentPoly a n' v)
     (he : 2 * (N : ℤ) * n ≤ e) (hOneLeE4 : 2 * (N : ℤ) * n' ≤ e') :
@@ -275,10 +275,10 @@ theorem weighted_derivative_sum_eq_lead_terms {p : ℕ} [Fact p.Prime] [CharP K 
       MvPolynomial.X (2, 0) ^ p * renameToZerothCoordinates K C0 + renameToZerothCoordinates K (MvPolynomial.pderiv 1 W) ^ p * lead p (2 * N * a) 1 +
         renameToZerothCoordinates K (MvPolynomial.pderiv 0 W) ^ p * lead p (2 * N) 0 := by
   have hNatCastFrob : ∀ n : ℕ, ((n : hInitialBound3 K)) ^ p = n := fun n => by rw [← frobenius_def, map_natCast]
-  have hENonneg := hW.sum_weight_X_mul_pderiv
+  have hEuler := hW.sum_weight_X_mul_pderiv
   simp only [Fin.sum_univ_three, homogenizationWeights, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-    Matrix.cons_val_two, Matrix.tail_cons, one_smul, nsmul_eq_mul] at hENonneg
-  have hE := congrArg (renameToZerothCoordinates K) hENonneg
+    Matrix.cons_val_two, Matrix.tail_cons, one_smul, nsmul_eq_mul] at hEuler
+  have hE := congrArg (renameToZerothCoordinates K) hEuler
   simp only [map_add, map_mul, map_natCast, D.renameToZerothCoordinates, MvPolynomial.rename_X] at hE
   have hP := congrArg (· ^ p) hE
   simp only [add_pow_char, mul_pow, hNatCastFrob] at hP

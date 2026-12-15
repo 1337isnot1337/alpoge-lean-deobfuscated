@@ -126,10 +126,10 @@ theorem exists_specialisation_of_roots {Ω C τ' ι : Type} [Field Ω] [Field C]
   let χ : MvPolynomial ι (MvPolynomial τ' C) →ₐ[MvPolynomial τ' C] Ω := aeval w
   let f : MvPolynomial τ' C := ∏ l, (P l).leadingCoeff
   let φ : MvPolynomial τ' C →+* C := eval c
-  have hPhiFNe : φ f ≠ 0 := by
+  have hPhiNe : φ f ≠ 0 := by
     simp only [φ, f, map_prod]
     exact Finset.prod_ne_zero_iff.2 fun l _ => hc l
-  have hf : f ≠ 0 := fun h => hPhiFNe (by rw [h, map_zero])
+  have hf : f ≠ 0 := fun h => hPhiNe (by rw [h, map_zero])
   have hint : ∀ l, IsIntegral (MvPolynomial τ' C) (f • w l) := by
     intro l
     have h1 : IsIntegral (MvPolynomial τ' C) ((P l).leadingCoeff • w l) :=
@@ -156,7 +156,7 @@ theorem exists_specialisation_of_roots {Ω C τ' ι : Type} [Field Ω] [Field C]
       refine ⟨n + 1, ?_⟩
       rw [map_mul, pow_succ, ← smul_mul_smul_comm]
       exact hn.mul (by simpa [χ] using hint i)
-  obtain ⟨ψ, hψ, -⟩ := ValuationControlledExtension.extend2 (fun a b h => ht h) χ.range.val f hf hχ φ hPhiFNe
+  obtain ⟨ψ, hψ, -⟩ := ValuationControlledExtension.extend2 (fun a b h => ht h) χ.range.val f hf hχ φ hPhiNe
   let ρ := χ.rangeRestrict
   refine ⟨fun l => ψ (ρ (X l)), fun q hq => ?_⟩
   let Θ : MvPolynomial (τ' ⊕ ι) C →+* MvPolynomial ι (MvPolynomial τ' C) :=
@@ -201,11 +201,11 @@ theorem exists_specialisation_of_roots {Ω C τ' ι : Type} [Field Ω] [Field C]
 end BoundedSpecialisation
 
 theorem bounded_specialisation_holds : BoundedSpecialisation := by
-  intro G G' hIndexJ g Ω C τ τ' ι _ _ _ _ _ _ _ _ u t w hcard hind hRangeAux hsize
+  intro G G' hGLe g Ω C τ τ' ι _ _ _ _ _ _ _ _ u t w hcard hind hRangeAux hsize
   classical
-  have hL : Lift G G' := IteratedLift.lift (i := 0) hIndexJ
-  have hPowLe : ∀ b x, x ≤ (b + 2) ^ (b + 2) → x ≤ G' b := fun b x hx =>
-    hL.le (i := 1) (hx.trans (hIndexJ.1.2 b)) (by norm_num)
+  have hL : Lift G G' := IteratedLift.lift (i := 0) hGLe
+  have hLeG : ∀ b x, x ≤ (b + 2) ^ (b + 2) → x ≤ G' b := fun b x hx =>
+    hL.le (i := 1) (hx.trans (hGLe.1.2 b)) (by norm_num)
   obtain ⟨hAC, ht⟩ := BoundedSpecialisation.isAlgClosed_and_aeval_injective u t hind hRangeAux
   haveI := hAC
   haveI : CharZero C := (algebraMap C Ω).charZero
@@ -215,23 +215,23 @@ theorem bounded_specialisation_holds : BoundedSpecialisation := by
       aeval (fun o => o.elim (w l) (Sum.elim (fun i => algebraMap C Ω (u i)) t)) H = 0 := hsize
   choose H hHNe5 hHBound9 hEigen using hsize'
   let L : ι → MvPolynomial (τ ⊕ τ') ℤ := fun l => (optionEquivLeft ℤ _ (H l)).leadingCoeff
-  have hLBound : ∀ l, L l ≠ 0 := fun l h => hHNe5 l ((optionEquivLeft ℤ _).injective
+  have hLNe : ∀ l, L l ≠ 0 := fun l h => hHNe5 l ((optionEquivLeft ℤ _).injective
     ((Polynomial.leadingCoeff_eq_zero.1 h).trans (map_zero _).symm))
-  have hLUpper : ∀ l, Bounded2 g (L l) := fun l => (BoundedSpecialisation.univariateCoefficientBound_optionEquivLeft (hHBound9 l)).2 _
-  have hMBound : ∀ l, ∃ β, (sumAlgEquiv ℤ τ τ' (L l)).coeff β ≠ 0 := fun l =>
-    MvPolynomial.ne_zero_iff.1 (by rw [Ne, map_eq_zero_iff _ (sumAlgEquiv ℤ τ τ').injective]; exact hLBound l)
-  choose β hβ using hMBound
+  have hLProp : ∀ l, Bounded2 g (L l) := fun l => (BoundedSpecialisation.univariateCoefficientBound_optionEquivLeft (hHBound9 l)).2 _
+  have hCoeffExists : ∀ l, ∃ β, (sumAlgEquiv ℤ τ τ' (L l)).coeff β ≠ 0 := fun l =>
+    MvPolynomial.ne_zero_iff.1 (by rw [Ne, map_eq_zero_iff _ (sumAlgEquiv ℤ τ τ').injective]; exact hLNe l)
+  choose β hβ using hCoeffExists
   let A : ι → MvPolynomial τ' ℤ := fun l => (sumAlgEquiv ℤ τ τ' (L l)).coeff (β l)
   refine ⟨∏ l, A l, Finset.prod_ne_zero_iff.2 fun l _ => hβ l, ?_, ?_⟩
   · have hb := BoundedSpecialisation.bounded_finset_prod Finset.univ A fun l _ =>
-      BoundedSpecialisation.bounded_coeff_sum_alg_equiv6 (hLUpper l) (β l)
-    refine hb.1.trans (hPowLe g _ ?_)
+      BoundedSpecialisation.bounded_coeff_sum_alg_equiv6 (hLProp l) (β l)
+    refine hb.1.trans (hLeG g _ ?_)
     rw [Finset.card_univ]
     have h1 : Fintype.card ι ≤ g := by omega
     calc Fintype.card ι * g ≤ g * g := Nat.mul_le_mul_right _ h1
       _ ≤ (g + 2) ^ 2 := by nlinarith
       _ ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
-  intro g' c hgg' hDivThree hac
+  intro g' c hgg' hcBound hac
   have hA : ∀ l, eval (fun i => (c i : ℤ)) (A l) ≠ 0 := by
     intro l
     rw [map_prod] at hac
@@ -248,12 +248,12 @@ theorem bounded_specialisation_holds : BoundedSpecialisation := by
   let κ : MvPolynomial (τ ⊕ τ') ℤ →+* MvPolynomial τ' C :=
     ((aeval (Sum.elim (fun i => MvPolynomial.C (u i)) X) : MvPolynomial (τ ⊕ τ') ℤ →ₐ[ℤ] MvPolynomial τ' C) :
       MvPolynomial (τ ⊕ τ') ℤ →+* MvPolynomial τ' C)
-  have hRelation23 : ((aeval t : MvPolynomial τ' C →ₐ[C] Ω) : MvPolynomial τ' C →+* Ω).comp κ =
+  have hComp : ((aeval t : MvPolynomial τ' C →ₐ[C] Ω) : MvPolynomial τ' C →+* Ω).comp κ =
       ((aeval (Sum.elim (fun i => algebraMap C Ω (u i)) t) : MvPolynomial (τ ⊕ τ') ℤ →ₐ[ℤ] Ω) :
         MvPolynomial (τ ⊕ τ') ℤ →+* Ω) := by
     refine MvPolynomial.ringHom_ext (fun a => by simp) fun i => ?_
     cases i <;> simp [κ]
-  have hKappaCont : ∀ p, eval (fun i => (c i : C)) (κ p) = aeval (Sum.elim u fun i => (c i : C)) p := by
+  have hEvalKappa : ∀ p, eval (fun i => (c i : C)) (κ p) = aeval (Sum.elim u fun i => (c i : C)) p := by
     intro p
     induction p using MvPolynomial.induction_on with
     | C a => simp [κ]
@@ -266,18 +266,18 @@ theorem bounded_specialisation_holds : BoundedSpecialisation := by
   let P : ι → Polynomial (MvPolynomial τ' C) := fun l => (optionEquivLeft ℤ _ (H l)).map κ
   have hP : ∀ l, (P l).eval₂ ((aeval t : MvPolynomial τ' C →ₐ[C] Ω) : MvPolynomial τ' C →+* Ω) (w l) = 0 := by
     intro l
-    rw [Polynomial.eval₂_map, hRelation23, BoundedSpecialisation.eval2_optionEquivLeft_aeval]
+    rw [Polynomial.eval₂_map, hComp, BoundedSpecialisation.eval2_optionEquivLeft_aeval]
     exact hEigen l
-  have hLAux6 : ∀ l, eval (fun i => (c i : C)) (κ (L l)) ≠ 0 := fun l => by rw [hKappaCont]; exact hLc l
+  have hEvalNe : ∀ l, eval (fun i => (c i : C)) (κ (L l)) ≠ 0 := fun l => by rw [hEvalKappa]; exact hLc l
   have hlead : ∀ l, eval (fun i => (c i : C)) (P l).leadingCoeff ≠ 0 := by
     intro l
-    rw [Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero κ fun h => hLAux6 l (by
+    rw [Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero κ fun h => hEvalNe l (by
       show eval _ (κ (optionEquivLeft ℤ _ (H l)).leadingCoeff) = 0
       rw [h, map_zero])]
-    exact hLAux6 l
+    exact hEvalNe l
   obtain ⟨w', hw'⟩ := BoundedSpecialisation.exists_specialisation_of_roots t w ht P hP (fun i => (c i : C)) hlead
   refine ⟨w', fun l => ?_, hw'⟩
-  have hRoot5 : aeval (fun o => o.elim (w' l) (Sum.elim u fun i => (c i : C))) (H l) = 0 := by
+  have hAevalZero : aeval (fun o => o.elim (w' l) (Sum.elim u fun i => (c i : C))) (H l) = 0 := by
     let q : MvPolynomial (τ' ⊕ ι) C := aeval (fun o : Option (τ ⊕ τ') =>
       o.elim (X (Sum.inr l)) (Sum.elim (fun i => MvPolynomial.C (u i)) fun j => X (Sum.inl j))) (H l)
     have h1 : aeval (Sum.elim t w) q = 0 := by
@@ -290,7 +290,7 @@ theorem bounded_specialisation_holds : BoundedSpecialisation := by
     convert h2 using 3
     funext o
     rcases o with _ | _ | _ <;> simp
-  have hRealization : ∀ x : C, aeval (fun o : Option τ => o.elim x u) (aeval (fun o : Option (τ ⊕ τ') =>
+  have hAevalComp : ∀ x : C, aeval (fun o : Option τ => o.elim x u) (aeval (fun o : Option (τ ⊕ τ') =>
       o.elim (X none) (Sum.elim (fun i => X (some i)) fun j => MvPolynomial.C (c j : ℤ))) (H l)) =
       aeval (fun o => o.elim x (Sum.elim u fun i => (c i : C))) (H l) := by
     intro x
@@ -301,19 +301,19 @@ theorem bounded_specialisation_holds : BoundedSpecialisation := by
   refine ⟨aeval (fun o : Option (τ ⊕ τ') =>
       o.elim (X none) (Sum.elim (fun i => X (some i)) fun j => MvPolynomial.C (c j : ℤ))) (H l), ?_, ?_, ?_⟩
   · intro h0
-    let hasSizeBound : Polynomial C := (optionEquivLeft ℤ _ (H l)).map
+    let polyC : Polynomial C := (optionEquivLeft ℤ _ (H l)).map
       ((aeval (Sum.elim u fun i => (c i : C)) : MvPolynomial (τ ⊕ τ') ℤ →ₐ[ℤ] C) : MvPolynomial (τ ⊕ τ') ℤ →+* C)
-    have hTrans : hasSizeBound ≠ 0 := by
+    have hNe : polyC ≠ 0 := by
       intro h
       apply hLc l
       have := congrArg (fun p : Polynomial C => p.coeff (optionEquivLeft ℤ _ (H l)).natDegree) h
-      simpa [hasSizeBound, Polynomial.coeff_map, L, Polynomial.leadingCoeff] using this
-    apply hTrans
+      simpa [polyC, Polynomial.coeff_map, L, Polynomial.leadingCoeff] using this
+    apply hNe
     apply Polynomial.funext
     intro x
-    rw [Polynomial.eval_zero, Polynomial.eval_map, BoundedSpecialisation.eval2_optionEquivLeft_aeval, ← hRealization, h0, map_zero]
+    rw [Polynomial.eval_zero, Polynomial.eval_map, BoundedSpecialisation.eval2_optionEquivLeft_aeval, ← hAevalComp, h0, map_zero]
   · refine BoundedSpecialisation.bounded_mono91 ?_ (BoundedSpecialisation.bounded_aeval (g' := g' + 1) (hHBound9 l) _ ?_)
-    · refine hPowLe g' _ ?_
+    · refine hLeG g' _ ?_
       calc g + g * (g' + 1) ≤ g' + g' * (g' + 1) := by nlinarith
         _ ≤ (g' + 2) ^ 2 := by nlinarith
         _ ≤ (g' + 2) ^ (g' + 2) := Nat.pow_le_pow_right (by omega) (by omega)
@@ -322,10 +322,10 @@ theorem bounded_specialisation_holds : BoundedSpecialisation := by
       · exact BoundedSpecialisation.bounded_mono91 (by omega) (BoundedSpecialisation.bounded_X _)
       · refine BoundedSpecialisation.bounded_C _ ?_
         have := Nat.lt_two_pow_self (n := g' + 1)
-        have := hDivThree j
+        have := hcBound j
         simp only [Int.natAbs_natCast]
         omega
-  · rw [hRealization]
-    exact hRoot5
+  · rw [hAevalComp]
+    exact hAevalZero
 
 end ArithmeticResults.LogCotangent2

@@ -26,11 +26,11 @@ private lemma exists_integer_approx_infinite_places (hI : fractionalIdealApproxi
     (g : InfinitePlace F → ℝ) :
     ∃ u : 𝓞 F, ∀ w : InfinitePlace F,
       w (u : F) ≤ |g w| + idealApproximationConstant F ∧ |g w| - idealApproximationConstant F ≤ w (u : F) := by
-  obtain ⟨u, hu, hApprox2⟩ := hI F 1 (fun _ => 1) one_ne_zero (fun _ => one_pos) (by simp)
+  obtain ⟨u, hu, hUSpec⟩ := hI F 1 (fun _ => 1) one_ne_zero (fun _ => one_pos) (by simp)
       (diagonalMixedPoint g)
   obtain ⟨a, rfl⟩ := (FractionalIdeal.mem_one_iff _).mp hu
   refine ⟨a, fun w => ?_⟩
-  have h := hApprox2 w
+  have h := hUSpec w
   rw [mul_one] at h
   have hE : mixedEmbedding.normAtPlace w (mixedEmbedding F (algebraMap (𝓞 F) F a)) = w (a : F) :=
     mixedEmbedding.normAtPlace_apply w _

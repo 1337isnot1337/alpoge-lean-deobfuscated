@@ -88,14 +88,14 @@ private lemma exists_nbhd_degenerate_shift_null {N n : ℕ} (C : Cone N n) (hC :
     (y₀ : ComplexVec N) (hy₀ : y₀ ∈ C.periodPoints2) : ∃ S ∈ 𝓝[C.periodPoints2] y₀, volume {p : Fin N × Fin N × Bool → ℝ |
       ∃ y ∈ C.periodPoints2 ∩ S, f y + shift p y = 0 ∧ ∀ V, C.IsTangent2 y V → fderiv ℝ (f + shift p) y V = 0} = 0 := by
   obtain ⟨-, -, hloc⟩ := hC N n C
-  obtain ⟨-, ⟨V₀, hVAux3⟩, -, growthLabelVertex, hcov⟩ := hloc y₀ hy₀
-  obtain ⟨χ, hChiAnalytic, hChiNeZero, hChiEq2⟩ := growthLabelVertex V₀ hVAux3
-  have hChiValue : χ 0 = y₀ := by simpa [chartFrame2] using congrFun hChiNeZero 0
+  obtain ⟨-, ⟨V₀, hVAux⟩, -, hGrowth, hcov⟩ := hloc y₀ hy₀
+  obtain ⟨χ, hChiAnalytic, hChiNeZero, hChiEq⟩ := hGrowth V₀ hVAux
+  have hChiZero : χ 0 = y₀ := by simpa [chartFrame2] using congrFun hChiNeZero 0
   set U := interior {t | AnalyticAt ℂ χ t ∧ C.IsFrame2 (χ t) (chartFrame2 χ t)}
-  have hU3 : U ∈ 𝓝 0 := interior_mem_nhds.2 (hChiAnalytic.eventually_analyticAt.and hChiEq2)
+  have hUNhds : U ∈ 𝓝 0 := interior_mem_nhds.2 (hChiAnalytic.eventually_analyticAt.and hChiEq)
   have hUt : ∀ t ∈ U, AnalyticAt ℂ χ t ∧ C.IsFrame2 (χ t) (chartFrame2 χ t) := fun t ht =>
     (interior_subset ht : t ∈ {t | AnalyticAt ℂ χ t ∧ C.IsFrame2 (χ t) (chartFrame2 χ t)})
-  refine ⟨{z | ∃ t ∈ U, ∃ c : ℂ, z = c • χ t}, hcov χ 0 hChiAnalytic hChiValue hChiEq2 U hU3, ?_⟩
+  refine ⟨{z | ∃ t ∈ U, ∃ c : ℂ, z = c • χ t}, hcov χ 0 hChiAnalytic hChiZero hChiEq U hUNhds, ?_⟩
   have hSmooth28 : ∀ t ∈ U, ∀ ψ : ComplexVec N → ℝ, isScaleInvariantSmooth ψ → ContDiffAt ℝ ∞ (ψ ∘ χ) t :=
     fun t ht ψ hψ => contDiffAt_invariant_comp_analytic hψ (hUt t ht).1 (hUt t ht).2.1.1
   let a : ComplexVec n → ℝ × (ComplexVec n →L[ℝ] ℝ) := fun t => (f (χ t), fderiv ℝ (f ∘ χ) t)
@@ -103,7 +103,7 @@ private lemma exists_nbhd_degenerate_shift_null {N n : ℕ} (C : Cone N n) (hC :
     fun i t => (projectiveCoordinate3 i (χ t), fderiv ℝ (projectiveCoordinate3 i ∘ χ) t)
   let L : ComplexVec n → (Fin N × Fin N × Bool → ℝ) →L[ℝ] ℝ × (ComplexVec n →L[ℝ] ℝ) :=
     fun t => ∑ i, (ContinuousLinearMap.proj i).smulRight (v i t)
-  have hLApply : ∀ t ∈ U, ∀ p, L t p = (shift p (χ t), fderiv ℝ (shift p ∘ χ) t) := by
+  have hLEq : ∀ t ∈ U, ∀ p, L t p = (shift p (χ t), fderiv ℝ (shift p ∘ χ) t) := by
     intro t ht p
     have hd : HasFDerivAt (shift p ∘ χ) (∑ i, p i • fderiv ℝ (projectiveCoordinate3 i ∘ χ) t) t :=
       HasFDerivAt.fun_sum fun i _ =>
@@ -112,11 +112,11 @@ private lemma exists_nbhd_degenerate_shift_null {N n : ℕ} (C : Cone N n) (hC :
     simp [L, v, shift, Prod.ext_iff, Prod.fst_sum, Prod.snd_sum]
   have ha : ∀ t ∈ U, ContDiffAt ℝ 1 a t := fun t ht =>
     ((hSmooth28 t ht f hf).of_le (by simp)).prodMk ((hSmooth28 t ht f hf).fderiv_right (by simp))
-  have hWitness : ∀ i, ∀ t ∈ U, ContDiffAt ℝ 1 (v i) t := fun i t ht =>
+  have hContDiff : ∀ i, ∀ t ∈ U, ContDiffAt ℝ 1 (v i) t := fun i t ht =>
     ((hSmooth28 t ht _ (projective_coordinate_scale_smooth i)).of_le (by simp)).prodMk
       ((hSmooth28 t ht _ (projective_coordinate_scale_smooth i)).fderiv_right (by simp))
   have hLc : ∀ t ∈ U, ContDiffAt ℝ 1 L t := fun t ht =>
-    ContDiffAt.sum fun i _ => contDiffAt_const.smulRight (hWitness i t ht)
+    ContDiffAt.sum fun i _ => contDiffAt_const.smulRight (hContDiff i t ht)
   have hsurj : ∀ t ∈ U, Function.Surjective (L t) := by
     intro t ht ⟨r, l⟩
     have hF := (hUt t ht).2
@@ -124,29 +124,29 @@ private lemma exists_nbhd_degenerate_shift_null {N n : ℕ} (C : Cone N n) (hC :
     obtain ⟨u, hu⟩ := exists_dot_eq_of_linearIndependent (chartFrame2 χ t) hF.2.2
       (Fin.cons 0 fun j => (l (restrictToVar j) : ℂ) - I * l (I • restrictToVar j))
     have hw : star (star u) ⬝ᵥ χ t = 0 := by simpa [chartFrame2] using hu 0
-    obtain ⟨q, hqPos2, hqBound⟩ := exists_coordinate_sum_with_fderiv (χ t) (star u) hx hw
+    obtain ⟨q, hQMem, hQEval⟩ := exists_coordinate_sum_with_fderiv (χ t) (star u) hx hw
     let q₁ : Fin N × Fin N × Bool → ℝ := fun i => if i.1 = i.2.1 ∧ i.2.2 = false then 1 else 0
     have hq₁ : ∀ y, y ≠ 0 → shift q₁ y = 1 := fun y hy => by
       rw [← sum_diagonal_coordinates_eq_one y hy]
       simp [shift, q₁, Fintype.sum_prod_type]
     have hL₁ : L t q₁ = (1, 0) := by
-      rw [hLApply t ht]
-      have hRealization : shift q₁ ∘ χ =ᶠ[𝓝 t] fun _ => (1 : ℝ) := by
+      rw [hLEq t ht]
+      have hShiftConst : shift q₁ ∘ χ =ᶠ[𝓝 t] fun _ => (1 : ℝ) := by
         filter_upwards [(hUt t ht).1.continuousAt.eventually_ne hx] with s hs
         exact hq₁ _ hs
-      rw [hRealization.fderiv_eq, hq₁ _ hx]
+      rw [hShiftConst.fderiv_eq, hq₁ _ hx]
       simp
     have hL₂ : L t q = (0, l) := by
-      rw [hLApply t ht]
-      refine Prod.ext (by simpa [shift] using hqPos2) ?_
+      rw [hLEq t ht]
+      refine Prod.ext (by simpa [shift] using hQMem) ?_
       ext e
-      have hqAux : DifferentiableAt ℝ (shift q) (χ t) :=
+      have hShiftDiff : DifferentiableAt ℝ (shift q) (χ t) :=
         ((shift_isScaleInvariantSmooth q).1.contDiffAt (isOpen_compl_singleton.mem_nhds hx)).differentiableAt (by simp)
       have hFDeriv4 : HasFDerivAt χ ((fderiv ℂ χ t).restrictScalars ℝ) t :=
         (hUt t ht).1.differentiableAt.hasFDerivAt.restrictScalars ℝ
-      rw [(hqAux.hasFDerivAt.comp t hFDeriv4).fderiv]
+      rw [(hShiftDiff.hasFDerivAt.comp t hFDeriv4).fderiv]
       change fderiv ℝ (fun y => ∑ i, q i * projectiveCoordinate3 i y) (χ t) (fderiv ℂ χ t e) = l e
-      rw [hqBound, star_star]
+      rw [hQEval, star_star]
       have he : e = ∑ k, e k • restrictToVar k := by
         ext m
         simp [restrictToVar, Finset.sum_apply, Pi.single_apply]
@@ -181,23 +181,23 @@ private lemma exists_nbhd_degenerate_shift_null {N n : ℕ} (C : Cone N n) (hC :
     exact hy.1 (zero_smul ℂ _)
   have hh := regular_potential_add hf (shift_isScaleInvariantSmooth p)
   refine ⟨t, ht, ?_⟩
-  have hDf2 := ((hSmooth28 t ht f hf).differentiableAt (by simp))
-  have third_joint_of_generation_and_bounds := ((hSmooth28 t ht _ (shift_isScaleInvariantSmooth p)).differentiableAt (by simp))
+  have hFDiff := ((hSmooth28 t ht f hf).differentiableAt (by simp))
+  have hPDiff := ((hSmooth28 t ht _ (shift_isScaleInvariantSmooth p)).differentiableAt (by simp))
   have hcomp : (f + shift p) ∘ χ = f ∘ χ + shift p ∘ χ := rfl
-  have hDerivAux : DifferentiableAt ℝ (f + shift p) (χ t) :=
+  have hDiffAt : DifferentiableAt ℝ (f + shift p) (χ t) :=
     (hh.1.contDiffAt (isOpen_compl_singleton.mem_nhds hx)).differentiableAt (by simp)
   have hFDeriv4 : HasFDerivAt χ ((fderiv ℂ χ t).restrictScalars ℝ) t :=
     (hUt t ht).1.differentiableAt.hasFDerivAt.restrictScalars ℝ
-  rw [hLApply t ht p]
+  rw [hLEq t ht p]
   refine Prod.ext ?_ ?_
   · have := h0
     rw [hf.2 c _ hc, (shift_isScaleInvariantSmooth p).2 c _ hc] at this
     simpa [a] using this
   · ext e
     have h1 : fderiv ℝ (f ∘ χ) t + fderiv ℝ (shift p ∘ χ) t = fderiv ℝ ((f + shift p) ∘ χ) t := by
-      rw [hcomp, fderiv_add hDf2 third_joint_of_generation_and_bounds]
+      rw [hcomp, fderiv_add hFDiff hPDiff]
     have h2 : fderiv ℝ ((f + shift p) ∘ χ) t e = fderiv ℝ (f + shift p) (χ t) (fderiv ℂ χ t e) := by
-      rw [(hDerivAux.hasFDerivAt.comp t hFDeriv4).fderiv]
+      rw [(hDiffAt.hasFDerivAt.comp t hFDeriv4).fderiv]
       rfl
     have hW := tangent_chart_derivative C hF e
     have hW' := ((hloc (χ t) hF.1).1 c hc).2 _ hW
@@ -213,22 +213,22 @@ theorem generic_invariant_perturbation_step : InitialIdempotenceConditionStep :=
   set ρ := η / (Fintype.card (Fin N × Fin N × Bool) + ∑ i, |K i| + 1) with hRhoDef
   have hden : 0 < (Fintype.card (Fin N × Fin N × Bool) : ℝ) + ∑ i, |K i| + 1 := by positivity
   have hρ : 0 < ρ := div_pos hη hden
-  have hRhoEq3 : ((Fintype.card (Fin N × Fin N × Bool) : ℝ) + ∑ i, |K i| + 1) * ρ = η := by
+  have hRhoEq : ((Fintype.card (Fin N × Fin N × Bool) : ℝ) + ∑ i, |K i| + 1) * ρ = η := by
     rw [hRhoDef]
     field_simp
-  set errorSubspace := {p : Fin N × Fin N × Bool → ℝ | ∃ y ∈ C.periodPoints2, f y + shift p y = 0 ∧
+  set badShifts := {p : Fin N × Fin N × Bool → ℝ | ∃ y ∈ C.periodPoints2, f y + shift p y = 0 ∧
     ∀ V, C.IsTangent2 y V → fderiv ℝ (f + shift p) y V = 0}
-  have hCountable : volume errorSubspace = 0 := by
+  have hVolZero : volume badShifts = 0 := by
     choose! S hS hSn using fun y (hy : y ∈ C.periodPoints2) => exists_nbhd_degenerate_shift_null C hC f hf y hy
-    obtain ⟨T, hTs, hCountBound, hcov⟩ := TopologicalSpace.countable_cover_nhdsWithin hS
-    refine measure_mono_null ?_ ((measure_biUnion_null_iff hCountBound).2 fun y₀ hy₀ => hSn y₀ (hTs hy₀))
+    obtain ⟨T, hTs, hTCountable, hcov⟩ := TopologicalSpace.countable_cover_nhdsWithin hS
+    refine measure_mono_null ?_ ((measure_biUnion_null_iff hTCountable).2 fun y₀ hy₀ => hSn y₀ (hTs hy₀))
     rintro p ⟨y, hy, h0, hT⟩
     obtain ⟨y₀, hy0Mem, hyS⟩ := mem_iUnion₂.1 (hcov hy)
     exact mem_iUnion₂.2 ⟨y₀, hy0Mem, y, ⟨hy, hyS⟩, h0, hT⟩
-  obtain ⟨p, hp, hMonic⟩ : ∃ p ∈ ball (0 : Fin N × Fin N × Bool → ℝ) ρ, p ∉ errorSubspace := by
+  obtain ⟨p, hp, hpNotMem⟩ : ∃ p ∈ ball (0 : Fin N × Fin N × Bool → ℝ) ρ, p ∉ badShifts := by
     by_contra hcon
     push Not at hcon
-    exact (measure_ball_pos volume _ hρ).ne' (measure_mono_null hcon hCountable)
+    exact (measure_ball_pos volume _ hρ).ne' (measure_mono_null hcon hVolZero)
   have hpi : ∀ i, |p i| ≤ ρ := fun i => by
     have h1 := norm_le_pi_norm p i
     rw [mem_ball, dist_zero_right] at hp
@@ -241,9 +241,9 @@ theorem generic_invariant_perturbation_step : InitialIdempotenceConditionStep :=
           exact (mul_le_mul (hpi i) (abs_projective_coordinate_le_one i y) (abs_nonneg _) hρ.le).trans_eq (mul_one ρ)
       _ = Fintype.card (Fin N × Fin N × Bool) * ρ := by simp
       _ ≤ η := by
-          rw [← hRhoEq3]
+          rw [← hRhoEq]
           nlinarith [Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) => abs_nonneg (K i)]
-  · have hFormNonneg : 0 ≤ projectiveMetricSq y V := ((hG N 0).2 y hy).2 V |>.2.1
+  · have hWeightNonneg : 0 ≤ projectiveMetricSq y V := ((hG N 0).2 y hy).2 V |>.2.1
     have hSmooth28 : ∀ i, ContDiffAt ℝ 2 (projectiveCoordinate3 i) y := fun i =>
       ((projective_coordinate_scale_smooth i).1.contDiffAt (isOpen_compl_singleton.mem_nhds hy)).of_le (by simp)
     change |leviForm2 (fun z => ∑ i, p i * projectiveCoordinate3 i z) y V| ≤ η * projectiveMetricSq y V
@@ -253,16 +253,16 @@ theorem generic_invariant_perturbation_step : InitialIdempotenceConditionStep :=
       _ ≤ ∑ i, ρ * (|K i| * projectiveMetricSq y V) := Finset.sum_le_sum fun i _ => by
           rw [abs_mul]
           refine mul_le_mul (hpi i) (((hK i y hy V).trans ?_)) (abs_nonneg _) hρ.le
-          exact mul_le_mul_of_nonneg_right (le_abs_self _) hFormNonneg
+          exact mul_le_mul_of_nonneg_right (le_abs_self _) hWeightNonneg
       _ = (∑ i, |K i|) * ρ * projectiveMetricSq y V := by
           rw [Finset.sum_mul, Finset.sum_mul]
           exact Finset.sum_congr rfl fun i _ => by ring
       _ ≤ η * projectiveMetricSq y V := by
-          refine mul_le_mul_of_nonneg_right ?_ hFormNonneg
-          rw [← hRhoEq3]
+          refine mul_le_mul_of_nonneg_right ?_ hWeightNonneg
+          rw [← hRhoEq]
           nlinarith
   · by_contra hcon
     push Not at hcon
-    exact hMonic ⟨y, hy, h0, hcon⟩
+    exact hpNotMem ⟨y, hy, h0, hcon⟩
 
 end ArithmeticCore.Hyperbolic2

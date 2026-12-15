@@ -24,11 +24,11 @@ theorem IsPlaneModel.exists_reduced_derivative_numerator (h : IsPlaneModel x y G
       w * aevalAeval x y (derivative G) = aevalAeval x y q := by
   have := h.finite_dimensional
   have := hx.2
-  have hnNonneg := h.nat_degree_pos
+  have hTransAux := h.nat_degree_pos
   have hx0 : x ≠ 0 := by rintro rfl; exact h.transcendental isAlgebraic_zero
   have hy := mem_weighted_space_of_monic_relation hx0 h.monic hd h.aeval_eq_zero
   obtain ⟨pb, hgen, hdim⟩ := h.exists_power_basis
-  have hMin2 := h.minpoly_eq_map_aeval
+  have hCoeffAux := h.minpoly_eq_map_aeval
   have hcoeff : ∀ j : ℕ, aeval x (G.coeff j) ∈ combinedStageValue (((G.natDegree : ℤ) - j) • (principalDivisorOfFunction k x)⁻) := by
     intro j
     rcases le_or_gt j G.natDegree with hj | hj
@@ -53,7 +53,7 @@ theorem IsPlaneModel.exists_reduced_derivative_numerator (h : IsPlaneModel x y G
       exact zero_mem _
     | succ d ih =>
       intro i hi
-      rw [coeff_minpolyDiv, hMin2, coeff_map]
+      rw [coeff_minpolyDiv, hCoeffAux, coeff_map]
       refine add_mem ?_ ?_
       · rw [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, ← aeval_algebraMap_apply,
           AdjoinSimple.algebraMap_gen]
@@ -80,7 +80,7 @@ theorem IsPlaneModel.exists_reduced_derivative_numerator (h : IsPlaneModel x y G
     omega
   · have hg0 : aevalAeval x y (derivative G) ≠ 0 := h.derivative_ne_zero_iff_separating.2 hx
     have hg : aeval y (derivative (minpoly k⟮x⟯ y)) = aevalAeval x y (derivative G) := by
-      rw [hMin2, derivative_map, aeval_map_adjoin_gen_eq_aevalAeval]
+      rw [hCoeffAux, derivative_map, aeval_map_adjoin_gen_eq_aevalAeval]
     rw [← pb.basis.sum_repr (w * aevalAeval x y (derivative G))]
     simp only [map_sum, map_mul, aevalAeval_C, map_pow, aevalAeval_Y]
     refine Finset.sum_congr rfl fun i _ => ?_

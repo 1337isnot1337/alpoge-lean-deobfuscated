@@ -51,9 +51,9 @@ private lemma slope_map_eq (hτ : Function.Injective τ) {x₁ y₁ x₂ y₂ : 
   classical
   by_cases hx : τ x₁ = τ x₂
   · have hy : τ y₁ ≠ (W.map τ).toAffine.negY (τ x₂) (τ y₂) := fun hy => hxy ⟨hx, hy⟩
-    have hYY : τ y₁ = τ y₂ := Y_eq_of_Y_ne h₁ h₂ hx hy
+    have hYEq : τ y₁ = τ y₂ := Y_eq_of_Y_ne h₁ h₂ hx hy
     obtain rfl : x₁ = x₂ := hτ hx
-    obtain rfl : y₁ = y₂ := hτ hYY
+    obtain rfl : y₁ = y₂ := hτ hYEq
     have hNonzero : τ (y₁ - W.toAffine.negY x₁ y₁) ≠ 0 := by
       rw [map_sub, ← map_negY]
       exact sub_ne_zero.mpr hy
@@ -64,10 +64,10 @@ private lemma slope_map_eq (hτ : Function.Injective τ) {x₁ y₁ x₂ y₂ : 
     refine ⟨(3 * x₁ ^ 2 + 2 * W.a₂ * x₁ + W.a₄ - W.a₁ * y₁) * ↑u⁻¹, ?_, ?_, ?_⟩
     · rw [slope_of_Y_ne rfl hy, map_mul, map_units_inv, hu]
       simp [div_eq_mul_inv, map_ofNat τ]
-    · have hSigmaY : σ y₁ ≠ (W.map σ).toAffine.negY (σ x₁) (σ y₁) := by
+    · have hYNeNeg : σ y₁ ≠ (W.map σ).toAffine.negY (σ x₁) (σ y₁) := by
         rw [map_negY]
         exact fun h => hσ (by rw [map_sub, h, sub_self])
-      rw [slope_of_Y_ne rfl hSigmaY, map_mul, map_units_inv, hu]
+      rw [slope_of_Y_ne rfl hYNeNeg, map_mul, map_units_inv, hu]
       simp [div_eq_mul_inv, map_ofNat σ]
     · rintro ⟨-, h⟩
       exact hσ (by rw [map_sub, h, map_negY, sub_self])
@@ -78,10 +78,10 @@ private lemma slope_map_eq (hτ : Function.Injective τ) {x₁ y₁ x₂ y₂ : 
     have hσ : σ (x₁ - x₂) ≠ 0 := by
       rw [← hu]
       exact (u.isUnit.map σ).ne_zero
-    have hSigmaEq2 : σ x₁ ≠ σ x₂ := fun h => hσ (by rw [map_sub, h, sub_self])
-    refine ⟨(y₁ - y₂) * ↑u⁻¹, ?_, ?_, fun h => hSigmaEq2 h.1⟩
+    have hXNe : σ x₁ ≠ σ x₂ := fun h => hσ (by rw [map_sub, h, sub_self])
+    refine ⟨(y₁ - y₂) * ↑u⁻¹, ?_, ?_, fun h => hXNe h.1⟩
     · rw [slope_of_X_ne hx, map_mul, map_units_inv, hu, map_sub, map_sub, div_eq_mul_inv]
-    · rw [slope_of_X_ne hSigmaEq2, map_mul, map_units_inv, hu, map_sub, map_sub, div_eq_mul_inv]
+    · rw [slope_of_X_ne hXNe, map_mul, map_units_inv, hu, map_sub, map_sub, div_eq_mul_inv]
 
 open Classical in
 private lemma specialize_affine_add_eq_some (hτ : Function.Injective τ) {x₁ y₁ x₂ y₂ x₃ y₃ : A}
@@ -100,15 +100,15 @@ private lemma specialize_affine_add_eq_some (hτ : Function.Injective τ) {x₁ 
     rintro ⟨hx, hy⟩
     rw [Point.add_of_Y_eq hx hy] at hsum
     exact Point.some_ne_zero h₃ hsum.symm
-  obtain ⟨ℓ, hEllMem5, hEllBound3, hxy'⟩ := slope_map_eq τ σ W hτ h₁.1 h₂.1 hu₁ hu₂ hxy
+  obtain ⟨ℓ, hEllMem, hSlopeEq, hxy'⟩ := slope_map_eq τ σ W hτ h₁.1 h₂.1 hu₁ hu₂ hxy
   rw [Point.add_some hxy] at hsum
   rw [Point.add_some hxy']
-  obtain ⟨hx₃, hThirdAux2⟩ := Point.some.inj hsum
-  rw [hEllMem5, map_addX] at hx₃
-  rw [hEllMem5, map_addY] at hThirdAux2
+  obtain ⟨hx₃, hy3⟩ := Point.some.inj hsum
+  rw [hEllMem, map_addX] at hx₃
+  rw [hEllMem, map_addY] at hy3
   have ex : x₃ = W.toAffine.addX x₁ x₂ ℓ := (hτ hx₃).symm
-  have hScale8 : y₃ = W.toAffine.addY x₁ x₂ y₁ ℓ := (hτ hThirdAux2).symm
-  exact some_congr (by rw [hEllBound3, map_addX, ex]) (by rw [hEllBound3, map_addY, hScale8])
+  have hy3Eq : y₃ = W.toAffine.addY x₁ x₂ y₁ ℓ := (hτ hy3).symm
+  exact some_congr (by rw [hSlopeEq, map_addX, ex]) (by rw [hSlopeEq, map_addY, hy3Eq])
 
 open Classical in
 private lemma specialize_affine_add_eq_zero (hτ : Function.Injective τ) {x₁ y₁ x₂ y₂ : A}
@@ -131,10 +131,9 @@ private lemma specialize_affine_add_eq_zero (hτ : Function.Injective τ) {x₁ 
 
 open Classical in
 private lemma torsion_coords_lift (hτ : Function.Injective τ) (p : ℕ) (hp : p.Prime)
-    (EffectiveAlgebra : WeierstrassCurve K) (hW : W.map τ = EffectiveAlgebra) (T : EffectiveAlgebra.toAffine.Point)
-        (hValEq : addOrderOf T = p)
+    (curveK2 : WeierstrassCurve K) (hW : W.map τ = curveK2) (T : curveK2.toAffine.Point) (hOrderEq23 : addOrderOf T = p)
     (x y : ℕ → A)
-    (hxy : ∀ k, 0 < k → k < p → ∃ h, k • T = Point.some (W' := EffectiveAlgebra.toAffine) (τ (x k)) (τ (y k)) h)
+    (hxy : ∀ k, 0 < k → k < p → ∃ h, k • T = Point.some (W' := curveK2.toAffine) (τ (x k)) (τ (y k)) h)
     (hΔ : IsUnit W.Δ)
     (hu₁ : ∀ k, 0 < k → k < p → τ (x k - x 1) ≠ 0 → IsUnit (x k - x 1))
     (hu₂ : ∀ k, 0 < k → k < p → τ (y k - W.toAffine.negY (x k) (y k)) ≠ 0 →
@@ -142,13 +141,13 @@ private lemma torsion_coords_lift (hτ : Function.Injective τ) (p : ℕ) (hp : 
     ∃ T' : (W.map σ).toAffine.Point, addOrderOf T' = p ∧
       ∀ k, 0 < k → k < p → (k • T').xRep 0 = σ (x k) := by
   subst hW
-  have hMapDeltaNe : (W.map σ).Δ ≠ 0 := by
+  have hDeltaNe2 : (W.map σ).Δ ≠ 0 := by
     rw [map_Δ]
     exact (hΔ.map σ).ne_zero
   have hns : ∀ k, 0 < k → k < p → (W.map σ).toAffine.Nonsingular (σ (x k)) (σ (y k)) := by
     intro k hk hkp
     obtain ⟨h, -⟩ := hxy k hk hkp
-    exact (equation_iff_nonsingular_of_Δ_ne_zero hMapDeltaNe).mp (equation_of_injective_map τ σ W hτ h.1)
+    exact (equation_iff_nonsingular_of_Δ_ne_zero hDeltaNe2).mp (equation_of_injective_map τ σ W hτ h.1)
   have hp1 : 1 < p := hp.one_lt
   have hmul : ∀ k (hk : 0 < k) (hkp : k < p), k • Point.some _ _ (hns 1 one_pos hp1) =
       Point.some _ _ (hns k hk hkp) := by
@@ -174,7 +173,7 @@ private lemma torsion_coords_lift (hτ : Function.Injective τ) (p : ℕ) (hp : 
   obtain ⟨h₁, e₁⟩ := hxy q hq (by omega)
   obtain ⟨h₂, e₂⟩ := hxy 1 one_pos hp1
   have hsum : Point.some _ _ h₁ + Point.some _ _ h₂ = 0 := by
-    rw [← e₁, ← e₂, one_nsmul, ← succ_nsmul, ← hValEq, addOrderOf_nsmul_eq_zero]
+    rw [← e₁, ← e₂, one_nsmul, ← succ_nsmul, ← hOrderEq23, addOrderOf_nsmul_eq_zero]
   exact specialize_affine_add_eq_zero τ σ W hτ _ _ hsum
 
 end Transfer
@@ -202,7 +201,7 @@ private lemma map_quotient_discriminant_product {R F : Type} [CommRing R] [Field
     (cyclicQuotientCurve WF p T).Δ * (∏ k ∈ Finset.Ico 1 p, importedTwoCubic WF ((k • T).xRep 0)) ^ 2 =
       σ (quotientDiscriminantTimesProductSq W x h p) := by
   subst hW
-  have hSigmaHalf : σ h = 2⁻¹ := eq_inv_of_mul_eq_one_left (by simpa [map_ofNat σ] using congrArg σ hh)
+  have hSigmaH : σ h = 2⁻¹ := eq_inv_of_mul_eq_one_left (by simpa [map_ofNat σ] using congrArg σ hh)
   have ht : torsionQuadraticSum (W.map σ) p T =
       σ (∑ k ∈ Finset.Ico 1 p, (6 * x k ^ 2 + W.b₂ * x k + W.b₄)) := by
     rw [torsionQuadraticSum, map_sum]
@@ -216,7 +215,7 @@ private lemma map_quotient_discriminant_product {R F : Type} [CommRing R] [Field
     rw [hx k hk]
     simp [map_b₂, map_b₄, map_b₆, map_ofNat σ]
   have hq : cyclicQuotientCurve (W.map σ) p T = (quotientCurveFromXCoords W x h p).map σ := by
-    ext <;> simp only [cyclicQuotientCurve, quotientCurveFromXCoords, ht, hw, hSigmaHalf, WeierstrassCurve.map_a₁,
+    ext <;> simp only [cyclicQuotientCurve, quotientCurveFromXCoords, ht, hw, hSigmaH, WeierstrassCurve.map_a₁,
       WeierstrassCurve.map_a₂, WeierstrassCurve.map_a₃, WeierstrassCurve.map_a₄,
       WeierstrassCurve.map_a₆, map_b₂, map_sub, map_mul, map_ofNat σ] <;> ring
   rw [hq, map_Δ, quotientDiscriminantTimesProductSq, map_mul, map_pow, map_prod]
@@ -230,15 +229,15 @@ end AuxLemmas2
 open Classical in
 private lemma torsion_identity_of_finite_type (hQ : cyclicQuotientDiscriminantIdentity) {A K : Type} [CommRing A] [Algebra ℚ A]
     [Algebra.FiniteType ℚ A] [Nontrivial A] [Field K] (τ : A →+* K) (hτ : Function.Injective τ)
-    (AlgebraicOrbits : WeierstrassCurve A) (W : WeierstrassCurve K) (hWAux5 : AlgebraicOrbits.map τ = W) (p : ℕ)
-    (hp : p.Prime) (h5 : 5 ≤ p) (T : W.toAffine.Point) (hValEq : addOrderOf T = p) (xA Y_eq_A : ℕ → A)
+    (curveA : WeierstrassCurve A) (W : WeierstrassCurve K) (hMapEq75 : curveA.map τ = W) (p : ℕ)
+    (hp : p.Prime) (h5 : 5 ≤ p) (T : W.toAffine.Point) (hOrderEq23 : addOrderOf T = p) (xA yA2 : ℕ → A)
     (hxy : ∀ k, 0 < k → k < p →
-      ∃ h, k • T = Point.some (W' := W.toAffine) (τ (xA k)) (τ (Y_eq_A k)) h)
-    (hDeltaUnit : IsUnit AlgebraicOrbits.Δ)
+      ∃ h, k • T = Point.some (W' := W.toAffine) (τ (xA k)) (τ (yA2 k)) h)
+    (hDiscUnit2 : IsUnit curveA.Δ)
     (hu₁ : ∀ k, 0 < k → k < p → τ (xA k - xA 1) ≠ 0 → IsUnit (xA k - xA 1))
-    (hu₂ : ∀ k, 0 < k → k < p → τ (Y_eq_A k - AlgebraicOrbits.toAffine.negY (xA k) (Y_eq_A k)) ≠ 0 →
-      IsUnit (Y_eq_A k - AlgebraicOrbits.toAffine.negY (xA k) (Y_eq_A k))) :
-    ¬IsUnit (quotientDiscriminantTimesProductSq AlgebraicOrbits xA (algebraMap ℚ A 2⁻¹) p - AlgebraicOrbits.Δ ^ p) := by
+    (hu₂ : ∀ k, 0 < k → k < p → τ (yA2 k - curveA.toAffine.negY (xA k) (yA2 k)) ≠ 0 →
+      IsUnit (yA2 k - curveA.toAffine.negY (xA k) (yA2 k))) :
+    ¬IsUnit (quotientDiscriminantTimesProductSq curveA xA (algebraMap ℚ A 2⁻¹) p - curveA.Δ ^ p) := by
   intro hunit
   obtain ⟨M, hM⟩ := Ideal.exists_maximal A
   let := Ideal.Quotient.field M
@@ -247,24 +246,24 @@ private lemma torsion_identity_of_finite_type (hQ : cyclicQuotientDiscriminantId
   have : Module.Finite ℚ (A ⧸ M) := finite_of_finite_type_of_isJacobsonRing ℚ (A ⧸ M)
   have : NumberField (A ⧸ M) := NumberField.of_module_finite ℚ (A ⧸ M)
   let σ : A →+* A ⧸ M := Ideal.Quotient.mk M
-  obtain ⟨T', hT', hLeT2⟩ := torsion_coords_lift τ σ AlgebraicOrbits hτ p hp W hWAux5 T hValEq xA Y_eq_A hxy hDeltaUnit
+  obtain ⟨T', hT', hTSpec⟩ := torsion_coords_lift τ σ curveA hτ p hp W hMapEq75 T hOrderEq23 xA yA2 hxy hDiscUnit2
     hu₁ hu₂
-  have hDeltaMapNe : (AlgebraicOrbits.map σ).Δ ≠ 0 := by
+  have hDeltaNe : (curveA.map σ).Δ ≠ 0 := by
     rw [map_Δ]
-    exact (hDeltaUnit.map σ).ne_zero
-  have hL := hQ (A ⧸ M) (AlgebraicOrbits.map σ) p T' hDeltaMapNe hp h5 hT'
+    exact (hDiscUnit2.map σ).ne_zero
+  have hL := hQ (A ⧸ M) (curveA.map σ) p T' hDeltaNe hp h5 hT'
   have hh : algebraMap ℚ A 2⁻¹ * 2 = 1 := by
     rw [← map_ofNat (algebraMap ℚ A) 2, ← map_mul, inv_mul_cancel₀ two_ne_zero, map_one]
-  have hFactorEq13 := map_quotient_discriminant_product σ AlgebraicOrbits (AlgebraicOrbits.map σ) rfl xA _ hh p T' fun k hk => by
+  have hDiscProd := map_quotient_discriminant_product σ curveA (curveA.map σ) rfl xA _ hh p T' fun k hk => by
     rw [Finset.mem_Ico] at hk
-    exact hLeT2 k (by omega) hk.2
+    exact hTSpec k (by omega) hk.2
   have h0 := (hunit.map σ).ne_zero
-  rw [map_sub, ← hFactorEq13, hL, map_pow, map_Δ, sub_self] at h0
+  rw [map_sub, ← hDiscProd, hL, map_pow, map_Δ, sub_self] at h0
   exact h0 rfl
 
 open Classical in
 theorem torsion_identity_by_specialization : QuotientDiscriminantReduction := by
-  intro hQ K _ _ W p T hΔ hp h5 hValEq
+  intro hQ K _ _ W p T hΔ hp h5 hOrderEq23
   by_contra hNonzero
   set X : ℕ → K := fun k => (k • T).xRep 0 with hX
   set Y : ℕ → K := fun k => yCoord (k • T) with hY
@@ -282,28 +281,28 @@ theorem torsion_identity_by_specialization : QuotientDiscriminantReduction := by
   have : Algebra.FiniteType ℚ A := Algebra.FiniteType.adjoin_of_finite hSFinite
   have m₀ : ∀ e ∈ S₀, e ∈ A := fun e he => Algebra.subset_adjoin
     (Set.mem_union_left _ (Set.mem_union_left _ (Set.mem_union_left _ (Set.mem_union_left _ he))))
-  have measurableSpace2 : ∀ k < p, X k ∈ A := fun k hk => Algebra.subset_adjoin (Set.mem_union_left _
+  have hXMem : ∀ k < p, X k ∈ A := fun k hk => Algebra.subset_adjoin (Set.mem_union_left _
     (Set.mem_union_left _ (Set.mem_union_left _ (Set.mem_union_right _ ⟨k, hk, rfl⟩))))
-  have hDigitSumMem : ∀ k < p, Y k ∈ A := fun k hk => Algebra.subset_adjoin (Set.mem_union_left _
+  have hYMem : ∀ k < p, Y k ∈ A := fun k hk => Algebra.subset_adjoin (Set.mem_union_left _
     (Set.mem_union_left _ (Set.mem_union_right _ ⟨k, hk, rfl⟩)))
-  have hInvMem34 : ∀ k < p, (X k - X 1)⁻¹ ∈ A := fun k hk => Algebra.subset_adjoin
+  have hXInvMem : ∀ k < p, (X k - X 1)⁻¹ ∈ A := fun k hk => Algebra.subset_adjoin
     (Set.mem_union_left _ (Set.mem_union_right _ ⟨k, hk, rfl⟩))
-  have hYInvMem : ∀ k < p, (Y k - W.toAffine.negY (X k) (Y k))⁻¹ ∈ A := fun k hk =>
+  have hInvMem : ∀ k < p, (Y k - W.toAffine.negY (X k) (Y k))⁻¹ ∈ A := fun k hk =>
     Algebra.subset_adjoin (Set.mem_union_right _ ⟨k, hk, rfl⟩)
   let τ : A →+* K := A.val.toRingHom
   have hτ : Function.Injective τ := Subtype.val_injective
-  let AlgebraicOrbits : WeierstrassCurve A :=
+  let curveA : WeierstrassCurve A :=
     ⟨⟨W.a₁, m₀ _ (by simp [hSZero])⟩, ⟨W.a₂, m₀ _ (by simp [hSZero])⟩, ⟨W.a₃, m₀ _ (by simp [hSZero])⟩,
       ⟨W.a₄, m₀ _ (by simp [hSZero])⟩, ⟨W.a₆, m₀ _ (by simp [hSZero])⟩⟩
-  have hWAux5 : AlgebraicOrbits.map τ = W := rfl
-  let xA : ℕ → A := fun k => if h : k < p then ⟨X k, measurableSpace2 k h⟩ else 0
-  let Y_eq_A : ℕ → A := fun k => if h : k < p then ⟨Y k, hDigitSumMem k h⟩ else 0
+  have hMapEq75 : curveA.map τ = W := rfl
+  let xA : ℕ → A := fun k => if h : k < p then ⟨X k, hXMem k h⟩ else 0
+  let yA2 : ℕ → A := fun k => if h : k < p then ⟨Y k, hYMem k h⟩ else 0
   have hxA : ∀ k < p, τ (xA k) = X k := fun k hk => by simp [xA, hk, τ]
-  have hyA : ∀ k < p, τ (Y_eq_A k) = Y k := fun k hk => by simp [Y_eq_A, hk, τ]
+  have hyA : ∀ k < p, τ (yA2 k) = Y k := fun k hk => by simp [yA2, hk, τ]
   have hxy : ∀ k, 0 < k → k < p →
-      ∃ h, k • T = Point.some (W' := W.toAffine) (τ (xA k)) (τ (Y_eq_A k)) h := by
+      ∃ h, k • T = Point.some (W' := W.toAffine) (τ (xA k)) (τ (yA2 k)) h := by
     intro k hk hkp
-    have hNonzero : k • T ≠ 0 := nsmul_ne_zero_of_lt_addOrderOf hk.ne' (by rw [hValEq]; exact hkp)
+    have hNonzero : k • T ≠ 0 := nsmul_ne_zero_of_lt_addOrderOf hk.ne' (by rw [hOrderEq23]; exact hkp)
     obtain ⟨h, e⟩ := exists_nonsingular_eq_some _ hNonzero
     rw [hxA k hkp, hyA k hkp]
     exact ⟨h, e⟩
@@ -311,32 +310,32 @@ theorem torsion_identity_by_specialization : QuotientDiscriminantReduction := by
   have hu₁ : ∀ k, 0 < k → k < p → τ (xA k - xA 1) ≠ 0 → IsUnit (xA k - xA 1) := by
     intro k _ hkp hNonzero
     rw [map_sub, hxA k hkp, hxA 1 hp1] at hNonzero
-    refine IsUnit.of_mul_eq_one ⟨_, hInvMem34 k hkp⟩ (Subtype.ext ?_)
+    refine IsUnit.of_mul_eq_one ⟨_, hXInvMem k hkp⟩ (Subtype.ext ?_)
     change τ (xA k - xA 1) * (X k - X 1)⁻¹ = 1
     rw [map_sub, hxA k hkp, hxA 1 hp1]
     exact mul_inv_cancel₀ hNonzero
-  have hu₂ : ∀ k, 0 < k → k < p → τ (Y_eq_A k - AlgebraicOrbits.toAffine.negY (xA k) (Y_eq_A k)) ≠ 0 →
-      IsUnit (Y_eq_A k - AlgebraicOrbits.toAffine.negY (xA k) (Y_eq_A k)) := by
+  have hu₂ : ∀ k, 0 < k → k < p → τ (yA2 k - curveA.toAffine.negY (xA k) (yA2 k)) ≠ 0 →
+      IsUnit (yA2 k - curveA.toAffine.negY (xA k) (yA2 k)) := by
     intro k _ hkp hNonzero
     rw [map_sub, ← map_negY, hxA k hkp, hyA k hkp] at hNonzero
-    refine IsUnit.of_mul_eq_one ⟨_, hYInvMem k hkp⟩ (Subtype.ext ?_)
-    change τ (Y_eq_A k - AlgebraicOrbits.toAffine.negY (xA k) (Y_eq_A k)) * (Y k - W.toAffine.negY (X k) (Y k))⁻¹ = 1
+    refine IsUnit.of_mul_eq_one ⟨_, hInvMem k hkp⟩ (Subtype.ext ?_)
+    change τ (yA2 k - curveA.toAffine.negY (xA k) (yA2 k)) * (Y k - W.toAffine.negY (X k) (Y k))⁻¹ = 1
     rw [map_sub, ← map_negY, hxA k hkp, hyA k hkp]
     exact mul_inv_cancel₀ hNonzero
-  have hDeltaUnit : IsUnit AlgebraicOrbits.Δ := by
+  have hDiscUnit2 : IsUnit curveA.Δ := by
     refine IsUnit.of_mul_eq_one ⟨W.Δ⁻¹, m₀ _ (by simp [hSZero])⟩ (Subtype.ext ?_)
-    change τ AlgebraicOrbits.Δ * W.Δ⁻¹ = 1
-    rw [← map_Δ, hWAux5]
+    change τ curveA.Δ * W.Δ⁻¹ = 1
+    rw [← map_Δ, hMapEq75]
     exact mul_inv_cancel₀ hΔ
   have hh : algebraMap ℚ A 2⁻¹ * 2 = 1 := by
     rw [← map_ofNat (algebraMap ℚ A) 2, ← map_mul, inv_mul_cancel₀ two_ne_zero, map_one]
-  have hVControl := map_quotient_discriminant_product τ AlgebraicOrbits W hWAux5 xA _ hh p T fun k hk => by
+  have hDiscProdT := map_quotient_discriminant_product τ curveA W hMapEq75 xA _ hh p T fun k hk => by
     rw [Finset.mem_Ico] at hk
     rw [hxA k hk.2]
-  refine torsion_identity_of_finite_type hQ τ hτ AlgebraicOrbits W hWAux5 p hp h5 T hValEq xA Y_eq_A hxy hDeltaUnit hu₁ hu₂
+  refine torsion_identity_of_finite_type hQ τ hτ curveA W hMapEq75 p hp h5 T hOrderEq23 xA yA2 hxy hDiscUnit2 hu₁ hu₂
     (IsUnit.of_mul_eq_one ⟨d⁻¹, m₀ _ (by simp [hSZero])⟩ (Subtype.ext ?_))
-  change τ (quotientDiscriminantTimesProductSq AlgebraicOrbits xA (algebraMap ℚ A 2⁻¹) p - AlgebraicOrbits.Δ ^ p) * d⁻¹ = 1
-  rw [map_sub, ← hVControl, map_pow, ← map_Δ, hWAux5]
+  change τ (quotientDiscriminantTimesProductSq curveA xA (algebraMap ℚ A 2⁻¹) p - curveA.Δ ^ p) * d⁻¹ = 1
+  rw [map_sub, ← hDiscProdT, map_pow, ← map_Δ, hMapEq75]
   exact mul_inv_cancel₀ hd
 
 end ArithmeticResults

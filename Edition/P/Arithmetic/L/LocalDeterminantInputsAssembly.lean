@@ -54,50 +54,50 @@ theorem local_determinant_log_lower_bound [IsGalois ℚ L] (hT : InertiaGenerato
       (∑ a, (localContribution (normalizedValue2 w q) (σ (A a) x₀) - ramificationWeight2 (P (A a)) q x₀) - normalizedValue2 w q (Matrix.of fun a => g (A a)).det) *
           Real.log q - (if q ≤ Nat.card (L ≃ₐ[ℚ] L) then 2 * (s + 1) * (Nat.card (L ≃ₐ[ℚ] L) : ℝ) else 0) ≤
         (-normalizedValue2 w q (jacobian5 ζ (fun i => σ i x₀) g H) - nonunitBaseIndicator ζ (fun i => σ i x₀) w H) * Real.log q := by
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
+  have hLogNonneg : 0 ≤ Real.log q := Real.log_natCast_nonneg q
   split_ifs with hq
-  · obtain ⟨exists_fourth_roots, c, hc, hab⟩ := exists_absval_log_eq_normalized_order hw
-    obtain ⟨H, hH, hIndexJ, hle⟩ := hC L ζ (fun i => σ i x₀) g A exists_fourth_roots hG.ne hΔ
+  · obtain ⟨hWitness, c, hc, hab⟩ := exists_absval_log_eq_normalized_order hw
+    obtain ⟨H, hH, hIndexJ, hle⟩ := hC L ζ (fun i => σ i x₀) g A hWitness hG.ne hΔ
     refine ⟨H, ⟨hw, hIndexJ, fun a => (hH a).2, fun _ a => (hH a).1, fun h => absurd hq h.not_ge⟩, ?_⟩
     have hc0 : 0 < c := (Real.log_pos one_lt_two).trans_le hc
-    have hWeightLeFour : ∀ y, localContribution (fun y => -Real.log (exists_fourth_roots y)) y = c * localContribution (normalizedValue2 w q) y := fun y => by
+    have hContribScale : ∀ y, localContribution (fun y => -Real.log (hWitness y)) y = c * localContribution (normalizedValue2 w q) y := fun y => by
       rw [local_valuation_contribution_eq_add_max, local_valuation_contribution_eq_add_max, hab, hab, mul_add, mul_max_of_nonneg _ _ hc0.le, mul_zero]
     have hN := hab (d.factorial : ℕ)
     rw [normalized_order_natCast_eq_padicVal hw d.factorial_ne_zero] at hN
     have hJ' := hab (jacobian5 ζ (fun i => σ i x₀) g H)
-    simp only [hWeightLeFour, ← Finset.mul_sum] at hle
+    simp only [hContribScale, ← Finset.mul_sum] at hle
     rw [hab] at hle
     have hs : (0 : ℝ) ≤ s := Nat.cast_nonneg s
     have key : ∑ a, localContribution (normalizedValue2 w q) (σ (A a) x₀) - s * (1 + padicValNat q d.factorial) ≤
         normalizedValue2 w q (Matrix.of fun a => g (A a)).det - normalizedValue2 w q (jacobian5 ζ (fun i => σ i x₀) g H) := by
       refine le_of_mul_le_mul_left ?_ hc0
-      have e1 : Real.log (exists_fourth_roots (d.factorial : ℕ)) = -(c * padicValNat q d.factorial) := by linarith
+      have e1 : Real.log (hWitness (d.factorial : ℕ)) = -(c * padicValNat q d.factorial) := by linarith
       rw [e1] at hle
       nlinarith [mul_le_mul_of_nonneg_left hc hs]
-    have hLogBound5 : 0 ≤ ∑ a, ramificationWeight2 (P (A a)) q x₀ := Finset.sum_nonneg fun a _ => ramification_weight_nonneg ((hP _).over hw) x₀
+    have hCutSum : 0 ≤ ∑ a, ramificationWeight2 (P (A a)) q x₀ := Finset.sum_nonneg fun a _ => ramification_weight_nonneg ((hP _).over hw) x₀
     have h1 := padicVal_factorial_mul_log_le hw.1 d
     have h2 : Real.log q ≤ Nat.card (L ≃ₐ[ℚ] L) :=
       (Real.log_le_self (Nat.cast_nonneg q)).trans (by exact_mod_cast hq)
     have h3 : (d : ℝ) ≤ Nat.card (L ≃ₐ[ℚ] L) := by exact_mod_cast hd
     rw [Finset.sum_sub_distrib]
-    nlinarith [mul_le_mul_of_nonneg_right key hlog, mul_nonneg hLogBound5 hlog,
-      mul_le_mul_of_nonneg_right (nonunit_base_indicator_le_one ζ (fun i => σ i x₀) w H) hlog,
+    nlinarith [mul_le_mul_of_nonneg_right key hLogNonneg, mul_nonneg hCutSum hLogNonneg,
+      mul_le_mul_of_nonneg_right (nonunit_base_indicator_le_one ζ (fun i => σ i x₀) w H) hLogNonneg,
       mul_le_mul_of_nonneg_left (h1.trans h3) hs, mul_le_mul_of_nonneg_left h2 hs]
   · have hq' := not_le.1 hq
     obtain ⟨γ, hγ⟩ := hT L w q hw hq'
-    have hqAux : d < q := hd.trans_lt hq'
+    have hdLtQ : d < q := hd.trans_lt hq'
     have hcop : Nat.Coprime q d.factorial :=
-      (Nat.Prime.coprime_iff_not_dvd hw.1).2 fun h => hqAux.not_ge ((Nat.Prime.dvd_factorial hw.1).1 h)
+      (Nat.Prime.coprime_iff_not_dvd hw.1).2 fun h => hdLtQ.not_ge ((Nat.Prime.dvd_factorial hw.1).1 h)
     have hA : RealizesPermutation ζ (fun i => σ i x₀) γ (embeddingPerm2 σ γ) :=
       ⟨inertia_fixes_coprime_root_of_unity hw hcop d.factorial_ne_zero hG.prim.pow_eq_one hγ.1, fun i => (embedding_perm_apply σ γ i x₀).symm⟩
     have hpos : ∀ i, 0 < ord2 (P i) (q : F) := fun i => valuation_prime_pos ((hP i).over hw)
     obtain ⟨H, hH, hIndexJ, hle⟩ := hL hF L ζ (fun i => σ i x₀) g A w q γ (embeddingPerm2 σ γ)
-      (fun i => (ord2 (P i) (q : F)).toNat) hG hw hqAux hγ hA
+      (fun i => (ord2 (P i) (q : F)).toNat) hG hw hdLtQ hγ hA
       (fun i => ⟨by have := hpos i; omega, hI L F (σ i) w (P i) q γ hw hγ (hP i).valuation_lt_one_iff4 x₀⟩) hΔ
     refine ⟨H, ⟨hw, hIndexJ, fun a => (hH a).2, fun h => absurd h hq, fun _ => ⟨γ, _, hγ, hA, fun a => (hH a).1⟩⟩, ?_⟩
     rw [sub_zero]
-    refine mul_le_mul_of_nonneg_right ?_ hlog
-    have hLogBound5 : ∀ i, ramificationWeight2 (P i) q x₀ =
+    refine mul_le_mul_of_nonneg_right ?_ hLogNonneg
+    have hCutSum : ∀ i, ramificationWeight2 (P i) q x₀ =
         if w.valuation L (σ i x₀) = 1 ∧ w.valuation L (1 - σ i x₀) = 1 then
           1 - 1 / (((ord2 (P i) (q : F)).toNat : ℕ) : ℝ) else 1 := fun i => by
       have e1 : (((ord2 (P i) (q : F)).toNat : ℕ) : ℝ) = ord2 (P i) (q : F) := by
@@ -105,7 +105,7 @@ theorem local_determinant_log_lower_bound [IsGalois ℚ L] (hT : InertiaGenerato
       rw [ramificationWeight2, e1]
       refine if_congr ?_ rfl rfl
       rw [(hP i).valuation_eq_one_iff5, (hP i).valuation_eq_one_iff5, map_sub, map_one, Valuation.map_sub_swap]
-    simp only [hLogBound5]
+    simp only [hCutSum]
     linarith
 
 theorem exists_sum_le_card_mul_value {G : Type} [Fintype G] [Nonempty G] (f : G → ℝ) :
@@ -154,13 +154,13 @@ end ArithmeticCore.UniformSelection.PolyNorms.HeightBoundFromLocalEstimates
 
 open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms.HeightBoundFromLocalEstimates NumberField in
 theorem ArithmeticCore.UniformSelection.PolyNorms.bound_of_auxiliary_estimates : ArithmeticCore.UniformSelection.PolyNorms.HeightDescentOfLocalBounds := by
-  intro hT hF hI hL hC hProductBound27 hCount4 hHeightBound2 hRadical5 L F _ _ _ _ _ d s σ x₀ ζ g A hd hG hΔ
+  intro hT hF hI hL hC hProductBound hCount hHeightBound hRadical L F _ _ _ _ _ d s σ x₀ ζ g A hd hG hΔ
   classical
   have hdPos : 0 < d := hd ▸ Module.finrank_pos
   have hdn : d ≤ Nat.card (L ≃ₐ[ℚ] L) := hd ▸ finrank_le_card_galois_aut (σ ⟨0, hdPos⟩)
   have hx0 : x₀ ≠ 0 := fun h => (hG.ne ⟨0, hdPos⟩).1 (by simp [h])
   have hx1 : x₀ ≠ 1 := fun h => (hG.ne ⟨0, hdPos⟩).2 (by simp [h])
-  have hxLower : 1 - x₀ ≠ 0 := sub_ne_zero.2 hx1.symm
+  have hOneSubXNe : 1 - x₀ ≠ 0 := sub_ne_zero.2 hx1.symm
   set Δ := (Matrix.of fun a => g (A a)).det with hDeltaDef2
   choose w₀ hw₀ using fun q : Nat.Primes => exists_place_over_prime (L := L) q.2
   obtain ⟨τ₀⟩ : Nonempty (L →+* ℂ) := inferInstance
@@ -173,7 +173,7 @@ theorem ArithmeticCore.UniformSelection.PolyNorms.bound_of_auxiliary_estimates :
   choose γ hγ using fun q : Nat.Primes => exists_sum_le_card_mul_value fun γ : L ≃ₐ[ℚ] L =>
     (-normalizedValue2 (w q γ) q (jacobian5 ζ (fun i => σ i x₀) g (H q γ)) - nonunitBaseIndicator ζ (fun i => σ i x₀) (w q γ) (H q γ)) *
       Real.log (q : ℕ)
-  obtain ⟨γi, hInvMem⟩ := exists_sum_le_card_mul_value fun γ : L ≃ₐ[ℚ] L =>
+  obtain ⟨γi, hGammaSpec⟩ := exists_sum_le_card_mul_value fun γ : L ≃ₐ[ℚ] L =>
     Real.log ‖τ₀ (γ (jacobian5 ζ (fun i => σ i x₀) g (sigmaImage γ)))‖
   refine ⟨fun q => w q (γ q), fun q => H q (γ q), τ₀.comp (γi : L →+* L), sigmaImage γi, fun q => hH q (γ q), hJi γi,
     hIntegralInv2 γi, ?_⟩
@@ -182,31 +182,31 @@ theorem ArithmeticCore.UniformSelection.PolyNorms.bound_of_auxiliary_estimates :
       (Sum.elim (jacobian5 ζ (fun i => σ i x₀) g) fun b => b.base_proof ζ fun i => σ i x₀))
   have hS' := fun q hq γ i hi => ((hw q γ).valuation_eq_one_iff5 _).1 (hS q hq _ ((hw q γ).over (hw₀ q)) i hi)
   set n : ℝ := (Nat.card (L ≃ₐ[ℚ] L) : ℝ) with hn
-  have hnNonneg : 0 < n := Nat.cast_pos.2 Nat.card_pos
+  have hnPos : 0 < n := Nat.cast_pos.2 Nat.card_pos
   have hcard : (Fintype.card (L ≃ₐ[ℚ] L) : ℝ) = n := by rw [hn, Nat.card_eq_fintype_card]
-  have hDisc2 := card_mul_averaged_place_sum_eq w₀ τ₀ (φ := id) rfl fun q hq γ => hS' q hq γ (.inl (.inl ())) hΔ
+  have hAvgSum := card_mul_averaged_place_sum_eq w₀ τ₀ (φ := id) rfl fun q hq γ => hS' q hq γ (.inl (.inl ())) hΔ
   have ex := fun i => card_mul_averaged_place_sum_eq w₀ τ₀ (φ := id) rfl fun q hq γ =>
     hS' q hq γ (.inl (.inr (.inl i))) (hG.ne i).1
-  have hEq8 := fun i => card_mul_averaged_place_sum_eq w₀ τ₀ (φ := fun v => max v 0) (max_self 0) fun q hq γ =>
-    hS' q hq γ (.inl (.inr (.inr i))) ((map_ne_zero (σ i)).2 hxLower)
-  simp only [Sum.elim_inl, Sum.elim_inr, id, ← hn] at hDisc2 ex hEq8
-  rw [hProductBound27 L w₀ τ₀ _ hw₀ hΔ] at hDisc2
+  have hAvgPosPart := fun i => card_mul_averaged_place_sum_eq w₀ τ₀ (φ := fun v => max v 0) (max_self 0) fun q hq γ =>
+    hS' q hq γ (.inl (.inr (.inr i))) ((map_ne_zero (σ i)).2 hOneSubXNe)
+  simp only [Sum.elim_inl, Sum.elim_inr, id, ← hn] at hAvgSum ex hAvgPosPart
+  rw [hProductBound L w₀ τ₀ _ hw₀ hΔ] at hAvgSum
   have coord : ∀ i, n * (StatementData.ht x₀ - Real.log 2 - StatementData.logarithmicRadical2 x₀ - Real.log |(discr F : ℝ)| / d) ≤
       ∑ q ∈ S, ∑ γ : L ≃ₐ[ℚ] L, (localContribution (normalizedValue2 (w q γ) q) (σ i x₀) - ramificationWeight2 (P q γ i) q x₀) * Real.log (q : ℕ) +
         ∑ γ : L ≃ₐ[ℚ] L, localContribution (fun y => -Real.log ‖τ₀ (γ y)‖) (σ i x₀) := fun i => by
     have h1 := ex i
-    rw [hProductBound27 L w₀ τ₀ _ hw₀ (hG.ne i).1] at h1
-    have h2 := mul_le_mul_of_nonneg_left (hHeightBound2 hCount4 L F (σ i) w₀ τ₀ _ hw₀ hxLower) hnNonneg.le
-    rw [hEq8 i] at h2
-    have h3 := hRadical5 hCount4 L F (σ i) w₀ x₀ (fun q γ => P q γ i) S hw₀ hx0 hx1 fun q γ y =>
+    rw [hProductBound L w₀ τ₀ _ hw₀ (hG.ne i).1] at h1
+    have h2 := mul_le_mul_of_nonneg_left (hHeightBound hCount L F (σ i) w₀ τ₀ _ hw₀ hOneSubXNe) hnPos.le
+    rw [hAvgPosPart i] at h2
+    have h3 := hRadical hCount L F (σ i) w₀ x₀ (fun q γ => P q γ i) S hw₀ hx0 hx1 fun q γ y =>
       ((hP q γ i).valuation_lt_one_iff4 y).trans ((hw q γ).valuation_lt_one_iff4 _)
-    rw [div_le_iff₀ hnNonneg, hd] at h3
+    rw [div_le_iff₀ hnPos, hd] at h3
     have h4 : ∑ q ∈ S, ∑ γ : L ≃ₐ[ℚ] L, ramificationWeight2 (P q γ i) q x₀ * Real.log (q : ℕ) ≤
         (StatementData.logarithmicRadical2 x₀ + Real.log |(discr F : ℝ)| / d) * n := by
       simp only [finsum_eq_sum_of_fintype] at h3
       convert h3 using 4
       rw [ramificationWeight2]
-    have h5 := mul_le_mul_of_nonneg_left (height_le_height_one_sub_add_log_two x₀) hnNonneg.le
+    have h5 := mul_le_mul_of_nonneg_left (height_le_height_one_sub_add_log_two x₀) hnPos.le
     have e1 : 1 - σ i x₀ = σ i (1 - x₀) := by rw [map_sub, map_one]
     simp only [local_valuation_contribution_eq_add_max, e1, (hw _ _).normalized_order_comp_eq, AlgEquiv.coe_algHom, sub_mul, add_mul, Finset.sum_sub_distrib,
       Finset.sum_add_distrib]
@@ -223,18 +223,18 @@ theorem ArithmeticCore.UniformSelection.PolyNorms.bound_of_auxiliary_estimates :
       simp only [Sum.elim_inl, Sum.elim_inr] at e1
       simp only [e1, e2, neg_zero, sub_zero, zero_mul]
   rw [hsupp]
-  refine le_of_mul_le_mul_left ?_ hnNonneg
+  refine le_of_mul_le_mul_left ?_ hnPos
   have hs : (0 : ℝ) ≤ s := Nat.cast_nonneg s
-  have hLogTwo : Real.log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos two_pos]
+  have hLogTwoLe : Real.log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos two_pos]
   have a1 := Finset.sum_le_sum fun q (_ : q ∈ S) => (Finset.sum_le_sum fun γ (_ : γ ∈ Finset.univ) => hfin q γ).trans (hγ q)
   have a2 : ∑ γ : L ≃ₐ[ℚ] L, (∑ a, localContribution (fun y => -Real.log ‖τ₀ (γ y)‖) (σ (A a) x₀) - s -
       -Real.log ‖τ₀ (γ Δ)‖) ≤ n * Real.log ‖τ₀ (γi (jacobian5 ζ (fun i => σ i x₀) g (sigmaImage γi)))‖ := by
-    refine (Finset.sum_le_sum fun γ _ => ?_).trans hInvMem
+    refine (Finset.sum_le_sum fun γ _ => ?_).trans hGammaSpec
     have h := hinf γ
     simp only [place_apply, RingHom.comp_apply, RingHom.coe_coe, map_natCast, Complex.norm_natCast] at h
-    nlinarith [mul_nonneg hs (Real.log_natCast_nonneg d.factorial), mul_le_mul_of_nonneg_left hLogTwo hs]
+    nlinarith [mul_nonneg hs (Real.log_natCast_nonneg d.factorial), mul_le_mul_of_nonneg_left hLogTwoLe hs]
   have a3 := Finset.sum_le_sum fun a (_ : a ∈ Finset.univ) => coord (A a)
-  have hMulLeftLe := sum_ite_le_succ_mul S (Nat.card (L ≃ₐ[ℚ] L)) (c := 2 * (s + 1) * n) (by positivity)
+  have hCardBound := sum_ite_le_succ_mul S (Nat.card (L ≃ₐ[ℚ] L)) (c := 2 * (s + 1) * n) (by positivity)
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Finset.sum_add_distrib, Finset.sum_comm,
     Finset.sum_comm (s := Finset.univ) (t := Finset.univ)] at a3
   have e1 : ∀ q : Nat.Primes, ∑ γ : L ≃ₐ[ℚ] L,
@@ -252,10 +252,10 @@ theorem ArithmeticCore.UniformSelection.PolyNorms.bound_of_auxiliary_estimates :
   rw [Finset.sum_congr rfl fun q _ => e1 q, Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
     ← Finset.mul_sum] at a1
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hcard] at a2
-  have hMulRightLe := mul_le_mul_of_nonneg_left hMulLeftLe hnNonneg.le
-  have hGrowth10 : n * (s * Real.log 2) ≤ n * s := mul_le_mul_of_nonneg_left (mul_le_of_le_one_right hs hLogTwo) hnNonneg.le
+  have hMulBound := mul_le_mul_of_nonneg_left hCardBound hnPos.le
+  have hLogTwoMulLe : n * (s * Real.log 2) ≤ n * s := mul_le_mul_of_nonneg_left (mul_le_of_le_one_right hs hLogTwoLe) hnPos.le
   have a7 : n * (2 * s + (n + 1) * (2 * (s + 1) * n)) ≤ n * (4 * (s + 1) * (n + 1) ^ 2) :=
-    mul_le_mul_of_nonneg_left (by nlinarith [mul_nonneg hs hnNonneg.le, mul_nonneg hs (sq_nonneg n), sq_nonneg n]) hnNonneg.le
+    mul_le_mul_of_nonneg_left (by nlinarith [mul_nonneg hs hnPos.le, mul_nonneg hs (sq_nonneg n), sq_nonneg n]) hnPos.le
   change _ ≤ n * (_ + Real.log ‖τ₀ (γi (jacobian5 ζ (fun i => σ i x₀) g (sigmaImage γi)))‖)
-  rw [← hn] at hMulRightLe
+  rw [← hn] at hMulBound
   linarith

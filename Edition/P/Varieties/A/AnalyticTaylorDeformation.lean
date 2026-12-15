@@ -150,23 +150,23 @@ theorem exists_holomorphic_family_of_derivations (hBNonneg15 : 0 ≤ B) (s : ∀
   refine ⟨4 * (p * B * (c + 1) + 1), c + 1, by linarith, fun φ R r l => ?_⟩
   have e := fun i => taylorTerm_geometric_bound d (hEvalBound13 φ R r l) hBNonneg15 r (s i)
   have hRPos30 := one_pos.trans_le r
-  have hRhoPositive : 0 < (4 * (p * B * (c + 1) + 1) * R ^ (c + 1))⁻¹ := by positivity
-  generalize (4 * (p * B * (c + 1) + 1) * R ^ (c + 1))⁻¹ = ρ at e hRhoPositive ⊢
+  have hInvPos : 0 < (4 * (p * B * (c + 1) + 1) * R ^ (c + 1))⁻¹ := by positivity
+  generalize (4 * (p * B * (c + 1) + 1) * R ^ (c + 1))⁻¹ = ρ at e hInvPos ⊢
   have g := hasSum_geometric_two' (1 / 2)
   have e' : ∀ v ∈ ball (0 : Fin p → ℂ) ρ, ∀ i n, ‖M δ φ (n + 1) (y i) fun _ => v‖ ≤ 1 / 2 / 2 / 2 ^ n := fun v m i n =>
     (ContinuousMultilinearMap.le_opNorm_mul_pow_of_le _ ((pi_norm_const_le v).trans (mem_ball_zero_iff.1 m).le)).trans (e i n)
   have : Nonempty (A →ₐ[k] ℂ) := ⟨φ⟩
   choose! Φ hΦ using fun v (m : v ∈ ball (0 : Fin p → ℂ) ρ) => hom (φ := φ) (t := fun n a => M δ φ n a fun _ => v) (fun _ => rfl) (taylorTerm_succ_mul δ φ v) top
     fun i => (summable_nat_add_iff 1).1 (.of_nonneg_of_le (fun _ => norm_nonneg _) (e' v m i) g.summable)
-  refine ⟨Φ, fun a => ?_, AlgHom.ext fun a => (hΦ 0 (mem_ball_self hRhoPositive) a).unique (hasSum_single 0 fun n hn => ?_), fun v m =>
+  refine ⟨Φ, fun a => ?_, AlgHom.ext fun a => (hΦ 0 (mem_ball_self hInvPos) a).unique (hasSum_single 0 fun n hn => ?_), fun v m =>
     ⟨fun j => (hΦ v m _).unique (hasSum_taylor_coord (t := fun n a => M δ φ n a fun _ => v) (fun _ => rfl) (taylorTerm_succ_mul δ φ v) fun i => hτ i j), fun i => ?_⟩⟩
   · induction (top.ge Algebra.mem_top : a ∈ Algebra.adjoin k (Set.range y)) using Algebra.adjoin_induction with
     | mem x h =>
       obtain ⟨i, rfl⟩ := h
       let P : FormalMultilinearSeries ℂ (Fin p → ℂ) ℂ := fun n => M δ φ n (y i)
-      have radius2 := P.le_radius_of_summable_norm (r := ⟨ρ, hRhoPositive.le⟩) ((summable_nat_add_iff 1).1
+      have hRadiusLe := P.le_radius_of_summable_norm (r := ⟨ρ, hInvPos.le⟩) ((summable_nat_add_iff 1).1
         (.of_nonneg_of_le (fun _ => by positivity) (e i) g.summable))
-      exact (P.analyticOnNhd.mono fun v m => lt_of_lt_of_le (edist_lt_coe.2 m) radius2).congr isOpen_ball fun v m => (hΦ v m _).tsum_eq
+      exact (P.analyticOnNhd.mono fun v m => lt_of_lt_of_le (edist_lt_coe.2 m) hRadiusLe).congr isOpen_ball fun v m => (hΦ v m _).tsum_eq
     | algebraMap r =>
       simp only [AlgHom.commutes]
       exact analyticOnNhd_const

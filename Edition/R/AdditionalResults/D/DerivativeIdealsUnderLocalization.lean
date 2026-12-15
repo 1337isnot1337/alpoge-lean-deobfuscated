@@ -53,9 +53,9 @@ theorem derivIdeal_map_le [CommRing k] [CommRing S] [CommRing S'] [Algebra k S] 
   rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul] at h1
   have hA : D (algebraMap S S' (a : S)) ∈ Ideal.map (algebraMap S S') (derivIdeal k J) :=
     derivation_map_mem_map_derivIdeal M J D a.2
-  have hMem17 : algebraMap S S' (m : S) * D (algebraMap S S' (a : S)) ∈
+  have hMDerivAMem : algebraMap S S' (m : S) * D (algebraMap S S' (a : S)) ∈
       Ideal.map (algebraMap S S') (derivIdeal k J) := Ideal.mul_mem_left _ _ hA
-  have hMembership2 : algebraMap S S' (a : S) * D (algebraMap S S' (m : S)) ∈
+  have hADerivMMem : algebraMap S S' (a : S) * D (algebraMap S S' (m : S)) ∈
       Ideal.map (algebraMap S S') (derivIdeal k J) :=
     Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ (le_derivIdeal k J a.2))
   have h3 : algebraMap S S' (m : S) * (algebraMap S S' (m : S) * D x) ∈
@@ -65,7 +65,7 @@ theorem derivIdeal_map_le [CommRing k] [CommRing S] [CommRing S'] [Algebra k S] 
           algebraMap S S' (a : S) * D (algebraMap S S' (m : S)) := by
       linear_combination (algebraMap S S' (m : S)) * h1 - (D (algebraMap S S' (m : S))) * hax
     rw [h2]
-    exact sub_mem hMem17 hMembership2
+    exact sub_mem hMDerivAMem hADerivMMem
   exact (Ideal.unit_mul_mem_iff_mem _ (IsLocalization.map_units S' m)).mp
     ((Ideal.unit_mul_mem_iff_mem _ (IsLocalization.map_units S' m)).mp h3)
 
@@ -75,7 +75,7 @@ theorem map_deriv_ideal [CommRing k] [CommRing S] [CommRing S'] [Algebra k S] [A
     Ideal.map (algebraMap S S') (derivIdeal k J) = derivIdeal k (Ideal.map (algebraMap S S') J) :=
   le_antisymm (map_derivIdeal_le M J) (derivIdeal_map_le M J)
 
-theorem map_iterated_deriv_ideal [CommRing k] [CommRing S] [CommRing S'] [Algebra k S] [Algebra S S']
+theorem map_iterated_deriv_ideal_localization [CommRing k] [CommRing S] [CommRing S'] [Algebra k S] [Algebra S S']
     [Algebra k S'] [IsScalarTower k S S'] (M : Submonoid S) [IsLocalization M S']
     [Module.FinitePresentation S (KaehlerDifferential k S)] (r : ℕ) (J : Ideal S) :
     Ideal.map (algebraMap S S') (iteratedDerivIdeal k r J) =
@@ -96,6 +96,6 @@ theorem map_iteratedDerivIdeal_away [CommRing k] [CommRing S] [CommRing S'] [Alg
     [Module.FinitePresentation S (KaehlerDifferential k S)] (r : ℕ) (J : Ideal S) :
     Ideal.map (algebraMap S S') (iteratedDerivIdeal k r J) =
       iteratedDerivIdeal k r (Ideal.map (algebraMap S S') J) :=
-  map_iterated_deriv_ideal (Submonoid.powers g) r J
+  map_iterated_deriv_ideal_localization (Submonoid.powers g) r J
 
 end SchemeGeometry

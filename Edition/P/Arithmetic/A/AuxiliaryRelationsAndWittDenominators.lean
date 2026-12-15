@@ -109,7 +109,7 @@ theorem logHouse_det_le (additionLawsExistIff : HouseBoundsStatement) {μ : Type
     (hB : 0 ≤ B) (h : ∀ i j, logHouse (A i j) ≤ B) :
     logHouse A.det ≤ Fintype.card μ * B + (Fintype.card μ).factorial := by
   rw [Matrix.det_apply]
-  have hPointwise : ∀ π : Equiv.Perm μ, logHouse (Equiv.Perm.sign π • ∏ i, A (π i) i) ≤
+  have hSignedProdLogHouse : ∀ π : Equiv.Perm μ, logHouse (Equiv.Perm.sign π • ∏ i, A (π i) i) ≤
       Fintype.card μ * B := by
     intro π
     have hp : logHouse (∏ i, A (π i) i) ≤ Fintype.card μ * B :=
@@ -117,7 +117,7 @@ theorem logHouse_det_le (additionLawsExistIff : HouseBoundsStatement) {μ : Type
     rcases Int.units_eq_one_or (Equiv.Perm.sign π) with hs | hs
     · rwa [hs, one_smul]
     · rwa [hs, Units.neg_smul, one_smul, ((additionLawsExistIff F).2 _ 0).2.2.1]
-  refine (logHouse_sum_le3 additionLawsExistIff _ _ (by positivity) fun π _ => hPointwise π).trans (le_of_eq ?_)
+  refine (logHouse_sum_le3 additionLawsExistIff _ _ (by positivity) fun π _ => hSignedProdLogHouse π).trans (le_of_eq ?_)
   rw [Finset.card_univ, Fintype.card_perm]
 
 end LogHouseEstimates
@@ -141,13 +141,13 @@ theorem logHouse_zero {F : Type} [Field F] [NumberField F] : logHouse (0 : 𝓞 
   simp [logHouse, NumberField.house]
 
 theorem coeff_sum_monomials_of_injective {σ μ R : Type} [Fintype μ] [CommSemiring R] (mon : μ → σ →₀ ℕ)
-    (hMon : Function.Injective mon) (c : μ → R) (b : μ) :
+    (hMonoMem : Function.Injective mon) (c : μ → R) (b : μ) :
     (∑ i, monomial (mon i) (c i)).coeff (mon b) = c b := by
   classical
   rw [coeff_sum, Finset.sum_eq_single b]
   · simp
   · intro i _ hi
-    simp [coeff_monomial, hMon.ne hi]
+    simp [coeff_monomial, hMonoMem.ne hi]
   · simp
 
 theorem coeff_sum_monomials_of_not_mem {σ μ R : Type} [Fintype μ] [CommSemiring R] (mon : μ → σ →₀ ℕ)
@@ -161,16 +161,16 @@ end HomogeneousRelationOfMonomialSum
 
 open HomogeneousRelationOfMonomialSum in
 theorem homogeneous_relation_of_monomial_sum : HomogeneousRelationOfMonomialSum := by
-  intro σ μ _ κ mon hMon hMonAux F _ _ y L c hL hc hc0 hrel
+  intro σ μ _ κ mon hMonoMem hMonAux F _ _ y L c hL hc hc0 hrel
   refine ⟨∑ b, monomial (mon b) (c b), ?_, ?_, ?_, ?_⟩
   · obtain ⟨b, hb⟩ := Function.ne_iff.mp hc0
     intro h
-    exact hb (by rw [← coeff_sum_monomials_of_injective mon hMon c b, h]; simp)
+    exact hb (by rw [← coeff_sum_monomials_of_injective mon hMonoMem c b, h]; simp)
   · exact IsHomogeneous.sum _ _ _ fun b _ => isHomogeneous_monomial (c b) (hMonAux b)
   · intro a
     by_cases ha : ∃ b, mon b = a
     · obtain ⟨b, rfl⟩ := ha
-      rw [coeff_sum_monomials_of_injective mon hMon c b]
+      rw [coeff_sum_monomials_of_injective mon hMonoMem c b]
       exact hc b
     · push Not at ha
       rw [coeff_sum_monomials_of_not_mem mon c a ha, logHouse_zero]

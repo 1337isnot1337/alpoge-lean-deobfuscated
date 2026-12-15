@@ -1,0 +1,24 @@
+/- Reading edition
+Collects nineteen imported modules into a single entry point without introducing any
+declarations in the displayed excerpt.
+-/
+
+import P.AdditionalResults.E.ExtendedProjectImportCollection
+import P.AdditionalResults.A.AbelianModelPeriodPresentation
+import P.AdditionalResults.T.TorusAndGaloisProjStructures
+import P.AdditionalResults.G.GaloisEquivarianceOfThetaCoordinates
+import P.AdditionalResults.M.MultihomogeneousLawGaloisDescent
+import P.AdditionalResults.C.ComplexTorusEmbeddingProperties
+import P.AdditionalResults.P.ProductsOfProjectiveTorsionMaps
+import P.AdditionalResults.T.TorusEmbeddingAutomorphismAction
+import P.AdditionalResults.U.UniformizationAndExpComparison
+import P.AdditionalResults.A.AlgebraicNumberEmbeddingsConjugate
+import P.AdditionalResults.A.AutomorphismsExtendingFromAlgebraicNumbers
+import P.AdditionalResults.G.GeometricBaseChangePointLifts
+import P.AdditionalResults.R.RingPointAdditionRelationLift
+import P.AdditionalResults.F.FinitePolynomialDescentOverSubfields
+import P.AdditionalResults.P.ProjectiveModelFromConeIdeal
+import P.AdditionalResults.A.AbelianVarietyFromGaloisPoints
+import P.AdditionalResults.T.TorusAlgebraizationTheorem
+import P.AdditionalResults.T.ThetaTorsionAutRealization
+import P.AdditionalResults.L.LevelFourThetaTorsionRealization

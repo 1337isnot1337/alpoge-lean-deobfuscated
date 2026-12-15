@@ -114,12 +114,12 @@ theorem translation_remainder_mem_relation_mul {p : ℕ} [Fact p.Prime] {ι κ :
   by_cases hID : indexWeight p 1 I ≤ D'
   · exact ev_monomial_mul_mem_relation_space_mul (fun i => Flat.symbol p (m + 1) (ρ i)) i₀ hΛ hΓ hw I h1 hID hD'
       (ev_mem_degreeSubmodule (fun _ => rfl) hΛ x (fun v => hx v.1.1 v.1.2 (Nat.lt_succ_iff.1 v.2)) (deriv_mem_weightedDegLe I hP))
-  · have hZeroTerm : D p (PrimeFieldClosure p) I P = 0 := by
+  · have hDZero : D p (PrimeFieldClosure p) I P = 0 := by
       refine MvPolynomial.support_eq_empty.1 (Finset.eq_empty_of_forall_notMem fun a ha => ?_)
       have h : indexWeight p 1 a ≤ D' - indexWeight p 1 I := deriv_mem_weightedDegLe I hP ha
       rw [not_le] at hID
       linarith [indexWeight_nonneg (p := p) (ω := (1 : Fin 2 → ℝ)) (fun _ => zero_le_one) a]
-    rw [hZeroTerm, map_zero, zero_mul]
+    rw [hDZero, map_zero, zero_mul]
     exact zero_mem _
 
 end RootConstraintExpansion

@@ -1,0 +1,19 @@
+/- Reading edition
+Combines Cartier image formulas, reduction compatibility, finite representatives and
+Jacobian valuation estimates to establish the product space bound.
+-/
+
+import P.AdditionalResults.C.CartierOperatorFrameReduction
+import P.AdditionalResults.C.CartierOperatorChangeOfCoordinates
+import P.AdditionalResults.C.CartierImagesOfFilteredSpaces
+import P.AdditionalResults.C.CompatibleValuationSubringsAtLargePrimes
+import P.AdditionalResults.R.ResidueFieldsAndReductionOfSpans
+import P.AdditionalResults.R.ReductionOfRecursiveFrameSpaces
+import P.AdditionalResults.F.FiniteRepresentativesForCartierImages
+import P.AdditionalResults.C.CartierSpecializationValuationDescent
+import P.AdditionalResults.C.ConsecutiveFilteredSpaceStability
+import P.AdditionalResults.C.CartierReductionProductEstimate
+
+namespace DerivationHeights.Frame2
+theorem product_space_jacobian_bound : productSpaceJacobianBound := frame_reduction_assembly exists_cartier_operator (embed2 exists_cartier_operator segre_closed_of_polynomial_maps center2) filteredWindow definingMatrixHeightBound_holds reductionAxioms_holds residue_degree_trace_compat (reduction_of_axioms reductionAxioms_holds) (localPairing reductionAxioms_holds residue_degree_trace_compat) (val reductionAxioms_holds residue_degree_trace_compat exists_cartier_operator segre_closed_of_polynomial_maps center2) cut2 logDerivativeBound_holds
+end DerivationHeights.Frame2

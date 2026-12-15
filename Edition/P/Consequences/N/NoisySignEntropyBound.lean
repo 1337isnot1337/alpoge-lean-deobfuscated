@@ -22,7 +22,7 @@ private lemma prob_mono2 {Ω : Type} (μ : FiniteDistribution Ω) (hμ : μ.IsPr
 private lemma prob_nonneg2 {Ω : Type} (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (E : Ω → Prop) : 0 ≤ μ.hProb2 E :=
   Finset.sum_nonneg fun ω _ => hμ.1 ω
 
-theorem exists_noisy_sign_entropy_bound (additionLawsExistIff : EntropyBasics) (ε : ℝ) (hε : 0 < ε) (hLeOne : ε ≤ 1) :
+theorem exists_noisy_sign_entropy_bound (additionLawsExistIff : EntropyBasics) (ε : ℝ) (hε : 0 < ε) (hEpsLe15 : ε ≤ 1) :
     ∃ θ : ℝ, 0 < θ ∧ θ ≤ 1 / 4 ∧ ∀ {Ω δ γ : Type} (μ : FiniteDistribution Ω) (Z V : Ω → ℤ) (c : Ω → δ) (W : Ω → γ), μ.IsProbability →
     (∀ (A : δ → ℤ → Prop) (B : ℤ → Prop), μ.hProb2 (fun ω => A (c ω) (Z ω) ∧ B (V ω)) =
       μ.hProb2 (fun ω => A (c ω) (Z ω)) * μ.hProb2 (fun ω => B (V ω))) →
@@ -32,9 +32,9 @@ theorem exists_noisy_sign_entropy_bound (additionLawsExistIff : EntropyBasics) (
       3 * ε / 256 * (∑ l ∈ μ.supp.image c, μ.hProb2 (fun ω => c ω = l) *
         tailWeight (μ.hProb2 (fun ω => c ω = l ∧ 0 < Z ω) / μ.hProb2 (fun ω => c ω = l)) +
         μ.hProb2 (fun ω => 0 < V ω)) + η := by
-  obtain ⟨θ, hθ, hFourAux4, hW⟩ := UpperLevelWeights.exists_upper_level_weights ε hε hLeOne
-  refine ⟨θ, hθ, hFourAux4, ?_⟩
-  intro Ω δ γ μ Z V c W hμ hind hDetAux4 hneg hpos η hη
+  obtain ⟨θ, hθ, hThetaBound, hW⟩ := UpperLevelWeights.exists_upper_level_weights ε hε hEpsLe15
+  refine ⟨θ, hθ, hThetaBound, ?_⟩
+  intro Ω δ γ μ Z V c W hμ hind hDistribution hneg hpos η hη
   set w := μ.hProb2 (fun ω => 0 < V ω) with hwInv
   have hw0 : 0 ≤ w := prob_nonneg2 μ hμ _
   have hM : ∀ l, 0 ≤ μ.hProb2 (fun ω => c ω = l ∧ 0 < Z ω) / μ.hProb2 (fun ω => c ω = l) ∧
@@ -48,15 +48,15 @@ theorem exists_noisy_sign_entropy_bound (additionLawsExistIff : EntropyBasics) (
         (2 * θ * (μ.hProb2 (fun ω => c ω = l ∧ 0 < Z ω) / μ.hProb2 (fun ω => c ω = l)) + w) * -Real.log (1 - q) ≤
       3 * ε / 256 * (tailWeight (μ.hProb2 (fun ω => c ω = l ∧ 0 < Z ω) / μ.hProb2 (fun ω => c ω = l)) + w) + η :=
     fun l => hW _ w η (hM l).1 (hM l).2 hw0 hpos hη
-  choose t q hPos12 htLower hqPos2 hqLower hbound using hex
+  choose t q htProp2 hqProp7 hExtraProp hqLtOne2 hbound using hex
   let x : Ω → Prop := fun ω => (1 / 2 : ℝ) < (Z ω : ℝ)
   let Y : Ω → Prop × δ := fun ω => ((1 / 2 : ℝ) < ((Z ω + V ω : ℤ) : ℝ), c ω)
   let Q : Prop × δ → ℝ := fun y => if y.1 then q y.2 else t y.2
   have hQ : ∀ y, 0 < Q y ∧ Q y < 1 := by
-    intro y; by_cases h : y.1 <;> simp [Q, h, hPos12, htLower, hqPos2, hqLower]
+    intro y; by_cases h : y.1 <;> simp [Q, h, htProp2, hqProp7, hExtraProp, hqLtOne2]
   have hdet' : μ.IsDeterminedBy W Y := by
     intro ω hω ω' hOmegaMem h
-    have := hDetAux4 ω hω ω' hOmegaMem h
+    have := hDistribution ω hω ω' hOmegaMem h
     simp only [Prod.mk.injEq] at this
     simp only [Y, this.1, this.2]
   have hCondEntLe : μ.condEntropy x W ≤ μ.condEntropy x Y := (additionLawsExistIff μ x Y W hμ).2.2.2.1 hdet'
@@ -76,7 +76,7 @@ theorem exists_noisy_sign_entropy_bound (additionLawsExistIff : EntropyBasics) (
       exact Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_image_of_mem c hω⟩
     · exact add_nonneg (mul_nonneg (prob_nonneg2 μ hμ _) (hnl y).1) (mul_nonneg (prob_nonneg2 μ hμ _) (hnl y).2)
   rw [Finset.sum_product_right] at step3
-  have hHalf2 : ∀ z : ℤ, (1 / 2 : ℝ) < (z : ℝ) ↔ 0 < z := by
+  have hHalfLtIntIff : ∀ z : ℤ, (1 / 2 : ℝ) < (z : ℝ) ↔ 0 < z := by
     intro z
     constructor
     · intro h
@@ -85,13 +85,13 @@ theorem exists_noisy_sign_entropy_bound (additionLawsExistIff : EntropyBasics) (
     · intro h
       have : (1 : ℝ) ≤ z := by exact_mod_cast h
       linarith
-  have hMuEq2 : ∑ l ∈ μ.supp.image c, μ.hProb2 (fun ω => c ω = l) = 1 := by
+  have hProbSumOne : ∑ l ∈ μ.supp.image c, μ.hProb2 (fun ω => c ω = l) = 1 := by
     have := BinaryEntropyBounds.sum_prob_event_fibers μ (fun _ => True) c
     simp only [true_and] at this
     rw [this]
     unfold FiniteDistribution.hProb2
     simpa using hμ.2
-  have remaining_condition : ∀ l ∈ μ.supp.image c, ∑ g : Prop, ((μ.hProb2 fun ω => x ω ∧ Y ω = (g, l)) * -Real.log (Q (g, l)) +
+  have hFiberSumBound : ∀ l ∈ μ.supp.image c, ∑ g : Prop, ((μ.hProb2 fun ω => x ω ∧ Y ω = (g, l)) * -Real.log (Q (g, l)) +
       (μ.hProb2 fun ω => ¬ x ω ∧ Y ω = (g, l)) * -Real.log (1 - Q (g, l))) ≤
       μ.hProb2 (fun ω => c ω = l) * (3 * ε / 256 * (tailWeight
         (μ.hProb2 (fun ω => c ω = l ∧ 0 < Z ω) / μ.hProb2 (fun ω => c ω = l)) + w) + η) := by
@@ -101,36 +101,36 @@ theorem exists_noisy_sign_entropy_bound (additionLawsExistIff : EntropyBasics) (
     set A := μ.hProb2 (fun ω => c ω = l ∧ 0 < Z ω) with hADef2
     set P := A / m with hPDef4
     have hm0 : 0 ≤ m := prob_nonneg2 μ hμ _
-    have hBetaPos2 : A ≤ m := prob_mono2 μ hμ fun ω h => h.1
+    have hALeM : A ≤ m := prob_mono2 μ hμ fun ω h => h.1
     have hA : A = m * P := by
       rcases hm0.eq_or_lt with h0 | h0
-      · rw [← h0]; simp only [zero_mul]; exact le_antisymm (h0 ▸ hBetaPos2) (prob_nonneg2 μ hμ _)
+      · rw [← h0]; simp only [zero_mul]; exact le_antisymm (h0 ▸ hALeM) (prob_nonneg2 μ hμ _)
       · rw [hPDef4]; field_simp
     have hQTrue : Q (True, l) = q l := by simp [Q]
     have hQF : Q (False, l) = t l := by simp [Q]
     rw [hQTrue, hQF]
     have e1 : (μ.hProb2 fun ω => x ω ∧ Y ω = (True, l)) ≤ A := prob_mono2 μ hμ fun ω h => by
       simp only [x, Y, Prod.mk.injEq, eq_iff_iff, iff_true] at h
-      exact ⟨h.2.2, (hHalf2 _).mp h.1⟩
+      exact ⟨h.2.2, (hHalfLtIntIff _).mp h.1⟩
     have e2 : (μ.hProb2 fun ω => ¬ x ω ∧ Y ω = (True, l)) ≤ m * w := by
       have := hind (fun l' _ => l' = l) (fun v => 0 < v)
       rw [hwInv, ← this]
       refine prob_mono2 μ hμ fun ω h => ?_
       simp only [x, Y, Prod.mk.injEq, eq_iff_iff, iff_true] at h
       refine ⟨h.2.2, ?_⟩
-      have h1 := (hHalf2 _).mp h.2.1
-      have h2 : ¬ 0 < Z ω := fun h' => h.1 ((hHalf2 _).mpr h')
+      have h1 := (hHalfLtIntIff _).mp h.2.1
+      have h2 : ¬ 0 < Z ω := fun h' => h.1 ((hHalfLtIntIff _).mpr h')
       omega
-    have e3 : (μ.hProb2 fun ω => x ω ∧ Y ω = (False, l)) ≤ A * θ := by
+    have hFalseJointLe : (μ.hProb2 fun ω => x ω ∧ Y ω = (False, l)) ≤ A * θ := by
       have := hind (fun l' z => l' = l ∧ 0 < z) (fun v => v < 0)
       calc _ ≤ μ.hProb2 (fun ω => (c ω = l ∧ 0 < Z ω) ∧ V ω < 0) := prob_mono2 μ hμ fun ω h => by
               simp only [x, Y, Prod.mk.injEq, eq_iff_iff, iff_false] at h
-              have h1 := (hHalf2 _).mp h.1
-              have h2 : ¬ 0 < Z ω + V ω := fun h' => h.2.1 ((hHalf2 _).mpr h')
+              have h1 := (hHalfLtIntIff _).mp h.1
+              have h2 : ¬ 0 < Z ω + V ω := fun h' => h.2.1 ((hHalfLtIntIff _).mpr h')
               exact ⟨⟨h.2.2, h1⟩, by omega⟩
         _ = A * μ.hProb2 (fun ω => V ω < 0) := this
         _ ≤ A * θ := mul_le_mul_of_nonneg_left hneg (prob_nonneg2 μ hμ _)
-    have hEstimate12 : (μ.hProb2 fun ω => ¬ x ω ∧ Y ω = (False, l)) ≤ m := prob_mono2 μ hμ fun ω h => by
+    have hNegFalseJointLe : (μ.hProb2 fun ω => ¬ x ω ∧ Y ω = (False, l)) ≤ m := prob_mono2 μ hμ fun ω h => by
       simp only [Y, Prod.mk.injEq] at h
       exact h.2.2
     have n1 := hnl (True, l)
@@ -139,8 +139,8 @@ theorem exists_noisy_sign_entropy_bound (additionLawsExistIff : EntropyBasics) (
     rw [hQF] at hNlFalse
     have f1 := mul_le_mul_of_nonneg_right e1 n1.1
     have f2 := mul_le_mul_of_nonneg_right e2 n1.2
-    have hScaledFirst := mul_le_mul_of_nonneg_right e3 hNlFalse.1
-    have hConstraint := mul_le_mul_of_nonneg_right hEstimate12 hNlFalse.2
+    have hScaledFirst := mul_le_mul_of_nonneg_right hFalseJointLe hNlFalse.1
+    have hScaledLe := mul_le_mul_of_nonneg_right hNegFalseJointLe hNlFalse.2
     have hb := mul_le_mul_of_nonneg_left (hbound l) hm0
     rw [← hADef2, ← hm, ← hPDef4] at hb
     have hP0 : 0 ≤ P := div_nonneg (prob_nonneg2 μ hμ _) hm0
@@ -151,9 +151,9 @@ theorem exists_noisy_sign_entropy_bound (additionLawsExistIff : EntropyBasics) (
   calc μ.condEntropy x W ≤ _ := hCondEntLe.trans hEntropyBound
     _ ≤ _ := by convert step3 using 3
     _ ≤ ∑ l ∈ μ.supp.image c, μ.hProb2 (fun ω => c ω = l) * (3 * ε / 256 * (tailWeight
-        (μ.hProb2 (fun ω => c ω = l ∧ 0 < Z ω) / μ.hProb2 (fun ω => c ω = l)) + w) + η) := Finset.sum_le_sum remaining_condition
+        (μ.hProb2 (fun ω => c ω = l ∧ 0 < Z ω) / μ.hProb2 (fun ω => c ω = l)) + w) + η) := Finset.sum_le_sum hFiberSumBound
     _ = _ := by
-      simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hMuEq2, one_mul, Finset.mul_sum]
+      simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hProbSumOne, one_mul, Finset.mul_sum]
       congr 2
       exact Finset.sum_congr rfl fun l _ => by ring
 

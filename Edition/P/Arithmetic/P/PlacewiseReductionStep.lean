@@ -49,57 +49,57 @@ end PlacewiseReduction
 open PlacewiseReduction in
 theorem placewise_reduction : PlacewiseReduction := by
   classical
-  intro G G' hLift2 hL hC hPLe E g F _ _ z w hcard hz hw
-  have hG := hLift2.1
+  intro G G' hLift hL hC hCount E g F _ _ z w hcard hz hw
+  have hG := hLift.1
   set g₀ := G g
-  have hRootEquiv : g ≤ g₀ := hG.le_growth_iterate 1 g
-  have hgBaseLe : g₀ ≤ G' g := hLift2.le (i := 1) le_rfl (by norm_num)
-  have hτ : Fintype.card E.τ ≤ g₀ := hcard.trans hRootEquiv
-  obtain ⟨hFinite5, hSc⟩ := hC E g₀ hτ
+  have hgLeBase : g ≤ g₀ := hG.le_growth_iterate 1 g
+  have hgBaseLe : g₀ ≤ G' g := hLift.le (i := 1) le_rfl (by norm_num)
+  have hτ : Fintype.card E.τ ≤ g₀ := hcard.trans hgLeBase
+  obtain ⟨hCFst, hSc⟩ := hC E g₀ hτ
   let S : Set E.K := {f | AlgOfSize2 g₀ E.y f}
-  have : Fintype S := hFinite5.fintype
-  have hCardEq : Fintype.card S ≤ G g₀ := by
+  have : Fintype S := hCFst.fintype
+  have hCardLe : Fintype.card S ≤ G g₀ := by
     rw [← Set.toFinset_card, ← Set.ncard_eq_toFinset_card']
     exact hSc
   set g₁ := G^[2] g
-  have hGg0 : G g₀ ≤ g₁ := le_rfl
+  have hGBaseLe : G g₀ ≤ g₁ := le_rfl
   have hgBaseLeNext : g₀ ≤ g₁ := hG.le_growth_iterate 1 g₀
-  have hgOneLeGPrime : g₁ ≤ G' g := hLift2.le (i := 2) le_rfl (by norm_num)
-  have hGg1Le : G g₁ ≤ G' g := hLift2.le (i := 3) (Function.iterate_succ_apply' G 2 g).ge (by norm_num)
+  have hNextLe : g₁ ≤ G' g := hLift.le (i := 2) le_rfl (by norm_num)
+  have hGNextLe : G g₁ ≤ G' g := hLift.le (i := 3) (Function.iterate_succ_apply' G 2 g).ge (by norm_num)
   let α := {f : S // w (z.val f) ≤ 1}
   let β := {f : S // w (z.val f) < 1}
   let a : α → E.K := fun f => f.1.1
   let b : β → E.K := fun f => f.1.1
   have hFa : E.StructuralData g₁ a :=
-    ⟨hτ.trans hgBaseLeNext, (Fintype.card_subtype_le _).trans (hCardEq.trans hGg0), fun f => alg_of_size_mono2 hgBaseLeNext f.1.2⟩
-  have hF2 : E.StructuralData g₁ b :=
-    ⟨hτ.trans hgBaseLeNext, (Fintype.card_subtype_le _).trans (hCardEq.trans hGg0), fun f => alg_of_size_mono2 hgBaseLeNext f.1.2⟩
-  have hgen : ContainsAlgebraicElementsOfSize (G g₁) E.y z := fun f hf => hz f (alg_of_size_mono2 hGg1Le hf)
-  have hw₁ : IndexSet.bound (.inr w) (factorialPNat g₁) = 1 := bound_eq_one_mono _ hgOneLeGPrime hw
-  have hw₂ : IndexSet.bound (.inr w) (factorialPNat (G g₁)) = 1 := bound_eq_one_mono _ hGg1Le hw
-  obtain ⟨O, hOrbit4, hValLtOne6⟩ : ∃ O : ValuationSubring E.K, ContainsCoords O a ∧ ∀ j, O.valuation (b j) < 1 := by
+    ⟨hτ.trans hgBaseLeNext, (Fintype.card_subtype_le _).trans (hCardLe.trans hGBaseLe), fun f => alg_of_size_mono2 hgBaseLeNext f.1.2⟩
+  have hGraded : E.StructuralData g₁ b :=
+    ⟨hτ.trans hgBaseLeNext, (Fintype.card_subtype_le _).trans (hCardLe.trans hGBaseLe), fun f => alg_of_size_mono2 hgBaseLeNext f.1.2⟩
+  have hgen : ContainsAlgebraicElementsOfSize (G g₁) E.y z := fun f hf => hz f (alg_of_size_mono2 hGNextLe hf)
+  have hw₁ : IndexSet.bound (.inr w) (factorialPNat g₁) = 1 := bound_eq_one_mono _ hNextLe hw
+  have hw₂ : IndexSet.bound (.inr w) (factorialPNat (G g₁)) = 1 := bound_eq_one_mono _ hGNextLe hw
+  obtain ⟨O, hContains, hValLtOne⟩ : ∃ O : ValuationSubring E.K, ContainsCoords O a ∧ ∀ j, O.valuation (b j) < 1 := by
     by_contra hno
     push_neg at hno
-    obtain ⟨j, hj⟩ := hPLe E g₁ α β a b hFa hF2 hno F z (.inr w) hgen fun i => by
+    obtain ⟨j, hj⟩ := hCount E g₁ α β a b hFa hGraded hno F z (.inr w) hgen fun i => by
       rw [hw₁]
       exact i.2
     rw [hw₂, one_mul] at hj
     exact not_lt.mpr hj j.2
-  refine ⟨O, hOrbit4.1, fun x hx => ?_⟩
-  have hx₀ : AlgOfSize2 g₀ E.y x := alg_of_size_mono2 hRootEquiv hx
+  refine ⟨O, hContains.1, fun x hx => ?_⟩
+  have hx₀ : AlgOfSize2 g₀ E.y x := alg_of_size_mono2 hgLeBase hx
   have hxi : AlgOfSize2 g₀ E.y x⁻¹ := (hL.1 E g x x hx hx).2.2.2.1
   have hxA : x ∈ z.A := hz x (alg_of_size_mono2 hgBaseLe hx₀)
-  have hXInvMem : x⁻¹ ∈ z.A := hz _ (alg_of_size_mono2 hgBaseLe hxi)
+  have hInvMem : x⁻¹ ∈ z.A := hz _ (alg_of_size_mono2 hgBaseLe hxi)
   have hinv : x ≠ 0 → w (z.val x⁻¹) = (w (z.val x))⁻¹ := by
     intro h0
-    have h1 : z.val x * z.val x⁻¹ = 1 := by rw [← mem_and_val_mul z hxA hXInvMem, mul_inv_cancel₀ h0, val_one2]
+    have h1 : z.val x * z.val x⁻¹ = 1 := by rw [← mem_and_val_mul z hxA hInvMem, mul_inv_cancel₀ h0, val_one2]
     rw [eq_inv_of_mul_eq_one_right h1, map_inv₀]
   have hValZero : w (z.val 0) = 0 := by rw [val_zero2, map_zero]
-  have hMemFamily : w (z.val x) ≤ 1 → x ∈ O := fun h => hOrbit4.2 ⟨⟨x, hx₀⟩, h⟩
-  have hPhiMem : w (z.val x) < 1 → O.valuation x < 1 := fun h => hValLtOne6 ⟨⟨x, hx₀⟩, h⟩
-  have hInvMemOfLe : w (z.val x⁻¹) ≤ 1 → x⁻¹ ∈ O := fun h => hOrbit4.2 ⟨⟨x⁻¹, hxi⟩, h⟩
-  have hTransfer23 : w (z.val x⁻¹) < 1 → O.valuation x⁻¹ < 1 := fun h => hValLtOne6 ⟨⟨x⁻¹, hxi⟩, h⟩
-  refine ⟨⟨fun hXIntegral => ?_, hMemFamily⟩, ⟨fun hWitness => ?_, hPhiMem⟩⟩
+  have hMemOfLe : w (z.val x) ≤ 1 → x ∈ O := fun h => hContains.2 ⟨⟨x, hx₀⟩, h⟩
+  have hValLtOfLt : w (z.val x) < 1 → O.valuation x < 1 := fun h => hValLtOne ⟨⟨x, hx₀⟩, h⟩
+  have hInvMemOfLe : w (z.val x⁻¹) ≤ 1 → x⁻¹ ∈ O := fun h => hContains.2 ⟨⟨x⁻¹, hxi⟩, h⟩
+  have hInvValLt : w (z.val x⁻¹) < 1 → O.valuation x⁻¹ < 1 := fun h => hValLtOne ⟨⟨x⁻¹, hxi⟩, h⟩
+  refine ⟨⟨fun hxO => ?_, hMemOfLe⟩, ⟨fun hxLt => ?_, hValLtOfLt⟩⟩
   · by_contra hgt
     push_neg at hgt
     have h0 : x ≠ 0 := by
@@ -109,7 +109,7 @@ theorem placewise_reduction : PlacewiseReduction := by
     have hlt : w (z.val x⁻¹) < 1 := by
       rw [hinv h0]
       exact inv_lt_one_of_one_lt₀ hgt
-    exact false_of_valuation_inv_lt O h0 ((O.valuation_le_one_iff x).mpr hXIntegral) (hTransfer23 hlt)
+    exact false_of_valuation_inv_lt O h0 ((O.valuation_le_one_iff x).mpr hxO) (hInvValLt hlt)
   · by_contra hNegOne2
     push_neg at hNegOne2
     have h0 : x ≠ 0 := by

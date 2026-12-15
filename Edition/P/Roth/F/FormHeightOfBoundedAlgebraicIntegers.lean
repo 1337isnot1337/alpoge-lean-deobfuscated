@@ -24,7 +24,7 @@ private theorem form_height_le_log_of_place_bounds {K : Type} [Field K] [NumberF
   classical
   unfold formHeight2 absoluteLogProjectiveHeight
   set y : Fin (n + 1) → K := Fin.cons 1 x with hy
-  have hStep13 : ∀ v : FinitePlace K, finiteNorm2 v y = 1 := by
+  have hFinOne : ∀ v : FinitePlace K, finiteNorm2 v y = 1 := by
     intro v
     unfold finiteNorm2
     apply le_antisymm
@@ -35,7 +35,7 @@ private theorem form_height_le_log_of_place_bounds {K : Type} [Field K] [NumberF
       · simpa [y] using hfin v i
     · have hb : BddAbove (Set.range fun i => v (y i)) := (Set.finite_range _).bddAbove
       exact le_ciSup_of_le hb 0 (by simp [y])
-  have hNormBounds : ∀ w : InfinitePlace K, 1 ≤ infiniteNorm2 w y ∧ infiniteNorm2 w y ≤ B := by
+  have hInfBound : ∀ w : InfinitePlace K, 1 ≤ infiniteNorm2 w y ∧ infiniteNorm2 w y ≤ B := by
     intro w
     unfold infiniteNorm2
     constructor
@@ -47,20 +47,20 @@ private theorem form_height_le_log_of_place_bounds {K : Type} [Field K] [NumberF
       · simpa [y] using hB
       · simpa [y] using hinf w i
   have hfp : (∏ᶠ v : FinitePlace K, finiteNorm2 v y) = 1 := by
-    simp only [hStep13, finprod_one]
+    simp only [hFinOne, finprod_one]
   have hrel : relativeMultiplicativeHeight y ≤ B ^ Module.finrank ℚ K := by
     unfold relativeMultiplicativeHeight
     rw [hfp, mul_one, ← InfinitePlace.sum_mult_eq, ← Finset.prod_pow_eq_pow_sum]
-    have hnn : ∀ w : InfinitePlace K, 0 ≤ infiniteNorm2 w y := fun w => by linarith [(hNormBounds w).1]
+    have hnn : ∀ w : InfinitePlace K, 0 ≤ infiniteNorm2 w y := fun w => by linarith [(hInfBound w).1]
     gcongr with w hw <;>
-      first | exact (hNormBounds w).2 | exact hnn w | (intro i _; exact pow_nonneg (hnn i) _)
-  have hHeightPos2 : 0 < relativeMultiplicativeHeight y := by
+      first | exact (hInfBound w).2 | exact hnn w | (intro i _; exact pow_nonneg (hnn i) _)
+  have hHeightPos : 0 < relativeMultiplicativeHeight y := by
     unfold relativeMultiplicativeHeight
     rw [hfp, mul_one]
-    exact Finset.prod_pos (fun w _ => pow_pos (by linarith [(hNormBounds w).1]) _)
+    exact Finset.prod_pos (fun w _ => pow_pos (by linarith [(hInfBound w).1]) _)
   have hd : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   rw [div_le_iff₀ hd]
-  calc Real.log (relativeMultiplicativeHeight y) ≤ Real.log (B ^ Module.finrank ℚ K) := Real.log_le_log hHeightPos2 hrel
+  calc Real.log (relativeMultiplicativeHeight y) ≤ Real.log (B ^ Module.finrank ℚ K) := Real.log_le_log hHeightPos hrel
     _ = Module.finrank ℚ K * Real.log B := Real.log_pow _ _
     _ = Real.log B * Module.finrank ℚ K := mul_comm _ _
 

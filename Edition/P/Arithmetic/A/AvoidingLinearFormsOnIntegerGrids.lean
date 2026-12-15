@@ -12,8 +12,7 @@ namespace ArithmeticCore.UniformDegreeBound2
 
 namespace BoundedLinearFormAvoidance
 
-theorem card_linear_relation_solutions_le {K : Type} [Field K] [CharZero K] [DecidableEq K] {m : ℕ} (N : ℕ) {l :
-    Fin (m + 1) → K} (hl : l ≠ 0) :
+theorem card_linear_relation_solutions_le {K : Type} [Field K] [CharZero K] [DecidableEq K] {m : ℕ} (N : ℕ) {l : Fin (m + 1) → K} (hl : l ≠ 0) :
     ((Fintype.piFinset fun _ : Fin (m + 1) => Finset.range (N + 1)).filter
       fun c : Fin (m + 1) → ℕ => ∑ i, (c i : K) * l i = 0).card ≤ (N + 1) ^ m := by
   obtain ⟨j, hj⟩ : ∃ j, l j ≠ 0 := Function.ne_iff.1 hl
@@ -50,14 +49,13 @@ theorem bounded_linear_form_avoidance : BoundedLinearFormAvoidance := by
     have hB : B.card < G.card := by
       have hpos : 0 < (N + 1) ^ m := by positivity
       calc B.card ≤ ∑ l ∈ L, (G.filter fun c : Fin (m + 1) → ℕ => ∑ i, (c i : K) * l i = 0).card := Finset.card_biUnion_le
-        _ ≤ ∑ _l ∈ L, (N + 1) ^ m := Finset.sum_le_sum fun l hl =>
-            BoundedLinearFormAvoidance.card_linear_relation_solutions_le N (hL l hl)
+        _ ≤ ∑ _l ∈ L, (N + 1) ^ m := Finset.sum_le_sum fun l hl => BoundedLinearFormAvoidance.card_linear_relation_solutions_le N (hL l hl)
         _ = L.card * (N + 1) ^ m := by rw [Finset.sum_const, smul_eq_mul]
         _ ≤ N * (N + 1) ^ m := Nat.mul_le_mul_right _ hcard
         _ < (N + 1) ^ (m + 1) := by rw [pow_succ]; nlinarith
         _ = G.card := by rw [Fintype.card_piFinset_const, Finset.card_range]
-    obtain ⟨c, hMonoEq, hB3⟩ := Finset.exists_mem_notMem_of_card_lt_card hB
-    refine ⟨c, fun i => Nat.lt_succ_iff.1 (Finset.mem_range.1 (Fintype.mem_piFinset.1 hMonoEq i)), fun l hl h => hB3 ?_⟩
-    exact Finset.mem_biUnion.2 ⟨l, hl, Finset.mem_filter.2 ⟨hMonoEq, h⟩⟩
+    obtain ⟨c, hcMem, hcNotMem⟩ := Finset.exists_mem_notMem_of_card_lt_card hB
+    refine ⟨c, fun i => Nat.lt_succ_iff.1 (Finset.mem_range.1 (Fintype.mem_piFinset.1 hcMem i)), fun l hl h => hcNotMem ?_⟩
+    exact Finset.mem_biUnion.2 ⟨l, hl, Finset.mem_filter.2 ⟨hcMem, h⟩⟩
 
 end ArithmeticCore.UniformDegreeBound2

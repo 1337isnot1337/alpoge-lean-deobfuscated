@@ -45,9 +45,9 @@ private theorem canonical_height_eq_transport (hL : CanonicalHeightConvergence) 
   have hlim := hL A B hD (e P)
   have hdiff : Tendsto (fun m : ℕ ↦ ((2 ^ m) • e P).naiveHeight / 4 ^ m -
       ((2 ^ m) • P).naiveHeight / 4 ^ m) atTop (𝓝 0) := by
-    have hGeom : Tendsto (fun m : ℕ ↦ C / (4 : ℝ) ^ m) atTop (𝓝 0) :=
+    have hTendstoZero : Tendsto (fun m : ℕ ↦ C / (4 : ℝ) ^ m) atTop (𝓝 0) :=
       tendsto_const_nhds.div_atTop (tendsto_pow_atTop_atTop_of_one_lt (by norm_num))
-    refine squeeze_zero_norm (fun m ↦ ?_) hGeom
+    refine squeeze_zero_norm (fun m ↦ ?_) hTendstoZero
     rw [Real.norm_eq_abs, ← sub_div, abs_div, abs_of_pos (by positivity : (0 : ℝ) < 4 ^ m)]
     gcongr
     have h := hC ((2 ^ m) • P)
@@ -61,7 +61,7 @@ private theorem log_disc_le {A B : ℤ} (hD : shortDiscriminantFactor A B ≠ 0)
     Real.log |(shortDiscriminantFactor A B : ℝ)| ≤ Real.log 31 + shortCurveHeight A B := by
   have hpos : (0 : ℝ) < |(shortDiscriminantFactor A B : ℝ)| := abs_pos.mpr (by exact_mod_cast hD)
   set M : ℝ := max (max ((|A| : ℝ) ^ 3) ((B : ℝ) ^ 2)) 2
-  have hMBound : (0 : ℝ) < M := lt_of_lt_of_le (by norm_num) (le_max_right _ _)
+  have hMPos : (0 : ℝ) < M := lt_of_lt_of_le (by norm_num) (le_max_right _ _)
   have h1 : (|A| : ℝ) ^ 3 ≤ M := (le_max_left _ _).trans (le_max_left _ _)
   have h2 : (B : ℝ) ^ 2 ≤ M := (le_max_right _ _).trans (le_max_left _ _)
   have hbound : |(shortDiscriminantFactor A B : ℝ)| ≤ 31 * M := by
@@ -74,7 +74,7 @@ private theorem log_disc_le {A B : ℤ} (hD : shortDiscriminantFactor A B ≠ 0)
       _ ≤ 31 * M := by linarith
   calc Real.log |(shortDiscriminantFactor A B : ℝ)| ≤ Real.log (31 * M) := Real.log_le_log hpos hbound
     _ = Real.log 31 + shortCurveHeight A B := by
-        rw [Real.log_mul (by norm_num) hMBound.ne']
+        rw [Real.log_mul (by norm_num) hMPos.ne']
         rfl
 
 private theorem log_two_le_height_bound (A B : ℤ) : Real.log 2 ≤ shortCurveHeight A B :=
@@ -84,31 +84,31 @@ private theorem log_numeric_bound : Real.log 31 + 12 * Real.log 36 ≤ 77 * Real
   have h31 : Real.log 31 ≤ 5 * Real.log 2 := by
     calc Real.log 31 ≤ Real.log (2 ^ 5) := Real.log_le_log (by norm_num) (by norm_num)
       _ = 5 * Real.log 2 := by rw [Real.log_pow]; norm_num
-  have hPowMono3 : Real.log 36 ≤ 6 * Real.log 2 := by
+  have hLog36Le : Real.log 36 ≤ 6 * Real.log 2 := by
     calc Real.log 36 ≤ Real.log (2 ^ 6) := Real.log_le_log (by norm_num) (by norm_num)
       _ = 6 * Real.log 2 := by rw [Real.log_pow]; norm_num
   linarith
 
 theorem canonical_height_lower_bound_minimal : MinimalModelLowerBoundStep := by
-  intro c hHeightLower hMinimal hIndepAux11 hCover3
+  intro c hHeightLower hMinimal hIndepAux hCover
   obtain ⟨hc, hLc⟩ := hHeightLower
-  have hPosDiv : (0 : ℝ) < c / 78 := div_pos hc (by norm_num)
-  refine ⟨hPosDiv, fun W hΔ hMin2 P hP ↦ ?_⟩
-  obtain ⟨A, B, hdisc, hReductionBound, hValBound13, e, a, b, ha, he⟩ := hMinimal W hΔ hMin2
-  rw [canonical_height_eq_transport hIndepAux11.1 hCover3 hdisc e ha he P]
+  have hcDivPos : (0 : ℝ) < c / 78 := div_pos hc (by norm_num)
+  refine ⟨hcDivPos, fun W hΔ hWProp P hP ↦ ?_⟩
+  obtain ⟨A, B, hdisc, hReductionBound, hValBound, e, a, b, ha, he⟩ := hMinimal W hΔ hWProp
+  rw [canonical_height_eq_transport hIndepAux.1 hCover hdisc e ha he P]
   have hnt : ¬ IsOfFinAddOrder (e P) := by
     intro h
     apply hP
     simpa using e.symm.toAddMonoidHom.isOfFinAddOrder h
-  have hLow4 := hLc A B hdisc hReductionBound (e P) hnt
-  have hDiscLe2 : Real.log |(W.Δ : ℝ)| ≤ 78 * shortCurveHeight A B := by
+  have hHeightBound := hLc A B hdisc hReductionBound (e P) hnt
+  have hLogDiscLe : Real.log |(W.Δ : ℝ)| ≤ 78 * shortCurveHeight A B := by
     have h1 := log_disc_le hdisc
     have h2 := log_two_le_height_bound A B
     have h3 := log_numeric_bound
     linarith
   calc c / 78 * Real.log |(W.Δ : ℝ)| ≤ c / 78 * (78 * shortCurveHeight A B) :=
-        mul_le_mul_of_nonneg_left hDiscLe2 hPosDiv.le
+        mul_le_mul_of_nonneg_left hLogDiscLe hcDivPos.le
     _ = c * shortCurveHeight A B := by ring
-    _ ≤ canonicalHeight4 (e P) := hLow4
+    _ ≤ canonicalHeight4 (e P) := hHeightBound
 
 end ArithmeticResults

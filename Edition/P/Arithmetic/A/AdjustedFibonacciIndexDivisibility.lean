@@ -23,37 +23,37 @@ end FibCongruencesToAdjustedDivisibility
 
 open FibCongruencesToAdjustedDivisibility in
 theorem prime_dvd_fib_adjusted_of_congruences : FibCongruencesToAdjustedDivisibility := by
-  intro hEq2 hIterBound9 p hp h2 h5
+  intro hEq hPrimeProp p hp h2 h5
   have := Fact.mk hp
-  obtain ⟨hF, hOneLeF⟩ := hEq2 p hp h2
-  have hLeftNeZero : (2 : ZMod p) ≠ 0 := by
+  obtain ⟨hF, hFibCong⟩ := hEq p hp h2
+  have hTwoNeZero : (2 : ZMod p) ≠ 0 := by
     exact_mod_cast prime_cast_ne_zero_of_ne hp Nat.prime_two h2
   have hFiveNeZero : (5 : ZMod p) ≠ 0 := by
     exact_mod_cast prime_cast_ne_zero_of_ne hp Nat.prime_five h5
   have hp1 : 1 ≤ p := hp.one_lt.le
-  have hFiberSum : Nat.fib (p + 1) = Nat.fib (p - 1) + Nat.fib p := by
+  have hFibSucc : Nat.fib (p + 1) = Nat.fib (p - 1) + Nat.fib p := by
     have h := Nat.fib_add_two (n := p - 1)
     rwa [show p - 1 + 2 = p + 1 by omega, show p - 1 + 1 = p by omega] at h
   rcases ZMod.pow_div_two_eq_neg_one_or_one p hFiveNeZero with hu | hu
-  · have hCongr3 : p % 5 = 1 ∨ p % 5 = 4 := (hIterBound9 p hp h2 h5).mp hu
-    have hidx : fibPrimeIndex p = p - 1 := by simp [fibPrimeIndex, hCongr3]
+  · have hMod7 : p % 5 = 1 ∨ p % 5 = 4 := (hPrimeProp p hp h2 h5).mp hu
+    have hidx : fibPrimeIndex p = p - 1 := by simp [fibPrimeIndex, hMod7]
     rw [hidx, ← ZMod.natCast_eq_zero_iff]
-    rw [hu] at hF hOneLeF
-    have hpAux6 : (Nat.fib (p + 1) : ZMod p) = 1 := by
-      have h : (2 : ZMod p) * Nat.fib (p + 1) = 2 * 1 := by rw [hOneLeF]; ring
-      exact mul_left_cancel₀ hLeftNeZero h
-    rw [hFiberSum, Nat.cast_add, hF] at hpAux6
-    simpa using hpAux6
-  · have hNonzero : (5 : ZMod p) ^ (p / 2) ≠ 1 := by
+    rw [hu] at hF hFibCong
+    have hFibCast : (Nat.fib (p + 1) : ZMod p) = 1 := by
+      have h : (2 : ZMod p) * Nat.fib (p + 1) = 2 * 1 := by rw [hFibCong]; ring
+      exact mul_left_cancel₀ hTwoNeZero h
+    rw [hFibSucc, Nat.cast_add, hF] at hFibCast
+    simpa using hFibCast
+  · have hFivePowNe : (5 : ZMod p) ^ (p / 2) ≠ 1 := by
       rw [hu]
       intro h
-      apply hLeftNeZero
+      apply hTwoNeZero
       have : (2 : ZMod p) = 1 - (-1) := by ring
       rw [this, h, sub_self]
-    have hCongr3 : ¬ (p % 5 = 1 ∨ p % 5 = 4) := fun h => hNonzero ((hIterBound9 p hp h2 h5).mpr h)
-    have hidx : fibPrimeIndex p = p + 1 := by simp [fibPrimeIndex, hCongr3]
+    have hMod7 : ¬ (p % 5 = 1 ∨ p % 5 = 4) := fun h => hFivePowNe ((hPrimeProp p hp h2 h5).mpr h)
+    have hidx : fibPrimeIndex p = p + 1 := by simp [fibPrimeIndex, hMod7]
     rw [hidx, ← ZMod.natCast_eq_zero_iff]
-    rw [hu, add_neg_cancel] at hOneLeF
-    exact (mul_eq_zero.mp hOneLeF).resolve_left hLeftNeZero
+    rw [hu, add_neg_cancel] at hFibCong
+    exact (mul_eq_zero.mp hFibCong).resolve_left hTwoNeZero
 
 end ArithmeticCore.ExplicitTowerInstances

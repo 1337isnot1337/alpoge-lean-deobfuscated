@@ -55,8 +55,8 @@ private lemma tendsto_qParam_pow_mul_eval {P : ℂ[X]} {m : ℕ} (hm : P.natDegr
     intro τ
     rw [eval_eq_sum_range' (Nat.lt_succ_of_le hm), Finset.mul_sum]
     refine Finset.sum_congr rfl fun k hk ↦ ?_
-    have hkm2 : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-    rw [← pow_sub_mul_pow (qParam 1 (τ : ℂ)) hkm2, mul_pow]
+    have hkLeM4 : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+    rw [← pow_sub_mul_pow (qParam 1 (τ : ℂ)) hkLeM4, mul_pow]
     ring
   have hlim : Tendsto (fun τ : ℍ ↦ ∑ k ∈ Finset.range (m + 1),
       P.coeff k * qParam 1 (τ : ℂ) ^ (m - k) * (qParam 1 (τ : ℂ) * jInvariant τ) ^ k) atImInfty
@@ -64,14 +64,14 @@ private lemma tendsto_qParam_pow_mul_eval {P : ℂ[X]} {m : ℕ} (hm : P.natDegr
     tendsto_finsetSum _ fun k _ ↦
       (tendsto_const_nhds.mul ((qParam_tendsto_atImInfty one_pos).pow _)).mul
         (tendsto_qParam_mul_j.pow k)
-  have hVal2 : ∑ k ∈ Finset.range (m + 1), P.coeff k * (0 : ℂ) ^ (m - k) * 1 ^ k = P.coeff m := by
+  have hSumCoeff : ∑ k ∈ Finset.range (m + 1), P.coeff k * (0 : ℂ) ^ (m - k) * 1 ^ k = P.coeff m := by
     rw [Finset.sum_eq_single m]
     · simp
-    · intro k hk hkm2
+    · intro k hk hkLeM4
       have hk' : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
       simp [zero_pow (show m - k ≠ 0 by omega)]
     · simp
-  rw [hVal2] at hlim
+  rw [hSumCoeff] at hlim
   exact hlim.congr fun τ ↦ (key τ).symm
 
 theorem natDegree_le_of_qExpansion {P : ℂ[X]} {a : ℕ} {c : ℕ → ℂ} {f : ℍ → ℂ}
@@ -80,7 +80,7 @@ theorem natDegree_le_of_qExpansion {P : ℂ[X]} {a : ℕ} {c : ℕ → ℂ} {f :
   have hF : Tendsto (fun τ : ℍ ↦ qParam 1 (τ : ℂ) ^ a * P.eval (jInvariant τ)) atImInfty
       (𝓝 (c 0)) :=
     tendsto_of_hasSum_qExpansion fun τ ↦ by simpa [hP] using he τ
-  have hdeg : P.natDegree ≤ a := by
+  have hDegLe : P.natDegree ≤ a := by
     by_contra hlt
     rw [not_le] at hlt
     have hP0 : P ≠ 0 := by
@@ -95,6 +95,6 @@ theorem natDegree_le_of_qExpansion {P : ℂ[X]} {a : ℕ} {c : ℕ → ℂ} {f :
       rw [← mul_assoc, ← pow_add, Nat.sub_add_cancel hlt.le]
     rw [h4] at h3
     exact leadingCoeff_ne_zero.mpr hP0 (tendsto_nhds_unique (tendsto_qParam_pow_mul_eval le_rfl) h3)
-  exact ⟨hdeg, tendsto_nhds_unique (tendsto_qParam_pow_mul_eval hdeg) hF⟩
+  exact ⟨hDegLe, tendsto_nhds_unique (tendsto_qParam_pow_mul_eval hDegLe) hF⟩
 
 end ModularInvariant

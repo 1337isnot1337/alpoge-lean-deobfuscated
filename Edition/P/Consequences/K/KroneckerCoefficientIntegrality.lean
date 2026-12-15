@@ -42,11 +42,11 @@ private lemma sl_mod_mul_vec_injective {p : ℕ} (γ : SL(2, ℤ)) :
     simpa only [Int.coe_castRingHom] using this
   rwa [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, h1, Matrix.one_mulVec, Matrix.one_mulVec] at h
 theorem kronecker_coeff_div_is_integral (hT : KroneckerFrickeInputs) (k : Fin 3) (p l : ℕ) [Fact p.Prime]
-    (hl : l.Prime) (hLogLePow2 : ¬ l ∣ 6 * p) {τ₀ : ℍ} (hj : IsIntegral ℤ (modularJ τ₀))
+    (hl : l.Prime) (hlNotDvd2 : ¬ l ∣ 6 * p) {τ₀ : ℍ} (hj : IsIntegral ℤ (modularJ τ₀))
     (m : Option (Fin 2 → ZMod p) →₀ ℕ) : IsIntegral ℤ ((kroneckerPolynomial k p l τ₀).coeff m / l) := by
   classical
-  obtain ⟨hDistEq, hExp⟩ := hT.kronecker k p l hl hLogLePow2
-  have hLowerBound : (l : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hl.ne_zero
+  obtain ⟨kroneckerWit, hExp⟩ := hT.kronecker k p l hl hlNotDvd2
+  have hLNeZero : (l : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hl.ne_zero
   have hinj : ∀ γ : SL(2, ℤ), Function.Injective
       (Option.map ((γ.1.map ((↑) : ℤ → ZMod p)).mulVec ·)) := fun γ =>
     Option.map_injective (sl_mod_mul_vec_injective γ)
@@ -54,7 +54,7 @@ theorem kronecker_coeff_div_is_integral (hT : KroneckerFrickeInputs) (k : Fin 3)
     Equiv.ofBijective _ (Finite.injective_iff_bijective.1 (hinj γ))
   let F : Equiv.Perm (Option (Fin 2 → ZMod p)) → ℍ → ℂ := fun σ τ =>
     (kroneckerPolynomial k p l τ).coeff (m.mapDomain σ) / l
-  have hRewrite2 : ∀ γ : SL(2, ℤ), ∃ e' : Equiv.Perm (Equiv.Perm (Option (Fin 2 → ZMod p))),
+  have hPermExists : ∀ γ : SL(2, ℤ), ∃ e' : Equiv.Perm (Equiv.Perm (Option (Fin 2 → ZMod p))),
       ∀ σ τ, F σ (γ • τ) = F (e' σ) τ := by
     intro γ
     refine ⟨Equiv.mulLeft (e γ)⁻¹, fun σ τ => ?_⟩
@@ -63,13 +63,13 @@ theorem kronecker_coeff_div_is_integral (hT : KroneckerFrickeInputs) (k : Fin 3)
       congr 1
       funext x
       simp
-    simp only [F, hDistEq, Equiv.coe_mulLeft]
+    simp only [F, kroneckerWit, Equiv.coe_mulLeft]
     rw [hm]
     exact congrArg (· / (l : ℂ)) (MvPolynomial.coeff_rename_mapDomain _ (hinj γ) _ _)
   choose A β hβ hA using fun σ : Equiv.Perm (Option (Fin 2 → ZMod p)) => hExp (m.mapDomain σ) 1
   choose c hcR hBetaLe2 using hβ
   set b := Finset.univ.sup A
-  have hNotDvd3 : ∀ σ, HasShiftedQExpansion2 p (A σ) (F σ) (c σ) := by
+  have hSigmaSpec : ∀ σ, HasShiftedQExpansion2 p (A σ) (F σ) (c σ) := by
     intro σ
     obtain ⟨hd, hs⟩ := hA σ
     simp only [one_smul] at hd hs
@@ -84,9 +84,9 @@ theorem kronecker_coeff_div_is_integral (hT : KroneckerFrickeInputs) (k : Fin 3)
     · simp only [F]
       ring
   have := is_integral_value_of_integral_j hT.symmetricFunctions F b
-    (fun σ n => if n < b - A σ then 0 else c σ (n - (b - A σ))) hRewrite2
+    (fun σ n => if n < b - A σ then 0 else c σ (n - (b - A σ))) hPermExists
     (fun σ n => by split_ifs; exacts [zero_mem _, hcR σ _])
-    (fun σ => qexp_shift_of_le (hNotDvd3 σ) (Finset.le_sup (Finset.mem_univ σ))) hj 1
+    (fun σ => qexp_shift_of_le (hSigmaSpec σ) (Finset.le_sup (Finset.mem_univ σ))) hj 1
   simpa [F, Finsupp.mapDomain_id] using this
 
 end ArithmeticResults

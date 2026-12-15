@@ -22,10 +22,10 @@ private theorem aeval_comp_ring_hom8 {σ K L : Type} [CommRing K] [CommRing L] (
 
 theorem alg_of_size_map_iff {τ K L : Type} [CommRing K] [CommRing L] (f : K →+* L) (hf : Function.Injective f)
     (g : ℕ) (y : τ → K) (x : K) : AlgOfSize2 g (f ∘ y) (f x) ↔ AlgOfSize2 g y x := by
-  have hWitness : (fun o : Option τ => o.elim (f x) (f ∘ y)) = f ∘ fun o : Option τ => o.elim x y := by
+  have hElimComp : (fun o : Option τ => o.elim (f x) (f ∘ y)) = f ∘ fun o : Option τ => o.elim x y := by
     funext o; cases o <;> rfl
   unfold AlgOfSize2 Exceptional2
-  simp only [hWitness, aeval_comp_ring_hom8, map_eq_zero_iff f hf]
+  simp only [hElimComp, aeval_comp_ring_hom8, map_eq_zero_iff f hf]
 
 theorem log_jacobian_det_map {K L : Type} [Field K] [CharZero K] [Field L] [CharZero L] {s : ℕ} (f : K →+* L)
     (D : Fin s → Derivation ℚ K K) (D' : Fin s → Derivation ℚ L L) (hD : ∀ a u, D' a (f u) = f (D a u))
@@ -62,20 +62,20 @@ theorem ratio_bound_lift_to_alg_closure : ClosureRatioBoundOfAlgClosed := by
   let ψ : gen c →+* gen (ι ∘ c) := (ι.comp (algebraMap (gen c) E.K)).codRestrict (gen (ι ∘ c)) hmem
   have hψ : Function.Injective ψ := fun z w h => Subtype.ext (hι (congrArg Subtype.val h))
   have halg : IsAlgebraic (gen (ι ∘ c)) (ι x) := hx.ringHom_of_comp_eq ψ ι hψ (by ext z; rfl)
-  have hFrameCond : E'.StructuralData g (ι ∘ c) := ⟨hc.1, hc.2.1, fun l => (alg_of_size_map_iff ι hι g E.y (c l)).2 (hc.2.2 l)⟩
-  have hJac : logJacobianDet D' (ι ∘ τ) ≠ 0 := by
+  have hFamilyMap : E'.StructuralData g (ι ∘ c) := ⟨hc.1, hc.2.1, fun l => (alg_of_size_map_iff ι hι g E.y (c l)).2 (hc.2.2 l)⟩
+  have hWronskNe : logJacobianDet D' (ι ∘ τ) ≠ 0 := by
     rw [log_jacobian_det_map ι D D' hD']
     exact (map_ne_zero ι).2 hτ
-  have hUpper : ∀ f ∈ gen (ι ∘ c), AlgOfSize2 (G g) E'.y f →
+  have hGenAlg : ∀ f ∈ gen (ι ∘ c), AlgOfSize2 (G g) E'.y f →
       RatioValuationBound O strict (logJacobianRatio D' (ι ∘ τ) b f) f := by
-    intro f hf hFrameEstimate
+    intro f hf hfAlg
     rw [hGenMap] at hf
     obtain ⟨f₀, hf₀, rfl⟩ := (IntermediateField.mem_map _).1 hf
-    change AlgOfSize2 _ (ι ∘ E.y) (ι f₀) at hFrameEstimate
+    change AlgOfSize2 _ (ι ∘ E.y) (ι f₀) at hfAlg
     change RatioValuationBound O strict (logJacobianRatio D' (ι ∘ τ) b (ι f₀)) (ι f₀)
     rw [log_jacobian_ratio_map ι D D' hD']
-    exact hgen f₀ hf₀ ((alg_of_size_map_iff ι hι _ E.y f₀).1 hFrameEstimate)
-  have key := hbound E' O g s γ (ι ∘ c) D' (ι ∘ τ) b hO hFrameCond hJac strict hUpper (ι x) halg
+    exact hgen f₀ hf₀ ((alg_of_size_map_iff ι hι _ E.y f₀).1 hfAlg)
+  have key := hbound E' O g s γ (ι ∘ c) D' (ι ∘ τ) b hO hFamilyMap hWronskNe strict hGenAlg (ι x) halg
     ((alg_of_size_map_iff ι hι g E.y x).2 hxs)
   rwa [log_jacobian_ratio_map ι D D' hD'] at key
 

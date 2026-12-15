@@ -137,13 +137,13 @@ theorem span_sections_of_chart_relations (hg : 2 ≤ g) (h : X.IsFourCanonicalCh
       rw [hΦ, (hrel c).1 hc, aevalAeval_boundedPolynomialOfCoeffs]
       simp only [div_pow]
       field_simp⟩
-  have hSpan : Submodule.span X.F (Set.range fun a => (∑ t, z a (Sum.inl t) • chartRelationTerm e la la' G G' k (Sum.inl t)) *
+  have hSpanEq : Submodule.span X.F (Set.range fun a => (∑ t, z a (Sum.inl t) • chartRelationTerm e la la' G G' k (Sum.inl t)) *
       derivativeWrt X.F X.x (chartX (evalLinearTriple e la)) ^ k) = (Submodule.span X.F (Set.range z)).map Φ := by
     rw [Submodule.map_span, ← Set.range_comp]
     congr 2
     funext a
     exact (hΦ (z a)).symm
-  rw [hSpan]
+  rw [hSpanEq]
   refine le_antisymm ?_ fun s hs => ?_
   · rw [Submodule.map_le_iff_le_comap, Submodule.span_le]
     rintro _ ⟨a, rfl⟩
@@ -160,9 +160,9 @@ theorem span_sections_of_chart_relations (hg : 2 ≤ g) (h : X.IsFourCanonicalCh
     rw [eq_boundedPolynomialOfCoeffs (q := N') hN'.degree_lt hN'.total_degree_le, aevalAeval_boundedPolynomialOfCoeffs]
     rfl
   have n1 := eq_div_of_mul_eq (pow_ne_zero _ hD) hN.eq
-  have hFirstBound4 := eq_div_of_mul_eq (pow_ne_zero _ hD') hN'.eq
+  have hEqDiv := eq_div_of_mul_eq (pow_ne_zero _ hD') hN'.eq
   refine ⟨c, (hz c).1 ((hrel c).2 ?_), ?_⟩
-  · rw [hinl, e1, e2, n1, hFirstBound4]
+  · rw [hinl, e1, e2, n1, hEqDiv]
     simp only [div_pow]
     field_simp
   · rw [hΦ, hinl, e1, n1]

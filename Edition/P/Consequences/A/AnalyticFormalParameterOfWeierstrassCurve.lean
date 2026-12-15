@@ -223,7 +223,7 @@ private lemma hasDerivAt_derivWeierstrassP {z : ℂ} (hz : z ∉ L.lattice) :
 private lemma deriv_derivWeierstrassP_eq2 {z : ℂ} (hz : z ∉ L.lattice)
     (hD : L.derivWeierstrassP z ≠ 0) :
     deriv L.derivWeierstrassP z = 6 * L.weierstrassP z ^ 2 - L.g₂ / 2 := by
-  have hZeroTerm : (fun u => L.derivWeierstrassP u ^ 2 -
+  have hWeierstrassODE : (fun u => L.derivWeierstrassP u ^ 2 -
       (4 * L.weierstrassP u ^ 3 - L.g₂ * L.weierstrassP u - L.g₃)) =ᶠ[𝓝 z] fun _ => 0 := by
     filter_upwards [L.isClosed_lattice.isOpen_compl.mem_nhds hz] with u hu
     rw [L.derivWeierstrassP_sq u hu]
@@ -231,7 +231,7 @@ private lemma deriv_derivWeierstrassP_eq2 {z : ℂ} (hz : z ∉ L.lattice)
   have hP := hasDerivAt_weierstrassP L hz
   have h1 := ((hasDerivAt_derivWeierstrassP L hz).pow 2).sub
     ((((hP.pow 3).const_mul 4).sub (hP.const_mul L.g₂)).sub_const L.g₃)
-  have h2 := (hasDerivAt_const z (0 : ℂ)).congr_of_eventuallyEq hZeroTerm
+  have h2 := (hasDerivAt_const z (0 : ℂ)).congr_of_eventuallyEq hWeierstrassODE
   have h3 := h1.unique h2
   norm_num at h3
   have h4 : L.derivWeierstrassP z *
@@ -299,9 +299,9 @@ private lemma eventually_curve_equation (hW : IsCompatiblePeriodPair W L) : ∀�
   filter_upwards [eventually_nonvanishing_near_zero W L] with z hg
   rcases eq_or_ne z 0 with rfl | hz
   · simp [paramZ_zero, paramW_zero]
-  obtain ⟨hLevel, hy, -⟩ := regular_point_of_ne_zero W L hz hg
+  obtain ⟨point13, hy, -⟩ := regular_point_of_ne_zero W L hz hg
   rw [paramZ_eq_of_ne_zero W L hz, paramW_eq_of_ne_zero W L hz]
-  exact paramW_equation_algebraic W _ _ hy (weierstrass_equation_off_lattice W L hW hLevel)
+  exact paramW_equation_algebraic W _ _ hy (weierstrass_equation_off_lattice W L hW point13)
 
 private lemma hasDerivAt_paramZ_zero : HasDerivAt (paramZ W L) 1 0 := by
   have hX := (analyticAt_scaledX W L).differentiableAt.hasDerivAt
@@ -319,44 +319,44 @@ private lemma eventually_hasDerivAt_paramZ (hW : IsCompatiblePeriodPair W L) : �
   filter_upwards [eventually_nonvanishing_near_zero W L] with z hg
   rcases eq_or_ne z 0 with rfl | hz
   · simpa [paramZ_zero, paramW_zero] using hasDerivAt_paramZ_zero W L
-  obtain ⟨hLevel, hy, hD⟩ := regular_point_of_ne_zero W L hz hg
-  have hP := hasDerivAt_weierstrassP L hLevel
+  obtain ⟨point13, hy, hD⟩ := regular_point_of_ne_zero W L hz hg
+  have hP := hasDerivAt_weierstrassP L point13
   have hX : HasDerivAt (shiftedWeierstrassX W L) (L.derivWeierstrassP z) z := hP.sub_const _
   have hY : HasDerivAt (weierstrassY W L)
       ((deriv L.derivWeierstrassP z - W.a₁ * L.derivWeierstrassP z) / 2) z :=
-    (((hasDerivAt_derivWeierstrassP L hLevel).sub (hX.const_mul W.a₁)).sub_const W.a₃).div_const 2
+    (((hasDerivAt_derivWeierstrassP L point13).sub (hX.const_mul W.a₁)).sub_const W.a₃).div_const 2
   have hq := hX.neg.div hY hy
   simp only [Pi.neg_apply] at hq
   have heq : (fun u => -shiftedWeierstrassX W L u / weierstrassY W L u) =ᶠ[𝓝 z] paramZ W L := by
-    filter_upwards [L.isClosed_lattice.isOpen_compl.mem_nhds hLevel] with u hu
+    filter_upwards [L.isClosed_lattice.isOpen_compl.mem_nhds point13] with u hu
     have hu0 : u ≠ 0 := fun h => hu (h ▸ L.lattice.zero_mem)
     rw [paramZ_eq_of_ne_zero W L hu0]
   rw [paramZ_eq_of_ne_zero W L hz, paramW_eq_of_ne_zero W L hz]
   refine (hq.congr_of_eventuallyEq heq.symm).congr_deriv ?_
-  refine deriv_paramZ_algebraic_identity W _ _ _ _ hy rfl ?_ (weierstrass_equation_off_lattice W L hW hLevel)
-  rw [deriv_derivWeierstrassP_eq2 L hLevel hD, hW.1, shiftedWeierstrassX]
+  refine deriv_paramZ_algebraic_identity W _ _ _ _ hy rfl ?_ (weierstrass_equation_off_lattice W L hW point13)
+  rw [deriv_derivWeierstrassP_eq2 L point13 hD, hW.1, shiftedWeierstrassX]
   ring
 
 private lemma eventually_paramW_eq_inverse : ∀ᶠ z in 𝓝 (0 : ℂ), paramW W L z = uniformizedNegInverseY W L z := by
   filter_upwards [eventually_nonvanishing_near_zero W L] with z hg
   rcases eq_or_ne z 0 with rfl | hz
   · simp [paramW_zero, uniformizedNegInverseY, L.lattice.zero_mem]
-  obtain ⟨hLevel, -, -⟩ := regular_point_of_ne_zero W L hz hg
-  simp only [uniformizedNegInverseY, hLevel, ↓reduceIte]
+  obtain ⟨point13, -, -⟩ := regular_point_of_ne_zero W L hz hg
+  simp only [uniformizedNegInverseY, point13, ↓reduceIte]
   rw [paramW_eq_of_ne_zero W L hz, weierstrassY, shiftedWeierstrassX, div_div_eq_mul_div]
   ring
 
 end Derivative
 
 theorem exists_formal_point_of_analytic_log : AnalyticFormalPointRealization := by
-  intro W L hW φ g hPhiNonneg hg
+  intro W L hW φ g hgDef hg
   have sg : HasSeriesNearZero g φ := hg
   have hgAnalytic : AnalyticAt ℂ g 0 := sg.analyticAt2
   have hg0 : g 0 = 0 := by
     have hs := hasSum_single (f := fun n : ℕ => coeff n φ * (0 : ℂ) ^ n) 0
       (fun n hn => by simp [hn])
     rw [hg.self_of_nhds.unique hs]
-    simpa [coeff_zero_eq_constantCoeff_apply] using hPhiNonneg
+    simpa [coeff_zero_eq_constantCoeff_apply] using hgDef
   have hgt : Tendsto g (𝓝 0) (𝓝 0) := by
     simpa [hg0] using hgAnalytic.continuousAt.tendsto
   set t := paramZ W L ∘ g
@@ -366,28 +366,28 @@ theorem exists_formal_point_of_analytic_log : AnalyticFormalPointRealization := 
   have hwAnalytic : AnalyticAt ℂ w 0 :=
     (show AnalyticAt ℂ (paramW W L) (g 0) by rw [hg0]; exact analyticAt_paramW W L).comp hgAnalytic
   have st := hasSeriesNearZero_taylorSeries htAnalytic
-  have swapLabel := hasSeriesNearZero_taylorSeries hwAnalytic
-  set htu2 := taylorSeries t
+  have hTaylor := hasSeriesNearZero_taylorSeries hwAnalytic
+  set taylorT := taylorSeries t
   set ws := taylorSeries w
-  refine ⟨(htu2, ws), ?_, ?_, ?_⟩
+  refine ⟨(taylorT, ws), ?_, ?_, ?_⟩
   · unfold IsFormalWeierstrassPoint
     refine ⟨?_, ?_, ?_⟩
-    · simp [htu2, constantCoeff_taylorSeries, t, hg0, paramZ_zero]
+    · simp [taylorT, constantCoeff_taylorSeries, t, hg0, paramZ_zero]
     · simp [ws, constantCoeff_taylorSeries, w, hg0, paramW_zero]
-    · have coordElem2 := (((((st.pow 3).add (((hasSeriesNearZero_const W.a₁).mul st).mul swapLabel)).add
-        (((hasSeriesNearZero_const W.a₂).mul (st.pow 2)).mul swapLabel)).add ((hasSeriesNearZero_const W.a₃).mul (swapLabel.pow 2))).add
-        (((hasSeriesNearZero_const W.a₄).mul st).mul (swapLabel.pow 2))).add ((hasSeriesNearZero_const W.a₆).mul (swapLabel.pow 3))
-      refine swapLabel.unique2 (coordElem2.congr ?_)
+    · have hPolyComp := (((((st.pow 3).add (((hasSeriesNearZero_const W.a₁).mul st).mul hTaylor)).add
+        (((hasSeriesNearZero_const W.a₂).mul (st.pow 2)).mul hTaylor)).add ((hasSeriesNearZero_const W.a₃).mul (hTaylor.pow 2))).add
+        (((hasSeriesNearZero_const W.a₄).mul st).mul (hTaylor.pow 2))).add ((hasSeriesNearZero_const W.a₆).mul (hTaylor.pow 3))
+      refine hTaylor.unique2 (hPolyComp.congr ?_)
       filter_upwards [hgt.eventually (eventually_curve_equation W L hW)] with q hq
       simp only [Pi.add_apply, Pi.mul_apply, Pi.pow_apply, t, w, Function.comp_apply]
       exact hq.symm
   · unfold IsFormalPointLog
-    refine ⟨hPhiNonneg, ?_⟩
+    refine ⟨hgDef, ?_⟩
     have sU := (((((hasSeriesNearZero_const 1).sub2 ((hasSeriesNearZero_const W.a₁).mul st)).sub2
       ((hasSeriesNearZero_const W.a₂).mul (st.pow 2))).sub2
-      (((hasSeriesNearZero_const 2).mul (hasSeriesNearZero_const W.a₃)).mul swapLabel)).sub2
-      ((((hasSeriesNearZero_const 2).mul (hasSeriesNearZero_const W.a₄)).mul st).mul swapLabel)).sub2
-      (((hasSeriesNearZero_const 3).mul (hasSeriesNearZero_const W.a₆)).mul (swapLabel.pow 2))
+      (((hasSeriesNearZero_const 2).mul (hasSeriesNearZero_const W.a₃)).mul hTaylor)).sub2
+      ((((hasSeriesNearZero_const 2).mul (hasSeriesNearZero_const W.a₄)).mul st).mul hTaylor)).sub2
+      (((hasSeriesNearZero_const 3).mul (hasSeriesNearZero_const W.a₆)).mul (hTaylor.pow 2))
     have e := (st.derivative2).unique2 ((sg.derivative2.mul sU).congr ?_)
     · rw [e, show (C (2 : ℂ) : ℂ⟦X⟧) = 2 from map_ofNat C 2,
         show (C (3 : ℂ) : ℂ⟦X⟧) = 3 from map_ofNat C 3, map_one]
@@ -397,6 +397,6 @@ theorem exists_formal_point_of_analytic_log : AnalyticFormalPointRealization := 
     simp only [Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, t, w, Function.comp_apply]
     rw [(hT.comp q hgq.differentiableAt.hasDerivAt).deriv]
     ring
-  · exact swapLabel.congr (hgt.eventually (eventually_paramW_eq_inverse W L))
+  · exact hTaylor.congr (hgt.eventually (eventually_paramW_eq_inverse W L))
 
 end ArithmeticResults

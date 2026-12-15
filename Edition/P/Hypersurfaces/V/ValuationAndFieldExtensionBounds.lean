@@ -12,13 +12,13 @@ variable (K₀ : Type) {K Ω : Type} [Field K₀] [Field Ω] [Algebra K₀ Ω] [
 
 theorem exists_finite_base_set_for_valuation_mem {W : Set Ω} (h : W.Finite) : ∃ T : Set K₀, T.Finite ∧ ∀ O : ValuationSubring Ω, (∀ t ∈ T, algebraMap K₀ Ω t ∈ O) → ∀ x ∈ W, x ∈ O := by
   refine ⟨⋃ x ∈ W, (minpoly K₀ x).coeffs, h.biUnion fun _ _ => Finset.finite_toSet _, fun O o x m => ?_⟩
-  obtain ⟨q, e, -, normExponent⟩ := lifts_and_natDegree_eq_and_monic (f := algebraMap O Ω) ((lifts_iff_coeff_lifts _).2 fun n => by
+  obtain ⟨q, e, -, hMonic⟩ := lifts_and_natDegree_eq_and_monic (f := algebraMap O Ω) ((lifts_iff_coeff_lifts _).2 fun n => by
     refine ⟨⟨algebraMap K₀ Ω ((minpoly K₀ x).coeff n), ?_⟩, (coeff_map _ n).symm⟩
     by_cases z : (minpoly K₀ x).coeff n = 0
     · rw [z, map_zero]
       exact O.zero_mem
     · exact o _ (Set.mem_biUnion m (coeff_mem_coeffs z))) ((minpoly.monic (Algebra.IsIntegral.isIntegral (R := K₀) x)).map (algebraMap K₀ Ω))
-  obtain ⟨y, rfl⟩ := IsIntegrallyClosed.algebraMap_eq_of_integral (R := O) (x := x) ⟨q, normExponent, by rw [← eval_map, e, eval_map_algebraMap, minpoly.aeval]⟩
+  obtain ⟨y, rfl⟩ := IsIntegrallyClosed.algebraMap_eq_of_integral (R := O) (x := x) ⟨q, hMonic, by rw [← eval_map, e, eval_map_algebraMap, minpoly.aeval]⟩
   exact y.2
 
 variable (K) [Field K] [Algebra K₀ K] [Algebra K Ω] [IsScalarTower K₀ K Ω] [FiniteDimensional K₀ K]

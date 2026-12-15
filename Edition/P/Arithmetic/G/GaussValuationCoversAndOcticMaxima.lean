@@ -18,10 +18,8 @@ theorem gauss_valuation_parameter_eq_one {t : F} {w : Valuation F Γ} (hw : w �
   simpa using h
 
 theorem bound_of_gauss_valuation_cover {V : Type} (S : V → DirectionalValuationSystem 2 K F D) {t g : F} {c : K}
-    (hN : ∀ x, isNormCompatible K (S x).projectedUnitValuation) (hcov : ∀ w ∈ gaussValuations K t, ∃ x,
-        (S x).projectedUnitValuation.IsEquiv w)
-    (h : ∀ x, (∃ w ∈ gaussValuations K t, (S x).projectedUnitValuation.IsEquiv w) →
-        (S x).projectedUnitValuation g ≤ (S x).projectedUnitValuation (ι c)) :
+    (hN : ∀ x, isNormCompatible K (S x).projectedUnitValuation) (hcov : ∀ w ∈ gaussValuations K t, ∃ x, (S x).projectedUnitValuation.IsEquiv w)
+    (h : ∀ x, (∃ w ∈ gaussValuations K t, (S x).projectedUnitValuation.IsEquiv w) → (S x).projectedUnitValuation g ≤ (S x).projectedUnitValuation (ι c)) :
     Le K t g ‖c‖ := by
   intro w hw c' hc'
   obtain ⟨x, hx⟩ := hcov w hw
@@ -30,8 +28,7 @@ theorem bound_of_gauss_valuation_cover {V : Type} (S : V → DirectionalValuatio
   exact (hx g (ι c')).1 (h1.trans h2)
 
 theorem strict_bound_of_finite_gauss_cover {V : Type} [Finite V] (S : V → DirectionalValuationSystem 2 K F D) {t g : F}
-    (hN : ∀ x, isNormCompatible K (S x).projectedUnitValuation) (hcov : ∀ w ∈ gaussValuations K t, ∃ x,
-        (S x).projectedUnitValuation.IsEquiv w)
+    (hN : ∀ x, isNormCompatible K (S x).projectedUnitValuation) (hcov : ∀ w ∈ gaussValuations K t, ∃ x, (S x).projectedUnitValuation.IsEquiv w)
     (h : ∀ x, (∃ w ∈ gaussValuations K t, (S x).projectedUnitValuation.IsEquiv w) → (S x).projectedUnitValuation g < 1) :
     StrictLe K t g 1 := by
   choose c hc using fun x => (S x).scale g
@@ -47,9 +44,9 @@ theorem strict_bound_of_finite_gauss_cover {V : Type} [Finite V] (S : V → Dire
       · have h1 := h x0 hG
         rw [hc x0] at h1
         have h5 : ¬ ‖(1:K)‖ ≤ ‖c x0‖ := fun h2 => by
-          have h6 := ((hN x0) 1 (c x0)).2 h2
-          rw [map_one, map_one] at h6
-          exact absurd h1 (not_lt.2 h6)
+          have hN1 := ((hN x0) 1 (c x0)).2 h2
+          rw [map_one, map_one] at hN1
+          exact absurd h1 (not_lt.2 hN1)
         simpa using not_le.1 h5
       · exact zero_lt_one
     · obtain ⟨x, hx⟩ := hcov w hw
@@ -98,17 +95,17 @@ theorem both_eq_max_of_octic_diff_lt {x y : F} {M : Γ} (hM : M ≠ 0) (hmax : m
   have hy : v y ≤ M := hmax ▸ le_max_right _ _
   by_contra hc
   rcases max_choice (v x) (v y) with h | h
-  · have hxM : v x = M := h.symm.trans hmax
-    have hyAux4 : v y < M := lt_of_le_of_ne hy (fun e => hc ⟨hxM, e⟩)
+  · have hXVal2 : v x = M := h.symm.trans hmax
+    have hYVal4 : v y < M := lt_of_le_of_ne hy (fun e => hc ⟨hXVal2, e⟩)
     have hMulLe33 : v (y ^ 8) < v (x ^ 8) := by
-      rw [map_pow, map_pow, hxM]; exact pow_lt_pow_left₀ hyAux4 zero_le' (by norm_num)
-    rw [Valuation.map_sub_eq_of_lt_left v hMulLe33, map_pow, hxM] at hs
+      rw [map_pow, map_pow, hXVal2]; exact pow_lt_pow_left₀ hYVal4 zero_le' (by norm_num)
+    rw [Valuation.map_sub_eq_of_lt_left v hMulLe33, map_pow, hXVal2] at hs
     exact lt_irrefl _ hs
-  · have hyAux4 : v y = M := h.symm.trans hmax
-    have hxM : v x < M := lt_of_le_of_ne hx (fun e => hc ⟨e, hyAux4⟩)
+  · have hYVal4 : v y = M := h.symm.trans hmax
+    have hXVal2 : v x < M := lt_of_le_of_ne hx (fun e => hc ⟨e, hYVal4⟩)
     have hMulLe33 : v (x ^ 8) < v (y ^ 8) := by
-      rw [map_pow, map_pow, hyAux4]; exact pow_lt_pow_left₀ hxM zero_le' (by norm_num)
-    rw [Valuation.map_sub_eq_of_lt_right v hMulLe33, map_pow, hyAux4] at hs
+      rw [map_pow, map_pow, hYVal4]; exact pow_lt_pow_left₀ hXVal2 zero_le' (by norm_num)
+    rw [Valuation.map_sub_eq_of_lt_right v hMulLe33, map_pow, hYVal4] at hs
     exact lt_irrefl _ hs
 
 theorem octic_sum_sub_lt_of_all_lt {x y z : F} {M : Γ} (hx : v x < M) (hy : v y < M) (hz : v z < M) :
@@ -126,13 +123,12 @@ theorem valuation_lt_of_pow_eight_lt {x : F} {M : Γ} (h : v (x ^ 8) < M ^ 8) : 
 
 theorem all_coords_max_and_octic_diff_lt {K : Type} [Field K] [Algebra K F] (D : Derivation K F F) (δ : F → F) {a : Fin 4 → F}
     (hNonzero : ∀ i, a i ≠ 0) (e : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (h13 : v (a 1) = v (a 3)) (s : Bool)
-    (hR : ExistsOcticWithUniqueSingularRoot.IsAdmissibleBlock D v δ
-        (ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic s a)) :
+    (hR : OcticBounds.IsAdmissibleBlock D v δ (OcticBounds.homogeneous_vanish_of_generic s a)) :
     (∀ i, v (a i) = n746359 v a) ∧ v (a 0 ^ 8 - a 1 ^ 8) < n746359 v a ^ 8 := by
   have hle := coord_valuation_le_max v a
   have hM : n746359 v a ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff v).2 (hNonzero 0))) (hle 0))
   have e2 : a 2 ^ 8 - a 3 ^ 8 = a 0 ^ 8 - a 1 ^ 8 := by linear_combination -e
-  obtain ⟨i0, hiBound3⟩ := exists_coord_valuation_eq_max v a
+  obtain ⟨i0, hi0Max⟩ := exists_coord_valuation_eq_max v a
   have hNotMax01Lt : ¬ max (v (a 0)) (v (a 1)) < n746359 v a := by
     intro h
     have h0 : v (a 0) < n746359 v a := lt_of_le_of_lt (le_max_left _ _) h
@@ -141,7 +137,7 @@ theorem all_coords_max_and_octic_diff_lt {K : Type} [Field K] [Algebra K F] (D :
     have h2 : v (a 2) < n746359 v a := valuation_lt_of_pow_eight_lt v (by
       have : a 2 ^ 8 = a 0 ^ 8 + a 3 ^ 8 - a 1 ^ 8 := by linear_combination -e
       rw [this]; exact octic_sum_sub_lt_of_all_lt v h0 h3 h1)
-    fin_cases i0 <;> simp at hiBound3 <;> simp_all
+    fin_cases i0 <;> simp at hi0Max <;> simp_all
   have hNotMax23Lt : ¬ max (v (a 2)) (v (a 3)) < n746359 v a := by
     intro h
     have h2 : v (a 2) < n746359 v a := lt_of_le_of_lt (le_max_left _ _) h
@@ -150,40 +146,38 @@ theorem all_coords_max_and_octic_diff_lt {K : Type} [Field K] [Algebra K F] (D :
     have h0 : v (a 0) < n746359 v a := valuation_lt_of_pow_eight_lt v (by
       have : a 0 ^ 8 = a 1 ^ 8 + a 2 ^ 8 - a 3 ^ 8 := by linear_combination e
       rw [this]; exact octic_sum_sub_lt_of_all_lt v h1 h2 h3)
-    fin_cases i0 <;> simp at hiBound3 <;> simp_all
+    fin_cases i0 <;> simp at hi0Max <;> simp_all
   have hMax01 : max (v (a 0)) (v (a 1)) = n746359 v a := le_antisymm (max_le (hle 0) (hle 1)) (not_lt.1 hNotMax01Lt)
-  have hMax23Norm : max (v (a 2)) (v (a 3)) = n746359 v a := le_antisymm (max_le (hle 2) (hle 3)) (not_lt.1 hNotMax23Lt)
+  have hMax23 : max (v (a 2)) (v (a 3)) = n746359 v a := le_antisymm (max_le (hle 2) (hle 3)) (not_lt.1 hNotMax23Lt)
   have fin : v (a 0 ^ 8 - a 1 ^ 8) < n746359 v a ^ 8 → (∀ i, v (a i) = n746359 v a) ∧ v (a 0 ^ 8 - a 1 ^ 8) < n746359 v a ^ 8 := by
     intro h3
     obtain ⟨p0, p1⟩ := both_eq_max_of_octic_diff_lt v hM hMax01 h3
-    obtain ⟨p2, hStep16⟩ := both_eq_max_of_octic_diff_lt v hM hMax23Norm (by rw [e2]; exact h3)
+    obtain ⟨p2, hP2⟩ := both_eq_max_of_octic_diff_lt v hM hMax23 (by rw [e2]; exact h3)
     exact ⟨fun i => by fin_cases i <;> assumption, h3⟩
   have hpos : 0 < n746359 v a := zero_lt_iff.2 hM
-  have hNormPow8Pos : 0 < n746359 v a ^ 8 := pow_pos hpos 8
+  have hPow8Pos : 0 < n746359 v a ^ 8 := pow_pos hpos 8
   cases s
-  · have hs : ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic false a =
-      a := by simp [ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic]
+  · have hs : OcticBounds.homogeneous_vanish_of_generic false a = a := by simp [OcticBounds.homogeneous_vanish_of_generic]
     rw [hs] at hR
-    unfold ExistsOcticWithUniqueSingularRoot.IsAdmissibleBlock at hR
+    unfold OcticBounds.IsAdmissibleBlock at hR
     split_ifs at hR with hem
-    · exact absurd ((div_lt_one₀ hpos).1 (by     simpa [ExistsOcticWithUniqueSingularRoot.e721402] using hem)) hNotMax01Lt
+    · exact absurd ((div_lt_one₀ hpos).1 (by     simpa [OcticBounds.e721402] using hem)) hNotMax01Lt
     · apply fin
       have := hR.2.1
-      simp only [ExistsOcticWithUniqueSingularRoot.o097893, ExistsOcticWithUniqueSingularRoot.octicDifference] at this
-      exact (div_lt_one₀ hNormPow8Pos).1 this
-  · have hs : ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic true a =
-      swapPairs3 a := by simp [ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic]
+      simp only [OcticBounds.o097893, OcticBounds.octicDifference] at this
+      exact (div_lt_one₀ hPow8Pos).1 this
+  · have hs : OcticBounds.homogeneous_vanish_of_generic true a = swapPairs3 a := by simp [OcticBounds.homogeneous_vanish_of_generic]
     rw [hs] at hR
-    unfold ExistsOcticWithUniqueSingularRoot.IsAdmissibleBlock at hR
+    unfold OcticBounds.IsAdmissibleBlock at hR
     have hA := coord_max_swap_pairs v a
     split_ifs at hR with hem
-    · simp only [ExistsOcticWithUniqueSingularRoot.e721402, hA] at hem
+    · simp only [OcticBounds.e721402, hA] at hem
       exact absurd ((div_lt_one₀ hpos).1 (by simpa      [swapPairs3] using hem)) hNotMax23Lt
     · apply fin
       have := hR.2.1
-      simp only [ExistsOcticWithUniqueSingularRoot.o097893, ExistsOcticWithUniqueSingularRoot.octicDifference, hA] at this
+      simp only [OcticBounds.o097893, OcticBounds.octicDifference, hA] at this
       rw [← e2]
-      exact (div_lt_one₀ hNormPow8Pos).1 (by simpa [swapPairs3] using this)
+      exact (div_lt_one₀ hPow8Pos).1 (by simpa [swapPairs3] using this)
 
 end
 end ArithmeticCore.GaussNorm

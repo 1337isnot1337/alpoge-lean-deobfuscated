@@ -38,12 +38,12 @@ private theorem sum_prime_factors_inv_sq_le (n : ℕ) :
 
 private theorem card_prime_factors_le_logb_two (n : ℕ) (hn : 1 ≤ n) :
     (n.primeFactors.card : ℝ) ≤ Real.logb 2 n := by
-  have hPowBound8 : 2 ^ n.primeFactors.card ≤ n :=
+  have hTwoPowCardLe : 2 ^ n.primeFactors.card ≤ n :=
     (Finset.pow_card_le_prod _ _ _ fun p hp => (Nat.prime_of_mem_primeFactors hp).two_le).trans
       (Nat.le_of_dvd (by omega) (Nat.prod_primeFactors_dvd n))
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   rw [Real.le_logb_iff_rpow_le (by norm_num) hn', Real.rpow_natCast]
-  exact_mod_cast hPowBound8
+  exact_mod_cast hTwoPowCardLe
 
 theorem prime_factor_sum_and_card_bounds : PrimeFactorSumBounds := fun n hn =>
   ⟨sum_prime_factors_inv_sq_le n, card_prime_factors_le_logb_two n hn⟩

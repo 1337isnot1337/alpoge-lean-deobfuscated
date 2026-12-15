@@ -44,7 +44,7 @@ theorem PairHeightBound.mono {G G' : ℕ → ℕ} (h : PairHeightBound G) (le : 
         (add_nonneg zero_le_one ((Real.log_intCast_nonneg _).trans_eq (Real.log_abs _).symm)))
 
 theorem height_bound_of_ackermann_pair_bound {k : ℕ} (bound : PairHeightBound fun g => ack k (g + 5)) (log : PairLogFormCriterion)
-    (basis : RationalDerivationBasis) (forms2 : PluriFormEvaluation) (model : ModelRegularForms) : EffectiveHeightSearch :=
+    (basis : RationalDerivationBasis) (hPluri : PluriFormEvaluation) (model : ModelRegularForms) : EffectiveHeightSearch :=
   have dual := dual_derivation_basis_reduction signed_polynomial_correctness basis
   have clear := poly_system_ideal_witness_spec signed_polynomial_correctness
   search_height_bound_assembly ⟨_, computable₂_ack.comp (.const k) (Primrec.nat_add.comp .id (.const 5)).to_comp,
@@ -54,7 +54,7 @@ theorem height_bound_of_ackermann_pair_bound {k : ℕ} (bound : PairHeightBound 
       (definable_unsat_re_package signed_polynomial_correctness polyFamilyClosure_holds rePred_closure diophantineRelationClosure_holds definableFunctionClosure_holds clear)
       (bidefinable_certificate_package polyFamilyClosure_holds diophantineRelationClosure_holds definableFunctionClosure_holds)
       (certificate_height_bound_proof signed_polynomial_correctness polynomial_bound_properties2 polyFamilyClosure_holds log dual)
-      (certificate_existence_proof signed_polynomial_correctness dual (tower_reduction_proof forms2 model))
+      (certificate_existence_proof signed_polynomial_correctness dual (tower_reduction_proof hPluri model))
       (power_series_hensel_lift_spec signed_polynomial_correctness) (generic_specialization_locus_spec signed_polynomial_correctness))
 
 end ArithmeticCore.SearchHeights2

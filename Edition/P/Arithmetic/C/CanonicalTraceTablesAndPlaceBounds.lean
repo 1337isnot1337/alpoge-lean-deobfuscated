@@ -29,23 +29,20 @@ structure EquationTraceTable.RepresentsEquationsAndTraces {F K κ : Type} [Field
   eqn : ∀ c, t.χ c = η.charPoly (u c)
   trace : ∀ γ, t.τ γ = η.tracePoly (∏ c, u c ^ (γ c : ℕ))
 
-theorem ReducedBasisFamily.exists_canonical_scaled_chart_tables {Ω φ : Type} (V : ReducedBasisFamily hT s d Ω)
-    {b : ChartBranchData s V.coefficientRing}
-    (hb : ∀ o, (V.C o).CompatibleBranchData (V.f o) (b.filtrationRingMap (V.value2 o))) (sc : φ →
-        ExtendedBasisIndex s.σ.g → V.coefficientRing) :
+theorem ReducedBasisFamily.exists_canonical_scaled_chart_tables {Ω φ : Type} (V : ReducedBasisFamily hT s d Ω) {b : ChartBranchData s V.coefficientRing}
+    (hb : ∀ o, (V.C o).CompatibleBranchData (V.f o) (b.filtrationRingMap (V.value2 o))) (sc : φ → ExtendedBasisIndex s.σ.g → V.coefficientRing) :
     ∃ t : ScaledChartTables s φ V.coefficientRing, t.scale = sc ∧
       (∀ o (c : LineSelection s φ), (t.filtrationRingMap (V.value2 o)).Valid2 c (b.filtrationRingMap (V.value2 o))) ∧
       ∀ o f η, ((t.filtrationRingMap (V.value2 o)).table f η).RepresentsEquationsAndTraces ((V.C o).eventual_base_mem η)
         fun c => V.value2 o (sc f c) • (V.C o).extendedFrameValues (V.f o) η c := by
-  have hBAux6 : b.Valid2 :=
-    ChartBranchData.Valid2.of_jointly_injective_maps heightControlledRing.values_jointly_detect_zero fun o =>
-        (hb o).valid_of_compatible_branch_data
+  have hBProp : b.Valid2 :=
+    ChartBranchData.Valid2.of_jointly_injective_maps heightControlledRing.values_jointly_detect_zero fun o => (hb o).valid_of_compatible_branch_data
   have hn : 0 < s.σ.chartDegree2 := by have := s.σ.eight_le_chartDegree; omega
   have key := fun (f : φ) (η : s.LineIndex) =>
     exists_compatible_equation_trace_table (F := fun o => (V.X o).F) (K := fun o => (V.X o).K) (J := V.J)
       (x := fun o => (V.C o).chartX3 (s.lineChart η)) (y := fun o => (V.C o).chartY3 (s.lineChart η))
       (η := fun o => (V.C o).eventual_base_mem η) (D := (8 * s.σ.chartDegree2 + 2) * s.degreeSquaredAddRank) s.traceExponentCount hn
-      (s.line_degree_pos η) (ChartBranchData.line_data_generator_change_conditions hBAux6.branch (sc f) η)
+      (s.line_degree_pos η) (ChartBranchData.line_data_generator_change_conditions hBProp.branch (sc f) η)
       (fun o => by rw [← ChartBranchData.line_data_map]; exact (hb o).plane_model _ η)
       (fun o => by rw [← ChartBranchData.line_data_map]; exact (hb o).denom_ne_zero3 _ η)
       (fun o => by rw [← ChartBranchData.line_data_map]; exact ((hb o).coord_eq_line_parameter _ η).symm)
@@ -67,8 +64,7 @@ theorem ReducedBasisFamily.exists_canonical_scaled_chart_tables {Ω φ : Type} (
 variable {F K κ : Type} [Field F] [NumberField F] [Field K] [Algebra F K] [Fintype κ] {N : ℕ} {t : EquationTraceTable κ N F}
   {η : Frame F K} {u : κ → K}
 
-theorem EquationTraceTable.RepresentsEquationsAndTraces.finite_place_le_one (h : t.RepresentsEquationsAndTraces η u)
-    {l : HeightOneSpectrum (𝓞 F)}
+theorem EquationTraceTable.RepresentsEquationsAndTraces.finite_place_le_one (h : t.RepresentsEquationsAndTraces η u) {l : HeightOneSpectrum (𝓞 F)}
     (hu : ∀ c, u c ∈ η.localIntegralClosure l) : ∀ z ∈ t.constraintCoeffs, FinitePlace.mk l z ≤ 1 := by
   rintro z (hz | hz)
   · obtain ⟨c, ij, rfl⟩ := Set.mem_iUnion.1 hz
@@ -79,8 +75,7 @@ theorem EquationTraceTable.RepresentsEquationsAndTraces.finite_place_le_one (h :
     exact (mk_le_one_iff_valuation_le_one l _).2
       (Frame.trace_integral_coeffs (prod_mem fun c _ => pow_mem (hu c) _) i)
 
-theorem EquationTraceTable.RepresentsEquationsAndTraces.infinite_place_constraint_coeff_bound (h :
-    t.RepresentsEquationsAndTraces η u) {v : InfinitePlace F} {B D n : ℕ}
+theorem EquationTraceTable.RepresentsEquationsAndTraces.infinite_place_constraint_coeff_bound (h : t.RepresentsEquationsAndTraces η u) {v : InfinitePlace F} {B D n : ℕ}
     (hD : ∀ c, η.HasPoleBound2 D (u c)) (hn : η.degree3 ≤ n) (hB : n * D ≤ B) (hB' : Fintype.card κ * N * D ≤ B) {M : ℝ}
     (hM : 1 ≤ M) (hu : ∀ c, η.matrixHeight v B (u c) ≤ M) :
     ∀ z ∈ t.constraintCoeffs, v z ≤ lagrangeCoeffConstant B * 2 ^ n * M ^ (n + Fintype.card κ * N) := by
@@ -110,7 +105,7 @@ theorem EquationTraceTable.RepresentsEquationsAndTraces.infinite_place_constrain
               exact fun c _ => pow_nonneg (Frame.matrixHeight_nonneg (η := η) (v := v) (B := B) _) _
         _ = M ^ (∑ c, (γ c : ℕ)) := Finset.prod_pow_eq_pow_sum _ _ _
         _ ≤ M ^ (n + Fintype.card κ * N) := pow_le_pow_right₀ hM (by omega)
-    have hdeg : (η.degree3 : ℝ) ≤ 2 ^ n := by exact_mod_cast hn.trans Nat.lt_two_pow_self.le
+    have hEtaLe : (η.degree3 : ℝ) ≤ 2 ^ n := by exact_mod_cast hn.trans Nat.lt_two_pow_self.le
     refine (hb.trace_coeff_place_le i).trans ?_
     gcongr
     exact Frame.matrixHeight_nonneg _

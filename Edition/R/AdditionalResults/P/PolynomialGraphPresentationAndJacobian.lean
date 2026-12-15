@@ -232,17 +232,17 @@ def graphPreSubmersivePresentation (f : τ → MvPolynomial σ R) (v : τ → σ
     (graphPreSubmersivePresentation f v hWitness).map = v :=
   rfl
 
-def columnMinor2 (f : τ → MvPolynomial σ R) (v : τ → σ) : Matrix τ τ (MvPolynomial σ R) :=
+def transposeJacobian (f : τ → MvPolynomial σ R) (v : τ → σ) : Matrix τ τ (MvPolynomial σ R) :=
   Matrix.of fun i j => MvPolynomial.pderiv (v i) (f j)
 
 theorem selectedJacobianMatrix_apply (f : τ → MvPolynomial σ R) (v : τ → σ) (i j : τ) :
-    columnMinor2 f v i j = MvPolynomial.pderiv (v i) (f j) :=
+    transposeJacobian f v i j = MvPolynomial.pderiv (v i) (f j) :=
   rfl
 
 theorem graph_jacobiMatrix_eq_neg_map [Fintype τ] [DecidableEq τ]
     (f : τ → MvPolynomial σ R) (v : τ → σ) (hWitness : Function.Injective v) :
     (graphPreSubmersivePresentation f v hWitness).jacobiMatrix
-      = -((columnMinor2 f v).map
+      = -((transposeJacobian f v).map
           (fun p => MvPolynomial.map (MvPolynomial.C : R →+* MvPolynomial τ R) p)) := by
   ext i j
   rw [Algebra.PreSubmersivePresentation.jacobiMatrix_apply]
@@ -253,21 +253,21 @@ theorem graph_jacobiMatrix_eq_neg_map [Fintype τ] [DecidableEq τ]
 theorem graph_jacobian_eq_signed_det [Fintype τ] [DecidableEq τ]
     (f : τ → MvPolynomial σ R) (v : τ → σ) (hWitness : Function.Injective v) :
     (graphPreSubmersivePresentation f v hWitness).jacobian
-      = (-1 : PolynomialGraphAlgebra f) ^ Fintype.card τ * polynomialGraphEquiv f (columnMinor2 f v).det := by
-  have hMapEq12 : ((columnMinor2 f v).map
+      = (-1 : PolynomialGraphAlgebra f) ^ Fintype.card τ * polynomialGraphEquiv f (transposeJacobian f v).det := by
+  have hDetMap : ((transposeJacobian f v).map
       (fun p => MvPolynomial.map (MvPolynomial.C : R →+* MvPolynomial τ R) p)).det
-      = MvPolynomial.map (MvPolynomial.C : R →+* MvPolynomial τ R) (columnMinor2 f v).det :=
+      = MvPolynomial.map (MvPolynomial.C : R →+* MvPolynomial τ R) (transposeJacobian f v).det :=
     (RingHom.map_det (MvPolynomial.map (MvPolynomial.C : R →+* MvPolynomial τ R))
-      (columnMinor2 f v)).symm
+      (transposeJacobian f v)).symm
   rw [Algebra.PreSubmersivePresentation.jacobian_eq_jacobiMatrix_det,
-    graph_jacobiMatrix_eq_neg_map, Matrix.det_neg, hMapEq12, map_mul, map_pow,
+    graph_jacobiMatrix_eq_neg_map, Matrix.det_neg, hDetMap, map_mul, map_pow,
     map_neg, map_one]
   congr 1
   exact graphEval_map_C f _
 
 theorem isUnit_graph_jacobian_iff [Fintype τ] [DecidableEq τ]
     (f : τ → MvPolynomial σ R) (v : τ → σ) (hWitness : Function.Injective v) :
-    IsUnit (graphPreSubmersivePresentation f v hWitness).jacobian ↔ IsUnit (columnMinor2 f v).det := by
+    IsUnit (graphPreSubmersivePresentation f v hWitness).jacobian ↔ IsUnit (transposeJacobian f v).det := by
   rw [graph_jacobian_eq_signed_det]
   constructor
   · intro h

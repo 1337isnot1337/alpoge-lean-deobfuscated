@@ -72,7 +72,7 @@ theorem exists_scalar_list_of_integral (R : Set Ω) {y : Ω}
   obtain ⟨p, hp, he⟩ := hy
   choose G hG using fun k : ℕ => exists_scalar_list_of_mem_closure R (p.coeff k).2
   refine ⟨(List.range (p.natDegree + 1)).flatMap G, ?_⟩
-  have hCoeffBound : ∀ k, (p.map (Subring.closure (Set.range (algebraMap L Ω) ∪ R)).subtype).coeff k ∈
+  have hMapCoeffMem : ∀ k, (p.map (Subring.closure (Set.range (algebraMap L Ω) ∪ R)).subtype).coeff k ∈
       Subring.closure ((algebraMap L Ω) '' {a | a ∈ (List.range (p.natDegree + 1)).flatMap G} ∪ R) := by
     intro k
     rw [coeff_map]
@@ -84,7 +84,7 @@ theorem exists_scalar_list_of_integral (R : Set Ω) {y : Ω}
       Subring.closure ((algebraMap L Ω) '' {a | a ∈ (List.range (p.natDegree + 1)).flatMap G} ∪ R) := by
     intro c hc
     obtain ⟨k, -, rfl⟩ := mem_coeffs_iff.1 hc
-    exact hCoeffBound k
+    exact hMapCoeffMem k
   refine ⟨_, (monic_toSubring _ _ hsub).2 (hp.map _), ?_⟩
   have e1 := congrArg (fun q => q.eval y) (map_toSubring _ _ hsub)
   simp only [eval_map] at e1

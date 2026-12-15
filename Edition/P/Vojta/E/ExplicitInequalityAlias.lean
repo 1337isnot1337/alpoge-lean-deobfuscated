@@ -11,6 +11,6 @@ namespace ArithmeticCore.V.Bounded2.ExplicitInequalities2
 
 open StatementData NumberField Height Module ArithmeticCore.V.Vojta
 
-def ImplicitDerivativeHeightFromQuotient : Prop := Lang2.ImplicitDerivativeHeightFromQuotient
+def ImplicitDerivativeHeightFromQuotient : Prop := Implicit.ImplicitDerivativeHeightFromQuotient
 
 end ArithmeticCore.V.Bounded2.ExplicitInequalities2

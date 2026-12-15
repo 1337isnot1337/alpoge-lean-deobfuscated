@@ -11,16 +11,14 @@ public import P.Consequences.W.WeierstrassAuxiliaryTaylorBounds
 
 namespace ArithmeticResults.EllipticTorsionTheory.FinalCountingInequality
 
-theorem transcendence_parameter_choice_holds (formHeight2 : PolarizationDirectionalVanish) (hHeightAux23 : AuxFunctionAnalyticAt)
-    (hSum2 : ShiftedHalfPeriodNotInLattice) (hSumAux20 : CauchyDerivativeEstimate) (hFinalEstimate6 : StripInterpolationAssembly)
-    (hAddStep : TranslateShiftsTorsionIndex) (hMinimalInput : BilinearBoundsFromShift) (hApprox4 : FactorizationFromLatticeAvoidance)
-    (hGroupEstimate2 : TaylorCoefficientBoundAssembly) (hReduction34 : PigeonholeParameterInequality) (hConclusion9 :
-        ParameterChoiceInequalities)
-    (hInvariant : TaylorSmallnessAssembly) (hCriterion2 : VanishingCombinationAssembly) : TranscendenceParameterChoice :=
-  fun hRelation24 hDiscr3 hConstruct2 hInput24 =>
-    hCriterion2 formHeight2 hHeightAux23 hSum2 hInput24 (hMinimalInput hAddStep) hReduction34
-      (hInvariant (hFinalEstimate6 hRelation24 hDiscr3) (hMinimalInput hAddStep) (hApprox4 hSum2)
-          (hGroupEstimate2 hHeightAux23 hSum2 hSumAux20)
-        hConclusion9) hConstruct2
+theorem transcendence_parameter_choice_holds (hFrameCoords2 : PolarizationDirectionalVanish) (hHeightAux23 : AuxFunctionAnalyticAt)
+    (hShiftedHalfPeriod : ShiftedHalfPeriodNotInLattice) (hSumAux20 : CauchyDerivativeEstimate) (hFinalEstimate6 : StripInterpolationAssembly)
+    (hTorsionIndex : TranslateShiftsTorsionIndex) (hBilinearBounds : BilinearBoundsFromShift) (hFactorization12 : FactorizationFromLatticeAvoidance)
+    (hGroupEstimate2 : TaylorCoefficientBoundAssembly) (hReduction34 : PigeonholeParameterInequality) (hConclusion9 : ParameterChoiceInequalities)
+    (hTaylorSmallness : TaylorSmallnessAssembly) (hVanishingCombination : VanishingCombinationAssembly) : TranscendenceParameterChoice :=
+  fun hRelation hDiscr hConstruct hInput24 =>
+    hVanishingCombination hFrameCoords2 hHeightAux23 hShiftedHalfPeriod hInput24 (hBilinearBounds hTorsionIndex) hReduction34
+      (hTaylorSmallness (hFinalEstimate6 hRelation hDiscr) (hBilinearBounds hTorsionIndex) (hFactorization12 hShiftedHalfPeriod) (hGroupEstimate2 hHeightAux23 hShiftedHalfPeriod hSumAux20)
+        hConclusion9) hConstruct
 
 end ArithmeticResults.EllipticTorsionTheory.FinalCountingInequality

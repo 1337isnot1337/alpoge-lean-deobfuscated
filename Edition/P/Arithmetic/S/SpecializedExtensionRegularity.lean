@@ -58,20 +58,20 @@ end SpecializedExtensionRegularity
 
 open SpecializedExtensionRegularity in
 theorem specialized_extension_regularity : SpecializedExtensionRegularity := by
-  intro X τ _ ω S c a hApprox hT ha
+  intro X τ _ ω S c a hS hT ha
   classical
   set p : Fin X.m ⊕ Fin X.s → ℚ := X.z.val ∘ X.y
   set t₀ : Fin X.s ⊕ τ → ℚ := Sum.elim (X.z.val ∘ X.T) ω
   have memU : ∀ j, (Sum.inl j : S.γ ⊕ τ) ∈ freeCoordinates2 X S a ↔ j ∈ S.U ∧ ∀ k, a k ≠ j := by
     intro j; simp [freeCoordinates2]
-  have hMemT3 : ∀ t, (Sum.inr t : S.γ ⊕ τ) ∈ freeCoordinates2 X S a ↔ (Sum.inr t : Fin X.s ⊕ τ) ∈ S.T := by
+  have hMemIff : ∀ t, (Sum.inr t : S.γ ⊕ τ) ∈ freeCoordinates2 X S a ↔ (Sum.inr t : Fin X.s ⊕ τ) ∈ S.T := by
     intro t; simp [freeCoordinates2]
   have hpc : ∀ k, p (.inl k) = c (a k) := fun k => ((ha k).2).symm
   have hpT : Sum.elim p (Sum.elim c ω) ∘ (Sum.elim (fun l => Sum.inr (Sum.inl l))
       (Sum.elim (fun i => Sum.inl (Sum.inr i)) fun t' => Sum.inr (Sum.inr t')) :
         S.γ ⊕ (Fin X.s ⊕ τ) → (Fin X.m ⊕ Fin X.s) ⊕ (S.γ ⊕ τ)) = Sum.elim c t₀ := by
     ext (j | i | t) <;> rfl
-  have hInj14 : Function.Injective (Sum.elim (fun l => Sum.inr (Sum.inl l))
+  have hInj : Function.Injective (Sum.elim (fun l => Sum.inr (Sum.inl l))
       (Sum.elim (fun i => Sum.inl (Sum.inr i)) fun t' => Sum.inr (Sum.inr t')) :
         S.γ ⊕ (Fin X.s ⊕ τ) → (Fin X.m ⊕ Fin X.s) ⊕ (S.γ ⊕ τ)) := by
     rintro (a | a | a) (b | b | b) h <;> simp_all
@@ -90,7 +90,7 @@ theorem specialized_extension_regularity : SpecializedExtensionRegularity := by
       MvPolynomial.X (.inr (.inl j)) - MvPolynomial.X (.inl (.inl h.choose)) := by
     intro j h
     simp [extensionEquations, h]
-  refine ⟨fun l hl => ?_, fun v hWitness hsum => ?_⟩
+  refine ⟨fun l hl => ?_, fun v hv hsum => ?_⟩
   · beta_reduce
     rcases l with j | t
     · by_cases h : ∃ k, a k = j
@@ -98,34 +98,34 @@ theorem specialized_extension_regularity : SpecializedExtensionRegularity := by
         simp [hpc, h.choose_spec]
       · have hj : j ∉ S.U := fun hj => hl ((memU j).2 ⟨hj, fun k hk => h ⟨k, hk⟩⟩)
         rw [hH j hj, aeval_subst_eq_aeval_sumElim2, aeval_rename]
-        exact hApprox.1.1 j hj
-    · have ht : (Sum.inr t : Fin X.s ⊕ τ) ∉ S.T := fun h => hl ((hMemT3 t).2 h)
+        exact hS.1.1 j hj
+    · have ht : (Sum.inr t : Fin X.s ⊕ τ) ∉ S.T := fun h => hl ((hMemIff t).2 h)
       rw [hR t ht, aeval_subst_eq_aeval_sumElim2, aeval_rename, hpT]
-      have h₂ : aeval t₀ (subst c (S.R (.inr t))) = 0 := hApprox.2.1 (.inr t) ht
+      have h₂ : aeval t₀ (subst c (S.R (.inr t))) = 0 := hS.2.1 (.inr t) ht
       rwa [aeval_subst_eq_aeval_sumElim2] at h₂
   have hc : (fun j => v (.inl j)) = 0 := by
-    refine hApprox.1.2 _ (fun j hj => ?_) (fun j hj => ?_)
+    refine hS.1.2 _ (fun j hj => ?_) (fun j hj => ?_)
     · by_cases h : ∃ k, a k = j
       · have := hsum (.inl j) (fun hm => ((memU j).1 hm).2 _ h.choose_spec)
         beta_reduce at this
         rw [hA j h, sum_pderiv_subst_eq] at this
         simpa [Fintype.sum_sum_type, pderiv_X, Pi.single_apply] using this
-      · exact hWitness _ ((memU j).2 ⟨hj, fun k hk => h ⟨k, hk⟩⟩)
+      · exact hv _ ((memU j).2 ⟨hj, fun k hk => h ⟨k, hk⟩⟩)
     · have := hsum (.inl j) (fun hm => hj ((memU j).1 hm).1)
       beta_reduce at this
       rw [hH j hj, sum_pderiv_subst_eq, sum_pderiv_rename_of_injective hInjInr] at this
       exact this
   have hc' : ∀ j, v (.inl j) = 0 := fun j => congrFun hc j
   have hτ : (Sum.elim (fun _ => (0 : ℚ)) (fun t => v (.inr t)) : Fin X.s ⊕ τ → ℚ) = 0 := by
-    refine hApprox.2.2 _ (fun l hl => ?_) (fun i hi => ?_)
+    refine hS.2.2 _ (fun l hl => ?_) (fun i hi => ?_)
     · rcases l with i | t
       · rfl
-      · exact hWitness _ ((hMemT3 t).2 hl)
+      · exact hv _ ((hMemIff t).2 hl)
     · rcases i with i | t
       · exact absurd (hT i) hi
-      · have := hsum (.inr t) (fun hm => hi ((hMemT3 t).1 hm))
+      · have := hsum (.inr t) (fun hm => hi ((hMemIff t).1 hm))
         beta_reduce at this
-        rw [hR t hi, sum_pderiv_subst_eq, sum_pderiv_rename_of_injective hInj14, hpT, Fintype.sum_sum_type,
+        rw [hR t hi, sum_pderiv_subst_eq, sum_pderiv_rename_of_injective hInj, hpT, Fintype.sum_sum_type,
           Finset.sum_eq_zero (fun j _ => by simp [hc']), zero_add] at this
         change ∑ l, _ * aeval t₀ (pderiv l (subst c (S.R (.inr t)))) = 0
         simp only [pderiv_subst_eq_subst_pderiv_inr, aeval_subst_eq_aeval_sumElim2]

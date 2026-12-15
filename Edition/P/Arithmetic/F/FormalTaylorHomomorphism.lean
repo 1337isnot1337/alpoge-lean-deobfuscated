@@ -17,15 +17,15 @@ open Finset
 variable {K : Type} [Field K] [CharZero K] (D : Derivation ℚ K K)
 
 theorem iterate_mul_leibniz2 (a b : K) (n : ℕ) :
-    D^[n] (a * b) = ∑ ij ∈ antidiagonal n, (n.choose ij.1 : K) * (D^[ij.1] a * D^[ij.2] b) := by
+    D^[n] (a * b) = ∑ idxPair8 ∈ antidiagonal n, (n.choose idxPair8.1 : K) * (D^[idxPair8.1] a * D^[idxPair8.2] b) := by
   induction n with
   | zero => simp
   | succ n ih =>
     rw [Function.iterate_succ_apply', ih, Finset.sum_antidiagonal_choose_succ_mul
       (fun i j => D^[i] a * D^[j] b), map_sum, ← sum_add_distrib]
-    refine sum_congr rfl fun ij hij => ?_
+    refine sum_congr rfl fun idxPair8 hij => ?_
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
-    have hc : (n.choose ij.2 : K) = n.choose ij.1 := by
+    have hc : (n.choose idxPair8.2 : K) = n.choose idxPair8.1 := by
       rw [← hij, Nat.choose_symm_add]
     rw [hc, Derivation.leibniz, Derivation.leibniz, Derivation.map_natCast]
     simp only [smul_eq_mul, Function.iterate_succ_apply']
@@ -46,13 +46,13 @@ noncomputable def taylorHom2 : K →+* PowerSeries K where
   map_mul' a b := by
     ext n
     rw [PowerSeries.coeff_mk, PowerSeries.coeff_mul, iterate_mul_leibniz2, sum_div]
-    refine sum_congr rfl fun ij hij => ?_
+    refine sum_congr rfl fun idxPair8 hij => ?_
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
     simp only [PowerSeries.coeff_mk]
-    have h := Nat.add_choose_mul_factorial_mul_factorial ij.1 ij.2
+    have h := Nat.add_choose_mul_factorial_mul_factorial idxPair8.1 idxPair8.2
     rw [← Nat.choose_symm_add, hij] at h
-    have hc : (n.choose ij.1 : K) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by omega)).ne'
-    have h' : (n.factorial : K) = n.choose ij.1 * ij.1.factorial * ij.2.factorial := by
+    have hc : (n.choose idxPair8.1 : K) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by omega)).ne'
+    have h' : (n.factorial : K) = n.choose idxPair8.1 * idxPair8.1.factorial * idxPair8.2.factorial := by
       exact_mod_cast h.symm
     rw [h']
     field_simp

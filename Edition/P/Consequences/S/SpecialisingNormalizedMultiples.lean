@@ -19,44 +19,44 @@ theorem specialise_normalized_nsmul_coords (S : ProductCompatibility) {Ω : Type
     (hUnitImage : ∀ (a : A) (l : Fin (S.r + 1)), (a : Ω) * compositeMap l = 1 → φ a ≠ 0) :
     ∃ hCombinedMem : ∀ l, compositeMap l ∈ A, (R • P).Has2 fun l => φ ⟨compositeMap l, hCombinedMem l⟩ := by
   classical
-  obtain ⟨J, hIndexJ, -⟩ := S.exists_coupling A.val Subtype.val_injective φ
-  have hmem : (basePoint29, P) ∈ J := (hIndexJ basePoint29 P).2 ⟨fun l => ⟨ξ l, hXiMem l⟩, hHas7, hP⟩
-  have hMemR2 : (R • basePoint29, R • P) ∈ J := by simpa using J.nsmul_mem hmem R
-  obtain ⟨z, hzMem3, hEvalAux⟩ := (hIndexJ _ _).1 hMemR2
-  obtain ⟨u, -, hu⟩ := hzMem3.exists_finite_approx_smul hXiNonzero
-  have hSpecialization2 : ∀ l, compositeMap l = u * (z l : Ω) := fun l => by simp [hu]
-  obtain ⟨hRegular, toHeightOne⟩ : ∃ hRegular, φ (z hRegular) ≠ 0 := by
+  obtain ⟨J, hJSpec, -⟩ := S.exists_coupling A.val Subtype.val_injective φ
+  have hmem : (basePoint29, P) ∈ J := (hJSpec basePoint29 P).2 ⟨fun l => ⟨ξ l, hXiMem l⟩, hHas7, hP⟩
+  have hSmulMem : (R • basePoint29, R • P) ∈ J := by simpa using J.nsmul_mem hmem R
+  obtain ⟨z, hzMem, hzSpec⟩ := (hJSpec _ _).1 hSmulMem
+  obtain ⟨u, -, hu⟩ := hzMem.exists_finite_approx_smul hXiNonzero
+  have hCombined : ∀ l, compositeMap l = u * (z l : Ω) := fun l => by simp [hu]
+  obtain ⟨regIndex, hPhiNe2⟩ : ∃ regIndex, φ (z regIndex) ≠ 0 := by
     by_contra h
     push Not at h
-    exact hEvalAux.ne_zero_of_ne_zero (funext h)
-  obtain ⟨v, hWitness⟩ := hunit _ toHeightOne
-  have hzEq : φ (z o') ≠ 0 := by
-    have h1 : ((z o' * ↑v⁻¹ : A) : Ω) * compositeMap hRegular = 1 := by
-      have hVEq : ((v : A) : Ω) * ((↑v⁻¹ : A) : Ω) = 1 := by
+    exact hzSpec.ne_zero_of_ne_zero (funext h)
+  obtain ⟨v, hvEq⟩ := hunit _ hPhiNe2
+  have hPhiNe : φ (z o') ≠ 0 := by
+    have h1 : ((z o' * ↑v⁻¹ : A) : Ω) * compositeMap regIndex = 1 := by
+      have hUnitMul : ((v : A) : Ω) * ((↑v⁻¹ : A) : Ω) = 1 := by
         rw [← Subalgebra.coe_mul, Units.mul_inv, Subalgebra.coe_one]
-      rw [hSpecialization2, Subalgebra.coe_mul, ← hWitness]
+      rw [hCombined, Subalgebra.coe_mul, ← hvEq]
       calc (z o' : Ω) * ((↑v⁻¹ : A) : Ω) * (u * ((v : A) : Ω)) = u * (z o' : Ω) * (((v : A) : Ω) * ((↑v⁻¹ : A) : Ω)) := by ring
-        _ = 1 := by rw [hVEq, mul_one, ← hSpecialization2, ho']
-    have h2 := hUnitImage _ hRegular h1
+        _ = 1 := by rw [hUnitMul, mul_one, ← hCombined, ho']
+    have h2 := hUnitImage _ regIndex h1
     rw [map_mul] at h2
     exact left_ne_zero_of_mul h2
-  obtain ⟨w, hw⟩ := hunit _ hzEq
+  obtain ⟨w, hw⟩ := hunit _ hPhiNe
   have hwu : (((w⁻¹ : Aˣ) : A) : Ω) = u := by
-    have h1 : u * (z o' : Ω) = 1 := by rw [← hSpecialization2, ho']
+    have h1 : u * (z o' : Ω) = 1 := by rw [← hCombined, ho']
     have h2 : (((w⁻¹ : Aˣ) : A) : Ω) * (z o' : Ω) = 1 := by
       rw [← hw, ← Subalgebra.coe_mul, Units.inv_mul, Subalgebra.coe_one]
-    have hZero : (z o' : Ω) ≠ 0 := right_ne_zero_of_mul_eq_one h1
-    exact mul_right_cancel₀ hZero (h2.trans h1.symm)
-  have hMemAlgebra : ∀ l, compositeMap l ∈ A := fun l => by
-    rw [hSpecialization2, ← hwu]
+    have hzNe : (z o' : Ω) ≠ 0 := right_ne_zero_of_mul_eq_one h1
+    exact mul_right_cancel₀ hzNe (h2.trans h1.symm)
+  have hCombMem : ∀ l, compositeMap l ∈ A := fun l => by
+    rw [hCombined, ← hwu]
     exact A.mul_mem (SetLike.coe_mem _) (SetLike.coe_mem _)
-  refine ⟨hMemAlgebra, ?_⟩
-  have hFun : (fun l => φ ⟨compositeMap l, hMemAlgebra l⟩) = φ ((w⁻¹ : Aˣ) : A) • fun l => φ (z l) := by
+  refine ⟨hCombMem, ?_⟩
+  have hPhiSmul : (fun l => φ ⟨compositeMap l, hCombMem l⟩) = φ ((w⁻¹ : Aˣ) : A) • fun l => φ (z l) := by
     funext l
-    have : (⟨compositeMap l, hMemAlgebra l⟩ : A) = ((w⁻¹ : Aˣ) : A) * z l := Subtype.ext (by simp [hSpecialization2, hwu])
+    have : (⟨compositeMap l, hCombMem l⟩ : A) = ((w⁻¹ : Aˣ) : A) * z l := Subtype.ext (by simp [hCombined, hwu])
     simp [this, map_mul]
-  rw [hFun]
-  refine hEvalAux.smul ?_
+  rw [hPhiSmul]
+  refine hzSpec.smul ?_
   exact ((w⁻¹).isUnit.map φ).ne_zero
 
 end ArithmeticResults.LogCotangent2.UniformArithmeticBoundsReduction

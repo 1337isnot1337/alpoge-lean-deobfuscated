@@ -5,7 +5,7 @@ four bound specialized to the base offset.
 
 import P.Arithmetic.A.AuxiliaryCertificatesAndSelectionMonotonicity
 
-namespace ArithmeticCore.E.GrowthParameters
+namespace ArithmeticCore.E.params5
 
 def powerFourBound (b l : ℕ) : ℕ := 4 ^ ((l + b + 1) / 2) - 1
 def baseOffset : ℕ := 6
@@ -14,4 +14,4 @@ def combinedOffset : ℕ := baseOffset + 1 + 2 * growthScale
 def extendedOffset : ℕ := combinedOffset + 3
 def basePowerFourBound (l : ℕ) : ℕ := powerFourBound baseOffset l
 
-end ArithmeticCore.E.GrowthParameters
+end ArithmeticCore.E.params5

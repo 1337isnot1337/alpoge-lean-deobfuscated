@@ -309,14 +309,14 @@ theorem dyadic_jet_substitution_of_bounds : boundedTaylorShiftReduction := by
     by_cases hi : i = i₁
     · exact ⟨0, fun h => absurd hi h⟩
     · obtain ⟨P, hP⟩ := N.rel i hi; exact ⟨P, fun _ => hP⟩
-  choose pairConsistencyIndicator hPBound using hrel
+  choose gen5 hPBound using hrel
   have hGX : G' i₁ = X i₁ := by
     simp only [G', G, jet_substitution_first_eq_X i₁ N.a N.h N.first.1 N.first.2, map_X]
   have hCompInv : ∀ i, congrBelowDegree m (aeval Φ' (G' i)) (X i) := by
     intro i; have := (hInvSpec.2 (X i)).1; rwa [aeval_X] at this
   set pure : Prop := μ.degree = μ i₁ with hpure
   set Q : MvPolynomial (Fin r) ℤ :=
-    if pure then 0 else X i₁ ^ μ i₁ * ∏ i ∈ univ.erase i₁, pairConsistencyIndicator i ^ μ i with hQ
+    if pure then 0 else X i₁ ^ μ i₁ * ∏ i ∈ univ.erase i₁, gen5 i ^ μ i with hQ
   set substPoly := aeval Φ' (map ι (taylorExpansion s Q)) with hLe
   have hPureZero : pure → substPoly = 0 := by
     intro h; simp [substPoly, Q, h, taylorExpansion]
@@ -325,16 +325,16 @@ theorem dyadic_jet_substitution_of_bounds : boundedTaylorShiftReduction := by
     intro hp ν hν
     set Ψ : MvPolynomial (Fin r) ℤ →+* MvPolynomial (Fin r) F :=
       (aeval Φ').toRingHom.comp ((map ι).comp (aeval fun i => C (s i) + X i).toRingHom) with hΨ
-    have hSubstProd : substPoly = Ψ (X i₁) ^ μ i₁ * ∏ i ∈ univ.erase i₁, Ψ (pairConsistencyIndicator i) ^ μ i := by
+    have hSubstProd : substPoly = Ψ (X i₁) ^ μ i₁ * ∏ i ∈ univ.erase i₁, Ψ (gen5 i) ^ μ i := by
       rw [hLe, hQ, ite_eq_right hp]
-      change Ψ (X i₁ ^ μ i₁ * ∏ i ∈ univ.erase i₁, pairConsistencyIndicator i ^ μ i) = _
+      change Ψ (X i₁ ^ μ i₁ * ∏ i ∈ univ.erase i₁, gen5 i ^ μ i) = _
       rw [map_mul, map_pow, map_prod]
       simp_rw [map_pow]
     have hPsiXi : congrBelowDegree m (Ψ (X i₁)) (C (ι (s i₁)) + X i₁) := by
       have e : Ψ (X i₁) = C (ι (s i₁)) + aeval Φ' (G' i₁) := by
         rw [hGX]; simp [Ψ]
       rw [e]; exact congr_add (congr_refl m _) (hCompInv i₁)
-    have hPsiPow : ∀ i ∈ univ.erase i₁, congrBelowDegree m (Ψ (pairConsistencyIndicator i) ^ μ i) (X i ^ μ i) := by
+    have hPsiPow : ∀ i ∈ univ.erase i₁, congrBelowDegree m (Ψ (gen5 i) ^ μ i) (X i ^ μ i) := by
       intro i hi
       have hi' : i ≠ i₁ := ne_of_mem_erase hi
       refine congr_pow (congr_trans ?_ (hCompInv i)) _

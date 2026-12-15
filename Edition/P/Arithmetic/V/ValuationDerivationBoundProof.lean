@@ -51,25 +51,25 @@ theorem logDeriv_bound_by_units (v : Valuation K (WithZero (Multiplicative ℤ))
       (x ^ (-Multiplicative.toAdd β) * q ^ Multiplicative.toAdd α) = d a / a - d b / b := by
     rw [hquot, LogJacobianBounds.log_deriv_mul2 d ha0 (inv_ne_zero hbNeZero), LogJacobianBounds.log_deriv_inv2 d hbNeZero,
       sub_eq_add_neg]
-  have hLin2 : ((-Multiplicative.toAdd β : ℤ) : K) * (d x / x) =
+  have hLogDerivMul : ((-Multiplicative.toAdd β : ℤ) : K) * (d x / x) =
       (d a / a - d b / b) + -(((Multiplicative.toAdd α : ℤ) : K) * (d q / q)) := by
     linear_combination hab' - hDerivQuot
   have hE : v ((-Multiplicative.toAdd β : ℤ) : K) = 1 := by
     have h := LogJacobianBounds.valuation_rat_cast_eq_one v B hB ((-Multiplicative.toAdd β : ℤ) : ℚ) (by exact_mod_cast (by omega))
     rwa [Rat.cast_intCast] at h
-  have hValAlpha : v ((Multiplicative.toAdd α : ℤ) : K) ≤ 1 := by
+  have hIntValLe : v ((Multiplicative.toAdd α : ℤ) : K) ≤ 1 := by
     have h := hB _ (B.algebraMap_mem ((Multiplicative.toAdd α : ℤ) : ℚ))
     rwa [eq_ratCast, Rat.cast_intCast] at h
   refine ⟨a, ha, b, hb, hva, hvb, ?_⟩
   calc v (d x / x) = v (((-Multiplicative.toAdd β : ℤ) : K) * (d x / x)) := by rw [map_mul, hE, one_mul]
-    _ = v ((d a / a - d b / b) + -(((Multiplicative.toAdd α : ℤ) : K) * (d q / q))) := by rw [hLin2]
+    _ = v ((d a / a - d b / b) + -(((Multiplicative.toAdd α : ℤ) : K) * (d q / q))) := by rw [hLogDerivMul]
     _ ≤ max (v (d a / a - d b / b)) (v (-(((Multiplicative.toAdd α : ℤ) : K) * (d q / q)))) :=
         Valuation.map_add v _ _
     _ ≤ max (max (v (d a)) (v (d b))) 1 := by
         refine max_le_max ((Valuation.map_sub v _ _).trans_eq ?_) ?_
         · rw [map_div₀, map_div₀, hva, hvb, div_one, div_one]
         · rw [Valuation.map_neg, map_mul]
-          exact (mul_le_mul' hValAlpha hDerivZero6).trans_eq (one_mul 1)
+          exact (mul_le_mul' hIntValLe hDerivZero6).trans_eq (one_mul 1)
 
 theorem exists_unit_larger_derivative (v : Valuation K (WithZero (Multiplicative ℤ))) (R B : Subalgebra ℚ K)
     (hRLeB2 : R ≤ B) (hB : ∀ b ∈ B, v b ≤ 1) (hint : ∀ b ∈ B, IsIntegral R b)
@@ -166,9 +166,9 @@ theorem valuation_derivation_bound : ValuationDerivationBound := by
         refine lt_of_lt_of_le ?_ hle
         rw [← WithZero.coe_one, WithZero.coe_lt_coe, ← ofAdd_zero, Multiplicative.ofAdd_lt]
         omega
-      obtain ⟨u', hu', huVal, hlt⟩ :=
+      obtain ⟨u', hu', hvLt, hlt⟩ :=
         exists_unit_larger_derivative v R B hRLeB2 hB hint hunit d hR hqNe4 hq hDerivZero6 hu hvu h1
-      refine ⟨u', hu', huVal, ?_⟩
+      refine ⟨u', hu', hvLt, ?_⟩
       rw [Nat.cast_succ]
       exact LogJacobianBounds.ofAdd_succ_le_of_lt (hle.trans_lt hlt)
   obtain ⟨N, hN⟩ := hN

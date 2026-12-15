@@ -45,9 +45,9 @@ structure SpecialisationSubgroupData (g : ℕ) {Ω : Type} [Field Ω] [Algebra S
   basis : IsTranscendenceBasis S.E fun t : T => ξ t
   has_transfer : S.ω.InChart2 o η ∧ Q.Has2 η ∧ ∀ l, AlgOfSize2 g (fun t : T => ξ t) (η l)
   hHyp3 : S.specialisations (P - Q) = H
-  size_sub_le : ∃ o' b T', S.PointOfSize g (P - Q) o' b T'
+  chartExists : ∃ o' b T', S.PointOfSize g (P - Q) o' b T'
   le : H ≤ S.specialisationStabilizer P
-  exists_semiabelian_pow_eq : isDivisibleSubgroup H
+  generated4 : isDivisibleSubgroup H
   index : 0 < n ∧ n ≤ g ∧ ∀ s ∈ S.specialisationStabilizer P, n • s ∈ H
   constants : BoundedExceptionalSet g V ∧ p ≤ g ∧ ∀ i a, lam i a ∈ V
   frame : ∀ v : Fin S.ω.g → S.E,

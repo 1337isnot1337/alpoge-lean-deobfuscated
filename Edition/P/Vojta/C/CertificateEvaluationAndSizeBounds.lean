@@ -198,7 +198,7 @@ lemma l1Norm_prod_le2 {ι : Type} (s : Finset ι) (f : ι → MvPolynomial σ �
 lemma det_totalDegree_and_l1Norm_le {s : ℕ} (M : Matrix (Fin s) (Fin s) (MvPolynomial σ ℤ)) {D B : ℕ}
     (hD : ∀ i j, (M i j).totalDegree ≤ D) (hB : ∀ i j, l1Norm4 (M i j) ≤ B) :
     M.det.totalDegree ≤ s * D ∧ l1Norm4 M.det ≤ s.factorial * B ^ s := by
-  have hSign : ∀ (σ' : Equiv.Perm (Fin s)) (Q : MvPolynomial σ ℤ),
+  have hPermEq : ∀ (σ' : Equiv.Perm (Fin s)) (Q : MvPolynomial σ ℤ),
       (Equiv.Perm.sign σ' • Q).totalDegree = Q.totalDegree ∧
         l1Norm4 (Equiv.Perm.sign σ' • Q) = l1Norm4 Q := by
     intro σ' Q
@@ -207,14 +207,14 @@ lemma det_totalDegree_and_l1Norm_le {s : ℕ} (M : Matrix (Fin s) (Fin s) (MvPol
   rw [Matrix.det_apply]
   constructor
   · refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun σ' _ => ?_)
-    rw [(hSign σ' _).1]
+    rw [(hPermEq σ' _).1]
     refine (totalDegree_finsetProd _ _).trans ?_
     calc ∑ i, (M (σ' i) i).totalDegree ≤ ∑ _i : Fin s, D := Finset.sum_le_sum fun i _ => hD _ _
       _ = s * D := by simp
   · refine (l1Norm_sum_le3 _ _).trans ?_
     calc ∑ σ' : Equiv.Perm (Fin s), l1Norm4 (Equiv.Perm.sign σ' • ∏ i, M (σ' i) i)
         ≤ ∑ perm7 : Equiv.Perm (Fin s), B ^ s := Finset.sum_le_sum fun σ' _ => by
-          rw [(hSign σ' _).2]
+          rw [(hPermEq σ' _).2]
           refine (l1Norm_prod_le2 _ _).trans ?_
           simpa using Finset.prod_le_pow_card Finset.univ _ B fun i _ => hB (σ' i) i
       _ = s.factorial * B ^ s := by simp [Fintype.card_perm]
@@ -367,14 +367,14 @@ lemma valuation_list_prod_lt_one {K : Type} [Field K] (O : ValuationSubring K) (
   | cons i L ih =>
     rw [List.map_cons, List.prod_cons, map_mul]
     have hL' : ∀ j ∈ L, O.valuation (x j) ≤ 1 := fun j hj => h j (List.mem_cons_of_mem _ hj)
-    obtain ⟨j, hj, hjLt⟩ := h'
+    obtain ⟨j, hj, hjEq⟩ := h'
     rcases List.mem_cons.1 hj with rfl | hj
     · calc O.valuation (x j) * O.valuation (L.map x).prod ≤ O.valuation (x j) * 1 :=
             mul_le_mul_right (valuation_list_prod_le_one O x L hL') _
         _ < 1 := by rwa [mul_one]
     · calc O.valuation (x i) * O.valuation (L.map x).prod ≤ 1 * O.valuation (L.map x).prod :=
             mul_le_mul_left (h i List.mem_cons_self) _
-        _ < 1 := by rw [one_mul]; exact ih hL' ⟨j, hj, hjLt⟩
+        _ < 1 := by rw [one_mul]; exact ih hL' ⟨j, hj, hjEq⟩
 
 lemma valuation_poly_val_lt_one {K : Type} [Field K] (O : ValuationSubring K) (x : ℕ → K) :
     ∀ p : SearchProcedure2, (∀ m ∈ p, (∀ i ∈ m.2, O.valuation (x i) ≤ 1) ∧ ∃ i ∈ m.2, O.valuation (x i) < 1) →
@@ -420,12 +420,12 @@ lemma get_elem_mem_zip_idx {α : Type} {l : List α} {k : ℕ} (hk : k < l.lengt
   List.mem_zipIdx_iff_getElem?.2 (by simp [hk])
 
 lemma coord_mul_next_eq_one_of_cert {K : Type} [Field K] (C : ChartCertificate) {x' : ℕ → K}
-    (hClosed4 : ∀ q ∈ C.constraints, SearchProcedure2.val x' q = 0) {t : ℕ} (ht : t ∈ C.coneGenerators) :
+    (hValZero8 : ∀ q ∈ C.constraints, SearchProcedure2.val x' q = 0) {t : ℕ} (ht : t ∈ C.coneGenerators) :
     x' t * x' (t + 1) = 1 := by
   have hm : [(false, [t, t + 1]), (true, [])] ∈ C.constraints := by
     simp only [ChartCertificate.constraints, List.mem_append]
     exact Or.inl (Or.inl (Or.inl (List.mem_map.2 ⟨t, ht, rfl⟩)))
-  have h := hClosed4 _ hm
+  have h := hValZero8 _ hm
   simp [SearchProcedure2.val] at h
   linear_combination h
 

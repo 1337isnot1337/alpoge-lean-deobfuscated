@@ -33,7 +33,7 @@ private lemma odd_star_vertical_partial_not_dvd {p : ℕ} [Fact p.Prime]
     (p : ℤ_[p]) * a₁ * ((p : ℤ_[p]) ^ (k + 2) * x) + (p : ℤ_[p]) ^ (k + 2) * a₃) * hf
 
 theorem odd_star_cover_of_coordinate_criteria : OddStarCoverOfCoordinateCriteria := by
-  intro odd_order_cases hContextValid p _ W n hn hT
+  intro odd_order_cases hParity p _ W n hn hT
   obtain ⟨k, rfl⟩ := hn
   have hT' : HasStarOrders2 W (2 * k + 1) ∧ SatisfiesStarCondition2 W (2 * k + 1) := hT
   obtain ⟨hO, hP⟩ := hT'
@@ -41,7 +41,7 @@ theorem odd_star_cover_of_coordinate_criteria : OddStarCoverOfCoordinateCriteria
     simpa [SatisfiesStarCondition2] using hP
   refine ⟨[{x | (p : ℤ_[p]) ^ 2 ∣ x + W.a₂}], [{x | (p : ℤ_[p]) ^ (k + 2) ∣ x}], ?_, ?_, ?_,
     by simp⟩
-  · simpa using hContextValid p W (2 * k + 1) (by omega) hO
+  · simpa using hParity p W (2 * k + 1) (by omega) hO
   · simp only [List.mem_singleton, forall_eq]
     exact ⟨k + 2, fun x y hc hx ↦ ⟨hx, odd_star_vertical_partial_not_dvd hO hb hc hx⟩⟩
   · intro x y hc

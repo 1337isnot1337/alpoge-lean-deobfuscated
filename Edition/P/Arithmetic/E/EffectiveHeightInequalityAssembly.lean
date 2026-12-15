@@ -35,10 +35,10 @@ theorem bounded_polys_finite (σ : Type) [Finite σ] (e : ℕ) : {H : MvPolynomi
     refine abs_le.1 ?_
     rw [← Int.natCast_natAbs]
     exact_mod_cast small hH _
-  · intro H hH H' hHReal hHEq
+  · intro H hH H' hSubgroup hHEq
     ext s
     by_cases hs : s ∈ H.support ∨ s ∈ H'.support
-    · have h := congrFun hHEq fun i => ⟨s i, hs.elim (low hH · i) (low hHReal · i)⟩
+    · have h := congrFun hHEq fun i => ⟨s i, hs.elim (low hH · i) (low hSubgroup · i)⟩
       simpa only [Fin.val_mk, Finsupp.equivFunOnFinite_symm_coe] using h
     · rw [not_or, MvPolynomial.mem_support_iff, MvPolynomial.mem_support_iff, not_not, not_not] at hs
       rw [hs.1, hs.2]
@@ -106,7 +106,7 @@ theorem exists_modulus_for_places (S : Finset (IndexSet k)) : ∃ R : ℕ+, (∀
     | inl _ => exact one_pos
     | inr v => exact one_pos.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal)
   have all : 0 < ∏ v ∈ S, p v := Finset.prod_pos fun v _ => pos v
-  refine ⟨⟨2 * ∏ v ∈ S, p v, by omega⟩, fun v hWitness => ?_, ?_⟩
+  refine ⟨⟨2 * ∏ v ∈ S, p v, by omega⟩, fun v hvMem => ?_, ?_⟩
   · rw [PNat.mk_coe]
     cases v with
     | inl v =>
@@ -114,7 +114,7 @@ theorem exists_modulus_for_places (S : Finset (IndexSet k)) : ∃ R : ℕ+, (∀
       rw [InfinitePlace.map_natCast]
       exact (one_lt_pow₀ (Nat.one_lt_cast.2 (by omega)) InfinitePlace.mult_ne_zero).ne'
     | inr v =>
-      obtain ⟨m, hm⟩ := (Finset.dvd_prod_of_mem p hWitness).mul_left 2
+      obtain ⟨m, hm⟩ := (Finset.dvd_prod_of_mem p hvMem).mul_left 2
       refine ne_of_lt ?_
       change v _ < 1
       rw [← FinitePlace.norm_embedding_eq, ← map_natCast (algebraMap (𝓞 k) k), FinitePlace.norm_lt_one_iff_mem, hm,
@@ -171,34 +171,34 @@ theorem off_exceptional_props {F : Type} [Field F] [Algebra k F] {P : V.Rational
 theorem exists_calibration {G : ℕ → ℕ} (hWeightRelation2 : AtlasCoordinateBound G) (ε : ℝ) {lK2 onePlusLogAbsDiscriminant hLocPair8 : V.LocalHeight2}
     (hK : K.IsWeilFunction2 lK2) (hD : D.IsWeilFunction2 onePlusLogAbsDiscriminant) (hA : A.IsWeilFunction2 hLocPair8) :
     ∃ N, Δ.IsVojtaModulus (G g) ε lK2 onePlusLogAbsDiscriminant hLocPair8 N := by
-  obtain ⟨AlgebraicAnalyticRingCondition, legendrePointEmbedding⟩ := bounded_fundamental_domain_modulus2 k V _ _ Δ.atlas K Δ.κ lK2 (factorialPNat (G g)) hK fun i => (Δ.equations i).1.1
-  obtain ⟨IsGenericPair, wittOrder⟩ := bounded_fundamental_domain_modulus2 k V _ _ Δ.atlas D Δ.h onePlusLogAbsDiscriminant (factorialPNat (G g)) hD fun i => (Δ.equations i).2.1.1
-  obtain ⟨levelCount, iter_le_of_le_nine⟩ := bounded_fundamental_domain_modulus2 k V _ _ Δ.atlas A Δ.a hLocPair8 (factorialPNat (G g)) hA fun i => (Δ.equations i).2.2.1
+  obtain ⟨domainK, hDomainK⟩ := bounded_fundamental_domain_modulus2 k V _ _ Δ.atlas K Δ.κ lK2 (factorialPNat (G g)) hK fun i => (Δ.equations i).1.1
+  obtain ⟨domainD, hDomainD⟩ := bounded_fundamental_domain_modulus2 k V _ _ Δ.atlas D Δ.h onePlusLogAbsDiscriminant (factorialPNat (G g)) hD fun i => (Δ.equations i).2.1.1
+  obtain ⟨domainA, hDomainA⟩ := bounded_fundamental_domain_modulus2 k V _ _ Δ.atlas A Δ.a hLocPair8 (factorialPNat (G g)) hA fun i => (Δ.equations i).2.2.1
   obtain ⟨M, hM⟩ := AtlasMainInequalityReduction.local_equation_sum_lower_bound rational_places_facts_hold (adjoin_bounded_values_proof rational_places_facts_hold) Δ.atlas A
     Δ.a (fun i => (Δ.equations i).2.2.1) Δ.m (Δ.σ 0) (Δ.sections.1.2.2.1 0) (factorialPNat (G g))
-  refine ⟨AlgebraicAnalyticRingCondition * (IsGenericPair * (levelCount * (levelCount * (M * M)))), legendrePointEmbedding _, mul_left_comm IsGenericPair AlgebraicAnalyticRingCondition _ ▸ wittOrder _, ?_, fun _ F _ _ _ P off => ?_⟩
-  · rw [mul_left_comm IsGenericPair, mul_left_comm AlgebraicAnalyticRingCondition]
-    exact iter_le_of_le_nine _
+  refine ⟨domainK * (domainD * (domainA * (domainA * (M * M)))), hDomainK _, mul_left_comm domainD domainK _ ▸ hDomainD _, ?_, fun _ F _ _ _ P off => ?_⟩
+  · rw [mul_left_comm domainD, mul_left_comm domainK]
+    exact hDomainA _
   obtain ⟨all, -, -, hOffRange, unit, generic2⟩ := Δ.off_exceptional_props off
   have small := (hWeightRelation2 g k V _ _ Δ.atlas Δ.size F P all).resolve_left (generic2 _ le_rfl)
   choose c hc using AtlasMainInequalityReduction.exists_isMaximizingPair2 Δ.atlas P ⟨0, all 0⟩
   obtain ⟨finite, low⟩ := hM F P c (fun w => all _) hOffRange unit fun w => small w _ (hc w)
-  have controlled_approx_of_same_point := (abs_le.1 (AtlasMainInequalityReduction.finite_support_and_finsum_error rational_places_facts_hold levelCount (hLocPair8 F P) _ finite fun w => by
+  have hAbsBound := (abs_le.1 (AtlasMainInequalityReduction.finite_support_and_finsum_error rational_places_facts_hold domainA (hLocPair8 F P) _ finite fun w => by
     rw [sub_neg_eq_add]
-    simpa only [mul_one] using iter_le_of_le_nine 1 F P w (c w) (all _) hOffRange (small w _ (hc w))).2).1
+    simpa only [mul_one] using hDomainA 1 F P w (c w) (all _) hOffRange (small w _ (hc w))).2).1
   have nonneg (N : ℕ+) : 0 ≤ Real.log (N : ℕ) := Real.log_natCast_nonneg _
   have mul (N N' : ℕ+) : Real.log ((N * N' : ℕ+) : ℕ) = Real.log (N : ℕ) + Real.log (N' : ℕ) := by
     rw [PNat.mul_coe, Nat.cast_mul, Real.log_mul (Nat.cast_ne_zero.2 N.ne_zero) (Nat.cast_ne_zero.2 N'.ne_zero)]
   have pos : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 finrank_pos
   have one : (1 : ℝ) ≤ Δ.m := Nat.one_le_cast.2 Δ.sections.1.1
-  generalize ∑ᶠ w : IndexSet F, -Real.log (w.norm (P.value2 (Δ.a (c w)))) = x at low controlled_approx_of_same_point
-  have hLowMul : -(2 * finrank ℚ F * Real.log (M : ℕ)) ≤ x := by
+  generalize ∑ᶠ w : IndexSet F, -Real.log (w.norm (P.value2 (Δ.a (c w)))) = x at low hAbsBound
+  have hLowerBound : -(2 * finrank ℚ F * Real.log (M : ℕ)) ≤ x := by
     rcases le_total 0 x with h | h
     · exact (neg_nonpos.2 (mul_nonneg (by positivity) (nonneg M))).trans h
     · exact low.trans (mul_le_of_one_le_left h one)
   unfold LocalHeight2.height2
   rw [div_div, ← Nat.cast_mul, mul_comm (finrank k F), finrank_mul_finrank, le_div_iff₀ pos, mul, mul, mul, mul, mul]
-  nlinarith [mul_nonneg (nonneg AlgebraicAnalyticRingCondition) pos.le, mul_nonneg (nonneg IsGenericPair) pos.le]
+  nlinarith [mul_nonneg (nonneg domainK) pos.le, mul_nonneg (nonneg domainD) pos.le]
 
 theorem height_inequality_of_bound {G : ℕ → ℕ} {e : ℕ → ℕ → ℕ → ℕ} {err : ℕ → ℕ → ℕ → ℝ → ℝ} (bound : GlobalTruncatedHeightBound G e err)
     (hD : D.IsNormalCrossings2) {ε : ℝ} (pos : 0 < ε) {lK2 onePlusLogAbsDiscriminant hLocPair8 : V.LocalHeight2} {N : ℕ+}
@@ -206,7 +206,7 @@ theorem height_inequality_of_bound {G : ℕ → ℕ} {e : ℕ → ℕ → ℕ �
     {P : V.RationalPoint2 F} {B : ℕ} (off : P.pt ∉ Δ.vojtaExceptionalSet (max (G g) B)) {X Y : ℝ} (last : X + vojtaWeilErrorTerm S ε N ≤ Y)
     (le : ∀ j ≤ ⌊ε⁻¹⌋₊, e g j (finrank ℚ F) ≤ B ∧
       err g j (finrank ℚ F) (Real.log |(discr F : ℝ)|) ≤ finrank ℚ F * X) : VojtaHeightInequality lK2 onePlusLogAbsDiscriminant hLocPair8 S ε P Y := by
-  obtain ⟨all, hAdaptedP, hValOne6, hOffRange, -, generic2⟩ := Δ.off_exceptional_props off
+  obtain ⟨all, hAll, hOff, hOffRange, -, generic2⟩ := Δ.off_exceptional_props off
   obtain ⟨R, unit, hR⟩ := exists_modulus_for_places S
   have nonneg : 0 ≤ Real.log (N : ℕ) := Real.log_natCast_nonneg _
   obtain ⟨j, hj, spreadPenalty⟩ : ∃ j ≤ ⌊ε⁻¹⌋₊, 1 / ((j : ℝ) + 1) * (hLocPair8.height2 P / finrank ℚ k) ≤
@@ -224,7 +224,7 @@ theorem height_inequality_of_bound {G : ℕ → ℕ} {e : ℕ → ℕ → ℕ �
       · nlinarith [low h₁]
   have main := ((bound g j k V _ _ Δ.atlas K D A Δ.φ Δ.κ Δ.h Δ.a Δ.m Δ.σ Δ.size Δ.form.1 Δ.form.2
     (fun i => (Δ.equations i).1) hD (fun i => (Δ.equations i).2.1) Δ.sections.1 Δ.sections.2.1 Δ.sections.2.2
-    (fun i => (Δ.equations i).2.2) F P all hAdaptedP hValOne6 hOffRange).resolve_left
+    (fun i => (Δ.equations i).2.2) F P all hAll hOff hOffRange).resolve_left
       (generic2 _ (le_max_left _ _))).resolve_left (generic2 _ ((le j hj).1.trans (le_max_right _ _)))
     lK2 onePlusLogAbsDiscriminant hLocPair8 S N R hN.1 hN.2.1 hN.2.2.1 unit
   have n : (0 : ℝ) < finrank ℚ k := Nat.cast_pos.2 finrank_pos

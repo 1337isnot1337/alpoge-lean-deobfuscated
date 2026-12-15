@@ -31,7 +31,7 @@ private theorem ratio_bound_iff_normalized_growth {M : Type} [Field M] [CharZero
 theorem ratio_bound_of_derivative_growth : RatioBoundOfDerivativeGrowth := by
   intro G hG E _ O g s γ _ c D τ b hq hc _ strict hf x hx hxs
   have h := hG E O g γ c hq hc strict (adjugateDerivation D τ b)
-    (fun f hf' hFrameEstimate => (ratio_bound_iff_normalized_growth O strict D τ b f).1 (hf f hf' hFrameEstimate)) x hx hxs
+    (fun f hf' hfMem => (ratio_bound_iff_normalized_growth O strict D τ b f).1 (hf f hf' hfMem)) x hx hxs
   exact (ratio_bound_iff_normalized_growth O strict D τ b x).2 h
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.LogJacobianRatios

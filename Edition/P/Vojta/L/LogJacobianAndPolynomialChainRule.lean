@@ -26,7 +26,7 @@ private theorem derivation_aeval_sum2 {K σ : Type} [Field K] [CharZero K] [Fint
     simp [mul_ite, apply_ite (aeval x), add_mul, Finset.sum_add_distrib, mul_assoc]
 
 private theorem apply_succ_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (g : ℕ) : G (g + 1) ≤ G' g := by
-  have auxiliaryBlockCompatibility : id ≤ G := fun b => by
+  have hIdLe4 : id ≤ G := fun b => by
     have := hG.1.2 b
     have : b < (b + 2) ^ (b + 2) := by
       calc b < b + 2 := by omega
@@ -38,7 +38,7 @@ private theorem apply_succ_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (g : �
     omega
   calc G (g + 1) ≤ G^[2] g := by
         rw [Function.iterate_succ_apply', Function.iterate_one]; exact hG.1.1 h1
-    _ ≤ G^[99] g := Function.monotone_iterate_of_id_le auxiliaryBlockCompatibility (by norm_num) g
+    _ ≤ G^[99] g := Function.monotone_iterate_of_id_le hIdLe4 (by norm_num) g
     _ ≤ G' g := hG.2 g
 
 private theorem bounded_mono63 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g')
@@ -55,7 +55,7 @@ private theorem ne_zero_of_logJacobianDet_ne_zero {K : Type} [Field K] [CharZero
   fun h0 => hu (Matrix.det_eq_zero_of_column_eq_zero i fun a => by simp [h0])
 
 theorem log_jacobian_comparison_of_chain_rule : LogJacobianComparisonStatement := by
-  intro G G' hG additionLawsExistIff g X τ γ ι _ _ _ y c w hS η η' i₀ hAtomCount2 hη hHalf heq
+  intro G G' hG hAddLaws g X τ γ ι _ _ _ y c w hS η η' i₀ hIZero hη hHalf heq
   set z : Option (Fin X.s) → X.K := fun o => o.elim (η' i₀) η
   let E : IndependentParameterField := ⟨X.K, τ, y, hS.indep⟩
   have hcard := hS.card_le
@@ -64,9 +64,9 @@ theorem log_jacobian_comparison_of_chain_rule : LogJacobianComparisonStatement :
   have hzf : E.StructuralData (g + 1) z := ⟨by change Fintype.card τ ≤ g + 1; omega,
     by simp only [Fintype.card_option, Fintype.card_fin]; omega, fun o => by
       cases o with
-      | none => exact algOfSize_mono20 (by omega) (hAtomCount2 i₀).2
-      | some i => exact algOfSize_mono20 (by omega) (hAtomCount2 i).1⟩
-  have hOneLe : ¬ AlgebraicIndependent (gen c) z := by
+      | none => exact algOfSize_mono20 (by omega) (hIZero i₀).2
+      | some i => exact algOfSize_mono20 (by omega) (hIZero i).1⟩
+  have hNotIndep : ¬ AlgebraicIndependent (gen c) z := by
     intro hind
     rw [← hS.base] at hind
     have h1 := hind.lift_cardinalMk_le_trdeg
@@ -76,8 +76,8 @@ theorem log_jacobian_comparison_of_chain_rule : LogJacobianComparisonStatement :
     rw [← h2] at h1
     norm_cast at h1
     omega
-  obtain ⟨P, hPb, hP0, j, hj⟩ := additionLawsExistIff.2.2.2.1 E (g + 1) γ (Option (Fin X.s)) c z hc hzf hOneLe
-  have hRealization : ∀ Q : MvPolynomial (γ ⊕ Option (Fin X.s)) ℤ, evaluationHom2 c z Q = aeval (Sum.elim c z) Q :=
+  obtain ⟨P, hPb, hP0, j, hj⟩ := hAddLaws.2.2.2.1 E (g + 1) γ (Option (Fin X.s)) c z hc hzf hNotIndep
+  have hEvalEq : ∀ Q : MvPolynomial (γ ⊕ Option (Fin X.s)) ℤ, evaluationHom2 c z Q = aeval (Sum.elim c z) Q :=
     fun _ => rfl
   have chain : ∀ a, ∑ k, aeval (Sum.elim c z) (pderiv (.inr k) P) * X.D a (z k) = 0 := fun a => by
     have h := derivation_aeval_sum2 (X.D a) (Sum.elim c z) P
@@ -86,17 +86,17 @@ theorem log_jacobian_comparison_of_chain_rule : LogJacobianComparisonStatement :
       X.vertical a _ (hS.base ▸ IntermediateField.subset_adjoin ℚ _ ⟨k, rfl⟩)
     simp only [Sum.elim_inl, Sum.elim_inr, hc0, mul_zero, Finset.sum_const_zero, zero_add] at h
     exact h.symm
-  obtain ⟨auxiliaryBlockCompatibility, hZeroTerm⟩ := Derivations2.logDerivDet_exchange_relation X.D η η' i₀ hη hHalf heq _ chain
-  have hnone : aeval (Sum.elim c z) (pderiv (.inr none) P) ≠ 0 := fun h0 => hj (hZeroTerm h0 j)
+  obtain ⟨hIdLe4, hChain⟩ := Derivations2.logDerivDet_exchange_relation X.D η η' i₀ hη hHalf heq _ chain
+  have hnone : aeval (Sum.elim c z) (pderiv (.inr none) P) ≠ 0 := fun h0 => hj (hChain h0 j)
   have hsome : aeval (Sum.elim c z) (pderiv (.inr (some i₀)) P) ≠ 0 := by
     intro h0
-    rw [h0, mul_zero, neg_zero] at auxiliaryBlockCompatibility
-    exact hnone ((mul_eq_zero.mp auxiliaryBlockCompatibility).resolve_left
+    rw [h0, mul_zero, neg_zero] at hIdLe4
+    exact hnone ((mul_eq_zero.mp hIdLe4).resolve_left
       (mul_ne_zero hHalf (ne_zero_of_logJacobianDet_ne_zero X.D hHalf i₀)))
   refine ⟨P, bounded_mono63 (apply_succ_le_lift hG g) hPb, ?_, ?_, ?_, ?_⟩
-  · rw [hRealization]; exact hP0
-  · rw [hRealization]; exact hnone
-  · rw [hRealization]; exact hsome
-  · rw [hRealization, hRealization]; exact auxiliaryBlockCompatibility
+  · rw [hEvalEq]; exact hP0
+  · rw [hEvalEq]; exact hnone
+  · rw [hEvalEq]; exact hsome
+  · rw [hEvalEq, hEvalEq]; exact hIdLe4
 
 end ArithmeticCore.V.Vojta.Field

@@ -29,9 +29,8 @@ private theorem shifted_normalized_coeff_mem (P D : (heightControlledRing F H)[X
     (fun o => (X ^ s o * (C (D.map (value2 o)).leadingCoeff⁻¹ * P.map (value2 o))).coeff i) ∈
       heightControlledRing F H := by
   refine mem_of_zero_or_finite_choice (α := Fin (P.natDegree + 1) × Fin (D.natDegree + 1))
-    (fun exists_fourth_roots => ⟨fun o => (P.coeff exists_fourth_roots.1).1 o * ((D.coeff exists_fourth_roots.2).1 o)⁻¹,
-      (heightControlledRing F H).mul_mem (P.coeff exists_fourth_roots.1).2 (inv_mem_regularSubalgebra
-          (D.coeff exists_fourth_roots.2).2)⟩) fun o => ?_
+    (fun idx => ⟨fun o => (P.coeff idx.1).1 o * ((D.coeff idx.2).1 o)⁻¹,
+      (heightControlledRing F H).mul_mem (P.coeff idx.1).2 (inv_mem_regularSubalgebra (D.coeff idx.2).2)⟩) fun o => ?_
   rw [coeff_X_pow_mul', coeff_C_mul, coeff_map]
   split_ifs with h
   · by_cases hk : i - s o ≤ P.natDegree
@@ -59,22 +58,21 @@ theorem exists_poly_of_fibrewise_quotient (D P : (heightControlledRing F H)[X]) 
     (hQ : ∀ o, Q o * D.map (value2 o) = P.map (value2 o)) :
     ∃ q : (heightControlledRing F H)[X], ∀ o, q.map (value2 o) = Q o := by
   set s : Ω → ℕ := fun o => D.natDegree - (D.map (value2 o)).natDegree
-  have hAddMem : ∀ o, MonicOfDegree D.natDegree (X ^ s o * (C (D.map (value2 o)).leadingCoeff⁻¹ * D.map (value2 o))) :=
+  have hMonic : ∀ o, MonicOfDegree D.natDegree (X ^ s o * (C (D.map (value2 o)).leadingCoeff⁻¹ * D.map (value2 o))) :=
     fun o => monicOfDegree_normalized_shift (hD o) natDegree_map_le
   obtain ⟨D', -, hD'⟩ := exists_poly_of_bounded_degree_coeff_mem
-    (fun o => X ^ s o * (C (D.map (value2 o)).leadingCoeff⁻¹ * D.map (value2 o))) _ (fun o => (hAddMem o).2)
+    (fun o => X ^ s o * (C (D.map (value2 o)).leadingCoeff⁻¹ * D.map (value2 o))) _ (fun o => (hMonic o).2)
     (shifted_normalized_coeff_mem D D s)
   obtain ⟨P', -, hP'⟩ := exists_poly_of_bounded_degree_coeff_mem
     (fun o => X ^ s o * (C (D.map (value2 o)).leadingCoeff⁻¹ * P.map (value2 o))) (D.natDegree + P.natDegree)
-    (fun o => (natDegree_shifted_scaled_map_le P o (s o) _).trans (Nat.add_le_add_right (Nat.sub_le _ _) _))
-        (shifted_normalized_coeff_mem P D s)
-  have hMon : MonicOfDegree D.natDegree D' := values_jointly_detect_zero.monicOfDegree_map fun o => by
+    (fun o => (natDegree_shifted_scaled_map_le P o (s o) _).trans (Nat.add_le_add_right (Nat.sub_le _ _) _)) (shifted_normalized_coeff_mem P D s)
+  have hMonicD : MonicOfDegree D.natDegree D' := values_jointly_detect_zero.monicOfDegree_map fun o => by
     rw [hD']
-    exact hAddMem o
+    exact hMonic o
   refine ⟨P' /ₘ D', fun o => ?_⟩
-  rw [map_divByMonic _ hMon.monic3, hD', hP', ← hQ o,
+  rw [map_divByMonic _ hMonicD.monic3, hD', hP', ← hQ o,
     show ∀ a b c d : (F o)[X], a * (b * (c * d)) = a * (b * d) * c from fun _ _ _ _ => by ring,
-    mul_divByMonic_cancel_left _ (hAddMem o).monic3]
+    mul_divByMonic_cancel_left _ (hMonic o).monic3]
 
 theorem exists_mulCoeffOne (D : (heightControlledRing F H)[X]) (hD : ∀ o, D.map (value2 o) ≠ 0) :
     ∃ l : (heightControlledRing F H)[X], MulCoeffOne D.natDegree l D := by
@@ -82,8 +80,7 @@ theorem exists_mulCoeffOne (D : (heightControlledRing F H)[X]) (hD : ∀ o, D.ma
   obtain ⟨l, -, hl⟩ := exists_poly_of_bounded_degree_coeff_mem
     (fun o => X ^ s o * (C (D.map (value2 o)).leadingCoeff⁻¹ * (1 : (heightControlledRing F H)[X]).map (value2 o)))
     (D.natDegree + (1 : (heightControlledRing F H)[X]).natDegree)
-    (fun o => (natDegree_shifted_scaled_map_le 1 o (s o) _).trans (Nat.add_le_add_right (Nat.sub_le _ _) _))
-        (shifted_normalized_coeff_mem 1 D s)
+    (fun o => (natDegree_shifted_scaled_map_le 1 o (s o) _).trans (Nat.add_le_add_right (Nat.sub_le _ _) _)) (shifted_normalized_coeff_mem 1 D s)
   refine ⟨l, values_jointly_detect_zero.coeffProduct_eq_one_map fun o => ?_⟩
   unfold MulCoeffOne
   rw [hl, Polynomial.map_one, mul_one, mul_assoc]
@@ -113,31 +110,31 @@ theorem exists_plane_quotient_lift {K : Ω → Type} [∀ o, Field (K o)] [∀ o
   have key : ∀ o, Q o * C ((resultant G D n D.natDegree).map (value2 o)) =
       ((E * q) %ₘ G).map (mapRingHom (value2 o)) := by
     intro o
-    have hOrder7 : (G.map (mapRingHom (value2 o))).Monic := (hG.map _).monic3
+    have hMonicMap : (G.map (mapRingHom (value2 o))).Monic := (hG.map _).monic3
     rw [map_modByMonic _ hG.monic3]
     refine sub_eq_zero.1 ((hxy o).eq_zero_of_degree_lt_of_eval_zero ?_ ?_)
     · rw [(hG.map _).natDegree_eq3]
       refine (degree_sub_le _ _).trans_lt (max_lt ?_ ?_)
       · rw [degree_mul_C (hr o)]
         exact hIndexWeightEq o
-      · exact (degree_modByMonic_lt _ hOrder7).trans_eq
-          (by rw [degree_eq_natDegree hOrder7.ne_zero, (hG.map _).natDegree_eq3])
-    · have hGNonneg := (hxy o).aeval_eq_zero
-      have hQNonneg := hQ o
+      · exact (degree_modByMonic_lt _ hMonicMap).trans_eq
+          (by rw [degree_eq_natDegree hMonicMap.ne_zero, (hG.map _).natDegree_eq3])
+    · have hAevalZero := (hxy o).aeval_eq_zero
+      have hQo := hQ o
       have hB := congrArg (fun u => aevalAeval (x o) (y o) (u.map (mapRingHom (value2 o)))) hpq
-      have hCongr3 := congrArg (aevalAeval (x o) (y o))
+      have hModDiv := congrArg (aevalAeval (x o) (y o))
         (modByMonic_add_div ((E * q).map (mapRingHom (value2 o))) (G.map (mapRingHom (value2 o))))
-      simp only [Polynomial.map_add, Polynomial.map_mul, map_C, map_add, map_mul, map_sub, hGNonneg, zero_mul,
-        add_zero, zero_add, coe_mapRingHom] at hB hCongr3 hQNonneg ⊢
-      rw [hCongr3]
-      linear_combination (aevalAeval (x o) (y o) (q.map (mapRingHom (value2 o)))) * hQNonneg -
+      simp only [Polynomial.map_add, Polynomial.map_mul, map_C, map_add, map_mul, map_sub, hAevalZero, zero_mul,
+        add_zero, zero_add, coe_mapRingHom] at hB hModDiv hQo ⊢
+      rw [hModDiv]
+      linear_combination (aevalAeval (x o) (y o) (q.map (mapRingHom (value2 o)))) * hQo -
         (aevalAeval (x o) (y o) (Q o)) * hB
-  have hCoeffBound : ∀ j, ∃ evalMatrix : (heightControlledRing F H)[X], ∀ o, evalMatrix.map (value2 o) = (Q o).coeff j := fun j =>
+  have hCoeffLift : ∀ j, ∃ liftPoly14 : (heightControlledRing F H)[X], ∀ o, liftPoly14.map (value2 o) = (Q o).coeff j := fun j =>
     exists_poly_of_fibrewise_quotient _ (((E * q) %ₘ G).coeff j) hr (fun o => (Q o).coeff j) fun o => by
       have := congrArg (fun u => u.coeff j) (key o)
       simpa [coeff_mul_C, coeff_map] using this
-  choose evalMatrix hJZero using hCoeffBound
-  refine ⟨∑ j ∈ Finset.range n, monomial j (evalMatrix j), fun o => Polynomial.ext fun j => ?_⟩
+  choose liftPoly14 hJZero using hCoeffLift
+  refine ⟨∑ j ∈ Finset.range n, monomial j (liftPoly14 j), fun o => Polynomial.ext fun j => ?_⟩
   simp only [Polynomial.map_sum, Polynomial.map_monomial, finsetSum_coeff, coeff_monomial, coe_mapRingHom, hJZero,
     Finset.sum_ite_eq', Finset.mem_range]
   split_ifs with hj
@@ -148,19 +145,19 @@ private theorem isCoprime_sub_transcendental {k K : Type} [Field k] [Field K] (�
     (hr : r ≠ 0) {s : K} (hs : ∀ χ : k[X], χ.Monic → χ.eval₂ ι s ≠ 0) :
     IsCoprime (p.map ι - C s) (r.map ι) := by
   have := (AdjoinRoot.powerBasis hr).finite
-  obtain ⟨χ, hChiMonic, hχ⟩ := IsIntegral.of_finite k (AdjoinRoot.mk r p)
+  obtain ⟨χ, hMonicChi, hχ⟩ := IsIntegral.of_finite k (AdjoinRoot.mk r p)
   obtain ⟨u, hu⟩ : r ∣ χ.comp p := by
     rw [← AdjoinRoot.mk_eq_zero, comp, hom_eval₂]
     exact hχ
-  have hMeas : (mapRingHom ι).comp C = C.comp ι := RingHom.ext fun a => by simp
+  have hCompEq : (mapRingHom ι).comp C = C.comp ι := RingHom.ext fun a => by simp
   have e1 : (χ.map (C.comp ι)).eval (p.map ι) = r.map ι * u.map ι := by
-    rw [eval_map, ← Polynomial.map_mul, ← hu, comp, ← coe_mapRingHom, hom_eval₂, hMeas]
+    rw [eval_map, ← Polynomial.map_mul, ← hu, comp, ← coe_mapRingHom, hom_eval₂, hCompEq]
   have e2 : (χ.map (C.comp ι)).eval (C s) = C (χ.eval₂ ι s) := by
     rw [eval_map, hom_eval₂]
   obtain ⟨d, hd⟩ := sub_dvd_eval_sub (p.map ι) (C s) (χ.map (C.comp ι))
   rw [e1, e2] at hd
   have hc : C (χ.eval₂ ι s)⁻¹ * C (χ.eval₂ ι s) = 1 := by
-    rw [← C_mul, inv_mul_cancel₀ (hs χ hChiMonic), C_1]
+    rw [← C_mul, inv_mul_cancel₀ (hs χ hMonicChi), C_1]
   exact ⟨-(C (χ.eval₂ ι s)⁻¹ * d), C (χ.eval₂ ι s)⁻¹ * u.map ι, by
     linear_combination (C (χ.eval₂ ι s)⁻¹) * hd + hc⟩
 
@@ -205,23 +202,23 @@ theorem exists_coordinate_denominator2 {K : Ω → Type} [∀ o, Field (K o)] [�
   have hr := map_resultant_ne_zero hG hxy E hE
   set r := resultant G E n E.natDegree
   set shiftedPoly : (heightControlledRing F H)[X][X] := π.map C - C (C ρ * X + C b)
-  have hMapAux12 : shiftedPoly.natDegree ≤ m :=
+  have hDegLe : shiftedPoly.natDegree ≤ m :=
     (natDegree_sub_le_of_le (natDegree_map_le.trans hπ.2) (natDegree_C _).le).trans (max_le le_rfl (Nat.zero_le _))
-  obtain ⟨a', b', -, -, hab⟩ := exists_mul_add_mul_eq_C_resultant shiftedPoly (r.map C) hMapAux12 natDegree_map_le (Or.inl hm.ne')
+  obtain ⟨a', b', -, -, hab⟩ := exists_mul_add_mul_eq_C_resultant shiftedPoly (r.map C) hDegLe natDegree_map_le (Or.inl hm.ne')
   set w : (heightControlledRing F H)[X] := C ρ' * (π - C b)
   set φ : (heightControlledRing F H)[X][X] →+* (heightControlledRing F H)[X] := eval₂RingHom (compRingHom w) X
-  have hPhiC : ∀ s : (heightControlledRing F H)[X], φ (s.map C) = s := fun s => by
+  have hPhiMapC : ∀ s : (heightControlledRing F H)[X], φ (s.map C) = s := fun s => by
     have : (compRingHom w).comp C = C := RingHom.ext fun a => by simp
     simp only [φ, coe_eval₂RingHom, eval₂_map, this, eval₂_C_X]
-  have hPhiNonneg : ∀ s : (heightControlledRing F H)[X], φ (C s) = s.comp w := fun s => by
+  have hPhiC2 : ∀ s : (heightControlledRing F H)[X], φ (C s) = s.comp w := fun s => by
     simp [φ]
-  have hPhiComp4 : φ shiftedPoly = 0 := by
-    have hRhoBound2 : C ρ * C ρ' = (1 : (heightControlledRing F H)[X]) := by rw [← C_mul, hρ, C_1]
-    simp only [shiftedPoly, map_sub, hPhiC, hPhiNonneg, add_comp, mul_comp, C_comp, X_comp, w]
-    linear_combination (-(π - C b)) * hRhoBound2
+  have hPhiShifted : φ shiftedPoly = 0 := by
+    have hRhoMul : C ρ * C ρ' = (1 : (heightControlledRing F H)[X]) := by rw [← C_mul, hρ, C_1]
+    simp only [shiftedPoly, map_sub, hPhiMapC, hPhiC2, add_comp, mul_comp, C_comp, X_comp, w]
+    linear_combination (-(π - C b)) * hRhoMul
   have hcomp : (resultant shiftedPoly (r.map C) m r.natDegree).comp w = r * φ b' := by
     have := congrArg φ hab
-    rw [map_add, map_mul, map_mul, hPhiComp4, zero_mul, zero_add, hPhiC, hPhiNonneg] at this
+    rw [map_add, map_mul, map_mul, hPhiShifted, zero_mul, zero_add, hPhiMapC, hPhiC2] at this
     exact this.symm
   refine ⟨C (φ b') * q, resultant shiftedPoly (r.map C) m r.natDegree, fun o => ?_,
     ⟨-(C (φ b') * p), ?_⟩⟩

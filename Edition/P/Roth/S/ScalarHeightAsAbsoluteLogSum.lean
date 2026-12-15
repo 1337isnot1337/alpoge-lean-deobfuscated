@@ -41,13 +41,13 @@ theorem twice_degree_height_eq_abs_log_sum : HeightAbsoluteLogFormula := by
     FinitePlace.hasFiniteMulSupport hy
   have hsub : ∀ f : ℝ → ℝ, f 1 = 0 →
       (Function.support fun v : FinitePlace K => f (v y)) ⊆ hs.toFinset := by
-    intro f hf v hWitness
+    intro f hf v hMemSupp
     rw [hs.coe_toFinset, Function.mem_mulSupport]
     intro h1
-    apply hWitness
+    apply hMemSupp
     simp only at h1 ⊢
     rw [h1, hf]
-  have hlog := sum_log_places_eq_zero_of_support_subset hy hs.toFinset hs.coe_toFinset.ge
+  have hApply := sum_log_places_eq_zero_of_support_subset hy hs.toFinset hs.coe_toFinset.ge
   rw [e, NumberField.logHeight₁_eq,
     finsum_eq_sum_of_support_subset _ (hsub Real.posLog Real.posLog_one),
     finsum_eq_sum_of_support_subset _ (hsub (fun t => |Real.log t|) (by simp))]
@@ -67,6 +67,6 @@ theorem twice_degree_height_eq_abs_log_sum : HeightAbsoluteLogFormula := by
           ∑ v ∈ hs.toFinset, |Real.log (v y)|) := by
         simp only [mul_add, Finset.sum_add_distrib]
         ring
-    _ = _ := by rw [hlog, zero_add]
+    _ = _ := by rw [hApply, zero_add]
 
 end ArithmeticCore.Roth2.Subspace2

@@ -32,7 +32,7 @@ private def matrixCentralizer2 {p : ℕ} (J : Matrix (Fin 2) (Fin 2) (ZMod p)) :
 
 private lemma rel_index_le_two_of_inv_mul_mem {M : Type*} [Group M] {H K : Subgroup M}
     (h : ∀ x ∈ K, ∀ y ∈ K, x ∉ H → y ∉ H → x⁻¹ * y ∈ H) : H.relIndex K ≤ 2 := by
-  have hStep17 : ∀ a b : K, (a : M) ∈ H → (b : M) ∈ H → (a : M)⁻¹ * b ∈ H :=
+  have hInvMulMem : ∀ a b : K, (a : M) ∈ H → (b : M) ∈ H → (a : M)⁻¹ * b ∈ H :=
     fun a b ha hb => mul_mem (inv_mem ha) hb
   let f : K ⧸ H.subgroupOf K → Bool := Quotient.lift (fun x : K => decide ((x : M) ∈ H)) (by
     intro a b hab
@@ -57,7 +57,7 @@ private lemma rel_index_le_two_of_inv_mul_mem {M : Type*} [Group M] {H K : Subgr
     rw [Subgroup.mem_subgroupOf]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     by_cases ha : (a : M) ∈ H
-    · exact hStep17 a b ha (hq'.mp ha)
+    · exact hInvMulMem a b ha (hq'.mp ha)
     · exact h a a.2 b b.2 ha (fun hb => ha (hq'.mpr hb))
   calc H.relIndex K = Nat.card (K ⧸ H.subgroupOf K) := rfl
     _ ≤ Nat.card Bool := Nat.card_le_card_of_injective f hf
@@ -92,22 +92,22 @@ theorem gl_two_subgroup_trichotomy (hT : GLTwoSubgroupDichotomy) (hD : PrimeToPS
         ∀ g ∈ G, (g : Matrix (Fin 2) (Fin 2) (ZMod p)) * J = J * g ∨ (g : Matrix (Fin 2) (Fin 2) (ZMod p)) * J = -(J * g)) ∨
       ∃ (H : Subgroup (GL (Fin 2) (ZMod p))) (v : Fin 2 → ZMod p), v ≠ 0 ∧ H.relIndex G ≤ 60 ∧
         ∀ g ∈ H, ∃ c : ZMod p, (g : Matrix (Fin 2) (Fin 2) (ZMod p)) *ᵥ v = c • v := by
-  by_cases hDivEq2 : p ∣ Nat.card G
-  · rcases hT p G hDivEq2 with ⟨v, hWitness, hfix⟩ | hSL
+  by_cases hG13 : p ∣ Nat.card G
+  · rcases hT p G hG13 with ⟨v, hWitness, hfix⟩ | hCase20
     · exact Or.inr (Or.inr ⟨G, v, hWitness, by rw [Subgroup.relIndex_self]; norm_num, hfix⟩)
-    · exact Or.inl hSL
-  · rcases hD p G hp hDivEq2 with ⟨J, hStepError, hDetAux4, hIndexJ⟩ | ⟨hidx, -⟩
+    · exact Or.inl hCase20
+  · rcases hD p G hp hG13 with ⟨J, hTraceBound, hDetBound, hTorusMul⟩ | ⟨hidx, -⟩
     · by_cases hns : ∀ a : ZMod p, a ^ 2 + J.det ≠ 0
-      · exact Or.inr (Or.inl ⟨J, hStepError, hns, hIndexJ⟩)
+      · exact Or.inr (Or.inl ⟨J, hTraceBound, hns, hTorusMul⟩)
       · push Not at hns
         obtain ⟨a, ha⟩ := hns
-        obtain ⟨v, hWitness, hfix⟩ := exists_common_eigenline_of_split (by omega) hStepError hDetAux4 ha
+        obtain ⟨v, hWitness, hfix⟩ := exists_common_eigenline_of_split (by omega) hTraceBound hDetBound ha
         refine Or.inr (Or.inr ⟨matrixCentralizer2 J, v, hWitness, ?_, fun g hg => hfix _ hg⟩)
-        refine (rel_index_le_two_of_inv_mul_mem fun x hPairMem9 y hYAlgOfSize hx hy => ?_).trans (by norm_num)
+        refine (rel_index_le_two_of_inv_mul_mem fun x hxMem y hyMem hx hy => ?_).trans (by norm_num)
         have hx' : (x : Matrix (Fin 2) (Fin 2) (ZMod p)) * J = -(J * x) :=
-          (hIndexJ x hPairMem9).resolve_left hx
+          (hTorusMul x hxMem).resolve_left hx
         have hy' : (y : Matrix (Fin 2) (Fin 2) (ZMod p)) * J = -(J * y) :=
-          (hIndexJ y hYAlgOfSize).resolve_left hy
+          (hTorusMul y hyMem).resolve_left hy
         exact inv_mul_mem_centralizer_of_anticommute hx' hy'
     · refine Or.inr (Or.inr ⟨Subgroup.center (GL (Fin 2) (ZMod p)), Pi.single 0 1, ?_, ?_, ?_⟩)
       · intro h

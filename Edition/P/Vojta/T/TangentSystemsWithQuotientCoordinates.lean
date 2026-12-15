@@ -200,7 +200,7 @@ private theorem absorb_quotient_height_sum {S U A d L C C' : ℝ} {g n : ℕ} (h
 end SelectionBounds
 
 theorem quotient_bound_of_tangent_estimates : QuotientJacobianOfTangentBound := by
-  intro G G' hGG' hGrowth6 hF g σ ν κ _ _ _ _ _ ρ p q hcard hρ hpq F _ _ x v u v' hT hu hv'
+  intro G G' hGG' hFProp hF g σ ν κ _ _ _ _ _ ρ p q hcard hρ hpq F _ _ x v u v' hT hu hv'
   classical
   have hG := hGG'.1
   set n := quotientSystemBound G g
@@ -211,12 +211,12 @@ theorem quotient_bound_of_tangent_estimates : QuotientJacobianOfTangentBound := 
   have hSumCardLe : card (σ ⊕ (ν ⊕ κ)) ≤ n := by
     simp only [Fintype.card_sum] at hcard ⊢
     omega
-  have hRhoBound2 : ∀ i, Bounded2 n (quotientSystem ρ p q i) := by
+  have hBounded : ∀ i, Bounded2 n (quotientSystem ρ p q i) := by
     rintro (i | k)
     · exact bounded_mono110 (by omega) (bounded_rename_of_injective18 include_variables_injective (hρ i))
     · exact bounded_mono110 hgn (bounded_mul_X_sub (bounded_rename_of_injective18 include_variables_injective (hpq k).1)
         (bounded_rename_of_injective18 include_variables_injective (hpq k).2) _)
-  rcases hF n σ (ν ⊕ κ) (quotientSystem ρ p q) hSumCardLe hRhoBound2 F (extendCoordinates x u) _
+  rcases hF n σ (ν ⊕ κ) (quotientSystem ρ p q) hSumCardLe hBounded F (extendCoordinates x u) _
     (tangent_quotient_system hT hu hv') with ⟨H, hH, hb, hz⟩ | hI
   · refine .inl ⟨H, hH, bounded_mono110 ?_ hb, hz⟩
     calc G n ≤ G^[3] g := hG.1 (quotient_bound_add_le_growth_twice hG g 0)
@@ -231,7 +231,7 @@ theorem quotient_bound_of_tangent_estimates : QuotientJacobianOfTangentBound := 
     ring
   have hk : ∀ k, logHeight₁ (u k) ≤ G g * (finrank ℚ F + ∑ l, logHeight₁ (x l)) := by
     intro k
-    have h := hGrowth6 g F (σ ⊕ ν) x (u k) ⟨p k, q k, (hpq k).1, (hpq k).2, (hu k).1, (hu k).2⟩
+    have h := hFProp g F (σ ⊕ ν) x (u k) ⟨p k, q k, (hpq k).1, (hpq k).2, (hu k).1, (hu k).2⟩
     simp only [ht, ← Finset.sum_div] at h
     rw [div_le_iff₀ hd] at h
     calc _ ≤ _ := h

@@ -19,9 +19,9 @@ public import P.Arithmetic.G.GaloisConjugateModularRelations
 namespace ArithmeticResults
 
 theorem modular_value_galois_compatibility : ModularValueGaloisCompatibility :=
-  ArithmeticCore.ExtendedVars.RationalPlaces.galois_point_relation ArithmeticCore.ExtendedVars.RationalPlaces.coset_product_invariance ArithmeticCore.ExtendedVars.RationalPlaces.adjoin_stable_under_slash
-    (ArithmeticCore.ExtendedVars.RationalPlaces.invariant_eq_eisenstein_polynomial ArithmeticCore.ExtendedVars.RationalPlaces.levelOne_eisenstein_generation
-      ArithmeticCore.ExtendedVars.RationalPlaces.invariant_in_levelOne_span)
-    (ArithmeticCore.ExtendedVars.RationalPlaces.galois_conjugate_relations ArithmeticCore.ExtendedVars.RationalPlaces.galois_conjugate_relation)
+  ArithmeticCore.ExtendedVars.HasNormalizerImage.galois_point_relation ArithmeticCore.ExtendedVars.HasNormalizerImage.coset_product_invariance ArithmeticCore.ExtendedVars.HasNormalizerImage.adjoin_stable_under_slash
+    (ArithmeticCore.ExtendedVars.HasNormalizerImage.invariant_eq_eisenstein_polynomial ArithmeticCore.ExtendedVars.HasNormalizerImage.levelOne_eisenstein_generation
+      ArithmeticCore.ExtendedVars.HasNormalizerImage.invariant_in_levelOne_span)
+    (ArithmeticCore.ExtendedVars.HasNormalizerImage.galois_conjugate_relations ArithmeticCore.ExtendedVars.HasNormalizerImage.galois_conjugate_relation)
 
 end ArithmeticResults

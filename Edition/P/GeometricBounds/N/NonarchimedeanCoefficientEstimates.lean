@@ -109,17 +109,17 @@ lemma coeff_mul_lt_one {f g : E⸨X⸩} (hf : ∀ n, w (f.coeff n) < 1)
 lemma exists_reduction_split {f : E⸨X⸩} (hf : ∀ n, w (f.coeff n) ≤ 1)
     (hf' : ∃ n, w (f.coeff n) = 1) : ∃ t u : E⸨X⸩, f = t + u ∧ (∀ n, w (t.coeff n) < 1) ∧
       (∀ n, w (u.coeff n) ≤ 1) ∧ w (u.coeff u.order) = 1 := by
-  obtain ⟨j, hj, hJMinimal⟩ : ∃ j, w (f.coeff j) = 1 ∧ ∀ n, w (f.coeff n) = 1 → j ≤ n := by
+  obtain ⟨j, hj, hJMin⟩ : ∃ j, w (f.coeff j) = 1 ∧ ∀ n, w (f.coeff n) = 1 → j ≤ n := by
     refine Int.exists_least_of_bdd ⟨f.order, fun n hn => ?_⟩ hf'
     refine HahnSeries.order_le_of_coeff_ne_zero fun h0 => ?_
     rw [h0, map_zero] at hn
     exact zero_ne_one hn
-  have hLow4 : ∀ n < j, w (f.coeff n) < 1 := fun n hn =>
-    lt_of_le_of_ne (hf n) fun h => absurd (hJMinimal n h) (not_le.mpr hn)
+  have hCoeffLt : ∀ n < j, w (f.coeff n) < 1 := fun n hn =>
+    lt_of_le_of_ne (hf n) fun h => absurd (hJMin n h) (not_le.mpr hn)
   refine ⟨HahnSeries.truncLT j f, f - HahnSeries.truncLT j f, by abel, fun n => ?_, fun n => ?_, ?_⟩
   · rw [HahnSeries.coeff_truncLT]
     split_ifs with h
-    · exact hLow4 n h
+    · exact hCoeffLt n h
     · rw [map_zero]; exact one_pos
   · rw [HahnSeries.coeff_sub, HahnSeries.coeff_truncLT]
     split_ifs
@@ -127,14 +127,14 @@ lemma exists_reduction_split {f : E⸨X⸩} (hf : ∀ n, w (f.coeff n) ≤ 1)
     · rw [sub_zero]; exact hf n
   · have hcj : (f - HahnSeries.truncLT j f).coeff j = f.coeff j := by
       rw [HahnSeries.coeff_sub, HahnSeries.coeff_truncLT_of_le le_rfl, sub_zero]
-    have hNonzero : (f - HahnSeries.truncLT j f).coeff j ≠ 0 := by
+    have hTruncNe : (f - HahnSeries.truncLT j f).coeff j ≠ 0 := by
       rw [hcj]; intro h0; rw [h0, map_zero] at hj; exact zero_ne_one hj
-    have hValEq : (f - HahnSeries.truncLT j f).order = j := by
-      refine le_antisymm (HahnSeries.order_le_of_coeff_ne_zero hNonzero) (not_lt.mp fun hlt => ?_)
-      have h0 : f - HahnSeries.truncLT j f ≠ 0 := fun h => hNonzero (by rw [h, HahnSeries.coeff_zero])
+    have hOrderEq : (f - HahnSeries.truncLT j f).order = j := by
+      refine le_antisymm (HahnSeries.order_le_of_coeff_ne_zero hTruncNe) (not_lt.mp fun hlt => ?_)
+      have h0 : f - HahnSeries.truncLT j f ≠ 0 := fun h => hTruncNe (by rw [h, HahnSeries.coeff_zero])
       apply (HahnSeries.coeff_order_eq_zero.not.mpr h0)
       rw [HahnSeries.coeff_sub, HahnSeries.coeff_truncLT_of_lt hlt, sub_self]
-    rw [hValEq, hcj, hj]
+    rw [hOrderEq, hcj, hj]
 
 lemma gauss_lemma_unit_coeff {f g : E⸨X⸩} (hf : ∀ n, w (f.coeff n) ≤ 1)
     (hg : ∀ n, w (g.coeff n) ≤ 1) (hf' : ∃ n, w (f.coeff n) = 1) (hg' : ∃ n, w (g.coeff n) = 1) :
@@ -143,25 +143,25 @@ lemma gauss_lemma_unit_coeff {f g : E⸨X⸩} (hf : ∀ n, w (f.coeff n) ≤ 1)
   obtain ⟨t, v, rfl, ht, hWitness, hv1⟩ := exists_reduction_split w hg hg'
   refine ⟨u.order + v.order, ?_⟩
   have hsplit : (s + u) * (t + v) = u * v + (s * (t + v) + t * u) := by ring
-  have hUpper : w ((s * (t + v) + t * u).coeff (u.order + v.order)) < 1 := by
+  have hCoeffLtOne : w ((s * (t + v) + t * u).coeff (u.order + v.order)) < 1 := by
     rw [HahnSeries.coeff_add]
     exact (FinitePlace.add_le w _ _).trans_lt
       (max_lt (coeff_mul_lt_one w hs hg _) (coeff_mul_lt_one w ht hu _))
-  have hMainBound : w ((u * v).coeff (u.order + v.order)) = 1 := by
+  have hLeadCoeffOne : w ((u * v).coeff (u.order + v.order)) = 1 := by
     rw [HahnSeries.coeff_mul_order_add_order, HahnSeries.leadingCoeff_eq,
       HahnSeries.leadingCoeff_eq, map_mul, hu1, hv1, mul_one]
   rw [hsplit, HahnSeries.coeff_add]
   set x := (u * v).coeff (u.order + v.order)
   set y := (s * (t + v) + t * u).coeff (u.order + v.order)
-  refine le_antisymm ((FinitePlace.add_le w _ _).trans (max_le hMainBound.le hUpper.le)) ?_
+  refine le_antisymm ((FinitePlace.add_le w _ _).trans (max_le hLeadCoeffOne.le hCoeffLtOne.le)) ?_
   by_contra hlt
   push Not at hlt
   have : w x ≤ max (w (x + y)) (w y) := by
     calc w x = w ((x + y) + -y) := by rw [add_neg_cancel_right]
       _ ≤ max (w (x + y)) (w (-y)) := FinitePlace.add_le w _ _
       _ = max (w (x + y)) (w y) := by rw [map_neg_eq_map]
-  rw [hMainBound] at this
-  exact absurd this (not_le.mpr (max_lt hlt hUpper))
+  rw [hLeadCoeffOne] at this
+  exact absurd this (not_le.mpr (max_lt hlt hCoeffLtOne))
 
 lemma eulerDerivative_coeff {R : Type*} [Field R] (f : R⸨X⸩) (n : ℤ) :
     (HahnSeries.single (1 : ℤ) (1 : R) * LaurentSeries.derivative R f).coeff n =
@@ -185,7 +185,7 @@ lemma eulerDerivative_mul {R : Type*} [Field R] (f g : R⸨X⸩) :
   rw [HahnSeries.coeff_add, eulerDerivative_coeff, HahnSeries.coeff_mul,
     HahnSeries.coeff_mul_left' f.isPWO_support (hsupp f),
     HahnSeries.coeff_mul_right' g.isPWO_support (hsupp g), Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun ij hij => ?_
+  refine Finset.sum_congr rfl fun indexPair hij => ?_
   rw [Finset.mem_antidiagonal] at hij
   rw [eulerDerivative_coeff, eulerDerivative_coeff, ← hij.2.2]
   push_cast

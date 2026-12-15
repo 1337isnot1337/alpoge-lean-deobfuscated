@@ -9,7 +9,7 @@ noncomputable section
 namespace ArithmeticCore.PlaneOctic2
 open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth
 
-section Approximation3
+section CommRingLemmas3
 variable {R : Type} [CommRing R]
 
 def octicAuxiliaryPolynomial (m p t : R) : R :=
@@ -27,7 +27,7 @@ def hScale11 : Set (R × R) := {P | P.2 ^ 2 = P.1 ^ 3 + P.1 + 2}
 def ellipticToOctic (P : R × R) : Fin 4 → R :=
   ![(P.1 ^ 2 + 3 - 2 * P.2) ^ 2, (P.1 ^ 2 + 3 + 2 * P.2) ^ 2, -2 * (P.1 + 1) ^ 4, -32]
 
-end Approximation3
+end CommRingLemmas3
 
 def IsRightInvertible : Prop := ∀ (K : Type) [Field K] [CharZero K] [IsAlgClosed K] (u : Fin 4 → K),
   (∑ i, u i = 0 ∧ planeOcticForm u = 0) ↔ ∃ c : K, u = c • ![1, 1, -2, 0] ∨ ∃ P ∈ hScale11 K, u = c • ellipticToOctic P

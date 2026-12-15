@@ -72,9 +72,9 @@ structure GaloisThetaSystem.PolarizedIsogenyData (X : GaloisThetaSystem g k Γ) 
     (N Q' : RealCoordinatePair (Fin g) →ₗ[ℝ] RealCoordinatePair (Fin h)) (Q : RealCoordinatePair (Fin h) →ₗ[ℝ] RealCoordinatePair
       (Fin g)) (q n : ℕ) : Prop where
   isPeriodMatrix : IsPeriodMatrix W
-  independence : IsRationalComplexMap X.Ω W N ∧ IsRationalComplexMap X.Ω W Q' ∧ IsRationalComplexMap W X.Ω Q
+  hRationalMaps : IsRationalComplexMap X.Ω W N ∧ IsRationalComplexMap X.Ω W Q' ∧ IsRationalComplexMap W X.Ω Q
   retract : ∀ a, Q (N a) = a
-  polysMappingInto : ∀ l ∈ X.lattice, ∃ m, N (rationalToRealPair l) = integerToRealPair m
+  hLatticeImage : ∀ l ∈ X.lattice, ∃ m, N (rationalToRealPair l) = integerToRealPair m
   hSurj28 : ∀ m, ∃ l ∈ X.lattice, Q (integerToRealPair m) = rationalToRealPair l
   ne_zero : q ≠ 0
   pullback : ∀ a b, symplecticPairing3 (N a) (N b) = q * symplecticPairing3 a b

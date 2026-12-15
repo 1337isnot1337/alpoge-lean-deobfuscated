@@ -72,15 +72,15 @@ end EmptyBoundaryWitnessReduction
 open EmptyBoundaryWitnessReduction LocalReducedDivisorReduction in
 theorem valuation_witness_of_deriv_stability : EmptyBoundaryWitnessReduction := by
   classical
-  intro hReductionInput6 k _ _ r ι _ ρ hρ ω G homogeneous_eq_span_variable_pow hClosed4 K _ _ o ξ hgen hΛ ι' σ hσ ⟨i₀, hi₀⟩ O b hk hXiAux2 hXIntegral
-  obtain ⟨Φ⟩ := hReductionInput6 k r ι ρ hρ ω G homogeneous_eq_span_variable_pow hClosed4 K o ξ hgen
+  intro hReductionInput k _ _ r ι _ ρ hρ ω G hHomogSpan hSchemeCrit K _ _ o ξ hgen hΛ ι' σ hσ ⟨i₀, hi₀⟩ O b hk hXiAux hXIntegral
+  obtain ⟨Φ⟩ := hReductionInput k r ι ρ hρ ω G hHomogSpan hSchemeCrit K o ξ hgen
   obtain ⟨h, hh⟩ := nonempty_lift_int Φ (hΛ b)
   set x : Fin (r + 1) → K := fun l => ξ l / ξ b
   have hδ : ∀ i y, aeval x (polynomialVectorField (h i) y) = Φ.D i (aeval x y) :=
     fun i y => aeval_polynomial_vector_field (Φ.D i) (hh i) y
   let word : List (Fin Φ.n) → MvPolynomial (Fin (r + 1)) k → MvPolynomial (Fin (r + 1)) k :=
     fun l y => l.foldr (fun j y => polynomialVectorField (h j) y) y
-  have hGenerated2 : ∀ l y, aeval x (word l y) = (l.map Φ.D).foldr (fun D f => D f) (aeval x y) := by
+  have hWordEval : ∀ l y, aeval x (word l y) = (l.map Φ.D).foldr (fun D f => D f) (aeval x y) := by
     intro l y
     induction l with
     | nil => rfl
@@ -91,7 +91,7 @@ theorem valuation_witness_of_deriv_stability : EmptyBoundaryWitnessReduction := 
   push_neg at hno
   have hlt : ∀ i l, O.valuation (aeval x (word l (σ i))) < 1 := by
     intro i l
-    rw [hGenerated2]
+    rw [hWordEval]
     refine hno i (l.map Φ.D) fun D hD a => ?_
     obtain ⟨j, -, rfl⟩ := List.mem_map.1 hD
     exact ⟨Φ.e j a, (Φ.coeffEq j a).symm⟩
@@ -99,7 +99,7 @@ theorem valuation_witness_of_deriv_stability : EmptyBoundaryWitnessReduction := 
     obtain ⟨e, he⟩ := hσ i₀
     have hxs : x = (ξ b)⁻¹ • ξ := funext fun l => by simp [x, div_eq_inv_mul]
     rw [hxs, SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 he]
-    exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hXiAux2)) hi₀
+    exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hXiAux)) hi₀
   let φ : MvPolynomial (Fin (r + 1)) k →+* O :=
     eval₂Hom ((algebraMap k K).codRestrict O.toSubring hk) fun l => ⟨x l, hXIntegral l⟩
   have hφ : ∀ y, (φ y : K) = aeval x y := by
@@ -109,15 +109,15 @@ theorem valuation_witness_of_deriv_stability : EmptyBoundaryWitnessReduction := 
   set P0 := RingHom.ker (aeval x : MvPolynomial (Fin (r + 1)) k →ₐ[k] K) with hP0
   set I : Ideal (MvPolynomial (Fin (r + 1)) k) :=
     P0 ⊔ Ideal.span (Set.range fun q : ι' × List (Fin Φ.n) => word q.2 (σ q.1))
-  have hStablePZero : ∀ i, ∀ y ∈ P0, polynomialVectorField (h i) y ∈ P0 := by
+  have hP0Stable : ∀ i, ∀ y ∈ P0, polynomialVectorField (h i) y ∈ P0 := by
     intro i y hy
     rw [hP0, RingHom.mem_ker] at hy ⊢
     rw [hδ, hy, map_zero]
-  have hIdealStable : ∀ i, ∀ y ∈ I, polynomialVectorField (h i) y ∈ I := by
+  have hIStable : ∀ i, ∀ y ∈ I, polynomialVectorField (h i) y ∈ I := by
     intro i y hy
     obtain ⟨a, ha, c, hc, rfl⟩ := Submodule.mem_sup.1 hy
     rw [map_add]
-    refine add_mem (Ideal.mem_sup_left (hStablePZero i a ha)) (Ideal.mem_sup_right ?_)
+    refine add_mem (Ideal.mem_sup_left (hP0Stable i a ha)) (Ideal.mem_sup_right ?_)
     refine deriv_mem_span_of_generators (polynomialVectorField (h i)) ?_ c hc
     rintro _ ⟨q, rfl⟩
     exact Ideal.subset_span ⟨(q.1, i :: q.2), rfl⟩
@@ -133,12 +133,12 @@ theorem valuation_witness_of_deriv_stability : EmptyBoundaryWitnessReduction := 
       exact hlt q.1 q.2
   obtain ⟨p, hp, -⟩ := Ideal.exists_minimalPrimes_le ((Ideal.IsPrime.radical_le_iff ‹Q.IsPrime›).2 hIQ)
   haveI : p.IsPrime := hp.1.1
-  have hPDerivStable : ∀ i, ∀ y ∈ p, ∑ l, h i l * pderiv l y ∈ p := fun i y hy => by
+  have hpStable : ∀ i, ∀ y ∈ p, ∑ l, h i l * pderiv l y ∈ p := fun i y hy => by
     rw [← polynomial_vector_field_apply]
-    exact derivation_preserves_minimal_prime (polynomialVectorField (h i)) (deriv_mem_radical_of_stable _ (hIdealStable i))
+    exact derivation_preserves_minimal_prime (polynomialVectorField (h i)) (deriv_mem_radical_of_stable _ (hIStable i))
       (Ideal.radical_isRadical I) hp y hy
-  have hKerLe4 : P0 ≤ p := fun y hy => hp.1.2 (Ideal.le_radical (Ideal.mem_sup_left hy))
-  have hle := GenericFrameRigidity.stable_prime_le_chart_kernel hρ Φ (hΛ b) hXiAux2 (fun i l => (hh i l).symm) p hKerLe4 hPDerivStable
+  have hP0Le : P0 ≤ p := fun y hy => hp.1.2 (Ideal.le_radical (Ideal.mem_sup_left hy))
+  have hle := GenericFrameRigidity.stable_prime_le_chart_kernel hρ Φ (hΛ b) hXiAux (fun i l => (hh i l).symm) p hP0Le hpStable
   have hSigmaMem : σ i₀ ∈ p :=
     hp.1.2 (Ideal.le_radical (Ideal.mem_sup_right (Ideal.subset_span ⟨(i₀, []), rfl⟩)))
   exact hx0 (RingHom.mem_ker.1 (hle hSigmaMem))

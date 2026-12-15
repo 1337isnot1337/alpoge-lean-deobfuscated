@@ -126,13 +126,13 @@ def HeightConductorReduction : Prop := ∀ G G', Lift G G' → SingleTangentLogS
 
 structure AuxiliaryParameterEstimates : Prop where
   absolute : AbsoluteFrameReduction
-  relation_fiber_bound_holds : BlockRowDetFormula
+  liftBase2 : BlockRowDetFormula
   baseInput8 : RationalRowExtension
-  splitGadgetPolynomial : KernelSmallReduction
-  exists_bounded_uniformizer_quotient : ramifiedPlaceUniformizerBound
+  aboveStep : KernelSmallReduction
+  tensorStep : ramifiedPlaceUniformizerBound
   lifts : LocalRowLiftReduction
   pole : RationalRowBoundReduction
-  derivJacobian : SpanningSpecializationReduction
+  transfer20 : SpanningSpecializationReduction
   deep : SpecializedTangentFrameReduction
   low : LowHeightEquivReduction
   bridge : ArithmeticTransferStatement
@@ -146,15 +146,15 @@ theorem arithmetic_estimates_after_four_jumps {G : ℕ → ℕ} (s : AuxiliaryPa
   have t : HoldsAbove G^[99 ^ 0] StrongArithmeticEstimates := jump_iterate_property
   have h₁ := h₀.jump2
   have h₃ := h₁.jump2.jump2
-  have li := h₀.holds_above_succ_of_lift 0 fun _ h => s.lifts s.relation_fiber_bound_holds k.slot_optional_label_card_le _ _ h (t.at h₀ 0).toChartAtlas.1.1 (t.at h₀ 0).toChartAtlas.2.1
+  have li := h₀.holds_above_succ_of_lift 0 fun _ h => s.lifts s.liftBase2 k.slot_optional_label_card_le _ _ h (t.at h₀ 0).toChartAtlas.1.1 (t.at h₀ 0).toChartAtlas.2.1
     (t.at h₀ 0).toChartAtlas.1.2.2.2.2.2.1
-  have ta := h₀.holds_above_succ_of_lift 0 fun _ h => s.derivJacobian k.hDualDerivations k.ext _ _ h (t.at h₀ 0).toChartAtlas.1.1 (t.at h₀ 0).toChartAtlas.1.2.1
+  have ta := h₀.holds_above_succ_of_lift 0 fun _ h => s.transfer20 k.hDualDerivations k.ext _ _ h (t.at h₀ 0).toChartAtlas.1.1 (t.at h₀ 0).toChartAtlas.1.2.1
   have lo := h₀.holds_above_succ_of_lift 0 fun _ h => s.low g.minpoly _ _ h (t.at h₀ 0).weak.hSections5
-  have polyOfCoeffs := h₀.holds_above_succ_of_lift 1 fun _ h => s.pole l.mono l.level s.baseInput8 _ _ h (t.at h₀ 1).toChartAtlas.2.1 (li.at h₀ 1)
+  have hPole := h₀.holds_above_succ_of_lift 1 fun _ h => s.pole l.mono l.level s.baseInput8 _ _ h (t.at h₀ 1).toChartAtlas.2.1 (li.at h₀ 1)
     (t.at h₀ 1).pole
-  have de := h₀.holds_above_succ_of_lift 2 fun _ h => s.deep l.mono (s.absolute k.dual k.ext k.expansion) (s.splitGadgetPolynomial k.above) _ _ h
+  have de := h₀.holds_above_succ_of_lift 2 fun _ h => s.deep l.mono (s.absolute k.dual k.ext k.expansion) (s.aboveStep k.above) _ _ h
     (t.at h₀ 2).toChartAtlas.1.1 (t.at h₀ 2).toChartAtlas.2.1 (t.at h₀ 2).toChartAtlas.2.2.2.2.2.2.2.2.2.2.2.2.1
-    (t.at h₀ 2).toChartAtlas.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 (polyOfCoeffs.at h₀ 2) (ta.at h₀ 2)
+    (t.at h₀ 2).toChartAtlas.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 (hPole.at h₀ 2) (ta.at h₀ 2)
   replace lo := ((lo.next h₀).next h₁).next h₁.jump2
   have t₃ := ((t.next h₀).next h₁).next h₁.jump2
   have d := h₃.holds_above_succ_of_lift 0 fun _ h => s.bridge g.base g.minpoly _ _ _ h₁
@@ -163,7 +163,7 @@ theorem arithmetic_estimates_after_four_jumps {G : ℕ → ℕ} (s : AuxiliaryPa
   have u := h₃.holds_above_succ_of_lift 1 fun _ h => s.tautological k.above _ _ h (lo.at h₃ 1) (d.at h₃ 1)
   have c := h₃.holds_above_succ_of_lift 2 fun _ h => s.tensorInput2 k.above _ _ h (t₃.at h₃ 2).toChartAtlas.1.2.2.1 (u.at h₃ 2)
   exact fun H le => ⟨(d.next h₃) H le, (u.next h₃) H le, (c.next h₃) H le,
-    s.tensor k.above s.exists_bounded_uniformizer_quotient _ ((d.next h₃) H le)⟩
+    s.tensor k.above s.tensorStep _ ((d.next h₃) H le)⟩
 
 theorem explicit_inequalities_of_prerequisites (s : AuxiliaryParameterEstimates) (k : CountingPrerequisites) (l : LocalEstimatePrerequisites) (g : GlobalReductionPrerequisites) (j : GrowthAmplificationComputable) (e : StrongExplicitBoundStatement) :
     ExplicitInequalities2 :=

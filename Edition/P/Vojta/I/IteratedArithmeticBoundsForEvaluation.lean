@@ -88,13 +88,13 @@ private theorem alg_of_size_aeval_of_alg_of_size {ι : Type} {g : ℕ} (w : ι �
   rw [aeval_def, eval₂_eq]
   refine alg_of_size_iterate_mono2 hG h (n := 2 * g + 1 + P.support.card) (by omega)
     (alg_of_size_sum_iterate hG hA h _ _ (by exact_mod_cast hc 0 (by simp)) fun d hd => ?_)
-  have hdeg : (d.sum fun _ e => e) ≤ g := (le_totalDegree hd).trans hP.1
+  have hDegSumLe : (d.sum fun _ e => e) ≤ g := (le_totalDegree hd).trans hP.1
   have hsupp : d.support.card ≤ g := by
-    refine le_trans ?_ hdeg
+    refine le_trans ?_ hDegSumLe
     rw [Finset.card_eq_sum_ones, Finsupp.sum]
     exact Finset.sum_le_sum fun l hl => Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hl)
-  have hPowBound8 : ∀ l ∈ d.support, AlgOfSize2 (G^[g] h) E.y (w l ^ d l) := fun l hl => by
-    have hl : d l ≤ g := (Finset.single_le_sum (fun _ _ => Nat.zero_le _) hl).trans hdeg
+  have hPowAlg : ∀ l ∈ d.support, AlgOfSize2 (G^[g] h) E.y (w l ^ d l) := fun l hl => by
+    have hl : d l ≤ g := (Finset.single_le_sum (fun _ _ => Nat.zero_le _) hl).trans hDegSumLe
     simpa using alg_of_size_iterate_mono2 hG h (by simpa using hl)
       (alg_of_size_prod_iterate hG hA h (Finset.range (d l)) (fun _ => w l) (k := 0) h1
         fun _ _ => by simpa using hw l)
@@ -102,7 +102,7 @@ private theorem alg_of_size_aeval_of_alg_of_size {ι : Type} {g : ℕ} (w : ι �
     simpa using hc _
       ((Finset.single_le_sum (fun a _ => Nat.zero_le (P.coeff a).natAbs) hd).trans hP.2)
   exact (alg_of_size_add_mul_iterate hG hA h (m := 2 * g) (Nat.zero_le _) (by omega) hcoeff
-    (alg_of_size_prod_iterate hG hA h _ _ h1 hPowBound8)).2
+    (alg_of_size_prod_iterate hG hA h _ _ h1 hPowAlg)).2
 
 end Preliminaries
 
@@ -110,12 +110,12 @@ private theorem iterate_le_of_iterated_lift_one {G' : ℕ → ℕ} (hIndexJ : It
     (hn : n ≤ (g + 2) ^ (g + 2) + 1) : G^[n] g ≤ G' g := by
   have hlt : ∀ b, b + 2 ≤ G b := fun b => (Nat.le_self_pow (by omega) (b + 2)).trans (hIndexJ.1.2 b)
   have hG : id ≤ G := fun b => by have := hlt b; simp only [id]; omega
-  have hIterate2 : n ≤ G^[99] g := calc
+  have hnLe : n ≤ G^[99] g := calc
     n ≤ G g + 1 := hn.trans (by have := hIndexJ.1.2 g; omega)
     _ ≤ G^[2] g := by have := hlt (G g); simp only [Function.iterate_succ_apply',
         Function.iterate_zero_apply]; omega
     _ ≤ G^[99] g := Function.monotone_iterate_of_id_le hG (by norm_num) g
-  exact (Function.monotone_iterate_of_id_le hG hIterate2 g).trans (hIndexJ.2 g)
+  exact (Function.monotone_iterate_of_id_le hG hnLe g).trans (hIndexJ.2 g)
 
 private theorem evaluation_step_count_le {g n : ℕ} (hn : n ≤ (g + 2) ^ g) :
     2 * g + 3 + n ≤ (g + 2) ^ (g + 2) := by
@@ -137,7 +137,7 @@ theorem extended_size_bounds_of_iterated_lift : QuotientDetBoundsOfArithmetic :=
       AlgOfSize2 (G^[n] (G g)) E.y x → AlgOfSize2 (G' g) E.y x := fun n x hn hx =>
     alg_of_size_mono2 (by rw [← Function.iterate_succ_apply]; exact iterate_le_of_iterated_lift_one hIndexJ hn) hx
   have hp : 1 ≤ 2 ^ g := Nat.one_le_two_pow
-  refine ⟨fun w x hw ⟨a, b, ha, hb, hNonneg6, hx⟩ => ?_, fun M hcard hM => ?_⟩
+  refine ⟨fun w x hw ⟨a, b, ha, hb, hab, hx⟩ => ?_, fun M hcard hM => ?_⟩
   · have hva := alg_of_size_aeval_of_alg_of_size hG hA (G g) w ha (fun l => hlift _ (hw l)) hc
     have hvb := alg_of_size_aeval_of_alg_of_size hG hA (G g) w hb (fun l => hlift _ (hw l)) hc
     have hinv : AlgOfSize2 (G^[2 * g + 1 + 2 ^ g + 1] (G g)) E.y (aeval w b)⁻¹ := by
@@ -145,16 +145,16 @@ theorem extended_size_bounds_of_iterated_lift : QuotientDetBoundsOfArithmetic :=
       exact (hA E _ _ _ hvb hvb).2.2.2.1
     have hx' : x = aeval w a * (aeval w b)⁻¹ := by
       rw [← div_eq_mul_inv]
-      exact eq_div_of_mul_eq hNonneg6 (by rw [mul_comm, hx])
+      exact eq_div_of_mul_eq hab (by rw [mul_comm, hx])
     rw [hx']
     refine hfin _ _ ?_ (alg_of_size_add_mul_iterate hG hA (G g) (Nat.le_succ _) le_rfl hva hinv).2
     have := evaluation_step_count_le (Nat.pow_le_pow_left (show 2 ≤ g + 2 by omega) g)
     omega
-  · have hProdBound : ∀ σ : Equiv.Perm ι, AlgOfSize2 (G^[g] (G g)) E.y (∏ i, M (σ i) i) := fun σ =>
+  · have hProdAlg : ∀ σ : Equiv.Perm ι, AlgOfSize2 (G^[g] (G g)) E.y (∏ i, M (σ i) i) := fun σ =>
       alg_of_size_iterate_mono2 hG (G g) (by simpa using hcard)
         (alg_of_size_prod_iterate hG hA (G g) _ _ (k := 0) (by exact_mod_cast hc 1 (by simp [hp]))
           fun i _ => hlift _ (hM _ _))
-    have hSign : ∀ σ : Equiv.Perm ι, AlgOfSize2 (G^[0] (G g)) E.y ((σ.sign : ℤ) : E.K) :=
+    have hSignAlg : ∀ σ : Equiv.Perm ι, AlgOfSize2 (G^[0] (G g)) E.y ((σ.sign : ℤ) : E.K) :=
       fun σ => hc _ (by simp [hp])
     rw [Matrix.det_apply']
     have hfac : (Fintype.card ι).factorial ≤ (g + 2) ^ g :=
@@ -165,6 +165,6 @@ theorem extended_size_bounds_of_iterated_lift : QuotientDetBoundsOfArithmetic :=
       omega
     · simpa [Fintype.card_perm] using alg_of_size_sum_iterate hG hA (G g) Finset.univ _
         (by exact_mod_cast hc 0 (by simp)) fun σ _ =>
-          (alg_of_size_add_mul_iterate hG hA (G g) (Nat.zero_le g) le_rfl (hSign σ) (hProdBound σ)).2
+          (alg_of_size_add_mul_iterate hG hA (G g) (Nat.zero_le g) le_rfl (hSignAlg σ) (hProdAlg σ)).2
 
 end ArithmeticCore.V.Vojta.Size2

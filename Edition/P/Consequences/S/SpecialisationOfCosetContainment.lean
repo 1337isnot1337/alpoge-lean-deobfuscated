@@ -16,16 +16,16 @@ open MvPolynomial Pointwise
 
 theorem specialise_coset_containment (S : ProductCompatibility) {Ω C : Type} [Field Ω] [Algebra S.k Ω] [Algebra S.E Ω]
     [IsScalarTower S.k S.E Ω] [Field C] [Algebra S.k C] [Algebra S.E C] [IsScalarTower S.k S.E C] [Algebra C Ω]
-    [IsScalarTower S.E C Ω] [IsScalarTower S.k C Ω] {hasCubeInputSize : S.G.RationalPoint2 Ω} {ξ : Fin (S.r + 1) → Ω} (hPBound2 : hasCubeInputSize.Has2 ξ)
-    {segmentOutputExists : S.G.RationalPoint2 C} {η : Fin (S.r + 1) → C} (hQCAux : segmentOutputExists.Has2 η) (hSpecializes : SpecializesPolynomialRelations C ξ η)
+    [IsScalarTower S.E C Ω] [IsScalarTower S.k C Ω] {basePoint37 : S.G.RationalPoint2 Ω} {ξ : Fin (S.r + 1) → Ω} (hHasXi3 : basePoint37.Has2 ξ)
+    {pointC : S.G.RationalPoint2 C} {η : Fin (S.r + 1) → C} (hHasEta : pointC.Has2 η) (hSpecializes : SpecializesPolynomialRelations C ξ η)
     {H : AddSubgroup (S.G.RationalPoint2 S.E)}
-    (hH : S.specialisations (hasCubeInputSize - S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) segmentOutputExists) = H)
-    (hstab : H ≤ S.specialisationStabilizer hasCubeInputSize) {ι' : Type} {σ : ι' → MvPolynomial (Fin (S.r + 1)) S.k} (hσ : Homogeneous2 σ)
-    (hSigmaOn : hasCubeInputSize.On2 σ) (A : Subalgebra S.E Ω) (φ : A →ₐ[S.E] S.E) (hXiMem : ∀ l, ξ l ∈ A)
-    (hEtaAux2 : ∀ l, algebraMap C Ω (η l) ∈ A) {P Q : S.G.RationalPoint2 S.E} (hP : P.Has2 fun l => φ ⟨ξ l, hXiMem l⟩)
-    (hQ : Q.Has2 fun l => φ ⟨algebraMap C Ω (η l), hEtaAux2 l⟩) : P - Q ∈ H ∧ ∀ b ∈ H, (Q + b).On2 σ := by
+    (hH : S.specialisations (basePoint37 - S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) pointC) = H)
+    (hstab : H ≤ S.specialisationStabilizer basePoint37) {ι' : Type} {σ : ι' → MvPolynomial (Fin (S.r + 1)) S.k} (hσ : Homogeneous2 σ)
+    (hOnSigma : basePoint37.On2 σ) (A : Subalgebra S.E Ω) (φ : A →ₐ[S.E] S.E) (hXiMem : ∀ l, ξ l ∈ A)
+    (hEtaMem16 : ∀ l, algebraMap C Ω (η l) ∈ A) {P Q : S.G.RationalPoint2 S.E} (hP : P.Has2 fun l => φ ⟨ξ l, hXiMem l⟩)
+    (hQ : Q.Has2 fun l => φ ⟨algebraMap C Ω (η l), hEtaMem16 l⟩) : P - Q ∈ H ∧ ∀ b ∈ H, (Q + b).On2 σ := by
   classical
-  have hEvalSpec8 : ∀ (t : Fin (S.r + 1) → A) (q : MvPolynomial (Fin (S.r + 1)) S.E),
+  have hEvalAll : ∀ (t : Fin (S.r + 1) → A) (q : MvPolynomial (Fin (S.r + 1)) S.E),
       aeval (fun l => (t l : Ω)) q = 0 → aeval (fun l => φ (t l)) q = 0 := by
     intro t q hq
     have h2 : A.val (aeval t q) = aeval (fun l => (t l : Ω)) q :=
@@ -39,33 +39,33 @@ theorem specialise_coset_containment (S : ProductCompatibility) {Ω C : Type} [F
       (t : Fin (S.r + 1) → K) (s : Fin (S.r + 1) → S.E), X.Has2 t → p.Has2 s →
       (∀ q : MvPolynomial (Fin (S.r + 1)) S.E, aeval t q = 0 → aeval s q = 0) → X.Specialises2 S.E p := by
     intro K _ _ _ X p t s hX hp h q e hq h0
-    have hSumLeHalf : Homogeneous2 (fun _ : Unit => q) := fun _ => ⟨e, hq⟩
-    have h1 := (hX.isOn_iff_of_chart_coordinates hSumLeHalf).1 (fun _ => h0) ()
-    exact (hp.isOn_iff_of_chart_coordinates hSumLeHalf).2 (fun _ => h q h1) ()
-  obtain ⟨J, hIndexJ, -⟩ := S.exists_coupling A.val Subtype.val_injective φ
-  have hPJ : (hasCubeInputSize, P) ∈ J := (hIndexJ _ _).2 ⟨fun l => ⟨ξ l, hXiMem l⟩, hPBound2, hP⟩
-  have hQJLe : (S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) segmentOutputExists, Q) ∈ J :=
-    (hIndexJ _ _).2 ⟨fun l => ⟨algebraMap C Ω (η l), hEtaAux2 l⟩, S.G.map_has_coords S.homogeneous _ hQCAux, hQ⟩
-  obtain ⟨t, hDeltaT, htSpec4⟩ := (hIndexJ _ _).1 (J.sub_mem hPJ hQJLe)
+    have hExists : Homogeneous2 (fun _ : Unit => q) := fun _ => ⟨e, hq⟩
+    have h1 := (hX.isOn_iff_of_chart_coordinates hExists).1 (fun _ => h0) ()
+    exact (hp.isOn_iff_of_chart_coordinates hExists).2 (fun _ => h q h1) ()
+  obtain ⟨J, hJSpec, -⟩ := S.exists_coupling A.val Subtype.val_injective φ
+  have hPJ : (basePoint37, P) ∈ J := (hJSpec _ _).2 ⟨fun l => ⟨ξ l, hXiMem l⟩, hHasXi3, hP⟩
+  have hPairMem : (S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) pointC, Q) ∈ J :=
+    (hJSpec _ _).2 ⟨fun l => ⟨algebraMap C Ω (η l), hEtaMem16 l⟩, S.G.map_has_coords S.homogeneous _ hHasEta, hQ⟩
+  obtain ⟨t, htMem, htEq⟩ := (hJSpec _ _).1 (J.sub_mem hPJ hPairMem)
   refine ⟨?_, fun b hb => ?_⟩
-  · have h : P - Q ∈ S.specialisations (hasCubeInputSize - S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) segmentOutputExists) :=
-      hspec _ _ _ _ hDeltaT htSpec4 fun q hq => hEvalSpec8 t q hq
+  · have h : P - Q ∈ S.specialisations (basePoint37 - S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) pointC) :=
+      hspec _ _ _ _ htMem htEq fun q hq => hEvalAll t q hq
     rw [hH] at h
     exact h
   ·
-    have hQSpec22 : Q ∈ S.specialisations hasCubeInputSize := by
-      refine hspec _ _ _ _ hPBound2 hQ fun q hq => hEvalSpec8 (fun l => ⟨algebraMap C Ω (η l), hEtaAux2 l⟩) q ?_
+    have hQMem : Q ∈ S.specialisations basePoint37 := by
+      refine hspec _ _ _ _ hHasXi3 hQ fun q hq => hEvalAll (fun l => ⟨algebraMap C Ω (η l), hEtaMem16 l⟩) q ?_
       have h1 : aeval η (map (algebraMap S.E C) q) = 0 := hSpecializes _ (by rw [aeval_map_algebraMap]; exact hq)
       rw [aeval_map_algebraMap] at h1
       change aeval (algebraMap C Ω ∘ η) q = 0
       rw [aeval_algebraMap_apply, h1, map_zero]
-    have hbs : b +ᵥ S.specialisations hasCubeInputSize = S.specialisations hasCubeInputSize := AddAction.mem_stabilizer_iff.1 (hstab hb)
-    have hQb : Q + b ∈ S.specialisations hasCubeInputSize := by
+    have hbs : b +ᵥ S.specialisations basePoint37 = S.specialisations basePoint37 := AddAction.mem_stabilizer_iff.1 (hstab hb)
+    have hQb : Q + b ∈ S.specialisations basePoint37 := by
       rw [← hbs, add_comm]
-      exact Set.vadd_mem_vadd_set hQSpec22
+      exact Set.vadd_mem_vadd_set hQMem
     intro i
     obtain ⟨e, he⟩ := hσ i
-    have h := hQb (map (algebraMap S.k S.E) (σ i)) e (he.map _) (by rw [aeval_map_algebraMap]; exact hSigmaOn i)
+    have h := hQb (map (algebraMap S.k S.E) (σ i)) e (he.map _) (by rw [aeval_map_algebraMap]; exact hOnSigma i)
     rwa [aeval_map_algebraMap] at h
 
 end ArithmeticResults.LogCotangent2.CosetListReduction

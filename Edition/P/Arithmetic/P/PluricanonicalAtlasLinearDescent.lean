@@ -218,14 +218,14 @@ private theorem IsPlaneAtlas.exists_transition_coeffs (h : σ.IsPlaneAtlas x y G
 omit [IsAlgClosed k₀] [hasGraphSizeBound k₀ K₀] [CharZero k₀] in
 private theorem IsPlaneAtlas.main_congruence_of_eval_eq (h : σ.IsPlaneAtlas x y G₀ N₀) {J : Type} [Fintype J] [DecidableEq J] {w : J → ℕ}
     (m : J → k₀[X][Y]) {s : J → K₀} (t : NumeratorCoeffIndex w σ.chartDegree2 → k₀)
-    (htSpec : ∀ j, σ.baseSectionEval x y G₀ (w j) (numeratorOfCoeffs t j false) = s j) (c : k₀[X][Y])
+    (hEvalEq72 : ∀ j, σ.baseSectionEval x y G₀ (w j) (numeratorOfCoeffs t j false) = s j) (c : k₀[X][Y])
     (hc : aevalAeval x y c = ∑ j, aevalAeval x y (m j) *
       (s j * aevalAeval x y (derivative (G₀ σ.baseChart)) ^ (w j * σ.chartDegree2))) :
     G₀ σ.baseChart ∣ c - ∑ l, t l • congruenceColumn G₀ N₀ w m none l := by
   obtain ⟨hp, -, hy⟩ := h.to_chart_system.base_chart_properties
   rw [← hp.aeval_aeval_eq_zero_iff_dvd, sum_main_congruence_columns, map_sub, hc, map_sum, sub_eq_zero]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [← htSpec j, baseSectionEval, normalizedEval, div_mul_cancel₀ _ (pow_ne_zero _ hy), map_mul]
+  rw [← hEvalEq72 j, baseSectionEval, normalizedEval, div_mul_cancel₀ _ (pow_ne_zero _ hy), map_mul]
 
 end Field
 
@@ -272,7 +272,7 @@ theorem FibrewiseAtlas.exists_chart_transition_coeffs (h : σ.FibrewiseAtlas ev 
 
 theorem FibrewiseAtlas.exists_global_numerators_of_fibrewise_solve (h : σ.FibrewiseAtlas ev ξ υ G N) (hB : LinearDescent ev) {J : Type} [Fintype J]
     {w : J → ℕ} (hw : ∀ j, 0 < w j) (c : B[X][Y]) (m : J → B[X][Y])
-    (hSolution : ∀ o, ∃ s : J → K o, (∀ j, s j ∈ pluricanonicalSpace (k o) (ξ o) (w j)) ∧
+    (hSections11 : ∀ o, ∃ s : J → K o, (∀ j, s j ∈ pluricanonicalSpace (k o) (ξ o) (w j)) ∧
       aevalAeval (ξ o) (υ o) (c.map (mapRingHom (ev o))) =
         ∑ j, aevalAeval (ξ o) (υ o) ((m j).map (mapRingHom (ev o))) * (s j *
           aevalAeval (ξ o) (υ o) (derivative ((G σ.baseChart).map (mapRingHom (ev o)))) ^ (w j * σ.chartDegree2))) :
@@ -282,13 +282,13 @@ theorem FibrewiseAtlas.exists_global_numerators_of_fibrewise_solve (h : σ.Fibre
       (G σ.baseChart).map (mapRingHom (ev o)) ∣ (e.elim c fun _ => 0).map (mapRingHom (ev o)) -
         ∑ l, t l • (congruenceColumn G N w m e l).map (mapRingHom (ev o)) := by
     intro o
-    obtain ⟨s, hs, hc⟩ := hSolution o
-    obtain ⟨t, htSpec, hStepError⟩ := (h o).exists_transition_coeffs hw (fun j => (m j).map (mapRingHom (ev o))) hs
+    obtain ⟨s, hs, hc⟩ := hSections11 o
+    obtain ⟨t, hEvalEq72, hDvd45⟩ := (h o).exists_transition_coeffs hw (fun j => (m j).map (mapRingHom (ev o))) hs
     refine ⟨t, fun e => ?_⟩
     simp only [map_congruence_column]
     cases e with
-    | none => exact (h o).main_congruence_of_eval_eq _ t htSpec _ hc
-    | some j => simpa only [Option.elim, Polynomial.map_zero, zero_sub, dvd_neg] using hStepError j
+    | none => exact (h o).main_congruence_of_eval_eq _ t hEvalEq72 _ hc
+    | some j => simpa only [Option.elim, Polynomial.map_zero, zero_sub, dvd_neg] using hDvd45 j
   obtain ⟨t, ht⟩ := hB.exists_simultaneous_linear_congruences (fun _ => (h.monic3 hB σ.baseChart).1) (congruenceColumn G N w m) key
   have hT : ∀ j, σ.IsChartTransition G N (σ.base 1) (w j) (numeratorOfCoeffs t j false) (numeratorOfCoeffs t j true) := fun j =>
     (transition_iff_dvd_column_sum G N w m t j).2 (by simpa only [Option.elim, zero_sub, dvd_neg] using ht (some j))
@@ -298,7 +298,7 @@ theorem FibrewiseAtlas.exists_global_numerators_of_fibrewise_solve (h : σ.Fibre
 theorem FibrewiseAtlas.exists_relation_nonvanishing (h : σ.FibrewiseAtlas ev ξ υ G N) (hB : LinearDescent ev) {J : Type} [Fintype J]
     {w : J → ℕ} (hw : ∀ j, 0 < w j) (m : J → B[X][Y]) (j₀ : J) (c : ℕ) (Z : ∀ o, Set (Place2 (k o) (K o)))
     (hDataZ : ∀ o, Finite (Z o) ∧ Nat.card (Z o) ≤ c)
-    (hSolution : ∀ o, ∀ Q ∈ Z o, ∃ s : J → K o, (∀ j, s j ∈ pluricanonicalSpace (k o) (ξ o) (w j)) ∧
+    (hSections11 : ∀ o, ∀ Q ∈ Z o, ∃ s : J → K o, (∀ j, s j ∈ pluricanonicalSpace (k o) (ξ o) (w j)) ∧
       ∑ j, aevalAeval (ξ o) (υ o) ((m j).map (mapRingHom (ev o))) * (s j *
           aevalAeval (ξ o) (υ o) (derivative ((G σ.baseChart).map (mapRingHom (ev o)))) ^ (w j * σ.chartDegree2)) = 0 ∧
       AttainsDivisorBound ((w j₀ : ℤ) • differentialDivisor (k o) (ξ o)) (s j₀) Q) :
@@ -314,17 +314,17 @@ theorem FibrewiseAtlas.exists_relation_nonvanishing (h : σ.FibrewiseAtlas ev ξ
   have key : ∀ o (Q : Z o), ∃ t : NumeratorCoeffIndex w σ.chartDegree2 → k o, t ∉ U o Q ∧ ∀ e : Option J,
       (G σ.baseChart).map (mapRingHom (ev o)) ∣ ∑ l, t l • (congruenceColumn G N w m e l).map (mapRingHom (ev o)) := by
     intro o Q
-    obtain ⟨s, hs, hc, hex⟩ := hSolution o Q.1 Q.2
-    obtain ⟨t, htSpec, hStepError⟩ := (h o).exists_transition_coeffs hw (fun j => (m j).map (mapRingHom (ev o))) hs
+    obtain ⟨s, hs, hc, hex⟩ := hSections11 o Q.1 Q.2
+    obtain ⟨t, hEvalEq72, hDvd45⟩ := (h o).exists_transition_coeffs hw (fun j => (m j).map (mapRingHom (ev o))) hs
     refine ⟨t, ?_, fun e => ?_⟩
-    · rw [Submodule.mem_comap, mem_valuation_submodule_iff, numerator_eval_linear_map_apply, htSpec, hex, WithZero.exp_le_exp]
+    · rw [Submodule.mem_comap, mem_valuation_submodule_iff, numerator_eval_linear_map_apply, hEvalEq72, hex, WithZero.exp_le_exp]
       omega
     · simp only [map_congruence_column]
       cases e with
       | none =>
-        have := (h o).main_congruence_of_eval_eq _ t htSpec 0 (by rw [map_zero, hc])
+        have := (h o).main_congruence_of_eval_eq _ t hEvalEq72 0 (by rw [map_zero, hc])
         simpa only [zero_sub, dvd_neg] using this
-      | some j => exact hStepError j
+      | some j => exact hDvd45 j
   obtain ⟨t, ht, hU⟩ := hB.exists_congruence_solution_avoiding (fun _ => (h.monic3 hB σ.baseChart).1) (congruenceColumn G N w m) c
     (fun o => Z o) (fun o => (hDataZ o).2) U key
   have hT : ∀ j, σ.IsChartTransition G N (σ.base 1) (w j) (numeratorOfCoeffs t j false) (numeratorOfCoeffs t j true) := fun j =>

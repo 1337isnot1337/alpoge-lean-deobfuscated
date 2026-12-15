@@ -97,11 +97,11 @@ theorem GeneratedByShort.exists_bounded_coordinates2 (h : F.GeneratedByShort t) 
   obtain ⟨ι, r, x, hr, hA, hι, basis⟩ :=
     exists_equivariant_short_basis (A := fun (a : R) (m : M) => a • m) (B := F.action)
     (fun a => ⟨_, F.action_adjoint a⟩) ht
-    (fun W hW a v hWitness => h.mem_of_short_mem ((LinearMap.applyₗ v).toAddMonoidHom.comp F.action) (fun b hb => hW b
-      (fun u => (F.norm_action_le2 b u).trans (mul_le_mul_of_nonneg_right hb (norm_nonneg _))) v hWitness) a)
+    (fun W hW a v hv => h.mem_of_short_mem ((LinearMap.applyₗ v).toAddMonoidHom.comp F.action) (fun b hb => hW b
+      (fun u => (F.norm_action_le2 b u).trans (mul_le_mul_of_nonneg_right hb (norm_nonneg _))) v hv) a)
     (ι := F.embed.comp M.subtype.toAddMonoidHom) (fun a m => F.embed_mul a m)
     fun m hm => isSeparated2 _ (mt Submodule.coe_eq_zero.1 hm)
-  obtain ⟨c, c1, c2, finiteness_branch_of_auxiliary_results⟩ := basis.exists_factorial_coordinates hι (K := shortBasisBound t) <| by
+  obtain ⟨c, c1, c2, hSolution4⟩ := basis.exists_factorial_coordinates hι (K := shortBasisBound t) <| by
     rw [Fintype.card_fin, shortBasisBound]
     gcongr
     omega
@@ -115,7 +115,7 @@ theorem GeneratedByShort.exists_bounded_coordinates2 (h : F.GeneratedByShort t) 
     have := hι m m₀
     rw [e, norm_zero] at this
     linarith
-  · refine (finiteness_branch_of_auxiliary_results _ l).trans ?_
+  · refine (hSolution4 _ l).trans ?_
     rw [hA, mul_assoc (approximationBound t : ℝ), mul_comm _ ‖F.embed a‖]
     refine mul_le_mul_of_nonneg_left ((F.norm_action_le2 _ _).trans ?_) (Nat.cast_nonneg _)
     exact mul_le_mul_of_nonneg_left (by exact_mod_cast basis.short k) (norm_nonneg _)
@@ -142,7 +142,7 @@ theorem GeneratedByShort.exists_adjoint_sum_of_idempotent (h : F.GeneratedByShor
     (t + 2) ^ t) :=
     fun l k => by
       refine le_of_sq_le_mul (by positivity) ?_
-      rw [← real_inner_self_eq_norm_sq, ← F.innerEmbedMul, mul_assoc (factorialPowerFactorial t : ℝ)]
+      rw [← real_inner_self_eq_norm_sq, ← F.inner_mul_adjoint, mul_assoc (factorialPowerFactorial t : ℝ)]
       exact (hχ l (_ • x k)).trans_le (mul_le_mul_of_nonneg_left ((le_abs_self _).trans (c2 _ k l))
         (Nat.cast_nonneg _))
   obtain ⟨G, hG⟩ := exists_mul_eq_factorial_smul_one (G := of fun l => c (χ l • s))
@@ -159,11 +159,11 @@ theorem GeneratedByShort.exists_adjoint_sum_of_idempotent (h : F.GeneratedByShor
       have p := pair ((∑ l, z l • χ l) • s)
       rw [linear, hz, dotProduct_zero, Int.cast_zero, mul_zero, expand, Submodule.coe_sum, map_sum,
         sum_inner] at p
-      simp only [Submodule.coe_smul, smul_eq_mul, F.innerEmbedMul (_ * _)] at p
+      simp only [Submodule.coe_smul, smul_eq_mul, F.inner_mul_adjoint (_ * _)] at p
       refine z₀ (funext fun k => ?_)
       have q := pair (x k)
       rw [Finset.sum_eq_zero_iff_of_nonneg fun _ _ => real_inner_self_nonneg] at p
-      rw [← one_mul (x k : R), F.innerEmbedMul, inner_self_eq_zero.1 (p k (Finset.mem_univ k)),
+      rw [← one_mul (x k : R), F.inner_mul_adjoint, inner_self_eq_zero.1 (p k (Finset.mem_univ k)),
         inner_zero_right, c1,
         dotProduct_single] at q
       simpa [factorialPowerFactorial, Nat.factorial_ne_zero, n₀] using q)
@@ -271,7 +271,7 @@ theorem exists_nsmul_mem_short_span_of_dual (ht : finrank ℝ V ≤ t) {ι : M �
     (dual : ∀ φ : M →+ ℤ, ∃ χ, ∀ m, ⟪ι m, ι χ⟫ = d * φ m) (m : M) :
     ∃ n : ℕ, n ≠ 0 ∧ n • m ∈ AddSubgroup.closure {b | ‖ι b‖ ≤ (d * approximationBound t : ℕ)} := by
   obtain ⟨j, r, x, hr, le, hj, basis⟩ := exists_rescaled_short_basis ht hι
-  obtain ⟨c, c1, c2, finiteness_branch_of_auxiliary_results⟩ := basis.exists_factorial_coordinates hj (K := shortBasisBound t) <| by
+  obtain ⟨c, c1, c2, hSolution4⟩ := basis.exists_factorial_coordinates hj (K := shortBasisBound t) <| by
     rw [Fintype.card_fin, shortBasisBound]
     gcongr
     omega
@@ -310,7 +310,7 @@ theorem exists_nsmul_mem_short_span_of_dual (ht : finrank ℝ V ≤ t) {ι : M �
     zsmul_mem (AddSubgroup.subset_closure ?_) _⟩
   refine le_of_sq_le_mul (Nat.cast_nonneg _) ?_
   rw [← real_inner_self_eq_norm_sq, hχ, Nat.cast_mul, mul_assoc]
-  exact mul_le_mul_of_nonneg_left ((le_abs_self _).trans ((finiteness_branch_of_auxiliary_results _ l).trans
+  exact mul_le_mul_of_nonneg_left ((le_abs_self _).trans ((hSolution4 _ l).trans
     (mul_le_mul_of_nonneg_left (le _) (Nat.cast_nonneg _)))) (Nat.cast_nonneg _)
 
 end ExplicitArithmeticBounds
@@ -356,7 +356,7 @@ theorem AdjointEmbedding.GeneratedByShort.exists_adjoint_sum_of_scaled_idem (h :
     (t + 2) ^ t) :=
     fun l k => by
       refine le_of_sq_le_mul (by positivity) ?_
-      rw [← real_inner_self_eq_norm_sq, ← F.innerEmbedMul, mul_assoc (factorialPowerFactorial t * t : ℝ)]
+      rw [← real_inner_self_eq_norm_sq, ← F.inner_mul_adjoint, mul_assoc (factorialPowerFactorial t * t : ℝ)]
       exact (hχ l (_ • x k)).trans_le ((mul_le_mul_of_nonneg_left ((le_abs_self _).trans (y2 _ k l))
         (by positivity)).trans (by gcongr))
   obtain ⟨G, hG⟩ := exists_mul_eq_factorial_smul_one (G := of fun l => y (χ l • s))
@@ -373,11 +373,11 @@ theorem AdjointEmbedding.GeneratedByShort.exists_adjoint_sum_of_scaled_idem (h :
       have p := pair ((∑ l, z l • χ l) • s)
       rw [linear, hz, dotProduct_zero, Int.cast_zero, mul_zero, expand, Submodule.coe_sum, map_sum,
         sum_inner] at p
-      simp only [Submodule.coe_smul, smul_eq_mul, F.innerEmbedMul (_ * _)] at p
+      simp only [Submodule.coe_smul, smul_eq_mul, F.inner_mul_adjoint (_ * _)] at p
       refine z₀ (funext fun k => ?_)
       have q := pair (x k)
       rw [Finset.sum_eq_zero_iff_of_nonneg fun _ _ => real_inner_self_nonneg] at p
-      rw [← one_mul (x k : R), F.innerEmbedMul, inner_self_eq_zero.1 (p k (Finset.mem_univ k)),
+      rw [← one_mul (x k : R), F.inner_mul_adjoint, inner_self_eq_zero.1 (p k (Finset.mem_univ k)),
         inner_zero_right, hyCond,
         dotProduct_single] at q
       simpa [factorialPowerFactorial, Nat.factorial_ne_zero, n₀, c₀] using q)

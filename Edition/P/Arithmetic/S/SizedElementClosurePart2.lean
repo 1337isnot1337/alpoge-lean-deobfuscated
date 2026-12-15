@@ -143,18 +143,18 @@ theorem sized_of_quotient (hS : SizedClosureProperties) {a L s : ℕ} {K ι : Ty
     Sized2 2 (L + 2 * endpointCutWeight a 1 + 1) T x := by
   have law := hS a 2 L s K ι T w hT hs hStage9 le_rfl hι hw
   have hu := law.1 A hA
-  have hWitness := sized_inv (law.1 B hB)
+  have hLawB := sized_inv (law.1 B hB)
   let v : Fin 2 → K := ![aeval w A, (aeval w B)⁻¹]
   have hv' : ∀ l, Sized2 2 (L + endpointCutWeight a 1 + 1) T (v l) := by
     intro l
     fin_cases l
     · exact SizedClosureReduction.sized_mono (by norm_num) (by omega) hu
-    · exact hWitness
+    · exact hLawB
   have h2 : card (Fin 2) ≤ 2 ^ a := by
     rw [Fintype.card_fin]
     exact (Nat.pow_le_pow_right (by norm_num) ha).trans' (by norm_num)
-  have hJoint5 := hS a 2 (L + endpointCutWeight a 1 + 1) s K (Fin 2) T v hT hs (by omega) le_rfl h2 hv'
-  have hOff2 : Small2 2 (size (L + endpointCutWeight a 1 + 1)) (X 0 * X 1 : MvPolynomial (Fin 2) ℤ) := by
+  have hBoundS := hS a 2 (L + endpointCutWeight a 1 + 1) s K (Fin 2) T v hT hs (by omega) le_rfl h2 hv'
+  have hSmall42 : Small2 2 (size (L + endpointCutWeight a 1 + 1)) (X 0 * X 1 : MvPolynomial (Fin 2) ℤ) := by
     constructor
     · refine (totalDegree_mul _ _).trans ?_
       rw [totalDegree_X, totalDegree_X]
@@ -162,7 +162,7 @@ theorem sized_of_quotient (hS : SizedClosureProperties) {a L s : ℕ} {K ι : Ty
     · refine (coeff_l1_norm_mul_le _ _).trans ?_
       rw [coeff_l1_norm_x2, coeff_l1_norm_x2]
       exact Nat.one_le_two_pow
-  have h := hJoint5.1 _ hOff2
+  have h := hBoundS.1 _ hSmall42
   have he : aeval v (X 0 * X 1 : MvPolynomial (Fin 2) ℤ) = x := by
     simp only [map_mul, aeval_X, v, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
     rw [← hx, mul_comm (aeval w B) x, mul_assoc, mul_inv_cancel₀ hB0, mul_one]
@@ -177,61 +177,61 @@ theorem sized_element_closure : EffectiveTranscendence.SizedElementClosure := by
   refine ⟨?_, ?_, ?_, ?_⟩
   ·
     intro g ι _ w x hι hw ⟨A, B, hA, hB, hB0, hx⟩
-    obtain ⟨hNonneg2, hg, hLBound⟩ := exists_model_at_tower_stage g
-    have hgSpec : g ≤ size (hNonneg2 + (a + 3)) := hg.trans (size_mono10 (by omega))
-    have h := sized_of_quotient hS hz (by omega : n ≤ a + 3) (by omega) (by omega : a + 3 ≤ hNonneg2 + (a + 3))
-      (le_two_pow_of_le_add_two_sq hι) (fun l => sized_of_alg_of_size_of_le hgSpec (hw l)) (sized_of_bounded_of_le hgSpec hA)
-      (sized_of_bounded_of_le hgSpec hB) hB0 hx
-    rw [endpointCutWeight_eq, show hNonneg2 + (a + 3) + 2 * (1000 * (a + 4)) + 1 = hNonneg2 + (a + 4 + 2000 * (a + 4)) by ring] at h
-    exact algOfSize_of_sized hLBound (by omega) h
+    obtain ⟨sizeOffset, hg, hGrowth57⟩ := exists_model_at_tower_stage g
+    have hgLeSize : g ≤ size (sizeOffset + (a + 3)) := hg.trans (size_mono10 (by omega))
+    have h := sized_of_quotient hS hz (by omega : n ≤ a + 3) (by omega) (by omega : a + 3 ≤ sizeOffset + (a + 3))
+      (le_two_pow_of_le_add_two_sq hι) (fun l => sized_of_alg_of_size_of_le hgLeSize (hw l)) (sized_of_bounded_of_le hgLeSize hA)
+      (sized_of_bounded_of_le hgLeSize hB) hB0 hx
+    rw [endpointCutWeight_eq, show sizeOffset + (a + 3) + 2 * (1000 * (a + 4)) + 1 = sizeOffset + (a + 4 + 2000 * (a + 4)) by ring] at h
+    exact algOfSize_of_sized hGrowth57 (by omega) h
   ·
     intro g ι _ y x hy hyg hx halg
-    obtain ⟨hNonneg2, hg, hLBound⟩ := exists_model_at_tower_stage g
-    have hgSpec : g ≤ size (hNonneg2 + (a + 3)) := hg.trans (size_mono10 (by omega))
+    obtain ⟨sizeOffset, hg, hGrowth57⟩ := exists_model_at_tower_stage g
+    have hgLeSize : g ≤ size (sizeOffset + (a + 3)) := hg.trans (size_mono10 (by omega))
     have hc := TranscendenceBoundOfLift.card_le_of_hypotheses hz hy
-    have law := hS (a + 3) 2 (hNonneg2 + (a + 3)) n K ι z y hz (by omega) (by omega) le_rfl
-      (le_two_pow_of_le_add_two_sq (by nlinarith)) (fun l => sized_of_alg_of_size_of_le hgSpec (hyg l))
-    have h := law.2 x (sized_of_alg_of_size_of_le hgSpec hx) hy halg
-    rw [endpointCutWeight_eq, show hNonneg2 + (a + 3) + 1000 * (a + 4) = hNonneg2 + (a + 3 + 1000 * (a + 4)) by ring] at h
-    exact algOfSize_of_sized hLBound (by omega) h
+    have law := hS (a + 3) 2 (sizeOffset + (a + 3)) n K ι z y hz (by omega) (by omega) le_rfl
+      (le_two_pow_of_le_add_two_sq (by nlinarith)) (fun l => sized_of_alg_of_size_of_le hgLeSize (hyg l))
+    have h := law.2 x (sized_of_alg_of_size_of_le hgLeSize hx) hy halg
+    rw [endpointCutWeight_eq, show sizeOffset + (a + 3) + 1000 * (a + 4) = sizeOffset + (a + 3 + 1000 * (a + 4)) by ring] at h
+    exact algOfSize_of_sized hGrowth57 (by omega) h
   ·
     intro g M hM
-    obtain ⟨hNonneg2, hg, hLBound⟩ := exists_model_at_tower_stage g
-    have hgSpec : g ≤ size (hNonneg2 + (a + 3)) := hg.trans (size_mono10 (by omega))
+    obtain ⟨sizeOffset, hg, hGrowth57⟩ := exists_model_at_tower_stage g
+    have hgLeSize : g ≤ size (sizeOffset + (a + 3)) := hg.trans (size_mono10 (by omega))
     let P : Matrix (Fin n) (Fin n) (MvPolynomial (Fin n × Fin n) ℤ) := Matrix.of fun i j => X (i, j)
     have hb := det_coeff_l1_norm_and_degree_le P fun i j => by simp only [P, Matrix.of_apply, coeff_l1_norm_x2, totalDegree_X, le_refl, and_self]
-    have hnn : n * n ≤ size (hNonneg2 + (a + 3)) :=
+    have hnn : n * n ≤ size (sizeOffset + (a + 3)) :=
       calc n * n ≤ size n * size n := Nat.mul_le_mul (le_size n) (le_size n)
         _ = size (n + 1) := (SizedClosureReduction.size_succ_eq_mul_self n).symm
-        _ ≤ size (hNonneg2 + (a + 3)) := size_mono10 (by omega)
-    have hOff2 : Small2 2 (size (hNonneg2 + (a + 3))) P.det := by
+        _ ≤ size (sizeOffset + (a + 3)) := size_mono10 (by omega)
+    have hSmall42 : Small2 2 (size (sizeOffset + (a + 3))) P.det := by
       rw [Fintype.card_fin] at hb
       refine ⟨hb.2.trans ((le_size n).trans (size_mono10 (by omega))), hb.1.trans ?_⟩
       calc n.factorial ≤ n ^ n := Nat.factorial_le_pow n
         _ ≤ (2 ^ n) ^ n := Nat.pow_le_pow_left Nat.lt_two_pow_self.le n
         _ = 2 ^ (n * n) := by rw [← pow_mul]
-        _ ≤ 2 ^ size (hNonneg2 + (a + 3)) := Nat.pow_le_pow_right (by norm_num) hnn
+        _ ≤ 2 ^ size (sizeOffset + (a + 3)) := Nat.pow_le_pow_right (by norm_num) hnn
     have hcard : card (Fin n × Fin n) ≤ 2 ^ (a + 3) := by
       rw [Fintype.card_prod, Fintype.card_fin]
       exact le_two_pow_of_le_add_two_sq ((Nat.mul_le_mul (by omega : n ≤ a + 2) (by omega : n ≤ a + 2)).trans_eq (sq _).symm)
-    have law := hS (a + 3) 2 (hNonneg2 + (a + 3)) n K (Fin n × Fin n) z (fun p => M p.1 p.2) hz (by omega) (by omega)
-      le_rfl hcard (fun p => sized_of_alg_of_size_of_le hgSpec (hM p.1 p.2))
-    have h := law.1 _ hOff2
+    have law := hS (a + 3) 2 (sizeOffset + (a + 3)) n K (Fin n × Fin n) z (fun p => M p.1 p.2) hz (by omega) (by omega)
+      le_rfl hcard (fun p => sized_of_alg_of_size_of_le hgLeSize (hM p.1 p.2))
+    have h := law.1 _ hSmall42
     have he : aeval (fun p : Fin n × Fin n => M p.1 p.2) P.det = M.det := by
       rw [AlgHom.map_det]
       congr 1
       ext i j
       simp [P]
-    rw [he, endpointCutWeight_eq, show hNonneg2 + (a + 3) + 1000 * (a + 4) = hNonneg2 + (a + 3 + 1000 * (a + 4)) by ring] at h
-    exact algOfSize_of_sized hLBound (by omega) h
+    rw [he, endpointCutWeight_eq, show sizeOffset + (a + 3) + 1000 * (a + 4) = sizeOffset + (a + 3 + 1000 * (a + 4)) by ring] at h
+    exact algOfSize_of_sized hGrowth57 (by omega) h
   ·
     intro g D x hDz hx
-    obtain ⟨hNonneg2, hg, hLBound⟩ := exists_model_at_tower_stage g
-    have hgSpec : g ≤ size (hNonneg2 + (a + 3)) := hg.trans (size_mono10 (by omega))
-    obtain ⟨Q, hQ, hQNonneg, hQLower⟩ := SizedClosureReduction.exists_nonvanishing_pderiv_at_root hz.1 (le_refl 2) (sized_of_alg_of_size_of_le hgSpec hx)
-    set S := size (hNonneg2 + (a + 3) + 1) with hS4
+    obtain ⟨sizeOffset, hg, hGrowth57⟩ := exists_model_at_tower_stage g
+    have hgLeSize : g ≤ size (sizeOffset + (a + 3)) := hg.trans (size_mono10 (by omega))
+    obtain ⟨Q, hQ, hQEq, hQAux⟩ := SizedClosureReduction.exists_nonvanishing_pderiv_at_root hz.1 (le_refl 2) (sized_of_alg_of_size_of_le hgLeSize hx)
+    set S := size (sizeOffset + (a + 3) + 1) with hS4
     have hS2 : 2 ≤ S := two_le_size3 _
-    have hnS : n ≤ S := (by omega : n ≤ hNonneg2 + (a + 3) + 1).trans (le_size _)
+    have hnS : n ≤ S := (by omega : n ≤ sizeOffset + (a + 3) + 1).trans (le_size _)
     have hR : ∀ o, (pderiv o Q).totalDegree ≤ S ∧ coeffNatAbsSum5 (pderiv o Q) ≤ S * 2 ^ S := fun o => by
       simpa using SizedClosureReduction.small_iterated_pderiv3 o hQ 1
     let u : Option (Fin n) ⊕ Fin n → K := Sum.elim (fun o => o.elim x z) fun i => D (z i)
@@ -241,28 +241,28 @@ theorem sized_element_closure : EffectiveTranscendence.SizedElementClosure := by
     have huB : aeval u B = aeval (fun o : Option (Fin n) => o.elim x z) (pderiv none Q) := by
       simp only [B, aeval_rename]
       rfl
-    have hUAux : aeval u A =
+    have hAevalEq : aeval u A =
         -∑ i, aeval (fun o : Option (Fin n) => o.elim x z) (pderiv (some i) Q) * D (z i) := by
       simp only [A, map_neg, map_sum, map_mul, aeval_rename, aeval_X]
       rfl
     have hchain := SizedClosureReduction.derivation_aeval_eq_sum_pderiv13 D (fun o : Option (Fin n) => o.elim x z) Q
-    rw [hQNonneg, map_zero, Fintype.sum_option] at hchain
+    rw [hQEq, map_zero, Fintype.sum_option] at hchain
     simp only [Option.elim_none, Option.elim_some] at hchain
     have hrel : aeval u B * D x = aeval u A := by
-      rw [hUAux, huB]
+      rw [hAevalEq, huB]
       linear_combination -hchain
-    have hw : ∀ j, Sized2 2 (hNonneg2 + (a + 3) + 1 + 1) z (u j) := by
+    have hw : ∀ j, Sized2 2 (sizeOffset + (a + 3) + 1 + 1) z (u j) := by
       rintro ((_ | i) | i)
-      · exact sized_of_alg_of_size_of_le (hgSpec.trans (size_mono10 (by omega))) hx
+      · exact sized_of_alg_of_size_of_le (hgLeSize.trans (size_mono10 (by omega))) hx
       · exact sized_coordinate z i
-      · exact sized_of_alg_of_size_of_le (hgSpec.trans (size_mono10 (by omega))) (hDz i)
-    have hBs : Small2 2 (size (hNonneg2 + (a + 3) + 1 + 1)) B := by
+      · exact sized_of_alg_of_size_of_le (hgLeSize.trans (size_mono10 (by omega))) (hDz i)
+    have hBs : Small2 2 (size (sizeOffset + (a + 3) + 1 + 1)) B := by
       refine SizedClosureReduction.poly_bound_rename_of_injective2 ⟨(hR none).1.trans (size_mono10 (by omega)), (hR none).2.trans ?_⟩
         Sum.inl_injective
-      simpa using SizedClosureReduction.size_pow_mul_pow_le_pow_size_succ (L := hNonneg2 + (a + 3) + 1) (k := 1) (le_refl 2) (by omega)
-    have hAs : Small2 2 (size (hNonneg2 + (a + 3) + 1 + 1)) A := by
+      simpa using SizedClosureReduction.size_pow_mul_pow_le_pow_size_succ (L := sizeOffset + (a + 3) + 1) (k := 1) (le_refl 2) (by omega)
+    have hAs : Small2 2 (size (sizeOffset + (a + 3) + 1 + 1)) A := by
       refine ⟨?_, ?_⟩
-      · rw [totalDegree_neg, SizedClosureReduction.size_succ_eq_mul_self (hNonneg2 + (a + 3) + 1)]
+      · rw [totalDegree_neg, SizedClosureReduction.size_succ_eq_mul_self (sizeOffset + (a + 3) + 1)]
         refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun i _ => ?_)
         refine (totalDegree_mul _ _).trans ?_
         rw [totalDegree_X]
@@ -280,17 +280,17 @@ theorem sized_element_closure : EffectiveTranscendence.SizedElementClosure := by
           _ ≤ S ^ 2 * 2 ^ S := by
               rw [sq, mul_assoc]
               exact Nat.mul_le_mul_right _ hnS
-          _ ≤ 2 ^ size (hNonneg2 + (a + 3) + 1 + 1) := SizedClosureReduction.size_pow_mul_pow_le_pow_size_succ (le_refl 2) hS2
+          _ ≤ 2 ^ size (sizeOffset + (a + 3) + 1 + 1) := SizedClosureReduction.size_pow_mul_pow_le_pow_size_succ (le_refl 2) hS2
     have hcard : card (Option (Fin n) ⊕ Fin n) ≤ 2 ^ (a + 3) := by
       rw [Fintype.card_sum, Fintype.card_option, Fintype.card_fin]
       exact le_two_pow_of_le_add_two_sq (by nlinarith)
     have hB0 : aeval u B ≠ 0 := by
       rw [huB]
-      exact hQLower
-    have h := sized_of_quotient hS hz (by omega : n ≤ a + 3) (by omega) (by omega : a + 3 ≤ hNonneg2 + (a + 3) + 1 + 1)
+      exact hQAux
+    have h := sized_of_quotient hS hz (by omega : n ≤ a + 3) (by omega) (by omega : a + 3 ≤ sizeOffset + (a + 3) + 1 + 1)
       hcard hw hAs hBs hB0 hrel
-    rw [endpointCutWeight_eq, show hNonneg2 + (a + 3) + 1 + 1 + 2 * (1000 * (a + 4)) + 1 = hNonneg2 + (a + 6 + 2000 * (a + 4)) by ring]
+    rw [endpointCutWeight_eq, show sizeOffset + (a + 3) + 1 + 1 + 2 * (1000 * (a + 4)) + 1 = sizeOffset + (a + 6 + 2000 * (a + 4)) by ring]
       at h
-    exact algOfSize_of_sized hLBound (by omega) h
+    exact algOfSize_of_sized hGrowth57 (by omega) h
 
 end ArithmeticCore.EffectiveTranscendence

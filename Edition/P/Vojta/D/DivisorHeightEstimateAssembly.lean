@@ -52,22 +52,22 @@ theorem assemble_divisor_height_estimate (hL : ProductFormulaProperties) (hAtlas
   intro k _ _ V K A p D hK hA hD ε hε
   obtain ⟨g, hg⟩ := AtlasMainInequalityReduction.finite_bddAbove hL hAtlasExists hBigDivisor hTraceSelection hKaehlerRank hDetPairing hAdjoinBounded hWeilBound hGenericClosed hAtlasBound2 h k V K A p D hK hA
     hD ε hε
-  obtain ⟨Z, hDataZ, hFamilyAux⟩ := hg {c g}
-  refine ⟨c g, Z, hDataZ, fun lK2 hLocPair8 onePlusLogAbsDiscriminant hLMem2 hlAux hLD => ?_⟩
-  obtain ⟨C, hC⟩ := hFamilyAux lK2 hLocPair8 onePlusLogAbsDiscriminant hLMem2 hlAux hLD
+  obtain ⟨Z, hDataZ, hZSpec⟩ := hg {c g}
+  refine ⟨c g, Z, hDataZ, fun lK2 hLocPair8 onePlusLogAbsDiscriminant lDelta lDegree lHeight => ?_⟩
+  obtain ⟨C, hC⟩ := hZSpec lK2 hLocPair8 onePlusLogAbsDiscriminant lDelta lDegree lHeight
   refine ⟨c g * finrank ℚ k + max C 0, fun F _ _ _ P hP T j => (hC F P hP (Finset.mem_singleton_self _) T j).trans ?_⟩
   have : FiniteDimensional k F := Module.Finite.of_restrictScalars_finite ℚ k F
   have hd : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by exact_mod_cast (Module.finrank_mul_finrank ℚ k F).symm
   have h₁ : (0 : ℝ) < finrank ℚ k := by exact_mod_cast Module.finrank_pos
   have h₂ : (0 : ℝ) < finrank k F := by exact_mod_cast Module.finrank_pos
   have hu : 1 ≤ (1 + Real.log (finrank ℚ F)) ^ c g := one_le_pow₀ (le_add_of_nonneg_right (Real.log_natCast_nonneg _))
-  have hLBound := div_nonneg (log_abs_discr_nonneg23 F) (Nat.cast_nonneg (α := ℝ) (finrank ℚ F))
+  have hNormalizedNonneg := div_nonneg (log_abs_discr_nonneg23 F) (Nat.cast_nonneg (α := ℝ) (finrank ℚ F))
   generalize (1 + Real.log (finrank ℚ F)) ^ c g = u at hu ⊢
   have he : (c g : ℝ) * (finrank ℚ F * u + Real.log |(discr F : ℝ)|) / finrank k F =
       c g * finrank ℚ k * (u + Real.log |(discr F : ℝ)| / finrank ℚ F) := by
     rw [hd]
     field_simp
-  have hCBound2 := (le_max_left C 0).trans (le_mul_of_one_le_right (le_max_right C 0) (le_add_of_le_of_nonneg hu hLBound))
+  have hCLe := (le_max_left C 0).trans (le_mul_of_one_le_right (le_max_right C 0) (le_add_of_le_of_nonneg hu hNormalizedNonneg))
   rw [he, add_mul]
   linarith
 
@@ -118,20 +118,20 @@ private theorem log_bound_combine_le {d B : ℕ} {C C' ℓ : ℝ} (hd : 0 < d) (
   generalize (1 + Real.log d) ^ B = t at h2 h3
   have h4 : t + ℓ ≤ u * (1 + ℓ) := by nlinarith
   have h5 : C * (t + ℓ) ≤ max C 0 * (u * (1 + ℓ)) := mul_le_mul (le_max_left _ _) h4 (by linarith) (le_max_right _ _)
-  have h6 : max C' 0 ≤ max C' 0 * (u * (1 + ℓ)) := le_mul_of_one_le_right (le_max_right _ _) (by linarith)
+  have hMaxLeScaled : max C' 0 ≤ max C' 0 * (u * (1 + ℓ)) := le_mul_of_one_le_right (le_max_right _ _) (by linarith)
   rw [add_mul]
   linarith
 
 theorem single_divisor_estimate_of_family (hW : WeilFunctionFiniteSupport) (hU : GenericProperClosedFacts) (hS : SumLogNormAbovePlacesBound) (h : VariableDivisorHeightInequality) :
     TruncatedCountingHeightInequality := by
   intro k _ _ V K D A hK hD hA ε hε
-  obtain ⟨B, Z₀, hCoeffZero, H⟩ := h k V K A 1 (fun _ => D) hK hA (fun _ => hD) ε hε
-  obtain ⟨Z, hDataZ, hZSuperset, hZSupp⟩ := exists_proper_closed_superset_support hU D Z₀ hCoeffZero
-  refine ⟨B, Z, hDataZ, fun S lK2 onePlusLogAbsDiscriminant hLocPair8 hLMem2 hLD hlAux => ?_⟩
-  obtain ⟨C₀, hC₀⟩ := H lK2 hLocPair8 (fun _ => onePlusLogAbsDiscriminant) hLMem2 hlAux (fun _ => hLD)
+  obtain ⟨B, Z₀, hBZSpec, H⟩ := h k V K A 1 (fun _ => D) hK hA (fun _ => hD) ε hε
+  obtain ⟨Z, hDataZ, hZSuperset, hZSupp⟩ := exists_proper_closed_superset_support hU D Z₀ hBZSpec
+  refine ⟨B, Z, hDataZ, fun S lK2 onePlusLogAbsDiscriminant hLocPair8 lDelta lHeight lDegree => ?_⟩
+  obtain ⟨C₀, hC₀⟩ := H lK2 hLocPair8 (fun _ => onePlusLogAbsDiscriminant) lDelta lDegree (fun _ => lHeight)
   obtain ⟨C, hC⟩ := hS k S
   refine ⟨(max C₀ 0 + max C 0) * 2 ^ B, fun F _ _ _ P hP => ?_⟩
-  have hfin := hW k V D onePlusLogAbsDiscriminant hLD F P fun hx => hP (hZSupp hx)
+  have hfin := hW k V D onePlusLogAbsDiscriminant lHeight F P fun hx => hP (hZSupp hx)
   obtain ⟨T₁, T, hT₁, hle⟩ :=
     finsum_sub_truncated_sum_le (n := fun w : IndexSet F => w.logNorm2) hfin logNorm_nonneg2
       (fun w => ∃ v ∈ S, w.IsCompatibleOver v) (fun w => ∀ v ∈ S, ¬ w.IsCompatibleOver v) fun w => by simp
@@ -142,7 +142,7 @@ theorem single_divisor_estimate_of_family (hW : WeilFunctionFiniteSupport) (hU :
   rw [sub_div, add_div] at hsub
   have hSumDivLeMax : (∑ w ∈ T₁, w.logNorm2) / finrank k F ≤ max C 0 :=
     div_le_of_le_mul₀ hd (le_max_right _ _) ((hC F T₁ hT₁).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hd))
-  have hSumLe := log_bound_combine_le (B := B) (C := C₀) (C' := C) (Module.finrank_pos (R := ℚ) (M := F))
+  have hFinrankBound := log_bound_combine_le (B := B) (C := C₀) (C' := C) (Module.finrank_pos (R := ℚ) (M := F))
     (div_nonneg (log_abs_discr_nonneg23 F) (Nat.cast_nonneg (finrank ℚ F)))
   change lK2.height2 P + (∑ᶠ w, onePlusLogAbsDiscriminant F P w) / finrank k F ≤
     (∑ᶠ (w : IndexSet F) (_ : ∀ v ∈ S, ¬ w.IsCompatibleOver v), min (onePlusLogAbsDiscriminant F P w) w.logNorm2) / finrank k F + ε * hLocPair8.height2 P + _

@@ -21,8 +21,8 @@ theorem natDegree_aeval_X_one_le_totalDegree {K : Type} [Field K] (p : MvPolynom
   conv_lhs => rw [p.as_sum]
   rw [map_sum]
   refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun m hm => ?_
-  have hdeg := MvPolynomial.le_totalDegree hm
-  rw [Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_two] at hdeg
+  have hDegLe := MvPolynomial.le_totalDegree hm
+  rw [Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_two] at hDegLe
   rw [MvPolynomial.aeval_monomial, Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_two]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, one_pow, mul_one,
     Polynomial.algebraMap_eq]
@@ -63,29 +63,29 @@ theorem number_field_form_squarefree : NumberFieldFormSquarefree := by
   set Φ := MvPolynomial.map (algebraMap (𝓞 F) F) (augmentedHomogenization2 g) with hΦ
   set ψ := MvPolynomial.aeval (R := F) ![(Polynomial.X : F[X]), 1] with hψ
   have hf : ψ Φ = g.map (algebraMap (𝓞 F) F) := dehomogenize_augmented_form g
-  have hfDegree : (g.map (algebraMap (𝓞 F) F)).natDegree = g.natDegree :=
+  have hMapDegreeEq : (g.map (algebraMap (𝓞 F) F)).natDegree = g.natDegree :=
     Polynomial.natDegree_map_eq_of_injective (FaithfulSMul.algebraMap_injective (𝓞 F) F) g
-  have hfNeZero2 : g.map (algebraMap (𝓞 F) F) ≠ 0 := by
-    intro h; rw [h, Polynomial.natDegree_zero] at hfDegree; omega
-  have hPhi : Φ ≠ 0 := by intro h; rw [h, map_zero] at hf; exact hfNeZero2 hf.symm
-  have hy0 : y ≠ 0 := by rintro rfl; simp at hz; exact hPhi hz
-  have hZero : z ≠ 0 := by rintro rfl; simp at hz; exact hPhi hz
-  have hCompat : ψ y * ψ y * ψ z = g.map (algebraMap (𝓞 F) F) := by rw [← hf, hz, map_mul, map_mul]
-  have hunit : IsUnit (ψ y) := hsep.squarefree (ψ y) ⟨ψ z, hCompat.symm⟩
+  have hMapGNeZero : g.map (algebraMap (𝓞 F) F) ≠ 0 := by
+    intro h; rw [h, Polynomial.natDegree_zero] at hMapDegreeEq; omega
+  have hPhiNe : Φ ≠ 0 := by intro h; rw [h, map_zero] at hf; exact hMapGNeZero hf.symm
+  have hy0 : y ≠ 0 := by rintro rfl; simp at hz; exact hPhiNe hz
+  have hzNe : z ≠ 0 := by rintro rfl; simp at hz; exact hPhiNe hz
+  have hPsiProductEqMap : ψ y * ψ y * ψ z = g.map (algebraMap (𝓞 F) F) := by rw [← hf, hz, map_mul, map_mul]
+  have hunit : IsUnit (ψ y) := hsep.squarefree (ψ y) ⟨ψ z, hPsiProductEqMap.symm⟩
   have hdy : (ψ y).natDegree = 0 := Polynomial.natDegree_eq_zero_of_isUnit hunit
   have hn : g.natDegree ≤ z.totalDegree := by
-    calc g.natDegree = (ψ y * ψ y * ψ z).natDegree := by rw [hCompat, hfDegree]
+    calc g.natDegree = (ψ y * ψ y * ψ z).natDegree := by rw [hPsiProductEqMap, hMapDegreeEq]
       _ ≤ (ψ y * ψ y).natDegree + (ψ z).natDegree := Polynomial.natDegree_mul_le
       _ ≤ (ψ y).natDegree + (ψ y).natDegree + (ψ z).natDegree := by
           gcongr; exact Polynomial.natDegree_mul_le
       _ ≤ z.totalDegree := by rw [hdy]; simpa using natDegree_aeval_X_one_le_totalDegree z
-  have hDegree : y.totalDegree + y.totalDegree + z.totalDegree ≤ g.natDegree + 1 := by
+  have hDegSum : y.totalDegree + y.totalDegree + z.totalDegree ≤ g.natDegree + 1 := by
     rw [← MvPolynomial.totalDegree_mul_of_isDomain hy0 hy0,
-      ← MvPolynomial.totalDegree_mul_of_isDomain (mul_ne_zero hy0 hy0) hZero, ← hz]
+      ← MvPolynomial.totalDegree_mul_of_isDomain (mul_ne_zero hy0 hy0) hzNe, ← hz]
     exact totalDegree_augmented_form_le g
-  have hScaledY : y.totalDegree = 0 := by omega
-  rw [MvPolynomial.totalDegree_eq_zero_iff_eq_C] at hScaledY
-  rw [hScaledY] at hy0 ⊢
+  have hyDegZero : y.totalDegree = 0 := by omega
+  rw [MvPolynomial.totalDegree_eq_zero_iff_eq_C] at hyDegZero
+  rw [hyDegZero] at hy0 ⊢
   exact (isUnit_iff_ne_zero.mpr fun h => hy0 (by rw [h, map_zero])).map MvPolynomial.C
 
 end ArithmeticCore.PolynomialValues2

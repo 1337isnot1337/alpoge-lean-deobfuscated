@@ -25,17 +25,17 @@ theorem solution_size_le_of_independent {A : Matrix m n F} {v : m → F} {c : n 
   classical
   obtain ⟨I, hI⟩ := exists_submatrix_det_ne_zero_of_col_indep A hli
   have hM : ∀ k l, (scaledHeightSize F J).size ((A.submatrix I id) k l) ≤ G^[i] b := fun k l => hA (I k) l
-  have hPowerBound : A.submatrix I id *ᵥ c = v ∘ I := by
+  have hMulVec : A.submatrix I id *ᵥ c = v ∘ I := by
     funext k
     simpa [Matrix.mulVec, dotProduct] using congr_fun h (I k)
-  have hUpper2 : (A.submatrix I id).cramer (v ∘ I) = (A.submatrix I id).det • c := by
-    rw [← hPowerBound, Matrix.cramer_eq_adjugate_mulVec, Matrix.mulVec_mulVec, Matrix.adjugate_mul,
+  have hCramer : (A.submatrix I id).cramer (v ∘ I) = (A.submatrix I id).det • c := by
+    rw [← hMulVec, Matrix.cramer_eq_adjugate_mulVec, Matrix.mulVec_mulVec, Matrix.adjugate_mul,
       Matrix.smul_mulVec, Matrix.one_mulVec]
-  have hClosed4 : c l = (A.submatrix I id).cramer (v ∘ I) l / (A.submatrix I id).det := by
-    rw [hUpper2, Pi.smul_apply, smul_eq_mul, mul_div_cancel_left₀ _ hI]
+  have hCoeffFormula : c l = (A.submatrix I id).cramer (v ∘ I) l / (A.submatrix I id).det := by
+    rw [hCramer, Pi.smul_apply, smul_eq_mul, mul_div_cancel_left₀ _ hI]
   have h₁ := (scaledHeightSize F J).size_cramer_entry_le_iterate hG hn hM (fun k => hWitness (I k)) l
   have h₂ := (scaledHeightSize F J).size_det_le_iterate hG hn hM
-  rw [hClosed4]
+  rw [hCoeffFormula]
   exact hG.up ((scaled_height_size_div_le _ _).trans (hG.val_add_le h₁ h₂)) (by omega)
 
 theorem exists_bounded_solution {A : Matrix m n F} {v : m → F} (hn : Nat.card n ≤ G^[i] b)

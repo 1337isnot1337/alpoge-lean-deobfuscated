@@ -108,8 +108,8 @@ theorem log_height_one_le_of_polynomial_relation {N : ℕ} (c : Fin (N + 2) → 
         have : (k : ℕ) ≠ b := fun h => hb (Fin.ext (by simpa using h.symm))
         simp [this]
       · simp
-  have hLin2 := logHeight_linearMap_apply_le A u
-  rw [hsum, logHeight_smul_eq_logHeight _ hc] at hLin2
+  have hHeightLe := logHeight_linearMap_apply_le A u
+  rw [hsum, logHeight_smul_eq_logHeight _ hc] at hHeightLe
   have hA : logHeight A ≤ logHeight c := by
     have := logHeight_comp_le idx (Sum.elim c (0 : Unit → F))
     rwa [logHeight_sumElim_zero_eq] at this
@@ -128,8 +128,8 @@ theorem log_height_one_le_of_polynomial_relation {N : ℕ} (c : Fin (N + 2) → 
     rw [hcomp, ← logHeight₁_eq_logHeight, logHeight₁_neg] at this
     exact this
   rw [logHeight₁_pow] at hw
-  simp only [Nat.card_eq_fintype_card, Fintype.card_fin] at hLin2
-  push_cast at hw hLin2
+  simp only [Nat.card_eq_fintype_card, Fintype.card_fin] at hHeightLe
+  push_cast at hw hHeightLe
   nlinarith [zero_le_logHeight₁ x]
 
 theorem logHeight_aeval_le3 {σ : Type} [Fintype σ] (R : MvPolynomial σ ℚ) :
@@ -143,7 +143,7 @@ theorem logHeight_aeval_le3 {σ : Type} [Fintype σ] (R : MvPolynomial σ ℚ) :
     Finset.single_le_sum (f := fun i => logHeight₁ (y i)) (fun j _ => zero_le_logHeight₁ _) (Finset.mem_univ i)
   rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq']
   refine (logHeight₁_sum_le _ _).trans ?_
-  have hPointwise : ∀ s ∈ R.support, logHeight₁ (algebraMap ℚ F (R.coeff s) * ∏ i, y i ^ s i) ≤
+  have hTermHeightLe : ∀ s ∈ R.support, logHeight₁ (algebraMap ℚ F (R.coeff s) * ∏ i, y i ^ s i) ≤
       totalWeight F * (Real.log (R.coeff s).num.natAbs + Real.log (R.coeff s).den) + (∑ i, (s i : ℝ)) * S := by
     intro s _
     refine (logHeight₁_mul_le _ _).trans (add_le_add ?_ ?_)
@@ -154,7 +154,7 @@ theorem logHeight_aeval_le3 {σ : Type} [Fintype σ] (R : MvPolynomial σ ℚ) :
       refine Finset.sum_le_sum fun i _ => ?_
       rw [logHeight₁_pow]
       exact mul_le_mul_of_nonneg_left (hS i) (by positivity)
-  refine (add_le_add le_rfl (Finset.sum_le_sum hPointwise)).trans (le_of_eq ?_)
+  refine (add_le_add le_rfl (Finset.sum_le_sum hTermHeightLe)).trans (le_of_eq ?_)
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul]
   ring
 

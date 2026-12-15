@@ -49,10 +49,10 @@ private lemma padic_norm_conditions_iff {u r s x A B : ℚ_[p]} (hu : ‖u‖ = 
   have hsA : ‖s * (u ^ 3 * A)‖ < 1 := by
     rw [norm_mul, hA]
     exact (mul_le_of_le_one_left (norm_nonneg _) hs).trans_lt hA1
-  have hLocalCondition7 : ‖-(s * (u ^ 3 * A))‖ < 1 := by rwa [norm_neg]
+  have hNormLt : ‖-(s * (u ^ 3 * A))‖ < 1 := by rwa [norm_neg]
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · rw [sub_eq_add_neg]
-    exact norm_add_lt_one (hB.trans_lt h) hLocalCondition7
+    exact norm_add_lt_one (hB.trans_lt h) hNormLt
   · rw [← hB, show u ^ 4 * B = u ^ 4 * B - s * (u ^ 3 * A) + s * (u ^ 3 * A) by ring]
     exact norm_add_lt_one h hsA
 
@@ -75,14 +75,14 @@ theorem padic_variable_change_iff : VariableChangePreservesReduction := by
     simp only [cast_padic_int_unit_inv, h2, h3]
     field_simp
     ring
-  have hAevalY : 2 * Y + W.a₁ * X + W.a₃ =
+  have hTwoYEq : 2 * Y + W.a₁ * X + W.a₃ =
       u ^ 3 * (2 * y + ((C • W).a₁ : ℚ_[p]) * x + (C • W).a₃) := by
     simp only [hX, hY, variableChange_a₁, variableChange_a₃]
     push_cast
     simp only [cast_padic_int_unit_inv, h2]
     field_simp
     ring
-  have hFixed : W.a₁ * Y - (3 * X ^ 2 + 2 * W.a₂ * X + W.a₄) =
+  have hSlopeExpr : W.a₁ * Y - (3 * X ^ 2 + 2 * W.a₂ * X + W.a₄) =
       u ^ 4 * (((C • W).a₁ : ℚ_[p]) * y - (3 * x ^ 2 + 2 * ((C • W).a₂ : ℚ_[p]) * x + (C • W).a₄)) -
         C.s * (u ^ 3 * (2 * y + ((C • W).a₁ : ℚ_[p]) * x + (C • W).a₃)) := by
     simp only [hX, hY, variableChange_a₁, variableChange_a₂, variableChange_a₃,
@@ -96,7 +96,7 @@ theorem padic_variable_change_iff : VariableChangePreservesReduction := by
       PadicInt.algebraMap_apply]
     rw [hF, mul_eq_zero, or_iff_right (pow_ne_zero 6 hu0)]
   · unfold HasSingularReduction
-    rw [hAevalY, hFixed, hX]
+    rw [hTwoYEq, hSlopeExpr, hX]
     exact padic_norm_conditions_iff hu (hnorm _) (hnorm _)
 
 end ArithmeticResults

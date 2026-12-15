@@ -71,7 +71,7 @@ theorem orthonormalColumnBasis_holds : CurveDifferentialRankLowerBound := by
   have hM : Module.finrank K (AdjoinRoot G ⧸ J) ≤ p * γ.natDegree := by
     rw [← LinearMap.charpoly_natDegree (mulXEnd K _), ← natDegree_pow]
     exact natDegree_le_of_dvd hCharpolyDvdGammaPow (pow_ne_zero _ hGammaNeZero)
-  have hDegLt5 : γ.natDegree + N < Δ.natDegree := by
+  have hGcdDegLt : γ.natDegree + N < Δ.natDegree := by
     exact hR γ (gcd_dvd_left Δ Φ) (gcd_dvd_right Δ Φ)
   have hQ : Module.finrank K (AdjoinRoot G ⧸ Ideal.span {x}) = p * Δ.natDegree := by
     rw [← LinearMap.charpoly_natDegree (mulXEnd K _), ← natDegree_pow, ← hnx]

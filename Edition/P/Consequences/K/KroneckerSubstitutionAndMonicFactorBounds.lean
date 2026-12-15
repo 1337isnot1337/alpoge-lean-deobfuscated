@@ -143,17 +143,17 @@ theorem kronecker_monic_and_natDegree {b : ℕ} (e : σ ≃ Fin s) {F : Polynomi
     rw [← h0, kronecker_coeff_at_exponent e hb h1, hF.coeff_natDegree, AddMonoidAlgebra.coeff_one_zero]
   have hle : ∀ k ∈ F.support, ∀ α ∈ (F.coeff k).support, kroneckerExponent b e α k ≤ F.natDegree * b ^ s := by
     intro k hk α hα
-    rcases (Polynomial.le_natDegree_of_mem_supp k hk).lt_or_eq with projHeight_factorial | rfl
-    · exact (kronecker_exponent_lt_next_block e k (hb.2 k α hα)).le.trans (Nat.mul_le_mul_right _ projHeight_factorial)
+    rcases (Polynomial.le_natDegree_of_mem_supp k hk).lt_or_eq with hLt23 | rfl
+    · exact (kronecker_exponent_lt_next_block e k (hb.2 k α hα)).le.trans (Nat.mul_le_mul_right _ hLt23)
     · rw [hF.coeff_natDegree, ← C_1, support_C, ite_eq_right one_ne_zero, Finset.mem_singleton] at hα
       rw [hα, h0]
-  have hdeg : (kroneckerIdentity b e F).natDegree = F.natDegree * b ^ s := by
+  have hKronDeg : (kroneckerIdentity b e F).natDegree = F.natDegree * b ^ s := by
     refine Polynomial.natDegree_eq_of_le_of_coeff_ne_zero ?_ (by rw [htop]; exact one_ne_zero)
     refine Polynomial.natDegree_le_iff_coeff_eq_zero.2 fun n hn => ?_
     rw [kronecker_coeff_eq_sum]
     exact Finset.sum_eq_zero fun k hk => Finset.sum_eq_zero fun α hα =>
       ite_eq_right (by have := hle k hk α hα; omega)
-  exact ⟨by rw [Polynomial.Monic, Polynomial.leadingCoeff, hdeg, htop], hdeg⟩
+  exact ⟨by rw [Polynomial.Monic, Polynomial.leadingCoeff, hKronDeg, htop], hKronDeg⟩
 
 omit [Fintype σ] in
 theorem totalDegree_option_equiv_symm_le {F : Polynomial (MvPolynomial σ E)} {D : ℕ}
@@ -183,60 +183,58 @@ theorem bounded_esymm (N j : ℕ) : Bounded2 (N + 2 ^ N) (esymm (Fin N) ℤ j) :
   have h := AlgebraicRootSizeReduction.bounded_sum5 (g := N) (Finset.powersetCard j (Finset.univ : Finset (Fin N)))
     (fun t => ∏ i ∈ t, (X i : MvPolynomial (Fin N) ℤ)) fun t _ =>
       BoundedSpecialisation.bounded_mono91 (by simpa using t.card_le_univ)
-        (BoundedSpecialisation.bounded_finset_prod t (fun i => (X i : MvPolynomial (Fin N) ℤ)) fun i _ =>
-            BoundedSpecialisation.bounded_X i)
+        (BoundedSpecialisation.bounded_finset_prod t (fun i => (X i : MvPolynomial (Fin N) ℤ)) fun i _ => BoundedSpecialisation.bounded_X i)
   rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin] at h
   exact BoundedSpecialisation.bounded_mono91 (by have := Nat.choose_le_two_pow N j; omega) h
 
-theorem monic_factor_degree_and_coeff_size {G : ℕ → ℕ} (hG : Size2.BoxEstimates G) (hG' : Good G) (B :
-    IndependentParameterField) {E σ : Type} [Field E] [IsAlgClosed E]
+theorem monic_factor_degree_and_coeff_size {G : ℕ → ℕ} (hG : Size2.BoxEstimates G) (hG' : Good G) (B : IndependentParameterField) {E σ : Type} [Field E] [IsAlgClosed E]
     [Algebra E B.K] [Fintype σ] {m : ℕ} {P Q : Polynomial (MvPolynomial σ E)} (hP : P.Monic) (hQ : Q.Monic)
-    (hPQ : P ∣ Q) (hτ : Fintype.card B.τ ≤ m) (hσ : Fintype.card σ ≤ m) (hQAux : Q.natDegree ≤ m)
-    (hDenPos : ∀ k, (Q.coeff k).totalDegree ≤ m)
+    (hPQ : P ∣ Q) (hτ : Fintype.card B.τ ≤ m) (hσ : Fintype.card σ ≤ m) (hQDegLe3 : Q.natDegree ≤ m)
+    (hCoeffDegLe3 : ∀ k, (Q.coeff k).totalDegree ≤ m)
     (hQs : ∀ k α, AlgOfSize2 m B.y (algebraMap E B.K ((Q.coeff k).coeff α))) :
     P.natDegree ≤ m ∧ (∀ k, (P.coeff k).totalDegree ≤ 2 * m) ∧
       ∀ k α, AlgOfSize2 (coefficientGrowthBound G m) B.y (algebraMap E B.K ((P.coeff k).coeff α)) := by
   classical
-  have hQNonneg : Q ≠ 0 := hQ.ne_zero
-  have hNatDegEq : P.natDegree ≤ m := (Polynomial.natDegree_le_of_dvd hPQ hQNonneg).trans hQAux
+  have hQNeZero : Q ≠ 0 := hQ.ne_zero
+  have hPDeg : P.natDegree ≤ m := (Polynomial.natDegree_le_of_dvd hPQ hQNeZero).trans hQDegLe3
   have hPc : ∀ k, (P.coeff k).totalDegree ≤ 2 * m := by
-    have hQLe2 : ((optionEquivLeft E σ).symm Q).totalDegree ≤ 2 * m :=
+    have hTotalDeg : ((optionEquivLeft E σ).symm Q).totalDegree ≤ 2 * m :=
       totalDegree_option_equiv_symm_le fun k hk => by
         have := Polynomial.le_natDegree_of_mem_supp k hk
-        have := hDenPos k
+        have := hCoeffDegLe3 k
         omega
     have hle := totalDegree_le_of_dvd_of_isDomain (map_dvd (optionEquivLeft E σ).symm hPQ)
-      ((map_ne_zero_iff _ (optionEquivLeft E σ).symm.injective).2 hQNonneg)
+      ((map_ne_zero_iff _ (optionEquivLeft E σ).symm.injective).2 hQNeZero)
     intro k
     have := totalDegree_coeff_optionEquivLeft_le E σ ((optionEquivLeft E σ).symm P) k
     rw [AlgEquiv.apply_symm_apply] at this
     omega
-  refine ⟨hNatDegEq, hPc, fun k α => ?_⟩
+  refine ⟨hPDeg, hPc, fun k α => ?_⟩
   set m' := (2 * m + 1) ^ (m + 1) with hm'
-  have hShift17 : 2 * m + 1 ≤ m' := Nat.le_self_pow (by omega) _
-  have hbData : FitsKroneckerBase (2 * m + 1) P := ⟨by omega, fun k α hα j =>
+  have hMPrimeLe : 2 * m + 1 ≤ m' := Nat.le_self_pow (by omega) _
+  have hPAdmissible : FitsKroneckerBase (2 * m + 1) P := ⟨by omega, fun k α hα j =>
     ((monomial_le_degreeOf j hα).trans (degreeOf_le_totalDegree _ _)).trans_lt (by have := hPc k; omega)⟩
-  have hqAux5 : FitsKroneckerBase (2 * m + 1) Q := ⟨by omega, fun k α hα j =>
-    ((monomial_le_degreeOf j hα).trans (degreeOf_le_totalDegree _ _)).trans_lt (by have := hDenPos k; omega)⟩
+  have hQAdmissible : FitsKroneckerBase (2 * m + 1) Q := ⟨by omega, fun k α hα j =>
+    ((monomial_le_degreeOf j hα).trans (degreeOf_le_totalDegree _ _)).trans_lt (by have := hCoeffDegLe3 k; omega)⟩
   set e := Fintype.equivFin σ
-  obtain ⟨hPm, hPrimePowLe⟩ := kronecker_monic_and_natDegree e hP hbData
-  obtain ⟨hQ2, hQAux6⟩ := kronecker_monic_and_natDegree e hQ hqAux5
-  have hPowBound8 : ∀ d ≤ m, d * (2 * m + 1) ^ Fintype.card σ ≤ m' := fun d hd =>
+  obtain ⟨hPMonic, hPDegEq⟩ := kronecker_monic_and_natDegree e hP hPAdmissible
+  obtain ⟨hQMonic, hQDegEq⟩ := kronecker_monic_and_natDegree e hQ hQAdmissible
+  have hDegBound : ∀ d ≤ m, d * (2 * m + 1) ^ Fintype.card σ ≤ m' := fun d hd =>
     (Nat.mul_le_mul (hd.trans (by omega : m ≤ 2 * m + 1)) (Nat.pow_le_pow_right (by omega) hσ)).trans
       (le_of_eq (pow_succ' _ _).symm)
-  have hPN : (kroneckerIdentity (2 * m + 1) e P).natDegree ≤ m' := hPrimePowLe ▸ hPowBound8 _ hNatDegEq
-  have hNUpper : (kroneckerIdentity (2 * m + 1) e Q).natDegree ≤ m' := hQAux6 ▸ hPowBound8 _ hQAux
+  have hPN : (kroneckerIdentity (2 * m + 1) e P).natDegree ≤ m' := hPDegEq ▸ hDegBound _ hPDeg
+  have hKronQDeg : (kroneckerIdentity (2 * m + 1) e Q).natDegree ≤ m' := hQDegEq ▸ hDegBound _ hQDegLe3
   have hfb : 1 ≤ coefficientGrowthBound G m := Nat.succ_le_of_lt ((Nat.zero_le _).trans_lt (hG'.lowerTail _))
   by_cases h0 : (P.coeff k).coeff α = 0
   · rw [h0, map_zero]
     exact alg_of_size_zero _ hfb
-  have hRoot5 : ∀ ρ ∈ (kroneckerIdentity (2 * m + 1) e P).roots,
+  have hRootHeight : ∀ ρ ∈ (kroneckerIdentity (2 * m + 1) e P).roots,
       AlgOfSize2 (G (2 * m' + 2)) B.y (algebraMap E B.K ρ) := by
     intro ρ hρ
     refine alg_of_size_root_of_coeff_bounds hG.2.2.2.2.2.2.2.2.1 B (R := (kroneckerIdentity (2 * m + 1) e Q).map (algebraMap E B.K))
-      (hQ2.map _).ne_zero (Polynomial.natDegree_map_le.trans hNUpper) (fun i => ?_) ?_
+      (hQMonic.map _).ne_zero (Polynomial.natDegree_map_le.trans hKronQDeg) (fun i => ?_) ?_
     · rw [Polynomial.coeff_map]
-      rcases kronecker_coeff_zero_or_original e hqAux5 i with h | ⟨k', α', h⟩
+      rcases kronecker_coeff_zero_or_original e hQAdmissible i with h | ⟨k', α', h⟩
       · rw [h, map_zero]
         exact alg_of_size_zero _ (by omega)
       · rw [h]
@@ -244,15 +242,15 @@ theorem monic_factor_degree_and_coeff_size {G : ℕ → ℕ} (hG : Size2.BoxEsti
     · have := ((Polynomial.mem_roots'.1 hρ).2.dvd (map_dvd (kroneckerIdentity (2 * m + 1) e) hPQ)).eq_zero
       rw [Polynomial.eval_map, Polynomial.eval₂_at_apply, this, map_zero]
   have hn : kroneckerExponent (2 * m + 1) e α k ≤ (kroneckerIdentity (2 * m + 1) e P).natDegree :=
-    Polynomial.le_natDegree_of_ne_zero (by rw [kronecker_coeff_at_exponent e hbData h0]; exact h0)
-  rw [← kronecker_coeff_at_exponent e hbData h0,
-    Polynomial.coeff_eq_esymm_roots_of_card IsAlgClosed.card_roots_eq_natDegree hn, hPm.leadingCoeff, one_mul]
+    Polynomial.le_natDegree_of_ne_zero (by rw [kronecker_coeff_at_exponent e hPAdmissible h0]; exact h0)
+  rw [← kronecker_coeff_at_exponent e hPAdmissible h0,
+    Polynomial.coeff_eq_esymm_roots_of_card IsAlgClosed.card_roots_eq_natDegree hn, hPMonic.leadingCoeff, one_mul]
   set j := (kroneckerIdentity (2 * m + 1) e P).natDegree - kroneckerExponent (2 * m + 1) e α k
   set l := (kroneckerIdentity (2 * m + 1) e P).roots.toList with hl
   have hlen : l.length ≤ m' := by rw [hl, Multiset.length_toList, IsAlgClosed.card_roots_eq_natDegree]; exact hPN
   let f : Fin l.length → B.K := fun i => algebraMap E B.K (l.get i)
   have hf : ∀ i, AlgOfSize2 (G (2 * m' + 2) + m') B.y (f i) := fun i =>
-    alg_of_size_of_le (by omega) (hRoot5 _ (Multiset.mem_toList.1 (List.get_mem l i)))
+    alg_of_size_of_le (by omega) (hRootHeight _ (Multiset.mem_toList.1 (List.get_mem l i)))
   have hx : aeval f (C ((-1) ^ j) * esymm (Fin l.length) ℤ j) =
       algebraMap E B.K ((-1) ^ j * (kroneckerIdentity (2 * m + 1) e P).roots.esymm j) := by
     have hfl : f = algebraMap E B.K ∘ l.get := rfl

@@ -15,26 +15,26 @@ open Polynomial IntermediateField V.Vojta
 section Doubling
 variable {k Γ : Type} [Field k] [CharZero k] [LinearOrderedCommGroupWithZero Γ] (v : Valuation k Γ)
 
-theorem exists_cubic_point_of_larger_valuation (h2 : v 2 < 1) (F : IntermediateField ℚ k) {a p q r c e : k} (ha : a ≠ 0) (A_le_next_scale : a ∈ F)
-    (hIndicatorF : p ∈ F) (hPointSpec2 : q ∈ F) (cF : c ∈ F) (hDecomp8 : e ∈ F) (he : e ^ 2 = a * (c ^ 3 + p * c ^ 2 + q * c + r))
+theorem exists_cubic_point_of_larger_valuation (h2 : v 2 < 1) (F : IntermediateField ℚ k) {a p q r c e : k} (ha : a ≠ 0) (haMem37 : a ∈ F)
+    (hpMem22 : p ∈ F) (hqMem43 : q ∈ F) (cF : c ∈ F) (heMem9 : e ∈ F) (he : e ^ 2 = a * (c ^ 3 + p * c ^ 2 + q * c + r))
     (h1 : v 1 < v c) (hp : v p < v c) (hq : v q < v c) (hr : v r < v c) :
     ∃ c' ∈ F, ∃ e' ∈ F, e' ^ 2 = a * (c' ^ 3 + p * c' ^ 2 + q * c' + r) ∧ v c < v c' := by
   have c₀ : 0 < v c := zero_le.trans_lt h1
   have hc : c ≠ 0 := fun h => by simp [h] at c₀
   have small : ∀ x, v x < v c → v (x / c) < 1 := fun x hx => by rwa [map_div₀, div_lt_one₀ c₀]
   have int : ∀ x, v x < v c → x / c ∈ v.integer := fun x hx => (small x hx).le
-  have hDetPair : ∀ x ∈ v.integer, v (1 / c * x) < 1 := fun x hx => by
+  have hScaledLt : ∀ x ∈ v.integer, v (1 / c * x) < 1 := fun x hx => by
     rw [map_mul]
     exact (mul_le_of_le_one_right' hx).trans_lt (small 1 h1)
   have hg : v (c ^ 3 + p * c ^ 2 + q * c + r) = v c ^ 3 := by
     have := v.map_one_add_of_lt (v.map_add_lt (small p hp)
-      (hDetPair _ (add_mem (int q hq) (mul_mem (int r hr) (int 1 h1)))))
+      (hScaledLt _ (add_mem (int q hq) (mul_mem (int r hr) (int 1 h1)))))
     rw [← mul_one (v c ^ 3), ← this, ← map_pow, ← map_mul]
     congr 1
     field_simp
     ring
   have hN : v (c ^ 4 - 2 * q * c ^ 2 - 8 * r * c + q ^ 2 - 4 * p * r) = v c ^ 4 := by
-    have := v.map_one_add_of_lt (hDetPair _ (sub_mem (mul_mem (int 1 h1) (sub_mem (sub_mem (pow_mem (int q hq) 2)
+    have := v.map_one_add_of_lt (hScaledLt _ (sub_mem (mul_mem (int 1 h1) (sub_mem (sub_mem (pow_mem (int q hq) 2)
       (mul_mem (ofNat_mem _ 4) (mul_mem (int p hp) (int r hr)))) (mul_mem (ofNat_mem _ 8) (int r hr))))
       (mul_mem (ofNat_mem _ 2) (int q hq))))
     rw [← mul_one (v c ^ 4), ← this, ← map_pow, ← map_mul]
@@ -46,13 +46,13 @@ theorem exists_cubic_point_of_larger_valuation (h2 : v 2 < 1) (F : IntermediateF
     exact (pow_pos c₀ 3).ne hg
   have e₀ : e ≠ 0 := fun h => mul_ne_zero ha g₀ (by rw [← he, h]; simp)
   obtain ⟨l, hl, lF⟩ : ∃ l, 2 * e * l = a * (3 * c ^ 2 + 2 * p * c + q) ∧ l ∈ F :=
-    ⟨a * (3 * c ^ 2 + 2 * p * c + q) / (2 * e), by field_simp, div_mem (mul_mem A_le_next_scale (add_mem (add_mem
-      (mul_mem (ofNat_mem _ 3) (pow_mem cF 2)) (mul_mem (mul_mem (ofNat_mem _ 2) hIndicatorF) cF)) hPointSpec2))
-      (mul_mem (ofNat_mem _ 2) hDecomp8)⟩
-  obtain ⟨d, hd, hSplitBound⟩ : ∃ d, l ^ 2 = a * (3 * c + p + d) ∧ d ∈ F :=
+    ⟨a * (3 * c ^ 2 + 2 * p * c + q) / (2 * e), by field_simp, div_mem (mul_mem haMem37 (add_mem (add_mem
+      (mul_mem (ofNat_mem _ 3) (pow_mem cF 2)) (mul_mem (mul_mem (ofNat_mem _ 2) hpMem22) cF)) hqMem43))
+      (mul_mem (ofNat_mem _ 2) heMem9)⟩
+  obtain ⟨d, hd, hDMem⟩ : ∃ d, l ^ 2 = a * (3 * c + p + d) ∧ d ∈ F :=
     ⟨l ^ 2 / a - 3 * c - p, by field_simp; ring,
-      sub_mem (sub_mem (div_mem (pow_mem lF 2) A_le_next_scale) (mul_mem (ofNat_mem _ 3) cF)) hIndicatorF⟩
-  refine ⟨c + d, add_mem cF hSplitBound, e + l * d, add_mem hDecomp8 (mul_mem lF hSplitBound),
+      sub_mem (sub_mem (div_mem (pow_mem lF 2) haMem37) (mul_mem (ofNat_mem _ 3) cF)) hpMem22⟩
+  refine ⟨c + d, add_mem cF hDMem, e + l * d, add_mem heMem9 (mul_mem lF hDMem),
     by linear_combination he + d * hl + d ^ 2 * hd, ?_⟩
   have key : 2 ^ 2 * (c ^ 3 + p * c ^ 2 + q * c + r) * (c + d) =
       c ^ 4 - 2 * q * c ^ 2 - 8 * r * c + q ^ 2 - 4 * p * r := by
@@ -97,17 +97,17 @@ theorem cubic_has_infinite_square_values [IsAlgClosed k] [Algebra.IsAlgebraic �
       ring⟩
   obtain ⟨b, -, hb⟩ := Set.exists_max_image {1, p, q, r} v (Set.toFinite _) ⟨1, by simp⟩
   have b₀ : 0 < v b := one_pos.trans_le (by simpa using hb 1 (by simp))
-  have hundred_le_lam : v b < v (b / 2) := by
+  have hValLtHalfVal : v b < v (b / 2) := by
     rw [map_div₀, lt_div_iff₀ (pos_iff_ne_zero.2 (by simp))]
     exact mul_lt_of_lt_one_right b₀ h2
   obtain ⟨e, he⟩ := IsAlgClosed.exists_pow_nat_eq (aeval (b / 2) f) two_pos
   refine ⟨{a, p, q, b / 2, e}, Set.toFinite _, fun F hF fin => ?_⟩
-  obtain ⟨c, ⟨cF, e', hDecomp8, heBound2⟩, hc⟩ := Set.exists_max_image _ v fin ⟨b / 2, hF (by simp), e, hF (by simp), he⟩
+  obtain ⟨c, ⟨cF, e', heMem9, hCConstraint⟩, hc⟩ := Set.exists_max_image _ v fin ⟨b / 2, hF (by simp), e, hF (by simp), he⟩
   have lt : ∀ x ∈ ({1, p, q, r} : Set k), v x < v c := fun x hx =>
-    ((hb x hx).trans_lt hundred_le_lam).trans_le (hc _ ⟨hF (by simp), e, hF (by simp), he⟩)
-  obtain ⟨c', hExtension6, e'', heDoublePrimeEq, h, hDetPair⟩ := exists_cubic_point_of_larger_valuation v h2 F ha (hF (by simp)) (hF (by simp)) (hF (by simp)) cF hDecomp8
-    (heBound2.trans (val c)) (lt 1 (by simp)) (lt p (by simp)) (lt q (by simp)) (lt r (by simp))
-  exact hDetPair.not_ge (hc c' ⟨hExtension6, e'', heDoublePrimeEq, h.trans (val c').symm⟩)
+    ((hb x hx).trans_lt hValLtHalfVal).trans_le (hc _ ⟨hF (by simp), e, hF (by simp), he⟩)
+  obtain ⟨c', hCPrimeMem, e'', heDoublePrimeEq, h, hScaledLt⟩ := exists_cubic_point_of_larger_valuation v h2 F ha (hF (by simp)) (hF (by simp)) (hF (by simp)) cF heMem9
+    (hCConstraint.trans (val c)) (lt 1 (by simp)) (lt p (by simp)) (lt q (by simp)) (lt r (by simp))
+  exact hScaledLt.not_ge (hc c' ⟨hCPrimeMem, e'', heDoublePrimeEq, h.trans (val c').symm⟩)
 
 omit [CharZero k] in
 theorem aeval_eq_linear_of_sq_eq (f : k[X]) (P : MvPolynomial (Fin 2) k) : ∃ a b : k[X], ∀ (A : Type) [CommRing A] [Algebra k A]
@@ -174,7 +174,7 @@ theorem infinite_specialisations_of_model [Algebra.IsAlgebraic ℚ k] {f : k[X]}
   generalize adjoin ℚ (S ∪ (s.coeffs ∪ ⋃ i, (r i).coeffs) : Set k) = F at sub
   have inf := (patternTail F (Set.subset_union_left.trans sub)).to_subtype
   set A := {c | c ∈ F ∧ ∃ e ∈ F, e ^ 2 = aeval c f}
-  choose e hDecomp8 he using fun c : A => c.2.2
+  choose e heMem9 he using fun c : A => c.2.2
   let φ := fun c : A => (MvPolynomial.aeval ![c.1, e c] : MvPolynomial (Fin 2) k →ₐ[k] k).toRingHom
   have zero : ∀ P c, ψ P = 0 → φ c P = 0 := fun P c h => by
     obtain ⟨a, b, hP⟩ := aeval_eq_linear_of_sq_eq f P
@@ -183,7 +183,7 @@ theorem infinite_specialisations_of_model [Algebra.IsAlgebraic ℚ k] {f : k[X]}
     rcases hb with rfl | h₀
     · simp
     · simp [pow_eq_zero_iff two_ne_zero |>.1 ((he c).trans (by rw [h₀, map_zero]))]
-  have unmatched_card_bound_of_mixing : ∀ P, ψ P ≠ 0 → {c | φ c P = 0}.Finite := fun P h => by
+  have hFiniteZeros : ∀ P, ψ P ≠ 0 → {c | φ c P = 0}.Finite := fun P h => by
     obtain ⟨a, b, hP⟩ := aeval_eq_linear_of_sq_eq f P
     replace h : aeval t a + aeval t b * w ≠ 0 := hP E t w hw ▸ h
     have ne : a ^ 2 - b ^ 2 * f ≠ 0 := fun h₀ => by
@@ -200,7 +200,7 @@ theorem infinite_specialisations_of_model [Algebra.IsAlgebraic ℚ k] {f : k[X]}
     linear_combination (aeval c.1 a - aeval c.1 b * e c) * this
   have mem : ∀ c (P : MvPolynomial (Fin 2) k), (P.coeffs : Set k) ⊆ F → φ c P ∈ F := fun c P h =>
     MvPolynomial.eval₂_mem (fun i hi => h (MvPolynomial.coeff_mem_coeffs i (MvPolynomial.mem_support_iff.1 hi)))
-      fun i => by fin_cases i; exacts [c.2.1, hDecomp8 c]
+      fun i => by fin_cases i; exacts [c.2.1, heMem9 c]
   let z : A → ι → F := fun c i => ⟨φ c (r i) / φ c s, div_mem
     (mem c _ fun a h => sub (.inr (.inr (Set.mem_iUnion.2 ⟨i, h⟩)))) (mem c _ fun a h => sub (.inr (.inl h)))⟩
   have val : ∀ c (H : MvPolynomial ι ℤ), MvPolynomial.aeval (z c) H = 0 ↔
@@ -209,7 +209,7 @@ theorem infinite_specialisations_of_model [Algebra.IsAlgebraic ℚ k] {f : k[X]}
   obtain ⟨P, N, hP⟩ := exists_chart_denominator_clearing r s ρ
   have P₀ : ψ P ≠ 0 := hP E ψ hs ▸ mul_ne_zero (hr ▸ hρ) (pow_ne_zero _ hs)
   intro hfin
-  refine (Set.infinite_univ.sdiff ((unmatched_card_bound_of_mixing s hs).union (unmatched_card_bound_of_mixing P P₀))) (Set.Finite.of_finite_fibers z (hfin.subset ?_) ?_)
+  refine (Set.infinite_univ.sdiff ((hFiniteZeros s hs).union (hFiniteZeros P P₀))) (Set.Finite.of_finite_fibers z (hfin.subset ?_) ?_)
   · rintro _ ⟨c, ⟨-, hc⟩, rfl⟩
     have s₀ : φ c s ≠ 0 := fun h => hc (.inl h)
     refine ⟨fun H hH => (val c H).2 ?_, fun h => hc (.inr ?_)⟩
@@ -220,7 +220,7 @@ theorem infinite_specialisations_of_model [Algebra.IsAlgebraic ℚ k] {f : k[X]}
     · show φ c P = 0
       rw [← hP k _ s₀, (val c ρ).1 h, zero_mul]
   · rintro y -
-    refine (unmatched_card_bound_of_mixing (r i₀ - MvPolynomial.C (y i₀ : k) * s) fun h => hx (y i₀) ?_).subset fun c ⟨⟨_, hc⟩, hy⟩ => ?_
+    refine (hFiniteZeros (r i₀ - MvPolynomial.C (y i₀ : k) * s) fun h => hx (y i₀) ?_).subset fun c ⟨⟨_, hc⟩, hy⟩ => ?_
     · rw [map_sub, map_mul, sub_eq_zero] at h
       rw [hr]
       simp only [h, mul_div_cancel_right₀ _ hs]

@@ -14,10 +14,10 @@ namespace ArithmeticCore.Roth2.Subspace2
 open NumberField
 
 theorem binary_bound_of_explicit_constant {A : ℕ → ℕ → ℕ → ℕ} (hN : UniformZeroSumRadicalBound A) (hU : UnitEquationHeightRadicalReduction)
-    (h1 : SingleTermUnitEquationHeightBound) (hB : FormHeightAndSupNormLowerBounds) (hDivAux : listHeightAndLogBounds) : UnitEquationHeightBounds (unitEquationBoundConstant A) := by
-  intro n d K _ _ hd T a x hx hsum hNormV
-  obtain ⟨hNonneg, hAD⟩ := hB.1 K n a
-  obtain ⟨_, _, hADBound, _⟩ := hDivAux K n 0 (fun _ => 0) T
+    (h1 : SingleTermUnitEquationHeightBound) (hB : FormHeightAndSupNormLowerBounds) (hDiscrBound8 : listHeightAndLogBounds) : UnitEquationHeightBounds (unitEquationBoundConstant A) := by
+  intro n d K _ _ hd T a x hx hsum hSubsumNeZero2
+  obtain ⟨hANonneg21, hAD⟩ := hB.1 K n a
+  obtain ⟨_, _, hADBound, _⟩ := hDiscrBound8 K n 0 (fun _ => 0) T
   have hD0 : 0 ≤ Real.log |(discr K : ℝ)| := by simp only [formHeightWithDiscriminant] at hAD; linarith
   have hOneLeDeg : (1 : ℝ) ≤ Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   have hcast : (unitEquationBoundConstant A n d : ℝ) =
@@ -25,19 +25,19 @@ theorem binary_bound_of_explicit_constant {A : ℕ → ℕ → ℕ → ℕ} (hN 
     simp only [unitEquationBoundConstant]; push_cast; ring
   rw [hcast]
   have hANonneg2 : (0 : ℝ) ≤ A n d 0 := Nat.cast_nonneg _
-  have hNonneg6 : (0 : ℝ) ≤ n.choose 2 := Nat.cast_nonneg _
+  have hChooseNonneg : (0 : ℝ) ≤ n.choose 2 := Nat.cast_nonneg _
   have hNNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg _
-  match n, a, x, hx, hsum, hNormV, hNonneg, hAD, hcast, hANonneg2, hNonneg6, hNNonneg with
+  match n, a, x, hx, hsum, hSubsumNeZero2, hANonneg21, hAD, hcast, hANonneg2, hChooseNonneg, hNNonneg with
   | 0, a, x, _, hsum, _, _, _, _, _, _, _ => simp at hsum
-  | 1, a, x, _, hsum, _, hNonneg, _, _, hANonneg2, hNonneg6, hNNonneg =>
+  | 1, a, x, _, hsum, _, hANonneg21, _, _, hANonneg2, hChooseNonneg, hNNonneg =>
     have hBase := h1 K a x (by simpa using hsum)
     have hpos : 0 ≤ formHeight2 a + Real.log |(discr K : ℝ)| + Real.log (placesNormProduct T) := by positivity
     have hOneLeConst : (1 : ℝ) ≤ (A 1 d 0 : ℝ) + ((Nat.choose 1 2 : ℕ) + 1) * (2 * ((1 : ℕ) : ℝ) + 1) + ((1 : ℕ) : ℝ) + 1 := by
       push_cast; nlinarith
     have := mul_le_mul_of_nonneg_right hOneLeConst (by positivity : (0 : ℝ) ≤ 1 + formHeight2 a + Real.log |(discr K : ℝ)| + Real.log (placesNormProduct T))
     nlinarith
-  | m + 2, a, x, hx, hsum, hNormV, hNonneg, _, _, hANonneg2, hNonneg6, hNNonneg =>
-    obtain ⟨witnessN, hN1, hNBound2⟩ := hU K (m + 2) T a x hx hsum hNormV
+  | m + 2, a, x, hx, hsum, hSubsumNeZero2, hANonneg21, _, _, hANonneg2, hChooseNonneg, hNNonneg =>
+    obtain ⟨witnessN, hN1, hNBound2⟩ := hU K (m + 2) T a x hx hsum hSubsumNeZero2
     have hs : ∑ i, augmentedUnitEquation a x i = 0 := by
       rw [Fin.sum_univ_succ]; simp only [augmentedUnitEquation, Fin.cons_zero, Fin.cons_succ]; rw [hsum]; ring
     have key := hN (m + 2) d 0 (by omega) K hd (augmentedUnitEquation a x) hs witnessN
@@ -62,19 +62,19 @@ theorem binary_bound_of_explicit_constant {A : ℕ → ℕ → ℕ → ℕ} (hN 
 
 theorem unary_bound_of_explicit_constant {A : ℕ → ℕ → ℕ → ℕ} (hN : UniformZeroSumRadicalBound A) (hDataZ : PrimitiveIntegerHeightRadicalBounds)
     (h2 : PrimitivePairAndDiscriminantFacts) : ZeroSumRadicalBounds (integerRadicalBoundConstant A) := by
-  intro n a hsum hgcd hNormV i
+  intro n a hsum hgcd hSubsumNeZero2 i
   have hOneLePow : ∀ m : ℕ, (1 : ℝ) ≤ 2 * (primeRadical m : ℝ) → (1 : ℝ) ≤ (2 * (primeRadical m : ℝ)) ^ integerRadicalBoundConstant A n :=
     fun m h => one_le_pow₀ h
-  match n, a, hsum, hgcd, hNormV, i with
+  match n, a, hsum, hgcd, hSubsumNeZero2, i with
   | 0, a, hsum, hgcd, _, _ =>
     exfalso
     have h0 : a 0 = 0 := by simpa using hsum
     have : Finset.univ.gcd a = 0 := Finset.gcd_eq_zero_iff.mpr (by intro j _; fin_cases j; exact h0)
     rw [this] at hgcd; exact zero_ne_one hgcd
-  | 1, a, hsum, hgcd, hNormV, i =>
+  | 1, a, hsum, hgcd, hSubsumNeZero2, i =>
     have hNonzero : ∀ j, a j ≠ 0 := by
       intro j hj
-      have := hNormV {j} (Finset.singleton_nonempty j) (by
+      have := hSubsumNeZero2 {j} (Finset.singleton_nonempty j) (by
         intro h; have := congrArg Finset.card h; simp at this)
       simp [hj] at this
     obtain ⟨_, hR, _⟩ := hDataZ 1 a hgcd hNonzero
@@ -83,17 +83,17 @@ theorem unary_bound_of_explicit_constant {A : ℕ → ℕ → ℕ → ℕ} (hN :
     have : |(a i : ℝ)| = 1 := by exact_mod_cast hi
     rw [this]
     exact hOneLePow _ (by linarith)
-  | m + 2, a, hsum, hgcd, hNormV, i =>
+  | m + 2, a, hsum, hgcd, hSubsumNeZero2, i =>
     have hNonzero : ∀ j, a j ≠ 0 := by
       intro j hj
-      have := hNormV {j} (Finset.singleton_nonempty j) (by
+      have := hSubsumNeZero2 {j} (Finset.singleton_nonempty j) (by
         intro h; have := congrArg Finset.card h; simp at this)
       simp [hj] at this
     obtain ⟨hH, hU, hR, hle⟩ := hDataZ (m + 2) a hgcd hNonzero
     have hSumCast : ∑ j, (a j : ℚ) = 0 := by exact_mod_cast hsum
     have hNondeg : NoVanishingSubsum (fun j => (a j : ℚ)) := by
       intro I hI hIProp h
-      apply hNormV I hI hIProp
+      apply hSubsumNeZero2 I hI hIProp
       simp only at h
       exact_mod_cast h
     have key := hN (m + 2) 1 0 (by omega) ℚ (Module.finrank_self ℚ) (fun j => (a j : ℚ)) hSumCast hNondeg
@@ -106,15 +106,15 @@ theorem unary_bound_of_explicit_constant {A : ℕ → ℕ → ℕ → ℕ} (hN :
     rw [← Real.log_le_log_iff (by linarith) (by positivity), Real.log_pow,
       Real.log_mul (by norm_num) (by linarith)]
     have hLogAbsLe : Real.log |(a i : ℝ)| ≤ Real.log (intSupNorm a) := Real.log_le_log (by linarith) (hle i)
-    have hNonneg : (0 : ℝ) ≤ A (m + 2) 1 0 := Nat.cast_nonneg _
+    have hANonneg21 : (0 : ℝ) ≤ A (m + 2) 1 0 := Nat.cast_nonneg _
     have hcast : ((integerRadicalBoundConstant A (m + 2) : ℕ) : ℝ) =
         2 * (A (m + 2) 1 0 : ℝ) + (((m + 2).choose 2 : ℕ) : ℝ) + 1 := by
       simp only [integerRadicalBoundConstant]; push_cast; ring
     rw [hcast]
-    have hNonneg6 : (0 : ℝ) ≤ (((m + 2).choose 2 : ℕ) : ℝ) := Nat.cast_nonneg _
-    push_cast at hNonneg6 ⊢
+    have hChooseNonneg : (0 : ℝ) ≤ (((m + 2).choose 2 : ℕ) : ℝ) := Nat.cast_nonneg _
+    push_cast at hChooseNonneg ⊢
     have hU' := mul_le_mul_of_nonneg_left hU (by positivity : (0 : ℝ) ≤ ((m + 2 : ℕ).choose 2 : ℝ) + 1)
     push_cast at hU'
-    nlinarith [mul_nonneg hNonneg hLogRadNonneg, mul_nonneg hNonneg6 hLogRadNonneg, mul_le_mul_of_nonneg_left hHalfLeLogTwo hNonneg]
+    nlinarith [mul_nonneg hANonneg21 hLogRadNonneg, mul_nonneg hChooseNonneg hLogRadNonneg, mul_le_mul_of_nonneg_left hHalfLeLogTwo hANonneg21]
 
 end ArithmeticCore.Roth2.Subspace2

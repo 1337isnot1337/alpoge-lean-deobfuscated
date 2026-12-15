@@ -42,16 +42,16 @@ theorem valuation_eq_one_of_mem_of_inv_mem7 {K : Type} [Field K] (A : ValuationS
 end derive_bounded_divisorial_lift
 
 theorem derive_bounded_divisorial_lift : DeriveBoundedDivisorialLift := by
-  intro hDBound3 G hN s d N X w φ O hBoundE2 hw hTauAux2 hO hφ
+  intro hSetup G hN s d N X w φ O hWDef hw hDegree hO hφ
   classical
-  have hInjective6 : Function.Injective X.T := Function.Injective.of_comp X.basis.1.injective
-  have hn : X.n ≤ d + 2 := by simpa using Fintype.card_le_of_injective X.T hInjective6
+  have hTInj : Function.Injective X.T := Function.Injective.of_comp X.basis.1.injective
+  have hn : X.n ≤ d + 2 := by simpa using Fintype.card_le_of_injective X.T hTInj
   let E : IndependentParameterField := { K := X.K, τ := Fin X.n, y := X.τ, indep := X.basis.1 }
   let c : Empty → X.K := fun e => e.elim
-  obtain ⟨r, ℓ, hAtomCount2, hind, hint⟩ := hN E s Empty (Fin N) c w
-    ⟨by show Fintype.card (Fin X.n) ≤ s; rw [Fintype.card_fin]; have := hBoundE2.1; omega,
+  obtain ⟨r, ℓ, hSpan, hind, hint⟩ := hN E s Empty (Fin N) c w
+    ⟨by show Fintype.card (Fin X.n) ≤ s; rw [Fintype.card_fin]; have := hWDef.1; omega,
       by simp, fun l => l.elim⟩
-    ⟨by show Fintype.card (Fin X.n) ≤ s; rw [Fintype.card_fin]; have := hBoundE2.1; omega,
+    ⟨by show Fintype.card (Fin X.n) ≤ s; rw [Fintype.card_fin]; have := hWDef.1; omega,
       by simpa using hw.1, hw.2⟩
   set T : Fin r → X.K := fun k => ∑ i, (ℓ k i : X.K) * w i with hTDef
   set κ : IntermediateField ℚ X.K := gen c with hKappa4
@@ -73,39 +73,39 @@ theorem derive_bounded_divisorial_lift : DeriveBoundedDivisorialLift := by
       exact Subalgebra.algebraMap_mem _ q
     | add x y _ _ hx hy => exact add_mem hx hy
     | mul x y _ _ hx hy => exact mul_mem hx hy
-  have hTMem9 : ∀ k, T k ∈ O := fun k =>
+  have hTMem : ∀ k, T k ∈ O := fun k =>
     sum_mem fun i _ => mul_mem (intCast_mem O _) (hO.2 i)
-  have hMemO11 : ∀ x ∈ Algebra.adjoin ℚ (Set.range T), x ∈ O := by
+  have hAdjoinMem : ∀ x ∈ Algebra.adjoin ℚ (Set.range T), x ∈ O := by
     intro x hx
     induction hx using Algebra.adjoin_induction with
-    | mem x hx => obtain ⟨k, rfl⟩ := hx; exact hTMem9 k
+    | mem x hx => obtain ⟨k, rfl⟩ := hx; exact hTMem k
     | algebraMap q => rw [eq_ratCast]; exact hO.1 q
     | add x y _ _ hx hy => exact add_mem hx hy
     | mul x y _ _ hx hy => exact mul_mem hx hy
-  have hIndep4 : AlgebraicIndependent ℚ T := hind.restrictScalars (algebraMap ℚ κ).injective
-  have hwAux4 : ∀ j, IsIntegral (Algebra.adjoin ℚ (Set.range T)) (w j) := fun j =>
+  have hIndep : AlgebraicIndependent ℚ T := hind.restrictScalars (algebraMap ℚ κ).injective
+  have hIntegral : ∀ j, IsIntegral (Algebra.adjoin ℚ (Set.range T)) (w j) := fun j =>
     derive_bounded_divisorial_lift.is_integral_of_algebra_map_range (fun a b h => Subtype.ext h)
       (fun a => ⟨⟨a.1, hsub _ a.2⟩, rfl⟩) (hint j)
-  have hAlgebraic16 : ∀ x ∈ gen w, IsAlgebraic (Algebra.adjoin ℚ (Set.range T)) x := by
+  have hAlgebraic : ∀ x ∈ gen w, IsAlgebraic (Algebra.adjoin ℚ (Set.range T)) x := by
     intro x hx
     induction hx using IntermediateField.adjoin_induction with
-    | mem x hx => obtain ⟨j, rfl⟩ := hx; exact (hwAux4 j).isAlgebraic
+    | mem x hx => obtain ⟨j, rfl⟩ := hx; exact (hIntegral j).isAlgebraic
     | algebraMap q =>
       rw [IsScalarTower.algebraMap_apply ℚ (Algebra.adjoin ℚ (Set.range T)) X.K q]
       exact isAlgebraic_algebraMap _
     | add x y _ _ hx hy => exact hx.add hy
     | inv x _ hx => exact hx.inv
     | mul x y _ _ hx hy => exact hx.mul hy
-  have hTB : IsTranscendenceBasis ℚ T :=
-    hIndep4.isTranscendenceBasis_iff_isAlgebraic.2
-      (X.basis.isAlgebraic_iff.2 fun i => hAlgebraic16 _ (hTauAux2 i))
+  have hBasis : IsTranscendenceBasis ℚ T :=
+    hIndep.isTranscendenceBasis_iff_isAlgebraic.2
+      (X.basis.isAlgebraic_iff.2 fun i => hAlgebraic _ (hDegree i))
   have : Algebra.IsIntegral ℚ κ := ⟨fun a => by
     obtain ⟨q, hq⟩ := hκ a
     have : a = algebraMap ℚ κ q := Subtype.ext hq
     rw [this]; exact isIntegral_algebraMap⟩
-  have hBasisKappa : IsTranscendenceBasis κ T := (Algebra.IsIntegral.isTranscendenceBasis_iff ℚ κ).1 hTB
+  have hBasisKappa : IsTranscendenceBasis κ T := (Algebra.IsIntegral.isTranscendenceBasis_iff ℚ κ).1 hBasis
   have hrn : r = X.n := by
-    have := hTB.cardinalMk_eq X.basis
+    have := hBasis.cardinalMk_eq X.basis
     simpa [Cardinal.mk_fin] using this
   have hFG : (⊤ : IntermediateField κ X.K).FG := by
     refine ⟨Finset.univ.image X.y, ?_⟩
@@ -123,27 +123,27 @@ theorem derive_bounded_divisorial_lift : DeriveBoundedDivisorialLift := by
   have hnot : ¬ IsIntegral (Algebra.adjoin κ (Set.range T)) φ := by
     intro h
     have h' : IsIntegral O φ := derive_bounded_divisorial_lift.is_integral_of_algebra_map_range (fun a b hab => Subtype.ext hab)
-      (fun a => ⟨⟨a.1, hMemO11 _ (hsub _ a.2)⟩, rfl⟩) h
+      (fun a => ⟨⟨a.1, hAdjoinMem _ (hsub _ a.2)⟩, rfl⟩) h
     obtain ⟨b, hb⟩ := IsIntegrallyClosed.isIntegral_iff.1 h'
     exact hφ (hb ▸ b.2)
-  obtain ⟨q, v, R, B, e, hq, hvSpec4, -, hR, hB, -, hBMem, -⟩ := hDBound3 X.K κ hFG r T hBasisKappa φ hnot
-  have hqLower : ¬ q ∣ 1 := fun h => hq.not_isUnit (isUnit_of_dvd_one h)
+  obtain ⟨q, v, R, B, e, hq, hValuation, -, hR, hB, -, hBMem, -⟩ := hSetup X.K κ hFG r T hBasisKappa φ hnot
+  have hqNotDvdOne : ¬ q ∣ 1 := fun h => hq.not_isUnit (isUnit_of_dvd_one h)
   have hSR : ∀ x ∈ Algebra.adjoin κ (Set.range T), x ∈ R := by
     intro x hx
     rw [Algebra.adjoin_range_eq_range_aeval] at hx
     obtain ⟨a, rfl⟩ := (AlgHom.mem_range _).1 hx
-    exact (hR _).2 ⟨a, 1, hqLower, by simp⟩
-  have hR2 : ∀ x ∈ R, v x ≤ 1 := fun x hx =>
+    exact (hR _).2 ⟨a, 1, hqNotDvdOne, by simp⟩
+  have hRLeOne : ∀ x ∈ R, v x ≤ 1 := fun x hx =>
     hBMem x ((hB x).2 (isIntegral_algebraMap (R := R) (A := X.K) (x := ⟨x, hx⟩)))
-  have hSApply : ∀ x, IsIntegral (Algebra.adjoin κ (Set.range T)) x → v x ≤ 1 := fun x hx =>
+  have hIntegralLeOne : ∀ x, IsIntegral (Algebra.adjoin κ (Set.range T)) x → v x ≤ 1 := fun x hx =>
     hBMem x ((hB x).2 (derive_bounded_divisorial_lift.is_integral_of_algebra_map_range (fun a b h => Subtype.ext h)
       (fun a => ⟨⟨a.1, hSR _ a.2⟩, rfl⟩) hx))
   have hmem : ∀ x, x ∈ v.valuationSubring ↔ v x ≤ 1 := v.mem_valuationSubring_iff
-  have hwAux7 : ∀ q' : ℚ, (q' : X.K) ∈ v.valuationSubring := fun q' => (hmem _).2 (hR2 _ (hSR _ (by
+  have hRatMem : ∀ q' : ℚ, (q' : X.K) ∈ v.valuationSubring := fun q' => (hmem _).2 (hRLeOne _ (hSR _ (by
     have := Subalgebra.algebraMap_mem (Algebra.adjoin κ (Set.range T)) (q' : κ)
     rwa [map_ratCast] at this)))
-  have hTAux2 : ∀ k, T k ∈ v.valuationSubring := fun k =>
-    (hmem _).2 (hR2 _ (hSR _ (Algebra.subset_adjoin ⟨k, rfl⟩)))
+  have hTMem2 : ∀ k, T k ∈ v.valuationSubring := fun k =>
+    (hmem _).2 (hRLeOne _ (hSR _ (Algebra.subset_adjoin ⟨k, rfl⟩)))
   obtain ⟨k, hk⟩ : ∃ k, 0 < MvPolynomial.degreeOf k q := by
     by_contra hcon
     simp only [not_exists, not_lt] at hcon
@@ -164,37 +164,37 @@ theorem derive_bounded_divisorial_lift : DeriveBoundedDivisorialLift := by
   let σ : Fin (X.n - 1) → Fin (m + 1) := fun i => k.succAbove (Fin.cast hm i)
   have hσ : Function.Injective σ :=
     Fin.succAbove_right_injective.comp (Fin.cast_injective hm)
-  have hSigma8 : ∀ i, σ i ≠ k := fun i => Fin.succAbove_ne k _
-  refine ⟨v.valuationSubring, ⟨T ∘ σ, ⟨hwAux7, fun i => hTAux2 (σ i)⟩, fun i => hAtomCount2.2.2 (σ i), ?_⟩,
-    ⟨hwAux7, fun j => (hmem _).2 (hSApply _ (hint j))⟩, fun h => absurd ((hmem φ).1 h) (not_le.2 hvSpec4)⟩
+  have hSigmaNe : ∀ i, σ i ≠ k := fun i => Fin.succAbove_ne k _
+  refine ⟨v.valuationSubring, ⟨T ∘ σ, ⟨hRatMem, fun i => hTMem2 (σ i)⟩, fun i => hSpan.2.2 (σ i), ?_⟩,
+    ⟨hRatMem, fun j => (hmem _).2 (hIntegralLeOne _ (hint j))⟩, fun h => absurd ((hmem φ).1 h) (not_le.2 hValuation)⟩
   intro P hP
   set Q : MvPolynomial (Fin (m + 1)) κ :=
     MvPolynomial.rename σ (MvPolynomial.map (algebraMap ℚ κ) P) with hQ
-  have hVal2 : MvPolynomial.aeval (T ∘ σ) P = MvPolynomial.aeval T Q := by
+  have hAevalEq : MvPolynomial.aeval (T ∘ σ) P = MvPolynomial.aeval T Q := by
     rw [hQ, MvPolynomial.aeval_rename, MvPolynomial.aeval_map_algebraMap]
   have hQNeZero : Q ≠ 0 := by
     intro h
     have h1 : MvPolynomial.map (algebraMap ℚ κ) P = 0 :=
       MvPolynomial.rename_injective σ hσ (by rw [map_zero]; exact h)
     exact hP (MvPolynomial.map_injective _ (algebraMap ℚ κ).injective (by rw [h1, map_zero]))
-  have hdeg : MvPolynomial.degreeOf k Q = 0 := by
+  have hDegreeZero : MvPolynomial.degreeOf k Q = 0 := by
     apply Nat.eq_zero_of_le_zero
     rw [MvPolynomial.degreeOf_le_iff]
     intro μ hμ
     rw [hQ, MvPolynomial.support_rename_of_injective hσ, Finset.mem_image] at hμ
     obtain ⟨μ', _, rfl⟩ := hμ
-    rw [Finsupp.mapDomain_of_notMem_range _ _ (by rintro ⟨i, hi⟩; exact hSigma8 i hi)]
+    rw [Finsupp.mapDomain_of_notMem_range _ _ (by rintro ⟨i, hi⟩; exact hSigmaNe i hi)]
   have hnd : ¬ q ∣ Q := by
     rintro ⟨t, ht⟩
-    have hPos12 : t ≠ 0 := by rintro rfl; rw [mul_zero] at ht; exact hQNeZero ht
-    have := MvPolynomial.degreeOf_mul_eq (n := k) hq.ne_zero hPos12
-    rw [← ht, hdeg] at this
+    have htNe : t ≠ 0 := by rintro rfl; rw [mul_zero] at ht; exact hQNeZero ht
+    have := MvPolynomial.degreeOf_mul_eq (n := k) hq.ne_zero htNe
+    rw [← ht, hDegreeZero] at this
     omega
   have hx0 : MvPolynomial.aeval T Q ≠ 0 := fun h =>
     hQNeZero ((algebraicIndependent_iff_injective_aeval.1 hind) (by rw [h, map_zero]))
-  rw [hVal2]
+  rw [hAevalEq]
   exact derive_bounded_divisorial_lift.valuation_eq_one_of_mem_of_inv_mem7 _
-    ((hmem _).2 (hR2 _ ((hR _).2 ⟨Q, 1, hqLower, by simp⟩)))
-    ((hmem _).2 (hR2 _ ((hR _).2 ⟨1, Q, hnd, by rw [map_one, inv_mul_cancel₀ hx0]⟩))) hx0
+    ((hmem _).2 (hRLeOne _ ((hR _).2 ⟨Q, 1, hqNotDvdOne, by simp⟩)))
+    ((hmem _).2 (hRLeOne _ ((hR _).2 ⟨1, Q, hnd, by rw [map_one, inv_mul_cancel₀ hx0]⟩))) hx0
 
 end ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm

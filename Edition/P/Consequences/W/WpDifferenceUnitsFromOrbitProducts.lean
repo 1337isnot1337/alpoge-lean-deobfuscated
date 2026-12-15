@@ -59,9 +59,9 @@ private theorem X_mem_map_subtype_range {R : Subring ℂ} :
 
 private theorem exists_integral_expansions_wp_ratio_and_inv (p E : ℕ) [Fact p.Prime] (a b : Fin 2 → ZMod p)
     (s : Finset ((Fin 2 → ZMod p) × (Fin 2 → ZMod p))) (k M : ℕ) (c y : ℂ) (hs : (a, b) ∈ s)
-    (hk : 0 < k) (hc : c ≠ 0) (hyR : y ∈ cyclotomicIntegers p) (hCoeff3 : c * y = (p : ℂ) ^ M)
-    (hProdBound : ∀ τ, (∏ x ∈ s, (p : ℂ) ^ E * wpDifferenceRatio p x.1 x.2 τ) ^ k = c)
-    (hExp : ∀ x ∈ s, ∃ β : PowerSeries ℂ, (∀ n, PowerSeries.coeff n β ∈ cyclotomicIntegers p) ∧
+    (hk : 0 < k) (hc : c ≠ 0) (hyR : y ∈ cyclotomicIntegers p) (hScaleRelation3 : c * y = (p : ℂ) ^ M)
+    (hProductConstant : ∀ τ, (∏ x ∈ s, (p : ℂ) ^ E * wpDifferenceRatio p x.1 x.2 τ) ^ k = c)
+    (hExpSubLe : ∀ x ∈ s, ∃ β : PowerSeries ℂ, (∀ n, PowerSeries.coeff n β ∈ cyclotomicIntegers p) ∧
       hasShiftedQExpansion p (2 * p) (fun τ => (p : ℂ) ^ E * wpDifferenceRatio p x.1 x.2 τ) β) :
     ∃ (m A : ℕ) (β β' : ℕ → ℂ),
       (∀ n, β n ∈ cyclotomicIntegers p ∧ β' n ∈ cyclotomicIntegers p) ∧
@@ -74,13 +74,13 @@ private theorem exists_integral_expansions_wp_ratio_and_inv (p E : ℕ) [Fact p.
   set S := (PowerSeries.map R.subtype).range
   set V : (Fin 2 → ZMod p) × (Fin 2 → ZMod p) → ℍ → ℂ :=
     fun x τ => (p : ℂ) ^ E * wpDifferenceRatio p x.1 x.2 τ with hV
-  have hNotDvd3 : ∀ x, ∃ β : PowerSeries ℂ, x ∈ s → β ∈ S ∧ hasShiftedQExpansion p (2 * p) (V x) β := by
+  have hExistsSeries : ∀ x, ∃ β : PowerSeries ℂ, x ∈ s → β ∈ S ∧ hasShiftedQExpansion p (2 * p) (V x) β := by
     intro x
     by_cases hx : x ∈ s
-    · obtain ⟨β, hBetaMulBound, hβ⟩ := hExp x hx
-      exact ⟨β, fun _ => ⟨mem_map_subtype_range_iff_coeff_mem2.2 hBetaMulBound, hβ⟩⟩
+    · obtain ⟨β, hCoeffMem72, hβ⟩ := hExpSubLe x hx
+      exact ⟨β, fun _ => ⟨mem_map_subtype_range_iff_coeff_mem2.2 hCoeffMem72, hβ⟩⟩
     · exact ⟨0, fun h => absurd h hx⟩
-  choose β hβ using hNotDvd3
+  choose β hβ using hExistsSeries
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
   have h₁ : hasShiftedQExpansion p (2 * p) (fun τ => (p : ℂ) ^ (M + E) * wpDifferenceRatio p a b τ)
       (PowerSeries.C ((p : ℂ) ^ M) * β (a, b)) :=
@@ -97,7 +97,7 @@ private theorem exists_integral_expansions_wp_ratio_and_inv (p E : ℕ) [Fact p.
     (((hβ _ hs).2.pow hp j).mul hp hP).const_mul2 _
   have h₂ : hasShiftedQExpansion p A₂ (fun τ => (p : ℂ) ^ (M + E) / wpDifferenceRatio p a b τ) φ₂ := by
     refine has_q_expansion_congr2 (fun τ => ?_) h₂'
-    have hτ := hProdBound τ
+    have hτ := hProductConstant τ
     rw [← Finset.mul_prod_erase s _ hs] at hτ
     have hProdNe : V (a, b) τ * ∏ x ∈ s.erase (a, b), V x τ ≠ 0 := by
       intro h0
@@ -112,7 +112,7 @@ private theorem exists_integral_expansions_wp_ratio_and_inv (p E : ℕ) [Fact p.
     rw [eq_div_iff hU, Finset.prod_pow]
     apply mul_right_cancel₀ (pow_ne_zero E hp0)
     simp only [hV] at hτ ⊢
-    linear_combination ((p : ℂ) ^ (2 * E) * y) * hτ + (p : ℂ) ^ (2 * E) * hCoeff3
+    linear_combination ((p : ℂ) ^ (2 * E) * y) * hτ + (p : ℂ) ^ (2 * E) * hScaleRelation3
   refine ⟨M + E, 2 * p + A₂, fun n => PowerSeries.coeff n (PowerSeries.X ^ A₂ *
       (PowerSeries.C ((p : ℂ) ^ M) * β (a, b))),
     fun n => PowerSeries.coeff n (PowerSeries.X ^ (2 * p) * φ₂), fun n => ⟨?_, ?_⟩, ?_, ?_⟩
@@ -131,11 +131,11 @@ private theorem exists_integral_expansions_wp_ratio_and_inv (p E : ℕ) [Fact p.
 theorem wp_difference_units_of_orbits (hS : orbitPolynomialIntegral) (hIndexJ : jSurjectiveOrbits) : wpDifferenceUnits := by
   intro p _ a b ha hb hab hab'
   refine ⟨torsionWeierstrassP_ne_of_ne_pm p a b ha hb hab hab', ?_⟩
-  obtain ⟨s, k, M, c, y, hs, hk, hsx, hc, hyR, hCoeff3, hProdBound⟩ :=
+  obtain ⟨s, k, M, c, y, hs, hk, hsx, hc, hyR, hScaleRelation3, hProductConstant⟩ :=
     wp_ratio_orbit_product_constant hS hIndexJ p a b ha hb hab hab'
-  refine exists_integral_expansions_wp_ratio_and_inv p _ a b s k M c y hs hk hc hyR hCoeff3 hProdBound fun x hx => ?_
+  refine exists_integral_expansions_wp_ratio_and_inv p _ a b s k M c y hs hk hc hyR hScaleRelation3 hProductConstant fun x hx => ?_
   obtain ⟨h1, h2, h3, h4⟩ := hsx x hx
-  obtain ⟨β, r, m, y', hBetaMulBound, hβ, -⟩ := exists_cyclotomic_q_expansion_wp_ratio p x.1 x.2 h1 h2 h3 h4
-  exact ⟨β, hBetaMulBound, hβ⟩
+  obtain ⟨β, r, m, y', hCoeffMem72, hβ, -⟩ := exists_cyclotomic_q_expansion_wp_ratio p x.1 x.2 h1 h2 h3 h4
+  exact ⟨β, hCoeffMem72, hβ⟩
 
 end ArithmeticResults

@@ -54,13 +54,13 @@ theorem exists_nonzero_minor_starting_at [DecidableEq κ] (z : κ → F) (y : Fi
   replace hI : augmentedMinor z y I ≠ 0 := hI
   set M := augmentedMatrix4 z y I
   set u := M⁻¹ *ᵥ fun k => (Fin.cons z y : Fin (n + 1) → κ → F) k b
-  have hDetAux4 : IsUnit M.det := (isUnit_iff_ne_zero).mpr hI
+  have hUnit34 : IsUnit M.det := (isUnit_iff_ne_zero).mpr hI
   have hu : u ≠ 0 := by
     intro h0
-    have hMAux3 : M *ᵥ u = fun k => (Fin.cons z y : Fin (n + 1) → κ → F) k b := by
-      rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv M hDetAux4, Matrix.one_mulVec]
-    rw [h0, Matrix.mulVec_zero] at hMAux3
-    exact hb (by simpa using (congrFun hMAux3 0).symm)
+    have hMulVec : M *ᵥ u = fun k => (Fin.cons z y : Fin (n + 1) → κ → F) k b := by
+      rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv M hUnit34, Matrix.one_mulVec]
+    rw [h0, Matrix.mulVec_zero] at hMulVec
+    exact hb (by simpa using (congrFun hMulVec 0).symm)
   obtain ⟨j, hj⟩ := Function.ne_iff.mp hu
   have hj' : augmentedMinor z y (update I j b) ≠ 0 := by
     intro h0
@@ -73,7 +73,7 @@ theorem exists_nonzero_minor_starting_at [DecidableEq κ] (z : κ → F) (y : Fi
 theorem det_inv_tail_mul_det (M : Matrix (Fin (n + 1)) (Fin (n + 1)) F) (hM : M.det ≠ 0) :
     (Matrix.of fun j k : Fin n => M⁻¹ j.succ k.succ).det * M.det = M 0 0 := by
   set A := M⁻¹.updateRow 0 (Pi.single 0 1)
-  have hMAux8 : A * M = (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) F).updateRow 0 (M 0) := by
+  have hAMul : A * M = (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) F).updateRow 0 (M 0) := by
     ext j i
     cases j using Fin.cases with
     | zero => simp [A, Matrix.mul_apply, Pi.single_apply]
@@ -90,7 +90,7 @@ theorem det_inv_tail_mul_det (M : Matrix (Fin (n + 1)) (Fin (n + 1)) F) (hM : M.
       ext i j
       simp [Matrix.one_apply]
     simp [Matrix.one_apply, Fin.succ_ne_zero, Matrix.submatrix, h1]
-  rw [← hA, ← Matrix.det_mul, hMAux8, hB]
+  rw [← hA, ← Matrix.det_mul, hAMul, hB]
 
 end BoundedTangentNormalization
 
@@ -98,25 +98,25 @@ open BoundedTangentNormalization
 
 theorem exists_bounded_tangent_normalization : BoundedTangentNormalization := by
   intro F _ v r n z y b hp hb
-  obtain ⟨I₁, hInitialValue, hI₁⟩ := exists_nonzero_minor_starting_at z y b hp hb
-  have : Nonempty {J : Fin (n + 1) → Fin (r + 1) // J 0 = b} := ⟨⟨I₁, hInitialValue⟩⟩
-  obtain ⟨⟨I, hINeBot⟩, hmax⟩ :=
+  obtain ⟨I₁, hIb2, hI₁⟩ := exists_nonzero_minor_starting_at z y b hp hb
+  have : Nonempty {J : Fin (n + 1) → Fin (r + 1) // J 0 = b} := ⟨⟨I₁, hIb2⟩⟩
+  obtain ⟨⟨I, hIb⟩, hmax⟩ :=
     Finite.exists_max fun J : {J : Fin (n + 1) → Fin (r + 1) // J 0 = b} => v (augmentedMinor z y J)
   have hpos : 0 < v (augmentedMinor z y I) :=
-    (v.pos hI₁).trans_le (hmax ⟨I₁, hInitialValue⟩)
+    (v.pos hI₁).trans_le (hmax ⟨I₁, hIb2⟩)
   have hI : augmentedMinor z y I ≠ 0 := v.pos_iff.mp hpos
   refine ⟨Matrix.of fun j k => (augmentedMatrix4 z y I)⁻¹ j.succ k.succ, fun j => (augmentedMatrix4 z y I)⁻¹ j.succ 0, fun j l => ?_, ?_⟩
-  · have hAction4 : ∑ k, (Matrix.of fun j k : Fin n => (augmentedMatrix4 z y I)⁻¹ j.succ k.succ) j k * y k l +
+  · have hSum : ∑ k, (Matrix.of fun j k : Fin n => (augmentedMatrix4 z y I)⁻¹ j.succ k.succ) j k * y k l +
         (augmentedMatrix4 z y I)⁻¹ j.succ 0 * z l =
         ((augmentedMatrix4 z y I)⁻¹ *ᵥ fun k => (Fin.cons z y : Fin (n + 1) → Fin (r + 1) → F) k l) j.succ := by
       rw [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, add_comm]
       simp
-    rw [hAction4, inv_mulVec_eq_minor_ratio z y I, map_div₀, div_le_one hpos]
-    exact hmax ⟨update I j.succ l, by rw [update_of_ne (Fin.succ_ne_zero j).symm, hINeBot]⟩
-  · have hDetAux4 := det_inv_tail_mul_det (augmentedMatrix4 z y I) (by rwa [det_augmentedMatrix])
-    have hNonvanishing : augmentedMatrix4 z y I 0 0 = z b := by simp [augmentedMatrix4, hINeBot]
-    rw [det_augmentedMatrix, hNonvanishing] at hDetAux4
-    rw [← hDetAux4, map_mul]
+    rw [hSum, inv_mulVec_eq_minor_ratio z y I, map_div₀, div_le_one hpos]
+    exact hmax ⟨update I j.succ l, by rw [update_of_ne (Fin.succ_ne_zero j).symm, hIb]⟩
+  · have hUnit34 := det_inv_tail_mul_det (augmentedMatrix4 z y I) (by rwa [det_augmentedMatrix])
+    have hEntry : augmentedMatrix4 z y I 0 0 = z b := by simp [augmentedMatrix4, hIb]
+    rw [det_augmentedMatrix, hEntry] at hUnit34
+    rw [← hUnit34, map_mul]
     exact mul_le_mul_of_nonneg_left
       (le_ciSup (Set.finite_range fun J => v (augmentedMinor z y J)).bddAbove I) (v.nonneg _)
 

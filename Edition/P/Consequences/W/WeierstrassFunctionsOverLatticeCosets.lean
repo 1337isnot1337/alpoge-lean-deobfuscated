@@ -21,12 +21,12 @@ private lemma has_sum_coset_indicator {g : ℂ → ℂ} {a t : ℂ} (hle : L.lat
     intro a b hab
     have h : (a : ℂ) + t = b + t := congrArg Subtype.val hab
     exact Subtype.ext (add_right_cancel h)
-  have hZeroTerm : ∀ w ∉ Set.range φ, (if (w : ℂ) - t ∈ L.lattice then g w else 0) = 0 := by
+  have hIndicatorZeroOffRange : ∀ w ∉ Set.range φ, (if (w : ℂ) - t ∈ L.lattice then g w else 0) = 0 := by
     intro w hw
     rw [ite_eq_right_iff]
     intro hmem
     exact absurd ⟨⟨_, hmem⟩, Subtype.ext (by simp [φ])⟩ hw
-  rw [← hφ.hasSum_iff hZeroTerm]
+  rw [← hφ.hasSum_iff hIndicatorZeroOffRange]
   convert h using 1
   funext l
   simp [φ]
@@ -36,9 +36,9 @@ private lemma has_sum_lattice_of_coset_sums (hs : NonzeroLatticeCosetRepresentat
     (hb : ∀ t ∈ s, HasSum (fun l : L.lattice ↦ g (l + t)) (b t)) :
     HasSum (fun w : L'.lattice ↦ g w) (a + ∑ t ∈ s, b t) := by
   classical
-  obtain ⟨hle, hsL, hsInj, hcov⟩ := hs
-  have hAtZero := has_sum_coset_indicator hle L'.lattice.zero_mem (g := g) (a := a) (by simpa using h0)
-  have hsum := hAtZero.add (hasSum_sum fun t ht ↦ has_sum_coset_indicator hle (hsL t ht).1 (hb t ht))
+  obtain ⟨hle, hsL, hCosetCondition, hcov⟩ := hs
+  have hCosetHasSum := has_sum_coset_indicator hle L'.lattice.zero_mem (g := g) (a := a) (by simpa using h0)
+  have hsum := hCosetHasSum.add (hasSum_sum fun t ht ↦ has_sum_coset_indicator hle (hsL t ht).1 (hb t ht))
   convert hsum using 1
   funext w
   by_cases hw : (w : ℂ) ∈ L.lattice
@@ -54,13 +54,13 @@ private lemma has_sum_lattice_of_coset_sums (hs : NonzeroLatticeCosetRepresentat
     · exact absurd hw' hw
     rw [Finset.sum_eq_single_of_mem t ht]
     · simp only [sub_zero, hw, hwt, ↓reduceIte, zero_add]
-    intro t' ht' hNonzero
+    intro t' ht' hTPrimeNe
     rw [ite_eq_right_iff]
-    intro hLocalBound11
+    intro hContradiction
     exfalso
-    apply hNonzero
-    refine hsInj t' ht' t ht ?_
-    simpa using L.lattice.sub_mem hwt hLocalBound11
+    apply hTPrimeNe
+    refine hCosetCondition t' ht' t ht ?_
+    simpa using L.lattice.sub_mem hwt hContradiction
 
 theorem wp_eq_add_sum_coset_translates (hs : NonzeroLatticeCosetRepresentatives L L' s) (z : ℂ) :
     L'.weierstrassP z =

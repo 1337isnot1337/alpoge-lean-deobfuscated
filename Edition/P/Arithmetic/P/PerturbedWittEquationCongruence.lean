@@ -97,17 +97,17 @@ private theorem eval_has_high_index_of_high_degree (hSub : WittFiltrationCriteri
     intro a b
     simp only [hΦ]
     split_ifs with ha hb hab <;> simp_all <;> omega
-  obtain ⟨hAdd2, hProdBound, -⟩ := hSub p m K S κ Φ ω hmono h1 hmul
-  let hNLeMul3 : ℤ → WittVector p (CoordPolynomial S fun _ : κ => m + 1) → Prop := fun γ a => ∀ j ≤ m, ∀ I,
+  obtain ⟨hSubFirst, hSubSecond, -⟩ := hSub p m K S κ Φ ω hmono h1 hmul
+  let hasNoNegCoeffs : ℤ → WittVector p (CoordPolynomial S fun _ : κ => m + 1) → Prop := fun γ a => ∀ j ≤ m, ∀ I,
     (a.coeff j).coeff I ∈ Φ (Finsupp.weight ω I - p ^ j * (γ - 2 * j))
   have hmem : ∀ {n : ℤ} {s : S}, 0 ≤ n → s ∈ Φ n := fun hn => by simp [hΦ, hn]
-  have hGammaMono : ∀ γ γ' a, γ' ≤ γ → hNLeMul3 γ a → hNLeMul3 γ' a := by
+  have hMono : ∀ γ γ' a, γ' ≤ γ → hasNoNegCoeffs γ a → hasNoNegCoeffs γ' a := by
     intro γ γ' a h ha j hj I
     refine hmono ?_ (ha j hj I)
     have hp : (0 : ℤ) ≤ (p : ℤ) ^ j := by positivity
     have := mul_le_mul_of_nonneg_left (show γ' - 2 * (j : ℤ) ≤ γ - 2 * j by linarith) hp
     linarith
-  have hC : ∀ c : WittVector p S, hNLeMul3 0 (WittVector.map C c) := by
+  have hC : ∀ c : WittVector p S, hasNoNegCoeffs 0 (WittVector.map C c) := by
     intro c j hj I
     rw [WittVector.map_coeff, coeff_C]
     split_ifs with h
@@ -118,7 +118,7 @@ private theorem eval_has_high_index_of_high_degree (hSub : WittFiltrationCriteri
       rw [map_zero]
       nlinarith
     · exact Submodule.zero_mem _
-  have hU : ∀ l, hNLeMul3 Γ (wittVariables p (fun _ : κ => m + 1) S l) := by
+  have hU : ∀ l, hasNoNegCoeffs Γ (wittVariables p (fun _ : κ => m + 1) S l) := by
     intro l j hj I
     simp only [wittVariables, WittVector.coeff_mk]
     split_ifs with hjm
@@ -131,7 +131,7 @@ private theorem eval_has_high_index_of_high_degree (hSub : WittFiltrationCriteri
         erw [h0]
         exact Submodule.zero_mem _
     · simp
-  have hPowBound8 : ∀ γ a (n : ℕ), hNLeMul3 γ a → hNLeMul3 ((n : ℤ) * γ) (a ^ n) := by
+  have hPow : ∀ γ a (n : ℕ), hasNoNegCoeffs γ a → hasNoNegCoeffs ((n : ℤ) * γ) (a ^ n) := by
     intro γ a n ha
     induction n with
     | zero => simpa using hC 1
@@ -139,12 +139,12 @@ private theorem eval_has_high_index_of_high_degree (hSub : WittFiltrationCriteri
       rw [pow_succ]
       have e : ((n + 1 : ℕ) : ℤ) * γ = (n : ℤ) * γ + γ := by push_cast; ring
       rw [e]
-      exact hProdBound _ _ _ _ ih ha
-  have hMon : ∀ (a : κ →₀ ℕ) (s : WittVector p S), hNLeMul3 ((a.degree : ℤ) * Γ)
+      exact hSubSecond _ _ _ _ ih ha
+  have hMonomial : ∀ (a : κ →₀ ℕ) (s : WittVector p S), hasNoNegCoeffs ((a.degree : ℤ) * Γ)
       (eval₂Hom (WittVector.map C) (wittVariables p (fun _ : κ => m + 1) S) (monomial a s)) := by
     intro a s
     rw [coe_eval₂Hom, eval₂_monomial]
-    have hSumGamma : ∀ t : Finset κ, hNLeMul3 (((∑ l ∈ t, a l : ℕ) : ℤ) * Γ)
+    have hFinsetSum : ∀ t : Finset κ, hasNoNegCoeffs (((∑ l ∈ t, a l : ℕ) : ℤ) * Γ)
         (∏ l ∈ t, wittVariables p (fun _ : κ => m + 1) S l ^ a l) := by
       intro t
       induction t using Finset.induction_on with
@@ -154,42 +154,42 @@ private theorem eval_has_high_index_of_high_degree (hSub : WittFiltrationCriteri
         have e : (((a l + ∑ i ∈ t, a i : ℕ) : ℤ) * Γ) =
             (a l : ℤ) * Γ + ((∑ i ∈ t, a i : ℕ) : ℤ) * Γ := by push_cast; ring
         rw [e]
-        exact hProdBound _ _ _ _ (hPowBound8 _ _ (a l) (hU l)) ih
-    have := hProdBound _ _ _ _ (hC s) (hSumGamma a.support)
+        exact hSubSecond _ _ _ _ (hPow _ _ (a l) (hU l)) ih
+    have := hSubSecond _ _ _ _ (hC s) (hFinsetSum a.support)
     rw [zero_add] at this
     exact this
-  have imported_bound_spec : hNLeMul3 (((T + 1 : ℕ) : ℤ) * Γ)
+  have hEval : hasNoNegCoeffs (((T + 1 : ℕ) : ℤ) * Γ)
       (eval₂Hom (WittVector.map C) (wittVariables p (fun _ : κ => m + 1) S) D) := by
     rw [D.as_sum, map_sum]
-    refine Finset.sum_induction _ (hNLeMul3 (((T + 1 : ℕ) : ℤ) * Γ)) (fun a b ha hb => (hAdd2 _ _ _ ha hb).1)
+    refine Finset.sum_induction _ (hasNoNegCoeffs (((T + 1 : ℕ) : ℤ) * Γ)) (fun a b ha hb => (hSubFirst _ _ _ ha hb).1)
       ?_ ?_
     · intro j hj I
       simp
     · intro a ha
-      refine hGammaMono _ _ _ ?_ (hMon a _)
+      refine hMono _ _ _ ?_ (hMonomial a _)
       have := hD a ha
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast this) (by positivity)
   intro j hj I hI
-  have hMemIdeal := imported_bound_spec j hj I
-  have hNonzero := mem_support_iff.mp hI
+  have hImported := hEval j hj I
+  have hCoeffNe := mem_support_iff.mp hI
   have hnn : 0 ≤ Finsupp.weight ω I - p ^ j * (((T + 1 : ℕ) : ℤ) * Γ - 2 * j) := by
     by_contra hneg
     have hbot : Φ (Finsupp.weight ω I - p ^ j * (((T + 1 : ℕ) : ℤ) * Γ - 2 * j)) = ⊥ := by
       simp only [hΦ, hneg, ite_false]
-    rw [hbot, Submodule.mem_bot] at hMemIdeal
-    exact hNonzero hMemIdeal
+    rw [hbot, Submodule.mem_bot] at hImported
+    exact hCoeffNe hImported
   have hidx : ((index p m Γ I : ℕ) : ℤ) = Finsupp.weight ω I := by
     simp only [index, Finsupp.weight_apply, Finsupp.sum, Nat.cast_sum, smul_eq_mul, Nat.cast_mul,
       Nat.cast_pow, hω]
     refine Finset.sum_congr rfl fun v _ => ?_
-    have hWitness : v.1.2 < m + 1 := v.2
+    have hVLt : v.1.2 < m + 1 := v.2
     rw [Nat.cast_sub (by omega)]
     push_cast; ring
   have hpj : (1 : ℤ) ≤ (p : ℤ) ^ j :=
     one_le_pow₀ (by exact_mod_cast (Fact.out : p.Prime).one_lt.le)
-  have hGammaBound9 : (2 * m + 2 : ℤ) ≤ Γ := by exact_mod_cast hΓ
+  have hGammaGe : (2 * m + 2 : ℤ) ≤ Γ := by exact_mod_cast hΓ
   have hj' : (j : ℤ) ≤ m := by exact_mod_cast hj
-  have hT0 : (0 : ℤ) ≤ T := by positivity
+  have hTNonneg : (0 : ℤ) ≤ T := by positivity
   have hX : (T : ℤ) + 1 ≤ ((T + 1 : ℕ) : ℤ) * Γ - 2 * j := by push_cast; nlinarith
   have hpX := mul_le_mul_of_nonneg_right hpj (show (0 : ℤ) ≤ ((T + 1 : ℕ) : ℤ) * Γ - 2 * j by linarith)
   have : (T : ℤ) < index p m Γ I := by rw [hidx]; linarith
@@ -200,7 +200,7 @@ private theorem add_coeff_sub_mem_high_index_ideal {Γ T : ℕ} {κ S : Type} [C
     (hj : j ≤ m) : (a + b).coeff j - a.coeff j ∈ highIndexIdeal2 p m Γ T κ S := by
   set b' : WittVector p (CoordPolynomial S fun _ : κ => m + 1) :=
     WittVector.mk p fun i => if i ≤ m then b.coeff i else 0 with hb'
-  have hStepError : (a + b).coeff j = (a + b').coeff j := by
+  have hCoeffEq : (a + b).coeff j = (a + b').coeff j := by
     have h1 : WittVector.truncate (j + 1) b = WittVector.truncate (j + 1) b' := by
       refine TruncatedWittVector.ext fun i => ?_
       rw [WittVector.coeff_truncate, WittVector.coeff_truncate, hb', WittVector.coeff_mk]
@@ -210,7 +210,7 @@ private theorem add_coeff_sub_mem_high_index_ideal {Γ T : ℕ} {κ S : Type} [C
     have := congrArg (TruncatedWittVector.coeff (⟨j, Nat.lt_succ_self j⟩ : Fin (j + 1))) h2
     simpa only [WittVector.coeff_truncate] using this
   have h0 : a.coeff j = (a + 0).coeff j := by rw [add_zero]
-  rw [hStepError, h0, WittVector.add_coeff, WittVector.add_coeff]
+  rw [hCoeffEq, h0, WittVector.add_coeff, WittVector.add_coeff]
   have hf : Function.uncurry ![a.coeff, b'.coeff] =
       Function.uncurry ![a.coeff, (0 : WittVector p (CoordPolynomial S fun _ : κ => m + 1)).coeff] +
         fun q : Fin 2 × ℕ => if q.1 = 1 then b'.coeff q.2 else 0 := by

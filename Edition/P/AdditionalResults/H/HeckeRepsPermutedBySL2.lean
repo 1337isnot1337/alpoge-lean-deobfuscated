@@ -21,9 +21,9 @@ namespace ModularInvariant
 
 private lemma mem_heckeReps_data {m : ℕ} {x : ℕ × ℕ × ℕ} (hx : x ∈ heckeReps m) :
     x.1 * x.2.2 = m ∧ m ≠ 0 ∧ x.2.1 < x.2.2 := by
-  obtain ⟨ad, hDep2, hx⟩ := Finset.mem_biUnion.1 hx
+  obtain ⟨ad, hadMem, hx⟩ := Finset.mem_biUnion.1 hx
   obtain ⟨b, hb, rfl⟩ := Finset.mem_image.1 hx
-  obtain ⟨h₁, h₂⟩ := Nat.mem_divisorsAntidiagonal.1 hDep2
+  obtain ⟨h₁, h₂⟩ := Nat.mem_divisorsAntidiagonal.1 hadMem
   exact ⟨h₁, h₂, Finset.mem_range.1 hb⟩
 
 private lemma mem_heckeReps_int {m : ℕ} {x : ℕ × ℕ × ℕ} (hx : x ∈ heckeReps m) :
@@ -40,32 +40,32 @@ private lemma coe_heckeAct_of_mem {m : ℕ} {x : ℕ × ℕ × ℕ} (hx : x ∈ 
   obtain ⟨-, ha, hd, -, -⟩ := mem_heckeReps_int hx
   have ha' : (0 : ℝ) < x.1 := by exact_mod_cast ha
   have hd' : (0 : ℝ) < x.2.2 := by exact_mod_cast hd
-  have hMapAux4 : 0 < (((x.1 : ℂ) * τ + x.2.1) / x.2.2).im := by
+  have hImPos11 : 0 < (((x.1 : ℂ) * τ + x.2.1) / x.2.2).im := by
     have : (((x.1 : ℂ) * τ + x.2.1) / x.2.2).im = x.1 * τ.im / x.2.2 := by
       simp [Complex.div_natCast_im]
     rw [this]
     have := τ.im_pos
     positivity
-  rw [heckeAct, ofComplex_apply_of_im_pos hMapAux4]
+  rw [heckeAct, ofComplex_apply_of_im_pos hImPos11]
 
 private lemma denom_ne_zero2 (ε : SL(2, ℤ)) (z : ℍ) :
     ((ε 1 0 : ℤ) : ℂ) * z + (ε 1 1 : ℤ) ≠ 0 := by
   intro h0
-  have hMapAux4 := congrArg Complex.im h0
-  have hTailBound := congrArg Complex.re h0
+  have hImPos11 := congrArg Complex.im h0
+  have hRe := congrArg Complex.re h0
   simp only [Complex.add_im, Complex.mul_im, Complex.intCast_re, Complex.intCast_im,
     zero_mul, add_zero, Complex.zero_im, Complex.add_re, Complex.mul_re, Complex.zero_re,
-    sub_zero, UpperHalfPlane.coe_im, UpperHalfPlane.coe_re] at hMapAux4 hTailBound
+    sub_zero, UpperHalfPlane.coe_im, UpperHalfPlane.coe_re] at hImPos11 hRe
   have hr : ε 1 0 = 0 := by
-    rcases mul_eq_zero.1 hMapAux4 with h | h
+    rcases mul_eq_zero.1 hImPos11 with h | h
     · exact_mod_cast h
     · exact absurd h z.im_ne_zero
   have hs : ε 1 1 = 0 := by
-    rw [hr, Int.cast_zero, zero_mul, zero_add] at hTailBound
-    exact_mod_cast hTailBound
-  have hDetAux4 := ε.det_coe
-  rw [Matrix.det_fin_two, hr, hs] at hDetAux4
-  simp at hDetAux4
+    rw [hr, Int.cast_zero, zero_mul, zero_add] at hRe
+    exact_mod_cast hRe
+  have hDet29 := ε.det_coe
+  rw [Matrix.det_fin_two, hr, hs] at hDet29
+  simp at hDet29
 
 private lemma int_quadratic_eq_zero_of_roots {c₂ c₁ c₀ : ℤ}
     (h₁ : (c₂ : ℂ) * Complex.I ^ 2 + c₁ * Complex.I + c₀ = 0)
@@ -92,16 +92,16 @@ private lemma cross_mul_of_heckeAct_eq {m : ℕ} {x y : ℕ × ℕ × ℕ} (hx :
     Complex.ofReal_intCast] at hτ
   obtain ⟨-, -, hd, -, -⟩ := mem_heckeReps_int hx
   obtain ⟨-, -, hd', -, -⟩ := mem_heckeReps_int hy
-  have hNeZero2 : (x.2.2 : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
+  have hxDenNe : (x.2.2 : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
   have hyCastNeZero : (y.2.2 : ℂ) ≠ 0 := by exact_mod_cast hd'.ne'
-  rw [coe_heckeAct_of_mem hx, div_eq_div_iff hNeZero2 hden, coe_heckeAct_of_mem hy] at hτ
+  rw [coe_heckeAct_of_mem hx, div_eq_div_iff hxDenNe hden, coe_heckeAct_of_mem hy] at hτ
   field_simp at hτ
   linear_combination hτ
 
 private lemma eq_of_heckeAct_eq_smul {m : ℕ} {x y : ℕ × ℕ × ℕ} (hx : x ∈ heckeReps m)
     (hy : y ∈ heckeReps m) (ε : SL(2, ℤ))
     (h : ∀ τ : ℍ, heckeAct x τ = ε • heckeAct y τ) : x = y := by
-  obtain ⟨hm, ha, hd, hb, hBounded3⟩ := mem_heckeReps_int hx
+  obtain ⟨hm, ha, hd, hb, hbd2⟩ := mem_heckeReps_int hx
   obtain ⟨hm', ha', hd', hb', hbd'⟩ := mem_heckeReps_int hy
   have key : ∀ τ : ℍ, (((x.1 : ℤ) * ε 1 0 * y.1 : ℤ) : ℂ) * (τ : ℂ) ^ 2 +
       (((x.1 : ℤ) * (ε 1 0 * y.2.1 + ε 1 1 * y.2.2) + x.2.1 * ε 1 0 * y.1 -
@@ -120,12 +120,12 @@ private lemma eq_of_heckeAct_eq_smul {m : ℕ} {x y : ℕ × ℕ × ℕ} (hx : x
       · omega
       · exact h''
     · omega
-  have hDetAux4 := ε.det_coe
-  rw [Matrix.det_fin_two, hr, mul_zero, sub_zero] at hDetAux4
+  have hDet29 := ε.det_coe
+  rw [Matrix.det_fin_two, hr, mul_zero, sub_zero] at hDet29
   rw [hr] at c₁ c₀
   have hAD : (x.1 : ℤ) * y.2.2 = x.2.2 * y.1 ∧
       (x.2.1 : ℤ) * y.2.2 - x.2.2 * y.2.1 = ε 1 1 * (x.2.2 * ε 0 1 * y.2.2) := by
-    rcases Int.eq_one_or_neg_one_of_mul_eq_one' hDetAux4 with ⟨hp, hs⟩ | ⟨hp, hs⟩ <;>
+    rcases Int.eq_one_or_neg_one_of_mul_eq_one' hDet29 with ⟨hp, hs⟩ | ⟨hp, hs⟩ <;>
       rw [hp, hs] at c₁ c₀ <;> rw [hs]
     · exact ⟨by linear_combination c₁, by linear_combination c₀⟩
     · exact ⟨by linear_combination -c₁, by linear_combination -c₀⟩
@@ -168,23 +168,23 @@ private lemma exists_heckeAct_smul {m : ℕ} {x : ℕ × ℕ × ℕ} (hx : x ∈
       heckeAct x (γ • τ) = δ • heckeAct y τ := by
   obtain ⟨hm, ha, hd, -, -⟩ := mem_heckeReps_int hx
   set A : Matrix (Fin 2) (Fin 2) ℤ := !![(x.1 : ℤ), x.2.1; 0, x.2.2] * γ with hADef
-  have hDetNeZero3 : A.det = m := by
+  have hDetEq : A.det = m := by
     rw [hADef, Matrix.det_mul, Matrix.SpecialLinearGroup.det_coe, Matrix.det_fin_two_of,
       mul_one, mul_zero, sub_zero, hm]
-  obtain ⟨δ, y, hy, hδ⟩ := exists_sl2_smul_heckeAct A (by rw [hDetNeZero3, ← hm]; positivity)
-  rw [hDetNeZero3, Int.toNat_natCast] at hy
+  obtain ⟨δ, y, hy, hδ⟩ := exists_sl2_smul_heckeAct A (by rw [hDetEq, ← hm]; positivity)
+  rw [hDetEq, Int.toNat_natCast] at hy
   refine ⟨y, hy, δ, fun τ ↦ UpperHalfPlane.ext ?_⟩
   have hden := denom_ne_zero2 γ τ
-  have hNeZero2 : (x.2.2 : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
+  have hxDenNe : (x.2.2 : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
   rw [hδ τ, coe_heckeAct_of_mem hx, coe_specialLinearGroup_apply]
   simp only [hADef, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val',
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one,
     algebraMap_int_eq, eq_intCast, Complex.ofReal_intCast] at hden ⊢
   push_cast
-  have hDenom : ((0 : ℂ) * γ 0 0 + x.2.2 * γ 1 0) * τ + (0 * γ 0 1 + x.2.2 * γ 1 1) =
+  have hEntryEq : ((0 : ℂ) * γ 0 0 + x.2.2 * γ 1 0) * τ + (0 * γ 0 1 + x.2.2 * γ 1 1) =
       x.2.2 * (γ 1 0 * τ + γ 1 1) := by ring
-  rw [eq_div_iff (by rw [hDenom]; exact mul_ne_zero hNeZero2 hden), hDenom, ← mul_assoc,
-    div_mul_cancel₀ _ hNeZero2, add_mul, mul_assoc, div_mul_cancel₀ _ hden]
+  rw [eq_div_iff (by rw [hEntryEq]; exact mul_ne_zero hxDenNe hden), hEntryEq, ← mul_assoc,
+    div_mul_cancel₀ _ hxDenNe, add_mul, mul_assoc, div_mul_cancel₀ _ hden]
   ring
 
 theorem exists_perm_heckeReps_smul (m : ℕ) (γ : SL(2, ℤ)) :

@@ -10,12 +10,12 @@ public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial IntermediateField
 
 namespace NormalizeTwoLatticeBasis
 
-section Estimates15
+section FunctionFieldValuations
 variable (k : Type) {K : Type} [Field k] [Field K] [Algebra k K]
 
 def isPolynomialIn (t r : K) : Prop := ∃ p : k[X], r = aeval t p
@@ -97,7 +97,7 @@ theorem degree_le_of_regular_at_infinity {t : K} (ht : Transcendental k t) {p : 
     (h : isRegularAtInfinityIn k t (aeval t p * t ^ (-e))) : (p.natDegree : ℤ) ≤ e := by
   obtain ⟨a, b, hb, hab, he⟩ := h
   have hb' := aeval_ne_zero_of_transcendental10 ht hb
-  have hPos12 := ne_zero_of_transcendental ht
+  have htNeZero13 := ne_zero_of_transcendental ht
   have key : ∀ n₁ n₂ : ℕ, p * X ^ n₂ * b = a * X ^ n₁ → (p.natDegree : ℤ) ≤ n₁ - n₂ := by
     intro n₁ n₂ hpa
     have h1 := congrArg natDegree hpa
@@ -120,7 +120,7 @@ theorem degree_le_of_regular_at_infinity {t : K} (ht : Transcendental k t) {p : 
     field_simp at he
     linear_combination he
 
-end Estimates15
+end FunctionFieldValuations
 
 section Basis
 variable {k K : Type} [Field k] [Field K] [Algebra k K] {ι : Type} [Fintype ι] [DecidableEq ι] {t : K}
@@ -189,20 +189,20 @@ theorem trace_of_scaled_basis_expansions (P : K → Prop) (h0 : P 0) (hAdd2 : �
   rw [Algebra.trace_eq_matrix_trace b x, Matrix.trace, coe_sum]
   refine sum_of_zero_add_closed P h0 hAdd2 _ _ fun i => ?_
   obtain ⟨r, hr, hxr⟩ := hx i
-  have hExpLe8 := he i
+  have heI := he i
   let g : ι → k⟮t⟯ := fun j => ⟨r j * e j / e i, div_mem (mul_mem (hmem _ (hr j)) (hem j)) (hem i)⟩
   have hsum : x * b i = b.equivFun.symm g := by
     rw [Module.Basis.equivFun_symm_apply]
-    apply mul_right_cancel₀ hExpLe8
+    apply mul_right_cancel₀ heI
     rw [mul_assoc, hxr, Finset.sum_mul]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [smul_def, smul_eq_mul]
     simp only [g]
     field_simp
-  have hDecomp2 : b.repr (x * b i) i = g i := by
+  have hReprEq : b.repr (x * b i) i = g i := by
     rw [← Module.Basis.equivFun_apply, hsum, LinearEquiv.apply_symm_apply]
-  simp only [Matrix.diag, Algebra.leftMulMatrix_eq_repr_mul, hDecomp2, g]
-  rw [mul_div_cancel_right₀ _ hExpLe8]; exact hr i
+  simp only [Matrix.diag, Algebra.leftMulMatrix_eq_repr_mul, hReprEq, g]
+  rw [mul_div_cancel_right₀ _ heI]; exact hr i
 
 variable {ω : ι → K} {d : ι → ℤ}
 
@@ -234,19 +234,19 @@ theorem regular_fraction_mem_infinity_lattice (hω : IsIntegralBasisPair k K t �
 theorem zero_degree_constant_of_nonpos (hC : EverywhereIntegralIsConstant) (hK : IsOneVarFunctionField k K) (ht : Transcendental k t)
     (hω : IsIntegralBasisPair k K t ω d) {l : ι} (hl : d l ≤ 0) :
     d l = 0 ∧ ∃ c : k, c ≠ 0 ∧ ω l = algebraMap k K c := by
-  have hPos12 := ne_zero_of_transcendental ht
+  have htNeZero13 := ne_zero_of_transcendental ht
   have shift : ∀ e : ℤ, e ≤ 0 → t ^ e * (ω l * t ^ (-d l)) ∈ infiniteIntegralRing k K t := fun e he =>
     mul_mem_infinity_lattice (regular_fraction_mem_infinity_lattice hω (regular_at_infinity_zpow_of_nonpos t he)) (scaled_basis_mem_infinity_lattice hω l)
   have hmem := shift (d l) hl
-  rw [mul_left_comm, ← zpow_add₀ hPos12, add_neg_cancel, zpow_zero, mul_one] at hmem
+  rw [mul_left_comm, ← zpow_add₀ htNeZero13, add_neg_cancel, zpow_zero, mul_one] at hmem
   obtain ⟨c, hc⟩ := constant_of_mem_both_lattices hC hK (basis_mem_finite_lattice hω l) hmem
   have hNonzero := hω.indep.ne_zero l
   have hc0 : c ≠ 0 := by rintro rfl; exact hNonzero (by rw [← hc, map_zero])
   refine ⟨?_, c, hc0, hc.symm⟩
   by_contra hd
-  have hMem7 := shift (d l + 1) (by omega)
-  rw [mul_left_comm, ← zpow_add₀ hPos12, show d l + 1 + -d l = 1 by ring, zpow_one] at hMem7
-  obtain ⟨e, he⟩ := constant_of_mem_both_lattices hC hK (mul_mem_finite_lattice (basis_mem_finite_lattice hω l) parameter_mem_finite_lattice) hMem7
+  have hShift := shift (d l + 1) (by omega)
+  rw [mul_left_comm, ← zpow_add₀ htNeZero13, show d l + 1 + -d l = 1 by ring, zpow_one] at hShift
+  obtain ⟨e, he⟩ := constant_of_mem_both_lattices hC hK (mul_mem_finite_lattice (basis_mem_finite_lattice hω l) parameter_mem_finite_lattice) hShift
   have : t = algebraMap k K (e / c) := by
     rw [map_div₀, he, hc]; field_simp
   exact ht (by rw [this]; exact isAlgebraic_algebraMap _)
@@ -269,13 +269,13 @@ theorem exists_nonpositive_degree_index (ht : Transcendental k t) (hω : IsInteg
   by_contra hneg
   simp only [not_exists, not_le] at hneg
   obtain ⟨r, hr, h1⟩ := (mem_finite_lattice_iff hω 1).1 one_mem_finite_lattice
-  obtain ⟨s, hs, hFirst⟩ := (mem_infinity_lattice_iff hω 1).1 one_mem_infinity_lattice
+  obtain ⟨s, hs, hsSpec⟩ := (mem_infinity_lattice_iff hω 1).1 one_mem_infinity_lattice
   have hg := coeff_eq_zero_of_sum_mul_eq_zero hω.indep (fun l => r l - s l * t ^ (-d l))
     (fun l => sub_mem (hr l).mem_hom_iff_intertwines (mul_mem (hs l).mem_hom_iff_intertwines (zpow_mem_adjoin_simple t _))) (by
       show ∑ l, (r l - s l * t ^ (-d l)) * ω l = 0
       have : ∑ l, (r l - s l * t ^ (-d l)) * ω l = (∑ l, r l * ω l) - ∑ l, s l * (ω l * t ^ (-d l)) := by
         rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun l _ => by ring
-      rw [this, ← h1, ← hFirst, sub_self])
+      rw [this, ← h1, ← hsSpec, sub_self])
   have hr0 : ∀ l, r l = 0 := by
     intro l
     obtain ⟨p, hp⟩ := hr l
@@ -292,18 +292,18 @@ theorem exists_nonpositive_degree_index (ht : Transcendental k t) (hω : IsInteg
 
 theorem exists_normalized_integral_basis [CharZero k] (hC : EverywhereIntegralIsConstant) (hK : IsOneVarFunctionField k K) (ht : Transcendental k t)
     (hω : IsIntegralBasisPair k K t ω d) : ∃ (ω' : ι → K) (l₀ : ι), IsNormalizedIntegralBasis k K t ω' d l₀ := by
-  have hPos12 := ne_zero_of_transcendental ht
+  have htNeZero13 := ne_zero_of_transcendental ht
   obtain ⟨l₀, hl₀⟩ := exists_nonpositive_degree_index ht hω
   obtain ⟨hd₀, c, hc, hωc⟩ := zero_degree_constant_of_nonpos hC hK ht hω hl₀
   have hpos : ∀ l, l ≠ l₀ → 0 < d l := fun l hl => by
     by_contra h; exact hl (unique_nonpositive_degree_index hC hK ht hω (by omega) hl₀)
-  have hTermNonneg3 : ∀ l, 0 ≤ d l := fun l => by
+  have hdNonneg : ∀ l, 0 ≤ d l := fun l => by
     by_cases hl : l = l₀
     · rw [hl, hd₀]
     · exact (hpos l hl).le
   let b := Module.Basis.mk hω.indep hω.span.ge
   have := Module.Free.of_basis b
-  have hStepError : ∀ l, ∃ q : k[X], (Algebra.trace k⟮t⟯ K (ω l) : K) = aeval t q ∧ (q.natDegree : ℤ) ≤ d l := by
+  have hTracePoly : ∀ l, ∃ q : k[X], (Algebra.trace k⟮t⟯ K (ω l) : K) = aeval t q ∧ (q.natDegree : ℤ) ≤ d l := by
     intro l
     obtain ⟨q, hq⟩ : isPolynomialIn k t (Algebra.trace k⟮t⟯ K (ω l)) := by
       refine trace_of_scaled_basis_expansions (isPolynomialIn k t) (isPolynomialIn.zero25 t) (fun _ _ => isPolynomialIn.add) (fun _ h => h.mem_hom_iff_intertwines) b
@@ -311,13 +311,13 @@ theorem exists_normalized_integral_basis [CharZero k] (hC : EverywhereIntegralIs
       obtain ⟨r, hr, hx⟩ := (mem_finite_lattice_iff hω _).1 (mul_mem_finite_lattice (basis_mem_finite_lattice hω l) (basis_mem_finite_lattice hω i))
       exact ⟨r, hr, by simpa [b] using hx⟩
     refine ⟨q, hq, ?_⟩
-    by_cases hqPos2 : q = 0
-    · simp [hqPos2, hTermNonneg3 l]
-    refine degree_le_of_regular_at_infinity ht hqPos2 ?_
+    by_cases hqZero14 : q = 0
+    · simp [hqZero14, hdNonneg l]
+    refine degree_le_of_regular_at_infinity ht hqZero14 ?_
     have hT : ω l * t ^ (-d l) = (⟨t ^ (-d l), zpow_mem_adjoin_simple t _⟩ : k⟮t⟯) • ω l := by
       rw [smul_def, smul_eq_mul, mul_comm]
     have := trace_of_scaled_basis_expansions (isRegularAtInfinityIn k t) (isRegularAtInfinityIn.zero25 t) (fun _ _ => isRegularAtInfinityIn.add ht)
-      (fun _ h => h.mem_hom_iff_intertwines) b (e := fun j => t ^ (-d j)) (fun _ => zpow_ne_zero _ hPos12)
+      (fun _ h => h.mem_hom_iff_intertwines) b (e := fun j => t ^ (-d j)) (fun _ => zpow_ne_zero _ htNeZero13)
       (fun _ => zpow_mem_adjoin_simple t _) (x := ω l * t ^ (-d l)) fun i => by
         obtain ⟨r, hr, hx⟩ := (mem_infinity_lattice_iff hω _).1 (mul_mem_infinity_lattice (scaled_basis_mem_infinity_lattice hω l) (scaled_basis_mem_infinity_lattice hω i))
         exact ⟨r, hr, by simpa [b] using hx⟩
@@ -325,7 +325,7 @@ theorem exists_normalized_integral_basis [CharZero k] (hC : EverywhereIntegralIs
     have e : ((⟨t ^ (-d l), zpow_mem_adjoin_simple t _⟩ * Algebra.trace k⟮t⟯ K (ω l) : k⟮t⟯) : K) =
         t ^ (-d l) * aeval t q := by rw [← hq]; rfl
     rw [e, mul_comm] at this; exact this
-  choose q hq hqBound using hStepError
+  choose q hq hqBound using hTracePoly
   have : Nonempty ι := ⟨l₀⟩
   let u : ι → k[X] := fun l => if l = l₀ then C (c - 1) else C ((Fintype.card ι : k)⁻¹) * q l
   have hud : ∀ l, ((u l).natDegree : ℤ) ≤ d l := by
@@ -338,9 +338,9 @@ theorem exists_normalized_integral_basis [CharZero k] (hC : EverywhereIntegralIs
   have hOmegaL0 : ω' l₀ = 1 := by simp [ω', u, hωc]
   have hrel : ∀ l, ω l = ω' l + aeval t (u l) * ω' l₀ := by
     intro l; rw [hOmegaL0, mul_one]; simp [ω']
-  have hSumZero3 : ∀ l, ω' l = ω l + aeval t (C (-c⁻¹) * u l) * ω l₀ := by
+  have hOmegaPrime : ∀ l, ω' l = ω l + aeval t (C (-c⁻¹) * u l) * ω l₀ := by
     intro l; simp only [ω', hωc, map_mul, aeval_C, map_neg, map_inv₀]; field_simp; ring
-  have hSpan : ⊤ ≤ Submodule.span k⟮t⟯ (Set.range ω') := by
+  have hSpanTop : ⊤ ≤ Submodule.span k⟮t⟯ (Set.range ω') := by
     rw [← hω.span, Submodule.span_le]
     rintro _ ⟨l, rfl⟩
     rw [hrel l]
@@ -349,14 +349,14 @@ theorem exists_normalized_integral_basis [CharZero k] (hC : EverywhereIntegralIs
       rw [smul_def, smul_eq_mul]
     rw [this]; exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨l₀, rfl⟩)
   have hindep : LinearIndependent k⟮t⟯ ω' :=
-    linearIndependent_of_top_le_span_of_card_eq_finrank hSpan (Module.finrank_eq_card_basis b).symm
+    linearIndependent_of_top_le_span_of_card_eq_finrank hSpanTop (Module.finrank_eq_card_basis b).symm
   have hfin : ∀ x, x ∈ finiteIntegralRing k K t ↔ ∃ p : ι → k[X], x = ∑ l, aeval t (p l) * ω' l := by
     intro x
     rw [polynomial_combination_iff, mem_finite_lattice_iff hω]
     exact ⟨transfer (isPolynomialIn k t) (isPolynomialIn.zero25 t) (fun _ _ => isPolynomialIn.add) (fun _ _ => isPolynomialIn.mul) l₀
         (fun l => ⟨u l, rfl⟩) hrel,
       transfer (isPolynomialIn k t) (isPolynomialIn.zero25 t) (fun _ _ => isPolynomialIn.add) (fun _ _ => isPolynomialIn.mul) l₀
-        (fun l => ⟨_, rfl⟩) hSumZero3⟩
+        (fun l => ⟨_, rfl⟩) hOmegaPrime⟩
   have hinf : ∀ x, x ∈ infiniteIntegralRing k K t ↔ ∃ a b : ι → k[X], (∀ l, b l ≠ 0) ∧
       (∀ l, (a l).natDegree ≤ (b l).natDegree) ∧ x = ∑ l, aeval t (a l) / aeval t (b l) * (ω' l * t ^ (-d l)) := by
     intro x
@@ -369,8 +369,8 @@ theorem exists_normalized_integral_basis [CharZero k] (hC : EverywhereIntegralIs
         l₀ (w := fun l => aeval t (C (-c⁻¹) * u l) * t ^ (-d l))
         (fun l => regular_at_infinity_of_degree_le t ((Int.ofNat_le.mpr (natDegree_C_mul_le _ _)).trans (hud l)))
         fun l => ?_
-      rw [hSumZero3 l, hd₀, neg_zero, zpow_zero]; ring
-  refine ⟨ω', l₀, ⟨⟨hindep, top_le_iff.mp hSpan, hfin, hinf⟩, hOmegaL0, hd₀, hpos, fun l hl => ?_⟩⟩
+      rw [hOmegaPrime l, hd₀, neg_zero, zpow_zero]; ring
+  refine ⟨ω', l₀, ⟨⟨hindep, top_le_iff.mp hSpanTop, hfin, hinf⟩, hOmegaL0, hd₀, hpos, fun l hl => ?_⟩⟩
   have hn : ((Fintype.card ι : ℕ) : k⟮t⟯) ≠ 0 := by
     intro h
     have h' := congrArg (algebraMap k⟮t⟯ K) h
@@ -395,4 +395,4 @@ theorem normalize_two_lattice_basis : NormalizeTwoLatticeBasis := by
   obtain ⟨ω', l₀, h⟩ := exists_normalized_integral_basis hC hK ht hω
   exact ⟨ω', d, l₀, h⟩
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

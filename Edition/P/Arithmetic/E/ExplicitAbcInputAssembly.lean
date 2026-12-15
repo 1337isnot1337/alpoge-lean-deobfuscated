@@ -29,8 +29,8 @@ theorem explicit_abc_inputs : ExplicitAbcInputs where
   element := flat_multiplier_reduction
   arch := small_archimedean_combination
   place := place_reduction
-  auxiliaryNumerator2 := translate_reduction
-  params2 := auxiliary_reduction
+  setup9 := translate_reduction
+  auxReduction := auxiliary_reduction
   values := values_reduction
   identity := witt_remainder_identity
   wittEvaluationIdentities := evaluation_compatibility

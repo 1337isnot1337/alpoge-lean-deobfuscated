@@ -53,21 +53,21 @@ private lemma exists_nat_mul_mem_adjoin_int {k : Type} [Field k] [CharZero k] (�
 
 private lemma inv_nat_mem_adjoin_int_add_inv {k : Type} [Field k] [CharZero k] {α : k} (hα : IsIntegral ℤ α) {N : ℕ}
     (hN : 0 < N) : (N : k)⁻¹ ∈ Algebra.adjoin ℤ {α + (N : k)⁻¹} := by
-  have hNBound : (N : k) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+  have hNNeZero : (N : k) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
   obtain ⟨f, hfm, hf⟩ := hα
   have hθ : α + (N : k)⁻¹ ∈ Algebra.adjoin ℤ {α + (N : k)⁻¹} := Algebra.self_mem_adjoin_singleton ℤ _
-  have hWitness : (N : k) * α = (N : k) * (α + (N : k)⁻¹) - 1 := by
+  have hMulEq : (N : k) * α = (N : k) * (α + (N : k)⁻¹) - 1 := by
     field_simp
     ring
-  have hMem : (N : k) * α ∈ Algebra.adjoin ℤ {α + (N : k)⁻¹} := by
-    rw [hWitness]
+  have hMulMem : (N : k) * α ∈ Algebra.adjoin ℤ {α + (N : k)⁻¹} := by
+    rw [hMulEq]
     exact sub_mem (mul_mem (natCast_mem _ _) hθ) (one_mem _)
   have hrel : α ^ f.natDegree + ∑ i ∈ Finset.range f.natDegree, (f.coeff i : k) * α ^ i = 0 := by
     rw [Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ, hfm.coeff_natDegree] at hf
     simp only [eq_intCast, Int.cast_one, one_mul] at hf
     rw [add_comm]
     exact hf
-  have hvSpec : ((N : k) * α) ^ f.natDegree = (N : k) * -∑ i ∈ Finset.range f.natDegree,
+  have hPowEq : ((N : k) * α) ^ f.natDegree = (N : k) * -∑ i ∈ Finset.range f.natDegree,
       (f.coeff i : k) * (N : k) ^ (f.natDegree - 1 - i) * ((N : k) * α) ^ i := by
     have e : ∀ i ∈ Finset.range f.natDegree, (N : k) * ((f.coeff i : k) * (N : k) ^ (f.natDegree - 1 - i) *
         ((N : k) * α) ^ i) = (N : k) ^ f.natDegree * ((f.coeff i : k) * α ^ i) := by
@@ -80,13 +80,13 @@ private lemma inv_nat_mem_adjoin_int_add_inv {k : Type} [Field k] [CharZero k] {
     rw [mul_neg, Finset.mul_sum, Finset.sum_congr rfl e, ← Finset.mul_sum, mul_pow,
       eq_neg_of_add_eq_zero_left hrel]
     ring
-  have hwAux4 : -∑ i ∈ Finset.range f.natDegree, (f.coeff i : k) * (N : k) ^ (f.natDegree - 1 - i) *
+  have hSumMem2 : -∑ i ∈ Finset.range f.natDegree, (f.coeff i : k) * (N : k) ^ (f.natDegree - 1 - i) *
       ((N : k) * α) ^ i ∈ Algebra.adjoin ℤ {α + (N : k)⁻¹} :=
     neg_mem (sum_mem fun i _ => mul_mem (mul_mem (intCast_mem _ _) (pow_mem (natCast_mem _ _) _))
-      (pow_mem hMem _))
-  have hSAuxiliary : ∑ i ∈ Finset.range f.natDegree, ((N : k) * α) ^ i * (-1 : k) ^ (f.natDegree - 1 - i) ∈
+      (pow_mem hMulMem _))
+  have hSumMem : ∑ i ∈ Finset.range f.natDegree, ((N : k) * α) ^ i * (-1 : k) ^ (f.natDegree - 1 - i) ∈
       Algebra.adjoin ℤ {α + (N : k)⁻¹} :=
-    sum_mem fun i _ => mul_mem (pow_mem hMem _) (pow_mem (neg_mem (one_mem _)) _)
+    sum_mem fun i _ => mul_mem (pow_mem hMulMem _) (pow_mem (neg_mem (one_mem _)) _)
   have hg := geom_sum₂_mul ((N : k) * α) (-1 : k) f.natDegree
   have hsq : (-1 : k) ^ f.natDegree * (-1 : k) ^ f.natDegree = 1 := by
     rw [← mul_pow]
@@ -94,11 +94,11 @@ private lemma inv_nat_mem_adjoin_int_add_inv {k : Type} [Field k] [CharZero k] {
   have key : (N : k)⁻¹ = (-1 : k) ^ f.natDegree * ((-∑ i ∈ Finset.range f.natDegree, (f.coeff i : k) *
       (N : k) ^ (f.natDegree - 1 - i) * ((N : k) * α) ^ i) - (α + (N : k)⁻¹) *
       ∑ i ∈ Finset.range f.natDegree, ((N : k) * α) ^ i * (-1 : k) ^ (f.natDegree - 1 - i)) := by
-    rw [eq_comm, ← mul_eq_one_iff_eq_inv₀ hNBound]
-    linear_combination (-(-1 : k) ^ f.natDegree) * hvSpec + (-(-1 : k) ^ f.natDegree) * hg +
+    rw [eq_comm, ← mul_eq_one_iff_eq_inv₀ hNNeZero]
+    linear_combination (-(-1 : k) ^ f.natDegree) * hPowEq + (-(-1 : k) ^ f.natDegree) * hg +
       ((-1 : k) ^ f.natDegree * ∑ i ∈ Finset.range f.natDegree, ((N : k) * α) ^ i *
-        (-1 : k) ^ (f.natDegree - 1 - i)) * hWitness + hsq
-  have hmem := mul_mem (pow_mem (neg_mem (one_mem _)) f.natDegree) (sub_mem hwAux4 (mul_mem hθ hSAuxiliary))
+        (-1 : k) ^ (f.natDegree - 1 - i)) * hMulEq + hsq
+  have hmem := mul_mem (pow_mem (neg_mem (one_mem _)) f.natDegree) (sub_mem hSumMem2 (mul_mem hθ hSumMem))
   rwa [← key] at hmem
 
 private lemma adjoin_eq_top_of_generator_mem_adjoin2 {k : Type} [Field k] [CharZero k] {β γ : k}
@@ -110,45 +110,45 @@ private lemma adjoin_eq_top_of_generator_mem_adjoin2 {k : Type} [Field k] [CharZ
 private lemma exists_primitive_element_integral_adjoin (k : Type) [Field k] [NumberField k] (S : Finset k) :
     ∃ θ : k, IntermediateField.adjoin ℚ {θ} = ⊤ ∧ ∀ s ∈ S, s ∈ Algebra.adjoin ℤ {θ} := by
   classical
-  obtain ⟨thetaZero, hθ₀⟩ := Field.exists_primitive_element ℚ k
-  have halg : IsAlgebraic ℤ thetaZero := (IsFractionRing.isAlgebraic_iff ℤ ℚ k).mpr (IsAlgebraic.of_finite ℚ thetaZero)
-  obtain ⟨y, hy0, hyIntegral⟩ := halg.exists_integral_multiple
+  obtain ⟨primElem, hθ₀⟩ := Field.exists_primitive_element ℚ k
+  have halg : IsAlgebraic ℤ primElem := (IsFractionRing.isAlgebraic_iff ℤ ℚ k).mpr (IsAlgebraic.of_finite ℚ primElem)
+  obtain ⟨y, hy0, hyInt⟩ := halg.exists_integral_multiple
   have hy : (y : k) ≠ 0 := Int.cast_ne_zero.mpr hy0
-  have hAdjoinTop3 : IntermediateField.adjoin ℚ {y • thetaZero} = ⊤ := by
+  have hAdjoinTop : IntermediateField.adjoin ℚ {y • primElem} = ⊤ := by
     refine adjoin_eq_top_of_generator_mem_adjoin2 hθ₀ ?_
-    have e : thetaZero = algebraMap ℚ k ((y : ℚ)⁻¹) * (y • thetaZero) := by
+    have e : primElem = algebraMap ℚ k ((y : ℚ)⁻¹) * (y • primElem) := by
       rw [zsmul_eq_mul, map_inv₀, eq_ratCast, Rat.cast_intCast]
       field_simp
-    have hm' := mul_mem (IntermediateField.algebraMap_mem (IntermediateField.adjoin ℚ {y • thetaZero}) ((y : ℚ)⁻¹))
-      (IntermediateField.mem_adjoin_simple_self ℚ (y • thetaZero))
+    have hm' := mul_mem (IntermediateField.algebraMap_mem (IntermediateField.adjoin ℚ {y • primElem}) ((y : ℚ)⁻¹))
+      (IntermediateField.mem_adjoin_simple_self ℚ (y • primElem))
     rwa [← e] at hm'
-  have hmem : ∀ s : k, s ∈ Algebra.adjoin ℚ {y • thetaZero} := fun s => by
-    rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic (IsAlgebraic.of_finite ℚ (y • thetaZero)),
-      hAdjoinTop3]
+  have hmem : ∀ s : k, s ∈ Algebra.adjoin ℚ {y • primElem} := fun s => by
+    rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic (IsAlgebraic.of_finite ℚ (y • primElem)),
+      hAdjoinTop]
     trivial
-  choose m hm hms using fun s => exists_nat_mul_mem_adjoin_int (y • thetaZero) (hmem s)
+  choose m hm hms using fun s => exists_nat_mul_mem_adjoin_int (y • primElem) (hmem s)
   have hN : 0 < ∏ s ∈ S, m s := Finset.prod_pos fun s _ => hm s
-  have hinv := inv_nat_mem_adjoin_int_add_inv hyIntegral hN
-  have hα : y • thetaZero ∈ Algebra.adjoin ℤ {y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹} := by
-    have e : y • thetaZero = (y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹) - ((∏ s ∈ S, m s : ℕ) : k)⁻¹ := by ring
-    have hm' := sub_mem (Algebra.self_mem_adjoin_singleton ℤ (y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹)) hinv
+  have hinv := inv_nat_mem_adjoin_int_add_inv hyInt hN
+  have hα : y • primElem ∈ Algebra.adjoin ℤ {y • primElem + ((∏ s ∈ S, m s : ℕ) : k)⁻¹} := by
+    have e : y • primElem = (y • primElem + ((∏ s ∈ S, m s : ℕ) : k)⁻¹) - ((∏ s ∈ S, m s : ℕ) : k)⁻¹ := by ring
+    have hm' := sub_mem (Algebra.self_mem_adjoin_singleton ℤ (y • primElem + ((∏ s ∈ S, m s : ℕ) : k)⁻¹)) hinv
     rwa [← e] at hm'
-  refine ⟨y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹, adjoin_eq_top_of_generator_mem_adjoin2 hAdjoinTop3 ?_, fun s hs => ?_⟩
-  · have e : y • thetaZero = (y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹) -
+  refine ⟨y • primElem + ((∏ s ∈ S, m s : ℕ) : k)⁻¹, adjoin_eq_top_of_generator_mem_adjoin2 hAdjoinTop ?_, fun s hs => ?_⟩
+  · have e : y • primElem = (y • primElem + ((∏ s ∈ S, m s : ℕ) : k)⁻¹) -
         algebraMap ℚ k ((∏ s ∈ S, m s : ℕ) : ℚ)⁻¹ := by
       rw [map_inv₀, map_natCast]
       ring
-    have hm' := sub_mem (IntermediateField.mem_adjoin_simple_self ℚ (y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹))
+    have hm' := sub_mem (IntermediateField.mem_adjoin_simple_self ℚ (y • primElem + ((∏ s ∈ S, m s : ℕ) : k)⁻¹))
       (IntermediateField.algebraMap_mem
-        (IntermediateField.adjoin ℚ {y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹}) ((∏ s ∈ S, m s : ℕ) : ℚ)⁻¹)
+        (IntermediateField.adjoin ℚ {y • primElem + ((∏ s ∈ S, m s : ℕ) : k)⁻¹}) ((∏ s ∈ S, m s : ℕ) : ℚ)⁻¹)
     rwa [← e] at hm'
-  · have hNBound3 : ((∏ t ∈ S, m t : ℕ) : k) = ((∏ t ∈ S.erase s, m t : ℕ) : k) * (m s : k) := by
+  · have hProdEq : ((∏ t ∈ S, m t : ℕ) : k) = ((∏ t ∈ S.erase s, m t : ℕ) : k) * (m s : k) := by
       rw [← Nat.cast_mul, Finset.prod_erase_mul _ _ hs]
-    have hmCastNeZero2 : (m s : k) ≠ 0 := Nat.cast_ne_zero.mpr (hm s).ne'
+    have hmNeZero : (m s : k) ≠ 0 := Nat.cast_ne_zero.mpr (hm s).ne'
     have hP0 : ((∏ t ∈ S.erase s, m t : ℕ) : k) ≠ 0 :=
       Nat.cast_ne_zero.mpr (Finset.prod_pos fun t _ => hm t).ne'
     have e : s = ((∏ t ∈ S.erase s, m t : ℕ) : k) * ((∏ t ∈ S, m t : ℕ) : k)⁻¹ * ((m s : k) * s) := by
-      rw [hNBound3]
+      rw [hProdEq]
       field_simp
     rw [e]
     exact mul_mem (mul_mem (natCast_mem _ _) hinv)
@@ -210,16 +210,16 @@ theorem exists_uniform_size_bound {k : Type} [Field k] [NumberField k] {r : ℕ}
       (map_ne_zero_iff _ (uniqueAlgEquiv ℤ Unit).symm.injective).mpr hp0, ?_⟩
     rw [MvPolynomial.aeval_def, eval₂_const_uniqueAlgEquiv_symm, ← Polynomial.aeval_def, hp]
   let g := size μ + ∑ x, size (q x) + ∑ x, size (q' x) + Fintype.card ι + (r + 1) + ω.M + ω.g
-  have hQUpper8 : ∀ x, size (q x) ≤ g := fun x => by
+  have hSizeLe : ∀ x, size (q x) ≤ g := fun x => by
     have := Finset.single_le_sum (fun j _ => Nat.zero_le (size (q j))) (Finset.mem_univ x)
     omega
   have hSizeLe15 : ∀ x, size (q' x) ≤ g := fun x => by
     have := Finset.single_le_sum (fun j _ => Nat.zero_le (size (q' j))) (Finset.mem_univ x)
     omega
   refine ⟨g, θ, ⟨hθ, ⟨μ, hμ0, bounded_of_size_le (by omega), hμ⟩, by omega, by omega, by omega, by omega,
-      fun i => ⟨q (Sum.inl i), bounded_of_size_le (hQUpper8 _), hq _⟩,
-      fun a b l => ⟨q (Sum.inr (Sum.inr (a, b, l))), bounded_of_size_le (hQUpper8 _), hq _⟩⟩,
+      fun i => ⟨q (Sum.inl i), bounded_of_size_le (hSizeLe _), hq _⟩,
+      fun a b l => ⟨q (Sum.inr (Sum.inr (a, b, l))), bounded_of_size_le (hSizeLe _), hq _⟩⟩,
     fun j l => ⟨q' (j, l), bounded_of_size_le (hSizeLe15 _), hq' _⟩,
-    fun i => ⟨q (Sum.inr (Sum.inl i)), bounded_of_size_le (hQUpper8 _), hq _⟩⟩
+    fun i => ⟨q (Sum.inr (Sum.inl i)), bounded_of_size_le (hSizeLe _), hq _⟩⟩
 
 end AbelianSetting2.DivisionCosetBoundTransfer

@@ -102,9 +102,9 @@ private theorem specialize_univariate_ne_zero [CharZero K] {T : Fin n → K} (hT
       rw [aeval_map_algebraMap, aeval_map_algebraMap]
       exact hpq
     exact map_injective _ (RingHom.injective_int (algebraMap ℤ ℚ)) (hT hp)
-  have hNonzero : optionEquivLeft ℤ (Fin n) H ≠ 0 := by
+  have hHNe : optionEquivLeft ℤ (Fin n) H ≠ 0 := by
     rwa [ne_eq, EmbeddingLike.map_eq_zero_iff]
-  obtain ⟨k, hk⟩ := Polynomial.ext_iff.not.mp hNonzero |> not_forall.mp
+  obtain ⟨k, hk⟩ := Polynomial.ext_iff.not.mp hHNe |> not_forall.mp
   intro h0
   apply hk
   have h1 := congrArg (fun p => Polynomial.coeff p k) h0
@@ -132,26 +132,26 @@ private theorem bound_le_size_endpointCutWeight (g n : ℕ) (hn : n ≤ g) :
   have h3 : A ^ A ≤ 2 ^ (A * A) := by
     rw [pow_mul]
     exact Nat.pow_le_pow_left (Nat.lt_two_pow_self).le A
-  have hUpper3 : A + 1 ≤ 2 ^ A := Nat.lt_two_pow_self
+  have hASucc : A + 1 ≤ 2 ^ A := Nat.lt_two_pow_self
   have hg : g ≤ 2 ^ A := by have := (Nat.lt_two_pow_self (n := A)).le; omega
-  have pathRayCut : (2 ^ A + 1) ^ (A ^ (n + 1)) * g ≤ 2 ^ ((A + 1) * 2 ^ (A * A)) * 2 ^ A := by
+  have hPowLe : (2 ^ A + 1) ^ (A ^ (n + 1)) * g ≤ 2 ^ ((A + 1) * 2 ^ (A * A)) * 2 ^ A := by
     apply Nat.mul_le_mul _ hg
     calc (2 ^ A + 1) ^ (A ^ (n + 1)) ≤ (2 ^ (A + 1)) ^ (A ^ (n + 1)) := Nat.pow_le_pow_left h1 _
       _ = 2 ^ ((A + 1) * A ^ (n + 1)) := by rw [← pow_mul]
       _ ≤ 2 ^ ((A + 1) * 2 ^ (A * A)) :=
         Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_left _ (h2.trans h3))
-  have hEstimate21 : (A + 1) * 2 ^ (A * A) + A ≤ 2 ^ (A * A + A + 1) := by
+  have hExpLe : (A + 1) * 2 ^ (A * A) + A ≤ 2 ^ (A * A + A + 1) := by
     have e1 : (A + 1) * 2 ^ (A * A) ≤ 2 ^ (A * A + A) := by
       rw [pow_add, mul_comm]
-      exact Nat.mul_le_mul_left _ hUpper3
+      exact Nat.mul_le_mul_left _ hASucc
     have e2 : A ≤ 2 ^ (A * A + A) :=
       (Nat.lt_two_pow_self).le.trans (Nat.pow_le_pow_right (by norm_num) (by omega))
     rw [pow_succ]
     omega
   have step3 : A * A + A + 1 ≤ (1000 * A) ^ 2 := by nlinarith
-  calc (2 ^ A + 1) ^ (A ^ (n + 1)) * g ≤ 2 ^ ((A + 1) * 2 ^ (A * A)) * 2 ^ A := pathRayCut
+  calc (2 ^ A + 1) ^ (A ^ (n + 1)) * g ≤ 2 ^ ((A + 1) * 2 ^ (A * A)) * 2 ^ A := hPowLe
     _ = 2 ^ ((A + 1) * 2 ^ (A * A) + A) := by rw [pow_add]
-    _ ≤ 2 ^ 2 ^ (A * A + A + 1) := Nat.pow_le_pow_right (by norm_num) hEstimate21
+    _ ≤ 2 ^ 2 ^ (A * A + A + 1) := Nat.pow_le_pow_right (by norm_num) hExpLe
     _ ≤ 2 ^ 2 ^ (1000 * A) ^ 2 :=
       Nat.pow_le_pow_right (by norm_num) (Nat.pow_le_pow_right (by norm_num) step3)
 
@@ -161,12 +161,12 @@ theorem alg_of_size_finite_card_le2 : BoundedAlgebraicElementCount := by
   obtain ⟨hfin, hcard⟩ := bounded_polynomials_finite_card_le2 (n := n) g
   set S : Finset K := hfin.toFinset.biUnion fun H => (specializeUnivariate T H).roots.toFinset with hS
   have hsub : {f | AlgOfSize2 g T f} ⊆ (S : Set K) := by
-    rintro f ⟨H, hHNonneg, hErrorBound, hHeightAux17⟩
+    rintro f ⟨H, hHNonneg, hErrorBound, hHProp⟩
     rw [Finset.mem_coe, hS, Finset.mem_biUnion]
     refine ⟨H, hfin.mem_toFinset.mpr ⟨hHNonneg, hErrorBound⟩, ?_⟩
     rw [Multiset.mem_toFinset, Polynomial.mem_roots (specialize_univariate_ne_zero hT hHNonneg), Polynomial.IsRoot,
       ← aeval_eq_specialize_univariate_eval]
-    exact hHeightAux17
+    exact hHProp
   refine ⟨S.finite_toSet.subset hsub, (Set.ncard_le_ncard hsub S.finite_toSet).trans ?_⟩
   rw [Set.ncard_coe_finset]
   calc S.card ≤ ∑ H ∈ hfin.toFinset, (specializeUnivariate T H).roots.toFinset.card :=

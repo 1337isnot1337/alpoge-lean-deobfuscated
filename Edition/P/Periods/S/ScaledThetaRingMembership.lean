@@ -274,7 +274,7 @@ theorem GaloisThetaSystem.PolarizedIsogenyData.integralQuasiPeriodic_of_section 
     (hF : IsPeriodicThetaForm X.Ω X.lattice (r ^ 4 * q * d) F) (int : X.IntegralOnTorsion r R F) :
     IntegralQuasiPeriodicFunction W R r 0 (fun a c => d * symplecticPairing3 (N (Q a)) (N (Q c))) fun a =>
       F (((r ^ 2 : ℕ) : ℝ)⁻¹ • Q a) := by
-  obtain ⟨M, hM⟩ := e.independence.2.2.1
+  obtain ⟨M, hM⟩ := e.hRationalMaps.2.2.1
   have r₁ : (r : ℝ) ≠ 0 := Nat.cast_ne_zero.2 r₀
   refine ⟨pullback_thetaForm_holomorphic X.isPeriodMatrix hF.1 (M := (((r ^ 2 : ℕ) : ℝ)⁻¹ : ℝ) • M) (fun a =>
     ?_) fun a c => ?_,
@@ -307,7 +307,7 @@ theorem GaloisThetaSystem.PolarizedIsogenyData.product_isLatticeSection_and_inte
       scaledTwistedTheta W κ (r ^ 2) (N (r ^ 2 • a)) l * scaledTwistedTheta W κ (r ^ 2)
         (N (r ^ 2 • a)) l' ^ d) :
     IsPeriodicThetaForm X.Ω X.lattice (r ^ 4 * q * (d + 1)) F ∧ X.IntegralOnTorsion r R F := by
-  obtain ⟨M, hM⟩ := e.independence.1.1
+  obtain ⟨M, hM⟩ := e.hRationalMaps.1.1
   have k₀ := pow_ne_zero 2 r₀
   have form (a c) :
     symplecticPairing3 (r ^ 2 • N a) (N (r ^ 2 • c)) = (r ^ 4 * q : ℕ) * symplecticPairing3 a c := by
@@ -330,7 +330,7 @@ theorem GaloisThetaSystem.PolarizedIsogenyData.product_isLatticeSection_and_inte
         ring
     simpa only [Fintype.prod_unique, Pi.mul_apply, Pi.pow_apply, LinearMap.smul_apply,
       map_nsmul] using this
-  · obtain ⟨u, hu⟩ := e.polysMappingInto m hm
+  · obtain ⟨u, hu⟩ := e.hLatticeImage m hm
     have s : ((r ^ 4 * q * (d + 1) : ℕ) : ℝ) * (symplecticPairing3 (rationalToRealPair m) a : ℂ) =
         symplecticPairing3 (r ^ 2 • integerToRealPair u) (N (r ^ 2 • a)) + d * symplecticPairing3
           (r ^ 2 • integerToRealPair u) (N (r ^ 2 • a)) := by
@@ -346,7 +346,7 @@ theorem GaloisThetaSystem.PolarizedIsogenyData.product_isLatticeSection_and_inte
       scaledTwistedTheta_translate e.isPeriodMatrix k₀, scaledTwistedTheta_translate e.isPeriodMatrix k₀, mul_pow, mul_mul_mul_comm,
         ← pow_succ', sign,
       one_mul]
-  · obtain ⟨u, hu⟩ := e.polysMappingInto _ ha
+  · obtain ⟨u, hu⟩ := e.hLatticeImage _ ha
     have rat : isTorsionPair (N (r ^ 2 • rationalToRealPair a)) :=
       ⟨r ^ i, r ^ 2 • u, pow_ne_zero i r₀, by
       rw [latticePoint_nsmul2, ← hu, ← Nat.cast_smul_eq_nsmul ℚ _ a, rat_to_real_smul, Rat.cast_natCast,

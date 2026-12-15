@@ -58,8 +58,7 @@ end Values
 section Compatible
 variable [CharZero K] [CharZero K₀]
 
-private def DerivationCompatible (z : ArithmeticCore.V.RationalPoint2 K K₀) (D : Derivation ℚ K K) (D₀ :
-    Derivation ℚ K₀ K₀) (x : K) : Prop :=
+private def DerivationCompatible (z : ArithmeticCore.V.RationalPoint2 K K₀) (D : Derivation ℚ K K) (D₀ : Derivation ℚ K₀ K₀) (x : K) : Prop :=
   x ∈ z.A ∧ D x ∈ z.A ∧ z.val (D x) = D₀ (z.val x)
 
 variable {z : ArithmeticCore.V.RationalPoint2 K K₀} {D : Derivation ℚ K K} {D₀ : Derivation ℚ K₀ K₀} {x y : K}
@@ -111,7 +110,7 @@ private lemma derivation_compatible_aeval (W : ι → K) (hW : ∀ i, Derivation
 
 end Compatible
 
-section CurveEnergy
+section WeightComparison
 variable (W : ι → K) (w : ι → K₀) (h : Specialises2 W w)
 
 include h in
@@ -138,8 +137,7 @@ private def specialisationSubring : Subring K where
   add_mem' := by
     rintro _ _ ⟨p, q, hq, rfl⟩ ⟨p', q', hq', rfl⟩
     exact ⟨p * q' + q * p', q * q', by rw [map_mul]; exact mul_ne_zero hq hq',
-      by rw [div_add_div _ _ (aeval_ne_zero_of_specialisation_ne_zero W w h hq)
-          (aeval_ne_zero_of_specialisation_ne_zero W w h hq'), map_add, map_mul, map_mul,
+      by rw [div_add_div _ _ (aeval_ne_zero_of_specialisation_ne_zero W w h hq) (aeval_ne_zero_of_specialisation_ne_zero W w h hq'), map_add, map_mul, map_mul,
         map_mul]⟩
   zero_mem' := ⟨0, 1, by rw [map_one]; exact one_ne_zero, by rw [map_zero, zero_div]⟩
   neg_mem' := by
@@ -182,8 +180,7 @@ private def specialisationHom : specialisationSubring W w h →+* K₀ where
     have hm : aeval w (q * q') ≠ 0 := by rw [map_mul]; exact mul_ne_zero hq hq'
     show specialiseFraction W w (aeval W p / aeval W q + aeval W p' / aeval W q') =
       specialiseFraction W w (aeval W p / aeval W q) + specialiseFraction W w (aeval W p' / aeval W q')
-    rw [div_add_div _ _ (aeval_ne_zero_of_specialisation_ne_zero W w h hq) (aeval_ne_zero_of_specialisation_ne_zero W w h hq'),
-        ← map_mul (aeval W) p q',
+    rw [div_add_div _ _ (aeval_ne_zero_of_specialisation_ne_zero W w h hq) (aeval_ne_zero_of_specialisation_ne_zero W w h hq'), ← map_mul (aeval W) p q',
       ← map_mul (aeval W) q p', ← map_add (aeval W) (p * q') (q * p'), ← map_mul (aeval W) q q',
       specialise_fraction_apply W w h hm, specialise_fraction_apply W w h hq, specialise_fraction_apply W w h hq',
       div_add_div _ _ hq hq', map_add, map_mul, map_mul, map_mul]
@@ -199,7 +196,7 @@ private lemma specialisation_point_val_aeval (p : MvPolynomial ι ℤ) :
   rw [specialisation_point_val_of_mem W w h (aeval_mem_specialisation_subring W w h p)]
   simpa using specialise_fraction_apply W w h (p := p) (q := 1) (by rw [map_one]; exact one_ne_zero)
 
-end CurveEnergy
+end WeightComparison
 
 theorem exists_point_of_bounded {K K₀ ι : Type} [Field K] [CharZero K] [Field K₀] [CharZero K₀] [Fintype ι] (W : ι → K)
     (w : ι → K₀) (h : Specialises2 W w) :
@@ -211,14 +208,14 @@ theorem exists_point_of_bounded {K K₀ ι : Type} [Field K] [CharZero K] [Field
   refine ⟨specialisationPoint W w h, fun p q hq => ⟨⟨p, q, hq, rfl⟩, ?_⟩, fun D D₀ hD a ha => ?_⟩
   · rw [specialisation_point_val_of_mem W w h ⟨p, q, hq, rfl⟩]
     exact specialise_fraction_apply W w h hq
-  · have hIndepW : ∀ i, W i ∈ (specialisationPoint W w h).A ∧ (specialisationPoint W w h).val (W i) = w i := by
+  · have hSpecializes : ∀ i, W i ∈ (specialisationPoint W w h).A ∧ (specialisationPoint W w h).val (W i) = w i := by
       intro i
       have h1 := aeval_mem_specialisation_subring W w h (X i)
       have h2 := specialisation_point_val_aeval W w h (X i)
       simp only [aeval_X] at h1 h2
       exact ⟨h1, h2⟩
     have hW : ∀ i, DerivationCompatible (specialisationPoint W w h) D D₀ (W i) := fun i =>
-      ⟨(hIndepW i).1, (hD i).1, by rw [(hD i).2, (hIndepW i).2]⟩
+      ⟨(hSpecializes i).1, (hD i).1, by rw [(hD i).2, (hSpecializes i).2]⟩
     obtain ⟨p, q, hq, rfl⟩ := ha
     have hi : (aeval W q)⁻¹ ∈ (specialisationPoint W w h).A := ⟨1, q, hq, by rw [map_one, one_div]⟩
     have hWitness : (specialisationPoint W w h).val (aeval W q) ≠ 0 := by

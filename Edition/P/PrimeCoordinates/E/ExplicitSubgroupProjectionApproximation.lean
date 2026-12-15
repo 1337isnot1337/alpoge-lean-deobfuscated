@@ -13,7 +13,7 @@ open Filter Topology MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.Lift
-variable [ArithmeticCore.Scales.logT]
+variable [ArithmeticCore.Scale3.logT]
 open MetricCone CompleteCATZeroSpace
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {C₀ : ℕ}
 private theorem scaled_sampling_error_le {l R N : ℝ} {c : ℕ} (hl : 3 ≤ l) (h0 : 0 ≤ R) (hR : R ≤ l ^ c)
@@ -25,21 +25,20 @@ private theorem scaled_sampling_error_le {l R N : ℝ} {c : ℕ} (hl : 3 ≤ l) 
       simp only [inv_pow]
       field_simp
       ring
-theorem _root_.ArithmeticCore.Scales.exists_rat_subgroupProj_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 30 * c + 19 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 30 * c + 17 ∧
-        (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (S : Subgroup RenamingGroup) [Finite S]
+theorem _root_.ArithmeticCore.Scale3.exists_rat_subgroupProj_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
+    [ArithmeticCore.Scale3.Control (C : ℝ)] (hBeLe2 : 30 * c + 19 ≤ ArithmeticCore.Scale3.logT.be) : ∃ C' : ℕ, C' = 30 * c + 17 ∧
+        (∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ (S : Subgroup RenamingGroup) [Finite S]
     (v : A.M.F) (R B : ℝ), IsRat d v R B → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
     ∃ w, IsRat d w (R + 1) (B + s.lam ^ C') ∧ dist w (subgroupProj S v) ≤ 2 * s.invLambdaPow c ∧
-      ForMostGoodPrimes (2 * s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J =>
-          dist (A.restrictValue p.1 w) (subgroupProj S (A.restrictValue p.1 v)) ≤
+      ForMostGoodPrimes (2 * s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => dist (A.restrictValue p.1 w) (subgroupProj S (A.restrictValue p.1 v)) ≤
           2 * s.invLambdaPow c) := by
-  obtain ⟨C', hConstPos, hC'⟩ := ArithmeticCore.Scales.exists_rat_approx_boxAverage hA h₀ (5 * c + 2)
-      (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hScaleConstant, hC'⟩ := ArithmeticCore.Scale3.exists_rat_approx_boxAverage hA h₀ (5 * c + 2)
+      (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
   filter_upwards [hC',
-    ArithmeticCore.Scales.eventually_le_lambda 3 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.Scales.eventually_invPowers_pos_antitone] with s mean hl ⟨_, _, pos, anti⟩ S _ v R B hWitness hR hB
-  clear hOffNe hConstPos
+    ArithmeticCore.Scale3.eventually_le_lambda 3 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)),
+    ArithmeticCore.Scale3.eventually_invPowers_pos_antitone] with s mean hl ⟨_, _, pos, anti⟩ S _ v R B hWitness hR hB
+  clear hBeLe2 hScaleConstant
   have := Fintype.ofFinite S
   have h1 : 1 ≤ s.lam := by linarith
   set N := ⌈s.lam ^ (5 * c + 1)⌉₊
@@ -62,9 +61,9 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_subgroupProj_approx (hA : Degree
   have rat : ∀ i < N, IsRat d (orbitSample θ v i) R B := fun i hi => by
     rw [orbitSample, dite_eq_left hi]
     exact hWitness.g hA _
-  obtain ⟨w, hw, controlled_approx_of_same_point, hMeanBound2⟩ := mean _ N R B hN rat up
+  obtain ⟨w, hw, hMeanAux, hMeanSpec⟩ := mean _ N R B hN rat up
       (hR.trans (pow_le_pow_right₀ h1 (by omega))) hB
-  refine ⟨w, hw, ?_, (hMeanBound2.conj2 hThetaCondition).mono (by linarith) fun p ⟨h₁, h₂⟩ => ?_⟩
+  refine ⟨w, hw, ?_, (hMeanSpec.conj2 hThetaCondition).mono (by linarith) fun p ⟨h₁, h₂⟩ => ?_⟩
   · have : dist (boxAverage (orbitSample θ v) N) (subgroupProj S v) ≤ s.invLambdaPow c :=
       (sq_le_sq₀ dist_nonneg (pos c).le).1
           (hθ.trans ((le_div_self (by positivity) (pos c) hInvLambdaPowLeOne).trans small))

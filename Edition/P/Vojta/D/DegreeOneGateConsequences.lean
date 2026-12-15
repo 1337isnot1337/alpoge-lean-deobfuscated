@@ -13,7 +13,7 @@ public import P.Vojta.F.FirstIntegralsPackageAssembly
 
 namespace ArithmeticCore.V
 
-theorem TransferCertificate.mono {𝒟 otherDatum : Set ℕ} (h : TransferCertificate 𝒟) (sub : otherDatum ⊆ 𝒟) : TransferCertificate otherDatum := fun X hs B _ ξ h₀ h₁ =>
+theorem TransferCertificate.mono {𝒟 smaller : Set ℕ} (h : TransferCertificate 𝒟) (sub : smaller ⊆ 𝒟) : TransferCertificate smaller := fun X hs B _ ξ h₀ h₁ =>
   let ⟨S, G, hS, hG, hT, H⟩ := h X hs B ξ h₀ h₁
   ⟨S, G, hS, hG, hT, fun δ hδ C => let ⟨e, he⟩ := H δ hδ C; ⟨e, fun d hd => he d (sub hd)⟩⟩
 

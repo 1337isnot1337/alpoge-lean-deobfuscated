@@ -21,20 +21,20 @@ private theorem weierstrassPoint_periodic (hF : WeierstrassPFiberDescription) {W
 theorem torsion_points_finite (hF : WeierstrassPFiberDescription) {W : WeierstrassCurve ℂ} {L : PeriodPair}
     (hL : IsCompatiblePeriodPair W L) {n : ℕ} (hn : 0 < n) :
     {P : W.toAffine.Point | n • P = 0}.Finite := by
-  refine (Set.finite_range fun exists_fourth_roots : Fin n × Fin n =>
-    weierstrassPoint W L (((exists_fourth_roots.1 : ℕ) : ℂ) * L.ω₁ / n + ((exists_fourth_roots.2 : ℕ) : ℂ) * L.ω₂ / n)).subset ?_
+  refine (Set.finite_range fun indexPair : Fin n × Fin n =>
+    weierstrassPoint W L (((indexPair.1 : ℕ) : ℂ) * L.ω₁ / n + ((indexPair.2 : ℕ) : ℂ) * L.ω₂ / n)).subset ?_
   intro P hP
   obtain ⟨z, rfl⟩ := weierstrassPoint_surjective hF hL P
   have hnz : (n : ℂ) * z ∈ L.lattice := by
     rw [← weierstrassPoint_eq_zero_iff hF hL, ← nsmul_eq_mul]
-    have hMapEq12 := map_nsmul (weierstrassUniformizationHom hF hL) n z
-    exact hMapEq12.trans hP
+    have hNsmul := map_nsmul (weierstrassUniformizationHom hF hL) n z
+    exact hNsmul.trans hP
   obtain ⟨a, b, hab⟩ := PeriodPair.mem_lattice.mp hnz
   have hn' : (n : ℤ) ≠ 0 := by exact_mod_cast hn.ne'
-  have hNormSqC : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
+  have hnNeZero : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
   have ha0 := Int.emod_nonneg a hn'
-  have hNonneg6 := Int.emod_nonneg b hn'
-  have hA7 := Int.emod_lt_of_pos a (by exact_mod_cast hn : (0 : ℤ) < n)
+  have hbNonneg := Int.emod_nonneg b hn'
+  have haLtN := Int.emod_lt_of_pos a (by exact_mod_cast hn : (0 : ℤ) < n)
   have hb1 := Int.emod_lt_of_pos b (by exact_mod_cast hn : (0 : ℤ) < n)
   refine ⟨(⟨(a % n).toNat, by omega⟩, ⟨(b % n).toNat, by omega⟩), ?_⟩
   apply weierstrassPoint_periodic hF hL
@@ -51,7 +51,7 @@ theorem torsion_points_finite (hF : WeierstrassPFiberDescription) {W : Weierstra
   have hca : (((a % n).toNat : ℕ) : ℂ) = ((a % n : ℤ) : ℂ) := by
     rw [← Int.cast_natCast, Int.toNat_of_nonneg ha0]
   have hcb : (((b % n).toNat : ℕ) : ℂ) = ((b % n : ℤ) : ℂ) := by
-    rw [← Int.cast_natCast, Int.toNat_of_nonneg hNonneg6]
+    rw [← Int.cast_natCast, Int.toNat_of_nonneg hbNonneg]
   simp only [hca, hcb]
   push_cast
   rw [ha, hb] at hab

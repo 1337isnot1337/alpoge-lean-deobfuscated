@@ -37,7 +37,7 @@ theorem Regular2.isSection2 (h : Regular2 X m f) : X.CoordinateDomination (fun _
     · simp only [w, ite_eq_right hl]
       exact O.valuation.map_one_add_of_lt (lt_of_le_of_ne ((O.valuation_le_one_iff _).2 (hu l)) hl)
   have ne : ∏ l, w l ≠ 0 := Finset.prod_ne_zero_iff.2 fun l _ h₀ => by simpa [h₀] using unit l
-  have volume3 : X.determinantValue w = (∏ l, w l)⁻¹ * jacobianDet8 X u := by
+  have hInvProdFormula : X.determinantValue w = (∏ l, w l)⁻¹ * jacobianDet8 X u := by
     rw [← Finset.prod_inv_distrib, jacobianDet8, ← Matrix.det_mul_column, ImportedHeightTransferSite.determinantValue]
     congr 1
     ext i j
@@ -46,9 +46,9 @@ theorem Regular2.isSection2 (h : Regular2 X m f) : X.CoordinateDomination (fun _
       split_ifs <;> simp
     simp only [Matrix.of_apply, this]
     ring
-  refine ⟨w, volume3 ▸ mul_ne_zero (inv_ne_zero ne) hj, ?_, fun _ => unit⟩
+  refine ⟨w, hInvProdFormula ▸ mul_ne_zero (inv_ne_zero ne) hj, ?_, fun _ => unit⟩
   have : f / (X.x b ^ 0 * X.determinantValue w ^ m) = f / jacobianDet8 X u ^ m * (∏ l, w l) ^ m := by
-    rw [volume3, mul_pow, inv_pow]
+    rw [hInvProdFormula, mul_pow, inv_pow]
     field_simp
   rw [this]
   exact mul_mem hf (pow_mem (prod_mem fun l _ => (O.valuation_le_one_iff _).1 (unit l).le) m)
@@ -121,7 +121,7 @@ theorem regular_pair_of_algebraic {s φ x : X.K} {δ : ℕ} {p : X.K[X]} (hs : s
     fun O hO => (key O hO).imp fun _ a => ⟨a.1, a.2.1, a.2.2.2⟩⟩
 
 theorem regular_pow_of_det_covariant (Ω : (Fin X.n → Derivation ℚ X.K X.K) → X.K)
-    (hOmegaPos : ∀ (A : Matrix (Fin X.n) (Fin X.n) X.K) D, Ω (fun i => ∑ j, A i j • D j) = A.det * Ω D)
+    (hDetMul3 : ∀ (A : Matrix (Fin X.n) (Fin X.n) X.K) D, Ω (fun i => ∑ j, A i j • D j) = A.det * Ω D)
     (h : ∀ O : ValuationSubring X.K, IsDivisorial2 ℚ X.n O → ∃ (z : Fin X.n → X.K)
       (D : Fin X.n → Derivation ℚ X.K X.K), (∀ i, z i ∈ O) ∧ (∀ i j, D i (z j) = if i = j then 1 else 0) ∧
         Ω D ^ m * f ∈ O) : Regular2 X m (Ω X.D ^ m * f) := by
@@ -136,7 +136,7 @@ theorem regular_pow_of_det_covariant (Ω : (Fin X.n → Derivation ℚ X.K X.K) 
     rw [Matrix.one_apply, ← dual]
     simp [Matrix.mul_apply]
   refine ⟨z, hz, right_ne_zero_of_mul_eq_one one, ?_⟩
-  rw [hOmegaPos, eq_inv_of_mul_eq_one_left one] at mem
+  rw [hDetMul3, eq_inv_of_mul_eq_one_left one] at mem
   convert mem using 1
   rw [mul_pow, inv_pow]
   ring

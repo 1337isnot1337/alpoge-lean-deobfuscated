@@ -13,7 +13,7 @@ namespace ArithmeticResults
 theorem invariant_bound_implies_discriminant_bound : InvariantBoundImpliesDiscriminantBound := by
   intro h δ hδ
   obtain ⟨C, hC⟩ := h δ hδ
-  refine ⟨C, fun W hΔ hMin2 => le_trans ?_ (hC W hΔ hMin2)⟩
+  refine ⟨C, fun W hΔ hW => le_trans ?_ (hC W hΔ hW)⟩
   have hle : |W.Δ| ≤ max (max (|W.c₄| ^ 3) (W.c₆ ^ 2)) |W.Δ| := le_max_right _ _
   exact_mod_cast hle
 

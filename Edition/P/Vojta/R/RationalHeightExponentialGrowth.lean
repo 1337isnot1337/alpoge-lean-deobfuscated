@@ -104,13 +104,13 @@ theorem ShiftChainCondition.add {a b : ℕ → ℝ} (ha : ShiftChainCondition �
   obtain ⟨C, hC⟩ := ha
   obtain ⟨C', hC'⟩ := hb
   refine ⟨max C C' + 1, ((hC.and hC').and eventually_one_le_scale3).mono fun i hi => ?_⟩
-  obtain ⟨⟨h1, h2⟩, hIndexJ⟩ := hi
+  obtain ⟨⟨h1, h2⟩, hIRest⟩ := hi
   have e1 : Real.exp (C * 𝒮.J i) ≤ Real.exp (max C C' * 𝒮.J i) :=
     Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_max_left _ _) (by linarith))
   have e2 : Real.exp (C' * 𝒮.J i) ≤ Real.exp (max C C' * 𝒮.J i) :=
     Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith))
-  have e3 : (2 : ℝ) ≤ Real.exp (𝒮.J i) := by linarith [Real.add_one_le_exp (𝒮.J i)]
-  have hEstimate12 := Real.exp_pos (max C C' * 𝒮.J i)
+  have hTwoLeExp : (2 : ℝ) ≤ Real.exp (𝒮.J i) := by linarith [Real.add_one_le_exp (𝒮.J i)]
+  have hExpPos := Real.exp_pos (max C C' * 𝒮.J i)
   rw [add_mul, one_mul, Real.exp_add]
   calc |a i + b i| ≤ |a i| + |b i| := abs_add_le _ _
     _ ≤ 2 * Real.exp (max C C' * 𝒮.J i) := by linarith

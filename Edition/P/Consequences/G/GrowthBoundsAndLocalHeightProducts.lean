@@ -49,14 +49,14 @@ theorem expansion_count_le_twenty_iterates (hG : Good G) {g r n P : ℕ} (hr : r
   have one : 1 ≤ G^[3] g := small hG (Or.inr (by norm_num))
   have a2 : r + 2 ≤ G^[4] g := (arith_le_iterate_succ hG a1 one).1
   have a3 : 2 ^ (r + 1) ≤ G^[4] g := (arith_le_iterate_succ hG a1 one).2.2.2
-  have hMulLeftLe : n ≤ G^[4] g := lift hG (small hG (Or.inl hn)) (by norm_num)
-  have hMulRightLe : P + 1 ≤ G^[4] g := (arith_le_iterate_succ hG hP one).1
-  have b1 : (r + 2) ^ n ≤ G^[5] g := (arith_le_iterate_succ hG a2 hMulLeftLe).2.2.1
-  have b2 : (r + 1) * 2 ^ (r + 1) ≤ G^[5] g := (arith_le_iterate_succ hG (lift hG a1 (by norm_num)) a3).2.1
-  have first_index_card_le_two_pow_T : (r + 1) * 2 ^ (r + 1) * (r + 2) ^ n ≤ G^[6] g := (arith_le_iterate_succ hG b2 b1).2.1
-  have first_construction_cost_le_size : (r + 1) * 2 ^ (r + 1) * (r + 2) ^ n * (P + 1) ≤ G^[7] g :=
-    (arith_le_iterate_succ hG first_index_card_le_two_pow_T (lift hG hMulRightLe (by norm_num))).2.1
-  exact lift hG first_construction_cost_le_size (by norm_num)
+  have hnLe : n ≤ G^[4] g := lift hG (small hG (Or.inl hn)) (by norm_num)
+  have hPLe : P + 1 ≤ G^[4] g := (arith_le_iterate_succ hG hP one).1
+  have hPowLe : (r + 2) ^ n ≤ G^[5] g := (arith_le_iterate_succ hG a2 hnLe).2.2.1
+  have hFactorLe : (r + 1) * 2 ^ (r + 1) ≤ G^[5] g := (arith_le_iterate_succ hG (lift hG a1 (by norm_num)) a3).2.1
+  have hProdLe : (r + 1) * 2 ^ (r + 1) * (r + 2) ^ n ≤ G^[6] g := (arith_le_iterate_succ hG hFactorLe hPowLe).2.1
+  have hTotalLe : (r + 1) * 2 ^ (r + 1) * (r + 2) ^ n * (P + 1) ≤ G^[7] g :=
+    (arith_le_iterate_succ hG hProdLe (lift hG hPLe (by norm_num))).2.1
+  exact lift hG hTotalLe (by norm_num)
 
 theorem four_mul_mul_le_iterate_five (hG : Good G) {g n : ℕ} (hn : n ≤ g) : 4 * (n * g) ≤ G^[5] g := by
   have a : n * g ≤ G^[4] g := (arith_le_iterate_succ hG (small hG (Or.inl hn)) (small hG (Or.inl le_rfl))).2.1
@@ -71,11 +71,9 @@ theorem double_degree_bound_le_eight_iterates (hG : Good G) {g n d : ℕ} (hn : 
   have two : 2 ≤ G^[3] (g + d) := small hG (Or.inr (by norm_num))
   have c1 : g + 1 ≤ G^[4] (g + d) := (arith_le_iterate_succ hG hg one).1
   have c2 : g + 1 + g ≤ G^[5] (g + d) := (arith_le_iterate_succ hG c1 (lift hG hg (by norm_num))).1
-  have finiteness_branch_of_auxiliary_results : n * (g + 1 + g) ≤ G^[6] (g + d) :=
-      (arith_le_iterate_succ hG (lift hG hn' (by norm_num)) c2).2.1
-  have slotLabels : d * (n * (g + 1 + g)) ≤ G^[7] (g + d) := (arith_le_iterate_succ hG (lift hG hd
-      (by norm_num)) finiteness_branch_of_auxiliary_results).2.1
-  exact (arith_le_iterate_succ hG (lift hG two (by norm_num)) slotLabels).2.1
+  have hngLe : n * (g + 1 + g) ≤ G^[6] (g + d) := (arith_le_iterate_succ hG (lift hG hn' (by norm_num)) c2).2.1
+  have hdngLe : d * (n * (g + 1 + g)) ≤ G^[7] (g + d) := (arith_le_iterate_succ hG (lift hG hd (by norm_num)) hngLe).2.1
+  exact (arith_le_iterate_succ hG (lift hG two (by norm_num)) hdngLe).2.1
 
 theorem log_local_product_eq_sum_pos_log {F γ : Type} [Field F] [Fintype γ] (w : AbsoluteValue F ℝ) (c : γ → F) :
     Real.log (localCoefficientProduct w c) = ∑ j, Real.posLog (w (c j)) := by
@@ -94,9 +92,9 @@ theorem sum_log_local_product_eq_sum_heights {F γ : Type} [Field F] [NumberFiel
     · refine Set.finite_empty.subset fun w hw => hw ?_
       simp [hc]
     · refine (FinitePlace.hasFiniteMulSupport hc).subset fun w hw h1 => hw ?_
-      have hFirst : w (c j) = 1 := h1
-      simp [FinitePlace.coe_apply] at hFirst ⊢
-      simp [hFirst]
+      have hValOne : w (c j) = 1 := h1
+      simp [FinitePlace.coe_apply] at hValOne ⊢
+      simp [hValOne]
   rw [finsum_sum_comm _ _ hfin, Finset.sum_comm, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [NumberField.logHeight₁_eq]

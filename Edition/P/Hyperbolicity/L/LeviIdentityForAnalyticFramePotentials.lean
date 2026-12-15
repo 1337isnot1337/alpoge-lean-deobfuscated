@@ -69,29 +69,29 @@ theorem cont_diff_at_and_levi_form_of_analytic_frame (hL : leviFormCalculus) (hG
   have hF0 := hF.self_of_nhds
   have hXNe : X z ≠ 0 := hF0.1.1
   have hXR : ContDiffAt ℝ 2 X z := (hX.contDiffAt (n := 2)).restrict_scalars ℝ
-  have hBReal : ContDiffAt ℝ 2 B z := (hB.contDiffAt (n := 2)).restrict_scalars ℝ
-  have hEstimate2 : 0 < blockMinGram (B z) := ((hGram14 N (n + 1)).1 (B z)).2.1.2 hF0.2.2
-  have h1 : ContDiffAt ℝ 2 (fun t => Real.log (blockMinGram (B t))) z := (cont_diff_at_block_min_gram hBReal).log hEstimate2.ne'
-  have hlog : ContDiffAt ℝ 2 (fun w => Real.log (normSq2 w)) (X z) := cont_diff_at_log_sum_norm_sq_of_ne_zero hXNe
-  have h2 : ContDiffAt ℝ 2 (fun t => Real.log (normSq2 (X t))) z := hlog.comp z hXR
+  have hBSmooth : ContDiffAt ℝ 2 B z := (hB.contDiffAt (n := 2)).restrict_scalars ℝ
+  have hBPos : 0 < blockMinGram (B z) := ((hGram14 N (n + 1)).1 (B z)).2.1.2 hF0.2.2
+  have h1 : ContDiffAt ℝ 2 (fun t => Real.log (blockMinGram (B t))) z := (cont_diff_at_block_min_gram hBSmooth).log hBPos.ne'
+  have hLogSmooth : ContDiffAt ℝ 2 (fun w => Real.log (normSq2 w)) (X z) := cont_diff_at_log_sum_norm_sq_of_ne_zero hXNe
+  have h2 : ContDiffAt ℝ 2 (fun t => Real.log (normSq2 (X t))) z := hLogSmooth.comp z hXR
   have hφ2 : ContDiffAt ℝ 2 φ (X z) :=
     (hφ.1.contDiffAt (isOpen_compl_singleton.mem_nhds hXNe)).of_le (by simp)
   have h3 : ContDiffAt ℝ 2 (fun t => φ (X t)) z := hφ2.comp z hXR
-  have hWeightDiff : (fun t => weightedLogGramPotential δ φ (X t) (B t)) = fun t =>
+  have hFunEq : (fun t => weightedLogGramPotential δ φ (X t) (B t)) = fun t =>
       (1 + δ) * Real.log (blockMinGram (B t)) - ((n : ℝ) + 1 - δ) * Real.log (normSq2 (X t)) + φ (X t) := rfl
   refine ⟨?_, ?_⟩
-  · rw [hWeightDiff]
+  · rw [hFunEq]
     exact ((contDiffAt_const.mul h1).sub (contDiffAt_const.mul h2)).add h3
-  · rw [hWeightDiff, levi_form_const_mul_sub_const_mul_add h1 h2 h3]
+  · rw [hFunEq, levi_form_const_mul_sub_const_mul_add h1 h2 h3]
     have e1 := C.isGaussUnit.2.2 X B z hX hB hF
     have e2 : leviForm2 (fun t => Real.log (normSq2 (X t))) z 1 = projectiveMetricSq (X z) (deriv X z) := by
       rw [show (fun t => Real.log (normSq2 (X t))) = (fun w => Real.log (normSq2 w)) ∘ X from rfl,
-        hL.2.1 ℂ (ComplexVec N) _ X z 1 hlog hX]
+        hL.2.1 ℂ (ComplexVec N) _ X z 1 hLogSmooth hX]
       exact (((hGram14 N 0).2 (X z) hXNe).2 _).1
-    have e3 : leviForm2 (fun t => φ (X t)) z 1 = leviForm2 φ (X z) (deriv X z) := by
+    have hLeviComp : leviForm2 (fun t => φ (X t)) z 1 = leviForm2 φ (X z) (deriv X z) := by
       rw [show (fun t => φ (X t)) = φ ∘ X from rfl, hL.2.1 ℂ (ComplexVec N) _ X z 1 hφ2 hX]
       rfl
-    rw [e1, e2, e3]
+    rw [e1, e2, hLeviComp]
     rfl
 
 end ArithmeticCore.Hyperbolic2.AnalyticFrameLeviIdentity

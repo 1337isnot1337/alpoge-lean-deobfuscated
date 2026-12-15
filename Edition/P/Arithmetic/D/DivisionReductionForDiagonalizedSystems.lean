@@ -46,8 +46,8 @@ theorem degree_finSuccEquiv_lt {f : MvPolynomial (Fin (n + 1)) k} {N : ℕ} (h :
 
 theorem degree_finSuccEquiv_eq_totalDegree {Δ : MvPolynomial (Fin (n + 1)) k}
     (hΔ : Δ.coeff (Finsupp.single 0 Δ.totalDegree) ≠ 0) : (finSuccEquiv k n Δ).degree = Δ.totalDegree := by
-  have hDiscNeZero : Δ ≠ 0 := fun h => hΔ (by simp [h])
-  rw [degree_finSuccEquiv hDiscNeZero]
+  have hDeltaNe : Δ ≠ 0 := fun h => hΔ (by simp [h])
+  rw [degree_finSuccEquiv hDeltaNe]
   congr 1
   refine le_antisymm (degreeOf_le_totalDegree Δ 0) ?_
   have := monomial_le_degreeOf 0 (mem_support_iff.mpr hΔ)
@@ -82,8 +82,8 @@ theorem mul_vec_kernel_relation_eq_zero (hdiag : ∀ i j : T, c i j = if i = j t
     simp [kernelRelation, hij]
     ring
   · intro b hb hbj
-    have hBetaT2 : b ∉ T := (Finset.mem_filter.mp hb).2
-    simp [kernelRelation, hbj, hBetaT2]
+    have hBNotT : b ∉ T := (Finset.mem_filter.mp hb).2
+    simp [kernelRelation, hbj, hBNotT]
   · intro h
     simp [hj] at h
 
@@ -105,19 +105,19 @@ theorem exists_reduced_solution_mod_bounded_kernel (baseInput13 : BoundedFirstVa
       x - y ∈ Submodule.span (MvPolynomial (Fin (n + 1)) k)
         {v | c *ᵥ v = 0 ∧ ∀ i, (v i).totalDegree ≤ E} := by
   classical
-  have hUnitRelation : ∀ j, ∃ q r', x j = Δ * q + r' ∧ q.totalDegree ≤ (x j).totalDegree ∧
+  have hDivision : ∀ j, ∃ q r', x j = Δ * q + r' ∧ q.totalDegree ≤ (x j).totalDegree ∧
       r'.totalDegree ≤ (x j).totalDegree ∧ (r' = 0 ∨ r'.degreeOf 0 < Δ.totalDegree) :=
     fun j => baseInput13 k n Δ (x j) hΔ
-  choose q r' hqr _ _ hr' using hUnitRelation
+  choose q r' hqr _ _ hr' using hDivision
   set w : ι → MvPolynomial (Fin (n + 1)) k := ∑ j, (if j ∈ T then 0 else q j) • kernelRelation c Δ j with hw
-  have hWeightLeFour : c *ᵥ w = 0 := by
+  have hCw : c *ᵥ w = 0 := by
     rw [hw, Matrix.mulVec_sum]
     refine Finset.sum_eq_zero fun j _ => ?_
     by_cases hj : j ∈ T
     · simp [hj]
     · rw [Matrix.mulVec_smul, mul_vec_kernel_relation_eq_zero hdiag hj, smul_zero]
-  have hCoeff3 : c *ᵥ (x - w) = r := by rw [Matrix.mulVec_sub, hx, hWeightLeFour, sub_zero]
-  have hZeroOff2 : ∀ j ∉ T, w j = q j * Δ := by
+  have hCDiff : c *ᵥ (x - w) = r := by rw [Matrix.mulVec_sub, hx, hCw, sub_zero]
+  have hWMul : ∀ j ∉ T, w j = q j * Δ := by
     intro j hj
     rw [hw, Finset.sum_apply, Finset.sum_eq_single j]
     · simp [hj, kernelRelation]
@@ -126,15 +126,15 @@ theorem exists_reduced_solution_mod_bounded_kernel (baseInput13 : BoundedFirstVa
       · simp [hb]
       · simp [hb, kernelRelation, Ne.symm hbj, hj]
     · simp
-  have hAdapted2 : ∀ j ∉ T, (finSuccEquiv k n ((x - w) j)).degree < Δ.totalDegree := by
+  have hDegLt : ∀ j ∉ T, (finSuccEquiv k n ((x - w) j)).degree < Δ.totalDegree := by
     intro j hj
-    have : (x - w) j = r' j := by rw [Pi.sub_apply, hZeroOff2 j hj, hqr j]; ring
+    have : (x - w) j = r' j := by rw [Pi.sub_apply, hWMul j hj, hqr j]; ring
     rw [this]
     exact degree_finSuccEquiv_lt (hr' j)
-  refine ⟨x - w, hCoeff3, ?_, ?_⟩
+  refine ⟨x - w, hCDiff, ?_, ?_⟩
   · intro i
     by_cases hi : i ∈ T
-    · have h1 := congrFun hCoeff3 ⟨i, hi⟩
+    · have h1 := congrFun hCDiff ⟨i, hi⟩
       rw [mulVec_apply_of_diagonal_block hdiag] at h1
       have h2 : Δ * (x - w) i =
           r ⟨i, hi⟩ - ∑ j ∈ Finset.univ.filter (· ∉ T), c ⟨i, hi⟩ j * (x - w) j := by
@@ -150,9 +150,9 @@ theorem exists_reduced_solution_mod_bounded_kernel (baseInput13 : BoundedFirstVa
         intro j hj
         rw [map_mul]
         refine (degree_mul_lt_of_le_of_lt ((degree_finSuccEquiv_le_totalDegree _).trans
-          (by exact_mod_cast hCoeffDeg5 _ _)) (hAdapted2 j (Finset.mem_filter.mp hj).2)).trans_le ?_
+          (by exact_mod_cast hCoeffDeg5 _ _)) (hDegLt j (Finset.mem_filter.mp hj).2)).trans_le ?_
         rw [Nat.add_comm]
-    · exact (hAdapted2 i hi).trans_le (by exact_mod_cast hDelta20)
+    · exact (hDegLt i hi).trans_le (by exact_mod_cast hDelta20)
   · rw [sub_sub_cancel, hw]
     refine Submodule.sum_mem _ fun j _ => ?_
     by_cases hj : j ∈ T

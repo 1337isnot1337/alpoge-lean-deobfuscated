@@ -75,7 +75,7 @@ theorem theta_coords_generate : ThetaCoordsGenerate := by
   obtain ⟨b, hb⟩ := V.covers2 (Nonempty.some inferInstance)
   have : Nonempty (V.chart2 b).1 := ⟨⟨_, hb⟩⟩
   have := functionField_isFractionRing_of_isAffineOpen V.X (V.chart2 b).1 (V.chart2 b).2
-  have hSection : ∀ s : Γ(V.X, (V.chart2 b).1),
+  have hSecMem : ∀ s : Γ(V.X, (V.chart2 b).1),
       algebraMap Γ(V.X, (V.chart2 b).1) V.K s ∈
         IntermediateField.adjoin ℚ (Set.range (V.thetaInterleavedCoords θ)) := fun s =>
     chart_mem_adjoin_theta_coords V θ hgen b (chart_section_mem_adjoin_ratios V b s)
@@ -84,6 +84,6 @@ theorem theta_coords_generate : ThetaCoordsGenerate := by
     IsLocalization.mk'_surjective (nonZeroDivisors Γ(V.X, (V.chart2 b).1)) y
   show IsLocalization.mk' V.K a s ∈ _
   rw [IsFractionRing.mk'_eq_div]
-  exact IntermediateField.div_mem _ (hSection a) (hSection s)
+  exact IntermediateField.div_mem _ (hSecMem a) (hSecMem s)
 
 end ArithmeticCore.V.SchemeSetting2

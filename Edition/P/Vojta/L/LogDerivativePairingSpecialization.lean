@@ -151,7 +151,7 @@ variable {𝒢 : Germ ℚ}
 private theorem locallyRealizable_mono2 {a X L k L' k' : ℕ} (h : 𝒢.Admissible4 a X L k) (ha : a ≤ L')
     (hle : L' + endpointCutWeight a k' ≤ L + endpointCutWeight a k) : 𝒢.Admissible4 a X L' k' := by
   obtain ⟨hs, -, hX, hH⟩ := h
-  refine ⟨hs, ha, hX, fun H hHNonneg hS => hH H hHNonneg ⟨hS.1.trans (size_mono12 hle), hS.2.trans ?_⟩⟩
+  refine ⟨hs, ha, hX, fun H hHCond hS => hH H hHCond ⟨hS.1.trans (size_mono12 hle), hS.2.trans ?_⟩⟩
   exact Nat.pow_le_pow_right (by omega) (size_mono12 hle)
 
 private theorem weightedSimplex_aeval (hGerm8 : GermBasicProperties) {a X L : ℕ} {ι : Type} [Fintype ι] {y : ι → 𝒢.K}
@@ -183,7 +183,7 @@ private theorem log_height_normalized_sum_le {κ : Type} [Fintype κ] (y : κ �
   have hsum : ∑ i, (e i : ℚ) * (y i / y l) = (∑ i, (e i : ℚ) * y i) / y l := by
     rw [Finset.sum_div]; exact Finset.sum_congr rfl fun i _ => (mul_div_assoc _ _ _).symm
   let A : Fin 2 × κ → ℤ := fun p => if p.1 = 0 then e p.2 else if p.2 = l then 1 else 0
-  have thetaLevel : ![∑ i, (e i : ℚ) * y i, y l] = fun j => ∑ i, ((Int.cast ∘ A) (j, i) : ℚ) * y i := by
+  have hVecEq : ![∑ i, (e i : ℚ) * y i, y l] = fun j => ∑ i, ((Int.cast ∘ A) (j, i) : ℚ) * y i := by
     funext j; fin_cases j <;> simp [A]
   have hA1 : A (1, l) = 1 := by simp [A]
   have hgcd : Finset.univ.gcd A = 1 :=
@@ -195,20 +195,20 @@ private theorem log_height_normalized_sum_le {κ : Type} [Fintype κ] (y : κ �
     · exact he _
     · rw [abs_one]; exact_mod_cast hR
     · simp
-  have hFinSupp4 : 1 ≤ ⨆ p, |A p| := by
+  have hOneLeSup : 1 ≤ ⨆ p, |A p| := by
     have := le_ciSup (Set.finite_range fun p => |A p|).bddAbove (1, l)
     simpa [hA1] using this
   have hκ : 1 ≤ card κ := Fintype.card_pos
-  have hLogA : logHeight (Int.cast ∘ A : Fin 2 × κ → ℚ) ≤ Real.log R := by
+  have hLogHeightLe : logHeight (Int.cast ∘ A : Fin 2 × κ → ℚ) ≤ Real.log R := by
     rw [Rat.logHeight_eq_max_abs_of_gcd_eq_one hgcd]
     exact Real.log_le_log (by exact_mod_cast (by omega : (0 : ℤ) < ⨆ p, |A p|))
       (by exact_mod_cast hsup)
-  rw [hsum, logHeight₁_div_eq_logHeight, thetaLevel]
+  rw [hsum, logHeight₁_div_eq_logHeight, hVecEq]
   refine (logHeight_linearMap_apply_le _ _).trans ?_
   rw [NumberField.totalWeight_eq_finrank, Module.finrank_self, Nat.card_eq_fintype_card]
   have hpos : (0 : ℝ) < card κ * R := by positivity
-  have hlog := Real.log_le_sub_one_of_pos hpos
-  rw [Real.log_mul (by positivity) (by positivity)] at hlog
+  have hLogLe := Real.log_le_sub_one_of_pos hpos
+  rw [Real.log_mul (by positivity) (by positivity)] at hLogLe
   push_cast
   linarith
 
@@ -232,37 +232,37 @@ private theorem exists_bounded_log_pairing_solution (hGerm8 : GermBasicPropertie
   have hX : 2 ≤ X := hr.2.2.1
   have hκ : card κ ≤ a := (card_le_of_log_deriv_det_ne_zero hI).trans hf.1
   have hmem : ∀ l, f l ∈ 𝒢.z.A := fun l => (hf.2 l).1.1
-  have hMem7 : ∀ l, (f l)⁻¹ ∈ 𝒢.z.A := fun l => 𝒢.isLocal _ (hmem l) (hf.2 l).2
+  have hInvMem : ∀ l, (f l)⁻¹ ∈ 𝒢.z.A := fun l => 𝒢.isLocal _ (hmem l) (hf.2 l).2
   have hNonzero : ∀ l, f l ≠ 0 := fun l h0 => (hf.2 l).2 (by rw [h0]; exact val_zero2 _)
-  have hR5 : 𝒢.Admissible4 a X L 2 :=
+  have hRegTwo : 𝒢.Admissible4 a X L 2 :=
     locallyRealizable_mono2 hr hr.2.1 (by have := endpoint_cut_weight_mono_right3 a (by norm_num : 2 ≤ 4); omega)
   have hvf : ∀ b l, v b (f l) ∈ 𝒢.z.A := fun b l =>
-    ((hGerm8 ℚ 𝒢 a X L).2.2.2.2.2.1 (f l) (v b) hR5 (hf.2 l).1 fun i => hWitness.2 b i).1
+    ((hGerm8 ℚ 𝒢 a X L).2.2.2.2.2.1 (f l) (v b) hRegTwo (hf.2 l).1 fun i => hWitness.2 b i).1
   let M : Matrix κ κ 𝒢.K := Matrix.of fun b k => v b (f (I k)) / f (I k)
-  have hMemM : ∀ b k, M b k ∈ 𝒢.z.A := fun b k => by
-    simp only [M, Matrix.of_apply, div_eq_mul_inv]; exact 𝒢.z.A.mul_mem (hvf b _) (hMem7 _)
-  have hDetMap : M.map 𝒢.z.val = ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I := by
+  have hEntryMem : ∀ b k, M b k ∈ 𝒢.z.A := fun b k => by
+    simp only [M, Matrix.of_apply, div_eq_mul_inv]; exact 𝒢.z.A.mul_mem (hvf b _) (hInvMem _)
+  have hMapEq : M.map 𝒢.z.val = ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I := by
     ext b k
     simp only [M, Matrix.map_apply, Matrix.of_apply, ratioMinorMatrix, Germ.importedIteratedJumpAckermannBound, Function.comp_apply,
       div_eq_mul_inv]
-    rw [val_mul22 _ (hvf b _) (hMem7 _), val_inv11 _ (hmem _) (hMem7 _)]
-  have hIndexJ : logJacobianDet v (f ∘ I) ≠ 0 := by
+    rw [val_mul22 _ (hvf b _) (hInvMem _), val_inv11 _ (hmem _) (hInvMem _)]
+  have hDetNe : logJacobianDet v (f ∘ I) ≠ 0 := by
     intro h0
-    have h := (det_mem_and_val_det5 𝒢.z M hMemM).2
-    rw [show M.det = logJacobianDet v (f ∘ I) from rfl, h0, val_zero2, hDetMap] at h
+    have h := (det_mem_and_val_det5 𝒢.z M hEntryMem).2
+    rw [show M.det = logJacobianDet v (f ∘ I) from rfl, h0, val_zero2, hMapEq] at h
     exact hI h.symm
   obtain ⟨P, hP⟩ := hDF ℚ 𝒢 a X L κ (f ∘ I) v
     (locallyRealizable_mono2 hr hr.2.1 (by have := endpoint_cut_weight_mono_right3 a (by norm_num : 3 ≤ 4); omega))
-    ⟨hκ, fun i => hf.2 (I i)⟩ hWitness hIndexJ
-  obtain ⟨hMatrixSpec, hMatEq, -, -, hDual, -⟩ := hP
-  have hTwoPLe : P * M = 1 := by
+    ⟨hκ, fun i => hf.2 (I i)⟩ hWitness hDetNe
+  obtain ⟨hPMem, hMProp, -, -, hPCond, -⟩ := hP
+  have hPMulM : P * M = 1 := by
     ext i k
-    have h := hDual i k
+    have h := hPCond i k
     simp only [Function.comp_apply, derivation_sum_apply5, Derivation.smul_apply, smul_eq_mul] at h
     simp only [M, Matrix.mul_apply, Matrix.of_apply, Matrix.one_apply, ← mul_div_assoc,
       ← Finset.sum_div, h]
     split_ifs <;> simp [hNonzero]
-  have hAux8 : M * P = 1 := mul_eq_one_comm.mp hTwoPLe
+  have hMMulP : M * P = 1 := mul_eq_one_comm.mp hPMulM
   refine ⟨P *ᵥ g, fun i => ?_, ?_, fun j => ?_⟩
   · have hc : card (κ ⊕ κ) ≤ 2 ^ a := by
       rw [Fintype.card_sum]; exact (Nat.add_le_add hκ hκ).trans (add_self_le_two_pow2 a)
@@ -272,19 +272,19 @@ private theorem exists_bounded_log_pairing_solution (hGerm8 : GermBasicPropertie
       (locallyRealizable_mono2 hr (hr.2.1.trans hL) (by have := endpoint_cut_weight_four_bound a; rw [endpoint_cut_weight_zero]; omega)) hc
       (fun o => by
         cases o with
-        | inl b => exact hMatrixSpec i b
+        | inl b => exact hPMem i b
         | inr b => exact weighted_simplex_mono (by omega) le_rfl hL (hg b))
       (small_sum_quadratic_monomials _ _ _ (two_le_size5 _) ?_)
     · rw [aeval_sum_quadratic_monomials] at h
       simpa [Matrix.mulVec, dotProduct] using h
     · simpa using hκ.trans ((Nat.le_mul_self a).trans (mul_self_le_pow_size (hr.2.1.trans hL) hX))
   · funext i
-    have hInvMap : P.map 𝒢.z.val = (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I)⁻¹ := hMatEq
+    have hInvMap : P.map 𝒢.z.val = (ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I)⁻¹ := hMProp
     rw [← hInvMap]
     simp only [Function.comp_apply, Matrix.mulVec, dotProduct, Matrix.map_apply]
-    rw [val_sum3 _ _ _ fun b => 𝒢.z.A.mul_mem (hMatrixSpec i b).1 (hg b).1]
-    exact Finset.sum_congr rfl fun b _ => val_mul22 _ (hMatrixSpec i b).1 (hg b).1
-  · have h := congrFun (show M *ᵥ (P *ᵥ g) = g by rw [mulVec_mulVec, hAux8, one_mulVec]) j
+    rw [val_sum3 _ _ _ fun b => 𝒢.z.A.mul_mem (hPMem i b).1 (hg b).1]
+    exact Finset.sum_congr rfl fun b _ => val_mul22 _ (hPMem i b).1 (hg b).1
+  · have h := congrFun (show M *ᵥ (P *ᵥ g) = g by rw [mulVec_mulVec, hMMulP, one_mulVec]) j
     simpa [logDerivPairing, M, Matrix.mulVec, dotProduct, mul_comm] using h
 
 omit [DecidableEq κ] in
@@ -345,28 +345,28 @@ theorem log_pairing_specialization_assembly : InverseJacobianHeightReduction := 
   have hΓ : ∀ I (hI : (ratioMinorMatrix x V I).det ≠ 0), Γ I = (key I hI).choose := fun I hI => by
     simp [Γ, hI]
   let E := Finset.Icc (-(R : ℤ)) R
-  let sum_option_split : (κ → ι) × κ × (κ → E) → 𝒢.K := fun t =>
+  let evalMap : (κ → ι) × κ × (κ → E) → 𝒢.K := fun t =>
     ∑ i, (((t.2.2 i : ℤ)) : 𝒢.K) * (Γ t.1 i / Γ t.1 t.2.1)
-  let T := {t : (κ → ι) × κ × (κ → E) // (ratioMinorMatrix x V t.1).det ≠ 0 ∧ sum_option_split t ≠ 0}
+  let T := {t : (κ → ι) × κ × (κ → E) // (ratioMinorMatrix x V t.1).det ≠ 0 ∧ evalMap t ≠ 0}
   have hX : 2 ≤ X := hr.2.2.1
   have hE : ∀ (t : (κ → ι) × κ × (κ → E)) i, |((t.2.2 i : ℤ))| ≤ R := fun t i =>
     abs_le.mpr (Finset.mem_Icc.mp (t.2.2 i).2)
-  have hnew : ∀ t : T, 𝒢.weightedSimplex X (L + endpointCutWeight a 4) (sum_option_split t.1) ∧ 𝒢.z.val (sum_option_split t.1) ≠ 0 ∧
-      logHeight₁ (𝒢.z.val (sum_option_split t.1)) ≤ h + card κ * R := by
+  have hnew : ∀ t : T, 𝒢.weightedSimplex X (L + endpointCutWeight a 4) (evalMap t.1) ∧ 𝒢.z.val (evalMap t.1) ≠ 0 ∧
+      logHeight₁ (𝒢.z.val (evalMap t.1)) ≤ h + card κ * R := by
     intro ⟨⟨I, l, e⟩, hI, hNonzero⟩
     have hs := (key I hI).choose_spec
     have hκ : card κ ≤ a := (card_le_of_log_deriv_det_ne_zero hI).trans hf.1
-    simp only [sum_option_split, hΓ I hI] at hNonzero ⊢
-    obtain ⟨hreg, hVal2, hEvalEq6⟩ :=
+    simp only [evalMap, hΓ I hI] at hNonzero ⊢
+    obtain ⟨hreg, hRegBound, hRegEq⟩ :=
       specialize_normalized_integer_sum hGerm8 hr hκ hR hs.1 l (fun i => e i) (fun i => hE (I, l, e) i) hNonzero
-    refine ⟨hreg, hVal2, ?_⟩
-    rw [hEvalEq6] at hVal2 ⊢
+    refine ⟨hreg, hRegBound, ?_⟩
+    rw [hRegEq] at hRegBound ⊢
     have hy : 𝒢.z.val ∘ (key I hI).choose = _ := hs.2.1
     refine (log_height_normalized_sum_le (𝒢.z.val ∘ (key I hI).choose) R l (fun i => e i)
-      (fun i => hE (I, l, e) i) hVal2).trans ?_
+      (fun i => hE (I, l, e) i) hRegBound).trans ?_
     rw [hy]
     linarith [hH I hI]
-  refine ⟨card T, fun k => sum_option_split ((Fintype.equivFin T).symm k).1, ⟨?_, fun k => ?_⟩, fun k => ?_,
+  refine ⟨card T, fun k => evalMap ((Fintype.equivFin T).symm k).1, ⟨?_, fun k => ?_⟩, fun k => ?_,
     fun I hI => ?_⟩
   · rw [Fintype.card_fin]
     refine (Fintype.card_subtype_le _).trans (le_of_eq ?_)
@@ -383,8 +383,8 @@ theorem log_pairing_specialization_assembly : InverseJacobianHeightReduction := 
     · exact Or.inl hz
     right
     let e' : κ → E := fun i => ⟨e i, Finset.mem_Icc.mpr (abs_le.mp (he i))⟩
-    have hc : sum_option_split (I, l, e') = ∑ i, (e i : 𝒢.K) * ((key I hI).choose i / (key I hI).choose l) := by
-      simp [sum_option_split, e', hΓ I hI]
+    have hc : evalMap (I, l, e') = ∑ i, (e i : 𝒢.K) * ((key I hI).choose i / (key I hI).choose l) := by
+      simp [evalMap, e', hΓ I hI]
     refine ⟨Fintype.equivFin T ⟨(I, l, e'), hI, hc ▸ hz⟩, ?_⟩
     simp [hc]
 

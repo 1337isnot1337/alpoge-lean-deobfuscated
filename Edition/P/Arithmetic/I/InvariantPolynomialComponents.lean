@@ -9,7 +9,7 @@ public import P.Arithmetic.W.WeightedModularAlgebraGaloisCriteria
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults StatementData UpperHalfPlane Matrix CongruenceSubgroup MvPolynomial
 open scoped MatrixGroups ModularForm Classical Manifold
@@ -102,9 +102,9 @@ theorem component_invariant {ι : Type} [Fintype ι] (k : ι → ℕ) (g : ι �
     have hden : ((γ 1 0 : ℤ) : ℂ) * (τ : ℂ) + ((γ 1 1 : ℤ) : ℂ) = denom γ τ := by simp [denom]
     simp only [hden, div_pow, _root_.zpow_neg, zpow_natCast]
     ring
-  · have hZeroTerm : weightedHomogeneousComponent (extendedWeights k) w P = 0 :=
+  · have hComponentZero : weightedHomogeneousComponent (extendedWeights k) w P = 0 :=
       weightedHomogeneousComponent_eq_zero _ _ (by omega)
-    simp [evalWeightedComponent, hZeroTerm]
+    simp [evalWeightedComponent, hComponentZero]
 
 
 theorem component_slash_invariant {ι : Type} [Fintype ι] (k : ι → ℕ) (g : ι → ℍ → ℂ) (P : MvPolynomial (ι ⊕ Fin 2) ℂ)
@@ -174,4 +174,4 @@ theorem invariant_in_levelOne_span : InvariantComponents := by
   exact ⟨_, InvariantComponents.componentModularForm hN g P hinv,
     InvariantComponents.aeval_eq_sum_components k _ P⟩
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

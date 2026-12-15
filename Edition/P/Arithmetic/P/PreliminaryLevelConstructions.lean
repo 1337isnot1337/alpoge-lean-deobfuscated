@@ -10,7 +10,7 @@ import P.PrimeCoordinates.I.IteratedGrowthFunctionLifts
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 structure CutParameters (p n : ℕ) (l θ R : ℝ≥0) (t J : ℝ) : Prop where
@@ -75,4 +75,4 @@ def RationalPairAbove {D : WeightedSupportSystem W} {η l : ℝ} (L : OrderedLev
   ∀ E : SampleDomain → Fin n → ZMod (p ^ n), Uniform2 E → Indep E (restrictTo I) →
     dist (scaledLevelSum L n (fun ω i => E ω i + project2 _ (lift2 (c.X i)) ω) ⊞₂ u) (scaledLevelSum L n E ⊞₂ u) ≤ δ
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9

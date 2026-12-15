@@ -38,8 +38,7 @@ end ShiftedBoxBoundReduction
 
 open ShiftedBoxBoundReduction in
 theorem shifted_box_reduction_holds : ShiftedBoxBoundReduction := by
-  intro V bound shift_evalEval_formula shift_preserves_degree_bound hGTransfer shift_preserves_genus
-      bivariate_eval_compat_holds total_degree_bound_holds pow_mem_sup_span_of_approx hPairEstimate8 r g hLogEq
+  intro V bound shift_evalEval_formula shift_preserves_degree_bound hGTransfer shift_preserves_genus bivariate_eval_compat_holds total_degree_bound_holds hBoundAux hPairEstimate8 r g hgProp
     hg G a b N hG hIndexWeightEq ⟨e, he, hGenusAux⟩ hN
   have hrhs : (0 : ℝ) ≤ V g * N ^ (1 / (g + 1) : ℝ) :=
     mul_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (by linarith) _)
@@ -58,37 +57,37 @@ theorem shifted_box_reduction_holds : ShiftedBoxBoundReduction := by
   refine bound g 2 hg N hN {doublingHom G₁} hImageFinite2.toFinset ?_ ?_ ?_
   · intro F hF
     rw [Set.mem_singleton_iff.mp hF]
-    exact (total_degree_bound_holds G₁ r hGOneRelation).trans hLogEq
-  · exact pow_mem_sup_span_of_approx G₁ (ne_zero_of_abs_irreducible hGOneProp)
+    exact (total_degree_bound_holds G₁ r hGOneRelation).trans hgProp
+  · exact hBoundAux G₁ (ne_zero_of_abs_irreducible hGOneProp)
   · intro x hx
     rw [Set.Finite.mem_toFinset] at hx
-    obtain ⟨p, ⟨hpa, hNonneg3, hpb, hpbAux, hp0⟩, rfl⟩ := hx
+    obtain ⟨p, ⟨hpa, hpaLe, hpb, hpbAux, hp0⟩, rfl⟩ := hx
     refine ⟨?_, ?_, ?_⟩
     · intro i
       fin_cases i
       · show |((p.1 - a : ℤ) : ℝ)| ≤ N
         have : (0 : ℝ) ≤ ((p.1 - a : ℤ) : ℝ) := by exact_mod_cast sub_nonneg.mpr hpa
         rw [abs_of_nonneg this]
-        exact hNonneg3
+        exact hpaLe
       · show |((p.2 - b : ℤ) : ℝ)| ≤ N
         have : (0 : ℝ) ≤ ((p.2 - b : ℤ) : ℝ) := by exact_mod_cast sub_nonneg.mpr hpb
         rw [abs_of_nonneg this]
         exact hpbAux
     · intro F hF
       rw [Set.mem_singleton_iff.mp hF]
-      have hPoint4 : (fun i => ((shiftedPoint3 a b p i : ℤ) : ℚ)) = ![((p.1 - a : ℤ) : ℚ), ((p.2 - b : ℤ) : ℚ)] := by
+      have hCastVec : (fun i => ((shiftedPoint3 a b p i : ℤ) : ℚ)) = ![((p.1 - a : ℤ) : ℚ), ((p.2 - b : ℤ) : ℚ)] := by
         funext i
         fin_cases i <;> rfl
-      rw [hPoint4, bivariate_eval_compat_holds ℚ G₁, eval2_algebraMap_eq_evalEval, hG₁, shift_evalEval_formula]
+      rw [hCastVec, bivariate_eval_compat_holds ℚ G₁, eval2_algebraMap_eq_evalEval, hG₁, shift_evalEval_formula]
       push_cast
       simpa using hp0
     · rintro ⟨q, ⟨i, hi⟩, -, hq⟩
-      have hqPos2 : MvPolynomial.aeval q (doublingHom G₁) = 0 := hq _ (Set.mem_singleton _)
+      have hqRoot : MvPolynomial.aeval q (doublingHom G₁) = 0 := hq _ (Set.mem_singleton _)
       have hqv : q = ![q 0, q 1] := by
         funext j
         fin_cases j <;> rfl
-      rw [hqv, bivariate_eval_compat_holds ℚ[X] G₁] at hqPos2
-      obtain ⟨h0, h1⟩ := hPairEstimate8 G₁ e (q 0) (q 1) hGOneProp hGOneGenus he hqPos2
+      rw [hqv, bivariate_eval_compat_holds ℚ[X] G₁] at hqRoot
+      obtain ⟨h0, h1⟩ := hPairEstimate8 G₁ e (q 0) (q 1) hGOneProp hGOneGenus he hqRoot
       fin_cases i
       · exact absurd h0 (Nat.pos_iff_ne_zero.mp hi)
       · exact absurd h1 (Nat.pos_iff_ne_zero.mp hi)

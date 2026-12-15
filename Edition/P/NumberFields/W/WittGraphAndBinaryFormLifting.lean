@@ -110,7 +110,7 @@ end
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual
-open MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+open MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.Poly3
 
 theorem exists_bounded_shear_bezout : BoundedShearBezout := by
   intro F _ _ q j G B hq hG hsq hDegree hB hNonsing
@@ -128,7 +128,7 @@ end
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual
-open MvPolynomial ArithmeticCore.SquarefreeHomogeneousForm
+open MvPolynomial ArithmeticCore.Poly3
 
 namespace WittFactorizationOfBezout
 

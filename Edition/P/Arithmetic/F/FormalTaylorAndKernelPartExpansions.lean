@@ -10,7 +10,7 @@ public import P.Arithmetic.K.KernelExpansionsAndFiltrationReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open ArithmeticResults.Curves2 Finset PowerSeries
 
 namespace RegularKernelPartExpansion
@@ -25,7 +25,7 @@ theorem iterate_sum {α : Type} (s : Finset α) (g : α → R) (n : ℕ) :
   | succ n ih => simp only [Function.iterate_succ_apply', ih, map_sum]
 
 theorem iterate_leibniz (n : ℕ) (a b : R) :
-    (⇑D)^[n] (a * b) = ∑ ij ∈ antidiagonal n, n.choose ij.1 • ((⇑D)^[ij.1] a * (⇑D)^[ij.2] b) := by
+    (⇑D)^[n] (a * b) = ∑ indexPair8 ∈ antidiagonal n, n.choose indexPair8.1 • ((⇑D)^[indexPair8.1] a * (⇑D)^[indexPair8.2] b) := by
   induction n with
   | zero => simp
   | succ n ih =>
@@ -33,7 +33,7 @@ theorem iterate_leibniz (n : ℕ) (a b : R) :
     simp only [Function.iterate_succ_apply', ih, map_sum, map_nsmul, Derivation.leibniz, smul_eq_mul,
       smul_add, sum_add_distrib]
     congr 1
-    refine sum_congr rfl fun ij hij => ?_
+    refine sum_congr rfl fun indexPair8 hij => ?_
     rw [n.choose_symm_of_eq_add (mem_antidiagonal.1 hij).symm, mul_comm]
 
 end Leibniz
@@ -86,10 +86,10 @@ theorem iterate_pd_x (p : 𝓑.Index2 ⊕ ι) (f : K) (n : ℕ) :
     (⇑(P.pd p))^[n] (P.x p f) = P.x p ((⇑𝓑.D)^[n] f) := by
   induction n with
   | zero => rfl
-  | succ n ih => simp only [Function.iterate_succ_apply', ih, P.pd_apply_x, ↓reduceIte]
+  | succ n ih => simp only [Function.iterate_succ_apply', ih, P.pdOnVars, ↓reduceIte]
 
 theorem pd_x_eq_zero_of_ne {p q : 𝓑.Index2 ⊕ ι} (h : p ≠ q) (f : K) : P.pd p (P.x q f) = 0 := by
-  simp [P.pd_apply_x, h]
+  simp [P.pdOnVars, h]
 
 theorem taylor_series_pd_x_eq_mk (p : 𝓑.Index2 ⊕ ι) (f : K) : ev_add_taylor (P.pd p) (P.x p f) = PowerSeries.mk (copyTaylorCoeff P p f) := by
   ext n
@@ -109,7 +109,7 @@ theorem sum_dual_mul_basis_eq_one [CharZero k] (𝓑 : IntegralBasisData k K) : 
   have hReprTrace : ∀ (v : K) l, 𝓑.ω.repr v l = Algebra.trace k⟮𝓑.t⟯ K (v * 𝓑.dual l) := by
     intro v l
     conv_rhs => rw [← 𝓑.ω.sum_repr v]
-    simp only [sum_mul, map_sum, smul_mul_assoc, LinearMap.map_smul, 𝓑.trace_dualBasis_mul, smul_eq_mul, mul_ite,
+    simp only [sum_mul, map_sum, smul_mul_assoc, LinearMap.map_smul, 𝓑.deltaBound, smul_eq_mul, mul_ite,
       mul_one, mul_zero, sum_ite_eq', mem_univ, ite_true]
   have hTraceDual : ∀ y : K, Algebra.trace k⟮𝓑.t⟯ K (y * ∑ l, 𝓑.dual l * 𝓑.ω l) = Algebra.trace k⟮𝓑.t⟯ K y := by
     intro y
@@ -188,7 +188,7 @@ theorem has_expansion_local_param : HasExpansion 𝒪 p (Y.chartDisplacement p) 
 
 theorem has_expansion_basis_elem (l : Fin (𝓑.m + 1)) :
     HasExpansion 𝒪 p (Y.y (𝓑.ω l)) (PowerSeries.mk (copyTaylorCoeff P p (𝓑.ω l))) :=
-  ⟨𝒪.coeff_mem5 p l, by ext n; rw [𝒪.coeff_tensorEval, coeff_mk, copyTaylorCoeff]⟩
+  ⟨𝒪.hOmegaMem17 p l, by ext n; rw [𝒪.coeff_tensorEval, coeff_mk, copyTaylorCoeff]⟩
 
 theorem has_expansion_shifted_param (q : 𝓑.Index2 ⊕ ι) :
     HasExpansion 𝒪 p (Y.chartDisplacement q) (X + C (P.x p 𝓑.t - P.x q 𝓑.t)) := by
@@ -226,7 +226,7 @@ theorem HasExpansion.div_param_pow : ∀ (N : ℕ) {G : PowerSeries P.L}, HasExp
 
 end Series
 
-section PolynomialDifferentiation2
+section LocalExpansion6
 variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisData k K} {ι : Type} [DecidableEq ι]
   {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)} {Y : IndependentDifferentialExtension P}
 
@@ -261,7 +261,7 @@ theorem pd_inr_kernel_inl_eq_zero (l : ι) (q : 𝓑.Index2) : Y.pd (.inr l) (Y.
 theorem coeff_eq_sum2 (l : ι) (n : ℕ) : Y.normalizedKernelTaylorCoeff l n = ∑ l', ∑ r ∈ range (n + 1), copyTaylorCoeff P (.inr l) (𝓑.dual l') r •
     (Y.y (𝓑.ω l') * (Y.chartDisplacement (.inr l))⁻¹ ^ (n - r + 1)) - ∑ j, kernelCorrectionTaylorCoeff P l n j • Y.kernel (.inl j) := by
   have hD : Y.pd (.inr l) (Y.chartDisplacement (.inr l)) = -1 := by
-    rw [pd_local_param, P.pd_apply_x]
+    rw [pd_local_param, P.pdOnVars]
     simp [𝓑.hTrans4]
   have hA : ∀ r, (⇑(Y.pd (.inr l)))^[r] (∑ l', P.x (.inr l) (𝓑.dual l') • Y.y (𝓑.ω l')) =
       ∑ l', P.x (.inr l) ((⇑𝓑.D)^[r] (𝓑.dual l')) • Y.y (𝓑.ω l') := fun r => by
@@ -286,7 +286,7 @@ theorem coeff_eq_sum2 (l : ι) (n : ℕ) : Y.normalizedKernelTaylorCoeff l n = �
   · rw [smul_sum]
     exact sum_congr rfl fun j _ => by rw [kernelCorrectionTaylorCoeff, smul_assoc]
 
-end PolynomialDifferentiation2
+end LocalExpansion6
 
 section Expansion
 variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisData k K} {ι : Type} [DecidableEq ι]
@@ -350,7 +350,7 @@ theorem has_expansion_kernel_inl (𝒪 : KernelLocalData Y) (i : ι) (q : 𝓑.I
 
 end Expansion
 
-section Estimates15
+section LocalCharts3
 variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisData k K} {ι : Type}
   [DecidableEq ι] {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)} {Y : IndependentDifferentialExtension P}
 
@@ -426,7 +426,7 @@ theorem coeff_regular_kernel_part_self [CharZero k] (𝒪 : KernelLocalData Y) (
   have hle : r ≤ j + (n + 1) := by omega
   simp only [hle, ↓reduceIte, show j + (n + 1) - r = j + n + 1 - r by omega]
 
-end Estimates15
+end LocalCharts3
 
 end RegularKernelPartExpansion
 
@@ -438,4 +438,4 @@ theorem regular_kernel_part_coeff_spec : RegularKernelPartExpansion := by
     exact coeff_regular_kernel_part_self 𝒪 l n j
   · exact coeff_regular_kernel_part_ne 𝒪 h n j
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

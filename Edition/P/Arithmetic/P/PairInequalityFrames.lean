@@ -40,11 +40,11 @@ theorem frames_finite_and_card_le (hG : Good G) (hC : BoundedAlgebraicElementCou
     (frames g P T).Finite ∧ (frames g P T).ncard ≤ G (g + 1) ^ (g + 1) := by
   classical
   have hn := n_le_succ_of_pair_bounded hP
-  have hPowLeSize2 : {f : P.K | AlgOfSize2 (g + 1) (P.x ∘ T) f}.Finite ∧
+  have hFinite : {f : P.K | AlgOfSize2 (g + 1) (P.x ∘ T) f}.Finite ∧
       {f : P.K | AlgOfSize2 (g + 1) (P.x ∘ T) f}.ncard ≤ G (g + 1) :=
     hC (GaussianChartsFromTransfer.coordinateParameterField P T hP.2.1) (g + 1)
       (by change Fintype.card (Fin P.n) ≤ g + 1; rw [Fintype.card_fin]; exact hn)
-  obtain ⟨hfin, hcard⟩ := hPowLeSize2
+  obtain ⟨hfin, hcard⟩ := hFinite
   have hsub : frames g P T ⊆ (Fintype.piFinset fun _ : Fin P.n => hfin.toFinset : Set (Fin P.n → P.K)) := by
     intro u hu
     rw [Finset.mem_coe, Fintype.mem_piFinset]
@@ -78,14 +78,14 @@ theorem frame_values_ne_zero (hG : Good G) (hS : Size2.BoxEstimates G) (hP : Pai
     (hz : ContainsAlgebraicElementsOfSize (G^[7] (g + 1)) (P.x ∘ T) z) : (∀ i, z.val (u i) ≠ 0) ∧ z.val (P.logJacobian2 u) ≠ 0 := by
   have hg : g ≤ G (g + 1) := by have := LiftedPairHeightBounds.add_two_le_growth hG (g + 1); omega
   have hu' : ∀ l, QuotOfSize2 (G (g + 1)) P.x (u l) := fun l => quot_of_size_of_alg hS hP (hu.1 l)
-  have hData4 := GaussianChartsFromTransfer.alg_of_size_coordinates_jacobians hG hS (LiftedPairHeightBounds.pair_bounded_mono hg hP) hD u hu'
-  have hZeroTerm : ∀ l, u l ≠ 0 := by
+  have hKey := GaussianChartsFromTransfer.alg_of_size_coordinates_jacobians hG hS (LiftedPairHeightBounds.pair_bounded_mono hg hP) hD u hu'
+  have huNeZero : ∀ l, u l ≠ 0 := by
     intro l hl
     apply hu.2
     refine Matrix.det_eq_zero_of_row_eq_zero l fun j => ?_
     simp [hl]
-  refine ⟨fun l => val_ne_zero_of_unit z (hz _ (hData4.2.2.1 l).1) (hz _ (hData4.2.2.1 l).2) (hZeroTerm l), ?_⟩
-  have hj := hData4.2.2.2.1 id id
+  refine ⟨fun l => val_ne_zero_of_unit z (hz _ (hKey.2.2.1 l).1) (hz _ (hKey.2.2.1 l).2) (huNeZero l), ?_⟩
+  have hj := hKey.2.2.2.1 id id
   rw [Function.comp_id] at hj
   exact val_ne_zero_of_unit z (hz _ hj.1) (hz _ hj.2.1) hu.2
 

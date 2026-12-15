@@ -82,14 +82,14 @@ private lemma exists_small_ideal_element2 {D ε : ℝ} (hD : 2 * logApproximatio
     rw [FractionalIdeal.coeIdeal_absNorm]
     have hNormPos : (0 : ℝ) < Ideal.absNorm J := by
       exact_mod_cast Nat.pos_of_ne_zero (by simpa [Ideal.absNorm_eq_zero_iff] using hIndexJ)
-    have hProdBound : ∏ w, N w ^ w.mult = Real.exp (∑ w : InfinitePlace F,
+    have hProdNeZero15 : ∏ w, N w ^ w.mult = Real.exp (∑ w : InfinitePlace F,
         (w.mult : ℝ) * (4 * D - p w - Real.log (3 * idealApproximationConstant F))) := by
       rw [Real.exp_sum]
       refine Finset.prod_congr rfl fun w _ => ?_
       rw [hN]
       dsimp only
       rw [← Real.exp_nat_mul]
-    rw [hProdBound]
+    rw [hProdNeZero15]
     push_cast
     have hExpBound28 : ∑ w : InfinitePlace F, (w.mult : ℝ) * (4 * D - p w - Real.log (3 * idealApproximationConstant F)) =
         finrank ℚ F * (4 * D - Real.log (3 * idealApproximationConstant F)) - ∑ w : InfinitePlace F,
@@ -178,12 +178,12 @@ private lemma log_norm_inf_add_posLog_le {R ε D : ℝ} (hR : 0 < R) (hε : 0 < 
     simp only [zero_add] at hle
     have hdvd := Ideal.absNorm_dvd_absNorm_of_le hle
     simp only [map_pow, map_prod] at hdvd
-    have hProdBound : (∏ u ∈ t.powerset, Ideal.absNorm (traceDenominatorIdeal (∑ g ∈ u, y g)) ^ 2) ≠ 0 := by
+    have hProdNeZero15 : (∏ u ∈ t.powerset, Ideal.absNorm (traceDenominatorIdeal (∑ g ∈ u, y g)) ^ 2) ≠ 0 := by
       rw [Finset.prod_ne_zero_iff]
       intro u hu
       exact pow_ne_zero _ fun h => (ht u hu).1 (Ideal.absNorm_eq_zero_iff.1 h)
-    have hpos := Nat.pos_of_ne_zero (ne_zero_of_dvd_ne_zero hProdBound hdvd)
-    have hle' := Nat.le_of_dvd (Nat.pos_of_ne_zero hProdBound) hdvd
+    have hpos := Nat.pos_of_ne_zero (ne_zero_of_dvd_ne_zero hProdNeZero15 hdvd)
+    have hle' := Nat.le_of_dvd (Nat.pos_of_ne_zero hProdNeZero15) hdvd
     have hNormPow : ((Ideal.absNorm (t.inf fun g => traceDenominatorIdeal (y g)) ^ 2 ^ t.card : ℕ) : ℝ) ≤
         ((∏ u ∈ t.powerset, Ideal.absNorm (traceDenominatorIdeal (∑ g ∈ u, y g)) ^ 2 : ℕ) : ℝ) := by
       exact_mod_cast hle'
@@ -325,7 +325,7 @@ theorem simultaneous_integral_approximation : SimultaneousIntegralApproximation 
     · obtain ⟨_, ⟨g, hg, rfl⟩, hlt⟩ :=
         exists_lt_of_lt_csSup (hNonzero.image _) (show Z w / 2 < Z w by linarith)
       exact ⟨g, hg, hlt.le⟩
-  choose levelProduct hPlace4 hHalfZ using hHalfZ
+  choose chooseIdx hPlace4 hHalfZ using hHalfZ
   set k₀ : ℕ := ⌈3 * finrank ℚ F * D⌉₊ with hk₀
   have hKZeroLe : (k₀ : ℝ) ≤ 3 * finrank ℚ F * D + 1 :=
     (Nat.ceil_lt_add_one (by nlinarith)).le
@@ -357,7 +357,7 @@ theorem simultaneous_integral_approximation : SimultaneousIntegralApproximation 
           = Real.exp (Real.log (Ideal.absNorm (t.inf fun g => traceDenominatorIdeal (y g)))) :=
             (Real.exp_log hpos).symm
         _ ≤ Real.exp (2 * finrank ℚ F * D) := Real.exp_le_exp.2 this)
-  set t := t₀ ∪ Finset.univ.image levelProduct with htDef2
+  set t := t₀ ∪ Finset.univ.image chooseIdx with htDef2
   have htS : (t : Set F) ⊆ S := by
     intro x hx
     rcases Finset.mem_union.1 hx with h | h
@@ -368,8 +368,8 @@ theorem simultaneous_integral_approximation : SimultaneousIntegralApproximation 
     rw [← InfinitePlace.sum_mult_eq, ← Finset.card_univ, Finset.card_eq_sum_ones]
     exact Finset.sum_le_sum fun w _ => InfinitePlace.mult_pos
   have htc : (t.card : ℝ) ≤ 5 * finrank ℚ F * D + 1 := by
-    have h1 : t.card ≤ t₀.card + (Finset.univ.image levelProduct).card := Finset.card_union_le _ _
-    have h2 : (Finset.univ.image levelProduct).card ≤ Fintype.card (InfinitePlace F) :=
+    have h1 : t.card ≤ t₀.card + (Finset.univ.image chooseIdx).card := Finset.card_union_le _ _
+    have h2 : (Finset.univ.image chooseIdx).card ≤ Fintype.card (InfinitePlace F) :=
       Finset.card_image_le.trans (by simp)
     have : (t.card : ℝ) ≤ k₀ + finrank ℚ F := by
       exact_mod_cast h1.trans (add_le_add htZeroCard (h2.trans hCardPlaces))
@@ -377,7 +377,7 @@ theorem simultaneous_integral_approximation : SimultaneousIntegralApproximation 
   have hMain2 := log_norm_inf_add_posLog_le hR hε t y
     (fun u hu => hsum u (fun x hx => htS (Finset.mem_powerset.1 hu hx))
       (le_trans (by exact_mod_cast Finset.card_le_card (Finset.mem_powerset.1 hu)) htc))
-    (fun w => Z w / 2) (fun w => Or.inr ⟨levelProduct w, by simp [htDef2], by linarith [hZNonneg w], hHalfZ w⟩)
+    (fun w => Z w / 2) (fun w => Or.inr ⟨chooseIdx w, by simp [htDef2], by linarith [hZNonneg w], hHalfZ w⟩)
   set J := t.inf fun g => traceDenominatorIdeal (y g) with hJDef2
   have hIndexJ : J ≠ ⊥ := finset_inf_ideal_ne_bot _ hI _
   have hJLe : ∀ g ∈ S, J ≤ traceDenominatorIdeal (y g) := fun g hg =>

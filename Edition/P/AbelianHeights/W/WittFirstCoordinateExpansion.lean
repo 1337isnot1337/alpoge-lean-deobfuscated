@@ -63,7 +63,7 @@ theorem baseEmbedding_mem_weight (K : Type) [CommRing K] (f : MvPolynomial ι K)
   rw [baseEmbedding_eq_rename, support_rename_of_injective baseCoordinate_injective] at ha
   obtain ⟨b, hb, rfl⟩ := Finset.mem_image.1 ha
   have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
-  have hdeg : indexWeight p 1 (Finsupp.mapDomain zeroWittCoordIdx3 b) = (b.degree : ℝ) / p := by
+  have hWeightDeg : indexWeight p 1 (Finsupp.mapDomain zeroWittCoordIdx3 b) = (b.degree : ℝ) / p := by
     simp only [indexWeight, Finsupp.weight_apply]
     rw [Finsupp.sum_mapDomain_index (fun _ => by simp) (fun _ _ _ => by simp [add_smul])]
     simp only [zeroWittCoordIdx3, coordWeight, Pi.one_apply, one_mul, nsmul_eq_mul]
@@ -71,7 +71,7 @@ theorem baseEmbedding_mem_weight (K : Type) [CommRing K] (f : MvPolynomial ι K)
     refine Finset.sum_congr rfl fun l _ => ?_
     field_simp
     ring
-  rw [hdeg]
+  rw [hWeightDeg]
   gcongr
   exact_mod_cast le_totalDegree hb
 
@@ -149,10 +149,10 @@ theorem witt_variables_coeff_zero10 (K : Type) [CommRing K] (l : ι) :
 omit [Fintype ι] in
 theorem frobeniusDelta_eq_pow :
     V.frobeniusDelta p = baseEmbedding2 (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _) V.Δ) ^ p := by
-  have hPowBound8 := aeval_pow_char p (R := CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => 2))
+  have hResidue := aeval_pow_char p (R := CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => 2))
     (fun l => X (zeroWittCoordIdx3 l)) V.Δ
   rw [baseEmbedding_map_int]
-  refine Eq.trans ?_ hPowBound8.symm
+  refine Eq.trans ?_ hResidue.symm
   rw [JacobianPresentation.frobeniusDelta, wittFrobeniusSubstitution, ← algebraMap_int_eq, aeval_map_algebraMap]
   simp only [witt_variables_coeff_zero10, Nat.add_one_sub_one, pow_one]
   rfl
@@ -426,7 +426,7 @@ theorem firstCoeffControlled_monomial (m : ι →₀ ℕ) (c : ℤ) :
     firstCoeffControlled p m.degree (monomial m c) := by
   classical
   rw [monomial_eq, Finsupp.prod]
-  have hProdBound : ∀ s : Finset ι, firstCoeffControlled p (∑ l ∈ s, m l)
+  have hSumBound : ∀ s : Finset ι, firstCoeffControlled p (∑ l ∈ s, m l)
       (∏ l ∈ s, (X l : MvPolynomial ι ℤ) ^ m l) := by
     intro s
     induction s using Finset.induction_on with
@@ -434,7 +434,7 @@ theorem firstCoeffControlled_monomial (m : ι →₀ ℕ) (c : ℤ) :
     | insert a s ha ih =>
       rw [Finset.prod_insert ha, Finset.sum_insert ha]
       exact (firstCoeffControlled_X_pow p a (m a)).mul p ih
-  have := (firstCoeffControlled_const p c).mul p (hProdBound m.support)
+  have := (firstCoeffControlled_const p c).mul p (hSumBound m.support)
   rw [zero_add] at this
   exact this
 

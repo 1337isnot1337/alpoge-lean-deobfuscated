@@ -53,7 +53,7 @@ theorem derivation_ext_on_coords (k : Type*) [CommRing k] (ι : Type*) (S : Type
   rw [← Derivation.liftKaehlerDifferential_comp_D D₁ x,
     ← Derivation.liftKaehlerDifferential_comp_D D₂ x, key]
 
-theorem algebra_map_eq_adjoin_root_const (k : Type*) [CommRing k] (ι : Type*) (S : Type*) [CommRing S]
+theorem algebra_map_coord (k : Type*) [CommRing k] (ι : Type*) (S : Type*) [CommRing S]
     (T : Type*) [CommRing T]
     [Algebra (MvPolynomial ι k) S] [Algebra (MvPolynomial ι k) T] [Algebra S T]
     [IsScalarTower (MvPolynomial ι k) S T] (i : ι) :
@@ -72,7 +72,7 @@ theorem partial_deriv_algebraMap (k : Type*) [CommRing k] (ι : Type*) [Decidabl
   have key : restrictDerivation8 k S T (partialDerivation2 k ι T i) = mapDerivationValues2 k S T (partialDerivation2 k ι S i) := by
     refine derivation_ext_on_coords k ι S T _ _ ?_
     intro j
-    rw [restrict_derivation_apply, map_derivation_values_apply, algebra_map_eq_adjoin_root_const k ι S T j]
+    rw [restrict_derivation_apply, map_derivation_values_apply, algebra_map_coord k ι S T j]
     by_cases hij : i = j
     · subst hij
       rw [partial_derivation_coord_self, partial_derivation_coord_self, map_one]

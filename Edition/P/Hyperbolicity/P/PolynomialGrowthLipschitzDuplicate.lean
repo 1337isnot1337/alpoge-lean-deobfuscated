@@ -9,7 +9,7 @@ noncomputable section
 
 open Polynomial
 
-namespace ArithmeticCore.Hyperbolic2.PolyGrowthLipschitz
+namespace ArithmeticCore.Hyperbolic2.eqn_spec
 
 variable {V : Type*} [SeminormedAddCommGroup V] {n : ℕ}
 
@@ -138,7 +138,7 @@ theorem polyLipschitz_eval2 (S : Polynomial (MvPolynomial (Fin n) ℂ)) :
 
 theorem differentiable_eval_two_params_vars (S : Polynomial (MvPolynomial (Fin n) ℂ)) :
     Differentiable ℂ (fun p : (Fin n → ℂ) × ℂ => S.eval₂ (MvPolynomial.eval p.1) p.2) := by
-  have hMapEq : ∀ Δ : MvPolynomial (Fin n) ℂ,
+  have hEvalDiff : ∀ Δ : MvPolynomial (Fin n) ℂ,
       Differentiable ℂ (fun p : (Fin n → ℂ) × ℂ => MvPolynomial.eval p.1 Δ) := by
     intro Δ
     induction Δ using MvPolynomial.induction_on with
@@ -151,7 +151,7 @@ theorem differentiable_eval_two_params_vars (S : Polynomial (MvPolynomial (Fin n
   | add p q hp hq => simp only [eval₂_add]; exact hp.add hq
   | monomial k a =>
     simp only [eval₂_monomial]
-    exact (hMapEq a).mul (differentiable_snd.pow k)
+    exact (hEvalDiff a).mul (differentiable_snd.pow k)
 
 theorem hasDerivAt_eval2 (S : Polynomial (MvPolynomial (Fin n) ℂ)) (ξ : Fin n → ℂ) (s : ℂ) :
     HasDerivAt (fun s => S.eval₂ (MvPolynomial.eval ξ) s)
@@ -166,15 +166,15 @@ theorem norm_root_le_one_add_sum_coeff2 {Q : Polynomial ℂ} (hQ : Q.Monic) {s :
   · linarith
   push Not at h1
   set d := Q.natDegree with hd
-  have hExp : s ^ d = -∑ k ∈ Finset.range d, Q.coeff k * s ^ k := by
+  have hPowEq : s ^ d = -∑ k ∈ Finset.range d, Q.coeff k * s ^ k := by
     rw [eval_eq_sum_range, Finset.sum_range_succ, ← hd] at hs
     have hlead : Q.coeff d = 1 := hQ.coeff_natDegree
     rw [hlead, one_mul] at hs
     linear_combination hs
   rcases Nat.eq_zero_or_pos d with h0 | hpos
-  · rw [h0] at hExp; simp at hExp
+  · rw [h0] at hPowEq; simp at hPowEq
   have hle : ‖s‖ ^ d ≤ (∑ k ∈ Finset.range d, ‖Q.coeff k‖) * ‖s‖ ^ (d - 1) := by
-    calc ‖s‖ ^ d = ‖∑ k ∈ Finset.range d, Q.coeff k * s ^ k‖ := by rw [← norm_pow, hExp, norm_neg]
+    calc ‖s‖ ^ d = ‖∑ k ∈ Finset.range d, Q.coeff k * s ^ k‖ := by rw [← norm_pow, hPowEq, norm_neg]
       _ ≤ ∑ k ∈ Finset.range d, ‖Q.coeff k * s ^ k‖ := norm_sum_le _ _
       _ ≤ ∑ k ∈ Finset.range d, ‖Q.coeff k‖ * ‖s‖ ^ (d - 1) := by
           refine Finset.sum_le_sum fun k hk => ?_
@@ -183,10 +183,10 @@ theorem norm_root_le_one_add_sum_coeff2 {Q : Polynomial ℂ} (hQ : Q.Monic) {s :
           · exact h1.le
           · have := Finset.mem_range.mp hk; omega
       _ = (∑ k ∈ Finset.range d, ‖Q.coeff k‖) * ‖s‖ ^ (d - 1) := by rw [Finset.sum_mul]
-  have hPowBound8 : ‖s‖ ^ d = ‖s‖ * ‖s‖ ^ (d - 1) := by
+  have hNormPow : ‖s‖ ^ d = ‖s‖ * ‖s‖ ^ (d - 1) := by
     rw [← pow_succ']; congr 1; omega
   have hp : 0 < ‖s‖ ^ (d - 1) := by positivity
-  rw [hPowBound8] at hle
+  rw [hNormPow] at hle
   have := le_of_mul_le_mul_right hle hp
   linarith
 
@@ -204,19 +204,19 @@ theorem exists_root_bound_of_monic (P : Polynomial (MvPolynomial (Fin n) ℂ)) (
     by have := Finset.sum_nonneg fun k (_ : k ∈ Finset.range d) => hCoeffNonneg11 k; linarith, fun ξ s hs => ?_⟩
   set B := 1 + ‖ξ‖
   have hB : 1 ≤ B := one_le_one_add_norm ξ
-  set Datum2 := ∑ k ∈ Finset.range d, expBound5 k
+  set tailSum := ∑ k ∈ Finset.range d, expBound5 k
   have hQ : (P.map (MvPolynomial.eval ξ)).Monic := hP.map _
-  have hRoot5 : (P.map (MvPolynomial.eval ξ)).eval s = 0 := by rw [eval_map]; exact hs
-  have h := norm_root_le_one_add_sum_coeff2 hQ hRoot5
+  have hEvalZero : (P.map (MvPolynomial.eval ξ)).eval s = 0 := by rw [eval_map]; exact hs
+  have h := norm_root_le_one_add_sum_coeff2 hQ hEvalZero
   rw [hP.natDegree_map] at h
   simp only [coeff_map] at h
-  have hBD : 1 ≤ B ^ Datum2 := one_le_pow₀ hB
+  have hBD : 1 ≤ B ^ tailSum := one_le_pow₀ hB
   calc ‖s‖ ≤ 1 + ∑ k ∈ Finset.range d, ‖MvPolynomial.eval ξ (P.coeff k)‖ := h
-    _ ≤ 1 + ∑ k ∈ Finset.range d, coeffBound12 k * B ^ Datum2 := by
+    _ ≤ 1 + ∑ k ∈ Finset.range d, coeffBound12 k * B ^ tailSum := by
         gcongr with k hk'
         exact (hk k ξ).trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hB
           (Finset.single_le_sum (fun j _ => Nat.zero_le (expBound5 j)) hk')) (hCoeffNonneg11 k))
-    _ ≤ (1 + ∑ k ∈ Finset.range d, coeffBound12 k) * B ^ Datum2 := by
+    _ ≤ (1 + ∑ k ∈ Finset.range d, coeffBound12 k) * B ^ tailSum := by
         rw [← Finset.sum_mul, add_mul, one_mul]; linarith
 
 theorem PolynomialGrowthAndLipschitz.exists_polynomial_lipschitz_bound_unit_ball {f : V → ℂ} (hf : PolynomialGrowthAndLipschitz f) : ∃ C : ℝ, ∃ D : ℕ, 0 ≤ C ∧
@@ -233,4 +233,4 @@ theorem PolynomialGrowthAndLipschitz.exists_polynomial_lipschitz_bound_unit_ball
   calc C * (1 + ‖p‖ + ‖q‖) ^ D * ‖p - q‖ ≤ C * (3 * (1 + ‖p₀‖)) ^ D * ‖p - q‖ := by gcongr
     _ = C * 3 ^ D * (1 + ‖p₀‖) ^ D * ‖p - q‖ := by rw [mul_pow]; ring
 
-end ArithmeticCore.Hyperbolic2.PolyGrowthLipschitz
+end ArithmeticCore.Hyperbolic2.eqn_spec

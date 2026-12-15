@@ -46,8 +46,8 @@ private lemma log_house_int_cast_le_ceil_mul (additionLawsExistIff : HouseBounds
 private lemma log_house_add_le_sum_succ_mul (additionLawsExistIff : HouseBoundsStatement) {A B : 𝓞 F} {N₁ N₂ : ℕ} {L : ℝ} (h₁ : logHouse A ≤ N₁ * L)
     (h₂ : logHouse B ≤ N₂ * L) (hL : 1 ≤ L) : logHouse (A + B) ≤ ((N₁ + N₂ + 1 : ℕ) : ℝ) * L := by
   refine (log_house_add_le additionLawsExistIff A B).trans ?_
-  have hFirstNonneg : 0 ≤ (N₁ : ℝ) * L := mul_nonneg (Nat.cast_nonneg _) (by linarith)
-  have hSecondAux9 : 0 ≤ (N₂ : ℝ) * L := mul_nonneg (Nat.cast_nonneg _) (by linarith)
+  have hN1LNonneg : 0 ≤ (N₁ : ℝ) * L := mul_nonneg (Nat.cast_nonneg _) (by linarith)
+  have hN2LNonneg : 0 ≤ (N₂ : ℝ) * L := mul_nonneg (Nat.cast_nonneg _) (by linarith)
   have hm : max (logHouse A) (logHouse B) ≤ (N₁ : ℝ) * L + N₂ * L := max_le (by linarith) (by linarith)
   push_cast
   linarith
@@ -170,60 +170,60 @@ theorem hIndependent2 (additionLawsExistIff : HouseBoundsStatement) (modelExists
   intro F _ _ I hI t ht
   classical
   have hFinrankNonneg2 : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.mpr Module.finrank_pos
-  have hBasicBound : (1 : ℝ) ≤ finrank ℚ F := Nat.one_le_cast.mpr Module.finrank_pos
-  have hLD : 1 ≤ onePlusLogAbsDiscriminant F := (additionLawsExistIff F).1
+  have hFinrankGeOne : (1 : ℝ) ≤ finrank ℚ F := Nat.one_le_cast.mpr Module.finrank_pos
+  have hLdGeOne : 1 ≤ onePlusLogAbsDiscriminant F := (additionLawsExistIff F).1
   have hSumMultEqFinrank : ∑ w : InfinitePlace F, (w.mult : ℝ) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
-  have hNBound : Ideal.absNorm I ≠ 0 := fun h => hI (Ideal.absNorm_eq_zero_iff.mp h)
-  have hProdPos8 : (0 : ℝ) < Ideal.absNorm I := by exact_mod_cast Nat.pos_of_ne_zero hNBound
+  have hAbsNormNeZero : Ideal.absNorm I ≠ 0 := fun h => hI (Ideal.absNorm_eq_zero_iff.mp h)
+  have hProdPos8 : (0 : ℝ) < Ideal.absNorm I := by exact_mod_cast Nat.pos_of_ne_zero hAbsNormNeZero
   obtain ⟨D, hD⟩ : ∃ D : ℝ, D = ∑ w : InfinitePlace F, (w.mult : ℝ) * t w - Real.log (Ideal.absNorm I) :=
     ⟨_, rfl⟩
   have hD0 : 0 ≤ D := by rw [hD]; linarith
-  have hDLeMul : (finrank ℚ F : ℝ) * (D / finrank ℚ F) = D := by field_simp
+  have hFinrankMulDiv : (finrank ℚ F : ℝ) * (D / finrank ℚ F) = D := by field_simp
   obtain ⟨X, hX⟩ : ∃ X : ℕ, X = ⌈Real.exp (D / finrank ℚ F)⌉₊ := ⟨_, rfl⟩
   have hy1 : 1 ≤ Real.exp (D / finrank ℚ F) := Real.one_le_exp (div_nonneg hD0 hFinrankNonneg2.le)
-  have hMulLeX : Real.exp (D / finrank ℚ F) ≤ X := hX ▸ Nat.le_ceil _
-  have hPos3 : (0 : ℝ) < X := by linarith
-  have hSizeBound2 : (X : ℝ) ≤ 2 * Real.exp (D / finrank ℚ F) := by
+  have hExpLeX : Real.exp (D / finrank ℚ F) ≤ X := hX ▸ Nat.le_ceil _
+  have hXPos : (0 : ℝ) < X := by linarith
+  have hXLeTwoExp : (X : ℝ) ≤ 2 * Real.exp (D / finrank ℚ F) := by
     have := hX ▸ Nat.ceil_lt_add_one (Real.exp_pos (D / finrank ℚ F)).le
     linarith
-  have hLeLogX : D / finrank ℚ F ≤ Real.log X := by
-    have := Real.log_le_log (Real.exp_pos _) hMulLeX
+  have hDivLeLogX : D / finrank ℚ F ≤ Real.log X := by
+    have := Real.log_le_log (Real.exp_pos _) hExpLeX
     rwa [Real.log_exp] at this
-  have hLogXLe2 : Real.log X ≤ D / finrank ℚ F + Real.log 2 := by
-    have := Real.log_le_log hPos3 hSizeBound2
+  have hLogXLe : Real.log X ≤ D / finrank ℚ F + Real.log 2 := by
+    have := Real.log_le_log hXPos hXLeTwoExp
     rwa [Real.log_mul two_ne_zero (Real.exp_pos _).ne', Real.log_exp, add_comm] at this
-  have hProdBound : ∏ w : InfinitePlace F, Real.exp (t w - D / finrank ℚ F) ^ w.mult = (Ideal.absNorm I : ℝ) := by
+  have hProdExpEqNorm : ∏ w : InfinitePlace F, Real.exp (t w - D / finrank ℚ F) ^ w.mult = (Ideal.absNorm I : ℝ) := by
     have e1 : ∀ w : InfinitePlace F, Real.exp (t w - D / finrank ℚ F) ^ w.mult =
         Real.exp (w.mult * (t w - D / finrank ℚ F)) := fun w => (Real.exp_nat_mul _ _).symm
     have e2 : ∑ w : InfinitePlace F, (w.mult : ℝ) * (t w - D / finrank ℚ F) = Real.log (Ideal.absNorm I) := by
-      have e3 : ∀ w : InfinitePlace F, (w.mult : ℝ) * (t w - D / finrank ℚ F) =
+      have hMultMulEq : ∀ w : InfinitePlace F, (w.mult : ℝ) * (t w - D / finrank ℚ F) =
           (w.mult : ℝ) * t w - (w.mult : ℝ) * (D / finrank ℚ F) := fun w => mul_sub _ _ _
-      rw [Finset.sum_congr rfl (fun w _ => e3 w), Finset.sum_sub_distrib, ← Finset.sum_mul, hSumMultEqFinrank, hDLeMul, hD]
+      rw [Finset.sum_congr rfl (fun w _ => hMultMulEq w), Finset.sum_sub_distrib, ← Finset.sum_mul, hSumMultEqFinrank, hFinrankMulDiv, hD]
       ring
     rw [Finset.prod_congr rfl (fun w _ => e1 w), ← Real.exp_sum, e2, Real.exp_log hProdPos8]
-  obtain ⟨u, huAux3, hu0, hUpperBound7⟩ :=
-    modelExists F I hI (fun w => Real.exp (t w - D / finrank ℚ F)) (fun w => Real.exp_pos _) hProdBound.ge
-  have hAdjoinAux : (u : F) ≠ 0 := by exact_mod_cast hu0
-  have huPos : ∀ w : InfinitePlace F, 0 < w (u : F) := fun w => InfinitePlace.pos_iff.mpr hAdjoinAux
-  have hInd2 : ∀ w : InfinitePlace F, Real.log (w (u : F)) ≤ onePlusLogAbsDiscriminant F + (t w - D / finrank ℚ F) := by
+  obtain ⟨u, huIdeal, hu0, huBound⟩ :=
+    modelExists F I hI (fun w => Real.exp (t w - D / finrank ℚ F)) (fun w => Real.exp_pos _) hProdExpEqNorm.ge
+  have huNeZero : (u : F) ≠ 0 := by exact_mod_cast hu0
+  have hPlacePos : ∀ w : InfinitePlace F, 0 < w (u : F) := fun w => InfinitePlace.pos_iff.mpr huNeZero
+  have hLogPlaceLe : ∀ w : InfinitePlace F, Real.log (w (u : F)) ≤ onePlusLogAbsDiscriminant F + (t w - D / finrank ℚ F) := by
     intro w
-    have := Real.log_le_log (huPos w) (hUpperBound7 w)
+    have := Real.log_le_log (hPlacePos w) (huBound w)
     rwa [Real.log_mul (Real.exp_pos _).ne' (Real.exp_pos _).ne', Real.log_exp, Real.log_exp] at this
   have hnorm : Real.log (Ideal.absNorm I) ≤ ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w (u : F)) := by
     rw [← log_norm_eq_sum_places additionLawsExistIff u hu0]
     have hdvd : Ideal.absNorm I ∣ Ideal.absNorm (Ideal.span {u}) :=
-      Ideal.absNorm_dvd_absNorm_of_le ((Ideal.span_singleton_le_iff_mem I).2 huAux3)
+      Ideal.absNorm_dvd_absNorm_of_le ((Ideal.span_singleton_le_iff_mem I).2 huIdeal)
     rw [Ideal.absNorm_span_singleton] at hdvd
-    have hNonzero : (Algebra.norm ℤ u).natAbs ≠ 0 := Int.natAbs_ne_zero.mpr (Algebra.norm_ne_zero_iff.mpr hu0)
+    have hNormNatAbsNeZero : (Algebra.norm ℤ u).natAbs ≠ 0 := Int.natAbs_ne_zero.mpr (Algebra.norm_ne_zero_iff.mpr hu0)
     have hle : (Ideal.absNorm I : ℝ) ≤ |((Algebra.norm ℤ u : ℤ) : ℝ)| := by
-      have h := Nat.le_of_dvd (Nat.pos_of_ne_zero hNonzero) hdvd
+      have h := Nat.le_of_dvd (Nat.pos_of_ne_zero hNormNatAbsNeZero) hdvd
       have h' : ((Ideal.absNorm I : ℕ) : ℝ) ≤ (((Algebra.norm ℤ u).natAbs : ℕ) : ℝ) := by exact_mod_cast h
       rwa [Nat.cast_natAbs, Int.cast_abs] at h'
     unfold integerLogHeight
     exact Real.log_le_log hProdPos8 (hle.trans (le_max_right _ _))
-  have hXNeZero : X ≠ 0 := by exact_mod_cast hPos3.ne'
-  have hXZero : (X : 𝓞 F) ≠ 0 := by
+  have hXNeZero : X ≠ 0 := by exact_mod_cast hXPos.ne'
+  have hXCastNeZero : (X : 𝓞 F) ≠ 0 := by
     intro h
     have h' := congrArg (fun z : 𝓞 F => (z : F)) h
     simp only [map_natCast, map_zero] at h'
@@ -232,53 +232,53 @@ theorem hIndependent2 (additionLawsExistIff : HouseBoundsStatement) (modelExists
     intro w
     have e : (((X : 𝓞 F) * u : 𝓞 F) : F) = (X : F) * (u : F) := by push_cast; ring
     rw [e, map_mul, InfinitePlace.map_natCast]
-  have hLogBound12 : ∀ w : InfinitePlace F,
+  have hLogMulSplit : ∀ w : InfinitePlace F,
       Real.log (w (((X : 𝓞 F) * u : 𝓞 F) : F)) = Real.log X + Real.log (w (u : F)) := by
     intro w
-    rw [hw w, Real.log_mul hPos3.ne' (huPos w).ne']
+    rw [hw w, Real.log_mul hXPos.ne' (hPlacePos w).ne']
   obtain ⟨e, he⟩ : ∃ e : InfinitePlace F → ℝ,
       ∀ w, e w = Real.log (w (((X : 𝓞 F) * u : 𝓞 F) : F)) - t w := ⟨_, fun _ => rfl⟩
-  have hNonneg : 0 ≤ onePlusLogAbsDiscriminant F + Real.log 2 := by linarith [Real.log_nonneg (one_le_two : (1 : ℝ) ≤ 2)]
-  have heAux3 : ∀ w, e w ≤ onePlusLogAbsDiscriminant F + Real.log 2 := by
+  have hLdLogTwoNonneg : 0 ≤ onePlusLogAbsDiscriminant F + Real.log 2 := by linarith [Real.log_nonneg (one_le_two : (1 : ℝ) ≤ 2)]
+  have hEUpper : ∀ w, e w ≤ onePlusLogAbsDiscriminant F + Real.log 2 := by
     intro w
-    rw [he, hLogBound12]
-    linarith [hInd2 w]
+    rw [he, hLogMulSplit]
+    linarith [hLogPlaceLe w]
   have hsum : 0 ≤ ∑ w : InfinitePlace F, (w.mult : ℝ) * e w := by
     have e1 : ∀ w : InfinitePlace F, (w.mult : ℝ) * e w =
         (w.mult : ℝ) * Real.log X + ((w.mult : ℝ) * Real.log (w (u : F)) - (w.mult : ℝ) * t w) := by
       intro w
-      rw [he, hLogBound12]
+      rw [he, hLogMulSplit]
       ring
     rw [Finset.sum_congr rfl (fun w _ => e1 w), Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul,
       hSumMultEqFinrank]
     have h1 : D ≤ (finrank ℚ F : ℝ) * Real.log X := by
-      have := mul_le_mul_of_nonneg_left hLeLogX hFinrankNonneg2.le
-      rwa [hDLeMul] at this
+      have := mul_le_mul_of_nonneg_left hDivLeLogX hFinrankNonneg2.le
+      rwa [hFinrankMulDiv] at this
     rw [hD] at h1
     linarith
-  have hLow4 : ∀ w, -((finrank ℚ F : ℝ) * (onePlusLogAbsDiscriminant F + Real.log 2)) ≤ e w := by
+  have hELower : ∀ w, -((finrank ℚ F : ℝ) * (onePlusLogAbsDiscriminant F + Real.log 2)) ≤ e w := by
     intro w
     have h1 := Finset.add_sum_erase Finset.univ (fun v : InfinitePlace F => (v.mult : ℝ) * e v) (Finset.mem_univ w)
     have h2 : ∑ v ∈ Finset.univ.erase w, (v.mult : ℝ) * e v ≤
         ∑ v : InfinitePlace F, (v.mult : ℝ) * (onePlusLogAbsDiscriminant F + Real.log 2) :=
-      (Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (heAux3 v) (Nat.cast_nonneg _)).trans
+      (Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (hEUpper v) (Nat.cast_nonneg _)).trans
         (Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _)
-          fun v _ _ => mul_nonneg (Nat.cast_nonneg _) hNonneg)
+          fun v _ _ => mul_nonneg (Nat.cast_nonneg _) hLdLogTwoNonneg)
     rw [← Finset.sum_mul, hSumMultEqFinrank] at h2
     have hm1 : (1 : ℝ) ≤ w.mult := InfinitePlace.one_le_mult
     have h3 : -((finrank ℚ F : ℝ) * (onePlusLogAbsDiscriminant F + Real.log 2)) ≤ (w.mult : ℝ) * e w := by
       linarith
     by_cases hEvalNonneg : 0 ≤ e w
-    · linarith [mul_nonneg hFinrankNonneg2.le hNonneg]
-    · have hKey14 := not_le.mp hEvalNonneg
+    · linarith [mul_nonneg hFinrankNonneg2.le hLdLogTwoNonneg]
+    · have hLt := not_le.mp hEvalNonneg
       nlinarith
-  have hLogTwo : Real.log 2 ≤ onePlusLogAbsDiscriminant F := by linarith [Real.log_two_lt_d9]
-  refine ⟨(X : 𝓞 F) * u, Ideal.mul_mem_left I _ huAux3, mul_ne_zero hXZero hu0, fun w => ?_⟩
+  have hLogTwoLeLd : Real.log 2 ≤ onePlusLogAbsDiscriminant F := by linarith [Real.log_two_lt_d9]
+  refine ⟨(X : 𝓞 F) * u, Ideal.mul_mem_left I _ huIdeal, mul_ne_zero hXCastNeZero hu0, fun w => ?_⟩
   rw [← he, abs_le]
   constructor
-  · have := hLow4 w
+  · have := hELower w
     nlinarith
-  · have := heAux3 w
+  · have := hEUpper w
     nlinarith
 
 theorem small_height_existence_of_house_bounds (additionLawsExistIff : HouseBoundsStatement) : SmallHeightExistence := by
@@ -290,7 +290,7 @@ theorem small_height_existence_of_house_bounds (additionLawsExistIff : HouseBoun
   have hH : ∀ i, ht (x i) ≤ ∑ j, ht (x j) := fun i => Finset.single_le_sum (fun j _ => hHtNonneg j) (Finset.mem_univ i)
   have hFinrankNonneg2 : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   have hProdPos8 : 0 < ∏ i, n i := Finset.prod_pos fun i _ => hn i
-  have hLogNormBound : Real.log ((∏ i, n i : ℕ) : ℝ) ≤ finrank ℚ F * ∑ i, ht (x i) := by
+  have hLogProdLe : Real.log ((∏ i, n i : ℕ) : ℝ) ≤ finrank ℚ F * ∑ i, ht (x i) := by
     rw [Nat.cast_prod, Real.log_prod (fun i _ => by exact_mod_cast (hn i).ne'), Finset.mul_sum]
     exact Finset.sum_le_sum fun i _ => hLogBound28 i
   have hyx : ∀ i, ((((∏ j ∈ Finset.univ.erase i, n j : ℕ) : 𝓞 F) * y₀ i : 𝓞 F) : F) =
@@ -301,17 +301,17 @@ theorem small_height_existence_of_house_bounds (additionLawsExistIff : HouseBoun
       change algebraMap (𝓞 F) F _ = _
       rw [map_mul, map_natCast]
     rw [e, hy₀ i, ← mul_assoc, ← Nat.cast_mul, Finset.prod_erase_mul _ _ (Finset.mem_univ i)]
-  refine ⟨∏ i, n i, fun i => ((∏ j ∈ Finset.univ.erase i, n j : ℕ) : 𝓞 F) * y₀ i, hProdPos8, hLogNormBound,
+  refine ⟨∏ i, n i, fun i => ((∏ j ∈ Finset.univ.erase i, n j : ℕ) : 𝓞 F) * y₀ i, hProdPos8, hLogProdLe,
     fun i => ⟨hyx i, ?_⟩⟩
   have hL : 0 ≤ 2 * (finrank ℚ F : ℝ) * ∑ j, ht (x j) :=
     mul_nonneg (mul_nonneg zero_le_two hFinrankNonneg2) (Finset.sum_nonneg fun j _ => hHtNonneg j)
   rw [log_house_le_iff additionLawsExistIff _ _ hL]
   intro w
   rw [hyx i, map_mul, InfinitePlace.map_natCast]
-  have hExpUpper : ((∏ j, n j : ℕ) : ℝ) ≤ Real.exp (finrank ℚ F * ∑ j, ht (x j)) := by
+  have hProdLeExp : ((∏ j, n j : ℕ) : ℝ) ≤ Real.exp (finrank ℚ F * ∑ j, ht (x j)) := by
     have hpos : (0 : ℝ) < ((∏ j, n j : ℕ) : ℝ) := by exact_mod_cast hProdPos8
     rw [← Real.exp_log hpos]
-    exact Real.exp_le_exp.mpr hLogNormBound
+    exact Real.exp_le_exp.mpr hLogProdLe
   have hwx : w (x i) ≤ Real.exp (finrank ℚ F * ∑ j, ht (x j)) := by
     have h1 := hw i w
     have h2 : Real.log (max 1 (w (x i))) ≤ finrank ℚ F * ∑ j, ht (x j) :=
@@ -320,7 +320,7 @@ theorem small_height_existence_of_house_bounds (additionLawsExistIff : HouseBoun
     exact (le_max_right _ _).trans h2
   calc ((∏ j, n j : ℕ) : ℝ) * w (x i)
       ≤ Real.exp (finrank ℚ F * ∑ j, ht (x j)) * Real.exp (finrank ℚ F * ∑ j, ht (x j)) :=
-        mul_le_mul hExpUpper hwx (apply_nonneg w _) (Real.exp_pos _).le
+        mul_le_mul hProdLeExp hwx (apply_nonneg w _) (Real.exp_pos _).le
     _ = Real.exp (2 * (finrank ℚ F : ℝ) * ∑ j, ht (x j)) := by rw [← Real.exp_add]; ring_nf
 
 theorem arithmetic_bounds_of_house_bounds : integerEstimateReduction := fun additionLawsExistIff => ⟨hIndependent2 additionLawsExistIff, specialization_bounds_of_house_bounds additionLawsExistIff, small_height_existence_of_house_bounds additionLawsExistIff⟩

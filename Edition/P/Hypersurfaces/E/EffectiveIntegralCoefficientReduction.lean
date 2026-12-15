@@ -56,7 +56,7 @@ theorem second_effective_condition_of_bounds : ArithmeticComputability2 → Heig
   have h₃ := hAbsSum (n + d) n (Nat.le_add_right _ _) d (Nat.le_add_left _ _)
   have h₄ := gatherAt n
   have hQ := hF.map (Int.castRingHom ℚ)
-  obtain ⟨-, s2, hSumEstimate3, hFrame6, hFrame7, hFrame8, -⟩ := symplecticForm n ℚ (map (Int.castRingHom ℚ) F)
+  obtain ⟨-, s2, ofThreeMoreIterates, auxCurveVanishing, doubleAckScale, dominatesAckSix, -⟩ := symplecticForm n ℚ (map (Int.castRingHom ℚ) F)
   obtain ⟨g, hg⟩ := hc ℚ (finrank_self ℚ) D.natAbs _ (Int.natAbs_pos.2 D_one_pos) hQ fun O h => ⟨map (Int.castRingHom O) F, by rw [map_map, RingHom.ext_int (RingHom.comp _ _)],
     eq_zero_of_jacobian_certificate hD ((O.valuation_eq_one_iff _).2 (by
       show O.valuation (D : ℚ) = 1
@@ -67,24 +67,24 @@ theorem second_effective_condition_of_bounds : ArithmeticComputability2 → Heig
   have hNPos4 : (1 : ℝ) ≤ |(D : ℝ)| := by exact_mod_cast Int.one_le_abs D_one_pos
   have H1 : 1 ≤ rowSchedule (f (n + d)) 1 |(D : ℝ)| := hNPos4.trans (hScaleEst _ 0 1 1 0 _ 0 le_rfl hNPos4).1
   simp only [discr_rat, Int.cast_one, abs_one, mul_one, Nat.cast_natAbs, Int.cast_abs] at hg
-  obtain ⟨b, E, hDNeZero8, hENonneg7, hE, t1, t2, hHeightBound⟩ := h₂ ℚ _ _ (finrank_self ℚ) H1 (hSumEstimate3 g.val d hQ) (hFrame7 g (eq_zero_of_jacobian_certificate hD (Int.cast_ne_zero.2 D_one_pos).isUnit)) fun α =>
+  obtain ⟨b, E, hDNeZero8, hENonneg7, hE, t1, t2, hHeightBound⟩ := h₂ ℚ _ _ (finrank_self ℚ) H1 (ofThreeMoreIterates g.val d hQ) (doubleAckScale g (eq_zero_of_jacobian_certificate hD (Int.cast_ne_zero.2 D_one_pos).isUnit)) fun α =>
     ⟨⟨1, one_pos, Nat.cast_one.trans_le H1, by rw [Nat.cast_one, one_mul]; exact (hg α).1⟩, (hg α).2⟩
   obtain ⟨γ, hγ⟩ : ∃ γ : GL (Fin n) ℚ, γ.val = (b : ℚ) • g.val := ⟨Units.mk0 (b : ℚ) (Nat.cast_ne_zero.2 hDNeZero8.ne') • g, rfl⟩
-  rw [← hFrame6 _ _ d hQ, ← hγ] at t1 t2 hHeightBound
+  rw [← auxCurveVanishing _ _ d hQ, ← hγ] at t1 t2 hHeightBound
   have io (y : ℚ) : (∀ O : ValuationSubring ℚ, y ∈ O) ↔ IsIntegral ℤ y := by simpa using interleave.1 ℚ 1 y one_pos
   have t0 : (d * D * E : ℤ) ≠ 0 := mul_ne_zero (mul_ne_zero (by omega) D_one_pos) (by omega)
-  have lift2 (O : ValuationSubring ℚ) := (binaryEncode n d ℚ O _ hQ).2.2 γ ((d * D * E : ℤ) : ℚ) hd (intCast_mem O _) (fun α => ⟨by rw [coeff_map]; exact intCast_mem O _, (io _).2 (t1 α) O⟩)
+  have hValBound (O : ValuationSubring ℚ) := (binaryEncode n d ℚ O _ hQ).2.2 γ ((d * D * E : ℤ) : ℚ) hd (intCast_mem O _) (fun α => ⟨by rw [coeff_map]; exact intCast_mem O _, (io _).2 (t1 α) O⟩)
     (by push_cast; exact (binaryEncode n d ℚ O _ hQ).2.1 _ _ (natCast_mem O E) (low hF hD O)) (by
       rw [mul_comm]
       push_cast
-      exact (binaryEncode n d ℚ O _ (hSumEstimate3 γ.val d hQ)).2.1 _ _ (mul_mem (natCast_mem O d) (intCast_mem O D)) (t2 O))
-  obtain ⟨Q, hFirstProduct, hSecondProduct⟩ := exists_lattice_map_of_integral_denominators t0 fun i j => ⟨(io _).1 fun O => (lift2 O i j).1, (io _).1 fun O => (lift2 O i j).2⟩
-  obtain ⟨β, hβ⟩ := h₄ _ _ Q (finrank_fin_fun ℤ) hFirstProduct
-  obtain ⟨u, hu⟩ := hSecondProduct _ β hβ
+      exact (binaryEncode n d ℚ O _ (ofThreeMoreIterates γ.val d hQ)).2.1 _ _ (mul_mem (natCast_mem O d) (intCast_mem O D)) (t2 O))
+  obtain ⟨Q, hQ2, hQSpec⟩ := exists_lattice_map_of_integral_denominators t0 fun i j => ⟨(io _).1 fun O => (hValBound O i j).1, (io _).1 fun O => (hValBound O i j).2⟩
+  obtain ⟨β, hβ⟩ := h₄ _ _ Q (finrank_fin_fun ℤ) hQ2
+  obtain ⟨u, hu⟩ := hQSpec _ β hβ
   refine ⟨u, fun α => ?_⟩
   have T1 : (1 : ℝ) ≤ |((d * D * E : ℤ) : ℝ)| := by exact_mod_cast Int.one_le_abs t0
   have hOneLePow : (1 : ℝ) ≤ (6 * n + 13) ^ n := one_le_pow₀ (by have : (0 : ℝ) ≤ n := n.cast_nonneg; linarith)
-  have k := (h₃ _ _ ((hSumEstimate3 γ.val d hQ).map (algebraMap ℚ ℂ)) ((Nat.one_le_cast.2 hENonneg7).trans hE)).2 (((γ⁻¹).val * u.val.map (Int.castRingHom ℚ)).map (algebraMap ℚ ℂ)) _ (hHeightBound _).1
+  have k := (h₃ _ _ ((ofThreeMoreIterates γ.val d hQ).map (algebraMap ℚ ℂ)) ((Nat.one_le_cast.2 hENonneg7).trans hE)).2 (((γ⁻¹).val * u.val.map (Int.castRingHom ℚ)).map (algebraMap ℚ ℂ)) _ (hHeightBound _).1
     (one_le_mul_of_one_le_of_one_le hOneLePow T1) hu α
   rw [← ((symplecticForm n ℚ _).2.2.2.2.2.1 ℂ _).1, s2, Units.mul_inv_cancel_left, ← ((symplecticForm n ℤ F).2.2.2.2.2.1 ℚ _).1, coeff_map, coeff_map, eq_intCast, map_intCast, Complex.norm_intCast] at k
   rw [Int.cast_mul, Int.cast_mul, abs_mul, abs_mul, Int.cast_natCast, Int.cast_natCast, Nat.abs_cast, Nat.abs_cast] at k

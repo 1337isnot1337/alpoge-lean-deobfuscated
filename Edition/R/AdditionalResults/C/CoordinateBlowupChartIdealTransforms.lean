@@ -150,18 +150,18 @@ theorem comap_coordinate_center_ideal (k : Type u) [Field k] (m : ℕ)
 theorem chart_coordinate_ideal_comap {X X₁ : Scheme.{u}} {k : Type u} [Field k]
     {p : X ⟶ Spec (CommRingCat.of k)} {p₁ : X₁ ⟶ Spec (CommRingCat.of k)}
     {U : X.Opens} {V : X₁.Opens} {m : ℕ} {S : Finset (Fin m)} {s : Fin m}
-    (c : JacobianChart p U m) (c₁ : JacobianChart p₁ V m)
+    (c : EtaleCoordinateChart p U m) (c₁ : EtaleCoordinateChart p₁ V m)
     (g : V.toScheme ⟶ U.toScheme)
     (hg : c₁.map ≫ coordinateBlowupChartMap k m S s = g ≫ c.map) (T : Finset (Fin m)) :
     (c.coordinateIdeal T).comap g =
       ((coordinateSubspaceIdeal k m T).comap (coordinateBlowupChartMap k m S s)).comap c₁.map := by
-  rw [JacobianChart.coordinate_ideal_eq_comap, ← Scheme.IdealSheafData.comap_comp, ← hg,
+  rw [EtaleCoordinateChart.coordinate_ideal_eq_comap, ← Scheme.IdealSheafData.comap_comp, ← hg,
     Scheme.IdealSheafData.comap_comp]
 
 theorem chart_comap_coordinate_ideal_mem_ne {X X₁ : Scheme.{u}} {k : Type u} [Field k]
     {p : X ⟶ Spec (CommRingCat.of k)} {p₁ : X₁ ⟶ Spec (CommRingCat.of k)}
     {U : X.Opens} {V : X₁.Opens} {m : ℕ} {S : Finset (Fin m)} {s : Fin m}
-    (c : JacobianChart p U m) (c₁ : JacobianChart p₁ V m)
+    (c : EtaleCoordinateChart p U m) (c₁ : EtaleCoordinateChart p₁ V m)
     (g : V.toScheme ⟶ U.toScheme)
     (hg : c₁.map ≫ coordinateBlowupChartMap k m S s = g ≫ c.map)
     (j : Fin m) (hj : j ∈ S) (hjs : j ≠ s) :
@@ -174,7 +174,7 @@ theorem chart_comap_coordinate_ideal_mem_ne {X X₁ : Scheme.{u}} {k : Type u} [
 theorem chart_comap_coordinate_ideal_pivot {X X₁ : Scheme.{u}} {k : Type u} [Field k]
     {p : X ⟶ Spec (CommRingCat.of k)} {p₁ : X₁ ⟶ Spec (CommRingCat.of k)}
     {U : X.Opens} {V : X₁.Opens} {m : ℕ} {S : Finset (Fin m)} {s : Fin m}
-    (c : JacobianChart p U m) (c₁ : JacobianChart p₁ V m)
+    (c : EtaleCoordinateChart p U m) (c₁ : EtaleCoordinateChart p₁ V m)
     (g : V.toScheme ⟶ U.toScheme)
     (hg : c₁.map ≫ coordinateBlowupChartMap k m S s = g ≫ c.map) :
     (c.coordinateIdeal {s}).comap g = c₁.coordinateIdeal {s} := by
@@ -185,7 +185,7 @@ theorem chart_comap_coordinate_ideal_pivot {X X₁ : Scheme.{u}} {k : Type u} [F
 theorem chart_comap_coordinate_ideal_not_mem {X X₁ : Scheme.{u}} {k : Type u} [Field k]
     {p : X ⟶ Spec (CommRingCat.of k)} {p₁ : X₁ ⟶ Spec (CommRingCat.of k)}
     {U : X.Opens} {V : X₁.Opens} {m : ℕ} {S : Finset (Fin m)} {s : Fin m}
-    (c : JacobianChart p U m) (c₁ : JacobianChart p₁ V m)
+    (c : EtaleCoordinateChart p U m) (c₁ : EtaleCoordinateChart p₁ V m)
     (g : V.toScheme ⟶ U.toScheme)
     (hg : c₁.map ≫ coordinateBlowupChartMap k m S s = g ≫ c.map)
     (j : Fin m) (hj : j ∉ S) :
@@ -197,7 +197,7 @@ theorem chart_comap_coordinate_ideal_not_mem {X X₁ : Scheme.{u}} {k : Type u} 
 theorem chart_comap_coordinate_center_ideal {X X₁ : Scheme.{u}} {k : Type u} [Field k]
     {p : X ⟶ Spec (CommRingCat.of k)} {p₁ : X₁ ⟶ Spec (CommRingCat.of k)}
     {U : X.Opens} {V : X₁.Opens} {m : ℕ} {S : Finset (Fin m)} {s : Fin m}
-    (c : JacobianChart p U m) (c₁ : JacobianChart p₁ V m)
+    (c : EtaleCoordinateChart p U m) (c₁ : EtaleCoordinateChart p₁ V m)
     (g : V.toScheme ⟶ U.toScheme)
     (hg : c₁.map ≫ coordinateBlowupChartMap k m S s = g ≫ c.map) (hs : s ∈ S) :
     (c.coordinateIdeal S).comap g = c₁.coordinateIdeal {s} := by

@@ -45,23 +45,23 @@ def affineSpacePolynomialMap (k : Type u) [Field k] (m : ℕ) :
 variable {X : Scheme.{u}} {k : Type u} [Field k] {p : X ⟶ Spec (CommRingCat.of k)}
   {U : X.Opens} {m : ℕ}
 
-def JacobianChart.coord2 (c : JacobianChart p U m) (j : Fin m) : Γ(X, U) :=
+def EtaleCoordinateChart.coord2 (c : EtaleCoordinateChart p U m) (j : Fin m) : Γ(X, U) :=
   U.topIso.hom.hom
     (c.map.appTop.hom
       (AffineSpace.coord (Spec (CommRingCat.of k)) (ULift.up j : ULift.{u} (Fin m))))
 
-theorem JacobianChart.coord_def (c : JacobianChart p U m) (j : Fin m) :
+theorem EtaleCoordinateChart.coord_def (c : EtaleCoordinateChart p U m) (j : Fin m) :
     c.coord2 j =
       U.topIso.hom.hom
         (c.map.appTop.hom
           (AffineSpace.coord (Spec (CommRingCat.of k)) (ULift.up j : ULift.{u} (Fin m)))) :=
   rfl
 
-def JacobianChart.polynomialMap (c : JacobianChart p U m) :
+def EtaleCoordinateChart.polynomialMap (c : EtaleCoordinateChart p U m) :
     MvPolynomial (ULift.{u} (Fin m)) k →+* Γ(X, U) :=
   (U.topIso.hom.hom.comp c.map.appTop.hom).comp (affineSpacePolynomialMap k m)
 
-theorem JacobianChart.polynomial_map_def (c : JacobianChart p U m) :
+theorem EtaleCoordinateChart.polynomial_map_def (c : EtaleCoordinateChart p U m) :
     c.polynomialMap = (U.topIso.hom.hom.comp c.map.appTop.hom).comp (affineSpacePolynomialMap k m) :=
   rfl
 
@@ -87,9 +87,9 @@ private theorem affine_space_polynomial_map_X (K : Type u) [Field K] (n : ℕ) (
   rw [← spec_iso_inv_app_top_coord K n j]
   exact app_top_hom_inv_apply _ _
 
-@[simp] theorem JacobianChart.polynomial_map_X (c : JacobianChart p U m) (j : Fin m) :
+@[simp] theorem EtaleCoordinateChart.polynomial_map_X (c : EtaleCoordinateChart p U m) (j : Fin m) :
     c.polynomialMap (MvPolynomial.X (ULift.up j : ULift.{u} (Fin m))) = c.coord2 j := by
-  rw [JacobianChart.polynomial_map_def, JacobianChart.coord_def]
+  rw [EtaleCoordinateChart.polynomial_map_def, EtaleCoordinateChart.coord_def]
   simp only [RingHom.comp_apply, affine_space_polynomial_map_X]
 
 private theorem spec_iso_hom_comp_spec_map_C (K : Type u) [Field K] (n : ℕ) :
@@ -104,7 +104,7 @@ private theorem spec_iso_hom_comp_spec_map_C (K : Type u) [Field K] (n : ℕ) :
     simp
   rw [← h, Iso.hom_inv_id_assoc]
 
-theorem JacobianChart.polynomial_map_comp_C (c : JacobianChart p U m) :
+theorem EtaleCoordinateChart.polynomial_map_comp_C (c : EtaleCoordinateChart p U m) :
     c.polynomialMap.comp (MvPolynomial.C : k →+* MvPolynomial (ULift.{u} (Fin m)) k) =
       baseRingHom2 k p U := by
   have hC : CommRingCat.ofHom (MvPolynomial.C : k →+* MvPolynomial (ULift.{u} (Fin m)) k) ≫
@@ -125,21 +125,21 @@ theorem JacobianChart.polynomial_map_comp_C (c : JacobianChart p U m) :
   have h := congrArg CommRingCat.Hom.hom key
   exact RingHom.ext fun x => DFunLike.congr_fun h x
 
-theorem JacobianChart.polynomial_map_C (c : JacobianChart p U m) (a : k) :
+theorem EtaleCoordinateChart.polynomial_map_C (c : EtaleCoordinateChart p U m) (a : k) :
     c.polynomialMap (MvPolynomial.C a) = baseRingHom2 k p U a :=
-  DFunLike.congr_fun (JacobianChart.polynomial_map_comp_C c) a
+  DFunLike.congr_fun (EtaleCoordinateChart.polynomial_map_comp_C c) a
 
-theorem JacobianChart.polynomial_map_etale (c : JacobianChart p U m) (hU : IsAffineOpen U) :
+theorem EtaleCoordinateChart.polynomial_map_etale (c : EtaleCoordinateChart p U m) (hU : IsAffineOpen U) :
     c.polynomialMap.Etale := by
   have hAffine2 : IsAffine U.toScheme := hU
-  have hLimit : AlgebraicGeometry.Etale c.map := c.etale2
-  have hAffineSpace : IsAffine (affineCoordinateSpace k m) := inferInstance
-  have hMapAux : IsIso (Scheme.Hom.appTop
+  have hEtale : AlgebraicGeometry.Etale c.map := c.etale2
+  have hAffine : IsAffine (affineCoordinateSpace k m) := inferInstance
+  have hIsoAppTop : IsIso (Scheme.Hom.appTop
       (AffineSpace.SpecIso (ULift.{u} (Fin m)) (CommRingCat.of k)).hom) :=
     inferInstanceAs (IsIso
       ((AffineSpace.SpecIso (ULift.{u} (Fin m)) (CommRingCat.of k)).hom.app ⊤))
   have hEtaleRespectsIso : RingHom.RespectsIso @RingHom.Etale := RingHom.Etale.respectsIso
-  have hMapEq12 : RingHom.Etale (Scheme.Hom.appTop c.map).hom :=
+  have hEtaleApp : RingHom.Etale (Scheme.Hom.appTop c.map).hom :=
     AlgebraicGeometry.HasRingHomProperty.iff_of_isAffine.mp c.etale2
   exact (hEtaleRespectsIso.cancel_left_isIso
       ((Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial (ULift.{u} (Fin m)) k))).inv)
@@ -148,46 +148,46 @@ theorem JacobianChart.polynomial_map_etale (c : JacobianChart p U m) (hU : IsAff
     ((hEtaleRespectsIso.cancel_left_isIso
         (Scheme.Hom.appTop (AffineSpace.SpecIso (ULift.{u} (Fin m)) (CommRingCat.of k)).hom)
         (Scheme.Hom.appTop c.map ≫ U.topIso.hom)).mpr
-      ((hEtaleRespectsIso.cancel_right_isIso (Scheme.Hom.appTop c.map) U.topIso.hom).mpr hMapEq12))
+      ((hEtaleRespectsIso.cancel_right_isIso (Scheme.Hom.appTop c.map) U.topIso.hom).mpr hEtaleApp))
 
-@[reducible] def JacobianChart.algebra (c : JacobianChart p U m) :
+@[reducible] def EtaleCoordinateChart.algebra (c : EtaleCoordinateChart p U m) :
     Algebra (MvPolynomial (ULift.{u} (Fin m)) k) Γ(X, U) :=
   c.polynomialMap.toAlgebra
 
-theorem JacobianChart.algebra_map_eq_polynomial_map (c : JacobianChart p U m) :
+theorem EtaleCoordinateChart.algebra_map_eq_polynomial_map (c : EtaleCoordinateChart p U m) :
     @algebraMap (MvPolynomial (ULift.{u} (Fin m)) k) Γ(X, U) _ _ c.algebra = c.polynomialMap :=
   rfl
 
-theorem JacobianChart.algebra_etale (c : JacobianChart p U m) (hU : IsAffineOpen U) :
+theorem EtaleCoordinateChart.algebra_etale (c : EtaleCoordinateChart p U m) (hU : IsAffineOpen U) :
     @Algebra.Etale (MvPolynomial (ULift.{u} (Fin m)) k) Γ(X, U) _ _ c.algebra := by
-  have h : c.polynomialMap.Etale := JacobianChart.polynomial_map_etale c hU
+  have h : c.polynomialMap.Etale := EtaleCoordinateChart.polynomial_map_etale c hU
   exact h
 
-theorem JacobianChart.algebra_formally_etale (c : JacobianChart p U m) (hU : IsAffineOpen U) :
+theorem EtaleCoordinateChart.algebra_formally_etale (c : EtaleCoordinateChart p U m) (hU : IsAffineOpen U) :
     @Algebra.FormallyEtale (MvPolynomial (ULift.{u} (Fin m)) k) Γ(X, U) _ _ c.algebra := by
-  have h := JacobianChart.algebra_etale c hU
+  have h := EtaleCoordinateChart.algebra_etale c hU
   exact h.1
 
-theorem JacobianChart.isScalarTower_fractionRing (c : JacobianChart p U m) :
+theorem EtaleCoordinateChart.is_scalar_tower (c : EtaleCoordinateChart p U m) :
     @IsScalarTower k (MvPolynomial (ULift.{u} (Fin m)) k) Γ(X, U)
       (@Algebra.toSMul k (MvPolynomial (ULift.{u} (Fin m)) k) _ _ _)
       (@Algebra.toSMul (MvPolynomial (ULift.{u} (Fin m)) k) Γ(X, U) _ _ c.algebra)
-      (@Algebra.toSMul k Γ(X, U) _ _ (sectionAlgebra k p U)) := by
-  let chartAlgebra : Algebra (MvPolynomial (ULift.{u} (Fin m)) k) Γ(X, U) := c.algebra
-  let sectionsAlgebra : Algebra k Γ(X, U) := sectionAlgebra k p U
+      (@Algebra.toSMul k Γ(X, U) _ _ (sectionsAlgebra4 k p U)) := by
+  let polyAlgebra : Algebra (MvPolynomial (ULift.{u} (Fin m)) k) Γ(X, U) := c.algebra
+  let sectionsAlgebra : Algebra k Γ(X, U) := sectionsAlgebra4 k p U
   refine IsScalarTower.of_algebraMap_eq fun x => ?_
-  exact (JacobianChart.polynomial_map_C c x).symm
+  exact (EtaleCoordinateChart.polynomial_map_C c x).symm
 
 private theorem ideal_eq_of_map_top_iso_inv_eq {X₁ : Scheme.{u}} (V : X₁.Opens)
     {J₁ J₂ : Ideal Γ(X₁, V)}
     (hIndexJ : Ideal.map V.topIso.inv.hom J₁ = Ideal.map V.topIso.inv.hom J₂) : J₁ = J₂ := by
-  have auxiliaryBlockCompatibility : (V.topIso.hom.hom).comp (V.topIso.inv.hom) = RingHom.id _ := by
+  have hCompId : (V.topIso.hom.hom).comp (V.topIso.inv.hom) = RingHom.id _ := by
     ext x
     exact Iso.inv_hom_id_apply V.topIso x
   have key : ∀ J : Ideal Γ(X₁, V),
       Ideal.map V.topIso.hom.hom (Ideal.map V.topIso.inv.hom J) = J := by
     intro J
-    rw [Ideal.map_map, auxiliaryBlockCompatibility, Ideal.map_id]
+    rw [Ideal.map_map, hCompId, Ideal.map_id]
   rw [← key J₁, hIndexJ, key J₂]
 
 private theorem inclusion_app_le_eq_top_iso_inv {X₁ : Scheme.{u}} (V : X₁.Opens)
@@ -196,7 +196,7 @@ private theorem inclusion_app_le_eq_top_iso_inv {X₁ : Scheme.{u}} (V : X₁.Op
   simp
   exact Scheme.presheaf_map_eq_of_parallel X₁ _ _
 
-theorem JacobianChart.ideal_eq_span_coords (c : JacobianChart p U m) (hU : IsAffineOpen U)
+theorem EtaleCoordinateChart.ideal_eq_span_coords (c : EtaleCoordinateChart p U m) (hU : IsAffineOpen U)
     (I : X.IdealSheafData) (S : Finset (Fin m))
     (h : restrictIdeal2 I U = c.coordinateIdeal S) :
     I.ideal ⟨U, hU⟩ = Ideal.span (c.coord2 '' (S : Set (Fin m))) := by
@@ -211,7 +211,7 @@ theorem JacobianChart.ideal_eq_span_coords (c : JacobianChart p U m) (hU : IsAff
       ⟨⊤, isAffineOpen_top U.toScheme⟩ e
   have hR : (c.coordinateIdeal S).ideal ⟨⊤, isAffineOpen_top U.toScheme⟩
       = Ideal.map U.topIso.inv.hom (Ideal.span (c.coord2 '' (S : Set (Fin m)))) := by
-    rw [JacobianChart.coordinate_ideal_eq_comap, Scheme.IdealSheafData.comap_ideal_top_eq_map,
+    rw [EtaleCoordinateChart.coordinate_ideal_eq_comap, Scheme.IdealSheafData.comap_ideal_top_eq_map,
       coordinate_subspace_ideal_eq, AlgebraicGeometry.Scheme.IdealSheafData.of_ideal_top_ideal_top,
       Ideal.map_span, Ideal.map_span, ← Set.image_comp, ← Set.image_comp]
     refine congrArg Ideal.span (Set.image_congr fun j _ => ?_)
@@ -221,11 +221,11 @@ theorem JacobianChart.ideal_eq_span_coords (c : JacobianChart p U m) (hU : IsAff
     rw [← hL, ← hR, h]
   exact ideal_eq_of_map_top_iso_inv_eq U hfin
 
-theorem JacobianChart.algebra_coord_eq_chart_coord (c : JacobianChart p U m) (j : Fin m) :
+theorem EtaleCoordinateChart.algebra_coord_eq_chart_coord (c : EtaleCoordinateChart p U m) (j : Fin m) :
     @CoordinateDerivations2.coord2 k _ (ULift.{u} (Fin m)) Γ(X, U) _ c.algebra
       (ULift.up j : ULift.{u} (Fin m)) = c.coord2 j := by
   have h : c.polynomialMap (MvPolynomial.X (ULift.up j : ULift.{u} (Fin m))) = c.coord2 j :=
-    JacobianChart.polynomial_map_X c j
+    EtaleCoordinateChart.polynomial_map_X c j
   exact h
 
 end SchemeGeometry

@@ -38,9 +38,9 @@ end HeightFromPlaceBounds
 
 open HeightFromPlaceBounds in
 theorem height_from_place_bounds_holds : HeightFromPlaceBounds := by
-  intro F _ _ ι κ _ _ u b A E hA hSup4 hnon
+  intro F _ _ ι κ _ _ u b A E hA hEPos hnon
   set w : Unit ⊕ κ → F := Sum.elim (fun _ => 1) b
-  have hNonneg : 0 < A := by linarith
+  have hAPos : 0 < A := by linarith
   rcases eq_or_ne u 0 with rfl | hu
   · rw [logHeight_zero]
     have h1 := logHeight_nonneg w
@@ -48,15 +48,15 @@ theorem height_from_place_bounds_holds : HeightFromPlaceBounds := by
     positivity
   have hw0 : w ≠ 0 := fun h => one_ne_zero (congrFun h (Sum.inl ()))
   have hM (v : AbsoluteValue F ℝ) : 0 ≤ ⨆ j, v (w j) := Real.iSup_nonneg fun j => v.nonneg _
-  have hPowBound8 (v : AbsoluteValue F ℝ) : max 1 (⨆ i, v (b i)) ^ E ≤ (⨆ j, v (w j)) ^ E :=
+  have hMaxLe (v : AbsoluteValue F ℝ) : max 1 (⨆ i, v (b i)) ^ E ≤ (⨆ j, v (w j)) ^ E :=
     pow_le_pow_left₀ (le_max_of_le_left zero_le_one) (max_one_sup_le_sup_prepend v b) E
-  have hArchBound2 : ∀ v ∈ archAbsVal (K := F), ⨆ k, v (u k) ≤ A * (⨆ j, v (w j)) ^ E := fun v hWitness =>
-    Real.iSup_le (fun k => (hSup4 v hWitness k).trans (mul_le_mul_of_nonneg_left (hPowBound8 v) hNonneg.le))
-      (mul_nonneg hNonneg.le (pow_nonneg (hM v) E))
+  have hArchBound : ∀ v ∈ archAbsVal (K := F), ⨆ k, v (u k) ≤ A * (⨆ j, v (w j)) ^ E := fun v hv =>
+    Real.iSup_le (fun k => (hEPos v hv k).trans (mul_le_mul_of_nonneg_left (hMaxLe v) hAPos.le))
+      (mul_nonneg hAPos.le (pow_nonneg (hM v) E))
   have h1 : (archAbsVal.map fun v => ⨆ k, v (u k)).prod ≤
       A ^ finrank ℚ F * (archAbsVal.map fun v => ⨆ j, v (w j)).prod ^ E := by
     calc _ ≤ (archAbsVal.map fun v => A * (⨆ j, v (w j)) ^ E).prod :=
-          Multiset.prod_map_le_prod_map₀ _ _ (fun v _ => Real.iSup_nonneg fun k => v.nonneg _) hArchBound2
+          Multiset.prod_map_le_prod_map₀ _ _ (fun v _ => Real.iSup_nonneg fun k => v.nonneg _) hArchBound
       _ = _ := by
         rw [Multiset.prod_map_mul, Multiset.map_const', Multiset.prod_replicate, Multiset.prod_map_pow,
           ← totalWeight, totalWeight_eq_finrank]
@@ -65,16 +65,16 @@ theorem height_from_place_bounds_holds : HeightFromPlaceBounds := by
     rw [finprod_pow (nonarch_sup_abs_eventually_eq_one hw0)]
     exact finprod_le_finprod₀ (nonarch_sup_abs_eventually_eq_one hu) (fun v => Real.iSup_nonneg fun k => v.val.nonneg _)
       ((nonarch_sup_abs_eventually_eq_one hw0).pow E) fun v =>
-        Real.iSup_le (fun k => (hnon v.val v.2 k).trans (hPowBound8 v.val)) (pow_nonneg (hM _) E)
+        Real.iSup_le (fun k => (hnon v.val v.2 k).trans (hMaxLe v.val)) (pow_nonneg (hM _) E)
   have hu' : mulHeight u ≤ A ^ finrank ℚ F * mulHeight w ^ E := by
     rw [Height.mulHeight_eq hu, Height.mulHeight_eq hw0, mul_pow, ← mul_assoc]
     exact mul_le_mul h1 h2 (finprod_nonneg fun v => Real.iSup_nonneg fun k => v.val.nonneg _)
-      (mul_nonneg (pow_nonneg hNonneg.le _) (pow_nonneg (Multiset.prod_nonneg fun x hx => by
+      (mul_nonneg (pow_nonneg hAPos.le _) (pow_nonneg (Multiset.prod_nonneg fun x hx => by
         obtain ⟨v, -, rfl⟩ := Multiset.mem_map.mp hx; exact hM v) _))
   calc logHeight u = Real.log (mulHeight u) := rfl
     _ ≤ Real.log (A ^ finrank ℚ F * mulHeight w ^ E) := Real.log_le_log (mulHeight_pos u) hu'
     _ = _ := by
-      rw [Real.log_mul (pow_pos hNonneg _).ne' (pow_pos (mulHeight_pos w) E).ne', Real.log_pow, Real.log_pow]
+      rw [Real.log_mul (pow_pos hAPos _).ne' (pow_pos (mulHeight_pos w) E).ne', Real.log_pow, Real.log_pow]
       rfl
 
 end ArithmeticCore.WeightedCopyFamily.IsolatedPointHeightBound

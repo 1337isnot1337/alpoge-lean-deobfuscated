@@ -139,7 +139,7 @@ theorem disc_tangent_frame_step : DiscFrameExistenceStep := by
   set B : ℂ → Fin n → ComplexVec N := fun z j => Matrix.of (U z) *ᵥ f j with hBDef
   set L : ℂ → Fin (n + 1) → ComplexVec N := fun z =>
     Fin.cons (a z ᵥ* Matrix.of (R z)) fun j => ℓ j.succ ᵥ* (Matrix.of (W z) * Matrix.of (P z)) with hLDef
-  have hBTau : ∀ z ∈ closedBall (0 : ℂ) 1, ∀ j, B z j = Matrix.of (P z) *ᵥ B z j := fun z hz j => by
+  have hBFixed : ∀ z ∈ closedBall (0 : ℂ) 1, ∀ j, B z j = Matrix.of (P z) *ᵥ B z j := fun z hz j => by
     simp only [hBDef]
     calc Matrix.of (U z) *ᵥ f j = Matrix.of (U z) *ᵥ (Matrix.of (P 0) *ᵥ f j) := by rw [hPf]
       _ = (Matrix.of (P z) * Matrix.of (U z)) *ᵥ f j := by rw [Matrix.mulVec_mulVec, (hUW z hz).2]
@@ -147,18 +147,18 @@ theorem disc_tangent_frame_step : DiscFrameExistenceStep := by
   have hBasis : ∀ z ∈ closedBall (0 : ℂ) 1, C.IsFrame2 (X z) (Fin.cons (X z) (B z)) ∧
       ∀ a b, L z a ⬝ᵥ (Fin.cons (X z) (B z) : Fin (n + 1) → ComplexVec N) b = if a = b then 1 else 0 := by
     intro z hz
-    have hBCone : ∀ j, C.IsTangent2 (X z) (B z j) := fun j => by rw [hBTau z hz j]; exact hPCone z hz _
+    have hBCone : ∀ j, C.IsTangent2 (X z) (B z j) := fun j => by rw [hBFixed z hz j]; exact hPCone z hz _
     have hLDual : ∀ a b, L z a ⬝ᵥ (Fin.cons (X z) (B z) : Fin (n + 1) → ComplexVec N) b = if a = b then 1 else 0 := by
       intro b c
       refine Fin.cases ?_ (fun j => ?_) b <;> refine Fin.cases ?_ (fun k => ?_) c
       · simp only [hLDef, Fin.cons_zero, ite_true]
         rw [← Matrix.dotProduct_mulVec, (hRT z hz).2 _ (hXCone z hz), haProp z hz]
       · simp only [hLDef, Fin.cons_zero, Fin.cons_succ, (Fin.succ_ne_zero k).symm, ite_false]
-        rw [← Matrix.dotProduct_mulVec, (hRT z hz).2 _ (hBCone k), hBTau z hz k, hAPZero z hz]
+        rw [← Matrix.dotProduct_mulVec, (hRT z hz).2 _ (hBCone k), hBFixed z hz k, hAPZero z hz]
       · simp only [hLDef, Fin.cons_zero, Fin.cons_succ, Fin.succ_ne_zero j, ite_false]
         rw [← Matrix.dotProduct_mulVec, ← Matrix.mulVec_mulVec, hPXZero z hz, Matrix.mulVec_zero, dotProduct_zero]
       · simp only [hLDef, Fin.cons_succ, Fin.succ_inj]
-        rw [← Matrix.dotProduct_mulVec, ← Matrix.mulVec_mulVec, ← hBTau z hz k, hBDef]
+        rw [← Matrix.dotProduct_mulVec, ← Matrix.mulVec_mulVec, ← hBFixed z hz k, hBDef]
         simp only
         rw [Matrix.mulVec_mulVec, (hUW z hz).1, Matrix.one_mulVec, hDual2]
     refine ⟨⟨hXC z hz, fun b => ?_, linear_independent_of_dual_pairing2 hLDual⟩, hLDual⟩
@@ -166,7 +166,7 @@ theorem disc_tangent_frame_step : DiscFrameExistenceStep := by
     · simpa using hXCone z hz
     · simpa using hBCone j
   have hBNonvanishing : IsAdmissibleFunction B := disk_regular_pi fun j => disk_regular_mul_vec hU (disk_regular_const2 (f j))
-  have hSumNonvanishing : IsAdmissibleFunction L := by
+  have hLNonvanishing : IsAdmissibleFunction L := by
     refine disk_regular_pi fun b => ?_
     refine Fin.cases ?_ (fun j => ?_) b
     · simpa [hLDef] using disk_regular_vec_mul hR ha
@@ -175,14 +175,14 @@ theorem disc_tangent_frame_step : DiscFrameExistenceStep := by
       exact h
   obtain ⟨T1, hT1⟩ := exists_uniform_bound_rescaled hX
   obtain ⟨t2Bound, hT2⟩ := exists_uniform_bound_rescaled hBNonvanishing
-  obtain ⟨t3Bound, hT3Cube⟩ := exists_uniform_bound_rescaled hSumNonvanishing
+  obtain ⟨t3Bound, hT3Cube⟩ := exists_uniform_bound_rescaled hLNonvanishing
   refine ⟨max (max T1 t2Bound) t3Bound, fun r hr => ⟨fun z => B (r * z), fun z => L (r * z), ?_, ?_, ?_, ?_⟩⟩
   · intro z hz
-    have hZEstimate : ((r : ℂ) * z) ∈ closedBall (0 : ℂ) 1 := by
+    have hScaledMem : ((r : ℂ) * z) ∈ closedBall (0 : ℂ) 1 := by
       rw [mem_closedBall_zero_iff, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr.1]
       have h1 := mem_closedBall_zero_iff.mp hz
       nlinarith [norm_nonneg z, hr.1, hr.2]
-    exact hBasis _ hZEstimate
+    exact hBasis _ hScaledMem
   · exact disk_bound_mono2 (hT1 r hr) (le_trans (le_max_left _ _) (le_max_left _ _))
   · exact disk_bound_mono2 (hT2 r hr) (le_trans (le_max_right _ _) (le_max_left _ _))
   · exact disk_bound_mono2 (hT3Cube r hr) (le_max_right _ _)

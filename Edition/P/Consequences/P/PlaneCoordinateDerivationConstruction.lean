@@ -34,7 +34,7 @@ theorem plane_derivation_basis_reduction : PlaneDerivationBasisReduction := by
     intro g hg b
     have h := congrArg (fun D : Derivation ℚ K K ↦ D (ψ (X b))) hg
     fin_cases b <;> simpa [Fin.sum_univ_two, hX] using h
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span K (Set.range shiftDerivation) := by
+  have hSpanTop : ⊤ ≤ Submodule.span K (Set.range shiftDerivation) := by
     intro D _
     refine (Submodule.mem_span_range_iff_exists_fun _).2
       ⟨fun a ↦ D (ψ (X a)), (sub_eq_zero.1 (Derivation.ext fun z ↦ ?_)).symm⟩
@@ -42,6 +42,6 @@ theorem plane_derivation_basis_reduction : PlaneDerivationBasisReduction := by
     refine hV K _ _ ?_ z (by rw [hC 2 ⊥ K ψ hψ]; trivial)
     rintro _ ⟨b, rfl⟩
     fin_cases b <;> simp [Fin.sum_univ_two, hX]
-  exact ⟨Basis.mk hli homogeneous_eq_span_variable_pow, fun a b ↦ by rw [Basis.mk_apply, hX]⟩
+  exact ⟨Basis.mk hli hSpanTop, fun a b ↦ by rw [Basis.mk_apply, hX]⟩
 
 end ArithmeticResults.PairHeightReductions

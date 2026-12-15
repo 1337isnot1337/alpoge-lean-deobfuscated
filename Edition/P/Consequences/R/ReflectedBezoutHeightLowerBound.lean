@@ -38,10 +38,10 @@ private theorem exists_bounded_dual_bezout {A B : K[X]} {n : ℕ} (hAB : IsCopri
     (∃ r s : K[X], r.natDegree ≤ n - 1 ∧ s.natDegree ≤ n - 1 ∧
       r * A + s * B = X ^ (n - 1 + n)) ∧
       ∃ u v : K[X], u.natDegree ≤ n - 1 ∧ v.natDegree ≤ n - 1 ∧ u * A + v * B = 1 := by
-  have hBezoutAux := ArithmeticResults.AuxiliaryLemmas.exists_bezout_natDegree_le_pred
+  have boundAux := ArithmeticResults.AuxiliaryLemmas.exists_bezout_natDegree_le_pred
   have hA : A.natDegree ≤ n := hmax ▸ le_max_left _ _
   have hB : B.natDegree ≤ n := hmax ▸ le_max_right _ _
-  obtain ⟨u, v, huv, hu, hWitness⟩ := hBezoutAux K A B n hAB hn hmax
+  obtain ⟨u, v, huv, hu, hWitness⟩ := boundAux K A B n hAB hn hmax
   have hlead : A.coeff n ≠ 0 ∨ B.coeff n ≠ 0 := by
     rcases le_total A.natDegree B.natDegree with h | h
     · right
@@ -54,24 +54,24 @@ private theorem exists_bounded_dual_bezout {A B : K[X]} {n : ℕ} (hAB : IsCopri
       rintro rfl
       simp only [natDegree_zero] at *
       omega
-  have hZeroTerm : A.coeff 0 ≠ 0 ∨ B.coeff 0 ≠ 0 := by
+  have hConstCoeffNeZero : A.coeff 0 ≠ 0 ∨ B.coeff 0 ≠ 0 := by
     by_contra! h
     exact not_isUnit_X (hAB.isUnit_of_dvd' (X_dvd_iff.2 h.1) (X_dvd_iff.2 h.2))
   have hcop : IsCoprime (A.reflect n) (B.reflect n) :=
     coprime_of_bezout_X_pow (reflect_bezout_eq_X_pow hA hB hu hWitness huv)
       (by simpa [coeff_reflect] using hlead)
-  have hMaximal : max (A.reflect n).natDegree (B.reflect n).natDegree = n := by
+  have hMaxReflectDegree : max (A.reflect n).natDegree (B.reflect n).natDegree = n := by
     refine le_antisymm (max_le ?_ ?_) ?_
     · exact natDegree_reflect_le.trans (by omega)
     · exact natDegree_reflect_le.trans (by omega)
-    · rcases hZeroTerm with h | h
+    · rcases hConstCoeffNeZero with h | h
       · exact le_max_of_le_left (le_natDegree_of_ne_zero (by simpa [coeff_reflect] using h))
       · exact le_max_of_le_right (le_natDegree_of_ne_zero (by simpa [coeff_reflect] using h))
-  obtain ⟨u', v', huv', hu', hv'⟩ := hBezoutAux K _ _ n hcop hn hMaximal
+  obtain ⟨u', v', huv', hu', hv'⟩ := boundAux K _ _ n hcop hn hMaxReflectDegree
   refine ⟨⟨u'.reflect (n - 1), v'.reflect (n - 1), natDegree_reflect_le.trans (by omega),
     natDegree_reflect_le.trans (by omega), ?_⟩, u, v, hu, hWitness, huv⟩
-  simpa using reflect_bezout_eq_X_pow ((le_max_left _ _).trans hMaximal.le)
-    ((le_max_right _ _).trans hMaximal.le) hu' hv' huv'
+  simpa using reflect_bezout_eq_X_pow ((le_max_left _ _).trans hMaxReflectDegree.le)
+    ((le_max_right _ _).trans hMaxReflectDegree.le) hu' hv' huv'
 
 section NumberField
 
@@ -87,8 +87,8 @@ open Height in
 private theorem height_lower_bound_of_dual_bezout (hF : BivariateFamilyHeightBound) {A B r s u v : F[X]} {n : ℕ} {b : ℝ}
     (hb : 0 ≤ b) (hrs : r * A + s * B = X ^ (n - 1 + n)) (huv : u * A + v * B = 1)
     (hr : r.natDegree ≤ n - 1) (hs : s.natDegree ≤ n - 1) (hu : u.natDegree ≤ n - 1)
-    (hWitness : v.natDegree ≤ n - 1) (computable_bound_principle : ∀ k, ht (r.coeff k) ≤ b) (hsb : ∀ k, ht (s.coeff k) ≤ b)
-    (hUpperBound7 : ∀ k, ht (u.coeff k) ≤ b) (hvb : ∀ k, ht (v.coeff k) ≤ b) (w : F) :
+    (hWitness : v.natDegree ≤ n - 1) (hrCoeff : ∀ k, ht (r.coeff k) ≤ b) (hsCoeff : ∀ k, ht (s.coeff k) ≤ b)
+    (huCoeff : ∀ k, ht (u.coeff k) ≤ b) (hvb : ∀ k, ht (v.coeff k) ≤ b) (w : F) :
     n * logHeight ![w, 1] ≤ logHeight ![A.eval w, B.eval w] +
       finrank ℚ F * (Real.log 2 + ((n : ℝ) + 1) ^ 2 * (1 + 4 * b)) := by
   let q : Fin 2 × Fin 2 → MvPolynomial (Fin 2) F := fun a ↦
@@ -104,7 +104,7 @@ private theorem height_lower_bound_of_dual_bezout (hF : BivariateFamilyHeightBou
   have hcoeff : ∀ a m, ht ((q a).coeff m) ≤ b := by
     rintro ⟨i, j⟩ m
     fin_cases i <;> fin_cases j
-    exacts [hhom r computable_bound_principle m, hhom s hsb m, hhom u hUpperBound7 m, hhom v hvb m]
+    exacts [hhom r hrCoeff m, hhom s hsCoeff m, hhom u huCoeff m, hhom v hvb m]
   have hM := hF F (Fin 2 × Fin 2) q n b hb
     (fun a ↦ (hq a).totalDegree_le.trans (Nat.sub_le n 1)) hcoeff
   have key := logHeight_eval_ge (N := n) hq (fun j ↦ MvPolynomial.C (![A.eval w, B.eval w] j))
@@ -115,7 +115,7 @@ private theorem height_lower_bound_of_dual_bezout (hF : BivariateFamilyHeightBou
       · simpa [q, Fin.sum_univ_two, eval_homogenize hu, eval_homogenize hWitness] using
           congrArg (eval w) huv
   simp only [MvPolynomial.eval_C] at key
-  have hlog : Real.log (Nat.card (Fin 2) ^ totalWeight F * max (mulHeightBound q) 1) =
+  have hLogWeightBound : Real.log (Nat.card (Fin 2) ^ totalWeight F * max (mulHeightBound q) 1) =
       finrank ℚ F * Real.log 2 + Real.log (max (mulHeightBound q) 1) := by
     rw [Real.log_mul (by simp) (one_pos.trans_le (le_max_right _ _)).ne', Real.log_pow,
       totalWeight_eq_finrank]
@@ -134,16 +134,16 @@ theorem derive_projective_height_lower_bound : RationalFunctionHeightLowerBoundR
   rw [hn] at hng ⊢
   rcases Nat.eq_zero_or_pos n with rfl | hpos
   · simpa using add_nonneg (ht_nonneg (B.eval w / A.eval w)) (Nat.cast_nonneg (G' g))
-  obtain ⟨⟨r₀, s₀, hr₀, hs₀, hScaleComparison3⟩, u₀, v₀, hAux4, hv₀, hDualBezout⟩ := exists_bounded_dual_bezout hAB hpos hn
+  obtain ⟨⟨r₀, s₀, hr₀, hs₀, hBezoutPrimal⟩, u₀, v₀, hUBound, hv₀, hDualBezout⟩ := exists_bounded_dual_bezout hAB hpos hn
   have hA' := hA.mono (show g ≤ 2 * g + 1 by omega)
   have hB' := hB.mono (show g ≤ 2 * g + 1 by omega)
-  obtain ⟨r, s, hr, hs, computable_bound_principle, hsb, hrs⟩ := hC (2 * g + 1) (n - 1) F A B _ (by omega) hA' hB'
-    (polynomial_bound_X_pow (by omega)) ⟨r₀, s₀, hr₀, hs₀, hScaleComparison3⟩
-  obtain ⟨u, v, hu, hWitness, hUpperBound7, hvb, huv⟩ := hC (2 * g + 1) (n - 1) F A B 1 (by omega) hA' hB'
-    (polynomial_bound_one _) ⟨u₀, v₀, hAux4, hv₀, hDualBezout⟩
+  obtain ⟨r, s, hr, hs, hrCoeff, hsCoeff, hrs⟩ := hC (2 * g + 1) (n - 1) F A B _ (by omega) hA' hB'
+    (polynomial_bound_X_pow (by omega)) ⟨r₀, s₀, hr₀, hs₀, hBezoutPrimal⟩
+  obtain ⟨u, v, hu, hWitness, huCoeff, hvb, huv⟩ := hC (2 * g + 1) (n - 1) F A B 1 (by omega) hA' hB'
+    (polynomial_bound_one _) ⟨u₀, v₀, hUBound, hv₀, hDualBezout⟩
   have key := height_lower_bound_of_dual_bezout hF (Nat.cast_nonneg (G (2 * g + 1))) hrs huv hr hs hu hWitness
-    computable_bound_principle.2 hsb.2 hUpperBound7.2 hvb.2 w
-  have hEstimate20 : 1 + (g + 1) ^ 2 * (1 + 4 * G (2 * g + 1)) ≤ G' g := by
+    hrCoeff.2 hsCoeff.2 huCoeff.2 hvb.2 w
+  have hGrowthBound : 1 + (g + 1) ^ 2 * (1 + 4 * G (2 * g + 1)) ≤ G' g := by
     have h := hL.1
     have hc {k : ℕ} (hk : 2 ≤ k) : 1000 ≤ G^[k] g := h.up (h.thousand_le_iterate g) hk
     have hg2 : g ≤ G^[2] g := h.le_growth_iterate 2 g
@@ -162,7 +162,7 @@ theorem derive_projective_height_lower_bound : RationalFunctionHeightLowerBoundR
       linarith
     have hn' : ((n : ℝ) + 1) ^ 2 ≤ ((g : ℝ) + 1) ^ 2 := by gcongr
     have : (1 + ((g : ℝ) + 1) ^ 2 * (1 + 4 * (G (2 * g + 1) : ℝ))) ≤ G' g := by
-      exact_mod_cast hEstimate20
+      exact_mod_cast hGrowthBound
     nlinarith [Nat.cast_nonneg (α := ℝ) (G (2 * g + 1))]
   rw [ht, ht, Height.logHeight₁_div_eq_logHeight, Height.logHeight_swap,
     Height.logHeight₁_eq_logHeight]

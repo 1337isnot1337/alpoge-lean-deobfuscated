@@ -20,8 +20,8 @@ variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
 private lemma dvd_of_transcendental_common_zero {G H : k[X][X]} {t y : K} (ht : Transcendental k t)
     (hG : Irreducible G) (hIndexWeightEq : 0 < G.natDegree)
-    (hyEq3 : G.eval₂ (aeval t : k[X] →ₐ[k] K).toRingHom y = 0)
-    (hHeightEq3 : H.eval₂ (aeval t : k[X] →ₐ[k] K).toRingHom y = 0) : G ∣ H := by
+    (hGEval4 : G.eval₂ (aeval t : k[X] →ₐ[k] K).toRingHom y = 0)
+    (hHEval8 : H.eval₂ (aeval t : k[X] →ₐ[k] K).toRingHom y = 0) : G ∣ H := by
   have hinj : Function.Injective (aeval t : k[X] →ₐ[k] K).toRingHom :=
     transcendental_iff_injective.mp ht
   set f : FractionRing k[X] →+* K := IsFractionRing.lift hinj
@@ -34,7 +34,7 @@ private lemma dvd_of_transcendental_common_zero {G H : k[X][X]} {t y : K} (ht : 
   by_contra hNotDvd2
   obtain ⟨a, b, hab⟩ := hirr.coprime_iff_not_dvd.mpr hNotDvd2
   have := congrArg (eval₂ f y) hab
-  rw [eval₂_add, eval₂_mul, eval₂_mul, eval₂_map, eval₂_map, hf, hyEq3, hHeightEq3, eval₂_one] at this
+  rw [eval₂_add, eval₂_mul, eval₂_mul, eval₂_map, eval₂_map, hf, hGEval4, hHEval8, eval₂_one] at this
   simp at this
 
 theorem exists_valuation_at_specialized_factor : FactorPlaceExists := by

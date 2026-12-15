@@ -160,15 +160,15 @@ theorem evaluate_weights_congr {N : ℕ} {p q : PowerSeries R} (h : ∀ k ≤ N,
   sum_congr rfl fun k hk => by rw [h k (Nat.lt_succ_iff.mp (mem_range.mp hk))]
 
 private theorem evaluate_weights_inverse_le_two (hν : ν 1 ≤ 1) (hr : 0 ≤ r) {W V : PowerSeries R} (hWV : W * V = 1)
-    (hAux6 : constantCoeff W = 1) (hW : ∀ N, weightedCoeffSum ν r N (W - 1) ≤ 1 / 2) (N : ℕ) :
+    (hConstCoeff11 : constantCoeff W = 1) (hW : ∀ N, weightedCoeffSum ν r N (W - 1) ≤ 1 / 2) (N : ℕ) :
     weightedCoeffSum ν r N V ≤ 2 := by
   have hV : V = 1 - (W - 1) * V := by rw [sub_mul, hWV, one_mul]; ring
-  have h0 : constantCoeff (W - 1) = 0 := by simp [hAux6]
+  have h0 : constantCoeff (W - 1) = 0 := by simp [hConstCoeff11]
   induction N with
   | zero =>
     have hc : coeff 0 V = 1 := by
       have := congrArg constantCoeff hWV
-      rw [map_mul, hAux6, one_mul, map_one] at this
+      rw [map_mul, hConstCoeff11, one_mul, map_one] at this
       simpa using this
     simp only [weightedCoeffSum, zero_add, range_one, sum_singleton, hc, pow_zero, mul_one]
     linarith
@@ -183,7 +183,7 @@ private theorem evaluate_weights_inverse_le_two (hν : ν 1 ≤ 1) (hr : 0 ≤ r
       _ = 2 := by norm_num
 
 theorem coeff_pow_and_inverse_pow_bound (hν : ν 1 ≤ 1) (hr : 0 < r) {W V : PowerSeries R} (hWV : W * V = 1)
-    (hAux6 : constantCoeff W = 1) (hW : ∀ N, weightedCoeffSum ν r N (W - 1) ≤ 1 / 2) (j n : ℕ) :
+    (hConstCoeff11 : constantCoeff W = 1) (hW : ∀ N, weightedCoeffSum ν r N (W - 1) ≤ 1 / 2) (j n : ℕ) :
     ν (coeff n (W ^ j)) ≤ 2 ^ j / r ^ n ∧ ν (coeff n (V ^ j)) ≤ 2 ^ j / r ^ n := by
   have hrn : 0 < r ^ n := pow_pos hr n
   have key : ∀ q : PowerSeries R, weightedCoeffSum ν r n q ≤ 2 → ν (coeff n (q ^ j)) ≤ 2 ^ j / r ^ n := by
@@ -192,7 +192,7 @@ theorem coeff_pow_and_inverse_pow_bound (hν : ν 1 ≤ 1) (hr : 0 < r) {W V : P
     refine (weighted_coeff_le_evaluate_weights ν hr.le le_rfl _).trans ?_
     exact (evaluate_weights_pow_le ν hν hr.le n j q).trans
       (pow_le_pow_left₀ (evaluate_weights_nonneg ν hr.le n q) hq j)
-  refine ⟨key W ?_, key V (evaluate_weights_inverse_le_two ν hν hr.le hWV hAux6 hW n)⟩
+  refine ⟨key W ?_, key V (evaluate_weights_inverse_le_two ν hν hr.le hWV hConstCoeff11 hW n)⟩
   calc weightedCoeffSum ν r n W = weightedCoeffSum ν r n (1 + (W - 1)) := by rw [add_sub_cancel]
     _ ≤ weightedCoeffSum ν r n 1 + weightedCoeffSum ν r n (W - 1) := evaluate_weights_add_le  ν hr.le _ _ _
     _ ≤ 1 + 1 / 2 := add_le_add (evaluate_weights_one_le ν hν n) (hW n)

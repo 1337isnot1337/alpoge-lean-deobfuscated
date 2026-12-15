@@ -59,34 +59,34 @@ private theorem pow_card_sq_dvd_mul_radical_le_prod (N : ℕ → ℕ) (J : ℕ) 
     P ^ #{i ∈ range J | ∃ p : ℕ, p.Prime ∧ P < p ∧ p ^ 2 ∣ N i} *
         (abcRadical (∏ i ∈ range J, N i) : ℝ) ≤ ∏ i ∈ range J, (N i : ℝ) := by
   set B := {i ∈ range J | ∃ p : ℕ, p.Prime ∧ P < p ∧ p ^ 2 ∣ N i}
-  have hqLower : ∀ i ∈ range J, 1 ≤ (N i : ℝ) / abcRadical (N i) := by
+  have hOneLeRatio : ∀ i ∈ range J, 1 ≤ (N i : ℝ) / abcRadical (N i) := by
     intro i hi
     have hpos := natural_radical_pos4 (N i)
     rw [le_div_iff₀ (by exact_mod_cast hpos), one_mul]
     exact_mod_cast Nat.le_of_dvd (Nat.pos_of_ne_zero (hN i (mem_range.1 hi)))
       (Nat.prod_primeFactors_dvd _)
-  have hQLe : ∀ i ∈ B, P ≤ (N i : ℝ) / abcRadical (N i) := by
+  have hPLeRatio : ∀ i ∈ B, P ≤ (N i : ℝ) / abcRadical (N i) := by
     intro i hi
     obtain ⟨hi, p, hp, hPp, hdvd⟩ := mem_filter.1 hi
-    have hRewrite12 := hN i (mem_range.1 hi)
+    have hNi := hN i (mem_range.1 hi)
     have hpos := natural_radical_pos4 (N i)
     rw [le_div_iff₀ (by exact_mod_cast hpos)]
     have hle : p * abcRadical (N i) ≤ N i :=
-      Nat.le_of_dvd (Nat.pos_of_ne_zero hRewrite12) (prime_mul_natural_radical_dvd_of_sq_dvd hRewrite12 hp hdvd)
+      Nat.le_of_dvd (Nat.pos_of_ne_zero hNi) (prime_mul_natural_radical_dvd_of_sq_dvd hNi hp hdvd)
     calc P * abcRadical (N i) ≤ p * abcRadical (N i) :=
           mul_le_mul_of_nonneg_right hPp.le (Nat.cast_nonneg _)
       _ ≤ N i := by exact_mod_cast hle
   have hsplit := prod_filter_mul_prod_filter_not (range J)
     (fun i => ∃ p : ℕ, p.Prime ∧ P < p ∧ p ^ 2 ∣ N i) (fun i => (N i : ℝ) / abcRadical (N i))
-  have hRest : 1 ≤ ∏ i ∈ range J with ¬ ∃ p : ℕ, p.Prime ∧ P < p ∧ p ^ 2 ∣ N i,
+  have hOneLeProd : 1 ≤ ∏ i ∈ range J with ¬ ∃ p : ℕ, p.Prime ∧ P < p ∧ p ^ 2 ∣ N i,
       (N i : ℝ) / abcRadical (N i) :=
-    one_le_prod₀ fun i hi => hqLower i (mem_filter.1 hi).1
+    one_le_prod₀ fun i hi => hOneLeRatio i (mem_filter.1 hi).1
   have h1 : P ^ #B ≤ ∏ i ∈ range J, (N i : ℝ) / abcRadical (N i) := by
     rw [← hsplit]
     calc P ^ #B = ∏ i ∈ B, P := (prod_const P).symm
-      _ ≤ ∏ i ∈ B, (N i : ℝ) / abcRadical (N i) := prod_le_prod₀ (fun _ _ => by linarith) hQLe
+      _ ≤ ∏ i ∈ B, (N i : ℝ) / abcRadical (N i) := prod_le_prod₀ (fun _ _ => by linarith) hPLeRatio
       _ ≤ _ := le_mul_of_one_le_right
-          (prod_nonneg fun i hi => le_trans zero_le_one (hqLower i (mem_filter.1 hi).1)) hRest
+          (prod_nonneg fun i hi => le_trans zero_le_one (hOneLeRatio i (mem_filter.1 hi).1)) hOneLeProd
   have hR : (0 : ℝ) < ∏ i ∈ range J, (abcRadical (N i) : ℝ) :=
     prod_pos fun i _ => by exact_mod_cast natural_radical_pos4 _
   have h2 : (∏ i ∈ range J, (N i : ℝ) / abcRadical (N i)) * (abcRadical (∏ i ∈ range J, N i) : ℝ) ≤
@@ -135,28 +135,28 @@ private theorem coprime_translates_of_large_distance {h : ℂ[X]} (hh : h ≠ 0)
   linarith [hle _ h1, hle _ h2]
 
 theorem large_square_bound_of_radical_bound : ShiftedSquareBoundOfRadicalBound := by
-  intro hMemRadical f hf
+  intro hMain f hf
   classical
   set h : ℂ[X] := f.map (Int.castRingHom ℂ) with hHDef2
-  have hMapEq9 : (f.map (Int.castRingHom ℚ)).map (algebraMap ℚ ℂ) = h := by
+  have hMapEq : (f.map (Int.castRingHom ℚ)).map (algebraMap ℚ ℂ) = h := by
     rw [Polynomial.map_map,
       RingHom.ext_int ((algebraMap ℚ ℂ).comp (Int.castRingHom ℚ)) (Int.castRingHom ℂ)]
-  have hsep : h.Separable := hMapEq9 ▸ hf.map
-  have hhNonneg2 : h ≠ 0 := hsep.ne_zero
-  set hRNonneg3 := ∑ w ∈ h.roots.toFinset, ‖w‖
-  refine ⟨⌈2 * hRNonneg3⌉₊ + 1, Nat.succ_pos _, fun J => ?_⟩
-  set l := ⌈2 * hRNonneg3⌉₊ + 1 with hlEq2
-  have hl : 2 * hRNonneg3 < l := by
-    rw [hlEq2]; push_cast; linarith [Nat.le_ceil (2 * hRNonneg3)]
+  have hsep : h.Separable := hMapEq ▸ hf.map
+  have hhNe : h ≠ 0 := hsep.ne_zero
+  set rootNormSum := ∑ w ∈ h.roots.toFinset, ‖w‖
+  refine ⟨⌈2 * rootNormSum⌉₊ + 1, Nat.succ_pos _, fun J => ?_⟩
+  set l := ⌈2 * rootNormSum⌉₊ + 1 with hlEq2
+  have hl : 2 * rootNormSum < l := by
+    rw [hlEq2]; push_cast; linarith [Nat.le_ceil (2 * rootNormSum)]
   set g : ℤ[X] := ∏ i ∈ range J, f.comp (X + C ((i * l : ℕ) : ℤ)) with hgDef2
-  have hgAux6 : g.map (Int.castRingHom ℂ) = ∏ i ∈ range J, h.comp (X + C ((i : ℂ) * l)) := by
+  have hMapProd : g.map (Int.castRingHom ℂ) = ∏ i ∈ range J, h.comp (X + C ((i : ℂ) * l)) := by
     simp [g, h, Polynomial.map_prod, Polynomial.map_comp]
   have hg : (g.map (Int.castRingHom ℚ)).Separable := by
     rw [← separable_map (algebraMap ℚ ℂ), Polynomial.map_map,
-      RingHom.ext_int ((algebraMap ℚ ℂ).comp (Int.castRingHom ℚ)) (Int.castRingHom ℂ), hgAux6]
+      RingHom.ext_int ((algebraMap ℚ ℂ).comp (Int.castRingHom ℚ)) (Int.castRingHom ℂ), hMapProd]
     apply separable_prod'
     · intro x _ y _ hxy
-      apply coprime_translates_of_large_distance hhNonneg2
+      apply coprime_translates_of_large_distance hhNe
       have hxy' : (1 : ℝ) ≤ |(x : ℝ) - y| := by
         have := Int.one_le_abs (sub_ne_zero.2 (Nat.cast_injective.ne hxy : (x : ℤ) ≠ y))
         exact_mod_cast this
@@ -165,7 +165,7 @@ theorem large_square_bound_of_radical_bound : ShiftedSquareBoundOfRadicalBound :
       nlinarith
     · intro x _
       exact separable_comp_X_add_C hsep _
-  obtain ⟨c, hc, hcb⟩ := hMemRadical g hg 1 one_pos
+  obtain ⟨c, hc, hcb⟩ := hMain g hg 1 one_pos
   set D := g.natDegree
   set S := ∑ i ∈ range (D + 1), |(g.coeff i : ℝ)|
   refine ⟨max (S * 2 ^ D / c) S, fun m P hP hnz => ?_⟩
@@ -173,29 +173,29 @@ theorem large_square_bound_of_radical_bound : ShiftedSquareBoundOfRadicalBound :
   have hN : ∀ i < J, N i ≠ 0 := fun i hi => Int.natAbs_ne_zero.2 (hnz i hi)
   have hgm : g.eval m = ∏ i ∈ range J, f.eval (m + ((i * l : ℕ) : ℤ)) := by
     simp [g, eval_prod, eval_comp]
-  have hgEq2 : (g.eval m).natAbs = ∏ i ∈ range J, N i := by
+  have hEvalAbs : (g.eval m).natAbs = ∏ i ∈ range J, N i := by
     rw [hgm]; exact map_prod Int.natAbsHom _ _
-  have hEvalProd2 : |((g.eval m : ℤ) : ℝ)| = ∏ i ∈ range J, (N i : ℝ) := by
-    rw [← Int.cast_abs, ← Nat.cast_natAbs, hgEq2]; push_cast; rfl
-  have hCount : {i ∈ range J | ∃ p : ℕ, p.Prime ∧ P < p ∧ (p : ℤ) ^ 2 ∣ f.eval (m + (i * l : ℕ))} =
+  have hEvalAbsReal : |((g.eval m : ℤ) : ℝ)| = ∏ i ∈ range J, (N i : ℝ) := by
+    rw [← Int.cast_abs, ← Nat.cast_natAbs, hEvalAbs]; push_cast; rfl
+  have hFilterEq : {i ∈ range J | ∃ p : ℕ, p.Prime ∧ P < p ∧ (p : ℤ) ^ 2 ∣ f.eval (m + (i * l : ℕ))} =
       {i ∈ range J | ∃ p : ℕ, p.Prime ∧ P < p ∧ p ^ 2 ∣ N i} := by
     apply filter_congr
     intro i _
     simp only [N, ← Int.natCast_dvd, Nat.cast_pow]
-  have hAux := pow_card_sq_dvd_mul_radical_le_prod N J hN P hP
-  rw [← hEvalProd2, ← hgEq2] at hAux
-  rw [hCount]
+  have hProdBound := pow_card_sq_dvd_mul_radical_le_prod N J hN P hP
+  rw [← hEvalAbsReal, ← hEvalAbs] at hProdBound
+  rw [hFilterEq]
   set j := #{i ∈ range J | ∃ p : ℕ, p.Prime ∧ P < p ∧ p ^ 2 ∣ N i}
   set R := (abcRadical (g.eval m).natAbs : ℝ)
   have hR1 : 1 ≤ R := Nat.one_le_cast.2 (natural_radical_pos4 _)
-  have hjAux2 : 0 ≤ P ^ j := pow_nonneg (by linarith) _
-  have hInd2 := abs_eval_le_sum_abs_coeff_mul_pow3 g m
+  have hPowNonneg : 0 ≤ P ^ j := pow_nonneg (by linarith) _
+  have hEvalBound := abs_eval_le_sum_abs_coeff_mul_pow3 g m
   have hS : 0 ≤ S := sum_nonneg fun _ _ => abs_nonneg _
   by_cases hm : m = 0
   · subst hm
-    calc P ^ j ≤ P ^ j * R := le_mul_of_one_le_right hjAux2 hR1
-      _ ≤ |((g.eval 0 : ℤ) : ℝ)| := hAux
-      _ ≤ S * (|((0 : ℤ) : ℝ)| + 1) ^ D := hInd2
+    calc P ^ j ≤ P ^ j * R := le_mul_of_one_le_right hPowNonneg hR1
+      _ ≤ |((g.eval 0 : ℤ) : ℝ)| := hProdBound
+      _ ≤ S * (|((0 : ℤ) : ℝ)| + 1) ^ D := hEvalBound
       _ = S := by simp
       _ ≤ max (S * 2 ^ D / c) S := le_max_right _ _
       _ = max (S * 2 ^ D / c) S * (|((0 : ℤ) : ℝ)| + 1) ^ 2 := by simp
@@ -207,21 +207,21 @@ theorem large_square_bound_of_radical_bound : ShiftedSquareBoundOfRadicalBound :
     have hc' := hcb m hm hgne
     set u := t ^ ((D : ℝ) - 1 - 1) with huDef
     have hu : 0 < u := Real.rpow_pos_of_pos (by linarith) _
-    have hTPow3 : t ^ D = u * t ^ 2 := by
+    have htPowEq : t ^ D = u * t ^ 2 := by
       rw [huDef, ← Real.rpow_natCast, ← Real.rpow_natCast t 2, ← Real.rpow_add (by linarith)]
       congr 1; ring
     have h2t : (t + 1) ^ D ≤ 2 ^ D * t ^ D := by
       rw [← mul_pow]; exact pow_le_pow_left₀ (by linarith) (by linarith) D
     have main : P ^ j * c * u ≤ S * 2 ^ D * t ^ 2 * u :=
       calc P ^ j * c * u = P ^ j * (c * u) := by ring
-        _ ≤ P ^ j * R := mul_le_mul_of_nonneg_left hc' hjAux2
-        _ ≤ |((g.eval m : ℤ) : ℝ)| := hAux
-        _ ≤ S * (t + 1) ^ D := hInd2
+        _ ≤ P ^ j * R := mul_le_mul_of_nonneg_left hc' hPowNonneg
+        _ ≤ |((g.eval m : ℤ) : ℝ)| := hProdBound
+        _ ≤ S * (t + 1) ^ D := hEvalBound
         _ ≤ S * (2 ^ D * t ^ D) := mul_le_mul_of_nonneg_left h2t hS
-        _ = S * 2 ^ D * t ^ 2 * u := by rw [hTPow3]; ring
-    have bounded_automorphic_zilber_pink : P ^ j * c ≤ S * 2 ^ D * t ^ 2 := le_of_mul_le_mul_right main hu
+        _ = S * 2 ^ D * t ^ 2 * u := by rw [htPowEq]; ring
+    have hMainLe : P ^ j * c ≤ S * 2 ^ D * t ^ 2 := le_of_mul_le_mul_right main hu
     calc P ^ j = P ^ j * c / c := by field_simp
-      _ ≤ S * 2 ^ D * t ^ 2 / c := div_le_div_of_nonneg_right bounded_automorphic_zilber_pink hc.le
+      _ ≤ S * 2 ^ D * t ^ 2 / c := div_le_div_of_nonneg_right hMainLe hc.le
       _ = S * 2 ^ D / c * t ^ 2 := by ring
       _ ≤ S * 2 ^ D / c * (t + 1) ^ 2 :=
         mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith) (by linarith) 2)

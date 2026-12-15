@@ -21,7 +21,7 @@ variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
 set_option maxHeartbeats 600000 in
 theorem exceptional_subspace_from_minima : ExceptionalSubspaceFromMinima := by
-  intro G C₃ C₇ Cₛ exponentFn hMin hMk hSubspaceBound2 hSc hSP hLAux3 n R d t hn K _ _ hd L T archIndex finiteIndex3 hF x hx hlhs hA
+  intro G C₃ C₇ Cₛ exponentFn hMin hMk hSubspaceBound2 hSc hSP hWedgeRed n R d t hn K _ _ hd L T archIndex finiteIndex3 hF x hx hlhs hA
   obtain ⟨hHs, hLAux, hHeightRelations, -, -, -, hHeightProps, hExpansion⟩ := height_basic_facts
   by_cases hD0 : (∃ w i, L (archIndex w i) ⬝ᵥ x = 0) ∨ ∃ v ∈ T, ∃ i, L (finiteIndex3 v i) ⬝ᵥ x = 0
   · left
@@ -260,7 +260,7 @@ theorem exceptional_subspace_from_minima : ExceptionalSubspaceFromMinima := by
   ·
     obtain ⟨k, hk, hkLe5, hKGap⟩ := hE
     have hOneLeK : 1 ≤ k := le_trans hOneLeMinIndex hkLe5
-    have hω := hLAux3 n R d (n ^ 2 * (t + 1) - 1) (2 * R ^ n * n ^ 2 * (n + R + 1) * (t + 1) - 1)
+    have hω := hWedgeRed n R d (n ^ 2 * (t + 1) - 1) (2 * R ^ n * n ^ 2 * (n + R + 1) * (t + 1) - 1)
       hn K hd L' h₁ hLPrimeHeight hHeightOneNonneg T archIndex finiteIndex3 hF' a b xs lam hMinima (absoluteLogProjectiveHeight x) S₀ hSZeroNonneg hbLeHeightAddSZero hNegSchemeBound k hk hOneLeK hKGap
       hGMulBound
     rw [hu₁] at hω
@@ -398,7 +398,7 @@ theorem exceptional_subspace_from_minima : ExceptionalSubspaceFromMinima := by
     linarith
 
 theorem subspace_bound_from_minima : SubspaceBoundFromMinima := by
-  intro G C₃ C₇ Cₛ exponentFn hMin hMk hSubspaceBound2 hBalance hScaleAux2 hSc hSP hLAux3 n R d t hn K _ _ hd L T archIndex finiteIndex3 hF x hx
+  intro G C₃ C₇ Cₛ exponentFn hMin hMk hSubspaceBound2 hBalance hScaleAux2 hSc hSP hWedgeRed n R d t hn K _ _ hd L T archIndex finiteIndex3 hF x hx
     hlhs hA
   obtain ⟨-, -, -, -, -, hScaleAux, hHeightProps, -⟩ := height_basic_facts
   obtain ⟨hD, hListHeightBound, hHeightComponent, hPlacesBound⟩ := hHeightProps K n R L T
@@ -417,7 +417,7 @@ theorem subspace_bound_from_minima : SubspaceBoundFromMinima := by
     have : (0 : ℝ) ≤ 4 ^ n * n := by positivity
     exact mul_le_mul_of_nonneg_left (by linarith) this
   have hLogHeightNonneg4 : (0 : ℝ) ≤ subspaceHeightParameter L T := by linarith
-  rcases exceptional_subspace_from_minima G C₃ C₇ Cₛ exponentFn hMin hMk hSubspaceBound2 hSc hSP hLAux3 n R d t hn K hd L T archIndex finiteIndex3 hF x
+  rcases exceptional_subspace_from_minima G C₃ C₇ Cₛ exponentFn hMin hMk hSubspaceBound2 hSc hSP hWedgeRed n R d t hn K hd L T archIndex finiteIndex3 hF x
     hx hlhs hA with ⟨r, hr0, hr⟩ | ⟨U, hU, hxU⟩
   · refine ⟨L r, hr0, hr, ?_⟩
     obtain ⟨h1, h2⟩ := hScaleAux K n R L r hr0

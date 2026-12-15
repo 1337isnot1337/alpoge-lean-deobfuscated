@@ -6,7 +6,7 @@ factorial is an eventual period of the return times.
 import P.AdditionalResults.O.OrbitZeroSetProgressionStatements
 set_option autoImplicit false
 
-namespace EffectiveCompactness
+namespace AckermannBounds4
 open E291425
 
 def Size2 (σ : ℕ) (a : Qbar) : Prop :=
@@ -22,7 +22,7 @@ structure Data2 (σ : ℕ) where
   deg : 2 ≤ d ∧ d ≤ σ
   map : ∀ j m, Size2 σ ((f.F j).coeff m)
   point : x ≠ 0 ∧ ∀ j, Size2 σ (x j)
-  forms2 : AllHomogeneous W
+  hEquationsBounded : AllHomogeneous W
   eqns : ∀ A ∈ W, A.totalDegree ≤ σ ∧ ∀ m, Size2 σ (A.coeff m)
 
 def UniformEventualPeriodicity (G : ℕ → ℕ) : Prop := ∀ (σ : ℕ) (D : Data2 σ) (n : ℕ), G σ ≤ n →
@@ -30,4 +30,4 @@ def UniformEventualPeriodicity (G : ℕ → ℕ) : Prop := ∀ (σ : ℕ) (D : D
 
 def HasComputableBound : Prop := ∃ G : ℕ → ℕ, Computable G ∧ UniformEventualPeriodicity G
 
-end EffectiveCompactness
+end AckermannBounds4

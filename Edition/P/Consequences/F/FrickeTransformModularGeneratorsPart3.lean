@@ -46,9 +46,9 @@ private lemma fricke_polynomial_right_translate (hW : frickeInvariance)
     twistedFrickeOrbitSum f Y₀ k Y (g • τ) = twistedFrickeOrbitSum f Y₀ k (Y * g.1.map ((↑) : ℤ → ZMod p)) τ := by
   unfold twistedFrickeOrbitSum
   refine Fintype.sum_equiv (Equiv.mulRight (slToZModGL g)) _ _ fun h => ?_
-  have hVal2 : ((Equiv.mulRight (slToZModGL g) h : GL (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p)) =
+  have hMulRight : ((Equiv.mulRight (slToZModGL g) h : GL (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p)) =
       (h : Matrix (Fin 2) (Fin 2) (ZMod p)) * g.1.map ((↑) : ℤ → ZMod p) := rfl
-  rw [hVal2]
+  rw [hMulRight]
   have hiff : Y * g.1.map ((↑) : ℤ → ZMod p) = Y₀ * ((h : Matrix (Fin 2) (Fin 2) (ZMod p)) * g.1.map ((↑) : ℤ → ZMod p)) ↔ Y = Y₀ * (h : Matrix (Fin 2) (Fin 2) (ZMod p)) := by
     refine ⟨fun e => ?_, fun e => by rw [e, Matrix.mul_assoc]⟩
     calc Y = Y * g.1.map ((↑) : ℤ → ZMod p) * (g.1.map ((↑) : ℤ → ZMod p)).adjugate := by
@@ -58,7 +58,7 @@ private lemma fricke_polynomial_right_translate (hW : frickeInvariance)
   simp only [hiff, det_mul, det_modular_reduction_eq_one, mul_one]
   split_ifs
   · congr 1
-    refine congrArg (fun φ => MvPolynomial.aeval φ f) (funext fun lift2 => ?_)
+    refine congrArg (fun φ => MvPolynomial.aeval φ f) (funext fun varIndex => ?_)
     rw [fricke_transform_by_adjugate hW, adjugate_mul_distrib, mulVec_mulVec]
   · rfl
 

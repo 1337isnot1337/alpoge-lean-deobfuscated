@@ -45,20 +45,20 @@ theorem exists_compact_cover_space {M Y ι : Type} [TopologicalSpace M] [T2Space
     · rw [hσ]; exact h3
   refine ⟨t, ⟨fun y y' hy => ?_⟩, ?_, fun i => ?_⟩
   · by_cases h : π y = π y'
-    · obtain ⟨i, hi, chartData4⟩ := hCover55 y
+    · obtain ⟨i, hi, ei2⟩ := hCover55 y
       obtain ⟨i', hi', ei'⟩ := hCover55 y'
-      have hn : σ i (π y) ≠ σ i' (π y) := by rw [chartData4, h, ei']; exact hy
-      obtain ⟨W, hW, hOpenW, hWx⟩ := eventually_nhds_iff.1 (hNonzero i i' (π y) hi (h ▸ hi') hn)
-      refine ⟨_, _, (hs i).inter (hOpenW.preimage hπ), hs i', ⟨⟨hi, chartData4⟩, hWx⟩, ⟨hi', ei'⟩, ?_⟩
+      have hn : σ i (π y) ≠ σ i' (π y) := by rw [ei2, h, ei']; exact hy
+      obtain ⟨W, hW, hWOpen, hWx⟩ := eventually_nhds_iff.1 (hNonzero i i' (π y) hi (h ▸ hi') hn)
+      refine ⟨_, _, (hs i).inter (hWOpen.preimage hπ), hs i', ⟨⟨hi, ei2⟩, hWx⟩, ⟨hi', ei'⟩, ?_⟩
       rw [Set.disjoint_left]
       rintro z ⟨⟨-, h1⟩, h2⟩ ⟨-, h3⟩
       exact hW _ h2 (h1.trans h3.symm)
     · exact separated_by_continuous hπ h
   · have hK : ∀ x, ∃ K ∈ 𝓝 x, IsCompact (π ⁻¹' K) := fun x => by
-      obtain ⟨s, hMulEvalBound, hsx, hsy⟩ := hfin x
-      have hn : (⋂ i ∈ s, V i) ∈ 𝓝 x := (biInter_mem hMulEvalBound).2 fun i hi => (hV i).mem_nhds (hsx i hi)
-      obtain ⟨K, hKReal, hKs, hKc⟩ := local_compact_nhds hn
-      refine ⟨K, hKReal, ?_⟩
+      obtain ⟨s, hsFin, hsx, hsy⟩ := hfin x
+      have hn : (⋂ i ∈ s, V i) ∈ 𝓝 x := (biInter_mem hsFin).2 fun i hi => (hV i).mem_nhds (hsx i hi)
+      obtain ⟨K, hKNhds, hKs, hKc⟩ := local_compact_nhds hn
+      refine ⟨K, hKNhds, ?_⟩
       have h : π ⁻¹' K = ⋃ i ∈ s, σ i '' K := by
         ext y
         simp only [mem_preimage, mem_iUnion, mem_image]
@@ -66,10 +66,10 @@ theorem exists_compact_cover_space {M Y ι : Type} [TopologicalSpace M] [T2Space
         · intro h; obtain ⟨i, hi, e⟩ := hsy y; exact ⟨i, hi, π y, h, e⟩
         · rintro ⟨i, -, x', h, rfl⟩; rwa [hσ]
       rw [h]
-      exact hMulEvalBound.isCompact_biUnion fun i hi =>
+      exact hsFin.isCompact_biUnion fun i hi =>
         hKc.image_of_continuousOn ((hc i).mono fun z hz => mem_iInter₂.1 (hKs hz) i hi)
-    choose K hKReal hKc using hK
-    obtain ⟨T, hT⟩ := CompactSpace.elim_nhds_subcover K hKReal
+    choose K hKNhds hKc using hK
+    obtain ⟨T, hT⟩ := CompactSpace.elim_nhds_subcover K hKNhds
     refine ⟨?_⟩
     have h : (univ : Set Y) = ⋃ x ∈ T, π ⁻¹' K x := by
       ext y
@@ -120,8 +120,8 @@ theorem exists_root_cover {M : Type} [TopologicalSpace M] [T2Space M] [CompactSp
     ⟨fun h => congrArg (fun y : Y => y.1.2) h, fun h => Subtype.ext (Prod.ext rfl h)⟩
   have hnz : ∀ (i : ι) x, i.1.2 x ≠ 0 := fun i x h => hΓ x (by rw [← i.2.2.1 x, h, zero_pow ha.ne'])
   have hCover55 : ∀ y : Y, ∃ i : ι, (y.1.1 ∈ i.1.1 ∧ σ i y.1.1 = y) ∧ Q y.1.1 i.1.2 := fun y => by
-    obtain ⟨V, s, h1, h2, h3, h4, h5, h6⟩ := loc y.1.1 y.1.2 y.2
-    exact ⟨⟨(V, s), h1, h4, h5⟩, ⟨h2, Subtype.ext (Prod.ext rfl h3)⟩, h6⟩
+    obtain ⟨V, s, h1, h2, h3, h4, h5, hLocProp⟩ := loc y.1.1 y.1.2 y.2
+    exact ⟨⟨(V, s), h1, h4, h5⟩, ⟨h2, Subtype.ext (Prod.ext rfl h3)⟩, hLocProp⟩
   obtain ⟨t, h2, hc, he⟩ := exists_compact_cover_space (fun y : Y => y.1.1) (fun i : ι => i.1.1) σ (fun i => i.2.1) (fun _ _ => rfl)
     (fun y => (hCover55 y).imp fun _ h => h.1)
     (fun i i' x hx hx' h => by
@@ -159,8 +159,8 @@ theorem exists_root_cover {M : Type} [TopologicalSpace M] [T2Space M] [CompactSp
   · rintro y ⟨h1, h3⟩
     exact Subtype.ext (Prod.ext h1 h3)
   · obtain ⟨i, hi, hQ⟩ := hCover55 y
-    obtain ⟨e, e1, e2, e3⟩ := he i
-    refine ⟨e, e1, by rw [e3]; exact hi, fun x => by rw [e2], ?_⟩
+    obtain ⟨e, e1, e2, heEq⟩ := he i
+    refine ⟨e, e1, by rw [heEq]; exact hi, fun x => by rw [e2], ?_⟩
     rw [e2]; exact hQ
 
 end ProjectiveVarieties2.OperatorModel.rootCoveringExists

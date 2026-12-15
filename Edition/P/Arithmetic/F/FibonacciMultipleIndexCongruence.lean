@@ -20,7 +20,7 @@ private lemma fib_multiple_and_succ_dvd_sub (n k : ℕ) :
   induction k with
   | zero => simp
   | succ k ih =>
-    obtain ⟨⟨u, hu⟩, ⟨v, hWitness⟩⟩ := ih
+    obtain ⟨⟨u, hu⟩, ⟨v, hvSpec⟩⟩ := ih
     have h1 : Nat.fib ((n + 1) * (k + 1 + 1)) =
         Nat.fib ((n + 1) * (k + 1)) * Nat.fib n +
           Nat.fib ((n + 1) * (k + 1) + 1) * Nat.fib (n + 1) := by
@@ -38,15 +38,15 @@ private lemma fib_multiple_and_succ_dvd_sub (n k : ℕ) :
     have e2 : (Nat.fib ((n + 1) * (k + 1 + 1) + 1) : ℤ) =
         Nat.fib ((n + 1) * (k + 1)) * Nat.fib (n + 1) +
           Nat.fib ((n + 1) * (k + 1) + 1) * Nat.fib (n + 1 + 1) := by exact_mod_cast h2
-    have e3 : (Nat.fib (n + 1 + 1) : ℤ) = Nat.fib n + Nat.fib (n + 1) := by exact_mod_cast h3
-    push_cast at hu hWitness ⊢
+    have hFibSucc : (Nat.fib (n + 1 + 1) : ℤ) = Nat.fib n + Nat.fib (n + 1) := by exact_mod_cast h3
+    push_cast at hu hvSpec ⊢
     constructor
     · refine ⟨u * Nat.fib n + v - (k + 1) * Nat.fib (n + 1 + 1) ^ k, ?_⟩
-      linear_combination e1 + (Nat.fib n : ℤ) * hu + (Nat.fib (n + 1) : ℤ) * hWitness -
-        ((k : ℤ) + 1) * Nat.fib (n + 1) * Nat.fib (n + 1 + 1) ^ k * e3
+      linear_combination e1 + (Nat.fib n : ℤ) * hu + (Nat.fib (n + 1) : ℤ) * hvSpec -
+        ((k : ℤ) + 1) * Nat.fib (n + 1) * Nat.fib (n + 1 + 1) ^ k * hFibSucc
     · refine ⟨(k + 1) * Nat.fib (n + 1) * Nat.fib (n + 1 + 1) ^ k + Nat.fib (n + 1) ^ 2 * u +
         v * Nat.fib (n + 1 + 1), ?_⟩
-      linear_combination e2 + (Nat.fib (n + 1) : ℤ) * hu + (Nat.fib (n + 1 + 1) : ℤ) * hWitness
+      linear_combination e2 + (Nat.fib (n + 1) : ℤ) * hu + (Nat.fib (n + 1 + 1) : ℤ) * hvSpec
 
 end FibMultipleIndexCongruence
 

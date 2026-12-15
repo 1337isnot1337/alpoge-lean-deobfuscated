@@ -36,7 +36,7 @@ theorem stage_factor_weighted_span_bound (additionLawsExistIff : PeriodRepresent
 end TerminalStageBoundReduction
 
 theorem terminal_stage_bound_reduction : TerminalStageBoundReduction := by
-  intro additionLawsExistIff normal val_le_of_le weight hWeightTransfer p _ m D W T θ B e t g Γ θ' k K S η _ _ _ _ s r φ P ρ Q z w 𝔅 I hC hΓ hk
+  intro additionLawsExistIff normal hRegular weight hWeightAux p _ m D W T θ B e t g Γ θ' k K S η _ _ _ _ s r φ P ρ Q z w 𝔅 I hC hΓ hk
     hSetAux hI hN
   have hsize := hC.size
   have hT := hC.degree_lt
@@ -49,7 +49,7 @@ theorem terminal_stage_bound_reduction : TerminalStageBoundReduction := by
     ?_ ?_ ?_ ?_ ?_ ?_ hSetAux hI ?_
   · have hrel : positiveFilteredSpan p K (m + 1) k (fun i : Fin r × Option A => i.2.elim (evalWittPolynomial p K z.x (ρ i.1))
           fun a => ∑ l, evalWittPolynomial p K z.x (pderiv l (ρ i.1)) * P.auxiliary z s l a) ≤ differenceEquationSpan p m k ρ z := by
-      have h := hWeightTransfer p K S (Fin r × Option (Fin s)) (Fin r × Option A) (m + 1) k k
+      have h := hWeightAux p K S (Fin r × Option (Fin s)) (Fin r × Option A) (m + 1) k k
         (differenceChartEquations (fun i => (ρ i).map (WittVector.map (algebraMap K S))) z)
         (fun i => (i.1, i.2.map fun a : A => ⟨a.1, (Finset.mem_filter.1 a.2).2⟩)) le_rfl
       unfold differenceEquationSpan
@@ -71,7 +71,7 @@ theorem terminal_stage_bound_reduction : TerminalStageBoundReduction := by
           Finset.sum_le_sum fun l _ => hC.modelData4.2.1 b hb l
       _ = (s + r) * (D + 1) * p ^ m := by simp [mul_assoc]
       _ ≤ k * p ^ m := Nat.mul_le_mul_right _ hsr
-  · exact val_le_of_le p m K (Fin s) (Fin r) ρ θ θ g k Q le_rfl hgk hC.thetaCompat
+  · exact hRegular p m K (Fin s) (Fin r) ρ θ θ g k Q le_rfl hgk hC.thetaCompat
   · intro l
     have hx : WittWeightBound p K (m + 1) w g (z.x l) := (hC.elements.1 l).1
     refine ⟨TerminalStageBoundReduction.weighted_span_bound_mono3 additionLawsExistIff hle hx, fun a => ?_⟩

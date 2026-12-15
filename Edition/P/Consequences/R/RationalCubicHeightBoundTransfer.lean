@@ -35,7 +35,7 @@ private theorem rat_cubic_squarefree_of_disc_ne_zero {A B : ℤ} (h : shortDiscr
     Squarefree (X ^ 3 + C (A : ℚ) * X + C (B : ℚ)) := by
   refine Polynomial.Separable.squarefree ?_
   have hD : ((shortDiscriminantFactor A B : ℤ) : ℚ) ≠ 0 := by exact_mod_cast h
-  have hDerivative : derivative (X ^ 3 + C (A : ℚ) * X + C (B : ℚ)) = 3 * X ^ 2 + C (A : ℚ) := by
+  have hDerivCubic : derivative (X ^ 3 + C (A : ℚ) * X + C (B : ℚ)) = 3 * X ^ 2 + C (A : ℚ) := by
     rw [derivative_add, derivative_add, derivative_X_pow, derivative_C_mul_X, derivative_C,
       add_zero]
     norm_num [C_ofNat]
@@ -45,7 +45,7 @@ private theorem rat_cubic_squarefree_of_disc_ne_zero {A B : ℤ} (h : shortDiscr
   have key : (27 * C (B : ℚ) - 18 * C (A : ℚ) * X) * (X ^ 3 + C (A : ℚ) * X + C (B : ℚ)) +
       (6 * C (A : ℚ) * X ^ 2 - 9 * C (B : ℚ) * X + 4 * C (A : ℚ) ^ 2) *
         derivative (X ^ 3 + C (A : ℚ) * X + C (B : ℚ)) = C ((shortDiscriminantFactor A B : ℤ) : ℚ) := by
-    rw [hDerivative, hC]
+    rw [hDerivCubic, hC]
     ring
   unfold Polynomial.Separable
   refine ⟨C ((shortDiscriminantFactor A B : ℤ) : ℚ)⁻¹ * (27 * C (B : ℚ) - 18 * C (A : ℚ) * X),
@@ -116,10 +116,10 @@ public theorem rat_point_bound_of_cubic_bound : SIntegralHeightOfSuperelliptic :
     (rat_cubic_squarefree_of_disc_ne_zero hD) (rat_cubic_coeff_isIntegral A B) S' 2 x y rfl hx hy
     (by simp [hxy])
   simp only [discr_rat, Int.cast_one, abs_one, Real.log_one, add_zero] at key
-  have hHeight : ht x = Height.logHeight₁ x := by simp [ht]
+  have hHtEq : ht x = Height.logHeight₁ x := by simp [ht]
   have hJ1 : (1 : ℝ) ≤ max (max ((|A| : ℝ) ^ 3) ((B : ℝ) ^ 2)) 2 :=
     le_trans (by norm_num) (le_max_right _ _)
-  have hIndexJ : 0 ≤ shortCurveHeight A B := Real.log_nonneg hJ1
+  have hShortHtNonneg : 0 ≤ shortCurveHeight A B := Real.log_nonneg hJ1
   have hA : ht (A : ℚ) ≤ shortCurveHeight A B := by
     refine ht_int_cast_le_log A ?_ hJ1
     rcases le_or_gt |(A : ℝ)| 1 with h | h
@@ -135,7 +135,7 @@ public theorem rat_point_bound_of_cubic_bound : SIntegralHeightOfSuperelliptic :
       exact le_self_pow₀ h.le two_ne_zero
   have h0 : ht (0 : ℚ) = 0 := by simp [ht, Height.logHeight₁_zero]
   have h1 : ht (1 : ℚ) = 0 := by simp [ht, Height.logHeight₁_one]
-  have hCoeffBound : coefficientHeightSum (X ^ 3 + C (A : ℚ) * X + C (B : ℚ)) ≤ 2 * shortCurveHeight A B := by
+  have hPolyBound : coefficientHeightSum (X ^ 3 + C (A : ℚ) * X + C (B : ℚ)) ≤ 2 * shortCurveHeight A B := by
     simp only [coefficientHeightSum, rat_cubic_natDegree, Finset.sum_range_succ, Finset.sum_range_zero]
     simp only [coeff_add, coeff_X_pow, coeff_C_mul, coeff_X, coeff_C]
     norm_num [h0, h1]
@@ -147,7 +147,7 @@ public theorem rat_point_bound_of_cubic_bound : SIntegralHeightOfSuperelliptic :
     rw [hS', Finset.sum_preimage' natGenerator S _ (fun p : ℕ => Real.log p)]
     exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
       fun p _ _ => Real.log_natCast_nonneg p
-  rw [hHeight] at key
+  rw [hHtEq] at key
   have hT : 1 + coefficientHeightSum (X ^ 3 + C (A : ℚ) * X + C (B : ℚ)) + normalizedLogNormSum S' ≤
       2 * (1 + shortCurveHeight A B + ∑ p ∈ S, Real.log p) := by
     linarith

@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticResults.TorusEigenfunctions
 open Finset NumberField IsDedekindDomain
 
-section SimultaneousPointSpecialization
+section Heights9
 variable {K ι : Type} [Fintype ι]
 
 def mass2 (b : K → ℝ) (Y : Finset K) : ℝ := ∑ u ∈ Y, b u ^ 2
@@ -39,7 +39,7 @@ def weightedFiberSum (A : Finset K) (b : ι → K → ℝ) (s : K) : ℝ :=
 
 def NoVanishingSubsum2 (l : ℕ) (z : ι → K) : Prop := ∀ τ : Finset ι, #τ = l → ∑ i ∈ τ, z i ≠ 0
 
-end SimultaneousPointSpecialization
+end Heights9
 
 def weightedCutDistance {α C : Type} [Fintype C] (ω : C → ℝ) (χ : C → α → Bool) (u u' : α) : ℝ := ∑ c with χ c u ≠ χ c u', ω c
 
@@ -100,7 +100,7 @@ structure CoordinateBoundHypotheses (A : Finset K) (l q B : ℕ) (M M₀ : ℝ) 
   two_le : 2 ≤ l
   bound : UniformCoordinateBounds (2 * l) A M
   lower : UniformCoordinateBounds (2 * l - 2) A M₀
-  unmatched_card_bound_of_mixing : X.UniformCountingBounds2 q B
+  hQB : X.UniformCountingBounds2 q B
 
 end ValuationData
 

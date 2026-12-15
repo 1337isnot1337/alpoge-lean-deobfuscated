@@ -27,10 +27,10 @@ private theorem twice_log_norm_le_posLog_inv {y : F} (hy₀ : y ≠ 0)
     rw [FinitePlace.mk_apply, FinitePlace.norm_embedding', map_inv₀, map_inv₀, NNReal.coe_inv]
     have := inv_anti₀ (NNReal.coe_pos.mpr hpos) (NNReal.coe_le_coe.mpr hy)
     simpa using this
-  have hlog := Real.log_le_log
+  have hLogLe := Real.log_le_log
     (pow_pos (Nat.cast_pos.mpr (zero_lt_one.trans (HeightOneSpectrum.one_lt_absNorm v))) 2) hle
-  rw [Real.log_pow, Nat.cast_ofNat] at hlog
-  exact hlog.trans (le_max_right _ _)
+  rw [Real.log_pow, Nat.cast_ofNat] at hLogLe
+  exact hLogLe.trans (le_max_right _ _)
 
 private theorem sum_finite_posLog_inv_le_logHeight (y : F) :
     ∑ᶠ v : HeightOneSpectrum (𝓞 F), Real.posLog (FinitePlace.mk v y⁻¹) ≤ logHeight₁ y := by

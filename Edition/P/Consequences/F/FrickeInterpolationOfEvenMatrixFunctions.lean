@@ -35,7 +35,7 @@ private lemma doubleTransform_eq_self (φ : Matrix (Fin 2) (Fin 2) (ZMod p) → 
   simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one, Matrix.empty_val']
   simp only [Finset.mul_sum, Finset.sum_mul]
-  have hStep17 : ∀ w u : Fin 2 → ZMod p, (p : ℂ)⁻¹ * ((p : ℂ)⁻¹ *
+  have hInnerSum : ∀ w u : Fin 2 → ZMod p, (p : ℂ)⁻¹ * ((p : ℂ)⁻¹ *
       (φ !![X 0 0, w 0; X 1 0, w 1] * ZMod.stdAddChar (w 0 * u 1 - w 1 * u 0)) *
         ZMod.stdAddChar (u 0 * X 1 1 - u 1 * X 0 1)) =
       ((p : ℂ) ^ 2)⁻¹ * φ !![X 0 0, w 0; X 1 0, w 1] *
@@ -44,7 +44,7 @@ private lemma doubleTransform_eq_self (φ : Matrix (Fin 2) (Fin 2) (ZMod p) → 
     rw [show u 1 * (w 0 - X 0 1) + u 0 * (X 1 1 - w 1) =
       (w 0 * u 1 - w 1 * u 0) + (u 0 * X 1 1 - u 1 * X 0 1) by ring, AddChar.map_add_eq_mul]
     ring
-  simp only [hStep17]
+  simp only [hInnerSum]
   rw [Finset.sum_comm]
   simp only [← Finset.mul_sum, sum_vector_add_char_eq_indicator]
   rw [Fintype.sum_eq_single ![X 0 1, X 1 1]]
@@ -95,16 +95,16 @@ private lemma torsion_wp_eq_of_fricke_zero_eq (hIndexJ : latticeJEqJ) {τ₁ : �
     intro hc
     rw [latticeJ, hc, zero_pow three_ne_zero, zero_div] at hj
     exact h0 hj.symm
-  have h6 : latticeC6 τ₁ ≠ 0 := by
+  have hFormNeZero : latticeC6 τ₁ ≠ 0 := by
     intro hc
-    have hFourthPower : latticeC4 τ₁ ^ 3 ≠ 0 := pow_ne_zero _ h4
+    have hCubeNeZero : latticeC4 τ₁ ^ 3 ≠ 0 := pow_ne_zero _ h4
     have : latticeJ τ₁ = 1728 := by
       rw [latticeJ, latticeDiscriminant, hc, zero_pow two_ne_zero, sub_zero]
       field_simp
     exact h1 (hj ▸ this)
   simp only [frickeFunction] at hab
   rw [div_left_inj' hΔ] at hab
-  exact mul_left_cancel₀ (mul_ne_zero h4 h6) hab
+  exact mul_left_cancel₀ (mul_ne_zero h4 hFormNeZero) hab
 
 private lemma eq_sign_of_adjugate_fixes_fricke (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ) {τ₁ : ℍ}
     (h0 : modularJ τ₁ ≠ 0) (h1 : modularJ τ₁ ≠ 1728) (h : GL (Fin 2) (ZMod p))
@@ -122,26 +122,26 @@ private lemma eq_sign_of_adjugate_fixes_fricke (hS : wpDifferenceUnits) (hIndexJ
   set M := (h : Matrix (Fin 2) (Fin 2) (ZMod p)) with hM
   have e1 := pm ![1, 0] (by intro h; simpa using congrFun h 0)
   have e2 := pm ![0, 1] (by intro h; simpa using congrFun h 1)
-  have e3 := pm ![1, 1] (by intro h; simpa using congrFun h 0)
-  have hAux2 : M 1 0 = 0 := by
+  have hpm11 := pm ![1, 1] (by intro h; simpa using congrFun h 0)
+  have hM10 : M 1 0 = 0 := by
     rcases e1 with e | e <;> simpa [Matrix.adjugate_fin_two, Matrix.mulVec, dotProduct,
       Fin.sum_univ_two] using congrFun e 1
-  have hPair2 : M 0 1 = 0 := by
+  have hM01 : M 0 1 = 0 := by
     rcases e2 with e | e <;> simpa [Matrix.adjugate_fin_two, Matrix.mulVec, dotProduct,
       Fin.sum_univ_two] using congrFun e 0
-  rcases e3 with e | e
+  rcases hpm11 with e | e
   · have a := congrFun e 0
     have b := congrFun e 1
-    simp [Matrix.adjugate_fin_two, Matrix.mulVec, dotProduct, Fin.sum_univ_two, hAux2, hPair2] at a b
+    simp [Matrix.adjugate_fin_two, Matrix.mulVec, dotProduct, Fin.sum_univ_two, hM10, hM01] at a b
     left
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [a, b, hAux2, hPair2]
+    fin_cases i <;> fin_cases j <;> simp [a, b, hM10, hM01]
   · have a := congrFun e 0
     have b := congrFun e 1
-    simp [Matrix.adjugate_fin_two, Matrix.mulVec, dotProduct, Fin.sum_univ_two, hAux2, hPair2] at a b
+    simp [Matrix.adjugate_fin_two, Matrix.mulVec, dotProduct, Fin.sum_univ_two, hM10, hM01] at a b
     right
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [a, b, hAux2, hPair2]
+    fin_cases i <;> fin_cases j <;> simp [a, b, hM10, hM01]
 
 private lemma exists_mvPolynomial_indicator {σ ι : Type*} [Fintype ι] [DecidableEq (σ → ℂ)]
     (P : ι → σ → ℂ) (i₀ : ι) :
@@ -165,8 +165,8 @@ private lemma exists_mvPolynomial_indicator {σ ι : Type*} [Fintype ι] [Decida
 private lemma fricke_monomial_sum_eq_gl_sum (g : MvPolynomial (Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0}) ℂ)
     (Y₀ Y : Matrix (Fin 2) (Fin 2) (ZMod p)) (τ : ℍ)
     (P : GL (Fin 2) (ZMod p) → Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0} → ℂ)
-    (hP : P = fun (h : GL (Fin 2) (ZMod p)) (lift2 : Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0}) =>
-      frickeFunction lift2.1 p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate *ᵥ lift2.2.1) τ) :
+    (hP : P = fun (h : GL (Fin 2) (ZMod p)) (indexPair9 : Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0}) =>
+      frickeFunction indexPair9.1 p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate *ᵥ indexPair9.2.1) τ) :
     ∑ m ∈ g.support, g.coeff m * twistedFrickeOrbitSum (MvPolynomial.monomial m 1) Y₀ 0 Y τ =
       ∑ h : GL (Fin 2) (ZMod p), if Y = Y₀ * (h : Matrix (Fin 2) (Fin 2) (ZMod p)) then
         MvPolynomial.eval (P h) g else 0 := by
@@ -182,15 +182,14 @@ private lemma fricke_monomial_sum_eq_gl_sum (g : MvPolynomial (Fin 3 × {v : Fin
     simp [MvPolynomial.aeval_monomial, MvPolynomial.eval_monomial]
   · simp
 
-theorem even_matrix_function_fricke_span (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG :
-    frickeGaloisAction) (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ)
+theorem even_matrix_function_fricke_span (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG : frickeGaloisAction) (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ)
     {τ₁ : ℍ} (h0 : modularJ τ₁ ≠ 0) (h1 : modularJ τ₁ ≠ 1728) (v : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ) (hWitness : ∀ X, v (-X) = v X) :
     ∃ (n : ℕ) (F : Fin n → Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ) (a : Fin n → ℂ), (∀ i, IsBoundedDenominatorMatrixForm (F i)) ∧
       ∀ X, ∑ i, a i * F i X τ₁ = v X := by
   classical
   obtain ⟨P, hP⟩ : ∃ P : GL (Fin 2) (ZMod p) → Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0} → ℂ,
-      P = fun (h : GL (Fin 2) (ZMod p)) (lift2 : Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0}) =>
-        frickeFunction lift2.1 p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate *ᵥ lift2.2.1) τ₁ :=
+      P = fun (h : GL (Fin 2) (ZMod p)) (indexPair9 : Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0}) =>
+        frickeFunction indexPair9.1 p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate *ᵥ indexPair9.2.1) τ₁ :=
     ⟨_, rfl⟩
   obtain ⟨g, hg⟩ := exists_mvPolynomial_indicator P 1
   have hsep : ∀ h, P h = P 1 →
@@ -203,7 +202,7 @@ theorem even_matrix_function_fricke_span (hW : frickeInvariance) (hE : frickeInt
   obtain ⟨w, hw⟩ : ∃ w, w = secondColumnFourierTransform v := ⟨_, rfl⟩
   have hwe : ∀ Y, w (-Y) = w Y := hw ▸ partial_fourier_even hWitness
   set N : ℂ := ((Finset.univ.filter fun h => P h = P 1).card : ℂ) with hN
-  have hNBound : N ≠ 0 := by
+  have hNNeZero : N ≠ 0 := by
     rw [hN, Nat.cast_ne_zero]
     exact Finset.card_ne_zero.2 ⟨1, by simp⟩
   have key : ∀ Y, ∑ Y₀, w Y₀ / N * ∑ m ∈ g.support,

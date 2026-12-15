@@ -15,15 +15,15 @@ private lemma logHeight_eq_zero_of_signs {F ι : Type} [Field F] [NumberField F]
     (hx : ∀ i, x i = 0 ∨ x i = 1 ∨ x i = -1) : logHeight x = 0 := by
   have hsq : logHeight (x ^ 2) = 0 := by
     rw [logHeight_eq_logHeight_restrict_support]
-    have hBase4 : (fun i : (x ^ 2).support => (x ^ 2) i.1) = 1 := by
+    have hFunEqOne : (fun i : (x ^ 2).support => (x ^ 2) i.1) = 1 := by
       funext i
       have hi := i.2
       rw [Function.mem_support] at hi
       rcases hx i.1 with h | h | h <;> simp_all
-    rw [hBase4, logHeight_one]
-  have hPowBound8 := logHeight_pow x 2
+    rw [hFunEqOne, logHeight_one]
+  have hPowHeight := logHeight_pow x 2
   have hnn := logHeight_nonneg x
-  push_cast at hPowBound8
+  push_cast at hPowHeight
   linarith
 
 private lemma logHeight_le_of_entries_from {F ι κ : Type} [Field F] [NumberField F] [Finite ι] [Finite κ]
@@ -44,14 +44,14 @@ private lemma log_card_perm_fun_le (n : ℕ) :
   simp only [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_prod, Fintype.card_fin]
   push_cast
   rw [Real.log_pow, Real.log_mul (by positivity) (by positivity)]
-  have hlog : Real.log ((n : ℝ) + 1) ≤ n := by
+  have hLogLe76 : Real.log ((n : ℝ) + 1) ≤ n := by
     have := Real.log_le_sub_one_of_pos (x := (n : ℝ) + 1) (by positivity)
     linarith
   have hn : (0 : ℝ) ≤ n := by positivity
   nlinarith
 
 theorem adjugate_height_bound_holds : AdjugateHeightBound := by
-  intro F _ _ S κ _ _ _ M c hM hDetAux4
+  intro F _ _ S κ _ _ _ M c hM hCBound
   classical
   rcases Nat.eq_zero_or_pos (Fintype.card S) with h0 | hpos
   · have : IsEmpty S := Fintype.card_eq_zero_iff.mp h0
@@ -85,11 +85,11 @@ theorem adjugate_height_bound_holds : AdjugateHeightBound := by
     rw [Finset.sum_ite_eq]
     simp [a, P, N', g, Units.smul_def, zsmul_eq_mul]
     ring
-  have hSign : ∀ x, A x = 0 ∨ A x = 1 ∨ A x = -1 := by
+  have hEntries : ∀ x, A x = 0 ∨ A x = 1 ∨ A x = -1 := by
     rintro ⟨p, I⟩
     by_cases h : ∃ σ, g p σ = I
     · obtain ⟨σ, rfl⟩ := h
-      have hAEval : A (p, g p σ) = a p σ := by
+      have hAEq : A (p, g p σ) = a p σ := by
         simp only [A]
         rw [Finset.sum_eq_single σ]
         · simp
@@ -99,7 +99,7 @@ theorem adjugate_height_bound_holds : AdjugateHeightBound := by
           have ht := congrFun hg t
           simpa [g] using ht
         · simp
-      rw [hAEval]
+      rw [hAEq]
       right
       simp only [a]
       rcases neg_one_pow_eq_or F ((p.2 : ℕ) + p.1) with h1 | h1 <;>
@@ -107,27 +107,27 @@ theorem adjugate_height_bound_holds : AdjugateHeightBound := by
     · left
       simp only [A]
       exact Finset.sum_eq_zero fun σ _ => ite_eq_right_iff.mpr fun hg => absurd ⟨σ, hg⟩ h
-  have hNPrimeNeZero2 : N' ≠ 0 := by
+  have hNNeZero : N' ≠ 0 := by
     intro h
     have hNZero : N = 0 := by
       ext i j
       exact congrFun h (i, j)
-    have hDetAux3 : N.det = M.det := Matrix.det_reindex_self e M
-    rw [hNZero, Matrix.det_zero] at hDetAux3
-    exact hDetAux4 hDetAux3.symm
+    have hDetEq : N.det = M.det := Matrix.det_reindex_self e M
+    rw [hNZero, Matrix.det_zero] at hDetEq
+    exact hCBound hDetEq.symm
   have hP : logHeight P = n * logHeight N' := by
-    have := logHeight_fun_prod_eq (x := fun _ : Fin n => N') fun _ => hNPrimeNeZero2
+    have := logHeight_fun_prod_eq (x := fun _ : Fin n => N') fun _ => hNNeZero
     simpa [Finset.sum_const, Finset.card_univ] using this
-  have hNPrimeAux3 : logHeight N' ≤ logHeight c := by
+  have hHeightLe : logHeight N' ≤ logHeight c := by
     refine logHeight_le_of_entries_from N' c fun q => ?_
     simpa [N', N] using hM (e.symm q.1) (e.symm q.2)
-  have hLin2 := logHeight_linearMap_apply_le A P
-  rw [totalWeight_eq_finrank, logHeight_eq_zero_of_signs A hSign, hP] at hLin2
+  have hHeightBound := logHeight_linearMap_apply_le A P
+  rw [totalWeight_eq_finrank, logHeight_eq_zero_of_signs A hEntries, hP] at hHeightBound
   rw [hadj]
-  have hlog := log_card_perm_fun_le n
+  have hLogLe76 := log_card_perm_fun_le n
   have h1 : (finrank ℚ F : ℝ) * Real.log (Nat.card (Fin n → Fin (n + 1) × Fin (n + 1))) ≤
-      finrank ℚ F * (2 * ((n : ℝ) + 1) ^ 2) := mul_le_mul_of_nonneg_left hlog (by positivity)
-  have h2 : (n : ℝ) * logHeight N' ≤ n * logHeight c := mul_le_mul_of_nonneg_left hNPrimeAux3 (by positivity)
+      finrank ℚ F * (2 * ((n : ℝ) + 1) ^ 2) := mul_le_mul_of_nonneg_left hLogLe76 (by positivity)
+  have h2 : (n : ℝ) * logHeight N' ≤ n * logHeight c := mul_le_mul_of_nonneg_left hHeightLe (by positivity)
   linarith
 
 end ArithmeticCore.WeightedCopyFamily.MapsToProj

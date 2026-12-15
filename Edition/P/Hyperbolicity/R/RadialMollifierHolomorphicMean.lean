@@ -18,26 +18,26 @@ private theorem plurisubharmonic_re_const_mul {Ω : Set (ComplexVec n)} (hOpen23
     (hh : DifferentiableOn ℂ h Ω) (c : ℂ) : isPlurisubharmonic Ω (fun z => (c * h z).re) := by
   have hcont : ContinuousOn (fun z => (c * h z).re) Ω :=
     continuous_re.comp_continuousOn (continuousOn_const.mul hh.continuousOn)
-  refine ⟨⟨hcont.upperSemicontinuousOn, fun y hy => ⟨(c * h y).re - 1, ?_⟩⟩, fun y v hWitness => ?_⟩
+  refine ⟨⟨hcont.upperSemicontinuousOn, fun y hy => ⟨(c * h y).re - 1, ?_⟩⟩, fun y v hvMem => ?_⟩
   · have hat := hcont.continuousAt (hOpen23.mem_nhds hy)
     filter_upwards [hat.preimage_mem_nhds (Ioi_mem_nhds (sub_one_lt _))] with z hz
     exact le_of_lt hz
   · set g : ℂ → ℂ := fun ζ => c * h (y + ζ • v) with hg
     have hgd : DifferentiableOn ℂ g (closedBall 0 1) := by
       intro ζ hζ
-      have hd : DifferentiableAt ℂ h (y + ζ • v) := hh.differentiableAt (hOpen23.mem_nhds (hWitness ζ hζ))
+      have hd : DifferentiableAt ℂ h (y + ζ • v) := hh.differentiableAt (hOpen23.mem_nhds (hvMem ζ hζ))
       have hl : DifferentiableAt ℂ (fun ζ : ℂ => y + ζ • v) ζ :=
         (differentiableAt_const _).add (differentiableAt_id.smul_const v)
       exact ((differentiableAt_const c).mul (hd.comp ζ hl)).differentiableWithinAt
-    have hClosed4 : DiffContOnCl ℂ g (ball 0 |1|) := by
+    have hDiffCont : DiffContOnCl ℂ g (ball 0 |1|) := by
       rw [abs_one]
       exact hgd.diffContOnCl_ball le_rfl
-    have hIntegralZero := hClosed4.circleAverage
+    have hCircleAvg := hDiffCont.circleAverage
     have hint : CircleIntegrable g 0 1 :=
       (hgd.continuousOn.mono sphere_subset_closedBall).circleIntegrable zero_le_one
-    have hTailBound : Real.circleAverage (fun ζ => (c * h (y + ζ • v)).re) 0 1 = (Real.circleAverage g 0 1).re :=
+    have hAvgEq : Real.circleAverage (fun ζ => (c * h (y + ζ • v)).re) 0 1 = (Real.circleAverage g 0 1).re :=
       reCLM.circleAverage_comp_comm hint
-    rw [hTailBound, hIntegralZero]
+    rw [hAvgEq, hCircleAvg]
     simp [hg]
 
 theorem radial_mollifier_integral_eq_center (hIterBase2 : mollifierRegularizesPsh) {ρ : ComplexVec n → ℝ} (hρ : isRadialMollifier ρ)
@@ -62,10 +62,10 @@ theorem radial_mollifier_integral_eq_center (hIterBase2 : mollifierRegularizesPs
         filter_upwards [h0] with z hz
         simp [hF, hz]
       exact continuousAt_const.congr this.symm
-  have hCoe : HasCompactSupport ρ :=
+  have hCompact : HasCompactSupport ρ :=
     IsCompact.of_isClosed_subset (isCompact_closedBall 0 1) (isClosed_tsupport _)
       (hρ.2.2.1.trans ball_subset_closedBall)
-  have hFi : Integrable F := hFc.integrable_of_hasCompactSupport (hCoe.smul_right (f' := fun ζ => h (y + s • ζ)))
+  have hFi : Integrable F := hFc.integrable_of_hasCompactSupport (hCompact.smul_right (f' := fun ζ => h (y + s • ζ)))
   have key : ∀ c : ℂ, (c * h y).re ≤ (c * ∫ ζ, F ζ).re := by
     intro c
     have hle := ((hIterBase2 n).2 Ω (fun z => (c * h z).re) ρ hOpen23 (plurisubharmonic_re_const_mul hOpen23 hh c) hρ).2 s hs y hy

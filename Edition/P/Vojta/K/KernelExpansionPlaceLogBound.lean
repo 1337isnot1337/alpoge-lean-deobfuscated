@@ -33,37 +33,37 @@ theorem log_factorial_add_log_terms_le_lift {G G' : ℕ → ℕ} (hG : Lift G G'
   have h5 : n.factorial + n * ((M + 1) * N) + n * N ≤ G^[5] b := h.val_add_le h4 (h.up hnN (by norm_num))
   have hsum : n.factorial + n * ((M + 1) * N) + n * N ≤ G' b := hG.le h5 (by norm_num)
   have l1 : Real.log n.factorial ≤ n.factorial := Real.log_le_self (Nat.cast_nonneg _)
-  have routing_lower_bound : Real.log ((M + 1) * N : ℕ) ≤ ((M + 1) * N : ℕ) := Real.log_le_self (Nat.cast_nonneg _)
-  have routing_index_count_le_two_pow_T : Real.log N ≤ N := Real.log_le_self (Nat.cast_nonneg _)
+  have hLogProdLe : Real.log ((M + 1) * N : ℕ) ≤ ((M + 1) * N : ℕ) := Real.log_le_self (Nat.cast_nonneg _)
+  have hLogNLe : Real.log N ≤ N := Real.log_le_self (Nat.cast_nonneg _)
   have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg _
   have hcast : (n.factorial : ℝ) + n * (((M + 1) * N : ℕ) : ℝ) + n * N ≤ G' b := by exact_mod_cast hsum
-  linarith [mul_le_mul_of_nonneg_left routing_lower_bound hnNonneg, mul_le_mul_of_nonneg_left routing_index_count_le_two_pow_T hnNonneg]
+  linarith [mul_le_mul_of_nonneg_left hLogProdLe hnNonneg, mul_le_mul_of_nonneg_left hLogNLe hnNonneg]
 
 open TangentMinorPlaceSumAssembly Classical in
 theorem kernel_place_sum_le_discr_add_log_terms (slot_optional_label_card_le : FinitePlaceRamificationDiscriminantBounds) (rankOne : NonarchimedeanDetRankOneUpdateBound) (n N : ℕ) {F B Φ : Type} [Field F] [NumberField F]
     [Fintype B] [Fintype Φ] (j : B → F) (u : B → Fin n → F) (ℓ : B → Matrix (Fin n) (Fin n) F) (c : F) (f : Φ → ℚ)
     (m : Φ → Fin n → ℚ) (E : Finset Nat.Primes) (Λ : ℝ) (hN : 0 < N) (hc : c ≠ 0)
     (huSpec9 : ∀ β, j β ≠ 0 ∧ (∀ k, u β k ≠ 0) ∧ c * j β = (ℓ β).det) (hf : ∀ φ, f φ ≠ 0)
-    (hEBound2 : ∀ q : Nat.Primes, (q : ℕ) ∣ N → q ∈ E) (hUpperEstimate : RationalRowValuationBounds E Λ f m)
-    (hExp : ∀ β k, LocalCoefficientRepresentationBounds N (u β k) (fun a => ℓ β a k) (fun φ => (f φ : F)) fun φ a => (m φ a : F))
+    (hPrimes5 : ∀ q : Nat.Primes, (q : ℕ) ∣ N → q ∈ E) (hRowEstimates : RationalRowValuationBounds E Λ f m)
+    (hExpansion37 : ∀ β k, LocalCoefficientRepresentationBounds N (u β k) (fun a => ℓ β a k) (fun φ => (f φ : F)) fun φ a => (m φ a : F))
     (a : InfinitePlace F → B) (b : FinitePlace F → B) :
     ArithmeticCore.V.placeLogSum j u a b ≤ Real.log |(discr F : ℝ)| + finrank ℚ F * (n * Λ +
       (Real.log n.factorial + n * Real.log ((Fintype.card Φ + 1) * N : ℕ) + n * Real.log N)) := by
   set M := Fintype.card Φ
   have hΦ : Fintype.card Φ ≤ M := le_rfl
-  obtain ⟨hMapPow, hEvalSingle, hw, hD⟩ := slot_optional_label_card_le F
-  obtain ⟨hMem20, hPrincipalSpec⟩ := hUpperEstimate
-  simp only [LocalCoefficientRepresentationBounds] at hExp
-  have hDetAux4 : ∀ β, (ℓ β).det = c * j β := fun β => ((huSpec9 β).2.2).symm
-  have hDetAux : ∀ β, (ℓ β).det ≠ 0 := fun β => by
-    rw [hDetAux4]
+  obtain ⟨hMapPow, hSlotCard, hw, hD⟩ := slot_optional_label_card_le F
+  obtain ⟨hMem, hPrincipalSpec⟩ := hRowEstimates
+  simp only [LocalCoefficientRepresentationBounds] at hExpansion37
+  have hDetEq : ∀ β, (ℓ β).det = c * j β := fun β => ((huSpec9 β).2.2).symm
+  have hDetNe : ∀ β, (ℓ β).det ≠ 0 := fun β => by
+    rw [hDetEq]
     exact mul_ne_zero hc (huSpec9 β).1
-  have hNBound : (N : F) ≠ 0 := by exact_mod_cast hN.ne'
+  have hNNeZero : (N : F) ≠ 0 := by exact_mod_cast hN.ne'
   have hfin : (Function.mulSupport (fun w : FinitePlace F => w c) ∪
       Function.mulSupport (fun w : FinitePlace F => w (N : F)) ∪
       ⋃ β, (Function.mulSupport (fun w : FinitePlace F => w (j β)) ∪
         ⋃ k, Function.mulSupport (fun w : FinitePlace F => w (u β k)))).Finite :=
-    ((FinitePlace.hasFiniteMulSupport hc).union (FinitePlace.hasFiniteMulSupport hNBound)).union
+    ((FinitePlace.hasFiniteMulSupport hc).union (FinitePlace.hasFiniteMulSupport hNNeZero)).union
       (Set.finite_iUnion fun β => (FinitePlace.hasFiniteMulSupport (huSpec9 β).1).union
         (Set.finite_iUnion fun k => FinitePlace.hasFiniteMulSupport ((huSpec9 β).2.1 k)))
   have hout : ∀ w, w ∉ hfin.toFinset → w c = 1 ∧ w (N : F) = 1 ∧ ∀ β, w (j β) = 1 ∧ ∀ k, w (u β k) = 1 := by
@@ -82,8 +82,8 @@ theorem kernel_place_sum_le_discr_add_log_terms (slot_optional_label_card_le : F
   have hinf : ∀ v : InfinitePlace F, Real.log (v (ℓ (a v)).det) ≤
       Real.log n.factorial + n * Real.log ((M + 1) * N : ℕ) + n * Λ := by
     intro v
-    have h1 := infinite_place_det_bound n N M hΦ v (ℓ (a v)) m Λ hMem20 fun k => (hExp (a v) k).1 v
-    have hpos : 0 < v (ℓ (a v)).det := InfinitePlace.pos_iff.mpr (hDetAux _)
+    have h1 := infinite_place_det_bound n N M hΦ v (ℓ (a v)) m Λ hMem fun k => (hExpansion37 (a v) k).1 v
+    have hpos : 0 < v (ℓ (a v)).det := InfinitePlace.pos_iff.mpr (hDetNe _)
     have hMN : (0 : ℝ) < ((M + 1) * N : ℕ) := by exact_mod_cast Nat.mul_pos (Nat.succ_pos M) hN
     have hfac : (0 : ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
     have h2 := Real.log_le_log hpos h1
@@ -93,42 +93,42 @@ theorem kernel_place_sum_le_discr_add_log_terms (slot_optional_label_card_le : F
   refine le_trans (add_le_add (Finset.sum_le_sum (g := fun v : InfinitePlace F => (v.mult : ℝ) *
       (Real.log n.factorial + n * Real.log ((M + 1) * N : ℕ) + n * Λ - Real.log (v c))) fun v _ => ?_)
     (Finset.sum_le_sum (g := fun w : FinitePlace F => -Real.log (w c) - n * Real.log (w (N : F)) +
-      (if hMapPow w ∉ E then hEvalSingle w * Real.log (hMapPow w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0))
+      (if hMapPow w ∉ E then hSlotCard w * Real.log (hMapPow w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0))
       fun w _ => ?_)) ?_
-  · have hWitness : Real.log (v (j (a v))) = Real.log (v (ℓ (a v)).det) - Real.log (v c) := by
-      rw [hDetAux4, map_mul, Real.log_mul (InfinitePlace.pos_iff.mpr hc).ne'
+  · have hLogEq : Real.log (v (j (a v))) = Real.log (v (ℓ (a v)).det) - Real.log (v c) := by
+      rw [hDetEq, map_mul, Real.log_mul (InfinitePlace.pos_iff.mpr hc).ne'
         (InfinitePlace.pos_iff.mpr (huSpec9 _).1).ne']
       ring
-    rw [hWitness]
+    rw [hLogEq]
     exact mul_le_mul_of_nonneg_left (by linarith [hinf v]) (Nat.cast_nonneg _)
-  · obtain ⟨hePos, hVal2, hnorm, hlt⟩ := hw w
-    obtain ⟨ρ, hRhoAux3, hρ, hm⟩ := hPrincipalSpec (hMapPow w)
+  · obtain ⟨hwSlot, hwSpec, hnorm, hlt⟩ := hw w
+    obtain ⟨ρ, hRhoMem, hρ, hm⟩ := hPrincipalSpec (hMapPow w)
     have hj : Real.log (w (j (b w))) = Real.log (w (ℓ (b w)).det) - Real.log (w c) := by
-      rw [hDetAux4, map_mul, Real.log_mul (FinitePlace.pos_iff.mpr hc).ne'
+      rw [hDetEq, map_mul, Real.log_mul (FinitePlace.pos_iff.mpr hc).ne'
         (FinitePlace.pos_iff.mpr (huSpec9 _).1).ne']
       ring
-    have hwAux : 0 ≤ Real.log (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := Real.log_natCast_nonneg _
+    have hLogNonneg : 0 ≤ Real.log (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := Real.log_natCast_nonneg _
     rw [hj]
-    split_ifs with hu hqAux6 hqAux6
-    · have key := finite_place_log_det_bound_by_cases rankOne n N hN w (hMapPow w) (hEvalSingle w) hePos hVal2 hnorm hlt E (hEBound2 _) f hf m ρ hRhoAux3 hρ hm
-        (ℓ (b w)) (u (b w)) (hDetAux _) (fun k => (hExp (b w) k).2 w) _ hwAux fun _ => rfl
-      linarith [key.1 hqAux6]
-    · have key := finite_place_log_det_bound_by_cases rankOne n N hN w (hMapPow w) (hEvalSingle w) hePos hVal2 hnorm hlt E (hEBound2 _) f hf m ρ hRhoAux3 hρ hm
-        (ℓ (b w)) (u (b w)) (hDetAux _) (fun k => (hExp (b w) k).2 w) _ hwAux fun _ => rfl
-      linarith [key.2 hqAux6]
-    · have key := finite_place_log_det_bound_by_cases rankOne n N hN w (hMapPow w) (hEvalSingle w) hePos hVal2 hnorm hlt E (hEBound2 _) f hf m ρ hRhoAux3 hρ hm
-        (ℓ (b w)) (u (b w)) (hDetAux _) (fun k => (hExp (b w) k).2 w) 0 le_rfl fun h => absurd h hu
-      linarith [key.1 hqAux6]
-    · have key := finite_place_log_det_bound_by_cases rankOne n N hN w (hMapPow w) (hEvalSingle w) hePos hVal2 hnorm hlt E (hEBound2 _) f hf m ρ hRhoAux3 hρ hm
-        (ℓ (b w)) (u (b w)) (hDetAux _) (fun k => (hExp (b w) k).2 w) 0 le_rfl fun h => absurd h hu
-      linarith [key.2 hqAux6]
+    split_ifs with hu hNotMem76 hNotMem76
+    · have key := finite_place_log_det_bound_by_cases rankOne n N hN w (hMapPow w) (hSlotCard w) hwSlot hwSpec hnorm hlt E (hPrimes5 _) f hf m ρ hRhoMem hρ hm
+        (ℓ (b w)) (u (b w)) (hDetNe _) (fun k => (hExpansion37 (b w) k).2 w) _ hLogNonneg fun _ => rfl
+      linarith [key.1 hNotMem76]
+    · have key := finite_place_log_det_bound_by_cases rankOne n N hN w (hMapPow w) (hSlotCard w) hwSlot hwSpec hnorm hlt E (hPrimes5 _) f hf m ρ hRhoMem hρ hm
+        (ℓ (b w)) (u (b w)) (hDetNe _) (fun k => (hExpansion37 (b w) k).2 w) _ hLogNonneg fun _ => rfl
+      linarith [key.2 hNotMem76]
+    · have key := finite_place_log_det_bound_by_cases rankOne n N hN w (hMapPow w) (hSlotCard w) hwSlot hwSpec hnorm hlt E (hPrimes5 _) f hf m ρ hRhoMem hρ hm
+        (ℓ (b w)) (u (b w)) (hDetNe _) (fun k => (hExpansion37 (b w) k).2 w) 0 le_rfl fun h => absurd h hu
+      linarith [key.1 hNotMem76]
+    · have key := finite_place_log_det_bound_by_cases rankOne n N hN w (hMapPow w) (hSlotCard w) hwSlot hwSpec hnorm hlt E (hPrimes5 _) f hf m ρ hRhoMem hρ hm
+        (ℓ (b w)) (u (b w)) (hDetNe _) (fun k => (hExpansion37 (b w) k).2 w) 0 le_rfl fun h => absurd h hu
+      linarith [key.2 hNotMem76]
   · set S := hfin.toFinset
     have hpc := sum_log_places_eq_zero2 c hc S fun w hw => (hout w hw).1
-    have hNotDvd := sum_log_places_eq_zero2 (N : F) hNBound S fun w hw => (hout w hw).2.1
+    have hSplitData := sum_log_places_eq_zero2 (N : F) hNNeZero S fun w hw => (hout w hw).2.1
     have hMultSum : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := by
       exact_mod_cast InfinitePlace.sum_mult_eq
-    simp only [InfinitePlace.map_natCast] at hNotDvd
-    rw [← Finset.sum_mul, hMultSum] at hNotDvd
+    simp only [InfinitePlace.map_natCast] at hSplitData
+    rw [← Finset.sum_mul, hMultSum] at hSplitData
     have hD' := hD (S.filter fun w => hMapPow w ∉ E)
     rw [Finset.sum_filter] at hD'
     have h1 : ∑ v : InfinitePlace F, (v.mult : ℝ) *
@@ -137,9 +137,9 @@ theorem kernel_place_sum_le_discr_add_log_terms (slot_optional_label_card_le : F
           ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v c) := by
       simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hMultSum]
     have h2 : ∑ w ∈ S, (-Real.log (w c) - n * Real.log (w (N : F)) +
-        (if hMapPow w ∉ E then hEvalSingle w * Real.log (hMapPow w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0)) =
+        (if hMapPow w ∉ E then hSlotCard w * Real.log (hMapPow w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0)) =
         -∑ w ∈ S, Real.log (w c) - n * ∑ w ∈ S, Real.log (w (N : F)) +
-          ∑ w ∈ S, (if hMapPow w ∉ E then hEvalSingle w * Real.log (hMapPow w : ℕ) -
+          ∑ w ∈ S, (if hMapPow w ∉ E then hSlotCard w * Real.log (hMapPow w : ℕ) -
             Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) := by
       rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_neg_distrib, Finset.mul_sum]
     have h3 : (n : ℝ) * ∑ w ∈ S, Real.log (w (N : F)) = -(n * (finrank ℚ F * Real.log N)) := by
@@ -156,8 +156,8 @@ end KernelSeriesPlaceSumBound
 
 open KernelSeriesPlaceSumBound in
 theorem place_log_bound_of_kernel_expansions : KernelSeriesPlaceSumReduction := by
-  intro slot_optional_label_card_le rankOne G G' hG n N F B Φ _ _ _ _ j u ℓ c f m E Λ hN hc huSpec9 hf hEBound2 hUpperEstimate hExp a b
-  refine (kernel_place_sum_le_discr_add_log_terms slot_optional_label_card_le rankOne n N j u ℓ c f m E Λ hN hc huSpec9 hf hEBound2 hUpperEstimate hExp a b).trans ?_
+  intro slot_optional_label_card_le rankOne G G' hG n N F B Φ _ _ _ _ j u ℓ c f m E Λ hN hc huSpec9 hf hPrimes5 hRowEstimates hExpansion37 a b
+  refine (kernel_place_sum_le_discr_add_log_terms slot_optional_label_card_le rankOne n N j u ℓ c f m E Λ hN hc huSpec9 hf hPrimes5 hRowEstimates hExpansion37 a b).trans ?_
   have hC := log_factorial_add_log_terms_le_lift hG n N (Fintype.card Φ) hN
   have hd : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   gcongr

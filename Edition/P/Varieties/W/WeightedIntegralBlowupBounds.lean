@@ -68,21 +68,21 @@ theorem lintegral_le_of_superlevel_bounds {n : ℕ} {U : Set (Fin n → ℂ)} {W
     (fun ξ m => let ⟨k, hk⟩ := exists_nat_one_div_lt (hW ξ m); Set.mem_iUnion.2 ⟨k, m, hk⟩) (Set.iUnion_subset fun _ => Set.inter_subset_left)
   rw [e, setLIntegral_iUnion_of_directed]
   · exact iSup_le fun k => h _ (by positivity)
-  · exact Monotone.directed_le fun a b exists_fourth_roots => Set.inter_subset_inter_right U (Set.preimage_mono (Set.Ioi_subset_Ioi (Nat.one_div_le_one_div exists_fourth_roots)))
+  · exact Monotone.directed_le fun a b hALeB => Set.inter_subset_inter_right U (Set.preimage_mono (Set.Ioi_subset_Ioi (Nat.one_div_le_one_div hALeB)))
 
 theorem lintegral_exp_log_not_bounded {n : ℕ} {y : Fin n → ℂ} {f ψ W : (Fin n → ℂ) → ℝ} {B : NNReal} {C ρ : ℝ} (hRhoPos20 : 0 < ρ) (hf : ContinuousAt f y) (hψ : ContinuousAt ψ y) (hAtZero3 : 0 < f y)
     (hW : ∀ᶠ ξ in 𝓝 y, W ξ ≤ C * ‖ξ - y‖)
     (h : ∀ s ≤ ρ, ∀ ε > 0, ∫⁻ ξ in ball y s, ENNReal.ofReal (f ξ * Real.exp (-((2 * n + 1 : ℕ) * Real.log (max (W ξ) ε) + ψ ξ))) ≤ B) : False := by
   obtain ⟨δ, δ0, hδ⟩ := exists_between (mul_pos hAtZero3 (Real.exp_pos (-ψ y)))
-  obtain ⟨r, hrZeroCond, hr⟩ := Metric.eventually_nhds_iff_ball.1 (hW.and ((hf.mul hψ.neg.rexp).eventually (lt_mem_nhds hδ)))
-  obtain ⟨v, v0, hWitness⟩ : ∃ v : ℝ, 0 < v ∧ volume (ball (0 : Fin n → ℂ) 1) = ENNReal.ofReal v :=
+  obtain ⟨r, hRPos, hr⟩ := Metric.eventually_nhds_iff_ball.1 (hW.and ((hf.mul hψ.neg.rexp).eventually (lt_mem_nhds hδ)))
+  obtain ⟨v, v0, hVolumeEq⟩ : ∃ v : ℝ, 0 < v ∧ volume (ball (0 : Fin n → ℂ) 1) = ENNReal.ofReal v :=
     ⟨_, ENNReal.toReal_pos (measure_ball_pos _ _ one_pos).ne' measure_ball_lt_top.ne, (ENNReal.ofReal_toReal measure_ball_lt_top.ne).symm⟩
   obtain ⟨K, K0, hK⟩ : ∃ K, 0 < K ∧ C ≤ K := ⟨|C| + 1, by positivity, by linarith [le_abs_self C]⟩
-  obtain ⟨s, s0, hs⟩ := exists_between (lt_min (lt_min hRhoPos20 hrZeroCond) (show 0 < δ * v / (K ^ (2 * n + 1) * (B + 1)) by positivity))
+  obtain ⟨s, s0, hs⟩ := exists_between (lt_min (lt_min hRhoPos20 hRPos) (show 0 < δ * v / (K ^ (2 * n + 1) * (B + 1)) by positivity))
   simp only [lt_min_iff] at hs
   have a := (setLIntegral_mono' (f := fun _ => ENNReal.ofReal (δ / (K * s) ^ (2 * n + 1))) measurableSet_ball fun ξ m => ENNReal.ofReal_le_ofReal ?_).trans
     (h s hs.1.1.le (K * s) (by positivity))
-  · rw [setLIntegral_const, Measure.addHaar_ball_of_pos _ _ s0, hWitness, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+  · rw [setLIntegral_const, Measure.addHaar_ball_of_pos _ _ s0, hVolumeEq, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
       ENNReal.ofReal_le_coe, div_mul_eq_mul_div, div_le_iff₀ (by positivity)] at a
     have d : Module.finrank ℝ (Fin n → ℂ) = 2 * n := by simp [Module.finrank_pi_fintype, mul_comm]
     have b := mul_lt_mul_of_pos_left ((lt_div_iff₀ (by positivity)).1 hs.2) (pow_pos s0 (2 * n))

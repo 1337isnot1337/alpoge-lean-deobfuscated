@@ -54,21 +54,21 @@ theorem exists_nat_mul_mem_adjoin_int {k : Type} [Field k] [CharZero k] (α : k)
 
 theorem inv_mem_adjoin2 {k : Type} [Field k] [CharZero k] {α : k} (hα : IsIntegral ℤ α) {N : ℕ}
     (hN : 0 < N) : (N : k)⁻¹ ∈ Algebra.adjoin ℤ {α + (N : k)⁻¹} := by
-  have hNBound : (N : k) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+  have hNNeZero : (N : k) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
   obtain ⟨f, hfm, hf⟩ := hα
   have hθ : α + (N : k)⁻¹ ∈ Algebra.adjoin ℤ {α + (N : k)⁻¹} := Algebra.self_mem_adjoin_singleton ℤ _
-  have hWitness : (N : k) * α = (N : k) * (α + (N : k)⁻¹) - 1 := by
+  have hMulEq : (N : k) * α = (N : k) * (α + (N : k)⁻¹) - 1 := by
     field_simp
     ring
-  have hMem : (N : k) * α ∈ Algebra.adjoin ℤ {α + (N : k)⁻¹} := by
-    rw [hWitness]
+  have hMulMem : (N : k) * α ∈ Algebra.adjoin ℤ {α + (N : k)⁻¹} := by
+    rw [hMulEq]
     exact sub_mem (mul_mem (natCast_mem _ _) hθ) (one_mem _)
   have hrel : α ^ f.natDegree + ∑ i ∈ Finset.range f.natDegree, (f.coeff i : k) * α ^ i = 0 := by
     rw [Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ, hfm.coeff_natDegree] at hf
     simp only [eq_intCast, Int.cast_one, one_mul] at hf
     rw [add_comm]
     exact hf
-  have hvSpec : ((N : k) * α) ^ f.natDegree = (N : k) * -∑ i ∈ Finset.range f.natDegree,
+  have hPowEq : ((N : k) * α) ^ f.natDegree = (N : k) * -∑ i ∈ Finset.range f.natDegree,
       (f.coeff i : k) * (N : k) ^ (f.natDegree - 1 - i) * ((N : k) * α) ^ i := by
     have e : ∀ i ∈ Finset.range f.natDegree, (N : k) * ((f.coeff i : k) * (N : k) ^ (f.natDegree - 1 - i) *
         ((N : k) * α) ^ i) = (N : k) ^ f.natDegree * ((f.coeff i : k) * α ^ i) := by
@@ -81,13 +81,13 @@ theorem inv_mem_adjoin2 {k : Type} [Field k] [CharZero k] {α : k} (hα : IsInte
     rw [mul_neg, Finset.mul_sum, Finset.sum_congr rfl e, ← Finset.mul_sum, mul_pow,
       eq_neg_of_add_eq_zero_left hrel]
     ring
-  have hwAux4 : -∑ i ∈ Finset.range f.natDegree, (f.coeff i : k) * (N : k) ^ (f.natDegree - 1 - i) *
+  have hSumMem2 : -∑ i ∈ Finset.range f.natDegree, (f.coeff i : k) * (N : k) ^ (f.natDegree - 1 - i) *
       ((N : k) * α) ^ i ∈ Algebra.adjoin ℤ {α + (N : k)⁻¹} :=
     neg_mem (sum_mem fun i _ => mul_mem (mul_mem (intCast_mem _ _) (pow_mem (natCast_mem _ _) _))
-      (pow_mem hMem _))
-  have hSAuxiliary : ∑ i ∈ Finset.range f.natDegree, ((N : k) * α) ^ i * (-1 : k) ^ (f.natDegree - 1 - i) ∈
+      (pow_mem hMulMem _))
+  have hSumMem : ∑ i ∈ Finset.range f.natDegree, ((N : k) * α) ^ i * (-1 : k) ^ (f.natDegree - 1 - i) ∈
       Algebra.adjoin ℤ {α + (N : k)⁻¹} :=
-    sum_mem fun i _ => mul_mem (pow_mem hMem _) (pow_mem (neg_mem (one_mem _)) _)
+    sum_mem fun i _ => mul_mem (pow_mem hMulMem _) (pow_mem (neg_mem (one_mem _)) _)
   have hg := geom_sum₂_mul ((N : k) * α) (-1 : k) f.natDegree
   have hsq : (-1 : k) ^ f.natDegree * (-1 : k) ^ f.natDegree = 1 := by
     rw [← mul_pow]
@@ -95,11 +95,11 @@ theorem inv_mem_adjoin2 {k : Type} [Field k] [CharZero k] {α : k} (hα : IsInte
   have key : (N : k)⁻¹ = (-1 : k) ^ f.natDegree * ((-∑ i ∈ Finset.range f.natDegree, (f.coeff i : k) *
       (N : k) ^ (f.natDegree - 1 - i) * ((N : k) * α) ^ i) - (α + (N : k)⁻¹) *
       ∑ i ∈ Finset.range f.natDegree, ((N : k) * α) ^ i * (-1 : k) ^ (f.natDegree - 1 - i)) := by
-    rw [eq_comm, ← mul_eq_one_iff_eq_inv₀ hNBound]
-    linear_combination (-(-1 : k) ^ f.natDegree) * hvSpec + (-(-1 : k) ^ f.natDegree) * hg +
+    rw [eq_comm, ← mul_eq_one_iff_eq_inv₀ hNNeZero]
+    linear_combination (-(-1 : k) ^ f.natDegree) * hPowEq + (-(-1 : k) ^ f.natDegree) * hg +
       ((-1 : k) ^ f.natDegree * ∑ i ∈ Finset.range f.natDegree, ((N : k) * α) ^ i *
-        (-1 : k) ^ (f.natDegree - 1 - i)) * hWitness + hsq
-  have hmem := mul_mem (pow_mem (neg_mem (one_mem _)) f.natDegree) (sub_mem hwAux4 (mul_mem hθ hSAuxiliary))
+        (-1 : k) ^ (f.natDegree - 1 - i)) * hMulEq + hsq
+  have hmem := mul_mem (pow_mem (neg_mem (one_mem _)) f.natDegree) (sub_mem hSumMem2 (mul_mem hθ hSumMem))
   rwa [← key] at hmem
 
 theorem adjoin_eq_top_of_generator_mem_adjoin {k : Type} [Field k] [CharZero k] {β γ : k}
@@ -111,45 +111,45 @@ theorem adjoin_eq_top_of_generator_mem_adjoin {k : Type} [Field k] [CharZero k] 
 theorem exists_primitive_element_adjoin (k : Type) [Field k] [NumberField k] (S : Finset k) :
     ∃ θ : k, IntermediateField.adjoin ℚ {θ} = ⊤ ∧ ∀ s ∈ S, s ∈ Algebra.adjoin ℤ {θ} := by
   classical
-  obtain ⟨thetaZero, hθ₀⟩ := Field.exists_primitive_element ℚ k
-  have halg : IsAlgebraic ℤ thetaZero := (IsFractionRing.isAlgebraic_iff ℤ ℚ k).mpr (IsAlgebraic.of_finite ℚ thetaZero)
-  obtain ⟨y, hy0, hyIntegral⟩ := halg.exists_integral_multiple
-  have hAdjoinTop3 : IntermediateField.adjoin ℚ {y • thetaZero} = ⊤ := by
+  obtain ⟨primElem, hθ₀⟩ := Field.exists_primitive_element ℚ k
+  have halg : IsAlgebraic ℤ primElem := (IsFractionRing.isAlgebraic_iff ℤ ℚ k).mpr (IsAlgebraic.of_finite ℚ primElem)
+  obtain ⟨y, hy0, hIntegral⟩ := halg.exists_integral_multiple
+  have hAdjoinTop : IntermediateField.adjoin ℚ {y • primElem} = ⊤ := by
     refine adjoin_eq_top_of_generator_mem_adjoin hθ₀ ?_
-    have e : thetaZero = algebraMap ℚ k ((y : ℚ)⁻¹) * (y • thetaZero) := by
+    have e : primElem = algebraMap ℚ k ((y : ℚ)⁻¹) * (y • primElem) := by
       rw [zsmul_eq_mul, map_inv₀, eq_ratCast, Rat.cast_intCast]
       have hy : (y : k) ≠ 0 := Int.cast_ne_zero.mpr hy0
       field_simp
-    have hm' := mul_mem (IntermediateField.algebraMap_mem (IntermediateField.adjoin ℚ {y • thetaZero}) ((y : ℚ)⁻¹))
-      (IntermediateField.mem_adjoin_simple_self ℚ (y • thetaZero))
+    have hm' := mul_mem (IntermediateField.algebraMap_mem (IntermediateField.adjoin ℚ {y • primElem}) ((y : ℚ)⁻¹))
+      (IntermediateField.mem_adjoin_simple_self ℚ (y • primElem))
     rwa [← e] at hm'
-  have hmem : ∀ s : k, s ∈ Algebra.adjoin ℚ {y • thetaZero} := fun s => by
-    rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic (IsAlgebraic.of_finite ℚ (y • thetaZero)),
-      hAdjoinTop3]
+  have hmem : ∀ s : k, s ∈ Algebra.adjoin ℚ {y • primElem} := fun s => by
+    rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic (IsAlgebraic.of_finite ℚ (y • primElem)),
+      hAdjoinTop]
     trivial
-  choose m hm hms using fun s => exists_nat_mul_mem_adjoin_int (y • thetaZero) (hmem s)
+  choose m hm hms using fun s => exists_nat_mul_mem_adjoin_int (y • primElem) (hmem s)
   have hN : 0 < ∏ s ∈ S, m s := Finset.prod_pos fun s _ => hm s
-  have hinv := inv_mem_adjoin2 hyIntegral hN
-  have hα : y • thetaZero ∈ Algebra.adjoin ℤ {y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹} := by
-    have e : y • thetaZero = (y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹) - ((∏ s ∈ S, m s : ℕ) : k)⁻¹ := by ring
-    have hm' := sub_mem (Algebra.self_mem_adjoin_singleton ℤ (y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹)) hinv
+  have hinv := inv_mem_adjoin2 hIntegral hN
+  have hα : y • primElem ∈ Algebra.adjoin ℤ {y • primElem + ((∏ s ∈ S, m s : ℕ) : k)⁻¹} := by
+    have e : y • primElem = (y • primElem + ((∏ s ∈ S, m s : ℕ) : k)⁻¹) - ((∏ s ∈ S, m s : ℕ) : k)⁻¹ := by ring
+    have hm' := sub_mem (Algebra.self_mem_adjoin_singleton ℤ (y • primElem + ((∏ s ∈ S, m s : ℕ) : k)⁻¹)) hinv
     rwa [← e] at hm'
-  refine ⟨y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹, adjoin_eq_top_of_generator_mem_adjoin hAdjoinTop3 ?_, fun s hs => ?_⟩
-  · have e : y • thetaZero = (y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹) -
+  refine ⟨y • primElem + ((∏ s ∈ S, m s : ℕ) : k)⁻¹, adjoin_eq_top_of_generator_mem_adjoin hAdjoinTop ?_, fun s hs => ?_⟩
+  · have e : y • primElem = (y • primElem + ((∏ s ∈ S, m s : ℕ) : k)⁻¹) -
         algebraMap ℚ k ((∏ s ∈ S, m s : ℕ) : ℚ)⁻¹ := by
       rw [map_inv₀, map_natCast]
       ring
-    have hm' := sub_mem (IntermediateField.mem_adjoin_simple_self ℚ (y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹))
+    have hm' := sub_mem (IntermediateField.mem_adjoin_simple_self ℚ (y • primElem + ((∏ s ∈ S, m s : ℕ) : k)⁻¹))
       (IntermediateField.algebraMap_mem
-        (IntermediateField.adjoin ℚ {y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹}) ((∏ s ∈ S, m s : ℕ) : ℚ)⁻¹)
+        (IntermediateField.adjoin ℚ {y • primElem + ((∏ s ∈ S, m s : ℕ) : k)⁻¹}) ((∏ s ∈ S, m s : ℕ) : ℚ)⁻¹)
     rwa [← e] at hm'
-  · have hNBound3 : ((∏ t ∈ S, m t : ℕ) : k) = ((∏ t ∈ S.erase s, m t : ℕ) : k) * (m s : k) := by
+  · have hProdEq : ((∏ t ∈ S, m t : ℕ) : k) = ((∏ t ∈ S.erase s, m t : ℕ) : k) * (m s : k) := by
       rw [← Nat.cast_mul, Finset.prod_erase_mul _ _ hs]
-    have hmCastNeZero2 : (m s : k) ≠ 0 := Nat.cast_ne_zero.mpr (hm s).ne'
+    have hmNeZero : (m s : k) ≠ 0 := Nat.cast_ne_zero.mpr (hm s).ne'
     have hP0 : ((∏ t ∈ S.erase s, m t : ℕ) : k) ≠ 0 :=
       Nat.cast_ne_zero.mpr (Finset.prod_pos fun t _ => hm t).ne'
     have e : s = ((∏ t ∈ S.erase s, m t : ℕ) : k) * ((∏ t ∈ S, m t : ℕ) : k)⁻¹ * ((m s : k) * s) := by
-      rw [hNBound3]
+      rw [hProdEq]
       field_simp
     rw [e]
     exact mul_mem (mul_mem (natCast_mem _ _) hinv)
@@ -199,18 +199,18 @@ open CommonChartSize in
 theorem exists_common_chart_size : CommonChartSize := by
   intro hL K _ A r c n σ
   classical
-  obtain ⟨T, hTAction, hSpan⟩ := (Submodule.fg_span_iff_fg_span_finset_subset (vanishingForms c)).1
+  obtain ⟨T, hTSubset, hSpanEq2⟩ := (Submodule.fg_span_iff_fg_span_finset_subset (vanishingForms c)).1
     (IsNoetherian.noetherian (Ideal.span (vanishingForms c)))
   let ρ : Fin T.card → MvPolynomial (Fin (r + 1)) K := fun i => (T.equivFin.symm i : MvPolynomial (Fin (r + 1)) K)
-  have hRhoMem5 : ∀ i, ρ i ∈ vanishingForms c := fun i => hTAction (T.equivFin.symm i).2
-  have hRhoLeT : Set.range ρ = ↑T := by
+  have hRhoMem : ∀ i, ρ i ∈ vanishingForms c := fun i => hTSubset (T.equivFin.symm i).2
+  have hRangeEq : Set.range ρ = ↑T := by
     ext f
     constructor
     · rintro ⟨i, rfl⟩
       exact (T.equivFin.symm i).2
     · intro hf
       exact ⟨T.equivFin ⟨f, hf⟩, by simp [ρ]⟩
-  obtain ⟨m', n', σ', law, -, -, hDistEq⟩ := hL K A r c Set.univ isClosed_univ
+  obtain ⟨m', n', σ', law, -, -, hLaw⟩ := hL K A r c Set.univ isClosed_univ
   let S : Finset K := (Finset.univ.biUnion fun i => (σ i).support.image (σ i).coeff) ∪
     (Finset.univ.biUnion fun i => (ρ i).support.image (ρ i).coeff) ∪
     (Finset.univ.biUnion fun j => Finset.univ.biUnion fun l => (law j l).support.image (law j l).coeff)
@@ -227,16 +227,16 @@ theorem exists_common_chart_size : CommonChartSize := by
   choose coeffFamily2 hqRho using fun i => exists_int_polynomial_lift (θ := θ) (hcoeff (ρ i) fun α hα =>
     Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _,
       Finset.mem_image_of_mem _ hα⟩)))
-  choose ql hQ4 using fun j l => exists_int_polynomial_lift (θ := θ) (hcoeff (law j l) fun α hα =>
+  choose ql hqlSpec using fun j l => exists_int_polynomial_lift (θ := θ) (hcoeff (law j l) fun α hα =>
     Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨j, Finset.mem_univ _, Finset.mem_biUnion.2 ⟨l,
       Finset.mem_univ _, Finset.mem_image_of_mem _ hα⟩⟩))
-  obtain ⟨smallWeight, hSizeSpec⟩ := exists_exceptional_bound_singleton θ
-  let g := smallWeight + (T.card + n' + r) + ∑ i, size (hFixed23 i) + ∑ i, size (coeffFamily2 i) + ∑ j, ∑ l, size (ql j l)
-  have hSizeBound28 : ∀ i, size (hFixed23 i) ≤ g := fun i => by
+  obtain ⟨baseBound, hBaseSpec⟩ := exists_exceptional_bound_singleton θ
+  let g := baseBound + (T.card + n' + r) + ∑ i, size (hFixed23 i) + ∑ i, size (coeffFamily2 i) + ∑ j, ∑ l, size (ql j l)
+  have hFixedLe : ∀ i, size (hFixed23 i) ≤ g := fun i => by
     have := Finset.single_le_sum (f := fun i => size (hFixed23 i)) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
     simp only [g]
     omega
-  have hSizeBound6 : ∀ i, size (coeffFamily2 i) ≤ g := fun i => by
+  have hCoeffLe : ∀ i, size (coeffFamily2 i) ≤ g := fun i => by
     have := Finset.single_le_sum (f := fun i => size (coeffFamily2 i)) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
     simp only [g]
     omega
@@ -246,22 +246,22 @@ theorem exists_common_chart_size : CommonChartSize := by
       (Finset.mem_univ j)
     simp only [g]
     omega
-  refine ⟨g, θ, ⟨hθ, ?_, T.card, n', ρ, law, ?_, fun i => (hRhoMem5 i).1, fun i => ⟨coeffFamily2 i, bounded_of_size_le (hSizeBound6 i),
-    hqRho i⟩, fun j l => ⟨ql j l, bounded_of_size_le (hlg j l), hQ4 j l⟩, hDistEq, ?_⟩,
-    fun i => ⟨hFixed23 i, bounded_of_size_le (hSizeBound28 i), hSep3 i⟩⟩
-  · obtain ⟨H, hH, hb, hz⟩ := hSizeSpec
+  refine ⟨g, θ, ⟨hθ, ?_, T.card, n', ρ, law, ?_, fun i => (hRhoMem i).1, fun i => ⟨coeffFamily2 i, bounded_of_size_le (hCoeffLe i),
+    hqRho i⟩, fun j l => ⟨ql j l, bounded_of_size_le (hlg j l), hqlSpec j l⟩, hLaw, ?_⟩,
+    fun i => ⟨hFixed23 i, bounded_of_size_le (hFixedLe i), hSep3 i⟩⟩
+  · obtain ⟨H, hH, hb, hz⟩ := hBaseSpec
     exact ⟨H, hH, ⟨hb.1.trans (by simp only [g]; omega),
       hb.2.trans (Nat.pow_le_pow_right two_pos (by simp only [g]; omega))⟩, hz⟩
   · simp only [g]
     omega
-  · have hIdealLe3 : Ideal.span (Set.range ρ) = Ideal.span (vanishingForms c) := by
-      rw [hRhoLeT]
-      exact hSpan.symm
+  · have hSpanEq : Ideal.span (Set.range ρ) = Ideal.span (vanishingForms c) := by
+      rw [hRangeEq]
+      exact hSpanEq2.symm
     intro f e hf
     constructor
     · intro h j
       refine ⟨0, ?_⟩
-      rw [pow_zero, one_mul, hIdealLe3]
+      rw [pow_zero, one_mul, hSpanEq]
       exact Ideal.subset_span ⟨⟨e, hf⟩, h⟩
     · intro h P y hy
       have hle : Ideal.span (vanishingForms c) ≤
@@ -269,7 +269,7 @@ theorem exists_common_chart_size : CommonChartSize := by
         Ideal.span_le.2 fun f' hf' => (RingHom.mem_ker).2 (hf'.2 P y hy)
       obtain ⟨j, -, hunit, -⟩ := hy
       obtain ⟨N, hN⟩ := h j
-      rw [hIdealLe3] at hN
+      rw [hSpanEq] at hN
       have h0 := RingHom.mem_ker.1 (hle hN)
       simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_mul, map_pow, aeval_X] at h0
       exact (mul_eq_zero.1 h0).resolve_left (pow_ne_zero _ hunit.ne_zero)

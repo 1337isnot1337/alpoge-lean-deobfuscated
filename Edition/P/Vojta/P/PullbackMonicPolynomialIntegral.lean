@@ -29,12 +29,12 @@ end ArithmeticCore.V.AbcCriteria.Compatibility.SimpleRootTowerLiftReduction
 namespace ArithmeticCore.V.AbcCriteria.Compatibility
 
 theorem simple_root_tower_lift_reduction : SimpleRootTowerLiftReduction := by
-  intro dual ext lintegral_fiber_tsum_change_variables 𝒮 L _ _ j K₀ _ _ ι hfg halg
+  intro dual ext fieldData 𝒮 L _ _ j K₀ _ _ ι hfg halg
   classical
   obtain ⟨t, ht⟩ := hfg
   choose g hgm hg using halg
   let y : Finset 𝒮.𝔸.L := t.biUnion fun x => (g (ι x)).support.image (g (ι x)).coeff
-  obtain ⟨X, hX⟩ := (lintegral_fiber_tsum_change_variables 𝒮).1 y
+  obtain ⟨X, hX⟩ := (fieldData 𝒮).1 y
   let : Algebra X.K L := (j.comp X.ι).toAlgebra
   have hint : ∀ x ∈ t, IsIntegral X.K (ι x) := by
     intro x hx
@@ -47,7 +47,7 @@ theorem simple_root_tower_lift_reduction : SimpleRootTowerLiftReduction := by
         exact zero_mem _
     exact ⟨q, hqm, hq⟩
   let K₁ : IntermediateField X.K L := IntermediateField.adjoin X.K (ι '' (t : Set K₀))
-  have hAlgebraAux2 : Algebra.IsAlgebraic X.K K₁ :=
+  have hAlgebraic : Algebra.IsAlgebraic X.K K₁ :=
     IntermediateField.isAlgebraic_adjoin (by rintro _ ⟨x, hx, rfl⟩; exact hint x hx)
   have hmem : ∀ x, ι x ∈ K₁ := by
     intro x
@@ -76,22 +76,22 @@ theorem simple_root_tower_lift_reduction : SimpleRootTowerLiftReduction := by
     rw [← this]
     exact isIntegral_algebraMap
   have hb₁ : IsTranscendenceBasis κ₁ T₁ := (Algebra.IsIntegral.isTranscendenceBasis_iff X.κ κ₁).1 hb₀
-  obtain ⟨D, hDSpec, hDStep⟩ := dual K₁ κ₁ X.s T₁ hb₁
-  have hLimit4 : ∀ a f, D a (algebraMap X.K K₁ f) = algebraMap X.K K₁ (X.D a f) := by
+  obtain ⟨D, hDDeriv, hDSpec2⟩ := dual K₁ κ₁ X.s T₁ hb₁
+  have hDCompat : ∀ a f, D a (algebraMap X.K K₁ f) = algebraMap X.K K₁ (X.D a f) := by
     intro a
     have h0 := ext X.K X.κ K₁ (Fin X.s) X.T X.basis
       ((D a).compAlgebraMap X.K - (Algebra.linearMap X.K K₁).compDer (X.D a)) (fun x hx => by
-        simp [X.vertical a x hx, hDSpec a _ (hκ₁ x hx)]) fun b => by
-        have := hDStep a b
+        simp [X.vertical a x hx, hDDeriv a _ (hκ₁ x hx)]) fun b => by
+        have := hDSpec2 a b
         simp only [T₁, Function.comp_apply] at this
         simp [this, X.dual, apply_ite (algebraMap X.K K₁)]
     intro f
     have := congrArg (fun d : Derivation ℚ X.K K₁ => d f) h0
     simpa [sub_eq_zero] using this
   refine ⟨X, K₁, inferInstance, inferInstance, inferInstance,
-    { κ := X.κ, T := X.T, basis := X.basis, logDeriv6 := hAlgebraAux2, D := D,
-      vertical := fun a x hx => hDSpec a _ (hκ₁ x hx), dual := hDStep },
-    ι.codRestrict K₁ hmem, algebraMap K₁ L, rfl, ?_, ?_, hLimit4⟩
+    { κ := X.κ, T := X.T, basis := X.basis, logDeriv6 := hAlgebraic, D := D,
+      vertical := fun a x hx => hDDeriv a _ (hκ₁ x hx), dual := hDSpec2 },
+    ι.codRestrict K₁ hmem, algebraMap K₁ L, rfl, ?_, ?_, hDCompat⟩
   · ext x
     rfl
   · ext x

@@ -84,16 +84,16 @@ private lemma residue_update_eq_iff {P : Finset (HeightOneSpectrum (𝓞 K))} (n
   · intro h
     refine ⟨fun q' hq' => ?_, by simpa using h q hq⟩
     have h1 := h q' hq'
-    by_cases hqScale : q' = q
-    · rw [hqScale] at h1 ⊢
+    by_cases hqEq2 : q' = q
+    · rw [hqEq2] at h1 ⊢
       simp only [Function.update_self] at h1
       exact ValuationSubgroups.valuation_subgroup_antitone q (by omega : n q ≤ n q + 1) h1
-    · simpa [Function.update_of_ne hqScale] using h1
+    · simpa [Function.update_of_ne hqEq2] using h1
   · rintro ⟨h, h'⟩ q' hq'
-    by_cases hqScale : q' = q
-    · rw [hqScale]
+    by_cases hqEq2 : q' = q
+    · rw [hqEq2]
       simpa using h'
-    · simpa [Function.update_of_ne hqScale] using h q' hq'
+    · simpa [Function.update_of_ne hqEq2] using h q' hq'
 
 omit [NumberField K] in
 private lemma quotient_eq_iff_sub_mem (S : AddSubgroup K) (a a' : K) : (a : K ⧸ S) = a' ↔ a - a' ∈ S := by
@@ -162,13 +162,13 @@ theorem triple_copy_disagreement_gt_kappa {ε κ : ℝ} (hA : CopyEntropyBound �
   by_contra hlt
   have hle := not_lt.1 hlt
   have hV := hst.1
-  have hNonzero : σ.A'.Nonempty := hV.2.1
+  have hANonempty : σ.A'.Nonempty := hV.2.1
   set S := ValuationSubgroups.valuationSubgroup q (σ.n q + 1) with hS
   set n' := Function.update σ.n q (σ.n q + 1) with hn'
-  have hP₁ : (FiniteDistribution.uniform2 σ.A').IsProbability := uniform_is_probability2 hNonzero
+  have hP₁ : (FiniteDistribution.uniform2 σ.A').IsProbability := uniform_is_probability2 hANonempty
   have hP₂ : (FiniteDistribution.uniform2 (B ×ˢ C)).IsProbability := uniform_is_probability2 (hB.product hC)
-  have hDistEq := triple_law_eq_prod_uniform σ B C
-  have hDetAux4 : ((FiniteDistribution.uniform2 σ.A').abelianProd (FiniteDistribution.uniform2 (B ×ˢ C))).IsDeterminedBy
+  have hSigmaAux := triple_law_eq_prod_uniform σ B C
+  have hDetBy : ((FiniteDistribution.uniform2 σ.A').abelianProd (FiniteDistribution.uniform2 (B ×ˢ C))).IsDeterminedBy
       (fun ω : K × K × K => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1))
       (fun ω => (localBallFamily P σ.n ω.1, localBallFamily P σ.n ω.2.1, (ω.1 : K ⧸ S) + (ω.2.1 : K ⧸ S))) := by
     intro ω _ ω' _ h
@@ -180,29 +180,29 @@ theorem triple_copy_disagreement_gt_kappa {ε κ : ℝ} (hA : CopyEntropyBound �
     have hb : ω.2.1 - ω'.2.1 = -(ω.1 - ω'.1) := by linear_combination hs
     rw [hb]
     exact neg_mem (hr q' hq')
-  have hSqSum : (((FiniteDistribution.uniform2 σ.A').abelianProd (FiniteDistribution.uniform2 (B ×ˢ C))).copyFiltration
+  have hProdProp : (((FiniteDistribution.uniform2 σ.A').abelianProd (FiniteDistribution.uniform2 (B ×ˢ C))).copyFiltration
       (fun ω : K × K × K => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1))).hProb2
         (fun p => (p.1.1 : K ⧸ S) ≠ (p.2.1 : K ⧸ S)) ≤ κ := by
-    have hRealization : (fun p : (K × K × K) × (K × K × K) => (p.1.1 : K ⧸ S) ≠ (p.2.1 : K ⧸ S)) =
+    have hNeEq : (fun p : (K × K × K) × (K × K × K) => (p.1.1 : K ⧸ S) ≠ (p.2.1 : K ⧸ S)) =
         fun p => p.1.1 - p.2.1 ∉ S := by
       funext p
       simp only [ne_eq, quotient_eq_iff_sub_mem]
-    rw [hRealization, ← hDistEq]
+    rw [hNeEq, ← hSigmaAux]
     exact hle
-  have hAAux6 := hA (FiniteDistribution.uniform2 σ.A') (FiniteDistribution.uniform2 (B ×ˢ C)) (fun a => (a : K ⧸ S)) (fun a => localBallFamily P σ.n a)
+  have hApply := hA (FiniteDistribution.uniform2 σ.A') (FiniteDistribution.uniform2 (B ×ˢ C)) (fun a => (a : K ⧸ S)) (fun a => localBallFamily P σ.n a)
     (fun p : K × K => (p.1 : K ⧸ S)) (fun p => localBallFamily P σ.n p.1)
-    (fun ω : K × K × K => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1)) hP₁ hP₂ hDetAux4 hSqSum
+    (fun ω : K × K × K => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1)) hP₁ hP₂ hDetBy hProdProp
   have t1 : (FiniteDistribution.uniform2 σ.A').condEntropy (fun a => (a : K ⧸ S)) (fun a => localBallFamily P σ.n a) =
       (σ.extendedGroupLaw B C).condEntropy (fun ω => (ω.1 : K ⧸ S)) (fun ω => localBallFamily P σ.n ω.1) := by
-    rw [hDistEq]
+    rw [hSigmaAux]
     exact (DistributionIdentities.cond_entropy_eq_of_same_joint_law _ _ _ _ _ _
       fun E => prod_prob_fst _ _ hP₂ fun a : K => E ((a : K ⧸ S), localBallFamily P σ.n a)).symm
   have t2 : (FiniteDistribution.uniform2 (B ×ˢ C)).condEntropy (fun p : K × K => (p.1 : K ⧸ S)) (fun p => localBallFamily P σ.n p.1) =
       (σ.extendedGroupLaw B C).condEntropy (fun ω => (ω.2.1 : K ⧸ S)) (fun ω => localBallFamily P σ.n ω.2.1) := by
-    rw [hDistEq]
+    rw [hSigmaAux]
     exact (DistributionIdentities.cond_entropy_eq_of_same_joint_law _ _ _ _ _ _
       fun E => prod_prob_snd2 _ _ hP₁ fun p : K × K => E ((p.1 : K ⧸ S), localBallFamily P σ.n p.1)).symm
-  rw [t1, t2, ← hDistEq] at hAAux6
+  rw [t1, t2, ← hSigmaAux] at hApply
   refine hst.2.2.2 ⟨σ.A', n', σ.lam, σ.mu, σ.F⟩ ⟨∅, σ.n, σ.lam, σ.mu, σ.F⟩ ⟨⟨?_, Or.inl rfl, ?_, ?_, ?_⟩, ?_,
     Or.inr ⟨rfl, rfl, rfl, rfl, rfl, q, hq, rfl⟩⟩
   · exact ⟨hV.1, hV.2.1, hV.2.2.1, hV.2.2.2.1,
@@ -219,19 +219,19 @@ theorem triple_copy_disagreement_gt_kappa {ε κ : ℝ} (hA : CopyEntropyBound �
       · rw [h]; omega
       · exact le_rfl
     · exact ⟨le_rfl, le_rfl, le_rfl, le_rfl⟩
-  · have hc : (#σ.A' : ℝ) ≠ 0 := by exact_mod_cast hNonzero.card_pos.ne'
-    have hIntegralZero : ∀ f : SumProductState K → ℝ, SumProductState.mean2 σ ⟨σ.A', n', σ.lam, σ.mu, σ.F⟩ ⟨∅, σ.n, σ.lam, σ.mu, σ.F⟩ f =
+  · have hc : (#σ.A' : ℝ) ≠ 0 := by exact_mod_cast hANonempty.card_pos.ne'
+    have hFirstMoment : ∀ f : SumProductState K → ℝ, SumProductState.mean2 σ ⟨σ.A', n', σ.lam, σ.mu, σ.F⟩ ⟨∅, σ.n, σ.lam, σ.mu, σ.F⟩ f =
         f ⟨σ.A', n', σ.lam, σ.mu, σ.F⟩ := by
       intro f
       simp [SumProductState.mean2, hc]
-    rw [hIntegralZero, hIntegralZero]
+    rw [hFirstMoment, hFirstMoment]
     have e1 := cond_entropy_drop_with_side_info (σ.extendedGroupLaw B C) σ.n hq (fun ω : K × K × K => ω.1) (fun ω => ω.1 + ω.2.1)
     have e2 := cond_entropy_drop_eq_next_residue2 (σ.extendedGroupLaw B C) σ.n hq (fun ω : K × K × K => ω.1)
-    have e3 := cond_entropy_drop_eq_next_residue2 (σ.extendedGroupLaw B C) σ.n hq (fun ω : K × K × K => ω.2.1)
+    have hMarginal := cond_entropy_drop_eq_next_residue2 (σ.extendedGroupLaw B C) σ.n hq (fun ω : K × K × K => ω.2.1)
     have hl : SumProductState.extendedGroupLaw B C ⟨σ.A', n', σ.lam, σ.mu, σ.F⟩ = σ.extendedGroupLaw B C := rfl
-    rw [← hn', ← hS] at e1 e2 e3
-    have hGramEq2 := congrArg (fun t => ε * t) e2
-    have hArithmeticEq := congrArg (fun t => ε * t) e3
+    rw [← hn', ← hS] at e1 e2 hMarginal
+    have hEpsMulEq := congrArg (fun t => ε * t) e2
+    have hEpsMulAlt := congrArg (fun t => ε * t) hMarginal
     simp only [SumProductState.transferCost, SumProductState.distancePotential, hl]
     linarith
 

@@ -20,7 +20,7 @@ private lemma exists_adjoint_mul_of_posDef {k : ℕ} {A : Matrix (Fin k) (Fin k)
     Matrix.diagonal (fun i => ((Real.sqrt (hA.1.eigenvalues i) : ℝ) : ℂ))
   refine ⟨d * star U, ?_⟩
   have hd : dᴴ = d := by simp [d, Matrix.diagonal_conjTranspose]
-  have hDegreeLe : d * d = Matrix.diagonal (RCLike.ofReal ∘ hA.1.eigenvalues) := by
+  have hSqDiag : d * d = Matrix.diagonal (RCLike.ofReal ∘ hA.1.eigenvalues) := by
     simp only [d, Matrix.diagonal_mul_diagonal]
     congr 1
     funext i
@@ -29,7 +29,7 @@ private lemma exists_adjoint_mul_of_posDef {k : ℕ} {A : Matrix (Fin k) (Fin k)
     rfl
   conv_rhs => rw [hA.1.spectral_theorem]
   rw [Matrix.conjTranspose_mul, hd, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_conjTranspose]
-  simp only [Unitary.conjStarAlgAut_apply, U, ← hDegreeLe, Matrix.mul_assoc, Matrix.star_eq_conjTranspose]
+  simp only [Unitary.conjStarAlgAut_apply, U, ← hSqDiag, Matrix.mul_assoc, Matrix.star_eq_conjTranspose]
 
 theorem exists_analytic_boundary_gram_factor {k : ℕ} {H V Y : ℂ → Fin k → Fin k → ℂ} {R c : ℝ}
     (hR : 1 < R) (hc : 0 < c)
@@ -41,18 +41,18 @@ theorem exists_analytic_boundary_gram_factor {k : ℕ} {H V Y : ℂ → Fin k �
       (∀ z ∈ closedBall (0 : ℂ) 1, (Matrix.of (U z)).det ≠ 0) ∧
       ∀ z ∈ sphere (0 : ℂ) 1, (Matrix.of (U z))ᴴ * Matrix.of (U z) = Matrix.of (H z) := by
   classical
-  have hImage10 : ∀ i j, DifferentiableOn ℂ (fun z => V z i j) (ball 0 R) := fun i j =>
+  have hVDiff : ∀ i j, DifferentiableOn ℂ (fun z => V z i j) (ball 0 R) := fun i j =>
     differentiableOn_pi.1 (differentiableOn_pi.1 hV i) j
-  have hAction2 : ∀ i j, DifferentiableOn ℂ (fun z => Y z i j) (ball 0 R) := fun i j =>
+  have hYDiff : ∀ i j, DifferentiableOn ℂ (fun z => Y z i j) (ball 0 R) := fun i j =>
     differentiableOn_pi.1 (differentiableOn_pi.1 hY i) j
   set P : ℂ → Fin k → Fin k → ℂ := fun z i j => ((1 + Matrix.of (Y z)) * Matrix.of (V z)) i j
     with hPEq
-  have hPm : ∀ z, Matrix.of (P z) = (1 + Matrix.of (Y z)) * Matrix.of (V z) := fun z => rfl
+  have hPFactor : ∀ z, Matrix.of (P z) = (1 + Matrix.of (Y z)) * Matrix.of (V z) := fun z => rfl
   have hP : DifferentiableOn ℂ P (ball 0 R) := by
     refine differentiableOn_pi.2 fun i => differentiableOn_pi.2 fun j => ?_
     simp only [hPEq, Matrix.mul_apply, Matrix.add_apply, Matrix.of_apply]
-    exact DifferentiableOn.fun_sum fun l _ => ((differentiableOn_const _).add (hAction2 i l)).mul (hImage10 l j)
-  have hStarEq : ∀ z ∈ sphere (0 : ℂ) 1,
+    exact DifferentiableOn.fun_sum fun l _ => ((differentiableOn_const _).add (hYDiff i l)).mul (hVDiff l j)
+  have hSphereEq : ∀ z ∈ sphere (0 : ℂ) 1,
       (c : ℂ) • ((Matrix.of (V z))ᴴ * Matrix.of (H z)) = 1 + Matrix.of (Y z) := by
     intro z hz
     have h := congrArg Matrix.conjTranspose (heq z hz)
@@ -60,7 +60,7 @@ theorem exists_analytic_boundary_gram_factor {k : ℕ} {H V Y : ℂ → Fin k �
   have hPc : ∀ z ∈ sphere (0 : ℂ) 1,
       Matrix.of (P z) = (c : ℂ) • ((Matrix.of (V z))ᴴ * Matrix.of (H z) * Matrix.of (V z)) := by
     intro z hz
-    rw [hPm, ← hStarEq z hz, Matrix.smul_mul]
+    rw [hPFactor, ← hSphereEq z hz, Matrix.smul_mul]
   have hconst := eq_center_of_hermitian_boundary hR hP (fun z hz => by
     rw [hPc z hz]
     have h := Matrix.isHermitian_conjTranspose_mul_mul (Matrix.of (V z)) (hH z hz).1
@@ -69,15 +69,15 @@ theorem exists_analytic_boundary_gram_factor {k : ℕ} {H V Y : ℂ → Fin k �
     simp)
   set K : Matrix (Fin k) (Fin k) ℂ := Matrix.of (V 0) with hKDef
   have hP0 : Matrix.of (P 0) = K := by
-    rw [hPm, hYZero4]
+    rw [hPFactor, hYZero4]
     simp [hKDef]
   have hPK : ∀ z ∈ closedBall (0 : ℂ) 1, (1 + Matrix.of (Y z)) * Matrix.of (V z) = K := by
     intro z hz
-    rw [← hPm, hconst z hz, hP0]
+    rw [← hPFactor, hconst z hz, hP0]
   have hKc : ∀ z ∈ sphere (0 : ℂ) 1,
       K = (c : ℂ) • ((Matrix.of (V z))ᴴ * Matrix.of (H z) * Matrix.of (V z)) := by
     intro z hz
-    rw [← hPc z hz, hPm, hPK z (sphere_subset_closedBall hz)]
+    rw [← hPc z hz, hPFactor, hPK z (sphere_subset_closedBall hz)]
   have h1 : (1 : ℂ) ∈ sphere (0 : ℂ) 1 := by simp
   have hcpos : (0 : ℂ) < (c : ℂ) := Complex.zero_lt_real.2 hc
   have hq : ∀ z ∈ sphere (0 : ℂ) 1, ∀ x : Fin k → ℂ, star x ⬝ᵥ (K *ᵥ x) =
@@ -97,7 +97,7 @@ theorem exists_analytic_boundary_gram_factor {k : ℕ} {H V Y : ℂ → Fin k �
       exact mul_pos hcpos ((hH z hz).dotProduct_mulVec_pos hzx)
     · push Not at hex
       exfalso
-      have hYEq2 : ∀ z ∈ sphere (0 : ℂ) 1, star x ⬝ᵥ (Matrix.of (Y z) *ᵥ x) = -(star x ⬝ᵥ x) := by
+      have hQuadForm : ∀ z ∈ sphere (0 : ℂ) 1, star x ⬝ᵥ (Matrix.of (Y z) *ᵥ x) = -(star x ⬝ᵥ x) := by
         intro z hz
         have h := congrArg (fun M => M *ᵥ x) (heq z hz)
         simp only [Matrix.smul_mulVec, ← Matrix.mulVec_mulVec, hex z hz, Matrix.mulVec_zero,
@@ -110,30 +110,30 @@ theorem exists_analytic_boundary_gram_factor {k : ℕ} {H V Y : ℂ → Fin k �
       have hfd : DifferentiableOn ℂ (fun z => star x ⬝ᵥ (Matrix.of (Y z) *ᵥ x)) (ball 0 R) := by
         simp only [dotProduct, Matrix.mulVec, Matrix.of_apply]
         exact DifferentiableOn.fun_sum fun i _ => (differentiableOn_const _).mul
-          (DifferentiableOn.fun_sum fun j _ => (hAction2 i j).mul (differentiableOn_const _))
-      have hNormProd : ((star x ⬝ᵥ x : ℂ)).im = 0 := by
+          (DifferentiableOn.fun_sum fun j _ => (hYDiff i j).mul (differentiableOn_const _))
+      have hImZero : ((star x ⬝ᵥ x : ℂ)).im = 0 := by
         simp only [dotProduct, Pi.star_apply, Complex.im_sum]
         refine Finset.sum_eq_zero fun i _ => ?_
         simp only [Complex.star_def, Complex.mul_im, Complex.conj_re, Complex.conj_im]
         ring
       have hc1 := eq_center_of_real_boundary hR hfd
-        (fun z hz => by rw [hYEq2 z hz, Complex.neg_im, hNormProd, neg_zero]) 1 (sphere_subset_closedBall h1)
-      simp only [hYZero4, hYEq2 1 h1] at hc1
+        (fun z hz => by rw [hQuadForm z hz, Complex.neg_im, hImZero, neg_zero]) 1 (sphere_subset_closedBall h1)
+      simp only [hYZero4, hQuadForm 1 h1] at hc1
       have : star x ⬝ᵥ x = 0 := by
         rw [neg_eq_zero.symm]; simpa using hc1
       exact hx (dotProduct_star_self_eq_zero.1 this)
-  have hDetNe7 : K.det ≠ 0 := hPosDef2.det_pos.ne'
-  have hDetAux4 : ∀ z ∈ closedBall (0 : ℂ) 1,
+  have hKDetNe : K.det ≠ 0 := hPosDef2.det_pos.ne'
+  have hDetsNe : ∀ z ∈ closedBall (0 : ℂ) 1,
       (1 + Matrix.of (Y z)).det ≠ 0 ∧ (Matrix.of (V z)).det ≠ 0 := by
     intro z hz
     have h := congrArg Matrix.det (hPK z hz)
     rw [Matrix.det_mul] at h
-    rw [← h] at hDetNe7
-    exact ⟨left_ne_zero_of_mul hDetNe7, right_ne_zero_of_mul hDetNe7⟩
-  have hcHAux : ∀ z ∈ sphere (0 : ℂ) 1, (c : ℂ) • Matrix.of (H z) =
+    rw [← h] at hKDetNe
+    exact ⟨left_ne_zero_of_mul hKDetNe, right_ne_zero_of_mul hKDetNe⟩
+  have hHSphere : ∀ z ∈ sphere (0 : ℂ) 1, (c : ℂ) • Matrix.of (H z) =
       (1 + Matrix.of (Y z))ᴴ * (K⁻¹ * (1 + Matrix.of (Y z))) := by
     intro z hz
-    obtain ⟨hA, hB⟩ := hDetAux4 z (sphere_subset_closedBall hz)
+    obtain ⟨hA, hB⟩ := hDetsNe z (sphere_subset_closedBall hz)
     have e1 : (c : ℂ) • Matrix.of (H z) * Matrix.of (V z) = (1 + Matrix.of (Y z))ᴴ := by
       rw [Matrix.smul_mul, heq z hz, Matrix.conjTranspose_add, Matrix.conjTranspose_one]
     have e2 : K⁻¹ * (1 + Matrix.of (Y z)) = (Matrix.of (V z))⁻¹ := by
@@ -141,7 +141,7 @@ theorem exists_analytic_boundary_gram_factor {k : ℕ} {H V Y : ℂ → Fin k �
         Matrix.nonsing_inv_mul_cancel_right _ _ (isUnit_iff_ne_zero.2 hA)]
     rw [e2, ← e1, Matrix.mul_nonsing_inv_cancel_right _ _ (isUnit_iff_ne_zero.2 hB)]
   obtain ⟨N, hN⟩ := exists_adjoint_mul_of_posDef hPosDef2.inv
-  have hDet8 : N.det ≠ 0 := by
+  have hNDetNe : N.det ≠ 0 := by
     intro h0
     have h := congrArg Matrix.det hN
     rw [Matrix.det_mul, h0, mul_zero] at h
@@ -158,16 +158,16 @@ theorem exists_analytic_boundary_gram_factor {k : ℕ} {H V Y : ℂ → Fin k �
       refine differentiableOn_pi.2 fun i => differentiableOn_pi.2 fun j => ?_
       simp only [Matrix.smul_apply, Matrix.mul_apply, Matrix.add_apply, Matrix.of_apply, smul_eq_mul]
       exact (differentiableOn_const _).mul (DifferentiableOn.fun_sum fun l _ =>
-        (differentiableOn_const _).mul ((differentiableOn_const _).add (hAction2 l j)))
+        (differentiableOn_const _).mul ((differentiableOn_const _).add (hYDiff l j)))
     exact (hU.analyticOnNhd isOpen_ball).mono (closedBall_subset_ball hR)
   · intro z hz
     change (s • (N * (1 + Matrix.of (Y z)))).det ≠ 0
     rw [Matrix.det_smul, Matrix.det_mul]
-    exact mul_ne_zero (pow_ne_zero _ hs0) (mul_ne_zero hDet8 (hDetAux4 z hz).1)
+    exact mul_ne_zero (pow_ne_zero _ hs0) (mul_ne_zero hNDetNe (hDetsNe z hz).1)
   · intro z hz
     change (s • (N * (1 + Matrix.of (Y z))))ᴴ * (s • (N * (1 + Matrix.of (Y z)))) = Matrix.of (H z)
     rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-      Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Nᴴ, hN, ← hcHAux z hz, smul_smul,
+      Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Nᴴ, hN, ← hHSphere z hz, smul_smul,
       hss, one_smul]
 
 end ArithmeticCore.Hyperbolic2.AnalyticSetup.PositiveMatrixSpectralFactorization.AnalyticBoundaryGramFactorization

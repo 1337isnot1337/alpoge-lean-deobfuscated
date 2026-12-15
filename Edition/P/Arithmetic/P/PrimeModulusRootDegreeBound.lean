@@ -44,7 +44,7 @@ theorem prime_root_count_degree_bound : PrimeRootCountDegreeBound := by
     rwa [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
   set g := f.map (Int.castRingHom (ZMod p))
   have hg0 : g ≠ 0 := map_zmod_ne_zero_of_leadingCoeff hlc
-  have hdeg : g.natDegree = f.natDegree := natDegree_map_of_leadingCoeff_ne_zero _ hlc
+  have hDegEq : g.natDegree = f.natDegree := natDegree_map_of_leadingCoeff_ne_zero _ hlc
   unfold rootCountMod2
   calc _ ≤ g.roots.toFinset.card := by
         refine Finset.card_le_card_of_injOn (fun x : ℕ => (x : ZMod p)) ?_ ?_
@@ -56,6 +56,6 @@ theorem prime_root_count_degree_bound : PrimeRootCountDegreeBound := by
         · exact (natCast_zmod_injOn_range p).mono (by intro x hx; simp only [Finset.coe_filter] at hx; simpa using hx.1)
     _ ≤ g.roots.card := Multiset.toFinset_card_le _
     _ ≤ g.natDegree := card_roots' _
-    _ = f.natDegree := hdeg
+    _ = f.natDegree := hDegEq
 
 end ArithmeticCore.PolynomialValues2

@@ -15,10 +15,8 @@ noncomputable section
 
 namespace ArithmeticResults.Curves2
 
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
-    ArithmeticResults.RelativeHeightBounds Finset
-open ArithmeticCore.forAllCurveFunctionFields (copyTaylorCoeff inversePowerTaylorCoeff kernelCorrectionTaylorCoeff
-    dualBasisKernel regularKernelCoeff)
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds Finset
+open ArithmeticCore.hData34 (copyTaylorCoeff inversePowerTaylorCoeff kernelCorrectionTaylorCoeff dualBasisKernel regularKernelCoeff)
 
 namespace MixedDerivativeRestriction
 
@@ -92,7 +90,7 @@ private theorem iterate_deriv_sum_const_mul2 {ι : Type} (s : Finset ι) (c u : 
 
 end Leibniz
 
-section PolynomialLift
+section HelperLemmas2
 
 variable {R F : Type} [Field R] [Field F] (z : RationalPoint2 R F)
 
@@ -151,7 +149,7 @@ private theorem val_inv9 {a : R} (ha : a ∈ z.A) (hi : a⁻¹ ∈ z.A) (h0 : z.
   rw [mul_inv_cancel₀ ha0, val_eq_hom_of_mem6 z z.A.one_mem] at e
   exact eq_inv_of_mul_eq_one_right ((map_one z.φ).symm.trans e).symm
 
-end PolynomialLift
+end HelperLemmas2
 
 section Pullback
 
@@ -237,15 +235,14 @@ section Values
 
 variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] {𝓑 : IntegralBasisData F K} {y : K}
   {H : ℝ} {q : 𝓑.Index2 → points2 F K} {Γ : Finset K} {M : Type} [DecidableEq M]
-  {x : M → points2 F K} {L : ℕ} {S : LeveledWeightedFiltration F M L} {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)}
-      {z : RationalPoint2 P.L F}
+  {x : M → points2 F K} {L : ℕ} {S : LeveledWeightedFiltration F M L} {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)} {z : RationalPoint2 P.L F}
 
 omit [NumberField F] in
 private theorem iterate_partial_embedding (i : 𝓑.Index2 ⊕ M) (f : K) (r : ℕ) :
     (P.pd i)^[r] (P.x i f) = P.x i ((⇑𝓑.D)^[r] f) := by
   induction r with
   | zero => rfl
-  | succ r ih => simp only [Function.iterate_succ_apply', ih, P.pd_apply_x, ↓reduceIte]
+  | succ r ih => simp only [Function.iterate_succ_apply', ih, P.pdOnVars, ↓reduceIte]
 
 omit [NumberField F] [DecidableEq M] in
 private theorem iterate_deriv_mem_of_stable (hx : ∀ i, ∀ f ∈ (x i).1, 𝓑.D f ∈ (x i).1) (i : M) {f : K}
@@ -293,7 +290,7 @@ private theorem inv_parameter_diff_mem_pull (hΓ : IsAdmissibleFunctionSet 𝓑 
   rw [val_inv9 z hw (hz.inv _ hw h0) h0, hwv]
   exact hS
 
-private theorem parameter_diff_term_mem_pull (hSumSpec3 : SumIntDetClosure) (hΓ : IsAdmissibleFunctionSet 𝓑 q Γ)
+private theorem parameter_diff_term_mem_pull (hSumIntDet : SumIntDetClosure) (hΓ : IsAdmissibleFunctionSet 𝓑 q Γ)
     (hT : SpecializationRestrictions 𝓑 q x Γ S) (hz : CompatibleSpecialization P z (Sum.elim q x)) {i l : M} (hli : l ≠ i) (N b : ℕ) :
     inversePowerTaylorCoeff P (P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t) N b ∈
       (pull z hz.const S).V (Pi.single l (N : ℤ) + Pi.single i (b : ℤ)) 0 (N + b) := by
@@ -301,17 +298,16 @@ private theorem parameter_diff_term_mem_pull (hSumSpec3 : SumIntDetClosure) (hΓ
   have hl : (P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t)⁻¹ ∈ S'.V (Pi.single l 1) 0 0 := by
     have h := S'.neg_mem _ _ _ _ (inv_parameter_diff_mem_pull hΓ hT hz (Ne.symm hli))
     rwa [← inv_neg, neg_sub] at h
-  have hp := S'.mul_mem _ _ _ _ _ _ _ _ (pow_mem_smul_weight2 S' hl N) (pow_mem_smul_weight2 S'
-      (inv_parameter_diff_mem_pull hΓ hT hz hli) b)
-  have hSign : ((((-1) ^ b * ((N + b - 1).choose b : ℤ)) : ℤ) : P.L) ∈ S'.V 0 0 (N + b) := by
-    refine (hSumSpec3 P.L M L S').2.1 _ _ ?_
+  have hp := S'.mul_mem _ _ _ _ _ _ _ _ (pow_mem_smul_weight2 S' hl N) (pow_mem_smul_weight2 S' (inv_parameter_diff_mem_pull hΓ hT hz hli) b)
+  have hSignedChooseMem : ((((-1) ^ b * ((N + b - 1).choose b : ℤ)) : ℤ) : P.L) ∈ S'.V 0 0 (N + b) := by
+    refine (hSumIntDet P.L M L S').2.1 _ _ ?_
     rw [Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_neg, Int.natAbs_one, one_pow, one_mul,
       Int.natAbs_natCast]
     exact (Nat.choose_le_two_pow _ _).trans (Nat.pow_le_pow_right (by norm_num) (by omega))
   have e : ((-1 : P.L) ^ b * ((N + b - 1).choose b : P.L)) =
       ((((-1) ^ b * ((N + b - 1).choose b : ℤ)) : ℤ) : P.L) := by push_cast; ring
   rw [inversePowerTaylorCoeff, pow_add, ← mul_assoc, e, mul_assoc]
-  refine mem_of_eq_and_bounds S' (S'.mul_mem _ _ _ _ _ _ _ _ hSign hp) ?_ (by norm_num) (by omega)
+  refine mem_of_eq_and_bounds S' (S'.mul_mem _ _ _ _ _ _ _ _ hSignedChooseMem hp) ?_ (by norm_num) (by omega)
   ext m
   simp only [Pi.add_apply, Pi.smul_apply, Pi.single_apply, smul_eq_mul]
   split_ifs <;> simp
@@ -323,7 +319,7 @@ private theorem right_partial_zero_on_left_field (l : M) {a : P.L} (ha : a ∈ P
   | mem y hy =>
     simp only [Set.mem_iUnion, Set.mem_range] at hy
     obtain ⟨_, ⟨j, rfl⟩, f, rfl⟩ := hy
-    rw [P.pd_apply_x]
+    rw [P.pdOnVars]
     simp
   | algebraMap c => exact Derivation.map_algebraMap _ c
   | add y w _ _ hy hw => rw [map_add, hy, hw, add_zero]
@@ -348,15 +344,15 @@ private theorem inverse_entry_same_value (hPl : ∀ j, IsGoodPoint 𝓑 y H (q j
     simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, N]
     rw [← val_eq_hom_of_mem6 z (hm j b)]
     exact ((hz.mem (.inl j) _ (hs j b)).2).symm
-  have hDetAux4 : z.val (N.det : P.L) = (Matrix.of fun j b => residueValue (q j) (𝓑.s b)).det := by
+  have hValDet : z.val (N.det : P.L) = (Matrix.of fun j b => residueValue (q j) (𝓑.s b)).det := by
     rw [hN2, ← RingHom.map_det, val_eq_hom_of_mem6 z N.det.2]
-  have h0 : z.val (N.det : P.L) ≠ 0 := by rw [hDetAux4]; exact hN.2.2
+  have h0 : z.val (N.det : P.L) ≠ 0 := by rw [hValDet]; exact hN.2.2
   have hinv := hz.inv _ N.det.2 h0
   rw [hN1, Matrix.inv_def, ← RingHom.map_det, ← RingHom.map_adjugate, Matrix.smul_apply,
     RingHom.mapMatrix_apply, Matrix.map_apply, smul_eq_mul, Ring.inverse_eq_inv']
   refine ⟨z.A.mul_mem hinv (N.adjugate a j).2, (hz.const _).1, ?_⟩
   rw [(hz.const _).2, Subring.coe_subtype, val_mul17 z hinv (N.adjugate a j).2,
-    val_inv9 z N.det.2 hinv h0, hDetAux4, val_eq_hom_of_mem6 z (N.adjugate a j).2, inverseEvaluationMatrix, hN2,
+    val_inv9 z N.det.2 hinv h0, hValDet, val_eq_hom_of_mem6 z (N.adjugate a j).2, inverseEvaluationMatrix, hN2,
     Matrix.inv_def, ← RingHom.map_det, ← RingHom.map_adjugate, Matrix.smul_apply,
     RingHom.mapMatrix_apply, Matrix.map_apply, smul_eq_mul, Ring.inverse_eq_inv']
 
@@ -365,26 +361,25 @@ private theorem weighted_sum_same_value_divided_deriv (hx : ∀ i, ∀ f ∈ (x 
     (hT : SpecializationRestrictions 𝓑 q x Γ S) (hz : CompatibleSpecialization P z (Sum.elim q x)) (l : M) (n : ℕ) (j : 𝓑.Index2) :
     sameValueAt z (kernelCorrectionTaylorCoeff P l n j) (copyTaylorCoeff P (.inr l) (dualEvaluationElement 𝓑 q j) n) := by
   set C := (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹
-  have hDApp : ∀ a, coordinateDerivation P a (P.x (.inl j) 𝓑.t) = C a j := by
+  have hCoeffEval : ∀ a, coordinateDerivation P a (P.x (.inl j) 𝓑.t) = C a j := by
     intro a
     simp only [coordinateDerivation, ← Derivation.coeFnAddMonoidHom_apply, map_sum, Finset.sum_apply]
-    simp [Derivation.coeFnAddMonoidHom_apply, P.pd_apply_x, 𝓑.hTrans4, C]
-  have hValLeOne3 : kernelCorrectionTaylorCoeff P l n j =
+    simp [Derivation.coeFnAddMonoidHom_apply, P.pdOnVars, 𝓑.hTrans4, C]
+  have hTaylorSum : kernelCorrectionTaylorCoeff P l n j =
       ((n.factorial : ℚ)⁻¹) • ∑ a, C a j * P.x (.inr l) ((⇑𝓑.D)^[n] (𝓑.s a)) := by
     rw [kernelCorrectionTaylorCoeff, kernelCorrectionCoeff]
     congr 1
     have e : ∑ a, mul_vec_eq_of_cm_fixed_torsion P (.inr l) a * coordinateDerivation P a (P.x (.inl j) 𝓑.t) =
         ∑ a, C a j * P.x (.inr l) (𝓑.s a) :=
-      sum_congr rfl fun a _ => by rw [hDApp, mul_comm]; rfl
-    rw [e, iterate_deriv_sum_const_mul2 _ _ _ _ fun a => right_partial_zero_on_left_field l
-        (TaylorHomAndHankelProperties.inverse_eval_matrix_mem_left_sub P a j)]
+      sum_congr rfl fun a _ => by rw [hCoeffEval, mul_comm]; rfl
+    rw [e, iterate_deriv_sum_const_mul2 _ _ _ _ fun a => right_partial_zero_on_left_field l (TaylorHomAndHankelProperties.inverse_eval_matrix_mem_left_sub P a j)]
     simp only [iterate_partial_embedding]
     rfl
   have htv : copyTaylorCoeff P (.inr l) (dualEvaluationElement 𝓑 q j) n = ((n.factorial : ℚ)⁻¹) •
       ∑ a, algebraMap F P.L (inverseEvaluationMatrix 𝓑 q a j) * P.x (.inr l) ((⇑𝓑.D)^[n] (𝓑.s a)) := by
     rw [copyTaylorCoeff, dualEvaluationElement, iterate_deriv_sum_const_mul2 𝓑.D _ _ _ (fun a => 𝓑.D.map_algebraMap _)]
     simp [map_sum, map_mul, AlgHom.commutes]
-  rw [hValLeOne3, htv, Algebra.smul_def, Algebra.smul_def]
+  rw [hTaylorSum, htv, Algebra.smul_def, Algebra.smul_def]
   refine same_value_mul z (same_value_refl z (algebra_map_rat_mem hz _)) (same_value_sum z _ _ _ fun a _ =>
     same_value_mul z (inverse_entry_same_value hPl hN hz a j) (same_value_refl z ?_))
   exact (hz.mem (.inr l) _ (iterate_deriv_mem_of_stable hx l (hT.deriv l _ (hΓ.2.2.1 a)).1 n)).1
@@ -395,8 +390,8 @@ private theorem partial_same_value_divided_deriv (hx : ∀ i, ∀ f ∈ (x i).1,
     sameValueAt z (((r.factorial : ℚ)⁻¹) • (P.pd (.inr i))^[r] (dualBasisKernel P i j'))
       (copyTaylorCoeff P (.inr i) (polarBasisElement 𝓑 q j') r) := by
   set c := residueValue (q j') 𝓑.t
-  have hdt : P.pd (.inr i) (P.x (.inr i) 𝓑.t) = 1 := by simp [P.pd_apply_x, 𝓑.hTrans4]
-  have hw₁ : P.pd (.inr i) (P.x (.inr i) 𝓑.t - P.x (.inl j') 𝓑.t) = 1 := by simp [P.pd_apply_x, 𝓑.hTrans4]
+  have hdt : P.pd (.inr i) (P.x (.inr i) 𝓑.t) = 1 := by simp [P.pdOnVars, 𝓑.hTrans4]
+  have hw₁ : P.pd (.inr i) (P.x (.inr i) 𝓑.t - P.x (.inl j') 𝓑.t) = 1 := by simp [P.pdOnVars, 𝓑.hTrans4]
   have hw₂ : P.pd (.inr i) (P.x (.inr i) 𝓑.t - algebraMap F P.L c) = 1 := by
     rw [map_sub, hdt, Derivation.map_algebraMap, sub_zero]
   have e₂ : copyTaylorCoeff P (.inr i) (polarBasisElement 𝓑 q j') r = ((r.factorial : ℚ)⁻¹) •
@@ -409,7 +404,7 @@ private theorem partial_same_value_divided_deriv (hx : ∀ i, ∀ f ∈ (x i).1,
       (P.x (.inr i) 𝓑.t - algebraMap F P.L c)⁻¹ := by
     obtain ⟨ht, htv⟩ := hz.mem (.inr i) 𝓑.t (hT.deriv i 𝓑.t hΓ.1).1
     obtain ⟨hq, hqv⟩ := hz.mem (.inl j') 𝓑.t ((hPl j').2.2 𝓑.t (Or.inl rfl)).1
-    obtain ⟨hc, hcSpec⟩ := hz.const c
+    obtain ⟨hc, hValConst⟩ := hz.const c
     have hNonzero := (hT.diff i c (Or.inr (Or.inl ⟨j', rfl⟩))).1
     have h₁ := z.A.sub_mem ht hq
     have h₂ := z.A.sub_mem ht hc
@@ -417,16 +412,15 @@ private theorem partial_same_value_divided_deriv (hx : ∀ i, ∀ f ∈ (x i).1,
       rw [val_sub7 z ht hq, htv, hqv]
       rfl
     have v₂ : z.val (P.x (.inr i) 𝓑.t - algebraMap F P.L c) = residueValue (x i) 𝓑.t - c := by
-      rw [val_sub7 z ht hc, htv, hcSpec]
+      rw [val_sub7 z ht hc, htv, hValConst]
       rfl
     have n₁ : z.val (P.x (.inr i) 𝓑.t - P.x (.inl j') 𝓑.t) ≠ 0 := v₁ ▸ sub_ne_zero.2 hNonzero
     have n₂ : z.val (P.x (.inr i) 𝓑.t - algebraMap F P.L c) ≠ 0 := v₂ ▸ sub_ne_zero.2 hNonzero
     refine ⟨hz.inv _ h₁ n₁, hz.inv _ h₂ n₂, ?_⟩
     rw [val_inv9 z h₁ (hz.inv _ h₁ n₁) n₁, val_inv9 z h₂ (hz.inv _ h₂ n₂) n₂, v₁, v₂]
   rw [dualBasisKernel, div_eq_mul_inv, e₂, divided_deriv_mul_inv _ _ _ hw₁, divided_deriv_mul_inv _ _ _ hw₂]
-  refine same_value_sum z _ _ _ fun a _ => same_value_mul z ?_ (same_value_mul z (same_value_refl z ?_)
-      (same_value_pow z hInvSameValue _))
-  · rw [iterate_deriv_sum_const_mul2 _ _ _ _ (fun l => by simp [P.pd_apply_x]),
+  refine same_value_sum z _ _ _ fun a _ => same_value_mul z ?_ (same_value_mul z (same_value_refl z ?_) (same_value_pow z hInvSameValue _))
+  · rw [iterate_deriv_sum_const_mul2 _ _ _ _ (fun l => by simp [P.pdOnVars]),
       iterate_deriv_sum_const_mul2 _ _ _ _ (fun l => Derivation.map_algebraMap _ _), Algebra.smul_def,
       Algebra.smul_def]
     refine same_value_mul z (same_value_refl z (algebra_map_rat_mem hz _)) (same_value_sum z _ _ _ fun l _ =>
@@ -438,14 +432,14 @@ private theorem partial_same_value_divided_deriv (hx : ∀ i, ∀ f ∈ (x i).1,
       exact (hz.mem (.inr i) _ (iterate_deriv_mem_of_stable hx i (hT.deriv i _ (hΓ.2.1 l).1).1 a)).1
   · exact z.A.pow_mem (z.A.neg_mem z.A.one_mem) _
 
-private theorem mixed_coefficient_mem_pull (hSumSpec3 : SumIntDetClosure) (hx : ∀ i, ∀ f ∈ (x i).1, 𝓑.D f ∈ (x i).1)
+private theorem mixed_coefficient_mem_pull (hSumIntDet : SumIntDetClosure) (hx : ∀ i, ∀ f ∈ (x i).1, 𝓑.D f ∈ (x i).1)
     (hPl : ∀ j, IsGoodPoint 𝓑 y H (q j)) (hN : IsAdmissiblePointFamily 𝓑 q) (hΓ : IsAdmissibleFunctionSet 𝓑 q Γ)
     (hT : SpecializationRestrictions 𝓑 q x Γ S) (hz : CompatibleSpecialization P z (Sum.elim q x)) (l : M) (n : ℕ) (i : M) (j : ℕ)
     (hL : n + j + 1 ≤ L) : regularKernelCoeff P l n i j ∈ (pull z hz.const S).V
       (Pi.single l (n + 1 : ℤ) + Pi.single i (j : ℤ)) 6
       (16 * (𝓑.m + Fintype.card 𝓑.Index2 + n + j + 4)) := by
   set S' := pull z hz.const S
-  have hS := hSumSpec3 P.L M L S'
+  have hS := hSumIntDet P.L M L S'
   have hm : (univ : Finset (Fin (𝓑.m + 1))).card ≤ 2 ^ 𝓑.m := by
     rw [card_univ, Fintype.card_fin]
     exact Nat.lt_two_pow_self
@@ -483,7 +477,7 @@ private theorem mixed_coefficient_mem_pull (hSumSpec3 : SumIntDetClosure) (hx : 
         refine hS.1 _ (range (j + 1)) _ _ 1 (n - r + 1 + j) j (hr j) fun a ha => ?_
         have ha := mem_range.1 ha
         have h₃ := divided_deriv_mem_pull hx hT hz i (hΓ.2.1 l').1 (r := a) (by omega)
-        have h₄ := parameter_diff_term_mem_pull hSumSpec3 hΓ hT hz hli (n - r + 1) (j - a)
+        have h₄ := parameter_diff_term_mem_pull hSumIntDet hΓ hT hz hli (n - r + 1) (j - a)
         exact mem_of_eq_and_bounds S' (S'.mul_mem _ _ _ _ _ _ _ _ h₃ h₄)
           (by ext m; simp only [Pi.add_apply, Pi.single_apply]; split_ifs <;> omega)
           (by norm_num) (by omega)
@@ -516,8 +510,8 @@ end MixedDerivativeRestriction
 
 open MixedDerivativeRestriction in
 theorem mixed_derivative_restriction_bound : MixedDerivativeRestriction := by
-  intro _ hSumSpec3 F K _ _ _ _ 𝓑 y H q Γ M _ _ x L S P z Y 𝒪 hPl hN hΓ hx hz hT l n i j hL
-  rw [ArithmeticCore.forAllCurveFunctionFields.regular_kernel_part_coeff_spec F K 𝓑 M P Y 𝒪 l n i j]
-  exact mixed_coefficient_mem_pull hSumSpec3 hx hPl hN hΓ hT hz l n i j hL
+  intro _ hSumIntDet F K _ _ _ _ 𝓑 y H q Γ M _ _ x L S P z Y 𝒪 hPl hN hΓ hx hz hT l n i j hL
+  rw [ArithmeticCore.hData34.regular_kernel_part_coeff_spec F K 𝓑 M P Y 𝒪 l n i j]
+  exact mixed_coefficient_mem_pull hSumIntDet hx hPl hN hΓ hT hz l n i j hL
 
 end ArithmeticResults.Curves2

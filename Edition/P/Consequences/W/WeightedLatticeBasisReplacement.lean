@@ -112,10 +112,10 @@ private theorem weighted_bound_of_integrality (𝓑 : IntegralBasisData F K)
   have hN : (reflect N (e l)).natDegree ≤ N := natDegree_reflect_le.trans (max_le le_rfl le_rfl)
   have hr := aeval_reflect_inv_mul_pow ht (reflect N (e l)) N hN
   rw [reflect_reflect] at hr
-  have hPolyBound4 : c l * X ^ (𝓑.d l + N) = X ^ d * reflect N (e l) :=
+  have hReflect : c l * X ^ (𝓑.d l + N) = X ^ d * reflect N (e l) :=
     transcendental_iff_injective.mp 𝓑.transcendental (by
       simp only [map_mul, map_pow, aeval_X]; rw [← hr, hl]; field_simp; ring)
-  have h1 := congrArg (fun p => p.coeff (i + (𝓑.d l + N))) hPolyBound4
+  have h1 := congrArg (fun p => p.coeff (i + (𝓑.d l + N))) hReflect
   simp only [coeff_mul_X_pow, coeff_X_pow_mul', show d ≤ i + (𝓑.d l + N) by omega,
     ite_true] at h1
   rw [h1]
@@ -136,7 +136,7 @@ private theorem is_integral_of_mul_preserves_span {R : Subalgebra F K} {m : ℕ}
 
 private theorem basis_mem_integral_slice (𝓑 : IntegralBasisData F K) (l : Fin (𝓑.m + 1)) :
     𝓑.ω l ∈ riemannRochSpace F 𝓑.t (𝓑.d l) := by
-  have hPos12 : 𝓑.t ≠ 0 := 𝓑.transcendental.ne_zero
+  have htNeZero16 : 𝓑.t ≠ 0 := 𝓑.transcendental.ne_zero
   refine ⟨is_integral_of_mul_preserves_span 𝓑.ω 𝓑.atZero _ fun k => ?_, is_integral_of_mul_preserves_span
     (fun k => 𝓑.ω k / 𝓑.t ^ 𝓑.d k) (by simp [𝓑.atZero, 𝓑.d_zero]) _ fun k => ?_⟩
   · rw [𝓑.mul_eq]
@@ -147,11 +147,11 @@ private theorem basis_mem_integral_slice (𝓑 : IntegralBasisData F K) (l : Fin
   refine Submodule.sum_mem _ fun j _ => ?_
   by_cases hT : 𝓑.table l k j = 0
   · simp [hT]
-  have hd := 𝓑.tableBound l k j hT
+  have hd := 𝓑.tableIntegral l k j hT
   set M := 𝓑.d l + 𝓑.d k - 𝓑.d j
   have e1 : aeval 𝓑.t (𝓑.table l k j) * 𝓑.ω j / (𝓑.t ^ 𝓑.d l * 𝓑.t ^ 𝓑.d k) =
       aeval 𝓑.t⁻¹ (reflect M (𝓑.table l k j)) * (𝓑.ω j / 𝓑.t ^ 𝓑.d j) := by
-    rw [← aeval_reflect_inv_mul_pow hPos12 (𝓑.table l k j) M (by omega), ← pow_add,
+    rw [← aeval_reflect_inv_mul_pow htNeZero16 (𝓑.table l k j) M (by omega), ← pow_add,
       show 𝓑.d l + 𝓑.d k = M + 𝓑.d j by omega, pow_add]
     field_simp
   rw [e1]
@@ -188,42 +188,42 @@ private theorem weightedSpanBound.mul (𝓑 : IntegralBasisData F K) {a b : ℕ}
     (fun i hi => ?_) i (by omega)
   by_cases h0 : 𝓑.table l k j = 0
   · simp [h0]
-  · exact coeff_eq_zero_of_natDegree_lt (by have := 𝓑.tableBound l k j h0; omega)
+  · exact coeff_eq_zero_of_natDegree_lt (by have := 𝓑.tableIntegral l k j h0; omega)
 
 private theorem basis_weight_le_of_integral_powers (𝓑 : IntegralBasisData F K)
     (hA : ∀ f : K, IsIntegral (Algebra.adjoin F {𝓑.t}) f →
       ∃ c : Fin (𝓑.m + 1) → F[X], f = ∑ l, aeval 𝓑.t (c l) * 𝓑.ω l)
     (hB : ∀ f : K, IsIntegral (Algebra.adjoin F {𝓑.t⁻¹}) f →
       ∃ c : Fin (𝓑.m + 1) → F[X], f = ∑ l, aeval 𝓑.t⁻¹ (c l) * (𝓑.ω l / 𝓑.t ^ 𝓑.d l))
-    (P : F[X][X]) (y : K) (D : ℕ) (hP : importedIsModel P 𝓑.t y) (hMon : P.Monic)
+    (P : F[X][X]) (y : K) (D : ℕ) (hP : importedIsModel P 𝓑.t y) (hPMonic2 : P.Monic)
     (hy : ∀ j < P.natDegree, IsIntegral (Algebra.adjoin F {𝓑.t⁻¹}) (y ^ j / 𝓑.t ^ D))
     (l : Fin (𝓑.m + 1)) : 𝓑.d l ≤ D := by
   refine le_of_not_gt fun hlt => ?_
   have : FiniteDimensional F⟮𝓑.t⟯ K := Module.Finite.of_basis 𝓑.ω
   have hyIntegral : IsIntegral (Algebra.adjoin F {𝓑.t}) y := by
-    let tau_pow_mem : Algebra.adjoin F {𝓑.t} := ⟨𝓑.t, Algebra.subset_adjoin (Set.mem_singleton _)⟩
-    refine ⟨P.map (aeval tau_pow_mem).toRingHom, hMon.map _, ?_⟩
+    let tAdj : Algebra.adjoin F {𝓑.t} := ⟨𝓑.t, Algebra.subset_adjoin (Set.mem_singleton _)⟩
+    refine ⟨P.map (aeval tAdj).toRingHom, hPMonic2.map _, ?_⟩
     rw [eval₂_map]
     convert hP.root using 2
-    exact RingHom.ext fun p => Polynomial.aeval_subalgebra_coe p _ tau_pow_mem
+    exact RingHom.ext fun p => Polynomial.aeval_subalgebra_coe p _ tAdj
   have hy0 : ∀ j < P.natDegree, 𝓑.ω.coord l (y ^ j) = 0 := by
     intro j hj
-    obtain ⟨c, hc, hCoeffBound⟩ := weighted_bound_of_integrality 𝓑 hA hB ⟨hyIntegral.pow j, hy j hj⟩
-    have hClosed4 : c l = 0 := by ext i; simpa using hCoeffBound l i (by omega)
+    obtain ⟨c, hc, hCoeffZero52⟩ := weighted_bound_of_integrality 𝓑 hA hB ⟨hyIntegral.pow j, hy j hj⟩
+    have hcZero : c l = 0 := by ext i; simpa using hCoeffZero52 l i (by omega)
     rw [hc, map_sum]
     refine Finset.sum_eq_zero fun k _ => ?_
     rw [← coe_aeval_adjoin_gen, ← IntermediateField.algebraMap_apply, ← Algebra.smul_def,
       LinearMap.map_smul, Basis.coord_apply, Basis.repr_self]
     rcases eq_or_ne k l with rfl | hk <;> simp [*]
-  have hAdjoin5 : IntermediateField.adjoin F⟮𝓑.t⟯ {y} = ⊤ := restrictScalars_injective F (by
+  have hAdjoinTop : IntermediateField.adjoin F⟮𝓑.t⟯ {y} = ⊤ := restrictScalars_injective F (by
     rw [adjoin_simple_adjoin_simple, restrictScalars_top]; exact hP.adjoin_eq)
   have hIndexWeightEq : (minpoly F⟮𝓑.t⟯ y).natDegree = P.natDegree := by
-    rw [← adjoin.finrank (IsIntegral.of_finite _ _), hAdjoin5, finrank_top', hP.natDegree_eq]
+    rw [← adjoin.finrank (IsIntegral.of_finite _ _), hAdjoinTop, finrank_top', hP.natDegree_eq]
   have : Nonempty (Fin (minpoly F⟮𝓑.t⟯ y).natDegree) := ⟨⟨0, hIndexWeightEq ▸ hP.natDegree_pos⟩⟩
-  have hSpan := (linearIndependent_pow (K := F⟮𝓑.t⟯) y).span_eq_top_of_card_eq_finrank
+  have hSpanTop24 := (linearIndependent_pow (K := F⟮𝓑.t⟯) y).span_eq_top_of_card_eq_finrank
     (by rw [Fintype.card_fin, hIndexWeightEq, hP.natDegree_eq])
   have h1 := (Submodule.span_le (p := LinearMap.ker (𝓑.ω.coord l))).2
-    (by rintro _ ⟨i, rfl⟩; exact hy0 i (hIndexWeightEq ▸ i.2)) (hSpan ▸ Submodule.mem_top (x := 𝓑.ω l))
+    (by rintro _ ⟨i, rfl⟩; exact hy0 i (hIndexWeightEq ▸ i.2)) (hSpanTop24 ▸ Submodule.mem_top (x := 𝓑.ω l))
   simp at h1
 
 private theorem split_sum_by_top_weight {m : ℕ} (t : K) (ω : Fin (m + 1) → K) (dl : Fin (m + 1) → ℕ)
@@ -271,15 +271,15 @@ private theorem weighted_span_of_surjective_blocks {m : ℕ} (t : K) (ω w : Fin
     ∀ e x, weightedSpanBound F t ω dl e x → weightedSpanBound F t w dl e x := by
   refine fun e => Nat.strong_induction_on e fun e IH => ?_
   rintro x ⟨c, rfl, hc⟩
-  obtain ⟨outsidePoint, hxv⟩ := htop e (fun k => (c k).coeff 0)
+  obtain ⟨xTop, hxv⟩ := htop e (fun k => (c k).coeff 0)
   have hSumCoeffZero : ∑ k, (if dl k = e then algebraMap F K ((c k).coeff 0) else 0) * ω k =
-      ∑ l ∈ Finset.univ.filter (fun l => dl l = e), algebraMap F K (outsidePoint l) * w l +
-      ∑ l ∈ Finset.univ.filter (fun l => dl l = e), algebraMap F K (-outsidePoint l) *
+      ∑ l ∈ Finset.univ.filter (fun l => dl l = e), algebraMap F K (xTop l) * w l +
+      ∑ l ∈ Finset.univ.filter (fun l => dl l = e), algebraMap F K (-xTop l) *
         ∑ k, aeval t (if dl k < e then C l k else 0) * ω k := by
     have h1 : ∀ l ∈ Finset.univ.filter (fun l => dl l = e),
-        algebraMap F K (outsidePoint l) * w l + algebraMap F K (-outsidePoint l) *
+        algebraMap F K (xTop l) * w l + algebraMap F K (-xTop l) *
           ∑ k, aeval t (if dl k < e then C l k else 0) * ω k =
-        ∑ k, (if dl k = e then algebraMap F K (outsidePoint l * (C l k).coeff 0) else 0) * ω k := by
+        ∑ k, (if dl k = e then algebraMap F K (xTop l * (C l k).coeff 0) else 0) * ω k := by
       intro l hl
       have hl' := (Finset.mem_filter.mp hl).2
       rw [hw l, split_sum_by_top_weight t ω dl e (C l) (fun k i h => hC l k i (by omega)), map_neg]
@@ -305,13 +305,13 @@ private theorem span_inclusions_of_weighted_bounds {m : ℕ} {t : K} (ht : t ≠
     (∀ c : Fin (m + 1) → F[X], ∃ c' : Fin (m + 1) → F[X],
       ∑ l, aeval t⁻¹ (c l) * (ω l / t ^ dl l) = ∑ l, aeval t⁻¹ (c' l) * (w l / t ^ dl l)) ∧
     ∀ l, ω l ∈ Submodule.span F⟮t⟯ (Set.range w) := by
-  choose a ha hCoeffBound using h
+  choose a ha hCoeffZero52 using h
   have hr : ∀ l k, ∃ r : F[X],
       aeval t⁻¹ r * (w k / t ^ dl k) = aeval t (a l k) * w k / t ^ dl l := by
     intro l k
     have hIndexWeightEq : (a l k * X ^ dl k).natDegree ≤ dl l :=
       natDegree_le_iff_coeff_eq_zero.2 fun j hj => by
-        rw [coeff_mul_X_pow']; split_ifs; exacts [hCoeffBound l k _ (by omega), rfl]
+        rw [coeff_mul_X_pow']; split_ifs; exacts [hCoeffZero52 l k _ (by omega), rfl]
     have key := aeval_reflect_inv_mul_pow ht (a l k * X ^ dl k) (dl l) hIndexWeightEq
     rw [map_mul, map_pow, aeval_X] at key
     refine ⟨reflect (dl l) (a l k * X ^ dl k), ?_⟩
@@ -341,21 +341,21 @@ private theorem exists_top_weight_generators (𝓑 : IntegralBasisData F K)
     (hB : ∀ f : K, IsIntegral (Algebra.adjoin F {𝓑.t⁻¹}) f →
       ∃ c : Fin (𝓑.m + 1) → F[X], f = ∑ l, aeval 𝓑.t⁻¹ (c l) * (𝓑.ω l / 𝓑.t ^ 𝓑.d l))
     (s : Finset K) (e : ℕ) (hs1 : ∀ b ∈ s, b ∈ riemannRochSpace F 𝓑.t e)
-    (hSqrtLe4 : ∀ x ∈ riemannRochSpace F 𝓑.t e, x ∈ Submodule.span F (s : Set K)) :
+    (hSpanMem18 : ∀ x ∈ riemannRochSpace F 𝓑.t e, x ∈ Submodule.span F (s : Set K)) :
     ∃ (β : Fin (𝓑.m + 1) → K) (C : Fin (𝓑.m + 1) → Fin (𝓑.m + 1) → F[X]),
       (∀ l, 𝓑.d l = e → β l ∈ s ∧ β l = ∑ k, aeval 𝓑.t (C l k) * 𝓑.ω k ∧
         ∀ k i, e < i + 𝓑.d k → (C l k).coeff i = 0) ∧
       ∀ a : Fin (𝓑.m + 1) → F, ∃ x : Fin (𝓑.m + 1) → F, ∀ k, 𝓑.d k = e →
         ∑ l ∈ Finset.univ.filter (fun l => 𝓑.d l = e), x l * (C l k).coeff 0 = a k := by
   classical
-  choose! finalCost hcb hRepresentation using fun b hb => weighted_bound_of_integrality 𝓑 hA hB (hs1 b hb)
+  choose! basisCoeff2 hcb hRepresentation using fun b hb => weighted_bound_of_integrality 𝓑 hA hB (hs1 b hb)
   let I := {k : Fin (𝓑.m + 1) // 𝓑.d k = e}
-  let top : K → I → F := fun b k => (finalCost b k.1).coeff 0
-  have hSpan : Submodule.span F (top '' (s : Set K)) = ⊤ := by
+  let top : K → I → F := fun b k => (basisCoeff2 b k.1).coeff 0
+  have hSpanTop24 : Submodule.span F (top '' (s : Set K)) = ⊤ := by
     rw [eq_top_iff, ← (Pi.basisFun F I).span_eq, Submodule.span_le]
     rintro _ ⟨k₀, rfl⟩
-    obtain ⟨f, -, hf⟩ := Submodule.mem_span_finset.mp (hSqrtLe4 _ (k₀.2 ▸ basis_mem_integral_slice 𝓑 k₀.1))
-    have hc := polynomial_coordinates_unique2 𝓑 (fun k => ∑ b ∈ s, C (f b) * finalCost b k)
+    obtain ⟨f, -, hf⟩ := Submodule.mem_span_finset.mp (hSpanMem18 _ (k₀.2 ▸ basis_mem_integral_slice 𝓑 k₀.1))
+    have hc := polynomial_coordinates_unique2 𝓑 (fun k => ∑ b ∈ s, C (f b) * basisCoeff2 b k)
       (fun k => if k = k₀.1 then 1 else 0) (by
         rw [show (∑ l, aeval 𝓑.t (if l = k₀.1 then (1 : F[X]) else 0) * 𝓑.ω l) = 𝓑.ω k₀.1 by
           simp, ← hf]
@@ -364,29 +364,29 @@ private theorem exists_top_weight_generators (𝓑 : IntegralBasisData F K)
         refine Finset.sum_congr rfl fun b hb => ?_
         rw [(congrArg (f b • ·) (hcb b hb) : f b • b = _), Finset.smul_sum]
         simp [Algebra.smul_def])
-    have hVal2 : Pi.single k₀ (1 : F) = ∑ b ∈ s, f b • top b := by
+    have hSingleSum : Pi.single k₀ (1 : F) = ∑ b ∈ s, f b • top b := by
       funext k
       have := congrArg (fun p => p.coeff 0) (congrFun hc k.1)
       simp only [finsetSum_coeff, coeff_C_mul] at this
       simp [top, this, Pi.single_apply, Subtype.val_inj, apply_ite (fun p : F[X] => p.coeff 0)]
-    rw [Pi.basisFun_apply, hVal2]
+    rw [Pi.basisFun_apply, hSingleSum]
     exact Submodule.sum_mem _ fun b hb =>
       Submodule.smul_mem _ _ (Submodule.subset_span ⟨b, hb, rfl⟩)
-  obtain ⟨T, hTs, hSpan6, hLinearIndependent⟩ := exists_linearIndependent F (top '' (s : Set K))
+  obtain ⟨T, hTs, hSpanEq, hLinIndep⟩ := exists_linearIndependent F (top '' (s : Set K))
   have : Fintype T := ((s.finite_toSet.image top).subset hTs).fintype
-  let 𝔟 : Basis T F (I → F) := Basis.mk hLinearIndependent (by simp [hSpan6, hSpan])
+  let 𝔟 : Basis T F (I → F) := Basis.mk hLinIndep (by simp [hSpanEq, hSpanTop24])
   let σ : I ≃ T := Fintype.equivOfCardEq ((Module.finrank_eq_card_basis 𝔟).symm.trans
     (Module.finrank_fintype_fun_eq_card F)).symm
-  choose choice2 hChoice5 hbTop using fun i : I => hTs (σ i).2
-  let other2 : Basis I F (I → F) := 𝔟.reindex σ.symm
-  have hOtherEqTop : ∀ i, other2 i = top (choice2 i) := fun i => by simp [other2, 𝔟, hbTop]
-  refine ⟨fun l => if h : 𝓑.d l = e then choice2 ⟨l, h⟩ else 0,
-    fun l k => if h : 𝓑.d l = e then finalCost (choice2 ⟨l, h⟩) k else 0, fun l hl => ?_, fun a => ?_⟩
+  choose topIndex2 hChoice5 hbTop using fun i : I => hTs (σ i).2
+  let basisI : Basis I F (I → F) := 𝔟.reindex σ.symm
+  have hOtherEqTop : ∀ i, basisI i = top (topIndex2 i) := fun i => by simp [basisI, 𝔟, hbTop]
+  refine ⟨fun l => if h : 𝓑.d l = e then topIndex2 ⟨l, h⟩ else 0,
+    fun l k => if h : 𝓑.d l = e then basisCoeff2 (topIndex2 ⟨l, h⟩) k else 0, fun l hl => ?_, fun a => ?_⟩
   · simp only [hl, dite_true]
     exact ⟨hChoice5 _, hcb _ (hChoice5 _), hRepresentation _ (hChoice5 _)⟩
-  · refine ⟨fun l => if h : 𝓑.d l = e then other2.repr (fun k : I => a k.1) ⟨l, h⟩ else 0,
+  · refine ⟨fun l => if h : 𝓑.d l = e then basisI.repr (fun k : I => a k.1) ⟨l, h⟩ else 0,
       fun k hk => ?_⟩
-    have key := congrFun (other2.sum_repr (fun k : I => a k.1)) ⟨k, hk⟩
+    have key := congrFun (basisI.sum_repr (fun k : I => a k.1)) ⟨k, hk⟩
     rw [Finset.sum_subtype _ (p := fun l => 𝓑.d l = e) (fun l => by simp)]
     · simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hOtherEqTop] at key
       rw [← key]
@@ -397,7 +397,7 @@ private theorem trace_eq_first_coord_mul_finrank (𝓑 : IntegralBasisData F K) 
       aeval (AdjoinSimple.gen F 𝓑.t) (c 0) * (finrank F⟮𝓑.t⟯ K : F⟮𝓑.t⟯) := by
   simp_rw [← coe_aeval_adjoin_gen 𝓑.t, ← IntermediateField.algebraMap_apply, ← Algebra.smul_def,
     map_sum, map_smul, smul_eq_mul]
-  rw [Finset.sum_eq_single 0 (fun k _ hk => by rw [𝓑.trace_pow_eq k hk, mul_zero]) (by simp),
+  rw [Finset.sum_eq_single 0 (fun k _ hk => by rw [𝓑.traceZero k hk, mul_zero]) (by simp),
     𝓑.atZero, ← map_one (algebraMap F⟮𝓑.t⟯ K), Algebra.trace_algebraMap, nsmul_eq_mul, mul_one]
 
 private theorem normalized_trace_eq_first_coord [CharZero F] (𝓑 : IntegralBasisData F K) (c : Fin (𝓑.m + 1) → F[X]) :
@@ -415,10 +415,10 @@ private theorem trace_zero_of_first_coord_zero (𝓑 : IntegralBasisData F K) (c
   rw [trace_eq_first_coord_mul_finrank, hc, map_zero, zero_mul]
 
 theorem basis_replacement_of_lattice_basis : PoleSpaceBasisFromTwoChartExistence := by
-  intro hex F K _ _ _ _ P t y D s hK hP hMon hy hs
+  intro hex F K _ _ _ _ P t y D s hK hP hPMonic2 hy hs
   obtain ⟨𝓑, rfl, hA, hB⟩ := hex F K hK t hP.transcendental
-  have hPos12 : 𝓑.t ≠ 0 := 𝓑.transcendental.ne_zero
-  have hD : ∀ l, 𝓑.d l ≤ D := basis_weight_le_of_integral_powers 𝓑 hA hB P y D hP hMon hy
+  have htNeZero16 : 𝓑.t ≠ 0 := 𝓑.transcendental.ne_zero
+  have hD : ∀ l, 𝓑.d l ≤ D := basis_weight_le_of_integral_powers 𝓑 hA hB P y D hP hPMonic2 hy
   have hch : ∀ e, ∃ (β : Fin (𝓑.m + 1) → K) (C : Fin (𝓑.m + 1) → Fin (𝓑.m + 1) → F[X]),
       e ≤ D → ((∀ l, 𝓑.d l = e → β l ∈ s e ∧ β l = ∑ k, aeval 𝓑.t (C l k) * 𝓑.ω k ∧
         ∀ k i, e < i + 𝓑.d k → (C l k).coeff i = 0) ∧
@@ -446,14 +446,14 @@ theorem basis_replacement_of_lattice_basis : PoleSpaceBasisFromTwoChartExistence
     by_cases he0 : e = 0
     · subst he0
       refine ⟨a, fun k hk => ?_⟩
-      have hkReal : k = 0 := by
+      have hkNeZero4 : k = 0 := by
         by_contra h
         exact absurd hk (Nat.pos_iff_ne_zero.1 (𝓑.d_pos k h))
-      subst hkReal
+      subst hkNeZero4
       rw [Finset.sum_eq_single 0]
       · simp [C']
-      · intro l hl hLowerBound
-        exact absurd (Finset.mem_filter.1 hl).2 (Nat.pos_iff_ne_zero.1 (𝓑.d_pos l hLowerBound))
+      · intro l hl hlNeZero5
+        exact absurd (Finset.mem_filter.1 hl).2 (Nat.pos_iff_ne_zero.1 (𝓑.d_pos l hlNeZero5))
       · intro h
         exact (h (by simp [𝓑.d_zero])).elim
     · by_cases hELeD : e ≤ D
@@ -462,55 +462,55 @@ theorem basis_replacement_of_lattice_basis : PoleSpaceBasisFromTwoChartExistence
         rw [← hx k hk]
         refine Finset.sum_congr rfl fun l hl => ?_
         have hl' := (Finset.mem_filter.1 hl).2
-        have hLowerBound : l ≠ 0 := fun h => he0 (by rw [← hl', h, 𝓑.d_zero])
-        have hkReal : k ≠ 0 := fun h => he0 (by rw [← hk, h, 𝓑.d_zero])
-        simp only [C', hLowerBound, hkReal, ite_false, hl']
+        have hlNeZero5 : l ≠ 0 := fun h => he0 (by rw [← hl', h, 𝓑.d_zero])
+        have hkNeZero4 : k ≠ 0 := fun h => he0 (by rw [← hk, h, 𝓑.d_zero])
+        simp only [C', hlNeZero5, hkNeZero4, ite_false, hl']
       · exact ⟨0, fun k hk => absurd (hk ▸ hD k) hELeD⟩
-  have hAux := weighted_span_of_surjective_blocks 𝓑.t 𝓑.ω w 𝓑.d C' (fun l => rfl) hC' htop
+  have hBasisData := weighted_span_of_surjective_blocks 𝓑.t 𝓑.ω w 𝓑.d C' (fun l => rfl) hC' htop
   have hnew : ∀ l, weightedSpanBound F 𝓑.t 𝓑.ω 𝓑.d (𝓑.d l) (w l) := fun l => ⟨C' l, rfl, hC' l⟩
-  obtain ⟨hApprox, hBt, homogeneous_eq_span_variable_pow⟩ := span_inclusions_of_weighted_bounds hPos12 𝓑.ω w 𝓑.d
-    (fun l => hAux _ _ (weighted_span_bound_generator 𝓑.t 𝓑.ω 𝓑.d l))
+  obtain ⟨spanBound, hBt, hSpanIncl⟩ := span_inclusions_of_weighted_bounds htNeZero16 𝓑.ω w 𝓑.d
+    (fun l => hBasisData _ _ (weighted_span_bound_generator 𝓑.t 𝓑.ω 𝓑.d l))
   have hle : ⊤ ≤ Submodule.span F⟮𝓑.t⟯ (Set.range w) := by
     rw [← 𝓑.ω.span_eq]
-    exact Submodule.span_le.2 (by rintro _ ⟨l, rfl⟩; exact homogeneous_eq_span_variable_pow l)
+    exact Submodule.span_le.2 (by rintro _ ⟨l, rfl⟩; exact hSpanIncl l)
   have hcard : Fintype.card (Fin (𝓑.m + 1)) = finrank F⟮𝓑.t⟯ K :=
     (finrank_eq_card_basis 𝓑.ω).symm
   let ω' := basisOfTopLeSpanOfCardEqFinrank w hle hcard
-  have hOmega : ⇑ω' = w := coe_basisOfTopLeSpanOfCardEqFinrank _ _ _
+  have hOmegaCoe : ⇑ω' = w := coe_basisOfTopLeSpanOfCardEqFinrank _ _ _
   have : FiniteDimensional F⟮𝓑.t⟯ K := Module.Finite.of_basis 𝓑.ω
   have : CharZero F⟮𝓑.t⟯ := charZero_of_injective_algebraMap (algebraMap F F⟮𝓑.t⟯).injective
   have : Algebra.IsSeparable F⟮𝓑.t⟯ K := Algebra.IsSeparable.of_integral _ _
   have hnd := traceForm_nondegenerate F⟮𝓑.t⟯ K
-  have hEvalEq4 : ∀ l l', ∃ c : Fin (𝓑.m + 1) → F[X], w l * w l' = ∑ a, aeval 𝓑.t (c a) * w a ∧
+  have hMulClosed : ∀ l l', ∃ c : Fin (𝓑.m + 1) → F[X], w l * w l' = ∑ a, aeval 𝓑.t (c a) * w a ∧
       ∀ a i, 𝓑.d l + 𝓑.d l' < i + 𝓑.d a → (c a).coeff i = 0 :=
-    fun l l' => hAux _ _ (weightedSpanBound.mul 𝓑 (hnew l) (hnew l'))
-  choose of_has_mono hUnitTerm hDegreeBound22 using hEvalEq4
+    fun l l' => hBasisData _ _ (weightedSpanBound.mul 𝓑 (hnew l) (hnew l'))
+  choose witnessPoly hUnitTerm hDegreeBound22 using hMulClosed
   have hw0 : w 0 = 1 := by simp [w, C', Fin.sum_univ_succ, Fin.succ_ne_zero, 𝓑.atZero]
-  have hOmega2 : ω' 0 = 1 := by rw [hOmega, hw0]
-  refine ⟨⟨𝓑.t, 𝓑.transcendental, 𝓑.m, ω', 𝓑.d, hOmega2, 𝓑.d_zero, 𝓑.d_pos, ?_, of_has_mono,
+  have hOmegaZero : ω' 0 = 1 := by rw [hOmegaCoe, hw0]
+  refine ⟨⟨𝓑.t, 𝓑.transcendental, 𝓑.m, ω', 𝓑.d, hOmegaZero, 𝓑.d_zero, 𝓑.d_pos, ?_, witnessPoly,
       ?_, ?_, (Algebra.traceForm F⟮𝓑.t⟯ K).dualBasis hnd ω', ?_, 𝓑.D, 𝓑.hTrans4⟩,
-    rfl, ?_, ?_, hD, hOmega2, ?_⟩
-  · exact fun l hl => by rw [hOmega]; exact trace_zero_of_first_coord_zero 𝓑 (C' l) (by simp [C', hl])
-  · exact fun l l' => by rw [hOmega]; exact hUnitTerm l l'
+    rfl, ?_, ?_, hD, hOmegaZero, ?_⟩
+  · exact fun l hl => by rw [hOmegaCoe]; exact trace_zero_of_first_coord_zero 𝓑 (C' l) (by simp [C', hl])
+  · exact fun l l' => by rw [hOmegaCoe]; exact hUnitTerm l l'
   · intro l l' a hNonzero
     by_contra h
-    have := hDegreeBound22 l l' a (of_has_mono l l' a).natDegree (by omega)
+    have := hDegreeBound22 l l' a (witnessPoly l l' a).natDegree (by omega)
     exact hNonzero (Polynomial.leadingCoeff_eq_zero.1 this)
   · intro l l'
     rw [← Algebra.traceForm_apply]
     exact LinearMap.BilinForm.apply_dualBasis_right hnd (Algebra.traceForm_isSymm _) ω' l l'
   · intro f hf
     obtain ⟨c, rfl⟩ := hA f hf
-    obtain ⟨c', hc'⟩ := hApprox c
-    exact ⟨c', by rw [hc']; simp only [hOmega]⟩
+    obtain ⟨c', hc'⟩ := spanBound c
+    exact ⟨c', by rw [hc']; simp only [hOmegaCoe]⟩
   · intro f hf
     obtain ⟨c, rfl⟩ := hB f hf
     obtain ⟨c', hc'⟩ := hBt c
-    exact ⟨c', by rw [hc']; simp only [hOmega]⟩
+    exact ⟨c', by rw [hc']; simp only [hOmegaCoe]⟩
   · intro l hl
     have hb := (hBetaBound7 (𝓑.d l) (hD l)).1 l rfl
     refine ⟨β (𝓑.d l) l, hb.1, ?_⟩
-    rw [hP.natDegree_eq, hb.2.1, normalized_trace_eq_first_coord, hOmega]
+    rw [hP.natDegree_eq, hb.2.1, normalized_trace_eq_first_coord, hOmegaCoe]
     simp only [w, C', hl, ite_false]
     rw [Fin.sum_univ_succ, Fin.sum_univ_succ (fun k => aeval 𝓑.t (C (𝓑.d l) l k) * 𝓑.ω k)]
     simp [Fin.succ_ne_zero, 𝓑.atZero]

@@ -26,12 +26,12 @@ theorem exists_integral_generator_aeval_eq [CharZero k] (N : IntermediateField K
 theorem aeval_mem_of_integral_constants {N M : IntermediateField K Ω} (le : N ≤ M) (h : ∀ c ∈ M, IsAlgebraic k c → c ∈ N) {θ : Ω} (i : IsIntegral k θ) (P : N[X]) (m : aeval θ P ∈ M) : aeval θ P ∈ N := by
   have := tow (k := k) M
   have j : IsIntegral M θ := i.tower_top
-  obtain ⟨μ, e, d, normExponent⟩ := lifts_and_degree_eq_and_monic (f := (inclusion le).toRingHom) ((lifts_iff_coeff_lifts (minpoly M θ)).2 fun n => ⟨⟨_, h _ ((minpoly M θ).coeff n).2
+  obtain ⟨μ, e, d, hMonic⟩ := lifts_and_degree_eq_and_monic (f := (inclusion le).toRingHom) ((lifts_iff_coeff_lifts (minpoly M θ)).2 fun n => ⟨⟨_, h _ ((minpoly M θ).coeff n).2
     ((isIntegral_coeff_of_dvd _ _ (minpoly.monic i) (minpoly.monic j) (minpoly.dvd_map_of_isScalarTower k M θ) n).map (IsScalarTower.toAlgHom k M Ω)).isAlgebraic⟩, rfl⟩) (minpoly.monic j)
   have a : ∀ R : N[X], aeval θ (R.map (inclusion le).toRingHom) = aeval θ R := fun R => eval₂_map _ _ _
   have z := eq_zero_of_dvd_of_degree_lt (minpoly.dvd M θ (p := (P %ₘ μ).map (inclusion le).toRingHom - C ⟨_, m⟩) (by
     rw [map_sub, a, aeval_modByMonic_eq_self_of_root ((a μ).symm.trans (e ▸ minpoly.aeval M θ)), aeval_C]
-    exact sub_self _)) ((degree_sub_le _ _).trans_lt (max_lt (degree_map_le.trans_lt (d ▸ degree_modByMonic_lt P normExponent)) (degree_C_le.trans_lt (minpoly.degree_pos j))))
+    exact sub_self _)) ((degree_sub_le _ _).trans_lt (max_lt (degree_map_le.trans_lt (d ▸ degree_modByMonic_lt P hMonic)) (degree_C_le.trans_lt (minpoly.degree_pos j))))
   have w := congrArg (fun Q => (coeff Q 0).1) (sub_eq_zero.1 z)
   simp only [coeff_map, coeff_C_zero] at w
   exact w ▸ ((P %ₘ μ).coeff 0).2

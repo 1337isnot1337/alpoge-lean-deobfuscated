@@ -113,8 +113,8 @@ private theorem log_derivative_det_mul_coord_prod (x : Fin n → F) (hx : ∀ j,
   have hP : ∏ j, zeroSumExtension x j = (∏ i, x i) * -(1 + ∑ i, x i) := by
     rw [Fin.prod_univ_castSucc, Fin.prod_univ_succ]
     simp
-  have hYAux : -1 - ∑ i, x i ≠ 0 := fun h => hY (by linear_combination -h)
-  have hYPowBound : -∑ i, x i + -1 ≠ 0 := fun h => hY (by linear_combination -h)
+  have hSumNe : -1 - ∑ i, x i ≠ 0 := fun h => hY (by linear_combination -h)
+  have hSumNeAlt : -∑ i, x i + -1 ≠ 0 := fun h => hY (by linear_combination -h)
   have hd : ∀ i, (x i)⁻¹ ≠ 0 := fun i => inv_ne_zero (hxi i)
   have hx0 : ∏ i, x i ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => hxi i
   rw [hP]
@@ -355,15 +355,15 @@ private theorem height_sub_prime_sum_le_ratio_bound (x : Fin n → F) (hx : ∀ 
   classical
   obtain ⟨T, hT⟩ := CenteredGaussianCombinations.LeadingSystemHeights.exists_finset_unit_places_outside (zeroSumExtension x)
   have hunit : ∀ w ∉ T, ∀ j, w (zeroSumExtension x j) = 1 := fun w hw j => hT w hw j (hx j)
-  have hPosVal : ∀ (v : InfinitePlace F) o,
+  have hLogInfMinor : ∀ (v : InfinitePlace F) o,
       Real.log (v (tangentLogMinor (extendedCoordinateRatio x) (coordRatioDerivative x) (ratioIndicesAvoiding o))) =
         Real.log (v (zeroSumExtension x o)) - ∑ j, Real.log (v (zeroSumExtension x j)) :=
     fun v o => log_abs_ratio_det v.1 x hx o
-  have hJAux3 : ∀ (w : FinitePlace F) o,
+  have hLogFinMinor : ∀ (w : FinitePlace F) o,
       Real.log (w (tangentLogMinor (extendedCoordinateRatio x) (coordRatioDerivative x) (ratioIndicesAvoiding o))) =
         Real.log (w (zeroSumExtension x o)) - ∑ j, Real.log (w (zeroSumExtension x j)) :=
     fun w o => log_abs_ratio_det w.1 x hx o
-  have hProdBound : ∀ j, ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (zeroSumExtension x j)) +
+  have hSumLog : ∀ j, ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (zeroSumExtension x j)) +
       ∑ w ∈ T, Real.log (w (zeroSumExtension x j)) = 0 :=
     fun j => SmallHeight.log_product_formula_finset _ (hx j) T fun w hw => hunit w hw j
   have hExceptionalPlace : ∀ w : FinitePlace F, (w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1) →
@@ -396,9 +396,9 @@ private theorem height_sub_prime_sum_le_ratio_bound (x : Fin n → F) (hx : ∀ 
     have hP : ∑ j, ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (zeroSumExtension x j)) +
         ∑ j, ∑ w ∈ T, Real.log (w (zeroSumExtension x j)) = 0 := by
       rw [← Finset.sum_add_distrib]
-      exact Finset.sum_eq_zero fun j _ => hProdBound j
+      exact Finset.sum_eq_zero fun j _ => hSumLog j
     rw [CenteredGaussianCombinations.LeadingSystemHeights.log_height_eq_sum_over_places (zeroSumExtension x) 0 (zero_sum_coords_first x) T hT]
-    simp only [hPosVal, hJAux3, mul_sub, Finset.sum_sub_distrib, iSup_eq_at_max_coord_index]
+    simp only [hLogInfMinor, hLogFinMinor, mul_sub, Finset.sum_sub_distrib, iSup_eq_at_max_coord_index]
     linarith
   unfold placeLogSum
   rw [hFinsum2, finsum_eq_sum_of_support_subset _ (s := T) ?_]
@@ -422,7 +422,7 @@ private theorem height_sub_prime_sum_le_ratio_bound (x : Fin n → F) (hx : ∀ 
       simp only [not_exists, not_not]
       intro s
       simp only [extendedCoordinateRatio, map_div₀, hunit w hPlace8, div_one]
-    simp only [hJAux3, hunit w hPlace8, Real.log_one, Finset.sum_const_zero, sub_zero]
+    simp only [hLogFinMinor, hunit w hPlace8, Real.log_one, Finset.sum_const_zero, sub_zero]
     rw [ite_eq_right_of_eq_false _ _ (eq_false hnot), sub_zero]
 
 end NumberFieldCase
@@ -441,7 +441,7 @@ theorem zero_sum_height_bound_of_ratios : TupleHeightOfQuotientJacobian := by
       (g + 3) ^ 2 := by
     simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_empty, Fintype.card_prod]
     nlinarith
-  have hBounded3 : ∀ j, Bounded2 ((g + 3) ^ 2)
+  have hBoundJ : ∀ j, Bounded2 ((g + 3) ^ 2)
       (extendedCoordinatePolynomials n j) :=
     bounded_zero_sum_polynomial (by nlinarith)
   have htan : IsTangentData (fun i : Empty => (i.elim : MvPolynomial (Fin n ⊕ Empty) ℤ))
@@ -472,7 +472,7 @@ theorem zero_sum_height_bound_of_ratios : TupleHeightOfQuotientJacobian := by
   rcases hQ ((g + 3) ^ 2) (Fin n) Empty (Fin (n + 2) × Fin (n + 2)) (fun i => i.elim)
       (fun k => extendedCoordinatePolynomials n k.1)
       (fun k => extendedCoordinatePolynomials n k.2) hcard
-      (fun i => i.elim) (fun k => ⟨hBounded3 k.1, hBounded3 k.2⟩) F (Sum.elim x Empty.elim) _ (extendedCoordinateRatio x)
+      (fun i => i.elim) (fun k => ⟨hBoundJ k.1, hBoundJ k.2⟩) F (Sum.elim x Empty.elim) _ (extendedCoordinateRatio x)
       (coordRatioDerivative x) htan hquot hderiv with hE | hF
   · have h1 : (g + 3) ^ 2 ≤ G (G g) := by simpa using shifted_square_add_le_growth_twice hL.1 g 0
     exact Or.inl (exceptional_mono ((hL.1.1         h1).trans hg3) hE)
@@ -485,7 +485,7 @@ theorem zero_sum_height_bound_of_ratios : TupleHeightOfQuotientJacobian := by
     · exact hz o (by linear_combination this)
   have hF' := hF (fun v => ratioIndicesAvoiding (maxCoordIndex x v)) (fun w => ratioIndicesAvoiding (maxCoordIndex x w)) (fun _ => hIndexJ _)
     (fun _ => hIndexJ _)
-  have hHeightBound2 : logHeight (Fin.cons 1 x : Fin (n + 1) → F) ≤ logHeight (zeroSumExtension x) := by
+  have hLogHeightLe : logHeight (Fin.cons 1 x : Fin (n + 1) → F) ≤ logHeight (zeroSumExtension x) := by
     have : zeroSumExtension x ∘ Fin.castSucc = Fin.cons 1 x := by
       funext j
       exact Fin.snoc_castSucc (α := fun _ => F) _ _ _
@@ -517,15 +517,15 @@ theorem zero_sum_height_bound_of_ratios : TupleHeightOfQuotientJacobian := by
     (B := ∑ᶠ (w : FinitePlace F) (_ : w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1), importedCharts.logNorm2 w)
     hn (logHeight_nonneg _) hC hS
     (by linarith [height_sub_prime_sum_le_ratio_bound x hz])
-  have hGSq : 2 * G ((g + 3) ^ 2 + finrank ℚ F) ≤ G' (g + finrank ℚ F) := by
+  have hGLe : 2 * G ((g + 3) ^ 2 + finrank ℚ F) ≤ G' (g + finrank ℚ F) := by
     have h1 := hL.1.1 (shifted_square_add_le_growth_twice hL.1 g (finrank ℚ F))
     have h2 := two_mul_le_growth hL.1 (G (G (G (g + finrank ℚ F))))
     have h3 : G (G (G (G (g + finrank ℚ F)))) ≤ G' (g + finrank ℚ F) :=
       iterate_le_lift_of_le_ninety_nine5 hL (k := 4) (by norm_num) _
     omega
-  have hGLower : (2 * G ((g + 3) ^ 2 + finrank ℚ F) : ℝ) ≤ G' (g + finrank ℚ F) := by
-    exact_mod_cast hGSq
+  have hGLeReal : (2 * G ((g + 3) ^ 2 + finrank ℚ F) : ℝ) ≤ G' (g + finrank ℚ F) := by
+    exact_mod_cast hGLe
   unfold growthValue
-  nlinarith [mul_le_mul_of_nonneg_right hGLower hD]
+  nlinarith [mul_le_mul_of_nonneg_right hGLeReal hD]
 
 end ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs

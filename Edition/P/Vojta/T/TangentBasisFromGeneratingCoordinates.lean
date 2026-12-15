@@ -40,84 +40,84 @@ section ProjectiveChartBounds
 variable {σ ν : Type} [Finite σ] [Fintype ν] [DecidableEq ν]
   {ρ : ν → MvPolynomial (σ ⊕ ν) ℤ} {x : σ ⊕ ν → K}
 
-private theorem derivation_eq_zero_of_jacobian_ne_zero (hgen : gen x = ⊤) (hZeroTerm : ∀ i, aeval x (ρ i) = 0)
-    (hDetAux4 : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).det ≠ 0)
+private theorem derivation_eq_zero_of_jacobian_ne_zero (hgen : gen x = ⊤) (hRhoRoot2 : ∀ i, aeval x (ρ i) = 0)
+    (hDetNeZero30 : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).det ≠ 0)
     (D : Derivation ℚ K K) (hD : ∀ s, D (x (.inl s)) = 0) : D = 0 := by
-  have hWitness : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).mulVec
+  have hJacMul : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).mulVec
       (fun j => D (x (.inr j))) = 0 := by
     have := Fintype.ofFinite σ
     ext i
-    have h := congrArg D (hZeroTerm i)
+    have h := congrArg D (hRhoRoot2 i)
     rw [map_zero, derivation_aeval, Fintype.sum_sum_type] at h
     simpa [hD, Matrix.mulVec, dotProduct] using h
   refine deriv_eq_zero_of_zero_on_generators hgen D ?_
   rintro (s | j)
   · exact hD s
-  · exact congrFun (Matrix.eq_zero_of_mulVec_eq_zero hDetAux4 hWitness) j
+  · exact congrFun (Matrix.eq_zero_of_mulVec_eq_zero hDetNeZero30 hJacMul) j
 
-private theorem exists_dual_derivations (hDual : DualDerivationsExist) {ι : Type} [Finite ι] [DecidableEq ι]
+private theorem exists_dual_derivations (hDualDerivs3 : DualDerivationsExist) {ι : Type} [Finite ι] [DecidableEq ι]
     {T : ι → K} (hT : IsTranscendenceBasis ℚ T) :
     ∃ D : ι → Derivation ℚ K K, ∀ i j, D i (T j) = if i = j then 1 else 0 := by
   have := Fintype.ofFinite ι
   let e := Fintype.equivFin ι
   have hT' : IsTranscendenceBasis (⊥ : IntermediateField ℚ K) (T ∘ e.symm) :=
     (Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ _).1 ((isTranscendenceBasis_equiv e.symm).2 hT)
-  obtain ⟨D, -, hD⟩ := hDual K ⊥ _ (T ∘ e.symm) hT'
+  obtain ⟨D, -, hD⟩ := hDualDerivs3 K ⊥ _ (T ∘ e.symm) hT'
   refine ⟨fun i => D (e i), fun i j => ?_⟩
   simpa [e.injective.eq_iff] using hD (e i) (e j)
 
-private theorem transcendence_basis_of_regular_coords (hDual : DualDerivationsExist) (hgen : gen x = ⊤)
-    (hZeroTerm : ∀ i, aeval x (ρ i) = 0)
-    (hDetAux4 : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).det ≠ 0)
+private theorem transcendence_basis_of_regular_coords (hDualDerivs3 : DualDerivationsExist) (hgen : gen x = ⊤)
+    (hRhoRoot2 : ∀ i, aeval x (ρ i) = 0)
+    (hDetNeZero30 : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).det ≠ 0)
     (hind : AlgebraicIndependent ℚ (x ∘ .inl)) : IsTranscendenceBasis ℚ (x ∘ .inl) := by
   classical
   have : Algebra.IsAlgebraic (Algebra.adjoin ℚ (Set.range x)) K := by
     rw [← IntermediateField.isAlgebraic_adjoin_iff_top,
       show IntermediateField.adjoin ℚ _ = ⊤ from hgen, Algebra.isAlgebraic_iff_isIntegral]
     exact Algebra.isIntegral_of_surjective IntermediateField.topEquiv.surjective
-  obtain ⟨u, hsu, huSpec, hu⟩ := exists_isTranscendenceBasis_between (R := ℚ)
+  obtain ⟨u, hLowerSub, hUpperSub, hu⟩ := exists_isTranscendenceBasis_between (R := ℚ)
     (Set.range (x ∘ .inl)) (Set.range x) (Set.range_comp_subset_range _ _) hind.to_subtype_range
-  have : Finite u := (Set.finite_range x).subset huSpec
-  obtain ⟨D, hD⟩ := exists_dual_derivations hDual hu
-  have huAux2 : u = Set.range (x ∘ .inl) := by
-    refine Set.Subset.antisymm (fun a ha => ?_) hsu
+  have : Finite u := (Set.finite_range x).subset hUpperSub
+  obtain ⟨D, hD⟩ := exists_dual_derivations hDualDerivs3 hu
+  have hRangeEq : u = Set.range (x ∘ .inl) := by
+    refine Set.Subset.antisymm (fun a ha => ?_) hLowerSub
     by_contra hna
-    have h0 := derivation_eq_zero_of_jacobian_ne_zero hgen hZeroTerm hDetAux4 (D ⟨a, ha⟩) fun s => ?_
+    have h0 := derivation_eq_zero_of_jacobian_ne_zero hgen hRhoRoot2 hDetNeZero30 (D ⟨a, ha⟩) fun s => ?_
     · simpa [h0] using hD ⟨a, ha⟩ ⟨a, ha⟩
-    · refine (hD ⟨a, ha⟩ ⟨x (.inl s), hsu ⟨s, rfl⟩⟩).trans (ite_eq_right_iff.2 fun h => ?_)
+    · refine (hD ⟨a, ha⟩ ⟨x (.inl s), hLowerSub ⟨s, rfl⟩⟩).trans (ite_eq_right_iff.2 fun h => ?_)
       exact absurd ⟨s, (congrArg Subtype.val h).symm⟩ hna
-  subst huAux2
+  subst hRangeEq
   exact (isTranscendenceBasis_subtype_range hind.injective).1 hu
 
 end ProjectiveChartBounds
 
 theorem tangent_basis_of_dual_derivations : TangentBasisOfDualDerivations := by
-  intro hDual _ σ ν K _ _ _ _ _ _ ρ x hgen hZeroTerm hDetAux4 hind
-  obtain ⟨D, hD⟩ := exists_dual_derivations hDual (transcendence_basis_of_regular_coords hDual hgen hZeroTerm hDetAux4 hind)
+  intro hDualDerivs3 _ σ ν K _ _ _ _ _ _ ρ x hgen hRhoRoot2 hDetNeZero30 hind
+  obtain ⟨D, hD⟩ := exists_dual_derivations hDualDerivs3 (transcendence_basis_of_regular_coords hDualDerivs3 hgen hRhoRoot2 hDetNeZero30 hind)
   let ev : Derivation ℚ K K →ₗ[K] σ → K :=
     { toFun := fun E t => E (x (.inl t)), map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
-  have hRealization (s : σ) : ev (D s) = fun t => if s = t then 1 else 0 := funext (hD s)
+  have hEvalDual (s : σ) : ev (D s) = fun t => if s = t then 1 else 0 := funext (hD s)
   have hli : LinearIndependent K D := by
     refine LinearIndependent.of_comp ev ?_
     convert (Pi.basisFun K σ).linearIndependent using 1
     ext s t
-    simp [hRealization, Pi.single_apply, eq_comm]
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span K (Set.range D) := by
+    simp [hEvalDual, Pi.single_apply, eq_comm]
+  have hSpanTop : ⊤ ≤ Submodule.span K (Set.range D) := by
     intro E _
     have hE : E = ∑ s, ev E s • D s := by
       rw [← sub_eq_zero]
-      refine derivation_eq_zero_of_jacobian_ne_zero hgen hZeroTerm hDetAux4 _ fun s => ?_
+      refine derivation_eq_zero_of_jacobian_ne_zero hgen hRhoRoot2 hDetNeZero30 _ fun s => ?_
       have h : ev (E - ∑ s, ev E s • D s) = 0 := by
         rw [map_sub, map_sum, sub_eq_zero]
-        simp only [map_smul, hRealization]
+        simp only [map_smul, hEvalDual]
         exact pi_eq_sum_univ (ev E)
       exact congrFun h s
     rw [hE]
     exact Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
-  refine ⟨Module.Basis.mk hli homogeneous_eq_span_variable_pow, ?_⟩
+  refine ⟨Module.Basis.mk hli hSpanTop, ?_⟩
   simp only [Module.Basis.mk_apply]
-  refine ⟨hZeroTerm, hDetAux4, hD, fun s i => ?_⟩
-  have h := congrArg (D s) (hZeroTerm i)
+  refine ⟨hRhoRoot2, hDetNeZero30, hD, fun s i => ?_⟩
+  have h := congrArg (D s) (hRhoRoot2 i)
   rw [map_zero, derivation_aeval] at h
   simpa [mul_comm] using h
 

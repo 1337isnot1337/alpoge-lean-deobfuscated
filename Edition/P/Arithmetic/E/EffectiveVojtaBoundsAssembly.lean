@@ -173,12 +173,12 @@ theorem valuation_subring_derivation_bound : LogJacobianBounds.SeparatingLogValu
   LogJacobianBounds.separating_log_valuation_of_local LogJacobianBounds.dual_derivations_exist LogJacobianBounds.local_log_derivative_bound LogJacobianBounds.reduceSubspacePreservingImage LogJacobianBounds.exists_pole_valuation
 
 theorem vojta_main_bounds_bundle : EffectiveHeightBounds2 importedVojtaConst :=
-  let jump_iterate_property := V.witt_polynomial_inputs_hold
+  let vBasis := V.witt_polynomial_inputs_hold
   let lattice := V.lattice_core_holds
   assemble_effective_height_bounds growth_closure_properties_hold baseBound_properties state_reduction_of_lift size_holds_of_iterated_lift
-    (analytic_inputs_assembly jump_iterate_property lattice (QuotientClosure.hIndependent2 QuotientClosure.period_height_bounds QuotientClosure.exists_ideal_element_place_upper_bound)
+    (analytic_inputs_assembly vBasis lattice (QuotientClosure.hIndependent2 QuotientClosure.period_height_bounds QuotientClosure.exists_ideal_element_place_upper_bound)
       (QuotientClosure.small_height_existence_of_house_bounds QuotientClosure.period_height_bounds) PeriodRepresentation.coord_dual_of_trivial_polynomial WittConstruction.approx_fixed_point_exists WittConstruction.PolynomialRootLifting.polynomial_root_lifting
-      (WittConstruction.clearing_of_quantitative_inputs jump_iterate_property) AuxiliaryTower.frame_construction witt_auxiliary_poly_exists_of_prime
+      (WittConstruction.clearing_of_quantitative_inputs vBasis) AuxiliaryTower.frame_construction witt_auxiliary_poly_exists_of_prime
       (AuxiliaryTower.auxiliary_place_sum_reduction AuxiliaryTower.selected_place_height_bound AuxiliaryTower.finite_place_norm_power (AuxiliaryTower.ramified_uniformizer_reduction AuxiliaryTower.finite_place_residue_characteristic_bounds)
         AuxiliaryTower.local_tower_normalization AuxiliaryTower.nat_cast_and_inverse_height_bound)
       quot_height_bound_holds TransferCertificate.witt_vanishing_of_relation_bound TransferCertificate.explicit_constant_step_holds TransferCertificate.multi_point_vanishing_step

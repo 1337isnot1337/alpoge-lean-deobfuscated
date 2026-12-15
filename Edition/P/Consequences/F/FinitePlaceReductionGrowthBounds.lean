@@ -48,8 +48,7 @@ theorem add_and_mul_le_growth_iterate_succ (hG : Good G) {i b x y : ℕ} (hx : x
   have hsq : (G^[i] b + 2) ^ 2 = G^[i] b * G^[i] b + 4 * G^[i] b + 4 := by ring
   constructor <;> omega
 
-theorem iterate_le_lift_of_le_ninety_nine3 {G' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G') {i : ℕ} (hi : i ≤ 99)
-    (b : ℕ) : G^[i] b ≤ G' b := by
+theorem iterate_le_lift_of_le_ninety_nine3 {G' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G') {i : ℕ} (hi : i ≤ 99) (b : ℕ) : G^[i] b ≤ G' b := by
   have h := hIndexJ.2 b
   simp only [Function.iterate_one, jump2] at h
   refine le_trans (growth_iterate_mono_count3 hIndexJ.1 b ?_) h
@@ -58,15 +57,15 @@ theorem iterate_le_lift_of_le_ninety_nine3 {G' : ℕ → ℕ} (hIndexJ : Iterate
 
 theorem height_bound_of_coefficient_bounds {N C a b A B e q h β H Δ d : ℝ} (hN : 0 ≤ N) (hC : 0 ≤ C) (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hh : 0 ≤ h) (hβ : 0 ≤ β) (hH : 0 ≤ H) (hΔ : 1 ≤ Δ) (hd : 0 ≤ d) (he : 0 < e) (hq : 0 < q)
-    (hqBound3 : N * e ≤ q) (h1 : N * a + C ≤ A) (h2 : C * d + N * b ≤ B) :
+    (hNeLe : N * e ≤ q) (h1 : N * a + C ≤ A) (h2 : C * d + N * b ≤ B) :
     C * (d + H) + N * (1 / q * h + a * (β + H) + b * Δ) ≤ 1 / e * h + A * (β + H) + B * Δ := by
-  have hRatioBound : N * (1 / q * h) ≤ 1 / e * h := by
+  have hNScaledLe : N * (1 / q * h) ≤ 1 / e * h := by
     rw [show N * (1 / q * h) = N * h / q by ring, show 1 / e * h = h / e by ring, div_le_div_iff₀ hq he]
-    nlinarith [mul_nonneg hh (sub_nonneg.2 hqBound3)]
+    nlinarith [mul_nonneg hh (sub_nonneg.2 hNeLe)]
   have hA : (N * a + C) * (β + H) ≤ A * (β + H) := mul_le_mul_of_nonneg_right h1 (by linarith)
   have hB : (C * d + N * b) * Δ ≤ B * Δ := mul_le_mul_of_nonneg_right h2 (by linarith)
-  have hCProp : C * d ≤ C * d * Δ := le_mul_of_one_le_right (mul_nonneg hC hd) hΔ
-  have hCBeta : 0 ≤ C * β := mul_nonneg hC hβ
+  have hCdLe : C * d ≤ C * d * Δ := le_mul_of_one_le_right (mul_nonneg hC hd) hΔ
+  have hCBetaNonneg : 0 ≤ C * β := mul_nonneg hC hβ
   nlinarith
 
 end FinitePlaceUnitReduction

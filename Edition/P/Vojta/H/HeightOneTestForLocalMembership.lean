@@ -14,43 +14,43 @@ open IsLocalRing
 
 private theorem maximalIdeal_principal_of_colon {S : Type*} [CommRing S] [IsDomain S]
     [IsLocalRing S] [IsNoetherianRing S] [IsIntegrallyClosed S] {B C : S} (hB : B ≠ 0)
-    (hBLe : B ∈ maximalIdeal S) (hMeas : ∀ w ∈ maximalIdeal S, ∃ g, C * w = B * g)
+    (hBMem18 : B ∈ maximalIdeal S) (hDivides7 : ∀ w ∈ maximalIdeal S, ∃ g, C * w = B * g)
     (hC : ∀ g, C ≠ B * g) : (maximalIdeal S).IsPrincipal := by
   by_cases h1 : ∀ w ∈ maximalIdeal S, ∃ g ∈ maximalIdeal S, C * w = B * g
   · exfalso
     let L := FractionRing S
     let u : L := algebraMap S L C / algebraMap S L B
-    have hB2 : algebraMap S L B ≠ 0 := by
+    have hBNe : algebraMap S L B ≠ 0 := by
       simpa using (IsFractionRing.injective S L).ne hB
     let N : Submodule S L := Submodule.map (Algebra.linearMap S L) (maximalIdeal S)
     have hN : N ≠ ⊥ := by
       intro h
-      have : algebraMap S L B ∈ N := Submodule.mem_map_of_mem hBLe
+      have : algebraMap S L B ∈ N := Submodule.mem_map_of_mem hBMem18
       rw [h, Submodule.mem_bot] at this
-      exact hB2 this
+      exact hBNe this
     have hN' : N.FG := (IsNoetherian.noetherian (maximalIdeal S)).map _
     have hu : IsIntegral S u := by
       refine isIntegral_of_smul_mem_submodule N hN hN' u ?_
       rintro _ ⟨w, hw, rfl⟩
-      obtain ⟨g, hg, hMain⟩ := h1 w hw
+      obtain ⟨g, hg, hgProp⟩ := h1 w hw
       refine ⟨g, hg, ?_⟩
       simp only [Algebra.linearMap_apply, smul_eq_mul, u]
-      rw [div_mul_eq_mul_div, ← map_mul, hMain, map_mul, mul_div_cancel_left₀ _ hB2]
+      rw [div_mul_eq_mul_div, ← map_mul, hgProp, map_mul, mul_div_cancel_left₀ _ hBNe]
     obtain ⟨e, he⟩ := IsIntegrallyClosed.isIntegral_iff.1 hu
     apply hC e
     apply IsFractionRing.injective S L
-    rw [map_mul, he, mul_div_cancel₀ _ hB2]
+    rw [map_mul, he, mul_div_cancel₀ _ hBNe]
   · push Not at h1
     obtain ⟨z, hz, hz'⟩ := h1
-    obtain ⟨v, hWitness⟩ := hMeas z hz
+    obtain ⟨v, hvEq⟩ := hDivides7 z hz
     have hvu : IsUnit v := by
       by_contra hvSpec
-      exact hz' v ((mem_maximalIdeal v).2 hvSpec) hWitness
+      exact hz' v ((mem_maximalIdeal v).2 hvSpec) hvEq
     refine ⟨⟨z, le_antisymm ?_ ?_⟩⟩
     · intro w hw
-      obtain ⟨g, hg⟩ := hMeas w hw
+      obtain ⟨g, hg⟩ := hDivides7 w hw
       have : B * (v * w) = B * (z * g) :=
-        calc B * (v * w) = (C * z) * w := by rw [hWitness]; ring
+        calc B * (v * w) = (C * z) * w := by rw [hvEq]; ring
           _ = z * (C * w) := by ring
           _ = z * (B * g) := by rw [hg]
           _ = B * (z * g) := by ring
@@ -72,10 +72,10 @@ private theorem height_eq_one_of_prime_colon {R : Type*} [CommRing R] [IsDomain 
     isIntegrallyClosed_of_isLocalization (R := R) (S := S) P.primeCompl hM
   have : IsNoetherianRing S := IsLocalization.isNoetherianRing P.primeCompl S inferInstance
   have hB : algebraMap R S b ≠ 0 := fun h => hb (hinj (by rw [map_zero]; exact h))
-  have hbData : b ∈ P := (hP b).2 (Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton_self b))
-  have hBLe : algebraMap R S b ∈ maximalIdeal S :=
-    (IsLocalization.AtPrime.to_map_mem_maximal_iff S P b).2 hbData
-  have hMeas : ∀ w ∈ maximalIdeal S, ∃ g, algebraMap R S c * w = algebraMap R S b * g := by
+  have hBMem : b ∈ P := (hP b).2 (Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton_self b))
+  have hBMem18 : algebraMap R S b ∈ maximalIdeal S :=
+    (IsLocalization.AtPrime.to_map_mem_maximal_iff S P b).2 hBMem
+  have hDivides7 : ∀ w ∈ maximalIdeal S, ∃ g, algebraMap R S c * w = algebraMap R S b * g := by
     intro w hw
     obtain ⟨r, t, rfl⟩ := IsLocalization.exists_mk'_eq P.primeCompl w
     have hr : r ∈ P := (IsLocalization.AtPrime.mk'_mem_maximal_iff S P r t).1 hw
@@ -92,13 +92,13 @@ private theorem height_eq_one_of_prime_colon {R : Type*} [CommRing R] [IsDomain 
       ring
     have h2 : t * c = b * e := hinj h1
     exact t.2 ((hP t).2 (Ideal.mem_span_singleton'.2 ⟨e, by rw [h2, mul_comm]⟩))
-  have hpr := maximalIdeal_principal_of_colon hB hBLe hMeas hC
-  have hParamBound2 : ¬ IsField S := by
+  have hpr := maximalIdeal_principal_of_colon hB hBMem18 hDivides7 hC
+  have hNotField : ¬ IsField S := by
     rw [isField_iff_maximalIdeal_eq]
     intro h
-    rw [h] at hBLe
-    exact hB hBLe
-  have hDVR : IsDiscreteValuationRing S := ((IsDiscreteValuationRing.TFAE S hParamBound2).out 1 5).2 hpr
+    rw [h] at hBMem18
+    exact hB hBMem18
+  have hDVR : IsDiscreteValuationRing S := ((IsDiscreteValuationRing.TFAE S hNotField).out 1 5).2 hpr
   have h3 := IsLocalization.AtPrime.ringKrullDim_eq_height P S
   rw [IsDiscreteValuationRing.ringKrullDim_eq_one] at h3
   exact_mod_cast h3.symm
@@ -134,21 +134,21 @@ theorem height_one_reduction : HeightOneReduction := by
   have : IsIntegrallyClosed A := hnormal A hA.2.2.1
   have : IsIntegrallyClosed R :=
     isIntegrallyClosed_of_isLocalization (R := A) (S := R) q.asIdeal.primeCompl hM
-  obtain ⟨a₀, s₀, ha₀, hs₀, hPtNe, hy₀⟩ := hA.2.1 y
+  obtain ⟨a₀, s₀, ha₀, hs₀, hSZeroNe, hy₀⟩ := hA.2.1 y
   set β : A := ⟨s₀, hs₀⟩
-  have hβ : (β : K) ≠ 0 := hPtNe
-  have hBetaY : (β : K) * y ∈ A := by
+  have hβ : (β : K) ≠ 0 := hSZeroNe
+  have hBetaMem : (β : K) * y ∈ A := by
     change s₀ * y ∈ A
-    rw [hy₀, mul_div_cancel₀ _ hPtNe]
+    rw [hy₀, mul_div_cancel₀ _ hSZeroNe]
     exact ha₀
-  set α : A := ⟨_, hBetaY⟩
-  have hBeta : algebraMap A R β ≠ 0 := by
+  set α : A := ⟨_, hBetaMem⟩
+  have hBetaNe : algebraMap A R β ≠ 0 := by
     intro h
     apply hβ
     rw [← map_zero (algebraMap A R)] at h
     rw [hinj h]
     rfl
-  have key := mem_span_of_height_one_localizations (a := algebraMap A R α) hBeta (by
+  have key := mem_span_of_height_one_localizations (a := algebraMap A R α) hBetaNe (by
     intro P hP hP1
     set p : PrimeSpectrum A := ⟨P.comap (algebraMap A R), Ideal.comap_isPrime _ _⟩
     have hpq : p ≤ q := by
@@ -160,9 +160,9 @@ theorem height_one_reduction : HeightOneReduction := by
     have hp1 : p.asIdeal.height = 1 := by
       rw [← hP1]
       exact IsLocalization.height_under q.asIdeal.primeCompl P
-    obtain ⟨t, ht, hScaledY⟩ := hy p hpq hp1
+    obtain ⟨t, ht, htProp⟩ := hy p hpq hp1
     refine ⟨algebraMap A R t, ht,
-      Ideal.mem_span_singleton'.2 ⟨algebraMap A R ⟨_, hScaledY⟩, ?_⟩⟩
+      Ideal.mem_span_singleton'.2 ⟨algebraMap A R ⟨_, htProp⟩, ?_⟩⟩
     rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext

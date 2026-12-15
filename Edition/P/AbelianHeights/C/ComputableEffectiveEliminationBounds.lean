@@ -1,0 +1,57 @@
+/- Reading edition
+Instantiates the elimination framework with explicit quadratic and cubic bounds to obtain
+valid elimination bounds, computable bound functions, modular effective variants, and
+existence of certificates for all systems.
+-/
+
+module
+public import P.AbelianHeights.B.BoundedLinearVariableElimination
+public import P.AbelianHeights.B.BoundedMultivariatePseudoDivision
+public import P.AbelianHeights.G.GenericSpecializationVanishingCriterion
+public import P.AbelianHeights.E.EliminationDegreeBookkeeping
+public import P.AbelianHeights.R.RestrictedWittEliminationBound
+public import P.AbelianHeights.P.PrimitiveRecursiveEliminationBounds
+public import P.AbelianHeights.S.SparseIntegerPolynomialEncoding
+public import P.AbelianHeights.M.MinimalPrimeLocalizationPower
+public import P.AbelianHeights.T.TorsionFreeMinimalPrime
+public import P.AbelianHeights.T.TranscendenceBasisPrimitiveElement
+public import P.AbelianHeights.A.AlgebraicElementFractionPresentation
+public import P.AbelianHeights.P.PrimitiveElementChartsForPrimeIdeals
+public import P.AbelianHeights.T.TriangularSystemVariableSupport
+public import P.AbelianHeights.P.PolynomialSaturationExponentAssembly
+public import P.AbelianHeights.E.EliminationCertificateSoundness
+public import P.AbelianHeights.E.EliminationCertificateCompleteness
+public import P.AbelianHeights.S.SparsePolynomialSemantics
+public import P.AbelianHeights.E.EliminationCertificateAssembly
+
+@[expose] public section
+
+namespace ArithmeticCore.AbelianHeights2
+
+theorem elimination_bounds_hold_explicit :
+    ordinaryVanishingBounds ordinaryDeltaExponentBound ordinaryMultiplierDegreeBound :=
+  elimination_bounds_hold bounded_linear_variable_elimination pseudo_division_bound
+    eq_zero_of_vanishing_below_degree elimination_inputs_imply_main
+
+theorem exists_computable_elimination_bounds2 : hasComputableOrdinaryBounds :=
+  exists_computable_elimination_bounds bounded_linear_variable_elimination pseudo_division_bound
+    eq_zero_of_vanishing_below_degree elimination_inputs_imply_main
+
+theorem elimination_bound_valid_mod_p :
+    wittVanishingBounds (wittDeltaExponentBound ordinaryDeltaExponentBound)
+      (wittMultiplierWeightBound ordinaryDeltaExponentBound ordinaryMultiplierDegreeBound) (fun _ _ => 0) :=
+  elimination_bound_valid bounded_linear_variable_elimination pseudo_division_bound
+    eq_zero_of_vanishing_below_degree elimination_inputs_imply_main restricted_witt_elimination_bound
+
+theorem exists_computable_effective_elimination2 : hasComputableWittBounds :=
+  exists_computable_effective_elimination bounded_linear_variable_elimination pseudo_division_bound
+    eq_zero_of_vanishing_below_degree elimination_inputs_imply_main restricted_witt_elimination_bound
+
+theorem certificate_exists_for_all_systems : checkCover_complete :=
+  certificate_exists_of_algebra_inputs sparse_polynomial_correctness sparse_encoding_complete
+    minimal_prime_localization_power exists_minimal_prime_avoiding_integers exists_transcendence_basis_primitive_element
+    adjoin_root_presentation prime_chart_from_generator_data bounded_linear_variable_elimination
+    pseudo_division_bound triangular_system_vars_criterion saturation_exponent_assembly
+    elimination_certificate_sound elimination_certificate_complete
+
+end ArithmeticCore.AbelianHeights2

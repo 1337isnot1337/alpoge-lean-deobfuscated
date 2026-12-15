@@ -43,15 +43,15 @@ theorem finite_of_height_inequality {A B : ℝ} (hA : 0 ≤ A) (hO : Exceptional
   refine Set.Finite.of_finite_fibers (fun x i => c i * x i ^ N / c 0) (((hO F _ 0 (finite_setOf_valuation_ne_one hc)).union
     (Set.Finite.pi' fun _ : Fin 4 => finite_setOfPred_logHeight₁_le F (A * (primeLogNormSum
       fun v : HeightOneSpectrum (𝓞 F) => ∃ i, v.valuation F (c i) ≠ 1) + B))).subset ?_) fun s _ => ?_
-  · rintro _ ⟨x, ⟨x0, p1, p2, hStep16⟩, rfl⟩
+  · rintro _ ⟨x, ⟨x0, p1, p2, hEq⟩, rfl⟩
     have n : ∀ i, c i * x i ^ N / c 0 ≠ 0 := fun i => div_ne_zero (p2 i) (hc 0)
     have s0 : c 0 * x 0 ^ N / c 0 = 1 := by rw [x0, one_pow, mul_one, div_self (hc 0)]
     have p : NondegenerateZeroSum fun i => c i * x i ^ N / c 0 := ⟨by rw [← Finset.sum_div, p1, zero_div], n,
-      fun i j e => (add_div _ _ _).symm.trans_ne (div_ne_zero (hStep16 i j e) (hc 0))⟩
+      fun i j e => (add_div _ _ _).symm.trans_ne (div_ne_zero (hEq i j e) (hc 0))⟩
     refine (h _ p).imp (fun y => ⟨s0, p, y, fun v hWitness e => ?_⟩) fun y j => ?_
-    · obtain ⟨j, -, basisVec2⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
+    · obtain ⟨j, -, hjMax⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
         fun j => v.valuation F (c j * x j ^ N / c 0)
-      rw [basisVec2, ← div_eq_iff ((Valuation.ne_zero_iff _).2 (n j)), ← map_div₀] at e
+      rw [hjMax, ← div_eq_iff ((Valuation.ne_zero_iff _).2 (n j)), ← map_div₀] at e
       exact hMulLe33 ((ratio_const_of_sq_eq hN n hWitness e (by rw [← WithZero.exp_zero, WithZero.exp_le_exp]; omega)).2 rfl)
     · refine le_trans ?_ (y.trans (add_le_add (mul_le_mul_of_nonneg_left (count_le_bad_coefficient_places hN n) hA) le_rfl))
       rw [logHeight₁_eq_logHeight, show ![c j * x j ^ N / c 0, 1] = (fun i => c i * x i ^ N / c 0) ∘ ![j, 0] by

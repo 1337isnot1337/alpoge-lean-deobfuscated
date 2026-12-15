@@ -45,12 +45,12 @@ theorem unit_off_valuation_and_denominator (P : Pair) (O : ValuationSubring P.K)
   · calc (1 : _) = O.valuation u * O.valuation u⁻¹ := hmul.symm
       _ ≤ O.valuation u * 1 := by gcongr
       _ = O.valuation u := mul_one _
-  · obtain ⟨s, hs, hsu⟩ := h1
+  · obtain ⟨s, hs, hsEq⟩ := h1
     refine ⟨s * aeval (fun i => P.x i / P.x b) (P.g j) ^ N,
       mul_mem s.2 (pow_mem (aeval_ratios_mem_chart P b (P.g j)) N), ?_, ?_⟩
     · rw [map_mul, map_pow, hj, one_pow, mul_one, hq s hs]
     · rw [mul_assoc]
-      exact hsu
+      exact hsEq
 
 theorem exists_unit_shift_same_deriv (P : Pair) (O : ValuationSubring P.K) (b i : Fin (P.M + 1))
     (hi : P.x i / P.x b ∈ O) :
@@ -72,11 +72,11 @@ theorem exists_unit_tuple_for_log_forms (P : Pair) {t : ℕ} (u : Fin t → P.K)
       ∀ l, O.valuation (u (I l)) = 1 := by
   obtain ⟨q, hq⟩ := exists_chart_prime_valuation_eq_one P O b hQ hx
   obtain ⟨σ₁, h₁⟩ := exists_chart_minor_det_ne_zero P b
-  obtain ⟨σ₀, hSigmaZero⟩ := Finite.exists_max fun σ : Fin P.n → Fin (P.M + 1) =>
+  obtain ⟨σ₀, hMax⟩ := Finite.exists_max fun σ : Fin P.n → Fin (P.M + 1) =>
     O.valuation (Matrix.of fun i j => P.shiftDerivation j (P.x (σ i) / P.x b)).det
   have h₀ : (Matrix.of fun i j => P.shiftDerivation j (P.x (σ₀ i) / P.x b)).det ≠ 0 := by
     intro h
-    have h' := hSigmaZero σ₁
+    have h' := hMax σ₁
     simp only [h, map_zero] at h'
     exact h₁ ((Valuation.zero_iff _).mp (le_antisymm h' zero_le))
   choose e he using fun i => exists_unit_shift_same_deriv P O b (σ₀ i) (hx _)
@@ -93,7 +93,7 @@ theorem exists_unit_tuple_for_log_forms (P : Pair) {t : ℕ} (u : Fin t → P.K)
     refine sum_mem fun a _ =>
       mul_mem (regular_mem_valuation_ring P O b hQ hx q hq (hc a)) (prod_mem fun l _ => ?_)
     have hw' := fun i => unit_off_valuation_and_denominator P O b hQ hx q hq hj (hw a l i)
-    exact log_jacobian_ratio_mem P O b hQ hx σ₀ hSigmaZero h₀ _ hu hdu (w a l) (fun i => (hw' i).1)
+    exact log_jacobian_ratio_mem P O b hQ hx σ₀ hMax h₀ _ hu hdu (w a l) (fun i => (hw' i).1)
       fun i => (hw' i).2
   · show O.valuation (u (ι (I₀ l))) = 1
     rw [hι]

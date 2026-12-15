@@ -19,7 +19,7 @@ theorem binomial_depth_two_sqrt_bound : binomialDepthTwoSqrtBound := by
   obtain ⟨hκ, hd⟩ := hadm
   have hKappaPos : 0 < κ := by linarith
   have hs0 : 0 < 1 / κ := by positivity
-  have hSqrtLe4 : 1 / κ ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hκ
+  have hInvLe : 1 / κ ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hκ
   have hsk : 1 / κ * κ = 1 := one_div_mul_cancel hKappaPos.ne'
   have h2 : 2 * (1 / κ) ^ 2 ≤ binomialUpperTail 2 (1 / κ) := by
     rw [binomial_upper_tail_two]

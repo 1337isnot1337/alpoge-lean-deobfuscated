@@ -45,7 +45,7 @@ structure LogTangentForms.AdmissibleAt {ι τ : Type} [Fintype τ] {Λ : Set τ}
     (ρ : ι → MvPolynomial τ F) (z : τ → F) : Prop where
   glue : ∀ y, IsTangentVector ρ z y → ∀ a b c, z c ^ (s.W + s.k) * s.eval4 a b z y =
       z b ^ (s.W + s.k) * s.eval4 a c z y
-  radial2 : ∀ y, IsTangentVector ρ z y → ∀ a b (t : F), s.eval4 a b z (y + t • z) = s.eval4 a b z y
+  invariant_translate : ∀ y, IsTangentVector ρ z y → ∀ a b (t : F), s.eval4 a b z (y + t • z) = s.eval4 a b z y
   free : ∀ y : τ → AlgebraicClosure F, IsTangentVector ρ (algebraMap F _ ∘ z) y →
     (∀ a b, s.eval4 a b (algebraMap F _ ∘ z) y = 0) → ∃ t : AlgebraicClosure F, y =
         t • (algebraMap F _ ∘ z)
@@ -55,10 +55,10 @@ def logSmoothPlaneCurve (Λ : Finset (Fin 3)) (G : MvPolynomial (Fin 3) F) : Pro
       (c ∈ Λ → P c ≠ 0)
 end
 
-def tangentFormHeightBound (unitEdge : Prop) (𝒟 : Set ℕ) (A : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) : Prop :=
+def tangentFormHeightBound (premise : Prop) (𝒟 : Set ℕ) (A : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) : Prop :=
   ∀ (n : ℕ) (ι τ F : Type) [Fintype ι] [Fintype τ] [Field F] [NumberField F] (Λ : Set τ)
       (ρ : ι → MvPolynomial τ F)
-    (s : LogTangentForms F Λ) (z : τ → F), finrank ℚ F ∈ 𝒟 → unitEdge ∨ Λ = ∅ → Fintype.card ι ≤ n →
+    (s : LogTangentForms F Λ) (z : τ → F), finrank ℚ F ∈ 𝒟 → premise ∨ Λ = ∅ → Fintype.card ι ≤ n →
         Fintype.card τ ≤ n →
     (∀ i, ∃ δ ≤ n, (ρ i).IsHomogeneous δ) → s.m ≤ n → s.W ≤ n → s.k ≤ n →
     (∀ l ∈ Λ, z l ≠ 0) → (∀ i, eval z (ρ i) = 0) → s.AdmissibleAt ρ z →
@@ -66,10 +66,10 @@ def tangentFormHeightBound (unitEdge : Prop) (𝒟 : Set ℕ) (A : ℕ → ℕ) 
         A n * (coeffHeight2 ρ + coeffHeight2 s.σ + finrank ℚ F) +
         B n (finrank ℚ F) * Real.log |(discr F : ℝ)| + C n (finrank ℚ F)
 
-def planeCurveHeightBound2 (unitEdge : Prop) (𝒟 : Set ℕ) (A : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) : Prop :=
+def planeCurveHeightBound2 (premise : Prop) (𝒟 : Set ℕ) (A : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) : Prop :=
   ∀ (n N : ℕ) (F : Type) [Field F] [NumberField F] (Λ : Finset (Fin 3)) (G : MvPolynomial (Fin 3) F)
       (z : Fin 3 → F),
-    finrank ℚ F ∈ 𝒟 → unitEdge ∨ Λ = ∅ → N ≤ n → G.IsHomogeneous N → logSmoothPlaneCurve Λ G →
+    finrank ℚ F ∈ 𝒟 → premise ∨ Λ = ∅ → N ≤ n → G.IsHomogeneous N → logSmoothPlaneCurve Λ G →
         (∀ l ∈ Λ, z l ≠ 0) → eval z G = 0 →
       (N - 3 + Λ.card - 1 / (n + 1) : ℝ) * logHeight z ≤
           blockRadical (fun _ => ()) (Λ : Set (Fin 3)) z +
@@ -91,8 +91,7 @@ def expandedSystemSize (n : ℕ) : ℕ := (n + 3) * (n + 4) ^ (n + 3) + n + 4
 def nullstellensatzDegreeBound (q m : ℕ) : ℕ := q * m ^ 2 ^ q + 1
 def homogeneousHeightErrorFactor (q m : ℕ) : ℕ := (nullstellensatzDegreeBound q m + 1) ^ (2 * q)
 def liftedBound (e : ℕ → ℕ) (n : ℕ) : ℕ :=
-  (n + 1) * isolatedPointHeightFactor (iteratedTagCoordMap e (expandedSystemSize n) (expandedSystemSize n)) +
-      expandedSystemSize n + 1 + 8 *
+  (n + 1) * isolatedPointHeightFactor (iteratedTagCoordMap e (expandedSystemSize n) (expandedSystemSize n)) + expandedSystemSize n + 1 + 8 *
       (n + 1) ^ 3 +
     homogeneousHeightErrorFactor 3 (n + 2) * (n + 1)
 def lift (e : ℕ → ℕ) (B : ℕ → ℕ → ℕ) (n d : ℕ) : ℕ := maxIteratedBound e B (expandedSystemSize n) d
@@ -109,10 +108,10 @@ def weightedMinor {F σ ι : Type} [Field F] [Fintype σ] [DecidableEq σ] (Λ :
     (I J : σ → ι) : F := (Matrix.of fun s t => v s (I t)).det * ∏ t,
         if I t ∈ Λ then x (J t) / x (I t) else 1
 
-def weightedMinorHeightBound (unitEdge : Prop) (𝒟 : Set ℕ) (e : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) : Prop :=
+def weightedMinorHeightBound (premise : Prop) (𝒟 : Set ℕ) (e : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) : Prop :=
   ∀ (n : ℕ) (σ ν L : Type) [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] [Fintype L]
       [DecidableEq L]
-    (β : σ ⊕ ν → L) (ρ : ν → MvPolynomial (σ ⊕ ν) ℤ) (Λ : Set (σ ⊕ ν)), unitEdge ∨ Λ = ∅ →
+    (β : σ ⊕ ν → L) (ρ : ν → MvPolynomial (σ ⊕ ν) ℤ) (Λ : Set (σ ⊕ ν)), premise ∨ Λ = ∅ →
         Fintype.card (σ ⊕ ν) ≤ n →
     (∀ i, Small2 β n (ρ i)) →
     ∀ (F : Type) [Field F] [NumberField F] (x : σ ⊕ ν → F) (v : σ → σ ⊕ ν → F), finrank ℚ F ∈ 𝒟 →

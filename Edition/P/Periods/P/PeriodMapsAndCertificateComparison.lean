@@ -47,7 +47,7 @@ theorem AnalyticUniformization2.IsAdapted6.isomorphic_of_equivariant_period_equi
   obtain ⟨P, hP⟩ := Y.cover.isPeriodMatrix.exists_period_map_equiv
   obtain ⟨P', hP'⟩ := Y'.cover.isPeriodMatrix.exists_period_map_equiv
   obtain ⟨T, hT⟩ := u.linear
-  have jet_block_map_eq_top (z) : ∃ a, N *ᵥ periodMap Y.cover.Ω a = z := by
+  have hSurj (z) : ∃ a, N *ᵥ periodMap Y.cover.Ω a = z := by
     obtain ⟨a, ha⟩ := P.surjective (N⁻¹ *ᵥ z)
     exact ⟨a, by rw [← hP, ha, mulVec_mulVec, mul_nonsing_inv _ hN.isUnit, one_mulVec]⟩
   have value (a) :
@@ -55,18 +55,18 @@ theorem AnalyticUniformization2.IsAdapted6.isomorphic_of_equivariant_period_equi
     rw [toLin'_apply, ← mulVec_mulVec, inv_mulVec_mulVec hN, ← mulVec_mulVec, ← hT,
       LinearEquiv.coe_coe]
   have inj : Function.Injective (toLin' (N' * T * N⁻¹)) := fun z w hz => by
-    obtain ⟨a, rfl⟩ := jet_block_map_eq_top z
-    obtain ⟨b, rfl⟩ := jet_block_map_eq_top w
+    obtain ⟨a, rfl⟩ := hSurj z
+    obtain ⟨b, rfl⟩ := hSurj w
     have := congrArg (N'⁻¹ *ᵥ ·) hz
     simp only [value, inv_mulVec_mulVec hN', ← hP'] at this
     rw [U.injective (P'.injective this)]
   refine galois_descent_of_period_matrices.isomorphic_of_equivariant_period_equiv F F' (.ofInjectiveEndo _ inj) (fun z =>
     ?_) fun s Q Q' z w fin hQ hQ' hw => ?_
-  · obtain ⟨a, rfl⟩ := jet_block_map_eq_top z
+  · obtain ⟨a, rfl⟩ := hSurj z
     rw [LinearEquiv.coe_ofInjectiveEndo, value, ← map, ← map']
     exact ⟨fun o => by simpa using u'.kernel _ o, u.kernel a⟩
-  · obtain ⟨a, rfl⟩ := jet_block_map_eq_top z
-    obtain ⟨b, rfl⟩ := jet_block_map_eq_top w
+  · obtain ⟨a, rfl⟩ := hSurj z
+    obtain ⟨b, rfl⟩ := hSurj w
     obtain ⟨n, n₀, hn⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.1 fin
     obtain ⟨σ, hσ⟩ := exists_complex_aut_lifting_aut e s.1
     let τ : pointwiseFixingSubgroup2 (e '' K) := ⟨σ, by rintro _ ⟨x, m, rfl⟩; rw [hσ, s.2 x m]⟩
@@ -89,7 +89,7 @@ private theorem AnalyticUniformization2.IsSymplecticFrame.integral_of_map_eq_zer
   obtain ⟨c, hc⟩ := hx
   exact ⟨c, F.riemann_form.2.1 (by simpa using hc)⟩
 
-theorem AnalyticUniformization2.IsAdapted6.isCompatibleLift_of_intertwining (h : F.IsAdapted6 Y) (h' : F'.IsAdapted6 Y') (hNoeth : N.det ≠ 0)
+theorem AnalyticUniformization2.IsAdapted6.isCompatibleLift_of_intertwining (h : F.IsAdapted6 Y) (h' : F'.IsAdapted6 Y') (hDetNe53 : N.det ≠ 0)
     (hN' : N'.det ≠ 0)
     (map : ∀ x, Y.cover.map x = F.exp (N *ᵥ periodMap Y.cover.Ω x))
     (map' : ∀ x, Y'.cover.map x = F'.exp (N' *ᵥ periodMap Y'.cover.Ω x))
@@ -138,7 +138,7 @@ theorem AnalyticUniformization2.IsAdapted6.isCompatibleLift_of_intertwining (h :
     rw [← this, mul_div_cancel_left₀ _ (Nat.cast_ne_zero.2 n₀)]
   choose c' hc' using fun i => ZMod.intCast_surjective (((F.law s).map (· n) *ᵥ fun i =>
     (c i : ZMod n)) i)
-  have law := (F.hGaloisAction s n c c').2 (funext hc').symm
+  have law := (F.smul_torsion_iff s n c c').2 (funext hc').symm
   rw [point, h.action_filtrationRingMap hs, law, ← point, ← sub_eq_zero, ← map_sub] at hv'
   have := kernel _ hv'
   rw [map_sub, map_sub, sub_eq_zero] at this
@@ -146,7 +146,7 @@ theorem AnalyticUniformization2.IsAdapted6.isCompatibleLift_of_intertwining (h :
     ← point', this]
 
 omit [NumberField K] in
-theorem GaloisThetaCover.IsCompatibleMap.exists_bounded_isogeny (u : Y.IsCompatibleMap Y' U) (hNoeth : N.det ≠ 0)
+theorem GaloisThetaCover.IsCompatibleMap.exists_bounded_isogeny (u : Y.IsCompatibleMap Y' U) (hDetNe53 : N.det ≠ 0)
     (map : ∀ x, Y.cover.map x = F.exp (N *ᵥ periodMap Y.cover.Ω x))
       (form : F.IsSymplecticFrame Y.cover.Ω N T E)
     (hIsForm2 : F'.IsSymplecticFrame Y'.cover.Ω N' T' E') (hE : IsPolarizationForm F.complex E k) (alt : E'ᵀ = -E')
@@ -159,7 +159,7 @@ theorem GaloisThetaCover.IsCompatibleMap.exists_bounded_isogeny (u : Y.IsCompati
     rw [Nat.cast_sub (Nat.lt_pow_self (by norm_num)).le]
     simp [-nsmul_eq_mul]
     ring
-  obtain ⟨Ω, M, S, hOmegaPos, hM, second⟩ := F.exists_period_matrix_of_pos_form (E := 4 ^ H • E - aᵀ * E' * a)
+  obtain ⟨Ω, M, S, hOmegaSpec, hM, second⟩ := F.exists_period_matrix_of_pos_form (E := 4 ^ H • E - aᵀ * E' * a)
     (by
       rw [transpose_sub, transpose_smul, transpose_mul, transpose_mul, hE.alternating, alt,
         transpose_transpose]
@@ -168,7 +168,7 @@ theorem GaloisThetaCover.IsCompatibleMap.exists_bounded_isogeny (u : Y.IsCompati
       rw [split, Matrix.mul_add, Matrix.mul_smul]
       exact (hE.positive.smul (Nat.cast_pos.2 (Nat.sub_pos_of_lt (Nat.lt_pow_self (by
         norm_num))))).add_posSemidef small)
-  refine u.exists_packed_graph_closure (W := S.toLinearMap ∘ₗ T.symm.toLinearMap) (T := M⁻¹ * N) hOmegaPos (fun v =>
+  refine u.exists_packed_graph_closure (W := S.toLinearMap ∘ₗ T.symm.toLinearMap) (T := M⁻¹ * N) hOmegaSpec (fun v =>
     ?_) (fun v hWitness => ?_)
     fun v w => ?_
   · obtain ⟨x, rfl⟩ := T.surjective v
@@ -222,7 +222,7 @@ theorem isomorphic_of_linked_certificates : ChartInputsImplyIsomorphism := by
 
 theorem PolarizationComparisonBound.comparison_bound_of_power_bound {β : ℕ → ℕ} {H : ℕ → ℕ → ℕ} (h : PolarizationComparisonBound β H) :
     IsogenyChartInputBound β fun n q => 4 ^ H n (q * q) := by
-  intro K _ n r r' g k m m' q R ζ c c' A B deg additional_joint_input_proof hg good v v' hTorsion21 hLink3 a b iso
+  intro K _ n r r' g k m m' q R ζ c c' A B deg hDegBound hg good v v' hTorsion21 hLink3 a b iso
   obtain ⟨e, -, -, he, -⟩ := hTorsion21.table
   obtain ⟨A₀, F, Y, a₀, s, t⟩ := v.exists_realization2 hTorsion21 he
   obtain ⟨B₀, F', Y', b₀, s', t'⟩ := v'.exists_realization2 hLink3 he
@@ -230,11 +230,11 @@ theorem PolarizationComparisonBound.comparison_bound_of_power_bound {β : ℕ �
   obtain ⟨N, hN, map⟩ := s.1
   obtain ⟨N', hN', map'⟩ := s'.1
   obtain ⟨T, E, form, hE⟩ := F.exists_polarization_of_uniformization Y.cover hN map
-  obtain ⟨T', E', hIsForm2, hEPrime⟩ := F'.exists_polarization_of_uniformization Y'.cover hN' map'
-  obtain ⟨_, ⟨x, rfl⟩, linear, conjugate, small, hNormBound8⟩ :=
+  obtain ⟨T', E', hIsForm2, hMap⟩ := F'.exists_polarization_of_uniformization Y'.cover hN' map'
+  obtain ⟨_, ⟨x, rfl⟩, linear, conjugate, small, hBound⟩ :=
     h n (q * q) K A₀ e g F (deg.trans (min_le_left _ _)) hg
-    ⟨deg.trans (min_le_right _ _), additional_joint_input_proof⟩ (fun w D lt =>
-      (a₀.isomorphic_of_equivariant_period_equiv a).inertiaFixesTorsion_of_isomorphic (good.2 w D lt)) B₀ F' χ E E' hχ hE hEPrime
+    ⟨deg.trans (min_le_right _ _), hDegBound⟩ (fun w D lt =>
+      (a₀.isomorphic_of_equivariant_period_equiv a).inertiaFixesTorsion_of_isomorphic (good.2 w D lt)) B₀ F' χ E E' hχ hE hMap
     (s.galois_action_preserves_form_up_to_mul map form hχ) (s'.galois_action_preserves_form_up_to_mul map' hIsForm2 hχ)
     (((b.of_isomorphic iso).of_isomorphic (a₀.isomorphic_of_equivariant_period_equiv a)).isomorphic_of_equivariant_period_equiv b₀)
   have mul (S : Type) [CommRing S] (y z : Matrix (symplecticIndex g) (symplecticIndex g) ℤ) :
@@ -258,9 +258,9 @@ theorem PolarizationComparisonBound.comparison_bound_of_power_bound {β : ℕ �
     (swap (conjugate γ).symm).symm) hU'
   refine ThetaCertificate2.valuationLogChartInputs_of_compatible_lifts v v' (((dvd_mul_right q q).mul_right _).trans hTorsion21.dvd) t t' u
     u'
-    (u.exists_bounded_isogeny hN map form hIsForm2 hE hEPrime.alternating hU small)
-    (u'.exists_bounded_isogeny hN' map' hIsForm2 form hEPrime hE.alternating hU' ?_)
-  convert hNormBound8.conjTranspose_mul_mul_same (x⁻¹.1.map (↑)) using 1
+    (u.exists_bounded_isogeny hN map form hIsForm2 hE hMap.alternating hU small)
+    (u'.exists_bounded_isogeny hN' map' hIsForm2 form hMap hE.alternating hU' ?_)
+  convert hBound.conjTranspose_mul_mul_same (x⁻¹.1.map (↑)) using 1
   rw [conjTranspose_eq_transpose_of_trivial, ← Matrix.mul_assoc, ← transpose_mul, ← swap linear,
     transpose_mul,
     ← transpose_map, Matrix.mul_assoc F'.complexᵀ, Matrix.mul_assoc F'.complexᵀ, ← mul, ← mul,

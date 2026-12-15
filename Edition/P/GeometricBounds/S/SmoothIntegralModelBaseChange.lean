@@ -54,17 +54,17 @@ private theorem order_leadingCoeff_scalar_map {F L : Type} [Field F] [Field L] [
   by_cases hf : f = 0
   · subst hf
     simp
-  have hNonzero : (laurentScalarMap F L f).coeff f.order ≠ 0 := by
+  have hCoeffNe : (laurentScalarMap F L f).coeff f.order ≠ 0 := by
     rw [hc]
     exact (map_ne_zero _).2 (fun h => hf (HahnSeries.coeff_order_eq_zero.1 h))
-  have hValEq : (laurentScalarMap F L f).order = f.order := by
-    refine le_antisymm (HahnSeries.order_le_of_coeff_ne_zero hNonzero) ?_
+  have hOrderEq : (laurentScalarMap F L f).order = f.order := by
+    refine le_antisymm (HahnSeries.order_le_of_coeff_ne_zero hCoeffNe) ?_
     by_contra h
-    have hm : laurentScalarMap F L f ≠ 0 := fun h0 => hNonzero (by rw [h0, HahnSeries.coeff_zero])
+    have hm : laurentScalarMap F L f ≠ 0 := fun h0 => hCoeffNe (by rw [h0, HahnSeries.coeff_zero])
     exact hm (HahnSeries.coeff_order_eq_zero.1
       (by rw [hc, HahnSeries.coeff_eq_zero_of_lt_order (lt_of_not_ge h), map_zero]))
-  refine ⟨hValEq, ?_⟩
-  rw [HahnSeries.leadingCoeff_eq, HahnSeries.leadingCoeff_eq, hValEq, hc]
+  refine ⟨hOrderEq, ?_⟩
+  rw [HahnSeries.leadingCoeff_eq, HahnSeries.leadingCoeff_eq, hOrderEq, hc]
 
 private theorem coeff_sum_nongap_basis {R : Type} [CommRing R] {g : ℕ} {C : SaturatedFiltration R g} (hC : C.IsStandard) {G : Finset ℕ}
     (hG : C.order_nonpos_and_gap_encard_eq = G) (s : Finset {l : ℕ // l ∉ G}) (c : {l : ℕ // l ∉ G} → R) {i : {l : ℕ // l ∉ G}}
@@ -81,11 +81,11 @@ private theorem coeff_sum_nongap_basis {R : Type} [CommRing R] {g : ℕ} {C : Sa
     exact absurd hi h
 
 theorem integral_model_base_change_from_cells : IntegralModelBaseChangeFromCells := by
-  intro cells sums2 ext F L _ _ _ _ _ g A A' j w v ι μ O B hg hj hA hWitness hB
-  obtain ⟨E, hEAux, hBounds, hESpec2⟩ := IntegralFiltration2.exists_integral_standard_filtration cells hg hA hB
-  obtain ⟨⟨hμ, orderSpec, hdisc⟩, hO, hBi, hSpan, hOff2⟩ := hB
-  have hvw : ∀ x : F, v (algebraMap F L x) ≤ 1 ↔ w x ≤ 1 := fun x => ((sums2.2.2.1 F L).2.2 w v hWitness x).1
-  obtain ⟨C, hStd, hCe, hCA⟩ := (cells.polynomial_action.hMinimalVectors F g A).1 hA.2.1 hA.2.2
+  intro cells hCells ext F L _ _ _ _ _ g A A' j w v ι μ O B hg hj hA hVal hB
+  obtain ⟨E, hEAux, hAdjoin, hCoeffBound⟩ := IntegralFiltration2.exists_integral_standard_filtration cells hg hA hB
+  obtain ⟨⟨hμ, hOrderSpec, hdisc⟩, hO, hBi, hSpan, hHomogeneous⟩ := hB
+  have hvw : ∀ x : F, v (algebraMap F L x) ≤ 1 ↔ w x ≤ 1 := fun x => ((hCells.2.2.1 F L).2.2 w v hVal x).1
+  obtain ⟨C, hCMem, hCe, hCA⟩ := (cells.order_zero_constant_coeff.hMinimalVectors F g A).1 hA.2.1 hA.2.2
   obtain ⟨-, hlift⟩ := (ext F L A).2 A' j hj
   have hφc : ∀ c : F, ((laurentScalarMap F L : F⸨X⸩ →+* L⸨X⸩).comp (ι : A →+* F⸨X⸩)) (algebraMap F A c) =
       algebraMap L L⸨X⸩ (algebraMap F L c) := by
@@ -96,7 +96,7 @@ theorem integral_model_base_change_from_cells : IntegralModelBaseChangeFromCells
   obtain ⟨ι', hι'⟩ := hlift L⸨X⸩ ((laurentScalarMap F L : F⸨X⸩ →+* L⸨X⸩).comp (ι : A →+* F⸨X⸩)) hφc
   have hIotaCompat : ∀ f, ι' (j f) = laurentScalarMap F L (ι f) := hι'
   replace hι' : ∀ f, ι' (j f) = (ι f).map (algebraMap F L) := hι'
-  have hBaseChange5 := LeadingTermBaseChange.extend_order_leadingCoeff_spec hStd hCe hCA cells.polynomial_action.hReduce hj orderSpec hι'
+  have hBaseChange5 := LeadingTermBaseChange.extend_order_leadingCoeff_spec hCMem hCe hCA cells.order_zero_constant_coeff.hReduce hj hOrderSpec hι'
   have hIotaPrimeInj : Function.Injective ι' := by
     rw [injective_iff_map_eq_zero]
     intro f hf
@@ -104,10 +104,10 @@ theorem integral_model_base_change_from_cells : IntegralModelBaseChangeFromCells
     rw [hf, HahnSeries.leadingCoeff_zero, Algebra.algebraMap_self, RingHom.id_apply] at h
     have h' := (mul_eq_zero.1 h.symm).resolve_left (zpow_ne_zero _ ((map_ne_zero _).2 hμ))
     exact Subtype.ext (HahnSeries.leadingCoeff_eq_zero.1 h')
-  have hIotaInj : Function.Injective ι := by
+  have hInj : Function.Injective ι := by
     rw [injective_iff_map_eq_zero]
     intro f hf
-    have h := (orderSpec f).2
+    have h := (hOrderSpec f).2
     rw [hf, HahnSeries.leadingCoeff_zero, Algebra.algebraMap_self, RingHom.id_apply] at h
     have h' := (mul_eq_zero.1 h.symm).resolve_left (zpow_ne_zero _ hμ)
     exact Subtype.ext (HahnSeries.leadingCoeff_eq_zero.1 h')
@@ -121,10 +121,10 @@ theorem integral_model_base_change_from_cells : IntegralModelBaseChangeFromCells
     change algebraMap F L ((c • y).coeff n) = _
     rw [HahnSeries.coeff_smul, HahnSeries.coeff_smul, smul_eq_mul, smul_eq_mul, map_mul]
     rfl
-  have hEStep : ∀ l, E.f l ∈ ι.range := fun l => hBounds ▸ Algebra.subset_adjoin ⟨l, rfl⟩
-  choose b hb using fun l => (AlgHom.mem_range ι).1 (hEStep l)
-  have hbBound : ∀ l, b l ∈ B := fun l => (hBi _).2 (fun n => by rw [hb l]; exact hESpec2 l n)
-  have hMappedReduction := ((cells.polynomial_action.hReduce F g E hEAux).2.2.2.2.2.1 L (algebraMap F L)).1
+  have hFRange : ∀ l, E.f l ∈ ι.range := fun l => hAdjoin ▸ Algebra.subset_adjoin ⟨l, rfl⟩
+  choose b hb using fun l => (AlgHom.mem_range ι).1 (hFRange l)
+  have hbMem : ∀ l, b l ∈ B := fun l => (hBi _).2 (fun n => by rw [hb l]; exact hCoeffBound l n)
+  have hMappedReduction := ((cells.order_zero_constant_coeff.hReduce F g E hEAux).2.2.2.2.2.1 L (algebraMap F L)).1
   have hMappedFamily2 : ∀ l, (E.map (algebraMap F L)).f l = ι' (j (b l)) := fun l => by rw [hι', hb l]; rfl
   have hrange : ∀ y : A', ι' y ∈ (E.map (algebraMap F L)).ring := by
     intro y
@@ -132,8 +132,8 @@ theorem integral_model_base_change_from_cells : IntegralModelBaseChangeFromCells
     induction hy using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨a, rfl⟩ := hx
-      have ha : ι a ∈ E.ring := hBounds ▸ AlgHom.mem_range_self ι a
-      obtain ⟨s, -, hs⟩ := exists_finite_nongap_expansion cells.polynomial_action.hReduce hEAux ha
+      have ha : ι a ∈ E.ring := hAdjoin ▸ AlgHom.mem_range_self ι a
+      obtain ⟨s, -, hs⟩ := exists_finite_nongap_expansion cells.order_zero_constant_coeff.hReduce hEAux ha
       rw [hIotaCompat, hs, map_sum]
       refine Subalgebra.sum_mem _ fun l _ => ?_
       rw [hms]
@@ -141,7 +141,7 @@ theorem integral_model_base_change_from_cells : IntegralModelBaseChangeFromCells
     | zero => rw [map_zero]; exact Subalgebra.zero_mem _
     | add x y _ _ hx hy => rw [map_add]; exact Subalgebra.add_mem _ hx hy
     | smul c x _ hx => rw [hIotaPrimeSmul]; exact smul_mem_laurent_subalgebra _ c hx
-  have hIntegralBound14 : ∀ x ∈ B, ∀ n, v ((ι' (j x)).coeff n) ≤ 1 := fun x hx n => by
+  have hCoeffLeOne : ∀ x ∈ B, ∀ n, v ((ι' (j x)).coeff n) ≤ 1 := fun x hx n => by
     rw [hι']
     exact (hvw _).2 ((hBi x).1 hx n)
   have hm1 : ∀ x y : ℝ, x ≤ 1 → 0 ≤ y → y ≤ 1 → x * y ≤ 1 := fun x y hx hy0 hy => by nlinarith
@@ -153,25 +153,25 @@ theorem integral_model_base_change_from_cells : IntegralModelBaseChangeFromCells
       add_mem' := fun {a b} ha hb => (NumberField.FinitePlace.add_le v a b).trans (max_le ha hb)
       zero_mem' := by simp
       neg_mem' := fun {a} ha => by simpa using ha }
-  have hStep3 : ∀ (c : O') (x : A'), c • x = (c : L) • x := fun c x => rfl
-  let IntertwinerEntryBound : Submodule O' A' := Submodule.span O' (j '' B)
-  have hBase4 : (1 : A') ∈ IntertwinerEntryBound := Submodule.subset_span ⟨1, B.one_mem, map_one j⟩
-  have hmul : ∀ x y : A', x ∈ IntertwinerEntryBound → y ∈ IntertwinerEntryBound → x * y ∈ IntertwinerEntryBound := by
+  have hSmulCast : ∀ (c : O') (x : A'), c • x = (c : L) • x := fun c x => rfl
+  let spanImage : Submodule O' A' := Submodule.span O' (j '' B)
+  have hOneMem : (1 : A') ∈ spanImage := Submodule.subset_span ⟨1, B.one_mem, map_one j⟩
+  have hmul : ∀ x y : A', x ∈ spanImage → y ∈ spanImage → x * y ∈ spanImage := by
     intro x y hx hy
     have h := Submodule.mul_mem_mul hx hy
     rw [Submodule.span_mul_span] at h
     refine Submodule.span_le.2 ?_ h
     rintro _ ⟨_, ⟨a, ha, rfl⟩, _, ⟨c, hc, rfl⟩, rfl⟩
     exact Submodule.subset_span ⟨a * c, B.mul_mem ha hc, map_mul j a c⟩
-  let B' : Subalgebra O' A' := IntertwinerEntryBound.toSubalgebra hBase4 hmul
-  have hiff : ∀ f : A', f ∈ IntertwinerEntryBound ↔ ∀ n, v ((ι' f).coeff n) ≤ 1 := by
+  let B' : Subalgebra O' A' := spanImage.toSubalgebra hOneMem hmul
+  have hiff : ∀ f : A', f ∈ spanImage ↔ ∀ n, v ((ι' f).coeff n) ≤ 1 := by
     intro f
     constructor
     · intro hf
       induction hf using Submodule.span_induction with
       | mem x hx =>
         obtain ⟨a, ha, rfl⟩ := hx
-        exact hIntegralBound14 a ha
+        exact hCoeffLeOne a ha
       | zero => intro n; simp
       | add x y _ _ hx hy =>
         intro n
@@ -179,18 +179,18 @@ theorem integral_model_base_change_from_cells : IntegralModelBaseChangeFromCells
         exact (NumberField.FinitePlace.add_le v _ _).trans (max_le (hx n) (hy n))
       | smul c x _ hx =>
         intro n
-        rw [hStep3, hIotaPrimeSmul, HahnSeries.coeff_smul, smul_eq_mul, map_mul]
+        rw [hSmulCast, hIotaPrimeSmul, HahnSeries.coeff_smul, smul_eq_mul, map_mul]
         exact hm1 _ _ c.2 (AbsoluteValue.nonneg _ _) (hx n)
     · intro hf
-      obtain ⟨s, -, hs⟩ := exists_finite_nongap_expansion cells.polynomial_action.hReduce hMappedReduction (hrange f)
-      have hmem : ∑ l ∈ s, (⟨(ι' f).coeff (-(l : ℤ)), hf _⟩ : O') • j (b l) ∈ IntertwinerEntryBound :=
-        Submodule.sum_mem _ fun l _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨b l, hbBound l, rfl⟩)
+      obtain ⟨s, -, hs⟩ := exists_finite_nongap_expansion cells.order_zero_constant_coeff.hReduce hMappedReduction (hrange f)
+      have hmem : ∑ l ∈ s, (⟨(ι' f).coeff (-(l : ℤ)), hf _⟩ : O') • j (b l) ∈ spanImage :=
+        Submodule.sum_mem _ fun l _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨b l, hbMem l, rfl⟩)
       convert hmem using 1
       apply hIotaPrimeInj
       refine hs.trans ?_
       rw [map_sum]
       refine Finset.sum_congr rfl fun l _ => ?_
-      rw [hStep3, hIotaPrimeSmul, ← hMappedFamily2]
+      rw [hSmulCast, hIotaPrimeSmul, ← hMappedFamily2]
   refine ⟨ι', O', B', ⟨⟨(map_ne_zero _).2 hμ, hBaseChange5, ?_⟩, fun a => Iff.rfl, hiff, ?_, ?_⟩, rfl⟩
   · intro k hk
     obtain ⟨f, hf, hfo, hfl, hfw⟩ := hdisc k hk
@@ -208,7 +208,7 @@ theorem integral_model_base_change_from_cells : IntegralModelBaseChangeFromCells
     rintro _ ⟨a, rfl⟩
     have ha : a ∈ Submodule.span F (B : Set A) := hSpan ▸ Submodule.mem_top
     induction ha using Submodule.span_induction with
-    | mem x hx => exact Submodule.subset_span (show j x ∈ IntertwinerEntryBound from Submodule.subset_span ⟨x, hx, rfl⟩)
+    | mem x hx => exact Submodule.subset_span (show j x ∈ spanImage from Submodule.subset_span ⟨x, hx, rfl⟩)
     | zero => rw [map_zero]; exact Submodule.zero_mem _
     | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
     | smul c x _ hx =>
@@ -232,7 +232,7 @@ theorem integral_model_base_change_from_cells : IntegralModelBaseChangeFromCells
       apply hIotaPrimeInj
       rw [hIotaCompat, ι'.commutes]
       exact hφc c
-    let bv : {l : ℕ // l ∉ E.order_nonpos_and_gap_encard_eq} → B := fun l => ⟨b l.1, hbBound l.1⟩
+    let bv : {l : ℕ // l ∉ E.order_nonpos_and_gap_encard_eq} → B := fun l => ⟨b l.1, hbMem l.1⟩
     have hLinearCombination : ∀ (s : Finset {l : ℕ // l ∉ E.order_nonpos_and_gap_encard_eq}) (c : {l : ℕ // l ∉ E.order_nonpos_and_gap_encard_eq} → O),
         ι ((∑ l ∈ s, c l • bv l : B) : A) = ∑ l ∈ s, (c l : F) • E.f l.1 := by
       intro s c
@@ -240,7 +240,7 @@ theorem integral_model_base_change_from_cells : IntegralModelBaseChangeFromCells
       refine Finset.sum_congr rfl fun l _ => ?_
       rw [← hb l.1, ← hIotaSmul]
       rfl
-    have hbIntegrable : LinearIndependent O bv := by
+    have hLinIndep : LinearIndependent O bv := by
       rw [linearIndependent_iff']
       intro s c hc i hi
       have h := congrArg (fun x : B => (ι (x : A)).coeff (-(i.1 : ℤ))) hc
@@ -249,14 +249,14 @@ theorem integral_model_base_change_from_cells : IntegralModelBaseChangeFromCells
       exact Subtype.ext (by simpa using h)
     have hbs : ⊤ ≤ Submodule.span O (Set.range bv) := by
       rintro x -
-      have hx : ι x.1 ∈ E.ring := hBounds ▸ AlgHom.mem_range_self ι x.1
-      obtain ⟨s, hsg, hs⟩ := exists_finite_nongap_expansion cells.polynomial_action.hReduce hEAux hx
+      have hx : ι x.1 ∈ E.ring := hAdjoin ▸ AlgHom.mem_range_self ι x.1
+      obtain ⟨s, hsg, hs⟩ := exists_finite_nongap_expansion cells.order_zero_constant_coeff.hReduce hEAux hx
       have hmem : ∑ l ∈ s.attach, (⟨(ι x.1).coeff (-(l.1 : ℤ)), (hO _).2 ((hBi x.1).1 x.2 _)⟩ : O) •
           bv ⟨l.1, hsg l.1 l.2⟩ ∈ Submodule.span O (Set.range bv) :=
         Submodule.sum_mem _ fun l _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
       convert hmem using 1
       apply Subtype.ext
-      apply hIotaInj
+      apply hInj
       rw [AddSubmonoidClass.coe_finsetSum, map_sum]
       conv_lhs => rw [hs]
       rw [← Finset.sum_attach s]
@@ -281,21 +281,21 @@ theorem integral_model_base_change_from_cells : IntegralModelBaseChangeFromCells
       refine Finset.sum_congr rfl fun l _ => ?_
       rw [hMappedFamily2, ← hIotaPrimeSmul]
       rfl
-    have hli : LinearIndependent O' (φ ∘ Basis.mk hbIntegrable hbs) := by
+    have hli : LinearIndependent O' (φ ∘ Basis.mk hLinIndep hbs) := by
       rw [Basis.coe_mk, linearIndependent_iff']
       intro s c hc i hi
       have h := congrArg (fun x : B' => (ι' (x : A')).coeff (-(i.1 : ℤ))) hc
       simp only [Function.comp_apply, hMappedLinearCombination] at h
       erw [coeff_sum_nongap_basis hMappedReduction rfl s (fun l => (c l : L)) hi] at h
       exact Subtype.ext (by simpa using h)
-    have homogeneous_eq_span_variable_pow : Submodule.span O' (Set.range (φ ∘ Basis.mk hbIntegrable hbs)) = ⊤ := by
+    have hSpanTop : Submodule.span O' (Set.range (φ ∘ Basis.mk hLinIndep hbs)) = ⊤ := by
       rw [Basis.coe_mk, eq_top_iff]
       rintro y -
-      have hy : (y : A') ∈ IntertwinerEntryBound := y.2
-      have hle : IntertwinerEntryBound ≤ (Submodule.span O' (Set.range (φ ∘ bv))).map (B'.val.toLinearMap) := by
+      have hy : (y : A') ∈ spanImage := y.2
+      have hle : spanImage ≤ (Submodule.span O' (Set.range (φ ∘ bv))).map (B'.val.toLinearMap) := by
         rw [Submodule.span_le]
         rintro _ ⟨x, hx, rfl⟩
-        have hPhiSpec : ∀ z ∈ Submodule.span O (Set.range bv), φ z ∈ Submodule.span O (Set.range (φ ∘ bv)) := by
+        have hSpanMap : ∀ z ∈ Submodule.span O (Set.range bv), φ z ∈ Submodule.span O (Set.range (φ ∘ bv)) := by
           intro z hz
           induction hz using Submodule.span_induction with
           | mem z hz =>
@@ -304,10 +304,10 @@ theorem integral_model_base_change_from_cells : IntegralModelBaseChangeFromCells
           | zero => rw [map_zero]; exact Submodule.zero_mem _
           | add z z' _ _ hz hz' => rw [map_add]; exact Submodule.add_mem _ hz hz'
           | smul c z _ hz => rw [map_smul]; exact Submodule.smul_mem _ _ hz
-        exact ⟨φ ⟨x, hx⟩, Submodule.span_subset_span O O' _ (hPhiSpec _ (hbs Submodule.mem_top)), rfl⟩
+        exact ⟨φ ⟨x, hx⟩, Submodule.span_subset_span O O' _ (hSpanMap _ (hbs Submodule.mem_top)), rfl⟩
       obtain ⟨z, hz, hzy⟩ := hle hy
       rw [show y = z from Subtype.ext hzy.symm]
       exact hz
-    exact SmoothBasisBaseChange.smooth_of_mapped_basis (Basis.mk hbIntegrable hbs) φ hli homogeneous_eq_span_variable_pow
+    exact SmoothBasisBaseChange.smooth_of_mapped_basis (Basis.mk hLinIndep hbs) φ hli hSpanTop
 
 end ArithmeticCore.MilnorWood2.StepBounds.Divisor2

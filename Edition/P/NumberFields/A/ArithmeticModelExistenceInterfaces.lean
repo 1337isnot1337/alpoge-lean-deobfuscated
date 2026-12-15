@@ -54,7 +54,7 @@ end ArithmeticModel2
 structure ModelOperatorLaws (B : ArithmeticModel2 A F) : Prop where
   rel : ∀ ℓ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι (𝓞 F)) X Y,
     (B.pl ℓ).T.rel (B.op ℓ t X) (B.op ℓ t Y) ≤ (B.pl ℓ).T.rel X Y
-  hDetUnit : ∀ ℓ {ι} [Fintype ι] [DecidableEq ι] (t t' : Matrix ι ι (𝓞 F)) (S : B.M.Sub ι) (n : B.X ℓ), t' * t = 1 →
+  hInverseSub : ∀ ℓ {ι} [Fintype ι] [DecidableEq ι] (t t' : Matrix ι ι (𝓞 F)) (S : B.M.Sub ι) (n : B.X ℓ), t' * t = 1 →
     B.IsStableUnderIntegers ℓ n → B.localHeight ℓ (S.map (toFieldMatrix t) : B.M.Sub ι) n = B.localHeight ℓ S n
   nu : ∀ ℓ (y : B.M.F), B.isFiniteBasic y → B.IsStableUnderIntegers ℓ ((B.pl ℓ).nu2 y)
 
@@ -82,15 +82,15 @@ def DegreeTheoryFromBasisChange : Prop := ∀ (A : ArithmeticModel) (d : DegreeT
   (B : ArithmeticModel2 A F), isHouseBoundedBasis e → IntegralBasisChange2 (ω := ω) B → ∃ dg : ArithmeticDegreeTheory d B, satisfiesDegreeBound dg
 
 theorem arithmetic_model_exists_of_inputs (importedPlaneHeightTheorem : BoundedPlaneBasisExistence) (power : ClosedSystemPowerExistence) (act : PowerActionLift) (bounded_images_form_sublattice : ScalarExtensionExistence)
-    (scaledPartitionFamily : EquivariantScalarExtensionExistence) (char : LogNormCharacterization) (prime : WittResidueKernelAndUniqueness) (cmFieldPropertiesProof : GeneratedExtensionAndDensity) (swapLabel : GeneratedScalarDefectFromLogNorm)
-    (haStep : ScalarDefectExtensionByDensity) (progression2 : ReductionDimensionFromScalarDefect) (rw : ScalarExtensionReductionCompatibility) (project2 : ReductionDefectBoundFromWittResidues) (powers : ScalarExtensionExistenceReduction)
+    (scaledPartitionFamily : EquivariantScalarExtensionExistence) (char : LogNormCharacterization) (prime : WittResidueKernelAndUniqueness) (cmFieldPropertiesProof : GeneratedExtensionAndDensity) (hFieldProperties : GeneratedScalarDefectFromLogNorm)
+    (hExtensionByDensity : ScalarDefectExtensionByDensity) (hReductionDimension : ReductionDimensionFromScalarDefect) (rw : ScalarExtensionReductionCompatibility) (hDefectBound3 : ReductionDefectBoundFromWittResidues) (powers : ScalarExtensionExistenceReduction)
     (hFrob6 : IntegralBasisChangeLaws) (degree : DegreeTheoryFromBasisChange) : ArithmeticModelExistence := by
   intro A d F _ _ frob
   let ω : Basis (Fin (finrank ℚ F)) ℤ (𝓞 F) := finBasisOfFinrankEq ℤ (𝓞 F) (RingOfIntegers.rank F)
   obtain ⟨E⟩ := scaledPartitionFamily bounded_images_form_sublattice A.toEquivariantModel F ω
-  have index := haStep cmFieldPropertiesProof (swapLabel char cmFieldPropertiesProof)
-  obtain ⟨B, ⟨powerData⟩⟩ := powers power act A F ω E (cmFieldPropertiesProof A F ω E) (index A F ω E) (progression2 prime index A F ω E frob)
-    (rw A F ω E) (project2 prime A F ω E)
+  have index := hExtensionByDensity cmFieldPropertiesProof (hFieldProperties char cmFieldPropertiesProof)
+  obtain ⟨B, ⟨powerData⟩⟩ := powers power act A F ω E (cmFieldPropertiesProof A F ω E) (index A F ω E) (hReductionDimension prime index A F ω E frob)
+    (rw A F ω E) (hDefectBound3 prime A F ω E)
   obtain ⟨e, he⟩ := importedPlaneHeightTheorem F
   obtain ⟨dg, hDegree⟩ := degree A d F ω e B he powerData
   exact ⟨B, dg, hFrob6 A F ω B powerData, hDegree⟩

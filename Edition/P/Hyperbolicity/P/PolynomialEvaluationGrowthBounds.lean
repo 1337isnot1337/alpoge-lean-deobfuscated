@@ -66,9 +66,9 @@ theorem exists_polynomial_growth_bound_eval_two {n : ℕ} (M : Polynomial (MvPol
   rw [Polynomial.eval₂_eq_sum_range, Finset.sum_mul, Finset.sum_mul]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i hi => ?_)
   have hmi : m i ≤ N := (Finset.single_le_sum (fun j _ => Nat.zero_le (m j)) hi).trans (Nat.le_add_right _ _)
-  have upperScaleNN : i ≤ N := (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)).trans (Nat.le_add_left _ _)
+  have hiLeN : i ≤ N := (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)).trans (Nat.le_add_left _ _)
   have hs : ‖s‖ ^ i ≤ (1 + ‖s‖) ^ N :=
-    (pow_le_pow_left₀ (norm_nonneg _) (le_add_of_nonneg_left zero_le_one) i).trans (pow_le_pow_right₀ hy upperScaleNN)
+    (pow_le_pow_left₀ (norm_nonneg _) (le_add_of_nonneg_left zero_le_one) i).trans (pow_le_pow_right₀ hy hiLeN)
   rw [norm_mul, norm_pow]
   calc ‖MvPolynomial.eval ξ (M.coeff i)‖ * ‖s‖ ^ i ≤ (c i * (1 + ‖ξ‖) ^ m i) * (1 + ‖s‖) ^ N :=
         mul_le_mul (hm i ξ) hs (by positivity) (mul_nonneg (hc i) (by positivity))

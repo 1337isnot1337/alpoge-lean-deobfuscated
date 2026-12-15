@@ -22,12 +22,12 @@ theorem zmod_val_cast_eq_sub_floor (q : ℕ) [NeZero q] (x : ℤ) :
   push_cast
   ring
 
-theorem torsion_shift_explicit (Λ : PeriodPair) (p : ℕ) [NeZero p] (originData ν₁ α β : ℤ) (k : ℕ) :
-    halfPeriodAddTorsionLift Λ ![(α : ZMod 2), β] ((-(k : ZMod p)) • ![(originData : ZMod p), ν₁]) =
-      (α * Λ.ω₁ + β * Λ.ω₂) / 2 - k * ((originData * Λ.ω₁ + ν₁ * Λ.ω₂) / p) +
-        (((-(α / 2) - (-(k * originData)) / p : ℤ) : ℂ) * Λ.ω₁ +
+theorem torsion_shift_explicit (Λ : PeriodPair) (p : ℕ) [NeZero p] (coefA3 ν₁ α β : ℤ) (k : ℕ) :
+    halfPeriodAddTorsionLift Λ ![(α : ZMod 2), β] ((-(k : ZMod p)) • ![(coefA3 : ZMod p), ν₁]) =
+      (α * Λ.ω₁ + β * Λ.ω₂) / 2 - k * ((coefA3 * Λ.ω₁ + ν₁ * Λ.ω₂) / p) +
+        (((-(α / 2) - (-(k * coefA3)) / p : ℤ) : ℂ) * Λ.ω₁ +
           ((-(β / 2) - (-(k * ν₁)) / p : ℤ) : ℂ) * Λ.ω₂) := by
-  have e0 : -(k : ZMod p) * (originData : ZMod p) = ((-(k * originData) : ℤ) : ZMod p) := by push_cast; ring
+  have e0 : -(k : ZMod p) * (coefA3 : ZMod p) = ((-(k * coefA3) : ℤ) : ZMod p) := by push_cast; ring
   have e1 : -(k : ZMod p) * (ν₁ : ZMod p) = ((-(k * ν₁) : ℤ) : ZMod p) := by push_cast; ring
   have hp : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne p)
   simp only [halfPeriodAddTorsionLift, torsionLift, Pi.smul_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -40,7 +40,7 @@ theorem torsion_shift_explicit (Λ : PeriodPair) (p : ℕ) [NeZero p] (originDat
 end HalfTorsionSumReindex
 
 theorem half_torsion_sum_reindex_holds : HalfTorsionSumReindex := by
-  intro Λ p _ originData ν₁ α β f hf
+  intro Λ p _ coefA3 ν₁ α β f hf
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
   refine Finset.sum_nbij' (fun k => -(k : ZMod p)) (fun t => (-t).val) ?_ ?_ ?_ ?_ ?_
   · intro k _

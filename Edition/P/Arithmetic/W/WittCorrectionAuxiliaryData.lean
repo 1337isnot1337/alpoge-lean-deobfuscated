@@ -104,10 +104,10 @@ theorem auxiliary_data_from_witt_correction : auxiliaryDataFromWittCorrection :=
   have hN := hD.N2
   have hw : D.LaurentPoly a (a * N) G := by
     intro i hi
-    have upperScaleNN : i ≤ N := hIndexWeightEq ▸ le_natDegree_of_ne_zero hi
+    have hiLeN : i ≤ N := hIndexWeightEq ▸ le_natDegree_of_ne_zero hi
     have h : (G.coeff i).natDegree + a * i ≤ a * N :=
       calc (G.coeff i).natDegree + a * i ≤ a * (N - i) + a * i := Nat.add_le_add_right (hD.shape.wt i) _
-        _ = a * N := by rw [← mul_add, Nat.sub_add_cancel upperScaleNN]
+        _ = a * N := by rw [← mul_add, Nat.sub_add_cancel hiLeN]
     exact_mod_cast h
   have h1 : dehomogenizeAtOne (MvPolynomial.pderiv 1 (weightedHomogenize a N G)) = derivative G := by
     rw [← auxiliaryDataFromWittCorrection.derivative_dehomogenizeAtOne, auxiliaryDataFromWittCorrection.dehomogenize_weightedHomogenize]
@@ -115,7 +115,7 @@ theorem auxiliary_data_from_witt_correction : auxiliaryDataFromWittCorrection :=
     rw [← auxiliaryDataFromWittCorrection.coeffDeriv_dehomogenizeAtOne, auxiliaryDataFromWittCorrection.dehomogenize_weightedHomogenize]
   have h2 := auxiliaryDataFromWittCorrection.dehomogenize_weightedHomogenize a N G
   have hX1 : dehomogenizeAtOne (MvPolynomial.X 1 : MvPolynomial (Fin 3) K) = X := by simp [dehomogenizeAtOne]
-  have hXZero : dehomogenizeAtOne (MvPolynomial.X 0 : MvPolynomial (Fin 3) K) = C X := by simp [dehomogenizeAtOne]
+  have hMapX0 : dehomogenizeAtOne (MvPolynomial.X 0 : MvPolynomial (Fin 3) K) = C X := by simp [dehomogenizeAtOne]
   refine ⟨D.normCofactor G hm, ?_⟩
   refine ⟨hD.a1, hN, hm, hIndexWeightEq, hw, hirr, rfl, hD.ne, auxiliaryDataFromWittCorrection.natDegree_norm_derivative_le hm hIndexWeightEq (by omega) hw,
     D.weightedDegBound_derivNormCofactor D.weighted_degree_arithmetic_bounds D.charpoly_coeff_degree_bound_holds hm hIndexWeightEq (by omega) hw,
@@ -126,8 +126,8 @@ theorem auxiliary_data_from_witt_correction : auxiliaryDataFromWittCorrection :=
     simp only [dehomogenizeAtOne] at h1 h2 hX1 ⊢
     simp only [map_sub, map_mul, map_pow, h1, h2, hX1]
   · rw [auxiliaryDataFromWittCorrection.coeffDeriv_dehomogenizeAtOne, hC.hPderivC 0]
-    simp only [dehomogenizeAtOne] at h0 h2 hXZero ⊢
-    simp only [map_sub, map_mul, map_pow, h0, h2, hXZero, D.htPos2]
+    simp only [dehomogenizeAtOne] at h0 h2 hMapX0 ⊢
+    simp only [map_sub, map_mul, map_pow, h0, h2, hMapX0, D.htPos2]
   · refine ⟨(l : K[X][X]), -1, fun h hΔ hn => hD.R h hΔ ?_⟩
     rwa [neg_one_mul, ← sub_eq_add_neg] at hn
 

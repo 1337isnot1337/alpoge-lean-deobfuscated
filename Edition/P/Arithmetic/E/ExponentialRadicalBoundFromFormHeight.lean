@@ -32,7 +32,7 @@ end ExponentialRadicalBoundFromFormHeight
 
 open ExponentialRadicalBoundFromFormHeight in
 theorem exp_radical_bound_of_form_height : ExponentialRadicalBoundFromFormHeight := by
-  intro T hT f hsep hd H n hH a b hab hNonzero
+  intro T hT f hsep hd H n hH a b hab hEval
   set d := f.natDegree
   have hfNe : f ≠ 0 := by
     rintro rfl
@@ -43,7 +43,7 @@ theorem exp_radical_bound_of_form_height : ExponentialRadicalBoundFromFormHeight
   have hA : (0 : ℝ) ≤ (T (d + 1) n : ℝ) := Nat.cast_nonneg _
   have hF := hT (d + 1) n (by omega)
   have key := ArithmeticCore.PolynomialValues2.exp_radical_bound_of_form_bound (n := d) hd hδ hA hF rfl hsep
-    (B := Real.log H) (fun i => log_max_one_abs_le_log_height hOneLeH (hH i)) hab hNonzero
+    (B := Real.log H) (fun i => log_max_one_abs_le_log_height hOneLeH (hH i)) hab hEval
   set x : ℝ := ((d : ℝ) - 1 - 1 / ((n : ℝ) + 1)) * (T (d + 1) n : ℝ) * (1 + Real.log H)
   have h2 : Real.exp x * Real.exp (-x) = 1 := by
     rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]

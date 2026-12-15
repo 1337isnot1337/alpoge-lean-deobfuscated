@@ -28,9 +28,9 @@ private theorem valuation_eq_of_modEq_pow {p : ℕ} [Fact p.Prime] {a b : ℤ} {
   have hb : (p : ℤ) ^ k ∣ b := by
     rw [show b = a + (b - a) by ring]
     exact (padicValInt_dvd a).add ((pow_dvd_pow _ k.le_succ).trans hdiff)
-  have hb' : ¬ (p : ℤ) ^ (k + 1) ∣ b := fun hKindsBound => ha' <| by
+  have hb' : ¬ (p : ℤ) ^ (k + 1) ∣ b := fun hDvd => ha' <| by
     rw [show a = b - (b - a) by ring]
-    exact hKindsBound.sub hdiff
+    exact hDvd.sub hdiff
   have hBNeZero : b ≠ 0 := by
     rintro rfl
     exact hb' (dvd_zero _)
@@ -62,7 +62,7 @@ private theorem c4_divisibility_of_scaled_factor {p : ℕ} [Fact p.Prime] (hp : 
   · exact Or.inl ((Dvd.intro 6 (by push_cast; ring)).trans h)
   · exact Or.inr ⟨by norm_num, (Dvd.intro 144 (by push_cast; ring)).trans h⟩
 
-private theorem ogg_values_subset_of_congruence (hAux8 : ShortModelCongruenceTransfer) (hTop2 : TateFormCongruenceStability)
+private theorem ogg_values_subset_of_congruence (hShortTransfer : ShortModelCongruenceTransfer) (hTateStable : TateFormCongruenceStability)
     (hSB : StarInvariantBounds) {p : ℕ} [Fact p.Prime] (hp : p = 2 ∨ p = 3) {A B A' B' : ℤ}
     (hD : discriminantForm A B ≠ 0) (hD' : discriminantForm A' B' ≠ 0)
     (hk : discriminantFactorValuation p A' B' = discriminantFactorValuation p A B)
@@ -71,10 +71,10 @@ private theorem ogg_values_subset_of_congruence (hAux8 : ShortModelCongruenceTra
     importedOggValues ((shortWeierstrassCurve A B).baseChange ℚ_[p]) ⊆
       importedOggValues ((shortWeierstrassCurve A' B').baseChange ℚ_[p]) := by
   rintro f ⟨W, κ, hW, hκ, hf⟩
-  obtain ⟨hΔ, hc₄, hModel11⟩ := hAux8 p A B W hD hW
-  have hSixteenLe : padicValInt p (16 * discriminantForm A B) ≤ discriminantFactorValuation p A B + 4 :=
+  obtain ⟨hΔ, hc₄, hVal⟩ := hShortTransfer p A B W hD hW
+  have hValLe : padicValInt p (16 * discriminantForm A B) ≤ discriminantFactorValuation p A B + 4 :=
     valuation_sixteen_mul_le_add_four hp hD
-  obtain ⟨T, hTPowSevenBound, hTPow2, hT2⟩ : ∃ T, 7 ≤ T ∧ (∀ n, κ = .importedTypeIStar n → n + 5 ≤ T) ∧
+  obtain ⟨T, hSevenLe, hTPow, hT⟩ : ∃ T, 7 ≤ T ∧ (∀ n, κ = .importedTypeIStar n → n + 5 ≤ T) ∧
       (T = 7 ∨ T ≤ discriminantFactorValuation p A B + 3) := by
     cases κ with
     | importedTypeIStar n =>
@@ -83,27 +83,27 @@ private theorem ogg_values_subset_of_congruence (hAux8 : ShortModelCongruenceTra
       obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
       obtain ⟨hdvd, h7, h3⟩ := hSB p W (m + 1) (by omega) hκ.1
       have hle : m + 1 + 6 ≤ W.Δ.valuation := le_valuation_of_pow_dvd2 hΔ hdvd
-      have hWitness : W.Δ.valuation ≤ padicValInt p (16 * discriminantForm A B) := by
+      have hValLeDisc : W.Δ.valuation ≤ padicValInt p (16 * discriminantForm A B) := by
         by_contra hlt
         rcases c4_divisibility_of_scaled_factor hp (hc₄ (by omega)) with h | ⟨h2, h⟩
         exacts [h7 h, h3 h2 h]
       exact ⟨m + 1 + 5, by omega, fun j hj => (by cases hj; omega), Or.inr (by omega)⟩
     | _ => exact ⟨7, le_rfl, fun _ h => (by cases h), Or.inl rfl⟩
   obtain ⟨W', hW', h₁, h₂, h₃, h₄, h₆, hReduced11⟩ :=
-    hModel11 A' B' _ T hA hB (by omega) (by omega)
+    hVal A' B' _ T hA hB (by omega) (by omega)
   have hd : (discriminantForm A B : ℤ_[p]) ≠ 0 := Int.cast_ne_zero.2 hD
   have hd' : (discriminantForm A' B' : ℤ_[p]) ≠ 0 := Int.cast_ne_zero.2 hD'
-  have hDeltaAux : W'.Δ ≠ 0 := fun h0 => mul_ne_zero hΔ hd' (by rw [← hReduced11, h0, zero_mul])
-  have hVal2 : W'.Δ.valuation = W.Δ.valuation := by
+  have hDeltaNeZero : W'.Δ ≠ 0 := fun h0 => mul_ne_zero hΔ hd' (by rw [← hReduced11, h0, zero_mul])
+  have hValEq : W'.Δ.valuation = W.Δ.valuation := by
     have h := congrArg PadicInt.valuation hReduced11
-    rw [PadicInt.valuation_mul hDeltaAux hd, PadicInt.valuation_mul hΔ hd', padicInt_valuation_intCast,
+    rw [PadicInt.valuation_mul hDeltaNeZero hd, PadicInt.valuation_mul hΔ hd', padicInt_valuation_intCast,
       padicInt_valuation_intCast] at h
     have hk' : padicValInt p (discriminantForm A' B') = padicValInt p (discriminantForm A B) := hk
     omega
-  exact ⟨W', κ, hW', hTop2 p W W' κ T hTPowSevenBound hTPow2 h₁ h₂ h₃ h₄ h₆ hDeltaAux hVal2 hΔ hκ, hVal2 ▸ hf⟩
+  exact ⟨W', κ, hW', hTateStable p W W' κ T hSevenLe hTPow h₁ h₂ h₃ h₄ h₆ hDeltaNeZero hValEq hΔ hκ, hValEq ▸ hf⟩
 
 theorem small_prime_conductor_stability : SmallPrimeStabilityFromModelTransfer := by
-  intro hAux8 hTop2 hSB p hp A B A' B' hD hA hB
+  intro hShortTransfer hTateStable hSB p hp A B A' B' hD hA hB
   have hprime : p.Prime := by
     rcases hp with rfl | rfl <;> norm_num
   have : Fact p.Prime := ⟨hprime⟩
@@ -111,8 +111,8 @@ theorem small_prime_conductor_stability : SmallPrimeStabilityFromModelTransfer :
     (show discriminantFactorValuation p A B < _ by omega)
   simp only [shortLocalConductorExponent, hprime, ↓reduceDIte, importedConductorExponent]
   congr 1
-  refine (ogg_values_subset_of_congruence hAux8 hTop2 hSB hp hD hD' hk hA hB).antisymm
-    (ogg_values_subset_of_congruence hAux8 hTop2 hSB hp hD' hD hk.symm ?_ ?_)
+  refine (ogg_values_subset_of_congruence hShortTransfer hTateStable hSB hp hD hD' hk hA hB).antisymm
+    (ogg_values_subset_of_congruence hShortTransfer hTateStable hSB hp hD' hD hk.symm ?_ ?_)
   · rw [show discriminantFactorValuation p A' B' = discriminantFactorValuation p A B from hk]
     exact hA.symm
   · rw [show discriminantFactorValuation p A' B' = discriminantFactorValuation p A B from hk]

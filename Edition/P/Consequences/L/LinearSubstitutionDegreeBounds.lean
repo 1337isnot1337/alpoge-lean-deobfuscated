@@ -48,25 +48,25 @@ private lemma total_degree_eval_bivariate_le {F E σ : Type} [Field F] [Field E]
   omega
 
 theorem growth_bound_of_linear_substitution : AlgebraicSeriesTransferAssembly := by
-  intro G hG hS F K _ _ _ _ P₀ t y O E _ _ _ ψ g m H f ht hf hy hP hdeg hrep hPsiDiff hψ hWAux2
-  obtain ⟨W, hWNeZero, hDense, hWAux2⟩ := hWAux2
-  have hGSq : ∀ b, b + 2 ≤ G b := fun b =>
+  intro G hG hS F K _ _ _ _ P₀ t y O E _ _ _ ψ g m H f ht hf hy hP hRank hrep hRepAux hψ hWProp7
+  obtain ⟨W, hWPos, hWProp, hWProp7⟩ := hWProp7
+  have hAddTwoLe : ∀ b, b + 2 ≤ G b := fun b =>
     (Nat.le_self_pow (by omega) (b + 2)).trans (hG.2 b)
-  have hGOne : ∀ b, b ≤ G b := fun b => by have := hGSq b; omega
-  have hGrowth21 : ∀ b, 2 * b ≤ G b := fun b => by
+  have hLeG : ∀ b, b ≤ G b := fun b => by have := hAddTwoLe b; omega
+  have hTwoLeG : ∀ b, 2 * b ≤ G b := fun b => by
     have h1 : (b + 2) ^ 2 ≤ (b + 2) ^ (b + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     have h2 := hG.2 b
     nlinarith
-  have hg : 1 ≤ g := hP.natDegree_pos.trans_le hdeg.1
+  have hg : 1 ≤ g := hP.natDegree_pos.trans_le hRank.1
   let φ : F →+* O.1 := (algebraMap F K).codRestrict O.1 O.2.1
-  let hOAux3 : O.1 := ⟨t, ht⟩
-  let isType_option : O.1 := ⟨y, hy⟩
-  let succRename : O.1 := ⟨f, hf⟩
-  let Φ : F[X] →+* O.1 := Polynomial.eval₂RingHom φ hOAux3
+  let tElem : O.1 := ⟨t, ht⟩
+  let yElem : O.1 := ⟨y, hy⟩
+  let fElem : O.1 := ⟨f, hf⟩
+  let Φ : F[X] →+* O.1 := Polynomial.eval₂RingHom φ tElem
   have hsub : (SubringClass.subtype O.1).comp Φ = (aeval t : F[X] →ₐ[F] K).toRingHom := by
     refine Polynomial.ringHom_ext (fun c => ?_) ?_
     · simp [Φ, φ]
-    · simp [Φ, hOAux3]
+    · simp [Φ, tElem]
   have hΦ : Function.Injective Φ := by
     rw [injective_iff_map_eq_zero]
     intro p hp
@@ -77,7 +77,7 @@ theorem growth_bound_of_linear_substitution : AlgebraicSeriesTransferAssembly :=
     by_contra hp0
     exact hP.transcendental ⟨p, hp0, h0⟩
   have hCompInj : Function.Injective (ψ.comp Φ) := hψ.comp hΦ
-  have hcomp : ∀ (n : ℕ) (a : Fin n → PowerSeries E) (i : Fin n), a i = ψ hOAux3 →
+  have hcomp : ∀ (n : ℕ) (a : Fin n → PowerSeries E) (i : Fin n), a i = ψ tElem →
       (MvPolynomial.aeval a : MvPolynomial (Fin n) E →ₐ[E] PowerSeries E).toRingHom.comp
         (Polynomial.eval₂RingHom (MvPolynomial.C.comp (algebraMap F E)) (MvPolynomial.X i)) =
         ψ.comp Φ := by
@@ -85,10 +85,10 @@ theorem growth_bound_of_linear_substitution : AlgebraicSeriesTransferAssembly :=
     refine Polynomial.ringHom_ext (fun c => ?_) ?_
     · simp only [RingHom.comp_apply, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_C,
         AlgHom.toRingHom_eq_coe, RingHom.coe_coe, MvPolynomial.aeval_C, Φ]
-      rw [show ψ (φ c) = _ from hPsiDiff c (O.2.1 c)]
+      rw [show ψ (φ c) = _ from hRepAux c (O.2.1 c)]
       rfl
     · simp [Φ, hi]
-  have hRoot5 : ∀ (P : F[X][X]) (x : O.1),
+  have hEvalZero : ∀ (P : F[X][X]) (x : O.1),
       P.eval₂ (aeval t : F[X] →ₐ[F] K).toRingHom (x : K) = 0 →
         P.eval₂ (ψ.comp Φ) (ψ x) = 0 := by
     intro P x hx
@@ -98,25 +98,25 @@ theorem growth_bound_of_linear_substitution : AlgebraicSeriesTransferAssembly :=
       rw [hsub] at this
       exact this.trans hx
     rw [← Polynomial.hom_eval₂, hx', map_zero]
-  obtain ⟨-, -, hSBound⟩ := hS E (g + m)
+  obtain ⟨-, -, hSAux⟩ := hS E (g + m)
   have hy' := by
-    let a : Fin 1 → PowerSeries E := fun _ => ψ hOAux3
+    let a : Fin 1 → PowerSeries E := fun _ => ψ tElem
     let Φ₁ : F[X] →+* MvPolynomial (Fin 1) E :=
       Polynomial.eval₂RingHom (MvPolynomial.C.comp (algebraMap F E)) (MvPolynomial.X 0)
     have hc := hcomp 1 a 0 rfl
-    refine hSBound 1 a (P₀.map Φ₁) (ψ isType_option) (by omega)
-      (fun _ => ⟨W, hWNeZero, degreeLe_of_le hDense (by omega), hWAux2⟩)
-      ((natDegree_map_le).trans (hdeg.1.trans (by omega))) (fun j => ?_) ?_ ?_
+    refine hSAux 1 a (P₀.map Φ₁) (ψ yElem) (by omega)
+      (fun _ => ⟨W, hWPos, degreeLe_of_le hWProp (by omega), hWProp7⟩)
+      ((natDegree_map_le).trans (hRank.1.trans (by omega))) (fun j => ?_) ?_ ?_
     · rw [Polynomial.coeff_map]
       exact (total_degree_eval_linear_le _ _ (by rw [MvPolynomial.totalDegree_X])).trans
-        ((hdeg.2 j).trans (by omega))
+        ((hRank.2 j).trans (by omega))
     · rw [Polynomial.map_map, hc, Ne, Polynomial.map_eq_zero_iff hCompInj]
       exact Polynomial.ne_zero_of_natDegree_gt hP.natDegree_pos
     · rw [Polynomial.eval₂_map, hc]
-      exact hRoot5 P₀ isType_option hP.root
-  obtain ⟨A, B, hB0, hAConditions, hBAux, -, -, hAB⟩ := hrep
+      exact hEvalZero P₀ yElem hP.root
+  obtain ⟨A, B, hB0, hAProp, hBProp, -, -, hAB⟩ := hrep
   obtain ⟨-, -, hTCube⟩ := hS E (G (g + m))
-  let a : Fin 2 → PowerSeries E := ![ψ hOAux3, ψ isType_option]
+  let a : Fin 2 → PowerSeries E := ![ψ tElem, ψ yElem]
   let Φ₂ : F[X] →+* MvPolynomial (Fin 2) E :=
     Polynomial.eval₂RingHom (MvPolynomial.C.comp (algebraMap F E)) (MvPolynomial.X 0)
   let hom := (MvPolynomial.aeval a : MvPolynomial (Fin 2) E →ₐ[E] PowerSeries E).toRingHom
@@ -125,28 +125,28 @@ theorem growth_bound_of_linear_substitution : AlgebraicSeriesTransferAssembly :=
     Polynomial.C (Φ₂ B) * Polynomial.X + Polynomial.C (-(A.eval₂ Φ₂ (MvPolynomial.X 1)))
   have hX : ∀ i : Fin 2, (MvPolynomial.X i : MvPolynomial (Fin 2) E).totalDegree ≤ 1 := fun i => by
     rw [MvPolynomial.totalDegree_X]
-  have hf' := hTCube 2 a W₂ (ψ succRename) (by have := hGSq (g + m); omega) ?_ ?_ ?_ ?_ ?_
-  · obtain ⟨V, hV0, hAuxEq6, hStructure⟩ := hf'
-    refine ⟨V, hV0, degreeLe_of_le hAuxEq6 ?_, hStructure⟩
+  have hf' := hTCube 2 a W₂ (ψ fElem) (by have := hAddTwoLe (g + m); omega) ?_ ?_ ?_ ?_ ?_
+  · obtain ⟨V, hV0, hDegLe, hStructure⟩ := hf'
+    refine ⟨V, hV0, degreeLe_of_le hDegLe ?_, hStructure⟩
     change G (G (g + m)) ≤ G (G (G (g + m)))
-    exact hGOne _
+    exact hLeG _
   · intro i
     fin_cases i
-    · exact ⟨W, hWNeZero, degreeLe_of_le hDense (by have := hGOne (g + m); omega), hWAux2⟩
+    · exact ⟨W, hWPos, degreeLe_of_le hWProp (by have := hLeG (g + m); omega), hWProp7⟩
     · exact hy'
   · refine (natDegree_linear_le).trans ?_
-    have := hGSq (g + m)
+    have := hAddTwoLe (g + m)
     omega
   · intro j
     rcases j with _ | _ | j
     · have h0 : W₂.coeff 0 = -(A.eval₂ Φ₂ (MvPolynomial.X 1)) := by simp [W₂]
       rw [h0, MvPolynomial.totalDegree_neg]
-      exact (total_degree_eval_bivariate_le A g hAConditions _ _ (hX 0) (hX 1)).trans
-        ((hGrowth21 (g + m)).trans' (by omega))
+      exact (total_degree_eval_bivariate_le A g hAProp _ _ (hX 0) (hX 1)).trans
+        ((hTwoLeG (g + m)).trans' (by omega))
     · have h0 : W₂.coeff (0 + 1) = Φ₂ B := by simp [W₂]
       rw [h0]
-      exact (total_degree_eval_linear_le B _ (hX 0)).trans         (hBAux.trans
-        ((hGOne (g + m)).trans' (by omega)))
+      exact (total_degree_eval_linear_le B _ (hX 0)).trans         (hBProp.trans
+        ((hLeG (g + m)).trans' (by omega)))
     · simp only [W₂, Polynomial.coeff_add, Polynomial.coeff_C_mul_X, Polynomial.coeff_C]
       simp
   · intro h0
@@ -155,20 +155,20 @@ theorem growth_bound_of_linear_substitution : AlgebraicSeriesTransferAssembly :=
     simp only [Polynomial.coeff_map, Polynomial.coeff_zero, h3] at h1
     have h2 : (ψ.comp Φ) B = 0 := by rw [← hc]; exact h1
     exact hB0 (hCompInj (h2.trans (map_zero _).symm))
-  · have hA' : A.eval₂ (ψ.comp Φ) (ψ isType_option) = ψ (A.eval₂ Φ isType_option) := (Polynomial.hom_eval₂ _ _ _ _).symm
-    have hAB' : Φ B * succRename - A.eval₂ Φ isType_option = 0 := by
+  · have hA' : A.eval₂ (ψ.comp Φ) (ψ yElem) = ψ (A.eval₂ Φ yElem) := (Polynomial.hom_eval₂ _ _ _ _).symm
+    have hAB' : Φ B * fElem - A.eval₂ Φ yElem = 0 := by
       apply Subtype.ext
-      have h1 := Polynomial.hom_eval₂ A Φ (SubringClass.subtype O.1) isType_option
+      have h1 := Polynomial.hom_eval₂ A Φ (SubringClass.subtype O.1) yElem
       have h2 := congrArg (fun p => p B) hsub
       rw [hsub] at h1
       simp only [RingHom.comp_apply] at h2
       simp only [SubringClass.coe_subtype] at h1 h2
-      rw [show ((Φ B * succRename - A.eval₂ Φ isType_option : O.1) : K) =
-          ((Φ B : O.1) : K) * f - ((A.eval₂ Φ isType_option : O.1) : K) from rfl, h1, h2, ZeroMemClass.coe_zero, sub_eq_zero]
+      rw [show ((Φ B * fElem - A.eval₂ Φ yElem : O.1) : K) =
+          ((Φ B : O.1) : K) * f - ((A.eval₂ Φ yElem : O.1) : K) from rfl, h1, h2, ZeroMemClass.coe_zero, sub_eq_zero]
       exact hAB
-    have key : hom (Φ₂ B) * ψ succRename - hom (A.eval₂ Φ₂ (MvPolynomial.X 1)) = 0 := by
+    have key : hom (Φ₂ B) * ψ fElem - hom (A.eval₂ Φ₂ (MvPolynomial.X 1)) = 0 := by
       rw [Polynomial.hom_eval₂, hc]
-      have : hom (MvPolynomial.X 1) = ψ isType_option := by simp [hom, a]
+      have : hom (MvPolynomial.X 1) = ψ yElem := by simp [hom, a]
       rw [this, hA', ← RingHom.comp_apply hom Φ₂, hc, RingHom.comp_apply, ← map_mul, ← map_sub,
         hAB', map_zero]
     simp only [W₂, Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_C,

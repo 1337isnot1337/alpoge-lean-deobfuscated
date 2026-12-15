@@ -34,38 +34,38 @@ theorem exact_log_form_combination_vanishes : ExactFormCombinationVanishes := by
   by_cases halg : IsAlgebraic E s
   · exact FieldDerivations.derivation_eq_zero_of_isAlgebraic (C := K) v halg
   exfalso
-  obtain ⟨E', w, π, D, c, hπ, hEPrime, hws, hres, hD, hc, hDAux2⟩ :=
+  obtain ⟨E', w, π, D, c, hπ, hValLeOne2, hws, hres, hD, hc, hDAux⟩ :=
     ExactFormCombinationVanishes.exists_pole_valuation_and_derivation hξ halg
   have : CharZero E' := charZero_of_injective_algebraMap (algebraMap E E').injective
-  obtain ⟨δ, hDelta19, hDeltaSpec6, hDeltaS⟩ := ExactFormCombinationVanishes.exists_pole_preserving_derivation w hπ hEPrime hres hD hc hDAux2
-  have hESpec2 : ∀ e : E, w (algebraMap E K e) ≤ 1 := fun e => hEPrime (algebraMap E E' e)
+  obtain ⟨δ, hDerivBound, hDeltaSpec6, hDerivSpec⟩ := ExactFormCombinationVanishes.exists_pole_preserving_derivation w hπ hValLeOne2 hres hD hc hDAux
+  have hValLeOne3 : ∀ e : E, w (algebraMap E K e) ≤ 1 := fun e => hValLeOne2 (algebraMap E E' e)
   have hk : ∀ a : k, w (algebraMap k K a) ≤ 1 := fun a => by
     rw [IsScalarTower.algebraMap_apply k E K]
-    exact hESpec2 _
+    exact hValLeOne3 _
   obtain ⟨b, hb⟩ := Finite.exists_max fun l => w (ξ l)
-  have hNonneg6 : ξ b ≠ 0 := fun h => by
+  have hXiNeZero : ξ b ≠ 0 := fun h => by
     have := hb o
     rw [ho.2.1, h, map_one, map_zero] at this
     exact one_ne_zero (le_antisymm this zero_le')
   have hint : Interior2 ω.Λ ξ := ⟨o, ho.1, by rw [ho.2.1]; exact one_ne_zero⟩
   have hx : ∀ l, w (ξ l / ξ b) ≤ 1 := fun l => by
     rw [map_div₀]
-    exact (div_le_one₀ (by simpa [pos_iff_ne_zero] using hNonneg6)).mpr (hb l)
-  let deriv5 : Derivation k K K := (δ.restrictScalars E).restrictScalars k
-  have hVal2 : ∀ a, w (ω.value2 a o ξ deriv5) ≤ 1 := fun a => by
-    rw [importedLogForms.value_eq_sum_chart_derivatives hρ ho hNonneg6 a deriv5]
+    exact (div_le_one₀ (by simpa [pos_iff_ne_zero] using hXiNeZero)).mpr (hb l)
+  let restrictDeriv : Derivation k K K := (δ.restrictScalars E).restrictScalars k
+  have hValLeOne : ∀ a, w (ω.value2 a o ξ restrictDeriv) ≤ 1 := fun a => by
+    rw [importedLogForms.value_eq_sum_chart_derivatives hρ ho hXiNeZero a restrictDeriv]
     refine w.map_sum_le fun l _ => ?_
     rw [map_mul]
     refine mul_le_one' (ExactFormCombinationVanishes.valuation_aeval_le_one2 w hk _ hx _) ?_
     split_ifs with hl
-    · exact hDeltaSpec6 _ (hx l) (div_ne_zero (ω.unit K ξ ho.2.2 hint b hNonneg6 l hl) hNonneg6)
-    · exact hDelta19 _ (hx l)
+    · exact hDeltaSpec6 _ (hx l) (div_ne_zero (ω.unit K ξ ho.2.2 hint b hXiNeZero l hl) hXiNeZero)
+    · exact hDerivBound _ (hx l)
   have hle : w (δ s) ≤ 1 := by
     change w ((δ.restrictScalars E) s) ≤ 1
     rw [hs (δ.restrictScalars E)]
     refine w.map_sum_le fun a _ => ?_
     rw [Algebra.smul_def, map_mul]
-    exact mul_le_one' (hESpec2 _) (hVal2 a)
-  exact (hDeltaS s hws).not_ge hle
+    exact mul_le_one' (hValLeOne3 _) (hValLeOne a)
+  exact (hDerivSpec s hws).not_ge hle
 
 end ArithmeticResults.LogCotangent2

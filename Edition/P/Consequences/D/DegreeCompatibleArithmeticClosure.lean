@@ -55,15 +55,15 @@ private lemma ht_sum_le_card_mul2 {ι : Type*} (s : Finset ι) (f : ι → F) (c
     linarith
 
 private lemma ht_coeff_mul_le {n : ℕ} {h h' : ℝ} (p q : F[X]) (hp : p.natDegree ≤ n)
-    (hq : q.natDegree ≤ n) (hph : ∀ j, ht (p.coeff j) ≤ h) (hSumLeHalf : ∀ j, ht (q.coeff j) ≤ h')
+    (hq : q.natDegree ≤ n) (hph : ∀ j, ht (p.coeff j) ≤ h) (hqCoeffHt : ∀ j, ht (q.coeff j) ≤ h')
     (j : ℕ) : ht ((p * q).coeff j) ≤ (2 * n + 1) * (h + h' + 1) := by
   have h0 : 0 ≤ h := (ht_nonneg5 _).trans (hph 0)
-  have hHNonneg : 0 ≤ h' := (ht_nonneg5 _).trans (hSumLeHalf 0)
+  have hHNonneg : 0 ≤ h' := (ht_nonneg5 _).trans (hqCoeffHt 0)
   by_cases hj : j ≤ 2 * n
   · rw [coeff_mul]
     have hs := ht_sum_le_card_mul2 (Finset.HasAntidiagonal.antidiagonal j)
       (fun x => p.coeff x.1 * q.coeff x.2) (h + h')
-      fun x _ => (ht_mul_le3 _ _).trans (add_le_add (hph _) (hSumLeHalf _))
+      fun x _ => (ht_mul_le3 _ _).trans (add_le_add (hph _) (hqCoeffHt _))
     rw [Finset.Nat.card_antidiagonal] at hs
     refine hs.trans (mul_le_mul_of_nonneg_right ?_ (by linarith))
     exact_mod_cast Nat.succ_le_succ hj
@@ -124,7 +124,7 @@ theorem degree_compatible_add_and_mul : SumProductBounds := by
   have hEScale : E + 1 ≤ (2 * g + 1 : ℝ) * (E + 1) := by nlinarith
   have hcoeff : ∀ (p q : F[X]), p.natDegree ≤ g → q.natDegree ≤ g → (∀ j, ht (p.coeff j) ≤ H) →
       (∀ j, ht (q.coeff j) ≤ H) → ∀ j, ht ((p * q).coeff j) ≤ E :=
-    fun p q hp hq hph hSumLeHalf j => ht_coeff_mul_le p q hp hq hph hSumLeHalf j
+    fun p q hp hq hph hqCoeffHt j => ht_coeff_mul_le p q hp hq hph hqCoeffHt j
   have hden : ∀ j, ht ((B * B').coeff j) ≤ arithmeticBound g * (1 + H) := fun j =>
     (hcoeff B B' hBDeg2 hBDeg hASq hASq2 j).trans (by linarith)
   have hDegLe : (B * B').natDegree ≤ arithmeticBound g := natDegree_mul_le.trans (by omega)

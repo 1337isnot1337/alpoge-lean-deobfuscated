@@ -28,10 +28,10 @@ theorem exists_int_combination_house_approx {b : Fin (finrank ℚ F) → 𝓞 F}
     intro j
     conv_rhs => rw [← B.sum_repr ξ]
     simp [Finset.mul_sum, map_sum, hB, hDualBasis]
-  have hGNonneg : 0 < G := by linarith
+  have hGPos16 : 0 < G := by linarith
   refine ⟨fun i => ⌊B.repr ξ i⌋, fun i => ?_, ?_⟩
-  · have hHouseBound9 : house (b' i) ≤ 4 / G := by
-      rw [le_div_iff₀ hGNonneg]
+  · have hHouseLe : house (b' i) ≤ 4 / G := by
+      rw [le_div_iff₀ hGPos16]
       exact hb' i
     have hr : |((B.repr ξ i : ℚ) : ℝ)| ≤ 4 * finrank ℚ F * house ξ / G := by
       rw [hReprTrace]
@@ -83,18 +83,18 @@ theorem exists_nonzero_mem_different_house_le : ∃ δ : 𝓞 F, δ ∈ differen
       Real.exp_log hD]
     push_cast [Nat.cast_natAbs]
     rfl
-  obtain ⟨u, hu, hUpperBound7⟩ := small_ideal_element_of_approximation F I (fun _ => Real.exp (logRootDiscriminant F)) hI
+  obtain ⟨u, hu, hBound⟩ := small_ideal_element_of_approximation F I (fun _ => Real.exp (logRootDiscriminant F)) hI
     (fun _ => Real.exp_pos _) hnorm
   obtain ⟨δ, hδ, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).1 hu
   have hμ : 0 < idealApproximationConstant F := by unfold idealApproximationConstant; positivity
   refine ⟨δ, hδ, ?_, ?_⟩
   · rintro rfl
     obtain ⟨w⟩ : Nonempty (InfinitePlace F) := inferInstance
-    have h := (hUpperBound7 w).1
+    have h := (hBound w).1
     simp only [map_zero] at h
     have : 0 < idealApproximationConstant F * Real.exp (logRootDiscriminant F) := mul_pos hμ (Real.exp_pos _)
     linarith
-  · refine house_le_of_infinite_place_le3 fun w => (hUpperBound7 w).2.trans (le_of_eq ?_)
+  · refine house_le_of_infinite_place_le3 fun w => (hBound w).2.trans (le_of_eq ?_)
     rw [idealApproximationConstant, show 2 * logRootDiscriminant F = logRootDiscriminant F + logRootDiscriminant F by ring, Real.exp_add]
     ring
 
@@ -115,15 +115,15 @@ theorem clog_two_le_one_add_mul_log (d : ℕ) (hd : 1 ≤ d) : (Nat.clog 2 d : �
     have h2 := Real.log_two_gt_d9
     rw [ht]
     push_cast
-    have hPos12 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
+    have hTNonneg : (0 : ℝ) ≤ t := Nat.cast_nonneg t
     nlinarith
 
 theorem pow_clog_add_le_exp (d : ℕ) (hd : 1 ≤ d) (j : ℕ) :
     (d : ℝ) ^ (Nat.clog 2 d + j) ≤ Real.exp ((j + 1 + 3 / 2 * Real.log d) * Real.log d) := by
-  have hdNonneg : (0 : ℝ) < d := by exact_mod_cast hd
+  have hdBound6 : (0 : ℝ) < d := by exact_mod_cast hd
   have hL : 0 ≤ Real.log d := Real.log_natCast_nonneg d
   have he : (d : ℝ) ^ (Nat.clog 2 d + j) = Real.exp (((Nat.clog 2 d + j : ℕ) : ℝ) * Real.log d) := by
-    rw [Real.exp_nat_mul, Real.exp_log hdNonneg]
+    rw [Real.exp_nat_mul, Real.exp_log hdBound6]
   rw [he]
   apply Real.exp_le_exp.2
   have hc := clog_two_le_one_add_mul_log d hd
@@ -134,16 +134,16 @@ theorem reduced_coeff_factor_le_exp {d k : ℕ} (hd : 1 ≤ d) (hk : k ≤ d) {G
     (hz : 2 * Real.log (2 * G) ≤ z) (hhNonneg2 : 0 ≤ h) (hh : h ≤ 2 * d * G) :
     (k : ℝ) ^ (Nat.clog 2 k + 1) * Real.exp (Real.log k * (1 + Real.log k / 2)) * (d * h) ≤
       Real.exp (z + 100 * (1 + Real.log d) ^ 2 - Real.log (2 * G)) := by
-  have hdNonneg : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hdBound6 : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hL : 0 ≤ Real.log d := Real.log_natCast_nonneg d
   have hLogKNonneg4 : 0 ≤ Real.log k := Real.log_natCast_nonneg k
-  have hKLe4 : Real.log k ≤ Real.log d := by
+  have hLogLe : Real.log k ≤ Real.log d := by
     rcases Nat.eq_zero_or_pos k with rfl | hkReal
     · simpa using hL
     · exact Real.log_le_log (by exact_mod_cast hkReal) (by exact_mod_cast hk)
   have hA : (k : ℝ) ^ (Nat.clog 2 k + 1) ≤ (d : ℝ) ^ (Nat.clog 2 d + 1) :=
     (pow_le_pow_left₀ (Nat.cast_nonneg k) (by exact_mod_cast hk) _).trans
-      (pow_le_pow_right₀ hdNonneg (by have := Nat.clog_mono_right 2 hk; omega))
+      (pow_le_pow_right₀ hdBound6 (by have := Nat.clog_mono_right 2 hk; omega))
   have hB : Real.exp (Real.log k * (1 + Real.log k / 2)) ≤
       Real.exp (Real.log d * (1 + Real.log d / 2)) :=
     Real.exp_le_exp.2 (by nlinarith)
@@ -173,16 +173,16 @@ theorem reduced_coeff_factor_le_exp {d k : ℕ} (hd : 1 ≤ d) (hk : k ≤ d) {G
 theorem approx_coeff_bound_le_exp {d : ℕ} (hd : 1 ≤ d) {G z h : ℝ} (hG : 1 ≤ G)
     (hz : 2 * Real.log (2 * G) ≤ z) (hh : h ≤ Real.exp z) :
     4 * d * h / G + 1 ≤ Real.exp (z + 100 * (1 + Real.log d) ^ 2 - Real.log (2 * G)) := by
-  have hGNonneg : 0 < G := by linarith
+  have hGPos16 : 0 < G := by linarith
   have hTwoGPos : (0 : ℝ) < 2 * G := by linarith
-  have hdNonneg : (0 : ℝ) < d := by exact_mod_cast hd
+  have hdBound6 : (0 : ℝ) < d := by exact_mod_cast hd
   have hL : 0 ≤ Real.log d := Real.log_natCast_nonneg d
   have e2 : Real.exp (2 * Real.log (2 * G)) = (2 * G) ^ 2 := by
     rw [two_mul (Real.log _), Real.exp_add, Real.exp_log hTwoGPos]
     ring
-  have hEvalOne : (2 * G) ^ 2 ≤ Real.exp z := e2 ▸ Real.exp_le_exp.2 hz
+  have hExpLe : (2 * G) ^ 2 ≤ Real.exp z := e2 ▸ Real.exp_le_exp.2 hz
   set t := Real.exp z / (2 * G) with ht
-  have htLower : 1 ≤ t := by
+  have hOneLeT : 1 ≤ t := by
     rw [ht, le_div_iff₀ hTwoGPos]
     nlinarith
   have hrhs : Real.exp (z + 100 * (1 + Real.log d) ^ 2 - Real.log (2 * G)) =
@@ -191,29 +191,29 @@ theorem approx_coeff_bound_le_exp {d : ℕ} (hd : 1 ≤ d) {G z h : ℝ} (hG : 1
     field_simp
   have hlhs : 4 * d * h / G + 1 ≤ (8 * d + 1) * t := by
     have h1 : 4 * d * h / G ≤ 8 * d * t := by
-      rw [ht, div_le_iff₀ hGNonneg]
+      rw [ht, div_le_iff₀ hGPos16]
       have : 8 * (d : ℝ) * (Real.exp z / (2 * G)) * G = 4 * d * Real.exp z := by
         field_simp
         ring
       rw [this]
       nlinarith
     nlinarith
-  have hd' : (d : ℝ) = Real.exp (Real.log d) := (Real.exp_log hdNonneg).symm
-  have hPowLe : 8 * (d : ℝ) + 1 ≤ Real.exp (100 * (1 + Real.log d) ^ 2) := by
-    have hHundredLe : Real.exp (100 + Real.log d) ≤ Real.exp (100 * (1 + Real.log d) ^ 2) :=
+  have hd' : (d : ℝ) = Real.exp (Real.log d) := (Real.exp_log hdBound6).symm
+  have hExpBound : 8 * (d : ℝ) + 1 ≤ Real.exp (100 * (1 + Real.log d) ^ 2) := by
+    have hExpLe2 : Real.exp (100 + Real.log d) ≤ Real.exp (100 * (1 + Real.log d) ^ 2) :=
       Real.exp_le_exp.2 (by nlinarith)
-    rw [Real.exp_add, ← hd'] at hHundredLe
+    rw [Real.exp_add, ← hd'] at hExpLe2
     have := Real.add_one_le_exp (100 : ℝ)
-    have hBasicBound : (1 : ℝ) ≤ d := by exact_mod_cast hd
+    have hOneLeD : (1 : ℝ) ≤ d := by exact_mod_cast hd
     nlinarith
   rw [hrhs]
-  exact hlhs.trans (mul_le_mul_of_nonneg_right hPowLe (by linarith))
+  exact hlhs.trans (mul_le_mul_of_nonneg_right hExpBound (by linarith))
 
 theorem log_scaled_height_le {d n : ℕ} (hd : 1 ≤ d) (hn : 0 < n) {l H : ℝ} (hl : 0 ≤ l) (hH : 1 ≤ H)
     (hHeightLe27 : Real.log H ≤ (n : ℝ) ^ 3 * (3 * Real.log 2 + 2 * Real.log d + 2 * l)) :
     3 * Real.log (2 * (32 * (d : ℝ) ^ (Nat.clog 2 d + 3) * Real.exp l * H)) ≤
       40 * (n : ℝ) ^ 3 * ((1 + Real.log d) ^ 2 + l) := by
-  have hdNonneg : (0 : ℝ) < d := by exact_mod_cast hd
+  have hdBound6 : (0 : ℝ) < d := by exact_mod_cast hd
   have hL : 0 ≤ Real.log d := Real.log_natCast_nonneg d
   have hc := clog_two_le_one_add_mul_log d hd
   have hN : (1 : ℝ) ≤ (n : ℝ) ^ 3 := one_le_pow₀ (by exact_mod_cast hn)
@@ -233,10 +233,10 @@ theorem log_scaled_height_le {d n : ℕ} (hd : 1 ≤ d) (hn : 0 < n) {l H : ℝ}
   set N := (n : ℝ) ^ 3
   have p1 : Real.log d ≤ N * Real.log d := by nlinarith
   have p2 : Real.log d ^ 2 ≤ N * Real.log d ^ 2 := by nlinarith [sq_nonneg (Real.log d)]
-  have hStep16 : l ≤ N * l := by nlinarith
-  have hSucc : (Nat.clog 2 d : ℝ) * Real.log d ≤ (1 + 3 / 2 * Real.log d) * Real.log d :=
+  have hLLe : l ≤ N * l := by nlinarith
+  have hClogLe : (Nat.clog 2 d : ℝ) * Real.log d ≤ (1 + 3 / 2 * Real.log d) * Real.log d :=
     mul_le_mul_of_nonneg_right hc hL
-  have hAux12 : N * Real.log 2 ≤ 7 / 10 * N := by nlinarith
+  have hLogTwo : N * Real.log 2 ≤ 7 / 10 * N := by nlinarith
   nlinarith
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2.monomialBasisExists

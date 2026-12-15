@@ -259,42 +259,42 @@ open BoundedMonicRelationStatement in
 theorem generator_bound_holds : BoundedMonicRelationStatement := by
   intro G G' hL hEstimates g X τ γ ι _ _ _ y c w hS
   obtain ⟨hG, hG'⟩ := hL
-  obtain ⟨hMAux8, hR, -, -, hQ, hSp, -, -, -, -, -, hPBound⟩ := hEstimates
+  obtain ⟨hMAux, hR, -, -, hQ, hSp, -, -, -, -, -, hPBound⟩ := hEstimates
   classical
   let E : IndependentParameterField := { K := X.K, τ := τ, y := y, indep := hS.indep }
   have hcard := hS.card_le
   have it : ∀ {i j : ℕ}, i ≤ j → G^[i] g ≤ G^[j] g := fun h => iterate_le_iterate7 hG h g
   have h0 : ∀ i, g ≤ G^[i] g := fun i => it (Nat.zero_le i)
-  have hCLogT : ∀ i, AlgOfSize2 g y (Sum.elim c X.T i) := by
+  have hGenSize : ∀ i, AlgOfSize2 g y (Sum.elim c X.T i) := by
     rintro (j | i)
     exacts [hS.size.1 j, hS.size.2.2 i]
-  have hGraded10 : ∀ N, g ≤ N → E.StructuralData N (Sum.elim c X.T) := fun N h =>
+  have hGraded : ∀ N, g ≤ N → E.StructuralData N (Sum.elim c X.T) := fun N h =>
     ⟨by show Fintype.card τ ≤ N; omega, by simp only [Fintype.card_sum, Fintype.card_fin]; omega,
-      fun i => algOfSize_mono29 h (hCLogT i)⟩
-  obtain ⟨theta2, -, hTheta2, hThetaAlg2, hd, hGenMem4⟩ := hPBound E g (γ ⊕ Fin X.s) ι (Sum.elim c X.T) w (hGraded10 g le_rfl)
+      fun i => algOfSize_mono29 h (hGenSize i)⟩
+  obtain ⟨theta, -, hTheta, hThetaAlg, hd, hGenMem⟩ := hPBound E g (γ ⊕ Fin X.s) ι (Sum.elim c X.T) w (hGraded g le_rfl)
     ⟨by show Fintype.card τ ≤ g; omega, by omega, hS.size.2.1⟩ fun l => is_algebraic_over_base_and_basis X c hS.base (w l)
-  obtain ⟨d, hdDef⟩ : ∃ d, (minpoly (gen (Sum.elim c X.T)) theta2).natDegree = d := ⟨_, rfl⟩
-  rw [hdDef] at hd
-  have hBasicBound : d ≤ G^[1] g := hd
-  have hThetaSize3 : AlgOfSize2 (G^[1] g) y theta2 := hTheta2
-  have hPowNonnegPrime : ∀ k ≤ d, AlgOfSize2 (G^[2] g) y (theta2 ^ k) := fun k hk =>
-    algOfSize_pow2 hR E hThetaSize3 (hk.trans hBasicBound)
-  have hSpanMem10 : theta2 ^ d ∈ Submodule.span (gen (Sum.elim c X.T)) (Set.range fun k : Fin d => theta2 ^ (k : ℕ)) :=
-    mem_span_powers_of_mem_adjoin hThetaAlg2 hdDef.le (pow_mem (IntermediateField.mem_adjoin_simple_self _ theta2) d)
+  obtain ⟨d, hDeg⟩ : ∃ d, (minpoly (gen (Sum.elim c X.T)) theta).natDegree = d := ⟨_, rfl⟩
+  rw [hDeg] at hd
+  have hDLe : d ≤ G^[1] g := hd
+  have hThetaSize3 : AlgOfSize2 (G^[1] g) y theta := hTheta
+  have hPowSize : ∀ k ≤ d, AlgOfSize2 (G^[2] g) y (theta ^ k) := fun k hk =>
+    algOfSize_pow2 hR E hThetaSize3 (hk.trans hDLe)
+  have hPowSpan : theta ^ d ∈ Submodule.span (gen (Sum.elim c X.T)) (Set.range fun k : Fin d => theta ^ (k : ℕ)) :=
+    mem_span_powers_of_mem_adjoin hThetaAlg hDeg.le (pow_mem (IntermediateField.mem_adjoin_simple_self _ theta) d)
   have h12 : G^[1] g ≤ G^[2] g := it (by norm_num)
   obtain ⟨a, p, q, hsum, hpq⟩ := exists_bounded_span_quotients hG hSp hQ E (N := G^[2] g) (Sum.elim c X.T)
-    (fun k : Fin d => theta2 ^ (k : ℕ)) (theta2 ^ d) (hGraded10 _ (h0 2))
+    (fun k : Fin d => theta ^ (k : ℕ)) (theta ^ d) (hGraded _ (h0 2))
     ⟨by show Fintype.card τ ≤ _; have := h0 2; omega, by simp only [Fintype.card_fin]; omega,
-      fun k => hPowNonnegPrime k k.2.le⟩ (hPowNonnegPrime d le_rfl) hSpanMem10
+      fun k => hPowSize k k.2.le⟩ (hPowSize d le_rfl) hPowSpan
   have hp : ∀ k, Bounded2 (G^[4] g) (p k) := fun k => (hpq k).1
   have hq : ∀ k, Bounded2 (G^[4] g) (q k) := fun k => (hpq k).2.1
-  have hdm : d ≤ G^[4] g := hBasicBound.trans (it (by norm_num))
-  have hIneq2 : G^[4] g + G^[4] g * G^[4] g + G^[4] g * G^[4] g * G^[4] g ≤ G^[5] g :=
+  have hdm : d ≤ G^[4] g := hDLe.trans (it (by norm_num))
+  have hCubicLe2 : G^[4] g + G^[4] g * G^[4] g + G^[4] g * G^[4] g * G^[4] g ≤ G^[5] g :=
     sum_first_three_powers_le_next_iterate hG g le_rfl
   have h1 : d * G^[4] g ≤ G^[4] g * G^[4] g := Nat.mul_le_mul_right _ hdm
   obtain ⟨b, hb⟩ : ∃ b : Fin d → MvPolynomial (γ ⊕ Fin X.s) ℤ,
       ∀ k, b k = p k * (∏ i ∈ Finset.univ.erase k, q i) * (∏ i, q i) ^ (d - 1 - (k : ℕ)) := ⟨_, fun _ => rfl⟩
-  have hbSq : ∀ k, Bounded2 (G^[5] g) (b k) := by
+  have hbBounded : ∀ k, Bounded2 (G^[5] g) (b k) := by
     intro k
     rw [hb k]
     refine bounded_mono70 ?_ (bounded_mul19 (bounded_cleared_numerator p q hp hq k) (bounded_pow (bounded_common_denominator q hq) (d - 1 - k)))
@@ -304,103 +304,103 @@ theorem generator_bound_holds : BoundedMonicRelationStatement := by
     omega
   obtain ⟨W, hW⟩ : ∃ W : Polynomial (MvPolynomial (γ ⊕ Fin X.s) ℤ),
       W = Polynomial.X ^ d - ∑ k : Fin d, Polynomial.C (b k) * Polynomial.X ^ (k : ℕ) := ⟨_, rfl⟩
-  have hFrame : UnivariateCoefficientBound (G^[5] g) W := hW ▸ univariate_bound_monic_sub_sum b (hBasicBound.trans (it (by norm_num))) hbSq
-  have hTotalDegLe : W.degree = d := by
+  have hWSize : UnivariateCoefficientBound (G^[5] g) W := hW ▸ univariate_bound_monic_sub_sum b (hDLe.trans (it (by norm_num))) hbBounded
+  have hWDeg : W.degree = d := by
     rw [hW, Polynomial.degree_sub_eq_left_of_degree_lt] <;> rw [Polynomial.degree_X_pow]
     exact Polynomial.degree_sum_fin_lt b
-  have hWMonic3 : W.Monic := hW ▸ Polynomial.monic_X_pow_sub (Polynomial.degree_sum_fin_lt b)
-  have hQNonneg : evaluationHom2 c X.T (∏ i, q i) ≠ 0 := by
+  have hWMonic : W.Monic := hW ▸ Polynomial.monic_X_pow_sub (Polynomial.degree_sum_fin_lt b)
+  have hProdNe : evaluationHom2 c X.T (∏ i, q i) ≠ 0 := by
     rw [evalParamsVars_eq_aeval, map_prod]
     exact Finset.prod_ne_zero_iff.2 fun k _ => (hpq k).2.2.1
-  obtain ⟨ϑ, hComparisonStep⟩ : ∃ ϑ, ϑ = evaluationHom2 c X.T (∏ i, q i) * theta2 := ⟨_, rfl⟩
+  obtain ⟨ϑ, hVartheta⟩ : ∃ ϑ, ϑ = evaluationHom2 c X.T (∏ i, q i) * theta := ⟨_, rfl⟩
   have hδ : AlgOfSize2 (G^[6] g) y (evaluationHom2 c X.T (∏ i, q i)) := by
     rw [evalParamsVars_eq_aeval]
-    exact algOfSize_aeval3 hR E (N := G^[5] g) _ (fun i => algOfSize_mono29 (h0 5) (hCLogT i))
+    exact algOfSize_aeval3 hR E (N := G^[5] g) _ (fun i => algOfSize_mono29 (h0 5) (hGenSize i))
       (bounded_mono70 (by omega) (bounded_common_denominator q hq))
   have hVarthetaSize : AlgOfSize2 (G^[7] g) y ϑ := by
-    rw [hComparisonStep]
-    exact (hMAux8 E (G^[6] g) _ _ hδ (algOfSize_mono29 (it (by norm_num)) hThetaSize3)).2.1
-  have hPowBound8 : ∀ k ≤ d, AlgOfSize2 (G^[8] g) y (ϑ ^ k) := fun k hk =>
-    algOfSize_pow2 hR E hVarthetaSize (hk.trans (hBasicBound.trans (it (by norm_num))))
-  have hThetaIntegral2 : IsIntegral (gen (Sum.elim c X.T)) theta2 := hThetaAlg2.isIntegral
+    rw [hVartheta]
+    exact (hMAux E (G^[6] g) _ _ hδ (algOfSize_mono29 (it (by norm_num)) hThetaSize3)).2.1
+  have hVarPowSize : ∀ k ≤ d, AlgOfSize2 (G^[8] g) y (ϑ ^ k) := fun k hk =>
+    algOfSize_pow2 hR E hVarthetaSize (hk.trans (hDLe.trans (it (by norm_num))))
+  have hIntegral : IsIntegral (gen (Sum.elim c X.T)) theta := hThetaAlg.isIntegral
   have hVarthetaAlg : IsAlgebraic (gen (Sum.elim c X.T)) ϑ := is_algebraic_over_base_and_basis X c hS.base ϑ
-  have hIntegral50 := hVarthetaAlg.isIntegral
-  have hProductAux13 : evalIntoGeneratedField c X.T (∏ i, q i) ≠ 0 := fun h => hQNonneg (by rw [← map_eval_into_generated_field, h, map_zero])
+  have hIntegralAux := hVarthetaAlg.isIntegral
+  have hEvalProdNe : evalIntoGeneratedField c X.T (∏ i, q i) ≠ 0 := fun h => hProdNe (by rw [← map_eval_into_generated_field, h, map_zero])
   have hadj : IntermediateField.adjoin (gen (Sum.elim c X.T)) {ϑ} =
-      IntermediateField.adjoin (gen (Sum.elim c X.T)) {theta2} := by
-    rw [hComparisonStep, ← map_eval_into_generated_field]
-    exact adjoin_nonzero_smul_eq_adjoin _ hProductAux13 theta2
-  have hdeg : (minpoly (gen (Sum.elim c X.T)) ϑ).natDegree = d := by
-    rw [← hdDef, ← IntermediateField.adjoin.finrank hIntegral50, ← IntermediateField.adjoin.finrank hThetaIntegral2, hadj]
+      IntermediateField.adjoin (gen (Sum.elim c X.T)) {theta} := by
+    rw [hVartheta, ← map_eval_into_generated_field]
+    exact adjoin_nonzero_smul_eq_adjoin _ hEvalProdNe theta
+  have hMinpolyDeg : (minpoly (gen (Sum.elim c X.T)) ϑ).natDegree = d := by
+    rw [← hDeg, ← IntermediateField.adjoin.finrank hIntegralAux, ← IntermediateField.adjoin.finrank hIntegral, hadj]
   have htop : ∀ x : X.K, x ∈ IntermediateField.adjoin (gen (Sum.elim c X.T)) {ϑ} := by
     intro x
     rw [hadj]
     have hle : gen (Sum.elim c w) ≤
-        (IntermediateField.adjoin (gen (Sum.elim c X.T)) {theta2}).restrictScalars ℚ := by
+        (IntermediateField.adjoin (gen (Sum.elim c X.T)) {theta}).restrictScalars ℚ := by
       rw [IntermediateField.adjoin_le_iff]
       rintro _ ⟨j | l, rfl⟩
       · exact (IntermediateField.mem_restrictScalars ℚ).2 (IntermediateField.algebraMap_mem _
           (⟨c j, IntermediateField.subset_adjoin ℚ _ ⟨.inl j, rfl⟩⟩ : gen (Sum.elim c X.T)))
-      · exact (IntermediateField.mem_restrictScalars ℚ).2 (hGenMem4 l)
+      · exact (IntermediateField.mem_restrictScalars ℚ).2 (hGenMem l)
     have hx : x ∈ gen (Sum.elim c w) := by
       rw [hS.top]
       exact IntermediateField.mem_top
     exact (IntermediateField.mem_restrictScalars ℚ).1 (hle hx)
-  have hWNeZero : evalCoeffPoly c X.T ϑ W = 0 := by
-    have hPointwise : ∀ k : Fin d, evaluationHom2 c X.T (b k) * ϑ ^ (k : ℕ) =
-        evaluationHom2 c X.T (∏ i, q i) ^ d * (a k * theta2 ^ (k : ℕ)) := by
+  have hAevalZero : evalCoeffPoly c X.T ϑ W = 0 := by
+    have hTermEq : ∀ k : Fin d, evaluationHom2 c X.T (b k) * ϑ ^ (k : ℕ) =
+        evaluationHom2 c X.T (∏ i, q i) ^ d * (a k * theta ^ (k : ℕ)) := by
       intro k
       have hk := k.2
       have hnum : evaluationHom2 c X.T (p k * ∏ i ∈ Finset.univ.erase k, q i) = evaluationHom2 c X.T (∏ i, q i) * a k := by
         rw [evalParamsVars_eq_aeval, evalParamsVars_eq_aeval]
         exact aeval_cleared_numerator _ a p q (fun k => (hpq k).2.2.2) k
-      rw [hb k, map_mul (evaluationHom2 c X.T) (p k * ∏ i ∈ Finset.univ.erase k, q i), hnum, map_pow, hComparisonStep, mul_pow]
-      calc _ = evaluationHom2 c X.T (∏ i, q i) ^ (1 + (d - 1 - (k : ℕ)) + k) * (a k * theta2 ^ (k : ℕ)) := by ring
+      rw [hb k, map_mul (evaluationHom2 c X.T) (p k * ∏ i ∈ Finset.univ.erase k, q i), hnum, map_pow, hVartheta, mul_pow]
+      calc _ = evaluationHom2 c X.T (∏ i, q i) ^ (1 + (d - 1 - (k : ℕ)) + k) * (a k * theta ^ (k : ℕ)) := by ring
         _ = _ := by rw [show 1 + (d - 1 - (k : ℕ)) + k = d by omega]
     rw [hW]
     simp only [evalCoeffPoly, Polynomial.eval₂_sub, Polynomial.eval₂_X_pow, Polynomial.eval₂_finsetSum,
       Polynomial.eval₂_mul, Polynomial.eval₂_C]
-    rw [Finset.sum_congr rfl fun k _ => hPointwise k, ← Finset.mul_sum, ← hsum, hComparisonStep, mul_pow, sub_self]
+    rw [Finset.sum_congr rfl fun k _ => hTermEq k, ← Finset.mul_sum, ← hsum, hVartheta, mul_pow, sub_self]
   have hMapDegree4 : (W.map (evalIntoGeneratedField c X.T)).natDegree = d := by
-    rw [hWMonic3.natDegree_map, Polynomial.natDegree_eq_of_degree_eq_some hTotalDegLe]
+    rw [hWMonic.natDegree_map, Polynomial.natDegree_eq_of_degree_eq_some hWDeg]
   have hMapMinpoly : W.map (evalIntoGeneratedField c X.T) = minpoly (gen (Sum.elim c X.T)) ϑ :=
-    Polynomial.eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hIntegral50) (hWMonic3.map _)
-      (minpoly.dvd _ _ (by rw [← evalCoeffPoly_eq_aeval_map]; exact hWNeZero)) (by rw [hMapDegree4, hdeg])
+    Polynomial.eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hIntegralAux) (hWMonic.map _)
+      (minpoly.dvd _ _ (by rw [← evalCoeffPoly_eq_aeval_map]; exact hAevalZero)) (by rw [hMapDegree4, hMinpolyDeg])
   have h5 : G^[5] g ≤ G' g := (it (by norm_num)).trans (hG' g)
   refine ⟨ϑ, W, algOfSize_mono29 ((it (by norm_num)).trans (hG' g)) hVarthetaSize,
-    ⟨hFrame.1.trans h5, fun k => bounded_mono70 h5 (hFrame.2 k)⟩, hWMonic3, hWNeZero, ?_, ?_, ?_⟩
+    ⟨hWSize.1.trans h5, fun k => bounded_mono70 h5 (hWSize.2 k)⟩, hWMonic, hAevalZero, ?_, ?_, ?_⟩
   · rw [evalCoeffPoly_eq_aeval_map, ← Polynomial.derivative_map, hMapMinpoly]
-    exact (minpoly.irreducible hIntegral50).separable.aeval_derivative_ne_zero (minpoly.aeval _ _)
+    exact (minpoly.irreducible hIntegralAux).separable.aeval_derivative_ne_zero (minpoly.aeval _ _)
   · intro a' ha' ha0 k
     by_contra hNonzero
-    have hMapEq12 : a'.map (evalIntoGeneratedField c X.T) ≠ 0 := fun h => hNonzero (by
+    have hMapNe : a'.map (evalIntoGeneratedField c X.T) ≠ 0 := fun h => hNonzero (by
       rw [← map_eval_into_generated_field, ← Polynomial.coeff_map, h, Polynomial.coeff_zero, map_zero])
-    have hle := minpoly.degree_le_of_ne_zero _ ϑ hMapEq12 (by rw [← evalCoeffPoly_eq_aeval_map]; exact ha0)
-    rw [Polynomial.degree_eq_natDegree (minpoly.ne_zero hIntegral50), hdeg] at hle
-    exact lt_irrefl _ ((hle.trans Polynomial.degree_map_le).trans_lt (ha'.trans_eq hTotalDegLe))
+    have hle := minpoly.degree_le_of_ne_zero _ ϑ hMapNe (by rw [← evalCoeffPoly_eq_aeval_map]; exact ha0)
+    rw [Polynomial.degree_eq_natDegree (minpoly.ne_zero hIntegralAux), hMinpolyDeg] at hle
+    exact lt_irrefl _ ((hle.trans Polynomial.degree_map_le).trans_lt (ha'.trans_eq hWDeg))
   · intro g' hg' x hx
     have it' : ∀ {i j : ℕ}, i ≤ j → G^[i] g' ≤ G^[j] g' := fun h => iterate_le_iterate7 hG h g'
-    have hAtZero : ∀ i, g' ≤ G^[i] g' := fun i => it' (Nat.zero_le i)
+    have hIterLe : ∀ i, g' ≤ G^[i] g' := fun i => it' (Nat.zero_le i)
     have hgg : ∀ i, G^[i] g ≤ G^[i] g' := fun i => iterate_monotone2 hG i hg'
-    have hOcticDiffLt : d ≤ G^[8] g' := hBasicBound.trans ((it (by norm_num)).trans (hgg 8))
-    obtain ⟨a₂, p₂, q₂, hSummable4, hRepresentation12⟩ := exists_bounded_span_quotients hG hSp hQ E (N := G^[8] g') (Sum.elim c X.T)
-      (fun k : Fin d => ϑ ^ (k : ℕ)) x (hGraded10 _ (hg'.trans (hAtZero 8)))
-      ⟨by show Fintype.card τ ≤ _; have := hAtZero 8; omega, by simp only [Fintype.card_fin]; omega,
-        fun k => algOfSize_mono29 (hgg 8) (hPowBound8 k k.2.le)⟩ (algOfSize_mono29 (hAtZero 8) hx)
-      (mem_span_powers_of_mem_adjoin hVarthetaAlg hdeg.le (htop x))
+    have hDLe3 : d ≤ G^[8] g' := hDLe.trans ((it (by norm_num)).trans (hgg 8))
+    obtain ⟨a₂, p₂, q₂, hRelAux, hRepresentation12⟩ := exists_bounded_span_quotients hG hSp hQ E (N := G^[8] g') (Sum.elim c X.T)
+      (fun k : Fin d => ϑ ^ (k : ℕ)) x (hGraded _ (hg'.trans (hIterLe 8)))
+      ⟨by show Fintype.card τ ≤ _; have := hIterLe 8; omega, by simp only [Fintype.card_fin]; omega,
+        fun k => algOfSize_mono29 (hgg 8) (hVarPowSize k k.2.le)⟩ (algOfSize_mono29 (hIterLe 8) hx)
+      (mem_span_powers_of_mem_adjoin hVarthetaAlg hMinpolyDeg.le (htop x))
     have hp₂ : ∀ k, Bounded2 (G^[10] g') (p₂ k) := fun k => (hRepresentation12 k).1
     have hq₂ : ∀ k, Bounded2 (G^[10] g') (q₂ k) := fun k => (hRepresentation12 k).2.1
-    have hNatDegreeEq4 : d ≤ G^[10] g' := hOcticDiffLt.trans (it' (by norm_num))
-    have hPowerEstimate13 : G^[10] g' + G^[10] g' * G^[10] g' + G^[10] g' * G^[10] g' * G^[10] g' ≤ G^[11] g' :=
+    have hDLe2 : d ≤ G^[10] g' := hDLe3.trans (it' (by norm_num))
+    have hCubicLe : G^[10] g' + G^[10] g' * G^[10] g' + G^[10] g' * G^[10] g' * G^[10] g' ≤ G^[11] g' :=
       sum_first_three_powers_le_next_iterate hG g' le_rfl
-    have hFirst : d * G^[10] g' ≤ G^[10] g' * G^[10] g' := Nat.mul_le_mul_right _ hNatDegreeEq4
-    have hEleven : G^[11] g' ≤ G' g' := (it' (by norm_num)).trans (hG' g')
+    have hDMulLe : d * G^[10] g' ≤ G^[10] g' * G^[10] g' := Nat.mul_le_mul_right _ hDLe2
+    have hIterLeGPrime : G^[11] g' ≤ G' g' := (it' (by norm_num)).trans (hG' g')
     refine ⟨∏ k, q₂ k, ∑ k : Fin d, Polynomial.C (p₂ k * ∏ i ∈ Finset.univ.erase k, q₂ i) * Polynomial.X ^ (k : ℕ),
       bounded_mono70 (by omega) (bounded_common_denominator q₂ hq₂),
       univariateCoefficientBound_sum_C_mul_X_pow _ (by omega) fun k => bounded_mono70 (by omega) (bounded_cleared_numerator p₂ q₂ hp₂ hq₂ k), ?_, ?_⟩
     · rw [evalParamsVars_eq_aeval, map_prod]
       exact Finset.prod_ne_zero_iff.2 fun k _ => (hRepresentation12 k).2.2.1
-    · rw [hSummable4, Finset.mul_sum]
+    · rw [hRelAux, Finset.mul_sum]
       simp only [evalCoeffPoly, Polynomial.eval₂_finsetSum, Polynomial.eval₂_mul, Polynomial.eval₂_C,
         Polynomial.eval₂_X_pow]
       refine Finset.sum_congr rfl fun k _ => ?_

@@ -193,8 +193,8 @@ private lemma exists_unimodular_first_row_multiple {n : ℕ} (v : Fin (n + 1) �
     have h2 := finrank_span_le_card (R := ℤ) ({v} : Set (Fin (n + 1) → ℤ))
     simp only [Fintype.card_fin, Set.toFinset_singleton, Finset.card_singleton] at h1 h2
     omega
-  have hV5 : v ∈ Submodule.span ℤ {v} := Submodule.subset_span rfl
-  have hsum := congrArg Subtype.val (bN.sum_repr ⟨v, hV5⟩)
+  have hvSpan : v ∈ Submodule.span ℤ {v} := Submodule.subset_span rfl
+  have hsum := congrArg Subtype.val (bN.sum_repr ⟨v, hvSpan⟩)
   obtain _ | _ | r := r
   · simp at hsum
     exact absurd hsum.symm hWitness
@@ -204,10 +204,10 @@ private lemma exists_unimodular_first_row_multiple {n : ℕ} (v : Fin (n + 1) �
     have hT : IsUnit T := by
       let _ := (Pi.basisFun ℤ (Fin (n + 1))).invertibleToMatrix bM'
       exact isUnit_of_invertible T
-    have hTLeT : IsUnit Tᵀ := by
+    have hTransUnit : IsUnit Tᵀ := by
       rw [isUnit_iff_isUnit_det, det_transpose, ← isUnit_iff_isUnit_det]
       exact hT
-    refine ⟨hTLeT.unit, bN.repr ⟨v, hV5⟩ 0 * a 0, hsum.symm.trans ?_⟩
+    refine ⟨hTransUnit.unit, bN.repr ⟨v, hvSpan⟩ 0 * a 0, hsum.symm.trans ?_⟩
     congr 1
     funext j
     simp [IsUnit.unit_spec, T, bM', Module.Basis.toMatrix_apply]
@@ -237,7 +237,7 @@ private lemma exists_unimodular_corner_le {n : ℕ} {B : Matrix (Fin (n + 1)) (F
   obtain ⟨U, g, hg⟩ := exists_unimodular_first_row_multiple v hWitness
   obtain ⟨h1, h2, h3⟩ := unimodular_congr_preserves_min U hB hμ
   refine ⟨U, h1, h2, h3, ?_⟩
-  have hU3 : (U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ) 0 ≠ 0 := by
+  have hRowNe : (U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ) 0 ≠ 0 := by
     intro h
     apply hWitness
     rw [hg, h, smul_zero]
@@ -245,14 +245,14 @@ private lemma exists_unimodular_corner_le {n : ℕ} {B : Matrix (Fin (n + 1)) (F
     rintro rfl
     apply hWitness
     rw [hg, zero_smul]
-  have hAbsBound : unimodularCongr U B 0 0 =
+  have hEntryEq : unimodularCongr U B 0 0 =
       quadraticForm B (castIntVec ((U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ) 0)) := by
     rw [← eval_first_basis_vector (unimodularCongr U B), eval_unimodular_congr, transpose_mulVec_first_basis]
-  have hpos := hμ _ hU3
+  have hpos := hμ _ hRowNe
   have hg1 : (1 : ℝ) ≤ (g : ℝ) ^ 2 := by
     have h : (1 : ℝ) ≤ |(g : ℝ)| := by exact_mod_cast Int.one_le_abs hg0
     nlinarith [sq_abs (g : ℝ)]
-  rw [hAbsBound, hg, quadratic_form_int_smul]
+  rw [hEntryEq, hg, quadratic_form_int_smul]
   nlinarith
 
 private lemma finite_sublevel_set : ∀ (k : ℕ) (B : Matrix (Fin k) (Fin k) ℝ) (μ : ℝ), B.IsSymm →
@@ -260,12 +260,12 @@ private lemma finite_sublevel_set : ∀ (k : ℕ) (B : Matrix (Fin k) (Fin k) �
   | 0, _, _, _, _, _, _ => Set.toFinite _
   | n + 1, B, μ, hB, hμ0, hμ, c => by
     let S := {q : ℝ | ∃ v : Fin (n + 1) → ℤ, v ≠ 0 ∧ quadraticForm B (castIntVec v) = q}
-    have hSNe : S.Nonempty := ⟨_, Fin.cons 1 0, first_basis_ne_zero, rfl⟩
-    have hBdd3 : BddBelow S := ⟨μ, by rintro q ⟨v, hWitness, rfl⟩; exact hμ v hWitness⟩
-    have hinf : μ ≤ sInf S := le_csInf hSNe (by rintro q ⟨v, hWitness, rfl⟩; exact hμ v hWitness)
-    have hIntegralMin : IntegralMinAtLeast B (sInf S) := fun v hWitness => csInf_le hBdd3 ⟨v, hWitness, rfl⟩
+    have hSNonempty : S.Nonempty := ⟨_, Fin.cons 1 0, first_basis_ne_zero, rfl⟩
+    have hSBdd : BddBelow S := ⟨μ, by rintro q ⟨v, hWitness, rfl⟩; exact hμ v hWitness⟩
+    have hinf : μ ≤ sInf S := le_csInf hSNonempty (by rintro q ⟨v, hWitness, rfl⟩; exact hμ v hWitness)
+    have hIntegralMin : IntegralMinAtLeast B (sInf S) := fun v hWitness => csInf_le hSBdd ⟨v, hWitness, rfl⟩
     obtain ⟨q, ⟨v, hWitness, rfl⟩, hq⟩ :=
-      exists_lt_of_csInf_lt hSNe (show sInf S < 4 / 3 * sInf S by linarith)
+      exists_lt_of_csInf_lt hSNonempty (show sInf S < 4 / 3 * sInf S by linarith)
     obtain ⟨U, h1, h2, h3, h4⟩ := exists_unimodular_corner_le hB (by linarith) hIntegralMin v hWitness
     have hm1 : sInf S ≤ unimodularCongr U B 0 0 := by
       have := h3 _ first_basis_ne_zero
@@ -282,7 +282,7 @@ private lemma finite_sublevel_set : ∀ (k : ℕ) (B : Matrix (Fin k) (Fin k) �
       simp only [Set.mem_ofPred_eq] at hw
       rw [← Fin.cons_self_tail w, cast_fin_cons, eval_quadratic_form_complete_square h1 hm0.ne'] at hw
       generalize ht : firstRowTail (unimodularCongr U B) ⬝ᵥ castIntVec (Fin.tail w) / unimodularCongr U B 0 0 = t at hw
-      have hqPos2 : 0 ≤ quadraticForm (schurComplement (unimodularCongr U B)) (castIntVec (Fin.tail w)) := by
+      have hTailNonneg : 0 ≤ quadraticForm (schurComplement (unimodularCongr U B)) (castIntVec (Fin.tail w)) := by
         by_cases h0 : Fin.tail w = 0
         · have : castIntVec (Fin.tail w) = 0 := by funext i; simp [castIntVec, h0]
           simp [this, quadraticForm]
@@ -303,10 +303,10 @@ private lemma finite_sublevel_set : ∀ (k : ℕ) (B : Matrix (Fin k) (Fin k) �
         have := abs_sub ((w 0 : ℝ) + t) t
         rw [add_sub_cancel_right] at this
         linarith
-      have hxBound : ((|w 0| : ℤ) : ℝ) ≤ ((⌈|t| + |c| / unimodularCongr U B 0 0 + 1⌉ : ℤ) : ℝ) := by
+      have hAbsBound2 : ((|w 0| : ℤ) : ℝ) ≤ ((⌈|t| + |c| / unimodularCongr U B 0 0 + 1⌉ : ℤ) : ℝ) := by
         rw [Int.cast_abs]
         exact hx3.trans (Int.le_ceil _)
-      exact abs_le.mp (by exact_mod_cast hxBound)
+      exact abs_le.mp (by exact_mod_cast hAbsBound2)
     refine (hfin.image fun w => (U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ)ᵀ *ᵥ w).subset ?_
     intro v hWitness
     refine ⟨((U⁻¹ : GL (Fin (n + 1)) ℤ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ)ᵀ *ᵥ v, ?_,
@@ -342,8 +342,8 @@ private lemma exists_basis_product_bound_aux : ∀ (k : ℕ) (B : Matrix (Fin k)
   | 0, B, _, _, _, _ => ⟨1, by simp⟩
   | n + 1, B, μ, hB, hμ0, hμ => by
     obtain ⟨v, hWitness, hvMin⟩ := exists_nonzero_int_vector_of_positive_bound hB hμ0 hμ
-    have hvPos : 0 < quadraticForm B (castIntVec v) := lt_of_lt_of_le hμ0 (hμ v hWitness)
-    obtain ⟨U, h1, h2, h3, h4⟩ := exists_unimodular_corner_le hB hvPos hvMin v hWitness
+    have hFormPos : 0 < quadraticForm B (castIntVec v) := lt_of_lt_of_le hμ0 (hμ v hWitness)
+    obtain ⟨U, h1, h2, h3, h4⟩ := exists_unimodular_corner_le hB hFormPos hvMin v hWitness
     have hm : IntegralMinAtLeast (unimodularCongr U B) (unimodularCongr U B 0 0) := fun w hw => le_trans h4 (h3 w hw)
     have hm0 : 0 < unimodularCongr U B 0 0 := by
       have := h3 _ first_basis_ne_zero
@@ -357,27 +357,27 @@ private lemma exists_basis_product_bound_aux : ∀ (k : ℕ) (B : Matrix (Fin k)
         unimodularCongr U B 0 0))
     let W : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ := Matrix.of
       (Fin.cons (Fin.cons 1 0) fun l => Fin.cons (x l) ((V : Matrix (Fin n) (Fin n) ℤ) l))
-    have hNondegV : IsUnit (V : Matrix (Fin n) (Fin n) ℤ).det := (isUnit_iff_isUnit_det _).mp V.isUnit
+    have hDetUnit : IsUnit (V : Matrix (Fin n) (Fin n) ℤ).det := (isUnit_iff_isUnit_det _).mp V.isUnit
     have hVl : ∀ l, (V : Matrix (Fin n) (Fin n) ℤ) l ≠ 0 := fun l h => by
-      rw [det_eq_zero_of_row_eq_zero l fun j => congrFun h j] at hNondegV
-      exact not_isUnit_zero hNondegV
-    have hDetW : W.det = (V : Matrix (Fin n) (Fin n) ℤ).det := by
+      rw [det_eq_zero_of_row_eq_zero l fun j => congrFun h j] at hDetUnit
+      exact not_isUnit_zero hDetUnit
+    have hDetEq : W.det = (V : Matrix (Fin n) (Fin n) ℤ).det := by
       rw [det_succ_row_zero, Fin.sum_univ_succ]
       simp [W, submatrix]
       rfl
     have hW : IsUnit W := by
-      rw [isUnit_iff_isUnit_det, hDetW]
-      exact hNondegV
+      rw [isUnit_iff_isUnit_det, hDetEq]
+      exact hDetUnit
     refine ⟨hW.unit * U, ?_⟩
-    have hAction4 : ∀ l, quadraticForm B (castIntVec (((hW.unit * U : GL (Fin (n + 1)) ℤ) :
+    have hRowEval : ∀ l, quadraticForm B (castIntVec (((hW.unit * U : GL (Fin (n + 1)) ℤ) :
         Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ) l)) = quadraticForm (unimodularCongr U B) (castIntVec (W l)) := by
       intro l
       rw [Units.val_mul, IsUnit.unit_spec, mul_row_eq_transpose_mulVec, eval_unimodular_congr]
-    simp only [hAction4]
+    simp only [hRowEval]
     rw [Fin.prod_univ_succ]
-    have hWNeZero : W 0 = Fin.cons 1 0 := rfl
+    have hWZero : W 0 = Fin.cons 1 0 := rfl
     have hWs : ∀ l, W l.succ = Fin.cons (x l) ((V : Matrix (Fin n) (Fin n) ℤ) l) := fun l => rfl
-    simp only [hWNeZero, hWs, eval_first_basis_vector]
+    simp only [hWZero, hWs, eval_first_basis_vector]
     have hfac : ∀ l ∈ Finset.univ, quadraticForm (unimodularCongr U B)
         (castIntVec (Fin.cons (x l) ((V : Matrix (Fin n) (Fin n) ℤ) l))) ≤
         4 / 3 * quadraticForm (schurComplement (unimodularCongr U B))
@@ -394,14 +394,14 @@ private lemma exists_basis_product_bound_aux : ∀ (k : ℕ) (B : Matrix (Fin k)
       refine hm0.le.trans (hm _ fun h => hVl l ?_)
       funext j
       simpa using congrFun h j.succ
-    have hProdBound := Finset.prod_le_prod₀ hnn hfac
-    rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hProdBound
+    have hProdLe := Finset.prod_le_prod₀ hnn hfac
+    rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hProdLe
     rw [triangular_succ_eq, pow_add, ← h2, det_eq_corner_mul_schur_det h1 hm0.ne']
     calc unimodularCongr U B 0 0 * ∏ l, quadraticForm (unimodularCongr U B)
           (castIntVec (Fin.cons (x l) ((V : Matrix (Fin n) (Fin n) ℤ) l)))
         ≤ unimodularCongr U B 0 0 * ((4 / 3) ^ n * ∏ l, quadraticForm (schurComplement (unimodularCongr U B))
           (castIntVec ((V : Matrix (Fin n) (Fin n) ℤ) l))) :=
-          mul_le_mul_of_nonneg_left hProdBound hm0.le
+          mul_le_mul_of_nonneg_left hProdLe hm0.le
       _ ≤ unimodularCongr U B 0 0 * ((4 / 3) ^ n * ((4 / 3 : ℝ) ^ (n * (n - 1) / 2) *
           (schurComplement (unimodularCongr U B)).det)) := by gcongr
       _ = (4 / 3 : ℝ) ^ (n * (n - 1) / 2) * (4 / 3) ^ n *

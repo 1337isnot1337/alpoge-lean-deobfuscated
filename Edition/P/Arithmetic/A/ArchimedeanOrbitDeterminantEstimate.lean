@@ -22,7 +22,7 @@ theorem local_bound_of_half_le_abs_one_sub (selectedCoordinates : AbsoluteValue 
     (h : 1 / 2 ≤ selectedCoordinates (1 - y)) :
     localContribution (fun z => -Real.log (selectedCoordinates z)) y + Real.log (selectedCoordinates y) ≤ Real.log 2 := by
   have hb : 0 < selectedCoordinates (1 - y) := selectedCoordinates.pos (sub_ne_zero.mpr (Ne.symm h1))
-  have hlog : -Real.log 2 ≤ Real.log (selectedCoordinates (1 - y)) := by
+  have hLogLower : -Real.log 2 ≤ Real.log (selectedCoordinates (1 - y)) := by
     rw [← Real.log_inv]
     exact Real.log_le_log (by norm_num) (by rw [inv_eq_one_div]; exact h)
   have h2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
@@ -37,7 +37,7 @@ theorem local_bound_of_abs_one_sub_lt_half (selectedCoordinates : AbsoluteValue 
     (h : selectedCoordinates (1 - y) < 1 / 2) :
     localContribution (fun z => -Real.log (selectedCoordinates z)) y + Real.log (selectedCoordinates (1 - y)) ≤ Real.log 2 := by
   have hb : 0 < selectedCoordinates (1 - y) := selectedCoordinates.pos (sub_ne_zero.mpr (Ne.symm h1))
-  have hTriangle : (1 : ℝ) ≤ selectedCoordinates y + selectedCoordinates (1 - y) := by
+  have hOneLeSum : (1 : ℝ) ≤ selectedCoordinates y + selectedCoordinates (1 - y) := by
     have e : y + (1 - y) = 1 := by ring
     have := selectedCoordinates.add_le y (1 - y)
     rwa [e, selectedCoordinates.map_one] at this
@@ -99,13 +99,13 @@ theorem identity_orbit_log_row_eq {d s : ℕ} (ζ : L) (x : Fin d → L) (g : Fi
 end
 
 theorem archimedean_determinant_bound : ArchimedeanOrbitDeterminantBound := by
-  intro L _ _ d s ζ x g A selectedCoordinates hx hDetAux4
+  intro L _ _ d s ζ x g A selectedCoordinates hx hRoots
   have hN : ((d.factorial : ℕ) : L) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero d)
   choose u hu0 hu1 hu using fun a : Fin s => exists_archimedean_coordinate selectedCoordinates hN (hx (A a)).1 (hx (A a)).2
   set c : Fin s → L := fun a => (d.factorial : L) * coordinateDerivative (u a) (x (A a)) / coordinateTransform2 (u a) (x (A a))
     with hc
   have hc0 : ∀ a, c a ≠ 0 := fun a => div_ne_zero (mul_ne_zero hN (hu1 a)) (hu0 a)
-  have hJac : jacobian5 ζ x g (fun a => identityOrbitIndex (u a) (A a)) =
+  have hEvalEq : jacobian5 ζ x g (fun a => identityOrbitIndex (u a) (A a)) =
       (∏ a, c a) * (Matrix.of fun a => g (A a)).det := by
     unfold jacobian5
     have hM : (Matrix.of fun a => ((d.factorial : L) / (identityOrbitIndex (u a) (A a)).base_proof ζ x) •
@@ -114,10 +114,10 @@ theorem archimedean_determinant_bound : ArchimedeanOrbitDeterminantBound := by
       rw [Matrix.of_apply, identity_orbit_log_row_eq ζ x g (u a) (A a) hN (hu0 a), Matrix.diagonal_mul]
       simp [hc]
     rw [hM, Matrix.det_mul, Matrix.det_diagonal]
-  have hProdBound : (∏ a, c a) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun a _ => hc0 a
+  have hProdNe : (∏ a, c a) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun a _ => hc0 a
   refine ⟨fun a => identityOrbitIndex (u a) (A a), fun a => ⟨rfl, fun h => by simp [identityOrbitIndex] at h⟩, ?_, ?_⟩
-  · rw [hJac]; exact mul_ne_zero hProdBound hDetAux4
-  · rw [hJac, map_mul, map_prod, Real.log_mul (Finset.prod_ne_zero_iff.mpr fun a _ => (selectedCoordinates.pos (hc0 a)).ne') (selectedCoordinates.pos hDetAux4).ne',
+  · rw [hEvalEq]; exact mul_ne_zero hProdNe hRoots
+  · rw [hEvalEq, map_mul, map_prod, Real.log_mul (Finset.prod_ne_zero_iff.mpr fun a _ => (selectedCoordinates.pos (hc0 a)).ne') (selectedCoordinates.pos hRoots).ne',
       Real.log_prod fun a _ => (selectedCoordinates.pos (hc0 a)).ne']
     have hs : ∑ a, (localContribution (fun y => -Real.log (selectedCoordinates y)) (x (A a)) -
         (Real.log 2 - Real.log (selectedCoordinates ((d.factorial : ℕ) : L)))) ≤ ∑ a, Real.log (selectedCoordinates (c a)) :=

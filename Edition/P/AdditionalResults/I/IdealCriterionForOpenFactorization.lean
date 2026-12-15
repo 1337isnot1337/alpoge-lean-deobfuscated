@@ -12,9 +12,9 @@ open CategoryTheory AlgebraicGeometry
 theorem exists_ideal_preimage_top_iff {R : Type} [CommRing R] {Y : Scheme} (P : Spec (.of R) ⟶ Y) (U : Y.Opens) :
     ∃ I : Ideal R, ∀ (S : Type) [CommRing S] (f : R →+* S), ⊤ ≤ (specMap2 f ≫ P) ⁻¹ᵁ U ↔ I.map f = ⊤ := by
   let Z : Set (PrimeSpectrum R) := ((P ⁻¹ᵁ U : Set (Spec (.of R))))ᶜ
-  have hDataZ : IsClosed Z := (P ⁻¹ᵁ U).isOpen.isClosed_compl
-  have hz4 : PrimeSpectrum.zeroLocus (PrimeSpectrum.vanishingIdeal Z : Set R) = Z := by
-    rw [PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure, hDataZ.closure_eq]
+  have hZClosed : IsClosed Z := (P ⁻¹ᵁ U).isOpen.isClosed_compl
+  have hZeroLocusEqZ : PrimeSpectrum.zeroLocus (PrimeSpectrum.vanishingIdeal Z : Set R) = Z := by
+    rw [PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure, hZClosed.closure_eq]
   refine ⟨PrimeSpectrum.vanishingIdeal Z, fun S _ f => ?_⟩
   have key : ∀ q : PrimeSpectrum S, q ∈ (specMap2 f ≫ P) ⁻¹ᵁ U ↔
       ¬ Ideal.map f (PrimeSpectrum.vanishingIdeal Z) ≤ q.asIdeal := by
@@ -23,7 +23,7 @@ theorem exists_ideal_preimage_top_iff {R : Type} [CommRing R] {Y : Scheme} (P : 
     have : q ∈ (specMap2 f ≫ P) ⁻¹ᵁ U ↔ PrimeSpectrum.comap f q ∉ Z :=
       ⟨fun h h' => h' h, fun h => not_not.1 h⟩
     rw [this]
-    conv_lhs => rw [← hz4, PrimeSpectrum.mem_zeroLocus]
+    conv_lhs => rw [← hZeroLocusEqZ, PrimeSpectrum.mem_zeroLocus]
     exact Iff.rfl
   constructor
   · intro h

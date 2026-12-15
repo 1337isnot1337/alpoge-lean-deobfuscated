@@ -316,7 +316,7 @@ theorem lifted_equations_bounded_and_regular : LiftedEquationsRegular := by
         rw [hF, Fintype.sum_sum_type] at this
         simpa [pderiv_rename Sum.inl_injective, aeval_rename, pderiv_inr_rename_inl_eq_zero] using this
     have h2 : v ∘ Sum.inr = 0 := by
-      have hDet := hA.hRoots
+      have hDet := hA.hJacobianNe2
       rw [jacobianDet9, AlgHom.map_det] at hDet
       by_contra hNonzero
       refine hDet (Matrix.exists_mulVec_eq_zero_iff.1 ⟨_, hNonzero, ?_⟩)
@@ -361,7 +361,7 @@ private theorem boundedAgreement_of_vanishing_transfer (hB : PolynomialBoundProp
       evalParamsVars (Sum.elim encode3 c') x (den f) * q (sym f) = evalParamsVars (Sum.elim encode3 c') x (num f))
     (hunit : ∀ f, IsUnit (evalParamsVars cS (v ∘ co) (den f)) ∧
       v (sym f) * evalParamsVars cS (v ∘ co) (den f) = evalParamsVars cS (v ∘ co) (num f))
-    (hBound : ∀ h, Bounded2 (2 * (m + 1) * (card Ψ * e + 1)) h → evalParamsVars (Sum.elim encode3 c') x h = 0 →
+    (hVanishTransfer : ∀ h, Bounded2 (2 * (m + 1) * (card Ψ * e + 1)) h → evalParamsVars (Sum.elim encode3 c') x h = 0 →
       evalParamsVars cS (v ∘ co) h = 0) :
     BoundedVanishingTransfer m (Sum.elim encode3 (q ∘ Sum.elim co sym))
         (Sum.elim (cS ∘ Sum.inl) (v ∘ Sum.elim co sym)) := by
@@ -376,7 +376,7 @@ private theorem boundedAgreement_of_vanishing_transfer (hB : PolynomialBoundProp
       exact hunit f)
     (fun h hb h0 => by
       rw [← evalParamsVars_eq_aeval6] at h0 ⊢
-      exact hBound h hb h0)
+      exact hVanishTransfer h hb h0)
   have hy : Sum.elim (Sum.elim (Sum.elim encode3 c') x) (q ∘ sym) ∘ reassocSumEmbed =
       Sum.elim encode3 (q ∘ Sum.elim co sym) := by
     funext u
@@ -402,7 +402,7 @@ private theorem nameCoord_elim_eq (hB : PolynomialBoundProperties) {σ Φ ψ Ψ 
     {ν : Matrix (Fin r') (σ ⊕ Fin r) F}
     {q : Φ → F} {co : σ ⊕ Fin r → Φ} {sym : Ψ → Φ} {c : 𝓛.γ → S} {v : Φ → S}
     (hConstantCase2 : CoordinateNamingData 𝓛 c₀ 𝒩 δ g W D l' x V A ν q (Sum.elim co sym)) (hCompEq17 : q ∘ co = x)
-    (hBound : BoundedVanishingTransfer (transferPolynomialSizeBound (card σ + r) g W D l') (Sum.elim c₀ (q ∘ Sum.elim co sym))
+    (hVanishTransfer : BoundedVanishingTransfer (transferPolynomialSizeBound (card σ + r) g W D l') (Sum.elim c₀ (q ∘ Sum.elim co sym))
       (Sum.elim c (v ∘ Sum.elim co sym))) (l : σ ⊕ Fin r) : (𝒩.name.x l).elim 0 v = v (co l) := by
   let m := transferPolynomialSizeBound (card σ + r) g W D l'
   have hF : 2 ≤ m := by simp only [m, transferPolynomialSizeBound]; omega
@@ -420,7 +420,7 @@ private theorem nameCoord_elim_eq (hB : PolynomialBoundProperties) {σ Φ ψ Ψ 
         (X (.inr (.inl l)) : MvPolynomial (𝓛.γ ⊕ _) ℤ) = 0 := by
       rw [aeval_X]
       exact hQCoEqX.trans hx.symm
-    have := hBound _ (mono _ 1 m (by omega) (hX _)) h0
+    have := hVanishTransfer _ (mono _ 1 m (by omega) (hX _)) h0
     rw [aeval_X] at this
     exact this.symm
   | some φ =>
@@ -440,7 +440,7 @@ private theorem nameCoord_elim_eq (hB : PolynomialBoundProperties) {σ Φ ψ Ψ 
     have h0 : aeval (Sum.elim c₀ (q ∘ Sum.elim co sym)) P = 0 := by
       simp only [P, map_sub, aeval_X]
       exact sub_eq_zero.mpr (hx.trans hQCoEqX.symm)
-    have := hBound P hb h0
+    have := hVanishTransfer P hb h0
     simp only [P, map_sub, aeval_X] at this
     exact sub_eq_zero.mp this
 
@@ -449,18 +449,18 @@ end TransferCertificateReduction
 open TransferCertificateReduction in
 theorem model_transfer_of_quotient_vanishing : TransferCertificateReduction := by
   intro hB hIQ hE hC hAuxEstimate hN σ γ' γ Φ ψ Ψ _ _ _ s r r' δ g e W D l' 𝓛 F _ c₀
-    𝒩 𝓜 I c' cVar x V A ν q num den co sym hM
-    hCompEq17 hConstantCase2 hsym S _ c T Θ v hI hP hT hunit hBound
-  have hCoordBound3 := boundedAgreement_of_vanishing_transfer hB hIQ (transferPolynomialSizeBound (card σ + r) g W D l') e c₀ c' x
-      (c ∘ cVar) q v co sym num den
-    hCompEq17 hsym hunit hBound
+    𝒩 𝓜 I c' inject x V A ν q num den co sym hM
+    hCompEq17 hConstantCase2 hsym S _ c T Θ v hI hP hT hunit hVanishTransfer
+  have hInputAtX := boundedAgreement_of_vanishing_transfer hB hIQ (transferPolynomialSizeBound (card σ + r) g W D l') e c₀ c' x
+      (c ∘ inject) q v co sym num den
+    hCompEq17 hsym hunit hVanishTransfer
   have hu : ∀ φ, IsUnit (v φ) := fun φ =>
     IsUnit.of_mul_eq_one _ ((hM S c T Θ v hI hP.1 hP.2.1 hP.2.2).2.1 φ)
   have hT' : ∀ i, (𝒩.name.map fun o => o.elim 0 v).x (.inl (𝓛.e i)) = T i := fun i =>
-    (nameCoord_elim_eq hB hConstantCase2 hCompEq17 hCoordBound3 (.inl (𝓛.e i))).trans (hT i)
-  exact ⟨hE hB σ Φ ψ _ S s r r' δ g W D l' 𝓛 𝒩 x V A ν q _ (c ∘ cVar ∘ Sum.inl) T v hConstantCase2 hCoordBound3 hu hT',
-    hC hB σ Φ ψ _ S s r r' δ g W D l' 𝓛 𝒩 x V A ν q _ (c ∘ cVar ∘ Sum.inl) v hConstantCase2 hCoordBound3 hu,
-    hAuxEstimate hB hN σ Φ ψ _ S s r r' δ g W D l' 𝓛 𝒩 x V A ν q _ (c ∘ cVar ∘ Sum.inl) v hConstantCase2 hCoordBound3 hu⟩
+    (nameCoord_elim_eq hB hConstantCase2 hCompEq17 hInputAtX (.inl (𝓛.e i))).trans (hT i)
+  exact ⟨hE hB σ Φ ψ _ S s r r' δ g W D l' 𝓛 𝒩 x V A ν q _ (c ∘ inject ∘ Sum.inl) T v hConstantCase2 hInputAtX hu hT',
+    hC hB σ Φ ψ _ S s r r' δ g W D l' 𝓛 𝒩 x V A ν q _ (c ∘ inject ∘ Sum.inl) v hConstantCase2 hInputAtX hu,
+    hAuxEstimate hB hN σ Φ ψ _ S s r r' δ g W D l' 𝓛 𝒩 x V A ν q _ (c ∘ inject ∘ Sum.inl) v hConstantCase2 hInputAtX hu⟩
 
 end ArithmeticCore.UniformExplicitBoundsForm.ImportedModel
 

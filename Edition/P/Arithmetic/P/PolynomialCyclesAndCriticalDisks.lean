@@ -14,7 +14,7 @@ open scoped Classical
 namespace ArithmeticCore.DiscreteRankOneValuation
 
 structure NonarchimedeanTrivialOnNaturals {L : Type} [Field L] (v : AbsoluteValue L ℝ) : Prop where
-  latticeUltralimit : IsNonarchimedean v
+  nonarch : IsNonarchimedean v
   nat : ∀ m : ℕ, m ≠ 0 → v (m : L) = 1
 
 section Points
@@ -72,7 +72,7 @@ end PolynomialCycle
 structure CycleWithMarkedCriticalPoints (L : Type) [Field L] (e n : ℕ) extends PolynomialCycle L e n where
   c : Fin e → L
   split : derivative f = C ((e + 1 : ℕ) * f.leadingCoeff) * ∏ j, (X - C (c j))
-  pairwise_first_rows_independent : Injective (Sum.elim x fun j => f.eval (c j))
+  injective14 : Injective (Sum.elim x fun j => f.eval (c j))
 
 namespace CycleWithMarkedCriticalPoints
 variable {L : Type} [Field L] {e n : ℕ} [NeZero n] (Z : CycleWithMarkedCriticalPoints L e n) (v : AbsoluteValue L ℝ)
@@ -98,11 +98,11 @@ def Top (r : ZMod n → L) (M : ℝ) (a : ZMod n) (s : ℝ) : Prop :=
 structure StrictPushforwardBound (r : ZMod n → L) (M : ℝ) : Prop where
   sum : ∑ a, r a = 0
   small : HasWeightedPartialFractionBound v Z.x r M
-  hDetPair : ∃ κ, 0 ≤ κ ∧ κ < M ∧ HasWeightedPartialFractionBound v Z.B (Z.residuePushDefect r) κ
-structure ImportedChain (radius2 : ZMod n → ℝ) : Prop where
-  val : ∀ a, ∃ s : L, s ≠ 0 ∧ v s = radius2 a
-  step : ∀ a, Z.imported_height_final_tail v (Z.x a) (radius2 a) = radius2 (a + 1)
-  exists_bounded_critical_value_poly : ∃ a, 0 < Z.criticalPointCount v (Z.x a) (radius2 a)
+  exists_kappa2 : ∃ κ, 0 ≤ κ ∧ κ < M ∧ HasWeightedPartialFractionBound v Z.B (Z.residuePushDefect r) κ
+structure ImportedChain (values8 : ZMod n → ℝ) : Prop where
+  val : ∀ a, ∃ s : L, s ≠ 0 ∧ v s = values8 a
+  step : ∀ a, Z.imported_height_final_tail v (Z.x a) (values8 a) = values8 (a + 1)
+  exists_pos2 : ∃ a, 0 < Z.criticalPointCount v (Z.x a) (values8 a)
 structure Integral (q : ℝ) : Prop where
   pos : 0 < q
   lt : q < 1
@@ -110,13 +110,13 @@ structure Integral (q : ℝ) : Prop where
   orbitDerivative : ∀ a, ∃ z : ℤ, v (Z.orbitDerivative a) = q ^ z
   diskExpansionFactor : ∀ a b, a ≠ b → ∃ z : ℤ, Z.diskExpansionFactor v (Z.x a) (v (Z.x a - Z.x b)) = q ^ z
 structure WeightedCycleHypotheses (q W : ℝ) : Prop where
-  pairModel_property : NonarchimedeanTrivialOnNaturals v
+  valuation_prop : NonarchimedeanTrivialOnNaturals v
   three : 2 ≤ e
   long : e + 3 ≤ n
   zero : Z.x 0 = 0
   one : Z.x 1 = 1
   int : Z.Integral v q
-  exists_uniform_multiplier_of_lifts : ∃ t : L, v t = q
+  exists_val_eq2 : ∃ t : L, v t = q
   pow : ∃ z : ℤ, W = q ^ z
   le : W ≤ Z.bound v
   good : Z.HasGoodReduction5 v → W ≤ q

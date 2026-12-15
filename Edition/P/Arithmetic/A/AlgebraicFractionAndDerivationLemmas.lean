@@ -37,9 +37,9 @@ theorem exists_aeval_div_of_mem_adjoin2 {κ K : Type} [Field K] [CharZero K] (x 
   refine ⟨(e : MvPolynomial κ ℤ) * R, (d : MvPolynomial κ ℤ) * S, ?_⟩
   simp only [map_mul, map_natCast, ← h1, ← h2]
   have hd' : (d : K) ≠ 0 := Nat.cast_ne_zero.mpr hd.ne'
-  have heBound2 : (e : K) ≠ 0 := Nat.cast_ne_zero.mpr he.ne'
+  have heNeZero : (e : K) ≠ 0 := Nat.cast_ne_zero.mpr he.ne'
   rw [show (e : K) * (d * r) = (e * d) * r by ring, show (d : K) * (e * s) = (e * d) * s by ring,
-    mul_div_mul_left _ _ (mul_ne_zero heBound2 hd')]
+    mul_div_mul_left _ _ (mul_ne_zero heNeZero hd')]
 
 theorem list_range_map_prod_eq_fin_prod {M : Type} [CommMonoid M] (m : ℕ) (g : ℕ → M) :
     ((List.range m).map g).prod = ∏ k : Fin m, g k := by
@@ -57,9 +57,9 @@ theorem pderiv_relation_of_aeval_eq_zero {K : Type} [Field K] [CharZero K] (δ :
     rw [prepend_succ, ht k (by simp at hk; omega), map_zero]
   have := derivation_aeval_eq_sum_of_eq_zero_off δ (prepend y t) _ hS E
   rw [h0, map_zero, Finset.sum_range_succ'] at this
-  rw [Finset.sum_eq_single l (fun k hk hCeil => by
+  rw [Finset.sum_eq_single l (fun k hk hkNe => by
       rw [prepend_succ, hδ k (by simpa using hk)]
-      simp [Ne.symm hCeil])
+      simp [Ne.symm hkNe])
     (fun h => absurd (Finset.mem_range.mpr hl) h), prepend_succ, hδ l hl, prepend_zero] at this
   simp only [↓reduceIte, mul_one] at this
   linear_combination -this

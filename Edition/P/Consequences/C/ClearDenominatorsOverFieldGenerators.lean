@@ -39,12 +39,12 @@ private theorem aeval_constants_eq_constant_aeval {γ k σ : Type} [CommRing k] 
 theorem exists_int_polynomial_mul_eq_aeval {γ k σ : Type} [Field k] [CharZero k] {c : γ → k} (hc : gen c = ⊤) (p : MvPolynomial σ k) :
     ∃ (e : MvPolynomial γ ℤ) (Q : MvPolynomial (γ ⊕ σ) ℤ), aeval c e ≠ 0 ∧
       C (aeval c e) * p = aeval (Sum.elim (fun j => C (c j)) X) Q := by
-  have hRename : ∀ e : MvPolynomial γ ℤ,
+  have hAevalRename : ∀ e : MvPolynomial γ ℤ,
       aeval (Sum.elim (fun j => (C (c j) : MvPolynomial σ k)) X) (rename Sum.inl e) = C (aeval c e) := by
     intro e
     rw [aeval_rename]
     exact aeval_constants_eq_constant_aeval c e
-  have hVal2 : ∀ q : MvPolynomial γ ℚ, ∃ (N : ℤ) (q' : MvPolynomial γ ℤ), N ≠ 0 ∧ aeval c q' = N * aeval c q := by
+  have hClearDenom : ∀ q : MvPolynomial γ ℚ, ∃ (N : ℤ) (q' : MvPolynomial γ ℤ), N ≠ 0 ∧ aeval c q' = N * aeval c q := by
     intro q
     obtain ⟨N, q', hN, hq'⟩ := exists_int_polynomial_clear_denominators2 q
     refine ⟨N, q', hN, ?_⟩
@@ -60,14 +60,14 @@ theorem exists_int_polynomial_mul_eq_aeval {γ k σ : Type} [Field k] [CharZero 
     obtain ⟨f, rfl⟩ := hr
     obtain ⟨g, rfl⟩ := hs
     have hg : aeval c g ≠ 0 := fun h => ha (by simp [h])
-    obtain ⟨M, f', hM, hf'⟩ := hVal2 f
-    obtain ⟨N, g', hN, hg'⟩ := hVal2 g
+    obtain ⟨M, f', hM, hf'⟩ := hClearDenom f
+    obtain ⟨N, g', hN, hg'⟩ := hClearDenom g
     refine ⟨C M * g', C N * rename Sum.inl f', ?_, ?_⟩
     · rw [map_mul, aeval_C, hg', eq_intCast (algebraMap ℤ k)]
       exact mul_ne_zero (by exact_mod_cast hM) (mul_ne_zero (by exact_mod_cast hN) hg)
     · have hR : aeval (Sum.elim (fun j => (C (c j) : MvPolynomial σ k)) X) (C N * rename Sum.inl f') =
           C ((N : k) * aeval c f') := by
-        rw [map_mul, hRename, aeval_C, eq_intCast (algebraMap ℤ (MvPolynomial σ k)), C_mul, map_intCast]
+        rw [map_mul, hAevalRename, aeval_C, eq_intCast (algebraMap ℤ (MvPolynomial σ k)), C_mul, map_intCast]
       rw [hR, ← C_mul]
       congr 1
       simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_mul, aeval_C, eq_intCast (algebraMap ℤ k), hf', hg']
@@ -76,7 +76,7 @@ theorem exists_int_polynomial_mul_eq_aeval {γ k σ : Type} [Field k] [CharZero 
     obtain ⟨e₁, Q₁, he₁, hQ₁⟩ := hp
     obtain ⟨e₂, Q₂, he₂, hQ₂⟩ := hq
     refine ⟨e₁ * e₂, rename Sum.inl e₂ * Q₁ + rename Sum.inl e₁ * Q₂, by simpa using mul_ne_zero he₁ he₂, ?_⟩
-    simp only [map_add, map_mul, hRename, ← hQ₁, ← hQ₂]
+    simp only [map_add, map_mul, hAevalRename, ← hQ₁, ← hQ₂]
     ring
   | mul_X p i hp =>
     obtain ⟨e, Q, he, hQ⟩ := hp

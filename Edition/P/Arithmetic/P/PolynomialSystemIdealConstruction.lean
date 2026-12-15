@@ -23,25 +23,25 @@ theorem _root_.ArithmeticCore.SearchHeights2.poly_system_ideal_witness_spec : Co
   let M : Submonoid (MvPolynomial ℕ ℚ) := (nonZeroDivisors (MvPolynomial (Fin T.length) ℚ)).map ρ
   by_cases hd : Disjoint (J : Set (MvPolynomial ℕ ℚ)) M
   · exfalso
-    obtain ⟨P, hP, hJP, hTwoPLe⟩ := Ideal.exists_le_prime_disjoint J M hd
+    obtain ⟨P, hP, hJP, hDisjoint⟩ := Ideal.exists_le_prime_disjoint J M hd
     obtain ⟨z, hz⟩ := exists_complex_point_ker_eq_prime P
-    have hIdentity2 : interleave6 (fun i => z (2 * i)) (fun i => z (2 * i + 1)) = z := by
+    have hPairEq : interleave6 (fun i => z (2 * i)) (fun i => z (2 * i + 1)) = z := by
       funext i
       simp only [interleave6]
       split_ifs with h <;> congr 1 <;> omega
     refine hE (fun i => z (2 * i)) ⟨fun i => z (2 * i + 1), fun c hc => ?_⟩ ?_
-    · rw [hIdentity2, val_eq_aeval_val_x hC, ← aeval_map_algebraMap (A := ℚ), hz]
+    · rw [hPairEq, val_eq_aeval_val_x hC, ← aeval_map_algebraMap (A := ℚ), hz]
       exact hJP (Ideal.subset_span ⟨c, hc, rfl⟩)
     · rw [SelectedAlgebraicIndependent, algebraicIndependent_iff]
       intro g hg
       have hρ : ρ g ∈ P := (hz _).1 (by rw [aeval_rename]; exact hg)
       by_contra hg0
-      exact Set.disjoint_left.1 hTwoPLe hρ
+      exact Set.disjoint_left.1 hDisjoint hρ
         (Submonoid.mem_map.2 ⟨g, mem_nonZeroDivisors_of_ne_zero hg0, rfl⟩)
   · rw [Set.not_disjoint_iff] at hd
-    obtain ⟨a, hIndexJ, ha⟩ := hd
+    obtain ⟨a, haMem, ha⟩ := hd
     obtain ⟨g, hg0, rfl⟩ := Submonoid.mem_map.1 ha
-    obtain ⟨d, hdNonneg, g', hg'⟩ := exists_int_mul_int_polynomial g
+    obtain ⟨d, hdSpec, g', hg'⟩ := exists_int_mul_int_polynomial g
     obtain ⟨D, hD, -⟩ := (hC [] []).2.2.2.2.2.2 (rename Fin.val g')
     refine ⟨D, ?_, ?_⟩
     · have hCompEq21 : (selectCoordinates (List.range T.length) (X : ℕ → MvPolynomial ℕ ℤ) ∘
@@ -53,7 +53,7 @@ theorem _root_.ArithmeticCore.SearchHeights2.poly_system_ideal_witness_spec : Co
       have h₀ : g' = 0 := rename_injective _ Fin.val_injective (h.trans (map_zero _).symm)
       rw [h₀, map_zero] at hg'
       rcases mul_eq_zero.1 hg'.symm with h | h
-      · exact hdNonneg (by exact_mod_cast C_eq_zero.1 h)
+      · exact hdSpec (by exact_mod_cast C_eq_zero.1 h)
       · exact nonZeroDivisors.ne_zero hg0 h
     · rintro x ⟨y, hy⟩
       have hJ₀ : J ≤ RingHom.ker (aeval (interleave6 x y) : MvPolynomial ℕ ℚ →ₐ[ℚ] ℂ).toRingHom := by
@@ -63,15 +63,15 @@ theorem _root_.ArithmeticCore.SearchHeights2.poly_system_ideal_witness_spec : Co
           aeval_map_algebraMap]
         rw [← val_eq_aeval_val_x hC]
         exact hy c hc
-      have h₁ : aeval (interleave6 x y) (ρ g) = 0 := hJ₀ hIndexJ
+      have h₁ : aeval (interleave6 x y) (ρ g) = 0 := hJ₀ haMem
       have hCompEq21 : (interleave6 x y ∘ fun l : Fin T.length => 2 * T.get l) = fun l => x (T.get l) := by
         funext l
         simp [interleave6]
       rw [aeval_rename, hCompEq21] at h₁
-      have hRepresentativeEq : (selectCoordinates T x ∘ Fin.val : Fin T.length → ℂ) = fun l => x (T.get l) := by
+      have hCompEq : (selectCoordinates T x ∘ Fin.val : Fin T.length → ℂ) = fun l => x (T.get l) := by
         funext l
         simp [selectCoordinates]
-      rw [val_eq_aeval_val_x hC, hD, aeval_rename, hRepresentativeEq, ← aeval_map_algebraMap (A := ℚ), hg', map_mul, h₁,
+      rw [val_eq_aeval_val_x hC, hD, aeval_rename, hCompEq, ← aeval_map_algebraMap (A := ℚ), hg', map_mul, h₁,
         mul_zero]
 
 end ArithmeticCore.SearchHeights2.CommonDenominatorStep

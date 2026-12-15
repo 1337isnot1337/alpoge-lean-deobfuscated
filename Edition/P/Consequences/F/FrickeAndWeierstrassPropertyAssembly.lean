@@ -14,7 +14,7 @@ public import P.Consequences.F.FirstFrickeCoefficientDifferences
 
 @[expose] public section
 
-namespace ArithmeticResults.recursiveStep
+namespace ArithmeticResults.Modular2
 
 theorem fricke_properties_of_orbit_integrality (hS : orbitPolynomialIntegral) (hIndexJ : jSurjectiveOrbits) (hL : latticeJEqJ) :
     weierstrassPTransform ∧ frickeInvariance ∧ frickeIntegralExpansion ∧ frickeGaloisAction ∧ frickeRelations ∧
@@ -22,4 +22,4 @@ theorem fricke_properties_of_orbit_integrality (hS : orbitPolynomialIntegral) (h
   ⟨weierstrass_p_transform, fricke_invariance, fricke_integral_expansion, fricke_galois_action, fricke_relations_of_lattice_j hL,
     wp_difference_units_of_orbits hS hIndexJ, fricke_first_coeff_difference⟩
 
-end ArithmeticResults.recursiveStep
+end ArithmeticResults.Modular2

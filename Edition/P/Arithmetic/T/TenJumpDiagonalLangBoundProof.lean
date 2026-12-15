@@ -18,7 +18,7 @@ theorem ten_jump_diagonal_lang_of_nine_jump (all : NineJumpHeightBounds) (lang :
   have sections : Lang2.PolynomialSectionHeightBound (jump2^[9] A) :=
     coordinate_bound_of_relation_polys _ _ (lift_iterate_jump_of_succ_le2 hA.1 8 fun _ => le_rfl) weak.height_bounds_of_growth_lift.1 weak.height_bounds_of_growth_lift.2.2.2.2.2.2.2.1
       weak.hSections5
-  have periodBounds_simplify : chartBoundsStatement (jump2^[9] A) (jump2^[9] A) := (all A hA _ fun _ => le_rfl).2.2
-  exact lang _ _ (lift_iterate_jump_of_succ_le2 hA.1 9 hG') sections periodBounds_simplify
+  have hIterNine : chartBoundsStatement (jump2^[9] A) (jump2^[9] A) := (all A hA _ fun _ => le_rfl).2.2
+  exact lang _ _ (lift_iterate_jump_of_succ_le2 hA.1 9 hG') sections hIterNine
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds

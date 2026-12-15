@@ -34,39 +34,39 @@ theorem witt_gluing_condition_mono {ι ζ φ : Type} {I : Ideal (MvPolynomial ι
 theorem local_log_sum_bound_of_lift (additionLawsExistIff : GrowthClosureProperties) {G G' : ℕ → ℕ} (hG : Lift G G') (hG' : Good G')
     (h : IsWittGluingLogBound G) : NegativeLocalLogSumBound G' := by
   refine ⟨hG', ?_⟩
-  intro ι ζ φ _ _ _ S z β s hs h1 h2 h3 hS hf F _ _ hd J t a b hD hPos12 hz hβ hBeta hfin hinf
-  have hPowBound8 : 3 * s ≤ G s := by
+  intro ι ζ φ _ _ _ S z β s hs h1 h2 h3 hS hf F _ _ hd J t a b hD hInput hz hβ hWHyp hfin hinf
+  have hThreeLeG : 3 * s ≤ G s := by
     have h4 : (s + 2) ^ 2 ≤ (s + 2) ^ (s + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     have := hG.1.2 s
     nlinarith
   have hle : G (3 * s) ≤ G' s :=
-    (hG.1.1 hPowBound8).trans (((additionLawsExistIff G hG.1).2.2.2.1 2 99 s s (by norm_num) le_rfl).trans (hG.2 s))
-  have hleReal : (G (3 * s) : ℝ) ≤ G' s := Nat.cast_le.2 hle
+    (hG.1.1 hThreeLeG).trans (((additionLawsExistIff G hG.1).2.2.2.1 2 99 s s (by norm_num) le_rfl).trans (hG.2 s))
+  have hGThreeLe : (G (3 * s) : ℝ) ≤ G' s := Nat.cast_le.2 hle
   have hpos : (0 : ℝ) < G' s := Nat.cast_pos.2 ((Nat.zero_le s).trans_lt ((additionLawsExistIff G' hG').1 s))
-  have hLD : 1 ≤ onePlusLogAbsDiscriminant F := by
+  have hOneLeHeight : 1 ≤ onePlusLogAbsDiscriminant F := by
     have h5 : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
     have := Real.log_nonneg h5
     unfold onePlusLogAbsDiscriminant
     linarith
   have hq : 0 < J / G' s := by linarith
-  have hIndexJ : 0 < J := (div_pos_iff_of_pos_right hpos).1 hq
-  have hsAux2 : (0 : ℝ) < s := Nat.cast_pos.2 hs
+  have hJPos : 0 < J := (div_pos_iff_of_pos_right hpos).1 hq
+  have hsPos : (0 : ℝ) < s := Nat.cast_pos.2 hs
   have scale : ∀ x : ℝ, x ≤ J / G' s → (G (3 * s) : ℝ) * x ≤ J := fun x hx =>
     calc (G (3 * s) : ℝ) * x ≤ G (3 * s) * (J / G' s) := mul_le_mul_of_nonneg_left hx (Nat.cast_nonneg _)
-      _ ≤ G' s * (J / G' s) := mul_le_mul_of_nonneg_right hleReal hq.le
+      _ ≤ G' s * (J / G' s) := mul_le_mul_of_nonneg_right hGThreeLe hq.le
       _ = J := mul_div_cancel₀ J hpos.ne'
   have up : ∀ x : ℝ, x ≤ s * J → x ≤ ((3 * s : ℕ) : ℝ) * J := fun x hx => by
     push_cast
-    nlinarith [mul_pos hsAux2 hIndexJ]
+    nlinarith [mul_pos hsPos hJPos]
   have key := h ι ζ φ S z β (3 * s) (by omega)
     (fun q hq => ⟨(hS q hq).1.trans (by omega), (hS q hq).2.trans (Nat.pow_le_pow_right two_pos (by omega))⟩)
-    (witt_gluing_condition_mono (by omega) hf) F (by omega) J t a b (scale _ hD) (fun q hq => hPos12 q (Ideal.subset_span hq))
-    (fun f i => up _ (hz f i)) (fun f => ⟨hBeta f, up _ (hβ f)⟩) hfin fun v i => scale _ (by
+    (witt_gluing_condition_mono (by omega) hf) F (by omega) J t a b (scale _ hD) (fun q hq => hInput q (Ideal.subset_span hq))
+    (fun f i => up _ (hz f i)) (fun f => ⟨hWHyp f, up _ (hβ f)⟩) hfin fun v i => scale _ (by
       rcases (apply_nonneg v (t (z (a v) i))).eq_or_lt with h0 | h0
       · rw [← h0, Real.log_zero]
         exact hq.le
       · exact (Real.log_le_iff_le_exp h0).2 (hinf v i))
-  rw [lt_div_iff₀ hsAux2]
+  rw [lt_div_iff₀ hsPos]
   push_cast at key
   nlinarith
 

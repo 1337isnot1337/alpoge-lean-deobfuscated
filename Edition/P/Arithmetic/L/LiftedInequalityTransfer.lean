@@ -66,90 +66,90 @@ theorem lift_first_inequality (hS : tangentFormMinorLowerBound) (baseProp : Prop
     (hL : pointOrTangentHeightBound baseProp 𝒟 e B C) : tangentFormHeightBound baseProp 𝒟 (liftedBound e) (lift e B) (lift e C) := by
   intro n ι τ F _ _ _ _ Λ ρ s z hd hp hι hτ hρ hm hW hk hΛ hz hA
   have h0 : 0 ≤ logHeight z := logHeight_nonneg z
-  have hRhoPos : 0 ≤ coeffHeight2 ρ := logHeight_nonneg _
-  have hSigma : 0 ≤ coeffHeight2 s.σ := logHeight_nonneg _
+  have hRhoHtNonneg : 0 ≤ coeffHeight2 ρ := logHeight_nonneg _
+  have hSigmaHtNonneg : 0 ≤ coeffHeight2 s.σ := logHeight_nonneg _
   have hP := block_radical_nonneg (fun _ : τ => ()) Λ z
   have hD := log_abs_discr_nonneg34 F
-  have hdNonneg : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
+  have hDegNonneg2 : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   have hBD : (0 : ℝ) ≤ lift e B n (finrank ℚ F) * Real.log |(discr F : ℝ)| := mul_nonneg (Nat.cast_nonneg _) hD
-  have hCNonneg : (0 : ℝ) ≤ lift e C n (finrank ℚ F) := Nat.cast_nonneg _
+  have hLiftNonneg2 : (0 : ℝ) ≤ lift e C n (finrank ℚ F) := Nat.cast_nonneg _
   have hm1 : (1 : ℝ) ≤ s.m := by exact_mod_cast s.pos
   have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg _
-  have hkm2 : (s.k / s.m : ℝ) ≤ n := by
+  have hKDivLe : (s.k / s.m : ℝ) ≤ n := by
     rw [div_le_iff₀ (by linarith)]
     have : (s.k : ℝ) ≤ n := by exact_mod_cast hk
     nlinarith
-  have hPos12 : (0 : ℝ) ≤ 1 / (n + 1) := by positivity
-  have hU3 : (0 : ℝ) ≤ (expandedSystemSize n : ℝ) := Nat.cast_nonneg _
+  have hInvNonneg6 : (0 : ℝ) ≤ 1 / (n + 1) := by positivity
+  have hCastNonneg : (0 : ℝ) ≤ (expandedSystemSize n : ℝ) := Nat.cast_nonneg _
   have hn3 : (0 : ℝ) ≤ 8 * ((n : ℝ) + 1) ^ 3 := by positivity
   rcases hL n ι τ F Λ ρ z hd hp (by omega) (by omega)
-      (fun i => let ⟨δ, hδ, h⟩ := hρ i; ⟨δ, by omega, h⟩) hΛ hz with hI | ⟨q, y, hq, hy, hli, homogeneous_eq_span_variable_pow⟩
+      (fun i => let ⟨δ, hδ, h⟩ := hρ i; ⟨δ, by omega, h⟩) hΛ hz with hI | ⟨q, y, hq, hy, hli, hHeight34⟩
   · have hS1 : ((n : ℝ) + 1) * (isolatedPointHeightFactor (iteratedTagCoordMap e (expandedSystemSize n) (expandedSystemSize n)) : ℝ) ≤ liftedBound e n := by
       exact_mod_cast iterated_term_le_lifted_bound e n
-    have := mul_le_mul_of_product_bound (a := (s.k / s.m - 1 / (n + 1) : ℝ)) (by linarith) hnNonneg h0 hI (add_nonneg hRhoPos hdNonneg)
+    have := mul_le_mul_of_product_bound (a := (s.k / s.m - 1 / (n + 1) : ℝ)) (by linarith) hnNonneg h0 hI (add_nonneg hRhoHtNonneg hDegNonneg2)
       (Y := coeffHeight2 ρ + coeffHeight2 s.σ + finrank ℚ F) (by linarith) (Nat.cast_nonneg _) hS1
     linarith
   · have hH := hS n ι τ F Λ ρ s z q y hτ hm hW hΛ hA hy hli
-    have hqLower : (1 : ℝ) ≤ q := by exact_mod_cast hq
+    have hQOne2 : (1 : ℝ) ≤ q := by exact_mod_cast hq
     have hS2 : ((expandedSystemSize n : ℝ) + 1 + 8 * ((n : ℝ) + 1) ^ 3) ≤ liftedBound e n := by
       exact_mod_cast cubic_term_le_lifted_bound e n
-    have key := sub_mul_le_add_of_scaled_ineq (r := (s.k / s.m : ℝ)) (c := coeffHeight2 s.σ) hqLower hm1 h0
+    have key := sub_mul_le_add_of_scaled_ineq (r := (s.k / s.m : ℝ)) (c := coeffHeight2 s.σ) hQOne2 hm1 h0
       (R := ((expandedSystemSize n : ℝ) + 1) * coeffHeight2 ρ + blockRadical (fun _ => ()) Λ z +
         lift e B n (finrank ℚ F) * Real.log |(discr F : ℝ)| + lift e C n (finrank ℚ F) +
         8 * ((n : ℝ) + 1) ^ 3 * finrank ℚ F)
-      (by have := mul_nonneg (add_nonneg hU3 zero_le_one) hRhoPos; have := mul_nonneg hn3 hdNonneg; linarith) hSigma hPos12 (by
+      (by have := mul_nonneg (add_nonneg hCastNonneg zero_le_one) hRhoHtNonneg; have := mul_nonneg hn3 hDegNonneg2; linarith) hSigmaHtNonneg hInvNonneg6 (by
           rw [mul_div_assoc] at hH
           linarith)
     have a1 : ((expandedSystemSize n : ℝ) + 1) * coeffHeight2 ρ ≤ liftedBound e n * coeffHeight2 ρ :=
-      mul_le_mul_of_nonneg_right (by linarith) hRhoPos
+      mul_le_mul_of_nonneg_right (by linarith) hRhoHtNonneg
     have a2 : coeffHeight2 s.σ ≤ liftedBound e n * coeffHeight2 s.σ :=
-      le_mul_of_one_le_left hSigma (by linarith)
+      le_mul_of_one_le_left hSigmaHtNonneg (by linarith)
     have a3 : 8 * ((n : ℝ) + 1) ^ 3 * finrank ℚ F ≤ liftedBound e n * finrank ℚ F :=
-      mul_le_mul_of_nonneg_right (by linarith) hdNonneg
+      mul_le_mul_of_nonneg_right (by linarith) hDegNonneg2
     linarith
 
-theorem lift_second_inequality (hCardIter : planeCurveMinorLowerBound) (baseProp : Prop) (𝒟 : Set ℕ) (e : ℕ → ℕ) (B C : ℕ → ℕ → ℕ)
+theorem lift_second_inequality (hHeightLemma2 : planeCurveMinorLowerBound) (baseProp : Prop) (𝒟 : Set ℕ) (e : ℕ → ℕ) (B C : ℕ → ℕ → ℕ)
     (hL : pointOrTangentHeightBound baseProp 𝒟 e B C) : planeCurveHeightBound2 baseProp 𝒟 (liftedBound e) (lift e B) (lift e C) := by
-  intro n N F _ _ Λ G z hd hp hN hG hOff2 hΛ hz
+  intro n N F _ _ Λ G z hd hp hN hG hGBound hΛ hz
   have h0 : 0 ≤ logHeight z := logHeight_nonneg z
-  have hGNonneg : 0 ≤ coeffHeight2 (fun _ : Unit => G) := logHeight_nonneg _
+  have hGHtNonneg : 0 ≤ coeffHeight2 (fun _ : Unit => G) := logHeight_nonneg _
   have hP := block_radical_nonneg (fun _ : Fin 3 => ()) (Λ : Set (Fin 3)) z
   have hD := log_abs_discr_nonneg34 F
-  have hdNonneg : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
+  have hDegNonneg2 : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   have hBD : (0 : ℝ) ≤ lift e B n (finrank ℚ F) * Real.log |(discr F : ℝ)| := mul_nonneg (Nat.cast_nonneg _) hD
-  have hCNonneg : (0 : ℝ) ≤ lift e C n (finrank ℚ F) := Nat.cast_nonneg _
+  have hLiftNonneg2 : (0 : ℝ) ≤ lift e C n (finrank ℚ F) := Nat.cast_nonneg _
   have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg _
-  have hNatCast : (N : ℝ) ≤ n := by exact_mod_cast hN
-  have hLambdaBound10 : (Λ.card : ℝ) ≤ 3 := by
+  have hNLe : (N : ℝ) ≤ n := by exact_mod_cast hN
+  have hCardLe : (Λ.card : ℝ) ≤ 3 := by
     have := Finset.card_le_univ Λ
     simp only [Fintype.card_fin] at this
     exact_mod_cast this
-  have hPos12 : (0 : ℝ) ≤ 1 / (n + 1) := by positivity
+  have hInvNonneg6 : (0 : ℝ) ≤ 1 / (n + 1) := by positivity
   rcases hL n Unit (Fin 3) F (Λ : Set (Fin 3)) (fun _ => G) z hd (hp.imp id fun h => by simp [h])
       (by simp) (by simp) (fun _ => ⟨N, by omega, hG⟩) (fun l hl => hΛ l hl) (fun _ => hz) with
-    hI | ⟨q, y, hq, hy, hli, homogeneous_eq_span_variable_pow⟩
+    hI | ⟨q, y, hq, hy, hli, hHeight34⟩
   · have hS1 : ((n : ℝ) + 1) * (isolatedPointHeightFactor (iteratedTagCoordMap e (expandedSystemSize n) (expandedSystemSize n)) : ℝ) ≤ liftedBound e n := by
       exact_mod_cast iterated_term_le_lifted_bound e n
-    have := mul_le_mul_of_product_bound (a := (N - 3 + Λ.card - 1 / (n + 1) : ℝ)) (by linarith) hnNonneg h0 hI (add_nonneg hGNonneg hdNonneg)
+    have := mul_le_mul_of_product_bound (a := (N - 3 + Λ.card - 1 / (n + 1) : ℝ)) (by linarith) hnNonneg h0 hI (add_nonneg hGHtNonneg hDegNonneg2)
       (Y := coeffHeight2 (fun _ : Unit => G) + finrank ℚ F) le_rfl (Nat.cast_nonneg _) hS1
     linarith
-  · obtain ⟨hqLower, hHL⟩ := hCardIter N F Λ G z q y hG hOff2 hΛ hz hq hy hli
-    have hQPos3 : (q : ℝ) = 1 := by exact_mod_cast hqLower
-    rw [hQPos3] at homogeneous_eq_span_variable_pow
+  · obtain ⟨hQOne2, hHL⟩ := hHeightLemma2 N F Λ G z q y hG hGBound hΛ hz hq hy hli
+    have hqOne : (q : ℝ) = 1 := by exact_mod_cast hQOne2
+    rw [hqOne] at hHeight34
     have hK : (((expandedSystemSize n + 1 + homogeneousHeightErrorFactor 3 (N + 2) * (N + 1) : ℕ)) : ℝ) ≤ liftedBound e n := by
       exact_mod_cast ternary_term_le_lifted_bound e hN
     push_cast at hK hHL
     have a1 : ((expandedSystemSize n : ℝ) + 1 + (homogeneousHeightErrorFactor 3 (N + 2) : ℝ) * ((N : ℝ) + 1)) *
         (coeffHeight2 (fun _ : Unit => G) + finrank ℚ F) ≤
         liftedBound e n * (coeffHeight2 (fun _ : Unit => G) + finrank ℚ F) :=
-      mul_le_mul_of_nonneg_right hK (add_nonneg hGNonneg hdNonneg)
+      mul_le_mul_of_nonneg_right hK (add_nonneg hGHtNonneg hDegNonneg2)
     have a2 : (0 : ℝ) ≤ ((expandedSystemSize n : ℝ) + 1) * finrank ℚ F :=
-      mul_nonneg (add_nonneg (Nat.cast_nonneg _) zero_le_one) hdNonneg
+      mul_nonneg (add_nonneg (Nat.cast_nonneg _) zero_le_one) hDegNonneg2
     linarith
 
 end TangentAndPlaneCurveHeightReduction
 
-theorem combine_lifted_inequalities : TangentAndPlaneCurveHeightReduction := fun hS hCardIter baseProp 𝒟 e B C hL =>
-  ⟨TangentAndPlaneCurveHeightReduction.lift_first_inequality hS baseProp 𝒟 e B C hL, TangentAndPlaneCurveHeightReduction.lift_second_inequality hCardIter baseProp 𝒟 e B C hL⟩
+theorem combine_lifted_inequalities : TangentAndPlaneCurveHeightReduction := fun hS hHeightLemma2 baseProp 𝒟 e B C hL =>
+  ⟨TangentAndPlaneCurveHeightReduction.lift_first_inequality hS baseProp 𝒟 e B C hL, TangentAndPlaneCurveHeightReduction.lift_second_inequality hHeightLemma2 baseProp 𝒟 e B C hL⟩
 
 end ArithmeticCore.WeightedCopyFamily

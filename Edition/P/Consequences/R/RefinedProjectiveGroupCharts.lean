@@ -51,10 +51,10 @@ def group (hρ : Homogeneous2 ρ) (T : ProjectiveGroupFunctor ρ) (hT : ∀ j, T
     linear_combination (-(u * x (F.chart2 i) ^ F.D * aeval x' (F.Φ d))) * hWitness
   smul := by
     rintro R _ _ P i j z w - ⟨-, x, u, hx, hz⟩ hw
-    have hFactorEval : aeval x (F.Φ i) = x (F.chart2 i) * aeval x (F.deflatedFiber i) := by rw [F.eq_mul, map_mul, aeval_X]
-    have hWitness : (w * u * aeval x (F.deflatedFiber i)) * x (F.chart2 i) = 1 := by rw [← hw, hz i, hFactorEval]; ring
+    have hPhiEval : aeval x (F.Φ i) = x (F.chart2 i) * aeval x (F.cofactor6 i) := by rw [F.eq_mul, map_mul, aeval_X]
+    have hWitness : (w * u * aeval x (F.cofactor6 i)) * x (F.chart2 i) = 1 := by rw [← hw, hz i, hPhiEval]; ring
     have hP := T.smul (hT (F.chart2 i)) hx hWitness
-    have h1 : (x (F.chart2 i) * (w * u * aeval x (F.deflatedFiber i))) ^ F.D = 1 := by rw [mul_comm, hWitness, one_pow]
+    have h1 : (x (F.chart2 i) * (w * u * aeval x (F.cofactor6 i))) ^ F.D = 1 := by rw [mul_comm, hWitness, one_pow]
     refine ⟨by rw [Pi.smul_apply, smul_eq_mul, hw], _, w * u * x (F.chart2 i) ^ F.D, hP, fun d => ?_⟩
     rw [Pi.smul_apply, smul_eq_mul, hz d, aeval_smul_of_isHomogeneous5 (F.phi_homogeneous d)]
     linear_combination (-(w * u * aeval x (F.Φ d))) * h1
@@ -66,9 +66,9 @@ def group (hρ : Homogeneous2 ρ) (T : ProjectiveGroupFunctor ρ) (hT : ∀ j, T
   cover := by
     intro L _ _ P
     obtain ⟨j, x, hx⟩ := T.cover P
-    obtain ⟨hxj, hRhoX⟩ := T.pointLift hx
-    obtain ⟨d, rfl, hNonzero⟩ := F.cover L j x hxj hRhoX
-    exact ⟨d, fun e => (aeval x (F.Φ d))⁻¹ * aeval x (F.Φ e), inv_mul_cancel₀ hNonzero, x, _, hx, fun e => rfl⟩
+    obtain ⟨hxj, hxMem⟩ := T.pointLift hx
+    obtain ⟨d, rfl, hPhiNe⟩ := F.cover L j x hxj hxMem
+    exact ⟨d, fun e => (aeval x (F.Φ d))⁻¹ * aeval x (F.Φ e), inv_mul_cancel₀ hPhiNe, x, _, hx, fun e => rfl⟩
   isOpen := by
     intro R _ _ P c
     obtain ⟨I, hI⟩ := T.exists_ideal_unit_chart_evaluation P (F.chart2 c) (F.Φ c)

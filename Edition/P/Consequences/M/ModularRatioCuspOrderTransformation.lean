@@ -53,7 +53,7 @@ private lemma IsAdmissibleData.modular_ratio_eq_first_cusp_factorization (H : Is
   have hU := H.exp_logTail_eq ht hψ 0 τ₁
   have hT : qParam p τ₁ ≠ 0 := Complex.exp_ne_zero _
   have hΔ₁ := ModularForm.discriminant_ne_zero τ₁
-  have hDisc := ModularForm.discriminant_ne_zero τ₂
+  have hDiscrNeZero := ModularForm.discriminant_ne_zero τ₂
   have hE : (ModularForm.discriminant τ₁ / qParam p τ₁ ^ p) ^ (c ψ 0 0 - 2 * N₀) ≠ 0 :=
     zpow_ne_zero _ (div_ne_zero hΔ₁ (pow_ne_zero _ hT))
   generalize (ModularForm.discriminant τ₁ / qParam p τ₁ ^ p) ^ (c ψ 0 0 - 2 * N₀) = E at hU hE ⊢
@@ -61,7 +61,7 @@ private lemma IsAdmissibleData.modular_ratio_eq_first_cusp_factorization (H : Is
   have hP : (p : ℂ) ^ (if ψ 1 0 = 0 then 12 * N₀ else 0) =
       ((p : ℂ) ^ (if ψ 1 0 = 0 then 12 else 0)) ^ N₀ := by
     split_ifs <;> simp [pow_mul]
-  have hTwentyFour : Complex.exp (24 * singleLogTail 0 c ψ τ₁) = Complex.exp (singleLogTail 0 c ψ τ₁) ^ 24 := by
+  have hExpMulEqPow : Complex.exp (24 * singleLogTail 0 c ψ τ₁) = Complex.exp (singleLogTail 0 c ψ τ₁) ^ 24 := by
     rw [← Complex.exp_nat_mul]
     norm_num
   have hM : qParam p τ₁ ^ firstCuspOrder c ψ m₀ N₀ =
@@ -77,7 +77,7 @@ private lemma IsAdmissibleData.modular_ratio_eq_first_cusp_factorization (H : Is
   have hn : qParam p τ₁ ^ (N₀ * (levelFactor ψ + p)) =
       (discriminantTwist 0 ψ τ₁ * ModularForm.discriminant τ₁) ^ N₀ * E /
         Complex.exp (singleLogTail 0 c ψ τ₁) ^ 24 := by
-    rw [← hU, hTwentyFour]
+    rw [← hU, hExpMulEqPow]
     field_simp
   have hA : qParam p τ₁ ^ exponentSum2 0 c ψ m₀ ≠ 0 := zpow_ne_zero _ hT
   rw [modularRatio, normalizedProduct_eq, hP, hM, hn, _root_.zpow_neg, Complex.exp_neg]

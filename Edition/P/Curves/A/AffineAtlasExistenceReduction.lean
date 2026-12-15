@@ -32,11 +32,11 @@ theorem genericPoint_mem_of_regular_image {R K : Type} [CommRing R] [Field K] [A
 
 theorem regularFunctions_subset_comap {R K : Type} [CommRing R] [Field K] [Algebra R K]
     {X : Scheme.{0}} [IsIntegral X] (e : X.functionField ≃+* K) {U : X.Opens} {B : Subalgebra R K}
-    (hB : (B : Set K) = e '' regularFunctions U) (W : ValuationSubring K) (hWMem : (B : Set K) ⊆ W) :
+    (hB : (B : Set K) = e '' regularFunctions U) (W : ValuationSubring K) (hSubset65 : (B : Set K) ⊆ W) :
     regularFunctions U ⊆ (W.comap e.toRingHom : Set X.functionField) := by
   intro f hf
   rw [SetLike.mem_coe, ValuationSubring.mem_comap]
-  exact hWMem (hB ▸ ⟨f, hf, rfl⟩)
+  exact hSubset65 (hB ▸ ⟨f, hf, rfl⟩)
 
 end atlas_existence_reduction
 
@@ -61,25 +61,25 @@ theorem atlas_existence_reduction : EtaleAtlasImplication := by
     have hgen := genericPoint_mem_of_regular_image e hB
     have hfx : f ∈ localRing2 x := ((hS R X t U hgen).2.1 f).1 hf x hxU
     exact ValuationSubring.mem_comap.1 (hx.1 hfx)
-  · rintro W c ⟨U, hU, hB, -⟩ c' ⟨U', hU', hB', -⟩ hCoeff4 hcPrime2 b hb
+  · rintro W c ⟨U, hU, hB, -⟩ c' ⟨U', hU', hB', -⟩ hValLeft hValRight b hb
     have g := genericPoint_mem_of_regular_image e hB
     have g' := genericPoint_mem_of_regular_image e hB'
-    have hsU := regularFunctions_subset_comap e hB W hCoeff4
-    have hComapAux := regularFunctions_subset_comap e hB' W hcPrime2
+    have hsU := regularFunctions_subset_comap e hB W hValLeft
+    have hComap := regularFunctions_subset_comap e hB' W hValRight
     have hO : ∀ a, constants2 t a ∈ W.comap e.toRingHom := fun a =>
       hsU ((hS R X t U g).1 a)
     obtain ⟨x, hxU, hx⟩ := ((hS R X t U g).2.2 hU).2 _ hsU
-    obtain ⟨x', hxMemOpen, hx'⟩ := ((hS R X t U' g').2.2 hU').2 _ hComapAux
+    obtain ⟨x', hMemU, hx'⟩ := ((hS R X t U' g').2.2 hU').2 _ hComap
     have hxx : x' = x := (hC R X t _ hO).unique hx' hx
     subst hxx
     have hb' : b ∈ e '' regularFunctions U' := hB' ▸ hb
     obtain ⟨f, hf, rfl⟩ := hb'
-    have hfx : f ∈ localRing2 x' := ((hS R X t U' g').2.1 f).1 hf x' hxMemOpen
-    obtain ⟨s, hs, hs0, hsi, hMulEvalBound⟩ := ((hS R X t U g).2.2 hU).1 x' hxU f hfx
-    have exists_integer_log_deriv_relation : e s ∈ (c.1 : Set K) := hB ▸ ⟨s, hs, rfl⟩
-    have hImageMem19 : e (s * f) ∈ (c.1 : Set K) := hB ▸ ⟨s * f, hMulEvalBound, rfl⟩
-    refine ⟨e s, exists_integer_log_deriv_relation, ?_, by rw [← map_mul]; exact hImageMem19⟩
-    refine valuation_eq_one_of_mem_inv_mem2 W (by simpa using hs0) (hCoeff4 exists_integer_log_deriv_relation) ?_
+    have hfx : f ∈ localRing2 x' := ((hS R X t U' g').2.1 f).1 hf x' hMemU
+    obtain ⟨s, hs, hs0, hsi, hFMem⟩ := ((hS R X t U g).2.2 hU).1 x' hxU f hfx
+    have hesMem : e s ∈ (c.1 : Set K) := hB ▸ ⟨s, hs, rfl⟩
+    have hesfMem : e (s * f) ∈ (c.1 : Set K) := hB ▸ ⟨s * f, hFMem, rfl⟩
+    refine ⟨e s, hesMem, ?_, by rw [← map_mul]; exact hesfMem⟩
+    refine valuation_eq_one_of_mem_inv_mem2 W (by simpa using hs0) (hValLeft hesMem) ?_
     rw [← map_inv₀]
     exact ValuationSubring.mem_comap.1 (hx'.1 hsi)
 

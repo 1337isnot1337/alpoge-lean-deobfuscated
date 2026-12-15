@@ -124,7 +124,7 @@ private lemma exists_independent_tangent_rows (hC : ConeGeometry3)
     (hs : ∀ y ∈ C.periodPoints2, ∀ V, C.IsTangent2 y V ↔ V ∈ Submodule.span ℂ (Set.range fun i => evalRow2 σ i y))
     {y : ComplexVec N} (hy : y ∈ C.periodPoints2) : ∃ ν : Fin (n + 1) → Fin R, LinearIndependent ℂ fun a => evalRow2 σ (ν a) y := by
   obtain ⟨-, ⟨V, hV⟩, hClosed27, -⟩ := (hC N n C).2.2 y hy
-  have homogeneous_eq_span_variable_pow : Submodule.span ℂ (Set.range fun i => evalRow2 σ i y) =
+  have hSpanEq : Submodule.span ℂ (Set.range fun i => evalRow2 σ i y) =
       Submodule.span ℂ (Set.range (Fin.cons y V : Fin (n + 1) → ComplexVec N)) := by
     apply le_antisymm <;> rw [Submodule.span_le] <;> rintro _ ⟨i, rfl⟩
     · exact hClosed27 _ hV _ (eval_row_tangent hs hy i)
@@ -135,7 +135,7 @@ private lemma exists_independent_tangent_rows (hC : ConeGeometry3)
   have hcard : Fintype.card κ = n + 1 := by
     have h1 := finrank_span_eq_card hli
     have h2 := finrank_span_eq_card hV.2.2
-    rw [hSpanEq22, homogeneous_eq_span_variable_pow, h2] at h1
+    rw [hSpanEq22, hSpanEq, h2] at h1
     simpa using h1.symm
   exact ⟨a ∘ (Fintype.equivFinOfCardEq hcard).symm, hli.comp _ (Fintype.equivFinOfCardEq hcard).symm.injective⟩
 
@@ -149,15 +149,15 @@ private lemma deriv_tangent {X : ℂ → ComplexVec N} {z : ℂ} (hX : Different
 
 private lemma exists_analytic_tangent_curve (hC : ConeGeometry3) {y W : ComplexVec N} (hy : y ∈ C.periodPoints2) (hW : C.IsTangent2 y W) :
     ∃ X : ℂ → ComplexVec N, AnalyticAt ℂ X 0 ∧ X 0 = y ∧ deriv X 0 = W ∧ ∀ᶠ t in 𝓝 0, X t ∈ C.periodPoints2 := by
-  obtain ⟨-, ⟨V, hV⟩, hClosed27, hTransform4, -⟩ := (hC N n C).2.2 y hy
-  obtain ⟨χ, hChiAnalytic, hInitial, hChiSpec4⟩ := hTransform4 V hV
+  obtain ⟨-, ⟨V, hV⟩, hClosed27, hTransform, -⟩ := (hC N n C).2.2 y hy
+  obtain ⟨χ, hChiHolo, hInitial, hChiDeriv⟩ := hTransform V hV
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 (hClosed27 _ hV W hW)
   set b : ComplexVec n := fun j => c j.succ
-  have hChiNeZero : χ 0 = y := by simpa [chartFrame2] using congrFun hInitial 0
+  have hChiZero : χ 0 = y := by simpa [chartFrame2] using congrFun hInitial 0
   have hb : b = ∑ j, b j • restrictToVar j := by
     ext i
     simp [restrictToVar, Pi.single_apply]
-  have hDerivative : fderiv ℂ χ 0 b = ∑ j, c j.succ • V j := by
+  have hFderivChi : fderiv ℂ χ 0 b = ∑ j, c j.succ • V j := by
     conv_lhs => rw [hb]
     simp only [map_sum, map_smul]
     refine Finset.sum_congr rfl fun j _ => ?_
@@ -167,19 +167,19 @@ private lemma exists_analytic_tangent_curve (hC : ConeGeometry3) {y W : ComplexV
     simpa using ((hasDerivAt_id (0 : ℂ)).mul_const (c 0)).const_add 1
   have h2 : HasDerivAt (fun t : ℂ => t • b) ((1 : ℂ) • b) 0 := (hasDerivAt_id (0 : ℂ)).smul_const b
   have h3 : HasDerivAt (fun t : ℂ => χ (t • b)) (fderiv ℂ χ 0 ((1 : ℂ) • b)) 0 :=
-    hChiAnalytic.differentiableAt.hasFDerivAt.comp_hasDerivAt_of_eq 0 h2 (by simp)
+    hChiHolo.differentiableAt.hasFDerivAt.comp_hasDerivAt_of_eq 0 h2 (by simp)
   have ht : Tendsto (fun t : ℂ => t • b) (𝓝 0) (𝓝 0) := by
     have hcont : Continuous fun t : ℂ => t • b := by fun_prop
     simpa using hcont.tendsto 0
-  have hNonzero : ∀ᶠ t in 𝓝 (0 : ℂ), 1 + t * c 0 ≠ 0 :=
+  have hEventuallyNe : ∀ᶠ t in 𝓝 (0 : ℂ), 1 + t * c 0 ≠ 0 :=
     ContinuousAt.eventually_ne (by fun_prop) (by simp)
-  refine ⟨fun t => (1 + t * c 0) • χ (t • b), ?_, by simp [hChiNeZero], ?_, ?_⟩
+  refine ⟨fun t => (1 + t * c 0) • χ (t • b), ?_, by simp [hChiZero], ?_, ?_⟩
   · exact (analyticAt_const.add (analyticAt_id.mul analyticAt_const)).smul
-      (hChiAnalytic.comp_of_eq (analyticAt_id.smul analyticAt_const) (by simp))
+      (hChiHolo.comp_of_eq (analyticAt_id.smul analyticAt_const) (by simp))
   · have h4 : HasDerivAt (fun t : ℂ => (1 + t * c 0) • χ (t • b)) _ 0 := h1.smul h3
     rw [h4.deriv, ← hc, Fin.sum_univ_succ]
-    simp [hChiNeZero, hDerivative, b, add_comm]
-  · filter_upwards [ht.eventually hChiSpec4, hNonzero] with t h1 h2
+    simp [hChiZero, hFderivChi, b, add_comm]
+  · filter_upwards [ht.eventually hChiDeriv, hEventuallyNe] with t h1 h2
     exact (((hC N n C).2.2 _ h1.1).1 _ h2).1
 
 private lemma projection_tangent (hC : ConeGeometry3)
@@ -238,10 +238,10 @@ private lemma value_row_mem_selected_span {y : ComplexVec N} {μ : Fin (n + 1) �
 private lemma value_row_mem_frame_span (hP : PairFrameProperties) {y : ComplexVec N} {c : Fin n → ComplexVec C.R}
     (hc : C.IsPolyBasis y c) (i : Fin C.R) : evalRow2 C.value i y ∈ Submodule.span ℂ (Set.range (C.valueFrame y c)) := by
   obtain ⟨a₀, a, h, -⟩ := ((hP N n C y hc.1).2.1 c hc).1 (Pi.single i 1)
-  have hAction4 : evalFieldCombination C.value y (Pi.single i 1) = evalRow2 C.value i y := by
+  have hSingleEq : evalFieldCombination C.value y (Pi.single i 1) = evalRow2 C.value i y := by
     funext l
     simp [evalFieldCombination, evalRow2, Pi.single_apply]
-  rw [← hAction4, h]
+  rw [← hSingleEq, h]
   refine Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩))
     (Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j.succ, ?_⟩))
   simp [Pair.valueFrame]
@@ -339,7 +339,7 @@ private lemma cone_metric_matrix_eq_projected {C : Pair N n} {σ : Fin R → Fin
 theorem base_input2 : MetricMatrixExistsOfBaseAndIdempotence := by
   intro hL hG hC hP N n C
   obtain ⟨-, ⟨R, e, σ, -, hs⟩, -⟩ := hC N n C.toCone
-  have hOfEq : ∀ M : Matrix (Fin N) (Fin N) ℂ, Matrix.of (M : Fin N → Fin N → ℂ) = M := fun _ => rfl
+  have hMatrixOf : ∀ M : Matrix (Fin N) (Fin N) ℂ, Matrix.of (M : Fin N → Fin N → ℂ) = M := fun _ => rfl
   refine ⟨coneMetricMatrix C σ, ?_, ?_, ?_⟩
   · intro y₀ hy₀
     obtain ⟨μ, hμ⟩ := exists_independent_value_rows hy₀
@@ -352,7 +352,7 @@ theorem base_input2 : MetricMatrixExistsOfBaseAndIdempotence := by
     have hF : Continuous fun y => fun a => evalRow2 σ (ν a) y :=
       continuous_pi fun a => continuous_pi fun l => MvPolynomial.continuous_eval _
     have hP := continuousAt_frame_projection hF.continuousAt hν
-    have hIndexJ := (continuous_polynomial_jacobian (minorPolynomials C.value μ)).continuousAt (x := y₀)
+    have hContAt := (continuous_polynomial_jacobian (minorPolynomials C.value μ)).continuousAt (x := y₀)
     have hQ : ContinuousAt (fun y => projectiveFormMatrix (minorVector fun a => evalRow2 C.value (μ a) y)) y₀ :=
       (continuousAt_projective_form_matrix ((minors_ne_zero_iff_independent hG _).2 hμ)).comp
         (f := fun y => minorVector fun a => evalRow2 C.value (μ a) y) (continuous_evaluated_minors C.value μ).continuousAt
@@ -362,28 +362,28 @@ theorem base_input2 : MetricMatrixExistsOfBaseAndIdempotence := by
     obtain ⟨μ, hμ⟩ := exists_independent_value_rows hy
     obtain ⟨ν, hν⟩ := exists_independent_tangent_rows hC hs hy
     have hK := cone_metric_matrix_eq_projected hL hG hC hs hy hμ hν
-    have hMinorPos : (projectedMinorMatrix C.value μ σ ν y).PosSemidef :=
+    have hPosSemidef : (projectedMinorMatrix C.value μ σ ν y).PosSemidef :=
       (projective_matrix_pos_semidef hG ((minors_ne_zero_iff_independent hG _).2 hμ)).conjTranspose_mul_mul_same _
-    obtain ⟨hMapIdentity, ⟨V, hV⟩, -⟩ := (hC N n C.toCone).2.2 y hy
-    refine ⟨by rw [hK]; exact hMinorPos, ?_, fun c hc => ?_⟩
+    obtain ⟨hConeProp, ⟨V, hV⟩, -⟩ := (hC N n C.toCone).2.2 y hy
+    refine ⟨by rw [hK]; exact hPosSemidef, ?_, fun c hc => ?_⟩
     · have hyT : C.IsTangent2 y y := by simpa using hV.2.1 0
-      rw [hK, hOfEq, ← hMinorPos.dotProduct_mulVec_zero_iff, projected_minor_matrix_apply,
+      rw [hK, hMatrixOf, ← hPosSemidef.dotProduct_mulVec_zero_iff, projected_minor_matrix_apply,
         projection_eq_self_of_tangent hC hs hy              hν hyT]
       simpa using minor_form_radial_zero hL hG hμ
-    · obtain ⟨hCoeff3, htan⟩ := hMapIdentity c hc
-      obtain ⟨μ', hμ'⟩ := exists_independent_value_rows hCoeff3
-      obtain ⟨ν', hν'⟩ := exists_independent_tangent_rows hC hs hCoeff3
+    · obtain ⟨hcMem, htan⟩ := hConeProp c hc
+      obtain ⟨μ', hμ'⟩ := exists_independent_value_rows hcMem
+      obtain ⟨ν', hν'⟩ := exists_independent_tangent_rows hC hs hcMem
       have hiff : ∀ W, C.IsTangent2 (c • y) W ↔ C.IsTangent2 y W := by
         intro W
         refine ⟨fun h => ?_, htan W⟩
-        have h' := (((hC N n C.toCone).2.2 _ hCoeff3).1 c⁻¹ (inv_ne_zero hc)).2 W h
+        have h' := (((hC N n C.toCone).2.2 _ hcMem).1 c⁻¹ (inv_ne_zero hc)).2 W h
         simpa [smul_smul, inv_mul_cancel₀ hc] using h'
-      rw [hK, cone_metric_matrix_eq_projected hL hG hC hs hCoeff3 hμ' hν']
+      rw [hK, cone_metric_matrix_eq_projected hL hG hC hs hcMem hμ' hν']
       have hm : projectedMinorMatrix C.value μ σ ν y = (‖c‖ ^ 2 : ℝ) • projectedMinorMatrix C.value μ' σ ν' (c • y) := by
         apply matrix_eq_of_quadratic_forms_eq
         intro W
         rw [Matrix.smul_mulVec, dotProduct_smul, projected_minor_matrix_apply, projected_minor_matrix_apply,
-          projection_eq_of_tangent_iff hC hs hCoeff3 hy hν' hν hiff]
+          projection_eq_of_tangent_iff hC hs hcMem hy hν' hν hiff]
         have hT := projection_tangent hC hs hy hν W
         have key := minor_form_rescale hL hG hC hy hμ hμ' (tangent_smul hT c⁻¹)
         rw [smul_inv_smul₀ hc, minor_form_smul_vector] at key
@@ -394,7 +394,7 @@ theorem base_input2 : MetricMatrixExistsOfBaseAndIdempotence := by
     have hy := hF.self_of_nhds.1
     obtain ⟨μ, hμ⟩ := exists_independent_value_rows hy
     obtain ⟨ν, hν⟩ := exists_independent_tangent_rows hC hs hy
-    rw [realQuadraticForm, cone_metric_matrix_eq_projected hL hG hC hs hy hμ hν, hOfEq, projected_minor_matrix_apply, Complex.ofReal_re,
+    rw [realQuadraticForm, cone_metric_matrix_eq_projected hL hG hC hs hy hμ hν, hMatrixOf, projected_minor_matrix_apply, Complex.ofReal_re,
       projection_eq_self_of_tangent hC hs hy hν (deriv_tangent hX.differentiableAt (hF.mono fun _ ht => ht.1))]
     exact levi_log_gram_eq_minor_form hL hG hX (analyticAt_value_frame hX hc) hF.self_of_nhds.2 hμ
       (hF.mono fun t ht _ => value_row_mem_frame_span hP ht _)

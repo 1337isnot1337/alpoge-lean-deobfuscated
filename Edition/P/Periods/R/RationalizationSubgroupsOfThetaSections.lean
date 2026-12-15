@@ -198,10 +198,10 @@ theorem exists_separating_projection_bound (cut : ThetaZeroSubgroupProjectionBou
   replace range (a) : p a ∈ X.vanishingSubgroup2 (r ^ 2) := by
     rw [← X.mem_real_vanishing_iff, ← mem, hp, ← map_smul]
     exact range _
-  have sym_withTensor_eq_ratSymp (a b : RatCharSpace (Fin g)) : sym (withTensor a) (withTensor b) = hyPolar a b := by simp [sym, hyPolar, withTensor, dotProduct]
+  have hSymTensor (a b : RatCharSpace (Fin g)) : sym (withTensor a) (withTensor b) = hyPolar a b := by simp [sym, hyPolar, withTensor, dotProduct]
   refine ⟨p, ⟨he.linear.imp fun A hA a => by rw [hp, hA], fun a b => ?_, fun a => RationalLattice.rational_to_real_injective ?_, ?_, fun l hl => ?_,
     fun σ a => ?_⟩, fun y hy => ?_⟩
-  · exact Rat.cast_injective (α := ℝ) (by rw [← sym_withTensor_eq_ratSymp, ← sym_withTensor_eq_ratSymp, hp, hp, he.adjoint])
+  · exact Rat.cast_injective (α := ℝ) (by rw [← hSymTensor, ← hSymTensor, hp, hp, he.adjoint])
   · rw [hp, hp, he.idempotent]
   · rintro rfl
     refine h fun F hF z => eq_zero_of_vanish_on_rational_points X.siegelProof hF.1 fun a => ?_

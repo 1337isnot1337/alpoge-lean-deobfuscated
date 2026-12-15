@@ -6,7 +6,7 @@ differential valuations associated with the three coordinates u, u − 1, and u�
 import P.Curves.W.WeightedCopyIngredientChain
 import P.Curves.M.MarkedNodalFamiliesAndHeightInputs
 
-namespace ArithmeticCore.SmoothCurveData.MainAssembly.EquivariantFiltrationPair
+namespace ArithmeticCore.SmoothCurveData.MainAssembly.DerivationExtension5
 open Polynomial IntermediateField KaehlerDifferential
 variable {F K : Type} [Field F] [Field K] [Algebra F K] {u : K} {W W' : ValuationSubring K}
 
@@ -127,8 +127,8 @@ theorem forms2 (hu : F⟮u⟯ = ⊤) (o : Over F W) (h : u ∈ W) (h0 : D F K u 
   | zero => exact ⟨0, zero_mem _, by simp⟩
   | add x y _ _ hx hy =>
     obtain ⟨e, he, rfl⟩ := hx
-    obtain ⟨e', heBound2, rfl⟩ := hy
-    exact ⟨e + e', add_mem he heBound2, by rw [add_smul]⟩
+    obtain ⟨e', heMem, rfl⟩ := hy
+    exact ⟨e + e', add_mem he heMem, by rw [add_smul]⟩
   | smul a x _ hx =>
     obtain ⟨e, he, rfl⟩ := hx
     exact ⟨algebraMap F K a * e, mul_mem (o a) he, by rw [mul_smul, algebraMap_smul]⟩
@@ -280,4 +280,4 @@ theorem valuation_log_differential_ratio (hu : F⟮u⟯ = ⊤) (o : Over F W) (h
       show c / u⁻¹ = -(c * (τ * -u ^ 2) * (1 - u⁻¹) * ((τ * (u * (u - 1)))⁻¹ * u)) by field_simp,
       Valuation.map_neg, map_mul, map_mul, g, W.valuation.map_one_sub_of_lt (valuation_inv_lt_one2 h), one_mul, one_mul]
 
-end ArithmeticCore.SmoothCurveData.MainAssembly.EquivariantFiltrationPair
+end ArithmeticCore.SmoothCurveData.MainAssembly.DerivationExtension5

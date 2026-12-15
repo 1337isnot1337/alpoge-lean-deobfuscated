@@ -28,7 +28,7 @@ theorem kaehlerD_ne_zero_of_transcendental (k L : Type) [Field k] [CharZero k] [
     algebraicIndependent_unique_type_iff.mpr ht
   have hxi : AlgebraicIndependent k (fun _ : Unit => x) :=
     algebraicIndependent_unique_type_iff.mpr hx
-  have htBound5 : IsTranscendenceBasis k (fun _ : Unit => t) := by
+  have hTranscendenceBasisT : IsTranscendenceBasis k (fun _ : Unit => t) := by
     rw [hti.isTranscendenceBasis_iff_isAlgebraic]
     have : FiniteDimensional (IntermediateField.adjoin k (Set.range fun _ : Unit => t)) L := by
       rw [Set.range_const]; exact hfin
@@ -37,7 +37,7 @@ theorem kaehlerD_ne_zero_of_transcendental (k L : Type) [Field k] [CharZero k] [
     exact Algebra.IsAlgebraic.trans _ (IntermediateField.adjoin k (Set.range fun _ : Unit => t)) _
   have hxb : IsTranscendenceBasis k (fun _ : Unit => x) :=
     AlgebraicIndependent.isTranscendenceBasis_of_trdeg_le_of_finite hxi
-      (by rw [← htBound5.cardinalMk_eq_trdeg])
+      (by rw [← hTranscendenceBasisT.cardinalMk_eq_trdeg])
   have : Algebra.IsAlgebraic (IntermediateField.adjoin k (Set.range fun _ : Unit => x)) L :=
     hxb.isAlgebraic_field
   have : Algebra.IsSeparable (IntermediateField.adjoin k (Set.range fun _ : Unit => x)) L :=
@@ -120,13 +120,13 @@ theorem mem_valuation_subring_of_sq_mem2 {O : ValuationSubring L} {y : L} (h : y
   rwa [map_pow, pow_le_one_iff two_ne_zero] at h
 
 theorem inv_y_smul_D_mem_span [CharZero k] {x y : L} (hP : y ^ 2 = x ^ 3 + x + 2) (hy : y ≠ 0)
-    (hD2 : KaehlerDifferential.D k L y =
+    (hDy4 : KaehlerDifferential.D k L y =
       ((3 * x ^ 2 + 1) / (2 * y)) • KaehlerDifferential.D k L x)
     (O : ValuationSubring L) :
     y⁻¹ • KaehlerDifferential.D k L x ∈ S (k := k) O := by
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap k L).injective
   by_cases hx : x ∈ O
-  · have hY5 : y ∈ O := mem_valuation_subring_of_sq_mem2 (by
+  · have hyMem64 : y ∈ O := mem_valuation_subring_of_sq_mem2 (by
       rw [hP]; exact add_mem (add_mem (pow_mem hx 3) hx) (ofNat_mem O 2))
     have hs : y⁻¹ = (56 : L)⁻¹ * (2 * (3 * x ^ 2 - 9 * x + 2) * ((3 * x ^ 2 + 1) / (2 * y))
         - (9 * x - 27) * y) := by
@@ -135,54 +135,54 @@ theorem inv_y_smul_D_mem_span [CharZero k] {x y : L} (hP : y ^ 2 = x ^ 3 + x + 2
     have he : y⁻¹ • KaehlerDifferential.D k L x = (56 : k)⁻¹ •
         ((2 * (3 * x ^ 2 - 9 * x + 2)) • KaehlerDifferential.D k L y +
           (-(9 * x - 27) * y) • KaehlerDifferential.D k L x) := by
-      rw [← algebraMap_smul L ((56 : k)⁻¹), hD2, hs]
+      rw [← algebraMap_smul L ((56 : k)⁻¹), hDy4, hs]
       simp only [map_inv₀, map_ofNat]
       module
     rw [he]
     exact Submodule.smul_mem _ _ (add_mem
       (smul_D_mem_span (mul_mem (ofNat_mem O 2) (add_mem (sub_mem (mul_mem (ofNat_mem O 3) (pow_mem hx 2))
-        (mul_mem (ofNat_mem O 9) hx)) (ofNat_mem O 2))) hY5)
-      (smul_D_mem_span (mul_mem (neg_mem (sub_mem (mul_mem (ofNat_mem O 9) hx) (ofNat_mem O 27))) hY5) hx))
-  · have exists_valuation_lt_one : 1 < O.valuation x := not_le.mp (fun h => hx ((O.valuation_le_one_iff x).mp h))
+        (mul_mem (ofNat_mem O 9) hx)) (ofNat_mem O 2))) hyMem64)
+      (smul_D_mem_span (mul_mem (neg_mem (sub_mem (mul_mem (ofNat_mem O 9) hx) (ofNat_mem O 27))) hyMem64) hx))
+  · have hOneLtValX : 1 < O.valuation x := not_le.mp (fun h => hx ((O.valuation_le_one_iff x).mp h))
     have hx0 : x ≠ 0 := by rintro rfl; exact hx O.zero_mem
-    have hsMem : x⁻¹ ∈ O := (O.mem_or_inv_mem x).resolve_left hx
-    have endpointPermutation : O.valuation x⁻¹ < 1 := by
-      rw [map_inv₀, inv_lt_one₀ (zero_lt_one.trans exists_valuation_lt_one)]; exact exists_valuation_lt_one
+    have hInvMem : x⁻¹ ∈ O := (O.mem_or_inv_mem x).resolve_left hx
+    have hValInvXLtOne : O.valuation x⁻¹ < 1 := by
+      rw [map_inv₀, inv_lt_one₀ (zero_lt_one.trans hOneLtValX)]; exact hOneLtValX
     have hv1 : O.valuation (1 + x⁻¹ * (x⁻¹ + 2 * x⁻¹ ^ 2)) = 1 :=
-      valuation_add_eq_one_of_lt (map_one _) (valuation_mul_lt_one2 endpointPermutation (add_mem hsMem (mul_mem (ofNat_mem O 2) (pow_mem hsMem 2))))
-    have hVSpec3 : O.valuation (-1 + x⁻¹ * (x⁻¹ + 4 * x⁻¹ ^ 2)) = 1 :=
-      valuation_add_eq_one_of_lt (by simp) (valuation_mul_lt_one2 endpointPermutation (add_mem hsMem (mul_mem (ofNat_mem O 4) (pow_mem hsMem 2))))
-    have auxiliaryBlockCompatibility : -1 + x⁻¹ * (x⁻¹ + 4 * x⁻¹ ^ 2) = (4 + x - x ^ 3) / x ^ 3 := by
+      valuation_add_eq_one_of_lt (map_one _) (valuation_mul_lt_one2 hValInvXLtOne (add_mem hInvMem (mul_mem (ofNat_mem O 2) (pow_mem hInvMem 2))))
+    have hValInvXExprEqOne : O.valuation (-1 + x⁻¹ * (x⁻¹ + 4 * x⁻¹ ^ 2)) = 1 :=
+      valuation_add_eq_one_of_lt (by simp) (valuation_mul_lt_one2 hValInvXLtOne (add_mem hInvMem (mul_mem (ofNat_mem O 4) (pow_mem hInvMem 2))))
+    have hIdentity18 : -1 + x⁻¹ * (x⁻¹ + 4 * x⁻¹ ^ 2) = (4 + x - x ^ 3) / x ^ 3 := by
       field_simp; ring
     have hden : 4 + x - x ^ 3 ≠ 0 := by
       intro h0
-      rw [auxiliaryBlockCompatibility, h0, zero_div, map_zero] at hVSpec3
-      exact zero_ne_one hVSpec3
+      rw [hIdentity18, h0, zero_div, map_zero] at hValInvXExprEqOne
+      exact zero_ne_one hValInvXExprEqOne
     have hu : x / y ∈ O := by
       apply mem_valuation_subring_of_sq_mem2
       have : (x / y) ^ 2 = x⁻¹ * (1 + x⁻¹ * (x⁻¹ + 2 * x⁻¹ ^ 2))⁻¹ := by
         rw [div_pow, hP]; field_simp; ring
-      rw [this]; exact mul_mem hsMem (inv_mem' hv1)
+      rw [this]; exact mul_mem hInvMem (inv_mem' hv1)
     have hc : 2 * y ^ 2 / (4 + x - x ^ 3) ∈ O := by
       have : 2 * y ^ 2 / (4 + x - x ^ 3) =
           2 * (1 + x⁻¹ * (x⁻¹ + 2 * x⁻¹ ^ 2)) * (-1 + x⁻¹ * (x⁻¹ + 4 * x⁻¹ ^ 2))⁻¹ := by
-        rw [hP, auxiliaryBlockCompatibility]; field_simp; ring
+        rw [hP, hIdentity18]; field_simp; ring
       rw [this]
-      exact mul_mem (mul_mem (ofNat_mem O 2) (add_mem (one_mem O) (mul_mem hsMem
-        (add_mem hsMem (mul_mem (ofNat_mem O 2) (pow_mem hsMem 2)))))) (inv_mem' hVSpec3)
-    have hSqrtLe4 : y⁻¹ = 2 * y ^ 2 / (4 + x - x ^ 3) *
+      exact mul_mem (mul_mem (ofNat_mem O 2) (add_mem (one_mem O) (mul_mem hInvMem
+        (add_mem hInvMem (mul_mem (ofNat_mem O 2) (pow_mem hInvMem 2)))))) (inv_mem' hValInvXExprEqOne)
+    have hInvYIdentity : y⁻¹ = 2 * y ^ 2 / (4 + x - x ^ 3) *
         (y⁻¹ ^ 2 * (y - x * ((3 * x ^ 2 + 1) / (2 * y)))) := by
       field_simp
       linear_combination (-2) * hP
     have he : y⁻¹ • KaehlerDifferential.D k L x =
         (2 * y ^ 2 / (4 + x - x ^ 3)) • KaehlerDifferential.D k L (x / y) := by
-      rw [Derivation.leibniz_div, hD2]
-      conv_lhs => rw [hSqrtLe4]
+      rw [Derivation.leibniz_div, hDy4]
+      conv_lhs => rw [hInvYIdentity]
       module
     rw [he]; exact smul_D_mem_span hc hu
 
 theorem inv_y_tau_explicit_identity {L : Type} [Field L] [CharZero L] {x y τ M R : L} (hP : y ^ 2 = x ^ 3 + x + 2)
-    (hy : y ≠ 0) (hTauNonneg : τ ≠ 0) (hX : x + 1 ≠ 0) (hN : 2 * M + R + 1 ≠ 0)
+    (hy : y ≠ 0) (hTauNe9 : τ ≠ 0) (hX : x + 1 ≠ 0) (hN : 2 * M + R + 1 ≠ 0)
     (hE : (R + 1) * ((x + 1) ^ 2 - 3 * (x + 1) + 4) +
       (2 * M + R + 1) * (x + 1) * (2 * (x + 1) - 3) ≠ 0) :
     (y * τ)⁻¹ = 2 * (2 * M + R + 1) / ((R + 1) * ((x + 1) ^ 2 - 3 * (x + 1) + 4) +
@@ -199,35 +199,35 @@ theorem inv_y_tau_explicit_identity {L : Type} [Field L] [CharZero L] {x y τ M 
     div_self (mul_ne_zero hE (mul_ne_zero two_ne_zero hN)), one_mul]
 
 theorem inv_y_tau_smul_D_mem_span [CharZero k] {x y τ : L} {c : k} {m n : ℕ} (hP : y ^ 2 = x ^ 3 + x + 2) (hy : y ≠ 0)
-    (hX : x + 1 ≠ 0) (hTauNonneg : τ ≠ 0) (hc : c ≠ 0) (hm : 0 < m) (hmn : 2 * m < n)
+    (hX : x + 1 ≠ 0) (hTauNe9 : τ ≠ 0) (hc : c ≠ 0) (hm : 0 < m) (hmn : 2 * m < n)
     (hτ : τ ^ n = c • (x + 1) ^ m)
-    (hD2 : KaehlerDifferential.D k L y =
+    (hDy4 : KaehlerDifferential.D k L y =
       ((3 * x ^ 2 + 1) / (2 * y)) • KaehlerDifferential.D k L x)
     (hDTau2 : KaehlerDifferential.D k L τ =
       ((m : L) * τ / ((n : L) * (x + 1))) • KaehlerDifferential.D k L x)
     (O : ValuationSubring L) (hO : ∀ c : k, algebraMap k L c ∈ O) :
     (y * τ)⁻¹ • KaehlerDifferential.D k L x ∈ S (k := k) O := by
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap k L).injective
-  by_cases hMemO13 : τ⁻¹ ∈ O
-  · rw [mul_inv, mul_comm, ← smul_smul]; exact smul_mem' hMemO13 (inv_y_smul_D_mem_span hP hy hD2 O)
-  have hTau10 : O.valuation τ < 1 := by
-    have : 1 < O.valuation τ⁻¹ := not_le.mp (fun h => hMemO13 ((O.valuation_le_one_iff _).mp h))
-    rwa [map_inv₀, one_lt_inv₀ ((Valuation.pos_iff _).mpr hTauNonneg)] at this
-  have firstSixCoordinate : O.valuation (x + 1) < 1 := by
+  by_cases hTauMem28 : τ⁻¹ ∈ O
+  · rw [mul_inv, mul_comm, ← smul_smul]; exact smul_mem' hTauMem28 (inv_y_smul_D_mem_span hP hy hDy4 O)
+  have hValTauLtOne : O.valuation τ < 1 := by
+    have : 1 < O.valuation τ⁻¹ := not_le.mp (fun h => hTauMem28 ((O.valuation_le_one_iff _).mp h))
+    rwa [map_inv₀, one_lt_inv₀ ((Valuation.pos_iff _).mpr hTauNe9)] at this
+  have hValXAddOneLtOne : O.valuation (x + 1) < 1 := by
     have h1 : O.valuation τ ^ n = O.valuation (x + 1) ^ m := by
       rw [← map_pow, hτ, Algebra.smul_def, map_mul, valuation_algebraMap_eq_one hO hc, one_mul, map_pow]
-    rw [← pow_lt_one_iff hm.ne', ← h1, pow_lt_one_iff (by omega)]; exact hTau10
-  have hIntegral45 : x + 1 ∈ O := (O.valuation_le_one_iff _).mp firstSixCoordinate.le
-  have hXIntegral : x ∈ O := by simpa using sub_mem hIntegral45 (one_mem O)
-  have hY5 : y ∈ O := mem_valuation_subring_of_sq_mem2 (by
-    rw [hP]; exact add_mem (add_mem (pow_mem hXIntegral 3) hXIntegral) (ofNat_mem O 2))
+    rw [← pow_lt_one_iff hm.ne', ← h1, pow_lt_one_iff (by omega)]; exact hValTauLtOne
+  have hXAddOneMem : x + 1 ∈ O := (O.valuation_le_one_iff _).mp hValXAddOneLtOne.le
+  have hXMem : x ∈ O := by simpa using sub_mem hXAddOneMem (one_mem O)
+  have hyMem64 : y ∈ O := mem_valuation_subring_of_sq_mem2 (by
+    rw [hP]; exact add_mem (add_mem (pow_mem hXMem 3) hXMem) (ofNat_mem O 2))
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_lt hmn
   have hq : O.valuation ((x + 1) ^ 2 - 3 * (x + 1) + 4) = 1 := by
     have h4 : O.valuation (4 : L) = 1 := by exact_mod_cast valuation_natCast_eq_one hO (N := 4) (by norm_num)
     rw [show (x + 1) ^ 2 - 3 * (x + 1) + 4 = 4 + (x + 1) * ((x + 1) - 3) by ring]
-    exact valuation_add_eq_one_of_lt h4 (valuation_mul_lt_one2 firstSixCoordinate (sub_mem hIntegral45 (ofNat_mem O 3)))
+    exact valuation_add_eq_one_of_lt h4 (valuation_mul_lt_one2 hValXAddOneLtOne (sub_mem hXAddOneMem (ofNat_mem O 3)))
   have hρ : y / τ ∈ O := by
-    have auxiliaryBlockCompatibility : (y / τ) ^ (2 * (2 * m + r + 1)) * (algebraMap k L c) ^ 2 =
+    have hIdentity18 : (y / τ) ^ (2 * (2 * m + r + 1)) * (algebraMap k L c) ^ 2 =
         (x + 1) ^ (r + 1) * ((x + 1) ^ 2 - 3 * (x + 1) + 4) ^ (2 * m + r + 1) := by
       have hy2 : y ^ 2 = (x + 1) * ((x + 1) ^ 2 - 3 * (x + 1) + 4) := by rw [hP]; ring
       rw [Algebra.smul_def] at hτ
@@ -236,11 +236,11 @@ theorem inv_y_tau_smul_D_mem_span [CharZero k] {x y τ : L} {c : k} {m n : ℕ} 
       field_simp
       ring
     apply (O.valuation_le_one_iff _).mp
-    have := congrArg O.valuation auxiliaryBlockCompatibility
+    have := congrArg O.valuation hIdentity18
     rw [map_mul, map_pow, map_pow, valuation_algebraMap_eq_one hO hc, one_pow, mul_one, map_mul, map_pow, map_pow,
       hq, one_pow, mul_one] at this
     rw [← pow_le_one_iff (n := 2 * (2 * m + r + 1)) (by omega), this]
-    exact pow_le_one' firstSixCoordinate.le _
+    exact pow_le_one' hValXAddOneLtOne.le _
   push_cast at hDTau2
   have hNO : 2 * (m : L) + r + 1 ∈ O :=
     add_mem (add_mem (mul_mem (ofNat_mem O 2) (natCast_mem O m)) (natCast_mem O r)) (one_mem O)
@@ -251,10 +251,10 @@ theorem inv_y_tau_smul_D_mem_span [CharZero k] {x y τ : L} {c : k} {m n : ℕ} 
         (2 * (m : L) + r + 1) * (x + 1) * (2 * (x + 1) - 3) = ((4 * (r + 1) : ℕ) : L) +
         (x + 1) * (((r : L) + 1) * ((x + 1) - 3) + (2 * (m : L) + r + 1) * (2 * (x + 1) - 3))
         by push_cast; ring]
-    refine valuation_add_eq_one_of_lt h4 (valuation_mul_lt_one2 firstSixCoordinate (add_mem (mul_mem (add_mem (natCast_mem O r) (one_mem O))
-      (sub_mem hIntegral45 (ofNat_mem O 3))) (mul_mem hNO
-        (sub_mem (mul_mem (ofNat_mem O 2) hIntegral45) (ofNat_mem O 3)))))
-  have hENonneg : ((r : L) + 1) * ((x + 1) ^ 2 - 3 * (x + 1) + 4) +
+    refine valuation_add_eq_one_of_lt h4 (valuation_mul_lt_one2 hValXAddOneLtOne (add_mem (mul_mem (add_mem (natCast_mem O r) (one_mem O))
+      (sub_mem hXAddOneMem (ofNat_mem O 3))) (mul_mem hNO
+        (sub_mem (mul_mem (ofNat_mem O 2) hXAddOneMem) (ofNat_mem O 3)))))
+  have hPolynomialIdentity : ((r : L) + 1) * ((x + 1) ^ 2 - 3 * (x + 1) + 4) +
       (2 * (m : L) + r + 1) * (x + 1) * (2 * (x + 1) - 3) ≠ 0 := by
     intro h0; rw [h0, map_zero] at hE; exact zero_ne_one hE
   have hN : 2 * (m : L) + r + 1 ≠ 0 := by exact_mod_cast (by omega : 2 * m + r + 1 ≠ 0)
@@ -262,8 +262,8 @@ theorem inv_y_tau_smul_D_mem_span [CharZero k] {x y τ : L} {c : k} {m n : ℕ} 
       (((r : L) + 1) * ((x + 1) ^ 2 - 3 * (x + 1) + 4) +
         (2 * (m : L) + r + 1) * (x + 1) * (2 * (x + 1) - 3))) •
       KaehlerDifferential.D k L (y / τ) := by
-    rw [Derivation.leibniz_div, hD2, hDTau2]
-    conv_lhs => rw [inv_y_tau_explicit_identity hP hy hTauNonneg hX hN hENonneg]
+    rw [Derivation.leibniz_div, hDy4, hDTau2]
+    conv_lhs => rw [inv_y_tau_explicit_identity hP hy hTauNe9 hX hN hPolynomialIdentity]
     module
   rw [he]
   exact smul_D_mem_span (by rw [div_eq_mul_inv]; exact mul_mem (mul_mem (ofNat_mem O 2) hNO) (inv_mem' hE))
@@ -289,14 +289,14 @@ theorem twisted_differential_regular : GenusObstructionFromFiniteDimension := by
     intro h0; apply hx
     rw [show x = algebraMap k L (-1) by rw [map_neg, map_one]; linear_combination h0]
     exact isAlgebraic_algebraMap _
-  have hTauNonneg : τ ≠ 0 := by
+  have hTauNe9 : τ ≠ 0 := by
     rintro rfl
     rw [zero_pow (by omega), Algebra.smul_def, eq_comm, mul_eq_zero] at hτ
     rcases hτ with h | h
     · exact hc (by simpa using h)
     · exact hX (pow_eq_zero_iff hm.ne' |>.mp h)
-  have hCoeff2 := twisted_differential_regular.kaehlerD_ne_zero_of_transcendental k L hC x hx
-  have hD2 : KaehlerDifferential.D k L y =
+  have hDifferentialX := twisted_differential_regular.kaehlerD_ne_zero_of_transcendental k L hC x hx
+  have hDy4 : KaehlerDifferential.D k L y =
       ((3 * x ^ 2 + 1) / (2 * y)) • KaehlerDifferential.D k L x := by
     apply twisted_differential_regular.eq_div_smul_of_smul_eq (mul_ne_zero two_ne_zero hy)
     have h := congrArg (KaehlerDifferential.D k L) hP
@@ -317,9 +317,9 @@ theorem twisted_differential_regular : GenusObstructionFromFiniteDimension := by
     have h2 : (((n' : L) + 1) * τ ^ n') • KaehlerDifferential.D k L τ =
         (algebraMap k L c * ((m' : L) + 1) * (x + 1) ^ m') • KaehlerDifferential.D k L x := by
       linear_combination (norm := module) h
-    have hnNonneg : ((n' : L) + 1) * τ ^ n' ≠ 0 :=
-      mul_ne_zero (by exact_mod_cast n'.succ_ne_zero) (pow_ne_zero _ hTauNonneg)
-    rw [twisted_differential_regular.eq_div_smul_of_smul_eq hnNonneg h2]
+    have hSuccMulTauPowNeZero : ((n' : L) + 1) * τ ^ n' ≠ 0 :=
+      mul_ne_zero (by exact_mod_cast n'.succ_ne_zero) (pow_ne_zero _ hTauNe9)
+    rw [twisted_differential_regular.eq_div_smul_of_smul_eq hSuccMulTauPowNeZero h2]
     congr 1
     rw [Algebra.smul_def] at hτ
     have hn1 : (n' : L) + 1 ≠ 0 := by exact_mod_cast n'.succ_ne_zero
@@ -328,10 +328,10 @@ theorem twisted_differential_regular : GenusObstructionFromFiniteDimension := by
     linear_combination (-1) * hτ
   have mem_maxIdeal_iff : y⁻¹ • KaehlerDifferential.D k L x ∈ regularDifferentials2 k L := by
     simp only [regularDifferentials2, Submodule.mem_iInf]
-    exact fun O _ => twisted_differential_regular.inv_y_smul_D_mem_span hP hy hD2 O
+    exact fun O _ => twisted_differential_regular.inv_y_smul_D_mem_span hP hy hDy4 O
   have mem_span_iff2 : (y * τ)⁻¹ • KaehlerDifferential.D k L x ∈ regularDifferentials2 k L := by
     simp only [regularDifferentials2, Submodule.mem_iInf]
-    exact fun O hO => twisted_differential_regular.inv_y_tau_smul_D_mem_span hP hy hX hTauNonneg hc hm hmn hτ hD2 hDTau2 O hO
+    exact fun O hO => twisted_differential_regular.inv_y_tau_smul_D_mem_span hP hy hX hTauNe9 hc hm hmn hτ hDy4 hDTau2 O hO
   have hli : LinearIndependent k ![(⟨_, mem_maxIdeal_iff⟩ : regularDifferentials2 k L), ⟨_, mem_span_iff2⟩] := by
     rw [LinearIndependent.pair_iff]
     intro a b hab
@@ -342,20 +342,20 @@ theorem twisted_differential_regular : GenusObstructionFromFiniteDimension := by
     have h' : algebraMap k L a * τ + algebraMap k L b = 0 := by
       rcases h with h | h
       · field_simp at h; linear_combination h
-      · exact absurd h hCoeff2
+      · exact absurd h hDifferentialX
     by_cases ha : a = 0
     · subst ha
       simp only [map_zero, zero_mul, zero_add] at h'
       exact ⟨rfl, by simpa using h'⟩
     · exfalso; apply hx
       have ha' : algebraMap k L a ≠ 0 := by simpa using ha
-      have hTauLe : τ = algebraMap k L (-b / a) := by
+      have hTauEqMappedRatio : τ = algebraMap k L (-b / a) := by
         rw [map_div₀, map_neg]; field_simp; linear_combination h'
-      have hPowBound8 : (x + 1) ^ m = algebraMap k L (c⁻¹ * (-b / a) ^ n) := by
+      have hXAddOnePowEqMap : (x + 1) ^ m = algebraMap k L (c⁻¹ * (-b / a) ^ n) := by
         have hc' : algebraMap k L c ≠ 0 := by simpa using hc
-        rw [map_mul, map_pow, ← hTauLe, hτ, Algebra.smul_def, map_inv₀]; field_simp
-      have hXStep : IsAlgebraic k (x + 1) := IsAlgebraic.of_pow hm (hPowBound8 ▸ isAlgebraic_algebraMap _)
-      simpa using hXStep.sub (isAlgebraic_one (R := k))
+        rw [map_mul, map_pow, ← hTauEqMappedRatio, hτ, Algebra.smul_def, map_inv₀]; field_simp
+      have hXAddOneAlgebraic : IsAlgebraic k (x + 1) := IsAlgebraic.of_pow hm (hXAddOnePowEqMap ▸ isAlgebraic_algebraMap _)
+      simpa using hXAddOneAlgebraic.sub (isAlgebraic_one (R := k))
   have := hli.fintype_card_le_finrank
   simpa [genus2] using this
 

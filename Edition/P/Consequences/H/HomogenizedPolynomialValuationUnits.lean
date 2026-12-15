@@ -17,8 +17,8 @@ private lemma homogenized_eval_mul {R : Type} [CommRing R] {n : ℕ} {f : R[X]}
   rw [homogeneousEval2, eval_eq_sum_range' (Nat.lt_succ_of_le hf), Finset.mul_sum]
   refine Finset.sum_congr rfl fun i hi => ?_
   have hi : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  have hzBound : z ^ n = z ^ (n - i) * z ^ i := by rw [← pow_add, Nat.sub_add_cancel hi]
-  rw [hzBound, mul_pow]
+  have hPowSplit16 : z ^ n = z ^ (n - i) * z ^ i := by rw [← pow_add, Nat.sub_add_cancel hi]
+  rw [hPowSplit16, mul_pow]
   ring
 
 private lemma homogenized_eval_sub_factor {R : Type} [CommRing R] (n : ℕ) (f : R[X]) (x y z : R) :
@@ -55,40 +55,40 @@ theorem homogenized_eval_eq_pow_mul_eval {K : Type} [Field K] {n : ℕ} {f : K[X
   rw [eval_eq_sum_range' (Nat.lt_succ_of_le hf), Finset.mul_sum, homogeneousEval2]
   refine Finset.sum_congr rfl fun i hi => ?_
   have hi : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  have hzBound : z ^ n = z ^ (n - i) * z ^ i := by rw [← pow_add, Nat.sub_add_cancel hi]
+  have hPowSplit16 : z ^ n = z ^ (n - i) * z ^ i := by rw [← pow_add, Nat.sub_add_cancel hi]
   have hzi : z ^ i ≠ 0 := pow_ne_zero _ hz
-  rw [hzBound, div_pow]
+  rw [hPowSplit16, div_pow]
   field_simp
 
 theorem root_factor_valuation_eq_one {L : Type} [Field L] [NumberField L]
     (v : HeightOneSpectrum (𝓞 L)) {n : ℕ} {f : L[X]} (hf : f.natDegree ≤ n)
-    (hCoeffBound : ∀ i, v.valuation L (f.coeff i) ≤ 1) {e : L} (he : f.IsRoot e)
-    (hRealization : v.valuation L e ≤ 1) {x z : L} (hx : v.valuation L x ≤ 1) (hz : v.valuation L z ≤ 1)
+    (hIntegral100 : ∀ i, v.valuation L (f.coeff i) ≤ 1) {e : L} (he : f.IsRoot e)
+    (heValLeOne : v.valuation L e ≤ 1) {x z : L} (hx : v.valuation L x ≤ 1) (hz : v.valuation L z ≤ 1)
     (hF : v.valuation L (homogeneousEval2 n f x z) = 1) : v.valuation L (x - e * z) = 1 := by
   set w := v.valuation L
-  have hEvalOne : w (e * z) ≤ 1 := by rw [map_mul]; exact mul_le_one' hRealization hz
+  have hValLe : w (e * z) ≤ 1 := by rw [map_mul]; exact mul_le_one' heValLeOne hz
   have hQ : w (∑ i ∈ Finset.range (n + 1),
       f.coeff i * (∑ j ∈ Finset.range i, x ^ j * (e * z) ^ (i - 1 - j)) * z ^ (n - i)) ≤ 1 := by
     refine w.map_sum_le fun i _ => ?_
     rw [map_mul, map_mul, map_pow]
-    refine mul_le_one' (mul_le_one' (hCoeffBound i) (w.map_sum_le fun j _ => ?_)) (pow_le_one' hz _)
+    refine mul_le_one' (mul_le_one' (hIntegral100 i) (w.map_sum_le fun j _ => ?_)) (pow_le_one' hz _)
     rw [map_mul, map_pow, map_pow]
-    exact mul_le_one' (pow_le_one' hx _) (pow_le_one' hEvalOne _)
+    exact mul_le_one' (pow_le_one' hx _) (pow_le_one' hValLe _)
   have hfac := homogenized_eval_sub_factor n f x (e * z) z
   rw [homogenized_eval_mul hf, he.eq_zero, mul_zero, sub_zero] at hfac
   rw [hfac, map_mul] at hF
-  exact left_eq_one_of_mul_eq_one ((w.map_sub _ _).trans (max_le hx hEvalOne)) hQ hF
+  exact left_eq_one_of_mul_eq_one ((w.map_sub _ _).trans (max_le hx hValLe)) hQ hF
 
 theorem homogenizing_valuation_eq_one {L : Type} [Field L] [NumberField L]
     (v : HeightOneSpectrum (𝓞 L)) {n : ℕ} {f : L[X]} (hf : f.natDegree < n)
-    (hCoeffBound : ∀ i, v.valuation L (f.coeff i) ≤ 1) {x z : L} (hx : v.valuation L x ≤ 1)
+    (hIntegral100 : ∀ i, v.valuation L (f.coeff i) ≤ 1) {x z : L} (hx : v.valuation L x ≤ 1)
     (hz : v.valuation L z ≤ 1) (hF : v.valuation L (homogeneousEval2 n f x z) = 1) :
     v.valuation L z = 1 := by
   set w := v.valuation L
   have hQ : w (∑ i ∈ Finset.range (n + 1), f.coeff i * x ^ i * z ^ (n - i - 1)) ≤ 1 := by
     refine w.map_sum_le fun i _ => ?_
     rw [map_mul, map_mul, map_pow, map_pow]
-    exact mul_le_one' (mul_le_one' (hCoeffBound i) (pow_le_one' hx _)) (pow_le_one' hz _)
+    exact mul_le_one' (mul_le_one' (hIntegral100 i) (pow_le_one' hx _)) (pow_le_one' hz _)
   rw [homogenized_factor_of_degree_lt hf, map_mul] at hF
   exact left_eq_one_of_mul_eq_one hz hQ hF
 

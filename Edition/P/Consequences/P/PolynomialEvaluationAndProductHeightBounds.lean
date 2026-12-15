@@ -87,19 +87,19 @@ private lemma mulHeightBound_le_of_int_coeffs {K : Type} [Field K] [CharZero K]
     {B : ℝ} (hB : 0 ≤ B) {M : ℕ} (hM : ∀ j, (q j).support.card ≤ M)
     (hq : ∀ j, ∀ s ∈ (q j).support, ∃ m : ℤ, (q j).coeff s = m ∧ |(m : ℝ)| ≤ B) :
     mulHeightBound q ≤ (M * B) ^ totalWeight K := by
-  have hSup4 (v : AbsoluteValue K ℝ) :
+  have hSupLe9 (v : AbsoluteValue K ℝ) :
       ⨆ j, (AddMonoidAlgebra.coeff (q j)).sum (fun _ c ↦ v c) ≤ M * B := by
     refine Real.iSup_le (fun j ↦ ?_) (by positivity)
     calc (AddMonoidAlgebra.coeff (q j)).sum (fun _ c ↦ v c)
         = ∑ s ∈ (q j).support, v ((q j).coeff s) := rfl
       _ ≤ ∑ _s ∈ (q j).support, B := by
           refine Finset.sum_le_sum fun s hs ↦ ?_
-          obtain ⟨m, hm, hBLe3⟩ := hq j s hs
+          obtain ⟨m, hm, hCoeff31⟩ := hq j s hs
           rw [hm]
-          exact (absoluteValue_intCast_le_abs v m).trans hBLe3
+          exact (absoluteValue_intCast_le_abs v m).trans hCoeff31
       _ = (q j).support.card * B := by rw [Finset.sum_const, nsmul_eq_mul]
       _ ≤ M * B := by gcongr; exact_mod_cast hM j
-  have hSupCoeffLe (v : nonarchAbsVal (K := K)) :
+  have hSupEqOne (v : nonarchAbsVal (K := K)) :
       ⨆ j, max (⨆ s : (q j).support, v.val ((q j).coeff s)) 1 = 1 := by
     have hWitness := isNonarchimedean _ v.prop
     refine le_antisymm (Real.iSup_le (fun j ↦ max_le (Real.iSup_le (fun s ↦ ?_) zero_le_one) le_rfl)
@@ -114,10 +114,10 @@ private lemma mulHeightBound_le_of_int_coeffs {K : Type} [Field K] [CharZero K]
           ∏ᶠ v : nonarchAbsVal, ⨆ j, max (⨆ s : (q j).support, v.val ((q j).coeff s)) 1 :=
         mulHeightBound_eq q
     _ ≤ (archAbsVal.map fun _ : AbsoluteValue K ℝ ↦ (M * B : ℝ)).prod := by
-        rw [finprod_congr hSupCoeffLe, finprod_one, mul_one]
+        rw [finprod_congr hSupEqOne, finprod_one, mul_one]
         exact Multiset.prod_map_le_prod_map₀ _ _
           (fun v _ ↦ Real.iSup_nonneg fun j ↦ Finsupp.sum_nonneg fun _ _ ↦ by positivity)
-          fun v _ ↦ hSup4 v
+          fun v _ ↦ hSupLe9 v
     _ = (M * B) ^ totalWeight K := by rw [Multiset.map_const', Multiset.prod_replicate]; rfl
 
 theorem ht_aeval_int_polynomial_le {F : Type} [Field F] [NumberField F] (g : ℤ[X]) {H : ℕ}
@@ -140,20 +140,20 @@ theorem ht_aeval_int_polynomial_le {F : Type} [Field F] [NumberField F] (g : ℤ
   have hB : ∀ j, ∀ s ∈ (q j).support, ∃ m : ℤ, (q j).coeff s = m ∧
       |(m : ℝ)| ≤ (((N + 1) * (H + 1) : ℕ) : ℝ) := by
     intro j s _
-    obtain ⟨m, hm, hBLe3⟩ := homogenization_coeff_int_bound N (![g, 1] j) s
+    obtain ⟨m, hm, hCoeff31⟩ := homogenization_coeff_int_bound N (![g, 1] j) s
     refine ⟨m, by simp [q, MvPolynomial.coeff_map, hm], ?_⟩
     have h : |m| ≤ (((N + 1) * (H + 1) : ℕ) : ℤ) := by
-      refine hBLe3.trans ((Finset.sum_le_sum fun i _ ↦ hG j i).trans ?_)
+      refine hCoeff31.trans ((Finset.sum_le_sum fun i _ ↦ hG j i).trans ?_)
       simp
     rw [← Int.cast_abs]
     exact_mod_cast h
-  have hOneLe2 : (1 : ℝ) ≤ C := by
+  have hOneLeC : (1 : ℝ) ≤ C := by
     rw [hCEq]
     exact_mod_cast Nat.one_le_iff_ne_zero.mpr (by positivity)
   have key : max (Height.mulHeightBound q) 1 ≤ C ^ Height.totalWeight F := by
     refine max_le ((mulHeightBound_le_of_int_coeffs q (by positivity) (M := N + 1) (fun j ↦
       (Finset.card_le_card (MvPolynomial.support_map_subset _ _)).trans
-        (homogenization_support_card_le _ _)) hB).trans (le_of_eq ?_)) (one_le_pow₀ hOneLe2)
+        (homogenization_support_card_le _ _)) hB).trans (le_of_eq ?_)) (one_le_pow₀ hOneLeC)
     rw [hCEq]; push_cast; ring
   have hK : log (max (Height.mulHeightBound q) 1) ≤ log C * Module.finrank ℚ F := by
     calc log (max (Height.mulHeightBound q) 1) ≤ log (C ^ Height.totalWeight F) :=
@@ -184,7 +184,7 @@ theorem abs_coeff_prod_le_of_total_degree {ι : Type} (J : Finset ι) (f : ι �
   classical
   set v := Int.castRingHom ℂ
   have hWitness : Isometry v := Complex.isometry_intCast
-  have hdeg : ∀ i ∈ J, (f i).natDegree ≤ e := fun i hi ↦
+  have hDegLe : ∀ i ∈ J, (f i).natDegree ≤ e := fun i hi ↦
     (Finset.single_le_sum (fun j _ ↦ Nat.zero_le _) hi).trans he
   have hcard : J.card ≤ e := by
     simpa using (Finset.sum_le_sum hIndexJ).trans he
@@ -200,8 +200,8 @@ theorem abs_coeff_prod_le_of_total_degree {ι : Type} (J : Finset ι) (f : ι �
       _ = (f i).support.card * ((H : ℝ) + 1) := by rw [Finset.sum_const, nsmul_eq_mul]
       _ ≤ (e + 1) * (H + 1) := by
           gcongr
-          exact_mod_cast (card_supp_le_succ_natDegree _).trans (by have := hdeg i hi; omega)
-  have hProdBound : ∀ s : Finset ι,
+          exact_mod_cast (card_supp_le_succ_natDegree _).trans (by have := hDegLe i hi; omega)
+  have hMahlerProd : ∀ s : Finset ι,
       (∏ i ∈ s, f i).mapMahlerMeasure v = ∏ i ∈ s, (f i).mapMahlerMeasure v := by
     intro s
     induction s using Finset.induction_on with
@@ -212,7 +212,7 @@ theorem abs_coeff_prod_le_of_total_degree {ι : Type} (J : Finset ι) (f : ι �
     exact_mod_cast (Nat.choose_le_two_pow _ _).trans
       (Nat.pow_le_pow_right (by norm_num) ((natDegree_prod_le _ _).trans he))
   have h3 : P.mapMahlerMeasure v ≤ ((e + 1) * (H + 1) : ℝ) ^ e := by
-    rw [hProdBound]
+    rw [hMahlerProd]
     calc ∏ i ∈ J, (f i).mapMahlerMeasure v ≤ ∏ _i ∈ J, ((e + 1) * (H + 1) : ℝ) :=
           Finset.prod_le_prod₀ (fun i _ ↦ mapMahlerMeasure_nonneg _ _) hM
       _ = ((e + 1) * (H + 1) : ℝ) ^ J.card := by simp

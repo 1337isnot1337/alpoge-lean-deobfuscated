@@ -37,7 +37,7 @@ private lemma ModularExpansionData.hasSum_double_q_expansion {p : ℕ} [Fact p.P
       (Function.Periodic.qParam p τ ^ A * Function.Periodic.qParam p σ ^ A * (n * R ψ τ σ)) := by
   set T : ℂ := Function.Periodic.qParam p τ
   set U : ℂ := Function.Periodic.qParam p σ
-  have hbSq : ∀ i i', HasSum
+  have hProdHasSum : ∀ i i', HasSum
       (fun q : ℕ × ℕ => ((β i q.1 : ℂ) * T ^ q.1) * ((β i' q.2 : ℂ) * U ^ q.2))
       ((T ^ A * b i τ) * (U ^ A * b i' σ)) := by
     intro i i'
@@ -46,7 +46,7 @@ private lemma ModularExpansionData.hasSum_double_q_expansion {p : ℕ} [Fact p.P
     have h := hasSum_mul_prod hF hG
     simpa only using h
   convert hasSum_sum (s := Finset.univ) fun i _ => hasSum_sum (s := Finset.univ) fun i' _ =>
-    (hbSq i i').mul_left (m ψ i i' : ℂ) using 1
+    (hProdHasSum i i').mul_left (m ψ i i' : ℂ) using 1
   · funext q
     push_cast
     simp only [Finset.sum_mul]
@@ -57,8 +57,8 @@ private lemma ModularExpansionData.hasSum_double_q_expansion {p : ℕ} [Fact p.P
 variable {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L]
 
 open QExpansionApprox in
-theorem exists_approx_valuation_bound (hW8 : frickeInvariance) (hWBound : frickeIntegralExpansion) (hIndexJ : latticeJEqJ)
-    (hQBound : TwoVariableQExpansionPolynomialInJ) {W₁ W₂ : WeierstrassCurve F} (hΔ₁ : W₁.Δ ≠ 0) (hDisc : W₂.Δ ≠ 0)
+theorem exists_approx_valuation_bound (hFrickeInv : frickeInvariance) (hFrickeExp : frickeIntegralExpansion) (hIndexJ : latticeJEqJ)
+    (hTwoVarQExp : TwoVariableQExpansionPolynomialInJ) {W₁ W₂ : WeierstrassCurve F} (hΔ₁ : W₁.Δ ≠ 0) (hDiscTwo : W₂.Δ ≠ 0)
     {p : ℕ} [Fact p.Prime] (hp : 1000 ≤ p) {ι : L →+* ℂ} {ζ : L} (P₁ : CompatibleTorsionBasis F L W₁ p ι ζ)
     (P₂ : CompatibleTorsionBasis F L W₂ p ι ζ) {t : ZMod p} {N A r : ℕ} {b : Fin r → ℍ → ℂ}
     {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}
@@ -66,7 +66,7 @@ theorem exists_approx_valuation_bound (hW8 : frickeInvariance) (hWBound : fricke
     {R : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℍ → ℂ} (hR : ModularExpansionData t N A r b β n m R)
     (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (hψ : ψ.det = t) (ρ : L) (hρ : ι ρ = R ψ P₁.τ P₂.τ)
     {w : HeightOneSpectrum (𝓞 L)} {v : HeightOneSpectrum (𝓞 F)} (hwv : LiesAbovePrime2 w v)
-    (hvSix : projectiveVanishingOrder v (6 * p : F) = 0)
+    (hOrdZero3 : projectiveVanishingOrder v (6 * p : F) = 0)
     (h₁ : 0 < -projectiveVanishingOrder v (jInv2 W₁) ∧ -projectiveVanishingOrder v (jInv2 W₁) < p)
     (h₂ : 0 < -projectiveVanishingOrder v (jInv2 W₂) ∧ -projectiveVanishingOrder v (jInv2 W₂) < p)
     {Ω : Type} [Field Ω] [Algebra L Ω] (ν : AddValuation Ω (WithTop ℝ))
@@ -90,31 +90,31 @@ theorem exists_approx_valuation_bound (hW8 : frickeInvariance) (hWBound : fricke
                 β i a * β i' a') x₁ x₂ D) := by
   have hp0 : 0 < p := (Fact.out : p.Prime).pos
   let red : SL(2, ℤ) →* SL(2, ZMod p) := Matrix.SpecialLinearGroup.map (Int.castRingHom (ZMod p))
-  have hReductionBound : ∀ γ : SL(2, ℤ), γ.1.map ((↑) : ℤ → ZMod p) = (red γ).1 := fun γ => rfl
+  have hRedMap : ∀ γ : SL(2, ℤ), γ.1.map ((↑) : ℤ → ZMod p) = (red γ).1 := fun γ => rfl
   have hmul : ∀ M M' : SL(2, ZMod p), M.1 * M'.1 = (M * M').1 := fun _ _ => rfl
   have hinv : ∀ M : SL(2, ZMod p), M.1⁻¹ = M⁻¹.1 := fun M =>
     Matrix.inv_eq_left_inv (by rw [hmul, inv_mul_cancel]; rfl)
-  have hDetAux4 : ∀ M M' : SL(2, ZMod p), (M.1 * ψ * M'.1).det = t := fun M M' => by
+  have hDetConst : ∀ M M' : SL(2, ZMod p), (M.1 * ψ * M'.1).det = t := fun M M' => by
     rw [Matrix.det_mul, Matrix.det_mul, M.2, M'.2, hψ, one_mul, mul_one]
-  have hNonzero : ∀ (M : SL(2, ZMod p)) {a : Fin 2 → ZMod p}, a ≠ 0 → M.1 *ᵥ a ≠ 0 := fun M a ha h => by
+  have hMulVecNeZero : ∀ (M : SL(2, ZMod p)) {a : Fin 2 → ZMod p}, a ≠ 0 → M.1 *ᵥ a ≠ 0 := fun M a ha h => by
     have h' := congrArg (M⁻¹.1 *ᵥ ·) h
     simp only [Matrix.mulVec_mulVec, hmul, inv_mul_cancel, Matrix.mulVec_zero] at h'
     exact ha ((Matrix.one_mulVec a).symm.trans h')
   have hW : ∀ k (γ : SL(2, ℤ)) (M : SL(2, ZMod p)) a τ, frickeFunction k p (M.1 *ᵥ a) (γ • τ) =
       frickeFunction k p (((red γ)⁻¹ * M).1 *ᵥ a) τ := fun k γ M a τ => by
-    rw [← hW8 k p γ _ τ, hReductionBound, Matrix.mulVec_mulVec, hmul, mul_inv_cancel_left]
-  have hRadius : ∀ (γ δ : SL(2, ℤ)) (M₁ M₂ : SL(2, ZMod p)) τ σ,
+    rw [← hFrickeInv k p γ _ τ, hRedMap, Matrix.mulVec_mulVec, hmul, mul_inv_cancel_left]
+  have hConjFormula : ∀ (γ δ : SL(2, ℤ)) (M₁ M₂ : SL(2, ZMod p)) τ σ,
       R (M₂.1 * ψ * M₁⁻¹.1) (γ • τ) (δ • σ) =
         R (((red δ)⁻¹ * M₂).1 * ψ * ((red γ)⁻¹ * M₁)⁻¹.1) τ σ := fun γ δ M₁ M₂ τ σ => by
-    rw [(hR.center_equivariant _ γ 1 τ _ (hDetAux4 _ _)).2, ← (hR.center_equivariant _ 1 δ τ σ (hDetAux4 _ _)).1, hReductionBound,
-      hReductionBound, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hmul, mul_inv_cancel_left, _root_.mul_inv_rev,
+    rw [(hR.transport7 _ γ 1 τ _ (hDetConst _ _)).2, ← (hR.transport7 _ 1 δ τ σ (hDetConst _ _)).1, hRedMap,
+      hRedMap, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hmul, mul_inv_cancel_left, _root_.mul_inv_rev,
       inv_inv, ← hmul, ← Matrix.mul_assoc]
   have hω : ∀ (k : Fin 3) (a : Fin 2 → ZMod p), ∃ ω : ℕ → cyclotomicIntegers p, a ≠ 0 →
       HasShiftedQExpansion2 p p (fun τ => frickeScale k p * frickeFunction k p a τ) fun i => ω i := by
     intro k a
     by_cases ha : a = 0
     · exact ⟨0, fun h => absurd ha h⟩
-    · obtain ⟨ω, hω, h⟩ := hWBound k p a ha
+    · obtain ⟨ω, hω, h⟩ := hFrickeExp k p a ha
       exact ⟨fun i => ⟨ω i, hω i⟩, fun _ => h⟩
   choose ω hω using hω
   have huniq : ∀ k a (β' : ℕ → cyclotomicIntegers p), a ≠ 0 →
@@ -124,10 +124,10 @@ theorem exists_approx_valuation_bound (hW8 : frickeInvariance) (hWBound : fricke
       (fun τ => by simpa only [sub_mul, sub_self] using (h.2 τ).sub ((hω k a ha).2 τ)) i
   have hj : ∀ {W : WeierstrassCurve F}, W.Δ ≠ 0 → ∀ P : CompatibleTorsionBasis F L W p ι ζ,
       ι (algebraMap F L (jInv2 W)) = modularJ P.τ := fun {W} hΔ P => by
-    obtain ⟨Λ₀, hLambdaLe, hτ, -⟩ := P.lattice
+    obtain ⟨Λ₀, hLambdaSpec2, hτ, -⟩ := P.lattice
     rw [jFunction_eq_jInvariant_of_ratio hIndexJ _ (by
       rw [WeierstrassCurve.map_Δ]
-      exact (map_ne_zero _).2 hΔ) Λ₀ hLambdaLe P.τ hτ]
+      exact (map_ne_zero _).2 hΔ) Λ₀ hLambdaSpec2 P.τ hτ]
     simp [jInv2, WeierstrassCurve.map_c₄, WeierstrassCurve.map_Δ]
   have hℓ : ∀ {j : F}, 0 < -projectiveVanishingOrder v j →
       0 < (relativeRamificationIndex (F := F) w : ℝ) * (-projectiveVanishingOrder v j : ℤ) / p := fun hj =>
@@ -149,22 +149,22 @@ theorem exists_approx_valuation_bound (hW8 : frickeInvariance) (hWBound : fricke
     | none => n * ρ
     | some (.inl a) => frickeScale a.1 p * algebraicFrickeValue2 P₁.e a.1 a.2.1
     | some (.inr a) => frickeScale a.1 p * algebraicFrickeValue2 P₂.e a.1 a.2.1
-  obtain ⟨Λ', hLambdaBound⟩ := exists_qExpansion_approx_index ν hQBound hp0 ι hc (hj hΔ₁ P₁) (hj hDisc P₂) Φ
+  obtain ⟨Λ', hLambdaSpec⟩ := exists_qExpansion_approx_index ν hTwoVarQExp hp0 ι hc (hj hΔ₁ P₁) (hj hDiscTwo P₂) Φ
     (fun a => a.elim A (Sum.elim (fun _ => p) fun _ => 0))
     (fun a => a.elim A (Sum.elim (fun _ => 0) fun _ => p)) (fun e a q => κ (s e a q))
     (fun e a q => valuation_cyclotomic_nonneg2 ν hκ _)
     (fun e a τ σ => by
       simp only [hκ]
       rcases a with _ | a | a
-      · exact hR.hasSum_double_q_expansion (hDetAux4 _ _) τ σ
+      · exact hR.hasSum_double_q_expansion (hDetConst _ _) τ σ
       · simpa [s, Φ, apply_ite Subtype.val] using
-          (hasSum_embed_one_variable ((hω a.1 _ (hNonzero e.1.1 a.2.2)).2 τ) _).1
+          (hasSum_embed_one_variable ((hω a.1 _ (hMulVecNeZero e.1.1 a.2.2)).2 τ) _).1
       · simpa [s, Φ, apply_ite Subtype.val] using
-          (hasSum_embed_one_variable ((hω a.1 _ (hNonzero e.2.1 a.2.2)).2 σ) _).2)
+          (hasSum_embed_one_variable ((hω a.1 _ (hMulVecNeZero e.2.1 a.2.2)).2 σ) _).2)
     (fun γ δ => ⟨Equiv.prodCongr (Equiv.mulLeft ⟨red γ, γ, rfl⟩⁻¹)
       (Equiv.mulLeft ⟨red δ, δ, rfl⟩⁻¹), fun e a τ σ => by
         rcases a with _ | a | a
-        · exact congrArg (_ * ·) (hRadius γ δ _ _ τ σ)
+        · exact congrArg (_ * ·) (hConjFormula γ δ _ _ τ σ)
         · exact congrArg (_ * ·) (hW _ γ _ _ τ)
         · exact congrArg (_ * ·) (hW _ δ _ _ σ)⟩)
     (e₀ := 1) (y := y) (fun a => by
@@ -172,24 +172,24 @@ theorem exists_approx_valuation_bound (hW8 : frickeInvariance) (hWBound : fricke
       · simp [y, Φ, hρ]
       · simp only [y, Φ, map_mul, map_natCast, map_algebraic_fricke_value hΔ₁ P₁ a.1 a.2.2]
         exact congrArg (_ * frickeFunction _ p · _) (Matrix.one_mulVec _).symm
-      · simp only [y, Φ, map_mul, map_natCast, map_algebraic_fricke_value hDisc P₂ a.1 a.2.2]
+      · simp only [y, Φ, map_mul, map_natCast, map_algebraic_fricke_value hDiscTwo P₂ a.1 a.2.2]
         exact congrArg (_ * frickeFunction _ p · _) (Matrix.one_mulVec _).symm) (hℓ h₁.1) (hℓ h₂.1) Λ
   refine ⟨Λ', fun x₁ x₂ hx₁ hx₂ hj₁ hj₂ => ?_⟩
-  obtain ⟨⟨⟨_, g₁, rfl⟩, ⟨_, g₂, rfl⟩⟩, D₀, hD⟩ := hLambdaBound x₁ x₂ hx₁ hx₂ hj₁ hj₂
-  refine ⟨g₁, g₂, fun k a β' ha hβ' => ⟨D₀, fun D hDAux => ?_⟩,
-    fun k a β' ha hβ' => ⟨D₀, fun D hDAux => ?_⟩, D₀, fun D hDAux => ?_⟩
-  · rw [huniq k _ β' (hNonzero (red g₁) ha) hβ']
-    convert hD (some (.inl (k, ⟨a, ha⟩))) D hDAux using 3
+  obtain ⟨⟨⟨_, g₁, rfl⟩, ⟨_, g₂, rfl⟩⟩, D₀, hD⟩ := hLambdaSpec x₁ x₂ hx₁ hx₂ hj₁ hj₂
+  refine ⟨g₁, g₂, fun k a β' ha hβ' => ⟨D₀, fun D hDLe29 => ?_⟩,
+    fun k a β' ha hβ' => ⟨D₀, fun D hDLe29 => ?_⟩, D₀, fun D hDLe29 => ?_⟩
+  · rw [huniq k _ β' (hMulVecNeZero (red g₁) ha) hβ']
+    convert hD (some (.inl (k, ⟨a, ha⟩))) D hDLe29 using 3
     · simp [y]
     · simp [evalTruncatedQExpansion, truncationBox, Finset.sum_product, s, apply_ite κ, apply_ite (algebraMap L Ω)]
-  · rw [huniq k _ β' (hNonzero (red g₂) ha) hβ']
-    convert hD (some (.inr (k, ⟨a, ha⟩))) D hDAux using 3
+  · rw [huniq k _ β' (hMulVecNeZero (red g₂) ha) hβ']
+    convert hD (some (.inr (k, ⟨a, ha⟩))) D hDLe29 using 3
     · simp [y]
     · simp [evalTruncatedQExpansion, truncationBox, Finset.sum_product_right, s, apply_ite κ,
         apply_ite (algebraMap L Ω)]
-  · have h := hD none D hDAux
+  · have h := hD none D hDLe29
     rw [evalTruncatedQExpansion, truncationBox, Finset.sum_product] at h
-    rw [hReductionBound, hReductionBound, hinv]
+    rw [hRedMap, hRedMap, hinv]
     exact h
 
 end ArithmeticResults

@@ -90,7 +90,7 @@ theorem mul_prod_eq_diagonal_det {μ K : Type} [Fintype μ] [DecidableEq μ] [Fi
 
 
 theorem sum_of_chart_sizes_le_pow_six {M N p t m n g B : ℕ} (hM : M ≤ g) (hN : N ≤ g) (hp : p ≤ g) (ht : t ≤ g) (hm : m ≤ g)
-    (hn : n ≤ g + 1) (hB : g + 2 ≤ B) (hBSq : 4 ≤ B) :
+    (hn : n ≤ g + 1) (hB : g + 2 ≤ B) (hFourLe16 : 4 ≤ B) :
     M + 1 + (M + 1) + (N + 2 + (p * (t * m) + p * (t * m) + (p * (t * (m * n)) + p * (t * (m * n))))) ≤
       B ^ 6 := by
   have h1 : p * (t * m) ≤ B * B * B := by
@@ -106,7 +106,7 @@ theorem sum_of_chart_sizes_le_pow_six {M N p t m n g B : ℕ} (hM : M ≤ g) (hN
   omega
 
 theorem add_mul_two_pow_product_le_pow_six {x d p t g B : ℕ} (hx : x ≤ B * B * B) (hd : d ≤ B) (hp : p ≤ B) (ht : t ≤ B) (hg : 2 ^ g ≤ B)
-    (hBSq : 4 ≤ B) : x + d * (p * t * 2 ^ g * 2 ^ g + 1) ≤ B ^ 6 := by
+    (hFourLe16 : 4 ≤ B) : x + d * (p * t * 2 ^ g * 2 ^ g + 1) ≤ B ^ 6 := by
   have h1 : p * t * 2 ^ g * 2 ^ g ≤ B * B * B * B :=
     Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul hp ht) hg) hg
   have h2 : d * (p * t * 2 ^ g * 2 ^ g + 1) ≤ B * (B * B * B * B + 1) := Nat.mul_le_mul hd (by omega)
@@ -116,12 +116,12 @@ theorem add_mul_two_pow_product_le_pow_six {x d p t g B : ℕ} (hx : x ≤ B * B
       _ ≤ B * B * B * (B * B) := Nat.mul_le_mul_left _ (by nlinarith)
       _ = B * B * B * B * B := by ring
   have h4 : B ≤ B * B * B * B * B := by nlinarith
-  have h5 : 4 * (B * B * B * B * B) ≤ B * (B * B * B * B * B) := Nat.mul_le_mul_right _ hBSq
-  have h6 : B * (B * B * B * B + 1) = B * B * B * B * B + B := by ring
+  have h5 : 4 * (B * B * B * B * B) ≤ B * (B * B * B * B * B) := Nat.mul_le_mul_right _ hFourLe16
+  have hPowExpand : B * (B * B * B * B + 1) = B * B * B * B * B + B := by ring
   rw [e]
   omega
 
-theorem pow_six_le_growth {G : ℕ → ℕ} (hG : Good G) {B : ℕ} (hBSq : 4 ≤ B) : B ^ 6 ≤ G B :=
+theorem pow_six_le_growth {G : ℕ → ℕ} (hG : Good G) {B : ℕ} (hFourLe16 : 4 ≤ B) : B ^ 6 ≤ G B :=
   calc B ^ 6 ≤ B ^ (B + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     _ ≤ (B + 2) ^ (B + 2) := Nat.pow_le_pow_left (by omega) _
     _ ≤ G B := hG.2 B
@@ -132,21 +132,21 @@ open PeriodChartSpecializationBound in
 theorem period_cover_of_box_estimates : PeriodChartBoundOfBoxEstimates := by
   classical
   intro G G' hL hS g P T m k N f C hf hP hD hC
-  obtain ⟨hMAux8, hResult2, -, -, -, -, -, hDerivationAux, -⟩ := hS
-  obtain ⟨hGrowth9, hGG'⟩ := hL
+  obtain ⟨hMAux, hResult, -, -, -, -, -, hDerivationAux, -⟩ := hS
+  obtain ⟨hGMono, hGG'⟩ := hL
   have hle : ∀ b, b ≤ G b := fun b =>
-    ((Nat.le_add_right b 2).trans (Nat.le_self_pow (by omega) _)).trans (hGrowth9.2 b)
+    ((Nat.le_add_right b 2).trans (Nat.le_self_pow (by omega) _)).trans (hGMono.2 b)
   have hmono : ∀ {i j : ℕ}, i ≤ j → G^[i] g ≤ G^[j] g := fun hij =>
-    Monotone.monotone_iterate_of_le_map hGrowth9.1 (hle g) hij
+    Monotone.monotone_iterate_of_le_map hGMono.1 (hle g) hij
   have hs : ∀ i, G (G^[i] g) = G^[i + 1] g := fun i => (Function.iterate_succ_apply' G i g).symm
-  have hB : (g + 2) ^ (g + 2) ≤ G g := hGrowth9.2 g
-  have hTwoLe : g + 2 ≤ G g := (Nat.le_self_pow (by omega) _).trans hB
-  have hBSq : 4 ≤ G g := by
+  have hB : (g + 2) ^ (g + 2) ≤ G g := hGMono.2 g
+  have hgAddTwoLe : g + 2 ≤ G g := (Nat.le_self_pow (by omega) _).trans hB
+  have hFourLe16 : 4 ≤ G g := by
     have h1 : (g + 2) ^ 2 ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     nlinarith
   have hBg : 2 ^ g ≤ G g :=
     ((Nat.pow_le_pow_left (by omega : 2 ≤ g + 2) g).trans (Nat.pow_le_pow_right (by omega) (by omega))).trans hB
-  have hg2 : ∀ {i}, 1 ≤ i → g + 2 ≤ G^[i] g := fun hi => hTwoLe.trans (hmono hi)
+  have hg2 : ∀ {i}, 1 ≤ i → g + 2 ≤ G^[i] g := fun hi => hgAddTwoLe.trans (hmono hi)
   have htop : G (G g) ≤ G' g := (hmono (by norm_num : 2 ≤ 99)).trans (hGG' g)
   have hind : AlgebraicIndependent ℚ (P.x ∘ T) := hP.2.1
   let E := independentParameterField3 P T hind
@@ -155,20 +155,20 @@ theorem period_cover_of_box_estimates : PeriodChartBoundOfBoxEstimates := by
     fun h hij => alg_of_size_mono2 h (hmono hij)
   have hx0 : ∀ i, AlgOfSize2 (G^[i] g) (P.x ∘ T) (P.x 0) := fun i => up (i := 0) (hx 0) (Nat.zero_le i)
   have add : ∀ {i} {a b : P.K}, AlgOfSize2 (G^[i] g) (P.x ∘ T) a → AlgOfSize2 (G^[i] g) (P.x ∘ T) b →
-      AlgOfSize2 (G^[i + 1] g) (P.x ∘ T) (a + b) := fun ha hb => by rw [← hs]; exact (hMAux8 E _ _ _ ha hb).1
+      AlgOfSize2 (G^[i + 1] g) (P.x ∘ T) (a + b) := fun ha hb => by rw [← hs]; exact (hMAux E _ _ _ ha hb).1
   have mul : ∀ {i} {a b : P.K}, AlgOfSize2 (G^[i] g) (P.x ∘ T) a → AlgOfSize2 (G^[i] g) (P.x ∘ T) b →
-      AlgOfSize2 (G^[i + 1] g) (P.x ∘ T) (a * b) := fun ha hb => by rw [← hs]; exact (hMAux8 E _ _ _ ha hb).2.1
+      AlgOfSize2 (G^[i + 1] g) (P.x ∘ T) (a * b) := fun ha hb => by rw [← hs]; exact (hMAux E _ _ _ ha hb).2.1
   have inv : ∀ {i} {a : P.K}, AlgOfSize2 (G^[i] g) (P.x ∘ T) a → AlgOfSize2 (G^[i + 1] g) (P.x ∘ T) a⁻¹ :=
-    fun ha => by rw [← hs]; exact (hMAux8 E _ _ _ ha ha).2.2.2.1
-  have constantLift : ∀ i (c : ℤ), c.natAbs ≤ 1 → AlgOfSize2 (G^[i + 1] g) (P.x ∘ T) (c : P.K) := fun i c hc => by
-    rw [← hs]; exact (hMAux8 E _ _ _ (hx0 i) (hx0 i)).2.2.2.2.2 c (hc.trans Nat.one_le_two_pow)
+    fun ha => by rw [← hs]; exact (hMAux E _ _ _ ha ha).2.2.2.1
+  have hConstAlg : ∀ i (c : ℤ), c.natAbs ≤ 1 → AlgOfSize2 (G^[i + 1] g) (P.x ∘ T) (c : P.K) := fun i c hc => by
+    rw [← hs]; exact (hMAux E _ _ _ (hx0 i) (hx0 i)).2.2.2.2.2 c (hc.trans Nat.one_le_two_pow)
   have det : ∀ {i} {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι P.K), Fintype.card ι ≤ G^[i] g →
       (∀ a b, AlgOfSize2 (G^[i] g) (P.x ∘ T) (A a b)) → AlgOfSize2 (G^[i + 1] g) (P.x ∘ T) A.det := fun A hc hA => by
-    rw [← hs]; exact (hResult2 E _ _).2 A hc hA
+    rw [← hs]; exact (hResult E _ _).2 A hc hA
   have poly : ∀ p : MvPolynomial (Fin (P.M + 1)) ℤ, Bounded2 g p → AlgOfSize2 (G^[1] g) (P.x ∘ T) (aeval P.x p) :=
     fun p hp => by
       rw [Function.iterate_one]
-      exact (hResult2 E g _).1 P.x _ hx ⟨p, 1, hp, bounded_one g, by simp, by simp⟩
+      exact (hResult E g _).1 P.x _ hx ⟨p, 1, hp, bounded_one g, by simp, by simp⟩
   have hn : P.n ≤ g + 1 := by
     have h1 := Fintype.card_le_of_injective T fun a b h => hind.injective (congrArg P.x h)
     simp only [Fintype.card_fin] at h1
@@ -178,15 +178,15 @@ theorem period_cover_of_box_estimates : PeriodChartBoundOfBoxEstimates := by
     by_contra h
     push Not at h
     exact hf (funext h)
-  have hC4 := hC.1
+  have hC1 := hC.1
   have hu : ∀ t a l i, AlgOfSize2 (G^[1] g) (P.x ∘ T) (C.u t a l i) := fun t a l i => by
-    rw [Function.iterate_one]; exact (hResult2 E g _).1 P.x _ hx (hC.2.2.2 t a l i)
+    rw [Function.iterate_one]; exact (hResult E g _).1 P.x _ hx (hC.2.2.2 t a l i)
   have hdy : ∀ j i, AlgOfSize2 (G^[1] g) (P.x ∘ T) (P.shiftDerivation j (P.x (T i))) := fun j i => by
     rw [hD i j]
     split_ifs
-    · simpa using constantLift 0 1 (by norm_num)
-    · simpa using constantLift 0 0 (by norm_num)
-  have hDerivative : ∀ j {a : P.K}, AlgOfSize2 (G^[1] g) (P.x ∘ T) a → AlgOfSize2 (G^[2] g) (P.x ∘ T) (P.shiftDerivation j a) := fun j a ha => by
+    · simpa using hConstAlg 0 1 (by norm_num)
+    · simpa using hConstAlg 0 0 (by norm_num)
+  have hStepAlg : ∀ j {a : P.K}, AlgOfSize2 (G^[1] g) (P.x ∘ T) a → AlgOfSize2 (G^[2] g) (P.x ∘ T) (P.shiftDerivation j a) := fun j a ha => by
     rw [← hs]
     have h1 := hg2 (i := 1) le_rfl
     exact hDerivationAux E _ (P.shiftDerivation j) a ⟨(Fintype.card_fin P.n).le.trans (by omega : P.n ≤ G^[1] g),
@@ -196,7 +196,7 @@ theorem period_cover_of_box_estimates : PeriodChartBoundOfBoxEstimates := by
     have h1 := hg2 (i := 3) (by norm_num)
     refine det _ (by rw [Fintype.card_fin]; omega) fun i j => ?_
     rw [Matrix.of_apply, div_eq_mul_inv]
-    exact mul (hDerivative j (hu t a l i)) (inv (hu t a l i))
+    exact mul (hStepAlg j (hu t a l i)) (inv (hu t a l i))
   obtain ⟨t₀, ht₀, hs₀⟩ := exists_chart_zero_aeval_ne_zero C
   have hValLe7 : ∀ i a, AlgOfSize2 (G^[5] g) (P.x ∘ T) (aeval P.x (C.c t₀ i a) * ∏ l, P.logJacobian2 (C.u t₀ a l)) :=
     fun i a => by
@@ -208,18 +208,18 @@ theorem period_cover_of_box_estimates : PeriodChartBoundOfBoxEstimates := by
       · rcases o with _ | l
         · exact up (poly _ (hC.2.2.1 t₀ i a)) (by norm_num)
         · exact hIndexJ t₀ a l
-      · simpa using constantLift 3 0 (by norm_num)
+      · simpa using hConstAlg 3 0 (by norm_num)
   have hsum : ∀ i, AlgOfSize2 (G^[8] g) (P.x ∘ T)
       (∑ a, aeval P.x (C.c t₀ i a) * ∏ l, P.logJacobian2 (C.u t₀ a l)) := fun i => by
     rw [sum_eq_rank_one_det_sub_one]
     have h1 := hg2 (i := 6) (by norm_num)
-    refine add (det _ (by rw [Fintype.card_fin]; omega) fun a b => ?_) (by simpa using constantLift 6 (-1) (by norm_num))
+    refine add (det _ (by rw [Fintype.card_fin]; omega) fun a b => ?_) (by simpa using hConstAlg 6 (-1) (by norm_num))
     rw [one_add_replicate_col_mul_row_apply]
-    exact add (constantLift 4 _ (by split_ifs <;> norm_num)) (hValLe7 i a)
-  have hFrameEstimate : ∀ i, AlgOfSize2 (G^[9] g) (P.x ∘ T) (f i) := fun i => by
+    exact add (hConstAlg 4 _ (by split_ifs <;> norm_num)) (hValLe7 i a)
+  have hfAlg : ∀ i, AlgOfSize2 (G^[9] g) (P.x ∘ T) (f i) := fun i => by
     rw [period_eq_sum_of_chart_zero C ht₀ hs₀ i]
     exact mul (up (inv (poly _ (hC.2.1 t₀).1)) (by norm_num)) (hsum i)
-  obtain ⟨j₀, hjZero⟩ := P.proper
+  obtain ⟨j₀, hj0Spec⟩ := P.proper
   let e := (Fintype.equivFin
     {q : Fin C.hPair6 × Fin C.pairing_radical_bound × Fin m // P.logJacobian2 (C.u q.1 q.2.1 q.2.2) ≠ 0}).symm
   let gen : (Fin (P.M + 1) ⊕ Fin (P.M + 1)) ⊕ (Fin N ⊕ Bool) ⊕
@@ -235,10 +235,10 @@ theorem period_cover_of_box_estimates : PeriodChartBoundOfBoxEstimates := by
     rintro ((b | b) | (i | c) | (q | q) | (q | q))
     · exact up (i := 0) (hx b) (by norm_num)
     · exact up (inv (i := 0) (hx b)) (by norm_num)
-    · exact up (hFrameEstimate i) (by norm_num)
+    · exact up (hfAlg i) (by norm_num)
     · cases c
       · exact up (inv (poly _ (hP.2.2.2 j₀))) (by norm_num)
-      · exact inv (hFrameEstimate i₀)
+      · exact inv (hfAlg i₀)
     · exact up (hIndexJ _ _ _) (by norm_num)
     · exact up (inv (hIndexJ _ _ _)) (by norm_num)
     · exact up (hu _ _ _ _) (by norm_num)
@@ -246,18 +246,18 @@ theorem period_cover_of_box_estimates : PeriodChartBoundOfBoxEstimates := by
   refine ⟨_, C.den * (C.hPair6 * C.pairing_radical_bound * 2 ^ g * 2 ^ g + 1), fun a => C.u (e a).1.1 (e a).1.2.1 (e a).1.2.2,
     Finset.univ.image gen, ?_, ⟨?_, ?_⟩, fun i => Finset.mem_image.2 ⟨.inr (.inl (.inl i)), Finset.mem_univ _, rfl⟩,
     Nat.mul_pos C.den_pos (Nat.succ_pos _), fun a i => hC.2.2.2 _ _ _ i, fun a => (e a).2, ?_⟩
-  · refine le_trans ?_ ((pow_six_le_growth hGrowth9 hBSq).trans htop)
-    refine add_mul_two_pow_product_le_pow_six ?_ (by omega : C.den ≤ G g) (by omega : C.hPair6 ≤ G g) (by omega : C.pairing_radical_bound ≤ G g) hBg hBSq
+  · refine le_trans ?_ ((pow_six_le_growth hGMono hFourLe16).trans htop)
+    refine add_mul_two_pow_product_le_pow_six ?_ (by omega : C.den ≤ G g) (by omega : C.hPair6 ≤ G g) (by omega : C.pairing_radical_bound ≤ G g) hBg hFourLe16
     refine (Fintype.card_subtype_le _).trans ?_
     simp only [Fintype.card_prod, Fintype.card_fin]
     rw [← Nat.mul_assoc]
     exact Nat.mul_le_mul (Nat.mul_le_mul (by omega : C.hPair6 ≤ G g) (by omega : C.pairing_radical_bound ≤ G g))
       (by omega : m ≤ G g)
-  · refine (Finset.card_image_le.trans ?_).trans ((pow_six_le_growth hGrowth9 hBSq).trans htop)
+  · refine (Finset.card_image_le.trans ?_).trans ((pow_six_le_growth hGMono hFourLe16).trans htop)
     simp only [Finset.card_univ, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]
     have hM := hP.1
     exact sum_of_chart_sizes_le_pow_six (by omega : P.M ≤ g) (by omega : N ≤ g) (by omega : C.hPair6 ≤ g) (by omega : C.pairing_radical_bound ≤ g)
-      (by omega : m ≤ g) hn hTwoLe hBSq
+      (by omega : m ≤ g) hn hgAddTwoLe hFourLe16
   · rintro _ hq
     obtain ⟨q, -, rfl⟩ := Finset.mem_image.1 hq
     exact alg_of_size_mono2 (hgen q) ((hmono (by norm_num : 10 ≤ 99)).trans (hGG' g))
@@ -286,7 +286,7 @@ theorem period_cover_of_box_estimates : PeriodChartBoundOfBoxEstimates := by
     fun a i => (val_inv_and_ne_zero3 z (hu _ _ _ _) (hui _ _ _ _) (C.unit _ _ _ i).1).2, ⟨j₀, ?_⟩,
     fun l w => e.symm ⟨(infiniteChart w, aI w, l), hInfiniteBound4 w l⟩, fun l w => e.symm ⟨(chosenPoint2 w, finiteUnit w, l), hFiniteBound5 w l⟩, ?_, ?_, ?_⟩
   · rw [← (aeval_mem_and_val_aeval27 z P.x hx (P.g j₀)).2]
-    exact (val_inv_and_ne_zero3 z (aeval_mem_and_val_aeval27 z P.x hx (P.g j₀)).1 hgi hjZero).2
+    exact (val_inv_and_ne_zero3 z (aeval_mem_and_val_aeval27 z P.x hx (P.g j₀)).1 hgi hj0Spec).2
   · intro w i
     simpa only [Equiv.apply_symm_apply] using hB7 w i
   · intro w i

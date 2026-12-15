@@ -275,16 +275,16 @@ private theorem four_mul_stage_bound_le_lift {G G' : ℕ → ℕ} (hL : Lift G G
 private theorem log_and_height_recursion_le_lift (hT : heightRecursionProperties) {G G' : ℕ → ℕ} (hL : Lift G G') {g n : ℕ}
     (hn : n ≤ g) (F : Type) [Field F] [NumberField F] :
     2 * Real.log (n + 1) + 2 * parameterBound4 (G ((g + 2) ^ 2)) F ≤ parameterBound4 (G' g) F := by
-  obtain ⟨-, hmono, hGrowthLe3, -, hmul⟩ := hT F
+  obtain ⟨-, hmono, hTThird, -, hmul⟩ := hT F
   set c := G ((g + 2) ^ 2)
-  have hSign5 : g + 1 ≤ c :=
+  have hGLeC : g + 1 ≤ c :=
     le_trans (by nlinarith) (le_growth_function2 hL.1 ((g + 2) ^ 2))
-  have hlog : Real.log (n + 1) ≤ c := by
+  have hLogLeC : Real.log (n + 1) ≤ c := by
     have h1 : Real.log (n + 1) ≤ n + 1 :=
       (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith)
-    have h2 : ((n : ℝ) + 1) ≤ c := by exact_mod_cast (Nat.succ_le_succ hn).trans hSign5
+    have h2 : ((n : ℝ) + 1) ≤ c := by exact_mod_cast (Nat.succ_le_succ hn).trans hGLeC
     linarith
-  have hc : (c : ℝ) ≤ parameterBound4 c F := hGrowthLe3 c
+  have hc : (c : ℝ) ≤ parameterBound4 c F := hTThird c
   have h4 := hmul c 4
   have hm := hmono (4 * c) (G' g) (four_mul_stage_bound_le_lift hL g)
   push_cast at h4
@@ -293,7 +293,7 @@ private theorem log_and_height_recursion_le_lift (hT : heightRecursionProperties
 theorem tuple_height_of_quotient_jacobian : TupleHeightOfQuotientJacobian := by
   intro hT G G' hL hQ g n hn F _ _ x
   have hG := hL.1
-  have hgLe : g + 2 ≤ G' g := by
+  have hGPrimeGe : g + 2 ≤ G' g := by
     have h1 : g + 2 ≤ G g := (Nat.le_self_pow (by omega) _).trans (hG.2 g)
     exact h1.trans ((growth_iterate_mono_index9 hG (by norm_num : 1 ≤ 99) g).trans (hL.2 g))
   by_cases hz : ∃ k, oneAddSumCoords2 x k = 0
@@ -326,7 +326,7 @@ theorem tuple_height_of_quotient_jacobian : TupleHeightOfQuotientJacobian := by
     obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hE
     exact ⟨H, hHNonneg, bounded_mono226 hErrorBound (growth_add_two_sq_le_lift2 hL g), hHx⟩
   right
-  obtain ⟨a, b, ha, hb, hLow4⟩ := exists_place_log_jacobian_sum_ge_conductor x hz
+  obtain ⟨a, b, ha, hb, hDecomp⟩ := exists_place_log_jacobian_sum_ge_conductor x hz
   have hSumEq := imported_bound_spec a b ha hb
   simp only [Fintype.sum_sum_type, Sum.elim_inl, Finset.univ_eq_empty, Finset.sum_empty, add_zero] at hSumEq
   set Y := logHeight (Fin.cons 1 x : Fin (n + 1) → F)

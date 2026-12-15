@@ -21,7 +21,7 @@ theorem HasQExpansionWithPole.level_one_of_translation_invariant2 {N B : ℕ} {e
     HasQExpansionWithPole 1 (B / N) (fun n ↦ e (N * n + B % N)) f := by
   obtain ⟨ζ, hζ⟩ : ∃ ζ : ℂ, ζ = Complex.exp (2 * Real.pi * Complex.I / N) := ⟨_, rfl⟩
   have hprim : IsPrimitiveRoot ζ N := hζ ▸ Complex.isPrimitiveRoot_exp N hN.ne'
-  have hEvalZero : ∀ n, n % N ≠ B % N → algebraMap A ℂ (e n) = 0 := by
+  have hCoeffZeroOffClass : ∀ n, n % N ≠ B % N → algebraMap A ℂ (e n) = 0 := by
     intro n hn
     have hd := q_coeff_zero_of_hasSum_zero hN
       (d := fun n ↦ algebraMap A ℂ (e n) * (ζ ^ n - ζ ^ B)) (fun τ ↦ by
@@ -46,11 +46,11 @@ theorem HasQExpansionWithPole.level_one_of_translation_invariant2 {N B : ℕ} {e
   have hout : ∀ n ∉ Set.range (fun m : ℕ ↦ N * m + B % N),
       algebraMap A ℂ (e n) * qParam (N : ℝ) (τ : ℂ) ^ n = 0 := by
     intro n hn
-    have hNonzero : n % N ≠ B % N := fun h ↦ hn ⟨n / N, by
+    have hModNe : n % N ≠ B % N := fun h ↦ hn ⟨n / N, by
       change N * (n / N) + B % N = n
       rw [← h]
       exact Nat.div_add_mod n N⟩
-    rw [hEvalZero n hNonzero, zero_mul]
+    rw [hCoeffZeroOffClass n hModNe, zero_mul]
   have hsum := (hinj.hasSum_iff hout).mpr (he τ)
   rw [q_param_one_eq_pow5 hN, ← hasSum_mul_left_iff (pow_ne_zero (B % N) hT)]
   convert hsum using 1

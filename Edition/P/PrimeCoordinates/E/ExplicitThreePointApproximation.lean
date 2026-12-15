@@ -15,28 +15,28 @@ open Filter Topology MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.Lift
-variable [ArithmeticCore.Scales.logT]
+variable [ArithmeticCore.Scale3.logT]
 open MetricCone
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {C₀ : ℕ}
-theorem _root_.ArithmeticCore.Scales.eventually_goodPrime_ge_seven (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J, 7 ≤ p.1.1 := by
-  filter_upwards [ArithmeticCore.Scales.eventually_le_J 7 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hIndexJ p
+theorem _root_.ArithmeticCore.Scale3.eventually_goodPrime_ge_seven (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J, 7 ≤ p.1.1 := by
+  filter_upwards [ArithmeticCore.Scale3.eventually_le_J 7 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s hIndexJ p
   exact_mod_cast (hIndexJ.trans (le_self_pow₀ (by linarith) (by omega))).trans p.2.1
-theorem _root_.ArithmeticCore.Scales.exists_rat_threePoint_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 3 * c + 8 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 3 * c + 4 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y : Fin 3 → A.M.F) (R D : ℝ),
+theorem _root_.ArithmeticCore.Scale3.exists_rat_threePoint_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
+    [ArithmeticCore.Scale3.Control (C : ℝ)] (hBeLe2 : 3 * c + 8 ≤ ArithmeticCore.Scale3.logT.be) : ∃ C' : ℕ, C' = 3 * c + 4 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ (y : Fin 3 → A.M.F) (R D : ℝ),
     (∀ v, IsRat d (y v) R D) → R ≤ s.lam ^ c → D ≤ s.J →
     ∃ w, IsRat d w (3 * R + 15) (3 * D + s.lam ^ C') ∧ norm2 w ≤ ∑ v, norm2 (y v) + 6 ∧
       ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => ∀ yb : Fin 3 → (A.res p.1).M.F,
         dist (A.restrictValue p.1 w) (hDataZ (K := AlgebraicClosure (ZMod p.1)) p.1 (fun v => (sampleDegrees v : ℤ)) yb 6) ≤
           ∑ v, dist (A.restrictValue p.1 (y v)) (yb v) + 13) := by
   refine ⟨3 * (c + 1) + 1, by omega, ?_⟩
-  filter_upwards [ArithmeticCore.Scales.reduction_genericFiber_close hA h₀ (c + 2) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.Scales.eventually_goodPrime_ge_seven h₀,
-    ArithmeticCore.Scales.eventually_le_lambda 18 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.Scales.eventually_le_lambda (6 + 6 * C) (ArithmeticCore.Scales.six_add_six_mul_le_T C),
-    ArithmeticCore.Scales.eventually_le_J 3 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
+  filter_upwards [ArithmeticCore.Scale3.reduction_genericFiber_close hA h₀ (c + 2) (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scale3.eventually_goodPrime_ge_seven h₀,
+    ArithmeticCore.Scale3.eventually_le_lambda 18 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)),
+    ArithmeticCore.Scale3.eventually_le_lambda (6 + 6 * C) (ArithmeticCore.Scale3.six_add_six_mul_le_T C),
+    ArithmeticCore.Scale3.eventually_le_J 3 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)),
+    ArithmeticCore.Scale3.eventually_invPowers_pos_antitone]
     with s fib seven_le_p hl hFibreCondition hIndexJ ⟨_, _, _, anti⟩ y R D hy hR hD
-  clear hOffNe
+  clear hBeLe2
   have hRNonneg : 0 ≤ R := (normOf_nonneg _).trans ((hy 0).range.norm_le_of_boundedBy A.mass).1
   have h1 : 1 ≤ s.lam ^ c := one_le_pow₀ (by linarith)
   set ρ := ⌈R⌉₊ + 2 with hρ

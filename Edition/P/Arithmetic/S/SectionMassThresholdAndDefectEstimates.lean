@@ -213,11 +213,11 @@ private theorem section_mass_error_le_budget {T y K J l N2 sizeCeiling n j field
     (hE : E = N2 + 2 * (n + 1) ^ 2 * fieldFactor) (hN2 : 0 ≤ N2) (hN2Le4 : N2 ≤ sizeCeiling) (hPos19 : 0 ≤ l)
     (hl : 10 * K * T * l ≤ J + 10 * K * T) (hj : j ≤ K) (hnNonneg : 0 ≤ n) (hn : n ≤ K)
     (hy : 2 * y + 1 ≤ T) (hT : 2 ≤ T) (hK : 1 ≤ K)
-    (hOff2 : 3 * K * T * sizeCeiling + 3 * K * T + T * sizeCeiling ≤ 7 * P) (hMapProperty : T * (n + 1) ^ 2 ≤ P)
+    (hSizeLe38 : 3 * K * T * sizeCeiling + 3 * K * T + T * sizeCeiling ≤ 7 * P) (hTLe34 : T * (n + 1) ^ 2 ≤ P)
     (hP : 1000 * P ≤ G) (hGLeJ : G ≤ J) (hGFeLe : G * fieldFactor ≤ J) (hfe : 0 ≤ fieldFactor) :
     T * j * c + (2 * y + 1) * n * c + (j + n) * c + T * E ≤ J := by
   have hc0 : 0 ≤ c := by rw [hc]; linarith
-  have hP0 : 0 ≤ P := le_trans (by positivity) hMapProperty
+  have hP0 : 0 ≤ P := le_trans (by positivity) hTLe34
   have a1 : T * j ≤ T * K := mul_le_mul_of_nonneg_left hj (by linarith)
   have a2 : (2 * y + 1) * n ≤ T * K := mul_le_mul hy hn hnNonneg (by linarith)
   have a3 : 0 ≤ K * (T - 2) := mul_nonneg (by linarith) (by linarith)
@@ -226,30 +226,30 @@ private theorem section_mass_error_le_budget {T y K J l N2 sizeCeiling n j field
     mul_le_mul_of_nonneg_right hLinearBound hc0
   have e1 : K * T * N2 ≤ K * T * sizeCeiling := mul_le_mul_of_nonneg_left hN2Le4 (by positivity)
   have e2 : T * N2 ≤ T * sizeCeiling := mul_le_mul_of_nonneg_left hN2Le4 (by linarith)
-  have hMulRightLe : T * (n + 1) ^ 2 * fieldFactor ≤ P * fieldFactor := mul_le_mul_of_nonneg_right hMapProperty hfe
+  have hMulRightLe : T * (n + 1) ^ 2 * fieldFactor ≤ P * fieldFactor := mul_le_mul_of_nonneg_right hTLe34 hfe
   have hThousandMul : 1000 * P * fieldFactor ≤ G * fieldFactor := mul_le_mul_of_nonneg_right hP hfe
   subst hc hE
   nlinarith
 
-private theorem section_mass_recursive_case {T y D K J R Γ SL U Q weights5 E c n j prevLevel matchesActivity : ℝ}
+private theorem section_mass_recursive_case {T y D K J R Γ SL U Q slack13 E c n j prevLevel matchesActivity : ℝ}
     (hΓ : R + SL + U - E ≤ Γ) (hSizePos2 : 0 ≤ R) (hR : R ≤ 2 * K * J) (hTwoKJLe : 2 * K * J ≤ prevLevel)
-    (hSLLe : SL ≤ j * prevLevel) (hQ : Q ≤ SL + j * c) (hU : U ≤ n * c) (hMatLe : weights5 ≤ Q + U)
+    (hSLLe : SL ≤ j * prevLevel) (hQ : Q ≤ SL + j * c) (hU : U ≤ n * c) (hMatLe : slack13 ≤ Q + U)
     (hPrevLe2 : prevLevel ≤ matchesActivity) (hDLtT : D + 1 ≤ T) (hy0 : 0 ≤ y) (hM : 2 * y + 1 ≤ T) (hE : 0 ≤ E)
     (hj0 : 0 ≤ j) (hj : j ≤ K) (hK : 2 ≤ K)
     (hB : T * j * c + (2 * y + 1) * n * c + (j + n) * c + T * E ≤ J) (hIndexJ : 0 ≤ J) :
     J ≤ (T - 2 * y - 1) * Γ - (D + 1) * R - 10 * (K + 1) ^ 2 * J -
-      (T * (Q + U) + weights5 + y * matchesActivity - (y + ((2 * y + 1) * (j + 1) + 1 + 11 * (K + 1))) * matchesActivity) := by
+      (T * (Q + U) + slack13 + y * matchesActivity - (y + ((2 * y + 1) * (j + 1) + 1 + 11 * (K + 1))) * matchesActivity) := by
   have hAuxNonneg : 0 ≤ prevLevel := le_trans (by positivity) hTwoKJLe
   have p1 : (T - 2 * y - 1) * (R + SL + U - E) ≤ (T - 2 * y - 1) * Γ :=
     mul_le_mul_of_nonneg_left hΓ (by linarith)
   have p2 : T * Q ≤ T * (SL + j * c) := mul_le_mul_of_nonneg_left hQ (by linarith)
   have hYUBound : (2 * y + 1) * U ≤ (2 * y + 1) * (n * c) := mul_le_mul_of_nonneg_left hU (by linarith)
   have hEProdNonneg : 0 ≤ (2 * y + 1) * E := mul_nonneg (by linarith) hE
-  have hAux12 : 0 ≤ (T - D - 1) * R := mul_nonneg (by linarith) hSizePos2
+  have hProdNonneg36 : 0 ≤ (T - D - 1) * R := mul_nonneg (by linarith) hSizePos2
   have hRMulLe : (2 * y + 1) * R ≤ (2 * y + 1) * prevLevel :=
       mul_le_mul_of_nonneg_left (hR.trans hTwoKJLe) (by linarith)
   have hScaledBound8 : (2 * y + 2) * SL ≤ (2 * y + 2) * (j * prevLevel) := mul_le_mul_of_nonneg_left hSLLe (by linarith)
-  have hPowFiveLeEight : ((2 * y + 1) * (j + 1) + 1 + 11 * (K + 1)) * prevLevel ≤
+  have hMulLe86 : ((2 * y + 1) * (j + 1) + 1 + 11 * (K + 1)) * prevLevel ≤
       ((2 * y + 1) * (j + 1) + 1 + 11 * (K + 1)) * matchesActivity :=
           mul_le_mul_of_nonneg_left hPrevLe2 (by positivity)
   have hjMulLe : j * prevLevel ≤ K * prevLevel := mul_le_mul_of_nonneg_right hj hAuxNonneg
@@ -268,16 +268,16 @@ private theorem section_mass_cost_le_quadratic {y K Y : ℝ} (hy0 : 0 ≤ y) (hK
   have h4 : 0 ≤ K ^ 3 := by positivity
   nlinarith
 
-private theorem section_mass_initial_case {T y D K J R Γ SL U Q weights5 E c n j hPos25 nonnegCap k Z : ℝ}
+private theorem section_mass_initial_case {T y D K J R Γ SL U Q slack13 E c n j hPos25 nonnegCap k Z : ℝ}
     (hΓ : R + SL + U - E ≤ Γ) (hSizePos2 : 0 ≤ R) (hR : R ≤ 2 * K * J)
-    (hSLLe : SL ≤ K * (hPos25 + 2 * K * J)) (hQ : Q ≤ SL + j * c) (hU : U ≤ n * c) (hMatLe : weights5 ≤ Q + U)
+    (hSLLe : SL ≤ K * (hPos25 + 2 * K * J)) (hQ : Q ≤ SL + j * c) (hU : U ≤ n * c) (hMatLe : slack13 ≤ Q + U)
     (hAPos7 : hPos25 ≤ nonnegCap) (hLPos3 : J ≤ k * hPos25) (hk : 1 ≤ k) (hkZLeT : k * Z ≤ T)
     (hDataZ : y + 3 + (2 * y + 2) * K + 2 * K * (2 * y + 1) + 4 * K ^ 2 * (y + 1) + 10 *
              (K + 1) ^ 2 + 2 ≤ Z)
     (hDLtT : D + 1 ≤ T) (hy0 : 0 ≤ y) (hE : 0 ≤ E) (hK : 2 ≤ K)
     (hB : T * j * c + (2 * y + 1) * n * c + (j + n) * c + T * E ≤ J) (hIndexJ : 0 ≤ J) :
     J ≤ (T - 2 * y - 1) * Γ - (D + 1) * R - 10 * (K + 1) ^ 2 * J -
-      (T * (Q + U) + weights5 + (y + 3) * nonnegCap - T * nonnegCap) := by
+      (T * (Q + U) + slack13 + (y + 3) * nonnegCap - T * nonnegCap) := by
   set w := y + 3 + (2 * y + 2) * K with hw
   have hw0 : 0 ≤ w := by positivity
   have hwLeZ : w ≤ Z := by nlinarith
@@ -289,12 +289,12 @@ private theorem section_mass_initial_case {T y D K J R Γ SL U Q weights5 E c n 
   have p2 : T * Q ≤ T * (SL + j * c) := mul_le_mul_of_nonneg_left hQ (by linarith)
   have hYUBound : (2 * y + 1) * U ≤ (2 * y + 1) * (n * c) := mul_le_mul_of_nonneg_left hU (by linarith)
   have hEProdNonneg : 0 ≤ (2 * y + 1) * E := mul_nonneg (by linarith) hE
-  have hAux12 : 0 ≤ (T - D - 1) * R := mul_nonneg (by linarith) hSizePos2
+  have hProdNonneg36 : 0 ≤ (T - D - 1) * R := mul_nonneg (by linarith) hSizePos2
   have hRMulLe : (2 * y + 1) * R ≤ (2 * y + 1) * (2 * K * J) :=
       mul_le_mul_of_nonneg_left hR (by linarith)
   have hScaledBound8 : (2 * y + 2) * SL ≤ (2 * y + 2) * (K * (hPos25 + 2 * K * J)) :=
     mul_le_mul_of_nonneg_left hSLLe (by linarith)
-  have hPowFiveLeEight : (T - y - 3) * hPos25 ≤ (T - y - 3) * nonnegCap := mul_le_mul_of_nonneg_left hAPos7 (by nlinarith)
+  have hMulLe86 : (T - y - 3) * hPos25 ≤ (T - y - 3) * nonnegCap := mul_le_mul_of_nonneg_left hAPos7 (by nlinarith)
   have hjMulLe : 0 ≤ (T - w - k * (Z - w)) * hPos25 := mul_nonneg (by nlinarith) hGapNonneg
   have hMulLe71 : 0 ≤ (Z - w) * (k * hPos25 - J) := mul_nonneg (by linarith) (by linarith)
   have p11 : 0 ≤ (Z - (w + 2 * K * (2 * y + 1) + 4 * K ^ 2 * (y + 1) + 10 * (K + 1) ^ 2 + 2)) * J :=
@@ -303,14 +303,14 @@ private theorem section_mass_initial_case {T y D K J R Γ SL U Q weights5 E c n 
 
 theorem section_mass_inequality_from_growth : SectionMassInequalityFromGrowth := by
   intro hF F _ _ s r φ _ d k θ g 𝓛 c V A S ch hP hC j hj R Γ hSizePos2 hR hΓ
-  obtain ⟨hk, hs, hr, hDAux13, hDLtT, hApproximation, hKW, -, hTLowerTen, hNatDeg2, -, -, hParamSpec4, -, -, -, -, hMin, hJRel,
+  obtain ⟨hk, hs, hr, hDAux, hDLtT, hApproximation, hKW, -, hTLowerTen, hNatDeg, -, -, hParamSpec, -, -, -, -, hMin, hJRel,
       -⟩ := hP
   have hmono : Monotone d.L := hMin.2.1
   have hK2 : 2 ≤ d.K := by omega
   have hKLeG : d.K ≤ g := by
     have : d.K + 1 ≤ (d.K + 1) ^ d.K := Nat.le_self_pow (by omega) _
     omega
-  have hTLeG : d.T ≤ g := hApproximation.trans hNatDeg2
+  have hTLeG : d.T ≤ g := hApproximation.trans hNatDeg
   have hjs : j.val ≤ s := Nat.lt_succ_iff.mp j.2
   have hj1 : 1 ≤ j.val := le_trans (le_max_left _ _) hj
   set Y := 2 ^ s * (s + 2).factorial * (d.y + 12 * (d.K + 1)) with hY
@@ -324,7 +324,7 @@ theorem section_mass_inequality_from_growth : SectionMassInequalityFromGrowth :=
   have hMulLeT : 20 * (d.K + 1) ^ 2 * Y ≤ d.T := le_trans (Nat.le_mul_of_pos_left _ hk) hKMulLeT
   have hTwiceDefectLe : 2 * d.sectionMassDefect j + 1 ≤ d.T := by omega
   have hG := sixth_power_le_level_two_bound hF g
-  generalize importedProjectiveLevelBound 0 2 g = BoundedRepresentation at hG hParamSpec4
+  generalize importedProjectiveLevelBound 0 2 g = BoundedRepresentation at hG hParamSpec
   have hThousandPowLe : 1000 * ((g : ℝ) + 1) ^ 6 ≤ (BoundedRepresentation : ℝ) := by exact_mod_cast hG
   have hCastNonneg : (0 : ℝ) ≤ BoundedRepresentation := Nat.cast_nonneg _
   have hfe := fieldHeightConstant_nonneg3 F
@@ -396,8 +396,8 @@ theorem section_mass_inequality_from_growth : SectionMassInequalityFromGrowth :=
     have hKLeSucc : d.K ≤ g + 1 := by omega
     have hTLeSucc : d.T ≤ g + 1 := by omega
     have hSRLeSucc : s + r ≤ g + 1 := by omega
-    have hSumSuccLe : s + r + 1 ≤ g + 1 := by omega
-    have hOff2 : 3 * d.K * d.T * (s + r) ^ 2 + 3 * d.K * d.T + d.T * (s + r) ^ 2 ≤
+    have hSumSuccLeGSucc : s + r + 1 ≤ g + 1 := by omega
+    have hSizeLe38 : 3 * d.K * d.T * (s + r) ^ 2 + 3 * d.K * d.T + d.T * (s + r) ^ 2 ≤
         7 * (g + 1) ^ 6 := by
       have h1 : d.K * d.T * (s + r) ^ 2 ≤ (g + 1) ^ 6 := by
         calc d.K * d.T * (s + r) ^ 2 ≤ (g + 1) * (g + 1) * (g + 1) ^ 2 :=
@@ -413,18 +413,18 @@ theorem section_mass_inequality_from_growth : SectionMassInequalityFromGrowth :=
           _ ≤ (g + 1) ^ 6 := by rw [← pow_succ']; exact Nat.pow_le_pow_right (by omega)
                                   (by norm_num)
       nlinarith
-    have hMapProperty : d.T * (s + r + 1) ^ 2 ≤ (g + 1) ^ 6 := by
+    have hTLe34 : d.T * (s + r + 1) ^ 2 ≤ (g + 1) ^ 6 := by
       calc d.T * (s + r + 1) ^ 2 ≤ (g + 1) * (g + 1) ^ 2 :=
-            Nat.mul_le_mul hTLeSucc (Nat.pow_le_pow_left hSumSuccLe 2)
+            Nat.mul_le_mul hTLeSucc (Nat.pow_le_pow_left hSumSuccLeGSucc 2)
         _ ≤ (g + 1) ^ 6 := by rw [← pow_succ']; exact Nat.pow_le_pow_right (by omega) (by norm_num)
     refine section_mass_error_le_budget (T := d.T) (y := d.sectionMassDefect j) (K := d.K) (l := l)
         (sizeCeiling := (((s + r) ^ 2 : ℕ) : ℝ))
       (P := ((g : ℝ) + 1) ^ 6) (G := (BoundedRepresentation : ℝ)) rfl rfl (by positivity) hN2Le4 hLogScalePos.le hl
       (by exact_mod_cast (le_trans hjs (by omega) : j.val ≤ d.K)) (by positivity)
-      (by exact_mod_cast hDAux13) (by exact_mod_cast hTwiceDefectLe) (by exact_mod_cast (by omega : 2 ≤ d.T))
+      (by exact_mod_cast hDAux) (by exact_mod_cast hTwiceDefectLe) (by exact_mod_cast (by omega : 2 ≤ d.T))
       (by exact_mod_cast (by omega : 1 ≤ d.K)) ?_ ?_ hThousandPowLe hGLeJ hGFeLe hfe
-    · exact_mod_cast hOff2
-    · exact_mod_cast hMapProperty
+    · exact_mod_cast hSizeLe38
+    · exact_mod_cast hTLe34
   have hCastSub : ((d.T - 2 * d.sectionMassDefect j - 1 : ℕ) : ℝ) = d.T - 2 * d.sectionMassDefect j - 1 := by
     rw [Nat.sub_sub, Nat.cast_sub hTwiceDefectLe]; push_cast; ring
   rw [hCastSub]

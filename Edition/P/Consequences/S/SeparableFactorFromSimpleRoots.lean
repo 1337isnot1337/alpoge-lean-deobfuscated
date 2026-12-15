@@ -33,7 +33,7 @@ private theorem exists_rational_separable_factor (f : ℤ[X]) (hf : 3 ≤ simple
       3 ≤ A₀.natDegree := by
   classical
   set g := f.map (Int.castRingHom ℚ) with hg
-  have hMapEq12 : g.map (algebraMap ℚ ℂ) = f.map (Int.castRingHom ℂ) := by
+  have hMapEq : g.map (algebraMap ℚ ℂ) = f.map (Int.castRingHom ℂ) := by
     rw [hg, Polynomial.map_map]
     congr 1
   have hfNe : f ≠ 0 := by
@@ -42,7 +42,7 @@ private theorem exists_rational_separable_factor (f : ℤ[X]) (hf : 3 ≤ simple
   have hg0 : g ≠ 0 := (Polynomial.map_ne_zero_iff (Int.castRingHom ℚ).injective_int).mpr hfNe
   set s := normalizedFactors g
   obtain ⟨u, hu⟩ := prod_normalizedFactors hg0
-  have hProdBound : s.prod = (∏ q ∈ s.toFinset with s.count q = 1, q) *
+  have hProdSplit : s.prod = (∏ q ∈ s.toFinset with s.count q = 1, q) *
       ∏ q ∈ s.toFinset with ¬s.count q = 1, q ^ s.count q := by
     rw [Finset.prod_multiset_count, ← Finset.prod_filter_mul_prod_filter_not s.toFinset
       (fun q => s.count q = 1)]
@@ -53,7 +53,7 @@ private theorem exists_rational_separable_factor (f : ℤ[X]) (hf : 3 ≤ simple
       (Multiset.mem_toFinset.mp hq) hpq
   have hgFactorization : g = (∏ q ∈ s.toFinset with s.count q = 1, q) *
       ((∏ q ∈ s.toFinset with ¬s.count q = 1, q ^ s.count q) * ↑u) := by
-    rw [← hu, hProdBound, mul_assoc]
+    rw [← hu, hProdSplit, mul_assoc]
   refine ⟨_, _, hgFactorization, ?_, ?_, ?_⟩
   · refine (isCoprime_mul_unit_right_right u.isUnit _ _).mpr ?_
     refine IsCoprime.prod_left fun p hp => IsCoprime.prod_right fun q hq => IsCoprime.pow_right ?_
@@ -65,8 +65,8 @@ private theorem exists_rational_separable_factor (f : ℤ[X]) (hf : 3 ≤ simple
       fun p hp => (irreducible_of_normalized_factor p
         (Multiset.mem_toFinset.mp (Finset.mem_filter.mp hp).1)).separable
   · set A₀ := ∏ q ∈ s.toFinset with s.count q = 1, q
-    have hNonneg : A₀ ≠ 0 := left_ne_zero_of_mul (hgFactorization ▸ hg0)
-    have hAC : A₀.map (algebraMap ℚ ℂ) ≠ 0 := Polynomial.map_ne_zero hNonneg
+    have hA0NeZero : A₀ ≠ 0 := left_ne_zero_of_mul (hgFactorization ▸ hg0)
+    have hAC : A₀.map (algebraMap ℚ ℂ) ≠ 0 := Polynomial.map_ne_zero hA0NeZero
     have hsub : {z : ℂ | (f.map (Int.castRingHom ℂ)).rootMultiplicity z = 1} ⊆
         ((A₀.map (algebraMap ℚ ℂ)).roots.toFinset : Set ℂ) := by
       intro z hz
@@ -75,36 +75,36 @@ private theorem exists_rational_separable_factor (f : ℤ[X]) (hf : 3 ≤ simple
         rw [h, rootMultiplicity_zero] at hz
         exact zero_ne_one hz
       rw [Finset.mem_coe, Multiset.mem_toFinset, mem_roots hAC, IsRoot, eval_map, ← aeval_def]
-      have hRoot5 : aeval z g = 0 := by
+      have hRootG : aeval z g = 0 := by
         have := (rootMultiplicity_pos hfC (x := z)).mp (by rw [hz]; exact one_pos)
-        rwa [IsRoot, ← hMapEq12, eval_map, ← aeval_def] at this
+        rwa [IsRoot, ← hMapEq, eval_map, ← aeval_def] at this
       by_contra hA
-      rw [hgFactorization, map_mul, map_mul] at hRoot5
+      rw [hgFactorization, map_mul, map_mul] at hRootG
       have hT : aeval z (∏ q ∈ s.toFinset with ¬s.count q = 1, q ^ s.count q) = 0 := by
-        rcases mul_eq_zero.mp hRoot5 with h | h
+        rcases mul_eq_zero.mp hRootG with h | h
         · exact absurd h hA
         · rcases mul_eq_zero.mp h with h | h
           · exact h
           · exact absurd h (u.isUnit.map (aeval z)).ne_zero
       rw [map_prod, Finset.prod_eq_zero_iff] at hT
-      obtain ⟨q, hQLeT, hq⟩ := hT
+      obtain ⟨q, hqMem, hq⟩ := hT
       rw [map_pow] at hq
-      have hqPos2 : aeval z q = 0 := pow_eq_zero_iff'.mp hq |>.1
-      obtain ⟨hqs, hqLower⟩ := Finset.mem_filter.mp hQLeT
+      have hRootQ : aeval z q = 0 := pow_eq_zero_iff'.mp hq |>.1
+      obtain ⟨hqs, hCount⟩ := Finset.mem_filter.mp hqMem
       have h2 : 2 ≤ s.count q := by
         have := Multiset.count_pos.mpr (Multiset.mem_toFinset.mp hqs)
         omega
-      have hTwoLe7 : q ^ 2 ∣ g := by
+      have hSqDvd : q ^ 2 ∣ g := by
         have := Multiset.prod_dvd_prod_of_le (Multiset.le_count_iff_replicate_le.mp h2)
         rw [Multiset.prod_replicate] at this
         exact this.trans (Dvd.intro _ hu)
-      have hXq : X - C z ∣ q.map (algebraMap ℚ ℂ) :=
+      have hDvdMap : X - C z ∣ q.map (algebraMap ℚ ℂ) :=
         dvd_iff_isRoot.mpr (by rwa [IsRoot, eval_map, ← aeval_def])
       have hX2 : (X - C z) ^ 2 ∣ f.map (Int.castRingHom ℂ) := by
-        rw [← hMapEq12]
-        exact (pow_dvd_pow_of_dvd hXq 2).trans (by
+        rw [← hMapEq]
+        exact (pow_dvd_pow_of_dvd hDvdMap 2).trans (by
           rw [← Polynomial.map_pow]
-          exact Polynomial.map_dvd _ hTwoLe7)
+          exact Polynomial.map_dvd _ hSqDvd)
       have := (le_rootMultiplicity_iff hfC).mpr hX2
       omega
     calc 3 ≤ simpleComplexRootCount f := hf
@@ -118,39 +118,39 @@ private theorem exists_rational_separable_factor (f : ℤ[X]) (hf : 3 ≤ simple
 theorem exists_integral_separable_factor (f : ℤ[X]) (hf : 3 ≤ simpleComplexRootCount f) :
     ∃ A B : ℤ[X], A * B = f ∧ IsCoprime (A.map (Int.castRingHom ℚ)) (B.map (Int.castRingHom ℚ)) ∧
       (A.map (Int.castRingHom ℚ)).Separable ∧ 3 ≤ A.natDegree := by
-  obtain ⟨A₀, B₀, hfAB, hcop, hsep, hdeg⟩ := exists_rational_separable_factor f hf
+  obtain ⟨A₀, B₀, hfAB, hcop, hsep, hSpec⟩ := exists_rational_separable_factor f hf
   obtain ⟨P, b, hb, hP⟩ := exists_int_polynomial_clear_denominators A₀
-  have hA₀ : A₀ ≠ 0 := by rintro rfl; simp at hdeg
+  have hA₀ : A₀ ≠ 0 := by rintro rfl; simp at hSpec
   have hP0 : P ≠ 0 := by
     rintro rfl
     rw [Polynomial.map_zero, eq_comm, mul_eq_zero, C_eq_zero, Int.cast_eq_zero] at hP
     exact hP.elim hb hA₀
   set A := P.primPart
   have hcont : (P.content : ℚ) ≠ 0 := Int.cast_ne_zero.mpr (mt content_eq_zero_iff.mp hP0)
-  have hA3 : P.map (Int.castRingHom ℚ) = C (P.content : ℚ) * A.map (Int.castRingHom ℚ) := by
+  have hMapContent : P.map (Int.castRingHom ℚ) = C (P.content : ℚ) * A.map (Int.castRingHom ℚ) := by
     conv_lhs => rw [eq_C_content_mul_primPart P]
     simp [A]
   set c : ℚ := (P.content : ℚ)⁻¹ * b
   have hc : c ≠ 0 := mul_ne_zero (inv_ne_zero hcont) (Int.cast_ne_zero.mpr hb)
-  have hCeilBound3 : A.map (Int.castRingHom ℚ) = C c * A₀ := by
-    rw [C_mul, mul_assoc, ← hP, hA3, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hcont, C_1, one_mul]
+  have hAMapEq : A.map (Int.castRingHom ℚ) = C c * A₀ := by
+    rw [C_mul, mul_assoc, ← hP, hMapContent, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hcont, C_1, one_mul]
   have hcu : IsUnit (C c) := isUnit_C.mpr hc.isUnit
-  have hInvAux11 : IsUnit (C c⁻¹) := isUnit_C.mpr (inv_ne_zero hc).isUnit
+  have hUnitC : IsUnit (C c⁻¹) := isUnit_C.mpr (inv_ne_zero hc).isUnit
   have hfA : f.map (Int.castRingHom ℚ) = A.map (Int.castRingHom ℚ) * (C c⁻¹ * B₀) := by
-    rw [hfAB, hCeilBound3, mul_mul_mul_comm, ← C_mul, mul_inv_cancel₀ hc, C_1, one_mul]
+    rw [hfAB, hAMapEq, mul_mul_mul_comm, ← C_mul, mul_inv_cancel₀ hc, C_1, one_mul]
   obtain ⟨B, hB⟩ := (IsPrimitive.Int.dvd_iff_map_cast_dvd_map_cast A f (isPrimitive_primPart P)).mpr
     (Dvd.intro _ hfA.symm)
-  have hBetaNonneg : A.map (Int.castRingHom ℚ) ≠ 0 := by rw [hCeilBound3]; exact mul_ne_zero (C_ne_zero.mpr hc) hA₀
-  have hBLe : B.map (Int.castRingHom ℚ) = C c⁻¹ * B₀ := by
-    refine mul_left_cancel₀ hBetaNonneg ?_
+  have hMapNeZero : A.map (Int.castRingHom ℚ) ≠ 0 := by rw [hAMapEq]; exact mul_ne_zero (C_ne_zero.mpr hc) hA₀
+  have hBMapEq : B.map (Int.castRingHom ℚ) = C c⁻¹ * B₀ := by
+    refine mul_left_cancel₀ hMapNeZero ?_
     rw [← Polynomial.map_mul, ← hB, hfA]
   refine ⟨A, B, hB.symm, ?_, ?_, ?_⟩
-  · rw [hCeilBound3, hBLe, isCoprime_mul_unit_left_left hcu, isCoprime_mul_unit_left_right hInvAux11]
+  · rw [hAMapEq, hBMapEq, isCoprime_mul_unit_left_left hcu, isCoprime_mul_unit_left_right hUnitC]
     exact hcop
-  · rw [hCeilBound3]
+  · rw [hAMapEq]
     exact hsep.unit_mul hcu
   · rw [natDegree_primPart, ← natDegree_map_eq_of_injective (RingHom.injective_int (Int.castRingHom ℚ)),
       hP, natDegree_C_mul (Int.cast_ne_zero.mpr hb)]
-    exact hdeg
+    exact hSpec
 
 end ArithmeticResults

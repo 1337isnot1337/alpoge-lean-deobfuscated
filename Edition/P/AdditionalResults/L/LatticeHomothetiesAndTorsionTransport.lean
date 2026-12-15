@@ -26,10 +26,10 @@ theorem exists_algebraicClosure_extension {K : Type} [Field K] (ι : K →+* ℂ
 
 theorem ext : Ext := fun K _ _ ι => ⟨complex_embeddings_conjugate ι, fun z h => by
   obtain ⟨f, rfl⟩ := exists_algebraicClosure_extension ι
-  obtain ⟨y, rfl⟩ := ThetaRealizationOfModularData.TensorValuationExtension.mem_range_of_finite_aut_orbit f z {z} (Set.finite_singleton z)
+  obtain ⟨y, rfl⟩ := ThetaRealizationOfModularData.AutomorphismExtension.mem_range_of_finite_aut_orbit f z {z} (Set.finite_singleton z)
     fun σ s => h σ fun x => s _
   obtain ⟨x, rfl⟩ := mem_base_range_of_galois_fixed (x := y) fun g => by
-    obtain ⟨σ, s⟩ := ThetaRealizationOfModularData.TensorValuationExtension.extend_algebraic_closure_aut f g
+    obtain ⟨σ, s⟩ := ThetaRealizationOfModularData.AutomorphismExtension.extend_algebraic_closure_aut f g
     exact f.injective ((s y).symm.trans (h σ fun x => by simp [s]))
   exact ⟨x, rfl⟩⟩
 
@@ -54,7 +54,7 @@ theorem lattice_and_weierstrassP_of_map (σ : ℂ →+* ℂ) {W : WeierstrassCur
   linear_combination hx
 
 theorem galois_conjugate_lattice_map (σ : ℂ →+* ℂ) {L₁ L₂ M₁ M₂ : PeriodPair} (a₂ : M₁.g₂ = σ L₁.g₂) (a₃ : M₁.g₃ = σ L₁.g₃)
-    (b₂ : M₂.g₂ = σ L₂.g₂) (b₃ : M₂.g₃ = σ L₂.g₃) {β : ℂ} (hBetaPos : β ≠ 0)
+    (b₂ : M₂.g₂ = σ L₂.g₂) (b₃ : M₂.g₃ = σ L₂.g₃) {β : ℂ} (hBetaNeZero4 : β ≠ 0)
     (hβ : ∀ ω ∈ L₁.lattice, β * ω ∈ L₂.lattice) : (∀ ω ∈ M₁.lattice, σ β * ω ∈ M₂.lattice) ∧
     ∀ z ∉ L₁.lattice, ∀ u ∉ M₁.lattice, M₁.weierstrassP u = σ (L₁.weierstrassP z) →
       (β * z ∈ L₂.lattice ↔ σ β * u ∈ M₂.lattice) ∧
@@ -66,13 +66,13 @@ theorem galois_conjugate_lattice_map (σ : ℂ →+* ℂ) {L₁ L₂ M₁ M₂ :
       WeierstrassCurve.b₆] <;> ring
   have hM : IsCompatiblePeriodPair (W.map σ) M₁ :=
     ⟨by rw [a₂, hL.1, W.map_c₄, map_div₀, map_ofNat], by rw [a₃, hL.2, W.map_c₆, map_div₀, map_ofNat]⟩
-  obtain ⟨L', hL', c₂, c₃, -⟩ := exists_rescaled_period_pair L₂ hBetaPos
+  obtain ⟨L', hL', c₂, c₃, -⟩ := exists_rescaled_period_pair L₂ hBetaNeZero4
   obtain ⟨s, hs⟩ := exists_nonzero_lattice_coset_reps (L := L₁) (L' := L') fun ω hω => (hL' ω).2 (hβ ω hω)
   obtain ⟨M', s', hs', e, he⟩ := exists_mapped_coset_representatives hF σ hL hM hs
-  have hSigmaNonneg := (map_ne_zero σ).2 hBetaPos
-  obtain ⟨M₃, hMThree, d₂, d₃, -⟩ := exists_rescaled_period_pair M₂ hSigmaNonneg
+  have hSigmaNeZero := (map_ne_zero σ).2 hBetaNeZero4
+  obtain ⟨M₃, hRescaledPeriod, d₂, d₃, -⟩ := exists_rescaled_period_pair M₂ hSigmaNeZero
   have hM' : ∀ z, z ∈ M'.lattice ↔ σ β * z ∈ M₂.lattice := fun z => by
-    rw [← hMThree, lattice_eq_of_invariants_eq (L := M') (L' := M₃)]
+    rw [← hRescaledPeriod, lattice_eq_of_invariants_eq (L := M') (L' := M₃)]
     · rw [d₂, b₂, ← map_pow, ← map_mul, ← c₂, g2_eq_add_coset_sum hs', g2_eq_add_coset_sum hs,
         ← Finset.sum_coe_sort s', ← Finset.sum_coe_sort s, ← e.sum_comp]
       simp only [fun t => (he t).1, map_add, map_sum, map_sub, map_mul, map_pow, map_ofNat, a₂]
@@ -83,7 +83,7 @@ theorem galois_conjugate_lattice_map (σ : ℂ →+* ℂ) {L₁ L₂ M₁ M₂ :
   refine ⟨m, fun z hz u hu h => ?_⟩
   obtain ⟨z', hz'⟩ := weierstrassPoint_surjective hF hM (mapAffinePoint σ (weierstrassPoint W L₁ z))
   have P0 := lattice_and_weierstrassP_of_map σ hL hM hz'
-  have CoordinateFamily := fun t : s => lattice_and_weierstrassP_of_map σ hL hM (t := z - t) (u := z' - e t) (by
+  have hTermBound := fun t : s => lattice_and_weierstrassP_of_map σ hL hM (t := z - t) (u := z' - e t) (by
     refine (map_sub (weierstrassUniformizationHom hF hM) _ _).trans ?_
     refine Eq.trans ?_ (congrArg _ (map_sub (weierstrassUniformizationHom hF hL) _ _)).symm
     refine Eq.trans ?_ (map_sub (mapAffinePointHom σ) _ _).symm
@@ -93,14 +93,14 @@ theorem galois_conjugate_lattice_map (σ : ℂ →+* ℂ) {L₁ L₂ M₁ M₂ :
     constructor
     · intro k
       obtain ⟨t, ht, k⟩ := (hs.2.2.2 z k).resolve_left hz
-      simpa using add_mem (hs'.1 ((CoordinateFamily ⟨t, ht⟩).1.1 k)) (hs'.2.1 _ (e ⟨t, ht⟩).2).1
+      simpa using add_mem (hs'.1 ((hTermBound ⟨t, ht⟩).1.1 k)) (hs'.2.1 _ (e ⟨t, ht⟩).2).1
     · intro k
       obtain ⟨t', ht, k⟩ := (hs'.2.2.2 z' k).resolve_left (P0.1.not.1 hz)
       obtain ⟨t, r⟩ := e.surjective ⟨t', ht⟩
-      simpa using add_mem (hs.1 ((CoordinateFamily t).1.2 (by rwa [r]))) (hs.2.1 _ t.2).1
+      simpa using add_mem (hs.1 ((hTermBound t).1.2 (by rwa [r]))) (hs.2.1 _ t.2).1
   have val : β * z ∉ L₂.lattice → M₂.weierstrassP (σ β * z') = σ (L₂.weierstrassP (β * z)) := fun k => by
-    have Q := fun t : s => (CoordinateFamily t).2 fun h => k ((hL' z).1 (by simpa using add_mem (hs.1 h) (hs.2.1 _ t.2).1))
-    rw [(scaled_wp_and_deriv_coset_sums hSigmaNonneg hM' hs' z').1, (scaled_wp_and_deriv_coset_sums hBetaPos hL' hs z).1,
+    have Q := fun t : s => (hTermBound t).2 fun h => k ((hL' z).1 (by simpa using add_mem (hs.1 h) (hs.2.1 _ t.2).1))
+    rw [(scaled_wp_and_deriv_coset_sums hSigmaNeZero hM' hs' z').1, (scaled_wp_and_deriv_coset_sums hBetaNeZero4 hL' hs z).1,
       ← Finset.sum_coe_sort s', ← e.sum_comp, ← Finset.sum_coe_sort s]
     simp only [map_mul, map_pow, map_inv₀, map_add, map_sum, map_sub, P0.2 hz, Q, fun t => (he t).1]
   rcases (hF M₁).2 u hu z' (P0.1.not.1 hz) (h.trans (P0.2 hz).symm) with k | k <;> have k := m _ k
@@ -125,8 +125,7 @@ theorem lattice_coordinates_injective {w w' : Fin 2 → ℤ} (h : point2 τ w = 
   have b : w 0 = w' 0 := by simpa [point2, a] using h
   exact funext (Fin.forall_fin_two.2 ⟨b, a⟩)
 
-theorem IsLatticeScaling.mul_mem_lattice (h : IsLatticeScaling β X τ τ') : ∀ ω ∈ (periodPairOf τ).lattice,
-    β * ω ∈ (periodPairOf τ').lattice := fun ω k => by
+theorem IsLatticeScaling.mul_mem_lattice (h : IsLatticeScaling β X τ τ') : ∀ ω ∈ (periodPairOf τ).lattice, β * ω ∈ (periodPairOf τ').lattice := fun ω k => by
   obtain ⟨w, rfl⟩ := mem_lattice_iff.1 k
   exact mem_lattice_iff.2 ⟨_, (h w).symm⟩
 
@@ -139,26 +138,26 @@ theorem exists_scalar_of_compatible (h : IsMobiusTransform X τ τ') : ∃ β �
   · simp [point2, mulVec, dotProduct]
     linear_combination (-w 1 : ℂ) * h.2
 
-theorem exists_matrix_of_lattice_map (hBetaPos : β ≠ 0) (h : ∀ ω ∈ (periodPairOf τ).lattice, β * ω ∈ (periodPairOf τ').lattice) :
+theorem exists_matrix_of_lattice_map (hBetaNeZero4 : β ≠ 0) (h : ∀ ω ∈ (periodPairOf τ).lattice, β * ω ∈ (periodPairOf τ').lattice) :
     ∃ X, IsMobiusTransform X τ τ' ∧ IsLatticeScaling β X τ τ' := by
-  obtain ⟨a, hFactorEq2⟩ := mem_lattice_iff.1 (h _ (mem_lattice_iff.2 ⟨![1, 0], rfl⟩))
-  obtain ⟨b, hIdentity5⟩ := mem_lattice_iff.1 (h _ (mem_lattice_iff.2 ⟨![0, 1], rfl⟩))
-  simp [point2] at hFactorEq2 hIdentity5
+  obtain ⟨a, haSpec⟩ := mem_lattice_iff.1 (h _ (mem_lattice_iff.2 ⟨![1, 0], rfl⟩))
+  obtain ⟨b, hbSpec⟩ := mem_lattice_iff.1 (h _ (mem_lattice_iff.2 ⟨![0, 1], rfl⟩))
+  simp [point2] at haSpec hbSpec
   refine ⟨!![a 0, b 0; a 1, b 1], ⟨?_, ?_⟩, fun w => ?_⟩
-  · have a1 := congrArg Complex.re hFactorEq2
-    have a2 := congrArg Complex.im hFactorEq2
-    have b1 := congrArg Complex.re hIdentity5
-    have b2 := congrArg Complex.im hIdentity5
-    simp at a1 a2 b1 b2
+  · have a1 := congrArg Complex.re haSpec
+    have a2 := congrArg Complex.im haSpec
+    have hReEq := congrArg Complex.re hbSpec
+    have hImEq := congrArg Complex.im hbSpec
+    simp at a1 a2 hReEq hImEq
     have k : ((a 0 : ℝ) * b 1 - b 0 * a 1) * τ'.im = Complex.normSq β * τ.im := by
       rw [Complex.normSq_apply]
-      linear_combination (b 1 * τ'.im) * a1 - β.re * b2 - (a 1 * τ'.im) * b1 + (β.re * τ.re - β.im * τ.im) * -a2
-    have := (mul_pos_iff_of_pos_right τ'.im_pos).1 (k ▸ mul_pos (Complex.normSq_pos.2 hBetaPos) τ.im_pos)
+      linear_combination (b 1 * τ'.im) * a1 - β.re * hImEq - (a 1 * τ'.im) * hReEq + (β.re * τ.re - β.im * τ.im) * -a2
+    have := (mul_pos_iff_of_pos_right τ'.im_pos).1 (k ▸ mul_pos (Complex.normSq_pos.2 hBetaNeZero4) τ.im_pos)
     simpa [det_fin_two] using (by exact_mod_cast this : (0 : ℤ) < a 0 * b 1 - b 0 * a 1)
   · simp
-    linear_combination (τ : ℂ) * hFactorEq2 + hIdentity5
+    linear_combination (τ : ℂ) * haSpec + hbSpec
   · simp [point2, mulVec, dotProduct]
-    linear_combination (-w 0 : ℂ) * hFactorEq2 - w 1 * hIdentity5
+    linear_combination (-w 0 : ℂ) * haSpec - w 1 * hbSpec
 
 variable {N : ℕ} [NeZero N]
 
@@ -184,7 +183,6 @@ theorem IsLatticeScaling.torsionPoint_scaling (h : IsLatticeScaling β X τ τ')
     have s : ∀ v w, point2 τ' v - point2 τ' w = point2 τ' (v - w) := fun v w => by simp [point2]; ring
     rw [torsionPoint_eq, torsionPoint_eq, ← mul_div_assoc, h, ← sub_div, s, div_mem_lattice_iff2]
     simp [mulVec, dotProduct]
-  exact ⟨Iff.trans ⟨fun a => by simpa using sub_mem a k, fun a => by simpa using add_mem k a⟩ torsionPoint_mem_lattice_iff,
-      weierstrassP_eq_of_sub_mem_lattice k⟩
+  exact ⟨Iff.trans ⟨fun a => by simpa using sub_mem a k, fun a => by simpa using add_mem k a⟩ torsionPoint_mem_lattice_iff, weierstrassP_eq_of_sub_mem_lattice k⟩
 
 end LargeGaloisImages.C

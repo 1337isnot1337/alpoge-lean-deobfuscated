@@ -35,12 +35,12 @@ section
 open Filter
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PrimeLifting
+namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.CoordinateModels
-open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow residueRatio eventually_scale_iff le_T_of_le_million)
-open ArithmeticCore.E.PreliminaryApproximation (hasLevelRealization)
+open ArithmeticCore.Scale3 (logT encoding_of_combined_input etaOfScale invLogPow residueRatio eventually_scale_iff le_T_of_le_million)
+open ArithmeticCore.E.Admissible9 (hasLevelRealization)
 
-namespace densityApproxOfAllLevels
+namespace DescentSizes
 
 theorem log_power_bound_of_le {J t : ℝ} {n k : ℕ} (hIndexJ : 1 ≤ J) (hk : k ≤ n)
     (h : 5 * (2 * Real.log J + 4) ^ n ≤ √t) :
@@ -66,11 +66,10 @@ theorem mul_pow_le_pow_of_sqrt_bound {t X l : ℝ} {b : ℕ} (ht : 1 ≤ t) (h :
     _ = t ^ (b * 256 + 1) := by rw [← pow_mul, pow_succ]; ring
     _ ≤ t ^ (b * 530) := pow_le_pow_right₀ ht (by omega)
 
-end densityApproxOfAllLevels
+end DescentSizes
 
-open densityApproxOfAllLevels in
-theorem lift_family_of_all_levels_with_aux (sizes : allLevelsApproximation) {A : ArithmeticModel} (d :
-    DegreeTheory A) (h : d.DegreeEstimates 2000)
+open DescentSizes in
+theorem lift_family_of_all_levels_with_aux (sizes : allLevelsApproximation) {A : ArithmeticModel} (d : DegreeTheory A) (h : d.DegreeEstimates 2000)
     (n : ℕ) (J t : ℝ)
     {Q : ∀ (p : Nat.Primes) (n : ℕ) (η : ℝ) (Λ : Finset ℝ), CombinationSystem (p := p) (A.res p) n η Λ → Prop}
     (spanningFamily : ∀ (p : Nat.Primes) (η : ℝ) (Λ : Finset ℝ), 0 < η → η < 1 / 4 →
@@ -78,12 +77,12 @@ theorem lift_family_of_all_levels_with_aux (sizes : allLevelsApproximation) {A :
       (∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l') → 7 ≤ (p : ℕ) →
       ∃ 𝒥 : CombinationSystem (p := p) (A.res p) n η Λ, (𝒥.SatisfiesFiberIdentity ∧ Q p n η Λ 𝒥) ∧ ∀ l : Λ, ∃ S :
           ImportedHeightTransferSite (p := p) (A.res p) n l η,
-        PreliminaryApproximation.hasLevelRealization S ∧ ∀ (j : Fin n) E, Uniform2 E →
+        Admissible9.hasLevelRealization S ∧ ∀ (j : Fin n) E, Uniform2 E →
           𝒥.comb (fun _ : Unit => E) (fun q => if q.2 = (l, j) then 1 else 0) =
               S.shiftIncrement (S.T.G (j + 1) E))
     (hn : 0 < n) (hT : 10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t) (hIndexJ : t ^ (levelParameter2 n * 530) ≤ J)
-    (hOneLe : 5 * (2 * Real.log J + 4) ^ n ≤ √t) :
-        Scales.hasPrimeCombinationLifts d Q n 10 2 (levelParameter2 n) (levelParameter2 n * 530) J t := by
+    (hLogPowLeSqrt : 5 * (2 * Real.log J + 4) ^ n ≤ √t) :
+        Scale3.hasPrimeCombinationLifts d Q n 10 2 (levelParameter2 n) (levelParameter2 n * 530) J t := by
   have hb : 1 ≤ levelParameter2 n ∧ (12 * 6 + 12) * (n + 1) + 9 ≤ levelParameter2 n - 1 ∧
       hWMeasurable 2000 n + 4 ≤ levelParameter2 n - 1 ∧ 10 * ((n + 4) * 10 + 21) ≤ levelParameter2 n * 530 := by
     unfold levelParameter2; omega
@@ -91,19 +90,18 @@ theorem lift_family_of_all_levels_with_aux (sizes : allLevelsApproximation) {A :
   have m₂ : 2000 ≤ hWMeasurable 2000 n := le_max_right _ _
   have m₃ : 10 ≤ hWMeasurable 2000 n := le_trans (le_max_right n 10) (le_max_left _ _)
   let K : logT := ⟨hWMeasurable 2000 n, levelParameter2 n - 1, 530, t, hb.2.2.1, le_rfl⟩
-  have : Scales.Control (n : ℝ) := ⟨Nat.cast_le.2 m₁⟩
-  have : Scales.Control ((10 : ℕ) : ℝ) := ⟨Nat.cast_le.2 m₃⟩
-  have : Scales.Control (2000 : ℝ) := ⟨by exact_mod_cast m₂⟩
-  have all := eventually_scale_iff.1 ((ArithmeticCore.Scales.eventually_size_and_log_bounds n (C₀ := 10) (by omega)).and
-      (ArithmeticCore.Scales.eventually_scale_pos.and
-    (ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 2 1 (le_T_of_le_million (by norm_num))
-        (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)))))
+  have : Scale3.Control (n : ℝ) := ⟨Nat.cast_le.2 m₁⟩
+  have : Scale3.Control ((10 : ℕ) : ℝ) := ⟨Nat.cast_le.2 m₃⟩
+  have : Scale3.Control (2000 : ℝ) := ⟨by exact_mod_cast m₂⟩
+  have all := eventually_scale_iff.1 ((ArithmeticCore.Scale3.eventually_size_and_log_bounds n (C₀ := 10) (by omega)).and
+      (ArithmeticCore.Scale3.eventually_scale_pos.and
+    (ArithmeticCore.Scale3.eventually_mul_lambda_pow_le_J 2 1 (le_T_of_le_million (by norm_num)) (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega)))))
   have hSevenLeT : (7 : ℝ) ≤ t := (le_T_of_le_million (by norm_num)).trans hT
   have ht : (3 : ℝ) ≤ t := by linarith
   have hSevenLeJ : (7 : ℝ) ≤ J :=
     hSevenLeT.trans ((le_self_pow₀ (by linarith) (Nat.mul_ne_zero (by omega) (by omega))).trans hIndexJ)
   have hLogJLeT : Real.log J ≤ t := by
-    have := log_power_bound_of_le (k := 1) (by linarith) hn hOneLe
+    have := log_power_bound_of_le (k := 1) (by linarith) hn hLogPowLeSqrt
     linarith [sqrt_le_self_of_one_le (show 1 ≤ t by linarith), Real.log_nonneg (show 1 ≤ J by linarith)]
   have ok : ∀ l : ℝ, t ^ levelParameter2 n / 2 ≤ l → l ≤ t ^ levelParameter2 n → logT.withinBounds ⟨J, l⟩ :=
       fun l hl hl' => by
@@ -141,11 +139,11 @@ theorem lift_family_of_all_levels_with_aux (sizes : allLevelsApproximation) {A :
     push_cast at h2 hD ⊢
     linarith
   have hj : (j : ℕ) + 1 ≤ n := j.2
-  have hdj := log_power_bound_of_le (k := (j : ℕ) + 1) (by linarith) hj hOneLe
-  have adm : PreliminaryApproximation.ScaleAssumptions n 6 (⟨J, l⟩ : Sc) := ⟨hn, by norm_num, hb.2.1, hokL⟩
+  have hdj := log_power_bound_of_le (k := (j : ℕ) + 1) (by linarith) hj hLogPowLeSqrt
+  have adm : Admissible9.ScaleAssumptions n 6 (⟨J, l⟩ : Sc) := ⟨hn, by norm_num, hb.2.1, hokL⟩
   obtain ⟨y, hy, hl⟩ := sizes (K := K) (d := d) (C := 2000) (s := ⟨J, l⟩)
       (fun p => S p.1 p.2.1 p.2.2 l) h adm
-    (fun p => hL p.1 p.2.1 p.2.2 l) hOneLe ((j : ℕ) + 1) hj z hz₀ hz' L hL2
+    (fun p => hL p.1 p.2.1 p.2.2 l) hLogPowLeSqrt ((j : ℕ) + 1) hj z hz₀ hz' L hL2
   have hMonoLe := combined_error_le_geometric (show 1 ≤ t by linarith) hdj
   obtain ⟨badLocus, hBadCard, hGood⟩ := hl.mono (largerSigma := invLogPow ⟨J, l⟩ 5) (e' := invLogPow ⟨J, l⟩ 5) hMonoLe hMonoLe
   refine ⟨y, badLocus, hy.fin, hy.mean, hy.range.2 _ (by simp [e_t]), ?_, hy.ht.trans ?_, hBadCard, ?_⟩
@@ -153,7 +151,7 @@ theorem lift_family_of_all_levels_with_aux (sizes : allLevelsApproximation) {A :
   · have h1 := mul_pow_le_pow_of_sqrt_bound (b := levelParameter2 n) (show 1 ≤ t by linarith) hdj
         (by linarith [k₁.trans k₂])
       (hΛ l l.2).2 hb.1
-    simp only [ArithmeticCore.Scales.residueRatio, ArithmeticCore.Scales.etaOfScale, e_t]
+    simp only [ArithmeticCore.Scale3.residueRatio, ArithmeticCore.Scale3.etaOfScale, e_t]
     push_cast at h1 ⊢
     linarith [h1]
   · intro p h₁ h₂ hp E I hE hI hI' hpr
@@ -162,46 +160,43 @@ theorem lift_family_of_all_levels_with_aux (sizes : allLevelsApproximation) {A :
     have := hGood ⟨p, h₁, h₂⟩ hp E ⟨hE, (prob_eq_local hDependsOn).trans_le hpr⟩
     rw [hS p h₁ h₂ l j E hE]
     have h5 : (0 : ℝ) ≤ t⁻¹ ^ 5 := by positivity
-    exact this.trans (by simp only [ArithmeticCore.Scales.invLogPow, e_t]; linarith)
+    exact this.trans (by simp only [ArithmeticCore.Scale3.invLogPow, e_t]; linarith)
 
-end ArithmeticCore.E.PrimeLifting
-
-end
+end ArithmeticCore.E.Lifting6
 
 end
 
-namespace ArithmeticCore.E.PrimeLifting
+end
 
-open ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Lifting6
+
+open ArithmeticCore.E.Admissible9
 
 theorem all_levels_approximation : allLevelsApproximation := by
   have hBase : IndependentSumSplit := split_independent_sum
   have hExtend : IndependentExtension := extend_independence
   have hPrimeBounds : PrimeParameterBounds := prime_parameter_bounds
   have hScaleBounds : ScaleBounds := scale_bounds
-  have hPreBounds : PreTransformBounds := pre_bounds_of_addition pre_addition
+  have hInst : PreTransformBounds := pre_bounds_of_addition pre_addition
   have hBoxAvg : BoxAverageEstimate := box_average_estimate
       (coordinate_average hBase extract_constant_term line_average_distance) shifted_box_estimate
   have hBoxConsequence : EnergyStep := energy_step choose_samples hPrimeBounds hScaleBounds hBoxAvg
   have hScaleAux : ApproximateFixedPoint := find_approximate_fixed_point hPrimeBounds hScaleBounds initialize_box hBoxConsequence
-  have hExtensionAux : RationalApproximation := rational_approximation hPrimeBounds hScaleBounds hExtend
-      (evaluate_independent_input hExtend)
+  have hExtensionAux : RationalApproximation := rational_approximation hPrimeBounds hScaleBounds hExtend (evaluate_independent_input hExtend)
   have hApproxAux : InitialColumn := initial_column hPrimeBounds hScaleBounds hScaleAux
       (initial_box_comparison hBase) choose_model hExtensionAux
     compare_model_to_reference compare_approximation_to_model diagonal_identity
   have hPreTransformAux : IteratedPreEstimate :=
-    iterate_pre single_pre_step hPreBounds (preserve_relation_under_pre pre_addition hPreBounds) commute_pre_and_scaling
+    iterate_pre single_pre_step hInst (preserve_relation_under_pre pre_addition hInst) commute_pre_and_scaling
   have hPrimeApproxAux : SuccessorColumn := successor_column hPrimeBounds hScaleBounds
       (combine_adjacent_models hPrimeBounds hScaleBounds hExtend preserve_distance_under_projection) hExtensionAux
     choose_fourth_term control_fourth_term choose_intermediate_model hPreTransformAux transfer_model_error
         (scaled_model_estimates hExtend) choose_model compare_approximation_to_model compare_scaled_model
-  have hInvariant : DiagonalApproximation := approximation_on_diagonal hPrimeBounds hScaleBounds compare_scales
-  exact @all_levels_of_induction_estimates hPrimeBounds hApproxAux hPrimeApproxAux hInvariant half_scale_distance
-      choose_test_family tail_distance level_induction_of_width_params adjacent_level_order
+  have hInst2 : DiagonalApproximation := approximation_on_diagonal hPrimeBounds hScaleBounds compare_scales
+  exact @all_levels_of_induction_estimates hPrimeBounds hApproxAux hPrimeApproxAux hInst2 half_scale_distance choose_test_family tail_distance level_induction_of_width_params adjacent_level_order
       line_norm_bounds parameters_at_each_prime
-    approximate_weighted_points reduction_distance control_sum_defect two_point_identities normalized_average_distance
-        approximate_weighted_sum approximate_fibre
+    approximate_weighted_points reduction_distance control_sum_defect two_point_identities normalized_average_distance approximate_weighted_sum approximate_fibre
         extend_to_larger_size small_size_lifts
     induct_on_size
 
-end ArithmeticCore.E.PrimeLifting
+end ArithmeticCore.E.Lifting6

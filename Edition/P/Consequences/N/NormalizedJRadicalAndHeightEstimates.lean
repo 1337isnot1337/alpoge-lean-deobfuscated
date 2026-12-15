@@ -166,7 +166,7 @@ private lemma common_order_nonneg {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) (h
     (hCSixNe2 : W.c₆ ≠ 0) : 0 ≤ localCommonOrder v W := by
   obtain ⟨W₀, hWEquiv, hBelowFind⟩ : ∃ W', IsModelAt2 v W W' ∧ ¬ DivAt2 v W'.Δ (minDiscOrd2 v W + 1) :=
     Nat.sInf_mem (exists_model_not_div_at_succ v W hΔ)
-  obtain ⟨ha0, hNonneg6⟩ := model_invariant_orders_nonneg v hΔ hc₄ hCSixNe2 hWEquiv hBelowFind
+  obtain ⟨ha0, hReduction⟩ := model_invariant_orders_nonneg v hΔ hc₄ hCSixNe2 hWEquiv hBelowFind
   obtain ⟨hOrderZero8, -⟩ := order_1728_nonneg_and_le v
   unfold localCommonOrder
   omega
@@ -220,22 +220,22 @@ private lemma local_data_of_unit_coefficients {W : WeierstrassCurve F} (hΔ : W.
   have hDeltaOrderNonneg := hWitness _ (by simp) hΔ
   have hCFourOrderNonneg := hWitness _ (by simp) hc₄
   have hCSixVal := hWitness _ (by simp) hCSixNe2
-  have no_dvd_two_pow_l_succ := hWitness _ (by simp) (by norm_num : (6 : F) ≠ 0)
+  have hSixUnit := hWitness _ (by simp) (by norm_num : (6 : F) ≠ 0)
   have hBelowFind : minDiscOrd2 v W = 0 := by
     refine Nat.eq_zero_of_le_zero (Nat.sInf_le ⟨W, hW, ?_⟩)
     rw [divAt_iff_le_vanishingOrder v hΔ, hDeltaOrderNonneg]
     norm_num
-  obtain ⟨hOrderZero8, H_succ_le_two_pow_b⟩ := order_1728_nonneg_and_le v
+  obtain ⟨hOrderZero8, hMinSpec2⟩ := order_1728_nonneg_and_le v
   have hs : localScaleOrder v W = 0 := by simp [localScaleOrder, hDeltaOrderNonneg, hBelowFind]
   obtain ⟨hx0, hJSubOneNe⟩ := j_inv_div_1728_ne_zero_and_sub_one_ne_zero hΔ hc₄ hCSixNe2
-  obtain ⟨hMembership, hOrderJSubOne⟩ := normalized_j_and_sub_one_orders v hΔ hc₄ hCSixNe2
+  obtain ⟨hMinRep, hMinSpec⟩ := normalized_j_and_sub_one_orders v hΔ hc₄ hCSixNe2
   refine ⟨hBelowFind, by simp [condExp2, hBelowFind], by simp [adjustedC4Order, hCFourOrderNonneg, hs],
-    by simp [adjustedC6Order, hCSixVal, hs], ?_, no_dvd_two_pow_l_succ, ?_, ?_⟩
+    by simp [adjustedC6Order, hCSixVal, hs], ?_, hSixUnit, ?_, ?_⟩
   · simp only [localCommonOrder, adjustedC4Order, adjustedC6Order, hCFourOrderNonneg, hCSixVal, hs, hBelowFind]
     omega
-  · rw [valuation_eq_one_iff_order_eq_zero v hx0, hMembership]
+  · rw [valuation_eq_one_iff_order_eq_zero v hx0, hMinRep]
     omega
-  · rw [valuation_eq_one_iff_order_eq_zero v hJSubOneNe, hOrderJSubOne]
+  · rw [valuation_eq_one_iff_order_eq_zero v hJSubOneNe, hMinSpec]
     omega
 
 end Local
@@ -282,19 +282,19 @@ private lemma finsum_order_log_norm2 {x : F} (hx : x ≠ 0) :
         (projectiveVanishingOrder v x : ℝ) * log (Ideal.absNorm v.asIdeal : ℝ)).Finite ∧
       ∑ᶠ v : HeightOneSpectrum (𝓞 F), (projectiveVanishingOrder v x : ℝ) * log (Ideal.absNorm v.asIdeal : ℝ) =
         log |(Algebra.norm ℚ x : ℝ)| := by
-  obtain ⟨hfin, hProdBound⟩ := finite_mul_support_and_finprod_finite_norm hx
-  have hFun : (fun v : HeightOneSpectrum (𝓞 F) =>
+  obtain ⟨hfin, hFinSum⟩ := finite_mul_support_and_finprod_finite_norm hx
+  have hFinsumEq : (fun v : HeightOneSpectrum (𝓞 F) =>
       (projectiveVanishingOrder v x : ℝ) * log (Ideal.absNorm v.asIdeal : ℝ)) =
       fun v => -log ‖FinitePlace.embedding v x‖ := by
     funext v
     rw [log_norm_finite_place_embedding v hx, neg_neg]
-  rw [hFun]
+  rw [hFinsumEq]
   refine ⟨hfin.subset fun v hWitness => ?_, ?_⟩
   · intro h1
     apply hWitness
     simp [show ‖FinitePlace.embedding v x‖ = 1 from h1]
   · rw [finsum_neg_distrib,
-      ← Real.log_finprod fun v => norm_pos_iff.mpr ((map_ne_zero _).mpr hx), hProdBound, Real.log_inv,
+      ← Real.log_finprod fun v => norm_pos_iff.mpr ((map_ne_zero _).mpr hx), hFinSum, Real.log_inv,
       neg_neg]
 
 private lemma finsum_natCast_order_log_norm (n : ℕ) (hn : n ≠ 0) :
@@ -362,8 +362,8 @@ private lemma logarithmicRadical_neg_one_le : logarithmicRadical2 (-1 : F) ≤ l
     intro v
     have hL : 0 < log (Ideal.absNorm v.asIdeal : ℝ) :=
       Real.log_pos (by exact_mod_cast HeightOneSpectrum.one_lt_absNorm v)
-    have three_le_two_pow_I_one := vanishingOrder_natCast_nonneg v 2 (by norm_num)
-    simp only [Nat.cast_ofNat] at three_le_two_pow_I_one
+    have hTwoUnit := vanishingOrder_natCast_nonneg v 2 (by norm_num)
+    simp only [Nat.cast_ofNat] at hTwoUnit
     have hm : (-1 - 1 : F) = -2 := by norm_num
     have hiff : (v.valuation F (-1 : F) ≠ 1 ∨ v.valuation F (-1 - 1 : F) ≠ 1) ↔
         projectiveVanishingOrder v (2 : F) ≠ 0 := by
@@ -373,7 +373,7 @@ private lemma logarithmicRadical_neg_one_le : logarithmicRadical2 (-1 : F) ≤ l
     split_ifs with hc
     · have : (1 : ℝ) ≤ projectiveVanishingOrder v (2 : F) := by exact_mod_cast (by omega : (1 : ℤ) ≤ _)
       exact ⟨by nlinarith, fun _ => mul_ne_zero (by positivity) hL.ne'⟩
-    · exact ⟨mul_nonneg (by exact_mod_cast three_le_two_pow_I_one) hL.le, fun h => absurd rfl h⟩
+    · exact ⟨mul_nonneg (by exact_mod_cast hTwoUnit) hL.le, fun h => absurd rfl h⟩
   have hle := finsum_le_finsum (hfin.subset fun v hWitness => (hValuationCases v).2 hWitness) hfin fun v => (hValuationCases v).1
   rw [hsum, ← logarithmicRadical_mul_finrank] at hle
   rw [mul_comm (finrank ℚ F : ℝ)] at hle
@@ -399,12 +399,12 @@ private lemma radical_add_common_order_le (hJInvValuation : LocalRadicalOrderBou
     by_contra h
     exact hWitness ⟨x, hx, h0, h⟩
   have z := fun v hWitness => local_data_of_unit_coefficients v hΔ hc₄ hCSixNe2 (hout v hWitness)
-  have hSix2 : ((6 : ℕ) : F) = 6 := by norm_num
-  have hFrame8 := (finsum_natCast_order_log_norm (F := F) 6 (by norm_num)).2
-  rw [hSix2] at hFrame8
-  rw [finsum_eq_sum_of_zero_outside S fun v hWitness => by simp [(z v hWitness).2.2.2.2.2.1]] at hFrame8
-  have hStab2 := logarithmicRadical_mul_finrank (jInv2 W / 1728)
-  rw [finsum_eq_sum_of_zero_outside S fun v hWitness => by simp [(z v hWitness).2.2.2.2.2.2]] at hStab2
+  have hSixCast : ((6 : ℕ) : F) = 6 := by norm_num
+  have hSixSpec := (finsum_natCast_order_log_norm (F := F) 6 (by norm_num)).2
+  rw [hSixCast] at hSixSpec
+  rw [finsum_eq_sum_of_zero_outside S fun v hWitness => by simp [(z v hWitness).2.2.2.2.2.1]] at hSixSpec
+  have hJInvSpec := logarithmicRadical_mul_finrank (jInv2 W / 1728)
+  rw [finsum_eq_sum_of_zero_outside S fun v hWitness => by simp [(z v hWitness).2.2.2.2.2.2]] at hJInvSpec
   rw [finsum_eq_sum_of_zero_outside S fun v hWitness => by simp [(z v hWitness).2.2.2.2.1],
     finsum_eq_sum_of_zero_outside S fun v hWitness => by simp [(z v hWitness).2.2.1],
     finsum_eq_sum_of_zero_outside S fun v hWitness => by simp [(z v hWitness).2.2.2.1], logTameCond2,
@@ -431,7 +431,7 @@ private lemma radical_add_common_order_le (hJInvValuation : LocalRadicalOrderBou
       nlinarith
   have hsum := Finset.sum_le_sum hValuationCases
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
-  rw [← hStab2, hFrame8] at hsum
+  rw [← hJInvSpec, hSixSpec] at hsum
   refine le_of_mul_le_mul_right ?_ hd
   simp only [add_mul, div_mul_cancel₀ _ hd.ne']
   linarith
@@ -485,25 +485,25 @@ private lemma log_two_add_eight_log_six_le : log 2 + 8 * log 6 ≤ 16 := by
   linarith
 
 theorem normalized_j_height_bound_of_aux : SharpAbcImpliesJointEstimate := by
-  intro d ε C hε hEpsSmall hApprox hJInvValuation hZNonneg2 hJAux5 F _ _ hd W hΔ
+  intro d ε C hε hEpsSmall hApprox hJInvValuation hZNonneg hJAux F _ _ hd W hΔ
   have hT : 0 ≤ logTameCond2 W :=
     div_nonneg (finsum_nonneg fun v => mul_nonneg (Nat.cast_nonneg _)
       (Real.log_natCast_nonneg _)) (Nat.cast_nonneg _)
-  have hLogLePow2 := log_two_add_eight_log_six_le
-  have hLogTwo3 : 0 < log 2 := Real.log_pos one_lt_two
-  have hLogProdQPrime : log 2 < 1 := by
+  have hBaseFact := log_two_add_eight_log_six_le
+  have hLogTwoPos : 0 < log 2 := Real.log_pos one_lt_two
+  have hLogTwoLt : log 2 < 1 := by
     have := Real.log_lt_sub_one_of_pos (by norm_num : (0 : ℝ) < 2) (by norm_num)
     linarith
   have hLogSixNonneg : 0 ≤ log 6 := Real.log_nonneg (by norm_num)
-  have hOneAddEpsPos : (0 : ℝ) ≤ 1 + ε := by linarith
+  have hOnePlusEps : (0 : ℝ) ≤ 1 + ε := by linarith
   have hEpsRatioNonneg : (0 : ℝ) ≤ (1 - 5 * ε) / 6 := by linarith
   have hC : 0 ≤ (1 + ε) * (log 2 + log |(discr F : ℝ)| / d) + C := by
     have h := hApprox F hd (-1) (by norm_num) (by norm_num)
     rw [show ht (-1 : F) = 0 by simp [ht, Height.logHeight₁_neg, Height.logHeight₁_one]] at h
     have hn := logarithmicRadical_neg_one_le (F := F)
-    nlinarith [mul_le_mul_of_nonneg_left hn hOneAddEpsPos]
+    nlinarith [mul_le_mul_of_nonneg_left hn hOnePlusEps]
   by_cases hCZero3 : W.c₄ = 0 ∨ W.c₆ = 0
-  · have hS := hJAux5 F W hΔ hCZero3
+  · have hS := hJAux F W hΔ hCZero3
     have hj : ht (jInv2 W) - log 1728 ≤ 0 := by
       rcases hCZero3 with h4 | h6
       · have : jInv2 W = 0 := by simp [jInv2, h4]
@@ -517,11 +517,11 @@ theorem normalized_j_height_bound_of_aux : SharpAbcImpliesJointEstimate := by
     have hmax : max (logMinDisc2 W) (ht (jInv2 W) - log 1728) ≤ 5 * logTameCond2 W + 12 * log 6 :=
       max_le hS (by linarith)
     have h1 := mul_le_mul_of_nonneg_left hmax hEpsRatioNonneg
-    nlinarith [mul_nonneg hε.le hT, mul_nonneg hε.le hLogSixNonneg, mul_nonneg hε.le hLogTwo3.le]
+    nlinarith [mul_nonneg hε.le hT, mul_nonneg hε.le hLogSixNonneg, mul_nonneg hε.le hLogTwoPos.le]
   · obtain ⟨hc₄, hCSixNe2⟩ := not_or.mp hCZero3
     obtain ⟨hx0, hJSubOneNe⟩ := j_inv_div_1728_ne_zero_and_sub_one_ne_zero hΔ hc₄ hCSixNe2
     have hA := hApprox F hd (jInv2 W / 1728) hx0 (sub_ne_zero.mp hJSubOneNe)
-    obtain ⟨hOneLeZ, hZ2, hCubeBound⟩ := hZNonneg2 F W hΔ hc₄ hCSixNe2
+    obtain ⟨hZFirst, hZ2, hZThird⟩ := hZNonneg F W hΔ hc₄ hCSixNe2
     have hS := radical_add_common_order_le hJInvValuation W hΔ hc₄ hCSixNe2
     have hG := normalized_common_order_nonneg W hΔ hc₄ hCSixNe2
     have hj := j_height_sub_log_le_normalized W
@@ -533,13 +533,13 @@ theorem normalized_j_height_bound_of_aux : SharpAbcImpliesJointEstimate := by
       (adjustedC6Order v W : ℝ) * log (Ideal.absNorm v.asIdeal : ℝ)) / finrank ℚ F
     set H := ht (jInv2 W / 1728) + G
     have h1 : H ≤ (1 + ε) * (A + B + logTameCond2 W + 4 * log 6 + log |(discr F : ℝ)| / d) + C := by
-      nlinarith [mul_nonneg hε.le hG, mul_le_mul_of_nonneg_left hS hOneAddEpsPos]
+      nlinarith [mul_nonneg hε.le hG, mul_le_mul_of_nonneg_left hS hOnePlusEps]
     have hAB : A + B ≤ 5 * H / 6 + log 2 / 2 := by linarith
     have h2 : (1 - 5 * ε) / 6 * H ≤
         (1 + ε) * (logTameCond2 W + log 2 / 2 + 4 * log 6 + log |(discr F : ℝ)| / d) + C := by
-      nlinarith [mul_le_mul_of_nonneg_left hAB hOneAddEpsPos]
-    have hmax : max (logMinDisc2 W) (ht (jInv2 W) - log 1728) ≤ H := max_le hOneLeZ (by linarith)
+      nlinarith [mul_le_mul_of_nonneg_left hAB hOnePlusEps]
+    have hmax : max (logMinDisc2 W) (ht (jInv2 W) - log 1728) ≤ H := max_le hZFirst (by linarith)
     have hk : log 2 / 2 + 4 * log 6 ≤ 8 := by linarith
-    nlinarith [mul_le_mul_of_nonneg_left hmax hEpsRatioNonneg, mul_le_mul_of_nonneg_left hk hOneAddEpsPos]
+    nlinarith [mul_le_mul_of_nonneg_left hmax hEpsRatioNonneg, mul_le_mul_of_nonneg_left hk hOnePlusEps]
 
 end ArithmeticResults

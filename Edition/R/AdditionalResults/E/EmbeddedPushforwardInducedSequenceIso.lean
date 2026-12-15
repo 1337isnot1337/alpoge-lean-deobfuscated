@@ -29,27 +29,27 @@ variable {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}} [AlgebraicGeometry
   {hDimY : Y ⟶ Spec (CommRingCat.of k)} [AlgebraicGeometry.LocallyOfFiniteType hDimY]
   {S S' : EmbeddedSequenceData k Y hDimY}
 
-theorem le_target_residue_count (P : EmbeddedSequencePushforward S S') {i : ℕ} (hi : i ≤ S.residueCount) : i ≤ S'.residueCount := by
+theorem le_target_residue_count (P : EmbeddedSequencePushforward S S') {i : ℕ} (hi : i ≤ S.length3) : i ≤ S'.length3 := by
   rw [← P.lengthEq2]; exact hi
 
-theorem lt_target_residue_count (P : EmbeddedSequencePushforward S S') {i : ℕ} (hi : i < S.residueCount) : i < S'.residueCount := by
+theorem lt_target_residue_count (P : EmbeddedSequencePushforward S S') {i : ℕ} (hi : i < S.length3) : i < S'.length3 := by
   rw [← P.lengthEq2]; exact hi
 
 private def droppedAccumIsoRec (P : EmbeddedSequencePushforward S S') [AlgebraicGeometry.IsReduced Y] :
-    ∀ i : ℕ, i ≤ S'.residueCount → (S.droppedAccum i ≅ S'.droppedAccum i) := fun i =>
-  Nat.rec (motive := fun n => n ≤ S'.residueCount → (S.droppedAccum n ≅ S'.droppedAccum n))
+    ∀ i : ℕ, i ≤ S'.length3 → (S.droppedAccum i ≅ S'.droppedAccum i) := fun i =>
+  Nat.rec (motive := fun n => n ≤ S'.length3 → (S.droppedAccum n ≅ S'.droppedAccum n))
     (fun _ => eqToIso (S.droppedAccum_zero.trans S'.droppedAccum_zero.symm))
     (fun n ih hn => coprod.mapIso (ih (Nat.le_of_succ_le hn))
       (P.droppedSubschemeIso n (lt_of_lt_of_le (Nat.lt_succ_self n) hn))) i
 
 theorem exists_compatible_dropped_accum_iso (P : EmbeddedSequencePushforward S S')
     [AlgebraicGeometry.IsReduced Y] :
-    ∃ e : ∀ i : ℕ, i ≤ S'.residueCount → (S.droppedAccum i ≅ S'.droppedAccum i),
-      (∀ h : (0 : ℕ) ≤ S'.residueCount,
+    ∃ e : ∀ i : ℕ, i ≤ S'.length3 → (S.droppedAccum i ≅ S'.droppedAccum i),
+      (∀ h : (0 : ℕ) ≤ S'.length3,
           (e 0 h).hom = eqToHom (S.droppedAccum_zero.trans S'.droppedAccum_zero.symm)) ∧
-      (∀ (i : ℕ) (hi : i < S'.residueCount),
+      (∀ (i : ℕ) (hi : i < S'.length3),
           S.accumInl i ≫ (e (i + 1) hi).hom = (e i hi.le).hom ≫ S'.accumInl i) ∧
-      (∀ (i : ℕ) (hi : i < S'.residueCount),
+      (∀ (i : ℕ) (hi : i < S'.length3),
           S.accumInr i ≫ (e (i + 1) hi).hom =
             (P.droppedSubschemeIso i hi).hom ≫ S'.accumInr i) := by
   refine ⟨droppedAccumIsoRec P, fun _ => rfl, ?_, ?_⟩
@@ -67,41 +67,41 @@ theorem exists_compatible_dropped_accum_iso (P : EmbeddedSequencePushforward S S
     simp
 
 def droppedAccumIso (P : EmbeddedSequencePushforward S S') [AlgebraicGeometry.IsReduced Y] (i : ℕ)
-    (hi : i ≤ S'.residueCount) : S.droppedAccum i ≅ S'.droppedAccum i :=
+    (hi : i ≤ S'.length3) : S.droppedAccum i ≅ S'.droppedAccum i :=
   P.exists_compatible_dropped_accum_iso.choose i hi
 
 theorem dropped_accum_iso_zero_hom (P : EmbeddedSequencePushforward S S') [AlgebraicGeometry.IsReduced Y]
-    (h : (0 : ℕ) ≤ S'.residueCount) :
+    (h : (0 : ℕ) ≤ S'.length3) :
     (P.droppedAccumIso 0 h).hom =
       eqToHom (S.droppedAccum_zero.trans S'.droppedAccum_zero.symm) :=
   P.exists_compatible_dropped_accum_iso.choose_spec.1 h
 
 @[reassoc]
 theorem accum_inl_dropped_accum_iso (P : EmbeddedSequencePushforward S S')
-    [AlgebraicGeometry.IsReduced Y] (i : ℕ) (hi : i < S'.residueCount) :
+    [AlgebraicGeometry.IsReduced Y] (i : ℕ) (hi : i < S'.length3) :
     S.accumInl i ≫ (P.droppedAccumIso (i + 1) hi).hom =
       (P.droppedAccumIso i hi.le).hom ≫ S'.accumInl i :=
   P.exists_compatible_dropped_accum_iso.choose_spec.2.1 i hi
 
 @[reassoc]
 theorem accum_inr_dropped_accum_iso (P : EmbeddedSequencePushforward S S')
-    [AlgebraicGeometry.IsReduced Y] (i : ℕ) (hi : i < S'.residueCount) :
+    [AlgebraicGeometry.IsReduced Y] (i : ℕ) (hi : i < S'.length3) :
     S.accumInr i ≫ (P.droppedAccumIso (i + 1) hi).hom =
       (P.droppedSubschemeIso i hi).hom ≫ S'.accumInr i :=
   P.exists_compatible_dropped_accum_iso.choose_spec.2.2 i hi
 
 def totalStageIso (P : EmbeddedSequencePushforward S S') [AlgebraicGeometry.IsReduced Y] (i : ℕ)
-    (hi : i ≤ S'.residueCount) : S.totalStage i ≅ S'.totalStage i :=
+    (hi : i ≤ S'.length3) : S.totalStage i ≅ S'.totalStage i :=
   coprod.mapIso (P.strictSubschemeIso i hi) (P.droppedAccumIso i hi)
 
 theorem total_stage_iso_hom (P : EmbeddedSequencePushforward S S') [AlgebraicGeometry.IsReduced Y] (i : ℕ)
-    (hi : i ≤ S'.residueCount) :
+    (hi : i ≤ S'.length3) :
     (P.totalStageIso i hi).hom =
       coprod.map (P.strictSubschemeIso i hi).hom (P.droppedAccumIso i hi).hom := rfl
 
 @[reassoc]
 theorem inl_total_stage_iso_hom (P : EmbeddedSequencePushforward S S') [AlgebraicGeometry.IsReduced Y] (i : ℕ)
-    (hi : i ≤ S'.residueCount) :
+    (hi : i ≤ S'.length3) :
     (coprod.inl : S.strictSubscheme i ⟶ S.totalStage i) ≫ (P.totalStageIso i hi).hom =
       (P.strictSubschemeIso i hi).hom ≫ (coprod.inl : S'.strictSubscheme i ⟶ S'.totalStage i) := by
   rw [P.total_stage_iso_hom i hi]
@@ -109,7 +109,7 @@ theorem inl_total_stage_iso_hom (P : EmbeddedSequencePushforward S S') [Algebrai
 
 @[reassoc]
 theorem inr_total_stage_iso_hom (P : EmbeddedSequencePushforward S S') [AlgebraicGeometry.IsReduced Y] (i : ℕ)
-    (hi : i ≤ S'.residueCount) :
+    (hi : i ≤ S'.length3) :
     (coprod.inr : S.droppedAccum i ⟶ S.totalStage i) ≫ (P.totalStageIso i hi).hom =
       (P.droppedAccumIso i hi).hom ≫ (coprod.inr : S'.droppedAccum i ⟶ S'.totalStage i) := by
   rw [P.total_stage_iso_hom i hi]
@@ -119,7 +119,7 @@ private theorem comap_iso_hom_inv3 {A B : Scheme.{u}} (e : A ≅ B) (I : B.Ideal
     (I.comap e.hom).comap e.inv = I := by
   rw [← Scheme.IdealSheafData.comap_comp, e.inv_hom_id, Scheme.IdealSheafData.comap_id]
 
-private theorem comap_iso_inv_hom {A B : Scheme.{u}} (e : A ≅ B) (I : A.IdealSheafData) :
+private theorem comap_inv_comap_hom3 {A B : Scheme.{u}} (e : A ≅ B) (I : A.IdealSheafData) :
     (I.comap e.inv).comap e.hom = I := by
   rw [← Scheme.IdealSheafData.comap_comp, e.hom_inv_id, Scheme.IdealSheafData.comap_id]
 
@@ -148,10 +148,10 @@ private theorem comap_map_of_iso_square {A B A' B' : Scheme.{u}} (eA : A ≅ A')
     have h3 : (((J.comap eA.hom).map u).comap eB.inv).comap eB.hom ≤
         (J.map u').comap eB.hom :=
       Scheme.IdealSheafData.comap_mono eB.hom key
-    rwa [comap_iso_inv_hom eB] at h3
+    rwa [comap_inv_comap_hom3 eB] at h3
 
 theorem comap_total_center (P : EmbeddedSequencePushforward S S') [AlgebraicGeometry.IsReduced Y] (i : ℕ)
-    (hi : i < S'.residueCount) :
+    (hi : i < S'.length3) :
     (S'.totalCenter i).comap (P.totalStageIso i hi.le).hom = S.totalCenter i := by
   have h := comap_map_of_iso_square (P.strictSubschemeIso i hi.le) (P.totalStageIso i hi.le)
       (coprod.inl : S.strictSubscheme i ⟶ S.totalStage i)
@@ -161,7 +161,7 @@ theorem comap_total_center (P : EmbeddedSequencePushforward S S') [AlgebraicGeom
   exact h
 
 private theorem total_stage_iso_step_comp (P : EmbeddedSequencePushforward S S')
-    [AlgebraicGeometry.IsReduced Y] (i : ℕ) (hi : i < S'.residueCount) :
+    [AlgebraicGeometry.IsReduced Y] (i : ℕ) (hi : i < S'.length3) :
     (P.totalStageIso (i + 1) hi).hom ≫ S'.totalStep i
       = S.totalStep i ≫ (P.totalStageIso i hi.le).hom := by
   refine coprod.hom_ext ?_ ?_

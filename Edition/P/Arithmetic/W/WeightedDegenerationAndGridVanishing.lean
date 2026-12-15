@@ -39,7 +39,7 @@ theorem exists_degeneration_annihilator (l M : ℕ) : ∀ {σ α k : Type} [Fiel
       omega
   | succ l ih =>
     intro σ α k _ _ w rk T hT P N s hP hl hN hs hM
-    obtain ⟨H, U, P₁, r, hH, hEigen, hSplitU, hSplitP, hmul⟩ := split w hP hN hs hM
+    obtain ⟨H, U, P₁, r, hH, hHBound13, hSplitU, hSplitP, hmul⟩ := split w hP hN hs hM
     have hd : P₁ ∣ P := ⟨U, by rw [hSplitU, mul_comm]⟩
     have hP₁ : P₁ ≠ 0 := by rintro rfl; simp at hSplitU; exact hP hSplitU
     have hN₁ := hN.of_dvd3 hP hd
@@ -53,10 +53,10 @@ theorem exists_degeneration_annihilator (l M : ℕ) : ∀ {σ α k : Type} [Fiel
         _ = _ := by ring
     obtain ⟨R, N', s', hR, hRadius, hRatio, hs'', hMCast, hDet⟩ :=
       elim hT.weight_pos2 hT.rank_injective hP₁ hPQ hl₁ hQl hN₁ hQN hs' hM'
-    obtain ⟨H', hHBound, hHSpec, hHRest⟩ := ih (8 * (2 * M + 1) ^ 2) hT R N' s' hR hRadius hRatio hs'' hMCast
+    obtain ⟨H', hHBound, hHSpec2, hHRest⟩ := ih (8 * (2 * M + 1) ^ 2) hT R N' s' hR hRadius hRatio hs'' hMCast
     refine ⟨H * H', mul_ne_zero hH hHBound, ?_, fun τ ht hc h => ?_⟩
     · show WeightedDegeneration w (2 * M + recursiveBound l (8 * (2 * M + 1) ^ 2)) (H * H')
-      exact hEigen.mul hHSpec
+      exact hHBound13.mul hHSpec2
     rw [map_mul, map_mul]
     by_cases hU : constantCoeff (τ U) = 0
     · obtain ⟨G, hG⟩ := hSplitP
@@ -90,14 +90,14 @@ theorem eq_zero_of_vanishing_on_small_points (d n M : ℕ) : ∀ (p : ℕ) [Fact
       _ ≤ _ := by
         push_cast
         exact mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg M)
-  obtain ⟨H, hH, hEigen, hHTau⟩ := exists_degeneration_annihilator (n * d) M (WittAuxiliary.shift_isEigen (p := p) (n := d) (k := K))
+  obtain ⟨H, hH, hHBound13, hHSpec⟩ := exists_degeneration_annihilator (n * d) M (WittAuxiliary.shift_isEigen (p := p) (n := d) (k := K))
       (rename FiltrationTransfer.evalCoeffs Q) _ _
     (fun h => hNeZero15 (rename_injective FiltrationTransfer.evalCoeffs FiltrationTransfer.coordEmbed_injective (by simpa using h)))
     (FiltrationTransfer.rename_supported_low Q) (FiltrationTransfer.weightAtMost_rename_degeneration hQ) (Nat.succ_pos _) hFloorNLeMulFloorSucc
-  obtain ⟨H₀, rfl, hdeg⟩ := WittAuxiliary.ZeroSlotReduction.exists_zero_slot_poly_of_degree_lt hPGt hEigen
+  obtain ⟨H₀, rfl, hBaseSpec⟩ := WittAuxiliary.ZeroSlotReduction.exists_zero_slot_poly_of_degree_lt hPGt hHBound13
   refine hH ?_
-  rw [FiltrationTransfer.eq_zero_of_eval_box_eq_zero hPGt hdeg fun ω h => ?_, map_zero]
-  have h2 := hHTau (WittAuxiliary.trans (integerWittPoint p K ω)) (WittAuxiliary.trans_isSplitGadget _) (WittAuxiliary.trans_compatible_shift _) (by
+  rw [FiltrationTransfer.eq_zero_of_eval_box_eq_zero hPGt hBaseSpec fun ω h => ?_, map_zero]
+  have h2 := hHSpec (WittAuxiliary.trans (integerWittPoint p K ω)) (WittAuxiliary.trans_isSplitGadget _) (WittAuxiliary.trans_compatible_shift _) (by
     rw [FiltrationTransfer.translate_rename_comm]
     exact FiltrationTransfer.weightAbove_rename hθ (hω ω h))
   rw [WittAuxiliary.constantCoeff_trans, WittAuxiliary.ev, aeval_rename] at h2

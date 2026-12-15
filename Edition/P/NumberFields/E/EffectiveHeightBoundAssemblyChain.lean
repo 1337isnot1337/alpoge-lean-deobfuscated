@@ -22,8 +22,8 @@ structure ArithmeticTransferInputs : Prop where
   denominator : IntegralScalingEstimates
   cancel : largeNormTranslate
   derivAtRoot : differentDenominatorBound
-  commonDenominatorIdeal : AuxiliaryBounds4
-  spec_dominant_of_injective_algebra : dominatingIntegralCombination
+  smallElement : AuxiliaryBounds4
+  dominating : dominatingIntegralCombination
   place : integralChartClearing
   choice : AuxiliaryTowerChoice
 
@@ -56,16 +56,16 @@ theorem analytic_inputs_assembly (f : ArithmeticTransferInputs) (jump_iterate_pr
   have el := h₁.holds_above_jump_of_iterated_lift fun _ h => elimination_bounds_of_lift clear _ _ h
   have he := h₂.holds_above_succ_of_lift 0 fun _ h => height _ _ h
   have hRegularLift := h₂.holds_above_succ_of_lift 0 fun _ h => hMergeInput2 jump_iterate_property _ _ h
-  have hMeasA2 := h₂.holds_above_succ_of_lift 1 fun _ h => decomposition2 f.transferCost _ _ h (hRegularLift.at h₂ 1) (sp.at h₂ 1) (st.at h₂ 1)
-  have hMeetEq := h₂.holds_above_succ_of_lift 0 fun _ h => merge f.commonDenominatorIdeal f.spec_dominant_of_injective_algebra f.place _ _ h
+  have hStageOne := h₂.holds_above_succ_of_lift 1 fun _ h => decomposition2 f.transferCost _ _ h (hRegularLift.at h₂ 1) (sp.at h₂ 1) (st.at h₂ 1)
+  have hMerge := h₂.holds_above_succ_of_lift 0 fun _ h => merge f.smallElement f.dominating f.place _ _ h
   have hPrep := h₂.holds_above_succ_of_lift 0 fun _ h => jacobianMatrix _ _ h
   have hInput := h₂.holds_above_succ_of_lift 0 fun _ h => input jump_iterate_property _ _ h (sp.at h₂ 0)
-  have hZero5 := h₂.holds_above_succ_of_lift 2 fun _ h =>
-    diagonalStep f.transferCost f.denominator _ _ h (hMeasA2.at h₂ 2) (hMeetEq.at h₂ 2) (hPrep.at h₂ 2) (hInput.at h₂ 2) (he.at h₂ 2)
+  have hStageTwo := h₂.holds_above_succ_of_lift 2 fun _ h =>
+    diagonalStep f.transferCost f.denominator _ _ h (hStageOne.at h₂ 2) (hMerge.at h₂ 2) (hPrep.at h₂ 2) (hInput.at h₂ 2) (he.at h₂ 2)
   have tr := h₂.holds_above_succ_of_lift 0 fun _ h => trace _ _ h (rj.at h₂ 0)
-  have hDistLe6 := h₂.holds_above_succ_of_lift 0 fun _ h => base _ _ h
+  have hBase := h₂.holds_above_succ_of_lift 0 fun _ h => base _ _ h
   have fd := h₂.holds_above_succ_of_lift 1 fun _ h => three_step_transfer generic2 _ _ h (tr.at h₂ 1)
-  have pf := h₂.holds_above_succ_of_lift 3 fun _ h => cover f.transferCost lifts _ _ h (ws.at h₂ 3) (hDistLe6.at h₂ 3) (fd.at h₂ 3) (hZero5.at h₂ 3)
+  have pf := h₂.holds_above_succ_of_lift 3 fun _ h => cover f.transferCost lifts _ _ h (ws.at h₂ 3) (hBase.at h₂ 3) (fd.at h₂ 3) (hStageTwo.at h₂ 3)
   have hFixed := h₂.holds_above_succ_of_lift 0 fun _ h => hFixedLift fixed polynomial_root_lifting _ _ h
   have ta := h₂.holds_above_succ_of_lift 1 fun _ h => taylor clear _ _ h (hFixed.at h₂ 1)
   have fa := h₂.holds_above_succ_of_lift 2 fun _ h => family _ _ h (ta.at h₂ 2) (el.at h₂ 2)
@@ -99,9 +99,9 @@ theorem frame_specialization_assembly (additionLawsExistIff : heightRecursionPro
   have hModel := h₀.holds_above_succ_of_lift 1 fun _ h =>
     model free covers identities (tree auxiliary) _ _ h (la.at h₀ 1) (de.at h₀ 1) (ge.at h₀ 1) (ex.at h₀ 1)
   have ga := h₀.holds_above_succ_of_lift 2 fun _ h => gate transferCost _ _ h (la.at h₀ 2) (hModel.at h₀ 2) (sizeLogCost.at h₀ 2)
-  have isAscending := h₀.holds_above_succ_of_lift 0 fun _ h => root _ _ h (la.at h₀ 0)
+  have hRoot := h₀.holds_above_succ_of_lift 0 fun _ h => root _ _ h (la.at h₀ 0)
   have co := h₀.holds_above_succ_of_lift 1 fun _ h =>
-    contraction (choice hDualDerivations ext) hIntersection minor ext _ _ h (la.at h₀ 1) (de.at h₀ 1) (isAscending.at h₀ 1)
+    contraction (choice hDualDerivations ext) hIntersection minor ext _ _ h (la.at h₀ 1) (de.at h₀ 1) (hRoot.at h₀ 1)
   have sr := h₀.holds_above_succ_of_lift 3 fun _ h => relation additionLawsExistIff compare _ _ h (la.at h₀ 3) (hQuotDet2.at h₀ 3) (co.at h₀ 3) (ga.at h₀ 3)
   exact ((h₀.holds_above_succ_of_lift 4 fun _ h => step additionLawsExistIff (basis dual ext) _ _ h (la.at h₀ 4) (ta.at h₀ 4) (hDualLift.at h₀ 4) (hPointHolds.at h₀ 4)
     (sr.at h₀ 4)).next h₀) _ hG.2
@@ -125,21 +125,21 @@ theorem sum_product_inputs_assembly (additionLawsExistIff : heightRecursionPrope
   have hPointHolds := h₀.holds_above_succ_of_lift 0 fun _ h => point _ _ h (la.at h₀ 0)
   have hQuotDet2 := h₀.holds_above_succ_of_lift 1 fun _ h => independence _ _ h (la.at h₀ 1) (he.at h₀ 1)
   have fr := h₀.holds_above_succ_of_lift 1 fun _ h => frames additionLawsExistIff le _ _ h (he.at h₀ 1) (ta.at h₀ 1) (binaryEncode.at h₀ 1)
-  have extendModuli := h₀.holds_above_succ_of_lift 2 fun _ h => quot additionLawsExistIff _ _ h (he.at h₀ 2) (fr.at h₀ 2)
+  have hQuot := h₀.holds_above_succ_of_lift 2 fun _ h => quot additionLawsExistIff _ _ h (he.at h₀ 2) (fr.at h₀ 2)
   have pl := h₀.holds_above_succ_of_lift 0 fun _ h => slot_optional_label_card_le _ _ h
   have ho := h₀.holds_above_succ_of_lift 0 fun _ h => homogenizeOn _ _ h
-  have nb := h₀.holds_above_succ_of_lift 3 fun _ h => normal additionLawsExistIff euler _ _ h (extendModuli.at h₀ 3) (pl.at h₀ 3) (ho.at h₀ 3)
+  have nb := h₀.holds_above_succ_of_lift 3 fun _ h => normal additionLawsExistIff euler _ _ h (hQuot.at h₀ 3) (pl.at h₀ 3) (ho.at h₀ 3)
   have ga := h₀.holds_above_succ_of_lift 4 fun _ h => auxiliaryValue2 additionLawsExistIff _ _ h (nb.at h₀ 4)
-  have tensor_map_ringHom := h₀.holds_above_succ_of_lift 3 fun _ h => pairing_radical_bound additionLawsExistIff _ _ h (extendModuli.at h₀ 3)
+  have hRadical := h₀.holds_above_succ_of_lift 3 fun _ h => pairing_radical_bound additionLawsExistIff _ _ h (hQuot.at h₀ 3)
   have nz := h₀.holds_above_succ_of_lift 0 fun _ h => zero _ _ h (la.at h₀ 0)
   have hNonzero := h₀.holds_above_succ_of_lift 1 fun _ h => forms2 _ _ h (nz.at h₀ 1)
   have hy := h₀.holds_above_succ_of_lift 5 fun _ h => core8 additionLawsExistIff _ _ h (hNonzero.at h₀ 5) (ga.at h₀ 5)
-  have thetaPowerProducts := h₀.holds_above_succ_of_lift 2 fun _ h => field additionLawsExistIff _ _ h (la.at h₀ 2) (hQuotDet2.at h₀ 2) (fr.at h₀ 2)
+  have hField := h₀.holds_above_succ_of_lift 2 fun _ h => field additionLawsExistIff _ _ h (la.at h₀ 2) (hQuotDet2.at h₀ 2) (fr.at h₀ 2)
   have hLambda := h₀.holds_above_succ_of_lift 0 fun _ h => bounds2 _ _ h (la.at h₀ 0)
-  have hOpp3 := h₀.holds_above_succ_of_lift 3 fun _ h =>
-    hStepInput8 additionLawsExistIff sum count _ _ h (la.at h₀ 3) (hPointHolds.at h₀ 3) (hLambda.at h₀ 3) (thetaPowerProducts.at h₀ 3)
-  exact ⟨(fr.next h₀) _ hG.2, (ga.next h₀) _ hG.2, (tensor_map_ringHom.next h₀) _ hG.2, (hy.next h₀) _ hG.2,
-    periodBounds_simplify dual ext _ ((hOpp3.next h₀) _ hG.2)⟩
+  have hStageThree := h₀.holds_above_succ_of_lift 3 fun _ h =>
+    hStepInput8 additionLawsExistIff sum count _ _ h (la.at h₀ 3) (hPointHolds.at h₀ 3) (hLambda.at h₀ 3) (hField.at h₀ 3)
+  exact ⟨(fr.next h₀) _ hG.2, (ga.next h₀) _ hG.2, (hRadical.next h₀) _ hG.2, (hy.next h₀) _ hG.2,
+    periodBounds_simplify dual ext _ ((hStageThree.next h₀) _ hG.2)⟩
 
 theorem assemble_effective_height_bounds (additionLawsExistIff : heightRecursionProperties) (bounds2 : Vojta.GrowthClosureProperties) (base : PrimeSelectionGrowthOfVanishing) (next : Vojta.StateReductionOfLift)
     (size : Vojta.SizeBoundsOfThreeJumps) (gate : ModelRelationOfPrimeSelection) (step : DescentAlternativesOfModelRelation) (sectionFamily_exists : TangentExceptionOfStateDescent) (effective_height_results : HeightBoundsOfTangentException) {B : ℕ → ℕ}

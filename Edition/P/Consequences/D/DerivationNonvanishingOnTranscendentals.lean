@@ -35,12 +35,12 @@ theorem derivation_ne_zero_of_transcendental2 [CharZero F] (hK : IsCurveFunction
     {t r : K}
     (ht : D t = 1)
     (hr : Transcendental F r) : D r ≠ 0 := by
-  intro hDAux5
+  intro hVanishOnSub
   have halg : Algebra.IsAlgebraic F⟮r⟯ K := isAlgebraic_over_adjoin_transcendental hK hr
-  have hZeroTerm : ∀ x ∈ F⟮r⟯, D x = 0 := by
+  have hDerivNeZero : ∀ x ∈ F⟮r⟯, D x = 0 := by
     intro x hx
     induction hx using IntermediateField.adjoin_induction with
-    | mem x hx => rw [Set.mem_singleton_iff.1 hx]; exact hDAux5
+    | mem x hx => rw [Set.mem_singleton_iff.1 hx]; exact hVanishOnSub
     | algebraMap x => exact D.map_algebraMap x
     | add x y _ _ hx hy => rw [map_add, hx, hy, add_zero]
     | inv x _ hx => rw [Derivation.leibniz_inv, hx, smul_zero]
@@ -49,7 +49,7 @@ theorem derivation_ne_zero_of_transcendental2 [CharZero F] (hK : IsCurveFunction
     { toFun := D
       map_add' := D.map_add
       map_smul' := fun c x => by
-        have hc : D (algebraMap F⟮r⟯ K c) = 0 := hZeroTerm _ c.2
+        have hc : D (algebraMap F⟮r⟯ K c) = 0 := hDerivNeZero _ c.2
         rw [Algebra.smul_def, Derivation.leibniz, hc, smul_zero, add_zero, smul_eq_mul,
             RingHom.id_apply,
           Algebra.smul_def] }
@@ -59,11 +59,11 @@ theorem derivation_ne_zero_of_transcendental2 [CharZero F] (hK : IsCurveFunction
   have hp := congrArg D' (minpoly.aeval F⟮r⟯ t)
   rw [Derivation.map_aeval, map_zero, hD', ht, smul_eq_mul, mul_one] at hp
   have hpos := minpoly.natDegree_pos hint
-  have hdNonneg : derivative (minpoly F⟮r⟯ t) ≠ 0 := by
+  have hAevalFactor : derivative (minpoly F⟮r⟯ t) ≠ 0 := by
     intro h
     have := derivative_eq_zero.1 h
     omega
-  have hle := minpoly.degree_le_of_ne_zero F⟮r⟯ t hdNonneg hp
+  have hle := minpoly.degree_le_of_ne_zero F⟮r⟯ t hAevalFactor hp
   exact absurd hle (not_le.2 (degree_derivative_lt (minpoly.ne_zero hint)))
 
 theorem IntegralBasisData.det_table_ne_zero [CharZero F] (𝓑 : IntegralBasisData F K) :
@@ -73,21 +73,21 @@ theorem IntegralBasisData.det_table_ne_zero [CharZero F] (𝓑 : IntegralBasisDa
   have : Algebra.IsSeparable F⟮𝓑.t⟯ K := Algebra.IsAlgebraic.isSeparable_of_perfectField
   have hd := Algebra.discr_not_zero_of_basis F⟮𝓑.t⟯ 𝓑.ω
   set γ := IntermediateField.AdjoinSimple.gen F 𝓑.t
-  have hRealization : ∀ p : F[X], aeval 𝓑.t p = algebraMap F⟮𝓑.t⟯ K (aeval γ p) := by
+  have hTraceBasis : ∀ p : F[X], aeval 𝓑.t p = algebraMap F⟮𝓑.t⟯ K (aeval γ p) := by
     intro p
     rw [← aeval_algebraMap_apply, IntermediateField.AdjoinSimple.algebraMap_gen]
-  have hStepError : ∀ l, Algebra.trace F⟮𝓑.t⟯ K (𝓑.ω l) = if l = 0 then ((𝓑.m + 1 : ℕ) : F⟮𝓑.t⟯) else 0 :=
+  have hSmulVadd : ∀ l, Algebra.trace F⟮𝓑.t⟯ K (𝓑.ω l) = if l = 0 then ((𝓑.m + 1 : ℕ) : F⟮𝓑.t⟯) else 0 :=
       by
     intro l
     split_ifs with h
     · rw [h, 𝓑.atZero, ← map_one (algebraMap F⟮𝓑.t⟯ K), Algebra.trace_algebraMap,
         Module.finrank_eq_card_basis 𝓑.ω, Fintype.card_fin, nsmul_eq_mul, mul_one]
-    · exact 𝓑.trace_pow_eq l h
+    · exact 𝓑.traceZero l h
   have key : Algebra.traceMatrix F⟮𝓑.t⟯ 𝓑.ω =
       ((𝓑.m + 1 : ℕ) : F⟮𝓑.t⟯) • (Matrix.of fun l l' => 𝓑.table l l' 0).map (aeval γ) := by
     ext l l'
     rw [Algebra.traceMatrix_apply, Algebra.traceForm_apply, 𝓑.mul_eq, map_sum]
-    simp only [hRealization, ← Algebra.smul_def, map_smul, hStepError, smul_eq_mul, mul_ite, mul_zero,
+    simp only [hTraceBasis, ← Algebra.smul_def, map_smul, hSmulVadd, smul_eq_mul, mul_ite, mul_zero,
       Finset.sum_ite_eq', Finset.mem_univ, ite_true, Matrix.smul_apply, Matrix.map_apply,
           Matrix.of_apply]
     ring_nf

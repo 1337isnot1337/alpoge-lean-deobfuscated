@@ -44,10 +44,10 @@ variable {K : Type} [Field K] [CharZero K] {t : K}
 theorem specialises_one_transcendental (ht : Transcendental ℚ t) (F : Type) [Field F] (s : F) :
     Specialises2 (![1, t] : Fin 2 → K) ![1, s] := by
   intro f hf
-  have htAux8 : Transcendental ℤ t := fun h => ht (h.extendScalars (algebraMap ℤ ℚ).injective_int)
+  have hTrans : Transcendental ℤ t := fun h => ht (h.extendScalars (algebraMap ℤ ℚ).injective_int)
   have h₀ : aeval (![1, Polynomial.X] : Fin 2 → Polynomial ℤ) f = 0 := by
     by_contra hNonzero
-    exact htAux8 ⟨_, hNonzero, (aeval_one_eq_aeval_dehomogenize f t).symm.trans hf⟩
+    exact hTrans ⟨_, hNonzero, (aeval_one_eq_aeval_dehomogenize f t).symm.trans hf⟩
   rw [aeval_one_eq_aeval_dehomogenize f s, h₀, map_zero]
 
 theorem ne_zero_of_transcendental (ht : Transcendental ℚ t) : t ≠ 0 :=
@@ -89,7 +89,7 @@ theorem valuation_eq_one_of_off_boundary (O : ValuationSubring K) (ht₀ : t ≠
     have b := (O.valuation_le_one_iff (t - 1)).2 (O.sub_mem hmem O.one_mem)
     exact ⟨le_antisymm a (hl'.trans (mul_le_of_le_one_right' b)),
       le_antisymm b (hl'.trans (mul_le_of_le_one_left' a))⟩
-  · have hWitness : 1 < O.valuation t := lt_of_not_ge fun h' => hmem ((O.valuation_le_one_iff t).1 h')
+  · have hValGt : 1 < O.valuation t := lt_of_not_ge fun h' => hmem ((O.valuation_le_one_iff t).1 h')
     have hinv : t⁻¹ ∈ O := (O.mem_or_inv_mem t).resolve_left hmem
     obtain ⟨l, hl⟩ := h 1 (by simpa using ht₀) fun i => by
       fin_cases i
@@ -103,7 +103,7 @@ theorem valuation_eq_one_of_off_boundary (O : ValuationSubring K) (ht₀ : t ≠
       refine lt_of_le_of_ne ((O.valuation_le_one_iff _).2 hinv) fun he => ?_
       have e := map_mul O.valuation t⁻¹ t
       rw [inv_mul_cancel₀ ht₀, map_one, he, one_mul] at e
-      exact hWitness.ne e
+      exact hValGt.ne e
     have hb := (O.valuation_le_one_iff (1 - t⁻¹)).2 (O.sub_mem O.one_mem hinv)
     rw [map_mul] at hl'
     exact absurd (hl'.trans (mul_le_of_le_one_right' hb)) (not_le.2 hs)
@@ -123,14 +123,14 @@ theorem line_input_of_dual_derivations : ThreePointSiteFromMatrixSelection := by
     PiTensorProduct.tprod K (fun _ : Fin 1 => wedgeD2 ℚ 1 (fun _ : Fin 1 => z i))
   let W : PluriForm2 ℚ K 1 1 := PiTensorProduct.tprod K (fun _ : Fin 1 => wedgeD2 ℚ 1 (fun _ : Fin 1 => t))
   have hD : wedgeD2 ℚ 1 (fun _ : Fin 1 => t - 1) = wedgeD2 ℚ 1 (fun _ : Fin 1 => t) := by simp [wedgeD2]
-  have hOmegaAux8 : ω 0 = (1 / t) • W := by simp [ω, z, W]
+  have hOmegaZero : ω 0 = (1 / t) • W := by simp [ω, z, W]
   have hω₁ : ω 1 = (1 / (t - 1)) • W := by simp [ω, z, W, hD]
   have h₀₀ : δ 0 t = 1 := by simpa using hδ 0 0
   have hW : ImportedLogarithmicSpecialAck.WedgeEvaluation.evalPluriForm 1 (fun _ : Fin 1 => δ 0) W = 1 := by
     simp [W, ImportedLogarithmicSpecialAck.WedgeEvaluation.pluriform_evaluation_tprod, ImportedLogarithmicSpecialAck.WedgeEvaluation.wedge_evaluation_wedgeD, Matrix.det_unique, h₀₀]
   have hNonzero : ω 0 ≠ 0 := fun h => by
     have e := congrArg (ImportedLogarithmicSpecialAck.WedgeEvaluation.evalPluriForm 1 (fun _ : Fin 1 => δ 0)) h
-    rw [hOmegaAux8, map_smul, hW, map_zero, smul_eq_mul, mul_one] at e
+    rw [hOmegaZero, map_smul, hW, map_zero, smul_eq_mul, mul_one] at e
     simp [ht₀] at e
   refine ⟨2 + polynomialSize2 (X 0 * X 1 * (X 1 - X 0) : MvPolynomial (Fin 2) ℤ)
       + polynomialSize2 (X none - 1 : MvPolynomial (Option (Fin 1)) ℤ)
@@ -152,7 +152,7 @@ theorem line_input_of_dual_derivations : ThreePointSiteFromMatrixSelection := by
     simpa [sub_eq_zero] using mul_ne_zero ht₀ ht₁
   · fin_cases i
     show ω 1 = (t / (t - 1)) • ω 0
-    rw [hω₁, hOmegaAux8, smul_smul]
+    rw [hω₁, hOmegaZero, smul_smul]
     congr 1
     field_simp
   · have hz : z i ≠ 0 := by fin_cases i <;> simpa [z]

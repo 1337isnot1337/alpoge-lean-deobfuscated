@@ -89,17 +89,17 @@ theorem exists_open_differentiable_root2 {W : Set E} (hW : IsOpen W) {r : E → 
     rw [eq_C_of_derivative_eq_zero a, b, C_0]
   induction d with
   | zero =>
-    rintro f h1 - ⟨z, hOneLeZ2, hMulVec8⟩ h4
+    rintro f h1 - ⟨z, hInCone4, hMulVec8⟩ h4
     exact (hMulVec8 (c f z (by rw [derivative_of_natDegree_zero (Nat.le_zero.1 h1), Polynomial.map_zero])
-      (h4 z hOneLeZ2))).elim
+      (h4 z hInCone4))).elim
   | succ d ih =>
-    rintro f h1 h2 ⟨z, hOneLeZ2, hMulVec8⟩ h4
+    rintro f h1 h2 ⟨z, hInCone4, hMulVec8⟩ h4
     have d2 : ∀ n, DifferentiableOn ℂ ((derivative f).coeff n) W := fun n => by
       rw [coeff_derivative]
       exact (h2 _).mul (differentiableOn_const (n + 1 : ℂ))
     by_cases e : ∀ z ∈ W, (derivative f).eval₂ (Pi.evalRingHom _ z) (r z) = 0
     · exact ih _ ((natDegree_derivative_le f).trans (by omega)) d2
-        ⟨z, hOneLeZ2, fun a => hMulVec8 (c f z a (h4 z hOneLeZ2))⟩ e
+        ⟨z, hInCone4, fun a => hMulVec8 (c f z a (h4 z hInCone4))⟩ e
     push Not at e
     refine ⟨{z | z ∈ W ∧ (derivative f).eval₂ (Pi.evalRingHom _ z) (r z) ≠ 0}, fun _ h => h.1,
       isOpen_iff_mem_nhds.2 fun y hy => (hW.eventually_mem hy.1).and
@@ -114,7 +114,7 @@ theorem exists_open_differentiable_root2 {W : Set E} (hW : IsOpen W) {r : E → 
       rw [← a, derivative_apply, sum_over_range _ (by simp), eval₂_finsetSum]
       refine Finset.sum_congr rfl fun n _ => ?_
       simp [geom_sum₂_self, mul_assoc])
-    have ThetaBoundsFromHalfPeriods : ∀ w, D w * (r w - r y) = f.eval₂ (Pi.evalRingHom _ w) (r w) -
+    have hDiffEval : ∀ w, D w * (r w - r y) = f.eval₂ (Pi.evalRingHom _ w) (r w) -
         f.eval₂ (Pi.evalRingHom _ w) (r y) := fun w => by
       rw [eval₂_eq_sum_range, eval₂_eq_sum_range, ← Finset.sum_sub_distrib, Finset.sum_mul]
       refine Finset.sum_congr rfl fun n _ => ?_
@@ -126,9 +126,9 @@ theorem exists_open_differentiable_root2 {W : Set E} (hW : IsOpen W) {r : E → 
       exact .fun_sum fun n _ => ((h2 n).differentiableAt (hW.mem_nhds hy.1)).mul_const _)
       (h4 y hy.1) (D1.inv₀ D2)).const_sub (r y)
     refine this.congr_of_eventuallyEq ?_
-    filter_upwards [hW.mem_nhds hy.1, D1.eventually_ne D2] with w hWidthBound hNotMemRange
-    have := ThetaBoundsFromHalfPeriods w
-    rw [h4 w hWidthBound] at this
+    filter_upwards [hW.mem_nhds hy.1, D1.eventually_ne D2] with w hWSpec19 hNotMemRange
+    have := hDiffEval w
+    rw [h4 w hWSpec19] at this
     rw [Pi.inv_apply]
     field_simp
     linear_combination this
@@ -176,27 +176,27 @@ theorem exists_local_holomorphic_lift2 (h : HasAdditionLaw 2 p)
       ∀ a, (z, a) ∈ G → ∃ c : ℂ, p a = c • q z := by
   classical
   choose α hα using tot
-  have huSpec3 : ∀ {z a b}, (z, a) ∈ G → (z, b) ∈ G → a - b ∈ L := fun ha hb =>
+  have hSubMem : ∀ {z a b}, (z, a) ∈ G → (z, b) ∈ G → a - b ∈ L := fun ha hb =>
     ker _ (by simpa using sub_mem ha hb)
   let Γ : Set (E × (I → ℂ)) := {y | ∃ a, (y.1, a) ∈ G ∧ ∃ c : ℂ, y.2 = c • p a}
   have g1 : ∀ {z a}, (z, a) ∈ G → (z, p a) ∈ closure Γ := fun ha =>
     subset_closure ⟨_, ha, 1, (one_smul _ _).symm⟩
   have g2 : ∀ {z w a b}, (z, p a) ∈ closure Γ → (w, p b) ∈ closure Γ →
       (z + w, p (a + b)) ∈ closure Γ ∧ (z - w, p (a - b)) ∈ closure Γ := fun {z w a b} ha hb => by
-    obtain ⟨F, F', c1, c2, e1, e2, e3⟩ := exists_continuous_add_sub_lifts2 h a b
+    obtain ⟨F, F', c1, c2, e1, e2, hApplied9⟩ := exists_continuous_add_sub_lifts2 h a b
     rw [← e1, ← e2]
     refine ⟨map_mem_closure₂ (f := fun y y' : E × (I → ℂ) => (y.1 + y'.1, F (y.2, y'.2)))
       (by fun_prop) ha hb ?_, map_mem_closure₂
         (f := fun y y' : E × (I → ℂ) => (y.1 - y'.1, F' (y.2, y'.2))) (by fun_prop) ha hb ?_⟩
     all_goals rintro ⟨z, _⟩ ⟨a, ha, c, rfl⟩ ⟨w, _⟩ ⟨b, hb, c', rfl⟩
-    exacts [⟨_, add_mem ha hb, (e3 c c' a b).1⟩, ⟨_, sub_mem ha hb, (e3 c c' a b).2⟩]
+    exacts [⟨_, add_mem ha hb, (hApplied9 c c' a b).1⟩, ⟨_, sub_mem ha hb, (hApplied9 c c' a b).2⟩]
   let K : AddSubgroup T :=
     { carrier := {a | (0, p a) ∈ closure Γ}
       zero_mem' := g1 G.zero_mem
       add_mem' := fun ha hb => by simpa using (g2 ha hb).1
       neg_mem' := fun ha => by simpa using (g2 (g1 G.zero_mem) ha).2 }
   obtain ⟨z₀, hz⟩ := h₀
-  have hComp10 : ∀ i k a, (z₀, p a) ∈ closure Γ → p a i ≠ 0 →
+  have hClosureNe : ∀ i k a, (z₀, p a) ∈ closure Γ → p a i ≠ 0 →
       (f i k).eval₂ (Pi.evalRingHom _ z₀) (p a k / p a i) = 0 := fun i k a ha hi => by
     have ci : ∀ l, ContinuousAt (fun y : E × (I → ℂ) => y.2 l) (z₀, p a) := fun l => by fun_prop
     refine isClosed_singleton.mem_of_frequently_of_tendsto ?_ (continuousAt_polynomial_eval2 hW (f₁ i k)
@@ -210,7 +210,7 @@ theorem exists_local_holomorphic_lift2 (h : HasAdditionLaw 2 p)
     exists_nsmul_mem_of_finite_ratios h.ne (K := K) (fun a b => (par a b).1) (α z₀)
     (fun i k => ((f i k).map (Pi.evalRingHom _ z₀)).roots.toFinset) fun a ha i k hi => by
       rw [Multiset.mem_toFinset, mem_roots (f₂ i k _ hz), IsRoot, ← eval₂_eq_eval_map]
-      exact hComp10 i k _ (by simpa using (g2 ha (g1 (hα z₀))).1) hi
+      exact hClosureNe i k _ (by simpa using (g2 ha (g1 (hα z₀))).1) hi
   have nn : ∀ z : E, (z, n • α ((n : ℂ)⁻¹ • z)) ∈ G := fun z => by
     have := nsmul_mem (hα ((n : ℂ)⁻¹ • z)) n
     rwa [Prod.smul_mk, ← Nat.cast_smul_eq_nsmul ℂ, smul_inv_smul₀ (Nat.cast_ne_zero.2 n0)] at this
@@ -218,7 +218,7 @@ theorem exists_local_holomorphic_lift2 (h : HasAdditionLaw 2 p)
     fun i c v e => by
       rw [Pi.smul_apply, smul_eq_mul, smul_smul, mul_inv_rev,
         inv_mul_cancel_right₀ (left_ne_zero_of_smul e)]
-  have height_bound_of_offdiag : ∀ i z, p (α z) i ≠ 0 → ContinuousAt (fun z => (p (α z) i)⁻¹ • p (α z)) z := by
+  have hCont21 : ∀ i z, p (α z) i ≠ 0 → ContinuousAt (fun z => (p (α z) i)⁻¹ • p (α z)) z := by
     intro i z hi
     refine (tendsto_iff_ultrafilter _ _ _).2 fun U hU => ?_
     obtain ⟨v, v1, v2⟩ := (isCompact_sphere (0 : I → ℂ) 1).ultrafilter_le_nhds'
@@ -228,72 +228,72 @@ theorem exists_local_holomorphic_lift2 (h : HasAdditionLaw 2 p)
     have c0 : c ≠ 0 := by rintro rfl; simp at v1
     have v3 := Tendsto.const_smul v2 c⁻¹
     simp only [inv_smul_smul₀ c0, smul_smul] at v3
-    have hInitialBound4 : ∀ k : ℕ, ∃ d : E → ℂ, Tendsto (fun w => d w • p (k • α ((n : ℂ)⁻¹ • w))) U
+    have hScaledTendsto : ∀ k : ℕ, ∃ d : E → ℂ, Tendsto (fun w => d w • p (k • α ((n : ℂ)⁻¹ • w))) U
         (𝓝 (p (k • a))) := fun k => by
       induction k with
       | zero => exact ⟨fun _ => 1, by simp⟩
       | succ k ih =>
         obtain ⟨d, hd⟩ := ih
-        obtain ⟨F, _, c1, -, e1, -, e3⟩ := exists_continuous_add_sub_lifts2 h (k • a) a
-        choose d' hd' using fun w => (e3 (d w) _ (k • α ((n : ℂ)⁻¹ • w)) (α ((n : ℂ)⁻¹ • w))).1
+        obtain ⟨F, _, c1, -, e1, -, hApplied9⟩ := exists_continuous_add_sub_lifts2 h (k • a) a
+        choose d' hd' using fun w => (hApplied9 (d w) _ (k • α ((n : ℂ)⁻¹ • w)) (α ((n : ℂ)⁻¹ • w))).1
         refine ⟨d', ?_⟩
         simp only [succ_nsmul, ← hd', ← e1]
         exact (c1.tendsto _).comp (hd.prodMk_nhds v3)
-    obtain ⟨d, hd⟩ := hInitialBound4 n
-    have hValBound5 : ((n : ℂ)⁻¹ • z, p a) ∈ closure Γ := mem_closure_of_tendsto
+    obtain ⟨d, hd⟩ := hScaledTendsto n
+    have hMemClosure : ((n : ℂ)⁻¹ • z, p a) ∈ closure Γ := mem_closure_of_tendsto
       ((Tendsto.const_smul hU _).prodMk_nhds v3) (.of_forall fun w => ⟨_, hα _, _, rfl⟩)
     obtain ⟨e, he⟩ := (par (α z) (n • a)).2 (by
       have := hn (α _ - a) (show (0, _) ∈ closure Γ by
-        simpa using (g2 (g1 (hα ((n : ℂ)⁻¹ • z))) hValBound5).2)
-      simpa [smul_sub] using add_mem (huSpec3 (hα z) (nn z)) this)
+        simpa using (g2 (g1 (hα ((n : ℂ)⁻¹ • z))) hMemClosure).2)
+      simpa [smul_sub] using add_mem (hSubMem (hα z) (nn z)) this)
     rw [he] at hi
     beta_reduce
     rw [he, sc _ _ _ (he ▸ h.ne _)]
     refine ((((continuous_apply i).continuousAt.inv₀ (right_ne_zero_of_mul hi)).smul
       continuousAt_id).tendsto.comp hd).congr' ((hd.eventually_ne (h.ne _)).mono fun w hw => ?_)
-    obtain ⟨e', heBound2⟩ := (par _ _).2 (huSpec3 (hα w) (nn w))
+    obtain ⟨e', hEquiv⟩ := (par _ _).2 (hSubMem (hα w) (nn w))
     beta_reduce
-    rw [heBound2, sc _ _ _ (heBound2 ▸ h.ne _)]
+    rw [hEquiv, sc _ _ _ (hEquiv ▸ h.ne _)]
     exact sc _ _ _ hw
   obtain ⟨i, hi⟩ := Function.ne_iff.1 (h.ne (α z₀))
   have o : IsOpen {z | p (α z) i ≠ 0} := isOpen_iff_mem_nhds.2 fun z e =>
-    ((((continuous_apply i).continuousAt.comp (height_bound_of_offdiag i z e)).eventually_ne (y := 0)
+    ((((continuous_apply i).continuousAt.comp (hCont21 i z e)).eventually_ne (y := 0)
       (by simpa using e)).mono fun w hw => by simpa using hw :)
-  obtain ⟨W', hWidthBound, hNotMemRange, ⟨z₁, hMul7⟩, hScaleLe4⟩ : ∃ W' ⊆ W ∩ {z | p (α z) i ≠ 0}, IsOpen W' ∧ W'.Nonempty ∧
+  obtain ⟨W', hWSpec19, hNotMemRange, ⟨z₁, hZ1Mem⟩, hWProp⟩ : ∃ W' ⊆ W ∩ {z | p (α z) i ≠ 0}, IsOpen W' ∧ W'.Nonempty ∧
       ∀ k ∈ Finset.univ, DifferentiableOn ℂ (fun z => ((p (α z) i)⁻¹ • p (α z)) k) W' := by
     induction (Finset.univ : Finset I) using Finset.induction_on with
     | empty => exact ⟨_, subset_rfl, hW.inter o, ⟨z₀, hz, hi⟩, by simp⟩
     | insert k s _ ih =>
-      obtain ⟨W₁, a1, a2, ⟨y, a3⟩, hMulLeftLe⟩ := ih
-      obtain ⟨W₂, b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ :=
+      obtain ⟨W₁, a1, a2, ⟨y, a3⟩, hTailBound⟩ := ih
+      obtain ⟨W₂, hScaledLe, hTagCapacity, hFirstCard, hCostLe⟩ :=
         exists_open_differentiable_root2 a2 (r := fun z => ((p (α z) i)⁻¹ • p (α z)) k)
-        (fun z e => (continuous_apply k).continuousAt.comp (height_bound_of_offdiag i z (a1 e).2)) _ (f i k) le_rfl
+        (fun z e => (continuous_apply k).continuousAt.comp (hCont21 i z (a1 e).2)) _ (f i k) le_rfl
         (fun n => (f₁ i k n).mono fun z e => (a1 e).1) ⟨y, a3, f₂ i k y (a1 a3).1⟩
         fun z e => by simpa [div_eq_inv_mul] using f₃ i k z _ (a1 e).1 (hα z) (a1 e).2
-      exact ⟨W₂, b1.trans a1, b2, first_index_card_le_two_pow_T, Finset.forall_mem_insert .. |>.2
-        ⟨first_construction_cost_le_size, fun k hk => (hMulLeftLe k hk).mono b1⟩⟩
+      exact ⟨W₂, hScaledLe.trans a1, hTagCapacity, hFirstCard, Finset.forall_mem_insert .. |>.2
+        ⟨hCostLe, fun k hk => (hTailBound k hk).mono hScaledLe⟩⟩
   obtain ⟨Φ, h1, h2⟩ := exists_holomorphic_add_sub_products2 h
   obtain ⟨i', hi'⟩ := Function.ne_iff.1 (h.ne (α z₁ - α (x - z₁)))
   let q : E → I → ℂ := fun z k => Φ k i' ((p (α (z - (x - z₁))) i)⁻¹ • p (α (z - (x - z₁))),
     (1 : ℂ) • p (α (x - z₁)))
-  have hFirstProduct : ∀ z, q z = ((p (α (z - (x - z₁))) i)⁻¹ ^ 2 * p (α (z - (x - z₁)) - α (x - z₁)) i') •
+  have hQFormula : ∀ z, q z = ((p (α (z - (x - z₁))) i)⁻¹ ^ 2 * p (α (z - (x - z₁)) - α (x - z₁)) i') •
       p (α (z - (x - z₁)) + α (x - z₁)) := fun z => funext fun k => by
     simp only [q, h2, Pi.smul_apply, smul_eq_mul]
     ring
-  have hSecondProduct : ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ q z := by
+  have hQDiff : ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ q z := by
     have : ∀ᶠ z in 𝓝 x, z - (x - z₁) ∈ W' := (continuousAt_id.sub continuousAt_const).eventually
-      (hNotMemRange.mem_nhds (by simpa using hMul7))
+      (hNotMemRange.mem_nhds (by simpa using hZ1Mem))
     refine this.mono fun z e => differentiableAt_pi.2 fun k => (h1 k i' _).comp z (.prodMk
       (differentiableAt_pi.2 fun l => ?_) (differentiableAt_const _))
-    exact ((hScaleLe4 l (Finset.mem_univ l)).differentiableAt (hNotMemRange.mem_nhds e)).comp z
+    exact ((hWProp l (Finset.mem_univ l)).differentiableAt (hNotMemRange.mem_nhds e)).comp z
       (differentiableAt_id.sub_const _)
-  refine ⟨q, (hSecondProduct.and (hSecondProduct.self_of_nhds.continuousAt.eventually_ne (y := 0) ?_)).mono
+  refine ⟨q, (hQDiff.and (hQDiff.self_of_nhds.continuousAt.eventually_ne (y := 0) ?_)).mono
     fun z e => ⟨e.1, fun a ha => ?_⟩⟩
-  · rw [hFirstProduct, sub_sub_cancel]
-    exact smul_ne_zero (mul_ne_zero (pow_ne_zero _ (inv_ne_zero (hWidthBound hMul7).2)) hi') (h.ne _)
-  · obtain ⟨c, hc⟩ := (par _ _).2 (huSpec3 ha (by simpa using add_mem (hα (z - (x - z₁))) (hα (x - z₁))))
+  · rw [hQFormula, sub_sub_cancel]
+    exact smul_ne_zero (mul_ne_zero (pow_ne_zero _ (inv_ne_zero (hWSpec19 hZ1Mem).2)) hi') (h.ne _)
+  · obtain ⟨c, hc⟩ := (par _ _).2 (hSubMem ha (by simpa using add_mem (hα (z - (x - z₁))) (hα (x - z₁))))
     have := e.2
-    rw [hFirstProduct] at this ⊢
+    rw [hQFormula] at this ⊢
     exact ⟨c * _⁻¹, by rw [mul_smul, inv_smul_smul₀ (left_ne_zero_of_smul this), hc]⟩
 
 end ArithBounds.ThetaUniformization
@@ -310,38 +310,38 @@ variable {g : ℕ} {I : Type} [Fintype I] {Λ : AddSubgroup (Fin g → ℂ)}
   {s : Matrix (Fin g) (Fin g) ℤ} {M : AlgebraicIntermediateField} {e : RationalAlgebraicClosure →+* ℂ} {B : AbelianVariety4 M}
     {w : B.X ⟶ B.X}
   {j : RealCoordinatePair (Fin g) →+ Points2 B (e.comp (algebraMap M RationalAlgebraicClosure))} {σ : RingAut ℂ}
-section HasBoundedAnnihilatingPolynomial
+section BilinearForms2
 variable {W : Type} [AddCommGroup W] [Module ℚ W] {β : W →ₗ[ℚ] W →ₗ[ℚ] ℚ} {T : W →ₗ[ℚ] W}
 
 def symplecticComplementProjection (β : W →ₗ[ℚ] W →ₗ[ℚ] ℚ) {κ : Type} [Fintype κ] (e f : κ → W) (w : W) : W :=
   w - (∑ i, β w (f i) • e i - ∑ i, β w (e i) • f i)
 
-end HasBoundedAnnihilatingPolynomial
+end BilinearForms2
 
 theorem det_ne_zero_and_period_matrix2 {E : Matrix (Fin g) (Fin g) ℂ} (h : H.PosDef) {c : ℝ}
     (hc : 0 < c)
-    (thetaPowerProducts : ∀ i j, ((Nᴴ * H * N) i j).im = 0) (hIdem4 : ∀ i j, ((Eᴴ * H * E) i j).im = 0)
-    (hEq6 : ∀ i j, ((Nᴴ * H * E) i j).im = if i = j then c else 0) :
+    (hFOrth : ∀ i j, ((Nᴴ * H * N) i j).im = 0) (hEOrth2 : ∀ i j, ((Eᴴ * H * E) i j).im = 0)
+    (hCross2 : ∀ i j, ((Nᴴ * H * E) i j).im = if i = j then c else 0) :
     N.det ≠ 0 ∧ IsPeriodMatrix (N⁻¹ * E) := by
   have real : ∀ {A : Matrix (Fin g) (Fin g) ℂ}, (∀ i j, (A i j).im = 0) → A.map star = A :=
     fun hA => Matrix.ext fun i j => Complex.conj_eq_iff_im.2 (hA i j)
-  have powAct : ∀ (A : Matrix (Fin g) (Fin g) ℂ) (z : Fin g → ℂ),
+  have hStar : ∀ (A : Matrix (Fin g) (Fin g) ℂ) (z : Fin g → ℂ),
       star (A *ᵥ z) = A.map star *ᵥ star z := fun A z => by
     ext i; simp [mulVec, dotProduct]
   have mm : ∀ A B : Matrix (Fin g) (Fin g) ℂ, (A * B).map star = A.map star * B.map star :=
     fun A B => by ext i j; simp [mul_apply]
-  have height_bound_of_offdiag : ∀ A : Matrix (Fin g) (Fin g) ℂ, Aᴴ = (A.map star)ᵀ := fun A => rfl
+  have hCont21 : ∀ A : Matrix (Fin g) (Fin g) ℂ, Aᴴ = (A.map star)ᵀ := fun A => rfl
   have c0 : (2 * Complex.I * c : ℂ) ≠ 0 := by simp [hc.ne']
-  have hNoPrimeFactor : Nᴴ * H * E - (Nᴴ * H * E).map star = (2 * Complex.I * c : ℂ) • 1 := by
+  have hDiff : Nᴴ * H * E - (Nᴴ * H * E).map star = (2 * Complex.I * c : ℂ) • 1 := by
     ext i j
-    have := hEq6 i j
+    have := hCross2 i j
     rw [Matrix.sub_apply, map_apply, Complex.star_def, Complex.sub_conj, this, Matrix.smul_apply,
       Matrix.one_apply]
     split_ifs <;> simp
     ring
   have inj : ∀ z, N *ᵥ z = 0 → z = 0 := fun z hz => by
     have h1 : (Nᴴ * H * N) *ᵥ star z = 0 := by
-      rw [← real thetaPowerProducts, ← powAct, ← mulVec_mulVec, hz, mulVec_zero, star_zero]
+      rw [← real hFOrth, ← hStar, ← mulVec_mulVec, hz, mulVec_zero, star_zero]
     have h2 : N *ᵥ star z = 0 := by
       by_contra hn
       have := h.dotProduct_mulVec_pos hn
@@ -351,18 +351,18 @@ theorem det_ne_zero_and_period_matrix2 {E : Matrix (Fin g) (Fin g) ℂ} (h : H.P
       rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, ← mulVec_mulVec,
         ← mulVec_mulVec, hy, mulVec_zero, mulVec_zero]
     have h4 := congrArg star (h3 _ h2)
-    rw [powAct, star_star, star_zero] at h4
+    rw [hStar, star_star, star_zero] at h4
     have h5 : (Nᴴ * H * E)ᴴ.map star = (Nᴴ * H * E)ᵀ := Matrix.ext fun _ _ => star_star _
-    have h6 := congrArg (fun A => Aᵀ *ᵥ z) hNoPrimeFactor
-    simp only [transpose_sub, sub_mulVec] at h6
-    rw [← h5, h4, ← height_bound_of_offdiag, h3 z hz, transpose_smul, transpose_one, smul_mulVec, one_mulVec,
-      sub_zero] at h6
-    exact (smul_eq_zero.1 h6.symm).resolve_left c0
+    have hT := congrArg (fun A => Aᵀ *ᵥ z) hDiff
+    simp only [transpose_sub, sub_mulVec] at hT
+    rw [← h5, h4, ← hCont21, h3 z hz, transpose_smul, transpose_one, smul_mulVec, one_mulVec,
+      sub_zero] at hT
+    exact (smul_eq_zero.1 hT.symm).resolve_left c0
   have inj' : Function.Injective N.mulVec :=
     (injective_iff_map_eq_zero N.mulVecLin).2 inj
   have d0 : N.det ≠ 0 := fun h0 => by
-    obtain ⟨v, v0, hWitness⟩ := exists_mulVec_eq_zero_iff.2 h0
-    exact v0 (inj v hWitness)
+    obtain ⟨v, v0, hv⟩ := exists_mulVec_eq_zero_iff.2 h0
+    exact v0 (inj v hv)
   have hG := h.conjTranspose_mul_mul_same inj'
   obtain ⟨Ω, rfl⟩ : ∃ Ω, E = N * Ω := ⟨N⁻¹ * E, by rw [mul_nonsing_inv_cancel_left _ _ d0.isUnit]⟩
   rw [nonsing_inv_mul_cancel_left _ _ d0.isUnit]
@@ -370,41 +370,41 @@ theorem det_ne_zero_and_period_matrix2 {E : Matrix (Fin g) (Fin g) ℂ} (h : H.P
   have e1 : Nᴴ * H * (N * Ω) = Nᴴ * H * N * Ω := by simp only [Matrix.mul_assoc]
   have e2 : (N * Ω)ᴴ * H * (N * Ω) = Ωᴴ * (Nᴴ * H * N * Ω) := by
     simp only [conjTranspose_mul, Matrix.mul_assoc]
-  rw [e1] at hNoPrimeFactor
-  rw [e2] at hIdem4
-  have inducedMap := real thetaPowerProducts
+  rw [e1] at hDiff
+  rw [e2] at hEOrth2
+  have hReal := real hFOrth
   generalize Nᴴ * H * N = G at *
-  have equalityExponent : Gᵀ = G := by rw [← inducedMap, ← height_bound_of_offdiag, hG.1.eq, inducedMap]
-  rw [mm, inducedMap] at hNoPrimeFactor
-  have k1_2 : G * Ω.map star = G * Ω - (2 * Complex.I * c : ℂ) • 1 := by rw [← hNoPrimeFactor]; abel
-  have k2 : Ωᴴ * G = Ωᵀ * G - (2 * Complex.I * c : ℂ) • 1 := by
-    have := congrArg transpose k1_2
-    rwa [transpose_mul, transpose_sub, transpose_mul, equalityExponent, transpose_smul, transpose_one] at this
-  have hLower8 := real hIdem4
-  have hFirstTerm : Ωᴴ.map star = Ωᵀ := by ext; simp
-  rw [mm, mm, inducedMap, hFirstTerm, k1_2, ← Matrix.mul_assoc Ωᴴ, k2, Matrix.mul_sub, Matrix.sub_mul,
+  have hGSymm : Gᵀ = G := by rw [← hReal, ← hCont21, hG.1.eq, hReal]
+  rw [mm, hReal] at hDiff
+  have hGOmega : G * Ω.map star = G * Ω - (2 * Complex.I * c : ℂ) • 1 := by rw [← hDiff]; abel
+  have hOmegaG : Ωᴴ * G = Ωᵀ * G - (2 * Complex.I * c : ℂ) • 1 := by
+    have := congrArg transpose hGOmega
+    rwa [transpose_mul, transpose_sub, transpose_mul, hGSymm, transpose_smul, transpose_one] at this
+  have hRealOmega := real hEOrth2
+  have hStarT : Ωᴴ.map star = Ωᵀ := by ext; simp
+  rw [mm, mm, hReal, hStarT, hGOmega, ← Matrix.mul_assoc Ωᴴ, hOmegaG, Matrix.mul_sub, Matrix.sub_mul,
     Matrix.mul_assoc, sub_right_inj, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-    Matrix.one_mul] at hLower8
-  have hyPolar : Ωᵀ = Ω := smul_right_injective _ c0 hLower8
-  refine ⟨hyPolar, ?_⟩
+    Matrix.one_mul] at hRealOmega
+  have hOmegaSymm : Ωᵀ = Ω := smul_right_injective _ c0 hRealOmega
+  refine ⟨hOmegaSymm, ?_⟩
   obtain ⟨Y, hY⟩ : ∃ Y : Matrix (Fin g) (Fin g) ℂ, Y = (Ω.map Complex.im).map (↑) := ⟨_, rfl⟩
-  have one_le_y : Ω - Ω.map star = (2 * Complex.I : ℂ) • Y := by
+  have hImag : Ω - Ω.map star = (2 * Complex.I : ℂ) • Y := by
     ext i j
     rw [Matrix.sub_apply, map_apply, Complex.star_def, Complex.sub_conj, hY]
     simp
     ring
   have y2 : G * Y = (c : ℂ) • 1 := by
-    rw [← Matrix.mul_sub, one_le_y, Matrix.mul_smul, mul_smul _ (c : ℂ)] at hNoPrimeFactor
-    exact smul_right_injective _ (by simp) hNoPrimeFactor
-  have hCubeAux : Y = (c : ℂ) • G⁻¹ := by
+    rw [← Matrix.mul_sub, hImag, Matrix.mul_smul, mul_smul _ (c : ℂ)] at hDiff
+    exact smul_right_injective _ (by simp) hDiff
+  have hY2 : Y = (c : ℂ) • G⁻¹ := by
     have := congrArg (G⁻¹ * ·) y2
     simpa only [nonsing_inv_mul_cancel_left _ _ ((isUnit_iff_isUnit_det _).1 hG.isUnit),
       Matrix.mul_smul, Matrix.mul_one] using this
-  have hTripleLeQuadruple : Y.PosDef := hCubeAux ▸ hG.inv.smul (by exact_mod_cast hc)
+  have hYPos : Y.PosDef := hY2 ▸ hG.inv.smul (by exact_mod_cast hc)
   refine PosDef.of_dotProduct_mulVec_pos ?_ fun x hx => ?_
   · ext i j
-    simpa using congrArg Complex.im (congrFun (congrFun hyPolar i) j)
-  · have := hTripleLeQuadruple.dotProduct_mulVec_pos (x := complexifyVector x) fun h0 => hx (funext fun i => by
+    simpa using congrArg Complex.im (congrFun (congrFun hOmegaSymm i) j)
+  · have := hYPos.dotProduct_mulVec_pos (x := complexifyVector x) fun h0 => hx (funext fun i => by
       simpa [complexifyVector] using congrFun h0 i)
     have e : star (complexifyVector x) ⬝ᵥ Y *ᵥ complexifyVector x =
       ((star x ⬝ᵥ Ω.map Complex.im *ᵥ x : ℝ) : ℂ) := by

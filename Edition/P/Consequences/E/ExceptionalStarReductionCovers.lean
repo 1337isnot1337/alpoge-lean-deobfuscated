@@ -14,9 +14,9 @@ open ConductorCount2 WeierstrassCurve
 
 variable {p : ℕ} [Fact p.Prime] {W : WeierstrassCurve ℤ_[p]}
 
-private lemma coefficient_orders_mono {i₁ i₂ i₃ i₄ i₆ j₁ j₂ j₃ j₄ hLiftBase3 : ℕ}
+private lemma coefficient_orders_mono {i₁ i₂ i₃ i₄ i₆ j₁ j₂ j₃ j₄ jSix3 : ℕ}
     (hW : HasCoefficientOrders2 W i₁ i₂ i₃ i₄ i₆) (h₁ : j₁ ≤ i₁) (h₂ : j₂ ≤ i₂) (h₃ : j₃ ≤ i₃)
-    (h₄ : j₄ ≤ i₄) (h₆ : hLiftBase3 ≤ i₆) : HasCoefficientOrders2 W j₁ j₂ j₃ j₄ hLiftBase3 :=
+    (h₄ : j₄ ≤ i₄) (h₆ : jSix3 ≤ i₆) : HasCoefficientOrders2 W j₁ j₂ j₃ j₄ jSix3 :=
   ⟨(pow_dvd_pow _ h₁).trans hW.1, (pow_dvd_pow _ h₂).trans hW.2.1,
     (pow_dvd_pow _ h₃).trans hW.2.2.1, (pow_dvd_pow _ h₄).trans hW.2.2.2.1,
     (pow_dvd_pow _ h₆).trans hW.2.2.2.2⟩

@@ -77,14 +77,14 @@ theorem degree_and_norm_le_of_int_subst {π : Type} (q : π → ℤ) {B d : ℕ}
       coeffNatAbsSum5 (aeval (Sum.elim (fun k => C (q k)) X) P) ≤ coeffNatAbsSum5 P * B ^ d := by
   classical
   set f : π ⊕ τ → MvPolynomial τ ℤ := Sum.elim (fun k => C (q k)) X with hf
-  have hfDegree : ∀ v, (f v).totalDegree ≤ 1 := by
+  have hDegLeOne : ∀ v, (f v).totalDegree ≤ 1 := by
     rintro (k | t)
     · show (C (q k)).totalDegree ≤ 1
       rw [totalDegree_C]
       exact Nat.zero_le 1
     · show (X t : MvPolynomial τ ℤ).totalDegree ≤ 1
       rw [totalDegree_X]
-  have hfNorm : ∀ v, coeffNatAbsSum5 (f v) ≤ B := by
+  have hHeightLe : ∀ v, coeffNatAbsSum5 (f v) ≤ B := by
     rintro (k | t)
     · show coeffNatAbsSum5 (C (q k)) ≤ B
       rw [← monomial_zero', coeff_l1_norm_monomial]
@@ -92,7 +92,7 @@ theorem degree_and_norm_le_of_int_subst {π : Type} (q : π → ℤ) {B d : ℕ}
     · show coeffNatAbsSum5 (X t : MvPolynomial τ ℤ) ≤ B
       rw [X, coeff_l1_norm_monomial]
       exact hB
-  have hPointwise : ∀ m ∈ P.support, (aeval f (monomial m (P.coeff m))).totalDegree ≤ d ∧
+  have hMonomialBound : ∀ m ∈ P.support, (aeval f (monomial m (P.coeff m))).totalDegree ≤ d ∧
       coeffNatAbsSum5 (aeval f (monomial m (P.coeff m))) ≤ (P.coeff m).natAbs * B ^ d := by
     intro m hm
     have hIndexWeightEq : ∑ v ∈ m.support, m v ≤ d := (le_totalDegree hm).trans hP
@@ -102,13 +102,13 @@ theorem degree_and_norm_le_of_int_subst {π : Type} (q : π → ℤ) {B d : ℕ}
       rw [totalDegree_C, zero_add]
       refine (totalDegree_finsetProd _ _).trans ((Finset.sum_le_sum fun v _ => ?_).trans hIndexWeightEq)
       refine (totalDegree_pow _ _).trans ?_
-      simpa using Nat.mul_le_mul_left (m v) (hfDegree v)
+      simpa using Nat.mul_le_mul_left (m v) (hDegLeOne v)
     · refine (coeff_l1_norm_mul_le _ _).trans ?_
       rw [← monomial_zero', coeff_l1_norm_monomial]
       refine Nat.mul_le_mul_left _ ?_
       refine (coeff_l1_norm_prod_le _ _).trans ?_
       calc ∏ v ∈ m.support, coeffNatAbsSum5 (f v ^ m v) ≤ ∏ v ∈ m.support, B ^ m v :=
-            Finset.prod_le_prod fun v _ => (coeff_l1_norm_pow_le _ _).trans (Nat.pow_le_pow_left (hfNorm v) _)
+            Finset.prod_le_prod fun v _ => (coeff_l1_norm_pow_le _ _).trans (Nat.pow_le_pow_left (hHeightLe v) _)
         _ = B ^ ∑ v ∈ m.support, m v := Finset.prod_pow_eq_pow_sum _ _ _
         _ ≤ B ^ d := Nat.pow_le_pow_right hB hIndexWeightEq
   have hsum : aeval f P = ∑ m ∈ P.support, aeval f (monomial m (P.coeff m)) := by
@@ -116,10 +116,10 @@ theorem degree_and_norm_le_of_int_subst {π : Type} (q : π → ℤ) {B d : ℕ}
     exact map_sum _ _ _
   rw [hsum]
   constructor
-  · exact (totalDegree_finsetSum _ _).trans (Finset.sup_le fun m hm => (hPointwise m hm).1)
+  · exact (totalDegree_finsetSum _ _).trans (Finset.sup_le fun m hm => (hMonomialBound m hm).1)
   · refine (coeff_l1_norm_sum_le _ _).trans ?_
     rw [coeffNatAbsSum5, Finset.sum_mul]
-    exact Finset.sum_le_sum fun m hm => (hPointwise m hm).2
+    exact Finset.sum_le_sum fun m hm => (hMonomialBound m hm).2
 
 end Norm
 
@@ -250,15 +250,15 @@ theorem card_weightLevel_sqrt_growth (hGrowthProps : FourPointHypotheses.GrowthI
   have hsum : 2 ^ (a + 1) + (size L + 1) * 2 ^ (a + 2) ≤ 2 ^ 2 ^ (L + a + 4) := add_le_double_pow_succ ha hg
   have htwo : 2 ≤ 2 ^ 2 ^ (L + a + 4) := (le_double_pow_self 2).trans (double_pow_mono (by omega))
   have hbase : 2 ^ (a + 1) + (size L + 1) * 2 ^ (a + 2) + 2 ≤ 2 ^ 2 ^ (L + a + 5) := add_le_double_pow_succ hsum htwo
-  have hExp : (2 ^ (a + 1) + 11) ^ (2 * 81) ≤ 2 ^ ((a + 5) * 162) := by
+  have hPowBound : (2 ^ (a + 1) + 11) ^ (2 * 81) ≤ 2 ^ ((a + 5) * 162) := by
     rw [pow_mul (2 : ℕ) (a + 5) 162]
     refine Nat.pow_le_pow_left ?_ _
     have : 1 ≤ 2 ^ (a + 1) := Nat.one_le_two_pow
     have h : 2 ^ (a + 5) = 16 * 2 ^ (a + 1) := by rw [show a + 5 = (a + 1) + 4 by omega, pow_add]; ring
     omega
-  have CanMatch := ((hGrowthProps _).2.1 81 ((size L + 1) * 2 ^ (a + 2))).trans (pow_le_double_pow_add hbase hExp)
-  have hSpecAux : size L + 1 ≤ 2 ^ 2 ^ (L + a + 5 + (a + 5) * 162) := hD.trans (double_pow_mono (by omega))
-  exact (mul_le_double_pow_succ hSpecAux CanMatch).trans (double_pow_mono (by omega))
+  have hGrowthBound := ((hGrowthProps _).2.1 81 ((size L + 1) * 2 ^ (a + 2))).trans (pow_le_double_pow_add hbase hPowBound)
+  have hSizeLe : size L + 1 ≤ 2 ^ 2 ^ (L + a + 5 + (a + 5) * 162) := hD.trans (double_pow_mono (by omega))
+  exact (mul_le_double_pow_succ hSizeLe hGrowthBound).trans (double_pow_mono (by omega))
 
 end Growth
 
@@ -281,7 +281,7 @@ theorem etale_size_bound_of_elimination : RegularSystemValueReduction := by
     · exact hh.2
     · exact (hρ i).2
   have hb := fun o => bounded_generic_of_total_degree_le φ a (size L) hι o (hIndexWeightEq o)
-  have hRegularSystem : IsRegularSystemAt T (fun i => subst (fun k => (constraintCoeffs φ k : ℚ)) (generic2 φ (some i))) x := by
+  have hSubstRel : IsRegularSystemAt T (fun i => subst (fun k => (constraintCoeffs φ k : ℚ)) (generic2 φ (some i))) x := by
     simp only [subst_constraint_coeffs_generic]
     refine ⟨fun i hi => ?_, fun v hWitness hrel => hLimit.2 v hWitness fun i hi => ?_⟩
     · rw [hcast]
@@ -293,30 +293,30 @@ theorem etale_size_bound_of_elimination : RegularSystemValueReduction := by
     exact hι
   obtain ⟨P, hPb, hP0, hPz⟩ := hESpec (2 ^ (a + 1)) ((size L + 1) * 2 ^ (a + 2)) ℚ K (ConstraintCoeffIndex φ) ι
     (fun k => (constraintCoeffs φ k : ℚ)) T (fun i => generic2 φ (some i)) (generic2 φ none) x hcard (fun i => hb (some i))
-    (hb none) hRegularSystem
+    (hb none) hSubstRel
   set N := (FourPointHypotheses.baseGrowth (2 ^ (a + 1)))^[81] ((size L + 1) * 2 ^ (a + 2)) with hN
-  have hMapEq12 := map_aeval_int_eq_subst_rat (constraintCoeffs φ) P
+  have hSubstDeg := map_aeval_int_eq_subst_rat (constraintCoeffs φ) P
   have hB : ∀ k, (constraintCoeffs φ k).natAbs ≤ X ^ size L := fun k =>
     (Finset.single_le_sum (f := fun m => ((φ k.1).coeff m).natAbs) (fun _ _ => Nat.zero_le _) k.2.2).trans
       (hnorm k.1)
   have hX1 : 1 ≤ X ^ size L := Nat.one_le_pow _ _ (by omega)
-  obtain ⟨hQAux, hQAux6⟩ := degree_and_norm_le_of_int_subst (constraintCoeffs φ) hX1 hB P hPb.1
-  have hEvalBound8 := card_weightLevel_sqrt_growth hGrowthProps a L
-  rw [← hN] at hEvalBound8
+  obtain ⟨hDegLe, hNormLe⟩ := degree_and_norm_le_of_int_subst (constraintCoeffs φ) hX1 hB P hPb.1
+  have hBase := card_weightLevel_sqrt_growth hGrowthProps a L
+  rw [← hN] at hBase
   refine ⟨aeval (Sum.elim (fun k => C (constraintCoeffs φ k)) MvPolynomial.X) P, ?_, ⟨?_, ?_⟩, ?_⟩
-  · intro hQNonneg
+  · intro hZero
     apply hP0
-    rw [← hMapEq12, hQNonneg, map_zero]
-  · exact hQAux.trans ((Nat.le_mul_of_pos_left _ (Nat.succ_pos _)).trans hEvalBound8)
-  · calc _ ≤ coeffNatAbsSum5 P * (X ^ size L) ^ N := hQAux6
+    rw [← hSubstDeg, hZero, map_zero]
+  · exact hDegLe.trans ((Nat.le_mul_of_pos_left _ (Nat.succ_pos _)).trans hBase)
+  · calc _ ≤ coeffNatAbsSum5 P * (X ^ size L) ^ N := hNormLe
       _ ≤ 2 ^ N * (X ^ size L) ^ N := Nat.mul_le_mul_right _ hPb.2
       _ ≤ X ^ N * (X ^ size L) ^ N := Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hX _)
       _ = X ^ ((size L + 1) * N) := by rw [← pow_mul, ← pow_add]; ring_nf
-      _ ≤ X ^ size (L + 900 * (a + 1)) := Nat.pow_le_pow_right (by omega) hEvalBound8
+      _ ≤ X ^ size (L + 900 * (a + 1)) := Nat.pow_le_pow_right (by omega) hBase
   · have hh' : aeval x (subst (fun k => (constraintCoeffs φ k : ℚ)) (generic2 φ none)) = aeval x h := by
       rw [subst_constraint_coeffs_generic]
       exact hcast _ _
-    rw [hh', ← hMapEq12, hcast] at hPz
+    rw [hh', ← hSubstDeg, hcast] at hPz
     exact hPz
 
 end ArithmeticCore.V.AtlasAssembly

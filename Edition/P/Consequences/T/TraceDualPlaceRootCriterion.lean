@@ -79,12 +79,12 @@ private theorem exists_denominator_outside_prime (P : HeightOneSpectrum B) {x : 
     (hx : P.valuation K x ≤ 1) :
     ∃ a : B, a ∉ P.asIdeal ∧ ∃ z : B, algebraMap B K a * x = algebraMap B K z := by
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := B) x
-  have hNonneg6 : b ≠ 0 := nonZeroDivisors.ne_zero hb
-  have hKAux : algebraMap B K b ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hb
+  have hbNe : b ≠ 0 := nonZeroDivisors.ne_zero hb
+  have hbMapNe : algebraMap B K b ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hb
   obtain ⟨m, hm⟩ : ∃ m : ℕ, P.intValuation b = exp (-(m : ℤ)) :=
-    ⟨_, P.intValuation_eq_exp_neg_multiplicity hNonneg6⟩
+    ⟨_, P.intValuation_eq_exp_neg_multiplicity hbNe⟩
   obtain ⟨Q, hQ, hQP⟩ := exists_span_eq_pow_mul_coprime P hm
-  obtain ⟨w, hValLtOne7, hwP⟩ := Set.not_subset.1 hQP
+  obtain ⟨w, hwQ, hwP⟩ := Set.not_subset.1 hQP
   have hvb : 0 < P.valuation K (algebraMap B K b) := by
     rw [P.valuation_of_algebraMap, hm]; exact exp_pos
   have ha : a ∈ P.asIdeal ^ m := by
@@ -92,7 +92,7 @@ private theorem exists_denominator_outside_prime (P : HeightOneSpectrum B) {x : 
       ← P.valuation_of_algebraMap (K := K)]
     rw [map_div₀] at hx
     exact (div_le_one₀ hvb).1 hx
-  obtain ⟨z, hz⟩ := Ideal.mem_span_singleton'.1 (hQ ▸ Ideal.mul_mem_mul ha hValLtOne7)
+  obtain ⟨z, hz⟩ := Ideal.mem_span_singleton'.1 (hQ ▸ Ideal.mul_mem_mul ha hwQ)
   refine ⟨w, hwP, z, ?_⟩
   have hz' := congrArg (algebraMap B K) hz
   simp only [map_mul] at hz'
@@ -114,33 +114,33 @@ private theorem exists_height_one_prime_of_valuation (hB : ∀ b : B, algebraMap
       smul_mem' := fun c b hb => by
         simp only [Set.mem_ofPred_eq, smul_eq_mul, map_mul] at hb ⊢
         exact (mul_le_of_le_one_left' (hle c)).trans_lt hb }
-  have hMemIdeal : ∀ b, b ∈ I ↔ O.valuation (algebraMap B K b) < 1 := fun _ => Iff.rfl
+  have hMemI : ∀ b, b ∈ I ↔ O.valuation (algebraMap B K b) < 1 := fun _ => Iff.rfl
   have hinv : ∀ b, b ∉ I → (algebraMap B K b)⁻¹ ∈ O := fun b hb => by
-    rw [hMemIdeal, not_lt] at hb
+    rw [hMemI, not_lt] at hb
     rw [← O.valuation_le_one_iff, map_inv₀, le_antisymm (hle b) hb, inv_one]
   have hI : I ≠ ⊥ := by
     intro hI
     obtain ⟨a, b, hb, hab⟩ := IsFractionRing.div_surjective (A := B) y⁻¹
-    have hB7 : b ∉ I := by
+    have hbNotMem : b ∉ I := by
       rw [hI]; exact fun h => nonZeroDivisors.ne_zero hb ((Submodule.mem_bot B).1 h)
-    have hY5 : y⁻¹ ∈ O := by
+    have hyInvMem : y⁻¹ ∈ O := by
       rw [← hab, div_eq_mul_inv]
-      exact mul_mem (hB a) (hinv b hB7)
+      exact mul_mem (hB a) (hinv b hbNotMem)
     have h1 : O.valuation y * O.valuation y⁻¹ = 1 := by
       rw [← map_mul, mul_inv_cancel₀ hy0, map_one]
-    exact ((mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 hY5)).trans_lt hy).ne h1
+    exact ((mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 hyInvMem)).trans_lt hy).ne h1
   have hprime : I.IsPrime := by
     refine ⟨fun h => ?_, fun {x y} hxy => ?_⟩
     · have h1 : (1 : B) ∈ I := h ▸ Submodule.mem_top
-      rw [hMemIdeal, map_one, map_one] at h1
+      rw [hMemI, map_one, map_one] at h1
       exact lt_irrefl _ h1
-    · rw [hMemIdeal, map_mul, map_mul] at hxy
+    · rw [hMemI, map_mul, map_mul] at hxy
       by_contra hNonzero
       push Not at hNonzero
-      rw [hMemIdeal, hMemIdeal, not_lt, not_lt] at hNonzero
+      rw [hMemI, hMemI, not_lt, not_lt] at hNonzero
       rw [le_antisymm (hle x) hNonzero.1, le_antisymm (hle y) hNonzero.2, mul_one] at hxy
       exact lt_irrefl _ hxy
-  refine ⟨⟨I, hprime, hI⟩, hMemIdeal, fun x hx => ?_⟩
+  refine ⟨⟨I, hprime, hI⟩, hMemI, fun x hx => ?_⟩
   obtain ⟨a, ha, z, hz⟩ := exists_denominator_outside_prime ⟨I, hprime, hI⟩ hx
   have ha0 : algebraMap B K a ≠ 0 := fun h0 => ha (by
     rw [(IsFractionRing.injective B K).eq_iff.1 (h0.trans (map_zero _).symm)]; exact I.zero_mem)
@@ -264,32 +264,32 @@ theorem eval_eq_zero_of_dual_place : ConductorVanishesAtBranch := by
     rw [map_zero] at hScaledY
     exact not_lt_zero hScaledY
   have htc : O.valuation (t - algebraMap k K c) < 1 := hScaledY.trans hy
-  have htMemO : t ∈ O := by simpa using add_mem ((O.valuation_le_one_iff _).1 htc.le) (hConstantsIntegral c)
+  have htMem : t ∈ O := by simpa using add_mem ((O.valuation_le_one_iff _).1 htc.le) (hConstantsIntegral c)
   have hint : O.valuation.Integers O := ⟨Subtype.val_injective, fun x => O.valuation_le_one x,
     fun r hr => ⟨⟨r, (O.valuation_le_one_iff r).1 hr⟩, rfl⟩⟩
-  have hBSubset : ∀ b : integralClosure (Algebra.adjoin k {t}) K,
+  have hIntegralMem : ∀ b : integralClosure (Algebra.adjoin k {t}) K,
       algebraMap (integralClosure (Algebra.adjoin k {t}) K) K b ∈ O := by
     intro b
-    obtain ⟨h, hMon, hh⟩ := (b.2 : IsIntegral (Algebra.adjoin k {t}) (b : K))
+    obtain ⟨h, hMonic, hh⟩ := (b.2 : IsIntegral (Algebra.adjoin k {t}) (b : K))
     let φ : Algebra.adjoin k {t} →+* O :=
       { toFun := fun a => ⟨a, by
           obtain ⟨q, hq⟩ := exists_poly_of_mem_adjoin a.2
           rw [← hq]
-          exact aeval_mem_valuationSubring O hConstantsIntegral htMemO q⟩
+          exact aeval_mem_valuationSubring O hConstantsIntegral htMem q⟩
         map_one' := rfl
         map_mul' := fun _ _ => rfl
         map_zero' := rfl
         map_add' := fun _ _ => rfl }
-    have hbO : IsIntegral O (b : K) := ⟨h.map φ, hMon.map φ, by rw [eval₂_map]; exact hh⟩
+    have hbO : IsIntegral O (b : K) := ⟨h.map φ, hMonic.map φ, by rw [eval₂_map]; exact hh⟩
     exact (O.valuation_le_one_iff _).1 (hint.mem_of_integral hbO)
-  obtain ⟨P, hPMem, hProdMem2⟩ := exists_height_one_prime_of_valuation O hBSubset hy0 hy
+  obtain ⟨P, hPCond, hPVal⟩ := exists_height_one_prime_of_valuation O hIntegralMem hy0 hy
   let τ : Algebra.adjoin k {t} := ⟨t - algebraMap k K c,
     Subalgebra.sub_mem _ (Algebra.self_mem_adjoin_singleton k t) (Subalgebra.algebraMap_mem _ c)⟩
   have hτ : algebraMap _ (integralClosure (Algebra.adjoin k {t}) K) τ ∈ P.asIdeal ^ 2 := by
     rw [← P.intValuation_le_pow_iff_mem, ← P.valuation_of_algebraMap (K := K)]
     change P.valuation K (t - algebraMap k K c) ≤ _
-    have h1 := le_exp_neg_one_of_lt_one (valuation_lt_one_of_dominated O P hProdMem2 hy)
-    have h2 := le_exp_neg_one_of_lt_one (valuation_lt_one_of_dominated O P hProdMem2
+    have h1 := le_exp_neg_one_of_lt_one (valuation_lt_one_of_dominated O P hPVal hy)
+    have h2 := le_exp_neg_one_of_lt_one (valuation_lt_one_of_dominated O P hPVal
       (x := (t - algebraMap k K c) / y) (by
         rw [map_div₀, div_lt_one₀ ((Valuation.pos_iff _).2 hy0)]
         exact hScaledY))
@@ -308,19 +308,19 @@ theorem eval_eq_zero_of_dual_place : ConductorVanishesAtBranch := by
   have hp0 : P.asIdeal.comap
       (algebraMap (Algebra.adjoin k {t}) (integralClosure (Algebra.adjoin k {t}) K)) ≠ ⊥ := by
     intro h
-    have hTauMem3 : τ ∈ P.asIdeal.comap (algebraMap _ _) :=
+    have hTauMem : τ ∈ P.asIdeal.comap (algebraMap _ _) :=
       Ideal.mem_comap.2 (Ideal.pow_le_self two_ne_zero hτ)
-    rw [h, Submodule.mem_bot] at hTauMem3
+    rw [h, Submodule.mem_bot] at hTauMem
     apply ht
-    rw [sub_eq_zero.1 (congrArg Subtype.val hTauMem3)]
+    rw [sub_eq_zero.1 (congrArg Subtype.val hTauMem)]
     exact isAlgebraic_algebraMap c
   have hdvd : P.asIdeal ^ 2 ∣ (P.asIdeal.comap
       (algebraMap (Algebra.adjoin k {t}) (integralClosure (Algebra.adjoin k {t}) K))).map
         (algebraMap _ _) := by
     rw [Ideal.dvd_iff_le, Ideal.map_le_iff_le_comap]
-    rintro ⟨a, ha⟩ haAux4
+    rintro ⟨a, ha⟩ hEq
     obtain ⟨q, rfl⟩ := exists_poly_of_mem_adjoin ha
-    have hq := eval_eq_zero_of_residue_near O hConstantsIntegral htc ((hPMem _).1 haAux4)
+    have hq := eval_eq_zero_of_residue_near O hConstantsIntegral htc ((hPCond _).1 hEq)
     have h := congrArg (aeval t) (mul_divByMonic_eq_iff_isRoot.2 hq)
     rw [map_mul, map_sub, aeval_X, aeval_C] at h
     have hfac : (⟨aeval t q, ha⟩ : Algebra.adjoin k {t}) =
@@ -332,10 +332,10 @@ theorem eval_eq_zero_of_dual_place : ConductorVanishesAtBranch := by
     simpa using Ideal.dvd_iff_le.1
       (pow_sub_one_dvd_differentIdeal (Algebra.adjoin k {t}) P.asIdeal 2 hp0 hdvd)
   let π : Algebra.adjoin k {t} := ⟨aeval t p, aeval_mem_adjoin_singleton k t⟩
-  have hpAux : algebraMap _ (integralClosure (Algebra.adjoin k {t}) K) π ∈
+  have hPiMem : algebraMap _ (integralClosure (Algebra.adjoin k {t}) K) π ∈
       differentIdeal (Algebra.adjoin k {t}) (integralClosure (Algebra.adjoin k {t}) K) :=
     mem_differentIdeal_of_dual_mul (F := k⟮t⟯) (L := K) _ fun s hs =>
       ⟨⟨_, hDual s ((trace_integral_iff_mem_dual (k := k) (t := t) s).2 hs)⟩, rfl⟩
-  exact eval_eq_zero_of_residue_near O hConstantsIntegral htc ((hPMem _).1 (hdiff hpAux))
+  exact eval_eq_zero_of_residue_near O hConstantsIntegral htc ((hPCond _).1 (hdiff hPiMem))
 
 end ArithmeticResults.HyperellipticHeights

@@ -23,8 +23,8 @@ private lemma prob_nonneg2 {Ω : Type} (μ : FiniteDistribution Ω) (hμ : μ.Is
   Finset.sum_nonneg fun ω _ => hμ.1 ω
 
 theorem threshold_condEntropy_le_crossing_loss (additionLawsExistIff : EntropyBasics) {Ω δ γ : Type} (μ : FiniteDistribution Ω) (Z V : Ω → ℤ) (c : Ω → δ) (W : Ω → γ)
-    (hμ : μ.IsProbability) (hDetAux4 : μ.IsDeterminedBy W (fun ω => (c ω, Z ω + V ω))) (ρ : ℝ) (t q : δ → ℝ)
-    (hPos12 : ∀ l, 0 < t l) (htLower : ∀ l, t l < 1) (hqPos2 : ∀ l, 0 < q l) (hqLower : ∀ l, q l < 1) :
+    (hμ : μ.IsProbability) (hIndep87 : μ.IsDeterminedBy W (fun ω => (c ω, Z ω + V ω))) (ρ : ℝ) (t q : δ → ℝ)
+    (htPos4 : ∀ l, 0 < t l) (htLtOne3 : ∀ l, t l < 1) (hqPos2 : ∀ l, 0 < q l) (hqLtOne2 : ∀ l, q l < 1) :
     μ.condEntropy (fun ω => ρ < (Z ω : ℝ)) W ≤ ∑ l ∈ μ.supp.image c,
       ((μ.hProb2 fun ω => c ω = l ∧ ρ < (Z ω : ℝ) ∧ ¬ ρ < ((Z ω + V ω : ℤ) : ℝ)) * -Real.log (t l) +
         (μ.hProb2 fun ω => c ω = l) * -Real.log (1 - t l) +
@@ -34,10 +34,10 @@ theorem threshold_condEntropy_le_crossing_loss (additionLawsExistIff : EntropyBa
   let Y : Ω → Prop × δ := fun ω => (ρ < ((Z ω + V ω : ℤ) : ℝ), c ω)
   let Q : Prop × δ → ℝ := fun y => if y.1 then q y.2 else t y.2
   have hQ : ∀ y, 0 < Q y ∧ Q y < 1 := by
-    intro y; by_cases h : y.1 <;> simp [Q, h, hPos12, htLower, hqPos2, hqLower]
+    intro y; by_cases h : y.1 <;> simp [Q, h, htPos4, htLtOne3, hqPos2, hqLtOne2]
   have hdet' : μ.IsDeterminedBy W Y := by
     intro ω hω ω' hOmegaMem h
-    have := hDetAux4 ω hω ω' hOmegaMem h
+    have := hIndep87 ω hω ω' hOmegaMem h
     simp only [Prod.mk.injEq] at this
     simp only [Y, this.1, this.2]
   have hCondEntLe : μ.condEntropy x W ≤ μ.condEntropy x Y := (additionLawsExistIff μ x Y W hμ).2.2.2.1 hdet'

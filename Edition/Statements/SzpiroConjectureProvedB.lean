@@ -28,9 +28,9 @@ theorem SzpiroRationalProof.is_globally_minimal_eq : @SzpiroConjecture.Corollari
 
 theorem SzpiroRationalProof.size_root_eq : @SzpiroConjecture.Corollaries.sizeRoot = @_root_.ArithmeticResults.importedSizeRoot := rfl
 
-theorem SzpiroRationalProof.integerConstant_eq : @SzpiroConjecture.Arithmetic.ExplicitConstantsForm.integerConstant = @_root_.ArithmeticCore.ExplicitConstantsForm2.importedIntegerConstant := by
+theorem SzpiroRationalProof.integerConstant_eq : @SzpiroConjecture.Arithmetic.ExplicitConstantsForm.integerConstant = @_root_.ArithmeticCore.ImportedConstants.importedIntegerConstant := by
   funext n
-  unfold SzpiroConjecture.Arithmetic.ExplicitConstantsForm.integerConstant _root_.ArithmeticCore.ExplicitConstantsForm2.importedIntegerConstant
+  unfold SzpiroConjecture.Arithmetic.ExplicitConstantsForm.integerConstant _root_.ArithmeticCore.ImportedConstants.importedIntegerConstant
   rw [SzpiroRationalProof.tower_eq]
 
 theorem SzpiroRationalProof.oggValues_eq : @SzpiroConjecture.Corollaries.ConductorCount.oggValues = @_root_.ArithmeticResults.ConductorCount2.importedOggValues := by

@@ -16,17 +16,17 @@ theorem scaled_remainder_of_homogeneous {E : Type*} [NormedAddCommGroup E] [Norm
   rw [Asymptotics.isLittleO_iff] at hlo
   obtain ⟨ρ, hρ, hball⟩ := Metric.eventually_nhds_iff.mp (hlo hδ)
   refine ⟨ρ / 2, by positivity, fun l hl z hz => ?_⟩
-  have hApproxDist : dist (x + l⁻¹ • z) x < ρ := by
+  have hDistLt : dist (x + l⁻¹ • z) x < ρ := by
     rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hl]
     calc l⁻¹ * ‖z‖ ≤ l⁻¹ * (ρ / 2 * l) := by gcongr
       _ = ρ / 2 := by field_simp
       _ < ρ := by linarith
-  have key := hball hApproxDist
+  have key := hball hDistLt
   simp only [add_sub_cancel_left, Real.norm_eq_abs, norm_smul, map_smul, smul_eq_mul, abs_inv,
     abs_of_pos hl] at key
-  have hScale4 : l • x + z = l • (x + l⁻¹ • z) := by
+  have hSmulEq : l • x + z = l • (x + l⁻¹ • z) := by
     rw [smul_add, smul_smul, mul_inv_cancel₀ hl.ne', one_smul]
-  rw [hScale4, hom l hl]
+  rw [hSmulEq, hom l hl]
   have hsplit : l ^ (n + 1) * v (x + l⁻¹ • z) - l ^ (n + 1) * v x - l ^ n * fderiv ℝ v x z =
       l ^ (n + 1) * (v (x + l⁻¹ • z) - v x - l⁻¹ * fderiv ℝ v x z) := by
     field_simp

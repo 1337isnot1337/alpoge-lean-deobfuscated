@@ -10,7 +10,7 @@ public import P.Consequences.F.FrickeAndKroneckerPropertyStatements
 
 @[expose] public section
 
-namespace ArithmeticResults.recursiveStep
+namespace ArithmeticResults.Modular2
 
 open UpperHalfPlane Complex Real
 open scoped MatrixGroups Manifold
@@ -58,7 +58,7 @@ private theorem exists_primitive_order_inv_root_pow {v : Fin 2 → ZMod p} (hWit
   have hg : p.gcd (v 0).val ≠ 0 := Nat.gcd_ne_zero_left hp0
   have hprim := (root_of_unity_is_primitive3 (p := p)).pow_div_gcd (v 0).val hg
   refine ⟨p / p.gcd (v 0).val, ?_, Nat.div_dvd_of_dvd (Nat.gcd_dvd_left _ _), hprim.inv⟩
-  have hNeZero : p / p.gcd (v 0).val ≠ 0 := by
+  have hDivGcdNe : p / p.gcd (v 0).val ≠ 0 := by
     intro h
     rcases Nat.div_eq_zero_iff.1 h with h | h
     · exact hg h
@@ -68,7 +68,7 @@ private theorem exists_primitive_order_inv_root_pow {v : Fin 2 → ZMod p} (hWit
     rw [h, IsPrimitiveRoot.one_right_iff] at hprim
     have hd := (root_of_unity_is_primitive3 (p := p)).pow_eq_one_iff_dvd (v 0).val |>.1 hprim
     exact hm (Nat.eq_zero_of_dvd_of_lt hd hlt)
-  exact Nat.one_lt_iff_ne_zero_and_ne_one.2 ⟨hNeZero, hne1⟩
+  exact Nat.one_lt_iff_ne_zero_and_ne_one.2 ⟨hDivGcdNe, hne1⟩
 
 private theorem order_mul_root_fraction_mem {R : Subring ℂ} {w : ℂ} {m : ℕ} (hw : IsPrimitiveRoot w m)
     (hm : 2 < m) (hR : w ∈ R) : (m : ℂ) * (w / (1 - w) ^ 2) ∈ R := by
@@ -146,8 +146,7 @@ theorem twelve_p_mul_coeff_mem (p : ℕ) [Fact (1 < p)] (v : Fin 2 → ZMod p) (
   have hk : (12 * p : ℂ) ∈ cyclotomicIntegers p := by
     exact_mod_cast natCast_mem (cyclotomicIntegers p) (12 * p)
   refine mul_mem_of_sub_mem_of_mul_mem hk
-    (wp_series_coeff_sub_constant_mem (v 1).val N (inv_root_pow_mem_cyclotomic_integers (v 0).val)
-        (inv_inv_root_pow_mem_cyclotomic_integers (v 0).val)) ?_
+    (wp_series_coeff_sub_constant_mem (v 1).val N (inv_root_pow_mem_cyclotomic_integers (v 0).val) (inv_inv_root_pow_mem_cyclotomic_integers (v 0).val)) ?_
   split_ifs with hN ha
   · obtain ⟨m, hm1, hmp, hprim⟩ := exists_primitive_order_inv_root_pow hWitness ha
     rw [mul_add]
@@ -162,7 +161,7 @@ theorem twelve_p_mul_coeff_mem (p : ℕ) [Fact (1 < p)] (v : Fin 2 → ZMod p) (
     exact Subring.zero_mem _
 
 private theorem mul_wp_diff_coeff_mem_of_root_bound {k : ℂ} (hk : k ∈ cyclotomicIntegers p)
-    (hUpperEstimate : ∀ (w : ℂ) (m : ℕ), IsPrimitiveRoot w m → 1 < m → m ∣ p → w ∈ cyclotomicIntegers p →
+    (hRootsOfUnity : ∀ (w : ℂ) (m : ℕ), IsPrimitiveRoot w m → 1 < m → m ∣ p → w ∈ cyclotomicIntegers p →
       k * (w / (1 - w) ^ 2) ∈ cyclotomicIntegers p)
     (a b : Fin 2 → ZMod p) (ha : a ≠ 0) (hb : b ≠ 0) (N : ℕ) :
     k * PowerSeries.coeff N (torsionVectorSeries p a - torsionVectorSeries p b) ∈ cyclotomicIntegers p := by
@@ -180,12 +179,11 @@ private theorem mul_wp_diff_coeff_mem_of_root_bound {k : ℂ} (hk : k ∈ cyclot
           (if N = 0 then 1 / 12 else 0)) := by ring
     rw [e]
     refine Subring.add_mem _ (Subring.mul_mem _ hk
-      (wp_series_coeff_sub_constant_mem (v 1).val N (inv_root_pow_mem_cyclotomic_integers (v 0).val)
-          (inv_inv_root_pow_mem_cyclotomic_integers (v 0).val))) ?_
+      (wp_series_coeff_sub_constant_mem (v 1).val N (inv_root_pow_mem_cyclotomic_integers (v 0).val) (inv_inv_root_pow_mem_cyclotomic_integers (v 0).val))) ?_
     split_ifs with hN h1
     · rw [add_sub_cancel_left]
       obtain ⟨m, hm1, hmp, hprim⟩ := exists_primitive_order_inv_root_pow hWitness h1
-      exact hUpperEstimate _ m hprim hm1 hmp (inv_root_pow_mem_cyclotomic_integers _)
+      exact hRootsOfUnity _ m hprim hm1 hmp (inv_root_pow_mem_cyclotomic_integers _)
     · rw [add_zero, sub_self, mul_zero]
       exact Subring.zero_mem _
     · rw [sub_self, mul_zero]
@@ -205,4 +203,4 @@ theorem level_sq_mul_wp_diff_coeff_mem (p : ℕ) [Fact (1 < p)] (a b : Fin 2 →
   mul_wp_diff_coeff_mem_of_root_bound (Subring.pow_mem _ (natCast_mem (cyclotomicIntegers p) p) 2)
     (fun _ _ hw hm1 hmp hR => level_sq_mul_root_div_sub_sq_mem hw hm1 hmp hR) a b ha hb N
 
-end ArithmeticResults.recursiveStep
+end ArithmeticResults.Modular2

@@ -108,31 +108,31 @@ end Helpers
 
 theorem valuation_leading_factor_le {p : ℕ} [Fact p.Prime] (hp : 10 ^ 40 ≤ p) (K : Subfield ℂ)
     (v' : Valuation K ℝ≥0) (hcyc : ∀ x ∈ cyclotomicIntegers p, x ∈ K)
-    (hSixP : v' ((6 * p : ℕ) : K) = 1) {t : ZMod p} {N A r : ℕ} {b : Fin r → ℍ → ℂ}
+    (hUnitSixP : v' ((6 * p : ℕ) : K) = 1) {t : ZMod p} {N A r : ℕ} {b : Fin r → ℍ → ℂ}
     {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}
     {m : Matrix (Fin 2) (Fin 2) (ZMod p) → Fin r → Fin r → cyclotomicIntegers p}
     {R : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℍ → ℂ} (hR : ModularExpansionData t N A r b β n m R)
     (ψ S : Matrix (Fin 2) (Fin 2) (ZMod p)) (hψ : ψ.det = t) (hS : S.det = 1)
-    (hStepError : (S.adjugate * ψ).trace = 0)
-    (τ₀ τ₁ : ℍ) (hjZero : modularJ τ₀ ∈ K) (hj₁ : modularJ τ₁ ∈ K) (h0 : modularJ τ₁ ≠ 0)
-    (h1728 : modularJ τ₁ ≠ 1728) (hu : v' ⟨_, hjZero⟩ = 1) (hu' : v' (⟨_, hjZero⟩ - 1728) = 1)
-    (hGen2 : ∀ k a, frickeFunction k p a τ₀ ∈ K) (hMemTarget2 : ∀ k a, frickeFunction k p a τ₁ ∈ K)
-    (hMatch : ∀ a, a ≠ 0 → v' (⟨_, hMemTarget2 0 (S.mulVec a)⟩ - ⟨_, hGen2 0 a⟩) < 1)
-    (ε : ℝ≥0) (hε : 0 < ε) (hLeOne : ε ≤ 1) (hApprox2 : v' (⟨_, hj₁⟩ - ⟨_, hjZero⟩) ≤ ε)
+    (hTraceZero10 : (S.adjugate * ψ).trace = 0)
+    (τ₀ τ₁ : ℍ) (hJIntegral : modularJ τ₀ ∈ K) (hj₁ : modularJ τ₁ ∈ K) (h0 : modularJ τ₁ ≠ 0)
+    (h1728 : modularJ τ₁ ≠ 1728) (hu : v' ⟨_, hJIntegral⟩ = 1) (hu' : v' (⟨_, hJIntegral⟩ - 1728) = 1)
+    (hFrickeMem2 : ∀ k a, frickeFunction k p a τ₀ ∈ K) (hFrickeMemAt : ∀ k a, frickeFunction k p a τ₁ ∈ K)
+    (hClose9 : ∀ a, a ≠ 0 → v' (⟨_, hFrickeMemAt 0 (S.mulVec a)⟩ - ⟨_, hFrickeMem2 0 a⟩) < 1)
+    (ε : ℝ≥0) (hε : 0 < ε) (hEpsLe17 : ε ≤ 1) (hDistLe40 : v' (⟨_, hj₁⟩ - ⟨_, hJIntegral⟩) ≤ ε)
     (e : ℕ) (hle : ∀ ψ' : Matrix (Fin 2) (Fin 2) (ZMod p), ψ'.det = t →
       AnalyticAt ℂ (fun z => R ψ' τ₀ (ofComplex z)) τ₁ ∧
         (e : ℕ∞) ≤ analyticOrderAt (fun z => R ψ' τ₀ (ofComplex z)) τ₁)
     (H : ℂ → ℂ) (hH : ContinuousAt H τ₁)
-    (hBalance : ∀ᶠ z in nhds (τ₁ : ℂ), R ψ τ₀ (ofComplex z) = (modularJ (ofComplex z) - modularJ τ₁) ^ e * H z)
+    (hLocalForm2 : ∀ᶠ z in nhds (τ₁ : ℂ), R ψ τ₀ (ofComplex z) = (modularJ (ofComplex z) - modularJ τ₁) ^ e * H z)
     (hHK : H τ₁ ∈ K) :
     v' ⟨H τ₁, hHK⟩ ≤ ε ^ ((N * ⌊(p : ℝ) ^ (1 / 4 : ℝ)⌋₊ : ℝ) - e)  := by
   classical
   have hp' : 1000 ≤ p := le_trans (by norm_num) hp
-  have hW8 : frickeInvariance := modular_polynomial_facts.2.1
-  obtain ⟨γ, hγ, s, hcard, hs⟩ := exists_sl_lift_and_compatible_family hp' ψ S hS hStepError
+  have hAux : frickeInvariance := modular_polynomial_facts.2.1
+  obtain ⟨γ, hγ, s, hcard, hs⟩ := exists_sl_lift_and_compatible_family hp' ψ S hS hTraceZero10
   obtain ⟨T₁, hl₁, he₁, hv₁, hu₁⟩ :=
-    exists_level_function_of_fricke_data hp' K v' hcyc hSixP τ₀ hjZero hu hu' hGen2 (N * s.card)
-  have hMulLe : ∀ δ : SL(2, ℤ), MDiff fun z => T₁ (δ • z) := fun δ => by
+    exists_level_function_of_fricke_data hp' K v' hcyc hUnitSixP τ₀ hJIntegral hu hu' hFrickeMem2 (N * s.card)
+  have hMDiff : ∀ δ : SL(2, ℤ), MDiff fun z => T₁ (δ • z) := fun δ => by
     obtain ⟨B, φ, h, -⟩ := he₁ δ
     exact h.1
   set T₂ : ℍ → ℂ := fun z => T₁ (γ⁻¹ • z) with hT₂
@@ -154,95 +154,95 @@ theorem valuation_leading_factor_le {p : ℕ} [Fact p.Prime] (hp : 10 ^ 40 ≤ p
       δ' • (γ • τ₀) ≠ δ • (γ • τ₀)) → ∃ C r₀ : ℝ, 0 < r₀ ∧ ∀ (z : ℍ) (ε : ℝ), ε < r₀ →
         dist z (δ • (γ • τ₀)) ≤ ε → ‖T₂ z‖ ≤ C * ε ^ (N * s.card) := by
     intro δ hδ
-    obtain ⟨C, r₀, hr₀, hb⟩ := hv₁ (γ⁻¹ * δ * γ) fun δ'' hConj4 heq => hδ (γ * δ'' * γ⁻¹)
-      (by rw [sl_two_reduction_mul, sl_two_reduction_mul, hConj4, mul_one, (map_inv_mul_zmod_SL2 γ).2])
+    obtain ⟨C, r₀, hr₀, hb⟩ := hv₁ (γ⁻¹ * δ * γ) fun δ'' hDeltaMem heq => hδ (γ * δ'' * γ⁻¹)
+      (by rw [sl_two_reduction_mul, sl_two_reduction_mul, hDeltaMem, mul_one, (map_inv_mul_zmod_SL2 γ).2])
       (by rw [mul_smul, mul_smul, inv_smul_smul, heq]; simp [mul_smul])
     refine ⟨C, r₀, hr₀, fun z ε hε hz => hb _ ε hε ?_⟩
     rw [show (γ⁻¹ * δ * γ) • τ₀ = γ⁻¹ • δ • γ • τ₀ by simp [mul_smul], dist_smul_SL2]
     exact hz
-  obtain ⟨hFirstFactorMem, hTOneAux⟩ := hu₁ τ₀ fun a _ => ⟨hGen2 0 a, hGen2 0 a, by simp⟩
-  have hDistEq : ∀ a, frickeFunction 0 p a (γ⁻¹ • τ₁) = frickeFunction 0 p (S.mulVec a) τ₁ := fun a => by
-    rw [← hW8 0 p γ a (γ⁻¹ • τ₁), smul_inv_smul, hγ]
-  obtain ⟨hSecondFactorMem, hTTwoAux⟩ := hu₁ (γ⁻¹ • τ₁) fun a ha => by
-    refine ⟨(hDistEq a).symm ▸ hMemTarget2 0 (S.mulVec a), hGen2 0 a, ?_⟩
-    have e : (⟨frickeFunction 0 p a (γ⁻¹ • τ₁), (hDistEq a).symm ▸ hMemTarget2 0 (S.mulVec a)⟩ : K) =
-        ⟨_, hMemTarget2 0 (S.mulVec a)⟩ := Subtype.ext (hDistEq a)
+  obtain ⟨hFirstFactorMem, hU1Bound⟩ := hu₁ τ₀ fun a _ => ⟨hFrickeMem2 0 a, hFrickeMem2 0 a, by simp⟩
+  have hFricke : ∀ a, frickeFunction 0 p a (γ⁻¹ • τ₁) = frickeFunction 0 p (S.mulVec a) τ₁ := fun a => by
+    rw [← hAux 0 p γ a (γ⁻¹ • τ₁), smul_inv_smul, hγ]
+  obtain ⟨hSecondFactorMem, hU2Bound⟩ := hu₁ (γ⁻¹ • τ₁) fun a ha => by
+    refine ⟨(hFricke a).symm ▸ hFrickeMemAt 0 (S.mulVec a), hFrickeMem2 0 a, ?_⟩
+    have e : (⟨frickeFunction 0 p a (γ⁻¹ • τ₁), (hFricke a).symm ▸ hFrickeMemAt 0 (S.mulVec a)⟩ : K) =
+        ⟨_, hFrickeMemAt 0 (S.mulVec a)⟩ := Subtype.ext (hFricke a)
     rw [e]
-    exact hMatch a ha
+    exact hClose9 a ha
   have hs' : ∀ X ∈ s, IsSmallModularWitness ψ X ∧ IsMobiusTransform X τ₀ (γ • τ₀) ∧ -X ∉ s := fun X hX =>
     ⟨(hs X hX).1, (hs X hX).2.2 τ₀, (hs X hX).2.1⟩
-  obtain ⟨Q, ιF, _, F, hQ2, hQi, hOpenAux3, hFSpec14, ⟨k₀, hk₀⟩, hEq5⟩ :=
+  obtain ⟨Q, ιF, _, F, hQ, hQi, hOpenAux, hFSpec, ⟨k₀, hk₀⟩, hEq⟩ :=
     exists_weighted_approx_orbit_poly hR ψ hψ K hcyc v' s hs' hl₁ hl₂ he₁ he₂ hv₁ hv₂
   have hjTauZeroNeZero : modularJ τ₀ ≠ 0 := fun h => by
-    have e : (⟨_, hjZero⟩ : K) = 0 := Subtype.ext h
+    have e : (⟨_, hJIntegral⟩ : K) = 0 := Subtype.ext h
     rw [e, map_zero] at hu
     exact zero_ne_one hu
   have hjTauZeroNe1728 : modularJ τ₀ ≠ 1728 := fun h => by
-    have e : (⟨_, hjZero⟩ : K) - 1728 = 0 := by
+    have e : (⟨_, hJIntegral⟩ : K) - 1728 = 0 := by
       rw [sub_eq_zero]
       exact Subtype.ext (h.trans (by norm_cast))
     rw [e, map_zero] at hu'
     exact zero_ne_one hu'
   have hint : ∀ i m, v' ((MvPolynomial.aeval (fun k =>
-      MvPolynomial.X k + MvPolynomial.C (⟨_, hjZero⟩ : K)) (Q.coeff i)).coeff m) ≤ 1 := fun i m =>
+      MvPolynomial.X k + MvPolynomial.C (⟨_, hJIntegral⟩ : K)) (Q.coeff i)).coeff m) ≤ 1 := fun i m =>
     valuation_coeff_shift_le_one v' _ hu.le (Q.coeff i) (hQi i) m
-  have hLow4 : ∀ i m, (MvPolynomial.aeval (fun k =>
-      MvPolynomial.X k + MvPolynomial.C (⟨_, hjZero⟩ : K)) (Q.coeff i)).coeff m ≠ 0 →
+  have hCoeffNe : ∀ i m, (MvPolynomial.aeval (fun k =>
+      MvPolynomial.X k + MvPolynomial.C (⟨_, hJIntegral⟩ : K)) (Q.coeff i)).coeff m ≠ 0 →
       (Q.natDegree - i) * (N * s.card) ≤ 1 * m 0 + 1 * m 1 := by
     intro i m hm
     rw [one_mul, one_mul]
-    exact le_total_degree_of_modular_j_bound (Q.coeff i) τ₀ (γ • τ₀) (fun _ => ⟨_, hjZero⟩) rfl
-      (modular_j_smul_eq γ τ₀).symm ⟨hjTauZeroNeZero, hjTauZeroNe1728⟩ ⟨by rwa [modular_j_smul_eq], by rwa [modular_j_smul_eq]⟩ _ (hOpenAux3 i) m hm
+    exact le_total_degree_of_modular_j_bound (Q.coeff i) τ₀ (γ • τ₀) (fun _ => ⟨_, hJIntegral⟩) rfl
+      (modular_j_smul_eq γ τ₀).symm ⟨hjTauZeroNeZero, hjTauZeroNe1728⟩ ⟨by rwa [modular_j_smul_eq], by rwa [modular_j_smul_eq]⟩ _ (hOpenAux i) m hm
   have hF : ∀ k, AnalyticAt ℂ (fun z => F k τ₀ (ofComplex z)) τ₁ ∧
       (e : ℕ∞) ≤ analyticOrderAt (fun z => F k τ₀ (ofComplex z)) τ₁ := by
     intro k
-    obtain ⟨g, h, hgh⟩ := hEq5 k
+    obtain ⟨g, h, hgh⟩ := hEq k
     obtain ⟨ψ', hψ'⟩ : ∃ ψ' : Matrix (Fin 2) (Fin 2) (ZMod p),
         ψ' = h⁻¹.1.map ((↑) : ℤ → ZMod p) * (ψ * g.1.map ((↑) : ℤ → ZMod p)) := ⟨_, rfl⟩
-    have hDetAux4 : ψ'.det = t := by
+    have hDet : ψ'.det = t := by
       rw [hψ', Matrix.det_mul, Matrix.det_mul, det_sl_two_mod_eq_one, det_sl_two_mod_eq_one, hψ, one_mul,
         mul_one]
     have hR' : ∀ w : ℍ, R ψ (g • τ₀) (h • w) = R ψ' τ₀ w := fun w => by
-      rw [(hR.center_equivariant ψ g 1 τ₀ (h • w) hψ).2, ← (hR.center_equivariant ψ' 1 h τ₀ w hDetAux4).1, hψ',
+      rw [(hR.transport7 ψ g 1 τ₀ (h • w) hψ).2, ← (hR.transport7 ψ' 1 h τ₀ w hDet).1, hψ',
         ← mul_assoc, (map_inv_mul_zmod_SL2 h).2, one_mul]
-    have hFun : (fun z => F k τ₀ (ofComplex z)) = (fun z => R ψ' τ₀ (ofComplex z)) *
+    have hFEq : (fun z => F k τ₀ (ofComplex z)) = (fun z => R ψ' τ₀ (ofComplex z)) *
         fun z => T₁ (g • τ₀) * T₁ ((γ⁻¹ * h) • ofComplex z) := by
       funext z
       simp only [Pi.mul_apply, hgh, hR', hT₂, mul_smul]
       ring
-    obtain ⟨ha, hValEq⟩ := hle ψ' hDetAux4
+    obtain ⟨ha, hBound2⟩ := hle ψ' hDet
     have hb : AnalyticAt ℂ (fun z => T₁ (g • τ₀) * T₁ ((γ⁻¹ * h) • ofComplex z)) τ₁ :=
       analyticAt_const.mul
-        (analytic_at_of_complex_of_mdiff2 (f := fun w => T₁ ((γ⁻¹ * h) • w)) (hMulLe _) τ₁)
-    rw [hFun]
+        (analytic_at_of_complex_of_mdiff2 (f := fun w => T₁ ((γ⁻¹ * h) • w)) (hMDiff _) τ₁)
+    rw [hFEq]
     refine ⟨ha.mul hb, ?_⟩
     rw [analyticOrderAt_mul ha hb]
-    exact hValEq.trans le_self_add
+    exact hBound2.trans le_self_add
   have hTTwoContinuous : ContinuousAt (fun z : ℂ => T₂ (ofComplex z)) τ₁ :=
-    (analytic_at_of_complex_of_mdiff2 (hMulLe γ⁻¹) τ₁).continuousAt
+    (analytic_at_of_complex_of_mdiff2 (hMDiff γ⁻¹) τ₁).continuousAt
   have hTTwoAtTau : T₂ (ofComplex (τ₁ : ℂ)) = T₁ (γ⁻¹ • τ₁) := by simp [hT₂, ofComplex_apply]
-  set H' : ℂ → ℂ := fun z => H z * T₁ τ₀ * T₂ (ofComplex z) with hHReal
-  have hHPrimeContinuous : ContinuousAt H' τ₁ := (hH.mul continuousAt_const).mul hTTwoContinuous
+  set H' : ℂ → ℂ := fun z => H z * T₁ τ₀ * T₂ (ofComplex z) with hEven6
+  have hCont : ContinuousAt H' τ₁ := (hH.mul continuousAt_const).mul hTTwoContinuous
   have hLocalFactorization3 : ∀ᶠ z in nhds (τ₁ : ℂ),
       F k₀ τ₀ (ofComplex z) = (modularJ (ofComplex z) - modularJ τ₁) ^ e * H' z :=
-    hBalance.mono fun z hz => by
-      simp only [hHReal]
+    hLocalForm2.mono fun z hz => by
+      simp only [hEven6]
       rw [hk₀, hz]
       ring
-  have hHPrimeMem2 : H' τ₁ ∈ K := by
-    simp only [hHReal, hTTwoAtTau]
+  have hMemK : H' τ₁ ∈ K := by
+    simp only [hEven6, hTTwoAtTau]
     exact mul_mem (mul_mem hHK hFirstFactorMem) hSecondFactorMem
-  obtain ⟨hDivEq2, hRoot5⟩ := normalized_factor_is_root Q hQ2 F hFSpec14 τ₀ τ₁ ⟨_, hjZero⟩ ⟨_, hj₁⟩
+  obtain ⟨hRoot, hRootSpec⟩ := normalized_factor_is_root Q hQ F hFSpec τ₀ τ₁ ⟨_, hJIntegral⟩ ⟨_, hj₁⟩
     rfl rfl h0 h1728 e hF
-  have hAux5 := normalized_root_le_of_weighted_order v' Q hQ2 ⟨_, hjZero⟩ ⟨_, hjZero⟩ ⟨_, hj₁⟩ 1
-    e (N * s.card) one_pos ε hε hLeOne (by rw [sub_self, map_zero]; exact zero_le) hApprox2 hint hLow4
-    hDivEq2 _ (hRoot5 k₀ H' hHPrimeContinuous hLocalFactorization3 hHPrimeMem2)
-  have hyv : (⟨H' τ₁, hHPrimeMem2⟩ : K) = ⟨H τ₁, hHK⟩ * ⟨_, hFirstFactorMem⟩ * ⟨_, hSecondFactorMem⟩ :=
+  have hEval := normalized_root_le_of_weighted_order v' Q hQ ⟨_, hJIntegral⟩ ⟨_, hJIntegral⟩ ⟨_, hj₁⟩ 1
+    e (N * s.card) one_pos ε hε hEpsLe17 (by rw [sub_self, map_zero]; exact zero_le) hDistLe40 hint hCoeffNe
+    hRoot _ (hRootSpec k₀ H' hCont hLocalFactorization3 hMemK)
+  have hyv : (⟨H' τ₁, hMemK⟩ : K) = ⟨H τ₁, hHK⟩ * ⟨_, hFirstFactorMem⟩ * ⟨_, hSecondFactorMem⟩ :=
     Subtype.ext (by
       change H' τ₁ = H τ₁ * T₁ τ₀ * T₁ (γ⁻¹ • τ₁)
-      simp only [hHReal, hTTwoAtTau])
-  rw [hyv, map_mul, map_mul, hTOneAux, hTTwoAux, mul_one, mul_one] at hAux5
-  refine hAux5.trans (le_of_eq ?_)
+      simp only [hEven6, hTTwoAtTau])
+  rw [hyv, map_mul, map_mul, hU1Bound, hU2Bound, mul_one, mul_one] at hEval
+  refine hEval.trans (le_of_eq ?_)
   rw [hcard]
   push_cast
   ring_nf

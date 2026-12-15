@@ -16,16 +16,16 @@ open ArithmeticCore.MilnorWood2 ArithmeticCore.MilnorWood2.Genus2
 private theorem order_and_leading_coeff_of_scaled_auto {R : Type} [CommRing R] {μ : Rˣ} {Φ : R⸨X⸩ ≃ₐ[R] R⸨X⸩} (hΦ : IsLeadingScaledAuto μ Φ)
     {y : R⸨X⸩} (hy : y ≠ 0) :
     (Φ y).order = y.order ∧ (Φ y).leadingCoeff = (μ ^ y.order : Rˣ) * y.leadingCoeff := by
-  obtain ⟨hLow4, hlead⟩ := hΦ y.order y (fun m hm => HahnSeries.coeff_eq_zero_of_lt_order hm)
-  have hNonzero : (Φ y).coeff y.order ≠ 0 := by
+  obtain ⟨hLow, hlead⟩ := hΦ y.order y (fun m hm => HahnSeries.coeff_eq_zero_of_lt_order hm)
+  have hLeadNe : (Φ y).coeff y.order ≠ 0 := by
     rw [hlead]
     intro h
     exact hy (HahnSeries.coeff_order_eq_zero.1 ((Units.mul_right_eq_zero _).1 h))
-  have hImageY : Φ y ≠ 0 := fun h => hNonzero (by rw [h, HahnSeries.coeff_zero])
+  have hPhiNe : Φ y ≠ 0 := fun h => hLeadNe (by rw [h, HahnSeries.coeff_zero])
   have hOrderEq13 : (Φ y).order = y.order := by
-    refine le_antisymm (HahnSeries.order_le_of_coeff_ne_zero hNonzero) ?_
+    refine le_antisymm (HahnSeries.order_le_of_coeff_ne_zero hLeadNe) ?_
     by_contra h
-    exact hImageY (HahnSeries.coeff_order_eq_zero.1 (hLow4 _ (lt_of_not_ge h)))
+    exact hPhiNe (HahnSeries.coeff_order_eq_zero.1 (hLow _ (lt_of_not_ge h)))
   refine ⟨hOrderEq13, ?_⟩
   rw [HahnSeries.leadingCoeff_eq, HahnSeries.leadingCoeff_eq, hOrderEq13, hlead]
 
@@ -65,26 +65,26 @@ private theorem unit_discriminant_of_smooth {R : Type} [CommRing R] {g : ℕ} (c
   exact ⟨fun _ => (cot g).2 R C hC hs L ρ, fun _ => ⟨(), by simp⟩⟩
 
 theorem pointed_curve_filtration_models : PointedModelsFromNormalForm := by
-  intro polynomial_action normalForm hNormalFormData model hModelInput5 F _ _ g A hg hA
-  obtain ⟨hOff2, hOrderEq13, hData3⟩ := hA
-  have hUpper : IsUnit (small g : F) := by
+  intro polyAction normalForm hNormalFormData model hModelInput5 F _ _ g A hg hA
+  obtain ⟨hAMem, hOrderEq13, hData⟩ := hA
+  have hUnit : IsUnit (small g : F) := by
     refine IsUnit.mk0 _ ?_
     exact_mod_cast Nat.factorial_ne_zero _
-  obtain ⟨C₀, hC₀, hAdmissible26, hCellSpec⟩ := (polynomial_action.hMinimalVectors F g A).1 hOrderEq13 hData3
-  obtain ⟨-, ⟨-, C, ⟨⟨-, hStd, -, Φ, hΦ, -⟩, hnLarge, -⟩, hCe⟩, -⟩ := normalForm F g C₀ hg hUpper hC₀ hAdmissible26
+  obtain ⟨C₀, hC₀, hMinVec, hCellSpec⟩ := (polyAction.hMinimalVectors F g A).1 hOrderEq13 hData
+  obtain ⟨-, ⟨-, C, ⟨⟨-, hStd, -, Φ, hΦ, -⟩, hNormalForm, -⟩, hCe⟩, -⟩ := normalForm F g C₀ hg hUnit hC₀ hMinVec
   have hCA : A.map (Φ : F⸨X⸩ →ₐ[F] F⸨X⸩) = C.ring := by rw [← hCellSpec]; exact hΦ.2
-  refine ⟨C, Φ, hStd, hCe, hnLarge, ?_, hΦ.1, hCA, ?_⟩
+  refine ⟨C, Φ, hStd, hCe, hNormalForm, ?_, hΦ.1, hCA, ?_⟩
   · refine unit_discriminant_of_smooth hModelInput5 hStd ?_
     rw [← hCA]
     exact Algebra.Smooth.of_equiv (Φ.subalgebraMap A)
   · intro w hw
-    obtain ⟨ι, μ, O, B, ⟨hμ, orderSpec, hMon⟩, hO, hB, hSpan, hBasisData2⟩ := hw
-    have hValSubring : O = ((NumberField.FinitePlace.maximalIdeal w).valuation F).integer := by
+    obtain ⟨ι, μ, O, B, ⟨hμ, orderSpec, hMon⟩, hO, hB, hSpan, hBasisData⟩ := hw
+    have hOEq : O = ((NumberField.FinitePlace.maximalIdeal w).valuation F).integer := by
       ext a
       exact (hO a).trans (finite_place_le_one_iff_valuation_le_one4 w a)
-    have : IsDiscreteValuationRing O := hValSubring ▸ inferInstance
-    have : IsFractionRing O F := hValSubring ▸ inferInstance
-    have hIotaInj : Function.Injective ι := by
+    have : IsDiscreteValuationRing O := hOEq ▸ inferInstance
+    have : IsFractionRing O F := hOEq ▸ inferInstance
+    have hInj : Function.Injective ι := by
       rw [injective_iff_map_eq_zero]
       intro f hf
       have h := (orderSpec f).2
@@ -97,7 +97,7 @@ theorem pointed_curve_filtration_models : PointedModelsFromNormalForm := by
       rw [(orderSpec a).1]
       exact hOrderEq13 a.1 a.2
     have hGapCard : {k : ℕ | ∀ f ∈ ι.range, f.order ≠ -k}.encard = g := by
-      rw [← hData3]
+      rw [← hData]
       congr 1
       ext k
       simp only [Set.mem_ofPred_eq]
@@ -109,12 +109,12 @@ theorem pointed_curve_filtration_models : PointedModelsFromNormalForm := by
         obtain ⟨a, rfl⟩ := (AlgHom.mem_range ι).1 hf
         rw [(orderSpec a).1]
         exact h a.1 a.2
-    obtain ⟨C', hMoveAux, -, hCellRange⟩ := (polynomial_action.hMinimalVectors F g ι.range).1 hOrderNonpos hGapCard
+    obtain ⟨C', hMove, -, hRange⟩ := (polyAction.hMinimalVectors F g ι.range).1 hOrderNonpos hGapCard
     have hm1 : ∀ x y : ℝ, x ≤ 1 → 0 ≤ y → y ≤ 1 → x * y ≤ 1 := fun x y hx hy0 hy => by nlinarith
-    have hIotaSmul : ∀ (c : F) (y : A), ι (c • y) = c • ι y := fun c y => by
+    have hSmul : ∀ (c : F) (y : A), ι (c • y) = c • ι y := fun c y => by
       rw [Algebra.smul_def, map_mul, AlgHom.commutes, smul_eq_algebraMap_mul]
-    have hCoeffLe6 : ∀ (x : A) (n : ℤ), x ∈ B → w ((ι x).coeff n) ≤ 1 := fun x n hx => (hB x).1 hx n
-    have hMapAux14 : ∀ j ∈ Set.Icc (2 * g) (4 * g), ∃ y ∈ C'.ring, IsMonicPole j y ∧
+    have hCoeffLe : ∀ (x : A) (n : ℤ), x ∈ B → w ((ι x).coeff n) ≤ 1 := fun x n hx => (hB x).1 hx n
+    have hExistsY : ∀ j ∈ Set.Icc (2 * g) (4 * g), ∃ y ∈ C'.ring, IsMonicPole j y ∧
         SupportedIn (algebraMap O F).range y := by
       intro j hj
       obtain ⟨f, hf, hfo, hfl, hfw⟩ := hMon j hj
@@ -127,14 +127,14 @@ theorem pointed_curve_filtration_models : PointedModelsFromNormalForm := by
         | zero => exact Subalgebra.zero_mem _
         | add y z _ _ hy hz => exact Subalgebra.add_mem _ hy hz
         | smul c y _ hy => exact smul_mem_laurent_subalgebra _ c hy
-      refine ⟨f, hCellRange ▸ hfR, ⟨?_, fun n hn => HahnSeries.coeff_eq_zero_of_lt_order (hfo ▸ hn)⟩,
+      refine ⟨f, hRange ▸ hfR, ⟨?_, fun n hn => HahnSeries.coeff_eq_zero_of_lt_order (hfo ▸ hn)⟩,
         fun n => ⟨⟨f.coeff n, (hO _).2 (hfw n)⟩, rfl⟩⟩
       rw [← hfo, ← HahnSeries.leadingCoeff_eq, hfl]
     have hint : ∀ x : A, ∃ a : F, a ≠ 0 ∧ w a ≤ 1 ∧ ∀ n, w ((a • ι x).coeff n) ≤ 1 := by
       intro x
       have hx : x ∈ Submodule.span F (B : Set A) := hSpan ▸ Submodule.mem_top
       induction hx using Submodule.span_induction with
-      | mem y hy => exact ⟨1, one_ne_zero, by simp, fun n => by simpa using hCoeffLe6 y n hy⟩
+      | mem y hy => exact ⟨1, one_ne_zero, by simp, fun n => by simpa using hCoeffLe y n hy⟩
       | zero => exact ⟨1, one_ne_zero, by simp, fun n => by simp⟩
       | add y z _ _ hy hz =>
         obtain ⟨a, ha0, hValLe25, ha⟩ := hy
@@ -154,7 +154,7 @@ theorem pointed_curve_filtration_models : PointedModelsFromNormalForm := by
         by_cases hc : w c ≤ 1
         · refine ⟨a, ha0, hValLe25, fun n => ?_⟩
           have he : (a • ι (c • y)).coeff n = c * (a • ι y).coeff n := by
-            simp only [hIotaSmul, HahnSeries.coeff_smul, smul_eq_mul]
+            simp only [hSmul, HahnSeries.coeff_smul, smul_eq_mul]
             ring
           rw [he, map_mul]
           exact hm1 _ _ hc (by positivity) (ha n)
@@ -165,21 +165,21 @@ theorem pointed_curve_filtration_models : PointedModelsFromNormalForm := by
           · rw [map_mul, map_inv₀]
             exact hm1 _ _ hValLe25 (by positivity) (inv_le_one_of_one_le₀ (le_of_not_ge hc))
           · have he : ((a * c⁻¹) • ι (c • y)).coeff n = (a • ι y).coeff n := by
-              simp only [hIotaSmul, HahnSeries.coeff_smul, smul_eq_mul]
+              simp only [hSmul, HahnSeries.coeff_smul, smul_eq_mul]
               field_simp
             rw [he]
             exact ha n
-    have hScale9 : ∀ h < 2 * g, ∃ a ≠ (0 : F),
+    have hScale : ∀ h < 2 * g, ∃ a ≠ (0 : F),
         SupportedIn (algebraMap O F).range (a • C'.f h) := by
       intro h _
-      have hmem : C'.f h ∈ ι.range := hCellRange ▸ Algebra.subset_adjoin ⟨h, rfl⟩
+      have hmem : C'.f h ∈ ι.range := hRange ▸ Algebra.subset_adjoin ⟨h, rfl⟩
       obtain ⟨x, hx⟩ := (AlgHom.mem_range ι).1 hmem
       obtain ⟨a, ha0, -, ha⟩ := hint x
       exact ⟨a, ha0, fun n => ⟨⟨_, (hO _).2 (hx ▸ ha n)⟩, rfl⟩⟩
-    obtain ⟨D, hDSpec, hDAux8, -⟩ := model O F g C' hg hMoveAux
-      hMapAux14 hScale9
-    have hReduceSpec := (polynomial_action.hReduce O g D hDSpec).2.2.2.2.2.1 F (algebraMap O F)
-    have hExp := (polynomial_action.hReduce F g (D.map (algebraMap O F)) hReduceSpec.1).1
+    obtain ⟨D, hDSpec, hDProp, -⟩ := model O F g C' hg hMove
+      hExistsY hScale
+    have hReduceO := (polyAction.hReduce O g D hDSpec).2.2.2.2.2.1 F (algebraMap O F)
+    have hReduceF := (polyAction.hReduce F g (D.map (algebraMap O F)) hReduceO.1).1
     have hCoeffMem17 : ∀ z ∈ (laurentSeriesBaseChange O F).range, ∀ n, z.coeff n ∈ O := by
       intro z hz n
       obtain ⟨y, rfl⟩ := (AlgHom.mem_range _).1 hz
@@ -192,7 +192,7 @@ theorem pointed_curve_filtration_models : PointedModelsFromNormalForm := by
             algebra_map_eq_single_zero4]
           rfl }
     let T : Subalgebra O F⸨X⸩ := Algebra.adjoin O (Set.range (D.map (algebraMap O F)).f)
-    have hSmulMem5 : ∀ (c : O) (s : F⸨X⸩), s ∈ T → (c : F) • s ∈ T := by
+    have hSmulMem : ∀ (c : O) (s : F⸨X⸩), s ∈ T → (c : F) • s ∈ T := by
       intro c s hs
       have he : algebraMap F F⸨X⸩ (c : F) = algebraMap O F⸨X⸩ c := by
         rw [algebraMap_eq_single_zero, algebra_map_eq_single_zero4]
@@ -207,26 +207,26 @@ theorem pointed_curve_filtration_models : PointedModelsFromNormalForm := by
       · rintro _ ⟨b, rfl⟩
         change ι b.1 ∈ T
         have hz : ι b.1 ∈ (D.map (algebraMap O F)).ring := by
-          rw [hDAux8, hCellRange]
+          rw [hDProp, hRange]
           exact AlgHom.mem_range_self ι b.1
-        rw [(hExp _).1 hz]
+        rw [(hReduceF _).1 hz]
         refine finsum_induction (· ∈ T) T.zero_mem (fun _ _ => T.add_mem) (fun l => ?_)
-        exact hSmulMem5 ⟨_, (hO _).2 ((hB b.1).1 b.2 _)⟩ _ (Algebra.subset_adjoin ⟨l, rfl⟩)
+        exact hSmulMem ⟨_, (hO _).2 ((hB b.1).1 b.2 _)⟩ _ (Algebra.subset_adjoin ⟨l, rfl⟩)
       · refine Algebra.adjoin_le ?_
         rintro _ ⟨l, rfl⟩
         have hz : (D.map (algebraMap O F)).f l ∈ ι.range := by
-          rw [← hCellRange, ← hDAux8]
+          rw [← hRange, ← hDProp]
           exact Algebra.subset_adjoin ⟨l, rfl⟩
         obtain ⟨a, ha⟩ := (AlgHom.mem_range ι).1 hz
-        have haLe2 : a ∈ B := by
+        have haB : a ∈ B := by
           refine (hB a).2 (fun n => ?_)
           rw [ha]
           exact (hO _).1 ((D.f l).coeff n).2
-        exact ⟨⟨a, haLe2⟩, ha⟩
-    have h₁ : Function.Injective φ₁ := fun x y h => Subtype.ext (hIotaInj h)
+        exact ⟨⟨a, haB⟩, ha⟩
+    have h₁ : Function.Injective φ₁ := fun x y h => Subtype.ext (hInj h)
     have h₂ : Function.Injective ((laurentSeriesBaseChange O F).comp D.ring.val) :=
       (laurent_series_base_change_injective (IsFractionRing.injective O F)).comp Subtype.val_injective
-    have hDMemInv : Algebra.Smooth O D.ring :=
+    have hSmooth : Algebra.Smooth O D.ring :=
       Algebra.Smooth.of_equiv ((AlgEquiv.ofInjective φ₁ h₁).trans
         ((Subalgebra.equivOfEq _ _ (hφ₁.trans hφ₂.symm)).trans (AlgEquiv.ofInjective _ h₂).symm))
     let κ : C.ring →ₐ[F] A := AlgHom.codRestrict ((Φ.symm : F⸨X⸩ →ₐ[F] F⸨X⸩).comp C.ring.val) A (fun x => by
@@ -237,7 +237,7 @@ theorem pointed_curve_filtration_models : PointedModelsFromNormalForm := by
       simpa using ha)
     have hκ : ∀ x : C.ring, Φ (κ x : F⸨X⸩) = x := fun x => by simp [κ]
     let μ' : Fˣ := Units.mk0 μ hμ
-    obtain ⟨Ψ, hΨ, hPsiSpec11⟩ := (hNormalFormData F g C μ' hStd).2.2 (ι.comp κ) (fun f => by
+    obtain ⟨Ψ, hΨ, hPsiComp⟩ := (hNormalFormData F g C μ' hStd).2.2 (ι.comp κ) (fun f => by
       by_cases ha : (κ f : F⸨X⸩) = 0
       · have hf : (f : F⸨X⸩) = 0 := by rw [← hκ f, ha, map_zero]
         have ha' : κ f = 0 := Subtype.ext ha
@@ -246,21 +246,21 @@ theorem pointed_curve_filtration_models : PointedModelsFromNormalForm := by
         change (ι (κ f)).order = _ ∧ (ι (κ f)).leadingCoeff = _
         rw [← hκ f, ho, hl, (orderSpec _).1, (orderSpec _).2]
         simp [μ'])
-    refine ⟨O, D, μ', Ψ, hO, hDSpec, unit_discriminant_of_smooth hModelInput5 hDSpec hDMemInv, hΨ, ?_⟩
+    refine ⟨O, D, μ', Ψ, hO, hDSpec, unit_discriminant_of_smooth hModelInput5 hDSpec hSmooth, hΨ, ?_⟩
     change C.ring.map (Ψ : F⸨X⸩ →ₐ[F] F⸨X⸩) = (D.map (algebraMap O F)).ring
-    rw [hDAux8, hCellRange]
+    rw [hDProp, hRange]
     ext z
     constructor
     · intro hz
       obtain ⟨x, hx, rfl⟩ := Subalgebra.mem_map.1 hz
-      exact ⟨κ ⟨x, hx⟩, hPsiSpec11 ⟨x, hx⟩⟩
+      exact ⟨κ ⟨x, hx⟩, hPsiComp ⟨x, hx⟩⟩
     · intro hz
       obtain ⟨a, rfl⟩ := (AlgHom.mem_range ι).1 hz
       have hxa : Φ a.1 ∈ C.ring := by
         rw [← hCA]
         exact Subalgebra.mem_map.2 ⟨a.1, a.2, rfl⟩
       refine Subalgebra.mem_map.2 ⟨Φ a.1, hxa, ?_⟩
-      have hKappaAtA : κ ⟨Φ a.1, hxa⟩ = a := Subtype.ext (by simp [κ])
-      rw [AlgEquiv.coe_toAlgHom, ← hPsiSpec11 ⟨_, hxa⟩, AlgHom.comp_apply, hKappaAtA]
+      have hKappa : κ ⟨Φ a.1, hxa⟩ = a := Subtype.ext (by simp [κ])
+      rw [AlgEquiv.coe_toAlgHom, ← hPsiComp ⟨_, hxa⟩, AlgHom.comp_apply, hKappa]
 
 end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations

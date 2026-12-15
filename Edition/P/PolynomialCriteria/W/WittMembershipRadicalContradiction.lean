@@ -50,7 +50,7 @@ private theorem false_of_log_radical_bound (hS : RelationAndFactorBounds) (hT : 
   have hbc : (b : ℝ) ≤ c := by exact_mod_cast (show b ≤ c by omega)
   have hProdNe : ((b : ℤ) * c) ≠ 0 :=
     mul_ne_zero (by exact_mod_cast (show b ≠ 0 by omega)) (by exact_mod_cast (show c ≠ 0 by omega))
-  have hLogHeight : integerLogHeight ((b : ℤ) * c) ≤ k * (4 * Real.log c) := by
+  have hLogBound : integerLogHeight ((b : ℤ) * c) ≤ k * (4 * Real.log c) := by
     have e : max 1 |(((b : ℤ) * c : ℤ) : ℝ)| = (b : ℝ) * c := by
       push_cast
       rw [abs_of_nonneg (by positivity)]
@@ -59,25 +59,25 @@ private theorem false_of_log_radical_bound (hS : RelationAndFactorBounds) (hT : 
     unfold integerLogHeight
     rw [e, Real.log_mul (by positivity) (by positivity)]
     nlinarith
-  obtain ⟨p, hp, hpM, hkp, hF⟩ := hSmallPoint (4 * Real.log c) z (relationPoly r) (stageFactor r) (weight13 r m D κ) τ
+  obtain ⟨p, hp, hpBound, hkp, hF⟩ := hSmallPoint (4 * Real.log c) z (relationPoly r) (stageFactor r) (weight13 r m D κ) τ
     (stageThreshold D N κ τ) ((b : ℤ) * c) (by linarith) (fun l => ⟨(hτ l).2.1, (hτ l).2.2⟩)
     (fun i => ⟨hAux.1 i, hrel i⟩)
     (fun s hs => by
       obtain ⟨h1, h2, h3, h4⟩ := hst s hs
       exact ⟨fun f => ⟨hAux.2 s f, (h1 f).1, (h1 f).2.1, by linarith [(h1 f).2.2]⟩, h2, h3, h4⟩)
-    hProdNe hLogHeight
+    hProdNe hLogBound
   have hK := hKBound21 p r m D N κ k τ hC hm hDN hk hkp (fun l => ⟨(hτ l).1, (hτ l).2.2⟩)
   have h0 := hF _ hK
   rw [ev_frobenius_lift_integer_witt_point] at h0
   simp only [map_pow, map_mul, map_add, aeval_X, hza, hzb] at h0
-  have hpb : ¬ (p : ℤ) ∣ b := fun h => hpM (dvd_mul_of_dvd_left h _)
-  have hpc : ¬ (p : ℤ) ∣ c := fun h => hpM (dvd_mul_of_dvd_right h _)
-  have hKAux : ((b : ℤ) : AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) ≠ 0 := mt (CharP.intCast_eq_zero_iff (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) p _).1 hpb
-  have hCastC : ((a : ℤ) : AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) ^ p ^ m + ((b : ℤ) : AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) ^ p ^ m ≠ 0 := by
+  have hpb : ¬ (p : ℤ) ∣ b := fun h => hpBound (dvd_mul_of_dvd_left h _)
+  have hpc : ¬ (p : ℤ) ∣ c := fun h => hpBound (dvd_mul_of_dvd_right h _)
+  have hbCastNe : ((b : ℤ) : AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) ≠ 0 := mt (CharP.intCast_eq_zero_iff (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) p _).1 hpb
+  have hPowSumNe : ((a : ℤ) : AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) ^ p ^ m + ((b : ℤ) : AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) ^ p ^ m ≠ 0 := by
     have e : (a : ℤ) + b = c := by exact_mod_cast hc
     rw [← add_pow_char_pow, ← Int.cast_add, e]
     exact pow_ne_zero _ (mt (CharP.intCast_eq_zero_iff (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) p _).1 hpc)
-  exact pow_ne_zero _ (mul_ne_zero (pow_ne_zero _ hKAux) hCastC) h0
+  exact pow_ne_zero _ (mul_ne_zero (pow_ne_zero _ hbCastNe) hPowSumNe) h0
 
 theorem contradiction_reduction : ContradictionReduction := by
   intro hS hT hKBound21 j r m D N κ k B hj hr hm hDN hG hk hB hC hSmallPoint a b c ha hb hCoprime29 hc hBc

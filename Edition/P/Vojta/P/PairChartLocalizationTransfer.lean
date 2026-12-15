@@ -38,10 +38,10 @@ private theorem exists_prime_localRing_eq_of_carrier_eq {K F G : Type} [Field K]
     exact ⟨e.symm s, by simpa [Ideal.mem_comap] using hs, (hm _).2 hy⟩
 
 theorem pair_chart_reduction : PairChartReduction := by
-  intro hAlg8 hCover3 k _ _ V D d j q
+  intro hAlg8 hInput k _ _ V D d j q
   obtain ⟨q', hq'⟩ := exists_prime_localRing_eq_of_carrier_eq (K := V.K) (d.toPair2.chart2 j) _
     (hAlg8 k V d.θ d.hThetaNe3 d.hThetaGenerates j) q
-  obtain ⟨x, hx, hreg⟩ := hCover3 k V ⟨j / 2, by have := j.isLt; omega⟩ q'
+  obtain ⟨x, hx, hreg⟩ := hInput k V ⟨j / 2, by have := j.isLt; omega⟩ q'
   exact ⟨x, hx, fun y => (hq' y).trans (hreg y)⟩
 
 end ArithmeticCore.V.SchemeSetting2

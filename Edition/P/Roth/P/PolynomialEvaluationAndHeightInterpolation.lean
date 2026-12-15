@@ -54,11 +54,11 @@ private theorem height_inv_eq {K : Type} [Field K] [NumberField K] (a : K) :
 def evaluationHeightBound (E h n : ℕ) : ℕ := (E + 1) * (h + E * n + 1)
 
 theorem height_eval_nat_cast_le {K : Type} [Field K] [NumberField K] {p : K[X]} {E h n j : ℕ}
-    (hdeg : p.natDegree ≤ E) (hh : ∀ l, scalarHeight (p.coeff l) ≤ h) (hj : j ≤ n) :
+    (hDegLe98 : p.natDegree ≤ E) (hh : ∀ l, scalarHeight (p.coeff l) ≤ h) (hj : j ≤ n) :
     scalarHeight (p.eval (j : K)) ≤ evaluationHeightBound E h n := by
-  rw [eval_eq_sum_range' (Nat.lt_succ_of_le hdeg)]
+  rw [eval_eq_sum_range' (Nat.lt_succ_of_le hDegLe98)]
   have hj' : (j : ℝ) ≤ n := by exact_mod_cast hj
-  have hPointwise : ∀ l ∈ Finset.range (E + 1),
+  have hTermHt : ∀ l ∈ Finset.range (E + 1),
       scalarHeight (p.coeff l * (j : K) ^ l) ≤ (h : ℝ) + E * n := by
     intro l hl
     have hl' : (l : ℝ) ≤ E := by exact_mod_cast Nat.lt_succ_iff.mp (Finset.mem_range.mp hl)
@@ -70,10 +70,10 @@ theorem height_eval_nat_cast_le {K : Type} [Field K] [NumberField K] {p : K[X]} 
     linarith [hh l]
   have hsum := (scalar_height_basic_facts K).1 ℕ (Finset.range (E + 1))
     (fun l => p.coeff l * (j : K) ^ l)
-  have hle := Finset.sum_le_sum hPointwise
+  have hle := Finset.sum_le_sum hTermHt
   beta_reduce at hsum hle
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hle hsum
-  have hlog : ((E : ℝ) + 1) * Real.log 2 ≤ (E : ℝ) + 1 :=
+  have hLogTwoMul : ((E : ℝ) + 1) * Real.log 2 ≤ (E : ℝ) + 1 :=
     mul_le_of_le_one_right (by positivity) log_two_le_one3
   unfold evaluationHeightBound
   push_cast at hle hsum ⊢
@@ -101,41 +101,41 @@ private theorem height_coeff_prod_linear_factors_le {K : Type} [Field K] [Number
     have han : (a : ℝ) ≤ n := by exact_mod_cast hS a (Finset.mem_insert_self a S)
     rw [Finset.prod_insert ha, Finset.card_insert_of_notMem ha, pow_succ]
     have hF : 0 ≤ (3 : ℝ) ^ S.card * ((n : ℝ) + 1) := by positivity
-    have hOneLeF : (n : ℝ) + 1 ≤ 3 ^ S.card * ((n : ℝ) + 1) :=
+    have hNLeMul : (n : ℝ) + 1 ≤ 3 ^ S.card * ((n : ℝ) + 1) :=
       le_mul_of_one_le_left (by positivity) (one_le_pow₀ (by norm_num))
-    have hSMemP : scalarHeight ((X * ∏ l ∈ S, (X - C (l : K))).coeff t) ≤
+    have hCoeffBound : scalarHeight ((X * ∏ l ∈ S, (X - C (l : K))).coeff t) ≤
         3 ^ S.card * ((n : ℝ) + 1) := by
       cases t with
       | zero => rw [coeff_X_mul_zero]; exact h0.trans hF
       | succ t => rw [coeff_X_mul]; exact ih hS' t
-    have hSelection : ((X - C (a : K)) * ∏ l ∈ S, (X - C (l : K))).coeff t =
+    have hCoeffEq : ((X - C (a : K)) * ∏ l ∈ S, (X - C (l : K))).coeff t =
         (X * ∏ l ∈ S, (X - C (l : K))).coeff t +
           (-(a : K)) * (∏ l ∈ S, (X - C (l : K))).coeff t := by
       rw [sub_mul, coeff_sub, coeff_C_mul]
       ring
-    rw [hSelection]
+    rw [hCoeffEq]
     have h1 := height_add_le2 ((X * ∏ l ∈ S, (X - C (l : K))).coeff t)
       ((-(a : K)) * (∏ l ∈ S, (X - C (l : K))).coeff t)
     have h2 := height_mul_le (-(a : K)) ((∏ l ∈ S, (X - C (l : K))).coeff t)
     have h3 := height_neg_nat_cast_le (K := K) a
     have h4 := ih hS' t
-    have hlog := log_two_le_one3
+    have hLogTwoMul := log_two_le_one3
     linarith
 
 def interpolationHeightBound (n H : ℕ) : ℕ :=
   (n + 1) * (H + (n + 1) * n + 3 ^ (n + 1) * (n + 1) + 1)
 
 theorem coeff_height_le_of_eval_height_le {K : Type} [Field K] [NumberField K] {q : K[X]} {n H : ℕ}
-    (hdeg : q.natDegree ≤ n) (hVal2 : ∀ j ≤ n, scalarHeight (q.eval (j : K)) ≤ H) (t : ℕ) :
+    (hDegLe98 : q.natDegree ≤ n) (hEvalHt : ∀ j ≤ n, scalarHeight (q.eval (j : K)) ≤ H) (t : ℕ) :
     scalarHeight (q.coeff t) ≤ interpolationHeightBound n H := by
   classical
   have hinj : Set.InjOn (fun j : ℕ => (j : K)) (Finset.range (n + 1) : Set ℕ) :=
     fun a _ b _ hab => Nat.cast_injective hab
-  have hDegBound : q.degree < (Finset.range (n + 1)).card := by
+  have hqDegLt : q.degree < (Finset.range (n + 1)).card := by
     rw [Finset.card_range, degree_lt_iff_coeff_zero]
     intro m hm
     exact coeff_eq_zero_of_natDegree_lt (by omega)
-  have hq := Lagrange.eq_interpolate hinj hDegBound
+  have hq := Lagrange.eq_interpolate hinj hqDegLt
   have hbasis : ∀ j, Lagrange.basis (Finset.range (n + 1)) (fun j : ℕ => (j : K)) j =
       C (∏ l ∈ (Finset.range (n + 1)).erase j, ((j : K) - l)⁻¹) *
         ∏ l ∈ (Finset.range (n + 1)).erase j, (X - C (l : K)) := by
@@ -149,7 +149,7 @@ theorem coeff_height_le_of_eval_height_le {K : Type} [Field K] [NumberField K] {
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [hbasis j, coeff_C_mul, coeff_C_mul]
   rw [hcoeff]
-  have hPointwise : ∀ j ∈ Finset.range (n + 1), scalarHeight (q.eval (j : K) *
+  have hTermHt : ∀ j ∈ Finset.range (n + 1), scalarHeight (q.eval (j : K) *
       ((∏ l ∈ (Finset.range (n + 1)).erase j, ((j : K) - l)⁻¹) *
         (∏ l ∈ (Finset.range (n + 1)).erase j, (X - C (l : K))).coeff t)) ≤
       (H : ℝ) + (n + 1) * n + 3 ^ (n + 1) * (n + 1) := by
@@ -160,7 +160,7 @@ theorem coeff_height_le_of_eval_height_le {K : Type} [Field K] [NumberField K] {
       Nat.lt_succ_iff.mp (Finset.mem_range.mp (Finset.mem_of_mem_erase hl))
     have hcard : ((Finset.range (n + 1)).erase j).card ≤ n + 1 :=
       Finset.card_erase_le.trans (Finset.card_range _).le
-    have hCardCast : (((Finset.range (n + 1)).erase j).card : ℝ) ≤ n + 1 := by exact_mod_cast hcard
+    have hCardLe : (((Finset.range (n + 1)).erase j).card : ℝ) ≤ n + 1 := by exact_mod_cast hcard
     have hc : scalarHeight (∏ l ∈ (Finset.range (n + 1)).erase j, ((j : K) - l)⁻¹) ≤
         (n + 1) * n := by
       have hp := (scalar_height_basic_facts K).2.1 ℕ ((Finset.range (n + 1)).erase j)
@@ -175,33 +175,33 @@ theorem coeff_height_le_of_eval_height_le {K : Type} [Field K] [NumberField K] {
           abs_sub_le_iff.mpr ⟨by linarith [(Nat.cast_nonneg l : (0 : ℝ) ≤ l)],
             by linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j)]⟩
         linarith
-      have hSqrtLe4 := Finset.sum_le_sum hl
-      beta_reduce at hp hSqrtLe4
-      rw [Finset.sum_const, nsmul_eq_mul] at hSqrtLe4
+      have hSumBound := Finset.sum_le_sum hl
+      beta_reduce at hp hSumBound
+      rw [Finset.sum_const, nsmul_eq_mul] at hSumBound
       have h3 : (((Finset.range (n + 1)).erase j).card : ℝ) * n ≤ (n + 1) * n :=
-        mul_le_mul_of_nonneg_right hCardCast (Nat.cast_nonneg n)
+        mul_le_mul_of_nonneg_right hCardLe (Nat.cast_nonneg n)
       linarith
     have hP := height_coeff_prod_linear_factors_le (K := K) n ((Finset.range (n + 1)).erase j)
       hmem t
-    have hPowBound8 : (3 : ℝ) ^ ((Finset.range (n + 1)).erase j).card ≤ 3 ^ (n + 1) :=
+    have hPowCardLe : (3 : ℝ) ^ ((Finset.range (n + 1)).erase j).card ≤ 3 ^ (n + 1) :=
       pow_le_pow_right₀ (by norm_num) hcard
     have hP' : scalarHeight ((∏ l ∈ (Finset.range (n + 1)).erase j, (X - C (l : K))).coeff t) ≤
         3 ^ (n + 1) * ((n : ℝ) + 1) :=
-      hP.trans (mul_le_mul_of_nonneg_right hPowBound8 (by positivity))
+      hP.trans (mul_le_mul_of_nonneg_right hPowCardLe (by positivity))
     have h1 := height_mul_le (q.eval (j : K))
       ((∏ l ∈ (Finset.range (n + 1)).erase j, ((j : K) - l)⁻¹) *
         (∏ l ∈ (Finset.range (n + 1)).erase j, (X - C (l : K))).coeff t)
     have h2 := height_mul_le (∏ l ∈ (Finset.range (n + 1)).erase j, ((j : K) - l)⁻¹)
       ((∏ l ∈ (Finset.range (n + 1)).erase j, (X - C (l : K))).coeff t)
-    have h3 := hVal2 j hjn
+    have h3 := hEvalHt j hjn
     linarith
   have hsum := (scalar_height_basic_facts K).1 ℕ (Finset.range (n + 1)) (fun j => q.eval (j : K) *
       ((∏ l ∈ (Finset.range (n + 1)).erase j, ((j : K) - l)⁻¹) *
         (∏ l ∈ (Finset.range (n + 1)).erase j, (X - C (l : K))).coeff t))
-  have hle := Finset.sum_le_sum hPointwise
+  have hle := Finset.sum_le_sum hTermHt
   beta_reduce at hsum hle
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hle hsum
-  have hlog : ((n : ℝ) + 1) * Real.log 2 ≤ (n : ℝ) + 1 :=
+  have hLogTwoMul : ((n : ℝ) + 1) * Real.log 2 ≤ (n : ℝ) + 1 :=
     mul_le_of_le_one_right (by positivity) log_two_le_one3
   unfold interpolationHeightBound
   push_cast at hle hsum ⊢

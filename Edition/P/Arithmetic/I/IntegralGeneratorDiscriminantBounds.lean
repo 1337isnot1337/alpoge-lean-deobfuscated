@@ -25,21 +25,21 @@ private lemma norm_root_le_coeff_bound_add_one2 (f : ℤ[X]) (hf : f ≠ 0) {Y :
     rw [hp, Polynomial.leadingCoeff_map_of_injective hinj]
     rfl
   have ha : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hf
-  have haReal : 1 ≤ |(f.leadingCoeff : ℝ)| := by exact_mod_cast Int.one_le_abs ha
+  have hLeadAbs : 1 ≤ |(f.leadingCoeff : ℝ)| := by exact_mod_cast Int.one_le_abs ha
   have h := Polynomial.IsRoot.norm_lt_cauchyBound hp0 hz
   have hsup : (Finset.range p.natDegree).sup (fun j => ‖p.coeff j‖₊) ≤ Y.toNNReal := by
     refine Finset.sup_le fun j _ => ?_
     rw [Real.le_toNNReal_iff_coe_le hY, coe_nnnorm, hp, Polynomial.coeff_map, eq_intCast,
       Complex.norm_intCast]
     exact hc j
-  have hCoeffSupLe : (((Finset.range p.natDegree).sup (fun j => ‖p.coeff j‖₊) : NNReal) : ℝ) ≤ Y := by
+  have hCoeffSup : (((Finset.range p.natDegree).sup (fun j => ‖p.coeff j‖₊) : NNReal) : ℝ) ≤ Y := by
     have := NNReal.coe_le_coe.2 hsup
     rwa [Real.coe_toNNReal _ hY] at this
   have hb : (Polynomial.cauchyBound p : ℝ) ≤ Y / |(f.leadingCoeff : ℝ)| + 1 := by
     unfold Polynomial.cauchyBound
     rw [NNReal.coe_add, NNReal.coe_div, coe_nnnorm, hlc, Complex.norm_intCast, NNReal.coe_one]
     gcongr
-  have hY' : Y / |(f.leadingCoeff : ℝ)| ≤ Y := div_le_self hY haReal
+  have hY' : Y / |(f.leadingCoeff : ℝ)| ≤ Y := div_le_self hY hLeadAbs
   have h2 := NNReal.coe_lt_coe.2 h
   rw [coe_nnnorm] at h2
   linarith
@@ -58,30 +58,30 @@ private lemma abs_discr_le_powerBasis_discr (K : Type*) [Field K] [NumberField K
   let g : 𝓞 K := ⟨pb.gen, hgen⟩
   let P : Matrix (Free.ChooseBasisIndex ℤ (𝓞 K)) (Free.ChooseBasisIndex ℤ (𝓞 K)) ℤ :=
     fun i j => (RingOfIntegers.basis K).repr (g ^ (e.symm j : ℕ)) i
-  have hDecomp2 : ∀ i j, b.repr (c j) i = algebraMap ℤ ℚ (P i j) := by
+  have hReprEq : ∀ i j, b.repr (c j) i = algebraMap ℤ ℚ (P i j) := by
     intro i j
     have hcj : c j = algebraMap (𝓞 K) K (g ^ (e.symm j : ℕ)) := by
       simp [c, g, PowerBasis.coe_basis]
       rfl
     rw [hcj, integralBasis_repr_apply]
-  have thetaLevel : (⇑c) = Matrix.vecMul (⇑b) ((P.map (algebraMap ℤ ℚ)).map (algebraMap ℚ K)) := by
+  have hcVecMul : (⇑c) = Matrix.vecMul (⇑b) ((P.map (algebraMap ℤ ℚ)).map (algebraMap ℚ K)) := by
     funext j
     conv_lhs => rw [← b.sum_repr (c j)]
     simp only [Matrix.vecMul, dotProduct, Matrix.map_apply]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hDecomp2, Algebra.smul_def, mul_comm]
+    rw [hReprEq, Algebra.smul_def, mul_comm]
   have key : Algebra.discr ℚ pb.basis = (algebraMap ℤ ℚ P.det) ^ 2 * (discr K : ℚ) := by
-    rw [← hc, thetaLevel, Algebra.discr_of_matrix_vecMul, coe_discr, RingHom.map_det,
+    rw [← hc, hcVecMul, Algebra.discr_of_matrix_vecMul, coe_discr, RingHom.map_det,
       RingHom.mapMatrix_apply]
-  have hDetAux4 : P.det ≠ 0 := by
+  have hDetNe : P.det ≠ 0 := by
     intro h0
     apply Algebra.discr_not_zero_of_basis ℚ pb.basis
     rw [key, h0]
     simp
   have h1 : (1 : ℚ) ≤ (algebraMap ℤ ℚ P.det) ^ 2 := by
-    have hDataZ : (1 : ℤ) ≤ P.det ^ 2 := by nlinarith [Int.one_le_abs hDetAux4, sq_abs P.det]
+    have hDetSq : (1 : ℤ) ≤ P.det ^ 2 := by nlinarith [Int.one_le_abs hDetNe, sq_abs P.det]
     rw [algebraMap_int_eq, eq_intCast]
-    exact_mod_cast hDataZ
+    exact_mod_cast hDetSq
   rw [key, abs_mul, abs_of_nonneg (sq_nonneg (algebraMap ℤ ℚ P.det))]
   exact le_mul_of_one_le_left (abs_nonneg _) h1
 
@@ -121,7 +121,7 @@ private lemma abs_discr_le_of_gen_bound (K : Type*) [Field K] [NumberField K]
 private lemma univariate_degree_coeff_bounds {g : ℕ} {H : MvPolynomial Unit ℤ} (hH : Bounded2 g H) :
     (MvPolynomial.uniqueAlgEquiv ℤ Unit H).natDegree ≤ g ∧
       ∀ i, |((MvPolynomial.uniqueAlgEquiv ℤ Unit H).coeff i : ℝ)| ≤ 2 ^ g := by
-  obtain ⟨hdeg, hsum⟩ := hH
+  obtain ⟨hHBound, hsum⟩ := hH
   refine ⟨?_, fun i => ?_⟩
   · rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
     intro n hn
@@ -130,7 +130,7 @@ private lemma univariate_degree_coeff_bounds {g : ℕ} {H : MvPolynomial Unit �
     have hmem : Finsupp.single default n ∈ H.support := MvPolynomial.mem_support_iff.2 h
     have hle := MvPolynomial.le_totalDegree hmem
     rw [Finsupp.sum_single_index rfl] at hle
-    have : (n : WithBot ℕ) ≤ g := by exact_mod_cast hle.trans hdeg
+    have : (n : WithBot ℕ) ≤ g := by exact_mod_cast hle.trans hHBound
     exact absurd hn (not_lt.2 (by exact_mod_cast this))
   · rw [MvPolynomial.coeff_uniqueAlgEquiv]
     have hz : (H.coeff (Finsupp.single default i)).natAbs ≤ 2 ^ g := by
@@ -171,87 +171,87 @@ private lemma natAbs_mul_mem_of_int_mul_mem {S : Type*} [CommRing S] (T : Subalg
     exact neg_mem h
 
 theorem explicit_integral_generator_bounds : ExplicitIntegralGeneratorBounds := by
-  intro g k _ _ θ hTheta hgen hErrorBound3
-  obtain ⟨H, hHNonneg, hErrorBound, hHRelation⟩ := hErrorBound3
+  intro g k _ _ θ hIntegral hgen hExists
+  obtain ⟨H, hHNonneg, hHBound2, hHRelation⟩ := hExists
   set f : ℤ[X] := MvPolynomial.uniqueAlgEquiv ℤ Unit H with hF4
-  have hfNeZero2 : f ≠ 0 := by
+  have hfNe : f ≠ 0 := by
     rw [hF4, ne_eq, map_eq_zero_iff _ (MvPolynomial.uniqueAlgEquiv ℤ Unit).injective]
     exact hHNonneg
-  obtain ⟨hfDegree, hfc⟩ := univariate_degree_coeff_bounds hErrorBound
-  have hRoot5 : aeval (θ : k) f = 0 := by
+  obtain ⟨hfDeg, hfc⟩ := univariate_degree_coeff_bounds hHBound2
+  have hAevalZero : aeval (θ : k) f = 0 := by
     have h : Polynomial.eval₂ (algebraMap ℤ k) (θ : k) f =
         MvPolynomial.eval₂ (algebraMap ℤ k) (fun _ : Unit => (θ : k)) H :=
       MvPolynomial.eval₂_uniqueAlgEquiv (f := H) (φ := algebraMap ℤ k) (a := fun _ => (θ : k))
     rw [Polynomial.aeval_def, h, ← MvPolynomial.aeval_def]
     exact hHRelation
-  have hIntegralRat2 : IsIntegral ℚ (θ : k) := .of_finite ℚ _
-  have hIntAux3 : IsIntegral ℤ (θ : k) := RingOfIntegers.isIntegral_coe θ
-  have hThetaNe2 : (θ : k) ≠ 0 := RingOfIntegers.coe_ne_zero_iff.2 hTheta
+  have hIntQ : IsIntegral ℚ (θ : k) := .of_finite ℚ _
+  have hIntZ : IsIntegral ℤ (θ : k) := RingOfIntegers.isIntegral_coe θ
+  have hThetaNeZero : (θ : k) ≠ 0 := RingOfIntegers.coe_ne_zero_iff.2 hIntegral
   have hadj : Algebra.adjoin ℚ {(θ : k)} = ⊤ := by
-    rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hIntegralRat2.isAlgebraic, hgen,
+    rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hIntQ.isAlgebraic, hgen,
       IntermediateField.top_toSubalgebra]
   have hn : finrank ℚ k ≤ g := by
-    have h1 := IntermediateField.adjoin.finrank hIntegralRat2
+    have h1 := IntermediateField.adjoin.finrank hIntQ
     rw [hgen, IntermediateField.finrank_top'] at h1
     rw [h1]
-    have hPolyMap6 : f.map (algebraMap ℤ ℚ) ≠ 0 :=
-      (Polynomial.map_ne_zero_iff (algebraMap ℤ ℚ).injective_int).2 hfNeZero2
+    have hfMapNe : f.map (algebraMap ℤ ℚ) ≠ 0 :=
+      (Polynomial.map_ne_zero_iff (algebraMap ℤ ℚ).injective_int).2 hfNe
     have hdvd : minpoly ℚ (θ : k) ∣ f.map (algebraMap ℤ ℚ) :=
-      minpoly.dvd ℚ _ (by rw [aeval_map_algebraMap, hRoot5])
-    exact (natDegree_le_of_dvd hdvd hPolyMap6).trans (natDegree_map_le.trans hfDegree)
+      minpoly.dvd ℚ _ (by rw [aeval_map_algebraMap, hAevalZero])
+    exact (natDegree_le_of_dvd hdvd hfMapNe).trans (natDegree_map_le.trans hfDeg)
   set B : ℝ := 2 ^ g + 1 with hB
-  have hPowNonneg9 : (0 : ℝ) ≤ 2 ^ g := by positivity
+  have hPow2Nonneg : (0 : ℝ) ≤ 2 ^ g := by positivity
   have hB1 : 1 ≤ B := by linarith
   have hconj : ∀ φ : k →+* ℂ, ‖φ (θ : k)‖ ≤ B := by
     intro φ
     have h0 : aeval (φ (θ : k)) f = 0 := by
       have := Polynomial.aeval_algHom_apply φ.toIntAlgHom (θ : k) f
-      rw [hRoot5, map_zero] at this
+      rw [hAevalZero, map_zero] at this
       simpa using this
     have hz : (f.map (Int.castRingHom ℂ)).IsRoot (φ (θ : k)) := by
       rw [IsRoot.def, eval_map, ← algebraMap_int_eq, ← aeval_def, h0]
-    exact norm_root_le_coeff_bound_add_one2 f hfNeZero2 hPowNonneg9 hfc _ hz
-  let pb := PowerBasis.ofAdjoinEqTop hIntegralRat2 hadj
-  have hGen12 : pb.gen = (θ : k) := rfl
+    exact norm_root_le_coeff_bound_add_one2 f hfNe hPow2Nonneg hfc _ hz
+  let pb := PowerBasis.ofAdjoinEqTop hIntQ hadj
+  have hGen : pb.gen = (θ : k) := rfl
   have hdim : pb.dim = finrank ℚ k := pb.finrank.symm
-  have hBoundJ := abs_discr_le_powerBasis_discr k pb (by rw [hGen12]; exact hIntAux3)
-  have hConjBound2 := abs_discr_le_of_gen_bound k pb hB1 (fun σ => hconj σ)
-  have hIntegral39 : IsIntegral ℤ (Algebra.discr ℚ pb.basis) :=
-    Algebra.discr_isIntegral ℚ fun i => by rw [PowerBasis.coe_basis]; exact hIntAux3.pow _
-  obtain ⟨d, hd⟩ := IsIntegrallyClosed.isIntegral_iff.1 hIntegral39
+  have hPbAux := abs_discr_le_powerBasis_discr k pb (by rw [hGen]; exact hIntZ)
+  have hConjBound := abs_discr_le_of_gen_bound k pb hB1 (fun σ => hconj σ)
+  have hDiscrInt : IsIntegral ℤ (Algebra.discr ℚ pb.basis) :=
+    Algebra.discr_isIntegral ℚ fun i => by rw [PowerBasis.coe_basis]; exact hIntZ.pow _
+  obtain ⟨d, hd⟩ := IsIntegrallyClosed.isIntegral_iff.1 hDiscrInt
   have hd' : (d : ℚ) = Algebra.discr ℚ pb.basis := by simpa using hd
-  have hDetNe5 : d ≠ 0 := by
+  have hdNe : d ≠ 0 := by
     intro h
     apply Algebra.discr_not_zero_of_basis ℚ pb.basis
     rw [← hd', h]
     simp
   have hdk : |discr k| ≤ |d| := by
-    rw [← hd'] at hBoundJ
-    exact_mod_cast hBoundJ
+    rw [← hd'] at hPbAux
+    exact_mod_cast hPbAux
   have hdR : |(d : ℝ)| ≤ (2 * B) ^ (2 * finrank ℚ k ^ 2) := by
     have hc : ((d : ℚ) : ℝ) = (d : ℝ) := Rat.cast_intCast d
     rw [← hc, hd', ← hdim]
-    exact hConjBound2
+    exact hConjBound
   set n₀ : ℤ := Algebra.intNorm ℤ (𝓞 k) θ with hn₀
-  have hNormEq18 : algebraMap ℤ ℚ n₀ = Algebra.norm ℚ (θ : k) := Algebra.algebraMap_intNorm (L := k) θ
-  have hNormProd2 : algebraMap ℚ ℂ (Algebra.norm ℚ (θ : k)) = ∏ σ : k →ₐ[ℚ] ℂ, σ (θ : k) :=
+  have hNormEq : algebraMap ℤ ℚ n₀ = Algebra.norm ℚ (θ : k) := Algebra.algebraMap_intNorm (L := k) θ
+  have hNormProd : algebraMap ℚ ℂ (Algebra.norm ℚ (θ : k)) = ∏ σ : k →ₐ[ℚ] ℂ, σ (θ : k) :=
     Algebra.norm_eq_prod_embeddings ℚ ℂ _
-  have hNormBound25 : |(n₀ : ℝ)| ≤ B ^ finrank ℚ k := by
+  have hNormBound : |(n₀ : ℝ)| ≤ B ^ finrank ℚ k := by
     have h1 : |(n₀ : ℝ)| = ‖∏ σ : k →ₐ[ℚ] ℂ, σ (θ : k)‖ := by
-      rw [← hNormProd2, ← hNormEq18]
+      rw [← hNormProd, ← hNormEq]
       simp
     rw [h1, norm_prod]
     calc ∏ σ : k →ₐ[ℚ] ℂ, ‖σ (θ : k)‖ ≤ ∏ _σ : k →ₐ[ℚ] ℂ, B :=
           Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun σ _ => hconj σ
       _ = B ^ finrank ℚ k := by rw [prod_const, card_univ, AlgHom.card]
-  have hNormNeZero3 : n₀ ≠ 0 := by
+  have hn0Ne : n₀ ≠ 0 := by
     intro h
-    have : Algebra.norm ℚ (θ : k) = 0 := by rw [← hNormEq18, h, map_zero]
-    exact Algebra.norm_ne_zero_iff.2 hThetaNe2 this
-  have hThetaDvdNorm : θ ∣ algebraMap ℤ (𝓞 k) n₀ := Algebra.dvd_algebraMap_intNorm_self ℤ (𝓞 k) θ
+    have : Algebra.norm ℚ (θ : k) = 0 := by rw [← hNormEq, h, map_zero]
+    exact Algebra.norm_ne_zero_iff.2 hThetaNeZero this
+  have hDvdNorm : θ ∣ algebraMap ℤ (𝓞 k) n₀ := Algebra.dvd_algebraMap_intNorm_self ℤ (𝓞 k) θ
   set A : ℝ := 2 ^ (g + 2) with hA
   set T : ℝ := 2 ^ (3 * (g + 2) ^ 3) with hT
-  have hTLeG : T ≤ (cubicExpBound g : ℝ) := by
+  have hTLe : T ≤ (cubicExpBound g : ℝ) := by
     rw [hT, cubicExpBound]
     push_cast
     exact le_rfl
@@ -265,25 +265,25 @@ theorem explicit_integral_generator_bounds : ExplicitIntegralGeneratorBounds := 
   have hgA : (g : ℝ) ≤ A := by
     have h1 : (g : ℝ) ≤ 2 ^ g := by exact_mod_cast (Nat.lt_two_pow_self).le
     exact h1.trans (pow_le_pow_right₀ (by norm_num) (by omega))
-  have hLeT : ∀ j, j ≤ 3 * (g + 2) ^ 2 → A ^ j ≤ T := by
+  have hPowLeT : ∀ j, j ≤ 3 * (g + 2) ^ 2 → A ^ j ≤ T := by
     intro j hj
     calc A ^ j ≤ A ^ (3 * (g + 2) ^ 2) := pow_le_pow_right₀ hA1 hj
       _ = T := by rw [hA, hT, ← pow_mul]; congr 1; ring
   have hnR : (finrank ℚ k : ℝ) ≤ g := by exact_mod_cast hn
   have hn2 : 2 * finrank ℚ k ^ 2 ≤ 3 * (g + 2) ^ 2 := by nlinarith
   have hBLeA : B ≤ A := by linarith
-  have hCardLe : |(d : ℝ)| ≤ T :=
-    hdR.trans ((pow_le_pow_left₀ (by linarith) hBA _).trans (hLeT _ hn2))
-  have hNormLePowA : |(n₀ : ℝ)| ≤ A ^ finrank ℚ k :=
-    hNormBound25.trans (pow_le_pow_left₀ (by linarith) hBLeA _)
-  have hdBound : |(d : ℝ)| ≤ A ^ (2 * finrank ℚ k ^ 2) :=
+  have hdLeT : |(d : ℝ)| ≤ T :=
+    hdR.trans ((pow_le_pow_left₀ (by linarith) hBA _).trans (hPowLeT _ hn2))
+  have hn0LeA : |(n₀ : ℝ)| ≤ A ^ finrank ℚ k :=
+    hNormBound.trans (pow_le_pow_left₀ (by linarith) hBLeA _)
+  have hdLeA : |(d : ℝ)| ≤ A ^ (2 * finrank ℚ k ^ 2) :=
     hdR.trans (pow_le_pow_left₀ (by linarith) hBA _)
-  refine ⟨hn, ?_, ?_, (n₀ * d).natAbs, Int.natAbs_pos.2 (mul_ne_zero hNormNeZero3 hDetNe5), ?_, ?_, ?_⟩
+  refine ⟨hn, ?_, ?_, (n₀ * d).natAbs, Int.natAbs_pos.2 (mul_ne_zero hn0Ne hdNe), ?_, ?_, ?_⟩
   · have h1 : ((|discr k| : ℤ) : ℝ) ≤ (cubicExpBound g : ℝ) := by
       have : ((|discr k| : ℤ) : ℝ) ≤ |(d : ℝ)| := by
         rw [← Int.cast_abs]
         exact_mod_cast hdk
-      exact this.trans (hCardLe.trans hTLeG)
+      exact this.trans (hdLeT.trans hTLe)
     exact_mod_cast h1
   · rw [NumberField.logHeight₁_eq]
     have hfin : ∀ w : FinitePlace k, log⁺ (w (θ : k)) = 0 := by
@@ -304,25 +304,25 @@ theorem explicit_integral_generator_bounds : ExplicitIntegralGeneratorBounds := 
           rfl
       _ ≤ A * A := mul_le_mul (hnR.trans hgA) hBLeA (by linarith) (by linarith)
       _ = A ^ 2 := by ring
-      _ ≤ T := hLeT _ (by nlinarith)
-      _ ≤ cubicExpBound g := hTLeG
+      _ ≤ T := hPowLeT _ (by nlinarith)
+      _ ≤ cubicExpBound g := hTLe
   · have h1 : (((n₀ * d).natAbs : ℕ) : ℝ) ≤ (cubicExpBound g : ℝ) := by
       rw [Nat.cast_natAbs, Int.cast_abs, Int.cast_mul, abs_mul]
       calc |(n₀ : ℝ)| * |(d : ℝ)| ≤ A ^ finrank ℚ k * A ^ (2 * finrank ℚ k ^ 2) :=
-            mul_le_mul hNormLePowA hdBound (abs_nonneg _) (by positivity)
+            mul_le_mul hn0LeA hdLeA (abs_nonneg _) (by positivity)
         _ = A ^ (finrank ℚ k + 2 * finrank ℚ k ^ 2) := (pow_add _ _ _).symm
-        _ ≤ T := hLeT _ (by nlinarith)
-        _ ≤ cubicExpBound g := hTLeG
+        _ ≤ T := hPowLeT _ (by nlinarith)
+        _ ≤ cubicExpBound g := hTLe
     exact_mod_cast h1
   · refine dvd_natAbs_cast_of_dvd_int_cast ?_
     rw [Int.cast_mul]
     refine Dvd.dvd.mul_right ?_ _
-    rwa [algebraMap_int_eq, eq_intCast] at hThetaDvdNorm
+    rwa [algebraMap_int_eq, eq_intCast] at hDvdNorm
   · intro c
     refine natAbs_mul_mem_of_int_mul_mem _ (integer_mem_adjoin_of_coe_mem θ _ ?_)
-    have h := Algebra.discr_mul_isIntegral_mem_adjoin ℚ (B := pb) hIntAux3
+    have h := Algebra.discr_mul_isIntegral_mem_adjoin ℚ (B := pb) hIntZ
       (RingOfIntegers.isIntegral_coe c)
-    rw [← hd', hGen12, Algebra.smul_def, map_intCast] at h
+    rw [← hd', hGen, Algebra.smul_def, map_intCast] at h
     have h2 : (n₀ : k) * ((d : k) * (c : k)) ∈ Algebra.adjoin ℤ {(θ : k)} :=
       Subalgebra.mul_mem _ (Subalgebra.intCast_mem _ n₀) h
     have h3 : algebraMap (𝓞 k) k (((n₀ * d : ℤ) : 𝓞 k) * c) =

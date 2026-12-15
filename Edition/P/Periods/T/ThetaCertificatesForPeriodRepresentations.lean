@@ -48,7 +48,7 @@ theorem exists_int_poly_of_bounded_height {K : Type} [Field K] [NumberField K] (
   have hx : mulHeight₁ x ≤ H := by
     rw [mulHeight₁_eq_mulHeight, ← hH]
     exact mul_height_le_three_pow_of_log_height (logHeight₁_eq_logHeight x ▸ low)
-  obtain ⟨d, d₀, hHAux7, int⟩ := exists_nat_le_mulHeight₁ x
+  obtain ⟨d, d₀, hdLe, int⟩ := exists_nat_le_mulHeight₁ x
   have H₁ : (1 : ℝ) ≤ H := (one_le_mulHeight₁ x).trans hx
   have eq := minpoly.isIntegrallyClosed_eq_field_fractions' ℚ int
   have deg : (minpoly ℤ (d * x)).natDegree ≤ H := by
@@ -65,7 +65,7 @@ theorem exists_int_poly_of_bounded_height {K : Type} [Field K] [NumberField K] (
     · simp [coeff_eq_zero_of_natDegree_lt (deg.trans_lt hj)]
     have b := Embeddings.coeff_bdd_of_norm_le (A := ℂ) (B := H * H) (x := d * x) (fun φ => by
       rw [map_mul, map_natCast, norm_mul, Complex.norm_natCast]
-      exact mul_le_mul (hHAux7.trans hx) ((norm_embedding_le_mul_height4 φ x).trans hx) (norm_nonneg _) H.cast_nonneg) j
+      exact mul_le_mul (hdLe.trans hx) ((norm_embedding_le_mul_height4 φ x).trans hx) (norm_nonneg _) H.cast_nonneg) j
     rw [eq, coeff_map, eq_intCast, Int.norm_cast_rat, Int.norm_eq_abs, max_eq_left (by
       nlinarith)] at b
     rw [← Nat.cast_le (α := ℝ), Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_natCast]
@@ -73,7 +73,7 @@ theorem exists_int_poly_of_bounded_height {K : Type} [Field K] [NumberField K] (
     rw [Nat.cast_natAbs, Int.cast_abs]
     refine mul_le_mul (b.trans (mul_le_mul (pow_le_pow_right₀ (by nlinarith) hd) ?_ (by
       positivity) (by positivity)))
-      ((pow_le_pow_left₀ d.cast_nonneg (hHAux7.trans hx) _).trans (pow_le_pow_right₀ H₁ hj)) (by
+      ((pow_le_pow_left₀ d.cast_nonneg (hdLe.trans hx) _).trans (pow_le_pow_right₀ H₁ hj)) (by
         positivity)
       (by positivity)
     exact_mod_cast (Nat.choose_le_two_pow _ _).trans (Nat.pow_le_pow_right two_pos hd)
@@ -106,7 +106,7 @@ variable {K : AlgebraicIntermediateField} {A : AbelianVariety5 K} {e : RationalA
 
 theorem AnalyticUniformization2.CoversSystem.exp_ker_compatible (c : F.CoversSystem X) : IsCommensuratePeriodLattice F.exp.ker X.Ω k := by
   obtain ⟨N, hN, map⟩ := c.1
-  have exists_pow_fixed (m : symplecticIndex g → ℤ) :
+  have hEvalFromCols (m : symplecticIndex g → ℤ) :
       periodMap X.Ω (integerToRealPair (m ∘ .inl, m ∘ .inr)) = fromCols X.Ω 1 *ᵥ fun j =>
         (m j : ℂ) := by
     simp [fromCols_mulVec, periodMap]
@@ -116,9 +116,9 @@ theorem AnalyticUniformization2.CoversSystem.exp_ker_compatible (c : F.CoversSys
     obtain ⟨a, rfl⟩ := P.surjective z
     rw [hP, AddMonoidHom.mem_ker, ← map] at o
     obtain ⟨l, rfl⟩ := X.integral a o
-    exact ⟨Sum.elim l.1 l.2, ((congrFun hP _).trans (exists_pow_fixed (Sum.elim l.1 l.2))).symm⟩
+    exact ⟨Sum.elim l.1 l.2, ((congrFun hP _).trans (hEvalFromCols (Sum.elim l.1 l.2))).symm⟩
   · rintro _ ⟨m, rfl⟩
-    refine (F.exp.map_nsmul _ _).trans ((congrArg (fun v => k • F.exp (N *ᵥ v)) (exists_pow_fixed m)).symm.trans
+    refine (F.exp.map_nsmul _ _).trans ((congrArg (fun v => k • F.exp (N *ᵥ v)) (hEvalFromCols m)).symm.trans
       ?_)
     beta_reduce
     rw [← map, ← map_nsmul, X.exponent]
@@ -399,7 +399,7 @@ theorem mem_periodLattice_iff2 {Ω : Matrix (Fin g) (Fin g) ℂ} {z : Fin g → 
       periodMap Ω (integerToRealPair (v ∘ Sum.inl, v ∘ Sum.inr)) := fun v => by
     funext i
     simp [periodMap, integerToRealPair, complexifyVector, mulVec, dotProduct, one_apply]
-  exact ⟨fun ⟨v, hWitness⟩ => ⟨_, (e v).symm.trans hWitness⟩, fun ⟨l, hl⟩ => ⟨Sum.elim l.1 l.2, (e _).trans hl⟩⟩
+  exact ⟨fun ⟨v, hv⟩ => ⟨_, (e v).symm.trans hv⟩, fun ⟨l, hl⟩ => ⟨Sum.elim l.1 l.2, (e _).trans hl⟩⟩
 
 theorem exists_scaled_division_index {r s t : ℕ} (s₀ : s ≠ 0) (h : s * r = t)
     (b : BoundedCoordinatePair (Fin g) r) :

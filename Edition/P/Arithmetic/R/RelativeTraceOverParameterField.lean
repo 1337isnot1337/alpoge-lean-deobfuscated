@@ -124,32 +124,32 @@ theorem alg_of_size_relTrace (hG : Good G) (hS : TranscendenceBasisAlgSize G) {�
     (hDegLe57 : (minpoly (gen E.y) θ).natDegree ≤ s) {x : E.K} (hx : x ∈ IntermediateField.adjoin (gen E.y) {θ})
     (hxs : AlgOfSize2 s E.y x) : AlgOfSize2 (G^[5] s) E.y (relTrace E θ x) := by
   classical
-  obtain ⟨⟨hMAux8, hR, -, -, -, hSp, -⟩, -⟩ := hS
+  obtain ⟨⟨hsSpec, hR, -, -, -, hSp, -⟩, -⟩ := hS
   have hn : (IntermediateField.adjoin.powerBasis hθ).dim ≤ s := by
     rw [IntermediateField.adjoin.powerBasis_dim]; exact hDegLe57
   have hsG : ∀ i j, i ≤ j → G^[i] s ≤ G^[j] s := fun i j hij => hG.iterate_growth_le_tower hij le_rfl
-  have hPowBound8 : ∀ j : ℕ, j ≤ s → AlgOfSize2 (G s) E.y (θ ^ j) := fun j hj => by
+  have hPowSize : ∀ j : ℕ, j ≤ s → AlgOfSize2 (G s) E.y (θ ^ j) := fun j hj => by
     have h := alg_of_size_aeval hR E (w := fun _ : Unit => θ) (fun _ => hθs)
       (bounded_mono178 (bounded_X_pow () j) hj)
     simpa using h
-  have hYAlgOfSize : ∀ i, AlgOfSize2 (G s) E.y (E.y i) := (hMAux8 E s θ θ hθs hθs).2.2.2.2.1
-  have hGOne : s ≤ G s := (hG.lowerTail s).le
-  have hCoeffBound : ∀ j : Fin (IntermediateField.adjoin.powerBasis hθ).dim, ∃ a : Fin (IntermediateField.adjoin.powerBasis hθ).dim → E.K, (∀ i, a i ∈ gen E.y ∧ AlgOfSize2 (G^[3] s) E.y (a i)) ∧
+  have hySize : ∀ i, AlgOfSize2 (G s) E.y (E.y i) := (hsSpec E s θ θ hθs hθs).2.2.2.2.1
+  have hsLeG : s ≤ G s := (hG.lowerTail s).le
+  have hCoeffs : ∀ j : Fin (IntermediateField.adjoin.powerBasis hθ).dim, ∃ a : Fin (IntermediateField.adjoin.powerBasis hθ).dim → E.K, (∀ i, a i ∈ gen E.y ∧ AlgOfSize2 (G^[3] s) E.y (a i)) ∧
       x * θ ^ (j : ℕ) = ∑ i, a i * θ ^ (i : ℕ) := fun j => by
     have hxj : AlgOfSize2 (G^[2] s) E.y (x * θ ^ (j : ℕ)) :=
-      (hMAux8 E (G s) x _ (alg_of_size_mono2 hxs hGOne) (hPowBound8 j (j.2.le.trans hn))).2.1
+      (hsSpec E (G s) x _ (alg_of_size_mono2 hxs hsLeG) (hPowSize j (j.2.le.trans hn))).2.1
     have hfy : E.StructuralData (G^[2] s) E.y := ⟨hτ.trans (hsG 0 2 (by norm_num)), hτ.trans (hsG 0 2 (by norm_num)),
-      fun i => alg_of_size_mono2 (hYAlgOfSize i) (hsG 1 2 (by norm_num))⟩
+      fun i => alg_of_size_mono2 (hySize i) (hsG 1 2 (by norm_num))⟩
     have hfp : E.StructuralData (G^[2] s) (fun i : Fin (IntermediateField.adjoin.powerBasis hθ).dim => θ ^ (i : ℕ)) :=
       ⟨hτ.trans (hsG 0 2 (by norm_num)), by simpa using hn.trans (hsG 0 2 (by norm_num)),
-        fun i => alg_of_size_mono2 (hPowBound8 i (i.2.le.trans hn)) (hsG 1 2 (by norm_num))⟩
+        fun i => alg_of_size_mono2 (hPowSize i (i.2.le.trans hn)) (hsG 1 2 (by norm_num))⟩
     have hmem : x * θ ^ (j : ℕ) ∈ Submodule.span (gen E.y) (Set.range fun i : Fin (IntermediateField.adjoin.powerBasis hθ).dim => θ ^ (i : ℕ)) := by
       have := mem_span_powers_of_mem_adjoin2 E hθ (⟨x, hx⟩ * (IntermediateField.adjoin.powerBasis hθ).basis j)
       rwa [MulMemClass.coe_mul, powerBasis_basis_eq_pow] at this
     obtain ⟨a, ha, hxa⟩ := hSp E (G^[2] s) E.τ (Fin (IntermediateField.adjoin.powerBasis hθ).dim) E.y _ _ hfy hfp hxj hmem
     exact ⟨a, fun i => ⟨(ha i).1, by simpa [Function.iterate_succ_apply'] using (ha i).2⟩, hxa⟩
-  choose a ha hxa using hCoeffBound
-  have hStepError : relTrace E θ x = ∑ j, a j j := by
+  choose a ha hxa using hCoeffs
+  have hSumEq : relTrace E θ x = ∑ j, a j j := by
     have h := relTrace_eq_sum_repr E hθ ⟨x, hx⟩
     simp only at h
     rw [h]
@@ -158,7 +158,7 @@ theorem alg_of_size_relTrace (hG : Good G) (hS : TranscendenceBasisAlgSize G) {�
     push_cast
     rw [powerBasis_basis_eq_pow]
     exact hxa j
-  rw [hStepError]
+  rw [hSumEq]
   have h := alg_of_size_sum hR E (fun j : Fin (IntermediateField.adjoin.powerBasis hθ).dim => (ha j j).2) (hs1.trans (hG.le_growth_iterate 3 s))
   refine alg_of_size_mono2 h ?_
   rw [show G^[5] s = G (G^[4] s) from Function.iterate_succ_apply' G 4 s]

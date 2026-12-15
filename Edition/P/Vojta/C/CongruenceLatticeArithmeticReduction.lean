@@ -338,7 +338,7 @@ theorem small_independent_rows_of_residue (additionLawsExistIff : HouseBoundsSta
       _ = Real.exp (M + (L - C1 * D) + (Y + (d + 1) * K * D)) := by rw [← Real.exp_add, ← Real.exp_add]
       _ < Real.exp (Real.log w) := Real.exp_lt_exp.mpr h3
       _ = w := hExpLogW
-  have hRelationBound := comap_congruence_lattice_is_box_dense additionLawsExistIff hT y w B hB1 hY hsize hLogBound51 hrel
+  have hMain := comap_congruence_lattice_is_box_dense additionLawsExistIff hT y w B hB1 hY hsize hLogBound51 hrel
   have hU : ∀ m : μ × Fin d → ℤ, (w : ℤ) • m ∈ (congruenceLattice y w).comap (powerBasisSum (d := d) θ) := by
     intro m
     rw [AddSubgroup.mem_comap, mem_congruence_lattice_iff]
@@ -348,10 +348,10 @@ theorem small_independent_rows_of_residue (additionLawsExistIff : HouseBoundsSta
     rw [Pi.smul_apply, smul_eq_mul, zsmul_eq_mul, zsmul_eq_mul]
     push_cast
     ring
-  obtain ⟨v, hvMem, hDetAux4, hvAlgOfSize⟩ := indep (μ × Fin d) ((congruenceLattice y w).comap (powerBasisSum (d := d) θ)) w B
-    (by omega) (by omega) hU hRelationBound
-  rw [← hM] at hvAlgOfSize
-  obtain ⟨e, he⟩ := exists_nonzero_det_power_basis_sum hind hd v hDetAux4
+  obtain ⟨v, hvMem, hDetLe, hvAlgSize⟩ := indep (μ × Fin d) ((congruenceLattice y w).comap (powerBasisSum (d := d) θ)) w B
+    (by omega) (by omega) hU hMain
+  rw [← hM] at hvAlgSize
+  obtain ⟨e, he⟩ := exists_nonzero_det_power_basis_sum hind hd v hDetLe
   have hDecomp : ∀ k : μ, ∃ t : 𝓞 F, ∃ u : μ → 𝓞 F, ∀ i, t * y i + (w : 𝓞 F) * u i = powerBasisSum θ (v (e k)) i := by
     intro k
     have := hvMem (e k)
@@ -370,7 +370,7 @@ theorem small_independent_rows_of_residue (additionLawsExistIff : HouseBoundsSta
     linear_combination (-(y i)) * h2
   have hVAbsBound : ∀ k p, |(v (e k) p : ℝ)| ≤ Real.exp (Real.log w + 2 * M + (C1 * D - L) / 2) := by
     intro k p
-    refine (hvAlgOfSize (e k) p).trans ?_
+    refine (hvAlgSize (e k) p).trans ?_
     set z : ℝ := M + (C1 * D - L) / 2 with hz
     have hsq : Real.sqrt ((M : ℝ) / B) ≤ Real.exp z := by
       rw [← Real.sqrt_sq (Real.exp_pos z).le]
@@ -412,7 +412,7 @@ theorem small_independent_rows_of_residue (additionLawsExistIff : HouseBoundsSta
           congr 1
           rw [hz]
           ring
-  have hCoordLogBound : ∀ k i, logHouse (powerBasisSum θ (v (e k)) i) ≤ Real.log w - L / 2 + (C - 1) * D := by
+  have hLogHouseLe : ∀ k i, logHouse (powerBasisSum θ (v (e k)) i) ≤ Real.log w - L / 2 + (C - 1) * D := by
     intro k i
     have hExponentNonneg : 0 ≤ Real.log w + 2 * M + (C1 * D - L) / 2 := by linarith
     have h1 := log_house_power_basis_sum_le additionLawsExistIff θ (v (e k)) i hExponentNonneg (fun a => hVAbsBound k (i, a))
@@ -433,7 +433,7 @@ theorem small_independent_rows_of_residue (additionLawsExistIff : HouseBoundsSta
       linarith [log_house_mul_le7 additionLawsExistIff (T k) (y i), hY i]
     refine ⟨?_, ?_, ?_⟩
     · rw [hentry]
-      have := hCoordLogBound k i
+      have := hLogHouseLe k i
       have h3 : (C - 1) * D = C * D - D := by ring
       linarith
     · linarith
@@ -443,7 +443,7 @@ theorem small_independent_rows_of_residue (additionLawsExistIff : HouseBoundsSta
         ring
       have h1 := log_house_add_le3 additionLawsExistIff (powerBasisSum θ (v (e k)) i) (-(T k * y i))
       rw [log_house_neg3 additionLawsExistIff] at h1
-      have h2 := hCoordLogBound k i
+      have h2 := hLogHouseLe k i
       have h3 : (C - 1) * D = C * D - D := by ring
       have h4 : max (logHouse (powerBasisSum θ (v (e k)) i)) (logHouse (T k * y i)) ≤
           max (Real.log w - L / 2 + (C - 1) * D) (Real.log w + residueConst * D + Y) := max_le_max h2 hLogHouseTY

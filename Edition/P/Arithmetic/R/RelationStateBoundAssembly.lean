@@ -17,8 +17,8 @@ import P.Arithmetic.P.PointOrTangentHeightAssembly
 namespace ArithmeticCore.WeightedCopyFamily
 open QuantitativeMatrixDescent
 
-theorem combine_relation_state_bounds : pointOrTangentBoundReduction := fun dual vertical relation simple coneMetricMatrix fibre hPowTwentyOne =>
-  point_or_tangent_assembly dual vertical coneMetricMatrix fibre hPowTwentyOne universal_poly_size_bounds universal_poly_eval_deriv block_log_height_split (block_log_height_sum_bound block_log_height_split)
+theorem combine_relation_state_bounds : pointOrTangentBoundReduction := fun dual vertical relation simple pointCase fibre tangentCase =>
+  point_or_tangent_assembly dual vertical pointCase fibre tangentCase universal_poly_size_bounds universal_poly_eval_deriv block_log_height_split (block_log_height_sum_bound block_log_height_split)
     descent_bound_properties maximal_state_exists (maximal_state_consequences relation (relation_extension_state_step relation simple))
 
 end ArithmeticCore.WeightedCopyFamily

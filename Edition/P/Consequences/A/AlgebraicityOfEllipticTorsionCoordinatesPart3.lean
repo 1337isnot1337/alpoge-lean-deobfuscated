@@ -90,22 +90,22 @@ private theorem torsion_coords_algebraic_of_finite {F : Type} [Field F] [Algebra
   have hStable5 : ∀ f : ℂ →ₐ[F] ℂ, ∀ z ∈ affineX '' T ∪ affineY '' T,
       f z ∈ affineX '' T ∪ affineY '' T := by
     intro f z hz
-    have hMapEq12 (P : (W.baseChange ℂ).toAffine.Point) (hP : P ∈ T) :
+    have hTorsionPt (P : (W.baseChange ℂ).toAffine.Point) (hP : P ∈ T) :
         Point.map (W' := W) f P ∈ T := by
       change n • Point.map (W' := W) f P = 0
       rw [← map_nsmul, show n • P = 0 from hP, map_zero]
-    rcases hz with ⟨P, hPLe, rfl⟩ | ⟨P, hPLe, rfl⟩
-    · refine Or.inl ⟨_, hMapEq12 P hPLe, ?_⟩
+    rcases hz with ⟨P, hPMem20, rfl⟩ | ⟨P, hPMem20, rfl⟩
+    · refine Or.inl ⟨_, hTorsionPt P hPMem20, ?_⟩
       cases P with
       | zero => exact (map_zero f).symm
       | some => rfl
-    · refine Or.inr ⟨_, hMapEq12 P hPLe, ?_⟩
+    · refine Or.inr ⟨_, hTorsionPt P hPMem20, ?_⟩
       cases P with
       | zero => exact (map_zero f).symm
       | some => rfl
-  have hPLe : (Point.some x y h : (W.baseChange ℂ).toAffine.Point) ∈ T := hP
-  exact ⟨is_algebraic_of_finite_stable_set hS hStable5 (Or.inl ⟨_, hPLe, rfl⟩),
-    is_algebraic_of_finite_stable_set hS hStable5 (Or.inr ⟨_, hPLe, rfl⟩)⟩
+  have hPMem20 : (Point.some x y h : (W.baseChange ℂ).toAffine.Point) ∈ T := hP
+  exact ⟨is_algebraic_of_finite_stable_set hS hStable5 (Or.inl ⟨_, hPMem20, rfl⟩),
+    is_algebraic_of_finite_stable_set hS hStable5 (Or.inr ⟨_, hPMem20, rfl⟩)⟩
 
 theorem torsion_coords_algebraic_over_rat (hU : CompatiblePeriodPairExists) (hF : WeierstrassPFiberDescription) {F : Type}
     [Field F] [NumberField F] (W : WeierstrassCurve F) (σ : F →+* ℂ) (hΔ : W.Δ ≠ 0) {n : ℕ}

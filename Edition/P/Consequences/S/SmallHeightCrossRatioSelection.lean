@@ -25,7 +25,7 @@ private lemma cross_ratio_eq_inv_difference_ratio {M : ℕ} [NeZero M] {e : Fin 
   have h0 := sub_ne_zero.mpr (hx k)
   have h1 := sub_ne_zero.mpr (hx (k + 1))
   have h2 := sub_ne_zero.mpr (hx (k + 2))
-  have hPair2 := sub_ne_zero.mpr hk
+  have hSubNe := sub_ne_zero.mpr hk
   simp only [invDiffVector]
   rw [inv_sub_inv_factorization (hx k) (hx (k + 2)), inv_sub_inv_factorization (hx k) (hx (k + 1)), crossRatio2]
   field_simp
@@ -63,7 +63,7 @@ theorem exists_triple_cross_ratio_height_le : CrossRatioHeightSelection := by
     rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   have hfin : (∏ k, ∏ᶠ v : FinitePlace K, ⨆ j, v (cyclicDifferencePair e x k j)) * P ^ M ≤
       (∏ᶠ v : FinitePlace K, ⨆ a, v (u a)) ^ M * S ^ 3 := by
-    have hsAux3 : ∀ k, (fun v : FinitePlace K ↦ ⨆ j, v (cyclicDifferencePair e x k j)).HasFiniteMulSupport :=
+    have hFiniteMulSupport : ∀ k, (fun v : FinitePlace K ↦ ⨆ j, v (cyclicDifferencePair e x k j)).HasFiniteMulSupport :=
       fun k ↦ finite_mul_support_sup_finite_place (hW k)
     have hsu := finite_mul_support_sup_finite_place hu
     have hsP := finite_mul_support_prime_norm_factor hx (IsPoleOrCollisionPrime e e' x) fun Q ⟨hg, _, h⟩ ↦
@@ -72,21 +72,21 @@ theorem exists_triple_cross_ratio_height_le : CrossRatioHeightSelection := by
         exact hp.ne'⟩) fun ⟨a, ha⟩ ↦ ⟨a, ha.ne⟩
     have hsS := finite_mul_support_prime_norm_factor hx (IsSimpleCollisionPrime e e' x) fun Q ⟨_, _, a, ha⟩ ↦
       ⟨a, by simp [ha]⟩
-    have hWBound15 : (fun v : FinitePlace K ↦ ∏ k, ⨆ j, v (cyclicDifferencePair e x k j)).HasFiniteMulSupport :=
-      Function.HasFiniteMulSupport.prod hsAux3 _
+    have hFinSupp : (fun v : FinitePlace K ↦ ∏ k, ⨆ j, v (cyclicDifferencePair e x k j)).HasFiniteMulSupport :=
+      Function.HasFiniteMulSupport.prod hFiniteMulSupport _
     have hPrimeNormSupport : (fun v : FinitePlace K ↦
         primeNormFactor (IsPoleOrCollisionPrime e e' x) (FinitePlace.maximalIdeal v) ^ M).HasFiniteMulSupport :=
       hsP.pow M
-    have hValueAux5 : (fun v : FinitePlace K ↦ (⨆ a, v (u a)) ^ M).HasFiniteMulSupport := hsu.pow M
-    have hLocal25 : (fun v : FinitePlace K ↦
+    have hPowFinSupp : (fun v : FinitePlace K ↦ (⨆ a, v (u a)) ^ M).HasFiniteMulSupport := hsu.pow M
+    have hCubeFinSupp : (fun v : FinitePlace K ↦
         primeNormFactor (IsSimpleCollisionPrime e e' x) (FinitePlace.maximalIdeal v) ^ 3).HasFiniteMulSupport :=
       hsS.pow 3
-    rw [prod_finprod_comm _ _ fun k _ ↦ hsAux3 k, finprod_pow hsP, finprod_pow hsu, finprod_pow hsS,
-      ← finprod_mul_distrib hWBound15 hPrimeNormSupport, ← finprod_mul_distrib hValueAux5 hLocal25]
-    refine finprod_le_finprod₀ (hWBound15.mul hPrimeNormSupport)
+    rw [prod_finprod_comm _ _ fun k _ ↦ hFiniteMulSupport k, finprod_pow hsP, finprod_pow hsu, finprod_pow hsS,
+      ← finprod_mul_distrib hFinSupp hPrimeNormSupport, ← finprod_mul_distrib hPowFinSupp hCubeFinSupp]
+    refine finprod_le_finprod₀ (hFinSupp.mul hPrimeNormSupport)
       (fun v ↦ mul_nonneg (Finset.prod_nonneg fun k _ ↦ Real.iSup_nonneg fun _ ↦ apply_nonneg _ _)
         (pow_nonneg (zero_le_one.trans (one_le_prime_norm_factor _ _)) _))
-      (hValueAux5.mul hLocal25) fun v ↦ ?_
+      (hPowFinSupp.mul hCubeFinSupp) fun v ↦ ?_
     obtain ⟨Q, rfl⟩ : ∃ Q, v = FinitePlace.mk Q := ⟨_, (FinitePlace.mk_maximalIdeal v).symm⟩
     simpa only [FinitePlace.maximalIdeal_mk] using finite_pair_product_norm_bound hM hx Q
   have key : (∏ k, mulHeight (cyclicDifferencePair e x k)) * P ^ M ≤ (2 ^ d * mulHeight u) ^ M * S ^ 3 := by
@@ -100,30 +100,30 @@ theorem exists_triple_cross_ratio_height_le : CrossRatioHeightSelection := by
               (Finset.prod_nonneg fun v _ ↦ pow_nonneg (Real.iSup_nonneg fun _ ↦
                 apply_nonneg _ _) _)) _)
       _ = _ := by ring
-  have hlog : ∑ k, logHeight (cyclicDifferencePair e x k) + M * log P ≤
+  have hHeightSum : ∑ k, logHeight (cyclicDifferencePair e x k) + M * log P ≤
       M * (d * log 2 + logHeight u) + 3 * log S := by
-    have hProdBound : 0 < ∏ k, mulHeight (cyclicDifferencePair e x k) :=
+    have hProdPos : 0 < ∏ k, mulHeight (cyclicDifferencePair e x k) :=
       Finset.prod_pos fun k _ ↦ mulHeight_pos _
-    have h := Real.log_le_log (mul_pos hProdBound (by positivity)) key
-    rw [Real.log_mul hProdBound.ne' (by positivity), Real.log_prod
+    have h := Real.log_le_log (mul_pos hProdPos (by positivity)) key
+    rw [Real.log_mul hProdPos.ne' (by positivity), Real.log_prod
       fun k _ ↦ (mulHeight_pos _).ne', Real.log_pow, Real.log_mul (by positivity) (by positivity),
       Real.log_pow, Real.log_mul (by positivity) (mulHeight_pos _).ne', Real.log_pow] at h
     simpa [logHeight_eq_log_mulHeight] using h
-  have hHeight : ∀ k, ht (crossRatio2 (e k) (e (k + 1)) (e (k + 2)) x) = logHeight (cyclicDifferencePair e x k) / d :=
+  have hHtEq : ∀ k, ht (crossRatio2 (e k) (e (k + 1)) (e (k + 2)) x) = logHeight (cyclicDifferencePair e x k) / d :=
     fun k ↦ by rw [cross_ratio_eq_inv_difference_ratio hx (he.1.ne (hk k).1), ht, logHeight₁_div_eq_logHeight]; rfl
   have hex : heightMinusMass e e' x = logHeight u / d - log P / d := by
     rw [← sum_log_norm_eq_log_prod]
     rfl
-  have hOff2 : simpleDifferenceMass e e' x = log S / d := by
+  have hEq : simpleDifferenceMass e e' x = log S / d := by
     rw [← sum_log_norm_eq_log_prod]
     rfl
   have hsum : ∑ k, ht (crossRatio2 (e k) (e (k + 1)) (e (k + 2)) x) ≤
       ∑ _k : Fin M, (heightMinusMass e e' x + 3 * simpleDifferenceMass e e' x / M + log 2) := by
-    have hMBound : (0 : ℝ) < M := by positivity
+    have hMPos : (0 : ℝ) < M := by positivity
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    simp only [hHeight, hex, hOff2]
+    simp only [hHtEq, hex, hEq]
     rw [← Finset.sum_div, div_le_iff₀ hd]
-    have auxiliaryBlockCompatibility : (M : ℝ) * (logHeight u / d - log P / d + 3 * (log S / d) / M + log 2) * d =
+    have hScaledEq : (M : ℝ) * (logHeight u / d - log P / d + 3 * (log S / d) / M + log 2) * d =
         M * (d * log 2 + logHeight u) + 3 * log S - M * log P := by
       field_simp
       ring

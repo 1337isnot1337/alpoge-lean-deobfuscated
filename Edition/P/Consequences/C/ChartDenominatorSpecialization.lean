@@ -29,13 +29,13 @@ theorem exists_chart_denominator_identity (hBox11 : Size2.BoxEstimates G) {E : I
     have hle : Algebra.adjoin ℚ (Set.range z) ≤ (Algebra.adjoin (gen c) (Set.range z)).restrictScalars ℚ :=
       Algebra.adjoin_le Algebra.subset_adjoin
     exact isIntegral_algebraMap (R := Algebra.adjoin (gen c) (Set.range z)) (A := E.K) (x := ⟨u⁻¹, hle hmem⟩)
-  obtain ⟨W, hMon, -, hValid3, hW⟩ := hBox11.integral2 E g Empty (Option ι) c z u⁻¹ hc hz hρ hint
+  obtain ⟨W, hMonic, -, hWDeg, hW⟩ := hBox11.integral2 E g Empty (Option ι) c z u⁻¹ hc hz hρ hint
   have hbot : gen c = ⊥ := by rw [gen, Set.range_eq_empty, IntermediateField.adjoin_empty]
-  have hClosed4 : ∀ k a, ∃ n : ℤ, (((2 ^ G (G g)).factorial : ℕ) : E.K) * ((W.coeff k).coeff a : E.K) = n := by
+  have hIntCoeff : ∀ k a, ∃ n : ℤ, (((2 ^ G (G g)).factorial : ℕ) : E.K) * ((W.coeff k).coeff a : E.K) = n := by
     intro k a
-    have hMem7 : ((W.coeff k).coeff a : E.K) ∈ (⊥ : IntermediateField ℚ E.K) := hbot ▸ ((W.coeff k).coeff a).2
-    exact ValuativeChartBound.exists_int_eq_factorial_mul_rat hBox11 hτ hy hMem7 ((hValid3 k).2 a)
-  choose coeffWitness hPBound4 using fun k => ValuativeChartBound.exists_int_poly_of_scaled_coeffs (W.coeff k) ((2 ^ G (G g)).factorial) (hClosed4 k)
+    have hCoeffRat : ((W.coeff k).coeff a : E.K) ∈ (⊥ : IntermediateField ℚ E.K) := hbot ▸ ((W.coeff k).coeff a).2
+    exact ValuativeChartBound.exists_int_eq_factorial_mul_rat hBox11 hτ hy hCoeffRat ((hWDeg k).2 a)
+  choose coeffWitness hPBound4 using fun k => ValuativeChartBound.exists_int_poly_of_scaled_coeffs (W.coeff k) ((2 ^ G (G g)).factorial) (hIntCoeff k)
   set m := W.natDegree
   refine ⟨-(∑ k ∈ Finset.range m, coeffWitness k * X none ^ (m - 1 - k)), ?_⟩
   have hsum : ∑ k ∈ Finset.range (m + 1), aeval z (W.coeff k) * u⁻¹ ^ k = 0 := by
@@ -51,16 +51,16 @@ theorem exists_chart_denominator_identity (hBox11 : Size2.BoxEstimates G) {E : I
     rw [e, inv_pow]
     field_simp
   have hlast : aeval z (W.coeff m) = 1 := by
-    rw [show W.coeff m = 1 from hMon.coeff_natDegree, map_one]
+    rw [show W.coeff m = 1 from hMonic.coeff_natDegree, map_one]
   rw [Finset.sum_range_succ, hlast, Nat.sub_self, pow_zero, mul_one] at hmul
   simp only [map_neg, map_sum, map_mul, map_pow, aeval_X, hPBound4]
-  have hPointwise : ∀ k ∈ Finset.range m, u * ((((2 ^ G (G g)).factorial : ℕ) : E.K) * aeval z (W.coeff k) *
+  have hTermEq : ∀ k ∈ Finset.range m, u * ((((2 ^ G (G g)).factorial : ℕ) : E.K) * aeval z (W.coeff k) *
       z none ^ (m - 1 - k)) = (((2 ^ G (G g)).factorial : ℕ) : E.K) * (aeval z (W.coeff k) * u ^ (m - k)) := by
     intro k hk
     have hkLe18 : m - k = (m - 1 - k) + 1 := by have := Finset.mem_range.mp hk; omega
     rw [hkLe18, pow_succ]
     ring
-  rw [mul_neg, Finset.mul_sum, Finset.sum_congr rfl hPointwise, ← Finset.mul_sum]
+  rw [mul_neg, Finset.mul_sum, Finset.sum_congr rfl hTermEq, ← Finset.mul_sum]
   have h1 : ∑ k ∈ Finset.range m, aeval z (W.coeff k) * u ^ (m - k) = -1 := by linear_combination hmul
   rw [h1]
   ring

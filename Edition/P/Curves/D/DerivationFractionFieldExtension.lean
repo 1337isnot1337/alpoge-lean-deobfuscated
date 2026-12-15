@@ -98,15 +98,15 @@ theorem derivation_mem_of_unit_mul {F K : Type} [Field F] [Field K] [Algebra F K
     (W : ValuationSubring K) (f s : K) (hf : f ∈ W) (hs : W.valuation s = 1) (h1 : δ s ∈ W)
     (h2 : δ (s * f) ∈ W) : δ f ∈ W := by
   have s0 : s ≠ 0 := by rintro rfl; simp at hs
-  have stateLabels : s⁻¹ ∈ W := by rw [← W.valuation_le_one_iff]; simp [hs]
+  have hInvMem : s⁻¹ ∈ W := by rw [← W.valuation_le_one_iff]; simp [hs]
   have e : δ f = s⁻¹ * (δ (s * f) - f * δ s) := by
     rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]; field_simp; ring
-  rw [e]; exact mul_mem stateLabels (sub_mem h2 (mul_mem hf h1))
+  rw [e]; exact mul_mem hInvMem (sub_mem h2 (mul_mem hf h1))
 
-theorem derivation_coeff_of_mul {L N : Type} [Field L] [AddCommGroup N] [Module L N] (DomainSizeBound : L → N)
-    (hD : ∀ x y, DomainSizeBound (x * y) = x • DomainSizeBound y + y • DomainSizeBound x) (ω : N) (s f readIdx logDetDefect dfAux : L) (hs : s ≠ 0)
-    (h1 : DomainSizeBound (s * f) = dfAux • ω) (h2 : DomainSizeBound s = readIdx • ω) (h3 : dfAux = s * logDetDefect + f * readIdx) :
-    DomainSizeBound f = logDetDefect • ω := by
+theorem derivation_coeff_of_mul {L N : Type} [Field L] [AddCommGroup N] [Module L N] (deriv9 : L → N)
+    (hD : ∀ x y, deriv9 (x * y) = x • deriv9 y + y • deriv9 x) (ω : N) (s f readIdx logDetDefect dfAux : L) (hs : s ≠ 0)
+    (h1 : deriv9 (s * f) = dfAux • ω) (h2 : deriv9 s = readIdx • ω) (h3 : dfAux = s * logDetDefect + f * readIdx) :
+    deriv9 f = logDetDefect • ω := by
   rw [hD, h2, h3, smul_smul, add_smul] at h1
   have h := add_right_cancel h1
   rw [← smul_smul] at h
@@ -115,19 +115,19 @@ theorem derivation_coeff_of_mul {L N : Type} [Field L] [AddCommGroup N] [Module 
 theorem ext_algebraMap_base (M : ImportedModel) (B : Subalgebra M.O M.K) [IsFractionRing B M.K]
     (d : Derivation M.O B B) (a : M.F) : ext d (algebraMap M.F M.K a) = 0 := by
   obtain ⟨p, q, hq, rfl⟩ := IsFractionRing.div_surjective (A := M.O) a
-  have hqPos2 : q ≠ 0 := nonZeroDivisors.ne_zero hq
-  have hQLe : algebraMap M.O B q ≠ 0 := by
+  have hqNeZero : q ≠ 0 := nonZeroDivisors.ne_zero hq
+  have hqMapNeZero : algebraMap M.O B q ≠ 0 := by
     intro h
     have h' : algebraMap M.O M.K q = 0 := by
       rw [IsScalarTower.algebraMap_apply M.O B M.K, h, map_zero]
     rw [IsScalarTower.algebraMap_apply M.O M.F M.K] at h'
-    exact hqPos2 ((map_eq_zero_iff _ (IsFractionRing.injective M.O M.F)).1
+    exact hqNeZero ((map_eq_zero_iff _ (IsFractionRing.injective M.O M.F)).1
       ((map_eq_zero_iff _ (algebraMap M.F M.K).injective).1 h'))
   have e : algebraMap M.F M.K (algebraMap M.O M.F p / algebraMap M.O M.F q) =
       algebraMap B M.K (algebraMap M.O B p) / algebraMap B M.K (algebraMap M.O B q) := by
     rw [map_div₀, ← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply,
       ← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply]
-  rw [e, ext_div d _ _ hQLe]; unfold quotientDerivative4; simp
+  rw [e, ext_div d _ _ hqMapNeZero]; unfold quotientDerivative4; simp
 
 def extendedDerivation (M : ImportedModel) (B : Subalgebra M.O M.K) [IsFractionRing B M.K] (d : Derivation M.O B B) :
     Derivation M.F M.K M.K where
@@ -144,47 +144,47 @@ def extendedDerivation (M : ImportedModel) (B : Subalgebra M.O M.K) [IsFractionR
 
 theorem mem_and_derivation_mem_of_smul_mem (M : ImportedModel) (B : Subalgebra M.O M.K) [IsFractionRing B M.K]
     (d : Derivation M.O B B) (P : ValuationSubring M.K) (hP : Over M.F P)
-    (hBTau : (B : Set M.K) ⊆ P) (x : M.K) (a : M.O) (ha : a ≠ 0) (hx : a • x ∈ B) :
+    (hBSub2 : (B : Set M.K) ⊆ P) (x : M.K) (a : M.O) (ha : a ≠ 0) (hx : a • x ∈ B) :
     x ∈ P ∧ extendedDerivation M B d x ∈ P := by
   set u := algebraMap M.F M.K (algebraMap M.O M.F a) with huDef
   have hu : u ≠ 0 :=
     (map_ne_zero _).2 ((map_ne_zero_iff _ (IsFractionRing.injective M.O M.F)).2 ha)
   have hax : a • x = u * x := by rw [Algebra.smul_def, IsScalarTower.algebraMap_apply M.O M.F M.K]
   have hui : u⁻¹ ∈ P := by rw [huDef, ← map_inv₀]; exact hP _
-  have hTwoLe : extendedDerivation M B d (a • x) ∈ P := by
+  have hDerivMem : extendedDerivation M B d (a • x) ∈ P := by
     have h : extendedDerivation M B d (a • x) = ((d ⟨_, hx⟩ : B) : M.K) := ext_algebraMap d ⟨_, hx⟩
-    rw [h]; exact hBTau (d _).2
+    rw [h]; exact hBSub2 (d _).2
   refine ⟨?_, ?_⟩
   · have e1 : x = u⁻¹ * (a • x) := by rw [hax]; field_simp
-    rw [e1]; exact mul_mem hui (hBTau hx)
+    rw [e1]; exact mul_mem hui (hBSub2 hx)
   · have e2 : extendedDerivation M B d x = u⁻¹ * extendedDerivation M B d (a • x) := by
-      have hDeltaLe2 : extendedDerivation M B d u = 0 := Derivation.map_algebraMap _ _
-      rw [hax, Derivation.leibniz, smul_eq_mul, smul_eq_mul, hDeltaLe2, mul_zero, add_zero]
+      have hDerivAlgZero : extendedDerivation M B d u = 0 := Derivation.map_algebraMap _ _
+      rw [hax, Derivation.leibniz, smul_eq_mul, smul_eq_mul, hDerivAlgZero, mul_zero, add_zero]
       field_simp
-    rw [e2]; exact mul_mem hui hTwoLe
+    rw [e2]; exact mul_mem hui hDerivMem
 
 end derivation_integrality_proof
 
 theorem derivation_integrality_proof : ChartReductionOfEtaleDerivations := by
-  intro hValuationCriterion hCF hComp hCA hRepr2 M Γ z c hc hVAux4 hz
+  intro hFieldAux hCF hComp hCA hRepr M Γ z c hc hVAux hz
   obtain ⟨hRatioBound, hNotMem, het⟩ := M.atlas.chart2 c hc
   have := hRatioBound
-  obtain ⟨d, hBasicBound, hDLeMul⟩ := hCF M.O c.1 ⟨c.2, hNotMem⟩ het
+  obtain ⟨d, hdEval, hdAux⟩ := hCF M.O c.1 ⟨c.2, hNotMem⟩ het
   set δ := derivation_integrality_proof.extendedDerivation M c.1 d with hDeltaDef
-  have hDeltaAux14 : ∀ x (hx : x ∈ c.1), δ x = ((d ⟨x, hx⟩ : c.1) : M.K) := fun x hx =>
+  have hDeltaEq : ∀ x (hx : x ∈ c.1), δ x = ((d ⟨x, hx⟩ : c.1) : M.K) := fun x hx =>
     derivation_integrality_proof.ext_algebraMap d ⟨x, hx⟩
-  have hDeltaClosed : ∀ x ∈ c.1, δ x ∈ c.1 := fun x hx => by rw [hDeltaAux14 x hx]; exact (d _).2
-  have hDeltaZ : δ z.1 = 1 := by rw [hz, hDeltaAux14 _ hNotMem, hBasicBound]; rfl
-  have hDelta19 : ∀ a : M.O, δ (algebraMap M.O M.K a) = 0 := fun a => by
+  have hDeltaClosed : ∀ x ∈ c.1, δ x ∈ c.1 := fun x hx => by rw [hDeltaEq x hx]; exact (d _).2
+  have hDeltaZ : δ z.1 = 1 := by rw [hz, hDeltaEq _ hNotMem, hdEval]; rfl
+  have hDeltaConst : ∀ a : M.O, δ (algebraMap M.O M.K a) = 0 := fun a => by
     rw [IsScalarTower.algebraMap_apply M.O M.F M.K]; exact δ.map_algebraMap _
-  have hPreliminary : ∀ b : c.1, KaehlerDifferential.D M.F M.K (b : M.K) =
+  have hKaehlerD : ∀ b : c.1, KaehlerDifferential.D M.F M.K (b : M.K) =
       δ b • KaehlerDifferential.D M.F M.K c.2 := by
     intro b
     have : SMulCommClass M.F c.1 M.K := ⟨fun a b x => by simp only [Algebra.smul_def]; ring⟩
-    have h := congrArg (KaehlerDifferential.map M.O M.F c.1 M.K) (hDLeMul b)
+    have h := congrArg (KaehlerDifferential.map M.O M.F c.1 M.K) (hdAux b)
     rw [KaehlerDifferential.map_D, map_smul, KaehlerDifferential.map_D,
       ← algebraMap_smul M.K] at h
-    rw [hDeltaAux14 b.1 b.2]; exact h
+    rw [hDeltaEq b.1 b.2]; exact h
   have hK : ∀ f, KaehlerDifferential.D M.F M.K f = δ f • KaehlerDifferential.D M.F M.K z.1 := by
     intro f
     obtain ⟨b, s, hs, rfl⟩ := derivation_integrality_proof.exists_eq_div (B := c.1) (K := M.K) f
@@ -194,33 +194,33 @@ theorem derivation_integrality_proof : ChartReductionOfEtaleDerivations := by
       field_simp
     rw [hz]
     refine derivation_integrality_proof.derivation_coeff_of_mul (KaehlerDifferential.D M.F M.K)
-      (fun x y => Derivation.leibniz _ x y) _ (s : M.K) _ (δ s) _ (δ b) hs' ?_ (hPreliminary s) ?_
-    · rw [e]; exact hPreliminary b
+      (fun x y => Derivation.leibniz _ x y) _ (s : M.K) _ (δ s) _ (δ b) hs' ?_ (hKaehlerD s) ?_
+    · rw [e]; exact hKaehlerD b
     · rw [← e, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
   have h3 : ∀ P : ValuationSubring M.K, Over M.F P → (c.1 : Set M.K) ⊆ P → ∀ f ∈ P, δ f ∈ P := by
-    intro P hP hBTau f hf
+    intro P hP hBSub2 f hf
     have hA := (hCA M c hc).1
     have hmem := (hCA M c hc).2.2
-    obtain ⟨-, -, hW⟩ := hValuationCriterion M.K (Algebra.adjoin M.F (c.1 : Set M.K)).toSubring hA.isDedekind
+    obtain ⟨-, -, hW⟩ := hFieldAux M.K (Algebra.adjoin M.F (c.1 : Set M.K)).toSubring hA.isDedekind
       hA.fraction
-    have hAAux : ((Algebra.adjoin M.F (c.1 : Set M.K)).toSubring : Set M.K) ⊆ P := fun x hx => by
+    have hAdjoinSub : ((Algebra.adjoin M.F (c.1 : Set M.K)).toSubring : Set M.K) ⊆ P := fun x hx => by
       obtain ⟨a, ha, hax⟩ := (hmem x).1 hx
-      exact (derivation_integrality_proof.mem_and_derivation_mem_of_smul_mem M c.1 d P hP hBTau x a ha hax).1
-    obtain ⟨s, hs, hWitness, hMulEvalBound⟩ := (hW P hAAux).1 f hf
-    obtain ⟨a, ha, has_transfer⟩ := (hmem s).1 hs
-    obtain ⟨a', ha', haEq3⟩ := (hmem (s * f)).1 hMulEvalBound
-    exact derivation_integrality_proof.derivation_mem_of_unit_mul δ P f s hf hWitness (derivation_integrality_proof.mem_and_derivation_mem_of_smul_mem M c.1 d P hP hBTau s a ha has_transfer).2
-      (derivation_integrality_proof.mem_and_derivation_mem_of_smul_mem M c.1 d P hP hBTau _ a' ha' haEq3).2
-  have hGAux := ((hRepr2 M Γ).2.2.2.2 c hc hVAux4).1
-  have hVAux5 : ∀ f ∈ Γ.V, δ f ∈ Γ.V := fun f hf => by
-    obtain ⟨s, hs, hWitness, hMulEvalBound⟩ := hGAux f hf
-    exact derivation_integrality_proof.derivation_mem_of_unit_mul δ Γ.V f s hf hWitness (hVAux4 (hDeltaClosed s hs)) (hVAux4 (hDeltaClosed _ hMulEvalBound))
-  have hRhoPos := (hComp M.K Γ.L Γ.V Γ.ρ ⊤ Γ.surjective_to_field).1
+      exact (derivation_integrality_proof.mem_and_derivation_mem_of_smul_mem M c.1 d P hP hBSub2 x a ha hax).1
+    obtain ⟨s, hs, hWitness, hsProp2⟩ := (hW P hAdjoinSub).1 f hf
+    obtain ⟨a, ha, haEq⟩ := (hmem s).1 hs
+    obtain ⟨a', ha', haEq3⟩ := (hmem (s * f)).1 hsProp2
+    exact derivation_integrality_proof.derivation_mem_of_unit_mul δ P f s hf hWitness (derivation_integrality_proof.mem_and_derivation_mem_of_smul_mem M c.1 d P hP hBSub2 s a ha haEq).2
+      (derivation_integrality_proof.mem_and_derivation_mem_of_smul_mem M c.1 d P hP hBSub2 _ a' ha' haEq3).2
+  have hReprSpec := ((hRepr M Γ).2.2.2.2 c hc hVAux).1
+  have hDeltaMemV : ∀ f ∈ Γ.V, δ f ∈ Γ.V := fun f hf => by
+    obtain ⟨s, hs, hWitness, hsProp2⟩ := hReprSpec f hf
+    exact derivation_integrality_proof.derivation_mem_of_unit_mul δ Γ.V f s hf hWitness (hVAux (hDeltaClosed s hs)) (hVAux (hDeltaClosed _ hsProp2))
+  have hCompSpec := (hComp M.K Γ.L Γ.V Γ.ρ ⊤ Γ.surjective_to_field).1
   have hlt : ∀ x ∈ Γ.V, Γ.V.valuation x < 1 → Γ.V.valuation (δ x) < 1 := by
     intro x hx hx1
     by_cases x0 : x = 0
     · simp [x0]
-    obtain ⟨a, ha⟩ := (hRepr2 M Γ).2.2.1 x
+    obtain ⟨a, ha⟩ := (hRepr M Γ).2.2.1 x
     have hvx : Γ.V.valuation x ≠ 0 := by simpa using x0
     have u0 : algebraMap M.F M.K a ≠ 0 := by
       intro h; rw [h, map_zero] at ha; exact hvx ha
@@ -230,21 +230,21 @@ theorem derivation_integrality_proof : ChartReductionOfEtaleDerivations := by
       conv_lhs => rw [show x = algebraMap M.F M.K a * (x / algebraMap M.F M.K a) by field_simp]
       rw [Derivation.leibniz, Derivation.map_algebraMap, smul_zero, add_zero, smul_eq_mul]
     rw [e, map_mul, ← ha]
-    exact lt_of_le_of_lt (mul_le_of_le_one_right' ((Γ.V.valuation_le_one_iff _).2 (hVAux5 _ hg))) hx1
-  let deltaV : Γ.V → Γ.V := fun f => ⟨δ f.1, hVAux5 f.1 f.2⟩
-  have hVariance : ∀ f g : Γ.V, Γ.ρ f = Γ.ρ g → Γ.ρ (deltaV f) = Γ.ρ (deltaV g) := by
+    exact lt_of_le_of_lt (mul_le_of_le_one_right' ((Γ.V.valuation_le_one_iff _).2 (hDeltaMemV _ hg))) hx1
+  let deltaV : Γ.V → Γ.V := fun f => ⟨δ f.1, hDeltaMemV f.1 f.2⟩
+  have hRhoCompat : ∀ f g : Γ.V, Γ.ρ f = Γ.ρ g → Γ.ρ (deltaV f) = Γ.ρ (deltaV g) := by
     intro f g h
     rw [← sub_eq_zero, ← map_sub] at h ⊢
-    have e : deltaV f - deltaV g = ⟨δ (f - g).1, hVAux5 _ (f - g).2⟩ := Subtype.ext (by simp [deltaV, map_sub])
-    rw [e, hRhoPos]; exact hlt _ (f - g).2 ((hRhoPos _).1 h)
+    have e : deltaV f - deltaV g = ⟨δ (f - g).1, hDeltaMemV _ (f - g).2⟩ := Subtype.ext (by simp [deltaV, map_sub])
+    rw [e, hCompSpec]; exact hlt _ (f - g).2 ((hCompSpec _).1 h)
   let r : Γ.L → Γ.L := fun y => Γ.ρ (deltaV (Function.surjInv Γ.surjective_to_field y))
-  have hr : ∀ f, r (Γ.ρ f) = Γ.ρ (deltaV f) := fun f => hVariance _ _ (Function.surjInv_eq Γ.surjective_to_field _)
+  have hr : ∀ f, r (Γ.ρ f) = Γ.ρ (deltaV f) := fun f => hRhoCompat _ _ (Function.surjInv_eq Γ.surjective_to_field _)
   have hDeltaAdd2 : ∀ f g, deltaV (f + g) = deltaV f + deltaV g := fun f g => Subtype.ext (by simp [deltaV])
   have hDeltaMul5 : ∀ f g, deltaV (f * g) = f * deltaV g + g * deltaV f := fun f g =>
     Subtype.ext (by simp [deltaV, Derivation.leibniz])
   have hDeltaOne2 : deltaV 1 = 0 := Subtype.ext (by simp [deltaV])
-  have hDeltaBase : ∀ a : M.O, deltaV ⟨_, Γ.base a⟩ = 0 := fun a => Subtype.ext (by simp [deltaV, hDelta19])
-  let hDepL : Derivation M.residueField4 Γ.L Γ.L :=
+  have hDeltaBase : ∀ a : M.O, deltaV ⟨_, Γ.base a⟩ = 0 := fun a => Subtype.ext (by simp [deltaV, hDeltaConst])
+  let liftDerivation : Derivation M.residueField4 Γ.L Γ.L :=
     { toFun := r
       map_add' := by
         intro x y
@@ -267,20 +267,20 @@ theorem derivation_integrality_proof : ChartReductionOfEtaleDerivations := by
         obtain ⟨g, rfl⟩ := Γ.surjective_to_field y
         show r (Γ.ρ f * Γ.ρ g) = Γ.ρ f • r (Γ.ρ g) + Γ.ρ g • r (Γ.ρ f)
         rw [← map_mul, hr, hr, hr, hDeltaMul5, smul_eq_mul, smul_eq_mul, map_add, map_mul, map_mul] }
-  have hz' : z = ⟨c.2, hVAux4 hNotMem⟩ := Subtype.ext hz
-  have hRhoOne4 : hDepL (Γ.ρ z) = 1 := by
+  have hz' : z = ⟨c.2, hVAux hNotMem⟩ := Subtype.ext hz
+  have hRhoOne4 : liftDerivation (Γ.ρ z) = 1 := by
     show r (Γ.ρ z) = 1
     have e : deltaV z = 1 := Subtype.ext (by simp [deltaV, hDeltaZ])
     rw [hr, e, map_one]
   have h4 : KaehlerDifferential.D M.residueField4 Γ.L (Γ.ρ z) ≠ 0 := by
     intro h
-    have e := hDepL.liftKaehlerDifferential_comp_D (Γ.ρ z)
+    have e := liftDerivation.liftKaehlerDifferential_comp_D (Γ.ρ z)
     rw [h, map_zero, hRhoOne4] at e
     exact one_ne_zero e.symm
-  have hBAux7 : ∀ x (hx : x ∈ c.1), KaehlerDifferential.D M.residueField4 Γ.L (Γ.ρ ⟨x, hVAux4 hx⟩) =
-      Γ.ρ (deltaV ⟨x, hVAux4 hx⟩) • KaehlerDifferential.D M.residueField4 Γ.L (Γ.ρ z) := by
+  have hKaehlerRho : ∀ x (hx : x ∈ c.1), KaehlerDifferential.D M.residueField4 Γ.L (Γ.ρ ⟨x, hVAux hx⟩) =
+      Γ.ρ (deltaV ⟨x, hVAux hx⟩) • KaehlerDifferential.D M.residueField4 Γ.L (Γ.ρ z) := by
     let j : c.1 →+* Γ.V :=
-      { toFun := fun b => ⟨b.1, hVAux4 b.2⟩, map_one' := rfl, map_mul' := fun _ _ => rfl,
+      { toFun := fun b => ⟨b.1, hVAux b.2⟩, map_one' := rfl, map_mul' := fun _ _ => rfl,
         map_zero' := rfl, map_add' := fun _ _ => rfl }
     let : Algebra c.1 Γ.L := (Γ.ρ.comp j).toAlgebra
     let : Algebra M.O Γ.L := ((algebraMap M.residueField4 Γ.L).comp (algebraMap M.O M.residueField4)).toAlgebra
@@ -288,22 +288,22 @@ theorem derivation_integrality_proof : ChartReductionOfEtaleDerivations := by
     have : IsScalarTower M.O c.1 Γ.L := IsScalarTower.of_algebraMap_eq (fun a => (Γ.const a).symm)
     have : SMulCommClass M.residueField4 c.1 Γ.L := ⟨fun a b x => by simp only [Algebra.smul_def]; ring⟩
     intro x hx
-    have h := congrArg (KaehlerDifferential.map M.O M.residueField4 c.1 Γ.L) (hDLeMul ⟨x, hx⟩)
+    have h := congrArg (KaehlerDifferential.map M.O M.residueField4 c.1 Γ.L) (hdAux ⟨x, hx⟩)
     rw [KaehlerDifferential.map_D, map_smul, KaehlerDifferential.map_D,
       ← algebraMap_smul Γ.L] at h
-    have e : Γ.ρ (deltaV ⟨x, hVAux4 hx⟩) = algebraMap c.1 Γ.L (d ⟨x, hx⟩) :=
-      congrArg Γ.ρ (Subtype.ext (hDeltaAux14 x hx))
+    have e : Γ.ρ (deltaV ⟨x, hVAux hx⟩) = algebraMap c.1 Γ.L (d ⟨x, hx⟩) :=
+      congrArg Γ.ρ (Subtype.ext (hDeltaEq x hx))
     rw [hz', e]; exact h
   have h5 : ∀ f : Γ.V, ∃ f' : Γ.V, f'.1 = δ f.1 ∧
       KaehlerDifferential.D M.residueField4 Γ.L (Γ.ρ f) = Γ.ρ f' • KaehlerDifferential.D M.residueField4 Γ.L (Γ.ρ z) := by
     intro f
     refine ⟨deltaV f, rfl, ?_⟩
-    obtain ⟨s, hs, hWitness, hMulEvalBound⟩ := hGAux f.1 f.2
-    have hS : Γ.ρ ⟨s, hVAux4 hs⟩ ≠ 0 := by rw [Ne, hRhoPos]; simp [hWitness]
+    obtain ⟨s, hs, hWitness, hsProp2⟩ := hReprSpec f.1 f.2
+    have hS : Γ.ρ ⟨s, hVAux hs⟩ ≠ 0 := by rw [Ne, hCompSpec]; simp [hWitness]
     refine derivation_integrality_proof.derivation_coeff_of_mul (KaehlerDifferential.D M.residueField4 Γ.L)
-      (fun x y => Derivation.leibniz _ x y) _ (Γ.ρ ⟨s, hVAux4 hs⟩) (Γ.ρ f) (Γ.ρ (deltaV ⟨s, hVAux4 hs⟩))
-      (Γ.ρ (deltaV f)) (Γ.ρ (deltaV ⟨s * f.1, hVAux4 hMulEvalBound⟩)) hS ?_ (hBAux7 s hs) ?_
-    · rw [← map_mul]; exact hBAux7 _ hMulEvalBound
+      (fun x y => Derivation.leibniz _ x y) _ (Γ.ρ ⟨s, hVAux hs⟩) (Γ.ρ f) (Γ.ρ (deltaV ⟨s, hVAux hs⟩))
+      (Γ.ρ (deltaV f)) (Γ.ρ (deltaV ⟨s * f.1, hVAux hsProp2⟩)) hS ?_ (hKaehlerRho s hs) ?_
+    · rw [← map_mul]; exact hKaehlerRho _ hsProp2
     · rw [← map_mul, ← map_mul, ← map_add, ← hDeltaMul5]; rfl
   exact ⟨δ, hDeltaZ, hK, h3, h4, h5⟩
 

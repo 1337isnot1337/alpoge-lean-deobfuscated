@@ -33,18 +33,18 @@ private theorem ncard_prime_sq_shifts_le_nat {k : ℕ} {p a : Fin k → ℕ} (hp
   set Q := ∏ i, p i ^ 2 with hQ
   calc _ ≤ ((Finset.range (L / Q + 1) : Finset ℕ) : Set ℕ).ncard := by
         refine Set.ncard_le_ncard_of_injOn (fun n => (n - x) / Q) ?_ ?_ (Finset.finite_toSet _)
-        · rintro n ⟨hxn, hnBound, -⟩
+        · rintro n ⟨hxn, hNMem, -⟩
           simp only [Finset.coe_range, Set.mem_Iio]
           exact Nat.lt_succ_of_le (Nat.div_le_div_right (by omega))
         · rintro n ⟨hxn, -, hn⟩ m ⟨hxm, -, hm⟩ h
           have h' : n - x + x ≡ m - x + x [MOD Q] := by
             rw [Nat.sub_add_cancel hxn, Nat.sub_add_cancel hxm]
             exact modEq_prod_prime_sq_of_shift_dvd hp hinj hn hm
-          have hCongr3 : (n - x) % Q = (m - x) % Q := Nat.ModEq.add_right_cancel' x h'
+          have hModEq : (n - x) % Q = (m - x) % Q := Nat.ModEq.add_right_cancel' x h'
           have e : n - x = m - x := by
             rw [← Nat.div_add_mod (n - x) Q, ← Nat.div_add_mod (m - x) Q]
             simp only at h
-            rw [h, hCongr3]
+            rw [h, hModEq]
           omega
     _ = L / Q + 1 := by rw [Set.ncard_coe_finset, Finset.card_range]
 

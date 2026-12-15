@@ -24,15 +24,15 @@ theorem exists_pos_den_mul_val_eq_int (Q : BinaryPolynomial2) : ∃ D : ℕ, 0 <
     rw [mul_comm]
     exact Rat.mul_den_eq_num a
   | add p q hp hq =>
-    obtain ⟨baseDim, hDCondition, hp⟩ := hp
-    obtain ⟨LocalChartData, hDerivAux2, hq⟩ := hq
-    refine ⟨baseDim * LocalChartData, Nat.mul_pos hDCondition hDerivAux2, fun z => ?_⟩
+    obtain ⟨denomP, hDenomPPos, hp⟩ := hp
+    obtain ⟨LocalChartData, hDenomQPos, hq⟩ := hq
+    refine ⟨denomP * LocalChartData, Nat.mul_pos hDenomPPos hDenomQPos, fun z => ?_⟩
     obtain ⟨mp, hmp⟩ := hp z
-    obtain ⟨hqMem3, hRatioBound5⟩ := hq z
-    refine ⟨LocalChartData * mp + baseDim * hqMem3, ?_⟩
-    simp only [val, ev, map_add] at hmp hRatioBound5 ⊢
+    obtain ⟨numerQ, hNumerQSpec⟩ := hq z
+    refine ⟨LocalChartData * mp + denomP * numerQ, ?_⟩
+    simp only [val, ev, map_add] at hmp hNumerQSpec ⊢
     push_cast
-    linear_combination (LocalChartData : ℚ) * hmp + (baseDim : ℚ) * hRatioBound5
+    linear_combination (LocalChartData : ℚ) * hmp + (denomP : ℚ) * hNumerQSpec
   | mul_X p n hp =>
     obtain ⟨D, hD, hp⟩ := hp
     refine ⟨D, hD, fun z => ?_⟩
@@ -50,8 +50,8 @@ theorem val_aeval_eq_eval_val (Q : BinaryPolynomial2) (P : ℚ[X]) (z : ℤ × �
 
 theorem sqrt_log_scale_bounds (N : ℝ) (hN : 2 ≤ N) : 0 < Real.sqrt (Real.log N) ∧
     1 ≤ N / Real.sqrt (Real.log N) ∧ Real.sqrt N ≤ N / Real.sqrt (Real.log N) := by
-  have hlog : 0 < Real.log N := Real.log_pos (by linarith)
-  have hs : 0 < Real.sqrt (Real.log N) := Real.sqrt_pos.mpr hlog
+  have hLogPos8 : 0 < Real.log N := Real.log_pos (by linarith)
+  have hs : 0 < Real.sqrt (Real.log N) := Real.sqrt_pos.mpr hLogPos8
   have hle : Real.log N ≤ N := (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
   have h1 : Real.sqrt (Real.log N) ≤ Real.sqrt N := Real.sqrt_le_sqrt hle
   have h2 : Real.sqrt N * Real.sqrt (Real.log N) ≤ N :=
@@ -93,23 +93,23 @@ theorem few_values_of_nonlinear_composition (hS : PolyDerivLowerCount) (P : ℚ[
   obtain ⟨D, hD, hQ⟩ := exists_pos_den_mul_val_eq_int Q
   obtain ⟨C₀, hC₀⟩ := hS P.natDegree (by omega)
   set g : ℝ[X] := (P.map (algebraMap ℚ ℝ)).comp (Polynomial.C ((D : ℝ)⁻¹) * Polynomial.X) with hg
-  have hDAux8 : (D : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hD.ne'
-  have hgDegree : g.natDegree = P.natDegree := by
+  have hDNeZero11 : (D : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hD.ne'
+  have hNatDegreeEq : g.natDegree = P.natDegree := by
     rw [hg, Polynomial.natDegree_comp, Polynomial.natDegree_map,
-      Polynomial.natDegree_C_mul_X _ (inv_ne_zero hDAux8), mul_one]
+      Polynomial.natDegree_C_mul_X _ (inv_ne_zero hDNeZero11), mul_one]
   have hg0 : g ≠ 0 := by
     intro h
-    rw [h, Polynomial.natDegree_zero] at hgDegree
+    rw [h, Polynomial.natDegree_zero] at hNatDegreeEq
     omega
   set L : ℝ := |(P.natDegree.factorial : ℝ) * g.leadingCoeff| with hL
-  have hLower2 : 0 < L :=
+  have hLPos : 0 < L :=
     abs_pos.mpr (mul_ne_zero (by positivity) (Polynomial.leadingCoeff_ne_zero.mpr hg0))
-  have hDerivative : ∀ t, (Polynomial.derivative^[P.natDegree] g).eval t =
+  have hTopDerivativeEval : ∀ t, (Polynomial.derivative^[P.natDegree] g).eval t =
       P.natDegree.factorial * g.leadingCoeff := by
     intro t
     have := eval_top_iterated_derivative g t
-    rwa [hgDegree] at this
-  have hEvalG2 : ∀ m : ℤ, g.eval (m : ℝ) = ((P.eval ((m : ℚ) / D) : ℚ) : ℝ) := by
+    rwa [hNatDegreeEq] at this
+  have hEvalInt : ∀ m : ℤ, g.eval (m : ℝ) = ((P.eval ((m : ℚ) / D) : ℚ) : ℝ) := by
     intro m
     rw [hg, Polynomial.eval_comp, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
       Polynomial.eval_map,
@@ -131,24 +131,24 @@ theorem few_values_of_nonlinear_composition (hS : PolyDerivLowerCount) (P : ℚ[
   have hcard := Finset.card_image_of_injOn hinj
   set U := T.image μ
   set S : ℝ := ∑ n ∈ U, |(n : ℝ)|
-  have hU := hC₀ g (-S) S L N U hLower2 (by linarith) (fun t _ => by rw [hDerivative]) (fun n hn => by
+  have hU := hC₀ g (-S) S L N U hLPos (by linarith) (fun t _ => by rw [hTopDerivativeEval]) (fun n hn => by
     obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hn
     have hle := Finset.single_le_sum (f := fun n : ℤ => |(n : ℝ)|) (fun _ _ => abs_nonneg _) hn
     refine ⟨⟨?_, ?_⟩, ?_⟩
     · linarith [neg_abs_le ((μ r : ℤ) : ℝ)]
     · linarith [le_abs_self ((μ r : ℤ) : ℝ)]
-    · rw [hEvalG2, hμ r hr]
+    · rw [hEvalInt, hμ r hr]
       exact (hT r hr).2)
   obtain ⟨hs, h1, h3⟩ := sqrt_log_scale_bounds N hN
-  have hsL : 0 < Real.sqrt L := Real.sqrt_pos.mpr hLower2
+  have hsL : 0 < Real.sqrt L := Real.sqrt_pos.mpr hLPos
   have hA : (N / L) ^ (1 / (P.natDegree : ℝ)) ≤ 1 + Real.sqrt N / Real.sqrt L := by
-    rw [← Real.sqrt_div' N hLower2.le]
-    exact rpow_inv_le_one_add_sqrt _ (div_nonneg (by linarith) hLower2.le) _ hP
+    rw [← Real.sqrt_div' N hLPos.le]
+    exact rpow_inv_le_one_add_sqrt _ (div_nonneg (by linarith) hLPos.le) _ hP
   have hB : Real.sqrt N / Real.sqrt L ≤ (N / Real.sqrt (Real.log N)) / Real.sqrt L :=
     div_le_div_of_nonneg_right h3 hsL.le
   have hC : 0 ≤ max C₀ 0 := le_max_right _ _
   have hpos : 0 ≤ 1 + (N / L) ^ (1 / (P.natDegree : ℝ)) :=
-    add_nonneg zero_le_one (Real.rpow_nonneg (div_nonneg (by linarith) hLower2.le) _)
+    add_nonneg zero_le_one (Real.rpow_nonneg (div_nonneg (by linarith) hLPos.le) _)
   calc (T.card : ℝ) = U.card := by exact_mod_cast hcard.symm
     _ ≤ C₀ * (1 + (N / L) ^ (1 / (P.natDegree : ℝ))) := hU
     _ ≤ max C₀ 0 * (1 + (N / L) ^ (1 / (P.natDegree : ℝ))) :=
@@ -162,11 +162,10 @@ theorem few_values_of_nonlinear_composition (hS : PolyDerivLowerCount) (P : ℚ[
         rw [this]
         linarith
 
-theorem few_values_of_quadratic_norm (hI : QuadraticNormCharacterExists) (hConeValue : InertEvenCount) (u v :
-    BinaryPolynomial2) (Δ : ℤ) (c e : ℚ)
+theorem few_values_of_quadratic_norm (hI : QuadraticNormCharacterExists) (hInertEven : InertEvenCount) (u v : BinaryPolynomial2) (Δ : ℤ) (c e : ℚ)
     (hΔ : ¬ IsSquare Δ) : sourceLandauFew (C c * (u ^ 2 - C (Δ : ℚ) * v ^ 2) + C e) := by
   classical
-  have hVal2 : ∀ z, val (C c * (u ^ 2 - C (Δ : ℚ) * v ^ 2) + C e) z =
+  have hQuadraticValEq : ∀ z, val (C c * (u ^ 2 - C (Δ : ℚ) * v ^ 2) + C e) z =
       c * (val u z ^ 2 - Δ * val v z ^ 2) + e := by
     intro z
     simp [val, ev]
@@ -176,31 +175,31 @@ theorem few_values_of_quadratic_norm (hI : QuadraticNormCharacterExists) (hConeV
     have : T.card ≤ 1 := Finset.card_le_one.mpr fun a ha b hb => by
       obtain ⟨z, hz⟩ := (hT a ha).1
       obtain ⟨w, hw⟩ := (hT b hb).1
-      rw [← hz, ← hw, hVal2, hVal2, hc]
+      rw [← hz, ← hw, hQuadraticValEq, hQuadraticValEq, hc]
       ring
     calc (T.card : ℝ) ≤ 1 := by exact_mod_cast this
       _ ≤ 1 * N / Real.sqrt (Real.log N) := by rw [one_mul]; exact h1
-  obtain ⟨PairsIntegrally, hEst, hu⟩ := exists_pos_den_mul_val_eq_int u
-  obtain ⟨placeDividesInt, hDSpec, hWitness⟩ := exists_pos_den_mul_val_eq_int v
+  obtain ⟨denomU, hDenomUPos, hu⟩ := exists_pos_den_mul_val_eq_int u
+  obtain ⟨denomV, hDenomVPos, hScaledVIntegral⟩ := exists_pos_den_mul_val_eq_int v
   obtain ⟨q, χ, hq, hχ, hnorm⟩ := hI Δ hΔ
-  obtain ⟨C₀, hC₀⟩ := hConeValue q χ hq hχ
-  have hDenomNeZero7 : (PairsIntegrally : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hEst.ne'
-  have hDenomAux : (placeDividesInt : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hDSpec.ne'
-  set D : ℚ := (PairsIntegrally : ℚ) * placeDividesInt with hD
-  have hD0 : D ≠ 0 := mul_ne_zero hDenomNeZero7 hDenomAux
+  obtain ⟨C₀, hC₀⟩ := hInertEven q χ hq hχ
+  have hDenomUCastNeZero : (denomU : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hDenomUPos.ne'
+  have hDenomVCastNeZero : (denomV : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hDenomVPos.ne'
+  set D : ℚ := (denomU : ℚ) * denomV with hD
+  have hD0 : D ≠ 0 := mul_ne_zero hDenomUCastNeZero hDenomVCastNeZero
   set K : ℝ := max 1 ((1 + |(e : ℝ)|) * (D : ℝ) ^ 2 / |(c : ℝ)|) with hK
   refine ⟨2 + 2 * (max C₀ 0 * K), fun N hN T hT => ?_⟩
   have key : ∀ r ∈ T, ∃ n : ℤ, r = c * n / D ^ 2 + e ∧ (n ≠ 0 → IsInertEvenValuation χ n.natAbs) := by
     intro r hr
     obtain ⟨z, hz⟩ := (hT r hr).1
     obtain ⟨x, hx⟩ := hu z
-    obtain ⟨y, hy⟩ := hWitness z
-    refine ⟨(placeDividesInt * x) ^ 2 - Δ * (PairsIntegrally * y) ^ 2, ?_, fun h => hnorm _ _ h⟩
-    rw [← hz, hVal2]
-    have hu' : val u z = placeDividesInt * x / D := by
+    obtain ⟨y, hy⟩ := hScaledVIntegral z
+    refine ⟨(denomV * x) ^ 2 - Δ * (denomU * y) ^ 2, ?_, fun h => hnorm _ _ h⟩
+    rw [← hz, hQuadraticValEq]
+    have hu' : val u z = denomV * x / D := by
       rw [hD, ← hx]
       field_simp
-    have hv' : val v z = PairsIntegrally * y / D := by
+    have hv' : val v z = denomU * y / D := by
       rw [hD, ← hy]
       field_simp
     rw [hu', hv']
@@ -234,12 +233,12 @@ theorem few_values_of_quadratic_norm (hI : QuadraticNormCharacterExists) (hConeV
   obtain ⟨hs, h1, _⟩ := sqrt_log_scale_bounds N hN
   have hK1 : 1 ≤ K := le_max_left _ _
   have hcR : (c : ℝ) ≠ 0 := by exact_mod_cast hc
-  have hDAux8 : (D : ℝ) ≠ 0 := by exact_mod_cast hD0
+  have hDNeZero11 : (D : ℝ) ≠ 0 := by exact_mod_cast hD0
   have hbound : ∀ m ∈ W', IsInertEvenValuation χ m ∧ (m : ℝ) ≤ K * N := by
     intro m hm
-    obtain ⟨hIndBound, hm0⟩ := Finset.mem_filter.mp hm
-    obtain ⟨n, hOpenNoetherian, rfl⟩ := Finset.mem_image.mp hIndBound
-    obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hOpenNoetherian
+    obtain ⟨hMMemImage, hm0⟩ := Finset.mem_filter.mp hm
+    obtain ⟨n, hNMemImage, rfl⟩ := Finset.mem_image.mp hMMemImage
+    obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hNMemImage
     refine ⟨(hν r hr).2 (fun h => hm0 (by simp [h])), ?_⟩
     have hrR : (r : ℝ) = (c : ℝ) * (ν r : ℝ) / (D : ℝ) ^ 2 + e := by
       have := congrArg (fun x : ℚ => (x : ℝ)) (hν r hr).1
@@ -250,7 +249,7 @@ theorem few_values_of_quadratic_norm (hI : QuadraticNormCharacterExists) (hConeV
       field_simp
       ring
     have hrN := (hT r hr).2
-    have hTailBound : |(r : ℝ) - e| ≤ N * (1 + |(e : ℝ)|) := by
+    have hAbsSubELe : |(r : ℝ) - e| ≤ N * (1 + |(e : ℝ)|) := by
       have h' : |(r : ℝ) - e| ≤ N + |(e : ℝ)| := by
         rw [abs_le] at hrN ⊢
         constructor <;> linarith [le_abs_self (e : ℝ), neg_abs_le (e : ℝ)]
@@ -261,22 +260,22 @@ theorem few_values_of_quadratic_norm (hI : QuadraticNormCharacterExists) (hConeV
       _ = ((1 + |(e : ℝ)|) * (D : ℝ) ^ 2 / |(c : ℝ)|) * N := by rw [sq_abs]; ring
       _ ≤ K * N := mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith)
   have hKN : 2 ≤ K * N := by nlinarith
-  have hCount := hC₀ (K * N) hKN W' hbound
-  have hlog : Real.sqrt (Real.log N) ≤ Real.sqrt (Real.log (K * N)) :=
+  have hScaledCardBound := hC₀ (K * N) hKN W' hbound
+  have hLogPos8 : Real.sqrt (Real.log N) ≤ Real.sqrt (Real.log (K * N)) :=
     Real.sqrt_le_sqrt (Real.log_le_log (by linarith) (by nlinarith))
   have hKNNonneg2 : 0 ≤ K * N := by linarith
   have hW' : (W'.card : ℝ) ≤ max C₀ 0 * K * (N / Real.sqrt (Real.log N)) :=
-    calc (W'.card : ℝ) ≤ C₀ * (K * N) / Real.sqrt (Real.log (K * N)) := hCount
+    calc (W'.card : ℝ) ≤ C₀ * (K * N) / Real.sqrt (Real.log (K * N)) := hScaledCardBound
       _ ≤ max C₀ 0 * (K * N) / Real.sqrt (Real.log (K * N)) :=
           div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _) hKNNonneg2)
             (Real.sqrt_nonneg _)
       _ ≤ max C₀ 0 * (K * N) / Real.sqrt (Real.log N) :=
-          div_le_div_of_nonneg_left (mul_nonneg (le_max_right _ _) hKNNonneg2) hs hlog
+          div_le_div_of_nonneg_left (mul_nonneg (le_max_right _ _) hKNNonneg2) hs hLogPos8
       _ = max C₀ 0 * K * (N / Real.sqrt (Real.log N)) := by ring
-  have hApproximation : (T.card : ℝ) ≤ 2 * ((W'.card : ℝ) + 1) := by
+  have hCardTLe : (T.card : ℝ) ≤ 2 * ((W'.card : ℝ) + 1) := by
     have : T.card ≤ 2 * (W'.card + 1) := by omega
     exact_mod_cast this
-  calc (T.card : ℝ) ≤ 2 * ((W'.card : ℝ) + 1) := hApproximation
+  calc (T.card : ℝ) ≤ 2 * ((W'.card : ℝ) + 1) := hCardTLe
     _ ≤ 2 * (max C₀ 0 * K * (N / Real.sqrt (Real.log N)) + N / Real.sqrt (Real.log N)) := by
         linarith
     _ = (2 + 2 * (max C₀ 0 * K)) * N / Real.sqrt (Real.log N) := by ring
@@ -284,9 +283,9 @@ theorem few_values_of_quadratic_norm (hI : QuadraticNormCharacterExists) (hConeV
 end SpecialFormValueBounds
 
 theorem few_values_of_special_form : DegenerateSparseAssembly := by
-  intro hS hI hConeValue f hf
+  intro hS hI hInertEven f hf
   rcases hf with ⟨P, Q, hP, rfl⟩ | ⟨u, v, Δ, c, e, hΔ, rfl⟩
   · exact SpecialFormValueBounds.few_values_of_nonlinear_composition hS P Q hP
-  · exact SpecialFormValueBounds.few_values_of_quadratic_norm hI hConeValue u v Δ c e hΔ
+  · exact SpecialFormValueBounds.few_values_of_quadratic_norm hI hInertEven u v Δ c e hΔ
 
 end ArithmeticCore.Deduction2.BinaryValues2

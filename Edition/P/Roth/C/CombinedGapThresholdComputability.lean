@@ -91,7 +91,7 @@ theorem computable_combined_gap_threshold {A : ℕ → ℕ → ℕ → ℕ → �
   have hk : Computable fun p : ℕ × ℕ => p.1 := .fst
   have hB' : Computable fun p : ℕ × ℕ => B p.1 p.2 := hB
   have hG := computable_factorial_gap_bound hk hB'
-  have hAg : Computable fun p : ℕ × ℕ => supAuxGapBound A p.1 (B p.1 p.2) := by
+  have hComputableAB : Computable fun p : ℕ × ℕ => supAuxGapBound A p.1 (B p.1 p.2) := by
     unfold supAuxGapBound
     refine computable_finset_range_sup2 (computable_nat_add3 hk (.const 1)) ?_
     refine computable_finset_range_sup2 (computable_nat_add3 (computable_factorial3 (hk.comp .fst)) (.const 1)) ?_
@@ -99,7 +99,7 @@ theorem computable_combined_gap_threshold {A : ℕ → ℕ → ℕ → ℕ → �
       (Computable.snd.pair (computable_nat_mul3 (computable_nat_mul3 (.const 2)
         (hG.comp (Computable.fst.comp .fst))) (computable_nat_add3 (hB'.comp
           (Computable.fst.comp .fst)) (.const 1))))))
-  have hCProp : Computable fun p : ℕ × ℕ => supCoeffBound C p.1 := by
+  have hComputableC : Computable fun p : ℕ × ℕ => supCoeffBound C p.1 := by
     unfold supCoeffBound
     refine computable_finset_range_sup2 (computable_nat_add3 (computable_nat_mul3 hk (computable_nat_add3 hk (.const 2)))
       (.const 1)) ?_
@@ -114,9 +114,9 @@ theorem computable_combined_gap_threshold {A : ℕ → ℕ → ℕ → ℕ → �
       (computable_nat_add3 (computable_factorial3 hk) (.const 1))))
       (computable_nat_pow3 (computable_nat_mul3 (.const 4) hG) hE)) (computable_factorial3 hE)
   unfold combinedGapThreshold
-  exact computable_nat_add3 (computable_nat_add3 (computable_nat_add3 (computable_nat_mul3 hAg
+  exact computable_nat_add3 (computable_nat_add3 (computable_nat_add3 (computable_nat_mul3 hComputableAB
     (computable_nat_add3 (computable_nat_add3 (.const 1) (computable_nat_mul3 (computable_nat_add3 hk (.const 1))
-      (computable_nat_add3 hB' (.const 1)))) (computable_nat_mul3 hCProp (computable_nat_add3 hB' (.const 2)))))
+      (computable_nat_add3 hB' (.const 1)))) (computable_nat_mul3 hComputableC (computable_nat_add3 hB' (.const 2)))))
     (computable_nat_mul3 (computable_nat_mul3 (.const 4) hG) hP)) hB') (.const 4)
 
 end ArithmeticCore.Roth2.Positivity2

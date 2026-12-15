@@ -71,12 +71,12 @@ private theorem linear_poly_mem_level_two {k A : Type} [CommRing k] [CommRing A]
 
 private theorem chart_factor_mem_level_two {k A : Type} [CommRing k] [CommRing A] [Algebra k A]
     (F : AlgebraFiltration k A) {r : ι × ι × ι × ι → A} {T : Finset ι} {i j l : ι}
-    (hBounds2 : l ∈ T → r (l, i, j, i) ∈ F.level 1) (hout : l ∉ T → r (j, i, l, i) ∈ F.level 1) :
+    (hInT : l ∈ T → r (l, i, j, i) ∈ F.level 1) (hout : l ∉ T → r (j, i, l, i) ∈ F.level 1) :
     chartFactor r T i j l ∈ polynomialLevel F 2 := by
   have one_mem (n : ℕ) : (1 : A) ∈ F.level n := F.mono (Nat.zero_le n) F.one_mem
   unfold chartFactor
   split_ifs with h
-  · convert linear_poly_mem_level_two F (F.mono (by norm_num) (neg_mem (hBounds2 h))) (one_mem 1)
+  · convert linear_poly_mem_level_two F (F.mono (by norm_num) (neg_mem (hInT h))) (one_mem 1)
       using 1
     simp [sub_eq_neg_add]
   · convert linear_poly_mem_level_two F (one_mem 2) (neg_mem (hout h)) using 1
@@ -85,7 +85,7 @@ private theorem chart_factor_mem_level_two {k A : Type} [CommRing k] [CommRing A
 theorem chart_factor_laws : chartFactorProperties :=
   fun _ _ _ => ⟨fun _ _ _ _ => map_chart_factor2, fun _ _ _ _ _ _ _ _ ha hij hi hl =>
     eval_chart_factor_mul_ratio_eq_one ha hij hi hl, fun _ _ _ _ _ _ _ _ _ _ t ha hij hi =>
-    aeval_chart_factor_affine t ha hij hi, fun _ _ _ _ _ F _ _ _ _ _ hBounds2 hout =>
-    chart_factor_mem_level_two F hBounds2 hout⟩
+    aeval_chart_factor_affine t ha hij hi, fun _ _ _ _ _ F _ _ _ _ _ hInT hout =>
+    chart_factor_mem_level_two F hInT hout⟩
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

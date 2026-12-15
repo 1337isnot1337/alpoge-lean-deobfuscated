@@ -49,21 +49,21 @@ theorem assemble_quantitative_inputs {G : ℕ → ℕ} (h₀ : Good G) (addition
   have lb := log_derivative_extension (TensorValuationExtension.algebraic_control_from_root_bounds TensorValuationExtension.simple_root_log_derivative_bound TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point)
     TensorValuationExtension.derivation_lift_to_algebraic_closure
   have un := derivation_integrality transcendence_basis_alg_size valuation_integrality_criterion valuation_power_relation lb integral_closure_adjoin
-  have hNormLeR := l.pole (l.finite LogJacobianBounds.exists_pole_valuation l.place)
+  have hPole := l.pole (l.finite LogJacobianBounds.exists_pole_valuation l.place)
   have ce := h₀.holds_above_succ_of_lift 0 fun _ h => HeightTransfer2.alg_of_size_count_of_lift _ _ h
-  have isAscending := h₀.holds_above_succ_of_lift 0 fun _ h => HeightTransfer2.heightTransfer_holds _ _ h (additionLawsExistIff.at h₀ 0)
+  have hLiftZero := h₀.holds_above_succ_of_lift 0 fun _ h => HeightTransfer2.heightTransfer_holds _ _ h (additionLawsExistIff.at h₀ 0)
   have m768693 := h₀.holds_above_succ_of_lift 0 fun _ h => HeightTransfer2.minpoly_size_of_box_estimates _ _ h (additionLawsExistIff.at h₀ 0)
-  have fa := h₀.holds_above_succ_of_lift 1 fun _ h => HeightTransfer2.bounded_factorization_of_root_bound _ _ h (additionLawsExistIff.at h₀ 1) (isAscending.at h₀ 1)
-  have al := h₀.holds_above_succ_of_lift 1 fun _ h => l.logDeriv6 hNormLeR _ _ h (additionLawsExistIff.at h₀ 1) (ce.at h₀ 1) (m768693.at h₀ 1)
-  have stateLabels := h₀.holds_above_succ_of_lift 2 fun _ h => l.simple _ _ h (additionLawsExistIff.at h₀ 2) (ce.at h₀ 2) (fa.at h₀ 2)
-  have normExponent := h₀.holds_above_succ_of_lift 0 fun _ h => Field.generator_bound_holds _ _ h (additionLawsExistIff.at h₀ 0)
+  have fa := h₀.holds_above_succ_of_lift 1 fun _ h => HeightTransfer2.bounded_factorization_of_root_bound _ _ h (additionLawsExistIff.at h₀ 1) (hLiftZero.at h₀ 1)
+  have al := h₀.holds_above_succ_of_lift 1 fun _ h => l.logDeriv6 hPole _ _ h (additionLawsExistIff.at h₀ 1) (ce.at h₀ 1) (m768693.at h₀ 1)
+  have hSimple := h₀.holds_above_succ_of_lift 2 fun _ h => l.simple _ _ h (additionLawsExistIff.at h₀ 2) (ce.at h₀ 2) (fa.at h₀ 2)
+  have hLiftField := h₀.holds_above_succ_of_lift 0 fun _ h => Field.generator_bound_holds _ _ h (additionLawsExistIff.at h₀ 0)
   have re := h₀.holds_above_succ_of_lift 0 fun _ h => change_of_transcendence_basis transcendence_basis_alg_size _ _ h (additionLawsExistIff.at h₀ 0)
   have ge := h₀.holds_above_succ_of_lift 1 fun _ h =>
-    effective_monic_relation transcendence_basis_alg_size LogJacobianBounds.finite_dual_derivations_exist _ _ h (additionLawsExistIff.at h₀ 1) (normExponent.at h₀ 1)
-  have haStep := h₀.holds_above_succ_of_lift 2 fun _ h => integrality_transfer transcendence_basis_alg_size derivative_unit_drop valuation_integrality_criterion valuation_power_relation
+    effective_monic_relation transcendence_basis_alg_size LogJacobianBounds.finite_dual_derivations_exist _ _ h (additionLawsExistIff.at h₀ 1) (hLiftField.at h₀ 1)
+  have hLiftTwo := h₀.holds_above_succ_of_lift 2 fun _ h => integrality_transfer transcendence_basis_alg_size derivative_unit_drop valuation_integrality_criterion valuation_power_relation
     valuation_domination coordinate_valuation_props un iterated_derivative_bounds _ _ h (additionLawsExistIff.at h₀ 2) (ge.at h₀ 2)
   have st := h₀.holds_above_succ_of_lift 3 fun _ h =>
-    small_derivative_criterion derivative_unit_drop derivation_det_facts _ _ h (additionLawsExistIff.at h₀ 3) (re.at h₀ 3) (haStep.at h₀ 3)
+    small_derivative_criterion derivative_unit_drop derivation_det_facts _ _ h (additionLawsExistIff.at h₀ 3) (re.at h₀ 3) (hLiftTwo.at h₀ 3)
   exact ⟨h₁, LogJacobianBounds.exists_pole_valuation, LogJacobianBounds.dual_derivations_exist, LogJacobianBounds.derivation_eq_zero_of_basis,
     Complete2.IdealSheafHeightBounds.derive_log_derivative_escape LogJacobianBounds.exists_pole_valuation l.place Complete2.IdealSheafHeightBounds.divisorial_comap_of_algebraic,
     coordinate_valuation_props, lb, derivation_det_facts, derivative_unit_drop, integral_closure_adjoin, Field.regular_system_generic_lift,
@@ -71,8 +71,8 @@ theorem assemble_quantitative_inputs {G : ℕ → ℕ} (h₀ : Good G) (addition
     h₀.holds_above_jump_of_iterated_lift fun _ h => Size2.effective_noether_normalization _ _ h (additionLawsExistIff.at h₀ 0).1 (additionLawsExistIff.at h₀ 0).2.2.2.1,
     ge.next h₀, re.next h₀, st.next h₀,
     h₁.holds_above_jump_of_iterated_lift fun _ h => HeightTransfer2.algebraic_derivative_growth_reduction TensorValuationExtension.simple_root_log_derivative_bound TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point _ _ h
-      ((additionLawsExistIff.next h₀).at h₁ 0) ((isAscending.next h₀).at h₁ 0) ((m768693.next h₀).at h₁ 0),
-    h₁.holds_above_jump_of_iterated_lift fun _ h => l.model _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((al.next h₀).at h₁ 0) ((stateLabels.next h₀).at h₁ 0)⟩
+      ((additionLawsExistIff.next h₀).at h₁ 0) ((hLiftZero.next h₀).at h₁ 0) ((m768693.next h₀).at h₁ 0),
+    h₁.holds_above_jump_of_iterated_lift fun _ h => l.model _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((al.next h₀).at h₁ 0) ((hSimple.next h₀).at h₁ 0)⟩
 
 theorem height_inequalities_hold_above (p : CombinedExplicitBoundsForm.AuxiliaryParameterEstimates) (s : Preliminaries) (hFacts : ArithmeticModel.FinitePlaceFacts) (localPairScore : Curves2.pairScoreBounds)
     (lower : Curves2.badPlaceSumBound) (forms2 : LogWronskianValuationBound) {G₀ G : ℕ → ℕ} (h₀ : Good G) (hDomination : ∀ b, G₀ b ≤ G b) :
@@ -80,15 +80,15 @@ theorem height_inequalities_hold_above (p : CombinedExplicitBoundsForm.Auxiliary
       (LogarithmicPeriodBounds G₀ → HoldsAbove (jump2^[11] G) (UniformBoundsAtReciprocalSucc fun d _ => NormalizedDifferenceHeightBound d)) := by
   have t := assemble_quantitative_inputs (h₀.jump_iterate_step_bounded 3) fun _ h => size_holds_of_iterated_lift _ _ ⟨h₀, h⟩
   have le := fun b => ((hDomination b).trans (h₀.jump_iterate_mono 0 3 b)).trans ((h₀.jump_iterate_step_bounded 3).le_jump b)
-  have hIter11 : ∀ f : (ℕ → ℕ) → ℕ → ℕ, f^[11] G = f (f (f (f (f (f (f (f (f^[3] G)))))))) := fun _ => rfl
-  rw [hIter11]
+  have hIterUnfold : ∀ f : (ℕ → ℕ) → ℕ → ℕ, f^[11] G = f (f (f (f (f (f (f (f (f^[3] G)))))))) := fun _ => rfl
+  rw [hIterUnfold]
   generalize jump2 (jump2^[3] G) = H at t le
   have h₄ := t.good
   have h₈ := h₄.jump2.jump2.jump2.jump2
   have up := fun b => (((h₄.le_jump b).trans (h₄.jump2.le_jump b)).trans (h₄.jump2.jump2.le_jump b)).trans
     (h₄.jump2.jump2.jump2.le_jump b)
-  have polyOfCoeffs := uniform_count_consequences_of_inputs t p hFacts h₈ (fun b => (le b).trans (up b)) up (auxiliary_form_exists_of_inputs t p forms2)
-  exact ⟨fun v => arithmetic_consequence_after_jump s localPairScore lower h₈.jump2.jump2 (polyOfCoeffs.1 v),
-    fun v _ h => polyOfCoeffs.2 v _ fun b => (h₈.jump2.jump2.iterate_le_of_le_ninety_nine (by norm_num) b).trans (h b)⟩
+  have hMain := uniform_count_consequences_of_inputs t p hFacts h₈ (fun b => (le b).trans (up b)) up (auxiliary_form_exists_of_inputs t p forms2)
+  exact ⟨fun v => arithmetic_consequence_after_jump s localPairScore lower h₈.jump2.jump2 (hMain.1 v),
+    fun v _ h => hMain.2 v _ fun b => (h₈.jump2.jump2.iterate_le_of_le_ninety_nine (by norm_num) b).trans (h b)⟩
 
 end ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm

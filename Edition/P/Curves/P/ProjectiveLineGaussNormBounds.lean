@@ -8,7 +8,7 @@ import P.GeometricBounds.G.GenusDiskHeightProofSkeleton
 import P.Curves.R.RationalFunctionValuationDenominators
 
 noncomputable section
-namespace ArithmeticCore.SmoothCurveData.MainAssembly.ProjectiveLineIndex
+namespace ArithmeticCore.SmoothCurveData.MainAssembly.Evaluation8
 open Polynomial IntermediateField KaehlerDifferential NumberField Height MeasureTheory Metric
 open scoped NNReal
 
@@ -53,17 +53,17 @@ theorem coeff_zero_le_pow (hT : Transcendental k T) (hg : k⟮T⟯ = ⊤) {v : A
   lift R to ℝ≥0 using hR.le
   have hC (a : k) : w (algebraMap k K a) = v a := by rw [← aeval_C T, hw, gaussNorm_C]
   obtain ⟨c, hc, u, hu⟩ := l w.valuationSubring fun a => by rw [← hC]; exact NNReal.coe_le_one.symm
-  obtain ⟨r, s, -, hs, hDecomp7⟩ := exists_coprime_fraction hg u
+  obtain ⟨r, s, -, hs, hsBound⟩ := exists_coprime_fraction hg u
   have hd (r : k[X]) : w (aeval T (derivative r) / aeval T r) ≤ R := by
     rw [map_div₀]
     exact div_le_of_le_mul₀ (zero_le) (zero_le) (by
       rw [← NNReal.coe_le_coe, NNReal.coe_mul, hw, hw]; exact gaussNorm_derivative_le hWitness hR r)
-  rw [differential_of_aeval_quotient hs hDecomp7, smul_smul, pow_smul2, smul_smul] at hu
+  rw [differential_of_aeval_quotient hs hsBound, smul_smul, pow_smul2, smul_smul] at hu
   have h1 : w (u⁻¹ * ((aeval T s)⁻¹ * (aeval T (derivative r) - u * aeval T (derivative s)))) ≤ R := by
     rcases eq_or_ne u 0 with rfl | u0
     · simp
     · convert w.map_sub_le (hd r) (hd s) using 2
-      rw [← hDecomp7]; field_simp
+      rw [← hsBound]; field_simp
   have h2 : w g ≤ R ^ m := by
     rw [inj hu, map_mul, map_pow]
     exact (mul_le_of_le_one_left' hc).trans (pow_le_pow_left' h1 m)
@@ -146,4 +146,4 @@ theorem abs_le_sup_scaled_differences_pow {α : Fin n → k} {i j : Fin n} (hα 
   have := h _ ((v.pos (sub_ne_zero.2 hα)).trans_le (le j)) le
   rwa [map_mul, map_pow, mul_pow, mul_le_mul_iff_left₀ (pow_pos (v.pos hε) m)] at this
 
-end ArithmeticCore.SmoothCurveData.MainAssembly.ProjectiveLineIndex
+end ArithmeticCore.SmoothCurveData.MainAssembly.Evaluation8

@@ -1,0 +1,175 @@
+/- Reading edition
+Proves uniqueness of limiting rank norms, packages ultralimit plain limit data, and
+derives scale invariance, normalization, a column-removal lower bound and Kronecker
+multiplicativity for the resulting norms.
+-/
+
+module
+
+public import P.Auxiliary.L.LimitFormScaleInterpolation
+public import P.Auxiliary.U.UltrafilterLimitRankRelations
+import P.Auxiliary.T.TaggedReflectionAndScaling
+
+@[expose] public section
+
+open Finset Filter Topology
+open scoped NNReal ENNReal
+noncomputable section
+namespace AuxiliaryTheory.PlanarValuation.HeightBounds9
+
+section unique
+variable {F : Flat} {S C R : Type} {𝒰 : Filter S} {𝒜 : S → Type} [∀ σ, Fintype (𝒜 σ)] {s s' : ℝ}
+  {u : C → ∀ σ, Compatibility (𝒜 σ)} {t : R → ∀ σ, Compatibility (𝒜 σ)} {r r' : TaggedMatrixRank C R}
+
+theorem norm_eq_of_realizes [𝒰.NeBot] (h : ConvergesToForm F 𝒰 s u t r) (h' : ConvergesToForm F 𝒰 s u t r') {ι κ : Type}
+    [Fintype ι] [Fintype κ] (b : κ → Tag R) (a : ι → Tag C) (m : Matrix κ ι ℚ) :
+    (r.N b a m : ℝ) = r'.N b a m :=
+  tendsto_nhds_unique (h b a m) (h' b a m)
+
+theorem realizes_of_triangle [𝒰.NeBot] (h : ConvergesToForm F 𝒰 s u t r) (h' : ConvergesToForm F 𝒰 s u t r')
+    (h'' : ConvergesToForm F 𝒰 s' u t r') : ConvergesToForm F 𝒰 s' u t r := by
+  intro ι κ _ _ b a m
+  rw [norm_eq_of_realizes h h' b a m]
+  exact h'' b a m
+end unique
+
+attribute [local irreducible] ConvergesToForm
+
+structure Setup2 (F : Flat) {S C : Type} (𝒱 : Ultrafilter S) {𝒜 : S → Type} [∀ σ, Fintype (𝒜 σ)]
+    (u : C → ∀ σ, Compatibility (𝒜 σ)) (c₀ : C) (r : TaggedMatrixRank C Unit) : Prop where
+  nonempty : ∀ᶠ σ in (𝒱 : Filter S), Nonempty (𝒜 σ)
+  radius2 : BoundedSupport (𝒱 : Filter S) u
+  input_bound_double_exp : BoundedPairing F (𝒱 : Filter S) u fun (_ : Unit) σ => Compatibility.basis2 (𝒜 σ)
+  plain : ∀ᶠ σ in (𝒱 : Filter S), (u c₀ σ).IsBasis2
+  converges : ConvergesToForm F (A := fun z : ℕ × S => 𝒜 z.2) (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S)) 1 (scaledSeq u)
+    (fun _ z => Compatibility.basis2 (𝒜 z.2)) r
+
+section FiniteTypes
+variable {A B : Type} [Fintype A] [Fintype B]
+
+theorem trivial_radius_eq_zero : (Compatibility.basis2 A).radius2 = 0 := by
+  simp [Compatibility.radius2, Compatibility.basis2]
+
+theorem identity_scale_eqv_identity {e : Compatibility A} (h : e.IsBasis2) {t : ℝ} (ht : 0 ≤ t) : (e.scale_transfer_props t).IsBasis2 :=
+  ⟨(h.1.scale_transfer_props ht).trans (Compatibility.identity_scale_eqv_identity t).1, (Compatibility.identity_scale_eqv_identity t).2.trans (h.2.scale_transfer_props ht)⟩
+
+theorem identity_mul_eqv_identity {e : Compatibility A} {e' : Compatibility B} (h : e.IsBasis2) (h' : e'.IsBasis2) : (e.mul e').IsBasis2 :=
+  ⟨(h.1.mul h'.1).trans Compatibility.identity_mul_eqv_identity.1, Compatibility.identity_mul_eqv_identity.2.trans (h.2.mul h'.2)⟩
+
+end FiniteTypes
+
+variable {F : Flat} {S C : Type} {𝒱 : Ultrafilter S} {𝒜 : S → Type} [∀ σ, Fintype (𝒜 σ)]
+  {u : C → ∀ σ, Compatibility (𝒜 σ)} {c₀ : C} {r : TaggedMatrixRank C Unit}
+
+theorem exists_eigen_of_tagged_limits (hF : F.PositivelyHomogeneous) (hu : BoundedSupport (𝒱 : Filter S) u)
+    (hb : BoundedPairing F (𝒱 : Filter S) u fun (_ : Unit) σ => Compatibility.basis2 (𝒜 σ)) :
+    ∃ r : TaggedMatrixRank C Unit, r.IsEigen ∧
+      ∀ s > (0 : ℝ), ConvergesToForm F (A := fun z : ℕ × S => 𝒜 z.2) (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S)) s
+        (scaledSeq u) (fun _ z => Compatibility.basis2 (𝒜 z.2)) r := by
+  obtain ⟨r, hr, h⟩ := exists_limit_relation hF hu (t := fun (_ : Unit) σ => Compatibility.basis2 (𝒜 σ))
+    (fun _ => ⟨0, .of_forall fun _ => trivial_radius_eq_zero.le⟩) hb
+  exact ⟨r, hr, fun s hs => ConvergesToForm.congr F hs (h s hs)
+    (fun _ => .of_forall fun _ => ⟨.refl2 _, .refl2 _⟩)
+    fun _ => .of_forall fun _ => Compatibility.identity_scale_eqv_identity _⟩
+
+namespace Setup2
+variable (hF : F.PositivelyHomogeneous) (W : Setup2 F 𝒱 u c₀ r)
+include W
+
+include hF in
+theorem realizes_all_scales {s : ℝ} (hs : 0 < s) :
+    ConvergesToForm F (A := fun z : ℕ × S => 𝒜 z.2) (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S)) s
+      (scaledSeq u) (fun _ z => Compatibility.basis2 (𝒜 z.2)) r := by
+  obtain ⟨_, _, h⟩ := exists_eigen_of_tagged_limits hF W.radius2 W.input_bound_double_exp
+  exact realizes_of_triangle W.converges (h 1 one_pos) (h s hs)
+
+include hF in
+theorem norm_shift_height {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → Tag Unit) (a : ι → C)
+    (m : Matrix κ ι ℚ) (c : ℝ) :
+    (r.N b (fun i => ⟨a i, c⟩) m : ℝ) = Real.exp c * r.N b (fun i => ⟨a i, 0⟩) m := by
+  obtain ⟨r', hr', h⟩ := exists_eigen_of_tagged_limits hF W.radius2 W.input_bound_double_exp
+  simp only [norm_eq_of_realizes W.converges (h 1 one_pos)]
+  simpa [Function.comp_def, Tag.up] using hr'.col b (fun i => ⟨a i, 0⟩) m c
+
+theorem eventually_nonempty : ∀ᶠ z in (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S)), Nonempty (𝒜 z.2) :=
+  eventually_ultrafilterProd_iff.2 (.of_forall fun _ => W.nonempty)
+
+theorem eventually_plain : ∀ᶠ z in (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S)), (scaledSeq u c₀ z).IsBasis2 :=
+  eventually_ultrafilterProd_iff.2 <| .of_forall fun _ => W.plain.mono fun _ h => identity_scale_eqv_identity h (by positivity)
+
+theorem one_eq_exp : r.one2 ⟨(), 0⟩ ⟨c₀, 0⟩ = 1 := by
+  refine tendsto_nhds_unique (ConvergesToForm.one2 F W.converges c₀ ()) (tendsto_const_nhds.congr' ?_)
+  filter_upwards [W.eventually_plain, W.eventually_nonempty] with z hp hn
+  have := hn
+  exact (ex_identity_pair_eq_one F zero_le_one 1).symm.trans (le_antisymm
+    (WeightedTensor.Reaches.ex_le F (pair_mono (.refl2 _) hp.2) one_pos)
+    (WeightedTensor.Reaches.ex_le F (pair_mono (.refl2 _) hp.1) one_pos))
+
+include hF in
+theorem norm_height_scale_lower {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {ι ρ : Type} [Fintype ι] [Fintype ρ]
+    [DecidableEq ρ] (a : ι → Tag C) (v : Matrix ρ ι ℚ) :
+    l * (r.N (fun _ : ρ => ⟨(), 0⟩) a v + Fintype.card ρ -
+      r.N (fun _ : ρ => ⟨(), 0⟩) (Sum.elim a fun _ : ρ => ⟨c₀, 0⟩) (Matrix.fromCols v 1)) ≤
+      r.N (fun _ : ρ => ⟨(), 0⟩) (fun i => ⟨(a i).c, l * (a i).h⟩) v := by
+  classical
+  have hq : ∀ i i', Matrix.fromRows (1 : Matrix ι ι ℚ) (0 : Matrix ρ ι ℚ) i i' ≠ 0 →
+      a i' ≤ Sum.elim a (fun _ : ρ => (⟨c₀, 0⟩ : Tag C)) i := by
+    rintro (i | i) i' h <;> simp [Matrix.one_apply] at h
+    subst h
+    exact le_rfl
+  have hD : (r.N (fun _ : ρ => ⟨(), 0⟩) a v : ℝ) ≤
+      r.N (fun _ : ρ => ⟨(), 0⟩) (Sum.elim a fun _ : ρ => ⟨c₀, 0⟩) (Matrix.fromCols v 1) := by
+    have h := r.col (fun _ : ρ => (⟨(), 0⟩ : Tag Unit)) _ a (Matrix.fromCols v 1) _ hq
+    rw [Matrix.fromCols_mul_fromRows, Matrix.mul_one, Matrix.mul_zero, add_zero] at h
+    exact_mod_cast h
+  have hf := identity_column_gain_interpolation F W.eventually_nonempty W.radius2.scaled W.eventually_plain h0 h1 (W.realizes_all_scales hF h0)
+    W.converges a v
+  simp only [div_one] at hf
+  have hm := Real.geom_mean_le_arith_mean2_weighted (sub_nonneg.2 h1.le) h0.le
+    (Nat.cast_nonneg (Fintype.card ρ)) (sub_nonneg.2 hD) (sub_add_cancel 1 l)
+  linarith
+
+include hF in
+theorem exists_quotient_lift : ∃ r₂ : TaggedMatrixRank (C × C) Unit,
+    Setup2 F 𝒱 (fun (c : C × C) σ => (u c.1 σ).mul (u c.2 σ)) (c₀, c₀) r₂ ∧
+    ∀ {ι ρ ι' ρ' : Type} [Fintype ι] [Fintype ρ] [Fintype ι'] [Fintype ρ'] (a : ι → Tag C)
+      (v : Matrix ρ ι ℚ) (a' : ι' → Tag C) (v' : Matrix ρ' ι' ℚ),
+      r₂.N (fun _ : ρ × ρ' => ⟨(), 0⟩) (fun i : ι × ι' => (a i.1).mul (a' i.2))
+          (Matrix.kroneckerMap (· * ·) v v') =
+        r.N (fun _ => ⟨(), 0⟩) a v * r.N (fun _ => ⟨(), 0⟩) a' v' := by
+  have hPairMulSpec : BoundedSupport (𝒱 : Filter S) fun (c : C × C) σ => (u c.1 σ).mul (u c.2 σ) := fun c => by
+    obtain ⟨B, hB⟩ := W.radius2 c.1
+    obtain ⟨B', hB'⟩ := W.radius2 c.2
+    exact ⟨max B B', (hB.and hB').mono fun _ h => (Compatibility.radius_mul _ _).trans_le (max_le_max h.1 h.2)⟩
+  have hPairMulFilter : BoundedPairing F (𝒱 : Filter S) (fun (c : C × C) σ => (u c.1 σ).mul (u c.2 σ))
+      fun (_ : Unit) σ => Compatibility.basis2 (𝒜 σ × 𝒜 σ) := fun c _ => by
+    obtain ⟨B, hB⟩ := W.input_bound_double_exp c.1 ()
+    obtain ⟨B', hB'⟩ := W.input_bound_double_exp c.2 ()
+    refine ⟨B * B', fun η hη => ((hB η hη).and (hB' η hη)).mono fun σ h => ?_⟩
+    dsimp only
+    rw [TaggedRankDuality.scale_mul]
+    refine (WeightedTensor.Reaches.ex_le F (pair_mono ((Compatibility.identity_mul_eqv_identity (A := 𝒜 σ) (B := 𝒜 σ)).2.scale_transfer_props hη.1.le)
+      (.refl2 _)) one_pos).trans ?_
+    rw [TaggedRankDuality.scale_mul, pair_ex_mul F]
+    exact mul_le_mul h.1 h.2 (WeightedTensor.ex_nonneg ..) ((WeightedTensor.ex_nonneg ..).trans h.1)
+  obtain ⟨r₂, -, hr₂⟩ := exists_eigen_of_tagged_limits hF hPairMulSpec hPairMulFilter
+  refine ⟨r₂, ⟨W.nonempty.mono fun _ ⟨x⟩ => ⟨(x, x)⟩, hPairMulSpec, hPairMulFilter,
+    W.plain.mono fun _ h => identity_mul_eqv_identity h h, hr₂ 1 one_pos⟩, fun {ι ρ ι' ρ'} _ _ _ _ a v a' v' => ?_⟩
+  have hProdFilterSpec : VanishingRadius (A := fun z : ℕ × S => 𝒜 z.2) (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S))
+      fun (_ : Unit) z => Compatibility.basis2 (𝒜 z.2) :=
+    fun _ => tendsto_const_nhds.congr fun _ => trivial_radius_eq_zero.symm
+  have h₂ := ConvergesToForm.congr F one_pos (ConvergesToForm.pull F (hr₂ 1 one_pos) id fun _ : Unit × Unit => ())
+    (u' := fun c z => (scaledSeq u c.1 z).mul (scaledSeq u c.2 z))
+    (t' := fun _ z => (Compatibility.basis2 (𝒜 z.2)).mul (Compatibility.basis2 (𝒜 z.2)))
+    (fun _ => .of_forall fun _ => by
+      simp only [Function.comp_apply, id, scaledSeq, TaggedRankDuality.scale_mul]
+      exact ⟨.refl2 _, .refl2 _⟩)
+    fun _ => .of_forall fun z => ⟨(Compatibility.identity_mul_eqv_identity (A := 𝒜 z.2) (B := 𝒜 z.2)).2, Compatibility.identity_mul_eqv_identity.1⟩
+  have hm := ConvergesToForm.mul F one_pos W.converges W.converges h₂ W.radius2.scaled hProdFilterSpec W.radius2.scaled hProdFilterSpec
+    (W.eventually_nonempty.mono fun _ h => ⟨h, h⟩) (fun _ : ρ => (⟨(), 0⟩ : Tag Unit)) a v
+    (fun _ : ρ' => (⟨(), 0⟩ : Tag Unit)) a' v'
+  simp only [Tag.mul, add_zero] at hm ⊢
+  exact hm
+end Setup2
+
+end AuxiliaryTheory.PlanarValuation.HeightBounds9

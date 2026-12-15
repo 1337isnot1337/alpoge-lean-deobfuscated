@@ -141,9 +141,9 @@ private theorem frame_log_error_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') (�
   have hDetOne8 : ∀ b, b ≤ G b := fun b =>
     (Nat.le_self_pow (by omega) b).trans ((Nat.pow_le_pow_left (by omega) _).trans (hL.1.2 b))
   have hG : G m ≤ G' m := by
-    have hIterate2 : G^[99] m = G^[98] (G m) := Function.iterate_succ_apply G 98 m
-    exact (Function.id_le_iterate_of_id_le hDetOne8 98 (G m)).trans (hIterate2 ▸ hL.2 m)
-  have hPowBound8 : n * ((n + 1) * 3) ≤ (m + 2) ^ (m + 2) := by
+    have hIterSucc : G^[99] m = G^[98] (G m) := Function.iterate_succ_apply G 98 m
+    exact (Function.id_le_iterate_of_id_le hDetOne8 98 (G m)).trans (hIterSucc ▸ hL.2 m)
+  have hPowBound : n * ((n + 1) * 3) ≤ (m + 2) ^ (m + 2) := by
     rcases Nat.eq_zero_or_pos m with h0 | hpos
     · simp [show n = 0 by omega]
     have h3 : (m + 2) ^ 3 ≤ (m + 2) ^ (m + 2) := Nat.pow_le_pow_right (by omega) (by omega)
@@ -155,7 +155,7 @@ private theorem frame_log_error_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') (�
   have hLogBound28 : Real.log (((n : ℝ) + 1) * 3) ≤ ((n : ℝ) + 1) * 3 := Real.log_le_self (by positivity)
   calc (n : ℝ) * Real.log (((n : ℝ) + 1) * 3) ≤ n * (((n : ℝ) + 1) * 3) :=
         mul_le_mul_of_nonneg_left hLogBound28 (Nat.cast_nonneg _)
-    _ ≤ G' m := by exact_mod_cast (hPowBound8.trans (hL.1.2 m)).trans hG
+    _ ≤ G' m := by exact_mod_cast (hPowBound.trans (hL.1.2 m)).trans hG
 
 theorem frame_height_bound_of_lift : FrameHeightBoundOfLift := by
   intro G G' hL S lead hl F _ _ x v h hN

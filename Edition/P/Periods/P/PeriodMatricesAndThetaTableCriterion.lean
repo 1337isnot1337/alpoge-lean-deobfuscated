@@ -127,7 +127,7 @@ structure IsGoodCorrespondence (d : ℕ) (S : Set (C × C')) : Prop where
   double : ∀ p ∈ S, 2 • p ∈ S
   hFixed67 : ∀ σ, ∀ p ∈ S, (Y.action σ p.1, Y'.action σ p.2) ∈ S
   dense : Y.IsDense (densityDegreeBound g q d) (Prod.fst '' S)
-  existsImage : ∃ G, Y.IsHomogeneousRelationMap Y' d S G
+  existsMatch : ∃ G, Y.IsHomogeneousRelationMap Y' d S G
 
 def correspondenceGraph2 (U : RealCoordinatePair (Fin g) →ₗ[ℝ] RealCoordinatePair (Fin g)) : Set (C × C') :=
   Set.range fun a => (Y.cover.map a, Y'.cover.map (U a))
@@ -229,7 +229,7 @@ theorem AnalyticUniformization2.exists_polarization_of_uniformization {Γ} (X : 
     (hN : N.det ≠ 0) (map : ∀ a, X.map a = F.exp (N *ᵥ periodMap X.Ω a)) :
     ∃ T E, F.IsSymplecticFrame X.Ω N T E ∧ IsPolarizationForm F.complex E (q * q).factorial := by
   obtain ⟨P, hper⟩ := X.isPeriodMatrix.exists_period_map_equiv
-  obtain ⟨j, hj, exists_uniformizer3⟩ := exists_principal_complexStructure X.isPeriodMatrix
+  obtain ⟨j, hj, hjSpec⟩ := exists_principal_complexStructure X.isPeriodMatrix
   have first (u : symplecticIndex g) :
     ∃ c : symplecticIndex g → ℤ, N *ᵥ (periodMatrix X.Ω *ᵥ fun i => (c i : ℂ)) = F.period.col u := by
     obtain ⟨a, ha⟩ := P.surjective (N⁻¹ *ᵥ F.period.col u)
@@ -266,12 +266,12 @@ theorem AnalyticUniformization2.exists_polarization_of_uniformization {Γ} (X : 
     ext u v
     simp only [map_apply, Matrix.smul_apply, one_apply]
     split_ifs <;> simp
-  have IsCurveDerivation : C * D = q • 1 := Matrix.map_injective (Int.cast_injective (α := ℝ)) (cancel (by
+  have hCD : C * D = q • 1 := Matrix.map_injective (Int.cast_injective (α := ℝ)) (cancel (by
     dsimp only
     rw [scalar, map_intCast_mul2, map_ofReal_mul2, map_ofReal_map_intCast, map_ofReal_map_intCast,
       ← Matrix.mul_assoc (periodMatrix _),
       ← Matrix.mul_assoc, hC, hD, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_one]))
-  have coeffBound2 : D * C = q • 1 :=
+  have hDC : D * C = q • 1 :=
     Matrix.map_injective (Int.cast_injective (α := ℝ)) (F.riemann_form.eq_of_complex_structure_mul_eq (by
     dsimp only
     rw [scalar, map_intCast_mul2, map_ofReal_mul2, map_ofReal_map_intCast, map_ofReal_map_intCast, ← Matrix.mul_assoc, hD,
@@ -287,24 +287,24 @@ theorem AnalyticUniformization2.exists_polarization_of_uniformization {Γ} (X : 
     Nat.dvd_factorial (Nat.mul_pos (Nat.pos_of_ne_zero X.ne_zero) (Nat.pos_of_ne_zero X.ne_zero))
     le_rfl
   refine ⟨T, _, hT, ?_, ?_, m • (D * J (Fin g) ℤ * Dᵀ), ?_⟩
-  · rw [transpose_mul, transpose_mul, exists_uniformizer3.alternating, transpose_transpose, Matrix.neg_mul,
+  · rw [transpose_mul, transpose_mul, hjSpec.alternating, transpose_transpose, Matrix.neg_mul,
       Matrix.mul_neg, mul_assoc]
-  · have := exists_uniformizer3.positive.conjTranspose_mul_mul_same (int_matrix_mulVec_injective_of_period F hC)
+  · have := hjSpec.positive.conjTranspose_mul_mul_same (int_matrix_mulVec_injective_of_period F hC)
     rwa [conjTranspose_eq_transpose_of_trivial, ← mul_assoc, ← transpose_mul, ← comm, transpose_mul,
       mul_assoc,
       mul_assoc, ← mul_assoc (C.map _)ᵀ, ← intCast_map_symplectic_conj] at this
-  · rw [smul_mul_assoc, ← mul_assoc, ← mul_assoc, mul_assoc _ Dᵀ, ← transpose_mul, IsCurveDerivation,
+  · rw [smul_mul_assoc, ← mul_assoc, ← mul_assoc, mul_assoc _ Dᵀ, ← transpose_mul, hCD,
       transpose_smul, transpose_one,
       mul_smul_comm, mul_one, smul_mul_assoc, smul_mul_assoc, mul_assoc D, mul_neg, J_squared,
-        neg_neg, mul_one, coeffBound2,
+        neg_neg, mul_one, hDC,
       smul_smul, smul_smul, hm, mul_assoc, mul_comm]
 
 theorem AnalyticUniformization2.exists_period_matrix_of_pos_form {E : Matrix (symplecticIndex g) (symplecticIndex g) ℤ} (alt : Eᵀ = -E)
     (pos : (F.complexᵀ * E.map ((↑) : ℤ → ℝ)).PosDef) :
       ∃ Ω N T, IsPeriodMatrix Ω ∧ N.det ≠ 0 ∧ F.IsSymplecticFrame Ω N T E := by
-  obtain ⟨Ω, N, C, hOmegaPos, hN, hP, rfl⟩ := exists_normalized_period_matrix2 F.riemann_form alt pos
+  obtain ⟨Ω, N, C, hOmega, hN, hP, rfl⟩ := exists_normalized_period_matrix2 F.riemann_form alt pos
   obtain ⟨T, hT⟩ := exists_polarization_of_period_eq F hP
-  exact ⟨Ω, N, T, hOmegaPos, hN, hT⟩
+  exact ⟨Ω, N, T, hOmega, hN, hT⟩
 
 end Reduction24
 
@@ -355,21 +355,21 @@ theorem IsProjectiveLatticeEmbedding.exists_linear_lift_of_doubling_map (h : IsP
   obtain ⟨c, e⟩ := zero
   obtain ⟨p, q, ap, -, p₀, hx⟩ := h.exists_local_analytic_inverse2 0 (c := c) fun o => ne (by rw [e, o, zero_smul])
   rw [← e] at ap p₀ hx
-  have analyticAt_chart : AnalyticOnNhd ℂ Φ Set.univ :=
+  have hPhiAnalytic : AnalyticOnNhd ℂ Φ Set.univ :=
     analytic_on_nhd_of_differentiable_on isOpen_univ hΦ.differentiableOn
-  have extendProfiles : AnalyticOnNhd ℂ f Set.univ :=
+  have hfAnalytic : AnalyticOnNhd ℂ f Set.univ :=
     analytic_on_nhd_of_differentiable_on isOpen_univ h.differentiable.differentiableOn
-  have hCompAnalytic : AnalyticAt ℂ (fun z => p (Φ z)) 0 := ap.comp (analyticAt_chart 0 trivial)
+  have hCompAnalytic2 : AnalyticAt ℂ (fun z => p (Φ z)) 0 := ap.comp (hPhiAnalytic 0 trivial)
   have hNearZero : ∀ᶠ z in 𝓝 0, Φ z ≠ 0 ∧ Φ z = q (Φ z) • f (p (Φ z)) :=
     (hΦ.continuous.continuousAt.eventually_ne ne).and
       ((hΦ.continuous.continuousAt.eventually hx).mono fun z hz => hz (cone z))
   have two : Tendsto (fun z : Fin g → ℂ => 2 • z) (𝓝 0) (𝓝 0) :=
     Continuous.tendsto' (by fun_prop) _ _ (smul_zero _)
-  have eval_monomial_sum_zero_iff : Tendsto (fun z => p (Φ z)) (𝓝 0) (𝓝 0) := by
-    simpa only [ContinuousAt, p₀] using hCompAnalytic.continuousAt
+  have hTendsto : Tendsto (fun z => p (Φ z)) (𝓝 0) (𝓝 0) := by
+    simpa only [ContinuousAt, p₀] using hCompAnalytic2.continuousAt
   have small : Tendsto (fun z => p (Φ (2 • z)) - 2 • p (Φ z)) (𝓝 0) (𝓝 0) := by
-    simpa using (eval_monomial_sum_zero_iff.comp two).sub (two.comp eval_monomial_sum_zero_iff)
-  have lin := eq_linear_near_zero_of_doubling hCompAnalytic.differentiableAt.hasFDerivAt p₀ (by
+    simpa using (hTendsto.comp two).sub (two.comp hTendsto)
+  have lin := eq_linear_near_zero_of_doubling hCompAnalytic2.differentiableAt.hasFDerivAt p₀ (by
     filter_upwards [hNearZero, two.eventually hNearZero,
       small.eventually (IsProjectiveLatticeEmbedding.eventually_eq_zero_of_mem h)] with z z₁ z₂ z₃
     obtain ⟨c', e'⟩ := double z _ _ (fun o => z₁.1 (by rw [z₁.2, o, zero_smul])) z₁.2
@@ -379,12 +379,12 @@ theorem IsProjectiveLatticeEmbedding.exists_linear_lift_of_doubling_map (h : IsP
   generalize fderiv ℂ (fun z => p (Φ z)) 0 = T at lin
   refine ⟨T.toLinearMap, fun z => ?_⟩
   obtain ⟨j, hj⟩ := Function.ne_iff.1 (h.ne_zero (T z))
-  have hSumMem14 : AnalyticOnNhd ℂ (fun z => f (T z)) Set.univ :=
-    fun z _ => (extendProfiles _ trivial).comp (T.analyticAt z)
+  have hCompAnalytic : AnalyticOnNhd ℂ (fun z => f (T z)) Set.univ :=
+    fun z _ => (hfAnalytic _ trivial).comp (T.analyticAt z)
   have minor := AnalyticOnNhd.eq_of_eventuallyEq (𝕜 := ℂ) (f := fun z => f (T z) j • Φ z)
     (g := fun z => Φ z j • f (T z)) (z₀ := 0)
-    (fun z _ => (analyticAt_pi_iff.1 (hSumMem14 z trivial) j).smul (analyticAt_chart z trivial))
-    (fun z _ => (analyticAt_pi_iff.1 (analyticAt_chart z trivial) j).smul (hSumMem14 z trivial)) (by
+    (fun z _ => (analyticAt_pi_iff.1 (hCompAnalytic z trivial) j).smul (hPhiAnalytic z trivial))
+    (fun z _ => (analyticAt_pi_iff.1 (hPhiAnalytic z trivial) j).smul (hCompAnalytic z trivial)) (by
       filter_upwards [hNearZero, lin] with z z₁ z₂
       have := z₁.2
       rw [z₂] at this
@@ -428,7 +428,7 @@ theorem computable_theta_table_criterion :
         oddChar.SatisfiesThetaRelations2 ζ (D (g + M)) (T (g + M)) fun b => y (oddChar.characteristicEquivFin g M b)) ∧
         ∀ L < (N * M) ^ g * (N * M) ^ g, ∀ B < N ^ g * N ^ g, ThetaTableEntryRelation g N M ζ W L B) := by
   obtain ⟨D, hD, null⟩ := oddChar.exists_computable_recognition_bound
-  obtain ⟨A, hA, -, random_walk_barycenter_fixed_point⟩ := oddChar.Cone.exists_computable_coeff_vanishing_bound
+  obtain ⟨A, hA, -, hASpec⟩ := oddChar.Cone.exists_computable_coeff_vanishing_bound
   refine ⟨D, fun n => A n * (D n + 1), hD,
     Primrec.nat_mul.to_comp.comp hA (Computable.succ.comp hD),
     fun g N M W y ζ e M₀ hBound104 hM z hy => ?_⟩
@@ -465,7 +465,7 @@ theorem computable_theta_table_criterion :
     refine ⟨⟨fun b => (oddChar.Cone.theta_support_meets_four_cosets (hBound104.trans hM) M₀ h b).imp fun c o =>
       ⟨o.1, fun q => o.2 (by rw [v, q, map_zero, mul_zero])⟩, fun l le x hx => ?_⟩, fun L hL B hB =>
         ?_⟩
-    · have := random_walk_barycenter_fixed_point g M l (.trans (by decide) (hBound104.trans hM)) M₀ (fun m => e (x m)) (fun P lt => by
+    · have := hASpec g M l (.trans (by decide) (hBound104.trans hM)) M₀ (fun m => e (x m)) (fun P lt => by
         simpa only [← z, oddChar.thetaFourierCoefficient, map_zpow₀, map_sum, map_mul, map_zero] using congrArg e
           (hx P (Nat.cast_le.2
           (lt.le.trans (Nat.mul_le_mul_left _ (Nat.succ_le_succ le)))))) Ω h
@@ -493,7 +493,7 @@ theorem RealizesTorsionThetaValues.exists_period_presentation {ζ : AlgebraicClo
     ∃ (Ω : _) (κ : ℂ), IsPeriodMatrix Ω ∧ κ ≠ 0 ∧ ∀ l b,
       thetaCoordinate2 N Ω (scaledLatticePoint M (integerRepresentatives l)) b = κ * e (w l b) := by
   obtain ⟨D, T, -, -, key⟩ := computable_theta_table_criterion
-  obtain ⟨e', Ω, κ, heBound2, k⟩ := h
+  obtain ⟨e', Ω, κ, hKappa, k⟩ := h
   have inj (s : ℕ) : Function.Injective (encodeCoordinatePair : BoundedCoordinatePair (Fin g) s → ℕ) :=
     Fin.val_injective.comp (oddChar.characteristicEquivFin g s).injective
   obtain ⟨W, hW⟩ :
@@ -503,7 +503,7 @@ theorem RealizesTorsionThetaValues.exists_period_presentation {ζ : AlgebraicClo
       rw [(inj _).extend_apply, (inj _).extend_apply]⟩
   simp only [hW] at k ⊢
   exact (key g N M W _ ζ e M₀ hBound104 hM he fun _ _ =>
-    rfl).2 ((key g N M W _ ζ e' M₀ hBound104 hM heBound2 fun _ _ => rfl).1 ⟨Ω, κ, k⟩)
+    rfl).2 ((key g N M W _ ζ e' M₀ hBound104 hM hKappa fun _ _ => rfl).1 ⟨Ω, κ, k⟩)
 
 end Reduction24
 

@@ -92,15 +92,15 @@ theorem derivIdeal_sup (k : Type*) [CommRing k] {S : Type*} [CommRing S] [Algebr
 theorem derivIdeal_iSup_le (k : Type*) [CommRing k] {S : Type*} [CommRing S] [Algebra k S]
     {ι : Sort*} (J : ι → Ideal S) :
     derivIdeal k (⨆ i, J i) ≤ ⨆ i, derivIdeal k (J i) := by
-  have hSpan : (⨆ i, J i) = Ideal.span (⋃ i, (J i : Set S)) := Submodule.iSup_eq_span J
+  have hSupSpan : (⨆ i, J i) = Ideal.span (⋃ i, (J i : Set S)) := Submodule.iSup_eq_span J
   have hle : (⨆ i, J i) ≤ ⨆ i, derivIdeal k (J i) :=
     iSup_le fun i => (le_derivIdeal k (J i)).trans (le_iSup (fun j => derivIdeal k (J j)) i)
   rw [derivIdeal_le_iff]
   refine ⟨hle, ?_⟩
   intro D x hx
-  rw [hSpan] at hx
+  rw [hSupSpan] at hx
   refine deriv_mem_of_mem_span D ?_ ?_ hx
-  · rw [← hSpan]
+  · rw [← hSupSpan]
     exact hle
   · intro g hg
     obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hg
@@ -456,7 +456,7 @@ theorem iteratedDerivIdeal_mul_le (k : Type*) [CommRing k] {S : Type*} [CommRing
       exact le_iSup_le_of_le
         (fun j => iteratedDerivIdeal k j I * iteratedDerivIdeal k (0 - j) J) 0 0 le_rfl
   | succ r ih =>
-      have hStep17 : ∀ i : ℕ, i ≤ r →
+      have hTermLe : ∀ i : ℕ, i ≤ r →
           derivIdeal k (iteratedDerivIdeal k i I * iteratedDerivIdeal k (r - i) J) ≤
             ⨆ j ≤ r + 1, iteratedDerivIdeal k j I * iteratedDerivIdeal k (r + 1 - j) J := by
         intro i hi
@@ -476,14 +476,14 @@ theorem iteratedDerivIdeal_mul_le (k : Type*) [CommRing k] {S : Type*} [CommRing
           exact le_iSup_le_of_le
             (fun j => iteratedDerivIdeal k j I * iteratedDerivIdeal      k (r + 1 - j) J) (r + 1) (i + 1)
             (by omega)
-      have hMainBound : derivIdeal k (iteratedDerivIdeal k r (I * J)) ≤
+      have hDerivLe : derivIdeal k (iteratedDerivIdeal k r (I * J)) ≤
           ⨆ j ≤ r + 1, iteratedDerivIdeal k j I * iteratedDerivIdeal k (r + 1 - j) J := by
         refine le_trans (derivIdeal_monotone k ih) ?_
         refine le_trans (derivIdeal_iSup_le k _) ?_
         refine iSup_le fun i => ?_
         refine le_trans (derivIdeal_iSup_le k _) ?_
-        exact iSup_le fun hi => hStep17 i hi
+        exact iSup_le fun hi => hTermLe i hi
       rw [iteratedDerivIdeal_succ]
-      exact hMainBound
+      exact hDerivLe
 
 end SchemeGeometry

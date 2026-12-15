@@ -67,53 +67,53 @@ private theorem model_identities_of_injective_map {γ Φ B : Type} {s : ℕ} (�
     · simpa using k₄
 
 theorem model_identities_of_relations : FrameIdentitiesSpecialize := by
-  intro K S γ Φ B _ _ s 𝓜 e c T ϑ v c' T' Θ v' hPreserved auxiliaryBlockCompatibility
+  intro K S γ Φ B _ _ s 𝓜 e c T ϑ v c' T' Θ v' hBlockSpec hBlockCompat
   let φ : MvPolynomial ((γ ⊕ Fin s) ⊕ Option Φ) ℤ →+* K := (aeval (frameValues c T ϑ v)).toRingHom
   let ψ : MvPolynomial ((γ ⊕ Fin s) ⊕ Option Φ) ℤ →+* S := (aeval (frameValues c' T' Θ v')).toRingHom
   let φ' := RingHom.kerLift φ
-  let ψ' := Ideal.Quotient.lift (RingHom.ker φ) ψ fun p hp => hPreserved p hp
+  let ψ' := Ideal.Quotient.lift (RingHom.ker φ) ψ fun p hp => hBlockSpec p hp
   let q := Ideal.Quotient.mk (RingHom.ker φ)
-  let cutBoxAtSix : γ → _ := fun g => q (X (.inl (.inl g)))
+  let gammaGens : γ → _ := fun g => q (X (.inl (.inl g)))
   let heightsStatementFromUniform : Fin s → _ := fun i => q (X (.inl (.inr i)))
   let baseVar := q (X (.inr none))
-  let varMap : Φ → _ := fun f => q (X (.inr (some f)))
-  have hPhiComp : ∀ p, φ' (q p) = φ p := fun p => RingHom.kerLift_mk φ p
-  have hPsiLift2 : ∀ p, ψ' (q p) = ψ p := fun p => Ideal.Quotient.lift_mk _ _ _
-  have hQ : SatisfiesFrameIdentities 𝓜 e cutBoxAtSix heightsStatementFromUniform baseVar varMap := by
+  let phiGens : Φ → _ := fun f => q (X (.inr (some f)))
+  have hPhiLift : ∀ p, φ' (q p) = φ p := fun p => RingHom.kerLift_mk φ p
+  have hPsiLift : ∀ p, ψ' (q p) = ψ p := fun p => Ideal.Quotient.lift_mk _ _ _
+  have hQ : SatisfiesFrameIdentities 𝓜 e gammaGens heightsStatementFromUniform baseVar phiGens := by
     refine model_identities_of_injective_map 𝓜 e φ' (RingHom.kerLift_injective φ) ?_
-    have hc : φ' ∘ cutBoxAtSix = c := funext fun g => by
+    have hc : φ' ∘ gammaGens = c := funext fun g => by
       show φ' (q (X (.inl (.inl g)))) = c g
-      rw [hPhiComp]
+      rw [hPhiLift]
       exact aeval_X _ _
     have hT : φ' ∘ heightsStatementFromUniform = T := funext fun i => by
       show φ' (q (X (.inl (.inr i)))) = T i
-      rw [hPhiComp]
+      rw [hPhiLift]
       exact aeval_X _ _
     have hΘ : φ' baseVar = ϑ := by
       show φ' (q (X (.inr none))) = ϑ
-      rw [hPhiComp]
+      rw [hPhiLift]
       exact aeval_X _ _
-    have hWitness : φ' ∘ varMap = v := funext fun f => by
+    have hWitness : φ' ∘ phiGens = v := funext fun f => by
       show φ' (q (X (.inr (some f)))) = v f
-      rw [hPhiComp]
+      rw [hPhiLift]
       exact aeval_X _ _
     rw [hc, hT, hΘ, hWitness]
-    exact auxiliaryBlockCompatibility
-  have hc : ψ' ∘ cutBoxAtSix = c' := funext fun g => by
+    exact hBlockCompat
+  have hc : ψ' ∘ gammaGens = c' := funext fun g => by
     show ψ' (q (X (.inl (.inl g)))) = c' g
-    rw [hPsiLift2]
+    rw [hPsiLift]
     exact aeval_X _ _
   have hT : ψ' ∘ heightsStatementFromUniform = T' := funext fun i => by
     show ψ' (q (X (.inl (.inr i)))) = T' i
-    rw [hPsiLift2]
+    rw [hPsiLift]
     exact aeval_X _ _
   have hΘ : ψ' baseVar = Θ := by
     show ψ' (q (X (.inr none))) = Θ
-    rw [hPsiLift2]
+    rw [hPsiLift]
     exact aeval_X _ _
-  have hWitness : ψ' ∘ varMap = v' := funext fun f => by
+  have hWitness : ψ' ∘ phiGens = v' := funext fun f => by
     show ψ' (q (X (.inr (some f)))) = v' f
-    rw [hPsiLift2]
+    rw [hPsiLift]
     exact aeval_X _ _
   have := map_model_identities 𝓜 e ψ' hQ
   rwa [hc, hT, hΘ, hWitness] at this

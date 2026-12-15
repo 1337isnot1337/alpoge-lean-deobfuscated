@@ -50,22 +50,21 @@ theorem one_le_ramificationIndex : 1 ≤ hEvalSingle w := by
   omega
 
 theorem ramificationIndex_le_finrank : hEvalSingle w ≤ finrank ℚ L := by
-  rw [ramificationIndex_eq_multiplicity, Nat.cast_le, ← Nat.pow_dvd_pow_iff_le_right (residueChar_prime w).one_lt,
-      ← absNorm_span_natCast4]
+  rw [ramificationIndex_eq_multiplicity, Nat.cast_le, ← Nat.pow_dvd_pow_iff_le_right (residueChar_prime w).one_lt, ← absNorm_span_natCast4]
   refine (pow_dvd_pow_of_dvd ((natCast_mem_iff_dvd w _).1 (Ideal.absNorm_mem _)) _).trans ?_
   rw [← map_pow]
   exact map_dvd _ (pow_multiplicity_dvd _ _)
 
 theorem average_ramification_over_prime {l : ℕ} (hl : l.Prime) :
     finiteHeightSum (fun w : HeightOneSpectrum (𝓞 L) => if projectiveVanishingOrder w (l : L) = 0 then 0 else hEvalSingle w) = log l := by
-  have relativeMass : (l : 𝓞 L) ≠ 0 := Nat.cast_ne_zero.2 hl.ne_zero
+  have hLNeZero : (l : 𝓞 L) ≠ 0 := Nat.cast_ne_zero.2 hl.ne_zero
   have d : (finrank ℚ L : ℝ) ≠ 0 := Nat.cast_ne_zero.2 finrank_pos.ne'
-  have h := sum_multiplicity_log_norm (Ideal.span_singleton_eq_bot.not.2 relativeMass)
+  have h := sum_multiplicity_log_norm (Ideal.span_singleton_eq_bot.not.2 hLNeZero)
   rw [absNorm_span_natCast4, Nat.cast_pow, log_pow] at h
   rw [finiteHeightSum, div_eq_iff d, mul_comm (log l), ← h]
   refine finsum_congr fun w => ?_
   congr 1
-  have e := vanishingOrder_eq_multiplicity w relativeMass
+  have e := vanishingOrder_eq_multiplicity w hLNeZero
   rw [map_natCast] at e
   split_ifs with c
   · exact_mod_cast c.symm.trans e
@@ -132,10 +131,10 @@ theorem pole_mass_algebraMap (p : ℕ) (j : K) : badReductionHeight p (algebraMa
     rw [a, o, o, e, mul_ite, mul_zero]
     push_cast
     refine if_congr (and_congr ⟨fun h => ?_, fun h => ?_⟩ (mul_eq_zero_iff_left e0.ne')) rfl rfl <;> nlinarith
-  · refine (HeightOneSpectrum.Support.finite (𝓞 K) j).subset fun v hWitness => ?_
+  · refine (HeightOneSpectrum.Support.finite (𝓞 K) j).subset fun v hvMem => ?_
     have h : projectiveVanishingOrder v j < 0 := by
       by_contra c
-      simp [c] at hWitness
+      simp [c] at hvMem
     have n : v.valuation K j ≠ 0 := fun n ↦ by simp [projectiveVanishingOrder, n] at h
     change 1 < v.valuation K j
     rw [← WithZero.exp_log n, ← WithZero.exp_zero, WithZero.exp_lt_exp]
@@ -160,8 +159,7 @@ theorem exists_valuationSubring (ι : L →+* ℂ) : ∃ O : ValuationSubring �
     Valuation.isEquiv_iff_val_le_one.2 fun {x} ↦ (O.valuation_le_one_iff _).trans (a x)
   exact ⟨O, fun x => ⟨a x, O.mem_nonunits_iff.trans e.lt_one_iff_lt_one⟩⟩
 
-theorem weakHypothesis_holds : FinitePlaceFacts2 := fun _ _ _ => ⟨fun w => ⟨one_le_ramificationIndex w,
-    ramificationIndex_le_finrank w⟩, fun _ => average_ramification_over_prime,
+theorem weakHypothesis_holds : FinitePlaceFacts2 := fun _ _ _ => ⟨fun w => ⟨one_le_ramificationIndex w, ramificationIndex_le_finrank w⟩, fun _ => average_ramification_over_prime,
   fun _ _ _ f p j => letI := f.toAlgebra; pole_mass_algebraMap p j, fun ι w => exists_valuationSubring w ι⟩
 
 end

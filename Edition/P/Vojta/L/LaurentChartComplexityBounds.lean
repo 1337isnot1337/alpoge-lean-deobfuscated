@@ -11,8 +11,7 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.PeriodRepresentation
-    ArithmeticCore.V.PeriodRepresentation.DenominatorClearing2
+open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.PeriodRepresentation ArithmeticCore.V.PeriodRepresentation.Construction25
 open Fintype (card)
 
 section Size
@@ -326,8 +325,8 @@ theorem ArithmeticBoundInputs.power_sum_auxiliary_after_forward_step : holdsAfte
   intro a G G' hG γ σ ν ζ φ _ _ 𝒜 M g τ hg h𝒜 hτ
   obtain ⟨hD, hW, hz, hβ⟩ := base_proof_preserves_bound 𝒜 M τ (by omega) h𝒜 hτ
   have hE := forward_step_forty_cube_le hG g
-  exact ⟨DenominatorClearing2.base_proof 𝒜 M τ, ⟨bounded_mono28 hD hE, univariate_coeff_bound_mono2 hW hE,
+  exact ⟨Construction25.base_proof 𝒜 M τ, ⟨bounded_mono28 hD hE, univariate_coeff_bound_mono2 hW hE,
     fun f i => univariate_coeff_bound_mono2 (hz f i) hE, fun f => univariate_coeff_bound_mono2 (hβ f) hE⟩,
-    DenominatorClearing2.cleared_representation_spec 𝒜 M τ⟩
+    Construction25.cleared_representation_spec 𝒜 M τ⟩
 
 end ArithmeticCore.V.FourPointHypotheses

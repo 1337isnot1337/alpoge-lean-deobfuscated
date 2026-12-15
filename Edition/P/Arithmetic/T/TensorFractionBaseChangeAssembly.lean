@@ -12,7 +12,7 @@ public import P.Arithmetic.P.PlaneModelReductionChain
 noncomputable section
 open scoped TensorProduct
 
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 
 namespace BaseChangeAssembly
 
@@ -74,4 +74,4 @@ theorem base_change_assembly : BaseChangeAssembly := by
   obtain ⟨D, h₁, h₂⟩ := hT k K L D₁ D₂
   exact ⟨D, h₁, h₂⟩
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

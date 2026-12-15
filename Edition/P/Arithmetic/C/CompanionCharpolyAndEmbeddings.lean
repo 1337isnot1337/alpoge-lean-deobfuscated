@@ -111,15 +111,15 @@ theorem reflected_auxiliary_list_properties : ReflectedAuxiliaryListProperties :
   refine ⟨fun R S _ _ _ _ φ d t => Descent4.symbols_comp_alg_hom φ t, fun d => ?_⟩
   intro 𝒮
   refine ⟨Descent4.length_symbols_le _, fun f hf =>
-    ⟨InvariantDegreeBounds.total_degree_generic_symbol_le d f hf, ?_⟩⟩
+    ⟨Bounds28.total_degree_generic_symbol_le d f hf, ?_⟩⟩
   have hD0 : 0 < d.factorial := Nat.factorial_pos d
   have key : ∃ x', x' + 1 ≤ d.factorial ^ 2 * (0 + 1) ∧
       ScaledBounded d.factorial x' (13 ^ d * d.factorial ^ 2 * (3 * d + 2 + d.factorial)) f := by
     simp only [𝒮, reflectedAuxiliaryList, List.mem_append] at hf
     rcases hf with hf | hf
-    · exact exists_scaled_bound_of_mem_recursive_coeffs hD0 d 0 _ _ dvd_rfl (InvariantDegreeBounds.generic_monic_poly_degree_bounds d).1 (by simp)
+    · exact exists_scaled_bound_of_mem_recursive_coeffs hD0 d 0 _ _ dvd_rfl (Bounds28.generic_monic_poly_degree_bounds d).1 (by simp)
         (coeff_bound_at_X _ d) f hf
-    · exact exists_scaled_bound_of_mem_recursive_coeffs hD0 d 0 _ _ dvd_rfl (InvariantDegreeBounds.reflected_monic_poly_degree_bounds d).1 (by simp)
+    · exact exists_scaled_bound_of_mem_recursive_coeffs hD0 d 0 _ _ dvd_rfl (Bounds28.reflected_monic_poly_degree_bounds d).1 (by simp)
         (coeff_bound_reflected _ d) f hf
   obtain ⟨x', hx', hs⟩ := key
   have hE : x' ≤ (d + 1).factorial ^ 2 := by

@@ -103,7 +103,7 @@ theorem exists_bounds_of_valuation_cover_inverses (S h : Set L) (t : ι → L) (
     have : ∑ i, b i * y i = 1 := Subtype.ext (by rw [AddSubmonoidClass.coe_finsetSum]; exact e1)
     simp only [← map_mul]
     rw [← map_sum, this, map_one]
-  have e3 : ∀ i, v (φ (y i)) * v (φ (x i)) = 1 := fun i => by
+  have hValProdOne : ∀ i, v (φ (y i)) * v (φ (x i)) = 1 := fun i => by
     have : y i * x i = 1 := Subtype.ext (by rw [MulMemClass.coe_mul, hx i]; exact inv_mul_cancel₀ (t0 i))
     rw [← map_mul, ← map_mul, this, map_one, map_one]
   have hRNonneg3 : 0 < R := zero_lt_one.trans_le hR
@@ -111,9 +111,9 @@ theorem exists_bounds_of_valuation_cover_inverses (S h : Set L) (t : ι → L) (
       (IsNonarchimedean v → v (φ (b i)) ≤ R ^ E) := by
     intro M hM h
     have s : ∀ i, v (φ (y i)) * M < 1 := fun i => by
-      have hyPos : 0 < v (φ (y i)) := lt_of_le_of_ne (v.nonneg _) fun z => by simpa [← z] using e3 i
-      rw [← e3 i]
-      exact mul_lt_mul_of_pos_left (h i) hyPos
+      have hValPos : 0 < v (φ (y i)) := lt_of_le_of_ne (v.nonneg _) fun z => by simpa [← z] using hValProdOne i
+      rw [← hValProdOne i]
+      exact mul_lt_mul_of_pos_left (h i) hValPos
     intro i
     obtain ⟨a1, a2⟩ := hc i B K φ v R hG hR (fun x m => h1 x (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, m⟩)) (by
       rintro z (m | ⟨j, m⟩)
@@ -128,14 +128,14 @@ theorem exists_bounds_of_valuation_cover_inverses (S h : Set L) (t : ι → L) (
   · by_contra z
     have p2 : (Fintype.card ι * E + 1) * R ^ E ≤ (Fintype.card ι * E + 1 + E : ℕ) * R ^ (Fintype.card ι * E + 1 + E) :=
       mul_le_mul (by exact_mod_cast Nat.le_add_right _ _) p1 (by positivity) (by positivity)
-    have hStep16 : (0 : ℝ) ≤ Fintype.card ι * E := by positivity
+    have hCardENonneg : (0 : ℝ) ≤ Fintype.card ι * E := by positivity
     have := key ((Fintype.card ι * E + 1) * R ^ E) (by nlinarith) fun i => p2.trans_lt (not_le.1 fun q => z ⟨i, q⟩)
     generalize hM : (Fintype.card ι * E + 1) * R ^ E = M at this
     have M0 : 0 ≤ M := by rw [← hM]; positivity
-    have hFirstProduct : 1 ≤ ∑ i, v (φ (b i) * φ (y i)) := by
+    have hOneLeSum : 1 ≤ ∑ i, v (φ (b i) * φ (y i)) := by
       rw [← v.map_one, ← e2]
       exact v.sum_le _ _
-    have hSecondProduct : (∑ i, v (φ (b i) * φ (y i))) * M ≤ Fintype.card ι * (E * R ^ E) := by
+    have hSumMulLe : (∑ i, v (φ (b i) * φ (y i))) * M ≤ Fintype.card ι * (E * R ^ E) := by
       rw [Finset.sum_mul]
       refine (Finset.sum_le_card_nsmul _ _ (E * R ^ E) fun i _ => ?_).trans (by simp)
       rw [map_mul, mul_assoc]

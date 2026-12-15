@@ -81,20 +81,20 @@ variable {F : Type} [Field F] [NumberField F]
 
 theorem height_pow_le (x : F) (i : ℕ) : ht (x ^ i) ≤ i * ht x := by
   induction i with
-  | zero => simp only [pow_zero, Nat.cast_zero, zero_mul, HeightEstimates2.ht_one, le_refl]
+  | zero => simp only [pow_zero, Nat.cast_zero, zero_mul, Discriminant4.ht_one, le_refl]
   | succ i ih =>
     rw [pow_succ]
-    have := HeightEstimates2.ht_mul_le (x ^ i) x
+    have := Discriminant4.ht_mul_le (x ^ i) x
     push_cast
     linarith
 
 theorem ht_sum_range_le (y : ℕ → F) (m : ℕ) :
     ht (∑ i ∈ Finset.range m, y i) ≤ ∑ i ∈ Finset.range m, (Real.log 2 + ht (y i)) := by
   induction m with
-  | zero => simp only [Finset.range_zero, Finset.sum_empty, HeightEstimates2.ht_zero, le_refl]
+  | zero => simp only [Finset.range_zero, Finset.sum_empty, Discriminant4.ht_zero, le_refl]
   | succ m ih =>
     rw [Finset.sum_range_succ, Finset.sum_range_succ]
-    have := HeightEstimates2.ht_add_le (∑ i ∈ Finset.range m, y i) (y m)
+    have := Discriminant4.ht_add_le (∑ i ∈ Finset.range m, y i) (y m)
     linarith
 
 theorem height_evalParamsVars_le {G : ℕ → ℕ} (hQ : QuotientHeightBound G) {γ ι : Type} [Fintype γ] [Fintype ι] {g : ℕ}
@@ -139,7 +139,7 @@ theorem height_evalCoeffPoly_le {G : ℕ → ℕ} (hQ : QuotientHeightBound G) {
     have hi' : (i : ℝ) ≤ g := by
       have := Finset.mem_range.mp hi
       exact_mod_cast (show i ≤ g by have := hP.1; omega)
-    have h1 := HeightEstimates2.ht_mul_le (evalParamsVars c t (P.coeff i)) (ϑ ^ i)
+    have h1 := Discriminant4.ht_mul_le (evalParamsVars c t (P.coeff i)) (ϑ ^ i)
     have h2 := height_pow_le ϑ i
     have h3 := height_evalParamsVars_le hQ (hP.2 i) c t hc ht'
     have h4 : (i : ℝ) * ht ϑ ≤ g * L := by
@@ -170,7 +170,7 @@ theorem ht_eval_quotient_le {G : ℕ → ℕ} (hQ : QuotientHeightBound G) {γ �
   have hm' : (card γ + card ι : ℝ) ≤ g := by exact_mod_cast hm
   have h1 := height_evalCoeffPoly_le hQ hP c t ϑ hL hc ht' hTheta13
   have h2 := height_evalParamsVars_le hQ hD c t hc ht'
-  have h3 := HeightEstimates2.ht_div_le (evalCoeffPoly c t ϑ P) (evalParamsVars c t D)
+  have h3 := Discriminant4.ht_div_le (evalCoeffPoly c t ϑ P) (evalParamsVars c t D)
   have h4 : 1 + (card γ + card ι : ℝ) * ((g + 1) * J) ≤ (g + 1) ^ 2 * J := by
     have : (card γ + card ι : ℝ) * ((g + 1) * J) ≤ g * ((g + 1) * J) :=
         mul_le_mul_of_nonneg_right hm' hL

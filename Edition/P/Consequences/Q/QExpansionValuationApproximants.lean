@@ -62,8 +62,8 @@ structure TruncationData (ν : AddValuation Ω (WithTop ℝ)) (κ : A →+* Ω) 
   coeff : ∀ z, 0 ≤ ν (κ z)
   left : 0 ≤ ν x₁
   right : 0 ≤ ν x₂
-  left_pow : Λ ≤ ν (x₁ ^ (D + 1))
-  hLambdaLe4 : Λ ≤ ν (x₂ ^ (D + 1))
+  firstLowerBound : Λ ≤ ν (x₁ ^ (D + 1))
+  secondLowerBound : Λ ≤ ν (x₂ ^ (D + 1))
   nonneg : 0 ≤ Λ
 
 private lemma TruncationData.monomial_nonneg (h : TruncationData ν κ x₁ x₂ Λ D) (z : A) (a b : ℕ) :
@@ -78,11 +78,11 @@ private lemma TruncationData.le_monomial_of_not_mem_box (h : TruncationData ν �
   · obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_lt hq
     rw [show κ z * x₁ ^ q.1 * x₂ ^ q.2 = x₁ ^ (D + 1) * (κ z * x₁ ^ k * x₂ ^ q.2) by
       rw [hk]; ring]
-    exact le_valuation_mul_of_le h.left_pow (h.monomial_nonneg _ _ _)
+    exact le_valuation_mul_of_le h.firstLowerBound (h.monomial_nonneg _ _ _)
   · obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_lt hq
     rw [show κ z * x₁ ^ q.1 * x₂ ^ q.2 = x₂ ^ (D + 1) * (κ z * x₁ ^ q.1 * x₂ ^ k) by
       rw [hk]; ring]
-    exact le_valuation_mul_of_le h.hLambdaLe4 (h.monomial_nonneg _ _ _)
+    exact le_valuation_mul_of_le h.secondLowerBound (h.monomial_nonneg _ _ _)
 
 private lemma TruncationData.boxSum_nonneg (h : TruncationData ν κ x₁ x₂ Λ D) (D' : ℕ)
     (c : ℕ × ℕ → A) : 0 ≤ ν (evalTruncatedQExpansion κ x₁ x₂ D' c) :=
@@ -270,7 +270,7 @@ theorem is_truncated_value_q_param_pow_mul_j_left (h : TruncationData ν κ x₁
     (hIndexJ : ∃ D₀ : ℕ, ∀ D, D₀ ≤ D →
       Λ ≤ ν (J * x₁ ^ N - ∑ i ∈ Finset.range (D + 1), (c i : Ω) * x₁ ^ (N * i))) :
     IsTruncatedQExpansionValue ν κ x₁ x₂ Λ D N (fun τ _ => qParam N τ ^ N * modularJ τ) (x₁ ^ N * J) := by
-  obtain ⟨D₀, hDAux⟩ := hIndexJ
+  obtain ⟨D₀, hDZero⟩ := hIndexJ
   have hinj : Function.Injective fun i : ℕ => N * i := mul_right_injective₀ hN.ne'
   refine approx_of_one_variable h (γ := fun i => if N ∣ i then (c (i / N) : A) else 0) (fun τ => ?_)
     (D' := N * (D₀ + D)) (by nlinarith) ?_
@@ -281,7 +281,7 @@ theorem is_truncated_value_q_param_pow_mul_j_left (h : TruncationData ν κ x₁
       rw [ModularForm.q_param_one_eq_pow5 hN, pow_one] at h1
       simpa [Function.comp_def, pow_mul, Nat.mul_div_cancel_left _ hN] using h1
   · rw [mul_comm]
-    convert hDAux (D₀ + D) (by omega) using 3
+    convert hDZero (D₀ + D) (by omega) using 3
     symm
     refine Finset.sum_of_injOn (fun i => N * i) hinj.injOn (fun i hi => ?_) (fun i hi hi' => ?_)
       fun i _ => by simp [Nat.mul_div_cancel_left _ hN]
@@ -324,7 +324,7 @@ private lemma approx_poly_in_j (h : TruncationData ν κ x₁ x₂ Λ D) {J₁ J
   · rw [MvPolynomial.eval₂_eq', Finset.mul_sum]
     exact Finset.sum_congr rfl fun d hd => by simpa using key _ _ _ _ _ d hd
 
-theorem IsTruncatedQExpansionValue.le_valuation_of_modular_invariant (hQBound : TwoVariableQExpansionPolynomialInJ)
+theorem IsTruncatedQExpansionValue.le_valuation_of_modular_invariant (hTwoVarQExp : TwoVariableQExpansionPolynomialInJ)
     (hA : Function.Injective (algebraMap A ℂ)) (hN : 0 < N) (h : TruncationData ν κ x₁ x₂ Λ D)
     {J₁ J₂ : Ω}
     (h₁ : IsTruncatedQExpansionValue ν κ x₁ x₂ Λ D N (fun τ _ => qParam N τ ^ N * modularJ τ) (x₁ ^ N * J₁))
@@ -335,7 +335,7 @@ theorem IsTruncatedQExpansionValue.le_valuation_of_modular_invariant (hQBound : 
     (h0 : ∀ P : MvPolynomial (Fin 2) A, (∀ τ σ, f τ σ = MvPolynomial.aeval ![modularJ τ, modularJ σ] P) →
       MvPolynomial.eval₂ κ ![J₁, J₂] P = 0) : Λ ≤ ν y := by
   obtain ⟨c, hc, -⟩ := id hf
-  obtain ⟨P, hP₁, hP₂, -, hP⟩ := hQBound A ⊤ N a a (fun i j => c (i, j)) f hN hf₁ hf₂
+  obtain ⟨P, hP₁, hP₂, -, hP⟩ := hTwoVarQExp A ⊤ N a a (fun i j => c (i, j)) f hN hf₁ hf₂
     (fun _ _ => Submodule.mem_top) hc
   have h3 := (approx_poly_in_j h h₁ h₂ hP₁ hP₂).congr
     (g := fun τ σ => qParam N τ ^ a * qParam N σ ^ a * f τ σ) (fun τ σ => by rw [hP]) rfl

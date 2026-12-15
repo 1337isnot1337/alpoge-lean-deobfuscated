@@ -119,7 +119,7 @@ private lemma ht_root_le2 {F : Type} [Field F] [NumberField F] {n : ℕ} (hn : 0
   linarith
 
 theorem algebraic_height_reduction : AlgebraicHeightReduction := by
-  intro independence K _ _ τ _ y f hf
+  intro baseRing K _ _ τ _ y f hf
   classical
   have hint : IsIntegral (adjoin ℚ (Set.range y)) f := hf.isIntegral
   set p := minpoly (adjoin ℚ (Set.range y)) f with hp
@@ -131,32 +131,32 @@ theorem algebraic_height_reduction : AlgebraicHeightReduction := by
     have h0 := minpoly.aeval (adjoin ℚ (Set.range y)) f
     rw [← hp, hMonic.as_sum] at h0
     simpa [a, Algebra.smul_def] using h0
-  obtain ⟨G, C, hC, hG⟩ := independence K τ y ((Finset.range n).image a) fun g hg ↦ by
+  obtain ⟨G, C, hC, hG⟩ := baseRing K τ y ((Finset.range n).image a) fun g hg ↦ by
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hg
     exact (p.coeff i).2
   refine ⟨G ∪ (Finset.range n).image a ∪ {f}, Real.log n + n * C,
     add_nonneg (Real.log_natCast_nonneg n) (by positivity), fun F _ _ z hz ↦ ?_⟩
   have hmem : ∀ g ∈ G ∪ (Finset.range n).image a ∪ {f}, g ∈ z.A := hz.1
   have hfA : f ∈ z.A := hmem f (by simp)
-  have hAbsLe : ∀ i ∈ Finset.range n, a i ∈ z.A := fun i hi ↦ hmem _ (by simp [Finset.mem_image_of_mem a hi])
-  have hVal2 : ∀ g (h : g ∈ z.A), z.val g = z.φ ⟨g, h⟩ := fun g h ↦ dite_eq_left_of_eq_true (eq_true h)
-  have hRoot5 : z.val f ^ n + ∑ i ∈ Finset.range n, z.val (a i) * z.val f ^ i = 0 := by
+  have hAMem : ∀ i ∈ Finset.range n, a i ∈ z.A := fun i hi ↦ hmem _ (by simp [Finset.mem_image_of_mem a hi])
+  have hValEq : ∀ g (h : g ∈ z.A), z.val g = z.φ ⟨g, h⟩ := fun g h ↦ dite_eq_left_of_eq_true (eq_true h)
+  have hRootEq : z.val f ^ n + ∑ i ∈ Finset.range n, z.val (a i) * z.val f ^ i = 0 := by
     have key : (⟨f, hfA⟩ : z.A) ^ n + ∑ i ∈ (Finset.range n).attach,
-        (⟨a i, hAbsLe i i.2⟩ : z.A) * (⟨f, hfA⟩ : z.A) ^ (i : ℕ) = 0 := by
+        (⟨a i, hAMem i i.2⟩ : z.A) * (⟨f, hfA⟩ : z.A) ^ (i : ℕ) = 0 := by
       apply Subtype.ext
       push_cast
       rw [Finset.sum_attach (Finset.range n) fun i ↦ a i * f ^ i]
       exact hrel
     have := congrArg z.φ key
     simp only [map_add, map_pow, map_sum, map_mul, map_zero] at this
-    rw [hVal2 f hfA, ← Finset.sum_attach (Finset.range n) fun i ↦ z.val (a i) * z.φ ⟨f, hfA⟩ ^ i]
-    simpa [hVal2 _ (hAbsLe _ _)] using this
+    rw [hValEq f hfA, ← Finset.sum_attach (Finset.range n) fun i ↦ z.val (a i) * z.φ ⟨f, hfA⟩ ^ i]
+    simpa [hValEq _ (hAMem _ _)] using this
   have hS : 0 ≤ ∑ i, ht (z.val (y i)) :=
     Finset.sum_nonneg fun _ _ ↦ div_nonneg (zero_le_logHeight₁ _) (Nat.cast_nonneg _)
-  have hCoeffBound : ∀ i ∈ Finset.range n, ht (z.val (a i)) ≤ C * (1 + ∑ i, ht (z.val (y i))) := fun i hi ↦
+  have hCoeffHt : ∀ i ∈ Finset.range n, ht (z.val (a i)) ≤ C * (1 + ∑ i, ht (z.val (y i))) := fun i hi ↦
     hG F z (fun g hg ↦ hmem g (by simp [hg])) _ (Finset.mem_image_of_mem a hi)
-  calc ht (z.val f) ≤ Real.log n + ∑ i ∈ Finset.range n, ht (z.val (a i)) := ht_root_le2 hn _ _ hRoot5
-    _ ≤ Real.log n + ∑ _i ∈ Finset.range n, C * (1 + ∑ i, ht (z.val (y i))) := by gcongr with i hi; exact hCoeffBound i hi
+  calc ht (z.val f) ≤ Real.log n + ∑ i ∈ Finset.range n, ht (z.val (a i)) := ht_root_le2 hn _ _ hRootEq
+    _ ≤ Real.log n + ∑ _i ∈ Finset.range n, C * (1 + ∑ i, ht (z.val (y i))) := by gcongr with i hi; exact hCoeffHt i hi
     _ ≤ (Real.log n + n * C) * (1 + ∑ i, ht (z.val (y i))) := by
       rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
       have := Real.log_natCast_nonneg n

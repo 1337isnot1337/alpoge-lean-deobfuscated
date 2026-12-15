@@ -73,8 +73,8 @@ theorem WeightedSystem2.exists_system_of_weighted_forms {ι : Type} [Fintype ι]
   obtain ⟨R, C, U, sub, dom, shift, bound⟩ := X.upper
   choose E hE using fun p : S × ι => X.exists_bound_comp_null_form (hF p.2) p.1
   choose D hD using fun i => (hF i).exists_norm_bound_of_coordinate_bounds C
-  obtain ⟨E₀, hEZero⟩ := Finite.exists_le E
-  obtain ⟨D₀, hDAux⟩ := Finite.exists_le D
+  obtain ⟨E₀, hEBound⟩ := Finite.exists_le E
+  obtain ⟨D₀, hDBound⟩ := Finite.exists_le D
   obtain ⟨N, hN⟩ := exists_nat_ge (2 ^ n * D₀)
   have scale {s s' : S} {ξ compositeMap : σ → ℂ} {c : ℂ} (h : X.null s ξ = c • X.null s' compositeMap)
       (h' : X.form s ξ = c ^ k • X.form s' compositeMap) :
@@ -92,7 +92,7 @@ theorem WeightedSystem2.exists_system_of_weighted_forms {ι : Type} [Fintype ι]
       isPreconnected := X.isPreconnected
       hSiegel4 := X.hSiegel4
       hPeriodShift := X.hPeriodShift
-      exists_bound_comp_null_form := fun s i => (hE (s, i)).mono ((hEZero _).trans (by omega))
+      exists_bound_comp_null_form := fun s i => (hE (s, i)).mono ((hEBound _).trans (by omega))
       conjugate := fun s s' ξ hξ => ?_
       reduce := fun s ξ hξ => ?_
       lower := fun ξ hξ t ht => ?_ }, rfl, rfl, fun _ _ _ => rfl⟩
@@ -109,7 +109,7 @@ theorem WeightedSystem2.exists_system_of_weighted_forms {ι : Type} [Fintype ι]
     rw [hj, norm_pow]
     gcongr
   have size : (N : ℝ) ≤ B := Nat.cast_le.2 (by omega)
-  calc _ ≤ D₀ := (hD i _ _ (bound s _ mem).1 (bound s _ mem).2).trans (hDAux i)
+  calc _ ≤ D₀ := (hD i _ _ (bound s _ mem).1 (bound s _ mem).2).trans (hDBound i)
     _ = 2 ^ n * D₀ * (1 / 2) ^ n := by rw [mul_right_comm, ← mul_pow]; simp
     _ ≤ B * (1 / 2) ^ n := by gcongr; exact hN.trans size
     _ ≤ _ := by gcongr

@@ -11,8 +11,7 @@ public import P.AdditionalResults.U.UniformFourierCoefficientGrowth
 @[expose] public section
 
 namespace LargeGaloisImages.E
-open ArithmeticResults hiding CoeffFamily IsAdmissibleData triangularCoeff finiteProduct logTail singleLogTail
-    exponentSum2 normalizedProduct partialProduct
+open ArithmeticResults hiding CoeffFamily IsAdmissibleData triangularCoeff finiteProduct logTail singleLogTail exponentSum2 normalizedProduct partialProduct
   jExponent modularRatio firstCuspOrder secondCuspOrder truncatedSeries fourierTransformRow latticeCoeff summedCoeff AuxiliaryData
 
 open UpperHalfPlane Matrix Real Function.Periodic
@@ -46,20 +45,20 @@ private theorem singleLogTail_zero_eq_tsum (τ : ℍ) : singleLogTail 0 c ψ τ 
 
 private theorem triangularCoeff_nonneg2 (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t) {a d : ℕ}
     (ha : 1 ≤ a) (hd : 1 ≤ d) (b : ZMod p) : 0 ≤ triangularCoeff c ψ a b d := by
-  obtain ⟨-, -, -, hLow4, hcong, -, mem_closure_int, -⟩ := H.2.2 ψ hψ
+  obtain ⟨-, -, -, hDiffTsum, hcong, -, hQBound, -⟩ := H.2.2 ψ hψ
   unfold triangularCoeff
   have hm : -((a : ℤ) * d) = -((a * d : ℕ) : ℤ) := by push_cast; ring
   rw [hm]
   by_cases hle : a * d ≤ m₀
   · by_cases hc : ((a * d : ℕ) : ZMod p) = (upperTriangular (p := p) a b d).det
-    · have h := (mem_closure_int (a * d) (upperTriangular a b d) (Nat.mul_pos ha hd) hle hc).1
+    · have h := (hQBound (a * d) (upperTriangular a b d) (Nat.mul_pos ha hd) hle hc).1
       have hw : 0 ≤ wt t.1 t.2 ψ (upperTriangular (p := p) (a : ℤ) b (d : ℤ)) (a * d : ℕ) := by
         unfold wt; positivity
       have h0 : (0 : ℝ) ≤ (c ψ (-((a * d : ℕ) : ℤ)) (upperTriangular a b d) : ℝ) :=
         le_trans (by positivity) h
       exact_mod_cast h0
     · rw [hcong _ _ (by intro h; apply hc; push_cast at h ⊢; exact neg_injective h)]
-  · rw [hLow4 _ _ (neg_lt_neg (by exact_mod_cast not_le.mp hle))]
+  · rw [hDiffTsum _ _ (neg_lt_neg (by exact_mod_cast not_le.mp hle))]
 
 private theorem finiteProduct_eq_qProduct (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t) (τ₁ τ₂ : ℍ) :
     finiteProduct c ψ m₀ τ₁ τ₂ = finiteQProduct c ψ m₀ τ₁ τ₂ := by
@@ -83,8 +82,8 @@ private theorem exists_coeff_exp_sqrt_bound (H : IsAdmissibleData t N₀ m₀ c 
 private theorem sqrt_mul_le_linear_comb {a d s₁ s₂ : ℝ} (ha : 0 ≤ a) (hd : 0 ≤ d) (h₁ : 0 ≤ s₁)
     (h₂ : 0 ≤ s₂) (hs : 1 ≤ 4 * s₁ * s₂) : √(a * d) ≤ s₁ * a + s₂ * d := by
   rw [Real.sqrt_le_left (by positivity)]
-  have hDep2 : 0 ≤ a * d := mul_nonneg ha hd
-  nlinarith [sq_nonneg (s₁ * a - s₂ * d), mul_le_mul_of_nonneg_right hs hDep2]
+  have hadNonneg : 0 ≤ a * d := mul_nonneg ha hd
+  nlinarith [sq_nonneg (s₁ * a - s₂ * d), mul_le_mul_of_nonneg_right hs hadNonneg]
 
 private theorem exp_neg_pi_div_lt_one {Y : ℝ} (hY : 0 < Y) : exp (-π * Y / p) < 1 := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
@@ -111,20 +110,20 @@ private theorem norm_log_one_sub_le {y : ℂ} {r : ℝ} (hy : ‖y‖ ≤ r) (hr
   have hu0 : 0 ≤ ‖y‖ := norm_nonneg _
   have hu1 : ‖y‖ < 1 := lt_of_le_of_lt hy hr
   have hWitness : (1 - ‖y‖)⁻¹ ≤ (1 - r)⁻¹ := inv_anti₀ (by linarith) (by linarith)
-  have hNz2 : 0 ≤ (1 - ‖y‖)⁻¹ := inv_nonneg.mpr (by linarith)
+  have hInvNonneg : 0 ≤ (1 - ‖y‖)⁻¹ := inv_nonneg.mpr (by linarith)
   have key : ‖y‖ * ((1 - ‖y‖) * (1 - ‖y‖)⁻¹) = ‖y‖ := by
     rw [mul_inv_cancel₀ (by linarith), mul_one]
   calc ‖y‖ ^ 2 * (1 - ‖y‖)⁻¹ / 2 + ‖y‖ ≤ (1 - ‖y‖)⁻¹ * ‖y‖ := by
-        nlinarith [mul_nonneg (mul_nonneg hu0 hu0) hNz2]
+        nlinarith [mul_nonneg (mul_nonneg hu0 hu0) hInvNonneg]
     _ ≤ (1 - r)⁻¹ * ‖y‖ := mul_le_mul_of_nonneg_right hWitness hu0
 
-private theorem summable_geometric_triple {ρ₁ ρ₂ : ℝ} (hConstAux : 0 ≤ ρ₁) (h₁ : ρ₁ < 1) (hPsiConst : 0 ≤ ρ₂)
+private theorem summable_geometric_triple {ρ₁ ρ₂ : ℝ} (hRhoOneNonneg : 0 ≤ ρ₁) (h₁ : ρ₁ < 1) (hRhoTwoNonneg2 : 0 ≤ ρ₂)
     (h₂ : ρ₂ < 1) (M : ℝ) :
     Summable fun x : ℕ × ZMod p × ℕ => M * (ρ₁ ^ (x.1 + 1) * (1 * ρ₂ ^ (x.2.2 + 1))) := by
   have g₁ : Summable fun i : ℕ => ρ₁ ^ (i + 1) :=
-    (summable_nat_add_iff 1).mpr (summable_geometric_of_lt_one hConstAux h₁)
+    (summable_nat_add_iff 1).mpr (summable_geometric_of_lt_one hRhoOneNonneg h₁)
   have g₂ : Summable fun j : ℕ => ρ₂ ^ (j + 1) :=
-    (summable_nat_add_iff 1).mpr (summable_geometric_of_lt_one hPsiConst h₂)
+    (summable_nat_add_iff 1).mpr (summable_geometric_of_lt_one hRhoTwoNonneg2 h₂)
   have g₃ : Summable fun y : ZMod p × ℕ => (1 : ℝ) * ρ₂ ^ (y.2 + 1) :=
     Summable.mul_of_nonneg (f := fun _ : ZMod p => (1 : ℝ)) (g := fun j : ℕ => ρ₂ ^ (j + 1))
       Summable.of_finite g₂ (fun _ => zero_le_one) (fun j => by positivity)
@@ -143,7 +142,7 @@ private theorem norm_doubleLogTerm_le {C K s₁ s₂ ρ₁ ρ₂ : ℝ} (hC : 0 
     (hc : ∀ (m : ℤ) (X : ModMatrix p), |(c ψ m X : ℝ)| ≤ C * exp (K * √(m : ℝ)))
     (hs₁ : 0 ≤ s₁) (hs₂ : 0 ≤ s₂) (hs : 1 ≤ 4 * s₁ * s₂) {z₁ z₂ : ℂ}
     (h₁ : exp (K * s₁) * ‖qParam p z₁‖ ≤ ρ₁) (h₂ : exp (K * s₂) * ‖qParam p z₂‖ ≤ ρ₂)
-    (hRho6 : ρ₁ ≤ 1) (hRhoSecond : ρ₂ ≤ 1) (hρ : ρ₁ * ρ₂ ≤ 1 / 2) (x : ℕ × ZMod p × ℕ) :
+    (hRhoOneLe : ρ₁ ≤ 1) (hRhoTwoLe : ρ₂ ≤ 1) (hρ : ρ₁ * ρ₂ ≤ 1 / 2) (x : ℕ × ZMod p × ℕ) :
     ‖doubleTwistedQTerm x z₁ z₂‖ ≤ 1 / 2 ∧
       ‖doubleLogTerm c ψ x z₁ z₂‖ ≤ 3 / 2 * C * (ρ₁ ^ (x.1 + 1) * (1 * ρ₂ ^ (x.2.2 + 1))) := by
   obtain ⟨i, b, j⟩ := x
@@ -151,30 +150,30 @@ private theorem norm_doubleLogTerm_le {C K s₁ s₂ ρ₁ ρ₂ : ℝ} (hC : 0 
     (le_mul_of_one_le_left (norm_nonneg _) (Real.one_le_exp (by positivity))).trans h₁
   have hq₂ : ‖qParam p z₂‖ ≤ ρ₂ :=
     (le_mul_of_one_le_left (norm_nonneg _) (Real.one_le_exp (by positivity))).trans h₂
-  have hRhoOneSign : 0 ≤ ρ₁ := (norm_nonneg _).trans hq₁
-  have hRhoTwoNonneg : 0 ≤ ρ₂ := (norm_nonneg _).trans hq₂
-  have hRatioBound2 : ‖doubleTwistedQTerm (i, b, j) z₁ z₂‖ = ‖qParam p z₁‖ ^ (i + 1) * ‖qParam p z₂‖ ^ (j + 1) := by
+  have hRho1Nonneg : 0 ≤ ρ₁ := (norm_nonneg _).trans hq₁
+  have hRho2Nonneg : 0 ≤ ρ₂ := (norm_nonneg _).trans hq₂
+  have hNormEq38 : ‖doubleTwistedQTerm (i, b, j) z₁ z₂‖ = ‖qParam p z₁‖ ^ (i + 1) * ‖qParam p z₂‖ ^ (j + 1) := by
     simp [doubleTwistedQTerm, ZMod.stdAddChar_apply]
-  have hUpper : ‖doubleTwistedQTerm (i, b, j) z₁ z₂‖ ≤ 1 / 2 := by
-    rw [hRatioBound2]
+  have hNormLe56 : ‖doubleTwistedQTerm (i, b, j) z₁ z₂‖ ≤ 1 / 2 := by
+    rw [hNormEq38]
     calc ‖qParam p z₁‖ ^ (i + 1) * ‖qParam p z₂‖ ^ (j + 1) ≤ ρ₁ ^ (i + 1) * ρ₂ ^ (j + 1) := by
           gcongr
-      _ ≤ ρ₁ * ρ₂ := mul_le_mul (pow_le_of_le_one hRhoOneSign hRho6 (by omega))
-          (pow_le_of_le_one hRhoTwoNonneg hRhoSecond (by omega)) (by positivity) hRhoOneSign
+      _ ≤ ρ₁ * ρ₂ := mul_le_mul (pow_le_of_le_one hRho1Nonneg hRhoOneLe (by omega))
+          (pow_le_of_le_one hRho2Nonneg hRhoTwoLe (by omega)) (by positivity) hRho1Nonneg
       _ ≤ 1 / 2 := hρ
-  refine ⟨hUpper, ?_⟩
-  have hlog : ‖Complex.log (1 - doubleTwistedQTerm (i, b, j) z₁ z₂)‖ ≤
+  refine ⟨hNormLe56, ?_⟩
+  have hLogBound57 : ‖Complex.log (1 - doubleTwistedQTerm (i, b, j) z₁ z₂)‖ ≤
       3 / 2 * (‖qParam p z₁‖ ^ (i + 1) * ‖qParam p z₂‖ ^ (j + 1)) := by
     have h := Complex.norm_log_one_add_half_le_self (z := -doubleTwistedQTerm (i, b, j) z₁ z₂)
       (by rwa [norm_neg])
-    rwa [norm_neg, ← sub_eq_add_neg, hRatioBound2] at h
+    rwa [norm_neg, ← sub_eq_add_neg, hNormEq38] at h
   have hsq : √((((-(((i + 1 : ℕ) : ℤ) * -(((j + 1 : ℕ) : ℤ)))) : ℤ) : ℝ)) ≤
       s₁ * ((i + 1 : ℕ) : ℝ) + s₂ * ((j + 1 : ℕ) : ℝ) := by
     have h := sqrt_mul_le_linear_comb (a := ((i + 1 : ℕ) : ℝ)) (d := ((j + 1 : ℕ) : ℝ)) (by positivity)
       (by positivity) hs₁ hs₂ hs
     convert h using 2
     push_cast; ring
-  have hCoeffBound : ‖(triangularCoeff c ψ (i + 1 : ℕ) b (-((j + 1 : ℕ) : ℤ)) : ℂ)‖ ≤
+  have hCoeffNorm5 : ‖(triangularCoeff c ψ (i + 1 : ℕ) b (-((j + 1 : ℕ) : ℤ)) : ℂ)‖ ≤
       C * (exp (K * s₁) ^ (i + 1) * exp (K * s₂) ^ (j + 1)) := by
     rw [Complex.norm_intCast]
     refine (hc _ _).trans ?_
@@ -190,37 +189,37 @@ private theorem norm_doubleLogTerm_le {C K s₁ s₂ ρ₁ ρ₂ : ℝ} (hC : 0 
           ‖Complex.log (1 - doubleTwistedQTerm (i, b, j) z₁ z₂)‖ := norm_mul _ _
     _ ≤ C * (exp (K * s₁) ^ (i + 1) * exp (K * s₂) ^ (j + 1)) *
           (3 / 2 * (‖qParam p z₁‖ ^ (i + 1) * ‖qParam p z₂‖ ^ (j + 1))) :=
-        mul_le_mul hCoeffBound hlog (norm_nonneg _) (by positivity)
+        mul_le_mul hCoeffNorm5 hLogBound57 (norm_nonneg _) (by positivity)
     _ = 3 / 2 * C * ((exp (K * s₁) * ‖qParam p z₁‖) ^ (i + 1) *
           (1 * (exp (K * s₂) * ‖qParam p z₂‖) ^ (j + 1))) := by ring
     _ ≤ 3 / 2 * C * (ρ₁ ^ (i + 1) * (1 * ρ₂ ^ (j + 1))) := by gcongr
 
 private theorem norm_doubleLogTerm_le_exp {C K Y₁ Y₂ : ℝ} (hC : 0 ≤ C) (hK : 0 ≤ K)
     (hc : ∀ (m : ℤ) (X : ModMatrix p), |(c ψ m X : ℝ)| ≤ C * exp (K * √(m : ℝ)))
-    (hYSpec2 : 0 < Y₁) (hPos29 : 0 < Y₂) (hY : (p : ℝ) ^ 2 * (K + 1) ^ 2 / (4 * π ^ 2) ≤ Y₁ * Y₂)
+    (hYOnePos : 0 < Y₁) (hYTwoPos : 0 < Y₂) (hY : (p : ℝ) ^ 2 * (K + 1) ^ 2 / (4 * π ^ 2) ≤ Y₁ * Y₂)
     {z₁ z₂ : ℂ} (h₁ : Y₁ < z₁.im) (h₂ : Y₂ < z₂.im) (x : ℕ × ZMod p × ℕ) :
     ‖doubleTwistedQTerm x z₁ z₂‖ ≤ 1 / 2 ∧ ‖doubleLogTerm c ψ x z₁ z₂‖ ≤
       3 / 2 * C * (exp (-π * Y₁ / p) ^ (x.1 + 1) * (1 * exp (-π * Y₂ / p) ^ (x.2.2 + 1))) := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have ha : 0 < π / p := by positivity
-  have hy₁ : 0 < z₁.im := hYSpec2.trans h₁
-  have hy₂ : 0 < z₂.im := hPos29.trans h₂
+  have hy₁ : 0 < z₁.im := hYOnePos.trans h₁
+  have hy₂ : 0 < z₂.im := hYTwoPos.trans h₂
   set l : ℝ := π / (p * (K + 1)) with hl
-  have hKLeL : K * l ≤ π / p := by
+  have hKlLe : K * l ≤ π / p := by
     have e : K * l = K / (K + 1) * (π / p) := by rw [hl]; field_simp
     rw [e]
     exact mul_le_of_le_one_left ha.le (div_le_one_of_le₀ (by linarith) (by linarith))
-  have hExp : ∀ {Y y : ℝ}, 0 < y → Y < y →
+  have hExpBound : ∀ {Y y : ℝ}, 0 < y → Y < y →
       exp (K * (l * y)) * exp (-2 * π * y / p) ≤ exp (-π * Y / p) := by
-    intro Y y hy hYSpec19
+    intro Y y hy hYlt
     rw [← Real.exp_add]
     apply Real.exp_le_exp.mpr
     have e1 : -2 * π * y / p = -2 * (π / p) * y := by ring
     have e2 : -π * Y / p = -(π / p) * Y := by ring
     rw [e1, e2]
-    nlinarith [mul_le_mul_of_nonneg_right hKLeL hy.le, mul_lt_mul_of_pos_left hYSpec19 ha]
+    nlinarith [mul_le_mul_of_nonneg_right hKlLe hy.le, mul_lt_mul_of_pos_left hYlt ha]
   have hs : 1 ≤ 4 * (l * z₁.im) * (l * z₂.im) := by
-    have hYY : Y₁ * Y₂ < z₁.im * z₂.im := mul_lt_mul'' h₁ h₂ hYSpec2.le hPos29.le
+    have hImProdLt : Y₁ * Y₂ < z₁.im * z₂.im := mul_lt_mul'' h₁ h₂ hYOnePos.le hYTwoPos.le
     have e : 4 * (l * z₁.im) * (l * z₂.im) =
         z₁.im * z₂.im / ((p : ℝ) ^ 2 * (K + 1) ^ 2 / (4 * π ^ 2)) := by
       rw [hl]; field_simp
@@ -242,33 +241,33 @@ private theorem norm_doubleLogTerm_le_exp {C K Y₁ Y₂ : ℝ} (hC : 0 ≤ C) (
         _ ≤ π / p * (Y₁ + Y₂) := by gcongr
     linarith [show -π * Y₁ / p + -π * Y₂ / p = -(π / p * (Y₁ + Y₂)) by ring]
   exact norm_doubleLogTerm_le hC hK hc (by positivity) (by positivity) hs
-    (by rw [norm_qParam]; exact hExp hy₁ h₁) (by rw [norm_qParam]; exact hExp hy₂ h₂)
-    (exp_neg_pi_div_lt_one hYSpec2).le (exp_neg_pi_div_lt_one hPos29).le hρ x
+    (by rw [norm_qParam]; exact hExpBound hy₁ h₁) (by rw [norm_qParam]; exact hExpBound hy₂ h₂)
+    (exp_neg_pi_div_lt_one hYOnePos).le (exp_neg_pi_div_lt_one hYTwoPos).le hρ x
 
 private theorem norm_singleLogTerm_le {C K ρ : ℝ}
     (hc : ∀ (m : ℤ) (X : ModMatrix p), |(c ψ m X : ℝ)| ≤ C * exp (K * √(m : ℝ))) {z : ℂ}
     (hq : ‖qParam p z‖ ≤ ρ) (hρ : ρ < 1) (x : ℕ × ZMod p) :
     ‖singleTwistedQTerm x z‖ ≤ ρ ∧ ‖singleLogTerm c ψ x z‖ ≤ C * (1 - ρ)⁻¹ * (ρ ^ (x.1 + 1) * 1) := by
   obtain ⟨i, b⟩ := x
-  have hRhoPos : 0 ≤ ρ := (norm_nonneg _).trans hq
-  have hRatioBound2 : ‖singleTwistedQTerm (i, b) z‖ = ‖qParam p z‖ ^ (i + 1) := by
+  have hRhoNonneg : 0 ≤ ρ := (norm_nonneg _).trans hq
+  have hNormEq38 : ‖singleTwistedQTerm (i, b) z‖ = ‖qParam p z‖ ^ (i + 1) := by
     simp [singleTwistedQTerm, ZMod.stdAddChar_apply]
-  have hPowBound8 : ‖qParam p z‖ ^ (i + 1) ≤ ρ ^ (i + 1) := by gcongr
-  have hUpper : ‖singleTwistedQTerm (i, b) z‖ ≤ ρ := by
-    rw [hRatioBound2]
-    exact hPowBound8.trans (pow_le_of_le_one hRhoPos hρ.le (by omega))
-  refine ⟨hUpper, ?_⟩
-  have hlog := norm_log_one_sub_le hUpper hρ
-  rw [hRatioBound2] at hlog
-  have hCoeffBound : ‖(c ψ 0 (upperTriangular (i + 1 : ℕ) b 0) : ℂ)‖ ≤ C := by
+  have hPowLe : ‖qParam p z‖ ^ (i + 1) ≤ ρ ^ (i + 1) := by gcongr
+  have hNormLe56 : ‖singleTwistedQTerm (i, b) z‖ ≤ ρ := by
+    rw [hNormEq38]
+    exact hPowLe.trans (pow_le_of_le_one hRhoNonneg hρ.le (by omega))
+  refine ⟨hNormLe56, ?_⟩
+  have hLogBound57 := norm_log_one_sub_le hNormLe56 hρ
+  rw [hNormEq38] at hLogBound57
+  have hCoeffNorm5 : ‖(c ψ 0 (upperTriangular (i + 1 : ℕ) b 0) : ℂ)‖ ≤ C := by
     rw [Complex.norm_intCast]
     simpa using hc 0 (upperTriangular (i + 1 : ℕ) b 0)
-  have hCNonneg : 0 ≤ C := (norm_nonneg _).trans hCoeffBound
+  have hCNonneg : 0 ≤ C := (norm_nonneg _).trans hCoeffNorm5
   have hWitness : 0 ≤ (1 - ρ)⁻¹ := inv_nonneg.mpr (by linarith)
   calc ‖singleLogTerm c ψ (i, b) z‖ = ‖(c ψ 0 (upperTriangular (i + 1 : ℕ) b 0) : ℂ)‖ *
         ‖Complex.log (1 - singleTwistedQTerm (i, b) z)‖ := norm_mul _ _
     _ ≤ C * ((1 - ρ)⁻¹ * ‖qParam p z‖ ^ (i + 1)) :=
-        mul_le_mul hCoeffBound hlog (norm_nonneg _) hCNonneg
+        mul_le_mul hCoeffNorm5 hLogBound57 (norm_nonneg _) hCNonneg
     _ ≤ C * ((1 - ρ)⁻¹ * ρ ^ (i + 1)) := by gcongr
     _ = C * (1 - ρ)⁻¹ * (ρ ^ (i + 1) * 1) := by ring
 
@@ -337,37 +336,37 @@ theorem IsAdmissibleData.exists_differentiableOn_partialProduct (H : IsAdmissibl
   have hy := τ₂.im_pos
   set U : Set ℂ := {z | 2 * D < z.im * τ₂.im} with hUDef2
   have hU : IsOpen U := isOpen_lt continuous_const (Complex.continuous_im.mul continuous_const)
-  have hBounds2 : ∀ z ∈ U, 2 * D / τ₂.im < z.im := fun z hz => by
+  have hImGt : ∀ z ∈ U, 2 * D / τ₂.im < z.im := fun z hz => by
     rw [div_lt_iff₀ hy]; exact hz
-  have hYSpec2 : 0 < 2 * D / τ₂.im := by positivity
+  have hYOnePos : 0 < 2 * D / τ₂.im := by positivity
   have hY : D ≤ 2 * D / τ₂.im * (τ₂.im / 2) := le_of_eq (by field_simp)
-  have hPermAux2 := fun (x : ℕ × ZMod p × ℕ) (z : ℂ) (hz : z ∈ U) =>
-    norm_doubleLogTerm_le_exp (z₂ := (τ₂ : ℂ)) hC hK (hc ψ hψ) hYSpec2 (half_pos hy) hY (hBounds2 z hz)
+  have hTermBound18 := fun (x : ℕ × ZMod p × ℕ) (z : ℂ) (hz : z ∈ U) =>
+    norm_doubleLogTerm_le_exp (z₂ := (τ₂ : ℂ)) hC hK (hc ψ hψ) hYOnePos (half_pos hy) hY (hImGt z hz)
       (half_lt_self hy) x
   have hq : ∀ z ∈ U, ‖qParam p z‖ ≤ exp (-π * (2 * D / τ₂.im) / p) := fun z hz =>
-    norm_qParam_le_exp hYSpec2.le (hBounds2 z hz)
-  have hρ := exp_neg_pi_div_lt_one (p := p) hYSpec2
-  have hLow4 : DifferentiableOn ℂ (fun z => ∑' x, doubleLogTerm c ψ x z τ₂) U :=
+    norm_qParam_le_exp hYOnePos.le (hImGt z hz)
+  have hρ := exp_neg_pi_div_lt_one (p := p) hYOnePos
+  have hDiffTsum : DifferentiableOn ℂ (fun z => ∑' x, doubleLogTerm c ψ x z τ₂) U :=
     Complex.differentiableOn_tsum_of_summable_norm
       (summable_geometric_triple (by positivity) hρ (by positivity) (exp_neg_pi_div_lt_one (half_pos hy))
         (3 / 2 * C))
       (fun x z hz => (differentiableAt_doubleLogTerm_fst x
-        (((hPermAux2 x z hz).1).trans_lt (by norm_num))).differentiableWithinAt)
-      hU (fun x z hz => (hPermAux2 x z hz).2)
+        (((hTermBound18 x z hz).1).trans_lt (by norm_num))).differentiableWithinAt)
+      hU (fun x z hz => (hTermBound18 x z hz).2)
   have hunit : DifferentiableOn ℂ (fun z => ∑' x, singleLogTerm c ψ x z) U :=
     Complex.differentiableOn_tsum_of_summable_norm
       (summable_geometric_pair (by positivity) hρ (C * (1 - exp (-π * (2 * D / τ₂.im) / p))⁻¹))
       (fun x z hz => (differentiableAt_singleLogTerm x
         (((norm_singleLogTerm_le (hc ψ hψ) (hq z hz) hρ x).1).trans_lt hρ)).differentiableWithinAt)
       hU (fun x z hz => (norm_singleLogTerm_le (hc ψ hψ) (hq z hz) hρ x).2)
-  have hMainBound : DifferentiableOn ℂ (fun z => qParam p τ₂ ^ (-exponentSum2 1 c ψ m₀) *
+  have hDiffProd : DifferentiableOn ℂ (fun z => qParam p τ₂ ^ (-exponentSum2 1 c ψ m₀) *
       finiteQProduct c ψ m₀ z τ₂ * Complex.exp ((∑' x, doubleLogTerm c ψ x z τ₂) + ∑' x, singleLogTerm c ψ x z))
       U :=
     ((differentiableOn_const _).mul (differentiable_qProduct_fst _).differentiableOn).mul
-      (hLow4.add hunit).cexp
-  refine hMainBound.congr fun z hz => ?_
+      (hDiffTsum.add hunit).cexp
+  refine hDiffProd.congr fun z hz => ?_
   simp only [partialProduct, finiteProduct_eq_qProduct H hψ, logTail_eq_tsum, singleLogTail_zero_eq_tsum,
-    coe_ofComplex_of_im_gt hYSpec2.le (hBounds2 z hz)]
+    coe_ofComplex_of_im_gt hYOnePos.le (hImGt z hz)]
 
 theorem IsAdmissibleData.differentiableOn_normalized_left (H : IsAdmissibleData t N₀ m₀ c F)
     (hψ : ψ.IsAdmissible13 t) : ∃ C : ℝ, ∀ τ₂ : ℍ,
@@ -380,29 +379,29 @@ theorem IsAdmissibleData.differentiableOn_normalized_left (H : IsAdmissibleData 
   have hy := τ₂.im_pos
   set U : Set ℂ := {z | 2 * D < z.im * τ₂.im} with hUDef2
   have hU : IsOpen U := isOpen_lt continuous_const (Complex.continuous_im.mul continuous_const)
-  have hBounds2 : ∀ z ∈ U, 2 * D / τ₂.im < z.im := fun z hz => by
+  have hImGt : ∀ z ∈ U, 2 * D / τ₂.im < z.im := fun z hz => by
     rw [div_lt_iff₀ hy]; exact hz
-  have hYSpec2 : 0 < 2 * D / τ₂.im := by positivity
+  have hYOnePos : 0 < 2 * D / τ₂.im := by positivity
   have hY : D ≤ 2 * D / τ₂.im * (τ₂.im / 2) := le_of_eq (by field_simp)
-  have hPermAux2 := fun (x : ℕ × ZMod p × ℕ) (z : ℂ) (hz : z ∈ U) =>
-    norm_doubleLogTerm_le_exp (z₂ := (τ₂ : ℂ)) hC hK (hc ψ hψ) hYSpec2 (half_pos hy) hY (hBounds2 z hz)
+  have hTermBound18 := fun (x : ℕ × ZMod p × ℕ) (z : ℂ) (hz : z ∈ U) =>
+    norm_doubleLogTerm_le_exp (z₂ := (τ₂ : ℂ)) hC hK (hc ψ hψ) hYOnePos (half_pos hy) hY (hImGt z hz)
       (half_lt_self hy) x
-  have hLow4 : DifferentiableOn ℂ (fun z => ∑' x, doubleLogTerm c ψ x z τ₂) U :=
+  have hDiffTsum : DifferentiableOn ℂ (fun z => ∑' x, doubleLogTerm c ψ x z τ₂) U :=
     Complex.differentiableOn_tsum_of_summable_norm
-      (summable_geometric_triple (by positivity) (exp_neg_pi_div_lt_one hYSpec2) (by positivity)
+      (summable_geometric_triple (by positivity) (exp_neg_pi_div_lt_one hYOnePos) (by positivity)
         (exp_neg_pi_div_lt_one (half_pos hy)) (3 / 2 * C))
       (fun x z hz => (differentiableAt_doubleLogTerm_fst x
-        (((hPermAux2 x z hz).1).trans_lt (by norm_num))).differentiableWithinAt)
-      hU (fun x z hz => (hPermAux2 x z hz).2)
+        (((hTermBound18 x z hz).1).trans_lt (by norm_num))).differentiableWithinAt)
+      hU (fun x z hz => (hTermBound18 x z hz).2)
   have hq : Differentiable ℂ (qParam (p : ℝ)) := differentiable_qParam
-  have hMainBound : DifferentiableOn ℂ (fun z => qParam p z ^ (-exponentSum2 0 c ψ m₀) *
+  have hDiffProd : DifferentiableOn ℂ (fun z => qParam p z ^ (-exponentSum2 0 c ψ m₀) *
       qParam p τ₂ ^ (-exponentSum2 1 c ψ m₀) * finiteQProduct c ψ m₀ z τ₂ *
         Complex.exp (∑' x, doubleLogTerm c ψ x z τ₂)) U :=
     (((hq.zpow (Or.inl fun z => qParam_ne_zero z)).differentiableOn.mul
       (differentiableOn_const _)).mul (differentiable_qProduct_fst _).differentiableOn).mul
-      hLow4.cexp
-  refine hMainBound.congr fun z hz => ?_
-  simp only [normalizedProduct, finiteProduct_eq_qProduct H hψ, logTail_eq_tsum, coe_ofComplex_of_im_gt hYSpec2.le (hBounds2 z hz)]
+      hDiffTsum.cexp
+  refine hDiffProd.congr fun z hz => ?_
+  simp only [normalizedProduct, finiteProduct_eq_qProduct H hψ, logTail_eq_tsum, coe_ofComplex_of_im_gt hYOnePos.le (hImGt z hz)]
 
 theorem IsAdmissibleData.differentiableOn_normalized_right (H : IsAdmissibleData t N₀ m₀ c F)
     (hψ : ψ.IsAdmissible13 t) : ∃ C : ℝ, ∀ τ₁ : ℍ,
@@ -415,30 +414,30 @@ theorem IsAdmissibleData.differentiableOn_normalized_right (H : IsAdmissibleData
   have hy := τ₁.im_pos
   set U : Set ℂ := {z | 2 * D < τ₁.im * z.im} with hUDef2
   have hU : IsOpen U := isOpen_lt continuous_const (continuous_const.mul Complex.continuous_im)
-  have hBounds2 : ∀ z ∈ U, 2 * D / τ₁.im < z.im := fun z hz => by
+  have hImGt : ∀ z ∈ U, 2 * D / τ₁.im < z.im := fun z hz => by
     have h : 2 * D < τ₁.im * z.im := hz
     rw [div_lt_iff₀ hy]; linarith [mul_comm τ₁.im z.im]
-  have hPos29 : 0 < 2 * D / τ₁.im := by positivity
+  have hYTwoPos : 0 < 2 * D / τ₁.im := by positivity
   have hY : D ≤ τ₁.im / 2 * (2 * D / τ₁.im) := le_of_eq (by field_simp)
-  have hPermAux2 := fun (x : ℕ × ZMod p × ℕ) (z : ℂ) (hz : z ∈ U) =>
-    norm_doubleLogTerm_le_exp (z₁ := (τ₁ : ℂ)) hC hK (hc ψ hψ) (half_pos hy) hPos29 hY
-      (half_lt_self hy) (hBounds2 z hz) x
-  have hLow4 : DifferentiableOn ℂ (fun z => ∑' x, doubleLogTerm c ψ x τ₁ z) U :=
+  have hTermBound18 := fun (x : ℕ × ZMod p × ℕ) (z : ℂ) (hz : z ∈ U) =>
+    norm_doubleLogTerm_le_exp (z₁ := (τ₁ : ℂ)) hC hK (hc ψ hψ) (half_pos hy) hYTwoPos hY
+      (half_lt_self hy) (hImGt z hz) x
+  have hDiffTsum : DifferentiableOn ℂ (fun z => ∑' x, doubleLogTerm c ψ x τ₁ z) U :=
     Complex.differentiableOn_tsum_of_summable_norm
       (summable_geometric_triple (by positivity) (exp_neg_pi_div_lt_one (half_pos hy)) (by positivity)
-        (exp_neg_pi_div_lt_one hPos29) (3 / 2 * C))
+        (exp_neg_pi_div_lt_one hYTwoPos) (3 / 2 * C))
       (fun x z hz => (differentiableAt_doubleLogTerm_snd x
-        (((hPermAux2 x z hz).1).trans_lt (by norm_num))).differentiableWithinAt)
-      hU (fun x z hz => (hPermAux2 x z hz).2)
+        (((hTermBound18 x z hz).1).trans_lt (by norm_num))).differentiableWithinAt)
+      hU (fun x z hz => (hTermBound18 x z hz).2)
   have hq : Differentiable ℂ (qParam (p : ℝ)) := differentiable_qParam
-  have hMainBound : DifferentiableOn ℂ (fun z => qParam p τ₁ ^ (-exponentSum2 0 c ψ m₀) *
+  have hDiffProd : DifferentiableOn ℂ (fun z => qParam p τ₁ ^ (-exponentSum2 0 c ψ m₀) *
       qParam p z ^ (-exponentSum2 1 c ψ m₀) * finiteQProduct c ψ m₀ τ₁ z *
         Complex.exp (∑' x, doubleLogTerm c ψ x τ₁ z)) U :=
     (((differentiableOn_const _).mul
       (hq.zpow (Or.inl fun z => qParam_ne_zero z)).differentiableOn).mul
-      (differentiable_qProduct_snd _).differentiableOn).mul hLow4.cexp
-  refine hMainBound.congr fun z hz => ?_
-  simp only [normalizedProduct, finiteProduct_eq_qProduct H hψ, logTail_eq_tsum, coe_ofComplex_of_im_gt hPos29.le (hBounds2 z hz)]
+      (differentiable_qProduct_snd _).differentiableOn).mul hDiffTsum.cexp
+  refine hDiffProd.congr fun z hz => ?_
+  simp only [normalizedProduct, finiteProduct_eq_qProduct H hψ, logTail_eq_tsum, coe_ofComplex_of_im_gt hYTwoPos.le (hImGt z hz)]
 
 theorem IsAdmissibleData.exists_continuousOn_normalizedProduct (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t) :
     ∃ C : ℝ, ContinuousOn (fun x : ℍ × ℍ => normalizedProduct c ψ m₀ x.1 x.2)
@@ -451,29 +450,29 @@ theorem IsAdmissibleData.exists_continuousOn_normalizedProduct (H : IsAdmissible
   have hx : 4 * D < x₀.1.im * x₀.2.im := hx₀
   have hY : D ≤ x₀.1.im / 2 * (x₀.2.im / 2) := by nlinarith
   set W : Set (ℂ × ℂ) := {w | x₀.1.im / 2 < w.1.im ∧ x₀.2.im / 2 < w.2.im} with hW
-  have hOpenW : IsOpen W :=
+  have hWOpen : IsOpen W :=
     (isOpen_lt continuous_const (Complex.continuous_im.comp continuous_fst)).inter
       (isOpen_lt continuous_const (Complex.continuous_im.comp continuous_snd))
-  have hPermAux2 := fun (x : ℕ × ZMod p × ℕ) (w : ℂ × ℂ) (hw : w ∈ W) =>
+  have hTermBound18 := fun (x : ℕ × ZMod p × ℕ) (w : ℂ × ℂ) (hw : w ∈ W) =>
     norm_doubleLogTerm_le_exp hC hK (hc ψ hψ) (half_pos h1) (half_pos h2) hY hw.1 hw.2 x
-  have hLow4 : ContinuousOn (fun w : ℂ × ℂ => ∑' x, doubleLogTerm c ψ x w.1 w.2) W :=
+  have hDiffTsum : ContinuousOn (fun w : ℂ × ℂ => ∑' x, doubleLogTerm c ψ x w.1 w.2) W :=
     continuousOn_tsum (fun x w hw => (continuousAt_doubleLogTerm x
-        (((hPermAux2 x w hw).1).trans_lt (by norm_num))).continuousWithinAt)
+        (((hTermBound18 x w hw).1).trans_lt (by norm_num))).continuousWithinAt)
       (summable_geometric_triple (by positivity) (exp_neg_pi_div_lt_one (half_pos h1)) (by positivity)
         (exp_neg_pi_div_lt_one (half_pos h2)) (3 / 2 * C))
-      (fun x w hw => (hPermAux2 x w hw).2)
+      (fun x w hw => (hTermBound18 x w hw).2)
   have hq : Continuous (qParam (p : ℝ)) := continuous_qParam
-  have hMainBound : ContinuousOn (fun w : ℂ × ℂ => qParam p w.1 ^ (-exponentSum2 0 c ψ m₀) *
+  have hDiffProd : ContinuousOn (fun w : ℂ × ℂ => qParam p w.1 ^ (-exponentSum2 0 c ψ m₀) *
       qParam p w.2 ^ (-exponentSum2 1 c ψ m₀) * finiteQProduct c ψ m₀ w.1 w.2 *
         Complex.exp (∑' x, doubleLogTerm c ψ x w.1 w.2)) W :=
     ((((hq.comp continuous_fst).zpow₀ _ fun w => Or.inl (qParam_ne_zero _)).continuousOn.mul
       ((hq.comp continuous_snd).zpow₀ _ fun w => Or.inl (qParam_ne_zero _)).continuousOn).mul
-      continuous_qProduct.continuousOn).mul (Complex.continuous_exp.comp_continuousOn hLow4)
+      continuous_qProduct.continuousOn).mul (Complex.continuous_exp.comp_continuousOn hDiffTsum)
   have hcoe : Continuous fun x : ℍ × ℍ => ((x.1 : ℂ), (x.2 : ℂ)) :=
     (continuous_coe.comp continuous_fst).prodMk (continuous_coe.comp continuous_snd)
   have hmem : ((x₀.1 : ℂ), (x₀.2 : ℂ)) ∈ W := ⟨half_lt_self h1, half_lt_self h2⟩
   have hat := ContinuousAt.comp (f := fun x : ℍ × ℍ => ((x.1 : ℂ), (x.2 : ℂ)))
-    (hMainBound.continuousAt (hOpenW.mem_nhds hmem)) hcoe.continuousAt
+    (hDiffProd.continuousAt (hWOpen.mem_nhds hmem)) hcoe.continuousAt
   refine (hat.congr (Filter.Eventually.of_forall fun x => ?_)).continuousWithinAt
   simp only [Function.comp_apply, normalizedProduct, finiteProduct_eq_qProduct H hψ, logTail_eq_tsum]
 

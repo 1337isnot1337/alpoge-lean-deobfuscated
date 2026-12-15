@@ -62,39 +62,39 @@ private theorem exists_galois_hermitian_theta_data (h : Torsion7.ThetaAction Ω 
     ((φ ⟨σ, Torsion7.mem_fixing_group_of_fixes_image hσ⟩).toAddMonoidHom.comp
       (j.comp (AddMonoidHom.snd _ _))).eqLocus
       (j.comp (P.symm.toLinearEquiv.toLinearMap.toAddMonoidHom.comp (AddMonoidHom.fst _ _)))
-  have combinedGeneratorSystem {z a} :
+  have hMemGraph {z a} :
     (z, a) ∈ G ↔ φ ⟨σ, Torsion7.mem_fixing_group_of_fixes_image hσ⟩ (j a) = j (P.symm z) := Iff.rfl
   have cg : Torsion7.ThetaCorrespondence Ω σ Λ j.ker G := ⟨h.sg, lt, h.ker,
     fun z => (Torsion7.exists_action_lift_and_preimage h hσ (P.symm z)).2.imp fun _ k => k.2,
-    fun a => (Torsion7.exists_action_lift_and_preimage h hσ a).1.elim fun a' k => ⟨P a', combinedGeneratorSystem.2 (by
+    fun a => (Torsion7.exists_action_lift_and_preimage h hσ a).1.elim fun a' k => ⟨P a', hMemGraph.2 (by
       rw [P.symm_apply_apply, k.2])⟩,
     fun z => by
-      rw [combinedGeneratorSystem, map_zero, map_zero]
+      rw [hMemGraph, map_zero, map_zero]
       exact ⟨fun k => ⟨_, k.symm, P.apply_symm_apply z⟩, by
         rintro ⟨l, hl, rfl⟩
         exact (hl.symm.trans (congrArg j (P.symm_apply_apply l).symm))⟩,
-    fun a => by rw [combinedGeneratorSystem, map_zero, map_zero,
+    fun a => by rw [hMemGraph, map_zero, map_zero,
       map_eq_zero_iff _ (Torsion7.action_injective2 _)]; rfl,
     fun x => (h.hTranslate6 ⟨σ, Torsion7.mem_fixing_group_of_fixes_image hσ⟩ x).imp fun q k =>
       k.mono fun z k => ⟨k.1, fun a c =>
       k.2 a _ c (hP ▸ P.apply_symm_apply z)⟩⟩
-  obtain ⟨H, ϑ, atomEval, hFirstProduct, hSecondProduct, hDeltaLe4⟩ := cg.exists_theta_function_and_linear_lifts
+  obtain ⟨H, ϑ, hComparison, hBoundedDefinable, hScalarsFormula, hEvalAdNeg⟩ := cg.exists_theta_function_and_linear_lifts
   let A : LinearMap.BilinForm ℝ (RealCoordinatePair (Fin g)) :=
     LinearMap.mk₂ ℝ (fun a b => (hermitianPairing H (P a) (P b)).im)
     (fun _ _ _ => by simp [hermitianPairing, mulVec_add]) (fun _ _ _ => by
       simp [hermitianPairing, mulVec_smul])
     (fun _ _ _ => by simp [hermitianPairing]) fun _ _ _ => by simp [hermitianPairing]
   have t0 : ϑ ≠ 0 := fun z => by
-    obtain ⟨c, hc⟩ := hSecondProduct 0 0 G.zero_mem
+    obtain ⟨c, hc⟩ := hScalarsFormula 0 0 G.zero_mem
     exact (theta_four_addition_law h.sg).ne 0 (funext fun b => by
       simpa [z] using congrFun hc b)
   have int : Torsion7.IsIntegralOnKernel j A :=
-    fun a ha b hb => (IsThetaFunction.posSemidef_integral_and_invariant atomEval lt t0).2.1 _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-  refine ⟨H, A, ϑ ∘ P, atomEval.hermitian2, fun a b => hP ▸ rfl, atomEval.diff.continuous.comp P.continuous,
-    fun l hl a => (congrArg ϑ (map_add P a l)).trans (hP ▸ hFirstProduct (P l) ⟨l, hl, rfl⟩ (P a)),
-    fun a a' k => hSecondProduct _ a (combinedGeneratorSystem.2 (by rw [P.symm_apply_apply, k])),
+    fun a ha b hb => (IsThetaFunction.posSemidef_integral_and_invariant hComparison lt t0).2.1 _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
+  refine ⟨H, A, ϑ ∘ P, hComparison.hermitian2, fun a b => hP ▸ rfl, hComparison.diff.continuous.comp P.continuous,
+    fun l hl a => (congrArg ϑ (map_add P a l)).trans (hP ▸ hBoundedDefinable (P l) ⟨l, hl, rfl⟩ (P a)),
+    fun a a' k => hScalarsFormula _ a (hMemGraph.2 (by rw [P.symm_apply_apply, k])),
       Torsion7.respects_pairing_of_linear_lifts hσ int fun n n0 => ?_⟩
-  obtain ⟨U, d, hU⟩ := hDeltaLe4 n n0
+  obtain ⟨U, d, hU⟩ := hEvalAdNeg n n0
   have p (x) : P ((P.symm.toLinearEquiv.toLinearMap ∘ₗ U) x) = U x := P.apply_symm_apply _
   exact ⟨P.symm.toLinearEquiv.toLinearMap ∘ₗ U, fun a ha =>
     ⟨⟨Torsion7.mem_fixing_group_of_fixes_image hσ, (hU a ha).1⟩, fun b hb =>
@@ -176,7 +176,7 @@ theorem AnalyticUniformization2.IsAdapted6.galois_action_preserves_form_up_to_mu
       (mem_lattice_iff_eq_int_pair.1 hl).elim fun l' k => k ▸ Y.cover.exponent l'⟩, _, F.parameter,
         F.exp, N',
     ⟨F.exponential.1, F.exponential.2, F.exponential.3, F.exponential.4⟩, hN', map'⟩
-  obtain ⟨φ, ga, hPhiExt, key⟩ := exists_galois_rep_on_sections t
+  obtain ⟨φ, ga, hPhiGa, key⟩ := exists_galois_rep_on_sections t
   obtain ⟨σ, hσ⟩ := exists_complex_aut_extending_field_aut e s.1
   have fix : ∀ z ∈ K, σ (e z) = e z := fun z hz => by rw [hσ, s.2 z hz]
   choose L hL using fun b : BoundedCoordinatePair (Fin g) 4 =>
@@ -201,7 +201,7 @@ theorem AnalyticUniformization2.IsAdapted6.galois_action_preserves_form_up_to_mu
     fun a a' ha => by
       obtain ⟨c, hc⟩ :=
         Y.conjugate ⟨σ, Torsion7.mem_fixing_group_of_fixes_image fix⟩ a a'
-        (.trans (Points4.ext ((mor _ _).trans (hPhiExt _ _).symm)) ha)
+        (.trans (Points4.ext ((mor _ _).trans (hPhiGa _ _).symm)) ha)
       refine ⟨c, funext fun b => ?_⟩
       rw [thetaCoordinates, hL, Nat.cast_smul_eq_nsmul, smul_smul, smul_smul, dotProduct, map_sum,
         Pi.smul_apply, smul_eq_mul,
@@ -293,10 +293,10 @@ private theorem isDense_of_forall_mem {R : ℕ} (k₀ : k ≠ 0) (dvd : q * q * 
     rw [zero_add b, show integerRepresentatives (0 : TableIndex g k) = 0 by
       ext <;> simp [integerRepresentatives], zero_add, natCast_zsmul] at hl'
     rw [hl', smul_neg, add_neg_cancel_right]
-  have := zero _ (map_certificate_point (Y := Y) k₀ hq hb ▸ h b (hq.elim fun v hWitness =>
+  have := zero _ (map_certificate_point (Y := Y) k₀ hq hb ▸ h b (hq.elim fun v hv =>
     ⟨l + (16 * v * certificateDenominator g k) • (-l'), by
     rw [hb, smul_add, smul_smul]
-    nth_rw 1 [hWitness]
+    nth_rw 1 [hv]
     congr 2
     ring⟩))
   refine hl (Eq.trans ?_ this)

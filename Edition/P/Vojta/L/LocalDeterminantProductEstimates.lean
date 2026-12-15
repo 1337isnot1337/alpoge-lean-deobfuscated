@@ -84,32 +84,32 @@ theorem infinite_place_det_bound {Φ : Type} [Fintype Φ] (n N M : ℕ) (hΦ : F
 
 theorem log_det_le_of_scaled_rank_one_update (rankOne : NonarchimedeanDetRankOneUpdateBound) (w : FinitePlace F) (n N : ℕ) (hN : 0 < N)
     (ℓ A : Matrix (Fin n) (Fin n) F) (ρ g : Fin n → F) (R : ℝ) (hR : 1 ≤ R) (hA : ∀ a k, w (A a k) ≤ 1)
-    (hSizeBound6 : ∀ a k, w (ρ a * g k) ≤ R) (hAux : (N : F) • ℓ = A + vecMulVec ρ g) (hDetAux4 : ℓ.det ≠ 0) :
+    (hSizeBound6 : ∀ a k, w (ρ a * g k) ≤ R) (hScaledEq6 : (N : F) • ℓ = A + vecMulVec ρ g) (hDetEq28 : ℓ.det ≠ 0) :
     Real.log (w ℓ.det) ≤ Real.log R - n * Real.log (w (N : F)) := by
   have h := rankOne F w.1 n A ρ g R (fun x y => FinitePlace.add_le w x y) hR hA hSizeBound6
-  rw [← hAux, Matrix.det_smul, Fintype.card_fin, map_mul, map_pow] at h
+  rw [← hScaledEq6, Matrix.det_smul, Fintype.card_fin, map_mul, map_pow] at h
   change w (N : F) ^ n * w ℓ.det ≤ R at h
-  have hNBound : (N : F) ≠ 0 := by exact_mod_cast hN.ne'
-  have hNSetAux : 0 < w (N : F) := FinitePlace.pos_iff.mpr hNBound
-  have hVariance : 0 < w ℓ.det := FinitePlace.pos_iff.mpr hDetAux4
+  have hNNeZero8 : (N : F) ≠ 0 := by exact_mod_cast hN.ne'
+  have hNPos37 : 0 < w (N : F) := FinitePlace.pos_iff.mpr hNNeZero8
+  have hDetPos : 0 < w ℓ.det := FinitePlace.pos_iff.mpr hDetEq28
   have h2 := Real.log_le_log (by positivity) h
-  rw [Real.log_mul (by positivity) hVariance.ne', Real.log_pow] at h2
+  rw [Real.log_mul (by positivity) hDetPos.ne', Real.log_pow] at h2
   linarith
 
 theorem finite_place_log_det_bound_by_cases {Φ : Type} [Fintype Φ] (rankOne : NonarchimedeanDetRankOneUpdateBound) (n N : ℕ) (hN : 0 < N) (w : FinitePlace F)
     (q : Nat.Primes) (e : ℕ) (he : 0 < e) (hValEq14 : ∀ x : ℚ, w (x : F) = ((padicNorm q x : ℚ) : ℝ) ^ e)
     (hnorm : Ideal.absNorm w.maximalIdeal.asIdeal ≤ (q : ℕ) ^ e)
     (hlt : ∀ x : F, w x < 1 → w x ≤ (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ)⁻¹)
-    (E : Finset Nat.Primes) (hNoCurve : (q : ℕ) ∣ N → q ∈ E) (f : Φ → ℚ) (hf : ∀ φ, f φ ≠ 0)
-    (m : Φ → Fin n → ℚ) (ρ : Fin n → ℚ) (hRhoAux3 : q ∈ E → ρ = 0) (hρ : ∀ a, padicNorm q (ρ a) ≤ (q : ℕ))
+    (E : Finset Nat.Primes) (hDvdMem : (q : ℕ) ∣ N → q ∈ E) (f : Φ → ℚ) (hf : ∀ φ, f φ ≠ 0)
+    (m : Φ → Fin n → ℚ) (ρ : Fin n → ℚ) (hRhoZero6 : q ∈ E → ρ = 0) (hρ : ∀ a, padicNorm q (ρ a) ≤ (q : ℕ))
     (hm : ∀ φ a, padicNorm q (m φ a - padicValRat q (f φ) * ρ a) ≤ 1)
-    (ℓ : Matrix (Fin n) (Fin n) F) (u : Fin n → F) (hDetAux4 : ℓ.det ≠ 0)
+    (ℓ : Matrix (Fin n) (Fin n) F) (u : Fin n → F) (hDetEq28 : ℓ.det ≠ 0)
     (h : ∀ k, HasConstrainedLinearCombination (fun a => ℓ a k) (fun φ a => (m φ a : F)) fun φ γ =>
       w (N * γ) ≤ 1 ∧ (w (N : F) = 1 → w (u k) = 1 → w (f φ : F) = 1 ∨ w γ < 1))
-    (scaledPairConfig : ℝ) (hWeightNonneg6 : 0 ≤ scaledPairConfig)
-    (hLogNonneg9 : (∃ i, w (u i) ≠ 1) → scaledPairConfig = Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)) :
-    (q ∈ E → Real.log (w ℓ.det) - scaledPairConfig ≤ -(n * Real.log (w (N : F)))) ∧
-    (q ∉ E → Real.log (w ℓ.det) - scaledPairConfig ≤ -(n * Real.log (w (N : F))) +
+    (logNorm4 : ℝ) (hWeightNonneg6 : 0 ≤ logNorm4)
+    (hLogNorm5 : (∃ i, w (u i) ≠ 1) → logNorm4 = Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)) :
+    (q ∈ E → Real.log (w ℓ.det) - logNorm4 ≤ -(n * Real.log (w (N : F)))) ∧
+    (q ∉ E → Real.log (w ℓ.det) - logNorm4 ≤ -(n * Real.log (w (N : F))) +
       (e * Real.log (q : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal))) := by
   have := Fact.mk q.2
   have hOneLeNorm : (1 : ℝ) ≤ (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := by
@@ -126,7 +126,7 @@ theorem finite_place_log_det_bound_by_cases {Φ : Type} [Fintype Φ] (rankOne : 
   have hm' : ∀ φ a, w ((m φ a - padicValRat q (f φ) * ρ a : ℚ) : F) ≤ 1 := fun φ a => by
     rw [hValEq14]
     exact pow_le_one₀ (hnn _) (by exact_mod_cast hm φ a)
-  have hRho2 : ∀ a, w ((ρ a : ℚ) : F) ≤ ((q : ℕ) : ℝ) ^ e := fun a => by
+  have hRhoLe : ∀ a, w ((ρ a : ℚ) : F) ≤ ((q : ℕ) : ℝ) ^ e := fun a => by
     rw [hValEq14]
     exact pow_le_pow_left₀ (hnn _) (by exact_mod_cast hρ a) e
   have hunit : ∀ φ, w ((f φ : ℚ) : F) = 1 → padicValRat q (f φ) = 0 := by
@@ -139,7 +139,7 @@ theorem finite_place_log_det_bound_by_cases {Φ : Type} [Fintype Φ] (rankOne : 
     omega
   simp only [HasConstrainedLinearCombination] at h
   choose γ hγ hQ using h
-  have hAux : (N : F) • ℓ = Matrix.of (fun a k => ∑ φ, (N : F) * γ k φ *
+  have hScaledEq6 : (N : F) • ℓ = Matrix.of (fun a k => ∑ φ, (N : F) * γ k φ *
       ((m φ a - padicValRat q (f φ) * ρ a : ℚ) : F)) + vecMulVec (fun a => ((ρ a : ℚ) : F))
       (fun k => ∑ φ, (N : F) * γ k φ * ((padicValRat q (f φ) : ℚ) : F)) := by
     ext a k
@@ -156,16 +156,16 @@ theorem finite_place_log_det_bound_by_cases {Φ : Type} [Fintype Φ] (rankOne : 
     rw [map_mul]
     calc _ ≤ 1 * 1 := mul_le_mul (hQ k φ).1 (hm' φ a) (apply_nonneg w _) zero_le_one
       _ = 1 := one_mul 1
-  have hLogPos6 : 0 ≤ Real.log (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := Real.log_nonneg hOneLeNorm
+  have hLogNonneg2 : 0 ≤ Real.log (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := Real.log_nonneg hOneLeNorm
   constructor
-  · intro hqAux6
-    have hRhoPos := hRhoAux3 hqAux6
-    have h1 := log_det_le_of_scaled_rank_one_update rankOne w n N hN ℓ _ _ _ 1 le_rfl hA (fun a k => by simp [hRhoPos]) hAux hDetAux4
+  · intro hNotMem76
+    have hRhoAt := hRhoZero6 hNotMem76
+    have h1 := log_det_le_of_scaled_rank_one_update rankOne w n N hN ℓ _ _ _ 1 le_rfl hA (fun a k => by simp [hRhoAt]) hScaledEq6 hDetEq28
     rw [Real.log_one] at h1
     linarith
-  · intro hqAux6
+  · intro hNotMem76
     by_cases hu : ∃ i, w (u i) ≠ 1
-    · rw [hLogNonneg9 hu]
+    · rw [hLogNorm5 hu]
       have hg : ∀ k, w (∑ φ, (N : F) * γ k φ * ((padicValRat q (f φ) : ℚ) : F)) ≤ 1 := fun k =>
         finite_place_sum_le2 w _ _ zero_le_one fun φ _ => by
           rw [map_mul]
@@ -174,24 +174,24 @@ theorem finite_place_log_det_bound_by_cases {Φ : Type} [Fintype Φ] (rankOne : 
       have h1 := log_det_le_of_scaled_rank_one_update rankOne w n N hN ℓ _ _ _ (((q : ℕ) : ℝ) ^ e) (one_le_pow₀ hqGeOne) hA
         (fun a k => by
           rw [map_mul]
-          calc _ ≤ ((q : ℕ) : ℝ) ^ e * 1 := mul_le_mul (hRho2 a) (hg k) (apply_nonneg w _) (by positivity)
-            _ = _ := mul_one _) hAux hDetAux4
+          calc _ ≤ ((q : ℕ) : ℝ) ^ e * 1 := mul_le_mul (hRhoLe a) (hg k) (apply_nonneg w _) (by positivity)
+            _ = _ := mul_one _) hScaledEq6 hDetEq28
       rw [Real.log_pow] at h1
       linarith
     · push Not at hu
-      have hqAux3 : ¬ (q : ℕ) ∣ N := fun hd => hqAux6 (hNoCurve hd)
-      have hNSetAux : w (N : F) = 1 := by
+      have hqNotDvd : ¬ (q : ℕ) ∣ N := fun hd => hNotMem76 (hDvdMem hd)
+      have hNPos37 : w (N : F) = 1 := by
         have h1 := hValEq14 (N : ℚ)
         rw [Rat.cast_natCast] at h1
-        rw [h1, (padicNorm.nat_eq_one_iff N).mpr hqAux3]
+        rw [h1, (padicNorm.nat_eq_one_iff N).mpr hqNotDvd]
         simp
       have hg : ∀ k, w (∑ φ, (N : F) * γ k φ * ((padicValRat q (f φ) : ℚ) : F)) ≤
           (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ)⁻¹ := fun k =>
         finite_place_sum_le2 w _ _ (by positivity) fun φ _ => by
-          rcases (hQ k φ).2 hNSetAux (hu k) with h1 | h1
+          rcases (hQ k φ).2 hNPos37 (hu k) with h1 | h1
           · rw [hunit φ h1]
             simp
-          · rw [map_mul, map_mul, hNSetAux, one_mul]
+          · rw [map_mul, map_mul, hNPos37, one_mul]
             calc _ ≤ (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ)⁻¹ * 1 :=
                   mul_le_mul (hlt _ h1) (hint _) (apply_nonneg w _) (by positivity)
               _ = _ := mul_one _
@@ -201,7 +201,7 @@ theorem finite_place_log_det_bound_by_cases {Φ : Type} [Fintype Φ] (rankOne : 
       have h1 := log_det_le_of_scaled_rank_one_update rankOne w n N hN ℓ _ _ _ _ hR hA
         (fun a k => by
           rw [map_mul, div_eq_mul_inv]
-          exact mul_le_mul (hRho2 a) (hg k) (apply_nonneg w _) (by positivity)) hAux hDetAux4
+          exact mul_le_mul (hRhoLe a) (hg k) (apply_nonneg w _) (by positivity)) hScaledEq6 hDetEq28
       rw [Real.log_div (by positivity) (by linarith), Real.log_pow] at h1
       linarith
 
@@ -209,22 +209,22 @@ end TangentMinorPlaceSumAssembly
 
 open TangentMinorPlaceSumAssembly Classical in
 theorem determinant_height_bound_reduction : TangentMinorPlaceSumAssembly := by
-  intro slot_optional_label_card_le rankOne n N M hN
+  intro hSetup rankOne n N M hN
   refine ⟨Real.log n.factorial + n * Real.log ((M + 1) * N : ℕ) + n * Real.log N, ?_⟩
-  intro F B Φ _ _ _ _ j u ℓ c f m E Λ hΦ hc huSpec9 hf hEBound2 hUpperEstimate hExp a b
-  obtain ⟨hMapPow, hEvalSingle, hw, hD⟩ := slot_optional_label_card_le F
-  obtain ⟨hMem20, hPrincipalSpec⟩ := hUpperEstimate
+  intro F B Φ _ _ _ _ j u ℓ c f m E Λ hΦ hc huSpec9 hf hEBound hUpperEstimate hExp a b
+  obtain ⟨hMapPow, hSlotCard, hw, hD⟩ := hSetup F
+  obtain ⟨hMem, hPrincipalSpec⟩ := hUpperEstimate
   simp only [LocalCoefficientRepresentationBounds] at hExp
-  have hDetAux4 : ∀ β, (ℓ β).det = c * j β := fun β => ((huSpec9 β).2.2).symm
-  have hDetAux : ∀ β, (ℓ β).det ≠ 0 := fun β => by
-    rw [hDetAux4]
+  have hDetEq28 : ∀ β, (ℓ β).det = c * j β := fun β => ((huSpec9 β).2.2).symm
+  have hDetNe : ∀ β, (ℓ β).det ≠ 0 := fun β => by
+    rw [hDetEq28]
     exact mul_ne_zero hc (huSpec9 β).1
-  have hNBound : (N : F) ≠ 0 := by exact_mod_cast hN.ne'
+  have hNNeZero8 : (N : F) ≠ 0 := by exact_mod_cast hN.ne'
   have hfin : (Function.mulSupport (fun w : FinitePlace F => w c) ∪
       Function.mulSupport (fun w : FinitePlace F => w (N : F)) ∪
       ⋃ β, (Function.mulSupport (fun w : FinitePlace F => w (j β)) ∪
         ⋃ k, Function.mulSupport (fun w : FinitePlace F => w (u β k)))).Finite :=
-    ((FinitePlace.hasFiniteMulSupport hc).union (FinitePlace.hasFiniteMulSupport hNBound)).union
+    ((FinitePlace.hasFiniteMulSupport hc).union (FinitePlace.hasFiniteMulSupport hNNeZero8)).union
       (Set.finite_iUnion fun β => (FinitePlace.hasFiniteMulSupport (huSpec9 β).1).union
         (Set.finite_iUnion fun k => FinitePlace.hasFiniteMulSupport ((huSpec9 β).2.1 k)))
   have hout : ∀ w, w ∉ hfin.toFinset → w c = 1 ∧ w (N : F) = 1 ∧ ∀ β, w (j β) = 1 ∧ ∀ k, w (u β k) = 1 := by
@@ -243,8 +243,8 @@ theorem determinant_height_bound_reduction : TangentMinorPlaceSumAssembly := by
   have hinf : ∀ v : InfinitePlace F, Real.log (v (ℓ (a v)).det) ≤
       Real.log n.factorial + n * Real.log ((M + 1) * N : ℕ) + n * Λ := by
     intro v
-    have h1 := infinite_place_det_bound n N M hΦ v (ℓ (a v)) m Λ hMem20 fun k => (hExp (a v) k).1 v
-    have hpos : 0 < v (ℓ (a v)).det := InfinitePlace.pos_iff.mpr (hDetAux _)
+    have h1 := infinite_place_det_bound n N M hΦ v (ℓ (a v)) m Λ hMem fun k => (hExp (a v) k).1 v
+    have hpos : 0 < v (ℓ (a v)).det := InfinitePlace.pos_iff.mpr (hDetNe _)
     have hMN : (0 : ℝ) < ((M + 1) * N : ℕ) := by exact_mod_cast Nat.mul_pos (Nat.succ_pos M) hN
     have hfac : (0 : ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
     have h2 := Real.log_le_log hpos h1
@@ -254,42 +254,42 @@ theorem determinant_height_bound_reduction : TangentMinorPlaceSumAssembly := by
   refine le_trans (add_le_add (Finset.sum_le_sum (g := fun v : InfinitePlace F => (v.mult : ℝ) *
       (Real.log n.factorial + n * Real.log ((M + 1) * N : ℕ) + n * Λ - Real.log (v c))) fun v _ => ?_)
     (Finset.sum_le_sum (g := fun w : FinitePlace F => -Real.log (w c) - n * Real.log (w (N : F)) +
-      (if hMapPow w ∉ E then hEvalSingle w * Real.log (hMapPow w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0))
+      (if hMapPow w ∉ E then hSlotCard w * Real.log (hMapPow w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0))
       fun w _ => ?_)) ?_
   · have hWitness : Real.log (v (j (a v))) = Real.log (v (ℓ (a v)).det) - Real.log (v c) := by
-      rw [hDetAux4, map_mul, Real.log_mul (InfinitePlace.pos_iff.mpr hc).ne'
+      rw [hDetEq28, map_mul, Real.log_mul (InfinitePlace.pos_iff.mpr hc).ne'
         (InfinitePlace.pos_iff.mpr (huSpec9 _).1).ne']
       ring
     rw [hWitness]
     exact mul_le_mul_of_nonneg_left (by linarith [hinf v]) (Nat.cast_nonneg _)
-  · obtain ⟨hePos, hValEq14, hnorm, hlt⟩ := hw w
-    obtain ⟨ρ, hRhoAux3, hρ, hm⟩ := hPrincipalSpec (hMapPow w)
+  · obtain ⟨hwSlot, hValEq14, hnorm, hlt⟩ := hw w
+    obtain ⟨ρ, hRhoZero6, hρ, hm⟩ := hPrincipalSpec (hMapPow w)
     have hj : Real.log (w (j (b w))) = Real.log (w (ℓ (b w)).det) - Real.log (w c) := by
-      rw [hDetAux4, map_mul, Real.log_mul (FinitePlace.pos_iff.mpr hc).ne'
+      rw [hDetEq28, map_mul, Real.log_mul (FinitePlace.pos_iff.mpr hc).ne'
         (FinitePlace.pos_iff.mpr (huSpec9 _).1).ne']
       ring
-    have hwAux : 0 ≤ Real.log (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := Real.log_natCast_nonneg _
+    have hLogNonneg : 0 ≤ Real.log (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := Real.log_natCast_nonneg _
     rw [hj]
-    split_ifs with hu hqAux6 hqAux6
-    · have key := finite_place_log_det_bound_by_cases rankOne n N hN w (hMapPow w) (hEvalSingle w) hePos hValEq14 hnorm hlt E (hEBound2 _) f hf m ρ hRhoAux3 hρ hm
-        (ℓ (b w)) (u (b w)) (hDetAux _) (fun k => (hExp (b w) k).2 w) _ hwAux fun _ => rfl
-      linarith [key.1 hqAux6]
-    · have key := finite_place_log_det_bound_by_cases rankOne n N hN w (hMapPow w) (hEvalSingle w) hePos hValEq14 hnorm hlt E (hEBound2 _) f hf m ρ hRhoAux3 hρ hm
-        (ℓ (b w)) (u (b w)) (hDetAux _) (fun k => (hExp (b w) k).2 w) _ hwAux fun _ => rfl
-      linarith [key.2 hqAux6]
-    · have key := finite_place_log_det_bound_by_cases rankOne n N hN w (hMapPow w) (hEvalSingle w) hePos hValEq14 hnorm hlt E (hEBound2 _) f hf m ρ hRhoAux3 hρ hm
-        (ℓ (b w)) (u (b w)) (hDetAux _) (fun k => (hExp (b w) k).2 w) 0 le_rfl fun h => absurd h hu
-      linarith [key.1 hqAux6]
-    · have key := finite_place_log_det_bound_by_cases rankOne n N hN w (hMapPow w) (hEvalSingle w) hePos hValEq14 hnorm hlt E (hEBound2 _) f hf m ρ hRhoAux3 hρ hm
-        (ℓ (b w)) (u (b w)) (hDetAux _) (fun k => (hExp (b w) k).2 w) 0 le_rfl fun h => absurd h hu
-      linarith [key.2 hqAux6]
+    split_ifs with hu hNotMem76 hNotMem76
+    · have key := finite_place_log_det_bound_by_cases rankOne n N hN w (hMapPow w) (hSlotCard w) hwSlot hValEq14 hnorm hlt E (hEBound _) f hf m ρ hRhoZero6 hρ hm
+        (ℓ (b w)) (u (b w)) (hDetNe _) (fun k => (hExp (b w) k).2 w) _ hLogNonneg fun _ => rfl
+      linarith [key.1 hNotMem76]
+    · have key := finite_place_log_det_bound_by_cases rankOne n N hN w (hMapPow w) (hSlotCard w) hwSlot hValEq14 hnorm hlt E (hEBound _) f hf m ρ hRhoZero6 hρ hm
+        (ℓ (b w)) (u (b w)) (hDetNe _) (fun k => (hExp (b w) k).2 w) _ hLogNonneg fun _ => rfl
+      linarith [key.2 hNotMem76]
+    · have key := finite_place_log_det_bound_by_cases rankOne n N hN w (hMapPow w) (hSlotCard w) hwSlot hValEq14 hnorm hlt E (hEBound _) f hf m ρ hRhoZero6 hρ hm
+        (ℓ (b w)) (u (b w)) (hDetNe _) (fun k => (hExp (b w) k).2 w) 0 le_rfl fun h => absurd h hu
+      linarith [key.1 hNotMem76]
+    · have key := finite_place_log_det_bound_by_cases rankOne n N hN w (hMapPow w) (hSlotCard w) hwSlot hValEq14 hnorm hlt E (hEBound _) f hf m ρ hRhoZero6 hρ hm
+        (ℓ (b w)) (u (b w)) (hDetNe _) (fun k => (hExp (b w) k).2 w) 0 le_rfl fun h => absurd h hu
+      linarith [key.2 hNotMem76]
   · set S := hfin.toFinset
     have hpc := sum_log_places_eq_zero2 c hc S fun w hw => (hout w hw).1
-    have hNotDvd := sum_log_places_eq_zero2 (N : F) hNBound S fun w hw => (hout w hw).2.1
+    have hSplitData := sum_log_places_eq_zero2 (N : F) hNNeZero8 S fun w hw => (hout w hw).2.1
     have hMultSum : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := by
       exact_mod_cast InfinitePlace.sum_mult_eq
-    simp only [InfinitePlace.map_natCast] at hNotDvd
-    rw [← Finset.sum_mul, hMultSum] at hNotDvd
+    simp only [InfinitePlace.map_natCast] at hSplitData
+    rw [← Finset.sum_mul, hMultSum] at hSplitData
     have hD' := hD (S.filter fun w => hMapPow w ∉ E)
     rw [Finset.sum_filter] at hD'
     have h1 : ∑ v : InfinitePlace F, (v.mult : ℝ) *
@@ -298,9 +298,9 @@ theorem determinant_height_bound_reduction : TangentMinorPlaceSumAssembly := by
           ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v c) := by
       simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hMultSum]
     have h2 : ∑ w ∈ S, (-Real.log (w c) - n * Real.log (w (N : F)) +
-        (if hMapPow w ∉ E then hEvalSingle w * Real.log (hMapPow w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0)) =
+        (if hMapPow w ∉ E then hSlotCard w * Real.log (hMapPow w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0)) =
         -∑ w ∈ S, Real.log (w c) - n * ∑ w ∈ S, Real.log (w (N : F)) +
-          ∑ w ∈ S, (if hMapPow w ∉ E then hEvalSingle w * Real.log (hMapPow w : ℕ) -
+          ∑ w ∈ S, (if hMapPow w ∉ E then hSlotCard w * Real.log (hMapPow w : ℕ) -
             Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) := by
       rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_neg_distrib, Finset.mul_sum]
     have h3 : (n : ℝ) * ∑ w ∈ S, Real.log (w (N : F)) = -(n * (finrank ℚ F * Real.log N)) := by

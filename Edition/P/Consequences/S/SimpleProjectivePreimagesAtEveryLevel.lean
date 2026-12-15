@@ -12,7 +12,7 @@ noncomputable section
 
 namespace ArithmeticResults.HomogeneousMap
 
-open MvPolynomial SquarefreeHomogeneousForm ProjectiveDynamics
+open MvPolynomial ComputableLemmas ProjectiveDynamics
 
 variable {F : Type} [Field F] {d : ℕ} (f : ProjectiveDynamics F d) (β : F)
 
@@ -21,20 +21,20 @@ private theorem exists_simple_level_of_affine_root {j : ℕ} {a : AlgebraicClosu
     (h1 : aeval ![a, 1] (pderiv 0 (f.preimageForm β j)) ≠ 0) : ∃ τ, f.IsSimpleFreshPreimageRoot β τ a := by
   classical
   have hex : ∃ s, aeval ![a, 1] (f.preimageForm β s) = 0 := ⟨j, h0⟩
-  obtain ⟨τ, hTauNonneg, hMinIdx⟩ : ∃ τ, aeval ![a, 1] (f.preimageForm β τ) = 0 ∧
+  obtain ⟨τ, hTauRoot, hMinIdx⟩ : ∃ τ, aeval ![a, 1] (f.preimageForm β τ) = 0 ∧
       ∀ s < τ, aeval ![a, 1] (f.preimageForm β s) ≠ 0 :=
     ⟨Nat.find hex, Nat.find_spec hex, fun s hs => Nat.find_min hex hs⟩
-  have hTauLe14 : τ ≤ j := not_lt.mp fun h => hMinIdx j h h0
-  refine ⟨τ, ⟨hTauNonneg, hMinIdx⟩, fun hdNonneg => h1 ?_⟩
+  have hTauLe : τ ≤ j := not_lt.mp fun h => hMinIdx j h h0
+  refine ⟨τ, ⟨hTauRoot, hMinIdx⟩, fun hZero61 => h1 ?_⟩
   have hx : (![a, 1] : Fin 2 → AlgebraicClosure F) ≠ 0 := fun h => by simpa using congrFun h 1
   set y : Fin 2 → AlgebraicClosure F := fun e => aeval ![a, 1] (f.iterateForms τ e) with hy
   have hyNeZero : y ≠ 0 := by rw [hy, aeval_iterate_forms]; exact iterate_apply_over_closure_ne_zero f τ hx
-  have hYEq : y 0 = algebraMap F _ β * y 1 := by
-    have := hTauNonneg
+  have hyRel : y 0 = algebraMap F _ β * y 1 := by
+    have := hTauRoot
     simp only [preimageForm, map_sub, map_mul, aeval_C] at this
     rw [sub_eq_zero] at this
     simpa only [hy] using this
-  have hy1 : y 1 ≠ 0 := fun h => hyNeZero (by funext e; fin_cases e <;> simp [hYEq, h])
+  have hy1 : y 1 ≠ 0 := fun h => hyNeZero (by funext e; fin_cases e <;> simp [hyRel, h])
   have hj : j = (j - τ) + τ := by omega
   have hT : aeval y (f.preimageForm β (j - τ)) = 0 := by
     have := h0
@@ -43,9 +43,9 @@ private theorem exists_simple_level_of_affine_root {j : ℕ} {a : AlgebraicClosu
     (x := ![a, 1]) (y := y) (fun e => rfl) hT).1
   have hW : y 1 * aeval ![a, 1] (pderiv 0 (f.iterateForms τ 0)) -
       y 0 * aeval ![a, 1] (pderiv 0 (f.iterateForms τ 1)) = 0 := by
-    simp only [preimageForm, map_sub, pderiv_C_mul, map_mul, aeval_C] at hdNonneg
-    rw [hYEq]
-    linear_combination y 1 * hdNonneg
+    simp only [preimageForm, map_sub, pderiv_C_mul, map_mul, aeval_C] at hZero61
+    rw [hyRel]
+    linear_combination y 1 * hZero61
   rw [hW, mul_zero, ← preimage_form_add, ← hj] at hfac
   exact (mul_eq_zero.mp hfac).resolve_left hy1
 
@@ -61,14 +61,14 @@ private theorem exists_simple_level_of_projective_root {j : ℕ} {x : Fin 2 → 
   obtain ⟨h0, k, hk⟩ := h
   rw [hx, aeval_smul_of_homogeneous hG] at h0
   rw [hx, aeval_smul_of_homogeneous hG.pderiv] at hk
-  have hAtZero := (mul_eq_zero.mp h0).resolve_left (pow_ne_zero _ hx1)
-  refine exists_simple_level_of_affine_root f β hAtZero fun hdNonneg => ?_
+  have hFactorZero := (mul_eq_zero.mp h0).resolve_left (pow_ne_zero _ hx1)
+  refine exists_simple_level_of_affine_root f β hFactorZero fun hZero61 => ?_
   have he := sum_mul_aeval_pderiv_of_homogeneous hG ![x 0 / x 1, 1]
-  rw [hAtZero, mul_zero, hdNonneg, mul_zero, zero_add] at he
-  have heBound2 : aeval ![x 0 / x 1, 1] (pderiv 1 (f.preimageForm β j)) = 0 := by simpa using he
+  rw [hFactorZero, mul_zero, hZero61, mul_zero, zero_add] at he
+  have hDerivZero : aeval ![x 0 / x 1, 1] (pderiv 1 (f.preimageForm β j)) = 0 := by simpa using he
   fin_cases k
-  · exact hk (by simp [hdNonneg])
-  · exact hk (by simp [heBound2])
+  · exact hk (by simp [hZero61])
+  · exact hk (by simp [hDerivZero])
 
 private theorem finite_simple_affine_preimages (τ : ℕ) : {a | f.IsSimpleFreshPreimageRoot β τ a}.Finite := by
   by_cases hP : dehomogenize4 (f.preimageForm β τ) = 0
@@ -85,7 +85,7 @@ private theorem exists_arbitrarily_late_simple_level (hPrimeAux : f.hasInfiniteS
   have hsub : {P : Projectivization (AlgebraicClosure F) (Fin 2 → AlgebraicClosure F) |
       P.rep 1 = 0}.Subsingleton := by
     intro P hP Q hQ
-    have hQNonneg : Q.rep 0 ≠ 0 := fun h0 =>
+    have hRep0Ne : Q.rep 0 ≠ 0 := fun h0 =>
       Q.rep_nonzero (by funext e; fin_cases e <;> simp_all)
     rw [← P.mk_rep, ← Q.mk_rep, Projectivization.mk_eq_mk_iff']
     refine ⟨P.rep 0 / Q.rep 0, ?_⟩
@@ -97,16 +97,16 @@ private theorem exists_arbitrarily_late_simple_level (hPrimeAux : f.hasInfiniteS
       ({P | ∃ i, f.isSimplePreimage β i P.rep} \ {P | P.rep 1 = 0}) := by
     intro P hP Q hQ hPQ
     have hP1 : P.rep 1 ≠ 0 := hP.2
-    have hQLower : Q.rep 1 ≠ 0 := hQ.2
+    have hRep1Ne : Q.rep 1 ≠ 0 := hQ.2
     rw [← P.mk_rep, ← Q.mk_rep, Projectivization.mk_eq_mk_iff']
     refine ⟨P.rep 1 / Q.rep 1, ?_⟩
     simp only at hPQ
-    rw [div_eq_div_iff hP1 hQLower] at hPQ
+    rw [div_eq_div_iff hP1 hRep1Ne] at hPQ
     funext e
     fin_cases e <;> simp only [Fin.zero_eta, Fin.mk_one, Pi.smul_apply, smul_eq_mul]
-    · rw [div_mul_eq_mul_div, div_eq_iff hQLower]
+    · rw [div_mul_eq_mul_div, div_eq_iff hRep1Ne]
       linear_combination -hPQ
-    · exact div_mul_cancel₀ _ hQLower
+    · exact div_mul_cancel₀ _ hRep1Ne
   refine ((hPrimeAux.sdiff hsub.finite).image hinj) (((Set.finite_Iio L).biUnion
     fun τ _ => finite_simple_affine_preimages f β τ).subset ?_)
   rintro _ ⟨P, ⟨⟨j, hj⟩, hP1⟩, rfl⟩
@@ -120,14 +120,14 @@ private theorem simple_root_map_succ {s : ℕ} {x : Fin 2 → AlgebraicClosure F
   obtain ⟨h0, k, hk⟩ := h
   have hT : f.preimageForm β (s + 1) = bind₁ f.form (f.preimageForm β s) := by
     rw [preimage_form_add, iterate_forms_one]
-  have hRealization : ∀ G, aeval x (bind₁ f.form G) = aeval (f.applyOverClosure x) G := fun G => by
+  have hBindAeval : ∀ G, aeval x (bind₁ f.form G) = aeval (f.applyOverClosure x) G := fun G => by
     rw [aeval_bind₁]
     rfl
-  refine ⟨by rw [← hRealization, ← hT]; exact h0, ?_⟩
+  refine ⟨by rw [← hBindAeval, ← hT]; exact h0, ?_⟩
   by_contra! imported_bound_spec
   apply hk
   rw [hT, pderiv_bind_one]
-  simp [Fin.sum_univ_two, hRealization, imported_bound_spec]
+  simp [Fin.sum_univ_two, hBindAeval, imported_bound_spec]
 
 private theorem simple_root_map_iterate {s : ℕ} (k : ℕ) {x : Fin 2 → AlgebraicClosure F}
     (h : f.isSimplePreimage β (s + k) x) : f.isSimplePreimage β s (f.applyOverClosure^[k] x) := by

@@ -62,12 +62,12 @@ private theorem Core.infinity_power_identity (h : Core x) (hc : σ.PlaneChartCon
           σ.chartTriple ξ υ (equation2 x) (baseNumerator x) σ.baseChart 0 ^ 9 +
         σ.sectionValue3 ξ υ (equation2 x) (baseNumerator x) (σ.inf 1) *
           σ.chartTriple ξ υ (equation2 x) (baseNumerator x) σ.baseChart 0 ^ 8 := by
-  obtain ⟨hLabelBound, -, hy⟩ := hc.base_chart_properties
+  obtain ⟨hGen23, -, hy⟩ := hc.base_chart_properties
   have hinf := h.inf
   simp only [infinityCoverCondition] at hinf
   obtain ⟨q, hq⟩ := hinf
   have he := congrArg (aevalAeval ξ υ) hq
-  rw [map_mul, hLabelBound.aeval_eq_zero, zero_mul, map_sub, sub_eq_zero] at he
+  rw [map_mul, hGen23.aeval_eq_zero, zero_mul, map_sub, sub_eq_zero] at he
   simp only [map_add, map_mul, map_pow, pow_mul'] at he
   simp only [chartTriple, sectionValue3, baseSectionEval, normalizedEval, σ.infWeight, pow_mul']
   have hz := pow_ne_zero σ.chartDegree2 hy
@@ -81,8 +81,8 @@ private theorem Core.base_section_order_bounds (h : Core x) (hc : σ.PlaneChartC
       -(P.ord2 (σ.chartTriple ξ υ (equation2 x) (baseNumerator x) σ.baseChart 0) + 4 * differentialDivisor k ξ P) ≤ P.ord2 ξ ∧
       (1 ≤ P.ord2 (σ.chartTriple ξ υ (equation2 x) (baseNumerator x) σ.baseChart 0) + 4 * differentialDivisor k ξ P →
         P.ord2 ξ = -1 ∧ P.ord2 (σ.chartTriple ξ υ (equation2 x) (baseNumerator x) σ.baseChart 0) + 4 * differentialDivisor k ξ P = 1) := by
-  obtain ⟨hLabelBound, hsep, -⟩ := hc.base_chart_properties
-  have hξ : ξ ≠ 0 := hLabelBound.transcendental.ne_zero
+  obtain ⟨hGen23, hsep, -⟩ := hc.base_chart_properties
+  have hξ : ξ ≠ 0 := hGen23.transcendental.ne_zero
   have hs0 := hc.ne_zero σ.baseChart
   have hmul : ξ * σ.chartTriple ξ υ (equation2 x) (baseNumerator x) σ.baseChart 0 =
       σ.chartTriple ξ υ (equation2 x) (baseNumerator x) σ.baseChart 1 := by
@@ -106,29 +106,29 @@ private theorem Core.base_section_order_bounds (h : Core x) (hc : σ.PlaneChartC
   have he1 := h.chart_zero_attains_divisor_bound hc ((h.base_chart_good_at_or hc P).resolve_left hnot)
   unfold AttainsDivisorBound at he1
   simp only [Finsupp.smul_apply, smul_eq_mul, Nat.cast_ofNat] at he1
-  have haLe4 := (mem_riemann_roch_iff_valuation_le.1 (h.sectionValue_mem_pluricanonicalSpace hc (σ.inf 0))) P
+  have hValSectionZeroLe := (mem_riemann_roch_iff_valuation_le.1 (h.sectionValue_mem_pluricanonicalSpace hc (σ.inf 0))) P
   have hga := (mem_riemann_roch_iff_valuation_le.1 (h.sectionValue_mem_pluricanonicalSpace hc (σ.inf 1))) P
-  simp only [σ.infWeight, Finsupp.smul_apply, smul_eq_mul, Nat.cast_ofNat] at haLe4 hga
-  have hWitness := P.1.map_add (σ.sectionValue3 ξ υ (equation2 x) (baseNumerator x) (σ.inf 0) *
+  simp only [σ.infWeight, Finsupp.smul_apply, smul_eq_mul, Nat.cast_ofNat] at hValSectionZeroLe hga
+  have hValAdd := P.1.map_add (σ.sectionValue3 ξ υ (equation2 x) (baseNumerator x) (σ.inf 0) *
       σ.chartTriple ξ υ (equation2 x) (baseNumerator x) σ.baseChart 0 ^ 9)
     (σ.sectionValue3 ξ υ (equation2 x) (baseNumerator x) (σ.inf 1) *
       σ.chartTriple ξ υ (equation2 x) (baseNumerator x) σ.baseChart 0 ^ 8)
-  rw [← h.infinity_power_identity hc, map_pow, map_mul, map_mul, map_pow, map_pow, he1, P.v_eq_sum_V hs0] at hWitness
-  have hv' := hWitness.trans (max_le_max (mul_le_mul_left haLe4 _) (mul_le_mul_left hga _))
+  rw [← h.infinity_power_identity hc, map_pow, map_mul, map_mul, map_pow, map_pow, he1, P.v_eq_sum_V hs0] at hValAdd
+  have hv' := hValAdd.trans (max_le_max (mul_le_mul_left hValSectionZeroLe _) (mul_le_mul_left hga _))
   rw [← WithZero.exp_nsmul, ← WithZero.exp_nsmul, ← WithZero.exp_nsmul, ← WithZero.exp_add, ← WithZero.exp_add,
     le_max_iff, WithZero.exp_le_exp, WithZero.exp_le_exp] at hv'
   simp only [nsmul_eq_mul, Nat.cast_ofNat] at hv'
   have hW : differentialDivisor k ξ P = P.ord2 (derivativeWrt k P.u ξ) := differentialDivisor_apply hsep P
-  have hUpperEstimate : ¬P.1 ξ ≤ 1 := fun hreg => by
+  have hValXiNotLeOne : ¬P.1 ξ ≤ 1 := fun hreg => by
     have := (P.order_nonneg_iff_valuation_le_one2 _).2 (valuation_derivative_le_one P hreg)
     omega
-  have hWeight2 : ¬0 ≤ P.ord2 ξ := fun h0 => hUpperEstimate ((P.order_nonneg_iff_valuation_le_one2 ξ).1 h0)
-  have hdNonneg : derivativeWrt k P.u ξ ≠ 0 := fun h0 => by
+  have hOrderXiNotNonneg : ¬0 ≤ P.ord2 ξ := fun h0 => hValXiNotLeOne ((P.order_nonneg_iff_valuation_le_one2 ξ).1 h0)
+  have hXiTermNeZero : derivativeWrt k P.u ξ ≠ 0 := fun h0 => by
     rw [h0] at hW
     simp only [Place2.ord2, map_zero, WithZero.log_zero, neg_zero] at hW
     omega
   have hd := valuation_derivative_le P hξ
-  rw [P.v_eq_sum_V hdNonneg, WithZero.exp_le_exp] at hd
+  rw [P.v_eq_sum_V hXiTermNeZero, WithZero.exp_le_exp] at hd
   omega
 
 theorem Core.simple_poles_and_pole_divisor_eq (h : Core x) (hc : σ.PlaneChartConditions ξ υ (equation2 x) (baseNumerator x)) :
@@ -152,31 +152,31 @@ theorem Core.realizes_atlas_of_plane_model (h : Core x) (hk : NonzeroNatCastsThr
     RealizesPlaneAtlas x ξ υ := by
   have hp := h.to_chart_system hk hc
   obtain ⟨-, hsep, -⟩ := hp.base_chart_properties
-  have hdeg : ∀ c, (principalDivisorOfFunction k (σ.chartX3 ξ υ (equation2 x) (baseNumerator x) c))⁻.degree = σ.chartDegree2 := fun c => by
+  have hNegDegreeEq : ∀ c, (principalDivisorOfFunction k (σ.chartX3 ξ υ (equation2 x) (baseNumerator x) c))⁻.degree = σ.chartDegree2 := fun c => by
     rw [degree_pole_divisor_eq_finrank (hp.importedPlaneHeightTheorem c).transcendental, ← (hp.importedPlaneHeightTheorem c).natDegree_eq, hp.natDegree_eq c]
   have hdx := (degree_and_dimension_differentialDivisor hsep).1
   have hg := σ.two_le
-  have hGenusAux : genus2 k K = σ.g := by
-    have h1 := hdeg σ.baseChart
+  have hGenusEq : genus2 k K = σ.g := by
+    have h1 := hNegDegreeEq σ.baseChart
     rw [hp.xEq, (h.simple_poles_and_pole_divisor_eq hp).2, map_add, degree_principal_divisor, map_zsmul, hdx, chartDegree2] at h1
     simp only [Nat.cast_ofNat, smul_eq_mul] at h1
     omega
-  have hVanish : ∀ c P, AttainsDivisorBound (((4 : ℕ) : ℤ) • differentialDivisor k ξ) (σ.chartTriple ξ υ (equation2 x) (baseNumerator x) c 0) P ∨
+  have hPointwiseOr : ∀ c P, AttainsDivisorBound (((4 : ℕ) : ℤ) • differentialDivisor k ξ) (σ.chartTriple ξ υ (equation2 x) (baseNumerator x) c 0) P ∨
       AttainsDivisorBound (((4 : ℕ) : ℤ) • differentialDivisor k ξ) (σ.chartTriple ξ υ (equation2 x) (baseNumerator x) c 1) P := fun c =>
     attains_or_of_pole_divisor_eq (hp.ne_zero c) (hp.importedPlaneHeightTheorem c).transcendental.ne_zero <|
       eq_of_le_of_degree_ge2 (chartX_pole_divisor_le (h.chartTriple_mem_four_canonical hp c 0) (h.chartTriple_mem_four_canonical hp c 1) (hp.ne_zero c)
         (hp.importedPlaneHeightTheorem c).transcendental.ne_zero) <| by
-        have h1 := hdeg c
+        have h1 := hNegDegreeEq c
         simp only [chartX3] at h1
-        rw [h1, map_add, degree_principal_divisor, map_zsmul, hdx, hGenusAux, chartDegree2]
+        rw [h1, map_add, degree_principal_divisor, map_zsmul, hdx, hGenusEq, chartDegree2]
         simp only [Nat.cast_ofNat, smul_eq_mul]
         omega
   exact
-    { genusEq := hGenusAux
+    { genusEq := hGenusEq
       natDegree_eq := hp.natDegree_eq
       chart2 := fun c =>
         { mem := h.chartTriple_mem_four_canonical hp c
-          free := hVanish c
+          free := hPointwiseOr c
           transcendental := (hp.importedPlaneHeightTheorem c).transcendental
           heightBound22 := (hp.importedPlaneHeightTheorem c).heightBound22
           importedPlaneHeightTheorem := hp.importedPlaneHeightTheorem c
@@ -194,20 +194,20 @@ theorem RealizesPlaneAtlas.section_values_linear_independent_and_span (h : Reali
     (hcard : Fintype.card α = (2 * w - 1) * (σ.g - 1)) :
     (LinearIndependent k fun a => σ.sectionValue3 ξ υ (equation2 x) (baseNumerator x) (f a)) ∧
       Submodule.span k (Set.range fun a => σ.sectionValue3 ξ υ (equation2 x) (baseNumerator x) (f a)) = pluricanonicalSpace k ξ w := by
-  obtain ⟨hLabelBound, hsep, -⟩ := h.toIsPlaneAtlas.to_chart_system.base_chart_properties
-  have hSection : ∀ a, σ.sectionValue3 ξ υ (equation2 x) (baseNumerator x) (f a) =
+  obtain ⟨hGen23, hsep, -⟩ := h.toIsPlaneAtlas.to_chart_system.base_chart_properties
+  have hSectionValueEq : ∀ a, σ.sectionValue3 ξ υ (equation2 x) (baseNumerator x) (f a) =
       normalizedEval ξ υ (baseEquation x) σ.chartDegree2 w (baseNumerator x (f a)) := fun a => by
     simp only [sectionValue3, baseSectionEval, hf a]
   have hli : LinearIndependent k fun a => σ.sectionValue3 ξ υ (equation2 x) (baseNumerator x) (f a) := by
     rw [Fintype.linearIndependent_iff]
     intro t ht
-    simp only [hSection] at ht
+    simp only [hSectionValueEq] at ht
     rw [← weightedQuotient_sum] at ht
     have h0 : normalizedEval ξ υ (baseEquation x) σ.chartDegree2 w (∑ a, t a • baseNumerator x (f a)) =
         normalizedEval ξ υ (baseEquation x) σ.chartDegree2 w 0 := by
       rw [ht]
       simp [normalizedEval]
-    rw [hLabelBound.weightedQuotient_eq_iff_dvd hsep, sub_zero] at h0
+    rw [hGen23.weightedQuotient_eq_iff_dvd hsep, sub_zero] at h0
     exact congrFun (IsCoefficientDual.coeff_eq_zero_of_dvd_sum_smul (equation_monic x _) hL h0)
   refine ⟨hli, ?_⟩
   have hle : Submodule.span k (Set.range fun a => σ.sectionValue3 ξ υ (equation2 x) (baseNumerator x) (f a)) ≤
@@ -220,11 +220,11 @@ theorem RealizesPlaneAtlas.section_values_linear_independent_and_span (h : Reali
   have hrank := finrank_pluricanonicalSpace hsep hw (h.genusEq ▸ hg)
   rw [h.genusEq] at hrank
   have hfin : Module.finrank k (pluricanonicalSpace k ξ w) = Fintype.card α := by
-    have hCardEstimate4 : ((Fintype.card α : ℕ) : ℤ) = (2 * (w : ℤ) - 1) * ((σ.g : ℤ) - 1) := by
+    have hCardAlpha : ((Fintype.card α : ℕ) : ℤ) = (2 * (w : ℤ) - 1) * ((σ.g : ℤ) - 1) := by
       rw [hcard, Nat.cast_mul, Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
       push_cast
       ring
-    exact_mod_cast hrank.trans hCardEstimate4.symm
+    exact_mod_cast hrank.trans hCardAlpha.symm
   have : FiniteDimensional k (pluricanonicalSpace k ξ w) :=
     Module.finite_of_finrank_pos (by rw [hfin, hcard]; exact Nat.mul_pos (by omega) (by omega))
   exact Submodule.eq_of_le_of_finrank_eq hle (by rw [finrank_span_eq_card hli, hfin])

@@ -25,7 +25,7 @@ private theorem is_localization_chart_lift (𝒟 : DifferentialReductionData g n
   exists_of_eq h := ⟨1, by rw [Subtype.val_injective h]⟩
 
 theorem germ_transfer_assembly : DerivationExtensionReduction := by
-  intro hIndexJ p _ g n n' ι B S R K _ _ _ _ _ _ _ 𝒟 ε δ hδ c
+  intro hMain p _ g n n' ι B S R K _ _ _ _ _ _ _ 𝒟 ε δ hδ c
   let L := 𝒟.baseAlg c
   let C := 𝒟.chart2 c
   have := char_p_subalgebra p C
@@ -33,14 +33,14 @@ theorem germ_transfer_assembly : DerivationExtensionReduction := by
   let π : L →+* C := (𝒟.red.comp L.val.toRingHom).codRestrict C fun v ↦ 𝒟.good_of_mem c v v.2
   have hπ : π.comp (algebraMap B L) = (algebraMap R C).comp 𝒟.base :=
     RingHom.ext fun b ↦ Subtype.ext (𝒟.hCompat37 b)
-  obtain ⟨δ₁, hδ₁, e₁⟩ := hIndexJ p B L C π (algebraMap R C ε) (fun b ↦ algebraMap R C (δ b))
+  obtain ⟨δ₁, hδ₁, e₁⟩ := hMain p B L C π (algebraMap R C ε) (fun b ↦ algebraMap R C (δ b))
     (hπ ▸ hδ.map (algebraMap R C))
   have := is_localization_chart_lift 𝒟 c
   have := Algebra.FormallySmooth.of_isLocalization
     (Rₘ := S) ((IsUnit.submonoid S).comap (algebraMap L S))
-  obtain ⟨δ', hDeltaPos, e'⟩ := hIndexJ p L S K 𝒟.red (algebraMap R K ε) (fun v ↦ δ₁ v) (hδ₁.map (algebraMap C K))
-  refine ⟨δ', hDeltaPos, fun b ↦ ?_, fun v hWitness ↦ ?_⟩
+  obtain ⟨δ', hDeltaSpec, e'⟩ := hMain p L S K 𝒟.red (algebraMap R K ε) (fun v ↦ δ₁ v) (hδ₁.map (algebraMap C K))
+  refine ⟨δ', hDeltaSpec, fun b ↦ ?_, fun v hv ↦ ?_⟩
   · exact (e' (algebraMap B L b)).trans (congrArg Subtype.val (e₁ b))
-  · exact (e' ⟨v, hWitness⟩) ▸ (δ₁ ⟨v, hWitness⟩).2
+  · exact (e' ⟨v, hv⟩) ▸ (δ₁ ⟨v, hv⟩).2
 
 end ArithmeticCore.AbelianHeights2.SlotRelation

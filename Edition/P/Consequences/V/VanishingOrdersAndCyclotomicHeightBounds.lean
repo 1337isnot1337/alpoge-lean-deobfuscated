@@ -230,117 +230,117 @@ theorem log_le_of_pow_mul_max_bound {a b : ℝ} {p : ℕ} (hp : p ≠ 0) (ha : 0
   linarith
 
 theorem weighted_order_sum_ge_twenty_four (k a b n y : ℤ) (hk : k = 2 ∨ k = 10) (t s c : ℤ)
-    (ht : t = 3 * a - n) (hs : s = 2 * b - n) (hc : c = 24 * y - 2 * k * n) (hPos12 : 0 ≤ t)
+    (ht : t = 3 * a - n) (hs : s = 2 * b - n) (hc : c = 24 * y - 2 * k * n) (hTNonneg23 : 0 ≤ t)
     (hs0 : 0 ≤ s) (hc0 : 0 ≤ c) (hpos : t ≠ 0 ∨ s ≠ 0)
-    (hAux2 : k = 10 → 3 ∣ n) : 24 ≤ 8 * t + 12 * s + c := by
+    (hThreeDvdOfKTen : k = 10 → 3 ∣ n) : 24 ≤ 8 * t + 12 * s + c := by
   rcases hk with rfl | rfl
   · omega
-  · have := hAux2 rfl
+  · have := hThreeDvdOfKTen rfl
     omega
 
 theorem log_conductor_le_height_jInv (c₄ c₆ D y J : K) (k p : ℕ) (hp : p.Prime) (hk : k = 2 ∨ k = 10)
-    (hD : D ≠ 0) (hc₄ : c₄ ≠ 0) (hC6 : c₆ ≠ 0) (hy : y ≠ 0) (hIndexJ : J = c₄ ^ 3 / D)
+    (hD : D ≠ 0) (hc₄ : c₄ ≠ 0) (hCSixNeZero3 : c₆ ≠ 0) (hy : y ≠ 0) (hIndexJ : J = c₄ ^ 3 / D)
     (hJ1 : J - 1728 = c₆ ^ 2 / D)
     (hfin : ∀ w : HeightOneSpectrum (𝓞 K),
       3 * min 0 (projectiveVanishingOrder w J) - 144 * projectiveVanishingOrder w (p : K) ≤ projectiveVanishingOrder w (y ^ 24 / D ^ (2 * k)))
-    (hSup4 : ∀ σ : K →+* ℂ, ‖σ (y ^ 24 / D ^ (2 * k))‖ ≤ (p : ℝ) ^ 300 * max 1 ‖σ J‖ ^ 3)
+    (hEmbeddingBound3 : ∀ σ : K →+* ℂ, ‖σ (y ^ 24 / D ^ (2 * k))‖ ≤ (p : ℝ) ^ 300 * max 1 ‖σ J‖ ^ 3)
     (S : Finset (HeightOneSpectrum (𝓞 K)))
     (hS : ∀ w ∈ S, projectiveVanishingOrder w (6 * p : K) = 0 ∧ 0 ≤ projectiveVanishingOrder w J ∧
       (projectiveVanishingOrder w J ≠ 0 ∨ projectiveVanishingOrder w (J - 1728) ≠ 0) ∧ (k = 10 → (3 : ℤ) ∣ projectiveVanishingOrder w D)) :
     24 * ∑ w ∈ S, log (Ideal.absNorm w.asIdeal : ℝ) ≤
       finrank ℚ K * (23 * ht J + 12 * (log 1728 + log 2) + 444 * log p) := by
   classical
-  have hJNonneg : J ≠ 0 := by rw [hIndexJ]; exact div_ne_zero (pow_ne_zero 3 hc₄) hD
-  have hJSubNe : J - 1728 ≠ 0 := by rw [hJ1]; exact div_ne_zero (pow_ne_zero 2 hC6) hD
+  have hJNe : J ≠ 0 := by rw [hIndexJ]; exact div_ne_zero (pow_ne_zero 3 hc₄) hD
+  have hJSubNe : J - 1728 ≠ 0 := by rw [hJ1]; exact div_ne_zero (pow_ne_zero 2 hCSixNeZero3) hD
   have hz : y ^ 24 / D ^ (2 * k) ≠ 0 := div_ne_zero (pow_ne_zero _ hy) (pow_ne_zero _ hD)
   have hp0 : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
   have h1728 : (1728 : K) ≠ 0 := by norm_num
   set z := y ^ 24 / D ^ (2 * k) with hzDef
   set T := S ∪ valuationSupport z ∪ valuationSupport J ∪ valuationSupport (J - 1728) ∪
     valuationSupport (p : K) with hT
-  have hMemT3 : ∀ w, (w ∈ S ∨ projectiveVanishingOrder w z ≠ 0 ∨ projectiveVanishingOrder w J ≠ 0 ∨ projectiveVanishingOrder w (J - 1728) ≠ 0 ∨
+  have hSupport : ∀ w, (w ∈ S ∨ projectiveVanishingOrder w z ≠ 0 ∨ projectiveVanishingOrder w J ≠ 0 ∨ projectiveVanishingOrder w (J - 1728) ≠ 0 ∨
       projectiveVanishingOrder w (p : K) ≠ 0) → w ∈ T := by
     intro w h
-    simp only [hT, Finset.mem_union, mem_valuationSupport_iff hz, mem_valuationSupport_iff hJNonneg,
+    simp only [hT, Finset.mem_union, mem_valuationSupport_iff hz, mem_valuationSupport_iff hJNe,
       mem_valuationSupport_iff hJSubNe, mem_valuationSupport_iff hp0, ne_eq, valuation_eq_one_iff_vanishingOrder_eq_zero w hz,
-      valuation_eq_one_iff_vanishingOrder_eq_zero w hJNonneg, valuation_eq_one_iff_vanishingOrder_eq_zero w hJSubNe, valuation_eq_one_iff_vanishingOrder_eq_zero w hp0]
+      valuation_eq_one_iff_vanishingOrder_eq_zero w hJNe, valuation_eq_one_iff_vanishingOrder_eq_zero w hJSubNe, valuation_eq_one_iff_vanishingOrder_eq_zero w hp0]
     tauto
   set l : HeightOneSpectrum (𝓞 K) → ℝ := fun w => log (Ideal.absNorm w.asIdeal : ℝ) with hl
-  have hLowerBound : ∀ w, 0 ≤ l w := fun w => (log_absNorm_pos2 w).le
+  have hlNonneg : ∀ w, 0 ≤ l w := fun w => (log_absNorm_pos2 w).le
   have key : ∀ w ∈ T, 24 * (if w ∈ S then l w else 0) ≤
       8 * (max 0 (projectiveVanishingOrder w J : ℝ) * l w) + 12 * (max 0 (projectiveVanishingOrder w (J - 1728) : ℝ) * l w) +
       (projectiveVanishingOrder w z : ℝ) * l w + 3 * (max 0 (-(projectiveVanishingOrder w J : ℝ)) * l w) +
       144 * ((projectiveVanishingOrder w (p : K) : ℝ) * l w) := by
     intro w _
-    have hl' := hLowerBound w
+    have hl' := hlNonneg w
     have hf := hfin w
     have hpn := vanishingOrder_natCast_nonneg w (K := K) hp.ne_zero
-    have hMin2 : (3 * min 0 (projectiveVanishingOrder w J) : ℤ) = -3 * max 0 (-projectiveVanishingOrder w J) := by
+    have hMinMax : (3 * min 0 (projectiveVanishingOrder w J) : ℤ) = -3 * max 0 (-projectiveVanishingOrder w J) := by
       rcases le_total 0 (projectiveVanishingOrder w J) with h | h
       · rw [min_eq_left h, max_eq_left (by omega)]; ring
       · rw [min_eq_right h, max_eq_right (by omega)]; ring
     have hbase : (0 : ℝ) ≤ (projectiveVanishingOrder w z : ℝ) + 3 * max 0 (-(projectiveVanishingOrder w J : ℝ)) +
         144 * (projectiveVanishingOrder w (p : K) : ℝ) := by
       have : (0 : ℤ) ≤ projectiveVanishingOrder w z + 3 * max 0 (-projectiveVanishingOrder w J) + 144 * projectiveVanishingOrder w (p : K) := by
-        rw [hMin2] at hf; omega
+        rw [hMinMax] at hf; omega
       exact_mod_cast this
     have m1 : (0 : ℝ) ≤ max 0 (projectiveVanishingOrder w J : ℝ) := le_max_left _ _
-    have rho_inv_mul_rho : (0 : ℝ) ≤ max 0 (projectiveVanishingOrder w (J - 1728) : ℝ) := le_max_left _ _
+    have hMaxNonneg : (0 : ℝ) ≤ max 0 (projectiveVanishingOrder w (J - 1728) : ℝ) := le_max_left _ _
     split_ifs with hw
-    · obtain ⟨h6, hj0, hNonzero, hAux2⟩ := hS w hw
-      obtain ⟨hOrd1728, op⟩ := orders_zero_of_six_mul_order_zero w hp.ne_zero h6
-      have hs := min_order_le_order_sub2 w hJNonneg h1728 hJSubNe
-      rw [hOrd1728] at hs
-      have capRadius : projectiveVanishingOrder w J = 3 * projectiveVanishingOrder w c₄ - projectiveVanishingOrder w D := by
+    · obtain ⟨h6, hj0, hNonzero, hThreeDvdOfKTen⟩ := hS w hw
+      obtain ⟨hjNonneg, op⟩ := orders_zero_of_six_mul_order_zero w hp.ne_zero h6
+      have hs := min_order_le_order_sub2 w hJNe h1728 hJSubNe
+      rw [hjNonneg] at hs
+      have hOrdJ : projectiveVanishingOrder w J = 3 * projectiveVanishingOrder w c₄ - projectiveVanishingOrder w D := by
         rw [hIndexJ, projectiveVanishingOrder_div w (pow_ne_zero 3 hc₄) hD, vanishingOrder_pow w hc₄]; push_cast; ring
       have hOrderJSub : projectiveVanishingOrder w (J - 1728) = 2 * projectiveVanishingOrder w c₆ - projectiveVanishingOrder w D := by
-        rw [hJ1, projectiveVanishingOrder_div w (pow_ne_zero 2 hC6) hD, vanishingOrder_pow w hC6]; push_cast; ring
-      have coreSides : projectiveVanishingOrder w z = 24 * projectiveVanishingOrder w y - 2 * (k : ℤ) * projectiveVanishingOrder w D := by
+        rw [hJ1, projectiveVanishingOrder_div w (pow_ne_zero 2 hCSixNeZero3) hD, vanishingOrder_pow w hCSixNeZero3]; push_cast; ring
+      have hOrdZ : projectiveVanishingOrder w z = 24 * projectiveVanishingOrder w y - 2 * (k : ℤ) * projectiveVanishingOrder w D := by
         rw [hzDef, projectiveVanishingOrder_div w (pow_ne_zero _ hy) (pow_ne_zero _ hD), vanishingOrder_pow w hy,
           vanishingOrder_pow w hD]
         push_cast; ring
-      have hZero : 0 ≤ projectiveVanishingOrder w z := by
+      have hOrdZNonneg : 0 ≤ projectiveVanishingOrder w z := by
         rw [op, min_eq_left hj0] at hf; omega
       have hs0 : 0 ≤ projectiveVanishingOrder w (J - 1728) := le_trans (le_min hj0 le_rfl) hs
       have g := weighted_order_sum_ge_twenty_four (k : ℤ) (projectiveVanishingOrder w c₄) (projectiveVanishingOrder w c₆) (projectiveVanishingOrder w D) (projectiveVanishingOrder w y)
         (by rcases hk with h | h <;> simp [h]) (projectiveVanishingOrder w J) (projectiveVanishingOrder w (J - 1728)) (projectiveVanishingOrder w z)
-        capRadius hOrderJSub coreSides hj0 hs0 hZero hNonzero (fun h => hAux2 (by exact_mod_cast h))
-      have inducedMap : (24 : ℝ) ≤ 8 * (projectiveVanishingOrder w J : ℝ) + 12 * (projectiveVanishingOrder w (J - 1728) : ℝ) +
+        hOrdJ hOrderJSub hOrdZ hj0 hs0 hOrdZNonneg hNonzero (fun h => hThreeDvdOfKTen (by exact_mod_cast h))
+      have hLowerBound2 : (24 : ℝ) ≤ 8 * (projectiveVanishingOrder w J : ℝ) + 12 * (projectiveVanishingOrder w (J - 1728) : ℝ) +
           (projectiveVanishingOrder w z : ℝ) := by exact_mod_cast g
       have e1 : max 0 (projectiveVanishingOrder w J : ℝ) = projectiveVanishingOrder w J := max_eq_right (by exact_mod_cast hj0)
       have e2 : max 0 (projectiveVanishingOrder w (J - 1728) : ℝ) = projectiveVanishingOrder w (J - 1728) :=
         max_eq_right (by exact_mod_cast hs0)
-      have hEstimate12 : max 0 (-(projectiveVanishingOrder w J : ℝ)) = 0 :=
+      have hMaxZero : max 0 (-(projectiveVanishingOrder w J : ℝ)) = 0 :=
         max_eq_left (by have : (0 : ℝ) ≤ projectiveVanishingOrder w J := by exact_mod_cast hj0
                         linarith)
-      have hRelBound : (projectiveVanishingOrder w (p : K) : ℝ) = 0 := by exact_mod_cast op
-      rw [e1, e2, hEstimate12, hRelBound]
-      nlinarith [mul_le_mul_of_nonneg_right inducedMap hl']
-    · nlinarith [mul_nonneg hbase hl', mul_nonneg m1 hl', mul_nonneg rho_inv_mul_rho hl']
+      have hOrdP : (projectiveVanishingOrder w (p : K) : ℝ) = 0 := by exact_mod_cast op
+      rw [e1, e2, hMaxZero, hOrdP]
+      nlinarith [mul_le_mul_of_nonneg_right hLowerBound2 hl']
+    · nlinarith [mul_nonneg hbase hl', mul_nonneg m1 hl', mul_nonneg hMaxNonneg hl']
   have hsum := Finset.sum_le_sum key
-  have hST : S ⊆ T := fun w hw => hMemT3 w (Or.inl hw)
+  have hST : S ⊆ T := fun w hw => hSupport w (Or.inl hw)
   rw [← Finset.mul_sum, Finset.sum_ite_mem, Finset.inter_eq_right.mpr hST] at hsum
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
-  have hWeightIdentity := sum_pos_order_log_norm_le_height hJNonneg T fun w h => hMemT3 w (Or.inr (Or.inr (Or.inl
-    (by rwa [ne_eq, valuation_eq_one_iff_vanishingOrder_eq_zero w hJNonneg] at h))))
-  have hSumAux19 := sum_pos_order_log_norm_le_height hJSubNe T fun w h => hMemT3 w (Or.inr (Or.inr (Or.inr (Or.inl
+  have hHeightJ := sum_pos_order_log_norm_le_height hJNe T fun w h => hSupport w (Or.inr (Or.inr (Or.inl
+    (by rwa [ne_eq, valuation_eq_one_iff_vanishingOrder_eq_zero w hJNe] at h))))
+  have hHeightJSub := sum_pos_order_log_norm_le_height hJSubNe T fun w h => hSupport w (Or.inr (Or.inr (Or.inr (Or.inl
     (by rwa [ne_eq, valuation_eq_one_iff_vanishingOrder_eq_zero w hJSubNe] at h)))))
-  have coordElem2 := local_height_sum_eq_degree_mul_ht hJNonneg T fun w h => hMemT3 w (Or.inr (Or.inr (Or.inl
-    (by rwa [ne_eq, valuation_eq_one_iff_vanishingOrder_eq_zero w hJNonneg] at h))))
-  have sZ := sum_order_log_norm_eq_embedding_logs hz T fun w h => hMemT3 w (Or.inr (Or.inl
+  have hHeightAux := local_height_sum_eq_degree_mul_ht hJNe T fun w h => hSupport w (Or.inr (Or.inr (Or.inl
+    (by rwa [ne_eq, valuation_eq_one_iff_vanishingOrder_eq_zero w hJNe] at h))))
+  have sZ := sum_order_log_norm_eq_embedding_logs hz T fun w h => hSupport w (Or.inr (Or.inl
     (by rwa [ne_eq, valuation_eq_one_iff_vanishingOrder_eq_zero w hz] at h)))
-  have sp := sum_order_log_norm_eq_embedding_logs hp0 T fun w h => hMemT3 w (Or.inr (Or.inr (Or.inr (Or.inr
+  have sp := sum_order_log_norm_eq_embedding_logs hp0 T fun w h => hSupport w (Or.inr (Or.inr (Or.inr (Or.inr
     (by rwa [ne_eq, valuation_eq_one_iff_vanishingOrder_eq_zero w hp0] at h)))))
   have hcard : (Fintype.card (K →+* ℂ) : ℝ) = finrank ℚ K := by
     exact_mod_cast NumberField.Embeddings.card K ℂ
-  have hSpanAux : ∑ σ : K →+* ℂ, log ‖σ (p : K)‖ = finrank ℚ K * log p := by
+  have hLogNormP : ∑ σ : K →+* ℂ, log ‖σ (p : K)‖ = finrank ℚ K * log p := by
     simp only [map_natCast, Complex.norm_natCast, Finset.sum_const, Finset.card_univ,
       nsmul_eq_mul, hcard]
   have hLogNormSum : ∑ σ : K →+* ℂ, log ‖σ z‖ ≤
       finrank ℚ K * (300 * log p) + 3 * ∑ σ : K →+* ℂ, posLog ‖σ J‖ := by
     have := Finset.sum_le_sum fun (σ : K →+* ℂ) (_ : σ ∈ Finset.univ) =>
       log_le_of_pow_mul_max_bound hp.ne_zero (norm_pos_iff.mpr ((map_ne_zero σ).mpr hz)) (norm_nonneg _)
-        (hSup4 σ)
+        (hEmbeddingBound3 σ)
     simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
       nsmul_eq_mul, hcard] at this
     linarith
@@ -348,9 +348,9 @@ theorem log_conductor_le_height_jInv (c₄ c₆ D y J : K) (k p : ℕ) (hp : p.P
   have hHt1728 : ht (1728 : K) = log 1728 := by
     have := logHeight_natCast2 (K := K) 1728 (by norm_num); push_cast at this; exact this
   have hd : (0 : ℝ) < finrank ℚ K := by exact_mod_cast finrank_pos
-  have hSubset4 : finrank ℚ K * ht (J - 1728) ≤ finrank ℚ K * (ht J + log 1728 + log 2) := by
+  have hHtJSub : finrank ℚ K * ht (J - 1728) ≤ finrank ℚ K * (ht J + log 1728 + log 2) := by
     rw [hHt1728] at hsub; exact mul_le_mul_of_nonneg_left hsub hd.le
-  nlinarith [hsum, hWeightIdentity, hSumAux19, coordElem2, sZ, sp, hSpanAux, hLogNormSum, hSubset4]
+  nlinarith [hsum, hHeightJ, hHeightJSub, hHeightAux, sZ, sp, hLogNormP, hLogNormSum, hHtJSub]
 
 end Estimates25
 
@@ -364,27 +364,27 @@ theorem prime_mem_cyclotomic_different {p : ℕ} [Fact p.Prime] [IsCyclotomicExt
   have hp : 0 < p := (Fact.out : p.Prime).pos
   have hζ := IsCyclotomicExtension.zeta_spec p F L
   set z : 𝓞 L := ⟨IsCyclotomicExtension.zeta p F L, hζ.isIntegral hp⟩
-  have hLevel : algebraMap (𝓞 L) L z = IsCyclotomicExtension.zeta p F L := rfl
-  have hFAux6 : z ^ p = 1 := by
+  have hzZeta : algebraMap (𝓞 L) L z = IsCyclotomicExtension.zeta p F L := rfl
+  have hzPow : z ^ p = 1 := by
     apply FaithfulSMul.algebraMap_injective (𝓞 L) L
-    rw [map_pow, hLevel, map_one]
+    rw [map_pow, hzZeta, map_one]
     exact hζ.pow_eq_one
   have hint : IsIntegral (𝓞 F) z := IsIntegralClosure.isIntegral (𝓞 F) L z
   have hdvd : minpoly (𝓞 F) z ∣ X ^ p - 1 :=
-    minpoly.isIntegrallyClosed_dvd hint (by simp [hFAux6])
+    minpoly.isIntegrallyClosed_dvd hint (by simp [hzPow])
   obtain ⟨g, hg⟩ := hdvd
   have hmem : aeval z (derivative (minpoly (𝓞 F) z)) ∈ differentIdeal (𝓞 F) (𝓞 L) :=
     aeval_derivative_mem_differentIdeal (𝓞 F) F L z
-      (by rw [hLevel]; exact IsCyclotomicExtension.adjoin_primitive_root_eq_top hζ)
-  have hDerivative := congrArg (fun q => aeval z (derivative q)) hg
+      (by rw [hzZeta]; exact IsCyclotomicExtension.adjoin_primitive_root_eq_top hζ)
+  have hDeriv := congrArg (fun q => aeval z (derivative q)) hg
   simp only [derivative_sub, derivative_X_pow, derivative_one, sub_zero, derivative_mul, map_add,
-    map_mul, minpoly.aeval, zero_mul, add_zero] at hDerivative
+    map_mul, minpoly.aeval, zero_mul, add_zero] at hDeriv
   have h1 : (p : 𝓞 L) * z ^ (p - 1) ∈ differentIdeal (𝓞 F) (𝓞 L) := by
     have : aeval z (C (p : 𝓞 F) * X ^ (p - 1)) = (p : 𝓞 L) * z ^ (p - 1) := by simp
-    rw [← this, map_mul, hDerivative]
+    rw [← this, map_mul, hDeriv]
     exact Ideal.mul_mem_right _ _ hmem
   have h2 : (p : 𝓞 L) = (p : 𝓞 L) * z ^ (p - 1) * z := by
-    rw [mul_assoc, ← pow_succ, Nat.sub_add_cancel hp, hFAux6, mul_one]
+    rw [mul_assoc, ← pow_succ, Nat.sub_add_cancel hp, hzPow, mul_one]
   rw [h2]
   exact Ideal.mul_mem_right _ _ h1
 
@@ -395,12 +395,12 @@ theorem cyclotomic_ramificationIdx_eq_one {p : ℕ} [Fact p.Prime]
   have : P.IsPrime := hP.1
   have : P.LiesOver v.asIdeal := hP.2
   have hpos := Ideal.ramificationIdx_pos P (𝓞 F)
-  have hIdealDvd : P ^ P.ramificationIdx (𝓞 F) ∣ v.asIdeal.map (algebraMap (𝓞 F) (𝓞 L)) := by
+  have hPowDvd : P ^ P.ramificationIdx (𝓞 F) ∣ v.asIdeal.map (algebraMap (𝓞 F) (𝓞 L)) := by
     rw [Ideal.map_algebraMap_eq_finsetProd_pow (S := 𝓞 F) (R := 𝓞 L) v.ne_bot]
     exact Finset.dvd_prod_of_mem _ (by simpa using hP)
   by_contra hNonzero
   have h2 : 1 ≤ P.ramificationIdx (𝓞 F) - 1 := by omega
-  have hd := pow_sub_one_dvd_differentIdeal_aux (𝓞 F) F L P hpos.ne' v.ne_bot hIdealDvd
+  have hd := pow_sub_one_dvd_differentIdeal_aux (𝓞 F) F L P hpos.ne' v.ne_bot hPowDvd
   have hle : differentIdeal (𝓞 F) (𝓞 L) ≤ P :=
     Ideal.le_of_dvd ((pow_one P ▸ pow_dvd_pow P h2).trans hd)
   have hpP : (p : 𝓞 L) ∈ P := hle prime_mem_cyclotomic_different
@@ -417,7 +417,7 @@ theorem cyclotomic_sum_log_norm_primesAbove {p : ℕ} [Fact p.Prime] [IsCyclotom
     rw [← HeightOneSpectrum.intValuation_eq_one_iff,
       ← HeightOneSpectrum.valuation_of_algebraMap (K := F)]
     simpa using hWitness
-  have hMapEq12 : v.asIdeal.map (algebraMap (𝓞 F) (𝓞 L)) = ∏ w ∈ primesAbove L {v}, w.asIdeal := by
+  have hFactor : v.asIdeal.map (algebraMap (𝓞 F) (𝓞 L)) = ∏ w ∈ primesAbove L {v}, w.asIdeal := by
     rw [Ideal.map_algebraMap_eq_finsetProd_pow (S := 𝓞 F) (R := 𝓞 L) v.ne_bot]
     symm
     apply Finset.prod_nbij (fun w => w.asIdeal)
@@ -440,13 +440,13 @@ theorem cyclotomic_sum_log_norm_primesAbove {p : ℕ} [Fact p.Prime] [IsCyclotom
       rw [cyclotomic_ramificationIdx_eq_one v' hv' ⟨w.isPrime, ⟨h.symm⟩⟩, pow_one]
   have hnorm : Ideal.absNorm v.asIdeal ^ finrank F L =
       ∏ w ∈ primesAbove L {v}, Ideal.absNorm w.asIdeal := by
-    rw [← map_prod, ← hMapEq12, Ideal.absNorm_algebraMap, ← IsFractionRing.finrank_eq (𝓞 F) F (𝓞 L) L]
+    rw [← map_prod, ← hFactor, Ideal.absNorm_algebraMap, ← IsFractionRing.finrank_eq (𝓞 F) F (𝓞 L) L]
   have hpos : ∀ w ∈ primesAbove L {v}, (0 : ℝ) < Ideal.absNorm w.asIdeal := fun w _ => by
     exact_mod_cast Nat.pos_of_ne_zero (Ideal.absNorm_eq_zero_iff.not.mpr w.ne_bot)
-  have hAbsNormLe2 : (Ideal.absNorm v.asIdeal : ℝ) ^ finrank F L =
+  have hNormPow : (Ideal.absNorm v.asIdeal : ℝ) ^ finrank F L =
       ∏ w ∈ primesAbove L {v}, (Ideal.absNorm w.asIdeal : ℝ) := by
     exact_mod_cast hnorm
-  rw [← Real.log_prod fun w hw => (hpos w hw).ne', ← Real.log_pow, hAbsNormLe2]
+  rw [← Real.log_prod fun w hw => (hpos w hw).ne', ← Real.log_pow, hNormPow]
 
 
 theorem vanishingOrder_algebraMap_eq_ramIdx_mul (v : HeightOneSpectrum (𝓞 F)) (w : HeightOneSpectrum (𝓞 L))

@@ -1,0 +1,23 @@
+/- Reading edition
+States the final result that curve arithmetic prerequisites together with several
+presentation and derivation hypotheses yield a rational smooth curve whose model behaves
+differently at levels one and zero.
+-/
+
+import P.SurfaceInequalities.C.CurveModelReductionAssembly
+import P.SurfaceInequalities.H.HyperellipticIntegralClosurePresentation
+import P.SurfaceInequalities.O.OcticHyperellipticModelExists
+import P.SurfaceInequalities.H.HyperellipticIntegralClosure
+import P.SurfaceInequalities.R.ReciprocalChartModelReduction
+import P.SurfaceInequalities.G.GenusLowerBoundFromForms
+import P.SurfaceInequalities.O.OcticPolynomialFiveAdicInput
+import P.SurfaceInequalities.D.DerivationTransportAlongRingEquiv
+import P.SurfaceInequalities.D.DualisingDerivationSmoothness
+
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.EquivariantFiltrationPair
+
+theorem done : SmoothCurveData.CurveArithmeticPrerequisites → SmoothCurveData.WeightedCopyFamily.JacobianDerivationExists → SmoothCurveData.WeightedCopyFamily.IndependentDerivationsAtDualisingZero →
+    SmoothCurveData.WeightedCopyFamily.BoundedLinearSystemSolution → SmoothCurveData.WeightedCopyFamily.SmoothLocusOfJacobianDerivation → ExistsModelAtOneNotZero :=
+  exists_model_at_one_not_zero_of_reductions hyperelliptic_integral_closure nodal_chart_reduction_holds octic_hyperelliptic_model_exists octic_polynomial_input_holds dualising_smoothness_reduction_holds sector_piece_of_cramer_bound reciprocal_chart_model_reduction2 genus_bound_assembly
+
+end ArithmeticCore.BogomolovMiyaokaYauTheory.EquivariantFiltrationPair

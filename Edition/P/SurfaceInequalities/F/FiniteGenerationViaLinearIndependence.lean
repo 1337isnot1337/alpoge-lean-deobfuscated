@@ -56,13 +56,13 @@ theorem large_defect_reduction_proof : BoundedOfPrerequisites := by
     refine (algebraMap E⟮t⟯ K).injective (e.trans ?_)
     rw [map_div₀, ← aeval_algebraMap_apply, ← aeval_algebraMap_apply]
     rfl
-  obtain ⟨g, hStepAux5, hg⟩ := exists_integral_multiples (𝓞 E)[X] E⟮t⟯ T
+  obtain ⟨g, hgMem, hg⟩ := exists_integral_multiples (𝓞 E)[X] E⟮t⟯ T
   obtain ⟨s, b, hb⟩ := FiniteDimensional.exists_is_basis_integral (𝓞 E)[X] E⟮t⟯ K
   let b' := (Algebra.traceForm E⟮t⟯ K).dualBasis (traceForm_nondegenerate E⟮t⟯ K) b
   have h1 := (LinearIndependent.iff_fractionRing (𝓞 E) E).1 (linearIndependent_smul
     (basisMonomials (𝓞 E)).linearIndependent (b'.linearIndependent.restrict_scalars' (𝓞 E)[X]))
   have g1 : algebraMap (𝓞 E)[X] K g ≠ 0 := (_root_.map_ne_zero (algebraMap E⟮t⟯ K)).2
-    fun e => hStepAux5 (IsFractionRing.injective (𝓞 E)[X] E⟮t⟯ (e.trans (map_zero _).symm))
+    fun e => hgMem (IsFractionRing.injective (𝓞 E)[X] E⟮t⟯ (e.trans (map_zero _).symm))
   refine Submodule.fg_of_fg_map_injective (LinearMap.mulLeft (𝓞 E) (algebraMap (𝓞 E)[X] K g))
     (mul_right_injective₀ g1) (large_defect_reduction_proof.fg_of_le_span_of_fg_scalar_span h1 ?_ ?_)
   · rintro _ ⟨φ, hφ, rfl⟩

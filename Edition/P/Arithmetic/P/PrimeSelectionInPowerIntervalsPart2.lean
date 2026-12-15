@@ -33,8 +33,7 @@ theorem card_primeInterval_eq_primeCount (J : ℝ) : (primeInterval J).card = pr
 end ArithmeticCore.E.Setup2
 
 namespace ArithmeticCore.E.Setup2.isWindowWeight
-open ArithmeticCore.E AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
-    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+open ArithmeticCore.E AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
 
 theorem prime_count_lower_bound : primeCountLowerBound := by
   intro J hIndexJ
@@ -51,8 +50,8 @@ theorem prime_count_lower_bound : primeCountLowerBound := by
     have : (q : ℝ) ≤ 2 * m := by exact_mod_cast hQLeUpper
     linarith
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast Nat.le_floor (by exact_mod_cast hx)
-  have hScaleAux2 : J ^ 10 ≤ 2 * (m : ℝ) := by linarith
-  exact (AuxiliaryTheory.PrimeCoordinates.InfiniteDepthScaling.pow_nine_le_card_dyadicPrimes hIndexJ hScaleAux2).trans
+  have hJPowLe : J ^ 10 ≤ 2 * (m : ℝ) := by linarith
+  exact (AuxiliaryTheory.PrimeCoordinates.InfiniteDepthScaling.pow_nine_le_card_dyadicPrimes hIndexJ hJPowLe).trans
       (Nat.cast_le.2 (Finset.card_le_card hsub))
 
 theorem interval_selection_of_prime_count : primeCountToIntervalSelection := by

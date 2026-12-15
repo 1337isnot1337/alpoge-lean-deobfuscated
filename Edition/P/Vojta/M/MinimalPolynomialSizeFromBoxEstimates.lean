@@ -50,18 +50,18 @@ theorem natDegree_le2 {G : ℕ → ℕ} (hL : Size2.BoxEstimates G) (E : Indepen
   let z : Empty → E.K := fun e => e.elim
   have hz : E.StructuralData g z := ⟨hc.1, by simp, fun l => l.elim⟩
   have hint : IsIntegral (Algebra.adjoin (gen c) (Set.range z)) x := halg.isIntegral.tower_top
-  obtain ⟨W, hMon, hdeg, -, hW⟩ := hL.2.2.2.2.2.2.2.2.2.2.1 E g γ Empty c z x hc hz hx hint
+  obtain ⟨W, hWMonic, hWRel, -, hW⟩ := hL.2.2.2.2.2.2.2.2.2.2.1 E g γ Empty c z x hc hz hx hint
   let e : MvPolynomial Empty (gen c) →+* gen c := (MvPolynomial.isEmptyAlgEquiv (gen c) Empty).toRingHom
   have he : (algebraMap (gen c) E.K).comp e = (MvPolynomial.aeval z).toRingHom :=
     MvPolynomial.ringHom_ext (fun r => by simp [e]) (fun i => i.elim)
-  have hRoot5 : Polynomial.aeval x (W.map e) = 0 := by
+  have hAevalZero : Polynomial.aeval x (W.map e) = 0 := by
     rw [Polynomial.aeval_def, Polynomial.eval₂_map, he]
     exact hW
-  have hMapAux14 : (W.map e).Monic := hMon.map e
+  have hMonicMap : (W.map e).Monic := hWMonic.map e
   calc (minpoly (gen c) x).natDegree ≤ (W.map e).natDegree :=
-        Polynomial.natDegree_le_of_dvd (minpoly.dvd _ x hRoot5) hMapAux14.ne_zero
-    _ = W.natDegree := hMon.natDegree_map e
-    _ ≤ G g := hdeg
+        Polynomial.natDegree_le_of_dvd (minpoly.dvd _ x hAevalZero) hMonicMap.ne_zero
+    _ = W.natDegree := hWMonic.natDegree_map e
+    _ ≤ G g := hWRel
 
 theorem sum_minpoly_lower_terms_eq_neg_pow {F K : Type} [Field F] [Field K] [Algebra F K] {x : K} (hx : IsIntegral F x) :
     ∑ i : Fin (minpoly F x).natDegree, (minpoly F x).coeff i • x ^ (i : ℕ) = -x ^ (minpoly F x).natDegree := by
@@ -74,17 +74,17 @@ end MinimalPolynomialSizeBound
 
 open MinimalPolynomialSizeBound in
 theorem minpoly_size_of_box_estimates : MinimalPolynomialSizeReduction := by
-  intro G G' hGLePow hL E g γ _ c x hc hx halg
-  have hG : Good G := hGLePow.1
+  intro G G' hGSpec hL E g γ _ c x hc hx halg
+  have hG : Good G := hGSpec.1
   have hint : IsIntegral (gen c) x := halg.isIntegral
   have hn : (minpoly (gen c) x).natDegree ≤ G g := natDegree_le2 hL E g hc hx halg
   have hsum := sum_minpoly_lower_terms_eq_neg_pow hint
   set n := (minpoly (gen c) x).natDegree with hnDef
   have hg1 : g ≤ G g := (hG.lowerTail g).le
   have hg2 : G g ≤ G (G g) := (hG.lowerTail (G g)).le
-  have hBasicLe5 : G g ≤ G' g := hGLePow.le (i := 1) le_rfl (by norm_num)
+  have hBasicLe5 : G g ≤ G' g := hGSpec.le (i := 1) le_rfl (by norm_num)
   refine ⟨hn.trans hBasicLe5, ?_⟩
-  have hPowBound8 : ∀ i ≤ n, AlgOfSize2 (G (G g)) E.y (x ^ i) := by
+  have hPowers : ∀ i ≤ n, AlgOfSize2 (G (G g)) E.y (x ^ i) := by
     intro i hi
     refine (hL.2.1 E (G g) (Fin 1)).1 ![x] (x ^ i) (fun l => ?_) ?_
     · fin_cases l
@@ -94,9 +94,9 @@ theorem minpoly_size_of_box_estimates : MinimalPolynomialSizeReduction := by
     refine (Submodule.mem_span_range_iff_exists_fun _).2 ⟨fun i => -(minpoly (gen c) x).coeff i, ?_⟩
     simp only [neg_smul, Finset.sum_neg_distrib, hsum, neg_neg]
   have hzf : E.StructuralData (G (G g)) (fun i : Fin n => x ^ (i : ℕ)) :=
-    ⟨hc.1.trans (hg1.trans hg2), by simpa using hn.trans hg2, fun l => hPowBound8 l l.2.le⟩
+    ⟨hc.1.trans (hg1.trans hg2), by simpa using hn.trans hg2, fun l => hPowers l l.2.le⟩
   obtain ⟨a, ha, hxa⟩ := hL.2.2.2.2.2.1 E (G (G g)) γ (Fin n) c (fun i : Fin n => x ^ (i : ℕ)) (x ^ n)
-    (gradedFamily_mono2 (hg1.trans hg2) hc) hzf (hPowBound8 n le_rfl) hmem
+    (gradedFamily_mono2 (hg1.trans hg2) hc) hzf (hPowers n le_rfl) hmem
   have hcoeff : ∀ i : Fin n, ((minpoly (gen c) x).coeff i : E.K) = -a i := by
     intro i
     have hb : ∑ j : Fin n, (⟨a j, (ha j).1⟩ : gen c) • x ^ (j : ℕ) = x ^ n := by
@@ -109,7 +109,7 @@ theorem minpoly_size_of_box_estimates : MinimalPolynomialSizeReduction := by
     simp only [IntermediateField.coe_add, IntermediateField.coe_zero] at h1
     exact eq_neg_of_add_eq_zero_left h1
   have hAlgMono : ∀ f : E.K, AlgOfSize2 (G (G (G (G g)))) E.y f → AlgOfSize2 (G' g) E.y f :=
-    fun f hf => algOfSize_mono15 (hGLePow.le (i := 4) le_rfl (by norm_num)) hf
+    fun f hf => algOfSize_mono15 (hGSpec.le (i := 4) le_rfl (by norm_num)) hf
   have hconst : ∀ m : ℤ, m.natAbs ≤ 1 → AlgOfSize2 (G' g) E.y (m : E.K) := fun m hm =>
     algOfSize_mono15 (hBasicLe5)
       ((hL.1 E g x x hx hx).2.2.2.2.2 m (hm.trans Nat.one_le_two_pow))

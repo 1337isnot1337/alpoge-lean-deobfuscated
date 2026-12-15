@@ -133,11 +133,11 @@ theorem eightfold_graph_self_dual (h : G ≤ intLattice n) {m : ℕ} (m0 : m ≠
     have b₂ := four_pairing_integral_dual_left (four_matrix_action_mem A p) q'
     have b₃ := four_pairing_integral_dual_right q (four_matrix_action_mem A p')
     have b₄ := four_pairing_integral_dual_left (fun i => le (q i)) q'
-    have hIntermediateBound : fourPairing (fourMatrixAction A u) (fourMatrixAction A u') = s * fourPairing u u' := by
+    have hPairingScale : fourPairing (fourMatrixAction A u) (fourMatrixAction A u') = s * fourPairing u u' := by
       rw [four_pairing_matrix_transpose, four_matrix_action_comp_scalar a₂, map_zsmul, LinearMap.smul_apply, zsmul_eq_mul]
     have e' : (s : ℚ) + 1 = m * m := by exact_mod_cast e
     convert add_mem (add_mem b₁ b₂) (add_mem b₃ b₄) using 1
-    simp only [map_add, LinearMap.add_apply, map_nsmul, LinearMap.smul_apply, hIntermediateBound]
+    simp only [map_add, LinearMap.add_apply, map_nsmul, LinearMap.smul_apply, hPairingScale]
     simp only [nsmul_eq_mul]
     linear_combination fourPairing u u' * e'
   refine ⟨fun p u' v' => iso u v p.1 p.2 u' v', fun p => ?_⟩
@@ -145,10 +145,10 @@ theorem eightfold_graph_self_dual (h : G ≤ intLattice n) {m : ℕ} (m0 : m ≠
     simpa using p x 0 (fun i => le (q i)) fun i => by
       rw [zero_sub]
       exact neg_mem (four_matrix_action_mem A q i)
-  have curveParamPoint := mem_dual_of_four_pairing_integral (u := v) (G := G) fun x q => by
+  have hGMem := mem_dual_of_four_pairing_integral (u := v) (G := G) fun x q => by
     simpa using p 0 x (fun i => zero_mem _) (by simpa using q)
   refine ⟨pu, fun i => ?_⟩
-  have scale2 : ∀ i, (v - fourMatrixAction A u) i ∈ dualLattice G := fun i => sub_mem (curveParamPoint i) (four_matrix_action_mem A pu i)
+  have hSubMem : ∀ i, (v - fourMatrixAction A u) i ∈ dualLattice G := fun i => sub_mem (hGMem i) (four_matrix_action_mem A pu i)
   have pt := mem_dual_of_four_pairing_integral (u := fourMatrixAction Aᵀ (v - fourMatrixAction A u)) (G := dualLattice G) fun x q => by
     have z : ∀ y : Fin 4 → RatCharSpace n, ∀ i, (fourMatrixAction A y - fourMatrixAction A y) i ∈ G := fun y i => by
       rw [sub_self]
@@ -157,7 +157,7 @@ theorem eightfold_graph_self_dual (h : G ≤ intLattice n) {m : ℕ} (m0 : m ≠
     rwa [add_sub_add_left_eq_sub, ← LinearMap.sub_apply, ← map_sub, four_pairing_matrix_transpose] at this
   have := four_matrix_action_mem A (fun i => mem_of_mem_double_dual h m0 k (pt i)) i
   rw [four_matrix_action_comp_scalar a₁] at this
-  have := sub_mem (k _ (nsmul_dual_mem_lattice k (scale2 i))) this
+  have := sub_mem (k _ (nsmul_dual_mem_lattice k (hSubMem i))) this
   rwa [Pi.smul_apply, ← mul_smul, ← natCast_zsmul, ← sub_smul, Nat.cast_mul, ← e, add_sub_cancel_left,
     one_smul] at this
 

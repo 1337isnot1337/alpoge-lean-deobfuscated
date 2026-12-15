@@ -24,8 +24,7 @@ def HasSimpleRootWeightBound (G c n c' : ℕ) : Prop :=
         WittWeightBound p K n x c (WittVector.teichmuller p u) →
     WittWeightBound p K n x c' θ
 
-theorem simple_root_weight_bound_of_input (hs : weightedSpanLawsStatement) (G c n : ℕ) :
-    HasSimpleRootWeightBound G c n (coefficientBound4 G c n) := by
+theorem simple_root_weight_bound_of_input (hs : weightedSpanLawsStatement) (G c n : ℕ) : HasSimpleRootWeightBound G c n (coefficientBound4 G c n) := by
   intro p _ K _ _ η S _ _ x g θ u hG hg hGCoeff hu hθ hu'
   rcases subsingleton_or_nontrivial S with hS | hS
   · intro j _
@@ -33,7 +32,7 @@ theorem simple_root_weight_bound_of_input (hs : weightedSpanLawsStatement) (G c 
     exact Submodule.zero_mem _
   haveI : CharP S p := charP_of_injective_algebraMap (algebraMap K S).injective p
   obtain ⟨mono, one, hAddMem, -, int, hScalarMem, mulI, -⟩ := hs p K n η S x
-  have hWeightedMono : ∀ {a b : ℕ} {z : WittVector p S}, a ≤ b → WittWeightBound p K n x a z →
+  have hSpanBoundMono : ∀ {a b : ℕ} {z : WittVector p S}, a ≤ b → WittWeightBound p K n x a z →
       WittWeightBound p K n x b z := by
     intro a b z hab h j hj
     exact mono (by gcongr <;> exact_mod_cast hab) (h j hj)
@@ -45,7 +44,7 @@ theorem simple_root_weight_bound_of_input (hs : weightedSpanLawsStatement) (G c 
     induction m with
     | zero => simpa using int 1
     | succ m ih => rw [pow_succ, show (m + 1) * a = m * a + a by ring]; exact mulI _ _ _ _ ih hz
-  have hPowMem2 : ∀ {a : ℝ} {y : S}, y ∈ evalSpace p K n x a → ∀ m : ℕ,
+  have hMemPowBound : ∀ {a : ℝ} {y : S}, y ∈ evalSpace p K n x a → ∀ m : ℕ,
       y ^ m ∈ evalSpace p K n x (m * a) := by
     intro a y hy m
     induction m with
@@ -53,7 +52,7 @@ theorem simple_root_weight_bound_of_input (hs : weightedSpanLawsStatement) (G c 
     | succ m ih =>
       rw [pow_succ, show ((m + 1 : ℕ) : ℝ) * a = m * a + a by push_cast; ring]
       exact hAddMem _ _ _ _ ih hy
-  have hSumSpan : ∀ (C : ℕ) (s : Finset ℕ) (f : ℕ → WittVector p S),
+  have hSumSpanBound : ∀ (C : ℕ) (s : Finset ℕ) (f : ℕ → WittVector p S),
       (∀ k ∈ s, WittWeightBound p K n x C (f k)) →
       WittWeightBound p K n x C (∑ k ∈ s, f k) := fun C s f hf =>
     Finset.sum_induction f (WittWeightBound p K n x C) (fun a b ha hb => (hScalarMem C a b ha hb).1)
@@ -62,7 +61,7 @@ theorem simple_root_weight_bound_of_input (hs : weightedSpanLawsStatement) (G c 
     intro j hj
     have h1 := hu' 0 (by omega)
     rw [WittVector.teichmuller_coeff_zero] at h1
-    have h2 := hPowMem2 h1 (p ^ j)
+    have h2 := hMemPowBound h1 (p ^ j)
     convert h2 using 2
     push_cast; ring
   have main : ∀ j < n, θ.coeff j ∈ evalSpace p K n x
@@ -88,18 +87,18 @@ theorem simple_root_weight_bound_of_input (hs : weightedSpanLawsStatement) (G c 
           exact Submodule.zero_mem _
       have hEvalInitialBound : WittWeightBound p K n x (c + G * coefficientBound4 G c i : ℕ) (g.eval (wittPrefix θ (i + 1))) := by
         rw [eval_eq_sum_range' (Nat.lt_succ_of_le hG)]
-        refine hSumSpan _ _ _ fun k hk => ?_
+        refine hSumSpanBound _ _ _ fun k hk => ?_
         have hk' : k ≤ G := Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
-        exact hWeightedMono (by gcongr) (mulI _ _ _ _ (hg k) (hBoundPow hInitialPartBound k))
+        exact hSpanBoundMono (by gcongr) (mulI _ _ _ _ (hg k) (hBoundPow hInitialPartBound k))
       have hCoeffEq := eval_coeff_eq_prefix_add_derivative2 (j := i + 1) g θ (by omega)
       rw [hGCoeff] at hCoeffEq
       simp only [WittVector.zero_coeff] at hCoeffEq
       have hD : u ^ p ^ (i + 1) * ((derivative g).eval θ).coeff 0 ^ p ^ (i + 1) = 1 := by
         rw [← mul_pow, hu, one_pow]
-      have hThetaCoeff : θ.coeff (i + 1) = -(u ^ p ^ (i + 1) * (g.eval (wittPrefix θ (i + 1))).coeff
+      have hCoeffRecursion : θ.coeff (i + 1) = -(u ^ p ^ (i + 1) * (g.eval (wittPrefix θ (i + 1))).coeff
           (i + 1)) := by
         linear_combination u ^ p ^ (i + 1) * hCoeffEq.symm - θ.coeff (i + 1) * hD
-      rw [hThetaCoeff]
+      rw [hCoeffRecursion]
       refine Submodule.neg_mem _ ?_
       have hm := hAddMem _ _ _ _ (hu0 (i + 1) hj) (hEvalInitialBound (i + 1) hj)
       refine mono ?_ hm

@@ -25,10 +25,10 @@ theorem exists_local_generator_of_prime {R L : Type} [CommRing R] [IsNoetherianR
     rwa [Ideal.map_sup, (Ideal.map_eq_bot_iff_le_ker r).2 hk.ge, sup_bot_eq] at this
   have h0 : q.map r ≠ ⊥ := fun h => hq.elim fun f hf =>
     hf.2 (congrArg Subtype.val ((Ideal.map_eq_bot_iff_le_ker r).1 h hf.1))
-  obtain ⟨s', hs, hSqrtLe4⟩ := Ideal.exists_mem_pow_notMem_pow_succ _ h0 hQ.ne_top 1
+  obtain ⟨s', hs, hsNotMem⟩ := Ideal.exists_mem_pow_notMem_pow_succ _ h0 hQ.ne_top 1
   obtain ⟨s, hsq, rfl⟩ := (Ideal.mem_map_iff_of_surjective r hr).1 (pow_one (q.map r) ▸ hs)
   have he := Ideal.eq_prime_pow_of_succ_lt_of_le h0 (i := 1) (I := Ideal.span {r s} ⊔ q.map r ^ (1 + 1))
-    (lt_of_le_of_ne le_sup_right fun h => hSqrtLe4 (h.ge (Ideal.mem_sup_left (Ideal.mem_span_singleton_self _))))
+    (lt_of_le_of_ne le_sup_right fun h => hsNotMem (h.ge (Ideal.mem_sup_left (Ideal.mem_span_singleton_self _))))
     (sup_le ((Ideal.span_singleton_le_iff_mem _).2 hs) (Ideal.pow_le_pow_right (by omega)))
   have hle : q ≤ Ideal.span {s} ⊔ (q ⊔ Ideal.span {π}) • q := fun f hf => by
     have : r f ∈ (Ideal.span {s} ⊔ q * q).map r := by
@@ -42,7 +42,7 @@ theorem exists_local_generator_of_prime {R L : Type} [CommRing R] [IsNoetherianR
     exact add_mem (SetLike.le_def.1 (sup_le_sup_left (Ideal.mul_mono_left le_sup_left) _) hx)
       (Ideal.mem_sup_right (Ideal.mul_mem_mul (Ideal.mem_sup_right (Ideal.mem_span_singleton_self π)) hbq))
   obtain ⟨u, hu, h⟩ := Submodule.exists_sub_one_mem_and_smul_le_of_fg_of_le_sup (IsNoetherian.noetherian q) le_rfl hle
-  exact ⟨s, hsq, fun h => hSqrtLe4 (by rw [show r s = 0 from Subtype.ext h]; exact zero_mem _), u, hu,
+  exact ⟨s, hsq, fun h => hsNotMem (by rw [show r s = 0 from Subtype.ext h]; exact zero_mem _), u, hu,
     fun f hf => Ideal.mem_span_singleton.1 (h (Submodule.smul_mem_pointwise_smul f u q hf))⟩
 
 end ArithmeticCore.MilnorWood2.Field

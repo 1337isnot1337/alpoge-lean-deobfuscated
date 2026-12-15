@@ -23,7 +23,7 @@ theorem orbit_jacobian_subring_transfer : BlockOperationsPreserveSubring := by
       (∏ i ∈ t, f i, ∏ i ∈ t, f' i) ∈ Γ := fun t f f' h => by
     have := Γ.prod_mem (t := t) fun i _ => h i
     rwa [Prod.ext (Prod.fst_prod (s := t)) (Prod.snd_prod (s := t)) (y := (_, _))] at this
-  have cusp_of_orders_11223 : ∀ (c : Fin 3) i, (coordinateTransform2 c (x i), coordinateTransform2 c (x' i)) ∈ Γ ∧
+  have hCoordMem : ∀ (c : Fin 3) i, (coordinateTransform2 c (x i), coordinateTransform2 c (x' i)) ∈ Γ ∧
       (coordinateDerivative c (x i), coordinateDerivative c (x' i)) ∈ Γ := fun c i => by
     obtain rfl | rfl | rfl : c = 0 ∨ c = 1 ∨ c = 2 := by omega
     · exact ⟨(hx i).1, Γ.one_mem⟩
@@ -33,12 +33,12 @@ theorem orbit_jacobian_subring_transfer : BlockOperationsPreserveSubring := by
       rw [inv_pow, inv_pow] at this
       exact Γ.neg_mem this
   have base : ∀ b : OrbitIndex d, (b.base_proof ζ x, b.base_proof ζ' x') ∈ Γ := fun b => by
-    refine add (sum _ fun j => mul (pow _ hζ) (cusp_of_orders_11223 _ _).1) ?_
+    refine add (sum _ fun j => mul (pow _ hζ) (hCoordMem _ _).1) ?_
     split_ifs
     exacts [Γ.one_mem, Γ.zero_mem]
   have orbitDerivativeRow : ∀ (b : OrbitIndex d) j, (b.orbitDerivativeRow ζ x g j, b.orbitDerivativeRow ζ' x' g' j) ∈ Γ := fun b j => by
     simp only [OrbitIndex.orbitDerivativeRow, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    exact sum _ fun i => mul (mul (pow _ hζ) (cusp_of_orders_11223 _ _).2) ((hx _).2.2 j)
+    exact sum _ fun i => mul (mul (pow _ hζ) (hCoordMem _ _).2) ((hx _).2.2 j)
   refine ⟨fun b => ⟨base b, pow _ (base b), orbitDerivativeRow b⟩, fun H hH => ?_⟩
   simp only [jacobian5, Matrix.det_apply', Matrix.of_apply, Pi.smul_apply, smul_eq_mul, div_eq_mul_inv]
   exact sum _ fun π => mul (intCast_mem Γ _) (prod _ fun i => mul (mul (natCast_mem Γ _) (hH _)) (orbitDerivativeRow _ i))

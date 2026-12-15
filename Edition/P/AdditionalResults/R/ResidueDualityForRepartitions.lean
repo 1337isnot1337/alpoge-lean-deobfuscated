@@ -28,11 +28,11 @@ theorem exists_global_of_residue_pairing_zero {x : F} (hx : IsSeparatingElement 
   by_contra hNonzero
   let α' : adeleSpace k F := ⟨α, hα⟩
   have hα' : α' ∉ boundedAdelesPlusConstants D := fun h => hNonzero (mem_bounded_adeles_plus_constants_iff.1 h)
-  obtain ⟨η, hη, hMapEq12⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hα' inferInstance
-  have hGenMem : η ∈ (boundedAdelesPlusConstants D).dualAnnihilator :=
+  obtain ⟨η, hη, hEtaMapBot⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hα' inferInstance
+  have hEtaAnnih : η ∈ (boundedAdelesPlusConstants D).dualAnnihilator :=
     (Submodule.mem_dualAnnihilator _).2 fun β hβ => by
       have := Submodule.mem_map_of_mem (f := η) hβ
-      rwa [hMapEq12, Submodule.mem_bot] at this
+      rwa [hEtaMapBot, Submodule.mem_bot] at this
   let ω' : Module.Dual k (adeleSpace k F) := ω ∘ₗ (adeleSpace k F).subtype.restrictScalars k
   have m : ∀ E, ω' ∈ (boundedAdelesPlusConstants E).dualAnnihilator ↔ E ≤ W := fun E => mem_adele_annihilator_iff.trans
     ((and_iff_right hω.const).trans
@@ -41,11 +41,11 @@ theorem exists_global_of_residue_pairing_zero {x : F} (hx : IsSeparatingElement 
   have n : ω' ≠ 0 := fun z => by simpa using (m (W + point2 P)).1 (z ▸ zero_mem _) P
   obtain ⟨f, hf⟩ := exists_scalar_of_mem_annihilator ((m (D ⊓ W)).2 inf_le_right)
     (Submodule.dualAnnihilator_anti
-      (Submodule.comap_mono (sup_le_sup_right (bounded_adeles_mono (inf_le_left (a := D))) _)) hGenMem) n
-  have hfAux2 : f ∈ combinedStageValue (W - D) := by
+      (Submodule.comap_mono (sup_le_sup_right (bounded_adeles_mono (inf_le_left (a := D))) _)) hEtaAnnih) n
+  have hfMem : f ∈ combinedStageValue (W - D) := by
     rcases eq_or_ne f 0 with rfl | hfNeZero3
     · exact zero_mem _
-    have := dualScalarMap_mem_annihilator_sub (hf ▸ hGenMem) ((mem_riemann_roch_iff_effective (D := principalDivisorOfFunction k f) (inv_ne_zero hfNeZero3)).2 (by
+    have := dualScalarMap_mem_annihilator_sub (hf ▸ hEtaAnnih) ((mem_riemann_roch_iff_effective (D := principalDivisorOfFunction k f) (inv_ne_zero hfNeZero3)).2 (by
       rw [← principal_divisor_mul (inv_ne_zero hfNeZero3) hfNeZero3, inv_mul_cancel₀ hfNeZero3, principal_divisor_eq_zero_iff.2 ⟨1, map_one _⟩]))
     rw [show dualScalarAction (dualScalarAction ω' f) f⁻¹ = ω' from LinearMap.ext fun β => by simp [dualScalarMap_apply, hfNeZero3], m] at this
     rw [mem_riemann_roch_iff_effective hfNeZero3, ← add_sub_assoc, sub_nonneg, add_comm]
@@ -54,6 +54,6 @@ theorem exists_global_of_residue_pairing_zero {x : F} (hx : IsSeparatingElement 
   rw [← hf, dualScalarMap_apply]
   change ω (f • α) = 0
   rw [hres _ ((adeleSpace k F).smul_mem f hα)]
-  simpa [mul_comm] using h0 f hfAux2
+  simpa [mul_comm] using h0 f hfMem
 
 end FunctionFields

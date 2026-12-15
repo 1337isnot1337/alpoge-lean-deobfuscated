@@ -120,7 +120,7 @@ private lemma finite_mulSupport_of_ne_zero {ι : Type} [Finite ι] {y : ι → K
 
 private lemma mulHeight_le_of_abv_bound {ι κ : Type} [Finite ι] [Fintype κ] (y : ι → K)
     (z : κ → K) {C : ℝ} (hC : 1 ≤ C) (D : ℕ)
-    (hSup4 : ∀ v : AbsoluteValue K ℝ, ∀ j, v (y j) ≤ C * ∏ c, max (v (z c)) 1 ^ D)
+    (hAbsBound13 : ∀ v : AbsoluteValue K ℝ, ∀ j, v (y j) ≤ C * ∏ c, max (v (z c)) 1 ^ D)
     (hnon : ∀ v : AbsoluteValue K ℝ, IsNonarchimedean v → ∀ j,
       v (y j) ≤ ∏ c, max (v (z c)) 1 ^ D) :
     mulHeight y ≤ C ^ totalWeight K * ∏ c, mulHeight₁ (z c) ^ D := by
@@ -150,7 +150,7 @@ private lemma mulHeight_le_of_abv_bound {ι κ : Type} [Finite ι] [Fintype κ] 
         refine mul_le_mul ?_ ?_ ?_ ?_
         · exact Multiset.prod_map_le_prod_map₀ _ _
             (fun v _ => Real.iSup_nonneg_of_nonnegHomClass v _)
-            fun v _ => ciSup_le (hSup4 v)
+            fun v _ => ciSup_le (hAbsBound13 v)
         · exact finprod_le_finprod₀ (finite_mulSupport_of_ne_zero hy)
             (fun v => Real.iSup_nonneg_of_nonnegHomClass v.val _) hProdFiniteSupport
             fun v => ciSup_le (hnon v.val (isNonarchimedean _ v.prop))
@@ -167,7 +167,7 @@ theorem height_aeval_le_of_bounded : BoundedPolynomialEvalHeight := by
   have hMb : ∀ v : AbsoluteValue F ℝ, 1 ≤ ∏ c, max (v (x c)) 1 ^ g :=
     fun v => Finset.one_le_prod₀ fun _ _ => one_le_pow₀ (le_max_right _ _)
   have hC : (1 : ℝ) ≤ 2 ^ g := one_le_pow₀ one_le_two
-  have hSup4 : ∀ v : AbsoluteValue F ℝ, ∀ j,
+  have hAbsBound13 : ∀ v : AbsoluteValue F ℝ, ∀ j,
       v (![y, 1] j) ≤ 2 ^ g * ∏ c, max (v (x c)) 1 ^ g := by
     intro v j
     fin_cases j
@@ -179,13 +179,13 @@ theorem height_aeval_le_of_bounded : BoundedPolynomialEvalHeight := by
     fin_cases j
     · exact abv_aeval_le_of_nonarchimedean2 hWitness ha.1 x
     · simpa using hMb v
-  have hMulHeight := mulHeight_le_of_abv_bound ![y, 1] x hC g hSup4 hnon
-  rw [← mulHeight₁_eq_mulHeight] at hMulHeight
-  have hLogEstimate2 : logHeight₁ y ≤ totalWeight F * (g * log 2) + g * ∑ c, logHeight₁ (x c) := by
+  have hyHeight := mulHeight_le_of_abv_bound ![y, 1] x hC g hAbsBound13 hnon
+  rw [← mulHeight₁_eq_mulHeight] at hyHeight
+  have hyLogHeight : logHeight₁ y ≤ totalWeight F * (g * log 2) + g * ∑ c, logHeight₁ (x c) := by
     rw [logHeight₁_eq_log_mulHeight₁]
     calc log (mulHeight₁ y)
         ≤ log (((2 : ℝ) ^ g) ^ totalWeight F * ∏ c, mulHeight₁ (x c) ^ g) :=
-          log_le_log (mulHeight₁_pos y) hMulHeight
+          log_le_log (mulHeight₁_pos y) hyHeight
       _ = totalWeight F * (g * log 2) + g * ∑ c, logHeight₁ (x c) := by
           rw [log_mul (by positivity) (by positivity), log_pow, log_pow,
             log_prod (fun c _ => by positivity)]
@@ -193,7 +193,7 @@ theorem height_aeval_le_of_bounded : BoundedPolynomialEvalHeight := by
   have hw : (totalWeight F : ℝ) = finrank ℚ F := by
     rw [NumberField.totalWeight_eq_finrank]
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hLogTwo : log 2 ≤ 1 := by
+  have hLogTwoLe : log 2 ≤ 1 := by
     have := Real.log_two_lt_d9
     linarith
   have hS0 : 0 ≤ (∑ c, logHeight₁ (x c)) / finrank ℚ F := by
@@ -204,12 +204,12 @@ theorem height_aeval_le_of_bounded : BoundedPolynomialEvalHeight := by
   rw [← Finset.sum_div]
   calc logHeight₁ y / finrank ℚ F
       ≤ (finrank ℚ F * (g * log 2) + g * ∑ c, logHeight₁ (x c)) / finrank ℚ F := by
-        rw [hw] at hLogEstimate2
-        exact div_le_div_of_nonneg_right hLogEstimate2 hd.le
+        rw [hw] at hyLogHeight
+        exact div_le_div_of_nonneg_right hyLogHeight hd.le
     _ = g * log 2 + g * ((∑ c, logHeight₁ (x c)) / finrank ℚ F) := by
         field_simp
     _ ≤ g * (1 + (∑ c, logHeight₁ (x c)) / finrank ℚ F) := by
         rw [mul_add]
-        nlinarith [mul_le_mul_of_nonneg_left hLogTwo hg]
+        nlinarith [mul_le_mul_of_nonneg_left hLogTwoLe hg]
 
 end ArithmeticResults.Curves2

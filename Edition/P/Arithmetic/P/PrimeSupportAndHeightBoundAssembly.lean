@@ -60,8 +60,7 @@ theorem finite_difference_support (hF : FiniteVanishingOrderSupport) {k : ℕ} (
 
 theorem finite_bad_primes (hF : FiniteVanishingOrderSupport) {k : ℕ} (ρ : Fin (k + 1) → L) (hρ : IsNormalizedRootConfiguration ρ) :
     (badRootPlaces ρ).Finite := by
-  have h : badRootPlaces ρ ⊆ ⋃ a, ⋃ b, {v | a ≠ b ∧ projectiveVanishingOrder v (exists_fourth_root_of_vanishing ρ a -
-      exists_fourth_root_of_vanishing ρ b) ≠ 0} := by
+  have h : badRootPlaces ρ ⊆ ⋃ a, ⋃ b, {v | a ≠ b ∧ projectiveVanishingOrder v (exists_fourth_root_of_vanishing ρ a - exists_fourth_root_of_vanishing ρ b) ≠ 0} := by
     rintro v ⟨a, b, hab, hWitness⟩
     exact Set.mem_iUnion₂.mpr ⟨a, b, hab, hWitness⟩
   refine Set.Finite.subset (Set.finite_iUnion fun a => Set.finite_iUnion fun b => ?_) h
@@ -69,11 +68,9 @@ theorem finite_bad_primes (hF : FiniteVanishingOrderSupport) {k : ℕ} (ρ : Fin
   · simp [hab]
   · exact (hF L _ (sub_ne_zero.mpr (hρ.2.ne hab))).subset fun v hWitness => hWitness.2
 
-theorem prime_log_sum_le_base_add_new (hF : FiniteVanishingOrderSupport) {k n : ℕ} (ρ : Fin (k + 1) →
-    L) (hρ : IsNormalizedRootConfiguration ρ)
+theorem prime_log_sum_le_base_add_new (hF : FiniteVanishingOrderSupport) {k n : ℕ} (ρ : Fin (k + 1) → L) (hρ : IsNormalizedRootConfiguration ρ)
     {x₀ : L} (hx₀ : rootDifferenceProduct4 ρ x₀ ≠ 0) (x : Fin n → L) (hx : ∀ i, rootDifferenceProduct4 ρ (x i) ≠ 0) :
-    placeLogNormSum (badRootPlaces ρ ∪ ⋃ i, pointDifferencePlaces ρ (x i)) ≤ placeLogNormSum (badRootPlaces ρ ∪
-        pointDifferencePlaces ρ x₀) +
+    placeLogNormSum (badRootPlaces ρ ∪ ⋃ i, pointDifferencePlaces ρ (x i)) ≤ placeLogNormSum (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀) +
       ∑ i, placeLogNormSum (pointDifferencePlaces ρ (x i) \ (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀)) := by
   set S := badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀
   have hS : S.Finite := (finite_bad_primes hF ρ hρ).union (finite_difference_support hF ρ hx₀)
@@ -151,20 +148,20 @@ theorem normalize_height_inequality {A E B m H l δ : ℝ} (hA : 0 < A) (hBA : B
     rw [hδ]
     field_simp
     ring
-  have hAbsLogLe := mul_le_mul_of_nonneg_right hBA hl
+  have hMulLe := mul_le_mul_of_nonneg_right hBA hl
   exact le_of_mul_le_mul_left (by linarith) hA
 
-theorem absorb_height_error_terms {T U s Condition J M TaggedSlotIndex D l e C c κ δ n₁ : ℝ} {k : ℕ} (hδ : 0 < δ)
+theorem absorb_height_error_terms {T U s uErr J M jErr D l e C c κ δ n₁ : ℝ} {k : ℕ} (hδ : 0 < δ)
     (hn : 3 * (|c| + |κ| * (3 * k + 4)) ≤ n₁ * δ) (hn₁ : 1 ≤ n₁) (hT : 0 ≤ T) (hl : 0 ≤ l)
-    (h₁ : T ≤ U + δ / (3 * (3 * k + 4)) * J + D + e * C) (h₂ : U ≤ s + Condition)
-    (h₃ : Condition ≤ (1 - δ) * T + n₁ * l) (h₄ : s ≤ |c| * (T / n₁) + |c| * e) (h₅ : J ≤ M + TaggedSlotIndex)
-    (h₆ : M ≤ 3 * (k + 1) * (T / n₁) + 3 * (k + 1) * l) (h₇ : TaggedSlotIndex ≤ T + n₁ * l)
+    (h₁ : T ≤ U + δ / (3 * (3 * k + 4)) * J + D + e * C) (h₂ : U ≤ s + uErr)
+    (h₃ : uErr ≤ (1 - δ) * T + n₁ * l) (h₄ : s ≤ |c| * (T / n₁) + |c| * e) (h₅ : J ≤ M + jErr)
+    (h₆ : M ≤ 3 * (k + 1) * (T / n₁) + 3 * (k + 1) * l) (h₇ : jErr ≤ T + n₁ * l)
     (h₈ : D ≤ |κ| * (3 * k + 4) * (T / n₁) + |κ| * ((3 * k + 4) * l + e)) :
     T ≤ 3 / δ * (|c| * e + n₁ * l + δ / 3 * (n₁ * l) + |κ| * ((3 * k + 4) * l + e) + e * C) := by
   have hn₀ : (0 : ℝ) < n₁ := by linarith
   have ha : n₁ * (T / n₁) = T := by field_simp
   have ha0 : 0 ≤ T / n₁ := div_nonneg hT hn₀.le
-  have haSpec : T / n₁ ≤ T := div_le_self hT hn₁
+  have hDivLeT : T / n₁ ≤ T := div_le_self hT hn₁
   set a := T / n₁
   have hk : (0 : ℝ) < 3 * k + 4 := by positivity
   set ε := δ / (3 * (3 * k + 4)) with hEpsDef
@@ -172,14 +169,14 @@ theorem absorb_height_error_terms {T U s Condition J M TaggedSlotIndex D l e C c
     rw [hEpsDef]
     field_simp
   have hε0 : 0 ≤ ε := by positivity
-  have hkBound5 : (0 : ℝ) ≤ 3 * (k + 1) := by positivity
-  have hIndexJ : J ≤ (3 * k + 4) * (T + n₁ * l) := by
+  have hTripleSuccNonneg : (0 : ℝ) ≤ 3 * (k + 1) := by positivity
+  have hJBound : J ≤ (3 * k + 4) * (T + n₁ * l) := by
     have h1 : (3 * (k + 1) : ℝ) * l ≤ 3 * (k + 1) * (n₁ * l) :=
-      mul_le_mul_of_nonneg_left (by nlinarith) hkBound5
-    have h2 : (3 * (k + 1) : ℝ) * a ≤ 3 * (k + 1) * T := mul_le_mul_of_nonneg_left haSpec hkBound5
+      mul_le_mul_of_nonneg_left (by nlinarith) hTripleSuccNonneg
+    have h2 : (3 * (k + 1) : ℝ) * a ≤ 3 * (k + 1) * T := mul_le_mul_of_nonneg_left hDivLeT hTripleSuccNonneg
     linarith
-  have hEpsJBound : ε * J ≤ δ / 3 * (T + n₁ * l) := by
-    calc ε * J ≤ ε * ((3 * k + 4) * (T + n₁ * l)) := mul_le_mul_of_nonneg_left hIndexJ hε0
+  have hEpsilonJBound : ε * J ≤ δ / 3 * (T + n₁ * l) := by
+    calc ε * J ≤ ε * ((3 * k + 4) * (T + n₁ * l)) := mul_le_mul_of_nonneg_left hJBound hε0
       _ = ε * (3 * k + 4) * (T + n₁ * l) := by ring
       _ = δ / 3 * (T + n₁ * l) := by rw [hε]
   have hca : (|c| + |κ| * (3 * k + 4)) * a ≤ δ / 3 * T := by
@@ -197,14 +194,14 @@ end HeightBoundFromPrimeEstimates
 
 open HeightBoundFromPrimeEstimates in
 theorem height_bound_from_prime_estimates : HeightBoundFromPrimeEstimates := by
-  intro hHC hMainBound2 hChartInv hLogLeS hF N k e κ hN
+  intro hHC hMainBound3 hChartInv hLogLeS hF N k e κ hN
   obtain ⟨c, hc⟩ := hChartInv k
-  obtain ⟨hEA, hBA, hB0⟩ := hyperbolic_choose_bounds hN
+  obtain ⟨boundConst, hBA, hB0⟩ := hyperbolic_choose_bounds hN
   set A : ℝ := ((N / Nat.gcd N (k + 2) * (k + 2).choose 2 : ℕ) : ℝ)
   have hA : 0 < A := hB0.trans_le hBA
-  obtain ⟨δ, hDeltaDef⟩ : ∃ δ : ℝ, δ = (A - ((k + 3).choose 2 : ℝ)) / A := ⟨_, rfl⟩
+  obtain ⟨δ, hDeltaEq⟩ : ∃ δ : ℝ, δ = (A - ((k + 3).choose 2 : ℝ)) / A := ⟨_, rfl⟩
   have hδ : 0 < δ := by
-    rw [hDeltaDef]
+    rw [hDeltaEq]
     exact div_pos (by linarith) hA
   set n : ℕ := ⌈3 * (|c| + |κ| * (3 * k + 4)) / δ⌉₊ with hnEq2
   have hn : 3 * (|c| + |κ| * (3 * k + 4)) ≤ ((n : ℝ) + 1) * δ := by
@@ -213,30 +210,29 @@ theorem height_bound_from_prime_estimates : HeightBoundFromPrimeEstimates := by
     nlinarith
   refine ⟨n, δ / (3 * (3 * k + 4)), by positivity, fun C => ⟨3 / δ * (|c| * e + ((n : ℝ) + 1) * (e * log 2) +
     δ / 3 * (((n : ℝ) + 1) * (e * log 2)) + |κ| * ((3 * k + 4) * (e * log 2) + e) + e * C) + e * log 2, ?_⟩⟩
-  intro L _ _ hL ρ hρ x₀ x hx₀ hx hMainBound
+  intro L _ _ hL ρ hρ x₀ x hx₀ hx hXExtra
   have hfin : (finrank ℚ L : ℝ) = e := by rw [hL]
   have hl : (0 : ℝ) ≤ e * log 2 := by positivity
   set l : ℝ := e * log 2
   set T : ℝ := ∑ i, reciprocalDifferenceHeight ρ (x i) with hTDef
-  have hHNonneg : ∀ i, 0 ≤ reciprocalDifferenceHeight ρ (x i) := fun i => logHeight_nonneg _
-  have hT : 0 ≤ T := Finset.sum_nonneg fun i _ => hHNonneg i
-  have hMBound : 0 ≤ rootHeightSum2 ρ := Finset.sum_nonneg fun j _ => zero_le_logHeight₁ (ρ j)
-  have hHx : ∀ i, logHeight₁ (x i) ≤ reciprocalDifferenceHeight ρ (x i) + l ∧
+  have hRecipHeightNonneg : ∀ i, 0 ≤ reciprocalDifferenceHeight ρ (x i) := fun i => logHeight_nonneg _
+  have hT : 0 ≤ T := Finset.sum_nonneg fun i _ => hRecipHeightNonneg i
+  have hHeightSumNonneg : 0 ≤ rootHeightSum2 ρ := Finset.sum_nonneg fun j _ => zero_le_logHeight₁ (ρ j)
+  have hHeightComparisons : ∀ i, logHeight₁ (x i) ≤ reciprocalDifferenceHeight ρ (x i) + l ∧
       rootHeightSum2 ρ ≤ 3 * (k + 1) * (reciprocalDifferenceHeight ρ (x i) + l) := by
     intro i
     have h := hHC L k ρ (x i) hρ (hx i).1
     rw [hfin] at h
     exact h
-  have hInf : ∀ i, placeLogNormSum (pointDifferencePlaces ρ (x i) \ (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀)) ≤
+  have hOutsidePlacesBound : ∀ i, placeLogNormSum (pointDifferencePlaces ρ (x i) \ (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀)) ≤
       (1 - δ) * reciprocalDifferenceHeight ρ (x i) + l := by
     intro i
     obtain ⟨z, hz⟩ := (hx i).2.1
-    have h := hMainBound2 L N k ρ (x i) x₀ z hρ (hx i).1 hx₀ hz
+    have h := hMainBound3 L N k ρ (x i) x₀ z hρ (hx i).1 hx₀ hz
     rw [hfin] at h
-    exact normalize_height_inequality hA hBA hl hDeltaDef h
-  have h₃ : ∑ i, placeLogNormSum (pointDifferencePlaces ρ (x i) \ (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀)) ≤
-      (1 - δ) * T + ((n : ℝ) + 1) * l := by
-    calc _ ≤ ∑ i, ((1 - δ) * reciprocalDifferenceHeight ρ (x i) + l) := Finset.sum_le_sum fun i _ => hInf i
+    exact normalize_height_inequality hA hBA hl hDeltaEq h
+  have h₃ : ∑ i, placeLogNormSum (pointDifferencePlaces ρ (x i) \ (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀)) ≤ (1 - δ) * T + ((n : ℝ) + 1) * l := by
+    calc _ ≤ ∑ i, ((1 - δ) * reciprocalDifferenceHeight ρ (x i) + l) := Finset.sum_le_sum fun i _ => hOutsidePlacesBound i
       _ = _ := by
         rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← hTDef]
         simp
@@ -244,13 +240,13 @@ theorem height_bound_from_prime_estimates : HeightBoundFromPrimeEstimates := by
     refine le_affine_average (fun i => reciprocalDifferenceHeight ρ (x i)) fun i => ?_
     have h := hc L ρ (x i) x₀ hρ (hx i).1 hx₀ (hx i).2.2.1
     rw [hfin] at h
-    have hNonzero : 0 ≤ reciprocalDifferenceHeight ρ (x i) + e := add_nonneg (hHNonneg i) (Nat.cast_nonneg e)
+    have hNonzero : 0 ≤ reciprocalDifferenceHeight ρ (x i) + e := add_nonneg (hRecipHeightNonneg i) (Nat.cast_nonneg e)
     have := mul_le_mul_of_nonneg_right (le_abs_self c) hNonzero
     linarith
   have h₈ : log |(discr L : ℝ)| ≤ |κ| * (3 * k + 4) * (T / ((n : ℝ) + 1)) + |κ| * ((3 * k + 4) * l + e) := by
     refine le_affine_average (fun i => reciprocalDifferenceHeight ρ (x i)) fun i => ?_
     have h := (hx i).2.2.2
-    obtain ⟨h1, h2⟩ := hHx i
+    obtain ⟨h1, h2⟩ := hHeightComparisons i
     have hNonzero : 0 ≤ logHeight₁ (x i) + rootHeightSum2 ρ + e := by positivity
     have h3 := mul_le_mul_of_nonneg_right (le_abs_self κ) hNonzero
     have h4 : logHeight₁ (x i) + rootHeightSum2 ρ + e ≤ (3 * k + 4) * reciprocalDifferenceHeight ρ (x i) + ((3 * k + 4) * l + e) := by
@@ -259,9 +255,9 @@ theorem height_bound_from_prime_estimates : HeightBoundFromPrimeEstimates := by
     linarith
   have h₆ : rootHeightSum2 ρ ≤ 3 * (k + 1) * (T / ((n : ℝ) + 1)) + 3 * (k + 1) * l := by
     refine le_affine_average (fun i => reciprocalDifferenceHeight ρ (x i)) fun i => ?_
-    linarith [(hHx i).2]
+    linarith [(hHeightComparisons i).2]
   have h₇ : ∑ i, logHeight₁ (x i) ≤ T + ((n : ℝ) + 1) * l := by
-    calc _ ≤ ∑ i, (reciprocalDifferenceHeight ρ (x i) + l) := Finset.sum_le_sum fun i _ => (hHx i).1
+    calc _ ≤ ∑ i, (reciprocalDifferenceHeight ρ (x i) + l) := Finset.sum_le_sum fun i _ => (hHeightComparisons i).1
       _ = _ := by
         rw [Finset.sum_add_distrib, ← hTDef]
         simp
@@ -271,9 +267,9 @@ theorem height_bound_from_prime_estimates : HeightBoundFromPrimeEstimates := by
     rw [sum_height_combined_coordinates] at h
     exact h
   have h₂ := prime_log_sum_le_base_add_new hF ρ hρ hx₀ x fun i => (hx i).1
-  have hbound := absorb_height_error_terms hδ hn (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]) hT hl hMainBound h₂ h₃ h₄ h₅ h₆
+  have hbound := absorb_height_error_terms hδ hn (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]) hT hl hXExtra h₂ h₃ h₄ h₅ h₆
     h₇ h₈
-  have hx0 : reciprocalDifferenceHeight ρ (x 0) ≤ T := Finset.single_le_sum (fun i _ => hHNonneg i) (Finset.mem_univ 0)
-  linarith [(hHx 0).1]
+  have hx0 : reciprocalDifferenceHeight ρ (x 0) ≤ T := Finset.single_le_sum (fun i _ => hRecipHeightNonneg i) (Finset.mem_univ 0)
+  linarith [(hHeightComparisons 0).1]
 
 end ArithmeticCore.ReciprocalDifferenceHeights

@@ -36,23 +36,23 @@ private theorem card_support_le_pow_of_card_total_degree_le {E n : Type} [CommSe
 theorem alg_of_size_aeval_five_iterates {G : ℕ → ℕ} (hG : Good G) (hR : Size2.QuotientClosure G) {E K τ : Type} [Field E] [Field K]
     [CharZero K] [Algebra E K] [Fintype τ] {y : τ → K} (hy : AlgebraicIndependent ℚ y) {d m : ℕ} (hm : m ≤ d)
     {V : Finset E} (hV : BoundedExceptionalSet d V) (c : MvPolynomial (Fin m) E) (hc : c.totalDegree ≤ d)
-    (hVAux4 : ∀ α, c.coeff α ∈ V) (x : Fin m → K) (hx : ∀ l, AlgOfSize2 d y (x l)) :
+    (hCoeffMem61 : ∀ α, c.coeff α ∈ V) (x : Fin m → K) (hx : ∀ l, AlgOfSize2 d y (x l)) :
     AlgOfSize2 (G^[5] d) y (aeval x c) := by
   classical
   let u : Fin m ⊕ V → K := Sum.elim x fun t => algebraMap E K t
   let A₀ : MvPolynomial (Fin m ⊕ V) ℤ :=
-    ∑ α ∈ c.support, X (Sum.inr ⟨c.coeff α, hVAux4 α⟩) * ∏ l, X (Sum.inl l) ^ α l
-  have hVal2 : aeval u A₀ = aeval x c := by
+    ∑ α ∈ c.support, X (Sum.inr ⟨c.coeff α, hCoeffMem61 α⟩) * ∏ l, X (Sum.inl l) ^ α l
+  have hAevalEq : aeval u A₀ = aeval x c := by
     simp only [A₀, u, map_sum, map_mul, map_prod, map_pow, aeval_X, Sum.elim_inr, Sum.elim_inl]
     rw [aeval_def, eval₂_eq']
-  have hPointwise : ∀ α ∈ c.support,
-      Bounded2 (1 + m * d) (X (Sum.inr ⟨c.coeff α, hVAux4 α⟩) * ∏ l, X (Sum.inl l) ^ α l : MvPolynomial (Fin m ⊕ V) ℤ) := by
+  have hTermBounded : ∀ α ∈ c.support,
+      Bounded2 (1 + m * d) (X (Sum.inr ⟨c.coeff α, hCoeffMem61 α⟩) * ∏ l, X (Sum.inl l) ^ α l : MvPolynomial (Fin m ⊕ V) ℤ) := by
     intro α hα
-    have h := (bounded_X (σ := Fin m ⊕ V) (Sum.inr ⟨c.coeff α, hVAux4 α⟩)).mul
+    have h := (bounded_X (σ := Fin m ⊕ V) (Sum.inr ⟨c.coeff α, hCoeffMem61 α⟩)).mul
       (Bounded2.abelianProd (g := d) Finset.univ (fun l => (X (Sum.inl l) : MvPolynomial (Fin m ⊕ V) ℤ) ^ α l)
         fun l _ => (bounded_X_pow _ _).mono (((exponent_le_sum_exponents _ l).trans (le_totalDegree hα)).trans hc))
     simpa using h
-  have hA₀ : Bounded2 (1 + m * d + c.support.card) A₀ := Bounded2.sum2 _ _ hPointwise
+  have hA₀ : Bounded2 (1 + m * d + c.support.card) A₀ := Bounded2.sum2 _ _ hTermBounded
   have hsupp : c.support.card ≤ (d + 1) ^ m := by
     have := card_support_le_pow_of_card_total_degree_le c (g := m) (by simp) hc
     rwa [Fintype.card_coe] at this
@@ -61,8 +61,8 @@ theorem alg_of_size_aeval_five_iterates {G : ℕ → ℕ} (hG : Good G) (hR : Si
   have h3 : (d + 1) ^ m ≤ G^[2] d := hG.twice_pow_le h1 h2
   have h4 : m * d ≤ G^[2] d := hG.val_prod_le_add h2 (hG.le_growth_iterate 1 d)
   have h5 : (d + 1) ^ m + m * d ≤ G^[3] d := hG.val_add_le h3 h4
-  have h6 : 1 ≤ G^[3] d := by have := hG.add_le_iterate 3 d; omega
-  have hAuxBound : (d + 1) ^ m + m * d + 1 ≤ G^[4] d := hG.val_add_le h5 h6
+  have hIterPos : 1 ≤ G^[3] d := by have := hG.add_le_iterate 3 d; omega
+  have hIterBound : (d + 1) ^ m + m * d + 1 ≤ G^[4] d := hG.val_add_le h5 hIterPos
   have h7 : 1 + m * d + c.support.card ≤ G^[4] d := by omega
   have hu : ∀ i, AlgOfSize2 (G^[4] d) y (u i) := by
     rintro (l | ⟨t, ht⟩)
@@ -76,7 +76,7 @@ theorem alg_of_size_aeval_five_iterates {G : ℕ → ℕ} (hG : Good G) (hR : Si
             algebraMap E K ∘ fun _ => t := rfl
         rw [this, aeval_algebraMap_apply, hz, map_zero]
   have hq : QuotOfSize2 (G^[4] d) u (aeval x c) :=
-    ⟨A₀, 1, hA₀.mono h7, bounded_one _, by simp, by rw [map_one, one_mul, hVal2]⟩
+    ⟨A₀, 1, hA₀.mono h7, bounded_one _, by simp, by rw [map_one, one_mul, hAevalEq]⟩
   rw [Function.iterate_succ_apply']
   exact (hR { K := K, τ := τ, y := y, indep := hy } (G^[4] d) (Fin m ⊕ V)).1 u _ hu hq
 
@@ -84,10 +84,9 @@ end SpecialisationSizeBound
 
 open SpecialisationSizeBound in
 theorem derive_specialisation_size_bound : SpecializationTransferFromEquations := by
-  intro G G' hIndexJ hT hC S g K _ _ _ _ Ω _ _ _ _ P o ξ T hr hP ι _ W T' w hι hind hgen η y q b hEtaMulLower2
-      hBnd hCoeffEq32 hbs hyMemDiff
+  intro G G' hTorusMul hT hC S g K _ _ _ _ Ω _ _ _ _ P o ξ T hr hP ι _ W T' w hι hind hgen η y q b hEtaMulLower hGenericSection hCoeffEq hbs hyMemDiff
   classical
-  have hG : Good G := hIndexJ.1
+  have hG : Good G := hTorusMul.1
   have hR : Size2.QuotientClosure G := hT.1.2.1
   haveI : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
   haveI : CharZero K := charZero_of_injective_algebraMap (algebraMap S.E K).injective
@@ -95,65 +94,62 @@ theorem derive_specialisation_size_bound : SpecializationTransferFromEquations :
   haveI : Algebra.IsAlgebraic ℚ S.E := Algebra.IsAlgebraic.trans ℚ S.k S.E
   haveI : IsAlgClosed S.E := IsAlgClosure.isAlgClosed S.k
   have hg1 : 1 ≤ g := by omega
-  obtain ⟨prodB, hNonneg6⟩ : ∃ prodB, aeval w (q prodB) ≠ 0 := by
+  obtain ⟨baseIndex, hBaseCoordNeZero⟩ : ∃ baseIndex, aeval w (q baseIndex) ≠ 0 := by
     by_contra h
     push_neg at h
-    exact hBnd.ne_zero_of_ne_zero (by ext l; simpa using h l)
-  have hqW : aeval W (q prodB) ≠ 0 := fun h => hNonneg6 (hgen.1 _ h)
-  have hXiNeZero : ξ prodB ≠ 0 := importedLogForms.RationalPoint2.Specialises2.ne_zero_of_ne_zero (E :=
-      S.E) hyMemDiff hP.2.1 hBnd hNonneg6
-  obtain ⟨combined, hXi⟩ : ∃ combined : Fin (S.r + 1) → K, combined = (ξ prodB)⁻¹ • ξ := ⟨_, rfl⟩
-  obtain ⟨η', hHalf⟩ : ∃ η' : Fin (S.r + 1) → Ω, η' = fun l => (aeval W (q prodB))⁻¹ * aeval W (q l) := ⟨_, rfl⟩
-  obtain ⟨y', hy'⟩ : ∃ y' : Fin (S.r + 1) → S.E, y' = fun l => (aeval w (q prodB))⁻¹ * aeval w (q l) := ⟨_, rfl⟩
-  have hCombined11 : P.Has2 combined := hXi ▸ hP.2.1.smul (inv_ne_zero hXiNeZero)
+    exact hGenericSection.ne_zero_of_ne_zero (by ext l; simpa using h l)
+  have hqW : aeval W (q baseIndex) ≠ 0 := fun h => hBaseCoordNeZero (hgen.1 _ h)
+  have hXiNeZero : ξ baseIndex ≠ 0 := importedLogForms.RationalPoint2.Specialises2.ne_zero_of_ne_zero (E := S.E) hyMemDiff hP.2.1 hGenericSection hBaseCoordNeZero
+  obtain ⟨normXi, hXi⟩ : ∃ normXi : Fin (S.r + 1) → K, normXi = (ξ baseIndex)⁻¹ • ξ := ⟨_, rfl⟩
+  obtain ⟨η', hEtaDef⟩ : ∃ η' : Fin (S.r + 1) → Ω, η' = fun l => (aeval W (q baseIndex))⁻¹ * aeval W (q l) := ⟨_, rfl⟩
+  obtain ⟨y', hy'⟩ : ∃ y' : Fin (S.r + 1) → S.E, y' = fun l => (aeval w (q baseIndex))⁻¹ * aeval w (q l) := ⟨_, rfl⟩
+  have hPCombined : P.Has2 normXi := hXi ▸ hP.2.1.smul (inv_ne_zero hXiNeZero)
   have hEtaHas : η.Has2 η' := by
-    rw [hHalf]
-    exact hEtaMulLower2.smul (inv_ne_zero hqW)
+    rw [hEtaDef]
+    exact hEtaMulLower.smul (inv_ne_zero hqW)
   have hyy' : y.Has2 y' := by
     rw [hy']
-    exact hBnd.smul (inv_ne_zero hNonneg6)
-  have hNormalized3 : combined prodB = 1 := by rw [hXi, Pi.smul_apply, smul_eq_mul, inv_mul_cancel₀ hXiNeZero]
-  have hEtaHalf : η' prodB = 1 := by rw [hHalf]; exact inv_mul_cancel₀ hqW
-  have hyPrimeSpec3 : y' prodB = 1 := by rw [hy']; exact inv_mul_cancel₀ hNonneg6
+    exact hGenericSection.smul (inv_ne_zero hBaseCoordNeZero)
+  have hCombinedOne : normXi baseIndex = 1 := by rw [hXi, Pi.smul_apply, smul_eq_mul, inv_mul_cancel₀ hXiNeZero]
+  have hEtaOne : η' baseIndex = 1 := by rw [hEtaDef]; exact inv_mul_cancel₀ hqW
+  have hyOne : y' baseIndex = 1 := by rw [hy']; exact inv_mul_cancel₀ hBaseCoordNeZero
   have hyT : AlgebraicIndependent ℚ fun t : T => ξ t := (S.algebraic_independent_iff_rat _).1 hP.2.2.1
-  have hCombinedSize : ∀ l, AlgOfSize2 (G g) (fun t : T => ξ t) (combined l) := by
+  have hCombinedSize : ∀ l, AlgOfSize2 (G g) (fun t : T => ξ t) (normXi l) := by
     intro l
-    have := ProductCompatibility.alg_of_size_aeval_div_aeval hR hyT ξ hP.2.2.2 (a := X l) (b := X prodB) ((bounded_X l).mono hg1)
-      ((bounded_X prodB).mono hg1) (by simpa using hXiNeZero)
+    have := ProductCompatibility.alg_of_size_aeval_div_aeval hR hyT ξ hP.2.2.2 (a := X l) (b := X baseIndex) ((bounded_X l).mono hg1)
+      ((bounded_X baseIndex).mono hg1) (by simpa using hXiNeZero)
     simpa [hXi, div_eq_inv_mul] using this
-  have hCountBound : Fintype.card T ≤ g := by
+  have hCardT : Fintype.card T ≤ g := by
     rw [Fintype.card_coe]
     exact (Finset.card_le_univ T).trans (by simpa using hr)
   have hcard : Fintype.card (Fin (S.r + 1)) + Fintype.card T ≤ G g := by
     have := hG.val_add_le (i := 0) (b := g) (x := Fintype.card (Fin (S.r + 1))) (y := Fintype.card T)
-      (by simpa using hr) (by simpa using hCountBound)
+      (by simpa using hr) (by simpa using hCardT)
     simpa using this
-  obtain ⟨V, s, hV, -, hDegreeEq8, hEstimate⟩ :=
-    hC (G g) (Fin (S.r + 1)) T S.E K (fun t : T => ξ t) combined hcard hP.2.2.1 hCombinedSize
-  have hBoundE2 : ∀ c ∈ s, aeval y' c = 0 :=
-    (hEstimate S.E y').2 ((importedLogForms.RationalPoint2.specialises_iff_normalized_aeval (E :=
-        S.E) hCombined11 hyy' hNormalized3 hyPrimeSpec3).1 hyMemDiff)
-  refine (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval (E :=
-      S.E) hCombined11 hEtaHas hNormalized3 hEtaHalf).2 ((hEstimate Ω η').1 fun c hc => ?_)
-  have hWSpec : AlgebraicIndependent ℚ fun t : T' => W t := (S.algebraic_independent_iff_rat _).1 hind
-  obtain ⟨u, -, hUpperBound7⟩ := hCoeffEq32.exists_finite_approx_smul hEtaHas
-  have hMulCoordOne : u * b prodB = 1 := by
-    have := congrFun hUpperBound7 prodB
-    rw [hEtaHalf, Pi.smul_apply, smul_eq_mul] at this
+  obtain ⟨V, s, hV, -, hsBound, hEstimate⟩ :=
+    hC (G g) (Fin (S.r + 1)) T S.E K (fun t : T => ξ t) normXi hcard hP.2.2.1 hCombinedSize
+  have hsVanish : ∀ c ∈ s, aeval y' c = 0 :=
+    (hEstimate S.E y').2 ((importedLogForms.RationalPoint2.specialises_iff_normalized_aeval (E := S.E) hPCombined hyy' hCombinedOne hyOne).1 hyMemDiff)
+  refine (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval (E := S.E) hPCombined hEtaHas hCombinedOne hEtaOne).2 ((hEstimate Ω η').1 fun c hc => ?_)
+  have hIndepTPrime : AlgebraicIndependent ℚ fun t : T' => W t := (S.algebraic_independent_iff_rat _).1 hind
+  obtain ⟨u, -, huSpec⟩ := hCoeffEq.exists_finite_approx_smul hEtaHas
+  have hMulCoordOne : u * b baseIndex = 1 := by
+    have := congrFun huSpec baseIndex
+    rw [hEtaOne, Pi.smul_apply, smul_eq_mul] at this
     exact this.symm
-  have hQuotNe2 : b prodB ≠ 0 := right_ne_zero_of_mul_eq_one hMulCoordOne
+  have hbNeZero : b baseIndex ≠ 0 := right_ne_zero_of_mul_eq_one hMulCoordOne
   have hEtaSize : ∀ l, AlgOfSize2 (G^[2] g) (fun t : T' => W t) (η' l) := by
     intro l
-    have := ProductCompatibility.alg_of_size_aeval_div_aeval hR hWSpec b hbs (a := X l) (b := X prodB) ((bounded_X l).mono hg1)
-      ((bounded_X prodB).mono hg1) (by simpa using hQuotNe2)
-    rw [congrFun hUpperBound7 l, Pi.smul_apply, smul_eq_mul, eq_inv_of_mul_eq_one_left hMulCoordOne, ← div_eq_inv_mul]
+    have := ProductCompatibility.alg_of_size_aeval_div_aeval hR hIndepTPrime b hbs (a := X l) (b := X baseIndex) ((bounded_X l).mono hg1)
+      ((bounded_X baseIndex).mono hg1) (by simpa using hbNeZero)
+    rw [congrFun huSpec l, Pi.smul_apply, smul_eq_mul, eq_inv_of_mul_eq_one_left hMulCoordOne, ← div_eq_inv_mul]
     simpa using this.mono (hG.le_growth_iterate 1 (G g))
-  have hsize := alg_of_size_aeval_five_iterates hG hR hWSpec (d := G^[2] g) (hr.trans (hG.le_growth_iterate 2 g))
-    (V := V) hV c (hDegreeEq8 c hc).1 (hDegreeEq8 c hc).2 η' hEtaSize
+  have hsize := alg_of_size_aeval_five_iterates hG hR hIndepTPrime (d := G^[2] g) (hr.trans (hG.le_growth_iterate 2 g))
+    (V := V) hV c (hsBound c hc).1 (hsBound c hc).2 η' hEtaSize
   have hle : G^[5] (G^[2] g) ≤ G' g := by
     rw [← Function.iterate_add_apply]
-    exact (hG.iterate_le_jump (by have := hG.add_le_iterate 99 g; omega)).trans (by simpa using hIndexJ.2 g)
-  have hRealization : ∀ {F : Type} [Field F] [Algebra S.E F] (v : ι → F) (u : F),
+    exact (hG.iterate_le_jump (by have := hG.add_le_iterate 99 g; omega)).trans (by simpa using hTorusMul.2 g)
+  have hFieldAux : ∀ {F : Type} [Field F] [Algebra S.E F] (v : ι → F) (u : F),
       aeval (fun o : Option ι => o.elim u v) (bind₁ (fun l => X none * rename some (q l)) c) =
         aeval (fun l => u * aeval v (q l)) c := by
     intro F _ _ v u
@@ -164,9 +160,9 @@ theorem derive_specialisation_size_bound : SpecializationTransferFromEquations :
       rfl
     rw [aeval_bind₁, hf]
   by_contra h0
-  have key := aeval_ne_zero_of_bounded_algebraicity (E := S.E) (hgen.1.adjoin_inverse (q prodB) hNonneg6)
+  have key := aeval_ne_zero_of_bounded_algebraicity (E := S.E) (hgen.1.adjoin_inverse (q baseIndex) hBaseCoordNeZero)
     (fun t : T' => some (t : ι)) hind (hgen.mono hle).2 (bind₁ (fun l => X none * rename some (q l)) c)
-    (by rw [hRealization, ← hHalf]; exact hsize) (by rw [hRealization, ← hHalf]; exact h0)
-  exact key (by rw [hRealization, ← hy']; exact hBoundE2 c hc)
+    (by rw [hFieldAux, ← hEtaDef]; exact hsize) (by rw [hFieldAux, ← hEtaDef]; exact h0)
+  exact key (by rw [hFieldAux, ← hy']; exact hsVanish c hc)
 
 end ArithmeticResults.LogCotangent2

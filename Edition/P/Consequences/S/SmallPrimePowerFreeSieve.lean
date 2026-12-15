@@ -86,7 +86,7 @@ private theorem card_filter_Ioc_period_eq (P : ℤ → Prop) [DecidablePred P] {
     · nlinarith
   · intro r hr
     simp only [Finset.mem_filter, Finset.mem_Ico] at hr
-    have hExpansion := Int.emod_def (r - (a + 1)) Q
+    have hEmod := Int.emod_def (r - (a + 1)) Q
     have h0 := Int.emod_nonneg (r - (a + 1)) hQ.ne'
     have h1 := Int.emod_lt_of_pos (r - (a + 1)) hQ
     refine ⟨r + Q * (-((r - (a + 1)) / Q)), ?_, ?_⟩
@@ -112,7 +112,7 @@ private theorem abs_card_filter_Ioc_sub_density_lt (P : ℤ → Prop) [Decidable
         L * ((#{m ∈ Ico 0 (Q : ℤ) | P m} : ℕ) : ℝ) / Q| < Q := by
   set G := #{m ∈ Ico 0 (Q : ℤ) | P m} with hG
   have hQ' : (0 : ℤ) < Q := by exact_mod_cast hQ
-  have hQBound12 : G ≤ Q := by
+  have hGLeQ : G ≤ Q := by
     calc G ≤ #(Ico 0 (Q : ℤ)) := Finset.card_filter_le _ _
       _ = Q := by rw [Int.card_Ico]; simp
   have hL : L = L / Q * Q + L % Q := (Nat.div_add_mod' L Q).symm
@@ -130,20 +130,20 @@ private theorem abs_card_filter_Ioc_sub_density_lt (P : ℤ → Prop) [Decidable
       _ = r := by
         rw [Int.card_Ioc, show a + (L : ℤ) - (a + q * Q) = (r : ℤ) by rw [hL]; push_cast; ring]
         simp
-  have hQReal : (0 : ℝ) < Q := by exact_mod_cast hQ
-  have hGBound3 : (G : ℝ) ≤ Q := by exact_mod_cast hQBound12
-  have hCLe13 : (c' : ℝ) ≤ r := by exact_mod_cast hc'
-  have hQAux7 : (r : ℝ) < Q := by exact_mod_cast hr
+  have hQPos : (0 : ℝ) < Q := by exact_mod_cast hQ
+  have hGLeQ2 : (G : ℝ) ≤ Q := by exact_mod_cast hGLeQ
+  have hCLeR : (c' : ℝ) ≤ r := by exact_mod_cast hc'
+  have hRLtQ : (r : ℝ) < Q := by exact_mod_cast hr
   have hLr : (L : ℝ) = q * Q + r := by rw [hL]; push_cast; ring
-  have hCount : (#{m ∈ Ioc a (a + L) | P m} : ℝ) = q * G + c' := by
+  have hCountEq : (#{m ∈ Ioc a (a + L) | P m} : ℝ) = q * G + c' := by
     rw [hsplit]; push_cast; ring
-  have hRLe13 : (r : ℝ) * G / Q ≤ r := by
-    rw [div_le_iff₀ hQReal]
-    exact mul_le_mul_of_nonneg_left hGBound3 (Nat.cast_nonneg r)
+  have hRGLe : (r : ℝ) * G / Q ≤ r := by
+    rw [div_le_iff₀ hQPos]
+    exact mul_le_mul_of_nonneg_left hGLeQ2 (Nat.cast_nonneg r)
   have hRatioNonneg14 : 0 ≤ (r : ℝ) * G / Q :=
-    div_nonneg (mul_nonneg (Nat.cast_nonneg r) (Nat.cast_nonneg G)) hQReal.le
+    div_nonneg (mul_nonneg (Nat.cast_nonneg r) (Nat.cast_nonneg G)) hQPos.le
   have heq : (#{m ∈ Ioc a (a + L) | P m} : ℝ) - L * (G : ℝ) / Q = c' - r * G / Q := by
-    rw [hCount, hLr]
+    rw [hCountEq, hLr]
     field_simp
     ring
   rw [heq, abs_lt]
@@ -193,14 +193,14 @@ theorem powerfree_count_sieve_bound : FinitePrimeSieveCountBound := by
   intro f k z N L
   classical
   have hQ := primePowerProduct_pos k z
-  have hQBound3 : ((∏ p ∈ (range (z + 1)).filter Nat.Prime, p ^ k : ℕ) : ℝ) ≤ 4 ^ (k * z) := by
+  have hPrimeProdLe : ((∏ p ∈ (range (z + 1)).filter Nat.Prime, p ^ k : ℕ) : ℝ) ≤ 4 ^ (k * z) := by
     exact_mod_cast primePowerProduct_le_four_pow k z
-  have hMainBound := abs_card_filter_Ioc_sub_density_lt
+  have hCount2 := abs_card_filter_Ioc_sub_density_lt
     (fun m : ℤ => ∀ p ∈ (range (z + 1)).filter Nat.Prime, ¬ (p : ℤ) ^ k ∣ f.eval m) hQ
     (powerfree_condition_periodic f k z) (N : ℤ) L
   rw [card_powerfree_residues_eq_prod f k z, mul_div_assoc, mul_div_cancel_left₀ _
     (by exact_mod_cast hQ.ne' : ((∏ p ∈ (range (z + 1)).filter Nat.Prime, p ^ k : ℕ) : ℝ) ≠ 0)]
-    at hMainBound
-  convert (hMainBound.trans_le hQBound3).le
+    at hCount2
+  convert (hCount2.trans_le hPrimeProdLe).le
 
 end ArithmeticResults.PolynomialSieveBounds

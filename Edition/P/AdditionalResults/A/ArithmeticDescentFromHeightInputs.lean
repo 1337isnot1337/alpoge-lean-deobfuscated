@@ -1,0 +1,29 @@
+/- Reading edition
+Combines rational evaluation bounds, a bounded linear-solution lemma and a rational point
+density input with the model assembly to establish the arithmetic descent statement
+unconditionally.
+-/
+
+import P.AdditionalResults.A.ArithmeticDescentAssemblyCopy
+import P.AdditionalResults.H.HermitianLiftsOfDomainPointsAlt
+import P.AdditionalResults.A.AffineChartDefinabilityVariant
+import P.AdditionalResults.B.BoundedHeightRationalSolutions
+import P.AdditionalResults.L.LinearProjectionChartTools
+import P.AdditionalResults.R.RationalSpecialisationOfSubrings
+import P.AdditionalResults.D.DefinablePolynomialFamilyClosure
+import P.AdditionalResults.B.BaseChangeDescentForPointCounts
+import P.AdditionalResults.R.RationalHeightEstimates
+import P.AdditionalResults.R.RatioScalarDescentRational
+import P.AdditionalResults.R.RationalHeightLowerBounds
+import P.AdditionalResults.V.VanishingIdealSpecializationLifting
+import P.AdditionalResults.I.IntegralCoefficientSpaceConstruction
+import P.AdditionalResults.I.IteratedDegreeBoundFromBoxBasis
+set_option autoImplicit false
+
+namespace ValuationHeights3.M
+open K
+theorem exists_iteration_level_of_bounds (ev : LogHeightEvaluationBounds) (lin : GaloisAnnihilatorHeightBound) (pt : RationalPeriodicPointsBounded) : ExistsAdmissibleIterationLevel :=
+  exists_iteration_level_general SupplementaryConsequences.B.Counting5.degree_scaleCols_le (Approx4.chartData2 (HomogeneousIdealRelations.admissible_of_choice (HomogeneousIdealRelations.fourPermutations homogeneous_coefficient_facts) AlgebraicDependenceBounds.curve_valuation_ratio_cases gen homogeneous_coefficient_facts) Assembly5.bounded_integral_coefficient_space pt lin ev homogeneous_coefficient_facts) (Approx4.hBnd homogeneous_coefficient_facts) RationalSpecialisation2.exists_int_lift_of_reduction
+    (GradientModel.hDenom2 RationalSpecialisation2.specialisation_transfer homogeneous_coefficient_facts) (PeriodDomainPowers.interp homogeneous_coefficient_facts) P.periodPoints2
+theorem exists_iteration_level : ExistsAdmissibleIterationLevel := exists_iteration_level_of_bounds HeightInputs.ev HeightInputs.ratio_scalar_descends HeightInputs.point2
+end ValuationHeights3.M

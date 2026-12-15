@@ -45,9 +45,9 @@ theorem exists_standard_smooth_affine_open3 {X Y : Scheme.{u}}
       RingHom.IsStandardSmoothOfRelativeDimension r
         (CommRingCat.Hom.hom ((V.ι ≫ h).appTop)) := by
   obtain ⟨U, hU, V, hV, hyV, e, hss⟩ := ‹AlgebraicGeometry.SmoothOfRelativeDimension r h›.1 y
-  have hBaseMem2 : h.base y ∈ U := e hyV
+  have hhyMemU : h.base y ∈ U := e hyV
   obtain ⟨f₀, hMemBasic, hBasicLe2⟩ :=
-    (isAffineOpen_top X).exists_basicOpen_le (⟨h.base y, hBaseMem2⟩ : ↥U) (by trivial)
+    (isAffineOpen_top X).exists_basicOpen_le (⟨h.base y, hhyMemU⟩ : ↥U) (by trivial)
   set g : Γ(X, U) :=
     (ConcreteCategory.hom (X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op)) f₀ with hgDef
   set s : Γ(Y, V) := (ConcreteCategory.hom (h.appLE U V e)) g with hsDef
@@ -57,16 +57,16 @@ theorem exists_standard_smooth_affine_open3 {X Y : Scheme.{u}}
   have hBasicEq : X.basicOpen g = X.basicOpen f₀ := hbg.trans (inf_eq_right.mpr hMemBasic)
   have hbs : Y.basicOpen s = V ⊓ h ⁻¹ᵁ X.basicOpen g :=
     Scheme.basicOpen_appLE h V U e g
-  have hyAux8 : y ∈ Y.basicOpen s := by
+  have hyMemBasic : y ∈ Y.basicOpen s := by
     rw [hbs]
     refine ⟨hyV, ?_⟩
     show h.base y ∈ X.basicOpen g
     rw [hBasicEq]
     exact hBasicLe2
-  have hAffine : IsAffineOpen (Y.basicOpen s) := hV.basicOpen s
+  have hAffineBasic : IsAffineOpen (Y.basicOpen s) := hV.basicOpen s
   have hle₂ : Y.basicOpen s ≤ h ⁻¹ᵁ X.basicOpen g := by
     rw [hbs]; exact inf_le_right
-  have hBasicSub : Y.basicOpen s ≤ h ⁻¹ᵁ (⊤ : X.Opens) := by
+  have hBasicLePreTop : Y.basicOpen s ≤ h ⁻¹ᵁ (⊤ : X.Opens) := by
     intro z hz; trivial
   have hBasicLeU : X.basicOpen g ≤ U := X.basicOpen_le g
   have hWV : Y.basicOpen s ≤ V := Y.basicOpen_le s
@@ -78,9 +78,9 @@ theorem exists_standard_smooth_affine_open3 {X Y : Scheme.{u}}
       exact ⟨n, by rw [map_pow, hsg]⟩
     · rintro ⟨n, rfl⟩
       exact ⟨g ^ n, ⟨n, rfl⟩, by rw [map_pow, hsg]⟩
-  have hLoc16 : IsLocalization (Submonoid.powers g) (Γ(X, X.basicOpen g) : Type u) :=
+  have hLocPowers : IsLocalization (Submonoid.powers g) (Γ(X, X.basicOpen g) : Type u) :=
     hU.isLocalization_basicOpen g
-  have hYLiftLoc : IsLocalization
+  have hLocMapPowers : IsLocalization
       (Submonoid.map (CommRingCat.Hom.hom (h.appLE U V e)) (Submonoid.powers g))
       (Γ(Y, Y.basicOpen s) : Type u) := by
     rw [hmm]
@@ -119,28 +119,28 @@ theorem exists_standard_smooth_affine_open3 {X Y : Scheme.{u}}
       ((CommRingCat.Hom.hom (h.appLE (X.basicOpen g) (Y.basicOpen s) hle₂)).comp
         (algebraMap (Γ(X, ⊤) : Type u) (Γ(X, X.basicOpen g) : Type u))) :=
     hsrc _ f₀ _ hP
-  have hMapEq12 : X.presheaf.map (homOfLE (le_top : X.basicOpen g ≤ ⊤)).op ≫
-      h.appLE (X.basicOpen g) (Y.basicOpen s) hle₂ = h.appLE ⊤ (Y.basicOpen s) hBasicSub :=
+  have hResTopComp : X.presheaf.map (homOfLE (le_top : X.basicOpen g ≤ ⊤)).op ≫
+      h.appLE (X.basicOpen g) (Y.basicOpen s) hle₂ = h.appLE ⊤ (Y.basicOpen s) hBasicLePreTop :=
     Scheme.Hom.map_appLE h hle₂ (homOfLE (le_top : X.basicOpen g ≤ ⊤)).op
   have hcomp : RingHom.IsStandardSmoothOfRelativeDimension r
-      (CommRingCat.Hom.hom (h.appLE ⊤ (Y.basicOpen s) hBasicSub)) := by
-    rw [← hMapEq12, CommRingCat.hom_comp]
+      (CommRingCat.Hom.hom (h.appLE ⊤ (Y.basicOpen s) hBasicLePreTop)) := by
+    rw [← hResTopComp, CommRingCat.hom_comp]
     exact hIdealSpan
   have hA : ((Y.basicOpen s).ι ''ᵁ ⊤) ≤ (⊤ : Y.Opens) := le_top
-  have hBEq : ((Y.basicOpen s).ι ''ᵁ ⊤) = Y.basicOpen s := by simp
-  have hB : Y.basicOpen s ≤ ((Y.basicOpen s).ι ''ᵁ ⊤) := le_of_eq hBEq.symm
-  have hComp6 : h.appTop ≫ (Y.presheaf.map (homOfLE hA).op ≫ Y.presheaf.map (homOfLE hB).op)
-      = h.appLE (⊤ : X.Opens) (Y.basicOpen s) hBasicSub := by
+  have hBasicImgTop : ((Y.basicOpen s).ι ''ᵁ ⊤) = Y.basicOpen s := by simp
+  have hB : Y.basicOpen s ≤ ((Y.basicOpen s).ι ''ᵁ ⊤) := le_of_eq hBasicImgTop.symm
+  have hAppTopComp : h.appTop ≫ (Y.presheaf.map (homOfLE hA).op ≫ Y.presheaf.map (homOfLE hB).op)
+      = h.appLE (⊤ : X.Opens) (Y.basicOpen s) hBasicLePreTop := by
     rw [← Functor.map_comp]
     rfl
   have hiso : ((Y.basicOpen s).ι ≫ h).appTop ≫ (Y.basicOpen s).topIso.hom
-      = h.appLE ⊤ (Y.basicOpen s) hBasicSub := by
+      = h.appLE ⊤ (Y.basicOpen s) hBasicLePreTop := by
     rw [Scheme.Hom.comp_appTop, Category.assoc, Scheme.Opens.topIso_hom, Scheme.Opens.ι_appTop]
-    exact hComp6
+    exact hAppTopComp
   have hgoal : ((Y.basicOpen s).ι ≫ h).appTop
-      = h.appLE ⊤ (Y.basicOpen s) hBasicSub ≫ (Y.basicOpen s).topIso.inv :=
+      = h.appLE ⊤ (Y.basicOpen s) hBasicLePreTop ≫ (Y.basicOpen s).topIso.inv :=
     (Iso.eq_comp_inv _).mpr hiso
-  refine ⟨Y.basicOpen s, hyAux8, hAffine, ?_⟩
+  refine ⟨Y.basicOpen s, hyMemBasic, hAffineBasic, ?_⟩
   rw [hgoal]
   exact (RingHom.isStandardSmoothOfRelativeDimension_respectsIso (n := r)).1 _
     (Y.basicOpen s).topIso.symm.commRingCatIsoToRingEquiv hcomp
@@ -159,11 +159,11 @@ theorem exists_standard_smooth_pushout_lift {S R B : CommRingCat.{u}}
   have : IsScalarTower (S : Type u) (R : Type u) (B : Type u) :=
     IsScalarTower.of_algebraMap_eq fun _ => rfl
   have : Algebra.IsStandardSmoothOfRelativeDimension r (R : Type u) (B : Type u) := hφ
-  obtain ⟨C, hCSpec10, hConstMap, f, hss, hFrameEstimate, e, he⟩ :=
+  obtain ⟨C, instCommRing, instAlg, f, hss, hLiftProp, e, he⟩ :=
     SchemeGeometry.exists_standard_smooth_lift2 (S : Type u) (R : Type u)
       (B : Type u) r hι
   have : Algebra.IsStandardSmoothOfRelativeDimension r (S : Type u) C := hss
-  have hCompare : ι ≫ φ = CommRingCat.ofHom (algebraMap (S : Type u) C) ≫
+  have hAlgMapComp : ι ≫ φ = CommRingCat.ofHom (algebraMap (S : Type u) C) ≫
       CommRingCat.ofHom f.toRingHom := by
     refine CommRingCat.hom_ext (RingHom.ext fun s => ?_)
     exact (f.commutes s).symm
@@ -186,9 +186,9 @@ theorem exists_standard_smooth_pushout_lift {S R B : CommRingCat.{u}}
   refine ⟨CommRingCat.of C, CommRingCat.ofHom (algebraMap (S : Type u) C),
     CommRingCat.ofHom f.toRingHom, ?_, ?_, ?_⟩
   · exact (RingHom.isStandardSmoothOfRelativeDimension_algebraMap r).mpr hss
-  · exact hFrameEstimate
-  · refine CategoryTheory.IsPushout.of_isColimit' ⟨hCompare⟩
-      (CategoryTheory.Limits.PushoutCocone.IsColimit.mk hCompare
+  · exact hLiftProp
+  · refine CategoryTheory.IsPushout.of_isColimit' ⟨hAlgMapComp⟩
+      (CategoryTheory.Limits.PushoutCocone.IsColimit.mk hAlgMapComp
         (fun c => CommRingCat.ofHom
           ((tensorProductRingHom (CommRingCat.Hom.hom c.inl) (CommRingCat.Hom.hom c.inr) (hcc c)).comp
             e.symm.toAlgHom.toRingHom)) ?_ hPushout2 ?_)
@@ -198,11 +198,11 @@ theorem exists_standard_smooth_pushout_lift {S R B : CommRingCat.{u}}
       have key : ι ≫ (φ ≫ CommRingCat.ofHom
           ((tensorProductRingHom (CommRingCat.Hom.hom c.inl) (CommRingCat.Hom.hom c.inr) (hcc c)).comp
             e.symm.toAlgHom.toRingHom)) = ι ≫ c.inl := by
-        rw [← Category.assoc, hCompare, Category.assoc, hPushout2 c, ← c.condition]
+        rw [← Category.assoc, hAlgMapComp, Category.assoc, hPushout2 c, ← c.condition]
       exact congrArg (fun t : S ⟶ c.pt => (CommRingCat.Hom.hom t) s) key
     · intro c m h₁ h₂
       refine CommRingCat.hom_ext (RingHom.ext fun b => ?_)
-      obtain ⟨z, rfl⟩ := hFrameEstimate b
+      obtain ⟨z, rfl⟩ := hLiftProp b
       exact congrArg (fun t : CommRingCat.of C ⟶ c.pt => (CommRingCat.Hom.hom t) z)
         (h₂.trans (hPushout2 c).symm)
 

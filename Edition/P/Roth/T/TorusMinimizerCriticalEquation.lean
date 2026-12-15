@@ -109,11 +109,11 @@ private lemma sub_conj_eq_of_stationarity (S w : ℂ) (D : ℕ) {t : ℝ} (ht : 
     linarith
 
 theorem exists_torus_minimizer_critical_eq : PerturbedTorusMinimumConditions := by
-  intro s m c e hNormProd D t ht
-  have hNonzero : ({x | IsOnUnitTorus x} : Set (Fin s → ℂ)).Nonempty := ⟨fun _ => 1, fun _ => by simp⟩
-  obtain ⟨x, hxScale, hMin2⟩ :=
-    (isCompact_unitTorus s).exists_isMinOn hNonzero (continuousOn_perturbed_laurent c e D t)
-  refine ⟨x, hxScale, fun y hy => hMin2 hy, fun j => ?_⟩
+  intro s m c e hLaurent D t ht
+  have hTorusNonempty : ({x | IsOnUnitTorus x} : Set (Fin s → ℂ)).Nonempty := ⟨fun _ => 1, fun _ => by simp⟩
+  obtain ⟨x, hxTorus, hxMin⟩ :=
+    (isCompact_unitTorus s).exists_isMinOn hTorusNonempty (continuousOn_perturbed_laurent c e D t)
+  refine ⟨x, hxTorus, fun y hy => hxMin hy, fun j => ?_⟩
   set S := ∑ i, (e i j : ℂ) * c i * monomialEval x (e i) with hS
   rcases Nat.eq_zero_or_pos D with hD | hD
   · subst hD
@@ -124,7 +124,7 @@ theorem exists_torus_minimizer_critical_eq : PerturbedTorusMinimumConditions := 
     rw [Fintype.sum_eq_single j fun k hk => by simp [hδ, Pi.single_eq_of_ne hk]]
     simp [hδ]
   set F : ℝ → ℂ := fun θ => laurentPolyEval c e (torusRotate x δ θ) with hF
-  have hDiff : HasDerivAt F (I * S) 0 := by
+  have hDerivF : HasDerivAt F (I * S) 0 := by
     have h := hasDerivAt_sum_cexp_zero Finset.univ (fun i => c i * monomialEval x (e i))
       (fun i => ((∑ k, e i k * δ k : ℤ) : ℂ))
     simp only [hsum] at h
@@ -136,7 +136,7 @@ theorem exists_torus_minimizer_critical_eq : PerturbedTorusMinimumConditions := 
   set P : ℝ → ℂ := fun θ =>
     ∑ k, x k ^ (D : ℤ) * cexp (θ * ((((D : ℤ) * δ k : ℤ) : ℂ) * I)) +
       ∑ k, x k ^ (-(D : ℤ)) * cexp (θ * (((-(D : ℤ) * δ k : ℤ) : ℂ) * I)) with hP
-  have hNatDegEq : HasDerivAt P (I * D * (x j ^ (D : ℤ) - x j ^ (-(D : ℤ)))) 0 := by
+  have hDerivP : HasDerivAt P (I * D * (x j ^ (D : ℤ) - x j ^ (-(D : ℤ)))) 0 := by
     have h := (hasDerivAt_sum_cexp_zero Finset.univ (fun k => x k ^ (D : ℤ))
       (fun k => (((D : ℤ) * δ k : ℤ) : ℂ))).add
       (hasDerivAt_sum_cexp_zero Finset.univ (fun k => x k ^ (-(D : ℤ)))
@@ -148,7 +148,7 @@ theorem exists_torus_minimizer_critical_eq : PerturbedTorusMinimumConditions := 
     ring
   have hG : HasDerivAt (fun θ => (F θ + t * P θ).re)
       ((I * S + t * (I * D * (x j ^ (D : ℤ) - x j ^ (-(D : ℤ))))).re) 0 :=
-    reCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) (hDiff.add (hNatDegEq.const_mul (t : ℂ)))
+    reCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) (hDerivF.add (hDerivP.const_mul (t : ℂ)))
   have hloc : IsLocalMin (fun θ => (F θ + t * P θ).re) 0 := by
     refine Filter.Eventually.of_forall fun θ => ?_
     have key : ∀ θ' : ℝ, (F θ' + t * P θ').re =
@@ -157,17 +157,17 @@ theorem exists_torus_minimizer_critical_eq : PerturbedTorusMinimumConditions := 
       simp only [hF, hP, regularizer_torusRotate, add_re, re_ofReal_mul]
     change (F 0 + t * P 0).re ≤ (F θ + t * P θ).re
     rw [key, key, torusRotate_zero]
-    exact hMin2 (torusRotate_mem_unitTorus hxScale δ θ)
+    exact hxMin (torusRotate_mem_unitTorus hxTorus δ θ)
   have h2 := hloc.hasDerivAt_eq_zero hG
   have h1 : (I * S).im = 0 := by
     have hc : HasDerivAt (fun θ => (F θ).im) (I * S).im 0 :=
-      imCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) hDiff
+      imCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) hDerivF
     have hz : (fun θ => (F θ).im) = fun _ => (0 : ℝ) := by
       funext θ
-      exact hNormProd _ (torusRotate_mem_unitTorus hxScale δ θ)
+      exact hLaurent _ (torusRotate_mem_unitTorus hxTorus δ θ)
     rw [hz] at hc
     exact hc.unique (hasDerivAt_const _ _)
-  rw [zpow_neg_eq_conj_of_norm_eq_one (hxScale j)] at h2 ⊢
+  rw [zpow_neg_eq_conj_of_norm_eq_one (hxTorus j)] at h2 ⊢
   exact sub_conj_eq_of_stationarity S _ D ht hD.ne' h1 h2
 
 end ArithmeticCore.Roth2.Subspace2

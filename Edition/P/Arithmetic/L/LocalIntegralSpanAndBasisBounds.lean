@@ -42,6 +42,6 @@ structure IsReducedBasis {n : ℕ} (E : Submodule F K) (Λ : Submodule (𝓞 F) 
   mem : ∀ a, f a ∈ Λ
   index : ∃ N₀ : ℕ, 0 < N₀ ∧ (N₀ : ℝ) ≤ Q ∧ ∀ s ∈ Λ, ∃ c : Fin n → 𝓞 F, (N₀ : F) • s = ∑ a, (c a : F) • f a
   norm_le : ∀ v a, N v (f a) ≤ lam a
-  abs_le_inv_diag_add : ∀ (v : InfinitePlace F) (c : Fin n → F) a, v (c a) * lam a ≤ Q * N v (∑ i, c i • f i)
+  coordBound2 : ∀ (v : InfinitePlace F) (c : Fin n → F) a, v (c a) * lam a ≤ Q * N v (∑ i, c i • f i)
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

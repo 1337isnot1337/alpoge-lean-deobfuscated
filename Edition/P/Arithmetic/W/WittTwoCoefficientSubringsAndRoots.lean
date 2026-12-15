@@ -79,9 +79,9 @@ theorem inv_mem_of_firstCoeff_mem {O : Subring R} {u v : WittTwo p R} (hu : u �
   rw [map_mul, map_one] at h0
   have h1 := congrArg secondCoeff h
   rw [secondCoeff_mul_charP, secondCoeff_one] at h1
-  have hPowBound8 : (firstCoeff u * firstCoeff v) ^ p = 1 := by rw [h0, one_pow]
+  have hPowOne5 : (firstCoeff u * firstCoeff v) ^ p = 1 := by rw [h0, one_pow]
   have hv1 : secondCoeff v = -(firstCoeff v ^ p * (firstCoeff v ^ p * secondCoeff u)) := by
-    linear_combination firstCoeff v ^ p * h1 - secondCoeff v * hPowBound8
+    linear_combination firstCoeff v ^ p * h1 - secondCoeff v * hPowOne5
   rw [mem_coeffSubring_iff] at hu ⊢
   rw [hv1]
   exact ⟨hWitness, O.neg_mem (O.mul_mem (O.pow_mem hWitness _) (O.mul_mem (O.pow_mem hWitness _) hu.2))⟩
@@ -94,17 +94,17 @@ theorem eval_add_verschiebung (Q : (WittTwo p R)[X]) (y : WittTwo p R) (b : R) :
 theorem root_mem_of_derivative_unit {O : Subring R} {Q : (WittTwo p R)[X]} (hQ : ∀ i, Q.coeff i ∈ coeffSubring p O)
     {y : WittTwo p R} (h0 : Q.eval y = 0) (hy : firstCoeff y ∈ O) {c : R} (hc : c ∈ O)
     (h1 : c * firstCoeff ((derivative Q).eval y) = 1) : y ∈ coeffSubring p O := by
-  have hRealization := eval_add_verschiebung Q (teichmuller2 (firstCoeff y)) (secondCoeff y)
-  rw [teichmuller_add_verschiebung, h0] at hRealization
+  have hKey := eval_add_verschiebung Q (teichmuller2 (firstCoeff y)) (secondCoeff y)
+  rw [teichmuller_add_verschiebung, h0] at hKey
   have hd : firstCoeff ((derivative Q).eval (teichmuller2 (firstCoeff y))) = firstCoeff ((derivative Q).eval y) := by
     rw [← eval₂_at_apply, ← eval₂_at_apply, firstCoeff_teichmuller]
-  rw [hd] at hRealization
-  have he := congrArg secondCoeff hRealization
+  rw [hd] at hKey
+  have he := congrArg secondCoeff hKey
   rw [secondCoeff_zero, secondCoeff_add_verschiebung] at he
   have hE := (mem_coeffSubring_iff.1 (eval_mem_coeffSubring hQ (teichmuller_mem_coeffSubring (p := p) hy))).2
-  have hPowBound8 : (c * firstCoeff ((derivative Q).eval y)) ^ p = 1 := by rw [h1, one_pow]
+  have hPowOne5 : (c * firstCoeff ((derivative Q).eval y)) ^ p = 1 := by rw [h1, one_pow]
   have hy1 : secondCoeff y = -(c ^ p * secondCoeff (Q.eval (teichmuller2 (firstCoeff y)))) := by
-    linear_combination (-c ^ p) * he - secondCoeff y * hPowBound8
+    linear_combination (-c ^ p) * he - secondCoeff y * hPowOne5
   refine mem_coeffSubring_iff.2 ⟨hy, ?_⟩
   rw [hy1]
   exact O.neg_mem (O.mul_mem (O.pow_mem hc _) hE)

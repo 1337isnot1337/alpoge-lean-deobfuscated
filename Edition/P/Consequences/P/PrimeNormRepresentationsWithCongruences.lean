@@ -26,22 +26,22 @@ lemma sum_two_squares_with_congruence (p : ℕ) (hp : p.Prime) (l : ℤ) (hl : (
     linear_combination -h0
   obtain ⟨a, b, hab⟩ := Nat.Prime.sq_add_sq (ZMod.exists_sq_eq_neg_one_iff.1 hsq)
   have hpz : Prime (p : ℤ) := Nat.prime_iff_prime_int.1 hp
-  have habCast : (a : ℤ) ^ 2 + (b : ℤ) ^ 2 = p := by exact_mod_cast hab
-  have hDivEq2 : (p : ℤ) ∣ (a + b * l) * (a - b * l) := by
+  have hSumSquares : (a : ℤ) ^ 2 + (b : ℤ) ^ 2 = p := by exact_mod_cast hab
+  have hDvdProd : (p : ℤ) ∣ (a + b * l) * (a - b * l) := by
     have : ((a : ℤ) + b * l) * (a - b * l) = p - b ^ 2 * (l ^ 2 + 1) := by
-      linear_combination habCast
+      linear_combination hSumSquares
     rw [this]
     exact dvd_sub dvd_rfl (dvd_mul_of_dvd_right hl _)
-  rcases hpz.dvd_or_dvd hDivEq2 with h | h
-  · exact ⟨a, b, habCast, h⟩
-  · refine ⟨a, -b, by linear_combination habCast, ?_⟩
+  rcases hpz.dvd_or_dvd hDvdProd with h | h
+  · exact ⟨a, b, hSumSquares, h⟩
+  · refine ⟨a, -b, by linear_combination hSumSquares, ?_⟩
     simpa [sub_eq_add_neg] using h
 
 private lemma exists_small_congruent_pair (p : ℕ) (hp : p.Prime) (l : ℤ) :
     ∃ (a b : ℤ) (s : ℕ), (a ≠ 0 ∨ b ≠ 0) ∧ (s * s : ℤ) < p ∧ a ≤ s ∧ -(s : ℤ) ≤ a ∧ b ≤ s ∧
       -(s : ℤ) ≤ b ∧ (p : ℤ) ∣ a - l * b := by
   have := Fact.mk hp
-  have homogeneous_eq_span_variable_pow : Nat.sqrt p * Nat.sqrt p ≤ p := Nat.sqrt_le p
+  have hSqrtLe : Nat.sqrt p * Nat.sqrt p ≤ p := Nat.sqrt_le p
   have hps : p < (Nat.sqrt p + 1) * (Nat.sqrt p + 1) := Nat.lt_succ_sqrt p
   have hsne : Nat.sqrt p * Nat.sqrt p ≠ p := by
     intro h
@@ -49,12 +49,12 @@ private lemma exists_small_congruent_pair (p : ℕ) (hp : p.Prime) (l : ℤ) :
     rcases (Nat.dvd_prime hp).1 hd with h1 | h1
     · rw [h1] at h; exact hp.one_lt.ne (by simpa using h)
     · rw [h1] at h; nlinarith [hp.one_lt]
-  have hslt : Nat.sqrt p * Nat.sqrt p < p := lt_of_le_of_ne homogeneous_eq_span_variable_pow hsne
+  have hslt : Nat.sqrt p * Nat.sqrt p < p := lt_of_le_of_ne hSqrtLe hsne
   have hcard : (Finset.univ : Finset (ZMod p)).card <
       ((Finset.range (Nat.sqrt p + 1)) ×ˢ (Finset.range (Nat.sqrt p + 1))).card := by
     rw [Finset.card_univ, ZMod.card, Finset.card_product, Finset.card_range]
     exact hps
-  obtain ⟨q₁, hq₁, q₂, hq₂, hNonzero, hf⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard
+  obtain ⟨q₁, hq₁, q₂, hq₂, hqNe, hf⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard
     (f := fun q : ℕ × ℕ => (q.1 : ZMod p) - (l : ZMod p) * (q.2 : ZMod p))
     (fun _ _ => Finset.mem_univ _)
   rw [Finset.mem_product, Finset.mem_range, Finset.mem_range] at hq₁ hq₂
@@ -62,15 +62,15 @@ private lemma exists_small_congruent_pair (p : ℕ) (hp : p.Prime) (l : ℤ) :
     by omega, by omega, by omega, by omega, ?_⟩
   · by_contra h
     rw [not_or, not_not, not_not] at h
-    exact hNonzero (Prod.ext (by omega) (by omega))
+    exact hqNe (Prod.ext (by omega) (by omega))
   · rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
     push_cast
     linear_combination hf
 
-lemma eisenstein_norm_with_congruence (p : ℕ) (hp : p.Prime) (hFifth : 5 ≤ p) (l : ℤ)
+lemma eisenstein_norm_with_congruence (p : ℕ) (hp : p.Prime) (hFiveLe5 : 5 ≤ p) (l : ℤ)
     (hl : (p : ℤ) ∣ l ^ 2 + l + 1) :
     ∃ a b : ℤ, a ^ 2 - a * b + b ^ 2 = p ∧ (p : ℤ) ∣ a + b * l := by
-  obtain ⟨a, b, s, hSumNe, hAtomCount2, hA7, haAux6, hb1, hb2, hcong⟩ := exists_small_congruent_pair p hp l
+  obtain ⟨a, b, s, hSumNe, hHeightBound, hALe, hDiscBound, hb1, hb2, hcong⟩ := exists_small_congruent_pair p hp l
   have hN : (p : ℤ) ∣ a ^ 2 + a * b + b ^ 2 := by
     have : a ^ 2 + a * b + b ^ 2 = (a - l * b) * (a + l * b + b) + b ^ 2 * (l ^ 2 + l + 1) := by
       ring
@@ -83,20 +83,20 @@ lemma eisenstein_norm_with_congruence (p : ℕ) (hp : p.Prime) (hFifth : 5 ≤ p
     · have : 0 < b ^ 2 := by positivity
       nlinarith [sq_nonneg (2 * a + b), sq_nonneg a]
   have e1 : a ^ 2 ≤ s * s := by
-    nlinarith [mul_nonneg (sub_nonneg.2 hA7) (neg_le_iff_add_nonneg.1 haAux6)]
+    nlinarith [mul_nonneg (sub_nonneg.2 hALe) (neg_le_iff_add_nonneg.1 hDiscBound)]
   have e2 : b ^ 2 ≤ s * s := by
     nlinarith [mul_nonneg (sub_nonneg.2 hb1) (neg_le_iff_add_nonneg.1 hb2)]
-  have e3 : a * b ≤ s * s := by
-    nlinarith [mul_nonneg (sub_nonneg.2 hA7) (neg_le_iff_add_nonneg.1 hb2),
-      mul_nonneg (neg_le_iff_add_nonneg.1 haAux6) (sub_nonneg.2 hb1)]
+  have hProdLe : a * b ≤ s * s := by
+    nlinarith [mul_nonneg (sub_nonneg.2 hALe) (neg_le_iff_add_nonneg.1 hb2),
+      mul_nonneg (neg_le_iff_add_nonneg.1 hDiscBound) (sub_nonneg.2 hb1)]
   have hlt : a ^ 2 + a * b + b ^ 2 < 3 * p := by linarith
   obtain ⟨k, hk⟩ := hN
   have hp0 : (0 : ℤ) < p := by exact_mod_cast (show 0 < p by omega)
-  have hkReal : 0 < k := by
+  have hkPos : 0 < k := by
     by_contra h
     push Not at h
     nlinarith
-  have hKCube : k < 3 := by
+  have hkLtThree : k < 3 := by
     by_contra h
     push Not at h
     nlinarith

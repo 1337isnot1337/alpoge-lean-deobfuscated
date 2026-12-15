@@ -85,35 +85,35 @@ theorem comap_ker_eq_restrict_ker {W T : Scheme.{u}} (m : W ⟶ T) [QuasiCompact
   have hpre : Scheme.Opens.ι V ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1) = P.1 :=
     (Scheme.Opens.ι V).preimage_image_eq P.1
   have e : P.1 ≤ Scheme.Opens.ι V ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1) := hpre.ge
-  have hStepTwoRes : ((m ∣_ V) ⁻¹ᵁ P.1)
+  have hPreimageEq : ((m ∣_ V) ⁻¹ᵁ P.1)
       = Scheme.Opens.ι (m ⁻¹ᵁ V) ⁻¹ᵁ (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) := by
     rw [← Scheme.Hom.comp_preimage, ← morphismRestrict_ι, Scheme.Hom.comp_preimage, hpre]
-  have hImageLe2 : (Scheme.Opens.ι V ''ᵁ P.1) ≤ V := Scheme.Opens.ι_image_le V P.1
-  have hle : m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1) ≤ m ⁻¹ᵁ V := fun x hx => hImageLe2 hx
-  have hCompat : Scheme.Opens.ι (m ⁻¹ᵁ V) ''ᵁ ((m ∣_ V) ⁻¹ᵁ P.1)
+  have hImageLe : (Scheme.Opens.ι V ''ᵁ P.1) ≤ V := Scheme.Opens.ι_image_le V P.1
+  have hle : m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1) ≤ m ⁻¹ᵁ V := fun x hx => hImageLe hx
+  have hImageEq : Scheme.Opens.ι (m ⁻¹ᵁ V) ''ᵁ ((m ∣_ V) ⁻¹ᵁ P.1)
       = m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1) := by
-    rw [hStepTwoRes]
+    rw [hPreimageEq]
     exact image_preimage_open_of_le (m ⁻¹ᵁ V) (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) hle
   have hbij := IsOpenImmersion.appLE_bijective_of_image_eq (Scheme.Opens.ι V)
     (Scheme.Opens.ι V ''ᵁ P.1) P.1 e rfl
   have hinj := (IsOpenImmersion.appLE_bijective_of_image_eq (Scheme.Opens.ι (m ⁻¹ᵁ V))
-    (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) ((m ∣_ V) ⁻¹ᵁ P.1) hStepTwoRes.le hCompat).1
+    (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) ((m ∣_ V) ⁻¹ᵁ P.1) hPreimageEq.le hImageEq).1
   have hsq : Scheme.Hom.appLE (Scheme.Opens.ι V) (Scheme.Opens.ι V ''ᵁ P.1) P.1 e ≫
         (m ∣_ V).app P.1
       = m.app (Scheme.Opens.ι V ''ᵁ P.1) ≫
         Scheme.Hom.appLE (Scheme.Opens.ι (m ⁻¹ᵁ V))
-          (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) ((m ∣_ V) ⁻¹ᵁ P.1) hStepTwoRes.le := by
+          (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) ((m ∣_ V) ⁻¹ᵁ P.1) hPreimageEq.le := by
     rw [Scheme.Hom.app_eq_appLE (m ∣_ V), Scheme.Hom.app_eq_appLE m,
       Scheme.Hom.appLE_comp_appLE (m ∣_ V) (Scheme.Opens.ι V) (Scheme.Opens.ι V ''ᵁ P.1) P.1
         ((m ∣_ V) ⁻¹ᵁ P.1) e le_rfl,
       Scheme.Hom.appLE_comp_appLE (Scheme.Opens.ι (m ⁻¹ᵁ V)) m (Scheme.Opens.ι V ''ᵁ P.1)
-        (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) ((m ∣_ V) ⁻¹ᵁ P.1) le_rfl hStepTwoRes.le]
+        (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) ((m ∣_ V) ⁻¹ᵁ P.1) le_rfl hPreimageEq.le]
     exact Scheme.Hom.app_le_congr (morphismRestrict_ι m V) ..
-  have hRangeMem : ∀ x, (CommRingCat.Hom.hom ((m ∣_ V).app P.1))
+  have hAppEq : ∀ x, (CommRingCat.Hom.hom ((m ∣_ V).app P.1))
         ((CommRingCat.Hom.hom
           (Scheme.Hom.appLE (Scheme.Opens.ι V) (Scheme.Opens.ι V ''ᵁ P.1) P.1 e)) x)
       = (CommRingCat.Hom.hom (Scheme.Hom.appLE (Scheme.Opens.ι (m ⁻¹ᵁ V))
-          (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) ((m ∣_ V) ⁻¹ᵁ P.1) hStepTwoRes.le))
+          (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) ((m ∣_ V) ⁻¹ᵁ P.1) hPreimageEq.le))
         ((CommRingCat.Hom.hom (m.app (Scheme.Opens.ι V ''ᵁ P.1))) x) := by
     intro x
     have h' := congrArg (fun mm => (CommRingCat.Hom.hom mm) x) hsq
@@ -125,7 +125,7 @@ theorem comap_ker_eq_restrict_ker {W T : Scheme.{u}} (m : W ⟶ T) [QuasiCompact
   refine le_antisymm ?_ ?_
   · rw [Ideal.map_le_iff_le_comap]
     intro x hx
-    rw [Ideal.mem_comap, RingHom.mem_ker, hRangeMem x]
+    rw [Ideal.mem_comap, RingHom.mem_ker, hAppEq x]
     rw [RingHom.mem_ker] at hx
     rw [hx, map_zero]
   · intro y hy
@@ -134,7 +134,7 @@ theorem comap_ker_eq_restrict_ker {W T : Scheme.{u}} (m : W ⟶ T) [QuasiCompact
     refine Ideal.mem_map_of_mem _ ?_
     rw [RingHom.mem_ker]
     apply hinj
-    rw [← hRangeMem x, hy, map_zero]
+    rw [← hAppEq x, hy, map_zero]
 
 theorem comap_ker_eq_ker_of_restrict_iso {W T S : Scheme.{u}} (m : W ⟶ T) [QuasiCompact m]
     (V : T.Opens) (n : S ⟶ V.toScheme) (e : S ⟶ (m ⁻¹ᵁ V).toScheme) [IsIso e]
@@ -284,10 +284,10 @@ theorem strict_transform_reduced_of_blowup {X X₁ : Scheme.{u}} (π : X₁ ⟶ 
   obtain ⟨e₂, he₂, -⟩ :=
     Scheme.IdealSheafData.exists_subscheme_iso_of_iso (π ∣_ Z.support.compl)
       (D.comap (Scheme.Opens.ι Z.support.compl))
-  obtain ⟨e₃, heThreeEq, -⟩ := exists_restrict_subscheme_iso D Z.support.compl
+  obtain ⟨e₃, he3Spec, -⟩ := exists_restrict_subscheme_iso D Z.support.compl
   have := he₁
   have := he₂
-  have := heThreeEq
+  have := he3Spec
   have : IsReduced (D.subschemeι ⁻¹ᵁ Z.support.compl).toScheme :=
     isReduced_of_isOpenImmersion (Scheme.Opens.ι (D.subschemeι ⁻¹ᵁ Z.support.compl))
   have : IsReduced (D.comap (Scheme.Opens.ι Z.support.compl)).subscheme :=
@@ -335,12 +335,12 @@ theorem strict_ideal_eq_of_eq_off_center {X X₁ : Scheme.{u}} (f : X₁ ⟶ X)
 theorem is_blowup_of_iso_factorization {X A B : Scheme.{u}} (f : A ⟶ X) (g : B ⟶ X) (e : A ⟶ B)
     [IsIso e] (hfac : e ≫ g = f) (I : X.IdealSheafData) (hg : isBlowup g I) :
     isBlowup f I := by
-  obtain ⟨hCenterAux, huniv⟩ := hg
+  obtain ⟨hgSpec, huniv⟩ := hg
   have h1 : I.comap f = (I.comap g).comap e := by
     rw [← Scheme.IdealSheafData.comap_comp, hfac]
   refine ⟨?_, ?_⟩
   · rw [h1]
-    exact hCenterAux.comap_of_open_immersion e
+    exact hgSpec.comap_of_open_immersion e
   · intro Y q hq
     obtain ⟨t, ht, huniq⟩ := huniv Y q hq
     have ht' : t ≫ g = q := ht
@@ -350,12 +350,12 @@ theorem is_blowup_of_iso_factorization {X A B : Scheme.{u}} (f : A ⟶ X) (g : B
       exact ht'
     · intro y hy
       have hy' : y ≫ f = q := hy
-      have hyEq2 : y ≫ e = t := by
+      have hyComp : y ≫ e = t := by
         refine huniq _ ?_
         show (y ≫ e) ≫ g = q
         rw [Category.assoc, hfac]
         exact hy'
-      rw [← hyEq2, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
+      rw [← hyComp, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
 
 theorem is_blowup_open_base_change {X X' : Scheme.{u}} {π : X' ⟶ X} {Z : X.IdealSheafData}
     (h : isBlowup π Z) (U : X.Opens) :
@@ -390,7 +390,7 @@ private theorem compact_subset_of_compact_loc_noeth {B : Scheme.{u}} [IsLocallyN
     exact Set.mem_iUnion.mpr ⟨W, hW⟩
   obtain ⟨s, hs⟩ := hc.elim_finite_subcover
     (fun W : B.affineOpens => (W.1 : Set B)) (fun W => W.1.isOpen) hcov
-  have hTEq : T = ⋃ W ∈ (s : Set B.affineOpens), (T ∩ (W.1 : Set B)) := by
+  have hTUnion : T = ⋃ W ∈ (s : Set B.affineOpens), (T ∩ (W.1 : Set B)) := by
     apply Set.Subset.antisymm
     · intro x hx
       obtain ⟨W, hWs, hxW⟩ := Set.mem_iUnion₂.mp (hs (hT hx))
@@ -398,7 +398,7 @@ private theorem compact_subset_of_compact_loc_noeth {B : Scheme.{u}} [IsLocallyN
     · intro x hx
       obtain ⟨W, -, hx'⟩ := Set.mem_iUnion₂.mp hx
       exact hx'.1
-  rw [hTEq]
+  rw [hTUnion]
   refine (Finset.finite_toSet s).isCompact_biUnion ?_
   intro W _
   have : IsNoetherianRing (B.presheaf.obj (Opposite.op (W.1 : B.Opens))) :=
@@ -416,12 +416,12 @@ theorem strict_transform_ideal_mono {X X₁ : Scheme.{u}} (π : X₁ ⟶ X) (Z :
     {D D' : X.IdealSheafData} (h : D ≤ D') :
     strictTransformIdeal π Z D ≤ strictTransformIdeal π Z D' := by
   have hcomap : D.comap π ≤ D'.comap π := Scheme.IdealSheafData.comap_mono π h
-  have hKer : (D.comap π).subschemeι.ker ≤ (D'.comap π).subschemeι.ker := by
+  have hKerLe : (D.comap π).subschemeι.ker ≤ (D'.comap π).subschemeι.ker := by
     rw [Scheme.IdealSheafData.ker_subschemeι, Scheme.IdealSheafData.ker_subschemeι]
     exact hcomap
   obtain ⟨j, hfac⟩ : ∃ j : (D'.comap π).subscheme ⟶ (D.comap π).subscheme,
       j ≫ (D.comap π).subschemeι = (D'.comap π).subschemeι :=
-    ⟨IsClosedImmersion.lift (D.comap π).subschemeι (D'.comap π).subschemeι hKer,
+    ⟨IsClosedImmersion.lift (D.comap π).subschemeι (D'.comap π).subschemeι hKerLe,
       IsClosedImmersion.lift_fac _ _ _⟩
   have hle : totalTransformOffCenter π Z D' ≤ j ⁻¹ᵁ totalTransformOffCenter π Z D := by
     refine le_of_eq ?_

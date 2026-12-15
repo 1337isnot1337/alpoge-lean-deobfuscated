@@ -10,7 +10,7 @@ public import P.Arithmetic.S.SphereAdditiveEnergyCaseSplit
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+namespace ArithmeticCore.IntegralPointCounting2.MainBound
 
 namespace SumLeadEnergyBound
 
@@ -81,53 +81,50 @@ theorem ncard_le_of_primitive_split {α : Type*} (hL : PrimitivePartFacts) {C : 
     (hA : ∀ a ∈ A, x ≠ 0 ∧ f a ∈ orthogonalSplitSet (primitivePart x) z) :
     (A.ncard : ℝ) ≤ C ε * 4 ^ ε * (n : ℝ) ^ ε := by
   by_cases hx0 : x = 0
-  · have hNonneg : A = ∅ := Set.eq_empty_of_forall_notMem fun a ha => (hA a ha).1 hx0
-    rw [hNonneg, Set.ncard_empty, Nat.cast_zero]
+  · have hAEmpty : A = ∅ := Set.eq_empty_of_forall_notMem fun a ha => (hA a ha).1 hx0
+    rw [hAEmpty, Set.ncard_empty, Nat.cast_zero]
     exact orthogonal_pair_bound_nonneg hL hP hε hn
   · obtain ⟨he, hle⟩ := primitive_part_content_one_and_le hL hx0
     exact ncard_le_of_injOn_split hP hε hn he (hle.trans hx) hz A f hf fun a ha => (hA a ha).2
 
 theorem mem_split_set_of_orthogonal (hL : PrimitivePartFacts) {x y w z : Fin 4 → ℤ} (hx : x ≠ 0) (hy : y ≠ 0) (hw : w ≠ 0)
     (hz : z - y = w) (h₁ : x ⬝ᵥ y = 0) (h₂ : x ⬝ᵥ w = 0) (h₃ : y ⬝ᵥ w = 0)
-    (hlBound3 : normSq4 (primitivePart y) ≤ normSq4 (primitivePart x))
-    (hLogAux : normSq4 (primitivePart w) ≤ normSq4 (primitivePart x)) :
+    (hyNormLe : normSq4 (primitivePart y) ≤ normSq4 (primitivePart x))
+    (hwNormLe : normSq4 (primitivePart w) ≤ normSq4 (primitivePart x)) :
     x ≠ 0 ∧ y ∈ orthogonalSplitSet (primitivePart x) z := by
   rw [orthogonalSplitSet, Set.mem_ofPred_eq, hz]
   exact ⟨hx, hy, hw, ((hL 4 x y).2.2.2.2.2.1.1 h₁).resolve_right hx,
-    ((hL 4 x w).2.2.2.2.2.1.1 h₂).resolve_right hx, h₃, hlBound3, hLogAux⟩
+    ((hL 4 x w).2.2.2.2.2.1.1 h₂).resolve_right hx, h₃, hyNormLe, hwNormLe⟩
 
 end SumLeadEnergyBound
 
 open SumLeadEnergyBound in
-theorem sum_lead_energy_bound_holds (hS : QuadrupleSumBoundOfFiberBounds) (hO : equalSum_orthogonality) (hL :
-    PrimitivePartFacts) : SumLeadEnergyBound := by
+theorem sum_lead_energy_bound_holds (hS : QuadrupleSumBoundOfFiberBounds) (hO : equalSum_orthogonality) (hL : PrimitivePartFacts) : SumLeadEnergyBound := by
   intro C hP ε hε n a hn
   refine hS 4 n _ _ a ?_ ?_
   · intro p hp q hq
     obtain ⟨hsum, hdiff⟩ := normSq_add_sub_le_four_mul (normSq_eq_of_mem_sphere hp) (normSq_eq_of_mem_sphere hq)
-    refine ncard_le_of_primitive_split hL hP hε hn (x := p + q) (z := p - q) hsum hdiff _ (fun project2 => p - project2.1) ?_ ?_
+    refine ncard_le_of_primitive_split hL hP hε hn (x := p + q) (z := p - q) hsum hdiff _ (fun pair => p - pair.1) ?_ ?_
     · rintro x ⟨-, -, hx, -⟩ y ⟨-, -, hy, -⟩ hxy
       have h₁ : x.1 = y.1 := sub_right_injective hxy
       exact Prod.ext h₁ (by linear_combination hy - hx - h₁)
-    · rintro ⟨r, s⟩ ⟨hr, hs, he, hu, hWitness, hw, hlv, hLogAux⟩
-      obtain ⟨o₁, o₂, hThirdOpposite⟩ := hO 4 n p q r s (normSq_eq_of_mem_sphere hp) (normSq_eq_of_mem_sphere hq)
-          (normSq_eq_of_mem_sphere hr)
+    · rintro ⟨r, s⟩ ⟨hr, hs, he, hu, hWitness, hw, hlv, hwNormLe⟩
+      obtain ⟨o₁, o₂, hOrth13⟩ := hO 4 n p q r s (normSq_eq_of_mem_sphere hp) (normSq_eq_of_mem_sphere hq) (normSq_eq_of_mem_sphere hr)
         (normSq_eq_of_mem_sphere hs) he
-      exact mem_split_set_of_orthogonal hL hu hWitness hw (by linear_combination -he) o₁ o₂ hThirdOpposite hlv hLogAux
+      exact mem_split_set_of_orthogonal hL hu hWitness hw (by linear_combination -he) o₁ o₂ hOrth13 hlv hwNormLe
   · intro r hr s hs
     obtain ⟨hsum, hdiff⟩ := normSq_add_sub_le_four_mul (normSq_eq_of_mem_sphere hs) (normSq_eq_of_mem_sphere hr)
-    refine ncard_le_of_primitive_split hL hP hε hn (x := s + r) (z := s - r) hsum hdiff _ (fun hpq2 => hpq2.1 - r) ?_ ?_
+    refine ncard_le_of_primitive_split hL hP hε hn (x := s + r) (z := s - r) hsum hdiff _ (fun pair2 => pair2.1 - r) ?_ ?_
     · rintro x ⟨-, -, hx, -⟩ y ⟨-, -, hy, -⟩ hxy
       have h₁ : x.1 = y.1 := sub_left_injective hxy
       exact Prod.ext h₁ (by linear_combination hx - hy - h₁)
-    · rintro ⟨p, q⟩ ⟨hp, hq, he, hu, hWitness, hw, hlv, hLogAux⟩
-      obtain ⟨o₁, o₂, hThirdOpposite⟩ := hO 4 n p q r s (normSq_eq_of_mem_sphere hp) (normSq_eq_of_mem_sphere hq)
-          (normSq_eq_of_mem_sphere hr)
+    · rintro ⟨p, q⟩ ⟨hp, hq, he, hu, hWitness, hw, hlv, hwNormLe⟩
+      obtain ⟨o₁, o₂, hOrth13⟩ := hO 4 n p q r s (normSq_eq_of_mem_sphere hp) (normSq_eq_of_mem_sphere hq) (normSq_eq_of_mem_sphere hr)
         (normSq_eq_of_mem_sphere hs) he
-      have heBound2 : p + q = s + r := by linear_combination he
-      refine mem_split_set_of_orthogonal hL (w := -(p - s)) (heBound2 ▸ hu) hWitness (neg_ne_zero.2 hw) (by ring) (heBound2 ▸ o₁)
-        (by rw [← heBound2, dotProduct_neg, o₂, neg_zero]) (by rw [dotProduct_neg, hThirdOpposite, neg_zero]) (heBound2 ▸ hlv) ?_
-      rw [(hL 4 (p - s) 0).2.2.2.2.1, ← heBound2]
-      exact hLogAux
+      have hSumEq : p + q = s + r := by linear_combination he
+      refine mem_split_set_of_orthogonal hL (w := -(p - s)) (hSumEq ▸ hu) hWitness (neg_ne_zero.2 hw) (by ring) (hSumEq ▸ o₁)
+        (by rw [← hSumEq, dotProduct_neg, o₂, neg_zero]) (by rw [dotProduct_neg, hOrth13, neg_zero]) (hSumEq ▸ hlv) ?_
+      rw [(hL 4 (p - s) 0).2.2.2.2.1, ← hSumEq]
+      exact hwNormLe
 
-end ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+end ArithmeticCore.IntegralPointCounting2.MainBound

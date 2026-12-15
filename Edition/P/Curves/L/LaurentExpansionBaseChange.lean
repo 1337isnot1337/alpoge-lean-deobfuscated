@@ -198,30 +198,30 @@ theorem mem_subsystem_iff [Algebra.IsPushout k K k' K'] [Algebra.IsAlgebraic k k
     rw [hf'] at hf ⊢
     have hc := order_nonneg_of_basis_sum j J hIndexJ b _ _ hf
     exact sum_mem fun i hi => mul_mem ((hW _).2 (hc i hi)) (hk' _)
-  refine ⟨fun hResult3 => ?_, hle f⟩
+  refine ⟨fun hMem => ?_, hle f⟩
   by_contra hneg
   push Not at hneg
   have hfNe : f ≠ 0 := by
     rintro rfl
     simp at hneg
-  have hJ7 : (J (algebraMap K K' z)).order = 1 := by
+  have hOrderOne : (J (algebraMap K K' z)).order = 1 := by
     rw [hIndexJ, laurentMap_order, hz]
-  have hZero : J (algebraMap K K' z) ≠ 0 := by
+  have hJNe : J (algebraMap K K' z) ≠ 0 := by
     intro h
-    rw [h, HahnSeries.order_zero] at hJ7
-    exact absurd hJ7 (by norm_num)
-  have hjSpec2 : j z ≠ 0 := by
+    rw [h, HahnSeries.order_zero] at hOrderOne
+    exact absurd hOrderOne (by norm_num)
+  have hjNe : j z ≠ 0 := by
     intro h
     rw [h, HahnSeries.order_zero] at hz
     exact absurd hz (by norm_num)
-  have hJSpec3 : J f ≠ 0 := (map_ne_zero J).2 hfNe
+  have hJfNe : J f ≠ 0 := (map_ne_zero J).2 hfNe
   obtain ⟨n, hn⟩ : ∃ n : ℕ, (J f).order = -(n : ℤ) := ⟨(-(J f).order).toNat, by omega⟩
   have hg0 : J (f * algebraMap K K' z ^ n) ≠ 0 := by
     rw [map_mul, map_pow]
-    exact mul_ne_zero hJSpec3 (pow_ne_zero _ hZero)
+    exact mul_ne_zero hJfNe (pow_ne_zero _ hJNe)
   have hg : (J (f * algebraMap K K' z ^ n)).order = 0 := by
-    rw [map_mul, map_pow, HahnSeries.order_mul hJSpec3 (pow_ne_zero _ hZero), HahnSeries.order_pow,
-      hJ7, hn]
+    rw [map_mul, map_pow, HahnSeries.order_mul hJfNe (pow_ne_zero _ hJNe), HahnSeries.order_pow,
+      hOrderOne, hn]
     simp
   have hgi : (f * algebraMap K K' z ^ n)⁻¹ ∈ W :=
     hle _ (by rw [map_inv₀, order_inv3 hg0, hg, neg_zero])
@@ -229,8 +229,8 @@ theorem mem_subsystem_iff [Algebra.IsPushout k K k' K'] [Algebra.IsAlgebraic k k
     have : algebraMap K K' (z ^ n)⁻¹ = f * (f * algebraMap K K' z ^ n)⁻¹ := by
       rw [map_inv₀, map_pow, mul_inv, ← mul_assoc, mul_inv_cancel₀ hfNe, one_mul]
     rw [this]
-    exact mul_mem hResult3 hgi
-  rw [hW, map_inv₀, map_pow, order_inv3 (pow_ne_zero _ hjSpec2), HahnSeries.order_pow, hz] at hmem
+    exact mul_mem hMem hgi
+  rw [hW, map_inv₀, map_pow, order_inv3 (pow_ne_zero _ hjNe), HahnSeries.order_pow, hz] at hmem
   simp at hmem
   omega
 
@@ -241,41 +241,41 @@ theorem poleBounded_iff_mem_closure (hG : ArithmeticPrerequisites) {k K : Type} 
     (hOrderNeg3 : (j φ).order < 0) (hφt : Transcendental k φ) (f : K) :
     Field.IsRegularAwayFromCenter j f ↔ f ∈ integralClosureAdjoin k φ := by
   have hfin : FiniteDimensional k⟮φ⟯ K := (hG.hExtension12 k K hK.1).1 φ hφt
-  obtain ⟨-, hClosure19, hRatioBound, -, -⟩ := hG.closure k K φ hφt hfin
-  have hDerivAux3 := (hG.hGeneratorData2 k K hK.1 φ hφt).2.1
+  obtain ⟨-, hClosureFin, hClosureAlg, -, -⟩ := hG.closure k K φ hφt hfin
+  have hClosureSpec := (hG.hGeneratorData2 k K hK.1 φ hφt).2.1
   have hφc : φ ∈ integralClosureAdjoin k φ := by
     show IsIntegral _ φ
     exact isIntegral_algebraMap (x := (⟨φ, Algebra.subset_adjoin rfl⟩ : Algebra.adjoin k {φ}))
   constructor
   · intro hf
     let A : Subring K := (integralClosureAdjoin k φ).toSubring
-    have : IsDedekindDomain A := hClosure19
+    have : IsDedekindDomain A := hClosureFin
     have : IsFractionRing A K := by
       refine IsFractionRing.of_field A K fun x => ?_
-      obtain ⟨c, hc, hc0, hcx⟩ := hRatioBound x
-      have hMemA : c ∈ integralClosureAdjoin k φ := by
+      obtain ⟨c, hc, hc0, hcx⟩ := hClosureAlg x
+      have hcMem : c ∈ integralClosureAdjoin k φ := by
         show IsIntegral _ c
         exact isIntegral_algebraMap (x := (⟨c, hc⟩ : Algebra.adjoin k {φ}))
-      refine ⟨⟨c * x, hcx⟩, ⟨c, hMemA⟩, ?_⟩
+      refine ⟨⟨c * x, hcx⟩, ⟨c, hcMem⟩, ?_⟩
       exact (mul_div_cancel_left₀ x hc0).symm
     refine (hG.hNormalize4 K A ‹_› ‹_›).1 A le_rfl f fun W hW => ?_
     exact hf W (fun a => hW (Subalgebra.algebraMap_mem (integralClosureAdjoin k φ) a)) ⟨φ, hW hφc, hOrderNeg3⟩
   · intro hf P hP hy
-    exact (hDerivAux3 P hP).2 (hφ P hP hy) hf
+    exact (hClosureSpec P hP).2 (hφ P hP hy) hf
 
 theorem base_change_expansion : BaseChangeConsequenceOfInput := by
-  intro hG hChartInv k K k' K' _ _ _ _ _ _ _ _ _ _ _ _ hK halg hgen j hz
-  obtain ⟨hProj3, hK', hLimit4⟩ := hG.hSecondCompanion2 k K k' K' hK halg hgen
-  have := hProj3
+  intro hG hTransfer2 k K k' K' _ _ _ _ _ _ _ _ _ _ _ _ hK halg hgen j hz
+  obtain ⟨hExt, hK', hExtSpec⟩ := hG.hSecondCompanion2 k K k' K' hK halg hgen
+  have := hExt
   have : PerfectField k' := Algebra.IsAlgebraic.perfectField k
   obtain ⟨z, hz⟩ := hz
   let J : K' →ₐ[k'] k'⸨X⸩ := lift j
   have hIndexJ : ∀ f, J (algebraMap K K' f) = laurentMap k k' (j f) := lift_algebraMap2 j
   have hW : ∀ W : ValuationSubring K', (∀ f, algebraMap K K' f ∈ W ↔ 0 ≤ (j f).order) →
       ∀ f, f ∈ W ↔ 0 ≤ (J f).order := fun W hW f => mem_subsystem_iff j J hIndexJ z hz W hW f
-  have hKAux6 : HasRiemannRochGenus k K _ := ((hG.hArithmeticData2 k K).1 _).2 ⟨hK, rfl⟩
-  obtain ⟨φ, hφ, hOrderNeg3⟩ := hG.closureBound k K _ j hKAux6 ⟨z, hz⟩
-  have hPL := (hG.place_properties k K _ j hKAux6 ⟨z, hz⟩).2
+  have hBase : HasRiemannRochGenus k K _ := ((hG.hArithmeticData2 k K).1 _).2 ⟨hK, rfl⟩
+  obtain ⟨φ, hφ, hOrderNeg3⟩ := hG.closureBound k K _ j hBase ⟨z, hz⟩
+  have hPL := (hG.place_properties k K _ j hBase ⟨z, hz⟩).2
   have hφt : Transcendental k φ := by
     intro hPhi10
     obtain ⟨c, hc⟩ := hK.2 φ hPhi10
@@ -283,7 +283,7 @@ theorem base_change_expansion : BaseChangeConsequenceOfInput := by
     exact lt_irrefl _ hOrderNeg3
   have hφ' : Field.IsRegularAwayFromCenter J (algebraMap K K' φ) := by
     intro P hP hy
-    obtain ⟨y, hyAux2, hy⟩ := hy
+    obtain ⟨y, hyMem, hy⟩ := hy
     have hQ : ∀ a : k, algebraMap k K a ∈ P.comap (algebraMap K K') := fun a => by
       show algebraMap K K' (algebraMap k K a) ∈ P
       rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply k k' K']
@@ -293,20 +293,20 @@ theorem base_change_expansion : BaseChangeConsequenceOfInput := by
     · push Not at hex
       have hQW : ∀ f, algebraMap K K' f ∈ P ↔ 0 ≤ (j f).order := fun f =>
         ⟨fun h => hex f h, fun h => hPL _ hQ hex f h⟩
-      exact absurd ((hW P hQW y).1 hyAux2) (not_le.2 hy)
+      exact absurd ((hW P hQW y).1 hyMem) (not_le.2 hy)
   have hOrderNegJ : (J (algebraMap K K' φ)).order < 0 := by
     rw [hIndexJ, laurentMap_order]
     exact hOrderNeg3
-  have hSetEq6 : {f | Field.IsRegularAwayFromCenter J f} = (integralClosureAdjoin k' (algebraMap K K' φ) : Set K') :=
-    Set.ext fun f => poleBounded_iff_mem_closure hG hK' J hφ' hOrderNegJ (hLimit4 φ hφt).1 f
-  have hLevelSet : {f | Field.IsRegularAwayFromCenter j f} = (integralClosureAdjoin k φ : Set K) :=
+  have hClosureEq : {f | Field.IsRegularAwayFromCenter J f} = (integralClosureAdjoin k' (algebraMap K K' φ) : Set K') :=
+    Set.ext fun f => poleBounded_iff_mem_closure hG hK' J hφ' hOrderNegJ (hExtSpec φ hφt).1 f
+  have hClosureEqBase : {f | Field.IsRegularAwayFromCenter j f} = (integralClosureAdjoin k φ : Set K) :=
     Set.ext fun f => poleBounded_iff_mem_closure hG hK j hφ hOrderNeg3 hφt f
-  have hClosed4 := hChartInv k K k' K' hK halg hgen φ hφt
+  have hTransfer := hTransfer2 k K k' K' hK halg hgen φ hφt
   refine ⟨J, fun f => hIndexJ f, ?_, hW⟩
   show Algebra.adjoin k' (J '' {f | Field.IsRegularAwayFromCenter J f}) = Algebra.adjoin k'
     ((fun y : k⸨X⸩ => y.map (algebraMap k k')) ''
       (Algebra.adjoin k (j '' {f | Field.IsRegularAwayFromCenter j f})))
-  rw [hSetEq6, hLevelSet, hClosed4]
+  rw [hClosureEq, hClosureEqBase, hTransfer]
   have e1 : Algebra.adjoin k (j '' (integralClosureAdjoin k φ : Set K)) = (integralClosureAdjoin k φ).map j := by
     rw [← AlgHom.map_adjoin, Algebra.adjoin_eq]
   have e2 : ∀ T : Set K', Algebra.adjoin k' (J '' (Algebra.adjoin k' T : Set K')) =

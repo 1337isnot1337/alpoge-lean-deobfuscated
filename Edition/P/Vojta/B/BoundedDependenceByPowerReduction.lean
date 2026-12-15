@@ -149,7 +149,7 @@ private theorem exists_bounded_scaled_pow_reduction {τ K : Type} [CommRing K] (
   | succ k ih =>
     obtain ⟨q, -, hqb, hPowReduce2⟩ := ih
     set a := p (e + 1)
-    have hPowBound8 : 2 ^ g * 2 ^ ((g + 1) * k) + 2 ^ g * 2 ^ ((g + 1) * k) =
+    have hDoubleEq : 2 ^ g * 2 ^ ((g + 1) * k) + 2 ^ g * 2 ^ ((g + 1) * k) =
         2 ^ ((g + 1) * (k + 1)) := by
       rw [show (g + 1) * (k + 1) = 1 + g + (g + 1) * k by ring, pow_add, pow_add]; ring
     have hA : ∀ j, (if j = 0 then 0 else a * q (j - 1)).totalDegree ≤ (k + 1) * g ∧
@@ -171,7 +171,7 @@ private theorem exists_bounded_scaled_pow_reduction {τ K : Type} [CommRing K] (
       · simp only [h, ↓reduceIte]
         refine ⟨(totalDegree_sub _ _).trans (max_le (hA j).1 (hB j).1),
           (coeff_norm_sub_le3 _ _).trans ?_⟩
-        rw [← hPowBound8]; exact Nat.add_le_add (hA j).2 (hB j).2
+        rw [← hDoubleEq]; exact Nat.add_le_add (hA j).2 (hB j).2
       · simp [h, coeffNorm]
     · have h1 : ∑ j ∈ range (e + 1), aeval y (p j) * x ^ j = -(aeval y a * x ^ (e + 1)) := by
         rw [Finset.sum_range_succ] at hx; exact eq_neg_of_add_eq_zero_left hx
@@ -216,9 +216,9 @@ private theorem exists_relation_of_power_reductions {τ ι K : Type} [Fintype τ
       omega
     · exact h
   set M := 2 ^ ((g + 1) * D * g) with hM
-  set levelCount := (D + 1) ^ Fintype.card ι with hControl
-  set X := 2 * levelCount * M with hX
-  set B := levelCount * X * M with hB
+  set boxCard := (D + 1) ^ Fintype.card ι with hControl
+  set X := 2 * boxCard * M with hX
+  set B := boxCard * X * M with hB
   set E := g * g * D with hE
   let c : (ι → Fin (D + 1)) → (ι → Fin g) → MvPolynomial τ ℤ :=
     fun α β => ∏ l, a l ^ (D - α l) * q l (α l) (β l)
@@ -236,7 +236,7 @@ private theorem exists_relation_of_power_reductions {τ ι K : Type} [Fintype τ
     rw [Finset.prod_congr rfl fun l _ => h1 l, Fintype.prod_sum]
     refine Finset.sum_congr rfl fun β _ => ?_
     simp only [c, map_prod, ← Finset.prod_mul_distrib]
-  have hcDegree2 : ∀ α β, (c α β).totalDegree ≤ E := by
+  have hDegLe : ∀ α β, (c α β).totalDegree ≤ E := by
     intro α β
     refine (totalDegree_finsetProd _ _).trans ?_
     calc ∑ l, (a l ^ (D - α l) * q l (α l) (β l)).totalDegree
@@ -250,7 +250,7 @@ private theorem exists_relation_of_power_reductions {τ ι K : Type} [Fintype τ
           omega
       _ = Fintype.card ι * (g * D) := by simp
       _ ≤ E := by rw [hE, mul_assoc]; exact Nat.mul_le_mul_right _ hι
-  have hSumNonneg24 : ∀ α β, coeffNorm (c α β) ≤ M := by
+  have hHeightLe : ∀ α β, coeffNorm (c α β) ≤ M := by
     intro α β
     refine (coeff_norm_prod_le2 _ _).trans ?_
     calc ∏ l, coeffNorm (a l ^ (D - α l) * q l (α l) (β l))
@@ -289,7 +289,7 @@ private theorem exists_relation_of_power_reductions {τ ι K : Type} [Fintype τ
     calc (B + B + 1) ^ (g ^ Fintype.card ι * (E + 1) ^ Fintype.card τ)
         < ((X + 1) ^ 2) ^ (g ^ Fintype.card ι * (E + 1) ^ Fintype.card τ) :=
           Nat.pow_lt_pow_left h1 hT.ne'
-      _ ≤ (X + 1) ^ levelCount := by rw [← pow_mul]; exact Nat.pow_le_pow_right (Nat.succ_pos _) hcard
+      _ ≤ (X + 1) ^ boxCard := by rw [← pow_mul]; exact Nat.pow_le_pow_right (Nat.succ_pos _) hcard
   have hmaps : ∀ x ∈ s, Φ x ∈ t := by
     intro x hx
     simp only [s, Fintype.mem_piFinset, Finset.mem_Icc] at hx
@@ -301,9 +301,9 @@ private theorem exists_relation_of_power_reductions {τ ι K : Type} [Fintype τ
           refine mul_le_mul (abs_le.mpr ⟨by linarith [(hx α).1], (hx α).2⟩) ?_ (abs_nonneg _)
             (by positivity)
           rw [Int.abs_eq_natAbs]
-          exact_mod_cast (coeff_natAbs_le_coeff_norm _ _).trans (hSumNonneg24 α coeffIndex.1)
+          exact_mod_cast (coeff_natAbs_le_coeff_norm _ _).trans (hHeightLe α coeffIndex.1)
       _ = B := by simp [hB, hControl]; ring
-  obtain ⟨x, hx, x', hx', hNonzero, hΦ⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to hst hmaps
+  obtain ⟨x, hx, x', hx', hNe, hΦ⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to hst hmaps
   set w := x - x' with hw
   have hw0 : ∀ β, ∑ α, C (w α) * c α β = 0 := by
     intro β
@@ -322,12 +322,12 @@ private theorem exists_relation_of_power_reductions {τ ι K : Type} [Fintype τ
       have h1 : (c α β).coeff m = 0 := by
         by_contra h
         exact absurd ((exponent_le_total_degree_of_mem_support3 (mem_support_iff.mpr h) i).trans
-          (hcDegree2 α β)) (not_le.mpr hi)
+          (hDegLe α β)) (not_le.mpr hi)
       rw [h1, mul_zero]
   have hrel : ∑ α, (w α : K) * ∏ l, z l ^ (α l : ℕ) = 0 := by
-    have hProdBound : (∏ l, aeval y (a l) ^ D) ≠ 0 :=
+    have hProdNeZero : (∏ l, aeval y (a l) ^ D) ≠ 0 :=
       Finset.prod_ne_zero_iff.mpr fun l _ => pow_ne_zero _ (ha l)
-    refine (mul_eq_zero.mp ?_).resolve_left hProdBound
+    refine (mul_eq_zero.mp ?_).resolve_left hProdNeZero
     rw [Finset.mul_sum]
     calc ∑ α, (∏ l, aeval y (a l) ^ D) * ((w α : K) * ∏ l, z l ^ (α l : ℕ))
         = ∑ α, (w α : K) * ∑ β, aeval y (c α β) * ∏ l, z l ^ (β l : ℕ) :=
@@ -339,21 +339,21 @@ private theorem exists_relation_of_power_reductions {τ ι K : Type} [Fintype τ
           simp only [eq_intCast]
           ring
       _ = 0 := by simp only [hw0, map_zero, zero_mul, Finset.sum_const_zero]
-  let to_exp_poly : (ι → Fin (D + 1)) → ι →₀ ℕ := fun α => Finsupp.equivFunOnFinite.symm fun l => (α l : ℕ)
-  have hAuxStep : Function.Injective to_exp_poly := by
+  let toExponent : (ι → Fin (D + 1)) → ι →₀ ℕ := fun α => Finsupp.equivFunOnFinite.symm fun l => (α l : ℕ)
+  have hExpInj : Function.Injective toExponent := by
     intro α α' h
     funext l
-    exact Fin.ext (by simpa [to_exp_poly] using DFunLike.congr_fun h l)
-  refine ⟨∑ α, monomial (to_exp_poly α) (w α), ?_, ?_, ?_, ?_⟩
-  · obtain ⟨α0, hα0⟩ := Function.ne_iff.mp (sub_ne_zero.mpr hNonzero)
+    exact Fin.ext (by simpa [toExponent] using DFunLike.congr_fun h l)
+  refine ⟨∑ α, monomial (toExponent α) (w α), ?_, ?_, ?_, ?_⟩
+  · obtain ⟨α0, hα0⟩ := Function.ne_iff.mp (sub_ne_zero.mpr hNe)
     intro h
-    have h1 := congrArg (fun P : MvPolynomial ι ℤ => P.coeff (to_exp_poly α0)) h
-    simp only [coeff_sum, coeff_monomial, hAuxStep.eq_iff] at h1
+    have h1 := congrArg (fun P : MvPolynomial ι ℤ => P.coeff (toExponent α0)) h
+    simp only [coeff_sum, coeff_monomial, hExpInj.eq_iff] at h1
     simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at h1
     exact hα0 h1
   · refine totalDegree_finsetSum_le fun α _ => (totalDegree_monomial_le _ _).trans ?_
     rw [Finsupp.sum_fintype _ _ fun _ => rfl]
-    simp only [to_exp_poly, Finsupp.coe_equivFunOnFinite_symm, id]
+    simp only [toExponent, Finsupp.coe_equivFunOnFinite_symm, id]
     calc ∑ l, (α l : ℕ) ≤ ∑ _l : ι, D :=
           Finset.sum_le_sum fun l _ => Nat.lt_succ_iff.mp (α l).isLt
       _ ≤ g * D := by
@@ -367,12 +367,12 @@ private theorem exists_relation_of_power_reductions {τ ι K : Type} [Fintype τ
           simp only [Finset.mem_Icc] at h1 h2
           simp only [w, Pi.sub_apply]
           omega
-      _ = 2 * levelCount ^ 2 * M := by simp [hX, hControl]; ring
+      _ = 2 * boxCard ^ 2 * M := by simp [hX, hControl]; ring
   · simp only [map_sum, aeval_monomial]
     rw [← hrel]
     refine Finset.sum_congr rfl fun α _ => ?_
     rw [Finsupp.prod_fintype _ _ fun _ => pow_zero _]
-    simp [to_exp_poly]
+    simp [toExponent]
 
 private theorem twice_scaled_pow_le_succ_pow (g m n D : ℕ) (hg : 1 ≤ g) (hnm : n + 1 ≤ m) (hm : m ≤ g)
     (hD : 2 * g ^ (3 * g) ≤ D + 1) : 2 * (g ^ m * (g * g * D + 1) ^ n) ≤ (D + 1) ^ m := by
@@ -396,15 +396,15 @@ private theorem degree_and_coeff_bounds_of_lift (G G' : ℕ → ℕ) (hGG' : Lif
   obtain ⟨⟨-, hG⟩, hG'⟩ := hGG'
   set D := 2 * g ^ (3 * g)
   set u := G g with huDef
-  have auxiliaryBlockCompatibility : ∀ b, b ≤ G b := fun b =>
+  have hLeG : ∀ b, b ≤ G b := fun b =>
     (Nat.le_succ_of_le (Nat.le_succ b)).trans ((Nat.le_self_pow (by omega) _).trans (hG b))
   have hGLe9 : G u ≤ G' g := by
     refine le_trans ?_ (hG' g)
     rw [show 99 = 97 + 2 from rfl, Function.iterate_add_apply]
-    exact Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 97 (G^[2] g)
+    exact Function.id_le_iterate_of_id_le hLeG 97 (G^[2] g)
   have hu : (g + 2) ^ (g + 2) ≤ u := hG g
   have hw : (u + 2) ^ (u + 2) ≤ G u := hG u
-  have hPow27 : 27 ≤ u := by
+  have hUGe27 : 27 ≤ u := by
     refine le_trans ?_ hu
     calc 27 = 3 ^ 3 := by norm_num
       _ ≤ 3 ^ (g + 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -422,40 +422,40 @@ private theorem degree_and_coeff_bounds_of_lift (G G' : ℕ → ℕ) (hGG' : Lif
           omega
       _ = ((g + 2) ^ (g + 2)) ^ 3 := by rw [← pow_add, ← pow_mul]; ring_nf
       _ ≤ u ^ 3 := Nat.pow_le_pow_left hu 3
-  have hPolyBound4 : u ^ 4 ≤ (u + 2) ^ (u + 2) :=
+  have hPow4Le : u ^ 4 ≤ (u + 2) ^ (u + 2) :=
     (Nat.pow_le_pow_left (by omega) 4).trans (Nat.pow_le_pow_right (by omega) (by omega))
   constructor
   · calc g * D ≤ u * u ^ 3 := Nat.mul_le_mul (by omega) (by omega)
       _ = u ^ 4 := by ring
-      _ ≤ G' g := hPolyBound4.trans (hw.trans hGLe9)
-  · have huBound6 : u ^ 3 ≤ 2 ^ (3 * u) := by
+      _ ≤ G' g := hPow4Le.trans (hw.trans hGLe9)
+  · have hCubeLe : u ^ 3 ≤ 2 ^ (3 * u) := by
       rw [pow_mul']
       exact Nat.pow_le_pow_left Nat.lt_two_pow_self.le 3
     have hA : (D + 1) ^ m ≤ 2 ^ (3 * u * u) :=
-      calc (D + 1) ^ m ≤ (2 ^ (3 * u)) ^ m := Nat.pow_le_pow_left (hD1.trans huBound6) m
+      calc (D + 1) ^ m ≤ (2 ^ (3 * u)) ^ m := Nat.pow_le_pow_left (hD1.trans hCubeLe) m
         _ = 2 ^ (3 * u * m) := by rw [← pow_mul]
         _ ≤ 2 ^ (3 * u * u) :=
           Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_left _ (by omega))
     have hE : (g + 1) * D * g ≤ u * u ^ 3 * u :=
       Nat.mul_le_mul (Nat.mul_le_mul hgu (by omega)) (by omega)
-    have hExp : 1 + 3 * u * u * 2 + u * u ^ 3 * u ≤ G' g := by
+    have hSumLeG : 1 + 3 * u * u * 2 + u * u ^ 3 * u ≤ G' g := by
       have e1 : (u + 2) ^ 6 =
           u ^ 6 + 12 * u ^ 5 + 60 * u ^ 4 + 160 * u ^ 3 + 240 * u ^ 2 + 192 * u + 64 := by ring
       have e2 : u * u ^ 3 * u = u ^ 5 := by ring
-      have e3 : 3 * u * u * 2 = 6 * u ^ 2 := by ring
-      have h6 : (u + 2) ^ 6 ≤ (u + 2) ^ (u + 2) := Nat.pow_le_pow_right (by omega) (by omega)
+      have hSixSq : 3 * u * u * 2 = 6 * u ^ 2 := by ring
+      have hPow6Le : (u + 2) ^ 6 ≤ (u + 2) ^ (u + 2) := Nat.pow_le_pow_right (by omega) (by omega)
       omega
     calc 2 * ((D + 1) ^ m) ^ 2 * 2 ^ ((g + 1) * D * g)
         ≤ 2 ^ 1 * (2 ^ (3 * u * u)) ^ 2 * 2 ^ (u * u ^ 3 * u) :=
           Nat.mul_le_mul (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hA 2))
             (Nat.pow_le_pow_right (by norm_num) hE)
       _ = 2 ^ (1 + 3 * u * u * 2 + u * u ^ 3 * u) := by rw [← pow_mul, ← pow_add, ← pow_add]
-      _ ≤ 2 ^ G' g := Nat.pow_le_pow_right (by norm_num) hExp
+      _ ≤ 2 ^ G' g := Nat.pow_le_pow_right (by norm_num) hSumLeG
 
 theorem uniform_power_four_mass_gap : CountOfLift := by
   intro G G' hGG' E g ι _ z hF hlt
   classical
-  obtain ⟨-, hCardLe39, hz⟩ := hF
+  obtain ⟨-, hFSpec, hz⟩ := hF
   choose P hP0 hPb hPz using hz
   have hg : 1 ≤ g := by omega
   let p : ι → Polynomial (MvPolynomial E.τ ℤ) := fun l => optionEquivLeft ℤ E.τ (P l)
@@ -466,7 +466,7 @@ theorem uniform_power_four_mass_gap : CountOfLift := by
       have h := hPz l
       rw [aeval_eq_eval2_option_equiv_left2, Polynomial.eval₂_eq_sum_range] at h
       exact h
-  have hdeg : ∀ l, 1 ≤ (p l).natDegree := by
+  have hDegPos : ∀ l, 1 ≤ (p l).natDegree := by
     intro l
     by_contra h
     have h0 : (p l).natDegree = 0 := by omega
@@ -486,24 +486,24 @@ theorem uniform_power_four_mass_gap : CountOfLift := by
       (coeff_norm_option_coeff_le _ _).trans (hPb l).2⟩
   have hx : ∀ l, ∑ j ∈ range ((p l).natDegree - 1 + 2), aeval E.y ((p l).coeff j) * z l ^ j = 0 :=
     fun l => by
-      rw [show (p l).natDegree - 1 + 2 = (p l).natDegree + 1 by have := hdeg l; omega]
+      rw [show (p l).natDegree - 1 + 2 = (p l).natDegree + 1 by have := hDegPos l; omega]
       exact hrel l
   choose q hqPos2 hqb hPowReduce2 using fun l k => exists_bounded_scaled_pow_reduction E.y (z l) (fun j => (p l).coeff j)
     ((p l).natDegree - 1) g (hx l) (hpb l) k
   have ha : ∀ l, aeval E.y ((p l).coeff ((p l).natDegree - 1 + 1)) ≠ 0 := fun l =>
     aeval_int_ne_zero_of_algebraic_independent3 E.indep (by
-      rw [Nat.sub_add_cancel (hdeg l)]
+      rw [Nat.sub_add_cancel (hDegPos l)]
       exact Polynomial.leadingCoeff_ne_zero.mpr (hp0 l))
-  have hEvalAux8 : ∀ l k, aeval E.y ((p l).coeff ((p l).natDegree - 1 + 1)) ^ k * z l ^ k =
+  have hCoeffPow : ∀ l k, aeval E.y ((p l).coeff ((p l).natDegree - 1 + 1)) ^ k * z l ^ k =
       ∑ j : Fin g, aeval E.y (q l k j) * z l ^ (j : ℕ) := by
     intro l k
     rw [hPowReduce2 l k, Fin.sum_univ_eq_sum_range (fun j => aeval E.y (q l k j) * z l ^ j)]
     refine Finset.sum_subset (Finset.range_subset_range.mpr (by have := hnd l; omega))
       fun j _ hj => ?_
     rw [hqPos2 l k j (by simp only [Finset.mem_range, not_lt] at hj; omega), map_zero, zero_mul]
-  obtain ⟨H, hHNonneg, hHDegree, hLin, hEstimate11⟩ := exists_relation_of_power_reductions E.y z g (2 * g ^ (3 * g))
-    hCardLe39 _ ha (fun l => hpb l _) q hqb hEvalAux8 (twice_scaled_pow_le_succ_pow g _ _ _ hg hlt hCardLe39 (by omega))
-  obtain ⟨h1, h2⟩ := degree_and_coeff_bounds_of_lift G G' hGG' g _ hg hCardLe39
-  exact ⟨H, hHNonneg, ⟨hHDegree.trans h1, hLin.trans h2⟩, hEstimate11⟩
+  obtain ⟨H, hHNonneg, hHDegree, hLin, hEstimate⟩ := exists_relation_of_power_reductions E.y z g (2 * g ^ (3 * g))
+    hFSpec _ ha (fun l => hpb l _) q hqb hCoeffPow (twice_scaled_pow_le_succ_pow g _ _ _ hg hlt hFSpec (by omega))
+  obtain ⟨h1, h2⟩ := degree_and_coeff_bounds_of_lift G G' hGG' g _ hg hFSpec
+  exact ⟨H, hHNonneg, ⟨hHDegree.trans h1, hLin.trans h2⟩, hEstimate⟩
 
 end ArithmeticCore.V.Vojta.Size2

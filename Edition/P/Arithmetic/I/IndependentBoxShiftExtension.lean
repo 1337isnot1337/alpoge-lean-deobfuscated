@@ -27,28 +27,28 @@ theorem map_pair_eq_prod_of_disjoint {Γ Δ : Type} [MeasurableSpace Γ] [Measur
   (indepFun_of_indep (AuxiliaryTheory.PrimeCoordinates.indep_of_disjoint_supports hf hg hd)).map_prod_eq_prod_map_map
     (measurable_of_local ⟨I, hf⟩).aemeasurable (measurable_of_local ⟨I', hg⟩).aemeasurable
 
-theorem joint_shift_dist_le_sum_add_tail {σ τ : Type} [Fintype σ] [Fintype τ] (zFamily : SampleDomain → σ → ℤ)
-    (coordY coordZ : SampleDomain → τ → ℤ) (w N : τ → ℝ)
-    (hLocX7 : Loc zFamily) (secondIndex : Loc coordY) (hLocZ6 : Loc coordZ) (hN : ∀ β, 0 ≤ N β)
-    (hind : pairConsistencyIndicator.map (fun ω => (coordZ ω, (zFamily ω, coordY ω))) =
-      (Measure.pi fun β => box_estimate_of_components (w β)).prod (pairConsistencyIndicator.map fun ω => (zFamily ω, coordY ω))) :
-    totalVariationDistance (pairConsistencyIndicator.map fun ω => (coordZ ω + coordY ω, (zFamily ω, coordY ω)))
-             ((Measure.pi fun β => box_estimate_of_components (w β)).prod (pairConsistencyIndicator.map fun ω => (zFamily ω, coordY ω))) ≤
-      (∑ β, 2 * N β / Real.exp (w β)) + pairConsistencyIndicator.real {ω | ∃ β, N β < |(coordY ω β : ℝ)|} := by
-  have lA2 : Loc fun ω => (zFamily ω, coordY ω) := hLocX7.pair2 secondIndex
-  have hLocTriple : Loc fun ω => (coordZ ω, (zFamily ω, coordY ω)) := hLocZ6.pair2 lA2
-  have hm : (pairConsistencyIndicator.map fun ω => (coordZ ω + coordY ω, (zFamily ω, coordY ω))) =
-      ((Measure.pi fun β => box_estimate_of_components (w β)).prod (pairConsistencyIndicator.map fun ω => (zFamily ω, coordY ω))).map
+theorem joint_shift_dist_le_sum_add_tail {σ τ : Type} [Fintype σ] [Fintype τ] (lowerFamily2 : SampleDomain → σ → ℤ)
+    (tailFamily coordZ : SampleDomain → τ → ℤ) (w N : τ → ℝ)
+    (hLocX7 : Loc lowerFamily2) (secondIndex : Loc tailFamily) (hLocZ6 : Loc coordZ) (hN : ∀ β, 0 ≤ N β)
+    (hind : pairConsistencyIndicator.map (fun ω => (coordZ ω, (lowerFamily2 ω, tailFamily ω))) =
+      (Measure.pi fun β => box_estimate_of_components (w β)).prod (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω))) :
+    totalVariationDistance (pairConsistencyIndicator.map fun ω => (coordZ ω + tailFamily ω, (lowerFamily2 ω, tailFamily ω)))
+             ((Measure.pi fun β => box_estimate_of_components (w β)).prod (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω))) ≤
+      (∑ β, 2 * N β / Real.exp (w β)) + pairConsistencyIndicator.real {ω | ∃ β, N β < |(tailFamily ω β : ℝ)|} := by
+  have hPairLow : Loc fun ω => (lowerFamily2 ω, tailFamily ω) := hLocX7.pair2 secondIndex
+  have hLocTriple : Loc fun ω => (coordZ ω, (lowerFamily2 ω, tailFamily ω)) := hLocZ6.pair2 hPairLow
+  have hm : (pairConsistencyIndicator.map fun ω => (coordZ ω + tailFamily ω, (lowerFamily2 ω, tailFamily ω))) =
+      ((Measure.pi fun β => box_estimate_of_components (w β)).prod (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω))).map
         (fun c => (c.1 + c.2.2, c.2)) := by
     rw [← hind, Measure.map_map Measurable.of_discrete (measurable_of_local hLocTriple)]
     rfl
-  have hProb3 : (pairConsistencyIndicator.map fun ω => (zFamily ω, coordY ω)).real {v | ∃ β, N β < |(v.2 β : ℝ)|} =
-      pairConsistencyIndicator.real {ω | ∃ β, N β < |(coordY ω β : ℝ)|} := by
-    rw [map_measureReal_apply (measurable_of_local lA2) MeasurableSet.of_discrete]
+  have hProb3 : (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω)).real {v | ∃ β, N β < |(v.2 β : ℝ)|} =
+      pairConsistencyIndicator.real {ω | ∃ β, N β < |(tailFamily ω β : ℝ)|} := by
+    rw [map_measureReal_apply (measurable_of_local hPairLow) MeasurableSet.of_discrete]
     rfl
   rw [hm, ← hProb3]
   refine tvDist_skew_prod_le (Measure.pi fun β => box_estimate_of_components (w β)) (Measure.pi fun β => box_estimate_of_components (w β))
-    (pairConsistencyIndicator.map fun ω => (zFamily ω, coordY ω)) (fun v x => x + v.2) {v | ∃ β, N β < |(v.2 β : ℝ)|}
+    (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω)) (fun v x => x + v.2) {v | ∃ β, N β < |(v.2 β : ℝ)|}
     (Finset.sum_nonneg fun β _ => by have := hN β; positivity) fun v hVMem => ?_
   have hv' : ∀ β, |(v.2 β : ℝ)| ≤ N β := fun β => not_lt.1 fun h => hVMem ⟨β, h⟩
   have e : (Measure.pi fun β => box_estimate_of_components (w β)).map (fun x => x + v.2) =
@@ -61,45 +61,45 @@ theorem joint_shift_dist_le_sum_add_tail {σ τ : Type} [Fintype σ] [Fintype τ
   gcongr
   exact hv' β
 
-theorem tv_sum_family_shifted_box_le {σ τ : Type} [Fintype σ] [Fintype τ] (zFamily : SampleDomain → σ → ℤ)
-    (coordY coordZ : SampleDomain → τ → ℤ) (z : σ → ℝ)
-    (w N : τ → ℝ) (π π' : ℝ) (hLocX7 : Loc zFamily) (secondIndex : Loc coordY) (hLocZ6 : Loc coordZ) (hN : ∀ β, 0 ≤ N β)
-    (hind : pairConsistencyIndicator.map (fun ω => (coordZ ω, (zFamily ω, coordY ω))) =
-      (Measure.pi fun β => box_estimate_of_components (w β)).prod (pairConsistencyIndicator.map fun ω => (zFamily ω, coordY ω)))
-    (hc : totalVariationDistance (pairConsistencyIndicator.map zFamily) (Measure.pi fun α => box_estimate_of_components (z α)) ≤ π)
-    (hProb3 : pairConsistencyIndicator.real {ω | ∃ β, N β < |(coordY ω β : ℝ)|} ≤ π') :
-    totalVariationDistance (pairConsistencyIndicator.map fun ω i => Sum.elim (zFamily ω) (coordZ ω + coordY ω) i)
+theorem tv_sum_family_shifted_box_le {σ τ : Type} [Fintype σ] [Fintype τ] (lowerFamily2 : SampleDomain → σ → ℤ)
+    (tailFamily coordZ : SampleDomain → τ → ℤ) (z : σ → ℝ)
+    (w N : τ → ℝ) (π π' : ℝ) (hLocX7 : Loc lowerFamily2) (secondIndex : Loc tailFamily) (hLocZ6 : Loc coordZ) (hN : ∀ β, 0 ≤ N β)
+    (hind : pairConsistencyIndicator.map (fun ω => (coordZ ω, (lowerFamily2 ω, tailFamily ω))) =
+      (Measure.pi fun β => box_estimate_of_components (w β)).prod (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω)))
+    (hc : totalVariationDistance (pairConsistencyIndicator.map lowerFamily2) (Measure.pi fun α => box_estimate_of_components (z α)) ≤ π)
+    (hProb3 : pairConsistencyIndicator.real {ω | ∃ β, N β < |(tailFamily ω β : ℝ)|} ≤ π') :
+    totalVariationDistance (pairConsistencyIndicator.map fun ω i => Sum.elim (lowerFamily2 ω) (coordZ ω + tailFamily ω) i)
              (Measure.pi fun i => box_estimate_of_components (Sum.elim z w i)) ≤
       π + π' + ∑ β, 2 * N β / Real.exp (w β) := by
-  have lA2 : Loc fun ω => (zFamily ω, coordY ω) := hLocX7.pair2 secondIndex
-  have hLift25 : Loc fun ω => (coordZ ω + coordY ω, (zFamily ω, coordY ω)) :=
-      (hLocZ6.pair2 lA2).comp fun c => (c.1 + c.2.2, c.2)
+  have hPairLow : Loc fun ω => (lowerFamily2 ω, tailFamily ω) := hLocX7.pair2 secondIndex
+  have hPairLoc : Loc fun ω => (coordZ ω + tailFamily ω, (lowerFamily2 ω, tailFamily ω)) :=
+      (hLocZ6.pair2 hPairLow).comp fun c => (c.1 + c.2.2, c.2)
   set P := Measure.pi fun β => box_estimate_of_components (w β) with hP
   set g : (τ → ℤ) × ((σ → ℤ) × (τ → ℤ)) → (σ ⊕ τ → ℤ) := fun c => Sum.elim c.2.1 c.1 with hg
   set h : (σ → ℤ) × (τ → ℤ) → (σ ⊕ τ → ℤ) := fun c => Sum.elim c.1 c.2 with hh
-  have h1 := joint_shift_dist_le_sum_add_tail zFamily coordY coordZ w N hLocX7 secondIndex hLocZ6 hN hind
-  have h2 := total_variation_map_le (pairConsistencyIndicator.map fun ω => (coordZ ω + coordY ω, (zFamily ω, coordY ω)))
-      (P.prod (pairConsistencyIndicator.map fun ω => (zFamily ω, coordY ω))) g
-  have e1 : (pairConsistencyIndicator.map fun ω => (coordZ ω + coordY ω, (zFamily ω, coordY ω))).map g =
-      pairConsistencyIndicator.map fun ω i => Sum.elim (zFamily ω) (coordZ ω + coordY ω) i := by
-    rw [Measure.map_map Measurable.of_discrete (measurable_of_local hLift25)]
+  have h1 := joint_shift_dist_le_sum_add_tail lowerFamily2 tailFamily coordZ w N hLocX7 secondIndex hLocZ6 hN hind
+  have h2 := total_variation_map_le (pairConsistencyIndicator.map fun ω => (coordZ ω + tailFamily ω, (lowerFamily2 ω, tailFamily ω)))
+      (P.prod (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω))) g
+  have e1 : (pairConsistencyIndicator.map fun ω => (coordZ ω + tailFamily ω, (lowerFamily2 ω, tailFamily ω))).map g =
+      pairConsistencyIndicator.map fun ω i => Sum.elim (lowerFamily2 ω) (coordZ ω + tailFamily ω) i := by
+    rw [Measure.map_map Measurable.of_discrete (measurable_of_local hPairLoc)]
     rfl
-  have e2 : (P.prod (pairConsistencyIndicator.map fun ω => (zFamily ω, coordY ω))).map g = ((pairConsistencyIndicator.map zFamily).prod P).map h := by
-    calc (P.prod (pairConsistencyIndicator.map fun ω => (zFamily ω, coordY ω))).map g
-        = ((P.prod (pairConsistencyIndicator.map fun ω => (zFamily ω, coordY ω))).map Prod.swap).map
+  have e2 : (P.prod (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω))).map g = ((pairConsistencyIndicator.map lowerFamily2).prod P).map h := by
+    calc (P.prod (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω))).map g
+        = ((P.prod (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω))).map Prod.swap).map
             (fun c : ((σ → ℤ) × (τ → ℤ)) × (τ → ℤ) => Sum.elim c.1.1 c.2) := by
           rw [Measure.map_map Measurable.of_discrete measurable_swap]
           rfl
-      _ = ((pairConsistencyIndicator.map fun ω => (zFamily ω, coordY ω)).prod P).map
+      _ = ((pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω)).prod P).map
             (fun c : ((σ → ℤ) × (τ → ℤ)) × (τ → ℤ) => Sum.elim c.1.1 c.2) := by
           rw [Measure.prod_swap]
-      _ = (((pairConsistencyIndicator.map fun ω => (zFamily ω, coordY ω)).prod P).map (Prod.map Prod.fst id)).map h := by
+      _ = (((pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω)).prod P).map (Prod.map Prod.fst id)).map h := by
           rw [Measure.map_map Measurable.of_discrete Measurable.of_discrete]
           rfl
-      _ = (((pairConsistencyIndicator.map fun ω => (zFamily ω, coordY ω)).map Prod.fst).prod (P.map id)).map h := by
+      _ = (((pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω)).map Prod.fst).prod (P.map id)).map h := by
           rw [Measure.map_prod_map _ _ Measurable.of_discrete measurable_id]
-      _ = ((pairConsistencyIndicator.map zFamily).prod P).map h := by
-          rw [Measure.map_id, Measure.map_map measurable_fst (measurable_of_local lA2)]
+      _ = ((pairConsistencyIndicator.map lowerFamily2).prod P).map h := by
+          rw [Measure.map_id, Measure.map_map measurable_fst (measurable_of_local hPairLow)]
           rfl
   have hPiSumEq : Measure.pi (fun i => box_estimate_of_components (Sum.elim z w i)) =
       ((Measure.pi fun α => box_estimate_of_components (z α)).prod P).map h := by
@@ -107,13 +107,13 @@ theorem tv_sum_family_shifted_box_le {σ τ : Type} [Fintype σ] [Fintype τ] (z
     congr 1
     funext i
     cases i <;> rfl
-  have h3 := total_variation_map_le ((pairConsistencyIndicator.map zFamily).prod P) ((Measure.pi fun α => box_estimate_of_components (z α)).prod P) h
-  have h4 := total_variation_prod_le (pairConsistencyIndicator.map zFamily) (Measure.pi fun α => box_estimate_of_components (z α)) P P
+  have h3 := total_variation_map_le ((pairConsistencyIndicator.map lowerFamily2).prod P) ((Measure.pi fun α => box_estimate_of_components (z α)).prod P) h
+  have h4 := total_variation_prod_le (pairConsistencyIndicator.map lowerFamily2) (Measure.pi fun α => box_estimate_of_components (z α)) P P
   rw [total_variation_self, add_zero] at h4
   rw [e1, e2] at h2
   rw [hPiSumEq]
-  have h5 := total_variation_triangle (pairConsistencyIndicator.map fun ω i => Sum.elim (zFamily ω) (coordZ ω + coordY ω) i)
-      (((pairConsistencyIndicator.map zFamily).prod P).map h)
+  have h5 := total_variation_triangle (pairConsistencyIndicator.map fun ω i => Sum.elim (lowerFamily2 ω) (coordZ ω + tailFamily ω) i)
+      (((pairConsistencyIndicator.map lowerFamily2).prod P).map h)
     (((Measure.pi fun α => box_estimate_of_components (z α)).prod P).map h)
   linarith
 

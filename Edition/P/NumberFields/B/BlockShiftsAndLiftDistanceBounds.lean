@@ -99,7 +99,7 @@ theorem local_frame_replicated_block_rows {A : LocalExpansionData} (P : A.pairCo
     (hu : IsUnit (P.2 (Matrix.of fun β β' => tripleForm w' β (k β')).det)) :
     IsFrameAtPrime P (replicatedBlockRows (ι := ι) w w' k) := by
   set f : A.CoordPolynomial →+* PrimeCoordinates.PrimeFieldClosure P.1 := WittVector.constantCoeff.comp P.2 with hf
-  have hDetAux4 : (Matrix.of fun β β' => f (tripleForm w' β (k β'))).det ≠ 0 := by
+  have hDetNe78 : (Matrix.of fun β β' => f (tripleForm w' β (k β'))).det ≠ 0 := by
     have e := f.map_det (Matrix.of fun β β' => tripleForm w' β (k β'))
     have e' : f.mapMatrix (Matrix.of fun β β' => tripleForm w' β (k β')) =
         Matrix.of fun β β' => f (tripleForm w' β (k β')) := by
@@ -108,7 +108,7 @@ theorem local_frame_replicated_block_rows {A : LocalExpansionData} (P : A.pairCo
     rw [e', hf] at e
     rw [← e]
     exact (hu.map WittVector.constantCoeff).ne_zero
-  refine linear_independent_replicated_rows (fun α l => (P.2 (Sum.elim w w' α l)).coeff 0) _ _ hw hDetAux4
+  refine linear_independent_replicated_rows (fun α l => (P.2 (Sum.elim w w' α l)).coeff 0) _ _ hw hDetNe78
     (fun α l => rfl) (fun α m => ?_) (fun i β l => rfl) (fun i β i' β' => ?_)
   · simp [replicatedBlockRows]
   · simp only [Matrix.of_apply, replicatedBlockRows, hf, RingHom.comp_apply, WittVector.constantCoeff_apply]
@@ -173,7 +173,7 @@ theorem parameter_bounds_and_identities {A : LocalExpansionData} {n : ℕ} {L : 
     2 * L.J ^ 2 + (L.U : ℝ) ^ 14 * L.S.levelBounds3 ≤ L.μ₁ := by
   obtain ⟨⟨hU, hEnergyNonneg, hTenNLeU⟩, ⟨hLamBound, -, hErrorBound⟩, -, hEstimateAux, ⟨hKParam, -, hJ2, -⟩, -,
     ⟨hsize, -, hH, hUx⟩⟩ := hL
-  have hNeg : (100 : ℝ) ≤ L.U := by exact_mod_cast hU
+  have hULe13 : (100 : ℝ) ≤ L.U := by exact_mod_cast hU
   have hUPos : (0 : ℝ) < L.U := by linarith
   have hTenNLeU2 : 10 * (n : ℝ) ≤ L.U := by exact_mod_cast hTenNLeU
   have hU6LeLam : (L.U : ℝ) ^ 6 ≤ L.S.lam := (pow_le_pow_right₀ (by linarith) (by norm_num)).trans hLamBound
@@ -189,7 +189,7 @@ theorem parameter_bounds_and_identities {A : LocalExpansionData} {n : ℕ} {L : 
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [LiftParameters.ε, le_div_iff₀ hUPowFive]
     linarith
-  · have hProductBound3 : L.S.sizeLogCost * (L.U : ℝ) ^ 3 ≤ (L.S.lam : ℝ) ^ 2 * L.J := by
+  · have hCostBound5 : L.S.sizeLogCost * (L.U : ℝ) ^ 3 ≤ (L.S.lam : ℝ) ^ 2 * L.J := by
       have e1 : L.S.sizeLogCost ≤ 2 * (L.S.c₀ * (L.S.depth5 : ℝ) ^ 3) := by
         rw [IntervalDimensionModel.sizeLogCost]
         have : (L.S.depth5 : ℝ) ^ 2 ≤ (L.S.depth5 : ℝ) ^ 3 := pow_le_pow_right₀ hOneLeWidth (by norm_num)
@@ -205,7 +205,7 @@ theorem parameter_bounds_and_identities {A : LocalExpansionData} {n : ℕ} {L : 
         _ ≤ 2 * L.J := by linarith
         _ ≤ (L.S.lam : ℝ) ^ 2 * L.J := mul_le_mul_of_nonneg_right hExpEqPow2 hJNonneg
     rw [LiftParameters.h, le_div_iff₀ hU3Pos]
-    exact hProductBound3
+    exact hCostBound5
   · rw [LiftParameters.top, LiftParameters.h]
     field_simp
   · rw [LiftParameters.h]
@@ -231,7 +231,7 @@ theorem lift_exp_errors_le_pi {A : LocalExpansionData} {n : ℕ} {L : LiftParame
     (hm : m ≤ L.N + L.U ^ 15) :
     2 * (m : ℝ) * Real.exp (n * L.S.logP2 - L.x) ≤ L.π ∧ 2 * (m : ℝ) * Real.exp (-L.x) ≤ L.π := by
   obtain ⟨⟨hU, -, -⟩, -, -, -, -, ⟨-, -, hπ, hLParam, hN, -⟩, -⟩ := hL
-  have hNeg : (100 : ℝ) ≤ L.U := by exact_mod_cast hU
+  have hULe13 : (100 : ℝ) ≤ L.U := by exact_mod_cast hU
   have hOneLeN : (1 : ℝ) ≤ L.N := by exact_mod_cast hN
   have hm' : (m : ℝ) ≤ L.N + (L.U : ℝ) ^ 15 := by exact_mod_cast hm
   have hUPowFifteen : (1 : ℝ) ≤ (L.U : ℝ) ^ 15 := one_le_pow₀ (by linarith)
@@ -357,11 +357,11 @@ end LiftDistance
 open LiftDistance in
 theorem lift_distance_reduction : witnessReduction := by
   intro hMost hInitial hModelGeom2 hFrameLaws2 hExtension24 hSumAux hTruncFiber A n L hL 𝒜 σ _ _ _ _ σ' _ _ z w w' a k D c hWithin hσ'
-    hKernelEq hDetAux4 hDetAux3 hk hLift2 Z hDataZ
+    hKernelEq hDetNe78 hDetAux3 hk hLift2 Z hDataZ
   obtain ⟨y, hYMem2, hYSpec2⟩ := hLift2 Z hDataZ
   obtain ⟨-, -, -, -, disagreement_map, -, -, hFiniteFamily, hBoxApprox, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
     -, -, mod_approx_mono2, -, hAuxConclusion2, -, -⟩ := ArithmeticCore.E.witt_coordinate_laws
-  obtain ⟨hε, hProductBound3, htop, hh, hParamEq, hκ, hμ⟩ := parameter_bounds_and_identities hL
+  obtain ⟨hε, hCostBound5, htop, hh, hParamEq, hκ, hμ⟩ := parameter_bounds_and_identities hL
   have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast hL.sizes2.1
   have hErrLeOne : L.S.translateWitt ≤ 1 := hL.low.2.2.1
   obtain ⟨N, hN⟩ : ∃ N : ℕ, N = L.U ^ 14 := ⟨_, rfl⟩
@@ -386,7 +386,7 @@ theorem lift_distance_reduction : witnessReduction := by
   have hMainAppl := (hExtension24 (Sum.elim Z V) (Sum.elim z fun _ => L.x) L.x hGeodesic2).1 L.S
     (by rintro (l | m); exacts [hWithin.hundred_le_lam l, le_rfl])
   choose g hoff using exists_adapted_shift_renaming hL hExtension24 disagreement_map z k Z V hGeodesic2 hσ' hk
-  have hunit := (hMost L.S).unit _ (L.J ^ 2) hDetAux4 hDetAux3
+  have hunit := (hMost L.S).unit _ (L.J ^ 2) hDetNe78 hDetAux3
   have hReplicated : L.S.ForMostGoodPrimes (c * L.μ₁ + 2 * L.J ^ 2) fun P => IsFrameAtPrime P (replicatedBlockRows (ι := Fin N) w w' k) ∧
       ∀ i, L.S.IsFrameApproximationAtPrime P (Sum.elim Z V) (replicatedBlockRows w w' k) (singleBlockWeights2 a i) (g i • y) (c * L.ε)
         (100 * L.π - 2 * (Fintype.card (𝒜 ⊕ Fin N × σ') : ℝ) * Real.exp (-L.x)) := by
@@ -430,7 +430,7 @@ theorem lift_distance_reduction : witnessReduction := by
         ring
       rw [e, hNCast]
       have hU16Nonneg : (0 : ℝ) ≤ (L.U : ℝ) ^ 16 := by positivity
-      have hNeg : (L.U : ℝ) ^ 17 ≤ (L.U : ℝ) ^ 18 := pow_le_pow_right₀ (by linarith) (by norm_num)
+      have hULe13 : (L.U : ℝ) ^ 17 ≤ (L.U : ℝ) ^ 18 := pow_le_pow_right₀ (by linarith) (by norm_num)
       nlinarith [mul_le_mul_of_nonneg_left hκ hU16Nonneg, sq_nonneg (L.S.lam : ℝ)]
     nlinarith [h.trans h1, mul_pos (show (0 : ℝ) < N by exact_mod_cast hNPos)
       (show 0 < L.ε / 5 by linarith)]

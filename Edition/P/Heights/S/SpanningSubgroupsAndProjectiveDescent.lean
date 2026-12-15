@@ -13,21 +13,21 @@ theorem localShiftPoint {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [F
     (∃ C, IsCompact C ∧ ∀ z, ∃ w ∈ C, z - w ∈ Λ) ∧ Dense {z : E | ∃ n : ℕ, n ≠ 0 ∧ n • z ∈ Λ} := by
   obtain ⟨s, sub, e⟩ := (Submodule.fg_span_iff_fg_span_finset_subset (R := ℝ) (Λ : Set E)).1 (h ▸ Module.Finite.fg_top)
   let φ : (s → ℝ) → E := fun t => ∑ i, t i • i.1
-  have height_bound_of_offdiag : Continuous φ := by fun_prop
+  have hPhiCont : Continuous φ := by fun_prop
   have sj : Function.Surjective φ := fun z => (Submodule.mem_span_range_iff_exists_fun ℝ).1 (by rw [Subtype.range_coe_subtype, Finset.setOf_mem, ← e, h]; trivial)
-  have xs2 : ∀ m : s → ℤ, φ (fun i => m i) ∈ Λ := fun m => sum_mem fun i _ => by
+  have hLatticeMem : ∀ m : s → ℤ, φ (fun i => m i) ∈ Λ := fun m => sum_mem fun i _ => by
     rw [Int.cast_smul_eq_zsmul]
     exact zsmul_mem (sub i.2) _
-  refine ⟨⟨φ '' Icc 0 1, isCompact_Icc.image height_bound_of_offdiag, fun z => ?_⟩,
-    Dense.mono ?_ (sj.denseRange.comp (DenseRange.piMap fun _ : s => Rat.denseRange_cast (𝕜 := ℝ)) height_bound_of_offdiag)⟩
+  refine ⟨⟨φ '' Icc 0 1, isCompact_Icc.image hPhiCont, fun z => ?_⟩,
+    Dense.mono ?_ (sj.denseRange.comp (DenseRange.piMap fun _ : s => Rat.denseRange_cast (𝕜 := ℝ)) hPhiCont)⟩
   · obtain ⟨t, rfl⟩ := sj z
     refine ⟨_, ⟨fun i => Int.fract (t i), ⟨fun i => Int.fract_nonneg _, fun i => (Int.fract_lt_one _).le⟩, rfl⟩, ?_⟩
-    convert xs2 fun i => ⌊t i⌋ using 1
+    convert hLatticeMem fun i => ⌊t i⌋ using 1
     simp only [φ, ← Finset.sum_sub_distrib, ← sub_smul, Int.self_sub_fract]
   · rintro _ ⟨q, rfl⟩
     choose m hm using fun i => Finset.dvd_prod_of_mem (fun i => (q i).den) (Finset.mem_univ i)
     refine ⟨∏ i, (q i).den, Finset.prod_ne_zero_iff.2 fun i _ => (q i).den_nz, ?_⟩
-    convert xs2 fun i => m i * (q i).num using 1
+    convert hLatticeMem fun i => m i * (q i).num using 1
     refine Finset.smul_sum.trans (Finset.sum_congr rfl fun i _ => ?_)
     rw [← Nat.cast_smul_eq_nsmul ℝ, smul_smul, hm i]
     congr 1

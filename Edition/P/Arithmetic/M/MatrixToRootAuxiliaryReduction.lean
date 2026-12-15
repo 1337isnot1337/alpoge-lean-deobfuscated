@@ -11,7 +11,7 @@ import P.CoordinateModels.S.SectorMatrixVanishingOrder
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+namespace ArithmeticCore.Poly3.params5
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 def MovingCoordinatesActionFormula : Prop :=
@@ -38,7 +38,7 @@ def IndexWeightSlotWeightFormula : Prop :=
 
 def MatrixToRootAuxiliaryExistence : Prop := ∀ q c m l : ℕ, MatrixAuxiliaryExistence 2 q c m l → NonzeroRootConstraintExists q (c + 2) m l
 
-end ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+end ArithmeticCore.Poly3.params5
 
 end
 
@@ -47,7 +47,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+namespace ArithmeticCore.Poly3.params5
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 def RootConstraintDerivativeStability : Prop :=
@@ -68,7 +68,7 @@ def RootAuxiliaryFromConstraintsAndElimination : Prop :=
   ∀ q s m l κ : ℕ, NonzeroRootConstraintExists q s m l → BoundedDerivativeIdealCertificate m (2 * (8 * (m + 1) ^ 2 * (l + s))) κ →
     rootAuxiliaryPolynomialExists q (s + 1) l m κ
 
-end ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+end ArithmeticCore.Poly3.params5
 
 end
 
@@ -76,24 +76,24 @@ end
 
 section
 
-namespace ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+namespace ArithmeticCore.Poly3.params5
 
 theorem auxiliary_family_of_matrix_and_cert (hA : MatrixToRootAuxiliaryExistence) (hC : RootAuxiliaryFromConstraintsAndElimination)
-    (hAuxiliaryPolynomials : ∀ q l : ℕ, MatrixAuxiliaryExistence 2 q (matrixAuxiliaryOffset q) (certificateDepth q l) l)
+    (hMatrixBound9 : ∀ q l : ℕ, MatrixAuxiliaryExistence 2 q (matrixAuxiliaryOffset q) (certificateDepth q l) l)
     (hDerivCert : ∀ m N : ℕ, 2 * m + 3 ≤ N → BoundedDerivativeIdealCertificate m N ((N + 1) ^ (4 * m + 2))) (q : ℕ) :
     auxiliaryPolynomialFamilyExists q (rootAuxiliaryOffset q) (certificateDepth q) (parameterEliminationBound2 q) := fun l =>
   hC q (matrixAuxiliaryOffset q + 2) (certificateDepth q l) l (parameterEliminationBound2 q l)
-      (hA q (matrixAuxiliaryOffset q) (certificateDepth q l) l (hAuxiliaryPolynomials q l))
+      (hA q (matrixAuxiliaryOffset q) (certificateDepth q l) l (hMatrixBound9 q l))
     (hDerivCert _ _ (by nlinarith [Nat.zero_le ((certificateDepth q l + 1) ^ 2 * (l + matrixAuxiliaryOffset q))]))
 
-end ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+end ArithmeticCore.Poly3.params5
 
 end
 
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+namespace ArithmeticCore.Poly3.params5
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace MovingCoordinatesActionFormula
@@ -120,7 +120,7 @@ theorem moving_coordinates_action_formula : MovingCoordinatesActionFormula := by
       MovingCoordinatesActionFormula.map_constant_witt_vector]
     ring
 
-end ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+end ArithmeticCore.Poly3.params5
 
 end
 
@@ -129,7 +129,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+namespace ArithmeticCore.Poly3.params5
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace MovingDerivativeExponentBound
@@ -154,7 +154,7 @@ theorem exponent_bound_of_action_formula (hF : MovingCoordinatesActionFormula) :
   · rw [SectorVanishing.wittVariables_coeff_zero_map]; exact SectorVanishing.parameterSplitFrac_eval_zero_ne (hNe 2 (by decide))
   · rw [SectorVanishing.wittVariables_coeff_zero_map]; exact SectorVanishing.parameterSplitFrac_eval_zero_ne (hNe 0 (by decide))
 
-end ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+end ArithmeticCore.Poly3.params5
 
 end
 
@@ -163,7 +163,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+namespace ArithmeticCore.Poly3.params5
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 theorem index_weight_eq_slot_weight_div : IndexWeightSlotWeightFormula := by
@@ -176,7 +176,7 @@ theorem index_weight_eq_slot_weight_div : IndexWeightSlotWeightFormula := by
       pow_succ]
   field_simp
 
-end ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+end ArithmeticCore.Poly3.params5
 
 end
 
@@ -185,7 +185,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+namespace ArithmeticCore.Poly3.params5
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 theorem matrix_to_root_auxiliary_existence (hL : MovingDerivativeExponentBound) (hD : IndexWeightSlotWeightFormula) : MatrixToRootAuxiliaryExistence := by
@@ -219,7 +219,7 @@ theorem matrix_to_root_auxiliary_existence (hL : MovingDerivativeExponentBound) 
     push_cast
     nlinarith
 
-end ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+end ArithmeticCore.Poly3.params5
 
 end
 
@@ -228,7 +228,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+namespace ArithmeticCore.Poly3.params5
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace RootConstraintDerivativeStability
@@ -286,7 +286,7 @@ theorem root_constraint_derivative_stability : RootConstraintDerivativeStability
     have h3 : 2 * (m + 1) * indexWeight p 1 I * e ≤ T * e := mul_le_mul_of_nonneg_right hI (by linarith)
     nlinarith
 
-end ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+end ArithmeticCore.Poly3.params5
 
 end
 
@@ -295,7 +295,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+namespace ArithmeticCore.Poly3.params5
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace RootAuxiliaryFromConstraintsAndElimination
@@ -328,7 +328,7 @@ theorem bounded_conclusion_of_root_stability : ∀ (_ : RootConstraintDerivative
     exact RootAuxiliaryFromConstraintsAndElimination.scaled_derivative_weight_le_quadratic hIc)
   simpa using hDEstimate
 
-end ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+end ArithmeticCore.Poly3.params5
 
 end
 
@@ -336,19 +336,19 @@ end
 
 section
 
-namespace ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+namespace ArithmeticCore.Poly3.params5
 
 def AuxiliaryPowerBounds : Prop :=
   ∀ q : ℕ, 8 * (q + 1) * 2 ≤ 2 ^ firstPowerExponent q ∧ 8 * (q + 1) * 2 * 2 ^ 2 * 2 ^ ((firstPowerExponent q + 1) * 2) ≤
       2 ^ secondPowerExponent q
 
-end ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+end ArithmeticCore.Poly3.params5
 
 end
 
 section
 
-namespace ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+namespace ArithmeticCore.Poly3.params5
 
 namespace AuxiliaryPowerBounds
 
@@ -368,6 +368,6 @@ theorem auxiliary_power_bounds2 : AuxiliaryPowerBounds := by
       _ ≤ 2 ^ q * 2 ^ (2 * q + 16) := Nat.mul_le_mul_right _ h
       _ = 2 ^ (3 * q + 16) := by ring
 
-end ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+end ArithmeticCore.Poly3.params5
 
 end

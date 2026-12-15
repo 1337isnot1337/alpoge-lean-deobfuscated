@@ -24,13 +24,13 @@ private def DegreeQuotientRep (F : Type) [Field F] [Algebra F K] (t y : K) (n d 
 private theorem DegreeQuotientRep.mono {t y f : K} {n d n' d' : ℕ} (h : DegreeQuotientRep F t y n d f) (hn : n ≤ n') (hd
     : d ≤ d') :
     DegreeQuotientRep F t y n' d' f := by
-  obtain ⟨A, B, hB, hA, hBAux, he⟩ := h
-  exact ⟨A, B, hB, ⟨hA.1.trans hn, fun i => (hA.2 i).trans hn⟩, hBAux.trans hd, he⟩
+  obtain ⟨A, B, hB, hA, hBDeg4, he⟩ := h
+  exact ⟨A, B, hB, ⟨hA.1.trans hn, fun i => (hA.2 i).trans hn⟩, hBDeg4.trans hd, he⟩
 
 private theorem degree_quotient_of_compatible [NumberField F] {t y f : K} {g : ℕ} {H : ℝ} (h : DegreeCompatible F t y g H f) :
     DegreeQuotientRep F t y g g f := by
-  obtain ⟨A, B, hB, hA, hBAux, -, -, he⟩ := h
-  exact ⟨A, B, hB, hA, hBAux, he⟩
+  obtain ⟨A, B, hB, hA, hBDeg4, -, -, he⟩ := h
+  exact ⟨A, B, hB, hA, hBDeg4, he⟩
 
 private theorem ht_nonneg4 [NumberField F] (x : F) : 0 ≤ ht x := by
   unfold ht
@@ -42,13 +42,13 @@ private theorem ht_zero3 [NumberField F] : ht (0 : F) = 0 := by
 private theorem exists_degree_compatible_of_quotient_rep [NumberField F] {t y f : K} {g : ℕ} (h : DegreeQuotientRep F t y g g f) : ∃ H : ℝ,
     DegreeCompatible F t y g H f := by
   classical
-  obtain ⟨A, B, hB, hA, hBAux, he⟩ := h
+  obtain ⟨A, B, hB, hA, hBDeg4, he⟩ := h
   set H : ℝ := (∑ i ∈ A.support, ∑ j ∈ (A.coeff i).support, ht ((A.coeff i).coeff j)) +
     ∑ j ∈ B.support, ht (B.coeff j)
   have h1 : 0 ≤ ∑ i ∈ A.support, ∑ j ∈ (A.coeff i).support, ht ((A.coeff i).coeff j) :=
     Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => ht_nonneg4 _
   have h2 : 0 ≤ ∑ j ∈ B.support, ht (B.coeff j) := Finset.sum_nonneg fun j _ => ht_nonneg4 _
-  refine ⟨H, A, B, hB, hA, hBAux, fun i j => ?_, fun j => ?_, he⟩
+  refine ⟨H, A, B, hB, hA, hBDeg4, fun i j => ?_, fun j => ?_, he⟩
   · by_cases hij : (A.coeff i).coeff j = 0
     · rw [hij, ht_zero3]; linarith
     · have hi : i ∈ A.support := by
@@ -88,8 +88,8 @@ private theorem DegreeQuotientRep.add {t y a b : K} {n n₁ n₂ d₁ d₂ : ℕ
 private theorem DegreeQuotientRep.const_mul_pow_mul {t y f : K} {n d : ℕ} (h : DegreeQuotientRep F t y n d f) (c : F) (j : ℕ)
     :
     DegreeQuotientRep F t y (n + j) d (algebraMap F K c * t ^ j * f) := by
-  obtain ⟨A, B, hB, hA, hBAux, he⟩ := h
-  refine ⟨C (C c * X ^ j) * A, B, hB, ⟨?_, fun i => ?_⟩, hBAux, ?_⟩
+  obtain ⟨A, B, hB, hA, hBDeg4, he⟩ := h
+  refine ⟨C (C c * X ^ j) * A, B, hB, ⟨?_, fun i => ?_⟩, hBDeg4, ?_⟩
   · exact (natDegree_C_mul_le _ _).trans (hA.1.trans (by omega))
   · rw [coeff_C_mul]
     exact natDegree_mul_le.trans (by have := hA.2 i; have := natDegree_C_mul_X_pow_le c j; omega)
@@ -120,21 +120,21 @@ private theorem encard_biUnion_le_sum {ι α : Type} (s : Finset ι) (A : ι →
     rw [Finset.set_biUnion_insert, Finset.sum_insert ha]
     exact (Set.encard_union_le _ _).trans (add_le_add le_rfl ih)
 
-private theorem value_add2 [NumberField F] (hVLoc : PlaceResidueProperties) (O : points2 F K) {a b : K} (ha :
+private theorem value_add2 [NumberField F] (hResidue23 : PlaceResidueProperties) (O : points2 F K) {a b : K} (ha :
     a ∈ O.1) (hb : b ∈ O.1) :
     residueValue O (a + b) = residueValue O a + residueValue O b := by
-  obtain ⟨φ, hφ, -, -⟩ := (hVLoc F K).1 O
+  obtain ⟨φ, hφ, -, -⟩ := (hResidue23 F K).1 O
   rw [← hφ ⟨a + b, add_mem ha hb⟩, ← hφ ⟨a, ha⟩, ← hφ ⟨b, hb⟩, ← map_add]
   rfl
 
-private theorem value_mul5 [NumberField F] (hVLoc : PlaceResidueProperties) (O : points2 F K) {a b : K} (ha :
+private theorem value_mul5 [NumberField F] (hResidue23 : PlaceResidueProperties) (O : points2 F K) {a b : K} (ha :
     a ∈ O.1) (hb : b ∈ O.1) :
     residueValue O (a * b) = residueValue O a * residueValue O b := by
-  obtain ⟨φ, hφ, -, -⟩ := (hVLoc F K).1 O
+  obtain ⟨φ, hφ, -, -⟩ := (hResidue23 F K).1 O
   rw [← hφ ⟨a * b, mul_mem ha hb⟩, ← hφ ⟨a, ha⟩, ← hφ ⟨b, hb⟩, ← map_mul]
   rfl
 
-private theorem value_linear_combination [NumberField F] (hVLoc : PlaceResidueProperties) (O : points2 F K) {ι : Type} (s :
+private theorem value_linear_combination [NumberField F] (hResidue23 : PlaceResidueProperties) (O : points2 F K) {ι : Type} (s :
     Finset ι) (c : ι → F)
     (f : ι → K) (hf : ∀ i ∈ s, f i ∈ O.1) :
     residueValue O (∑ i ∈ s, algebraMap F K (c i) * f i) = ∑ i ∈ s, c i * residueValue O (f i) := by
@@ -142,51 +142,51 @@ private theorem value_linear_combination [NumberField F] (hVLoc : PlaceResiduePr
   have hc : ∀ c : F, algebraMap F K c ∈ O.1 := O.2.1
   induction s using Finset.induction_on with
   | empty =>
-    simpa using (hVLoc F K).1 O |>.elim fun φ h => h.2.1 0
+    simpa using (hResidue23 F K).1 O |>.elim fun φ h => h.2.1 0
   | insert a s ha ih =>
     have hs : ∀ i ∈ s, f i ∈ O.1 := fun i hi => hf i (Finset.mem_insert_of_mem hi)
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, value_add2 hVLoc O
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, value_add2 hResidue23 O
       (mul_mem (hc _) (hf a (Finset.mem_insert_self a s)))
       (Subring.sum_mem _ fun i hi => mul_mem (hc _) (hs i hi)), ih hs,
-      value_mul5 hVLoc O (hc _) (hf a (Finset.mem_insert_self a s))]
-    obtain ⟨φ, -, hWitness, -⟩ := (hVLoc F K).1 O
-    rw [hWitness]
+      value_mul5 hResidue23 O (hc _) (hf a (Finset.mem_insert_self a s))]
+    obtain ⟨φ, -, hValueEq, -⟩ := (hResidue23 F K).1 O
+    rw [hValueEq]
 
-private theorem zero_value_points_encard_le [NumberField F] (hFAux : DifferentialBasisProperties) {G : ℕ → ℕ} (hComparison2 : FunctionArithmeticAndValueBounds G)
+private theorem zero_value_points_encard_le [NumberField F] (hDiffBasis5 : DifferentialBasisProperties) {G : ℕ → ℕ} (hFuncBounds2 : FunctionArithmeticAndValueBounds G)
     {𝓑 : IntegralBasisData F K} {P₁ : F[X][X]} {y : K} {g₂ : ℕ} {H₁ : ℝ} (hS : BoundedSmoothModel 𝓑 P₁ y g₂ H₁)
     (c : 𝓑.Index2 → F) (hc : c ≠ 0) :
     {O : points2 F K | residueValue O (∑ b, algebraMap F K (c b) * 𝓑.s b) = 0}.encard ≤ G ((g₂ + 2) ^ 2) :=
         by
   classical
   set f := ∑ b, algebraMap F K (c b) * 𝓑.s b
-  have hfNeZero2 : f ≠ 0 := by
+  have hfNeZero : f ≠ 0 := by
     intro h0
     apply hc
-    have hli := (hFAux F K 𝓑).1
+    have hli := (hDiffBasis5 F K 𝓑).1
     rw [Fintype.linearIndependent_iff] at hli
     funext b
     refine hli c ?_ b
     simpa [f, Algebra.smul_def] using h0
-  have hPointwise : ∀ b ∈ (Finset.univ : Finset 𝓑.Index2),
+  have hBasisTermBound : ∀ b ∈ (Finset.univ : Finset 𝓑.Index2),
       DegreeQuotientRep F 𝓑.t y (2 * g₂) g₂ (algebraMap F K (c b) * 𝓑.s b) := by
     intro b _
     have h := (degree_quotient_of_compatible (hS.basis b.1).2).const_mul_pow_mul (c b) (b.2 : ℕ)
     have hj : (b.2 : ℕ) ≤ g₂ := by have := b.2.2; have := hS.hSuccDegreeLePow b.1; omega
     have h' := h.mono (n' := 2 * g₂) (d' := g₂) (by omega) le_rfl
     simpa [IntegralBasisData.s, mul_assoc] using h'
-  have hsum := degree_quotient_finset_sum Finset.univ 𝓑.t y _ hPointwise
+  have hsum := degree_quotient_finset_sum Finset.univ 𝓑.t y _ hBasisTermBound
   have hcard : (Finset.univ : Finset 𝓑.Index2).card ≤ g₂ := hS.card_le
   have hR := hsum.mono (n' := (g₂ + 2) ^ 2) (d' := (g₂ + 2) ^ 2) (by nlinarith) (by nlinarith)
-  obtain ⟨jetNorm, hHeightAux17⟩ := exists_degree_compatible_of_quotient_rep hR
-  set H' := max H₁ jetNorm
-  have hTenBound : DegreeCompatible F 𝓑.t y ((g₂ + 2) ^ 2) H' f := by
-    obtain ⟨A, B, hB, hA, hBAux, hAH, hB8, he⟩ := hHeightAux17
-    exact ⟨A, B, hB, hA, hBAux, fun i j => (hAH i j).trans (le_max_right _ _),
-      fun j => (hB8 j).trans (le_max_right _ _), he⟩
-  have hdeg : DegreeLe2 P₁ ((g₂ + 2) ^ 2) :=
+  obtain ⟨heightAux, hHeightAux⟩ := exists_degree_compatible_of_quotient_rep hR
+  set H' := max H₁ heightAux
+  have hFCompatible : DegreeCompatible F 𝓑.t y ((g₂ + 2) ^ 2) H' f := by
+    obtain ⟨A, B, hB, hA, hBDeg4, hAHeight, hBHeight, he⟩ := hHeightAux
+    exact ⟨A, B, hB, hA, hBDeg4, fun i j => (hAHeight i j).trans (le_max_right _ _),
+      fun j => (hBHeight j).trans (le_max_right _ _), he⟩
+  have hPDegree : DegreeLe2 P₁ ((g₂ + 2) ^ 2) :=
     ⟨hS.degree.1.trans (by nlinarith), fun i => (hS.degree.2 i).trans (by nlinarith)⟩
-  have hL := ((hComparison2 F K P₁ 𝓑.t y 𝓑.D ((g₂ + 2) ^ 2) H' hS.model 𝓑.hTrans4 hdeg
-    (hS.height_le.trans (le_max_left _ _))).2 f f hTenBound hTenBound).2.1 hfNeZero2
+  have hL := ((hFuncBounds2 F K P₁ 𝓑.t y 𝓑.D ((g₂ + 2) ^ 2) H' hS.model 𝓑.hTrans4 hPDegree
+    (hS.height_le.trans (le_max_left _ _))).2 f f hFCompatible hFCompatible).2.1 hfNeZero
   exact (Set.encard_le_encard fun O hO => Or.inl hO).trans hL
 
 end HeightEstimates13
@@ -201,8 +201,8 @@ private theorem ht_one2 : ht (1 : F) = 0 := by
 private theorem height_nonneg13 (P : F[X][X]) : 0 ≤ height2 P :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => ht_nonneg4 _
 
-private theorem value_zero2 (hVLoc : PlaceResidueProperties) (O : points2 F K) : residueValue O 0 = 0 := by
-  obtain ⟨φ, hφ, -, -⟩ := (hVLoc F K).1 O
+private theorem value_zero2 (hResidue23 : PlaceResidueProperties) (O : points2 F K) : residueValue O 0 = 0 := by
+  obtain ⟨φ, hφ, -, -⟩ := (hResidue23 F K).1 O
   have := hφ 0
   simpa using this.symm
 
@@ -252,7 +252,7 @@ private theorem trace_basis_mul_eq_table (𝓑 : IntegralBasisData F K) (l l' : 
         Fintype.card_fin,
       nsmul_eq_mul]
   · intro a _ ha
-    rw [← hgen, ← Algebra.smul_def, LinearMap.map_smul, 𝓑.trace_pow_eq a ha, smul_zero]
+    rw [← hgen, ← Algebra.smul_def, LinearMap.map_smul, 𝓑.traceZero a ha, smul_zero]
   · simp
 
 private theorem det_table_zero_ne_zero (𝓑 : IntegralBasisData F K) :
@@ -283,10 +283,10 @@ def ShiftChainCondition (𝓑 : IntegralBasisData F K) (y t₀ y₀ : K) (A H₁
   ht (residueValue O t₀) ≤ A * (1 + H₁ + ht (residueValue O 𝓑.t) + ht (residueValue O y)) ∧
   ht (residueValue O y₀) ≤ A * (1 + H₁ + ht (residueValue O 𝓑.t) + ht (residueValue O y))
 
-theorem exists_small_error_set_chain_condition (hVLoc : PlaceResidueProperties) {G : ℕ → ℕ} (hComparison2 : FunctionArithmeticAndValueBounds G)
+theorem exists_small_error_set_chain_condition (hResidue23 : PlaceResidueProperties) {G : ℕ → ℕ} (hFuncBounds2 : FunctionArithmeticAndValueBounds G)
     (hC : IsCurveFunctionField F K) {𝓑 : IntegralBasisData F K} {P₁ : F[X][X]} {y t₀ y₀ : K} {g₂ : ℕ} {H₁ : ℝ}
     (hS : BoundedSmoothModel 𝓑 P₁ y g₂ H₁) (ht₀ : DegreeCompatible F 𝓑.t y g₂ H₁ t₀) (hy₀ : DegreeCompatible F 𝓑.t y g₂ H₁ y₀)
-    (hStepError : Transcendental F t₀) (hG : 1 ≤ G g₂) :
+    (hTranscendental16 : Transcendental F t₀) (hG : 1 ≤ G g₂) :
     ∃ errorSubspace : Set (points2 F K), errorSubspace.encard ≤ ((8 * g₂ ^ 3 + 8) * G g₂ : ℕ) ∧
       ∀ O ∉ errorSubspace, ShiftChainCondition 𝓑 y t₀ y₀ (G g₂) H₁ O := by
   classical
@@ -296,68 +296,68 @@ theorem exists_small_error_set_chain_condition (hVLoc : PlaceResidueProperties) 
   have hm : 𝓑.m + 1 ≤ g₂ := by
     rw [← hrank, ← hS.model.natDegree_eq]; exact hS.degree.1
   have hH₁ : 0 ≤ H₁ := (height_nonneg13 P₁).trans hS.height_le
-  have hPair2 : ∀ x : F, x = 0 ∨ x = 1 → ht x ≤ H₁ := by
+  have hZeroOneHeight : ∀ x : F, x = 0 ∨ x = 1 → ht x ≤ H₁ := by
     rintro x (rfl | rfl)
     · rw [ht_zero3]; exact hH₁
     · rw [ht_one2]; exact hH₁
-  have hGSq2 : DegreeCompatible F 𝓑.t y g₂ H₁ 𝓑.t := by
-    refine ⟨C X, 1, one_ne_zero, ⟨by simp, fun i => ?_⟩, by simp, fun i j => hPair2 _ ?_, fun j => hPair2
+  have hTCompatible : DegreeCompatible F 𝓑.t y g₂ H₁ 𝓑.t := by
+    refine ⟨C X, 1, one_ne_zero, ⟨by simp, fun i => ?_⟩, by simp, fun i j => hZeroOneHeight _ ?_, fun j => hZeroOneHeight
         _ ?_, by simp⟩
     · rw [coeff_C]; split_ifs <;> simp; omega
     · rw [coeff_C]; split_ifs
       · rw [coeff_X]; split_ifs <;> simp
       · simp
     · rw [coeff_one]; split_ifs <;> simp
-  have hR3 : DegreeCompatible F 𝓑.t y g₂ H₁ y := by
-    refine ⟨X, 1, one_ne_zero, ⟨by simp; omega, fun i => ?_⟩, by simp, fun i j => hPair2 _ ?_, fun j
-        => hPair2 _ ?_, by simp⟩
+  have hYCompatible : DegreeCompatible F 𝓑.t y g₂ H₁ y := by
+    refine ⟨X, 1, one_ne_zero, ⟨by simp; omega, fun i => ?_⟩, by simp, fun i j => hZeroOneHeight _ ?_, fun j
+        => hZeroOneHeight _ ?_, by simp⟩
     · rw [coeff_X]; split_ifs <;> simp
     · rw [coeff_X]; split_ifs
       · rw [coeff_one]; split_ifs <;> simp
       · simp
     · rw [coeff_one]; split_ifs <;> simp
-  obtain ⟨hSumNonneg3, hGrowthAux3⟩ := hComparison2 F K P₁ 𝓑.t y 𝓑.D g₂ H₁ hS.model 𝓑.hTrans4 hS.degree hS.height_le
-  have b2 : ∀ a, DegreeCompatible F 𝓑.t y g₂ H₁ a → a ≠ 0 → ∃ S : Set (points2 F K), S.encard ≤ G g₂ ∧ ∀ O ∉ S,
+  obtain ⟨hFirstComparison, hPairComparison⟩ := hFuncBounds2 F K P₁ 𝓑.t y 𝓑.D g₂ H₁ hS.model 𝓑.hTrans4 hS.degree hS.height_le
+  have hExceptionalSet : ∀ a, DegreeCompatible F 𝓑.t y g₂ H₁ a → a ≠ 0 → ∃ S : Set (points2 F K), S.encard ≤ G g₂ ∧ ∀ O ∉ S,
       residueValue O a ≠ 0 ∧ ht (residueValue O a) ≤ G g₂ * (1 + H₁ + ht (residueValue O 𝓑.t) + ht (residueValue O y)) := by
     intro a ha ha0
-    refine ⟨_, (hGrowthAux3 a a ha ha).2.1 ha0, fun O hO => ?_⟩
+    refine ⟨_, (hPairComparison a a ha ha).2.1 ha0, fun O hO => ?_⟩
     simpa only [Set.mem_ofPred_eq, not_or, not_lt] using hO
-  have first_index_card_le_two_pow_T : ∀ a b, DegreeCompatible F 𝓑.t y g₂ H₁ a → DegreeCompatible F 𝓑.t y g₂ H₁ b → 𝓑.D a ≠ 0 → ∃ S : Set (points2 F K),
+  have hPairExceptionalSet : ∀ a b, DegreeCompatible F 𝓑.t y g₂ H₁ a → DegreeCompatible F 𝓑.t y g₂ H₁ b → 𝓑.D a ≠ 0 → ∃ S : Set (points2 F K),
       S.encard ≤ G g₂ ∧ ∀ O ∉ S, ht (residueValue O b) ≤ G g₂ * (1 + H₁ + ht (residueValue O a)) := by
-    intro a b ha hb hEvalNe
-    refine ⟨_, (hGrowthAux3 a b ha hb).2.2 hEvalNe, fun O hO => ?_⟩
+    intro a b ha hb hDaNe
+    refine ⟨_, (hPairComparison a b ha hb).2.2 hDaNe, fun O hO => ?_⟩
     simpa only [Set.mem_ofPred_eq, not_lt] using hO
-  have hFiberSum : ∀ c : F, {O : points2 F K | residueValue O 𝓑.t = c}.encard ≤ ((2 * g₂ : ℕ) : ℕ∞) := fun c =>
-    ((hVLoc F K).2 𝓑.t 𝓑.transcendental hfd c).trans (by rw [hrank]; exact_mod_cast (by omega))
+  have hFiberCard7 : ∀ c : F, {O : points2 F K | residueValue O 𝓑.t = c}.encard ≤ ((2 * g₂ : ℕ) : ℕ∞) := fun c =>
+    ((hResidue23 F K).2 𝓑.t 𝓑.transcendental hfd c).trans (by rw [hrank]; exact_mod_cast (by omega))
   have hDtNe2 : 𝓑.D t₀ ≠ 0 := by
     intro h
     obtain ⟨c, hc⟩ := RatioDerivativeReduction.mem_base_of_deriv_eq_zero hC 𝓑 h
-    exact hStepError (hc ▸ isAlgebraic_algebraMap c)
-  have htZeroNe : t₀ ≠ 0 := by
-    rintro rfl; exact hStepError isAlgebraic_zero
-  obtain ⟨firstIndices, hFirstCard, hFirstSpec8⟩ := first_index_card_le_two_pow_T _ _ hGSq2 hR3 (by rw [𝓑.hTrans4]; exact one_ne_zero)
-  obtain ⟨secondIndices, hSecondCard, hSecondSpec5⟩ := first_index_card_le_two_pow_T _ _ ht₀ hGSq2 hDtNe2
-  obtain ⟨tags2, hTagCapacity, hTagSpec2⟩ := b2 _ ht₀ htZeroNe
+    exact hTranscendental16 (hc ▸ isAlgebraic_algebraMap c)
+  have hTZeroNe : t₀ ≠ 0 := by
+    rintro rfl; exact hTranscendental16 isAlgebraic_zero
+  obtain ⟨firstIndices, hFirstCard, hFirstSpec8⟩ := hPairExceptionalSet _ _ hTCompatible hYCompatible (by rw [𝓑.hTrans4]; exact one_ne_zero)
+  obtain ⟨secondIndices, hSecondCard, hSecondSpec5⟩ := hPairExceptionalSet _ _ ht₀ hTCompatible hDtNe2
+  obtain ⟨tags2, hTagCapacity, hTagSpec2⟩ := hExceptionalSet _ ht₀ hTZeroNe
   obtain ⟨exceptionalSet2, hExceptionalCard, hOutsideExceptional⟩ : ∃ S : Set (points2 F K), S.encard ≤ G g₂ ∧ ∀ O ∉ S,
       ht (residueValue O y₀) ≤ G g₂ * (1 + H₁ + ht (residueValue O 𝓑.t) + ht (residueValue O y)) := by
     by_cases hy0 : y₀ = 0
     · refine ⟨∅, by simp, fun O _ => ?_⟩
-      rw [hy0, value_zero2 hVLoc, ht_zero3]
+      rw [hy0, value_zero2 hResidue23, ht_zero3]
       exact mul_nonneg (Nat.cast_nonneg _)
         (by linarith [ht_nonneg4 (residueValue O 𝓑.t), ht_nonneg4 (residueValue O y)])
-    · obtain ⟨S, h1, h2⟩ := b2 y₀ hy₀ hy0
+    · obtain ⟨S, h1, h2⟩ := hExceptionalSet y₀ hy₀ hy0
       exact ⟨S, h1, fun O hO => (h2 O hO).2⟩
   have hω : ∀ l, ∃ S : Set (points2 F K), S.encard ≤ G g₂ ∧ ∀ O ∉ S, residueValue O (𝓑.ω l) ≠ 0 ∧
       ht (residueValue O (𝓑.ω l)) ≤ G g₂ * (1 + H₁ + ht (residueValue O 𝓑.t) + ht (residueValue O y)) :=
-    fun l => b2 _ (hS.basis l).1 (𝓑.ω.ne_zero l)
+    fun l => hExceptionalSet _ (hS.basis l).1 (𝓑.ω.ne_zero l)
   have hd : ∀ l, ∃ S : Set (points2 F K), S.encard ≤ G g₂ ∧ ∀ O ∉ S, residueValue O (𝓑.dual l) ≠ 0 ∧
       ht (residueValue O (𝓑.dual l)) ≤ G g₂ * (1 + H₁ + ht (residueValue O 𝓑.t) + ht (residueValue O y)) := by
     intro l
-    refine b2 _ (hS.basis l).2 fun h => ?_
-    have := 𝓑.trace_dualBasis_mul l l
+    refine hExceptionalSet _ (hS.basis l).2 fun h => ?_
+    have := 𝓑.deltaBound l l
     simp [h] at this
   choose omegaBad hOmegaCard hOmegaGood using hω
-  choose isBoundedDatum hSd hDerivativeGood using hd
+  choose badSet5 hSd hDerivativeGood using hd
   set p := (Matrix.of fun l l' => 𝓑.table l l' 0).det with hPEq9
   have hp : p ≠ 0 := det_table_zero_ne_zero 𝓑
   have hpdeg : p.natDegree ≤ (𝓑.m + 1) * (2 * g₂) := by
@@ -365,34 +365,34 @@ theorem exists_small_error_set_chain_condition (hVLoc : PlaceResidueProperties) 
     simp only [Matrix.of_apply]
     by_cases h : 𝓑.table l l' 0 = 0
     · simp [h]
-    · have := 𝓑.tableBound l l' 0 h
+    · have := 𝓑.tableIntegral l l' 0 h
       have := hS.hSuccDegreeLePow l
       have := hS.hSuccDegreeLePow l'
       omega
   set rootFibres := ⋃ c ∈ p.roots.toFinset, {O : points2 F K | residueValue O 𝓑.t = c}
-  set excludedPoints := ⋃ e ∈ Finset.range (Fintype.card 𝓑.Index2 + 1), {O : points2 F K | residueValue O 𝓑.t = ((e :
+  set integerFibers := ⋃ e ∈ Finset.range (Fintype.card 𝓑.Index2 + 1), {O : points2 F K | residueValue O 𝓑.t = ((e :
       ℕ) : F)}
   set S0 := {O : points2 F K | ¬ (𝓑.t ∈ O.1 ∧ y ∈ O.1 ∧ ∀ f ∈ O.1, 𝓑.D f ∈ O.1)}
-  refine ⟨S0 ∪ firstIndices ∪ (⋃ l ∈ Finset.univ, omegaBad l) ∪ (⋃ l ∈ Finset.univ, isBoundedDatum l) ∪ secondIndices ∪ tags2 ∪ exceptionalSet2 ∪ rootFibres
-      ∪ excludedPoints,
+  refine ⟨S0 ∪ firstIndices ∪ (⋃ l ∈ Finset.univ, omegaBad l) ∪ (⋃ l ∈ Finset.univ, badSet5 l) ∪ secondIndices ∪ tags2 ∪ exceptionalSet2 ∪ rootFibres
+      ∪ integerFibers,
     ?_, fun O hO => ?_⟩
-  · have hCardBound5 : Fintype.card 𝓑.Index2 ≤ g₂ := hS.card_le
+  · have hIndexCardLe2 : Fintype.card 𝓑.Index2 ≤ g₂ := hS.card_le
     have hroots : p.roots.toFinset.card ≤ (𝓑.m + 1) * (2 * g₂) :=
       (Multiset.toFinset_card_le _).trans ((card_roots' p).trans hpdeg)
     have e1 := encard_biUnion_le_card_mul Finset.univ omegaBad _ fun l _ => hOmegaCard l
-    have e2 := encard_biUnion_le_card_mul Finset.univ isBoundedDatum _ fun l _ => hSd l
-    have e3 := encard_biUnion_le_card_mul p.roots.toFinset (fun c => {O : points2 F K | residueValue O 𝓑.t = c})
+    have e2 := encard_biUnion_le_card_mul Finset.univ badSet5 _ fun l _ => hSd l
+    have hRootFibersEncard := encard_biUnion_le_card_mul p.roots.toFinset (fun c => {O : points2 F K | residueValue O 𝓑.t = c})
         _
-      fun c _ => hFiberSum c
-    have hEstimate12 := encard_biUnion_le_card_mul (Finset.range (Fintype.card 𝓑.Index2 + 1))
-      (fun e => {O : points2 F K | residueValue O 𝓑.t = ((e : ℕ) : F)}) _ fun e _ => hFiberSum _
-    simp only [Finset.card_univ, Fintype.card_fin, Finset.card_range] at e1 e2 hEstimate12
-    have imported_bound_spec := encard_union_le_add (encard_union_le_add (encard_union_le_add (encard_union_le_add
-      (encard_union_le_add (encard_union_le_add (encard_union_le_add (encard_union_le_add hSumNonneg3
+      fun c _ => hFiberCard7 c
+    have hIntegerFibersEncard := encard_biUnion_le_card_mul (Finset.range (Fintype.card 𝓑.Index2 + 1))
+      (fun e => {O : points2 F K | residueValue O 𝓑.t = ((e : ℕ) : F)}) _ fun e _ => hFiberCard7 _
+    simp only [Finset.card_univ, Fintype.card_fin, Finset.card_range] at e1 e2 hIntegerFibersEncard
+    have hUnionEncard := encard_union_le_add (encard_union_le_add (encard_union_le_add (encard_union_le_add
+      (encard_union_le_add (encard_union_le_add (encard_union_le_add (encard_union_le_add hFirstComparison
           hFirstCard) e1) e2)
-        hSecondCard) hTagCapacity) hExceptionalCard) e3) hEstimate12
-    refine imported_bound_spec.trans ?_
-    have hEstimate20 : G g₂ + G g₂ + (𝓑.m + 1) * G g₂ + (𝓑.m + 1) * G g₂ + G g₂ + G g₂ + G g₂ +
+        hSecondCard) hTagCapacity) hExceptionalCard) hRootFibersEncard) hIntegerFibersEncard
+    refine hUnionEncard.trans ?_
+    have hEncardSumBound : G g₂ + G g₂ + (𝓑.m + 1) * G g₂ + (𝓑.m + 1) * G g₂ + G g₂ + G g₂ + G g₂ +
         p.roots.toFinset.card * (2 * g₂) + (Fintype.card 𝓑.Index2 + 1) * (2 * g₂) ≤ (8 * g₂ ^ 3 + 8)
             * G g₂ := by
       have h1 : p.roots.toFinset.card * (2 * g₂) ≤ (𝓑.m + 1) * (2 * g₂) * (2 * g₂) :=
@@ -405,37 +405,37 @@ theorem exists_small_error_set_chain_condition (hVLoc : PlaceResidueProperties) 
       have h4 : (𝓑.m + 1) * G g₂ ≤ g₂ * G g₂ := Nat.mul_le_mul_right _ hm
       have hg1 : 1 ≤ g₂ := by omega
       have h5 : g₂ ≤ g₂ ^ 3 := by nlinarith
-      have hGrowthEstimate8 : 4 * g₂ ^ 3 + (g₂ + 1) * (2 * g₂) ≤ 6 * g₂ ^ 3 + 3 := by
+      have hCubicBound : 4 * g₂ ^ 3 + (g₂ + 1) * (2 * g₂) ≤ 6 * g₂ ^ 3 + 3 := by
         rcases Nat.lt_or_ge g₂ 2 with h | h
         · interval_cases g₂; norm_num
         · have h' : g₂ + 1 ≤ g₂ * g₂ := by nlinarith
           have h'' : (g₂ + 1) * g₂ ≤ g₂ * g₂ * g₂ := Nat.mul_le_mul_right _ h'
           nlinarith
-      have h6 : 4 * g₂ ^ 3 + (g₂ + 1) * (2 * g₂) ≤ (6 * g₂ ^ 3 + 3) * G g₂ :=
-        hGrowthEstimate8.trans (Nat.le_mul_of_pos_right _ hG)
+      have hCubicMulGBound : 4 * g₂ ^ 3 + (g₂ + 1) * (2 * g₂) ≤ (6 * g₂ ^ 3 + 3) * G g₂ :=
+        hCubicBound.trans (Nat.le_mul_of_pos_right _ hG)
       have h7 : g₂ * G g₂ ≤ g₂ ^ 3 * G g₂ := Nat.mul_le_mul_right _ h5
       nlinarith
     calc _ = (((G g₂ + G g₂ + (𝓑.m + 1) * G g₂ + (𝓑.m + 1) * G g₂ + G g₂ + G g₂ + G g₂ +
         p.roots.toFinset.card * (2 * g₂) + (Fintype.card 𝓑.Index2 + 1) * (2 * g₂) : ℕ)) : ℕ∞) := by
             push_cast; ring
-      _ ≤ _ := by exact_mod_cast hEstimate20
+      _ ≤ _ := by exact_mod_cast hEncardSumBound
   · simp only [Set.mem_union, not_or] at hO
-    obtain ⟨⟨⟨⟨⟨⟨⟨⟨h0, hy⟩, hOmega⟩, hd'⟩, hτ⟩, hPos12⟩, hy0⟩, hDetAux4⟩, hint⟩ := hO
+    obtain ⟨⟨⟨⟨⟨⟨⟨⟨h0, hy⟩, hOmega⟩, hd'⟩, hτ⟩, hAuxOutside⟩, hy0⟩, hDetOutside⟩, hint⟩ := hO
     have hOutsideOmega : ∀ l, O ∉ omegaBad l := fun l h => hOmega (Set.mem_iUnion₂.mpr ⟨l, Finset.mem_univ l, h⟩)
-    have hdAux4 : ∀ l, O ∉ isBoundedDatum l := fun l h => hd' (Set.mem_iUnion₂.mpr ⟨l, Finset.mem_univ l, h⟩)
-    have hAtZero : 𝓑.t ∈ O.1 ∧ y ∈ O.1 ∧ ∀ f ∈ O.1, 𝓑.D f ∈ O.1 := by
+    have hOutsideEach : ∀ l, O ∉ badSet5 l := fun l h => hd' (Set.mem_iUnion₂.mpr ⟨l, Finset.mem_univ l, h⟩)
+    have hMemAndDerivClosed : 𝓑.t ∈ O.1 ∧ y ∈ O.1 ∧ ∀ f ∈ O.1, 𝓑.D f ∈ O.1 := by
       by_contra h; exact h0 h
-    refine ⟨hAtZero.2.2, fun h => hDetAux4 (Set.mem_iUnion₂.mpr ⟨residueValue O 𝓑.t, ?_, rfl⟩), fun e he h => hint
+    refine ⟨hMemAndDerivClosed.2.2, fun h => hDetOutside (Set.mem_iUnion₂.mpr ⟨residueValue O 𝓑.t, ?_, rfl⟩), fun e he h => hint
       (Set.mem_iUnion₂.mpr ⟨e, Finset.mem_range.mpr (by omega), h⟩), ?_, hFirstSpec8 O hy, fun l =>
-      ⟨(hOmegaGood l O (hOutsideOmega l)).2, (hDerivativeGood l O (hdAux4 l)).2⟩, hSecondSpec5 O hτ, (hTagSpec2 O hPos12).2, hOutsideExceptional O hy0⟩
+      ⟨(hOmegaGood l O (hOutsideOmega l)).2, (hDerivativeGood l O (hOutsideEach l)).2⟩, hSecondSpec5 O hτ, (hTagSpec2 O hAuxOutside).2, hOutsideExceptional O hy0⟩
     · exact Multiset.mem_toFinset.mpr ((mem_roots hp).mpr h)
     · rintro f (rfl | rfl | ⟨l, rfl⟩ | ⟨l, rfl⟩)
-      · exact hAtZero.1
-      · exact hAtZero.2.1
+      · exact hMemAndDerivClosed.1
+      · exact hMemAndDerivClosed.2.1
       · exact mem_of_value_ne_zero (hOmegaGood l O (hOutsideOmega l)).1
-      · exact mem_of_value_ne_zero (hDerivativeGood l O (hdAux4 l)).1
+      · exact mem_of_value_ne_zero (hDerivativeGood l O (hOutsideEach l)).1
 
-theorem exists_admissible_point_family (hVLoc : PlaceResidueProperties) (hFAux : DifferentialBasisProperties) {G : ℕ → ℕ} (hComparison2 : FunctionArithmeticAndValueBounds G)
+theorem exists_admissible_point_family (hResidue23 : PlaceResidueProperties) (hDiffBasis5 : DifferentialBasisProperties) {G : ℕ → ℕ} (hFuncBounds2 : FunctionArithmeticAndValueBounds G)
     {𝓑 : IntegralBasisData F K} {P₁ : F[X][X]} {y : K} {g₂ : ℕ} {H₁ : ℝ} (hS : BoundedSmoothModel 𝓑 P₁ y g₂ H₁)
     (T : Set (points2 F K))
     (hmem : ∀ O ∈ T, ∀ f, f = 𝓑.t ∨ f = y ∨ f ∈ Set.range 𝓑.ω ∨ f ∈ Set.range 𝓑.dual → f ∈ O.1)
@@ -443,27 +443,27 @@ theorem exists_admissible_point_family (hVLoc : PlaceResidueProperties) (hFAux :
     (hcard : ((2 * g₂ * G ((g₂ + 2) ^ 2) : ℕ) : ℕ∞) < T.encard) :
     ∃ q : 𝓑.Index2 → points2 F K, (∀ j, q j ∈ T) ∧ IsAdmissiblePointFamily 𝓑 q := by
   classical
-  have hFiberSum : ∀ c : F, {O : points2 F K | residueValue O 𝓑.t = c}.encard ≤ ((2 * g₂ : ℕ) : ℕ∞) := by
+  have hFiberCard7 : ∀ c : F, {O : points2 F K | residueValue O 𝓑.t = c}.encard ≤ ((2 * g₂ : ℕ) : ℕ∞) := by
     intro c
     have hfin : FiniteDimensional F⟮𝓑.t⟯ K := Module.Finite.of_basis 𝓑.ω
     have hr : finrank F⟮𝓑.t⟯ K ≤ g₂ := by rw [← hS.model.natDegree_eq]; exact hS.degree.1
-    exact ((hVLoc F K).2 𝓑.t 𝓑.transcendental hfin c).trans (Nat.cast_le.mpr (by omega))
+    exact ((hResidue23 F K).2 𝓑.t 𝓑.transcendental hfin c).trans (Nat.cast_le.mpr (by omega))
   set tValue : points2 F K → F := fun O => residueValue O 𝓑.t with hValuation
   have hW : ((G ((g₂ + 2) ^ 2) : ℕ) : ℕ∞) < (tValue '' T).encard := by
     by_contra hle
     replace hle := not_lt.mp hle
-    have hFinite4 : (tValue '' T).Finite := Set.finite_of_encard_le_coe hle
-    have hsub : T ⊆ ⋃ c ∈ hFinite4.toFinset, {O : points2 F K | residueValue O 𝓑.t = c} := by
+    have hImageFinite : (tValue '' T).Finite := Set.finite_of_encard_le_coe hle
+    have hsub : T ⊆ ⋃ c ∈ hImageFinite.toFinset, {O : points2 F K | residueValue O 𝓑.t = c} := by
       intro O hO
       simp only [Set.mem_iUnion, Set.Finite.mem_toFinset]
       exact ⟨tValue O, ⟨O, hO, rfl⟩, rfl⟩
     have h1 := (Set.encard_le_encard hsub).trans (encard_biUnion_le_sum _ _)
-    have h2 : ∑ c ∈ hFinite4.toFinset, {O : points2 F K | residueValue O 𝓑.t = c}.encard ≤
-        hFinite4.toFinset.card • ((2 * g₂ : ℕ) : ℕ∞) := Finset.sum_le_card_nsmul _ _ _ fun c _ => hFiberSum
+    have h2 : ∑ c ∈ hImageFinite.toFinset, {O : points2 F K | residueValue O 𝓑.t = c}.encard ≤
+        hImageFinite.toFinset.card • ((2 * g₂ : ℕ) : ℕ∞) := Finset.sum_le_card_nsmul _ _ _ fun c _ => hFiberCard7
             c
-    have h3 : (hFinite4.toFinset.card : ℕ∞) ≤ (G ((g₂ + 2) ^ 2) : ℕ) := by
-      rw [← hFinite4.encard_eq_coe_toFinset_card]; exact hle
-    have h4 : hFinite4.toFinset.card * (2 * g₂) ≤ 2 * g₂ * G ((g₂ + 2) ^ 2) := by
+    have h3 : (hImageFinite.toFinset.card : ℕ∞) ≤ (G ((g₂ + 2) ^ 2) : ℕ) := by
+      rw [← hImageFinite.encard_eq_coe_toFinset_card]; exact hle
+    have h4 : hImageFinite.toFinset.card * (2 * g₂) ≤ 2 * g₂ * G ((g₂ + 2) ^ 2) := by
       rw [mul_comm]; exact Nat.mul_le_mul_left _ (by exact_mod_cast h3)
     have h5 : T.encard ≤ ((2 * g₂ * G ((g₂ + 2) ^ 2) : ℕ) : ℕ∞) := by
       refine (h1.trans h2).trans ?_
@@ -479,16 +479,16 @@ theorem exists_admissible_point_family (hVLoc : PlaceResidueProperties) (hFAux :
   set σ : F → points2 F K := Function.invFunOn tValue T
   have hσ : ∀ c ∈ W', σ c ∈ T ∧ residueValue (σ c) 𝓑.t = c := by
     intro c hc
-    obtain ⟨O, hO, hSphere⟩ := hWSubset4 hc
-    exact ⟨Function.invFunOn_mem ⟨O, hO, hSphere⟩, Function.invFunOn_eq ⟨O, hO, hSphere⟩⟩
-  have hsMem2 : ∀ O ∈ T, ∀ b, 𝓑.s b ∈ O.1 := by
+    obtain ⟨O, hO, hImageEq⟩ := hWSubset4 hc
+    exact ⟨Function.invFunOn_mem ⟨O, hO, hImageEq⟩, Function.invFunOn_eq ⟨O, hO, hImageEq⟩⟩
+  have hBasisMem : ∀ O ∈ T, ∀ b, 𝓑.s b ∈ O.1 := by
     intro O hO b
     exact mul_mem (pow_mem (hmem O hO _ (Or.inl rfl)) _)
       (hmem O hO _ (Or.inr (Or.inr (Or.inr ⟨b.1, rfl⟩))))
   set r : W' → (𝓑.Index2 → F) := fun c b => residueValue (σ c.1) (𝓑.s b)
-  have hSpan : Submodule.span F (Set.range r) = ⊤ := by
+  have hSpanTop : Submodule.span F (Set.range r) = ⊤ := by
     by_contra hNonzero
-    obtain ⟨φ, hPhiNonneg, hle⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 hNonzero)
+    obtain ⟨φ, hPhiNe, hle⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 hNonzero)
     set c : 𝓑.Index2 → F := fun b => φ (fun j => if b = j then 1 else 0)
     have hφ : ∀ v, φ v = ∑ b, c b * v b := by
       intro v
@@ -496,7 +496,7 @@ theorem exists_admissible_point_family (hVLoc : PlaceResidueProperties) (hFAux :
       simp [c, smul_eq_mul, mul_comm]
     have hc : c ≠ 0 := by
       intro h0
-      apply hPhiNonneg
+      apply hPhiNe
       ext v
       simp [hφ, h0]
     have hz : σ '' W' ⊆ {O : points2 F K | residueValue O (∑ b, algebraMap F K (c b) * 𝓑.s b) = 0} := by
@@ -504,23 +504,23 @@ theorem exists_admissible_point_family (hVLoc : PlaceResidueProperties) (hFAux :
       have h0 : φ (r ⟨w, hw⟩) = 0 := hle (Submodule.subset_span ⟨⟨w, hw⟩, rfl⟩)
       rw [hφ] at h0
       change residueValue (σ w) (∑ b, algebraMap F K (c b) * 𝓑.s b) = 0
-      rw [value_linear_combination hVLoc _ _ _ _ fun b _ => hsMem2 _ (hσ w hw).1 b]
+      rw [value_linear_combination hResidue23 _ _ _ _ fun b _ => hBasisMem _ (hσ w hw).1 b]
       exact h0
     have hinj : Set.InjOn σ W' := by
       intro a ha b hb hab
       rw [← (hσ a ha).2, ← (hσ b hb).2, hab]
-    have h1 := (Set.encard_le_encard hz).trans (zero_value_points_encard_le hFAux hComparison2 hS c hc)
+    have h1 := (Set.encard_le_encard hz).trans (zero_value_points_encard_le hDiffBasis5 hFuncBounds2 hS c hc)
     rw [hinj.encard_image, hWCard] at h1
     have : G ((g₂ + 2) ^ 2) + 1 ≤ G ((g₂ + 2) ^ 2) := by exact_mod_cast h1
     omega
-  obtain ⟨κ, a, ha, hSpanEq22, hli⟩ := exists_linearIndependent' F r
+  obtain ⟨κ, a, ha, hSpanEq, hli⟩ := exists_linearIndependent' F r
   have : Finite W' := hWFinite.to_subtype
   have : Finite κ := Finite.of_injective a ha
   have : Fintype κ := Fintype.ofFinite κ
-  let basis7 := Module.Basis.mk hli (by rw [hSpanEq22, hSpan])
-  have hIndexCardLe : Fintype.card κ = Fintype.card 𝓑.Index2 := by
-    rw [← Module.finrank_eq_card_basis basis7, Module.finrank_fintype_fun_eq_card]
-  let e : κ ≃ 𝓑.Index2 := Fintype.equivOfCardEq hIndexCardLe
+  let basis2 := Module.Basis.mk hli (by rw [hSpanEq, hSpanTop])
+  have hCardEq : Fintype.card κ = Fintype.card 𝓑.Index2 := by
+    rw [← Module.finrank_eq_card_basis basis2, Module.finrank_fintype_fun_eq_card]
+  let e : κ ≃ 𝓑.Index2 := Fintype.equivOfCardEq hCardEq
   refine ⟨fun j => σ (a (e.symm j)).1, fun j => (hσ _ (a (e.symm j)).2).1, ?_, fun j => hNonconst2 _
       (hσ _ (a (e.symm j)).2).1, ?_⟩
   · intro i j hij

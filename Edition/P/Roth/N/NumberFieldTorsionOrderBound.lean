@@ -41,7 +41,7 @@ private theorem le_torsionBound_of_totient_le {w d : ℕ} (hw : 0 < w) (hφ : w.
           Finset.card_le_card fun p hp => Finset.mem_Icc.2
             ⟨(Nat.prime_of_mem_primeFactors hp).one_le, (hd p hp).2⟩
       _ = d + 1 := by simp
-  have hBasicBound : 1 ≤ d := (Nat.totient_pos.2 hw).trans_le hφ
+  have hOneLeD : 1 ≤ d := (Nat.totient_pos.2 hw).trans_le hφ
   calc w = ∏ p ∈ w.primeFactors, p ^ w.factorization p :=
         Nat.prod_primeFactors_pow_factorization hw.ne'
     _ ≤ (2 * d) ^ w.primeFactors.card := Finset.prod_le_pow_card _ _ _ fun p hp => (hd p hp).1

@@ -34,12 +34,12 @@ private theorem sylvester_entry_size_le (hp : ν.doubleCoverPoly.size p ≤ G^[i
 
 private theorem degreeLT_size_le {N j : ℕ} (f : R[X]_N) (hN : N ≤ G^[j] b)
     (hf : ∀ k, ν.size ((degreeLT.basis R N).repr f k) ≤ G^[j] b) : ν.doubleCoverPoly.size (f : R[X]) ≤ G^[j + 1] b := by
-  have hdeg : (f : R[X]).degree < N := mem_degreeLT.1 f.2
+  have hfDeg : (f : R[X]).degree < N := mem_degreeLT.1 f.2
   refine ν.polySize_le_of_degree_coeff_bound hG ?_ fun k => ?_
-  · exact (natDegree_le_of_degree_le hdeg.le).trans hN
+  · exact (natDegree_le_of_degree_le hfDeg.le).trans hN
   · by_cases hk : k < N
     · simpa using hf ⟨k, hk⟩
-    · rw [coeff_eq_zero_of_degree_lt (hdeg.trans_le (by exact_mod_cast not_lt.1 hk))]
+    · rw [coeff_eq_zero_of_degree_lt (hfDeg.trans_le (by exact_mod_cast not_lt.1 hk))]
       exact ν.size_zero_le_iterate hG
 
 theorem resultant_size_le2 (hp : ν.doubleCoverPoly.size p ≤ G^[i] b) (hq : ν.doubleCoverPoly.size q ≤ G^[i] b) (hm : m ≤ G^[i] b)
@@ -48,7 +48,7 @@ theorem resultant_size_le2 (hp : ν.doubleCoverPoly.size p ≤ G^[i] b) (hq : ν
   exact hG.up h (by omega)
 
 theorem exists_bezout_size_le (hp : ν.doubleCoverPoly.size p ≤ G^[i] b) (hq : ν.doubleCoverPoly.size q ≤ G^[i] b) (hm : m ≤ G^[i] b)
-    (hn : n ≤ G^[i] b) (hpPow : p.natDegree ≤ m) (hBranchBound : q.natDegree ≤ n) (h : m ≠ 0 ∨ n ≠ 0) :
+    (hn : n ≤ G^[i] b) (hpDegLe : p.natDegree ≤ m) (hqDegLe : q.natDegree ≤ n) (h : m ≠ 0 ∨ n ≠ 0) :
     ∃ u v : R[X], u.degree < n ∧ v.degree < m ∧ p * u + q * v = C (resultant p q m n) ∧
       ν.doubleCoverPoly.size u ≤ G^[i + 9] b ∧ ν.doubleCoverPoly.size v ≤ G^[i + 9] b := by
   have h1 : (1 : R[X]) ∈ degreeLT R (m + n) := by
@@ -56,8 +56,8 @@ theorem exists_bezout_size_le (hp : ν.doubleCoverPoly.size p ≤ G^[i] b) (hq :
     refine degree_one_le.trans_lt ?_
     exact_mod_cast Nat.pos_of_ne_zero (by omega)
   set w := adjSylvester (m := m) (n := n) p q ⟨1, h1⟩ with hw
-  have heq : ((sylvesterMap p q hpPow hBranchBound w)).1 = _ :=
-    congr(($(sylveserMap_comp_adjSylvester p q hpPow hBranchBound) ⟨1, h1⟩).1)
+  have heq : ((sylvesterMap p q hpDegLe hqDegLe w)).1 = _ :=
+    congr(($(sylveserMap_comp_adjSylvester p q hpDegLe hqDegLe) ⟨1, h1⟩).1)
   have hsum : p * (w.2 : R[X]) + q * (w.1 : R[X]) = C (resultant p q m n) := by
     simpa [Algebra.smul_def] using heq
   have hcard : Nat.card (Fin (m + n)) ≤ G^[i + 4] b :=
@@ -80,13 +80,13 @@ theorem exists_bezout_size_le (hp : ν.doubleCoverPoly.size p ≤ G^[i] b) (hq :
 
 theorem charpoly_size_le {α : Type*} [Fintype α] [DecidableEq α] {M : Matrix α α R} (hα : Nat.card α ≤ G^[i] b)
     (hM : ∀ k l, ν.size (M k l) ≤ G^[i] b) : ν.doubleCoverPoly.size M.charpoly ≤ G^[i + 6] b := by
-  have hEntryBound : ∀ k l, ν.doubleCoverPoly.size (M.charmatrix k l) ≤ G^[i + 2] b := by
+  have hSizeLe31 : ∀ k l, ν.doubleCoverPoly.size (M.charmatrix k l) ≤ G^[i + 2] b := by
     intro k l
     rw [Matrix.charmatrix_apply]
     refine ν.doubleCoverPoly.scheme_sub_le_sum_pair hG ?_ (hG.up (ν.polySize_C_le_iterate hG (hM k l)) (by omega))
     rw [Matrix.diagonal_apply]
     exact ν.doubleCoverPoly.size_ite_le hG (ν.polySize_X_le_iterate hG) (ν.doubleCoverPoly.size_zero_le_iterate hG)
-  exact hG.up (ν.doubleCoverPoly.size_det_le_iterate hG (hG.up hα (by omega)) hEntryBound) (by omega)
+  exact hG.up (ν.doubleCoverPoly.size_det_le_iterate hG (hG.up hα (by omega)) hSizeLe31) (by omega)
 
 theorem derivativeResultant_size_le {E : R[X][Y]} (hn : n ≤ G^[i] b) (hE : ν.importedPlaneHeightTheorem.size E ≤ G^[i] b) :
     ν.doubleCoverPoly.size (derivativeResultant2 n E) ≤ G^[i + 9] b := by
@@ -101,17 +101,17 @@ theorem criticalValueCharPoly_size_le [Algebra ℚ R] (hν : ∀ j : ℕ, ν.siz
     have := hν (n + 1)
     push_cast at this
     exact this.trans (hG.add_one_le_iterate_succ hn)
-  have hDivEq2 : ν.doubleCoverPoly.size (C (algebraMap ℚ R ((n + 1 : ℚ)⁻¹)) * derivative p) ≤ G^[i + 5] b :=
+  have hSizeBound : ν.doubleCoverPoly.size (C (algebraMap ℚ R ((n + 1 : ℚ)⁻¹)) * derivative p) ≤ G^[i + 5] b :=
     ν.doubleCoverPoly.val_prod_le_add hG (hG.up (ν.polySize_C_le_iterate hG hc) (by omega)) (ν.size_derivative_le_iterate hG hp)
-  have hEntryBound : ∀ k l : Fin n, ν.size (((p * X ^ (l : ℕ)) %ₘ
+  have hSizeLe31 : ∀ k l : Fin n, ν.size (((p * X ^ (l : ℕ)) %ₘ
       (C (algebraMap ℚ R ((n + 1 : ℚ)⁻¹)) * derivative p)).coeff k) ≤ G^[i + 14] b := by
     intro k l
     have hX : ν.doubleCoverPoly.size ((X : R[X]) ^ (l : ℕ)) ≤ G^[i + 2] b :=
       ν.doubleCoverPoly.twice_pow_le hG (ν.polySize_X_le_iterate hG) (hG.up (l.2.le.trans hn) (by omega))
     have hmul : ν.doubleCoverPoly.size (p * X ^ (l : ℕ)) ≤ G^[i + 3] b :=
       ν.doubleCoverPoly.val_prod_le_add hG (hG.up hp (by omega)) hX
-    exact ν.size_coeff_le_iterate hG (ν.mod_by_monic_size_le hG (hG.up hmul (by omega)) hDivEq2) k
-  have h := ν.charpoly_size_le hG (hG.natCard_fin_le_iterate (hG.up hn (by omega))) hEntryBound
+    exact ν.size_coeff_le_iterate hG (ν.mod_by_monic_size_le hG (hG.up hmul (by omega)) hSizeBound) k
+  have h := ν.charpoly_size_le hG (hG.natCard_fin_le_iterate (hG.up hn (by omega))) hSizeLe31
   exact hG.up h (by omega)
 
 end Level
@@ -130,9 +130,9 @@ private theorem iteratedCritical_size_le_aux {R : Type} [CommRing R] [Algebra �
     intro i b p hr hp
     have hs := ν.criticalValueCharPoly_size_le hG hν ((Nat.le_succ r).trans hr) hp
     obtain ⟨h₁, h₂⟩ := ih (i + 22) b (criticalValueCharPoly r p) (hG.up ((Nat.le_succ r).trans hr) (by omega)) hs
-    have hComp2 : 26 * r + (i + 22) + 1 ≤ 26 * (r + 1) + i + 1 - 4 := by omega
+    have hIndexArith : 26 * r + (i + 22) + 1 ≤ 26 * (r + 1) + i + 1 - 4 := by omega
     have hp' : ν.doubleCoverPoly.size p ≤ G^[26 * (r + 1) + i + 1 - 4] b := hG.up hp (by omega)
-    have h₁' := hG.up h₁ hComp2
+    have h₁' := hG.up h₁ hIndexArith
     refine ⟨?_, fun a => ?_⟩
     · have := ν.bounded_comp hG h₁' hp'
       simp only [iteratedCriticalPolynomial]

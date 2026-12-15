@@ -43,7 +43,7 @@ private lemma j_model_local_bound_and_b8 {K : Type} [Field K] {v : AbsoluteValue
     rw [AbsoluteValue.map_neg]
     exact lt_of_le_of_lt (by exact_mod_cast nonarch_natCast_le_one2 hWitness 1728) ht
   have hvt : 0 < v t := one_pos.trans ht
-  have hdNonneg : t - 1728 ≠ 0 := by
+  have htNe1728 : t - 1728 ≠ 0 := by
     intro h
     rw [h, map_zero] at hd
     exact hvt.ne hd
@@ -51,14 +51,14 @@ private lemma j_model_local_bound_and_b8 {K : Type} [Field K] {v : AbsoluteValue
     rw [nonarch_add_eq_of_right_lt hWitness, hd]
     rw [hd]
     exact lt_of_le_of_lt (by exact_mod_cast nonarch_natCast_le_one2 hWitness 1296) ht
-  have hbEight : (curveWithJInvariant2 t).b₈ = -(t - 1728 + 1296) / (t - 1728) ^ 2 := by
+  have hb8 : (curveWithJInvariant2 t).b₈ = -(t - 1728 + 1296) / (t - 1728) ^ 2 := by
     simp only [curveWithJInvariant2, WeierstrassCurve.b₈]
     field_simp
     ring
   have hValB8 : v (curveWithJInvariant2 t).b₈ = (v t)⁻¹ := by
-    rw [hbEight, map_div₀, AbsoluteValue.map_neg, map_pow, hd', hd]
+    rw [hb8, map_div₀, AbsoluteValue.map_neg, map_pow, hd', hd]
     field_simp
-  have hPowerLower : v (72 : K) ≤ 1 := by exact_mod_cast nonarch_natCast_le_one2 hWitness 72
+  have h72Le : v (72 : K) ≤ 1 := by exact_mod_cast nonarch_natCast_le_one2 hWitness 72
   have h4 : v (4 : K) ≤ 1 := by exact_mod_cast nonarch_natCast_le_one2 hWitness 4
   refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, hValB8⟩
   · simp [curveWithJInvariant2, WeierstrassCurve.b₂]
@@ -66,7 +66,7 @@ private lemma j_model_local_bound_and_b8 {K : Type} [Field K] {v : AbsoluteValue
       simp only [curveWithJInvariant2, WeierstrassCurve.b₄]
       ring
     rw [this, map_div₀, AbsoluteValue.map_neg, hd, hValB8, div_eq_mul_inv]
-    exact mul_le_of_le_one_left (inv_nonneg.mpr hvt.le) hPowerLower
+    exact mul_le_of_le_one_left (inv_nonneg.mpr hvt.le) h72Le
   · have : (curveWithJInvariant2 t).b₆ = -4 / (t - 1728) := by
       simp only [curveWithJInvariant2, WeierstrassCurve.b₆]
       ring
@@ -118,38 +118,38 @@ private lemma exists_uniform_sign_mod_span {p : ℕ} [Fact p.Prime] (hp : 3 ≤ 
     have := S.smul_mem (2 : ZMod p)⁻¹ hx
     rwa [smul_smul, inv_mul_cancel₀ h2, one_smul] at this
   obtain ⟨a₀, ha₀⟩ : ∃ a₀, a₀ ∉ S := by
-    by_contra imported_bound_spec
-    push Not at imported_bound_spec
-    obtain ⟨c₀, h₀⟩ := (hmem _).1 (imported_bound_spec (Pi.single 0 1))
-    obtain ⟨c₁, h₁⟩ := (hmem _).1 (imported_bound_spec (Pi.single 1 1))
-    have hTopLeft := congrFun h₀ 0
-    have hEntry01 := congrFun h₀ 1
-    have hPowEq := congrFun h₁ 1
-    simp only [Pi.single_eq_same, Pi.smul_apply, smul_eq_mul] at hTopLeft hEntry01 hPowEq
-    rw [Pi.single_eq_of_ne (by decide)] at hEntry01
+    by_contra hInSpan2
+    push Not at hInSpan2
+    obtain ⟨c₀, h₀⟩ := (hmem _).1 (hInSpan2 (Pi.single 0 1))
+    obtain ⟨c₁, h₁⟩ := (hmem _).1 (hInSpan2 (Pi.single 1 1))
+    have hRowZeroAt0 := congrFun h₀ 0
+    have hRowZeroAt1 := congrFun h₀ 1
+    have hRowOneAt1 := congrFun h₁ 1
+    simp only [Pi.single_eq_same, Pi.smul_apply, smul_eq_mul] at hRowZeroAt0 hRowZeroAt1 hRowOneAt1
+    rw [Pi.single_eq_of_ne (by decide)] at hRowZeroAt1
     have hc₀ : c₀ ≠ 0 := by
       rintro rfl
-      simp at hTopLeft
-    have hu1 : u 1 = 0 := (mul_eq_zero.mp hEntry01.symm).resolve_left hc₀
-    rw [hu1, mul_zero] at hPowEq
-    exact one_ne_zero hPowEq
-  have hSwap3 : G u ∈ S := by
+      simp at hRowZeroAt0
+    have hu1 : u 1 = 0 := (mul_eq_zero.mp hRowZeroAt1.symm).resolve_left hc₀
+    rw [hu1, mul_zero] at hRowOneAt1
+    exact one_ne_zero hRowOneAt1
+  have hGu : G u ∈ S := by
     rcases h' u with hu | hu
     · have := S.add_mem hu (Submodule.mem_span_singleton_self u)
       rwa [sub_add_cancel] at this
     · have := S.sub_mem hu (Submodule.mem_span_singleton_self u)
       rwa [add_sub_cancel_right] at this
-  have hGAux3 : ∀ x ∈ S, G x ∈ S := fun x hx => by
+  have hInvariant : ∀ x ∈ S, G x ∈ S := fun x hx => by
     obtain ⟨c, rfl⟩ := (hmem _).1 hx
     rw [show G (c • u) = c • G u from ZMod.map_smul G c u]
-    exact S.smul_mem c hSwap3
+    exact S.smul_mem c hGu
   rcases h' a₀ with h0 | h0
   · refine ⟨1, Or.inl rfl, fun a => ?_⟩
     suffices hs : G a - a ∈ S by
       obtain ⟨c, hc⟩ := (hmem _).1 hs
       exact ⟨c, by rw [one_smul, ← hc]; abel⟩
     by_cases ha : a ∈ S
-    · exact S.sub_mem (hGAux3 a ha) ha
+    · exact S.sub_mem (hInvariant a ha) ha
     rcases h' a with h1 | h1
     · exact h1
     exfalso
@@ -173,7 +173,7 @@ private lemma exists_uniform_sign_mod_span {p : ℕ} [Fact p.Prime] (hp : 3 ≤ 
       obtain ⟨c, hc⟩ := (hmem _).1 hs
       exact ⟨c, by rw [neg_one_smul, ← hc]; abel⟩
     by_cases ha : a ∈ S
-    · exact S.add_mem (hGAux3 a ha) ha
+    · exact S.add_mem (hInvariant a ha) ha
     rcases h' a with h1 | h1
     swap
     · exact h1
@@ -205,14 +205,14 @@ private lemma nonzero_torsion_image_eq {F : Type} [Field F] {W : WeierstrassCurv
     (Finset.univ.erase 0).image e₀ = (Finset.univ.erase 0).image e := by
   have key : ∀ e' : (Fin 2 → ZMod p) →+ GeometricPoints W, IsTorsionBasis W p e' →
       ∀ T, T ∈ (Finset.univ.erase 0).image e' ↔ T ≠ 0 ∧ p • T = 0 := by
-    intro e' heBound2 T
+    intro e' hInj45 T
     simp only [Finset.mem_image, Finset.mem_erase, Finset.mem_univ, and_true]
     constructor
     · rintro ⟨a, ha, rfl⟩
-      refine ⟨fun h => ha (heBound2.1 (by rw [h, map_zero])), ?_⟩
+      refine ⟨fun h => ha (hInj45.1 (by rw [h, map_zero])), ?_⟩
       rw [← map_nsmul, prime_nsmul_zmod_vector, map_zero]
     · rintro ⟨hT, hpT⟩
-      obtain ⟨a, rfl⟩ := heBound2.2 T hpT
+      obtain ⟨a, rfl⟩ := hInj45.2 T hpT
       exact ⟨a, fun h => hT (by rw [h, map_zero]), rfl⟩
   ext T
   rw [key e₀ he₀, key e he]
@@ -237,9 +237,9 @@ private lemma one_lt_absNorm_real {F : Type} [Field F] [NumberField F] (w : Heig
   exact_mod_cast (show 1 < Ideal.absNorm w.asIdeal by omega)
 
 theorem local_torsion_bound_of_symmetries : BadReductionLineReduction := by
-  intro hPointEstimate2 hZetaExists2 hPhiExists hReduce9 hTorsionVal2 hTB F _ _ W p _ w e hΔ hFifth hwp he hUpperEstimate
-  obtain ⟨v, D, hValEq3⟩ := hPointEstimate2 F w
-  obtain ⟨hna, -, hFamily6, hFamilyAux22, -⟩ := id hValEq3
+  intro hPointEstimate hZetaExists hPhiExists hReduce hTorsionVal2 hTB F _ _ W p _ w e hΔ hFifth hwp he hUpperEstimate
+  obtain ⟨v, D, hvSpec⟩ := hPointEstimate F w
+  obtain ⟨hna, -, hValPow, hFamilyAux22, -⟩ := id hvSpec
   have hp : p.Prime := Fact.out
   have hp0 : (p : F) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
   have hOrdPPos : 0 < projectiveVanishingOrder w (p : F) := by
@@ -263,73 +263,73 @@ theorem local_torsion_bound_of_symmetries : BadReductionLineReduction := by
     simp [projectiveVanishingOrder] at hOrdJNeg
   set q : ℝ := (Ideal.absNorm w.asIdeal : ℝ) with hqDef
   have hq : 1 < q := one_lt_absNorm_real w
-  have hvAux4 : v (algebraMap F _ (jInv2 W)) = q ^ (-projectiveVanishingOrder w (jInv2 W)) := hFamily6 _ hj0
-  have hValJGt : 1 < v (algebraMap F _ (jInv2 W)) := by
-    rw [hvAux4]
+  have hValJ : v (algebraMap F _ (jInv2 W)) = q ^ (-projectiveVanishingOrder w (jInv2 W)) := hValPow _ hj0
+  have hValJGtOne : 1 < v (algebraMap F _ (jInv2 W)) := by
+    rw [hValJ]
     exact one_lt_zpow₀ hq (by omega)
   have hvp : v (p : AlgebraicClosure F) = q ^ (-projectiveVanishingOrder w (p : F)) := by
     rw [← map_natCast (algebraMap F (AlgebraicClosure F))]
-    exact hFamily6 _ hp0
+    exact hValPow _ hp0
   have hValPLt : v (p : AlgebraicClosure F) < 1 := by
     rw [hvp]
     exact zpow_lt_one_of_neg₀ hq (by omega)
   have hJNe1728 : jInv2 W ≠ 1728 := by
     intro h
     have h1 := nonarch_natCast_le_one2 hna 1728
-    rw [h, map_ofNat] at hValJGt
+    rw [h, map_ofNat] at hValJGtOne
     push_cast at h1
     linarith
-  obtain ⟨-, -, φ, hPhiNonzero, hPhiSpec21⟩ := hPhiExists F W hΔ hj0 hJNe1728
-  have growthLabelNode : LocalBInvariantConditions v ((curveWithJInvariant2 (jInv2 W)).baseChange (AlgebraicClosure F)) ∧
+  obtain ⟨-, -, φ, hPhiSpec2, hPhiSpec21⟩ := hPhiExists F W hΔ hj0 hJNe1728
+  have hTate : LocalBInvariantConditions v ((curveWithJInvariant2 (jInv2 W)).baseChange (AlgebraicClosure F)) ∧
       v ((curveWithJInvariant2 (jInv2 W)).baseChange (AlgebraicClosure F)).b₈ =
         (v (algebraMap F _ (jInv2 W)))⁻¹ := by
     rw [j_model_baseChange]
-    exact j_model_local_bound_and_b8 hna hValJGt
+    exact j_model_local_bound_and_b8 hna hValJGtOne
   set e' : (Fin 2 → ZMod p) →+ GeometricPoints (curveWithJInvariant2 (jInv2 W)) :=
     φ.toAddMonoidHom.comp e with hCompDef
-  have heBound2 : Function.Injective e' := φ.injective.comp he.1
-  have hAddOrder3 : ∀ a, a ≠ 0 → addOrderOf (e a) = p := fun a ha => by
+  have hInj45 : Function.Injective e' := φ.injective.comp he.1
+  have hOrderE : ∀ a, a ≠ 0 → addOrderOf (e a) = p := fun a ha => by
     rw [addOrderOf_injective e he.1 a]
     exact addOrderOf_eq_prime (prime_nsmul_zmod_vector a) ha
-  have hDivBound : ∀ a, a ≠ 0 →
+  have hEigenAll : ∀ a, a ≠ 0 →
       (∀ c : ZMod p,
         truncatedXSize v ((curveWithJInvariant2 (jInv2 W)).baseChange (AlgebraicClosure F)) (e' (c • a)) = 1) →
       v (algebraMap F _ (jInv2 W)) ^ (p - 1) ≤
         v (normalizedTorsionProduct (W.baseChange (AlgebraicClosure F)) p (e a)) := by
     intro a ha hpos
-    have hValEq : addOrderOf (e' a) = p := by
-      rw [addOrderOf_injective e' heBound2 a]
+    have hOrderEPrime : addOrderOf (e' a) = p := by
+      rw [addOrderOf_injective e' hInj45 a]
       exact addOrderOf_eq_prime (prime_nsmul_zmod_vector a) ha
     have h := hTorsionVal2 (AlgebraicClosure F) v
       ((curveWithJInvariant2 (jInv2 W)).baseChange (AlgebraicClosure F)) p (e' a) hna
-      growthLabelNode.1 hp hFifth hValPLt hValEq (fun k => by
+      hTate.1 hp hFifth hValPLt hOrderEPrime (fun k => by
         rw [← map_nsmul, ← Nat.cast_smul_eq_nsmul (ZMod p)]
         exact hpos _)
-    rw [hPhiSpec21 p (e a) (hAddOrder3 a ha)]
-    rw [growthLabelNode.2, inv_pow] at h
-    have hPos4 : 0 < v (algebraMap F _ (jInv2 W)) ^ (p - 1) := by positivity
-    rw [le_mul_inv_iff₀ hPos4, one_mul] at h
+    rw [hPhiSpec21 p (e a) (hOrderE a ha)]
+    rw [hTate.2, inv_pow] at h
+    have hPowPos : 0 < v (algebraMap F _ (jInv2 W)) ^ (p - 1) := by positivity
+    rw [le_mul_inv_iff₀ hPowPos, one_mul] at h
     exact h
-  rcases hReduce9 (AlgebraicClosure F) v ((curveWithJInvariant2 (jInv2 W)).baseChange (AlgebraicClosure F)) p e'
-    hna growthLabelNode.1
-    (by omega) heBound2 with imported_bound_spec | ⟨u, hu, hSAux, hAgreement⟩
+  rcases hReduce (AlgebraicClosure F) v ((curveWithJInvariant2 (jInv2 W)).baseChange (AlgebraicClosure F)) p e'
+    hna hTate.1
+    (by omega) hInj45 with hInSpan2 | ⟨u, hu, hUSpec23, hUBound21⟩
   · exfalso
-    obtain ⟨e₀, he₀, hProdBound⟩ := hTB F W p hΔ (by omega)
-    rw [torsion_product_basis_independent he₀ he] at hProdBound
-    have hWitness := congrArg v hProdBound
+    obtain ⟨e₀, he₀, heSpec⟩ := hTB F W p hΔ (by omega)
+    rw [torsion_product_basis_independent he₀ he] at heSpec
+    have hWitness := congrArg v heSpec
     rw [map_one, map_mul, map_pow, map_prod] at hWitness
     have hb : ∀ a ∈ Finset.univ.erase (0 : Fin 2 → ZMod p),
         v (algebraMap F _ (jInv2 W)) ^ (p - 1) ≤
           v (normalizedTorsionProduct (W.baseChange (AlgebraicClosure F)) p (e a)) :=
-      fun a ha => hDivBound a (Finset.ne_of_mem_erase ha) (fun c => imported_bound_spec _)
+      fun a ha => hEigenAll a (Finset.ne_of_mem_erase ha) (fun c => hInSpan2 _)
     have hle := Finset.prod_le_prod₀ (fun a _ => by positivity) hb
     rw [Finset.prod_const, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
       Fintype.card_fun, ZMod.card, Fintype.card_fin] at hle
-    have hMapLe := mul_le_mul_of_nonneg_left hle
+    have hMulLe := mul_le_mul_of_nonneg_left hle
       (by positivity : (0 : ℝ) ≤ v (p : AlgebraicClosure F) ^ (12 * (p - 1)))
-    rw [hWitness, hvp, hvAux4, ← pow_mul, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul,
-      ← zpow_add₀ (by positivity)] at hMapLe
-    have hExp : 0 < -projectiveVanishingOrder w (p : F) * ((12 * (p - 1) : ℕ) : ℤ) +
+    rw [hWitness, hvp, hValJ, ← pow_mul, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul,
+      ← zpow_add₀ (by positivity)] at hMulLe
+    have hNegOrderPos : 0 < -projectiveVanishingOrder w (p : F) * ((12 * (p - 1) : ℕ) : ℤ) +
         -projectiveVanishingOrder w (jInv2 W) * (((p - 1) * (p ^ 2 - 1) : ℕ) : ℤ) := by
       have h1 : 1 ≤ p := by omega
       have h2 : 1 ≤ p ^ 2 := Nat.one_le_pow _ _ (by omega)
@@ -338,17 +338,17 @@ theorem local_torsion_bound_of_symmetries : BadReductionLineReduction := by
         have : (5 : ℤ) ≤ p := by exact_mod_cast hFifth
         omega
       nlinarith
-    exact absurd hMapLe (not_le.mpr (one_lt_zpow₀ hq hExp))
-  · refine ⟨v, D, u, hValEq3, hu, hDivBound u hu hSAux, ?_,
-      fun ζ hζ => hZetaExists2 F w p v D ζ hp hValEq3 hwp hζ⟩
+    exact absurd hMulLe (not_le.mpr (one_lt_zpow₀ hq hNegOrderPos))
+  · refine ⟨v, D, u, hvSpec, hu, hEigenAll u hu hUSpec23, ?_,
+      fun ζ hζ => hZetaExists F w p v D ζ hp hvSpec hwp hζ⟩
     intro σ hσ
-    have hValSigma := hFamilyAux22 σ hσ
-    obtain ⟨s, hs, hPhiSpec⟩ := hPhiNonzero σ
-    have hTorsion : ∀ a, ∃ b, e b = galoisAction W σ (e a) := fun a => by
+    have hSigmaFact := hFamilyAux22 σ hσ
+    obtain ⟨s, hs, hPhiSpec⟩ := hPhiSpec2 σ
+    have hGaloisPreimage : ∀ a, ∃ b, e b = galoisAction W σ (e a) := fun a => by
       obtain ⟨b, hb⟩ := he.2 (galoisAction W σ (e a)) (by
         rw [← map_nsmul, ← map_nsmul, prime_nsmul_zmod_vector, map_zero, map_zero])
       exact ⟨b, hb⟩
-    choose g hg using hTorsion
+    choose g hg using hGaloisPreimage
     let G : (Fin 2 → ZMod p) →+ (Fin 2 → ZMod p) :=
       { toFun := g
         map_zero' := he.1 (by rw [hg, map_zero, map_zero])
@@ -357,9 +357,8 @@ theorem local_torsion_bound_of_symmetries : BadReductionLineReduction := by
         truncatedXSize v ((curveWithJInvariant2 (jInv2 W)).baseChange (AlgebraicClosure F)) (e' (g a)) =
         truncatedXSize v ((curveWithJInvariant2 (jInv2 W)).baseChange (AlgebraicClosure F)) (e' a) := fun a => by
       change truncatedXSize _ _ (φ (e (g a))) = truncatedXSize _ _ (φ (e a))
-      rw [hg, hPhiSpec, local_point_size_sign_invariant _ _ hs, local_point_size_galois_invariant (curveWithJInvariant2
-          (jInv2 W)) v σ hValSigma]
-    obtain ⟨s', hs', hG⟩ := exists_uniform_sign_mod_span (by omega) G u (fun a => hAgreement (g a) a (hpos a))
+      rw [hg, hPhiSpec, local_point_size_sign_invariant _ _ hs, local_point_size_galois_invariant (curveWithJInvariant2 (jInv2 W)) v σ hSigmaFact]
+    obtain ⟨s', hs', hG⟩ := exists_uniform_sign_mod_span (by omega) G u (fun a => hUBound21 (g a) a (hpos a))
     refine ⟨s', hs', fun a => ?_⟩
     obtain ⟨c, hc⟩ := hG a
     exact ⟨c, by rw [← hg]; exact congrArg e hc⟩

@@ -42,8 +42,8 @@ theorem IsZariskiDenseOrbit.exists_relation_polynomials (dense : IsZariskiDenseO
     (hN : Even N) (free : NoHomogeneousRelation N Ω f) (hx : ∀ l, LatticeDescription i (x l) (trivialAbelianVariety N Ω (t l))) (μ₀ : 0 ≤ μ)
     (low : ∀ l, logHeight (x l) ≤ μ) : ∃ ρ : LayeredIndex (Fin g) N → (Fin (relationDegree2 g N) → Option (Option (Fin g))) → F,
       logHeight (fun s : _ × _ => ρ s.1 s.2) ≤ projectionBoundConstant g N * (μ + finrank ℚ F) ∧ ∀ b ∉ range f,
-        (∀ a, eval (trivialAbelianVariety N Ω a) (map i (equation2 f b (ρ b))) = 0) ∧
-          ∃ a, eval (trivialAbelianVariety N Ω a) (pderiv b (map i (equation2 f b (ρ b)))) ≠ 0 := by
+        (∀ a, eval (trivialAbelianVariety N Ω a) (map i (homogeneousForm f b (ρ b))) = 0) ∧
+          ∃ a, eval (trivialAbelianVariety N Ω a) (pderiv b (map i (homogeneousForm f b (ρ b)))) ≠ 0 := by
   obtain ⟨E, hE⟩ : ∃ E : LayeredIndex (Fin g) N → Option (Option (Fin g)) → _, E = fun b o => o.elim b f := ⟨_, rfl⟩
   choose Q Q₀ hQ hWitness using fun b => exists_homogeneous_chart_numerator h hN N₀ (E b)
   rw [projectionBoundConstant]
@@ -54,7 +54,7 @@ theorem IsZariskiDenseOrbit.exists_relation_polynomials (dense : IsZariskiDenseO
     (x := fun l => x l ∘ E b) μ₀ (fun l => (hx l).imp fun c hc => ⟨hc.1, congrArg (· ∘ E b) hc.2⟩)
     (fun l => (logHeight_comp_le _ _).trans (low l)) (fun u hu a => by
       have := dense _ _ hk (genericPoly_isHomogeneous (f := f) b u)
-      simp only [equation2, map_sum, map_mul, map_prod, eval_C, eval_X] at this
+      simp only [homogeneousForm, map_sum, map_mul, map_prod, eval_C, eval_X] at this
       subst hE
       exact this hu a) (hR b) (hw b) (hs b)
   subst hE
@@ -66,16 +66,16 @@ theorem IsZariskiDenseOrbit.exists_relation_polynomials (dense : IsZariskiDenseO
     push_cast
     nlinarith [show (0 : ℝ) ≤ s * n * (n * μ + d * finrank ℚ F) by positivity,
       show (0 : ℝ) ≤ d * (μ + finrank ℚ F) by positivity]
-  · have e : map i (equation2 f b (ρ b)) =
+  · have e : map i (homogeneousForm f b (ρ b)) =
         rename (fun o : Option (Option (Fin g)) => o.elim b f) (∑ m, C (i (ρ b m)) * ∏ j, X (m j)) := by
-      simp only [equation2, map_sum, map_mul, map_prod, rename_C, rename_X, map_C, map_X]
+      simp only [homogeneousForm, map_sum, map_mul, map_prod, rename_C, rename_X, map_C, map_X]
     simp only [e, eval_rename, eval_pderiv_rename_elim hb]
     exact ⟨rho4 b, hDeriv24 b⟩
 
 theorem IsZariskiDenseOrbit.dense_torsion (dense : IsZariskiDenseOrbit N k Ω t) (h : CellAssignment Ω) (hN : Even N) (free : NoHomogeneousRelation N Ω f)
     (hx : ∀ l, LatticeDescription i (x l) (trivialAbelianVariety N Ω (t l))) {D : MvPolynomial (LayeredIndex (Fin g) N) F} {d T : ℕ}
     (hD : D.IsHomogeneous d) (D₀ : ∃ a, eval (trivialAbelianVariety N Ω a) (map i D) ≠ 0) (hk : T + d ≤ k) :
-    Bound3.HasDenseRange r T f {y | y ∈ range x ∧ eval y D ≠ 0} := fun S hS hH => by
+    Bound3.AvoidsBoundedBlockHomogeneousZeros r T f {y | y ∈ range x ∧ eval y D ≠ 0} := fun S hS hH => by
   by_contra! all
   choose! w hw using fun H m => (hH H m).2
   refine Finset.prod_ne_zero_iff.2 (fun H m => (hH H m).1) (MvPolynomial.funext fun y => ?_)
@@ -103,7 +103,7 @@ def thetaSamplingDegree (e : ℕ → ℕ) (g N r : ℕ) : ℕ := bound e (thetaH
 def thetaHeightMultiplier (g N : ℕ) : ℕ := (jetCountBound (projectionBoundConstant g N) g N + 1) * projectionBoundConstant g N + 1
 
 theorem IsZariskiDenseOrbit.height_bound_of_dense {e : ℕ → ℕ} {s : ℕ → ℝ} {τ : ℝ} (dense : IsZariskiDenseOrbit N (thetaSamplingDegree e g N r) Ω t)
-    (auxiliaryValue2 : admissibleExtension F e s) (hτ : ∀ m < bound e (thetaHeightBoundInput g N r), s m ≤ τ) (theta_height_bound : ThetaTangentHeightBound g N c) (h : CellAssignment Ω)
+    (auxiliaryValue2 : BlockTangentHeightBound F e s) (hτ : ∀ m < bound e (thetaHeightBoundInput g N r), s m ≤ τ) (theta_height_bound : ThetaTangentHeightBound g N c) (h : CellAssignment Ω)
     (N₀ : N ≠ 0) (hN : Even N) (hx : ∀ l, LatticeDescription i (x l) (trivialAbelianVariety N Ω (t l))) (μ₀ : 0 ≤ μ)
     (low : ∀ l, logHeight (x l) ≤ μ) {y : LayeredIndex (Fin g) N → F} (hy : LatticeDescription i y (thetaNullValue N Ω)) :
     r * (logHeight y - c * finrank ℚ F) ≤ thetaHeightMultiplier g N * (μ + finrank ℚ F) + τ := by
@@ -116,12 +116,12 @@ theorem IsZariskiDenseOrbit.height_bound_of_dense {e : ℕ → ℕ} {s : ℕ →
   generalize relationDegree2 g N = d at ρ hz hρ hk dense
   have inj : Injective f := fun i j o => X_injective (R := ℂ) (sub_eq_zero.1 (free _ 1
     ((isHomogeneous_X ℂ i).sub (isHomogeneous_X ℂ j)) fun a => by simp [o]))
-  have hDataZ : Fintype.card (LayeredIndex (Fin g) N × (Fin d → Option (Option (Fin g)))) ≤ jetCountBound (projectionBoundConstant g N) g N := by
+  have hCardLe : Fintype.card (LayeredIndex (Fin g) N × (Fin d → Option (Option (Fin g)))) ≤ jetCountBound (projectionBoundConstant g N) g N := by
     rw [Fintype.card_prod, card_layeredIndex, Fintype.card_fun, Fintype.card_option, Fintype.card_option, Fintype.card_fin,
       Fintype.card_fin]
     exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by omega) hk)
   have hom (b) := genericPoly_isHomogeneous (f := f) b (ρ b)
-  have main := gap_mul_le_of_dense_points (n := thetaHeightBoundInput g N r) (r := r) (R := Lemmas2 d f) (z := fun s : _ × _ => ρ s.1 s.2)
+  have main := gap_mul_le_of_dense_points (n := thetaHeightBoundInput g N r) (r := r) (R := universalHomogeneousForm d f) (z := fun s : _ × _ => ρ s.1 s.2)
     (η := logHeight y - c * finrank ℚ F) auxiliaryValue2 inj (by rw [card_layeredIndex, thetaHeightBoundInput]; omega) (by rw [thetaHeightBoundInput]; omega)
     (fun b _ => universalPoly_small (by rw [thetaHeightBoundInput]; omega) b) μ₀ (by
       rintro _ ⟨⟨l, rfl⟩, ne⟩
@@ -140,12 +140,12 @@ theorem IsZariskiDenseOrbit.height_bound_of_dense {e : ℕ → ℕ} {s : ℕ →
       push_cast
       linarith)
     (dense.dense_torsion h hN free hx (IsHomogeneous.prod Finset.univ (fun b : {b // b ∉ range f} =>
-      pderiv b.1 (equation2 f b.1 (ρ b))) _ fun b _ => (hom b).pderiv)
+      pderiv b.1 (homogeneousForm f b.1 (ρ b))) _ fun b _ => (hom b).pderiv)
       ((theta_simultaneous_nonvanishing h hN id {b // b ∉ range f} _ fun b => ⟨⟨_, ((hom b).map i).pderiv⟩, (hρ b b.2).2⟩).imp
         fun a ha => by simpa only [map_prod, Finset.prod_ne_zero_iff, ← pderiv_map, comp_id] using fun b _ => ha b) (by
       rw [Finset.sum_const, Finset.card_univ, smul_eq_mul, ← card_layeredIndex]
       exact add_le_add_right (Nat.mul_le_mul ((Fintype.card_subtype_le _).trans le_self_add) (Nat.sub_le _ _)) _)) hτ
-  have := mul_le_mul (add_le_add_left (Nat.cast_le (α := ℝ).2 hDataZ) 1) hz (logHeight_nonneg _) (by positivity)
+  have := mul_le_mul (add_le_add_left (Nat.cast_le (α := ℝ).2 hCardLe) 1) hz (logHeight_nonneg _) (by positivity)
   rw [thetaHeightMultiplier]
   push_cast
   linarith [show (0 : ℝ) ≤ finrank ℚ F by positivity]

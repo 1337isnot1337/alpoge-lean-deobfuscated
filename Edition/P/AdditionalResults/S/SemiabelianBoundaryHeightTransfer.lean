@@ -22,13 +22,13 @@ end AbelianHeightBoundTransfer
 
 open AbelianHeightBoundTransfer AbelianSetting2.AbelianHeightBoundTransfer in
 theorem abelian_height_bound_of_log_bound : AbelianHeightBoundTransfer := by
-  intro semiabelian_log_form_presentation offCosetsWithIff K _ G
-  obtain ⟨r, n, c, ρ, ω, H, e, hρ, span, closed, hΛ, he, hEstimate⟩ := semiabelian_log_form_presentation K G
+  intro hLogFormPresentation hFormBound K _ G
+  obtain ⟨r, n, c, ρ, ω, H, e, hρ, span, closed, hΛ, he, hEstimate⟩ := hLogFormPresentation K G
   refine ⟨r + 1, c, fun X hX => ?_⟩
-  obtain ⟨n', σ, hSigmaHalf, hσ⟩ := hEstimate X hX
-  obtain ⟨A₀, B₀, h⟩ := offCosetsWithIff K r (Fin n) (Fin n') ρ hρ ω H span closed σ hSigmaHalf
-  refine ⟨A₀, B₀, fun F _ hLeAux3 P z hz hP => ?_⟩
-  letI : Algebra K F := (IntermediateField.inclusion hLeAux3).toRingHom.toAlgebra
+  obtain ⟨n', σ, hSigmaInput, hσ⟩ := hEstimate X hX
+  obtain ⟨A₀, B₀, h⟩ := hFormBound K r (Fin n) (Fin n') ρ hρ ω H span closed σ hSigmaInput
+  refine ⟨A₀, B₀, fun F _ hKLeF P z hz hP => ?_⟩
+  letI : Algebra K F := (IntermediateField.inclusion hKLeF).toRingHom.toAlgebra
   haveI : IsScalarTower K F Algebraic2 := IsScalarTower.of_algebraMap_eq fun _ => rfl
   haveI : IsAlgClosure F Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) F⟩
   rcases h F Algebraic2 z (e (.ofMul P)) ((he P _).2 hz) ((hσ P).1 hP) with ⟨H', hH, hb⟩ | hz'

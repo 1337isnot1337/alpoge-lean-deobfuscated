@@ -117,48 +117,48 @@ private theorem exists_uniform_coeff_eval_pow_bound (G : Polynomial (MvPolynomia
     le_add_of_nonneg_right (sum_nonneg fun j _ => hS j), fun X hX y hy j => ?_⟩
   have hX1 : 1 ≤ X := (le_add_of_nonneg_right (sum_nonneg fun j _ => hS j)).trans hX
   by_cases hj : j ≤ G.natDegree
-  · have hjBound3 : j ∈ range (G.natDegree + 1) := mem_range.2 (Nat.lt_succ_of_le hj)
+  · have hJMem : j ∈ range (G.natDegree + 1) := mem_range.2 (Nat.lt_succ_of_le hj)
     rw [pow_succ']
     refine (abs_eval_le_sum_abs_coeff_mul_pow2 _ _ hX1 hy).trans (mul_le_mul ?_ ?_ (by positivity) (by positivity))
-    · exact ((single_le_sum (fun j _ => hS j) hjBound3).trans (le_add_of_nonneg_left zero_le_one)).trans
+    · exact ((single_le_sum (fun j _ => hS j) hJMem).trans (le_add_of_nonneg_left zero_le_one)).trans
         hX
     · exact pow_le_pow_right₀ hX1 (single_le_sum (f := fun j => (G.coeff j).totalDegree)
-      (fun j _ => Nat.zero_le _) hjBound3)
+      (fun j _ => Nat.zero_le _) hJMem)
   · rw [coeff_eq_zero_of_natDegree_lt (not_le.1 hj), map_zero, Int.cast_zero, abs_zero]
     positivity
 
 theorem polynomial_box_count_of_aux_bounds : SquarefreeStepInputs := by
-  intro hCountBound6 hTailContraction hContent hPairs n hIAux3 F hF η hη δ hδ
+  intro hCountBound hTailContraction hContent hPairs n hIAux F hF η hη δ hδ
   obtain ⟨c, F₁, rfl, hc, hF₁, hcF, hprim⟩ := hContent n F hF
   obtain ⟨U, V, D, -, hUV, hDF⟩ := hPairs n F₁ hF₁ hprim
-  have hDeltaFour : 0 < δ / 4 := by positivity
-  obtain ⟨z₁, X₁, h₁⟩ := hIAux3 c hc η hη (δ / 4) hDeltaFour
-  obtain ⟨C₂, h₂⟩ := hCountBound6 (n + 1) 2 _ hcF η hη
-  obtain ⟨C₃, h₃⟩ := hCountBound6 (n + 1) 2 _ hDF η hη
+  have hDeltaQuarterPos : 0 < δ / 4 := by positivity
+  obtain ⟨z₁, X₁, h₁⟩ := hIAux c hc η hη (δ / 4) hDeltaQuarterPos
+  obtain ⟨C₂, h₂⟩ := hCountBound (n + 1) 2 _ hcF η hη
+  obtain ⟨C₃, h₃⟩ := hCountBound (n + 1) 2 _ hDF η hη
   obtain ⟨A, M, hM, hcoeff⟩ := exists_uniform_coeff_eval_pow_bound (MvPolynomial.finSuccEquiv ℤ n F₁)
   obtain ⟨z₀, h₀⟩ := hTailContraction (MvPolynomial.finSuccEquiv ℤ n F₁).natDegree A (η / 2) (δ / 4)
-    (by positivity) hDeltaFour
+    (by positivity) hDeltaQuarterPos
   obtain ⟨z, hz⟩ : ∃ z : ℕ, z = max (max z₁ z₀) (⌈4 * (|C₂| + |C₃|) / δ⌉₊ + 1) := ⟨_, rfl⟩
   have hz₁ : z₁ ≤ z := hz ▸ le_max_of_le_left (le_max_left _ _)
   have hz₀ : z₀ ≤ z := hz ▸ le_max_of_le_left (le_max_right _ _)
-  have hLt : 1 ≤ z := hz ▸ le_max_of_le_right (Nat.le_add_left _ _)
+  have hOneLeZ : 1 ≤ z := hz ▸ le_max_of_le_right (Nat.le_add_left _ _)
   have hzC : 4 * (|C₂| + |C₃|) / δ ≤ z := by
     have : ⌈4 * (|C₂| + |C₃|) / δ⌉₊ ≤ z := hz ▸ le_max_of_le_right (Nat.le_succ _)
     exact (Nat.le_ceil _).trans (by exact_mod_cast this)
-  have hzpos : (0 : ℝ) < z := by exact_mod_cast hLt
-  have hzAux9 : 4 * (|C₂| + |C₃|) ≤ z * δ := (div_le_iff₀ hδ).1 hzC
+  have hzpos : (0 : ℝ) < z := by exact_mod_cast hOneLeZ
+  have hZDelta : 4 * (|C₂| + |C₃|) ≤ z * δ := (div_le_iff₀ hδ).1 hzC
   have hC₂ : C₂ / z ≤ δ / 4 := by
     rw [div_le_div_iff₀ hzpos (by norm_num)]
     nlinarith [le_abs_self C₂, abs_nonneg C₃]
-  have hC3 : C₃ / z ≤ δ / 4 := by
+  have hC3Div : C₃ / z ≤ δ / 4 := by
     rw [div_le_div_iff₀ hzpos (by norm_num)]
     nlinarith [le_abs_self C₃, abs_nonneg C₂]
-  obtain ⟨X₂, h₂'⟩ := h₂ z hLt
-  obtain ⟨X₃, h₃'⟩ := h₃ z hLt
+  obtain ⟨X₂, h₂'⟩ := h₂ z hOneLeZ
+  obtain ⟨X₃, h₃'⟩ := h₃ z hOneLeZ
   obtain ⟨X₀, h₀'⟩ := h₀ z hz₀
   refine ⟨z, max (max X₁ X₂) (max (max X₃ X₀) (max M 2)), fun X hX a b hB => ?_⟩
   simp only [ge_iff_le, max_le_iff] at hX
-  obtain ⟨⟨hX₁, hX₂⟩, ⟨hX₃, hXZero2⟩, hMulEq5, hX2⟩ := hX
+  obtain ⟨⟨hX₁, hX₂⟩, ⟨hX₃, hX4⟩, hXMid, hX2⟩ := hX
   have hBc : (#(Icc a b) : ℝ) = #(Icc (a 0) (b 0)) * #(Icc (Fin.tail a) (Fin.tail b)) := by
     exact_mod_cast card_box_eq_mul_tail a b
   have hBt : AdmissibleBox X η (Fin.tail a) (Fin.tail b) := fun i => hB i.succ
@@ -171,7 +171,7 @@ theorem polynomial_box_count_of_aux_bounds : SquarefreeStepInputs := by
       apply card_le_card
       intro y
       simp only [mem_filter]
-      rintro ⟨hy, p, hp, hFAux6, hd⟩
+      rintro ⟨hy, p, hp, hpLarge6, hd⟩
       exact ⟨hy, p, hp, by omega, hd⟩
     calc (#{x ∈ Icc a b | ∃ p : ℕ, p.Prime ∧ z < p ∧
           (p : ℤ) ^ 2 ∣ MvPolynomial.eval (Fin.tail x) c} : ℝ)
@@ -184,14 +184,14 @@ theorem polynomial_box_count_of_aux_bounds : SquarefreeStepInputs := by
           gcongr
           exact (Nat.cast_le.2 hmono).trans h
       _ = δ / 4 * #(Icc a b) := by rw [hBc]; ring
-  have hSAux : ∀ y ∈ Icc (Fin.tail a) (Fin.tail b), (#{t ∈ Icc (a 0) (b 0) | ∃ p : ℕ, p.Prime ∧
+  have hFibreCount : ∀ y ∈ Icc (Fin.tail a) (Fin.tail b), (#{t ∈ Icc (a 0) (b 0) | ∃ p : ℕ, p.Prime ∧
       z < p ∧ ¬ (p : ℤ) ∣ MvPolynomial.eval y D *
         MvPolynomial.eval y (MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff ∧
       (p : ℤ) ^ 2 ∣ MvPolynomial.eval (Fin.cons t y : Fin (n + 1) → ℤ) F₁} : ℝ) ≤
         δ / 4 * #(Icc (a 0) (b 0)) := by
     intro y hy
     rw [mem_Icc] at hy
-    have hKey3 : ∀ i, |(y i : ℝ)| ≤ X + 1 := by
+    have hYAbsBound : ∀ i, |(y i : ℝ)| ≤ X + 1 := by
       intro i
       obtain ⟨h1, h2, -⟩ := hB i.succ
       have h3 : (a i.succ : ℝ) ≤ y i := by exact_mod_cast hy.1 i
@@ -211,42 +211,42 @@ theorem polynomial_box_count_of_aux_bounds : SquarefreeStepInputs := by
       positivity
     have hlc : MvPolynomial.eval y (MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff ≠ 0 :=
       right_ne_zero_of_mul h0
-    have hLeadingCoeff9 : ((MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y)).leadingCoeff =
+    have hLeadCoeff : ((MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y)).leadingCoeff =
         MvPolynomial.eval y (MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff :=
       leadingCoeff_map_of_leadingCoeff_ne_zero _ hlc
-    have hfNeZero2 : (MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y) ≠ 0 := by
+    have hMapNeZero : (MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y) ≠ 0 := by
       intro h
-      rw [h, leadingCoeff_zero] at hLeadingCoeff9
-      exact hlc hLeadingCoeff9.symm
-    have auxiliaryBlockCompatibility : U.map (MvPolynomial.eval y) *
+      rw [h, leadingCoeff_zero] at hLeadCoeff
+      exact hlc hLeadCoeff.symm
+    have hBezoutEval : U.map (MvPolynomial.eval y) *
         (MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y) +
         V.map (MvPolynomial.eval y) *
           derivative ((MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y)) =
         Polynomial.C (MvPolynomial.eval y D) := by
       rw [derivative_map, ← Polynomial.map_mul, ← Polynomial.map_mul, ← Polynomial.map_add, hUV,
         Polynomial.map_C]
-    have hRealization : ∀ t : ℤ, ((MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y)).eval t =
+    have hEvalEq : ∀ t : ℤ, ((MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y)).eval t =
         MvPolynomial.eval (Fin.cons t y : Fin (n + 1) → ℤ) F₁ :=
       fun t => (MvPolynomial.eval_eq_eval_mv_eval' y t F₁).symm
-    obtain ⟨ha0, hNonneg6, hw0⟩ := hB 0
-    have hXPowNonneg6 : (0 : ℝ) ≤ X ^ η := Real.rpow_nonneg (by linarith) _
+    obtain ⟨ha0, hb0, hw0⟩ := hB 0
+    have hXPowNonneg : (0 : ℝ) ≤ X ^ η := Real.rpow_nonneg (by linarith) _
     have hab : a 0 ≤ b 0 := by
-      have : (0 : ℝ) ≤ ((b 0 - a 0 : ℤ) : ℝ) := hXPowNonneg6.trans hw0
+      have : (0 : ℝ) ≤ ((b 0 - a 0 : ℤ) : ℝ) := hXPowNonneg.trans hw0
       have : (0 : ℤ) ≤ b 0 - a 0 := by exact_mod_cast this
       omega
-    obtain ⟨H, hHDef⟩ : ∃ H : ℕ, #(Icc (a 0) (b 0)) = H := ⟨_, rfl⟩
+    obtain ⟨H, hH2⟩ : ∃ H : ℕ, #(Icc (a 0) (b 0)) = H := ⟨_, rfl⟩
     have hH : (H : ℤ) = b 0 - a 0 + 1 := by
-      rw [← hHDef, Int.card_Icc_of_le _ _ (by omega)]
+      rw [← hH2, Int.card_Icc_of_le _ _ (by omega)]
       ring
-    have hHBound : (H : ℝ) = (b 0 : ℝ) - a 0 + 1 := by
+    have hHEq : (H : ℝ) = (b 0 : ℝ) - a 0 + 1 := by
       have := congrArg (fun w : ℤ => (w : ℝ)) hH
       push_cast at this
       exact this
-    have hIcc : Icc (a 0) (b 0) = Ioc (a 0 - 1) (a 0 - 1 + H) := by
+    have hIccEq : Icc (a 0) (b 0) = Ioc (a 0 - 1) (a 0 - 1 + H) := by
       ext t
       simp only [mem_Icc, mem_Ioc]
       omega
-    have hPowBound8 : (X + 1) ^ (η / 2) ≤ (H : ℝ) := by
+    have hHLower : (X + 1) ^ (η / 2) ≤ (H : ℝ) := by
       calc (X + 1) ^ (η / 2) ≤ (X ^ 2) ^ (η / 2) :=
             Real.rpow_le_rpow (by linarith) (by nlinarith) (by positivity)
         _ = X ^ η := by
@@ -256,27 +256,27 @@ theorem polynomial_box_count_of_aux_bounds : SquarefreeStepInputs := by
             ring
         _ ≤ ((b 0 - a 0 : ℤ) : ℝ) := hw0
         _ ≤ H := by
-            rw [hHBound]
+            rw [hHEq]
             push_cast
             linarith
     have key := h₀' (X + 1) (by linarith)
       ((MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y))
       (U.map (MvPolynomial.eval y)) (V.map (MvPolynomial.eval y)) (MvPolynomial.eval y D)
-      (a 0 - 1) H hfNeZero2 natDegree_map_le
+      (a 0 - 1) H hMapNeZero natDegree_map_le
       (fun i => by
         rw [Polynomial.coeff_map, Real.rpow_natCast]
-        exact hcoeff (X + 1) (by linarith) y hKey3 i)
-      auxiliaryBlockCompatibility (by push_cast; linarith) (by rw [hHBound]; push_cast; linarith) hPowBound8
-    rw [hHDef]
+        exact hcoeff (X + 1) (by linarith) y hYAbsBound i)
+      hBezoutEval (by push_cast; linarith) (by rw [hHEq]; push_cast; linarith) hHLower
+    rw [hH2]
     refine le_trans ?_ key
     exact_mod_cast card_le_card (by
-      rw [hIcc]
+      rw [hIccEq]
       intro t
       simp only [mem_filter]
-      rintro ⟨ht, p, hp, hFAux6, hnd, hd⟩
-      refine ⟨ht, p, hp, hFAux6, by rwa [hLeadingCoeff9], ?_⟩
-      rwa [hRealization])
-  have hCardExceptional : (#{x ∈ Icc a b | ∃ p : ℕ, p.Prime ∧ z < p ∧ ¬ (p : ℤ) ∣
+      rintro ⟨ht, p, hp, hpLarge6, hnd, hd⟩
+      refine ⟨ht, p, hp, hpLarge6, by rwa [hLeadCoeff], ?_⟩
+      rwa [hEvalEq])
+  have hCount : (#{x ∈ Icc a b | ∃ p : ℕ, p.Prime ∧ z < p ∧ ¬ (p : ℤ) ∣
       MvPolynomial.eval (Fin.tail x) D *
         MvPolynomial.eval (Fin.tail x) (MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff ∧
       (p : ℤ) ^ 2 ∣ MvPolynomial.eval (Fin.cons (x 0) (Fin.tail x) : Fin (n + 1) → ℤ) F₁} : ℝ) ≤
@@ -291,7 +291,7 @@ theorem polynomial_box_count_of_aux_bounds : SquarefreeStepInputs := by
             (p : ℤ) ^ (2 : ℕ) ∣ MvPolynomial.eval (Fin.cons t y : Fin (n + 1) → ℤ) F₁))
       _ ≤ ∑ y ∈ Icc (Fin.tail a) (Fin.tail b), δ / 4 * (#(Icc (a 0) (b 0)) : ℝ) := by
           push_cast
-          exact sum_le_sum hSAux
+          exact sum_le_sum hFibreCount
       _ = δ / 4 * #(Icc a b) := by
           rw [sum_const, nsmul_eq_mul, hBc]
           ring
@@ -309,13 +309,13 @@ theorem polynomial_box_count_of_aux_bounds : SquarefreeStepInputs := by
         MvPolynomial.eval (Fin.tail x) (MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff ∧
       (p : ℤ) ^ 2 ∣ MvPolynomial.eval (Fin.cons (x 0) (Fin.tail x) : Fin (n + 1) → ℤ) F₁)
     (by
-      rintro x - ⟨p, hp, hFAux6, hdvd⟩
+      rintro x - ⟨p, hp, hpLarge6, hdvd⟩
       have hp' : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
       have hrc : MvPolynomial.eval x (MvPolynomial.rename Fin.succ c) =
           MvPolynomial.eval (Fin.tail x) c := by
         rw [MvPolynomial.eval_rename]
         rfl
-      have hrSpec : MvPolynomial.eval x (MvPolynomial.rename Fin.succ
+      have hEvalRename : MvPolynomial.eval x (MvPolynomial.rename Fin.succ
           ((MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff * D)) =
           MvPolynomial.eval (Fin.tail x) D *
             MvPolynomial.eval (Fin.tail x) (MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff := by
@@ -323,35 +323,35 @@ theorem polynomial_box_count_of_aux_bounds : SquarefreeStepInputs := by
         rfl
       rw [map_mul, hrc] at hdvd
       by_cases hpc : (p : ℤ) ∣ MvPolynomial.eval (Fin.tail x) c
-      · by_cases hpAux5 : (p : ℤ) ∣ MvPolynomial.eval x F₁
-        · refine Or.inl (Or.inl (Or.inr ⟨p, hp, hFAux6, ?_⟩))
+      · by_cases hDvdF2 : (p : ℤ) ∣ MvPolynomial.eval x F₁
+        · refine Or.inl (Or.inl (Or.inr ⟨p, hp, hpLarge6, ?_⟩))
           intro i
           fin_cases i
           · simpa [hrc] using hpc
-          · simpa using hpAux5
-        · exact Or.inl (Or.inl (Or.inl ⟨p, hp, hFAux6, hp'.pow_dvd_of_dvd_mul_right 2 hpAux5 hdvd⟩))
+          · simpa using hDvdF2
+        · exact Or.inl (Or.inl (Or.inl ⟨p, hp, hpLarge6, hp'.pow_dvd_of_dvd_mul_right 2 hDvdF2 hdvd⟩))
       · have hp2 : (p : ℤ) ^ 2 ∣ MvPolynomial.eval x F₁ := hp'.pow_dvd_of_dvd_mul_left 2 hpc hdvd
-        by_cases hpAux : (p : ℤ) ∣ MvPolynomial.eval (Fin.tail x) D *
+        by_cases hDvd50 : (p : ℤ) ∣ MvPolynomial.eval (Fin.tail x) D *
             MvPolynomial.eval (Fin.tail x) (MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff
-        · refine Or.inl (Or.inr ⟨p, hp, hFAux6, ?_⟩)
+        · refine Or.inl (Or.inr ⟨p, hp, hpLarge6, ?_⟩)
           intro i
           fin_cases i
           · show (p : ℤ) ∣ MvPolynomial.eval x (MvPolynomial.rename Fin.succ
               ((MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff * D))
-            rw [hrSpec]
-            exact hpAux
+            rw [hEvalRename]
+            exact hDvd50
           · simpa using (dvd_pow_self (p : ℤ) two_ne_zero).trans hp2
-        · refine Or.inr ⟨p, hp, hFAux6, hpAux, ?_⟩
+        · refine Or.inr ⟨p, hp, hpLarge6, hDvd50, ?_⟩
           rwa [Fin.cons_self_tail])
   have hS₂ := h₂' X hX₂ a b hB
-  have hApplied7 := h₃' X hX₃ a b hB
-  unfold commonLargePrimeCount at hS₂ hApplied7
+  have hBoundThree := h₃' X hX₃ a b hB
+  unfold commonLargePrimeCount at hS₂ hBoundThree
   unfold largePrimeSquareCount
   have hB0 : (0 : ℝ) ≤ #(Icc a b) := Nat.cast_nonneg _
-  have hMulLe9 := mul_le_mul_of_nonneg_right hC₂ hB0
-  have hMulBound27 := mul_le_mul_of_nonneg_right hC3 hB0
-  have hFilterSplit := (Nat.cast_le (α := ℝ)).2 hsplit
-  push_cast at hFilterSplit
+  have hMulC2 := mul_le_mul_of_nonneg_right hC₂ hB0
+  have hMulBound27 := mul_le_mul_of_nonneg_right hC3Div hB0
+  have hSplitCast := (Nat.cast_le (α := ℝ)).2 hsplit
+  push_cast at hSplitCast
   linarith
 
 end ArithmeticResults

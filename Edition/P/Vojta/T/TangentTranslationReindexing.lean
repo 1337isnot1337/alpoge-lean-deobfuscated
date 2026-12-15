@@ -67,15 +67,15 @@ theorem tangent_height_reindex {σ σ' ι ι' : Type} [Fintype σ] [DecidableEq 
     [DecidableEq σ'] (e : σ ≃ σ') (E : ι ≃ ι') {x : ι → ℚ} {V : Matrix σ ι ℚ} {G : ℝ}
     (h : One.HasHeightGap x V G) : One.HasHeightGap (x ∘ E.symm) (V.submatrix e.symm E.symm) G := by
   obtain ⟨S, o, o', hS, hG, hC⟩ := h
-  refine ⟨S, o, o', hS, hG, fun C hCNonneg => ?_⟩
-  have hDetAux4 : (C.submatrix e e).det = C.det := det_submatrix_equiv_self e C
+  refine ⟨S, o, o', hS, hG, fun C hC2 => ?_⟩
+  have hDetSubmatrix : (C.submatrix e e).det = C.det := det_submatrix_equiv_self e C
   have hmul : C * V.submatrix e.symm E.symm = (C.submatrix e e * V).submatrix e.symm E.symm := by
     rw [← submatrix_mul_equiv _ _ _ e.symm]
     congr 1
     ext a b
     simp
-  obtain ⟨h1, h2⟩ := hC (C.submatrix e e) (by rwa [hDetAux4])
-  refine ⟨fun q hq => hDetAux4 ▸ h1 q fun a => padic_log_tangent_of_reindex E ?_, fun hb => hDetAux4 ▸ h2 fun a l => ?_⟩
+  obtain ⟨h1, h2⟩ := hC (C.submatrix e e) (by rwa [hDetSubmatrix])
+  refine ⟨fun q hq => hDetSubmatrix ▸ h1 q fun a => padic_log_tangent_of_reindex E ?_, fun hb => hDetSubmatrix ▸ h2 fun a l => ?_⟩
   · have := hq (e a)
     rw [hmul] at this
     convert this using 1
@@ -89,7 +89,7 @@ end FiniteTypeTangentTranslationBound
 
 open FiniteTypeTangentTranslationBound in
 theorem tangent_translation_bound_reindex : FiniteTypeTangentTranslationBound := by
-  intro K k g κ m T hT σ ν _ _ _ _ X ρ x V J hs hr hK hX hρ hJac hx hV hV6 hIndexJ hh hL
+  intro K k g κ m T hT σ ν _ _ _ _ X ρ x V J hs hr hK hX hρ hRhoAux hx hV hVAux hSpanInput hh hL
   obtain ⟨e⟩ : Nonempty (σ ≃ Fin (card σ)) := ⟨Fintype.equivFin σ⟩
   obtain ⟨e'⟩ : Nonempty (ν ≃ Fin (card ν)) := ⟨Fintype.equivFin ν⟩
   let E : σ ⊕ ν ≃ Fin (card σ) ⊕ Fin (card ν) := Equiv.sumCongr e e'
@@ -99,20 +99,20 @@ theorem tangent_translation_bound_reindex : FiniteTypeTangentTranslationBound :=
   have key := hT (card σ) (card ν) X (fun i => rename E (ρ (e'.symm i))) (x ∘ E.symm)
     (V.submatrix e.symm E.symm) J hs hr hK hX
     (fun i => ⟨poly_bound_rename_equiv E (hρ _).1, by rw [aeval_rename, hxE]; exact (hρ _).2⟩) ?_
-    (fun l => hx _) ⟨fun a b => ?_, fun a i => ?_⟩ hIndexJ ?_ (tangent_height_reindex e E hL)
+    (fun l => hx _) ⟨fun a b => ?_, fun a i => ?_⟩ hSpanInput ?_ (tangent_height_reindex e E hL)
   · convert translation_bound_comp_equiv e key using 2
     funext a
     simp [E]
-  · unfold ArithmeticCore.V.FourPointHypotheses.jacobian5 at hJac ⊢
-    rw [AlgHom.map_det] at hJac ⊢
-    rw [← det_reindex_self e'] at hJac
-    convert hJac using 2
+  · unfold ArithmeticCore.V.FourPointHypotheses.jacobian5 at hRhoAux ⊢
+    rw [AlgHom.map_det] at hRhoAux ⊢
+    rw [← det_reindex_self e'] at hRhoAux
+    convert hRhoAux using 2
     ext i j
     have hj : (Sum.inr j : Fin (card σ) ⊕ Fin (card ν)) = E (.inr (e'.symm j)) := by simp [E]
     simp only [AlgHom.mapMatrix_apply, map_apply, of_apply, reindex_apply, submatrix_apply]
     rw [hj, aeval_pderiv_rename_equiv]
   · simp [E, hV, e.symm.injective.eq_iff]
-  · rw [← hV6 (e.symm a) (e'.symm i)]
+  · rw [← hVAux (e.symm a) (e'.symm i)]
     refine Fintype.sum_equiv E.symm _ _ fun l => ?_
     rw [submatrix_apply, ← aeval_pderiv_rename_equiv E x _ (E.symm l), Equiv.apply_symm_apply]
   · exact (Fintype.sum_equiv E.symm _ _ fun l => rfl).trans_le hh

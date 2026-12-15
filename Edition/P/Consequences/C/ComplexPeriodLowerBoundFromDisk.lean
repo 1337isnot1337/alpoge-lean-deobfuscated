@@ -23,14 +23,14 @@ private lemma weierstrass_cubic_ne_zero_ae (W : WeierstrassCurve ℂ) : ∀ᵐ x
     intro h
     have h3 := congrArg (fun q : ℂ[X] ↦ q.coeff 3) h
     simp [hPEq9] at h3
-  have hZeroTerm : {x : ℂ | importedTwoCubic W x = 0} = {x | IsRoot p x} := by
+  have hZeroSetEq : {x : ℂ | importedTwoCubic W x = 0} = {x | IsRoot p x} := by
     ext x
     simp [hPEq9, importedTwoCubic]
-  have hMeasureZero : volume {x : ℂ | importedTwoCubic W x = 0} = 0 := by
-    rw [hZeroTerm]
+  have hVolumeZero : volume {x : ℂ | importedTwoCubic W x = 0} = 0 := by
+    rw [hZeroSetEq]
     exact (finite_setOfPred_isRoot hp).measure_zero _
   rw [ae_iff]
-  simpa using hMeasureZero
+  simpa using hVolumeZero
 
 private lemma cubic_norm_le_on_shifted_ball (W : WeierstrassCurve ℂ) {R : ℝ} (hR : 0 < R)
     (hc₄ : ‖W.c₄‖ ≤ R ^ 2) (hCSixBound : ‖W.c₆‖ ≤ R ^ 3) {x : ℂ} (hx : x ∈ ball (-(W.b₂ / 12)) R) :
@@ -69,16 +69,16 @@ theorem complex_period_lower_of_integrability : ComplexLowerBoundOfIntegrability
     linear_combination h / 1728
   set R := invariantSize W ^ (1 / 6 : ℝ) with hRDef2
   have hR : 0 < R := Real.rpow_pos_of_pos hS _
-  have hRPow2 : R ^ 6 = invariantSize W := by
+  have hRSixPow : R ^ 6 = invariantSize W := by
     rw [hRDef2, ← Real.rpow_natCast, ← Real.rpow_mul hS.le]
     norm_num
   have hc₄ : ‖W.c₄‖ ≤ R ^ 2 := by
     refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) (by norm_num : (3 : ℕ) ≠ 0)).1 ?_
-    rw [← pow_mul, hRPow2]
+    rw [← pow_mul, hRSixPow]
     exact le_max_left _ _
   have hCSixBound : ‖W.c₆‖ ≤ R ^ 3 := by
     refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) (by norm_num : (2 : ℕ) ≠ 0)).1 ?_
-    rw [← pow_mul, hRPow2]
+    rw [← pow_mul, hRSixPow]
     exact le_max_right _ _
   have hinv : invariantSize W ^ (-(1 / 6 : ℝ)) = R⁻¹ := Real.rpow_neg hS.le _
   have hf : Integrable fun x : ℂ ↦ ‖importedTwoCubic W x‖⁻¹ := hint W hΔ
@@ -93,11 +93,11 @@ theorem complex_period_lower_of_integrability : ComplexLowerBoundOfIntegrability
   rw [setIntegral_const, measureReal_def, Complex.volume_ball, smul_eq_mul] at hdisc
   simp only [ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_ofReal hR.le,
     ENNReal.coe_toReal, NNReal.coe_real_pi] at hdisc
-  have hVal2 : R ^ 2 * Real.pi * (5 * R ^ 3)⁻¹ = Real.pi / 5 * R⁻¹ := by
+  have hPiRatioEq : R ^ 2 * Real.pi * (5 * R ^ 3)⁻¹ = Real.pi / 5 * R⁻¹ := by
     field_simp
-  rw [hVal2] at hdisc
+  rw [hPiRatioEq] at hdisc
   rw [hinv, importedCurveArea]
-  have hInvAux4 : 0 < R⁻¹ := inv_pos.2 hR
+  have hRInvPos : 0 < R⁻¹ := inv_pos.2 hR
   nlinarith [Real.pi_gt_three]
 
 end ArithmeticResults

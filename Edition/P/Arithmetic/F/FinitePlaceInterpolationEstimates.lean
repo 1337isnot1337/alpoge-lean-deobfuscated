@@ -46,9 +46,9 @@ theorem valuation_mul_le_one_of_exp_sum (hq : Over w q) {M N : ℤ} {e x : L} (h
 
 theorem valuation_le_one_of_mem {η ζ A : Type} {E : ζ → Type} [Fintype η] [Fintype ζ] [Fintype A] [∀ i, Fintype (E i)]
     [∀ i, DecidableEq (E i)] (T : LocalFrame L η ζ A E) (hq : Over w q) {k₁ k₂ a B G N : ℕ} {m : ℤ} (hT : T.withinBounds k₁ k₂)
-    (controlled_approx_of_same_point : A → Prop) (targetPredicate : ∀ i, E i → Prop) (hApproxDist : ∀ i x, controlled_approx_of_same_point x → targetPredicate i (T.s i x))
-    (hN : G + 2 * B + 1 ≤ N) (hm : m ≤ B) (hProd : ∀ i σ, ValuationAtMostPow w q 0 (T.exceptionRateNNReal i σ))
-    (hScaleEstimate13 : ∀ i σ, (targetPredicate i σ → w.valuation L (T.ep' i σ) = 1) ∧
+    (controlled_approx_of_same_point : A → Prop) (targetPredicate : ∀ i, E i → Prop) (hPreserve6 : ∀ i x, controlled_approx_of_same_point x → targetPredicate i (T.s i x))
+    (hN : G + 2 * B + 1 ≤ N) (hm : m ≤ B) (hErrorIntegral : ∀ i σ, ValuationAtMostPow w q 0 (T.exceptionRateNNReal i σ))
+    (hEpPrimeVal : ∀ i σ, (targetPredicate i σ → w.valuation L (T.ep' i σ) = 1) ∧
       (¬ targetPredicate i σ → w.valuation L (T.ep' i σ) = w.valuation L (q : L) ^ (B + 1)))
     (hz : ∀ i σ, (targetPredicate i σ → ValuationAtMostPow w q 0 (T.z i σ)) ∧ ValuationAtMostPow w q (-B) (T.z i σ))
     (hg : ∀ i σ, (targetPredicate i σ → ValuationLowerBound w q a (T.g' i σ)) ∧ ValuationLowerBound w q G (T.g' i σ))
@@ -58,39 +58,39 @@ theorem valuation_le_one_of_mem {η ζ A : Type} {E : ζ → Type} [Fintype η] 
     (hvp : ValuationAtMostPow w q a T.vp) (hβ : ValuationLowerBound w q m (T.β * T.vp ^ (k₁ + 1))) (hsum : ValuationLowerBound w q a (∑ x, T.f670928 x ^ k₂)) :
     ∀ t ∈ T.forms2, ValuationAtMostPow w q 0 t := by
   have one : ValuationAtMostPow w q 0 1 := valuation_at_most_pow_zero_iff.2 (map_one _).le
-  have eventually_low_gap_top : ∀ i σ, ¬ targetPredicate i σ → ValuationAtMostPow w q (B + 1 : ℕ) (T.ep' i σ) := fun i σ h =>
-    valuation_at_most_pow_iff.2 (by rw [(hScaleEstimate13 i σ).2 h, zpow_natCast])
-  have unit : ∀ i σ, targetPredicate i σ → ValuationLowerBound w q 0 (T.ep' i σ) := fun i σ h => by rw [ValuationLowerBound, (hScaleEstimate13 i σ).1 h, zpow_zero]
+  have hDominates : ∀ i σ, ¬ targetPredicate i σ → ValuationAtMostPow w q (B + 1 : ℕ) (T.ep' i σ) := fun i σ h =>
+    valuation_at_most_pow_iff.2 (by rw [(hEpPrimeVal i σ).2 h, zpow_natCast])
+  have unit : ∀ i σ, targetPredicate i σ → ValuationLowerBound w q 0 (T.ep' i σ) := fun i σ h => by rw [ValuationLowerBound, (hEpPrimeVal i σ).1 h, zpow_zero]
   have upper : ∀ i σ, ValuationLowerBound w q (B + 1 : ℕ) (T.ep' i σ) := fun i σ => by
     by_cases h : targetPredicate i σ
     · exact (unit i σ h).mono hq (by positivity)
-    · rw [ValuationLowerBound, (hScaleEstimate13 i σ).2 h, zpow_natCast]
-  refine fun t ht => valuation_at_most_pow_zero_iff.2 (T.valuation_le_one_of_mem w (fun i σ => valuation_at_most_pow_zero_iff.1 (hProd i σ)) (fun i σ => ?_)
+    · rw [ValuationLowerBound, (hEpPrimeVal i σ).2 h, zpow_natCast]
+  refine fun t ht => valuation_at_most_pow_zero_iff.2 (T.valuation_le_one_of_mem w (fun i σ => valuation_at_most_pow_zero_iff.1 (hErrorIntegral i σ)) (fun i σ => ?_)
     (fun i σ => ?_) (fun j x => ?_) ?_ t ht)
   · by_cases h : targetPredicate i σ
-    · exact ((hScaleEstimate13 i σ).1 h).le
-    · exact valuation_at_most_pow_zero_iff.1 ((eventually_low_gap_top i σ h).mono hq (by positivity))
+    · exact ((hEpPrimeVal i σ).1 h).le
+    · exact valuation_at_most_pow_zero_iff.1 ((hDominates i σ h).mono hq (by positivity))
   · by_cases h : targetPredicate i σ
-    · exact valuation_mul_le_one_of_exp_sum hq (valuation_at_most_pow_zero_iff.2 ((hScaleEstimate13 i σ).1 h).le) ((hz i σ).1 h) le_rfl
-    · exact valuation_mul_le_one_of_exp_sum hq (eventually_low_gap_top i σ h) (hz i σ).2 (by omega)
-  · have hQLower2 : T.coeff12 x * (T.β * T.vp ^ (k₁ + 1)) = T.be x := by rw [← mul_assoc, hT.2.1]
+    · exact valuation_mul_le_one_of_exp_sum hq (valuation_at_most_pow_zero_iff.2 ((hEpPrimeVal i σ).1 h).le) ((hz i σ).1 h) le_rfl
+    · exact valuation_mul_le_one_of_exp_sum hq (hDominates i σ h) (hz i σ).2 (by omega)
+  · have hMulEq : T.coeff12 x * (T.β * T.vp ^ (k₁ + 1)) = T.be x := by rw [← mul_assoc, hT.2.1]
     rcases j with j | j | ⟨j, i⟩
     · fin_cases j
       · exact valuation_mul_le_one_of_exp_sum hq (hep x).1 one le_rfl
       · exact valuation_mul_le_one_of_exp_sum hq (hep x).1 hvp (by omega)
       · by_cases h : controlled_approx_of_same_point x
-        · exact valuation_mul_le_one_of_mul_eq hq hQLower2 hβ ((hbe x).1 h) (hep x).1            (by omega)
-        · exact valuation_mul_le_one_of_mul_eq hq hQLower2 hβ (hbe x).2 ((hep x).2               h) (by omega)
+        · exact valuation_mul_le_one_of_mul_eq hq hMulEq hβ ((hbe x).1 h) (hep x).1            (by omega)
+        · exact valuation_mul_le_one_of_mul_eq hq hMulEq hβ (hbe x).2 ((hep x).2               h) (by omega)
     · by_cases h : controlled_approx_of_same_point x
       · exact valuation_mul_le_one_of_exp_sum hq (hep x).1 ((hy j x).1 h) le_rfl
       · exact valuation_mul_le_one_of_exp_sum hq ((hep x).2 h) (hy j x).2 (by omega)
     · fin_cases j
-      · exact valuation_mul_le_one_of_exp_sum hq (hep x).1 (hProd _ _) le_rfl
+      · exact valuation_mul_le_one_of_exp_sum hq (hep x).1 (hErrorIntegral _ _) le_rfl
       · by_cases h : controlled_approx_of_same_point x
-        · exact valuation_mul_le_one_of_mul_eq hq (hT.1 i x).1 ((hg _ _).1 (hApproxDist             i x h)) hvp (hep x).1 (by omega)
+        · exact valuation_mul_le_one_of_mul_eq hq (hT.1 i x).1 ((hg _ _).1 (hPreserve6             i x h)) hvp (hep x).1 (by omega)
         · exact valuation_mul_le_one_of_mul_eq hq (hT.1 i x).1 (hg _ _).2 hvp                   ((hep x).2 h) (by omega)
       · by_cases h : controlled_approx_of_same_point x
-        · exact valuation_mul_le_one_of_mul_eq hq (hT.1 i x).2 ((unit _ _ (hApproxDist              i x h)).mul hq ((hg _ _).1 (hApproxDist i x h))) hvp
+        · exact valuation_mul_le_one_of_mul_eq hq (hT.1 i x).2 ((unit _ _ (hPreserve6              i x h)).mul hq ((hg _ _).1 (hPreserve6 i x h))) hvp
             (hep x).1 (by omega)
         · exact valuation_mul_le_one_of_mul_eq hq (hT.1 i x).2 ((upper _ _).mul                 hq (hg _ _).2) hvp ((hep x).2 h) (by omega)
   · simpa using valuation_mul_le_one_of_mul_eq hq hT.2.2 hsum hvp one (by omega)
@@ -102,18 +102,18 @@ theorem power_sum_valuation_lower_bound (hq : Over w q) {A : Type} [Fintype A] (
   classical
   set c := (Finset.univ.filter controlled_approx_of_same_point).card with hc
   have hc0 : 0 < c := Finset.card_pos.2 ⟨a₀, by simpa using h₀⟩
-  have hcBound4 : c ≤ δ := (Finset.card_filter_le _ _).trans hA
+  have hCLeDelta : c ≤ δ := (Finset.card_filter_le _ _).trans hA
   have hdvd : q ^ padicValNat q c ≤ c := Nat.le_of_dvd hc0 pow_padicValNat_dvd
-  have hWitness : padicValNat q c < c := (Nat.lt_pow_self hq.1.one_lt).trans_le hdvd
+  have hValLt : padicValNat q c < c := (Nat.lt_pow_self hq.1.one_lt).trans_le hdvd
   have hva : padicValNat q c ≤ a := by
     rcases ha with ha | ha
     · omega
     · by_contra h
       have := Nat.le_self_pow (n := padicValNat q c) (by omega) q
       omega
-  have hVal2 : ValuationLowerBound w q (padicValNat q c) (c : L) := by
+  have hValBound : ValuationLowerBound w q (padicValNat q c) (c : L) := by
     rw [ValuationLowerBound, valuation_natCast_eq_pow_padicValNat hq hc0.ne', zpow_natCast]
-  have hRest : ValuationAtMostPow w q N (∑ x, (e x ^ k - if controlled_approx_of_same_point x then 1 else 0)) := ValuationAtMostPow.sum2 _ _ fun x _ => by
+  have hDominatesSum : ValuationAtMostPow w q N (∑ x, (e x ^ k - if controlled_approx_of_same_point x then 1 else 0)) := ValuationAtMostPow.sum2 _ _ fun x _ => by
     split_ifs with h
     · exact ValuationAtMostPow.pow_sub_one hq (he x).1 ((he x).2.1 h) k
     · obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
@@ -124,8 +124,8 @@ theorem power_sum_valuation_lower_bound (hq : Over w q) {A : Type} [Fintype A] (
   have hsum : ∑ x, e x ^ k = (c : L) + ∑ x, (e x ^ k - if controlled_approx_of_same_point x then 1 else 0) := by
     rw [Finset.sum_sub_distrib, Finset.sum_boole, hc]
     ring
-  rw [ValuationLowerBound, hsum, valuation_add_eq_of_exponent_gap hq (by omega) hVal2 hRest]
-  exact hVal2.mono hq (by omega)
+  rw [ValuationLowerBound, hsum, valuation_add_eq_of_exponent_gap hq (by omega) hValBound hDominatesSum]
+  exact hValBound.mono hq (by omega)
 
 theorem transfer_eval_div_valuation_upper {ι : Type} (Φ : EquivariantFamilyData L ι) {i : ι} (h : Φ.ControlledApprox w i) {N : ℤ} (P : ℚ[X]) (D : ℚ)
     (h₀ : ValuationAtMostPow w q N (aeval (Φ.ρ Φ.i₀) P / (D : L))) : ValuationAtMostPow w q N (aeval (Φ.ρ i) P / (D : L)) := by
@@ -179,9 +179,9 @@ theorem log_height_coeff_le_prime_sum_bound {Ps : Finset ℕ} {B N : ℕ → ℕ
     rw [uniformInterpolationBound]
     nlinarith [Nat.zero_le ((δ + 1) ^ 5 * k₁), Nat.zero_le ((δ + 1) ^ 5)]
   have h2' : (2 * c + 2 : ℝ) ≤ (8 * (δ + 1) ^ 5 : ℕ) := by exact_mod_cast h2
-  have hTLe : (2 * (8 * (δ + 1) ^ 5 : ℕ) : ℝ) ≤ uniformInterpolationBound δ k₁ := by exact_mod_cast h3
+  have hBoundCast : (2 * (8 * (δ + 1) ^ 5 : ℕ) : ℝ) ≤ uniformInterpolationBound δ k₁ := by exact_mod_cast h3
   have h4 : 0 ≤ 1 + ∑ q ∈ Ps, ((B q : ℝ) + 1) * Real.log q := by positivity
-  have h5 := mul_le_mul_of_nonneg_right hTLe h4
+  have h5 := mul_le_mul_of_nonneg_right hBoundCast h4
   linarith [log_height_coeff_le_twice hb k]
 
 theorem log_height_place_primary_part_le {Ps : Finset ℕ} (hs : ∀ q ∈ Ps, q.Prime) {B : ℕ → ℕ} {n : ℕ → ℤ} {K : ℕ}
@@ -204,7 +204,7 @@ end ArithmeticCore.UniformSelection.Loc.FinitePlaceInterpolation
 
 open Polynomial NumberField ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.Loc.FinitePlaceInterpolation in
 theorem ArithmeticCore.UniformSelection.Loc.finite_place_interpolation_reduction : ArithmeticCore.UniformSelection.Loc.finitePlaceInterpolationReduction := by
-  intro _ _ _ _ hDirLatticeFormula hPairs hBase33 hLift20 δ k₁ k₂ hk₂
+  intro _ _ _ _ hDirLatticeFormula hPairs hBase hLift δ k₁ k₂ hk₂
   refine ⟨uniformInterpolationBound δ k₁, ?_⟩
   intro L η ζ A E _ _ _ _ _ _ _ _ 𝒞 S a₀ isActive2 Ps w B hn hA hE hD v h
   have hδ : 0 < δ := (Fintype.card_pos_iff.2 ⟨a₀⟩).trans_le hA
@@ -223,10 +223,10 @@ theorem ArithmeticCore.UniformSelection.Loc.finite_place_interpolation_reduction
     have := hE i
     rw [separationExponent]
     gcongr
-  choose θ hThetaDiff hHeightBound5 _ hIntegral16 hθ using fun i => exists_global_separating_polynomial hPairs hDirLatticeFormula hLift20 (S.coordinateFiber i (S.s i a₀)) Ps w B
+  choose θ hThetaDiff hHeightBound5 _ hIntegral16 hθ using fun i => exists_global_separating_polynomial hPairs hDirLatticeFormula hLift (S.coordinateFiber i (S.s i a₀)) Ps w B
     (fun _ => C₀) fun q hq => ⟨(h q hq).1, (h q hq).2.2.1 i, hC.imp_right fun hc =>
       ⟨hc.1, hn.trans_lt ((h q hq).2.2.2.2.2.2.2.2 hc.2).1, ((h q hq).2.2.2.2.2.2.2.2 hc.2).2 i⟩⟩
-  choose e' hed hEstimate45 he0 hOneLeE4 using fun i => exists_global_orbit_valuation_poly hBase33 hLift20 (S.coordinateFiber i (S.s i a₀)) Ps w B
+  choose e' hed hEstimate45 he0 hOneLeE4 using fun i => exists_global_orbit_valuation_poly hBase hLift (S.coordinateFiber i (S.s i a₀)) Ps w B
     fun q hq => ⟨(h q hq).1, (h q hq).2.2.1 i⟩
   have psum := fun (e : ℚ[X]) q hq => power_sum_valuation_lower_bound (h q hq).1 (fun a => aeval (S.Θ a) e)
     ((S.thetaFiber a₀).ControlledApprox (w q)) (a₀ := a₀) ⟨AlgEquiv.refl, fun _ => rfl, rfl⟩ (N := interpolationExponent2 δ (B q)) hA
@@ -241,7 +241,7 @@ theorem ArithmeticCore.UniformSelection.Loc.finite_place_interpolation_reduction
       · rw [coeff_one, hP]
         split_ifs <;> simp
       · simpa using (Fintype.card_pos_iff.2 ⟨a₀⟩).ne'
-    · obtain ⟨e, hd, hh, he⟩ := exists_global_orbit_indicator hBase33 hLift20 (S.thetaFiber a₀) Ps w B (fun q => interpolationExponent2 δ (B q))
+    · obtain ⟨e, hd, hh, he⟩ := exists_global_orbit_indicator hBase hLift (S.thetaFiber a₀) Ps w B (fun q => interpolationExponent2 δ (B q))
         fun q hq => ⟨(h q hq).1, (h q hq).2.1⟩
       exact ⟨e, hd.trans_le (by exact_mod_cast hA), log_height_coeff_le_prime_sum_bound k₁ hA (fun _ => le_rfl) hh,
         (psum e q hq (he q hq)).ne_zero_of_ne_zero (h q hq).1, he⟩
@@ -258,7 +258,7 @@ theorem ArithmeticCore.UniformSelection.Loc.finite_place_interpolation_reduction
   have hK : (conditionalDegreeBound δ isActive2 : ℤ) * (k₁ + 1) + 1 ≤ uniformInterpolationBound δ k₁ := by exact_mod_cast scaled_exponent_le_interp_bound δ k₁ isActive2
   have ha0 : (0 : ℤ) ≤ conditionalDegreeBound δ isActive2 := Int.natCast_nonneg _
   have hak : (0 : ℤ) ≤ conditionalDegreeBound δ isActive2 * k₁ := by positivity
-  have hPreliminary : ∀ q, (B q : ℤ) ≤ uniformInterpolationBound δ k₁ * B q := fun q =>
+  have hBLeScaled : ∀ q, (B q : ℤ) ≤ uniformInterpolationBound δ k₁ * B q := fun q =>
     le_mul_of_one_le_left (Int.natCast_nonneg _) (by linarith)
   have hP0 := fun n => (_root_.map_ne_zero (algebraMap ℚ L)).2 (prime_power_product_ne_zero (fun q hq => (hs q hq).ne_zero) n)
   refine ⟨θ, e', e, prodRatZPow Ps fun _ => conditionalDegreeBound δ isActive2, prodRatZPow Ps fun q => m q - conditionalDegreeBound δ isActive2 * (k₁ + 1),
@@ -274,42 +274,42 @@ theorem ArithmeticCore.UniformSelection.Loc.finite_place_interpolation_reduction
         omega) (hEstimate45 i)⟩
     · exact ⟨hd, hh⟩
   · rw [abs_of_nonneg ha0]
-    linarith [hPreliminary q, Int.natCast_nonneg (B q)]
+    linarith [hBLeScaled q, Int.natCast_nonneg (B q)]
   · obtain ⟨-, h1, h2⟩ := hm q hq
     rw [abs_le]
-    constructor <;> linarith [hPreliminary q]
-  · obtain ⟨hq', -, -, hb, hzAux, hy₀, hz₀, -⟩ := h q hq
+    constructor <;> linarith [hBLeScaled q]
+  · obtain ⟨hq', -, -, hb, hThetaZero, hy₀, hz₀, -⟩ := h q hq
     obtain ⟨f₁, f₂, f₃, f₄, f₅⟩ := hF
     have div : ∀ {x y : L}, algebraMap ℚ L 𝒞.D * x = y → x = y / (𝒞.D : L) := fun hxy => by
       rw [← hxy, ← eq_ratCast (algebraMap ℚ L), mul_div_cancel_left₀ _ hDL]
-    have hThetaEq12 : ∀ i σ, T.exceptionRateNNReal i σ = aeval (S.ρ i σ) (θ i) := fun i σ => (f₄ i σ).1
-    have hEpPrimeEval : ∀ i σ, T.ep' i σ = aeval (S.ρ i σ) (e' i) := fun i σ => (f₄ i σ).2.1
-    have hSplit5 : ∀ i σ, T.z i σ = v (𝒞.extraSets i) (S.ρ i σ) := fun i σ => div (f₄ i σ).2.2
-    have hEvalE : ∀ a, T.f670928 a = aeval (S.Θ a) e := fun a => (f₅ a).1
+    have hThetaEval : ∀ i σ, T.exceptionRateNNReal i σ = aeval (S.ρ i σ) (θ i) := fun i σ => (f₄ i σ).1
+    have hEpEval : ∀ i σ, T.ep' i σ = aeval (S.ρ i σ) (e' i) := fun i σ => (f₄ i σ).2.1
+    have hZEval : ∀ i σ, T.z i σ = v (𝒞.extraSets i) (S.ρ i σ) := fun i σ => div (f₄ i σ).2.2
+    have hFEval : ∀ a, T.f670928 a = aeval (S.Θ a) e := fun a => (f₅ a).1
     have hBeEval : ∀ a, T.be a = v 𝒞.be (S.Θ a) := fun a => div (f₅ a).2.1
-    have hScale8 : ∀ j a, T.y j a = v (𝒞.y j) (S.Θ a) := fun j a => div ((f₅ a).2.2 j)
-    have evalAlgHom2 : (w q).valuation L T.vp = (w q).valuation L (q : L) ^ (conditionalDegreeBound δ isActive2 : ℤ) :=
+    have hYEval : ∀ j a, T.y j a = v (𝒞.y j) (S.Θ a) := fun j a => div ((f₅ a).2.2 j)
+    have hVpValuation : (w q).valuation L T.vp = (w q).valuation L (q : L) ^ (conditionalDegreeBound δ isActive2 : ℤ) :=
       f₂ ▸ valuation_place_primary_part hs _ hq' hq
     have eβ : (w q).valuation L T.β = (w q).valuation L (q : L) ^ (m q - conditionalDegreeBound δ isActive2 * (k₁ + 1)) :=
       f₃ ▸ valuation_place_primary_part hs _ hq' hq
     refine valuation_le_one_of_mem T hq' hT (a := conditionalDegreeBound δ isActive2) (B := B q) (G := δ * separationExponent δ (B q))
       (N := interpolationExponent2 δ (B q)) (m := m q) ((S.thetaFiber a₀).ControlledApprox (w q)) (fun i => (S.coordinateFiber i (S.s i a₀)).ControlledApprox (w q))
       (fun i a ha => by rw [f₁]; exact S.coordinate_map_preserves_orbit ha i) (by rw [interpolationExponent2]; omega) (hm q hq).2.2
-      (fun i σ => hThetaEq12 i σ ▸ (hθ i q hq).1 σ) (fun i σ => hEpPrimeEval i σ ▸ hOneLeE4 i q hq σ)
-      (fun i σ => hSplit5 i σ ▸ ⟨fun hn => transfer_eval_div_valuation_upper _ hn _ _ (hz₀ i), hzAux i σ⟩) (fun i σ => ⟨fun hn => ?_, ?_⟩)
-      (fun a => hEvalE a ▸ ⟨(he q hq a).1, (he q hq a).2.2⟩)
-      (fun j a => hScale8 j a ▸ ⟨fun hn => transfer_eval_div_valuation_upper _ hn _ _ (hy₀ j), (hb a).2 j⟩)
-      (fun a => hBeEval a ▸ ⟨fun hn => transfer_eval_div_valuation_upper _ hn _ _ (hm q hq).1, (hb a).1⟩) (valuation_at_most_pow_iff.2 evalAlgHom2.le) ?_ ?_
+      (fun i σ => hThetaEval i σ ▸ (hθ i q hq).1 σ) (fun i σ => hEpEval i σ ▸ hOneLeE4 i q hq σ)
+      (fun i σ => hZEval i σ ▸ ⟨fun hn => transfer_eval_div_valuation_upper _ hn _ _ (hz₀ i), hThetaZero i σ⟩) (fun i σ => ⟨fun hn => ?_, ?_⟩)
+      (fun a => hFEval a ▸ ⟨(he q hq a).1, (he q hq a).2.2⟩)
+      (fun j a => hYEval j a ▸ ⟨fun hn => transfer_eval_div_valuation_upper _ hn _ _ (hy₀ j), (hb a).2 j⟩)
+      (fun a => hBeEval a ▸ ⟨fun hn => transfer_eval_div_valuation_upper _ hn _ _ (hm q hq).1, (hb a).1⟩) (valuation_at_most_pow_iff.2 hVpValuation.le) ?_ ?_
     · refine prod_erase_valuation_lower_bound hq' _ σ (hE i) hC₂ fun j hj => ?_
-      rw [hThetaEq12, hThetaEq12]
+      rw [hThetaEval, hThetaEval]
       exact transfer_eval_sub_valuation_lower _ hn hj _ (hθ i q hq).2.2
     · refine prod_erase_valuation_lower_bound hq' _ σ (hE i) (Nat.mul_le_mul_left δ (hsep i q)) fun j hj => ?_
-      rw [hThetaEq12, hThetaEq12]
+      rw [hThetaEval, hThetaEval]
       exact (not_le.1 (mt valuation_at_most_pow_iff.2 ((hθ i q hq).2.1 σ j hj.symm))).le
-    · rw [ValuationLowerBound, map_mul, map_pow, evalAlgHom2, eβ, ← zpow_natCast, ← zpow_mul,
+    · rw [ValuationLowerBound, map_mul, map_pow, hVpValuation, eβ, ← zpow_natCast, ← zpow_mul,
         ← zpow_add₀ (valuation_prime_ne_zero_of_over hq')]
       exact valuation_prime_zpow_antitone hq' (by push_cast; omega)
-    · simp only [hEvalE]
+    · simp only [hFEval]
       exact psum e q hq (he q hq)
   · rw [padic_val_prime_power_product hs _ hq]
     push_cast

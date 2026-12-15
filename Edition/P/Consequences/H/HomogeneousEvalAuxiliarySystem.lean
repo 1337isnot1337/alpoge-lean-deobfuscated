@@ -11,8 +11,7 @@ public import P.Consequences.Q.QuantitativeIntegralAndThueStatements
 
 noncomputable section
 namespace ArithmeticResults.Integral
-open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds
-    ArithmeticResults.Curves2
+open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
 
 def homogeneousSystemPolys (n : ℕ) : Fin 3 → MvPolynomial ((Fin (n + 1) ⊕ Fin 2) ⊕ Unit ⊕ Fin 3) ℤ :=
   ![∑ i : Fin (n + 1), MvPolynomial.X (.inl (.inl i)) * MvPolynomial.X (.inr (.inl ())) ^ (i : ℕ) *
@@ -27,8 +26,7 @@ def homogeneousPointValues (x y : ℤ) : Unit ⊕ Fin 3 → ℚ :=
   Sum.elim (fun _ => (x : ℚ)) ![(y : ℚ), (x : ℚ) + 1, (y : ℚ) + 1]
 
 def homogeneousDerivationValues (n : ℕ) (φ : ℤ[X]) (x y : ℤ) : Unit → Unit ⊕ Fin 3 → ℚ := fun _ =>
-  Sum.elim (fun _ => 1) ![-((homogeneousEval (n - 1) (derivative φ) x y : ℤ) : ℚ) / ((homogeneousEval (n - 1)
-      (n • φ - X * derivative φ) x y : ℤ) : ℚ), 1,
+  Sum.elim (fun _ => 1) ![-((homogeneousEval (n - 1) (derivative φ) x y : ℤ) : ℚ) / ((homogeneousEval (n - 1) (n • φ - X * derivative φ) x y : ℤ) : ℚ), 1,
     -((homogeneousEval (n - 1) (derivative φ) x y : ℤ) : ℚ) / ((homogeneousEval (n - 1) (n • φ - X * derivative φ) x y : ℤ) : ℚ)]
 
 
@@ -173,12 +171,11 @@ theorem homogeneousSystemPolys_bounded (n : ℕ) (i : Fin 3) : Bounded2 (2 * n +
   · exact bounded_X_sub_X_sub_one _ (by omega) _ _
 
 theorem homogeneous_system_holds {n : ℕ} (hn : 1 ≤ n) {φ : ℤ[X]} {m x y : ℤ} (heq : homogeneousEval n φ x y = m)
-    (hImageY : homogeneousEval (n - 1) (n • φ - X * derivative φ) x y ≠ 0) :
-    IsRegularPointWithTangentBasis (homogeneousSystemPolys n) (homogeneousParamValues n φ m) (homogeneousPointValues x y)
-        (homogeneousDerivationValues n φ x y) := by
+    (hQNe18 : homogeneousEval (n - 1) (n • φ - X * derivative φ) x y ≠ 0) :
+    IsRegularPointWithTangentBasis (homogeneousSystemPolys n) (homogeneousParamValues n φ m) (homogeneousPointValues x y) (homogeneousDerivationValues n φ x y) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  rw [Nat.add_sub_cancel] at hImageY
-  have hEvalSmulNeZero : ((homogeneousEval k ((k + 1) • φ - X * derivative φ) x y : ℤ) : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hImageY
+  rw [Nat.add_sub_cancel] at hQNe18
+  have hEvalSmulNeZero : ((homogeneousEval k ((k + 1) • φ - X * derivative φ) x y : ℤ) : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hQNe18
   have hEvalMulNeZero : ((homogeneousEval k (((k : ℤ[X]) + 1) * φ - X * derivative φ) x y : ℤ) : ℚ) ≠ 0 := by
     simpa [nsmul_eq_mul] using hEvalSmulNeZero
   have h0 : ∑ i : Fin (k + 1 + 1), (φ.coeff i : ℚ) * (x : ℚ) ^ (i : ℕ) * (y : ℚ) ^ (k + 1 - i) = m := by
@@ -189,13 +186,11 @@ theorem homogeneous_system_holds {n : ℕ} (hn : 1 ≤ n) {φ : ℤ[X]} {m x y :
   · intro i
     fin_cases i <;> simp [homogeneousSystemPolys, homogeneousParamValues, homogeneousPointValues, h0]
   · rw [Matrix.det_fin_three]
-    simpa [homogeneousSystemPolys, homogeneousParamValues, homogeneousPointValues, Derivation.leibniz,
-        Derivation.leibniz_pow, hY] using hEvalMulNeZero
+    simpa [homogeneousSystemPolys, homogeneousParamValues, homogeneousPointValues, Derivation.leibniz, Derivation.leibniz_pow, hY] using hEvalMulNeZero
   · intro s t
     simp [homogeneousDerivationValues]
   · intro s i
-    fin_cases i <;> simp [Fintype.sum_sum_type, Fin.sum_univ_three, homogeneousDerivationValues, homogeneousSystemPolys,
-        homogeneousParamValues, homogeneousPointValues,
+    fin_cases i <;> simp [Fintype.sum_sum_type, Fin.sum_univ_three, homogeneousDerivationValues, homogeneousSystemPolys, homogeneousParamValues, homogeneousPointValues,
       Derivation.leibniz, Derivation.leibniz_pow, hY, hX, neg_div, hEvalMulNeZero]
 
 end ArithmeticResults.Integral

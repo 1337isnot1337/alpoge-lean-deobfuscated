@@ -15,8 +15,8 @@ theorem proj (V : Submodule ℚ (ι → ℚ)) (β : ι → ℚ) : ∃ v ∈ V, �
   have c : IsCompl V (LinearMap.BilinForm.orthogonal (dotProductBilin ℚ ℚ) V) :=
     (LinearMap.BilinForm.isCompl_orthogonal_iff_disjoint fun x y h => (dotProduct_comm y x).trans h).2
       (Submodule.disjoint_def.2 fun x a b => dotProduct_self_eq_zero.1 (b x a))
-  obtain ⟨v, hWitness, z, hz, rfl⟩ := Submodule.mem_sup.1 (c.sup_eq_top ▸ Submodule.mem_top : β ∈ _)
-  exact ⟨v, hWitness, fun u hu => by rw [add_sub_cancel_left]; exact hz u hu⟩
+  obtain ⟨v, hvMem, z, hz, rfl⟩ := Submodule.mem_sup.1 (c.sup_eq_top ▸ Submodule.mem_top : β ∈ _)
+  exact ⟨v, hvMem, fun u hu => by rw [add_sub_cancel_left]; exact hz u hu⟩
 
 def IsAffineCritical (c : σ → ℚ) : Prop := (∀ s, 0 ≤ c s) ∧ ∑ s, c s = 1 ∧
   ∀ d : σ → ℚ, ∑ s, d s = 1 → (∀ s, c s = 0 → d s = 0) → L d ⬝ᵥ L c = L c ⬝ᵥ L c
@@ -41,25 +41,25 @@ theorem exists_minimal_norm_combination (n : ℕ) : ∀ c : σ → ℚ, (Finset.
         dotProduct_comm (L c) (L a)] at h1 ⊢
       rw [sub_eq_zero.1 h1]
       nlinarith [mul_nonneg t0 h2, mul_nonneg (mul_nonneg t0 h2) (sub_nonneg.2 t1)]
-    have scaleChain : ∀ t : ℚ, ∑ s, (c - t • a) s = 1 := fun t => by
+    have hSumOne : ∀ t : ℚ, ∑ s, (c - t • a) s = 1 := fun t => by
       simp [Finset.sum_sub_distrib, ← Finset.mul_sum, c1, ha.1]
     by_cases q : ∀ s, a s ≤ c s
-    · refine ⟨c - (1 : ℚ) • a, ⟨fun s => by simpa using q s, scaleChain 1, fun d d1 readIdx => ?_⟩, line 1 zero_le_one le_rfl⟩
-      have : d - (c - (1 : ℚ) • a) ∈ A := ⟨(Finset.sum_sub_distrib d (c - (1 : ℚ) • a)).trans (by rw [d1, scaleChain 1, sub_self]),
+    · refine ⟨c - (1 : ℚ) • a, ⟨fun s => by simpa using q s, hSumOne 1, fun d d1 hd2 => ?_⟩, line 1 zero_le_one le_rfl⟩
+      have : d - (c - (1 : ℚ) • a) ∈ A := ⟨(Finset.sum_sub_distrib d (c - (1 : ℚ) • a)).trans (by rw [d1, hSumOne 1, sub_self]),
         fun s h => by
           have e : (c - (1 : ℚ) • a) s = 0 := by simp [h, ha.2 s h]
-          rw [Pi.sub_apply, readIdx s e, e, sub_zero]⟩
+          rw [Pi.sub_apply, hd2 s e, e, sub_zero]⟩
       have := o _ ⟨_, this, rfl⟩
       rw [one_smul] at this ⊢
       rwa [map_sub L d, ← map_sub L c, sub_dotProduct, sub_eq_zero] at this
     · push Not at q
       obtain ⟨r, hr⟩ := q
-      have hrZeroCond : 0 < a r := (c0 r).trans_lt hr
-      obtain ⟨m, hm, hMin9⟩ := (Finset.univ.filter fun s => 0 < a s).exists_min_image (fun s => c s / a s) ⟨r, by simpa using hrZeroCond⟩
+      have harPos : 0 < a r := (c0 r).trans_lt hr
+      obtain ⟨m, hm, hMin9⟩ := (Finset.univ.filter fun s => 0 < a s).exists_min_image (fun s => c s / a s) ⟨r, by simpa using harPos⟩
       have m0 : 0 < a m := by simpa using hm
       have t0 : 0 ≤ c m / a m := div_nonneg (c0 m) m0.le
-      refine (ih _ ((Finset.card_lt_card ?_).trans_eq hn) (c - (c m / a m) • a) rfl (fun s => ?_) (scaleChain _)).imp fun c' k =>
-        ⟨k.1, k.2.trans (line _ t0 ((hMin9 r (by simpa using hrZeroCond)).trans ((div_le_one hrZeroCond).2 hr.le)))⟩
+      refine (ih _ ((Finset.card_lt_card ?_).trans_eq hn) (c - (c m / a m) • a) rfl (fun s => ?_) (hSumOne _)).imp fun c' k =>
+        ⟨k.1, k.2.trans (line _ t0 ((hMin9 r (by simpa using harPos)).trans ((div_le_one harPos).2 hr.le)))⟩
       · refine (Finset.ssubset_iff_of_subset fun s => ?_).2 ⟨m, ?_, ?_⟩
         · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
           exact fun h z => h (by simp [z, ha.2 s z])

@@ -11,7 +11,7 @@ open MvPolynomial
 
 namespace ConstraintPolynomialBounds
 
-section AuxiliaryConstruction
+section MvPolyAux
 variable {σ : Type}
 
 def coeffL1Norm4 (f : MvPolynomial σ ℤ) : ℤ := ∑ a ∈ f.support, |f.coeff a|
@@ -114,9 +114,9 @@ theorem three_pow_add_one_le_two_pow {n k : ℕ} (h : 2 * n + 2 ≤ k) : (3 : �
   have h3 : (1 : ℤ) ≤ 3 ^ n := one_le_pow₀ (by norm_num)
   linarith
 
-end AuxiliaryConstruction
+end MvPolyAux
 
-section Construction3
+section ConstraintForms
 variable {r : ℕ}
 
 theorem variable_form_bounds (l : Constraint r) : (X l : MvPolynomial (Constraint r) ℤ).totalDegree ≤ 1 ∧
@@ -135,25 +135,23 @@ private theorem forall_fin_three_of_entries {α : Type} (Q : α → Prop) {a b c
 theorem first_form_bounds (f : RelationIndex3 r) : f.selectedLinearForm.totalDegree ≤ 1 ∧ coeffL1Norm4 f.selectedLinearForm ≤ 2 ∧
     f.selectedLinearForm.IsWeightedHomogeneous (lossWeight r) 1 := by
   obtain ⟨a1, a2, a3⟩ := variable_form_bounds (r := r) (.inl 0)
-  obtain ⟨b1, b2, first_index_card_le_two_pow_T⟩ := variable_form_bounds (r := r) (.inl 1)
+  obtain ⟨hHomog30, hDegree36, hCoeff24⟩ := variable_form_bounds (r := r) (.inl 1)
   have hFirstAux7 : (X (.inl 0) : MvPolynomial (Constraint r) ℤ).IsWeightedHomogeneous (lossWeight r) 1 := a3
-  have hSecondAux6 : (X (.inl 1) : MvPolynomial (Constraint r) ℤ).IsWeightedHomogeneous (lossWeight r) 1 := first_index_card_le_two_pow_T
+  have hSecondAux6 : (X (.inl 1) : MvPolynomial (Constraint r) ℤ).IsWeightedHomogeneous (lossWeight r) 1 := hCoeff24
   exact forall_fin_three_of_entries (fun g => g.totalDegree ≤ 1 ∧ coeffL1Norm4 g ≤ 2 ∧ g.IsWeightedHomogeneous (lossWeight r) 1)
-    ⟨a1, by linarith, hFirstAux7⟩ ⟨b1, by linarith, hSecondAux6⟩
-    ⟨(totalDegree_add _ _).trans (max_le a1 b1), (coeff_l1_norm_add_le6 _ _).trans (by linarith),
-        hFirstAux7.add hSecondAux6⟩ f.eventual_base_mem
+    ⟨a1, by linarith, hFirstAux7⟩ ⟨hHomog30, by linarith, hSecondAux6⟩
+    ⟨(totalDegree_add _ _).trans (max_le a1 hHomog30), (coeff_l1_norm_add_le6 _ _).trans (by linarith), hFirstAux7.add hSecondAux6⟩ f.eventual_base_mem
 
 theorem second_form_bounds (f : RelationIndex3 r) : f.snd.totalDegree ≤ 1 ∧ coeffL1Norm4 f.snd ≤ 1 ∧
     f.snd.IsWeightedHomogeneous (lossWeight r) 1 := by
   obtain ⟨a1, a2, a3⟩ := variable_form_bounds (r := r) (.inl 0)
-  obtain ⟨b1, b2, first_index_card_le_two_pow_T⟩ := variable_form_bounds (r := r) (.inl 1)
+  obtain ⟨hHomog30, hDegree36, hCoeff24⟩ := variable_form_bounds (r := r) (.inl 1)
   have hFirstAux7 : (X (.inl 0) : MvPolynomial (Constraint r) ℤ).IsWeightedHomogeneous (lossWeight r) 1 := a3
-  have hSecondAux6 : (X (.inl 1) : MvPolynomial (Constraint r) ℤ).IsWeightedHomogeneous (lossWeight r) 1 := first_index_card_le_two_pow_T
+  have hSecondAux6 : (X (.inl 1) : MvPolynomial (Constraint r) ℤ).IsWeightedHomogeneous (lossWeight r) 1 := hCoeff24
   exact forall_fin_three_of_entries (fun g => g.totalDegree ≤ 1 ∧ coeffL1Norm4 g ≤ 1 ∧ g.IsWeightedHomogeneous (lossWeight r) 1)
-    ⟨b1, b2, hSecondAux6⟩ ⟨a1, a2, hFirstAux7⟩ ⟨a1, a2, hFirstAux7⟩ f.eventual_base_mem
+    ⟨hHomog30, hDegree36, hSecondAux6⟩ ⟨a1, a2, hFirstAux7⟩ ⟨a1, a2, hFirstAux7⟩ f.eventual_base_mem
 
-theorem auxiliary_variable_bounds (f : RelationIndex3 r) (i : Fin 5) : (f.constraintVariable i).totalDegree ≤ 1 ∧
-    coeffL1Norm4 (f.constraintVariable i) ≤ 1 ∧
+theorem auxiliary_variable_bounds (f : RelationIndex3 r) (i : Fin 5) : (f.constraintVariable i).totalDegree ≤ 1 ∧ coeffL1Norm4 (f.constraintVariable i) ≤ 1 ∧
     (f.constraintVariable i).IsWeightedHomogeneous (lossWeight r) (f.lossWeight i) :=
   variable_form_bounds (.inr (f, i))
 
@@ -175,35 +173,31 @@ theorem shift_factor_bounds (f : RelationIndex3 r) : f.scaleParameter.totalDegre
 theorem top_form_bounds (f : RelationIndex3 r) : f.top.totalDegree ≤ 2 ∧ coeffL1Norm4 f.top ≤ 3 ∧
     f.top.IsWeightedHomogeneous (lossWeight r) (if f.shift then 8 else 1) := by
   obtain ⟨a1, a2, a3⟩ := first_form_bounds f
-  obtain ⟨b1, b2, first_index_card_le_two_pow_T⟩ := second_form_bounds f
+  obtain ⟨hHomog30, hDegree36, hCoeff24⟩ := second_form_bounds f
   unfold RelationIndex3.top
   split_ifs
-  · obtain ⟨c1, c2, finiteness_branch_of_auxiliary_results⟩ := auxiliary_variable_bounds f 3
+  · obtain ⟨c1, c2, hAuxBound2⟩ := auxiliary_variable_bounds f 3
     obtain ⟨d1, d2, d3⟩ := auxiliary_variable_bounds f 4
-    rw [auxiliary_weight_three_eq_seven] at finiteness_branch_of_auxiliary_results
+    rw [auxiliary_weight_three_eq_seven] at hAuxBound2
     rw [auxiliary_weight_four_eq_seven] at d3
-    refine ⟨(totalDegree_sub _ _).trans (max_le ?_ ?_), ?_, (finiteness_branch_of_auxiliary_results.mul a3).sub
-        (d3.mul first_index_card_le_two_pow_T)⟩
+    refine ⟨(totalDegree_sub _ _).trans (max_le ?_ ?_), ?_, (hAuxBound2.mul a3).sub (d3.mul hCoeff24)⟩
     · exact total_degree_mul_le_of_le2 c1 a1
-    · exact total_degree_mul_le_of_le2 d1 b1
+    · exact total_degree_mul_le_of_le2 d1 hHomog30
     · have h1 := coeff_norm_mul_le_of_le3 c2 a2
-      have h2 := coeff_norm_mul_le_of_le3 d2 b2
+      have h2 := coeff_norm_mul_le_of_le3 d2 hDegree36
       exact (coeff_l1_norm_sub_le2 _ _).trans (by linarith)
   · exact ⟨a1.trans (by norm_num), a2.trans (by norm_num), a3⟩
 
 theorem six_form_bounds (f : RelationIndex3 r) (s : Fin 6) : (f.tripleForm s).totalDegree ≤ 2 ∧ coeffL1Norm4 (f.tripleForm s) ≤ 3 ∧
     (f.tripleForm s).IsWeightedHomogeneous (lossWeight r) (f.formWeight s) := by
-  have theta_transport_of_fixes_level_eight : ∀ {g : MvPolynomial (Constraint r) ℤ} {m a : ℕ} {b : ℤ}, a ≤ 2 → b ≤ 3 →
+  have hAuxBound : ∀ {g : MvPolynomial (Constraint r) ℤ} {m a : ℕ} {b : ℤ}, a ≤ 2 → b ≤ 3 →
       g.totalDegree ≤ a ∧ coeffL1Norm4 g ≤ b ∧ g.IsWeightedHomogeneous (lossWeight r) m →
       g.totalDegree ≤ 2 ∧ coeffL1Norm4 g ≤ 3 ∧ g.IsWeightedHomogeneous (lossWeight r) m :=
     fun ha hb h => ⟨h.1.trans ha, h.2.1.trans hb, h.2.2⟩
   fin_cases s
-  exacts [theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (first_form_bounds f),
-      theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (second_form_bounds f),
-    theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (top_form_bounds f),
-        theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (auxiliary_variable_bounds f 0),
-    theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (auxiliary_variable_bounds f 1),
-        theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (auxiliary_variable_bounds f 2)]
+  exacts [hAuxBound (by norm_num) (by norm_num) (first_form_bounds f), hAuxBound (by norm_num) (by norm_num) (second_form_bounds f),
+    hAuxBound (by norm_num) (by norm_num) (top_form_bounds f), hAuxBound (by norm_num) (by norm_num) (auxiliary_variable_bounds f 0),
+    hAuxBound (by norm_num) (by norm_num) (auxiliary_variable_bounds f 1), hAuxBound (by norm_num) (by norm_num) (auxiliary_variable_bounds f 2)]
 
 theorem exponent_pos_and_le_cube (f : RelationIndex3 r) : 1 ≤ f.e ∧ f.e ≤ (r + 1) ^ 3 := by
   have hM : (r + 1) ^ 3 = r ^ 3 + 3 * r ^ 2 + 3 * r + 1 := by ring
@@ -248,10 +242,10 @@ theorem relation_weight_balance (f : RelationIndex3 r) :
   · simp [RelationIndex3.lossWeight, RelationIndex3.e, RelationIndex3.k, RelationIndex3.shift]
 
 theorem lead_is_weighted_homogeneous (f : RelationIndex3 r) : f.lead.IsWeightedHomogeneous (lossWeight r) f.leadWeight := by
-  obtain ⟨_, _, hLeU⟩ := shift_factor_bounds f
-  obtain ⟨_, _, sampleDegrees⟩ := auxiliary_variable_bounds f 2
-  obtain ⟨_, _, hEstimate13⟩ := top_form_bounds f
-  have h := ((hLeU.pow 2).mul (sampleDegrees.pow f.e)).mul (hEstimate13.pow (f.e - 1))
+  obtain ⟨_, _, hFirstBound⟩ := shift_factor_bounds f
+  obtain ⟨_, _, hSampleDeg⟩ := auxiliary_variable_bounds f 2
+  obtain ⟨_, _, hTopForm⟩ := top_form_bounds f
+  have h := ((hFirstBound.pow 2).mul (hSampleDeg.pow f.e)).mul (hTopForm.pow (f.e - 1))
   have hfw : f.formWeight 2 = if f.shift then 8 else 1 := rfl
   have hw : 2 • (if f.shift then 7 else 0) + f.e • f.lossWeight 2 + (f.e - 1) • (if f.shift then 8 else 1) =
       f.leadWeight := by
@@ -262,7 +256,7 @@ theorem lead_is_weighted_homogeneous (f : RelationIndex3 r) : f.lead.IsWeightedH
   rw [hw] at h
   exact h
 
-end Construction3
+end ConstraintForms
 
 end ConstraintPolynomialBounds
 

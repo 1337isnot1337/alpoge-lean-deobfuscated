@@ -341,12 +341,12 @@ private lemma slotDegree_below_diag_eq_zero {p m N : ℕ} (I : WittMultiIndex fu
   rw [weight_eq_sum3]
   refine Finset.sum_eq_zero fun v _ => ?_
   split_ifs with h
-  · have hWitness : I v = 0 := by
+  · have hIZero : I v = 0 := by
       by_contra hNonzero
       have := hsupp v (Finsupp.mem_support_iff.2 hNonzero)
       rw [h] at this
       exact absurd this (not_le.2 hki)
-    simp [hWitness]
+    simp [hIZero]
   · simp
 
 private lemma slotDegree_diag_le {p m N : ℕ} (I : WittMultiIndex fun _ : Fin N × Fin N => m + 1) (i : Fin N) :
@@ -387,13 +387,13 @@ private lemma diag_entry_lower_bound {N j : ℕ} (t : Fin N → Fin N → ℕ) (
     (hUpperZero : (N - j) * P ≤ ∑ r : Fin N with j ≤ r.val, ∑ k, t r k + y')
     (i : Fin N) (hi : j ≤ i.val) : P ≤ t i i + y' := by
   set S := univ.filter fun r : Fin N => j ≤ r.val with hS4
-  set approxShiftWithLevel := univ.filter fun r : Fin N => i < r with hUpperDef
-  set Lower := S.filter fun r => r < i with hLowerDef2
+  set upperSet := univ.filter fun r : Fin N => i < r with hUpperDef
+  set lowerSet := S.filter fun r => r < i with hLowerDef2
   have hiS : i ∈ S := by simp [S, hi]
-  have hNotMem12 : i ∉ approxShiftWithLevel := by simp [approxShiftWithLevel]
-  have hErase : S.erase i = Lower ∪ approxShiftWithLevel := by
+  have hNotMemUpper : i ∉ upperSet := by simp [upperSet]
+  have hEraseEq : S.erase i = lowerSet ∪ upperSet := by
     ext r
-    simp only [S, Lower, approxShiftWithLevel, mem_erase, mem_filter, mem_univ, true_and, mem_union]
+    simp only [S, lowerSet, upperSet, mem_erase, mem_filter, mem_univ, true_and, mem_union]
     constructor
     · rintro ⟨hNonzero, hr⟩
       rcases lt_or_gt_of_ne hNonzero with h | h
@@ -402,48 +402,48 @@ private lemma diag_entry_lower_bound {N j : ℕ} (t : Fin N → Fin N → ℕ) (
     · rintro (⟨hr, h⟩ | h)
       · exact ⟨ne_of_lt h, hr⟩
       · exact ⟨ne_of_gt h, le_trans hi (le_of_lt (Fin.lt_def.1 h))⟩
-  have hdisj : Disjoint Lower approxShiftWithLevel := by
+  have hdisj : Disjoint lowerSet upperSet := by
     rw [Finset.disjoint_left]
     intro r hr hr'
-    simp only [Lower, approxShiftWithLevel, mem_filter, mem_univ, true_and] at hr hr'
+    simp only [lowerSet, upperSet, mem_filter, mem_univ, true_and] at hr hr'
     exact absurd (lt_trans hr.2 hr') (lt_irrefl r)
-  have hSumSplit3 : ∑ k, t i k = t i i + ∑ k ∈ approxShiftWithLevel, t i k := by
+  have hSumSplit : ∑ k, t i k = t i i + ∑ k ∈ upperSet, t i k := by
     rw [← add_sum_erase _ _ (mem_univ i)]
     congr 1
     refine (Finset.sum_subset (fun k hk => ?_) fun k hk hk' => ?_).symm
-    · simp only [approxShiftWithLevel, mem_filter, mem_univ, true_and] at hk
+    · simp only [upperSet, mem_filter, mem_univ, true_and] at hk
       exact mem_erase.2 ⟨ne_of_gt hk, mem_univ k⟩
-    · simp only [approxShiftWithLevel, mem_filter, mem_univ, true_and, not_lt] at hk'
+    · simp only [upperSet, mem_filter, mem_univ, true_and, not_lt] at hk'
       exact ht i k (lt_of_le_of_ne hk' (ne_of_mem_erase hk))
-  have hSumRestrict : ∀ r ∈ approxShiftWithLevel, ∑ k, t r k = ∑ k ∈ approxShiftWithLevel, t r k := by
+  have hSumUpper : ∀ r ∈ upperSet, ∑ k, t r k = ∑ k ∈ upperSet, t r k := by
     intro r hr
-    simp only [approxShiftWithLevel, mem_filter, mem_univ, true_and] at hr
+    simp only [upperSet, mem_filter, mem_univ, true_and] at hr
     refine (Finset.sum_subset (subset_univ _) fun k _ hk => ?_).symm
-    simp only [approxShiftWithLevel, mem_filter, mem_univ, true_and, not_lt] at hk
+    simp only [upperSet, mem_filter, mem_univ, true_and, not_lt] at hk
     exact ht r k (lt_of_le_of_lt hk hr)
-  have hcols : ∑ k ∈ approxShiftWithLevel, t i k + ∑ r ∈ approxShiftWithLevel, ∑ k, t r k ≤ approxShiftWithLevel.card * P := by
-    rw [sum_congr rfl hSumRestrict]
-    calc ∑ k ∈ approxShiftWithLevel, t i k + ∑ r ∈ approxShiftWithLevel, ∑ k ∈ approxShiftWithLevel, t r k
-        = ∑ r ∈ insert i approxShiftWithLevel, ∑ k ∈ approxShiftWithLevel, t r k := by rw [sum_insert hNotMem12]
-      _ ≤ ∑ r, ∑ k ∈ approxShiftWithLevel, t r k :=
+  have hcols : ∑ k ∈ upperSet, t i k + ∑ r ∈ upperSet, ∑ k, t r k ≤ upperSet.card * P := by
+    rw [sum_congr rfl hSumUpper]
+    calc ∑ k ∈ upperSet, t i k + ∑ r ∈ upperSet, ∑ k ∈ upperSet, t r k
+        = ∑ r ∈ insert i upperSet, ∑ k ∈ upperSet, t r k := by rw [sum_insert hNotMemUpper]
+      _ ≤ ∑ r, ∑ k ∈ upperSet, t r k :=
           sum_le_sum_of_subset (subset_univ _)
-      _ = ∑ k ∈ approxShiftWithLevel, ∑ r, t r k := sum_comm
-      _ ≤ ∑ _k ∈ approxShiftWithLevel, P := sum_le_sum fun k _ => hcol k
-      _ = approxShiftWithLevel.card * P := by rw [sum_const, smul_eq_mul]
-  have hlo : ∑ r ∈ Lower, ∑ k, t r k ≤ Lower.card * P := by
-    calc ∑ r ∈ Lower, ∑ k, t r k ≤ ∑ _r ∈ Lower, P := sum_le_sum fun r _ => hRowSum2 r
-      _ = Lower.card * P := by rw [sum_const, smul_eq_mul]
+      _ = ∑ k ∈ upperSet, ∑ r, t r k := sum_comm
+      _ ≤ ∑ _k ∈ upperSet, P := sum_le_sum fun k _ => hcol k
+      _ = upperSet.card * P := by rw [sum_const, smul_eq_mul]
+  have hlo : ∑ r ∈ lowerSet, ∑ k, t r k ≤ lowerSet.card * P := by
+    calc ∑ r ∈ lowerSet, ∑ k, t r k ≤ ∑ _r ∈ lowerSet, P := sum_le_sum fun r _ => hRowSum2 r
+      _ = lowerSet.card * P := by rw [sum_const, smul_eq_mul]
   have hsplit : ∑ r ∈ S, ∑ k, t r k =
-      ∑ k, t i k + (∑ r ∈ Lower, ∑ k, t r k + ∑ r ∈ approxShiftWithLevel, ∑ k, t r k) := by
-    rw [← add_sum_erase _ _ hiS, hErase, sum_union hdisj]
-  have hcard : Lower.card + approxShiftWithLevel.card + 1 ≤ N - j := by
+      ∑ k, t i k + (∑ r ∈ lowerSet, ∑ k, t r k + ∑ r ∈ upperSet, ∑ k, t r k) := by
+    rw [← add_sum_erase _ _ hiS, hEraseEq, sum_union hdisj]
+  have hcard : lowerSet.card + upperSet.card + 1 ≤ N - j := by
     have h1 := card_filter_ge_le N j
     have h2 := card_erase_add_one hiS
-    rw [hErase, card_union_of_disjoint hdisj] at h2
+    rw [hEraseEq, card_union_of_disjoint hdisj] at h2
     rw [← hS4] at h1
     omega
-  have hmul : (Lower.card + approxShiftWithLevel.card + 1) * P ≤ (N - j) * P := Nat.mul_le_mul_right P hcard
-  rw [hsplit, hSumSplit3] at hUpperZero
+  have hmul : (lowerSet.card + upperSet.card + 1) * P ≤ (N - j) * P := Nat.mul_le_mul_right P hcard
+  rw [hsplit, hSumSplit] at hUpperZero
   nlinarith
 
 theorem diagonal_weight_bound : TriangularDiagonalExponentBound := by
@@ -462,8 +462,8 @@ end
 namespace ArithmeticCore.FixedDegree2
 
 theorem combined_bound_of_components (diagonal : TriangularDiagonalExponentBound) (quotient : ClearedWittQuotientCoeffBound)
-    (monomial : ClearedMonomialBoundReduction) (combine4 : TriangularMonomialBoundReduction) : TriangularPivotFiltration :=
-  combine4 diagonal (monomial quotient)
+    (monomial : ClearedMonomialBoundReduction) (triangularReduction : TriangularMonomialBoundReduction) : TriangularPivotFiltration :=
+  triangularReduction diagonal (monomial quotient)
 
 theorem combined_bound : TriangularPivotFiltration :=
   combined_bound_of_components diagonal_weight_bound cleared_witt_quotient_coeff_bound cleared_monomial_bound_reduction triangular_monomial_bound_reduction

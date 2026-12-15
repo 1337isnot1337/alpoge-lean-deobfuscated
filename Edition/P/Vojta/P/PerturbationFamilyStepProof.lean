@@ -289,15 +289,15 @@ private theorem modelLiftConst_le {γ Φ B : Type} [Fintype γ] [Fintype Φ] [Fi
   omega
 
 private theorem linear_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (g : ℕ) : 6 * g + 6 ≤ G' g := by
-  obtain ⟨⟨hmono, hPowBound8⟩, CanMatch⟩ := hG
+  obtain ⟨⟨hmono, hMonoBound⟩, hGSpec⟩ := hG
   have hsq : ∀ b, (b + 2) ^ 2 ≤ G b := fun b =>
-    (Nat.pow_le_pow_right (by omega) (by omega)).trans (hPowBound8 b)
+    (Nat.pow_le_pow_right (by omega) (by omega)).trans (hMonoBound b)
   have hle : ∀ b, b ≤ G b := fun b => by nlinarith [hsq b]
   have h1 := hsq g
   have h2 := hsq (G g)
   have h3 : G^[2] g ≤ G^[99] g := hmono.monotone_iterate_of_le_map (hle g) (by norm_num)
   have h4 : G^[2] g = G (G g) := rfl
-  nlinarith [CanMatch g]
+  nlinarith [hGSpec g]
 
 theorem perturbation_family_step_holds : perturbationFamilyStep := by
   intro hfix hlift G G' hG γ Φ B _ _ _ s 𝓜 I g hH hC hB

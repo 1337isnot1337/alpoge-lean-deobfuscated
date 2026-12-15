@@ -6,7 +6,7 @@ an explicit upper bound of 2 raised to (a + N + d + 2)¹⁶⁰⁰⁰.
 import P.Arithmetic.D.DoubleExponentialPrimeDefectBound
 import P.Arithmetic.E.ExplicitComputableMainBounds
 
-namespace ArithmeticCore.D.ExplicitConstantsForm2
+namespace ArithmeticCore.D.ImportedConstants
 
 def Poly (y e a : ℕ) : Prop := a ≤ (y + 2) ^ e
 def ExpPoly (y e a : ℕ) : Prop := a ≤ 2 ^ (y + 2) ^ e
@@ -38,15 +38,15 @@ theorem ExpPoly.pow (h : ExpPoly y e a) (h' : Poly y e' b) : ExpPoly y (e + e') 
 theorem ExpPoly.factorial2 (h : Poly y e a) : ExpPoly y (e + e) a.factorial := (Nat.factorial_le_pow a).trans (h.to_exp_poly.pow h)
 
 theorem default_constant_le_exp_poly (a N d : ℕ) :
-    HasBoundedAlgebraicRelation4 PrimeDefectBounds.exponentialBound importedBlockSize (combinedHeightThreshold2 cubicBound) a N d ≤ 2 ^ (a + N + d + 2) ^ 16000 := by
+    HasBoundedAlgebraicRelation4 PolyBounds2.exponentialBound importedBlockSize (combinedHeightThreshold2 cubicBound) a N d ≤ 2 ^ (a + N + d + 2) ^ 16000 := by
   have var : ∀ {x}, x ≤ a + N + d → Poly (a + N + d) 1 x := fun h => by rw [Poly, pow_one]; omega
   have ha := var (x := a) (by omega)
   have hN := var (x := N) (by omega)
   have hd := var (x := d) (by omega)
-  have hFactorEq2 := ha.to_exp_poly
-  have hCancel3 := hN.to_exp_poly
-  have productNorm := hd.to_exp_poly
-  generalize a + N + d = y at ha hN hd hFactorEq2 hCancel3 productNorm ⊢
+  have haExpPoly := ha.to_exp_poly
+  have hNExpPoly := hN.to_exp_poly
+  have hdExpPoly := hd.to_exp_poly
+  generalize a + N + d = y at ha hN hd haExpPoly hNExpPoly hdExpPoly ⊢
   have h : Poly y 190 (importedBlockSize (scaledPrimeThreshold a N d)) ∧ ExpPoly y 100 (combinedHeightThreshold2 cubicBound a N d) := by
     delta importedBlockSize importedCRel importedNormFormConstant importedPrimitiveElementConstant scaledPrimeThreshold hCompat8 combinedHeightThreshold2 combinedFactorBound combinedConst combinedBound2 combinedHeightConstant resultantHeightConstant quarticBound eliminationHeightConstant
       quadBound cubicBound combinedDegreeBound degreeBoundFn resultantDegreeSum differentialColumnCount sexticBound syzygyColumnCount
@@ -60,18 +60,18 @@ theorem default_constant_le_exp_poly (a N d : ℕ) :
           | apply ExpPoly.mul | apply ExpPoly.sub2 | apply ExpPoly.pow | apply ExpPoly.factorial2 | apply Poly.to_exp_poly
           | exact Poly.const 1 (by decide) | exact Poly.const 3 (by decide) | exact Poly.const 7 (by decide)
       decide
-  have hB : ExpPoly y _ (PrimeDefectBounds.exponentialBound (importedBlockSize (scaledPrimeThreshold a N d))) := (h.1.add (Poly.const 1 le_rfl)).pow.two_pow
+  have hB : ExpPoly y _ (PolyBounds2.exponentialBound (importedBlockSize (scaledPrimeThreshold a N d))) := (h.1.add (Poly.const 1 le_rfl)).pow.two_pow
   have one : ExpPoly y 1 1 := (Poly.const 1 one_le_two).to_exp_poly
   exact (h.2.mul ((hB.add ((hB.add one).mul h.1.to_exp_poly)).add one)).mono (by norm_num)
 
-end ArithmeticCore.D.ExplicitConstantsForm2
+end ArithmeticCore.D.ImportedConstants
 
 namespace ArithmeticCore.D
 
 theorem explicit_constants_bound : WeightedCurveHeightBoundFamily fun a N d => 2 ^ (a + N + d + 2) ^ 16000 :=
   fun a N d F _ _ hF G α β lam hD s t hst =>
-    (bounds_of_block_size PrimeDefectBounds.uniform_integer_vanishing_default number_field_vanishing_reduction (combinedHeightThreshold_holds explicit_lift_bound_holds) single_witt_witness embedding_product_nonvanishing_holds a N d F hF G α β lam hD s t
-      hst).trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (ExplicitConstantsForm2.default_constant_le_exp_poly a N d)) (by
+    (bounds_of_block_size PolyBounds2.uniform_integer_vanishing_default number_field_vanishing_reduction (combinedHeightThreshold_holds explicit_lift_bound_holds) single_witt_witness embedding_product_nonvanishing_holds a N d F hF G α β lam hD s t
+      hst).trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (ImportedConstants.default_constant_le_exp_poly a N d)) (by
         have h₀ : ∀ x : F, 0 ≤ StatementData.ht x := fun x => div_nonneg (Height.zero_le_logHeight₁ x) (Nat.cast_nonneg _)
         have h₁ : 0 ≤ nestedCoeffHeightSum G := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => h₀ _
         have h₂ : 0 ≤ multivariateCoeffHeightSum lam := Finset.sum_nonneg fun _ _ => h₀ _

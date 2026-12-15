@@ -16,13 +16,13 @@ theorem exists_principal_affine_inside {X : Scheme.{0}} {I : X.IdealSheafData}
     (hI : SchemeGeometry.isEffectiveCartierIdeal I) {x : X} {O : X.Opens} (hx : x ∈ O) :
     ∃ (W : X.affineOpens) (f : Γ(X, W)), x ∈ W.1 ∧ W.1 ≤ O ∧ f ∈ nonZeroDivisors Γ(X, W) ∧
       I.ideal W = Ideal.span {f} := by
-  obtain ⟨U, f, hxU, hf, hCells2⟩ := hI x
-  obtain ⟨r, hIntegral15, hxr⟩ := U.2.exists_basicOpen_le (V := O) ⟨x, hx⟩ hxU
-  refine ⟨X.affineBasicOpen r, X.presheaf.map (homOfLE (X.basicOpen_le r)).op f, hxr, hIntegral15,
+  obtain ⟨U, f, hxU, hf, hLoc⟩ := hI x
+  obtain ⟨r, hrMem, hxr⟩ := U.2.exists_basicOpen_le (V := O) ⟨x, hx⟩ hxU
+  refine ⟨X.affineBasicOpen r, X.presheaf.map (homOfLE (X.basicOpen_le r)).op f, hxr, hrMem,
     ?_, ?_⟩
   · have := U.2.isLocalization_basicOpen r
     exact IsLocalization.nonZeroDivisors_le_comap (Submonoid.powers r) Γ(X, X.basicOpen r) hf
-  · rw [← I.map_ideal_basicOpen U r, hCells2, Ideal.map_span, Set.image_singleton]
+  · rw [← I.map_ideal_basicOpen U r, hLoc, Ideal.map_span, Set.image_singleton]
     rfl
 
 theorem locally_principal_of_global_span {T : Scheme.{0}} [IsAffine T] (I : T.IdealSheafData)
@@ -61,7 +61,7 @@ theorem restrict_mem_nonZeroDivisors {A : Type} [CommRing A] [IsDomain A]
   · have : Nonempty (V : Scheme.{0}) := hV
     have : IsDomain Γ(V, ⊤) := inferInstance
     refine mem_nonZeroDivisors_of_ne_zero ?_
-    have hNonzero : Nonempty (V.ι ''ᵁ ⊤) := by
+    have hNonempty : Nonempty (V.ι ''ᵁ ⊤) := by
       obtain ⟨v⟩ := hV
       exact ⟨⟨V.ι.base v, v, trivial, rfl⟩⟩
     have hinj : Function.Injective (toSpecRingHom V.ι).hom := by
@@ -91,17 +91,17 @@ theorem exists_inclusion_factorization_of_range {k K : Type} [Field k] [Field K]
   have key : ψ ≫ CommRingCat.ofHom B.val.toRingHom = CommRingCat.ofHom A.val.toRingHom := by
     apply Spec.map_injective
     rw [← cancel_mono ι, Spec.map_comp, Category.assoc, hψ, hfac, hh, hι]
-  have hKey7 : ∀ a : A, ((ψ.hom a : B) : K) = (a : K) := fun a => by
+  have hHomEq : ∀ a : A, ((ψ.hom a : B) : K) = (a : K) := fun a => by
     have := congrArg (fun φ => φ.hom a) key
     simpa using this
   have hAB : A ≤ B := fun a ha => by
     have hmem := (ψ.hom ⟨a, ha⟩).2
-    rw [hKey7 ⟨a, ha⟩] at hmem
+    rw [hHomEq ⟨a, ha⟩] at hmem
     exact hmem
   refine ⟨hAB, ?_⟩
   have hψ' : ψ = CommRingCat.ofHom (Subalgebra.inclusion hAB).toRingHom := by
     ext a
-    rw [hKey7 a]
+    rw [hHomEq a]
     rfl
   rw [← hfac, ← hψ, hψ']
 

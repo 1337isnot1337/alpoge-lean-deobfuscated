@@ -95,7 +95,7 @@ theorem powerBoundForClosedSupport : SupportedPowerOfShear := by
     have h3 : ((weight (w ∘ f) β : ℕ) : ℝ) ≤ ((δ * p ^ m : ℕ) : ℝ) := by exact_mod_cast hβ
     rw [h2, weight_eq_pow_mul_index_weight, Nat.cast_mul, Nat.cast_pow, mul_comm (δ : ℝ)] at h3
     linarith [le_of_mul_le_mul_left h3 hpCastPowPos]
-  obtain ⟨R, hSizePos2, hRS, hR4, hRAux5⟩ :=
+  obtain ⟨R, hSizePos2, hRS, hRSpec, hRAux⟩ :=
     hExtraction (CoordIndex (constantDepth r (m + 1))) {v // v ∉ S} K w f τ U ex _ _ (δ * p ^ m)
         (derivativeIdeal p (c + δ) Q) hfd hlt hLowWeightCoeffMem
   set A : Set ({v // v ∉ S} →₀ ℕ) := {β | weight (w ∘ f) β ≤ δ * p ^ m} with hA
@@ -146,9 +146,9 @@ theorem powerBoundForClosedSupport : SupportedPowerOfShear := by
           mul_le_mul_of_nonneg_left h1 (by positivity)
       _ = k.factorial * e ^ k * A.ncard * ∏ v, wr v := by ring
   refine ⟨A.ncard, R, (Set.ncard_pos hfin).2 ⟨0, by simp [hA]⟩, hSizePos2, by rwa [hrange] at hRS,
-      hR4, ?_⟩
+      hRSpec, ?_⟩
   intro a ha
-  have h3 : ((weight w a : ℕ) : ℝ) ≤ ((γ * p ^ m * ∏ v, ex v : ℕ) : ℝ) := by exact_mod_cast hRAux5 a ha
+  have h3 : ((weight w a : ℕ) : ℝ) ≤ ((γ * p ^ m * ∏ v, ex v : ℕ) : ℝ) := by exact_mod_cast hRAux a ha
   rw [weight_eq_pow_mul_index_weight, Nat.cast_mul, Nat.cast_mul, Nat.cast_pow] at h3
   show indexWeight p 1 a ≤ ((γ * Sᶜ.ncard.factorial * e ^ Sᶜ.ncard * A.ncard : ℕ) : ℝ)
   rw [hk]

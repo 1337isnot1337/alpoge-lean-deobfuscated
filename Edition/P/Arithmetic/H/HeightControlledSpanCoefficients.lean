@@ -51,7 +51,7 @@ private theorem exists_bounded_coords_of_homogeneous_eval {α : Type} [Finite α
     ∃ C : ℝ, 0 ≤ C ∧ ∀ o, ∃ y : Fin (M o) → F o, (∀ j, ht (y j) ≤ C * max 1 (H o)) ∧
       aeval (e o) (P.map (heightControlledRing.value2 o)) = ∑ j, y j • b o j := by
   classical
-  obtain ⟨C, hCNonneg, hC⟩ := heightControlledRing.mv_polynomial_coeff_height_bound P
+  obtain ⟨C, hCMem, hC⟩ := heightControlledRing.mv_polynomial_coeff_height_bound P
   choose τ hτ using fun μ : P.support => exists_tuple_prod_eq_finsupp_prod μ.1 (hP (mem_support_iff.mp μ.2))
   set S := P.support.attach
   refine ⟨Real.log S.card + S.card * (C + 1), by positivity, fun o =>
@@ -81,71 +81,71 @@ theorem heightControlledRing.exists_bounded_height_combination {α ι : Type} [F
     ∃ c : ι → heightControlledRing F H, ∀ o, aeval (e o) (Ψ.map (heightControlledRing.value2 o)) =
       ∑ i, (c i).1 o • aeval (e o) ((Φ i).map (heightControlledRing.value2 o)) := by
   classical
-  have heBound2 : ∀ o, ∃ (M : ℕ) (b : Fin M → K o), LinearIndependent (F o) b ∧ ∀ τ : Fin m → α,
+  have hBasisExists : ∀ o, ∃ (M : ℕ) (b : Fin M → K o), LinearIndependent (F o) b ∧ ∀ τ : Fin m → α,
       ∃ T : Fin M → F o, (∀ j, ht (T j) ≤ H o) ∧ ∏ i, e o (τ i) = ∑ j, T j • b j := he
-  choose M b hb hT using heBound2
-  choose T hTLe3 hTEq using hT
-  obtain ⟨baseBound6, hBaseNonneg2, hψ⟩ := exists_bounded_coords_of_homogeneous_eval e M b T hTLe3 hTEq Ψ hΨ
+  choose M b hb hT using hBasisExists
+  choose T hCells5 hCoords3 using hT
+  obtain ⟨baseBound6, hBaseNonneg2, hψ⟩ := exists_bounded_coords_of_homogeneous_eval e M b T hCells5 hCoords3 Ψ hΨ
   choose constantCoords hPsiEq6 hLocalEq4 using hψ
-  choose termBound hTermNonneg21 hPhiCont using fun i => exists_bounded_coords_of_homogeneous_eval e M b T hTLe3 hTEq (Φ i) (hΦ i)
-  choose coord8 hyΦ hRootEq3 using hPhiCont
-  choose CoordStepRel hCSign hCAux2 using fun k : ℕ => uniform_solution_height_bound (Fin k)
-  set D := ∑ k ∈ Finset.range (Fintype.card ι + 1), CoordStepRel k
-  set Reduction4 := baseBound6 + ∑ i, termBound i
+  choose termBound hTermNonneg21 hPhiCont using fun i => exists_bounded_coords_of_homogeneous_eval e M b T hCells5 hCoords3 (Φ i) (hΦ i)
+  choose coord8 hyΦ hExpand31 using hPhiCont
+  choose heightBound28 hCSign hSolution5 using fun k : ℕ => uniform_solution_height_bound (Fin k)
+  set D := ∑ k ∈ Finset.range (Fintype.card ι + 1), heightBound28 k
+  set totalBound := baseBound6 + ∑ i, termBound i
   have hD0 : 0 ≤ D := Finset.sum_nonneg fun k _ => hCSign k
-  have hReductionPos2 : 0 ≤ Reduction4 := add_nonneg hBaseNonneg2 (Finset.sum_nonneg fun i _ => hTermNonneg21 i)
-  have hSolution : ∀ o, ∃ c : ι → F o, (∀ i, ht (c i) ≤ D * (Reduction4 * max 1 (H o) + 1)) ∧
+  have hBoundNonneg : 0 ≤ totalBound := add_nonneg hBaseNonneg2 (Finset.sum_nonneg fun i _ => hTermNonneg21 i)
+  have hSmallCoeffs : ∀ o, ∃ c : ι → F o, (∀ i, ht (c i) ≤ D * (totalBound * max 1 (H o) + 1)) ∧
       aeval (e o) (Ψ.map (heightControlledRing.value2 o)) =
         ∑ i, c i • aeval (e o) ((Φ i).map (heightControlledRing.value2 o)) := by
     intro o
     set φ : ι → K o := fun i => aeval (e o) ((Φ i).map (heightControlledRing.value2 o))
-    obtain ⟨κ, a, ha, hSpan, hli⟩ : ∃ (κ : Type) (a : κ → ι), Function.Injective a ∧
+    obtain ⟨κ, a, ha, hSpanEq2, hli⟩ : ∃ (κ : Type) (a : κ → ι), Function.Injective a ∧
         Submodule.span (F o) (Set.range (φ ∘ a)) = Submodule.span (F o) (Set.range φ) ∧
         LinearIndependent (F o) (φ ∘ a) := exists_linearIndependent' (F o) φ
     have : Finite κ := Finite.of_injective a ha
     set k := Nat.card κ
-    set castEquiv := Finite.equivFin κ
-    set a' : Fin k → ι := a ∘ castEquiv.symm
-    have ha' : Function.Injective a' := ha.comp castEquiv.symm.injective
-    have hLinIndep : LinearIndependent (F o) (φ ∘ a') := hli.comp _ castEquiv.symm.injective
+    set finEquiv := Finite.equivFin κ
+    set a' : Fin k → ι := a ∘ finEquiv.symm
+    have ha' : Function.Injective a' := ha.comp finEquiv.symm.injective
+    have hLinIndep : LinearIndependent (F o) (φ ∘ a') := hli.comp _ finEquiv.symm.injective
     have hSpanEq : Submodule.span (F o) (Set.range (φ ∘ a')) = Submodule.span (F o) (Set.range φ) := by
-      rw [← hSpan]
-      exact congrArg _ (castEquiv.symm.surjective.range_comp (φ ∘ a))
+      rw [← hSpanEq2]
+      exact congrArg _ (finEquiv.symm.surjective.range_comp (φ ∘ a))
     obtain ⟨d, hd⟩ := (Submodule.mem_span_range_iff_exists_fun (F o)).mp (by rw [hSpanEq]; exact h o)
     set A : Matrix (Fin (M o)) (Fin k) (F o) := Matrix.of fun j l => coord8 (a' l) o j
-    have hφA : ∀ l, φ (a' l) = ∑ j, A j l • b o j := fun l => hRootEq3 (a' l) o
+    have hφA : ∀ l, φ (a' l) = ∑ j, A j l • b o j := fun l => hExpand31 (a' l) o
     have hA : LinearIndependent (F o) A.col := by
       rw [Fintype.linearIndependent_iff]
       intro g hg
-      have hAg : A.mulVec g = 0 := by
+      have hMulVecZero : A.mulVec g = 0 := by
         funext j
         have := congrFun hg j
         simpa [Matrix.mulVec, dotProduct, Matrix.col, Finset.sum_apply, mul_comm] using this
       refine Fintype.linearIndependent_iff.mp hLinIndep g ?_
       simp only [Function.comp_apply, hφA]
-      rw [sum_smul_sum_eq_sum_mul_vec_smul A g (b o), hAg]
+      rw [sum_smul_sum_eq_sum_mul_vec_smul A g (b o), hMulVecZero]
       simp
-    have hAConditions : A.mulVec d = constantCoords o := coeffs_eq_of_linearIndependent (hb o) (by
+    have hMulVecEq : A.mulVec d = constantCoords o := coeffs_eq_of_linearIndependent (hb o) (by
       rw [← sum_smul_sum_eq_sum_mul_vec_smul, ← hLocalEq4 o, ← hd]
       simp only [Function.comp_apply, hφA])
     have hX : 1 ≤ max 1 (H o) := le_max_left _ _
-    have hB0 : 0 ≤ Reduction4 * max 1 (H o) := mul_nonneg hReductionPos2 (by linarith)
-    have hUpper3 : ∀ j l, ht (A j l) ≤ Reduction4 * max 1 (H o) := fun j l => (hyΦ (a' l) o j).trans
+    have hB0 : 0 ≤ totalBound * max 1 (H o) := mul_nonneg hBoundNonneg (by linarith)
+    have hEntryHeight : ∀ j l, ht (A j l) ≤ totalBound * max 1 (H o) := fun j l => (hyΦ (a' l) o j).trans
       (mul_le_mul_of_nonneg_right (le_add_of_nonneg_of_le hBaseNonneg2
         (Finset.single_le_sum (fun i _ => hTermNonneg21 i) (Finset.mem_univ _))) (by linarith))
-    have hValLe : ∀ j, ht (constantCoords o j) ≤ Reduction4 * max 1 (H o) := fun j => (hPsiEq6 o j).trans
+    have hCoordHeight : ∀ j, ht (constantCoords o j) ≤ totalBound * max 1 (H o) := fun j => (hPsiEq6 o j).trans
       (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (Finset.sum_nonneg fun i _ => hTermNonneg21 i)) (by linarith))
-    have hdBound2 := hCAux2 k (F o) (Fin (M o)) A (constantCoords o) d _ hB0 hA hUpper3 hValLe hAConditions
+    have hSolution2 := hSolution5 k (F o) (Fin (M o)) A (constantCoords o) d _ hB0 hA hEntryHeight hCoordHeight hMulVecEq
     have hk : k ≤ Fintype.card ι := by
       rw [← Nat.card_eq_fintype_card]
       exact Nat.card_le_card_of_injective a ha
-    have hFactorD : CoordStepRel k ≤ D :=
+    have hTermLeD : heightBound28 k ≤ D :=
       Finset.single_le_sum (fun k _ => hCSign k) (Finset.mem_range.mpr (Nat.lt_succ_of_le hk))
     refine ⟨Function.extend a' d 0, fun i => ?_, ?_⟩
     · by_cases hi : ∃ l, a' l = i
       · obtain ⟨l, rfl⟩ := hi
         rw [ha'.extend_apply]
-        exact (hdBound2 l).trans (mul_le_mul_of_nonneg_right hFactorD (by linarith))
+        exact (hSolution2 l).trans (mul_le_mul_of_nonneg_right hTermLeD (by linarith))
       · rw [Function.extend_apply' _ _ _ hi, Pi.zero_apply, ht_zero]
         exact mul_nonneg hD0 (by linarith)
     · rw [← hd]
@@ -153,8 +153,8 @@ theorem heightControlledRing.exists_bounded_height_combination {α ι : Type} [F
       · rw [Function.extend_apply' _ _ _ hi, Pi.zero_apply, zero_smul]
       · rw [ha'.extend_apply]
         rfl
-  choose c hc hcEq5 using hSolution
-  refine ⟨fun i => ⟨fun o => c o i, heightControlledRing.mem_subsystem_iff.mpr ⟨D * (Reduction4 + 1), fun o => (hc o i).trans ?_⟩⟩, hcEq5⟩
-  nlinarith [mul_le_mul_of_nonneg_left (le_max_left 1 (H o)) hD0, mul_nonneg hD0 hReductionPos2]
+  choose c hc hEval80 using hSmallCoeffs
+  refine ⟨fun i => ⟨fun o => c o i, heightControlledRing.mem_subsystem_iff.mpr ⟨D * (totalBound + 1), fun o => (hc o i).trans ?_⟩⟩, hEval80⟩
+  nlinarith [mul_le_mul_of_nonneg_left (le_max_left 1 (H o)) hD0, mul_nonneg hD0 hBoundNonneg]
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

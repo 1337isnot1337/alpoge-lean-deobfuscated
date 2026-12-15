@@ -23,28 +23,28 @@ private lemma top_degree_is_near_optimal_slice (f : BinaryPolynomial2) (hf : f �
     exact ⟨m, hm, by rw [hw, totalDegree, he]⟩
 
 theorem irrational_direction_dichotomy : IrrationalDirectionReduction := by
-  intro incidentLineFiber hRoot hRepr2 hOdd formHeight2 hEven f a hdeg ha hirr
+  intro hInitialAssumption hRoot hRepr hOdd hFormAlternative hEven f a hFCondition ha hirr
   have hf : f ≠ 0 := by
     rintro rfl
-    simp at hdeg
+    simp at hFCondition
   have htop := top_degree_is_near_optimal_slice f hf
   rcases Nat.eq_zero_or_pos (edgeRootMultiplicity f 1 f.totalDegree a) with h0 | hpos
-  · exact Or.inl (incidentLineFiber f a hdeg ha h0)
+  · exact Or.inl (hInitialAssumption f a hFCondition ha h0)
   have hnr : ¬ ((1 : ℚ).num = 1 ∧ ∃ r : ℚ, a ^ (1 : ℚ).den = r) := by
     rintro ⟨-, r, hr⟩
     exact hirr ⟨r, by simpa using hr.symm⟩
   rcases hRoot f 1 f.totalDegree a htop one_pos le_rfl ha hpos hnr with
-    h | ⟨h, -⟩ | ⟨-, hμ, hMin2⟩ | ⟨-, hμ, hk, hMin2⟩ | ⟨hμ, -⟩
-  · exact Or.inl (hRepr2 f 1 f.totalDegree a htop one_pos le_rfl ha hpos h)
+    h | ⟨h, -⟩ | ⟨-, hμ, hCond25⟩ | ⟨-, hμ, hk, hCond25⟩ | ⟨hμ, -⟩
+  · exact Or.inl (hRepr f 1 f.totalDegree a htop one_pos le_rfl ha hpos h)
   · norm_num at h
   · set k := edgeRootMultiplicity f 1 f.totalDegree a with hkDef2
     rw [hμ] at htop hkDef2
-    exact Or.inl (hOdd f k a htop ha hirr hMin2 hpos hkDef2.symm)
+    exact Or.inl (hOdd f k a htop ha hirr hCond25 hpos hkDef2.symm)
   · set k := edgeRootMultiplicity f 1 f.totalDegree a with hkDef2
     rw [hμ] at htop hkDef2
-    rcases formHeight2 f k a htop hMin2 hk hkDef2.symm with hThin | ⟨b, hb⟩
-    · exact Or.inr hThin
-    · exact Or.inl (hEven f k a b hirr hMin2 hk hb)
+    rcases hFormAlternative f k a htop hCond25 hk hkDef2.symm with hFirstAlternative | ⟨b, hb⟩
+    · exact Or.inr hFirstAlternative
+    · exact Or.inl (hEven f k a b hirr hCond25 hk hb)
   · have : (f.totalDegree : ℚ) = 2 := hμ
     have : f.totalDegree = 2 := by exact_mod_cast this
     omega

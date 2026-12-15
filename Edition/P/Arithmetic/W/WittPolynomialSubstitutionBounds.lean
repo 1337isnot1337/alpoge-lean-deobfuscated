@@ -257,16 +257,16 @@ private theorem subst_coeff_zero_of_index_lt (hSub : WittFiltrationCriterion) {�
         have ha0 : a ≠ 0 := by
           rintro rfl
           exact (mem_support_iff.mp ha) (hg l)
-        have hdeg : 1 ≤ a.degree := Nat.one_le_iff_ne_zero.mpr (by rwa [Ne, Finsupp.degree_eq_zero_iff])
-        have hGammaLe7 : (Γ : ℤ) ≤ a.degree * Γ := by exact_mod_cast Nat.le_mul_of_pos_left Γ hdeg
+        have hOneLeDeg : 1 ≤ a.degree := Nat.one_le_iff_ne_zero.mpr (by rwa [Ne, Finsupp.degree_eq_zero_iff])
+        have hGammaLeMul : (Γ : ℤ) ≤ a.degree * Γ := by exact_mod_cast Nat.le_mul_of_pos_left Γ hOneLeDeg
         have hp : (0 : ℤ) ≤ (p : ℤ) ^ j := by positivity
         rw [map_zero, zero_sub, neg_nonneg]
         exact mul_nonpos_of_nonneg_of_nonpos hp (by linarith)
       · exact zero_mem _
   have hmem := hsub (σ ⊕ ν) (fun _ => (Γ : ℤ)) _ hCoeffBound45 I' I
-  have hWeightEq5 : Finsupp.weight ω I = (index p m Γ I : ℤ) := by
+  have hWeightEq : Finsupp.weight ω I = (index p m Γ I : ℤ) := by
     rw [index, int_cast_weight]
-  rw [hWeightEq5, weight_eq_index_cast hΓ I'] at hmem
+  rw [hWeightEq, weight_eq_index_cast hΓ I'] at hmem
   simpa [Φ, show (index p m Γ I : ℤ) - index p m Γ I' < 0 by omega] using hmem
 
 private theorem subst_coeff_mem_evaluated_filtration (hWittBound2 : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {d : ℕ} {η : Type}
@@ -278,7 +278,7 @@ private theorem subst_coeff_mem_evaluated_filtration (hWittBound2 : PeriodRepres
         (Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 => p ^ v.1.2) I +
           2 * Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 => v.1.2 * p ^ v.1.2) I' : ℕ)) := by
   classical
-  obtain ⟨hmono, h0, hIntTwo, -⟩ := hWittBound2 p K (m + 1) η S w
+  obtain ⟨hmono, h0, hSpanStep, -⟩ := hWittBound2 p K (m + 1) η S w
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   set D : ℝ := (d : ℝ) / p ^ m with hD
   have hD0 : 0 ≤ D := by positivity
@@ -298,7 +298,7 @@ private theorem subst_coeff_mem_evaluated_filtration (hWittBound2 : PeriodRepres
     · simp [Φ, hb]
     simp only [Φ, ha, hb, show ¬ a + b < 0 by omega, if_false]
     refine Submodule.mul_le.mpr fun y hy z hz => ?_
-    have := hIntTwo _ _ y z hy hz
+    have := hSpanStep _ _ y z hy hz
     rwa [← mul_add, ← Int.cast_add] at this
   have hpos : ∀ {n : ℤ} {y : S} {r : ℝ}, y ∈ evalSpace p K (m + 1) w r → r ≤ D * n → 0 ≤ n → y ∈ Φ n := by
     intro n y r hy hr hn
@@ -377,36 +377,36 @@ end PolynomialSubstitutionBound
 
 open PolynomialSubstitutionBound in
 theorem polynomial_substitution_bound : PolynomialSubstitutionBound := by
-  intro hWittBound2 hSub p _ m Γ θ c k T K S σ ν η _ _ _ _ _ _ _ _ ρ Q x g w 𝔅 I hΓ hk _ _ hRecover hSetAux hI
-  have hg0 : ∀ l, (g l).coeff 0 = 0 := fun l => (hRecover l).1
+  intro hWittBound2 hSub p _ m Γ θ c k T K S σ ν η _ _ _ _ _ _ _ _ ρ Q x g w 𝔅 I hΓ hk _ _ hIndexBound hWeightBound hI
+  have hg0 : ∀ l, (g l).coeff 0 = 0 := fun l => (hIndexBound l).1
   have hgs : ∀ l a, WittWeightBound p K (m + 1) w (((c + k + 2) ^ 4 * a.degree : ℕ)) ((g l).coeff a) :=
-    fun l a => (hRecover l).2.1 a
+    fun l a => (hIndexBound l).2.1 a
   obtain ⟨hmono, -⟩ := hWittBound2 p K (m + 1) η S w
   rw [substitution_eq_eval_shift, coeff_ev_eq_sum_support (K := K)]
   refine Submodule.sum_mem _ fun I' _ => ?_
   by_cases h : index p m Γ I' ≤ index p m Γ I
-  · refine Submodule.mul_mem_mul (hSetAux I' (lt_of_le_of_lt h hI)) (hmono ?_ (subst_coeff_mem_evaluated_filtration hWittBound2 hSub w g hgs I I'))
+  · refine Submodule.mul_mem_mul (hWeightBound I' (lt_of_le_of_lt h hI)) (hmono ?_ (subst_coeff_mem_evaluated_filtration hWittBound2 hSub w g hgs I I'))
     have hW := twice_weight_le_index (p := p) hΓ I
     have hW' := twice_weight_le_index (p := p) hΓ I'
-    have hComp2 := level_weight_le_mul_weight (p := p) I'
-    have hIff : m * index p m Γ I ≤ m * (θ * p ^ m) := Nat.mul_le_mul_left m hI.le
-    have hmLe6 : m * index p m Γ I' ≤ m * index p m Γ I := Nat.mul_le_mul_left m h
+    have hIndexAux := level_weight_le_mul_weight (p := p) I'
+    have hMulIndexLe : m * index p m Γ I ≤ m * (θ * p ^ m) := Nat.mul_le_mul_left m hI.le
+    have hIndexMono : m * index p m Γ I' ≤ m * index p m Γ I := Nat.mul_le_mul_left m h
     have hA : Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 => p ^ v.1.2) I +
         2 * Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 => v.1.2 * p ^ v.1.2) I' ≤
         (m + 1) * (θ * p ^ m) := by
-      have hLogTwo3 : 2 * Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 => v.1.2 * p ^ v.1.2) I' ≤
+      have hWeightDouble : 2 * Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 => v.1.2 * p ^ v.1.2) I' ≤
           m * index p m Γ I' := by
         calc _ ≤ 2 * (m * Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 => p ^ v.1.2) I') :=
-              Nat.mul_le_mul_left 2 hComp2
+              Nat.mul_le_mul_left 2 hIndexAux
           _ = m * (2 * Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 => p ^ v.1.2) I') := by ring
           _ ≤ m * index p m Γ I' := Nat.mul_le_mul_left m hW'
-      have hILe4 := hI.le
+      have hILe := hI.le
       nlinarith
-    have hkBound5 : m + 1 ≤ k := by omega
+    have hMLeK : m + 1 ≤ k := by omega
     have hθ : θ ≤ k := by omega
     have hN : (c + k + 2) ^ 4 * ((m + 1) * θ) ≤ (c + k + 2) ^ 6 := by
       have : (m + 1) * θ ≤ (c + k + 2) ^ 2 := by
-        calc (m + 1) * θ ≤ k * k := Nat.mul_le_mul hkBound5 hθ
+        calc (m + 1) * θ ≤ k * k := Nat.mul_le_mul hMLeK hθ
           _ ≤ (c + k + 2) * (c + k + 2) := Nat.mul_le_mul (by omega) (by omega)
           _ = (c + k + 2) ^ 2 := by ring
       calc (c + k + 2) ^ 4 * ((m + 1) * θ) ≤ (c + k + 2) ^ 4 * (c + k + 2) ^ 2 := Nat.mul_le_mul_left _ this

@@ -78,7 +78,7 @@ theorem exists_relation_pderiv_ne_zero2 {n : ℕ} {t : Fin n → K} (ht : IsTran
     refine ⟨_, p.map e.symm.toRingEquiv.toRingHom, ?_, ?_, rfl⟩
     · exact (Polynomial.map_ne_zero_iff e.symm.injective).2 hp0
     · rw [Polynomial.eval₂_map, hcomp, ← Polynomial.aeval_def, hpa]
-  obtain ⟨P, hP0, hPa, hNatDegEq⟩ := Nat.find_spec hex
+  obtain ⟨P, hP0, hPa, hMin⟩ := Nat.find_spec hex
   have hd : P.natDegree ≠ 0 := by
     intro h0
     rw [Polynomial.eq_C_of_natDegree_eq_zero h0, Polynomial.eval₂_C] at hPa
@@ -86,9 +86,9 @@ theorem exists_relation_pderiv_ne_zero2 {n : ℕ} {t : Fin n → K} (ht : IsTran
     rw [Polynomial.eq_C_of_natDegree_eq_zero h0, hψ (hPa.trans (map_zero ψ).symm), Polynomial.C_0]
   have hD : P.derivative.eval₂ ψ a ≠ 0 := by
     intro h
-    have hNonzero : P.derivative ≠ 0 := fun h' =>
+    have hDerivNe : P.derivative ≠ 0 := fun h' =>
       hd (Polynomial.derivative_eq_zero.1 h')
-    have h1 := Nat.find_min' hex ⟨P.derivative, hNonzero, h, rfl⟩
+    have h1 := Nat.find_min' hex ⟨P.derivative, hDerivNe, h, rfl⟩
     have h2 := Polynomial.natDegree_derivative_lt hd
     omega
   let φ : MvPolynomial (Fin n) ℚ →+* MvPolynomial ℕ ℚ :=
@@ -105,7 +105,7 @@ theorem exists_relation_pderiv_ne_zero2 {n : ℕ} {t : Fin n → K} (ht : IsTran
         Derivation.leibniz, Derivation.leibniz_pow, hφ, pderiv_X_self]
       simp [nsmul_eq_mul, map_mul, map_natCast]
       ring
-  have hRealization : ∀ Q : Polynomial (MvPolynomial (Fin n) ℚ),
+  have hEvalComp : ∀ Q : Polynomial (MvPolynomial (Fin n) ℚ),
       aeval (trivialAbelianVariety a t) (Q.eval₂ φ (X 0)) = Q.eval₂ ψ a := by
     intro Q
     have hc : (aeval (trivialAbelianVariety a t)).toRingHom.comp φ = ψ := by
@@ -118,19 +118,19 @@ theorem exists_relation_pderiv_ne_zero2 {n : ℕ} {t : Fin n → K} (ht : IsTran
   obtain ⟨N, hN, g, hg⟩ := exists_nat_mul_int_polynomial (P.eval₂ φ (X 0))
   have hN' : (N : K) ≠ 0 := Nat.cast_ne_zero.2 hN
   refine ⟨g, ?_, ?_⟩
-  · rw [← aeval_map_intCast, hg, map_mul, hRealization, hPa, mul_zero]
-  · rw [← aeval_map_intCast, ← pderiv_map, hg, pderiv_C_mul, map_mul, hchain, hRealization]
+  · rw [← aeval_map_intCast, hg, map_mul, hEvalComp, hPa, mul_zero]
+  · rw [← aeval_map_intCast, ← pderiv_map, hg, pderiv_C_mul, map_mul, hchain, hEvalComp]
     simpa using mul_ne_zero hN' hD
 
-theorem exists_relation_pderiv_ne_zero (hClosed4 : SignedPolynomialCorrectness) {n : ℕ} {t : Fin n → K} (ht : IsTranscendenceBasis ℚ t)
+theorem exists_relation_pderiv_ne_zero (hFormula14 : SignedPolynomialCorrectness) {n : ℕ} {t : Fin n → K} (ht : IsTranscendenceBasis ℚ t)
     (a : K) : ∃ Q : SearchProcedure2, Q.val (prepend a ((List.ofFn t).getD · 0)) = 0 ∧
       (Q.partialDerivative 0).val (prepend a ((List.ofFn t).getD · 0)) ≠ 0 := by
   obtain ⟨f, hf, hf'⟩ := exists_relation_pderiv_ne_zero2 ht a
-  obtain ⟨r, hr, -⟩ := (hClosed4 [] []).2.2.2.2.2.2 f
+  obtain ⟨r, hr, -⟩ := (hFormula14 [] []).2.2.2.2.2.2 f
   refine ⟨r, ?_, ?_⟩
-  · rw [(hClosed4 r []).2.2.2.2.2.1 K, hr]
+  · rw [(hFormula14 r []).2.2.2.2.2.1 K, hr]
     exact hf
-  · rw [(hClosed4 (r.partialDerivative 0) []).2.2.2.2.2.1 K, (hClosed4 r []).2.2.2.1 0, hr]
+  · rw [(hFormula14 (r.partialDerivative 0) []).2.2.2.2.2.1 K, (hFormula14 r []).2.2.2.1 0, hr]
     exact hf'
 
 theorem derivation_eq_zero_of_transcendenceBasis {n : ℕ} {t : Fin n → K} (ht : IsTranscendenceBasis ℚ t)
@@ -154,9 +154,9 @@ end DualBasisAndRelationsStep
 
 open DualBasisAndRelationsStep in
 theorem dual_derivation_basis_reduction : DualBasisAndRelationsStep := by
-  intro hClosed4 hDerivative K _ _ n t ht
-  refine ⟨?_, fun a => exists_relation_pderiv_ne_zero hClosed4 ht a⟩
-  obtain ⟨b⟩ := hDerivative K n ⟨t, ht⟩
+  intro hFormula14 hScheme K _ _ n t ht
+  refine ⟨?_, fun a => exists_relation_pderiv_ne_zero hFormula14 ht a⟩
+  obtain ⟨b⟩ := hScheme K n ⟨t, ht⟩
   have hinj : Function.Injective (derivationEvalMap t) := by
     refine (injective_iff_map_eq_zero _).2 fun D hD => Derivation.ext fun a => ?_
     exact derivation_eq_zero_of_transcendenceBasis ht D (fun i => congr_fun hD i) a

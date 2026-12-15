@@ -1,0 +1,17 @@
+/- Reading edition
+Exports finiteness, two effective conditions, the quantitative Szpiro statement, and three
+further quantitative results from the underlying height theory.
+-/
+
+import P.AdditionalResults.Q.QuantitativeHeightResultExports
+import P.Hypersurfaces.S.SmoothHypersurfaceConclusions
+
+namespace QuantitativeHeightResults
+theorem finiteness : SmoothHypersurfaces2.SIntegralOrbitFiniteness := SmoothHypersurfaces2.finiteness
+theorem first_effective_condition : SmoothHypersurfaces2.SIntegralFormHeightBound := SmoothHypersurfaces2.first_effective_condition
+theorem second_effective_condition : SmoothHypersurfaces2.IntegerFormCoefficientBound := SmoothHypersurfaces2.second_effective_condition
+theorem importedHypersurfaceSzpiroProof : SmoothHypersurfaces2.Quantitative2.Szpiro2 := SmoothHypersurfaces2.importedHypersurfaceSzpiroProof
+theorem second_companion : SmoothHypersurfaces2.Quantitative2.EquivalentFormFiniteness := SmoothHypersurfaces2.second_companion
+theorem quantitative_consequence : SmoothHypersurfaces2.Quantitative2.GeometricOrbitFiniteness := SmoothHypersurfaces2.quantitative_consequence
+theorem quantitative_companion : SmoothHypersurfaces2.Quantitative2.AlgebraicOrIndependentLogForms := SmoothHypersurfaces2.quantitative_companion
+end QuantitativeHeightResults

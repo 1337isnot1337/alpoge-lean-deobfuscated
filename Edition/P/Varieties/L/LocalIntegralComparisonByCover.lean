@@ -48,18 +48,18 @@ theorem integral_eq_of_local_setIntegral_eq {X Y ι : Type} [TopologicalSpace X]
         exact Finset.notMem_empty l hl
       simp [e]
     | insert j s _ ih =>
-      intro A iter_le_of_le_nine hA
+      intro A hAMeas hA
       have m := (hU j).measurableSet
-      have a := h j (A ∩ U j) inter_subset_right (iter_le_of_le_nine.inter m)
-      have b := ih (A ∩ (U j)ᶜ) (iter_le_of_le_nine.inter m.compl) fun y hy => by
+      have a := h j (A ∩ U j) inter_subset_right (hAMeas.inter m)
+      have b := ih (A ∩ (U j)ᶜ) (hAMeas.inter m.compl) fun y hy => by
         obtain ⟨l, hl, hy'⟩ := hA y hy.1
         rcases Finset.mem_insert.1 hl with rfl | hl
         · exact absurd hy' hy.2
         · exact ⟨l, hl, hy'⟩
       have d : Disjoint (A ∩ U j) (A ∩ (U j)ᶜ) := disjoint_left.2 fun y p q => q.2 p.2
       rw [← inter_union_compl A (U j), preimage_union,
-        setIntegral_union (d.preimage Φ) (hΦ.measurable (iter_le_of_le_nine.inter m.compl)) i.integrableOn i.integrableOn,
-        setIntegral_union d (iter_le_of_le_nine.inter m.compl) i'.integrableOn i'.integrableOn, a, b]
+        setIntegral_union (d.preimage Φ) (hΦ.measurable (hAMeas.inter m.compl)) i.integrableOn i.integrableOn,
+        setIntegral_union d (hAMeas.inter m.compl) i'.integrableOn i'.integrableOn, a, b]
   have k := key Finset.univ univ MeasurableSet.univ fun y _ => (hCover53 y).imp fun l hl => ⟨Finset.mem_univ l, hl⟩
   rwa [preimage_univ, Measure.restrict_univ, Measure.restrict_univ] at k
 

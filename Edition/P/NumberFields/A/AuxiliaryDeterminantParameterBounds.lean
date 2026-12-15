@@ -15,8 +15,8 @@ open MvPolynomial NumberField Module ArithmeticCore.V
 open ArithmeticCore.V.QuotientAndDeterminantSizeBounds (specialize)
 open ArithmeticCore.V.Vojta (Bounded2)
 open ArithmeticCore.V.Vojta.TransferCertificate.ClearedMonomialBounds (bounded_X bounded_sub bounded_monomial_one2)
-open ArithmeticCore.V.Vojta.Size2.MonicRootAddMulBound (bounded_add2 bounded_mul26 bounded_mono92)
-open ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.HypersurfaceHeightBound (bounded_rename22)
+open ArithmeticCore.V.Vojta.Size2.SizeBounds5 (bounded_add2 bounded_mul26 bounded_mono92)
+open ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.Encoding4 (bounded_rename22)
 open ArithmeticCore.V.QuotientAndDeterminantSizeBounds.AuxiliaryPolynomials2 (specialize_rename specialize_rename_inr)
 
 variable {γ α β σ μ : Type}
@@ -43,20 +43,20 @@ theorem eval_cleared_monomial {R : Type} [CommRing R] (den : MvPolynomial (γ �
   have hsub : ∀ P Q : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ, specialize c (P - Q) =
       specialize c P - specialize c Q :=
     fun P Q => map_sub _ P Q
-  have hAdd2 : ∀ P Q : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ, specialize c (P + Q) =
+  have hAdditive : ∀ P Q : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ, specialize c (P + Q) =
       specialize c P + specialize c Q :=
     fun P Q => map_add _ P Q
   have hmul : ∀ P Q : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ, specialize c (P * Q) =
       specialize c P * specialize c Q :=
     fun P Q => map_mul _ P Q
-  have hPowBound8 : ∀ (P : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) (m : ℕ), specialize c (P ^ m) =
+  have hPowMap : ∀ (P : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) (m : ℕ), specialize c (P ^ m) =
       specialize c P ^ m :=
     fun P m => map_pow _ P m
   have hSpecializeOne : specialize c (1 : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) = 1 := map_one _
   rcases q with l | _ | ⟨b, i⟩
   · simp only [clearedMonomial, clearedSubstitution, hsub, hmul, hX, specialize_rename]
-  · simp only [clearedMonomial, clearedSubstitution, hsub, hAdd2, hmul, hPowBound8, hSpecializeOne, hX, specialize_rename]
-  · simp only [clearedMonomial, clearedSubstitution, hsub, hAdd2, hmul, hX]
+  · simp only [clearedMonomial, clearedSubstitution, hsub, hAdditive, hmul, hPowMap, hSpecializeOne, hX, specialize_rename]
+  · simp only [clearedMonomial, clearedSubstitution, hsub, hAdditive, hmul, hX]
     rw [show (Sum.inr ∘ Sum.inl ∘ Sum.inl ∘ e : σ → γ ⊕ AuxiliaryRelationVar α β μ) =
         Sum.inr ∘ (Sum.inl ∘ Sum.inl ∘ e) from rfl,
       specialize_rename_inr]
@@ -78,7 +78,7 @@ theorem specialize_den_num_relation (den : MvPolynomial (γ ⊕ α) ℤ) (num : 
     (e : σ → α)
     (E : ℕ) (mon : μ → σ →₀ ℕ) {g : ℕ} (hg : 1 ≤ g) (hden : Bounded2 g den)
     (hnum : ∀ l, Bounded2 g (num l))
-    (hE : E ≤ g) (hMon : ∀ i, (mon i).degree ≤ g) (q : β ⊕ Unit ⊕ μ × μ) :
+    (hE : E ≤ g) (hMonoMem : ∀ i, (mon i).degree ≤ g) (q : β ⊕ Unit ⊕ μ × μ) :
     Bounded2 (g * g + g + 4) (clearedMonomial den num e E mon q) := by
   have hMulELeMulG : g * E ≤ g * g := Nat.mul_le_mul_left g hE
   rcases q with l | _ | ⟨b, i⟩
@@ -97,7 +97,7 @@ theorem specialize_den_num_relation (den : MvPolynomial (γ ⊕ α) ℤ) (num : 
       (bounded_rename22 (Sum.inr ∘ Sum.inl ∘ Sum.inl ∘ e) (bounded_monomial_one2 (mon i)))
     have h2 := bounded_mul26 (bounded_X (Sum.inr (Sum.inr (Sum.inl 2)) : γ ⊕ AuxiliaryRelationVar α β μ))
       (bounded_X (Sum.inr (Sum.inr (Sum.inr (Sum.inr (b, i, false)))) : γ ⊕ AuxiliaryRelationVar α β μ))
-    have h3 := bounded_add2 (bounded_mono92 (by have := hMon i; omega : 1 + (mon i).degree ≤ g + 1) h1)
+    have h3 := bounded_add2 (bounded_mono92 (by have := hMonoMem i; omega : 1 + (mon i).degree ≤ g + 1) h1)
       (bounded_mono92 (by omega : 1 + 1 ≤ g + 1) h2)
     exact bounded_mono92 (by nlinarith) (bounded_sub
         (bounded_mono92 (by omega : 1 ≤ g + 1 + 1) (bounded_X _)) h3)
@@ -202,10 +202,10 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
       card (FixedDegreeExponent σ κ) * (W + G (card (FixedDegreeExponent σ κ))) +
           (card (FixedDegreeExponent σ κ)).factorial +
       (g * g + g + 4)) ≤ k')
-    (hRhoBound2 : uniformWittVanishing G (AuxiliaryRelationVar α β (FixedDegreeExponent σ κ))
+    (hAuxSystem2 : uniformWittVanishing G (AuxiliaryRelationVar α β (FixedDegreeExponent σ κ))
         (β ⊕ Unit ⊕ FixedDegreeExponent σ κ × FixedDegreeExponent σ κ)
       n 3 k' ρ')
-    (hB1 : 1 ≤ B) (hGrowth3 : G (card (AuxiliaryRelationVar α β (FixedDegreeExponent σ κ)) +
+    (hB1 : 1 ≤ B) (hBLarge4 : G (card (AuxiliaryRelationVar α β (FixedDegreeExponent σ κ)) +
       card (β ⊕ Unit ⊕ FixedDegreeExponent σ κ × FixedDegreeExponent σ κ) + n + 3 + k') ≤ B)
     (hρ : 0 < ρ) (hRhoLeOne4 : ρ ≤ 1) (hRhoSmall : ρ * (2 * g * (G (card (FixedDegreeExponent σ κ)) + 1)) ≤ 1)
     (hRhoGLe : ρ * G (g * g + g + 4) ≤ ρ') (hRhoLe13 : ρ ≤ ρ') (hr₀ : r₀ * g = 1) :
@@ -242,7 +242,7 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
   have hkk' : k ≤ k' := by omega
   have hALeK : a ≤ k' := by omega
   have hGammaLeK : Γ ≤ k' := by omega
-  have hQuadLeK : g * g + g + 4 ≤ k' := by omega
+  have hQuadraticLeK : g * g + g + 4 ≤ k' := by omega
   have hK1 : ((c₀ * k + 4 + E * (G g * (k + 1)) : ℕ) : ℝ) ≤ k' := by
     exact_mod_cast (show _ ≤ k' by omega)
   have hK2 : ((2 * W + cs : ℕ) : ℝ) ≤ k' := by exact_mod_cast (show _ ≤ k' by omega)
@@ -289,8 +289,8 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
   have hOneLeExp : 1 ≤ Real.exp heightBudget := Real.one_le_exp hBudgetNonneg
   have hExpLeW : Real.exp heightBudget ≤ w := Nat.le_ceil _
   have hw1 : 1 ≤ w := by exact_mod_cast hOneLeExp.trans hExpLeW
-  have hwPos : (0 : ℝ) < w := by exact_mod_cast hw1
-  have hBudgetLeLog : heightBudget ≤ Real.log w := (Real.log_exp heightBudget).symm.le.trans
+  have hWPos : (0 : ℝ) < w := by exact_mod_cast hw1
+  have hBudgetLeLogW : heightBudget ≤ Real.log w := (Real.log_exp heightBudget).symm.le.trans
       (Real.log_le_log (Real.exp_pos _) hExpLeW)
   have hLogLeBudget : Real.log w ≤ heightBudget + 1 := by
     have hWLtExp : (w : ℝ) < Real.exp heightBudget + 1 := Nat.ceil_lt_add_one (Real.exp_pos _).le
@@ -298,7 +298,7 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
       rw [Real.exp_add]
       have := mul_le_mul_of_nonneg_left (Real.add_one_le_exp 1) (Real.exp_pos heightBudget).le
       linarith
-    exact (Real.log_le_log hwPos h2).trans (Real.log_exp _).le
+    exact (Real.log_le_log hWPos h2).trans (Real.log_exp _).le
   have hCsFLeCsJ : (cs : ℝ) * fieldConstant2 F ≤ cs * J := mul_le_mul_of_nonneg_left hFLeJ hCsNonneg
   have hR0JLeJ : r₀ * J ≤ J := mul_le_of_le_one_left hJPos.le hR0LeOne
   have hLogLeWJ : Real.log w ≤ W * J := by
@@ -322,7 +322,7 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
   have hKJNonneg : (0 : ℝ) ≤ k * J := by positivity
   have hJLeKJ : J ≤ (k + 1) * J := by linarith only [hKJNonneg, show ((k : ℝ) + 1) * J = k * J + J by ring]
   have hOneLeKJ : (1 : ℝ) ≤ (k + 1) * J := hJ1.trans hJLeKJ
-  have hDBound2 : logHouse D ≤ G g * ((k + 1) * J) :=
+  have hLogHouseD : logHouse D ≤ G g * ((k + 1) * J) :=
     ((bound γ α den g hden).2 F c ((k + 1) * J) hOneLeKJ
         (fun j => (hP.small j).trans (hRhoMulJLeJ.trans hJLeKJ))).2
       (z ∘ Sum.inl) fun l => (hz (.inl l)).trans
@@ -330,13 +330,13 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
   have hC0KJNonneg : (0 : ℝ) ≤ c₀ * k * J := by positivity
   have hXe : ((c₀ : ℝ) * k + 2) * J = c₀ * k * J + 2 * J := by ring
   have hTwoFLe : 2 * fieldConstant2 F ≤ (c₀ * k + 2) * J := by linarith only [hFLeJ, hC0KJNonneg, hXe]
-  obtain ⟨a0, ha0, hU⟩ := cancel F (D ^ E) ((c₀ * k + 2) * J) (pow_ne_zero E hP.hDenNeZero2) hTwoFLe
+  obtain ⟨a0, ha0, hU⟩ := cancel F (D ^ E) ((c₀ * k + 2) * J) (pow_ne_zero E hP.denNe) hTwoFLe
   set U := 1 + a0 * D ^ E with hUDef2
   have hUle : logHouse U ≤ (c₀ * k + 4 + E * (G g * (k + 1))) * J := by
     have h1 := (hl.2 1 (a0 * D ^ E)).2.1
     rw [logHouse_one2 period_height_bounds, max_eq_right (hHouseNonneg _)] at h1
     have h2 := (hl.2 a0 (D ^ E)).1
-    have h3 := (logHouse_pow_le period_height_bounds D E).trans (mul_le_mul_of_nonneg_left hDBound2 (Nat.cast_nonneg E))
+    have h3 := (logHouse_pow_le period_height_bounds D E).trans (mul_le_mul_of_nonneg_left hLogHouseD (Nat.cast_nonneg E))
     have h4 : ((c₀ : ℝ) * k + 4 + E * (G g * (k + 1))) * J =
         c₀ * k * J + 2 * J + E * (G g * ((k + 1) * J)) + 2 * J := by ring
     linarith only [h1, h2, h3, h4, ha0, hJ1, hXe]
@@ -380,12 +380,12 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
     fun q => specialize c (clearedMonomial den num e E (Subtype.val : μ → σ →₀ ℕ) q) with hSpecialize
   have hEvalSpecialize : ∀ f, eval (z ∘ Sum.inl) (specialize c f) = evalParamsVars c (z ∘ Sum.inl) f := fun f =>
     specialization_evaluation_naturality γ α _ _ (RingHom.id _) c (z ∘ Sum.inl) f
-  have hRels : ∀ q, (rels q).totalDegree ≤ k' ∧ (∀ a, logHouse ((rels q).coeff a) ≤ ρ' * J) ∧
+  have hRelsBounds : ∀ q, (rels q).totalDegree ≤ k' ∧ (∀ a, logHouse ((rels q).coeff a) ≤ ρ' * J) ∧
       eval x (rels q) = 0 := by
     intro q
     have hbq := bound γ (AuxiliaryRelationVar α β μ) (clearedMonomial den num e E Subtype.val q) (g * g + g + 4)
       (specialize_den_num_relation den num e E Subtype.val hg hden hnum hE (fun i => i.2.trans_le hκ) q)
-    refine ⟨(hbq.1 _ c).trans hQuadLeK, fun a => ((hbq.2 F c (ρ * J) hOneLeRhoJ hP.small).1 a).trans ?_, ?_⟩
+    refine ⟨(hbq.1 _ c).trans hQuadraticLeK, fun a => ((hbq.2 F c (ρ * J) hOneLeRhoJ hP.small).1 a).trans ?_, ?_⟩
     · have h1 := mul_le_mul_of_nonneg_right hRhoGLe hJPos.le
       have h2 : ((G (g * g + g + 4) : ℕ) : ℝ) * (ρ * J) = ρ * G (g * g + g + 4) * J := by ring
       linarith only [h1, h2]
@@ -415,7 +415,7 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
   have hScaleNonneg : 0 ≤ scaleChain := by
     have h1 : (0 : ℝ) ≤ κ * k * J := by positivity
     have h2 : 0 ≤ (cs : ℝ) * fieldConstant2 F := mul_nonneg hCsNonneg hFNonneg
-    exact div_nonneg (by linarith only [hBudgetLeLog, hwX, h1, h2]) hJPos.le
+    exact div_nonneg (by linarith only [hBudgetLeLogW, hwX, h1, h2]) hJPos.le
   have hScaleLeW : scaleChain ≤ W := by
     rw [hScaleEq12, div_le_iff₀ hJPos]
     linarith only [hLogLeWJ, hCsFLe, hR0JNonneg]
@@ -441,11 +441,11 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
       show (c₀ * k : ℝ) + (a' + Γ) * scaleChain + 1 / k' ≤ (Γ : ℝ) * (logNorm2 (w : 𝓞 F) / J)
       rw [logNorm_natCast w hw1]
       exact auxiliary_gamma_bound hJPos hScaleEq12 hCsFLe hScaleLeW (Nat.cast_nonneg _) (Nat.cast_nonneg _) hGammaEq hr₀ hinv
-  have hProdNeZero : M * D * (Matrix.of mm).det ≠ 0 := mul_ne_zero (mul_ne_zero hP.modulus.1 hP.hDenNeZero2) hTVSpec
+  have hProdNeZero : M * D * (Matrix.of mm).det ≠ 0 := mul_ne_zero (mul_ne_zero hP.modulus.1 hP.denNe) hTVSpec
   have hHouseProd : logNorm2 (M * D * (Matrix.of mm).det) ≤ k' * J := by
-    rw [log_norm_mul_of_ne_zero (mul_ne_zero hP.modulus.1 hP.hDenNeZero2) hTVSpec, log_norm_mul_of_ne_zero hP.modulus.1 hP.hDenNeZero2]
+    rw [log_norm_mul_of_ne_zero (mul_ne_zero hP.modulus.1 hP.denNe) hTVSpec, log_norm_mul_of_ne_zero hP.modulus.1 hP.denNe]
     have h1 := hP.modulus.2
-    have h2 := (log_norm_le_log_house D).trans hDBound2
+    have h2 := (log_norm_le_log_house D).trans hLogHouseD
     have h3 := (log_norm_le_log_house _).trans (logHouse_det_le period_height_bounds (Matrix.of mm) (B := (W + cs) * J)
         (by positivity)
       fun b j => hMmHouse b j)
@@ -454,11 +454,11 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
     have hSumMulJ : ((k : ℝ) + G g * (k + 1) + m * (W + cs) + m.factorial) * J =
         k * J + G g * ((k + 1) * J) + m * ((W + cs) * J) + m.factorial * J := by ring
     linarith only [h1, h2, h3, h4, h5, hSumMulJ]
-  have hTotalBound2 : logDegreeDiscScale (G (card (AuxiliaryRelationVar α β μ) + card (β ⊕ Unit ⊕ μ × μ) + n + 3 + k')) F ≤
+  have hLogDegreeDiscScaleLe : logDegreeDiscScale (G (card (AuxiliaryRelationVar α β μ) + card (β ⊕ Unit ⊕ μ × μ) + n + 3 + k')) F ≤
       ρ' * J :=
-    ((hSL _).2.2 B hGrowth3).trans (hP.transferCost.trans (mul_le_mul_of_nonneg_right hRhoLe13 hJPos.le))
-  obtain ⟨p, hp, σ', hunit, hkp, hPSpec⟩ := hRhoBound2 F J x rels (auxSlotVar u) (auxSlotWeight a Γ) tauExt scaleSeq
-    (M * D * (Matrix.of mm).det) hTotalBound2 hHouseTau hRels hChainBounds hProdNeZero hHouseProd
+    ((hSL _).2.2 B hBLarge4).trans (hP.transferCost.trans (mul_le_mul_of_nonneg_right hRhoLe13 hJPos.le))
+  obtain ⟨p, hp, σ', hunit, hkp, hPSpec⟩ := hAuxSystem2 F J x rels (auxSlotVar u) (auxSlotWeight a Γ) tauExt scaleSeq
+    (M * D * (Matrix.of mm).det) hLogDegreeDiscScaleLe hHouseTau hRelsBounds hChainBounds hProdNeZero hHouseProd
   have hUnitDDet : IsUnit (σ' (D * (Matrix.of mm).det)) :=
       isUnit_of_dvd_unit (map_dvd σ' ⟨M, by ring⟩) hunit
   have hUnitD : IsUnit (σ' D) := isUnit_of_dvd_unit (map_dvd σ' (dvd_mul_right D _)) hUnitDDet
@@ -482,18 +482,18 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
     · exact div_nonneg (hHouseNonneg _) hJPos.le
   have hTauLeScale : ∀ b i, tauExt (.inr (.inr (.inr (b, i, true)))) ≤ scaleChain := fun b i =>
     div_le_div_of_nonneg_right (hmm b i) hJPos.le
-  have hZeroTerm := hc₀ Γ k' (by omega) p α β σ μ (specialize (σ' ∘ c) den)
+  have hSpecializedBound := hc₀ Γ k' (by omega) p α β σ μ (specialize (σ' ∘ c) den)
       (fun l => specialize (σ' ∘ c) (num l))
     e u Subtype.val tauExt γ' k scaleChain scaleSeq ((bound γ α den g hden).1 _ _) Subtype.val_injective
     (fun b hb => ⟨⟨b, hb⟩, rfl⟩) hTauExtNonneg (fun l => (hP.size l).2) hTauLeScale hK le_rfl le_rfl le_rfl
         (fun l => σ' (x l)) hPSpec
-  have hDetMap2 : (Matrix.of fun b j => σ' (x (.inr (.inr (.inr (b, j, true)))))).det =
+  have hDetMappedTrue : (Matrix.of fun b j => σ' (x (.inr (.inr (.inr (b, j, true)))))).det =
       σ' (Matrix.of mm).det := by
     rw [RingHom.map_det]
     rfl
   have hEvalEqD : eval (fun l => σ' (x (.inl (.inl l)))) (specialize (σ' ∘ c) den) = σ' D := hEvalDen
-  rw [hEvalEqD, hDetMap2, ← map_mul] at hZeroTerm
-  exact coeff_zero_ne_zero_of_is_unit3 hUnitDDet hZeroTerm
+  rw [hEvalEqD, hDetMappedTrue, ← map_mul] at hSpecializedBound
+  exact coeff_zero_ne_zero_of_is_unit3 hUnitDDet hSpecializedBound
 
 end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2.AuxiliaryParameterBounds2
 

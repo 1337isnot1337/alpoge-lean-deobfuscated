@@ -173,19 +173,19 @@ theorem den_mul_gen_mul_root_pow_eq_remainder_sum (f : Φ) (a : ℕ) :
   have h1 : (𝓜.el f).eval₂ (joinAt c 𝓜) (doubleLowerThreshold c 𝓜) * doubleLowerThreshold c 𝓜 ^ a =
       (𝓜.el f * Polynomial.X ^ a).eval₂ (joinAt c 𝓜) (doubleLowerThreshold c 𝓜) := by
     rw [Polynomial.eval₂_mul, Polynomial.eval₂_X_pow]
-  have hdeg : (elementPowerRemainder 𝓜 f a).natDegree < 𝓜.W.natDegree + 1 :=
+  have hDegLt : (elementPowerRemainder 𝓜 f a).natDegree < 𝓜.W.natDegree + 1 :=
     Nat.lt_succ_of_le (Polynomial.natDegree_modByMonic_le _ hm)
-  rw [denominator_mul_gen, h1, key, Polynomial.eval₂_eq_sum_range' (joinAt c 𝓜) hdeg, Finset.sum_range]
+  rw [denominator_mul_gen, h1, key, Polynomial.eval₂_eq_sum_range' (joinAt c 𝓜) hDegLt, Finset.sum_range]
 
 section Fintype
 variable [Fintype Φ] [Fintype B] {I : Ideal (MvPolynomial γ ℤ)} (hModelRel : ModelRelationsHold 𝓜 I) (hc : VanishesOnIdeal I c)
 include hModelRel hc
 
 theorem hJacRoot : gen c 𝓜 (𝓜.twistedBlock 𝓜.root) * ∏ i, gen c 𝓜 (𝓜.inv (𝓜.fr 𝓜.root i)) = 1 := by
-  obtain ⟨-, hinv, hRoot5, hph, -⟩ := published_result c 𝓜 hModelRel hc
+  obtain ⟨-, hinv, hMemSpec, hph, -⟩ := published_result c 𝓜 hModelRel hc
   rw [hph, ← Finset.prod_mul_distrib]
   refine Finset.prod_eq_one fun i _ => ?_
-  rw [← hRoot5 i, hinv]
+  rw [← hMemSpec i, hinv]
 
 theorem jacStep (β : B) (hβ : β ≠ 𝓜.root) :
     gen c 𝓜 (𝓜.twistedBlock β) * (∏ i, gen c 𝓜 (𝓜.inv (𝓜.fr β i))) * gen c 𝓜 (𝓜.u' β) =
@@ -222,11 +222,11 @@ theorem rel (β : B) (hβ : β ≠ 𝓜.root) :
         (pderiv none (specializeParams3 c (𝓜.P β))) = 1 ∧
       gen c 𝓜 (𝓜.u' β) * aeval (fun o : Option (Fin s) => gen c 𝓜 (o.elim (𝓜.fr (𝓜.par β) (𝓜.pos β)) (𝓜.fr β)))
         (pderiv (some (𝓜.pos β)) (specializeParams3 c (𝓜.P β))) = 1 := by
-  have hRatioBound2 : (fun o : Option (Fin s) => gen c 𝓜 (o.elim (𝓜.fr (𝓜.par β) (𝓜.pos β)) (𝓜.fr β))) =
+  have hFunEq : (fun o : Option (Fin s) => gen c 𝓜 (o.elim (𝓜.fr (𝓜.par β) (𝓜.pos β)) (𝓜.fr β))) =
       𝓜.arg (gen c 𝓜) β := by
     funext o; cases o <;> rfl
   obtain ⟨h0, h1, h2, -⟩ := (published_result c 𝓜 hModelRel hc).2.2.2.2 β hβ
-  rw [hRatioBound2, ← specialize_pderiv, ← specialize_pderiv, aeval_specialize, aeval_specialize, aeval_specialize]
+  rw [hFunEq, ← specialize_pderiv, ← specialize_pderiv, aeval_specialize, aeval_specialize, aeval_specialize]
   exact ⟨h0, h1, h2⟩
 
 theorem exists_bounded_representation_mul_pow (x : Φ) (a : Fin (𝓜.W.natDegree + 1)) :
@@ -291,30 +291,30 @@ theorem realized_model_compatible : IsCompatibleChart 𝓜 c (realizedModel c �
       gen c 𝓜 (𝓜.twistedBlock β)
     rw [mul_assoc, ← Finset.prod_mul_distrib,
       Finset.prod_eq_one (fun i _ => by rw [mul_comm]; exact hinv _), mul_one]
-  · intro S _ τ T Θ v hu hW hWitness
-    have hChiNeZero : ∀ φ, eval₂Hom τ T (specializeParams3 c φ) = evaluationHom2 (τ ∘ c) T φ := fun φ => (eval_params_vars_eq_eval_specialize c τ T φ).symm
-    have hu0 : IsUnit (eval₂Hom τ T (den c 𝓜)) := by rw [den, hChiNeZero]; exact hu
-    obtain ⟨sigmaL, hLBound2, hL2⟩ : ∃ sigmaL : Loc c 𝓜 →+* S, sigmaL.comp (specializeToLocalization c 𝓜) = evaluationHom2 (τ ∘ c) T ∧
-        ∀ a, sigmaL (algebraMap (MvPolynomial (Fin s) Λ) (Loc c 𝓜) (C a)) = τ a :=
+  · intro S _ τ T Θ v hu hW hTSpec
+    have hEvalHom : ∀ φ, eval₂Hom τ T (specializeParams3 c φ) = evaluationHom2 (τ ∘ c) T φ := fun φ => (eval_params_vars_eq_eval_specialize c τ T φ).symm
+    have hu0 : IsUnit (eval₂Hom τ T (den c 𝓜)) := by rw [den, hEvalHom]; exact hu
+    obtain ⟨locHom, hLocComp, hL2⟩ : ∃ locHom : Loc c 𝓜 →+* S, locHom.comp (specializeToLocalization c 𝓜) = evaluationHom2 (τ ∘ c) T ∧
+        ∀ a, locHom (algebraMap (MvPolynomial (Fin s) Λ) (Loc c 𝓜) (C a)) = τ a :=
       ⟨IsLocalization.Away.lift (den c 𝓜) hu0,
-        RingHom.ext fun φ => by rw [RingHom.comp_apply, specializeToLocalization, RingHom.comp_apply, IsLocalization.Away.lift_eq, hChiNeZero],
+        RingHom.ext fun φ => by rw [RingHom.comp_apply, specializeToLocalization, RingHom.comp_apply, IsLocalization.Away.lift_eq, hEvalHom],
         fun a => by rw [IsLocalization.Away.lift_eq]; exact eval₂_C _ _ _⟩
-    have hW' : (localizedPolynomial c 𝓜).eval₂ sigmaL Θ = 0 := by
-      rw [localizedPolynomial, Polynomial.eval₂_map, hLBound2]
+    have hW' : (localizedPolynomial c 𝓜).eval₂ locHom Θ = 0 := by
+      rw [localizedPolynomial, Polynomial.eval₂_map, hLocComp]
       exact hW
-    obtain ⟨χ, hGood2, hθ, halg⟩ : ∃ χ : LocalizedRootAlgebra c 𝓜 →+* S, χ.comp (joinAt c 𝓜) = evaluationHom2 (τ ∘ c) T ∧
+    obtain ⟨χ, hChiComp, hθ, halg⟩ : ∃ χ : LocalizedRootAlgebra c 𝓜 →+* S, χ.comp (joinAt c 𝓜) = evaluationHom2 (τ ∘ c) T ∧
         χ (doubleLowerThreshold c 𝓜) = Θ ∧ ∀ a, χ (algebraMap Λ (LocalizedRootAlgebra c 𝓜) a) = τ a :=
-      ⟨AdjoinRoot.lift sigmaL Θ hW',
-        RingHom.ext fun φ => by rw [RingHom.comp_apply, joinAt, RingHom.comp_apply, AdjoinRoot.lift_of, ← hLBound2]; rfl,
+      ⟨AdjoinRoot.lift locHom Θ hW',
+        RingHom.ext fun φ => by rw [RingHom.comp_apply, joinAt, RingHom.comp_apply, AdjoinRoot.lift_of, ← hLocComp]; rfl,
         AdjoinRoot.lift_root hW',
         fun a => by rw [algebra_map_eq_adjoin_root_const, AdjoinRoot.lift_of, hL2]⟩
     refine ⟨χ, halg, fun f => ?_⟩
     have h1 : χ (joinAt c 𝓜 𝓜.dl) * χ (denominatorInverse c 𝓜) = 1 := by
       rw [← map_mul, denominatorInverse, IsUnit.mul_val_inv, map_one]
     have h2 : χ ((𝓜.el f).eval₂ (joinAt c 𝓜) (doubleLowerThreshold c 𝓜)) = evaluationHom2 (τ ∘ c) T 𝓜.dl * v f := by
-      rw [Polynomial.hom_eval₂, hθ, hGood2]
-      exact (hWitness f).symm
-    have h3 : χ (joinAt c 𝓜 𝓜.dl) = evaluationHom2 (τ ∘ c) T 𝓜.dl := by rw [← hGood2]; rfl
+      rw [Polynomial.hom_eval₂, hθ, hChiComp]
+      exact (hTSpec f).symm
+    have h3 : χ (joinAt c 𝓜 𝓜.dl) = evaluationHom2 (τ ∘ c) T 𝓜.dl := by rw [← hChiComp]; rfl
     show χ (gen c 𝓜 f) = v f
     rw [gen, map_mul, h2, ← h3, ← mul_assoc, mul_comm (χ (denominatorInverse c 𝓜)), h1, one_mul]
 

@@ -62,11 +62,11 @@ theorem is_domain_of_principal_maximal_ideal {R : Type*} [CommRing R] [IsLocalRi
     by_contra hNonzero
     push Not at hNonzero
     obtain ⟨u, n, hu, rfl⟩ := exists_unit_mul_pow_uniformizer π hm x hNonzero.1
-    obtain ⟨v, l, hWitness, rfl⟩ := exists_unit_mul_pow_uniformizer π hm y hNonzero.2
+    obtain ⟨v, l, hDecomp, rfl⟩ := exists_unit_mul_pow_uniformizer π hm y hNonzero.2
     have h1 : (u * v) * π ^ (n + l) = 0 := by rw [← hxy]; ring
-    have h2 : π ^ (n + l) = 0 := (hu.mul hWitness).mul_right_eq_zero.mp h1
-    have hRegular9 : IsSMulRegular R (π ^ (n + l)) := hreg.pow _
-    have : (1 : R) = 0 := hRegular9 (by simp [smul_eq_mul, h2])
+    have h2 : π ^ (n + l) = 0 := (hu.mul hDecomp).mul_right_eq_zero.mp h1
+    have hRegular : IsSMulRegular R (π ^ (n + l)) := hreg.pow _
+    have : (1 : R) = 0 := hRegular (by simp [smul_eq_mul, h2])
     exact one_ne_zero this
 
 theorem mvPolynomial_fin_one_isPrincipalIdealRing (k : Type) [Field k] :
@@ -89,18 +89,18 @@ theorem standard_smooth_local_domain : IrreducibilityInputStep := by
   have : IsNoetherianRing R := IsLocalization.isNoetherianRing p.primeCompl R inferInstance
   let q : Ideal A := p.under A
   let _ := Localization.AtPrime.algebraOfLiesOver q p
-  have hMapEq12 : q.map (algebraMap A R) = IsLocalRing.maximalIdeal R :=
+  have hMapEq : q.map (algebraMap A R) = IsLocalRing.maximalIdeal R :=
     ((Algebra.isUnramifiedAt_iff_map_eq A q p).mp inferInstance).2
   obtain ⟨t, ht⟩ := (IsPrincipalIdealRing.principal q : q.IsPrincipal)
   have hm : IsLocalRing.maximalIdeal R = Ideal.span {algebraMap A R t} := by
-    rw [← hMapEq12, ht, Ideal.submodule_span_eq, Ideal.map_span, Set.image_singleton]
+    rw [← hMapEq, ht, Ideal.submodule_span_eq, Ideal.map_span, Set.image_singleton]
   refine standard_smooth_local_domain.is_domain_of_principal_maximal_ideal _ hm ?_
-  by_cases hPos12 : t = 0
+  by_cases htZero8 : t = 0
   · left
-    simp [hPos12]
+    simp [htZero8]
   · right
     have : Module.Flat A R := Module.Flat.trans A B R
-    have reg : IsSMulRegular A t := fun a b hab => mul_left_cancel₀ hPos12 hab
+    have reg : IsSMulRegular A t := fun a b hab => mul_left_cancel₀ htZero8 hab
     exact reg.of_flat
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

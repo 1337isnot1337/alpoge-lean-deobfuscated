@@ -89,14 +89,14 @@ theorem frobeniusLike_of_norm {k : Type} [Field k] [Algebra k E] [Algebra.IsAlge
     calc ‖e (σ a)‖ = ‖e (σ a - a ^ q) + e (a ^ q)‖ := by rw [← map_add, sub_add_cancel]
       _ ≤ max ‖e (σ a - a ^ q)‖ ‖e (a ^ q)‖ := IsUltrametricDist.norm_add_le_max _ _
       _ ≤ 1 := max_le (h a ha).le h2
-  have hPowBound8 : ∀ n : ℕ, ∀ a, ‖e a‖ ≤ 1 → ‖e ((σ ^ n) a)‖ ≤ 1 := by
+  have hIterNormLe : ∀ n : ℕ, ∀ a, ‖e a‖ ≤ 1 → ‖e ((σ ^ n) a)‖ ≤ 1 := by
     intro n
     induction n with
     | zero => intro a ha; simpa using ha
     | succ n ih => intro a ha; rw [pow_succ, AlgEquiv.mul_apply]; exact ih _ (hO a ha)
   refine ⟨fun a => ⟨hO a, fun ha => ?_⟩, fun a ha => (valuation_lt_one_iff_norm e).2 (h a ha)⟩
   obtain ⟨n, hn, hna⟩ := exists_pow_fixes σ a
-  have := hPowBound8 (n - 1) (σ a) ha
+  have := hIterNormLe (n - 1) (σ a) ha
   rwa [← AlgEquiv.mul_apply, ← pow_succ, Nat.sub_add_cancel (by omega : 1 ≤ n), hna] at this
 
 end Ring
@@ -112,40 +112,40 @@ instance instSMulCommRingOfIntegers (F : Type) [Field F] [Algebra F E] :
     rw [map_mul, g.commutes])⟩
 
 theorem frobenius_norm_of_integral [Algebra.IsAlgebraic ℚ E] (e : E →+* PadicAlgCl p) {F : Type} [Field F] [Algebra F E]
-    (σ : E ≃ₐ[F] E) (q : ℕ) (hFrob2 : ∀ x : E, IsIntegral ℤ x → ‖e (σ x - x ^ q)‖ < 1) {a : E} (ha : ‖e a‖ ≤ 1) :
+    (σ : E ≃ₐ[F] E) (q : ℕ) (hFrobenius7 : ∀ x : E, IsIntegral ℤ x → ‖e (σ x - x ^ q)‖ < 1) {a : E} (ha : ‖e a‖ ≤ 1) :
     ‖e (σ a - a ^ q)‖ < 1 := by
   have hai : IsIntegral ℚ a := Algebra.IsIntegral.isIntegral a
   let M := IntermediateField.adjoin ℚ ({a} : Set E)
   have : FiniteDimensional ℚ M := IntermediateField.adjoin.finiteDimensional hai
   have : NumberField M := ⟨⟩
   let ι : M →+* PadicAlgCl p := e.comp (algebraMap M E)
-  obtain ⟨N, D, hD, hND⟩ := IndexSet.exists_num_den_of_norm_le ι
+  obtain ⟨N, D, hD, hMulEq⟩ := IndexSet.exists_num_den_of_norm_le ι
     (z := ⟨a, IntermediateField.mem_adjoin_simple_self ℚ a⟩) ha
   set n : E := ((N : M) : E)
   set d : E := ((D : M) : E)
   have hn : IsIntegral ℤ n := N.isIntegral_coe.map (IsScalarTower.toAlgHom ℤ M E)
   have hd : IsIntegral ℤ d := D.isIntegral_coe.map (IsScalarTower.toAlgHom ℤ M E)
-  have hDep2 : a * d = n := congrArg Subtype.val hND
+  have hADEq : a * d = n := congrArg Subtype.val hMulEq
   have hdn : ‖e d‖ = 1 := hD
-  have hdNonneg : d ≠ 0 := fun h => by rw [h, map_zero, norm_zero] at hdn; exact zero_ne_one hdn
+  have hdNe8 : d ≠ 0 := fun h => by rw [h, map_zero, norm_zero] at hdn; exact zero_ne_one hdn
   have hnn : ‖e n‖ ≤ 1 := norm_le_one_of_is_integral2 (hn.map e.toIntAlgHom)
-  have h1 := hFrob2 n hn
-  have h2 := hFrob2 d hd
-  have hqAux : ‖e (d ^ q)‖ = 1 := by rw [map_pow, norm_pow, hdn, one_pow]
-  have hSigmaEq : ‖e (σ d)‖ = 1 := by
-    rw [← hqAux]
+  have h1 := hFrobenius7 n hn
+  have h2 := hFrobenius7 d hd
+  have hDPowNorm : ‖e (d ^ q)‖ = 1 := by rw [map_pow, norm_pow, hdn, one_pow]
+  have hSigmaDNorm : ‖e (σ d)‖ = 1 := by
+    rw [← hDPowNorm]
     refine IndexSet.norm_eq_of_sub_lt ?_
-    rw [hqAux, ← map_sub, ← neg_sub, map_neg, norm_neg]
+    rw [hDPowNorm, ← map_sub, ← neg_sub, map_neg, norm_neg]
     exact h2
-  have hSigma : σ d ≠ 0 := (map_ne_zero _).2 hdNonneg
+  have hSigmaDNe : σ d ≠ 0 := (map_ne_zero _).2 hdNe8
   have key : σ a - a ^ q = ((σ n - n ^ q) * d ^ q - n ^ q * (σ d - d ^ q)) / (σ d * d ^ q) := by
-    have ha' : a = n / d := by rw [← hDep2, mul_div_cancel_right₀ _ hdNonneg]
-    rw [ha', map_div₀, div_pow, div_sub_div _ _ hSigma (pow_ne_zero q hdNonneg)]
+    have ha' : a = n / d := by rw [← hADEq, mul_div_cancel_right₀ _ hdNe8]
+    rw [ha', map_div₀, div_pow, div_sub_div _ _ hSigmaDNe (pow_ne_zero q hdNe8)]
     congr 1
     ring
-  rw [key, map_div₀, norm_div, map_mul, norm_mul, hSigmaEq, hqAux, mul_one, div_one, map_sub]
+  rw [key, map_div₀, norm_div, map_mul, norm_mul, hSigmaDNorm, hDPowNorm, mul_one, div_one, map_sub]
   refine IndexSet.norm_sub_lt ?_ ?_
-  · rw [map_mul, norm_mul, hqAux, mul_one]
+  · rw [map_mul, norm_mul, hDPowNorm, mul_one]
     exact h1
   · rw [map_mul, norm_mul]
     exact mul_lt_one_of_nonneg_of_lt_one_right (by rw [map_pow, norm_pow]; exact pow_le_one₀ (norm_nonneg _) hnn)
@@ -190,9 +190,9 @@ theorem exists_padic_frobenius (F : Type) [Field F] [NumberField F] [Algebra F E
   have hP0 : P ≠ ⊥ := fun h => (Fact.out : p.Prime).ne_zero (by
     have := h ▸ hpP
     exact_mod_cast Ideal.mem_bot.1 this)
-  have hPm : P.IsMaximal := Ideal.IsPrime.isMaximal inferInstance hP0
-  have hQ2 : Q.IsMaximal := Ideal.isMaximal_of_isIntegral_of_isMaximal_comap (algebraMap (𝓞 F) (𝓞 E))
-    (algebraMap_isIntegral_iff.2 hint) Q hPm
+  have hPMaximal : P.IsMaximal := Ideal.IsPrime.isMaximal inferInstance hP0
+  have hQMaximal : Q.IsMaximal := Ideal.isMaximal_of_isIntegral_of_isMaximal_comap (algebraMap (𝓞 F) (𝓞 E))
+    (algebraMap_isIntegral_iff.2 hint) Q hPMaximal
   have : Finite (𝓞 F ⧸ P) := Ideal.finiteQuotientOfFreeOfNeBot P hP0
   letI := Ideal.Quotient.field P
   letI := Ideal.Quotient.field Q
@@ -216,12 +216,12 @@ theorem exists_padic_frobenius (F : Type) [Field F] [NumberField F] [Algebra F E
     exact iterateFrobeniusEquiv_apply (𝓞 E ⧸ Q) p' n _
   have hx2 : ∀ x : 𝓞 E, ((σ.1 • x - x ^ (p' ^ (n : ℕ)) : 𝓞 E) : E) = σ.1 (x : E) - (x : E) ^ (p' ^ (n : ℕ)) :=
     fun x => by push_cast; rfl
-  have hFrob2 : ∀ x : E, IsIntegral ℤ x → ‖e (σ.1 x - x ^ (p' ^ (n : ℕ)))‖ < 1 := fun x hx => by
+  have hFrobenius7 : ∀ x : E, IsIntegral ℤ x → ‖e (σ.1 x - x ^ (p' ^ (n : ℕ)))‖ < 1 := fun x hx => by
     convert (hQ _).1 (hx1 ⟨x, hx⟩) using 3
     exact (hx2 ⟨x, hx⟩).symm
   refine ⟨σ.1, p' ^ (n : ℕ), hp'.two_le.trans (Nat.le_self_pow n.ne_zero _), fun a ha => ?_⟩
   have : Algebra.IsAlgebraic ℚ E := Algebra.IsAlgebraic.trans ℚ F E
-  exact frobenius_norm_of_integral e σ.1 _ hFrob2 ha
+  exact frobenius_norm_of_integral e σ.1 _ hFrobenius7 ha
 
 end Frobenius
 
@@ -249,11 +249,11 @@ theorem exists_uniformizer_norm_powers (K : AlgebraicIntermediateField) [NumberF
     exact hp1.ne this
   obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one hp0 hc
   refine ⟨π, N, fun w hw hlo hhi => ?_⟩
-  have hZero : (⟨w, hw⟩ : K) ≠ 0 := fun h => by
+  have hSubNe : (⟨w, hw⟩ : K) ≠ 0 := fun h => by
     have : w = 0 := congrArg Subtype.val h
     rw [this, map_zero, norm_zero] at hlo
     exact absurd hlo (not_le.2 hp0)
-  have hm := IndexSet.norm_eq_uniformizer_norm_pow ι hπ hZero
+  have hm := IndexSet.norm_eq_uniformizer_norm_pow ι hπ hSubNe
   set m := -WithZero.log ((IndexSet.primeOfPadicEmbedding ι).valuation K ⟨w, hw⟩)
   change ‖eA w‖ = ‖ι π‖ ^ m at hm
   have hm0 : 0 ≤ m := by
@@ -275,7 +275,7 @@ theorem finite_inertia_values (F : IntermediateField k E) [FiniteDimensional k F
     (eA : RationalAlgebraicClosure →+* PadicAlgCl p) :
     finiteValueGroupSegment (normValuationSubring (eA.comp (φ : E →+* RationalAlgebraicClosure))) p
       {τ | τ ∈ F.fixingSubgroup ∧ isFrobeniusLift (normValuationSubring (eA.comp (φ : E →+* RationalAlgebraicClosure))) 1 τ} := by
-  set hE5 := eA.comp (φ : E →+* RationalAlgebraicClosure)
+  set embedding10 := eA.comp (φ : E →+* RationalAlgebraicClosure)
   have : Algebra.IsAlgebraic k E := IsAlgClosure.isAlgebraic
   let F' : AlgebraicIntermediateField := (F.restrictScalars ℚ).map (φ : E →ₐ[ℚ] RationalAlgebraicClosure)
   have hF : FiniteDimensional ℚ F := Module.Finite.trans k F
@@ -284,8 +284,8 @@ theorem finite_inertia_values (F : IntermediateField k E) [FiniteDimensional k F
     LinearEquiv.finiteDimensional (IntermediateField.equivMap (F.restrictScalars ℚ) (φ : E →ₐ[ℚ] RationalAlgebraicClosure)).toLinearEquiv
   have : NumberField F' := ⟨⟩
   have hmem : ∀ x ∈ F, φ x ∈ F' := fun x hx => ⟨x, hx, rfl⟩
-  have step : ∀ a : E, (∀ τ ∈ {τ | τ ∈ F.fixingSubgroup ∧ isFrobeniusLift (normValuationSubring hE5) 1 τ}, τ a = a) →
-      ∃ w : F', ‖hE5 a‖ = ‖eA w‖ := fun a ha => by
+  have step : ∀ a : E, (∀ τ ∈ {τ | τ ∈ F.fixingSubgroup ∧ isFrobeniusLift (normValuationSubring embedding10) 1 τ}, τ a = a) →
+      ∃ w : F', ‖embedding10 a‖ = ‖eA w‖ := fun a ha => by
     refine IndexSet.inertia_fixed_norm_descent F' p eA (φ a) fun g hg => ?_
     let τ : E ≃ₐ[k] E := AlgEquiv.ofRingEquiv (f := (φ.toRingEquiv.trans g.1).trans φ.symm.toRingEquiv)
       fun c => φ.injective (by
@@ -293,24 +293,24 @@ theorem finite_inertia_values (F : IntermediateField k E) [FiniteDimensional k F
         rw [φ.apply_symm_apply]
         exact g.2 _ (hmem _ (F.algebraMap_mem c)))
     have hτ : ∀ x, φ (τ x) = g.1 (φ x) := fun x => φ.apply_symm_apply _
-    have hTauMem : τ ∈ {τ | τ ∈ F.fixingSubgroup ∧ isFrobeniusLift (normValuationSubring hE5) 1 τ} := by
+    have hTauMem : τ ∈ {τ | τ ∈ F.fixingSubgroup ∧ isFrobeniusLift (normValuationSubring embedding10) 1 τ} := by
       refine ⟨(IntermediateField.mem_fixingSubgroup_iff _ _).2 fun x hx => φ.injective (by
-        rw [hτ]; exact g.2 _ (hmem x hx)), frobeniusLike_of_norm hE5 τ 1 fun b hb => ?_⟩
+        rw [hτ]; exact g.2 _ (hmem x hx)), frobeniusLike_of_norm embedding10 τ 1 fun b hb => ?_⟩
       change ‖eA (φ (τ b - b ^ 1))‖ < 1
       rw [map_sub, hτ, map_pow]
       exact hg (φ b) hb
     rw [← hτ, ha τ hTauMem]
   obtain ⟨π, N, hN⟩ := exists_uniformizer_norm_powers F' eA
-  refine ((Set.finite_Iio N).image fun m => (normValuationSubring hE5).valuation (φ.symm (π ^ m))).subset ?_
+  refine ((Set.finite_Iio N).image fun m => (normValuationSubring embedding10).valuation (φ.symm (π ^ m))).subset ?_
   rintro γ ⟨hlo, hhi, a, ha, rfl⟩
-  have hp : ‖hE5 (p : E)‖ = (p : ℝ)⁻¹ := by rw [map_natCast]; exact torsionInput.norm_prime_eq_inv3
+  have hp : ‖embedding10 (p : E)‖ = (p : ℝ)⁻¹ := by rw [map_natCast]; exact torsionInput.norm_prime_eq_inv3
   rw [valuation_le_iff_norm_le, hp] at hlo
-  rw [← map_one (normValuationSubring hE5).valuation, valuation_le_iff_norm_le, map_one, norm_one] at hhi
+  rw [← map_one (normValuationSubring embedding10).valuation, valuation_le_iff_norm_le, map_one, norm_one] at hhi
   obtain ⟨w, hw⟩ := step a ha
   obtain ⟨m, hm, hmw⟩ := hN w w.2 (hw ▸ hlo) (hw ▸ hhi)
   refine ⟨m, hm, ?_⟩
   rw [valuation_eq_iff_norm_eq]
-  change ‖eA (φ (φ.symm (π ^ m)))‖ = ‖hE5 a‖
+  change ‖eA (φ (φ.symm (π ^ m)))‖ = ‖embedding10 a‖
   rw [φ.apply_symm_apply, map_pow, norm_pow, hw, hmw]
 
 end Values
@@ -324,25 +324,25 @@ theorem frobenius_place_exists : frobeniusPlaceExists := by
   let φ : E ≃ₐ[ℚ] RationalAlgebraicClosure := IsAlgClosure.equiv ℚ E RationalAlgebraicClosure
   have hd : ∀ t : E, ∃ d : ℤ, d ≠ 0 ∧ IsIntegral ℤ (d • t) := fun t =>
     ((IsFractionRing.isAlgebraic_iff ℤ ℚ E).2 (Algebra.IsAlgebraic.isAlgebraic t)).exists_integral_multiple
-  choose d hdNonneg hdi using hd
-  obtain ⟨p, hMonic, hp⟩ := Nat.exists_infinite_primes (T.sup fun t => (d t).natAbs + 1)
+  choose d hdNe8 hdi using hd
+  obtain ⟨p, hpGe, hp⟩ := Nat.exists_infinite_primes (T.sup fun t => (d t).natAbs + 1)
   have : Fact p.Prime := ⟨hp⟩
   let eA : RationalAlgebraicClosure →+* PadicAlgCl p := (IsAlgClosed.lift : RationalAlgebraicClosure →ₐ[ℚ] PadicAlgCl p).toRingHom
-  let hE5 := eA.comp (φ : E →+* RationalAlgebraicClosure)
-  refine ⟨p, normValuationSubring hE5, hp, ?_, fun t ht => ?_, fun F hF => ⟨?_, finite_inertia_values F φ eA⟩⟩
+  let embedding10 := eA.comp (φ : E →+* RationalAlgebraicClosure)
+  refine ⟨p, normValuationSubring embedding10, hp, ?_, fun t ht => ?_, fun F hF => ⟨?_, finite_inertia_values F φ eA⟩⟩
   · rw [valuation_lt_one_iff_norm, map_natCast]
     exact torsionInput.norm_natCast_lt_one_iff_dvd.2 dvd_rfl
   · have hlt : (d t).natAbs < p := lt_of_lt_of_le (Nat.lt_succ_self _)
-      ((Finset.le_sup (f := fun t => (d t).natAbs + 1) ht).trans hMonic)
-    have := norm_le_one_of_is_integral2 ((hdi t).map hE5.toIntAlgHom)
-    rw [map_zsmul, zsmul_eq_mul, norm_mul, padic_norm_int_eq_one_of_lt p (hdNonneg t) hlt, one_mul] at this
+      ((Finset.le_sup (f := fun t => (d t).natAbs + 1) ht).trans hpGe)
+    have := norm_le_one_of_is_integral2 ((hdi t).map embedding10.toIntAlgHom)
+    rw [map_zsmul, zsmul_eq_mul, norm_mul, padic_norm_int_eq_one_of_lt p (hdNe8 t) hlt, one_mul] at this
     exact this
   · have : FiniteDimensional ℚ F := Module.Finite.trans k F
     have : NumberField F := ⟨⟩
     have : IsAlgClosure F E := ⟨IsAlgClosure.isAlgClosed k, Algebra.IsAlgebraic.tower_top (K := k) F⟩
-    obtain ⟨σ, q, hq, hσ⟩ := exists_padic_frobenius F hE5
+    obtain ⟨σ, q, hq, hσ⟩ := exists_padic_frobenius F embedding10
     exact ⟨σ.restrictScalars k, (IntermediateField.mem_fixingSubgroup_iff _ _).2 fun x hx => σ.commutes ⟨x, hx⟩,
-      q, hq, frobeniusLike_of_norm hE5 _ q hσ⟩
+      q, hq, frobeniusLike_of_norm embedding10 _ q hσ⟩
 
 end frobeniusPlaceExists
 end ArithmeticResults.LogCotangent2

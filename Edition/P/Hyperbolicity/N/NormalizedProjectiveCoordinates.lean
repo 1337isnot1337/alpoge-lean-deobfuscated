@@ -45,13 +45,13 @@ theorem projective_coordinate_scale_smooth (i : Fin N × Fin N × Bool) : isScal
       (sum_norm_sq_pos4 (by simpa using hy)).ne').contDiffWithinAt
   · unfold projectiveCoordinate3
     rw [sum_norm_sq_smul8]
-    have hcBound3 : (‖c‖ ^ 2 : ℝ) ≠ 0 := by positivity
+    have hNormSqNe : (‖c‖ ^ 2 : ℝ) ≠ 0 := by positivity
     have : (starRingEnd ℂ ((c • y) i.1) * (if i.2.2 then I else 1) * (c • y) i.2.1) =
         ((‖c‖ ^ 2 : ℝ) : ℂ) * (starRingEnd ℂ (y i.1) * (if i.2.2 then I else 1) * y i.2.1) := by
       simp only [Pi.smul_apply, smul_eq_mul, map_mul]
       rw [Complex.ofReal_pow, ← Complex.mul_conj']
       ring
-    rw [this, Complex.re_ofReal_mul, mul_div_mul_left _ _ hcBound3]
+    rw [this, Complex.re_ofReal_mul, mul_div_mul_left _ _ hNormSqNe]
 
 theorem abs_projective_coordinate_le_one (i : Fin N × Fin N × Bool) (y : ComplexVec N) : |projectiveCoordinate3 i y| ≤ 1 := by
   unfold projectiveCoordinate3
@@ -115,16 +115,16 @@ theorem exists_coordinate_sum_with_fderiv (x w : ComplexVec N) (hx : x ≠ 0) (h
   have hconj : HasFDerivAt (fun y => starRingEnd ℂ (A y))
       ((Complex.conjCLE : ℂ →L[ℝ] ℂ).comp A) x :=
     ((Complex.conjCLE : ℂ →L[ℝ] ℂ).comp A).hasFDerivAt
-  have hProdBound := hconj.mul B.hasFDerivAt
-  have hnum := Complex.reCLM.hasFDerivAt.comp x hProdBound
+  have hConjDeriv := hconj.mul B.hasFDerivAt
+  have hnum := Complex.reCLM.hasFDerivAt.comp x hConjDeriv
   have hinv : DifferentiableAt ℝ (fun y => (normSq2 y)⁻¹) x :=
     ((cont_diff_sum_norm_sq7.contDiffAt (x := x)).inv hp.ne').differentiableAt (by simp)
-  have hDegree := hnum.mul hinv.hasFDerivAt
-  have hFun : (fun y => (starRingEnd ℂ (star x ⬝ᵥ y) * (star w ⬝ᵥ y)).re / normSq2 y) =
+  have hDeriv := hnum.mul hinv.hasFDerivAt
+  have hFunEq : (fun y => (starRingEnd ℂ (star x ⬝ᵥ y) * (star w ⬝ᵥ y)).re / normSq2 y) =
       (⇑Complex.reCLM ∘ ((fun y => starRingEnd ℂ (A y)) * ⇑B)) * fun y => (normSq2 y)⁻¹ := by
     funext y
     simp [hA, hB, div_eq_mul_inv]
-  rw [hFun, hDegree.fderiv]
+  rw [hFunEq, hDeriv.fderiv]
   have hxx : starRingEnd ℂ (star x ⬝ᵥ x) = (normSq2 x : ℂ) := by
     simp only [dotProduct, normSq2, map_sum, map_mul, Pi.star_apply, RCLike.star_def, Complex.conj_conj,
       Complex.ofReal_sum, Complex.ofReal_pow]
@@ -137,8 +137,8 @@ theorem exists_dot_eq_of_linearIndependent {m : ℕ} (v : Fin m → ComplexVec N
     ∃ u : ComplexVec N, ∀ a, u ⬝ᵥ v a = z a := by
   have hr : (Matrix.of v).rank = m := by
     rw [Matrix.rank_eq_finrank_span_row]
-    have hAction4 : (Matrix.of v).row = v := rfl
-    rw [hAction4, finrank_span_eq_card hWitness, Fintype.card_fin]
+    have hRowEq : (Matrix.of v).row = v := rfl
+    rw [hRowEq, finrank_span_eq_card hWitness, Fintype.card_fin]
   have htop : LinearMap.range (Matrix.of v).mulVecLin = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
     rw [← Matrix.rank, hr, Module.finrank_fin_fun]

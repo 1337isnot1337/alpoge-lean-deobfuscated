@@ -53,7 +53,7 @@ private theorem index_weight_eq_sum_slot_degrees {d n : ℕ} (p : ℕ) [Fact p.P
   simp
 
 theorem extendZeroCriterionToAllDimensions : GridVanishingOfCoeffSlices := by
-  intro hCoeffExists g₁ d n M p _ hB K _ _ _ θ Q hθ hQ hInitialBound
+  intro hCoeffExists g₁ d n M p _ hB K _ _ _ θ Q hθ hQ hLtBound5
   by_contra hNeZero15
   have hIndexWeightEq : ∀ (z : Fin d → ℤ) a, a ∈ (translateWitt _ K (integerWittPoint p K z) Q).support → indexWeight p 1 a ≤ M * θ := by
     intro z a ha
@@ -101,7 +101,7 @@ theorem extendZeroCriterionToAllDimensions : GridVanishingOfCoeffSlices := by
       have hRetargetDegree : ∀ J : WittMultiIndex (constantDepth 1 n), slotDegree p (mapDomain (embedWittCoord l) J) l = slotDegree p J 0 := fun J => by
         rw [slot_degree_retarget]
         simp
-      have hOrderOne : ∀ (J : WittMultiIndex (constantDepth 1 n)) (l' : Fin d), l' ≠ l →
+      have hOtherSlot : ∀ (J : WittMultiIndex (constantDepth 1 n)) (l' : Fin d), l' ≠ l →
           slotDegree p (mapDomain (embedWittCoord l) J) l' = 0 :=
         fun J l' h => by
           rw [slot_degree_retarget]
@@ -161,11 +161,11 @@ theorem extendZeroCriterionToAllDimensions : GridVanishingOfCoeffSlices := by
           exact hJSupport
         · have hSlotNe : l' ≠ l := fun e => hl (e ▸ h)
           have e := congrArg (fun x => slotDegree p x l') hab
-          simp only [hSlotDegreeAdd, hOrderOne _ l' hSlotNe, add_zero] at e
-          rw [hOrderOne _ l' hSlotNe, add_zero, ← e]
+          simp only [hSlotDegreeAdd, hOtherSlot _ l' hSlotNe, add_zero] at e
+          rw [hOtherSlot _ l' hSlotNe, add_zero, ← e]
           exact haS l' h
   obtain ⟨z, hMem27, -, a, ha, haS⟩ := key Finset.univ
-  have h2 : θ < indexWeight p 1 a := mem_weight_gt_iff.1 (hInitialBound z hMem27) a ha
+  have h2 : θ < indexWeight p 1 a := mem_weight_gt_iff.1 (hLtBound5 z hMem27) a ha
   rw [index_weight_eq_sum_slot_degrees] at h2
   have h3 : ∑ l, (slotDegree p a l : ℝ) * p / (p : ℝ) ^ n ≤ ∑ _l : Fin d, θ / d :=
     Finset.sum_le_sum fun l _ => haS l (Finset.mem_univ l)
@@ -190,7 +190,7 @@ namespace ArithmeticCore.PolynomialElimination
 open AuxiliaryTheory.CoordinateModels.WittPolynomials
 
 theorem gridExtensionFromZeroCriterion : GridExtensionOfVanishing := by
-  intro hInitialBound d n M p _ hp K _ _ _ ι _ _ dep Ξ e₀ T N θ θ' Q hn hTAux hθ hN hQ hω z
+  intro hLtBound5 d n M p _ hp K _ _ _ ι _ _ dep Ξ e₀ T N θ θ' Q hn hTAux hθ hN hQ hω z
   refine mem_vanishing_iff_ev_diff_eq_zero.2 fun I hI => ?_
   have hIndexWeightEq : D p K I Q ∈ weightAtMost p dep K 1 N := mem_weightAtMost_iff.2 fun a ha =>
     (mem_weightAtMost_iff.1 (deriv_mem_weightedDegLe I hQ) a ha).trans (sub_le_self _ (indexWeight_nonneg (fun _ => zero_le_one) I))
@@ -203,7 +203,7 @@ theorem gridExtensionFromZeroCriterion : GridExtensionOfVanishing := by
     linarith
   have hsub : ev K dep (FiltrationTransfer.residue_partition_sum_mem p n K dep Ξ) (D p K I Q) ∈ weightAtMost p (constantDepth d n) K 1 (M * θ) :=
     mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 (FiltrationTransfer.substitution_weightAtMost hn hTAux hIndexWeightEq) a ha).trans hN
-  have h0 := hInitialBound d n M p hp K θ _ hθ hsub fun ω h => FiltrationTransfer.substitution_translatedWeightAbove hn ω (hind ω h)
+  have h0 := hLtBound5 d n M p hp K θ _ hθ hsub fun ω h => FiltrationTransfer.substitution_translatedWeightAbove hn ω (hind ω h)
   rw [← FiltrationTransfer.ev_substitution_integer hn z, h0, map_zero]
 
 end ArithmeticCore.PolynomialElimination
@@ -237,7 +237,7 @@ private theorem weight_eq_index_weight_mul_pow (p : ℕ) [Fact p.Prime] {r m : �
   ring
 
 theorem eliminationOverAlgebraicClosure : ClosedEliminationOfBasePower := by
-  intro hExistsR hExistsG low p _ K _ _ _ r m N Q γ hN hp hQ hγ hGammaAux2
+  intro hExistsR hExistsG low p _ K _ _ _ r m N Q γ hN hp hQ hγ hGammaLe21
   have hp0 : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
   have hFactPowLeP : (r * m).factorial * (N + 1) ^ (r * m) ≤ p := by
     refine le_of_lt (lt_of_le_of_lt ?_ hp)
@@ -248,7 +248,7 @@ theorem eliminationOverAlgebraicClosure : ClosedEliminationOfBasePower := by
       _ ≤ (r * (m + 1) + 2) * N * ((r * m).factorial * (N + 1) ^ (r * m)) :=
           Nat.mul_le_mul_right _ h1
       _ = _ := by ring
-  have hQMem : Q ∈ weightAtMost p _ K 1 (N : ℕ) := mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hγ a ha).le.trans hGammaAux2
+  have hQMem : Q ∈ weightAtMost p _ K 1 (N : ℕ) := mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hγ a ha).le.trans hGammaLe21
   obtain ⟨ρ, R, hρ, hRBound, hRs, hR, hRScale⟩ :=
     hExistsR p K r m Q N 1 (N + 1) hQ hQMem Nat.one_pos hN (by rw [mul_one]) hFactPowLeP
   set w : CoordIndex (constantDepth r (m + 1)) → ℕ := fun v => p ^ v.1.2 with hw
@@ -423,7 +423,7 @@ private theorem coeff_functional_mem_elimination (ℓ : L →ₗ[K] K) {c : ℝ}
   | smul a y _ ih => intro G; rw [smul_eq_mul, ← mul_assoc]; exact ih _
 
 theorem descendEliminationToBaseField : EliminationOfClosedFields := by
-  intro hc p _ K _ _ r m N Q γ hN hb hQ hγ hGammaAux2
+  intro hc p _ K _ _ r m N Q γ hN hb hQ hγ hGammaLe21
   let L := AlgebraicClosure K
   have : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
   have hQ' : map (algebraMap K L) Q ≠ 0 := by
@@ -432,7 +432,7 @@ theorem descendEliminationToBaseField : EliminationOfClosedFields := by
   have hγ' : map (algebraMap K L) Q ∈ exactWeight p _ L 1 γ := by
     rw [exactWeight, mem_restrictSupport_iff, support_map_of_injective _ (algebraMap K L).injective]
     exact (mem_restrictSupport_iff K).1 hγ
-  obtain ⟨h, δ, h0, hh, hδ, hmem⟩ := hc p L r m N _ γ hN hb hQ' hγ' hGammaAux2
+  obtain ⟨h, δ, h0, hh, hδ, hmem⟩ := hc p L r m N _ γ hN hb hQ' hγ' hGammaLe21
   obtain ⟨a, ha⟩ := ne_zero_iff.1 h0
   obtain ⟨ℓ, hℓ⟩ : ∃ ℓ : Module.Dual K L, ℓ (h.coeff a) ≠ 0 := by
     by_contra hn
@@ -461,7 +461,7 @@ theorem auxiliary_of_elimination : EliminationToAuxiliary := by
   intro hE s m l hs hC p _ K _ _ _ r hr hp
   obtain ⟨P, hP0, hP⟩ := hC p K r hr
   obtain ⟨P₁, γ, h0, h1, hγ⟩ := exists_nonzero_homogeneous_auxiliary hP hP0
-  have hGammaAux2 : γ ≤ ((2 * ((8 * (m + 1) ^ 2 : ℕ) * (l + s)) : ℕ) : ℝ) := by
+  have hGammaLe21 : γ ≤ ((2 * ((8 * (m + 1) ^ 2 : ℕ) * (l + s)) : ℕ) : ℝ) := by
     obtain ⟨a, ha⟩ := support_nonempty.2 h0
     have := mem_weightAtMost_iff.1 (auxiliary_space_le_weight_le h1) a ha
     rw [mem_exactWeight_iff.1 hγ a ha] at this
@@ -471,7 +471,7 @@ theorem auxiliary_of_elimination : EliminationToAuxiliary := by
     have : 0 < 8 * (m + 1) ^ 2 := by positivity
     have : 1 ≤ l + s := by omega
     nlinarith
-  obtain ⟨h, δ, hDeltaPos, hh, hδ, hI⟩ := hE p K 2 m _ P₁ γ hN hp h0 hγ hGammaAux2
+  obtain ⟨h, δ, hDeltaPos, hh, hδ, hI⟩ := hE p K 2 m _ P₁ γ hN hp h0 hγ hGammaLe21
   refine ⟨h, δ, hDeltaPos, hh, hδ, ?_⟩
   refine Submodule.span_mono ?_ (mem_span_derivative_products hγ (homogeneous_lift_exactWeight (fun _ => Nat.succ_pos m) hh) hI)
   rintro _ ⟨I, hI, A, hA, rfl⟩
@@ -496,10 +496,10 @@ namespace ArithmeticCore.PolynomialElimination
 
 theorem auxiliaryToCertificateFamily_holds : AuxiliaryToCertificateFamily := by
   intro hc l
-  have hpc : E.GrowthParameters.NonzeroSizeBoundedExistence (E.GrowthParameters.combinedOffset + 2) (E.GrowthParameters.basePowerFourBound l) l :=
-    E.GrowthParameters.isWindowWeight.size_bounded_of_matrix_auxiliary _ _ _ (E.GrowthParameters.isWindowWeight.matrix_auxiliary_of_mass_gap 2 3 _ _ _ (E.GrowthParameters.isWindowWeight.uniform_power_four_mass_gap 2 4 E.GrowthParameters.baseOffset E.GrowthParameters.growthScale
-      (by norm_num [E.GrowthParameters.baseOffset]) (by norm_num [E.GrowthParameters.baseOffset, E.GrowthParameters.growthScale]) l))
-  refine hc (E.GrowthParameters.combinedOffset + 2) (E.GrowthParameters.basePowerFourBound l) l (Nat.succ_pos _) fun p _ K _ _ _ r hr => ?_
+  have hpc : E.params5.NonzeroSizeBoundedExistence (E.params5.combinedOffset + 2) (E.params5.basePowerFourBound l) l :=
+    E.params5.hLowWeight.size_bounded_of_matrix_auxiliary _ _ _ (E.params5.hLowWeight.matrix_auxiliary_of_mass_gap 2 3 _ _ _ (E.params5.hLowWeight.uniform_power_four_mass_gap 2 4 E.params5.baseOffset E.params5.growthScale
+      (by norm_num [E.params5.baseOffset]) (by norm_num [E.params5.baseOffset, E.params5.growthScale]) l))
+  refine hc (E.params5.combinedOffset + 2) (E.params5.basePowerFourBound l) l (Nat.succ_pos _) fun p _ K _ _ _ r hr => ?_
   exact hpc p K r _ hr (by nlinarith)
 
 end ArithmeticCore.PolynomialElimination

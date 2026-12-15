@@ -103,16 +103,16 @@ theorem exists_functional_separating_subgroup (I : AddSubgroup (𝓞 F)) (x₀ :
   rw [QuotientAddGroup.mk'_apply, (QuotientAddGroup.eq_zero_iff x).2 hx, map_zero]
 
 theorem bounded_presentation_of_approx {a r : ℕ} (s : Fin r → 𝓞 F) (sc : Fin a → 𝓞 F)
-    (e : Fin a ↪ Fin r) (hse : ∀ j, s (e j) = sc j) (c : Fin (finrank ℚ F) → Finset (Fin a) → ℤ)
+    (e : Fin a ↪ Fin r) (hRestrict23 : ∀ j, s (e j) = sc j) (c : Fin (finrank ℚ F) → Finset (Fin a) → ℤ)
     (G : ℝ) (hG : 0 < G) (hc : ∀ i J, |(c i J : ℝ)| ≤ 2 * G) (b' : Fin (finrank ℚ F) → F)
     (hb : ∀ i j, Algebra.trace ℚ F (b' i * ((value2 sc (c j) : 𝓞 F) : F)) = if i = j then 1 else 0)
-    (hb' : ∀ i, house (b' i) * G ≤ 4) (tolerance4 C matrixTracedHeight Λ : ℝ) (hErrPos2 : 0 < tolerance4) (hC : 0 ≤ C)
-    (hExpPowEq : ∀ J, house ((squarefreeMonomialDerivative s ∅ J : 𝓞 F) : F) ≤ matrixTracedHeight)
+    (hb' : ∀ i, house (b' i) * G ≤ 4) (tolerance4 C houseBound5 Λ : ℝ) (hErrPos2 : 0 < tolerance4) (hC : 0 ≤ C)
+    (hExpPowEq : ∀ J, house ((squarefreeMonomialDerivative s ∅ J : 𝓞 F) : F) ≤ houseBound5)
     (hApprox46 : ∀ (Y : F →ₗ[ℚ] ℝ) (ξ : Finset (Fin r) → ℤ) (η : ℝ), 0 ≤ η → η ≤ tolerance4 →
       (∀ J, |(ξ J : ℝ) - Y ((squarefreeMonomialDerivative s ∅ J : 𝓞 F) : F)| ≤ η) →
       ∃ h : F, hasIntegralTracePairings (id : 𝓞 F → 𝓞 F) h ∧
         ∀ x : F, |Y x - (Algebra.trace ℚ F (h * x) : ℝ)| ≤ η * C * house x)
-    (hErrorSmall : tolerance4 * (1 + C * matrixTracedHeight) < 1) (hKC : integerKernelApproximationStatement)
+    (hErrorSmall : tolerance4 * (1 + C * houseBound5) < 1) (hKC : integerKernelApproximationStatement)
     (hPowExp2 : ((2 : ℝ) ^ r) ^ 2 / tolerance4 ≤ Real.exp Λ) (hDegExp : 8 * (finrank ℚ F : ℝ) ^ 2 ≤ Real.exp Λ) :
     BoundedIntegralPresentation s Λ := by
   classical
@@ -164,7 +164,7 @@ theorem bounded_presentation_of_approx {a r : ℕ} (s : Fin r → 𝓞 F) (sc : 
       have h3 : ((Algebra.trace ℚ F (h * ((squarefreeMonomialDerivative s ∅ J : 𝓞 F) : F)) : ℚ) : ℝ) = (m J : ℝ) := by
         have := hm J; simp only [id] at this; rw [this]; simp
       rw [h3] at h1
-      have h4 : tolerance4 * C * house ((squarefreeMonomialDerivative s ∅ J : 𝓞 F) : F) ≤ tolerance4 * C * matrixTracedHeight :=
+      have h4 : tolerance4 * C * house ((squarefreeMonomialDerivative s ∅ J : 𝓞 F) : F) ≤ tolerance4 * C * houseBound5 :=
         mul_le_mul_of_nonneg_left (hExpPowEq J) (by positivity)
       have h5 : |((ξ (subsetEquiv J) - m J : ℤ) : ℝ)| < 1 := by
         push_cast
@@ -281,7 +281,7 @@ theorem bounded_presentation_of_approx {a r : ℕ} (s : Fin r → 𝓞 F) (sc : 
       congr 1
       rw [value_coe_eq_sum, map_sum]
       refine Finset.sum_congr rfl fun J' _ => ?_
-      rw [coe_squarefree_monomial_derivative_map s sc e hse]; simp
+      rw [coe_squarefree_monomial_derivative_map s sc e hRestrict23]; simp
     have h3 : ∑ J, ((X J : ℝ) : ℂ) * φ ((squarefreeMonomialDerivative s ∅ J : 𝓞 F) : F) =
         ∑ i, (q i : ℂ) * φ ((value2 sc (c i) : 𝓞 F) : F) := by
       simp only [X]
@@ -339,25 +339,25 @@ theorem near_integral_trace_of_bounds {r a₁ a₃ a₄ : ℕ} (s : Fin r → �
     (hValHouseLe : ∀ i, house ((value2 sc (c i) : 𝓞 F) : F) ≤ 2 * G)
     (h : F) (hh : hasIntegralTracePairings (fun i => value2 sc (c i)) h) (ξ : Finset (Fin r) → ℤ) (η : ℝ)
     (hξ : ∀ J, |((Algebra.trace ℚ F (h * (squarefreeMonomialDerivative s ∅ J : 𝓞 F)) : ℚ) : ℝ) - ξ J| ≤ η)
-    (a : 𝓞 F) (ε : ℝ) (hApproxProp : nearTraceDual (id : 𝓞 F → 𝓞 F) ((a : F) * h) ε) (coeffBound7 uniformHeightOrSubspace badTail : ℝ)
+    (a : 𝓞 F) (ε : ℝ) (hApproxProp : nearTraceDual (id : 𝓞 F → 𝓞 F) ((a : F) * h) ε) (coeffBound7 houseMax radius28 : ℝ)
     (hfin : ∀ x : 𝓞 F, ∃ cf, a ∣ x - value2 restrictedCoeffs cf ∧ ∀ J, |(cf J : ℝ)| ≤ coeffBound7)
-    (hHT : ∀ J, house ((squarefreeMonomialDerivative restrictedCoeffs ∅ J : 𝓞 F) : F) ≤ uniformHeightOrSubspace)
+    (hHT : ∀ J, house ((squarefreeMonomialDerivative restrictedCoeffs ∅ J : 𝓞 F) : F) ≤ houseMax)
     (hinf : ∀ x : 𝓞 F, ∃ (ci : Fin (finrank ℚ F) → Finset (Fin a₄) → ℤ) (x₁ : 𝓞 F),
-      a * x = ∑ i, value2 coeffFour (ci i) * value2 sc (c i) + a * x₁ ∧ house (x₁ : F) ≤ badTail ∧
-      ∀ i J, |(ci i J : ℝ)| ≤ badTail * (1 + house ((a * x : 𝓞 F) : F)))
+      a * x = ∑ i, value2 coeffFour (ci i) * value2 sc (c i) + a * x₁ ∧ house (x₁ : F) ≤ radius28 ∧
+      ∀ i J, |(ci i J : ℝ)| ≤ radius28 * (1 + house ((a * x : 𝓞 F) : F)))
     (x : 𝓞 F) : ∃ m : ℤ, |((Algebra.trace ℚ F (h * x) : ℚ) : ℝ) - m| ≤
       2 ^ a₃ * coeffBound7 * η + finrank ℚ F * 2 ^ a₄ *
-        (badTail * (1 + (finrank ℚ F * (2 * G) + 2 ^ a₃ * coeffBound7 * uniformHeightOrSubspace))) * 2 ^ a₁ * (2 * G) * η +
-      finrank ℚ F * ε * badTail := by
+        (radius28 * (1 + (finrank ℚ F * (2 * G) + 2 ^ a₃ * coeffBound7 * houseMax))) * 2 ^ a₁ * (2 * G) * η +
+      finrank ℚ F * ε * radius28 := by
   classical
   have hη : 0 ≤ η := (abs_nonneg _).trans (hξ ∅)
-  have hInfBoundNonneg : 0 ≤ badTail := by
+  have hInfBoundNonneg : 0 ≤ radius28 := by
     obtain ⟨_, x₁, _, hx₁, _⟩ := hinf 0
     exact (house_nonneg _).trans hx₁
   have hBf : 0 ≤ coeffBound7 := by
     obtain ⟨cf, _, hcf⟩ := hfin 0
     exact (abs_nonneg _).trans (hcf ∅)
-  have hHouseBoundNonneg : 0 ≤ uniformHeightOrSubspace := (house_nonneg _).trans (hHT ∅)
+  have hHouseBoundNonneg : 0 ≤ houseMax := (house_nonneg _).trans (hHT ∅)
   let q : Fin (finrank ℚ F) → ℚ := fun i => Algebra.trace ℚ F (b' i * (x : F))
   let x' : 𝓞 F := x - ∑ i, ⌊q i⌋ • value2 sc (c i)
   have hRemainderEqSub : ((x' : 𝓞 F) : F) = (x : F) - ∑ i,
@@ -400,12 +400,12 @@ theorem near_integral_trace_of_bounds {r a₁ a₃ a₄ : ℕ} (s : Fin r → �
   obtain ⟨cf, ⟨z, hz⟩, hcf⟩ := hfin x'
   obtain ⟨ci, z₁, hz₁, hZOneBound, hci⟩ := hinf z
   obtain ⟨δ, hδ, hDeltaApprox⟩ := hApproxProp
-  have hFixedHouseLe : house ((value2 restrictedCoeffs cf : 𝓞 F) : F) ≤ 2 ^ a₃ * coeffBound7 * uniformHeightOrSubspace := by
+  have hFixedHouseLe : house ((value2 restrictedCoeffs cf : 𝓞 F) : F) ≤ 2 ^ a₃ * coeffBound7 * houseMax := by
     refine (house_value_le_sum restrictedCoeffs cf).trans ?_
-    calc ∑ J, |(cf J : ℝ)| * house ((squarefreeMonomialDerivative restrictedCoeffs ∅ J : 𝓞 F) : F) ≤ ∑ _J : Finset (Fin a₃), coeffBound7 * uniformHeightOrSubspace :=
+    calc ∑ J, |(cf J : ℝ)| * house ((squarefreeMonomialDerivative restrictedCoeffs ∅ J : 𝓞 F) : F) ≤ ∑ _J : Finset (Fin a₃), coeffBound7 * houseMax :=
           Finset.sum_le_sum fun J _ => mul_le_mul (hcf J) (hHT J) (house_nonneg _) hBf
-      _ = 2 ^ a₃ * coeffBound7 * uniformHeightOrSubspace := by simp [Finset.card_univ]; ring
-  have hHouseAZLe : house ((a * z : 𝓞 F) : F) ≤ finrank ℚ F * (2 * G) + 2 ^ a₃ * coeffBound7 * uniformHeightOrSubspace := by
+      _ = 2 ^ a₃ * coeffBound7 * houseMax := by simp [Finset.card_univ]; ring
+  have hHouseAZLe : house ((a * z : 𝓞 F) : F) ≤ finrank ℚ F * (2 * G) + 2 ^ a₃ * coeffBound7 * houseMax := by
     rw [← hz]
     have e1 : ((x' - value2 restrictedCoeffs cf : 𝓞 F) : F) =
         (x' : F) + ((-1 : ℤ) : F) * ((value2 restrictedCoeffs cf : 𝓞 F) : F) := by
@@ -415,7 +415,7 @@ theorem near_integral_trace_of_bounds {r a₁ a₃ a₄ : ℕ} (s : Fin r → �
     refine (house_mul_le _ _).trans ?_
     rw [house_intCast]
     simpa using hFixedHouseLe
-  set coeffBound := badTail * (1 + (finrank ℚ F * (2 * G) + 2 ^ a₃ * coeffBound7 * uniformHeightOrSubspace)) with hTailBoundDef
+  set coeffBound := radius28 * (1 + (finrank ℚ F * (2 * G) + 2 ^ a₃ * coeffBound7 * houseMax)) with hTailBoundDef
   have hCoeffAbsLe : ∀ i J, |(ci i J : ℝ)| ≤ coeffBound := fun i J =>
     (hci i J).trans (mul_le_mul_of_nonneg_left (by linarith) hInfBoundNonneg)
   have hCoeffBoundNonneg : 0 ≤ coeffBound := (abs_nonneg _).trans (hCoeffAbsLe ⟨0, Module.finrank_pos⟩ ∅)
@@ -449,8 +449,8 @@ theorem near_integral_trace_of_bounds {r a₁ a₃ a₄ : ℕ} (s : Fin r → �
     ci k.1 k.2.1 * c k.1 k.2.2) (fun k => k.2.1.map e₄ ∪ k.2.2.map e₁)
   rw [← hFixedValueSum] at hFixedTrace
   rw [← hProductSumCast] at E2
-  have GeometricPointStabilizers : |((Algebra.trace ℚ F (((a : F) * h - δ) * (z₁ : F)) : ℚ) : ℝ)| ≤
-      finrank ℚ F * ε * badTail := by
+  have hTraceAbsLe : |((Algebra.trace ℚ F (((a : F) * h - δ) * (z₁ : F)) : ℚ) : ℝ)| ≤
+      finrank ℚ F * ε * radius28 := by
     refine (abs_trace_le_finrank_mul_house _).trans ?_
     rw [mul_assoc]
     refine mul_le_mul_of_nonneg_left ((house_mul_le _ _).trans ?_) (Nat.cast_nonneg _)

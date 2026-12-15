@@ -18,50 +18,50 @@ section Pairing
 variable {G : Type*} [AddCommGroup G] {h : G → ℝ}
 
 private lemma quad_zero
-    (growthLabelVertex : ∀ x y : G, h (x + y) + h (x - y) = 2 * h x + 2 * h y) : h 0 = 0 := by
-  have := growthLabelVertex 0 0
+    (hParallelogram4 : ∀ x y : G, h (x + y) + h (x - y) = 2 * h x + 2 * h y) : h 0 = 0 := by
+  have := hParallelogram4 0 0
   simp only [add_zero, sub_zero] at this
   linarith
 
 private lemma quad_three_add
-    (growthLabelVertex : ∀ x y : G, h (x + y) + h (x - y) = 2 * h x + 2 * h y) (x y z : G) :
+    (hParallelogram4 : ∀ x y : G, h (x + y) + h (x - y) = 2 * h x + 2 * h y) (x y z : G) :
     h (x + y + z) = h (x + y) + h (y + z) + h (x + z) - h x - h y - h z := by
-  have p2 := growthLabelVertex (x + y) z
-  have hStep16 := growthLabelVertex (x + z) y
-  have hSucc := growthLabelVertex x (y - z)
-  have hAux12 := growthLabelVertex y z
-  rw [show x + z + y = x + y + z by abel, show x + z - y = x - y + z by abel] at hStep16
-  rw [show x + (y - z) = x + y - z by abel, show x - (y - z) = x - y + z by abel] at hSucc
+  have p2 := hParallelogram4 (x + y) z
+  have hIdentSum := hParallelogram4 (x + z) y
+  have hIdentDiff := hParallelogram4 x (y - z)
+  have hIdentYZ := hParallelogram4 y z
+  rw [show x + z + y = x + y + z by abel, show x + z - y = x - y + z by abel] at hIdentSum
+  rw [show x + (y - z) = x + y - z by abel, show x - (y - z) = x - y + z by abel] at hIdentDiff
   linarith
 
 private lemma quad_linear_in_combination
-    (growthLabelVertex : ∀ x y : G, h (x + y) + h (x - y) = 2 * h x + 2 * h y) {k : ℕ} (v : Fin k → ℤ)
+    (hParallelogram4 : ∀ x y : G, h (x + y) + h (x - y) = 2 * h x + 2 * h y) {k : ℕ} (v : Fin k → ℤ)
     (P : Fin k → G) (z : G) :
     h ((∑ i, v i • P i) + z) - h (∑ i, v i • P i) - h z =
       ∑ i, (v i : ℝ) * (h (P i + z) - h (P i) - h z) := by
   let φ : G →+ ℝ := AddMonoidHom.mk' (fun x => h (x + z) - h x - h z) fun x y => by
-    have := quad_three_add growthLabelVertex x y z
+    have := quad_three_add hParallelogram4 x y z
     linarith
   have := map_sum φ (fun i => v i • P i) Finset.univ
   simp only [map_zsmul, zsmul_eq_mul] at this
   exact this
 
 private lemma quad_sum_expand
-    (growthLabelVertex : ∀ x y : G, h (x + y) + h (x - y) = 2 * h x + 2 * h y) {k : ℕ} (v : Fin k → ℤ)
+    (hParallelogram4 : ∀ x y : G, h (x + y) + h (x - y) = 2 * h x + 2 * h y) {k : ℕ} (v : Fin k → ℤ)
     (P : Fin k → G) :
     h (∑ i, v i • P i) =
       ∑ i, ∑ j, (h (P i + P j) - h (P i) - h (P j)) / 2 * (v i : ℝ) * (v j : ℝ) := by
-  have h0 := quad_zero growthLabelVertex
-  have hSBasic := growthLabelVertex (∑ i, v i • P i) (∑ i, v i • P i)
-  rw [sub_self, h0] at hSBasic
-  have e1 := quad_linear_in_combination growthLabelVertex v P (∑ i, v i • P i)
+  have h0 := quad_zero hParallelogram4
+  have hIdentSelf := hParallelogram4 (∑ i, v i • P i) (∑ i, v i • P i)
+  rw [sub_self, h0] at hIdentSelf
+  have e1 := quad_linear_in_combination hParallelogram4 v P (∑ i, v i • P i)
   have e2 : ∀ i, h (P i + ∑ i, v i • P i) - h (P i) - h (∑ i, v i • P i) =
       ∑ j, (v j : ℝ) * (h (P j + P i) - h (P j) - h (P i)) := by
     intro i
-    have := quad_linear_in_combination growthLabelVertex v P (P i)
+    have := quad_linear_in_combination hParallelogram4 v P (P i)
     rw [add_comm (P i)]
     linarith
-  have hQuadraticForm : 2 * h (∑ i, v i • P i) =
+  have hTwiceExpand : 2 * h (∑ i, v i • P i) =
       ∑ i, ∑ j, (h (P i + P j) - h (P i) - h (P j)) * (v i : ℝ) * (v j : ℝ) := by
     rw [show 2 * h (∑ i, v i • P i) = h ((∑ i, v i • P i) + ∑ i, v i • P i) -
       h (∑ i, v i • P i) - h (∑ i, v i • P i) by linarith, e1]
@@ -70,14 +70,14 @@ private lemma quad_sum_expand
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [add_comm (P j) (P i)]
     ring
-  have hHalf2 : ∑ i, ∑ j, (h (P i + P j) - h (P i) - h (P j)) / 2 * (v i : ℝ) * (v j : ℝ) =
+  have hHalfExpand : ∑ i, ∑ j, (h (P i + P j) - h (P i) - h (P j)) / 2 * (v i : ℝ) * (v j : ℝ) =
       (∑ i, ∑ j, (h (P i + P j) - h (P i) - h (P j)) * (v i : ℝ) * (v j : ℝ)) / 2 := by
     rw [Finset.sum_div]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_div]
     refine Finset.sum_congr rfl fun j _ => ?_
     ring
-  rw [hHalf2]
+  rw [hHalfExpand]
   linarith
 
 end Pairing
@@ -99,54 +99,54 @@ private lemma not_torsion_of_linearIndependent {G : Type*} [AddCommGroup G] {k :
   have hsum : ∑ i, ((n : ℤ) * v i) • P i = 0 := by
     simp_rw [mul_smul, ← Finset.smul_sum, natCast_zsmul]
     exact hnx
-  have hZeroTerm := Fintype.linearIndependent_iff.mp hP _ hsum
+  have hCoeffZero := Fintype.linearIndependent_iff.mp hP _ hsum
   refine hWitness (funext fun i => ?_)
-  rcases mul_eq_zero.mp (hZeroTerm i) with h | h
+  rcases mul_eq_zero.mp (hCoeffZero i) with h | h
   · exact absurd h (by exact_mod_cast hn.ne')
   · exact h
 
 theorem lattice_bound_of_height_lower_bound : ReducedBasisReduction := by
-  intro hLatticeNorm growthLabelVertex hLattice5 hHermitian k
+  intro hLatticeNorm hParallelogram4 hLattice hHermitian k
   obtain ⟨_, _, hImported⟩ := hLatticeNorm
-  obtain ⟨c, hc, hl⟩ := hLattice5
+  obtain ⟨c, hc, hl⟩ := hLattice
   have hμ₀ : 0 < c * log 2 := mul_pos hc (log_pos one_lt_two)
   refine ⟨(4 / 3 : ℝ) ^ (k * (k - 1) / 2) / (c * log 2) ^ (k - 1), ?_⟩
-  intro W hΔ hMin2 P hP
-  obtain ⟨A₀, B₀, e, hdisc, hReductionBound, -, hHeightBound4⟩ := hImported W hΔ hMin2
-  have hParallelogram : ∀ x y,
+  intro W hΔ hCurveCond P hP
+  obtain ⟨A₀, B₀, e, hdisc, hReductionBound, -, hHeightBound⟩ := hImported W hΔ hCurveCond
+  have hHeightParallel : ∀ x y,
       canonicalHeight5 (W.baseChange ℚ) (x + y) + canonicalHeight5 (W.baseChange ℚ) (x - y) =
       2 * canonicalHeight5 (W.baseChange ℚ) x + 2 * canonicalHeight5 (W.baseChange ℚ) y := by
     intro x y
-    simp only [hHeightBound4, map_add, map_sub]
-    exact growthLabelVertex A₀ B₀ hdisc (e x) (e y)
+    simp only [hHeightBound, map_add, map_sub]
+    exact hParallelogram4 A₀ B₀ hdisc (e x) (e y)
   have hsize : log 2 ≤ shortCurveHeight A₀ B₀ := by
     unfold shortCurveHeight
     exact log_le_log two_pos (le_max_right _ _)
   have hμ : c * log 2 ≤ c * shortCurveHeight A₀ B₀ := mul_le_mul_of_nonneg_left hsize hc.le
-  have hHeightLower2 : ∀ v : Fin k → ℤ, v ≠ 0 →
+  have hHeightLower : ∀ v : Fin k → ℤ, v ≠ 0 →
       c * shortCurveHeight A₀ B₀ ≤ canonicalHeight5 (W.baseChange ℚ) (∑ i, v i • P i) := by
     intro v hWitness
-    rw [hHeightBound4]
+    rw [hHeightBound]
     refine hl A₀ B₀ hdisc hReductionBound _ fun ht => not_torsion_of_linearIndependent hP hWitness ?_
     have ht' : IsOfFinAddOrder (e (∑ i, v i • P i)) := ht
     exact (Function.Injective.isOfFinAddOrder_iff (f := e.toAddMonoidHom) e.injective).mp ht'
-  let mulSpec : Matrix (Fin k) (Fin k) ℝ := Matrix.of fun i j =>
+  let gramMatrix : Matrix (Fin k) (Fin k) ℝ := Matrix.of fun i j =>
     (canonicalHeight5 (W.baseChange ℚ) (P i + P j) - canonicalHeight5 (W.baseChange ℚ) (P i) -
       canonicalHeight5 (W.baseChange ℚ) (P j)) / 2
-  have hEvalEq6 : ∀ v : Fin k → ℤ, ∑ i, ∑ j, mulSpec i j * (v i : ℝ) * (v j : ℝ) =
+  have hGramQuad : ∀ v : Fin k → ℤ, ∑ i, ∑ j, gramMatrix i j * (v i : ℝ) * (v j : ℝ) =
       canonicalHeight5 (W.baseChange ℚ) (∑ i, v i • P i) := by
     intro v
-    rw [quad_sum_expand hParallelogram v P]
+    rw [quad_sum_expand hHeightParallel v P]
     rfl
-  have hsymm : mulSpec.IsSymm := by
+  have hsymm : gramMatrix.IsSymm := by
     ext i j
-    simp only [mulSpec, Matrix.transpose_apply, Matrix.of_apply, add_comm (P i) (P j)]
+    simp only [gramMatrix, Matrix.transpose_apply, Matrix.of_apply, add_comm (P i) (P j)]
     ring
-  obtain ⟨U, hU⟩ := hHermitian k mulSpec (c * shortCurveHeight A₀ B₀) hsymm (hμ₀.trans_le hμ)
-    fun v hWitness => (hHeightLower2 v hWitness).trans_eq (hEvalEq6 v).symm
+  obtain ⟨U, hU⟩ := hHermitian k gramMatrix (c * shortCurveHeight A₀ B₀) hsymm (hμ₀.trans_le hμ)
+    fun v hWitness => (hHeightLower v hWitness).trans_eq (hGramQuad v).symm
   let Q : Fin k → (W.baseChange ℚ).toAffine.Point := fun l =>
     ∑ i, (U : Matrix (Fin k) (Fin k) ℤ) l i • P i
-  have hAction4 : ∀ l, (fun i => (U : Matrix (Fin k) (Fin k) ℤ) l i) ≠ 0 := by
+  have hRowNe : ∀ l, (fun i => (U : Matrix (Fin k) (Fin k) ℤ) l i) ≠ 0 := by
     intro l hl
     have hz : ∀ i, (U : Matrix (Fin k) (Fin k) ℤ) l i = 0 := fun i => congrFun hl i
     have h1 : ((U : Matrix (Fin k) (Fin k) ℤ) *
@@ -155,14 +155,14 @@ theorem lattice_bound_of_height_lower_bound : ReducedBasisReduction := by
     rw [Matrix.mul_apply] at h1
     simp [hz] at h1
   have hQ : ∀ l, c * shortCurveHeight A₀ B₀ ≤ canonicalHeight5 (W.baseChange ℚ) (Q l) :=
-    fun l => hHeightLower2 _ (hAction4 l)
-  have hProdBound : ∀ l, canonicalHeight5 (W.baseChange ℚ) (Q l) * (c * shortCurveHeight A₀ B₀) ^ (k - 1) ≤
-      (4 / 3 : ℝ) ^ (k * (k - 1) / 2) * mulSpec.det := by
+    fun l => hHeightLower _ (hRowNe l)
+  have hQBound : ∀ l, canonicalHeight5 (W.baseChange ℚ) (Q l) * (c * shortCurveHeight A₀ B₀) ^ (k - 1) ≤
+      (4 / 3 : ℝ) ^ (k * (k - 1) / 2) * gramMatrix.det := by
     intro l
     refine (mul_pow_le_prod (fun m => canonicalHeight5 (W.baseChange ℚ) (Q m))
       (hμ₀.trans_le hμ).le hQ l).trans ?_
-    exact (Finset.prod_congr rfl fun m _ => (hEvalEq6 _).symm).trans_le hU
-  have hInvSmul : ∀ i,
+    exact (Finset.prod_congr rfl fun m _ => (hGramQuad _).symm).trans_le hU
+  have hPExpand : ∀ i,
       P i = ∑ l, ((U⁻¹ : GL (Fin k) ℤ) : Matrix (Fin k) (Fin k) ℤ) i l • Q l := by
     intro i
     have hinv : ∀ m, ∑ l, ((U⁻¹ : GL (Fin k) ℤ) : Matrix (Fin k) (Fin k) ℤ) i l *
@@ -179,14 +179,14 @@ theorem lattice_bound_of_height_lower_bound : ReducedBasisReduction := by
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
   · rw [Submodule.span_le]
     rintro _ ⟨i, rfl⟩
-    rw [hInvSmul i]
+    rw [hPExpand i]
     exact Submodule.sum_mem _ fun l _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨l, rfl⟩)
-  · have hreg : heightPairingDet2 (W.baseChange ℚ) P = mulSpec.det := rfl
+  · have hreg : heightPairingDet2 (W.baseChange ℚ) P = gramMatrix.det := rfl
     rw [hreg, div_mul_eq_mul_div, le_div_iff₀ (pow_pos hμ₀ _)]
     calc canonicalHeight5 (W.baseChange ℚ) (Q l) * (c * log 2) ^ (k - 1)
         ≤ canonicalHeight5 (W.baseChange ℚ) (Q l) * (c * shortCurveHeight A₀ B₀) ^ (k - 1) :=
           mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hμ₀.le hμ _)
             ((hμ₀.trans_le hμ).le.trans (hQ l))
-      _ ≤ _ := hProdBound l
+      _ ≤ _ := hQBound l
 
 end ArithmeticResults

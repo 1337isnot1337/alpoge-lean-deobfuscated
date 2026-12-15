@@ -78,13 +78,12 @@ private lemma reindex_sparse_laurent_convolution (a : ℕ → ℂ) {c : ℤ → 
   ring_nf
 
 theorem HasMatrixLaurentExpansion.j_mul2 {a : ℕ → ℤ} (ha : HasShiftedQExpansion 1 1 modularJ (fun k => (a k : ℂ)))
-    {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} {A : ℕ} {c : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) →
-        ℂ} (hF : HasMatrixLaurentExpansion F A c) :
+    {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} {A : ℕ} {c : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} (hF : HasMatrixLaurentExpansion F A c) :
     HasMatrixLaurentExpansion (fun X τ => modularJ τ * F X τ) (A + p) (fun m X =>
       ∑ k ∈ Finset.range ((m + A + p).toNat + 1), (a k : ℂ) * c (m + p - p * (k : ℤ)) X) := by
   have hp : 0 < p := (Fact.out : p.Prime).pos
   intro X
-  obtain ⟨hFId, hLow4, hcong⟩ := hF X
+  obtain ⟨hFId, hFCoeff, hcong⟩ := hF X
   refine ⟨⟨ha.1.mul hFId.1, fun τ => ?_⟩, fun m hm => ?_, fun m hm => ?_⟩
   · set T := qParam (p : ℝ) τ with hT
     set b : ℕ → ℂ := fun i => if p ∣ i then (a (i / p) : ℂ) else 0
@@ -102,11 +101,11 @@ theorem HasMatrixLaurentExpansion.j_mul2 {a : ℕ → ℤ} (ha : HasShiftedQExpa
       funext k
       simp only [Function.comp_apply, b, dvd_mul_right, ite_true, Nat.mul_div_cancel_left k hp,
         q_param_one_eq_pow3 (p := p), ← pow_mul]
-    have hSumAux14 : HasSum f (T ^ p * modularJ τ) := by
+    have hHasSum : HasSum f (T ^ p * modularJ τ) := by
       have h1 := ha.2 τ
       rw [hcomp, q_param_one_eq_pow3 (p := p), pow_one] at h1
       exact (hinj.hasSum_iff fun i hi => by simp [f, hout i hi]).mp h1
-    have hfNorm : Summable fun i => ‖f i‖ := by
+    have hfSummable : Summable fun i => ‖f i‖ := by
       have h1 := summable_norm_q_series_of_summable (by norm_num) (fun t => (ha.2 t).summable) τ
       have h2 : (fun k => ‖(a k : ℂ) * qParam ((1 : ℕ) : ℝ) τ ^ k‖) =
           (fun i => ‖f i‖) ∘ (p * ·) := by
@@ -116,24 +115,24 @@ theorem HasMatrixLaurentExpansion.j_mul2 {a : ℕ → ℤ} (ha : HasShiftedQExpa
         rw [hk]
       rw [h2] at h1
       exact (hinj.summable_iff fun i hi => by simp [f, hout i hi]).mp h1
-    have hgNormSummable : Summable fun n => ‖g n‖ :=
+    have hgSummable : Summable fun n => ‖g n‖ :=
       summable_norm_q_series_of_summable (by exact_mod_cast hp) (fun t => ((hF X).1.2 t).summable) τ
-    have hProdBound := hasSum_sum_range_mul_of_summable_norm hfNorm hgNormSummable
-    rw [hSumAux14.tsum_eq, (hFId.2 τ).tsum_eq] at hProdBound
-    convert hProdBound using 1
+    have hProdSum := hasSum_sum_range_mul_of_summable_norm hfSummable hgSummable
+    rw [hHasSum.tsum_eq, (hFId.2 τ).tsum_eq] at hProdSum
+    convert hProdSum using 1
     · funext n
-      have hPointwise : ∀ k ∈ Finset.range (n + 1), f k * g (n - k) =
+      have hTermEq : ∀ k ∈ Finset.range (n + 1), f k * g (n - k) =
           (b k * c (((n - k : ℕ) : ℤ) - A) X) * T ^ n := by
         intro k hk
-        have hUpper13 : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+        have hkLe : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
         simp only [f, g]
-        rw [show T ^ n = T ^ k * T ^ (n - k) by rw [← pow_add, Nat.add_sub_cancel' hUpper13]]
+        rw [show T ^ n = T ^ k * T ^ (n - k) by rw [← pow_add, Nat.add_sub_cancel' hkLe]]
         ring
-      rw [Finset.sum_congr rfl hPointwise, ← Finset.sum_mul,
-        reindex_sparse_laurent_convolution (fun k => (a k : ℂ)) (c := fun m => c m X) (fun m hm => hLow4 m hm) n]
+      rw [Finset.sum_congr rfl hTermEq, ← Finset.sum_mul,
+        reindex_sparse_laurent_convolution (fun k => (a k : ℂ)) (c := fun m => c m X) (fun m hm => hFCoeff m hm) n]
       congr 1
-      have htBound6 : ((n : ℤ) - ((A + p : ℕ) : ℤ) + A + p).toNat = n := by omega
-      simp only [htBound6]
+      have hToNat : ((n : ℤ) - ((A + p : ℕ) : ℤ) + A + p).toNat = n := by omega
+      simp only [hToNat]
       refine Finset.sum_congr rfl fun k _ => ?_
       congr 2
       push_cast
@@ -141,18 +140,18 @@ theorem HasMatrixLaurentExpansion.j_mul2 {a : ℕ → ℤ} (ha : HasShiftedQExpa
     · ring
   · have h0 : (m + A + p).toNat = 0 := by push_cast at hm; omega
     simp only [h0, zero_add, Finset.sum_range_one, Nat.cast_zero, mul_zero, sub_zero]
-    rw [hLow4 _ (by push_cast at hm; omega), mul_zero]
+    rw [hFCoeff _ (by push_cast at hm; omega), mul_zero]
   · refine Finset.sum_eq_zero fun k _ => ?_
     rw [hcong, mul_zero]
     simpa [ZMod.natCast_self] using hm
 
-theorem IsBoundedDenominatorMatrixForm.j_mul2 (hGen4 : jSurjectiveOrbits) {a : ℕ → ℤ}
+theorem IsBoundedDenominatorMatrixForm.j_mul2 (hSurjective6 : jSurjectiveOrbits) {a : ℕ → ℤ}
     (ha : HasShiftedQExpansion 1 1 modularJ (fun k => (a k : ℂ))) {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ}
     (hF : IsBoundedDenominatorMatrixForm F) : IsBoundedDenominatorMatrixForm (fun X τ => modularJ τ * F X τ) := by
   obtain ⟨⟨-, hS⟩, A, d, c, hd, hc, hz⟩ := hF
   choose z hz using hz
   have hj : ∀ τ : ℍ, modularJ (ModularGroup.S • τ) = modularJ τ := fun τ =>
-    ((hGen4.2 τ (ModularGroup.S • τ)).2 ⟨ModularGroup.S, rfl⟩).symm
+    ((hSurjective6.2 τ (ModularGroup.S • τ)).2 ⟨ModularGroup.S, rfl⟩).symm
   have hE := hc.j_mul2 ha
   refine ⟨⟨⟨_, _, hE⟩, fun X τ => ?_⟩, A + p, d, _, hd, hE, fun m X =>
     ⟨∑ k ∈ Finset.range ((m + A + p).toNat + 1), a k * z (m + p - p * k) X, ?_⟩⟩

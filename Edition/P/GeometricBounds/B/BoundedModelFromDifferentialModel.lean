@@ -111,15 +111,15 @@ private theorem exists_galois_extension_with_root (F E : Type) [Field F] [Number
   let E₁ := q.SplittingField
   have hsq := Polynomial.SplittingField.splits q
   have hq' : Polynomial.map (algebraMap F E₁) q ≠ 0 := Polynomial.map_ne_zero hq
-  have homogeneous_eq_span_variable_pow : (Polynomial.map (algebraMap F E₁) p).Splits :=
+  have hSplits : (Polynomial.map (algebraMap F E₁) p).Splits :=
     hsq.of_dvd hq' (Polynomial.map_dvd _ (dvd_mul_right _ _))
   have hsr : (Polynomial.map (algebraMap F E₁) (Polynomial.X ^ k - Polynomial.C c)).Splits :=
     hsq.of_dvd hq' (Polynomial.map_dvd _ (dvd_mul_left _ _))
-  have hdeg : (Polynomial.map (algebraMap F E₁) (Polynomial.X ^ k - Polynomial.C c)).degree ≠ 0 := by
+  have hDegNeZero : (Polynomial.map (algebraMap F E₁) (Polynomial.X ^ k - Polynomial.C c)).degree ≠ 0 := by
     rw [Polynomial.degree_map, Polynomial.degree_X_pow_sub_C hk]
     exact_mod_cast hk.ne'
-  obtain ⟨ν, hν⟩ := hsr.exists_eval_eq_zero hdeg
-  let φ : E →ₐ[F] E₁ := Polynomial.IsSplittingField.lift E p homogeneous_eq_span_variable_pow
+  obtain ⟨ν, hν⟩ := hsr.exists_eval_eq_zero hDegNeZero
+  let φ : E →ₐ[F] E₁ := Polynomial.IsSplittingField.lift E p hSplits
   let _ : Algebra E E₁ := φ.toRingHom.toAlgebra
   have : NumberField E₁ := NumberField.of_module_finite F E₁
   have : Algebra.IsSeparable F E₁ := Algebra.IsSeparable.of_integral F E₁
@@ -134,8 +134,7 @@ private theorem alg_of_size_param_of_two_le {g : ℕ} (hg : 2 ≤ g) (l : Fin n)
   · have := congrArg (eval fun o : Option (Fin n) => o.elim (1 : ℤ) fun _ => 0) h
     simp at this
   · rw [sub_eq_add_neg]
-    exact bounded_mono207 hg ((polynomial_bound_properties2 (Option (Fin n)) (Option (Fin n)) 1 1 (MvPolynomial.X none)
-        (-MvPolynomial.X (some l))).2.2.2.2.2.1
+    exact bounded_mono207 hg ((polynomial_bound_properties2 (Option (Fin n)) (Option (Fin n)) 1 1 (MvPolynomial.X none) (-MvPolynomial.X (some l))).2.2.2.2.2.1
       (bounded_X _) ((polynomial_bound_properties2 _ (Option (Fin n)) 1 1 (MvPolynomial.X (some l)) 0).2.2.2.2.1 (bounded_X _)))
 
 private theorem aeval_eq_zero_of_val_aeval_eq_zero (hV : PlaceResidueProperties G) {E : Type} [Field E] (z : ScaledPoint X.K E) {S : ℕ}
@@ -144,12 +143,11 @@ private theorem aeval_eq_zero_of_val_aeval_eq_zero (hV : PlaceResidueProperties 
   (((hV S n X E z hnS hgen).2.2 ι w hw).1 P).2 hP h0
 
 private theorem can_transfer_of_le (hV : PlaceResidueProperties G) {E : Type} [Field E] (z : ScaledPoint X.K E) {σ S : ℕ} (hnS : n ≤ S)
-    (hLeS : σ ≤ S) (h2 : 2 ≤ S) (hgen : X.ContainsElementsOfSize z (G S)) (hL : X.SurjectsOnSmallElements z.val S) :
-        X.SurjectsOnSmallElements z.val σ := by
+    (hLeS : σ ≤ S) (h2 : 2 ≤ S) (hgen : X.ContainsElementsOfSize z (G S)) (hL : X.SurjectsOnSmallElements z.val S) : X.SurjectsOnSmallElements z.val σ := by
   intro L _ ρ y hy
-  obtain ⟨a, ha, hRho7⟩ := hL L ρ y (algOfSize_mono54 hLeS hy)
-  refine ⟨a, ?_, hRho7⟩
-  obtain ⟨H, hHNonneg, hErrorBound, hHeightEq3⟩ := hy
+  obtain ⟨a, ha, hASpec⟩ := hL L ρ y (algOfSize_mono54 hLeS hy)
+  refine ⟨a, ?_, hASpec⟩
+  obtain ⟨H, hHNonneg, hErrorBound, hHeightEq⟩ := hy
   refine ⟨H, hHNonneg, hErrorBound, ?_⟩
   have hw : ∀ o : Option (Fin n), AlgOfSize2 S X.τ (o.elim a X.τ) := by
     intro o; cases o
@@ -157,10 +155,10 @@ private theorem can_transfer_of_le (hV : PlaceResidueProperties G) {E : Type} [F
     · exact X.alg_of_size_param_of_two_le h2 _
   refine X.aeval_eq_zero_of_val_aeval_eq_zero hV z hnS hgen _ hw H (bounded_mono207 hLeS hErrorBound) ?_
   apply ρ.injective
-  rw [← aeval_comp_eq_map_aeval, map_zero, ← hHeightEq3]
+  rw [← aeval_comp_eq_map_aeval, map_zero, ← hHeightEq]
   congr 2
   funext o; cases o
-  · exact hRho7
+  · exact hASpec
   · rfl
 
 end DifferentialField
@@ -185,57 +183,56 @@ private theorem size_mono33 {s s' : ℕ} (h : s ≤ s') (hs : Q.Size2 s) : Q.Siz
 
 end System
 
-private theorem DifferentialField.forGenericSequence_antitone {n : ℕ} {X : DifferentialField n} {E : Type}
-    [Field E] {z : ScaledPoint X.K E} {e e' : ℕ} (h : e' ≤ e)
+private theorem DifferentialField.forGenericSequence_antitone {n : ℕ} {X : DifferentialField n} {E : Type} [Field E] {z : ScaledPoint X.K E} {e e' : ℕ} (h : e' ≤ e)
     (hz : X.ContainsElementsOfSize z e) : X.ContainsElementsOfSize z e' :=
   fun f hf => hz f (algOfSize_mono54 h hf)
 
 theorem bounded_model_of_differential_model2 : FrameReductionImplication := by
-  intro hScale2 G G' hL _ hV hGBound2 exists_bounded_forms s e n Q F _ _ x p₀ T hQs hQEq hx hwt hx0 hns hse hErrorBound3 hsize
+  intro hScale G G' hL _ hV hGBound exists_bounded_forms s e n Q F _ _ x p₀ T hQs hQEq hx hwt hx0 hns hse hErrorBound2 hsize
   have hG := hL.1
   set t : Fin n → F := fun l => Q.pow x (T l) / Q.pow x p₀
-  obtain ⟨s₁, hs₁, hSizeBound37, hForms⟩ := exists_bounded_forms (G s)
+  obtain ⟨s₁, hs₁, hSizeBound37, hS1Spec⟩ := exists_bounded_forms (G s)
   have hsG : s + 2 ≤ G s := add_two_le_apply7 hG s
   have hW : 0 < Q.W := hQEq.weights.1
-  have hsAux3 : 2 * Q.N + Q.W ≤ s := by have := hQs.1; omega
+  have hNWLe : 2 * Q.N + Q.W ≤ s := by have := hQs.1; omega
   have h2 : G s ≤ G^[2] s := hG.1 (by omega)
   have hSizeLeIterateTwo : s₁ ≤ G^[2] s := hSizeBound37
-  have hSizeSpec5 : s₁ ≤ G^[3] e := hSizeLeIterateTwo.trans (iterate_le_iterate_of_le37 hG (i := 2) (j := 3) (by norm_num) hse)
-  have hGsOneLe : G s₁ ≤ G^[3] s := hG.1 hSizeBound37
-  have hGSizeLeIterateThree : G s₁ ≤ G^[3] e := hGsOneLe.trans (iterate_le_iterate_of_le37 hG le_rfl hse)
-  have hGSizeLe : G s₁ ≤ G' s := le_lift_of_le_iterate3 hL hGsOneLe (by norm_num)
+  have hS1Le : s₁ ≤ G^[3] e := hSizeLeIterateTwo.trans (iterate_le_iterate_of_le37 hG (i := 2) (j := 3) (by norm_num) hse)
+  have hGs1Le : G s₁ ≤ G^[3] s := hG.1 hSizeBound37
+  have hGSizeLeIterateThree : G s₁ ≤ G^[3] e := hGs1Le.trans (iterate_le_iterate_of_le37 hG le_rfl hse)
+  have hGSizeLe : G s₁ ≤ G' s := le_lift_of_le_iterate3 hL hGs1Le (by norm_num)
   have hSizeLe13 : s₁ ≤ G' s := le_lift_of_le_iterate3 hL hSizeLeIterateTwo (by norm_num)
   have hNotExceptional5 : ¬ Exceptional2 (G (G^[3] e)) t := fun h =>
-    hErrorBound3 (exceptional_mono (le_lift_of_le_iterate3 hL (i := 4) (Function.iterate_succ_apply' G 3 e).symm.le (by norm_num)) h)
-  obtain ⟨X, E, _, _, _, z, hGalois, hrank, hOver5, hRepr2, hτ, hExpansionAux6, hExpansion22⟩ :=
-    hGBound2 s₁ (G^[3] e) n F t (by omega) hSizeSpec5 hNotExceptional5
+    hErrorBound2 (exceptional_mono (le_lift_of_le_iterate3 hL (i := 4) (Function.iterate_succ_apply' G 3 e).symm.le (by norm_num)) h)
+  obtain ⟨X, E, _, _, _, z, hGalois, hrank, hOver, hRepr, hτ, hExpansionAux6, hExpansion⟩ :=
+    hGBound s₁ (G^[3] e) n F t (by omega) hS1Le hNotExceptional5
   have := hGalois
   have hw₀ : 0 < (Q.wt p₀).toNat := by omega
   obtain ⟨E₁, _, _, _, _, _, _, ν, hν⟩ := exists_galois_extension_with_root F E (x p₀) hw₀
-  have hPointNeZero : algebraMap F E₁ (x p₀) ≠ 0 := (map_ne_zero _).2 hx0
+  have hXp0NeZero : algebraMap F E₁ (x p₀) ≠ 0 := (map_ne_zero _).2 hx0
   have hNuNeZero : ν ≠ 0 := by
     rintro rfl
     rw [zero_pow hw₀.ne'] at hν
-    exact hPointNeZero hν.symm
+    exact hXp0NeZero hν.symm
   set x₁ : Fin Q.N → E₁ := Q.scale_transfer_props ν⁻¹ (algebraMap F E₁ ∘ x) with hx₁
-  obtain ⟨hScaleProps, hPowerValOne, -⟩ := hScale2 Q F E₁ (algebraMap F E₁) x ν⁻¹ hQEq hx (inv_ne_zero hNuNeZero)
+  obtain ⟨hScaleProps, hScaleEq, -⟩ := hScale Q F E₁ (algebraMap F E₁) x ν⁻¹ hQEq hx (inv_ne_zero hNuNeZero)
   have hNormalized5 : x₁ p₀ = 1 := by
     simp only [hx₁, System.scale_transfer_props, Function.comp]
-    rw [← Int.toNat_of_nonneg hwt.le, zpow_natCast, inv_pow, hν, inv_mul_cancel₀ hPointNeZero]
-  have hPowNonnegPrime : ν⁻¹ ^ Q.W * algebraMap F E₁ (Q.pow x p₀) = 1 := by
+    rw [← Int.toNat_of_nonneg hwt.le, zpow_natCast, inv_pow, hν, inv_mul_cancel₀ hXp0NeZero]
+  have hNuPow : ν⁻¹ ^ Q.W * algebraMap F E₁ (Q.pow x p₀) = 1 := by
     have h1 : Q.pow x₁ p₀ = 1 := by
       unfold System.pow
       simp only [hwt, ↓reduceIte, hNormalized5, one_pow]
-    rw [← hPowerValOne p₀]
+    rw [← hScaleEq p₀]
     exact h1
   have hPowRatio : ∀ p, Q.pow x₁ p = algebraMap F E₁ (Q.pow x p / Q.pow x p₀) := by
     intro p
-    have hNonzero : algebraMap F E₁ (Q.pow x p₀) ≠ 0 := fun h => by
-      rw [h, mul_zero] at hPowNonnegPrime
-      exact zero_ne_one hPowNonnegPrime
-    rw [hPowerValOne p, map_div₀, eq_div_iff hNonzero]
-    linear_combination (algebraMap F E₁ (Q.pow x p)) * hPowNonnegPrime
-  have hCompEq12 : algebraMap E E₁ ∘ z.val ∘ X.τ = algebraMap F E₁ ∘ t := by
+    have hPowNeZero : algebraMap F E₁ (Q.pow x p₀) ≠ 0 := fun h => by
+      rw [h, mul_zero] at hNuPow
+      exact zero_ne_one hNuPow
+    rw [hScaleEq p, map_div₀, eq_div_iff hPowNeZero]
+    linear_combination (algebraMap F E₁ (Q.pow x p)) * hNuPow
+  have hCompEq : algebraMap E E₁ ∘ z.val ∘ X.τ = algebraMap F E₁ ∘ t := by
     rw [hτ]
     funext l
     simp [IsScalarTower.algebraMap_apply F E E₁]
@@ -245,16 +242,16 @@ theorem bounded_model_of_differential_model2 : FrameReductionImplication := by
     nlinarith
   have hAlgSize9 : ∀ p, AlgOfSize2 (G s) (algebraMap E E₁ ∘ z.val ∘ X.τ) (x₁ p) := by
     intro p
-    rw [hCompEq12]
+    rw [hCompEq]
     by_cases hp : 0 < Q.wt p
     · have hdvd : Q.wt p ≤ (Q.W : ℤ) := Int.le_of_dvd (by exact_mod_cast hW) (hQEq.weights.2.1 p hp.ne')
       have hk : 0 < Q.W / (Q.wt p).toNat := Nat.div_pos (by omega) (by omega)
-      have hInW : Q.W / (Q.wt p).toNat ≤ Q.W := Nat.div_le_self _ _
-      have hRoot5 : x₁ p ^ (Q.W / (Q.wt p).toNat) = algebraMap F E₁ (Q.pow x p / Q.pow x p₀) := by
+      have hDivLe : Q.W / (Q.wt p).toNat ≤ Q.W := Nat.div_le_self _ _
+      have hX1Pow : x₁ p ^ (Q.W / (Q.wt p).toNat) = algebraMap F E₁ (Q.pow x p / Q.pow x p₀) := by
         rw [← hPowRatio p]
         unfold System.pow
         simp only [hp, ↓reduceIte]
-      have h := alg_of_size_of_pow hk (hRoot5 ▸ algOfSize_map3 (algebraMap F E₁) (hsize p))
+      have h := alg_of_size_of_pow hk (hX1Pow ▸ algOfSize_map3 (algebraMap F E₁) (hsize p))
       refine algOfSize_mono54 ?_ h
       have : s * (Q.W / (Q.wt p).toNat) ≤ s * s := Nat.mul_le_mul_left _ (by omega)
       omega
@@ -265,34 +262,33 @@ theorem bounded_model_of_differential_model2 : FrameReductionImplication := by
       · have : x₁ p = 1 := by simp [hx₁, System.scale_transfer_props, h1, hw0]
         rw [this]
         exact algOfSize_one7 (by      omega)
-  have hGeneric3 : X.ContainsElementsOfSize z (G s₁) := DifferentialField.forGenericSequence_antitone hGSizeLeIterateThree hRepr2
-  have hGenericBound := X.can_transfer_of_le hV z (σ := G s) (S := s₁) (by omega) hs₁.le (by omega) hGeneric3 hExpansion22
-  choose x' hxSize hLiftPointwise using fun p => hGenericBound E₁ (algebraMap E E₁) (x₁ p) (hAlgSize9 p)
+  have hGeneric3 : X.ContainsElementsOfSize z (G s₁) := DifferentialField.forGenericSequence_antitone hGSizeLeIterateThree hRepr
+  have hBoundX := X.can_transfer_of_le hV z (σ := G s) (S := s₁) (by omega) hs₁.le (by omega) hGeneric3 hExpansion
+  choose x' hxSize hLiftPointwise using fun p => hBoundX E₁ (algebraMap E E₁) (x₁ p) (hAlgSize9 p)
   have hLiftComp5 : algebraMap E E₁ ∘ z.val ∘ x' = x₁ := funext hLiftPointwise
-  have hSpecialization7 : Q.IsPoint2 (z.val ∘ x') := Q.is_point_of_comp (algebraMap E E₁) _ (by rw [hLiftComp5]; exact hScaleProps)
-  have product_le_saturatedFamily : X.StructuralData (G s) x' := ⟨by omega, hxSize⟩
-  obtain ⟨hPAux, hFormsAux, hFormsBound, hcard, hfo, hFormsSpec⟩ := hForms n Q X E z x' (Q.size_mono33 (by omega) hQs) hQEq
-    (by omega) product_le_saturatedFamily (DifferentialField.forGenericSequence_antitone (iterate_le_iterate_of_le37 hG (i :=
-        2) (j := 3) (by norm_num) hse) hRepr2) hExpansionAux6 hExpansion22 hSpecialization7
-  have hwAux4 : ∀ p, AlgOfSize2 s₁ X.τ (x' p) := fun p => algOfSize_mono54 hs₁.le (hxSize p)
+  have hQProp : Q.IsPoint2 (z.val ∘ x') := Q.is_point_of_comp (algebraMap E E₁) _ (by rw [hLiftComp5]; exact hScaleProps)
+  have hXSize : X.StructuralData (G s) x' := ⟨by omega, hxSize⟩
+  obtain ⟨formsList, hFormsAux, hFormsBound, hcard, hfo, hFormsSpec⟩ := hS1Spec n Q X E z x' (Q.size_mono33 (by omega) hQs) hQEq
+    (by omega) hXSize (DifferentialField.forGenericSequence_antitone (iterate_le_iterate_of_le37 hG (i := 2) (j := 3) (by norm_num) hse) hRepr) hExpansionAux6 hExpansion hQProp
+  have hAlgSize : ∀ p, AlgOfSize2 s₁ X.τ (x' p) := fun p => algOfSize_mono54 hs₁.le (hxSize p)
   have hLiftNormalized : x' p₀ = 1 := by
     have hWitness : z.val (x' p₀) = 1 := (algebraMap E E₁).injective (by rw [map_one]; exact (hLiftPointwise p₀).trans hNormalized5)
-    have h := X.aeval_eq_zero_of_val_aeval_eq_zero hV z (S := s₁) (by omega) hGeneric3 x' hwAux4 (MvPolynomial.X p₀ - 1)
+    have h := X.aeval_eq_zero_of_val_aeval_eq_zero hV z (S := s₁) (by omega) hGeneric3 x' hAlgSize (MvPolynomial.X p₀ - 1)
       (bounded_mono207 (by omega) (bounded_X_sub_one p₀)) (by simp [hWitness])
     simpa [sub_eq_zero] using h
-  have hPowLeT2 : ∀ l, Q.pow x' (T l) = X.τ l := by
+  have hPowT : ∀ l, Q.pow x' (T l) = X.τ l := by
     intro l
     let w : Fin Q.N ⊕ Fin n → X.K := Sum.elim x' X.τ
     let A : MvPolynomial (Fin Q.N ⊕ Fin n) ℤ :=
       if 0 < Q.wt (T l) then MvPolynomial.X (Sum.inl (T l)) ^ (Q.W / (Q.wt (T l)).toNat) else 0
-    have hGeneratedAux : ∀ (K : Type) [Field K] (v : Fin Q.N ⊕ Fin n → K),
+    have hUniversal : ∀ (K : Type) [Field K] (v : Fin Q.N ⊕ Fin n → K),
         aeval v (A - MvPolynomial.X (Sum.inr l)) = Q.pow (v ∘ Sum.inl) (T l) - v (Sum.inr l) := by
       intro K _ v
       simp only [A, System.pow]
       split_ifs <;> simp
-    have hGenerated10 : ∀ i, AlgOfSize2 s₁ X.τ (w i) := by
+    have hWAlgSize : ∀ i, AlgOfSize2 s₁ X.τ (w i) := by
       rintro (p | l)
-      exacts [hwAux4 p, X.alg_of_size_param_of_two_le (by omega) l]
+      exacts [hAlgSize p, X.alg_of_size_param_of_two_le (by omega) l]
     have hA : Bounded2 s A := by
       simp only [A]
       split_ifs
@@ -300,37 +296,34 @@ theorem bounded_model_of_differential_model2 : FrameReductionImplication := by
       · exact (polynomial_bound_properties2 (Fin Q.N ⊕ Fin n) (Fin Q.N ⊕ Fin n) s s 0 0).2.1
     have hPb : Bounded2 s₁ (A - MvPolynomial.X (Sum.inr l)) := by
       rw [sub_eq_add_neg]
-      refine bounded_mono207 (g := s + 1) (by omega) ((polynomial_bound_properties2 _ (Fin Q.N ⊕ Fin n) s s A
-          (-MvPolynomial.X (Sum.inr l))).2.2.2.2.2.1 hA ?_)
+      refine bounded_mono207 (g := s + 1) (by omega) ((polynomial_bound_properties2 _ (Fin Q.N ⊕ Fin n) s s A (-MvPolynomial.X (Sum.inr l))).2.2.2.2.2.1 hA ?_)
       exact (polynomial_bound_properties2 _ (Fin Q.N ⊕ Fin n) s s (MvPolynomial.X (Sum.inr l)) 0).2.2.2.2.1
         (bounded_mono207 (by omega) (bounded_X _))
-    have h := X.aeval_eq_zero_of_val_aeval_eq_zero hV z (by omega) hGeneric3 w hGenerated10 _ hPb ?_
-    · rw [hGeneratedAux] at h
+    have h := X.aeval_eq_zero_of_val_aeval_eq_zero hV z (by omega) hGeneric3 w hWAlgSize _ hPb ?_
+    · rw [hUniversal] at h
       simpa [w, sub_eq_zero] using h
-    · rw [hGeneratedAux]
+    · rw [hUniversal]
       apply (algebraMap E E₁).injective
       rw [map_sub, map_zero, ← Q.pow_comp_ringHom, sub_eq_zero]
       have h1 : algebraMap E E₁ ∘ (z.val ∘ w) ∘ Sum.inl = x₁ := by rw [← hLiftComp5]; rfl
-      have h2 := congrFun hCompEq12 l
+      have h2 := congrFun hCompEq l
       simp only [Function.comp_apply] at h2
       rw [h1, hPowRatio]
       exact h2.symm
   refine ⟨X, E, inferInstance, inferInstance, inferInstance, z, x', hGalois, hrank.trans hGSizeLe, ?_,
-    DifferentialField.forGenericSequence_antitone (show e ≤ G^[3] e from iterate_le_iterate_of_le37 hG (i :=
-        0) (by norm_num) le_rfl) hRepr2, ?_, ?_, hfo⟩
-  · obtain ⟨h1, h2, r, w, ⟨hr, hw⟩, h3, h4⟩ := hOver5
+    DifferentialField.forGenericSequence_antitone (show e ≤ G^[3] e from iterate_le_iterate_of_le37 hG (i := 0) (by norm_num) le_rfl) hRepr, ?_, ?_, hfo⟩
+  · obtain ⟨h1, h2, r, w, ⟨hr, hw⟩, h3, h4⟩ := hOver
     exact ⟨h1.trans hGSizeLe, h2, r, w, ⟨hr.trans hGSizeLe, fun i => algOfSize_mono54 hGSizeLe (hw i)⟩, h3, h4⟩
-  · obtain ⟨-, -, r, w, ⟨hr, hw⟩, h3, -⟩ := hOver5
+  · obtain ⟨-, -, r, w, ⟨hr, hw⟩, h3, -⟩ := hOver
     refine ⟨Q.size_mono33 (le_lift_of_le_iterate3 hL (i := 0) le_rfl (by norm_num)) hQs,
       ⟨X.basis.1, by omega, r, hr.trans hGSizeLe, w, fun i => algOfSize_mono54 hGSizeLe (hw i), h3⟩,
-      ⟨hPAux, hFormsAux, hcard.trans (by exact_mod_cast (le_lift_of_le_iterate3 hL (i := 2) le_rfl (by norm_num))),
-          ⟨p₀, hwt, hLiftNormalized⟩,
-        fun l => ⟨T l, hPowLeT2 l⟩⟩, fun w hw => ?_⟩
+      ⟨formsList, hFormsAux, hcard.trans (by exact_mod_cast (le_lift_of_le_iterate3 hL (i := 2) le_rfl (by norm_num))), ⟨p₀, hwt, hLiftNormalized⟩,
+        fun l => ⟨T l, hPowT l⟩⟩, fun w hw => ?_⟩
     obtain ⟨⟨hr', hw'⟩, hd⟩ := hFormsSpec w hw
     refine ⟨⟨hr'.trans hSizeLe13, fun i => algOfSize_mono54 hSizeLe13 (hw' i)⟩, fun p hp => ?_⟩
     obtain ⟨a, ha, ha'⟩ := hd p hp
     exact ⟨a, algOfSize_mono54 hSizeLe13 ha, ha'⟩
-  · refine ⟨hSpecialization7, hFormsBound, E₁, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+  · refine ⟨hQProp, hFormsBound, E₁, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
       inferInstance, ν, hNuNeZero, ?_⟩
     rw [hLiftComp5]
     funext p

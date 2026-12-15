@@ -56,9 +56,9 @@ theorem bidefinable_bounded_quantifiers {R : α × ℕ → (ℕ → ℂ) → Pro
 theorem definable_fintype_quantifiers {ι : α → Type} [∀ a, Fintype (ι a)] {e : ∀ a, ι a → β} {R : α × β → (ℕ → ℂ) → Prop}
     (he : IsComputableEnumeration2 e) (hR : IsDiophantineRel R) :
     (IsDiophantineRel fun a x => ∀ i, R (a, e a i) x) ∧ IsDiophantineRel fun a x => ∃ i, R (a, e a i) x := by
-  obtain ⟨L, hL, hMain3⟩ := he
+  obtain ⟨L, hL, hLSpec⟩ := he
   have hmem : ∀ a b, b ∈ L a ↔ ∃ i, e a i = b := fun a b => by
-    rw [← Multiset.mem_coe, hMain3]
+    rw [← Multiset.mem_coe, hLSpec]
     simp
   refine ⟨diophantine_congr (D.all hR hL) fun a x => ?_, diophantine_congr (D.any hR hL) fun a x => ?_⟩
   · simp only [hmem, forall_exists_index, forall_apply_eq_imp_iff]
@@ -66,22 +66,22 @@ theorem definable_fintype_quantifiers {ι : α → Type} [∀ a, Fintype (ι a)]
 
 end FunctionClosureStep
 
-theorem definable_function_closure_package : FunctionClosureStep := fun correctness uniformThetaSelfBound D =>
-  { comp := fun hφ hf hWitness => FunctionClosureStep.interp_tree_reindex D hφ hf hWitness
-    var := fun hf => FunctionClosureStep.definable_var D uniformThetaSelfBound hf
-    int := fun hf => FunctionClosureStep.definable_int_cast D uniformThetaSelfBound hf
-    val := fun hc hφ => FunctionClosureStep.definable_poly_eval D uniformThetaSelfBound hc hφ
+theorem definable_function_closure_package : FunctionClosureStep := fun correctness closure D =>
+  { comp := fun hφ hf hv => FunctionClosureStep.interp_tree_reindex D hφ hf hv
+    var := fun hf => FunctionClosureStep.definable_var D closure hf
+    int := fun hf => FunctionClosureStep.definable_int_cast D closure hf
+    val := fun hc hφ => FunctionClosureStep.definable_poly_eval D closure hc hφ
     add := fun hφ hψ => FunctionClosureStep.definable_add D correctness hφ hψ
     sub := fun hφ hψ => FunctionClosureStep.definable_sub D correctness hφ hψ
     mul := fun hφ hψ => FunctionClosureStep.definable_mul D correctness hφ hψ
     div := fun hφ hψ => FunctionClosureStep.definable_div D correctness hφ hψ
-    pow := fun hφ hn => FunctionClosureStep.definable_pow D uniformThetaSelfBound hφ hn
+    pow := fun hφ hn => FunctionClosureStep.definable_pow D closure hφ hn
     ite := fun hb hφ hψ => FunctionClosureStep.interp_tree_ite D hb hφ hψ
     cons := fun hφ hψ => FunctionClosureStep.definable_prepend D hφ hψ
-    pick := fun hT hψ => FunctionClosureStep.definable_select_coords D uniformThetaSelfBound hT hψ
+    pick := fun hT hψ => FunctionClosureStep.definable_select_coords D closure hT hψ
     sum := fun hφ hl => FunctionClosureStep.definable_list_sum D hφ hl
     prod := fun hφ hl => FunctionClosureStep.definable_list_prod D hφ hl
-    det := fun hn hφ => FunctionClosureStep.interp_det D uniformThetaSelfBound hn hφ
+    det := fun hn hφ => FunctionClosureStep.interp_det D closure hn hφ
     extend8 := fun he hφ => FunctionClosureStep.definable_fintype_sum_and_prod D he hφ
     eq := fun hφ hψ => FunctionClosureStep.bidefinable_eq D correctness hφ hψ
     not := fun hR => FunctionClosureStep.bidefinable_not hR

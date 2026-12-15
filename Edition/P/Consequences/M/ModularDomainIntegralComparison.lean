@@ -27,12 +27,12 @@ private lemma volume_fd_diff_fdo_eq_zero :
   rw [ModularGroup.coe_fd, ModularGroup.coe_fdo]
   refine measure_mono_null (t := Metric.sphere (0 : ℂ) 1 ∪
     ({z : ℂ | z.re = 1 / 2} ∪ {z : ℂ | z.re = -(1 / 2)})) ?_ ?_
-  · rintro z ⟨⟨hMapAux4, hn, hTailBound⟩, hnot⟩
+  · rintro z ⟨⟨hzIn, hn, hzCond⟩, hnot⟩
     simp only [Set.mem_ofPred_eq, not_and, not_lt] at hnot
     rcases eq_or_lt_of_le hn with h | h
     · left; simp [h.symm]
     · right
-      have h2 : |z.re| = 1 / 2 := le_antisymm hTailBound (hnot hMapAux4 h)
+      have h2 : |z.re| = 1 / 2 := le_antisymm hzCond (hnot hzIn h)
       rcases (abs_eq (by norm_num : (0 : ℝ) ≤ 1 / 2)).mp h2 with h3 | h3
       · left; exact h3
       · right; exact h3
@@ -52,12 +52,12 @@ private lemma interior_orbit_representatives_unique {M : ℕ} {σ₁ σ₂ : SL(
   obtain ⟨γ, hγ⟩ := MulAction.mem_orbit_iff.mp (Quotient.eq''.mp h)
   rw [Subgroup.smul_def] at hγ
   set g : SL(2, ℤ) := σ₁.out * (γ : SL(2, ℤ)) * (σ₂.out)⁻¹ with hg
-  have hgTau : g • τ₂ = τ₁ := by
+  have hSmulEq : g • τ₂ = τ₁ := by
     simp only [g, mul_smul, hγ, smul_inv_smul]
-  have hg₁ : g • τ₂ ∈ ModularGroup.fdo := hgTau ▸ h₁
+  have hg₁ : g • τ₂ ∈ ModularGroup.fdo := hSmulEq ▸ h₁
   have hτ : τ₁ = τ₂ := by
     have := ModularGroup.eq_smul_self_of_mem_fdo_mem_fdo h₂ hg₁
-    rw [hgTau] at this; exact this.symm
+    rw [hSmulEq] at this; exact this.symm
   refine ⟨?_, hτ⟩
   have hconj : (σ₁.out)⁻¹ * σ₂.out = (γ : SL(2, ℤ)) * ((σ₂.out)⁻¹ * g⁻¹ * σ₂.out) := by
     simp only [g]; group
@@ -72,12 +72,12 @@ private lemma interior_orbit_representatives_unique {M : ℕ} {σ₁ σ₂ : SL(
 theorem modular_integral_comparison : PeriodEstimateOfDegreeBound := by
   intro hE hA hL hT hI M f a c D L hM hc ha hf hP hD
   obtain ⟨D', hD', hle⟩ := hI M f a c L hM hc ha hf hP
-  have hDLe : D' = D := by
+  have hDEq : D' = D := by
     have := hD'.symm.trans hD
     exact_mod_cast this
-  rw [hDLe] at hle
+  rw [hDEq] at hle
   refine le_antisymm hle ?_
-  obtain ⟨-, hDiff2, -, -⟩ := hE M f a hM hf
+  obtain ⟨-, hEProp, -, -⟩ := hE M f a hM hf
   have : Countable (Matrix (Fin 2) (Fin 2) ℤ) := inferInstanceAs (Countable (Fin 2 → Fin 2 → ℤ))
   have : Countable SL(2, ℤ) := Subtype.countable
   have : Countable (SL(2, ℤ) ⧸ Gamma0 M) := Quotient.countable
@@ -86,8 +86,8 @@ theorem modular_integral_comparison : PeriodEstimateOfDegreeBound := by
   set H : Set ℂ := {z | 0 < z.im} with hHDef
   have hOpenH : IsOpen H := isOpen_lt continuous_const Complex.continuous_im
   set S : Set ℂ := ((↑) : ℍ → ℂ) '' ModularGroup.fdo with hS4
-  have hOpenS : IsOpen S := UpperHalfPlane.isOpenEmbedding_coe.isOpenMap _ ModularGroup.isOpen_fdo
-  have hApproxOf : S ⊆ H := by
+  have hSOpen : IsOpen S := UpperHalfPlane.isOpenEmbedding_coe.isOpenMap _ ModularGroup.isOpen_fdo
+  have hSSubH : S ⊆ H := by
     rintro _ ⟨t, -, rfl⟩
     exact t.im_pos
   set G : (SL(2, ℤ) ⧸ Gamma0 M) → ℂ → ℂ :=
@@ -95,7 +95,7 @@ theorem modular_integral_comparison : PeriodEstimateOfDegreeBound := by
   have hG : ∀ σ, ∀ z ∈ H, HasDerivAt (G σ)
       ((c : ℂ) * (2 * π * Complex.I * ((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) (ofComplex z))) z := by
     intro σ z hz
-    have h := (hDiff2 (σ.out)⁻¹ ⟨z, hz⟩).const_mul (c : ℂ)
+    have h := (hEProp (σ.out)⁻¹ ⟨z, hz⟩).const_mul (c : ℂ)
     rw [ofComplex_apply_of_im_pos hz]
     exact h
   have hdiff : ∀ σ, DifferentiableOn ℂ (G σ) H :=
@@ -105,13 +105,13 @@ theorem modular_integral_comparison : PeriodEstimateOfDegreeBound := by
     ((hdiff σ).analyticOnNhd hOpenH).deriv.continuousOn.isOpen_inter_preimage hOpenH
       isOpen_compl_singleton
   set s : (SL(2, ℤ) ⧸ Gamma0 M) → Set ℂ := fun σ => S ∩ U σ with hsDef
-  have hALe : ∀ σ, AEMeasurable (fun w : ℂ => ((s σ ∩ G σ ⁻¹' {w}).encard : ℝ≥0∞)) ∧
+  have hMeasCount : ∀ σ, AEMeasurable (fun w : ℂ => ((s σ ∩ G σ ⁻¹' {w}).encard : ℝ≥0∞)) ∧
       ∫⁻ w : ℂ, ((s σ ∩ G σ ⁻¹' {w}).encard : ℝ≥0∞) = ∫⁻ z in s σ, ‖deriv (G σ) z‖ₑ ^ 2 :=
     fun σ => hA (G σ) (U σ) (s σ) (hUopen σ) ((hdiff σ).mono Set.inter_subset_left)
-      Set.inter_subset_right (hOpenS.inter (hUopen σ)).measurableSet
+      Set.inter_subset_right (hSOpen.inter (hUopen σ)).measurableSet
       (Set.countable_empty.mono fun z hz => (hz.1.2 hz.2).elim)
   set n : ℂ → ℝ≥0∞ := fun w => ∑' σ, ((s σ ∩ G σ ⁻¹' {w}).encard : ℝ≥0∞) with hnEq2
-  have hn : AEMeasurable n := AEMeasurable.tsum fun σ => (hALe σ).1
+  have hn : AEMeasurable n := AEMeasurable.tsum fun σ => (hMeasCount σ).1
   have hbound : ∀ w : ℂ, ∑' l : L.lattice, n (w + l) ≤ D := by
     intro w
     set A : Set (L.lattice × (SL(2, ℤ) ⧸ Gamma0 M) × ℂ) :=
@@ -136,9 +136,9 @@ theorem modular_integral_comparison : PeriodEstimateOfDegreeBound := by
       refine Set.encard_le_encard_of_injOn
         (f := fun x => (Quotient.mk'' ((x.2.1.out)⁻¹ • ofComplex x.2.2) :
           MulAction.orbitRel.Quotient (Gamma0 M) ℍ)) ?_ ?_
-      · rintro ⟨l, σ, z⟩ ⟨-, hGZero2⟩
+      · rintro ⟨l, σ, z⟩ ⟨-, hzMem2⟩
         refine ⟨_, rfl, ?_⟩
-        have h1 : G σ z = w + l := hGZero2
+        have h1 : G σ z = w + l := hzMem2
         simp only [hGEq2] at h1
         rw [h1, add_sub_cancel_left]
         exact l.2
@@ -154,7 +154,7 @@ theorem modular_integral_comparison : PeriodEstimateOfDegreeBound := by
     rw [hD] at hO
     calc (A.encard : ℝ≥0∞) ≤ ((D : ℕ∞) : ℝ≥0∞) := ENat.toENNReal_le.mpr hO
       _ = D := by simp
-  have hNormSq9 : ∀ σ, ∀ z ∈ H, ‖deriv (G σ) z‖ₑ ^ 2 =
+  have hDerivNormSq : ∀ σ, ∀ z ∈ H, ‖deriv (G σ) z‖ₑ ^ 2 =
       ENNReal.ofReal K * ‖((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) (ofComplex z)‖ₑ ^ 2 := by
     intro σ z hz
     rw [(hG σ z hz).deriv, ← ofReal_norm, ← ofReal_norm,
@@ -164,34 +164,34 @@ theorem modular_integral_comparison : PeriodEstimateOfDegreeBound := by
     simp only [norm_mul, Complex.norm_natCast, Complex.norm_real, Complex.norm_I,
       Complex.norm_ofNat, Real.norm_eq_abs, abs_of_pos Real.pi_pos, hKDef]
     ring
-  have hMass : ∀ σ, ∫⁻ z in s σ, ‖deriv (G σ) z‖ₑ ^ 2 =
+  have hLintegral : ∀ σ, ∫⁻ z in s σ, ‖deriv (G σ) z‖ₑ ^ 2 =
       ENNReal.ofReal K * squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) ModularGroup.fdo := by
     intro σ
-    have hZeroTerm : ∫⁻ z in S \ U σ, ‖deriv (G σ) z‖ₑ ^ 2 = 0 := by
-      rw [setLIntegral_congr_fun (hOpenS.measurableSet.diff (hUopen σ).measurableSet)
+    have hIntegralZero : ∫⁻ z in S \ U σ, ‖deriv (G σ) z‖ₑ ^ 2 = 0 := by
+      rw [setLIntegral_congr_fun (hSOpen.measurableSet.diff (hUopen σ).measurableSet)
         (g := fun _ => 0) ?_]
       · simp
-      · rintro z ⟨hzLeS, hzMem⟩
+      · rintro z ⟨hzS, hzNotU⟩
         have h0 : deriv (G σ) z = 0 := by
           by_contra hNonzero
-          exact hzMem ⟨hApproxOf hzLeS, hNonzero⟩
+          exact hzNotU ⟨hSSubH hzS, hNonzero⟩
         simp [h0]
     calc ∫⁻ z in s σ, ‖deriv (G σ) z‖ₑ ^ 2 = ∫⁻ z in S, ‖deriv (G σ) z‖ₑ ^ 2 := by
-          rw [← lintegral_inter_add_sdiff _ S (hUopen σ).measurableSet, hZeroTerm, add_zero]
+          rw [← lintegral_inter_add_sdiff _ S (hUopen σ).measurableSet, hIntegralZero, add_zero]
       _ = ∫⁻ z in S, ENNReal.ofReal K *
             ‖((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) (ofComplex z)‖ₑ ^ 2 :=
-          setLIntegral_congr_fun hOpenS.measurableSet fun z hz => hNormSq9 σ z (hApproxOf hz)
+          setLIntegral_congr_fun hSOpen.measurableSet fun z hz => hDerivNormSq σ z (hSSubH hz)
       _ = _ := by rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]; rfl
   have hint : ∫⁻ w, n w = ENNReal.ofReal K * ENNReal.ofReal (peterssonNormSquared f) := by
-    rw [lintegral_tsum fun σ => (hALe σ).1, (hT M f hM).1, ← ENNReal.tsum_mul_left]
+    rw [lintegral_tsum fun σ => (hMeasCount σ).1, (hT M f hM).1, ← ENNReal.tsum_mul_left]
     refine tsum_congr fun σ => ?_
-    rw [(hALe σ).2, hMass σ, norm_sq_integral_fdo_eq_fd]
-  have hFoldZero := (hL L n (D : ℝ≥0∞) hn).2.1 (Filter.Eventually.of_forall hbound)
-  have hCovolumePos2 := (hL L n (D : ℝ≥0∞) hn).2.2
+    rw [(hMeasCount σ).2, hLintegral σ, norm_sq_integral_fdo_eq_fd]
+  have hBoundAE := (hL L n (D : ℝ≥0∞) hn).2.1 (Filter.Eventually.of_forall hbound)
+  have hIntEq := (hL L n (D : ℝ≥0∞) hn).2.2
   rw [hint, ← ENNReal.ofReal_mul hK, ← ENNReal.ofReal_natCast,
-    ← ENNReal.ofReal_mul (Nat.cast_nonneg _)] at hFoldZero
-  rcases ENNReal.ofReal_le_ofReal_iff'.mp hFoldZero with h | h
+    ← ENNReal.ofReal_mul (Nat.cast_nonneg _)] at hBoundAE
+  rcases ENNReal.ofReal_le_ofReal_iff'.mp hBoundAE with h | h
   · exact h
-  · exact h.trans (mul_nonneg (Nat.cast_nonneg _) hCovolumePos2.le)
+  · exact h.trans (mul_nonneg (Nat.cast_nonneg _) hIntEq.le)
 
 end ArithmeticResults

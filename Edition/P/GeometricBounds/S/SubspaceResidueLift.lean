@@ -67,7 +67,7 @@ theorem FrobeniusPointReduction.exists_residue_linearIndependent_span (W : Submo
   obtain ⟨q, hValOne26, hq⟩ := D.exists_common_denominator_valuation_one he s
   have q0 : q ≠ 0 := by rintro rfl; simp at hValOne26
   let r : D.V := ⟨q⁻¹, (D.V.valuation_le_one_iff _).1 (by rw [map_inv₀, hValOne26, inv_one])⟩
-  have hrZeroCond : D.ρ r ≠ 0 := by simp [D.reduce_eq_zero_iff_valuation_lt_one, r, hValOne26]
+  have hRhoRNeZero : D.ρ r ≠ 0 := by simp [D.reduce_eq_zero_iff_valuation_lt_one, r, hValOne26]
   have hp : LinearIndependent D.κ fun a : ℕ => AdjoinSimple.gen D.κ (D.ρ D.φ) ^ a :=
     .of_comp D.κ⟮D.ρ D.φ⟯.val.toLinearMap <| by
       simpa [Function.comp_def] using Polynomial.basisMonomials D.κ |>.linearIndependent.map'
@@ -75,7 +75,7 @@ theorem FrobeniusPointReduction.exists_residue_linearIndependent_span (W : Submo
         (LinearMap.ker_eq_bot.2 (transcendental_iff_injective.1 D.reduce_phi_transcendental_and_finite.1))
   have hu : LinearIndependent D.κ fun p : ℕ × Fin n => D.ρ (r * (D.φ ^ p.1 * e p.2)) := by
     simpa [Function.comp_def, IntermediateField.smul_def] using (linearIndependent_smul hp hi).map'
-      (LinearMap.mulLeft D.κ (D.ρ r)) (LinearMap.ker_eq_bot.2 (mul_right_injective₀ hrZeroCond))
+      (LinearMap.mulLeft D.κ (D.ρ r)) (LinearMap.ker_eq_bot.2 (mul_right_injective₀ hRhoRNeZero))
   choose! c hc using fun f h => Finsupp.mem_span_range_iff_exists_finsupp.1 (hq f h)
   refine ⟨s.biUnion fun f => (c f).support, inferInstance, fun p => r * (D.φ ^ p.1.1 * e p.1.2),
     hu.comp _ Subtype.val_injective, Submodule.span_le.2 fun f h => ?_⟩

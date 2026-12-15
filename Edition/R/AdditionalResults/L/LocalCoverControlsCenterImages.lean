@@ -28,7 +28,7 @@ private theorem iso_hom_base_inv_base {A B : Scheme.{u}} (e : A ≅ B) (z : ↥B
   rw [← comp_base_apply, e.inv_hom_id]
   simp
 
-private theorem mem_support_comap_iff {Z W : Scheme.{u}} (g : Z ⟶ W) (I : W.IdealSheafData)
+private theorem mem_support_comap_of_map_mem_support {Z W : Scheme.{u}} (g : Z ⟶ W) (I : W.IdealSheafData)
     (z : ↥Z) (hz : g.base z ∈ I.support) : z ∈ (I.comap g).support := by
   rw [Scheme.IdealSheafData.support_comap]
   exact hz
@@ -44,14 +44,14 @@ theorem centers_map_into_closed_locus (d : LocalSequenceCover k f s) :
   have hFstEq : (pullback.fst (d.cover.f i₀) (s.structureMap2 i)).base w = u := hw1
   have hSndEq : (pullback.snd (d.cover.f i₀) (s.structureMap2 i)).base w = x := hwSnd
   have hws : w ∈ ((s.center i).comap (pullback.snd (d.cover.f i₀) (s.structureMap2 i))).support := by
-    refine mem_support_comap_iff _ _ _ ?_
+    refine mem_support_comap_of_map_mem_support _ _ _ ?_
     rw [hSndEq]
     exact hx
   obtain ⟨l, hl, hr⟩ := (d.reindex_hits_iff_support_nonempty i₀ i hi).2 ⟨w, hws⟩
   subst hr
   have ht : ((d.stageIso2 i₀ l hl.le).inv.base w) ∈ ((d.seq i₀).center l).support := by
     rw [d.center_eq_comap i₀ l hl]
-    refine mem_support_comap_iff _ _ _ ?_
+    refine mem_support_comap_of_map_mem_support _ _ _ ?_
     rw [comp_base_apply, iso_hom_base_inv_base, hSndEq]
     exact hx
   have key : ((d.seq i₀).structureMap2 l).base ((d.stageIso2 i₀ l hl.le).inv.base w)

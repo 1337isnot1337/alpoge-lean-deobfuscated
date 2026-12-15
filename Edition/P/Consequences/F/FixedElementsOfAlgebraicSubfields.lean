@@ -19,35 +19,35 @@ theorem mem_base_of_fixed_by_embeddings (F E : Subfield ℂ) (hFE : F ≤ E)
   classical
   let E' : IntermediateField F ℂ :=
     { E with algebraMap_mem' := fun x => hFE x.2 }
-  have hCoeffMem18 : ∀ x : ℂ, x ∈ (algebraMap F ℂ).range ↔ x ∈ F := fun x =>
+  have hRangeIff : ∀ x : ℂ, x ∈ (algebraMap F ℂ).range ↔ x ∈ F := fun x =>
     ⟨fun ⟨a, ha⟩ => ha ▸ a.2, fun hx => ⟨⟨x, hx⟩, rfl⟩⟩
-  have hAlgebraic22 : ∀ z ∈ E, IsAlgebraic F z := by
+  have hAlgebraic : ∀ z ∈ E, IsAlgebraic F z := by
     intro z hz
-    obtain ⟨P, hP0, hPAux2, hPz⟩ := halg z hz
+    obtain ⟨P, hP0, hPSpec, hPz⟩ := halg z hz
     obtain ⟨Q, hQ⟩ := (Polynomial.lifts_iff_coeff_lifts (f := algebraMap F ℂ) P).2
-      (fun n => (hCoeffMem18 _).2 (hPAux2 n))
+      (fun n => (hRangeIff _).2 (hPSpec n))
     refine ⟨Q, ?_, ?_⟩
     · rintro rfl
       exact hP0 (by simpa using hQ.symm)
     · rw [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map, ← Polynomial.coe_mapRingHom, hQ, hPz]
   have : Algebra.IsAlgebraic F E' :=
-    ⟨fun z => IntermediateField.isAlgebraic_iff.2 (hAlgebraic22 z.1 z.2)⟩
-  by_contra point_count_hypotheses_is_formula
-  have hint : IsIntegral F y := (hAlgebraic22 y hy).isIntegral
+    ⟨fun z => IntermediateField.isAlgebraic_iff.2 (hAlgebraic z.1 z.2)⟩
+  by_contra hNotMem93
+  have hint : IsIntegral F y := (hAlgebraic y hy).isIntegral
   have h2 : 2 ≤ (minpoly F y).natDegree :=
-    (minpoly.two_le_natDegree_iff hint).2 (fun h' => point_count_hypotheses_is_formula ((hCoeffMem18 y).1 h'))
+    (minpoly.two_le_natDegree_iff hint).2 (fun h' => hNotMem93 ((hRangeIff y).1 h'))
   have hsep : (minpoly F y).Separable := (minpoly.irreducible hint).separable
   have hcard : Fintype.card ((minpoly F y).rootSet ℂ) = (minpoly F y).natDegree :=
     Polynomial.card_rootSet_eq_natDegree hsep (IsAlgClosed.splits _)
-  have hyRoot : y ∈ (minpoly F y).rootSet ℂ := by
+  have hYRoot : y ∈ (minpoly F y).rootSet ℂ := by
     rw [Polynomial.mem_rootSet]
     exact ⟨minpoly.ne_zero hint, minpoly.aeval F y⟩
   obtain ⟨y', hyPrimeNe⟩ := Fintype.exists_ne_of_one_lt_card (α := (minpoly F y).rootSet ℂ)
-    (by rw [hcard]; omega) ⟨y, hyRoot⟩
-  have hMin2 : minpoly F (⟨y, hy⟩ : E') = minpoly F y :=
+    (by rw [hcard]; omega) ⟨y, hYRoot⟩
+  have hMinpolyEq : minpoly F (⟨y, hy⟩ : E') = minpoly F y :=
     (minpoly.algebraMap_eq (algebraMap E' ℂ).injective _).symm
   obtain ⟨ψ, hψ⟩ : (y' : ℂ) ∈ Set.range fun ψ : E' →ₐ[F] ℂ => ψ ⟨y, hy⟩ := by
-    rw [Algebra.IsAlgebraic.range_eval_eq_rootSet_minpoly, hMin2]
+    rw [Algebra.IsAlgebraic.range_eval_eq_rootSet_minpoly, hMinpolyEq]
     exact y'.2
   let s : E →+* ℂ :=
     { toFun := fun z => ψ ⟨z.1, z.2⟩

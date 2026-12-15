@@ -26,8 +26,8 @@ theorem power_succ_zero {F K : Type} [Field F] [Field K] [Algebra F K] (m : ℕ)
 end differential_power_estimate
 
 theorem differential_power_estimate : DegreeHeightStep2 := by
-  intro _ F K _ _ _ _ _ v m M N τ s H _ hW W hWitness
-  obtain ⟨⟨u, d, g⟩, hc, hf⟩ := hW W hWitness
+  intro _ F K _ _ _ _ _ v m M N τ s H _ hW W hWMem
+  obtain ⟨⟨u, d, g⟩, hc, hf⟩ := hW W hWMem
   obtain ⟨hD, hd, -, -, -⟩ := hc
   simp only at hD hd hf
   refine ⟨(N : K) * (s * (u / d) ^ m), hf.2.1, u, ?_⟩

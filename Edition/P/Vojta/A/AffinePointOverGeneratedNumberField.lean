@@ -36,8 +36,8 @@ private lemma subfield_eq_top_of_mem_generator {F : Type} [Field F] [NumberField
   | mul z w _ _ hz hw => exact S.mul_mem hz hw
 
 theorem affine_point_of_chart_sections : AffinePointOfChartSections := by
-  intro hPolyBound4 F _ _ x
-  obtain ⟨e, he⟩ := hPolyBound4 0
+  intro hAll F _ _ x
+  obtain ⟨e, he⟩ := hAll 0
   let ξ : IntermediateField.adjoin ℚ {x} :=
     ⟨x, IntermediateField.mem_adjoin_simple_self ℚ x⟩
   let φ : Γ(projectiveLine, chartOpen 0) →+* IntermediateField.adjoin ℚ {x} :=
@@ -49,13 +49,13 @@ theorem affine_point_of_chart_sections : AffinePointOfChartSections := by
   let pt := f (IsLocalRing.closedPoint (CommRingCat.of (IntermediateField.adjoin ℚ {x})))
   let ψ : projectiveLine.residueField pt ⟶ _ :=
     projectiveLine.descResidueField (Scheme.stalkClosedPointTo f)
-  have hPoint4 : pt ∈ chartOpen 0 := by
+  have hPtMem : pt ∈ chartOpen 0 := by
     rw [← SetLike.mem_coe, ← hU.range_fromSpec]
     exact ⟨_, rfl⟩
-  have h1 : projectiveLine.presheaf.germ (chartOpen 0) pt hPoint4 ≫
+  have h1 : projectiveLine.presheaf.germ (chartOpen 0) pt hPtMem ≫
       projectiveLine.residue pt ≫ ψ = CommRingCat.ofHom φ := by
     rw [Scheme.residue_descResidueField]
-    change projectiveLine.presheaf.germ (chartOpen 0) pt hPoint4 ≫
+    change projectiveLine.presheaf.germ (chartOpen 0) pt hPtMem ≫
       Scheme.stalkClosedPointTo (Spec.map (CommRingCat.ofHom φ) ≫ hU.fromSpec) = _
     rw [Scheme.stalkClosedPointTo_comp]
     erw [Scheme.Hom.germ_stalkMap_assoc]
@@ -63,7 +63,7 @@ theorem affine_point_of_chart_sections : AffinePointOfChartSections := by
     erw [TopCat.Presheaf.germ_res_assoc, Scheme.germ_stalkClosedPointTo_Spec]
     rw [Iso.inv_hom_id_assoc]
   have key : ∀ σ, ψ.hom ((projectiveLine.residue pt).hom
-      (projectiveLine.presheaf.germ (chartOpen 0) pt hPoint4 σ)) = φ σ := fun σ =>
+      (projectiveLine.presheaf.germ (chartOpen 0) pt hPtMem σ)) = φ σ := fun σ =>
     congrArg (fun g => CommRingCat.Hom.hom g σ) h1
   have hgen : φ (e.symm Polynomial.X) = ξ := by
     change Polynomial.aeval ξ (e (e.symm Polynomial.X)) = ξ
@@ -74,12 +74,12 @@ theorem affine_point_of_chart_sections : AffinePointOfChartSections := by
       ⟨_, (key (e.symm Polynomial.X)).trans hgen⟩
     exact (hS ▸ Subfield.mem_top y : y ∈ ψ.hom.fieldRange)
   refine ⟨⟨pt, RingEquiv.ofBijective ψ.hom ⟨ψ.hom.injective, hsurj⟩, fun c => ?_⟩,
-    projectiveLine.presheaf.germ (chartOpen 0) pt hPoint4 (e.symm Polynomial.X), ?_, ?_⟩
+    projectiveLine.presheaf.germ (chartOpen 0) pt hPtMem (e.symm Polynomial.X), ?_, ?_⟩
   · exact congrArg (fun g : ℚ →+* IntermediateField.adjoin ℚ {x} => g c)
       (Subsingleton.elim (ψ.hom.comp ((projectiveLine.residue pt).hom.comp
         ((projectiveLine.presheaf.germ ⊤ pt trivial).hom.comp projectiveLineModel.const)))
         (algebraMap ℚ _))
-  · refine (he pt hPoint4).trans ?_
+  · refine (he pt hPtMem).trans ?_
     change lineCoordinates (0 + 1) / lineCoordinates 0 = lineCoordinates 1
     simp [lineCoordinates]
   · exact (key _).trans hgen

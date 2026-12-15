@@ -20,15 +20,15 @@ theorem prime_pow_le_exp_of_log_le (n : ℕ) {logP2 : ℝ} (P : Nat.Primes) (h :
 
 theorem graded_family_of_first_step : GeodesicGradingReduction := by
   intro hV _
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, hFirstStep, hExistsE, -, -, -, -, -, -, -, -, -, hMono, -,
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, hBoxBound, hHeightBound, -, -, -, -, -, -, -, -, -, hFullControl, -,
       -, -, -⟩ := hV
   intro A d n S σ _ _ Z z π hC
   unfold StructuralData
   refine ⟨∅, by simp, fun P hP _ => ?_⟩
   have hq : ∀ α : σ, 1 ≤ (fun _ : σ => (P : ℕ) ^ n) α := fun _ => Nat.one_le_pow _ _ P.2.pos
-  have hR := hFirstStep Z z π hC _ hq
-  obtain ⟨E, hE⟩ := hExistsE ((P : ℕ) ^ n) Z _ hC.1 hR
-  refine ⟨E, hMono _ Z E _ _ hE ?_⟩
+  have hR := hBoxBound Z z π hC _ hq
+  obtain ⟨E, hE⟩ := hHeightBound ((P : ℕ) ^ n) Z _ hC.1 hR
+  refine ⟨E, hFullControl _ Z E _ _ hE ?_⟩
   beta_reduce
   gcongr with α
   split_ifs
@@ -40,25 +40,25 @@ theorem graded_family_of_first_step : GeodesicGradingReduction := by
 
 theorem graded_family_of_core_laws : GradedTransvectionReduction := by
   intro hV hW
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hCore3, -, -, -, -, -, -, -, -,
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hOrderData, -, -, -, -, -, -, -, -,
       -⟩ := hV
-  obtain ⟨-, -, -, -, -, -, -, hMSq, hAddBound2, -, -, -, -, hND, -⟩ := hW
+  obtain ⟨-, -, -, -, -, -, -, hEstimate65, hBound162, -, -, -, -, hSubPiece, -⟩ := hW
   intro A d n S σ _ _ Z p m α γ β χ T hF hαγ hβ hT
   unfold StructuralData at hF ⊢
-  refine hMSq S _ _ _ _ (hAddBound2 S _ _ _ _ hF (hND S β T hβ hT)) le_rfl ?_
+  refine hEstimate65 S _ _ _ _ (hBound162 S _ _ _ _ hF (hSubPiece S β T hβ hT)) le_rfl ?_
   rintro P - ⟨⟨E, hE⟩, -, hu⟩
-  exact ⟨_, hCore3 _ Z E p α γ β χ hE hαγ hu⟩
+  exact ⟨_, hOrderData _ Z E p α γ β χ hE hαγ hu⟩
 
 theorem graded_family_of_homogeneity : GradedMatrixTransferReduction := by
   intro hV hW
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hHomog, -, -, -, -, -, -, -, -, -,
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hLaneData, -, -, -, -, -, -, -, -, -,
       -⟩ := hV
-  obtain ⟨-, -, -, -, -, -, -, hMSq, hAddBound2, -⟩ := hW
+  obtain ⟨-, -, -, -, -, -, -, hEstimate65, hBound162, -⟩ := hW
   intro A d n S σ _ _ τ _ _ Z p m m' M hF hM
   unfold StructuralData at hF ⊢
-  refine hMSq S _ _ _ _ (hAddBound2 S _ _ _ _ hF hM) le_rfl ?_
+  refine hEstimate65 S _ _ _ _ (hBound162 S _ _ _ _ hF hM) le_rfl ?_
   rintro P - ⟨⟨E, hE⟩, hs⟩
-  refine ⟨_, hHomog _ Z E p _ (M.map (Int.cast : ℤ → ZMod ((P : ℕ) ^ n))).mulVecLin.toAddMonoidHom hE
+  refine ⟨_, hLaneData _ Z E p _ (M.map (Int.cast : ℤ → ZMod ((P : ℕ) ^ n))).mulVecLin.toAddMonoidHom hE
       (by exact hs) ?_⟩
   intro ω
   funext β

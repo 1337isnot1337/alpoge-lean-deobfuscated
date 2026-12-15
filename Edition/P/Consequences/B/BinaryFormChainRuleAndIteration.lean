@@ -15,9 +15,9 @@ namespace ArithmeticResults
 
 open MvPolynomial
 
-namespace SquarefreeHomogeneousForm
+namespace ComputableLemmas
 
-section Approximation3
+section AdjoinLemmas
 
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
@@ -46,20 +46,20 @@ theorem pderiv_bind_one (Ψ : Fin 2 → MvPolynomial (Fin 2) R) (G : MvPolynomia
 
 theorem scaled_chain_rule_at_homogeneous_zero {Ψ : Fin 2 → MvPolynomial (Fin 2) R} {n : ℕ}
     {G : MvPolynomial (Fin 2) R} (hG : G.IsHomogeneous n) {x y : Fin 2 → S}
-    (hy : ∀ j, aeval x (Ψ j) = y j) (hGNonneg : aeval y G = 0) :
+    (hy : ∀ j, aeval x (Ψ j) = y j) (hEvalZero95 : aeval y G = 0) :
     y 1 * aeval x (pderiv 0 (bind₁ Ψ G)) = aeval y (pderiv 0 G) *
         (y 1 * aeval x (pderiv 0 (Ψ 0)) - y 0 * aeval x (pderiv 0 (Ψ 1))) ∧
       y 0 * aeval x (pderiv 0 (bind₁ Ψ G)) = -(aeval y (pderiv 1 G) *
         (y 1 * aeval x (pderiv 0 (Ψ 0)) - y 0 * aeval x (pderiv 0 (Ψ 1)))) := by
   have hxy : (fun j => aeval x (Ψ j)) = y := funext hy
   have e := sum_mul_aeval_pderiv_of_homogeneous hG y
-  rw [hGNonneg, mul_zero] at e
+  rw [hEvalZero95, mul_zero] at e
   simp only [pderiv_bind_one, Fin.sum_univ_two, map_add, map_mul, aeval_bind₁, hxy]
   constructor
   · linear_combination aeval x (pderiv 0 (Ψ 1)) * e
   · linear_combination aeval x (pderiv 0 (Ψ 0)) * e
 
-end Approximation3
+end AdjoinLemmas
 
 section PrimeSplitting
 
@@ -116,9 +116,9 @@ theorem coeff_dehomogenize_one_eq_eval {n : ℕ} {G : MvPolynomial (Fin 2) F}
 
 end PrimeSplitting
 
-end SquarefreeHomogeneousForm
+end ComputableLemmas
 
-open SquarefreeHomogeneousForm
+open ComputableLemmas
 
 namespace ProjectiveDynamics
 

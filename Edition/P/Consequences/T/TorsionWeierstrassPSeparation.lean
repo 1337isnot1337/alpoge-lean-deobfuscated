@@ -54,10 +54,10 @@ theorem torsionWeierstrassP_ne_of_ne_pm (p : ℕ) [Fact p.Prime] (a b : Fin 2 �
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
   set L := periodPairOf τ
   have hnot : ∀ v : Fin 2 → ZMod p, v ≠ 0 → torsionPoint p v τ ∉ L.lattice := by
-    intro v hWitness hmem
+    intro v hvSpec hmem
     rw [torsion_point_eq_period_sum_div, div_period_sum_mem_lattice_iff] at hmem
     simp only [Int.cast_neg, intCast_val_cast, neg_eq_zero] at hmem
-    exact hWitness (finTwo_eq_zero_of_apply_eq_zero hmem.1 hmem.2)
+    exact hvSpec (finTwo_eq_zero_of_apply_eq_zero hmem.1 hmem.2)
   intro h
   rcases wp_eq_imp_sub_or_add_mem_lattice2 L _ _ (hnot a ha) (hnot b hb) h with hm | hm
   · have e : torsionPoint p a τ - torsionPoint p b τ =

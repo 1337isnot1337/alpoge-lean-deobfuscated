@@ -12,14 +12,13 @@ public import P.Consequences.P.PeriodMultipliersAndScalarGaloisActionPart3
 
 namespace ArithmeticResults
 
-theorem single_j_height_of_auxiliary_data (hInput21 : AuxiliaryFunctionExists) (hLift2 : PeriodCopiesToGoodApprox)
-    (hPowEq2 : AuxiliaryDataImpliesJointConclusions) (hInvariant : AuxiliaryDataImpliesJPrimeSumBound) (hBetaPowLe2 :
-        JHeightFromTruncatedPrimeSum)
+theorem single_j_height_of_auxiliary_data (auxDataExists : AuxiliaryFunctionExists) (auxDataStep : PeriodCopiesToGoodApprox)
+    (hPowEq2 : AuxiliaryDataImpliesJointConclusions) (auxJPrimeSum : AuxiliaryDataImpliesJPrimeSumBound) (jHeightFromSum : JHeightFromTruncatedPrimeSum)
     (hTop : CombineSingleJHeightEstimates) : LargeGaloisImageOfHeightRadicalBound :=
   have hL : LiftStatement := fun p _ t hp ht => by
-    obtain ⟨N₀, m₀, c, F, h⟩ := hInput21 p t hp ht
-    exact hLift2 p t N₀ m₀ c F hp ht h
-  hTop hBetaPowLe2 (hInvariant hL) (hPowEq2 hL).1
+    obtain ⟨N₀, m₀, c, F, h⟩ := auxDataExists p t hp ht
+    exact auxDataStep p t N₀ m₀ c F hp ht h
+  hTop jHeightFromSum (auxJPrimeSum hL) (hPowEq2 hL).1
 
 def CombineSingleAndPairedJHeightBounds : Prop :=
   LargeGaloisImageOfHeightRadicalBound → TorsionPrimeFourthRootBound → PairedJPrimeSumBound → PairJHeightFromTruncatedPrimeSum →

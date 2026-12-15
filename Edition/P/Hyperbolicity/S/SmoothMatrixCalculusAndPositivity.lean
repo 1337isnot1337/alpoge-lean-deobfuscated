@@ -49,12 +49,12 @@ theorem eventually_posDef_of_continuousAt {E : Type} [TopologicalSpace E] {k : �
     simp only [dotProduct, mulVec, Matrix.of_apply, Pi.star_apply]
     fun_prop
   have hK : IsCompact (sphere (0 : ComplexVec k) 1) := isCompact_sphere 0 1
-  have hRealization : ∀ᶠ y in 𝓝 y₀, ∀ v ∈ sphere (0 : ComplexVec k) 1,
+  have hEventually : ∀ᶠ y in 𝓝 y₀, ∀ v ∈ sphere (0 : ComplexVec k) 1,
       0 < (star v ⬝ᵥ (Matrix.of (c y)) *ᵥ v).re := by
-    refine hK.eventually_forall_of_forall_eventually fun v hWitness => ?_
+    refine hK.eventually_forall_of_forall_eventually fun v hvMem => ?_
     have hvNe9 : v ≠ 0 := by
       intro hvNe9
-      simp [hvNe9] at hWitness
+      simp [hvNe9] at hvMem
     have hpos : 0 < (star v ⬝ᵥ (Matrix.of (c y₀)) *ᵥ v).re :=
       (Complex.pos_iff.1 (h.dotProduct_mulVec_pos hvNe9)).1
     have hcont : ContinuousAt (fun p : E × ComplexVec k => (star p.2 ⬝ᵥ (Matrix.of (c p.1)) *ᵥ p.2).re)
@@ -62,7 +62,7 @@ theorem eventually_posDef_of_continuousAt {E : Type} [TopologicalSpace E] {k : �
       hF.continuousAt.comp (f := fun p : E × ComplexVec k => (c p.1, p.2))
         ((hc.comp continuousAt_fst).prodMk continuousAt_snd)
     exact hcont.eventually (lt_mem_nhds hpos)
-  filter_upwards [hRealization] with y hy
+  filter_upwards [hEventually] with y hy
   refine PosDef.of_dotProduct_mulVec_pos (hHermitian2 y) fun x hx => ?_
   have hnx : 0 < ‖x‖ := norm_pos_iff.2 hx
   set u : ComplexVec k := ((‖x‖ : ℂ)⁻¹) • x with huDef
@@ -71,8 +71,8 @@ theorem eventually_posDef_of_continuousAt {E : Type} [TopologicalSpace E] {k : �
       abs_of_pos hnx, inv_mul_cancel₀ hnx.ne']
   have hxu : x = (‖x‖ : ℂ) • u := by
     rw [huDef, smul_smul, mul_inv_cancel₀ (by exact_mod_cast hnx.ne'), one_smul]
-  have hTailBound := hy u hu
-  have hMapAux4 : (star u ⬝ᵥ (Matrix.of (c y)) *ᵥ u).im = 0 :=
+  have hyu := hy u hu
+  have hImZero : (star u ⬝ᵥ (Matrix.of (c y)) *ᵥ u).im = 0 :=
     (hHermitian2 y).im_star_dotProduct_mulVec_self u
   have heq : star x ⬝ᵥ (Matrix.of (c y)) *ᵥ x =
       ((‖x‖ ^ 2 : ℝ) : ℂ) * (star u ⬝ᵥ (Matrix.of (c y)) *ᵥ u) := by
@@ -85,19 +85,19 @@ theorem eventually_posDef_of_continuousAt {E : Type} [TopologicalSpace E] {k : �
   constructor
   · rw [Complex.re_ofReal_mul]
     positivity
-  · rw [Complex.im_ofReal_mul, hMapAux4, mul_zero]
+  · rw [Complex.im_ofReal_mul, hImZero, mul_zero]
 
 theorem contDiffAt_hermForm2 {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {k : ℕ}
     {G : E → Fin k → Fin k → ℂ} {η : E → ComplexVec k} {z : E} {n : WithTop ℕ∞} (hG : ContDiffAt ℝ n G z)
     (hη : ContDiffAt ℝ n η z) : ContDiffAt ℝ n (fun t => realQuadraticForm (Matrix.of (G t)) (η t)) z := by
-  have hGDivE : ∀ i j, ContDiffAt ℝ n (fun t => G t i j) z := fun i j =>
+  have hGSmooth : ∀ i j, ContDiffAt ℝ n (fun t => G t i j) z := fun i j =>
     contDiffAt_pi.1 (contDiffAt_pi.1 hG i) j
-  have hEtaClosure : ∀ i, ContDiffAt ℝ n (fun t => η t i) z := fun i => contDiffAt_pi.1 hη i
+  have hEtaSmooth : ∀ i, ContDiffAt ℝ n (fun t => η t i) z := fun i => contDiffAt_pi.1 hη i
   have hs : ∀ i, ContDiffAt ℝ n (fun t => star (η t i)) z := fun i =>
-    Complex.conjCLE.contDiff.contDiffAt.comp z (hEtaClosure i)
+    Complex.conjCLE.contDiff.contDiffAt.comp z (hEtaSmooth i)
   simp only [realQuadraticForm, dotProduct, mulVec, Matrix.of_apply, Pi.star_apply]
   refine Complex.reCLM.contDiff.contDiffAt.comp z ?_
-  exact ContDiffAt.sum fun i _ => (hs i).mul (ContDiffAt.sum fun j _ => (hGDivE i j).mul (hEtaClosure j))
+  exact ContDiffAt.sum fun i _ => (hs i).mul (ContDiffAt.sum fun j _ => (hGSmooth i j).mul (hEtaSmooth j))
 
 theorem contDiff_normSq5 {k : ℕ} {n : WithTop ℕ∞} : ContDiff ℝ n (normSq2 : ComplexVec k → ℝ) := by
   show ContDiff ℝ n (fun v : ComplexVec k => ∑ i, ‖v i‖ ^ 2)

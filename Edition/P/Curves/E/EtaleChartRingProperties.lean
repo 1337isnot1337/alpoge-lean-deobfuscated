@@ -44,12 +44,12 @@ theorem integrally_closed_of_etale [IsIntegrallyClosed A] [Field K] [Algebra B K
   let i : C →+* K := IsLocalization.lift (M := M) (S := C) hunit
   have hi : ∀ b : B, i (algebraMap B C b) = algebraMap B K b := IsLocalization.lift_eq hunit
   have hAlgebraMapInj3 : Function.Injective (algebraMap B C) := IsLocalization.injective C hM
-  have hiInj : Function.Injective i := by
+  have hInjective : Function.Injective i := by
     rw [IsLocalization.lift_injective_iff]
     intro x y
     rw [hAlgebraMapInj3.eq_iff, (IsFractionRing.injective B K).eq_iff]
-  have : IsDomain C := hiInj.isDomain i
-  have hField : IsField C := by
+  have : IsDomain C := hInjective.isDomain i
+  have hIsField : IsField C := by
     let e : L ⊗[A] B ≃ₐ[A] C := Algebra.TensorProduct.comm A L B
     have : IsDomain (L ⊗[A] B) := e.injective.isDomain e.toRingHom
     have : Module.Finite L (L ⊗[A] B) := Algebra.FormallyUnramified.finite_of_free L _
@@ -58,7 +58,7 @@ theorem integrally_closed_of_etale [IsIntegrallyClosed A] [Field K] [Algebra B K
   have hsurj : ∀ x : K, ∃ y, i y = x := by
     intro x
     obtain ⟨b, c, hc, rfl⟩ := IsFractionRing.div_surjective (A := B) x
-    obtain ⟨u, hu⟩ := hField.mul_inv_cancel (a := algebraMap B C c) (by
+    obtain ⟨u, hu⟩ := hIsField.mul_inv_cancel (a := algebraMap B C c) (by
       rw [Ne, ← map_zero (algebraMap B C), hAlgebraMapInj3.eq_iff]; exact nonZeroDivisors.ne_zero hc)
     refine ⟨algebraMap B C b * u, ?_⟩
     have h1 : algebraMap B K c * i u = 1 := by rw [← hi, ← map_mul, hu, map_one]
@@ -81,7 +81,7 @@ theorem integrally_closed_of_etale [IsIntegrallyClosed A] [Field K] [Algebra B K
   refine (isIntegrallyClosed_iff K).mpr fun {x} hx => ?_
   obtain ⟨y, rfl⟩ := hsurj x
   let f : C →ₐ[B] K := { i with commutes' := hi }
-  have hy : IsIntegral B y := (isIntegral_algHom_iff f hiInj).mp hx
+  have hy : IsIntegral B y := (isIntegral_algHom_iff f hInjective).mp hx
   obtain ⟨w, hw⟩ :=
     (TensorProduct.toIntegralClosure_bijective_of_smooth (R := A) (S := B) (B := L)).2 ⟨y, hy⟩
   obtain ⟨b, hb⟩ := key w

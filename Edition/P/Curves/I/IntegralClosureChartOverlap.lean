@@ -48,7 +48,7 @@ lemma exists_pow_mul_mem_of_mem_closure_inv (x : K) (hx0 : x ≠ 0) {b : K} (hb 
     rintro _ rfl
     exact ⟨1, by simp [hx0, P.one_mem]⟩)
   have hb' : IsIntegral P' b := hb
-  obtain ⟨p, hpPow, hpb⟩ := hb'
+  obtain ⟨p, hPMem, hpb⟩ := hb'
   have hc : ∀ i, ∃ N : ℕ, x ^ N * (p.coeff i : K) ∈ P := fun i => hP' (p.coeff i).2
   choose Nf hEqvScaled using hc
   set N := ∑ i ∈ Finset.range (p.natDegree + 1), Nf i
@@ -61,11 +61,11 @@ lemma exists_pow_mul_mem_of_mem_closure_inv (x : K) (hx0 : x ≠ 0) {b : K} (hb 
       simp [P.zero_mem]
   refine ⟨N, ?_⟩
   set q : Polynomial K := (p.map (algebraMap P' K)).scaleRoots (x ^ N)
-  have hdeg : (p.map (algebraMap P' K)).natDegree = p.natDegree := hpPow.natDegree_map _
+  have hDegEq : (p.map (algebraMap P' K)).natDegree = p.natDegree := hPMem.natDegree_map _
   have hq : q ∈ Polynomial.lifts (algebraMap P K) := by
     rw [Polynomial.lifts_iff_coeff_lifts]
     intro i
-    rw [Polynomial.coeff_scaleRoots, Polynomial.coeff_map, hdeg]
+    rw [Polynomial.coeff_scaleRoots, Polynomial.coeff_map, hDegEq]
     suffices h : (p.coeff i : K) * (x ^ N) ^ (p.natDegree - i) ∈ P from ⟨⟨_, h⟩, rfl⟩
     rcases lt_trichotomy i p.natDegree with h | h | h
     · obtain ⟨k, hk⟩ : ∃ k, p.natDegree - i = k + 1 := ⟨p.natDegree - i - 1, by omega⟩
@@ -73,14 +73,14 @@ lemma exists_pow_mul_mem_of_mem_closure_inv (x : K) (hx0 : x ≠ 0) {b : K} (hb 
         ring]
       exact P.mul_mem (hN i) (P.pow_mem (P.pow_mem hxP N) k)
     · subst h
-      simp [hpPow.coeff_natDegree, P.one_mem]
+      simp [hPMem.coeff_natDegree, P.one_mem]
     · rw [p.coeff_eq_zero_of_natDegree_lt h]
       simp [P.zero_mem]
-  have hqm : q.Monic := (Polynomial.monic_scaleRoots_iff _).2 (hpPow.map _)
-  obtain ⟨q', hMapEq19, -, hMonic3⟩ := Polynomial.lifts_and_natDegree_eq_and_monic hq hqm
+  have hqm : q.Monic := (Polynomial.monic_scaleRoots_iff _).2 (hPMem.map _)
+  obtain ⟨q', hLifts, -, hMonic⟩ := Polynomial.lifts_and_natDegree_eq_and_monic hq hqm
   have hint : IsIntegral P (x ^ N * b) := by
-    refine ⟨q', hMonic3, ?_⟩
-    rw [Polynomial.eval₂_eq_eval_map, hMapEq19, Polynomial.scaleRoots_eval_mul,
+    refine ⟨q', hMonic, ?_⟩
+    rw [Polynomial.eval₂_eq_eval_map, hLifts, Polynomial.scaleRoots_eval_mul,
       Polynomial.eval_map, hpb, mul_zero]
   exact hint
 
@@ -88,8 +88,7 @@ lemma mem_sup_closure_inv_iff_exists_pow_mul_mem (x : K) (hx0 : x ≠ 0) (f : K)
     f ∈ integralClosureAdjoin R x ⊔ integralClosureAdjoin R x⁻¹ ↔ ∃ n : ℕ, x ^ n * f ∈ integralClosureAdjoin R x := by
   constructor
   · intro hf
-    have hle : integralClosureAdjoin R x ⊔ integralClosureAdjoin R x⁻¹ ≤ compare_of_coordinate_dependence
-        (integralClosureAdjoin R x) x (self_mem_closure3 x) :=
+    have hle : integralClosureAdjoin R x ⊔ integralClosureAdjoin R x⁻¹ ≤ compare_of_coordinate_dependence (integralClosureAdjoin R x) x (self_mem_closure3 x) :=
       sup_le (fun g hg => ⟨0, by simpa using hg⟩) (fun g hg => exists_pow_mul_mem_of_mem_closure_inv x hx0 hg)
     exact hle hf
   · rintro ⟨n, hn⟩
@@ -127,18 +126,14 @@ theorem integral_closure_chart_overlap : IntegralClosureOverlap := by
   refine ⟨ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.mem_sup_closure_inv_iff_exists_pow_mul_mem (R := R) φ hφ, ?_, ?_⟩
   · exact ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.isOpenImmersion_of_clear_powers _ _ _ φ hφ
       (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.self_mem_closure3 (R := R) φ)
-      (le_sup_right (a := integralClosureAdjoin R φ)
-          (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.self_mem_closure3 (R := R) φ⁻¹))
-      (fun f hf => (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.mem_sup_closure_inv_iff_exists_pow_mul_mem
-          (R := R) φ hφ f).1 hf)
+      (le_sup_right (a := integralClosureAdjoin R φ) (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.self_mem_closure3 (R := R) φ⁻¹))
+      (fun f hf => (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.mem_sup_closure_inv_iff_exists_pow_mul_mem (R := R) φ hφ f).1 hf)
   · refine ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.isOpenImmersion_of_clear_powers _ _ _ φ⁻¹ (inv_ne_zero hφ)
       (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.self_mem_closure3 (R := R) φ⁻¹) ?_ ?_
     · rw [inv_inv]
-      exact le_sup_left (b := integralClosureAdjoin R φ⁻¹)
-          (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.self_mem_closure3 (R := R) φ)
+      exact le_sup_left (b := integralClosureAdjoin R φ⁻¹) (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.self_mem_closure3 (R := R) φ)
     · intro f hf
-      have key := (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.mem_sup_closure_inv_iff_exists_pow_mul_mem
-          (R := R) φ⁻¹ (inv_ne_zero hφ) f).1
+      have key := (ArithmeticCore.SmoothCurveData.integral_closure_chart_overlap.mem_sup_closure_inv_iff_exists_pow_mul_mem (R := R) φ⁻¹ (inv_ne_zero hφ) f).1
       rw [inv_inv, sup_comm] at key
       exact key hf
 

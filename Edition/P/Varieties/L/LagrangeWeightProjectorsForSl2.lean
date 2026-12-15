@@ -50,18 +50,18 @@ theorem rel (re : ∀ j, ∃ r : ℝ, v j = r) (R : A → A → Prop) (h1 : R 1 
   let P : ℂ[X] → Prop := fun p => R (aeval T p) (aeval T' p)
   have p1 : P 1 := by simpa only [P, map_one] using h1
   have pa : ∀ p q, P p → P q → P (p + q) := fun p q a b => by simpa only [P, map_add] using (ha _ _ _ _ a b).1
-  have hOrderAux : ∀ (c : ℝ) p, P p → P ((c : ℂ) • p) := fun c p a => by simpa only [P, map_smul] using hs c _ _ a
+  have hPSmulReal : ∀ (c : ℝ) p, P p → P ((c : ℂ) • p) := fun c p a => by simpa only [P, map_smul] using hs c _ _ a
   have b : ∀ k, P (Lagrange.basis (range (n + 1)) v k) := fun k => prod_induction _ P (fun p q a b => by
     have := (ha _ _ _ _ a b).2
     rwa [← map_mul, ← map_mul, mul_comm q] at this) p1 fun j _ => by
       obtain ⟨r, e⟩ := re k
       obtain ⟨s, e'⟩ := re j
-      have := hOrderAux (r - s)⁻¹ _ (pa _ _ (show P X by simpa only [P, aeval_X] using hT) (hOrderAux (-s) _ p1))
+      have := hPSmulReal (r - s)⁻¹ _ (pa _ _ (show P X by simpa only [P, aeval_X] using hT) (hPSmulReal (-s) _ p1))
       rw [e, e', basisDivisor]
       convert this using 1
       simp [smul_eq_C_mul, sub_eq_add_neg, mul_add]
-  refine ⟨b, sum_induction _ P pa (by simpa using hOrderAux 0 _ p1) fun k _ => ?_⟩
-  simpa using hOrderAux ((-1) ^ k) _ (b k)
+  refine ⟨b, sum_induction _ P pa (by simpa using hPSmulReal 0 _ p1) fun k _ => ?_⟩
+  simpa using hPSmulReal ((-1) ^ k) _ (b k)
 
 variable (hInj38 : Function.Injective v)
 include hInj38
@@ -127,11 +127,11 @@ theorem additionLawsExistIff (st : ∀ i, v (i + 1) = v i - 2) (g : aeval T (nod
     split_ifs with e
     · rw [← e, h (e ▸ l), smul_eq_mul]
     · rw [mul_zero, smul_zero]
-  have down2 : ∀ Y, T * Y - Y * T = (-2 : ℂ) • Y → P 0 * Y = 0 ∧ (∀ k, P (k + 1) * Y = Y * P k) ∧ S * Y = -(Y * S) := fun Y w => by
+  have hLowering : ∀ Y, T * Y - Y * T = (-2 : ℂ) • Y → P 0 * Y = 0 ∧ (∀ k, P (k + 1) * Y = Y * P k) ∧ S * Y = -(Y * S) := fun Y w => by
     simp only [hP, hS]
     exact lagrange_basis_shift_identities hInj38 st g (LinearMap.mulRight ℂ Y) (LinearMap.mulLeft ℂ Y) (aeval_mul_intertwine2 (by
       rw [mul_sub, ← Algebra.commutes, ← Algebra.smul_def, sub_eq_iff_eq_add'.1 w, neg_smul, sub_eq_add_neg]))
-  refine ⟨fun j k => ?_, fun k l => ?_, one, fun k => ?_, ?_, fun k => hS ▸ mu _ k _ (alternatingLagrange_eval_node hInj38), down2, fun Y w => ?_, fun l w m => ?_⟩
+  refine ⟨fun j k => ?_, fun k l => ?_, one, fun k => ?_, ?_, fun k => hS ▸ mu _ k _ (alternatingLagrange_eval_node hInj38), hLowering, fun Y w => ?_, fun l w m => ?_⟩
   · rw [hP j, mu _ k _ (ev hInj38 j), ite_smul, one_smul, zero_smul]
   · rw [hP, aeval_eq_of_eval_eq_on_nodes hInj38 g (q := 0) fun i m => by rw [ev hInj38 _ m, if_neg (by omega), eval_zero], map_zero]
   · simpa using mu X k (v k) fun _ => eval_X
@@ -145,7 +145,7 @@ theorem additionLawsExistIff (st : ∀ i, v (i + 1) = v i - 2) (g : aeval T (nod
       | nil => exact fun _ k h => absurd h (Nat.not_lt_zero k)
       | cons Y l ih =>
         intro w k h
-        have d := down2 Y (w Y List.mem_cons_self)
+        have d := hLowering Y (w Y List.mem_cons_self)
         rw [List.prod_cons, ← mul_assoc]
         rcases k with _ | k
         · rw [d.1, zero_mul]

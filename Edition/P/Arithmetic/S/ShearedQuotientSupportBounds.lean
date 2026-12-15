@@ -14,7 +14,7 @@ open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex ex_bounds)
 
 namespace Auxiliary41
 
-theorem ringHom_aeval_comm {A B ι : Type} [CommRing A] [CommRing B] (φ : A →+* B) (u : ι → A) (f : MvPolynomial ι ℤ) :
+theorem map_aeval_int26 {A B ι : Type} [CommRing A] [CommRing B] (φ : A →+* B) (u : ι → A) (f : MvPolynomial ι ℤ) :
     φ (aeval u f) = aeval (fun i => φ (u i)) f := by
   induction f using MvPolynomial.induction_on with
   | C a => simp
@@ -29,7 +29,7 @@ theorem ev_ev_aeval_witt_variables2 {ι κ S : Type} [CommRing S] [Algebra K S] 
       ev K (fun _ : κ => n) (fun k => aeval z (f k)) Q := by
   rw [ev_map_eq]
   refine DFunLike.congr_fun (ev_eq_of_truncate_eq fun k => ?_) Q
-  rw [CoordinateFamily.map, ringHom_aeval_comm, ringHom_aeval_comm, ringHom_aeval_comm]
+  rw [CoordinateFamily.map, map_aeval_int26, map_aeval_int26, map_aeval_int26]
   congr 2
   funext i
   exact truncate_map_ev_genericWitt (K := K) (dep := fun _ : ι => n) z i

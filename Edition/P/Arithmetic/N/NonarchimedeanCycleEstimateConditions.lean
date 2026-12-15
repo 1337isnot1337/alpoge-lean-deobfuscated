@@ -21,10 +21,10 @@ def ComplexPolynomialAreaInequality : Prop := ∀ (g : ℂ[X]) (h : ℂ → ℝ�
   ∫⁻ w in W, ((g - C w).roots.map fun z => h z / ‖(derivative g).eval z‖ₑ ^ 2).sum ≤
     ∫⁻ z in (fun z => g.eval z) ⁻¹' W, h z
 
-def InvariantPartialFractionRigidity (k : Type) [Field k] : Prop := ∀ (g : k[X]) (T badLocus : Finset k) (s r R : k → k), 2 ≤ g.natDegree →
+def InvariantPartialFractionRigidity (k : Type) [Field k] : Prop := ∀ (g : k[X]) (T exceptSet2 : Finset k) (s r R : k → k), 2 ≤ g.natDegree →
   (∀ b ∈ T, g.eval b = b) → (∀ b ∈ T, r b ≠ 0 → (derivative g).eval b = 1) →
   (∀ z, R z = ∑ b ∈ T, (s b / (z - b) + r b / (z - b) ^ 2)) →
-  (∀ w ∉ badLocus, ((g - C w).roots.map fun z => R z / (derivative g).eval z ^ 2).sum = R w) → ∀ b ∈ T, s b = 0 ∧ r b = 0
+  (∀ w ∉ exceptSet2, ((g - C w).roots.map fun z => R z / (derivative g).eval z ^ 2).sum = R w) → ∀ b ∈ T, s b = 0 ∧ r b = 0
 def ComplexPartialFractionRigidity : Prop := InvariantPartialFractionRigidity ℂ
 def AlgebraicallyClosedFieldCase : Prop := ∀ (k : Type) [Field k] [IsAlgClosed k] [CharZero k], InvariantPartialFractionRigidity k
 
@@ -41,17 +41,17 @@ def OrbitExpansionBounds : Prop := ForAllNontriviallyValuedCycles fun _ _ _ _ _ 
   1 ≤ ∏ t, Z.diskExpansionFactor v (Z.x t) (Z.o153732 v t) ∧
   ∀ a, v (Z.x a - Z.x 0) ≤ v (Z.x 0 - Z.x 1) * ∏ i, Z.diskExpansionFactor v (Z.x i) (v (Z.x i - Z.x (i + 1)))
 
-def BackwardDiskRadiusDichotomy : Prop := ForAllNontriviallyValuedCycles fun _ _ _ n _ Z v => (1 < v Z.convolveMatrix ∨ ∃ radius2, Z.ImportedChain v radius2) ∧
+def BackwardDiskRadiusDichotomy : Prop := ForAllNontriviallyValuedCycles fun _ _ _ n _ Z v => (1 < v Z.convolveMatrix ∨ ∃ values8, Z.ImportedChain v values8) ∧
   ∀ (b : ℕ → ZMod n) (s : ℕ → ℝ), (∀ k, 0 < s k ∧ Z.imported_height_final_tail v (Z.x (b (k + 1))) (s (k + 1)) = s k ∧
     v (Z.x (b (k + 1) + 1) - Z.x (b k)) ≤ s k) → (1 < v Z.convolveMatrix → ∃ k, s k < Z.o153732 v (b k)) ∧
-    ∀ radius2, Z.ImportedChain v radius2 → radius2 (b 0) ≤ s 0 → ∀ ε > 0, ∃ k, |s k - radius2 (b k)| < ε
+    ∀ values8, Z.ImportedChain v values8 → values8 (b 0) ≤ s 0 → ∀ ε > 0, ∃ k, |s k - values8 (b k)| < ε
 
-def CycleRadiusClassBounds : Prop := ForAllNontriviallyValuedCycles fun _ _ _ n _ Z v => ∀ radius2, Z.ImportedChain v radius2 →
-  (∀ a b, v (Z.x a - Z.x b) ≤ radius2 a → radius2 b = radius2 a ∧ v (Z.x (a - 1) - Z.x (b - 1)) ≤ radius2 (a - 1)) ∧
-  ∀ a₀ b₀, a₀ ≠ b₀ → v (Z.x a₀ - Z.x b₀) < radius2 a₀ → (∀ a j, radius2 a ≤ v (Z.x a - Z.c j)) ∧ ∃ m : ℕ, m ∣ n ∧ m < n ∧
-    (∀ a b, v (Z.x a - Z.x b) < radius2 a ↔ ∃ k : ℕ, b = a + (k * m : ℕ)) ∧
-    (∀ a b, a ≠ b → v (Z.x a - Z.x b) < radius2 a → v (Z.x a - Z.x b) = Z.o153732 v a) ∧
-    ∀ a, v (Z.convolveMatrix - 1) ≤ (Z.o153732 v a / radius2 a) ^ (n / m)
+def CycleRadiusClassBounds : Prop := ForAllNontriviallyValuedCycles fun _ _ _ n _ Z v => ∀ values8, Z.ImportedChain v values8 →
+  (∀ a b, v (Z.x a - Z.x b) ≤ values8 a → values8 b = values8 a ∧ v (Z.x (a - 1) - Z.x (b - 1)) ≤ values8 (a - 1)) ∧
+  ∀ a₀ b₀, a₀ ≠ b₀ → v (Z.x a₀ - Z.x b₀) < values8 a₀ → (∀ a j, values8 a ≤ v (Z.x a - Z.c j)) ∧ ∃ m : ℕ, m ∣ n ∧ m < n ∧
+    (∀ a b, v (Z.x a - Z.x b) < values8 a ↔ ∃ k : ℕ, b = a + (k * m : ℕ)) ∧
+    (∀ a b, a ≠ b → v (Z.x a - Z.x b) < values8 a → v (Z.x a - Z.x b) = Z.o153732 v a) ∧
+    ∀ a, v (Z.convolveMatrix - 1) ≤ (Z.o153732 v a / values8 a) ^ (n / m)
 
 def Dual : Prop := ∀ (L ι : Type) [Field L] [IsAlgClosed L] [Fintype ι] [Nonempty ι] (v : AbsoluteValue L ℝ)
   (B r : ι → L) (κ : ℝ), NonarchimedeanTrivialOnNaturals v → Injective B → ∑ p, r p = 0 → 0 ≤ κ →
@@ -78,9 +78,9 @@ def Lift : Prop := ForAllNontriviallyValuedCycles fun _ _ _ _ _ Z v => ∀ z, (�
 
 def TopRadiusPreimage : Prop := ForAllNontriviallyValuedCycles fun _ _ _ _ _ Z v => ∀ r M a s', Z.StrictPushforwardBound v r M → Z.Top v r M a s' →
   ∃ b s, Z.Top v r M b s ∧ Z.imported_height_final_tail v (Z.x b) s = s' ∧ v (Z.x (b + 1) - Z.x a) ≤ s'
-def NoMaximumAtInvariantRadius : Prop := ForAllNontriviallyValuedCycles fun _ _ _ _ _ Z v => ∀ r M radius2, Z.StrictPushforwardBound v r M → Z.ImportedChain v radius2 → ∀ a, ¬ Z.Top v r M a (radius2 a)
-def NoTopBelowRadius : Prop := ForAllNontriviallyValuedCycles fun _ _ _ _ _ Z v => ∀ r M radius2, Z.StrictPushforwardBound v r M → Z.ImportedChain v radius2 →
-  (∀ a, ¬ Z.Top v r M a (radius2 a)) → ∀ a s, s < radius2 a → ¬ Z.Top v r M a s
+def NoMaximumAtInvariantRadius : Prop := ForAllNontriviallyValuedCycles fun _ _ _ _ _ Z v => ∀ r M values8, Z.StrictPushforwardBound v r M → Z.ImportedChain v values8 → ∀ a, ¬ Z.Top v r M a (values8 a)
+def NoTopBelowRadius : Prop := ForAllNontriviallyValuedCycles fun _ _ _ _ _ Z v => ∀ r M values8, Z.StrictPushforwardBound v r M → Z.ImportedChain v values8 →
+  (∀ a, ¬ Z.Top v r M a (values8 a)) → ∀ a s, s < values8 a → ¬ Z.Top v r M a s
 def ResidueBoundOfPushDefect : Prop := ForAllNontriviallyValuedCycles fun _ _ _ _ _ Z v => ∀ r κ, ∑ a, r a = 0 → 0 ≤ κ → HasWeightedPartialFractionBound v Z.B (Z.residuePushDefect r) κ →
   HasWeightedPartialFractionBound v Z.x r κ
 

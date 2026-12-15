@@ -65,18 +65,18 @@ theorem ReducedBasisFamily.PolynomialSizeBound.exists_selective_stack_data (hG :
     exact ⟨u.map _, v.map _, by rw [← Polynomial.map_mul, ← Polynomial.map_mul, ← Polynomial.map_add, huv,
       Polynomial.map_one]⟩
   obtain ⟨P, hP⟩ := V.exists_uniform_pair_arithmetic_data A B (fun o => (key o).1) (fun o => (key o).2)
-  obtain ⟨w, hw, hVariance⟩ := heightControlledRing.exists_mulCoeffOne_companion P.n fun o => (hP o).nonzero.ne_zero_of_ne_zero
+  obtain ⟨w, hw, hWSpec⟩ := heightControlledRing.exists_mulCoeffOne_companion P.n fun o => (hP o).nonzero.ne_zero_of_ne_zero
   let P' : RationalEquationData V.coefficientRing := { P with poly8 := w, degree12 := P.n.natDegree }
   have hcan : ∀ o, (V.C o).IsCoverCertificate A B (P'.filtrationRingMap (V.value2 o)) := fun o =>
     ⟨(hP o).num, (hP o).den, (hP o).n_eq, hw.map _, (hP o).polar, (hP o).eqn, (hP o).lcInv, (hP o).wronskian,
       (hP o).degree_lt, (hP o).hCoeffDvd2⟩
   have hb : b ≤ (jump2^[5] G)^[1] b := (hG.jump_iterate_step_bounded 5).le_growth_iterate 1 b
   have hs' : s.PolynomialSizeBound ((jump2^[5] G)^[1] b) := hs.mono hb
-  have hUpper : ∀ o, (V.C o).ChartExpressionBounds (V.J o) ((jump2^[5] G)^[1] b) := fun o => by
+  have hOrbit : ∀ o, (V.C o).ChartExpressionBounds (V.J o) ((jump2^[5] G)^[1] b) := fun o => by
     rw [Function.iterate_one]
-    exact BoundedDatumFamily.PolynomialSizeBound.chart_frame_bounds_of_family hG hs hd hV.hProjModel o
+    exact BoundedDatumFamily.PolynomialSizeBound.chart_frame_bounds_of_family hG hs hd hV.towerData3 o
   have hn : ∀ o, (scaledHeightSize (V.X o).F (V.J o)).doubleCoverPoly.size (P'.filtrationRingMap (V.value2 o)).n ≤ jump2^[6] G b := fun o =>
-    le_jump_six_of_le_iterate hG (k := 1) (by norm_num) (ChartFrameData.ChartExpressionBounds.size_n_le_jump hG hs' (hUpper o) (hcan o))
+    le_jump_six_of_le_iterate hG (k := 1) (by norm_num) (ChartFrameData.ChartExpressionBounds.size_n_le_jump hG hs' (hOrbit o) (hcan o))
   have hnd : P.n.natDegree ≤ jump2^[6] G b := heightControlledRing.values_jointly_detect_zero.natDegree_le2 fun o =>
     ((scaledHeightSize (V.X o).F (V.J o)).natDegree_le_polySize _).trans (hn o)
   refine ⟨P', fun o => ⟨ChartFrameData.IsCoverCertificate.valid_of_compatible_branch_data (hcan o) (ht o) (key o).1, fun l hl hp hU' z hz => ?_,
@@ -92,39 +92,39 @@ theorem ReducedBasisFamily.PolynomialSizeBound.exists_selective_stack_data (hG :
     exact hle z hz
   · set ν := scaledHeightSize (V.X o).F (V.J o)
     refine ⟨(trivialSize_bivariate_le ν _).trans
-        (le_jump_six_of_le_iterate hG (by norm_num) (ChartFrameData.ChartExpressionBounds.size_num_le_jump_two hG (hUpper o) (hcan o))),
+        (le_jump_six_of_le_iterate hG (by norm_num) (ChartFrameData.ChartExpressionBounds.size_num_le_jump_two hG (hOrbit o) (hcan o))),
       (trivialSize_bivariate_le ν _).trans
-        (le_jump_six_of_le_iterate hG (by norm_num) (ChartFrameData.ChartExpressionBounds.size_den_le_jump_two hG (hUpper o) (hcan o))),
+        (le_jump_six_of_le_iterate hG (by norm_num) (ChartFrameData.ChartExpressionBounds.size_den_le_jump_two hG (hOrbit o) (hcan o))),
       (trivialSize_bivariate_le ν _).trans
-        (le_jump_six_of_le_iterate hG (by norm_num) (ChartFrameData.ChartExpressionBounds.size_aux_le_jump_two hG hs' (hUpper o) (hcan o))),
+        (le_jump_six_of_le_iterate hG (by norm_num) (ChartFrameData.ChartExpressionBounds.size_aux_le_jump_two hG hs' (hOrbit o) (hcan o))),
       (trivialSize_bivariate_le ν _).trans
-        (le_jump_six_of_le_iterate hG (by norm_num) (ChartFrameData.ChartExpressionBounds.auxiliary_poly_size_le hG hs' (hUpper o) (hcan o))),
+        (le_jump_six_of_le_iterate hG (by norm_num) (ChartFrameData.ChartExpressionBounds.auxiliary_poly_size_le hG hs' (hOrbit o) (hcan o))),
       (trivialSize_poly_le ν _).trans (hn o), ?_, hnd,
       (trivialSize_poly_le ν _).trans
-        (le_jump_six_of_le_iterate hG (by norm_num) (ChartFrameData.ChartExpressionBounds.normalized_poly_size_le hG hs' (hUpper o) (hcan o) (key o).1.monic3)),
+        (le_jump_six_of_le_iterate hG (by norm_num) (ChartFrameData.ChartExpressionBounds.normalized_poly_size_le hG hs' (hOrbit o) (hcan o) (key o).1.monic3)),
       (trivialSize_bivariate_le ν _).trans
-        (le_jump_six_of_le_iterate hG (by norm_num) (ChartFrameData.ChartExpressionBounds.size_chi_le_jump_three hG hs' (hUpper o) (hcan o))),
+        (le_jump_six_of_le_iterate hG (by norm_num) (ChartFrameData.ChartExpressionBounds.size_chi_le_jump_three hG hs' (hOrbit o) (hcan o))),
       trivialSize_le _⟩
     rw [trivialSize_poly_eq_natDegree]
-    exact natDegree_map_le.trans (hVariance.trans hnd)
+    exact natDegree_map_le.trans (hWSpec.trans hnd)
   · set ν := scaledHeightSize (V.X o).F (V.J o)
     simp only [RationalEquationData.selectiveStack, Set.mem_insert_iff, Set.mem_union, Set.mem_iUnion] at hz
     rcases hz with rfl | ((((((((hz | hz) | hz) | hz) | hz) | hz) | hz) | hz) | ⟨i, hz⟩)
     · exact hG.le_iterated_jump_of_le 6 (hU o)
     · rw [(ht o).equation2 A] at hz
-      exact bivariateCoeffSet_size_le_jump_six ν hG (k := 0) (by norm_num) (hG.le_iterated_jump_of_le 0 ((hUpper o).equation2 A)) z hz
-    · exact bivariateCoeffSet_size_le_jump_six ν hG (by norm_num) (ChartFrameData.ChartExpressionBounds.size_num_le_jump_two hG (hUpper o) (hcan o)) z hz
-    · exact bivariateCoeffSet_size_le_jump_six ν hG (by norm_num) (ChartFrameData.ChartExpressionBounds.size_den_le_jump_two hG (hUpper o) (hcan o)) z hz
+      exact bivariateCoeffSet_size_le_jump_six ν hG (k := 0) (by norm_num) (hG.le_iterated_jump_of_le 0 ((hOrbit o).equation2 A)) z hz
+    · exact bivariateCoeffSet_size_le_jump_six ν hG (by norm_num) (ChartFrameData.ChartExpressionBounds.size_num_le_jump_two hG (hOrbit o) (hcan o)) z hz
+    · exact bivariateCoeffSet_size_le_jump_six ν hG (by norm_num) (ChartFrameData.ChartExpressionBounds.size_den_le_jump_two hG (hOrbit o) (hcan o)) z hz
     · exact bivariateCoeffSet_size_le_jump_six ν hG (by norm_num)
-        (ChartFrameData.ChartExpressionBounds.size_aux_le_jump_two hG hs' (hUpper o) (hcan o)) z hz
+        (ChartFrameData.ChartExpressionBounds.size_aux_le_jump_two hG hs' (hOrbit o) (hcan o)) z hz
     · exact bivariateCoeffSet_size_le_jump_six ν hG (by norm_num)
-        (ChartFrameData.ChartExpressionBounds.auxiliary_poly_size_le hG hs' (hUpper o) (hcan o)) z hz
-    · exact bivariateCoeffs_size_le_jump_six ν hG (k := 1) (by norm_num) (ChartFrameData.ChartExpressionBounds.size_n_le_jump hG hs' (hUpper o) (hcan o)) z hz
+        (ChartFrameData.ChartExpressionBounds.auxiliary_poly_size_le hG hs' (hOrbit o) (hcan o)) z hz
+    · exact bivariateCoeffs_size_le_jump_six ν hG (k := 1) (by norm_num) (ChartFrameData.ChartExpressionBounds.size_n_le_jump hG hs' (hOrbit o) (hcan o)) z hz
     · exact bivariateCoeffs_size_le_jump_six ν hG (by norm_num)
-        (ChartFrameData.ChartExpressionBounds.normalized_poly_size_le hG hs' (hUpper o) (hcan o) (key o).1.monic3) z hz
+        (ChartFrameData.ChartExpressionBounds.normalized_poly_size_le hG hs' (hOrbit o) (hcan o) (key o).1.monic3) z hz
     · exact bivariateCoeffs_size_le_jump_six ν hG (by norm_num)
-        (ChartFrameData.ChartExpressionBounds.size_constCoeff_pow_le_jump_four hG hs' (hUpper o) (hcan o)) z hz
-    · exact bivariateCoeffSet_size_le_jump_six ν hG (by norm_num) (ChartFrameData.ChartExpressionBounds.numerator_mod_equation_size_le hG hs' (hUpper o) (ht o)
+        (ChartFrameData.ChartExpressionBounds.size_constCoeff_pow_le_jump_four hG hs' (hOrbit o) (hcan o)) z hz
+    · exact bivariateCoeffSet_size_le_jump_six ν hG (by norm_num) (ChartFrameData.ChartExpressionBounds.numerator_mod_equation_size_le hG hs' (hOrbit o) (ht o)
         (fun a => (hV.basis o a).mono hb) A i) z hz
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

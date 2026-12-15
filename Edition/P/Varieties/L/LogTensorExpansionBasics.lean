@@ -22,17 +22,16 @@ theorem base_proof {ι κ : Type} [Fintype ι] [Fintype κ] (τ : ι → K) (π 
     rw [lift_adjoin, lift_top, ← range_comp]
     rfl
   have e : range (w ∘ (Fintype.equivFin (ι ⊕ κ)).symm) = range w := (Equiv.surjective _).range_comp w
-  have hIndep13 : AlgebraicIndependent k (w ∘ Sum.inl) := AlgebraicIndependent.of_comp E.val ind
+  have hIndepInl : AlgebraicIndependent k (w ∘ Sum.inl) := AlgebraicIndependent.of_comp E.val ind
   refine ⟨E, w ∘ Sum.inl, w ∘ Sum.inr, _, w ∘ (Fintype.equivFin (ι ⊕ κ)).symm, rfl, rfl, ?_, e ▸ top, e ▸ range_comp_subset_range _ _,
     e ▸ range_comp_subset_range _ _⟩
-  rw [hIndep13.isTranscendenceBasis_iff_isAlgebraic, ← isAlgebraic_adjoin_iff_top]
+  rw [hIndepInl.isTranscendenceBasis_iff_isAlgebraic, ← isAlgebraic_adjoin_iff_top]
   have m : (adjoin k (range (w ∘ Sum.inl))).map E.val = adjoin k (range τ) := by
     rw [adjoin_map, ← range_comp]; rfl
   have : adjoin k (range w) ≤ (algebraicClosure (adjoin k (range (w ∘ Sum.inl))) E).restrictScalars k := by
     rw [adjoin_le_iff]
     rintro _ ⟨i | i, rfl⟩
-    · exact mem_algebraicClosure_iff.2 (isAlgebraic_algebraMap (⟨w (.inl i), subset_adjoin _ _ ⟨i, rfl⟩⟩ :
-        adjoin k (range (w ∘ Sum.inl))))
+    · exact mem_algebraicClosure_iff.2 (isAlgebraic_algebraMap (⟨w (.inl i), subset_adjoin _ _ ⟨i, rfl⟩⟩ : adjoin k (range (w ∘ Sum.inl))))
     · have := alg i
       rw [← m] at this
       exact mem_algebraicClosure_iff.2 (IsAlgebraic.of_ringHom_of_comp_eq (equivMap (adjoin k (range (w ∘ Sum.inl))) E.val) E.val this

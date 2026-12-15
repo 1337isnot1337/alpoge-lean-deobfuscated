@@ -38,25 +38,25 @@ theorem conductor_le_one_of_unit_invariant : ConductorBoundOfUnitInvariant := by
   · simp [condExp2, min_disc_ord_zero_of_unit_delta hint h]
   by_cases hm : minDiscOrd2 v W = 0
   · simp [condExp2, hm]
-  obtain ⟨W', ⟨⟨C, rfl⟩, hint'⟩, hDeltaAux⟩ : minDiscOrd2 v W ∈
+  obtain ⟨W', ⟨⟨C, rfl⟩, hint'⟩, hWEq⟩ : minDiscOrd2 v W ∈
       {n : ℕ | ∃ W', IsModelAt2 v W W' ∧ ¬ DivAt2 v W'.Δ (n + 1)} :=
     Nat.sInf_mem (min_disc_ord_candidates_nonempty hΔ hint)
   have hc₄ : ¬ DivAt2 v (C • W).c₄ 1 := by
-    intro hDivEq2
+    intro hValNe
     have hu : v.valuation F ((C.u⁻¹ : Fˣ) : F) ≠ 0 := (Valuation.ne_zero_iff _).2 (Units.ne_zero _)
-    have hValDiscNe : v.valuation F W.Δ ≠ 0 := (Valuation.ne_zero_iff _).2 hΔ
+    have hValDeltaNe : v.valuation F W.Δ ≠ 0 := (Valuation.ne_zero_iff _).2 hΔ
     rw [DivAt2, variableChange_c₄, map_mul, map_pow, h, mul_one,
-      ← WithZero.log_le_iff_le_exp (pow_ne_zero _ hu), WithZero.log_pow] at hDivEq2
+      ← WithZero.log_le_iff_le_exp (pow_ne_zero _ hu), WithZero.log_pow] at hValNe
     rw [variableChange_Δ, not_div_at_iff_lt_log_valuation (mul_ne_zero (pow_ne_zero _ (Units.ne_zero _)) hΔ),
-      map_mul, map_pow, WithZero.log_mul (pow_ne_zero _ hu) hValDiscNe, WithZero.log_pow] at hDeltaAux
+      map_mul, map_pow, WithZero.log_mul (pow_ne_zero _ hu) hValDeltaNe, WithZero.log_pow] at hWEq
     have hle : minDiscOrd2 v W ≤ minDiscOrd2 v W - 1 := Nat.sInf_le
       ⟨W, ⟨⟨1, (one_smul _ _).symm⟩, hint⟩, by
         rw [not_div_at_iff_lt_log_valuation hΔ]
-        simp only [nsmul_eq_mul] at hDivEq2 hDeltaAux
+        simp only [nsmul_eq_mul] at hValNe hWEq
         omega⟩
     omega
   have hex : ∃ W', IsModelAt2 v W W' ∧ ¬ DivAt2 v W'.Δ (minDiscOrd2 v W + 1) ∧ ¬ DivAt2 v W'.c₄ 1 :=
-    ⟨C • W, ⟨⟨C, rfl⟩, hint'⟩, hDeltaAux, hc₄⟩
+    ⟨C • W, ⟨⟨C, rfl⟩, hint'⟩, hWEq, hc₄⟩
   simp [condExp2, hm, hex]
 
 end ArithmeticResults.EllipticArithmetic

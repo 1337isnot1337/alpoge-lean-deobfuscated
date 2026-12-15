@@ -8,54 +8,54 @@ public import P.Arithmetic.U.UnaryThetaConcentrationStatements
 
 public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open Real Finset
 
 private lemma summable_gaussian_progression {x β : ℝ} (hx : 0 ≤ x) (hβ : 0 < β) :
     Summable (fun n : ℕ => exp (-β * (x + 48 * n) ^ 2)) := by
-  have hqLower : exp (-(48 * β)) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+  have hExpLt4 : exp (-(48 * β)) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
   refine Summable.of_nonneg_of_le (fun _ => (exp_pos _).le) (fun n => ?_)
-    (summable_geometric_of_lt_one (exp_pos _).le hqLower)
+    (summable_geometric_of_lt_one (exp_pos _).le hExpLt4)
   rw [← Real.exp_nat_mul]
   apply exp_le_exp.mpr
   have hn : (n : ℝ) ≤ (n : ℝ) ^ 2 := by exact_mod_cast Nat.le_self_pow two_ne_zero n
-  have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  nlinarith [mul_nonneg hx hnNonneg, mul_nonneg hβ.le (mul_nonneg hx hnNonneg), mul_nonneg hβ.le hx,
+  have hNNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  nlinarith [mul_nonneg hx hNNonneg, mul_nonneg hβ.le (mul_nonneg hx hNNonneg), mul_nonneg hβ.le hx,
     mul_nonneg hβ.le (sq_nonneg x), mul_le_mul_of_nonneg_left hn hβ.le]
 
 private lemma summable_gaussian_and_sum_le {y : ℝ} (hy : 0 < y) :
     Summable (fun u : ℤ => exp (-(y ^ 2) * (u : ℝ) ^ 2)) ∧
       ∑' u : ℤ, exp (-(y ^ 2) * (u : ℝ) ^ 2) ≤ 1 + 6 / y := by
-  have hqPos2 : 0 ≤ exp (-y) := (exp_pos _).le
-  have hqLower : exp (-y) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
-  have hPoint4 : ∀ n : ℕ, exp (-(y ^ 2) * ((n : ℝ) + 1) ^ 2) ≤ exp (1 / 4) * exp (-y) * exp (-y) ^ n := by
+  have hExpNonneg : 0 ≤ exp (-y) := (exp_pos _).le
+  have hExpLt4 : exp (-y) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+  have hTermBound : ∀ n : ℕ, exp (-(y ^ 2) * ((n : ℝ) + 1) ^ 2) ≤ exp (1 / 4) * exp (-y) * exp (-y) ^ n := by
     intro n
     rw [← Real.exp_nat_mul, ← exp_add, ← exp_add]
     apply exp_le_exp.mpr
     nlinarith [sq_nonneg (y * ((n : ℝ) + 1) - 1 / 2)]
-  have hSummable11 : Summable (fun n : ℕ => exp (1 / 4) * exp (-y) * exp (-y) ^ n) :=
-    (summable_geometric_of_lt_one hqPos2 hqLower).mul_left _
+  have hGeomSummable : Summable (fun n : ℕ => exp (1 / 4) * exp (-y) * exp (-y) ^ n) :=
+    (summable_geometric_of_lt_one hExpNonneg hExpLt4).mul_left _
   have hs : Summable (fun n : ℕ => exp (-(y ^ 2) * ((n : ℝ) + 1) ^ 2)) :=
-    Summable.of_nonneg_of_le (fun _ => (exp_pos _).le) hPoint4 hSummable11
+    Summable.of_nonneg_of_le (fun _ => (exp_pos _).le) hTermBound hGeomSummable
   have hT : ∑' n : ℕ, exp (-(y ^ 2) * ((n : ℝ) + 1) ^ 2) ≤ 3 / y := by
     calc ∑' n : ℕ, exp (-(y ^ 2) * ((n : ℝ) + 1) ^ 2)
-        ≤ ∑' n : ℕ, exp (1 / 4) * exp (-y) * exp (-y) ^ n := Summable.tsum_le_tsum hPoint4 hs hSummable11
+        ≤ ∑' n : ℕ, exp (1 / 4) * exp (-y) * exp (-y) ^ n := Summable.tsum_le_tsum hTermBound hs hGeomSummable
       _ = exp (1 / 4) * (exp (-y) / (1 - exp (-y))) := by
-          rw [tsum_mul_left, tsum_geometric_of_lt_one hqPos2 hqLower, div_eq_mul_inv (exp (-y)), mul_assoc]
+          rw [tsum_mul_left, tsum_geometric_of_lt_one hExpNonneg hExpLt4, div_eq_mul_inv (exp (-y)), mul_assoc]
       _ ≤ 3 * (1 / y) := by
           have h1 : y + 1 ≤ exp y := by linarith [Real.add_one_le_exp y]
           have h2 : exp y * exp (-y) = 1 := by rw [← exp_add]; simp
           have h3 : exp (-y) / (1 - exp (-y)) ≤ 1 / y := by
             rw [div_le_div_iff₀ (by linarith) hy]
-            nlinarith [mul_le_mul_of_nonneg_right h1 hqPos2]
+            nlinarith [mul_le_mul_of_nonneg_right h1 hExpNonneg]
           have h4 : exp (1 / 4) ≤ 3 := by
             have := Real.exp_one_lt_d9
             have : exp (1 / 4) ≤ exp 1 := exp_le_exp.mpr (by norm_num)
             linarith
-          exact mul_le_mul h4 h3 (div_nonneg hqPos2 (by linarith)) (by norm_num)
+          exact mul_le_mul h4 h3 (div_nonneg hExpNonneg (by linarith)) (by norm_num)
       _ = 3 / y := by ring
-  have hEstimate20 : Summable (fun n : ℕ => exp (-(y ^ 2) * (((n : ℤ) : ℝ)) ^ 2)) := by
+  have hSummable : Summable (fun n : ℕ => exp (-(y ^ 2) * (((n : ℤ) : ℝ)) ^ 2)) := by
     refine (summable_nat_add_iff 1).mp ?_
     have e : (fun n : ℕ => exp (-(y ^ 2) * ((((n + 1 : ℕ) : ℤ) : ℝ)) ^ 2)) =
         fun n : ℕ => exp (-(y ^ 2) * ((n : ℝ) + 1) ^ 2) := by
@@ -66,9 +66,9 @@ private lemma summable_gaussian_and_sum_le {y : ℝ} (hy : 0 < y) :
         fun n : ℕ => exp (-(y ^ 2) * ((n : ℝ) + 1) ^ 2) := by
       funext n; push_cast; rw [neg_sq]
     rw [e]; exact hs
-  refine ⟨Summable.of_nat_of_neg_add_one hEstimate20 hneg, ?_⟩
-  rw [tsum_of_nat_of_neg_add_one (f := fun u : ℤ => exp (-(y ^ 2) * (u : ℝ) ^ 2)) hEstimate20 hneg,
-    hEstimate20.tsum_eq_zero_add]
+  refine ⟨Summable.of_nat_of_neg_add_one hSummable hneg, ?_⟩
+  rw [tsum_of_nat_of_neg_add_one (f := fun u : ℤ => exp (-(y ^ 2) * (u : ℝ) ^ 2)) hSummable hneg,
+    hSummable.tsum_eq_zero_add]
   have e1 : ∑' n : ℕ, exp (-(y ^ 2) * ((((n + 1 : ℕ) : ℤ) : ℝ)) ^ 2) =
       ∑' n : ℕ, exp (-(y ^ 2) * ((n : ℝ) + 1) ^ 2) :=
     tsum_congr fun n => by push_cast; rfl
@@ -85,7 +85,7 @@ private lemma gaussian_product_le_sum_mul_gap {x β y : ℝ} (hx : 0 ≤ x) (hβ
       (exp (-(2 * β) * (x + 48 * s) ^ 2) + exp (-(2 * β) * (x + 48 * t) ^ 2)) *
         exp (-(y ^ 2) * ((t : ℝ) - s) ^ 2) := by
   have hs0 : (0 : ℝ) ≤ s := Nat.cast_nonneg s
-  have hPos12 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
+  have hTNonneg : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   have hgs := exp_pos (-(2 * β) * (x + 48 * s) ^ 2)
   have hgt := exp_pos (-(2 * β) * (x + 48 * t) ^ 2)
   rw [← exp_add, hy]
@@ -121,7 +121,7 @@ private lemma gaussian_progression_sq_le {x β y : ℝ} (hx : 0 ≤ x) (hβ : 0 
     (∑' n : ℕ, exp (-β * (x + 48 * n) ^ 2)) ^ 2 ≤
       2 * (∑' u : ℤ, exp (-(y ^ 2) * (u : ℝ) ^ 2)) *
         ∑' n : ℕ, exp (-(2 * β) * (x + 48 * n) ^ 2) := by
-  have hWNeZero : 0 ≤ ∑' u : ℤ, exp (-(y ^ 2) * (u : ℝ) ^ 2) := tsum_nonneg fun _ => (exp_pos _).le
+  have hTsumNonneg : 0 ≤ ∑' u : ℤ, exp (-(y ^ 2) * (u : ℝ) ^ 2) := tsum_nonneg fun _ => (exp_pos _).le
   have hg := summable_gaussian_progression hx (by linarith : 0 < 2 * β)
   have hfin : ∀ N : ℕ, (∑ s ∈ range N, exp (-β * (x + 48 * s) ^ 2)) ^ 2 ≤
       2 * (∑' u : ℤ, exp (-(y ^ 2) * (u : ℝ) ^ 2)) *
@@ -160,7 +160,7 @@ private lemma gaussian_progression_sq_le {x β y : ℝ} (hx : 0 ≤ x) (hβ : 0 
       ≤ (√(2 * (∑' u : ℤ, exp (-(y ^ 2) * (u : ℝ) ^ 2)) *
           ∑' n : ℕ, exp (-(2 * β) * (x + 48 * n) ^ 2))) ^ 2 :=
         pow_le_pow_left₀ (tsum_nonneg fun _ => (exp_pos _).le) hS 2
-    _ = _ := Real.sq_sqrt (mul_nonneg (mul_nonneg zero_le_two hWNeZero)
+    _ = _ := Real.sq_sqrt (mul_nonneg (mul_nonneg zero_le_two hTsumNonneg)
         (tsum_nonneg fun _ => (exp_pos _).le))
 
 private lemma gaussian_residue_sum_split (c : ZMod 48) {β : ℝ} (hβ : 0 < β) :
@@ -185,25 +185,25 @@ theorem gaussian_residue_sum_sq_le : GaussianSumSquareBound := by
   have hc : (c.val : ℝ) < 48 := by exact_mod_cast ZMod.val_lt c
   have hx1 : (0 : ℝ) ≤ c.val := Nat.cast_nonneg _
   have hx2 : (0 : ℝ) ≤ 48 - c.val := by linarith
-  have hsb : 0 < √β := Real.sqrt_pos.mpr hβ
+  have hSqrtPos : 0 < √β := Real.sqrt_pos.mpr hβ
   have hy0 : 0 < 48 * √β := by positivity
   have hy : (48 * √β) ^ 2 = 2304 * β := by rw [mul_pow, Real.sq_sqrt hβ.le]; norm_num
-  obtain ⟨hW, hPowerEstimate⟩ := summable_gaussian_and_sum_le hy0
-  have hAux6 : ∑' u : ℤ, exp (-((48 * √β) ^ 2) * (u : ℝ) ^ 2) ≤ 1 + 1 / √β := by
-    refine hPowerEstimate.trans ?_
+  obtain ⟨hW, hSummableTheta⟩ := summable_gaussian_and_sum_le hy0
+  have hThetaBound : ∑' u : ℤ, exp (-((48 * √β) ^ 2) * (u : ℝ) ^ 2) ≤ 1 + 1 / √β := by
+    refine hSummableTheta.trans ?_
     have : 6 / (48 * √β) ≤ 1 / √β := by
-      rw [div_le_div_iff₀ hy0 hsb]
+      rw [div_le_div_iff₀ hy0 hSqrtPos]
       nlinarith
     linarith
   have hA := gaussian_progression_sq_le hx1 hβ hy hW
   have hB := gaussian_progression_sq_le hx2 hβ hy hW
-  have hNonneg : 0 ≤ ∑' n : ℕ, exp (-(2 * β) * ((c.val : ℝ) + 48 * n) ^ 2) :=
+  have hTsumNonneg2 : 0 ≤ ∑' n : ℕ, exp (-(2 * β) * ((c.val : ℝ) + 48 * n) ^ 2) :=
     tsum_nonneg fun _ => (exp_pos _).le
   have hB0 : 0 ≤ ∑' n : ℕ, exp (-(2 * β) * ((48 - c.val : ℝ) + 48 * n) ^ 2) :=
     tsum_nonneg fun _ => (exp_pos _).le
   rw [gaussian_residue_sum_split c hβ, gaussian_residue_sum_split c (by linarith : 0 < 2 * β)]
   nlinarith [sq_nonneg (∑' n : ℕ, exp (-β * ((c.val : ℝ) + 48 * n) ^ 2) -
       ∑' n : ℕ, exp (-β * ((48 - c.val : ℝ) + 48 * n) ^ 2)),
-    mul_le_mul_of_nonneg_right hAux6 (add_nonneg hNonneg hB0)]
+    mul_le_mul_of_nonneg_right hThetaBound (add_nonneg hTsumNonneg2 hB0)]
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

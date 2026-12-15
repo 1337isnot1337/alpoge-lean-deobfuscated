@@ -41,21 +41,21 @@ theorem adjugate_log_deriv_eq_det_ratio {M : Type} [Field M] [CharZero M] {t : �
 
 theorem derivationExtension_holds : ValuationAdaptedLogJacobian := by
   classical
-  intro M _ _ O t D Ξ τ₀ hTauHalf hJ₀
+  intro M _ _ O t D Ξ τ₀ hDetNeZero hJ₀
   let S := (Fintype.piFinset fun _ : Fin t => Ξ).filter fun τ => logJacobianDet D τ ≠ 0
-  have hSZero : τ₀ ∈ S := by simp [S, Fintype.mem_piFinset, hTauHalf, hJ₀]
-  obtain ⟨τ₁, hτ₁, hMultStd⟩ := S.exists_max_image (fun τ => O.valuation (logJacobianDet D τ)) ⟨τ₀, hSZero⟩
+  have hTau0Mem : τ₀ ∈ S := by simp [S, Fintype.mem_piFinset, hDetNeZero, hJ₀]
+  obtain ⟨τ₁, hτ₁, hTauMax⟩ := S.exists_max_image (fun τ => O.valuation (logJacobianDet D τ)) ⟨τ₀, hTau0Mem⟩
   let S' := S.filter fun τ => O.valuation (logJacobianDet D τ) = O.valuation (logJacobianDet D τ₁)
   have hS₁ : τ₁ ∈ S' := by simp [S', hτ₁]
   obtain ⟨τ, hτ, hmax⟩ := S'.exists_max_image
     (fun τ => (Finset.univ.filter fun a => O.valuation (τ a) = 1).card) ⟨τ₁, hS₁⟩
-  have hScaledLe2 : τ ∈ S := (Finset.mem_filter.1 hτ).1
-  have hValuation : O.valuation (logJacobianDet D τ) = O.valuation (logJacobianDet D τ₁) := (Finset.mem_filter.1 hτ).2
-  have hValuesMem3 : ∀ a, τ a ∈ Ξ := Fintype.mem_piFinset.1 (Finset.mem_filter.1 hScaledLe2).1
-  have hTauEstimate2 : logJacobianDet D τ ≠ 0 := (Finset.mem_filter.1 hScaledLe2).2
+  have hTauMem : τ ∈ S := (Finset.mem_filter.1 hτ).1
+  have hValEq : O.valuation (logJacobianDet D τ) = O.valuation (logJacobianDet D τ₁) := (Finset.mem_filter.1 hτ).2
+  have hTauVals : ∀ a, τ a ∈ Ξ := Fintype.mem_piFinset.1 (Finset.mem_filter.1 hTauMem).1
+  have hDetNe : logJacobianDet D τ ≠ 0 := (Finset.mem_filter.1 hTauMem).2
   have hpos : 0 < O.valuation (logJacobianDet D τ) := by
-    rw [zero_lt_iff]; exact (Valuation.ne_zero_iff _).2 hTauEstimate2
-  refine ⟨τ, fun a => ∑ b, ((Matrix.of fun b i => D b (τ i) / τ i).adjugate a b / logJacobianDet D τ) • D b, hValuesMem3, hTauEstimate2,
+    rw [zero_lt_iff]; exact (Valuation.ne_zero_iff _).2 hDetNe
+  refine ⟨τ, fun a => ∑ b, ((Matrix.of fun b i => D b (τ i) / τ i).adjugate a b / logJacobianDet D τ) • D b, hTauVals, hDetNe,
     fun a g => adjugate_log_deriv_eq_det_ratio D τ a g, fun a g hg => ?_⟩
   dsimp only [LogDerivBounded]
   rw [adjugate_log_deriv_eq_det_ratio]
@@ -63,18 +63,18 @@ theorem derivationExtension_holds : ValuationAdaptedLogJacobian := by
     intro i
     by_cases h : i = a
     · subst h; simpa using hg
-    · simpa [Function.update_of_ne h] using hValuesMem3 i
+    · simpa [Function.update_of_ne h] using hTauVals i
   rw [Valuation.map_div]
   by_cases h0 : logJacobianDet D (Function.update τ a g) = 0
   · rw [h0, Valuation.map_zero, zero_div]
     exact ⟨zero_le, fun _ _ => zero_lt_one⟩
-  have hScaleBound7 : Function.update τ a g ∈ S := by simp [S, Fintype.mem_piFinset, hu, h0]
+  have hUpdateMem2 : Function.update τ a g ∈ S := by simp [S, Fintype.mem_piFinset, hu, h0]
   have hle : O.valuation (logJacobianDet D (Function.update τ a g)) ≤ O.valuation (logJacobianDet D τ) :=
-    hValuation ▸ hMultStd _ hScaleBound7
+    hValEq ▸ hTauMax _ hUpdateMem2
   refine ⟨(div_le_one₀ hpos).2 hle, fun hna hgu => (div_lt_one₀ hpos).2 ?_⟩
   refine lt_of_le_of_ne hle fun heq => ?_
-  have hWitness25 : Function.update τ a g ∈ S' := by simp [S', hScaleBound7, heq, hValuation]
-  have hcard := hmax _ hWitness25
+  have hUpdateMem : Function.update τ a g ∈ S' := by simp [S', hUpdateMem2, heq, hValEq]
+  have hcard := hmax _ hUpdateMem
   refine absurd hcard (not_le.2 (Finset.card_lt_card ?_))
   refine Finset.ssubset_iff_of_subset ?_ |>.2 ⟨a, by simp [hgu], by simp [hna]⟩
   intro i hi

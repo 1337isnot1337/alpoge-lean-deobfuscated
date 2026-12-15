@@ -13,7 +13,7 @@ public import Mathlib.RingTheory.Derivation.Basic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial
 
 section Flow
@@ -34,7 +34,7 @@ def taylorHankelDet2 (D : Fin g → A → A) (f : A) (n : ℕ) : MvPolynomial (F
 
 end Flow
 
-section Elimination
+section AuxiliaryElimination
 variable {k : Type} [Field k] {g : ℕ}
 
 def shiftAlongDirection (v : Fin g → k) (H : MvPolynomial (Fin g) k) : (MvPolynomial (Fin g) k)[X] :=
@@ -53,6 +53,6 @@ def scalarExtensionSubspace (Ω : Type) [Field Ω] [Algebra k Ω] (W : Submodule
 def IsTranslationInvariant (H : MvPolynomial (Fin g) k) (w : Fin g → k) : Prop :=
   MvPolynomial.aeval (fun i => MvPolynomial.X i + MvPolynomial.C (w i)) H = H
 
-end Elimination
+end AuxiliaryElimination
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

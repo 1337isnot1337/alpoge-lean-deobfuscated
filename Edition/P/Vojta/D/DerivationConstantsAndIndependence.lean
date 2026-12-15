@@ -57,12 +57,12 @@ theorem monomials_const_linear_independent {κ : IntermediateField ℚ K} {r n :
 theorem independent_vertical_family_card_le (expansion : DerivationBasisExpansion) {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) {r : ℕ}
     {v : Fin r → Derivation ℚ X.K X.K} (hWitness : X.IndependentVerticalDerivations v) : r ≤ X.s := by
   classical
-  have hSpan : Set.range v ≤ Submodule.span X.K
+  have hRangeLe : Set.range v ≤ Submodule.span X.K
       ((Finset.univ.image X.D : Finset (Derivation ℚ X.K X.K)) : Set (Derivation ℚ X.K X.K)) := by
     rintro _ ⟨a, rfl⟩
     rw [expansion X.K X.κ X.s X.T X.D X.basis ⟨fun i => X.vertical i, X.dual⟩ (v a) (hWitness.1 a)]
     exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span (by simp))
-  have h := linearIndependent_le_span' v hWitness.2 _ hSpan
+  have h := linearIndependent_le_span' v hWitness.2 _ hRangeLe
   rw [Cardinal.mk_fin] at h
   have h' : (Finset.univ.image X.D).card ≤ X.s := by
     simpa using Finset.card_image_le (s := (Finset.univ : Finset (Fin X.s))) (f := X.D)
@@ -80,7 +80,7 @@ theorem const_independence_of_expansion : IndependentMonomialsStep := by
   have : FaithfulSMul X.κ C := (faithfulSMul_iff_algebraMap_injective _ _).2 (algebraMap X.κ C).injective
   have : FaithfulSMul C X.K := (faithfulSMul_iff_algebraMap_injective _ _).2 (algebraMap C X.K).injective
   have : FaithfulSMul X.κ X.K := (faithfulSMul_iff_algebraMap_injective _ _).2 (algebraMap X.κ X.K).injective
-  have hFinrank2 : trdeg X.κ C + trdeg C X.K = X.s := by
+  have hTrdegSum : trdeg X.κ C + trdeg C X.K = X.s := by
     rw [trdeg_add_eq, ← X.basis.cardinalMk_eq_trdeg, Cardinal.mk_fin]
   by_cases h : ((X.s - r : ℕ) : Cardinal) ≤ trdeg X.κ C
   · exfalso
@@ -91,11 +91,11 @@ theorem const_independence_of_expansion : IndependentMonomialsStep := by
     exact (hx.1.comp e e.injective).map' (f := C.val) fun a b hab => Subtype.ext hab
   · rw [not_le] at h
     obtain ⟨m, hm⟩ := Cardinal.lt_aleph0.1 (h.trans Cardinal.natCast_lt_aleph0)
-    have hle : trdeg C X.K ≤ X.s := hFinrank2 ▸ le_add_self
+    have hle : trdeg C X.K ≤ X.s := hTrdegSum ▸ le_add_self
     obtain ⟨n, hn⟩ := Cardinal.lt_aleph0.1 (hle.trans_lt Cardinal.natCast_lt_aleph0)
-    rw [hm, hn] at hFinrank2
+    rw [hm, hn] at hTrdegSum
     rw [hm] at h
-    norm_cast at hFinrank2 h
+    norm_cast at hTrdegSum h
     obtain ⟨ι, y, hy⟩ := exists_isTranscendenceBasis' C X.K
     have hrn : #(Fin (r + 1)) ≤ #ι := by
       rw [hy.cardinalMk_eq_trdeg, hn, Cardinal.mk_fin]

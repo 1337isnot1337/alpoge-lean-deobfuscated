@@ -68,7 +68,7 @@ private theorem exists_firstHit_of_not_unique {k a j : ℕ} (hper : Φ^[k + 1] �
 private theorem exists_firstHit_le_three (hsurj : Function.Surjective Φ)
     (hIter6 : ∀ y₁ y₂ y₃, HasAtMostOnePreimage Φ y₁ → HasAtMostOnePreimage Φ y₂ → HasAtMostOnePreimage Φ y₃ → y₁ ≠ y₂ →
       y₁ ≠ y₃ → y₂ ≠ y₃ → False)
-    (hIdentity : ∃ γ, Φ^[2] γ = β ∧ γ ≠ β) : ∃ i ≤ 3, ∃ p, FirstHitOutsideOrbit Φ β i p := by
+    (hDistinctSecondPreimage : ∃ γ, Φ^[2] γ = β ∧ γ ≠ β) : ∃ i ≤ 3, ∃ p, FirstHitOutsideOrbit Φ β i p := by
   by_cases hp : ∃ k, Φ^[k + 1] β = β
   swap
   · push Not at hp
@@ -84,26 +84,26 @@ private theorem exists_firstHit_le_three (hsurj : Function.Surjective Φ)
     obtain ⟨i, hi, p, hp⟩ := exists_firstHit_of_not_unique hper hβ h
     exact H ⟨i, by omega, p, hp⟩
   by_cases h2 : Φ^[2] β = β
-  · obtain ⟨γ, hγ, hNonzero⟩ := hIdentity
+  · obtain ⟨γ, hγ, hNonzero⟩ := hDistinctSecondPreimage
     have hγ' : Φ γ = Φ β := one 0 0 (by norm_num) rfl (Φ γ) (Φ β) hγ h2
     exact hNonzero (one 1 1 (by norm_num) h2 γ β hγ' rfl)
-  have hLt : Φ^[1] (Φ^[k] β) = β := by
+  have hNextIterateEqBeta : Φ^[1] (Φ^[k] β) = β := by
     rwa [← Function.iterate_add_apply, add_comm]
   have hz2 : Φ^[2] (Φ^[k + k] β) = β := by
     rw [← Function.iterate_add_apply, show 2 + (k + k) = (k + 1) + (k + 1) by omega,
       Function.iterate_add_apply, hper, hper]
-  have hPair2 : Φ^[0] β ≠ Φ^[k] β := fun h =>
-    h2 (Function.iterate_fixed (by rw [← h] at hLt; exact hLt) 2)
-  have hNondeg9 : Φ^[0] β ≠ Φ^[k + k] β := fun h => h2 (by rw [← h] at hz2; exact hz2)
+  have hZeroIterateNeK : Φ^[0] β ≠ Φ^[k] β := fun h =>
+    h2 (Function.iterate_fixed (by rw [← h] at hNextIterateEqBeta; exact hNextIterateEqBeta) 2)
+  have hZeroIterateNeDoubleK : Φ^[0] β ≠ Φ^[k + k] β := fun h => h2 (by rw [← h] at hz2; exact hz2)
   have h12 : Φ^[k] β ≠ Φ^[k + k] β := by
     intro h
     have e : Φ^[1] (Φ^[k + k] β) = Φ^[k] β := by
       rw [← Function.iterate_add_apply, show 1 + (k + k) = k + (k + 1) by omega,
         Function.iterate_add_apply, hper]
-    rw [← h, hLt] at e
-    exact hPair2 e
-  exact hIter6 _ _ _ (one 0 0 (by norm_num) rfl) (one k 1 (by norm_num) hLt)
-    (one (k + k) 2 le_rfl hz2) hPair2 hNondeg9 h12
+    rw [← h, hNextIterateEqBeta] at e
+    exact hZeroIterateNeK e
+  exact hIter6 _ _ _ (one 0 0 (by norm_num) rfl) (one k 1 (by norm_num) hNextIterateEqBeta)
+    (one (k + k) 2 le_rfl hz2) hZeroIterateNeK hZeroIterateNeDoubleK h12
 
 private theorem firstHit_set_grows (hsurj : Function.Surjective Φ) {i : ℕ} (S : Finset P)
     (hS : ∀ p ∈ S, FirstHitOutsideOrbit Φ β i p) :
@@ -119,7 +119,7 @@ private theorem firstHit_set_grows (hsurj : Function.Surjective Φ) {i : ℕ} (S
       obtain ⟨a, b, ha, hb, hab⟩ := h
       exact ⟨a, b, ha, hb, fun _ => hab⟩
   choose a b hab using this
-  have hMapEq12 : ∀ y, ∀ x ∈ ({a y, b y} : Finset P), Φ x = y := by
+  have hPairMapsToY : ∀ y, ∀ x ∈ ({a y, b y} : Finset P), Φ x = y := by
     intro y x hx
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx
     rcases hx with rfl | rfl
@@ -127,7 +127,7 @@ private theorem firstHit_set_grows (hsurj : Function.Surjective Φ) {i : ℕ} (S
   refine ⟨S.biUnion fun y => {a y, b y}, ?_, ?_, fun h => ?_⟩
   · intro p hp
     obtain ⟨y, hy, hp⟩ := Finset.mem_biUnion.1 hp
-    exact firstHit_succ_of_image (by rw [hMapEq12 y p hp]; exact hS y hy)
+    exact firstHit_succ_of_image (by rw [hPairMapsToY y p hp]; exact hS y hy)
   · have hsub : S ⊆ (S.biUnion fun y => {a y, b y}).image Φ := fun y hy =>
       Finset.mem_image.2 ⟨a y, Finset.mem_biUnion.2 ⟨y, hy, by simp⟩, (hab y).1⟩
     exact (Finset.card_le_card hsub).trans Finset.card_image_le
@@ -137,15 +137,15 @@ private theorem firstHit_set_grows (hsurj : Function.Surjective Φ) {i : ℕ} (S
     intro y _ y' _ hNonzero
     rw [Function.onFun, Finset.disjoint_left]
     intro x hx hx'
-    exact hNonzero ((hMapEq12 y x hx).symm.trans (hMapEq12 y' x hx'))
+    exact hNonzero ((hPairMapsToY y x hx).symm.trans (hPairMapsToY y' x hx'))
 
 theorem many_firstHit_points : LargePreimageLevelExists := by
-  intro P Φ β hsurj hIter6 hIdentity D
+  intro P Φ β hsurj hIter6 hDistinctSecondPreimage D
   classical
-  obtain ⟨i₀, hi₀, p, hp⟩ := exists_firstHit_le_three hsurj hIter6 hIdentity
-  let badLocus : ℕ → Prop := fun j => ∃ q, FirstHitOutsideOrbit Φ β (i₀ + j) q ∧ HasAtMostOnePreimage Φ q
-  have hLinearGrowth : ∀ k, ∃ S : Finset P, (∀ q ∈ S, FirstHitOutsideOrbit Φ β (i₀ + k) q) ∧ 1 ≤ S.card ∧
-      k + 1 ≤ S.card + ((Finset.range k).filter badLocus).card := by
+  obtain ⟨i₀, hi₀, p, hp⟩ := exists_firstHit_le_three hsurj hIter6 hDistinctSecondPreimage
+  let hasSpecialFirstHit : ℕ → Prop := fun j => ∃ q, FirstHitOutsideOrbit Φ β (i₀ + j) q ∧ HasAtMostOnePreimage Φ q
+  have hExistsFirstHitSet : ∀ k, ∃ S : Finset P, (∀ q ∈ S, FirstHitOutsideOrbit Φ β (i₀ + k) q) ∧ 1 ≤ S.card ∧
+      k + 1 ≤ S.card + ((Finset.range k).filter hasSpecialFirstHit).card := by
     intro k
     induction k with
     | zero => exact ⟨{p}, by simpa using hp, by simp, by simp⟩
@@ -154,28 +154,28 @@ theorem many_firstHit_points : LargePreimageLevelExists := by
       obtain ⟨S', hS', hle, h2⟩ := firstHit_set_grows hsurj S hS
       refine ⟨S', hS', h1.trans hle, ?_⟩
       rw [Finset.range_add_one, Finset.filter_insert]
-      by_cases hb : badLocus k
+      by_cases hb : hasSpecialFirstHit k
       · simp only [hb, ↓reduceIte]
         rw [Finset.card_insert_of_notMem (by simp)]
         omega
       · simp only [hb, ↓reduceIte]
         have := h2 fun q hq h => hb ⟨q, hS q hq, h⟩
         omega
-  have hBadCard : ((Finset.range (D + 1)).filter badLocus).card ≤ 2 := by
+  have hFilterCardLeTwo : ((Finset.range (D + 1)).filter hasSpecialFirstHit).card ≤ 2 := by
     by_contra H
     obtain ⟨a, ha, b, hb, c, hc, hab, hac, hbc⟩ := Finset.two_lt_card.1
-      (by omega : 2 < ((Finset.range (D + 1)).filter badLocus).card)
-    obtain ⟨auxWidth, hqa, ua⟩ := (Finset.mem_filter.1 ha).2
-    obtain ⟨hDegBound7, hqb, ub⟩ := (Finset.mem_filter.1 hb).2
-    obtain ⟨qc, hqc, hHeight5⟩ := (Finset.mem_filter.1 hc).2
-    refine hIter6 auxWidth hDegBound7 qc ua ub hHeight5 ?_ ?_ ?_ <;> rintro rfl
+      (by omega : 2 < ((Finset.range (D + 1)).filter hasSpecialFirstHit).card)
+    obtain ⟨pointA, hqa, hPointAProperty⟩ := (Finset.mem_filter.1 ha).2
+    obtain ⟨pointB, hqb, ub⟩ := (Finset.mem_filter.1 hb).2
+    obtain ⟨qc, hqc, hPointCProperty⟩ := (Finset.mem_filter.1 hc).2
+    refine hIter6 pointA pointB qc hPointAProperty ub hPointCProperty ?_ ?_ ?_ <;> rintro rfl
     · have := index_unique hqa hqb
       omega
     · have := index_unique hqa hqc
       omega
     · have := index_unique hqb hqc
       omega
-  obtain ⟨S, hS, -, hc⟩ := hLinearGrowth (D + 1)
+  obtain ⟨S, hS, -, hc⟩ := hExistsFirstHitSet (D + 1)
   exact ⟨i₀ + (D + 1), by omega, S, hS, by omega⟩
 
 end ArithmeticResults.HomogeneousMap

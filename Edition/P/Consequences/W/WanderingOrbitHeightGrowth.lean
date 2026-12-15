@@ -87,8 +87,8 @@ private theorem orbit_length_le_of_bounded_height {G : ℕ → ℕ} (hpc : Bound
     exact eq_of_orbit_second_zero f hα hm.2 hk.2
   have hS := Finset.card_filter_add_card_filter_not (s := Finset.range (n + 1))
     (fun m => f.iterateApply α m 1 ≠ 0)
-  have hinj : Set.InjOn (fun m => affineRatio (f.iterateApply α m)) S := fun m hm k hk hAuxBound6 =>
-    eq_of_orbit_ratio_eq f hα (Finset.mem_filter.1 hm).2 (Finset.mem_filter.1 hk).2 hAuxBound6
+  have hinj : Set.InjOn (fun m => affineRatio (f.iterateApply α m)) S := fun m hm k hk hEq =>
+    eq_of_orbit_ratio_eq f hα (Finset.mem_filter.1 hm).2 (Finset.mem_filter.1 hk).2 hEq
   have hsub : (↑(S.image fun m => affineRatio (f.iterateApply α m)) : Set F) ⊆
       {x : F | ht x ≤ ((C + 1 + g : ℕ) : ℝ)} := by
     intro x hx
@@ -107,9 +107,9 @@ private theorem orbit_length_le_of_bounded_height {G : ℕ → ℕ} (hpc : Bound
   omega
 
 theorem wandering_orbit_height_bound : OrbitGrowthFromHeightAndCount := by
-  intro G G' hGG' hLow4 hpc g F _ _ d f α hF hd hf _ hα N
+  intro G G' hGG' hGProp hpc g F _ _ d f α hF hd hf _ hα N
   have hG := hGG'.1
-  have hLow := hLow4 g F d f (by omega) hf
+  have hAux := hGProp g F d f (by omega) hf
   set K := G (G g + 1 + g)
   have h1 : G g ≤ G^[1] g := by simp
   have h0 : 1 ≤ G^[1] g := by
@@ -120,22 +120,22 @@ theorem wandering_orbit_height_bound : OrbitGrowthFromHeightAndCount := by
     have h2 : G g + 1 ≤ G^[2] g := hG.val_add_le h1 h0
     have h3 : G g + 1 + g ≤ G^[3] g := hG.val_add_le h2 (hG.le_growth_iterate 2 g)
     exact hGG'.le (hG.val_add_le (hG.growth_le_step h3) (hG.up h0 (by norm_num))) (by norm_num)
-  have hKeyIneq2 : 1 < normalizedProjectiveHeight (f.iterateApply α (K + 1)) - G g := by
+  have hHeightGap : 1 < normalizedProjectiveHeight (f.iterateApply α (K + 1)) - G g := by
     by_contra hle
     refine absurd (orbit_length_le_of_bounded_height hpc hF hα (n := K + 1) (C := G g) fun m hm => ?_) (by omega)
-    have hPowBound8 := pow_mul_height_sub_le_iterate_height_sub hd hLow (α := α) m (K + 1 - m)
-    rw [Nat.add_sub_cancel' hm] at hPowBound8
-    have hBase4 : (1 : ℝ) ≤ 2 ^ (K + 1 - m) := one_le_pow₀ one_le_two
+    have hCollisionBound := pow_mul_height_sub_le_iterate_height_sub hd hAux (α := α) m (K + 1 - m)
+    rw [Nat.add_sub_cancel' hm] at hCollisionBound
+    have hOneLePow : (1 : ℝ) ≤ 2 ^ (K + 1 - m) := one_le_pow₀ one_le_two
     nlinarith [normalized_height_nonneg (f.iterateApply α m)]
-  refine ⟨(sum_iterate_heights_le hd hLow N).trans ?_, fun hN => ?_⟩
-  · have hLargeBound : (G g : ℝ) ≤ G' g := by exact_mod_cast hGG'.le h1 (by norm_num)
-    have := mul_le_mul_of_nonneg_left hLargeBound (Nat.cast_nonneg (α := ℝ) N)
+  refine ⟨(sum_iterate_heights_le hd hAux N).trans ?_, fun hN => ?_⟩
+  · have hGLeG : (G g : ℝ) ≤ G' g := by exact_mod_cast hGG'.le h1 (by norm_num)
+    have := mul_le_mul_of_nonneg_left hGLeG (Nat.cast_nonneg (α := ℝ) N)
     linarith [normalized_height_nonneg (f.iterateApply α         0)]
-  · have hPowBound8 := pow_mul_height_sub_le_iterate_height_sub hd hLow (α := α) (K + 1) (N - (K + 1))
-    rw [Nat.add_sub_cancel' (by omega)] at hPowBound8
+  · have hCollisionBound := pow_mul_height_sub_le_iterate_height_sub hd hAux (α := α) (K + 1) (N - (K + 1))
+    rw [Nat.add_sub_cancel' (by omega)] at hCollisionBound
     have h2 : (2 : ℝ) ^ (N - G' g) ≤ 2 ^ (N - (K + 1)) := pow_le_pow_right₀ one_le_two (by omega)
     have hpos : (0 : ℝ) < 2 ^ (N - (K + 1)) := by positivity
-    have := mul_lt_mul_of_pos_left hKeyIneq2 hpos
+    have := mul_lt_mul_of_pos_left hHeightGap hpos
     linarith [(Nat.cast_nonneg (G g) : (0 : ℝ) ≤ G g)]
 
 end ArithmeticResults.HomogeneousMap

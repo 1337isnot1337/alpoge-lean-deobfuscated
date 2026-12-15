@@ -11,8 +11,8 @@ section
 open MvPolynomial
 open scoped ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.GrowthParameters.isWindowWeight
-open ArithmeticCore.E.GrowthParameters
+namespace ArithmeticCore.E.params5.hLowWeight
+open ArithmeticCore.E.params5
 open WittAuxiliary WittAuxiliary.Count2
 
 theorem uniform_power_four_mass_gap : UniformPowerFourMassGap := by
@@ -186,7 +186,7 @@ theorem uniform_power_four_mass_gap : UniformPowerFourMassGap := by
       _ = 3 * F := by ring
   exact absurd hThreeMulLtFourMul (not_lt.2 this)
 
-end ArithmeticCore.E.GrowthParameters.isWindowWeight
+end ArithmeticCore.E.params5.hLowWeight
 
 end
 
@@ -197,8 +197,8 @@ section
 open MvPolynomial
 open scoped ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.GrowthParameters.isWindowWeight
-open ArithmeticCore.E.GrowthParameters
+namespace ArithmeticCore.E.params5.hLowWeight
+open ArithmeticCore.E.params5
 
 open WittAuxiliary WittAuxiliary.AuxPolyConstruction in
 theorem matrix_auxiliary_of_mass_gap : MatrixAuxiliaryOfMassGap := by
@@ -219,11 +219,11 @@ theorem matrix_auxiliary_of_mass_gap : MatrixAuxiliaryOfMassGap := by
     fun b e i0 => pole_bound_of_constraints (hsome b) e i0⟩
   intro d hd
   obtain ⟨a, rfl⟩ := exists_copyIndex_of_supported (doubleCoverPoly_supported u) hd
-  have hInd2 : ∀ i, a.wt (copyWeight p i) ≤ (l + c) * T := fun i => by
+  have hWeightLe24 : ∀ i, a.wt (copyWeight p i) ≤ (l + c) * T := fun i => by
     have := upper_bound_of_constraints hnone i (copyIndex a) (by rwa [arithmeticAction_one_apply, ev_witt_variables])
     rwa [weight_copyIndex] at this
   rw [weight_copyIndex, wt_slotVectorWeight_eq_sum]
-  calc ∑ i, a.wt (copyWeight p i) ≤ ∑ _i : Fin n, (l + c) * T := Finset.sum_le_sum fun i _ => hInd2 i
+  calc ∑ i, a.wt (copyWeight p i) ≤ ∑ _i : Fin n, (l + c) * T := Finset.sum_le_sum fun i _ => hWeightLe24 i
     _ = n * ((l + c) * T) := by simp
 
 open AuxiliaryTheory.CoordinateModels.WittPolynomials in
@@ -235,10 +235,10 @@ theorem size_bounded_of_matrix_auxiliary : SizeBoundedOfMatrixAuxiliary := by
   have hq : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
   have hSizeNonneg2 : (0 : ℝ) ≤ T * (p : ℝ) ^ m := by positivity
   refine ⟨Q, fun h => hP.ne (by rw [h, map_zero]), mem_auxiliary_space_iff.2 ⟨fun i => mem_weightAtMost_iff.2 fun a ha => ?_, ?_⟩⟩
-  · have hInd2 := hP.up 0 i
-    rw [show SectorVanishing.sectorMatrix (WittVector p K) 0 = 1 from rfl, WittAuxiliary.arithmeticAction_one_apply, WittAuxiliary.ev_witt_variables] at hInd2
+  · have hWeightLe24 := hP.up 0 i
+    rw [show SectorVanishing.sectorMatrix (WittVector p K) 0 = 1 from rfl, WittAuxiliary.arithmeticAction_one_apply, WittAuxiliary.ev_witt_variables] at hWeightLe24
     have hinj : Function.Injective fun v : CoordIndex (constantDepth 2 (m + 1)) => v.1 := Subtype.val_injective
-    have h := hInd2 _ (by rw [support_rename_of_injective hinj]; exact Finset.mem_image_of_mem _ ha)
+    have h := hWeightLe24 _ (by rw [support_rename_of_injective hinj]; exact Finset.mem_image_of_mem _ ha)
     rw [SectorVanishing.indexWeight_indicator_single, div_le_iff₀ hq]
     refine (Nat.cast_le.2 h).trans ?_
     push_cast
@@ -257,7 +257,7 @@ theorem size_bounded_of_matrix_auxiliary : SizeBoundedOfMatrixAuxiliary := by
     push_cast
     nlinarith
 
-end ArithmeticCore.E.GrowthParameters.isWindowWeight
+end ArithmeticCore.E.params5.hLowWeight
 
 end
 

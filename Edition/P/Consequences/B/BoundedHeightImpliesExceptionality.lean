@@ -27,10 +27,10 @@ private theorem embedding_norm_le_three_pow {k : Type} [Field k] [NumberField k]
   refine le_three_pow_of_pos_log_le (norm_nonneg _) (le_trans ?_ hx)
   rw [NumberField.logHeight₁_eq]
   set v := NumberField.InfinitePlace.mk φ
-  have hWitness : v x = ‖φ x‖ := NumberField.InfinitePlace.apply φ x
+  have hvEq : v x = ‖φ x‖ := NumberField.InfinitePlace.apply φ x
   have h1 : Real.posLog ‖φ x‖ ≤ ∑ w : NumberField.InfinitePlace k, (w.mult : ℝ) * Real.posLog (w x) := by
     calc Real.posLog ‖φ x‖ ≤ (v.mult : ℝ) * Real.posLog (v x) := by
-          rw [hWitness]
+          rw [hvEq]
           exact le_mul_of_one_le_left Real.posLog_nonneg NumberField.InfinitePlace.one_le_mult
       _ ≤ _ := Finset.single_le_sum
           (f := fun w : NumberField.InfinitePlace k => (w.mult : ℝ) * Real.posLog (w x))
@@ -43,15 +43,15 @@ theorem exceptional_of_log_height_le {k : Type} [Field k] [NumberField k] {x : k
     (hx : logHeight₁ x ≤ h) : Exceptional2 (7 * (h + 1) * (finrank ℚ k + 1)) fun _ : Unit => x := by
   classical
   set n := finrank ℚ k with hn
-  obtain ⟨d, hdNonneg, hHLe, hint⟩ := NumberField.exists_nat_le_mulHeight₁ x
+  obtain ⟨d, hdPos, hdLe, hint⟩ := NumberField.exists_nat_le_mulHeight₁ x
   have hH : mulHeight₁ x ≤ 3 ^ h := le_three_pow_of_pos_log_le (mulHeight₁_pos x).le (by
     rw [Real.posLog_eq_log (by rw [abs_of_pos (mulHeight₁_pos x)]; exact one_le_mulHeight₁ x)]
     exact hx)
-  have hd : d ≤ 3 ^ h := by exact_mod_cast hHLe.trans hH
+  have hd : d ≤ 3 ^ h := by exact_mod_cast hdLe.trans hH
   have hy : ∀ φ : k →+* ℂ, ‖φ (d * x)‖ ≤ 9 ^ h := fun φ => by
     rw [map_mul, norm_mul, map_natCast, Complex.norm_natCast,
       show (9 : ℝ) ^ h = 3 ^ h * 3 ^ h by rw [← mul_pow]; norm_num]
-    exact mul_le_mul (hHLe.trans hH) (embedding_norm_le_three_pow hx φ) (norm_nonneg _) (by positivity)
+    exact mul_le_mul (hdLe.trans hH) (embedding_norm_le_three_pow hx φ) (norm_nonneg _) (by positivity)
   set c := minpoly ℤ ((d : k) * x) with hcEq
   have hMinpolyEq := minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hint
   have hc : ∀ i, (c.coeff i).natAbs ≤ 9 ^ (h * n) * 2 ^ n := fun i => by
@@ -63,7 +63,7 @@ theorem exceptional_of_log_height_le {k : Type} [Field k] [NumberField k] {x : k
         _ ≤ _ := h1
         _ ≤ _ := by gcongr; exact_mod_cast Nat.choose_le_two_pow _ _
     exact_mod_cast h2
-  have hdeg : c.natDegree ≤ n := by
+  have hDegLe : c.natDegree ≤ n := by
     have h1 := minpoly.natDegree_le (A := ℚ) ((d : k) * x)
     rwa [hMinpolyEq, Polynomial.natDegree_map_eq_of_injective (algebraMap ℤ ℚ).injective_int] at h1
   set P : Polynomial ℤ := c.comp (Polynomial.C (d : ℤ) * Polynomial.X) with hPEq
@@ -72,11 +72,11 @@ theorem exceptional_of_log_height_le {k : Type} [Field k] [NumberField k] {x : k
     intro h0
     have h1 := hPc c.natDegree
     rw [h0, Polynomial.coeff_zero, (minpoly.monic hint).coeff_natDegree, one_mul] at h1
-    exact pow_ne_zero _ (by exact_mod_cast hdNonneg) h1.symm
+    exact pow_ne_zero _ (by exact_mod_cast hdPos) h1.symm
   have hPdeg : ∀ i, P.coeff i ≠ 0 → i ≤ n := fun i hi => by
     rw [hPc] at hi
-    exact (Polynomial.le_natDegree_of_ne_zero (left_ne_zero_of_mul hi)).trans hdeg
-  have hRoot5 : Polynomial.aeval x P = 0 := by
+    exact (Polynomial.le_natDegree_of_ne_zero (left_ne_zero_of_mul hi)).trans hDegLe
+  have hAevalZero : Polynomial.aeval x P = 0 := by
     rw [hPEq, Polynomial.aeval_comp, map_mul, Polynomial.aeval_C, Polynomial.aeval_X, eq_intCast, Int.cast_natCast]
     exact minpoly.aeval ℤ ((d : k) * x)
   have hsupp : ∀ a ∈ ((MvPolynomial.uniqueAlgEquiv ℤ Unit).symm P).support, a () ≤ n := fun a ha => by
@@ -115,6 +115,6 @@ theorem exceptional_of_log_height_le {k : Type} [Field k] [NumberField k] {x : k
       _ = 2 ^ (2 * n + 5 * (h * n)) := by rw [← pow_add, ← pow_add]; ring_nf
       _ ≤ 2 ^ (7 * (h + 1) * (n + 1)) := Nat.pow_le_pow_right (by norm_num) (by nlinarith)
   · rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_const_uniqueAlgEquiv_symm, ← Polynomial.aeval_def]
-    exact hRoot5
+    exact hAevalZero
 
 end ArithmeticResults.LogCotangent2.BoundedPolynomialLift

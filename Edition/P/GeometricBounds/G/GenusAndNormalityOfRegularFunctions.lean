@@ -19,33 +19,33 @@ theorem regularOff_properties_of_pole : PoleGivesRegularRing := by
   intro _ hc hp hs k K _ _ _ _ g j hg ⟨t, ht⟩
   obtain ⟨hr, hP⟩ := hp k K g j hg ⟨t, ht⟩
   obtain ⟨y, hy, h⟩ := hs k K g j hg ⟨t, ht⟩
-  obtain ⟨hStepError, hfd, hRealization⟩ := hg.2 y fun ⟨a, e⟩ => h.ne (e ▸ order_map_algebra_map_eq_zero3 j a)
-  obtain ⟨-, hD, hF, hm, -⟩ := hc k K y hStepError hfd
+  obtain ⟨hTraceBound, hfd, hDegBound⟩ := hg.2 y fun ⟨a, e⟩ => h.ne (e ▸ order_map_algebra_map_eq_zero3 j a)
+  obtain ⟨-, hD, hF, hm, -⟩ := hc k K y hTraceBound hfd
   have off := regularOff_iff_isIntegral hy h
-  have rescaleUnit : ∀ f, ∃ c ≠ 0, IsRegularAwayFromCenter j c ∧ IsRegularAwayFromCenter j (c * f) := fun f => (hF f).imp fun c ⟨hc, h0, hi⟩ =>
+  have hRegularPair : ∀ f, ∃ c ≠ 0, IsRegularAwayFromCenter j c ∧ IsRegularAwayFromCenter j (c * f) := fun f => (hF f).imp fun c ⟨hc, h0, hi⟩ =>
     ⟨h0, (off _).2 (isIntegral_algebraMap (x := (⟨c, hc⟩ : Algebra.adjoin k {y}))), (off _).2 hi⟩
   have neg : ∀ f, IsRegularAwayFromCenter j f → ∃ i : ℕ, (j f).order = -i := fun f hf =>
     ⟨(-(j f).order).toNat, by have := order_nonpos_of_regular_off hg hP hf; omega⟩
-  refine ⟨⟨fun z hz => ?_, ?_⟩, isIntegrallyClosed_regularOff hr hy h inferInstance, rescaleUnit⟩
+  refine ⟨⟨fun z hz => ?_, ?_⟩, isIntegrallyClosed_regularOff hr hy h inferInstance, hRegularPair⟩
   · obtain ⟨f, hf, rfl⟩ := (hr z).1 hz
     exact order_nonpos_of_regular_off hg hP hf
   let S : AddSubmonoid ℕ :=
     { carrier := {i | ∃ f, IsRegularAwayFromCenter j f ∧ f ≠ 0 ∧ (j f).order = -i}
       zero_mem' := ⟨1, (off _).2 isIntegral_one, one_ne_zero, by simp⟩
-      add_mem' := fun ⟨f, hf, hAtZero3, e⟩ ⟨f', hf', hEvalNeZero6, e'⟩ => ⟨_, (off _).2 (((off _).1 hf).mul ((off _).1 hf')),
-        mul_ne_zero hAtZero3 hEvalNeZero6, by rw [order_map_mul j hAtZero3 hEvalNeZero6, e, e']; omega⟩ }
-  obtain ⟨c, c0, hc, hct⟩ := rescaleUnit t
+      add_mem' := fun ⟨f, hf, hfAux, e⟩ ⟨f', hf', hgAux, e'⟩ => ⟨_, (off _).2 (((off _).1 hf).mul ((off _).1 hf')),
+        mul_ne_zero hfAux hgAux, by rw [order_map_mul j hfAux hgAux, e, e']; omega⟩ }
+  obtain ⟨c, c0, hc, hct⟩ := hRegularPair t
   have t0 : t ≠ 0 := by rintro rfl; simp at ht
   obtain ⟨a, ha⟩ := neg _ hct
   obtain ⟨d, hd⟩ := neg _ hy
   have ha' := order_map_mul j c0 t0
   refine .trans (congrArg _ (Set.ext fun i => ?_)) (encard_gaps_of_eventual_count S (a := a) (d := d) ⟨_, hct, mul_ne_zero c0 t0, ha⟩
-    ⟨c, hc, c0, by omega⟩ (by omega) (hRealization.mono fun m e => .trans (congrArg (· + g) ?_) e))
+    ⟨c, hc, c0, by omega⟩ (by omega) (hDegBound.mono fun m e => .trans (congrArg (· + g) ?_) e))
   · refine ⟨fun hi ⟨f, hf, _, e⟩ => hi _ ((hr _).2 ⟨f, hf, rfl⟩) e, fun hi z hz e => hi ?_⟩
     obtain ⟨f, hf, rfl⟩ := (hr z).1 hz
-    rcases eq_or_ne f 0 with rfl | hAtZero3
+    rcases eq_or_ne f 0 with rfl | hfAux
     · exact (show i = 0 by simpa using e) ▸ S.zero_mem
-    · exact ⟨f, hf, hAtZero3, e⟩
+    · exact ⟨f, hf, hfAux, e⟩
   have hO : {n : ℤ | ∃ v ∈ polePowerSpace k y m, v ≠ 0 ∧ ((j : K →+ k⸨X⸩) v).order = n} =
       (fun i : ℕ => -(i : ℤ)) '' {i | i ∈ S ∧ i ≤ m * d} := by
     have : ∀ v (i : ℕ), (j v).order = -i → (v ∈ polePowerSpace k y m ↔ IsRegularAwayFromCenter j v ∧ i ≤ m * d) := fun v i e => by

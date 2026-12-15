@@ -1,0 +1,24 @@
+/- Reading edition
+Reexports the base results, birational Szpiro statements, special and field case bounds,
+counting conditions and general case conclusion.
+-/
+
+import P.AdditionalResults.S.SpecialAndFieldTorsionResults
+import P.Varieties.H.HeightInputsAndCountingConditions
+import P.Varieties.E.ExplicitHeightAndCoordinateBounds
+import P.Varieties.G.GeneralCaseHeightBoundAssembly
+
+namespace CollectedHeightResults
+theorem base_companion_proof : ProjectiveVarieties2.HeightResults.ControlFromVanishingBounds := ProjectiveVarieties2.HeightResults.base_companion_proof
+theorem base_proof : ProjectiveVarieties2.HeightResults.Base := ProjectiveVarieties2.HeightResults.base_proof
+theorem common_condition_proof : ProjectiveVarieties2.ComputableModelFiniteness := ProjectiveVarieties2.HeightResults.common_condition_proof
+theorem height_results_main : ProjectiveVarieties2.BirationalCase2.Szpiro2 ∧ ProjectiveVarieties2.BirationalCase2.FinitenessOverClosure ∧ ProjectiveVarieties2.BirationalCase2.EquivalentFormFiniteness := ProjectiveVarieties2.HeightResults.height_results_main
+theorem special_case_common_condition : ProjectiveVarieties2.ProjectiveFiniteness.ComputableModelFiniteness := ProjectiveVarieties2.HeightResults.special_case_common_condition
+theorem special_case_imported_bound : ProjectiveVarieties2.ProjectiveFiniteness.ImportedGeneralCase := ProjectiveVarieties2.HeightResults.special_case_imported_bound
+theorem first_counting_condition : ProjectiveVarieties2.GeneralTypeCase2.FinitelyManyUpToEquivalence := ProjectiveVarieties2.HeightResults.first_counting_condition
+theorem second_counting_condition : ProjectiveVarieties2.GeneralTypeCase2.ModelImpliesDerivationGenerated := ProjectiveVarieties2.HeightResults.second_counting_condition
+theorem base_supplement_proof : ProjectiveVarieties2.HeightResults.ControlledApproximation := ProjectiveVarieties2.HeightResults.base_supplement_proof
+theorem importedLogarithmicGeneralBound : ProjectiveVarieties2.FieldCase2.ImportedGeneralCase := ProjectiveVarieties2.HeightResults.importedLogarithmicGeneralBound
+theorem count2 : ProjectiveVarieties2.GeneralTypeCase2.Count2 := ProjectiveVarieties2.HeightResults.count2
+theorem importedShafarevichForVarieties : ProjectiveVarieties2.GeneralCaseStatement.ImportedGeneralCase := ProjectiveVarieties2.GeneralCaseStatement.importedLogarithmicGeneralBound
+end CollectedHeightResults

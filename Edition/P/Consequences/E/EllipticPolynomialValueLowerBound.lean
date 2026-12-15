@@ -84,20 +84,20 @@ private lemma log_height_eq_finrank_mul_ht2 {F : Type} [Field F] [NumberField F]
   rw [ht]
   field_simp
 
-private lemma neg_log_elliptic_poly_value_le (hValuationData : ComplexEmbeddingHeightBound) (hESpec3 : PolynomialEvalHeightBound3)
-    (extension7 : LocalToGlobalHeightBound2) (hSelect : TorsionCoordinatePlaceBounds) (p : ℕ) [Fact p.Prime]
+private lemma neg_log_elliptic_poly_value_le (hValuationData : ComplexEmbeddingHeightBound) (hEstimate61 : PolynomialEvalHeightBound3)
+    (hLocalGlobal3 : LocalToGlobalHeightBound2) (hPlaceBounds2 : TorsionCoordinatePlaceBounds) (p : ℕ) [Fact p.Prime]
     (L : IntermediateField ℚ AlgebraicNumbers2) [NumberField L] (j : L) (Λ : PeriodPair)
-    (A : Set (Matrix (Fin 2) (Fin 2) (ZMod p))) (hp : 3 ≤ p) (hGalois2 : IsCompatibleTorsionData L j Λ A)
+    (A : Set (Matrix (Fin 2) (Fin 2) (ZMod p))) (hp : 3 ≤ p) (hSetup30 : IsCompatibleTorsionData L j Λ A)
     (ι : Type) (P : MvPolynomial ι ℤ) (val : ι → ℂ) (γ : L)
-    (hVal2 : ∀ i, val i = Λ.g₂ / 2 ∨ ∃ (h : Fin 2 → ZMod 2) (a : Fin 2 → ZMod p),
+    (hValForm : ∀ i, val i = Λ.g₂ / 2 ∨ ∃ (h : Fin 2 → ZMod 2) (a : Fin 2 → ZMod p),
       val i = Λ.weierstrassP (halfPeriodAddTorsionLift Λ h a) ∨
         val i = Λ.derivWeierstrassP (halfPeriodAddTorsionLift Λ h a))
-    (hγ : ((γ : AlgebraicNumbers2) : ℂ) = MvPolynomial.aeval val P) (hGamma : γ ≠ 0) :
+    (hγ : ((γ : AlgebraicNumbers2) : ℂ) = MvPolynomial.aeval val P) (hGammaNe15 : γ ≠ 0) :
     -Real.log ‖((γ : AlgebraicNumbers2) : ℂ)‖ ≤
       finrank ℚ L * Real.log (∑ m ∈ P.support, |(P.coeff m : ℝ)|) +
         P.totalDegree * (finrank ℚ L * (45 + 6 * Real.log (2 * p) + 2 * ht j / 3)) := by
-  obtain ⟨M, _, c, β, hLocAux, hc, hβ, hinf, hfin⟩ := hSelect p L j Λ A hp hGalois2
-  choose b hBetaBound6 hMapIdentity2 using fun i => hβ (val i) (hVal2 i)
+  obtain ⟨M, _, c, β, hLocAux, hc, hβ, hinf, hfin⟩ := hPlaceBounds2 p L j Λ A hp hSetup30
+  choose b hbMem43 hMapIdentity2 using fun i => hβ (val i) (hValForm i)
   obtain ⟨s, Q, rfl⟩ := MvPolynomial.exists_finset_rename P
   let _ : Algebra L M := (IntermediateField.inclusion hLocAux).toRingHom.toAlgebra
   let φ : M →+* ℂ := (algebraicClosure ℚ ℂ).val.toRingHom.comp M.val.toRingHom
@@ -113,7 +113,7 @@ private lemma neg_log_elliptic_poly_value_le (hValuationData : ComplexEmbeddingH
     apply hφ
     rw [map_pow, show φ (algebraMap L M j) = ((j : AlgebraicNumbers2) : ℂ) from rfl,
       show φ c = ((c : AlgebraicNumbers2) : ℂ) from rfl, hc]
-    have hj := hGalois2.2.1
+    have hj := hSetup30.2.1
     field_simp
     linear_combination -hj
   have hShiftLe : (0 : ℝ) < finrank ℚ M := Nat.cast_pos.mpr Module.finrank_pos
@@ -123,10 +123,10 @@ private lemma neg_log_elliptic_poly_value_le (hValuationData : ComplexEmbeddingH
     rw [hc3, log_height_eq_finrank_mul_ht2, height_algebraMap_eq] at this
     push_cast at this
     linarith
-  have hE := hESpec3 M s α Q
-  have hPl := extension7 M s α c (2 * p) (10 ^ 16) (by omega) (by norm_num)
-    (fun v i => by have := hinf (b i) (hBetaBound6 i) v; push_cast; exact this)
-    (fun v i => hfin (b i) (hBetaBound6 i) v)
+  have hE := hEstimate61 M s α Q
+  have hPl := hLocalGlobal3 M s α c (2 * p) (10 ^ 16) (by omega) (by norm_num)
+    (fun v i => by have := hinf (b i) (hbMem43 i) v; push_cast; exact this)
+    (fun v i => hfin (b i) (hbMem43 i) v)
   rw [hγ', log_height_eq_finrank_mul_ht2, height_algebraMap_eq] at hE
   push_cast at hPl
   have hSixteenLe : Real.log (10 ^ 16 : ℝ) ≤ 45 := by
@@ -135,7 +135,7 @@ private lemma neg_log_elliptic_poly_value_le (hValuationData : ComplexEmbeddingH
         _ = 64 * Real.log 2 := by rw [Real.log_pow]; norm_num
     have := Real.log_two_lt_d9
     linarith
-  have hHeight : 0 ≤ ht j := div_nonneg (Height.zero_le_logHeight₁ _) (Nat.cast_nonneg _)
+  have hHeightNonneg26 : 0 ≤ ht j := div_nonneg (Height.zero_le_logHeight₁ _) (Nat.cast_nonneg _)
   have h2p : 0 ≤ Real.log (2 * p) := Real.log_nonneg (by norm_cast; omega)
   set K := 45 + 6 * Real.log (2 * p) + 2 * ht j / 3 with hK
   have hK0 : 0 ≤ K := by positivity
@@ -158,7 +158,7 @@ private lemma neg_log_elliptic_poly_value_le (hValuationData : ComplexEmbeddingH
       (Real.log (∑ m ∈ Q.support, |(Q.coeff m : ℝ)|) + Q.totalDegree * K) := by
     nlinarith [mul_le_mul_of_nonneg_left hα hDegreeAux3]
   have hCancelLe2 := le_of_mul_le_mul_left hEPrime hShiftLe
-  have hGamma4 : ((γ : AlgebraicNumbers2) : ℂ) ≠ 0 := fun h0 => hGamma (Subtype.ext (Subtype.ext h0))
+  have hGamma4 : ((γ : AlgebraicNumbers2) : ℂ) ≠ 0 := fun h0 => hGammaNe15 (Subtype.ext (Subtype.ext h0))
   have hinv := hValuationData L γ⁻¹
   rw [← log_height_eq_finrank_mul_ht2, Height.logHeight₁_inv, log_height_eq_finrank_mul_ht2] at hinv
   have hcoe : (((γ⁻¹ : L) : AlgebraicNumbers2) : ℂ) = (((γ : L) : AlgebraicNumbers2) : ℂ)⁻¹ := by
@@ -169,24 +169,24 @@ private lemma neg_log_elliptic_poly_value_le (hValuationData : ComplexEmbeddingH
     rw [← Real.log_inv]
     exact (Real.log_le_log (inv_pos.mpr (norm_pos_iff.mpr hGamma4)) (le_max_right _ _)).trans hinv
   rw [coeff_abs_sum_rename_injective Subtype.val_injective]
-  have hdeg : (Q.totalDegree : ℝ) ≤ (MvPolynomial.rename Subtype.val Q).totalDegree := by
+  have hDegreeLe18 : (Q.totalDegree : ℝ) ≤ (MvPolynomial.rename Subtype.val Q).totalDegree := by
     exact_mod_cast total_degree_le_rename_injective Subtype.val_injective Q
-  nlinarith [mul_le_mul_of_nonneg_left hCancelLe2 hd.le, mul_le_mul_of_nonneg_right hdeg
+  nlinarith [mul_le_mul_of_nonneg_left hCancelLe2 hd.le, mul_le_mul_of_nonneg_right hDegreeLe18
     (mul_nonneg hd.le hK0)]
 
 theorem elliptic_bounds_of_height_estimates : EllipticHeightAssembly := by
-  intro hValuationData hESpec3 extension7 hSelect cardinality_bounds p _ L _ j Λ A l hp hReductionBound hGalois2 hl
+  intro hValuationData hEstimate61 hLocalGlobal3 hPlaceBounds2 cardinality_bounds p _ L _ j Λ A l hp hReductionBound hSetup30 hl
   have hd : (1 : ℝ) ≤ finrank ℚ L := Nat.one_le_cast.mpr Module.finrank_pos
-  have hHeight : 0 ≤ ht j := div_nonneg (Height.zero_le_logHeight₁ _) (Nat.cast_nonneg _)
+  have hHeightNonneg26 : 0 ≤ ht j := div_nonneg (Height.zero_le_logHeight₁ _) (Nat.cast_nonneg _)
   have hLogP3 : 0 ≤ Real.log p := Real.log_nonneg (by norm_cast; omega)
-  have hDerivAux : 0 ≤ (finrank ℚ L : ℝ) * ht j := mul_nonneg (by linarith) hHeight
+  have hDerivAux : 0 ≤ (finrank ℚ L : ℝ) * ht j := mul_nonneg (by linarith) hHeightNonneg26
   have hDeg5 : 0 ≤ (finrank ℚ L : ℝ) * Real.log p := mul_nonneg (by linarith) hLogP3
   rw [torsionHeightBound] at hl
   have hG : Real.log (1 + ‖Λ.g₂‖) ≤ 5 + finrank ℚ L * ht j / 3 := by
-    have h1 := log_one_add_norm_le_of_cube hGalois2.2.1
+    have h1 := log_one_add_norm_le_of_cube hSetup30.2.1
     have h2 := hValuationData L j
     linarith
-  obtain ⟨hs1, hSqrtLe4⟩ := cardinality_bounds Λ hReductionBound hGalois2.1
+  obtain ⟨hs1, hSqrtLe4⟩ := cardinality_bounds Λ hReductionBound hSetup30.1
   refine ⟨?_, ?_, ?_⟩
   · nlinarith
   · have hpos : 0 < 1 + ‖Λ.g₂‖ := by positivity
@@ -201,15 +201,15 @@ theorem elliptic_bounds_of_height_estimates : EllipticHeightAssembly := by
         rw [Real.exp_add, Real.exp_log (by norm_num), Real.rpow_def_of_pos hpos]
         ring_nf
       _ ≤ Real.exp (l / 100) := Real.exp_le_exp.mpr (by nlinarith)
-  · intro ι P val γ hVal2 hγ hGamma
-    have h := neg_log_elliptic_poly_value_le hValuationData hESpec3 extension7 hSelect p L j Λ A hp hGalois2 ι P val γ hVal2 hγ hGamma
+  · intro ι P val γ hValForm hγ hGammaNe15
+    have h := neg_log_elliptic_poly_value_le hValuationData hEstimate61 hLocalGlobal3 hPlaceBounds2 p L j Λ A hp hSetup30 ι P val γ hValForm hγ hGammaNe15
     have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast (by omega : p ≠ 0)
     have hLogTwo : Real.log (2 * p) = Real.log 2 + Real.log p := Real.log_mul (by norm_num) hp0
     have h2 := Real.log_two_lt_d9
     have hK : finrank ℚ L * (45 + 6 * Real.log (2 * p) + 2 * ht j / 3) ≤ l / 10 := by
       rw [hLogTwo, hl]
       nlinarith
-    have hdeg : (0 : ℝ) ≤ P.totalDegree := Nat.cast_nonneg _
-    nlinarith [mul_le_mul_of_nonneg_left hK hdeg]
+    have hDegreeLe18 : (0 : ℝ) ≤ P.totalDegree := Nat.cast_nonneg _
+    nlinarith [mul_le_mul_of_nonneg_left hK hDegreeLe18]
 
 end ArithmeticResults.EllipticTorsionTheory.EllipticHeightBounds

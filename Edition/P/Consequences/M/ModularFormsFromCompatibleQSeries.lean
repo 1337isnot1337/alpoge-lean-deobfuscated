@@ -15,14 +15,14 @@ open scoped MatrixGroups ModularForm Manifold
 
 private lemma has_sum_cusp_function_of_ne_zero {F : ℍ → ℂ} {h : ℝ} (hh : 0 < h) {c : ℕ → ℂ}
     (hF : ∀ τ : ℍ, HasSum (fun m ↦ c m * Periodic.qParam h τ ^ m) (F τ)) {q : ℂ}
-    (hq : ‖q‖ < 1) (hqPos2 : q ≠ 0) :
+    (hq : ‖q‖ < 1) (hqNeZero13 : q ≠ 0) :
     HasSum (fun m ↦ c m * q ^ m) (cuspFunction h F q) := by
-  have h1 := Periodic.im_invQParam_pos_of_norm_lt_one hh hq hqPos2
+  have h1 := Periodic.im_invQParam_pos_of_norm_lt_one hh hq hqNeZero13
   let τ : ℍ := ⟨Periodic.invQParam h q, h1⟩
   have h2 : cuspFunction h F q = F τ := by
     simpa [cuspFunction, UpperHalfPlane.ofComplex_apply_of_im_pos h1] using
-      Periodic.cuspFunction_eq_of_nonzero h (F ∘ ofComplex) hqPos2
-  have h3 : Periodic.qParam h (τ : ℂ) = q := Periodic.qParam_right_inv hh.ne' hqPos2
+      Periodic.cuspFunction_eq_of_nonzero h (F ∘ ofComplex) hqNeZero13
+  have h3 : Periodic.qParam h (τ : ℂ) = q := Periodic.qParam_right_inv hh.ne' hqNeZero13
   rw [h2]
   simpa only [h3] using hF τ
 
@@ -64,15 +64,15 @@ private lemma mdifferentiable_of_hasSum_qParam {F : ℍ → ℂ} {h : ℝ} (hh :
   rw [UpperHalfPlane.mdifferentiable_iff]
   intro z hz
   have hq := Periodic.norm_qParam_lt_one hh hz
-  have hqPos2 : Periodic.qParam h z ≠ 0 := Periodic.qParam_ne_zero z
+  have hqNeZero13 : Periodic.qParam h z ≠ 0 := Periodic.qParam_ne_zero z
   have hdiff : DifferentiableAt ℂ (cuspFunction h F) (Periodic.qParam h z) := by
     have hmem : Periodic.qParam h z ∈ Metric.eball (0 : ℂ) 1 := by
       rw [← ENNReal.coe_one, Metric.eball_coe, NNReal.coe_one, mem_ball_zero_iff]
       exact hq
-    have hPlace : DifferentiableAt ℂ (update (cuspFunction h F) 0 (c 0)) (Periodic.qParam h z) :=
+    have hUpdatedCuspDifferentiable : DifferentiableAt ℂ (update (cuspFunction h F) 0 (c 0)) (Periodic.qParam h z) :=
       (hU _ hmem).differentiableAt (Metric.isOpen_eball.mem_nhds hmem)
-    refine hPlace.congr_of_eventuallyEq ?_
-    filter_upwards [eventually_ne_nhds hqPos2] with w hw using (update_of_ne hw _ _).symm
+    refine hUpdatedCuspDifferentiable.congr_of_eventuallyEq ?_
+    filter_upwards [eventually_ne_nhds hqNeZero13] with w hw using (update_of_ne hw _ _).symm
   refine ((hdiff.comp z (Periodic.differentiable_qParam z)).differentiableWithinAt).congr
     (fun w hw ↦ ?_) ?_
   · have := Periodic.eq_cuspFunction hh.ne' hper w
@@ -95,16 +95,16 @@ private lemma analytic_cusp_and_q_expansion {F : ℍ → ℂ} {h : ℝ} (hh : 0 
   rw [PowerSeries.coeff_mk, qExpansion_coeff, h3, div_eq_mul_inv, mul_comm]
 
 theorem modular_form_of_compatible_q_series : ModularFormFromSlashFamily := by
-  intro N k f c hN hc hSlash2 hΓ
+  intro N k f c hN hc hSlashInvariant2 hΓ
   have : NeZero N := ⟨by omega⟩
   have hh : (0 : ℝ) < N := by exact_mod_cast hN
-  have hfGamma : ∀ γ : SL(2, ℤ), f 1 ∣[k] γ = f γ := fun γ ↦ by simpa using hSlash2 1 γ
+  have hSlashOne : ∀ γ : SL(2, ℤ), f 1 ∣[k] γ = f γ := fun γ ↦ by simpa using hSlashInvariant2 1 γ
   let g : ModularForm (CongruenceSubgroup.Gamma N) k :=
     { toFun := f 1
       slash_action_eq' := by
         intro A hA
         obtain ⟨A, (hA : A ∈ CongruenceSubgroup.Gamma N), rfl⟩ := hA
-        have := hfGamma A
+        have := hSlashOne A
         rw [ModularForm.SL_slash] at this
         rw [show (Matrix.SpecialLinearGroup.mapGL ℝ A) = (A : GL (Fin 2) ℝ) from rfl, this,
           hΓ A hA]
@@ -114,10 +114,10 @@ theorem modular_form_of_compatible_q_series : ModularFormFromSlashFamily := by
         rw [Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z] at hc'
         rw [OnePoint.isBoundedAt_iff_forall_SL2Z hc']
         intro γ _
-        rw [hfGamma]
+        rw [hSlashOne]
         exact isBoundedAtImInfty_of_hasSum_qExpansion hh (by simpa only [smul_eq_mul] using hc γ) }
   refine ⟨g, rfl, fun γ ↦ ?_⟩
-  have : (g : ℍ → ℂ) ∣[k] γ = f γ := hfGamma γ
+  have : (g : ℍ → ℂ) ∣[k] γ = f γ := hSlashOne γ
   rw [this]
   exact analytic_cusp_and_q_expansion hh (hc γ)
 

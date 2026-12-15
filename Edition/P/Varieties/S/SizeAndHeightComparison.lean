@@ -19,25 +19,25 @@ variable {d : ℕ} {K : Type} [Field K] [NumberField K]
 
 theorem up (hBoundLemma2 : HeightScaleEstimates) {r M u : ℕ} {Δ : ℝ} (c : ℕ) (r1 : 1 ≤ r) (M0 : 0 < M) (D1 : 1 ≤ Δ) (du : d ≤ u) :
     Real.exp ((2 * r) ^ c * (1 + Real.log (M * d.factorial : ℕ) + Real.log Δ)) ≤ rowSchedule ((c + 1) * (1 + 1) + (u.factorial + 0 + 1) + 1) r (M * Δ) := by
-  have hNPos4 : (1 : ℝ) ≤ M := Nat.one_le_cast.2 M0
+  have hOneLeM : (1 : ℝ) ≤ M := Nat.one_le_cast.2 M0
   have d1 : (1 : ℝ) ≤ d.factorial := Nat.one_le_cast.2 d.factorial_pos
-  have H0 : (1 : ℝ) ≤ M * Δ := one_le_mul_of_one_le_of_one_le hNPos4 D1
+  have H0 : (1 : ℝ) ≤ M * Δ := one_le_mul_of_one_le_of_one_le hOneLeM D1
   rw [Nat.cast_mul, add_assoc, ← Real.log_mul (by positivity) (by positivity), mul_right_comm, mul_comm (M * Δ)]
   generalize (M : ℝ) * Δ = H at H0
   have s1 : d.factorial * H ≤ rowSchedule (u.factorial + 0 + 1) r H := by
     have a := (hBoundLemma2 0 0 _ 0 u.factorial H H r1 H0).2.1
     exact (mul_le_mul ((Nat.cast_le.2 (Nat.factorial_le du)).trans a) (hBoundLemma2 0 0 _ 0 0 H H r1 H0).1 (by linarith) ((Nat.cast_nonneg _).trans a)).trans
       (hBoundLemma2 u.factorial 0 _ 0 0 H H r1 H0).2.2.2.1
-  have hHAux7 := one_le_mul_of_one_le_of_one_le d1 H0
-  exact (hBoundLemma2 c 0 _ 0 0 _ H r1 hHAux7).2.2.2.2.2.2.2.1.trans (((hBoundLemma2 (c + 1) _ _ _ 0 _ _ r1 hHAux7).2.2.1 le_rfl le_rfl s1).trans
+  have hOneLeProd := one_le_mul_of_one_le_of_one_le d1 H0
+  exact (hBoundLemma2 c 0 _ 0 0 _ H r1 hOneLeProd).2.2.2.2.2.2.2.1.trans (((hBoundLemma2 (c + 1) _ _ _ 0 _ _ r1 hOneLeProd).2.2.1 le_rfl le_rfl s1).trans
     ((hBoundLemma2 (c + 1) (u.factorial + 0 + 1) _ _ 1 H H r1 H0).2.2.2.2.2.2.1 (one_mul _).ge).1)
 
 theorem hAtomCount2 (sh : SizeHeightComparison) {x : K} {S : ℝ} (h : Size2 S x) : Height.logHeight₁ x ≤ 3 * (finrank ℚ K * Real.log S) := by
-  obtain ⟨⟨t, t0, powActRingHom, i⟩, h⟩ := h
-  have S1 : 1 ≤ S := (Nat.one_le_cast.2 t0).trans powActRingHom
+  obtain ⟨⟨t, t0, hTLeS, i⟩, h⟩ := h
+  have S1 : 1 ≤ S := (Nat.one_le_cast.2 t0).trans hTLeS
   have a1 := (sh K (t * x)).2.1 (S * S) (one_le_mul_of_one_le_of_one_le S1 S1) ⟨i, fun ι => by
     rw [map_mul, norm_mul, map_natCast, Complex.norm_natCast]
-    exact mul_le_mul powActRingHom (h ι) (norm_nonneg _) (by linarith)⟩
+    exact mul_le_mul hTLeS (h ι) (norm_nonneg _) (by linarith)⟩
   have a2 := (sh K t).2.1 S S1 ⟨by exact_mod_cast isIntegral_algebraMap (R := ℤ) (A := K) (x := t), fun ι => by rwa [map_natCast, Complex.norm_natCast]⟩
   have a3 := Height.logHeight₁_mul_le (t : K)⁻¹ (t * x)
   rw [inv_mul_cancel_left₀ (Nat.cast_ne_zero.2 t0.ne'), Height.logHeight₁_inv] at a3
@@ -46,7 +46,7 @@ theorem hAtomCount2 (sh : SizeHeightComparison) {x : K} {S : ℝ} (h : Size2 S x
 
 theorem le_add_div_of_bounds {h S L L' t A J q Q w c c' : ℝ} (h1 : h ≤ c * L + S / (w + A * J * Q + A + 1)) (h2 : S ≤ A * (L' + J * t)) (hLogNonneg67 : 0 ≤ L') (l : L' ≤ L) (t0 : 0 ≤ t) (hANonneg16 : 0 ≤ A)
     (hJNonneg8 : 0 ≤ J) (hWNonneg27 : 0 ≤ w) (q0 : 0 < q) (genProd : q ≤ Q) (cc : c + 1 ≤ c') : h ≤ c' * L + t / q := by
-  have hQZero2 : 0 < Q := q0.trans_le genProd
+  have hQPos : 0 < Q := q0.trans_le genProd
   have p : 0 ≤ A * J * Q := by positivity
   have a1 : t / Q ≤ t / q := div_le_div_of_nonneg_left t0 q0 genProd
   have a0 : 0 ≤ t / Q := by positivity
@@ -70,7 +70,7 @@ theorem fin {r u T m J c M : ℕ} {H H' Δ B h : ℝ} {hy : Fin T → ℝ} (r1 :
     Real.exp h ≤ B * Real.exp (Real.log H' / ((2 * r) ^ m : ℕ)) := by
   have t0 := Real.log_nonneg H1
   have hLogNonneg67 := Real.log_nonneg D1
-  have scaleChain : ∑ i, hy i ≤ (u * (3 * (u * (2 * u) ^ u)) : ℕ) * (1 + Real.log Δ + J * Real.log H') := by
+  have hSumLe : ∑ i, hy i ≤ (u * (3 * (u * (2 * u) ^ u)) : ℕ) * (1 + Real.log Δ + J * Real.log H') := by
     have a1 : Real.log (2 * (H * Δ)) ≤ 1 + Real.log Δ + J * Real.log H' := by
       rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity), ← Real.log_pow]
       linarith [Real.log_le_log (by positivity) hIndexJ, Real.log_two_lt_d9]
@@ -82,7 +82,7 @@ theorem fin {r u T m J c M : ℕ} {H H' Δ B h : ℝ} {hy : Fin T → ℝ} (r1 :
   refine le_trans ?_ (mul_le_mul_of_nonneg_right U (Real.exp_pos _).le)
   rw [← Real.exp_add, Real.exp_le_exp]
   rw [Nat.cast_add, Nat.cast_add, Nat.cast_mul, Nat.cast_mul] at ht
-  refine le_add_div_of_bounds ht scaleChain (by linarith) (by linarith [Real.log_natCast_nonneg M]) t0 (Nat.cast_nonneg _) (Nat.cast_nonneg _) (Nat.cast_nonneg _) (by positivity)
+  refine le_add_div_of_bounds ht hSumLe (by linarith) (by linarith [Real.log_natCast_nonneg M]) t0 (Nat.cast_nonneg _) (Nat.cast_nonneg _) (Nat.cast_nonneg _) (by positivity)
     (Nat.cast_le.2 (Nat.pow_le_pow_left (by omega) _)) ?_
   exact_mod_cast (Nat.lt_pow_self (by omega)).le
 

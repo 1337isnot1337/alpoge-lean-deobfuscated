@@ -114,13 +114,13 @@ private theorem exists_off_center_iso {A B C : Scheme.{u}} (e : C ⟶ B) [IsIso 
         = ⇑e.base ⁻¹' ((((Z.comap π).support : TopologicalSpace.Closeds B) : Set B)ᶜ)
     rw [h1, h2, Set.preimage_compl]
     simp [Set.preimage_comp]
-  have hLevelSet : ⇑μ.base ⁻¹' ((totalTransformOffCenter π Z D :
+  have hPreimageEq : ⇑μ.base ⁻¹' ((totalTransformOffCenter π Z D :
         ((D.comap π).subscheme).Opens) : Set ((D.comap π).subscheme))
       = ((totalTransformOffCenter (e ≫ π) Z D :
         ((D.comap (e ≫ π)).subscheme).Opens) : Set ((D.comap (e ≫ π)).subscheme)) := by
     rw [coe_total_transform_off_center, coe_total_transform_off_center, hbase, hsupp]
   have hPreimageMu : μ ⁻¹ᵁ (totalTransformOffCenter π Z D)
-      = totalTransformOffCenter (e ≫ π) Z D := TopologicalSpace.Opens.ext hLevelSet
+      = totalTransformOffCenter (e ≫ π) Z D := TopologicalSpace.Opens.ext hPreimageEq
   have hPreimageInvMu : (inv μ) ⁻¹ᵁ (totalTransformOffCenter (e ≫ π) Z D)
       = totalTransformOffCenter π Z D := inv_preimage_of_preimage_eq μ hPreimageMu
   refine ⟨μ.resLE (totalTransformOffCenter π Z D) (totalTransformOffCenter (e ≫ π) Z D)
@@ -175,10 +175,10 @@ theorem strictTransformIdeal_precomp_iso {A B C : Scheme.{u}} [IsLocallyNoetheri
   have : QuasiCompact (offCenterInclusion (e ≫ π) Z D ≫ e) := inferInstance
   obtain ⟨φ, hPhiIso, hPhiComp2⟩ := exists_off_center_iso e π Z D
   have := hPhiIso
-  have hKer : (offCenterInclusion (e ≫ π) Z D ≫ e).ker
+  have hKerEq : (offCenterInclusion (e ≫ π) Z D ≫ e).ker
       = (offCenterInclusion π Z D).ker :=
     ker_eq_of_iso_factorization _ _ φ hPhiComp2
   have h2 := comap_ker_comp_open_immersion (offCenterInclusion (e ≫ π) Z D) e
-  rw [strict_ideal_eq_off_center_ker, strict_ideal_eq_off_center_ker, ← h2, hKer]
+  rw [strict_ideal_eq_off_center_ker, strict_ideal_eq_off_center_ker, ← h2, hKerEq]
 
 end SchemeGeometry

@@ -9,7 +9,7 @@ public import P.Arithmetic.W.WeightedHeightInequalityStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy
+namespace ArithmeticCore.hData34.heightBound29
 
 private theorem nonarchimedean_sum_le3 {F : Type} [Field F] (w : AbsoluteValue F ℝ) (hw : IsNonarchimedean w) {ι : Type}
     (t : Finset ι) (f : ι → F) {C : ℝ} (hC : 0 ≤ C) (h : ∀ i ∈ t, w (f i) ≤ C) : w (∑ i ∈ t, f i) ≤ C := by
@@ -40,4 +40,4 @@ theorem nonarchimedean_determinant_bound : NonarchimedeanDeterminantBound := by
   rw [map_mul, map_mul]
   exact mul_le_mul (mul_le_mul (hα a) (hβ b) (w.nonneg _) hκ) (hW a b) (w.nonneg _) (mul_nonneg hκ hκ')
 
-end ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy
+end ArithmeticCore.hData34.heightBound29

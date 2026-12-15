@@ -21,10 +21,10 @@ variable {X : Scheme.{u}}
 private theorem is_iso_transition_refl (s : BlowupSequence2 X) {i : ℕ} (h : i ≤ i) :
     IsIso (s.dropUnit h) := by
   have he : (homOfLE h : i ⟶ i).op = 𝟙 (Opposite.op i) := rfl
-  have auxiliaryBlockCompatibility : s.dropUnit h = 𝟙 (s.modelOver i) := by
+  have hMapId : s.dropUnit h = 𝟙 (s.obj2 i) := by
     rw [BlowupSequence2.transition_eq_tower_map, he]
     exact s.expTower.map_id (Opposite.op i)
-  rw [auxiliaryBlockCompatibility]
+  rw [hMapId]
   infer_instance
 
 theorem is_iso_transition_of_centers_eq_top (s : BlowupSequence2 X) {a b : ℕ} (hab : a ≤ b)
@@ -39,11 +39,11 @@ theorem is_iso_transition_of_centers_eq_top (s : BlowupSequence2 X) {a b : ℕ} 
     intro hb h
     have hbl : b ≤ s.length := le_trans (Nat.le_succ b) hb
     have hlt : b < s.length := lt_of_lt_of_le (Nat.lt_succ_self b) hb
-    have hInvariant3 : s.center b = ⊤ := h b hab (Nat.lt_succ_self b)
+    have hCenterTop : s.center b = ⊤ := h b hab (Nat.lt_succ_self b)
     have : IsIso (s.dropUnit hab) :=
       ih hbl fun i hi hib => h i hi (Nat.lt_succ_of_lt hib)
     have hB : isBlowup (s.stepMap2 b) (s.center b) := s.step_center_spec b hlt
-    rw [hInvariant3] at hB
+    rw [hCenterTop] at hB
     have : IsIso (s.dropUnit (Nat.le_succ b)) := by
       have h4 := hB.isIso_of_top
       rw [s.step_eq_transition b] at h4
@@ -148,9 +148,9 @@ theorem retained_trimmed_length_eq_length (s : BlowupSequence2 X) : s.retainedIn
   refine le_antisymm (retained_le_length_of_prior_lt s s.trimmedLength ?_)
     s.length_le_retained_trimmed_length
   intro i hi
-  have hMin2 := @Nat.find_min _ (fun _ => Classical.propDecidable _)
+  have hFindMin := @Nat.find_min _ (fun _ => Classical.propDecidable _)
     s.exists_retained_index_ge_length i hi
-  exact not_le.mp hMin2
+  exact not_le.mp hFindMin
 
 theorem retained_index_lt_length (s : BlowupSequence2 X) {j : ℕ} (h : j < s.trimmedLength) :
     s.retainedIndex j < s.length := by
@@ -187,7 +187,7 @@ theorem is_iso_between_retained_steps (s : BlowupSequence2 X) {j : ℕ} (h : j <
   intro i hi hib
   exact s.center_eq_top_between_retained (Nat.lt_of_succ_le hi) hib
 
-noncomputable def trimmedIsoZero (s : BlowupSequence2 X) : s.modelOver (s.retainedIndex 0) ≅ X :=
+noncomputable def trimmedIsoZero (s : BlowupSequence2 X) : s.obj2 (s.retainedIndex 0) ≅ X :=
   haveI : IsIso (s.dropUnit (Nat.zero_le (s.retainedIndex 0))) := s.is_iso_initial_gap
   (asIso (s.dropUnit (Nat.zero_le (s.retainedIndex 0)))).trans s.isoZero
 
@@ -223,7 +223,7 @@ noncomputable def trimUnitCenters (s : BlowupSequence2 X) : BlowupSequence2 X wh
 @[simp] theorem trim_unit_centers_length (s : BlowupSequence2 X) : s.trimUnitCenters.length = s.trimmedLength := rfl
 
 @[simp] theorem trim_unit_centers_model (s : BlowupSequence2 X) (j : ℕ) :
-    s.trimUnitCenters.modelOver j = s.modelOver (s.retainedIndex j) := rfl
+    s.trimUnitCenters.obj2 j = s.obj2 (s.retainedIndex j) := rfl
 
 @[simp] theorem trim_unit_centers_center (s : BlowupSequence2 X) (j : ℕ) :
     s.trimUnitCenters.center j = s.center (s.retainedIndex j) := rfl
@@ -244,10 +244,10 @@ theorem trim_unit_centers_center_ne_top (s : BlowupSequence2 X) {j : ℕ} (h : j
   exact s.retained_center_ne_top h
 
 theorem trim_unit_centers_top (s : BlowupSequence2 X) : s.trimUnitCenters.top = s.top :=
-  congrArg s.modelOver s.retained_trimmed_length_eq_length
+  congrArg s.obj2 s.retained_trimmed_length_eq_length
 
 private theorem structure_map_eq_of_index_eq (s : BlowupSequence2 X) {a b : ℕ} (h : a = b) :
-    s.structureMap2 a = eqToHom (congrArg s.modelOver h) ≫ s.structureMap2 b := by
+    s.structureMap2 a = eqToHom (congrArg s.obj2 h) ≫ s.structureMap2 b := by
   subst h
   simp
 

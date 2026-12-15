@@ -68,15 +68,15 @@ private lemma card_icc_zmod_fiber_le2 {p : ℕ} (hp : 0 < p) {a₀ b₀ : ℤ} (
   have hq : 0 ≤ (b₀ - a₀) / p := Int.ediv_nonneg (by omega) hp'.le
   have hmul : (b₀ - a₀) / p * p ≤ b₀ - a₀ := Int.ediv_mul_le _ hp'.ne'
   rw [Int.card_Icc, sub_zero] at key
-  have hRatioLe5 : (#{t ∈ Icc a₀ b₀ | ((t : ℤ) : ZMod p) = r} : ℤ) ≤ (b₀ - a₀) / p + 1 := by
+  have hCountLe : (#{t ∈ Icc a₀ b₀ | ((t : ℤ) : ZMod p) = r} : ℤ) ≤ (b₀ - a₀) / p + 1 := by
     rw [← Int.toNat_of_nonneg (show 0 ≤ (b₀ - a₀) / p + 1 by omega)]
     exact_mod_cast key
-  have hKey7 : (#{t ∈ Icc a₀ b₀ | ((t : ℤ) : ZMod p) = r} : ℝ) ≤ (((b₀ - a₀) / p : ℤ) : ℝ) + 1 := by
-    exact_mod_cast hRatioLe5
+  have hCountLeReal : (#{t ∈ Icc a₀ b₀ | ((t : ℤ) : ZMod p) = r} : ℝ) ≤ (((b₀ - a₀) / p : ℤ) : ℝ) + 1 := by
+    exact_mod_cast hCountLe
   have hmul' : (((b₀ - a₀) / p : ℤ) : ℝ) * p ≤ ((b₀ - a₀ : ℤ) : ℝ) := by exact_mod_cast hmul
-  have hpAux3 : (0 : ℝ) < p := by exact_mod_cast hp
+  have hpPosReal2 : (0 : ℝ) < p := by exact_mod_cast hp
   have : (((b₀ - a₀) / p : ℤ) : ℝ) ≤ ((b₀ - a₀ : ℤ) : ℝ) / p := by
-    rw [le_div_iff₀ hpAux3]; exact hmul'
+    rw [le_div_iff₀ hpPosReal2]; exact hmul'
   linarith
 
 private lemma card_icc_prime_dvd_eval_le {p : ℕ} (hp : p.Prime) {g : ℤ[X]}
@@ -99,7 +99,7 @@ private lemma card_icc_prime_dvd_eval_le {p : ℕ} (hp : p.Prime) {g : ℤ[X]}
     have h3 := card_roots' (g.map (Int.castRingHom (ZMod p)))
     have h4 := natDegree_map_le (f := Int.castRingHom (ZMod p)) (p := g)
     exact_mod_cast h1.trans (h2.trans (h3.trans h4))
-  have hFiberSum : ∀ r ∈ s.image f, (#{t ∈ s | f t = r} : ℝ) ≤ ((b₀ - a₀ : ℤ) : ℝ) / p + 1 := by
+  have hFibreBound2 : ∀ r ∈ s.image f, (#{t ∈ s | f t = r} : ℝ) ≤ ((b₀ - a₀ : ℤ) : ℝ) / p + 1 := by
     intro r _
     refine le_trans ?_ (card_icc_zmod_fiber_le2 hp.pos hab r)
     exact_mod_cast card_le_card fun t ht => by
@@ -110,7 +110,7 @@ private lemma card_icc_prime_dvd_eval_le {p : ℕ} (hp : p.Prime) {g : ℤ[X]}
     positivity
   calc (#s : ℝ) = ∑ r ∈ s.image f, (#{t ∈ s | f t = r} : ℝ) := by
         exact_mod_cast card_eq_sum_card_image f s
-    _ ≤ ∑ r ∈ s.image f, (((b₀ - a₀ : ℤ) : ℝ) / p + 1) := sum_le_sum hFiberSum
+    _ ≤ ∑ r ∈ s.image f, (((b₀ - a₀ : ℤ) : ℝ) / p + 1) := sum_le_sum hFibreBound2
     _ = #(s.image f) * (((b₀ - a₀ : ℤ) : ℝ) / p + 1) := by rw [sum_const, nsmul_eq_mul]
     _ ≤ _ := mul_le_mul_of_nonneg_right himage hB
 
@@ -178,31 +178,31 @@ private lemma card_large_prime_factors_le_ceil {N : ℤ} (hN : N ≠ 0) {X η M 
 
 theorem large_prime_fibre_count_of_box_bound : RootCountImpliesTailSieve := by
   classical
-  intro hDataZ n R G hR η hη
-  obtain ⟨IsKeyConsistent, hConstantSpec2, hInductiveBound⟩ := hDataZ n R hR
+  intro hUniform n R G hR η hη
+  obtain ⟨keyConst, hConstantSpec2, hInductiveBound⟩ := hUniform n R hR
   obtain ⟨m₀, hm₀⟩ : ∃ m, R.coeff m ≠ 0 := by
     by_contra h
     push Not at h
     exact hR (MvPolynomial.ext _ _ fun m => by simpa using h m)
-  obtain ⟨C', hOneLeCPrime, hLeCPrime, hCPrimePos⟩ : ∃ C' : ℝ, IsKeyConsistent ≤ C' ∧ |((R.coeff m₀ : ℤ) : ℝ)| ≤ C' ∧ 0 < C' :=
-    ⟨max IsKeyConsistent |((R.coeff m₀ : ℤ) : ℝ)|, le_max_left _ _, le_max_right _ _,
+  obtain ⟨C', hConstLe, hCoeffLe, hCPrimePos⟩ : ∃ C' : ℝ, keyConst ≤ C' ∧ |((R.coeff m₀ : ℤ) : ℝ)| ≤ C' ∧ 0 < C' :=
+    ⟨max keyConst |((R.coeff m₀ : ℤ) : ℝ)|, le_max_left _ _, le_max_right _ _,
       lt_max_of_lt_right (abs_pos.2 (Int.cast_ne_zero.2 hm₀))⟩
   obtain ⟨g, hg⟩ : ∃ g : (Fin n → ℤ) → ℤ[X],
       ∀ y, g y = (MvPolynomial.finSuccEquiv ℤ n G).map (MvPolynomial.eval y) := ⟨_, fun _ => rfl⟩
   obtain ⟨d, hd⟩ : ∃ d : ℕ, ∀ y, (g y).natDegree ≤ d :=
     ⟨_, fun y => by rw [hg]; exact natDegree_map_le⟩
-  obtain ⟨M, D, hDEq⟩ : ∃ (M : ℝ) (D : ℕ), ∀ (y : Fin n → ℤ) (X : ℝ), 1 ≤ X →
+  obtain ⟨M, D, hMDBound⟩ : ∃ (M : ℝ) (D : ℕ), ∀ (y : Fin n → ℤ) (X : ℝ), 1 ≤ X →
       (∀ i, |(y i : ℝ)| ≤ X) → |((MvPolynomial.eval y R : ℤ) : ℝ)| ≤ M * X ^ D :=
     ⟨_, _, fun y X hX hy => abs_eval_le_sum_abs_coeff_mul_pow R y hX hy⟩
   obtain ⟨K, hK⟩ : ∃ K : ℕ, ∀ N : ℤ, N ≠ 0 → ∀ X : ℝ, 1 ≤ X → M < X → |(N : ℝ)| ≤ M * X ^ D →
       #(N.natAbs.primeFactors.filter fun p : ℕ => X ^ η < (p : ℝ)) ≤ K :=
     ⟨_, fun N hN X hX hM h => card_large_prime_factors_le_ceil hN hη hX hM h⟩
   refine ⟨4 * d * C' + 1, fun z hz => ?_⟩
-  have hZero : (0 : ℝ) < z := by exact_mod_cast hz
+  have hzPos : (0 : ℝ) < z := by exact_mod_cast hz
   refine ⟨max (M + 1) (max 1 ((z * (C' + 2 * K * d)) ^ (1 / η))), fun X hX a b hB => ?_⟩
-  have hMulEq5 : M < X := by linarith [le_max_left (M + 1) (max 1 ((z * (C' + 2 * K * d)) ^ (1 / η)))]
+  have hMLtX : M < X := by linarith [le_max_left (M + 1) (max 1 ((z * (C' + 2 * K * d)) ^ (1 / η)))]
   have hX1 : 1 ≤ X := le_trans (le_max_left _ _) ((le_max_right _ _).trans hX)
-  have hTLe2 : z * (C' + 2 * K * d) ≤ X ^ η := by
+  have hzLePow : z * (C' + 2 * K * d) ≤ X ^ η := by
     have h1 : (z * (C' + 2 * K * d)) ^ (1 / η) ≤ X :=
       le_trans (le_max_right _ _) ((le_max_right _ _).trans hX)
     have hT : (0 : ℝ) ≤ z * (C' + 2 * K * d) := by positivity
@@ -210,23 +210,23 @@ theorem large_prime_fibre_count_of_box_bound : RootCountImpliesTailSieve := by
           rw [← Real.rpow_mul hT, one_div_mul_cancel hη.ne', Real.rpow_one]
       _ ≤ X ^ η := Real.rpow_le_rpow (by positivity) h1 hη.le
   have hL : 0 < X ^ η := by positivity
-  have hValid2 : ∀ i, X ^ η ≤ ((b i - a i : ℤ) : ℝ) := fun i => (hB i).2.2
+  have hPowLeDiff : ∀ i, X ^ η ≤ ((b i - a i : ℤ) : ℝ) := fun i => (hB i).2.2
   have hab : a 0 ≤ b 0 := by
-    have h0 : (0 : ℝ) < ((b 0 - a 0 : ℤ) : ℝ) := hL.trans_le (hValid2 0)
+    have h0 : (0 : ℝ) < ((b 0 - a 0 : ℤ) : ℝ) := hL.trans_le (hPowLeDiff 0)
     have : (0 : ℤ) < b 0 - a 0 := by exact_mod_cast h0
     omega
-  obtain ⟨L, hLDef⟩ : ∃ L : ℝ, ((b 0 - a 0 : ℤ) : ℝ) = L := ⟨_, rfl⟩
+  obtain ⟨L, hLEq⟩ : ∃ L : ℝ, ((b 0 - a 0 : ℤ) : ℝ) = L := ⟨_, rfl⟩
   obtain ⟨h, hh⟩ : ∃ h : ℝ, (#(Icc (a 0) (b 0)) : ℝ) = h := ⟨_, rfl⟩
-  have hLSuccEq : L + 1 = h := by
+  have hLSucc : L + 1 = h := by
     have e : ((#(Icc (a 0) (b 0)) : ℕ) : ℤ) = b 0 + 1 - a 0 := by
       rw [Int.card_Icc, Int.toNat_of_nonneg (by omega)]
     have e' : (#(Icc (a 0) (b 0)) : ℝ) = ((b 0 + 1 - a 0 : ℤ) : ℝ) := by exact_mod_cast e
-    rw [← hh, e', ← hLDef]; push_cast; ring
-  have hLeftAux : X ^ η ≤ L := hLDef ▸ hValid2 0
-  have hLBound : 0 ≤ L := hL.le.trans hLeftAux
+    rw [← hh, e', ← hLEq]; push_cast; ring
+  have hXL : X ^ η ≤ L := hLEq ▸ hPowLeDiff 0
+  have hLNonneg : 0 ≤ L := hL.le.trans hXL
   obtain ⟨B', hB'⟩ : ∃ s, Icc (Fin.tail a) (Fin.tail b) = s := ⟨_, rfl⟩
-  have hProduct3 : (#(Icc a b) : ℝ) = h * #B' := by rw [cast_card_box_eq_mul_tail, hh, hB']
-  have hFiberSum : ∀ (Q : ℤ → (Fin n → ℤ) → Prop) (f : (Fin n → ℤ) → ℝ),
+  have hCardProd : (#(Icc a b) : ℝ) = h * #B' := by rw [cast_card_box_eq_mul_tail, hh, hB']
+  have hFibreBound2 : ∀ (Q : ℤ → (Fin n → ℤ) → Prop) (f : (Fin n → ℤ) → ℝ),
       (∀ y ∈ B', (#{t ∈ Icc (a 0) (b 0) | Q t y} : ℝ) ≤ f y) →
         (#{x ∈ Icc a b | Q (x 0) (Fin.tail x)} : ℝ) ≤ ∑ y ∈ B', f y := by
     intro Q f hf
@@ -235,86 +235,86 @@ theorem large_prime_fibre_count_of_box_bound : RootCountImpliesTailSieve := by
     calc (#{x ∈ Icc a b | Q (x 0) (Fin.tail x)} : ℝ)
         ≤ ∑ y ∈ B', (#{t ∈ Icc (a 0) (b 0) | Q t y} : ℝ) := by exact_mod_cast h1
       _ ≤ _ := sum_le_sum hf
-  obtain ⟨QL, hQEq⟩ : ∃ QL : ℕ → ℤ → (Fin n → ℤ) → Prop, ∀ p t y, QL p t y ↔
+  obtain ⟨QL, hQL⟩ : ∃ QL : ℕ → ℤ → (Fin n → ℤ) → Prop, ∀ p t y, QL p t y ↔
       (g y).map (Int.castRingHom (ZMod p)) ≠ 0 ∧ (p : ℤ) ∣ (g y).eval t :=
     ⟨_, fun _ _ _ => Iff.rfl⟩
-  have hSAux : ∀ p y, p.Prime →
+  have hFibreBound : ∀ p y, p.Prime →
       (#{t ∈ Icc (a 0) (b 0) | QL p t y} : ℝ) ≤ d * (L / p + 1) := by
     intro p y hp
     have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
-    have hB0 : 0 ≤ L / p + 1 := by have := div_nonneg hLBound hp0.le; linarith
+    have hB0 : 0 ≤ L / p + 1 := by have := div_nonneg hLNonneg hp0.le; linarith
     by_cases hgm : (g y).map (Int.castRingHom (ZMod p)) ≠ 0
     · calc (#{t ∈ Icc (a 0) (b 0) | QL p t y} : ℝ)
           ≤ #{t ∈ Icc (a 0) (b 0) | (p : ℤ) ∣ (g y).eval t} := by
             exact_mod_cast card_le_card fun t ht => by
               simp only [mem_filter] at ht ⊢
-              exact ⟨ht.1, ((hQEq _ _ _).1 ht.2).2⟩
+              exact ⟨ht.1, ((hQL _ _ _).1 ht.2).2⟩
         _ ≤ (g y).natDegree * (((b 0 - a 0 : ℤ) : ℝ) / p + 1) := card_icc_prime_dvd_eval_le hp hgm hab
         _ ≤ d * (L / p + 1) := by
-            rw [hLDef]
+            rw [hLEq]
             exact mul_le_mul_of_nonneg_right (by exact_mod_cast hd y) hB0
-    · rw [filter_false_of_mem fun t _ ht => hgm ((hQEq _ _ _).1 ht).1]
+    · rw [filter_false_of_mem fun t _ ht => hgm ((hQL _ _ _).1 ht).1]
       simp only [card_empty, Nat.cast_zero]
       exact mul_nonneg (Nat.cast_nonneg _) hB0
   obtain ⟨P, hP⟩ : ∃ P : Finset ℕ, ∀ p, p ∈ P ↔ p.Prime ∧ z < p ∧ p ≤ ⌊X ^ η⌋₊ :=
     ⟨(Ioc z ⌊X ^ η⌋₊).filter Nat.Prime, fun p => by simp only [mem_filter, mem_Ioc]; tauto⟩
-  obtain ⟨HasScaledHomogeneousExpansion, hPy⟩ : ∃ HasScaledHomogeneousExpansion : (Fin n → ℤ) → Finset ℕ, ∀ y,
-      HasScaledHomogeneousExpansion y = (MvPolynomial.eval y R).natAbs.primeFactors.filter fun p : ℕ => X ^ η < (p : ℝ) :=
+  obtain ⟨primeSet, hPrimeSet⟩ : ∃ primeSet : (Fin n → ℤ) → Finset ℕ, ∀ y,
+      primeSet y = (MvPolynomial.eval y R).natAbs.primeFactors.filter fun p : ℕ => X ^ η < (p : ℝ) :=
     ⟨_, fun _ => rfl⟩
-  obtain ⟨IsAdmissible10, hQLeAux⟩ : ∃ IsAdmissible10 : (Fin n → ℤ) → Prop, ∀ y, IsAdmissible10 y ↔ MvPolynomial.eval y R = 0 :=
+  obtain ⟨vanishes, hVanishes⟩ : ∃ vanishes : (Fin n → ℤ) → Prop, ∀ y, vanishes y ↔ MvPolynomial.eval y R = 0 :=
     ⟨_, fun _ => Iff.rfl⟩
-  obtain ⟨segmentOutputBounded, hQProp⟩ : ∃ segmentOutputBounded : ℕ → ℤ → (Fin n → ℤ) → Prop, ∀ p t y, segmentOutputBounded p t y ↔
+  obtain ⟨segmentPred, hSegment⟩ : ∃ segmentPred : ℕ → ℤ → (Fin n → ℤ) → Prop, ∀ p t y, segmentPred p t y ↔
       (p : ℤ) ∣ MvPolynomial.eval y R ∧ QL p t y := ⟨_, fun _ _ _ => Iff.rfl⟩
-  obtain ⟨ThetaAlgebraicity, hQRelation⟩ : ∃ ThetaAlgebraicity : ℤ → (Fin n → ℤ) → Prop, ∀ t y, ThetaAlgebraicity t y ↔
-      MvPolynomial.eval y R ≠ 0 ∧ ∃ p ∈ HasScaledHomogeneousExpansion y, QL p t y := ⟨_, fun _ _ => Iff.rfl⟩
-  obtain ⟨specialize2, hImage⟩ : ∃ specialize2 : ℤ → (Fin n → ℤ) → Prop, ∀ t y, specialize2 t y ↔ ∃ p ∈ P, segmentOutputBounded p t y :=
+  obtain ⟨thetaPred, hTheta⟩ : ∃ thetaPred : ℤ → (Fin n → ℤ) → Prop, ∀ t y, thetaPred t y ↔
+      MvPolynomial.eval y R ≠ 0 ∧ ∃ p ∈ primeSet y, QL p t y := ⟨_, fun _ _ => Iff.rfl⟩
+  obtain ⟨anyPrime, hAnyPrime⟩ : ∃ anyPrime : ℤ → (Fin n → ℤ) → Prop, ∀ t y, anyPrime t y ↔ ∃ p ∈ P, segmentPred p t y :=
     ⟨_, fun _ _ => Iff.rfl⟩
-  refine le_trans (Nat.cast_le.2 (card_le_card (t := {x ∈ Icc a b | IsAdmissible10 (Fin.tail x)} ∪
-    {x ∈ Icc a b | specialize2 (x 0) (Fin.tail x)} ∪ {x ∈ Icc a b | ThetaAlgebraicity (x 0) (Fin.tail x)}) ?_)) ?_
+  refine le_trans (Nat.cast_le.2 (card_le_card (t := {x ∈ Icc a b | vanishes (Fin.tail x)} ∪
+    {x ∈ Icc a b | anyPrime (x 0) (Fin.tail x)} ∪ {x ∈ Icc a b | thetaPred (x 0) (Fin.tail x)}) ?_)) ?_
   · intro x hx
     simp only [mem_filter, mem_union] at hx ⊢
-    obtain ⟨hxB, p, hp, hFAux6, hpAux3, ⟨j, hj⟩, hProj5⟩ := hx
+    obtain ⟨hxB, p, hp, hpSpec, hpPosReal2, ⟨j, hj⟩, hjProp⟩ := hx
     have hG : MvPolynomial.eval x G = (g (Fin.tail x)).eval (x 0) := by
       rw [hg, ← MvPolynomial.eval_eq_eval_mv_eval', Fin.cons_self_tail]
     have hgm : (g (Fin.tail x)).map (Int.castRingHom (ZMod p)) ≠ 0 :=
       map_zmod_ne_zero_of_not_dvd_coeff (j := j) (by rw [hg, coeff_map]; exact hj)
-    rw [hG] at hProj5
-    have hProjMem5 := (hQEq p (x 0) (Fin.tail x)).2 ⟨hgm, hProj5⟩
-    by_cases hRBound : MvPolynomial.eval (Fin.tail x) R = 0
-    · exact Or.inl (Or.inl ⟨hxB, (hQLeAux _).2 hRBound⟩)
-    by_cases hNotDvd : p ≤ ⌊X ^ η⌋₊
-    · exact Or.inl (Or.inr ⟨hxB, (hImage _ _).2 ⟨p, (hP p).2 ⟨hp, hFAux6, hNotDvd⟩,
-        (hQProp _ _ _).2 ⟨hpAux3, hProjMem5⟩⟩⟩)
-    · refine Or.inr ⟨hxB, (hQRelation _ _).2 ⟨hRBound, p, ?_, hProjMem5⟩⟩
-      rw [hPy, mem_filter, Nat.mem_primeFactors]
-      exact ⟨⟨hp, Int.ofNat_dvd_left.1 hpAux3, Int.natAbs_ne_zero.2 hRBound⟩,
-        (Nat.floor_lt hL.le).1 (not_le.1 hNotDvd)⟩
-  have hA : (#{x ∈ Icc a b | IsAdmissible10 (Fin.tail x)} : ℝ) ≤ C' * #B' / X ^ η * h := by
-    have h2 : ∀ y ∈ B', (#{t ∈ Icc (a 0) (b 0) | IsAdmissible10 y} : ℝ) ≤ if IsAdmissible10 y then h else 0 := by
+    rw [hG] at hjProp
+    have hMem := (hQL p (x 0) (Fin.tail x)).2 ⟨hgm, hjProp⟩
+    by_cases hEvalZero91 : MvPolynomial.eval (Fin.tail x) R = 0
+    · exact Or.inl (Or.inl ⟨hxB, (hVanishes _).2 hEvalZero91⟩)
+    by_cases hpLeFloor2 : p ≤ ⌊X ^ η⌋₊
+    · exact Or.inl (Or.inr ⟨hxB, (hAnyPrime _ _).2 ⟨p, (hP p).2 ⟨hp, hpSpec, hpLeFloor2⟩,
+        (hSegment _ _ _).2 ⟨hpPosReal2, hMem⟩⟩⟩)
+    · refine Or.inr ⟨hxB, (hTheta _ _).2 ⟨hEvalZero91, p, ?_, hMem⟩⟩
+      rw [hPrimeSet, mem_filter, Nat.mem_primeFactors]
+      exact ⟨⟨hp, Int.ofNat_dvd_left.1 hpPosReal2, Int.natAbs_ne_zero.2 hEvalZero91⟩,
+        (Nat.floor_lt hL.le).1 (not_le.1 hpLeFloor2)⟩
+  have hA : (#{x ∈ Icc a b | vanishes (Fin.tail x)} : ℝ) ≤ C' * #B' / X ^ η * h := by
+    have h2 : ∀ y ∈ B', (#{t ∈ Icc (a 0) (b 0) | vanishes y} : ℝ) ≤ if vanishes y then h else 0 := by
       intro y _
       split_ifs with hy
       · rw [filter_true_of_mem fun _ _ => hy, hh]
       · rw [filter_false_of_mem fun _ _ => hy]; simp
-    have h3 : (#{y ∈ B' | IsAdmissible10 y} : ℝ) ≤ C' * #B' / X ^ η := by
-      have h4 := hInductiveBound (Fin.tail a) (Fin.tail b) (X ^ η) hL fun i => hValid2 i.succ
+    have h3 : (#{y ∈ B' | vanishes y} : ℝ) ≤ C' * #B' / X ^ η := by
+      have h4 := hInductiveBound (Fin.tail a) (Fin.tail b) (X ^ η) hL fun i => hPowLeDiff i.succ
       rw [hB'] at h4
-      rw [filter_congr fun y _ => hQLeAux y]
+      rw [filter_congr fun y _ => hVanishes y]
       refine h4.trans ?_
       gcongr
-    calc (#{x ∈ Icc a b | IsAdmissible10 (Fin.tail x)} : ℝ)
-        ≤ ∑ y ∈ B', if IsAdmissible10 y then h else 0 := hFiberSum (fun _ y => IsAdmissible10 y) _ h2
-      _ = #{y ∈ B' | IsAdmissible10 y} * h := by rw [← sum_filter, sum_const, nsmul_eq_mul]
-      _ ≤ C' * #B' / X ^ η * h := by gcongr; rw [← hLSuccEq]; linarith
-  have hSp : ∀ p ∈ P, (#{x ∈ Icc a b | segmentOutputBounded p (x 0) (Fin.tail x)} : ℝ) ≤
+    calc (#{x ∈ Icc a b | vanishes (Fin.tail x)} : ℝ)
+        ≤ ∑ y ∈ B', if vanishes y then h else 0 := hFibreBound2 (fun _ y => vanishes y) _ h2
+      _ = #{y ∈ B' | vanishes y} * h := by rw [← sum_filter, sum_const, nsmul_eq_mul]
+      _ ≤ C' * #B' / X ^ η * h := by gcongr; rw [← hLSucc]; linarith
+  have hSp : ∀ p ∈ P, (#{x ∈ Icc a b | segmentPred p (x 0) (Fin.tail x)} : ℝ) ≤
       2 * d * C' * #(Icc a b) * ((p : ℝ) ^ 2)⁻¹ := by
     intro p hpP
-    obtain ⟨hp, _, hNotDvd⟩ := (hP p).1 hpP
-    have hpX : (p : ℝ) ≤ X ^ η := (Nat.le_floor_iff hL.le).1 hNotDvd
+    obtain ⟨hp, _, hpLeFloor2⟩ := (hP p).1 hpP
+    have hpX : (p : ℝ) ≤ X ^ η := (Nat.le_floor_iff hL.le).1 hpLeFloor2
     have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
-    have hCount : (#{y ∈ B' | (p : ℤ) ∣ MvPolynomial.eval y R} : ℝ) ≤ C' * #B' / p := by
-      by_cases hRltP : R.map (Int.castRingHom (ZMod p)) = 0
+    have hDivCount : (#{y ∈ B' | (p : ℤ) ∣ MvPolynomial.eval y R} : ℝ) ≤ C' * #B' / p := by
+      by_cases hReductionZero : R.map (Int.castRingHom (ZMod p)) = 0
       · have hc : (p : ℤ) ∣ R.coeff m₀ := by
-          have := congrArg (fun q => q.coeff m₀) hRltP
+          have := congrArg (fun q => q.coeff m₀) hReductionZero
           simp only [MvPolynomial.coeff_map, eq_intCast] at this
           exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 (this.trans (by simp))
         have hpc : (p : ℝ) ≤ |((R.coeff m₀ : ℤ) : ℝ)| := by
@@ -324,43 +324,43 @@ theorem large_prime_fibre_count_of_box_bound : RootCountImpliesTailSieve := by
         calc (#{y ∈ B' | (p : ℤ) ∣ MvPolynomial.eval y R} : ℝ) ≤ #B' := by
               exact_mod_cast card_filter_le _ _
           _ = p * #B' / p := by field_simp
-          _ ≤ C' * #B' / p := by gcongr; exact hpc.trans hLeCPrime
-      · have h4 := hConstantSpec2 p (Fin.tail a) (Fin.tail b) hp hRltP fun i => hpX.trans (hValid2 i.succ)
+          _ ≤ C' * #B' / p := by gcongr; exact hpc.trans hCoeffLe
+      · have h4 := hConstantSpec2 p (Fin.tail a) (Fin.tail b) hp hReductionZero fun i => hpX.trans (hPowLeDiff i.succ)
         rw [hB'] at h4
         refine h4.trans ?_
         gcongr
-    have hy : ∀ y ∈ B', (#{t ∈ Icc (a 0) (b 0) | segmentOutputBounded p t y} : ℝ) ≤
+    have hy : ∀ y ∈ B', (#{t ∈ Icc (a 0) (b 0) | segmentPred p t y} : ℝ) ≤
         if (p : ℤ) ∣ MvPolynomial.eval y R then d * (L / p + 1) else 0 := by
       intro y _
       split_ifs with hpy
-      · refine le_trans ?_ (hSAux p y hp)
+      · refine le_trans ?_ (hFibreBound p y hp)
         exact_mod_cast card_le_card fun t ht => by
           simp only [mem_filter] at ht ⊢
-          exact ⟨ht.1, ((hQProp _ _ _).1 ht.2).2⟩
-      · rw [filter_false_of_mem fun t _ ht => hpy ((hQProp _ _ _).1 ht).1]; simp
+          exact ⟨ht.1, ((hSegment _ _ _).1 ht.2).2⟩
+      · rw [filter_false_of_mem fun t _ ht => hpy ((hSegment _ _ _).1 ht).1]; simp
     have hLp : L / p + 1 ≤ 2 * h / p := by
-      have h1 : 1 ≤ L / p := (one_le_div hp0).2 (hpX.trans hLeftAux)
+      have h1 : 1 ≤ L / p := (one_le_div hp0).2 (hpX.trans hXL)
       have h2 : L / p ≤ h / p := div_le_div_of_nonneg_right (by linarith) hp0.le
       have h3 : 2 * h / p = h / p + h / p := by ring
       linarith
-    calc (#{x ∈ Icc a b | segmentOutputBounded p (x 0) (Fin.tail x)} : ℝ)
+    calc (#{x ∈ Icc a b | segmentPred p (x 0) (Fin.tail x)} : ℝ)
         ≤ ∑ y ∈ B', if (p : ℤ) ∣ MvPolynomial.eval y R then d * (L / p + 1) else 0 :=
-          hFiberSum (segmentOutputBounded p) _ hy
+          hFibreBound2 (segmentPred p) _ hy
       _ = #{y ∈ B' | (p : ℤ) ∣ MvPolynomial.eval y R} * (d * (L / p + 1)) := by
           rw [← sum_filter, sum_const, nsmul_eq_mul]
       _ ≤ C' * #B' / p * (d * (2 * h / p)) := by
-          refine mul_le_mul hCount (mul_le_mul_of_nonneg_left hLp (Nat.cast_nonneg _)) ?_ ?_
-          · have := div_nonneg hLBound hp0.le
+          refine mul_le_mul hDivCount (mul_le_mul_of_nonneg_left hLp (Nat.cast_nonneg _)) ?_ ?_
+          · have := div_nonneg hLNonneg hp0.le
             exact mul_nonneg (Nat.cast_nonneg _) (by linarith)
           · exact div_nonneg (mul_nonneg hCPrimePos.le (Nat.cast_nonneg _)) hp0.le
       _ = 2 * d * C' * #(Icc a b) * ((p : ℝ) ^ 2)⁻¹ := by
-          rw [hProduct3]; field_simp
-  have hM : (#{x ∈ Icc a b | specialize2 (x 0) (Fin.tail x)} : ℝ) ≤ 4 * d * C' / z * #(Icc a b) := by
-    have hsub : {x ∈ Icc a b | specialize2 (x 0) (Fin.tail x)} ⊆
-        P.biUnion fun p => {x ∈ Icc a b | segmentOutputBounded p (x 0) (Fin.tail x)} := by
+          rw [hCardProd]; field_simp
+  have hM : (#{x ∈ Icc a b | anyPrime (x 0) (Fin.tail x)} : ℝ) ≤ 4 * d * C' / z * #(Icc a b) := by
+    have hsub : {x ∈ Icc a b | anyPrime (x 0) (Fin.tail x)} ⊆
+        P.biUnion fun p => {x ∈ Icc a b | segmentPred p (x 0) (Fin.tail x)} := by
       intro x hx
       simp only [mem_filter, mem_biUnion] at hx ⊢
-      obtain ⟨p, hpP, hpx⟩ := (hImage _ _).1 hx.2
+      obtain ⟨p, hpP, hpx⟩ := (hAnyPrime _ _).1 hx.2
       exact ⟨p, hpP, hx.1, hpx⟩
     have hinv : ∑ p ∈ P, ((p : ℝ) ^ 2)⁻¹ ≤ 2 / z := by
       calc ∑ p ∈ P, ((p : ℝ) ^ 2)⁻¹ ≤ ∑ i ∈ Ioo z (⌊X ^ η⌋₊ + 1), ((i : ℝ) ^ 2)⁻¹ := by
@@ -372,23 +372,23 @@ theorem large_prime_fibre_count_of_box_bound : RootCountImpliesTailSieve := by
     have hB0 : 0 ≤ 2 * d * C' * #(Icc a b) := by
       have := hCPrimePos.le
       positivity
-    calc (#{x ∈ Icc a b | specialize2 (x 0) (Fin.tail x)} : ℝ)
-        ≤ ∑ p ∈ P, (#{x ∈ Icc a b | segmentOutputBounded p (x 0) (Fin.tail x)} : ℝ) := by
+    calc (#{x ∈ Icc a b | anyPrime (x 0) (Fin.tail x)} : ℝ)
+        ≤ ∑ p ∈ P, (#{x ∈ Icc a b | segmentPred p (x 0) (Fin.tail x)} : ℝ) := by
           exact_mod_cast (card_le_card hsub).trans card_biUnion_le
       _ ≤ ∑ p ∈ P, 2 * d * C' * #(Icc a b) * ((p : ℝ) ^ 2)⁻¹ := sum_le_sum hSp
       _ = 2 * d * C' * #(Icc a b) * ∑ p ∈ P, ((p : ℝ) ^ 2)⁻¹ := by rw [mul_sum]
       _ ≤ 2 * d * C' * #(Icc a b) * (2 / z) := mul_le_mul_of_nonneg_left hinv hB0
       _ = 4 * d * C' / z * #(Icc a b) := by ring
-  have hGrowth3 : (#{x ∈ Icc a b | ThetaAlgebraicity (x 0) (Fin.tail x)} : ℝ) ≤
+  have hBadCount : (#{x ∈ Icc a b | thetaPred (x 0) (Fin.tail x)} : ℝ) ≤
       ∑ y ∈ B', (K : ℝ) * (d * (2 * h / X ^ η)) := by
     have hhNonneg2 : 0 ≤ h := by rw [← hh]; exact Nat.cast_nonneg _
     have hnn : (0 : ℝ) ≤ d * (2 * h / X ^ η) := by positivity
-    refine hFiberSum ThetaAlgebraicity _ fun y hy => ?_
-    by_cases hRBound : MvPolynomial.eval y R = 0
-    · rw [filter_false_of_mem fun t _ ht => ((hQRelation _ _).1 ht).1 hRBound]
+    refine hFibreBound2 thetaPred _ fun y hy => ?_
+    by_cases hEvalZero91 : MvPolynomial.eval y R = 0
+    · rw [filter_false_of_mem fun t _ ht => ((hTheta _ _).1 ht).1 hEvalZero91]
       simp only [card_empty, Nat.cast_zero]
       positivity
-    have hKey3 : ∀ i, |(y i : ℝ)| ≤ X := by
+    have hAbsLe : ∀ i, |(y i : ℝ)| ≤ X := by
       intro i
       rw [← hB', mem_Icc] at hy
       have h1 : ((a i.succ : ℤ) : ℝ) ≤ y i := by exact_mod_cast hy.1 i
@@ -397,47 +397,47 @@ theorem large_prime_fibre_count_of_box_bound : RootCountImpliesTailSieve := by
       have h4 := (hB i.succ).2.1
       rw [abs_le]
       constructor <;> linarith
-    have hcard : #(HasScaledHomogeneousExpansion y) ≤ K := by
-      rw [hPy]; exact hK _ hRBound X hX1 hMulEq5 (hDEq y X hX1 hKey3)
-    have hsub : {t ∈ Icc (a 0) (b 0) | ThetaAlgebraicity t y} ⊆
-        (HasScaledHomogeneousExpansion y).biUnion fun p => {t ∈ Icc (a 0) (b 0) | QL p t y} := by
+    have hcard : #(primeSet y) ≤ K := by
+      rw [hPrimeSet]; exact hK _ hEvalZero91 X hX1 hMLtX (hMDBound y X hX1 hAbsLe)
+    have hsub : {t ∈ Icc (a 0) (b 0) | thetaPred t y} ⊆
+        (primeSet y).biUnion fun p => {t ∈ Icc (a 0) (b 0) | QL p t y} := by
       intro t ht
       simp only [mem_filter, mem_biUnion] at ht ⊢
-      obtain ⟨_, p, hp, hq⟩ := (hQRelation _ _).1 ht.2
+      obtain ⟨_, p, hp, hq⟩ := (hTheta _ _).1 ht.2
       exact ⟨p, hp, ht.1, hq⟩
-    calc (#{t ∈ Icc (a 0) (b 0) | ThetaAlgebraicity t y} : ℝ)
-        ≤ ∑ p ∈ HasScaledHomogeneousExpansion y, (#{t ∈ Icc (a 0) (b 0) | QL p t y} : ℝ) := by
+    calc (#{t ∈ Icc (a 0) (b 0) | thetaPred t y} : ℝ)
+        ≤ ∑ p ∈ primeSet y, (#{t ∈ Icc (a 0) (b 0) | QL p t y} : ℝ) := by
           exact_mod_cast (card_le_card hsub).trans card_biUnion_le
-      _ ≤ ∑ p ∈ HasScaledHomogeneousExpansion y, (d : ℝ) * (2 * h / X ^ η) := by
+      _ ≤ ∑ p ∈ primeSet y, (d : ℝ) * (2 * h / X ^ η) := by
           refine sum_le_sum fun p hp => ?_
-          rw [hPy, mem_filter] at hp
-          refine (hSAux p y (Nat.prime_of_mem_primeFactors hp.1)).trans ?_
+          rw [hPrimeSet, mem_filter] at hp
+          refine (hFibreBound p y (Nat.prime_of_mem_primeFactors hp.1)).trans ?_
           refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
-          have h1 : L / p ≤ L / X ^ η := div_le_div_of_nonneg_left hLBound hL hp.2.le
+          have h1 : L / p ≤ L / X ^ η := div_le_div_of_nonneg_left hLNonneg hL hp.2.le
           have h2 : L / X ^ η ≤ h / X ^ η := div_le_div_of_nonneg_right (by linarith) hL.le
           have h3 : 1 ≤ h / X ^ η := (one_le_div hL).2 (by linarith)
           have h4 : 2 * h / X ^ η = h / X ^ η + h / X ^ η := by ring
           linarith
-      _ = #(HasScaledHomogeneousExpansion y) * (d * (2 * h / X ^ η)) := by rw [sum_const, nsmul_eq_mul]
+      _ = #(primeSet y) * (d * (2 * h / X ^ η)) := by rw [sum_const, nsmul_eq_mul]
       _ ≤ K * (d * (2 * h / X ^ η)) := by gcongr
   have hhNonneg2 : 0 ≤ h := by rw [← hh]; exact Nat.cast_nonneg _
-  calc (#({x ∈ Icc a b | IsAdmissible10 (Fin.tail x)} ∪ {x ∈ Icc a b | specialize2 (x 0) (Fin.tail x)} ∪
-        {x ∈ Icc a b | ThetaAlgebraicity (x 0) (Fin.tail x)}) : ℝ)
-      ≤ #{x ∈ Icc a b | IsAdmissible10 (Fin.tail x)} + #{x ∈ Icc a b | specialize2 (x 0) (Fin.tail x)} +
-          #{x ∈ Icc a b | ThetaAlgebraicity (x 0) (Fin.tail x)} := by
+  calc (#({x ∈ Icc a b | vanishes (Fin.tail x)} ∪ {x ∈ Icc a b | anyPrime (x 0) (Fin.tail x)} ∪
+        {x ∈ Icc a b | thetaPred (x 0) (Fin.tail x)}) : ℝ)
+      ≤ #{x ∈ Icc a b | vanishes (Fin.tail x)} + #{x ∈ Icc a b | anyPrime (x 0) (Fin.tail x)} +
+          #{x ∈ Icc a b | thetaPred (x 0) (Fin.tail x)} := by
         exact_mod_cast (card_union_le _ _).trans (Nat.add_le_add_right (card_union_le _ _) _)
     _ ≤ C' * #B' / X ^ η * h + 4 * d * C' / z * #(Icc a b) +
-          ∑ y ∈ B', (K : ℝ) * (d * (2 * h / X ^ η)) := add_le_add (add_le_add hA hM) hGrowth3
+          ∑ y ∈ B', (K : ℝ) * (d * (2 * h / X ^ η)) := add_le_add (add_le_add hA hM) hBadCount
     _ ≤ (4 * d * C' + 1) / z * #(Icc a b) := by
-        rw [sum_const, nsmul_eq_mul, hProduct3]
+        rw [sum_const, nsmul_eq_mul, hCardProd]
         have key : (C' + 2 * K * d) / X ^ η ≤ 1 / z := by
-          rw [div_le_div_iff₀ hL hZero]; linarith
+          rw [div_le_div_iff₀ hL hzPos]; linarith
         have e : C' * #B' / X ^ η * h + #B' * (K * (d * (2 * h / X ^ η))) =
             (C' + 2 * K * d) / X ^ η * (h * #B') := by
           field_simp
         have e2 : (4 * d * C' + 1) / z * (h * #B') =
             4 * d * C' / z * (h * #B') + 1 / z * (h * #B') := by ring
-        have hProdBound : (C' + 2 * K * d) / X ^ η * (h * #B') ≤ 1 / z * (h * #B') :=
+        have hRatioLe : (C' + 2 * K * d) / X ^ η * (h * #B') ≤ 1 / z * (h * #B') :=
           mul_le_mul_of_nonneg_right key (by positivity)
         linarith
 

@@ -23,19 +23,19 @@ private lemma entropy_error_le_lift {G G' : ℕ → ℕ} (h : Lift G G') (g : �
   have hb : G g ≤ G^[2] g := hG.up (i := 1) le_rfl (by norm_num)
   have hsq : (G g + 1) ^ 2 ≤ G^[4] g :=
     hG.twice_pow_le (hG.val_add_le hb h1) (hG.up h2 (by norm_num))
-  have hLin2 : 1 + 4 * G g ≤ G^[4] g := hG.val_add_le (hG.up h1 (by norm_num)) (hG.val_prod_le_add h4 hb)
-  exact h.le (hG.val_add_le (hG.val_prod_le_add hsq hLin2) (hG.up h1 (by norm_num))) (by norm_num)
+  have hIterBound : 1 + 4 * G g ≤ G^[4] g := hG.val_add_le (hG.up h1 (by norm_num)) (hG.val_prod_le_add h4 hb)
+  exact h.le (hG.val_add_le (hG.val_prod_le_add hsq hIterBound) (hG.up h1 (by norm_num))) (by norm_num)
 
 theorem derive_height_bound_from_entropy : HeightLowerBoundFromBezout := by
-  intro G G' hGG' hEntropyB hId g F _ _ d f hd hf x
+  intro G G' hGG' hMono hId g F _ _ d f hd hf x
   obtain ⟨q, hq, hsum⟩ := hId g F d f hd hf
   have hlo : _ ≤ Height.logHeight (f.apply x) :=
     Height.logHeight_eval_ge (M := d - 1) (N := d) (fun a => (hq a).1) f.form (x := x)
       fun k => by simpa using congrArg (MvPolynomial.eval x) (hsum k)
-  have hC := hEntropyB F (Fin 2 × Fin 2) q (G g) (G g) (Nat.cast_nonneg _) (fun a => (hq a).2.1)
+  have hC := hMono F (Fin 2 × Fin 2) q (G g) (G g) (Nat.cast_nonneg _) (fun a => (hq a).2.1)
     fun a m => (hq a).2.2 m
   have hG' : ((G g + 1) ^ 2 * (1 + 4 * G g) + 1 : ℝ) ≤ G' g := mod_cast entropy_error_le_lift hGG' g
-  have hLogTwo : Real.log 2 ≤ 1 := by
+  have hLog2Le : Real.log 2 ≤ 1 := by
     have := Real.log_le_sub_one_of_pos (x := 2) (by norm_num)
     linarith
   have hpos : (0 : ℝ) < finrank ℚ F := mod_cast finrank_pos

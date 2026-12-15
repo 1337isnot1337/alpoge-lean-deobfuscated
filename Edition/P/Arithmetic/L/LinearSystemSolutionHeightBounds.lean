@@ -26,14 +26,14 @@ private theorem det_place_factor_nonneg (n : ℕ) : 0 ≤ detHeightConstant n :=
 
 private theorem ht_det_le {n : Type*} [Fintype n] [DecidableEq n] (M : Matrix n n F) {B : ℝ} (hB : 0 ≤ B)
     (hM : ∀ i j, ht (M i j) ≤ B) : ht M.det ≤ detHeightConstant (Fintype.card n) * (B + 1) := by
-  have hPointwise : ∀ σ : Equiv.Perm n, ht (Equiv.Perm.sign σ • ∏ i, M (σ i) i) ≤ Fintype.card n * B := by
+  have hTermHeightLe : ∀ σ : Equiv.Perm n, ht (Equiv.Perm.sign σ • ∏ i, M (σ i) i) ≤ Fintype.card n * B := by
     intro σ
     have hp : ht (∏ i, M (σ i) i) ≤ Fintype.card n * B :=
       (ht_prod_le2 _ _).trans (by simpa using Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hM (σ i) i)
     rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simpa [h] using hp
   rw [Matrix.det_apply]
   refine (ht_sum_le7 _ _).trans ?_
-  have hs := Finset.sum_le_sum fun σ (_ : σ ∈ Finset.univ) => hPointwise σ
+  have hs := Finset.sum_le_sum fun σ (_ : σ ∈ Finset.univ) => hTermHeightLe σ
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_perm, nsmul_eq_mul] at hs
   have hl := Real.log_nonneg (show (1 : ℝ) ≤ (Fintype.card n).factorial by exact_mod_cast Nat.factorial_pos _)
   rw [Finset.card_univ, Fintype.card_perm]
@@ -48,10 +48,10 @@ private theorem ht_solution_le_det_factor {r m : Type*} [Fintype r] [Finite m] (
   classical
   obtain ⟨I, hI⟩ := exists_submatrix_det_ne_zero_of_col_indep A hA
   set M := A.submatrix I id
-  have hPowerBound : M.mulVec c = fun i => b (I i) := by
+  have hMulVecEq : M.mulVec c = fun i => b (I i) := by
     ext i; rw [← h]; rfl
   have hc : M.det • c = M.cramer (fun i => b (I i)) := by
-    rw [Matrix.cramer_eq_adjugate_mulVec, ← hPowerBound, Matrix.mulVec_mulVec, Matrix.adjugate_mul,
+    rw [Matrix.cramer_eq_adjugate_mulVec, ← hMulVecEq, Matrix.mulVec_mulVec, Matrix.adjugate_mul,
       Matrix.smul_mulVec, Matrix.one_mulVec]
   have hcj : c j = (M.updateCol j fun i => b (I i)).det / M.det := by
     rw [← Matrix.cramer_apply, ← hc, Pi.smul_apply, smul_eq_mul, mul_div_cancel_left₀ _ hI]
@@ -83,10 +83,10 @@ theorem heightControlledRing.solution_coordinate_mem {m r : Type*} [Finite m] [F
   have hC : 0 ≤ C := by linarith [det_place_factor_nonneg (Fintype.card r)]
   refine heightControlledRing.mem_subsystem_iff.2 ⟨C * (K + 1), fun o => ?_⟩
   have hM : 1 ≤ max 1 (H o) := le_max_left _ _
-  rcases h o with h0 | ⟨hA, hCeilBound3⟩
+  rcases h o with h0 | ⟨hA, hBound121⟩
   · rw [h0 j, ht_zero]; positivity
   · have := ht_solution_le_det_factor _ _ _ (by positivity) hA (fun i k => hx (Sum.inl (i, k)) o)
-      (fun i => hx (Sum.inr i) o) hCeilBound3 j
+      (fun i => hx (Sum.inr i) o) hBound121 j
     refine this.trans ?_
     nlinarith [mul_le_mul_of_nonneg_left hM hC]
 

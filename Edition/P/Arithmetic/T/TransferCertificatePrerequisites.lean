@@ -81,20 +81,20 @@ def IntegralLiftTransfer {γ α β σ : Type} [Fintype σ] (den : MvPolynomial (
 def IntegralLiftTransferAssembly : Prop := HouseBoundsStatement → IdealLogApproximation →
   ∀ (γ α β σ : Type) [Fintype γ] [Fintype α] [Fintype β] [Fintype σ] (den : MvPolynomial (γ ⊕ α) ℤ)
     (num : β → MvPolynomial (γ ⊕ α) ℤ) (e : σ → α) (u : α) (n k d a a' κ E : ℕ) (r : ℝ), 0 < n → 0 < r →
-  ∀ (N₀ c₀ k₀ k' : ℕ) (C ρ' ρ : ℝ) (subMat : β ⊕ Bool ⊕ HomogeneousExponent σ κ × HomogeneousExponent σ κ → ℕ) (Γ : ℕ → ℕ),
+  ∀ (N₀ c₀ k₀ k' : ℕ) (C ρ' ρ : ℝ) (exponents4 : β ⊕ Bool ⊕ HomogeneousExponent σ κ × HomogeneousExponent σ κ → ℕ) (Γ : ℕ → ℕ),
     SpecializationSizeBound γ α den N₀ →
-    (∀ q, SpecializationSizeBound γ (AuxiliaryRelationVar α β (HomogeneousExponent σ κ)) (clearedMonomial den num e u a E Subtype.val q) (subMat q)) →
+    (∀ q, SpecializationSizeBound γ (AuxiliaryRelationVar α β (HomogeneousExponent σ κ)) (clearedMonomial den num e u a E Subtype.val q) (exponents4 q)) →
     IndependentMatrixApproximation d (HomogeneousExponent σ κ) C →
     WittDeterminantObstruction d N₀ n k a a' κ E c₀ Γ k₀ →
     (let W₀ : ℝ := r + κ * k + |C| + 1
-     let stepBound : ℝ := N₀ * (k + 1) + 2 * d
-     let T : ℝ := k + a * k + (d + 1 + E) * stepBound + 2 * W₀
-     let K₁ : ℝ := k + d * (2 * stepBound + W₀ + card (HomogeneousExponent σ κ) * W₀ + (card (HomogeneousExponent σ κ)).factorial)
+     let degreeBound : ℝ := N₀ * (k + 1) + 2 * d
+     let T : ℝ := k + a * k + (d + 1 + E) * degreeBound + 2 * W₀
+     let K₁ : ℝ := k + d * (2 * degreeBound + W₀ + card (HomogeneousExponent σ κ) * W₀ + (card (HomogeneousExponent σ κ)).factorial)
      (∀ j, c₀ * T + 1 + a' * W₀ + d * a' * W₀ + W₀ * d * ∑ i ∈ Finset.range j, (Γ i : ℝ) ≤ r / 4 * Γ j) ∧
-     k₀ + k + 2 + ⌈T⌉₊ + ∑ j ∈ Finset.range d, Γ j + ∑ q, subMat q + ⌈K₁⌉₊ ≤ k') →
+     k₀ + k + 2 + ⌈T⌉₊ + ∑ j ∈ Finset.range d, Γ j + ∑ q, exponents4 q + ⌈K₁⌉₊ ≤ k') →
     0 < ρ' → ArithmeticWittVanishing d (AuxiliaryRelationVar α β (HomogeneousExponent σ κ))
       (β ⊕ Bool ⊕ HomogeneousExponent σ κ × HomogeneousExponent σ κ) n (d + 1) k' ρ' →
-    0 < ρ → ρ ≤ 1 → ρ ≤ r / (4 * (|C| + 1)) → ρ ≤ 1 / (8 * E * d ^ 2 + 1) → ρ ≤ ρ' / (∑ q, subMat q + 1) →
+    0 < ρ → ρ ≤ 1 → ρ ≤ r / (4 * (|C| + 1)) → ρ ≤ 1 / (8 * E * d ^ 2 + 1) → ρ ≤ ρ' / (∑ q, exponents4 q + 1) →
     IntegralLiftTransfer den num e u n k d a a' κ E r ρ
 
 def TransferPolynomialBound : Prop :=

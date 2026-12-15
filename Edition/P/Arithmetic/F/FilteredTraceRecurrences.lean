@@ -76,11 +76,11 @@ theorem exists_uniform_filtered_trace_poly {A ι : Type} [CommRing A] [Fintype �
           SatisfiesCoordinateRecurrence n (fun a i => φ (χ a i)) τ →
           (∀ β, (∀ a, β a < n) → τ β = φ (τ₀ β)) → τ (β' + Pi.single a i) = φ q :=
       fun i hi => ih (s - n + i) (by omega) _ (hsize i)
-    choose! q hMemAux2 hqEq using hq
+    choose! q hqMem37 hqEq using hq
     refine ⟨∑ i ∈ Finset.range n, χ a i * q i, ?_, ?_⟩
     · refine AddSubgroup.sum_mem _ fun i hi => ?_
       have hi : i < n := Finset.mem_range.mp hi
-      have hm := Φ.mul_mem (hχ a i hi) (hMemAux2 i hi)
+      have hm := Φ.mul_mem (hχ a i hi) (hqMem37 i hi)
       refine Φ.mono ?_ (by simp) hm
       have hc' : ((s - n + i : ℕ) : ℤ) + 1 ≤ (s : ℤ) := by
         have : s - n + i + 1 ≤ s := by omega
@@ -90,7 +90,7 @@ theorem exists_uniform_filtered_trace_poly {A ι : Type} [CommRing A] [Fintype �
       rw [hβ, hrec β' a, map_sum]
       refine Finset.sum_congr rfl fun i hi => ?_
       rw [map_mul, hqEq i (Finset.mem_range.mp hi) S φ τ hrec h0]
-  choose Q hQ hIdealEq2 using fun β => main (∑ a, β a) β rfl
-  exact ⟨Q, hQ, fun S _ φ τ hrec h0 β => hIdealEq2 β S φ τ hrec h0⟩
+  choose Q hQ hQBound39 using fun β => main (∑ a, β a) β rfl
+  exact ⟨Q, hQ, fun S _ φ τ hrec h0 β => hQBound39 β S φ τ hrec h0⟩
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

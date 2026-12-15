@@ -93,9 +93,9 @@ end generic_fiber_chart_properties
 
 theorem generic_fiber_chart_properties : GenericFiberOfEtaleCharts := by
   rintro hN hE M ⟨B, z⟩ hc
-  obtain ⟨hRatioBound, hz, het⟩ := M.atlas.chart2 _ hc
+  obtain ⟨chartPoint, hz, het⟩ := M.atlas.chart2 _ hc
   have hT : Transcendental M.O z := (hN M.O M.K B z (M.atlas.chart2 _ hc)).2.2.2
-  have hTransform : Transcendental M.F z := fun h => hT ((IsFractionRing.isAlgebraic_iff M.O M.F M.K).2 h)
+  have hTranscF : Transcendental M.F z := fun h => hT ((IsFractionRing.isAlgebraic_iff M.O M.F M.K).2 h)
   let _ := (generic_fiber_chart_properties.genericFiberInclusion M B).toAlgebra
   let _ := Polynomial.algebra M.O M.F
   have _ := generic_fiber_chart_properties.is_localization_generic_fiber M B
@@ -118,11 +118,11 @@ theorem generic_fiber_chart_properties : GenericFiberOfEtaleCharts := by
     infer_instance
   have h1 := RingHom.Etale.isStableUnderBaseChange.localizationPreserves f
     ((nonZeroDivisors M.O).map Polynomial.C) (Polynomial M.F) (Algebra.adjoin M.F (B : Set M.K)) het
-  let weightedProjectiveTriple : Algebra.adjoin M.F (B : Set M.K) := ⟨z, Algebra.subset_adjoin hz⟩
+  let zElem : Algebra.adjoin M.F (B : Set M.K) := ⟨z, Algebra.subset_adjoin hz⟩
   have h2 : (IsLocalization.map (Algebra.adjoin M.F (B : Set M.K)) f
       (Submonoid.le_comap_map ((nonZeroDivisors M.O).map Polynomial.C)) :
       (Polynomial M.F) →+* Algebra.adjoin M.F (B : Set M.K)) =
-      (Polynomial.aeval weightedProjectiveTriple :
+      (Polynomial.aeval zElem :
         (Polynomial M.F) →ₐ[M.F] Algebra.adjoin M.F (B : Set M.K)).toRingHom := by
     apply IsLocalization.ringHom_ext ((nonZeroDivisors M.O).map Polynomial.C)
     rw [IsLocalization.map_comp]
@@ -139,9 +139,9 @@ theorem generic_fiber_chart_properties : GenericFiberOfEtaleCharts := by
     refine IsFractionRing.of_field _ M.K fun w => ?_
     obtain ⟨x, y, -, rfl⟩ := IsFractionRing.div_surjective B w
     exact ⟨⟨x.1, Algebra.subset_adjoin x.2⟩, ⟨y.1, Algebra.subset_adjoin y.2⟩, rfl⟩
-  obtain ⟨hCover3, hPairs, -, -⟩ := hE M.F (Algebra.adjoin M.F (B : Set M.K)) M.K weightedProjectiveTriple
-    (Algebra.adjoin M.F (B : Set M.K)).val h1 hTransform (by rw [Subalgebra.range_val]; exact hAdjoinFractionRing)
-  rw [Subalgebra.range_val] at hCover3
-  exact ⟨hCover3, hPairs, generic_fiber_chart_properties.mem_adjoin_iff_clear_base_denominator M B⟩
+  obtain ⟨hYProp, hYSpec, -, -⟩ := hE M.F (Algebra.adjoin M.F (B : Set M.K)) M.K zElem
+    (Algebra.adjoin M.F (B : Set M.K)).val h1 hTranscF (by rw [Subalgebra.range_val]; exact hAdjoinFractionRing)
+  rw [Subalgebra.range_val] at hYProp
+  exact ⟨hYProp, hYSpec, generic_fiber_chart_properties.mem_adjoin_iff_clear_base_denominator M B⟩
 
 end ArithmeticCore.SmoothCurveData

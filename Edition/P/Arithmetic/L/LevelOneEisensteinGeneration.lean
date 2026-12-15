@@ -9,7 +9,7 @@ import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open UpperHalfPlane ModularForm MvPolynomial
 open scoped MatrixGroups
@@ -24,13 +24,13 @@ theorem eisensteinMonomial_apply (a b : ℕ) (τ : ℍ) : eisensteinMonomial a b
 
 theorem eisensteinMonomial_coeff_zero (a b : ℕ) : (qExpansion 1 (eisensteinMonomial a b)).coeff 0 = 1 := by
   have h4 : (qExpansion 1 E₄).coeff 0 = 1 := EisensteinSeries.E_qExpansion_coeff_zero _ ⟨2, rfl⟩
-  have h6 : (qExpansion 1 E₆).coeff 0 = 1 := EisensteinSeries.E_qExpansion_coeff_zero _ ⟨3, rfl⟩
+  have hESixCoeff : (qExpansion 1 E₆).coeff 0 = 1 := EisensteinSeries.E_qExpansion_coeff_zero _ ⟨3, rfl⟩
   rw [eisensteinMonomial, ModularForm.qExpansion_mcast,
     ModularForm.qExpansion_mul one_pos one_mem_strictPeriods_SL,
     ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL,
     ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
-  simp only [PowerSeries.coeff_zero_eq_constantCoeff_apply, map_mul, map_pow] at h4 h6 ⊢
-  simp [h4, h6]
+  simp only [PowerSeries.coeff_zero_eq_constantCoeff_apply, map_mul, map_pow] at h4 hESixCoeff ⊢
+  simp [h4, hESixCoeff]
 
 theorem monomial_isWeightedHomogeneous (a b : ℕ) :
     (X 0 ^ a * X 1 ^ b : MvPolynomial (Fin 2) ℂ).IsWeightedHomogeneous ![4, 6] (4 * a + 6 * b) := by
@@ -66,7 +66,7 @@ theorem exists_weighted_homogeneous_eisenstein_poly (w : ℕ) (f : ModularForm �
       ∀ τ, f τ = eval ![E₄ τ, E₆ τ] P := by
   induction w using Nat.strong_induction_on with
   | _ w ih =>
-  rcases Nat.even_or_odd w with hRealization | hodd
+  rcases Nat.even_or_odd w with hEven | hodd
   swap
   · have hf : f = 0 := levelOne_odd_weight_eq_zero ((Int.odd_coe_nat w).mpr hodd) f
     exact ⟨0, isWeightedHomogeneous_zero ℂ _ _, fun τ => by simp [hf]⟩
@@ -79,29 +79,29 @@ theorem exists_weighted_homogeneous_eisenstein_poly (w : ℕ) (f : ModularForm �
     have hf : f = 0 := rank_zero_iff_forall_zero.mp levelOne_weight_two_rank_zero f
     exact ⟨0, isWeightedHomogeneous_zero ℂ _ _, fun τ => by simp [hf]⟩
   obtain ⟨a, b, rfl⟩ : ∃ a b : ℕ, 4 * a + 6 * b = w := by
-    have := Nat.even_iff.mp hRealization
+    have := Nat.even_iff.mp hEven
     by_cases h4 : w % 4 = 0
     · exact ⟨w / 4, 0, by omega⟩
     · exact ⟨(w - 6) / 4, 1, by omega⟩
   obtain ⟨g, hg⟩ := sub_smul_isCuspForm f (eisensteinMonomial a b) (eisensteinMonomial_coeff_zero a b)
   set c := (qExpansion 1 f).coeff 0
-  have hgTau : ∀ τ, g τ = f τ - c * (E₄ τ ^ a * E₆ τ ^ b) := fun τ => by
+  have hGDef : ∀ τ, g τ = f τ - c * (E₄ τ ^ a * E₆ τ ^ b) := fun τ => by
     rw [← eisensteinMonomial_apply]
     exact congrArg (fun F : ModularForm 𝒮ℒ _ => F τ) hg
   set q := CuspForm.discriminantEquiv g
   have hfτ : ∀ τ, f τ = c * (E₄ τ ^ a * E₆ τ ^ b) + (E₄ τ ^ 3 - E₆ τ ^ 2) / 1728 * q τ := fun τ => by
-    rw [← discriminant_eq_E₄_cube_sub_E₆_sq, discriminant_mul_discriminantEquiv_apply, hgTau]
+    rw [← discriminant_eq_E₄_cube_sub_E₆_sq, discriminant_mul_discriminantEquiv_apply, hGDef]
     ring
   have hm := (isWeightedHomogeneous_C ![4, 6] c).mul (monomial_isWeightedHomogeneous a b)
   rw [zero_add] at hm
   by_cases h12 : 12 ≤ 4 * a + 6 * b
-  · obtain ⟨Q, hQ, hqLeQ⟩ := ih (4 * a + 6 * b - 12) (by omega)
+  · obtain ⟨Q, hQ, hQEq⟩ := ih (4 * a + 6 * b - 12) (by omega)
       (ModularForm.mcast (by push_cast; omega) q)
     refine ⟨C c * (X 0 ^ a * X 1 ^ b) + C (1 / 1728) * (X 0 ^ 3 - X 1 ^ 2) * Q, ?_, fun τ => ?_⟩
     · have hD := discriminant_mul_isWeightedHomogeneous hQ
       rw [show 12 + (4 * a + 6 * b - 12) = 4 * a + 6 * b by omega] at hD
       exact hm.add hD
-    · rw [hfτ τ, show q τ = _ from hqLeQ τ]
+    · rw [hfτ τ, show q τ = _ from hQEq τ]
       simp only [map_add, map_mul, map_sub, map_pow, eval_C, eval_X, Matrix.cons_val_zero,
         Matrix.cons_val_one]
       ring
@@ -115,4 +115,4 @@ end LevelOneGeneration
 
 theorem levelOne_eisenstein_generation : LevelOneGeneration := LevelOneGeneration.exists_weighted_homogeneous_eisenstein_poly
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

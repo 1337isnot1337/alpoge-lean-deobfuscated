@@ -109,8 +109,8 @@ theorem log_value_eq_ratio_sub_ratio (hx : ∀ i, aeval x (equations k t i) = 0)
   have hu0 : (0 : Fin (t + t + 1)) ≠ unitIndex a := (unit_index_ne_zero a).symm
   unfold logValue2
   rw [Fintype.sum_eq_add (unitIndex a) 0 (unit_index_ne_zero a) fun l hl => by simp [coeff, hl.1, hl.2]]
-  by_cases hNonneg6 : b = 0
-  · subst hNonneg6
+  by_cases hbZero11 : b = 0
+  · subst hbZero11
     simp only [coeff, if_true, boundaryIndices, Finset.notMem_empty, if_false, hu0, aeval_X, map_neg]
     have hWitness : x (inverseIndex a) = x 0 ^ 2 / x (unitIndex a) := by
       rw [eq_div_iff hu]
@@ -118,7 +118,7 @@ theorem log_value_eq_ratio_sub_ratio (hx : ∀ i, aeval x (equations k t i) = 0)
     rw [hWitness]
     field_simp
     ring
-  · simp only [coeff, hNonneg6, hu0, if_true, if_false, boundaryIndices, Finset.mem_univ, aeval_X, map_neg]
+  · simp only [coeff, hbZero11, hu0, if_true, if_false, boundaryIndices, Finset.mem_univ, aeval_X, map_neg]
     field_simp
     ring
 
@@ -152,8 +152,8 @@ theorem aeval_equations_restrict_coords (w : Fin t → Lˣ) (i : Fin t) : aeval 
 
 theorem exists_units_of_normalized_coords {x : Fin (t + t + 1) → L} (hx : ∀ i, aeval x (equations k t i) = 0) (h0 : x 0 = 1) :
     ∃ w : Fin t → Lˣ, x = torusCoords w := by
-  have hNonzero := coord_ne_zero_of_equations hx (by rw [h0]; exact one_ne_zero)
-  refine ⟨fun i => Units.mk0 _ (hNonzero (unitIndex i)), ext_by_coordinate_blocks (by simp [h0]) (fun i => by simp) fun i => ?_⟩
+  have hUnitNe := coord_ne_zero_of_equations hx (by rw [h0]; exact one_ne_zero)
+  refine ⟨fun i => Units.mk0 _ (hUnitNe (unitIndex i)), ext_by_coordinate_blocks (by simp [h0]) (fun i => by simp) fun i => ?_⟩
   have := hx i
   rw [aeval_equations, h0, one_pow, sub_eq_zero] at this
   rw [restrict_coordinates_inverse_index, Units.val_mk0]
@@ -261,11 +261,11 @@ def groupLaw : (forms2 k t).importedGroupLaw where
   invariant L _ _ P Q x y z o o' chartIdx hP hQ hz hx hy hInput5 a D := by
     obtain ⟨rfl, hx0, -⟩ := in_chart_iff.1 hx
     obtain ⟨rfl, hy0, -⟩ := in_chart_iff.1 hy
-    obtain ⟨rfl, hZero, -⟩ := in_chart_iff.1 hInput5
+    obtain ⟨rfl, hSubProp, -⟩ := in_chart_iff.1 hInput5
     have hR : ((pointAddCommGroup k L).sub P Q).Has2
         (torusCoords (Additive.toMul (pointsEquivAdditiveUnits k L P) / Additive.toMul (pointsEquivAdditiveUnits k L Q))) := to_points_has_coords k _
     rw [normalized_coords_eq (has_coords_change_point_equiv P) hP hx0, normalized_coords_eq (has_coords_change_point_equiv Q) hQ hy0,
-      normalized_coords_eq hR hz hZero]
+      normalized_coords_eq hR hz hSubProp]
     rw [value_torus_coords_eq_log_derivative, value_torus_coords_eq_log_derivative, value_torus_coords_eq_log_derivative]
     simp only [Pi.div_apply, Units.val_div_eq_div_val]
     exact log_derivative_div D (Units.ne_zero _) (Units.ne_zero _)

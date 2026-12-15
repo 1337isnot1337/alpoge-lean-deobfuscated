@@ -105,11 +105,11 @@ theorem inv_mem_regularSubalgebra {w : ∀ o, K o} (hw : w ∈ rationalFamilyRin
   have he : evalBivariateAt x y o e = if w o = 0 then 1 else 0 := evalBivariateAt_indicator _ o
   have hP := (h o).2
   by_cases hwo : w o = 0
-  · have hPderivDegree : evalBivariateAt x y o P = 0 := by rw [← hP, hwo, zero_mul]
-    simp [he, hwo, hPderivDegree]
-  · have hPderivDegree : evalBivariateAt x y o P ≠ 0 := hP ▸ mul_ne_zero hwo (h o).1
+  · have hEvalZero75 : evalBivariateAt x y o P = 0 := by rw [← hP, hwo, zero_mul]
+    simp [he, hwo, hEvalZero75]
+  · have hEvalZero75 : evalBivariateAt x y o P ≠ 0 := hP ▸ mul_ne_zero hwo (h o).1
     simp only [map_add, map_mul, map_sub, map_one, he, hwo, ↓reduceIte, sub_zero, add_zero, one_mul]
-    exact ⟨hPderivDegree, by rw [← hP, ← mul_assoc, inv_mul_cancel₀ hwo, one_mul]⟩
+    exact ⟨hEvalZero75, by rw [← hP, ← mul_assoc, inv_mul_cancel₀ hwo, one_mul]⟩
 
 theorem div_mem_regularSubalgebra {w w' : ∀ o, K o} (hw : w ∈ rationalFamilyRing F H x y) (hw' : w' ∈ rationalFamilyRing F H x y) :
     (fun o => w o / w' o) ∈ rationalFamilyRing F H x y := by
@@ -127,8 +127,7 @@ theorem eval_mem_of_mem {u v : ∀ o, K o} (hu : u ∈ rationalFamilyRing F H x 
   · show (fun o => evalBivariateAt u v o X) ∈ _
     simpa using hWitness
 
-theorem rational_family_ring_le_of_mem {u v : ∀ o, K o} (hu : u ∈ rationalFamilyRing F H x y) (hWitness :
-    v ∈ rationalFamilyRing F H x y) :
+theorem rational_family_ring_le_of_mem {u v : ∀ o, K o} (hu : u ∈ rationalFamilyRing F H x y) (hWitness : v ∈ rationalFamilyRing F H x y) :
     rationalFamilyRing F H u v ≤ rationalFamilyRing F H x y := by
   rintro w ⟨P, Q, h⟩
   have hw : w = fun o => evalBivariateAt u v o P / evalBivariateAt u v o Q :=

@@ -114,10 +114,10 @@ structure AuxiliaryData (c : CoeffFamily p) (m₀ N₀ : ℕ) (t : ZMod p) (A r 
   twist : ∀ σ : cyclotomicIntegers p ≃+* cyclotomicIntegers p, ∃ u : Equiv.Perm (Fin r),
     (∀ i k, σ (β i k) = β (u i) k) ∧ ∀ ψ, ψ.det = t → ∃ ψ', ψ'.det = t ∧ ∀ τ₁ τ₂,
       n * R ψ' τ₁ τ₂ = ∑ i, ∑ i', (σ (m ψ i i') : ℂ) * b (u i) τ₁ * b (u i') τ₂
-  center_equivariant : ∀ ψ (g₁ g₂ : SL(2, ℤ)) τ₁ τ₂, ψ.det = t →
+  transport7 : ∀ ψ (g₁ g₂ : SL(2, ℤ)) τ₁ τ₂, ψ.det = t →
     R (g₂.1.map ((↑) : ℤ → ZMod p) * ψ) τ₁ (g₂ • τ₂) = R ψ τ₁ τ₂ ∧
       R ψ (g₁ • τ₁) τ₂ = R (ψ * g₁.1.map ((↑) : ℤ → ZMod p)) τ₁ τ₂
-  cusp_of_orders_11223 : ∀ ψ (s : Finset (ℕ × ZMod p × ℕ)), ψ.det = t →
+  compatibility5 : ∀ ψ (s : Finset (ℕ × ZMod p × ℕ)), ψ.det = t →
     (∀ z ∈ s, IsSmallModularWitness ψ !![(z.1 : ℤ), (z.2.1.val : ℤ); 0, (z.2.2 : ℤ)]) →
     ∃ (ζ : cyclotomicIntegers p) (G : MvPowerSeries (Fin 2) (cyclotomicIntegers p)),
       (ζ : ℂ) = ZMod.stdAddChar (1 : ZMod p) ∧ ∀ e : Fin 2 →₀ ℕ,
@@ -126,7 +126,7 @@ structure AuxiliaryData (c : CoeffFamily p) (m₀ N₀ : ℕ) (t : ZMod p) (A r 
             (N₀ / 50000))
   agree : ∀ ψ, ψ.det = t → ∃ C : ℝ, ∀ τ₁ τ₂ : ℍ, C < τ₁.im * τ₂.im → modularJ τ₁ ≠ modularJ τ₂ →
     R ψ τ₁ τ₂ = modularRatio c ψ m₀ N₀ τ₁ τ₂
-  pole_eq_red : ∀ ψ, ψ.det = t → A = (secondCuspOrder 0 c ψ m₀ N₀).toNat
+  order_eq2 : ∀ ψ, ψ.det = t → A = (secondCuspOrder 0 c ψ m₀ N₀).toNat
   shape : ∀ ψ, ψ.det = t → ∃ G : MvPowerSeries (Fin 2) (cyclotomicIntegers p), ∀ e : Fin 2 →₀ ℕ,
     ∑ i, ∑ i', m ψ i i' * β i (e 0) * β i' (e 1) = n * MvPowerSeries.coeff e (G * truncatedSeries c ψ m₀)
 

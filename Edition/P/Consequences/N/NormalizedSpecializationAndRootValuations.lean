@@ -39,14 +39,14 @@ theorem normalized_specialization_monic {K : Type*} [Field K] {Q : K[X][X]} (hQ 
 theorem map_normalized_specialization {K E : Type*} [Field K] [Field E] (σ : K →+* E) (Q : K[X][X]) (x : K)
     (e : ℕ) : (normalizedSpecialization2 Q x e).map σ = normalizedSpecialization2 (Q.map (mapRingHom σ)) (σ x) e := by
   have hinj : Function.Injective (mapRingHom σ) := map_injective σ σ.injective
-  have hdeg : (Q.map (mapRingHom σ)).natDegree = Q.natDegree :=
+  have hDegMap : (Q.map (mapRingHom σ)).natDegree = Q.natDegree :=
     natDegree_map_eq_of_injective hinj Q
   have key : ∀ i, σ (((Q.coeff i) /ₘ (X - C x) ^ ((Q.natDegree - i) * e)).eval x) =
       (((Q.coeff i).map σ) /ₘ (X - C (σ x)) ^ ((Q.natDegree - i) * e)).eval (σ x) := by
     intro i
     rw [← eval₂_at_apply, ← eval_map, map_divByMonic σ ((monic_X_sub_C x).pow _)]
     simp [Polynomial.map_pow]
-  simp only [normalizedSpecialization2, hdeg, Polynomial.map_sum, Polynomial.map_mul, map_C, Polynomial.map_pow,
+  simp only [normalizedSpecialization2, hDegMap, Polynomial.map_sum, Polynomial.map_mul, map_C, Polynomial.map_pow,
     map_X, coeff_map, coe_mapRingHom, key]
 
 private lemma weighted_bound_of_linear_mul {K : Type*} [Field K] (v : Valuation K ℝ≥0) {t : K}
@@ -116,7 +116,7 @@ private lemma valuation_root_of_monic_sum_le {K : Type*} [Field K] (v : Valuatio
   by_contra hlt
   push Not at hlt
   have hpos : 0 < v y := lt_of_le_of_lt (by positivity) hlt
-  have hyStep : y ^ d = -∑ i ∈ Finset.range d, a i * y ^ i := by linear_combination hy
+  have hyPow : y ^ d = -∑ i ∈ Finset.range d, a i * y ^ i := by linear_combination hy
   have hsum : v (∑ i ∈ Finset.range d, a i * y ^ i) < v y ^ d := by
     refine v.map_sum_lt (pow_ne_zero _ hpos.ne') fun i hi => ?_
     have hi' := Finset.mem_range.mp hi
@@ -128,14 +128,14 @@ private lemma valuation_root_of_monic_sum_le {K : Type*} [Field K] (v : Valuatio
           mul_lt_mul_of_pos_right (pow_lt_pow_left₀ hlt (by positivity) (by omega)) (pow_pos hpos _)
       _ = v y ^ d := by rw [← pow_add, Nat.sub_add_cancel hi'.le]
   have h3 : v y ^ d = v (∑ i ∈ Finset.range d, a i * y ^ i) := by
-    rw [← map_pow, hyStep, Valuation.map_neg]
+    rw [← map_pow, hyPow, Valuation.map_neg]
   exact hsum.ne h3.symm
 
 theorem normalized_root_valuation_le {K : Type*} [Field K] (v : Valuation K ℝ≥0)
     (Q : K[X][X]) (hQ : Q.Monic) (x₀ x₁ : K) (e : ℕ) (μ : ℝ) (r : ℝ≥0) (hr : 0 < r) (hr1 : r ≤ 1)
     (hx : v (x₁ - x₀) ≤ r)
-    (hDivEq2 : ∀ i, (X - C x₁) ^ ((Q.natDegree - i) * e) ∣ Q.coeff i)
-    (hTransport : ∀ i m, v (((Q.coeff i).comp (X + C x₀)).coeff m) * r ^ m ≤
+    (hDividesPower : ∀ i, (X - C x₁) ^ ((Q.natDegree - i) * e) ∣ Q.coeff i)
+    (hCoeffValuation : ∀ i m, v (((Q.coeff i).comp (X + C x₀)).coeff m) * r ^ m ≤
       r ^ (((Q.natDegree - i : ℕ) : ℝ) * μ))
     (y : K) (hy : (normalizedSpecialization2 Q x₁ e).IsRoot y) : v y ≤ r ^ (μ - e) := by
   have hlead : Q.coeff Q.natDegree = 1 := hQ.coeff_natDegree
@@ -147,15 +147,15 @@ theorem normalized_root_valuation_le {K : Type*} [Field K] (v : Valuation K ℝ�
     set k := (d - i) * e with hk
     set q := (Q.coeff i) /ₘ (X - C x₁) ^ k with hq
     have hP : ((X - C x₁) ^ k).Monic := (monic_X_sub_C x₁).pow k
-    have hcAux : Q.coeff i = (X - C x₁) ^ k * q := by
+    have hCoeffEq : Q.coeff i = (X - C x₁) ^ k * q := by
       have := modByMonic_add_div (Q.coeff i) ((X - C x₁) ^ k)
-      rw [(modByMonic_eq_zero_iff_dvd hP).mpr (hDivEq2 i), zero_add] at this
+      rw [(modByMonic_eq_zero_iff_dvd hP).mpr (hDividesPower i), zero_add] at this
       exact this.symm
     have hcomp : (Q.coeff i).comp (X + C x₀) = (X - C (x₁ - x₀)) ^ k * q.comp (X + C x₀) := by
-      rw [hcAux, mul_comp, pow_comp, sub_comp, X_comp, C_comp, C_sub]
+      rw [hCoeffEq, mul_comp, pow_comp, sub_comp, X_comp, C_comp, C_sub]
       ring
     have h1 := weighted_bound_of_linear_pow_mul v hx k (q.comp (X + C x₀)) 1
-      (r ^ (((d - i : ℕ) : ℝ) * μ)) (fun m => by rw [← hcomp, mul_one]; exact hTransport i m)
+      (r ^ (((d - i : ℕ) : ℝ) * μ)) (fun m => by rw [← hcomp, mul_one]; exact hCoeffValuation i m)
     have h2 : ∀ m, v ((q.comp (X + C x₀)).coeff m) * r ^ m ≤
         r ^ (((d - i : ℕ) : ℝ) * μ) / r ^ k := by
       intro m

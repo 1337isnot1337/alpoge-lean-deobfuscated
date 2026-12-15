@@ -114,15 +114,15 @@ private lemma translate_ne_zero_and_nat_degree (f : ℤ[X]) (hf : f ≠ 0) (c : 
 
 theorem translate_product_degree_and_norm : ShiftedProductSizeBound := by
   intro f H J l hf hH
-  have hdeg : (translatedPolynomialProduct f J l).natDegree = J * f.natDegree := by
+  have hDegEq : (translatedPolynomialProduct f J l).natDegree = J * f.natDegree := by
     unfold translatedPolynomialProduct
     rw [natDegree_prod _ _ fun i _ => (translate_ne_zero_and_nat_degree f hf _).1]
     simp_rw [(translate_ne_zero_and_nat_degree f hf _).2]
     rw [sum_const, card_range, smul_eq_mul]
-  refine ⟨hdeg, ?_⟩
+  refine ⟨hDegEq, ?_⟩
   have hsum : ∑ i ∈ range (J * f.natDegree + 1), |((translatedPolynomialProduct f J l).coeff i : ℝ)| =
       ((coeffL1Norm2 (translatedPolynomialProduct f J l) : ℤ) : ℝ) := by
-    rw [coeff_l1_norm_eq_sum_of_subset _ (hdeg ▸ supp_subset_range_natDegree_succ), Int.cast_sum]
+    rw [coeff_l1_norm_eq_sum_of_subset _ (hDegEq ▸ supp_subset_range_natDegree_succ), Int.cast_sum]
     simp_rw [Int.cast_abs]
   rw [hsum]
   have hbound :

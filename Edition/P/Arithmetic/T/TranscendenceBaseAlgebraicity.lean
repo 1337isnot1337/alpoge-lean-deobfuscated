@@ -36,9 +36,9 @@ theorem is_algebraic_over_ratios_and_base_basis {k K : Type} [Field k] [CharZero
     IsAlgebraic (IntermediateField.adjoin ℚ (Set.range
       (Sum.elim (fun l : Fin p => f l.succ / f 0) fun l : Fin r => algebraMap k K (t l)))) y := by
   set E := adjoin k (Set.range τ ∪ Set.range f)
-  have hE4 : ∀ i, τ i ∈ E := fun i => subset_adjoin _ _ (Or.inl ⟨i, rfl⟩)
+  have hTauMem : ∀ i, τ i ∈ E := fun i => subset_adjoin _ _ (Or.inl ⟨i, rfl⟩)
   have hfE : ∀ i, f i ∈ E := fun i => subset_adjoin _ _ (Or.inr ⟨i, rfl⟩)
-  let tauLift : Fin p → E := fun i => ⟨τ i, hE4 i⟩
+  let tauInE : Fin p → E := fun i => ⟨τ i, hTauMem i⟩
   let quadraticStep : Fin p → E := fun l => ⟨f l.succ / f 0, E.div_mem (hfE _) (hfE _)⟩
   have hle : E ≤ (algebraicClosure (adjoin k (Set.range τ)) K).restrictScalars k := by
     refine adjoin_le_iff.mpr ?_
@@ -46,21 +46,21 @@ theorem is_algebraic_over_ratios_and_base_basis {k K : Type} [Field k] [CharZero
     · exact mem_algebraicClosure_iff.mpr
         (isAlgebraic_algebraMap (⟨τ i, subset_adjoin _ _ ⟨i, rfl⟩⟩ : adjoin k (Set.range τ)))
     · exact mem_algebraicClosure_iff.mpr (hf i)
-  have hTauT : IsTranscendenceBasis k tauLift := by
+  have hTrBasisTau : IsTranscendenceBasis k tauInE := by
     refine isTranscendenceBasis_iff_algebraicIndependent_isAlgebraic.mpr
       ⟨AlgebraicIndependent.of_comp E.val hτ, isAlgebraic_adjoin_iff_top.mp ⟨fun z => ?_⟩⟩
     refine (is_algebraic_adjoin_image_iff E.val _ z).mp ?_
     rw [← Set.range_comp]
     exact mem_algebraicClosure_iff.mp (hle z.2)
   have hgi : AlgebraicIndependent k quadraticStep := AlgebraicIndependent.of_comp E.val hg
-  have hc : Algebra.trdeg k E ≤ Cardinal.mk (Fin p) := hTauT.cardinalMk_eq_trdeg.symm.le
-  have hWeightAux : IsTranscendenceBasis k quadraticStep := hgi.isTranscendenceBasis_of_trdeg_le_of_finite hc
-  have hT := (ht.sumElim_comp hWeightAux).isAlgebraic_field
+  have hc : Algebra.trdeg k E ≤ Cardinal.mk (Fin p) := hTrBasisTau.cardinalMk_eq_trdeg.symm.le
+  have hTrBasisStep : IsTranscendenceBasis k quadraticStep := hgi.isTranscendenceBasis_of_trdeg_le_of_finite hc
+  have hT := (ht.sumElim_comp hTrBasisStep).isAlgebraic_field
   have :=
     (is_algebraic_adjoin_image_iff (IsScalarTower.toAlgHom ℚ E K) _ ⟨y, hy⟩).mpr (hT.isAlgebraic _)
-  have hFun : (IsScalarTower.toAlgHom ℚ E K) ∘ Sum.elim quadraticStep (algebraMap k E ∘ t) =
+  have hCompEq : (IsScalarTower.toAlgHom ℚ E K) ∘ Sum.elim quadraticStep (algebraMap k E ∘ t) =
       Sum.elim (fun l : Fin p => f l.succ / f 0) fun l : Fin r => algebraMap k K (t l) := by
     ext (l | l) <;> rfl
-  rwa [← Set.range_comp, hFun] at this
+  rwa [← Set.range_comp, hCompEq] at this
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck.LocalHeightBound

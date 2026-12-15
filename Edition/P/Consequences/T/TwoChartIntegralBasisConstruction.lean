@@ -19,7 +19,7 @@ public import P.Arithmetic.E.EverywhereIntegralConstants
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open Polynomial IntermediateField ArithmeticCore.forAllCurveFunctionFields ArithmeticCore.forAllCurveFunctionFields.NormalizeTwoLatticeBasis
+open Polynomial IntermediateField ArithmeticCore.hData34 ArithmeticCore.hData34.NormalizeTwoLatticeBasis
 
 namespace TwoChartIntegralBasisExistence
 
@@ -98,12 +98,12 @@ theorem exists_pow_mul_isIntegral {t : K} (ht : t ≠ 0) {f : K}
       · simp [hp.coeff_natDegree]
       · simp [coeff_eq_zero_of_natDegree_lt hi]
     exact ⟨⟨_, hmem⟩, rfl⟩
-  obtain ⟨q, hMapEq36, -, hqm⟩ := lifts_and_degree_eq_and_monic hlift ((monic_scaleRoots_iff _).2 (hp.map _))
+  obtain ⟨q, hLift, -, hqm⟩ := lifts_and_degree_eq_and_monic hlift ((monic_scaleRoots_iff _).2 (hp.map _))
   refine ⟨N, q, hqm, ?_⟩
   have key := scaleRoots_eval₂_mul (p := p.map (algebraMap (Algebra.adjoin k ({t⁻¹} : Set K)) K))
     (RingHom.id K) f (t ^ N)
   simp only [RingHom.id_apply, eval₂_id, eval_map, hpf, mul_zero] at key
-  rw [eval₂_eq_eval_map, hMapEq36]
+  rw [eval₂_eq_eval_map, hLift]
   exact key
 
 theorem mem_at_infinity_of_mem_inv_chart {t x : K} (hx : x ∈ finiteIntegralRing k K t⁻¹) : x ∈ infiniteIntegralRing k K t :=
@@ -113,11 +113,11 @@ theorem natDegree_mul_coeff_le {ι : Type} [Fintype ι] {t : K} (ht : Transcende
     (h : IsIntegralBasisPair k K t ω d) {l l' a : ι} {p : ι → k[X]} (hp : ω l * ω l' = ∑ j, aeval t (p j) * ω j)
     (hpa : p a ≠ 0) : ((p a).natDegree : ℤ) ≤ d l + d l' - d a := by
   classical
-  have hPos12 : t ≠ 0 := ne_zero_of_transcendental ht
+  have htNeZero13 : t ≠ 0 := ne_zero_of_transcendental ht
   obtain ⟨r, hr, hrx⟩ := (mem_infinity_lattice_iff h _).1 (mul_mem_infinity_lattice (scaled_basis_mem_infinity_lattice h l) (scaled_basis_mem_infinity_lattice h l'))
   have hx : ω l * t ^ (-d l) * (ω l' * t ^ (-d l')) = ∑ j, aeval t (p j) * t ^ (-(d l + d l')) * ω j := by
     rw [show ω l * t ^ (-d l) * (ω l' * t ^ (-d l')) = ω l * ω l' * t ^ (-(d l + d l')) by
-      rw [neg_add, zpow_add₀ hPos12]; ring, hp, Finset.sum_mul]
+      rw [neg_add, zpow_add₀ htNeZero13]; ring, hp, Finset.sum_mul]
     exact Finset.sum_congr rfl fun j _ => by ring
   have hc := coeff_eq_zero_of_sum_mul_eq_zero h.indep (fun j => r j * t ^ (-d j) - aeval t (p j) * t ^ (-(d l + d l')))
     (fun j => sub_mem (mul_mem (hr j).mem_hom_iff_intertwines (zpow_mem_adjoin_simple (k := k) t _))
@@ -127,8 +127,8 @@ theorem natDegree_mul_coeff_le {ι : Type} [Fintype ι] {t : K} (ht : Transcende
       exact Finset.sum_congr rfl fun j _ => by ring) a
   rw [sub_eq_zero] at hc
   have key : aeval t (p a) * t ^ (-(d l + d l' - d a)) = r a := by
-    rw [show -(d l + d l' - d a) = -(d l + d l') + d a by ring, zpow_add₀ hPos12, ← mul_assoc, ← hc, mul_assoc,
-      ← zpow_add₀ hPos12, neg_add_cancel, zpow_zero, mul_one]
+    rw [show -(d l + d l' - d a) = -(d l + d l') + d a by ring, zpow_add₀ htNeZero13, ← mul_assoc, ← hc, mul_assoc,
+      ← zpow_add₀ htNeZero13, neg_add_cancel, zpow_zero, mul_one]
   exact degree_le_of_regular_at_infinity ht hpa (by rw [key]; exact hr a)
 
 theorem exists_inverse_chart_expansion {ι : Type} [Fintype ι] {t : K} (ht : Transcendental k t) {ω : ι → K} {d : ι → ℤ}
@@ -136,12 +136,12 @@ theorem exists_inverse_chart_expansion {ι : Type} [Fintype ι] {t : K} (ht : Tr
     (hf : IsIntegral (Algebra.adjoin k ({t⁻¹} : Set K)) f) :
     ∃ c : ι → k[X], f = ∑ l, aeval t⁻¹ (c l) * (ω l / t ^ (d l).toNat) := by
   classical
-  have hPos12 : t ≠ 0 := ne_zero_of_transcendental ht
-  obtain ⟨N, hN⟩ := exists_pow_mul_isIntegral hPos12 hf
+  have htNeZero13 : t ≠ 0 := ne_zero_of_transcendental ht
+  obtain ⟨N, hN⟩ := exists_pow_mul_isIntegral htNeZero13 hf
   obtain ⟨p, hp⟩ := (h.fin _).1 ((finite_chart_integral_char k K t _).2 hN)
   obtain ⟨r, hr, hrf⟩ := (mem_infinity_lattice_iff h f).1 (mem_at_infinity_of_mem_inv_chart ((finite_chart_integral_char k K t⁻¹ f).2 hf))
   have hfp : f = ∑ l, aeval t (p l) * t ^ (-(N : ℤ)) * ω l := by
-    apply mul_left_cancel₀ (pow_ne_zero N hPos12)
+    apply mul_left_cancel₀ (pow_ne_zero N htNeZero13)
     rw [hp, Finset.mul_sum]
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [zpow_neg, zpow_natCast]
@@ -156,8 +156,8 @@ theorem exists_inverse_chart_expansion {ι : Type} [Fintype ι] {t : K} (ht : Tr
         exact Finset.sum_congr rfl fun j _ => by ring) l
     rw [sub_eq_zero] at hc
     have key : aeval t (p l) * t ^ (-((N : ℤ) - d l)) = r l := by
-      rw [show -((N : ℤ) - d l) = -(N : ℤ) + d l by ring, zpow_add₀ hPos12, ← mul_assoc, ← hc, mul_assoc,
-        ← zpow_add₀ hPos12, neg_add_cancel, zpow_zero, mul_one]
+      rw [show -((N : ℤ) - d l) = -(N : ℤ) + d l by ring, zpow_add₀ htNeZero13, ← mul_assoc, ← hc, mul_assoc,
+        ← zpow_add₀ htNeZero13, neg_add_cancel, zpow_zero, mul_one]
     have := degree_le_of_regular_at_infinity ht hl (by rw [key]; exact hr l)
     have := hd l
     omega
@@ -170,9 +170,9 @@ theorem exists_inverse_chart_expansion {ι : Type} [Fintype ι] {t : K} (ht : Tr
   have hle := hIndexWeightEq l hl
   obtain ⟨M, hM⟩ : ∃ M, N = M + (d l).toNat := ⟨N - (d l).toNat, by omega⟩
   rw [show N - (d l).toNat = M by omega, zpow_neg, zpow_natCast, hM, pow_add,
-    ← IntegralClosureAtInfinity.aeval_reflect_inv hPos12 (by omega : (p l).natDegree ≤ M)]
-  have := pow_ne_zero M hPos12
-  have := pow_ne_zero (d l).toNat hPos12
+    ← IntegralClosureAtInfinity.aeval_reflect_inv htNeZero13 (by omega : (p l).natDegree ≤ M)]
+  have := pow_ne_zero M htNeZero13
+  have := pow_ne_zero (d l).toNat htNeZero13
   field_simp
 
 theorem exists_dual_derivations [CharZero k] {ι : Type} [Fintype ι] [DecidableEq ι] {t : K}
@@ -221,17 +221,17 @@ theorem exists_two_chart_basis_of_normalized [CharZero k] (hK : IsOneVarFunction
       atZero := by rw [hB, h.one]
       d_zero := by simp [h.zero]
       d_pos := fun l hl => by have := h.pos l hl; omega
-      trace_pow_eq := fun l hl => by rw [hB]; exact h.trace_zero l hl
+      traceZero := fun l hl => by rw [hB]; exact h.trace_zero l hl
       table := table
       mul_eq := fun l l' => by simp only [hB]; exact htable l l'
-      tableBound := fun l l' a ha => by
+      tableIntegral := fun l l' a ha => by
         have := natDegree_mul_coeff_le ht h.toIsIntegralBasisPair (htable l l') ha
         have := hd l
         have := hd l'
         have := hd a
         omega
       dual := δ
-      trace_dualBasis_mul := hδ
+      deltaBound := hδ
       D := D
       hTrans4 := hD }, rfl, ?_, ?_⟩
   · intro f hf
@@ -245,19 +245,19 @@ end TwoChartIntegralBasisExistence
 
 theorem exists_two_chart_integral_basis : ArithmeticResults.Curves2.TwoChartIntegralBasisExistence := by
   intro k K _ _ _ _ hK t ht
-  have hLeAux3 : IsOneVarFunctionField k K := curve_is_function_field k K hK
-  obtain ⟨n, e, he, exists_integer_log_deriv_relation, hef⟩ := finite_integral_basis_exists k K hLeAux3 t ht
-  obtain ⟨n', f, hf, hFrameEstimate, hfi⟩ := establish_integral_closure_at_infinity k K hLeAux3 t ht
+  have hSep : IsOneVarFunctionField k K := curve_is_function_field k K hK
+  obtain ⟨n, e, he, heInt, hef⟩ := finite_integral_basis_exists k K hSep t ht
+  obtain ⟨n', f, hf, hfInt, hfi⟩ := establish_integral_closure_at_infinity k K hSep t ht
   obtain rfl : n' = n := by
-    have h1 := Module.finrank_eq_card_basis (Module.Basis.mk he exists_integer_log_deriv_relation.ge)
-    have h2 := Module.finrank_eq_card_basis (Module.Basis.mk hf hFrameEstimate.ge)
+    have h1 := Module.finrank_eq_card_basis (Module.Basis.mk he heInt.ge)
+    have h2 := Module.finrank_eq_card_basis (Module.Basis.mk hf hfInt.ge)
     simp only [Fintype.card_fin] at h1 h2
     omega
-  obtain ⟨ω, d, hω⟩ := transfer_rational_lattice_bases ratFunc_matrix_factorization k K hLeAux3 t ht n' e f he exists_integer_log_deriv_relation hef hf hFrameEstimate hfi
-  obtain ⟨ω', d', l₀, hN⟩ := normalize_two_lattice_basis constants_of_mem_all_valuations k K hLeAux3 t ht n' ω d hω
+  obtain ⟨ω, d, hω⟩ := transfer_rational_lattice_bases ratFunc_matrix_factorization k K hSep t ht n' e f he heInt hef hf hfInt hfi
+  obtain ⟨ω', d', l₀, hN⟩ := normalize_two_lattice_basis constants_of_mem_all_valuations k K hSep t ht n' ω d hω
   obtain ⟨m, rfl⟩ : ∃ m, n' = m + 1 := ⟨n' - 1, by have := l₀.pos; omega⟩
   have h0 := TwoChartIntegralBasisExistence.normalized_basis_reindex hN (Equiv.swap 0 l₀)
   rw [Equiv.symm_swap, Equiv.swap_apply_right] at h0
-  exact TwoChartIntegralBasisExistence.exists_two_chart_basis_of_normalized hLeAux3 ht h0
+  exact TwoChartIntegralBasisExistence.exists_two_chart_basis_of_normalized hSep ht h0
 
 end ArithmeticResults.Curves2

@@ -19,7 +19,7 @@ variable {j : K →ₐ[k] k⸨X⸩} {y : K}
 theorem regularOff_iff_isIntegral (hy : IsRegularAwayFromCenter j y) (h : (j y).order < 0) (f : K) :
     IsRegularAwayFromCenter j f ↔ IsIntegral (Algebra.adjoin k {y}) f := by
   rw [is_integral_iff_mem_valuation_subrings]
-  exact ⟨fun hf P hP hyAux2 => hf P hP ⟨y, hyAux2, h⟩, fun hf P hP hz => hf P hP (hy P hP hz)⟩
+  exact ⟨fun hf P hP hyMem45 => hf P hP ⟨y, hyMem45, h⟩, fun hf P hP hz => hf P hP (hy P hP hz)⟩
 
 theorem isIntegral_div_pow_iff_order_le (hp : ∀ P : ValuationSubring K, (∀ a, algebraMap k K a ∈ P) → (∀ y ∈ P, 0 ≤ (j y).order) →
     ∀ y, 0 ≤ (j y).order → y ∈ P) (h : (j y).order < 0) {f : K} (hf : IsRegularAwayFromCenter j f) (m : ℕ) :
@@ -33,15 +33,15 @@ theorem isIntegral_div_pow_iff_order_le (hp : ∀ P : ValuationSubring K, (∀ a
     · rw [div_eq_mul_inv, order_map_mul j h0 (inv_ne_zero (pow_ne_zero m hy)), order_map_inv, order_map_pow]
       omega
   rw [is_integral_iff_mem_valuation_subrings, ← key]
-  refine ⟨fun H => ?_, fun H P hP hyAux2 => ?_⟩
+  refine ⟨fun H => ?_, fun H P hP hyMem45 => ?_⟩
   · obtain ⟨P, hP⟩ := exists_valuationSubring_order_nonneg j
     refine (hP _).1 (H P (fun a => (hP _).2 (order_map_algebra_map_eq_zero3 j a).ge) ((hP _).2 ?_))
     rw [order_map_inv]
     omega
   · by_cases hz : ∃ z ∈ P, (j z).order < 0
     · rw [div_eq_mul_inv, ← inv_pow]
-      exact mul_mem (hf P hP hz) (pow_mem hyAux2 m)
-    · exact hp P hP (fun z hEvalAux => not_lt.1 fun h => hz ⟨z, hEvalAux, h⟩) _ H
+      exact mul_mem (hf P hP hz) (pow_mem hyMem45 m)
+    · exact hp P hP (fun z hzMem31 => not_lt.1 fun h => hz ⟨z, hzMem31, h⟩) _ H
 
 theorem order_nonpos_of_regular_off {g : ℕ} (hg : HasRiemannRochGenus k K g) (hp : ∀ P : ValuationSubring K, (∀ a, algebraMap k K a ∈ P) →
     (∀ y ∈ P, 0 ≤ (j y).order) → ∀ y, 0 ≤ (j y).order → y ∈ P) {f : K} (hf : IsRegularAwayFromCenter j f) : (j f).order ≤ 0 := by
@@ -49,7 +49,7 @@ theorem order_nonpos_of_regular_off {g : ℕ} (hg : HasRiemannRochGenus k K g) (
   obtain ⟨a, rfl⟩ := mem_base_of_mem_all_valuationSubrings hg (f := f) fun P hP => by
     by_cases hz : ∃ z ∈ P, (j z).order < 0
     · exact hf P hP hz
-    · exact hp P hP (fun z hEvalAux => not_lt.1 fun h => hz ⟨z, hEvalAux, h⟩) _ (not_le.1 h).le
+    · exact hp P hP (fun z hzMem31 => not_lt.1 fun h => hz ⟨z, hzMem31, h⟩) _ (not_le.1 h).le
   exact h (order_map_algebra_map_eq_zero3 j a).le
 
 theorem isIntegrallyClosed_regularOff (hr : ∀ z, z ∈ regularOff2 j ↔ ∃ f, IsRegularAwayFromCenter j f ∧ j f = z) (hy : IsRegularAwayFromCenter j y)

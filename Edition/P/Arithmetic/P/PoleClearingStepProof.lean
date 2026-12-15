@@ -130,7 +130,7 @@ theorem alg_of_size_mul_prod_inv_pow {a : ℕ} {G : ℕ → ℕ} (hG : ShiftChai
   have hcard : Fintype.card (Option (Fin P.n)) ≤ (a + 2) ^ 2 := by
     rw [Fintype.card_option, Fintype.card_fin]
     exact le_trans (by omega) (Nat.le_self_pow two_ne_zero _)
-  have hdeg : (Finset.univ : Finset (Fin P.n)).card * e ≤ G g := by
+  have hCardMulLe : (Finset.univ : Finset (Fin P.n)).card * e ≤ G g := by
     rw [Finset.card_univ, Fintype.card_fin]
     calc P.n * e ≤ (a + g + 2) * (a + g + 2) := Nat.mul_le_mul (by omega) (by omega)
       _ ≤ (a + g + 2) ^ 4 := by rw [← sq]; exact Nat.pow_le_pow_right (by omega) (by norm_num)
@@ -139,7 +139,7 @@ theorem alg_of_size_mul_prod_inv_pow {a : ℕ} {G : ℕ → ℕ} (hG : ShiftChai
   have hq : (∏ c, P.x (T c)) ^ e ≠ 0 :=
     pow_ne_zero _ (Finset.prod_ne_zero_iff.2 fun c _ => P.x_ne _)
   refine (hG.field P.K P.n (P.x ∘ T) hT.1 hT.2.1).quot (G g) (Option (Fin P.n)) w _ hcard hw
-    ⟨X none, ∏ c, X (some c) ^ e, bounded_X none h1, bounded_prod_X_pow _ some e hdeg, ?_, ?_⟩
+    ⟨X none, ∏ c, X (some c) ^ e, bounded_X none h1, bounded_prod_X_pow _ some e hCardMulLe, ?_, ?_⟩
   · simp only [map_prod, map_pow, aeval_X, w, Option.elim, Function.comp_apply]
     rw [Finset.prod_pow]
     exact hq
@@ -151,8 +151,8 @@ end PoleClearingStep
 open PoleClearingStep in
 theorem pole_clearing_step : EffectiveTranscendence.PoleClearingStep := by
   classical
-  intro lift hDualDerivations pole taylor a G G' hS model g P T e s nb t b hT hL O hO
-  obtain ⟨hBControl, hDT, he, ht, hb, ⟨i₀, hi₀⟩, hDivEq2⟩ := hL
+  intro lift auxStep pole taylor a G G' hS model g P T e s nb t b hT hL O hO
+  obtain ⟨hBControl, hDT, he, ht, hb, ⟨i₀, hi₀⟩, hLogHeightDiv⟩ := hL
   have hG := hS.1
   let E₀ : IndependentParameterField := ⟨P.K, Fin P.n, P.x ∘ T, hT.1.1⟩
   have am := hG.independence3 E₀
@@ -167,19 +167,19 @@ theorem pole_clearing_step : EffectiveTranscendence.PoleClearingStep := by
     exact (am (G g) _ _ (alg_of_size_mono2 hg1 (hb i')) (am g _ _ (hb i) (hb i)).2.2.2.1).2.1
   have : Nonempty (Fin nb) := ⟨i₀⟩
   obtain ⟨i, hi⟩ := Finite.exists_max fun i => O.valuation (b i)
-  have hbIntegrable : b i ≠ 0 := by
+  have hbNeZero : b i ≠ 0 := by
     intro h0
     have h₁ := hi i₀
     rw [h0, map_zero, le_zero_iff, Valuation.zero_iff] at h₁
     exact hi₀ h₁
-  set AbsoluteProjectiveHeight := b i * P.logJacobian2 (P.x ∘ T) ^ e with hkPowLeTwoH
-  have hAlgSize6 : AlgOfSize2 (G (G g)) (P.x ∘ T) AbsoluteProjectiveHeight := by
+  set projHeight := b i * P.logJacobian2 (P.x ∘ T) ^ e with hkPowLeTwoH
+  have hAlgSize : AlgOfSize2 (G (G g)) (P.x ∘ T) projHeight := by
     rw [hkPowLeTwoH, log_jacobian_coords_eq_prod_inv hDT]
     exact alg_of_size_mul_prod_inv_pow hG hT he (hb i)
-  have hTransform10 : P.logJacobian2 (P.x ∘ T) ≠ 0 := by
+  have hLogJacNeZero : P.logJacobian2 (P.x ∘ T) ≠ 0 := by
     rw [log_jacobian_coords_eq_prod_inv hDT]
     exact Finset.prod_ne_zero_iff.2 fun c _ => inv_ne_zero (P.x_ne _)
-  have hProductNeZero4 : AbsoluteProjectiveHeight ≠ 0 := mul_ne_zero hbIntegrable (pow_ne_zero _ hTransform10)
+  have hProdNeZero : projHeight ≠ 0 := mul_ne_zero hbNeZero (pow_ne_zero _ hLogJacNeZero)
   obtain ⟨O', hOAux⟩ := EffectiveDerivationBounds.HasBoundedGaussianWitness.exists_extension_valuationSubring O
   have hTB := EffectiveDerivationBounds.HasBoundedGaussianWitness.transcendenceBasis_algClosure hBControl
   choose D hD using fun j => lift P.K (P.shiftDerivation j)
@@ -188,36 +188,36 @@ theorem pole_clearing_step : EffectiveTranscendence.PoleClearingStep := by
   have hQ' : ∀ q : ℚ, (q : AlgebraicClosure P.K) ∈ O' := fun q => by
     rw [show (q : AlgebraicClosure P.K) = φ q from (map_ratCast φ q).symm, hOAux]
     exact hO.1 q
-  have hDual : isDualDerivationBasis D y := fun k j => by
+  have hDy : isDualDerivationBasis D y := fun k j => by
     show D k (φ (P.x (T j))) = _
     rw [hD, hDT j k]
     by_cases h : k = j
     · subst h; simp
     · simp [h, Ne.symm h]
-  obtain ⟨α, R, hTriangle, hRData, hIndepAux, hMemR2, hEigenMemR⟩ :=
+  obtain ⟨α, R, hTriangle, hRData, hIndepAux, hMemR3, hEigenMemR⟩ :=
     model (AlgebraicClosure P.K) O' P.n (G (G g)) y hQ' hTB hT.2.1
-  obtain ⟨hCoordEq3, p, hp, hWitness⟩ := taylor (AlgebraicClosure P.K) O' P.n (G (G (G g))) y α D hQ' hTB.1 hDual hTriangle
+  obtain ⟨hCoordNe, p, hp, hTaylorExpand⟩ := taylor (AlgebraicClosure P.K) O' P.n (G (G (G g))) y α D hQ' hTB.1 hDy hTriangle
   set ξ := y - α
   set u : Fin P.n → P.K := fun l => aeval (P.x ∘ T) (p l)
-  replace hWitness : O'.valuation (LogJacobianBounds.logJacobian2 D ξ) ≤ O'.valuation (φ (P.logJacobian2 u)) :=
-    hWitness.trans_eq (congrArg _ ((congrArg (LogJacobianBounds.logJacobian2 D)
+  replace hTaylorExpand : O'.valuation (LogJacobianBounds.logJacobian2 D ξ) ≤ O'.valuation (φ (P.logJacobian2 u)) :=
+    hTaylorExpand.trans_eq (congrArg _ ((congrArg (LogJacobianBounds.logJacobian2 D)
       (funext fun l => aeval_comp_ring_hom12 φ (P.x ∘ T) (p l))).trans (logJacobian_algebraMap D hD u)))
-  have hJac : jacobianDet4 D ξ ≠ 0 := fun h => hCoordEq3 (by rw [logJacobian_eq_jacobian_mul_prod_inv, h, zero_mul])
-  obtain ⟨hSizeInput, D', hD', hchain⟩ := (hDualDerivations _ P.n D ξ).2 hJac
+  have hDXiNeZero : jacobianDet4 D ξ ≠ 0 := fun h => hCoordNe (by rw [logJacobian_eq_jacobian_mul_prod_inv, h, zero_mul])
+  obtain ⟨hDecomp, D', hD', hchain⟩ := (auxStep _ P.n D ξ).2 hDXiNeZero
   set E : Fin P.n → Derivation ℚ (AlgebraicClosure P.K) (AlgebraicClosure P.K) :=
     fun j => ξ j • D' j
   have hLogJacobianMul : ∀ w, LogJacobianBounds.logJacobian2 D w = LogJacobianBounds.logJacobian2 E w * LogJacobianBounds.logJacobian2 D ξ :=
-    logJacobian_chain_rule D D' ξ hSizeInput.ne_zero hchain
-  have hEigen4 : ∀ j k, ∃ c : ℚ, E j (ξ k) = c • ξ k := fun j k => by
+    logJacobian_chain_rule D D' ξ hDecomp.ne_zero hchain
+  have hEigen : ∀ j k, ∃ c : ℚ, E j (ξ k) = c • ξ k := fun j k => by
     refine ⟨if j = k then 1 else 0, ?_⟩
     show (ξ j • D' j) (ξ k) = _
     rw [Derivation.smul_apply, smul_eq_mul, hD' j k]
     by_cases h : j = k
     · subst h; simp
     · simp [h]
-  have hRE := fun j => hEigenMemR (E j) (hEigen4 j)
-  have hMemR4 : ∀ (x : P.K) (m : ℕ), m ≤ G (G g) → AlgOfSize2 m (P.x ∘ T) x → φ x ∈ O' → φ x ∈ R :=
-    fun x m hm hx hmem => hMemR2 _ ((EffectiveDerivationBounds.HasBoundedGaussianWitness.algOfSize_algebraMap_iff
+  have hRE := fun j => hEigenMemR (E j) (hEigen j)
+  have hMemR : ∀ (x : P.K) (m : ℕ), m ≤ G (G g) → AlgOfSize2 m (P.x ∘ T) x → φ x ∈ O' → φ x ∈ R :=
+    fun x m hm hx hmem => hMemR3 _ ((EffectiveDerivationBounds.HasBoundedGaussianWitness.algOfSize_algebraMap_iff
       (L := AlgebraicClosure P.K) _ _ _).2 (alg_of_size_mono2 hm hx)) hmem
   have hImageBound3 : ∀ j (x : P.K) (m : ℕ), m ≤ G (G g) → AlgOfSize2 m (P.x ∘ T) x →
       IsIntegral R (E j (φ x) / φ x) :=
@@ -228,98 +228,98 @@ theorem pole_clearing_step : EffectiveTranscendence.PoleClearingStep := by
     rw [hFamily]
     unfold LogJacobianBounds.logJacobian2
     exact isIntegral_det R _ fun k j => hImageBound3 j (P.x (T k)) (G g) hg2 (hτ k)
-  have hJac2 : LogJacobianBounds.logJacobian2 D y = φ (P.logJacobian2 (P.x ∘ T)) :=
+  have hLogJacEq : LogJacobianBounds.logJacobian2 D y = φ (P.logJacobian2 (P.x ∘ T)) :=
     logJacobian_algebraMap D hD (P.x ∘ T)
   set jacobianFactor := LogJacobianBounds.logJacobian2 D ξ
-  have hPhiBasis : φ (b i) ≠ 0 := (map_ne_zero φ).2 hbIntegrable
-  have hPhiNeZero2 : φ AbsoluteProjectiveHeight ≠ 0 := (map_ne_zero φ).2 hProductNeZero4
+  have hPhiBNe : φ (b i) ≠ 0 := (map_ne_zero φ).2 hbNeZero
+  have hPhiHeightNe : φ projHeight ≠ 0 := (map_ne_zero φ).2 hProdNeZero
   set ρ := (φ (b i) * jacobianFactor ^ e)⁻¹ with hρ
-  have hMulRho : φ AbsoluteProjectiveHeight * ρ = Lt ^ e := by
-    rw [hρ, hkPowLeTwoH, map_mul, map_pow, ← hJac2, hLogJacobianMul y]
-    exact mul_pow_mul_inv_eq_pow _ _ _ e hPhiBasis hCoordEq3
-  have hRhoMem6 : ρ ∈ O' := by
-    by_cases hψ : AbsoluteProjectiveHeight⁻¹ ∈ O
-    · have h : ρ = φ AbsoluteProjectiveHeight⁻¹ * Lt ^ e := by
-        rw [map_inv₀, ← hMulRho, ← mul_assoc, inv_mul_cancel₀ hPhiNeZero2, one_mul]
+  have hPhiHeightMul : φ projHeight * ρ = Lt ^ e := by
+    rw [hρ, hkPowLeTwoH, map_mul, map_pow, ← hLogJacEq, hLogJacobianMul y]
+    exact mul_pow_mul_inv_eq_pow _ _ _ e hPhiBNe hCoordNe
+  have hRhoMem : ρ ∈ O' := by
+    by_cases hψ : projHeight⁻¹ ∈ O
+    · have h : ρ = φ projHeight⁻¹ * Lt ^ e := by
+        rw [map_inv₀, ← hPhiHeightMul, ← mul_assoc, inv_mul_cancel₀ hPhiHeightNe, one_mul]
       rw [h]
       exact O'.mul_mem _ _ ((hOAux _).2 hψ)
         (O'.pow_mem (EffectiveDerivationBounds.UnitLogDerivative.mem_of_isIntegral3 O' R hIndepAux hLtIntegral) e)
-    have hMemO9 : AbsoluteProjectiveHeight ∈ O := by simpa using (O.mem_or_inv_mem AbsoluteProjectiveHeight⁻¹).resolve_left hψ
-    have hEntropyBound2 : φ AbsoluteProjectiveHeight ∈ R := hMemR4 AbsoluteProjectiveHeight _ le_rfl hAlgSize6 ((hOAux _).2 hMemO9)
+    have hHeightMemO : projHeight ∈ O := by simpa using (O.mem_or_inv_mem projHeight⁻¹).resolve_left hψ
+    have hPhiHeightMemR : φ projHeight ∈ R := hMemR projHeight _ le_rfl hAlgSize ((hOAux _).2 hHeightMemO)
     by_cases hint : IsIntegral R ρ
     · exact EffectiveDerivationBounds.UnitLogDerivative.mem_of_isIntegral3 O' R hIndepAux hint
     exfalso
-    have hAlgebra : ∀ x : AlgebraicClosure P.K, IsAlgebraic R x :=
+    have hAlgebraic : ∀ x : AlgebraicClosure P.K, IsAlgebraic R x :=
       is_algebraic_of_basis_or_inv_mem hTB R fun c => by
         show φ (P.x (T c)) ∈ R ∨ (φ (P.x (T c)))⁻¹ ∈ R
         rcases O'.mem_or_inv_mem (φ (P.x (T c))) with h | h
-        · exact Or.inl (hMemR4 _ (G g) hg2 (hτ c) h)
+        · exact Or.inl (hMemR _ (G g) hg2 (hτ c) h)
         · rw [← map_inv₀] at h ⊢
-          exact Or.inr (hMemR4 _ (G (G g)) le_rfl (hτi c) h)
+          exact Or.inr (hMemR _ (G (G g)) le_rfl (hτi c) h)
     obtain ⟨O₁, hPoleRing, hPoleOver, hPoleData, hWithin⟩ := pole P.K (AlgebraicClosure P.K) (Fin P.n) P.n (P.x ∘ T) R E
-      (φ AbsoluteProjectiveHeight) ρ hT.1 (fg_top_intermediateField P) inferInstance hAlgebra hRData (fun j => (hRE j).1) hEntropyBound2 hPhiNeZero2
-      (fun j => hImageBound3 j AbsoluteProjectiveHeight _ le_rfl hAlgSize6) (by rw [hMulRho]; exact hLtIntegral.pow e) hint
+      (φ projHeight) ρ hT.1 (fg_top_intermediateField P) inferInstance hAlgebraic hRData (fun j => (hRE j).1) hPhiHeightMemR hPhiHeightNe
+      (fun j => hImageBound3 j projHeight _ le_rfl hAlgSize) (by rw [hPhiHeightMul]; exact hLtIntegral.pow e) hint
     have hcont : ContainsCoords (O₁.comap φ) t := by
       refine ⟨fun q => ?_, fun j => ?_⟩
       · rw [ValuationSubring.mem_comap, map_ratCast]
         exact hPoleOver _ (by simpa using R.algebraMap_mem q)
       · rw [ValuationSubring.mem_comap]
-        exact hPoleOver _ (hMemR4 _ g (hg1.trans hg2) (ht j) ((hOAux _).2 (hO.2 j)))
-    obtain ⟨u', i', hu'⟩ := hDivEq2 _ hPoleRing hcont
+        exact hPoleOver _ (hMemR _ g (hg1.trans hg2) (ht j) ((hOAux _).2 (hO.2 j)))
+    obtain ⟨u', i', hu'⟩ := hLogHeightDiv _ hPoleRing hcont
     set a' := b i' * P.logJacobian2 u' ^ e with ha'
-    have haPrime : a' ≠ 0 := by
+    have haNeZero : a' ≠ 0 := by
       intro h0
       rw [h0, map_zero] at hu'
       exact absurd hu' (by simp)
-    have hInvMem26 : φ a'⁻¹ ∈ O₁ := by
-      rw [Valuation.one_le_val_iff _ haPrime, ValuationSubring.valuation_le_one_iff,
+    have hPhiInvMem : φ a'⁻¹ ∈ O₁ := by
+      rw [Valuation.one_le_val_iff _ haNeZero, ValuationSubring.valuation_le_one_iff,
         ValuationSubring.mem_comap] at hu'
       exact hu'
-    have hDivBound : φ (b i' / b i) ∈ O₁ := by
-      refine hPoleOver _ (hMemR4 _ _ le_rfl (hquot i i') ((hOAux _).2 ?_))
+    have hQuotMem : φ (b i' / b i) ∈ O₁ := by
+      refine hPoleOver _ (hMemR _ _ le_rfl (hquot i i') ((hOAux _).2 ?_))
       rw [← O.valuation_le_one_iff, map_div₀]
       exact div_le_one_of_le₀ (hi i') zero_le
-    have hDeriv5 : LogJacobianBounds.logJacobian2 E (fun l => φ (u' l)) ∈ O₁ := by
+    have hLogJacMem : LogJacobianBounds.logJacobian2 E (fun l => φ (u' l)) ∈ O₁ := by
       unfold LogJacobianBounds.logJacobian2
       exact det_mem_valuationSubring O₁ _ fun k j => hWithin j (u' k)
     have h1 : φ (P.logJacobian2 u') = LogJacobianBounds.logJacobian2 E (fun l => φ (u' l)) * jacobianFactor := by
       rw [← hLogJacobianMul]
       exact (logJacobian_algebraMap D hD u').symm
-    have hbVal : φ (b i') ≠ 0 := (map_ne_zero φ).2 (left_ne_zero_of_mul haPrime)
-    have hJacAux : LogJacobianBounds.logJacobian2 E (fun l => φ (u' l)) ^ e ≠ 0 := by
-      have h2 : φ (P.logJacobian2 u' ^ e) ≠ 0 := (map_ne_zero φ).2 (right_ne_zero_of_mul haPrime)
+    have hPhiBPrimeNe : φ (b i') ≠ 0 := (map_ne_zero φ).2 (left_ne_zero_of_mul haNeZero)
+    have hLogJacPowNe : LogJacobianBounds.logJacobian2 E (fun l => φ (u' l)) ^ e ≠ 0 := by
+      have h2 : φ (P.logJacobian2 u' ^ e) ≠ 0 := (map_ne_zero φ).2 (right_ne_zero_of_mul haNeZero)
       rw [map_pow, h1, mul_pow] at h2
       exact left_ne_zero_of_mul h2
     have key : ρ = φ (b i' / b i) * LogJacobianBounds.logJacobian2 E (fun l => φ (u' l)) ^ e * φ a'⁻¹ := by
       rw [hρ, map_inv₀ φ a', ha', map_mul, map_pow, h1, map_div₀]
-      exact inv_mul_pow_eq_rescaled_inv _ _ _ _ e hbVal hJacAux
-    exact hPoleData (key ▸ O₁.mul_mem _ _ (O₁.mul_mem _ _ hDivBound (O₁.pow_mem hDeriv5 e)) hInvMem26)
-  have hEvalNe16 : P.logJacobian2 u ≠ 0 := by
+      exact inv_mul_pow_eq_rescaled_inv _ _ _ _ e hPhiBPrimeNe hLogJacPowNe
+    exact hPoleData (key ▸ O₁.mul_mem _ _ (O₁.mul_mem _ _ hQuotMem (O₁.pow_mem hLogJacMem e)) hPhiInvMem)
+  have hLogJacUNe : P.logJacobian2 u ≠ 0 := by
     intro h0
-    rw [h0, map_zero, Valuation.map_zero, le_zero_iff, Valuation.zero_iff] at hWitness
-    exact hCoordEq3 hWitness
-  have hAtomCount2 : ∀ l, AlgOfSize2 (G' g) (P.x ∘ T) (u l) := by
+    rw [h0, map_zero, Valuation.map_zero, le_zero_iff, Valuation.zero_iff] at hTaylorExpand
+    exact hCoordNe hTaylorExpand
+  have hAlgSizeU : ∀ l, AlgOfSize2 (G' g) (P.x ∘ T) (u l) := by
     intro l
-    set boxAverage := G (G (G g))
-    have h4 : boxAverage * boxAverage + boxAverage ≤ G^[4] g := by
-      have h := hG.arithmetic_bounds_le_next_iterate (x := boxAverage) (y := boxAverage) (i := 3) (b := g) (Nat.le_add_left _ _)
+    set iterBound := G (G (G g))
+    have h4 : iterBound * iterBound + iterBound ≤ G^[4] g := by
+      have h := hG.arithmetic_bounds_le_next_iterate (x := iterBound) (y := iterBound) (i := 3) (b := g) (Nat.le_add_left _ _)
         (Nat.le_add_left _ _)
       exact le_trans (by nlinarith) h
-    have heSmall : G g ≤ boxAverage * boxAverage + boxAverage := le_trans (hG.le_growth_iterate 2 (G g)) (Nat.le_add_left _ _)
+    have hGLeIter : G g ≤ iterBound * iterBound + iterBound := le_trans (hG.le_growth_iterate 2 (G g)) (Nat.le_add_left _ _)
     have hcard : Fintype.card (Fin P.n) ≤ (a + 2) ^ 2 := by
       rw [Fintype.card_fin]
       exact le_trans (by have := hT.2.1; omega) (Nat.le_self_pow two_ne_zero _)
-    have hq := (hG.field P.K P.n (P.x ∘ T) hT.1 hT.2.1).quot (boxAverage * boxAverage + boxAverage) (Fin P.n) (P.x ∘ T)
-      (u l) hcard (fun c => alg_of_size_mono2 heSmall (hτ c))
+    have hq := (hG.field P.K P.n (P.x ∘ T) hT.1 hT.2.1).quot (iterBound * iterBound + iterBound) (Fin P.n) (P.x ∘ T)
+      (u l) hcard (fun c => alg_of_size_mono2 hGLeIter (hτ c))
       ⟨p l, 1, hp l, bounded_one, by rw [map_one]; exact one_ne_zero, by rw [map_one, one_mul]⟩
     exact alg_of_size_mono2 ((hG.mono h4).trans (hS.le (i := 5) (b := g) (b' := g) (by norm_num) le_rfl)) hq
-  refine ⟨u, i, ⟨hAtomCount2, hEvalNe16⟩, ?_⟩
-  have hNonzero : b i * P.logJacobian2 u ^ e ≠ 0 := mul_ne_zero hbIntegrable (pow_ne_zero _ hEvalNe16)
-  have hQuotientRegular2 : jacobianFactor / φ (P.logJacobian2 u) ∈ O' := by
+  refine ⟨u, i, ⟨hAlgSizeU, hLogJacUNe⟩, ?_⟩
+  have hProductNeZero : b i * P.logJacobian2 u ^ e ≠ 0 := mul_ne_zero hbNeZero (pow_ne_zero _ hLogJacUNe)
+  have hRatioMem : jacobianFactor / φ (P.logJacobian2 u) ∈ O' := by
     rw [← O'.valuation_le_one_iff, map_div₀]
-    exact div_le_one_of_le₀ hWitness zero_le
-  rw [Valuation.one_le_val_iff _ hNonzero, O.valuation_le_one_iff, ← hOAux, map_inv₀, map_mul, map_pow,
-    inv_mul_pow_eq_inv_mul_div_pow _ _ jacobianFactor e hCoordEq3]
-  exact O'.mul_mem _ _ hRhoMem6 (O'.pow_mem hQuotientRegular2 e)
+    exact div_le_one_of_le₀ hTaylorExpand zero_le
+  rw [Valuation.one_le_val_iff _ hProductNeZero, O.valuation_le_one_iff, ← hOAux, map_inv₀, map_mul, map_pow,
+    inv_mul_pow_eq_inv_mul_div_pow _ _ jacobianFactor e hCoordNe]
+  exact O'.mul_mem _ _ hRhoMem (O'.pow_mem hRatioMem e)
 
 end ArithmeticCore.EffectiveTranscendence

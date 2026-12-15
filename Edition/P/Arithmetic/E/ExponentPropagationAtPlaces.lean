@@ -32,14 +32,14 @@ theorem exists_valuation_ratio_step [CharZero L] (hC : coprimeNatAbsValueOne) (h
     (hq : q.Prime)
     (hwq : w (q : L) < 1) {N : ℝ} (hN : 1 < N) {ρ : L} (hρ : w ρ ≤ 1) {a₀ y₀ a₁ y₁ : L} {expA3 f : ℚ}
     (hNotDvdDen : ¬ q ∣ expA3.den) (hf : ¬ q ∣ f.den) (hyx : w y₀ ≤ w (a₀ + y₀)) (ha : w a₀ = N ^ (-(expA3 : ℝ)))
-    (hy : w y₀ = N ^ (-(f : ℝ))) (hajNe : w (a₁ / a₀ - ρ * expA3) < 1) (hYApprox2 : w (y₁ / y₀ - ρ * f) < 1) :
+    (hy : w y₀ = N ^ (-(f : ℝ))) (hRatioClose : w (a₁ / a₀ - ρ * expA3) < 1) (hYApprox2 : w (y₁ / y₀ - ρ * f) < 1) :
     ∃ e : ℚ, ¬ q ∣ e.den ∧ w (a₀ + y₀) = N ^ (-(e : ℝ)) ∧
         w ((a₁ + y₁) / (a₀ + y₀) - ρ * e) < 1 := by
-  have hNBound : (0 : ℝ) < N := one_pos.trans hN
+  have hNPos59 : (0 : ℝ) < N := one_pos.trans hN
   have ha0 : a₀ ≠ 0 := fun h => by
-    rw [h, map_zero] at ha; exact (Real.rpow_pos_of_pos hNBound _).ne' ha.symm
+    rw [h, map_zero] at ha; exact (Real.rpow_pos_of_pos hNPos59 _).ne' ha.symm
   have hy0 : y₀ ≠ 0 := fun h => by
-    rw [h, map_zero] at hy; exact (Real.rpow_pos_of_pos hNBound _).ne' hy.symm
+    rw [h, map_zero] at hy; exact (Real.rpow_pos_of_pos hNPos59 _).ne' hy.symm
   have hx0 : a₀ + y₀ ≠ 0 := fun h => by
     rw [h, map_zero] at hyx; exact (w.pos hy0).not_ge hyx
   have hax : w a₀ ≤ w (a₀ + y₀) := by
@@ -67,13 +67,13 @@ theorem exists_valuation_ratio_step [CharZero L] (hC : coprimeNatAbsValueOne) (h
     have hu' : w (a₀ / (a₀ + y₀)) < 1 := by rw [map_div₀]; exact (div_lt_one (w.pos hx0)).mpr hlt
     refine ⟨f, hf, by rw [← hValYEqValSum]; exact hy, ?_⟩
     rw [key, sub_self, mul_zero, add_zero]
-    refine three _ _ _ (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hu hajNe) (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hRatioLeOne hYApprox2)
+    refine three _ _ _ (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hu hRatioClose) (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hRatioLeOne hYApprox2)
       (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hρ ?_)
     rw [mul_comm]
     exact RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w (hdiff expA3 f hNotDvdDen hf) hu'
   · refine ⟨expA3, hNotDvdDen, by rw [← heq]; exact ha, ?_⟩
     rw [key, sub_self, mul_zero, zero_add]
-    refine three _ _ _ (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hu hajNe) (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hRatioLeOne hYApprox2)
+    refine three _ _ _ (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hu hRatioClose) (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hRatioLeOne hYApprox2)
       (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hρ ?_)
     rcases hyx.lt_or_eq with hylt | hValYEqValSum
     · have hv' : w (y₀ / (a₀ + y₀)) < 1 := by rw [map_div₀]; exact (div_lt_one (w.pos hx0)).mpr hylt
@@ -81,7 +81,7 @@ theorem exists_valuation_ratio_step [CharZero L] (hC : coprimeNatAbsValueOne) (h
       exact RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w (hdiff f expA3 hf hNotDvdDen) hv'
     · have hfe : N ^ (-(f : ℝ)) = N ^ (-(expA3 : ℝ)) := by rw [← hy, ← ha, hValYEqValSum, heq]
       have h := congrArg (Real.logb N) hfe
-      rw [Real.logb_rpow hNBound hN.ne', Real.logb_rpow hNBound hN.ne', neg_inj] at h
+      rw [Real.logb_rpow hNPos59 hN.ne', Real.logb_rpow hNPos59 hN.ne', neg_inj] at h
       have h' : f = expA3 := by exact_mod_cast h
       rw [h', sub_self, mul_zero, map_zero]
       exact one_pos
@@ -93,7 +93,7 @@ end ValuationExponentPropagation
 open ValuationExponentPropagation RootValuationStepOfAuxiliaryBounds in
 theorem valuation_exponent_propagation : ValuationExponentPropagation := by
   intro hC hB hU hT hConeValue hP h2 hBound L _ _ _ w q n N ρ hq hnq hw hwq hN hρ ih g hg hd hSeriesSpec hFourK x hx hx0
-  have hNBound : (0 : ℝ) < N := one_pos.trans hN
+  have hNPos59 : (0 : ℝ) < N := one_pos.trans hN
   have hZeroOfConstCoeffZero : ∀ s ∈ recursiveCoeffs (n + 1) g, PowerSeries.coeff 0 s = 0 → s = 0 := fun s hs => (hSeriesSpec s hs).1
   obtain ⟨a, ha, hy, hyx, hyb, hcz, hDecompSpec⟩ := hP L w n g x hg hd hZeroOfConstCoeffZero hx
   have hGSpec := normalized_derivative_monic_and_degree hg hd
@@ -133,7 +133,7 @@ theorem valuation_exponent_propagation : ValuationExponentPropagation := by
         PowerSeries.coeff_zero_eq_constantCoeff_apply, eval_map,
       eval₂_at_apply]
   have hy₀ : PowerSeries.coeff 0 y = PowerSeries.coeff 0 x - PowerSeries.coeff 0 a := map_sub _ _ _
-  obtain ⟨hGOne, hG2, hgx, hIdentity, hGAux⟩ := hConeValue L w (g.map PowerSeries.constantCoeff)
+  obtain ⟨hGOne, hG3, hgx, hIdentity, hGAux⟩ := hConeValue L w (g.map PowerSeries.constantCoeff)
       (PowerSeries.coeff 0 x)
     (PowerSeries.coeff 0 a) (by rw [hEvalAux, hx, map_zero]) (fun h => hy1 (by rw [hy₀, h, sub_self]))
     (fun b hb => by rw [← hy₀]; exact hyb b hb)
@@ -157,7 +157,7 @@ theorem valuation_exponent_propagation : ValuationExponentPropagation := by
   have hWeightedSum : ∑ i ∈ Finset.range (n + 1 + 1),
       (i : L) * (PowerSeries.coeff 0 ((hasseDeriv i g).eval a) * PowerSeries.coeff 0
           y ^ i) ≠ 0 := by
-    rw [← hG', hG2]
+    rw [← hG', hG3]
     exact mul_ne_zero (fun h => hy1 (by rw [hy₀, h])) hgx
   have hHasseTermBound : ∀ k ≤ n + 1, w (PowerSeries.coeff 0
       ((hasseDeriv k g).eval a) * PowerSeries.coeff 0 y ^ k) ≤
@@ -191,7 +191,7 @@ theorem valuation_exponent_propagation : ValuationExponentPropagation := by
     intro k hk hMulNeZero
     obtain ⟨h1, h2, h3⟩ := he k hk (left_ne_zero_of_mul hMulNeZero)
     refine ⟨h1, ?_, h3⟩
-    rw [map_mul, map_pow, h2, hf2, ← Real.rpow_natCast, ← Real.rpow_mul hNBound.le, ← Real.rpow_add hNBound]
+    rw [map_mul, map_pow, h2, hf2, ← Real.rpow_natCast, ← Real.rpow_mul hNPos59.le, ← Real.rpow_add hNPos59]
     congr 1
     push_cast
     ring

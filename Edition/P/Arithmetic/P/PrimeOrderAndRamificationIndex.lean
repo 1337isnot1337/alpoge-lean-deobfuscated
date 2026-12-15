@@ -10,7 +10,7 @@ public import P.Arithmetic.Q.QuarticRootCollisionsAndRamification
 
 noncomputable section
 
-namespace ArithmeticCore.IntegralPointXBound.ArithmeticHeightEstimates
+namespace ArithmeticCore.IntegralPointXBound.Ramification2
 
 open IsDedekindDomain NumberField
 
@@ -38,18 +38,17 @@ end PrimeOrderRamificationIndex
 open PrimeOrderRamificationIndex in
 theorem prime_order_eq_ramification_index : PrimeOrderRamificationIndex := by
   intro F _ _ v p hp hWitness
-  have hLiesOver6 := lies_over_of_prime_valuation_lt_one v hp hWitness
+  have hvSpec := lies_over_of_prime_valuation_lt_one v hp hWitness
   have hp0 : (p : 𝓞 F) ≠ 0 := by exact_mod_cast hp.ne_zero
-  have hSpan : Ideal.span {(p : ℤ)} ≠ ⊥ := by
+  have hSpanNe : Ideal.span {(p : ℤ)} ≠ ⊥ := by
     simpa [Ideal.span_singleton_eq_bot] using hp.ne_zero
-  have hMapEq12 : (Ideal.span {(p : ℤ)}).map (algebraMap ℤ (𝓞 F)) = Ideal.span {(p : 𝓞 F)} := by
+  have hMapSpan : (Ideal.span {(p : ℤ)}).map (algebraMap ℤ (𝓞 F)) = Ideal.span {(p : 𝓞 F)} := by
     rw [Ideal.map_span, Set.image_singleton]
     simp
-  have hpAux5 : (p : F) = algebraMap (𝓞 F) F (p : 𝓞 F) := by simp
-  rw [hpAux5, valuationOrder_eq_count_factors v hp0, ← Ideal.ramificationIdx'_eq_ramificationIdx _ _ hSpan,
-    Ideal.IsDedekindDomain.ramificationIdx'_eq_normalizedFactors_count (by rw [hMapEq12]; simpa
-        [Ideal.span_singleton_eq_bot] using hp0) v.isPrime v.ne_bot,
-    hMapEq12, Ideal.count_associates_factors_eq ?_ v.isPrime v.ne_bot]
+  have hpCast : (p : F) = algebraMap (𝓞 F) F (p : 𝓞 F) := by simp
+  rw [hpCast, valuationOrder_eq_count_factors v hp0, ← Ideal.ramificationIdx'_eq_ramificationIdx _ _ hSpanNe,
+    Ideal.IsDedekindDomain.ramificationIdx'_eq_normalizedFactors_count (by rw [hMapSpan]; simpa [Ideal.span_singleton_eq_bot] using hp0) v.isPrime v.ne_bot,
+    hMapSpan, Ideal.count_associates_factors_eq ?_ v.isPrime v.ne_bot]
   · simpa [Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot] using hp0
 
-end ArithmeticCore.IntegralPointXBound.ArithmeticHeightEstimates
+end ArithmeticCore.IntegralPointXBound.Ramification2

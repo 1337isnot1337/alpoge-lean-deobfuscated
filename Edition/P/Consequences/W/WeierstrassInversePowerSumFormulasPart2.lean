@@ -40,11 +40,11 @@ private lemma second_deriv_wp_deriv_eventually_eq (L : PeriodPair) {x : ℂ}
     deriv (deriv L.derivWeierstrassP) =ᶠ[𝓝 x]
       fun w ↦ 12 * L.weierstrassP w * L.derivWeierstrassP w := by
   filter_upwards [(deriv_wp_deriv_eventually_eq L hx).eventually_nhds,
-    L.isClosed_lattice.isOpen_compl.mem_nhds hx] with w hw hFieldL
+    L.isClosed_lattice.isOpen_compl.mem_nhds hx] with w hw hMemNeighborhood2
   have hw' : deriv L.derivWeierstrassP =ᶠ[𝓝 w] fun w ↦ 6 * L.weierstrassP w ^ 2 - L.g₂ / 2 :=
     hw
   rw [hw'.deriv_eq]
-  have hP := (weierstrassP_derivative_identities L w hFieldL).1
+  have hP := (weierstrassP_derivative_identities L w hMemNeighborhood2).1
   have := ((hP.pow 2).const_mul 6).sub_const (L.g₂ / 2)
   rw [show (fun w ↦ 6 * L.weierstrassP w ^ 2 - L.g₂ / 2) =
     fun w ↦ 6 * (L.weierstrassP ^ 2) w - L.g₂ / 2 from rfl, this.deriv]

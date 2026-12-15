@@ -53,9 +53,9 @@ private theorem finite_places_logPos_zero_of_integral {K : Type} [Field K] [Numb
 
 private theorem logHeight_galois_invariant2 {K : Type} [Field K] [NumberField K] (σ : K ≃ₐ[ℚ] K) {x : K}
     (hx : IsIntegral ℤ x) : Height.logHeight₁ (σ x) = Height.logHeight₁ x := by
-  have hSigmaEq2 : IsIntegral ℤ (σ x) := hx.map ((σ : K →ₐ[ℚ] K).restrictScalars ℤ)
+  have hSigmaInt : IsIntegral ℤ (σ x) := hx.map ((σ : K →ₐ[ℚ] K).restrictScalars ℤ)
   rw [NumberField.logHeight₁_eq, NumberField.logHeight₁_eq, finite_places_logPos_zero_of_integral hx,
-    finite_places_logPos_zero_of_integral hSigmaEq2]
+    finite_places_logPos_zero_of_integral hSigmaInt]
   congr 1
   refine Eq.trans ?_ (Equiv.sum_comp (MulAction.toPerm σ.symm)
     (fun w : InfinitePlace K => (w.mult : ℝ) * Real.posLog (w x)))
@@ -76,37 +76,37 @@ private theorem height_multiset_prod_le {K : Type} [Field K] [NumberField K] (s 
 
 private theorem height_derivative_eval_le {L K : Type} [Field L] [NumberField L] [Field K] [NumberField K]
     [Algebra L K] [Normal ℚ K] {p : L[X]} (hp : p.Monic) {θ : L} (hθ : IsIntegral ℤ θ)
-    (hRoot5 : p.eval θ = 0) (hdvd : p ∣ (minpoly ℚ θ).map (algebraMap ℚ L)) :
+    (hEvalZero96 : p.eval θ = 0) (hdvd : p ∣ (minpoly ℚ θ).map (algebraMap ℚ L)) :
     ht ((derivative p).eval θ) ≤ ((p.natDegree - 1 : ℕ) : ℝ) * (2 * ht θ + Real.log 2) := by
   classical
   set ι := algebraMap L K
   set q := p.map ι
-  have hRealization : ι ((derivative p).eval θ) = (derivative q).eval (ι θ) := by
+  have hDerivEval : ι ((derivative p).eval θ) = (derivative q).eval (ι θ) := by
     rw [derivative_map, eval_map, eval₂_at_apply]
-  have hMapTheta2 : minpoly ℚ (ι θ) = minpoly ℚ θ := minpoly.algebraMap_eq ι.injective θ
-  have hThetaMap2 : IsIntegral ℤ (ι θ) := hθ.map (IsScalarTower.toAlgHom ℤ L K)
-  have hPowLe : ((minpoly ℚ (ι θ)).map (algebraMap ℚ K)).Splits := Normal.splits ‹_› (ι θ)
+  have hMinpolyEq : minpoly ℚ (ι θ) = minpoly ℚ θ := minpoly.algebraMap_eq ι.injective θ
+  have hIotaInt : IsIntegral ℤ (ι θ) := hθ.map (IsScalarTower.toAlgHom ℤ L K)
+  have hSplits : ((minpoly ℚ (ι θ)).map (algebraMap ℚ K)).Splits := Normal.splits ‹_› (ι θ)
   have hqdvd : q ∣ (minpoly ℚ (ι θ)).map (algebraMap ℚ K) := by
-    rw [hMapTheta2, IsScalarTower.algebraMap_eq ℚ L K, ← Polynomial.map_map]
+    rw [hMinpolyEq, IsScalarTower.algebraMap_eq ℚ L K, ← Polynomial.map_map]
     exact Polynomial.map_dvd ι hdvd
-  have hqPos2 : q ≠ 0 := (hp.map ι).ne_zero
+  have hqNeZero11 : q ≠ 0 := (hp.map ι).ne_zero
   have hsplit : q.Splits :=
-    Splits.of_dvd hPowLe (Polynomial.map_ne_zero (minpoly.ne_zero (hThetaMap2.tower_top (A := ℚ)))) hqdvd
+    Splits.of_dvd hSplits (Polynomial.map_ne_zero (minpoly.ne_zero (hIotaInt.tower_top (A := ℚ)))) hqdvd
   have hmem : ι θ ∈ q.roots := by
-    rw [mem_roots hqPos2, IsRoot, eval_map, eval₂_at_apply, hRoot5, map_zero]
+    rw [mem_roots hqNeZero11, IsRoot, eval_map, eval₂_at_apply, hEvalZero96, map_zero]
   have hconj : ∀ a ∈ q.roots, ht a = ht θ := by
     intro a ha
-    have ha0 : q.eval a = 0 := (mem_roots hqPos2).mp ha
-    have haevalEq : aeval a (minpoly ℚ (ι θ)) = 0 := by
+    have ha0 : q.eval a = 0 := (mem_roots hqNeZero11).mp ha
+    have hAevalMinpoly : aeval a (minpoly ℚ (ι θ)) = 0 := by
       rw [← eval_map_algebraMap]
       exact eval_eq_zero_of_dvd_of_eval_eq_zero hqdvd ha0
     obtain ⟨σ, hσ⟩ := minpoly.exists_algEquiv_of_root
-      (Algebra.IsAlgebraic.isAlgebraic (R := ℚ) (ι θ)) haevalEq
-    have hAnalytic : σ.symm (ι θ) = a := by rw [← hσ, AlgEquiv.symm_apply_apply]
-    rw [← height_algebraMap_eq (L := K) θ, ← hAnalytic]
+      (Algebra.IsAlgebraic.isAlgebraic (R := ℚ) (ι θ)) hAevalMinpoly
+    have hSigmaSymm : σ.symm (ι θ) = a := by rw [← hσ, AlgEquiv.symm_apply_apply]
+    rw [← height_algebraMap_eq (L := K) θ, ← hSigmaSymm]
     simp only [ht]
-    rw [logHeight_galois_invariant2 σ.symm hThetaMap2]
-  rw [← height_algebraMap_eq (L := K), hRealization, hsplit.eval_root_derivative (hp.map ι) hmem]
+    rw [logHeight_galois_invariant2 σ.symm hIotaInt]
+  rw [← height_algebraMap_eq (L := K), hDerivEval, hsplit.eval_root_derivative (hp.map ι) hmem]
   refine (height_multiset_prod_le _).trans ?_
   rw [Multiset.map_map]
   refine (Multiset.sum_le_card_nsmul _ (2 * ht θ + Real.log 2) fun x hx => ?_).trans ?_
@@ -129,20 +129,20 @@ private theorem log_norm_different_le {θ : L} (hθ : IsIntegral ℤ θ)
     (hgen : IntermediateField.adjoin F {θ} = ⊤) :
     Real.log (Ideal.absNorm (differentIdeal (𝓞 F) (𝓞 L)) : ℝ) ≤
       finrank ℚ L * (((finrank F L - 1 : ℕ) : ℝ) * (2 * ht θ + Real.log 2)) := by
-  let thetaZero : 𝓞 L := ⟨θ, hθ⟩
-  have hTheta16 : IsIntegral F θ := Algebra.IsIntegral.isIntegral θ
-  have hA : Algebra.adjoin F {algebraMap (𝓞 L) L thetaZero} = ⊤ := by
+  let thetaInt : 𝓞 L := ⟨θ, hθ⟩
+  have hTheta : IsIntegral F θ := Algebra.IsIntegral.isIntegral θ
+  have hA : Algebra.adjoin F {algebraMap (𝓞 L) L thetaInt} = ⊤ := by
     change Algebra.adjoin F {θ} = ⊤
-    rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hTheta16.isAlgebraic, hgen,
+    rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hTheta.isAlgebraic, hgen,
       IntermediateField.top_toSubalgebra]
-  have hmem := aeval_derivative_mem_differentIdeal (𝓞 F) F L thetaZero hA
-  set y₀ := aeval thetaZero (derivative (minpoly (𝓞 F) thetaZero))
-  have hθ₀ : IsIntegral (𝓞 F) thetaZero := Algebra.IsIntegral.isIntegral thetaZero
-  have hMin2 : minpoly F θ = (minpoly (𝓞 F) thetaZero).map (algebraMap (𝓞 F) F) :=
+  have hmem := aeval_derivative_mem_differentIdeal (𝓞 F) F L thetaInt hA
+  set y₀ := aeval thetaInt (derivative (minpoly (𝓞 F) thetaInt))
+  have hθ₀ : IsIntegral (𝓞 F) thetaInt := Algebra.IsIntegral.isIntegral thetaInt
+  have hMinpolyMap : minpoly F θ = (minpoly (𝓞 F) thetaInt).map (algebraMap (𝓞 F) F) :=
     minpoly.isIntegrallyClosed_eq_field_fractions F L hθ₀
   set p := (minpoly F θ).map (algebraMap F L)
   have hy : algebraMap (𝓞 L) L y₀ = (derivative p).eval θ := by
-    rw [derivative_map, eval_map_algebraMap, hMin2, derivative_map, aeval_map_algebraMap,
+    rw [derivative_map, eval_map_algebraMap, hMinpolyMap, derivative_map, aeval_map_algebraMap,
       ← aeval_algebraMap_apply]
     rfl
   have hy0 : (derivative p).eval θ ≠ 0 := by
@@ -165,54 +165,54 @@ private theorem log_norm_different_le {θ : L} (hθ : IsIntegral ℤ θ)
       exact discr_ne_zero L (Int.natAbs_eq_zero.mp this)
   have hcast : ((Algebra.norm ℤ y₀).natAbs : ℝ) = |(Algebra.norm ℚ ((derivative p).eval θ) : ℝ)| := by
     rw [← hy, ← Algebra.coe_norm_int, Nat.cast_natAbs, Rat.cast_intCast, Int.cast_abs]
-  have hdeg : p.natDegree = finrank F L := by
-    rw [natDegree_map, ← IntermediateField.adjoin.finrank hTheta16, hgen, IntermediateField.finrank_top']
+  have hDegEq : p.natDegree = finrank F L := by
+    rw [natDegree_map, ← IntermediateField.adjoin.finrank hTheta, hgen, IntermediateField.finrank_top']
   have hdvd : p ∣ (minpoly ℚ θ).map (algebraMap ℚ L) := by
     rw [IsScalarTower.algebraMap_eq ℚ F L, ← Polynomial.map_map]
     refine Polynomial.map_dvd _ (minpoly.dvd F θ ?_)
     rw [aeval_map_algebraMap, minpoly.aeval]
-  have hRoot5 : p.eval θ = 0 := by rw [eval_map_algebraMap, minpoly.aeval]
+  have hEvalZero96 : p.eval θ = 0 := by rw [eval_map_algebraMap, minpoly.aeval]
   have : IsAlgClosure ℚ (AlgebraicClosure L) :=
     ⟨AlgebraicClosure.isAlgClosed L, Algebra.IsAlgebraic.trans ℚ L (AlgebraicClosure L)⟩
   let K := IntermediateField.normalClosure ℚ L (AlgebraicClosure L)
   have : NumberField K := ⟨⟩
-  have hHeight := height_derivative_eval_le (K := K) ((minpoly.monic hTheta16).map (algebraMap F L)) hθ hRoot5 hdvd
-  rw [hdeg] at hHeight
+  have hRootBound := height_derivative_eval_le (K := K) ((minpoly.monic hTheta).map (algebraMap F L)) hθ hEvalZero96 hdvd
+  rw [hDegEq] at hRootBound
   calc Real.log (Ideal.absNorm (differentIdeal (𝓞 F) (𝓞 L)) : ℝ)
       ≤ Real.log |(Algebra.norm ℚ ((derivative p).eval θ) : ℝ)| := by
         rw [← hcast]
         exact Real.log_le_log (by exact_mod_cast hD) (by exact_mod_cast hle)
     _ ≤ Height.logHeight₁ ((derivative p).eval θ) := log_norm_le_log_height hy0
     _ = finrank ℚ L * ht ((derivative p).eval θ) := logHeight_eq_degree_mul _
-    _ ≤ _ := mul_le_mul_of_nonneg_left hHeight (Nat.cast_nonneg _)
+    _ ≤ _ := mul_le_mul_of_nonneg_left hRootBound (Nat.cast_nonneg _)
 
 end Helpers
 
 theorem simple_extension_discriminant_bound : SimpleExtensionDiscriminantBound := by
   intro F L _ _ _ _ _ ρ hρ
-  obtain ⟨q, hqPos2, hFloorLe, hIntQ⟩ := NumberField.exists_nat_le_mulHeight₁ ρ
+  obtain ⟨q, hqNeZero11, hQLeHeight, hQIntegral⟩ := NumberField.exists_nat_le_mulHeight₁ ρ
   have hgen : IntermediateField.adjoin F {(q : L) * ρ} = ⊤ := by
     rw [eq_top_iff, ← hρ, IntermediateField.adjoin_simple_le_iff]
-    have hq : (q : L) ≠ 0 := Nat.cast_ne_zero.mpr hqPos2
+    have hq : (q : L) ≠ 0 := Nat.cast_ne_zero.mpr hqNeZero11
     have hmem : (q : L)⁻¹ * ((q : L) * ρ) ∈ IntermediateField.adjoin F {(q : L) * ρ} :=
       mul_mem (inv_mem (IntermediateField.natCast_mem _ q))
         (IntermediateField.mem_adjoin_simple_self F _)
     rwa [← mul_assoc, inv_mul_cancel₀ hq, one_mul] at hmem
-  have hqLower : (1 : ℝ) ≤ q := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hqPos2
-  have hLogQBound : Real.log q ≤ finrank ℚ L * ht ρ := by
+  have hOneLeQ : (1 : ℝ) ≤ q := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hqNeZero11
+  have hLogQLe : Real.log q ≤ finrank ℚ L * ht ρ := by
     rw [← logHeight_eq_degree_mul, Height.logHeight₁_eq_log_mulHeight₁]
-    exact Real.log_le_log (by linarith) hFloorLe
-  have hHeightQ2 : ht ((q : L)) = Real.log q := by
+    exact Real.log_le_log (by linarith) hQLeHeight
+  have hHtNat : ht ((q : L)) = Real.log q := by
     have := ht_intCast2 (F := L) (q : ℤ)
     rw [Int.cast_natCast, Int.cast_natCast, abs_of_nonneg (Nat.cast_nonneg _),
-      max_eq_left hqLower] at this
+      max_eq_left hOneLeQ] at this
     exact this
   have hθ : ht ((q : L) * ρ) ≤ (finrank ℚ L + 1) * ht ρ := by
     have := ht_mul_le (q : L) ρ
-    rw [hHeightQ2] at this
+    rw [hHtNat] at this
     linarith
   rw [log_discr_tower (F := F)]
-  have hE := log_norm_different_le hIntQ hgen
+  have hE := log_norm_different_le hQIntegral hgen
   have hN : (finrank ℚ L : ℝ) = finrank ℚ F * finrank F L := by
     rw [← Module.finrank_mul_finrank ℚ F L, Nat.cast_mul]
   have hm1 : ((finrank F L - 1 : ℕ) : ℝ) ≤ finrank F L := by exact_mod_cast Nat.sub_le _ _

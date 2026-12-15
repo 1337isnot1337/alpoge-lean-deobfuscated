@@ -30,8 +30,7 @@ theorem fixing_subgroup_fixes_algebraic {s : Set (algClosureRatFunc k)} (σ : fi
   have := (mem_fixingSubgroup_iff _).mp h x (Or.inr hx)
   rwa [AlgEquiv.smul_def] at this
 
-theorem card_le_of_unramified_characters (constantLift : IntegralAtZeroAndInftyConstant) (distancePotential :
-    ArtinSchreierIntegralSolution) {s : Set (algClosureRatFunc k)}
+theorem card_le_of_unramified_characters (hIntegralConst3 : IntegralAtZeroAndInftyConstant) (hCutAveraging : ArtinSchreierIntegralSolution) {s : Set (algClosureRatFunc k)}
     (v : Finset (algClosureRatFunc k))
     (hWitness : ∀ y ∈ integralClosureOver (rationalVariable k), ∀ y' ∈ integralClosureOver (rationalVariable k)⁻¹,
       (∀ σ ∈ fixingGroupOverT s, σ (y - y') = y - y') → ∃ i : ℕ, ∃ a ∈ integralClosureOver (rationalVariable k),
@@ -44,11 +43,11 @@ theorem card_le_of_unramified_characters (constantLift : IntegralAtZeroAndInftyC
     (hτ : ∀ i j, (χ j (τ i)).toAdd = if i = j then 1 else 0) :
     Fintype.card ι ≤ v.card := by
   have := ambient_field_char_p (k := k) (p := p)
-  choose y hy hSigmaY3 using fun j => distancePotential k p s (χ j) (rationalVariable k) (Or.inl rfl) (hχ j)
-  choose y' hy' hWitnessSpec6 using fun j => distancePotential k p s (χ j) (rationalVariable k)⁻¹ (Or.inr rfl) (hχ j)
+  choose y hy hyAction using fun j => hCutAveraging k p s (χ j) (rationalVariable k) (Or.inl rfl) (hχ j)
+  choose y' hy' hWitnessSpec6 using fun j => hCutAveraging k p s (χ j) (rationalVariable k)⁻¹ (Or.inr rfl) (hχ j)
   have hfix : ∀ j, ∀ σ ∈ fixingGroupOverT s, σ (y j - y' j) = y j - y' j := by
     intro j σ hσ
-    have h1 := hSigmaY3 j ⟨σ, hσ⟩
+    have h1 := hyAction j ⟨σ, hσ⟩
     have h2 := hWitnessSpec6 j ⟨σ, hσ⟩
     dsimp only at h1 h2
     rw [map_sub]
@@ -63,7 +62,7 @@ theorem card_le_of_unramified_characters (constantLift : IntegralAtZeroAndInftyC
     have h1 := hli.fintype_card_le_finrank
     have h2 := finrank_span_finset_le_card (R := algebraicClosure k (algClosureRatFunc k)) v
     exact absurd (h1.trans h2) (not_le.mpr hlt)
-  obtain ⟨g, hg, hInvJNonneg, hj0⟩ := Fintype.not_linearIndependent_iff.mp hnot
+  obtain ⟨g, hg, hSumZero, hj0⟩ := Fintype.not_linearIndependent_iff.mp hnot
   have hg' : ∑ j, (g j : algClosureRatFunc k) * ((y j - y' j) ^ p ^ i j - a j - a' j) = 0 := by
     have := congrArg Subtype.val hg
     simpa [Submodule.coe_sum, Algebra.smul_def] using this
@@ -73,38 +72,38 @@ theorem card_le_of_unramified_characters (constantLift : IntegralAtZeroAndInftyC
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [sub_pow_char_pow]
     ring
-  have hAlg12 : ∀ j, IsAlgebraic k (g j : algClosureRatFunc k) := fun j => mem_algebraicClosure_iff.mp (g j).2
-  have hMemA : c ∈ integralClosureOver (rationalVariable k) :=
-    Subalgebra.sum_mem _ fun j _ => Subalgebra.mul_mem _ (algebraic_mem_integral_closure _ (hAlg12 j))
+  have hgAlg : ∀ j, IsAlgebraic k (g j : algClosureRatFunc k) := fun j => mem_algebraicClosure_iff.mp (g j).2
+  have hcMem : c ∈ integralClosureOver (rationalVariable k) :=
+    Subalgebra.sum_mem _ fun j _ => Subalgebra.mul_mem _ (algebraic_mem_integral_closure _ (hgAlg j))
       (Subalgebra.sub_mem _ (Subalgebra.pow_mem _ (hy j) _) (ha j))
-  have hB3 : c ∈ integralClosureOver (rationalVariable k)⁻¹ := by
+  have hcMemInv : c ∈ integralClosureOver (rationalVariable k)⁻¹ := by
     rw [hc']
     exact Subalgebra.sum_mem _ fun j _ => Subalgebra.mul_mem _
-      (algebraic_mem_integral_closure _ (hAlg12 j))
+      (algebraic_mem_integral_closure _ (hgAlg j))
       (Subalgebra.add_mem _ (Subalgebra.pow_mem _ (hy' j) _) (ha' j))
-  have hSigma4 := fixing_subgroup_fixes_algebraic (τ hInvJNonneg) (constantLift k c hMemA hB3)
-  have hStep17 : ∀ j, (τ hInvJNonneg).1 (y j) = y j + if hInvJNonneg = j then 1 else 0 := by
+  have hTauApp := fixing_subgroup_fixes_algebraic (τ hSumZero) (hIntegralConst3 k c hcMem hcMemInv)
+  have hTauY : ∀ j, (τ hSumZero).1 (y j) = y j + if hSumZero = j then 1 else 0 := by
     intro j
-    have h := hSigmaY3 j (τ hInvJNonneg)
+    have h := hyAction j (τ hSumZero)
     rw [hτ] at h
     split_ifs at h ⊢ with hj
     · simp only [ZMod.val_one, Nat.cast_one] at h
       linear_combination h
     · simp only [ZMod.val_zero, Nat.cast_zero] at h
       linear_combination h
-  have e : ∀ j, (τ hInvJNonneg).1 ((g j : algClosureRatFunc k) * (y j ^ p ^ i j - a j)) =
-      (g j : algClosureRatFunc k) * (y j ^ p ^ i j - a j) + if hInvJNonneg = j then (g j : algClosureRatFunc k) else 0 := by
+  have e : ∀ j, (τ hSumZero).1 ((g j : algClosureRatFunc k) * (y j ^ p ^ i j - a j)) =
+      (g j : algClosureRatFunc k) * (y j ^ p ^ i j - a j) + if hSumZero = j then (g j : algClosureRatFunc k) else 0 := by
     intro j
-    rw [map_mul, map_sub, map_pow, hStep17, fixing_subgroup_fixes_algebraic (τ hInvJNonneg) (hAlg12 j), hIndexLower j _ (τ hInvJNonneg).2,
+    rw [map_mul, map_sub, map_pow, hTauY, fixing_subgroup_fixes_algebraic (τ hSumZero) (hgAlg j), hIndexLower j _ (τ hSumZero).2,
       add_pow_char_pow]
     split_ifs <;> simp [zero_pow (pow_ne_zero _ (Fact.out : p.Prime).ne_zero)]
     ring
-  have hDist8 : (τ hInvJNonneg).1 c = c + (g hInvJNonneg : algClosureRatFunc k) := by
+  have hTauC : (τ hSumZero).1 c = c + (g hSumZero : algClosureRatFunc k) := by
     rw [hc, map_sum, Finset.sum_congr rfl fun j _ => e j, Finset.sum_add_distrib,
       Finset.sum_ite_eq]
     simp
-  have h0 : (g hInvJNonneg : algClosureRatFunc k) = 0 := by
-    have := hDist8.symm.trans hSigma4
+  have h0 : (g hSumZero : algClosureRatFunc k) = 0 := by
+    have := hTauC.symm.trans hTauApp
     simpa using this
   exact hj0 (by simpa using h0)
 
@@ -112,18 +111,18 @@ end uniform_character_bound_of_span
 
 open uniform_character_bound_of_span in
 theorem uniform_character_bound_of_span : CharacterBoundReduction := by
-  intro constantLift distancePotential hConclusion k _ p _ _ s hs
-  obtain ⟨v, hWitness⟩ := hConclusion k p s hs
+  intro hIntegralConst3 hCutAveraging hReduce k _ p _ _ s hs
+  obtain ⟨v, hWitness⟩ := hReduce k p s hs
   refine ⟨p ^ v.card, fun M _ χ hp hχ => ?_⟩
   classical
   let H := χ.range
-  have hExp : ∀ x : Additive H, p • x = 0 := by
+  have hpSmulZero : ∀ x : Additive H, p • x = 0 := by
     intro x
     obtain ⟨σ, hσ⟩ := MonoidHom.mem_range.mp (Additive.toMul x).2
     apply Additive.toMul.injective
     apply Subtype.ext
     simp only [toMul_nsmul, toMul_zero, SubgroupClass.coe_pow, OneMemClass.coe_one, ← hσ, hp σ]
-  let _ : Module (ZMod p) (Additive H) := AddCommGroup.zmodModule hExp
+  let _ : Module (ZMod p) (Additive H) := AddCommGroup.zmodModule hpSmulZero
   have hind : ∀ t : Finset (Additive H),
       (LinearIndependent (ZMod p) fun i : t => (i : Additive H)) → t.card ≤ v.card := by
     intro t ht
@@ -134,7 +133,7 @@ theorem uniform_character_bound_of_span : CharacterBoundReduction := by
       (AddMonoidHom.toMultiplicativeRight
         ((Module.Basis.extend ht').coord (e x)).toAddMonoidHom).comp χ.rangeRestrict
     choose τ hτ using fun x : t => χ.rangeRestrict_surjective (Additive.toMul x.1)
-    have key := card_le_of_unramified_characters constantLift distancePotential v hWitness ψ ?_ τ ?_
+    have key := card_le_of_unramified_characters hIntegralConst3 hCutAveraging v hWitness ψ ?_ τ ?_
     · simpa using key
     · intro x
       obtain ⟨⟨s', hs', h1⟩, h2⟩ := hχ
@@ -152,11 +151,11 @@ theorem uniform_character_bound_of_span : CharacterBoundReduction := by
       by_cases hxy : x = y
       · subst hxy
         simp
-      · have hNonzero : e x ≠ e y := by
+      · have hexNe : e x ≠ e y := by
           intro h
           have h2 := congrArg Subtype.val h
           exact hxy (Subtype.ext h2)
-        simp [hxy, hNonzero]
+        simp [hxy, hexNe]
   have hrank := rank_le hind
   have hlt : Module.rank (ZMod p) (Additive H) < Cardinal.aleph0 :=
     lt_of_le_of_lt hrank (Cardinal.natCast_lt_aleph0)

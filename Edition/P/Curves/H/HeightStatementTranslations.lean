@@ -62,9 +62,9 @@ theorem empty_pair_isGoodOutside
   simpa [Pair.HasEtaleReductionAt] using this
 
 theorem point_eq_of_centre_eq
-    (gatherAt : RationalPointEnumerationCriterion) {E : Type} [Field E] {C' : SmoothCurveData E}
+    (hEnumeration : RationalPointEnumerationCriterion) {E : Type} [Field E] {C' : SmoothCurveData E}
     {x' z : C'.RationalPoint2} (h : x'.centre2 = z.centre2) : x' = z :=
-  (gatherAt E ⟨C', x', ∅, by simp, by simp⟩ 0).1 h
+  (hEnumeration E ⟨C', x', ∅, by simp, by simp⟩ 0).1 h
 
 theorem map_lifted_centre
     {F E : Type} [Field F] [Field E] {C : SmoothCurveData F} {C' : SmoothCurveData E}
@@ -91,10 +91,10 @@ theorem preimage_range_centres
 
 theorem samePoints_of_compatible {F E : Type} [Field F] [Field E] [Algebra F E] {n : ℕ}
     {A : Subalgebra F F⸨X⸩} {A' : Subalgebra E E⸨X⸩} (hA : A' = extend2 A E)
-    (χ : Fin n → A →ₐ[F] F) (chiDoublePrime : Fin n → A' →ₐ[E] E)
+    (χ : Fin n → A →ₐ[F] F) (chiExt : Fin n → A' →ₐ[E] E)
     (h : ∀ i (c : A) (c' : A'), c'.1 = c.1.map (algebraMap F E) →
-      chiDoublePrime i c' = algebraMap F E (χ i c)) :
-    SamePoints2 χ (fun i => (chiDoublePrime i).comp (Subalgebra.equivOfEq _ _ hA.symm).toAlgHom) := by
+      chiExt i c' = algebraMap F E (χ i c)) :
+    SamePoints2 χ (fun i => (chiExt i).comp (Subalgebra.equivOfEq _ _ hA.symm).toAlgHom) := by
   intro i a a' ha
   exact h i a _ ha
 
@@ -107,18 +107,18 @@ theorem compat_eval_of_samePoints
   hs i c _ hc
 
 theorem heightWith_of_canonical
-    (G : ArithmeticPrerequisites) (growthData : RationalPointEnumerationCriterion) (netParams : CurveBaseChangeProperties2)
-    (swapLabel : SectionHeightIffPolarForms) {g r : ℕ} {a b B : ℝ}
+    (G : ArithmeticPrerequisites) (growthData : RationalPointEnumerationCriterion) (hCurveBaseChange2 : CurveBaseChangeProperties2)
+    (hPolarForms : SectionHeightIffPolarForms) {g r : ℕ} {a b B : ℝ}
     (hc : CanonicalHeightWith2 g 0 r a b B) : HeightWith2 g r a b B := by
   intro F E _ _ _ _ _ C x j S hr hg hj hS m hm
-  obtain ⟨⟨C', p, hbc⟩, hRest⟩ := netParams F E C
-  obtain ⟨-, e, hpe, hExp⟩ := hRest C' p hbc
-  obtain ⟨j', hj', hreg, -⟩ := hExp x j hj
+  obtain ⟨⟨C', p, hbc⟩, hBaseChange24⟩ := hCurveBaseChange2 F E C
+  obtain ⟨-, e, hpe, hLocalReg⟩ := hBaseChange24 C' p hbc
+  obtain ⟨j', hj', hreg, -⟩ := hLocalReg x j hj
   have key := hc F E ⟨C, x, ∅, by simp, by simp⟩ C' p (e x) S hr hg rfl
     (by simp [Pair.degree3]) hbc (map_lifted_centre hpe x)
       (empty_pair_isGoodOutside G C x hS) m hm
   rw [← hreg, ← polarFormsLe_zero_iff m (fun i => i.elim0)]
-  refine (swapLabel E C' (e x) j' 0 m (fun i => i.elim0) (fun i => i.elim0) _ hj' hm
+  refine (hPolarForms E C' (e x) j' 0 m (fun i => i.elim0) (fun i => i.elim0) _ hj' hm
     (fun i => i.elim0)).mp ?_
   have hT : p ⁻¹' ((∅ : Finset C.X) : Set C.X) =
       Set.range (fun i : Fin 0 => (i.elim0 : C'.RationalPoint2).centre2) := by
@@ -127,19 +127,19 @@ theorem heightWith_of_canonical
   exact key
 
 theorem canonical_of_heightWith
-    (G : ArithmeticPrerequisites) (gatherAt : RationalPointEnumerationCriterion) (netParams : CurveBaseChangeProperties2) (swapLabel : SectionHeightIffPolarForms)
+    (G : ArithmeticPrerequisites) (hEnumeration : RationalPointEnumerationCriterion) (hCurveBaseChange2 : CurveBaseChangeProperties2) (hPolarForms : SectionHeightIffPolarForms)
     {g r : ℕ} {a b B : ℝ}
     (hw : HeightWith2 g r a b B) : CanonicalHeightWith2 g 0 r a b B := by
   intro F E _ _ _ _ _ P C' p x' S hr hg hcard hDegEq22 hbc hx hS m hm
   have hΔ : P.Δ = ∅ := Finset.card_eq_zero.mp hcard
   obtain ⟨j, hj⟩ := (G.hSectionAux3 F P.C).1 P.x
-  obtain ⟨-, e, hpe, hExp⟩ := (netParams F E P.C).2 C' p hbc
-  obtain ⟨j', hj', hreg, -⟩ := hExp P.x j hj
-  obtain rfl : x' = e P.x := point_eq_of_centre_eq gatherAt
+  obtain ⟨-, e, hpe, hLocalReg⟩ := (hCurveBaseChange2 F E P.C).2 C' p hbc
+  obtain ⟨j', hj', hreg, -⟩ := hLocalReg P.x j hj
+  obtain rfl : x' = e P.x := point_eq_of_centre_eq hEnumeration
     (eq_lifted_centre_of_map hpe P.x hx)
   have key := hw F E P.C P.x j S hr hg hj (pair_isGoodOutside_curve hS) m hm
   rw [← hreg, ← polarFormsLe_zero_iff m (fun i => i.elim0)] at key
-  have := (swapLabel E C' (e P.x) j' 0 m (fun i => i.elim0) (fun i => i.elim0) _ hj' hm
+  have := (hPolarForms E C' (e P.x) j' 0 m (fun i => i.elim0) (fun i => i.elim0) _ hj' hm
     (fun i => i.elim0)).mpr key
   have hT : p ⁻¹' (P.Δ : Set P.C.X) =
       Set.range (fun i : Fin 0 => (i.elim0 : C'.RationalPoint2).centre2) := by
@@ -148,14 +148,14 @@ theorem canonical_of_heightWith
   exact this
 
 theorem poleHeight_of_canonical
-    (G : ArithmeticPrerequisites) (gatherAt : RationalPointEnumerationCriterion) (netParams : CurveBaseChangeProperties2) (swapLabel : SectionHeightIffPolarForms)
+    (G : ArithmeticPrerequisites) (hEnumeration : RationalPointEnumerationCriterion) (hCurveBaseChange2 : CurveBaseChangeProperties2) (hPolarForms : SectionHeightIffPolarForms)
     {g r : ℕ} {n : ℕ} {a B : ℝ}
     (hc : CanonicalHeightWith2 g n r (1 + a) (1 + a) B) : PoleHeightAt2 g n r a B := by
   intro F E _ _ _ _ _ P j y χ S hr hg hj hYInj hΔ hχ hS
-  obtain ⟨⟨C', p, hbc⟩, hRest⟩ := netParams F E P.C
-  obtain ⟨-, e, hpe, hExp⟩ := hRest C' p hbc
-  obtain ⟨j', hj', hreg, hVal2⟩ := hExp P.x j hj
-  obtain ⟨ev, hRealization⟩ := G.values E C' (e P.x) j' hj'
+  obtain ⟨⟨C', p, hbc⟩, hBaseChange24⟩ := hCurveBaseChange2 F E P.C
+  obtain ⟨-, e, hpe, hLocalReg⟩ := hBaseChange24 C' p hbc
+  obtain ⟨j', hj', hreg, hRegIff⟩ := hLocalReg P.x j hj
+  obtain ⟨ev, hEvalSpec13⟩ := G.values E C' (e P.x) j' hj'
   have hNonzero : ∀ i, e (y i) ≠ e P.x := by
     intro i h
     have h1 := map_lifted_centre hpe (y i)
@@ -164,53 +164,53 @@ theorem poleHeight_of_canonical
     have h2 : P.x.centre2 ∈ (P.Δ : Set P.C.X) := by rw [hΔ, h1]; exact ⟨i, rfl⟩
     exact h2
   have hχ' : ∀ i, IsValue2 j' (e (y i)) (ev ⟨e (y i), hNonzero i⟩) := fun i =>
-    (hRealization ⟨e (y i), hNonzero i⟩ _).mpr rfl
+    (hEvalSpec13 ⟨e (y i), hNonzero i⟩ _).mpr rfl
   refine ⟨fun i => (ev ⟨e (y i), hNonzero i⟩).comp (Subalgebra.equivOfEq _ _ hreg.symm).toAlgHom,
-    samePoints_of_compatible hreg χ _ fun i => (hVal2 (y i) (χ i) _ (hχ i)).mp (hχ' i),
+    samePoints_of_compatible hreg χ _ fun i => (hRegIff (y i) (χ i) _ (hχ i)).mp (hχ' i),
       fun m hm => ?_⟩
   rw [polarFormsLe_congr_eq]
-  refine (swapLabel E C' (e P.x) j' n m (fun i => e (y i)) _ _ hj' hm hχ').mp ?_
-  have hcd := ((gatherAt F P n).2).mpr ⟨y, hYInj, hΔ⟩
+  refine (hPolarForms E C' (e P.x) j' n m (fun i => e (y i)) _ _ hj' hm hχ').mp ?_
+  have hcd := ((hEnumeration F P n).2).mpr ⟨y, hYInj, hΔ⟩
   have key := hc F E P C' p (e P.x) S hr hg hcd.1 hcd.2 hbc
     (map_lifted_centre hpe P.x) hS m hm
   rw [hΔ, preimage_range_centres hpe] at key
   exact key
 
 theorem canonical_of_poleHeight
-    (G : ArithmeticPrerequisites) (gatherAt : RationalPointEnumerationCriterion) (netParams : CurveBaseChangeProperties2) (swapLabel : SectionHeightIffPolarForms)
+    (G : ArithmeticPrerequisites) (hEnumeration : RationalPointEnumerationCriterion) (hCurveBaseChange2 : CurveBaseChangeProperties2) (hPolarForms : SectionHeightIffPolarForms)
     {g r : ℕ} {n : ℕ} {a B : ℝ}
     (hp : PoleHeightAt2 g n r a B) : CanonicalHeightWith2 g n r (1 + a) (1 + a) B := by
   intro F E _ _ _ _ _ P C' p x' S hr hg hcard hDegEq22 hbc hx hS m hm
-  obtain ⟨y, hYInj, hΔ⟩ := ((gatherAt F P n).2).mp ⟨hcard, hDegEq22⟩
+  obtain ⟨y, hYInj, hΔ⟩ := ((hEnumeration F P n).2).mp ⟨hcard, hDegEq22⟩
   obtain ⟨j, hj⟩ := (G.hSectionAux3 F P.C).1 P.x
-  obtain ⟨ev, hRealization⟩ := G.values F P.C P.x j hj
+  obtain ⟨ev, hEvalSpec13⟩ := G.values F P.C P.x j hj
   have hNonzero : ∀ i, y i ≠ P.x := by
     intro i h
     apply P.off
     have h2 : P.x.centre2 ∈ (P.Δ : Set P.C.X) := by rw [hΔ, ← h]; exact ⟨i, rfl⟩
     exact h2
   have hχ : ∀ i, IsValue2 j (y i) (ev ⟨y i, hNonzero i⟩) := fun i =>
-    (hRealization ⟨y i, hNonzero i⟩ _).mpr rfl
-  obtain ⟨χ', hAgreement, hle⟩ := hp F E P j y _ S hr hg hj hYInj hΔ hχ hS
-  obtain ⟨-, e, hpe, hExp⟩ := (netParams F E P.C).2 C' p hbc
-  obtain ⟨j', hj', hreg, hVal2⟩ := hExp P.x j hj
-  obtain rfl : x' = e P.x := point_eq_of_centre_eq gatherAt
+    (hEvalSpec13 ⟨y i, hNonzero i⟩ _).mpr rfl
+  obtain ⟨χ', hChiProp, hle⟩ := hp F E P j y _ S hr hg hj hYInj hΔ hχ hS
+  obtain ⟨-, e, hpe, hLocalReg⟩ := (hCurveBaseChange2 F E P.C).2 C' p hbc
+  obtain ⟨j', hj', hreg, hRegIff⟩ := hLocalReg P.x j hj
+  obtain rfl : x' = e P.x := point_eq_of_centre_eq hEnumeration
     (eq_lifted_centre_of_map hpe P.x hx)
   have hχ' : ∀ i, IsValue2 j' (e (y i))
       ((χ' i).comp (Subalgebra.equivOfEq _ _ hreg).toAlgHom) := fun i =>
-    (hVal2 (y i) _ _ (hχ i)).mpr
-      (compat_eval_of_samePoints hreg (fun i => ev ⟨y i, hNonzero i⟩) χ' hAgreement i)
-  have := (swapLabel E C' (e P.x) j' n m (fun i => e (y i)) _ _ hj' hm hχ').mpr
+    (hRegIff (y i) _ _ (hχ i)).mpr
+      (compat_eval_of_samePoints hreg (fun i => ev ⟨y i, hNonzero i⟩) χ' hChiProp i)
+  have := (hPolarForms E C' (e P.x) j' n m (fun i => e (y i)) _ _ hj' hm hχ').mpr
     ((polarFormsLe_congr_eq hreg χ' _).mpr (hle m hm))
   rw [hΔ, preimage_range_centres hpe]
   exact this
 
 end
 
-theorem height_statement_equivalences : HeightEquivalencesOfBaseChange := fun G gatherAt netParams swapLabel _ _ _ _ _ =>
-  ⟨⟨heightWith_of_canonical G gatherAt netParams swapLabel,
-      canonical_of_heightWith G gatherAt netParams swapLabel⟩,
-    fun _ => ⟨poleHeight_of_canonical G gatherAt netParams swapLabel,
-      canonical_of_poleHeight G gatherAt netParams swapLabel⟩⟩
+theorem height_statement_equivalences : HeightEquivalencesOfBaseChange := fun G hEnumeration hCurveBaseChange2 hPolarForms _ _ _ _ _ =>
+  ⟨⟨heightWith_of_canonical G hEnumeration hCurveBaseChange2 hPolarForms,
+      canonical_of_heightWith G hEnumeration hCurveBaseChange2 hPolarForms⟩,
+    fun _ => ⟨poleHeight_of_canonical G hEnumeration hCurveBaseChange2 hPolarForms,
+      canonical_of_poleHeight G hEnumeration hCurveBaseChange2 hPolarForms⟩⟩
 
 end ArithmeticCore.SmoothCurveData

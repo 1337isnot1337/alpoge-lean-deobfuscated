@@ -131,9 +131,9 @@ theorem teichmuller_shear_invariance : TeichmullerShearInvariance := by
   have diag : ∀ E' : σ → SampleDomain → ZMod (p ^ n), Uniform2 (fun ω k => E' k ω) →
       ξ E' (Matrix.diagonal (Function.update 1 γ (WittVector.teichmuller p (u : PrimeCoordinates.PrimeFieldClosure p))))
           a = ζ E' a := by
-    intro E' hEPrime
+    intro E' arg
     have h := hTU lim p W n ζ ξ κ hn hp hex hR hT E' a
-        (Function.update (1 : σ → (PrimeCoordinates.PrimeFieldClosure p)ˣ) γ u) hEPrime
+        (Function.update (1 : σ → (PrimeCoordinates.PrimeFieldClosure p)ˣ) γ u) arg
     have e : (Matrix.diagonal fun k => WittVector.teichmuller p
         ((Function.update (1 : σ → (PrimeCoordinates.PrimeFieldClosure p)ˣ) γ u k : (PrimeCoordinates.PrimeFieldClosure p)ˣ) :
             PrimeCoordinates.PrimeFieldClosure p)) =
@@ -152,7 +152,7 @@ theorem teichmuller_shear_invariance : TeichmullerShearInvariance := by
       rowShearMatrix α γ ((p : ResidueClosureWittVectors p) ^ i * WittVector.teichmuller p (u : PrimeCoordinates.PrimeFieldClosure p)) =
       scaleWittColumn γ u (rowShearMatrix α γ ((p : ResidueClosureWittVectors p) ^ i)) := by
     rw [← shear_mul_teichmuller_diagonal hNonzero i u, TeichmullerDiagonalSymmetry.mul_diagonal_eq_scaleWittColumn]
-  obtain ⟨N, keep, tor⟩ := hR.torusElement E γ hE
+  obtain ⟨N, keep, tor⟩ := hR.torAction E γ hE
   have h := tor (rowShearMatrix α γ ((p : ResidueClosureWittVectors p) ^ i)) a u (frame _)
   beta_reduce at h keep
   rw [int] at h
@@ -229,7 +229,7 @@ theorem diagonal_unit_invariance : UnitRowInvarianceOfDiagonalLaws := by
   classical
   set t : σ → (PrimeCoordinates.PrimeFieldClosure p)ˣ := fun α => residueUnit (hu α)
   set v : σ → ResidueClosureWittVectors p := fun α => principalUnitPart (hu α)
-  have hMapEq2 : (Matrix.of fun α l => u α * w α l) =
+  have hMatrixEqDiagonalMul : (Matrix.of fun α l => u α * w α l) =
       Matrix.diagonal (fun α => WittVector.teichmuller p (t α : PrimeCoordinates.PrimeFieldClosure p)) *
           (Matrix.diagonal v * w) := by
     ext α l
@@ -242,7 +242,7 @@ theorem diagonal_unit_invariance : UnitRowInvarianceOfDiagonalLaws := by
   have hVDetUnit : IsUnit (Matrix.diagonal v).det := by
     rw [Matrix.det_diagonal]
     exact IsUnit.prod_univ_iff.mpr fun α => isUnit_principalUnitPart (hu α)
-  rw [hMapEq2, hVectorCard hNLe p W n ζ ξ κ hn hp2 hex hTorsion hT _ a hTeichDetUnit
+  rw [hMatrixEqDiagonalMul, hVectorCard hNLe p W n ζ ξ κ hn hp2 hex hTorsion hT _ a hTeichDetUnit
       (fun E hE => hExtensionAux hNLe p W n ζ ξ κ hn hp2 hex hTorsion hT E a t hE) Z _ hDataZ
       (isFrame_diagonal_mul_of_coeff_one (fun α => principalUnitPart_coeff_zero (hu α)) hw),
     hVectorCard hNLe p W n ζ ξ κ hn hp2 hex hTorsion hT _ a hVDetUnit

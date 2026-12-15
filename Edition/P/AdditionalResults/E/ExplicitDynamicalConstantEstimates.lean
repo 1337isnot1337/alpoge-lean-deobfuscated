@@ -17,38 +17,38 @@ def total_layout_size_le (de l e m E P : ℕ) : ℕ :=
 theorem exponent_bound_le {de l e m E : ℕ} (h₁ : de ≤ e) (h₂ : l ≤ e) (hm : e ^ 2 + e ^ 2 = m + 3) (h₃ : 1 ≤ m)
     (hE : 10 ^ 4 * (m + 3) ^ 4 ≤ E) :
     2 * (2 * (de * (total_layout_size_le de l e m E ((2 ^ (E + 2)) ^ (E + 1) ^ m) + 1024)) ^ 1080) ≤ 2 ^ (E + 2) ^ (m + 2) := by
-  obtain ⟨Z, hDataZ⟩ : ∃ Z, Z = 2 ^ (E + 2) ^ (m + 1) := ⟨_, rfl⟩
-  have up : ∀ a, a ≤ (E + 2) ^ (m + 1) → 2 ^ a ≤ Z := fun a h => hDataZ ▸ Nat.pow_le_pow_right two_pos h
+  obtain ⟨Z, hZDef⟩ : ∃ Z, Z = 2 ^ (E + 2) ^ (m + 1) := ⟨_, rfl⟩
+  have up : ∀ a, a ≤ (E + 2) ^ (m + 1) → 2 ^ a ≤ Z := fun a h => hZDef ▸ Nat.pow_le_pow_right two_pos h
   have sq : E * E + E ≤ (E + 2) ^ (m + 1) :=
     le_trans (by nlinarith) (Nat.pow_le_pow_right (by omega) (by omega : 2 ≤ m + 1))
-  have intMatrixToRatHom : 2 ^ E ≤ Z := up _ (by omega)
-  have extAux : E ≤ Z := Nat.lt_two_pow_self.le.trans intMatrixToRatHom
-  have finiteBlockFiltration : E.factorial ≤ Z := (Nat.factorial_le_pow E).trans ((Nat.pow_le_pow_left Nat.lt_two_pow_self.le _).trans
+  have hTwoPowLe : 2 ^ E ≤ Z := up _ (by omega)
+  have hELeZ : E ≤ Z := Nat.lt_two_pow_self.le.trans hTwoPowLe
+  have hFactLeZ : E.factorial ≤ Z := (Nat.factorial_le_pow E).trans ((Nat.pow_le_pow_left Nat.lt_two_pow_self.le _).trans
     (by rw [← pow_mul]; exact up _ (by omega)))
-  have hNormLe9 : (2 ^ (E + 2)) ^ (E + 1) ^ m ≤ Z := by
+  have hPowLeZ : (2 ^ (E + 2)) ^ (E + 1) ^ m ≤ Z := by
     rw [← pow_mul]
     exact up _ (by rw [pow_succ']; exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _))
   have m1 : m + 3 ≤ (m + 3) ^ 2 := Nat.le_self_pow two_ne_zero _
-  have rho_inv_mul_rho : (m + 3) ^ 2 ≤ (m + 3) ^ 4 := Nat.pow_le_pow_right (by omega) (by norm_num)
+  have hSqLeFourth : (m + 3) ^ 2 ≤ (m + 3) ^ 4 := Nat.pow_le_pow_right (by omega) (by norm_num)
   have e1 : e ≤ e ^ 2 := Nat.le_self_pow two_ne_zero _
   have e2 : (e ^ 2) ^ 2 ≤ (m + 3) ^ 2 := Nat.pow_le_pow_left (by omega) _
-  have hEstimate12 : (e ^ 2) ^ 4 ≤ (m + 3) ^ 4 := Nat.pow_le_pow_left (by omega) _
+  have hESqPowLe : (e ^ 2) ^ 4 ≤ (m + 3) ^ 4 := Nat.pow_le_pow_left (by omega) _
   have z₁ : de ≤ Z := by omega
   have z₂ : l ≤ Z := by omega
   have z₃ : e ≤ Z := by omega
-  have hmLeZ : m ≤ Z := by omega
-  have hSqLeZ : (e ^ 2 + e ^ 2) ^ 2 ≤ Z := by rw [hm]; omega
-  have hTwoPowLe5 : 2 * (e ^ 2) ^ 2 ≤ Z := by omega
+  have hMLeZ : m ≤ Z := by omega
+  have hSumSqLeZ : (e ^ 2 + e ^ 2) ^ 2 ≤ Z := by rw [hm]; omega
+  have hTwoSqLeZ : 2 * (e ^ 2) ^ 2 ≤ Z := by omega
   have hPow4Le : 32 * (e ^ 2) ^ 4 ≤ Z := by omega
   have hZGe : 1024 ≤ Z := by omega
   have a : total_layout_size_le de l e m E ((2 ^ (E + 2)) ^ (E + 1) ^ m) + 1024 ≤ Z ^ 5 := by
     rw [total_layout_size_le]
-    generalize (2 ^ (E + 2)) ^ (E + 1) ^ m = P at hNormLe9
-    generalize (e ^ 2 + e ^ 2) ^ 2 = a₅ at hSqLeZ
-    generalize 2 * (e ^ 2) ^ 2 = a₆ at hTwoPowLe5
+    generalize (2 ^ (E + 2)) ^ (E + 1) ^ m = P at hPowLeZ
+    generalize (e ^ 2 + e ^ 2) ^ 2 = a₅ at hSumSqLeZ
+    generalize 2 * (e ^ 2) ^ 2 = a₆ at hTwoSqLeZ
     generalize 32 * (e ^ 2) ^ 4 = a₇ at hPow4Le
-    generalize 2 ^ E = Q at intMatrixToRatHom
-    generalize E.factorial = F at finiteBlockFiltration
+    generalize 2 ^ E = Q at hTwoPowLe
+    generalize E.factorial = F at hFactLeZ
     calc _ ≤ 2 * Z + (Z * (Z * Z * 2) + Z + 1) * (Z + 1) + 4 * (4 * Z) * (2 * (1 + (2 * Z + 2) ^ 2) + Z +
           2 * ((Z + Z) * Z) * (2 * Z) * 5) + Z * Z + 1024 := by gcongr
       _ ≤ _ := by
@@ -58,7 +58,7 @@ theorem exponent_bound_le {de l e m E : ℕ} (h₁ : de ≤ e) (h₂ : l ≤ e) 
         Nat.mul_le_mul (by omega) (Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (Nat.mul_le_mul z₁ a) _))
     _ = Z ^ (6 * 1080 + 1 + 1) := by rw [← pow_succ', ← pow_mul, ← pow_succ', ← pow_succ']
     _ ≤ _ := by
-      rw [hDataZ, ← pow_mul, pow_succ _ (m + 1)]
+      rw [hZDef, ← pow_mul, pow_succ _ (m + 1)]
       exact Nat.pow_le_pow_right two_pos (Nat.mul_le_mul_left _ (by omega))
 
 theorem tower_bound_ineq {y m x : ℕ} (h : m + 3 ≤ y) (hx : y + 1 ≤ x) : (2 ^ 2 ^ 2 ^ y + 1 + 2) ^ (m + 2) ≤ 2 ^ 2 ^ 2 ^ x := by

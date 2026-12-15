@@ -11,7 +11,7 @@ import Mathlib.Algebra.Polynomial.Div
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open MvPolynomial
 
 def omittedFactorProduct {K : Type} [Field K] {q : ℕ} (g₀ : K) (θ : Fin q → K) (v : Fin q) :
@@ -25,7 +25,7 @@ def HomogeneousFactorDecomposition : Prop :=
       ∃ h : Fin q → MvPolynomial (Fin 2) K, (∀ v, (h v).IsHomogeneous (N - (q - 1) * C)) ∧
         P = ∑ v, h v * omittedFactorProduct g₀ θ v ^ C
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 
@@ -34,7 +34,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 
 open Finset
 
@@ -232,7 +232,7 @@ theorem homogeneous_factor_decomposition : HomogeneousFactorDecomposition := by
     ← mul_assoc (Polynomial.C (g₀ ^ e)⁻¹), ← Polynomial.C_mul, inv_mul_cancel₀ hGPowNonzero, Polynomial.C_1,
     one_mul]
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 

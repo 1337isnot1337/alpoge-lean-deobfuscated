@@ -20,12 +20,12 @@ theorem slash_cusp_form_zeros_countable {M : ℕ} (f : CuspForm (Gamma0 M) 2) {a
   rw [← ModularForm.SL_slash, ← hgDef] at hg
   have hg0 : g ≠ 0 := by
     intro h
-    have hInvSmul : g ∣[(2 : ℤ)] σ⁻¹ = (f : ℍ → ℂ) := by
+    have hgSlash : g ∣[(2 : ℤ)] σ⁻¹ = (f : ℍ → ℂ) := by
       rw [hgDef, ← SlashAction.slash_mul, mul_inv_cancel, SlashAction.slash_one]
-    have hfNeZero2 : (f : ℍ → ℂ) = 0 := by
-      rw [← hInvSmul, h, SlashAction.zero_slash]
+    have hfZero : (f : ℍ → ℂ) = 0 := by
+      rw [← hgSlash, h, SlashAction.zero_slash]
     have h1 := hf 1
-    rw [hfNeZero2, qExpansion_zero, map_zero] at h1
+    rw [hfZero, qExpansion_zero, map_zero] at h1
     exact ha (by exact_mod_cast h1.symm)
   have hS : {τ : ℍ | g τ = 0}.Countable := by
     have : DiscreteTopology {τ : ℍ | g τ = 0} := by
@@ -37,7 +37,7 @@ theorem slash_cusp_form_zeros_countable {M : ℕ} (f : CuspForm (Gamma0 M) 2) {a
       exact hNonzero
     exact Set.countable_coe_iff.mp countable_of_Lindelof_of_discrete
   refine (hS.image ((↑) : ℍ → ℂ)).mono ?_
-  rintro z ⟨hz, hZero⟩
-  exact ⟨ofComplex z, hZero, by rw [ofComplex_apply_of_im_pos hz]⟩
+  rintro z ⟨hz, hzMem⟩
+  exact ⟨ofComplex z, hzMem, by rw [ofComplex_apply_of_im_pos hz]⟩
 
 end ArithmeticResults

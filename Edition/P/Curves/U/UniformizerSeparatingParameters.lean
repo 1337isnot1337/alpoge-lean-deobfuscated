@@ -30,26 +30,26 @@ theorem separating_of_transcendental {F : Type} [Field F] [NumberField F] (C : S
   have : CharZero F⟮t⟯ := charZero_of_injective_algebraMap (algebraMap F F⟮t⟯).injective
   exact ⟨ht, Algebra.IsAlgebraic.isSeparable_of_perfectField⟩
 
-theorem expansion_assembly (g : ArithmeticPrerequisites) (hMem8 : MassChangeOfParameter) (mp : CurveMassEqEmbeddingMass) (scale2 : PluriformBasis)
-    (hOrderAux : ExpansionParameterAndValueCriteria) : ParameterAndMassInvariance := by
+theorem expansion_assembly (g : ArithmeticPrerequisites) (hCompat78 : MassChangeOfParameter) (mp : CurveMassEqEmbeddingMass) (scale2 : PluriformBasis)
+    (hInput62 : ExpansionParameterAndValueCriteria) : ParameterAndMassInvariance := by
   intro F _ _ C m
   have hw := (g.words' F C).1
   refine ⟨fun x => ?_, fun t ht => ?_⟩
   · obtain ⟨j, hj⟩ := (g.hSectionAux3 F C).1 x
     obtain ⟨t, ht⟩ := hj.1
-    exact ⟨t, ((hOrderAux F C x j hj).1 t).2 ht, transcendental_of_order_one2 C g.hScalarAux2 j t ht⟩
+    exact ⟨t, ((hInput62 F C x j hj).1 t).2 ht, transcendental_of_order_one2 C g.hScalarAux2 j t ht⟩
   have hsep := separating_of_transcendental C g t ht
   have hp := scale2 F C.field hw.1 t m hsep
   refine ⟨hp.1, fun σ s s' t' hm he => ?_⟩
   obtain ⟨d, hd⟩ := ((g.hExtension12 F C.field hw.1).2.2 t hsep).2 (D F C.field t')
-  have hPowBound8 : power2 F m (D F C.field t') = d ^ m • power2 F m (D F C.field t) := by
+  have hScaleEq : power2 F m (D F C.field t') = d ^ m • power2 F m (D F C.field t) := by
     have h2 := hp.2 fun _ => d
     rw [Fin.prod_const] at h2
     rw [← h2, ← hd]
     rfl
-  rw [hPowBound8, smul_smul] at he
+  rw [hScaleEq, smul_smul] at he
   have hs : s = s' * d ^ m := hp.1.1 he
-  rw [mp F C σ m s t, mp F C σ m s' t', hs, hMem8 F C.field hw σ m t t' s' d hm ht hd.symm]
+  rw [mp F C σ m s t, mp F C σ m s' t', hs, hCompat78 F C.field hw σ m t t' s' d hm ht hd.symm]
 
 end expansion_assembly_proof
 

@@ -25,7 +25,7 @@ noncomputable def partialFractionNumerator {ι k : Type*} [Field k] (a c d : ι 
 
 structure WeierstrassCoordinateLaws {A K : Type*} [AddCommGroup A] [Field K] (N : AddSubgroup A) (g₂ g₃ : K)
     (X Y : A → K) : Prop where
-  saturated_of_lift_base : ∀ a ∉ N, Y a ^ 2 = 4 * X a ^ 3 - g₂ * X a - g₃
+  onCurve : ∀ a ∉ N, Y a ^ 2 = 4 * X a ^ 3 - g₂ * X a - g₃
   neg : ∀ a ∉ N, X (-a) = X a ∧ Y (-a) = -Y a
   periodic : ∀ a b, a - b ∈ N → X a = X b ∧ Y a = Y b
   add : ∀ a b, a ∉ N → b ∉ N → a + b ∉ N → X a ≠ X b →
@@ -35,7 +35,7 @@ structure WeierstrassCoordinateLaws {A K : Type*} [AddCommGroup A] [Field K] (N 
     X (a + a) = ((12 * X a ^ 2 - g₂) / (2 * Y a)) ^ 2 / 4 - 2 * X a ∧
       Y (a + a) = -(Y a + (12 * X a ^ 2 - g₂) / (2 * Y a) * (X (a + a) - X a))
   fibre : ∀ a b, a ∉ N → b ∉ N → X a = X b → a - b ∈ N ∨ a + b ∈ N
-  cellsFromWires : ∀ a ∉ N, Y a = 0 ↔ a + a ∈ N
+  yZeroIff : ∀ a ∉ N, Y a = 0 ↔ a + a ∈ N
 
 def divisionLattice (M : PeriodPair) (m : ℕ) : AddSubgroup ℂ :=
   M.lattice.toAddSubgroup.comap (AddMonoidHom.mulLeft (m : ℂ))

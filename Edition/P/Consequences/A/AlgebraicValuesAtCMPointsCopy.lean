@@ -31,10 +31,10 @@ private lemma modular_reduction_inv_mul_eq_one_both (p : ℕ) (γ : SL(2, ℤ)) 
   · rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
   · rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
 
-private lemma fricke_function_smul (hW8 : frickeInvariance) (k : Fin 3) (p : ℕ) [Fact p.Prime] (γ : SL(2, ℤ))
+private lemma fricke_function_smul (hFrickeInv : frickeInvariance) (k : Fin 3) (p : ℕ) [Fact p.Prime] (γ : SL(2, ℤ))
     (a : Fin 2 → ZMod p) (τ : ℍ) :
     frickeFunction k p a (γ • τ) = frickeFunction k p (((γ⁻¹).1.map ((↑) : ℤ → ZMod p)) *ᵥ a) τ := by
-  have h := hW8 k p γ (((γ⁻¹).1.map ((↑) : ℤ → ZMod p)) *ᵥ a) τ
+  have h := hFrickeInv k p γ (((γ⁻¹).1.map ((↑) : ℤ → ZMod p)) *ᵥ a) τ
   rwa [Matrix.mulVec_mulVec, (modular_reduction_inv_mul_eq_one_both p γ).1, Matrix.one_mulVec] at h
 
 private def nonzeroVectorPerm {p : ℕ} (M M' : Matrix (Fin 2) (Fin 2) (ZMod p)) (h₁ : M' * M = 1)
@@ -86,7 +86,7 @@ private lemma isIntegral_of_root_monic {Q : Polynomial ℂ} (hQ : Q.Monic)
     ⟨q, hqm, by rw [Polynomial.eval₂_eq_eval_map, hq, hx]⟩
   exact isIntegral_trans x h
 
-private lemma isIntegral_frickeFunction (hW8 : frickeInvariance) (hWBound : frickeIntegralExpansion) (hQProp : SymmetricFunctionsPolynomialInJ)
+private lemma isIntegral_frickeFunction (hFrickeInv : frickeInvariance) (hFrickeExp : frickeIntegralExpansion) (hSymmPoly : SymmetricFunctionsPolynomialInJ)
     (p : ℕ) [Fact p.Prime] {τ₀ : ℍ} (hj : IsIntegral ℚ (modularJ τ₀)) (k : Fin 3)
     (v : Fin 2 → ZMod p) : IsIntegral ℚ (frickeFunction k p v τ₀) := by
   by_cases hWitness : v = 0
@@ -97,18 +97,18 @@ private lemma isIntegral_frickeFunction (hW8 : frickeInvariance) (hWBound : fric
   let F : {v : Fin 2 → ZMod p // v ≠ 0} → ℍ → ℂ := fun i τ =>
     frickeScale k p * frickeFunction k p i.1 τ
   have hβ : ∀ i : {v : Fin 2 → ZMod p // v ≠ 0}, ∃ β : ℕ → ℂ,
-      (∀ n, β n ∈ cyclotomicIntegers p) ∧ HasShiftedQExpansion p p (F i) β := fun i => hWBound k p i.1 i.2
-  choose β hBetaLeA hBeta10 using hβ
+      (∀ n, β n ∈ cyclotomicIntegers p) ∧ HasShiftedQExpansion p p (F i) β := fun i => hFrickeExp k p i.1 i.2
+  choose β hBetaMem17 hBetaSpec15 using hβ
   have hRewrite2 : ∀ γ : SL(2, ℤ), ∃ e : Equiv.Perm {v : Fin 2 → ZMod p // v ≠ 0},
       ∀ i (τ : ℍ), F i (γ • τ) = F (e i) τ := by
     intro γ
     obtain ⟨h₁, h₂⟩ := modular_reduction_inv_mul_eq_one_both p γ
     refine ⟨nonzeroVectorPerm _ _ h₁ h₂, fun i τ => ?_⟩
     simp only [F, nonzeroVectorPerm, Equiv.coe_fn_mk]
-    rw [fricke_function_smul hW8]
-  have hsym := hQProp (cyclotomicIntegers p) ⊤ {v : Fin 2 → ZMod p // v ≠ 0} F p p
-    (fun i n => ⟨β i n, hBetaLeA i n⟩) (Fact.out : p.Prime).pos hRewrite2 (fun _ _ => Submodule.mem_top)
-    (fun i τ => (hBeta10 i).2 τ)
+    rw [fricke_function_smul hFrickeInv]
+  have hsym := hSymmPoly (cyclotomicIntegers p) ⊤ {v : Fin 2 → ZMod p // v ≠ 0} F p p
+    (fun i n => ⟨β i n, hBetaMem17 i n⟩) (Fact.out : p.Prime).pos hRewrite2 (fun _ _ => Submodule.mem_top)
+    (fun i τ => (hBetaSpec15 i).2 τ)
   set s := Finset.univ.val.map fun i => F i τ₀ with hs
   have hesymm : ∀ m, IsIntegral ℚ (s.esymm m) := by
     intro m
@@ -171,14 +171,14 @@ private lemma wpDifferenceRatio_cm_cases {τ : ℍ} {c : ℕ} (hc : c = 0 ∨ c 
   · left
     simp [hD]
   rcases hc with rfl | rfl
-  · have hC4_2 : C₄ = 0 := by simpa [hD] using hJ'
-    have hC6_2 : C₆ ^ 2 = -1728 * D := by
-      rw [hDeltaDef2, hC4_2]
+  · have hCFourZero : C₄ = 0 := by simpa [hD] using hJ'
+    have hCSixSq : C₆ ^ 2 = -1728 * D := by
+      rw [hDeltaDef2, hCFourZero]
       ring
     have hCSixNeZero : C₆ ≠ 0 := by
       rintro rfl
       apply hD
-      linear_combination hC6_2 / 1728
+      linear_combination hCSixSq / 1728
     obtain ⟨s, hs⟩ := IsAlgClosed.exists_pow_nat_eq (D / C₆) (by norm_num : 0 < 3)
     have hs0 : s ≠ 0 := by
       rintro rfl
@@ -192,17 +192,17 @@ private lemma wpDifferenceRatio_cm_cases {τ : ℍ} {c : ℕ} (hc : c = 0 ∨ c 
       field_simp
     · rw [← sub_div, div_pow,    show s ^ 12 = (s ^ 3) ^ 4 by ring, hs]
       field_simp
-      rw [show C₆ ^ 4 = (C₆ ^    2) ^ 2 by ring, hC6_2]
+      rw [show C₆ ^ 4 = (C₆ ^    2) ^ 2 by ring, hCSixSq]
       ring
   · have h3 : C₄ ^ 3 = 1728 * D := by
       field_simp at hJ'
       push_cast at hJ'
       linear_combination hJ'
-    have hC6_2 : C₆ = 0 := by
+    have hCSixSq : C₆ = 0 := by
       have h : C₆ ^ 2 = 0 := by
         linear_combination 1728 * hDeltaDef2 + h3
       exact pow_eq_zero_iff (by norm_num) |>.1 h
-    have hC4_2 : C₄ ≠ 0 := by
+    have hCFourZero : C₄ ≠ 0 := by
       rintro rfl
       apply hD
       linear_combination -h3 / 1728
@@ -210,7 +210,7 @@ private lemma wpDifferenceRatio_cm_cases {τ : ℍ} {c : ℕ} (hc : c = 0 ∨ c 
     have hs0 : s ≠ 0 := by
       rintro rfl
       rw [zero_pow (by norm_num), eq_comm, div_eq_zero_iff] at hs
-      exact hs.elim hD fun h => hC4_2 (pow_eq_zero_iff (by norm_num) |>.1 h)
+      exact hs.elim hD fun h => hCFourZero (pow_eq_zero_iff (by norm_num) |>.1 h)
     right; left
     refine ⟨xa / s, stageCost / s, ?_, ?_, ?_⟩
     · rw [div_pow, hs]
@@ -222,8 +222,8 @@ private lemma wpDifferenceRatio_cm_cases {τ : ℍ} {c : ℕ} (hc : c = 0 ∨ c 
       rw [show C₄ ^ 12 = (C₄ ^ 3) ^ 4 by ring, h3]
       ring
 
-theorem cm_values_finite_algebraic (hW8 : frickeInvariance) (hWBound : frickeIntegralExpansion) (hScale : wpDifferenceUnits)
-    (hTranslate2 : orbitPolynomialIntegral) (hQProp : SymmetricFunctionsPolynomialInJ) (hIndexJ : latticeJEqJ) (p : ℕ) [Fact p.Prime] {c : ℕ}
+theorem cm_values_finite_algebraic (hFrickeInv : frickeInvariance) (hFrickeExp : frickeIntegralExpansion) (hWpUnits : wpDifferenceUnits)
+    (hOrbitPoly : orbitPolynomialIntegral) (hSymmPoly : SymmetricFunctionsPolynomialInJ) (hIndexJ : latticeJEqJ) (p : ℕ) [Fact p.Prime] {c : ℕ}
     (hc : c = 0 ∨ c = 1728) :
     ∃ S : Set ℂ, S.Finite ∧ (∀ s ∈ S, IsAlgebraic ℚ s) ∧ ∀ (γ : SL(2, ℤ)) (k : Fin 3)
       (a b : Fin 2 → ZMod p), frickeFunction k p a (γ • ellipticReferencePoint c) ∈ S ∧
@@ -233,7 +233,7 @@ theorem cm_values_finite_algebraic (hW8 : frickeInvariance) (hWBound : frickeInt
     rw [hj, ← map_natCast (algebraMap ℚ ℂ)]
     exact isIntegral_algebraMap
   have hint : ∀ k v, IsIntegral ℚ (frickeFunction k p v (ellipticReferencePoint c)) :=
-    isIntegral_frickeFunction hW8 hWBound hQProp p hIntegralQ
+    isIntegral_frickeFunction hFrickeInv hFrickeExp hSymmPoly p hIntegralQ
   set V : Set ℂ := Set.range fun q : Fin 3 × (Fin 2 → ZMod p) =>
     frickeFunction q.1 p q.2 (ellipticReferencePoint c) with hV
   have hStructure : V.Finite := Set.finite_range _
@@ -241,7 +241,7 @@ theorem cm_values_finite_algebraic (hW8 : frickeInvariance) (hWBound : frickeInt
     rintro _ ⟨q, rfl⟩
     exact hint q.1 q.2
   have hChartMem : ∀ (γ : SL(2, ℤ)) k a, frickeFunction k p a (γ • ellipticReferencePoint c) ∈ V := fun γ k a =>
-    ⟨(k, ((γ⁻¹).1.map ((↑) : ℤ → ZMod p)) *ᵥ a), (fricke_function_smul hW8 k p γ a _).symm⟩
+    ⟨(k, ((γ⁻¹).1.map ((↑) : ℤ → ZMod p)) *ᵥ a), (fricke_function_smul hFrickeInv k p γ a _).symm⟩
   let D : ℕ → ℂ → Set ℂ := fun n r => (fun y : ℂ × ℂ => (y.1 - y.2) ^ 12 * r) ''
     ({y : ℂ | y ^ n ∈ V} ×ˢ {y : ℂ | y ^ n ∈ V})
   have hDf : ∀ n r, 0 < n → (D n r).Finite := fun n r hn =>
@@ -282,7 +282,7 @@ theorem cm_values_finite_algebraic (hW8 : frickeInvariance) (hWBound : frickeInt
         exact hChartMem γ 2 b
 
 theorem exists_subfield_extending_valuation {L : Type} [Field L] [NumberField L] (ι : L →+* ℂ)
-    (w : HeightOneSpectrum (𝓞 L)) (S : Set ℂ) (hS : S.Finite) (hSBound3 : ∀ s ∈ S, IsAlgebraic ℚ s) :
+    (w : HeightOneSpectrum (𝓞 L)) (S : Set ℂ) (hS : S.Finite) (hAlgebraic37 : ∀ s ∈ S, IsAlgebraic ℚ s) :
     ∃ (K : Subfield ℂ) (hK : ∀ x : L, ι x ∈ K) (v' : Valuation K ℝ≥0), S ⊆ K ∧
       ValuationExtendsPrimeOrder ι w K hK v' := by
   set E : IntermediateField ℚ ℂ := ι.toRatAlgHom.fieldRange ⊔ IntermediateField.adjoin ℚ S with hE
@@ -290,7 +290,7 @@ theorem exists_subfield_extending_valuation {L : Type} [Field L] [NumberField L]
   have : FiniteDimensional ℚ ι.toRatAlgHom.fieldRange :=
     LinearEquiv.finiteDimensional (AlgEquiv.ofInjectiveField ι.toRatAlgHom).toLinearEquiv
   have : FiniteDimensional ℚ (IntermediateField.adjoin ℚ S) :=
-    IntermediateField.finiteDimensional_adjoin fun s hs => (hSBound3 s hs).isIntegral
+    IntermediateField.finiteDimensional_adjoin fun s hs => (hAlgebraic37 s hs).isIntegral
   have : FiniteDimensional ℚ E := IntermediateField.finiteDimensional_sup _ _
   have : NumberField E := ⟨⟩
   have hEmbedding4 : ∀ x : L, ι x ∈ E := fun x => le_sup_left (a := ι.toRatAlgHom.fieldRange) ⟨x, rfl⟩

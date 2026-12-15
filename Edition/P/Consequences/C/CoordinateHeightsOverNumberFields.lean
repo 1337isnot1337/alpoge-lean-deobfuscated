@@ -18,14 +18,14 @@ theorem ht_algebra_map {F F' : Type} [Field F] [NumberField F] [Field F'] [Numbe
   haveI : Module.Finite F F' := Module.Finite.of_restrictScalars_finite ℚ F F'
   have hF : (finrank ℚ F : ℝ) ≠ 0 := by exact_mod_cast (Module.finrank_pos (R := ℚ) (M := F)).ne'
   have hF' : (finrank F F' : ℝ) ≠ 0 := by exact_mod_cast (Module.finrank_pos (R := F) (M := F')).ne'
-  have hdeg : finrank ℚ F' = finrank ℚ F * finrank F F' := (Module.finrank_mul_finrank ℚ F F').symm
-  have hMapEq12 : logHeight₁ (algebraMap F F' x) = finrank F F' * logHeight₁ x := by
+  have hFinrankTower : finrank ℚ F' = finrank ℚ F * finrank F F' := (Module.finrank_mul_finrank ℚ F F').symm
+  have hLogHeightMap : logHeight₁ (algebraMap F F' x) = finrank F F' * logHeight₁ x := by
     rw [logHeight₁_eq_logHeight, logHeight₁_eq_logHeight, ← CoefficientHeightReduction.log_height_algebra_map]
     congr 1
     funext i
     fin_cases i <;> simp
   show logHeight₁ (algebraMap F F' x) / finrank ℚ F' = logHeight₁ x / finrank ℚ F
-  rw [hMapEq12, hdeg]
+  rw [hLogHeightMap, hFinrankTower]
   push_cast
   field_simp
 

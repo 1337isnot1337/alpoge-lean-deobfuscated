@@ -65,11 +65,11 @@ theorem ProjectiveLatticeUniformization.exists_adapted_basis5 (h : ProjectiveLat
     obtain ⟨C, c1, c2⟩ := h.exists_compact
     obtain ⟨R, hR⟩ := c1.exists_bound_of_continuousOn φ.continuous_of_finiteDimensional.continuousOn
     obtain ⟨v, hWitness⟩ := DFunLike.ne_iff.1 p0
-    obtain ⟨w, hWidthBound, hNotMemRange⟩ := c2 (((R + 1) / φ v) • v)
+    obtain ⟨w, hWSpec19, hNotMemRange⟩ := c2 (((R + 1) / φ v) • v)
     have : φ (((R + 1) / φ v) • v - w) = 0 :=
       p1.le (Submodule.mem_map_of_mem (Submodule.subset_span hNotMemRange))
     rw [map_sub, map_smul, smul_eq_mul, div_mul_cancel₀ _ hWitness, sub_eq_zero] at this
-    have := (le_abs_self _).trans (hR w hWidthBound)
+    have := (le_abs_self _).trans (hR w hWSpec19)
     linarith⟩
   let b := (Module.Free.chooseBasis ℤ L).ofZLatticeBasis ℝ L
   refine ⟨b.reindex (Fintype.equivFinOfCardEq ((Module.finrank_eq_card_basis b).symm.trans
@@ -85,11 +85,11 @@ theorem ProjectiveLatticeUniformization.torsion_preimage_dense (h : ProjectiveLa
   refine fun z => Metric.mem_closure_iff.2 fun ε hε => ?_
   obtain ⟨n, hn⟩ := exists_nat_gt (max 0 (R / ε))
   have n0 : (0 : ℝ) < n := (le_max_left _ _).trans_lt hn
-  obtain ⟨w, hWidthBound, hNotMemRange⟩ := c2 (n • z)
+  obtain ⟨w, hWSpec19, hNotMemRange⟩ := c2 (n • z)
   refine ⟨z - (n : ℝ)⁻¹ • w, ⟨n, by exact_mod_cast n0.ne', ?_⟩, ?_⟩
   · rwa [smul_sub, ← Nat.cast_smul_eq_nsmul ℝ n (_ • w), smul_inv_smul₀ n0.ne']
   · rw [dist_self_sub_right, norm_smul, norm_inv, Real.norm_natCast, inv_mul_lt_iff₀ n0]
-    exact (hR w hWidthBound).trans_lt ((div_lt_iff₀ hε).1 ((le_max_right _ _).trans_lt hn))
+    exact (hR w hWSpec19).trans_lt ((div_lt_iff₀ hε).1 ((le_max_right _ _).trans_lt hn))
 
 theorem ProjectiveLatticeUniformization.laws_of_lattice_preserving_map (h : ProjectiveLatticeUniformization e Λ f)
     (h' : ProjectiveLatticeUniformization e Λ' f') {J : Type} [Fintype J]
@@ -102,9 +102,9 @@ theorem ProjectiveLatticeUniformization.laws_of_lattice_preserving_map (h : Proj
     E) => f (z j))
     (f := fun z => f' (T z)) ⟨isOpen_univ, isPreconnected_univ, a1, fun u _ j => h.ne _, by
       obtain ⟨C, c1, c2⟩ := h.exists_compact
-      choose w hWidthBound hNotMemRange using c2
+      choose w hWSpec19 hNotMemRange using c2
       exact ⟨_, isCompact_univ_pi fun _ => c1, Set.subset_univ _, fun u _ =>
-        ⟨fun j => w (u j), fun j _ => hWidthBound _, fun j => (h.inj _ _).2 (hNotMemRange _)⟩⟩, fun u _ t k => by
+        ⟨fun j => w (u j), fun j _ => hWSpec19 _, fun j => (h.inj _ _).2 (hNotMemRange _)⟩⟩, fun u _ t k => by
       funext j
       obtain ⟨c, hc⟩ := k j
       rw [show fderiv ℂ (fun z : J → E => f (z j)) u = _ from
@@ -121,12 +121,12 @@ theorem ProjectiveLatticeUniformization.laws_of_lattice_preserving_map (h : Proj
       exact hT _ fun j => (h.inj _ _).1 (k j))
   intro a₀
   obtain ⟨p, d, p1, p2, hDecomp44⟩ := R ⟨a₀, trivial⟩
-  obtain ⟨B, l, π, l1, routing_lower_bound, routing_index_count_le_two_pow_T, routing_cost_le_q_mul_overflow⟩ :=
+  obtain ⟨B, l, π, l1, hEval66, hProjComp2, hProjKernel⟩ :=
     exists_coeff_projections (σ := Σ _ : J, ι) e
   obtain ⟨k₀, h₀⟩ := Function.ne_iff.1 p2
-  obtain ⟨b, hb⟩ := not_forall.1 (mt (routing_cost_le_q_mul_overflow (p k₀) _) h₀)
+  obtain ⟨b, hb⟩ := not_forall.1 (mt (hProjKernel (p k₀) _) h₀)
   have hHomogeneous15 : ∀ k, IsWeightedHomogeneous (fun s : Σ _ : J, ι => Finsupp.single s.1 1) (π b (p k)) d :=
-    fun k m hm => p1 k fun c => hm (by rw [routing_lower_bound, c, map_zero])
+    fun k m hm => p1 k fun c => hm (by rw [hEval66, c, map_zero])
   refine ⟨fun k => π b (p k), d, hHomogeneous15, Function.ne_iff.2 ⟨k₀, hb⟩, fun a => ?_⟩
   have key : ∀ k k', eval₂ e (fun s => f (a s.1) s.2) (π b (p k)) * f' (T a) k' =
       eval₂ e (fun s => f (a s.1) s.2) (π b (p k')) * f' (T a) k := fun k k' => by
@@ -158,13 +158,13 @@ theorem ProjectiveLatticeUniformization.laws_of_lattice_preserving_map (h : Proj
     have e2 : e (y k') * eval (fun s => e (x s.1 s.2)) (p k) =
         e (y k) * eval (fun s => e (x s.1 s.2)) (p k') :=
       mul_left_cancel₀ t0 (by linear_combination e (y k') * e1 k - e (y k) * e1 k')
-    have e3 := congrArg (fun z => e (l b z)) e2
-    simp only [l1, ← routing_index_count_le_two_pow_T, map_mul] at e3
+    have hApplied9 := congrArg (fun z => e (l b z)) e2
+    simp only [l1, ← hProjComp2, map_mul] at hApplied9
     simp only [Pi.mul_apply, hx, hy, Pi.smul_apply, smul_eq_mul]
     rw [ht' _ _ (hHomogeneous15 k), ht' _ _ (hHomogeneous15 k'), eval2_mapped_values e fun s : Σ _ : J, ι =>
       x s.1 s.2,
       eval2_mapped_values e fun s : Σ _ : J, ι => x s.1 s.2]
-    linear_combination t' * c' * e3
+    linear_combination t' * c' * hApplied9
   obtain ⟨k', hk⟩ := Function.ne_iff.1 (h'.ne (T a))
   exact ⟨eval₂ e (fun s => f (a s.1) s.2) (π b (p k')) / f' (T a) k', funext fun k => by
     rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, ← key, mul_div_cancel_right₀ _ hk]⟩
@@ -199,13 +199,13 @@ theorem ProjectiveLatticeUniformization.exists_smul_of_theta_equations (h : Proj
     obtain ⟨C, c1, c2⟩ := h.exists_compact
     exact ⟨C, c1, Set.subset_univ _, fun u _ => (c2 u).imp fun w k => ⟨k.1, (h.inj _ _).2 k.2⟩⟩,
     fun u _ => h.vanishing4 u⟩
-  obtain ⟨B, l, π, -, routing_lower_bound, routing_index_count_le_two_pow_T, routing_cost_le_q_mul_overflow⟩ := exists_coeff_projections (σ := ι) e
+  obtain ⟨B, l, π, -, hEval66, hProjComp2, hProjKernel⟩ := exists_coeff_projections (σ := ι) e
   refine (C.exists_point_of_zariski_closure hy fun P hP => ?_).imp fun _ k => k.2
   rw [← sum_homogeneousComponent P, map_sum]
-  refine Finset.sum_eq_zero fun d hd => routing_cost_le_q_mul_overflow _ _ fun b => ?_
+  refine Finset.sum_eq_zero fun d hd => hProjKernel _ _ fun b => ?_
   have q0 := homogeneousComponent_isHomogeneous d P
   have hHomogeneous15 : (π b (homogeneousComponent d P)).IsHomogeneous d :=
-    fun m hm => q0 fun c => hm (by rw [routing_lower_bound, c, map_zero])
+    fun m hm => q0 fun c => hm (by rw [hEval66, c, map_zero])
   refine k _ d hHomogeneous15 fun z => congrFun ((continuous_eval2_2 e (fun i =>
     (continuous_apply i).comp
     h.diff.continuous) _).ext_on h.torsion_preimage_dense continuous_const fun z ⟨n, n0, hn⟩ => ?_) z
@@ -225,11 +225,11 @@ theorem ProjectiveLatticeUniformization.exists_smul_of_theta_equations (h : Proj
     Polynomial.coeff_zero] at e1
   have e2 := eval2_smul_homogeneous (RingHom.id ℂ) c (fun i => e (x i)) q0
   rw [← hx] at e2
-  have e3 : eval (fun i => e (x i)) (homogeneousComponent d P) = 0 :=
+  have hApplied9 : eval (fun i => e (x i)) (homogeneousComponent d P) = 0 :=
     (mul_eq_zero.1 (e2.symm.trans e1)).resolve_left
       (pow_ne_zero _ (theta_scalar_ne_zero h hx))
   change eval₂ e (f z) _ = 0
-  rw [hx, eval2_smul_homogeneous e c _ hHomogeneous15, eval2_mapped_values, routing_index_count_le_two_pow_T, e3,
+  rw [hx, eval2_smul_homogeneous e c _ hHomogeneous15, eval2_mapped_values, hProjComp2, hApplied9,
     map_zero, map_zero, mul_zero]
 
 end ArithBounds.ThetaAlgebraization
@@ -402,12 +402,12 @@ private theorem uniformization_differentiable_at_zero (h : ProjectiveLatticeUnif
   have n : ∀ᶠ z in 𝓝 0, f z j ≠ 0 := (d j).continuousAt.eventually_ne hj
   have m : ∀ z, f z j ≠ 0 → ⊤ ≤ (u z).toSchemeHom ⁻¹ᵁ c.U j := fun z hz =>
     (ProjectiveCoordinateCover.HasProjectiveCoords.chart_iff_is_unit_and_coords_eq c (k.co z) j).1.2 hz.isUnit
-  choose Z hOneLeZ2 hMulVec8 using fun z hz => exists_affine_section_factorization (c.hSegment j) (m z hz)
+  choose Z hInCone4 hMulVec8 using fun z hz => exists_affine_section_factorization (c.hAffine6 j) (m z hz)
   let Z' : E → Γ(A.X.left, c.U j) →+* ℂ := fun z => if hz : f z j ≠ 0 then Z z hz else Z 0 hj
   have e1 : ∀ᶠ z in 𝓝 0, (∀ s, Z' z s = evalSection2 (u z).toSchemeHom (c.U j) s) ∧
-      (u z).toSchemeHom = specMap3 (Z' z) ≫ (c.hSegment j).fromSpec := n.mono fun z hz => by
+      (u z).toSchemeHom = specMap3 (Z' z) ≫ (c.hAffine6 j).fromSpec := n.mono fun z hz => by
     simp only [Z', dite_eq_left hz]
-    exact ⟨hOneLeZ2 z hz, hMulVec8 z hz⟩
+    exact ⟨hInCone4 z hz, hMulVec8 z hz⟩
   have e2 : ∀ s, DifferentiableAt ℂ (fun z => Z' z s) 0 := fun s => by
     obtain ⟨p, hp⟩ := c.gen j s
     refine DifferentiableAt.congr_of_eventuallyEq (f := fun z =>
@@ -426,9 +426,9 @@ private theorem uniformization_differentiable_at_zero (h : ProjectiveLatticeUnif
         mul_div_cancel_left₀ _ hz.1]
       rfl
   refine ⟨u.map_zero, fun W s hs => ?_⟩
-  obtain ⟨k1_2, k2⟩ := section_value_differentiableAt_zero (c.hSegment j).fromSpec e2 (e1.self_of_nhds.2 ▸ hs) s
-  exact ⟨(k1_2.and e1).mono fun x hx => hx.2.2 ▸ hx.1,
-    k2.congr_of_eventuallyEq (e1.mono fun x hx => congrArg (evalSection2 · W s) hx.2)⟩
+  obtain ⟨hSpecFst, hSpecSnd⟩ := section_value_differentiableAt_zero (c.hAffine6 j).fromSpec e2 (e1.self_of_nhds.2 ▸ hs) s
+  exact ⟨(hSpecFst.and e1).mono fun x hx => hx.2.2 ▸ hx.1,
+    hSpecSnd.congr_of_eventuallyEq (e1.mono fun x hx => congrArg (evalSection2 · W s) hx.2)⟩
 
 private theorem exists_collision_of_countable {X : Type} [Countable X] (g : ℂ → X) :
     ∃ s t, s ≠ t ∧ g s = g t := by

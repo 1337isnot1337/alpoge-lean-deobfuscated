@@ -54,11 +54,11 @@ private lemma quotientCurve_jInv_eq {K : Type} [Field K] [CharZero K] (W : Weier
     rintro h0
     rw [h0, mul_zero] at h
     exact hp' h.symm
-  have hPowBound8 : W.Δ ^ (p - 1) * W.Δ = W.Δ ^ p := by rw [← pow_succ, Nat.sub_add_cancel hp]
+  have hDeltaPowSucc : W.Δ ^ (p - 1) * W.Δ = W.Δ ^ p := by rw [← pow_succ, Nat.sub_add_cancel hp]
   unfold torsionInvariant normalizedTorsionProduct
   rw [← quotientCurve_c4_eq]
   field_simp
-  rw [mul_assoc _ (W.Δ ^ (p - 1)), hPowBound8, ← h]
+  rw [mul_assoc _ (W.Δ ^ (p - 1)), hDeltaPowSucc, ← h]
   ring
 
 open Classical in
@@ -104,32 +104,32 @@ private lemma j1728_linear_coeff_eq_gauss_power {K : Type} [Field K] [CharZero K
     (hD : (cyclicQuotientCurve (specialJLaurentCurve K 1728) p T).Δ ≠ 0)
     (hC : (cyclicQuotientCurve (specialJLaurentCurve K 1728) p T).c₄ = HahnSeries.ofPowerSeries ℤ K C)
     (hA : (cyclicQuotientCurve (specialJLaurentCurve K 1728) p T).c₆ = HahnSeries.ofPowerSeries ℤ K A)
-    (hab : (a : K) ^ 2 + b ^ 2 = p) (hInt2 : θ' ^ 2 + 1 = 0)
-    (hCNonneg : constantCoeff C = (a + b * θ') ^ 4 * 1296) (hNonneg : constantCoeff A = 0)
+    (hab : (a : K) ^ 2 + b ^ 2 = p) (hThetaQuadratic : θ' ^ 2 + 1 = 0)
+    (hCConstantCoeff : constantCoeff C = (a + b * θ') ^ 4 * 1296) (hAConstantCoeff : constantCoeff A = 0)
     (hrel : (p : K) * 1296 ^ 2 * coeff 1 A = constantCoeff C ^ 2 * 46656)
     (hφ : isTorsionInvariantExpansion p 1728 T φ) : coeff 1 φ * p ^ 2 = (a + b * θ') ^ 4 := by
-  obtain ⟨hPhiNonneg, hPhiMu⟩ := hφ
+  obtain ⟨hPhiSpec31, hPhiMu⟩ := hφ
   obtain ⟨g, hg⟩ := hPhiMu 2
-  rw [trunc_two_eq_linear_of_const_zero φ hPhiNonneg, j1728_family_jInv_sub_expansion] at hg
-  have hDeltaAux : 1728 * (cyclicQuotientCurve (specialJLaurentCurve K 1728) p T).Δ =
+  rw [trunc_two_eq_linear_of_const_zero φ hPhiSpec31, j1728_family_jInv_sub_expansion] at hg
+  have hQuotientDiscEq : 1728 * (cyclicQuotientCurve (specialJLaurentCurve K 1728) p T).Δ =
       HahnSeries.ofPowerSeries ℤ K (C ^ 3 - A ^ 2) := by
     rw [WeierstrassCurve.c_relation, hC, hA, map_sub, map_pow, map_pow]
-  have hDegBound6 : torsionInvariant (specialJLaurentCurve K 1728) p T *
+  have hTorsionInvariantMulDisc : torsionInvariant (specialJLaurentCurve K 1728) p T *
       HahnSeries.ofPowerSeries ℤ K (C ^ 3 - A ^ 2) = 1728 * HahnSeries.ofPowerSeries ℤ K C ^ 3 := by
-    rw [← hDeltaAux, hQ, hC]
+    rw [← hQuotientDiscEq, hQ, hC]
     field_simp
-  obtain ⟨A', rfl⟩ := X_dvd_iff.mpr hNonneg
+  obtain ⟨A', rfl⟩ := X_dvd_iff.mpr hAConstantCoeff
   have key : (1728 * C ^ 3 - 1728 * (C ^ 3 - (X * A') ^ 2) -
       PowerSeries.C (coeff 1 φ) * (X ^ 2 * (1728 * (1 - X ^ 2)⁻¹)) * (C ^ 3 - (X * A') ^ 2) :
         K⟦X⟧) =
       (X ^ 2 * (1728 * (1 - X ^ 2)⁻¹)) ^ 2 * g * (C ^ 3 - (X * A') ^ 2) := by
     apply HahnSeries.ofPowerSeries_injective (Γ := ℤ) (R := K)
-    simp only [map_sub, map_mul, map_pow, map_ofNat] at hg hDegBound6 ⊢
+    simp only [map_sub, map_mul, map_pow, map_ofNat] at hg hTorsionInvariantMulDisc ⊢
     simp only [Polynomial.aeval_C, Polynomial.aeval_X, Int.cast_ofNat,
       HahnSeries.algebraMap_apply', PowerSeries.algebraMap_apply, Algebra.algebraMap_self,
       RingHom.id_apply] at hg
     linear_combination (HahnSeries.ofPowerSeries ℤ K C ^ 3 -
-      (HahnSeries.ofPowerSeries ℤ K X * HahnSeries.ofPowerSeries ℤ K A') ^ 2) * hg - hDegBound6
+      (HahnSeries.ofPowerSeries ℤ K X * HahnSeries.ofPowerSeries ℤ K A') ^ 2) * hg - hTorsionInvariantMulDisc
   have h3 : (X : K⟦X⟧) ^ 2 * (1728 * A' ^ 2 -
       PowerSeries.C (coeff 1 φ) * (1728 * (1 - X ^ 2)⁻¹) * (C ^ 3 - X ^ 2 * A' ^ 2) -
       X ^ 2 * (1728 * (1 - X ^ 2)⁻¹) ^ 2 * g * (C ^ 3 - X ^ 2 * A' ^ 2)) = 0 := by
@@ -140,22 +140,22 @@ private lemma j1728_linear_coeff_eq_gauss_power {K : Type} [Field K] [CharZero K
     constantCoeff_X, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero, inv_one,
     mul_one, zero_mul, constantCoeff_zero] at h5
   rw [show constantCoeff (1728 : K⟦X⟧) = 1728 from map_ofNat _ _] at h5
-  have h6 : coeff 1 (X * A') = constantCoeff A' := by
+  have hCoeffOneXMul : coeff 1 (X * A') = constantCoeff A' := by
     rw [show (1 : ℕ) = 0 + 1 from rfl, coeff_succ_X_mul, coeff_zero_eq_constantCoeff_apply]
-  rw [h6] at hrel
+  rw [hCoeffOneXMul] at hrel
   have hκ : ((a : K) + b * θ') ≠ 0 := by
     intro h0
-    have hn : ((a : K) + b * θ') * (a - b * θ') = p := by linear_combination hab - (b : K) ^ 2 * hInt2
+    have hn : ((a : K) + b * θ') * (a - b * θ') = p := by linear_combination hab - (b : K) ^ 2 * hThetaQuadratic
     rw [h0, zero_mul] at hn
     exact hp hn.symm
-  have hMapNe2 : constantCoeff C ≠ 0 := by
-    rw [hCNonneg]
+  have hConstC : constantCoeff C ≠ 0 := by
+    rw [hCConstantCoeff]
     exact mul_ne_zero (pow_ne_zero _ hκ) (by norm_num)
   apply mul_left_cancel₀ (show (constantCoeff C ^ 3 * 1296 ^ 4 : K) ≠ 0 from
-    mul_ne_zero (pow_ne_zero _ hMapNe2) (by norm_num))
+    mul_ne_zero (pow_ne_zero _ hConstC) (by norm_num))
   linear_combination (-(1296 ^ 4 * (p : K) ^ 2) / 1728) * h5 +
     ((p : K) * 1296 ^ 2 * constantCoeff A' + constantCoeff C ^ 2 * 46656) * hrel +
-    constantCoeff C ^ 3 * 46656 ^ 2 * hCNonneg
+    constantCoeff C ^ 3 * 46656 ^ 2 * hCConstantCoeff
 
 private lemma j0_family_c4_disc (K : Type) [Field K] :
     (specialJLaurentCurve K 0).c₄ = 1296 * HahnSeries.ofPowerSeries ℤ K X ∧ (specialJLaurentCurve K 0).Δ =
@@ -195,32 +195,32 @@ private lemma j0_linear_coeff_eq_eisenstein_power {K : Type} [Field K] [CharZero
     (hD : (cyclicQuotientCurve (specialJLaurentCurve K 0) p T).Δ ≠ 0)
     (hC : (cyclicQuotientCurve (specialJLaurentCurve K 0) p T).c₄ = HahnSeries.ofPowerSeries ℤ K C)
     (hA : (cyclicQuotientCurve (specialJLaurentCurve K 0) p T).c₆ = HahnSeries.ofPowerSeries ℤ K A)
-    (hab : (a : K) ^ 2 - a * b + b ^ 2 = p) (hInt2 : θ' ^ 2 + θ' + 1 = 0)
-    (hCNonneg : constantCoeff C = 0) (hNonneg : constantCoeff A = (a + b * θ') ^ 6 * 46656)
+    (hab : (a : K) ^ 2 - a * b + b ^ 2 = p) (hThetaQuadratic : θ' ^ 2 + θ' + 1 = 0)
+    (hCConstantCoeff : constantCoeff C = 0) (hAConstantCoeff : constantCoeff A = (a + b * θ') ^ 6 * 46656)
     (hrel : (p : K) * 46656 * coeff 1 C = constantCoeff A * 1296)
     (hφ : isTorsionInvariantExpansion p 0 T φ) : coeff 1 φ * p ^ 3 = (a + b * θ') ^ 6 := by
-  obtain ⟨hPhiNonneg, hPhiMu⟩ := hφ
+  obtain ⟨hPhiSpec31, hPhiMu⟩ := hφ
   obtain ⟨g, hg⟩ := hPhiMu 2
-  rw [trunc_two_eq_linear_of_const_zero φ hPhiNonneg, j0_family_jInv_sub_expansion] at hg
-  have hDeltaAux : 1728 * (cyclicQuotientCurve (specialJLaurentCurve K 0) p T).Δ =
+  rw [trunc_two_eq_linear_of_const_zero φ hPhiSpec31, j0_family_jInv_sub_expansion] at hg
+  have hQuotientDiscEq : 1728 * (cyclicQuotientCurve (specialJLaurentCurve K 0) p T).Δ =
       HahnSeries.ofPowerSeries ℤ K (C ^ 3 - A ^ 2) := by
     rw [WeierstrassCurve.c_relation, hC, hA, map_sub, map_pow, map_pow]
-  have hDegBound6 : torsionInvariant (specialJLaurentCurve K 0) p T *
+  have hTorsionInvariantMulDisc : torsionInvariant (specialJLaurentCurve K 0) p T *
       HahnSeries.ofPowerSeries ℤ K (C ^ 3 - A ^ 2) = 1728 * HahnSeries.ofPowerSeries ℤ K C ^ 3 := by
-    rw [← hDeltaAux, hQ, hC]
+    rw [← hQuotientDiscEq, hQ, hC]
     field_simp
-  obtain ⟨C', rfl⟩ := X_dvd_iff.mpr hCNonneg
+  obtain ⟨C', rfl⟩ := X_dvd_iff.mpr hCConstantCoeff
   have key : (1728 * (X * C') ^ 3 -
       PowerSeries.C (coeff 1 φ) * (X ^ 3 * -(1728 * (1 - X ^ 3)⁻¹)) * ((X * C') ^ 3 - A ^ 2) :
         K⟦X⟧) =
       (X ^ 3 * -(1728 * (1 - X ^ 3)⁻¹)) ^ 2 * g * ((X * C') ^ 3 - A ^ 2) := by
     apply HahnSeries.ofPowerSeries_injective (Γ := ℤ) (R := K)
-    simp only [map_sub, map_mul, map_pow, map_neg, map_ofNat] at hg hDegBound6 ⊢
+    simp only [map_sub, map_mul, map_pow, map_neg, map_ofNat] at hg hTorsionInvariantMulDisc ⊢
     simp only [Polynomial.aeval_C, Polynomial.aeval_X, Int.cast_zero, sub_zero,
       HahnSeries.algebraMap_apply', PowerSeries.algebraMap_apply, Algebra.algebraMap_self,
       RingHom.id_apply] at hg
     linear_combination ((HahnSeries.ofPowerSeries ℤ K X * HahnSeries.ofPowerSeries ℤ K C') ^ 3 -
-      HahnSeries.ofPowerSeries ℤ K A ^ 2) * hg - hDegBound6
+      HahnSeries.ofPowerSeries ℤ K A ^ 2) * hg - hTorsionInvariantMulDisc
   have h3 : (X : K⟦X⟧) ^ 3 * (1728 * C' ^ 3 -
       PowerSeries.C (coeff 1 φ) * -(1728 * (1 - X ^ 3)⁻¹) * (X ^ 3 * C' ^ 3 - A ^ 2) -
       X ^ 3 * (-(1728 * (1 - X ^ 3)⁻¹)) ^ 2 * g * (X ^ 3 * C' ^ 3 - A ^ 2)) = 0 := by
@@ -232,58 +232,58 @@ private lemma j0_linear_coeff_eq_eisenstein_power {K : Type} [Field K] [CharZero
     OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero, inv_one, mul_one, zero_mul,
     zero_sub, neg_zero, constantCoeff_zero] at h5
   rw [show constantCoeff (1728 : K⟦X⟧) = 1728 from map_ofNat _ _] at h5
-  have h6 : coeff 1 (X * C') = constantCoeff C' := by
+  have hCoeffOneXMul : coeff 1 (X * C') = constantCoeff C' := by
     rw [show (1 : ℕ) = 0 + 1 from rfl, coeff_succ_X_mul, coeff_zero_eq_constantCoeff_apply]
-  rw [h6] at hrel
+  rw [hCoeffOneXMul] at hrel
   have hκ : ((a : K) + b * θ') ≠ 0 := by
     intro h0
     have hn : ((a : K) + b * θ') * (a - b - b * θ') = p := by
-      linear_combination hab - (b : K) ^ 2 * hInt2
+      linear_combination hab - (b : K) ^ 2 * hThetaQuadratic
     rw [h0, zero_mul] at hn
     exact hp hn.symm
-  have hCoeffAux16 : constantCoeff A ≠ 0 := by
-    rw [hNonneg]
+  have hConstA : constantCoeff A ≠ 0 := by
+    rw [hAConstantCoeff]
     exact mul_ne_zero (pow_ne_zero _ hκ) (by norm_num)
   apply mul_left_cancel₀ (show (constantCoeff A ^ 2 * 46656 ^ 3 : K) ≠ 0 from
-    mul_ne_zero (pow_ne_zero _ hCoeffAux16) (by norm_num))
+    mul_ne_zero (pow_ne_zero _ hConstA) (by norm_num))
   linear_combination (-(46656 ^ 3 * (p : K) ^ 3) / 1728) * h5 +
     (((p : K) * 46656 * constantCoeff C') ^ 2 +
       (p : K) * 46656 * constantCoeff C' * (constantCoeff A * 1296) +
       (constantCoeff A * 1296) ^ 2) * hrel +
-    constantCoeff A ^ 2 * 1296 ^ 3 * hNonneg
+    constantCoeff A ^ 2 * 1296 ^ 3 * hAConstantCoeff
 
 theorem cm_isogeny_linear_coeff_theorem : TorsionSlopeOfQuotientExpansion := by
-  intro hDegBound6 hELeQ K _ _ p j₀ a b l θ T x₁ xL φ hp hFifth hAlong hT hx₁ hxl hMeasure hφ
-  obtain ⟨C, A, θ', hC, hA, hCases⟩ := hELeQ K p j₀ a b l θ T x₁ xL hp hFifth hAlong hT hx₁ hxl hMeasure
+  intro hTorsionInvariantMulDisc hELeQ K _ _ p j₀ a b l θ T x₁ hXL φ hp hFifth hAlong hT hx₁ hxl hMeasure hφ
+  obtain ⟨C, A, θ', hC, hA, hThetaSpec⟩ := hELeQ K p j₀ a b l θ T x₁ hXL hp hFifth hAlong hT hx₁ hxl hMeasure
   have : CharZero (LaurentSeries K) :=
     charZero_of_injective_algebraMap (algebraMap K (LaurentSeries K)).injective
-  have hpSpec : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
-  rcases hCases with ⟨rfl, hInt2, hCNonneg, hNonneg, hrel⟩ | ⟨rfl, hInt2, hCNonneg, hNonneg, hrel⟩
+  have hPCastNeZero : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  rcases hThetaSpec with ⟨rfl, hThetaQuadratic, hCConstantCoeff, hAConstantCoeff, hrel⟩ | ⟨rfl, hThetaQuadratic, hCConstantCoeff, hAConstantCoeff, hrel⟩
   · have hΔ : (specialJLaurentCurve K 1728).Δ ≠ 0 := by
       rw [(j1728_family_c4_disc K).2]
       refine mul_ne_zero (by norm_num) ?_
       have := ofPowerSeries_ne_zero_of_const_ne_zero (K := K) (f := 1 - X ^ 2) (by simp)
       simpa using this
-    have hV := hDegBound6 (LaurentSeries K) (specialJLaurentCurve K 1728) p T hΔ hp hFifth hT
+    have hV := hTorsionInvariantMulDisc (LaurentSeries K) (specialJLaurentCurve K 1728) p T hΔ hp hFifth hT
     have hab : a ^ 2 + b ^ 2 = (p : ℤ) := by
       rcases hAlong.1 with ⟨_, _, h, _⟩ | ⟨h, _⟩
       · exact h
       · norm_num at h
-    refine ⟨a, b, θ', Or.inl ⟨rfl, hInt2, hab, ?_⟩⟩
-    exact j1728_linear_coeff_eq_gauss_power p a b θ' T φ C A hpSpec (quotientCurve_jInv_eq _ p T hΔ hp.one_lt.le hV)
-      (quotient_disc_ne_zero_of_relation _ p T hΔ hV) hC hA (by exact_mod_cast hab) hInt2 hCNonneg hNonneg hrel hφ
+    refine ⟨a, b, θ', Or.inl ⟨rfl, hThetaQuadratic, hab, ?_⟩⟩
+    exact j1728_linear_coeff_eq_gauss_power p a b θ' T φ C A hPCastNeZero (quotientCurve_jInv_eq _ p T hΔ hp.one_lt.le hV)
+      (quotient_disc_ne_zero_of_relation _ p T hΔ hV) hC hA (by exact_mod_cast hab) hThetaQuadratic hCConstantCoeff hAConstantCoeff hrel hφ
   · have hΔ : (specialJLaurentCurve K 0).Δ ≠ 0 := by
       rw [(j0_family_c4_disc K).2]
       refine mul_ne_zero (by norm_num) ?_
       have := ofPowerSeries_ne_zero_of_const_ne_zero (K := K) (f := X ^ 3 - 1) (by simp)
       simpa using this
-    have hV := hDegBound6 (LaurentSeries K) (specialJLaurentCurve K 0) p T hΔ hp hFifth hT
+    have hV := hTorsionInvariantMulDisc (LaurentSeries K) (specialJLaurentCurve K 0) p T hΔ hp hFifth hT
     have hab : a ^ 2 - a * b + b ^ 2 = (p : ℤ) := by
       rcases hAlong.1 with ⟨h, _⟩ | ⟨_, _, h, _⟩
       · norm_num at h
       · exact h
-    refine ⟨a, b, θ', Or.inr ⟨rfl, hInt2, hab, ?_⟩⟩
-    exact j0_linear_coeff_eq_eisenstein_power p a b θ' T φ C A hpSpec (quotientCurve_jInv_eq _ p T hΔ hp.one_lt.le hV)
-      (quotient_disc_ne_zero_of_relation _ p T hΔ hV) hC hA (by exact_mod_cast hab) hInt2 hCNonneg hNonneg hrel hφ
+    refine ⟨a, b, θ', Or.inr ⟨rfl, hThetaQuadratic, hab, ?_⟩⟩
+    exact j0_linear_coeff_eq_eisenstein_power p a b θ' T φ C A hPCastNeZero (quotientCurve_jInv_eq _ p T hΔ hp.one_lt.le hV)
+      (quotient_disc_ne_zero_of_relation _ p T hΔ hV) hC hA (by exact_mod_cast hab) hThetaQuadratic hCConstantCoeff hAConstantCoeff hrel hφ
 
 end ArithmeticResults

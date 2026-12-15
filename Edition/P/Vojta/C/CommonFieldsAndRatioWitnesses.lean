@@ -14,15 +14,15 @@ theorem exists_common_field_realization {ι K K' : Type} [Field K] [Field K'] (w
   let I := RingHom.ker f
   have hI : ∀ q ∈ I, (aeval w' : MvPolynomial ι ℤ →ₐ[ℤ] K').toRingHom q = 0 := fun q hq =>
     (h q).1 (RingHom.mem_ker.1 hq)
-  let hFirstCond : MvPolynomial ι ℤ ⧸ I →+* K := RingHom.kerLift f
-  have h1 : Function.Injective hFirstCond := RingHom.kerLift_injective f
-  let hSum8 : MvPolynomial ι ℤ ⧸ I →+* K' := Ideal.Quotient.lift I _ hI
-  have h2 : Function.Injective hSum8 := by
-    refine (injective_iff_map_eq_zero hSum8).2 fun a ha => ?_
+  let kerLift2 : MvPolynomial ι ℤ ⧸ I →+* K := RingHom.kerLift f
+  have h1 : Function.Injective kerLift2 := RingHom.kerLift_injective f
+  let quotientLift : MvPolynomial ι ℤ ⧸ I →+* K' := Ideal.Quotient.lift I _ hI
+  have h2 : Function.Injective quotientLift := by
+    refine (injective_iff_map_eq_zero quotientLift).2 fun a ha => ?_
     obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective a
     have hq : aeval w' q = 0 := ha
     exact Ideal.Quotient.eq_zero_iff_mem.2 (RingHom.mem_ker.2 ((h q).2 hq))
-  let _ : IsDomain (MvPolynomial ι ℤ ⧸ I) := h1.isDomain hFirstCond
+  let _ : IsDomain (MvPolynomial ι ℤ ⧸ I) := h1.isDomain kerLift2
   refine ⟨FractionRing (MvPolynomial ι ℤ ⧸ I), inferInstance, IsFractionRing.lift h1, IsFractionRing.lift h2,
     fun i => algebraMap _ _ (Ideal.Quotient.mk I (X i)), ?_, ?_⟩
   · funext i
@@ -57,7 +57,7 @@ def TwistedRatioWitness {k : Type} [Field k] (r n N : ℕ) (x γ : ℕ → k) (�
 theorem ratio_condition_iff_exists_witness {k : Type} [Field k] (r : ℕ) (x : ℕ → k) (n N : ℕ) (γ : ℕ → k) (τ : k) :
     Vojta.oddIntegralityCertificate r x n N γ τ ↔ ∃ f, f ≠ 0 ∧ TwistedRatioWitness r n N x γ τ f := Iff.rfl
 
-theorem map_ratio_witness_iff2 (uniformThetaSelfBound : Vojta.IntegralityBoundAxioms) {k k' : Type} [Field k] [Field k'] (φ : k →+* k') (r n N : ℕ)
+theorem map_ratio_witness_iff2 (hAxioms : Vojta.IntegralityBoundAxioms) {k k' : Type} [Field k] [Field k'] (φ : k →+* k') (r n N : ℕ)
     (x γ : ℕ → k) (τ f : k) : TwistedRatioWitness r n N (φ ∘ x) (φ ∘ γ) (φ τ) (φ f) ↔ TwistedRatioWitness r n N x γ τ f := by
   have key : ∀ l i e : ℕ, ((φ ∘ x) (2 * l + 1) = 0 ∨ Vojta.ApproximationCondition N (φ f * (φ ∘ x) (2 * i) ^ n * φ τ ^ e /
       (φ ∘ x) (2 * l + 1) ^ n) fun u => if u % 2 = 0 then (φ ∘ γ) (u / 2) else
@@ -72,14 +72,14 @@ theorem map_ratio_witness_iff2 (uniformThetaSelfBound : Vojta.IntegralityBoundAx
       funext u
       simp only [Function.comp_apply, Vojta.truncateCoordinates]
       split_ifs <;> simp [map_div₀]
-    rw [hy, hz, uniformThetaSelfBound.map, Function.comp_apply, map_eq_zero]
+    rw [hy, hz, hAxioms.map, Function.comp_apply, map_eq_zero]
   unfold TwistedRatioWitness
   simp only [key]
 
-theorem ratio_condition_mono (uniformThetaSelfBound : Vojta.IntegralityBoundAxioms) {k : Type} [Field k] {r n N N' : ℕ} {x γ : ℕ → k} {τ : k} (h : N ≤ N')
+theorem ratio_condition_mono (hAxioms : Vojta.IntegralityBoundAxioms) {k : Type} [Field k] {r n N N' : ℕ} {x γ : ℕ → k} {τ : k} (h : N ≤ N')
     (hn : Vojta.oddIntegralityCertificate r x n N γ τ) : Vojta.oddIntegralityCertificate r x n N' γ τ := by
   obtain ⟨f, hf, hb⟩ := hn
-  exact ⟨f, hf, fun l hl i hi e he => (hb l hl i hi e he).imp_right (uniformThetaSelfBound.mono h)⟩
+  exact ⟨f, hf, fun l hl i hi e he => (hb l hl i hi e he).imp_right (hAxioms.mono h)⟩
 
 theorem proj_truncate_iff (E : List SearchProcedure2) (r : ℕ) (x : ℕ → ℂ) : Vojta.Proj E r (Vojta.truncateCoordinates r x) ↔ Vojta.Proj E r x := by
   show (∃ y, _) ↔ ∃ y, _

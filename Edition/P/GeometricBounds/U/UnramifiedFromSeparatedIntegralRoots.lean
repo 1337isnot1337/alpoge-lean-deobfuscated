@@ -38,19 +38,19 @@ lemma inertia_unit_difference_false {F L : Type} [Field F] [Field L] [NumberFiel
     (hx : FinitePlace.mk Q x ≤ 1) (hy : FinitePlace.mk Q y ≤ 1)
     (hd : FinitePlace.mk Q (y - x) = 1) : False := by
   obtain ⟨n, d, hnd⟩ := Q.exists_primeCompl_mul_eq_of_integer x (valuation_le_one_of_finite_place_le_one Q x hx)
-  obtain ⟨m, e, hmError⟩ := Q.exists_primeCompl_mul_eq_of_integer y (valuation_le_one_of_finite_place_le_one Q y hy)
+  obtain ⟨m, e, hMulEq⟩ := Q.exists_primeCompl_mul_eq_of_integer y (valuation_le_one_of_finite_place_le_one Q y hy)
   set D : 𝓞 L := (d : 𝓞 L) * e with hD
-  have hDAux7 : D ∉ Q.asIdeal := (Q.asIdeal.primeCompl.mul_mem d.2 e.2 : _)
+  have hDNotMem : D ∉ Q.asIdeal := (Q.asIdeal.primeCompl.mul_mem d.2 e.2 : _)
   set a : 𝓞 L := n * e
   set b : 𝓞 L := m * d
   have ha : algebraMap (𝓞 L) L a = x * algebraMap (𝓞 L) L D := by
     simp only [a, D, map_mul, ← hnd]; ring
   have hb : algebraMap (𝓞 L) L b = y * algebraMap (𝓞 L) L D := by
-    simp only [b, D, map_mul, ← hmError]; ring
-  have hOff2 : ∀ z : 𝓞 L, algebraMap (𝓞 L) L (σ • z) = σ (algebraMap (𝓞 L) L z) := fun z => rfl
+    simp only [b, D, map_mul, ← hMulEq]; ring
+  have hSmulMap : ∀ z : 𝓞 L, algebraMap (𝓞 L) L (σ • z) = σ (algebraMap (𝓞 L) L z) := fun z => rfl
   have key : D * (σ • a) = (σ • D) * b := by
     apply FaithfulSMul.algebraMap_injective (𝓞 L) L
-    simp only [map_mul, hOff2, ha, hb, map_mul, hxy]; ring
+    simp only [map_mul, hSmulMap, ha, hb, map_mul, hxy]; ring
   have hmem : D * (b - a) ∈ Q.asIdeal := by
     have h1 := (Ideal.mem_inertia.1 hσ) a
     have h2 := (Ideal.mem_inertia.1 hσ) D
@@ -59,9 +59,9 @@ lemma inertia_unit_difference_false {F L : Type} [Field F] [Field L] [NumberFiel
     rw [this]
     exact Q.asIdeal.sub_mem (Q.asIdeal.mul_mem_left _ h1) (Q.asIdeal.mul_mem_right _ h2)
   have hba : b - a ∈ Q.asIdeal :=
-    (Q.isPrime.mem_or_mem hmem).resolve_left hDAux7
+    (Q.isPrime.mem_or_mem hmem).resolve_left hDNotMem
   have hlt := (finitePlace_lt_one_iff_mem Q (b - a)).2 hba
-  have heq := (finite_place_eq_one_iff_not_mem Q D).2 hDAux7
+  have heq := (finite_place_eq_one_iff_not_mem Q D).2 hDNotMem
   have : algebraMap (𝓞 L) L (b - a) = (y - x) * algebraMap (𝓞 L) L D := by
     rw [map_sub, ha, hb]; ring
   rw [this, map_mul, hd, heq] at hlt
@@ -90,12 +90,12 @@ theorem unramified_of_integral_roots : UnramifiedOfIntegralRoots := by
       have hij : j ≠ i := fun h => hNonzero (by rw [← hj, h])
       exact unramified_of_integral_roots.inertia_unit_difference_false Q σ hσ (β i) (β j) hj.symm
         ((hβ _ hQ i).1) ((hβ _ hQ j).1) ((hβ _ hQ j).2 i hij)
-    have hAdjoinEq3 : Algebra.adjoin F (Set.range β) = ⊤ := by
+    have hAdjoinTop : Algebra.adjoin F (Set.range β) = ⊤ := by
       rw [← IntermediateField.adjoin_toSubalgebra_of_isAlgebraic
         (fun x _ => Algebra.IsAlgebraic.isAlgebraic x), hadj]
       exact IntermediateField.top_toSubalgebra
     apply AlgEquiv.coe_toAlgHom_injective
-    apply AlgHom.ext_of_adjoin_eq_top hAdjoinEq3
+    apply AlgHom.ext_of_adjoin_eq_top hAdjoinTop
     rintro _ ⟨i, rfl⟩
     exact hfix i
   have hcard : Nat.card (P.inertia (L ≃ₐ[F] L)) = 1 := by

@@ -21,7 +21,7 @@ public import P.Arithmetic.F.FrameBoundsFromSplittingFields
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields.ExplicitBoundsAndTwoVarietyInputs
+namespace ArithmeticCore.hData34.PlaneModels
 open NumberField Module IntermediateField StatementData Height
 
 namespace NumberFieldHeightFacts
@@ -63,11 +63,11 @@ theorem exists_uniform_encard_height_le (d : ℕ) (H : ℝ) : ∃ B : ℕ, ∀ (
   choose B hB using fun e : ℕ => ArithmeticCore.UniformDegreeBound2.northcott_finite e (e * H)
   refine ⟨∑ e ∈ Finset.range (d + 1), B e, fun F _ _ hd => ?_⟩
   have hpos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hLevelSet : {x : F | ht x ≤ H} = {t : F | logHeight₁ t ≤ (finrank ℚ F : ℝ) * H} := by
+  have hHeightSetEq : {x : F | ht x ≤ H} = {t : F | logHeight₁ t ≤ (finrank ℚ F : ℝ) * H} := by
     ext x
     simp only [Set.mem_ofPred_eq, log_height_one_eq_finrank_mul_ht2]
     constructor <;> intro h <;> nlinarith
-  rw [hLevelSet]
+  rw [hHeightSetEq]
   calc _ ≤ (B (finrank ℚ F) : ℕ∞) := hB _ F rfl
     _ ≤ _ := by
         exact_mod_cast Finset.single_le_sum (f := B) (fun i _ => Nat.zero_le _)
@@ -94,4 +94,4 @@ end NumberFieldHeightFacts
 theorem number_field_height_facts : NumberFieldHeightFacts :=
   ⟨NumberFieldHeightFacts.log_discr_le_of_generators_height_le, NumberFieldHeightFacts.exists_uniform_encard_height_le, NumberFieldHeightFacts.ht_map4⟩
 
-end ArithmeticCore.forAllCurveFunctionFields.ExplicitBoundsAndTwoVarietyInputs
+end ArithmeticCore.hData34.PlaneModels

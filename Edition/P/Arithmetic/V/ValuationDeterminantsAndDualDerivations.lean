@@ -18,7 +18,7 @@ theorem exists_dual_derivations_jacobian_factor {k K : Type} [Field k] [Field K]
       ∀ z, logJacobian4 D z = logJacobian4 D u * logJacobian4 Datum2 z := by
   set M : Matrix (Fin p) (Fin p) K := Matrix.of fun i b => Datum2 i (τ b) with hM
   set W : Matrix (Fin p) (Fin p) K := Matrix.of fun a i => D₀ a (u i) / u i with hW
-  have hMAux7 : M * W = 1 := by
+  have hMW : M * W = 1 := by
     ext i j
     simp only [hM, hW, mul_apply, of_apply, one_apply]
     have := hE (Datum2 i) j
@@ -27,24 +27,24 @@ theorem exists_dual_derivations_jacobian_factor {k K : Type} [Field k] [Field K]
     split_ifs with h
     · subst h; exact div_self (hu i)
     · simp
-  have hWRelation : W * M = 1 := _root_.mul_eq_one_comm.mp hMAux7
+  have hWM : W * M = 1 := _root_.mul_eq_one_comm.mp hMW
   have hsum : ∀ (c : Fin p → K) x, (∑ i, c i • Datum2 i : Derivation k K K) x = ∑ i, c i * Datum2 i x := by
     intro c x
     rw [show ((∑ i, c i • Datum2 i : Derivation k K K) : K → K) = ∑ i, c i • (Datum2 i : K → K) from
       (map_sum (Derivation.coeFnAddMonoidHom : Derivation k K K →+ (K → K)) _ _).trans (by simp [Derivation.coe_smul])]
     simp [Finset.sum_apply]
-  have hJac : ∀ z, logJacobian4 (fun a => ∑ i, W a i • Datum2 i) z = W.det * logJacobian4 Datum2 z := by
+  have hDetMul : ∀ z, logJacobian4 (fun a => ∑ i, W a i • Datum2 i) z = W.det * logJacobian4 Datum2 z := by
     intro z
     rw [logJacobian4, logJacobian4, ← det_mul]
     congr 1
     ext a j
     simp only [of_apply, hsum, mul_apply, Finset.sum_div, mul_div_assoc]
-  have hDetW : W.det ≠ 0 := by
+  have hDetNe : W.det ≠ 0 := by
     intro h
-    have := congrArg det hWRelation
+    have := congrArg det hWM
     rw [det_mul, h, zero_mul, det_one] at this
     exact zero_ne_one this
-  have hUnitAux : logJacobian4 Datum2 u = 1 := by
+  have hDetOne : logJacobian4 Datum2 u = 1 := by
     rw [logJacobian4]
     convert det_one (n := Fin p) (R := K)
     ext i j
@@ -54,13 +54,13 @@ theorem exists_dual_derivations_jacobian_factor {k K : Type} [Field k] [Field K]
     · simp
   refine ⟨fun a => ∑ i, W a i • Datum2 i, ?_, ?_, ?_⟩
   · intro a b
-    have := congrFun (congrFun hWRelation a) b
+    have := congrFun (congrFun hWM a) b
     simp only [mul_apply, one_apply, hM, of_apply] at this
     simp only [hsum]
     exact this
-  · rw [hJac, hUnitAux, mul_one]; exact hDetW
+  · rw [hDetMul, hDetOne, mul_one]; exact hDetNe
   · intro z
-    rw [hJac, hJac, hUnitAux, mul_one]
+    rw [hDetMul, hDetMul, hDetOne, mul_one]
 
 theorem exists_pivot_with_integral_coords {L : Type} [Field L] (valRing3 : ValuationSubring L) {p : ℕ} (Y : Finset L)
     (g : L → Fin p → L) (h : ∃ u : Fin p → L, (∀ i, u i ∈ Y) ∧ (Matrix.of fun a i => g (u i) a).det ≠ 0) :
@@ -69,13 +69,13 @@ theorem exists_pivot_with_integral_coords {L : Type} [Field L] (valRing3 : Valua
   classical
   set G : (Fin p → L) → L := fun u => (Matrix.of fun a i => g (u i) a).det with hG
   set U := (Fintype.piFinset fun _ : Fin p => Y).filter fun u => G u ≠ 0 with hU
-  have hNonzero : U.Nonempty := by
+  have hUNonempty : U.Nonempty := by
     obtain ⟨u, hu, hd⟩ := h
     exact ⟨u, by simp [hU, Fintype.mem_piFinset, hu, hG, hd]⟩
-  obtain ⟨u, hFormula2, hmax⟩ := U.exists_max_image (fun u => valRing3.valuation (G u)) hNonzero
-  simp only [hU, Finset.mem_filter, Fintype.mem_piFinset] at hFormula2
-  obtain ⟨hFirstMem5, hu0⟩ := hFormula2
-  refine ⟨u, hFirstMem5, hu0, fun y hy => ?_⟩
+  obtain ⟨u, huU2, hmax⟩ := U.exists_max_image (fun u => valRing3.valuation (G u)) hUNonempty
+  simp only [hU, Finset.mem_filter, Fintype.mem_piFinset] at huU2
+  obtain ⟨huU, hu0⟩ := huU2
+  refine ⟨u, huU, hu0, fun y hy => ?_⟩
   set A : Matrix (Fin p) (Fin p) L := Matrix.of fun a i => g (u i) a with hA
   refine ⟨fun i => A.cramer (g y) i / A.det, fun i => ?_, ?_⟩
   · rw [← valRing3.valuation_le_one_iff, map_div₀, div_le_one₀ (zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr (by simpa [hG] using hu0)))]
@@ -94,10 +94,10 @@ theorem exists_pivot_with_integral_coords {L : Type} [Field L] (valRing3 : Valua
       refine ⟨fun j => ?_, h0⟩
       by_cases hj : j = i
       · subst hj; simpa using hy
-      · simpa [Function.update_of_ne hj] using hFirstMem5 j
-  · have hMapEq := mulVec_cramer A (g y)
+      · simpa [Function.update_of_ne hj] using huU j
+  · have hCramer := mulVec_cramer A (g y)
     ext a
-    have := congrFun hMapEq a
+    have := congrFun hCramer a
     simp only [mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, hA, of_apply] at this
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     have hd : A.det ≠ 0 := by simpa [hG] using hu0
@@ -113,11 +113,11 @@ theorem det_valuation_lt_one_of_rational_relation {K : Type} [Field K] [CharZero
   classical
   set π := IsLocalRing.residue O
   set A' : Matrix (Fin p) (Fin p) O := Matrix.of fun i j => ⟨A i j, hA i j⟩ with hA'
-  have hDetAux4 : (A'.det : K) = A.det := by
+  have hDetCast : (A'.det : K) = A.det := by
     rw [show A = A'.map (O.subtype) by ext i j; simp [hA']]
     simpa using (RingHom.map_det O.subtype A')
   set q' : Fin p → IsLocalRing.ResidueField O := fun i => π ⟨q i, hQ (q i)⟩ with hq'
-  have hqPos2 : q' ≠ 0 := by
+  have hqNe : q' ≠ 0 := by
     intro h0
     apply hq
     ext i
@@ -139,10 +139,10 @@ theorem det_valuation_lt_one_of_rational_relation {K : Type} [Field K] [CharZero
     rw [ValuationSubring.valuation_lt_one_iff]
     convert h j using 2
     simp [hA']
-  have hd : (A'.map π).det = 0 := Matrix.exists_vecMul_eq_zero_iff.mp ⟨q', hqPos2, hB⟩
+  have hd : (A'.map π).det = 0 := Matrix.exists_vecMul_eq_zero_iff.mp ⟨q', hqNe, hB⟩
   have h0 : π A'.det = 0 := by rw [RingHom.map_det]; exact hd
   rw [IsLocalRing.residue_eq_zero_iff] at h0
-  rw [← hDetAux4]
+  rw [← hDetCast]
   exact (ValuationSubring.valuation_lt_one_iff O _).mp h0
 
 theorem det_mem_valuation_subring10 {K : Type} [Field K] (O : ValuationSubring K) {p : ℕ} (A : Matrix (Fin p) (Fin p) K)

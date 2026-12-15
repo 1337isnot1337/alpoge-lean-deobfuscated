@@ -40,23 +40,23 @@ theorem size_inv_of_ne_zero [NumberField L] {r : ℕ} (hr : finrank ℚ L ≤ r)
   have a := one_le_of_size h
   obtain ⟨⟨b, hBPos6, hBBound9, bi⟩, h⟩ := h
   have n0 : (b : L) ≠ 0 := Nat.cast_ne_zero.2 hBPos6.ne'
-  have hbStep : Size2 A (b : L) := ⟨⟨1, one_pos, by simpa using a, (natCast_bounded 1).mul (natCast_bounded b)⟩, fun ι => by simpa using hBBound9⟩
+  have hIntegralB : Size2 A (b : L) := ⟨⟨1, one_pos, by simpa using a, (natCast_bounded 1).mul (natCast_bounded b)⟩, fun ι => by simpa using hBBound9⟩
   have q : Size2 ((A ^ 2) ^ r) ((b : L) * x)⁻¹ := inv_integral_denominator_and_norm_bound hr bi (mul_ne_zero n0 x0) (one_le_pow₀ a) fun ι => by
     rw [map_mul, norm_mul, sq]
-    exact mul_le_mul (hbStep.2 ι) (h ι) (norm_nonneg _) (zero_le_one.trans a)
-  have e := mul q hbStep
+    exact mul_le_mul (hIntegralB.2 ι) (h ι) (norm_nonneg _) (zero_le_one.trans a)
+  have e := mul q hIntegralB
   rwa [← pow_mul, ← pow_succ, mul_inv_rev, inv_mul_cancel_right₀ n0] at e
 theorem size_root_of_coeff_bounds [NumberField L] {r m : ℕ} (hr : finrank ℚ L ≤ r) (A2 : 2 ≤ A) {f : Polynomial L} (hfNe2 : f ≠ 0) (dg : f.natDegree ≤ m) (h : ∀ i ≤ m, Size2 A (f.coeff i))
     (e : f.IsRoot y) : Size2 (A ^ (m + 1 + (2 * r + 1) + 1)) y := by
   have a : 1 ≤ A := one_le_two.trans A2
   have hLeadNe5 : f.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.2 hfNe2
-  obtain ⟨⟨c, c0, combinedOffset, ci⟩, k⟩ : Size2 _ f.leadingCoeff⁻¹ := size_inv_of_ne_zero hr (h _ dg) hLeadNe5
+  obtain ⟨⟨c, c0, hCSpec, ci⟩, k⟩ : Size2 _ f.leadingCoeff⁻¹ := size_inv_of_ne_zero hr (h _ dg) hLeadNe5
   choose! b hb using fun i hi => (h i hi).1
   have p1 : 1 ≤ A ^ (2 * r + 1) := one_le_pow₀ a
   refine ⟨⟨(∏ i ∈ Finset.range (m + 1), b i) * c, Nat.mul_pos (Finset.prod_pos fun i hi => (hb i (Finset.mem_range_succ_iff.1 hi)).1) c0, ?_, ?_⟩, fun ι => ?_⟩
   · refine le_trans ?_ (pow_le_pow_right₀ a (Nat.le_succ _))
     rw [Nat.cast_mul, pow_add, Nat.cast_prod]
-    refine mul_le_mul ((Finset.prod_le_prod₀ (fun _ _ => Nat.cast_nonneg _) fun i hi => (hb i (Finset.mem_range_succ_iff.1 hi)).2.1).trans_eq ?_) combinedOffset c.cast_nonneg (by positivity)
+    refine mul_le_mul ((Finset.prod_le_prod₀ (fun _ _ => Nat.cast_nonneg _) fun i hi => (hb i (Finset.mem_range_succ_iff.1 hi)).2.1).trans_eq ?_) hCSpec c.cast_nonneg (by positivity)
     rw [Finset.prod_const, Finset.card_range]
   · have q := lead (f := Polynomial.C ((∏ i ∈ Finset.range (m + 1), b i : ℕ) : L) * f) (y := y) (fun i => by
       rw [Polynomial.coeff_C_mul]
@@ -108,13 +108,13 @@ theorem SmoothHypersurfaces2.specialized_root_size_bound : SmoothHypersurfaces2.
     (Finset.single_le_sum (f := c) (fun _ _ => Nat.zero_le _) (Finset.mem_range_succ_iff.2 hi)).trans (Nat.le_succ _)⟩
   refine ⟨2 ^ (s * (Q.natDegree + 1 + (2 * r + 1) + 1)), fun L _ _ a y H hr H1 ha hLeadNe5 e => ?_⟩
   have G2 : 2 ≤ 2 * H := by linarith
-  have hOneLe11 : 1 ≤ 2 * H := by linarith
+  have hOneLeTwoH : 1 ≤ 2 * H := by linarith
   refine mono (size_root_of_coeff_bounds (A := (2 * H) ^ s) (m := Q.natDegree) (f := Q.map (MvPolynomial.aeval a : MvPolynomial (Fin p) ℚ →ₐ[ℚ] L).toRingHom) hr
-    (G2.trans (le_self_pow₀ hOneLe11 s1)) (fun z => hLeadNe5 ?_) Polynomial.natDegree_map_le (fun i hi => ?_) ((Polynomial.eval_map _ _).trans e)) ?_
+    (G2.trans (le_self_pow₀ hOneLeTwoH s1)) (fun z => hLeadNe5 ?_) Polynomial.natDegree_map_le (fun i hi => ?_) ((Polynomial.eval_map _ _).trans e)) ?_
   · have q := congrArg (fun g => Polynomial.coeff g Q.natDegree) z
     beta_reduce at q
     rwa [Polynomial.coeff_map] at q
   · rw [Polynomial.coeff_map]
-    exact mono (hc i L a _ G2 fun j => mono (ha j) (by linarith)) (pow_le_pow_right₀ hOneLe11 (hs i hi))
+    exact mono (hc i L a _ G2 fun j => mono (ha j) (by linarith)) (pow_le_pow_right₀ hOneLeTwoH (hs i hi))
   · rw [← pow_mul, mul_pow, Nat.cast_pow, Nat.cast_ofNat]
     exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ H1 Nat.lt_two_pow_self.le) (by positivity)

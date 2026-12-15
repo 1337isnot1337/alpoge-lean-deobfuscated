@@ -51,10 +51,10 @@ theorem derivation_dependence_of_local_freeness : TangentStep := by
   intro _ A B k _ _ _ _ _ _ _ hloc d d' u f
   obtain ⟨s, hs, hP⟩ := hloc
   obtain ⟨r, hrs, hr⟩ := derivation_dependence_of_local_freeness.exists_map_ne_zero_of_span_eq_top (k := k) s hs
-  have hOff2 := hP r hrs
-  rw [← IsScalarTower.algebraMap_eq A B (Localization.Away r)] at hOff2
+  have hConst := hP r hrs
+  rw [← IsScalarTower.algebraMap_eq A B (Localization.Away r)] at hConst
   have : Algebra.IsStandardSmoothOfRelativeDimension 1 A (Localization.Away r) :=
-    (RingHom.isStandardSmoothOfRelativeDimension_algebraMap 1).mp hOff2
+    (RingHom.isStandardSmoothOfRelativeDimension_algebraMap 1).mp hConst
   let σ : Localization.Away r →+* k := IsLocalization.Away.lift r hr.isUnit
   let _ : Algebra (Localization.Away r) k := σ.toAlgebra
   have : IsScalarTower B (Localization.Away r) k :=

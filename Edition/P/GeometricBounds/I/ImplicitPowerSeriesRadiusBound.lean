@@ -70,7 +70,7 @@ private theorem one_add_pow_le_one_add_two_mul2 {x : ℝ} (hx : 0 ≤ x) (n : �
     rw [pow_succ]
     nlinarith
 
-private theorem sum_pow_succ_le_two_mul {q : ℝ} (hqPos2 : 0 ≤ q) (hq : q ≤ 1 / 2) (n : ℕ) :
+private theorem sum_pow_succ_le_two_mul {q : ℝ} (hqNonneg6 : 0 ≤ q) (hq : q ≤ 1 / 2) (n : ℕ) :
     ∑ k ∈ range n, q ^ (k + 1) ≤ 2 * q := by
   have key : ∀ n : ℕ, ∑ k ∈ range n, q ^ (k + 1) ≤ 2 * q - 2 * q ^ (n + 1) := by
     intro n
@@ -78,11 +78,11 @@ private theorem sum_pow_succ_le_two_mul {q : ℝ} (hqPos2 : 0 ≤ q) (hq : q ≤
     | zero => simp
     | succ n ih =>
       rw [sum_range_succ]
-      have h1 : 0 ≤ q ^ (n + 1) := pow_nonneg hqPos2 _
+      have h1 : 0 ≤ q ^ (n + 1) := pow_nonneg hqNonneg6 _
       have h2 : q ^ (n + 1 + 1) = q * q ^ (n + 1) := by ring
       nlinarith
   have := key n
-  have : 0 ≤ q ^ (n + 1) := pow_nonneg hqPos2 _
+  have : 0 ≤ q ^ (n + 1) := pow_nonneg hqNonneg6 _
   linarith
 
 private theorem coeff_X_mul_pow_zero_of_lt (W : PowerSeries R) {m k : ℕ} (h : m < k) : coeff m ((X * W) ^ k) = 0 := by
@@ -92,29 +92,29 @@ private theorem coeff_X_mul_pow_zero_of_lt (W : PowerSeries R) {m k : ℕ} (h : 
   · rfl
 
 theorem implicit_series_weight_le_half (ν : RingSeminorm R) (hν : ν 1 ≤ 1) {a : ℕ} (ha : 0 < a) {t : R}
-    (hat : (a : R) * t = 1) {T M B : ℝ} (hT : ν t ≤ T) (hT1 : 1 ≤ T) (hM : 1 ≤ M) (hB : 1 ≤ B)
+    (hat : (a : R) * t = 1) {T M B : ℝ} (hT : ν t ≤ T) (hOneLeT25 : 1 ≤ T) (hM : 1 ≤ M) (hB : 1 ≤ B)
     {W E : PowerSeries R} (hW : constantCoeff W = 1) (hE : ∀ k, ν (coeff k E) ≤ M * B ^ k)
     (heq : ∀ n, coeff n (W ^ a) = coeff n (∑ k ∈ range (n + 1), C (coeff k E) * (X * W) ^ k)) (N : ℕ) :
     weightedCoeffSum ν (1 / (32 * a ^ 2 * T ^ 2 * M * B)) N (W - 1) ≤ 1 / 2 := by
-  have hA7 : (1 : ℝ) ≤ a := by exact_mod_cast ha
-  have hT0 : 0 < T := by linarith
-  have hMBound : 0 < M := by linarith
+  have hOneLeA : (1 : ℝ) ≤ a := by exact_mod_cast ha
+  have hTPos : 0 < T := by linarith
+  have hMPos : 0 < M := by linarith
   have hB0 : 0 < B := by linarith
-  have hProdBound : (1 : ℝ) ≤ a ^ 2 * T ^ 2 * M :=
-    one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (one_le_pow₀ hA7) (one_le_pow₀ hT1)) hM
-  obtain ⟨r, hrDef⟩ : ∃ r : ℝ, r = 1 / (32 * a ^ 2 * T ^ 2 * M * B) := ⟨_, rfl⟩
-  have hr0 : 0 < r := by rw [hrDef]; positivity
+  have hOneLeProd : (1 : ℝ) ≤ a ^ 2 * T ^ 2 * M :=
+    one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (one_le_pow₀ hOneLeA) (one_le_pow₀ hOneLeT25)) hM
+  obtain ⟨r, hRDef⟩ : ∃ r : ℝ, r = 1 / (32 * a ^ 2 * T ^ 2 * M * B) := ⟨_, rfl⟩
+  have hr0 : 0 < r := by rw [hRDef]; positivity
   obtain ⟨η, hEtaDef2⟩ : ∃ η : ℝ, η = 1 / (4 * a ^ 2 * T) := ⟨_, rfl⟩
-  have hEta : 0 < η := by rw [hEtaDef2]; positivity
-  have haSpec : (1 : ℝ) ≤ a * T := one_le_mul_of_one_le_of_one_le hA7 hT1
-  have hEtaSmall2 : η ≤ 1 / 2 := by
+  have hEtaPos : 0 < η := by rw [hEtaDef2]; positivity
+  have hOneLeAT : (1 : ℝ) ≤ a * T := one_le_mul_of_one_le_of_one_le hOneLeA hOneLeT25
+  have hEtaLeHalf : η ≤ 1 / 2 := by
     rw [hEtaDef2, div_le_div_iff₀ (by positivity) (by norm_num)]
     nlinarith
-  have hEtaBound15 : 2 * a * η ≤ 1 := by
+  have hTwoAEtaLe : 2 * a * η ≤ 1 := by
     rw [hEtaDef2, mul_one_div, div_le_one (by positivity)]
     nlinarith
   have hRadiusBound10 : 2 * B * r ≤ 1 / 2 := by
-    rw [hrDef, mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+    rw [hRDef, mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
     nlinarith
   obtain ⟨x, hxDef3⟩ : ∃ x, x = W - 1 := ⟨_, rfl⟩
   have hx0 : constantCoeff x = 0 := by rw [hxDef3]; simp [hW]
@@ -125,7 +125,7 @@ theorem implicit_series_weight_le_half (ν : RingSeminorm R) (hν : ν 1 ≤ 1) 
     exact h.symm
   obtain ⟨S, hSDef⟩ : ∃ S, S = ∑ j ∈ range a, (W ^ j - 1) := ⟨_, rfl⟩
   have hS0 : constantCoeff S = 0 := by rw [hSDef]; simp [hW]
-  have auxiliaryBlockCompatibility : C (a : R) * x = (W ^ a - 1) - x * S := by
+  have hCaX : C (a : R) * x = (W ^ a - 1) - x * S := by
     rw [← geom_sum_mul W a, hSDef, sum_sub_distrib, sum_const, card_range, hxDef3, map_natCast, nsmul_eq_mul,
       mul_one]
     ring
@@ -142,17 +142,17 @@ theorem implicit_series_weight_le_half (ν : RingSeminorm R) (hν : ν 1 ≤ 1) 
     intro n m hm
     have hG : coeff m (∑ k ∈ range (n + 1), C (coeff (k + 1) E) * (X * W) ^ (k + 1)) = coeff m (W ^ a - 1) := by
       rw [hsum m (n + 1) hm, map_sub, heq m, sum_range_succ', pow_zero, mul_one, he0, map_one, map_add, add_sub_cancel_right]
-    have hProdAux3 := congrArg (coeff m) auxiliaryBlockCompatibility
-    rw [coeff_C_mul, map_sub] at hProdAux3
-    rw [coeff_C_mul, map_sub, hG, ← hProdAux3, ← mul_assoc, mul_comm t, hat, one_mul]
+    have hCoeff := congrArg (coeff m) hCaX
+    rw [coeff_C_mul, map_sub] at hCoeff
+    rw [coeff_C_mul, map_sub, hG, ← hCoeff, ← mul_assoc, mul_comm t, hat, one_mul]
   have key : ∀ n, weightedCoeffSum ν r n x ≤ η := by
     intro n
     induction n with
     | zero =>
       rw [weightedCoeffSum, sum_range_one, pow_zero, mul_one, coeff_zero_eq_constantCoeff_apply, hx0, map_zero]
-      exact hEta.le
+      exact hEtaPos.le
     | succ n ih =>
-      have hWAux3 : weightedCoeffSum ν r n W ≤ 2 := by
+      have hWeightW : weightedCoeffSum ν r n W ≤ 2 := by
         have h1 := evaluate_weights_add_le (ν := ν) hr0.le n 1 x
         rw [show (1 : PowerSeries R) + x = W by rw [hxDef3]; ring] at h1
         have h2 := evaluate_weights_one_le (ν := ν) (r := r) hν n
@@ -162,8 +162,8 @@ theorem implicit_series_weight_le_half (ν : RingSeminorm R) (hν : ν 1 ≤ 1) 
         have h2 : ∀ j ∈ range a, weightedCoeffSum ν r n (W ^ j - 1) ≤ 2 * a * η := by
           intro j hj
           have h3 := evaluate_weights_pow_sub_one_le (ν := ν) hr0.le n (p := W) (x := η) (by rw [← hxDef3]; exact ih) j
-          have hPowBound8 : (1 + η) ^ j ≤ (1 + η) ^ a := pow_le_pow_right₀ (by linarith) (mem_range.mp hj).le
-          have hb := one_add_pow_le_one_add_two_mul2 hEta.le a hEtaBound15
+          have hPowLe : (1 + η) ^ j ≤ (1 + η) ^ a := pow_le_pow_right₀ (by linarith) (mem_range.mp hj).le
+          have hb := one_add_pow_le_one_add_two_mul2 hEtaPos.le a hTwoAEtaLe
           linarith
         calc weightedCoeffSum ν r n S ≤ ∑ j ∈ range a, weightedCoeffSum ν r n (W ^ j - 1) := by rw [hSDef]; exact h1
           _ ≤ ∑ j ∈ range a, 2 * a * η := sum_le_sum h2
@@ -171,8 +171,8 @@ theorem implicit_series_weight_le_half (ν : RingSeminorm R) (hν : ν 1 ≤ 1) 
           _ = 1 / (2 * T) := by rw [hEtaDef2]; field_simp; ring
       have hxS : weightedCoeffSum ν r (n + 1) (x * S) ≤ η * (1 / (2 * T)) :=
         (evaluate_weights_mul_succ_both_zero (ν := ν) hr0.le n hx0 hS0).trans
-          (mul_le_mul ih hSn (evaluate_weights_nonneg (ν := ν) hr0.le n S) hEta.le)
-      have hGStep : weightedCoeffSum ν r (n + 1) (∑ k ∈ range (n + 1), C (coeff (k + 1) E) * (X * W) ^ (k + 1)) ≤
+          (mul_le_mul ih hSn (evaluate_weights_nonneg (ν := ν) hr0.le n S) hEtaPos.le)
+      have hSumWeight : weightedCoeffSum ν r (n + 1) (∑ k ∈ range (n + 1), C (coeff (k + 1) E) * (X * W) ^ (k + 1)) ≤
           4 * M * B * r := by
         calc _ ≤ ∑ k ∈ range (n + 1), weightedCoeffSum ν r (n + 1) (C (coeff (k + 1) E) * (X * W) ^ (k + 1)) :=
               evaluate_weights_sum_le (ν := ν) hr0.le _ _ _
@@ -184,33 +184,33 @@ theorem implicit_series_weight_le_half (ν : RingSeminorm R) (hν : ν 1 ≤ 1) 
               rw [← mul_pow] at h2
               have h3 := evaluate_weights_pow_le (ν := ν) hν hr0.le n (k + 1) W
               have h4 : weightedCoeffSum ν r n W ^ (k + 1) ≤ 2 ^ (k + 1) :=
-                pow_le_pow_left₀ (evaluate_weights_nonneg (ν := ν) hr0.le n W) hWAux3 _
-              have h6 : 0 ≤ weightedCoeffSum ν r (n + 1) ((X * W) ^ (k + 1)) := evaluate_weights_nonneg (ν := ν) hr0.le _ _
+                pow_le_pow_left₀ (evaluate_weights_nonneg (ν := ν) hr0.le n W) hWeightW _
+              have hTermNonneg : 0 ≤ weightedCoeffSum ν r (n + 1) ((X * W) ^ (k + 1)) := evaluate_weights_nonneg (ν := ν) hr0.le _ _
               calc weightedCoeffSum ν r (n + 1) (C (coeff (k + 1) E) * (X * W) ^ (k + 1))
                   ≤ ν (coeff (k + 1) E) * weightedCoeffSum ν r (n + 1) ((X * W) ^ (k + 1)) := h1
                 _ ≤ (M * B ^ (k + 1)) * (r ^ (k + 1) * 2 ^ (k + 1)) :=
                     mul_le_mul (hE (k + 1))
-                      (h2.trans (mul_le_mul_of_nonneg_left (h3.trans h4) (pow_nonneg hr0.le _))) h6
+                      (h2.trans (mul_le_mul_of_nonneg_left (h3.trans h4) (pow_nonneg hr0.le _))) hTermNonneg
                       (by positivity)
                 _ = M * (2 * B * r) ^ (k + 1) := by ring
           _ = M * ∑ k ∈ range (n + 1), (2 * B * r) ^ (k + 1) := by rw [mul_sum]
           _ ≤ M * (2 * (2 * B * r)) :=
-              mul_le_mul_of_nonneg_left (sum_pow_succ_le_two_mul (by positivity) hRadiusBound10 _) hMBound.le
+              mul_le_mul_of_nonneg_left (sum_pow_succ_le_two_mul (by positivity) hRadiusBound10 _) hMPos.le
           _ = 4 * M * B * r := by ring
-      have hStep17 : weightedCoeffSum ν r (n + 1) x ≤ T * (4 * M * B * r + η * (1 / (2 * T))) := by
+      have hWeightX : weightedCoeffSum ν r (n + 1) x ≤ T * (4 * M * B * r + η * (1 / (2 * T))) := by
         rw [evaluate_weights_congr (ν := ν) (hCoeffTrunc n)]
         calc _ ≤ ν t * weightedCoeffSum ν r (n + 1)
                 (∑ k ∈ range (n + 1), C (coeff (k + 1) E) * (X * W) ^ (k + 1) - x * S) :=
               evaluate_weights_C_mul_le (ν := ν) hr0.le _ _ _
           _ ≤ T * (weightedCoeffSum ν r (n + 1) (∑ k ∈ range (n + 1), C (coeff (k + 1) E) * (X * W) ^ (k + 1)) +
                 weightedCoeffSum ν r (n + 1) (x * S)) :=
-              mul_le_mul hT (evaluate_weights_sub_le (ν := ν) hr0.le _ _ _) (evaluate_weights_nonneg (ν := ν) hr0.le _ _) hT0.le
+              mul_le_mul hT (evaluate_weights_sub_le (ν := ν) hr0.le _ _ _) (evaluate_weights_nonneg (ν := ν) hr0.le _ _) hTPos.le
           _ ≤ T * (4 * M * B * r + η * (1 / (2 * T))) :=
-              mul_le_mul_of_nonneg_left (add_le_add hGStep hxS) hT0.le
-      have hVal2 : T * (4 * M * B * r + η * (1 / (2 * T))) = η := by
-        rw [hrDef, hEtaDef2]; field_simp; ring
+              mul_le_mul_of_nonneg_left (add_le_add hSumWeight hxS) hTPos.le
+      have hBoundEq : T * (4 * M * B * r + η * (1 / (2 * T))) = η := by
+        rw [hRDef, hEtaDef2]; field_simp; ring
       linarith
-  rw [← hrDef, ← hxDef3]
-  exact (key N).trans hEtaSmall2
+  rw [← hRDef, ← hxDef3]
+  exact (key N).trans hEtaLeHalf
 
 end ArithmeticCore.MilnorWood2.Genus2.HasUniversalTranslatedEvaluator.IntegralSpecializationBound

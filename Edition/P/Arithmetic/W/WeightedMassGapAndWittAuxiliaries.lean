@@ -11,7 +11,7 @@ import Q.AdditionalResults.A.AuxiliaryPolynomialConstruction
 open MvPolynomial
 open scoped ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.GrowthParameters
+namespace ArithmeticCore.E.params5
 open AuxiliaryTheory.CoordinateModels.WittPolynomials
 
 def WeightedMassGap (n q c m l : ℕ) : Prop :=
@@ -44,4 +44,4 @@ def NonzeroSizeBoundedExistence (s m l : ℕ) : Prop :=
 
 def SizeBoundedOfMatrixAuxiliary : Prop := ∀ c m l : ℕ, WittMatrixAuxiliaryExistence 2 3 c m l → NonzeroSizeBoundedExistence (c + 2) m l
 
-end ArithmeticCore.E.GrowthParameters
+end ArithmeticCore.E.params5

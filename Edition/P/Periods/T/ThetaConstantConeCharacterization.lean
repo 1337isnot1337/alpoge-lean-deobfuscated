@@ -63,8 +63,8 @@ private def scaledValue (X : System σ ι S B) (s : S) (x : ℂ × (σ → ℂ))
 private theorem exists_reduced_chart_preimage {p : ι → ℂ} (hp : p ∈ X.cone2) :
     ∃ s, ∃ x : ℂ × (σ → ℂ), x.1 ≠ 0 ∧ x.2 ∈ X.reduced ∧ scaledValue X s x = p := by
   obtain ⟨s, ξ, hξ, c, hc, rfl⟩ := hp
-  obtain ⟨s', hsMem20, hXi, c', hc', h⟩ := X.reduce s ξ hξ
-  exact ⟨s', (c * c', hsMem20), mul_ne_zero hc hc', hXi, by rw [scaledValue, h, smul_smul]⟩
+  obtain ⟨s', hsMem20, hsSpec, c', hc', h⟩ := X.reduce s ξ hξ
+  exact ⟨s', (c * c', hsMem20), mul_ne_zero hc hc', hsSpec, by rw [scaledValue, h, smul_smul]⟩
 
 private theorem analytic_at_scaled_value (s : S) {x : ℂ × (σ → ℂ)} (hx : x.2 ∈ X.domain) :
     AnalyticAt ℂ (scaledValue X s) x :=
@@ -107,13 +107,13 @@ private theorem exists_analytic_cone_parametrization (hX : X.IsProjectiveImmersi
 private theorem mem_cone_of_closure_of_coords_ne_zero [Finite γ] [Nonempty γ] (hχ : X.ProperOnDominantCoords χ) :
     ∀ p ∈ closure X.cone2, (∀ c, p (χ c) ≠ 0) → p ∈ X.cone2 := by
   intro p hp h0
-  obtain ⟨δ, hδ, hDeltaLtP⟩ : ∃ δ > (0 : ℝ), ∀ c, δ * ‖p‖ < ‖p (χ c)‖ := by
+  obtain ⟨δ, hδ, hNormLt⟩ : ∃ δ > (0 : ℝ), ∀ c, δ * ‖p‖ < ‖p (χ c)‖ := by
     have h : ∀ᶠ δ : ℝ in 𝓝 0, ∀ c, δ * ‖p‖ < ‖p (χ c)‖ := eventually_all.2 fun c =>
       ContinuousAt.eventually_lt (by fun_prop) continuousAt_const (by simpa using h0 c)
     exact ((h.filter_mono nhdsWithin_le_nhds).and self_mem_nhdsWithin (f := 𝓝[>] 0)).exists.imp
       fun _ k => ⟨k.2, k.1⟩
   choose K hK hd h1 h2 using fun s => hχ s δ hδ
-  choose m hm hmAux2 using fun s =>
+  choose m hm hBound112 using fun s =>
     (hK s).exists_forall_le' ((X.analytic_on_nhd s).continuousOn.mono (hd s)).norm
     fun ξ hξ => norm_pos_iff.2 (h1 s ξ hξ)
   have hU : IsOpen ((⋂ c, {q : ι → ℂ | δ * ‖q‖ < ‖q (χ c)‖}) ∩ {q | ‖q‖ < ‖p‖ + 1}) :=
@@ -122,20 +122,20 @@ private theorem mem_cone_of_closure_of_coords_ne_zero [Finite γ] [Nonempty γ] 
   have hT : IsCompact (⋃ s, scaledValue X s '' (Metric.closedBall 0 ((‖p‖ + 1) / m s) ×ˢ K s)) :=
     isCompact_iUnion fun s => ((isCompact_closedBall _ _).prod (hK s)).image_of_continuousOn
       fun x hx => (analytic_at_scaled_value s (hd s hx.2)).continuousAt.continuousWithinAt
-  have hpT := closure_minimal ?_ hT.isClosed (hU.inter_closure ⟨⟨Set.mem_iInter.2 hDeltaLtP,
+  have hpT := closure_minimal ?_ hT.isClosed (hU.inter_closure ⟨⟨Set.mem_iInter.2 hNormLt,
     lt_add_one ‖p‖⟩, hp⟩)
   · obtain ⟨s, x, hx, rfl⟩ := Set.mem_iUnion.1 hpT
     exact ⟨s, x.2, hd s hx.2, x.1, left_ne_zero_of_mul (h0 (Classical.arbitrary γ)), rfl⟩
-  · rintro q ⟨⟨hqLower, hTwoLe7⟩, hq⟩
+  · rintro q ⟨⟨hqOpen, hqMem⟩, hq⟩
     obtain ⟨s, x, hc, hx, rfl⟩ := exists_reduced_chart_preimage hq
     have hxK := h2 s _ hx fun c => by
-      have k : δ * ‖x.1 • X.value s x.2‖ < ‖x.1 * X.value s x.2 (χ c)‖ := Set.mem_iInter.1 hqLower c
+      have k : δ * ‖x.1 • X.value s x.2‖ < ‖x.1 * X.value s x.2 (χ c)‖ := Set.mem_iInter.1 hqOpen c
       rw [norm_smul, norm_mul, mul_left_comm] at k
       exact le_of_mul_le_mul_left k.le (norm_pos_iff.2 hc)
     refine Set.mem_iUnion.2 ⟨s, x, ⟨?_, hxK⟩, rfl⟩
     rw [mem_closedBall_zero_iff, le_div_iff₀ (hm s)]
-    exact (mul_le_mul_of_nonneg_left (hmAux2 s _ hxK) (norm_nonneg _)).trans
-      ((norm_smul x.1 (X.value s x.2)).ge.trans (le_of_lt hTwoLe7))
+    exact (mul_le_mul_of_nonneg_left (hBound112 s _ hxK) (norm_nonneg _)).trans
+      ((norm_smul x.1 (X.value s x.2)).ge.trans (le_of_lt hqMem))
 
 private theorem vanishes_on_cone_of_eventually2 (G : MvPolynomial ι ℂ) :
     ∀ p ∈ X.cone2, (∀ᶠ q in 𝓝[X.cone2] p, eval q G = 0) → ∀ q ∈ X.cone2, eval q G = 0 := by
@@ -238,7 +238,7 @@ theorem thetaConstant_hasFourierExpansion (hM : M ≠ 0) (b : ThetaCharacteristi
     field_simp
   have hinj : Function.Injective v := fun l l' h => funext fun i =>
     mul_left_cancel₀ (Nat.cast_ne_zero.2 hM : (M : ℤ) ≠ 0) (add_right_cancel (congrFun h i))
-  have hPointwise : ∀ l, characteristicPhase4 b * term (periodMatrixOfCoords M ξ) (boundedToRealPair b) l = F (v l) :=
+  have hTermEq : ∀ l, characteristicPhase4 b * term (periodMatrixOfCoords M ξ) (boundedToRealPair b) l = F (v l) :=
     fun l => by
     have hd : ∀ i, (M : ℤ) ∣ v l i - (b.1 i : ℕ) := fun i => ⟨l i, add_sub_cancel_right _ _⟩
     simp only [F, c, ite_eq_left hd]
@@ -256,18 +256,18 @@ theorem thetaConstant_hasFourierExpansion (hM : M ≠ 0) (b : ThetaCharacteristi
     have h := (summable_norm_jet_terms hξ.2 (boundedToRealPair b) none).of_norm.hasSum.mul_left
       (characteristicPhase4 b)
     rw [thetaValue_eq_phase_mul_theta hξ.1, ← jets_none_eq_theta_char hξ.1]
-    simpa only [Option.elim_none, one_mul, jets_eq_tsum, Function.comp_def, ← hPointwise] using h
+    simpa only [Option.elim_none, one_mul, jets_eq_tsum, Function.comp_def, ← hTermEq] using h
   have h2 : HasSum F (thetaConstant M (periodMatrixOfCoords M ξ) b) :=
     (hinj.hasSum_iff fun x hx => ite_eq_right fun hd => by
     choose l hl using hd
     exact hx ⟨l, funext fun i => (sub_eq_iff_eq_add.1 (hl i)).symm⟩).1 h1
-  have hExp : ∀ {d : Sym2 (Fin g) →₀ ℕ} {x : Fin g → ℤ},
+  have hDegreeBound : ∀ {d : Sym2 (Fin g) →₀ ℕ} {x : Fin g → ℤ},
     (∀ i j, d s(i, j) = (x i + x j).natAbs ^ 2) →
       sym2SumSquares x = d := fun h => Finsupp.ext fun s => Sym2.ind (fun i j => (h i j).symm) s
   have h3 := hasSum_sum_fiberwise h2 sym2SumSquares (fun d => {x ∈ Fintype.piFinset fun _ : Fin g =>
       Finset.Icc (-d.degree : ℤ) d.degree | (∀ i, (M : ℤ) ∣ x i - (b.1 i : ℕ)) ∧
         ∀ i j, d s(i, j) = (x i + x j).natAbs ^ 2})
-    (fun d x hx => hExp (Finset.mem_filter.1 hx).2.2) fun x hx => ite_eq_right fun hd => hx
+    (fun d x hx => hDegreeBound (Finset.mem_filter.1 hx).2.2) fun x hx => ite_eq_right fun hd => hx
       (Finset.mem_filter.2 ⟨Fintype.mem_piFinset.2 fun i =>
         Finset.mem_Icc.2 (abs_le.1 (abs_coord_le_jet_degree x i)),
         hd, fun _ _ => rfl⟩)
@@ -275,7 +275,7 @@ theorem thetaConstant_hasFourierExpansion (hM : M ≠ 0) (b : ThetaCharacteristi
   rw [MvPowerSeries.coeff_apply, formalThetaConstant, Finset.sum_mul]
   refine Finset.sum_congr rfl fun x hx => ?_
   obtain ⟨-, hd, he⟩ := Finset.mem_filter.1 hx
-  simp only [F, c, ite_eq_left hd, hExp he]
+  simp only [F, c, ite_eq_left hd, hDegreeBound he]
 
 end Reduction24
 
@@ -340,7 +340,7 @@ theorem exists_thetaConstant_system (hL : reductionConstant g ≤ M) (h₄ : 4 �
   have h₂ : Even M := even_iff_two_dvd.2 (dvd_trans (by norm_num) h₄)
   obtain ⟨fin, card⟩ := finite_criteria_card_le (g := g) hM FiniteThetaTransformation.IsBijectiveOnPeriods
   let := Fintype.ofFinite {s : FiniteThetaTransformation g M // s.IsBijectiveOnPeriods}
-  have hRNonneg3 : 4 * (g + 1).factorial ≠ 0 := by positivity
+  have hFactorialNe : 4 * (g + 1).factorial ≠ 0 := by positivity
   let X : System (Sym2 (Fin g)) (ThetaCharacteristic g M) {s : FiniteThetaTransformation g M // s.IsBijectiveOnPeriods}
     (dimensionLevelPowerBound g M) :=
     { domain := {ξ | IsPeriodMatrix (periodMatrixOfCoords M ξ)}
@@ -378,7 +378,7 @@ theorem exists_thetaConstant_system (hL : reductionConstant g ≤ M) (h₄ : 4 �
         exact ⟨⟨t, k₃⟩, hsMem20, k₁, exists_null_smul_eq h₃ k₄⟩
       lower := fun ξ hξ t ht => by
         have im := ((theta_reduction_domain_explicit g).imLowerBound _ hξ).shift (by
-          simpa using hRNonneg3) (B := dimensionLevelPowerBound g M)
+          simpa using hFactorialNe) (B := dimensionLevelPowerBound g M)
           (by rw [dimensionLevelPowerBound]; omega) ht
         have k := ImaginaryPartLowerBound.isPeriodMatrix2 (by positivity) im
         refine ⟨k, fun s => (pi_norm_le_iff_of_nonneg (by positivity)).2 fun b => ?_⟩
@@ -386,7 +386,7 @@ theorem exists_thetaConstant_system (hL : reductionConstant g ≤ M) (h₄ : 4 �
         have e : ((2 * 12 ^ (4 * (g + 1).factorial * g) : ℕ) : ℝ) ≤ dimensionLevelPowerBound g M :=
           Nat.cast_le.2 (by rw [dimensionLevelPowerBound]; omega)
         push_cast at e
-        refine (norm_secondOrderJets_le hRNonneg3 im _ _).trans (le_trans ?_
+        refine (norm_secondOrderJets_le hFactorialNe im _ _).trans (le_trans ?_
           (mul_le_mul_of_nonneg_left (half_le_norm_null_of_reduced hM hL s.1 hξ) (Nat.cast_nonneg _)))
         linarith }
   obtain ⟨o, o₁, o₂⟩ := FiniteThetaTransformation.exists_identity_change (g := g) (M := M)

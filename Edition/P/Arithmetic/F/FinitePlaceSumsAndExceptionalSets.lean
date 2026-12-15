@@ -35,7 +35,7 @@ theorem exists_proper_closed_superset_support (hU : GenericProperClosedFacts) {k
     (D : V.Divisor2) (Z : Closeds V.X) (hDataZ : Z ≠ ⊤) :
     ∃ Z' : Closeds V.X, Z' ≠ ⊤ ∧ Z ≤ Z' ∧ D.support2 ⊆ Z' := by
   obtain ⟨-, hsupp, hunion⟩ := hU k V
-  obtain ⟨Z₁, hFirst2, hs⟩ := hsupp D
+  obtain ⟨Z₁, hZ1Mem, hs⟩ := hsupp D
   obtain ⟨Z', hZ', hle⟩ :=
     hunion Bool (fun b => if b then Z else Z₁) (by intro b; cases b <;> simpa)
   exact ⟨Z', hZ', by simpa using hle true,

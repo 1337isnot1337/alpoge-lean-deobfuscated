@@ -37,10 +37,10 @@ open ComplexEmbeddingHeightBound in
 theorem complex_embedding_height_bound : ComplexEmbeddingHeightBound := by
   intro L _ x
   have hd : (finrank ℚ L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Module.finrank_pos.ne'
-  have hHeight : (finrank ℚ L : ℝ) * ht x = Height.logHeight₁ x := by
+  have hHeightEq : (finrank ℚ L : ℝ) * ht x = Height.logHeight₁ x := by
     unfold ht
     field_simp
-  rw [hHeight, ← posLog_eq_log_max_one (norm_nonneg _), ← complex_embedding_apply,
+  rw [hHeightEq, ← posLog_eq_log_max_one (norm_nonneg _), ← complex_embedding_apply,
     ← InfinitePlace.apply (complexEmbedding L) x]
   exact log_pos_infinite_place_le_log_height _ x
 

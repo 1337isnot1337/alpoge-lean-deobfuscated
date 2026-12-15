@@ -23,20 +23,20 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} {f : X ⟶ Spec (CommRingCat.of
 theorem dense_preimage_smooth_locus (d : LocalSequenceCover k f s) :
     Dense ((s.finalMap ⁻¹ᵁ f.smoothLocus : TopologicalSpace.Opens ↥(s.top)) : Set ↥(s.top)) := by
   rw [dense_iff_inter_open]
-  intro V hV hVNontrivial
-  obtain ⟨x, hxV⟩ := hVNontrivial
+  intro V hV hVNonempty
+  obtain ⟨x, hxV⟩ := hVNonempty
   obtain ⟨i, y, hy⟩ := d.exists_topMap_preimage x
   have hres := (d.hCoverSpec2 i).2.2.2.1
   have hW : IsOpen (((d.topMap i) ⁻¹ᵁ (⟨V, hV⟩ : TopologicalSpace.Opens ↥(s.top)) :
       TopologicalSpace.Opens ↥((d.seq i).top)) : Set ↥((d.seq i).top)) :=
     ((d.topMap i) ⁻¹ᵁ (⟨V, hV⟩ : TopologicalSpace.Opens ↥(s.top))).2
-  have hyAux8 : y ∈ (((d.topMap i) ⁻¹ᵁ (⟨V, hV⟩ : TopologicalSpace.Opens ↥(s.top)) :
+  have hyMemPreimage : y ∈ (((d.topMap i) ⁻¹ᵁ (⟨V, hV⟩ : TopologicalSpace.Opens ↥(s.top)) :
       TopologicalSpace.Opens ↥((d.seq i).top)) : Set ↥((d.seq i).top)) := by
     show (d.topMap i).base y ∈ V
     rw [hy]
     exact hxV
-  obtain ⟨z, hLt, hz2⟩ := dense_iff_inter_open.mp hres _ hW ⟨y, hyAux8⟩
-  refine ⟨(d.topMap i).base z, hLt, ?_⟩
+  obtain ⟨z, hzMemW, hz2⟩ := dense_iff_inter_open.mp hres _ hW ⟨y, hyMemPreimage⟩
+  refine ⟨(d.topMap i).base z, hzMemW, ?_⟩
   have hmem : ((d.seq i).finalMap).base z ∈ (d.cover.f i) ⁻¹ᵁ f.smoothLocus := by
     rw [d.preimage_smoothLocus i]
     exact hz2

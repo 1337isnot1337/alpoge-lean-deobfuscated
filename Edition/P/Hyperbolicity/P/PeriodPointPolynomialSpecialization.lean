@@ -46,8 +46,8 @@ variable {ξ : Fin n → K} {t : K} {Δ : MvPolynomial (Fin n) k} {Z : PeriodRep
 theorem IsPrimitiveElementRepresentation.point_eval_zero_of_residue_zero (hDataZ : IsPrimitiveElementRepresentation ξ t Δ Z)
     {S : Polynomial (MvPolynomial (Fin n) k)}
     (hS : evalParamsVarsHom ξ t S = 0) {p : ComplexVec n × ℂ} (hp : p ∈ Z.periodPoints2) : evalAtPointHom p S = 0 := by
-  obtain ⟨P, hP, -, hKer⟩ := hDataZ.2.1
-  obtain ⟨Q, rfl⟩ := (hKer S).1 hS
+  obtain ⟨P, hP, -, hPMap⟩ := hDataZ.2.1
+  obtain ⟨Q, rfl⟩ := (hPMap S).1 hS
   have hPp : evalAtPointHom p P = 0 := by
     rw [point_eval_eq_eval_complexification, ← hP]
     exact hp.1

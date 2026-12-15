@@ -24,7 +24,7 @@ theorem SyzygyDegreeBound2.of_degree_preserving_equiv {k σ μ ι : Type} [Field
     (h : SyzygyDegreeBound2 (A.map ψ) β) : SyzygyDegreeBound2 A β := by
   have hsymm : ∀ Q, (ψ.symm Q).totalDegree = Q.totalDegree := fun Q => by
     simpa using (hψ (ψ.symm Q)).symm
-  have hInvSmul : (A.map ψ).map ψ.symm = A := by
+  have hMapSymm : (A.map ψ).map ψ.symm = A := by
     ext i j
     simp
   obtain ⟨h1, h2⟩ := h
@@ -33,18 +33,18 @@ theorem SyzygyDegreeBound2.of_degree_preserving_equiv {k σ μ ι : Type} [Field
       funext m
       rw [mulVec_map_algEquiv_apply, hx]
       simp
-    have hWeightPreserved : ∀ v ∈ Submodule.span (MvPolynomial σ k)
+    have hSpanDeg : ∀ v ∈ Submodule.span (MvPolynomial σ k)
         {v | A.map ψ *ᵥ v = 0 ∧ ∀ i, (v i).totalDegree ≤ β},
         (fun i => ψ.symm (v i)) ∈
           Submodule.span (MvPolynomial σ k) {v | A *ᵥ v = 0 ∧ ∀ i, (v i).totalDegree ≤ β} := by
       intro v hvSpan
       induction hvSpan using Submodule.span_induction with
       | mem v hvSpan =>
-        obtain ⟨hv1, hVSpec3⟩ := hvSpan
+        obtain ⟨hv1, hvDeg⟩ := hvSpan
         apply Submodule.subset_span
-        refine ⟨?_, fun i => (hsymm _).trans_le (hVSpec3 i)⟩
+        refine ⟨?_, fun i => (hsymm _).trans_le (hvDeg i)⟩
         funext m
-        rw [← hInvSmul, mulVec_map_algEquiv_apply, hv1]
+        rw [← hMapSymm, mulVec_map_algEquiv_apply, hv1]
         simp
       | zero =>
         convert Submodule.zero_mem _ using 1
@@ -58,16 +58,16 @@ theorem SyzygyDegreeBound2.of_degree_preserving_equiv {k σ μ ι : Type} [Field
         convert Submodule.smul_mem _ (ψ.symm a) hvSpan using 1
         funext i
         simp
-    simpa using hWeightPreserved _ (h1 _ hx')
-  · have heBound2 : ∀ m, ((A.map ψ *ᵥ fun i => ψ (x i)) m).totalDegree ≤ e := by
+    simpa using hSpanDeg _ (h1 _ hx')
+  · have hDegBound : ∀ m, ((A.map ψ *ᵥ fun i => ψ (x i)) m).totalDegree ≤ e := by
       intro m
       rw [mulVec_map_algEquiv_apply, hψ]
       exact he m
-    obtain ⟨x', hxPrimeScale, hXBound7⟩ := h2 _ e heBound2
-    refine ⟨fun i => ψ.symm (x' i), ?_, fun i => (hsymm _).trans_le (hXBound7 i)⟩
+    obtain ⟨x', hxKer, hxDeg⟩ := h2 _ e hDegBound
+    refine ⟨fun i => ψ.symm (x' i), ?_, fun i => (hsymm _).trans_le (hxDeg i)⟩
     funext m
-    conv_lhs => rw [← hInvSmul]
-    rw [mulVec_map_algEquiv_apply, hxPrimeScale, mulVec_map_algEquiv_apply]
+    conv_lhs => rw [← hMapSymm]
+    rw [mulVec_map_algEquiv_apply, hxKer, mulVec_map_algEquiv_apply]
     simp
 
 end ArithmeticCore.Specialization12

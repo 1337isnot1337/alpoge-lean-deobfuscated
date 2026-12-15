@@ -36,7 +36,7 @@ private lemma tendsto_squarefree_euler_product :
     rw [riemannZeta_two]
     exact div_ne_zero (pow_ne_zero _ (by exact_mod_cast pi_ne_zero)) (by norm_num))
   rw [riemannZeta_two] at hz
-  have hTailBound := (Complex.continuous_re.tendsto _).comp hz
+  have hRe := (Complex.continuous_re.tendsto _).comp hz
   have key : ∀ n : ℕ, ((∏ p ∈ Nat.primesBelow n, (1 - (p : ℂ) ^ (-(2 : ℂ)))⁻¹)⁻¹) =
       ((squarefreeEulerProduct n : ℝ) : ℂ) := by
     intro n
@@ -44,11 +44,11 @@ private lemma tendsto_squarefree_euler_product :
     simp only [inv_inv, squarefreeEulerProduct, Complex.ofReal_prod, Complex.ofReal_sub,
       Complex.ofReal_one, Complex.ofReal_inv, Complex.ofReal_pow, Complex.ofReal_natCast,
       Complex.cpow_neg, Complex.cpow_ofNat]
-  have hVal2 : ((((π : ℂ) ^ 2 / 6)⁻¹).re) = 6 / π ^ 2 := by
+  have hReEq : ((((π : ℂ) ^ 2 / 6)⁻¹).re) = 6 / π ^ 2 := by
     rw [inv_div, show (6 : ℂ) / (π : ℂ) ^ 2 = ((6 / π ^ 2 : ℝ) : ℂ) by push_cast; ring]
     exact Complex.ofReal_re _
-  rw [hVal2] at hTailBound
-  refine hTailBound.congr (fun n => ?_)
+  rw [hReEq] at hRe
+  refine hRe.congr (fun n => ?_)
   simp only [Function.comp_apply, key, Complex.ofReal_re]
 
 private lemma squarefree_factor_mem_unit_interval (p : ℕ) : 0 ≤ 1 - ((p : ℝ) ^ 2)⁻¹ ∧ 1 - ((p : ℝ) ^ 2)⁻¹ ≤ 1 := by

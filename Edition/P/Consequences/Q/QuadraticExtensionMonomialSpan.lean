@@ -46,7 +46,7 @@ private theorem exists_curve_power_expansion {k K : Type} [Field k] [Field K] [A
   have hy : IsIntegral k⟮t⟯ y := Algebra.IsIntegral.isIntegral y
   have htop : k⟮t⟯⟮y⟯ = ⊤ := restrictScalars_injective k <| by
     rw [adjoin_simple_adjoin_simple, restrictScalars_top, hG.adjoin_eq]
-  have hdeg : (minpoly k⟮t⟯ y).natDegree = G.natDegree := by
+  have hMinpolyDeg : (minpoly k⟮t⟯ y).natDegree = G.natDegree := by
     rw [← adjoin.finrank hy, htop, finrank_top', hG.natDegree_eq]
   have hx : x ∈ Algebra.adjoin k⟮t⟯ {y} := by
     rw [(adjoin_simple_eq_top_iff_of_isAlgebraic hy.isAlgebraic).1 htop]
@@ -54,7 +54,7 @@ private theorem exists_curve_power_expansion {k K : Type} [Field k] [Field K] [A
   rw [Algebra.adjoin_singleton_eq_range_aeval] at hx
   obtain ⟨p, rfl⟩ := hx
   have hq : (p %ₘ minpoly k⟮t⟯ y).natDegree < G.natDegree :=
-    hdeg ▸ natDegree_modByMonic_lt p (minpoly.monic hy) (minpoly.ne_one k⟮t⟯ y)
+    hMinpolyDeg ▸ natDegree_modByMonic_lt p (minpoly.monic hy) (minpoly.ne_one k⟮t⟯ y)
   refine ⟨fun i => (p %ₘ minpoly k⟮t⟯ y).coeff i, ?_⟩
   change _ = aeval y p
   rw [← aeval_modByMonic_eq_self_of_root (minpoly.aeval k⟮t⟯ y), aeval_eq_sum_range' hq,
@@ -65,11 +65,11 @@ theorem quadratic_extension_monomial_span : DoubleCoverSpanningSet := by
   refine ⟨(transcendental_algebraMap_iff (algebraMap K E).injective).2 hG.transcendental, ?_⟩
   set V := Submodule.span k⟮algebraMap K E t⟯ (Set.range fun p : Fin n × Fin 2 =>
     algebraMap K E y ^ (p.1 : ℕ) * r ^ (p.2 : ℕ))
-  have hMapEq12 : k⟮t⟯.map (IsScalarTower.toAlgHom k K E) = k⟮algebraMap K E t⟯ := by
+  have hAdjoinMap : k⟮t⟯.map (IsScalarTower.toAlgHom k K E) = k⟮algebraMap K E t⟯ := by
     rw [adjoin_map, Set.image_singleton, IsScalarTower.coe_toAlgHom']
   have hmem (a : k⟮t⟯) (i : Fin G.natDegree) (j : Fin 2) :
       algebraMap K E (a • y ^ (i : ℕ)) * r ^ (j : ℕ) ∈ V := by
-    have ha : algebraMap K E a ∈ k⟮algebraMap K E t⟯ := hMapEq12 ▸ ⟨a, a.2, rfl⟩
+    have ha : algebraMap K E a ∈ k⟮algebraMap K E t⟯ := hAdjoinMap ▸ ⟨a, a.2, rfl⟩
     convert V.smul_mem ⟨algebraMap K E a, ha⟩ (Submodule.subset_span ⟨(Fin.castLE hn i, j), rfl⟩)
       using 1
     simp [Algebra.smul_def, mul_assoc]

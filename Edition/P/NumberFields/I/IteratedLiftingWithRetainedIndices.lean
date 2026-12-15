@@ -59,10 +59,10 @@ theorem iterated_lifting_with_retained_indices : weightBoundIterationStep := by
     simp only [pow_zero, one_mul] at hρ hD
     push_cast at hm
     have low : S.ActiveKeysBounded y := ⟨compatibility_of_successive_data, ly.mono hρ, by linarith⟩
-    have hDist8 := (hSumHeight S I₀ I y δ e m hI low hsym).2 (by linarith)
+    have hHeight := (hSumHeight S I₀ I y δ e m hI low hsym).2 (by linarith)
     have hε : 0 ≤ 2 * δ + 2 * e + S.translateWitt := by linarith
-    have hle := hΦ.le y _ low hε fun l => hDist8 (h l) (keep l)
-    have k1_2 : a₁ * (2 * δ + 2 * e + S.translateWitt) ≤ a₁ * (2 * δ + 2 * (e + S.translateWitt)) :=
+    have hle := hΦ.le y _ low hε fun l => hHeight (h l) (keep l)
+    have hMulLe73 : a₁ * (2 * δ + 2 * e + S.translateWitt) ≤ a₁ * (2 * δ + 2 * (e + S.translateWitt)) :=
       mul_le_mul_of_nonneg_left (by linarith) ha₁
     simp only [pow_zero, div_one, Nat.cast_zero, zero_mul, add_zero]
     linarith
@@ -78,7 +78,7 @@ theorem iterated_lifting_with_retained_indices : weightBoundIterationStep := by
       rw [e2]; exact hD
     have hDLeDominated : D + S.sizeLogCost ≤ S.Db := by nlinarith
     have low : S.ActiveKeysBounded y := ⟨compatibility_of_successive_data, ly.mono hRhoLeWidth, by linarith⟩
-    obtain ⟨⟨g, hoff, hLocalEstimate⟩, -⟩ := hSumHeight S I₀ I y δ e m hI low hsym
+    obtain ⟨⟨g, hoff, hgBound⟩, -⟩ := hSumHeight S I₀ I y δ e m hI low hsym
     have fg : A.isFiniteBasic (g • y) := compatibility_of_successive_data.modularAction g
     have hStepGy : LocalModels.IsIntegerStep (g • y) ρ := EffectiveMixedShimuraModelForm.FiltrationApproximation.isIntegerStep_modularAction ly g
     have Dg : A.D (g • y) = A.D y := A.D_modularAction g compatibility_of_successive_data
@@ -93,13 +93,13 @@ theorem iterated_lifting_with_retained_indices : weightBoundIterationStep := by
     push_cast at hm ⊢
     have hm' : m + S.levelBounds3 + ((j : ℝ) + 1) * S.levelBounds3 < S.card := by linarith
     have IH := ih (y ⊞₂ g • y) (2 * ρ) (2 * D + S.sizeLogCost) (√2 * δ) (2 * e + S.translateWitt) (m + S.levelBounds3)
-      ⟨compatibility_of_successive_data.box fg, hStepBox, hDBoxLe⟩ hDoubleRhoBound hPowBound hLocalEstimate hSqrtTwoDeltaNonneg hTwoENonneg hm'
+      ⟨compatibility_of_successive_data.box fg, hStepBox, hDBoxLe⟩ hDoubleRhoBound hPowBound hgBound hSqrtTwoDeltaNonneg hTwoENonneg hm'
     rw [sqrt_two_div_pow_eq_div_pow_succ] at IH
     set q := 2 * δ / √2 ^ (j + 1)
     set Y := MetricCone.norm2 y.center2
     have hY : 0 ≤ Y := MetricCone.normOf_nonneg _
     have hc : 0 ≤ a₀ + j * a' := add_nonneg ha₀ (mul_nonneg (Nat.cast_nonneg j) ha')
-    have k1_2 : (a₀ + j * a') * MetricCone.norm2 (y ⊞₂ g • y).center2 ≤ (a₀ + j * a') * (2 * Y) :=
+    have hMulLe73 : (a₀ + j * a') * MetricCone.norm2 (y ⊞₂ g • y).center2 ≤ (a₀ + j * a') * (2 * Y) :=
       mul_le_mul_of_nonneg_left (norm_centered_add_smul_le_twice g y) hc
     have haYNonneg : 0 ≤ a' * Y := mul_nonneg ha' hY
     nlinarith

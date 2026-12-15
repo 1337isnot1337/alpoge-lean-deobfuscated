@@ -34,8 +34,8 @@ theorem trdeg_lt_of_surjective_not_injective {R S : Type} [CommRing R] [IsDomain
     by_contra h0
     exact hn ⟨a, ha, h0⟩
   have ht : Transcendental (Algebra.adjoin k (Set.range fun i : s => l i)) a := by
-    intro haLe4
-    obtain ⟨r, hr, c, hc'⟩ := haLe4.exists_nonzero_dvd (mem_nonZeroDivisors_of_ne_zero ha0)
+    intro hAlg
+    obtain ⟨r, hr, c, hc'⟩ := hAlg.exists_nonzero_dvd (mem_nonZeroDivisors_of_ne_zero ha0)
     obtain ⟨r, hm⟩ := r
     have hm' := hm
     rw [Algebra.adjoin_range_eq_range_aeval] at hm'
@@ -245,10 +245,10 @@ theorem exists_coeffs_avoiding_valuation [Infinite K] {s N : ℕ} (h : Algebra.t
     (e : Fin (N + 1) → Ω) :
     ∃ t : Fin N → K, ∀ O : ValuationSubring Ω, (∀ c, algebraMap K Ω c ∈ O) → e 0 ≠ 0 →
       ¬ ∀ j, O.valuation (e j.succ - t j • e 0) < O.valuation (e 0) := by
-  obtain ⟨g, hStepAux5, hg⟩ := exists_relation_of_trdeg_lt2 h l fun j => e j.succ / e 0
+  obtain ⟨g, hgMem, hg⟩ := exists_relation_of_trdeg_lt2 h l fun j => e j.succ / e 0
   obtain ⟨t, ht⟩ : ∃ t, eval t g ≠ 0 := by
     by_contra! c
-    exact hStepAux5 (MvPolynomial.funext fun t => by simpa using c t)
+    exact hgMem (MvPolynomial.funext fun t => by simpa using c t)
   refine ⟨t, fun O o z k => ht (eval_eq_zero_of_residue_close o (fun j => ?_) hg)⟩
   rw [show e j.succ / e 0 - algebraMap K Ω (t j) = (e j.succ - t j • e 0) / e 0 by
     rw [Algebra.smul_def]; field_simp, map_div₀]

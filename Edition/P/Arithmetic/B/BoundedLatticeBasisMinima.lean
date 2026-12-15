@@ -27,7 +27,7 @@ structure BoundedLatticeBasis {m : ℕ} (E : Submodule F K) (Λ : Submodule (�
   smul_mem : ∀ a, (M : F) • b a ∈ Λ
   integral : ∀ x : Fin m → F, ∑ a, x a • b a ∈ Λ → ∀ a, ∃ z : 𝓞 F, (z : F) = M * x a
   norm_le : ∀ v a, N v (b a) ≤ M
-  abs_le_inv_diag_add : ∀ (v : InfinitePlace F) (x : Fin m → F) a, v (x a) ≤ M * N v (∑ i, x i • b i)
+  coordBound2 : ∀ (v : InfinitePlace F) (x : Fin m → F) a, v (x a) ≤ M * N v (∑ i, x i • b i)
 
 variable {m M : ℕ} {E : Submodule F K} {Λ : Submodule (𝓞 F) K} {N : InfinitePlace F → K → ℝ} {Q : ℝ}
   {b f : Fin m → K} {lam : Fin m → ℝ}
@@ -60,28 +60,25 @@ private theorem height_le_of_integral_scaled {x : F} (z : 𝓞 F) {D : ℕ} (hD 
   exact (ht_div_le _ _).trans (add_le_add (ht_integer_le_log z hC hWitness) (ht_nat_cast_le_log4 D))
 
 omit [NumberField F] in
-private theorem BoundedLatticeBasis.exists_change_of_basis_matrices (h : BoundedLatticeBasis E Λ N M b) (hf :
-    IsReducedBasis E Λ N Q f lam) :
+private theorem BoundedLatticeBasis.exists_change_of_basis_matrices (h : BoundedLatticeBasis E Λ N M b) (hf : IsReducedBasis E Λ N Q f lam) :
     ∃ P P' : Matrix (Fin m) (Fin m) F, (∀ a, f a = ∑ i, P a i • b i) ∧ (∀ i, b i = ∑ c, P' i c • f c) ∧
       P * P' = 1 := by
   have hfE : ∀ a, ∃ x : Fin m → F, f a = ∑ i, x i • b i := fun a =>
     exists_sum_smul_of_mem_span h.span_eq (h.subset _ (hf.mem a))
-  have hMul3 : ∀ i, ∃ x : Fin m → F, b i = ∑ c, x c • f c := fun i =>
+  have hExistsCoord : ∀ i, ∃ x : Fin m → F, b i = ∑ c, x c • f c := fun i =>
     exists_sum_smul_of_mem_span hf.span_eq (h.span_eq ▸ Submodule.subset_span ⟨i, rfl⟩)
   choose P hP using hfE
-  choose P' hP' using hMul3
+  choose P' hP' using hExistsCoord
   refine ⟨Matrix.of P, Matrix.of P', hP, hP', Matrix.ext fun a c => ?_⟩
   simp only [Matrix.mul_apply, Matrix.of_apply]
-  refine coeff_eq_of_sum_smul_eq hf.linearIndependent (u := f) (x := fun c => ∑ i, P a i * P' i c) (y :=
-      fun c => (1 : Matrix (Fin m) (Fin m) F) a c) ?_ c
+  refine coeff_eq_of_sum_smul_eq hf.linearIndependent (u := f) (x := fun c => ∑ i, P a i * P' i c) (y := fun c => (1 : Matrix (Fin m) (Fin m) F) a c) ?_ c
   calc ∑ c, (∑ i, P a i * P' i c) • f c = f a := by
         rw [hP a]
         simp_rw [hP', Finset.smul_sum, smul_smul, Finset.sum_smul]
         exact Finset.sum_comm
     _ = _ := by simp [Matrix.one_apply]
 
-private theorem BoundedLatticeBasis.one_le_sq_mul_minimum (h : BoundedLatticeBasis E Λ N M b) (hf :
-    IsReducedBasis E Λ N Q f lam) (a : Fin m) :
+private theorem BoundedLatticeBasis.one_le_sq_mul_minimum (h : BoundedLatticeBasis E Λ N M b) (hf : IsReducedBasis E Λ N Q f lam) (a : Fin m) :
     1 ≤ (M : ℝ) ^ 2 * lam a := by
   obtain ⟨x, hx⟩ := exists_sum_smul_of_mem_span h.span_eq (h.subset _ (hf.mem a))
   obtain ⟨i, hi⟩ : ∃ i, x i ≠ 0 := by
@@ -93,7 +90,7 @@ private theorem BoundedLatticeBasis.one_le_sq_mul_minimum (h : BoundedLatticeBas
     rintro rfl
     exact mul_ne_zero hM hi (by simpa using hz.symm)
   obtain ⟨v, hWitness⟩ := exists_infinite_place_one_le hZNeZero
-  have h1 := h.abs_le_inv_diag_add v x i
+  have h1 := h.coordBound2 v x i
   rw [← hx] at h1
   rw [hz, map_mul, InfinitePlace.map_natCast] at hWitness
   calc (1 : ℝ) ≤ M * v (x i) := hWitness
@@ -117,19 +114,19 @@ theorem BoundedLatticeBasis.lam_le_sq_mul_sq (h : BoundedLatticeBasis E Λ N M b
   obtain ⟨d, hd⟩ := hΛ _ (h.smul_mem i)
   have hda := lattice_coeff_eq_scaled hf.linearIndependent (hP' i) hd a
   have hNM : ((N₀ * M : ℕ) : F) ≠ 0 := by exact_mod_cast (Nat.mul_pos hN₀ h.pos).ne'
-  have hdNonneg : d a ≠ 0 := by
+  have hdNeZero : d a ≠ 0 := by
     intro h0
     rw [h0] at hda
     exact mul_ne_zero hNM hi (by simpa using hda.symm)
-  obtain ⟨v, hWitness⟩ := exists_infinite_place_one_le hdNonneg
+  obtain ⟨v, hWitness⟩ := exists_infinite_place_one_le hdNeZero
   rw [hda, map_mul, InfinitePlace.map_natCast] at hWitness
-  have h1 := hf.abs_le_inv_diag_add v (P' i) a
+  have h1 := hf.coordBound2 v (P' i) a
   rw [← hP' i] at h1
   have hM : (0 : ℝ) ≤ M := by positivity
   have hQ : (0 : ℝ) ≤ Q := le_trans (by positivity) hIndexBound13
-  have hLamBound : 0 ≤ lam a := le_trans (by positivity) (h.inv_sq_le_minimum hf a)
+  have hLamNonneg : 0 ≤ lam a := le_trans (by positivity) (h.inv_sq_le_minimum hf a)
   push_cast at hWitness
-  calc lam a ≤ (N₀ * M * v (P' i a)) * lam a := le_mul_of_one_le_left hLamBound hWitness
+  calc lam a ≤ (N₀ * M * v (P' i a)) * lam a := le_mul_of_one_le_left hLamNonneg hWitness
     _ = N₀ * M * (v (P' i a) * lam a) := by ring
     _ ≤ Q * M * (Q * M) :=
       mul_le_mul (by gcongr) (h1.trans (by gcongr; exact h.norm_le v i)) (by positivity) (by positivity)
@@ -144,18 +141,18 @@ theorem BoundedLatticeBasis.exists_bounded_change_of_basis (h : BoundedLatticeBa
   have hM : (1 : ℝ) ≤ M := by exact_mod_cast h.pos
   have hN : (1 : ℝ) ≤ N₀ := by exact_mod_cast hN₀
   have hQ : (1 : ℝ) ≤ Q := hN.trans hIndexBound13
-  have hLogM2 := Real.log_nonneg hM
-  have hLogQ2 := Real.log_nonneg hQ
-  have hLogNormBound := Real.log_le_log (by positivity) hIndexBound13
+  have hLogM := Real.log_nonneg hM
+  have hLogQ := Real.log_nonneg hQ
+  have hLogLe := Real.log_le_log (by positivity) hIndexBound13
   have hC : Real.log ((M : ℝ) ^ 4 * Q ^ 2) = 4 * Real.log M + 2 * Real.log Q := by
     rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow]
     push_cast
     ring
-  have hOneLe2 : (1 : ℝ) ≤ (M : ℝ) ^ 4 * Q ^ 2 := one_le_mul_of_one_le_of_one_le (one_le_pow₀ hM) (one_le_pow₀ hQ)
+  have hOneLe : (1 : ℝ) ≤ (M : ℝ) ^ 4 * Q ^ 2 := one_le_mul_of_one_le_of_one_le (one_le_pow₀ hM) (one_le_pow₀ hQ)
   refine ⟨P, P', hP, mul_eq_one_comm.mp hPP', fun a i => ?_, fun i c => ?_⟩
   · obtain ⟨z, hz⟩ := h.integral (P a) (by rw [← hP a]; exact hf.mem a) i
-    refine (height_le_of_integral_scaled z h.pos hz hOneLe2 fun v => ?_).trans (by linarith)
-    have h1 := h.abs_le_inv_diag_add v (P a) i
+    refine (height_le_of_integral_scaled z h.pos hz hOneLe fun v => ?_).trans (by linarith)
+    have h1 := h.coordBound2 v (P a) i
     rw [← hP a] at h1
     have h2 := (hf.norm_le v a).trans (h.lam_le_sq_mul_sq hf a)
     rw [hz, map_mul, InfinitePlace.map_natCast]
@@ -163,8 +160,8 @@ theorem BoundedLatticeBasis.exists_bounded_change_of_basis (h : BoundedLatticeBa
       _ = _ := by ring
   · obtain ⟨d, hd⟩ := hΛ _ (h.smul_mem i)
     have hdc := lattice_coeff_eq_scaled hf.linearIndependent (hP' i) hd c
-    refine (height_le_of_integral_scaled (d c) (Nat.mul_pos hN₀ h.pos) hdc hOneLe2 fun v => ?_).trans ?_
-    · have h1 := hf.abs_le_inv_diag_add v (P' i) c
+    refine (height_le_of_integral_scaled (d c) (Nat.mul_pos hN₀ h.pos) hdc hOneLe fun v => ?_).trans ?_
+    · have h1 := hf.coordBound2 v (P' i) c
       rw [← hP' i] at h1
       have h4 := h.one_le_sq_mul_minimum hf c
       have h5 : v (P' i c) ≤ M ^ 2 * (Q * M) := calc

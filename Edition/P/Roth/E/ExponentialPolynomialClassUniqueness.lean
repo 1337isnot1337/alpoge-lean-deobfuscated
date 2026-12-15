@@ -59,7 +59,7 @@ theorem exists_matching_class_term (hRecurrence5 : ExpPolyVanishingUnique) {u : 
   let S : Finset ℂ := Finset.univ.image β ∪ Finset.univ.image β'
   have hmem : ∀ j, β j ∈ S := fun j =>
     Finset.mem_union_left _ (Finset.mem_image_of_mem β (Finset.mem_univ j))
-  have hMem7 : ∀ j, β' j ∈ S := fun j =>
+  have hBetaMem : ∀ j, β' j ∈ S := fun j =>
     Finset.mem_union_right _ (Finset.mem_image_of_mem β' (Finset.mem_univ j))
   have h0 : (0 : ℂ) ∉ S := by
     simp only [S, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and, not_or,
@@ -68,7 +68,7 @@ theorem exists_matching_class_term (hRecurrence5 : ExpPolyVanishingUnique) {u : 
   have hz := coefficients_zero_of_sum_zero hRecurrence5 S h0 (fun b => polynomialAtBase β Q b - polynomialAtBase β' Q' b)
     (fun m => by
       simp_rw [Polynomial.eval_sub, sub_mul, Finset.sum_sub_distrib, sum_polynomial_at_base_eq_exp_sum β Q S hmem,
-        sum_polynomial_at_base_eq_exp_sum β' Q' S hMem7, ← h.2.2.2 m, ← h'.2.2.2 m, sub_self])
+        sum_polynomial_at_base_eq_exp_sum β' Q' S hBetaMem, ← h.2.2.2 m, ← h'.2.2.2 m, sub_self])
     (β i) (hmem i)
   have heq : polynomialAtBase β' Q' (β i) = Q i := by
     rw [← polynomial_at_base_of_injective Q h.1 i]
@@ -79,22 +79,22 @@ theorem exists_matching_class_term (hRecurrence5 : ExpPolyVanishingUnique) {u : 
   · exact absurd (heq.symm.trans (polynomial_at_base_of_absent Q' hb)) (h.2.2.1 i)
 
 theorem transfer_class_form_bounds : CanonicityFromUniqueness := by
-  intro hRecurrence5 hBAux k H a u hu r hr s β Q hEvalEq6
-  obtain ⟨s', β', Q', hValLe2, hdeg, hRoot5, hconj⟩ := hBAux k H a u hu r hr
-  have back : ∀ j, ∃ i, β i = β' j ∧ Q i = Q' j := exists_matching_class_term hRecurrence5 hValLe2 hEvalEq6
-  choose f hf1 hf2 using exists_matching_class_term hRecurrence5 hEvalEq6 hValLe2
-  have finj : Function.Injective f := fun i i' hii => hEvalEq6.1 (by rw [← hf1 i, ← hf1 i', hii])
-  refine ⟨?_, ⟨hEvalEq6.2.1, fun i j hij m hm => ?_⟩, fun i => ?_⟩
+  intro hRecurrence5 hBAux k H a u hu r hr s β Q hQRoot
+  obtain ⟨s', β', Q', hValLe, hHomogRel, hRoot, hconj⟩ := hBAux k H a u hu r hr
+  have back : ∀ j, ∃ i, β i = β' j ∧ Q i = Q' j := exists_matching_class_term hRecurrence5 hValLe hQRoot
+  choose f hf1 hf2 using exists_matching_class_term hRecurrence5 hQRoot hValLe
+  have finj : Function.Injective f := fun i i' hii => hQRoot.1 (by rw [← hf1 i, ← hf1 i', hii])
+  refine ⟨?_, ⟨hQRoot.2.1, fun i j hij m hm => ?_⟩, fun i => ?_⟩
   · calc ∑ i, ((Q i).natDegree + 1)
           = ∑ j ∈ Finset.univ.image f, ((Q' j).natDegree + 1) := by
             rw [Finset.sum_image fun x _ y _ hxy => finj hxy]
             simp_rw [hf2]
       _ ≤ ∑ j, ((Q' j).natDegree + 1) := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
-      _ ≤ k := hdeg
+      _ ≤ k := hHomogRel
   · rw [← hf1 i, ← hf1 j]
-    exact hRoot5.2 (f i) (f j) (fun h => hij (finj h)) m hm
-  · obtain ⟨j', hjPrime, hjPrimeAux⟩ := hconj (f i)
+    exact hRoot.2 (f i) (f j) (fun h => hij (finj h)) m hm
+  · obtain ⟨j', hjMem, hjConj⟩ := hconj (f i)
     obtain ⟨j, hj1, hj2⟩ := back j'
-    exact ⟨j, by rw [hj1, hjPrime, hf1], by rw [hj2, hjPrimeAux, hf2]⟩
+    exact ⟨j, by rw [hj1, hjMem, hf1], by rw [hj2, hjConj, hf2]⟩
 
 end ArithmeticCore.Roth2.Positivity2

@@ -118,14 +118,14 @@ theorem isBoundedBivariate.reduceCoeffs2 {Q : (WittTwo p T)[X][Y]} (h : (Φ.Esti
 theorem secondCoeff_mem_filtration {a : ℤ} {Q : (WittTwo p T)[X][Y]} (h : Q ∈ ((Φ.Estimates7 p).importedPlaneHeightTheorem d).F a 0) :
     secondCoordPolynomial Q ∈ (Φ.importedPlaneHeightTheorem d).F (p * a) 1 := by
   set Ψ := (Φ.importedPlaneHeightTheorem d).Estimates7 p
-  have hMapEq12 : ∀ {a' : ℤ} {u : WittTwo p T}, u ∈ (Φ.Estimates7 p).F a' 0 →
+  have hMemZero : ∀ {a' : ℤ} {u : WittTwo p T}, u ∈ (Φ.Estimates7 p).F a' 0 →
       mapLattice ((C : T[X] →+* T[X][Y]).comp C) u ∈ Ψ.F a' 0 := fun hu =>
     ⟨by rw [firstCoeff_map]; exact (Φ.Estimates6 d).C_mem_weightedPolynomial _ (Φ.C_mem_weightedPolynomial d hu.1),
       by rw [secondCoeff_map]; exact (Φ.Estimates6 d).C_mem_weightedPolynomial _ (Φ.C_mem_weightedPolynomial d hu.2)⟩
   have hQ : mapWittCoeffs ((C : T[X] →+* T[X][Y]).comp C) Q ∈ ((Ψ.Estimates6 d).Estimates6 (d * (d + 1))).F a 0 := by
     intro j i
     rw [mapWittCoeffs, coeff_map, coe_mapRingHom, coeff_map]
-    exact hMapEq12 (h j i)
+    exact hMemZero (h j i)
   have hx : (teichmuller2 (C X) : WittTwo p T[X][Y]) ∈ Ψ.F d 0 :=
     (Φ.importedPlaneHeightTheorem d).teichmuller_mem_wittFiltration ((Φ.Estimates6 d).C_mem_weightedPolynomial _ (Φ.X_mem_weightedPolynomial d))
   have hy : (teichmuller2 Y : WittTwo p T[X][Y]) ∈ Ψ.F (d * (d + 1) : ℕ) 0 :=

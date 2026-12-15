@@ -9,25 +9,25 @@ namespace ArithmeticCore.Vojta
 open ValuedFunctionFields IntermediateField DivisorWeightGenus
 
 theorem plane_model_bounds_holds : PlaneModelBoundsStatement := by
-  intro L hP k K _ _ _ _ z G n htop hG hdeg h0
+  intro L hP k K _ _ _ _ z G n htop hG hGDeg h0
   have hPl := hP k K
   have hz : z = ![z 0, z 1] := by funext i; fin_cases i <;> rfl
   have hr : Set.range z = {z 0, z 1} := by
     ext a; constructor
     · rintro ⟨i, rfl⟩; fin_cases i <;> simp
     · rintro (rfl | rfl) <;> exact ⟨_, rfl⟩
-  have hAdjoinPair : adjoin k ({z 0, z 1} : Set K) = ⊤ := hr ▸ htop
-  have hAdjoinPairSwap : adjoin k ({z 1, z 0} : Set K) = ⊤ := by rw [Set.pair_comm]; exact hAdjoinPair
-  have hPair2 : MvPolynomial.aeval ![z 0, z 1] G = 0 := by rw [← hz]; exact h0
+  have hAdjTop : adjoin k ({z 0, z 1} : Set K) = ⊤ := hr ▸ htop
+  have hAdjTopSwap : adjoin k ({z 1, z 0} : Set K) = ⊤ := by rw [Set.pair_comm]; exact hAdjTop
+  have hGZero : MvPolynomial.aeval ![z 0, z 1] G = 0 := by rw [← hz]; exact h0
   let G' := MvPolynomial.rename (Equiv.swap (0 : Fin 2) 1) G
-  have hAux2 : MvPolynomial.aeval ![z 1, z 0] G' = 0 := by
+  have hGSwapZero : MvPolynomial.aeval ![z 1, z 0] G' = 0 := by
     rw [MvPolynomial.aeval_rename]
     have e : (![z 1, z 0] ∘ ⇑(Equiv.swap (0 : Fin 2) 1)) = z := by
       funext i; fin_cases i <;> simp
     rw [e]; exact h0
   have hG' : G' ≠ 0 := fun h => hG (MvPolynomial.rename_injective _ (Equiv.injective _)
     (by rw [show MvPolynomial.rename (Equiv.swap (0 : Fin 2) 1) G = G' from rfl, h, map_zero]))
-  have hDegBound : G'.totalDegree ≤ n := (MvPolynomial.totalDegree_rename_le _ _).trans hdeg
+  have hGSwapDeg : G'.totalDegree ≤ n := (MvPolynomial.totalDegree_rename_le _ _).trans hGDeg
   have pb : ∀ x y : K, adjoin k ({x, y} : Set K) = ⊤ → ∀ H : MvPolynomial (Fin 2) k, H ≠ 0 →
       H.totalDegree ≤ n → MvPolynomial.aeval ![x, y] H = 0 → functionDegree k x ≤ n := by
     intro x y hxy H hH hd h
@@ -52,13 +52,13 @@ theorem plane_model_bounds_holds : PlaneModelBoundsStatement := by
     exact hx0 (hc ▸ isAlgebraic_algebraMap c)
   refine ⟨fun j => ?_, ?_, hex⟩
   · fin_cases j
-    · exact pb _ _ hAdjoinPair G hG hdeg hPair2
-    · exact pb _ _ hAdjoinPairSwap G' hG' hDegBound hAux2
+    · exact pb _ _ hAdjTop G hG hGDeg hGZero
+    · exact pb _ _ hAdjTopSwap G' hG' hGSwapDeg hGSwapZero
   · obtain ⟨j, hj⟩ := hex
     fin_cases j
-    · exact genus_le_sq_of_plane_model L hP hj hAdjoinPair n (finrank_le_of_bivariate_relation L hj hAdjoinPair G hG n hdeg hPair2)
-        (pb _ _ hAdjoinPairSwap G' hG' hDegBound hAux2)
-    · exact genus_le_sq_of_plane_model L hP hj hAdjoinPairSwap n (finrank_le_of_bivariate_relation L hj hAdjoinPairSwap G' hG' n hDegBound hAux2)
-        (pb _ _ hAdjoinPair G hG hdeg hPair2)
+    · exact genus_le_sq_of_plane_model L hP hj hAdjTop n (finrank_le_of_bivariate_relation L hj hAdjTop G hG n hGDeg hGZero)
+        (pb _ _ hAdjTopSwap G' hG' hGSwapDeg hGSwapZero)
+    · exact genus_le_sq_of_plane_model L hP hj hAdjTopSwap n (finrank_le_of_bivariate_relation L hj hAdjTopSwap G' hG' n hGSwapDeg hGSwapZero)
+        (pb _ _ hAdjTop G hG hGDeg hGZero)
 
 end ArithmeticCore.Vojta

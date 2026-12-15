@@ -15,7 +15,7 @@ theorem ker_comp_support_subset {T S Y : Scheme}
   intro x hx
   exact Scheme.IdealSheafData.support_antitone (Scheme.Hom.le_ker_comp g f) hx
 
-theorem ker_support_eq_range_of_closed {S Y : Scheme} (f : S ⟶ Y)
+theorem ker_support_eq_range_of_closed_immersion {S Y : Scheme} (f : S ⟶ Y)
     [IsClosedImmersion f] :
     (f.ker.support : Set Y) = Set.range f.base := by
   have h : IsClosed (Set.range f.base) :=
@@ -28,7 +28,7 @@ theorem exists_support_lift_of_mem_comp_ker {X : Scheme}
     (hx : x ∈ (Z.subschemeι ≫ H.subschemeι).ker.support) :
     ∃ y : H.subscheme, y ∈ Z.support ∧ H.subschemeι.base y = x := by
   have hx' : x ∈ ((Z.subschemeι ≫ H.subschemeι).ker.support : Set X) := hx
-  rw [ker_support_eq_range_of_closed] at hx'
+  rw [ker_support_eq_range_of_closed_immersion] at hx'
   obtain ⟨z, hz⟩ := hx'
   have hrange : Set.range Z.subschemeι.base = (Z.support : Set H.subscheme) := by
     simp [Scheme.IdealSheafData.range_subschemeι]

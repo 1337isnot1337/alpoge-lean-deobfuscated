@@ -54,51 +54,50 @@ theorem cond_entropy_eq_sum_neg_log_cond_prob (μ : FiniteDistribution Ω) (hw :
   ring
 
 theorem condEntropy_le_crossEntropy (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (X : Ω → α) (Y : Ω → β) (Q : α → β → ℝ)
-    (hQNonneg : ∀ a b, 0 ≤ Q a b) (hQLower : ∀ b, ∑ a ∈ μ.supp.image X, Q a b ≤ 1)
+    (hQNonneg : ∀ a b, 0 ≤ Q a b) (hColSum : ∀ b, ∑ a ∈ μ.supp.image X, Q a b ≤ 1)
     (hpos : ∀ ω ∈ μ.supp, 0 < μ.w ω → 0 < Q (X ω) (Y ω)) :
     μ.condEntropy X Y ≤ ∑ ω ∈ μ.supp, μ.w ω * -Real.log (Q (X ω) (Y ω)) := by
-  set BinaryPolynomial2 : α → β → ℝ := fun a b => μ.hProb2 (fun ω' => X ω' = a ∧ Y ω' = b) with hP2
-  set hMulBound6 : β → ℝ := fun b => μ.hProb2 (fun ω' => Y ω' = b) with hP1
-  have key : ∀ ω ∈ μ.supp, μ.w ω * -Real.log (BinaryPolynomial2 (X ω) (Y ω) / hMulBound6 (Y ω)) -
+  set jointProb : α → β → ℝ := fun a b => μ.hProb2 (fun ω' => X ω' = a ∧ Y ω' = b) with hP2
+  set margProb : β → ℝ := fun b => μ.hProb2 (fun ω' => Y ω' = b) with hP1
+  have key : ∀ ω ∈ μ.supp, μ.w ω * -Real.log (jointProb (X ω) (Y ω) / margProb (Y ω)) -
       μ.w ω * -Real.log (Q (X ω) (Y ω)) ≤
-      μ.w ω * (Q (X ω) (Y ω) * hMulBound6 (Y ω) / BinaryPolynomial2 (X ω) (Y ω)) - μ.w ω := by
+      μ.w ω * (Q (X ω) (Y ω) * margProb (Y ω) / jointProb (X ω) (Y ω)) - μ.w ω := by
     intro ω h
     rcases (hμ.1 ω).eq_or_lt with h0 | h0
     · simp [← h0]
-    have h1 : 0 < BinaryPolynomial2 (X ω) (Y ω) := lt_of_lt_of_le h0 (weight_le_prob_of_mem μ hμ.1 h (E :=
-        fun ω' => X ω' = X ω ∧ Y ω' = Y ω) ⟨rfl, rfl⟩)
-    have h2 : 0 < hMulBound6 (Y ω) := lt_of_lt_of_le h0 (weight_le_prob_of_mem μ hμ.1 h (E := fun ω' => Y ω' = Y ω) rfl)
+    have h1 : 0 < jointProb (X ω) (Y ω) := lt_of_lt_of_le h0 (weight_le_prob_of_mem μ hμ.1 h (E := fun ω' => X ω' = X ω ∧ Y ω' = Y ω) ⟨rfl, rfl⟩)
+    have h2 : 0 < margProb (Y ω) := lt_of_lt_of_le h0 (weight_le_prob_of_mem μ hμ.1 h (E := fun ω' => Y ω' = Y ω) rfl)
     have hq := hpos ω h h0
     have hl := Real.log_le_sub_one_of_pos
-      (show 0 < Q (X ω) (Y ω) * hMulBound6 (Y ω) / BinaryPolynomial2 (X ω) (Y ω) by positivity)
+      (show 0 < Q (X ω) (Y ω) * margProb (Y ω) / jointProb (X ω) (Y ω) by positivity)
     rw [Real.log_div (by positivity) h1.ne', Real.log_mul hq.ne' h2.ne'] at hl
     rw [Real.log_div h1.ne' h2.ne']
     nlinarith
   rw [cond_entropy_eq_sum_neg_log_cond_prob μ hμ.1]
   have hsum := Finset.sum_le_sum key
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, hμ.2] at hsum
-  have hb : ∑ ω ∈ μ.supp, μ.w ω * (Q (X ω) (Y ω) * hMulBound6 (Y ω) / BinaryPolynomial2 (X ω) (Y ω)) ≤ 1 := by
-    rw [sum_weight_mul_eq_sum_fibers μ (fun ω => (X ω, Y ω)) (fun p => Q p.1 p.2 * hMulBound6 p.2 / BinaryPolynomial2 p.1 p.2)]
-    refine le_trans (Finset.sum_le_sum fun p _ => (?_ : _ ≤ Q p.1 p.2 * hMulBound6 p.2)) ?_
-    · have he : μ.hProb2 (fun ω => (X ω, Y ω) = p) = BinaryPolynomial2 p.1 p.2 := by
+  have hb : ∑ ω ∈ μ.supp, μ.w ω * (Q (X ω) (Y ω) * margProb (Y ω) / jointProb (X ω) (Y ω)) ≤ 1 := by
+    rw [sum_weight_mul_eq_sum_fibers μ (fun ω => (X ω, Y ω)) (fun p => Q p.1 p.2 * margProb p.2 / jointProb p.1 p.2)]
+    refine le_trans (Finset.sum_le_sum fun p _ => (?_ : _ ≤ Q p.1 p.2 * margProb p.2)) ?_
+    · have he : μ.hProb2 (fun ω => (X ω, Y ω) = p) = jointProb p.1 p.2 := by
         simp only [hP2, Prod.ext_iff]
       rw [he]
-      rcases eq_or_ne (BinaryPolynomial2 p.1 p.2) 0 with h0 | h0
+      rcases eq_or_ne (jointProb p.1 p.2) 0 with h0 | h0
       · simp only [h0, zero_mul]
         exact mul_nonneg (hQNonneg _ _) (prob_nonneg2 μ hμ.1 _)
       · rw [mul_div_assoc', mul_comm, mul_div_assoc, div_self h0, mul_one]
-    calc _ ≤ ∑ p ∈ (μ.supp.image X) ×ˢ (μ.supp.image Y), Q p.1 p.2 * hMulBound6 p.2 := by
+    calc _ ≤ ∑ p ∈ (μ.supp.image X) ×ˢ (μ.supp.image Y), Q p.1 p.2 * margProb p.2 := by
           refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun p _ _ =>
             mul_nonneg (hQNonneg _ _) (prob_nonneg2 μ hμ.1 _)
           intro p hp
           obtain ⟨ω, hω, rfl⟩ := mem_image.1 hp
           exact mem_product.2 ⟨mem_image_of_mem X hω, mem_image_of_mem Y hω⟩
-      _ = ∑ b ∈ μ.supp.image Y, (∑ a ∈ μ.supp.image X, Q a b) * hMulBound6 b := by
+      _ = ∑ b ∈ μ.supp.image Y, (∑ a ∈ μ.supp.image X, Q a b) * margProb b := by
           rw [Finset.sum_product_right]
           simp only [Finset.sum_mul]
-      _ ≤ ∑ b ∈ μ.supp.image Y, hMulBound6 b := by
+      _ ≤ ∑ b ∈ μ.supp.image Y, margProb b := by
           refine Finset.sum_le_sum fun b _ => ?_
-          have := hQLower b
+          have := hColSum b
           have := prob_nonneg2 μ hμ.1 (fun ω' => Y ω' = b)
           nlinarith
       _ = 1 := by rw [sum_fibre_prob_eq_sum_weight, hμ.2]

@@ -103,14 +103,14 @@ private lemma has_finite_mul_support_max_one (x : K) :
   exact (hasFiniteMulSupport hx).max (by simp [Function.HasFiniteMulSupport])
 
 private lemma mul_height_le_of_local_bounds {x y u : K} {C : ℝ} (hC : 0 ≤ C)
-    (hSup4 : ∀ v ∈ archAbsVal (K := K), max (v x) 1 ≤ C * (max (v y) 1 * max (v u) 1))
+    (hArchBound9 : ∀ v ∈ archAbsVal (K := K), max (v x) 1 ≤ C * (max (v y) 1 * max (v u) 1))
     (hna : ∀ v ∈ nonarchAbsVal (K := K), max (v x) 1 ≤ max (v y) 1 * max (v u) 1) :
     mulHeight₁ x ≤ C ^ totalWeight K * (mulHeight₁ y * mulHeight₁ u) := by
   simp only [mulHeight₁_eq, totalWeight]
   rw [mul_mul_mul_comm, ← Multiset.prod_map_mul,
     ← finprod_mul_distrib (has_finite_mul_support_max_one y) (has_finite_mul_support_max_one u),
     ← mul_assoc, ← Multiset.prod_replicate, ← Multiset.map_const', ← Multiset.prod_map_mul]
-  exact mul_le_mul (Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ ↦ by positivity) hSup4)
+  exact mul_le_mul (Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ ↦ by positivity) hArchBound9)
     (finprod_le_finprod₀ (has_finite_mul_support_max_one x) (fun _ ↦ by positivity)
       ((has_finite_mul_support_max_one y).mul (has_finite_mul_support_max_one u)) fun v ↦ hna v v.2)
     (finprod_nonneg fun _ ↦ by positivity) (Multiset.prod_map_nonneg fun _ _ ↦ by positivity)
@@ -123,11 +123,11 @@ theorem ht_aeval_bivariate_le : PolynomialValueHeightBound := by
     (fun v hWitness ↦ by
       simpa only [max_abs_pow_one] using
         nonarch_max_aeval_le (isNonarchimedean v hWitness) hP z w)
-  have hlog := log_le_log (mulHeight₁_pos _) key
+  have hLogLe := log_le_log (mulHeight₁_pos _) key
   rw [log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity), log_pow,
     NumberField.totalWeight_eq_finrank, ← logHeight₁_eq_log_mulHeight₁,
     ← logHeight₁_eq_log_mulHeight₁, ← logHeight₁_eq_log_mulHeight₁, logHeight₁_pow,
-    logHeight₁_pow] at hlog
+    logHeight₁_pow] at hLogLe
   have hd : (0 : ℝ) < finrank ℚ K := mod_cast finrank_pos
   rw [ht, ht, ht, div_le_iff₀ hd]
   have : (a * (logHeight₁ z / finrank ℚ K + logHeight₁ w / finrank ℚ K) +

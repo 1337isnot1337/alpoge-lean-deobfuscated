@@ -53,10 +53,10 @@ theorem bounded_admissible_finite_of_denom : integralityImpliesFiniteness := by
   have hfin : (Set.univ.pi fun _ : Fin s =>
       {x : F | IsIntegral ℤ x ∧ ∀ φ : F →+* ℂ, ‖φ x‖ ≤ B}).Finite :=
     Set.Finite.pi fun _ => Embeddings.finite_of_norm_le F ℂ B
-  have hNBound : (N : F) ≠ 0 := Nat.cast_ne_zero.2 hN.ne'
+  have hNNe : (N : F) ≠ 0 := Nat.cast_ne_zero.2 hN.ne'
   have hinj : Function.Injective fun a : Fin s → F => fun k => (N : F) * a k := fun a b h =>
-    funext fun k => mul_left_cancel₀ hNBound (congrFun h k)
-  refine (hfin.preimage hinj.injOn).subset fun a ⟨hai, haReal⟩ => ?_
+    funext fun k => mul_left_cancel₀ hNNe (congrFun h k)
+  refine (hfin.preimage hinj.injOn).subset fun a ⟨hai, haMem⟩ => ?_
   simp only [Set.mem_preimage, Set.mem_pi, Set.mem_univ, Set.mem_ofPred_eq, true_implies]
   intro k
   refine ⟨hint a hai k, fun φ => ?_⟩
@@ -65,7 +65,7 @@ theorem bounded_admissible_finite_of_denom : integralityImpliesFiniteness := by
       (le_max_right _ _)
   have h1 : ‖φ (a k)‖ ≤ (∑ l, InfinitePlace.mk φ (U k l)) * max R 0 := by
     rw [← InfinitePlace.apply]
-    exact abs_coord_le_of_left_inverse V U hU a R haReal _ k
+    exact abs_coord_le_of_left_inverse V U hU a R haMem _ k
   have h2 : (∑ l, InfinitePlace.mk φ (U k l)) * max R 0 ≤
       ∑ k', ∑ φ' : F →+* ℂ, (∑ l, InfinitePlace.mk φ' (U k' l)) * max R 0 :=
     (Finset.single_le_sum (f := fun φ' : F →+* ℂ => (∑ l, InfinitePlace.mk φ' (U k l)) * max R 0)
@@ -83,7 +83,7 @@ end
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open NumberField Module Matrix
-open ArithmeticCore.Roth2.Subspace2 (successiveSpan finrank_chain_ge initial_span_eq_successive_span)
+open ArithmeticCore.Geometry3.Minkowski (successiveSpan finrank_chain_ge initial_span_eq_successive_span)
 
 namespace finitenessImpliesMinimaBasis
 variable {F ι : Type} [Field F] [NumberField F] [Fintype ι] [DecidableEq ι] {s : ℕ}
@@ -385,11 +385,11 @@ end InjectiveMatrixHasNonzeroMinor
 open InjectiveMatrixHasNonzeroMinor in
 theorem injective_matrix_has_nonzero_minor : InjectiveMatrixHasNonzeroMinor := by
   intro L ι _ _ _ n M h
-  obtain ⟨κ, a, ha, hSpan, hli⟩ := exists_linearIndependent' L M.row
-  rw [span_rows_eq_top_of_mulVec_injective M h] at hSpan
+  obtain ⟨κ, a, ha, hSpanEq, hli⟩ := exists_linearIndependent' L M.row
+  rw [span_rows_eq_top_of_mulVec_injective M h] at hSpanEq
   have : Finite κ := Finite.of_injective a ha
   let _ : Fintype κ := Fintype.ofFinite κ
-  let b := Basis.mk hli hSpan.ge
+  let b := Basis.mk hli hSpanEq.ge
   have hcard : Fintype.card κ = n := by
     rw [← Module.finrank_eq_card_basis b, Module.finrank_fin_fun]
   let e := Fintype.equivFinOfCardEq hcard
@@ -417,8 +417,8 @@ theorem infinite_place_le_archimedean_size (V : Matrix ι (Fin s) F) (a : Fin s 
 
 theorem archimedean_size_pos (V : Matrix ι (Fin s) F) (a : Fin s → F) (hV : Function.Injective V.mulVec)
     (ha : a ≠ 0) : 0 < archimedeanSize V a := by
-  have extended_coordinate_height_bounds : V *ᵥ a ≠ 0 := fun h => ha (hV (by rw [h, Matrix.mulVec_zero]))
-  obtain ⟨l, hl⟩ := Function.ne_iff.mp extended_coordinate_height_bounds
+  have hVaNe : V *ᵥ a ≠ 0 := fun h => ha (hV (by rw [h, Matrix.mulVec_zero]))
+  obtain ⟨l, hl⟩ := Function.ne_iff.mp hVaNe
   obtain ⟨w⟩ := (inferInstance : Nonempty (InfinitePlace F))
   exact (w.pos_iff.mpr hl).trans_le (infinite_place_le_archimedean_size V a w l)
 

@@ -169,7 +169,7 @@ theorem ThetaPointLowerBound.shift {R B : ℕ} (hR : R ≠ 0) (hB : M ^ 2 * (4 *
   have h1 : ∀ x : Fin g → ℝ, 0 ≤ x ⬝ᵥ x := fun x => Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
   have h2 : ∀ x : Fin g → ℝ, (∑ i, x i) ^ 2 ≤ g * (x ⬝ᵥ x) := fun x => by
     simpa [dotProduct, sq] using sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := x)
-  have hHalf2 : ∀ s : ℝ, s / R = s / (2 * R) + s / (2 * R) := fun s => by
+  have hHalfSplit : ∀ s : ℝ, s / R = s / (2 * R) + s / (2 * R) := fun s => by
     field_simp
     ring
   refine ⟨fun x => ?_, fun l => ?_⟩
@@ -177,7 +177,7 @@ theorem ThetaPointLowerBound.shift {R B : ℕ} (hR : R ≠ 0) (hB : M ^ 2 * (4 *
     have h7 : 1 / (R : ℝ) * (x ⬝ᵥ x) ≤ imaginaryQuadForm (thetaPointOfCoords M ξ).1 x := h.hReduced17 x
     change _ ≤ imaginaryQuadForm _ x
     rw [imaginary_form_add_const]
-    rw [one_div_mul_eq_div, hHalf2] at h7
+    rw [one_div_mul_eq_div, hHalfSplit] at h7
     rw [add_zero] at hQuadBound
     rw [one_div_mul_eq_div]
     push_cast
@@ -185,13 +185,13 @@ theorem ThetaPointLowerBound.shift {R B : ℕ} (hR : R ≠ 0) (hB : M ^ 2 * (4 *
   · have h7 := h.le l
     generalize hx : (fun i => (l i : ℝ) / M) = x at h7 ⊢
     have e : ∑ i, ((l i : ℝ) / M) ^ 2 = x ⬝ᵥ x := by simp [← hx, dotProduct, sq]
-    have hAuxBound : 2 * ∑ i, x i ≤ x ⬝ᵥ x + g := by
+    have hTwoSumLe : 2 * ∑ i, x i ≤ x ⬝ᵥ x + g := by
       have : ∑ i, 2 * x i ≤ ∑ i, (x i * x i + 1) := Finset.sum_le_sum fun i _ => by nlinarith [sq_nonneg (x i - 1)]
       simpa [← Finset.mul_sum, Finset.sum_add_distrib, dotProduct] using this
     have hQuadBound := h4 (q := (∑ i, x i) ^ 2 + (g + 3) * (x ⬝ᵥ x) + 2 * ∑ i, x i) (h1 x) zero_le_one
       (by linarith [h2 x, (Nat.cast_nonneg g : (0 : ℝ) ≤ g)])
-    have hGrowth : 1 / (2 * (R : ℝ)) ≤ R := (div_le_one (by positivity)).2 (by linarith) |>.trans hR1
-    rw [e, hHalf2] at h7
+    have hInvLeR : 1 / (2 * (R : ℝ)) ≤ R := (div_le_one (by positivity)).2 (by linarith) |>.trans hR1
+    rw [e, hHalfSplit] at h7
     rw [add_div] at hQuadBound
     rw [e, shifted_imaginary_form_add_const]
     push_cast

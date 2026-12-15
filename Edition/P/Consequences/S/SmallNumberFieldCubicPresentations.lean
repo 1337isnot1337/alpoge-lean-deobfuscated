@@ -76,8 +76,7 @@ theorem aeval_cleared_cubic_relation {k : Type} [Field k] [CharZero k] (hdn : d 
         ∏ a : Fin 3, ((polyOfCoeffs4 fun p => u (Sum.inl p)).evalEval (z.1 : k) (z.2 : k) -
           u (Sum.inr (Sum.inr (Sum.inr (Sum.inl a)))) *
             (univariateOfCoeffs fun q => u (Sum.inr (Sum.inr (Sum.inl q)))).eval (z.1 : k))) := by
-  simp only [cubicRelationPoly, map_sub, map_mul, map_pow, map_prod, aeval_clearedNumeratorForm hdn,
-      aeval_clearedDenominatorForm, rootVariable,
+  simp only [cubicRelationPoly, map_sub, map_mul, map_pow, map_prod, aeval_clearedNumeratorForm hdn, aeval_clearedDenominatorForm, rootVariable,
     MvPolynomial.aeval_X]
   rw [Fin.prod_univ_three, Fin.prod_univ_three]
   ring
@@ -97,17 +96,16 @@ theorem split_cubic_data_of_common_zero {k : Type} [Field k] [CharZero k] (S : k
   set e : Fin 3 → k := fun x => u (Sum.inr (Sum.inr (Sum.inr (Sum.inl x))))
   have hinv := hu _ (Or.inr rfl)
   rw [aeval_inverse_constraint] at hinv
-  have hProdBound : b l * (a (i, j) * b l - if (i : ℕ) = 0 then a (i, l) * b j else 0) *
+  have hMinorEq : b l * (a (i, j) * b l - if (i : ℕ) = 0 then a (i, l) * b j else 0) *
       ((e 0 - e 1) * (e 0 - e 2) * (e 1 - e 2)) ≠ 0 := by
     intro h
     rw [h, mul_zero, zero_sub] at hinv
     exact one_ne_zero (neg_eq_zero.1 hinv)
-  simp only [mul_ne_zero_iff, sub_ne_zero] at hProdBound
-  obtain ⟨⟨hbl, hm⟩, ⟨hPair2, hNondeg9⟩, h12⟩ := hProdBound
+  simp only [mul_ne_zero_iff, sub_ne_zero] at hMinorEq
+  obtain ⟨⟨hbl, hm⟩, ⟨hbNeZero, hMinorNeZero⟩, h12⟩ := hMinorEq
   have hd : 0 < d := Nat.lt_of_le_of_lt (Nat.zero_le _) i.2
   have hB : univariateOfCoeffs b ≠ 0 := fun h => hbl (by rw [← univariate_coeff_at_index b l, h, coeff_zero])
-  have hRatioBound : ∀ c : Fin d × Fin (n + 1) → k, (∀ p, S (c p)) → FractionBounds S d (2 * n) (polyOfCoeffs4 c)
-      (univariateOfCoeffs b) :=
+  have hSpanMem : ∀ c : Fin d × Fin (n + 1) → k, (∀ p, S (c p)) → FractionBounds S d (2 * n) (polyOfCoeffs4 c) (univariateOfCoeffs b) :=
     fun c hc => ⟨nat_degree_bivariate_lt hd c, fun i => (nat_degree_bivariate_coeff_le c i).trans (by omega), hB,
       (nat_degree_univariate_le b).trans (by omega),
       fun i j => (bivariate_coeff_zero_or_entry c i j).elim (fun h => h ▸ hSZero) fun ⟨p, h⟩ => h ▸ hc p,
@@ -122,8 +120,7 @@ theorem split_cubic_data_of_common_zero {k : Type} [Field k] [CharZero k] (S : k
       _ ≤ (univariateOfCoeffs b).roots.card := Multiset.toFinset_card_le _
       _ ≤ (univariateOfCoeffs b).natDegree := card_roots' _
       _ ≤ n := nat_degree_univariate_le b
-  refine ⟨polyOfCoeffs4 a, polyOfCoeffs4 a', univariateOfCoeffs b, e, E ∪ R, hRatioBound a fun p => hS _,
-      hRatioBound a' fun p => hS _, ?_, ?_,
+  refine ⟨polyOfCoeffs4 a, polyOfCoeffs4 a', univariateOfCoeffs b, e, E ∪ R, hSpanMem a fun p => hS _, hSpanMem a' fun p => hS _, ?_, ?_,
     fun x => hS _, (Finset.card_union_le _ _).trans (by omega), ?_⟩
   · intro c hc
     have key : ∀ q : Fin (n + 1), a (i, q) = if (i : ℕ) = 0 then c * b q else 0 := by
@@ -139,18 +136,18 @@ theorem split_cubic_data_of_common_zero {k : Type} [Field k] [CharZero k] (S : k
     fin_cases x <;> fin_cases y
     all_goals first
       | rfl
-      | exact absurd hxy hPair2
-      | exact absurd hxy.symm hPair2
-      | exact absurd hxy hNondeg9
-      | exact absurd hxy.symm hNondeg9
+      | exact absurd hxy hbNeZero
+      | exact absurd hxy.symm hbNeZero
+      | exact absurd hxy hMinorNeZero
+      | exact absurd hxy.symm hMinorNeZero
       | exact absurd hxy h12
       | exact absurd hxy.symm h12
-  · intro z hz hNormLe6
-    simp only [Finset.mem_union, not_or] at hNormLe6
+  · intro z hz hzCond4
+    simp only [Finset.mem_union, not_or] at hzCond4
     have hB0 : (univariateOfCoeffs b).eval (z.1 : k) ≠ 0 := fun h =>
-      hNormLe6.2 (Finset.mem_filter.2 ⟨Finset.mem_image_of_mem _ hz, h⟩)
+      hzCond4.2 (Finset.mem_filter.2 ⟨Finset.mem_image_of_mem _ hz, h⟩)
     refine ⟨hB0, ?_⟩
-    have hr := hu _ (Or.inl ⟨z, hz, hNormLe6.1, rfl⟩)
+    have hr := hu _ (Or.inl ⟨z, hz, hzCond4.1, rfl⟩)
     rw [aeval_cleared_cubic_relation hdn, clear_cubic_denominator hB0] at hr
     have hr' := (mul_eq_zero.1 ((mul_eq_zero.1 hr).resolve_left (pow_ne_zero _ (den_pow_mul_den_pow_ne_zero z)))).resolve_left
       (pow_ne_zero _ hB0)
@@ -200,18 +197,18 @@ theorem exists_common_zero_of_split_cubic_data {k : Type} [Field k] [CharZero k]
   refine ⟨E, hE, i, j, l, Sum.elim (fun p => (A.coeff p.1).coeff p.2) (Sum.elim (fun p => (A'.coeff p.1).coeff p.2)
     (Sum.elim (fun q => B.coeff q) (Sum.elim e fun _ => (B.coeff l * m i j * ((e 0 - e 1) * (e 0 - e 2) *
       (e 1 - e 2)))⁻¹))), ?_⟩
-  rintro f (⟨z, hz, hNormLe6, rfl⟩ | rfl)
+  rintro f (⟨z, hz, hzCond4, rfl⟩ | rfl)
   · rw [aeval_cleared_cubic_relation hdn]
     simp only [Sum.elim_inl, Sum.elim_inr]
     rw [bivariate_of_coeffs_eq_self hA.1 hA.2.1, bivariate_of_coeffs_eq_self hA'.1 hA'.2.1, univariate_of_coeffs_eq_self hA.2.2.2.1]
-    obtain ⟨hB0, hWitness⟩ := hT z hz hNormLe6
-    rw [clear_cubic_denominator hB0, hWitness, sub_self, mul_zero, mul_zero]
+    obtain ⟨hB0, hBZero⟩ := hT z hz hzCond4
+    rw [clear_cubic_denominator hB0, hBZero, sub_self, mul_zero, mul_zero]
   · rw [aeval_inverse_constraint]
     simp only [Sum.elim_inl, Sum.elim_inr]
-    have hNonzero : B.coeff l * m i j * ((e 0 - e 1) * (e 0 - e 2) * (e 1 - e 2)) ≠ 0 :=
+    have hCoeffNeZero : B.coeff l * m i j * ((e 0 - e 1) * (e 0 - e 2) * (e 1 - e 2)) ≠ 0 :=
       mul_ne_zero (mul_ne_zero hl hij) hΔ
-    simp only [m] at hNonzero
-    rw [inv_mul_cancel₀ hNonzero, sub_self]
+    simp only [m] at hCoeffNeZero
+    rw [inv_mul_cancel₀ hCoeffNeZero, sub_self]
 
 theorem abs_num_le_and_den_le_of_logHeight_le {q : ℚ} {J : ℝ} (h : logHeight₁ q ≤ J) : |(q.num : ℝ)| ≤ exp J ∧ (q.den : ℝ) ≤ exp J := by
   rw [Rat.logHeight₁_eq_log_max] at h
@@ -283,23 +280,22 @@ end NumberFieldDescendable
 open NumberFieldDescendable SplitCubicDescent in
 theorem scaled : ∀ (G G' : ℕ → ℕ), ArithmeticCore.V.Vojta.Lift G G' → ArithmeticResults.IntegralPointCounting.BoundedNumberFieldZero G →
     ArithmeticResults.IntegralPointCounting.QuotientClosure.NumberFieldDescendable G' := by
-  intro G G' hG zero d n J T hdn hIndexJ hT hData4
-  obtain ⟨E, hE, i, j, l, u₀, hAux4⟩ := exists_common_zero_of_split_cubic_data hdn hData4
+  intro G G' hG zero d n J T hdn hDegBound hT hData
+  obtain ⟨E, hE, i, j, l, u₀, hAux⟩ := exists_common_zero_of_split_cubic_data hdn hData
   have hK : (1 : ℝ) ≤ exp J := one_le_exp (by linarith)
   have hR : (1 : ℝ) ≤ ((n : ℝ) + 1) ^ 2 * exp J ^ (2 * n) :=
     one_le_mul_of_one_le_of_one_le (by nlinarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]) (one_le_pow₀ hK)
-  have hTransfer26 : ∀ f ∈ cubicPresentationSystem T E i j l, Sized2 (3 * ((n + 1) * (n + 1)) + 7) (12 * ((n : ℝ) + 1) * J) f := by
+  have hHeightAll : ∀ f ∈ cubicPresentationSystem T E i j l, Sized2 (3 * ((n + 1) * (n + 1)) + 7) (12 * ((n : ℝ) + 1) * J) f := by
     rintro f (⟨z, hz, -, rfl⟩ | rfl)
-    · exact ((small_cleared_cubic_relation hdn (abs_num_le_and_den_le_of_logHeight_le (hT z hz).1)
-        (abs_num_le_and_den_le_of_logHeight_le (hT z hz).2)).mono (by nlinarith)
-        (by nlinarith [one_le_pow₀ (n := 3) hR])).sized_of_small (cubic_coeff_bound_le_exp n hIndexJ)
+    · exact ((small_cleared_cubic_relation hdn (abs_num_le_and_den_le_of_logHeight_le (hT z hz).1) (abs_num_le_and_den_le_of_logHeight_le (hT z hz).2)).mono (by nlinarith)
+        (by nlinarith [one_le_pow₀ (n := 3) hR])).sized_of_small (cubic_coeff_bound_le_exp n hDegBound)
     · exact ((small_inverse_constraint i j l).mono (by nlinarith) (by nlinarith [one_le_pow₀ (n := 3) hR])).sized_of_small
-        (cubic_coeff_bound_le_exp n hIndexJ)
+        (cubic_coeff_bound_le_exp n hDegBound)
   have hcard : Fintype.card (ParamVars2 d n) ≤ 3 * ((n + 1) * (n + 1)) + 7 := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_unit]
     nlinarith
-  obtain ⟨F, fF2, hSplit, u, hF, hu, hHeight⟩ := zero _ _ (ParamVars2 d n) _ hcard (by positivity) hTransfer26 ⟨u₀, hAux4⟩
-  have hGStep : G (3 * ((n + 1) * (n + 1)) + 7) * (13 * (n + 1)) ≤ G' n := by
+  obtain ⟨F, hFMem, hSplit, u, hF, hu, hHeight⟩ := zero _ _ (ParamVars2 d n) _ hcard (by positivity) hHeightAll ⟨u₀, hAux⟩
+  have hGBound : G (3 * ((n + 1) * (n + 1)) + 7) * (13 * (n + 1)) ≤ G' n := by
     have g := hG.1
     have h1 : n + 1 ≤ G^[2] n := g.up (g.add_le_iterate 1 n) (by norm_num)
     have hk : ∀ c ≤ 1000, c ≤ G^[2] n := fun c hc => hc.trans (g.thousand_le_iterate n)
@@ -308,16 +304,16 @@ theorem scaled : ∀ (G G' : ℕ → ℕ), ArithmeticCore.V.Vojta.Lift G G' → 
     have hg : 3 * ((n + 1) * (n + 1)) + 7 ≤ G^[5] n := g.val_add_le h3 (g.up (hk 7 (by norm_num)) (by norm_num))
     have hc : 13 * (n + 1) ≤ G^[6] n := g.up (g.val_prod_le_add (hk 13 (by norm_num)) h1) (by norm_num)
     exact hG.le (g.val_prod_le_add (g.growth_le_step hg) hc) (by norm_num)
-  have hGJ : (G (3 * ((n + 1) * (n + 1)) + 7) : ℝ) * (1 + 12 * ((n : ℝ) + 1) * J) ≤ G' n * J := by
-    have hcast : (G (3 * ((n + 1) * (n + 1)) + 7) : ℝ) * (13 * ((n : ℝ) + 1)) ≤ G' n := by exact_mod_cast hGStep
+  have hGJBound : (G (3 * ((n + 1) * (n + 1)) + 7) : ℝ) * (1 + 12 * ((n : ℝ) + 1) * J) ≤ G' n * J := by
+    have hcast : (G (3 * ((n + 1) * (n + 1)) + 7) : ℝ) * (13 * ((n : ℝ) + 1)) ≤ G' n := by exact_mod_cast hGBound
     have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     calc (G (3 * ((n + 1) * (n + 1)) + 7) : ℝ) * (1 + 12 * ((n : ℝ) + 1) * J)
         ≤ (G (3 * ((n + 1) * (n + 1)) + 7) : ℝ) * (13 * ((n : ℝ) + 1) * J) :=
           mul_le_mul_of_nonneg_left (by nlinarith) (Nat.cast_nonneg _)
       _ = (G (3 * ((n + 1) * (n + 1)) + 7) : ℝ) * (13 * ((n : ℝ) + 1)) * J := by ring
       _ ≤ G' n * J := mul_le_mul_of_nonneg_right hcast (by linarith)
-  refine ⟨F, fF2, hSplit, ⟨hF.1.trans (le_trans (Nat.le_mul_of_pos_right _ (by omega)) hGStep), hF.2.trans hGJ⟩,
-    split_cubic_data_of_common_zero _ hdn hE u hu ?_ fun s => (hHeight s).trans hGJ⟩
+  refine ⟨F, hFMem, hSplit, ⟨hF.1.trans (le_trans (Nat.le_mul_of_pos_right _ (by omega)) hGBound), hF.2.trans hGJBound⟩,
+    split_cubic_data_of_common_zero _ hdn hE u hu ?_ fun s => (hHeight s).trans hGJBound⟩
   rw [logHeight₁_zero]
   exact mul_nonneg (Nat.cast_nonneg _) (by linarith)
 

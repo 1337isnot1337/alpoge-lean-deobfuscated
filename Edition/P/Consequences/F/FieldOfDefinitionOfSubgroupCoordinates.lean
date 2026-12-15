@@ -16,16 +16,15 @@ theorem fg_subgroup_field_of_definition : FinitelyGeneratedFieldOfDefinition := 
   intro k _ r ι ρ hρ ω G E _ _ _ Γ hΓ
   classical
   obtain ⟨S, hS⟩ := hΓ
-  let T : Set E := ⋃ P ∈ (S : Set (G.RationalPoint2 E)), Set.range fun shiftedVertexProduct : Fin (r + 1) × Fin (r + 1) =>
-    (P : ω.RationalPoint2 E).1.rep shiftedVertexProduct.2 / (P : ω.RationalPoint2 E).1.rep shiftedVertexProduct.1
+  let T : Set E := ⋃ P ∈ (S : Set (G.RationalPoint2 E)), Set.range fun idx : Fin (r + 1) × Fin (r + 1) =>
+    (P : ω.RationalPoint2 E).1.rep idx.2 / (P : ω.RationalPoint2 E).1.rep idx.1
   have hT : T.Finite := Set.Finite.biUnion S.finite_toSet fun _ _ => Set.finite_range _
   haveI : Finite T := hT.to_subtype
   let F := IntermediateField.adjoin k T
   have hrange : Γ ≤ (G.map hρ F.val).range := by
     rw [← hS, AddSubgroup.closure_le]
     intro P hP
-    have hrep : (P : ω.RationalPoint2 E).1.rep ≠ 0 := (importedLogForms.RationalPoint2.has_rep (P :
-        ω.RationalPoint2 E)).ne_zero_of_ne_zero
+    have hrep : (P : ω.RationalPoint2 E).1.rep ≠ 0 := (importedLogForms.RationalPoint2.has_rep (P : ω.RationalPoint2 E)).ne_zero_of_ne_zero
     obtain ⟨b, hb⟩ := Function.ne_iff.1 hrep
     replace hb : (P : ω.RationalPoint2 E).1.rep b ≠ 0 := hb
     have hx := (importedLogForms.RationalPoint2.has_rep (P : ω.RationalPoint2 E)).smul (inv_ne_zero hb)

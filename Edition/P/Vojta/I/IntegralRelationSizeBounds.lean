@@ -65,56 +65,56 @@ theorem exists_dual_of_linearIndependent [Fintype μ] (y : μ → K) (D : ℕ)
     exact ⟨0, A, Nat.zero_le _, fun i => i.elim0, algebraicIndependent_empty_type, hint⟩
   | succ n ih =>
     intro A hn hA hint
-    have hPowBound8 : ∀ k, k ≤ card μ → ((D : ℤ) + 1) ^ (card μ - k) ≤ (D + 1) ^ card μ := fun k _ =>
+    have hPowLe : ∀ k, k ≤ card μ → ((D : ℤ) + 1) ^ (card μ - k) ≤ (D + 1) ^ card μ := fun k _ =>
       pow_le_pow_right₀ (by omega) (Nat.sub_le _ _)
     by_cases hind : AlgebraicIndependent ℚ (tripleForm A y)
-    · exact ⟨n + 1, A, hn, fun i m => (hA i m).trans (hPowBound8 _ hn), hind, hint⟩
-    obtain ⟨j, P, hP0, hPD, hPe⟩ :=
-      hrel (Fin (n + 1)) A (by simpa using hn) (fun i m => (hA i m).trans (hPowBound8 _ hn)) hind
-    obtain ⟨c, hDAux3, hc⟩ := ArithmeticCore.V.Vojta.Size2.shift_integrality_holds ArithmeticCore.V.Vojta.Size2.nonvanishing_small_point_holds ℚ K
-      {i // i ≠ j} (tripleForm A y j) (fun i => tripleForm A y i) P D hP0 hPD hPe
+    · exact ⟨n + 1, A, hn, fun i m => (hA i m).trans (hPowLe _ hn), hind, hint⟩
+    obtain ⟨j, P, hP0, hPDeg, hPe⟩ :=
+      hrel (Fin (n + 1)) A (by simpa using hn) (fun i m => (hA i m).trans (hPowLe _ hn)) hind
+    obtain ⟨c, hcSpec, hc⟩ := ArithmeticCore.V.Vojta.Size2.shift_integrality_holds ArithmeticCore.V.Vojta.Size2.nonvanishing_small_point_holds ℚ K
+      {i // i ≠ j} (tripleForm A y j) (fun i => tripleForm A y i) P D hP0 hPDeg hPe
     have hcard : card {i : Fin (n + 1) // i ≠ j} = n := by simp [Fintype.card_subtype_compl]
     let e : Fin n ≃ {i : Fin (n + 1) // i ≠ j} := (Fintype.equivFinOfCardEq hcard).symm
     let A' : Fin n → μ → ℤ := fun k m => A (e k) m - c (e k) * A j m
-    have hEvalEq6 : ∀ k, tripleForm A' y k = tripleForm A y (e k) - (c (e k) : K) * tripleForm A y j := by
+    have hFormShift : ∀ k, tripleForm A' y k = tripleForm A y (e k) - (c (e k) : K) * tripleForm A y j := by
       intro k
       simp only [tripleForm, A', Int.cast_sub, Int.cast_mul, Int.cast_natCast, sub_mul, Finset.sum_sub_distrib,
         Finset.mul_sum, mul_assoc]
     refine ih A' (by omega) (fun k m => ?_) (fun m => ?_)
     · have h1 := hA (e k) m
       have h2 := hA j m
-      have hc' : (c (e k) : ℤ) ≤ D := by exact_mod_cast hDAux3 _
+      have hc' : (c (e k) : ℤ) ≤ D := by exact_mod_cast hcSpec _
       rw [show card μ - n = (card μ - (n + 1)) + 1 by omega, pow_succ]
       calc |A (e k) m - c (e k) * A j m| ≤ |A (e k) m| + |(c (e k) : ℤ) * A j m| := abs_sub _ _
         _ = |A (e k) m| + c (e k) * |A j m| := by rw [abs_mul, Nat.abs_cast]
         _ ≤ ((D : ℤ) + 1) ^ (card μ - (n + 1)) + D * ((D : ℤ) + 1) ^ (card μ - (n + 1)) :=
           add_le_add h1 (mul_le_mul hc' h2 (abs_nonneg _) (Nat.cast_nonneg _))
         _ = ((D : ℤ) + 1) ^ (card μ - (n + 1)) * (D + 1) := by ring
-    · have hLevelSet : Set.range (tripleForm A' y) =
+    · have hRangeEq : Set.range (tripleForm A' y) =
           Set.range fun i : {i // i ≠ j} => tripleForm A y i - (c i : K) * tripleForm A y j := by
         ext x
         constructor
         · rintro ⟨k, rfl⟩
-          exact ⟨e k, (hEvalEq6 k).symm⟩
+          exact ⟨e k, (hFormShift k).symm⟩
         · rintro ⟨i, rfl⟩
-          exact ⟨e.symm i, by rw [hEvalEq6]; simp⟩
+          exact ⟨e.symm i, by rw [hFormShift]; simp⟩
       have hj : IsIntegral (Algebra.adjoin ℚ (Set.range (tripleForm A' y))) (tripleForm A y j) := by
-        rw [hLevelSet]
+        rw [hRangeEq]
         exact hc
-      have imported_bound_spec : ∀ i, IsIntegral (Algebra.adjoin ℚ (Set.range (tripleForm A' y))) (tripleForm A y i) := by
+      have hIntegral : ∀ i, IsIntegral (Algebra.adjoin ℚ (Set.range (tripleForm A' y))) (tripleForm A y i) := by
         intro i
         by_cases hij : i = j
         · subst hij
           exact hj
         · have hi : tripleForm A y i = tripleForm A' y (e.symm ⟨i, hij⟩) + (c ⟨i, hij⟩ : K) * tripleForm A y j := by
-            rw [hEvalEq6]
+            rw [hFormShift]
             simp
           rw [hi]
           refine (ArithmeticCore.V.Vojta.Size2.iteratedNormalizationStatement.is_integral_of_mem_subalgebra
             (Algebra.subset_adjoin (Set.mem_range_self _))).add (IsIntegral.mul ?_ hj)
           exact ArithmeticCore.V.Vojta.Size2.iteratedNormalizationStatement.is_integral_of_mem_subalgebra (natCast_mem _ _)
       exact ArithmeticCore.V.Vojta.Size2.iteratedNormalizationStatement.is_integral_trans_of_forall_mem
-        (fun x hx => isIntegral_of_mem_adjoin2 imported_bound_spec hx) (hint m)
+        (fun x hx => isIntegral_of_mem_adjoin2 hIntegral hx) (hint m)
 
 theorem exists_algebraic_over_independent_subset {ι : Type} [Fintype ι] (w : ι → K) (hw : ¬ AlgebraicIndependent ℚ w) :
     ∃ (j : ι) (S : Finset ι), j ∉ S ∧ AlgebraicIndependent ℚ (fun i : S => w i) ∧
@@ -130,8 +130,8 @@ theorem exists_algebraic_over_independent_subset {ι : Type} [Fintype ι] (w : �
     exact hw (hS.comp (fun i => (⟨i, h i⟩ : S)) fun i i' hii => by simpa using congrArg Subtype.val hii)
   refine ⟨j, S, hj, hS, ?_⟩
   by_contra hStepError
-  have hInjOpt := (hS.option_iff_transcendental (w j)).2 hStepError
-  have hBounds2 : ∀ i : (insert j S : Finset ι), (i : ι) ∉ S → (i : ι) = j := fun i h => by
+  have hIndepOption := (hS.option_iff_transcendental (w j)).2 hStepError
+  have hMemInsert : ∀ i : (insert j S : Finset ι), (i : ι) ∉ S → (i : ι) = j := fun i h => by
     rcases Finset.mem_insert.1 i.2 with h1 | h1
     · exact h1
     · exact absurd h1 h
@@ -145,15 +145,15 @@ theorem exists_algebraic_over_independent_subset {ι : Type} [Fintype ι] (w : �
       · simp [f, h, h'] at hii
     · by_cases h' : (i' : ι) ∈ S
       · simp [f, h, h'] at hii
-      · exact Subtype.ext ((hBounds2 i h).trans (hBounds2 i' h').symm)
-  have hInsert : AlgebraicIndependent ℚ (fun i : (insert j S : Finset ι) => w i) := by
-    convert hInjOpt.comp f hf using 1
+      · exact Subtype.ext ((hMemInsert i h).trans (hMemInsert i' h').symm)
+  have hIndepInsert : AlgebraicIndependent ℚ (fun i : (insert j S : Finset ι) => w i) := by
+    convert hIndepOption.comp f hf using 1
     funext i
     simp only [Function.comp, f]
     split_ifs with h
     · rfl
-    · simp [hBounds2 i h]
-  have := hmax _ hInsert
+    · simp [hMemInsert i h]
+  have := hmax _ hIndepInsert
   rw [Finset.card_insert_of_notMem hj] at this
   omega
 
@@ -189,10 +189,10 @@ theorem sized_tripleForm (hS : SizedClosureProperties) {a X L s : ℕ} [Fintype 
     (A : ι → μ → ℤ) (M : ℕ) (hT : IsTranscendenceBasis ℚ T) (hs : s ≤ a) (hLe36 : a ≤ L) (hX : 2 ≤ X)
     (hμ : card μ ≤ a) (hy : ∀ m, Sized2 X L T (y m)) (hA : ∀ i m, |A i m| ≤ M) (hM : card μ * M ≤ X ^ size L)
     (i : ι) : Sized2 X (L + endpointCutWeight a 1) T (tripleForm A y i) := by
-  have hMuUpper : card μ ≤ 2 ^ a := hμ.trans Nat.lt_two_pow_self.le
+  have hCardLe : card μ ≤ 2 ^ a := hμ.trans Nat.lt_two_pow_self.le
   have hL : 1 ≤ size L := Nat.one_le_two_pow
   rw [← aeval_homogeneousChartPolynomial]
-  exact (hS a X L s K μ T y hT hs hLe36 hX hMuUpper hy).1 _ (small_homogeneousChartPolynomial A hL hA hM i)
+  exact (hS a X L s K μ T y hT hs hLe36 hX hCardLe hy).1 _ (small_homogeneousChartPolynomial A hL hA hM i)
 
 theorem exists_relation_of_dependent_tripleForm (hS : SizedClosureProperties) {a X L s : ℕ} [Fintype μ] (T : Fin s → K) (y : μ → K)
     (M : ℕ) (hT : IsTranscendenceBasis ℚ T) (hs : s ≤ a) (hLe36 : a ≤ L) (hX : 2 ≤ X) (hμ : card μ ≤ a)
@@ -201,7 +201,7 @@ theorem exists_relation_of_dependent_tripleForm (hS : SizedClosureProperties) {a
     ∃ (j : ι) (P : MvPolynomial (Option {i // i ≠ j}) ℚ), P ≠ 0 ∧ P.totalDegree ≤ size (L + endpointCutWeight a 1 + endpointCutWeight a 1) ∧
       aeval (fun o : Option {i // i ≠ j} => o.elim (tripleForm A y j) fun i => tripleForm A y i) P = 0 := by
   classical
-  obtain ⟨j, S, hjS, hind, halg⟩ := exists_algebraic_over_independent_subset (tripleForm A y) hCoordinateDependence
+  obtain ⟨j, S, hjNotMem, hind, halg⟩ := exists_algebraic_over_independent_subset (tripleForm A y) hCoordinateDependence
   have hw : ∀ i, Sized2 X (L + endpointCutWeight a 1) T (tripleForm A y i) := sized_tripleForm hS T y A M hT hs hLe36 hX hμ hy hA hM
   have hS2 : card S ≤ 2 ^ a := by
     calc card S ≤ card ι := Fintype.card_subtype_le _
@@ -209,7 +209,7 @@ theorem exists_relation_of_dependent_tripleForm (hS : SizedClosureProperties) {a
       _ ≤ 2 ^ a := Nat.lt_two_pow_self.le
   obtain ⟨P, hP0, hPs, hPe⟩ := (hS a X (L + endpointCutWeight a 1) s K S T (fun i : S => tripleForm A y i) hT hs
     (hLe36.trans (Nat.le_add_right _ _)) hX hS2 fun i => hw i).2 (tripleForm A y j) (hw j) hind halg
-  let g : S → {i // i ≠ j} := fun i => ⟨i, fun h => hjS (h ▸ i.2)⟩
+  let g : S → {i // i ≠ j} := fun i => ⟨i, fun h => hjNotMem (h ▸ i.2)⟩
   have hg : Function.Injective g := fun i i' h => Subtype.ext (congrArg Subtype.val h :)
   refine ⟨j, rename (Option.map g) (MvPolynomial.map (algebraMap ℤ ℚ) P), ?_, ?_, ?_⟩
   · intro h
@@ -256,15 +256,15 @@ theorem small_optionEquivLeft_coeffs {σ : Type} {X e : ℕ} (V : MvPolynomial (
   classical
   have hcoeff : ∀ k d, ((optionEquivLeft ℤ σ V).coeff k).coeff d = V.coeff (d.optionElim k) :=
     fun k d => optionEquivLeft_coeff_coeff ℤ V k d
-  have hdeg : ∀ (k : ℕ) (d : σ →₀ ℕ), V.coeff (d.optionElim k) ≠ 0 → k + (d.sum fun _ e => e) ≤ e := fun k d h =>
+  have hDegBound : ∀ (k : ℕ) (d : σ →₀ ℕ), V.coeff (d.optionElim k) ≠ 0 → k + (d.sum fun _ e => e) ≤ e := fun k d h =>
     (optionElim_degree_sum d k).symm.le.trans ((le_totalDegree (mem_support_iff.mpr h)).trans hV.1)
   refine ⟨Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun k hk => ?_, fun k => ⟨?_, ?_⟩⟩
   · by_contra hNonzero
     obtain ⟨d, hd⟩ := MvPolynomial.ne_zero_iff.mp hNonzero
-    have := hdeg k d (by rw [← hcoeff]; exact hd)
+    have := hDegBound k d (by rw [← hcoeff]; exact hd)
     omega
   · refine Finset.sup_le fun d hd => ?_
-    have := hdeg k d (by rw [← hcoeff]; exact mem_support_iff.mp hd)
+    have := hDegBound k d (by rw [← hcoeff]; exact mem_support_iff.mp hd)
     omega
   · refine le_trans ?_ hV.2
     unfold coeffNatAbsSum5
@@ -300,15 +300,15 @@ theorem exists_monic_divisor_relation {r : ℕ} (z : Fin r → K) (b : K) (hz : 
   have hcomp : (algebraMap (Algebra.adjoin ℚ (Set.range z)) K).comp g = algebraMap (MvPolynomial (Fin r) ℚ) K :=
     RingHom.ext fun _ => rfl
   have hint : IsIntegral (MvPolynomial (Fin r) ℚ) b := by
-    obtain ⟨p, hpPow, hp⟩ := hb
+    obtain ⟨p, hpSpec, hp⟩ := hb
     obtain ⟨q, hq, -, hqm⟩ := Polynomial.lifts_and_natDegree_eq_and_monic
-      (Polynomial.map_surjective g hg p) hpPow
+      (Polynomial.map_surjective g hg p) hpSpec
     refine ⟨q, hqm, ?_⟩
     rw [← hcomp, ← Polynomial.eval₂_map, hq, hp]
-  have hRoot5 : Polynomial.aeval b (optionEquivLeft ℚ (Fin r) P) = 0 := by
+  have hAevalZero : Polynomial.aeval b (optionEquivLeft ℚ (Fin r) P) = 0 := by
     rw [Polynomial.aeval_def, halg, eval_option_equiv_left_eq_aeval6, hP]
   refine ⟨(optionEquivLeft ℚ (Fin r)).symm (minpoly (MvPolynomial (Fin r) ℚ) b), ?_, ?_, ?_⟩
-  · have := map_dvd (optionEquivLeft ℚ (Fin r)).symm (minpoly.isIntegrallyClosed_dvd hint hRoot5)
+  · have := map_dvd (optionEquivLeft ℚ (Fin r)).symm (minpoly.isIntegrallyClosed_dvd hint hAevalZero)
     simpa using this
   · simpa using minpoly.monic hint
   · rw [← eval_option_equiv_left_eq_aeval6, AlgEquiv.apply_symm_apply, ← halg, ← Polynomial.aeval_def, minpoly.aeval]
@@ -317,106 +317,106 @@ end IntegralRelationReduction
 
 open IntegralRelationReduction RationalPolynomialBounds in
 theorem integral_relation_reduction : IntegralRelationReduction := by
-  intro hFoundation hFH hS a X L s K μ _ _ _ T y b hT hs hLe36 hX hμ hy hb hint
+  intro hBase hFH hS a X L s K μ _ _ _ T y b hT hs hLe36 hX hμ hy hb hint
   classical
   set L₀ := L + endpointCutWeight a 2 with hLogEstimate
   set D := size (L₀ + endpointCutWeight a 1 + endpointCutWeight a 1) with hD
   have hALe4 : a ≤ L₀ := le_trans hLe36 (Nat.le_add_right _ _)
   have hy₀ : ∀ m, Sized2 X L₀ T (y m) := fun m => sized_mono_level hX (Nat.le_add_right _ _) (hy m)
   have hM : card μ * (D + 1) ^ card μ ≤ X ^ size L₀ := mul_shifted_size_pow_le_pow_size hX hμ
-  obtain ⟨r, A, hr, hA, hind, hyIntegral⟩ := exists_dual_of_linearIndependent y D (fun ι _ A hι hA hCoordinateDependence =>
+  obtain ⟨r, A, hr, hA, hind, hAlg⟩ := exists_dual_of_linearIndependent y D (fun ι _ A hι hA hCoordinateDependence =>
     exists_relation_of_dependent_tripleForm hS T y ((D + 1) ^ card μ) hT hs hALe4 hX hμ hy₀ hM ι A hι hA hCoordinateDependence)
   set z := tripleForm A y with hz
   have hbz : IsIntegral (Algebra.adjoin ℚ (Set.range z)) b :=
-    ArithmeticCore.V.Vojta.Size2.iteratedNormalizationStatement.is_integral_trans_of_forall_mem (fun x hx => isIntegral_of_mem_adjoin2 hyIntegral hx) hint
+    ArithmeticCore.V.Vojta.Size2.iteratedNormalizationStatement.is_integral_trans_of_forall_mem (fun x hx => isIntegral_of_mem_adjoin2 hAlg hx) hint
   have hzs : ∀ i, Sized2 X (L₀ + endpointCutWeight a 1) T (z i) := fun i => sized_tripleForm hS T y A _ hT hs hALe4 hX hμ hy₀ hA hM i
-  have hCardRoots : card (Fin r) ≤ 2 ^ a := by
+  have hCardFin : card (Fin r) ≤ 2 ^ a := by
     rw [Fintype.card_fin]
     exact (hr.trans hμ).trans (Nat.lt_two_pow_self).le
-  obtain ⟨isIntPolyFamily, hPz0, hDegBound8, hPz⟩ := (hS a X (L₀ + endpointCutWeight a 1) s K (Fin r) T z hT hs (hALe4.trans (Nat.le_add_right _ _))
-    hX hCardRoots hzs).2 b (sized_mono_level hX (by omega) hb) hind hbz.isAlgebraic
+  obtain ⟨intPoly, hIntPolySpec, hDegBound8, hPz⟩ := (hS a X (L₀ + endpointCutWeight a 1) s K (Fin r) T z hT hs (hALe4.trans (Nat.le_add_right _ _))
+    hX hCardFin hzs).2 b (sized_mono_level hX (by omega) hb) hind hbz.isAlgebraic
   have hcast : Int.castRingHom ℚ = algebraMap ℤ ℚ := RingHom.ext_int _ _
-  set polyQbar := MvPolynomial.map (Int.castRingHom ℚ) isIntPolyFamily with hPolyMap2
+  set polyQbar := MvPolynomial.map (Int.castRingHom ℚ) intPoly with hPolyMap2
   have hMapInj2 : ∀ (σ : Type), Function.Injective (MvPolynomial.map (σ := σ) (Int.castRingHom ℚ)) :=
     fun σ => MvPolynomial.map_injective (σ := σ) (Int.castRingHom ℚ) Int.cast_injective
-  have hPolyNe3 : polyQbar ≠ 0 := fun h => hPz0 (hMapInj2 _ (by rw [← hPolyMap2, h, map_zero]))
-  have hPrimeBound : aeval (fun o : Option (Fin r) => o.elim b z) polyQbar = 0 := by
+  have hPolyNe3 : polyQbar ≠ 0 := fun h => hIntPolySpec (hMapInj2 _ (by rw [← hPolyMap2, h, map_zero]))
+  have hPolyEval : aeval (fun o : Option (Fin r) => o.elim b z) polyQbar = 0 := by
     rw [hPolyMap2, hcast, MvPolynomial.aeval_map_algebraMap, hPz]
-  obtain ⟨W, hWP, hWAux, hW⟩ := exists_monic_divisor_relation z b hind hbz polyQbar hPrimeBound
-  have hAux6 : ∃ α, W.coeff α = 1 := by
+  obtain ⟨W, hWDvd, hWSpec, hW⟩ := exists_monic_divisor_relation z b hind hbz polyQbar hPolyEval
+  have hCoeffOne : ∃ α, W.coeff α = 1 := by
     refine ⟨(0 : Fin r →₀ ℕ).optionElim (optionEquivLeft ℚ (Fin r) W).natDegree, ?_⟩
-    rw [← optionEquivLeft_coeff_coeff, hWAux.coeff_natDegree]
+    rw [← optionEquivLeft_coeff_coeff, hWSpec.coeff_natDegree]
     simp
   have hTotalDeg2 : polyQbar.totalDegree ≤ D := (Finset.sup_mono (MvPolynomial.support_map_subset _ _)).trans hDegBound8.1
-  have hTotalDegLe : W.totalDegree ≤ D := by
-    obtain ⟨V, hV⟩ := hWP
-    have hWNeZero : W ≠ 0 := by rintro rfl; exact hPolyNe3 (by rw [hV, zero_mul])
+  have hWDeg : W.totalDegree ≤ D := by
+    obtain ⟨V, hV⟩ := hWDvd
+    have hWNonzero : W ≠ 0 := by rintro rfl; exact hPolyNe3 (by rw [hV, zero_mul])
     have hV0 : V ≠ 0 := by rintro rfl; exact hPolyNe3 (by rw [hV, mul_zero])
-    have := MvPolynomial.totalDegree_mul_of_isDomain hWNeZero hV0
+    have := MvPolynomial.totalDegree_mul_of_isDomain hWNonzero hV0
     rw [← hV] at this
     omega
   have hLogXNonneg : 0 ≤ Real.log X := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ X))
   have hCoeffHt2 : ∀ α, StatementData.ht (polyQbar.coeff α) ≤ D * Real.log X := by
     intro α
     rw [hPolyMap2, MvPolynomial.coeff_map, eq_intCast]
-    have hle : (isIntPolyFamily.coeff α).natAbs ≤ X ^ D := by
+    have hle : (intPoly.coeff α).natAbs ≤ X ^ D := by
       refine le_trans ?_ hDegBound8.2
-      by_cases hα : α ∈ isIntPolyFamily.support
-      · exact Finset.single_le_sum (f := fun β => (isIntPolyFamily.coeff β).natAbs) (fun _ _ => Nat.zero_le _) hα
+      by_cases hα : α ∈ intPoly.support
+      · exact Finset.single_le_sum (f := fun β => (intPoly.coeff β).natAbs) (fun _ _ => Nat.zero_le _) hα
       · simp [MvPolynomial.notMem_support_iff.mp hα]
     refine (ht_int_cast_le_log_of_nat_abs_le _ _ (Nat.one_le_pow _ _ (by omega)) hle).trans (le_of_eq ?_)
     rw [Nat.cast_pow, Real.log_pow]
   have hcard : card (Option (Fin r)) ≤ 2 * a + 1 := by
     rw [Fintype.card_option, Fintype.card_fin]
     omega
-  have hFH2 := hFH a D ℚ (Option (Fin r)) polyQbar W (D * Real.log X) hcard hPolyNe3 hTotalDeg2 hCoeffHt2 hWP hAux6
-  generalize hG : (FourPointHypotheses.baseGrowth a)^[81] = G at hFH2
-  have hCoeffBound2 : ∀ b, G b ≤ (a + b + 2) ^ (a + 11) ^ (2 * 81) := by
+  have hHeight := hFH a D ℚ (Option (Fin r)) polyQbar W (D * Real.log X) hcard hPolyNe3 hTotalDeg2 hCoeffHt2 hWDvd hCoeffOne
+  generalize hG : (FourPointHypotheses.baseGrowth a)^[81] = G at hHeight
+  have hGBound : ∀ b, G b ≤ (a + b + 2) ^ (a + 11) ^ (2 * 81) := by
     intro b
     rw [← hG]
-    exact (hFoundation a).2.1 81 b
-  have hHNonneg : 0 ≤ (G D : ℝ) * (1 + D * Real.log X) :=
+    exact (hBase a).2.1 81 b
+  have hNonneg : 0 ≤ (G D : ℝ) * (1 + D * Real.log X) :=
     mul_nonneg (Nat.cast_nonneg _) (by have := mul_nonneg (Nat.cast_nonneg D) hLogXNonneg; linarith)
-  obtain ⟨N, liftedPartial, hN, hNormLe12, hNLe13, hNSpec9⟩ := exists_clear_denominators_with_norm_bound W (a + 1) D _ hHNonneg
-    (by rw [Fintype.card_option, Fintype.card_fin]; omega) hTotalDegLe hFH2
+  obtain ⟨N, liftedPartial, hN, hLiftSpec, hNLe13, hNSpec9⟩ := exists_clear_denominators_with_norm_bound W (a + 1) D _ hNonneg
+    (by rw [Fintype.card_option, Fintype.card_fin]; omega) hWDeg hHeight
   set e := ((D + 1) ^ (a + 1) + 1) * (G D + 1) * (D + 2) with he
-  have hLamBound2 : coeffNatAbsSum5 liftedPartial ≤ X ^ e := by
+  have hHeightLe : coeffNatAbsSum5 liftedPartial ≤ X ^ e := by
     have h1 := exp_height_bound_le_pow hX ((D + 1) ^ (a + 1)) (G D) D _ le_rfl
     have h2 : (coeffNatAbsSum5 liftedPartial : ℝ) ≤ (X : ℝ) ^ e := by
       refine hNSpec9.trans (le_of_eq_of_le ?_ h1)
       push_cast
       ring_nf
     exact_mod_cast h2
-  have hfin := bound_of_polynomial_growth G hLe36 hCoeffBound2
-  have hSmall11 : Small2 X e liftedPartial := ⟨hNLe13.trans hfin.1, hLamBound2⟩
+  have hfin := bound_of_polynomial_growth G hLe36 hGBound
+  have hSmall11 : Small2 X e liftedPartial := ⟨hNLe13.trans hfin.1, hHeightLe⟩
   set Q := optionEquivLeft ℤ (Fin r) liftedPartial with hQDef
   set ψ := (aeval (rowLinearForm A) : MvPolynomial (Fin r) ℤ →ₐ[ℤ] MvPolynomial μ ℤ).toRingHom with hψ
   have hQ : Q.map (MvPolynomial.map (Int.castRingHom ℚ)) =
       Polynomial.C (C (N : ℚ)) * optionEquivLeft ℚ (Fin r) W := by
-    rw [hQDef, optionEquivLeft_map_comm, hNormLe12, map_mul, optionEquivLeft_C]
+    rw [hQDef, optionEquivLeft_map_comm, hLiftSpec, map_mul, optionEquivLeft_C]
   have hLeadCoeff3 : Q.leadingCoeff = C (N : ℤ) := by
     apply hMapInj2 (Fin r)
     rw [← Polynomial.leadingCoeff_map_of_injective (hMapInj2 (Fin r)), hQ, Polynomial.leadingCoeff_mul,
-      Polynomial.leadingCoeff_C, hWAux.leadingCoeff, mul_one, MvPolynomial.map_C]
+      Polynomial.leadingCoeff_C, hWSpec.leadingCoeff, mul_one, MvPolynomial.map_C]
     simp
   have hPsiC2 : ψ (C (N : ℤ)) = C (N : ℤ) := by
     rw [hψ, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, aeval_C, MvPolynomial.algebraMap_eq]
-  have hScaled : (C (N : ℤ) : MvPolynomial μ ℤ) ≠ 0 := by
+  have hCNonzero : (C (N : ℤ) : MvPolynomial μ ℤ) ≠ 0 := by
     rw [Ne, MvPolynomial.C_eq_zero]
     exact_mod_cast hN.ne'
   have hB : e ≤ size (L + endpointCutWeight a 3) := le_trans (Nat.le_add_right _ _) hfin.2
-  obtain ⟨hDegBound2, hDenPos⟩ := small_optionEquivLeft_coeffs liftedPartial hSmall11
-  refine ⟨Q.map ψ, N, hN, ?_, ⟨(Polynomial.natDegree_map_le).trans (hDegBound2.trans hB), fun k => ?_⟩, ?_⟩
-  · rw [Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero _ (by rw [hLeadCoeff3, hPsiC2]; exact hScaled), hLeadCoeff3, hPsiC2]
+  obtain ⟨hDegLe, hCoeffBound⟩ := small_optionEquivLeft_coeffs liftedPartial hSmall11
+  refine ⟨Q.map ψ, N, hN, ?_, ⟨(Polynomial.natDegree_map_le).trans (hDegLe.trans hB), fun k => ?_⟩, ?_⟩
+  · rw [Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero _ (by rw [hLeadCoeff3, hPsiC2]; exact hCNonzero), hLeadCoeff3, hPsiC2]
   · rw [Polynomial.coeff_map]
-    have hsub := (ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure (Fin r) X e (size L₀) (Q.coeff k) (Q.coeff k) hX).2.2.2.2.2 μ (rowLinearForm A) (hDenPos k)
+    have hsub := (ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure (Fin r) X e (size L₀) (Q.coeff k) (Q.coeff k) hX).2.2.2.2.2 μ (rowLinearForm A) (hCoeffBound k)
       (small_homogeneousChartPolynomial A Nat.one_le_two_pow hA hM)
     exact (ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure μ X _ _ _ 0 hX).1 hsub hfin.2
   · have hcomp : (aeval y).toRingHom.comp ψ = (aeval z).toRingHom := by
       refine MvPolynomial.ringHom_ext (fun n => ?_) (fun i => ?_)
       · simp [hψ]
       · simp [hψ, aeval_homogeneousChartPolynomial, hz]
-    rw [Polynomial.eval₂_map, hcomp, eval_option_equiv_left_eq_aeval6, ← MvPolynomial.aeval_map_algebraMap ℚ, ← hcast, hNormLe12,
+    rw [Polynomial.eval₂_map, hcomp, eval_option_equiv_left_eq_aeval6, ← MvPolynomial.aeval_map_algebraMap ℚ, ← hcast, hLiftSpec,
       map_mul, hW, mul_zero]
 
 end ArithmeticCore.V.AtlasAssembly

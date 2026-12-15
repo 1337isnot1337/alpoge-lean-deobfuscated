@@ -51,22 +51,22 @@ private lemma aeval_eq_eval_option_equiv_left {σ K : Type} [CommRing K] (x : K)
     | some i => simp [hp, optionEquivLeft_X_some]
 
 private lemma growth_le_lift3 {G G' : ℕ → ℕ} (hL : Lift G G') (b : ℕ) : G b ≤ G' b := by
-  have auxiliaryBlockCompatibility : id ≤ G := fun c => by
+  have hIdLe : id ≤ G := fun c => by
     have h1 := hL.1.2 c
     have h2 : c + 2 < (c + 2) ^ (c + 2) := Nat.lt_pow_self (by omega)
     show c ≤ G c
     omega
-  calc G b ≤ G^[98] (G b) := Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 98 (G b)
+  calc G b ≤ G^[98] (G b) := Function.id_le_iterate_of_id_le hIdLe 98 (G b)
     _ = G^[99] b := (Function.iterate_succ_apply G 98 b).symm
     _ ≤ G' b := hL.2 b
 
 theorem specialisation_bound_of_relation : SpecialisationOfQuotientBound := by
-  intro G G' hL hResult2 E g ι w T h hT hw hh hNonzero
+  intro G G' hL hResult E g ι w T h hT hw hh hAux
   classical
-  obtain ⟨R, hRBound, hRb, hBezout2⟩ :=
-    (hResult2 E g ι).1 w (aeval w h) hw ⟨h, 1, hh, bounded_one g, by simp, by simp⟩
+  obtain ⟨R, hRMem, hRb, hREval⟩ :=
+    (hResult E g ι).1 w (aeval w h) hw ⟨h, 1, hh, bounded_one g, by simp, by simp⟩
   set p := optionEquivLeft ℤ E.τ R with hpDef
-  have hp : p ≠ 0 := (EmbeddingLike.map_ne_zero_iff).2 hRBound
+  have hp : p ≠ 0 := (EmbeddingLike.map_ne_zero_iff).2 hRMem
   obtain ⟨k, hk⟩ : ∃ k, k = p.natTrailingDegree := ⟨_, rfl⟩
   have hpk : p.coeff k ≠ 0 := hk ▸ mt Polynomial.trailingCoeff_eq_zero.1 hp
   obtain ⟨q, hq⟩ : Polynomial.X ^ k ∣ p :=
@@ -77,10 +77,10 @@ theorem specialisation_bound_of_relation : SpecialisationOfQuotientBound := by
   refine ⟨p.coeff k, hpk,
     bounded_mono84 (bounded_coeff_option_equiv_left hRb _) (growth_le_lift3 hL g), ?_⟩
   intro F _ w' hs hw'
-  have hqPos2 : q.eval₂ (aeval E.y).toRingHom (aeval w h) = 0 := by
-    have h1 := hBezout2
+  have hEvalZero : q.eval₂ (aeval E.y).toRingHom (aeval w h) = 0 := by
+    have h1 := hREval
     rw [aeval_eq_eval_option_equiv_left, ← hpDef, hq, Polynomial.eval₂_mul, Polynomial.eval₂_X_pow] at h1
-    exact (mul_eq_zero.1 h1).resolve_left (pow_ne_zero _ hNonzero)
+    exact (mul_eq_zero.1 h1).resolve_left (pow_ne_zero _ hAux)
   have hcomp : ∀ (L : Type) [CommRing L] (v : ι → L),
       (aeval v : MvPolynomial ι ℤ →ₐ[ℤ] L).toRingHom.comp (rename (R := ℤ) T).toRingHom =
         (aeval (v ∘ T)).toRingHom := by
@@ -89,7 +89,7 @@ theorem specialisation_bound_of_relation : SpecialisationOfQuotientBound := by
   have hS : aeval w (q.eval₂ (rename T).toRingHom h) = 0 := by
     have := Polynomial.hom_eval₂ q (rename (R := ℤ) T).toRingHom (aeval w).toRingHom h
     rw [hcomp, hT] at this
-    exact this.trans hqPos2
+    exact this.trans hEvalZero
   have h2 := hs _ hS
   have := Polynomial.hom_eval₂ q (rename (R := ℤ) T).toRingHom (aeval w').toRingHom h
   rw [hcomp] at this

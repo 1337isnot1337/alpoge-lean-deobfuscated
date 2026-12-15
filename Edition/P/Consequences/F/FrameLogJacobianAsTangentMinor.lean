@@ -30,40 +30,38 @@ private lemma derivation_aeval_int2 {K : Type} [Field K] [CharZero K] {ι : Type
 open Matrix in
 theorem exists_frame_log_jacobian_data {G : ℕ → ℕ} (hG : Good G) {g : ℕ} {k : Type} [Field k]
     [NumberField k] {θ : k} {ι : Type} [Fintype ι] {ρ : ι → MvPolynomial (Fin (r + 1)) k}
-    (ω : CotangentGenerators ρ) (hData4 : DataOfSize2 g θ ρ ω) {qs : MvPolynomial (Option (Fin (r + 1))) ℤ}
+    (ω : CotangentGenerators ρ) (hAdmissible70 : DataOfSize2 g θ ρ ω) {qs : MvPolynomial (Option (Fin (r + 1))) ℤ}
     {e : ℕ} {F : Type} [Field F] [Algebra k F] {z : Fin (r + 1) → F} {o : Fin (r + 1)}
-    {μ : MvPolynomial Unit ℤ} {m₀ : ℕ} (hm₀ : G g ≤ m₀) (uniformThetaSelfBound : ChartLift G θ ρ μ qs e z o B m₀) :
+    {μ : MvPolynomial Unit ℤ} {m₀ : ℕ} (hm₀ : G g ≤ m₀) (chartData8 : ChartLift G θ ρ μ qs e z o B m₀) :
     ∃ (σ ν : Type) (_ : Fintype σ) (_ : DecidableEq σ) (_ : Fintype ν) (_ : DecidableEq ν)
       (ρ' : ν → MvPolynomial (σ ⊕ ν) ℤ) (x' : σ ⊕ ν → F) (v' : σ → σ ⊕ ν → F)
-      (eq : ChartVariable r B ≃ σ ⊕ ν) (τ : Fin uniformThetaSelfBound.Z.n ≃ σ),
-      Fintype.card (σ ⊕ ν) ≤ uniformThetaSelfBound.m ∧ (∀ i, Bounded2 uniformThetaSelfBound.m (ρ' i)) ∧ IsTangentData ρ' x' v' ∧
-      (∀ i, x' (eq i) = chartPoint θ qs e z o i) ∧ ¬ Exceptional2 (chartGrowthBound G uniformThetaSelfBound.m) (x' ∘ Sum.inl) ∧
-      ∀ φ : ArithmeticCore.V.RationalPoint2 uniformThetaSelfBound.Z.K F, (∀ i, uniformThetaSelfBound.w i ∈ φ.A ∧
-          φ.val (uniformThetaSelfBound.w i) = chartPoint θ qs e z o i) →
-        (∀ j i, uniformThetaSelfBound.Z.D j (uniformThetaSelfBound.w i) ∈ φ.A) → ∀ I : Fin uniformThetaSelfBound.Z.n → ChartVariable r B,
-          specializedLogDerivativeDet uniformThetaSelfBound.Z uniformThetaSelfBound.w φ I =
-              tangentLogMinor x' v' (fun s => eq (I (τ.symm s))) := by
+      (eq : ChartVariable r B ≃ σ ⊕ ν) (τ : Fin chartData8.Z.n ≃ σ),
+      Fintype.card (σ ⊕ ν) ≤ chartData8.m ∧ (∀ i, Bounded2 chartData8.m (ρ' i)) ∧ IsTangentData ρ' x' v' ∧
+      (∀ i, x' (eq i) = chartPoint θ qs e z o i) ∧ ¬ Exceptional2 (chartGrowthBound G chartData8.m) (x' ∘ Sum.inl) ∧
+      ∀ φ : ArithmeticCore.V.RationalPoint2 chartData8.Z.K F, (∀ i, chartData8.w i ∈ φ.A ∧ φ.val (chartData8.w i) = chartPoint θ qs e z o i) →
+        (∀ j i, chartData8.Z.D j (chartData8.w i) ∈ φ.A) → ∀ I : Fin chartData8.Z.n → ChartVariable r B,
+          specializedLogDerivativeDet chartData8.Z chartData8.w φ I = tangentLogMinor x' v' (fun s => eq (I (τ.symm s))) := by
   set ζ : ChartVariable r B → F := chartPoint θ qs e z o
-  let σ := {c // c ∈ uniformThetaSelfBound.T}
-  let ν := {c // c ∉ uniformThetaSelfBound.T}
-  let eq : ChartVariable r B ≃ σ ⊕ ν := (Equiv.sumCompl (· ∈ uniformThetaSelfBound.T)).symm
-  let ρ' : ν → MvPolynomial (σ ⊕ ν) ℤ := fun i => rename eq (uniformThetaSelfBound.residueMap i.1)
+  let σ := {c // c ∈ chartData8.T}
+  let ν := {c // c ∉ chartData8.T}
+  let eq : ChartVariable r B ≃ σ ⊕ ν := (Equiv.sumCompl (· ∈ chartData8.T)).symm
+  let ρ' : ν → MvPolynomial (σ ⊕ ν) ℤ := fun i => rename eq (chartData8.chartPoly i.1)
   let x' : σ ⊕ ν → F := fun l => ζ (eq.symm l)
   have hx' : ∀ c, x' (eq c) = ζ c := fun c => by simp [x']
-  have hxPrime4 : x' ∘ eq = ζ := funext hx'
-  have hA : ∀ i c, aeval x' (pderiv (eq c) (ρ' i)) = aeval ζ (pderiv c (uniformThetaSelfBound.residueMap i.1)) := by
+  have hCompEq : x' ∘ eq = ζ := funext hx'
+  have hA : ∀ i c, aeval x' (pderiv (eq c) (ρ' i)) = aeval ζ (pderiv c (chartData8.chartPoly i.1)) := by
     intro i c
     simp only [ρ']
-    rw [pderiv_rename eq.injective, aeval_rename, hxPrime4]
-  have hZeroTerm : ∀ i, aeval x' (ρ' i) = 0 := by
+    rw [pderiv_rename eq.injective, aeval_rename, hCompEq]
+  have hRhoZero : ∀ i, aeval x' (ρ' i) = 0 := by
     intro i
     simp only [ρ']
-    rw [aeval_rename, hxPrime4]
-    exact uniformThetaSelfBound.etale.1 i.1 i.2
+    rw [aeval_rename, hCompEq]
+    exact chartData8.etale.1 i.1 i.2
   have huniq : ∀ y : σ ⊕ ν → F, (∀ t, y (.inl t) = 0) →
       (∀ i, ∑ l, y l * aeval x' (pderiv l (ρ' i)) = 0) → y = 0 := by
     intro y hy hsum
-    have hY := uniformThetaSelfBound.etale.2 (y ∘ eq) (fun l hl => by
+    have hY := chartData8.etale.2 (y ∘ eq) (fun l hl => by
         simp only [Function.comp_apply, eq, Equiv.sumCompl_symm_apply_of_pos hl]
         exact hy _) (fun i hi => by
         have h := hsum ⟨i, hi⟩
@@ -74,11 +72,11 @@ theorem exists_frame_log_jacobian_data {G : ℕ → ℕ} (hG : Good G) {g : ℕ}
   let M : Matrix ν ν F := Matrix.of fun i j => aeval x' (pderiv (.inr j) (ρ' i))
   have hDetNeZero : M.det ≠ 0 := by
     intro h
-    obtain ⟨v, hNz2, hMove⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h
-    refine hNz2 (funext fun j => ?_)
+    obtain ⟨v, hvNeZeroVec, hMulVec⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h
+    refine hvNeZeroVec (funext fun j => ?_)
     have h0 := huniq (Sum.elim 0 v) (fun t => rfl) (fun i => by
       rw [Fintype.sum_sum_type]
-      have := congrFun hMove i
+      have := congrFun hMulVec i
       simp only [Matrix.mulVec, dotProduct, M, Matrix.of_apply, Pi.zero_apply] at this
       simpa [mul_comm] using this)
     simpa using congrFun h0 (.inr j)
@@ -86,63 +84,61 @@ theorem exists_frame_log_jacobian_data {G : ℕ → ℕ} (hG : Good G) {g : ℕ}
     Sum.elim (fun t => if s = t then 1 else 0)
       (M.det⁻¹ • M.cramer fun i => -aeval x' (pderiv (.inl s) (ρ' i)))
   have htan : IsTangentData ρ' x' v' := by
-    refine ⟨hZeroTerm, hDetNeZero, fun s t => rfl, fun s i => ?_⟩
-    have hComponents : M *ᵥ (M.det⁻¹ • M.cramer fun i => -aeval x' (pderiv (.inl s) (ρ' i))) =
+    refine ⟨hRhoZero, hDetNeZero, fun s t => rfl, fun s i => ?_⟩
+    have hCramer : M *ᵥ (M.det⁻¹ • M.cramer fun i => -aeval x' (pderiv (.inl s) (ρ' i))) =
         fun i => -aeval x' (pderiv (.inl s) (ρ' i)) := by
       rw [Matrix.mulVec_smul, Matrix.mulVec_cramer, inv_smul_smul₀ hDetNeZero]
-    have hSolution := congrFun hComponents i
-    simp only [Matrix.mulVec, dotProduct, M, Matrix.of_apply] at hSolution
+    have hRow := congrFun hCramer i
+    simp only [Matrix.mulVec, dotProduct, M, Matrix.of_apply] at hRow
     rw [Fintype.sum_sum_type]
     simp only [v', Sum.elim_inl, Sum.elim_inr, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
       Finset.mem_univ, ite_true]
     have hcomm : ∀ a b : ν → F, ∑ j, a j * b j = ∑ j, b j * a j := fun a b =>
       Finset.sum_congr rfl fun _ _ => mul_comm _ _
-    rw [hcomm, hSolution]
+    rw [hcomm, hRow]
     ring
   refine ⟨σ, ν, inferInstance, inferInstance, inferInstance, inferInstance, ρ', x', v', eq,
-    uniformThetaSelfBound.free, ?_, ?_, htan, hx', ?_, ?_⟩
+    chartData8.free, ?_, ?_, htan, hx', ?_, ?_⟩
   · rw [← Fintype.card_congr eq]
-    exact (card_chart_variable_le_growth hG hData4.r_succ_le_size).trans (hm₀.trans uniformThetaSelfBound.params_bounds)
-  · exact fun i => (uniformThetaSelfBound.bounded i.1 i.2).rename _
-  · exact uniformThetaSelfBound.notExceptional
+    exact (card_chart_variable_le_growth hG hAdmissible70.r_succ_le_size).trans (hm₀.trans chartData8.hMZeroLe3)
+  · exact fun i => (chartData8.bounded i.1 i.2).rename _
+  · exact chartData8.notExceptional
   intro φ hφ hD I
-  have hZetaEq : ζ = fun c => φ.val (uniformThetaSelfBound.w c) := funext fun c => (hφ c).2.symm
-  have hy : ∀ j, (fun l => φ.val (uniformThetaSelfBound.Z.D j (uniformThetaSelfBound.w (eq.symm l)))) =
-      v' (uniformThetaSelfBound.free j) := by
+  have hZetaEq : ζ = fun c => φ.val (chartData8.w c) := funext fun c => (hφ c).2.symm
+  have hy : ∀ j, (fun l => φ.val (chartData8.Z.D j (chartData8.w (eq.symm l)))) = v' (chartData8.free j) := by
     intro j
     refine sub_eq_zero.mp (huniq _ (fun t => ?_) (fun i => ?_))
-    · have hd := uniformThetaSelfBound.dual j (uniformThetaSelfBound.free.symm t)
+    · have hd := chartData8.dual j (chartData8.free.symm t)
       rw [Equiv.apply_symm_apply] at hd
-      change φ.val (uniformThetaSelfBound.Z.D j (uniformThetaSelfBound.w t.1)) - (if uniformThetaSelfBound.free j = t then 1 else 0) = 0
+      change φ.val (chartData8.Z.D j (chartData8.w t.1)) - (if chartData8.free j = t then 1 else 0) = 0
       rw [hd]
-      by_cases hj : j = uniformThetaSelfBound.free.symm t
+      by_cases hj : j = chartData8.free.symm t
       · subst hj
         simp [φ.val_one2]
-      · have hj' : uniformThetaSelfBound.free j ≠ t := fun h => hj (by rw [← h, Equiv.symm_apply_apply])
+      · have hj' : chartData8.free j ≠ t := fun h => hj (by rw [← h, Equiv.symm_apply_apply])
         simp [hj, hj', φ.val_zero2]
-    · have hw : ∀ c, uniformThetaSelfBound.w c ∈ φ.A := fun c => (hφ c).1
-      have hmem : ∀ c, aeval uniformThetaSelfBound.w (pderiv c (uniformThetaSelfBound.residueMap i.1)) ∈ φ.A := fun c =>
-        (EvaluationTupleBounds.aeval_mem_and_val_aeval10 φ uniformThetaSelfBound.w hw _).1
-      have hPointwise : ∀ c, φ.val (uniformThetaSelfBound.Z.D j (uniformThetaSelfBound.w c)) *
-          aeval (fun c => φ.val (uniformThetaSelfBound.w c)) (pderiv c (uniformThetaSelfBound.residueMap i.1)) =
-          φ.val (uniformThetaSelfBound.Z.D j (uniformThetaSelfBound.w c) * aeval uniformThetaSelfBound.w
-              (pderiv c (uniformThetaSelfBound.residueMap i.1))) := fun c => by
-        rw [φ.mem_and_val_mul (hD j c) (hmem c), (EvaluationTupleBounds.aeval_mem_and_val_aeval10 φ uniformThetaSelfBound.w hw _).2]
-      have hfst : ∑ l, φ.val (uniformThetaSelfBound.Z.D j (uniformThetaSelfBound.w (eq.symm l))) * aeval x' (pderiv l (ρ' i)) = 0 := by
+    · have hw : ∀ c, chartData8.w c ∈ φ.A := fun c => (hφ c).1
+      have hmem : ∀ c, aeval chartData8.w (pderiv c (chartData8.chartPoly i.1)) ∈ φ.A := fun c =>
+        (evalLemmas.aeval_mem_and_val_aeval10 φ chartData8.w hw _).1
+      have hProdEq : ∀ c, φ.val (chartData8.Z.D j (chartData8.w c)) *
+          aeval (fun c => φ.val (chartData8.w c)) (pderiv c (chartData8.chartPoly i.1)) =
+          φ.val (chartData8.Z.D j (chartData8.w c) * aeval chartData8.w (pderiv c (chartData8.chartPoly i.1))) := fun c => by
+        rw [φ.mem_and_val_mul (hD j c) (hmem c), (evalLemmas.aeval_mem_and_val_aeval10 φ chartData8.w hw _).2]
+      have hfst : ∑ l, φ.val (chartData8.Z.D j (chartData8.w (eq.symm l))) * aeval x' (pderiv l (ρ' i)) = 0 := by
         rw [← eq.sum_comp]
-        simp only [Equiv.symm_apply_apply, hA, hZetaEq, hPointwise]
-        rw [← (EvaluationTupleBounds.sum_mem_and_val_sum3 φ Finset.univ _ fun c => mul_mem (hD j c) (hmem c)).2,
-          ← derivation_aeval_int2, uniformThetaSelfBound.rel i.1 i.2, map_zero, φ.val_zero2]
-      rw [← htan.2.2.2 (uniformThetaSelfBound.free j) i] at hfst
-      simp only [Pi.sub_apply, sub_mul, Finset.sum_sub_distrib, hfst, htan.2.2.2 (uniformThetaSelfBound.free j) i,
+        simp only [Equiv.symm_apply_apply, hA, hZetaEq, hProdEq]
+        rw [← (evalLemmas.sum_mem_and_val_sum3 φ Finset.univ _ fun c => mul_mem (hD j c) (hmem c)).2,
+          ← derivation_aeval_int2, chartData8.rel i.1 i.2, map_zero, φ.val_zero2]
+      rw [← htan.2.2.2 (chartData8.free j) i] at hfst
+      simp only [Pi.sub_apply, sub_mul, Finset.sum_sub_distrib, hfst, htan.2.2.2 (chartData8.free j) i,
         sub_self]
-  rw [specializedLogDerivativeDet, tangentLogMinor, ← Matrix.det_submatrix_equiv_self uniformThetaSelfBound.free.symm]
+  rw [specializedLogDerivativeDet, tangentLogMinor, ← Matrix.det_submatrix_equiv_self chartData8.free.symm]
   congr 1
   ext s t
   simp only [Matrix.submatrix_apply, Matrix.of_apply]
-  have hWitness := congrFun (hy (uniformThetaSelfBound.free.symm s)) (eq (I (uniformThetaSelfBound.free.symm t)))
-  rw [Equiv.apply_symm_apply] at hWitness
-  rw [← hWitness, hx', hZetaEq, Equiv.symm_apply_apply]
+  have hCongrFree := congrFun (hy (chartData8.free.symm s)) (eq (I (chartData8.free.symm t)))
+  rw [Equiv.apply_symm_apply] at hCongrFree
+  rw [← hCongrFree, hx', hZetaEq, Equiv.symm_apply_apply]
 
 end Vojta
 

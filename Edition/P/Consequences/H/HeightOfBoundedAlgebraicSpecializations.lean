@@ -69,14 +69,14 @@ private theorem algOfSize_aeval_of_bounded2 {τ K : Type} [CommRing K] {g : ℕ}
   simp [Function.comp_def]
 
 private theorem algOfSize_var {τ K : Type} [CommRing K] (y : τ → K) (a : τ) : AlgOfSize2 1 y (y a) := by
-  have hNonzero : (X none - X (some a) : MvPolynomial (Option τ) ℤ) ≠ 0 := sub_ne_zero.mpr fun h => by
+  have hSubNe : (X none - X (some a) : MvPolynomial (Option τ) ℤ) ≠ 0 := sub_ne_zero.mpr fun h => by
     have := X_injective (R := ℤ) h
     simp at this
   have hb : Bounded2 1 (X none - X (some a) : MvPolynomial (Option τ) ℤ) := by
     refine ⟨(totalDegree_sub _ _).trans (max_le (totalDegree_X _).le (totalDegree_X _).le), ?_⟩
     refine (sum_natAbs_coeff_sub_le _ _).trans ?_
     simp [support_X, coeff_X]
-  refine ⟨_, hNonzero, hb, ?_⟩
+  refine ⟨_, hSubNe, hb, ?_⟩
   simp
 
 private theorem univariateCoefficientBound_optionEquivLeft2 {σ : Type} {g : ℕ} {R : MvPolynomial (Option σ) ℤ}
@@ -119,34 +119,33 @@ private theorem val_zero2 {K F : Type} [Field K] [Field F] (z : RationalPoint2 K
   rw [RationalPoint2.val, dite_eq_left z.A.zero_mem]
   exact map_zero z.φ
 
-theorem logHeight_val_le_of_algOfSize {G : ℕ → ℕ} (hR : Lang2.ImplicitDerivativeHeightBound G) {K : Type}
-    [Field K] [CharZero K] {τ : Type}
+theorem logHeight_val_le_of_algOfSize {G : ℕ → ℕ} (hR : Lang2.ImplicitDerivativeHeightBound G) {K : Type} [Field K] [CharZero K] {τ : Type}
     [Fintype τ] {v : τ → K} (hWitness : AlgebraicIndependent ℚ v) {m m' : ℕ} (hm : m + 1 ≤ m') {x : K}
     (hx : AlgOfSize2 m v x) {F : Type} [Field F] [NumberField F] (z : RationalPoint2 K F) (hz : HasFiniteFieldModel m' v z) :
     logHeight₁ (z.val x) ≤ G m * (finrank ℚ F + ∑ a, logHeight₁ (z.val (v a))) := by
   classical
-  obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hx
-  have hvAux7 : ∀ a, v a ∈ z.A := fun a =>
-    (hz (v a) (let ⟨P, hP0, hPb, hPApply⟩ := algOfSize_var v a; ⟨P, hP0, bounded_mono (by omega) hPb, hPApply⟩)).1
-  have hxA : x ∈ z.A := (hz x ⟨H, hHNonneg, bounded_mono (by omega) hErrorBound, hHx⟩).1
-  have hRb : UnivariateCoefficientBound m (optionEquivLeft ℤ τ H) := univariateCoefficientBound_optionEquivLeft2 hErrorBound
-  have hRBound : optionEquivLeft ℤ τ H ≠ 0 := fun h =>
-    hHNonneg ((optionEquivLeft ℤ τ).injective (h.trans (map_zero _).symm))
-  have hq : (optionEquivLeft ℤ τ H).leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hRBound
+  obtain ⟨H, hHNeZero, hHDegree, hHx⟩ := hx
+  have hvMem : ∀ a, v a ∈ z.A := fun a =>
+    (hz (v a) (let ⟨P, hP0, hPb, hPSpec23⟩ := algOfSize_var v a; ⟨P, hP0, bounded_mono (by omega) hPb, hPSpec23⟩)).1
+  have hxA : x ∈ z.A := (hz x ⟨H, hHNeZero, bounded_mono (by omega) hHDegree, hHx⟩).1
+  have hRb : UnivariateCoefficientBound m (optionEquivLeft ℤ τ H) := univariateCoefficientBound_optionEquivLeft2 hHDegree
+  have hEquivNe : optionEquivLeft ℤ τ H ≠ 0 := fun h =>
+    hHNeZero ((optionEquivLeft ℤ τ).injective (h.trans (map_zero _).symm))
+  have hq : (optionEquivLeft ℤ τ H).leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hEquivNe
   have hc : aeval v (optionEquivLeft ℤ τ H).leadingCoeff ≠ 0 := aeval_ne_zero_of_algebraicIndependent hWitness hq
-  have hMemA : AlgOfSize2 m' v (aeval v (optionEquivLeft ℤ τ H).leadingCoeff) :=
-    let ⟨P, hP0, hPb, hPApply⟩ := algOfSize_aeval_of_bounded2 v (hRb.2 (optionEquivLeft ℤ τ H).natDegree)
-    ⟨P, hP0, bounded_mono hm hPb, hPApply⟩
-  have hcz := (hz _ hMemA).2 hc
-  rw [(aeval_mem_and_val_aeval6 z v hvAux7 _).2] at hcz
-  have hw : ∀ o, (fun o : Option τ => o.elim x v) o ∈ z.A := fun o => by cases o <;> simp [hxA, hvAux7]
-  have hVecAux := (aeval_mem_and_val_aeval6 z _ hw H).2
-  rw [hHx, val_zero2] at hVecAux
+  have hLeadAlg : AlgOfSize2 m' v (aeval v (optionEquivLeft ℤ τ H).leadingCoeff) :=
+    let ⟨P, hP0, hPb, hPSpec23⟩ := algOfSize_aeval_of_bounded2 v (hRb.2 (optionEquivLeft ℤ τ H).natDegree)
+    ⟨P, hP0, bounded_mono hm hPb, hPSpec23⟩
+  have hcz := (hz _ hLeadAlg).2 hc
+  rw [(aeval_mem_and_val_aeval6 z v hvMem _).2] at hcz
+  have hw : ∀ o, (fun o : Option τ => o.elim x v) o ∈ z.A := fun o => by cases o <;> simp [hxA, hvMem]
+  have hEvalResult := (aeval_mem_and_val_aeval6 z _ hw H).2
+  rw [hHx, val_zero2] at hEvalResult
   have hcomp : (z.val ∘ fun o : Option τ => o.elim x v) = fun o => o.elim (z.val x) (z.val ∘ v) := by
     funext o
     cases o <;> rfl
-  rw [hcomp, aeval_option_elim_eq_eval2] at hVecAux
-  have key := hR m F τ (z.val ∘ v) (z.val x) _ hRb ⟨_, hcz⟩ hVecAux.symm
+  rw [hcomp, aeval_option_elim_eq_eval2] at hEvalResult
+  have key := hR m F τ (z.val ∘ v) (z.val x) _ hRb ⟨_, hcz⟩ hEvalResult.symm
   have hF : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have e : ∀ y : F, StatementData.ht y = logHeight₁ y / finrank ℚ F := fun y => rfl
   simp only [e, Function.comp_apply, ← Finset.sum_div] at key

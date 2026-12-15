@@ -57,12 +57,11 @@ theorem arithmeticAction_one_apply : S.act2 1 = 1 := by
   ext p
   change S.G.map S.homogeneous ((1 : S.E ≃ₐ[S.k] S.E) : S.E →ₐ[S.k] S.E) p = p
   exact importedLogForms.RationalPoint2.Has2.ext
-    (importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous _ (importedLogForms.RationalPoint2.has_rep p))
-        (importedLogForms.RationalPoint2.has_rep p)
+    (importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous _ (importedLogForms.RationalPoint2.has_rep p)) (importedLogForms.RationalPoint2.has_rep p)
 
 theorem exists_periodic_power (σ : S.E ≃ₐ[S.k] S.E) (p : S.G.RationalPoint2 S.E) : ∃ j : ℕ, j ≠ 0 ∧ (S.act2 σ ^ j) p = p := by
   classical
-  have hPowBound8 : ∀ j : ℕ, S.act2 σ ^ j = S.act2 (σ ^ j) := by
+  have hArithPow : ∀ j : ℕ, S.act2 σ ^ j = S.act2 (σ ^ j) := by
     intro j
     induction j with
     | zero => rw [pow_zero, pow_zero, arithmeticAction_one_apply]
@@ -85,7 +84,7 @@ theorem exists_periodic_power (σ : S.E ≃ₐ[S.k] S.E) (p : S.G.RationalPoint2
     change (σ ^ i) ((σ ^ (j - i)) (x l)) = (σ ^ i) (x l)
     rw [← AlgEquiv.mul_apply, ← pow_add, Nat.add_sub_cancel' hij.le]
     exact hl.symm
-  rw [hPowBound8]
+  rw [hArithPow]
   change S.G.map S.homogeneous ((σ ^ (j - i) : S.E ≃ₐ[S.k] S.E) : S.E →ₐ[S.k] S.E) p = p
   have h := importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous ((σ ^ (j - i) : S.E ≃ₐ[S.k] S.E) : S.E →ₐ[S.k] S.E)
     (importedLogForms.RationalPoint2.has_rep p)
@@ -95,23 +94,22 @@ theorem exists_periodic_power (σ : S.E ≃ₐ[S.k] S.E) (p : S.G.RationalPoint2
 theorem integral_iff_integralAt (O : ValuationSubring S.E) {p : S.G.RationalPoint2 S.E} {x} (h : p.Has2 x) :
     S.Integral O p ↔ HasIntegralChartWithEmptyBoundary S.ω.Λ O x := by
   constructor
-  · rintro ⟨y, hy, hY5, o, ho, hWitness⟩
+  · rintro ⟨y, hy, hyAux, o, ho, hv⟩
     obtain ⟨u, hu, rfl⟩ := importedLogForms.RationalPoint2.Has2.exists_finite_approx_smul h hy
-    have hy0 : (u • x) o ≠ 0 := fun h0 => by simp [h0] at hWitness
+    have hy0 : (u • x) o ≠ 0 := fun h0 => by simp [h0] at hv
     have hx0 : x o ≠ 0 := fun h0 => hy0 (by simp [h0])
     refine ⟨o, ho, hx0, fun l => ?_⟩
     have hq : x l / x o = (u • x) l / (u • x) o := by
       simp only [Pi.smul_apply, smul_eq_mul]
       rw [mul_div_mul_left _ _ hu]
-    rw [hq, ← O.valuation_le_one_iff, map_div₀, hWitness, div_one, O.valuation_le_one_iff]
-    exact hY5 l
+    rw [hq, ← O.valuation_le_one_iff, map_div₀, hv, div_one, O.valuation_le_one_iff]
+    exact hyAux l
   · rintro ⟨o, ho, hx0, hxl⟩
     refine ⟨(x o)⁻¹ • x, importedLogForms.RationalPoint2.Has2.smul h (inv_ne_zero hx0), fun l => ?_, o, ho, ?_⟩
     · simpa [div_eq_inv_mul] using hxl l
     · simp [inv_mul_cancel₀ hx0]
 
-theorem isGenericDivisibleSubgroup.exists_smul_mem_of_finiteIndex {H₀ H : AddSubgroup (S.G.RationalPoint2 S.E)}
-    (h : S.isGenericDivisibleSubgroup H₀ H) :
+theorem isGenericDivisibleSubgroup.exists_smul_mem_of_finiteIndex {H₀ H : AddSubgroup (S.G.RationalPoint2 S.E)} (h : S.isGenericDivisibleSubgroup H₀ H) :
     ∃ n : ℕ, n ≠ 0 ∧ ∀ p ∈ H, n • p ∈ H₀ := by
   obtain ⟨-, hfi, -⟩ := h
   refine ⟨(H₀.addSubgroupOf H).index, hfi.index_ne_zero, fun p hp => ?_⟩

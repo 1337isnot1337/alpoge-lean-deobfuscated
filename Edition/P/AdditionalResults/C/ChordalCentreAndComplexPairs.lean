@@ -77,24 +77,24 @@ theorem exists_balanced_complex_pair : ExistsBalancedComplexPair := by
   obtain ⟨hq₁, hq₂⟩ := mem_filter.1 hq
   obtain ⟨ha, ha', hNonzero⟩ := mem_offDiag.1 hq₁
   refine ⟨a, ha, a', ha', hNonzero, hq₂, ?_⟩
-  have hRhoPositive : 0 < ‖a' - a‖ := norm_pos_iff.2 (sub_ne_zero.2 hNonzero.symm)
+  have hNormPos : 0 < ‖a' - a‖ := norm_pos_iff.2 (sub_ne_zero.2 hNonzero.symm)
   set ρ := ‖a' - a‖ with hρ
   have sp := card_filter_add_card_filter_not (s := T) fun x => 2 * ρ ≤ ‖x - a‖
-  have pieceRange : ∀ t : ℝ, |t| < 2 * ρ → ⌊2 * t / ρ⌋ ∈ Ico (-4 : ℤ) 4 := fun t ht => by
+  have hFloorMem : ∀ t : ℝ, |t| < 2 * ρ → ⌊2 * t / ρ⌋ ∈ Ico (-4 : ℤ) 4 := fun t ht => by
     obtain ⟨h₁, h₂⟩ := abs_lt.1 ht
     refine mem_Ico.2 ⟨Int.le_floor.2 ?_, Int.floor_lt.2 ?_⟩
-    · push_cast; rw [le_div_iff₀ hRhoPositive]; linarith
-    · push_cast; rw [div_lt_iff₀ hRhoPositive]; linarith
+    · push_cast; rw [le_div_iff₀ hNormPos]; linarith
+    · push_cast; rw [div_lt_iff₀ hNormPos]; linarith
   have cls : ∀ t t' : ℝ, ⌊2 * t / ρ⌋ = ⌊2 * t' / ρ⌋ → |t - t'| < ρ / 2 := fun t t' h => by
     have := Int.abs_sub_lt_one_of_floor_eq_floor h
-    rw [← sub_div, ← mul_sub, abs_div, abs_mul, abs_of_pos hRhoPositive, abs_two, div_lt_one hRhoPositive] at this
+    rw [← sub_div, ← mul_sub, abs_div, abs_mul, abs_of_pos hNormPos, abs_two, div_lt_one hNormPos] at this
     linarith
   have inside := card_le_mul_card_image_of_maps_to (s := T.filter fun x => ¬ 2 * ρ ≤ ‖x - a‖)
     (f := fun x => (⌊2 * (x - a).re / ρ⌋, ⌊2 * (x - a).im / ρ⌋)) (t := Ico (-4 : ℤ) 4 ×ˢ Ico (-4 : ℤ) 4)
     (fun x hx => by
       have := not_le.1 (mem_filter.1 hx).2
-      exact mem_product.2 ⟨pieceRange _ ((Complex.abs_re_le_norm _).trans_lt this),
-        pieceRange _ ((Complex.abs_im_le_norm _).trans_lt this)⟩) r
+      exact mem_product.2 ⟨hFloorMem _ ((Complex.abs_re_le_norm _).trans_lt this),
+        hFloorMem _ ((Complex.abs_im_le_norm _).trans_lt this)⟩) r
     (fun b _ => by
       by_contra hc
       obtain ⟨x, hx, x', hx', h'⟩ := exists_valuation_ratio_ge_one _ ((filter_subset _ _).trans (filter_subset _ _)) (not_le.1 hc).le

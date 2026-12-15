@@ -36,12 +36,12 @@ theorem tangent_unique_iff_jacobian_ne_zero {F : Type} [Field F] (ρ : ι → Mv
   rw [aeval_jacobian_eq_det]
   set M := Matrix.of fun i l : {i // i ∉ T} => aeval x (pderiv l.1 (ρ i.1)) with hM
   constructor
-  · intro h hDetAux4
-    obtain ⟨u, hu0, hu⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetAux4
+  · intro h hDetNeZero34
+    obtain ⟨u, hu0, hu⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetNeZero34
     let v : ι → F := fun l => if hl : l ∈ T then 0 else u ⟨l, hl⟩
-    have hVZero : ∀ l ∈ T, v l = 0 := fun l hl => by simp [v, hl]
-    have hWitness := h v hVZero fun i hi => by
-      rw [sum_eq_sum_compl_of_zero_on T v _ hVZero]
+    have hVanish83 : ∀ l ∈ T, v l = 0 := fun l hl => by simp [v, hl]
+    have hWitness := h v hVanish83 fun i hi => by
+      rw [sum_eq_sum_compl_of_zero_on T v _ hVanish83]
       have := congrFun hu ⟨i, hi⟩
       simp only [Matrix.mulVec, dotProduct, hM, Matrix.of_apply, Pi.zero_apply] at this
       rw [← this]
@@ -51,18 +51,18 @@ theorem tangent_unique_iff_jacobian_ne_zero {F : Type} [Field F] (ρ : ι → Mv
     funext l
     have := congrFun hWitness l.1
     simpa [v, l.2] using this
-  · intro hDetAux4 v hVZero hWitness
+  · intro hDetNeZero34 v hVanish83 hWitness
     have hu : M.mulVec (fun l : {l // l ∉ T} => v l.1) = 0 := by
       funext i
       have := hWitness i.1 i.2
-      rw [sum_eq_sum_compl_of_zero_on T v _ hVZero] at this
+      rw [sum_eq_sum_compl_of_zero_on T v _ hVanish83] at this
       simp only [Matrix.mulVec, dotProduct, hM, Matrix.of_apply, Pi.zero_apply]
       rw [← this]
       exact Finset.sum_congr rfl fun l _ => mul_comm _ _
-    have hu0 := Matrix.eq_zero_of_mulVec_eq_zero hDetAux4 hu
+    have hu0 := Matrix.eq_zero_of_mulVec_eq_zero hDetNeZero34 hu
     funext l
     by_cases hl : l ∈ T
-    · exact hVZero l hl
+    · exact hVanish83 l hl
     · simpa using congrFun hu0 ⟨l, hl⟩
 
 end JacobianStatement

@@ -17,10 +17,10 @@ theorem aeval_div_pow_of_weighted_homogeneous {ι : Type} (w : ι → ℕ) (z : 
   have hc : ((aeval z P : 𝓞 F) : F) = aeval (fun l => (z l : F)) P := by
     have h := MvPolynomial.aeval_algebraMap_apply (R := ℤ) (B := F) z P
     simpa [Function.comp_def] using h.symm
-  have hFun : (fun l => (z l : F) / c ^ (w l * i)) = fun l => ((c ^ i)⁻¹) ^ w l * (z l : F) := by
+  have hScaledEq : (fun l => (z l : F) / c ^ (w l * i)) = fun l => ((c ^ i)⁻¹) ^ w l * (z l : F) := by
     funext l
     rw [div_eq_inv_mul, inv_pow, ← pow_mul, mul_comm i]
-  rw [hc, hFun]
+  rw [hc, hScaledEq]
   have key : aeval (fun l => ((c ^ i)⁻¹) ^ w l * (z l : F)) P = ((c ^ i)⁻¹) ^ D * aeval (fun l => (z l : F)) P := by
     conv_lhs => rw [P.as_sum]
     conv_rhs => rw [P.as_sum]
@@ -66,19 +66,19 @@ theorem house_le_of_forall_infinite_place_le3 {x : F} {B : ℝ} (h : ∀ v : Inf
   rw [canonicalEmbedding.apply_at, ← InfinitePlace.apply]
   exact h _
 
-theorem logHouse_le_mul {U x : 𝓞 F} {Y : ℝ} (hU : ∀ v : InfinitePlace F, house (U : F) ≤ 3 * v U) (hU3 : U ≠ 0)
+theorem logHouse_le_mul {U x : 𝓞 F} {Y : ℝ} (hU : ∀ v : InfinitePlace F, house (U : F) ≤ 3 * v U) (hUNeZero : U ≠ 0)
     (hY : 0 ≤ Y) (h : logHouse (x * U) ≤ Y + logHouse U) : logHouse x ≤ Y + Real.log 3 := by
-  have hUCastNeZero : (U : F) ≠ 0 := by simpa using hU3
-  have h1 : 1 ≤ house (U : F) := one_le_house_of_isIntegral (RingOfIntegers.isIntegral_coe U) hUCastNeZero
-  have hUHeight : logHouse U = Real.log (house (U : F)) := by unfold logHouse; rw [max_eq_right h1]
+  have hUNeZero2 : (U : F) ≠ 0 := by simpa using hUNeZero
+  have h1 : 1 ≤ house (U : F) := one_le_house_of_isIntegral (RingOfIntegers.isIntegral_coe U) hUNeZero2
+  have hLogHouseEq : logHouse U = Real.log (house (U : F)) := by unfold logHouse; rw [max_eq_right h1]
   have hxU : house ((x * U : 𝓞 F) : F) ≤ Real.exp Y * house (U : F) := by
     refine (house_le_exp_log_house _).trans ?_
     calc Real.exp (logHouse (x * U)) ≤ Real.exp (Y + logHouse U) := Real.exp_le_exp.mpr h
       _ = Real.exp Y * house (U : F) := by
-        rw [Real.exp_add, hUHeight, Real.exp_log (zero_lt_one.trans_le h1)]
-  have hWitness : ∀ v : InfinitePlace F, v (x : F) ≤ 3 * Real.exp Y := by
+        rw [Real.exp_add, hLogHouseEq, Real.exp_log (zero_lt_one.trans_le h1)]
+  have hPlaceBound : ∀ v : InfinitePlace F, v (x : F) ≤ 3 * Real.exp Y := by
     intro v
-    have hvU : 0 < v (U : F) := (AbsoluteValue.pos_iff _).mpr hUCastNeZero
+    have hvU : 0 < v (U : F) := (AbsoluteValue.pos_iff _).mpr hUNeZero2
     have hm : v (x : F) * v (U : F) ≤ 3 * Real.exp Y * v (U : F) := by
       calc v (x : F) * v (U : F) = v ((x * U : 𝓞 F) : F) := by push_cast; rw [map_mul]
         _ ≤ house ((x * U : 𝓞 F) : F) := infinite_place_le_house11 v _
@@ -89,7 +89,7 @@ theorem logHouse_le_mul {U x : 𝓞 F} {Y : ℝ} (hU : ∀ v : InfinitePlace F, 
   have h3 : (1 : ℝ) ≤ 3 * Real.exp Y := by
     have := Real.one_le_exp hY
     linarith
-  calc logHouse x ≤ Real.log (3 * Real.exp Y) := logHouse_le_log_of_house_le h3 (house_le_of_forall_infinite_place_le3 hWitness)
+  calc logHouse x ≤ Real.log (3 * Real.exp Y) := logHouse_le_log_of_house_le h3 (house_le_of_forall_infinite_place_le3 hPlaceBound)
     _ = Y + Real.log 3 := by
       rw [Real.log_mul (by norm_num) (Real.exp_pos _).ne', Real.log_exp, add_comm]
 

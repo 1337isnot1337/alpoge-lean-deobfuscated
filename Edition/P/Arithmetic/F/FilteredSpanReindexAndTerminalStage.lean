@@ -80,8 +80,8 @@ private lemma SubringClosed.truncated_inverse_power_expansion (hP : SubringClose
     ∃ c, P c ∧ (1 + h) ^ (-e).toNat * (∑ i ∈ Finset.range n, (-h) ^ i) ^ e.toNat =
       1 - (e : R) * h + h ^ 2 * c := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
-  obtain ⟨g, hg, hGEq⟩ := hP.geometric_sum_linear_expansion hh k
-  rw [hGEq]
+  obtain ⟨g, hg, hgEq⟩ := hP.geometric_sum_linear_expansion hh k
+  rw [hgEq]
   rcases le_or_gt 0 e with he | he
   · rw [Int.toNat_eq_zero.2 (by omega), pow_zero, one_mul]
     obtain ⟨q, hq, eq⟩ := hP.pow_linear_expansion hh (-1) hg e.toNat
@@ -183,7 +183,7 @@ private lemma index_eq_weight {Γ : ℕ} (hΓ : 2 * m ≤ Γ) (I : WittMultiInde
 
 end Graded
 
-section ChartExponents
+section WittSetup2
 variable (p : ℕ) [Fact p.Prime] (m δ : ℕ) (K S : Type) [Field K] [CommRing S] [Algebra K S]
 
 private def scaledFiltration (u : WittVector p S) (a : ℤ) : Submodule K S :=
@@ -191,21 +191,21 @@ private def scaledFiltration (u : WittVector p S) (a : ℤ) : Submodule K S :=
     (evalSpace p K (m + 1) (fun _ : Unit => u) ((a.toNat : ℝ) / (p : ℝ) ^ m)).comap
       (LinearMap.mulLeft K (u.coeff 0 ^ (δ * a.toNat)))
 
-end ChartExponents
+end WittSetup2
 
 theorem pole_filtered_coefficient_estimate : RescalingCorrectionBoundReduction := by
-  intro hSL hSub hInv p _ m Γ δ n K S ι _ _ _ _ e u u₁ J I hΓ hδ hn hu
+  intro hBase hSub hInv p _ m Γ δ n K S ι _ _ _ _ e u u₁ J I hΓ hδ hn hu
   classical
   intro M
-  obtain ⟨hmono, hBase4, hIntTwo, hgen, -⟩ := hSL p K (m + 1) Unit S (fun _ => u)
+  obtain ⟨hmono, hBase4, hFiltSpec, hgen, -⟩ := hBase p K (m + 1) Unit S (fun _ => u)
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  have hpPow : (0 : ℝ) < (p : ℝ) ^ m := pow_pos hp m
-  have hFiltration2 : u.coeff 0 ∈ evalSpace p K (m + 1) (fun _ : Unit => u) (1 / (p : ℝ) ^ m) := by
+  have hPowPos : (0 : ℝ) < (p : ℝ) ^ m := pow_pos hp m
+  have hCoeffMem : u.coeff 0 ∈ evalSpace p K (m + 1) (fun _ : Unit => u) (1 / (p : ℝ) ^ m) := by
     refine hmono (le_of_eq ?_) (hgen () 0 (Nat.succ_pos m))
-    rw [div_eq_div_iff (ne_of_gt (pow_pos hp _)) (ne_of_gt hpPow)]
+    rw [div_eq_div_iff (ne_of_gt (pow_pos hp _)) (ne_of_gt hPowPos)]
     push_cast
     ring
-  have hPowBound8 : ∀ k : ℕ, u.coeff 0 ^ (δ * k) ∈
+  have hCoeffPowMem : ∀ k : ℕ, u.coeff 0 ^ (δ * k) ∈
       evalSpace p K (m + 1) (fun _ : Unit => u) ((k : ℝ) / (p : ℝ) ^ m) := by
     intro k
     obtain rfl | rfl : δ = 0 ∨ δ = 1 := by omega
@@ -216,7 +216,7 @@ theorem pole_filtered_coefficient_estimate : RescalingCorrectionBoundReduction :
       | zero => simpa using hBase4
       | succ k ih =>
         rw [pow_succ]
-        refine hmono (le_of_eq ?_) (hIntTwo _ _ _ _ ih hFiltration2)
+        refine hmono (le_of_eq ?_) (hFiltSpec _ _ _ _ ih hCoeffMem)
         push_cast
         ring
   let Φ := scaledFiltration p m δ K S u
@@ -233,13 +233,13 @@ theorem pole_filtered_coefficient_estimate : RescalingCorrectionBoundReduction :
       have he : δ * b.toNat = δ * (b.toNat - a.toNat) + δ * a.toNat := by
         rw [← mul_add, Nat.sub_add_cancel hle]
       rw [he, pow_add, mul_assoc]
-      refine hmono (le_of_eq ?_) (hIntTwo _ _ _ _ (hPowBound8 _) hs)
+      refine hmono (le_of_eq ?_) (hFiltSpec _ _ _ _ (hCoeffPowMem _) hs)
       rw [Nat.cast_sub hle]
       ring
-  have hOneLeAbs : (1 : S) ∈ Φ 0 := by
+  have hOneMem : (1 : S) ∈ Φ 0 := by
     simp only [Φ, scaledFiltration, lt_irrefl, ↓reduceIte, Submodule.mem_comap, LinearMap.mulLeft_apply]
     simpa using hBase4
-  have hSuperMul : ∀ a b, Φ a * Φ b ≤ Φ (a + b) := by
+  have hMulLe : ∀ a b, Φ a * Φ b ≤ Φ (a + b) := by
     intro a b
     refine Submodule.mul_le.2 fun y hy z hz => ?_
     simp only [Φ, scaledFiltration] at hy hz ⊢
@@ -254,19 +254,19 @@ theorem pole_filtered_coefficient_estimate : RescalingCorrectionBoundReduction :
     have he : δ * (a + b).toNat = δ * a.toNat + δ * b.toNat := by
       rw [Int.toNat_add (by omega) (by omega), mul_add]
     rw [he, pow_add]
-    have h := hIntTwo _ _ _ _ hy hz
+    have h := hFiltSpec _ _ _ _ hy hz
     rw [show u.coeff 0 ^ (δ * a.toNat) * u.coeff 0 ^ (δ * b.toNat) * (y * z) =
       u.coeff 0 ^ (δ * a.toNat) * y * (u.coeff 0 ^ (δ * b.toNat) * z) by ring]
     refine hmono (le_of_eq ?_) h
     rw [Int.toNat_add (by omega) (by omega)]
     push_cast
     ring
-  obtain ⟨hAddRelation, hMulMem8, hsub⟩ := hSub p m K S (Option ι) Φ
-    (fun v => (p : ℤ) ^ v.1.2 * ((Γ : ℤ) - 2 * v.1.2)) hΦ hOneLeAbs hSuperMul
-  have hP := weighted_coeff_bound_subring_closed (p := p) hΦ hOneLeAbs hAddRelation hMulMem8
+  obtain ⟨hAddRelation, hFiltProp, hsub⟩ := hSub p m K S (Option ι) Φ
+    (fun v => (p : ℤ) ^ v.1.2 * ((Γ : ℤ) - 2 * v.1.2)) hΦ hOneMem hMulLe
+  have hP := weighted_coeff_bound_subring_closed (p := p) hΦ hOneMem hAddRelation hFiltProp
   have hY : ∀ o, weightedCoeffBound (p := p) Φ (fun v : CoordIndex (fun _ : Option ι => m + 1) =>
       (p : ℤ) ^ v.1.2 * ((Γ : ℤ) - 2 * v.1.2)) Γ (wittVariables p (fun _ : Option ι => m + 1) S o) :=
-    fun o => weighted_coeff_bound_variable hOneLeAbs (fun _ => rfl) o
+    fun o => weighted_coeff_bound_variable hOneMem (fun _ => rfl) o
   set h : WittVector p (CoordPolynomial S fun _ : Option ι => m + 1) := (δ : WittVector p _) *
     WittVector.map (C : S →+* CoordPolynomial S fun _ : Option ι => m + 1) u₁ *
       wittVariables p (fun _ : Option ι => m + 1) S none with hHDef2
@@ -289,31 +289,31 @@ theorem pole_filtered_coefficient_estimate : RescalingCorrectionBoundReduction :
           rw [if_neg (Int.natCast_nonneg _).not_gt, Submodule.mem_comap, LinearMap.mulLeft_apply,
             Int.toNat_natCast, one_mul]
           exact hInv p m K S u u₁ hu j hj
-      exact weightedCoeffBound.mono hΦ (hMulMem8 _ _ _ _ hu₁ (hY none)) (by linarith)
-  have hhNonneg2 := hh.mono hΦ (by omega : (0 : ℤ) ≤ (Γ : ℤ) - 1)
+      exact weightedCoeffBound.mono hΦ (hFiltProp _ _ _ _ hu₁ (hY none)) (by linarith)
+  have hMono := hh.mono hΦ (by omega : (0 : ℤ) ≤ (Γ : ℤ) - 1)
   have hη : ∀ o, weightedCoeffBound (p := p) Φ (fun v : CoordIndex (fun _ : Option ι => m + 1) =>
       (p : ℤ) ^ v.1.2 * ((Γ : ℤ) - 2 * v.1.2)) Γ (rescalingCorrectionFamily p m u₁ e δ n o) := by
     intro o
     cases o with
     | none => exact hY none
     | some l =>
-      obtain ⟨c, hc, hW⟩ := hP.truncated_inverse_power_expansion hhNonneg2 (e l) hn
-      have hExpansion : rescalingCorrectionFamily p m u₁ e δ n (some l) =
+      obtain ⟨c, hc, hW⟩ := hP.truncated_inverse_power_expansion hMono (e l) hn
+      have hFormula : rescalingCorrectionFamily p m u₁ e δ n (some l) =
           (1 + wittVariables p (fun _ : Option ι => m + 1) S (some l) +
             ((e l : ℤ) : WittVector p (CoordPolynomial S fun _ : Option ι => m + 1)) * h) *
             truncatedOneAddZPow p h (-e l) n - 1 := rfl
-      rw [hExpansion, truncatedOneAddZPow, neg_neg, hW]
+      rw [hFormula, truncatedOneAddZPow, neg_neg, hW]
       set E : WittVector p (CoordPolynomial S fun _ : Option ι => m + 1) := Int.cast (e l) with hE
-      have hESpec := hP.intCast_mem2 (e l)
-      rw [← hE] at hESpec
+      have hPe := hP.intCast_mem2 (e l)
+      rw [← hE] at hPe
       rw [show (1 + wittVariables p (fun _ : Option ι => m + 1) S (some l) + E * h) *
           (1 - E * h + h ^ 2 * c) - 1 =
         wittVariables p (fun _ : Option ι => m + 1) S (some l) * (1 - E * h + h ^ 2 * c) +
           h * h * (c - E * E + E * h * c) by ring]
-      have hT := hP.add _ _ (hP.sub2 hP.one (hP.mul _ _ hESpec hhNonneg2)) (hP.mul _ _ (hP.pow hhNonneg2 2) hc)
-      have hc' := hP.add _ _ (hP.sub2 hc (hP.mul _ _ hESpec hESpec)) (hP.mul _ _ (hP.mul _ _ hESpec hhNonneg2) hc)
-      have h1 := hMulMem8 _ _ _ _ (hY (some l)) hT
-      have h2 := hMulMem8 _ _ _ _ (hMulMem8 _ _ _ _ hh hh) hc'
+      have hT := hP.add _ _ (hP.sub2 hP.one (hP.mul _ _ hPe hMono)) (hP.mul _ _ (hP.pow hMono 2) hc)
+      have hc' := hP.add _ _ (hP.sub2 hc (hP.mul _ _ hPe hPe)) (hP.mul _ _ (hP.mul _ _ hPe hMono) hc)
+      have h1 := hFiltProp _ _ _ _ (hY (some l)) hT
+      have h2 := hFiltProp _ _ _ _ (hFiltProp _ _ _ _ hh hh) hc'
       exact (hAddRelation _ _ _ (weightedCoeffBound.mono hΦ h1 (by linarith)) (weightedCoeffBound.mono hΦ h2 (by linarith))).1
   have hWitness := hsub (Option ι) (fun _ => (Γ : ℤ)) (rescalingCorrectionFamily p m u₁ e δ n) hη J I
   have hv' : M ∈ Φ ((index p m Γ I : ℤ) - index p m Γ J) := by
@@ -426,7 +426,7 @@ theorem stage_factor_weighted_span_bound (additionLawsExistIff : PeriodRepresent
 end TerminalStageBoundReduction
 
 theorem terminal_stage_bound_reduction : TerminalStageBoundReduction := by
-  intro additionLawsExistIff normal val_le_of_le weight hWeightTransfer p _ m D W T θ B e t g Γ θ' k K S η _ _ _ _ s r φ P ρ Q z w
+  intro additionLawsExistIff normal hNormalAux weight hWeightAux p _ m D W T θ B e t g Γ θ' k K S η _ _ _ _ s r φ P ρ Q z w
       𝔅 I hC hΓ hk
     hSetAux hI hN
   have hsize := hC.size
@@ -443,7 +443,7 @@ theorem terminal_stage_bound_reduction : TerminalStageBoundReduction := by
         i.2.elim (evalWittPolynomial p K z.x (ρ i.1))
           fun a => ∑ l, evalWittPolynomial p K z.x (pderiv l (ρ i.1)) * P.auxiliary z s l a) ≤
               differenceEquationSpan p m k ρ z := by
-      have h := hWeightTransfer p K S (Fin r × Option (Fin s)) (Fin r × Option A) (m + 1) k k
+      have h := hWeightAux p K S (Fin r × Option (Fin s)) (Fin r × Option A) (m + 1) k k
         (differenceChartEquations (fun i => (ρ i).map (WittVector.map (algebraMap K S))) z)
         (fun i => (i.1, i.2.map fun a : A => ⟨a.1, (Finset.mem_filter.1 a.2).2⟩)) le_rfl
       unfold differenceEquationSpan
@@ -465,7 +465,7 @@ theorem terminal_stage_bound_reduction : TerminalStageBoundReduction := by
           Finset.sum_le_sum fun l _ => hC.modelData4.2.1 b hb l
       _ = (s + r) * (D + 1) * p ^ m := by simp [mul_assoc]
       _ ≤ k * p ^ m := Nat.mul_le_mul_right _ hsr
-  · exact val_le_of_le p m K (Fin s) (Fin r) ρ θ θ g k Q le_rfl hgk hC.thetaCompat
+  · exact hNormalAux p m K (Fin s) (Fin r) ρ θ θ g k Q le_rfl hgk hC.thetaCompat
   · intro l
     have hx : WittWeightBound p K (m + 1) w g (z.x l) := (hC.elements.1 l).1
     refine ⟨TerminalStageBoundReduction.weighted_span_bound_mono7 additionLawsExistIff hle hx, fun a => ?_⟩

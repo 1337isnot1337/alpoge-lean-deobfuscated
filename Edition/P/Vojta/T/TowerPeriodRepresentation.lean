@@ -30,8 +30,7 @@ def clearedLaurentTerm (dl : MvPolynomial (γ ⊕ Fin s) ℤ) (a b k : ℕ) (j :
     (P : Polynomial (MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ)) : Polynomial (MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ) :=
   Polynomial.C (extendByBoolVars dl ^ (a - k) * boolVar (!j) ^ (b + 1) * boolVar j ^ ((b : ℤ) + 1 + z).toNat) * P
 
-def scaledValuePolynomial (𝓜 : ImportedModel γ s Φ B) (g : Φ) : Polynomial (MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ) :=
-    (𝓜.el g).map extendByBoolVars
+def scaledValuePolynomial (𝓜 : ImportedModel γ s Φ B) (g : Φ) : Polynomial (MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ) := (𝓜.el g).map extendByBoolVars
 
 def stagePoly (𝓜 : ImportedModel γ s Φ B) (a b : ℕ) (κ : FrameExponentData Φ B s) :
     TowerConstants2 Φ s → Polynomial (MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ)
@@ -41,10 +40,8 @@ def stagePoly (𝓜 : ImportedModel γ s Φ B) (a b : ℕ) (κ : FrameExponentDa
   | .inr (.inl (some i)) => clearedLaurentTerm 𝓜.dl a b 1 κ.side (-κ.e i) (scaledValuePolynomial 𝓜 (𝓜.fr κ.frame i))
   | .inr (.inr i) => clearedLaurentTerm 𝓜.dl a b 1 κ.side (κ.e i + κ.ε) (scaledValuePolynomial 𝓜 (𝓜.inv (𝓜.fr κ.frame i)))
 
-def stagePolynomial2 (𝓜 : ImportedModel γ s Φ B) (l D a b : ℕ) (κ : FrameExponentData Φ B s) :
-    Polynomial (MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ) :=
-  clearedLaurentTerm 𝓜.dl a b (l + D) κ.side (-(κ.N : ℤ)) (scaledValuePolynomial 𝓜 (𝓜.twistedBlock κ.frame) ^ l *
-      scaledValuePolynomial 𝓜 κ.top ^ D)
+def stagePolynomial2 (𝓜 : ImportedModel γ s Φ B) (l D a b : ℕ) (κ : FrameExponentData Φ B s) : Polynomial (MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ) :=
+  clearedLaurentTerm 𝓜.dl a b (l + D) κ.side (-(κ.N : ℤ)) (scaledValuePolynomial 𝓜 (𝓜.twistedBlock κ.frame) ^ l * scaledValuePolynomial 𝓜 κ.top ^ D)
 
 def stageSize {φ : Type} [Fintype φ] (κ : φ → FrameExponentData Φ B s) : ℕ := ∑ f, (∑ i, ((κ f).e i).natAbs + (κ f).N)
 
@@ -71,16 +68,14 @@ theorem stageIndex_N_le_max {φ : Type} [Fintype φ] (κ : φ → FrameExponentD
 section Eval
 variable {S : Type} [CommRing S] (c : γ → S) (x : Fin s ⊕ Bool → S) (Θ : S)
 
-theorem eval_extend_base_polynomial2 (q : MvPolynomial (γ ⊕ Fin s) ℤ) : evaluationHom2 c x (extendByBoolVars q) =
-    evaluationHom2 c (x ∘ Sum.inl) q := by
+theorem eval_extend_base_polynomial2 (q : MvPolynomial (γ ⊕ Fin s) ℤ) : evaluationHom2 c x (extendByBoolVars q) = evaluationHom2 c (x ∘ Sum.inl) q := by
   simp [evaluationHom2, extendByBoolVars, MvPolynomial.eval₂_rename, Sum.elim_comp_map]
 
 theorem eval_side_variable2 (j : Bool) : evaluationHom2 c x (boolVar j) = x (.inr j) := by
   simp [evaluationHom2, boolVar]
 
 theorem eval_params_and_vars_mul_pow (dl : MvPolynomial (γ ⊕ Fin s) ℤ) (a b : ℕ) :
-    evaluationHom2 c x (commonDenominator6 dl a b) = evaluationHom2 c (x ∘ Sum.inl) dl ^ a * (x (.inr false) *
-        x (.inr true)) ^ (b + 1) := by
+    evaluationHom2 c x (commonDenominator6 dl a b) = evaluationHom2 c (x ∘ Sum.inl) dl ^ a * (x (.inr false) * x (.inr true)) ^ (b + 1) := by
   simp [commonDenominator6, eval_extend_base_polynomial2, eval_side_variable2]
 
 theorem eval_coeff_poly_mul (P P' : Polynomial (MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ)) :
@@ -102,8 +97,7 @@ variable {c x Θ}
 theorem eval_coeff_poly_cleared_laurent_term (u : Bool → Sˣ) (hx : ∀ j, x (.inr j) = u j) (dl : MvPolynomial (γ ⊕ Fin s) ℤ) {a b k : ℕ}
     (j : Bool) {z : ℤ} (P : Polynomial (MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ)) (w : S) (hk : k ≤ a) (hz : -z ≤ b)
     (hP : evalCoeffPoly c x Θ P = evaluationHom2 c (x ∘ Sum.inl) dl ^ k * w) :
-    evalCoeffPoly c x Θ (clearedLaurentTerm dl a b k j z P) = evaluationHom2 c x (commonDenominator6 dl a b) *
-        (w * ((u j ^ z : Sˣ) : S)) := by
+    evalCoeffPoly c x Θ (clearedLaurentTerm dl a b k j z P) = evaluationHom2 c x (commonDenominator6 dl a b) * (w * ((u j ^ z : Sˣ) : S)) := by
   obtain ⟨r, rfl⟩ : ∃ r, a = k + r := ⟨a - k, by omega⟩
   have hm : ((((b : ℤ) + 1 + z).toNat : ℕ) : ℤ) = z + ((b + 1 : ℕ) : ℤ) := by
     rw [Int.toNat_of_nonneg (by omega)]; push_cast; ring
@@ -119,8 +113,7 @@ variable (𝓜 : ImportedModel γ s Φ B) {v : Φ → S}
   (hWitness : ∀ f, evaluationHom2 c (x ∘ Sum.inl) 𝓜.dl * v f = evalCoeffPoly c (x ∘ Sum.inl) Θ (𝓜.el f))
 include hWitness
 
-theorem eval_extended_element_poly (g : Φ) : evalCoeffPoly c x Θ (scaledValuePolynomial 𝓜 g) =
-    evaluationHom2 c (x ∘ Sum.inl) 𝓜.dl * v g := by
+theorem eval_extended_element_poly (g : Φ) : evalCoeffPoly c x Θ (scaledValuePolynomial 𝓜 g) = evaluationHom2 c (x ∘ Sum.inl) 𝓜.dl * v g := by
   rw [scaledValuePolynomial, eval_at_root_map_inl, hWitness]
 
 theorem eval_stage_factor (u : Bool → Sˣ) (hx : ∀ j, x (.inr j) = u j) {a b : ℕ} (κ : FrameExponentData Φ B s)
@@ -147,11 +140,9 @@ theorem eval_stage_factor (u : Bool → Sˣ) (hx : ∀ j, x (.inr j) = u j) {a b
 
 theorem eval_stage_polynomial (u : Bool → Sˣ) (hx : ∀ j, x (.inr j) = u j) {l D a b : ℕ} (κ : FrameExponentData Φ B s)
     (ha : l + D ≤ a) (hN : κ.N ≤ b) :
-    evalCoeffPoly c x Θ (stagePolynomial2 𝓜 l D a b κ) = evaluationHom2 c x (commonDenominator6 𝓜.dl a b) *
-        κ.auxiliary_structure_of_components 𝓜 l D v u := by
+    evalCoeffPoly c x Θ (stagePolynomial2 𝓜 l D a b κ) = evaluationHom2 c x (commonDenominator6 𝓜.dl a b) * κ.auxiliary_structure_of_components 𝓜 l D v u := by
   refine (eval_coeff_poly_cleared_laurent_term u hx 𝓜.dl κ.side _ (v (𝓜.twistedBlock κ.frame) ^ l * v κ.top ^ D) ha (by omega)
-    (by rw [eval_coeff_poly_mul, eval_coeff_poly_pow, eval_coeff_poly_pow, eval_extended_element_poly 𝓜 hWitness,
-        eval_extended_element_poly 𝓜 hWitness]; ring)).trans ?_
+    (by rw [eval_coeff_poly_mul, eval_coeff_poly_pow, eval_coeff_poly_pow, eval_extended_element_poly 𝓜 hWitness, eval_extended_element_poly 𝓜 hWitness]; ring)).trans ?_
   simp [FrameExponentData.auxiliary_structure_of_components, zpow_neg, inv_pow]
 
 end Eval
@@ -173,11 +164,11 @@ theorem exists_tower_period_representation : Auxiliary11 := by
     exact h.ne_zero
   · intro p _ n c f Q R hF S _ _ _ x Θ β Z c' hD0 hW hZSpec hβ
     have : CharP S p := charP_of_injective_algebraMap (algebraMap (PrimeCoordinates.PrimeFieldClosure p) S).injective p
-    have hEst : IsUnit (evaluationHom2 c' x (embedInterval 𝓜 κ l D).D) := WittVector.isUnit_of_coeff_zero_ne_zero _ hD0
-    have hDNondeg := hEst
-    change IsUnit (evaluationHom2 c' x (commonDenominator6 _ _ _)) at hDNondeg
-    rw [eval_params_and_vars_mul_pow, IsUnit.mul_iff, isUnit_pow_iff (by omega), isUnit_pow_iff (by omega), IsUnit.mul_iff] at hDNondeg
-    obtain ⟨⟨U, hU⟩, hx0, hx1⟩ := hDNondeg
+    have hUnit : IsUnit (evaluationHom2 c' x (embedInterval 𝓜 κ l D).D) := WittVector.isUnit_of_coeff_zero_ne_zero _ hD0
+    have hUnit2 := hUnit
+    change IsUnit (evaluationHom2 c' x (commonDenominator6 _ _ _)) at hUnit2
+    rw [eval_params_and_vars_mul_pow, IsUnit.mul_iff, isUnit_pow_iff (by omega), isUnit_pow_iff (by omega), IsUnit.mul_iff] at hUnit2
+    obtain ⟨⟨U, hU⟩, hx0, hx1⟩ := hUnit2
     have hxu : ∀ j, IsUnit (x (.inr j)) := fun j => by cases j <;> assumption
     set u : Bool → (WittVector p S)ˣ := fun j => (hxu j).unit
     have hx : ∀ j, x (.inr j) = u j := fun j => (hxu j).unit_spec.symm
@@ -185,9 +176,9 @@ theorem exists_tower_period_representation : Auxiliary11 := by
     have hWitness : ∀ f, evaluationHom2 c' (x ∘ Sum.inl) 𝓜.dl * v f = evalCoeffPoly c' (x ∘ Sum.inl) Θ (𝓜.el f) := fun f => by
       rw [← hU]; exact U.mul_inv_cancel_left _
     have hW' : evalCoeffPoly c' (x ∘ Sum.inl) Θ 𝓜.W = 0 := by rw [← eval_at_root_map_inl]; exact hW
-    have hZ' : Z = (κ f).expTower 𝓜 v u := funext fun i => hEst.mul_left_cancel ((hZSpec i).trans
+    have hZ' : Z = (κ f).expTower 𝓜 v u := funext fun i => hUnit.mul_left_cancel ((hZSpec i).trans
       (eval_stage_factor 𝓜 hWitness u hx (κ f) (by omega) (exponent_natAbs_le κ f) i))
-    have hβ' : β = (κ f).auxiliary_structure_of_components 𝓜 l D v u := hEst.mul_left_cancel (hβ.trans
+    have hβ' : β = (κ f).auxiliary_structure_of_components 𝓜 l D v u := hUnit.mul_left_cancel (hβ.trans
       (eval_stage_polynomial 𝓜 hWitness u hx (κ f) (by omega) (stageIndex_N_le_max κ f)))
     rw [hZ', hβ']
     exact hF S (fun i => x (.inl i)) Θ v u (hU ▸ U.isUnit) hW' hWitness

@@ -11,8 +11,7 @@ import P.Consequences.C.CurveDerivationsAndDegreeCompatibility
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
-    ArithmeticResults.RelativeHeightBounds CurveDegreeCompatibility
+open NumberField Module Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds CurveDegreeCompatibility
 
 private theorem totalDegree_aeval_linear_le {R σ τ S : Type} [CommRing R] [CommRing S] [Algebra R S]
     (f : σ → MvPolynomial τ S) (hf : ∀ i, (f i).totalDegree ≤ 1) (p : MvPolynomial σ R) :
@@ -81,7 +80,7 @@ private theorem value_aeval_eq_eval_value (hV : PlaceResidueProperties) {ψ : Ty
     | C c => simpa [MvPolynomial.aeval_C] using O.2.1 c
     | add p q hp hq => simpa using add_mem hp hq
     | mul_X p i hp => simpa using mul_mem hp (hO i)
-  have hAdd2 : ∀ a b : K, a ∈ O.1 → b ∈ O.1 → residueValue O (a + b) = residueValue O a + residueValue O b := by
+  have hValAdd : ∀ a b : K, a ∈ O.1 → b ∈ O.1 → residueValue O (a + b) = residueValue O a + residueValue O b := by
     intro a b ha hb
     have h1 : φ ⟨a + b, add_mem ha hb⟩ = residueValue O (a + b) := hφ _
     have h2 : φ ⟨a, ha⟩ = residueValue O a := hφ _
@@ -97,19 +96,19 @@ private theorem value_aeval_eq_eval_value (hV : PlaceResidueProperties) {ψ : Ty
     rfl
   induction q using MvPolynomial.induction_on with
   | C c => simpa [MvPolynomial.aeval_C] using hc c
-  | add p q hp hq => rw [map_add, hAdd2 _ _ (hmem p) (hmem q), hp, hq, map_add]
+  | add p q hp hq => rw [map_add, hValAdd _ _ (hmem p) (hmem q), hp, hq, map_add]
   | mul_X p i hp => rw [map_mul, MvPolynomial.aeval_X, hmul _ _ (hmem p) (hO i), hp]; simp
 
 omit [NumberField F] in
 private theorem exists_points_eval_both_ne_zero {D : Derivation F K K} {A M : Type} [DecidableEq A] [DecidableEq M]
     (P : IndependentCurveCopies D (A ⊕ M)) {ψ : Type} (Ψ : ψ → K) (t : K) (T : Set (points2 F K)) (hNonzero : T.Nonempty)
-        (LocalChartData N : ℕ)
-    (step : ∀ (q : MvPolynomial ψ F) (p : F[X]), q.totalDegree ≤ LocalChartData → MvPolynomial.aeval Ψ q ≠ 0 →
+        (degBound11 N : ℕ)
+    (step : ∀ (q : MvPolynomial ψ F) (p : F[X]), q.totalDegree ≤ degBound11 → MvPolynomial.aeval Ψ q ≠ 0 →
         p ≠ 0 →
       p.natDegree ≤ N → ∃ O ∈ T, MvPolynomial.eval (fun f => residueValue O (Ψ f)) q ≠ 0 ∧ p.eval
           (residueValue O t) ≠ 0) :
     ∀ (n : ℕ) (e : Fin n → M) (Q : MvPolynomial (Fin n × ψ) F) (R : MvPolynomial (Fin n) F),
-      Q.totalDegree ≤ LocalChartData → R.totalDegree ≤ N →
+      Q.totalDegree ≤ degBound11 → R.totalDegree ≤ N →
       MvPolynomial.aeval (fun v => P.x (.inr (e v.1)) (Ψ v.2)) Q ≠ 0 → R ≠ 0 →
       ∃ x : Fin n → points2 F K, (∀ i, x i ∈ T) ∧
         MvPolynomial.eval (fun v => residueValue (x v.1) (Ψ v.2)) Q ≠ 0 ∧
@@ -129,7 +128,7 @@ private theorem exists_points_eval_both_ne_zero {D : Derivation F K K} {A M : Ty
       intro h0
       exact hR (by rw [h0, map_zero])
   | succ n ih =>
-    intro e Q R hQAux hRAux hQ hR
+    intro e Q R hQDeg11 hRDeg3 hQ hR
     classical
     let sub : Fin (n + 1) × ψ → MvPolynomial (Fin n × ψ) K := fun v =>
       Fin.cases (MvPolynomial.C (Ψ v.2)) (fun a => MvPolynomial.X (a, v.2)) v.1
@@ -138,43 +137,43 @@ private theorem exists_points_eval_both_ne_zero {D : Derivation F K K} {A M : Ty
       cases i using Fin.cases with
       | zero => simp [sub]
       | succ a => simp [sub, MvPolynomial.totalDegree_X]
-    obtain ⟨r, hIdentity5, C, heAux2, hsum, hCProp⟩ := exists_independent_coeff_decomposition (F := F) (MvPolynomial.aeval sub Q)
-    have hSubstDeg : (MvPolynomial.aeval sub Q).totalDegree ≤ LocalChartData :=
-        (totalDegree_aeval_linear_le sub hsub Q).trans hQAux
-    let laurentEvalLinear : MvPolynomial (Fin n × ψ) K →+* P.L :=
+    obtain ⟨r, hrLe, C, hCDeg, hsum, hCProp⟩ := exists_independent_coeff_decomposition (F := F) (MvPolynomial.aeval sub Q)
+    have hSubstDeg : (MvPolynomial.aeval sub Q).totalDegree ≤ degBound11 :=
+        (totalDegree_aeval_linear_le sub hsub Q).trans hQDeg11
+    let evalHom : MvPolynomial (Fin n × ψ) K →+* P.L :=
       MvPolynomial.eval₂Hom (P.x (.inr (e 0))).toRingHom fun v => P.x (.inr (e v.1.succ)) (Ψ v.2)
     have hL : ∀ Q' : MvPolynomial (Fin (n + 1) × ψ) F,
-        laurentEvalLinear (MvPolynomial.aeval sub Q') = MvPolynomial.aeval (fun v => P.x (.inr (e v.1)) (Ψ v.2))
+        evalHom (MvPolynomial.aeval sub Q') = MvPolynomial.aeval (fun v => P.x (.inr (e v.1)) (Ψ v.2))
                 Q' := by
       intro Q'
       induction Q' using MvPolynomial.induction_on with
-      | C c => simp [laurentEvalLinear]
+      | C c => simp [evalHom]
       | add p q hp hq => simp only [map_add, hp, hq]
       | mul_X p v hp =>
         rw [map_mul, map_mul, map_mul, hp, MvPolynomial.aeval_X, MvPolynomial.aeval_X]
         congr 1
         obtain ⟨i, f⟩ := v
         cases i using Fin.cases with
-        | zero => simp [laurentEvalLinear, sub]
-        | succ a => simp [laurentEvalLinear, sub]
-    have hL4 : ∀ C' : MvPolynomial (Fin n × ψ) F, laurentEvalLinear (MvPolynomial.map (algebraMap F K) C') =
+        | zero => simp [evalHom, sub]
+        | succ a => simp [evalHom, sub]
+    have hEvalMap : ∀ C' : MvPolynomial (Fin n × ψ) F, evalHom (MvPolynomial.map (algebraMap F K) C') =
         MvPolynomial.aeval (fun v => P.x (.inr (e v.1.succ)) (Ψ v.2)) C' := by
       intro C'
       induction C' using MvPolynomial.induction_on with
-      | C c => simp [laurentEvalLinear]
+      | C c => simp [evalHom]
       | add p q hp hq => simp only [map_add, hp, hq]
       | mul_X p v hp =>
         rw [map_mul, map_mul, map_mul, hp, MvPolynomial.map_X, MvPolynomial.aeval_X]
         congr 1
-        simp [laurentEvalLinear]
-    have hListSum : MvPolynomial.aeval (fun v => P.x (.inr (e v.1)) (Ψ v.2)) Q =
-        ∑ k, P.x (.inr (e 0)) (hIdentity5 k) * MvPolynomial.aeval
+        simp [evalHom]
+    have hAevalEq : MvPolynomial.aeval (fun v => P.x (.inr (e v.1)) (Ψ v.2)) Q =
+        ∑ k, P.x (.inr (e 0)) (hrLe k) * MvPolynomial.aeval
             (fun v => P.x (.inr (e v.1.succ)) (Ψ v.2)) (C k) := by
       rw [← hL, hsum, map_sum]
       refine Finset.sum_congr rfl fun k _ => ?_
-      rw [map_mul, hL4]
-      simp [laurentEvalLinear]
-    obtain ⟨k₀, -, hk₀⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hListSum ▸ hQ)
+      rw [map_mul, hEvalMap]
+      simp [evalHom]
+    obtain ⟨k₀, -, hk₀⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hAevalEq ▸ hQ)
     have hk₀' : MvPolynomial.aeval (fun v => P.x (.inr (e v.1.succ)) (Ψ v.2)) (C k₀) ≠ 0 :=
       right_ne_zero_of_mul hk₀
     have hR' : MvPolynomial.finSuccEquiv F n R ≠ 0 := by
@@ -184,19 +183,19 @@ private theorem exists_points_eval_both_ne_zero {D : Derivation F K K} {A M : Ty
       by_contra h
       push Not at h
       exact hR' (Polynomial.ext h)
-    have hjBound2 : ((MvPolynomial.finSuccEquiv F n R).coeff j).totalDegree ≤ N :=
+    have hCoeffDegLe : ((MvPolynomial.finSuccEquiv F n R).coeff j).totalDegree ≤ N :=
       le_trans (Nat.le_add_right _ _)
-          ((MvPolynomial.totalDegree_coeff_finSuccEquiv_add_le R j hj).trans hRAux)
-    obtain ⟨x', hxMem6, hxQ, hxR⟩ := ih (fun a => e a.succ) (C k₀) _ ((hCProp k₀).trans hSubstDeg) hjBound2 hk₀' hj
-    let extensionCandidates : Fin n × ψ → F := fun v => residueValue (x' v.1) (Ψ v.2)
+          ((MvPolynomial.totalDegree_coeff_finSuccEquiv_add_le R j hj).trans hRDeg3)
+    obtain ⟨x', hxMem2, hxQ, hxR⟩ := ih (fun a => e a.succ) (C k₀) _ ((hCProp k₀).trans hSubstDeg) hCoeffDegLe hk₀' hj
+    let linForm2 : Fin n × ψ → F := fun v => residueValue (x' v.1) (Ψ v.2)
     let linForm : Fin (n + 1) × ψ → MvPolynomial ψ F := fun v =>
       Fin.cases (MvPolynomial.X v.2) (fun a => MvPolynomial.C (residueValue (x' a) (Ψ v.2))) v.1
-    have hDegLeOne2 : ∀ v, (linForm v).totalDegree ≤ 1 := by
+    have hLinFormDeg : ∀ v, (linForm v).totalDegree ≤ 1 := by
       rintro ⟨i, f⟩
       cases i using Fin.cases with
       | zero => simp [linForm, MvPolynomial.totalDegree_X]
       | succ a => simp [linForm]
-    let evalBivariate6 : MvPolynomial (Fin n × ψ) K →+* K := MvPolynomial.eval fun v => algebraMap F K (extensionCandidates v)
+    let evalBivariate6 : MvPolynomial (Fin n × ψ) K →+* K := MvPolynomial.eval fun v => algebraMap F K (linForm2 v)
     have hK : ∀ Q' : MvPolynomial (Fin (n + 1) × ψ) F,
         MvPolynomial.aeval Ψ (MvPolynomial.aeval linForm Q') = evalBivariate6 (MvPolynomial.aeval sub Q') := by
       intro Q'
@@ -209,9 +208,9 @@ private theorem exists_points_eval_both_ne_zero {D : Derivation F K K} {A M : Ty
         obtain ⟨i, f⟩ := v
         cases i using Fin.cases with
         | zero => simp [evalBivariate6, sub, linForm]
-        | succ a => simp [evalBivariate6, sub, linForm, extensionCandidates]
+        | succ a => simp [evalBivariate6, sub, linForm, linForm2]
     have hKC : ∀ C' : MvPolynomial (Fin n × ψ) F, evalBivariate6 (MvPolynomial.map (algebraMap F K) C') =
-        algebraMap F K (MvPolynomial.eval extensionCandidates C') := by
+        algebraMap F K (MvPolynomial.eval linForm2 C') := by
       intro C'
       induction C' using MvPolynomial.induction_on with
       | C c => simp [evalBivariate6]
@@ -221,16 +220,16 @@ private theorem exists_points_eval_both_ne_zero {D : Derivation F K K} {A M : Ty
         congr 1
         simp [evalBivariate6]
     set q : MvPolynomial ψ F := MvPolynomial.aeval linForm Q with hq
-    have hqNe2 : MvPolynomial.aeval Ψ q ≠ 0 := by
+    have hAevalNe : MvPolynomial.aeval Ψ q ≠ 0 := by
       rw [hq, hK, hsum, map_sum]
       intro h0
-      have h1 : ∑ k, MvPolynomial.eval extensionCandidates (C k) • hIdentity5 k = 0 := by
+      have h1 : ∑ k, MvPolynomial.eval linForm2 (C k) • hrLe k = 0 := by
         rw [← h0]
         refine Finset.sum_congr rfl fun k _ => ?_
         rw [map_mul, hKC, Algebra.smul_def, mul_comm]
         simp [evalBivariate6]
-      exact hxQ (Fintype.linearIndependent_iff.mp heAux2 _ h1 k₀)
-    have hqBound : q.totalDegree ≤ LocalChartData := (totalDegree_aeval_linear_le linForm hDegLeOne2 Q).trans hQAux
+      exact hxQ (Fintype.linearIndependent_iff.mp hCDeg _ h1 k₀)
+    have hqDegLe : q.totalDegree ≤ degBound11 := (totalDegree_aeval_linear_le linForm hLinFormDeg Q).trans hQDeg11
     set p : F[X] := Polynomial.map (MvPolynomial.eval fun i => residueValue (x' i) t)
         (MvPolynomial.finSuccEquiv F n R) with hp
     have hpne : p ≠ 0 := by
@@ -241,13 +240,13 @@ private theorem exists_points_eval_both_ne_zero {D : Derivation F K K} {A M : Ty
     have hpd : p.natDegree ≤ N := by
       refine (Polynomial.natDegree_map_le).trans ?_
       rw [MvPolynomial.natDegree_finSuccEquiv]
-      exact (MvPolynomial.degreeOf_le_totalDegree R 0).trans hRAux
-    obtain ⟨O, hTerm, hOrdBound, hOrbitImage⟩ := step q p hqBound hqNe2 hpne hpd
+      exact (MvPolynomial.degreeOf_le_totalDegree R 0).trans hRDeg3
+    obtain ⟨O, hTerm, hOrdBound, hOrbitImage⟩ := step q p hqDegLe hAevalNe hpne hpd
     refine ⟨Fin.cons O x', fun i => ?_, ?_, ?_⟩
     · cases i using Fin.cases with
       | zero => simpa using hTerm
-      | succ a => simpa using hxMem6 a
-    · have hRealization : ∀ Q' : MvPolynomial (Fin (n + 1) × ψ) F,
+      | succ a => simpa using hxMem2 a
+    · have hSubst : ∀ Q' : MvPolynomial (Fin (n + 1) × ψ) F,
           MvPolynomial.eval
               (fun v => residueValue ((Fin.cons O x' : Fin (n + 1) → points2 F K) v.1) (Ψ v.2)) Q' =
           MvPolynomial.eval (fun f => residueValue O (Ψ f)) (MvPolynomial.aeval linForm Q') := by
@@ -262,7 +261,7 @@ private theorem exists_points_eval_both_ne_zero {D : Derivation F K K} {A M : Ty
           cases i using Fin.cases with
           | zero => simp [linForm]
           | succ a => simp [linForm]
-      have := hRealization Q
+      have := hSubst Q
       rw [this]
       exact hOrdBound
     · have : (fun i => residueValue ((Fin.cons O x' : Fin (n + 1) → points2 F K) i) t) =
@@ -293,44 +292,43 @@ private theorem encard_bi_union_le_card_mul {α β : Type} (s : Finset β) (S : 
         (h a (Finset.mem_insert_self a s))
 
 open IntermediateField in
-private theorem exists_point_eval_both_ne_zero (hV : PlaceResidueProperties) {G : ℕ →
-    ℕ} (hR : FunctionArithmeticAndValueBounds G) {P₀ : F[X][X]} {t y : K}
+private theorem exists_point_eval_both_ne_zero (hV : PlaceResidueProperties) {G : ℕ → ℕ} (hR : FunctionArithmeticAndValueBounds G) {P₀ : F[X][X]} {t y : K}
     {g : ℕ}
-    (hCongr3 : importedIsModel P₀ t y) (hIndexWeightEq : DegreeLe2 P₀ g) {ψ : Type} [Fintype ψ] (Ψ : ψ → K)
+    (hPoint17 : importedIsModel P₀ t y) (hIndexWeightEq : DegreeLe2 P₀ g) {ψ : Type} [Fintype ψ] (Ψ : ψ → K)
     (hΨ : ∀ f, ∃ H, DegreeCompatible F t y g H (Ψ f)) (T : Set (points2 F K)) (hT : ∀ O ∈ T, ∀ f, Ψ f ∈ O.1)
-        (LocalChartData N : ℕ)
-    (hCountBound : ((G ((Fintype.card ψ + 1) * (LocalChartData + 1) * (g + 1)) + N * (2 * g) : ℕ) : ℕ∞) < T.encard)
-    (q : MvPolynomial ψ F) (p : F[X]) (hq : q.totalDegree ≤ LocalChartData) (ha : MvPolynomial.aeval Ψ q ≠ 0)
-    (hp : p ≠ 0) (hNotDvd : p.natDegree ≤ N) :
+        (degBound11 N : ℕ)
+    (hCardLt5 : ((G ((Fintype.card ψ + 1) * (degBound11 + 1) * (g + 1)) + N * (2 * g) : ℕ) : ℕ∞) < T.encard)
+    (q : MvPolynomial ψ F) (p : F[X]) (hq : q.totalDegree ≤ degBound11) (ha : MvPolynomial.aeval Ψ q ≠ 0)
+    (hp : p ≠ 0) (hpDeg2 : p.natDegree ≤ N) :
     ∃ O ∈ T, MvPolynomial.eval (fun f => residueValue O (Ψ f)) q ≠ 0 ∧ p.eval (residueValue O t) ≠ 0 := by
   classical
-  set n := (Fintype.card ψ + 1) * (LocalChartData + 1) * (g + 1) with hn
-  obtain ⟨D, hD⟩ := exists_derivation_apply_param_eq_one hCongr3
-  obtain ⟨H', hHReal, hrep⟩ := exists_degree_compatible_mv_aeval Ψ hΨ q hq (height2 P₀)
+  set n := (Fintype.card ψ + 1) * (degBound11 + 1) * (g + 1) with hn
+  obtain ⟨D, hD⟩ := exists_derivation_apply_param_eq_one hPoint17
+  obtain ⟨H', hHDeg, hrep⟩ := exists_degree_compatible_mv_aeval Ψ hΨ q hq (height2 P₀)
   have hgn : g ≤ n := by
     rw [hn]
     calc g ≤ g + 1 := Nat.le_succ g
       _ = 1 * 1 * (g + 1) := by ring
-      _ ≤ (Fintype.card ψ + 1) * (LocalChartData + 1) * (g + 1) := by gcongr <;> omega
+      _ ≤ (Fintype.card ψ + 1) * (degBound11 + 1) * (g + 1) := by gcongr <;> omega
   have hP0Deg2 : DegreeLe2 P₀ n := ⟨hIndexWeightEq.1.trans hgn, fun i => (hIndexWeightEq.2 i).trans hgn⟩
-  have hZeroTerm := ((hR F K P₀ t y D n H' hCongr3 hD hP0Deg2 hHReal).2 _ _ hrep hrep).2.1 ha
+  have hRepEq := ((hR F K P₀ t y D n H' hPoint17 hD hP0Deg2 hHDeg).2 _ _ hrep hrep).2.1 ha
   have hfin : FiniteDimensional F⟮t⟯ K :=
-    Module.finite_of_finrank_pos (hCongr3.natDegree_eq ▸ hCongr3.natDegree_pos)
-  have hrank : finrank F⟮t⟯ K ≤ g := hCongr3.natDegree_eq ▸ hIndexWeightEq.1
-  have hRoot5 : {O : points2 F K | p.eval (residueValue O t) = 0}.encard ≤ ((N * (2 * g) : ℕ) : ℕ∞) := by
+    Module.finite_of_finrank_pos (hPoint17.natDegree_eq ▸ hPoint17.natDegree_pos)
+  have hrank : finrank F⟮t⟯ K ≤ g := hPoint17.natDegree_eq ▸ hIndexWeightEq.1
+  have hRootCardLe : {O : points2 F K | p.eval (residueValue O t) = 0}.encard ≤ ((N * (2 * g) : ℕ) : ℕ∞) := by
     have hsub : {O : points2 F K | p.eval (residueValue O t) = 0} ⊆
         ⋃ c ∈ p.roots.toFinset, {O : points2 F K | residueValue O t = c} := by
       intro O hO
       simp only [Set.mem_iUnion, Multiset.mem_toFinset, exists_prop]
       exact ⟨_, (Polynomial.mem_roots hp).mpr hO, rfl⟩
-    have hPowLe := encard_bi_union_le_card_mul p.roots.toFinset (fun c => {O : points2 F K | residueValue O t = c})
+    have hCardUnion := encard_bi_union_le_card_mul p.roots.toFinset (fun c => {O : points2 F K | residueValue O t = c})
       ((2 * g : ℕ) : ℕ∞) fun c _ =>
-        ((hV F K).2 t hCongr3.transcendental hfin c).trans
+        ((hV F K).2 t hPoint17.transcendental hfin c).trans
           (by exact_mod_cast Nat.mul_le_mul_left 2 hrank)
     have hcard : p.roots.toFinset.card ≤ N :=
-      (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' p).trans hNotDvd)
+      (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' p).trans hpDeg2)
     calc _ ≤ _ := Set.encard_le_encard hsub
-      _ ≤ _ := hPowLe
+      _ ≤ _ := hCardUnion
       _ ≤ _ := by exact_mod_cast Nat.mul_le_mul_right (2 * g) hcard
   have key : ∀ S₁ S₂ : Set (points2 F K), S₁.encard ≤ (G n : ℕ∞) → S₂.encard ≤
       ((N * (2 * g) : ℕ) : ℕ∞) →
@@ -340,10 +338,10 @@ private theorem exists_point_eval_both_ne_zero (hV : PlaceResidueProperties) {G 
       refine (Set.encard_le_encard fun O hO => hcov O hO).trans ((Set.encard_union_le _ _).trans ?_)
       push_cast
       exact add_le_add h₁ (by exact_mod_cast h₂)
-    exact absurd (hCountBound.trans_le hle) (lt_irrefl _)
+    exact absurd (hCardLt5.trans_le hle) (lt_irrefl _)
   by_contra hcon
   push Not at hcon
-  refine key _ _ hZeroTerm hRoot5 fun O hO => ?_
+  refine key _ _ hRepEq hRootCardLe fun O hO => ?_
   by_cases h0 : MvPolynomial.eval (fun f => residueValue O (Ψ f)) q = 0
   · left
     left
@@ -354,11 +352,11 @@ private theorem exists_point_eval_both_ne_zero (hV : PlaceResidueProperties) {G 
 end Choice
 
 theorem simultaneous_nonvanishing_selection : PointTupleAvoidanceReduction := by
-  intro hV hB G hG hR F K _ _ _ _ P₀ t y D g N H A M φ _ _ _ _ _ P Φ 𝒲 R T hCongr3 hIndexWeightEq hcard hrep hT
-      hGValid hSizePos2
-    hDegR hCountBound
+  intro hV hB G hG hR F K _ _ _ _ P₀ t y D g N H A M φ _ _ _ _ _ P Φ 𝒲 R T hPoint17 hIndexWeightEq hcard hrep hT
+      hCardBound23 hSizePos2
+    hDegR hCardLt5
   classical
-  obtain ⟨hlt, -, -, hmono, hBounded2, -⟩ := hB G hG
+  obtain ⟨hlt, -, -, hmono, hBProp, -⟩ := hB G hG
   let Ψ : Option φ → K := fun o => o.elim t Φ
   have hΨ : ∀ o, ∃ H, DegreeCompatible F t y (g + 1) H (Ψ o) := by
     rintro (_ | f)
@@ -369,19 +367,19 @@ theorem simultaneous_nonvanishing_selection : PointTupleAvoidanceReduction := by
     rintro O hO (_ | f)
     · exact (hT O hO).1
     · exact (hT O hO).2 f
-  have hDegreeOne : DegreeLe2 P₀ (g + 1) :=
+  have hBoundSucc : DegreeLe2 P₀ (g + 1) :=
       ⟨hIndexWeightEq.1.trans (by omega), fun i => (hIndexWeightEq.2 i).trans (by omega)⟩
   let eqv := Fintype.equivFin M
   let Q : MvPolynomial (Fin (Fintype.card M) × Option φ) F :=
     MvPolynomial.rename (fun v : M × φ => (eqv v.1, some v.2)) (∏ h ∈ 𝒲, h)
   let R' : MvPolynomial (Fin (Fintype.card M)) F := MvPolynomial.rename eqv R
-  have hQAux : Q.totalDegree ≤ g * g := by
+  have hQDeg11 : Q.totalDegree ≤ g * g := by
     refine (MvPolynomial.totalDegree_rename_le _ _).trans
         ((MvPolynomial.totalDegree_finsetProd _ _).trans ?_)
-    refine (Finset.sum_le_card_nsmul _ _ g fun h hh => (hGValid h hh).1).trans ?_
+    refine (Finset.sum_le_card_nsmul _ _ g fun h hh => (hCardBound23 h hh).1).trans ?_
     rw [smul_eq_mul]
     exact Nat.mul_le_mul_right _ (by omega)
-  have hRAux : R'.totalDegree ≤ N := (MvPolynomial.totalDegree_rename_le _ _).trans hDegR
+  have hRDeg3 : R'.totalDegree ≤ N := (MvPolynomial.totalDegree_rename_le _ _).trans hDegR
   have hQ : MvPolynomial.aeval (fun v => P.x (.inr (eqv.symm v.1)) (Ψ v.2)) Q ≠ 0 := by
     rw [MvPolynomial.aeval_rename, map_prod]
     refine Finset.prod_ne_zero_iff.mpr fun h hh => ?_
@@ -390,48 +388,48 @@ theorem simultaneous_nonvanishing_selection : PointTupleAvoidanceReduction := by
       funext v
       simp [Ψ]
     rw [hf]
-    exact (hGValid h hh).2
+    exact (hCardBound23 h hh).2
   have hR' : R' ≠ 0 := fun h0 =>
     hSizePos2 (MvPolynomial.rename_injective _ eqv.injective (by rw [map_zero]; exact h0))
-  have hNonzero : T.Nonempty := Set.encard_pos.mp (zero_le.trans_lt hCountBound)
+  have hNonzero : T.Nonempty := Set.encard_pos.mp (zero_le.trans_lt hCardLt5)
   set b := g + N with hb
   have lift : ∀ {x i j : ℕ}, x ≤ G^[i] b → i ≤ j → x ≤ G^[j] b := fun hx hij =>
     hx.trans (hmono _ _ b b hij le_rfl)
   have hg0 : g ≤ G^[1] b := lift (by simp [hb]) (Nat.zero_le 1)
-  have hNBound : N ≤ G^[1] b := lift (by simp [hb]) (Nat.zero_le 1)
+  have hNLeIter : N ≤ G^[1] b := lift (by simp [hb]) (Nat.zero_le 1)
   have h1 : 1 ≤ G^[1] b := by
     change 1 ≤ G b
     exact Nat.lt_of_le_of_lt (Nat.zero_le b) (hlt b)
-  have hg1 : g + 1 ≤ G^[2] b := (hBounded2 1 b g 1 hg0 h1).1
-  have h2 : 1 + 1 ≤ G^[2] b := (hBounded2 1 b 1 1 h1 h1).1
+  have hg1 : g + 1 ≤ G^[2] b := (hBProp 1 b g 1 hg0 h1).1
+  have h2 : 1 + 1 ≤ G^[2] b := (hBProp 1 b 1 1 h1 h1).1
   have hφg : Fintype.card φ ≤ g := by omega
-  have hgg : g * g + 1 ≤ G^[3] b := (hBounded2 2 b (g * g) 1 (lift (hBounded2 1 b g g hg0 hg0).2.1 le_rfl)
+  have hgg : g * g + 1 ≤ G^[3] b := (hBProp 2 b (g * g) 1 (lift (hBProp 1 b g g hg0 hg0).2.1 le_rfl)
     (lift h1 (by norm_num))).1
-  have hg2 : g + 1 + 1 ≤ G^[3] b := (hBounded2 2 b (g + 1) 1 hg1 (lift h1 (by norm_num))).1
+  have hg2 : g + 1 + 1 ≤ G^[3] b := (hBProp 2 b (g + 1) 1 hg1 (lift h1 (by norm_num))).1
   have hc1 : Fintype.card (Option φ) + 1 ≤ G^[3] b := by
     rw [Fintype.card_option]
     exact le_trans (by omega) hg2
-  have hFifthPowerBound : (Fintype.card (Option φ) + 1) * (g * g + 1) * (g + 1 + 1) ≤ G^[5] b :=
-    (hBounded2 4 b _ _ (hBounded2 3 b _ _ hc1 hgg).2.1 (lift hg2 (by norm_num))).2.1
-  have hGStep : G ((Fintype.card (Option φ) + 1) * (g * g + 1) * (g + 1 + 1)) ≤ G^[6] b :=
-    (hBounded2 5 b _ _ hFifthPowerBound hFifthPowerBound).2.2.2.2.2
-  have hNLe3 : N * (2 * (g + 1)) ≤ G^[6] b := by
+  have hCardLeIter : (Fintype.card (Option φ) + 1) * (g * g + 1) * (g + 1 + 1) ≤ G^[5] b :=
+    (hBProp 4 b _ _ (hBProp 3 b _ _ hc1 hgg).2.1 (lift hg2 (by norm_num))).2.1
+  have hGLeIter : G ((Fintype.card (Option φ) + 1) * (g * g + 1) * (g + 1 + 1)) ≤ G^[6] b :=
+    (hBProp 5 b _ _ hCardLeIter hCardLeIter).2.2.2.2.2
+  have hNMulLeIter : N * (2 * (g + 1)) ≤ G^[6] b := by
     have h2g : 2 * (g + 1) ≤ G^[3] b := by
-      have := (hBounded2 2 b (1 + 1) (g + 1) h2 hg1).2.1
+      have := (hBProp 2 b (1 + 1) (g + 1) h2 hg1).2.1
       simpa [two_mul] using this
-    exact lift (hBounded2 3 b N _ (lift hNBound (by norm_num)) h2g).2.1 (by norm_num)
+    exact lift (hBProp 3 b N _ (lift hNLeIter (by norm_num)) h2g).2.1 (by norm_num)
   have hsum : G ((Fintype.card (Option φ) + 1) * (g * g + 1) * (g + 1 + 1)) + N * (2 * (g + 1)) ≤
       G^[40] b :=
-    lift (hBounded2 6 b _ _ hGStep hNLe3).1 (by norm_num)
-  have hTPowAux5 :
+    lift (hBProp 6 b _ _ hGLeIter hNMulLeIter).1 (by norm_num)
+  have hSumLe :
       ((G ((Fintype.card (Option φ) + 1) * (g * g + 1) * (g + 1 + 1)) + N * (2 * (g + 1)) : ℕ) :
       ℕ∞) <
-      T.encard := lt_of_le_of_lt (by exact_mod_cast hsum) hCountBound
-  obtain ⟨x', hxScale, hxQ, hxR⟩ := exists_points_eval_both_ne_zero P Ψ t T hNonzero (g * g) N
-    (fun q p hq ha hp hNotDvd => exists_point_eval_both_ne_zero hV hR hCongr3 hDegreeOne Ψ hΨ T hPsiMem16 (g * g) N hTPowAux5 q p hq ha hp
-        hNotDvd)
-    (Fintype.card M) eqv.symm Q R' hQAux hRAux hQ hR'
-  refine ⟨fun i => x' (eqv i), fun i => hxScale _, fun h hh => ?_, ?_⟩
+      T.encard := lt_of_le_of_lt (by exact_mod_cast hsum) hCardLt5
+  obtain ⟨x', hxMem, hxQ, hxR⟩ := exists_points_eval_both_ne_zero P Ψ t T hNonzero (g * g) N
+    (fun q p hq ha hp hpDeg2 => exists_point_eval_both_ne_zero hV hR hPoint17 hBoundSucc Ψ hΨ T hPsiMem16 (g * g) N hSumLe q p hq ha hp
+        hpDeg2)
+    (Fintype.card M) eqv.symm Q R' hQDeg11 hRDeg3 hQ hR'
+  refine ⟨fun i => x' (eqv i), fun i => hxMem _, fun h hh => ?_, ?_⟩
   · rw [MvPolynomial.eval_rename, map_prod] at hxQ
     exact Finset.prod_ne_zero_iff.mp hxQ h hh
   · rw [MvPolynomial.eval_rename] at hxR

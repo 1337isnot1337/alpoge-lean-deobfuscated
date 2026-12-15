@@ -45,15 +45,15 @@ end ExtendDominatingValuation
 open ExtendDominatingValuation in
 theorem extend_dominating_valuation : ExtendDominatingValuation := by
   intro A R K _ _ _ _ _ _ _ _ ρ O hρ
-  let hMemO3 : A →+* O := ρ.codRestrict O.toSubring hρ.1
-  let : Algebra A O := hMemO3.toAlgebra
+  let restrictHom : A →+* O := ρ.codRestrict O.toSubring hρ.1
+  let : Algebra A O := restrictHom.toAlgebra
   have : IsLocalHom (algebraMap A O) := ⟨fun a ha ↦ by
     by_contra h
     exact ((O.valuation_lt_one_iff (algebraMap A O a)).2 (hρ.2 a h)) ha⟩
-  obtain ⟨P, hP, hProdMem2, hPR⟩ := exists_prime_over_maximal_ideals (A := A) (R := R) O
+  obtain ⟨P, hP, hPLies, hPR⟩ := exists_prime_over_maximal_ideals (A := A) (R := R) O
   have : (P.under O).IsPrime := Ideal.comap_isPrime _ P
   have : P.LiesOver (P.under O) := ⟨rfl⟩
-  obtain ⟨Q, hQP, hQ, hQNeBot⟩ :=
+  obtain ⟨Q, hQP, hQ, hQLiesOver⟩ :=
     Ideal.exists_ideal_le_liesOver_of_le (p := (⊥ : Ideal O)) (q := P.under O) P bot_le
   let θ : O ⊗[A] R →+* FractionRing (O ⊗[A] R ⧸ Q) :=
     (algebraMap (O ⊗[A] R ⧸ Q) _).comp (Ideal.Quotient.mk Q)
@@ -62,20 +62,20 @@ theorem extend_dominating_valuation : ExtendDominatingValuation := by
   have hinj : Function.Injective (θ.comp (algebraMap O (O ⊗[A] R))) := by
     refine (injective_iff_map_eq_zero _).2 fun x hx ↦ ?_
     have : x ∈ Q.under O := (hθ _).1 hx
-    rwa [← hQNeBot.over, Ideal.mem_bot] at this
+    rwa [← hQLiesOver.over, Ideal.mem_bot] at this
   let ι : K →+* FractionRing (O ⊗[A] R ⧸ Q) := IsFractionRing.lift hinj
   have hι : ∀ x : O, ι (x : K) = θ (x ⊗ₜ[A] (1 : R)) := fun x ↦
     IsFractionRing.lift_algebraMap hinj x
-  have hKer : RingHom.ker θ.rangeRestrict ≤ P := fun c hc ↦
+  have hKerLe : RingHom.ker θ.rangeRestrict ≤ P := fun c hc ↦
     hQP ((hθ c).1 (by simpa [RingHom.mem_ker] using hc))
   have := hP
   obtain ⟨B, hSB, hIB⟩ := Ideal.image_subset_nonunits_valuationSubring (Ideal.map θ.rangeRestrict P)
-    (Ideal.map_isPrime_of_surjective θ.rangeRestrict_surjective hKer).ne_top
-  have hBControl : ∀ c ∈ P, θ c ∈ B.nonunits := fun c hc ↦
+    (Ideal.map_isPrime_of_surjective θ.rangeRestrict_surjective hKerLe).ne_top
+  have hNonunit : ∀ c ∈ P, θ c ∈ B.nonunits := fun c hc ↦
     hIB ⟨θ.rangeRestrict c, Ideal.mem_map_of_mem _ hc, rfl⟩
   have hCB : ∀ c, θ c ∈ B := fun c ↦ hSB (RingHom.mem_range_self θ c)
   refine ⟨_, inferInstance, B, ι, θ.comp Algebra.TensorProduct.includeRight.toRingHom, ?_,
-    ⟨fun r ↦ hCB _, fun r hr ↦ B.mem_nonunits_iff.1 (hBControl _ (hPR r hr))⟩, ?_⟩
+    ⟨fun r ↦ hCB _, fun r hr ↦ B.mem_nonunits_iff.1 (hNonunit _ (hPR r hr))⟩, ?_⟩
   · ext a
     have h1 : (algebraMap A O a) ⊗ₜ[A] (1 : R) = (1 : O) ⊗ₜ[A] algebraMap A R a := by
       rw [Algebra.algebraMap_eq_smul_one, smul_tmul, Algebra.algebraMap_eq_smul_one]
@@ -92,7 +92,7 @@ theorem extend_dominating_valuation : ExtendDominatingValuation := by
         ValuationSubring.coe_mem_nonunits_iff.1 hinv
       have h1 : ι x⁻¹ ∈ B.nonunits := by
         rw [show x⁻¹ = ((⟨x⁻¹, O.nonunits_subset hinv⟩ : O) : K) from rfl, hι]
-        exact hBControl _ (hProdMem2 _ hy)
+        exact hNonunit _ (hPLies _ hy)
       rw [map_inv₀] at h1
       exact (B.inv_mem_nonunits_iff.1 h1).resolve_left ((map_ne_zero ι).2 hx0) hx
     · rw [show x = ((⟨x, hx⟩ : O) : K) from rfl, hι]

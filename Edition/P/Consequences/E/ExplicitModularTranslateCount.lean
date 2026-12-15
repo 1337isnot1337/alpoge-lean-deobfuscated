@@ -27,16 +27,15 @@ private lemma aux_exponent_eq_186 : translateCountConstant weightTwelvePairConst
 
 theorem modular_translate_count_bound : ModularTranslateCountBound := by
   have hC : 1 ≤ weightTwelvePairConstant := by norm_num [weightTwelvePairConstant]
-  have hAuxiliary6 : SingleTranslateCountBound (translateCountConstant weightTwelvePairConstant) :=
+  have hBaseProp : SingleTranslateCountBound (translateCountConstant weightTwelvePairConstant) :=
     single_translate_bound_of_disk_estimates weightTwelvePairConstant hC circle_bound_of_modular_domination integral_series_relation_bound
-      explicit_weight_twelve_pair meromorphic_disk_of_finite_exceptions translate_bound_of_polynomial_relation
-          translate_count_of_log_inequalities
+      explicit_weight_twelve_pair meromorphic_disk_of_finite_exceptions translate_bound_of_polynomial_relation translate_count_of_log_inequalities
   intro M w hM hw hinv m γ hγ
-  have h := hAuxiliary6 M w hM hw hinv m γ hγ
+  have h := hBaseProp M w hM hw hinv m γ hγ
   rw [aux_exponent_eq_186] at h
   have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM
-  have hlog : 0 ≤ log (2 * (M : ℝ)) := Real.log_nonneg (by linarith)
-  have hsq : 0 ≤ (M : ℝ) ^ 2 * log (2 * M) := mul_nonneg (by positivity) hlog
+  have hLogNonneg : 0 ≤ log (2 * (M : ℝ)) := Real.log_nonneg (by linarith)
+  have hsq : 0 ≤ (M : ℝ) ^ 2 * log (2 * M) := mul_nonneg (by positivity) hLogNonneg
   have : ((186 : ℕ) : ℝ) * (M : ℝ) ^ 2 * log (2 * M) ≤ 200 * (M : ℝ) ^ 2 * log (2 * M) := by
     rw [mul_assoc, mul_assoc]
     exact mul_le_mul_of_nonneg_right (by norm_num) hsq

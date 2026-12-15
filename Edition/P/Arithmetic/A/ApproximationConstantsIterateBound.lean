@@ -24,16 +24,16 @@ private lemma geom_sum_le_poly (d D : ℕ) (hD : 1 ≤ D) :
   have hdc : d ≤ c := by
     have : d ≤ d * 2 ^ ((d + 1) * d) := Nat.le_mul_of_pos_right d (Nat.two_pow_pos _)
     omega
-  have hPointwise : ∀ i ∈ Finset.range d, ((2 : ℝ) ^ (d + 1) * D) ^ i ≤ 2 ^ ((d + 1) * d) * (D : ℝ) ^ c := by
+  have hTermBound : ∀ i ∈ Finset.range d, ((2 : ℝ) ^ (d + 1) * D) ^ i ≤ 2 ^ ((d + 1) * d) * (D : ℝ) ^ c := by
     intro i hi
-    have auxiliaryBlockCompatibility : i < d := Finset.mem_range.mp hi
+    have hiLt : i < d := Finset.mem_range.mp hi
     rw [mul_pow, ← pow_mul]
     gcongr
     · exact one_le_two
     · omega
   calc 1 + ∑ i ∈ Finset.range d, ((2 : ℝ) ^ (d + 1) * D) ^ i
       ≤ (D : ℝ) ^ c + ∑ _i ∈ Finset.range d, 2 ^ ((d + 1) * d) * (D : ℝ) ^ c :=
-        add_le_add (one_le_pow₀ hD1) (Finset.sum_le_sum hPointwise)
+        add_le_add (one_le_pow₀ hD1) (Finset.sum_le_sum hTermBound)
     _ = (c : ℝ) * (D : ℝ) ^ c := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, hc]
         push_cast

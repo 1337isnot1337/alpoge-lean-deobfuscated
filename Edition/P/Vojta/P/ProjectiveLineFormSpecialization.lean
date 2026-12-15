@@ -34,15 +34,15 @@ private lemma exterior_ne_zero_of_dim_one {R M : Type*} [CommRing R] [AddCommGro
 
 theorem line_coordinates_and_forms_evaluation : LineCoordinatesAndFormsEvaluation := by
   intro F _ _ P s x hs hx
-  have hPos12 : (lineParameter : projectiveLineModel.K) ≠ 0 := affine_coord_ne_zero
+  have hLineNe : (lineParameter : projectiveLineModel.K) ≠ 0 := affine_coord_ne_zero
   have hD : KaehlerDifferential.D ℚ projectiveLineModel.K lineParameter ≠ 0 :=
     affine_coord_differential_ne_zero
-  have htLower : (lineParameter : projectiveLineModel.K) - 1 ≠ 0 := by
+  have hLineSubNe : (lineParameter : projectiveLineModel.K) - 1 ≠ 0 := by
     intro h
     apply hD
     rw [sub_eq_zero.mp h]
     exact Derivation.map_one_eq_zero _
-  have hVal2 : ∀ i, (![1, x] : Fin 2 → F) i =
+  have hCoord : ∀ i, (![1, x] : Fin 2 → F) i =
       P.iso ((projectiveLineModel.X.residue P.pt).hom
         ((![1, s] : Fin 2 → projectiveLineModel.X.presheaf.stalk P.pt) i)) := by
     intro i
@@ -64,11 +64,11 @@ theorem line_coordinates_and_forms_evaluation : LineCoordinatesAndFormsEvaluatio
           mul_one]
         rw [hs]
         rfl
-    exact ⟨1, ![1, s], one_ne_zero, hc, hunit, hVal2⟩
+    exact ⟨1, ![1, s], one_ne_zero, hc, hunit, hCoord⟩
   · have hw : lineForms 0 ≠ 0 := by
       simp only [lineForms, Matrix.cons_val_zero]
-      exact exterior_ne_zero_of_dim_one rfl (smul_ne_zero (inv_ne_zero (mul_ne_zero hPos12 htLower)) hD)
-    refine ⟨lineForms 0, ![1, s], hw, ?_, hunit, hVal2⟩
+      exact exterior_ne_zero_of_dim_one rfl (smul_ne_zero (inv_ne_zero (mul_ne_zero hLineNe hLineSubNe)) hD)
+    refine ⟨lineForms 0, ![1, s], hw, ?_, hunit, hCoord⟩
     intro i
     fin_cases i
     · simp

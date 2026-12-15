@@ -24,7 +24,7 @@ theorem exists_common_numberField_extension {L L₁ L₂ : Type} [Field L] [Numb
   haveI : Nontrivial (L₁ ⊗[L] L₂) :=
     Algebra.TensorProduct.nontrivial_of_algebraMap_injective_of_flat_left L L₁ L₂
       (algebraMap L L₂).injective
-  obtain ⟨𝔪, hMaxIdeal⟩ := Ideal.exists_maximal (L₁ ⊗[L] L₂)
+  obtain ⟨𝔪, hMaximal⟩ := Ideal.exists_maximal (L₁ ⊗[L] L₂)
   letI : Field (L₁ ⊗[L] L₂ ⧸ 𝔪) := Ideal.Quotient.field 𝔪
   haveI : Module.Finite L (L₁ ⊗[L] L₂ ⧸ 𝔪) :=
     Module.Finite.of_surjective (Ideal.Quotient.mkₐ L 𝔪).toLinearMap Ideal.Quotient.mk_surjective

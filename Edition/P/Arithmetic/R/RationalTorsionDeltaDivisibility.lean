@@ -8,7 +8,7 @@ public import P.Arithmetic.T.TorsionFieldAndDivisibilityStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults IsDedekindDomain NumberField
 open scoped Classical
@@ -19,12 +19,10 @@ def TorsionRationalDeltaThreeDivisible : Prop :=
       galoisAction W σ T = T) → ∀ w : HeightOneSpectrum (𝓞 L), w.valuation L (6 * p : L) = 1 →
         0 ≤ projectiveVanishingOrder w (jInv2 W) → 3 ∣ projectiveVanishingOrder w W.Δ
 
-def TorsionDiscriminantOrderDivisibility : Prop := GeometricTorsionProductIdentity → VariableChangePointEquivalence →
-    TorsionRationalDeltaThreeDivisible
+def TorsionDiscriminantOrderDivisibility : Prop := GeometricTorsionProductIdentity → VariableChangePointEquivalence → TorsionRationalDeltaThreeDivisible
 
 def CartanDiscriminantOrderDivisibility : Prop :=
-  TorsionRationalDeltaThreeDivisible → TorsionFieldGalois → NormalizerOrderThreeTrivial → ThetaTorsionGaloisRealization →
-      ThetaWeightExists →
+  TorsionRationalDeltaThreeDivisible → TorsionFieldGalois → NormalizerOrderThreeTrivial → ThetaTorsionGaloisRealization → ThetaWeightExists →
     FiniteWeilRepresentation → BoundedFundamentalDomainModulus → CartanImageDeltaThreeDivisible
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

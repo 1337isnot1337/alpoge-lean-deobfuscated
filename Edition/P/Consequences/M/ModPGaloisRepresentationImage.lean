@@ -149,13 +149,13 @@ private theorem exists_field_of_open_subgroup [NumberField F]
 private theorem exists_small_field_semilinear [NumberField F] (he : IsTorsionBasis W p e)
     (A : Set (Matrix (Fin 2) (Fin 2) (ZMod p))) (hA : IsExceptionalMatrixSpace A) (H : Subgroup (GL (Fin 2) (ZMod p)))
     (hH : ∀ σ, galoisRepresentation he σ ∈ H → (galoisRepresentation he σ : Matrix (Fin 2) (Fin 2) (ZMod p))ᵀ ∈ A)
-    (h0 : H.relIndex (galoisRepresentation he).range ≠ 0) (hScaleSixty : H.relIndex (galoisRepresentation he).range ≤ 60) :
+    (h0 : H.relIndex (galoisRepresentation he).range ≠ 0) (hIndexLe10 : H.relIndex (galoisRepresentation he).range ≤ 60) :
     ∃ (K : IntermediateField F (AlgebraicClosure F)) (A : Set (Matrix (Fin 2) (Fin 2) (ZMod p))),
       FiniteDimensional F K ∧ finrank F K ≤ 60 ∧ IsExceptionalMatrixSpace A ∧
       ∀ σ ∈ K.fixingSubgroup, ∃ g ∈ A, IsUnit g ∧ ∀ a, galoisAction W σ (e a) = e (a ᵥ* g) := by
-  rw [← Subgroup.index_comap] at h0 hScaleSixty
-  obtain ⟨K, hfd, hdeg, hK⟩ := exists_field_of_open_subgroup _ (isOpen_comap_rep he H) h0
-  refine ⟨K, A, hfd, hdeg.trans hScaleSixty, hA, fun σ hσ => ⟨_, hH σ (hK hσ), ?_, fun a => ?_⟩⟩
+  rw [← Subgroup.index_comap] at h0 hIndexLe10
+  obtain ⟨K, hfd, hKSpec, hK⟩ := exists_field_of_open_subgroup _ (isOpen_comap_rep he H) h0
+  refine ⟨K, A, hfd, hKSpec.trans hIndexLe10, hA, fun σ hσ => ⟨_, hH σ (hK hσ), ?_, fun a => ?_⟩⟩
   · rw [Matrix.isUnit_iff_isUnit_det, det_transpose, ← Matrix.isUnit_iff_isUnit_det]
     exact Units.isUnit _
   · rw [vecMul_transpose]
@@ -163,16 +163,16 @@ private theorem exists_small_field_semilinear [NumberField F] (he : IsTorsionBas
 
 private theorem commutant_of_anisotropic {J M : Matrix (Fin 2) (Fin 2) (ZMod p)} (hIndexJ : IsAnisotropicTraceless J)
     (h : M * J = J * M) : ∃ s t : ZMod p, M = s • 1 + t • J := by
-  obtain ⟨hStepError, hsq⟩ := hIndexJ
-  rw [trace_fin_two] at hStepError
+  obtain ⟨hTraceZero14, hsq⟩ := hIndexJ
+  rw [trace_fin_two] at hTraceZero14
   have hb : J 0 1 ≠ 0 := by
     intro hb
     apply hsq (J 0 0)
     rw [det_fin_two, hb]
-    linear_combination J 0 0 * hStepError
-  have hZeroAux := congrFun (congrFun h 0) 0
-  have hPair2 := congrFun (congrFun h 0) 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two] at hZeroAux hPair2
+    linear_combination J 0 0 * hTraceZero14
+  have h00 := congrFun (congrFun h 0) 0
+  have h01 := congrFun (congrFun h 0) 1
+  simp only [Matrix.mul_apply, Fin.sum_univ_two] at h00 h01
   set t := M 0 1 / J 0 1
   have ht : t * J 0 1 = M 0 1 := div_mul_cancel₀ _ hb
   refine ⟨M 0 0 - t * J 0 0, t, ?_⟩
@@ -182,27 +182,27 @@ private theorem commutant_of_anisotropic {J M : Matrix (Fin 2) (Fin 2) (ZMod p)}
   · simp [ht]
   · simp
     apply mul_right_cancel₀ hb
-    linear_combination (-1 : ZMod p) * hZeroAux - J 1 0 * ht
+    linear_combination (-1 : ZMod p) * h00 - J 1 0 * ht
   · simp
     apply mul_right_cancel₀ hb
-    linear_combination (-1 : ZMod p) * hPair2 + (J 0 0 - J 1 1) * ht
+    linear_combination (-1 : ZMod p) * h01 + (J 0 0 - J 1 1) * ht
 
 private theorem kernel_vectors_collinear {N : Matrix (Fin 2) (Fin 2) (ZMod p)} (hN : N ≠ 0)
-    {v w : Fin 2 → ZMod p} (hNz2 : v ≠ 0) (hWitness : N *ᵥ v = 0) (hw : N *ᵥ w = 0) : ∃ c : ZMod p, w = c • v := by
+    {v w : Fin 2 → ZMod p} (hvNe21 : v ≠ 0) (hWitness : N *ᵥ v = 0) (hw : N *ᵥ w = 0) : ∃ c : ZMod p, w = c • v := by
   obtain ⟨i, hi⟩ : ∃ i, N i 0 ≠ 0 ∨ N i 1 ≠ 0 := by
     by_contra! h
     exact hN (Matrix.ext fun i j => by fin_cases j <;> simp [(h i).1, (h i).2])
-  have eval3 := congrFun hWitness i
-  have scaledEntry2 := congrFun hw i
-  simp only [mulVec, dotProduct, Fin.sum_univ_two, Pi.zero_apply] at eval3 scaledEntry2
+  have hwi := congrFun hWitness i
+  have hwEntry := congrFun hw i
+  simp only [mulVec, dotProduct, Fin.sum_univ_two, Pi.zero_apply] at hwi hwEntry
   have hD : v 0 * w 1 - v 1 * w 0 = 0 := by
     rcases hi with hi | hi
     · apply mul_left_cancel₀ hi
-      linear_combination w 1 * eval3 - v 1 * scaledEntry2
+      linear_combination w 1 * hwi - v 1 * hwEntry
     · apply mul_left_cancel₀ hi
-      linear_combination v 0 * scaledEntry2 - w 0 * eval3
+      linear_combination v 0 * hwEntry - w 0 * hwi
   by_cases h0 : v 0 = 0
-  · have h1 : v 1 ≠ 0 := fun h1 => hNz2 (by ext k; fin_cases k <;> simp [h0, h1])
+  · have h1 : v 1 ≠ 0 := fun h1 => hvNe21 (by ext k; fin_cases k <;> simp [h0, h1])
     have hw0 : v 1 * w 0 = 0 := by linear_combination -hD + w 1 * h0
     refine ⟨w 1 / v 1, ?_⟩
     ext k
@@ -218,26 +218,26 @@ private theorem kernel_vectors_collinear {N : Matrix (Fin 2) (Fin 2) (ZMod p)} (
       linear_combination hD
 
 private theorem common_eigenvector_of_split (hp2 : (2 : ZMod p) ≠ 0) {J : Matrix (Fin 2) (Fin 2) (ZMod p)}
-    (hStepError : J.trace = 0) (hDetAux4 : J.det ≠ 0) {a : ZMod p} (ha : a ^ 2 + J.det = 0) :
+    (hTraceZero14 : J.trace = 0) (hDetNe68 : J.det ≠ 0) {a : ZMod p} (ha : a ^ 2 + J.det = 0) :
     ∃ v : Fin 2 → ZMod p, v ≠ 0 ∧ ∀ M : Matrix (Fin 2) (Fin 2) (ZMod p), M * J = J * M →
       ∃ c : ZMod p, M *ᵥ v = c • v := by
-  rw [trace_fin_two] at hStepError
+  rw [trace_fin_two] at hTraceZero14
   set N := J - a • (1 : Matrix (Fin 2) (Fin 2) (ZMod p))
   have hN : N ≠ 0 := by
     intro h
     have h0 := congrFun (congrFun h 0) 0
     have h1 := congrFun (congrFun h 1) 1
     simp [N] at h0 h1
-    have h2 : 2 * a = 0 := by linear_combination hStepError - h0 - h1
+    have h2 : 2 * a = 0 := by linear_combination hTraceZero14 - h0 - h1
     have ha0 : a = 0 := (mul_eq_zero.1 h2).resolve_left hp2
-    exact hDetAux4 (by linear_combination ha - a * ha0)
-  have hDLe3 : N.det = 0 := by
+    exact hDetNe68 (by linear_combination ha - a * ha0)
+  have hDetZero : N.det = 0 := by
     rw [det_fin_two] at ha ⊢
     simp [N]
-    linear_combination ha - a * hStepError
-  obtain ⟨v, hNz2, hWitness⟩ := Matrix.exists_mulVec_eq_zero_iff.2 hDLe3
-  refine ⟨v, hNz2, fun M hM => ?_⟩
-  obtain ⟨c, hc⟩ := kernel_vectors_collinear hN hNz2 hWitness (w := M *ᵥ v) (by
+    linear_combination ha - a * hTraceZero14
+  obtain ⟨v, hvNe21, hWitness⟩ := Matrix.exists_mulVec_eq_zero_iff.2 hDetZero
+  refine ⟨v, hvNe21, fun M hM => ?_⟩
+  obtain ⟨c, hc⟩ := kernel_vectors_collinear hN hvNe21 hWitness (w := M *ᵥ v) (by
     have hNM : N * M = M * N := by
       simp only [N, sub_mul, mul_sub, Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one, hM]
     rw [mulVec_mulVec, hNM, ← mulVec_mulVec, hWitness, mulVec_zero])
@@ -262,69 +262,69 @@ theorem galois_image_reduction : GaloisImageReduction := by
     have h' := (ZMod.natCast_eq_zero_iff 2 p).1 (by exact_mod_cast h)
     have := Nat.le_of_dvd (by norm_num) h'
     omega
-  have hDetMap2 : ∀ σ, (galoisRepresentation he σ : Matrix (Fin 2) (Fin 2) (ZMod p)).det ≠ 0 := fun σ =>
+  have hDetNeZero : ∀ σ, (galoisRepresentation he σ : Matrix (Fin 2) (Fin 2) (ZMod p)).det ≠ 0 := fun σ =>
     ((Matrix.isUnit_iff_isUnit_det _).1 (Units.isUnit _)).ne_zero
-  by_cases hProj5 : p ∣ Nat.card (galoisRepresentation he).range
-  · rcases hInput p _ hProj5 with ⟨v, hNz2, hWitness⟩ | hSL
-    · refine exists_small_field_semilinear he (rowLineStabilizer v) (Or.inl ⟨v, hNz2, rfl⟩) ⊤ (fun σ _ => ?_) (by simp) (by simp)
+  by_cases hGroup : p ∣ Nat.card (galoisRepresentation he).range
+  · rcases hInput p _ hGroup with ⟨v, hvNe21, hWitness⟩ | hSurj41
+    · refine exists_small_field_semilinear he (rowLineStabilizer v) (Or.inl ⟨v, hvNe21, rfl⟩) ⊤ (fun σ _ => ?_) (by simp) (by simp)
       obtain ⟨c, hc⟩ := hWitness _ ⟨σ, rfl⟩
       exact ⟨c, by rw [vecMul_transpose, hc]⟩
     · exfalso
       refine hPowLe ⟨e, he, fun g => ?_⟩
-      obtain ⟨σ, hσ⟩ := hSL g
+      obtain ⟨σ, hσ⟩ := hSurj41 g
       exact ⟨σ, fun v => by rw [galoisAction_torsion_eq he, hσ]; rfl⟩
-  · rcases hMatrixAlternative p _ hFifth hProj5 with ⟨J, hStepError, hDetAux4, hIndexJ⟩ | ⟨hidx, -⟩
-    · set matrixWitness := Matrix.GeneralLinearGroup.mkOfDetNeZero J hDetAux4
-      set H := Subgroup.centralizer {matrixWitness}
+  · rcases hMatrixAlternative p _ hFifth hGroup with ⟨J, hTraceZero14, hDetNe68, hIndexJ⟩ | ⟨hidx, -⟩
+    · set glMatrix := Matrix.GeneralLinearGroup.mkOfDetNeZero J hDetNe68
+      set H := Subgroup.centralizer {glMatrix}
       have hcomm : ∀ σ, (galoisRepresentation he σ : Matrix (Fin 2) (Fin 2) (ZMod p)) * J = J * galoisRepresentation he σ ∨
           (galoisRepresentation he σ : Matrix (Fin 2) (Fin 2) (ZMod p)) * J = -(J * galoisRepresentation he σ) :=
         fun σ => hIndexJ _ ⟨σ, rfl⟩
-      have hJPow : (matrixWitness : Matrix (Fin 2) (Fin 2) (ZMod p)) = J := rfl
+      have hCoe : (glMatrix : Matrix (Fin 2) (Fin 2) (ZMod p)) = J := rfl
       have hmem : ∀ σ, galoisRepresentation he σ ∈ H ↔
           (galoisRepresentation he σ : Matrix (Fin 2) (Fin 2) (ZMod p)) * J = J * galoisRepresentation he σ := by
         intro σ
-        rw [Subgroup.mem_centralizer_singleton_iff, Units.ext_iff, Units.val_mul, Units.val_mul, hJPow]
+        rw [Subgroup.mem_centralizer_singleton_iff, Units.ext_iff, Units.val_mul, Units.val_mul, hCoe]
       have hidx : (H.comap (galoisRepresentation he)).index ≤ 2 ∧ (H.comap (galoisRepresentation he)).index ≠ 0 := by
-        by_cases imported_bound_spec : ∀ σ, σ ∈ H.comap (galoisRepresentation he)
-        · rw [(Subgroup.eq_top_iff' _).2 imported_bound_spec, Subgroup.index_top]
+        by_cases hAllMem9 : ∀ σ, σ ∈ H.comap (galoisRepresentation he)
+        · rw [(Subgroup.eq_top_iff' _).2 hAllMem9, Subgroup.index_top]
           omega
-        · push Not at imported_bound_spec
-          obtain ⟨σ₀, hSigmaZero⟩ := imported_bound_spec
-          rw [Subgroup.mem_comap, hmem] at hSigmaZero
-          have hY := (hcomm σ₀).resolve_left hSigmaZero
+        · push Not at hAllMem9
+          obtain ⟨σ₀, hSigma0⟩ := hAllMem9
+          rw [Subgroup.mem_comap, hmem] at hSigma0
+          have hY := (hcomm σ₀).resolve_left hSigma0
           have h2 : (H.comap (galoisRepresentation he)).index = 2 := by
             refine Subgroup.index_eq_two_iff.2 ⟨σ₀, fun b => ?_⟩
             simp only [Subgroup.mem_comap, hmem]
             rw [map_mul, Units.val_mul]
             set X := (galoisRepresentation he b : Matrix (Fin 2) (Fin 2) (ZMod p))
             set Y := (galoisRepresentation he σ₀ : Matrix (Fin 2) (Fin 2) (ZMod p))
-            have hXY : (X * Y).det ≠ 0 := by rw [det_mul]; exact mul_ne_zero (hDetMap2 b) (hDetMap2 σ₀)
+            have hXY : (X * Y).det ≠ 0 := by rw [det_mul]; exact mul_ne_zero (hDetNeZero b) (hDetNeZero σ₀)
             rcases hcomm b with hX | hX
             · have hP : X * Y * J = -(J * (X * Y)) := by
                 rw [mul_assoc, hY, mul_neg, ← mul_assoc, hX, mul_assoc]
-              exact Or.inr ⟨hX, fun h => false_of_commute_and_anticommute hp2 hDetAux4 hXY h hP⟩
+              exact Or.inr ⟨hX, fun h => false_of_commute_and_anticommute hp2 hDetNe68 hXY h hP⟩
             · have hP : X * Y * J = J * (X * Y) := by
                 rw [mul_assoc, hY, mul_neg, ← mul_assoc, hX, neg_mul, neg_neg, mul_assoc]
-              exact Or.inl ⟨hP, fun h => false_of_commute_and_anticommute hp2 hDetAux4 (hDetMap2 b) h hX⟩
+              exact Or.inl ⟨hP, fun h => false_of_commute_and_anticommute hp2 hDetNe68 (hDetNeZero b) h hX⟩
           omega
       rw [Subgroup.index_comap] at hidx
       by_cases hs : ∃ a : ZMod p, a ^ 2 + J.det = 0
       · obtain ⟨a, ha⟩ := hs
-        obtain ⟨v, hNz2, hWitness⟩ := common_eigenvector_of_split hp2 hStepError hDetAux4 ha
-        refine exists_small_field_semilinear he (rowLineStabilizer v) (Or.inl ⟨v, hNz2, rfl⟩) H (fun σ hσ => ?_) hidx.2
+        obtain ⟨v, hvNe21, hWitness⟩ := common_eigenvector_of_split hp2 hTraceZero14 hDetNe68 ha
+        refine exists_small_field_semilinear he (rowLineStabilizer v) (Or.inl ⟨v, hvNe21, rfl⟩) H (fun σ hσ => ?_) hidx.2
           (by omega)
         obtain ⟨c, hc⟩ := hWitness _ ((hmem σ).1 hσ)
         exact ⟨c, by rw [vecMul_transpose, hc]⟩
       · push Not at hs
-        have hNotConstant : IsAnisotropicTraceless J := ⟨hStepError, hs⟩
+        have hAniso : IsAnisotropicTraceless J := ⟨hTraceZero14, hs⟩
         have hJt : IsAnisotropicTraceless Jᵀ := ⟨by rwa [trace_transpose], by simpa [det_transpose] using hs⟩
         refine exists_small_field_semilinear he (matrixPencil Jᵀ) (Or.inr ⟨Jᵀ, hJt, rfl⟩) H (fun σ hσ => ?_) hidx.2
           (by omega)
-        obtain ⟨s, t, hst⟩ := commutant_of_anisotropic hNotConstant ((hmem σ).1 hσ)
+        obtain ⟨s, t, hst⟩ := commutant_of_anisotropic hAniso ((hmem σ).1 hσ)
         exact ⟨s, t, by rw [hst, transpose_add, transpose_smul, transpose_one, transpose_smul]⟩
-    · have hNz2 : (![1, 0] : Fin 2 → ZMod p) ≠ 0 := fun h => by simpa using congrFun h 0
+    · have hvNe21 : (![1, 0] : Fin 2 → ZMod p) ≠ 0 := fun h => by simpa using congrFun h 0
       simp only [Finset.mem_insert, Finset.mem_singleton] at hidx
-      refine exists_small_field_semilinear he (rowLineStabilizer ![1, 0]) (Or.inl ⟨_,               hNz2, rfl⟩) (Subgroup.center _)
+      refine exists_small_field_semilinear he (rowLineStabilizer ![1, 0]) (Or.inl ⟨_,               hvNe21, rfl⟩) (Subgroup.center _)
         (fun σ hσ => ?_) (by omega) (by omega)
       obtain ⟨c, hc⟩ := Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar.1 hσ
       refine ⟨c, ?_⟩

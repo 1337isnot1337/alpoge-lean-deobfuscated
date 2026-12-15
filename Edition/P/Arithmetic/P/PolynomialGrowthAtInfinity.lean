@@ -22,8 +22,8 @@ theorem poly_eval_lower_bound_at_infinity (p : ℝ[X]) (hp : p ≠ 0) :
   have hS0 : 0 ≤ S := Finset.sum_nonneg fun i _ => abs_nonneg _
   refine ⟨|p.leadingCoeff| / 2, max 1 (2 * S / |p.leadingCoeff|), by positivity,
     le_max_left _ _, fun t ht => ?_⟩
-  have htLower : 1 ≤ |t| := (le_max_left _ _).trans ht
-  have hPos12 : 0 < |t| := one_pos.trans_le htLower
+  have hOneLeAbsT : 1 ≤ |t| := (le_max_left _ _).trans ht
+  have hAbsTPos : 0 < |t| := one_pos.trans_le hOneLeAbsT
   have htS : 2 * S ≤ |p.leadingCoeff| * |t| := by
     have h := (le_max_right _ _).trans ht
     rw [div_le_iff₀ ha] at h
@@ -45,15 +45,15 @@ theorem poly_eval_lower_bound_at_infinity (p : ℝ[X]) (hp : p ≠ 0) :
           gcongr
           exact Finset.mem_range.mp hi
       _ = S * |t| ^ p.natDegree := by rw [hS, Finset.sum_mul]
-  have hR5 : |r| ≤ |p.leadingCoeff| / 2 * |t| ^ p.natDegree := by
-    refine le_of_mul_le_mul_right ?_ hPos12
+  have hRestBound : |r| ≤ |p.leadingCoeff| / 2 * |t| ^ p.natDegree := by
+    refine le_of_mul_le_mul_right ?_ hAbsTPos
     calc |r| * |t| ≤ S * |t| ^ p.natDegree := hr_le
       _ ≤ (|p.leadingCoeff| * |t| / 2) * |t| ^ p.natDegree := by gcongr; linarith
       _ = |p.leadingCoeff| / 2 * |t| ^ p.natDegree * |t| := by ring
-  have hMainBound : |p.leadingCoeff * t ^ p.natDegree| - |r| ≤ |p.eval t| := by
+  have hEvalLower : |p.leadingCoeff * t ^ p.natDegree| - |r| ≤ |p.eval t| := by
     rw [heval]
     simpa [sub_neg_eq_add] using abs_sub_abs_le_abs_sub (p.leadingCoeff * t ^ p.natDegree) (-r)
-  rw [abs_mul, abs_pow] at hMainBound
+  rw [abs_mul, abs_pow] at hEvalLower
   linarith
 
 end RayTaylorBounds

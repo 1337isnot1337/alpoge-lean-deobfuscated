@@ -24,10 +24,10 @@ def AdmissiblePolynomialQuadruple (k : Type) [Field k] (u : Fin 4 → k[X]) (m :
 theorem degree_bound_iff_stage_hypotheses (k : Type) [Field k] :
     FourPolynomialDegreeBound k ↔ ∀ u m d r, AdmissiblePolynomialQuadruple k u m d r → 14 ≤ m.natDegree + r := by
   constructor
-  · rintro h u m d r ⟨h1, h2, h3, h4, h5, h6, h7, hMulLe33, hGrowth⟩
-    exact h u m d r h1 h2 h3 h4 h5 h6 h7 hMulLe33 hGrowth
-  · intro h u m d r h1 h2 h3 h4 h5 h6 h7 hMulLe33 hGrowth
-    exact h u m d r ⟨h1, h2, h3, h4, h5, h6, h7, hMulLe33, hGrowth⟩
+  · rintro h u m d r ⟨h1, h2, h3, h4, h5, hPowBound44, h7, hMulLe33, hAtlasLarge⟩
+    exact h u m d r h1 h2 h3 h4 h5 hPowBound44 h7 hMulLe33 hAtlasLarge
+  · intro h u m d r h1 h2 h3 h4 h5 hPowBound44 h7 hMulLe33 hAtlasLarge
+    exact h u m d r ⟨h1, h2, h3, h4, h5, hPowBound44, h7, hMulLe33, hAtlasLarge⟩
 
 theorem no_common_irreducible_factor_map {A B : Type} [Field A] [Field B] (φ : A →+* B) (u : Fin 4 → A[X])
     (hu : ∃ i, u i ≠ 0) (h : ∀ π : A[X], Irreducible π → ∃ i, ¬ π ∣ u i) :
@@ -42,24 +42,24 @@ theorem no_common_irreducible_factor_map {A B : Type} [Field A] [Field B] (φ : 
       have hmem : u i ∈ Ideal.span (Set.range u) := Ideal.subset_span ⟨i, rfl⟩
       rw [hg] at hmem
       exact Ideal.mem_span_singleton.mp hmem
-    obtain ⟨i0, hiBound3⟩ := hu
+    obtain ⟨i0, hi0⟩ := hu
     have hg0 : g ≠ 0 := by
       rintro rfl
-      exact hiBound3 (zero_dvd_iff.mp (hdvd i0))
-    obtain ⟨π, hπ, hAevalEq⟩ := WfDvdMonoid.exists_irreducible_factor hgu hg0
+      exact hi0 (zero_dvd_iff.mp (hdvd i0))
+    obtain ⟨π, hπ, hPiDvd⟩ := WfDvdMonoid.exists_irreducible_factor hgu hg0
     obtain ⟨i, hi⟩ := h π hπ
-    exact hi (hAevalEq.trans (hdvd i))
-  have hOneMem4 : (1 : A[X]) ∈ Ideal.span (Set.range u) := by
+    exact hi (hPiDvd.trans (hdvd i))
+  have hOneMem : (1 : A[X]) ∈ Ideal.span (Set.range u) := by
     rw [hI]
     exact Submodule.mem_top
-  obtain ⟨c, hc⟩ := Ideal.mem_span_range_iff_exists_fun.mp hOneMem4
+  obtain ⟨c, hc⟩ := Ideal.mem_span_range_iff_exists_fun.mp hOneMem
   intro π hπ
   by_contra imported_bound_spec
   push Not at imported_bound_spec
   have h1 : π ∣ (1 : B[X]) := by
-    have hMapEq12 := congrArg (Polynomial.map φ) hc
-    rw [Polynomial.map_one, Polynomial.map_sum] at hMapEq12
-    rw [← hMapEq12]
+    have hMapped8 := congrArg (Polynomial.map φ) hc
+    rw [Polynomial.map_one, Polynomial.map_sum] at hMapped8
+    rw [← hMapped8]
     exact Finset.dvd_sum fun i _ => by
       rw [Polynomial.map_mul]
       exact dvd_mul_of_dvd_right (imported_bound_spec i) _
@@ -71,69 +71,69 @@ theorem no_common_factor_of_map {A B : Type} [Field A] [Field B] (φ : A →+* B
   intro π hπ
   by_contra imported_bound_spec
   push Not at imported_bound_spec
-  have hdeg : 0 < (π.map φ).natDegree := by
+  have hMappedDegree3 : 0 < (π.map φ).natDegree := by
     rw [Polynomial.natDegree_map]
     exact hπ.natDegree_pos
-  have hUnit : ¬ IsUnit (π.map φ) := fun hu => by
-    rw [Polynomial.natDegree_eq_zero_of_isUnit hu] at hdeg
-    exact lt_irrefl 0 hdeg
+  have hNotUnit : ¬ IsUnit (π.map φ) := fun hu => by
+    rw [Polynomial.natDegree_eq_zero_of_isUnit hu] at hMappedDegree3
+    exact lt_irrefl 0 hMappedDegree3
   have hNonzero : π.map φ ≠ 0 := fun h0 => by
-    rw [h0, Polynomial.natDegree_zero] at hdeg
-    exact lt_irrefl 0 hdeg
-  obtain ⟨ρ, hρ, hRhoDiff⟩ := WfDvdMonoid.exists_irreducible_factor hUnit hNonzero
+    rw [h0, Polynomial.natDegree_zero] at hMappedDegree3
+    exact lt_irrefl 0 hMappedDegree3
+  obtain ⟨ρ, hρ, hRhoDvd⟩ := WfDvdMonoid.exists_irreducible_factor hNotUnit hNonzero
   obtain ⟨i, hi⟩ := h ρ hρ
-  exact hi (hRhoDiff.trans (Polynomial.map_dvd φ (imported_bound_spec i)))
+  exact hi (hRhoDvd.trans (Polynomial.map_dvd φ (imported_bound_spec i)))
 
 theorem seventh_power_dvd_map {A B : Type} [Field A] [Field B] [IsAlgClosed B] (φ : A →+* B)
     (u : Fin 4 → A[X]) (m : A[X]) (hu : ∀ i, u i ≠ 0)
     (h : ∀ i (π : A[X]), Irreducible π → π ∣ u i → π ^ 7 ∣ u i * m) :
     ∀ i (π : B[X]), Irreducible π → π ∣ (u i).map φ → π ^ 7 ∣ (u i).map φ * m.map φ := by
-  intro i π hπ hPowEq11
+  intro i π hπ hDvd58
   let : Algebra A B := φ.toAlgebra
   obtain ⟨b, hb⟩ :=
     Polynomial.exists_root_of_degree_eq_one (IsAlgClosed.degree_eq_one_of_irreducible B hπ)
-  have hUpperBound7 : Polynomial.aeval b (u i) = 0 := by
+  have hRootUi : Polynomial.aeval b (u i) = 0 := by
     rw [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map]
-    exact Polynomial.eval_eq_zero_of_dvd_of_eval_eq_zero hPowEq11 hb
-  have hint : IsIntegral A b := (show IsAlgebraic A b from ⟨u i, hu i, hUpperBound7⟩).isIntegral
-  have hμ := h i (minpoly A b) (minpoly.irreducible hint) (minpoly.dvd A b hUpperBound7)
+    exact Polynomial.eval_eq_zero_of_dvd_of_eval_eq_zero hDvd58 hb
+  have hint : IsIntegral A b := (show IsAlgebraic A b from ⟨u i, hu i, hRootUi⟩).isIntegral
+  have hμ := h i (minpoly A b) (minpoly.irreducible hint) (minpoly.dvd A b hRootUi)
   have h1 : π ∣ (minpoly A b).map φ := by
     have hX : Polynomial.X - Polynomial.C b ∣ (minpoly A b).map φ := by
       rw [Polynomial.dvd_iff_isRoot]
-      have hRoot5 := minpoly.aeval A b
-      rw [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map] at hRoot5
-      exact hRoot5
-    have hXDvd : Polynomial.X - Polynomial.C b ∣ π := Polynomial.dvd_iff_isRoot.mpr hb
-    exact ((Polynomial.irreducible_X_sub_C b).dvd_symm hπ hXDvd).trans hX
-  have hMapEq12 := Polynomial.map_dvd φ hμ
-  rw [Polynomial.map_pow, Polynomial.map_mul] at hMapEq12
-  exact (pow_dvd_pow_of_dvd h1 7).trans hMapEq12
+      have hMinpoly := minpoly.aeval A b
+      rw [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map] at hMinpoly
+      exact hMinpoly
+    have hLinDvd : Polynomial.X - Polynomial.C b ∣ π := Polynomial.dvd_iff_isRoot.mpr hb
+    exact ((Polynomial.irreducible_X_sub_C b).dvd_symm hπ hLinDvd).trans hX
+  have hMapped8 := Polynomial.map_dvd φ hμ
+  rw [Polynomial.map_pow, Polynomial.map_mul] at hMapped8
+  exact (pow_dvd_pow_of_dvd h1 7).trans hMapped8
 
 theorem seventh_power_dvd_of_map {A B : Type} [Field A] [Field B] [IsAlgClosed A] (φ : A →+* B)
     (u : Fin 4 → A[X]) (m : A[X])
     (h : ∀ i (π : B[X]), Irreducible π → π ∣ (u i).map φ → π ^ 7 ∣ (u i).map φ * m.map φ) :
     ∀ i (π : A[X]), Irreducible π → π ∣ u i → π ^ 7 ∣ u i * m := by
-  intro i π hπ hPowEq11
-  have hdeg : (π.map φ).degree = 1 := by
+  intro i π hπ hDvd58
+  have hMappedDegree3 : (π.map φ).degree = 1 := by
     rw [Polynomial.degree_map]
     exact IsAlgClosed.degree_eq_one_of_irreducible A hπ
-  have hMapEq12 := h i _ (Polynomial.irreducible_of_degree_eq_one hdeg) (Polynomial.map_dvd φ hPowEq11)
-  rw [← Polynomial.map_pow, ← Polynomial.map_mul, Polynomial.map_dvd_map'] at hMapEq12
-  exact hMapEq12
+  have hMapped8 := h i _ (Polynomial.irreducible_of_degree_eq_one hMappedDegree3) (Polynomial.map_dvd φ hDvd58)
+  rw [← Polynomial.map_pow, ← Polynomial.map_mul, Polynomial.map_dvd_map'] at hMapped8
+  exact hMapped8
 
 theorem stage_hypotheses_map {A B : Type} [Field A] [Field B] (φ : A →+* B) {u : Fin 4 → A[X]} {m : A[X]}
     {d r : ℕ}
     (hInj28 : (∀ i, u i ≠ 0) → (∀ i (π : A[X]), Irreducible π → π ∣ u i → π ^ 7 ∣ u i * m) →
       ∀ i (π : B[X]), Irreducible π → π ∣ (u i).map φ → π ^ 7 ∣ (u i).map φ * m.map φ)
     (h : AdmissiblePolynomialQuadruple A u m d r) : AdmissiblePolynomialQuadruple B (fun i => (u i).map φ) (m.map φ) d r := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, hMulLe33, hGrowth⟩ := h
+  obtain ⟨h1, h2, h3, h4, h5, hPowBound44, h7, hMulLe33, hAtlasLarge⟩ := h
   have hinj := φ.injective
   refine ⟨?_, fun i => (Polynomial.map_ne_zero_iff hinj).mpr (h2 i), fun i j hij => ?_,
-    no_common_irreducible_factor_map φ u ⟨0, h2 0⟩ h4, h5, ?_, ?_, (Polynomial.map_ne_zero_iff hinj).mpr hMulLe33, hInj28 h2 hGrowth⟩
+    no_common_irreducible_factor_map φ u ⟨0, h2 0⟩ h4, h5, ?_, ?_, (Polynomial.map_ne_zero_iff hinj).mpr hMulLe33, hInj28 h2 hAtlasLarge⟩
   · rw [← Polynomial.map_sum, h1, Polynomial.map_zero]
   · rw [← Polynomial.map_add]
     exact (Polynomial.map_ne_zero_iff hinj).mpr (h3 i j hij)
-  · obtain ⟨i, hi⟩ := h6
+  · obtain ⟨i, hi⟩ := hPowBound44
     exact ⟨i, by rw [Polynomial.natDegree_map]; exact hi⟩
   · intro i
     rw [Polynomial.natDegree_map]
@@ -144,17 +144,17 @@ theorem stage_hypotheses_of_map {A B : Type} [Field A] [Field B] (φ : A →+* B
     (hInj28 : (∀ i (π : B[X]), Irreducible π → π ∣ (u i).map φ → π ^ 7 ∣ (u i).map φ * m.map φ) →
       ∀ i (π : A[X]), Irreducible π → π ∣ u i → π ^ 7 ∣ u i * m)
     (h : AdmissiblePolynomialQuadruple B (fun i => (u i).map φ) (m.map φ) d r) : AdmissiblePolynomialQuadruple A u m d r := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, hMulLe33, hGrowth⟩ := h
+  obtain ⟨h1, h2, h3, h4, h5, hPowBound44, h7, hMulLe33, hAtlasLarge⟩ := h
   have hinj := φ.injective
   refine ⟨?_, fun i h0 => h2 i ?_, fun i j hij h0 => h3 i j hij ?_, no_common_factor_of_map φ u h4, h5, ?_,
-    ?_, fun h0 => hMulLe33 ?_, hInj28 hGrowth⟩
+    ?_, fun h0 => hMulLe33 ?_, hInj28 hAtlasLarge⟩
   · apply Polynomial.map_injective φ hinj
     rw [Polynomial.map_sum, Polynomial.map_zero]
     exact h1
   · simp only [h0, Polynomial.map_zero]
   · simp only
     rw [← Polynomial.map_add, h0, Polynomial.map_zero]
-  · obtain ⟨i, hi⟩ := h6
+  · obtain ⟨i, hi⟩ := hPowBound44
     exact ⟨i, by rw [← Polynomial.natDegree_map φ]; exact hi⟩
   · intro i
     rw [← Polynomial.natDegree_map φ]
@@ -201,10 +201,9 @@ theorem padic_to_char_zero_degree_reduction : PadicToCharZeroDegreeReduction := 
   intro u m d r h
   let Ω := AlgebraicClosure k
   have : CharZero Ω := charZero_of_injective_algebraMap (algebraMap k Ω).injective
-  have hOmegaPos : padic_to_char_zero_degree_reduction.AdmissiblePolynomialQuadruple Ω (fun i => (u i).map (algebraMap k Ω))
+  have hMapProp : padic_to_char_zero_degree_reduction.AdmissiblePolynomialQuadruple Ω (fun i => (u i).map (algebraMap k Ω))
       (m.map (algebraMap k Ω)) d r :=
-    padic_to_char_zero_degree_reduction.stage_hypotheses_map (algebraMap k Ω) (fun h2 hGrowth =>
-        padic_to_char_zero_degree_reduction.seventh_power_dvd_map _ u m h2 hGrowth) h
+    padic_to_char_zero_degree_reduction.stage_hypotheses_map (algebraMap k Ω) (fun h2 hAtlasLarge => padic_to_char_zero_degree_reduction.seventh_power_dvd_map _ u m h2 hAtlasLarge) h
   let S : Set Ω := Set.range fun p : Option (Fin 4) × ℕ =>
     algebraMap k Ω ((p.1.elim m u).coeff p.2)
   let E := IntermediateField.adjoin ℚ S
@@ -232,10 +231,10 @@ theorem padic_to_char_zero_degree_reduction : PadicToCharZeroDegreeReduction := 
   have hF : padic_to_char_zero_degree_reduction.AdmissiblePolynomialQuadruple F w m0 d r := by
     refine padic_to_char_zero_degree_reduction.stage_hypotheses_of_map (algebraMap F Ω)
       (padic_to_char_zero_degree_reduction.seventh_power_dvd_of_map (algebraMap F Ω) w m0) ?_
-    have hFun : (fun i => (w i).map (algebraMap F Ω)) = fun i => (u i).map (algebraMap k Ω) :=
+    have hMapEq : (fun i => (w i).map (algebraMap F Ω)) = fun i => (u i).map (algebraMap k Ω) :=
       funext hw
-    rw [hFun, hm0]
-    exact hOmegaPos
+    rw [hMapEq, hm0]
+    exact hMapProp
   have hcard : Cardinal.mk F ≤ Cardinal.aleph0 := by
     have hSc : Cardinal.mk S ≤ Cardinal.aleph0 :=
       Cardinal.mk_le_aleph0_iff.mpr (Set.countable_range _).to_subtype
@@ -247,9 +246,8 @@ theorem padic_to_char_zero_degree_reduction : PadicToCharZeroDegreeReduction := 
       Module.isTorsionFree_iff_algebraMap_injective.mpr (algebraMap E F).injective
     exact (Algebra.IsAlgebraic.cardinalMk_le_max E F).trans (max_le hE le_rfl)
   obtain ⟨ψ⟩ := padic_to_char_zero_degree_reduction.exists_embedding_countable_padicAlgCl F hcard
-  have hKLe14 := padic_to_char_zero_degree_reduction.stage_hypotheses_map ψ (fun h2 hGrowth =>
-      padic_to_char_zero_degree_reduction.seventh_power_dvd_map ψ w m0 h2 hGrowth) hF
-  have hfin := hK _ _ _ _ hKLe14
+  have hRes := padic_to_char_zero_degree_reduction.stage_hypotheses_map ψ (fun h2 hAtlasLarge => padic_to_char_zero_degree_reduction.seventh_power_dvd_map ψ w m0 h2 hAtlasLarge) hF
+  have hfin := hK _ _ _ _ hRes
   have e1 : m.natDegree = m0.natDegree := by
     rw [← Polynomial.natDegree_map (algebraMap k Ω) (p := m), ← hm0, Polynomial.natDegree_map]
   rw [Polynomial.natDegree_map] at hfin

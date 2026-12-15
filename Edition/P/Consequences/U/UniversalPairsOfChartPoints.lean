@@ -47,7 +47,7 @@ theorem exists_universal_right_chart_point {b b' : Fin (r + 1)} (hb' : T.degreeB
     exact Ideal.subset_span (Or.inr ⟨i, rfl⟩)
 
 def chartPairEval (b b' : Fin (r + 1)) {L : Type} [Field L] [Algebra k L] (x y : Fin (r + 1) → L) (hx : x b = 1)
-    (hy : y b' = 1) (hRhoX : ∀ i, aeval x (ρ i) = 0) (hRhoAux2 : ∀ i, aeval y (ρ i) = 0) :
+    (hy : y b' = 1) (hxZero4 : ∀ i, aeval x (ρ i) = 0) (hyZero4 : ∀ i, aeval y (ρ i) = 0) :
     (MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) k ⧸ chartPairIdeal ρ b b') →ₐ[k] L :=
   Ideal.Quotient.liftₐ _ (aeval (Sum.elim x y)) fun a ha => by
     have hle : chartPairIdeal ρ b b' ≤ RingHom.ker (aeval (Sum.elim x y) : _ →ₐ[k] L) := by
@@ -55,8 +55,8 @@ def chartPairEval (b b' : Fin (r + 1)) {L : Type} [Field L] [Algebra k L] (x y :
       rintro t (((rfl | rfl) | ⟨i, rfl⟩) | ⟨i, rfl⟩)
       · simp [hx]
       · simp [hy]
-      · simp [aeval_rename, hRhoX]
-      · simp [aeval_rename, hRhoAux2]
+      · simp [aeval_rename, hxZero4]
+      · simp [aeval_rename, hyZero4]
     exact hle ha
 
 theorem chart_rep_of_normalize {L : Type} [Field L] [Algebra k L] {P : T.CoordinateFamily L} {x : Fin (r + 1) → L} (h : T.Has2 P x)
@@ -70,11 +70,11 @@ theorem chart_rep_of_normalize {L : Type} [Field L] [Algebra k L] {P : T.Coordin
 
 theorem has_smul_of_chart_rep {L : Type} [Field L] [Algebra k L] {P : T.CoordinateFamily L} {j : Fin (r + 1)} {v : Fin (r + 1) → L}
     (h : T.FieldInequalityAt P j v) {u : L} (hu : u ≠ 0) : T.Has2 P (u • v) := by
-  have hWitness : v j = 1 := (T.pointLift h).1
-  refine ⟨j, by simp [hWitness, hu], ?_⟩
+  have hvjOne : v j = 1 := (T.pointLift h).1
+  refine ⟨j, by simp [hvjOne, hu], ?_⟩
   convert h using 1
   ext l
-  simp [hWitness, hu]
+  simp [hvjOne, hu]
 
 end PolynomialSubtractionLawExistence
 end ArithmeticResults.LogCotangent2

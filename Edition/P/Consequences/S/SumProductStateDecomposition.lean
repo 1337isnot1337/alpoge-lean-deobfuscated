@@ -33,7 +33,7 @@ private theorem partition_entropy_eq_of_fibres_iff_on_supp (μ : FiniteDistribut
   rw [partition_entropy_eq_sum_neg_log_fibre_prob, partition_entropy_eq_sum_neg_log_fibre_prob]
   refine Finset.sum_congr rfl fun ω hω => ?_
   have : (μ.hProb2 fun ω' => X ω' = X ω) = μ.hProb2 fun ω' => Y ω' = Y ω := by
-    unfold hProb2; rw [Finset.filter_congr fun ω' hOmega => h ω hω ω' hOmega]
+    unfold hProb2; rw [Finset.filter_congr fun ω' hOmegaMem18 => h ω hω ω' hOmegaMem18]
   rw [this]
 
 private theorem uniform_prob_eq_card_filter_div_card3 (s : Finset Ω) (E : Ω → Prop) :
@@ -74,20 +74,20 @@ private theorem uniform_entropy_sum_on_saturated_subset (s u : Finset Ω) (Z : �
   field_simp
   rfl
 
-private theorem uniform_entropy_split [DecidableEq Ω] (s t : Finset Ω) (Z : Ω → α) (ht : t ⊆ s) (hPos12 : t.Nonempty)
+private theorem uniform_entropy_split [DecidableEq Ω] (s t : Finset Ω) (Z : Ω → α) (ht : t ⊆ s) (hNonempty19 : t.Nonempty)
     (hu0 : (s \ t).Nonempty) (hDataZ : ∀ ω ∈ s, ∀ ω' ∈ s, Z ω' = Z ω → (ω' ∈ t ↔ ω ∈ t)) :
     (uniform2 s).partitionEntropy Z = negMulLog (#t / #s) + negMulLog (#(s \ t) / #s) +
       (#t / #s : ℝ) * (uniform2 t).partitionEntropy Z + (#(s \ t) / #s : ℝ) * (uniform2 (s \ t)).partitionEntropy Z := by
-  have h1 := uniform_entropy_sum_on_saturated_subset s t Z ht hPos12 hDataZ
-  have h2 := uniform_entropy_sum_on_saturated_subset s (s \ t) Z Finset.sdiff_subset hu0 (fun ω hω ω' hOmega he => by
-    simp only [Finset.mem_sdiff, hω, hOmega, true_and]; exact not_congr (hDataZ ω hω ω' hOmega he))
+  have h1 := uniform_entropy_sum_on_saturated_subset s t Z ht hNonempty19 hDataZ
+  have h2 := uniform_entropy_sum_on_saturated_subset s (s \ t) Z Finset.sdiff_subset hu0 (fun ω hω ω' hOmegaMem18 he => by
+    simp only [Finset.mem_sdiff, hω, hOmegaMem18, true_and]; exact not_congr (hDataZ ω hω ω' hOmegaMem18 he))
   rw [partition_entropy_eq_sum_neg_log_fibre_prob]
   change ∑ ω ∈ s, _ = _
   rw [← Finset.sum_sdiff ht, h1, h2]
   ring
 
 private theorem uniform_cond_entropy_split [DecidableEq Ω] (s t : Finset Ω) (X : Ω → α) (Y : Ω → β) (ht : t ⊆ s)
-    (hPos12 : t.Nonempty) (hu0 : (s \ t).Nonempty) :
+    (hNonempty19 : t.Nonempty) (hu0 : (s \ t).Nonempty) :
     (uniform2 s).condEntropy X (fun ω => (Y ω, ω ∈ t)) =
       (#t / #s : ℝ) * (uniform2 t).condEntropy X Y + (#(s \ t) / #s : ℝ) * (uniform2 (s \ t)).condEntropy X Y := by
   have d1 : ∀ ω ∈ s, ∀ ω' ∈ s, (X ω', (Y ω', ω' ∈ t)) = (X ω, (Y ω, ω ∈ t)) → (ω' ∈ t ↔ ω ∈ t) :=
@@ -95,25 +95,25 @@ private theorem uniform_cond_entropy_split [DecidableEq Ω] (s t : Finset Ω) (X
   have d2 : ∀ ω ∈ s, ∀ ω' ∈ s, (Y ω', ω' ∈ t) = (Y ω, ω ∈ t) → (ω' ∈ t ↔ ω ∈ t) :=
     fun _ _ _ _ h => Iff.of_eq (congrArg (fun p => p.2) h)
   unfold condEntropy
-  rw [uniform_entropy_split s t _ ht hPos12 hu0 d1, uniform_entropy_split s t _ ht hPos12 hu0 d2]
+  rw [uniform_entropy_split s t _ ht hNonempty19 hu0 d1, uniform_entropy_split s t _ ht hNonempty19 hu0 d2]
   have e1 : (uniform2 t).partitionEntropy (fun ω => (X ω, (Y ω, ω ∈ t))) = (uniform2 t).partitionEntropy (fun ω => (X ω, Y ω)) :=
-    partition_entropy_eq_of_fibres_iff_on_supp _ fun ω hω ω' hOmega => by
-      have h1 : ω ∈ t := hω; have h2 : ω' ∈ t := hOmega
+    partition_entropy_eq_of_fibres_iff_on_supp _ fun ω hω ω' hOmegaMem18 => by
+      have h1 : ω ∈ t := hω; have h2 : ω' ∈ t := hOmegaMem18
       simp [Prod.ext_iff, h1, h2]
   have e2 : (uniform2 t).partitionEntropy (fun ω => (Y ω, ω ∈ t)) = (uniform2 t).partitionEntropy Y :=
-    partition_entropy_eq_of_fibres_iff_on_supp _ fun ω hω ω' hOmega => by
-      have h1 : ω ∈ t := hω; have h2 : ω' ∈ t := hOmega
+    partition_entropy_eq_of_fibres_iff_on_supp _ fun ω hω ω' hOmegaMem18 => by
+      have h1 : ω ∈ t := hω; have h2 : ω' ∈ t := hOmegaMem18
       simp [Prod.ext_iff, h1, h2]
-  have e3 : (uniform2 (s \ t)).partitionEntropy (fun ω => (X ω, (Y ω, ω ∈ t))) =
+  have hEntropyEq : (uniform2 (s \ t)).partitionEntropy (fun ω => (X ω, (Y ω, ω ∈ t))) =
       (uniform2 (s \ t)).partitionEntropy (fun ω => (X ω, Y ω)) :=
-    partition_entropy_eq_of_fibres_iff_on_supp _ fun ω hω ω' hOmega => by
-      have h1 : ω ∉ t := (Finset.mem_sdiff.1 hω).2; have h2 : ω' ∉ t := (Finset.mem_sdiff.1 hOmega).2
+    partition_entropy_eq_of_fibres_iff_on_supp _ fun ω hω ω' hOmegaMem18 => by
+      have h1 : ω ∉ t := (Finset.mem_sdiff.1 hω).2; have h2 : ω' ∉ t := (Finset.mem_sdiff.1 hOmegaMem18).2
       simp [Prod.ext_iff, h1, h2]
-  have hEstimate12 : (uniform2 (s \ t)).partitionEntropy (fun ω => (Y ω, ω ∈ t)) = (uniform2 (s \ t)).partitionEntropy Y :=
-    partition_entropy_eq_of_fibres_iff_on_supp _ fun ω hω ω' hOmega => by
-      have h1 : ω ∉ t := (Finset.mem_sdiff.1 hω).2; have h2 : ω' ∉ t := (Finset.mem_sdiff.1 hOmega).2
+  have hEntropyIndicator : (uniform2 (s \ t)).partitionEntropy (fun ω => (Y ω, ω ∈ t)) = (uniform2 (s \ t)).partitionEntropy Y :=
+    partition_entropy_eq_of_fibres_iff_on_supp _ fun ω hω ω' hOmegaMem18 => by
+      have h1 : ω ∉ t := (Finset.mem_sdiff.1 hω).2; have h2 : ω' ∉ t := (Finset.mem_sdiff.1 hOmegaMem18).2
       simp [Prod.ext_iff, h1, h2]
-  rw [e1, e2, e3, hEstimate12]; ring
+  rw [e1, e2, hEntropyEq, hEntropyIndicator]; ring
 
 private theorem cond_entropy_le_log_two_add_split (hE : EntropyBasics) (μ : FiniteDistribution Ω) (hμ : μ.IsProbability)
     (hNonzero : μ.supp.Nonempty) (X : Ω → α) (Y : Ω → β) (b : Ω → Prop) :
@@ -123,7 +123,7 @@ private theorem cond_entropy_le_log_two_add_split (hE : EntropyBasics) (μ : Fin
   have h0 := (hE μ b (fun ω => (Y ω, X ω)) X hμ).1
   have h1 := (hE μ b Y X hμ).2.1
   have h2 := (hE μ b Y X hμ).2.2.1
-  have hSwap : μ.condEntropy (fun ω => (X ω, b ω)) Y = μ.condEntropy (fun ω => (b ω, X ω)) Y := by
+  have hCondEntropySwap : μ.condEntropy (fun ω => (X ω, b ω)) Y = μ.condEntropy (fun ω => (b ω, X ω)) Y := by
     unfold condEntropy
     rw [partition_entropy_eq_of_fibres_iff_on_supp μ (X := fun ω => ((X ω, b ω), Y ω)) (Y := fun ω => ((b ω, X ω), Y ω))
       fun _ _ _ _ => by simp only [Prod.ext_iff]; tauto]
@@ -134,7 +134,7 @@ private theorem cond_entropy_le_log_two_add_split (hE : EntropyBasics) (μ : Fin
     apply Real.log_le_log
     · norm_cast; convert hp
     · norm_cast; convert hl)
-  rw [hSwap, hB] at hA
+  rw [hCondEntropySwap, hB] at hA
   linarith
 
 private theorem card_filter_product_eq_sum_card_filter (s : Finset α) (t : Finset β) (p : α × β → Prop) [DecidablePred p] :
@@ -189,39 +189,39 @@ private theorem lift_decomposition_of_same_set (P : Finset (HeightOneSpectrum (�
     (hr : σ.n ≤ τ.n ∧ τ.lam ≤ σ.lam ∧ τ.mu ≤ σ.mu ∧ τ.F ≤ σ.F) :
     IsRefinementPartition P A B C ε κ R₀ σ L ∧ weightedTransferCost P B C σ L = weightedTransferCost P B C τ L := by
   obtain ⟨h1, h2, h3⟩ := hL
-  obtain ⟨unmatchedRankBits, progression2, slotIndex, linearCombo2⟩ := hr
+  obtain ⟨hEachTau, hSecondCond, hThirdCond, hFourthCond⟩ := hr
   refine ⟨⟨fun τ' hτ' => ?_, h2, h3.trans hA⟩, by simp only [weightedTransferCost, hA]⟩
-  obtain ⟨a1, a2, a3, hMulLeftLe, hMulRightLe, hGrowth10⟩ := h1 τ' hτ'
-  exact ⟨a1, unmatchedRankBits.trans a2, a3.trans progression2, hMulLeftLe.trans slotIndex, hMulRightLe.trans linearCombo2, hGrowth10⟩
+  obtain ⟨a1, a2, a3, hIterTwoPowLe, hIterAckFiveLe, hIterAckSixLe⟩ := h1 τ' hτ'
+  exact ⟨a1, hEachTau.trans a2, a3.trans hSecondCond, hIterTwoPowLe.trans hThirdCond, hIterAckFiveLe.trans hFourthCond, hIterAckSixLe⟩
 
 private theorem union_decompositions (P : Finset (HeightOneSpectrum (𝓞 K))) (A B C : Finset K) (ε κ : ℝ) (R₀ : ℕ)
     (σ τ₁ τ₂ : SumProductState K) (L₁ L₂ : Finset (SumProductState K)) (h1 : IsRefinementPartition P A B C ε κ R₀ τ₁ L₁)
     (h2 : IsRefinementPartition P A B C ε κ R₀ τ₂ L₂) (hr1 : σ.n ≤ τ₁.n ∧ τ₁.lam ≤ σ.lam ∧ τ₁.mu ≤ σ.mu ∧ τ₁.F ≤ σ.F)
-    (hR5 : σ.n ≤ τ₂.n ∧ τ₂.lam ≤ σ.lam ∧ τ₂.mu ≤ σ.mu ∧ τ₂.F ≤ σ.F) (hd : Disjoint τ₁.A' τ₂.A')
+    (hRefines5 : σ.n ≤ τ₂.n ∧ τ₂.lam ≤ σ.lam ∧ τ₂.mu ≤ σ.mu ∧ τ₂.F ≤ σ.F) (hd : Disjoint τ₁.A' τ₂.A')
     (hu : τ₁.A' ∪ τ₂.A' = σ.A') (hn1 : τ₁.A'.Nonempty) (hn2 : τ₂.A'.Nonempty) :
     IsRefinementPartition P A B C ε κ R₀ σ (L₁ ∪ L₂) ∧ weightedTransferCost P B C σ (L₁ ∪ L₂) =
       (#τ₁.A' / #σ.A' : ℝ) * weightedTransferCost P B C τ₁ L₁ + (#τ₂.A' / #σ.A' : ℝ) * weightedTransferCost P B C τ₂ L₂ := by
   obtain ⟨a1, a2, a3⟩ := h1
-  obtain ⟨b1, b2, first_index_card_le_two_pow_T⟩ := h2
-  have hSubset5 : ∀ τ ∈ L₁, τ.A' ⊆ τ₁.A' := fun τ hτ => by
+  obtain ⟨hFirstBound23, hSecondBound24, hLamBound11⟩ := h2
+  have hL1Sub : ∀ τ ∈ L₁, τ.A' ⊆ τ₁.A' := fun τ hτ => by
     rw [← a3]; exact Finset.subset_biUnion_of_mem SumProductState.A' hτ
-  have hCSubset2 : ∀ τ ∈ L₂, τ.A' ⊆ τ₂.A' := fun τ hτ => by
-    rw [← first_index_card_le_two_pow_T]; exact Finset.subset_biUnion_of_mem SumProductState.A' hτ
+  have hL2Sub : ∀ τ ∈ L₂, τ.A' ⊆ τ₂.A' := fun τ hτ => by
+    rw [← hLamBound11]; exact Finset.subset_biUnion_of_mem SumProductState.A' hτ
   have hdisj : Disjoint L₁ L₂ := by
     rw [Finset.disjoint_left]
     intro τ h₁ h₂
     obtain ⟨x, hx⟩ := (a1 τ h₁).1.2.1
-    exact Finset.disjoint_left.1 hd (hSubset5 τ h₁ hx) (hCSubset2 τ h₂ hx)
+    exact Finset.disjoint_left.1 hd (hL1Sub τ h₁ hx) (hL2Sub τ h₂ hx)
   refine ⟨⟨fun τ hτ => ?_, ?_, ?_⟩, ?_⟩
   · rcases Finset.mem_union.1 hτ with hτ | hτ
-    · obtain ⟨c1, c2, finiteness_branch_of_auxiliary_results, slotLabels, widthFactor, hPowerLower2⟩ := a1 τ hτ
-      exact ⟨c1, hr1.1.trans c2, finiteness_branch_of_auxiliary_results.trans hr1.2.1, slotLabels.trans hr1.2.2.1, widthFactor.trans hr1.2.2.2, hPowerLower2⟩
-    · obtain ⟨c1, c2, finiteness_branch_of_auxiliary_results, slotLabels, widthFactor, hPowerLower2⟩ := b1 τ hτ
-      exact ⟨c1, hR5.1.trans c2, finiteness_branch_of_auxiliary_results.trans hR5.2.1, slotLabels.trans hR5.2.2.1, widthFactor.trans hR5.2.2.2, hPowerLower2⟩
+    · obtain ⟨c1, c2, hCardLe73, hLamLe7, hMuLe10, hRest29⟩ := a1 τ hτ
+      exact ⟨c1, hr1.1.trans c2, hCardLe73.trans hr1.2.1, hLamLe7.trans hr1.2.2.1, hMuLe10.trans hr1.2.2.2, hRest29⟩
+    · obtain ⟨c1, c2, hCardLe73, hLamLe7, hMuLe10, hRest29⟩ := hFirstBound23 τ hτ
+      exact ⟨c1, hRefines5.1.trans c2, hCardLe73.trans hRefines5.2.1, hLamLe7.trans hRefines5.2.2.1, hMuLe10.trans hRefines5.2.2.2, hRest29⟩
   · rw [Finset.coe_union, Set.pairwiseDisjoint_union]
-    exact ⟨a2, b2, fun τ hτ τ' hτ' _ => hd.mono (hSubset5 τ hτ) (hCSubset2 τ' hτ')⟩
-  · rw [Finset.union_biUnion, a3, first_index_card_le_two_pow_T, hu]
-  · have hFirst : (0 : ℝ) < #τ₁.A' := by exact_mod_cast hn1.card_pos
+    exact ⟨a2, hSecondBound24, fun τ hτ τ' hτ' _ => hd.mono (hL1Sub τ hτ) (hL2Sub τ' hτ')⟩
+  · rw [Finset.union_biUnion, a3, hLamBound11, hu]
+  · have hCardTau1Pos : (0 : ℝ) < #τ₁.A' := by exact_mod_cast hn1.card_pos
     have h2' : (0 : ℝ) < #τ₂.A' := by exact_mod_cast hn2.card_pos
     have hσ : (0 : ℝ) < #σ.A' := by
       rw [← hu]; exact_mod_cast (hn1.mono  Finset.subset_union_left).card_pos
@@ -252,33 +252,33 @@ private theorem depth_le_bound_of_not_injective (P : Finset (HeightOneSpectrum (
 private theorem cond_entropy_eq_of_same_fibres {Ω α β β' : Type} (μ : FiniteDistribution Ω) (X : Ω → α) {Y : Ω → β} {Y' : Ω → β'}
     (h : ∀ ω ∈ μ.supp, ∀ ω' ∈ μ.supp, Y ω' = Y ω ↔ Y' ω' = Y' ω) : μ.condEntropy X Y = μ.condEntropy X Y' := by
   unfold FiniteDistribution.condEntropy
-  rw [FiniteDistribution.partition_entropy_eq_of_fibres_iff_on_supp μ (X := fun ω => (X ω, Y ω)) (Y := fun ω => (X ω, Y' ω)) fun ω hω ω' hOmega => by
-      simp only [Prod.mk.injEq, h ω hω ω' hOmega], FiniteDistribution.partition_entropy_eq_of_fibres_iff_on_supp μ h]
+  rw [FiniteDistribution.partition_entropy_eq_of_fibres_iff_on_supp μ (X := fun ω => (X ω, Y ω)) (Y := fun ω => (X ω, Y' ω)) fun ω hω ω' hOmegaMem18 => by
+      simp only [Prod.mk.injEq, h ω hω ω' hOmegaMem18], FiniteDistribution.partition_entropy_eq_of_fibres_iff_on_supp μ h]
 
 private theorem distance_potential_eq_of_agreement (P : Finset (HeightOneSpectrum (𝓞 K))) (B C : Finset K) (σ τ : SumProductState K)
     (hA : τ.A' = σ.A') (hres : localBallFamily P τ.n = localBallFamily P σ.n)
     (hl : ∀ a ∈ σ.A', ∀ a' ∈ σ.A', τ.lam.r a a' ↔ σ.lam.r a a')
     (hm : ∀ c ∈ C, ∀ c' ∈ C, τ.mu.r c c' ↔ σ.mu.r c c')
     (hF : ∀ x ∈ σ.A' ×ˢ C, ∀ y ∈ σ.A' ×ˢ C, τ.F.r x y ↔ σ.F.r x y) : τ.distancePotential P B C = σ.distancePotential P B C := by
-  have hDistEq : τ.extendedGroupLaw B C = σ.extendedGroupLaw B C := by unfold SumProductState.extendedGroupLaw; rw [hA]
+  have hLawEq : τ.extendedGroupLaw B C = σ.extendedGroupLaw B C := by unfold SumProductState.extendedGroupLaw; rw [hA]
   have hs : ∀ ω ∈ (σ.extendedGroupLaw B C).supp, ω.1 ∈ σ.A' ∧ ω.2.1 ∈ B ∧ ω.2.2 ∈ C := fun ω hω => by
     simpa [SumProductState.extendedGroupLaw, FiniteDistribution.uniform2] using hω
-  have hEstimate13 : (σ.extendedGroupLaw B C).condEntropy (fun ω => ω.1) (fun ω => Quotient.mk τ.lam ω.1) =
+  have hCondLamEq : (σ.extendedGroupLaw B C).condEntropy (fun ω => ω.1) (fun ω => Quotient.mk τ.lam ω.1) =
       (σ.extendedGroupLaw B C).condEntropy (fun ω => ω.1) (fun ω => Quotient.mk σ.lam ω.1) :=
-    cond_entropy_eq_of_same_fibres _ _ fun ω hω ω' hOmega => by
-      rw [Quotient.eq, Quotient.eq]; exact hl _ (hs ω' hOmega).1 _ (hs ω hω).1
-  have zilber_pink_of_orthogonal_to_both : (σ.extendedGroupLaw B C).condEntropy (fun ω => ω.2.2) (fun ω => Quotient.mk τ.mu ω.2.2) =
+    cond_entropy_eq_of_same_fibres _ _ fun ω hω ω' hOmegaMem18 => by
+      rw [Quotient.eq, Quotient.eq]; exact hl _ (hs ω' hOmegaMem18).1 _ (hs ω hω).1
+  have hCondMuEq : (σ.extendedGroupLaw B C).condEntropy (fun ω => ω.2.2) (fun ω => Quotient.mk τ.mu ω.2.2) =
       (σ.extendedGroupLaw B C).condEntropy (fun ω => ω.2.2) (fun ω => Quotient.mk σ.mu ω.2.2) :=
-    cond_entropy_eq_of_same_fibres _ _ fun ω hω ω' hOmega => by
-      rw [Quotient.eq, Quotient.eq]; exact hm _ (hs ω' hOmega).2.2 _ (hs ω hω).2.2
-  have all_statements_of_orthogonal_to_both : (σ.extendedGroupLaw B C).condEntropy (fun ω => ω.1 * ω.2.2) (fun ω => Quotient.mk τ.F (ω.1, ω.2.2)) =
+    cond_entropy_eq_of_same_fibres _ _ fun ω hω ω' hOmegaMem18 => by
+      rw [Quotient.eq, Quotient.eq]; exact hm _ (hs ω' hOmegaMem18).2.2 _ (hs ω hω).2.2
+  have hCondFEq : (σ.extendedGroupLaw B C).condEntropy (fun ω => ω.1 * ω.2.2) (fun ω => Quotient.mk τ.F (ω.1, ω.2.2)) =
       (σ.extendedGroupLaw B C).condEntropy (fun ω => ω.1 * ω.2.2) (fun ω => Quotient.mk σ.F (ω.1, ω.2.2)) :=
-    cond_entropy_eq_of_same_fibres _ _ fun ω hω ω' hOmega => by
+    cond_entropy_eq_of_same_fibres _ _ fun ω hω ω' hOmegaMem18 => by
       rw [Quotient.eq, Quotient.eq]
-      exact hF (ω'.1, ω'.2.2) (Finset.mem_product.2 ⟨(hs ω' hOmega).1, (hs ω' hOmega).2.2⟩) (ω.1, ω.2.2)
+      exact hF (ω'.1, ω'.2.2) (Finset.mem_product.2 ⟨(hs ω' hOmegaMem18).1, (hs ω' hOmegaMem18).2.2⟩) (ω.1, ω.2.2)
         (Finset.mem_product.2 ⟨(hs ω hω).1, (hs ω hω).2.2⟩)
   unfold distancePotential
-  rw [hDistEq, hres, hEstimate13, zilber_pink_of_orthogonal_to_both, all_statements_of_orthogonal_to_both]
+  rw [hLawEq, hres, hCondLamEq, hCondMuEq, hCondFEq]
 
 private theorem lex_lt_of_refinement_progress (P : Finset (HeightOneSpectrum (𝓞 K))) (A B C : Finset K) (σ τ : SumProductState K)
     (hA : τ.A' = σ.A') (hr : σ.n ≤ τ.n ∧ τ.lam ≤ σ.lam ∧ τ.mu ≤ σ.mu ∧ τ.F ≤ σ.F)
@@ -292,24 +292,24 @@ private theorem lex_lt_of_refinement_progress (P : Finset (HeightOneSpectrum (�
     rw [hA]; intro x hx; simp only [Finset.mem_filter] at hx ⊢; exact ⟨hx.1, hl hx.2⟩
   have s2 : (C ×ˢ C).filter (fun p => τ.mu.r p.1 p.2) ⊆ (C ×ˢ C).filter (fun p => σ.mu.r p.1 p.2) := by
     intro x hx; simp only [Finset.mem_filter] at hx ⊢; exact ⟨hx.1, hm hx.2⟩
-  have hSumEstimate3 : ((τ.A' ×ˢ C) ×ˢ (τ.A' ×ˢ C)).filter (fun p => τ.F.r p.1 p.2) ⊆
+  have hFilterSub : ((τ.A' ×ˢ C) ×ˢ (τ.A' ×ˢ C)).filter (fun p => τ.F.r p.1 p.2) ⊆
       ((σ.A' ×ˢ C) ×ˢ (σ.A' ×ˢ C)).filter (fun p => σ.F.r p.1 p.2) := by
     rw [hA]; intro x hx; simp only [Finset.mem_filter] at hx ⊢; exact ⟨hx.1, hF hx.2⟩
   have c1 := Finset.card_le_card s1
   have c2 := Finset.card_le_card s2
-  have finiteness_branch_of_auxiliary_results := Finset.card_le_card hSumEstimate3
-  have hLabelBound : relatedPairCount C τ ≤ relatedPairCount C σ := by unfold relatedPairCount; omega
+  have hCardLe73 := Finset.card_le_card hFilterSub
+  have hInputBoundLe : relatedPairCount C τ ≤ relatedPairCount C σ := by unfold relatedPairCount; omega
   have hnl : ∀ q ∈ P, (bound P A + 1 - τ.n q).toNat ≤ (bound P A + 1 - σ.n q).toNat :=
     fun q _ => by have : σ.n q ≤ τ.n q := hn q; omega
   have hstrict : (∃ q ∈ P, σ.n q < τ.n q) → remainingValuationDepth P A τ < remainingValuationDepth P A σ := by
     rintro ⟨q, hq, hlt⟩
     exact Finset.sum_lt_sum hnl ⟨q, hq, by have := hle q hq; omega⟩
   rw [hA]
-  rcases lt_or_eq_of_le hLabelBound with hlt | heq
+  rcases lt_or_eq_of_le hInputBoundLe with hlt | heq
   · exact Prod.Lex.right _ (Prod.Lex.left _ _ hlt)
   rw [heq]
   refine Prod.Lex.right _ (Prod.Lex.right _ (hstrict ?_))
-  rcases h with hWeightDiff | ⟨q, hq, hInd2⟩
+  rcases h with hLeft | ⟨q, hq, hqEq3⟩
   · by_contra hno
     push Not at hno
     have hneq : ∀ q ∈ P, τ.n q = σ.n q := fun q hq => le_antisymm (hno q hq) (hn q)
@@ -320,15 +320,15 @@ private theorem lex_lt_of_refinement_progress (P : Finset (HeightOneSpectrum (�
       · rw [hneq q hq]
       · rfl
     unfold relatedPairCount at heq
-    have hKPow := Finset.eq_of_subset_of_card_le s1 (by omega)
+    have hEqS1 := Finset.eq_of_subset_of_card_le s1 (by omega)
     have E2 := Finset.eq_of_subset_of_card_le s2 (by omega)
-    have GeometricPointStabilizers := Finset.eq_of_subset_of_card_le hSumEstimate3 (by omega)
-    refine absurd (distance_potential_eq_of_agreement P B C σ τ hA hres ?_ ?_ ?_) hWeightDiff.ne
+    have hEqSub := Finset.eq_of_subset_of_card_le hFilterSub (by omega)
+    refine absurd (distance_potential_eq_of_agreement P B C σ τ hA hres ?_ ?_ ?_) hLeft.ne
     · intro a ha a' ha'
       refine ⟨fun h => hl h, fun h => ?_⟩
       have hx : (a, a') ∈ (σ.A' ×ˢ σ.A').filter (fun p => σ.lam.r p.1 p.2) :=
         Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨ha, ha'⟩, h⟩
-      rw [← hKPow] at hx
+      rw [← hEqS1] at hx
       exact (Finset.mem_filter.1 hx).2
     · intro c hc c' hc'
       refine ⟨fun h => hm h, fun h => ?_⟩
@@ -340,9 +340,9 @@ private theorem lex_lt_of_refinement_progress (P : Finset (HeightOneSpectrum (�
       refine ⟨fun h => hF h, fun h => ?_⟩
       have hz : (x, y) ∈ ((σ.A' ×ˢ C) ×ˢ (σ.A' ×ˢ C)).filter (fun p => σ.F.r p.1 p.2) :=
         Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨hx, hy⟩, h⟩
-      rw [← GeometricPointStabilizers] at hz
+      rw [← hEqSub] at hz
       exact (Finset.mem_filter.1 hz).2
-  · exact ⟨q, hq, by rw [hInd2, Function.update_self]; omega⟩
+  · exact ⟨q, hq, by rw [hqEq3, Function.update_self]; omega⟩
 
 private theorem standard_restrict (P : Finset (HeightOneSpectrum (𝓞 K))) (A C : Finset K) (σ : SumProductState K)
     (hWitness : σ.IsStandard P A C) (D : Finset K) (hD : D ⊆ σ.A') (hD0 : D.Nonempty) :
@@ -382,22 +382,22 @@ private theorem cond_entropy_split_bounds (hE : EntropyBasics) {α β : Type} (B
   have hs : σ.A' ×ˢ B ×ˢ C \ D ×ˢ B ×ˢ C = (σ.A' \ D) ×ˢ B ×ˢ C := by
     ext ⟨a, b, c⟩; simp only [Finset.mem_sdiff, Finset.mem_product]; tauto
   have ht : D ×ˢ B ×ˢ C ⊆ σ.A' ×ˢ B ×ˢ C := Finset.product_subset_product_left hD
-  have hPos12 : (D ×ˢ B ×ˢ C).Nonempty := hD0.product (hB.product hC)
+  have hNonempty19 : (D ×ˢ B ×ˢ C).Nonempty := hD0.product (hB.product hC)
   have hu0 : (σ.A' ×ˢ B ×ˢ C \ D ×ˢ B ×ˢ C).Nonempty := by rw [hs]; exact hSizePos2.product (hB.product hC)
-  have hNonneg : (0 : ℝ) < #σ.A' := by exact_mod_cast (hD0.mono hD).card_pos
+  have hCardSigmaPos : (0 : ℝ) < #σ.A' := by exact_mod_cast (hD0.mono hD).card_pos
   have hB0 : (0 : ℝ) < #B := by exact_mod_cast hB.card_pos
-  have hCNonneg : (0 : ℝ) < #C := by exact_mod_cast hC.card_pos
+  have hCCardPos : (0 : ℝ) < #C := by exact_mod_cast hC.card_pos
   have p1 : (#(D ×ˢ B ×ˢ C) / #(σ.A' ×ˢ B ×ˢ C) : ℝ) = #D / #σ.A' := by
     simp only [Finset.card_product, Nat.cast_mul]; field_simp
   have p2 : (#(σ.A' ×ˢ B ×ˢ C \ D ×ˢ B ×ˢ C) / #(σ.A' ×ˢ B ×ˢ C) : ℝ) = #(σ.A' \ D) / #σ.A' := by
     rw [hs]; simp only [Finset.card_product, Nat.cast_mul]; field_simp
-  have homogeneous_eq_span_variable_pow := FiniteDistribution.uniform_is_probability (hPos12.mono ht)
-  have split := FiniteDistribution.uniform_cond_entropy_split _ _ X Y ht hPos12 hu0
+  have hProb := FiniteDistribution.uniform_is_probability (hNonempty19.mono ht)
+  have split := FiniteDistribution.uniform_cond_entropy_split _ _ X Y ht hNonempty19 hu0
   rw [p1, p2, hs] at split
-  have h1 := FiniteDistribution.cond_entropy_le_log_two_add_split hE _ homogeneous_eq_span_variable_pow (hPos12.mono ht) X Y (· ∈ D ×ˢ B ×ˢ C)
-  have h2 := (hE (FiniteDistribution.uniform2 (σ.A' ×ˢ B ×ˢ C)) X Y (fun ω => (Y ω, ω ∈ D ×ˢ B ×ˢ C)) homogeneous_eq_span_variable_pow).2.2.2.1
+  have h1 := FiniteDistribution.cond_entropy_le_log_two_add_split hE _ hProb (hNonempty19.mono ht) X Y (· ∈ D ×ˢ B ×ˢ C)
+  have h2 := (hE (FiniteDistribution.uniform2 (σ.A' ×ˢ B ×ˢ C)) X Y (fun ω => (Y ω, ω ∈ D ×ˢ B ×ˢ C)) hProb).2.2.2.1
     fun _ _ _ _ h => congrArg Prod.fst h
-  have h3 := (hE (FiniteDistribution.uniform2 (D ×ˢ B ×ˢ C)) X Y X (FiniteDistribution.uniform_is_probability hPos12)).1
+  have h3 := (hE (FiniteDistribution.uniform2 (D ×ˢ B ×ˢ C)) X Y X (FiniteDistribution.uniform_is_probability hNonempty19)).1
   have h4 : (0 : ℝ) ≤ #D / #σ.A' := by positivity
   show (FiniteDistribution.uniform2 (σ.A' ×ˢ B ×ˢ C)).condEntropy X Y ≤ _ ∧ _ ≤ (FiniteDistribution.uniform2 (σ.A' ×ˢ B ×ˢ C)).condEntropy X Y
   rw [split] at h1 h2
@@ -411,11 +411,11 @@ private theorem transfer_cost_le_weighted_split (hE : EntropyBasics) (P : Finset
       (#(σ.A' \ D) / #σ.A' : ℝ) * ({ σ with A' := σ.A' \ D } : SumProductState K).distancePotential P B C ≤ σ.distancePotential P B C := by
   obtain ⟨a1, -⟩ := cond_entropy_split_bounds hE B C σ D hD hD0 hSizePos2 hB hC (fun ω => ω.1) (fun ω => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1))
   obtain ⟨a2, -⟩ := cond_entropy_split_bounds hE B C σ D hD hD0 hSizePos2 hB hC (fun ω => ω.2.2) (fun ω => (ω.1 * ω.2.2, Quotient.mk σ.lam ω.1, Quotient.mk σ.mu ω.2.2))
-  obtain ⟨-, b1⟩ := cond_entropy_split_bounds hE B C σ D hD hD0 hSizePos2 hB hC (fun ω => ω.1) (fun ω => localBallFamily P σ.n ω.1)
-  obtain ⟨-, b2⟩ := cond_entropy_split_bounds hE B C σ D hD hD0 hSizePos2 hB hC (fun ω => ω.2.1) (fun ω => localBallFamily P σ.n ω.2.1)
-  obtain ⟨-, first_index_card_le_two_pow_T⟩ := cond_entropy_split_bounds hE B C σ D hD hD0 hSizePos2 hB hC (fun ω => ω.1) (fun ω => Quotient.mk σ.lam ω.1)
-  obtain ⟨-, first_construction_cost_le_size⟩ := cond_entropy_split_bounds hE B C σ D hD hD0 hSizePos2 hB hC (fun ω => ω.2.2) (fun ω => Quotient.mk σ.mu ω.2.2)
-  obtain ⟨-, first_size_le_two_pow_T⟩ := cond_entropy_split_bounds hE B C σ D hD hD0 hSizePos2 hB hC (fun ω => ω.1 * ω.2.2) (fun ω => Quotient.mk σ.F (ω.1, ω.2.2))
+  obtain ⟨-, hFirstBound23⟩ := cond_entropy_split_bounds hE B C σ D hD hD0 hSizePos2 hB hC (fun ω => ω.1) (fun ω => localBallFamily P σ.n ω.1)
+  obtain ⟨-, hSecondBound24⟩ := cond_entropy_split_bounds hE B C σ D hD hD0 hSizePos2 hB hC (fun ω => ω.2.1) (fun ω => localBallFamily P σ.n ω.2.1)
+  obtain ⟨-, hLamBound11⟩ := cond_entropy_split_bounds hE B C σ D hD hD0 hSizePos2 hB hC (fun ω => ω.1) (fun ω => Quotient.mk σ.lam ω.1)
+  obtain ⟨-, hMuSplit⟩ := cond_entropy_split_bounds hE B C σ D hD hD0 hSizePos2 hB hC (fun ω => ω.2.2) (fun ω => Quotient.mk σ.mu ω.2.2)
+  obtain ⟨-, hFSplit⟩ := cond_entropy_split_bounds hE B C σ D hD hD0 hSizePos2 hB hC (fun ω => ω.1 * ω.2.2) (fun ω => Quotient.mk σ.F (ω.1, ω.2.2))
   constructor
   · simp only [transferCost, extendedGroupLaw] at *; linarith
   · simp only [distancePotential, extendedGroupLaw, mul_add] at *; linarith
@@ -438,86 +438,86 @@ private theorem exists_decomposition_cost_bound (hE : EntropyBasics) (ε κ : �
     refine ⟨{σ}, h1, ?_⟩
     have := distance_potential_nonneg hE P σ hWitness.2.1 hB hC
     rw [h2]; nlinarith
-  obtain ⟨hS, hPD, hXD⟩ : ¬ σ.IsStuck P A B C ε κ R₀ ∧ ¬ σ.IsSeparated2 P ∧ ¬ σ.HasFewRepresentations B C R₀ := by tauto
-  have hle := depth_le_bound_of_not_injective P A σ hWitness.1 hPD
-  have hNondeg : ∃ a ∈ σ.A', ∃ a' ∈ σ.A', a ≠ a' ∧ localBallFamily P σ.n a = localBallFamily P σ.n a' := by
+  obtain ⟨hS, hNotDichot, hXD⟩ : ¬ σ.IsStuck P A B C ε κ R₀ ∧ ¬ σ.IsSeparated2 P ∧ ¬ σ.HasFewRepresentations B C R₀ := by tauto
+  have hle := depth_le_bound_of_not_injective P A σ hWitness.1 hNotDichot
+  have hCollision : ∃ a ∈ σ.A', ∃ a' ∈ σ.A', a ≠ a' ∧ localBallFamily P σ.n a = localBallFamily P σ.n a' := by
     by_contra h
     push Not at h
-    exact hPD fun a ha a' ha' he => by_contra fun hNonzero => h a ha a' ha' hNonzero he
-  by_cases hSplit12 : ∃ τ₁ τ₂, IsGoodSplit P A B C σ τ₁ τ₂ ε
-  · obtain ⟨τ₁, τ₂, ⟨hv1, hVSpec3, hd, hu, hr⟩, hl, hp⟩ := hSplit12
+    exact hNotDichot fun a ha a' ha' he => by_contra fun hNonzero => h a ha a' ha' hNonzero he
+  by_cases hSplitExists : ∃ τ₁ τ₂, IsGoodSplit P A B C σ τ₁ τ₂ ε
+  · obtain ⟨τ₁, τ₂, ⟨hv1, hv2, hd, hu, hr⟩, hl, hp⟩ := hSplitExists
     have hr1 := hr τ₁ (by simp)
-    have hR5 := hr τ₂ (by simp)
-    have hSigma : (0 : ℝ) < #σ.A' := by exact_mod_cast hWitness.2.1.card_pos
-    rcases hVSpec3 with hExpBound | hVSpec3
-    · have hA1 : τ₁.A' = σ.A' := by rw [← hu, hExpBound, Finset.union_empty]
+    have hRefines5 := hr τ₂ (by simp)
+    have hCardPos11 : (0 : ℝ) < #σ.A' := by exact_mod_cast hWitness.2.1.card_pos
+    rcases hv2 with hTau2Empty | hv2
+    · have hA1 : τ₁.A' = σ.A' := by rw [← hu, hTau2Empty, Finset.union_empty]
       have hlt := lex_lt_of_refinement_progress P A B C σ τ₁ hA1 hr1 hle (by
         rcases hp with hp | ⟨-, -, -, -, -, hq⟩
-        · left; simpa [mean2, hA1, hExpBound, hSigma.ne'] using hp
+        · left; simpa [mean2, hA1, hTau2Empty, hCardPos11.ne'] using hp
         · exact Or.inr hq)
       obtain ⟨L, hL, hm⟩ := ih τ₁ hlt hv1
       obtain ⟨hL', he⟩ := lift_decomposition_of_same_set    P A B C ε κ R₀ σ τ₁ L hL hA1 hr1
       refine ⟨L, hL', ?_⟩
       rw [he]
-      simp only [mean2, hA1, hExpBound, Finset.card_empty, Nat.cast_zero, zero_div, zero_mul, add_zero,
-        div_self hSigma.ne', one_mul] at hl
+      simp only [mean2, hA1, hTau2Empty, Finset.card_empty, Nat.cast_zero, zero_div, zero_mul, add_zero,
+        div_self hCardPos11.ne', one_mul] at hl
       linarith
     · have hn1 := hv1.2.1
-      have hn2 := hVSpec3.2.1
+      have hn2 := hv2.2.1
       have hs1 : τ₁.A' ⊂ σ.A' := by
         rw [← hu]; exact Finset.ssubset_iff_subset_ne.2 ⟨Finset.subset_union_left, fun h => by
           obtain ⟨x, hx⟩ := hn2
           exact Finset.disjoint_left.1 hd (h ▸ Finset.mem_union_right _ hx) hx⟩
-      have hSqrtLe4 : τ₂.A' ⊂ σ.A' := by
+      have hStrictSubset : τ₂.A' ⊂ σ.A' := by
         rw [← hu]; exact Finset.ssubset_iff_subset_ne.2 ⟨Finset.subset_union_right, fun h => by
           obtain ⟨x, hx⟩ := hn1
           exact Finset.disjoint_right.1 hd (h ▸ Finset.mem_union_left _ hx) hx⟩
       obtain ⟨L₁, hL₁, hm₁⟩ := ih τ₁ (Prod.Lex.left _ _ (Finset.card_lt_card hs1)) hv1
-      obtain ⟨L₂, hL₂, hm₂⟩ := ih τ₂ (Prod.Lex.left _ _ (Finset.card_lt_card hSqrtLe4)) hVSpec3
-      obtain ⟨h, hsum⟩ := union_decompositions P A B C ε κ R₀ σ τ₁ τ₂ L₁ L₂ hL₁ hL₂ hr1 hR5 hd hu hn1 hn2
+      obtain ⟨L₂, hL₂, hm₂⟩ := ih τ₂ (Prod.Lex.left _ _ (Finset.card_lt_card hStrictSubset)) hv2
+      obtain ⟨h, hsum⟩ := union_decompositions P A B C ε κ R₀ σ τ₁ τ₂ L₁ L₂ hL₁ hL₂ hr1 hRefines5 hd hu hn1 hn2
       refine ⟨L₁ ∪ L₂, h, ?_⟩
       rw [hsum]
       have hp1 : (0 : ℝ) ≤ #τ₁.A' / #σ.A' := by positivity
       have hp2 : (0 : ℝ) ≤ #τ₂.A' / #σ.A' := by positivity
       have hPAux3 : (#τ₁.A' / #σ.A' : ℝ) + #τ₂.A' / #σ.A' = 1 := by
-        rw [← add_div, div_eq_one_iff_eq hSigma.ne', ← hu, Finset.card_union_of_disjoint hd, Nat.cast_add]
+        rw [← add_div, div_eq_one_iff_eq hCardPos11.ne', ← hu, Finset.card_union_of_disjoint hd, Nat.cast_add]
       unfold mean2 at hl
       nlinarith [mul_le_mul_of_nonneg_left hm₁ hp1, mul_le_mul_of_nonneg_left hm₂ hp2]
-  · have hBadCard : κ / 2 * #σ.A' ≤ #(σ.badLocus B C R₀) := by
+  · have hBadLarge : κ / 2 * #σ.A' ≤ #(σ.badLocus B C R₀) := by
       by_contra h
       push Not at h
-      exact hS ⟨hWitness, hNondeg, h, fun τ₁ τ₂ hc => hSplit12 ⟨τ₁, τ₂, hc⟩⟩
-    have hSigma : (0 : ℝ) < #σ.A' := by exact_mod_cast hWitness.2.1.card_pos
-    have hSubset26 : σ.badLocus B C R₀ ⊆ σ.A' := Finset.filter_subset _ _
+      exact hS ⟨hWitness, hCollision, h, fun τ₁ τ₂ hc => hSplitExists ⟨τ₁, τ₂, hc⟩⟩
+    have hCardPos11 : (0 : ℝ) < #σ.A' := by exact_mod_cast hWitness.2.1.card_pos
+    have hBadSub : σ.badLocus B C R₀ ⊆ σ.A' := Finset.filter_subset _ _
     have hD0 : (σ.badLocus B C R₀).Nonempty := by
       rw [← Finset.card_pos]
-      have : (0 : ℝ) < #(σ.badLocus B C R₀) := lt_of_lt_of_le (by positivity) hBadCard
+      have : (0 : ℝ) < #(σ.badLocus B C R₀) := lt_of_lt_of_le (by positivity) hBadLarge
       exact_mod_cast this
     have hSizePos2 : (σ.A' \ σ.badLocus B C R₀).Nonempty := by
       by_contra h
       rw [Finset.not_nonempty_iff_eq_empty, Finset.sdiff_eq_empty_iff_subset] at h
       exact hXD (small_fibres_of_subset_bad_locus B C R₀ σ h)
-    have hValEq3 := standard_restrict P A C σ hWitness _ hSubset26 hD0
-    have hvAux3 := standard_restrict P A C σ hWitness _ Finset.sdiff_subset hSizePos2
-    obtain ⟨quotient_mul_inclusion, hProdAux, hMBound2⟩ := ih { σ with A' := σ.A' \ σ.badLocus B C R₀ }
-      (Prod.Lex.left _ _ (Finset.card_lt_card (Finset.sdiff_ssubset hSubset26 hD0))) hvAux3
-    obtain ⟨hs1, hSqrtLe4⟩ := singleton_decomposition P A B C ε κ R₀ _ hValEq3 (Or.inr (Or.inr (small_fibres_on_bad_locus B C R₀ σ)))
-    obtain ⟨h, hsum⟩ := union_decompositions P A B C ε κ R₀ σ _ _ _ quotient_mul_inclusion hs1 hProdAux
+    have hRestrict := standard_restrict P A C σ hWitness _ hBadSub hD0
+    have hRestrictDiff := standard_restrict P A C σ hWitness _ Finset.sdiff_subset hSizePos2
+    obtain ⟨quotient_mul_inclusion, hIhMid, hIhLast⟩ := ih { σ with A' := σ.A' \ σ.badLocus B C R₀ }
+      (Prod.Lex.left _ _ (Finset.card_lt_card (Finset.sdiff_ssubset hBadSub hD0))) hRestrictDiff
+    obtain ⟨hs1, hStrictSubset⟩ := singleton_decomposition P A B C ε κ R₀ _ hRestrict (Or.inr (Or.inr (small_fibres_on_bad_locus B C R₀ σ)))
+    obtain ⟨h, hsum⟩ := union_decompositions P A B C ε κ R₀ σ _ _ _ quotient_mul_inclusion hs1 hIhMid
       ⟨le_rfl, le_rfl, le_rfl, le_rfl⟩ ⟨le_rfl, le_rfl, le_rfl, le_rfl⟩ Finset.disjoint_sdiff
-      (Finset.union_sdiff_of_subset hSubset26) hD0 hSizePos2
+      (Finset.union_sdiff_of_subset hBadSub) hD0 hSizePos2
     refine ⟨_, h, ?_⟩
-    rw [hsum, hSqrtLe4]
-    obtain ⟨hc1, hcBound3⟩ := transfer_cost_le_weighted_split hE P B C σ _ hSubset26 hD0 hSizePos2 hB hC
-    have hpAux3 : (0 : ℝ) ≤ #(σ.A' \ σ.badLocus B C R₀) / #σ.A' := by positivity
+    rw [hsum, hStrictSubset]
+    obtain ⟨hc1, hc2⟩ := transfer_cost_le_weighted_split hE P B C σ _ hBadSub hD0 hSizePos2 hB hC
+    have hRatioNonneg : (0 : ℝ) ≤ #(σ.A' \ σ.badLocus B C R₀) / #σ.A' := by positivity
     have hPAux3 : (#(σ.badLocus B C R₀) / #σ.A' : ℝ) + #(σ.A' \ σ.badLocus B C R₀) / #σ.A' = 1 := by
-      rw [← add_div, div_eq_one_iff_eq hSigma.ne', ← Nat.cast_add, add_comm, Finset.card_sdiff_add_card_eq_card hSubset26]
-    have hpAux : κ / 2 ≤ (#(σ.badLocus B C R₀) / #σ.A' : ℝ) := by rw [le_div_iff₀ hSigma]; exact hBadCard
-    have hLogTwo2 : 2 * Real.log 2 ≤ 4 * Real.log 2 / κ * (#(σ.badLocus B C R₀) / #σ.A' : ℝ) := by
+      rw [← add_div, div_eq_one_iff_eq hCardPos11.ne', ← Nat.cast_add, add_comm, Finset.card_sdiff_add_card_eq_card hBadSub]
+    have hBadRatioGe : κ / 2 ≤ (#(σ.badLocus B C R₀) / #σ.A' : ℝ) := by rw [le_div_iff₀ hCardPos11]; exact hBadLarge
+    have hLogTwoLe : 2 * Real.log 2 ≤ 4 * Real.log 2 / κ * (#(σ.badLocus B C R₀) / #σ.A' : ℝ) := by
       have h2 : 0 ≤ Real.log 2 := Real.log_nonneg one_le_two
       calc 2 * Real.log 2 = 4 * Real.log 2 / κ * (κ / 2) := by field_simp; ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left hpAux (by positivity)
+        _ ≤ _ := mul_le_mul_of_nonneg_left hBadRatioGe (by positivity)
     have hFilteredState := distance_potential_nonneg hE P ({ σ with A' := σ.A' \ σ.badLocus B C R₀ } : SumProductState K) hSizePos2 hB hC
-    nlinarith [mul_le_mul_of_nonneg_left hMBound2 hpAux3, mul_le_mul_of_nonneg_left hcBound3 hε.le]
+    nlinarith [mul_le_mul_of_nonneg_left hIhLast hRatioNonneg, mul_le_mul_of_nonneg_left hc2 hε.le]
 
 theorem sum_product_state_decomposition : DecompositionLemma := by
   intro hE ε κ R₀ K _ _ P A B C σ₀ hε hκ _ hB hC _ hWitness

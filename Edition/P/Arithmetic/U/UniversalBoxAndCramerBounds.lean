@@ -101,7 +101,7 @@ section
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate
-open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.One ArithmeticCore.V.WittConstruction
+open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.One ArithmeticCore.V.Lifts3
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open Fintype (card)

@@ -9,13 +9,13 @@ public import P.Consequences.D.DenominatorRadicalHeightBound
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults IsDedekindDomain NumberField Real
 
 theorem local_height_le_of_pole_divisibility : LogRadicalHeightBound := by
-  intro F _ _ x p hp hDivEq2
-  refine DenominatorRadicalBounds.log_denominator_radical_le x hp.one_lt.le fun w hw hwp => hDivEq2 w hwp ?_
+  intro F _ _ x p hp hBound
+  refine DenominatorRadicalBounds.log_denominator_radical_le x hp.one_lt.le fun w hw hwp => hBound w hwp ?_
   have hx : x ≠ 0 := by
     rintro rfl
     simp at hw
@@ -23,4 +23,4 @@ theorem local_height_le_of_pole_divisibility : LogRadicalHeightBound := by
   by_contra hneg
   exact (not_le.mpr hw) (h.mpr (not_lt.mp hneg))
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

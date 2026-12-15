@@ -47,8 +47,8 @@ def ImplicitChartRelation.M {R : Type} [CommRing R] [Algebra K R] {s H : ℕ} {�
 structure FilteredChartTree {R : Type} [CommRing R] [Algebra K R] {s H : ℕ} (Φ : filtrationScore K R s H) (g : ℕ)
     (B : Type) where
   ξ : B → Fin s → R
-  combined : B → Fin s → R
-  inv : ∀ β i, ξ β i * combined β i = 1 ∧ ξ β i ∈ Φ.F 1 ∧ combined β i ∈ Φ.F 1
+  xiInv : B → Fin s → R
+  inv : ∀ β i, ξ β i * xiInv β i = 1 ∧ ξ β i ∈ Φ.F 1 ∧ xiInv β i ∈ Φ.F 1
   root : B
   par : B → B
   rk : B → ℕ
@@ -58,8 +58,8 @@ structure FilteredChartTree {R : Type} [CommRing R] [Algebra K R] {s H : ℕ} (�
   E : ∀ β, β ≠ root → ImplicitChartRelation p K Φ g (ξ (par β) (pos β)) (ξ β)
   step : ∀ β h, rk (par β) < rk β ∧ (E β h).i₀ = pos β ∧ ∀ i ≠ pos β, ξ (par β) i = ξ β i
   jac : B → R
-  hJacRoot : jac root = 1
-  jacStep : ∀ β h, jac β = jac (par β) * (E β h).M
+  jac_root : jac root = 1
+  jac_step : ∀ β h, jac β = jac (par β) * (E β h).M
 structure FilteredChartTree.CoordinateFamily {R : Type} [CommRing R] [Algebra K R] {s H : ℕ} {Φ : filtrationScore K R s H} {g : ℕ}
     {B : Type} (𝒯 : FilteredChartTree p K Φ g B) (m : ℕ) (A : Type) [CommRing A] [Algebra K A] where
   f : R →ₐ[K] A

@@ -41,7 +41,7 @@ theorem sum_map_filter_univ_to_list {α : Type} [Fintype α] (q : α → Bool) (
 
 end lists
 
-section generic2
+section PrimeFieldEstimates
 variable {ι V : Type} [Fintype ι] [DecidableEq ι] {p : ℕ} [Fact p.Prime] {dep : ι → ℕ} {N : ℝ}
   {y : V → ι → ℤ}
 
@@ -94,7 +94,7 @@ theorem weighted_rule_gain_le2 {r : Rule2 ι V} {o : V} {dp : V → ι → ℝ} 
   rw [e] at hR
   exact hR
 
-end generic2
+end PrimeFieldEstimates
 
 section spec
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} {p : ℕ} [Fact p.Prime]
@@ -207,7 +207,7 @@ theorem stage_gain_bound_of_scale_bounds (h1f : TranslatedWeightCongruenceMonoto
   have hθ := hL.pos
   have hR : (0 : ℝ) < Size2.sz k := by exact_mod_cast (show 0 < Size2.sz k by have := Size2.hundred_le_lam k; omega)
   have hNPos : (0 : ℝ) < N := lt_of_lt_of_le hR hN
-  have hInitialBound : dimensionDepthBound (Fintype.card ι) n (depthScaleCeiling k s) < p := lt_trans hL.exists_bounded_coeffs_det_ne_zero hp
+  have hDepthLt : dimensionDepthBound (Fintype.card ι) n (depthScaleCeiling k s) < p := lt_trans hL.exists_bounded_coeffs_det_ne_zero hp
   have hM : ((k : ℕ) : ℝ) * N ≤ ((depthScaleCeiling k s : ℕ) : ℝ) * (errorThreshold2 k s * N) := by
     have h0 : (k : ℝ) / errorThreshold2 k s ≤ depthScaleCeiling k s := Nat.le_ceil _
     rw [div_le_iff₀ hθ] at h0
@@ -256,7 +256,7 @@ theorem stage_gain_bound_of_scale_bounds (h1f : TranslatedWeightCongruenceMonoto
         rw [hEvalEq]
         exact (hy _ l).of_dvd (pow_dvd_pow _ (coordinate_depth_le4 hn l))) subset_rfl hmem
     rwa [show 2 * errorThreshold2 k s * N = errorThreshold2 k s * N + errorThreshold2 k s * N by ring] at h3
-  have key := h2 (Fintype.card ι) n (depthScaleCeiling k s) p hInitialBound (PrimeCoordinates.PrimeFieldClosure p) (AuxiliaryBounds ι κ φ s) (coordinateDepth ι κ φ n s)
+  have key := h2 (Fintype.card ι) n (depthScaleCeiling k s) p hDepthLt (PrimeCoordinates.PrimeFieldClosure p) (AuxiliaryBounds ι κ φ s) (coordinateDepth ι κ φ n s)
     (stagePointPolynomial (Fintype.equivFin ι) ρ u i) k (stageSlots2 κ i) N (errorThreshold2 k s * N) (errorThreshold2 k s * N) q (coordinate_depth_le4 hn) hTotalDegLe
     (mul_pos hθ hNPos) hM hQ hgr (fun a => z ((Fintype.equivFin ι).symm a))
   refine h1f p (coordinateDepth ι κ φ n s) (fun l => eval (fun a => z ((Fintype.equivFin ι).symm a))
@@ -276,9 +276,9 @@ def quadraticErrorFactor (k : ℕ) : ℝ := (k : ℝ) ^ 2 / (3 * hEvalAux7 k)
 def inverseScaledGrowth (k s : ℕ) : ℝ := 1 / ((Size2.sz k : ℝ) * (growthScale k s 1 * hEvalAux7 k))
 
 private theorem inverse_twelve_square_pos3 {k : ℕ} (hk : 1 ≤ k) : 0 < hEvalAux7 k := by
-  have hkReal : (0 : ℝ) < k := by exact_mod_cast hk
+  have hkPosReal : (0 : ℝ) < k := by exact_mod_cast hk
   unfold hEvalAux7
-  exact div_pos one_pos (mul_pos (by norm_num) (pow_pos hkReal 2))
+  exact div_pos one_pos (mul_pos (by norm_num) (pow_pos hkPosReal 2))
 
 theorem inverse_twelve_square_div_sq_le_one3 {k : ℕ} (hk : 1 ≤ k) : hEvalAux7 k / (k : ℝ) ^ 2 ≤ 1 := by
   have hkOne : (1 : ℝ) ≤ k := by exact_mod_cast hk
@@ -289,16 +289,16 @@ theorem inverse_twelve_square_div_sq_le_one3 {k : ℕ} (hk : 1 ≤ k) : hEvalAux
   nlinarith
 
 private theorem growth_scale_pos {k s j : ℕ} (hk : 1 ≤ k) (hj : j ≠ 0) : 0 < growthScale k s j := by
-  have hkReal : (0 : ℝ) < k := by exact_mod_cast hk
+  have hkPosReal : (0 : ℝ) < k := by exact_mod_cast hk
   unfold growthScale
   rw [if_neg hj]
   apply mul_pos
   · unfold quadraticFactor
-    exact div_pos one_pos (mul_pos (by norm_num) (add_pos_of_nonneg_of_pos (sq_nonneg _) hkReal))
-  · exact pow_pos (div_pos (inverse_twelve_square_pos3 hk) (pow_pos hkReal 2)) _
+    exact div_pos one_pos (mul_pos (by norm_num) (add_pos_of_nonneg_of_pos (sq_nonneg _) hkPosReal))
+  · exact pow_pos (div_pos (inverse_twelve_square_pos3 hk) (pow_pos hkPosReal 2)) _
 
 theorem growth_scale_one_le {k s j : ℕ} (hk : 1 ≤ k) (hj : 1 ≤ j) : growthScale k s 1 ≤ growthScale k s j := by
-  have hkReal : (0 : ℝ) < k := by exact_mod_cast hk
+  have hkPosReal : (0 : ℝ) < k := by exact_mod_cast hk
   unfold growthScale
   rw [if_neg one_ne_zero, if_neg (by omega)]
   apply mul_le_mul_of_nonneg_left _ (by unfold quadraticFactor; positivity)
@@ -308,7 +308,7 @@ end size_and_grid_log_bounds
 
 theorem stage_relative_dimension_gain_bound : StageRelativeDimensionGainBound := by
   intro h1 h1f h2 ι κ φ _ _ _ n s k hι hκ hφ hn hnk hL z ρ u x p _ N y' dp dq hρ hu hp hN hNCubeLe hy hDeg
-    hGapLe hR
+    hParamBounds2 hR
   have hsk := hL.le
   have hk : 1 ≤ k := by omega
   have he := inverse_twelve_square_pos3 hk
@@ -387,11 +387,11 @@ theorem stage_relative_dimension_gain_bound : StageRelativeDimensionGainBound :=
             (fun l _ => Int.ModEq.refl _)))
       rw [hsum] at h
       exact h
-    have hGapFirst := hGapLe.2.1 i
-    have hStageI := hGapLe.2.2 i
+    have hGapFirst := hParamBounds2.2.1 i
+    have hStageI := hParamBounds2.2.2 i
     have hS0 : 0 ≤ ∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true),
         dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f) :=
-      Finset.sum_nonneg fun f hf => mul_nonneg (hGapLe.1 i f (Finset.mem_filter.1 hf).2) (le_max_left _ _)
+      Finset.sum_nonneg fun f hf => mul_nonneg (hParamBounds2.1 i f (Finset.mem_filter.1 hf).2) (le_max_left _ _)
     have hc : growthScale k s 1 ≤ growthScale k s (i + 1) := growth_scale_one_le hk (by omega)
     have hcpos : 0 < growthScale k s (i + 1) := growth_scale_pos hk (by omega)
     have heNeZero : hEvalAux7 k ≠ 0 := he.ne'

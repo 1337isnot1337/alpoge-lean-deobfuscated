@@ -23,11 +23,11 @@ structure TorusExtension (T : ProjectiveGroupFunctor ρ) (t : ℕ) : Type 1 wher
   proj : ∀ {R : Type} [CommRing R] [Algebra k R], CoordinateFamily R →+ T.CoordinateFamily R
   proj_map : ∀ {R S : Type} [CommRing R] [Algebra k R] [CommRing S] [Algebra k S] (f : R →ₐ[k] S) (P : CoordinateFamily R),
     proj (map f P) = T.map f (proj P)
-  torusElement : ∀ {R : Type} [CommRing R] [Algebra k R], Additive (Fin t → Rˣ) →+ CoordinateFamily R
+  embed16 : ∀ {R : Type} [CommRing R] [Algebra k R], Additive (Fin t → Rˣ) →+ CoordinateFamily R
   torusElementMap : ∀ {R S : Type} [CommRing R] [Algebra k R] [CommRing S] [Algebra k S] (f : R →ₐ[k] S) (u : Fin t → Rˣ),
-    map f (torusElement (.ofMul u)) = torusElement (.ofMul fun j => Units.map (f : R →* S) (u j))
-  torusElementInjective : ∀ {R : Type} [CommRing R] [Algebra k R], Function.Injective (torusElement (R := R))
-  exact : ∀ {R : Type} [CommRing R] [Algebra k R] (P : CoordinateFamily R), proj P = 0 ↔ ∃ u, torusElement u = P
+    map f (embed16 (.ofMul u)) = embed16 (.ofMul fun j => Units.map (f : R →* S) (u j))
+  torusElementInjective : ∀ {R : Type} [CommRing R] [Algebra k R], Function.Injective (embed16 (R := R))
+  exact : ∀ {R : Type} [CommRing R] [Algebra k R] (P : CoordinateFamily R), proj P = 0 ↔ ∃ u, embed16 u = P
   lift : ∀ {R : Type} [CommRing R] [Algebra k R] (P : T.CoordinateFamily R), ∃ s : Set R, Ideal.span s = ⊤ ∧ ∀ f ∈ s,
     ∃ Q : CoordinateFamily (Localization.Away f), proj Q = T.map (IsScalarTower.toAlgHom k R (Localization.Away f)) P
 

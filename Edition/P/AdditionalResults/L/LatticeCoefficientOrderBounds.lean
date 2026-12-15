@@ -11,8 +11,7 @@ import Mathlib.NumberTheory.ModularForms.EisensteinSeries.IsBoundedAtImInfty
 @[expose] public section
 
 namespace LargeGaloisImages.E
-open ArithmeticResults hiding CoeffFamily IsAdmissibleData triangularCoeff finiteProduct logTail singleLogTail
-    exponentSum2 normalizedProduct partialProduct
+open ArithmeticResults hiding CoeffFamily IsAdmissibleData triangularCoeff finiteProduct logTail singleLogTail exponentSum2 normalizedProduct partialProduct
   jExponent modularRatio firstCuspOrder secondCuspOrder truncatedSeries fourierTransformRow latticeCoeff summedCoeff AuxiliaryData
 
 open UpperHalfPlane Matrix Real Function.Periodic
@@ -37,7 +36,7 @@ theorem summable_exp_neg_det (τ₁ τ₂ : ℍ) {a : ℝ} (ha : 0 < a) :
   have d : (0 : ℝ) < X.1.det := Int.cast_pos.2 X.2.1
   have re := congrArg Complex.re X.2.2
   have im := congrArg Complex.im X.2.2
-  have one_le_y := τ₁.im_pos
+  have hImPos12 := τ₁.im_pos
   have y2 := τ₂.im_pos
   have k : ‖(X.1 1 0 : ℂ) * τ₁ + X.1 1 1‖ ^ 2 = X.1.det * τ₁.im / τ₂.im := by
     rw [eq_div_iff y2.ne', Complex.sq_norm, Complex.normSq_apply, det_fin_two]
@@ -65,24 +64,22 @@ theorem summable_weight_compatible (i : ℕ) {y : ℕ} (hy : 1 ≤ y) (U : Sub p
   · exact le_of_eq (by congr 2; ring)
   · positivity
 
-theorem IsAdmissibleData.latticeCoeff_le_scaled_weight (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t)
-    {X : EntrywiseBound} (h : 0 < X.det) :
+theorem IsAdmissibleData.latticeCoeff_le_scaled_weight (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t) {X : EntrywiseBound} (h : 0 < X.det) :
     (latticeCoeff c ψ X : ℝ) ≤ 2 * N₀ * wt t.1 t.2 ψ (reduceMod p X) X.det := by
   have w := weight_nonneg3 t.1 t.2 ψ (reduceMod p X) X.det
-  obtain ⟨-, -, -, hLow4, -, -, mem_closure_int, -⟩ := H.2.2 ψ hψ
+  obtain ⟨-, -, -, hPsiCondition, -, -, hBound152, -⟩ := H.2.2 ψ hψ
   obtain ⟨m, hm⟩ := Int.eq_ofNat_of_zero_le h.le
   unfold latticeCoeff
   split_ifs
   · rw [Int.cast_zero]; positivity
   rcases le_or_gt m m₀ with k | k
-  · have := (mem_closure_int m (reduceMod p X) (by omega) k (by rw [LargeGaloisImages.H.det_reduce, hm, Int.cast_natCast])).2
+  · have := (hBound152 m (reduceMod p X) (by omega) k (by rw [LargeGaloisImages.H.det_reduce, hm, Int.cast_natCast])).2
     rwa [hm, Int.cast_natCast]
-  · rw [hLow4 _ _ (by omega), Int.cast_zero]; positivity
+  · rw [hPsiCondition _ _ (by omega), Int.cast_zero]; positivity
 
-theorem IsAdmissibleData.le_latticeCoeff_of_small_matrix (H : IsAdmissibleData t N₀ m₀ c F) (hψ :
-    ψ.IsAdmissible13 t) (y2 : t.2 ≤ p ^ (4 - t.1)) {X : EntrywiseBound}
+theorem IsAdmissibleData.le_latticeCoeff_of_small_matrix (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t) (y2 : t.2 ≤ p ^ (4 - t.1)) {X : EntrywiseBound}
     (h : 0 < X.det) (hWitness : IsSmallMatrix t.2 ψ X) : (N₀ : ℤ) ≤ 1200 * latticeCoeff c ψ X := by
-  obtain ⟨-, -, -, -, -, -, mem_closure_int, -⟩ := H.2.2 ψ hψ
+  obtain ⟨-, -, -, -, -, -, hBound152, -⟩ := H.2.2 ψ hψ
   obtain ⟨m, hm⟩ := Int.eq_ofNat_of_zero_le h.le
   obtain ⟨a, b, d⟩ := hWitness
   rw [hm] at d
@@ -92,21 +89,20 @@ theorem IsAdmissibleData.le_latticeCoeff_of_small_matrix (H : IsAdmissibleData t
     (by rw [← pow_mul]; exact Nat.pow_le_pow_right (Fact.out : p.Prime).pos (by omega)))) H.2.1
   unfold latticeCoeff
   rw [if_neg fun ⟨k, g, e⟩ => a (by rw [e, LargeGaloisImages.H.reduce_smul3]; simp)]
-  have h1 := (mem_closure_int m (reduceMod p X) m0 k (by rw [LargeGaloisImages.H.det_reduce, hm, Int.cast_natCast])).1
+  have h1 := (hBound152 m (reduceMod p X) m0 k (by rw [LargeGaloisImages.H.det_reduce, hm, Int.cast_natCast])).1
   have r : (m : ℝ) ≤ √t.2 := le_sqrt_of_sq_le (by exact_mod_cast d')
-  have hrZeroCond : (0 : ℝ) < √t.2 := (Nat.cast_pos.2 m0).trans_le r
+  have hSqrtSndPos : (0 : ℝ) < √t.2 := (Nat.cast_pos.2 m0).trans_le r
   have h2 : (600 : ℝ)⁻¹ ≤ wt t.1 t.2 ψ (reduceMod p X) m := by
     refine le_add_of_le_of_nonneg ?_ (by positivity)
     rw [if_pos b]
     refine (inv_anti₀ (exp_pos _) exp_two_pi_lt_six_hundred.le).trans ?_
-    rw [← exp_neg, exp_le_exp, le_div_iff₀ hrZeroCond]
+    rw [← exp_neg, exp_le_exp, le_div_iff₀ hSqrtSndPos]
     nlinarith [pi_pos]
   rw [hm, ← Int.cast_le (R := ℝ)]
   push_cast
   nlinarith [mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg (α := ℝ) N₀)]
 
-theorem exists_order_between_lo_and_convolve (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t)
-    (one_le_y : 1 ≤ t.2) (y2 : t.2 ≤ p ^ (4 - t.1)) (τ₁ τ₂ : ℍ)
+theorem exists_order_between_lo_and_convolve (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t) (hImPos12 : 1 ≤ t.2) (y2 : t.2 ≤ p ^ (4 - t.1)) (τ₁ τ₂ : ℍ)
     (o : ℕ∞) (lo' : ∀ s : Finset EntrywiseBound, (∀ X ∈ s, IsMobiusTransform X τ₁ τ₂ ∧ -X ∉ s) →
       ((24 * ∑ X ∈ s, latticeCoeff c ψ X).toNat : ℕ∞) ≤ o)
     (hi : ∃ s : Finset EntrywiseBound, (∀ X ∈ s, IsMobiusTransform X τ₁ τ₂) ∧ o ≤ (24 * ∑ X ∈ s, latticeCoeff c ψ X).toNat) :
@@ -129,13 +125,13 @@ theorem exists_order_between_lo_and_convolve (H : IsAdmissibleData t N₀ m₀ c
       simp only [neg_apply] at b
       omega⟩)
     have h2 : S ⊆ s' ∪ s'.image Neg.neg := fun X a => by
-      obtain ⟨a1, a2, a3, hMulLeftLe⟩ := (hS X).1 a
+      obtain ⟨a1, a2, a3, hMatrixCondition⟩ := (hS X).1 a
       by_cases b : 0 < X 0 0 ∨ X 0 0 = 0 ∧ 0 < X 1 0
       · exact Finset.mem_union_left _ (Finset.mem_filter.2 ⟨a, b⟩)
       have r : reduceMod p (-X) = -reduceMod p X := by ext; simp
       refine Finset.mem_union_right _ (Finset.mem_image.2 ⟨-X, Finset.mem_filter.2 ⟨(hS _).2
         ⟨neg_one_smul ℤ X ▸ (LargeGaloisImages.H.affineCompatible_smul_iff (by simp)).2 a1, r ▸ neg_ne_zero.2 a2, r ▸ neg_mem a3,
-          by simpa [det_neg] using hMulLeftLe⟩, ?_⟩, neg_neg X⟩)
+          by simpa [det_neg] using hMatrixCondition⟩, ?_⟩, neg_neg X⟩)
       have : ¬(X 0 0 = 0 ∧ X 1 0 = 0) := fun z => by simpa [det_fin_two, z] using a1.1
       simp only [neg_apply]
       omega
@@ -153,7 +149,7 @@ theorem exists_order_between_lo_and_convolve (H : IsAdmissibleData t N₀ m₀ c
   · have m0 : 0 ≤ weightedIsogenySum t.1 t.2 ψ τ₁ τ₂ := tsum_nonneg fun _ => weight_nonneg3 _ _ _ _ _
     have h1 : ∑ X ∈ s, wt t.1 t.2 ψ (reduceMod p X) X.det ≤ weightedIsogenySum t.1 t.2 ψ τ₁ τ₂ := by
       rw [← Finset.sum_subtype_of_mem _ hs]
-      exact (summable_weight_compatible t.1 one_le_y ψ τ₁ τ₂).sum_le_tsum _ fun _ _ => weight_nonneg3 _ _ _ _ _
+      exact (summable_weight_compatible t.1 hImPos12 ψ τ₁ τ₂).sum_le_tsum _ fun _ _ => weight_nonneg3 _ _ _ _ _
     have h2 := Finset.sum_le_sum fun X a => H.latticeCoeff_le_scaled_weight hψ (hs X a).1
     rw [← Finset.mul_sum, ← Int.cast_sum] at h2
     have h3 := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg (α := ℝ) N₀)

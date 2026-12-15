@@ -76,26 +76,26 @@ private lemma special_family_rescaling_identities {K : Type} [Field K] (j₀ : �
       ring
     · simp only [specialJLaurentCurve, specialJFamily, ite_true, map_mul, map_neg, map_ofNat, hX]
       ring
-  · have hThetaPow3 : θ ^ 3 = 1 := by linear_combination (θ - 1) * hθ
-    have hTheta : θ ≠ 0 := by
+  · have hThetaCube : θ ^ 3 = 1 := by linear_combination (θ - 1) * hθ
+    have hThetaNeZero : θ ≠ 0 := by
       rintro rfl
       norm_num at hθ
-    have hSmallE : (HahnSeries.ofPowerSeries ℤ K (C θ)) ^ 3 = 1 := by
-      rw [← map_pow, ← map_pow,     hThetaPow3, map_one, map_one]
+    have hMappedThetaCube : (HahnSeries.ofPowerSeries ℤ K (C θ)) ^ 3 = 1 := by
+      rw [← map_pow, ← map_pow,     hThetaCube, map_one, map_one]
     have he0 : HahnSeries.ofPowerSeries ℤ K (C θ) ≠ 0 := by
       intro h
-      have h3 := hSmallE
+      have h3 := hMappedThetaCube
       rw [h] at h3
       norm_num at h3
     have h0 : ¬ ((0 : ℤ) = 1728)    := by norm_num
     simp only [parameterScale,             laurentXScale, laurentYScale, h0, ite_false] at hX ⊢
     refine ⟨by simp [specialJLaurentCurve,       specialJFamily], by simp [specialJLaurentCurve, specialJFamily],
-      by simp [specialJLaurentCurve,             specialJFamily], he0, by rw [hSmallE]; norm_num,
-      by rw [show (6 : ℕ) = 3 *     2 by norm_num, pow_mul, hSmallE, one_pow], ?_, ?_⟩
+      by simp [specialJLaurentCurve,             specialJFamily], he0, by rw [hMappedThetaCube]; norm_num,
+      by rw [show (6 : ℕ) = 3 *     2 by norm_num, pow_mul, hMappedThetaCube, one_pow], ?_, ?_⟩
     · simp only [specialJLaurentCurve,           specialJFamily, h0, ite_false, map_mul, map_neg, map_ofNat, hX]
-      linear_combination (27 * HahnSeries.single 1 1) * hSmallE
+      linear_combination (27 * HahnSeries.single 1 1) * hMappedThetaCube
     · simp only [specialJLaurentCurve,           specialJFamily, h0, ite_false, map_neg, map_ofNat]
-      linear_combination (54 : LaurentSeries K) * hSmallE
+      linear_combination (54 : LaurentSeries K) * hMappedThetaCube
 
 open Classical in
 private lemma special_curve_eq_map_of_power_series {K : Type} [Field K] (j₀ : ℤ) :
@@ -120,27 +120,27 @@ private lemma special_discriminant_constant_ne_zero {K : Type} [Field K] [CharZe
 open Classical in
 private lemma integral_expression_of_integral_x {K : Type} [Field K] [CharZero K] (j₀ : ℤ) (p : ℕ)
     (T : (specialJLaurentCurve K j₀).toAffine.Point)
-    (imported_bound_spec : ∀ k : ℕ, 0 < k → k < p → ∃ x : K⟦X⟧,
+    (hPowerSeriesX : ∀ k : ℕ, 0 < k → k < p → ∃ x : K⟦X⟧,
       (k • T).xRep 0 = HahnSeries.ofPowerSeries ℤ K x) :
     ∃ J : K⟦X⟧, torsionInvariant (specialJLaurentCurve K j₀) p T = HahnSeries.ofPowerSeries ℤ K J := by
   set W₀ := specialJFamily j₀ (X : K⟦X⟧)
   have hW : specialJLaurentCurve K j₀ = W₀.map (HahnSeries.ofPowerSeries ℤ K) :=
     special_curve_eq_map_of_power_series j₀
   let xs : ℕ → K⟦X⟧ := fun k =>
-    if h : 0 < k ∧ k < p then Classical.choose (imported_bound_spec k h.1 h.2) else 0
+    if h : 0 < k ∧ k < p then Classical.choose (hPowerSeriesX k h.1 h.2) else 0
   have hxs : ∀ k ∈ Finset.Ico 1 p, (k • T).xRep 0 = HahnSeries.ofPowerSeries ℤ K (xs k) := by
     intro k hk
     rw [Finset.mem_Ico] at hk
     have h : 0 < k ∧ k < p := ⟨hk.1, hk.2⟩
     simp only [xs, h, and_self, ↓reduceDIte]
-    exact Classical.choose_spec (imported_bound_spec k h.1 h.2)
+    exact Classical.choose_spec (hPowerSeriesX k h.1 h.2)
   have hc₄ : (specialJLaurentCurve K j₀).c₄ = HahnSeries.ofPowerSeries ℤ K W₀.c₄ := by
     rw [hW, WeierstrassCurve.map_c₄]
   have hb₂ : (specialJLaurentCurve K j₀).b₂ = HahnSeries.ofPowerSeries ℤ K W₀.b₂ := by
     rw [hW, WeierstrassCurve.map_b₂]
-  have hB4 : (specialJLaurentCurve K j₀).b₄ = HahnSeries.ofPowerSeries ℤ K W₀.b₄ := by
+  have hLaurentBFour : (specialJLaurentCurve K j₀).b₄ = HahnSeries.ofPowerSeries ℤ K W₀.b₄ := by
     rw [hW, WeierstrassCurve.map_b₄]
-  have hB6_2 : (specialJLaurentCurve K j₀).b₆ = HahnSeries.ofPowerSeries ℤ K W₀.b₆ := by
+  have hLaurentBSix : (specialJLaurentCurve K j₀).b₆ = HahnSeries.ofPowerSeries ℤ K W₀.b₆ := by
     rw [hW, WeierstrassCurve.map_b₆]
   have hΔ : (specialJLaurentCurve K j₀).Δ = HahnSeries.ofPowerSeries ℤ K W₀.Δ := by
     rw [hW, WeierstrassCurve.map_Δ]
@@ -150,23 +150,23 @@ private lemma integral_expression_of_integral_x {K : Type} [Field K] [CharZero K
         (∑ k ∈ Finset.Ico 1 p, (6 * xs k ^ 2 + W₀.b₂ * xs k + W₀.b₄)) := by
     rw [map_sum]
     refine Finset.sum_congr rfl fun k hk => ?_
-    rw [hxs k hk, hb₂, hB4]
+    rw [hxs k hk, hb₂, hLaurentBFour]
     simp only [map_add, map_mul, map_pow, map_ofNat]
-  have hProdBound : ∏ k ∈ Finset.Ico 1 p, importedTwoCubic (specialJLaurentCurve K j₀) ((k • T).xRep 0) =
+  have hProdEq49 : ∏ k ∈ Finset.Ico 1 p, importedTwoCubic (specialJLaurentCurve K j₀) ((k • T).xRep 0) =
       HahnSeries.ofPowerSeries ℤ K (∏ k ∈ Finset.Ico 1 p, importedTwoCubic W₀ (xs k)) := by
     rw [map_prod]
     refine Finset.prod_congr rfl fun k hk => ?_
     rw [hxs k hk]
-    simp only [importedTwoCubic, hb₂, hB4, hB6_2, map_add, map_mul, map_pow, map_ofNat]
+    simp only [importedTwoCubic, hb₂, hLaurentBFour, hLaurentBSix, map_add, map_mul, map_pow, map_ofNat]
   have hD : constantCoeff W₀.Δ ≠ 0 := special_discriminant_constant_ne_zero j₀
-  have hTSq : HahnSeries.ofPowerSeries ℤ K W₀.Δ * HahnSeries.ofPowerSeries ℤ K W₀.Δ⁻¹ = 1 := by
+  have hMappedDeltaMulInv : HahnSeries.ofPowerSeries ℤ K W₀.Δ * HahnSeries.ofPowerSeries ℤ K W₀.Δ⁻¹ = 1 := by
     rw [← map_mul, PowerSeries.mul_inv_cancel W₀.Δ hD, map_one]
   have hinv : (HahnSeries.ofPowerSeries ℤ K W₀.Δ)⁻¹ = HahnSeries.ofPowerSeries ℤ K W₀.Δ⁻¹ :=
-    (eq_inv_of_mul_eq_one_right hTSq).symm
+    (eq_inv_of_mul_eq_one_right hMappedDeltaMulInv).symm
   refine ⟨(W₀.c₄ + 120 * ∑ k ∈ Finset.Ico 1 p, (6 * xs k ^ 2 + W₀.b₂ * xs k + W₀.b₄)) ^ 3 *
       (∏ k ∈ Finset.Ico 1 p, importedTwoCubic W₀ (xs k)) ^ 2 * W₀.Δ⁻¹ ^ (p - 1) * W₀.Δ⁻¹, ?_⟩
   unfold torsionInvariant normalizedTorsionProduct
-  rw [hsum, hProdBound, hc₄, hΔ, div_eq_mul_inv, div_eq_mul_inv, ← inv_pow, hinv]
+  rw [hsum, hProdEq49, hc₄, hΔ, div_eq_mul_inv, div_eq_mul_inv, ← inv_pow, hinv]
   simp only [map_mul, map_pow, map_add, map_ofNat]
   ring
 
@@ -184,53 +184,53 @@ private lemma laurent_root_is_power_series {K : Type} [Field K] (q : Polynomial 
     (hx : (q.map (algebraMap K⟦X⟧ (LaurentSeries K))).eval x = 0) :
     ∃ f : K⟦X⟧, x = HahnSeries.ofPowerSeries ℤ K f := by
   obtain ⟨u, hu⟩ := hq
-  have hMon : (Polynomial.C (↑u⁻¹ : K⟦X⟧) * q).Monic :=
+  have hScaledMonic : (Polynomial.C (↑u⁻¹ : K⟦X⟧) * q).Monic :=
     Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one (by rw [← hu]; exact u.inv_mul)
-  have hint : IsIntegral K⟦X⟧ x := ⟨_, hMon, by
+  have hint : IsIntegral K⟦X⟧ x := ⟨_, hScaledMonic, by
     rw [Polynomial.eval₂_mul, Polynomial.eval₂_C, ← Polynomial.eval_map, hx, mul_zero]⟩
   obtain ⟨f, hf⟩ := IsIntegrallyClosed.isIntegral_iff.mp hint
   exact ⟨f, by rw [← hf, LaurentSeries.coe_algebraMap]⟩
 
 open Classical in
 private lemma torsion_x_is_power_series (hD : OddDivisionPolynomialCriterion) {K : Type} [Field K]
-    [CharZero K] (j₀ : ℤ) (p : ℕ) (hp : p.Prime) (hFifth : 5 ≤ p)
-    (R : (specialJLaurentCurve K j₀).toAffine.Point) (hR : R ≠ 0) (hpAux3 : p • R = 0) :
+    [CharZero K] (j₀ : ℤ) (p : ℕ) (hp : p.Prime) (hFiveLe14 : 5 ≤ p)
+    (R : (specialJLaurentCurve K j₀).toAffine.Point) (hR : R ≠ 0) (hTorsion31 : p • R = 0) :
     ∃ f : K⟦X⟧, R.xRep 0 = HahnSeries.ofPowerSeries ℤ K f := by
   have hW := special_curve_eq_algebra_map (K := K) j₀
-  have hpSpec : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hPCastNeZero : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
   have hpS : ((p : ℤ) : K⟦X⟧) ≠ 0 := by
     intro h
     have h' := congrArg PowerSeries.constantCoeff h
     simp only [map_zero, Int.cast_natCast] at h'
-    exact hpSpec h'
-  have hpAux5 : (p : LaurentSeries K) ≠ 0 := by
+    exact hPCastNeZero h'
+  have hpLaurentNeZero : (p : LaurentSeries K) ≠ 0 := by
     intro h
     apply hpS
     apply HahnSeries.ofPowerSeries_injective (Γ := ℤ) (R := K)
     simpa using h
-  have hIsUnit2 : PowerSeries.constantCoeff (specialJFamily j₀ (PowerSeries.X : K⟦X⟧)).Δ ≠ 0 := by
+  have hDeltaConstCoeffNeZero : PowerSeries.constantCoeff (specialJFamily j₀ (PowerSeries.X : K⟦X⟧)).Δ ≠ 0 := by
     unfold specialJFamily
     split_ifs <;> simp [WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
       WeierstrassCurve.b₆, WeierstrassCurve.b₈, map_ofNat]
   have hΔ : (specialJLaurentCurve K j₀).Δ ≠ 0 := by
     rw [hW, WeierstrassCurve.map_Δ, LaurentSeries.coe_algebraMap]
     intro h
-    apply hIsUnit2
+    apply hDeltaConstCoeffNeZero
     rw [← map_zero (HahnSeries.ofPowerSeries ℤ K)] at h
     rw [HahnSeries.ofPowerSeries_injective h, map_zero]
   have hodd : Odd p := hp.odd_of_ne_two (by omega)
-  have hRoot5 := (hD (LaurentSeries K) (specialJLaurentCurve K j₀) R p hΔ hodd hpAux5 hR).mp hpAux3
-  have hSectionsMap : (specialJLaurentCurve K j₀).preΨ (p : ℤ) =
+  have hPrePsiEvalZero := (hD (LaurentSeries K) (specialJLaurentCurve K j₀) R p hΔ hodd hpLaurentNeZero hR).mp hTorsion31
+  have hLaurentPrePsi : (specialJLaurentCurve K j₀).preΨ (p : ℤ) =
       ((specialJFamily j₀ (PowerSeries.X : K⟦X⟧)).preΨ (p : ℤ)).map
         (algebraMap K⟦X⟧ (LaurentSeries K)) := by
     rw [hW, WeierstrassCurve.map_preΨ]
-  rw [hSectionsMap] at hRoot5
-  refine laurent_root_is_power_series _ ?_ _ hRoot5
+  rw [hLaurentPrePsi] at hPrePsiEvalZero
+  refine laurent_root_is_power_series _ ?_ _ hPrePsiEvalZero
   have hpNotEven : ¬ Even (p : ℤ) := Int.not_even_iff_odd.mpr (by exact_mod_cast hodd)
   rw [WeierstrassCurve.leadingCoeff_preΨ _ hpS]
   simp only [hpNotEven, ↓reduceIte]
   rw [PowerSeries.isUnit_iff_constantCoeff]
-  simpa using hpSpec
+  simpa using hPCastNeZero
 
 open Classical in
 private lemma power_series_of_square_power_series {K : Type} [Field K] {z : LaurentSeries K} {g : K⟦X⟧}
@@ -264,7 +264,7 @@ private lemma equal_reduction_forces_multiple_root {K : Type} [Field K] [CharZer
   have e₁ := h₁.1
   have e₂ := h₂.1
   rw [Affine.equation_iff, ha₁, ha₂, ha₃, haFour, haSix] at e₁ e₂
-  have hdNonneg : x₁ - x₂ ≠ 0 := sub_ne_zero.mpr hx
+  have hXSubNeZero : x₁ - x₂ ≠ 0 := sub_ne_zero.mpr hx
   subst hf₁ hf₂
   set ι := HahnSeries.ofPowerSeries ℤ K with hι
   have hinj : Function.Injective ι := HahnSeries.ofPowerSeries_injective
@@ -280,26 +280,26 @@ private lemma equal_reduction_forces_multiple_root {K : Type} [Field K] [CharZer
     rw [map_add, map_add, ← hU]
     field_simp
     ring
-  have hEllSpec : ((ι g₁ + ι g₂) / (ι f₁ - ι f₂)) ^ 2 = ι (U' + f₁ + f₂) := by
+  have hSumSlopeSq : ((ι g₁ + ι g₂) / (ι f₁ - ι f₂)) ^ 2 = ι (U' + f₁ + f₂) := by
     rw [map_add, map_add, ← hU']
     field_simp
     ring
   obtain ⟨L, hL⟩ := power_series_of_square_power_series hℓ
-  obtain ⟨L', hL'⟩ := power_series_of_square_power_series hEllSpec
-  have hLocal : ι L * (ι f₁ - ι f₂) = ι g₁ - ι g₂ := by
-    rw [← hL, div_mul_cancel₀ _ hdNonneg]
-  have hLPrimeAux : ι L' * (ι f₁ - ι f₂) = ι g₁ + ι g₂ := by
-    rw [← hL', div_mul_cancel₀ _ hdNonneg]
-  have hProdBound : (ι L * ι L' * (ι f₁ - ι f₂) -
+  obtain ⟨L', hL'⟩ := power_series_of_square_power_series hSumSlopeSq
+  have hSlopeMulDiff : ι L * (ι f₁ - ι f₂) = ι g₁ - ι g₂ := by
+    rw [← hL, div_mul_cancel₀ _ hXSubNeZero]
+  have hSumSlopeMulDiff : ι L' * (ι f₁ - ι f₂) = ι g₁ + ι g₂ := by
+    rw [← hL', div_mul_cancel₀ _ hXSubNeZero]
+  have hProdEq49 : (ι L * ι L' * (ι f₁ - ι f₂) -
       (ι f₁ ^ 2 + ι f₁ * ι f₂ + ι f₂ ^ 2 + ι A)) * (ι f₁ - ι f₂) = 0 := by
-    linear_combination (ι L' * (ι f₁ - ι f₂)) * hLocal + (ι g₁ - ι g₂) * hLPrimeAux + e₁ - e₂
-  have hProdAux10 := (mul_eq_zero.mp hProdBound).resolve_right hdNonneg
-  have p₁ : L * (f₁ - f₂) = g₁ - g₂ := hinj (by simpa [map_mul, map_sub] using hLocal)
-  have p₂ : L' * (f₁ - f₂) = g₁ + g₂ := hinj (by simpa [map_mul, map_sub, map_add] using hLPrimeAux)
+    linear_combination (ι L' * (ι f₁ - ι f₂)) * hSlopeMulDiff + (ι g₁ - ι g₂) * hSumSlopeMulDiff + e₁ - e₂
+  have hLeftFactorZero := (mul_eq_zero.mp hProdEq49).resolve_right hXSubNeZero
+  have p₁ : L * (f₁ - f₂) = g₁ - g₂ := hinj (by simpa [map_mul, map_sub] using hSlopeMulDiff)
+  have p₂ : L' * (f₁ - f₂) = g₁ + g₂ := hinj (by simpa [map_mul, map_sub, map_add] using hSumSlopeMulDiff)
   have p₃ : L * L' * (f₁ - f₂) = f₁ ^ 2 + f₁ * f₂ + f₂ ^ 2 + A := by
     apply hinj
     simp only [map_mul, map_sub, map_add, map_pow]
-    linear_combination hProdAux10
+    linear_combination hLeftFactorZero
   have p₄ : g₁ ^ 2 = f₁ ^ 3 + A * f₁ + B := hinj (by rw [map_pow]; exact hy₁)
   have c₁ := congrArg constantCoeff p₁
   have c₂ := congrArg constantCoeff p₂
@@ -337,9 +337,9 @@ private lemma special_reduction_collision_absurd {K : Type} [Field K] [CharZero 
     simp only [map_neg, map_mul, map_ofNat, constantCoeff_X, mul_zero, add_zero] at h3 h4
     have h5 : constantCoeff f₁ * (-18 : K) = 0 := by
       linear_combination h4 - (constantCoeff f₁ / 3) * h3
-    have h6 : constantCoeff f₁ = 0 :=
+    have hConstCoeffZero3 : constantCoeff f₁ = 0 :=
       (mul_eq_zero.mp h5).resolve_right (by norm_num)
-    rw [h6] at h3
+    rw [hConstCoeffZero3] at h3
     norm_num at h3
   · obtain ⟨h3, h4⟩ := equal_reduction_forces_multiple_root (specialJLaurentCurve K 0) (-27 * X) (-54)
       (by simp [specialJLaurentCurve, specialJFamily]) (by simp [specialJLaurentCurve, specialJFamily])
@@ -350,17 +350,17 @@ private lemma special_reduction_collision_absurd {K : Type} [Field K] [CharZero 
       h₁ h₂ hx f₁ f₂ hf₁ hf₂ hc hs hd
     simp only [map_neg, map_mul, map_ofNat, constantCoeff_X, mul_zero, add_zero,
       zero_mul] at h3 h4
-    have h6 : constantCoeff f₁ = 0 := by
+    have hConstCoeffZero3 : constantCoeff f₁ = 0 := by
       have h7 : constantCoeff f₁ ^ 2 = 0 := by
-        have hAuxBound : (3 : K) * constantCoeff f₁ ^ 2 = 0 := by linear_combination h3
-        exact (mul_eq_zero.mp hAuxBound).resolve_left (by norm_num)
+        have hThreeMulConstSqZero : (3 : K) * constantCoeff f₁ ^ 2 = 0 := by linear_combination h3
+        exact (mul_eq_zero.mp hThreeMulConstSqZero).resolve_left (by norm_num)
       exact pow_eq_zero_iff (two_ne_zero) |>.mp h7
-    rw [h6] at h4
+    rw [hConstCoeffZero3] at h4
     norm_num at h4
 
 open Classical in
 private lemma torsion_eq_or_neg_of_same_reduced_x (hD : OddDivisionPolynomialCriterion) {K : Type} [Field K]
-    [CharZero K] (j₀ : ℤ) (hj : j₀ = 1728 ∨ j₀ = 0) (p : ℕ) (hp : p.Prime) (hFifth : 5 ≤ p)
+    [CharZero K] (j₀ : ℤ) (hj : j₀ = 1728 ∨ j₀ = 0) (p : ℕ) (hp : p.Prime) (hFiveLe14 : 5 ≤ p)
     (P Q : (specialJLaurentCurve K j₀).toAffine.Point) (hP : P ≠ 0) (hQ : Q ≠ 0) (hpP : p • P = 0)
     (hpQ : p • Q = 0) (f g : K⟦X⟧) (hf : P.xRep 0 = HahnSeries.ofPowerSeries ℤ K f)
     (hg : Q.xRep 0 = HahnSeries.ofPowerSeries ℤ K g) (hfg : constantCoeff f = constantCoeff g) :
@@ -383,22 +383,22 @@ private lemma torsion_eq_or_neg_of_same_reduced_x (hD : OddDivisionPolynomialCri
   have hf₂ : x₂ = HahnSeries.ofPowerSeries ℤ K g := by
     simpa [Affine.Point.xRep_some] using hg
   refine special_reduction_collision_absurd j₀ hj h₁ h₂ hx f g hf₁ hf₂ hfg ?_ ?_
-  · refine torsion_x_is_power_series hD j₀ p hp hFifth _ (fun h0 => hNeNeg ?_) ?_
+  · refine torsion_x_is_power_series hD j₀ p hp hFiveLe14 _ (fun h0 => hNeNeg ?_) ?_
     · exact eq_neg_of_add_eq_zero_left h0
     · rw [smul_add, hpP, hpQ, add_zero]
-  · refine torsion_x_is_power_series hD j₀ p hp hFifth _ (fun h0 => hPQ (sub_eq_zero.mp h0)) ?_
+  · refine torsion_x_is_power_series hD j₀ p hp hFiveLe14 _ (fun h0 => hPQ (sub_eq_zero.mp h0)) ?_
     rw [smul_sub, hpP, hpQ, sub_zero]
 
 open Classical in
 theorem special_torsion_rescaling_of_inputs : RescaleSymmetryOfVariableChange := by
-  intro _ hD K _ _ p j₀ a b l θ T x₁ xL hp hFifth hAlong hT hx₁ hxMul hcst imported_bound_spec
+  intro _ hD K _ _ p j₀ a b l θ T x₁ xL hp hFiveLe14 hAlong hT hx₁ hxMul hcst hPowerSeriesX
   have hj : (j₀ = 1728 ∧ θ ^ 2 + 1 = 0) ∨ (j₀ = 0 ∧ θ ^ 2 + θ + 1 = 0) := by
     rcases hAlong.1 with h | h
     · exact Or.inl ⟨h.1, h.2.1⟩
     · exact Or.inr ⟨h.1, h.2.1⟩
   have hj' : j₀ = 1728 ∨ j₀ = 0 := hj.imp And.left And.left
-  obtain ⟨J, hIndexJ⟩ := integral_expression_of_integral_x j₀ p T imported_bound_spec
-  refine ⟨J, hIndexJ, ?_⟩
+  obtain ⟨J, hJSpec⟩ := integral_expression_of_integral_x j₀ p T hPowerSeriesX
+  refine ⟨J, hJSpec, ?_⟩
   have hc0 : parameterScale j₀ θ ≠ 0 := by
     unfold parameterScale
     rcases hj with ⟨h1, _⟩ | ⟨h1, h2⟩
@@ -410,11 +410,11 @@ theorem special_torsion_rescaling_of_inputs : RescaleSymmetryOfVariableChange :=
   obtain ⟨σ, hσ⟩ := exists_laurent_rescale_extension _ hc0
   obtain ⟨h₁, h₂, h₃, hα, hαβ, hBeta17, h₄, h₆⟩ := special_family_rescaling_identities j₀ θ hj σ hσ
   obtain ⟨ψ, hψ⟩ := exists_scaled_point_hom _ σ _ _ h₁ h₂ h₃ hα hαβ h₄ h₆
-  have hT0 : T ≠ 0 := by
+  have hTNeZero : T ≠ 0 := by
     rintro rfl
     rw [addOrderOf_zero] at hT
     exact hp.one_lt.ne hT
-  have hkReal : ∀ k ∈ Finset.Ico 1 p, k • T ≠ 0 := by
+  have hMultiplesNeZero : ∀ k ∈ Finset.Ico 1 p, k • T ≠ 0 := by
     intro k hk h0
     rw [Finset.mem_Ico] at hk
     have hd := addOrderOf_dvd_of_nsmul_eq_zero h0
@@ -424,8 +424,8 @@ theorem special_torsion_rescaling_of_inputs : RescaleSymmetryOfVariableChange :=
     refine (injective_iff_map_eq_zero ψ).mpr fun P hP => ?_
     by_contra h
     exact (hψ P h).1 hP
-  have hPsiAux : addOrderOf (ψ T) = p := by rw [addOrderOf_injective ψ hPsiInjective, hT]
-  have hLogT : l • T ≠ 0 := by
+  have hOrderPsiT : addOrderOf (ψ T) = p := by rw [addOrderOf_injective ψ hPsiInjective, hT]
+  have hlTNeZero : l • T ≠ 0 := by
     intro h0
     have hd := addOrderOf_dvd_of_nsmul_eq_zero h0
     rw [hT] at hd
@@ -437,33 +437,33 @@ theorem special_torsion_rescaling_of_inputs : RescaleSymmetryOfVariableChange :=
       · exact (dvd_add_right (dvd_add h2 hd')).mp h.2.2.2
     have hp1 : (p : ℤ) = 1 := Int.eq_one_of_dvd_one (by positivity) h1
     exact hp.one_lt.ne' (by exact_mod_cast hp1)
-  have hLabelBound : p • (l • T) = 0 := by rw [smul_comm, ← hT, addOrderOf_nsmul_eq_zero, smul_zero]
-  have hPsiPrime2 : p • ψ T = 0 := by rw [← hPsiAux, addOrderOf_nsmul_eq_zero]
+  have hpKillsLT : p • (l • T) = 0 := by rw [smul_comm, ← hT, addOrderOf_nsmul_eq_zero, smul_zero]
+  have hpKillsPsiT : p • ψ T = 0 := by rw [← hOrderPsiT, addOrderOf_nsmul_eq_zero]
   have hr : constantCoeff (rescale (parameterScale j₀ θ) x₁) = constantCoeff x₁ := by
     rw [← coeff_zero_eq_constantCoeff_apply, ← coeff_zero_eq_constantCoeff_apply, coeff_rescale,
       pow_zero, one_mul]
-  have hPsiEq2 : (ψ T).xRep 0 = HahnSeries.ofPowerSeries ℤ K (if j₀ = 1728 then
+  have hPsiTXRep : (ψ T).xRep 0 = HahnSeries.ofPowerSeries ℤ K (if j₀ = 1728 then
       -rescale (parameterScale j₀ θ) x₁ else C θ * rescale (parameterScale j₀ θ) x₁) := by
-    rw [(hψ T hT0).2, hx₁, hσ]
+    rw [(hψ T hTNeZero).2, hx₁, hσ]
     unfold laurentXScale
     split_ifs <;> simp
-  have hCoeffLe3 : constantCoeff (if j₀ = 1728 then -rescale (parameterScale j₀ θ) x₁ else
+  have hRescaledConstCoeff : constantCoeff (if j₀ = 1728 then -rescale (parameterScale j₀ θ) x₁ else
       C θ * rescale (parameterScale j₀ θ) x₁) = constantCoeff xL := by
     rw [hcst]
     unfold specialJAutomorphismX
     split_ifs <;> simp [hr]
   have hmem : ψ T ∈ AddSubgroup.zmultiples T := by
-    rcases torsion_eq_or_neg_of_same_reduced_x hD j₀ hj' p hp hFifth (ψ T) (l • T) (hψ T hT0).1 hLogT hPsiPrime2
-      hLabelBound _ xL hPsiEq2 hxMul hCoeffLe3 with h | h
+    rcases torsion_eq_or_neg_of_same_reduced_x hD j₀ hj' p hp hFiveLe14 (ψ T) (l • T) (hψ T hTNeZero).1 hlTNeZero hpKillsPsiT
+      hpKillsLT _ xL hPsiTXRep hxMul hRescaledConstCoeff with h | h
     · exact AddSubgroup.mem_zmultiples_iff.mpr ⟨l, by rw [h, natCast_zsmul]⟩
     · exact AddSubgroup.mem_zmultiples_iff.mpr ⟨-(l : ℤ), by rw [h, neg_smul, natCast_zsmul]⟩
-  have hqLower := torsion_invariant_eq_of_mem_zmultiples _ hp hT hPsiAux hmem
-  have hTwoLe7 : torsionInvariant (specialJLaurentCurve K j₀) p (ψ T) =
+  have hTorsionInvariantEq := torsion_invariant_eq_of_mem_zmultiples _ hp hT hOrderPsiT hmem
+  have hInvariantMap : torsionInvariant (specialJLaurentCurve K j₀) p (ψ T) =
       σ (torsionInvariant (specialJLaurentCurve K j₀) p T) := by
     refine torsion_invariant_scaled_map _ σ _ h₁ h₂ h₃ hBeta17 h₄ h₆ p T (ψ T) fun k hk => ?_
-    rw [← map_nsmul, (hψ _ (hkReal k hk)).2]
-  rw [hIndexJ, hσ] at hTwoLe7
-  rw [hIndexJ] at hqLower
-  exact HahnSeries.ofPowerSeries_injective (hTwoLe7.symm.trans hqLower)
+    rw [← map_nsmul, (hψ _ (hMultiplesNeZero k hk)).2]
+  rw [hJSpec, hσ] at hInvariantMap
+  rw [hJSpec] at hTorsionInvariantEq
+  exact HahnSeries.ofPowerSeries_injective (hInvariantMap.symm.trans hTorsionInvariantEq)
 
 end ArithmeticResults

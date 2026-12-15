@@ -56,12 +56,12 @@ end PigeonholeSmallCombination
 
 open PigeonholeSmallCombination in
 theorem exists_close_digit_combinations : PigeonholeSmallCombination := by
-  intro N H ι _ u M ε hε hEpsMulBound hu hCount
+  intro N H ι _ u M ε hε hMLe hu hUProp
   classical
   set s : (Fin N → Fin (H + 1)) → ι → ℂ := fun b i => ∑ k, ((b k : ℕ) : ℂ) * u i k with hs
-  have hSqrtM : ∀ b i, ‖s b i‖ ≤ M := fun b i => norm_digit_combination_le (u i) b (hu i)
-  have hTailBound : ∀ b i, |(s b i).re| ≤ M := fun b i => (Complex.abs_re_le_norm _).trans (hSqrtM b i)
-  have hMapAux4 : ∀ b i, |(s b i).im| ≤ M := fun b i => (Complex.abs_im_le_norm _).trans (hSqrtM b i)
+  have hNormLe : ∀ b i, ‖s b i‖ ≤ M := fun b i => norm_digit_combination_le (u i) b (hu i)
+  have hReLe : ∀ b i, |(s b i).re| ≤ M := fun b i => (Complex.abs_re_le_norm _).trans (hNormLe b i)
+  have hImLe : ∀ b i, |(s b i).im| ≤ M := fun b i => (Complex.abs_im_le_norm _).trans (hNormLe b i)
   set K : ℕ := ⌊4 * M / ε⌋₊ + 1 with hK
   let f : (Fin N → Fin (H + 1)) → ι × Bool → ℕ := fun b p =>
     if p.2 then intervalIndex M ε (s b p.1).re else intervalIndex M ε (s b p.1).im
@@ -72,12 +72,12 @@ theorem exists_close_digit_combinations : PigeonholeSmallCombination := by
     rintro ⟨i, c⟩
     rw [Finset.mem_range, hK, Nat.lt_succ_iff]
     cases c
-    · exact interval_index_le hε (hMapAux4 b i)
-    · exact interval_index_le hε (hTailBound b i)
-  have hKUpper : (K : ℝ) ≤ 5 * M / ε := by
-    have hM : 0 < M := hε.trans_le hEpsMulBound
+    · exact interval_index_le hε (hImLe b i)
+    · exact interval_index_le hε (hReLe b i)
+  have hKLe : (K : ℝ) ≤ 5 * M / ε := by
+    have hM : 0 < M := hε.trans_le hMLe
     have h1 : (⌊4 * M / ε⌋₊ : ℝ) ≤ 4 * M / ε := Nat.floor_le (by positivity)
-    have h2 : (1 : ℝ) ≤ M / ε := (one_le_div hε).mpr hEpsMulBound
+    have h2 : (1 : ℝ) ≤ M / ε := (one_le_div hε).mpr hMLe
     have h3 : 5 * M / ε = 4 * M / ε + M / ε := by ring
     rw [hK]; push_cast; linarith
   have hcard : (Fintype.piFinset (fun _ : ι × Bool => Finset.range K)).card <
@@ -87,13 +87,13 @@ theorem exists_close_digit_combinations : PigeonholeSmallCombination := by
       Fintype.card_fin]
     have hr : (K : ℝ) ^ (Fintype.card ι * 2) < ((H + 1 : ℕ) : ℝ) ^ N := by
       calc (K : ℝ) ^ (Fintype.card ι * 2) ≤ (5 * M / ε) ^ (2 * Fintype.card ι) := by
-            rw [mul_comm]; exact pow_le_pow_left₀ (Nat.cast_nonneg _) hKUpper _
-        _ < ((H + 1 : ℕ) : ℝ) ^ N := by push_cast; exact hCount
+            rw [mul_comm]; exact pow_le_pow_left₀ (Nat.cast_nonneg _) hKLe _
+        _ < ((H + 1 : ℕ) : ℝ) ^ N := by push_cast; exact hUProp
     exact_mod_cast hr
-  obtain ⟨b, -, b', -, hNonzero, hfb⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard hmaps
+  obtain ⟨b, -, b', -, hNe, hfb⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard hmaps
   refine ⟨fun k => ((b k : ℕ) : ℤ) - ((b' k : ℕ) : ℤ), ?_, ?_, ?_⟩
   · intro h0
-    apply hNonzero
+    apply hNe
     funext k
     have := congrFun h0 k
     simp only [Pi.zero_apply, sub_eq_zero, Nat.cast_inj] at this
@@ -109,8 +109,8 @@ theorem exists_close_digit_combinations : PigeonholeSmallCombination := by
       refine Finset.sum_congr rfl fun k _ => ?_
       push_cast; ring
     rw [hdiff]
-    have e1 := abs_sub_lt_of_bucket_eq hε (hTailBound b i) (hTailBound b' i) (congrFun hfb (i, true))
-    have e2 := abs_sub_lt_of_bucket_eq hε (hMapAux4 b i) (hMapAux4 b' i) (congrFun hfb (i, false))
+    have e1 := abs_sub_lt_of_bucket_eq hε (hReLe b i) (hReLe b' i) (congrFun hfb (i, true))
+    have e2 := abs_sub_lt_of_bucket_eq hε (hImLe b i) (hImLe b' i) (congrFun hfb (i, false))
     refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
     rw [Complex.sub_re, Complex.sub_im]
     linarith

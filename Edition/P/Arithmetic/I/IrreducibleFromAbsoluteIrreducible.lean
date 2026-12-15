@@ -18,9 +18,9 @@ theorem isUnit_of_map_isUnit {R S : Type*} [CommRing R] [IsDomain R] [CommRing S
     (hf : Function.Injective f) (hu : ∀ r, IsUnit (f r) → IsUnit r) (p : R[X]) (h : IsUnit (p.map f)) :
     IsUnit p := by
   obtain ⟨s, hs, hps⟩ := Polynomial.isUnit_iff.mp h
-  have hdeg : p.natDegree = 0 := by
+  have hpConst : p.natDegree = 0 := by
     rw [← natDegree_map_eq_of_injective hf p, ← hps, natDegree_C]
-  rw [eq_C_of_natDegree_eq_zero hdeg, isUnit_C]
+  rw [eq_C_of_natDegree_eq_zero hpConst, isUnit_C]
   apply hu
   have hcoeff := congrArg (coeff · 0) hps
   simp only [coeff_C_zero, coeff_map] at hcoeff

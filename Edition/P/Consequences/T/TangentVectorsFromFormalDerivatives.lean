@@ -57,9 +57,9 @@ theorem formal_tangent_jacobian_sum_eq_zero {ι F : Type} [Fintype ι] [Field F]
 
 theorem formal_tangent_of_cleared_pderiv {ι F : Type} [Field F] {T : Finset ι} (x : ι → F)
     (w : ι → MvPowerSeries T F) (hw0 : ∀ l, MvPowerSeries.constantCoeff (w l) = x l)
-    (leftKer N : MvPolynomial ι ℤ) (t : T) (j : ι)
-    (h : aeval w leftKer * MvPowerSeries.pderiv t (w j) = aeval w N) :
-    aeval x leftKer * formalTangentCoordinate w t j = aeval x N := by
+    (basePoly2 N : MvPolynomial ι ℤ) (t : T) (j : ι)
+    (h : aeval w basePoly2 * MvPowerSeries.pderiv t (w j) = aeval w N) :
+    aeval x basePoly2 * formalTangentCoordinate w t j = aeval x N := by
   have h' := congrArg MvPowerSeries.constantCoeff h
   rwa [map_mul, constant_coeff_aeval_int2 x w hw0, constant_coeff_aeval_int2 x w hw0] at h'
 
@@ -69,18 +69,18 @@ theorem formal_tangent_at_projective_point {k : Type} [Field k] [NumberField k] 
     (x : ι → F) (indexedWittVariables : Fin (r + 1) → ι) (hxc : ∀ l, x (indexedWittVariables l) = z l) (w : ι → MvPowerSeries T F)
     (hw0 : ∀ l, MvPowerSeries.constantCoeff (w l) = x l) (Z : NormalizedFunctionField k r)
     (e : Z.K →ₐ[k] FractionRing (MvPowerSeries T F))
-    (hEmbedXi : ∀ l, e (Z.ξ l) = algebraMap _ _ (w (indexedWittVariables l))) (hRoot12 : ∀ i, aeval Z.ξ (ρ i) = 0) (s : T) :
+    (hEmbedXi : ∀ l, e (Z.ξ l) = algebraMap _ _ (w (indexedWittVariables l))) (hRelVanish2 : ∀ i, aeval Z.ξ (ρ i) = 0) (s : T) :
     ArithmeticCore.Specialization16.IsTangentData ρ z (fun l => formalTangentCoordinate w s (indexedWittVariables l)) := by
-  have hZeroTerm : ∀ i, aeval (fun l => w (indexedWittVariables l)) (ρ i) = 0 := fun i => by
+  have hRhoVanish : ∀ i, aeval (fun l => w (indexedWittVariables l)) (ρ i) = 0 := fun i => by
     apply IsFractionRing.injective (MvPowerSeries T F) (FractionRing (MvPowerSeries T F))
-    rw [← embedding_aeval_eq Z e (fun l => w (indexedWittVariables l)) hEmbedXi, hRoot12, map_zero, map_zero]
+    rw [← embedding_aeval_eq Z e (fun l => w (indexedWittVariables l)) hEmbedXi, hRelVanish2, map_zero, map_zero]
   have hcc : ∀ p : MvPolynomial (Fin (r + 1)) k,
       MvPowerSeries.constantCoeff (aeval (fun l => w (indexedWittVariables l)) p) = aeval z p := fun p => by
     rw [constant_coeff_aeval2]
     simp only [hw0, hxc]
   refine ⟨fun h => by simpa [hzOne2] using congrFun h o, fun i => ⟨?_, ?_⟩⟩
-  · rw [← hcc, hZeroTerm, map_zero]
-  · have h := congrArg (fun f => MvPowerSeries.constantCoeff (MvPowerSeries.pderiv s f)) (hZeroTerm i)
+  · rw [← hcc, hRhoVanish, map_zero]
+  · have h := congrArg (fun f => MvPowerSeries.constantCoeff (MvPowerSeries.pderiv s f)) (hRhoVanish i)
     simp only [LocalHeightEstimates.pderiv_aeval, map_zero, map_sum, map_mul, hcc] at h
     rw [← h]
     exact Finset.sum_congr rfl fun l _ => mul_comm _ _

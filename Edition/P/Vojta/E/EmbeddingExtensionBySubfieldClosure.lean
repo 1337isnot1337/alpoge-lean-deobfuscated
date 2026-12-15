@@ -23,11 +23,11 @@ theorem derivation_zero_on_subfield_closure {K : Type} [Field K] [CharZero K] (u
   | mul x y _ _ hx hy => rw [Derivation.leibniz, hx, hy, smul_zero, smul_zero, add_zero]
 
 theorem rational_extension_reduction_holds : RationalExtensionReduction := by
-  intro lintegral_fiber_tsum_change_variables 𝒮 X τ _ y
+  intro kParam 𝒮 X τ _ y
   classical
   obtain ⟨S, hS⟩ := X.fg
   let Y : Finset 𝒮.𝔸.L := S.image X.ι ∪ Finset.univ.image y
-  obtain ⟨X', hX'⟩ := (lintegral_fiber_tsum_change_variables 𝒮).1 Y
+  obtain ⟨X', hX'⟩ := (kParam 𝒮).1 Y
   have hY : ∀ a ∈ ({x | 𝒮.𝔸.SmallHeight x} ∪ (Y : Set 𝒮.𝔸.L)), a ∈ X'.ι.fieldRange := fun a ha => by
     rw [hX']; exact Subfield.subset_closure ha
   have hK : ∀ x : X.K, X.ι x ∈ X'.ι.fieldRange := by
@@ -48,7 +48,7 @@ theorem rational_extension_reduction_holds : RationalExtensionReduction := by
     hY _ (Or.inr (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ t))))
   let g : τ → X'.K := fun t => e.symm ⟨y t, hyr t⟩
   have hg : ∀ t, X'.ι (g t) = y t := fun t => RingHom.rangeRestrictFieldEquiv_apply_symm_apply _ _
-  refine ⟨X', j, g, hj, hg, fun u hu hHom2 => Derivation.ext fun z => ?_⟩
+  refine ⟨X', j, g, hj, hg, fun u hu hDeriv => Derivation.ext fun z => ?_⟩
   rw [Derivation.zero_apply]
   have hT : ∀ w ∈ X'.ι ⁻¹' ({x | 𝒮.𝔸.SmallHeight x} ∪ (Y : Set 𝒮.𝔸.L)), u w = 0 := by
     intro w hw
@@ -64,7 +64,7 @@ theorem rational_extension_reduction_holds : RationalExtensionReduction := by
     · rw [← X'.ι.injective ((hj x).trans hx)]
       exact hu x
     · rw [← X'.ι.injective ((hg t).trans ht)]
-      exact hHom2 t
+      exact hDeriv t
   have hle : Subfield.closure ({x | 𝒮.𝔸.SmallHeight x} ∪ (Y : Set 𝒮.𝔸.L)) ≤
       (Subfield.closure (X'.ι ⁻¹' ({x | 𝒮.𝔸.SmallHeight x} ∪ (Y : Set 𝒮.𝔸.L)))).map X'.ι := by
     rw [Subfield.closure_le]

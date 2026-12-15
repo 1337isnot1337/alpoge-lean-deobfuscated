@@ -47,7 +47,7 @@ theorem log_div_mem_of_log_deriv_div_mem {c : GaussianRayAgreement K L m} (g : c
     rcases eq_or_ne v 0 with rfl | h
     · simp
     · field_simp
-  have ht' : ∀ v ∈ U, d v / t ∈ U := fun v hWitness => key v ▸ mul_mem (ht v) hWitness
+  have ht' : ∀ v ∈ U, d v / t ∈ U := fun v hv => key v ▸ mul_mem (ht v) hv
   rcases hm : c.points9 with _ | j
   · have e : c.chartRatio Q d = d c.φ / c.val (derivative c.G) := by simp [GaussianRayAgreement.chartRatio, GaussianRayAgreement.residualTerm, hm]
     have r := derivation_aeval_aeval d c.φ c.z c.G
@@ -71,13 +71,13 @@ theorem log_div_mem_of_log_deriv_div_mem {c : GaussianRayAgreement K L m} (g : c
       have r2 := derivation_aeval_aeval d c.φ c.z (derivative c.G)
       rw [derivative_partial_x_comm] at r1
       change d (c.val _) = c.val _ * _ + c.val _ * _ at r1 r2
-      have hDist7 : d c.z = -(c.val (coeffDerivative5 c.G) * d c.φ) / c.val (derivative c.G) := by
+      have hDz : d c.z = -(c.val (coeffDerivative5 c.G) * d c.φ) / c.val (derivative c.G) := by
         field_simp
         linear_combination -r
       refine mem_valuation_subring_of_hessian_eq U (A := c.val (coeffDerivative5 c.G)) (v _ (partial_x_coeff_mem (partial_x_coeff_mem G))) (v _ (partial_x_coeff_mem (derivative_coeff_mem2 G)))
         (v _ (derivative_coeff_mem2 (derivative_coeff_mem2 G))) (ht (c.val (coeffDerivative5 c.G))) (ht (c.val (derivative c.G))) (H ▸ p0) (H ▸ le _ hp) h0 ?_ ?_
-      · rw [← key, r1, hDist7, div_eq_mul_inv _ t, div_eq_mul_inv _ t]; generalize t⁻¹ = s; field_simp; ring
-      · rw [← key, r2, hDist7, div_eq_mul_inv _ t, div_eq_mul_inv _ t]; generalize t⁻¹ = s; field_simp; ring
+      · rw [← key, r1, hDz, div_eq_mul_inv _ t, div_eq_mul_inv _ t]; generalize t⁻¹ = s; field_simp; ring
+      · rw [← key, r2, hDz, div_eq_mul_inv _ t, div_eq_mul_inv _ t]; generalize t⁻¹ = s; field_simp; ring
   · have e : d (c.residualTerm Q) = d c.φ := by simp [GaussianRayAgreement.residualTerm, hm]
     have : c.chartRatio Q d / t = (c.val (derivative c.G))⁻¹ * (d (c.residualTerm Q) / c.residualTerm Q / t) := by
       rw [GaussianRayAgreement.chartRatio, e]; ring
@@ -102,20 +102,20 @@ theorem coeff_mem_of_mul_mem_of_unit_coeff (h : HypGroupLaws) (hW : ∀ q : ℚ,
   obtain ⟨-, h1, -, h2⟩ := (h.basic K L W hW).2.2.1 V
   have h3 := (h2 φ hV).2
   obtain ⟨a, ha⟩ := h1 (aeval φ D)
-  have D_one_pos : aeval φ D ≠ 0 := fun e => hi.1 (by
+  have hAevalNe : aeval φ D ≠ 0 := fun e => hi.1 (by
     rw [transcendental_iff_injective.1 hφ (e.trans (map_zero _).symm), coeff_zero])
-  have a0 : algebraMap K L a ≠ 0 := fun e => D_one_pos (by simpa [e] using ha)
+  have a0 : algebraMap K L a ≠ 0 := fun e => hAevalNe (by simpa [e] using ha)
   have v0 := (map_ne_zero V.V.valuation).2 a0
   have h4 := (h3 (C a⁻¹ * D)).1 (by
     rw [map_mul, aeval_C, ← V.V.valuation_le_one_iff, map_mul, ha, map_inv₀, map_inv₀, inv_mul_cancel₀ v0]) i
   have h5 : a⁻¹ ∈ W := by
     have := mul_mem h4 (show _ ∈ W from hi.2.2)
     rwa [coeff_C_mul, mul_inv_cancel_right₀ hi.1] at this
-  have h6 : (aeval φ D)⁻¹ ∈ V.V := by
+  have hInvMem : (aeval φ D)⁻¹ ∈ V.V := by
     rw [← V.V.valuation_le_one_iff, map_inv₀, ha, ← map_inv₀, ← map_inv₀, V.V.valuation_le_one_iff]
     exact (V.above _).2 h5
-  have := mul_mem h6 ((h3 _).2 hp)
-  rw [map_mul, inv_mul_cancel_left₀ D_one_pos] at this
+  have := mul_mem hInvMem ((h3 _).2 hp)
+  rw [map_mul, inv_mul_cancel_left₀ hAevalNe] at this
   exact (h3 _).1 this n
 
 theorem chart_ring_eq_integral_closure (h : HypGroupLaws) (hW : ∀ q : ℚ, (q : K) ∈ W) (g : Δ.Good W.toSubring Q d k) (b : Bool) :
@@ -136,16 +136,16 @@ theorem chart_ring_eq_integral_closure (h : HypGroupLaws) (hW : ∀ q : ℚ, (q 
   obtain ⟨γ, hγ, e⟩ := g.cover b
   refine mem_of_sum_mul_eq_one_of_pow_mul _ _ γ (fun c => c.val c.h) hγ (fun c => eval_h_mem_chart_ring g) e fun c hc => ?_
   obtain ⟨coord12, cg, hz, he, -⟩ := g.chart2 b c hc
-  obtain ⟨f1, -, f2, hCombined3, -⟩ := h.transfer19 K L m Q _ c cg
+  obtain ⟨f1, -, f2, hf2, -⟩ := h.transfer19 K L m Q _ c cg
   have le' : Δ.ring W.toSubring b ≤ c.ring W.toSubring :=
     gen_le_iff.2 ⟨fun _ => algebraMap_mem_gen, by rintro _ ⟨i, rfl⟩; exact he i⟩
   have hh : c.val c.h ∈ gen W.toSubring {c.φ, c.z} :=
     aeval_aeval_mem_of_coeff_mem (fun _ => algebraMap_mem_gen) (mem_gen_of_mem (by simp)) (mem_gen_of_mem (by simp)) fun i j => (cg.coeff i j).2
-  obtain ⟨n, hn⟩ := (hCombined3 _).1 (le' hD)
-  obtain ⟨n', hn'⟩ := (hCombined3 _).1 (le' ha)
+  obtain ⟨n, hn⟩ := (hf2 _).1 (le' hD)
+  obtain ⟨n', hn'⟩ := (hf2 _).1 (le' ha)
   obtain ⟨q, dq, hq, eq⟩ := (f2 _).1 (mul_mem (pow_mem hh n') hn)
   obtain ⟨q', hQMem7, -, eq'⟩ := (f2 _).1 (mul_mem (pow_mem hh n) hn')
-  have hAlgNe := (_root_.map_ne_zero (algebraMap K L)).2 a0
+  have haNe := (_root_.map_ne_zero (algebraMap K L)).2 a0
   have e1 : c.val (C (C a⁻¹) * q') = c.val c.h ^ (n + n') * y := by
     rw [GaussianRayAgreement.val, map_mul, aevalAeval_C, aeval_C, ← GaussianRayAgreement.val, eq', map_inv₀]
     field_simp
@@ -167,8 +167,8 @@ theorem basis_div_derivative_pow_mem (h : HypGroupLaws) (hW : ∀ q : ℚ, (q : 
   obtain ⟨-, cg, -, he, u0, hu, -⟩ := g.chart2 b c hc
   have := log_div_mem_of_log_deriv_div_mem cg (h.transfer19 K L m Q _ c cg).2.1 le (h.derive K L W hW d hd V x hx).2.1
   have := mul_mem (mul_mem (le _ (he i)) (le _ hu)) (pow_mem this k)
-  obtain ⟨u1, hLeMul3⟩ := div_ne_zero_iff.1 u0
-  rwa [div_pow, div_mul_div_cancel₀ u1, div_mul_div_cancel₀ hLeMul3] at this
+  obtain ⟨u1, hDenNe⟩ := div_ne_zero_iff.1 u0
+  rwa [div_pow, div_mul_div_cancel₀ u1, div_mul_div_cancel₀ hDenNe] at this
 
 theorem coeff_mem_of_normalized_sum_mem (h : HypGroupLaws) (hW : ∀ q : ℚ, (q : K) ∈ W) (hd : d ≠ 0) (g : Δ.Good W.toSubring Q d k)
     (a : Fin Δ.n → K) (ha : ∀ V ∈ residualTranscendenceLocus W Δ.f, (∑ i, a i • Δ.e i) / d Δ.f ^ k ∈ V.V) (i : Fin Δ.n) : a i ∈ W := by

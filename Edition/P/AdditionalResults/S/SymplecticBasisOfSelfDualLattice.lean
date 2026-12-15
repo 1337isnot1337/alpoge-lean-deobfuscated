@@ -27,7 +27,7 @@ theorem StableSelfDualLattice.exists_standard_lattice_form {Φ : absoluteGaloisG
     (h : StableSelfDualLattice Φ l L) : ∃ T : RatCharSpace n ≃ₗ[ℚ] RatCharSpace n,
       (∀ a b, hyPolar (T a) (T b) = hyPolar a b) ∧ ∀ a, T a ∈ L ↔ a ∈ intLattice n := by
   have hl := h.ne
-  have relativeMass : (l : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hl
+  have hlNeZero : (l : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hl
   have m : ∀ a ∈ intLattice n, l • a ∈ L := fun _ => h.low
   obtain ⟨κ, _, _, u, v, G, hG⟩ := exists_frame_with_zero_remainder (β := ratSympForm n) (Λ := L) ratSympForm_skew (fun x hx =>
     eq_zero_of_ratSymp_basis_zero (ratCharBasis n) fun i => by
@@ -37,7 +37,7 @@ theorem StableSelfDualLattice.exists_standard_lattice_form {Φ : absoluteGaloisG
   have sp : ⊤ ≤ Submodule.span ℚ (Set.range (Sum.elim u v)) := by
     rw [← (ratCharBasis n).span_eq, Submodule.span_le]
     rintro _ ⟨i, rfl⟩
-    rw [SetLike.mem_coe, ← Submodule.smul_mem_iff _ relativeMass, Nat.cast_smul_eq_nsmul,
+    rw [SetLike.mem_coe, ← Submodule.smul_mem_iff _ hlNeZero, Nat.cast_smul_eq_nsmul,
       sub_eq_zero.1 (hG _ (m _ (ratCharBasis_mem_intLattice i)))]
     exact sub_mem (sum_mem fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨.inl i, rfl⟩))
       (sum_mem fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨.inr i, rfl⟩))

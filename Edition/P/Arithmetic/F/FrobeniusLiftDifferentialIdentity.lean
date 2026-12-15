@@ -17,16 +17,16 @@ variable {p : ℕ} [Fact p.Prime] {k K A : Type} [Field k] [Field K] [Algebra k 
 theorem frobenius_lift_differential_property (φ : M.Lift) :
     IsFrobeniusDerivation p k M.red fun u => M.red u ^ (p - 1) * d (M.red u) + d (φ.secondCoordinate u) := by
   have hp : 0 < p := (Fact.out : p.Prime).pos
-  have hDeg5 : ∀ a : K, d (a ^ p) = 0 := fun a => by
+  have hDerivPow : ∀ a : K, d (a ^ p) = 0 := fun a => by
     rw [Derivation.leibniz_pow, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
-  have hPowBound8 : ∀ a : K, a ^ (p - 1) * a = a ^ p := fun a => by
+  have hPowMul : ∀ a : K, a ^ (p - 1) * a = a ^ p := fun a => by
     rw [← pow_succ, Nat.sub_add_cancel hp]
   refine ⟨fun u v => ?_, fun u v => ?_, fun l => ?_⟩
   · simp only [φ.second_coord_add, map_add, derivation_wittCarry]
     ring
   · rw [φ.second_coord_mul, map_mul, map_add, Derivation.leibniz, Derivation.leibniz, Derivation.leibniz,
-      hDeg5, hDeg5, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul]
-    rw [mul_pow, ← hPowBound8 (M.red u), ← hPowBound8 (M.red v)]
+      hDerivPow, hDerivPow, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul]
+    rw [mul_pow, ← hPowMul (M.red u), ← hPowMul (M.red v)]
     ring
   · rw [φ.second_coord_algebraMap, M.red_algebraMap, Derivation.map_algebraMap, Derivation.map_algebraMap]
     simp

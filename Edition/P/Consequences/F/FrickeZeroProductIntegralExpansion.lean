@@ -46,14 +46,14 @@ private theorem HasShiftedQExpansion2.mul {p a b : ℕ} {f g : ℍ → ℂ} {φ 
   beta_reduce
   ring
 
-private theorem fricke_zero_sub_pow_qexp (hWBound : frickeIntegralExpansion) {p : ℕ} [Fact p.Prime]
+private theorem fricke_zero_sub_pow_qexp (hFrickeExpansion3 : frickeIntegralExpansion) {p : ℕ} [Fact p.Prime]
     (A : Subring ℂ) (hA : (cyclotomicIntegers p : Set ℂ) ⊆ A) {v : Fin 2 → ZMod p}
     (hWitness : v ≠ 0) {c : ℂ} (hc : c ∈ A) (μ : ℕ) :
     ∃ (B : ℕ) (φ : ℕ → ℂ), (∀ n, φ n ∈ A) ∧
       HasShiftedQExpansion2 p B (fun z => ((frickeScale 0 p : ℂ) * frickeFunction 0 p v z - c) ^ μ) φ := by
-  obtain ⟨β, hβ, hExp⟩ := hWBound 0 p v hWitness
-  have h1 := hExp.sub_const3 c
-  have hOneAdd : ∀ n, (β n - if n = p then c else 0) ∈ A := fun n =>
+  obtain ⟨β, hβ, hBetaSpec⟩ := hFrickeExpansion3 0 p v hWitness
+  have h1 := hBetaSpec.sub_const3 c
+  have hDiffMem : ∀ n, (β n - if n = p then c else 0) ∈ A := fun n =>
     A.sub_mem (hA (hβ n)) (by split_ifs; exacts [hc, A.zero_mem])
   induction μ with
   | zero =>
@@ -65,10 +65,10 @@ private theorem fricke_zero_sub_pow_qexp (hWBound : frickeIntegralExpansion) {p 
     obtain ⟨B, φ, hφ, h⟩ := ih
     refine ⟨B + p, fun n => ∑ x ∈ Finset.HasAntidiagonal.antidiagonal n,
       φ x.1 * (β x.2 - if x.2 = p then c else 0),
-      fun n => A.sum_mem fun x _ => A.mul_mem (hφ _) (hOneAdd _), ?_⟩
+      fun n => A.sum_mem fun x _ => A.mul_mem (hφ _) (hDiffMem _), ?_⟩
     simpa only [pow_succ] using h.mul h1
 
-theorem fricke_zero_product_qexp (hWBound : frickeIntegralExpansion) {p : ℕ} [Fact p.Prime] (A : Subring ℂ)
+theorem fricke_zero_product_qexp (hFrickeExpansion3 : frickeIntegralExpansion) {p : ℕ} [Fact p.Prime] (A : Subring ℂ)
     (hA : (cyclotomicIntegers p : Set ℂ) ⊆ A) {ι : Type} (s : Finset ι) (v : ι → Fin 2 → ZMod p)
     (hWitness : ∀ i ∈ s, v i ≠ 0) (c : ι → ℂ) (hc : ∀ i ∈ s, c i ∈ A) (μ : ℕ) :
     ∃ (B : ℕ) (φ : ℕ → ℂ), (∀ n, φ n ∈ A) ∧
@@ -83,7 +83,7 @@ theorem fricke_zero_product_qexp (hWBound : frickeIntegralExpansion) {p : ℕ} [
   | insert i s hi ih =>
     obtain ⟨B, φ, hφ, h⟩ := ih (fun j hj => hWitness j (Finset.mem_insert_of_mem hj))
       (fun j hj => hc j (Finset.mem_insert_of_mem hj))
-    obtain ⟨B', ψ, hψ, h'⟩ := fricke_zero_sub_pow_qexp hWBound A hA
+    obtain ⟨B', ψ, hψ, h'⟩ := fricke_zero_sub_pow_qexp hFrickeExpansion3 A hA
       (hWitness i (Finset.mem_insert_self i s)) (hc i (Finset.mem_insert_self i s)) μ
     refine ⟨B' + B, fun n => ∑ x ∈ Finset.HasAntidiagonal.antidiagonal n, ψ x.1 * φ x.2,
       fun n => A.sum_mem fun x _ => A.mul_mem (hψ _) (hφ _), ?_⟩

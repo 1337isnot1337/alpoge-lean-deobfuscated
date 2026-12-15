@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial ArithmeticCore.V.Vojta
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
-open ArithmeticCore.V.HeightBounds3.SubstMap.CoordinateRelationOfKernelBound (splitVariables2 coeff_subst_eq_aeval_coeff coeff_splitVariables_eq_zero_of_degree_lt
+open ArithmeticCore.V.HeightBounds3.SubstMap.Lemmas9 (splitVariables2 coeff_subst_eq_aeval_coeff coeff_splitVariables_eq_zero_of_degree_lt
   bounded_coeff_splitVariables sum_eq_sum_compl_of_eq_zero2 boxPolynomial aeval_boxPolynomial
   boxPolynomial_ne_zero2 exists_nonzero_solution_of_mass_lt)
 open Fintype (card)
@@ -184,7 +184,7 @@ theorem exists_ne_zero_coeff_aeval_eq_zero {ι κ K O : Type} [Fintype ι] [Deci
   have hWPrimeNeZero : W' ≠ 0 := fun h => hSubstNe ((sumAlgEquiv κ _ _).injective (h.trans (map_zero _).symm))
   obtain ⟨β, hβ, hBetaMinDegree⟩ := W'.support.exists_min_image Finsupp.degree (support_nonempty.2 hWPrimeNeZero)
   obtain ⟨witnessData, hWitness2⟩ := exists_derivations_eq_jacobian_det_delta T q
-  have key := ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2.differential_specialization_bound (MvPolynomial ι κ) K {i // i ∉ T}
+  have key := ArithmeticCore.ExtendedVars.Variant.Size2.differential_specialization_bound (MvPolynomial ι κ) K {i // i ∉ T}
     (aeval x).toRingHom (fun j => q j) (jacobianMinor T q).det witnessData (map (aeval s).toRingHom W') β
     (fun j => hx.1 j j.2) (aeval_jacobianMinor_det_ne_zero T q x hx) hWitness2
     (by rw [hW', eval_map_sumAlgEquiv_eq_aeval]; exact hW)

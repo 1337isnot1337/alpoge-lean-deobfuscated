@@ -38,10 +38,10 @@ theorem residueBasisMatrix_mul_selection {A : Type} [Fintype A] [DecidableEq A] 
   by_cases hka : k = a
   · subst hka
     simp [Matrix.mul_apply, pairRow, pairSelectionMatrix2, hab, ha]
-  · by_cases hKindsBound : k = b
-    · subst hKindsBound
+  · by_cases hKEqB : k = b
+    · subst hKEqB
       simp [Matrix.mul_apply, pairRow, pairSelectionMatrix2, hka, hb]
-    · simp [Matrix.mul_apply, pairRow, pairSelectionMatrix2, hka, hKindsBound, h0 k hka hKindsBound]
+    · simp [Matrix.mul_apply, pairRow, pairSelectionMatrix2, hka, hKEqB, h0 k hka hKEqB]
 
 omit [NeZero p] in
 theorem is_frame_pair_row6 (y : ResidueClosureWittVectors p) : IsFrame2 (pairRow y) := by
@@ -79,8 +79,8 @@ theorem joinDigits_val {o m : ℕ} (h : o ≤ m) (x : ZMod (p ^ (o + 1))) (v : Z
   rw [joinDigits, ZMod.val_natCast, Nat.mod_eq_of_lt (joinDigits_sum_lt_modulus h x v)]
 
 theorem joinDigits_bijective {o m : ℕ} (h : o ≤ m) :
-    Function.Bijective fun outsidePoint : ZMod (p ^ (o + 1)) × ZMod (p ^ (m - o)) =>
-        joinDigits o m outsidePoint.1 outsidePoint.2 := by
+    Function.Bijective fun residuePair : ZMod (p ^ (o + 1)) × ZMod (p ^ (m - o)) =>
+        joinDigits o m residuePair.1 residuePair.2 := by
   rw [Fintype.bijective_iff_injective_and_card]
   refine ⟨fun a b e => ?_, ?_⟩
   · have e' := congrArg ZMod.val e
@@ -134,15 +134,15 @@ theorem nondegenerate_lifted_pair {o m : ℕ} (h : o ≤ m) :
   have hNondeg : ∀ k l : ℕ, Uniform2 (PrimeCoordinates.coord2 (p ^ (k + 1)) l) := fun k l =>
     (PrimeCoordinates.nondegenerate_family_iff.1 (PrimeCoordinates.nondegenerate_coord_family (two k) (σ := Unit)
         ⟨fun _ => l, fun _ _ _ => rfl⟩)).1 ()
-  have hNondeg9 : Uniform2 (PrimeCoordinates.pair2 (PrimeCoordinates.coord2 (p ^ (o + 1)) 0)
+  have hPairNondegenerate : Uniform2 (PrimeCoordinates.pair2 (PrimeCoordinates.coord2 (p ^ (o + 1)) 0)
       (PrimeCoordinates.coord2 (p ^ (m + 1)) 2)) :=
     PrimeCoordinates.nondegenerate_pair_iff.2 ⟨hNondeg o 0, hNondeg m 2,
       PrimeCoordinates.indep_of_disjoint_supports (coord_dependsOn_of_mem _ _) (coord_dependsOn_of_mem _ _)
           (disjoint_copy_support (by decide))⟩
-  have imported_bound_spec : Uniform2 (PrimeCoordinates.pair2 (PrimeCoordinates.pair2 (PrimeCoordinates.coord2 (p ^ (o + 1)) 0)
+  have hNestedPairNondegenerate : Uniform2 (PrimeCoordinates.pair2 (PrimeCoordinates.pair2 (PrimeCoordinates.coord2 (p ^ (o + 1)) 0)
       (PrimeCoordinates.coord2 (p ^ (m + 1)) 2))
       (PrimeCoordinates.coord2 (p ^ (m + 1)) 1)) :=
-    PrimeCoordinates.nondegenerate_pair_iff.2 ⟨hNondeg9, hNondeg m 1, PrimeCoordinates.indep_of_disjoint_supports
+    PrimeCoordinates.nondegenerate_pair_iff.2 ⟨hPairNondegenerate, hNondeg m 1, PrimeCoordinates.indep_of_disjoint_supports
       (PrimeCoordinates.Locality.pair_dependsOn_support (coord_dependsOn_of_mem _ _) (coord_dependsOn_of_mem _ _))
           (coord_dependsOn_of_mem _ _)
       (Finset.disjoint_union_left.2 ⟨disjoint_copy_support (by decide), disjoint_copy_support (by decide)⟩)⟩
@@ -159,7 +159,7 @@ theorem nondegenerate_lifted_pair {o m : ℕ} (h : o ≤ m) :
       (Bool → ZMod (p ^ (m + 1))) :=
     ((Equiv.ofBijective _ (joinDigits_bijective h)).prodCongr (Equiv.refl _)).trans
         (Equiv.boolArrowEquivProd _).symm
-  have hu := (imported_bound_spec.comp (PrimeCoordinates.uniform_fibers_surjective_add_hom φ hφ)).comp (PrimeCoordinates.uniform_fibers_equiv e)
+  have hu := (hNestedPairNondegenerate.comp (PrimeCoordinates.uniform_fibers_surjective_add_hom φ hφ)).comp (PrimeCoordinates.uniform_fibers_equiv e)
   convert hu using 1
   funext ω b
   cases b <;> simp [shearedPair, liftedFirstCoordinate, φ, e]
@@ -175,7 +175,7 @@ theorem two_coordinate_rows_of_standard_pair : TwoCoordinateRowReduction := by
   have hom : o ≤ m := Nat.lt_succ_iff.mp ho
   have hIndep := residueBasisMatrix_mul_selection hab y w ha hb h0
   have hV : Uniform2 fun ω β => shearedPair (Z a) (Z b) 0 β ω := nondegenerate_selected_pair hDataZ hab
-  have hZRight : Uniform2 fun ω α => PrimeCoordinates.reduce2 p (o + 1) (Z α ω) :=
+  have hReducedZNondegenerate : Uniform2 fun ω α => PrimeCoordinates.reduce2 p (o + 1) (Z α ω) :=
       nondegenerate_coord_reduction hDataZ (k := fun _ => o + 1) fun _ => hm
   have hVr : Uniform2 fun ω β => PrimeCoordinates.reduce2 p (o + 1) (shearedPair (Z a) (Z b) 0 β ω) :=
     nondegenerate_coord_reduction hV (k := fun _ => o + 1) fun _ => hm
@@ -195,7 +195,7 @@ theorem two_coordinate_rows_of_standard_pair : TwoCoordinateRowReduction := by
       funext β ω
       cases β <;> simp [shearedPair]
     have e := hXiSpec.2.pull (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω)) (pairSelectionMatrix2 a b) (pairRow y)
-      (Pi.single ((), Fin.last o) 1) hZRight
+      (Pi.single ((), Fin.last o) 1) hReducedZNondegenerate
       (by
         convert hVr using 1
         funext ω β
@@ -231,10 +231,10 @@ theorem two_coordinate_rows_of_standard_pair : TwoCoordinateRowReduction := by
   have hNondegLift : Uniform2 fun ω β => PrimeCoordinates.reduce2 p (o + 1)
       (shearedPair (liftedFirstCoordinate p o m) (coordForm ι (basisVector 1 : LevelVector p m)) 0 β ω) :=
     nondegenerate_coord_reduction H2 (k := fun _ => o + 1) fun _ => hm
-  have hFirstProduct := hξ.2.hEquivariant (shearedPair (liftedFirstCoordinate p o m) (coordForm ι (basisVector 1 : LevelVector p m)) 0) (pairRow y)
+  have hXiCoord := hξ.2.hEquivariant (shearedPair (liftedFirstCoordinate p o m) (coordForm ι (basisVector 1 : LevelVector p m)) 0) (pairRow y)
       (Pi.single ((), ⟨o, ho⟩) 1) g H2
     (is_frame_pair_row6 y)
-  have hSecondProduct := hXiSpec.2.hEquivariant (fun β ω => PrimeCoordinates.reduce2 p (o + 1)
+  have hXiReduction := hXiSpec.2.hEquivariant (fun β ω => PrimeCoordinates.reduce2 p (o + 1)
       (shearedPair (liftedFirstCoordinate p o m) (coordForm ι (basisVector 1 : LevelVector p m)) 0 β ω))
     (pairRow y) (Pi.single ((), Fin.last o) 1) g hNondegLift (is_frame_pair_row6 y)
   have v1 : (fun β => rename2 g (shearedPair (liftedFirstCoordinate p o m) (coordForm ι (basisVector 1 : LevelVector p m)) 0 β)) =
@@ -246,9 +246,9 @@ theorem two_coordinate_rows_of_standard_pair : TwoCoordinateRowReduction := by
       fun β ω => PrimeCoordinates.reduce2 p (o + 1) (shearedPair (Z a) (Z b) 0 β ω) := by
     funext β ω
     exact congrArg (PrimeCoordinates.reduce2 p (o + 1)) (back β ω)
-  rw [v1] at hFirstProduct
-  rw [v2] at hSecondProduct
-  refine (hSecondProduct.symm.trans ?_).trans hFirstProduct
+  rw [v1] at hXiCoord
+  rw [v2] at hXiReduction
+  refine (hXiReduction.symm.trans ?_).trans hXiCoord
   exact congrArg (g • ·) (hS p W D S U lam m hU hI ok o ho ξ hXiProp ι
       (liftedFirstCoordinate p o m) c t hξ hXiSpec H1 hExistsI H2)
 

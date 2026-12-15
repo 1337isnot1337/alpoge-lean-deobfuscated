@@ -85,29 +85,29 @@ theorem factor_splitting_properties : factorSplittingProperties := by
     by_cases hq : q ∣ leadingCofactorOfY a₀ y m
     · rw [if_neg (not_not.2 hq), Nat.sub_zero]
       by_cases hp : q.Prime
-      · have hSizeEstimate := (hp.dvd_iff_one_le_factorization hVarNe).1 hq
-        rw [hVarFactorization] at hSizeEstimate
-        split_ifs at hSizeEstimate with hP
+      · have hOneLeFactor6 := (hp.dvd_iff_one_le_factorization hVarNe).1 hq
+        rw [hVarFactorization] at hOneLeFactor6
+        split_ifs at hOneLeFactor6 with hP
         · omega
-        · by_cases hMBound3 : q ∣ m.natAbs
+        · by_cases hqDvd : q ∣ m.natAbs
           · have hlt : ¬ y.natAbs.factorization q ≤ a₀.natAbs.factorization q :=
-              fun h => hP ⟨hMBound3, h⟩
+              fun h => hP ⟨hqDvd, h⟩
             have hd := hk' q (min (y.natAbs.factorization q) (m.natAbs.factorization q)) hp
               ((hp.pow_dvd_iff_le_factorization hY).2 (min_le_left _ _))
               ((hp.pow_dvd_iff_le_factorization hM).2 (min_le_right _ _))
             have hle := (hp.pow_dvd_iff_le_factorization hA).1 hd
             omega
-          · rw [Nat.factorization_eq_zero_of_not_dvd hMBound3]
+          · rw [Nat.factorization_eq_zero_of_not_dvd hqDvd]
             exact Nat.zero_le _
       · rw [Nat.factorization_eq_zero_of_not_prime _ hp]
         exact Nat.zero_le _
     · rw [if_pos hq]
       simp
   have h5 : Nat.Coprime (coprimePartOfValue a₀ y m) (leadingCofactorOfY a₀ y m) := by
-    refine Nat.coprime_of_dvd fun q hq hqDvdLeft hSizeEstimate => ?_
+    refine Nat.coprime_of_dvd fun q hq hqDvdLeft hOneLeFactor6 => ?_
     have h := (hq.dvd_iff_one_le_factorization hS0).1 hqDvdLeft
     rw [hCofactorFact] at h
-    rw [if_neg (not_not.2 hSizeEstimate)] at h
+    rw [if_neg (not_not.2 hOneLeFactor6)] at h
     omega
   exact ⟨h1, h2, h3, h4, h5⟩
 

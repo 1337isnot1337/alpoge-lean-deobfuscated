@@ -55,7 +55,7 @@ theorem squarefree_gap_moment_eq_sum : SquarefreeGapMomentReindexing := by
     rw [Finset.mem_range] at hn
     have hlt := Nat.nth_lt_of_lt_count hn
     have hsq := Nat.nth_mem_of_infinite hinf n
-    have hNonzero : Nat.nth Squarefree n ≠ 0 := fun h => not_squarefree_zero (h ▸ hsq)
+    have hNthNe : Nat.nth Squarefree n ≠ 0 := fun h => not_squarefree_zero (h ▸ hsq)
     exact Finset.mem_filter.2 ⟨Finset.mem_Icc.2 ⟨by omega, by omega⟩, hsq⟩
   · intro m hm
     rw [Finset.mem_filter, Finset.mem_Icc] at hm

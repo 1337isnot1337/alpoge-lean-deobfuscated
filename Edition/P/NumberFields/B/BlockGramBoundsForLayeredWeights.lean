@@ -192,7 +192,7 @@ theorem scale_mul_gram_norm_prod_a_le (hN : K.Admissible6) (hS : RectangleRepres
     _ = (K.Q : ℝ) ^ 13 * K.L * ((K.Q : ℝ) ^ 8 * K.lam / 2) := by ring
     _ = _ := by rw [hN.Q_pow_thirteen_mul_L]; ring
 
-theorem gram_norm_exception_weights_le (hN : K.Admissible6) (hS : RectangleRepresentation K dep τ) (progression2 : LayeredChainIndexLaws K dep τ) (ω : ι → ℝ≥0) :
+theorem gram_norm_exception_weights_le (hN : K.Admissible6) (hS : RectangleRepresentation K dep τ) (hChainLaws2 : LayeredChainIndexLaws K dep τ) (ω : ι → ℝ≥0) :
     weightDist K.S (exceptionRateNNReal K dep τ ω) 0 ≤ 7 / 10 * (K.Q : ℝ) ^ 14 * K.lam := by
   have hQ := hN.qpow_pos
   have hc : (Fintype.card (SignedDigitExpansion dep) : ℝ) ≤ K.Q := by exact_mod_cast hS.card
@@ -202,7 +202,7 @@ theorem gram_norm_exception_weights_le (hN : K.Admissible6) (hS : RectangleRepre
   · rintro ⟨β, _ | _⟩
     · simp [exceptionRateNNReal]
     · have hr : ((scaledCeiling K τ (G.SignedDigitExpansion.slot β) : ℕ) : ℝ) ≤ (K.Q : ℝ) ^ 13 + 1 := by
-        exact_mod_cast (progression2.mem_ker_of_span (G.SignedDigitExpansion.slot β)).2.1
+        exact_mod_cast (hChainLaws2.tagBounds (G.SignedDigitExpansion.slot β)).2.1
       calc ∑ j, |(exceptionRateNNReal K dep τ ω ((β, true), j) : ℝ) - (0 : IsPlaneNorm dep × Fin n → ℝ≥0) ((β, true), j)|
             ≤ ∑ j : Fin n, (scaledCoordWeight (G.SignedDigitExpansion.depth3 β) (scaledCeiling K τ (G.SignedDigitExpansion.slot β)) j : ℝ) :=
                 Finset.sum_le_sum fun j _ => by
@@ -225,7 +225,7 @@ theorem gram_norm_exception_weights_le (hN : K.Admissible6) (hS : RectangleRepre
             _ = _ := by ring
       _ ≤ (7 / 10 * (K.Q : ℝ) ^ 14 * K.lam) ^ 2 := by nlinarith [hNonneg28]
 
-theorem gram_dist_exception_scaled_wt_le (hN : K.Admissible6) (hS : RectangleRepresentation K dep τ) (progression2 : LayeredChainIndexLaws K dep τ) (ω : ι → ℝ≥0)
+theorem gram_dist_exception_scaled_wt_le (hN : K.Admissible6) (hS : RectangleRepresentation K dep τ) (hChainLaws2 : LayeredChainIndexLaws K dep τ) (ω : ι → ℝ≥0)
     (hω : ∀ l, ω l = τ l ∨ ω l = 0) :
     weightDist K.S (exceptionRateNNReal K dep τ ω) (((K.Q ^ 13 : ℕ) : ℝ≥0) • G.wt dep 0 fun β => ω (G.SignedDigitExpansion.slot β)) ≤
       7 / 10 * (K.Q : ℝ) ^ 2 * K.lam := by
@@ -238,7 +238,7 @@ theorem gram_dist_exception_scaled_wt_le (hN : K.Admissible6) (hS : RectangleRep
     · refine sum_le_add_card_of_le_indicator_add_one (by norm_num) (G.SignedDigitExpansion.depth3 β) _ fun j => ?_
       simp only [exceptionRateNNReal, G.wt, Pi.smul_apply, smul_eq_mul, if_true]
       by_cases hτ : ω (G.SignedDigitExpansion.slot β) = τ (G.SignedDigitExpansion.slot β)
-      · obtain ⟨-, -, h1, h2⟩ := progression2.mem_ker_of_span (G.SignedDigitExpansion.slot β)
+      · obtain ⟨-, -, h1, h2⟩ := hChainLaws2.tagBounds (G.SignedDigitExpansion.slot β)
         by_cases hj : (j : ℕ) = G.SignedDigitExpansion.depth3 β
         · simp only [hτ, hj, scaledCoordWeight, if_true]
           push_cast
@@ -312,8 +312,8 @@ end Laws
 
 theorem layered_weight_reduction : layeredWeightEstimatesReduction := by
   intro _ hProgression A n ι _ _ K dep τ hN hS
-  have progression2 := hProgression K dep τ hN hS
-  exact ⟨gram_dist_prod_a_action_le K dep τ hN hS, scale_mul_gram_norm_prod_a_le K dep τ hN hS, gram_norm_exception_weights_le K dep τ hN hS progression2,
-    gram_dist_exception_scaled_wt_le K dep τ hN hS progression2, fun N s t hst => scaled_weight_dist_and_sum_bounds K dep τ hN hS N s t hst⟩
+  have hChainLaws2 := hProgression K dep τ hN hS
+  exact ⟨gram_dist_prod_a_action_le K dep τ hN hS, scale_mul_gram_norm_prod_a_le K dep τ hN hS, gram_norm_exception_weights_le K dep τ hN hS hChainLaws2,
+    gram_dist_exception_scaled_wt_le K dep τ hN hS hChainLaws2, fun N s t hst => scaled_weight_dist_and_sum_bounds K dep τ hN hS N s t hst⟩
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

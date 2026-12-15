@@ -13,9 +13,9 @@ namespace DerivativeMatrixExtension
 
 theorem deriv_mem_of_locally_realizable (hRLtL : GermBasicProperties) {F₀ : Type} [Field F₀] [CharZero F₀] (𝒢 : Germ F₀) {a X L : ℕ}
     (hR : 𝒢.Admissible4 a X L 2) {f : 𝒢.K} (hf : 𝒢.weightedSimplex X L f) (i : Fin 𝒢.s) : 𝒢.D i f ∈ 𝒢.z.A := by
-  obtain ⟨-, hCoord, -, -, -, hderiv, -⟩ := hRLtL F₀ 𝒢 a X L
+  obtain ⟨-, hDerivSpec, -, -, -, hderiv, -⟩ := hRLtL F₀ 𝒢 a X L
   have hX : 2 ≤ X := hR.2.2.1
-  exact (hderiv f (𝒢.D i) hR hf fun k => (hCoord hX).1.2 i k).1
+  exact (hderiv f (𝒢.D i) hR hf fun k => (hDerivSpec hX).1.2 i k).1
 
 end DerivativeMatrixExtension
 

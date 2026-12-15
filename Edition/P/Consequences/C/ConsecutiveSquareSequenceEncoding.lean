@@ -38,9 +38,9 @@ theorem square_characterization_of_rigidity : RigidImpliesSquareDefinable := by
       exact h2 i hi)
     have h0 : u 0 = c ^ 2 := by
       rw [hr 0 (by omega), hc 0 (by omega)]; simp
-    have hFirst : u 1 = (1 + c) ^ 2 := by
+    have hu1 : u 1 = (1 + c) ^ 2 := by
       rw [hr 1 (by omega), hc 1 (by omega)]; simp
-    have hcx : c = x := shift_eq_of_first_square_difference x c (by rw [← h0, ← hFirst]; exact h1)
+    have hcx : c = x := shift_eq_of_first_square_difference x c (by rw [← h0, ← hu1]; exact h1)
     rw [h0, hcx]
 
 end ArithmeticResults

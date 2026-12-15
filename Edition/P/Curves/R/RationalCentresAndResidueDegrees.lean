@@ -132,13 +132,13 @@ theorem rational_centres_of_jacobian : RationalCentresOfJacobian := by
   intro _ F _ P n
   refine ⟨rational_centres_of_jacobian.centre_injective P.C, ?_⟩
   constructor
-  · rintro ⟨hcard, hdeg⟩
+  · rintro ⟨hcard, hResDeg⟩
     have hle : ∀ y ∈ P.Δ, (fun _ => 1) y ≤ P.C.hom.residueDegree y :=
       fun y hy => rational_centres_of_jacobian.residueDegree_pos_of_closed P.C y (P.closed y hy)
     have hsum : ∑ y ∈ P.Δ, (fun _ => 1) y = ∑ y ∈ P.Δ, P.C.hom.residueDegree y := by
       simp only [Finset.sum_const, smul_eq_mul, mul_one]
       rw [hcard]
-      exact hdeg.symm
+      exact hResDeg.symm
     have hiso : ∀ y : P.Δ, CategoryTheory.IsIso (rational_centres_of_jacobian.φ P.C y.1) := fun y =>
       rational_centres_of_jacobian.isIso_phi_of_surjective P.C _
         ((rational_centres_of_jacobian.residueDegree_one_iff_phi_surjective P.C _).mp
@@ -159,12 +159,12 @@ theorem rational_centres_of_jacobian : RationalCentresOfJacobian := by
   · rintro ⟨y, hy, hΔ⟩
     have hinj : Function.Injective fun i => (y i).centre2 :=
       (rational_centres_of_jacobian.centre_injective P.C).comp hy
-    have hDeltaAux : P.Δ = Finset.univ.image (fun i => (y i).centre2) := by
+    have hDeltaEq : P.Δ = Finset.univ.image (fun i => (y i).centre2) := by
       apply Finset.coe_injective
       rw [hΔ]
       simp
     have hcard : P.Δ.card = n := by
-      rw [hDeltaAux, Finset.card_image_of_injective _ hinj]
+      rw [hDeltaEq, Finset.card_image_of_injective _ hinj]
       simp
     refine ⟨hcard, ?_⟩
     unfold Pair.degree3

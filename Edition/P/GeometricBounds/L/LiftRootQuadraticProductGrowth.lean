@@ -16,20 +16,20 @@ namespace TwistedFamilyDiscriminant
 
 theorem eventually_norm_sub_mul_comparable (a : ℂ) {b : ℂ} (hb : b ≠ 0) :
     ∃ c ≥ (1 : ℝ), ∀ t : ℝ, c ≤ t → t ≤ c * ‖a - t * b‖ ∧ ‖a - t * b‖ ≤ c * t := by
-  have hNonneg6 : 0 < ‖b‖ := norm_pos_iff.2 hb
+  have hbNormPos : 0 < ‖b‖ := norm_pos_iff.2 hb
   have ha0 : 0 ≤ ‖a‖ := norm_nonneg a
   have h1 : 0 ≤ 2 * ‖a‖ / ‖b‖ := by positivity
   have h2 : 0 ≤ 2 / ‖b‖ := by positivity
   refine ⟨1 + 2 * ‖a‖ / ‖b‖ + 2 / ‖b‖ + (‖a‖ + ‖b‖), by linarith, fun t ht => ?_⟩
-  have htLower : 1 ≤ t := by linarith
+  have htGeOne : 1 ≤ t := by linarith
   have hn : ‖(t : ℂ) * b‖ = t * ‖b‖ := by rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
-  have hLow4 : t * ‖b‖ - ‖a‖ ≤ ‖a - t * b‖ := by
+  have hRevTri : t * ‖b‖ - ‖a‖ ≤ ‖a - t * b‖ := by
     rw [← hn, norm_sub_rev]
     exact norm_sub_norm_le _ _
-  have hInd2 : ‖a - t * b‖ ≤ ‖a‖ + t * ‖b‖ := hn ▸ norm_sub_le _ _
-  have h3 : 2 * ‖a‖ ≤ t * ‖b‖ := (div_le_iff₀ hNonneg6).1 (by linarith)
+  have hTriUpper : ‖a - t * b‖ ≤ ‖a‖ + t * ‖b‖ := hn ▸ norm_sub_le _ _
+  have h3 : 2 * ‖a‖ ≤ t * ‖b‖ := (div_le_iff₀ hbNormPos).1 (by linarith)
   have h4 : t ≤ 2 / ‖b‖ * ‖a - t * b‖ := by
-    rw [div_mul_eq_mul_div, le_div_iff₀ hNonneg6]
+    rw [div_mul_eq_mul_div, le_div_iff₀ hbNormPos]
     linarith
   have h5 := norm_nonneg (a - t * b)
   constructor
@@ -69,12 +69,12 @@ theorem lift_quadratic_product_bounds {n : ℕ} (hn : 0 < n) : ∃ B ≥ (1 : �
   generalize ‖r ^ n * (1 + r) - t * (1 - r)‖ = x at *
   generalize ‖s ^ n * (1 + s) - t * (1 - s)‖ = y at *
   generalize (n : ℝ) ^ (n + 1) = N at *
-  have hPos12 : 0 ≤ t := by linarith
+  have htNonneg : 0 ≤ t := by linarith
   have hx : 0 ≤ x := le_of_mul_le_mul_left (by linarith : c * 0 ≤ c * x) (by linarith)
   have hy : 0 ≤ y := le_of_mul_le_mul_left (by linarith : c' * 0 ≤ c' * y) (by linarith)
   constructor
   · calc t ^ 2 = t * t := sq t
-      _ ≤ (c * x) * (c' * y) := mul_le_mul h1 h3 hPos12 (by positivity)
+      _ ≤ (c * x) * (c' * y) := mul_le_mul h1 h3 htNonneg (by positivity)
       _ = c * c' * (x * y) := by ring
       _ ≤ N * (c * c') * (N * (x * y)) :=
         mul_le_mul hle (le_mul_of_one_le_left (by positivity) hN) (by positivity) (by positivity)

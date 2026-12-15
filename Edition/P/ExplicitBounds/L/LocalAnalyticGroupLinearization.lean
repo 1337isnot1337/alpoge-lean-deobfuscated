@@ -90,7 +90,7 @@ theorem analytic_law_remainder_bound (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in
     ((HasFDerivAt.comp (0 : V) (f := ContinuousLinearMap.inr ℂ V V) hd
       (ContinuousLinearMap.inr ℂ V V).hasFDerivAt).unique
       ((hasFDerivAt_id 0).congr_of_eventuallyEq h2)) x
-  have e3 : ∀ z : V × V, fderiv ℂ m 0 z = z.1 + z.2 := fun z => by
+  have hApplied9 : ∀ z : V × V, fderiv ℂ m 0 z = z.1 + z.2 := fun z => by
     rw [← e1 z.1, ← e2 z.2, ← map_add]
     simp
   obtain ⟨C, hC, h3⟩ := hm.fderiv.differentiableAt.isBigO_sub.exists_pos
@@ -104,14 +104,14 @@ theorem analytic_law_remainder_bound (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in
     (fun x hx => (h4 (h5 x hx)).1.trans (by
       gcongr
       simpa using hx)) (mem_closedBall_zero_iff.2 hz') (mem_closedBall_zero_iff.2 hz)
-  rwa [map_sub, e3, e3] at this
+  rwa [map_sub, hApplied9, hApplied9] at this
 
 theorem exists_local_logarithm2 (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝 0, m (x, 0) = x)
     (h2 : ∀ᶠ y in 𝓝 0, m (0, y) = y)
     (h3 : ∀ᶠ z : V × V in 𝓝 0, m (m z, m z) = m (m (z.1, z.1), m (z.2, z.2))) :
     ∃ l : V → V, l 0 = 0 ∧ HasStrictFDerivAt l (ContinuousLinearMap.id ℝ V) 0 ∧
       ∀ᶠ z : V × V in 𝓝 0, l (m z) = l z.1 + l z.2 := by
-  obtain ⟨C, r, hC, hr, hCAux2, hb⟩ := analytic_law_remainder_bound hm h1 h2
+  obtain ⟨C, r, hC, hr, hmBound, hb⟩ := analytic_law_remainder_bound hm h1 h2
   have m0 : m 0 = 0 := h1.self_of_nhds
   have hs : ∀ ρ < r, ∀ p q, ‖p‖ ≤ ρ → ‖q‖ ≤ ρ →
       ‖m (p, p) - m (q, q) - (p - q + (p - q))‖ ≤ C * ρ * ‖p - q‖ := fun ρ hρ p q hp hq => by
@@ -123,9 +123,9 @@ theorem exists_local_logarithm2 (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝
       have e1 := hs _ (max_lt hp hq) p q (le_max_left _ _) (le_max_right _ _)
       have e2 := norm_sub_norm_le (p - q + (p - q)) (m (p, p) - m (q, q))
       rw [norm_sub_rev (p - q + _), ← two_smul ℝ (p - q), norm_smul, Real.norm_two, two_smul] at e2
-      have e3 : C * max ‖p‖ ‖q‖ * ‖p - q‖ ≤ 1 / 2 * ‖p - q‖ := by
+      have hApplied9 : C * max ‖p‖ ‖q‖ * ‖p - q‖ ≤ 1 / 2 * ‖p - q‖ := by
         gcongr
-        exact (mul_le_mul_of_nonneg_left (max_lt hp hq).le hC.le).trans hCAux2
+        exact (mul_le_mul_of_nonneg_left (max_lt hp hq).le hC.le).trans hmBound
       linarith
   have h4 := (strict_deriv_of_remainder_bound (f := fun p => m (p, p))
     (φ := ContinuousLinearMap.id ℝ V + ContinuousLinearMap.id ℝ V) hr hC hs).map_nhds_eq_of_surj
@@ -180,13 +180,13 @@ theorem exists_local_logarithm2 (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝
         (by positivity))
     have e2 := hs _ ((mul_le_of_le_one_left e0 (hPowLeOne k)).trans_lt (hρ.trans_le hr₂)) _ _
       (e1 x hx) (e1 y hy)
-    have e3 : ∀ x, ‖x‖ ≤ ρ → m (h^[k + 1] x, h^[k + 1] x) = h^[k] x := fun x hx => by
+    have hApplied9 : ∀ x, ‖x‖ ≤ ρ → m (h^[k + 1] x, h^[k + 1] x) = h^[k] x := fun x hx => by
       rw [Function.iterate_succ_apply']
       exact hBound104 _ ((h12 k x (hx.trans_lt hρ)).trans_lt (hx.trans_lt hρ))
-    have hEstimate12 : ‖h^[k + 1] x - h^[k + 1] y‖ ≤ (2 / 3) ^ k * ‖x - y‖ :=
+    have hPowMulLe5 : ‖h^[k + 1] x - h^[k + 1] y‖ ≤ (2 / 3) ^ k * ‖x - y‖ :=
       (h13 _ x y (hx.trans_lt hρ) (hy.trans_lt hρ)).trans (mul_le_mul_of_nonneg_right
         (pow_le_pow_of_le_one (by norm_num) (by norm_num) k.le_succ) (norm_nonneg _))
-    rw [e3 x hx, e3 y hy, norm_sub_rev] at e2
+    rw [hApplied9 x hx, hApplied9 y hy, norm_sub_rev] at e2
     rw [← hScaleIdentity, show a (k + 1) x - a k x - (a (k + 1) y - a k y) = (2 : ℝ) ^ k •
       (h^[k + 1] x - h^[k + 1] y + (h^[k + 1] x - h^[k + 1] y) - (h^[k] x - h^[k] y)) by
         simp only [a, pow_succ]
@@ -224,21 +224,21 @@ theorem exists_local_logarithm2 (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝
       have hNormSndLe := norm_snd_le w
       have hQuadLeHalf : C * ‖w‖ * ‖w‖ ≤ 1 / 2 * ‖w‖ := by
         gcongr
-        exact (mul_le_mul_of_nonneg_left (by linarith) hC.le).trans hCAux2
+        exact (mul_le_mul_of_nonneg_left (by linarith) hC.le).trans hmBound
       linarith
     have hz1Lt : ‖z.1‖ < r₁ := (norm_fst_le z).trans_lt (by linarith)
     have hz2Lt : ‖z.2‖ < r₁ := (norm_snd_le z).trans_lt (by linarith)
-    have e3 : ∀ k, ‖(h^[k] z.1, h^[k] z.2)‖ ≤ (2 / 3) ^ k * ‖z‖ := fun k => max_le
+    have hApplied9 : ∀ k, ‖(h^[k] z.1, h^[k] z.2)‖ ≤ (2 / 3) ^ k * ‖z‖ := fun k => max_le
       ((hIterNormLe k _ hz1Lt).trans (by gcongr; exact norm_fst_le z))
       ((hIterNormLe k _ hz2Lt).trans (by gcongr; exact norm_snd_le z))
-    have hEstimate12 : ∀ k, ‖(h^[k] z.1, h^[k] z.2)‖ ≤ ‖z‖ := fun k =>
-      (e3 k).trans (mul_le_of_le_one_left e0 (hPowLeOne k))
+    have hPowMulLe5 : ∀ k, ‖(h^[k] z.1, h^[k] z.2)‖ ≤ ‖z‖ := fun k =>
+      (hApplied9 k).trans (mul_le_of_le_one_left e0 (hPowLeOne k))
     have hIterComm : ∀ k, h^[k] (m z) = m (h^[k] z.1, h^[k] z.2) := fun k => by
       induction k with
       | zero => rfl
       | succ k ih =>
-        have hBase75 := hi _ _ (h7 _ (e2 _ (hEstimate12 k))) ((e2 _ (hEstimate12 (k + 1))).trans_le hr₂)
-        rw [hBound104 _ (e2 _ (hEstimate12 k)), h3 _ ((hEstimate12 (k + 1)).trans_lt (by linarith))] at hBase75
+        have hBase75 := hi _ _ (h7 _ (e2 _ (hPowMulLe5 k))) ((e2 _ (hPowMulLe5 (k + 1))).trans_le hr₂)
+        rw [hBound104 _ (e2 _ (hPowMulLe5 k)), h3 _ ((hPowMulLe5 (k + 1)).trans_lt (by linarith))] at hBase75
         simp only [Function.iterate_succ_apply', hBound104 _ ((h12 k _ hz1Lt).trans_lt hz1Lt),
           hBound104 _ ((h12 k _ hz2Lt).trans_lt hz2Lt), sub_self, norm_zero, mul_zero, norm_le_zero_iff,
           sub_eq_zero] at hBase75 ⊢
@@ -249,8 +249,8 @@ theorem exists_local_logarithm2 (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝
     simp only [a]
     rw [← hScaleIdentity, hIterComm, ← smul_add, ← smul_sub, norm_smul, norm_pow, Real.norm_two]
     gcongr
-    have := e3 k
-    exact (e1 _ ((hEstimate12 k).trans_lt (by linarith))).trans (by gcongr)
+    have := hApplied9 k
+    exact (e1 _ ((hPowMulLe5 k).trans_lt (by linarith))).trans (by gcongr)
 
 end ArithBounds.AbelianVariety2.LocalLinearization
 

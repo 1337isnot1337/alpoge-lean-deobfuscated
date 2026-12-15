@@ -21,10 +21,10 @@ private theorem aeval_smul_of_homogeneous7 {R A σ : Type} [CommSemiring R] [Com
   classical
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 private def directionalDerivative5 {σ : Type} [Fintype σ] {L : Type} [Field L] [Algebra k L] (x y : σ → L)
@@ -180,9 +180,9 @@ private theorem lifted_logValue_original (hx : ∀ i, aeval x (eqns (S := S) ρ 
       (leadingCoefficientSpace S r (b, κ)) x y =
     logValue2 ω.M (ω.c a b) (ω.Λ b) b (fun m => x (leadingCoefficientSpace S r (m, none)))
       (fun m => y (leadingCoefficientSpace S r (m, κ)) * x (leadingCoefficientSpace S r (b, none)) / x (leadingCoefficientSpace S r (b, κ))) := by
-  have hBAux2 := none_ne_zero_of_coord_ne_zero hx ho hj
+  have hConstCoeff9 := none_ne_zero_of_coord_ne_zero hx ho hj
   have hunit : ∀ l ∈ ω.Λ b, x (leadingCoefficientSpace S r (l, none)) ≠ 0 :=
-    ω.unit L _ (fun i => aeval_rho_slice_eq_zero hx i none) ⟨o, hLambdaEmpty, ho⟩ b hBAux2
+    ω.unit L _ (fun i => aeval_rho_slice_eq_zero hx i none) ⟨o, hLambdaEmpty, ho⟩ b hConstCoeff9
   have hcol : (x ∘ fun m => leadingCoefficientSpace S r (m, κ)) =
       (x (leadingCoefficientSpace S r (b, κ)) / x (leadingCoefficientSpace S r (b, none))) • fun m => x (leadingCoefficientSpace S r (m, none)) := by
     funext m
@@ -197,9 +197,9 @@ private theorem lifted_logValue_original (hx : ∀ i, aeval x (eqns (S := S) ρ 
     by_cases hl : l ∈ ω.Λ b
     · rw [if_pos (mem_liftedLambda_iff.2 (Or.inl ⟨hl, rfl⟩)), if_pos hl]
       have := coord_mul_coord_eq_swap hx l κ b none
-      have hLowerBound := hunit l hl
-      have hRowNe := coord_ne_zero_of_none_ne_zero hx hLowerBound κ
-      rw [div_eq_div_iff hRowNe hLowerBound]
+      have hLUnit := hunit l hl
+      have hRowNe := coord_ne_zero_of_none_ne_zero hx hLUnit κ
+      rw [div_eq_div_iff hRowNe hLUnit]
       linear_combination -this
     · rw [if_neg hl]
       split_ifs with h
@@ -221,12 +221,12 @@ private theorem lifted_logValue_original (hx : ∀ i, aeval x (eqns (S := S) ρ 
     ring
   simp only [logValue2]
   rw [sum_eq_sum_leading_coefficient_space, Finset.sum_congr rfl fun l _ => key l, ← Finset.mul_sum,
-    div_eq_div_iff (pow_ne_zero _ hj) (pow_ne_zero _ hBAux2), div_mul_eq_mul_div, div_mul_eq_mul_div,
-    div_eq_iff (pow_ne_zero _ hBAux2)]
+    div_eq_div_iff (pow_ne_zero _ hj) (pow_ne_zero _ hConstCoeff9), div_mul_eq_mul_div, div_mul_eq_mul_div,
+    div_eq_iff (pow_ne_zero _ hConstCoeff9)]
   ring
 
 private theorem lifted_logValue_unit (hx : ∀ i, aeval x (eqns (S := S) ρ i) = 0) (ω : importedLogForms ρ) (s : S) (t : Fin 2)
-    {b : Fin (r + 1)} (hAction4 : ∀ κ, x (leadingCoefficientSpace S r (b, κ)) ≠ 0) (κ : ExtendedCoeffIndex S) (y : Fin (dim S r + 1) → L) :
+    {b : Fin (r + 1)} (hCoordNeZero2 : ∀ κ, x (leadingCoefficientSpace S r (b, κ)) ≠ 0) (κ : ExtendedCoeffIndex S) (y : Fin (dim S r + 1) → L) :
     logValue2 (ω.M + 1) (coeff ω (coeffIndexEquiv S ω.g (.inr (s, t))) (leadingCoefficientSpace S r (b, κ))) (liftedLambda ω.Λ (leadingCoefficientSpace S r (b, κ)))
       (leadingCoefficientSpace S r (b, κ)) x y =
     y (leadingCoefficientSpace S r (b, valueOrComplementIndex s t)) / x (leadingCoefficientSpace S r (b, valueOrComplementIndex s t)) - y (leadingCoefficientSpace S r (b, none)) / x (leadingCoefficientSpace S r (b, none)) := by
@@ -234,10 +234,10 @@ private theorem lifted_logValue_unit (hx : ∀ i, aeval x (eqns (S := S) ρ i) =
   simp only [logValue2]
   rw [Fintype.sum_eq_add (leadingCoefficientSpace S r (b, none)) (leadingCoefficientSpace S r (b, valueOrComplementIndex s t)) ((leadingCoefficientSpace S r).injective.ne hNonzero) ?_]
   · have hnd := num_mul_den_eq_sq hx b s t
-    have h0 := hAction4 none
-    have hn := hAction4 (valueOrComplementIndex s t)
-    have hj := hAction4 κ
-    rcases κ with _ | hKappa
+    have h0 := hCoordNeZero2 none
+    have hn := hCoordNeZero2 (valueOrComplementIndex s t)
+    have hj := hCoordNeZero2 κ
+    rcases κ with _ | kappa46
     · have e1 : (if leadingCoefficientSpace S r (b, none) ∈ liftedLambda ω.Λ (leadingCoefficientSpace S r (b, none)) then
           x (leadingCoefficientSpace S r (b, none)) / x (leadingCoefficientSpace S r (b, none)) else 1) = 1 := by
         split_ifs <;> simp [h0]
@@ -250,8 +250,8 @@ private theorem lifted_logValue_unit (hx : ∀ i, aeval x (eqns (S := S) ρ i) =
         map_mul, Y, aeval_X, hd]
       field_simp
       ring
-    · have e1 : leadingCoefficientSpace S r (b, none) ∈ liftedLambda ω.Λ (leadingCoefficientSpace S r (b, some hKappa)) := mem_liftedLambda_iff.2 (Or.inr ⟨by simp, rfl⟩)
-      have e2 : leadingCoefficientSpace S r (b, valueOrComplementIndex s t) ∈ liftedLambda ω.Λ (leadingCoefficientSpace S r (b, some hKappa)) := mem_liftedLambda_iff.2 (Or.inr ⟨by simp, rfl⟩)
+    · have e1 : leadingCoefficientSpace S r (b, none) ∈ liftedLambda ω.Λ (leadingCoefficientSpace S r (b, some kappa46)) := mem_liftedLambda_iff.2 (Or.inr ⟨by simp, rfl⟩)
+      have e2 : leadingCoefficientSpace S r (b, valueOrComplementIndex s t) ∈ liftedLambda ω.Λ (leadingCoefficientSpace S r (b, some kappa46)) := mem_liftedLambda_iff.2 (Or.inr ⟨by simp, rfl⟩)
       rw [if_pos e1, if_pos e2]
       simp only [coeff, Equiv.symm_apply_apply, unitCoordCoeff, if_true, Ne.symm hNonzero, if_false, map_neg, map_pow,
         map_mul, Y, aeval_X, reduceCtorEq]
@@ -259,12 +259,12 @@ private theorem lifted_logValue_unit (hx : ∀ i, aeval x (eqns (S := S) ρ i) =
       ring
   · intro j ⟨h1, h2⟩
     obtain ⟨q, rfl⟩ := (leadingCoefficientSpace S r).surjective j
-    have hFirst : q ≠ (b, none) := fun h => h1 (by rw [h])
+    have hQNeNone : q ≠ (b, none) := fun h => h1 (by rw [h])
     have h2' : q ≠ (b, valueOrComplementIndex s t) := fun h => h2 (by rw [h])
-    simp [coeff, unitCoordCoeff, hFirst, h2']
+    simp [coeff, unitCoordCoeff, hQNeNone, h2']
 
 private theorem tangent_coord_relation {y : Fin (dim S r + 1) → L} (hxy : IsTangentData (eqns (S := S) ρ) x y) {b : Fin (r + 1)}
-    {κ : ExtendedCoeffIndex S} (hBAux2 : x (leadingCoefficientSpace S r (b, none)) ≠ 0) (hj : x (leadingCoefficientSpace S r (b, κ)) ≠ 0) :
+    {κ : ExtendedCoeffIndex S} (hConstCoeff9 : x (leadingCoefficientSpace S r (b, none)) ≠ 0) (hj : x (leadingCoefficientSpace S r (b, κ)) ≠ 0) :
     (fun m => y (leadingCoefficientSpace S r (m, κ)) * x (leadingCoefficientSpace S r (b, none)) / x (leadingCoefficientSpace S r (b, κ))) =
       fun m => y (leadingCoefficientSpace S r (m, none)) + (y (leadingCoefficientSpace S r (b, κ)) / x (leadingCoefficientSpace S r (b, κ)) -
         y (leadingCoefficientSpace S r (b, none)) / x (leadingCoefficientSpace S r (b, none))) * x (leadingCoefficientSpace S r (m, none)) := by
@@ -276,7 +276,7 @@ private theorem tangent_coord_relation {y : Fin (dim S r + 1) → L} (hxy : IsTa
       (y (leadingCoefficientSpace S r (b, κ)) * x (leadingCoefficientSpace S r (b, none)) - x (leadingCoefficientSpace S r (b, κ)) * y (leadingCoefficientSpace S r (b, none))) *
         x (leadingCoefficientSpace S r (m, none)) := by
     linear_combination x (leadingCoefficientSpace S r (b, none)) * D - y (leadingCoefficientSpace S r (b, none)) * Mi
-  rw [← mul_div_mul_right _ _ hBAux2, key]
+  rw [← mul_div_mul_right _ _ hConstCoeff9, key]
   field_simp
 
 end Values
@@ -307,12 +307,12 @@ theorem coord_ne_zero_of_mem_liftedLambda (ω : importedLogForms ρ) (L : Type) 
     ∀ l ∈ liftedLambda ω.Λ b, x l ≠ 0 := by
   obtain ⟨o, hLambdaEmpty, ho⟩ := exists_base_of_interior hint
   obtain ⟨⟨b, κ⟩, rfl⟩ := (leadingCoefficientSpace S r).surjective b
-  have hBAux2 := none_ne_zero_of_coord_ne_zero hx ho hb
+  have hConstCoeff9 := none_ne_zero_of_coord_ne_zero hx ho hb
   intro l hl
   obtain ⟨⟨l, κ'⟩, rfl⟩ := (leadingCoefficientSpace S r).surjective l
   rcases mem_liftedLambda_iff.1 hl with ⟨hl, -⟩ | ⟨-, rfl⟩
-  · exact coord_ne_zero_of_none_ne_zero hx (ω.unit L _ (fun i => aeval_rho_slice_eq_zero hx i none) ⟨o, hLambdaEmpty, ho⟩ b hBAux2 l hl) κ'
-  · exact coord_ne_zero_of_none_ne_zero hx hBAux2 κ'
+  · exact coord_ne_zero_of_none_ne_zero hx (ω.unit L _ (fun i => aeval_rho_slice_eq_zero hx i none) ⟨o, hLambdaEmpty, ho⟩ b hConstCoeff9 l hl) κ'
+  · exact coord_ne_zero_of_none_ne_zero hx hConstCoeff9 κ'
 
 theorem logValue_self_eq_zero (ω : importedLogForms ρ) (L : Type) [Field L] [Algebra k L] (x : Fin (dim S r + 1) → L)
     (hx : ∀ i, aeval x (eqns ρ i) = 0) (hint : Interior2 (liftedLambda ω.Λ) x) (a : Fin (ω.g + Fintype.card (S × Fin 2)))
@@ -321,7 +321,7 @@ theorem logValue_self_eq_zero (ω : importedLogForms ρ) (L : Type) [Field L] [A
   obtain ⟨o, hLambdaEmpty, ho⟩ := exists_base_of_interior hint
   obtain ⟨⟨b, κ⟩, rfl⟩ := (leadingCoefficientSpace S r).surjective b
   obtain ⟨a, rfl⟩ := (coeffIndexEquiv S ω.g).surjective a
-  have hBAux2 := none_ne_zero_of_coord_ne_zero hx ho hb
+  have hConstCoeff9 := none_ne_zero_of_coord_ne_zero hx ho hb
   rcases a with a | ⟨s, t⟩
   · rw [lifted_logValue_original hx ω hLambdaEmpty ho a hb]
     have : (fun m => x (leadingCoefficientSpace S r (m, κ)) * x (leadingCoefficientSpace S r (b, none)) / x (leadingCoefficientSpace S r (b, κ))) =
@@ -330,8 +330,8 @@ theorem logValue_self_eq_zero (ω : importedLogForms ρ) (L : Type) [Field L] [A
       rw [div_eq_iff hb]
       exact coord_mul_coord_eq_swap hx m κ b none
     rw [this]
-    exact ω.linearRelation2 L _ (fun i => aeval_rho_slice_eq_zero hx i none) ⟨o, hLambdaEmpty, ho⟩ a b hBAux2
-  · rw [lifted_logValue_unit hx ω s t (coord_ne_zero_of_none_ne_zero hx hBAux2), div_self (coord_ne_zero_of_none_ne_zero hx hBAux2 _), div_self hBAux2, sub_self]
+    exact ω.linearRelation2 L _ (fun i => aeval_rho_slice_eq_zero hx i none) ⟨o, hLambdaEmpty, ho⟩ a b hConstCoeff9
+  · rw [lifted_logValue_unit hx ω s t (coord_ne_zero_of_none_ne_zero hx hConstCoeff9), div_self (coord_ne_zero_of_none_ne_zero hx hConstCoeff9 _), div_self hConstCoeff9, sub_self]
 
 theorem logValue_glue (ω : importedLogForms ρ) (L : Type) [Field L] [Algebra k L] (x y : Fin (dim S r + 1) → L)
     (hxy : IsTangentData (eqns (S := S) ρ) x y) (hint : Interior2 (liftedLambda ω.Λ) x) (a : Fin (ω.g + Fintype.card (S × Fin 2)))
@@ -342,19 +342,19 @@ theorem logValue_glue (ω : importedLogForms ρ) (L : Type) [Field L] [Algebra k
   obtain ⟨⟨b, κ⟩, rfl⟩ := (leadingCoefficientSpace S r).surjective b
   obtain ⟨⟨b', κ'⟩, rfl⟩ := (leadingCoefficientSpace S r).surjective b'
   obtain ⟨a, rfl⟩ := (coeffIndexEquiv S ω.g).surjective a
-  have hBAux2 := none_ne_zero_of_coord_ne_zero hx ho hb
+  have hConstCoeff9 := none_ne_zero_of_coord_ne_zero hx ho hb
   have hRoots4 := none_ne_zero_of_coord_ne_zero hx ho hb'
   have hX : ∀ i, aeval (fun m => x (leadingCoefficientSpace S r (m, none))) (ρ i) = 0 := fun i => aeval_rho_slice_eq_zero hx i none
   rcases a with a | ⟨s, t⟩
-  · rw [lifted_logValue_original hx ω hLambdaEmpty ho a hb, lifted_logValue_original hx ω hLambdaEmpty ho a hb', tangent_coord_relation hxy hBAux2 hb, tangent_coord_relation hxy hRoots4 hb',
-      logValue_add_smul, logValue_add_smul, ω.linearRelation2 L _ hX ⟨o, hLambdaEmpty, ho⟩ a b hBAux2,
+  · rw [lifted_logValue_original hx ω hLambdaEmpty ho a hb, lifted_logValue_original hx ω hLambdaEmpty ho a hb', tangent_coord_relation hxy hConstCoeff9 hb, tangent_coord_relation hxy hRoots4 hb',
+      logValue_add_smul, logValue_add_smul, ω.linearRelation2 L _ hX ⟨o, hLambdaEmpty, ho⟩ a b hConstCoeff9,
       ω.linearRelation2 L _ hX ⟨o, hLambdaEmpty, ho⟩ a b' hRoots4, mul_zero, mul_zero, add_zero, add_zero]
-    exact ω.glue L _ _ (tangent_base_slice hxy ho) ⟨o, hLambdaEmpty, ho⟩ a b b' hBAux2 hRoots4
-  · rw [lifted_logValue_unit hx ω s t (coord_ne_zero_of_none_ne_zero hx hBAux2), lifted_logValue_unit hx ω s t (coord_ne_zero_of_none_ne_zero hx hRoots4)]
+    exact ω.glue L _ _ (tangent_base_slice hxy ho) ⟨o, hLambdaEmpty, ho⟩ a b b' hConstCoeff9 hRoots4
+  · rw [lifted_logValue_unit hx ω s t (coord_ne_zero_of_none_ne_zero hx hConstCoeff9), lifted_logValue_unit hx ω s t (coord_ne_zero_of_none_ne_zero hx hRoots4)]
     have Mi := coord_mul_coord_eq_swap hx b (valueOrComplementIndex s t) b' none
     have D := tangent_cross_relation hxy b (valueOrComplementIndex s t) b' none
-    rw [div_sub_div _ _ (coord_ne_zero_of_none_ne_zero hx hBAux2 _) hBAux2, div_sub_div _ _ (coord_ne_zero_of_none_ne_zero hx hRoots4 _) hRoots4,
-      div_eq_div_iff (mul_ne_zero (coord_ne_zero_of_none_ne_zero hx hBAux2 _) hBAux2) (mul_ne_zero (coord_ne_zero_of_none_ne_zero hx hRoots4 _) hRoots4)]
+    rw [div_sub_div _ _ (coord_ne_zero_of_none_ne_zero hx hConstCoeff9 _) hConstCoeff9, div_sub_div _ _ (coord_ne_zero_of_none_ne_zero hx hRoots4 _) hRoots4,
+      div_eq_div_iff (mul_ne_zero (coord_ne_zero_of_none_ne_zero hx hConstCoeff9 _) hConstCoeff9) (mul_ne_zero (coord_ne_zero_of_none_ne_zero hx hRoots4 _) hRoots4)]
     linear_combination x (leadingCoefficientSpace S r (b, none)) * x (leadingCoefficientSpace S r (b', valueOrComplementIndex s t)) * D -
       (y (leadingCoefficientSpace S r (b, none)) * x (leadingCoefficientSpace S r (b', valueOrComplementIndex s t)) + y (leadingCoefficientSpace S r (b', valueOrComplementIndex s t)) * x (leadingCoefficientSpace S r (b, none))) * Mi
 

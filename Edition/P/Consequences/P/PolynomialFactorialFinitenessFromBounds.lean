@@ -31,22 +31,22 @@ private lemma bound_of_power_inequalities {e n : ℕ} {K S Z r C T F : ℝ} (hDa
     (hK : Z ^ (e + 2) ≤ K * (Z * r * C * T ^ n) ^ (1 + 1 / ((e + 2 : ℕ) : ℝ))) :
     F ≤ (1 + S) * (K ^ (e + 2) * (S * C) ^ (e + 3)) ^ (e + 2) *
       (T ^ ((e + 3) * (e + 2))) ^ n := by
-  have hCoeffZero : 0 < Z := one_pos.trans_le hDataZ
-  have hXZero2 : 0 ≤ Z * r * C * T ^ n := by positivity
+  have hZPos : 0 < Z := one_pos.trans_le hDataZ
+  have hProdNonneg : 0 ≤ Z * r * C * T ^ n := by positivity
   have hK₀ : 0 ≤ K := by
     by_contra! h
     have := mul_nonpos_of_nonpos_of_nonneg h.le
-      (Real.rpow_nonneg hXZero2 (1 + 1 / ((e + 2 : ℕ) : ℝ)))
-    linarith [pow_pos hCoeffZero (e + 2)]
-  have hPowBound8 : ((Z * r * C * T ^ n) ^ (1 + 1 / ((e + 2 : ℕ) : ℝ))) ^ (e + 2) =
+      (Real.rpow_nonneg hProdNonneg (1 + 1 / ((e + 2 : ℕ) : ℝ)))
+    linarith [pow_pos hZPos (e + 2)]
+  have hPowEq : ((Z * r * C * T ^ n) ^ (1 + 1 / ((e + 2 : ℕ) : ℝ))) ^ (e + 2) =
       (Z * r * C * T ^ n) ^ (e + 3) := by
-    rw [← Real.rpow_mul_natCast hXZero2, ← Real.rpow_natCast _ (e + 3)]
+    rw [← Real.rpow_mul_natCast hProdNonneg, ← Real.rpow_natCast _ (e + 3)]
     congr 1
     push_cast
     field_simp
     ring
   have h₁ := pow_le_pow_left₀ (by positivity) hK (e + 2)
-  rw [mul_pow, hPowBound8] at h₁
+  rw [mul_pow, hPowEq] at h₁
   have h₂ : Z * Z ^ ((e + 1) * (e + 3)) ≤
       K ^ (e + 2) * (S * C) ^ (e + 3) * (T ^ (e + 3)) ^ n * Z ^ ((e + 1) * (e + 3)) :=
     calc Z * Z ^ ((e + 1) * (e + 3)) = (Z ^ (e + 2)) ^ (e + 2) := by ring
@@ -54,7 +54,7 @@ private lemma bound_of_power_inequalities {e n : ℕ} {K S Z r C T F : ℝ} (hDa
       _ ≤ K ^ (e + 2) * (Z * (S * Z ^ e) * C * T ^ n) ^ (e + 3) := by gcongr
       _ = _ := by ring
   have h₃ := le_of_mul_le_mul_right h₂ (by positivity)
-  have hPowLe30 : Z ^ e ≤ Z ^ (e + 2) := pow_le_pow_right₀ hDataZ (by omega)
+  have hZPowLe : Z ^ e ≤ Z ^ (e + 2) := pow_le_pow_right₀ hDataZ (by omega)
   calc F ≤ C * F := le_mul_of_one_le_left hF₀ hC
     _ ≤ (1 + S) * Z ^ (e + 2) := by nlinarith
     _ ≤ (1 + S) * (K ^ (e + 2) * (S * C) ^ (e + 3) * (T ^ (e + 3)) ^ n) ^ (e + 2) := by
@@ -62,15 +62,15 @@ private lemma bound_of_power_inequalities {e n : ℕ} {K S Z r C T F : ℝ} (hDa
     _ = _ := by ring
 
 theorem polynomial_factorial_finite_of_bounds : PolynomialFactorialFiniteOfBounds := by
-  intro hOneLe power_estimate hbound P hP
-  obtain ⟨R, hDegR, hR⟩ := hOneLe P hP
+  intro hDepth hDepthAux hbound P hP
+  obtain ⟨R, hDegR, hR⟩ := hDepth P hP
   obtain ⟨e, he⟩ : ∃ e, P.natDegree = e + 2 := ⟨P.natDegree - 2, by omega⟩
   rw [he] at hDegR hR
   have ha : P.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (ne_zero_of_natDegree_gt hP)
   have hc : ((e + 2 : ℕ) : ℤ) ^ (e + 2) * P.leadingCoeff ^ (e + 2 - 1) ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ (by omega)) (pow_ne_zero _ ha)
   generalize ((e + 2 : ℕ) : ℤ) ^ (e + 2) * P.leadingCoeff ^ (e + 2 - 1) = c at hR hc
-  obtain ⟨S, hSZero, hS⟩ := exists_abs_eval_le_mul_pow (m := e) (R := R) (by omega)
+  obtain ⟨S, hSDeg, hS⟩ := exists_abs_eval_le_mul_pow (m := e) (R := R) (by omega)
   obtain ⟨K, hK⟩ := hbound (1 / ((e + 2 : ℕ) : ℝ)) (by positivity)
   obtain ⟨N, hN⟩ := eventually_atTop.mp <| Nat.eventually_mul_pow_lt_factorial_sub
     ⌈(1 + (S : ℝ)) * (K ^ (e + 2) * (S * |(c : ℝ)|) ^ (e + 3)) ^ (e + 2)⌉₊
@@ -79,7 +79,7 @@ theorem polynomial_factorial_finite_of_bounds : PolynomialFactorialFiniteOfBound
       n ≤ N + 2 * c.natAbs + (R.eval 0).natAbs := by
     intro z n h
     by_cases hr : R.eval z = 0
-    · have := power_estimate c z (e + 2) n (by omega) hc (by rw [h, hr, add_zero])
+    · have := hDepthAux c z (e + 2) n (by omega) hc (by rw [h, hr, add_zero])
       omega
     by_cases hz : z = 0
     · subst hz
@@ -92,7 +92,7 @@ theorem polynomial_factorial_finite_of_bounds : PolynomialFactorialFiniteOfBound
       exact abs_add_le _ _
     have hn := bound_of_power_inequalities (Z := |(z : ℝ)|) (r := |((R.eval z : ℤ) : ℝ)|) (T := 4)
       (C := |(c : ℝ)|) (S := (S : ℝ)) (F := (n ! : ℝ)) (by exact_mod_cast Int.one_le_abs hz)
-      (by exact_mod_cast hSZero) (abs_nonneg _) (by exact_mod_cast hS z hz)
+      (by exact_mod_cast hSDeg) (abs_nonneg _) (by exact_mod_cast hS z hz)
       (by exact_mod_cast Int.one_le_abs hc) (by norm_num) (by positivity) (by exact_mod_cast hF)
       (by exact_mod_cast hK z (R.eval z) c (e + 2) n (by omega) hz hr hc h.symm)
     by_contra! hlt

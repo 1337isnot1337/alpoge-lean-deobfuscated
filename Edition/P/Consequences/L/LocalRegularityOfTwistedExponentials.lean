@@ -118,7 +118,7 @@ variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisDat
 
 theorem left_pd_left_param (j j' : 𝓑.Index2) :
     Y.pd (.inl j') (Y.chartDisplacement (.inl j)) = -(if j' = j then 1 else 0) := by
-  rw [IndependentDifferentialExtension.chartDisplacement, map_sub, Y.hPdYZero, Y.pd_algebraMap, P.pd_apply_x]
+  rw [IndependentDifferentialExtension.chartDisplacement, map_sub, Y.hPdYZero, Y.pd_algebraMap, P.pdOnVars]
   split_ifs with h h' h'
   · rw [𝓑.hTrans4, map_one, map_one, zero_sub]
   · exact absurd (Sum.inl_injective h) h'
@@ -127,7 +127,7 @@ theorem left_pd_left_param (j j' : 𝓑.Index2) :
   · simp
 
 theorem left_pd_inv_right_param (j : 𝓑.Index2) (l : ι) : Y.pd (.inl j) (Y.chartDisplacement (.inr l))⁻¹ = 0 := by
-  rw [Derivation.leibniz_inv, IndependentDifferentialExtension.chartDisplacement, map_sub, Y.hPdYZero, Y.pd_algebraMap, P.pd_apply_x]
+  rw [Derivation.leibniz_inv, IndependentDifferentialExtension.chartDisplacement, map_sub, Y.hPdYZero, Y.pd_algebraMap, P.pdOnVars]
   simp
 
 theorem rat_smul_mem_subalgebra2 (S : Subalgebra P.L Y.E) (q : ℚ) {a : Y.E} (ha : a ∈ S) : q • a ∈ S := by
@@ -147,8 +147,8 @@ theorem linear_form_regular_off_selected (𝒪 : KernelLocalData Y) (p : M ↪ �
     cases q with
     | inl j => exact absurd rfl (hj j)
     | inr l =>
-      have hNonzero : p i ≠ l := fun h => hi i (h ▸ rfl)
-      simpa [IndependentDifferentialExtension.regularKernelPart, hNonzero] using hreg (p i) 0 l
+      have hPiNeL : p i ≠ l := fun h => hi i (h ▸ rfl)
+      simpa [IndependentDifferentialExtension.regularKernelPart, hPiNeL] using hreg (p i) 0 l
   · exact hoff _ _ _ hWitness
 
 variable [CharZero k]
@@ -198,21 +198,19 @@ theorem left_param_mul_exp_coeff_regular (hT : DifferentialSeriesIdentities) (�
     (hq : ∀ l j, Y.normalizedKernelTaylorCoeff l 0 + kernelCorrectionCoeff P l j • (Y.chartDisplacement (.inl j))⁻¹ ∈ 𝒪.O (𝒪.pt (.inl j)))
     (j : 𝓑.Index2) (m : ℕ) (β : M →₀ ℕ) :
     Y.chartDisplacement (.inl j) * (PowerSeries.coeff m
-      (frobeniusRootMatrix δ (∑ i, MvPolynomial.X i * MvPolynomial.C (Y.normalizedKernelTaylorCoeff (p i) 0)))).coeff β ∈
-          𝒪.O (𝒪.pt (.inl j)) := by
+      (frobeniusRootMatrix δ (∑ i, MvPolynomial.X i * MvPolynomial.C (Y.normalizedKernelTaylorCoeff (p i) 0)))).coeff β ∈ 𝒪.O (𝒪.pt (.inl j)) := by
   set z := Y.chartDisplacement (.inl j)
   set f : MvPolynomial M Y.E := ∑ i, MvPolynomial.X i * MvPolynomial.C (Y.normalizedKernelTaylorCoeff (p i) 0)
   set g : MvPolynomial M Y.E := ∑ i, MvPolynomial.X i * MvPolynomial.C (-(kernelCorrectionCoeff P (p i) j • z⁻¹))
   have hz : z ≠ 0 := 𝒪.paramValue_ne_zero _
-  have hDeltaZ : δ (MvPolynomial.C z) = g * MvPolynomial.C z := by
+  have hDeltaConst : δ (MvPolynomial.C z) = g * MvPolynomial.C z := by
     rw [hδ, directional_operator_C (fun i => map_zero _), Finset.sum_mul]
     refine sum_congr rfl fun i _ => ?_
     rw [mul_assoc, ← map_mul, weighted_derivation_apply]
     congr 2
     simp only [z, left_pd_left_param, smul_neg, smul_ite, smul_zero, sum_neg_distrib, sum_ite_eq', mem_univ,
       ↓reduceIte, neg_mul, smul_mul_assoc, inv_mul_cancel₀ hz]
-  have hfg : f - g = ∑ i, MvPolynomial.X i * MvPolynomial.C (Y.normalizedKernelTaylorCoeff (p i) 0 +
-      kernelCorrectionCoeff P (p i) j • z⁻¹) := by
+  have hfg : f - g = ∑ i, MvPolynomial.X i * MvPolynomial.C (Y.normalizedKernelTaylorCoeff (p i) 0 + kernelCorrectionCoeff P (p i) j • z⁻¹) := by
     simp only [f, g, ← sum_sub_distrib, map_add, map_neg]
     refine sum_congr rfl fun i _ => ?_
     ring
@@ -221,7 +219,7 @@ theorem left_param_mul_exp_coeff_regular (hT : DifferentialSeriesIdentities) (�
     exact coeffs_in_sum fun i _ => coeffs_in_X_mul i (coeffs_in_C (hq (p i) j))
   rw [← MvPolynomial.coeff_C_mul, show f = g + (f - g) by ring, (hT (MvPolynomial M Y.E) δ).1, PowerSeries.coeff_mul, mul_sum]
   refine coeffs_in_sum (A := (𝒪.O (𝒪.pt (.inl j))).toSubring) (fun x _ => ?_) β
-  rw [← mul_assoc, (hT (MvPolynomial M Y.E) δ).2.2.1 g (MvPolynomial.C z) x.1 hDeltaZ]
+  rw [← mul_assoc, (hT (MvPolynomial M Y.E) δ).2.2.1 g (MvPolynomial.C z) x.1 hDeltaConst]
   exact coeffs_in_mul (coeffs_in_rat_smul (fun q _ ha => rat_smul_mem_subalgebra2 Y _ q ha) _
     (iterated_derivation_coeffs_regular Y 𝒪 p hδ _ _ (coeffs_in_C (𝒪.paramValue_mem_coord_subalgebra _))))
     (twisted_exp_coeff_regular Y 𝒪 p hδ _ hA _)
@@ -261,8 +259,8 @@ end LocalSeriesFromPrincipalParts
 
 open LocalSeriesFromPrincipalParts in
 theorem twisted_exp_local_properties : LocalSeriesFromPrincipalParts := by
-  intro hT hP hP4 k K _ _ _ _ 𝓑 ι M _ _ P Y 𝒪 p
-  obtain ⟨hreg, hoff, hq, -⟩ := hP4 k K 𝓑 ι P Y 𝒪
+  intro hT hP hRegularity k K _ _ _ _ 𝓑 ι M _ _ P Y 𝒪 p
+  obtain ⟨hreg, hoff, hq, -⟩ := hRegularity k K 𝓑 ι P Y 𝒪
   obtain ⟨δ, hδ⟩ := (hP Y.E M fun i => weightedDerivation Y (kernelCorrectionCoeff P (p i))).1
   rw [series_eq_twisted_exp Y p hδ]
   exact ⟨fun m β v hj hi => twisted_exp_coeff_regular Y 𝒪 p hδ v (linear_form_regular_off_selected Y 𝒪 p hreg hoff v hj hi) m β,

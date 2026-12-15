@@ -21,21 +21,21 @@ theorem coeff_twisted_exponential (δ : R → R) (f : R) (m : ℕ) :
   simp [frobeniusRootMatrix, coeff_mk]
 
 theorem iterate_derivation_add_mul_binomial (δ : Derivation ℚ R R) (f g : R) (m : ℕ) :
-    (fun h => δ h + (f + g) * h)^[m] 1 = ∑ ij ∈ antidiagonal m,
-      (m.choose ij.1 : R) * ((fun h => δ h + f * h)^[ij.1] 1 * (fun h => δ h + g * h)^[ij.2] 1) := by
+    (fun h => δ h + (f + g) * h)^[m] 1 = ∑ idxPair6 ∈ antidiagonal m,
+      (m.choose idxPair6.1 : R) * ((fun h => δ h + f * h)^[idxPair6.1] 1 * (fun h => δ h + g * h)^[idxPair6.2] 1) := by
   induction m with
   | zero => simp
   | succ m ih =>
     rw [Finset.sum_antidiagonal_choose_succ_mul (fun i j => (fun h => δ h + f * h)^[i] 1 *
       (fun h => δ h + g * h)^[j] 1) m, Function.iterate_succ_apply', ih, map_sum, mul_sum, ← sum_add_distrib,
       ← sum_add_distrib]
-    refine sum_congr rfl fun ij hij => ?_
+    refine sum_congr rfl fun idxPair6 hij => ?_
     rw [HasAntidiagonal.mem_antidiagonal] at hij
-    have hc : (m.choose ij.2 : R) = m.choose ij.1 := by
+    have hc : (m.choose idxPair6.2 : R) = m.choose idxPair6.1 := by
       rw [← hij, Nat.choose_symm_add]
     rw [hc, Function.iterate_succ_apply', Function.iterate_succ_apply']
-    have hδ : δ ((m.choose ij.1 : R) * ((fun h => δ h + f * h)^[ij.1] 1 * (fun h => δ h + g * h)^[ij.2] 1)) =
-        (m.choose ij.1 : R) * δ ((fun h => δ h + f * h)^[ij.1] 1 * (fun h => δ h + g * h)^[ij.2] 1) := by
+    have hδ : δ ((m.choose idxPair6.1 : R) * ((fun h => δ h + f * h)^[idxPair6.1] 1 * (fun h => δ h + g * h)^[idxPair6.2] 1)) =
+        (m.choose idxPair6.1 : R) * δ ((fun h => δ h + f * h)^[idxPair6.1] 1 * (fun h => δ h + g * h)^[idxPair6.2] 1) := by
       rw [← nsmul_eq_mul, map_nsmul, nsmul_eq_mul]
     rw [hδ, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
     ring
@@ -43,10 +43,10 @@ theorem iterate_derivation_add_mul_binomial (δ : Derivation ℚ R R) (f g : R) 
 theorem frobenius_root_matrix_add (δ : Derivation ℚ R R) (f g : R) : frobeniusRootMatrix δ (f + g) = frobeniusRootMatrix δ f * frobeniusRootMatrix δ g := by
   ext m
   rw [coeff_mul, coeff_twisted_exponential, iterate_derivation_add_mul_binomial, smul_sum]
-  refine sum_congr rfl fun ij hij => ?_
+  refine sum_congr rfl fun idxPair6 hij => ?_
   rw [HasAntidiagonal.mem_antidiagonal] at hij
   subst hij
-  obtain ⟨i, j⟩ := ij
+  obtain ⟨i, j⟩ := idxPair6
   rw [coeff_twisted_exponential, coeff_twisted_exponential, smul_mul_smul_comm]
   rw [show ((i + j).choose i : R) * _ = (((i + j).choose i : ℕ) : ℚ) • _ by rw [Algebra.smul_def, map_natCast],
     smul_smul]
@@ -93,7 +93,7 @@ def coeffDerivation3 (δ₀ : Derivation ℚ R₀ R₀) : Derivation ℚ R₀⟦
       ext n
       simp only [LinearMap.coe_mk, AddHom.coe_mk, smul_eq_mul, coeff_mk]
       rw [map_add, mul_comm q, coeff_mul, coeff_mul, coeff_mul, map_sum, ← sum_add_distrib]
-      refine sum_congr rfl fun ij _ => ?_
+      refine sum_congr rfl fun idxPair6 _ => ?_
       rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, coeff_mk, coeff_mk]
       ring)
 
@@ -144,8 +144,8 @@ theorem det_twisted_exp_eq_exp_trace (hD : DeterminantDerivativeFormula) (δ : D
     (Matrix.of fun a b => mk fun m => Φ (coeff m (frobeniusRootMatrix δ f)) a b).det = frobeniusRootMatrix δ₀ (Φ f).trace := by
   set Ψ : Matrix ι ι R₀⟦X⟧ := Matrix.of fun a b => mk fun m => Φ (coeff m (frobeniusRootMatrix δ f)) a b with hΨ
   have hDApp := hD R₀⟦X⟧ (derivativeSubCoeffDerivation δ₀) ι ((Φ f).map C) Ψ (twisted_exp_matrix_deriv_eq_mul δ δ₀ Φ hΦ f)
-  have hStepError : ((Φ f).map C).trace = C (Φ f).trace := by simp [Matrix.trace, map_sum]
-  rw [hStepError] at hDApp
+  have hTraceMap : ((Φ f).map C).trace = C (Φ f).trace := by simp [Matrix.trace, map_sum]
+  rw [hTraceMap] at hDApp
   have h0 : coeff 0 Ψ.det = 1 := by
     rw [coeff_zero_eq_constantCoeff_apply, RingHom.map_det]
     have : (constantCoeff (R := R₀)).mapMatrix Ψ = 1 := by

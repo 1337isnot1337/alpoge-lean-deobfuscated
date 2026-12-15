@@ -23,16 +23,16 @@ structure InfinitePlaceLiftBounds (N q d t : ℕ) (B : Fin q → Matrix (Fin N) 
     (ε : Fin d → 𝓞 F) (θ : 𝓞 F) : Prop where
   inj : Function.Injective num
   zero : ∀ ρ, ρ ∉ Set.range num → ε ρ = 0
-  hYHeight : ∀ b i, HeightElimination.logHouse (y b i) ≤ (1 + 1 / (8 * (N : ℝ))) * J
-  hEpsHeight : ∀ ρ, HeightElimination.logHouse (ε ρ) ≤ (2 * heightParam2 N q d t + 1 / (2 * approxDenominator N q d t)) * J
+  hHouseYLe : ∀ b i, HeightElimination.logHouse (y b i) ≤ (1 + 1 / (8 * (N : ℝ))) * J
+  hHouseEpsLe : ∀ ρ, HeightElimination.logHouse (ε ρ) ≤ (2 * heightParam2 N q d t + 1 / (2 * approxDenominator N q d t)) * J
   hThetaHeight : HeightElimination.logHouse θ ≤ 2 * heightParam2 N q d t * J
   hEpsCombHeight : ∀ w i b, HeightElimination.logHouse (ε (num w) * ∑ j, B (archIndex w) i j * y b j) ≤
     (2 * heightParam2 N q d t + c w i + 1 / (2 * approxDenominator N q d t)) * J
-  hEpsilonThetaHeight : ∀ w, HeightElimination.logHouse (ε (num w) * θ) ≤ (3 * heightParam2 N q d t - localWeightAllowance q t (c w) + 1 / (2 * approxDenominator N q d t)) * J
-  hSumPowHeight : HeightElimination.logHouse ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ) ≤
+  hHouseNumLe : ∀ w, HeightElimination.logHouse (ε (num w) * θ) ≤ (3 * heightParam2 N q d t - localWeightAllowance q t (c w) + 1 / (2 * approxDenominator N q d t)) * J
+  hHouseProdLe : HeightElimination.logHouse ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ) ≤
     ((2 * heightParam2 N q d t + 1 / (2 * approxDenominator N q d t)) * approxDenominator N q d t + 2 * heightParam2 N q d t) * J
-  hNonvanish2 : (∑ ρ, ε ρ) ^ approxDenominator N q d t * θ ≠ 0
-  hExponentBound : ((d : ℝ) * (2 * heightParam2 N q d t * approxDenominator N q d t + heightParam2 N q d t) -
+  hProdNeZero10 : (∑ ρ, ε ρ) ^ approxDenominator N q d t * θ ≠ 0
+  hDimBound11 : ((d : ℝ) * (2 * heightParam2 N q d t * approxDenominator N q d t + heightParam2 N q d t) -
       exponentScale N q t * ∑ w : InfinitePlace F, ∑ i, (w.mult : ℝ) * c w i - d * N * logOffset2 N q - d) * J ≤
     Real.log |(Algebra.norm ℤ ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ) : ℝ)|
 
@@ -40,21 +40,21 @@ structure FinitePlaceLiftBounds (N q d t : ℕ) (B : Fin q → Matrix (Fin N) (F
     (a : FinitePlace F → Fin N → ℕ) (y : Fin (N - 1) → Fin N → 𝓞 F) (o J : ℝ)
     (u : ControlIndex N q (rankBound2 N t) → 𝓞 F) (y' : ControlIndex N q (rankBound2 N t) × Fin N × Fin (N - 1) → 𝓞 F)
     (A : ControlIndex N q (rankBound2 N t) → 𝓞 F) (M : ℤ) : Prop where
-  hMNeZero : M ≠ 0
-  heightLe : integerLogHeight M ≤ o
-  huNonzero : ∀ g, u g ≠ 0
-  relation2 : ∀ g i b, (M : 𝓞 F) ^ rankBound2 N t * ∑ j, B g.1 i j * y b j = u g ^ (g.2 i : ℕ) * y' (g, i, b)
-  sumIdentity : ∑ g, A g * ∏ g' ∈ Finset.univ.erase g, u g' ^ controlExponent N q t g' = (M : 𝓞 F) ^ maxExponent2 N q t
-  uHeightLe : ∀ g, HeightElimination.logHouse (u g) ≤ (8 * (d : ℝ) * N + 8) * J
-  yHeightLe : ∀ x, HeightElimination.logHouse (y' x) ≤ heightCap N q d t * J
-  aHeightLe : ∀ g, HeightElimination.logHouse (A g) ≤ heightCap N q d t * J
+  hMNe7 : M ≠ 0
+  hMHeight3 : integerLogHeight M ≤ o
+  hUnitNe3 : ∀ g, u g ≠ 0
+  hRelation53 : ∀ g i b, (M : 𝓞 F) ^ rankBound2 N t * ∑ j, B g.1 i j * y b j = u g ^ (g.2 i : ℕ) * y' (g, i, b)
+  hSumEq61 : ∑ g, A g * ∏ g' ∈ Finset.univ.erase g, u g' ^ controlExponent N q t g' = (M : 𝓞 F) ^ maxExponent2 N q t
+  hUHeight3 : ∀ g, HeightElimination.logHouse (u g) ≤ (8 * (d : ℝ) * N + 8) * J
+  hYHeight4 : ∀ x, HeightElimination.logHouse (y' x) ≤ heightCap N q d t * J
+  hAHeight2 : ∀ g, HeightElimination.logHouse (A g) ≤ heightCap N q d t * J
   auxiliary_structure_of_components : exponentScale N q t * finiteExponentExcessSum T a - exponentScale N q t * d * J / (4 * ((t : ℝ) + 1)) - 6 * d * N * logOffset2 N q * J ≤
     ∑ g, (controlExponent N q t g : ℝ) * Real.log |(Algebra.norm ℤ (u g) : ℝ)|
 
 structure MinorRelationBounds (N q d t u : ℕ) (y : Fin (N - 1) → Fin N → 𝓞 F) (o J : ℝ) (j₁ j₂ : Fin N) (shiftCoeff2 : ℕ)
     (M₀ : ℤ) (a cc g s₀ t₀ : 𝓞 F) (h' : ℝ) : Prop where
-  derivation_det_ne_zero : j₁ ≠ j₂
-  hDegreeLe5 : shiftCoeff2 ≤ d
+  hjNe6 : j₁ ≠ j₂
+  hCountLe5 : shiftCoeff2 ≤ d
   hMNe : M₀ ≠ 0
   hMHeight : integerLogHeight M₀ ≤ o
   hFirstEq3 : (M₀ : 𝓞 F) * signedMinor y j₁ = g * a
@@ -72,7 +72,7 @@ structure MinorRelationBounds (N q d t u : ℕ) (y : Fin (N - 1) → Fin N → �
   norm : ((d : ℝ) - 1 / 4) * h' * J ≤ Real.log |(Algebra.norm ℤ cc : ℝ)|
 end Field
 
-def InfinitePlaceLiftExistence (cI2 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
+def InfinitePlaceLiftExistence (cLead : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (N q d t u : ℕ), 2 ≤ N →
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)), (∀ f, (B f).det ≠ 0) →
@@ -80,7 +80,7 @@ def InfinitePlaceLiftExistence (cI2 : ℕ → ℕ → ℕ → ℕ → ℕ → �
     LinearIndependent F (fun b i => ((y b i : 𝓞 F) : F)) →
   ∀ (c : InfinitePlace F → Fin N → ℝ) (J : ℝ), (∀ w i, c w i ≤ 1) → (∀ w i, -(2 * (d : ℝ) * N) ≤ c w i) →
     (∀ w i b, w (blockMatrixRow B (archIndex w) i fun j => ((y b j : 𝓞 F) : F)) ≤ Real.exp (c w i * J)) →
-    (cI2 N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
+    (cLead N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
     ∃ (num : InfinitePlace F → Fin d) (ε : Fin d → 𝓞 F) (θ : 𝓞 F), InfinitePlaceLiftBounds N q d t B archIndex y c J num ε θ
 
 def FinitePlaceLiftExistence (cN : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
@@ -102,15 +102,15 @@ def FinitePlaceLiftExistence (cN : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) 
       (A : ControlIndex N q (rankBound2 N t) → 𝓞 F) (M : ℤ),
       FinitePlaceLiftBounds N q d t B T a y ((cN N q d t u : ℝ) * matrixDiscriminantHeight B) J upperUnit y' A M
 
-def MinorRelationExistence (cP2 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
+def MinorRelationExistence (cTail : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (N q d t u : ℕ), 2 ≤ N →
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (y : Fin (N - 1) → Fin N → 𝓞 F),
     LinearIndependent F (fun b i => ((y b i : 𝓞 F) : F)) →
-  ∀ J : ℝ, (∀ b i, HeightElimination.logHouse (y b i) ≤ (1 + 1 / (8 * (N : ℝ))) * J) → (cP2 N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
+  ∀ J : ℝ, (∀ b i, HeightElimination.logHouse (y b i) ≤ (1 + 1 / (8 * (N : ℝ))) * J) → (cTail N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
   ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → J / ((u : ℝ) + 1) < absoluteLogProjectiveHeight ξ →
     ∃ (j₁ j₂ : Fin N) (shiftCoeff2 : ℕ) (M₀ : ℤ) (a cc g s₀ t₀ : 𝓞 F) (h' : ℝ),
-      MinorRelationBounds N q d t u y ((cP2 N q d t u : ℝ) * matrixDiscriminantHeight B) J j₁ j₂ shiftCoeff2 M₀ a cc g s₀ t₀ h'
+      MinorRelationBounds N q d t u y ((cTail N q d t u : ℝ) * matrixDiscriminantHeight B) J j₁ j₂ shiftCoeff2 M₀ a cc g s₀ t₀ h'
 
 def InitialStageWeightGap : Prop :=
   ∀ (N q d t u : ℕ) (S E psiCoeff radius6 x J : ℝ), 2 ≤ N → 1 ≤ d → 0 < J →
@@ -126,12 +126,12 @@ def PositiveStageWeightGap : Prop :=
     ∀ j, 1 ≤ j → j ≤ d →
       0 ≤ slotHeightSeq N q d t u h' j ∧ slotHeightSeq N q d t u h' j + 1 / (totalSize N q d t u : ℝ) ≤ shiftedSlotDegree N q d t u j * (x / J)
 
-def kappa23_2 (cI2 cN cP2 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (N q d t u : ℕ) : ℕ :=
-  (maxExponent2 N q t + rankBound2 N t + approxDenominator N q d t * d + d + 4) * (cI2 N q d t u + cN N q d t u + cP2 N q d t u + 1)
+def kappa23_2 (cLead cN cTail : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (N q d t u : ℕ) : ℕ :=
+  (maxExponent2 N q t + rankBound2 N t + approxDenominator N q d t * d + d + 4) * (cLead N q d t u + cN N q d t u + cTail N q d t u + 1)
 
 def ArithmeticSolutionReduction : Prop :=
-  ∀ cI2 cN cP2 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, InfinitePlaceLiftExistence cI2 → FinitePlaceLiftExistence cN → MinorRelationExistence cP2 → InitialStageWeightGap → PositiveStageWeightGap →
-    NormAndPlaceLogHouseBounds → BoundedPresentationExistence (kappa23_2 cI2 cN cP2)
+  ∀ cLead cN cTail : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, InfinitePlaceLiftExistence cLead → FinitePlaceLiftExistence cN → MinorRelationExistence cTail → InitialStageWeightGap → PositiveStageWeightGap →
+    NormAndPlaceLogHouseBounds → BoundedPresentationExistence (kappa23_2 cLead cN cTail)
 
 def kappa24_2 (N d : ℕ) : ℕ := 16 * (d + 1) ^ 2 + (d + 1) * N ^ 2 + (d + 1) * N + 2 * N + d + 3
 

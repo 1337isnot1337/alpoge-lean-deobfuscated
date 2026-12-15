@@ -21,11 +21,11 @@ theorem exists_frame_tau (t : ℍ) : ∃ P : SixthRootPoint, P.τ = t :=
   let ⟨u, h⟩ := IsAlgClosed.exists_pow_nat_eq (latticeDiscriminant t) (n := 6) (by norm_num); ⟨⟨t, u, h⟩, rfl⟩
 
 theorem c4_cube_eq_j (P : SixthRootPoint) : P.c₄ ^ 3 = modularJ P.τ := by
-  rw [← lattice_j_eq_modular_j, latticeJ, ← P.additional_joint_input_proof, SixthRootPoint.c₄]; ring
+  rw [← lattice_j_eq_modular_j, latticeJ, ← P.u_pow_six, SixthRootPoint.c₄]; ring
 
 theorem c6_sq_eq_j_sub_1728 (P : SixthRootPoint) : P.c₆ ^ 2 = modularJ P.τ - 1728 := by
   have := latticeDisc_ne_zero P.τ
-  rw [← lattice_j_eq_modular_j, latticeJ, SixthRootPoint.c₆, div_pow, ← pow_mul, P.additional_joint_input_proof, div_sub' this]
+  rw [← lattice_j_eq_modular_j, latticeJ, SixthRootPoint.c₆, div_pow, ← pow_mul, P.u_pow_six, div_sub' this]
   rw [latticeDiscriminant]; ring
 
 theorem exists_root_of_unity_div_of_pow_eq {a b : ℂ} {n : ℕ} (h : a ^ (n + 1) = b ^ (n + 1)) : ∃ w, w ^ (n + 1) = 1 ∧ a = b / w := by
@@ -37,11 +37,11 @@ theorem exists_root_of_unity_div_of_pow_eq {a b : ℂ} {n : ℕ} (h : a ^ (n + 1
 
 theorem exists_frame_conj_of_j_conj (P : SixthRootPoint) (h : σ (modularJ P.τ) = modularJ t) : ∃ Q : SixthRootPoint, Q.τ = t ∧ σ P.c₄ = Q.c₄ ∧ σ P.c₆ = Q.c₆ := by
   obtain ⟨Q, rfl⟩ := exists_frame_tau t
-  obtain ⟨w, hWidthBound, two_mul_dist_le_of_geodesics⟩ := exists_root_of_unity_div_of_pow_eq (n := 2) (a := σ P.c₄) (b := Q.c₄) (by rw [← map_pow, c4_cube_eq_j, c4_cube_eq_j, h])
+  obtain ⟨w, hwPow, hwEq⟩ := exists_root_of_unity_div_of_pow_eq (n := 2) (a := σ P.c₄) (b := Q.c₄) (by rw [← map_pow, c4_cube_eq_j, c4_cube_eq_j, h])
   obtain ⟨e, e1, e2⟩ := exists_root_of_unity_div_of_pow_eq (n := 1) (a := σ P.c₆) (b := Q.c₆) (by
     rw [← map_pow, c6_sq_eq_j_sub_1728, c6_sq_eq_j_sub_1728, map_sub, h, map_ofNat])
-  refine ⟨⟨Q.τ, Q.u * (e * w ^ 2), ?_⟩, rfl, two_mul_dist_le_of_geodesics.trans ?_, e2.trans ?_⟩
-  · rw [← Q.additional_joint_input_proof]; grind
+  refine ⟨⟨Q.τ, Q.u * (e * w ^ 2), ?_⟩, rfl, hwEq.trans ?_, e2.trans ?_⟩
+  · rw [← Q.u_pow_six]; grind
   · rw [SixthRootPoint.c₄, SixthRootPoint.c₄, div_div]; grind
   · rw [SixthRootPoint.c₆, SixthRootPoint.c₆, div_div]; grind
 

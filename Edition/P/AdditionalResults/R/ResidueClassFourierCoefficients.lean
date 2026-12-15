@@ -17,9 +17,9 @@ private lemma card_le_one_of_residue_window {p : ℕ} (r : ZMod p) (s : Finset �
     (hs : ∀ y ∈ s, n ≤ y ∧ y < n + p ∧ (y : ZMod p) = r) : s.card ≤ 1 := by
   rw [Finset.card_le_one]
   intro a ha b hb
-  obtain ⟨hA7, haAux6, haLower2⟩ := hs a ha
-  obtain ⟨hb1, hb2, hBBound⟩ := hs b hb
-  have hab : a ≡ b [MOD p] := (ZMod.natCast_eq_natCast_iff a b p).1 (haLower2.trans hBBound.symm)
+  obtain ⟨hALower, hAUpper, hACastEq⟩ := hs a ha
+  obtain ⟨hb1, hb2, hBCastEq⟩ := hs b hb
+  have hab : a ≡ b [MOD p] := (ZMod.natCast_eq_natCast_iff a b p).1 (hACastEq.trans hBCastEq.symm)
   apply hab.eq_of_abs_lt
   rw [abs_sub_lt_iff]
   constructor <;> omega
@@ -91,9 +91,9 @@ theorem norm_residueFourierCoeff_le_one (p c : ℕ) [NeZero c] (r : ZMod p) (h :
   have hc : (0 : ℝ) < c := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne c)
   rw [inv_mul_le_iff₀ hc, mul_one]
   refine (norm_sum_le _ _).trans ?_
-  have hPointwise : ∀ x : ℕ, ‖(ZMod.stdAddChar (-(h * (x : ZMod c))) : ℂ)‖ = 1 := fun x => by
+  have hCharNorm : ∀ x : ℕ, ‖(ZMod.stdAddChar (-(h * (x : ZMod c))) : ℂ)‖ = 1 := fun x => by
     simp [ZMod.stdAddChar_apply]
-  simp only [hPointwise, Finset.sum_const, nsmul_eq_mul, mul_one]
+  simp only [hCharNorm, Finset.sum_const, nsmul_eq_mul, mul_one]
   exact_mod_cast (Finset.card_filter_le _ _).trans (Finset.card_range c).le
 
 theorem norm_residueFourierCoeff_mul_dist_le {p c : ℕ} [NeZero c] (r : ZMod p) {h : ZMod c}
@@ -109,11 +109,11 @@ theorem norm_residueFourierCoeff_mul_dist_le {p c : ℕ} [NeZero c] (r : ZMod p)
   set A := (Finset.range c).filter fun x : ℕ => (x : ZMod p) = r with hA
   set S := ∑ x ∈ A, (ZMod.stdAddChar (-(h * (x : ZMod c))) : ℂ) with hS
   set B := A.map (addRightEmbedding p) with hB
-  have hPointwise : ∀ y : ZMod c, ‖(ZMod.stdAddChar y : ℂ)‖ = 1 := fun y => by
+  have hCharNorm : ∀ y : ZMod c, ‖(ZMod.stdAddChar y : ℂ)‖ = 1 := fun y => by
     simp [ZMod.stdAddChar_apply]
-  have hCharSum : ∀ s : Finset ℕ, ‖∑ y ∈ s, (ZMod.stdAddChar (-(h * (y : ZMod c))) : ℂ)‖ ≤ s.card :=
-    fun s => (norm_sum_le _ _).trans (by simp [hPointwise])
-  have hzLeS : (ZMod.stdAddChar (-w) : ℂ) * S = ∑ y ∈ B, ZMod.stdAddChar (-(h * (y : ZMod c))) := by
+  have hCharSumNormLeCard : ∀ s : Finset ℕ, ‖∑ y ∈ s, (ZMod.stdAddChar (-(h * (y : ZMod c))) : ℂ)‖ ≤ s.card :=
+    fun s => (norm_sum_le _ _).trans (by simp [hCharNorm])
+  have hCharMulSum : (ZMod.stdAddChar (-w) : ℂ) * S = ∑ y ∈ B, ZMod.stdAddChar (-(h * (y : ZMod c))) := by
     rw [hB, Finset.sum_map, hS, Finset.mul_sum]
     refine Finset.sum_congr rfl fun x _ => ?_
     rw [← AddChar.map_add_eq_mul]
@@ -138,25 +138,25 @@ theorem norm_residueFourierCoeff_mul_dist_le {p c : ℕ} [NeZero c] (r : ZMod p)
     rw [← hyr, ← Nat.sub_add_cancel (by omega : p ≤ y), Nat.cast_add]
     simp
   have key : ‖(ZMod.stdAddChar (-w) : ℂ) - 1‖ * ‖S‖ ≤ 2 := by
-    rw [← norm_mul, sub_one_mul, hzLeS, ← Finset.sum_sdiff_sub_sum_sdiff]
+    rw [← norm_mul, sub_one_mul, hCharMulSum, ← Finset.sum_sdiff_sub_sum_sdiff]
     refine (norm_sub_le _ _).trans ?_
     have h1 : ((B \ A).card : ℝ) ≤ 1 := by exact_mod_cast hBA
     have h2 : ((A \ B).card : ℝ) ≤ 1 := by exact_mod_cast hAB
-    linarith [hCharSum (B \ A), hCharSum (A \ B)]
-  have hLow4 : 4 * ((min w.val (c - w.val) : ℕ) : ℝ) / c ≤ ‖(ZMod.stdAddChar (-w) : ℂ) - 1‖ := by
+    linarith [hCharSumNormLeCard (B \ A), hCharSumNormLeCard (A \ B)]
+  have hCharSubOneNormLower : 4 * ((min w.val (c - w.val) : ℕ) : ℝ) / c ≤ ‖(ZMod.stdAddChar (-w) : ℂ) - 1‖ := by
     have hneg : (ZMod.stdAddChar (-w) : ℂ) - 1 =
         ZMod.stdAddChar (-w) * (1 - ZMod.stdAddChar w) := by
       rw [mul_sub, mul_one, ← AddChar.map_add_eq_mul, neg_add_cancel, AddChar.map_zero_eq_one]
-    have hExp : (ZMod.stdAddChar w : ℂ) =
+    have hCharEqExp : (ZMod.stdAddChar w : ℂ) =
         Complex.exp (Complex.I * ((2 * Real.pi * w.val / c : ℝ) : ℂ)) := by
       rw [ZMod.stdAddChar_apply, ZMod.toCircle_apply]
       push_cast
       ring_nf
-    rw [hneg, norm_mul, hPointwise, one_mul, norm_sub_rev, hExp, Complex.norm_exp_I_mul_ofReal_sub_one,
+    rw [hneg, norm_mul, hCharNorm, one_mul, norm_sub_rev, hCharEqExp, Complex.norm_exp_I_mul_ofReal_sub_one,
       Real.norm_eq_abs]
-    have hsAux5 := min_dist_le_sin_pi hc (ZMod.val_lt w).le
-    have hRatioBound2 : 2 * Real.pi * (w.val : ℝ) / c / 2 = Real.pi * w.val / c := by ring
-    rw [hRatioBound2]
+    have hAngleBound := min_dist_le_sin_pi hc (ZMod.val_lt w).le
+    have hHalfAngleEq : 2 * Real.pi * (w.val : ℝ) / c / 2 = Real.pi * w.val / c := by ring
+    rw [hHalfAngleEq]
     have hpos : 0 ≤ 2 * ((min w.val (c - w.val) : ℕ) : ℝ) / c := by positivity
     rw [abs_of_nonneg (by linarith)]
     have h4 : 4 * ((min w.val (c - w.val) : ℕ) : ℝ) / c =
@@ -164,12 +164,12 @@ theorem norm_residueFourierCoeff_mul_dist_le {p c : ℕ} [NeZero c] (r : ZMod p)
     linarith
   unfold residueFourierCoeff
   rw [norm_mul, norm_inv, Complex.norm_natCast]
-  have hSn := mul_le_mul_of_nonneg_left hLow4 (norm_nonneg S)
-  have hIneq : (c : ℝ)⁻¹ * ‖S‖ * (2 * ((min w.val (c - w.val) : ℕ) : ℝ)) =
+  have hSn := mul_le_mul_of_nonneg_left hCharSubOneNormLower (norm_nonneg S)
+  have hScaledNormEq : (c : ℝ)⁻¹ * ‖S‖ * (2 * ((min w.val (c - w.val) : ℕ) : ℝ)) =
       ‖S‖ * (4 * ((min w.val (c - w.val) : ℕ) : ℝ) / c) / 2 := by
     field_simp
     ring
-  rw [hIneq]
+  rw [hScaledNormEq]
   nlinarith [key]
 
 end SL2LiftCounting

@@ -24,7 +24,7 @@ theorem norm_coeff_prod_linear_factors_le (M : ℝ) (hM : 1 ≤ M) (Z : Multiset
     have hQ := ih fun z hz => hDataZ z (Multiset.mem_cons_of_mem hz)
     have ha : ‖a‖ ≤ M := hDataZ a (Multiset.mem_cons_self a Z)
     have hB : 0 ≤ 2 ^ Multiset.card Z * M ^ Multiset.card Z := by positivity
-    have hCardLeM : 2 ^ Multiset.card Z * M ^ Multiset.card Z ≤ 2 ^ Multiset.card Z * M ^ Multiset.card Z * M :=
+    have hPowLe : 2 ^ Multiset.card Z * M ^ Multiset.card Z ≤ 2 ^ Multiset.card Z * M ^ Multiset.card Z * M :=
       le_mul_of_one_le_right hB hM
     rw [Multiset.map_cons, Multiset.prod_cons, Multiset.card_cons, mul_comm]
     rcases k with _ | k
@@ -90,9 +90,9 @@ theorem exists_minpoly_factorization_by_conjugates (y : IntegralFunctionRing s) 
     minpoly.algebraMap_eq Subtype.val_injective y
   have hqm : (minpoly (IntegerPolynomialRing s) (y : FunctionFieldAlgebraicClosure s)).Monic := minpoly.monic hIntegralY
   set p := (minpoly (IntegerPolynomialRing s) (y : FunctionFieldAlgebraicClosure s)).map (algebraMap (IntegerPolynomialRing s) (FunctionFieldAlgebraicClosure s)) with hpDef
-  have hpPow : p.Monic := hqm.map _
+  have hPMonic : p.Monic := hqm.map _
   have hcard : Multiset.card p.roots = p.natDegree := splits_iff_card_roots.1 (IsAlgClosed.splits p)
-  have hp : (p.roots.map fun a => X - C a).prod = p := prod_multiset_X_sub_C_of_monic_of_roots_card_eq hpPow hcard
+  have hp : (p.roots.map fun a => X - C a).prod = p := prod_multiset_X_sub_C_of_monic_of_roots_card_eq hPMonic hcard
   have hMinpolyRoot3 : ∀ a ∈ p.roots, aeval a (minpoly (IntegerPolynomialRing s) (y : FunctionFieldAlgebraicClosure s)) = 0 := fun a ha => by
     have h := (mem_roots'.1 ha).2
     rwa [IsRoot, hpDef, eval_map, ← aeval_def] at h
@@ -122,7 +122,7 @@ end ArithmeticCore.UniformSelection.PolyNorms
 open Polynomial IntermediateField ArithmeticCore.UniformSelection.PolyNorms in
 theorem ArithmeticCore.UniformSelection.PolyNorms.height_bound_of_comparison_and_height_laws : ArithmeticCore.UniformSelection.PolyNorms.MinpolyBoundsOfGrowthBounds := by
   intro hBaseSpec hExtensionSpec rootParam b N s K _ y hy hX hN hH
-  obtain ⟨Z, hZPow, hZc, hZSpec⟩ := exists_minpoly_factorization_by_conjugates y
+  obtain ⟨Z, hZSpec2, hZc, hZProd⟩ := exists_minpoly_factorization_by_conjugates y
   have hyI : IsIntegral (IntegerPolynomialRing s) y := integralClosure.isIntegral y
   have hIntegralY : IsIntegral (IntegerPolynomialRing s) (y : FunctionFieldAlgebraicClosure s) := y.2
   have hqm : (minpoly (IntegerPolynomialRing s) y).Monic := minpoly.monic hyI
@@ -136,23 +136,23 @@ theorem ArithmeticCore.UniformSelection.PolyNorms.height_bound_of_comparison_and
     rw [← hF]
     exact (minpoly.algebraMap_eq (algebraMap K (FunctionFieldAlgebraicClosure s)).injective ⟨y, hy⟩).symm
   have hyIntegralInK : IsIntegral (RationalFunctionField4 s) (⟨y, hy⟩ : K) := IsIntegral.of_finite _ _
-  have hdeg : (minpoly (IntegerPolynomialRing s) y).natDegree ≤ N := by
+  have hMinpolyDegLe : (minpoly (IntegerPolynomialRing s) y).natDegree ≤ N := by
     have h := minpoly.natDegree_le (A := RationalFunctionField4 s) (⟨y, hy⟩ : K)
     rw [hK, hqm.natDegree_map] at h
     exact h.trans hN
   have hZElements : ∀ z ∈ Z, HasComplexGrowthBound rootParam b z := by
     intro z hz
-    obtain ⟨φ, hφ⟩ := hZSpec z hz
+    obtain ⟨φ, hφ⟩ := hZProd z hz
     have hint : IsIntegral (IntegerPolynomialRing s) (φ (y : FunctionFieldAlgebraicClosure s)) := by
       rw [hφ]
       exact z.2
     have h := (hBaseSpec s rootParam b b y y hX).2.2.2.2.2.2 φ hint hH
     have e : (⟨φ (y : FunctionFieldAlgebraicClosure s), hint⟩ : IntegralFunctionRing s) = z := Subtype.ext hφ
     rwa [e] at h
-  have hMapEq12 : ∀ χ : IntegralFunctionRing s →+* ℂ,
+  have hMinpolyMap : ∀ χ : IntegralFunctionRing s →+* ℂ,
       ((minpoly (IntegerPolynomialRing s) y).map integralClosureInclusion).map χ = ((Z.map χ).map fun w => X - C w).prod := by
     intro χ
-    rw [hZPow, Polynomial.map_multiset_prod, Multiset.map_map, Multiset.map_map]
+    rw [hZSpec2, Polynomial.map_multiset_prod, Multiset.map_map, Multiset.map_map]
     congr 1
     apply Multiset.map_congr rfl
     intro z _
@@ -168,21 +168,21 @@ theorem ArithmeticCore.UniformSelection.PolyNorms.height_bound_of_comparison_and
   have hcoeff : ∀ k, HasComplexGrowthBound rootParam (N * b + N) (integralClosureInclusion ((minpoly (IntegerPolynomialRing s) y).coeff k)) := by
     intro k χ r hr hχ
     have e : χ (integralClosureInclusion ((minpoly (IntegerPolynomialRing s) y).coeff k)) = (((Z.map χ).map fun w => X - C w).prod).coeff k := by
-      rw [← hMapEq12, coeff_map, coeff_map]
+      rw [← hMinpolyMap, coeff_map, coeff_map]
     rw [e]
     refine (norm_coeff_prod_linear_factors_le _ (one_le_pow₀ (by linarith [hu r hr])) _ (hbound χ r hr hχ) k).trans ?_
     rw [Multiset.card_map, hZc]
-    exact two_pow_mul_pow_le_pow (hu r hr) b hdeg
-  refine ⟨⟨hdeg.trans ?_, fun k => ?_⟩, hdeg, ?_, ?_⟩
+    exact two_pow_mul_pow_le_pow (hu r hr) b hMinpolyDegLe
+  refine ⟨⟨hMinpolyDegLe.trans ?_, fun k => ?_⟩, hMinpolyDegLe, ?_, ?_⟩
   · calc N ≤ N * b + N := Nat.le_add_left _ _
       _ ≤ (s + 1) * (N * b + N) := Nat.le_mul_of_pos_left _ (Nat.succ_pos s)
   · have h := (hExtensionSpec rootParam (N * b + N) s _ hX (hcoeff k)).2.2
     have e : (s + 1) * (N * b + N) = N * b + N + s * (N * b + N) := by ring
     rw [e]
     exact h
-  · have hStepError := trace_eq_finrank_mul_minpoly_nextCoeff (RationalFunctionField4 s) (⟨y, hy⟩ : K)
+  · have hTraceEq := trace_eq_finrank_mul_minpoly_nextCoeff (RationalFunctionField4 s) (⟨y, hy⟩ : K)
     refine ⟨(Module.finrank (RationalFunctionField4 s)⟮(⟨y, hy⟩ : K)⟯ K : IntegerPolynomialRing s) * -(minpoly (IntegerPolynomialRing s) y).nextCoeff, ?_, ?_⟩
-    · rw [hStepError, hK, nextCoeff_map (IsFractionRing.injective (IntegerPolynomialRing s) (RationalFunctionField4 s)), map_mul, map_neg, map_natCast]
+    · rw [hTraceEq, hK, nextCoeff_map (IsFractionRing.injective (IntegerPolynomialRing s) (RationalFunctionField4 s)), map_mul, map_neg, map_natCast]
     · intro χ r hr hχ
       have hu0 : (0 : ℝ) ≤ rootParam * r := by linarith [hu r hr]
       have hfd : Module.finrank (RationalFunctionField4 s) (RationalFunctionField4 s)⟮(⟨y, hy⟩ : K)⟯ = (minpoly (IntegerPolynomialRing s) y).natDegree := by
@@ -191,24 +191,24 @@ theorem ArithmeticCore.UniformSelection.PolyNorms.height_bound_of_comparison_and
       have : Module.Free (RationalFunctionField4 s)⟮(⟨y, hy⟩ : K)⟯ K := Module.Free.of_divisionRing _ _
       have hmul := Module.finrank_mul_finrank (RationalFunctionField4 s) (RationalFunctionField4 s)⟮(⟨y, hy⟩ : K)⟯ K
       have hnext : χ (integralClosureInclusion (minpoly (IntegerPolynomialRing s) y).nextCoeff) = -(Z.map χ).sum := by
-        rw [← Polynomial2.next_coeff_map_of_monic hqm, ← Polynomial2.next_coeff_map_of_monic (hqm.map _), hMapEq12,
+        rw [← Polynomial2.next_coeff_map_of_monic hqm, ← Polynomial2.next_coeff_map_of_monic (hqm.map _), hMinpolyMap,
           multiset_prod_X_sub_C_nextCoeff]
       simp only [map_mul, map_neg, map_natCast]
       rw [hnext, neg_neg, norm_mul, Complex.norm_natCast]
       have hs := norm_multiset_sum_le_card_mul _ _ (hbound χ r hr hχ)
       rw [Multiset.card_map, hZc] at hs
-      have hMulLe : Module.finrank (RationalFunctionField4 s)⟮(⟨y, hy⟩ : K)⟯ K * (minpoly (IntegerPolynomialRing s) y).natDegree ≤ N := by
+      have hFinrankMulLe : Module.finrank (RationalFunctionField4 s)⟮(⟨y, hy⟩ : K)⟯ K * (minpoly (IntegerPolynomialRing s) y).natDegree ≤ N := by
         rw [mul_comm, ← hfd, hmul]
         exact hN
-      have hDegreeBound9 : ((Module.finrank (RationalFunctionField4 s)⟮(⟨y, hy⟩ : K)⟯ K : ℝ) * ((minpoly (IntegerPolynomialRing s) y).natDegree : ℝ)) ≤ N := by
-        exact_mod_cast hMulLe
+      have hFinrankMulLeReal : ((Module.finrank (RationalFunctionField4 s)⟮(⟨y, hy⟩ : K)⟯ K : ℝ) * ((minpoly (IntegerPolynomialRing s) y).natDegree : ℝ)) ≤ N := by
+        exact_mod_cast hFinrankMulLe
       calc (Module.finrank (RationalFunctionField4 s)⟮(⟨y, hy⟩ : K)⟯ K : ℝ) * ‖(Z.map χ).sum‖
           ≤ (Module.finrank (RationalFunctionField4 s)⟮(⟨y, hy⟩ : K)⟯ K : ℝ) *
             ((minpoly (IntegerPolynomialRing s) y).natDegree * ((rootParam : ℝ) * r) ^ b) :=
             mul_le_mul_of_nonneg_left hs (Nat.cast_nonneg _)
         _ = ((Module.finrank (RationalFunctionField4 s)⟮(⟨y, hy⟩ : K)⟯ K : ℝ) * ((minpoly (IntegerPolynomialRing s) y).natDegree : ℝ)) *
             ((rootParam : ℝ) * r) ^ b := by ring
-        _ ≤ N * ((rootParam : ℝ) * r) ^ b := mul_le_mul_of_nonneg_right hDegreeBound9 (pow_nonneg hu0 _)
+        _ ≤ N * ((rootParam : ℝ) * r) ^ b := mul_le_mul_of_nonneg_right hFinrankMulLeReal (pow_nonneg hu0 _)
         _ ≤ ((rootParam : ℝ) * r) ^ N * ((rootParam : ℝ) * r) ^ b :=
             mul_le_mul_of_nonneg_right (nat_cast_le_pow_of_two_le (hu r hr) N) (pow_nonneg hu0 _)
         _ = ((rootParam : ℝ) * r) ^ (b + N) := by rw [← pow_add, add_comm]
@@ -219,7 +219,7 @@ theorem ArithmeticCore.UniformSelection.PolyNorms.height_bound_of_comparison_and
       refine ⟨0, 0, by simp, by simp [hy0], fun h => absurd hy0 h, ?_, h0 _⟩
       rw [map_zero]
       exact h0 _
-    · have hdNonneg : 0 < (minpoly (IntegerPolynomialRing s) y).natDegree := minpoly.natDegree_pos hyI
+    · have hDegPos : 0 < (minpoly (IntegerPolynomialRing s) y).natDegree := minpoly.natDegree_pos hyI
       refine ⟨(minpoly (IntegerPolynomialRing s) y).coeff 0, -aeval y (divX (minpoly (IntegerPolynomialRing s) y)), ?_, ?_,
         fun _ h => ?_,
         (hBaseSpec s rootParam (N * b + N) (2 * (N * b + N)) (integralClosureInclusion ((minpoly (IntegerPolynomialRing s) y).coeff 0)) y hX).1 (hcoeff 0) (by omega), ?_⟩
@@ -240,8 +240,8 @@ theorem ArithmeticCore.UniformSelection.PolyNorms.height_bound_of_comparison_and
         rw [h0, map_add, map_mul, aeval_X, aeval_C] at h
         linear_combination h
       · have hIntegralFrac : IsIntegral (RationalFunctionField4 s) (y : FunctionFieldAlgebraicClosure s) := hIntegralY.tower_top
-        have hValNeZero : (y : FunctionFieldAlgebraicClosure s) ≠ 0 := fun h' => hy0 (Subtype.ext h')
-        have h1 := minpoly.coeff_zero_ne_zero hIntegralFrac hValNeZero
+        have hYNeZero : (y : FunctionFieldAlgebraicClosure s) ≠ 0 := fun h' => hy0 (Subtype.ext h')
+        have h1 := minpoly.coeff_zero_ne_zero hIntegralFrac hYNeZero
         rw [hF, coeff_map, h, map_zero] at h1
         exact h1 rfl
       · intro χ r hr hχ
@@ -269,7 +269,7 @@ theorem ArithmeticCore.UniformSelection.PolyNorms.height_bound_of_comparison_and
           _ = (minpoly (IntegerPolynomialRing s) y).natDegree * (((rootParam : ℝ) * r) ^ (N * b + N) * ((rootParam : ℝ) * r) ^ (N * b)) := by
             rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
           _ ≤ ((rootParam : ℝ) * r) ^ N * (((rootParam : ℝ) * r) ^ (N * b + N) * ((rootParam : ℝ) * r) ^ (N * b)) :=
-            mul_le_mul_of_nonneg_right ((Nat.cast_le.2 hdeg).trans (nat_cast_le_pow_of_two_le (hu r hr) N))
+            mul_le_mul_of_nonneg_right ((Nat.cast_le.2 hMinpolyDegLe).trans (nat_cast_le_pow_of_two_le (hu r hr) N))
               (mul_nonneg (pow_nonneg hu0 _) (pow_nonneg hu0 _))
           _ = ((rootParam : ℝ) * r) ^ (2 * (N * b + N)) := by
             rw [← pow_add, ← pow_add]

@@ -77,7 +77,7 @@ theorem schwarzian_residual_congr_succ (s r₁ r₀ c : R) {ψ₁ ψ₂ : R⟦X�
     rw [← map_sub]; exact X_pow_pred_dvd_derivative h
   have e2 : X ^ (m - 1 - 1) ∣ d⁄dX (d⁄dX ψ₁) - d⁄dX (d⁄dX ψ₂) := by
     rw [← map_sub]; exact X_pow_pred_dvd_derivative e1
-  have e3 : X ^ (m - 1 - 1 - 1) ∣ d⁄dX (d⁄dX (d⁄dX ψ₁)) - d⁄dX (d⁄dX (d⁄dX ψ₂)) := by
+  have hThirdDeriv : X ^ (m - 1 - 1 - 1) ∣ d⁄dX (d⁄dX (d⁄dX ψ₁)) - d⁄dX (d⁄dX (d⁄dX ψ₂)) := by
     rw [← map_sub]; exact X_pow_pred_dvd_derivative e2
   have sq₁ : X ^ 2 ∣ ψ₁ ^ 2 := pow_dvd_pow_of_dvd h₁ 2
   have sq₂ : X ^ 2 ∣ ψ₂ ^ 2 := pow_dvd_pow_of_dvd h₂ 2
@@ -88,11 +88,11 @@ theorem schwarzian_residual_congr_succ (s r₁ r₀ c : R) {ψ₁ ψ₂ : R⟦X�
     exact mul_dvd_mul h (dvd_add h₁ h₂)
   have lin : X ^ m ∣ C c * ψ₁ - C c * ψ₂ := by
     rw [← mul_sub]; exact h.mul_left _
-  have map_cast_comm : X ^ m ∣ (C c * ψ₁ + C s) ^ 2 - (C c * ψ₂ + C s) ^ 2 := by
+  have hSqDiff : X ^ m ∣ (C c * ψ₁ + C s) ^ 2 - (C c * ψ₂ + C s) ^ 2 := by
     refine dvd_trans ?_ (sub_dvd_pow_sub_pow _ _ 2)
     rw [add_sub_add_right_eq_sub]; exact lin
   have hC : X ^ (m + 1) ∣ ψ₁ ^ 2 * (C c * ψ₁ + C s) ^ 2 - ψ₂ ^ 2 * (C c * ψ₂ + C s) ^ 2 :=
-    dvd_mul_sub_mul_of_split (q.mul_right _) (X_pow_dvd_mul_of_le_add (by omega) sq₂ map_cast_comm)
+    dvd_mul_sub_mul_of_split (q.mul_right _) (X_pow_dvd_mul_of_le_add (by omega) sq₂ hSqDiff)
   have t1 : X ^ (m + 1) ∣ schwarzianDerivativeTerm s c ψ₁ - schwarzianDerivativeTerm s c ψ₂ := by
     unfold schwarzianDerivativeTerm
     have hA : X ^ (m - 1 - 1 - 1) ∣
@@ -104,7 +104,7 @@ theorem schwarzian_residual_congr_succ (s r₁ r₀ c : R) {ψ₁ ψ₂ : R⟦X�
             3 * (d⁄dX (d⁄dX ψ₁) ^ 2 - d⁄dX (d⁄dX ψ₂) ^ 2) := by ring
       rw [e]
       refine dvd_sub (dvd_mul_of_dvd_right ?_ _) (dvd_mul_of_dvd_right ?_ _)
-      · exact dvd_mul_sub_mul_of_split ((X_pow_dvd_of_le (by omega) e1).mul_right _) (e3.mul_left _)
+      · exact dvd_mul_sub_mul_of_split ((X_pow_dvd_of_le (by omega) e1).mul_right _) (hThirdDeriv.mul_left _)
       · exact (X_pow_dvd_of_le (by omega) e2).trans (sub_dvd_pow_sub_pow _ _ 2)
     exact split_middle (X_pow_dvd_mul_of_le_add (by omega) hA
       (X_pow_dvd_mul_of_le_add (le_refl 4) hB (dvd_mul_of_dvd_left sq₁ _))) (dvd_mul_of_dvd_right hC _)
@@ -119,7 +119,7 @@ theorem schwarzian_residual_congr_succ (s r₁ r₀ c : R) {ψ₁ ψ₂ : R⟦X�
       exact dvd_add (lin.trans (sub_dvd_pow_sub_pow _ _ 2)) (lin.mul_left _)
     exact dvd_mul_sub_mul (X_pow_dvd_mul_of_le_add (by omega) (e1.trans (sub_dvd_pow_sub_pow _ _ 4))
       (dvd_mul_of_dvd_right hB _)) (dvd_mul_of_dvd_right (X_pow_dvd_mul_of_le_add (by omega) hS hB) _)
-  have hEstimate13 : X ^ (m + 1) ∣ schwarzianSourceTerm s r₁ r₀ c ψ₁ - schwarzianSourceTerm s r₁ r₀ c ψ₂ := by
+  have hStepDvd : X ^ (m + 1) ∣ schwarzianSourceTerm s r₁ r₀ c ψ₁ - schwarzianSourceTerm s r₁ r₀ c ψ₂ := by
     unfold schwarzianSourceTerm
     exact split_middle (X_pow_dvd_mul_of_le_add (by omega) (e1.trans (sub_dvd_pow_sub_pow _ _ 2))
       (dvd_mul_of_dvd_right (dvd_mul_of_dvd_left sq₁ _) _)) (dvd_mul_of_dvd_right hC _)
@@ -127,7 +127,7 @@ theorem schwarzian_residual_congr_succ (s r₁ r₀ c : R) {ψ₁ ψ₂ : R⟦X�
   have e : ∀ a₁ b₁ c₁ a₂ b₂ c₂ : R⟦X⟧,
       a₁ + b₁ - c₁ - (a₂ + b₂ - c₂) = (a₁ - a₂) + (b₁ - b₂) - (c₁ - c₂) := by intros; ring
   rw [e]
-  exact dvd_sub (dvd_add t1 t2) hEstimate13
+  exact dvd_sub (dvd_add t1 t2) hStepDvd
 
 
 private def schwarzianResidualPolynomial {S : Type*} [CommRing S] (s r₁ r₀ c x ω d₁ d₂ d₃ : S) : S :=
@@ -191,7 +191,7 @@ private theorem schwarzian_difference_factorization (s r₁ r₀ c : R) (w e : R
   obtain ⟨p, hp⟩ : ∃ q : R⟦X⟧, q = derivative (X * w) := ⟨_, rfl⟩
   obtain ⟨e₁, he₁⟩ : ∃ q : R⟦X⟧, q = ((m : R⟦X⟧) + 1) * e + X * derivative e := ⟨_, rfl⟩
   obtain ⟨e₂, he₂⟩ : ∃ q : R⟦X⟧, q = (m : R⟦X⟧) * e₁ + X * derivative e₁ := ⟨_, rfl⟩
-  obtain ⟨e₃, heThreeEq⟩ : ∃ q : R⟦X⟧, q = (m : R⟦X⟧) * e₂ + X * derivative e₂ - e₂ := ⟨_, rfl⟩
+  obtain ⟨e₃, he3Def⟩ : ∃ q : R⟦X⟧, q = (m : R⟦X⟧) * e₂ + X * derivative e₂ - e₂ := ⟨_, rfl⟩
   have hd₁ : derivative (X * w + X ^ (m + 1) * e) = p + X ^ m * e₁ := by
     rw [map_add, derivative_X_pow_succ_mul, hp, he₁]
   have hd₂ : X ^ 2 * derivative (p + X ^ m * e₁) = X ^ 2 * derivative p + X * X ^ m * e₂ := by
@@ -205,16 +205,16 @@ private theorem schwarzian_difference_factorization (s r₁ r₀ c : R) (w e : R
     rw [← he₂] at hg
     rw [hg] at h₁
     rw [map_add, map_add]
-    linear_combination (-X ^ 2) * h₁ + X * h₂ - X * hg + (-X * X ^ m) * heThreeEq
+    linear_combination (-X ^ 2) * h₁ + X * h₂ - X * hg + (-X * X ^ m) * he3Def
   refine ⟨schwarzianDifferenceQuotient (C s) (C r₁) (C r₀) (C c) X (X ^ m) w e p (derivative p)
     (derivative (derivative p)) e₁ e₂ e₃, ?_, ?_⟩
   · have key := schwarzian_polynomial_difference (C s) (C r₁) (C r₀) (C c) X (X ^ m) w e p (derivative p)
       (derivative (derivative p)) e₁ e₂ e₃ _ _ hd₂ hd₃
     have hφ : X * w + X ^ (m + 1) * e = X * (w + X ^ m * e) := by ring
-    have hExpansion : ∀ ψ : R⟦X⟧, schwarzianResidual2 s r₁ r₀ c ψ = schwarzianResidualPolynomial (C s) (C r₁) (C r₀) (C c) X ψ
+    have hEqForm : ∀ ψ : R⟦X⟧, schwarzianResidual2 s r₁ r₀ c ψ = schwarzianResidualPolynomial (C s) (C r₁) (C r₀) (C c) X ψ
         (derivative ψ) (derivative (derivative ψ)) (derivative (derivative (derivative ψ))) :=
       fun ψ => by unfold schwarzianResidual2 schwarzianResidualPolynomial; ring
-    rw [hExpansion, hExpansion, hd₁, hφ, ← hp]
+    rw [hEqForm, hEqForm, hd₁, hφ, ← hp]
     linear_combination key
   · have hX : constantCoeff (X ^ m : R⟦X⟧) = 0 := by
       rw [map_pow, constantCoeff_X, zero_pow hm]
@@ -225,7 +225,7 @@ private theorem schwarzian_difference_factorization (s r₁ r₀ c : R) (w e : R
     have h₂ : constantCoeff e₂ = (m : R) * constantCoeff e₁ := by
       rw [he₂]; simp
     have h₃ : constantCoeff e₃ = (m : R) * constantCoeff e₂ - constantCoeff e₂ := by
-      rw [heThreeEq]; simp
+      rw [he3Def]; simp
     simp only [schwarzianDifferenceQuotient, map_add, map_mul, map_sub, map_pow, constantCoeff_C,
       constantCoeff_X, hX, hp0, h₃, h₂, h₁, map_ofNat, schwarzianVariationFactor]
     push_cast
@@ -237,7 +237,7 @@ private theorem schwarzian_coeff_variation_aux (s r₁ r₀ c : R) {ψ : R⟦X�
       coeff (n + 1) (schwarzianResidual2 s r₁ r₀ c ψ) + schwarzianVariationFactor s r₀ n * δ := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   obtain ⟨w, hw⟩ := X_dvd_iff.mpr h₀
-  obtain ⟨Q, hQ, hDenPos⟩ := schwarzian_difference_factorization s r₁ r₀ c w (C δ) m (by omega)
+  obtain ⟨Q, hQ, hQSpec⟩ := schwarzian_difference_factorization s r₁ r₀ c w (C δ) m (by omega)
   have hw0 : constantCoeff w = 1 := by
     rw [hw, coeff_succ_X_mul] at h₁
     rw [← coeff_zero_eq_constantCoeff_apply, h₁]
@@ -246,10 +246,10 @@ private theorem schwarzian_coeff_variation_aux (s r₁ r₀ c : R) {ψ : R⟦X�
       schwarzianResidual2 s r₁ r₀ c ψ + X ^ (m + 2) * Q := by
     rw [hsum, ← hQ, hw]
     ring
-  have hXLe3 : coeff (m + 1 + 1) (X ^ (m + 2) * Q) = constantCoeff Q := by
+  have hCoeffShift : coeff (m + 1 + 1) (X ^ (m + 2) * Q) = constantCoeff Q := by
     rw [mul_comm]
     simpa using coeff_mul_X_pow Q (m + 2) 0
-  rw [key, map_add, hXLe3, hDenPos, hw0, constantCoeff_C]
+  rw [key, map_add, hCoeffShift, hQSpec, hw0, constantCoeff_C]
   ring
 
 theorem schwarzian_coeff_variation (s r₁ r₀ c : R) {ψ : R⟦X⟧} (h₀ : constantCoeff ψ = 0)

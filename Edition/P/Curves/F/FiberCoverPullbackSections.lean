@@ -97,7 +97,7 @@ end fiber_cover_input_step
 open CategoryTheory AlgebraicGeometry Limits fiber_cover_input_step
 
 theorem fiber_cover_input_step : FiberCoverInputStep := by
-  intro G hU3 X T _ π b _ U V f hU hV hgen hf
+  intro G hSheaf X T _ π b _ U V f hU hV hgen hf
   obtain ⟨h0, s, rfl⟩ := ((G.sections' ℚ X (π ≫ b) (U ⊓ π ⁻¹ᵁ V) hgen).2.1 f).2 hf
   set α := hU.fromSpec
   set β := hV.fromSpec
@@ -140,7 +140,7 @@ theorem fiber_cover_input_step : FiberCoverInputStep := by
         (germ_appLE_eq_stalkMap_germ e _ p _ trivial _)
   refine ⟨n, fun j => X.presheaf.germ U _ hgen.1 (a j),
     fun j => X.presheaf.germ (π ⁻¹ᵁ V) _ hgen.2 (π.app V (g j)), g,
-    fun j => ⟨fun z hz => ((hU3 X).2.2 U hgen.1 (a j) z hz).1, hgen.2, rfl⟩, ?_⟩
+    fun j => ⟨fun z hz => ((hSheaf X).2.2 U hgen.1 (a j) z hz).1, hgen.2, rfl⟩, ?_⟩
   exact key _ hep _ _ _
 
 

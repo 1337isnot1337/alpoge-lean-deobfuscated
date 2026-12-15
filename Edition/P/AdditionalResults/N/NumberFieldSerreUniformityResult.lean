@@ -7,5 +7,4 @@ the p-torsion.
 import P.AdditionalResults.N.NumberFieldSerreUniformityStatement
 import P.Arithmetic.S.SimplifiedUniformityThreshold
 
-theorem number_field_serre_uniformity : numberFieldSerreUniformity :=
-    ArithmeticCore.EllipticCurves.SimplifiedThreshold.uniformity_with_simplified_bound
+theorem number_field_serre_uniformity : numberFieldSerreUniformity := ArithmeticCore.Assembly9.SimplifiedThreshold.uniformity_with_simplified_bound

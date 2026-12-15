@@ -43,13 +43,13 @@ theorem fg_subalgebra_le_localization : FgSubalgebraInPrincipalOpen := by
   · refine Algebra.adjoin_le fun a ha => ?_
     have hg : aeval P.x (∏ b ∈ t, q b) = aeval P.x (q a) * aeval P.x (∏ b ∈ t.erase a, q b) := by
       rw [← map_mul, Finset.mul_prod_erase t q ha]
-    have hNonzero : aeval P.x (∏ b ∈ t.erase a, q b) ≠ 0 := by
+    have hProdNe : aeval P.x (∏ b ∈ t.erase a, q b) ≠ 0 := by
       rw [map_prod]
       exact Finset.prod_ne_zero_iff.2 fun b _ => hq b
     have key : a = aeval P.x (p a) * aeval P.x (∏ b ∈ t.erase a, q b) * (aeval P.x (∏ b ∈ t, q b))⁻¹ := by
       rw [hg]
       conv_lhs => rw [hpq a]
-      field_simp [hq a, hNonzero]
+      field_simp [hq a, hProdNe]
     rw [key]
     exact Subalgebra.mul_mem _ (Subalgebra.mul_mem _ (aeval_mem_localization P _ _) (aeval_mem_localization P _ _))
       (P.inv_aeval_mem_adjoin_coordinates_and_inv _)

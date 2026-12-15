@@ -20,7 +20,7 @@ noncomputable def infinitePlaceGridIndex (s : ℝ) (α : K) : InfinitePlace K �
   fun w => (⌊(w.embedding α).re / s⌋, ⌊(w.embedding α).im / s⌋)
 
 open scoped Classical in
-noncomputable def layerBand (N : ℕ) : Finset (InfinitePlace K → ℤ × ℤ) :=
+noncomputable def infinitePlaceIntegerBox (N : ℕ) : Finset (InfinitePlace K → ℤ × ℤ) :=
   Fintype.piFinset fun w => if w.IsReal then Finset.Icc (-(N : ℤ)) N ×ˢ {0}
     else Finset.Icc (-(N : ℤ)) N ×ˢ Finset.Icc (-(N : ℤ)) N
 
@@ -60,7 +60,7 @@ theorem house_sub_le_of_grid_index_eq {s : ℝ} (hs : 0 < s) {α β : K}
   linarith
 
 theorem grid_index_mem_layer_band {s R : ℝ} (hs : 0 < s) {α : K} (hα : house α ≤ R) :
-    infinitePlaceGridIndex s α ∈ layerBand ⌈R / s⌉₊ := by
+    infinitePlaceGridIndex s α ∈ infinitePlaceIntegerBox ⌈R / s⌉₊ := by
   classical
   have hR : 0 ≤ R := (house_nonneg α).trans hα
   have hN : R / s ≤ (⌈R / s⌉₊ : ℝ) := Nat.le_ceil _
@@ -77,7 +77,7 @@ theorem grid_index_mem_layer_band {s R : ℝ} (hs : 0 < s) {α : K} (hα : house
     · have h1 : (⌊t / s⌋ : ℝ) ≤ t / s := Int.floor_le _
       have h2 : t / s ≤ R / s := div_le_div_of_nonneg_right ht.2 hs.le
       exact_mod_cast h1.trans (h2.trans hN)
-  simp only [layerBand, Fintype.mem_piFinset]
+  simp only [infinitePlaceIntegerBox, Fintype.mem_piFinset]
   intro w
   have hb : ‖w.embedding α‖ ≤ R := (house_le_iff_forall_embedding_norm_le hR).1 hα _
   have hReLe : |(w.embedding α).re| ≤ R := (Complex.abs_re_le_norm _).trans hb
@@ -92,9 +92,9 @@ theorem grid_index_mem_layer_band {s R : ℝ} (hs : 0 < s) {α : K} (hα : house
   · rw [Finset.mem_product]
     exact ⟨hbound _ hReLe, hbound _ hImLe3⟩
 
-theorem card_layer_band (N : ℕ) : (layerBand (K := K) N).card = (2 * N + 1) ^ Module.finrank ℚ K := by
+theorem card_layer_band (N : ℕ) : (infinitePlaceIntegerBox (K := K) N).card = (2 * N + 1) ^ Module.finrank ℚ K := by
   classical
-  rw [layerBand, Fintype.card_piFinset]
+  rw [infinitePlaceIntegerBox, Fintype.card_piFinset]
   have hI : (Finset.Icc (-(N : ℤ)) N).card = 2 * N + 1 := by
     rw [Int.card_Icc]
     omega

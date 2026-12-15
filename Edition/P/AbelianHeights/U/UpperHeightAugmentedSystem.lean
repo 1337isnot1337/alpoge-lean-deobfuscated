@@ -143,8 +143,8 @@ theorem exists_augmented_system {A : ℕ} (hA : X.Sized2 A) (hK : 0 < K) (χ : �
   have up := norm_augmentedValue_le X (χ := χ) he s (C := A + 1) (by linarith [A.cast_nonneg (α := ℝ)])
     (fun a => (h₁ a).trans succ) fun j => (h₃ j).trans succ
   obtain ⟨a, low⟩ := exists_augmentedValue_lower X χ e N s hξ
-  have hLowMul := low.trans (norm_le_pi_norm (augmentedValue X χ e N s ξ) (.inr (a, a)))
-  have hundred_le_lam : ((2 * (A + 1)) ^ (N + 1) : ℝ) ≤ powerSizeBound A N := by exact_mod_cast b₃
+  have hLowNorm := low.trans (norm_le_pi_norm (augmentedValue X χ e N s ξ) (.inr (a, a)))
+  have hPowLe : ((2 * (A + 1)) ^ (N + 1) : ℝ) ≤ powerSizeBound A N := by exact_mod_cast b₃
   calc _ ≤ ((A : ℝ) + 1) ^ (N + 1) := up
     _ = (2 * (A + 1)) ^ (N + 1) * (1 / 2) ^ (N + 1) := by rw [← mul_pow]; congr 1; ring
     _ ≤ _ := by gcongr

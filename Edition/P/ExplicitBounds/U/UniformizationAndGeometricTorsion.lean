@@ -321,8 +321,8 @@ theorem geometric_torsion_of_uniformization2 (h₁ : UniformizationChartExists) 
   let _ := e.toAlgebra
   obtain ⟨c⟩ := h₁ K X
   obtain ⟨u, hu⟩ := c.exp (baseMapViaAlgebraicClosure K ℂ)
-  obtain ⟨hEval65, k2⟩ := h₂ K X c.U c.t _ u hu
-  obtain ⟨s, k⟩ := division_and_torsion_of_lattice hu.surj hEval65 k2 hn
+  obtain ⟨hEval65, hUnitAux⟩ := h₂ K X c.U c.t _ u hu
+  obtain ⟨s, k⟩ := division_and_torsion_of_lattice hu.surj hEval65 hUnitAux hn
   rw [Fintype.card_fin] at k
   have : Finite (nsmulAddMonoidHom (α := Points2 X (baseMapViaAlgebraicClosure K ℂ)) n).ker :=
     Nat.finite_of_card_ne_zero (k ▸ pow_ne_zero _ hn)

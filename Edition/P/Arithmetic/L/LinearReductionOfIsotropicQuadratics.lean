@@ -48,20 +48,20 @@ theorem linear_substitution_equiv_apply (α β γ δ : ℚ) (h : α * δ - β * 
 
 theorem degree_zero_le_one_without_square (p₁ p₂ p₃ p₄ p₅ : ℚ) :
     degreeOf 0 (C p₁ * (X 0 * X 1) + C p₂ * X 1 ^ 2 + C p₃ * X 0 + C p₄ * X 1 + C p₅ : BinaryPolynomial2) ≤ 1 := by
-  have hXZero : degreeOf 0 (X 0 : BinaryPolynomial2) ≤ 1 := by simp
+  have hXZeroDeg : degreeOf 0 (X 0 : BinaryPolynomial2) ≤ 1 := by simp
   have hX1 : degreeOf 0 (X 1 : BinaryPolynomial2) = 0 := degreeOf_X_of_ne (by decide)
-  have hXAux15 : degreeOf 0 (X 1 ^ 2 : BinaryPolynomial2) = 0 := degreeOf_X_pow_of_ne 2 (by decide)
+  have hXOneSqDeg : degreeOf 0 (X 1 ^ 2 : BinaryPolynomial2) = 0 := degreeOf_X_pow_of_ne 2 (by decide)
   have hC : ∀ a : ℚ, degreeOf 0 (C a : BinaryPolynomial2) = 0 := fun a => degreeOf_C a 0
   have hmul : ∀ p q : BinaryPolynomial2, degreeOf 0 (p * q) ≤ degreeOf 0 p + degreeOf 0 q := degreeOf_mul_le 0
-  have hAdd2 : ∀ p q : BinaryPolynomial2, degreeOf 0 (p + q) ≤ max (degreeOf 0 p) (degreeOf 0 q) :=
+  have hDegAdd : ∀ p q : BinaryPolynomial2, degreeOf 0 (p + q) ≤ max (degreeOf 0 p) (degreeOf 0 q) :=
     degreeOf_add_le 0
   have h₁ : degreeOf 0 (C p₁ * (X 0 * X 1) : BinaryPolynomial2) ≤ 1 :=
     (hmul _ _).trans (by have := hmul (X 0) (X 1); rw [hC]; omega)
-  have h₂ : degreeOf 0 (C p₂ * X 1 ^ 2 : BinaryPolynomial2) ≤ 1 := (hmul _ _).trans (by rw [hC, hXAux15]; omega)
+  have h₂ : degreeOf 0 (C p₂ * X 1 ^ 2 : BinaryPolynomial2) ≤ 1 := (hmul _ _).trans (by rw [hC, hXOneSqDeg]; omega)
   have h₃ : degreeOf 0 (C p₃ * X 0 : BinaryPolynomial2) ≤ 1 := (hmul _ _).trans (by rw [hC]; omega)
   have h₄ : degreeOf 0 (C p₄ * X 1 : BinaryPolynomial2) ≤ 1 := (hmul _ _).trans (by rw [hC, hX1]; omega)
-  refine (hAdd2 _ _).trans (max_le ((hAdd2 _ _).trans (max_le ((hAdd2 _ _).trans (max_le
-    ((hAdd2 _ _).trans (max_le h₁ h₂)) h₃)) h₄)) (by rw [hC]; omega))
+  refine (hDegAdd _ _).trans (max_le ((hDegAdd _ _).trans (max_le ((hDegAdd _ _).trans (max_le
+    ((hDegAdd _ _).trans (max_le h₁ h₂)) h₃)) h₄)) (by rw [hC]; omega))
 
 theorem quadratic_subst_of_isotropic_column (A B C' D E G α β γ δ : ℚ) (hz : A * α ^ 2 + B * α * γ + C' * γ ^ 2 = 0) :
     linearSubstitution2 α β γ δ (binaryQuadratic A B C' D E G) =
@@ -74,10 +74,10 @@ theorem quadratic_subst_of_isotropic_column (A B C' D E G α β γ δ : ℚ) (hz
   simp only [map_add, map_mul, map_pow, eval_C, eval_X]
   linear_combination x 0 ^ 2 * hz
 
-theorem quadratic_reduction_of_isotropic (A B C' D E G α β γ δ : ℚ) (hDetAux4 : α * δ - β * γ ≠ 0) (hα : 0 ≤ α)
+theorem quadratic_reduction_of_isotropic (A B C' D E G α β γ δ : ℚ) (hDetNe74 : α * δ - β * γ ≠ 0) (hα : 0 ≤ α)
     (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hδ : 0 ≤ δ) (hz : A * α ^ 2 + B * α * γ + C' * γ ^ 2 = 0) :
     HasLinearRayFamily (binaryQuadratic A B C' D E G) firstQuadrant := by
-  refine ⟨linearSubstitutionEquiv α β γ δ hDetAux4, 0, ?_, ?_, ?_⟩
+  refine ⟨linearSubstitutionEquiv α β γ δ hDetNe74, 0, ?_, ?_, ?_⟩
   · simp [automorphismPointMap, ev, linear_substitution_equiv_apply, linearSubstitution2]
   · rw [linear_substitution_equiv_apply, quadratic_subst_of_isotropic_column A B C' D E G α β γ δ hz]
     exact degree_zero_le_one_without_square _ _ _ _ _

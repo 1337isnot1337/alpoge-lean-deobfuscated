@@ -81,8 +81,8 @@ theorem exists_monic_minpoly_lift (h : HypImportedCharts) (W : ValuationSubring 
     intro i
     obtain ⟨p, -, hp⟩ := key i
     exact ⟨p, by rw [coeff_map]; exact hp⟩
-  obtain ⟨G, hG, -, hGAux2⟩ := lifts_and_degree_eq_and_monic hl hm
-  refine ⟨G, hGAux2, fun i j => ?_, hG⟩
+  obtain ⟨G, hG, -, hGMonic⟩ := lifts_and_degree_eq_and_monic hl hm
+  refine ⟨G, hGMonic, fun i j => ?_, hG⟩
   obtain ⟨p, hpW, hp⟩ := key i
   have e : aeval f (G.coeff i) = aeval f p := by
     have := congrArg (fun g => Polynomial.coeff g i) hG
@@ -97,18 +97,18 @@ theorem marked_valuation_le_one_and_ev_mem (h : HypImportedCharts) (W : Valuatio
     (Q j).1 f ≤ 1 ∧ (Q j).ev f ∈ W := by
   have hB := h.basic K L W hW
   obtain ⟨a, ha, ho⟩ := hν.1 (ν.points9 j) (.inr ⟨j, rfl⟩)
-  have haCondition : a ∈ W := (W.valuation_le_one_iff a).1 ha.le
+  have haMem : a ∈ W := (W.valuation_le_one_iff a).1 ha.le
   obtain ⟨hab, hb⟩ := hB.2.2.2.1 (ν.points9 j)
-  obtain ⟨hQEstimate, hQ⟩ := hB.2.2.2.2 (Q j)
-  have hMapAux2 : f ∈ (ν.points9 j).1.V := (ν.memCover j).1
+  obtain ⟨hQMem, hQ⟩ := hB.2.2.2.2 (Q j)
+  have hfMem : f ∈ (ν.points9 j).1.V := (ν.memCover j).1
   have h1 : f - algebraMap K L a ∈ (ν.points9 j).ring :=
-    (hb _).2.1.2 ⟨sub_mem hMapAux2 (((ν.points9 j).1.above a).2 haCondition), (Place2.order_nonneg_iff_valuation_le_one2 _ _).1 (by rw [ho]; norm_num)⟩
-  have h2 : f ∈ (ν.points9 j).ring := by simpa using add_mem h1 ((hab a).2 haCondition)
+    (hb _).2.1.2 ⟨sub_mem hfMem (((ν.points9 j).1.above a).2 haMem), (Place2.order_nonneg_iff_valuation_le_one2 _ _).1 (by rw [ho]; norm_num)⟩
+  have h2 : f ∈ (ν.points9 j).ring := by simpa using add_mem h1 ((hab a).2 haMem)
   have hfc : f ∈ hScaleBound10 W.toSubring f :=
     mem_integralClosureOfGenerator_iff.2 (isIntegral_algebraMap (x := (⟨f, mem_gen_of_mem (Set.mem_singleton f)⟩ : gen W.toSubring {f})))
   have h3 : f ∈ (ν.points9 j).compare_of_coordinate_dependence f :=
     Subring.subset_closure ⟨f, by simp, h2, 1, one_mem _, map_one _, by rwa [one_mul]⟩
   rw [ν.centre j] at h3
-  exact (hQ f).2.1.1 ((h.valuationBounds K L W hW f ν.tr _ hQEstimate).2.2.1 h3)
+  exact (hQ f).2.1.1 ((h.valuationBounds K L W hW f ν.tr _ hQMem).2.2.1 h3)
 
 end ArithmeticCore.Pipeline.DiscriminantBasis

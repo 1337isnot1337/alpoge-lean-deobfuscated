@@ -22,14 +22,14 @@ theorem monic_pole_inverse_support : MonicPoleInverseSupport := by
         exact hn (Subtype.ext h) }
   have hvu : v.map S.subtype = u := by ext n; rfl
   have hv1 : v.coeff (-(k : ℤ)) = 1 := Subtype.ext hu.1
-  have hNz2 : v ≠ 0 := fun h => by
+  have hVNeZero : v ≠ 0 := fun h => by
     have := congrArg (fun w : HahnSeries ℤ S => w.coeff (-(k : ℤ))) h
     simp [hv1] at this
-  have hValEq : v.order = -(k : ℤ) := by
+  have hOrderEq : v.order = -(k : ℤ) := by
     refine le_antisymm (HahnSeries.order_le_of_coeff_ne_zero (by simp [hv1])) ?_
-    exact not_lt.1 fun h => hNz2 (HahnSeries.coeff_order_eq_zero.1 (Subtype.ext (hu.2 _ h)))
+    exact not_lt.1 fun h => hVNeZero (HahnSeries.coeff_order_eq_zero.1 (Subtype.ext (hu.2 _ h)))
   have hunit : IsUnit v := by
-    rw [HahnSeries.isUnit_iff, HahnSeries.leadingCoeff_eq, hValEq, hv1]
+    rw [HahnSeries.isUnit_iff, HahnSeries.leadingCoeff_eq, hOrderEq, hv1]
     exact isUnit_one
   obtain ⟨w, hw⟩ := hunit.exists_right_inv
   have hinv : u⁻¹ = w.map S.subtype := by

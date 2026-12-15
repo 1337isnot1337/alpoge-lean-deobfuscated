@@ -29,8 +29,7 @@ theorem indexWeight_mul_pow_eq_scaled (a : WittMultiIndex fun _ : ExtendedIndex2
     indexWeight p (extendedWeight (m + 1) k τ) a * (p : ℝ) ^ m = scaledCoordWeight p (m + 1) k τ a := by
   induction a using Finsupp.induction_linear with
   | zero => simp [indexWeight, scaledCoordWeight]
-  | add a b ha hb => rw [multiIndexWeight_add, add_mul, ha, hb, scaledCoordWeight, scaledCoordWeight,
-      scaledCoordWeight, map_add, Nat.cast_add]
+  | add a b ha hb => rw [multiIndexWeight_add, add_mul, ha, hb, scaledCoordWeight, scaledCoordWeight, scaledCoordWeight, map_add, Nat.cast_add]
   | single v c =>
     have e : extendedWeight (m + 1) k τ v.1.1 = extendedWeightNat (m + 1) k τ v.1.1 := by
       rcases v.1.1 with l | l | l <;> simp [extendedWeight, extendedWeightNat]
@@ -46,8 +45,7 @@ theorem mem_scaledWeightAtMost_iff {N : ℕ} {F : CoordPolynomial K fun _ : Exte
   show scaledCoordWeight p (m + 1) k τ a ≤ N ↔ indexWeight p _ a ≤ _
   rw [le_div_iff₀ hp, indexWeight_mul_pow_eq_scaled, Nat.cast_le]
 
-theorem dehomogenize_mem_scaledWeightAtMost {N : ℕ} {T : CoordPolynomial K fun _ : ExtendedIndex2 ι φ s =>
-    m + 1} (h : T ∈ scaledWeightExact p K (m + 1) k τ N) :
+theorem dehomogenize_mem_scaledWeightAtMost {N : ℕ} {T : CoordPolynomial K fun _ : ExtendedIndex2 ι φ s => m + 1} (h : T ∈ scaledWeightExact p K (m + 1) k τ N) :
     dehomogenize6 K (m + 1) m.succ_pos T ∈ scaledWeightAtMost p K (m + 1) k τ N := by
   classical
   have key := (WittAuxiliary.weightFiltration2 K fun v : CoordIndex (fun _ : ExtendedIndex2 ι φ s => m + 1) =>
@@ -70,13 +68,11 @@ variable [Fintype κ] [DecidableEq κ]
 
 def rightSummand (κ : Type) [Fintype κ] : Finset (κ ⊕ κ) := Finset.univ.map Function.Embedding.inr
 
-theorem eval_pairProduct_mem_weights {x : ℝ} {B : CoordPolynomial K fun _ : κ =>
-    m + 1} (h : B ∈ weightAtLeast p _ K 1 1 ⊓ weightAtMost p _ K 1 x) :
+theorem eval_pairProduct_mem_weights {x : ℝ} {B : CoordPolynomial K fun _ : κ => m + 1} (h : B ∈ weightAtLeast p _ K 1 1 ⊓ weightAtMost p _ K 1 x) :
     ev K _ (fun i => wittVariables p (fun _ : κ ⊕ κ => m + 1) K (.inl i) * wittVariables p (fun _ : κ ⊕ κ => m + 1) K
         (.inr i)) B ∈
       weightAtLeast p _ K (indicatorWeight2 (rightSummand κ)) 1 ⊓ weightAtMost p _ K 1 ((2 : ℕ) * x) := by
-  refine ⟨CoverStage.map_mem_of_support_monomials_mem2 _ fun a ha => ?_, SevenSlotEmbedding.ev_mem_degreeSubmodule
-      (fun _ => le_rfl) (fun i => ?_) h.2⟩
+  refine ⟨CoverStage.map_mem_of_support_monomials_mem2 _ fun a ha => ?_, SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) (fun i => ?_) h.2⟩
   · have hi : ∀ y : κ ⊕ κ, WittAuxiliary.HasWittDegreeBound (vanishingFiltration (fun _ : κ ⊕ κ => m + 1) K (m + 1) (rightSummand κ)
         (0 : CoordinateFamily p _ K))
         (if y ∈ rightSummand κ then -1 else 0) m (wittVariables p (fun _ : κ ⊕ κ => m + 1) K y) := fun y => by
@@ -93,8 +89,7 @@ theorem eval_pairProduct_mem_weights {x : ℝ} {B : CoordPolynomial K fun _ : κ
           (by simp)
 
 theorem exists_triangular_factorization {b : CoordinateFamily p κ (CoordPolynomial K fun _ : ExtendedIndex2 ι φ s => m + 1)}
-    {r : CoordinateFamily p (RelationIndex κ φ s) (CoordPolynomial K fun _ : ExtendedIndex2 ι φ s =>
-        m + 1)} {e : κ → ℕ} {c : ℕ} (he : ∀ i, e i ≤ c)
+    {r : CoordinateFamily p (RelationIndex κ φ s) (CoordPolynomial K fun _ : ExtendedIndex2 ι φ s => m + 1)} {e : κ → ℕ} {c : ℕ} (he : ∀ i, e i ≤ c)
     (hb : ∀ i, ∀ j < m + 1, (b i).coeff j ∈ scaledWeightAtMost p K (m + 1) k τ (m * p ^ j) ⊓
       restrictSupport K {a : WittMultiIndex (fun _ : ExtendedIndex2 ι φ s => m + 1) | ∀ v, a v ≠ 0 → v.1.1 = pairGradingTwist ∧
           0 < v.1.2})
@@ -104,8 +99,7 @@ theorem exists_triangular_factorization {b : CoordinateFamily p κ (CoordPolynom
       ev K _ (Sum.elim b fun i => WittVector.map (dehomogenize6 K (m + 1) m.succ_pos).toRingHom
           (r (.inl i))) (monomial a 1) =
         dehomogenize6 K (m + 1) m.succ_pos (ev K _ r (monomial a' 1)) * β ∧
-      ev K _ r (monomial a' 1) ∈ scaledWeightExact p K (m + 1) k τ N ∧ indexWeight p 1 a' =
-          indexWeight p (indicatorWeight2 (rightSummand κ)) a ∧
+      ev K _ r (monomial a' 1) ∈ scaledWeightExact p K (m + 1) k τ N ∧ indexWeight p 1 a' = indexWeight p (indicatorWeight2 (rightSummand κ)) a ∧
       (N : ℝ) ≤ c * indexWeight p 1 a * (p : ℝ) ^ m ∧
       β ∈ weightAtMost p _ K (extendedWeight (m + 1) k τ) (m * indexWeight p 1 a) ∧ β ∈ weightAtMost p _ K 1 (m * indexWeight p 1 a) := by
   have hp : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
@@ -131,7 +125,7 @@ theorem exists_triangular_factorization {b : CoordinateFamily p κ (CoordPolynom
   | zero => exact ⟨0, 1, 0, by simp, one', by simp [indexWeight], by simp [indexWeight], one _ (by simp [indexWeight]),
               one _ (by simp [indexWeight])⟩
   | add x y _ _ hx hy =>
-    obtain ⟨N, β, a', e1, e2, e3, hEstimate12, hRelBound, hSix2⟩ := hx
+    obtain ⟨N, β, a', e1, e2, hTensorDualPairingBound, hAlgebraProjection, hCentralizerProjectionBounds, hExistsTwistedBlockNeZero⟩ := hx
     obtain ⟨N', β', a'', f1, f2, hNAux, hBetaAux, haAux, hWitnessEq⟩ := hy
     have sp : ∀ {σ : Type} (u v : σ →₀ ℕ), (monomial (u + v) 1 : MvPolynomial σ K) =
         monomial u 1 * monomial v 1 :=
@@ -143,13 +137,13 @@ theorem exists_triangular_factorization {b : CoordinateFamily p κ (CoordPolynom
       intro z hz
       obtain ⟨u, hu, v, hWitness, rfl⟩ := exists_add_of_mem_mul_support hz
       exact (map_add _ u v).trans (congrArg₂ (· + ·) (e2 hu) (f2 hWitness))
-    · rw [multiIndexWeight_add, multiIndexWeight_add, e3, hNAux]
+    · rw [multiIndexWeight_add, multiIndexWeight_add, hTensorDualPairingBound, hNAux]
     · rw [multiIndexWeight_add, Nat.cast_add]
       linarith
     · rw [multiIndexWeight_add, mul_add]
-      exact mul_mem_weightAtMost hRelBound haAux
+      exact mul_mem_weightAtMost hCentralizerProjectionBounds haAux
     · rw [multiIndexWeight_add, mul_add]
-      exact mul_mem_weightAtMost hSix2 hWitnessEq
+      exact mul_mem_weightAtMost hExistsTwistedBlockNeZero hWitnessEq
   | mem x hx =>
     obtain ⟨v, rfl⟩ := hx
     have hd := coord_weight_mul (p := p) v
@@ -169,11 +163,11 @@ theorem exists_triangular_factorization {b : CoordinateFamily p κ (CoordPolynom
       rfl
     · obtain ⟨w, hw⟩ : ∃ w : CoordIndex fun _ : RelationIndex κ φ s => m + 1, w.1 = (.inl i, j) :=
           ⟨⟨(.inl i, j), hj⟩, rfl⟩
-      have hEvalSingle : ev K (fun _ : RelationIndex κ φ s => m + 1) r (monomial (Finsupp.single w 1) 1) =
+      have hEvalSingleMonomial : ev K (fun _ : RelationIndex κ φ s => m + 1) r (monomial (Finsupp.single w 1) 1) =
           (r (.inl i)).coeff j := by
         rw [show (monomial (Finsupp.single w 1) 1 : CoordPolynomial K fun _ : RelationIndex κ φ s => m + 1) = X w from rfl,
             ev_X, hw]
-      refine ⟨e i * p ^ j, 1, Finsupp.single w 1, by rw [hEvalSingle, mul_one]; rfl, hEvalSingle ▸ hr i j hj, ?_, ?_,
+      refine ⟨e i * p ^ j, 1, Finsupp.single w 1, by rw [hEvalSingleMonomial, mul_one]; rfl, hEvalSingleMonomial ▸ hr i j hj, ?_, ?_,
         one _ (by positivity), one _ (by positivity)⟩
       · rw [SevenSlotEmbedding.multiIndexWeight_single, ← hWitness]
         simp [indicatorWeight2, rightSummand, coordWeight, hw]
@@ -281,24 +275,23 @@ theorem pivotTail_hasDegreeBound (m : ℕ) : HasWittDegreeBound (pivotTailFiltra
       · exact absurd rfl hWitness
   · exact zero_mem _
 
-theorem truncatedInversePow_hasDegreeBound (m levelStepCount : ℕ) :
-    HasWittDegreeBound (pivotTailFiltration (ι := ι) (φ := φ) (s := s) p K n k τ) ((n - 1 : ℕ) :
-        ℤ) m (truncatedInversePow p K n levelStepCount) := by
+theorem truncatedInversePow_hasDegreeBound (m level22 : ℕ) :
+    HasWittDegreeBound (pivotTailFiltration (ι := ι) (φ := φ) (s := s) p K n k τ) ((n - 1 : ℕ) : ℤ) m (truncatedInversePow p K n level22) := by
   unfold truncatedInversePow
   refine HasWittDegreeBound.sum2 fun i hi => ?_
   have hi' : (i : ℤ) ≤ ((n - 1 : ℕ) : ℤ) := by
     have := Finset.mem_range.1 hi; omega
-  have hPowBound8 := ((pivotTail_hasDegreeBound (ι := ι) (φ := φ) (s := s) (p := p) (K := K) (n := n) (k := k)
+  have hIndexAux := ((pivotTail_hasDegreeBound (ι := ι) (φ := φ) (s := s) (p := p) (K := K) (n := n) (k := k)
       (τ := τ) m).pow i).mono
     pivotTailFiltration_monotone (δ := ((n - 1 : ℕ) : ℤ)) (by simpa using hi')
-  exact ((intCast_hasDegreeBound m _).mul hPowBound8).of_eq2 (zero_add _)
+  exact ((intCast_hasDegreeBound m _).mul hIndexAux).of_eq2 (zero_add _)
 
 end
 
 theorem inverse_pow_coeff_bounds : InversePowCoeffBounds := by
-  intro ι φ _ _ n s k τ p _ K _ levelStepCount j hj
+  intro ι φ _ _ n s k τ p _ K _ level22 j hj
   have h := truncatedInversePow_hasDegreeBound (ι := ι) (φ := φ) (s := s) (p := p) (K := K) (n := n) (k := k)
-      (τ := τ) j levelStepCount j le_rfl
+      (τ := τ) j level22 j le_rfl
   rw [mem_pivotTailFiltration_iff] at h
   refine Submodule.mem_inf.2 ⟨?_, ?_⟩
   · unfold scaledWeightAtMost

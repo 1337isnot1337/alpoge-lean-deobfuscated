@@ -26,19 +26,19 @@ theorem norm_root_le_of_coeff_height_le {K : Type} [Field K] [NumberField K] (σ
   have hy0 : y ≠ 0 := fun h0 => hy1 (by simp [h0])
   letI : Invertible y := invertibleOfNonzero hy0
   have hr : q.reverse ≠ 0 := mt reverse_eq_zero.1 hq
-  have hRingAux : ∀ i, scalarHeight (q.reverse.coeff i) ≤ h := fun i => by
+  have hRevHeight : ∀ i, scalarHeight (q.reverse.coeff i) ≤ h := fun i => by
     rw [coeff_reverse]
     exact hh _
-  have hDistLe : (q.reverse.map σ).eval y⁻¹ = 0 := by
+  have hRevRoot : (q.reverse.map σ).eval y⁻¹ = 0 := by
     rw [eval_map]
     have h1 := (eval₂_reverse_eq_zero_iff σ y q).2 (by rwa [eval_map] at hy)
     simpa [invOf_eq_inv] using h1
-  have hb := root_norm_lower_bound_of_height K σ q.reverse h hr hRingAux y⁻¹ (inv_ne_zero hy0) hDistLe
+  have hb := root_norm_lower_bound_of_height K σ q.reverse h hr hRevHeight y⁻¹ (inv_ne_zero hy0) hRevRoot
   have hpos : 0 < ((q.reverse.natDegree : ℝ) + 1) * 3 ^ (2 * Module.finrank ℚ K * h) := by
     positivity
   have hy' : 0 < ‖y‖ := norm_pos_iff.2 hy0
   rw [norm_inv, one_div, inv_le_inv₀ hpos hy'] at hb
-  have hdeg : (q.reverse.natDegree : ℝ) + 1 ≤ (q.natDegree : ℝ) + 1 := by
+  have hRevDeg : (q.reverse.natDegree : ℝ) + 1 ≤ (q.natDegree : ℝ) + 1 := by
     exact_mod_cast Nat.add_le_add_right (reverse_natDegree_le q) 1
   calc ‖y‖ ≤ _ := hb
     _ ≤ _ := by gcongr

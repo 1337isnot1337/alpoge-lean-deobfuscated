@@ -42,13 +42,13 @@ theorem modByMonic_mul_pow_sub_one {j : ℕ} (hj : j ≠ 0) (p : ℤ[X]) (k : �
 theorem coeff_cyclic_remainder_bound {j c : ℕ} (hj : j ≠ 0) {p : ℤ[X]} (hp : BoundedIntPolynomial c p) (k i : ℕ) :
     |((p * X ^ k) %ₘ (X ^ j - 1)).coeff i| ≤ (((c + 1) * c : ℕ) : ℤ) := by
   rw [modByMonic_mul_pow_sub_one hj, finsetSum_coeff]
-  have hPointwise : ∀ l ∈ Finset.range (p.natDegree + 1), |(C (p.coeff l) * X ^ ((l + k) % j)).coeff i| ≤ (c : ℤ) := by
+  have hCoeffBound : ∀ l ∈ Finset.range (p.natDegree + 1), |(C (p.coeff l) * X ^ ((l + k) % j)).coeff i| ≤ (c : ℤ) := by
     intro l _
     rw [coeff_C_mul_X_pow]
     split_ifs
     · rw [Int.abs_eq_natAbs]; exact_mod_cast hp.2 l
     · simp
-  refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum hPointwise).trans ?_)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum hCoeffBound).trans ?_)
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   exact_mod_cast Nat.mul_le_mul_right c (Nat.succ_le_succ hp.1)
 
@@ -65,16 +65,16 @@ theorem exists_bounded_bezout_pow_sub_one {Φ : ℤ[X]} (hΦ : coprimeToCyclotom
     apply Algebra.leftMulMatrix_injective pb.basis
     rw [← Polynomial.aeval_algHom_apply, map_zero]
     exact Matrix.aeval_self_charpoly L
-  have hAuxBound6 : ∀ r : ℤ[X], aeval (AdjoinRoot.mk (X ^ j - 1) Φ) r = AdjoinRoot.mk (X ^ j - 1) (aeval Φ r) := by
+  have hAevalMk : ∀ r : ℤ[X], aeval (AdjoinRoot.mk (X ^ j - 1) Φ) r = AdjoinRoot.mk (X ^ j - 1) (aeval Φ r) := by
     intro r
     rw [aeval_def, aeval_def, Polynomial.hom_eval₂]
     congr 1
   obtain ⟨b, hb⟩ : (X ^ j - 1 : ℤ[X]) ∣ Φ * aeval Φ L.charpoly.divX + C (L.charpoly.coeff 0) := by
     have h := hch
-    rw [← X_mul_divX_add L.charpoly, map_add, map_mul, aeval_X, aeval_C, hAuxBound6, AdjoinRoot.algebraMap_eq] at h
+    rw [← X_mul_divX_add L.charpoly, map_add, map_mul, aeval_X, aeval_C, hAevalMk, AdjoinRoot.algebraMap_eq] at h
     rw [← AdjoinRoot.mk_eq_zero, map_add, map_mul, AdjoinRoot.mk_C]
     exact h
-  have hDetAux4 : L.det ≠ 0 := by
+  have hDetNe : L.det ≠ 0 := by
     obtain ⟨a₀, b₀, R₀, hR₀, h₀⟩ := hΦ j hj
     have e := congrArg (AdjoinRoot.mk (X ^ j - 1)) h₀
     rw [map_add, map_mul, map_mul, AdjoinRoot.mk_self, mul_zero, add_zero, AdjoinRoot.mk_C,
@@ -85,8 +85,8 @@ theorem exists_bounded_bezout_pow_sub_one {Φ : ℤ[X]} (hΦ : coprimeToCyclotom
     intro h0
     rw [h0, mul_zero] at en
     exact pow_ne_zero _ hR₀ en.symm
-  have hSign := Matrix.det_eq_sign_charpoly_coeff L
-  refine ⟨-aeval Φ L.charpoly.divX, b, L.charpoly.coeff 0, fun h0 => hDetAux4 (by rw [hSign, h0, mul_zero]), ?_,
+  have hDetCharpoly := Matrix.det_eq_sign_charpoly_coeff L
+  refine ⟨-aeval Φ L.charpoly.divX, b, L.charpoly.coeff 0, fun h0 => hDetNe (by rw [hDetCharpoly, h0, mul_zero]), ?_,
     by linear_combination -hb⟩
   have hEntryBound : ∀ i k, AbsoluteValue.abs (L i k) ≤ (((c + 1) * c : ℕ) : ℤ) := by
     intro i k
@@ -101,7 +101,7 @@ theorem exists_bounded_bezout_pow_sub_one {Φ : ℤ[X]} (hΦ : coprimeToCyclotom
     exact coeff_cyclic_remainder_bound hj hc _ _
   have hle := Matrix.det_le hEntryBound
   have hcard : Fintype.card (Fin pb.dim) = j := by rw [Fintype.card_fin, hdim]
-  rw [hSign, hcard, AbsoluteValue.abs_apply, abs_mul, abs_pow, abs_neg, abs_one, one_pow,
+  rw [hDetCharpoly, hcard, AbsoluteValue.abs_apply, abs_mul, abs_pow, abs_neg, abs_one, one_pow,
     one_mul] at hle
   rw [← Int.ofNat_le, Int.natCast_natAbs]
   push_cast at hle ⊢
@@ -142,25 +142,25 @@ end DifferenceMultipleFromPeriod
 
 open DifferenceMultipleFromPeriod in
 theorem lift_bound_using_cyclic_bezout : DifferenceMultipleFromPeriod := by
-  intro G G' hIndexJ hEval6 hOpenAux2 S g θ hab Ω _ _ _ _ _ _ P o ξ T Ψ F hDiff hFg
+  intro G G' hBound hEval hOpenAux S g θ hab Ω _ _ _ _ _ _ P o ξ T Ψ F hDiff hFg
   classical
-  have hG : Good G := hIndexJ.1
-  obtain ⟨V, σ, Φ, hV, hVBound3, hSigmaF, hSigmaImage, hΦ, hΦs, hrel⟩ := hEval6 S g θ hab Ω P o ξ T Ψ F hDiff hFg
-  have hComp2 : ∀ {i x : ℕ}, i ≤ 99 → x ≤ G^[i] g → x ≤ G' g := fun hi hx =>
+  have hG : Good G := hBound.1
+  obtain ⟨V, σ, Φ, hV, hVBound, hSigmaF, hSigmaImage, hΦ, hΦs, hrel⟩ := hEval S g θ hab Ω P o ξ T Ψ F hDiff hFg
+  have hIterLift : ∀ {i x : ℕ}, i ≤ 99 → x ≤ G^[i] g → x ≤ G' g := fun hi hx =>
     hx.trans ((hG.iterate_growth_le_tower hi le_rfl).trans ((hG.iterate_le_jump (n := 99)
-      (by have := hG.add_le_iterate 99 g; omega)).trans (by simpa using hIndexJ.2 g)))
+      (by have := hG.add_le_iterate 99 g; omega)).trans (by simpa using hBound.2 g)))
   set c := G g
   have hc1 : c ≤ G^[1] g := le_rfl
-  have hcBound3 : c ≤ G^[2] g := hG.up hc1 (by norm_num)
+  have hCLeIter : c ≤ G^[2] g := hG.up hc1 (by norm_num)
   have hg1 : g ≤ 2 * c + 1 := by have := hG.lowerTail g; omega
   have hc3 : 2 * c + 1 ≤ G^[3] g := by
-    have h3 : 3 * c ≤ G^[3] g := hG.val_prod_le_add (x := 3) (le_trans (by norm_num) (hG.thousand_le_iterate g)) hcBound3
+    have h3 : 3 * c ≤ G^[3] g := hG.val_prod_le_add (x := 3) (le_trans (by norm_num) (hG.thousand_le_iterate g)) hCLeIter
     have := hG.lowerTail g
     omega
   set j := (G (2 * c + 1)).factorial
   have hjIterateLe : j ≤ G^[5] g := hG.factorial_le_growth (hG.growth_le_step hc3)
   have h1 : 1 ≤ G^[1] g := by have := hG.lowerTail g; change 1 ≤ G g; omega
-  have hB : (c + 1) * c ≤ G^[5] g := hG.up (hG.val_prod_le_add (hG.val_add_le hc1 h1) hcBound3) (by norm_num)
+  have hB : (c + 1) * c ≤ G^[5] g := hG.up (hG.val_prod_le_add (hG.val_add_le hc1 h1) hCLeIter) (by norm_num)
   · have hR := hG.val_prod_le_add (hG.factorial_le_growth hjIterateLe) (hG.up (hG.twice_pow_le hB hjIterateLe) (by norm_num))
     have hPhiNeZero : Φ ≠ 0 := by
       rintro rfl
@@ -168,15 +168,15 @@ theorem lift_bound_using_cyclic_bezout : DifferenceMultipleFromPeriod := by
       have h1 := congrArg (Polynomial.eval 1) h
       have h2 : (0 : ℤ) = R := by simpa using h1
       exact hR h2.symm
-    obtain ⟨a, b, R, hRBound, hRBound3, hab'⟩ := exists_bounded_bezout_pow_sub_one hΦ hΦs (Nat.factorial_ne_zero (G (2 * c + 1)))
-    refine ⟨V, R.natAbs, hV.mono (hComp2 (i := 1) (by norm_num) hc1), hVBound3, Int.natAbs_ne_zero.2 hRBound,
-      hComp2 (i := 7) (by norm_num) (hRBound3.trans hR), ?_⟩
-    intro x w n hx hgen hn hfix τ hTauFix hResidue6
+    obtain ⟨a, b, R, hRBound, hABBound, hab'⟩ := exists_bounded_bezout_pow_sub_one hΦ hΦs (Nat.factorial_ne_zero (G (2 * c + 1)))
+    refine ⟨V, R.natAbs, hV.mono (hIterLift (i := 1) (by norm_num) hc1), hVBound, Int.natAbs_ne_zero.2 hRBound,
+      hIterLift (i := 7) (by norm_num) (hABBound.trans hR), ?_⟩
+    intro x w n hx hgen hn hfix τ hTauFix hResidue
     have hstab : ∀ ρ : S.E ≃ₐ[S.k] S.E, (∀ t ∈ V, ρ t = t) → ∀ h ∈ Ψ.H, S.act2 ρ h ∈ Ψ.H :=
-      fun ρ hρ h hh => ((Ψ.has_finite_field_model ρ fun t ht => hρ t (hVBound3 ht)) h).2.1 hh
-    have hSumZero3 : ∀ ρ ∈ F.fixingSubgroup, (∀ t ∈ V, ρ t = t) →
+      fun ρ hρ h hh => ((Ψ.has_finite_field_model ρ fun t ht => hρ t (hVBound ht)) h).2.1 hh
+    have hFixStable : ∀ ρ ∈ F.fixingSubgroup, (∀ t ∈ V, ρ t = t) →
         Polynomial.aeval (S.act2 σ) Φ (S.act2 ρ x - x) ∈ Ψ.H := fun ρ hRhoFix2 hRhoMem5 =>
-      hrel x w n hx (hgen.mono (hComp2 (i := 1) (by norm_num) hc1)) hn hfix ρ hRhoFix2 hRhoMem5
+      hrel x w n hx (hgen.mono (hIterLift (i := 1) (by norm_num) hc1)) hn hfix ρ hRhoFix2 hRhoMem5
     have hper : ∀ ρ ∈ F.fixingSubgroup, (∀ t ∈ V, ρ t = t) →
         (S.act2 σ ^ j) (S.act2 ρ x) - S.act2 ρ x ∈ Ψ.H := by
       intro ρ hRhoFix2 hRhoMem5
@@ -193,31 +193,31 @@ theorem lift_bound_using_cyclic_bezout : DifferenceMultipleFromPeriod := by
         have hd : Polynomial.aeval (S.act2 σ) (X - C 1 : ℤ[X]) (S.act2 ρ x) = (S.act2 (σ * ρ) x - x) - (S.act2 ρ x - x) := by
           rw [S.arithmeticAction_mul_apply]; simp
         rw [hd, map_sub]
-        exact Ψ.H.sub_mem (hSumZero3 _ (F.fixingSubgroup.mul_mem hSigmaF hRhoFix2) fun t ht => by
-          rw [AlgEquiv.mul_apply, hRhoMem5 t ht, hSigmaImage t ht]) (hSumZero3 ρ hRhoFix2 hRhoMem5)
-      have hd := hOpenAux2 S (2 * c + 1) θ (hab.1.mono hg1) Ω P o ξ T (Ψ.mono hg1) (ρ⁻¹ * σ * ρ) (Φ * (X - C 1)) x w
+        exact Ψ.H.sub_mem (hFixStable _ (F.fixingSubgroup.mul_mem hSigmaF hRhoFix2) fun t ht => by
+          rw [AlgEquiv.mul_apply, hRhoMem5 t ht, hSigmaImage t ht]) (hFixStable ρ hRhoFix2 hRhoMem5)
+      have hd := hOpenAux S (2 * c + 1) θ (hab.1.mono hg1) Ω P o ξ T (Ψ.mono hg1) (ρ⁻¹ * σ * ρ) (Φ * (X - C 1)) x w
         (fun t ht => by
-          have ht' := hVBound3 ht
+          have ht' := hVBound ht
           rw [AlgEquiv.mul_apply, AlgEquiv.mul_apply, hRhoMem5 t ht', hSigmaImage t ht', hInvFixes t ht'])
         (mul_ne_zero hPhiNeZero (X_sub_C_ne_zero 1)) (bounded_mul_X_sub_one hΦs) hx
-        (hgen.mono (hComp2 (i := 4) (by norm_num) (hG.growth_le_step hc3))) hx₁
+        (hgen.mono (hIterLift (i := 4) (by norm_num) (hG.growth_le_step hc3))) hx₁
       change (S.act2 (ρ⁻¹ * σ * ρ) ^ j) x - x ∈ Ψ.H at hd
       rw [hconj, conjugate_pow e₁ e₂] at hd
       have := hstab ρ hRhoMem5 _ hd
       rwa [map_sub, Module.End.mul_apply, Module.End.mul_apply, hE] at this
-    have h₁ := hper τ hTauFix hResidue6
+    have h₁ := hper τ hTauFix hResidue
     have h₀ := hper 1 (one_mem _) fun t _ => rfl
     rw [S.arithmeticAction_one_apply, Module.End.one_apply] at h₀
     have h₂ : (S.act2 σ ^ j) (S.act2 τ x - x) - (S.act2 τ x - x) ∈ Ψ.H := by
       rw [map_sub]
       convert Ψ.H.sub_mem h₁ h₀ using 1
       abel
-    have hR3 := torsionCosetAssembly.zsmul_mem_of_polynomial_bezout Ψ.H (hstab σ hSigmaImage) hab' (hSumZero3 τ hTauFix hResidue6) h₂
-    have hEstimate20 : ((R.natAbs : ℤ)) • (S.act2 τ x - x) ∈ Ψ.H := by
+    have hMemH := torsionCosetAssembly.zsmul_mem_of_polynomial_bezout Ψ.H (hstab σ hSigmaImage) hab' (hFixStable τ hTauFix hResidue) h₂
+    have hSmulMem : ((R.natAbs : ℤ)) • (S.act2 τ x - x) ∈ Ψ.H := by
       rcases Int.natAbs_eq R with h | h
       · rwa [← h]
       · rw [show (R.natAbs : ℤ) = -R by omega, neg_zsmul]
-        exact Ψ.H.neg_mem hR3
-    rwa [natCast_zsmul] at hEstimate20
+        exact Ψ.H.neg_mem hMemH
+    rwa [natCast_zsmul] at hSmulMem
 
 end ArithmeticResults.LogCotangent2

@@ -173,19 +173,19 @@ private theorem computable_cutoff_term : Computable fun q : ((ℕ × ℕ) × ℕ
   have hn : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ => q.1.2 := Computable.snd.comp .fst
   have hd : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ => q.2 := .snd
   have hT : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ => torsionBound2 q.2 := computable_torsion_bound hd
-  have hBetaT2 : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ => 2 * (2 * q.1.1.2) * torsionBound2 q.2 :=
+  have hComputableSup : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ => 2 * (2 * q.1.1.2) * torsionBound2 q.2 :=
     computable_nat_mul2 hb hT
   have h2n : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ => 2 * q.1.2 := computable_nat_mul2 (.const 2) hn
   have hD : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ =>
       factorialPowBound q.1.2 (boxSizeBound q.1.2 q.2 (2 * (2 * q.1.1.2) * torsionBound2 q.2)) :=
-    computable_partition_bound hn (computable_rel_bound hn hd hBetaT2)
+    computable_partition_bound hn (computable_rel_bound hn hd hComputableSup)
   have hh : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ =>
       2 * (2 * q.1.1.2) + 2 * (2 * q.1.1.2) * torsionBound2 q.2 + 2 :=
-    computable_nat_add2 (computable_nat_add2 hb hBetaT2) (.const 2)
+    computable_nat_add2 (computable_nat_add2 hb hComputableSup) (.const 2)
   exact computable_cutoff_bound hd hn h2n hD hk hh
 
 private theorem computable_uniform_cutoff_bound : Computable₂ uniformCutoffBound := by
-  have hBounds2 : Computable fun q : (ℕ × ℕ) × ℕ => (Finset.range (q.1.1.factorial + 1)).sup fun d =>
+  have hLogXLe : Computable fun q : (ℕ × ℕ) × ℕ => (Finset.range (q.1.1.factorial + 1)).sup fun d =>
       eliminationRootBound d q.2 (2 * q.2)
         (factorialPowBound q.2 (boxSizeBound q.2 d (2 * (2 * q.1.2) * torsionBound2 d))) q.1.1
         (2 * (2 * q.1.2) + 2 * (2 * q.1.2) * torsionBound2 d + 2) :=
@@ -200,7 +200,7 @@ private theorem computable_uniform_cutoff_bound : Computable₂ uniformCutoffBou
       eliminationRootBound d n (2 * n)
         (factorialPowBound n (boxSizeBound n d (2 * (2 * p.2) * torsionBound2 d))) p.1
         (2 * (2 * p.2) + 2 * (2 * p.2) * torsionBound2 d + 2))
-    (computable_nat_add2 .fst (.const 1)) hBounds2
+    (computable_nat_add2 .fst (.const 1)) hLogXLe
 
 theorem computable_effective_cutoff_bound {B N : ℕ → ℕ → ℕ} (hB : Computable₂ B) (hN : Computable₂ N) :
     Computable₂ (effectiveCutoffBound B N) :=

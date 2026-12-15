@@ -24,23 +24,23 @@ private theorem recurrence_poly_monic_nat_degree (N : ℕ) (c : Fin N → ℤ) :
 
 theorem recurrence_bound_of_root_criterion : LastNonzeroZerosPeriodicReduction := by
   classical
-  intro A C hCF hKeyIneq N M c u0 hlast hc hu
-  obtain ⟨hMon, hdeg⟩ := recurrence_poly_monic_nat_degree (N + 1) c
+  intro A C hCF hCFExtra N M c u0 hlast hc hu
+  obtain ⟨hMon, hNatDeg⟩ := recurrence_poly_monic_nat_degree (N + 1) c
   set f : ℚ[X] := (reverseStateCharacteristicPolynomial (N + 1) c).map (Int.castRingHom ℚ) with hf
   have hfm : f.Monic := hMon.map _
-  have hfd : f.natDegree = N + 1 := by rw [hf, hMon.natDegree_map, hdeg]
+  have hfd : f.natDegree = N + 1 := by rw [hf, hMon.natDegree_map, hNatDeg]
   let K := f.SplittingField
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap ℚ K).injective
   have : NumberField K := { to_finiteDimensional := by convert (inferInstance : FiniteDimensional ℚ f.SplittingField) }
-  have hMapEq12 : (reverseStateCharacteristicPolynomial (N + 1) c).map (Int.castRingHom K) = f.map (algebraMap ℚ K) := by
+  have hMapEq : (reverseStateCharacteristicPolynomial (N + 1) c).map (Int.castRingHom K) = f.map (algebraMap ℚ K) := by
     change _ = ((reverseStateCharacteristicPolynomial (N + 1) c).map (Int.castRingHom ℚ)).map (algebraMap ℚ K)
     rw [Polynomial.map_map]; congr 1
-  have hSplit7 : (f.map (algebraMap ℚ K)).Splits := SplittingField.splits f
+  have hSplits : (f.map (algebraMap ℚ K)).Splits := SplittingField.splits f
   have hcard : Multiset.card ((reverseStateCharacteristicPolynomial (N + 1) c).map (Int.castRingHom K)).roots = N + 1 := by
-    rw [hMapEq12, ← hSplit7.natDegree_eq_card_roots, natDegree_map, hfd]
-  obtain ⟨n, α, D, P, hn, hinj, hNonzero, hα, hroots, hD, -, hNatDegEq, hPc, hu'⟩ := hCF K N M c u0 hlast hc hu hcard
+    rw [hMapEq, ← hSplits.natDegree_eq_card_roots, natDegree_map, hfd]
+  obtain ⟨n, α, D, P, hn, hinj, hAlphaNe, hα, hroots, hD, -, hPSpec, hPc, hu'⟩ := hCF K N M c u0 hlast hc hu hcard
   have hfin : Module.finrank ℚ K ≤ (N + 1).factorial := by
-    have : Fact ((f.map (algebraMap ℚ K)).Splits) := ⟨hSplit7⟩
+    have : Fact ((f.map (algebraMap ℚ K)).Splits) := ⟨hSplits⟩
     have : IsGalois ℚ K := { }
     have h1 : Nat.card f.Gal = Module.finrank ℚ K := IsGalois.card_aut_eq_finrank ℚ K
     rw [← h1]
@@ -54,7 +54,7 @@ theorem recurrence_bound_of_root_criterion : LastNonzeroZerosPeriodicReduction :
       intro x hx
       have hx' := (mem_rootSet.1 hx).2
       refine hroots x ?_
-      rw [← eval_map_algebraMap, ← hMapEq12] at hx'
+      rw [← eval_map_algebraMap, ← hMapEq] at hx'
       rw [← eval_map_algebraMap]
       exact hx'
     refine eq_top_iff.2 fun x _ => ?_
@@ -69,7 +69,7 @@ theorem recurrence_bound_of_root_criterion : LastNonzeroZerosPeriodicReduction :
     intro a b ha hab h0
     have hq : levelBound A C (N + 1) M < a / skolemResiduePeriod (N + 1) :=
       (Nat.le_div_iff_mul_le hL).2 (by rw [mul_comm]; exact ha.le)
-    have := hKeyIneq K (N + 1) M n α P hfin hn hinj hNonzero hα hgen hNatDegEq hPc (a % skolemResiduePeriod (N + 1)) _
+    have := hCFExtra K (N + 1) M n α P hfin hn hinj hAlphaNe hα hgen hPSpec hPc (a % skolemResiduePeriod (N + 1)) _
       (Nat.mod_lt _ hL) hq (by rw [Nat.div_add_mod, ← hu', h0]; simp) (b / skolemResiduePeriod (N + 1))
     rw [hab, Nat.div_add_mod, ← hu'] at this
     exact_mod_cast (mul_eq_zero.1 this).resolve_left hD

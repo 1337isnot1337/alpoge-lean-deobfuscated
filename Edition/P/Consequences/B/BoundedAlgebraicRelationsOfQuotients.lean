@@ -48,8 +48,8 @@ theorem exists_bounded_polynomial_relation {G : ℕ → ℕ} (hGrowth9 : Good G)
   set g₂ := G (G (Vojta.shiftedPowerTower m))
   have hf : Vojta.shiftedPowerTower m < G (Vojta.shiftedPowerTower m) := lt_growth_function4 hGrowth9 _
   have hf₂ : G (Vojta.shiftedPowerTower m) < g₂ := lt_growth_function4 hGrowth9 _
-  have hProductBound3 : m ≤ g₂ := (Vojta.le_shifted_power_tower m).trans (hf.trans hf₂).le
-  have hGAux2 : G m ≤ g₂ := (hGrowth9.1 (Vojta.le_shifted_power_tower m)).trans hf₂.le
+  have hMLeG : m ≤ g₂ := (Vojta.le_shifted_power_tower m).trans (hf.trans hf₂).le
+  have hGmLeG : G m ≤ g₂ := (hGrowth9.1 (Vojta.le_shifted_power_tower m)).trans hf₂.le
   obtain ⟨s, hs⟩ := (AlgebraicIndependent.matroid ℚ E.K).exists_isBasis (Set.range a)
   obtain ⟨hind, hsub, -⟩ := AlgebraicIndependent.matroid_isBasis_iff.mp hs
   have hAlgebraic20 : IsAlgebraic (Algebra.adjoin ℚ s) y :=
@@ -57,30 +57,30 @@ theorem exists_bounded_polynomial_relation {G : ℕ → ℕ} (hGrowth9 : Good G)
       (IntermediateField.isAlgebraic_adjoin_iff.mp hy)
   choose e he using fun x : s ↦ hsub x.2
   have hae : a ∘ e = ((↑) : s → E.K) := funext he
-  have heInjective : Function.Injective e := fun x x' h ↦ Subtype.ext (by rw [← he x, ← he x', h])
-  have : Fintype s := Fintype.ofInjective e heInjective
-  have hcard : Fintype.card s ≤ Fintype.card κ := Fintype.card_le_of_injective e heInjective
-  have hIndep2 : AlgebraicIndependent ℚ ((↑) : s → E.K) := hind
-  have hOneLe : ¬ AlgebraicIndependent ℚ (fun o : Option s ↦ o.elim y ((↑) : s → E.K)) := by
+  have hEInj : Function.Injective e := fun x x' h ↦ Subtype.ext (by rw [← he x, ← he x', h])
+  have : Fintype s := Fintype.ofInjective e hEInj
+  have hcard : Fintype.card s ≤ Fintype.card κ := Fintype.card_le_of_injective e hEInj
+  have hIndep : AlgebraicIndependent ℚ ((↑) : s → E.K) := hind
+  have hNotIndep : ¬ AlgebraicIndependent ℚ (fun o : Option s ↦ o.elim y ((↑) : s → E.K)) := by
     rw [AlgebraicIndependent.option_iff, Subtype.range_coe]
     exact fun h ↦ h.2 hAlgebraic20
-  have hFrameCond : E.StructuralData g₂ (fun o : Option s ↦ o.elim y ((↑) : s → E.K)) := by
-    refine ⟨hτ.trans hProductBound3, ?_, ?_⟩
+  have hGradedY : E.StructuralData g₂ (fun o : Option s ↦ o.elim y ((↑) : s → E.K)) := by
+    refine ⟨hτ.trans hMLeG, ?_, ?_⟩
     · rw [Fintype.card_option]
       omega
     · rintro (_ | x)
-      · exact AlgOfSize2.mono hGAux2 hySize2
+      · exact AlgOfSize2.mono hGmLeG hySize2
       · obtain ⟨j, hj⟩ := hsub x.2
         change AlgOfSize2 g₂ E.y (x : E.K)
         rw [← hj]
         exact alg_of_size_ratio_aux hGrowth9 hPeriodBounds3 E W m hW a ha j
-  obtain ⟨H, hH, hErrorBound, hEstimate11⟩ := hIndependent12 E g₂ (Option s) _ hFrameCond hOneLe
+  obtain ⟨H, hH, hHBound, hHSpec⟩ := hIndependent12 E g₂ (Option s) _ hGradedY hNotIndep
   obtain ⟨L, A, hL, hA, hlast, hsum⟩ :=
-    exists_relation_of_algebraicIndependent _ hIndep2 y H hH hEstimate11
-  refine ⟨L, fun j ↦ rename e (A j), hL.trans hErrorBound.1, fun j ↦ ?_, ?_, ?_⟩
+    exists_relation_of_algebraicIndependent _ hIndep y H hH hHSpec
+  refine ⟨L, fun j ↦ rename e (A j), hL.trans hHBound.1, fun j ↦ ?_, ?_, ?_⟩
   · dsimp only
     rw [hA j]
-    exact Bounded2.rename e (Bounded2.coeff_option_equiv_left hErrorBound j)
+    exact Bounded2.rename e (Bounded2.coeff_option_equiv_left hHBound j)
   · rwa [aeval_rename, hae]
   · simpa only [aeval_rename, hae] using hsum
 

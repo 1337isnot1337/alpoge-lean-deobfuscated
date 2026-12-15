@@ -82,7 +82,7 @@ theorem polynomial_section_equiv_symm_apply (k : Type u) [Field k] (v : Type u)
       (Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial v k))).hom
         ((affineSpaceSpecIso2 k v).inv.appTop s) := rfl
 
-private theorem specIso_inv_appTop_coord (k : Type u) [Field k] (v : Type u) (i : v) :
+private theorem affine_space_spec_iso_inv_app_top_coord (k : Type u) [Field k] (v : Type u) (i : v) :
     (affineSpaceSpecIso2 k v).inv.appTop (AffineSpace.coord (Spec (CommRingCat.of k)) i) =
       (Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial v k))).inv (MvPolynomial.X i) := by
   rw [AlgebraicGeometry.AffineSpace.SpecIso_inv_appTop_coord]
@@ -90,7 +90,7 @@ private theorem specIso_inv_appTop_coord (k : Type u) [Field k] (v : Type u) (i 
 @[simp]
 theorem polynomial_section_equiv_X (k : Type u) [Field k] (v : Type u) (i : v) :
     polynomialSectionEquiv k v (MvPolynomial.X i) = AffineSpace.coord (Spec (CommRingCat.of k)) i := by
-  rw [polynomial_section_equiv_apply, ← specIso_inv_appTop_coord k v i, hom_appTop_inv_appTop]
+  rw [polynomial_section_equiv_apply, ← affine_space_spec_iso_inv_app_top_coord k v i, hom_appTop_inv_appTop]
 
 @[simp]
 theorem polynomial_section_equiv_symm_coord (k : Type u) [Field k] (v : Type u) (i : v) :

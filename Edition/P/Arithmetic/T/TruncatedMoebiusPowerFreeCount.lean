@@ -50,8 +50,7 @@ theorem abs_moebius_divisor_sum_le_cutoff (k Y : ℕ) (n : ℤ) :
   simp only [Nat.card_Icc, add_tsub_cancel_right] at this
   exact_mod_cast this
 
-theorem abs_powerFree_sub_truncated_moebius_le (hM : PowerFreeMoebiusIdentity) (hS : SquarefreePowerDivisorCountBound)
-    (k Y : ℕ) (hk : 1 ≤ k) (n : ℤ) :
+theorem abs_powerFree_sub_truncated_moebius_le (hM : PowerFreeMoebiusIdentity) (hS : SquarefreePowerDivisorCountBound) (k Y : ℕ) (hk : 1 ≤ k) (n : ℤ) :
     |(if isPowerFree k n then 1 else 0 : ℝ) -
         ∑ d ∈ Finset.Icc 1 Y with ((d : ℕ) : ℤ) ^ k ∣ n, (ArithmeticFunction.moebius d : ℝ)| ≤
       (if n = 0 then (Y : ℝ) else 0) +
@@ -63,17 +62,17 @@ theorem abs_powerFree_sub_truncated_moebius_le (hM : PowerFreeMoebiusIdentity) (
     simpa [hP] using abs_moebius_divisor_sum_le_cutoff k Y 0
   set B := max Y n.natAbs with hB
   set P : ℕ → Prop := fun d => ((d : ℕ) : ℤ) ^ k ∣ n with hPEq
-  have hDistBound := hM k n B hk hn (le_max_right _ _)
+  have hBound := hM k n B hk hn (le_max_right _ _)
   have hIndicatorEq2 : (if isPowerFree k n then 1 else 0 : ℝ) =
       ∑ d ∈ Finset.Icc 1 B with P d, (ArithmeticFunction.moebius d : ℝ) := by
-    have := congrArg (fun z : ℤ => (z : ℝ)) hDistBound
+    have := congrArg (fun z : ℤ => (z : ℝ)) hBound
     simp only [Int.cast_sum] at this
     calc (if isPowerFree k n then 1 else 0 : ℝ) = ((if isPowerFree k n then 1 else 0 : ℤ) : ℝ) := by
           split_ifs <;> simp
       _ = _ := this.symm
   have hsplit := Finset.sum_filter_add_sum_filter_not ((Finset.Icc 1 B).filter P) (fun d => d ≤ Y)
     (fun d => (ArithmeticFunction.moebius d : ℝ))
-  have hLow4 : ((Finset.Icc 1 B).filter P).filter (fun d => d ≤ Y) = (Finset.Icc 1 Y).filter P := by
+  have hFilterEq : ((Finset.Icc 1 B).filter P).filter (fun d => d ≤ Y) = (Finset.Icc 1 Y).filter P := by
     ext d
     simp only [Finset.mem_filter, Finset.mem_Icc]
     constructor
@@ -81,7 +80,7 @@ theorem abs_powerFree_sub_truncated_moebius_le (hM : PowerFreeMoebiusIdentity) (
       exact ⟨⟨h1, hY⟩, hp⟩
     · rintro ⟨⟨h1, hY⟩, hp⟩
       exact ⟨⟨⟨h1, hY.trans (le_max_left _ _)⟩, hp⟩, hY⟩
-  rw [hLow4] at hsplit
+  rw [hFilterEq] at hsplit
   set T := ((Finset.Icc 1 B).filter P).filter (fun d => ¬ d ≤ Y) with hT
   have hdiff : (if isPowerFree k n then 1 else 0 : ℝ) -
       ∑ d ∈ Finset.Icc 1 Y with P d, (ArithmeticFunction.moebius d : ℝ) =
@@ -91,7 +90,7 @@ theorem abs_powerFree_sub_truncated_moebius_le (hM : PowerFreeMoebiusIdentity) (
   simp only [hPEq] at hdiff
   rw [hdiff]
   simp only [hn, ite_false, zero_add, ne_eq, not_false_eq_true, true_and]
-  have hMemT : ∀ d ∈ T, Y < d ∧ ((d : ℕ) : ℤ) ^ k ∣ n ∧ d ∈ Finset.Icc 1 B := by
+  have hTMem : ∀ d ∈ T, Y < d ∧ ((d : ℕ) : ℤ) ^ k ∣ n ∧ d ∈ Finset.Icc 1 B := by
     intro d hd
     simp only [hT, Finset.mem_filter, not_le] at hd
     exact ⟨hd.2, hd.1.2, hd.1.1⟩
@@ -102,17 +101,17 @@ theorem abs_powerFree_sub_truncated_moebius_le (hM : PowerFreeMoebiusIdentity) (
         {d ∈ Finset.Icc 1 B | Squarefree d ∧ ((d : ℕ) : ℤ) ^ k ∣ n} := by
       intro d hd
       rw [Finset.mem_filter] at hd ⊢
-      obtain ⟨-, hDivEq2, hmem⟩ := hMemT d hd.1
-      exact ⟨hmem, hd.2, hDivEq2⟩
+      obtain ⟨-, hProp20, hmem⟩ := hTMem d hd.1
+      exact ⟨hmem, hd.2, hProp20⟩
     have h1 := (Finset.card_le_card hsub).trans (hS k n B hk hn)
     exact_mod_cast h1
   · simp only [hex, ite_false]
-    have hZeroTerm : ∑ d ∈ T, (ArithmeticFunction.moebius d : ℝ) = 0 := by
+    have hMoebiusSum : ∑ d ∈ T, (ArithmeticFunction.moebius d : ℝ) = 0 := by
       refine Finset.sum_eq_zero fun d hd => ?_
-      obtain ⟨hY, hDivEq2, -⟩ := hMemT d hd
-      have hsq : ¬ Squarefree d := fun hsq => hex ⟨d, hY, hsq, hDivEq2⟩
+      obtain ⟨hY, hProp20, -⟩ := hTMem d hd
+      have hsq : ¬ Squarefree d := fun hsq => hex ⟨d, hY, hsq, hProp20⟩
       simp [ArithmeticFunction.moebius_eq_zero_of_not_squarefree hsq]
-    simp [hZeroTerm]
+    simp [hMoebiusSum]
 
 theorem card_zeros_Icc_le_natDegree (f : ℤ[X]) (hf : f ≠ 0) (X : ℕ) :
     ({m ∈ Finset.Icc 1 X | f.eval ((m : ℕ) : ℤ) = 0}.card) ≤ f.natDegree := by
@@ -128,8 +127,7 @@ theorem card_zeros_Icc_le_natDegree (f : ℤ[X]) (hf : f ≠ 0) (X : ℕ) :
 end PowerFreeCountTruncationBound
 
 open PowerFreeCountTruncationBound in
-theorem power_free_count_truncation_bound (hM : PowerFreeMoebiusIdentity) (hS : SquarefreePowerDivisorCountBound) :
-    PowerFreeCountTruncationBound := by
+theorem power_free_count_truncation_bound (hM : PowerFreeMoebiusIdentity) (hS : SquarefreePowerDivisorCountBound) : PowerFreeCountTruncationBound := by
   classical
   intro f k Y X hk hf
   rw [power_free_count_eq_indicator_sum, moebius_sum_eq_sum_over_values, ← Finset.sum_sub_distrib]

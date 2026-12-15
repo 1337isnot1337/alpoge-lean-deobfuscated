@@ -83,28 +83,28 @@ theorem specializesTo_baseChange (f : Module.End K W) (h : SpecializesTo c w x) 
     by simp [LinearMap.baseChange_tmul]⟩
 end Val
 
-def logBalancedWordCount (c : K) (z : ℤ → Submodule K W) : Submodule K (RatFunc K ⊗[K] W) :=
+def localNodeWeight (c : K) (z : ℤ → Submodule K W) : Submodule K (RatFunc K ⊗[K] W) :=
   Submodule.span K {w | ∃ (a : ℤ), ∃ r ∈ CoordPolynomial (c : OnePoint K), ∃ x ∈ z a, w = wittVariables c ^ (-a) • r ⊗ₜ x}
 
-section logBalancedWordCount
+section localNodeWeight
 variable {c : K} {z z' : ℤ → Submodule K W}
 theorem tmul_mem_localLattice (a : ℤ) {r : RatFunc K} (hr : r ∈ CoordPolynomial (c : OnePoint K)) {x : W} (hx : x ∈ z a) :
-    wittVariables c ^ (-a) • r ⊗ₜ x ∈ logBalancedWordCount c z := Submodule.subset_span ⟨a, r, hr, x, hx, rfl⟩
-theorem zpow_smul_mem_localLattice (a : ℤ) {u} (hu : u ∈ regularTensorSubmodule (c : OnePoint K) (z a)) : wittVariables c ^ (-a) • u ∈ logBalancedWordCount c z :=
-  map_mem_of_mem_regularTensor (wittVariables c ^ (-a) • LinearMap.id) (logBalancedWordCount c z) (fun r hr x hx => by
+    wittVariables c ^ (-a) • r ⊗ₜ x ∈ localNodeWeight c z := Submodule.subset_span ⟨a, r, hr, x, hx, rfl⟩
+theorem zpow_smul_mem_localLattice (a : ℤ) {u} (hu : u ∈ regularTensorSubmodule (c : OnePoint K) (z a)) : wittVariables c ^ (-a) • u ∈ localNodeWeight c z :=
+  map_mem_of_mem_regularTensor (wittVariables c ^ (-a) • LinearMap.id) (localNodeWeight c z) (fun r hr x hx => by
     simpa only [LinearMap.smul_apply, LinearMap.id_apply] using tmul_mem_localLattice a hr hx) hu
 theorem map_mem_of_mem_localLattice {V : Type} [AddCommGroup V] [Module K V] [Module (RatFunc K) V]
     [IsScalarTower K (RatFunc K) V] (f : RatFunc K ⊗[K] W →ₗ[RatFunc K] V) (N : Submodule K V)
-    (h : ∀ a, ∀ r ∈ CoordPolynomial (c : OnePoint K), ∀ x ∈ z a, wittVariables c ^ (-a) • f (r ⊗ₜ x) ∈ N) {w} (hw : w ∈ logBalancedWordCount c z) :
+    (h : ∀ a, ∀ r ∈ CoordPolynomial (c : OnePoint K), ∀ x ∈ z a, wittVariables c ^ (-a) • f (r ⊗ₜ x) ∈ N) {w} (hw : w ∈ localNodeWeight c z) :
     f w ∈ N :=
   Submodule.span_induction (fun w hw => by obtain ⟨a, r, hr, x, hx, rfl⟩ := hw; rw [map_smul]; exact h a r hr x hx)
     (by simp) (fun _ _ _ _ h₁ h₂ => by simpa using N.add_mem h₁ h₂)
     (fun a _ _ h₁ => by rw [LinearMap.map_smul_of_tower]; exact N.smul_mem a h₁) hw
-theorem baseChange_mem_localLattice (f : Module.End K W) (hf : ∀ a, ∀ x ∈ z a, f x ∈ z' a) {w} (hw : w ∈ logBalancedWordCount c z) :
-    f.baseChange (RatFunc K) w ∈ logBalancedWordCount c z' :=
+theorem baseChange_mem_localLattice (f : Module.End K W) (hf : ∀ a, ∀ x ∈ z a, f x ∈ z' a) {w} (hw : w ∈ localNodeWeight c z) :
+    f.baseChange (RatFunc K) w ∈ localNodeWeight c z' :=
   map_mem_of_mem_localLattice _ _ (fun a r hr x hx => by
     simpa [LinearMap.baseChange_tmul] using tmul_mem_localLattice a hr (hf a x hx)) hw
-theorem xSubC_pow_smul_mem_regularTensor {R : ℕ} (hz : ∀ a : ℤ, (R : ℤ) < a → z a = ⊥) {w} (hw : w ∈ logBalancedWordCount c z) :
+theorem xSubC_pow_smul_mem_regularTensor {R : ℕ} (hz : ∀ a : ℤ, (R : ℤ) < a → z a = ⊥) {w} (hw : w ∈ localNodeWeight c z) :
     wittVariables c ^ R • w ∈ regularTensorSubmodule (c : OnePoint K) (⊤ : Submodule K W) :=
   map_mem_of_mem_localLattice (wittVariables c ^ R • LinearMap.id) (regularTensorSubmodule (c : OnePoint K) ⊤) (fun a r hr x hx => by
     rcases le_or_gt a R with ha | ha
@@ -113,17 +113,17 @@ theorem xSubC_pow_smul_mem_regularTensor {R : ℕ} (hz : ∀ a : ℤ, (R : ℤ) 
     · rw [hz a ha, Submodule.mem_bot] at hx
       simp [hx]) hw
 theorem xSubC_zpow_mul_co_mem_regular (anti : Antitone z) {a : ℤ} {φ : Module.Dual K W} (hφ : ∀ x ∈ z a, φ x = 0) {w}
-    (hw : w ∈ logBalancedWordCount c z) : wittVariables c ^ (a - 1) * co φ w ∈ CoordPolynomial (c : OnePoint K) :=
+    (hw : w ∈ localNodeWeight c z) : wittVariables c ^ (a - 1) * co φ w ∈ CoordPolynomial (c : OnePoint K) :=
   map_mem_of_mem_localLattice (wittVariables c ^ (a - 1) • co φ) (Subalgebra.toSubmodule (CoordPolynomial (c : OnePoint K))) (fun b r hr x hx => by
     rw [LinearMap.smul_apply, co_tmul, smul_smul, Subalgebra.mem_toSubmodule, smul_eq_mul]
     rcases le_or_gt a b with hb | hb
     · simp [hφ x (anti hb hx)]
     · rw [← zpow_add₀ (xSubC_ne_zero c)]
       exact mul_mem (xSubC_zpow_mem_regularSubalgebra c (by omega)) (Subalgebra.smul_mem _ hr _)) hw
-end logBalancedWordCount
+end localNodeWeight
 
 structure coefficientSpace {k : ℕ} (b : Fin k → K) (z : Fin k → ℤ → Submodule K W) (c : ℤ) (w : RatFunc K ⊗[K] W) : Prop where
-  node : ∀ v, w ∈ logBalancedWordCount (b v) (z v)
+  node : ∀ v, w ∈ localNodeWeight (b v) (z v)
   off : ∀ s : K, (∀ v, s ≠ b v) → w ∈ regularTensorSubmodule (s : OnePoint K) (⊤ : Submodule K W)
   infty : (RatFunc.X : RatFunc K) ^ c • w ∈ regularTensorSubmodule OnePoint.infty (⊤ : Submodule K W)
 

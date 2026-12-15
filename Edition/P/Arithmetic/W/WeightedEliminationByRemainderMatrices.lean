@@ -216,15 +216,15 @@ end Specialization4
 private theorem mul_add_pow_bound_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') {g n c : ℕ} (hc : c ≤ g)
     (hn : n ≤ g ^ c) :
     n * (2 * (g + c * (2 * g * (g + 1)) + (g + 1) ^ c) + 1 + n) ≤ G' g := by
-  obtain ⟨hlt, -, -, hmono, hRangeAux, -⟩ := growth_closure_properties_hold G hG.1
+  obtain ⟨hlt, -, -, hmono, hGrowth, -⟩ := growth_closure_properties_hold G hG.1
   have up {x i j : ℕ} (hx : x ≤ G^[i] g) (hij : i ≤ j) : x ≤ G^[j] g :=
     hx.trans (hmono i j g g hij le_rfl)
   have add {i x y : ℕ} (hx : x ≤ G^[i] g) (hy : y ≤ G^[i] g) : x + y ≤ G^[i + 1] g :=
-    (hRangeAux i g x y hx hy).1
+    (hGrowth i g x y hx hy).1
   have mul {i x y : ℕ} (hx : x ≤ G^[i] g) (hy : y ≤ G^[i] g) : x * y ≤ G^[i + 1] g :=
-    (hRangeAux i g x y hx hy).2.1
+    (hGrowth i g x y hx hy).2.1
   have pow {i x y : ℕ} (hx : x ≤ G^[i] g) (hy : y ≤ G^[i] g) : x ^ y ≤ G^[i + 1] g :=
-    (hRangeAux i g x y hx hy).2.2.1
+    (hGrowth i g x y hx hy).2.2.1
   have h1 : 1 ≤ G^[1] g := Nat.succ_le_of_lt ((Nat.zero_le g).trans_lt (hlt g))
   have hg : g ≤ G^[1] g := (hlt g).le
   have hc1 : c ≤ G^[1] g := hc.trans hg
@@ -234,29 +234,29 @@ private theorem mul_add_pow_bound_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') 
   have hp : (g + 1) ^ c ≤ G^[3] g := pow hg1 (up hc1 (by norm_num))
   have h2g : 2 * g ≤ G^[3] g := mul h2 (up hg (by norm_num))
   have hE : 2 * g * (g + 1) ≤ G^[4] g := mul h2g (up hg1 (by norm_num))
-  have hcBound : c * (2 * g * (g + 1)) ≤ G^[5] g := mul (up hc1 (by norm_num)) hE
-  have hs : g + c * (2 * g * (g + 1)) ≤ G^[6] g := add (up hg (by norm_num)) hcBound
+  have hMulLeIter : c * (2 * g * (g + 1)) ≤ G^[5] g := mul (up hc1 (by norm_num)) hE
+  have hs : g + c * (2 * g * (g + 1)) ≤ G^[6] g := add (up hg (by norm_num)) hMulLeIter
   have hR : g + c * (2 * g * (g + 1)) + (g + 1) ^ c ≤ G^[7] g := add hs (up hp (by norm_num))
-  have hDoubleBound2 := mul (up h2 (by norm_num : 2 ≤ 7)) hR
-  have hCombinedBound2 := add hDoubleBound2 (up h1 (by norm_num : 1 ≤ 8))
+  have hMulBound := mul (up h2 (by norm_num : 2 ≤ 7)) hR
+  have hCombinedBound2 := add hMulBound (up h1 (by norm_num : 1 ≤ 8))
   have hsum := add hCombinedBound2 (up hn2 (by norm_num : 2 ≤ 9))
-  have imported_bound_spec := mul (up hn2 (by norm_num : 2 ≤ 10)) hsum
-  exact (up imported_bound_spec (by norm_num : 10 + 1 ≤ 99)).trans (hG.2 g)
+  have hProdBound := mul (up hn2 (by norm_num : 2 ≤ 10)) hsum
+  exact (up hProdBound (by norm_num : 10 + 1 ≤ 99)).trans (hG.2 g)
 
 theorem weighted_elimination_of_remainders : MonicEliminationOfPseudoDivision := by
-  intro hP4 G G' hG τ β _ g ν h hβ hν hh hMon
+  intro hBaseLemma G G' hG τ β _ g ν h hβ hν hh hNuAux
   classical
   choose q r hqr using fun b j =>
-    hP4 τ g (2 * g) (min j (2 * g)) (ν b) (hν b).1 (hν b).2 (min_le_right _ _)
+    hBaseLemma τ g (2 * g) (min j (2 * g)) (ν b) (hν b).1 (hν b).2 (min_le_right _ _)
   have hr (b : β) (j : ℕ) (hj : j ≤ 2 * g) : ∃ q, Polynomial.C (ν b).leadingCoeff ^ (2 * g) *
       Polynomial.X ^ j = q * ν b + r b j :=
     ⟨q b j, by simpa [min_eq_left hj] using (hqr b j).1⟩
   have hDegLt9 (b : β) (j : ℕ) : (r b j).natDegree < (ν b).natDegree := (hqr b j).2.1
-  have hLow4 (b : β) (j : ℕ) (hj : j < (ν b).natDegree) :
+  have hrEq (b : β) (j : ℕ) (hj : j < (ν b).natDegree) :
       r b j = Polynomial.C ((ν b).leadingCoeff ^ (2 * g)) * Polynomial.X ^ j := by
-    have hjBound : j ≤ 2 * g := by have := (hν b).1.1; omega
+    have hjLe : j ≤ 2 * g := by have := (hν b).1.1; omega
     have h1 := (hqr b j).1
-    rw [min_eq_left hjBound, (hqr b j).2.2.2.2 (by rwa [min_eq_left hjBound]), zero_mul, zero_add] at h1
+    rw [min_eq_left hjLe, (hqr b j).2.2.2.2 (by rwa [min_eq_left hjLe]), zero_mul, zero_add] at h1
     rw [Polynomial.C_pow]
     exact h1.symm
   set M := eliminationMatrix2 ν r h
@@ -265,49 +265,49 @@ theorem weighted_elimination_of_remainders : MonicEliminationOfPseudoDivision :=
     (Polynomial.leadingCoeff_ne_zero.mpr (Polynomial.ne_zero_of_natDegree_gt (hν b).2))
   have hdiag : M.map (fun p => p.coeff h.natDegree) = Matrix.diagonal fun _ => A := by
     ext γ γ' : 1
-    rw [Matrix.map_apply, elimination_matrix_coeff, hMon.coeff_natDegree, Matrix.diagonal_apply]
+    rw [Matrix.map_apply, elimination_matrix_coeff, hNuAux.coeff_natDegree, Matrix.diagonal_apply]
     simp only [remainderMatrixEntry, map_one, support_one, sum_singleton, coeff_one, ↓reduceIte, one_mul,
-      Finsupp.coe_zero, Pi.zero_apply, zero_add, remainderCoeffProduct, hLow4 _ _ (γ _).2,
+      Finsupp.coe_zero, Pi.zero_apply, zero_add, remainderCoeffProduct, hrEq _ _ (γ _).2,
       Polynomial.coeff_C_mul_X_pow]
     split_ifs with hγ
     · simp [hγ, A]
     · obtain ⟨b, hb⟩ := Function.ne_iff.mp hγ
       refine prod_eq_zero (mem_univ b) ?_
       exact ite_eq_right_iff.mpr fun h => absurd (Fin.ext h).symm hb
-  obtain ⟨hcoeff, hEstimate20⟩ := det_top_coeff_and_degree_bound M h.natDegree
+  obtain ⟨hcoeff, hNatDeg⟩ := det_top_coeff_and_degree_bound M h.natDegree
     (elimination_matrix_degree_le h)
   rw [hdiag, Matrix.det_diagonal, prod_const, card_univ] at hcoeff
   have hnd : M.det.natDegree = card (RemainderIndex ν) * h.natDegree :=
-    Polynomial.natDegree_eq_of_le_of_coeff_ne_zero hEstimate20 (hcoeff ▸ pow_ne_zero _ hA)
+    Polynomial.natDegree_eq_of_le_of_coeff_ne_zero hNatDeg (hcoeff ▸ pow_ne_zero _ hA)
   refine ⟨M.det, 2 * g * card (RemainderIndex ν), ?_, ?_, ?_⟩
-  · set scaleMatReal := g + card β * (2 * g * (g + 1)) + (g + 1) ^ card β
-    have hEntryBound (γ γ' : RemainderIndex ν) : UnivariateCoefficientBound scaleMatReal (M γ γ') :=
+  · set bigBound := g + card β * (2 * g * (g + 1)) + (g + 1) ^ card β
+    have hEntryProp (γ γ' : RemainderIndex ν) : UnivariateCoefficientBound bigBound (M γ γ') :=
       ⟨(elimination_matrix_degree_le h γ γ').trans (hh.1.trans (by omega)), fun k => by
         rw [elimination_matrix_coeff]
         exact bounded_lattice_coeff (fun b j k => ((hqr b j).2.2.2.1 k).2) (hh.2 k) γ γ'⟩
     set M' := M.map (optionEquivLeft ℤ τ).symm
-    have hDetAux4 := bounded_det M' fun γ γ' =>
-      bounded_of_option_univariate_bound (by simpa [M'] using hEntryBound γ γ')
+    have hSolution := bounded_det M' fun γ γ' =>
+      bounded_of_option_univariate_bound (by simpa [M'] using hEntryProp γ γ')
     have hM : optionEquivLeft ℤ τ M'.det = M.det := by
       rw [← AlgEquiv.coe_ringEquiv, ← RingEquiv.coe_toRingHom, RingHom.map_det]
       congr 1
       ext γ γ' : 1
       simp [M']
-    have hPolyBound4 := univariate_bound_option_equiv_left2 hDetAux4
-    rw [hM] at hPolyBound4
+    have hRankEq := univariate_bound_option_equiv_left2 hSolution
+    rw [hM] at hRankEq
     exact univariate_coefficient_bound_mono (mul_add_pow_bound_le_lift hG hβ (by simpa using prod_le_pow_card univ _ g fun b _ =>
-      (hν b).1.1)) hPolyBound4
+      (hν b).1.1)) hRankEq
   · rw [Polynomial.leadingCoeff, hnd, hcoeff, pow_mul, ← prod_pow]
     simp only [prod_pow]
   · intro R _ _ w x z hx hz
     set v : RemainderIndex ν → R := fun γ => ∏ b, x b ^ (γ b : ℕ)
-    have hWitness : v ≠ 0 := fun h0 => by simpa [v] using congrFun h0 fun b => ⟨0, (hν b).2⟩
+    have hvNe : v ≠ 0 := fun h0 => by simpa [v] using congrFun h0 fun b => ⟨0, (hν b).2⟩
     set φ := Polynomial.eval₂RingHom (aeval w : MvPolynomial τ ℤ →ₐ[ℤ] R).toRingHom z
     have hP (k : ℕ) (b : β) : (h.coeff k).totalDegree + (ν b).natDegree ≤ 2 * g := by
       have := (hh.2 k).1
       have := (hν b).1.1
       omega
-    have hAux : Matrix.mulVec (φ.mapMatrix M) v = 0 := by
+    have hMulVecZero : Matrix.mulVec (φ.mapMatrix M) v = 0 := by
       funext γ
       have hM (γ' : RemainderIndex ν) : φ (M γ γ') = ∑ k ∈ range (h.natDegree + 1),
           aeval w (remainderMatrixEntry ν r (h.coeff k) γ γ') * z ^ k := by
@@ -328,7 +328,7 @@ theorem weighted_elimination_of_remainders : MonicEliminationOfPseudoDivision :=
             simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
             ring
         _ = 0 := by rw [hz, mul_zero]
-    have := Matrix.exists_mulVec_eq_zero_iff.mp ⟨v, hWitness, hAux⟩
+    have := Matrix.exists_mulVec_eq_zero_iff.mp ⟨v, hvNe, hMulVecZero⟩
     rwa [← RingHom.map_det] at this
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.Vojta

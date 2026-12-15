@@ -63,10 +63,10 @@ theorem norm_le_of_monomial_bounds (hE : S.FrameBounds E k n D) (hf : IsReducedB
     refine Finset.sum_congr rfl fun a _ => ?_
     simp only [x, g, smul_smul, mul_assoc, mul_inv_cancel₀ (hScalarCondition a), mul_one]
   set N := S.norm B k v s with hNDef5
-  have hNBound : 0 ≤ N := S.norm_nonneg2 s
+  have hNNonneg : 0 ≤ N := S.norm_nonneg2 s
   have hx : ∀ a, v (x a) ≤ 2 * Q * N := by
     intro a
-    have h1 := hf.abs_le_inv_diag_add v y a
+    have h1 := hf.coordBound2 v y a
     rw [hy] at h1
     calc v (x a) = v (y a) * v (t a) := map_mul _ _ _
       _ ≤ v (y a) * (2 * lam a) := mul_le_mul_of_nonneg_left (ht a) (AbsoluteValue.nonneg _ _)
@@ -76,22 +76,22 @@ theorem norm_le_of_monomial_bounds (hE : S.FrameBounds E k n D) (hf : IsReducedB
   obtain ⟨c, hc, hnorm⟩ := S.exists_frame_norm_eq (B := B) (k := k) (v := v) s
   have hgb : ∀ a, (S.frame c).HasPoleBound2 D ((S.frame c).triv k (g a)) := fun a =>
     hE.isBounded c _ (E.smul_mem _ (basis_mem_space hf a))
-  have hsb : (S.frame c).HasPoleBound2 D ((S.frame c).triv k s) := hE.isBounded c s hs
+  have hBoundedTriv : (S.frame c).HasPoleBound2 D ((S.frame c).triv k s) := hE.isBounded c s hs
   rw [hNDef5, hnorm]
-  refine (S.frame c).height_le_of_relative_trace_bound hsb (hE.degree_le c) (fun j hj i => ?_)
+  refine (S.frame c).height_le_of_relative_trace_bound hBoundedTriv (hE.degree_le c) (fun j hj i => ?_)
   rw [← hnorm, ← hNDef5]
   have hjn : j < n := lt_of_lt_of_le hj (hE.degree_le c)
-  obtain ⟨γ, hγ, hSelection⟩ := (S.frame c).tracePoly_coeff_pow_sum_expand (fun a => (hgb a).1) hsb.1 x j i
-  rw [hsx] at hSelection
-  rw [pow_succ', hSelection]
-  have hEvalEq6 : ∀ τ : Fin j → Fin m, v ((S.frame c).trivializedProductTraceCoeff k g (γ τ) i s) ≤ 1 := by
+  obtain ⟨γ, hγ, hGammaSpec⟩ := (S.frame c).tracePoly_coeff_pow_sum_expand (fun a => (hgb a).1) hBoundedTriv.1 x j i
+  rw [hsx] at hGammaSpec
+  rw [pow_succ', hGammaSpec]
+  have hMonoBound : ∀ τ : Fin j → Fin m, v ((S.frame c).trivializedProductTraceCoeff k g (γ τ) i s) ≤ 1 := by
     intro τ
-    have hGammaBound3 : ∑ a, γ τ a < n := by rw [hγ τ]; exact hjn
+    have hGammaLt : ∑ a, γ τ a < n := by rw [hγ τ]; exact hjn
     by_cases hi : i ≤ n * D
-    · exact h c hc (γ τ) hGammaBound3 i hi
-    · rw [Frame.monomialCoeff_eq_zero_of_gt hgb hsb hGammaBound3 (by omega)]
+    · exact h c hc (γ τ) hGammaLt i hi
+    · rw [Frame.monomialCoeff_eq_zero_of_gt hgb hBoundedTriv hGammaLt (by omega)]
       simp
-  have hPointwise : ∀ τ : Fin j → Fin m,
+  have hProdBound : ∀ τ : Fin j → Fin m,
       v ((∏ r, x (τ r)) * (S.frame c).trivializedProductTraceCoeff k g (γ τ) i s) ≤ (2 * Q * N) ^ j := by
     intro τ
     show v.1 _ ≤ _
@@ -99,13 +99,13 @@ theorem norm_le_of_monomial_bounds (hE : S.FrameBounds E k n D) (hf : IsReducedB
     calc (∏ r, v.1 (x (τ r))) * v.1 ((S.frame c).trivializedProductTraceCoeff k g (γ τ) i s)
         ≤ (∏ _r : Fin j, 2 * Q * N) * 1 := by
           refine mul_le_mul (Finset.prod_le_prod₀ (fun r _ => AbsoluteValue.nonneg _ _) fun r _ => hx _)
-            (hEvalEq6 τ) (AbsoluteValue.nonneg _ _) (Finset.prod_nonneg fun _ _ => ?_)
-          exact mul_nonneg (by linarith) hNBound
+            (hMonoBound τ) (AbsoluteValue.nonneg _ _) (Finset.prod_nonneg fun _ _ => ?_)
+          exact mul_nonneg (by linarith) hNNonneg
       _ = (2 * Q * N) ^ j := by simp
   calc v (∑ τ : Fin j → Fin m, (∏ r, x (τ r)) * (S.frame c).trivializedProductTraceCoeff k g (γ τ) i s)
       ≤ ∑ τ : Fin j → Fin m, v ((∏ r, x (τ r)) * (S.frame c).trivializedProductTraceCoeff k g (γ τ) i s) :=
         AbsoluteValue.sum_le v.1 _ _
-    _ ≤ ∑ tau3 : Fin j → Fin m, (2 * Q * N) ^ j := Finset.sum_le_sum fun τ _ => hPointwise τ
+    _ ≤ ∑ indexMap15 : Fin j → Fin m, (2 * Q * N) ^ j := Finset.sum_le_sum fun τ _ => hProdBound τ
     _ = ((m : ℝ) * (2 * Q)) ^ j * N ^ j := by
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin, nsmul_eq_mul]
       push_cast
@@ -142,22 +142,22 @@ theorem exists_inverse_monomial_matrix (hE : S.FrameBounds E k n D) (hf : IsRedu
     have h0 := (S.frame c0).linearIndependent_monomialCoeff_cols (D := D) (hE.degree_le c0) (hgb c0)
       hf.linearIndependent hfg
     exact LinearIndependent.of_comp (LinearMap.funLeft F F (Prod.mk ⟨c0, hc0⟩)) h0
-  obtain ⟨I, M, hMI, hMAux8⟩ := exists_minor_inverse_abs_le_one v.1 A hA
+  obtain ⟨I, M, hMI, hMSpec⟩ := exists_minor_inverse_abs_le_one v.1 A hA
   refine ⟨fun e => (I e).1, fun e => (I e).2.1.1, fun e => (I e).2.1.2, M,
     fun e => ⟨(I e).1.2, (I e).2.2.1, (I e).2.2.2⟩, hMI, fun a e => ?_⟩
-  have hStepEq2 : ∑ b, M b e • f b ∈ E :=
+  have hSumMem : ∑ b, M b e • f b ∈ E :=
     Submodule.sum_mem _ fun b _ => Submodule.smul_mem _ _ (basis_mem_space hf b)
-  have hForms : ∀ c ∈ S.parameterData v, ∀ γ : Fin m → ℕ, ∑ a, γ a < n → ∀ i ≤ n * D,
+  have hAllCoeff : ∀ c ∈ S.parameterData v, ∀ γ : Fin m → ℕ, ∑ a, γ a < n → ∀ i ≤ n * D,
       v ((S.frame c).trivializedProductTraceCoeff k g γ i (∑ b, M b e • f b)) ≤ 1 := by
     intro c hc γ hγ i hi
     rw [Frame.monomialCoeff_sum_smul (fun a => (hgb c a).1)
       (fun b => (hE.isBounded c _ (basis_mem_space hf b)).1)]
     show v.1 _ ≤ 1
-    convert hMAux8 (⟨c, hc⟩, ⟨(γ, i), hγ, hi⟩) e using 2
+    convert hMSpec (⟨c, hc⟩, ⟨(γ, i), hγ, hi⟩) e using 2
     rw [Matrix.mul_apply]
     exact Finset.sum_congr rfl fun b _ => mul_comm _ _
-  calc v (M a e) * lam a ≤ Q * S.norm B k v (∑ b, M b e • f b) := hf.abs_le_inv_diag_add v (fun b => M b e) a
-    _ ≤ _ := mul_le_mul_of_nonneg_left (norm_le_of_monomial_bounds hE hf hScalarCondition ht hStepEq2 hForms) (by linarith)
+  calc v (M a e) * lam a ≤ Q * S.norm B k v (∑ b, M b e • f b) := hf.coordBound2 v (fun b => M b e) a
+    _ ≤ _ := mul_le_mul_of_nonneg_left (norm_le_of_monomial_bounds hE hf hScalarCondition ht hSumMem hAllCoeff) (by linarith)
 
 end FrameSystem
 

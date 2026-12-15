@@ -52,10 +52,10 @@ theorem Matrix.exists_rat_kernel_approx {κ ι : Type*} [Fintype ι]
   set S : ℝ := ∑ i, ∑ j, |(a i j : ℝ)| with hS
   have hS0 : 0 ≤ S := Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => abs_nonneg _
   set δ : ℝ := ε / (S + 1) with hδ
-  have hDeltaNonneg : 0 < δ := div_pos hε (by linarith)
+  have hDeltaPos : 0 < δ := div_pos hε (by linarith)
   have hq : ∀ j, ∃ q : ℚ, |(q : ℝ) - e j| < δ := by
     intro j
-    obtain ⟨q, hqLower, hTwoLe7⟩ := exists_rat_btwn (show (e j : ℝ) - δ < e j + δ by linarith)
+    obtain ⟨q, hSubDeltaLtQ, hQLtAddDelta⟩ := exists_rat_btwn (show (e j : ℝ) - δ < e j + δ by linarith)
     exact ⟨q, abs_sub_lt_iff.mpr ⟨by linarith, by linarith⟩⟩
   choose q hq using hq
   refine ⟨∑ j, q j • (fun i => a i j), ?_, fun i => ?_⟩
@@ -77,7 +77,7 @@ theorem Matrix.exists_rat_kernel_approx {κ ι : Type*} [Fintype ι]
           exact mul_le_mul_of_nonneg_left (hq k).le (abs_nonneg _)
       _ = (∑ j, |(a i j : ℝ)|) * δ := (Finset.sum_mul _ _ _).symm
       _ ≤ S * δ := by
-          refine mul_le_mul_of_nonneg_right ?_ hDeltaNonneg.le
+          refine mul_le_mul_of_nonneg_right ?_ hDeltaPos.le
           exact Finset.single_le_sum (f := fun i => ∑ j, |(a i j : ℝ)|)
             (fun i _ => Finset.sum_nonneg fun j _ => abs_nonneg _) (Finset.mem_univ i)
       _ < (S + 1) * δ := by nlinarith

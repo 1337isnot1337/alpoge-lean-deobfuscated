@@ -46,17 +46,17 @@ private lemma exists_finset_avoiding_samples {K : Type} {M n : ℕ} (e : Fin M �
     exact ⟨hUT hxu, hxe⟩
 
 theorem auxiliary_bounds_of_grid_specialization : DegreeAndConstantBoundReduction := by
-  intro hL4 hWMem M d t n C hF K _ _ e e' T hd he heBound2 hT
+  intro hL hWMem M d t n C hF K _ _ e e' T hd he heBound hT
   obtain ⟨G, hGNonneg, hDegreeEq, hGSpec17⟩ := hF K hd e he
   obtain ⟨s, hs, hSqrtBound⟩ := exists_finset_avoiding_samples e T hT
   obtain ⟨x, hxs, hGAtX⟩ := exists_nonzero_eval_on_grid G hGNonneg hDegreeEq s hs
   have hxe : ∀ i a, x i ≠ e a := fun i ↦ (hSqrtBound _ (hxs i)).2
-  obtain ⟨hCount, hScale4⟩ := hL4 K M _ e e' x he heBound2 hxe
-  have hMainBound := hGSpec17 x hxe hGAtX
+  obtain ⟨hLLeft, hLRight⟩ := hL K M _ e e' x he heBound hxe
+  have hGAtXSpec := hGSpec17 x hxe hGAtX
   have hb := hWMem K M e he
-  have hb' := hWMem K M e' heBound2
-  rw [Finset.sum_sub_distrib] at hCount
-  have hIndexJ : 0 ≤ rootHeightSum e := Finset.sum_nonneg fun a _ ↦ ht_nonneg (e a)
+  have hb' := hWMem K M e' heBound
+  rw [Finset.sum_sub_distrib] at hLLeft
+  have hRootSumNonneg : 0 ≤ rootHeightSum e := Finset.sum_nonneg fun a _ ↦ ht_nonneg (e a)
   have hJ' : 0 ≤ rootHeightSum e' := Finset.sum_nonneg fun a _ ↦ ht_nonneg (e' a)
   have hD : 0 ≤ log |(discr K : ℝ)| := by
     refine Real.log_nonneg ?_
@@ -65,42 +65,42 @@ theorem auxiliary_bounds_of_grid_specialization : DegreeAndConstantBoundReductio
   have hOneLeD : (1 : ℝ) ≤ d := by
     rw [← hd]
     exact_mod_cast finrank_pos
-  have hDStep : log |(discr K : ℝ)| / d ≤ log |(discr K : ℝ)| := div_le_self hD hOneLeD
+  have hDiscDivLe : log |(discr K : ℝ)| / d ≤ log |(discr K : ℝ)| := div_le_self hD hOneLeD
   set ε : ℝ := 1 / ((t : ℝ) + 1) with hε
-  have hPos12 : (0 : ℝ) < t + 1 := by positivity
+  have htPos : (0 : ℝ) < t + 1 := by positivity
   have hε0 : 0 ≤ ε := by positivity
-  have hLeOne : ε ≤ 1 := by
-    rw [hε, div_le_one hPos12]
+  have hEpsLeOne : ε ≤ 1 := by
+    rw [hε, div_le_one htPos]
     linarith [(Nat.cast_nonneg t : (0 : ℝ) ≤ t)]
   set X := rootHeightSum e + rootHeightSum e' + log |(discr K : ℝ)| with hX
   set B : ℝ := 4 * M ^ 2 + C with hB
   have hsum : ∑ i, (heightMinusMass e e' (x i) - ε * ht (x i)) ≤ (4 * M + 3) * X + B := by
     rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
-    have hεp := mul_le_mul_of_nonneg_left hScale4 hε0
-    have hEpsJBound : ε * rootHeightSum e ≤ rootHeightSum e := mul_le_of_le_one_left hIndexJ hLeOne
-    have hDEq : 0 ≤ (M : ℝ) * log |(discr K : ℝ)| := mul_nonneg (Nat.cast_nonneg M) hD
+    have hεp := mul_le_mul_of_nonneg_left hLRight hε0
+    have hEpsMulLe : ε * rootHeightSum e ≤ rootHeightSum e := mul_le_of_le_one_left hRootSumNonneg hEpsLeOne
+    have hMDiscNonneg : 0 ≤ (M : ℝ) * log |(discr K : ℝ)| := mul_nonneg (Nat.cast_nonneg M) hD
     linarith
   have hk : (1 : ℝ) ≤ ((4 * M + 3) * (t + 1) : ℕ) := by
     exact_mod_cast Nat.one_le_iff_ne_zero.2 (by positivity)
-  have hkReal : (0 : ℝ) < ((4 * M + 3) * (t + 1) : ℕ) := zero_lt_one.trans_le hk
-  have hIntegralZero : ∑ _i : Fin ((4 * M + 3) * (t + 1)),
+  have hCountPos : (0 : ℝ) < ((4 * M + 3) * (t + 1) : ℕ) := zero_lt_one.trans_le hk
+  have hSumConst : ∑ _i : Fin ((4 * M + 3) * (t + 1)),
       ((4 * M + 3) * X + B) / ((4 * M + 3) * (t + 1) : ℕ) = (4 * M + 3) * X + B := by
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-      mul_div_cancel₀ _ hkReal.ne']
+      mul_div_cancel₀ _ hCountPos.ne']
   have hNonzero : (Finset.univ : Finset (Fin ((4 * M + 3) * (t + 1)))).Nonempty :=
     Finset.univ_nonempty_iff.2 ⟨⟨0, by positivity⟩⟩
-  obtain ⟨i, -, hi⟩ := Finset.exists_le_of_sum_le hNonzero (hsum.trans_eq hIntegralZero.symm)
+  obtain ⟨i, -, hi⟩ := Finset.exists_le_of_sum_le hNonzero (hsum.trans_eq hSumConst.symm)
   refine ⟨x i, (hSqrtBound _ (hxs i)).1, hxe i, ?_⟩
-  have hEpsBound5 : ε * ((4 * M + 3) * (t + 1) : ℕ) = 4 * M + 3 := by
+  have hEpsMulCount : ε * ((4 * M + 3) * (t + 1) : ℕ) = 4 * M + 3 := by
     rw [hε]
     push_cast
     field_simp
-  have hkMul : B ≤ B * ((4 * M + 3) * (t + 1) : ℕ) := le_mul_of_one_le_right (by positivity) hk
+  have hBLeMul : B ≤ B * ((4 * M + 3) * (t + 1) : ℕ) := le_mul_of_one_le_right (by positivity) hk
   have hq : ((4 * M + 3) * X + B) / ((4 * M + 3) * (t + 1) : ℕ) ≤ ε * X + B := by
-    rw [div_le_iff₀ hkReal]
-    have hExp : (ε * X + B) * ((4 * M + 3) * (t + 1) : ℕ) =
+    rw [div_le_iff₀ hCountPos]
+    have hExpand : (ε * X + B) * ((4 * M + 3) * (t + 1) : ℕ) =
         ε * ((4 * M + 3) * (t + 1) : ℕ) * X + B * ((4 * M + 3) * (t + 1) : ℕ) := by ring
-    rw [hExp, hEpsBound5]
+    rw [hExpand, hEpsMulCount]
     linarith
   push_cast
   linarith

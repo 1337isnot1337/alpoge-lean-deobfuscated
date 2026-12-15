@@ -60,20 +60,20 @@ private theorem hermitian_pairing_conj_swap {E : Matrix (Fin N) (Fin N) ℂ} (hE
 
 private theorem hermitian_eq_zero_of_re_quad_zero {E : Matrix (Fin N) (Fin N) ℂ} (hE : E.IsHermitian)
     (h : ∀ v : ComplexVec N, (star v ⬝ᵥ E *ᵥ v).re = 0) : E = 0 := by
-  have hTailBound : ∀ u v : ComplexVec N, (star u ⬝ᵥ E *ᵥ v).re = 0 := by
+  have hReZero : ∀ u v : ComplexVec N, (star u ⬝ᵥ E *ᵥ v).re = 0 := by
     intro u v
     have h1 := h (u + v)
     simp only [star_add, mulVec_add, add_dotProduct, dotProduct_add, Complex.add_re, h u, h v] at h1
     rw [hermitian_pairing_conj_swap hE u v, Complex.star_def, Complex.conj_re] at h1
     linarith
-  have imported_bound_spec : ∀ u v : ComplexVec N, star u ⬝ᵥ E *ᵥ v = 0 := by
+  have hFormZero : ∀ u v : ComplexVec N, star u ⬝ᵥ E *ᵥ v = 0 := by
     intro u v
-    have h2 := hTailBound u (Complex.I • v)
+    have h2 := hReZero u (Complex.I • v)
     rw [mulVec_smul, dotProduct_smul, smul_eq_mul, Complex.mul_re, Complex.I_re, Complex.I_im] at h2
-    refine Complex.ext (hTailBound u v) ?_
+    refine Complex.ext (hReZero u v) ?_
     simpa using h2
   ext i j
-  have h3 := imported_bound_spec (Pi.single i 1) (Pi.single j 1)
+  have h3 := hFormZero (Pi.single i 1) (Pi.single j 1)
   simpa using h3
 
 private theorem unit_dot_complement_mul_vec_eq_zero {y : ComplexVec N} (hy : normSq2 y = 1) (v : ComplexVec N) :
@@ -135,7 +135,7 @@ theorem sum_quadratic_forms_eq_trace_re2 {N R n : ℕ} {H : Matrix (Fin N) (Fin 
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [realQuadraticForm, mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
   have hRel29 := projected_frame_difference_eq_zero hy hc hb
-  have hStepError : (H * (weightedOuterSum b 1 - weightedOuterSum s c)).trace = 0 := by
+  have hTraceZero : (H * (weightedOuterSum b 1 - weightedOuterSum s c)).trace = 0 := by
     calc (H * (weightedOuterSum b 1 - weightedOuterSum s c)).trace
         = (orthogonalProj y * (H * orthogonalProj y * (weightedOuterSum b 1 - weightedOuterSum s c))).trace := by
           rw [mul_complement_of_mul_vec_zero hMulVecZero5, ← Matrix.mul_assoc, complement_mul_of_mul_vec_zero hH hMulVecZero5]
@@ -144,31 +144,31 @@ theorem sum_quadratic_forms_eq_trace_re2 {N R n : ℕ} {H : Matrix (Fin N) (Fin 
           simp only [Matrix.mul_assoc]
       _ = 0 := by rw [hRel29, Matrix.mul_zero, trace_zero]
   rw [hsum]
-  rw [Matrix.mul_sub, trace_sub, sub_eq_zero] at hStepError
-  rw [hStepError]
+  rw [Matrix.mul_sub, trace_sub, sub_eq_zero] at hTraceZero
+  rw [hTraceZero]
 
 private theorem gram_cons_unit_eq_projected_gram (hG : GramExistenceAndDeterminantChange) {y : ComplexVec N} (hy : normSq2 y = 1) (b : Fin n → ComplexVec N) :
     blockMinGram (Fin.cons y b : Fin (n + 1) → ComplexVec N) = blockMinGram (N := N) fun j => orthogonalProj y *ᵥ b j := by
-  have hYY : star y ⬝ᵥ y = 1 := by rw [star_dot_product_self_eq_sum_norm_sq2, hy, Complex.ofReal_one]
+  have hYUnit : star y ⬝ᵥ y = 1 := by rw [star_dot_product_self_eq_sum_norm_sq2, hy, Complex.ofReal_one]
   set M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ := Matrix.of fun a k =>
     if a = k then 1 else if k = 0 then -((Fin.cons 0 fun j => star y ⬝ᵥ b j : Fin (n + 1) → ℂ) a) else 0
-  have hAction4 : (fun a => ∑ k, M a k • (Fin.cons y b : Fin (n + 1) → ComplexVec N) k) =
+  have hCombEq : (fun a => ∑ k, M a k • (Fin.cons y b : Fin (n + 1) → ComplexVec N) k) =
       Fin.cons y fun j => orthogonalProj y *ᵥ b j := by
     funext a
     refine Fin.cases ?_ (fun j => ?_) a
     · simp [M]
     · simp [M, Fin.sum_univ_succ, Fin.succ_ne_zero, complement_mul_vec_eq_sub, Fin.succ_inj, sub_eq_neg_add]
-  have hDetAux4 : M.det = 1 := by
+  have hDetOne : M.det = 1 := by
     have hsub : M.submatrix Fin.succ Fin.succ = 1 := by
       ext a k
       simp [M, one_apply, Fin.succ_inj, Fin.succ_ne_zero]
     rw [det_succ_row_zero, Fin.sum_univ_succ, Fin.succAbove_zero, hsub, det_one]
     simp [M, (Fin.succ_ne_zero _).symm]
-  have hScale9 := ((hG N (n + 1)).1 (Fin.cons y b)).2.2 M
-  rw [hAction4, hDetAux4, norm_one, one_pow, one_mul] at hScale9
-  rw [← hScale9, blockMinGram, blockMinGram, det_succ_row_zero, Fin.sum_univ_succ]
-  have hPointwise10 : ∀ j, star y ⬝ᵥ orthogonalProj y *ᵥ b j = 0 := fun j => unit_dot_complement_mul_vec_eq_zero hy _
-  simp [hYY, hPointwise10]
+  have hNormBound := ((hG N (n + 1)).1 (Fin.cons y b)).2.2 M
+  rw [hCombEq, hDetOne, norm_one, one_pow, one_mul] at hNormBound
+  rw [← hNormBound, blockMinGram, blockMinGram, det_succ_row_zero, Fin.sum_univ_succ]
+  have hProjOrth : ∀ j, star y ⬝ᵥ orthogonalProj y *ᵥ b j = 0 := fun j => unit_dot_complement_mul_vec_eq_zero hy _
+  simp [hYUnit, hProjOrth]
   rfl
 
 private theorem principal_minor_sum_eq_gram_det (hG : GramExistenceAndDeterminantChange) (B : Fin n → ComplexVec N) :
@@ -178,7 +178,7 @@ private theorem principal_minor_sum_eq_gram_det (hG : GramExistenceAndDeterminan
     rw [frame_matrix_one_eq_sum_outer]
     ext l m
     simp [A, mul_apply, vecMulVec_apply, Matrix.sum_apply]
-  have hDet3 : ∀ α : Fin n → Fin N, ((A * Aᴴ).submatrix α α).det.re = ‖columnMinor B α‖ ^ 2 := by
+  have hMinorDet : ∀ α : Fin n → Fin N, ((A * Aᴴ).submatrix α α).det.re = ‖columnMinor B α‖ ^ 2 := by
     intro α
     have hsub : (A * Aᴴ).submatrix α α = A.submatrix α id * (A.submatrix α id)ᴴ := by
       ext a k
@@ -188,11 +188,11 @@ private theorem principal_minor_sum_eq_gram_det (hG : GramExistenceAndDeterminan
       rfl
     rw [hsub, det_mul, det_conjTranspose, hm, Complex.star_def, Complex.mul_conj']
     norm_cast
-  have hFactor2 := ((hG N n).1 B).1
+  have hGramIdentity := ((hG N n).1 B).1
   rw [principalMinorSum, hA]
-  simp only [hDet3]
-  have hSqAux : (∑ α, ‖columnMinor B α‖ ^ 2) = normSq2 (columnMinor B) := rfl
-  rw [hSqAux, ← hFactor2]
+  simp only [hMinorDet]
+  have hSumNormSq : (∑ α, ‖columnMinor B α‖ ^ 2) = normSq2 (columnMinor B) := rfl
+  rw [hSumNormSq, ← hGramIdentity]
   have hpos : (n.factorial : ℝ) ≠ 0 := by positivity
   field_simp
 
@@ -205,9 +205,9 @@ theorem gram_cons_eq_projected_minor_sum {N R n : ℕ} (hG : GramExistenceAndDet
   have hP : orthogonalProj y * weightedOuterSum b 1 * orthogonalProj y = weightedOuterSum (fun j => orthogonalProj y *ᵥ b j) 1 := by
     rw [frame_matrix_one_eq_sum_outer, frame_matrix_one_eq_sum_outer, Matrix.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun j _ => ?_
-    have hWitness : star (b j) ᵥ* orthogonalProj y = star (orthogonalProj y *ᵥ b j) := by
+    have hStarProj : star (b j) ᵥ* orthogonalProj y = star (orthogonalProj y *ᵥ b j) := by
       rw [star_mulVec, (complement_matrix_hermitian y).eq]
-    rw [mul_vecMulVec, vecMulVec_mul, hWitness]
+    rw [mul_vecMulVec, vecMulVec_mul, hStarProj]
   rw [← hRel29, hP, principal_minor_sum_eq_gram_det hG, gram_cons_unit_eq_projected_gram hG hy]
 
 end ArithmeticCore.Hyperbolic2.ComplexBranchEstimates.CertificateOfIdempotenceAndForms.ProjectedFrameIdentities

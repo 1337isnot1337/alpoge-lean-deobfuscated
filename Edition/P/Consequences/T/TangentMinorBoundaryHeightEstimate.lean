@@ -37,7 +37,7 @@ private theorem constantCoeff_aeval_mvPolynomial {R S σ τ : Type} [CommSemirin
   | mul_X p i hp => simp [hp]
 
 theorem height_le_boundary_of_tangent_minors {G : ℕ → ℕ} (hGrowth9 : ArithmeticCore.V.Vojta.Good G)
-    (hEstimates : ArithmeticCore.V.Vojta.Size2.BoxEstimates G) (hFApplied : ArithmeticCore.V.Vojta.TangentMinorHeightBound G (ArithmeticCore.V.Vojta.growthValue G))
+    (hBoxEst2 : ArithmeticCore.V.Vojta.Size2.BoxEstimates G) (hInduction13 : ArithmeticCore.V.Vojta.TangentMinorHeightBound G (ArithmeticCore.V.Vojta.growthValue G))
     {g : ℕ} {k : Type} [Field k] [NumberField k] {θ : k} {r : ℕ} {Index3 : Type} [Fintype Index3]
     {ρ : Index3 → MvPolynomial (Fin (r + 1)) k}
     (ω : importedLogForms ρ) (hD : LogCotangent2.DataOfSize2 g θ ρ ω)
@@ -45,16 +45,16 @@ theorem height_le_boundary_of_tangent_minors {G : ℕ → ℕ} (hGrowth9 : Arith
     (hzOne2 : z o = 1) (ho : ω.Λ o = ∅) {ι : Type} [Fintype ι] (T : Finset ι)
     (polys5 : ι → MvPolynomial ι ℤ) (x : ι → F) (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T polys5 x) (m : ℕ)
     (hm : ∀ i ∉ T, ArithmeticCore.V.Vojta.Bounded2 m (polys5 i)) (hcard : Fintype.card ι ≤ m) (hgm : g ≤ m)
-    (indexedWittVariables : Fin (r + 1) → ι) (thetaParam : ι) (hxc : ∀ l, x (indexedWittVariables l) = z l) (hxSpec9 : x thetaParam = algebraMap k F θ)
-    (hcov : ∀ i, i = thetaParam ∨ ∃ l, i = indexedWittVariables l)
+    (indexedWittVariables : Fin (r + 1) → ι) (thetaIdx : ι) (hxc : ∀ l, x (indexedWittVariables l) = z l) (hxTheta2 : x thetaIdx = algebraMap k F θ)
+    (hcov : ∀ i, i = thetaIdx ∨ ∃ l, i = indexedWittVariables l)
     (w : ι → MvPowerSeries T F) (hw0 : ∀ l, MvPowerSeries.constantCoeff (w l) = x l)
     (hShiftX3 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
-    (hw : ∀ i ∉ T, aeval w (polys5 i) = 0) (hwAux11 : w thetaParam = algebraMap F (MvPowerSeries T F) (x thetaParam))
+    (hw : ∀ i ∉ T, aeval w (polys5 i) = 0) (hThetaEq18 : w thetaIdx = algebraMap F (MvPowerSeries T F) (x thetaIdx))
     (Z : NormalizedFunctionField k r) (e : Z.K →ₐ[k] FractionRing (MvPowerSeries T F)) (ν : Fin Z.n ≃ T)
-    (hZAux14 : Z.o = o) (hEmbedXi : ∀ l, e (Z.ξ l) = algebraMap _ _ (w (indexedWittVariables l)))
+    (hOEq5 : Z.o = o) (hEmbedXi : ∀ l, e (Z.ξ l) = algebraMap _ _ (w (indexedWittVariables l)))
     (hEmbedCompat : ∀ (s : Fin Z.n) (y : Z.K) (Y : MvPowerSeries T F), e y = algebraMap _ _ Y →
       e (Z.D s y) = algebraMap _ _ (MvPowerSeries.pderiv (ν s) Y))
-    (hRoot12 : ∀ i, aeval Z.ξ (ρ i) = 0) (I₀ : Fin Z.n → Fin ω.g)
+    (hRelVanish2 : ∀ i, aeval Z.ξ (ρ i) = 0) (I₀ : Fin Z.n → Fin ω.g)
     (hI₀ : Z.selectedRowDet (fun a i => Z.tripleForm ω.Interface a (Z.D i)) I₀ ≠ 0)
     (hnew : ∀ h : MvPolynomial ι ℤ, ArithmeticCore.V.Vojta.Bounded2 (Vojta.shiftedPowerTower m) h →
       aeval (fun i => algebraMap _ (FractionRing (MvPowerSeries T F)) (w i)) h ≠ 0 →
@@ -67,66 +67,66 @@ theorem height_le_boundary_of_tangent_minors {G : ℕ → ℕ} (hGrowth9 : Arith
       Vojta.boxEstimateBound G (ArithmeticCore.V.Vojta.growthValue G) m (finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) := by
   classical
   have hz : ∀ i, aeval z (ρ i) = 0 := fun i => by
-    have hZeroTerm : aeval (fun l => w (indexedWittVariables l)) (ρ i) = 0 := by
+    have hRhoEvalZero : aeval (fun l => w (indexedWittVariables l)) (ρ i) = 0 := by
       apply IsFractionRing.injective (MvPowerSeries T F) (FractionRing (MvPowerSeries T F))
       rw [← GeneratedCotangent2.LocalHeightEstimates.embedding_aeval_eq Z e (fun l => w (indexedWittVariables l)) hEmbedXi,
-        hRoot12, map_zero, map_zero]
-    have h := congrArg MvPowerSeries.constantCoeff hZeroTerm
+        hRelVanish2, map_zero, map_zero]
+    have h := congrArg MvPowerSeries.constantCoeff hRhoEvalZero
     rw [constantCoeff_aeval_mvPolynomial, map_zero] at h
     simpa only [hw0, hxc] using h
   have hr : r + 1 ≤ m := hD.Interface.r_succ_le_size.trans hgm
-  have hGenusLe : ω.g ≤ m := hD.Interface.form_count_le.trans hgm
+  have hGenusLeM : ω.g ≤ m := hD.Interface.form_count_le.trans hgm
   have hm1 : 1 ≤ m := by omega
   have hn : Z.n ≤ m := by
-    have hCardEq17 := Fintype.card_congr ν
-    simp only [Fintype.card_fin, Fintype.card_coe] at hCardEq17
+    have hCardEq := Fintype.card_congr ν
+    simp only [Fintype.card_fin, Fintype.card_coe] at hCardEq
     have := Finset.card_le_univ T
     omega
-  obtain ⟨leftKer, N, -, hN, hNonnegDiff, hDN⟩ :=
+  obtain ⟨denominator, N, -, hN, hDenominatorNeZero, hDN⟩ :=
     GeneratedCotangent2.LocalHeightEstimates.exists_bounded_implicit_derivative T polys5 x hx m hm hcard w hShiftX3 hw
-  obtain ⟨P, hP, hPe, hPx⟩ := GeneratedCotangent2.LocalHeightEstimates.exists_bounded_minor_numerators ω.Interface hD.Interface z o T x m hcard hgm indexedWittVariables thetaParam
-    hxc hxSpec9 w hw0 hwAux11 Z e ν hZAux14 hEmbedXi hEmbedCompat leftKer N hN hDN
+  obtain ⟨P, hP, hPe, hPx⟩ := GeneratedCotangent2.LocalHeightEstimates.exists_bounded_minor_numerators ω.Interface hD.Interface z o T x m hcard hgm indexedWittVariables thetaIdx
+    hxc hxTheta2 w hw0 hThetaEq18 Z e ν hOEq5 hEmbedXi hEmbedCompat denominator N hN hDN
   set Φ := GeneratedCotangent2.LocalHeightEstimates.evaluatedCotangentMinor ω.Interface z o (GeneratedCotangent2.LocalHeightEstimates.formalTangentCoordinate w) indexedWittVariables ν with hΦ
-  have hAevalNeZero : aeval w leftKer ≠ 0 := fun h => hNonnegDiff (by
+  have hDenomEvalNeZero : aeval w denominator ≠ 0 := fun h => hDenominatorNeZero (by
     rw [← GeneratedCotangent2.LocalHeightEstimates.constant_coeff_aeval_int2 x w hw0, h, map_zero])
-  have hGeneratedAux : algebraMap _ (FractionRing (MvPowerSeries T F)) (aeval w (P I₀)) ≠ 0 := by
+  have hMapPEvalNeZero : algebraMap _ (FractionRing (MvPowerSeries T F)) (aeval w (P I₀)) ≠ 0 := by
     rw [← hPe I₀]
     refine mul_ne_zero ((map_ne_zero_iff e (RingHom.injective e.toRingHom)).2 hI₀)
       (pow_ne_zero _ ?_)
-    exact (map_ne_zero_iff _ (IsFractionRing.injective (MvPowerSeries T F) _)).2 hAevalNeZero
+    exact (map_ne_zero_iff _ (IsFractionRing.injective (MvPowerSeries T F) _)).2 hDenomEvalNeZero
   have hP₀ : aeval x (P I₀) ≠ 0 :=
-    hnew (P I₀) (hP I₀) (by rwa [← MvPolynomial.aeval_algebraMap_apply] at hGeneratedAux)
-  have hPhiProp2 : Φ I₀ ≠ 0 := fun h => hP₀ (by rw [hPx I₀, h, mul_zero])
+    hnew (P I₀) (hP I₀) (by rwa [← MvPolynomial.aeval_algebraMap_apply] at hMapPEvalNeZero)
+  have hPhiNeZero : Φ I₀ ≠ 0 := fun h => hP₀ (by rw [hPx I₀, h, mul_zero])
   have hfP : logHeight (fun I => aeval x (P I)) = logHeight Φ := by
-    have : (fun I => aeval x (P I)) = aeval x leftKer ^ Z.n • Φ := by
+    have : (fun I => aeval x (P I)) = aeval x denominator ^ Z.n • Φ := by
       funext I
       rw [hPx I, Pi.smul_apply, smul_eq_mul]
-    rw [this, logHeight_smul_eq_logHeight _ (pow_ne_zero _ hNonnegDiff)]
-  have hCardBound5 : Fintype.card (Fin Z.n → Fin ω.g) ≤ Vojta.shiftedPowerTower m := by
-    simpa [Fintype.card_fun] using GeneratedCotangent2.LocalHeightEstimates.pow_le_tower_of_le hGenusLe hn
-  have hCoord := fun l => GeneratedCotangent2.LocalHeightEstimates.coordinate_height_le_eval_height hGrowth9 hEstimates ω.Interface z T polys5 x hx m hm
-    hcard indexedWittVariables hxc w hw0 hShiftX3 hw Z e hEmbedXi I₀ hCardBound5 leftKer hNonnegDiff P hP hPe hI₀ hP₀ halg hBelowFind l
-  obtain ⟨μ, hμ0, hSpan5, hRelBound4⟩ := hD.Interface.exists_bounded_int_relation2
+    rw [this, logHeight_smul_eq_logHeight _ (pow_ne_zero _ hDenominatorNeZero)]
+  have hFunctionCardLe : Fintype.card (Fin Z.n → Fin ω.g) ≤ Vojta.shiftedPowerTower m := by
+    simpa [Fintype.card_fun] using GeneratedCotangent2.LocalHeightEstimates.pow_le_tower_of_le hGenusLeM hn
+  have hLocalEstimate := fun l => GeneratedCotangent2.LocalHeightEstimates.coordinate_height_le_eval_height hGrowth9 hBoxEst2 ω.Interface z T polys5 x hx m hm
+    hcard indexedWittVariables hxc w hw0 hShiftX3 hw Z e hEmbedXi I₀ hFunctionCardLe denominator hDenominatorNeZero P hP hPe hI₀ hP₀ halg hBelowFind l
+  obtain ⟨μ, hμ0, hMuBound, hMuAnnihilates⟩ := hD.Interface.exists_bounded_int_relation2
   have hθ : logHeight₁ (algebraMap k F θ) ≤ 2 * ((m : ℝ) + 1) * finrank ℚ F := by
-    have hThetaHeight2 : logHeight₁ (algebraMap k F θ) ≤ 2 * (g + 1) * finrank ℚ F := by
-      refine GeneratedCotangent2.LocalHeightEstimates.log_height_le_of_bounded_root μ hμ0 hSpan5 _ ?_
+    have hThetaHeightGenus : logHeight₁ (algebraMap k F θ) ≤ 2 * (g + 1) * finrank ℚ F := by
+      refine GeneratedCotangent2.LocalHeightEstimates.log_height_le_of_bounded_root μ hμ0 hMuBound _ ?_
       have := MvPolynomial.aeval_algebraMap_apply F (fun _ : Unit => θ) μ
       simp only [Function.comp_def] at this
-      rw [this, hRelBound4, map_zero]
-    have hgBound5 : (g : ℝ) + 1 ≤ (m : ℝ) + 1 := by exact_mod_cast Nat.add_le_add_right hgm 1
+      rw [this, hMuAnnihilates, map_zero]
+    have hGAddOneLeMAddOne : (g : ℝ) + 1 ≤ (m : ℝ) + 1 := by exact_mod_cast Nat.add_le_add_right hgm 1
     have hd : (0 : ℝ) ≤ finrank ℚ F := by positivity
     nlinarith
-  have hframe := ArithmeticResults.LogCotangent2.LocalHeightEstimates.form_minor_height_of_tangent_bound hFApplied ω hD z o hzOne2 ho hz T polys5 x hx m hm hcard
-    hgm indexedWittVariables thetaParam hxc hxSpec9 hcov (GeneratedCotangent2.LocalHeightEstimates.formalTangentCoordinate w)
+  have hframe := ArithmeticResults.LogCotangent2.LocalHeightEstimates.form_minor_height_of_tangent_bound hInduction13 ω hD z o hzOne2 ho hz T polys5 x hx m hm hcard
+    hgm indexedWittVariables thetaIdx hxc hxTheta2 hcov (GeneratedCotangent2.LocalHeightEstimates.formalTangentCoordinate w)
     (GeneratedCotangent2.LocalHeightEstimates.formal_tangent_parameter_eq_delta x w hShiftX3)
     (fun s i hi => GeneratedCotangent2.LocalHeightEstimates.formal_tangent_jacobian_sum_eq_zero polys5 x w hw0 hw s i hi)
-    (GeneratedCotangent2.LocalHeightEstimates.formal_tangent_at_projective_point z o hzOne2 x indexedWittVariables hxc w hw0 Z e hEmbedXi hRoot12) ν I₀ hPhiProp2 hBelowFind
+    (GeneratedCotangent2.LocalHeightEstimates.formal_tangent_at_projective_point z o hzOne2 x indexedWittVariables hxc w hw0 Z e hEmbedXi hRelVanish2) ν I₀ hPhiNeZero hBelowFind
   have hdisc : (1 : ℝ) ≤ 1 + Real.log |(discr F : ℝ)| := by linarith [log_abs_discr_nonneg15 F]
   have hsum :
       ∑ l, logHeight₁ (z l) ≤ m * (Vojta.tripleGrowthOfTower G m + 1) * (logHeight Φ + 2 * finrank ℚ F) := by
     calc ∑ l, logHeight₁ (z l)
         ≤ ∑ _l : Fin (r + 1), ((Vojta.tripleGrowthOfTower G m + 1) * (logHeight Φ + 2 * finrank ℚ F) : ℝ) :=
-          Finset.sum_le_sum fun l _ => by rw [← hfP]; exact hCoord l
+          Finset.sum_le_sum fun l _ => by rw [← hfP]; exact hLocalEstimate l
       _ = (r + 1) * ((Vojta.tripleGrowthOfTower G m + 1) * (logHeight Φ + 2 * finrank ℚ F)) := by simp
       _ ≤ _ := by
           rw [← mul_assoc]

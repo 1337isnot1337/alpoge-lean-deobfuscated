@@ -10,7 +10,7 @@ public import P.Arithmetic.L.LocalWeightsAndRadicalReduction
 
 noncomputable section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open StatementData ArithmeticResults IsDedekindDomain NumberField Real Module
 open scoped Classical
@@ -66,19 +66,19 @@ lemma order_nat_cast_nonneg3 (v : HeightOneSpectrum (𝓞 F)) {n : ℕ} (hn : n 
 
 lemma valuation_1728_eq_one_of_six_mul {v : HeightOneSpectrum (𝓞 F)} {p : ℕ} (hp : p ≠ 0)
     (h : v.valuation F ((6 * p : ℕ) : F) = 1) : v.valuation F (1728 : F) = 1 := by
-  have hSixP : projectiveVanishingOrder v ((6 * p : ℕ) : F) = 0 :=
+  have hValSixP5 : projectiveVanishingOrder v ((6 * p : ℕ) : F) = 0 :=
     (order_zero_iff_valuation_eq_one (by exact_mod_cast Nat.mul_ne_zero (by norm_num) hp)).2 h
-  have hSixAux3 : ((6 * p : ℕ) : F) = 2 * 3 * (p : F) := by push_cast; ring
+  have hCastSixMulP : ((6 * p : ℕ) : F) = 2 * 3 * (p : F) := by push_cast; ring
   have hFactor1728 : (1728 : F) = 2 ^ 6 * 3 ^ 3 := by norm_num
   have h2 : 0 ≤ projectiveVanishingOrder v (2 : F) := by simpa using order_nat_cast_nonneg3 (F := F) v (n := 2) (by norm_num)
   have h3 : 0 ≤ projectiveVanishingOrder v (3 : F) := by simpa using order_nat_cast_nonneg3 (F := F) v (n := 3) (by norm_num)
   have hpn := order_nat_cast_nonneg3 (F := F) v hp
-  have hFirstBound4 : (2 : F) ≠ 0 := by norm_num
-  have sampleDegrees : (3 : F) ≠ 0 := by norm_num
-  have hNormLeR : (p : F) ≠ 0 := by exact_mod_cast hp
-  rw [hSixAux3, order_mul17 (mul_ne_zero hFirstBound4 sampleDegrees) hNormLeR, order_mul17 hFirstBound4 sampleDegrees] at hSixP
+  have hTwoNeZero : (2 : F) ≠ 0 := by norm_num
+  have hThreeNeZero : (3 : F) ≠ 0 := by norm_num
+  have hpCastNeZero : (p : F) ≠ 0 := by exact_mod_cast hp
+  rw [hCastSixMulP, order_mul17 (mul_ne_zero hTwoNeZero hThreeNeZero) hpCastNeZero, order_mul17 hTwoNeZero hThreeNeZero] at hValSixP5
   refine (order_zero_iff_valuation_eq_one (by norm_num)).1 ?_
-  rw [hFactor1728, order_mul17 (pow_ne_zero _ hFirstBound4) (pow_ne_zero _ sampleDegrees), order_pow11, order_pow11]
+  rw [hFactor1728, order_mul17 (pow_ne_zero _ hTwoNeZero) (pow_ne_zero _ hThreeNeZero), order_pow11, order_pow11]
   omega
 
 lemma one_le_weighted_order_sum {k : ℕ} {a b : ℤ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a ≠ 0 ∨ b ≠ 0)
@@ -111,25 +111,25 @@ lemma scaled_j_radical_indicator_le (v : HeightOneSpectrum (𝓞 F)) {j : F} (hj
     split_ifs <;> norm_num
   have hA : (0 : ℝ) ≤ (if v.valuation F (m : F) ≠ 1 then (1 : ℝ) else 0) := by split_ifs <;> norm_num
   have hB : (0 : ℝ) ≤ (if 1 < v.valuation F j then (1 : ℝ) else 0) := by split_ifs <;> norm_num
-  have hDataZ : (0 : ℝ) ≤ ((max 0 (projectiveVanishingOrder v j) : ℤ) : ℝ) := by exact_mod_cast le_max_left _ _
+  have hCastMaxNonneg : (0 : ℝ) ≤ ((max 0 (projectiveVanishingOrder v j) : ℤ) : ℝ) := by exact_mod_cast le_max_left _ _
   have hZ' : (0 : ℝ) ≤ ((max 0 (projectiveVanishingOrder v (j - 1728)) : ℤ) : ℝ) := by exact_mod_cast le_max_left _ _
   have hG : (0 : ℝ) ≤ (localOrderWeight m k j v : ℝ) := by positivity
-  by_cases h6 : v.valuation F (m : F) = 1
+  by_cases hLogSix2 : v.valuation F (m : F) = 1
   swap
-  · rw [ite_eq_left h6]; linarith
-  by_cases hUpperEstimate : 1 < v.valuation F j
-  · rw [ite_eq_left hUpperEstimate]; linarith
-  have hint : v.valuation F j ≤ 1 := not_lt.1 hUpperEstimate
-  have h1728 := hm h6
+  · rw [ite_eq_left hLogSix2]; linarith
+  by_cases hValGtOne3 : 1 < v.valuation F j
+  · rw [ite_eq_left hValGtOne3]; linarith
+  have hint : v.valuation F j ≤ 1 := not_lt.1 hValGtOne3
+  have h1728 := hm hLogSix2
   have ha : 0 ≤ projectiveVanishingOrder v j := (order_nonneg_iff_valuation_le_one hj).2 hint
   have hb : 0 ≤ projectiveVanishingOrder v (j - 1728) := by
     refine (order_nonneg_iff_valuation_le_one hj').2 ((Valuation.map_sub _ _ _).trans ?_)
     rw [h1728]
     exact max_le hint le_rfl
-  have hAux5 : localOrderWeight m k j v = orderWeight k (projectiveVanishingOrder v j) (projectiveVanishingOrder v (j - 1728)) := by
+  have hValFormula3 : localOrderWeight m k j v = orderWeight k (projectiveVanishingOrder v j) (projectiveVanishingOrder v (j - 1728)) := by
     unfold localOrderWeight
-    rw [ite_eq_left (⟨h6, ha⟩ : _ ∧ _)]
-  rw [hAux5, max_eq_right ha, max_eq_right hb]
+    rw [ite_eq_left (⟨hLogSix2, ha⟩ : _ ∧ _)]
+  rw [hValFormula3, max_eq_right ha, max_eq_right hb]
   by_cases hab : projectiveVanishingOrder v j = 0 ∧ projectiveVanishingOrder v (j - 1728) = 0
   · have e1 : v.valuation F (j / 1728) = 1 := by
       rw [map_div₀, h1728, div_one]
@@ -144,7 +144,7 @@ lemma scaled_j_radical_indicator_le (v : HeightOneSpectrum (𝓞 F)) {j : F} (hj
     have hg' : (0 : ℝ) ≤ (orderWeight k (projectiveVanishingOrder v j) (projectiveVanishingOrder v (j - 1728)) : ℝ) := by positivity
     linarith
   · have hab' : projectiveVanishingOrder v j ≠ 0 ∨ projectiveVanishingOrder v (j - 1728) ≠ 0 := by tauto
-    have := one_le_weighted_order_sum ha hb hab' (hk h6 ha)
+    have := one_le_weighted_order_sum ha hb hab' (hk hLogSix2 ha)
     linarith
 
 
@@ -165,14 +165,14 @@ lemma scaled_j_local_radical_le (v : HeightOneSpectrum (𝓞 F)) {j : F} (hj : j
 
 lemma infinite_height_one_spectrum : Infinite (HeightOneSpectrum (𝓞 F)) := by
   have hinj := FaithfulSMul.algebraMap_injective ℤ (𝓞 F)
-  have hOver : ∀ q : Nat.Primes, ∃ Q : Ideal (𝓞 F), Q.IsPrime ∧ Ideal.under ℤ Q = Ideal.span {((q : ℕ) : ℤ)} := by
+  have hExistsPrimeAbove : ∀ q : Nat.Primes, ∃ Q : Ideal (𝓞 F), Q.IsPrime ∧ Ideal.under ℤ Q = Ideal.span {((q : ℕ) : ℤ)} := by
     intro q
     have : (Ideal.span {((q : ℕ) : ℤ)}).IsPrime :=
       (Ideal.span_singleton_prime (by exact_mod_cast q.2.ne_zero)).mpr (Nat.prime_iff_prime_int.mp q.2)
     refine Ideal.exists_ideal_over_prime_of_isIntegral_of_isDomain _ ?_
     rw [(RingHom.injective_iff_ker_eq_bot _).mp hinj]
     exact bot_le
-  choose Q hQ hPairAux3 using hOver
+  choose Q hQ hPairAux3 using hExistsPrimeAbove
   have hmem : ∀ q : Nat.Primes, algebraMap ℤ (𝓞 F) ((q : ℕ) : ℤ) ∈ Q q := fun q => by
     rw [← Ideal.mem_comap]
     change _ ∈ Ideal.under ℤ (Q q)
@@ -183,11 +183,11 @@ lemma infinite_height_one_spectrum : Infinite (HeightOneSpectrum (𝓞 F)) := by
     rw [h, Ideal.mem_bot] at this
     exact q.2.ne_zero (by exact_mod_cast hinj (this.trans (map_zero _).symm))⟩
   refine Infinite.of_injective e fun q r h => ?_
-  have hSpan : Ideal.span {((q : ℕ) : ℤ)} = Ideal.span {((r : ℕ) : ℤ)} := by
+  have hPrimeSpansEq : Ideal.span {((q : ℕ) : ℤ)} = Ideal.span {((r : ℕ) : ℤ)} := by
     rw [← hPairAux3 q, ← hPairAux3 r]
     exact congrArg (fun v : HeightOneSpectrum (𝓞 F) => Ideal.under ℤ v.asIdeal) h
-  rw [Ideal.span_singleton_eq_span_singleton, Int.associated_iff_natAbs] at hSpan
-  exact Subtype.ext (by simpa using hSpan)
+  rw [Ideal.span_singleton_eq_span_singleton, Int.associated_iff_natAbs] at hPrimeSpansEq
+  exact Subtype.ext (by simpa using hPrimeSpansEq)
 
 lemma log_abs_norm_pos4 (v : HeightOneSpectrum (𝓞 F)) : 0 < log (Ideal.absNorm v.asIdeal) := by
   have h0 : Ideal.absNorm v.asIdeal ≠ 0 := by exact_mod_cast NumberField.HeightOneSpectrum.absNorm_ne_zero v
@@ -239,16 +239,16 @@ end ScaledJRadicalBound
 
 open ScaledJRadicalBound in
 theorem scaled_j_radical_bound_of_inputs : ScaledJRadicalBound := by
-  intro hProductAux5 F _ _ W p k hΔ hp hk hUpperEstimate hAux5
+  intro hHeightAux F _ _ W p k hΔ hp hk hValGtOne3 hValFormula3
   have hp0 : p ≠ 0 := by omega
-  have hpAux3 : (3 : ℝ) ≤ p := by exact_mod_cast hp
-  have hLogP3 : log 3 ≤ log p := Real.log_le_log (by norm_num) hpAux3
-  have hLogThree : 0 < log 3 := Real.log_pos (by norm_num)
-  have hHeight : 0 ≤ ht (jInv2 W) := by unfold ht; positivity
+  have hThreeLeP : (3 : ℝ) ≤ p := by exact_mod_cast hp
+  have hLogThreeLeLogP : log 3 ≤ log p := Real.log_le_log (by norm_num) hThreeLeP
+  have hLogThreePos : 0 < log 3 := Real.log_pos (by norm_num)
+  have hJHeightNonneg : 0 ≤ ht (jInv2 W) := by unfold ht; positivity
   have hrhs : 0 ≤ (23 / 24 + 1 / (p : ℝ)) * ht (jInv2 W) + 50 * log p := by
     have : 0 ≤ (23 / 24 + 1 / (p : ℝ)) * ht (jInv2 W) := by positivity
     linarith
-  set j := jInv2 W with hjInvDef
+  set j := jInv2 W with hjDef5
   by_cases hj : j = 0
   · rw [radical_zero_of_all_places_bad fun v => Or.inl (by simp [hj])]
     exact hrhs
@@ -256,19 +256,19 @@ theorem scaled_j_radical_bound_of_inputs : ScaledJRadicalBound := by
   · have h0 : j / 1728 - 1 = 0 := by rw [sub_eq_zero.1 hj']; norm_num
     rw [radical_zero_of_all_places_bad fun v =>              Or.inr (by simp [h0])]
     exact hrhs
-  have hcFour : W.c₄ ≠ 0 := fun h => hj (by simp [hjInvDef, jInv2, h])
+  have hCFourNeZero : W.c₄ ≠ 0 := fun h => hj (by simp [hjDef5, jInv2, h])
   have hk' : ∀ v : HeightOneSpectrum (𝓞 F), v.valuation F ((6 * p : ℕ) : F) = 1 → 0 ≤ projectiveVanishingOrder v j →
       k = 2 ∨ k = 10 ∧ (3 : ℤ) ∣ projectiveVanishingOrder v j := by
-    intro v h6 ha
+    intro v hLogSix2 ha
     rcases hk with hk | ⟨hk, h3⟩
     · exact Or.inl hk
     · refine Or.inr ⟨hk, ?_⟩
       have e : projectiveVanishingOrder v j = 3 * projectiveVanishingOrder v W.c₄ - projectiveVanishingOrder v W.Δ := by
-        rw [hjInvDef, jInv2, order_div6 (pow_ne_zero _ hcFour) hΔ, order_pow11]
+        rw [hjDef5, jInv2, order_div6 (pow_ne_zero _ hCFourNeZero) hΔ, order_pow11]
         push_cast
         ring
       rw [e]
-      exact dvd_sub (dvd_mul_right _ _) (h3 v h6 ha)
+      exact dvd_sub (dvd_mul_right _ _) (h3 v hLogSix2 ha)
   have hc0 : ((6 * p : ℕ) : F) ≠ 0 := by exact_mod_cast Nat.mul_ne_zero (by norm_num) hp0
   set s := (((HeightOneSpectrum.Support.finite (𝓞 F) j).union (HeightOneSpectrum.Support.finite (𝓞 F) j⁻¹)).union
     (((HeightOneSpectrum.Support.finite (𝓞 F) (j - 1728)).union
@@ -282,22 +282,22 @@ theorem scaled_j_radical_bound_of_inputs : ScaledJRadicalBound := by
     exact ⟨valuation_eq_one_of_not_mem_support_union hj fun h => hWitness (Or.inl h),
       valuation_eq_one_of_not_mem_support_union hj' fun h => hWitness (Or.inr (Or.inl h)),
       valuation_eq_one_of_not_mem_support_union hc0 fun h => hWitness (Or.inr (Or.inr h))⟩
-  have hCastNonneg2 := finsum_pred_eq_sum_indicator s (fun v => v.valuation F (j / 1728) ≠ 1 ∨ v.valuation F (j / 1728 - 1) ≠ 1)
+  have hJValFilter := finsum_pred_eq_sum_indicator s (fun v => v.valuation F (j / 1728) ≠ 1 ∨ v.valuation F (j / 1728 - 1) ≠ 1)
     (fun v => log (Ideal.absNorm v.asIdeal)) fun v hWitness => by
       obtain ⟨h1, h2, h3⟩ := hout v hWitness
       have := scaled_j_units_of_units (valuation_1728_eq_one_of_six_mul hp0 h3) h1 h2
       simp [this.1, this.2]
-  have iteratedExponentialAckBound := finsum_pred_eq_sum_indicator s (fun v => v.valuation F ((6 * p : ℕ) : F) ≠ 1)
+  have hSixPValFilter := finsum_pred_eq_sum_indicator s (fun v => v.valuation F ((6 * p : ℕ) : F) ≠ 1)
     (fun v => log (Ideal.absNorm v.asIdeal)) fun v hWitness h => h (hout v hWitness).2.2
   have EB := finsum_pred_eq_sum_indicator s (fun v => 1 < v.valuation F j)
     (fun v => log (Ideal.absNorm v.asIdeal)) fun v hWitness => by simp [(hout v hWitness).1]
-  have hPairAux2 := finsum_eq_sum_of_zero_outside2 s
+  have hWeightedMaxSum := finsum_eq_sum_of_zero_outside2 s
     (fun v => ((max 0 (projectiveVanishingOrder v j) : ℤ) : ℝ) * log (Ideal.absNorm v.asIdeal)) fun v hWitness => by
       simp [(order_zero_iff_valuation_eq_one hj).2 (hout v hWitness).1]
   have hSumJSub := finsum_eq_sum_of_zero_outside2 s
     (fun v => ((max 0 (projectiveVanishingOrder v (j - 1728)) : ℤ) : ℝ) * log (Ideal.absNorm v.asIdeal)) fun v hWitness => by
       simp [(order_zero_iff_valuation_eq_one hj').2 (hout v hWitness).2.1]
-  have hLocalBound24 := finsum_eq_sum_of_zero_outside2 s
+  have hWeightedLocalSum := finsum_eq_sum_of_zero_outside2 s
     (fun v => (localOrderWeight (6 * p) k j v : ℝ) * log (Ideal.absNorm v.asIdeal)) fun v hWitness => by
       obtain ⟨h1, h2, h3⟩ := hout v hWitness
       have ha := (order_zero_iff_valuation_eq_one hj).2 h1
@@ -307,36 +307,36 @@ theorem scaled_j_radical_bound_of_inputs : ScaledJRadicalBound := by
         rw [ite_eq_left (⟨h3, ha.ge⟩ : _ ∧ _), ha, hb]
         simp [orderWeight]
       simp [this]
-  obtain ⟨hJMem2, hsub, hM⟩ := hProductAux5 F j (6 * p) (by omega)
-  obtain ⟨hJPrimeMem, -, -⟩ := hProductAux5 F (j - 1728) 1 le_rfl
-  unfold logDenominatorRadical at hUpperEstimate
-  rw [iteratedExponentialAckBound] at hM
-  rw [EB] at hUpperEstimate
-  rw [hPairAux2] at hJMem2
-  rw [hSumJSub] at hJPrimeMem
-  rw [hLocalBound24] at hAux5
+  obtain ⟨primeSet, hsub, hM⟩ := hHeightAux F j (6 * p) (by omega)
+  obtain ⟨shiftedPrimeSet, -, -⟩ := hHeightAux F (j - 1728) 1 le_rfl
+  unfold logDenominatorRadical at hValGtOne3
+  rw [hSixPValFilter] at hM
+  rw [EB] at hValGtOne3
+  rw [hWeightedMaxSum] at primeSet
+  rw [hSumJSub] at shiftedPrimeSet
+  rw [hWeightedLocalSum] at hValFormula3
   have key := Finset.sum_le_sum (s := s) fun v _ =>
     scaled_j_local_radical_le v hj hj' (m := 6 * p) (k := k) (valuation_1728_eq_one_of_six_mul hp0) (hk' v)
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib,
     ← Finset.sum_div, ← Finset.sum_div, ← Finset.sum_div] at key
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hSixP : log ((6 * p : ℕ) : ℝ) = log 6 + log p := by
+  have hValSixP5 : log ((6 * p : ℕ) : ℝ) = log 6 + log p := by
     push_cast
     exact Real.log_mul (by norm_num) (by positivity)
-  have h6 : log 6 ≤ 2 * log 3 := by
+  have hLogSix2 : log 6 ≤ 2 * log 3 := by
     rw [← Real.log_rpow (by norm_num)]
     exact Real.log_le_log (by norm_num) (by norm_num)
-  have hConst3456 : log 3456 ≤ 8 * log 3 := by
+  have hLogConstantBound : log 3456 ≤ 8 * log 3 := by
     rw [← Real.log_rpow (by norm_num)]
     exact Real.log_le_log (by norm_num) (by norm_num)
-  rw [hSixP] at hM
+  rw [hValSixP5] at hM
   unfold logarithmicRadical2
-  rw [hCastNonneg2, add_mul]
+  rw [hJValFilter, add_mul]
   have hsplit : ∀ a b c d e D : ℝ,
       (a + b + c / 3 + d / 2 + e / 24) / D = a / D + b / D + c / D / 3 + d / D / 2 + e / D / 24 := by
     intros; ring
-  have hAux := div_le_div_of_nonneg_right key hd.le
-  rw [hsplit] at hAux
+  have hDivBound := div_le_div_of_nonneg_right key hd.le
+  rw [hsplit] at hDivBound
   linarith
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

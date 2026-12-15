@@ -42,20 +42,20 @@ theorem span_difference_equations_eq_top (hρ : Homogeneous2 ρ) (G : ω.importe
   obtain ⟨M, hM, hle⟩ := Ideal.exists_le_maximal _ hNonzero
   letI := Ideal.Quotient.field M
   set e := (Ideal.Quotient.mkₐ k M) ∘ X
-  have hZeroTerm : ∀ q ∈ differenceChartEquations G o o', aeval e q = 0 := fun q hq => by
+  have hEvalZero73 : ∀ q ∈ differenceChartEquations G o o', aeval e q = 0 := fun q hq => by
     rw [← DFunLike.congr_fun (aeval_unique (Ideal.Quotient.mkₐ k M)) q, Ideal.Quotient.mkₐ_eq_mk,
       Ideal.Quotient.eq_zero_iff_mem]
     exact hle (Ideal.subset_span hq)
-  have hRecover : ∀ (b : Fin (r + 1)) (s : Fin (r + 1) → Fin (r + 1) ⊕ Fin (r + 1)), ω.Λ b = ∅ →
+  have hEmptyCase : ∀ (b : Fin (r + 1)) (s : Fin (r + 1) → Fin (r + 1) ⊕ Fin (r + 1)), ω.Λ b = ∅ →
       (∀ i, rename s (ρ i) ∈ differenceChartEquations G o o') → X (s b) - 1 ∈ differenceChartEquations G o o' → ω.InChart2 b (e ∘ s) := by
-    intro b s hb hRhoAux5 hs
+    intro b s hb hsSpec hs
     refine ⟨hb, ?_, fun i => ?_⟩
-    · have h := hZeroTerm _ hs
+    · have h := hEvalZero73 _ hs
       rwa [map_sub, aeval_X, map_one, sub_eq_zero] at h
     · rw [← aeval_rename]
-      exact hZeroTerm _ (hRhoAux5 i)
-  have hx := hRecover o Sum.inl ho (fun i => Or.inl (Or.inl (Or.inl ⟨i, rfl⟩))) (Or.inl (Or.inr (Or.inl rfl)))
-  have hy := hRecover o' Sum.inr ho' (fun i => Or.inl (Or.inl (Or.inr ⟨i, rfl⟩)))
+      exact hEvalZero73 _ (hsSpec i)
+  have hx := hEmptyCase o Sum.inl ho (fun i => Or.inl (Or.inl (Or.inl ⟨i, rfl⟩))) (Or.inl (Or.inr (Or.inl rfl)))
+  have hy := hEmptyCase o' Sum.inr ho' (fun i => Or.inl (Or.inl (Or.inr ⟨i, rfl⟩)))
     (Or.inl (Or.inr (Or.inr rfl)))
   obtain ⟨P, hP⟩ := RationalPoint2.exists_point_of_equations hρ hx.2.2 ⟨o, ho, by rw [hx.2.1]; exact one_ne_zero⟩
   obtain ⟨Q, hQ⟩ := RationalPoint2.exists_point_of_equations hρ hy.2.2 ⟨o', ho', by rw [hy.2.1]; exact one_ne_zero⟩
@@ -63,7 +63,7 @@ theorem span_difference_equations_eq_top (hρ : Homogeneous2 ρ) (G : ω.importe
   obtain ⟨chartIdx, hoBound, hz⟩ := (G.sound _ P Q _ _ hP hQ j l hjl).has_open_chart
   apply hz
   rw [Sum.elim_comp_inl_inr]
-  exact hZeroTerm _ (Or.inr ⟨j, chartIdx, hoBound, rfl⟩)
+  exact hEvalZero73 _ (Or.inr ⟨j, chartIdx, hoBound, rfl⟩)
 
 theorem aeval_mem_valuation_subring5 {σ L : Type} [Field L] [Algebra k L] (O : ValuationSubring L) (p : MvPolynomial σ k)
     (hp : ∀ t ∈ p.coeffs, algebraMap k L t ∈ O) {x : σ → L} (hx : ∀ i, x i ∈ O) : aeval x p ∈ O := by
@@ -91,10 +91,10 @@ theorem integral_difference_of_sum_eq_one (G : ω.importedGroupLaw) {o o' : Fin 
     {f g : Fin n → MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) k} (hg : ∀ i, g i ∈ differenceChartEquations G o o')
     (hfg : ∑ i, f i * g i = 1) {L : Type} [Field L] [Algebra k L] (O : ValuationSubring L)
     (hf : ∀ i, ∀ t ∈ (f i).coeffs, algebraMap k L t ∈ O)
-    (hDistEq : ∀ j l, ∀ t ∈ (G.law j l).coeffs, algebraMap k L t ∈ O) {P Q : G.RationalPoint2 L} {x y}
-    (hx : ω.InChart2 o x) (hy : ω.InChart2 o' y) (hPx : P.Has2 x) (hQLe8 : Q.Has2 y) (hXIntegral : ∀ l, x l ∈ O)
-    (hY5 : ∀ l, y l ∈ O) : ∃ z, (P - Q).Has2 z ∧ HasIntegralChartWithEmptyBoundary ω.Λ O z := by
-  have hMemWitt : ∀ s, Sum.elim x y s ∈ O := fun s => by cases s <;> simp [hXIntegral, hY5]
+    (hCoeffsIntegral : ∀ j l, ∀ t ∈ (G.law j l).coeffs, algebraMap k L t ∈ O) {P Q : G.RationalPoint2 L} {x y}
+    (hx : ω.InChart2 o x) (hy : ω.InChart2 o' y) (hPx : P.Has2 x) (hQy2 : Q.Has2 y) (hXIntegral : ∀ l, x l ∈ O)
+    (hyIntegral5 : ∀ l, y l ∈ O) : ∃ z, (P - Q).Has2 z ∧ HasIntegralChartWithEmptyBoundary ω.Λ O z := by
+  have hSumMem : ∀ s, Sum.elim x y s ∈ O := fun s => by cases s <;> simp [hXIntegral, hyIntegral5]
   obtain ⟨j, chartIdx, hoBound, hv1⟩ : ∃ j chartIdx, ω.Λ chartIdx = ∅ ∧ 1 ≤ O.valuation (aeval (Sum.elim x y) (G.law j chartIdx)) := by
     by_contra hno
     push_neg at hno
@@ -104,23 +104,23 @@ theorem integral_difference_of_sum_eq_one (G : ω.importedGroupLaw) {o o' : Fin 
       · rw [h0, mul_zero, map_zero]
         exact zero_lt_one
       · rw [map_mul, hgi]
-        exact (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (aeval_mem_valuation_subring5 O _ (hf i) hMemWitt))).trans_lt
+        exact (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (aeval_mem_valuation_subring5 O _ (hf i) hSumMem))).trans_lt
           (hno j chartIdx hoBound)
     have h1 := congrArg (aeval (Sum.elim x y)) hfg
     simp only [map_sum, map_mul, map_one] at h1
     rw [h1, map_one] at hsum
     exact lt_irrefl _ hsum
   have hle : O.valuation (aeval (Sum.elim x y) (G.law j chartIdx)) ≤ 1 :=
-    (O.valuation_le_one_iff _).2 (aeval_mem_valuation_subring5 O _ (hDistEq j chartIdx) hMemWitt)
+    (O.valuation_le_one_iff _).2 (aeval_mem_valuation_subring5 O _ (hCoeffsIntegral j chartIdx) hSumMem)
   have h1 := le_antisymm hle hv1
   have hz : aeval (Sum.elim x y) (G.law j chartIdx) ≠ 0 := fun h0 => by
     rw [h0, map_zero] at h1
     exact zero_ne_one h1
   have hinv : (aeval (Sum.elim x y) (G.law j chartIdx))⁻¹ ∈ O := by
     rw [← O.valuation_le_one_iff, map_inv₀, h1, inv_one]
-  refine ⟨_, G.sound L P Q x y hPx hQLe8 j chartIdx hz, chartIdx, hoBound, hz, fun l => ?_⟩
+  refine ⟨_, G.sound L P Q x y hPx hQy2 j chartIdx hz, chartIdx, hoBound, hz, fun l => ?_⟩
   rw [div_eq_mul_inv]
-  exact mul_mem (aeval_mem_valuation_subring5 O _ (hDistEq j l) hMemWitt) hinv
+  exact mul_mem (aeval_mem_valuation_subring5 O _ (hCoeffsIntegral j l) hSumMem) hinv
 
 end IntegralDifferenceTransfer
 
@@ -139,32 +139,32 @@ theorem integral_difference_transfer : IntegralDifferenceTransfer := by
       exact ⟨n, f, fun i => g i, fun _ _ => ⟨fun i => (g i).2, hfg⟩⟩
     · exact ⟨0, Fin.elim0, Fin.elim0, fun ho ho' => (h ⟨ho, ho'⟩).elim⟩
   choose n f g hfg using hc
-  obtain ⟨pt0, hZeroChart, hz₀⟩ := (0 : G.RationalPoint2 k).2.2
+  obtain ⟨zeroIndex, hZeroCoord, hz₀⟩ := (0 : G.RationalPoint2 k).2.2
   set z₀ := (0 : G.RationalPoint2 k).1.rep
   refine ⟨(Finset.univ.biUnion fun p : Fin (r + 1) × Fin (r + 1) =>
       Finset.univ.biUnion fun i => (f p.1 p.2 i).coeffs) ∪
     (Finset.univ.biUnion fun p : Fin G.n × Fin (r + 1) => (G.law p.1 p.2).coeffs) ∪
-    Finset.univ.image (fun l => z₀ l / z₀ pt0), fun L _ _ O hT => ?_⟩
+    Finset.univ.image (fun l => z₀ l / z₀ zeroIndex), fun L _ _ O hT => ?_⟩
   have hf : ∀ o o' i, ∀ t ∈ (f o o' i).coeffs, algebraMap k L t ∈ O := fun o o' i t ht =>
     hT t (Finset.mem_union_left _ (Finset.mem_union_left _
       (Finset.mem_biUnion.2 ⟨(o, o'), Finset.mem_univ _, Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, ht⟩⟩)))
-  have hDistEq : ∀ j l, ∀ t ∈ (G.law j l).coeffs, algebraMap k L t ∈ O := fun j l t ht =>
+  have hCoeffsIntegral : ∀ j l, ∀ t ∈ (G.law j l).coeffs, algebraMap k L t ∈ O := fun j l t ht =>
     hT t (Finset.mem_union_left _ (Finset.mem_union_right _
       (Finset.mem_biUnion.2 ⟨(j, l), Finset.mem_univ _, ht⟩)))
   have hsub : ∀ P Q : G.RationalPoint2 L, (∃ x, P.Has2 x ∧ HasIntegralChartWithEmptyBoundary ω.Λ O x) → (∃ x, Q.Has2 x ∧ HasIntegralChartWithEmptyBoundary ω.Λ O x) →
       ∃ z, (P - Q).Has2 z ∧ HasIntegralChartWithEmptyBoundary ω.Λ O z := by
-    rintro P Q ⟨x, hPx, hx⟩ ⟨y, hQLe8, hy⟩
-    obtain ⟨o, x', hx', hPointAux3, hXIntegral⟩ := exists_integral_chart_rep hρ hPx hx
-    obtain ⟨o', y', hy', hyPrimeAux, hY5⟩ := exists_integral_chart_rep hρ hQLe8 hy
+    rintro P Q ⟨x, hPx, hx⟩ ⟨y, hQy2, hy⟩
+    obtain ⟨o, x', hx', hxSpec, hXIntegral⟩ := exists_integral_chart_rep hρ hPx hx
+    obtain ⟨o', y', hy', hyPrimeAux, hyIntegral5⟩ := exists_integral_chart_rep hρ hQy2 hy
     obtain ⟨hg, hfg'⟩ := hfg o o' hx'.1 hy'.1
-    exact integral_difference_of_sum_eq_one G hg hfg' O (hf o o') hDistEq hx' hy' hPointAux3 hyPrimeAux hXIntegral hY5
-  have hZeroTerm : ∃ x, (0 : G.RationalPoint2 L).Has2 x ∧ HasIntegralChartWithEmptyBoundary ω.Λ O x := by
+    exact integral_difference_of_sum_eq_one G hg hfg' O (hf o o') hCoeffsIntegral hx' hy' hxSpec hyPrimeAux hXIntegral hyIntegral5
+  have hEvalZero73 : ∃ x, (0 : G.RationalPoint2 L).Has2 x ∧ HasIntegralChartWithEmptyBoundary ω.Λ O x := by
     have h := G.map_has_coords hρ (Algebra.ofId k L) (RationalPoint2.has_rep (0 : G.RationalPoint2 k))
     rw [map_zero] at h
-    refine ⟨_, h, pt0, hZeroChart, (map_ne_zero _).2 hz₀, fun l => ?_⟩
+    refine ⟨_, h, zeroIndex, hZeroCoord, (map_ne_zero _).2 hz₀, fun l => ?_⟩
     rw [← map_div₀]
     exact hT _ (Finset.mem_union_right _ (Finset.mem_image.2 ⟨l, Finset.mem_univ _, rfl⟩))
-  refine ⟨AddSubgroup.ofSub {P | ∃ x, P.Has2 x ∧ HasIntegralChartWithEmptyBoundary ω.Λ O x} ⟨0, hZeroTerm⟩ fun P hP Q hQ => ?_,
+  refine ⟨AddSubgroup.ofSub {P | ∃ x, P.Has2 x ∧ HasIntegralChartWithEmptyBoundary ω.Λ O x} ⟨0, hEvalZero73⟩ fun P hP Q hQ => ?_,
     fun P x hP => ⟨fun ⟨y, hy, hI⟩ => integral_at_of_same_point hy hP hI, fun hI => ⟨x, hP, hI⟩⟩⟩
   obtain ⟨z, hz, hI⟩ := hsub P Q hP hQ
   exact ⟨z, by rwa [← sub_eq_add_neg], hI⟩

@@ -99,7 +99,7 @@ theorem doubledEmbed_inf_kernel (t : Matrix κ ι (𝓞 F)) (S : B.M.Sub ι) :
       ArithmeticModel.nsmul_eq_zero_of_mem_kernel (restrictScalarsMatrix ω t) (hBAdmissible2.st.e ι S) := by
     rw [map_inf, hBAdmissible2.st.comap, map_bot, IntegralMatrixExpansion.restrict_scalars_integral_matrix ω hBAdmissible2.b_eq]
     rfl
-  have hDataZ : ArithmeticModel.blockSum2 (ArithmeticModel.nsmul_eq_zero_of_mem_kernel (restrictScalarsMatrix ω t) (hBAdmissible2.st.e ι S))
+  have hComposedTerm : ArithmeticModel.blockSum2 (ArithmeticModel.nsmul_eq_zero_of_mem_kernel (restrictScalarsMatrix ω t) (hBAdmissible2.st.e ι S))
       (ArithmeticModel.nsmul_eq_zero_of_mem_kernel (restrictScalarsMatrix ω t) (hBAdmissible2.st.e ι S)) =
       ArithmeticModel.nsmul_eq_zero_of_mem_kernel (splitToPairMatrix ω e κ * Matrix.fromBlocks (restrictScalarsMatrix ω t) 0 0 (restrictScalarsMatrix ω t))
         (ArithmeticModel.blockSum2 (hBAdmissible2.st.e ι S) (hBAdmissible2.st.e ι S)) := by
@@ -107,7 +107,7 @@ theorem doubledEmbed_inf_kernel (t : Matrix κ ι (𝓞 F)) (S : B.M.Sub ι) :
     rw [MatrixAndDegreeTheory.intMatrixCast_mul, ← SubmoduleModel.Sub.comap_comap2, comap_split_bot,
       MatrixAndDegreeTheory.intMatrixCast_block_diag, MatrixAndDegreeTheory.blockSum_inf_ker_block_diag]
   unfold doubledEmbed
-  rw [hX, hDataZ, splitToPair_mul_block_expansion, MatrixAndDegreeTheory.image_kernel_mul]
+  rw [hX, hComposedTerm, splitToPair_mul_block_expansion, MatrixAndDegreeTheory.image_kernel_mul]
 
 theorem dim_doubledEmbed (S : B.M.Sub ι) : FiniteRankModel.size2 (doubledEmbed hBAdmissible2 e S) =
     2 * (finrank ℚ F : ℝ) * FiniteRankModel.size2 S := by

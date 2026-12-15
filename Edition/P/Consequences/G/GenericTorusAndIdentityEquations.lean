@@ -24,10 +24,10 @@ private theorem aeval_smul_of_is_homogeneous3 {R S σ : Type} [CommSemiring R] [
   classical
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 variable (t) in
@@ -106,15 +106,13 @@ theorem identity_equation_homogeneous (a : Fin t) : (identityEquation t a).IsHom
 theorem unit_eq_one_of_identity_equations {L : Type} [Field L] [Algebra ℚ L] {w : Fin t → Lˣ}
     (h : ∀ a, aeval (torusCoords w) (identityEquation t a) = 0) (a : Fin t) : (w a : L) = 1 := by
   have key : ((w a : L) - 1) ^ 2 = (w a : L) * aeval (torusCoords w) (identityEquation t a) := by
-    simp only [identityEquation, map_add, map_sub, aeval_X, restrict_coordinates_unit_index,
-        restrict_coordinates_inverse_index, restrict_coordinates_zero]
+    simp only [identityEquation, map_add, map_sub, aeval_X, restrict_coordinates_unit_index, restrict_coordinates_inverse_index, restrict_coordinates_zero]
     rw [mul_sub, mul_sub, mul_add, mul_inv_cancel₀ (w a).ne_zero]
     ring
   rw [h a, mul_zero] at key
   exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 key)
 
-theorem identity_equations_trdeg_drop_two : (forms2 ℚ 2).BaseLocusCodimensionAtLeastTwo (RationalFunctionField 2)
-    (identityEquation 2) := by
+theorem identity_equations_trdeg_drop_two : (forms2 ℚ 2).BaseLocusCodimensionAtLeastTwo (RationalFunctionField 2) (identityEquation 2) := by
   intro L _ _ b x hx hσ
   obtain ⟨rfl, h0, he⟩ := (in_chart_iff (k := ℚ)).1 hx
   obtain ⟨w, rfl⟩ := exists_units_of_normalized_coords he h0
@@ -132,8 +130,8 @@ theorem identity_equations_trdeg_drop_two : (forms2 ℚ 2).BaseLocusCodimensionA
     refine ⟨fun y => ?_⟩
     have hy : (y : L) ∈ (⊥ : IntermediateField ℚ L) := hbot ▸ y.2
     obtain ⟨q, hq⟩ := IntermediateField.mem_bot.1 hy
-    have hBnd : y = algebraMap ℚ _ q := Subtype.ext (by rw [← hq]; rfl)
-    rw [hBnd]
+    have hyEq : y = algebraMap ℚ _ q := Subtype.ext (by rw [← hq]; rfl)
+    rw [hyEq]
     exact isAlgebraic_algebraMap q
   rw [trdeg_eq_zero_iff.2 halg, zero_add]
   have hind : AlgebraicIndependent ℚ (fun i : Fin 2 => (variableUnit 2 i : RationalFunctionField 2)) :=
@@ -169,18 +167,17 @@ private theorem exists_iterate_valuation_ge_one {K : Type} [Field K] [Algebra �
     ∃ n, 1 ≤ O.valuation ((List.replicate n D).foldr (fun D g => D g) f) := by
   by_contra hNonzero
   push_neg at hNonzero
-  have hPointwise : ∀ (c : ℚ) (g : K), O.valuation g < 1 → O.valuation (algebraMap ℚ K c * g) < 1 := fun c g hg => by
+  have hValMulLt : ∀ (c : ℚ) (g : K), O.valuation g < 1 → O.valuation (algebraMap ℚ K c * g) < 1 := fun c g hg => by
     rw [map_mul]
     exact lt_of_le_of_lt (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (hO c))) hg
-  have h0 := hPointwise c₀ f (hNonzero 0)
-  have h1 := hPointwise c₁ (D f) (hNonzero 1)
-  have h2 := hPointwise c₂ (D (D f)) (hNonzero 2)
+  have h0 := hValMulLt c₀ f (hNonzero 0)
+  have h1 := hValMulLt c₁ (D f) (hNonzero 1)
+  have h2 := hValMulLt c₂ (D (D f)) (hNonzero 2)
   have hlt := O.valuation.map_add_lt (O.valuation.map_add_lt h0 h1) h2
   rw [h, map_one] at hlt
   exact lt_irrefl _ hlt
 
-theorem exists_generated_preimage (O : ValuationSubring (RationalFunctionField t)) (hO : ∀ c : ℚ,
-    algebraMap ℚ (RationalFunctionField t) c ∈ O)
+theorem exists_generated_preimage (O : ValuationSubring (RationalFunctionField t)) (hO : ∀ c : ℚ, algebraMap ℚ (RationalFunctionField t) c ∈ O)
     (a : Fin t) {b : Fin (t + t + 1)} (hb : b = 0 ∨ b = unitIndex a ∨ b = inverseIndex a) :
     ∃ n, 1 ≤ O.valuation ((List.replicate n (eulerDerivation t a)).foldr (fun D g => D g)
       (aeval (fun l => genericTorusCoordinates t l / genericTorusCoordinates t b) (identityEquation t a))) := by
@@ -189,10 +186,8 @@ theorem exists_generated_preimage (O : ValuationSubring (RationalFunctionField t
   have hP : eulerDerivation t a P = P := euler_derivation_variable a
   have hQ : eulerDerivation t a P⁻¹ = -P⁻¹ := euler_derivation_inv_variable a
   have hf : aeval (fun l => genericTorusCoordinates t l / genericTorusCoordinates t b) (identityEquation t a) =
-      P / genericTorusCoordinates t b + P⁻¹ / genericTorusCoordinates t b - 1 / genericTorusCoordinates t b -
-          1 / genericTorusCoordinates t b := by
-    simp only [identityEquation, map_add, map_sub, aeval_X, genericTorusCoordinates, restrict_coordinates_unit_index,
-        restrict_coordinates_inverse_index, restrict_coordinates_zero]
+      P / genericTorusCoordinates t b + P⁻¹ / genericTorusCoordinates t b - 1 / genericTorusCoordinates t b - 1 / genericTorusCoordinates t b := by
+    simp only [identityEquation, map_add, map_sub, aeval_X, genericTorusCoordinates, restrict_coordinates_unit_index, restrict_coordinates_inverse_index, restrict_coordinates_zero]
     rfl
   rcases hb with rfl | rfl | rfl
   · have hf' : aeval (fun l => genericTorusCoordinates t l / genericTorusCoordinates t 0) (identityEquation t a) = P + P⁻¹ - 1 - 1 := by
@@ -223,24 +218,20 @@ theorem exists_generated_preimage (O : ValuationSubring (RationalFunctionField t
       map_zero, map_div₀, map_one, map_ofNat]
     ring
 
-theorem identity_equations_valuation_condition [NeZero t] : (forms2 ℚ t).HasValuationDerivativeWitness 0
-    (genericTorusCoordinates t) (identityEquation t) := by
+theorem identity_equations_valuation_condition [NeZero t] : (forms2 ℚ t).HasValuationDerivativeWitness 0 (genericTorusCoordinates t) (identityEquation t) := by
   intro O b hO _ _
   obtain ⟨a, hb⟩ : ∃ a, b = 0 ∨ b = unitIndex a ∨ b = inverseIndex a := by
     rcases index_cases b with h | ⟨a, h⟩ | ⟨a, h⟩
     exacts [⟨0, Or.inl h⟩, ⟨a, Or.inr (Or.inl h)⟩, ⟨a, Or.inr (Or.inr h)⟩]
   obtain ⟨n, hn⟩ := exists_generated_preimage O hO a hb
-  exact ⟨a, List.replicate n (eulerDerivation t a), fun D hD a' =>
-      (List.eq_of_mem_replicate hD) ▸ form_value_euler_mem_rat_range a a', hn⟩
+  exact ⟨a, List.replicate n (eulerDerivation t a), fun D hD a' => (List.eq_of_mem_replicate hD) ▸ form_value_euler_mem_rat_range a a', hn⟩
 
 end TorusSurfaceExample
 
 open TorusSurfaceExample in
 theorem exists_torus_surface_witness : ∃ ξ : Fin (2 + 2 + 1) → RationalFunctionField 2, (forms2 ℚ 2).IsGenericPoint2 0 ξ ∧
-    (∀ a, (identityEquation 2 a).IsHomogeneous 1) ∧ (forms2 ℚ 2).BaseLocusCodimensionAtLeastTwo (RationalFunctionField 2)
-        (identityEquation 2) ∧
+    (∀ a, (identityEquation 2 a).IsHomogeneous 1) ∧ (forms2 ℚ 2).BaseLocusCodimensionAtLeastTwo (RationalFunctionField 2) (identityEquation 2) ∧
     (forms2 ℚ 2).HasValuationDerivativeWitness 0 ξ (identityEquation 2) :=
-  ⟨genericTorusCoordinates 2, generic_torus_is_generic_point 2, identity_equation_homogeneous,
-      identity_equations_trdeg_drop_two, identity_equations_valuation_condition⟩
+  ⟨genericTorusCoordinates 2, generic_torus_is_generic_point 2, identity_equation_homogeneous, identity_equations_trdeg_drop_two, identity_equations_valuation_condition⟩
 
 end ArithmeticResults.LogCotangent2

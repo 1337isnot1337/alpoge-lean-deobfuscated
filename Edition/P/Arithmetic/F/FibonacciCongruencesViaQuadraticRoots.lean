@@ -45,11 +45,11 @@ lemma root_pow_succ_eq_fib (n : ℕ) : (AdjoinRoot.root (fibPolynomial p)) ^ (n 
 lemma root_linear_combination_eq_zero (a b : ZMod p)
     (h : AdjoinRoot.of (fibPolynomial p) a * AdjoinRoot.root (fibPolynomial p) +
       AdjoinRoot.of (fibPolynomial p) b = 0) : a = 0 ∧ b = 0 := by
-  have hAuxBound6 : AdjoinRoot.mk (fibPolynomial p) (C a * X + C b) = 0 := by
+  have hLinZero : AdjoinRoot.mk (fibPolynomial p) (C a * X + C b) = 0 := by
     simpa [AdjoinRoot.mk_X, AdjoinRoot.mk_C] using h
-  rw [AdjoinRoot.mk_eq_zero] at hAuxBound6
+  rw [AdjoinRoot.mk_eq_zero] at hLinZero
   have hq : C a * X + C b = 0 := by
-    refine eq_zero_of_dvd_of_degree_lt hAuxBound6 ?_
+    refine eq_zero_of_dvd_of_degree_lt hLinZero ?_
     rw [fibPolynomial_degree]
     exact lt_of_le_of_lt degree_linear_le (by decide)
   have h0 := congrArg (coeff · 0) hq
@@ -72,16 +72,16 @@ lemma two_mul_root_pow_prime (hp2 : p ≠ 2) :
     omega
   have hs : (2 * AdjoinRoot.root (fibPolynomial p) - 1) ^ 2 = 5 := by
     linear_combination 4 * root_sq_eq_root_add_one p
-  have homogeneous_eq_span_variable_pow : (2 * AdjoinRoot.root (fibPolynomial p) - 1) ^ p =
+  have hFrobRoot : (2 * AdjoinRoot.root (fibPolynomial p) - 1) ^ p =
       5 ^ (p / 2) * (2 * AdjoinRoot.root (fibPolynomial p) - 1) := by
     rw [(congrArg _ hpk : _ ^ p = _ ^ (2 * (p / 2) + 1)), pow_succ, pow_mul, hs]
   have h2 : (2 : FibRootAlgebra p) ^ p = 2 := by
     have h := congrArg (AdjoinRoot.of (fibPolynomial p)) (ZMod.pow_card (2 : ZMod p))
     rwa [map_pow, map_ofNat] at h
-  have hFrob2 := add_pow_char (1 : FibRootAlgebra p) (2 * AdjoinRoot.root (fibPolynomial p) - 1) p
-  rw [one_pow, homogeneous_eq_span_variable_pow, show (1 : FibRootAlgebra p) + (2 * AdjoinRoot.root (fibPolynomial p) - 1) =
-    2 * AdjoinRoot.root (fibPolynomial p) by ring, mul_pow, h2] at hFrob2
-  exact hFrob2
+  have hAddPow := add_pow_char (1 : FibRootAlgebra p) (2 * AdjoinRoot.root (fibPolynomial p) - 1) p
+  rw [one_pow, hFrobRoot, show (1 : FibRootAlgebra p) + (2 * AdjoinRoot.root (fibPolynomial p) - 1) =
+    2 * AdjoinRoot.root (fibPolynomial p) by ring, mul_pow, h2] at hAddPow
+  exact hAddPow
 
 end FibonacciPrimeCongruence
 
@@ -90,12 +90,12 @@ theorem fib_prime_congruence : FibonacciPrimeCongruence := by
   intro p hp hp2
   have := Fact.mk hp
   obtain ⟨q, hq⟩ : ∃ q, p = q + 1 := ⟨p - 1, by have := hp.two_le; omega⟩
-  have hEvalMap6 := root_pow_succ_eq_fib p q
-  rw [← hq] at hEvalMap6
-  have hLin2 := root_linear_combination_eq_zero p (2 * Nat.fib p - 2 * 5 ^ (p / 2))
+  have hFibRel := root_pow_succ_eq_fib p q
+  rw [← hq] at hFibRel
+  have hDvd := root_linear_combination_eq_zero p (2 * Nat.fib p - 2 * 5 ^ (p / 2))
     (2 * Nat.fib q - 1 + 5 ^ (p / 2)) (by
       simp only [map_sub, map_mul, map_add, map_natCast, map_pow, map_ofNat, map_one]
-      linear_combination two_mul_root_pow_prime p hp2 - 2 * hEvalMap6)
+      linear_combination two_mul_root_pow_prime p hp2 - 2 * hFibRel)
   have hTwoNeZero : (2 : ZMod p) ≠ 0 := by
     intro h
     have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).1 (by exact_mod_cast h)
@@ -103,11 +103,11 @@ theorem fib_prime_congruence : FibonacciPrimeCongruence := by
     have := hp.two_le
     omega
   have hA : (Nat.fib p : ZMod p) = 5 ^ (p / 2) :=
-    mul_left_cancel₀ hTwoNeZero (by linear_combination hLin2.1)
+    mul_left_cancel₀ hTwoNeZero (by linear_combination hDvd.1)
   refine ⟨hA, ?_⟩
-  have hFiberSum : Nat.fib (p + 1) = Nat.fib q + Nat.fib p := by
+  have hFibSucc : Nat.fib (p + 1) = Nat.fib q + Nat.fib p := by
     rw [hq, Nat.fib_add_two]
-  rw [hFiberSum, Nat.cast_add]
-  linear_combination 2 * hA + hLin2.2
+  rw [hFibSucc, Nat.cast_add]
+  linear_combination 2 * hA + hDvd.2
 
 end ArithmeticCore.ExplicitTowerInstances

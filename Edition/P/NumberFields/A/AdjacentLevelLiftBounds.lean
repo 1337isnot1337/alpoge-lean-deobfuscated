@@ -27,7 +27,7 @@ private theorem kappa_nonneg_le_half_lam_sq (hN : L.ParameterConditions) : 0 ≤
 
 private theorem h_bounds (hN : L.ParameterConditions) :
     0 ≤ L.h ∧ n * L.κ₁ * (3 * L.x + 1) ≤ L.h ∧ 2 * (n * L.κ₁ * (2 * L.J) + L.h) ≤ L.top := by
-  obtain ⟨hkReal, hBound⟩ := kappa_nonneg_le_half_lam_sq hN
+  obtain ⟨hkPos24, hBound⟩ := kappa_nonneg_le_half_lam_sq hN
   have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast hN.sizes2.1
   have hn : (10 : ℝ) * n ≤ L.U := by exact_mod_cast hN.sizes2.2.2
   have hx : (L.U : ℝ) ≤ L.x := hN.size.2.2.2
@@ -130,13 +130,13 @@ private theorem step_weight_le_and_le_top {κ x z l h N top J j : ℝ} (hk : 0 �
 
 private theorem lift_adjacent_combine (hBasicLift : BasicLiftProperties) (hScaleAssembly : ScaleAssembly) (hN : L.ParameterConditions) {𝒜 : Type}
     [Fintype 𝒜] [DecidableEq 𝒜] (hXAux hYAux10 : 𝒜 → ℝ) (w : 𝒜 → A.CoordPolynomial) (j : Fin n) (D D' : ℝ) (c c' : ℕ)
-    (hD : 0 ≤ D) (hD' : 0 ≤ D') (hValid : L.withinBounds (Sum.elim hXAux hYAux10) (sumWeightVector (Pi.single ((), j) 1)
+    (hD : 0 ≤ D) (hD' : 0 ≤ D') (hLinear17 : L.withinBounds (Sum.elim hXAux hYAux10) (sumWeightVector (Pi.single ((), j) 1)
       fun q : Unit × Fin n => if (q.2 : ℕ) + 1 = j then 1 else 0) (D + D') (c + c'))
     (hX : L.Lift hXAux (fun _ : Unit => w) (Pi.single ((), j) 1) D c)
     (hY : L.Lift hYAux10 (fun _ : Unit => w) (fun q => if (q.2 : ℕ) + 1 = j then 1 else 0) D' c') :
     L.Lift (Sum.elim hXAux hYAux10) (fun b => cond b (Sum.elim 0 w) (Sum.elim w 0)) (adjacentLevelWeights j)
       (D + D') (c + c' + 1) := by
-  have hS := hScaleAssembly L hN hXAux hYAux10 (fun _ : Unit => w) (fun _ : Unit => w) _ _ D D' c c' hD hD' hValid hX hY
+  have hS := hScaleAssembly L hN hXAux hYAux10 (fun _ : Unit => w) (fun _ : Unit => w) _ _ D D' c c' hD hD' hLinear17 hX hY
   have h1 := (((hBasicLift L hN).2 (Sum.elim hXAux hYAux10) _).2 _ _ _ hS).2.1
     (fun b : Bool => cond b (Sum.inr ()) (Sum.inl ()))
     (by intro a b h; cases a <;> cases b <;> simp_all)
@@ -149,7 +149,7 @@ private theorem lift_adjacent_combine (hBasicLift : BasicLiftProperties) (hScale
 
 private theorem lift_drop_scaled_copy (hBasicLift : BasicLiftProperties) (hLiftStep4 : LiftDistance) (hN : L.ParameterConditions)
     {𝒜 : Type} [Fintype 𝒜] [DecidableEq 𝒜] (hXAux hYAux10 : 𝒜 → ℝ) (w : 𝒜 → A.CoordPolynomial) (i₀ : 𝒜)
-    (hw : w i₀ = 1) (j : Fin n) (u : ℕ) (D : ℝ) (c : ℕ) (hValid : L.withinBounds (Sum.elim hXAux hYAux10)
+    (hw : w i₀ = 1) (j : Fin n) (u : ℕ) (D : ℝ) (c : ℕ) (hLinear17 : L.withinBounds (Sum.elim hXAux hYAux10)
       (fun q : (Unit ⊕ Unit) × Fin n =>
         adjacentLevelWeights j (Sum.elim (fun _ => false) (fun _ => true) q.1, q.2)) D c)
     (hX : (u : ℝ) * Real.exp (3 * L.x) ≤ Real.exp (hXAux i₀))
@@ -177,7 +177,7 @@ private theorem lift_drop_scaled_copy (hBasicLift : BasicLiftProperties) (hLiftS
     (fun _ : Unit => Sum.elim 0 w) (fun q : (Unit ⊕ Unit) × Fin n =>
       adjacentLevelWeights j (Sum.elim (fun _ => false) (fun _ => true) q.1, q.2))
     (fun _ => Sum.elim (Pi.single i₀ (-(u : ℤ))) (Pi.single i₀ 1))
-    D c hValid ?_ ?_ (by rw [hDet]; exact one_ne_zero) ?_ ?_ h1
+    D c hLinear17 ?_ ?_ (by rw [hDet]; exact one_ne_zero) ?_ ?_ h1
   · simpa using le_trans (by norm_num) hN.sizes2.1
   · intro α β
     simp [tripleForm, Fintype.sum_sum_type, Pi.single_apply, hw]
@@ -198,16 +198,16 @@ theorem lift_doubling_step_holds : liftDoublingStep := by
   have hzNonneg : 0 ≤ z := by linarith
   obtain ⟨hu1, hCoord, hCoordAux, hLogNonneg, huAux⟩ := convolve_matrix_log_bounds hzNonneg
   generalize LiftParameters.convolveMatrix z = u at hY hu1 hCoord hCoordAux hLogNonneg huAux
-  obtain ⟨hkReal, -⟩ := kappa_nonneg_le_half_lam_sq hN
+  obtain ⟨hkPos24, -⟩ := kappa_nonneg_le_half_lam_sq hN
   obtain ⟨hhNonneg2, hHLe10, hSpec⟩ := h_bounds hN
   have hcard : Fintype.card (Unit ⊕ Unit) ≤ L.N := by simpa using hN2
   have hjn : ((j : ℕ) : ℝ) + 1 ≤ n := by exact_mod_cast j.isLt
   have hj0 : (0 : ℝ) ≤ (j : ℕ) := Nat.cast_nonneg _
-  obtain ⟨hLow, htop⟩ := step_weight_le_and_le_top hkReal hj0 hjn (by linarith) hCoord hCoordAux hzNonneg hzJ hHLe10 hSpec
+  obtain ⟨hLow, htop⟩ := step_weight_le_and_le_top hkPos24 hj0 hjn (by linarith) hCoord hCoordAux hzNonneg hzJ hHLe10 hSpec
   have hD0 : 0 ≤ (((j : ℕ) : ℝ) + 1) * L.κ₁ * (z / 2 + 3 * L.x) := by positivity
   have hProdNonneg : 0 ≤ ((j : ℕ) : ℝ) * L.κ₁ * (z - Real.log u) :=
-    mul_nonneg (mul_nonneg hj0 hkReal) (by linarith)
-  have hlk : 0 ≤ L.κ₁ * Real.log u := mul_nonneg hkReal hLogNonneg
+    mul_nonneg (mul_nonneg hj0 hkPos24) (by linarith)
+  have hlk : 0 ≤ L.κ₁ * Real.log u := mul_nonneg hkPos24 hLogNonneg
   have hLift : L.Lift (fun _ : Unit => z - Real.log u) (fun _ _ : Unit => (1 : A.CoordPolynomial))
       (fun q => if (q.2 : ℕ) + 1 = j then 1 else 0) (((j : ℕ) : ℝ) * L.κ₁ * (z - Real.log u))
       c' := by

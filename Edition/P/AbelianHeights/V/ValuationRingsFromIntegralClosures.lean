@@ -39,9 +39,9 @@ theorem polynomial_tail_integral_at_root {R Ω : Type*} [CommRing R] [Field Ω] 
       simp only [smul_eq_mul]
       have hmn : (m : ℕ) ≤ n := Nat.lt_succ_iff.mp m.isLt
       by_cases hm : j ≤ (m : ℕ)
-      · set WeightedMaximum := ∑ i ∈ (Finset.range (n + 1)).filter (fun i => ¬ j < i),
+      · set tailSum := ∑ i ∈ (Finset.range (n + 1)).filter (fun i => ¬ j < i),
           algebraMap R Ω (g.coeff i) * x ^ (i + m - j) with hS2
-        have key : x ^ j * (Y * x ^ (m : ℕ)) + x ^ j * WeightedMaximum = x ^ (m : ℕ) * aeval x g := by
+        have key : x ^ j * (Y * x ^ (m : ℕ)) + x ^ j * tailSum = x ^ (m : ℕ) * aeval x g := by
           rw [aeval_eq_sum_range, ← hn, Finset.mul_sum, hY, Finset.sum_mul, Finset.mul_sum,
             Finset.mul_sum,
             ← Finset.sum_filter_add_sum_filter_not (Finset.range (n + 1)) (fun i => j < i)]
@@ -57,16 +57,16 @@ theorem polynomial_tail_integral_at_root {R Ω : Type*} [CommRing R] [Field Ω] 
                 rw [← pow_add, eq_div_iff (pow_ne_zero _ hx), ← pow_add]; congr 1; omega]
             field_simp
         rw [hg, mul_zero, ← mul_add, mul_eq_zero] at key
-        have hY3 : Y * x ^ (m : ℕ) = -WeightedMaximum :=
+        have hYEq : Y * x ^ (m : ℕ) = -tailSum :=
           eq_neg_of_add_eq_zero_left (key.resolve_left (pow_ne_zero _ hx))
-        rw [hY3]
+        rw [hYEq]
         refine N.neg_mem (N.sum_mem fun i hi => hmem _ _ ?_)
         have := (Finset.mem_filter.mp hi).2
         omega
       · rw [hY, Finset.sum_mul]
         refine N.sum_mem fun i hi => ?_
         have hi' := Finset.mem_filter.mp hi
-        have hBounds2 : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi'.1)
+        have hiLe : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi'.1)
         rw [mul_assoc, ← pow_add]
         exact hmem _ _ (by omega)
     | zero => simp
@@ -123,7 +123,7 @@ theorem exists_algebraic_residue_lift (u : algClosureRatFunc k) (P : Ideal (inte
     exact minpoly.aeval k _
   set g := f.map (algebraMap k (algClosureRatFunc k)) with hg
   have hgm : g.Monic := hfm.map _
-  have hRoot5 : ∀ c ∈ g.roots, IsAlgebraic k c ∧ c ∈ integralClosureOver u := by
+  have hRootsAlg : ∀ c ∈ g.roots, IsAlgebraic k c ∧ c ∈ integralClosureOver u := by
     intro c hc
     have hc0 : aeval c f = 0 := by
       rw [aeval_def, ← eval_map]; exact (mem_roots hgm.ne_zero).mp hc
@@ -137,8 +137,8 @@ theorem exists_algebraic_residue_lift (u : algClosureRatFunc k) (P : Ideal (inte
   by_contra hNonzero
   push Not at hNonzero
   let L : Multiset (integralClosureOver u) :=
-    g.roots.attach.map (fun c => x - ⟨c.1, (hRoot5 c.1 c.2).2⟩)
-  have hProdBound : L.prod = aeval x f := by
+    g.roots.attach.map (fun c => x - ⟨c.1, (hRootsAlg c.1 c.2).2⟩)
+  have hProdEq : L.prod = aeval x f := by
     apply Subtype.ext
     rw [heval]
     have := map_multiset_prod (integralClosureOver u).val L
@@ -146,9 +146,9 @@ theorem exists_algebraic_residue_lift (u : algClosureRatFunc k) (P : Ideal (inte
     rw [this, Multiset.map_map]
     show (g.roots.attach.map (fun c => x.1 - c.1)).prod = _
     rw [Multiset.attach_map_val' _ (fun c => x.1 - c)]
-  obtain ⟨y, hyL, hyAux2⟩ := (hP.isPrime.multiset_prod_mem_iff_exists_mem L).mp (hProdBound ▸ hfP)
+  obtain ⟨y, hyL, hyNotMem6⟩ := (hP.isPrime.multiset_prod_mem_iff_exists_mem L).mp (hProdEq ▸ hfP)
   obtain ⟨c, _, rfl⟩ := Multiset.mem_map.mp hyL
-  exact hNonzero _ (hRoot5 c.1 c.2).1 hyAux2
+  exact hNonzero _ (hRootsAlg c.1 c.2).1 hyNotMem6
 
 theorem parameter_or_inverse_transcendental (u : algClosureRatFunc k) (hu : u = rationalVariable k ∨ u = (rationalVariable k)⁻¹) :
     Transcendental k u := by
@@ -165,7 +165,7 @@ theorem ratfunc_mem_parameter_field (u : algClosureRatFunc k) (hu : u = rational
     rcases hu with rfl | rfl
     · exact IntermediateField.mem_adjoin_simple_self k _
     · simpa using inv_mem (IntermediateField.mem_adjoin_simple_self k (rationalVariable k)⁻¹)
-  have hPolyBound4 : ∀ q : k[X], algebraMap (RatFunc k) (algClosureRatFunc k) (algebraMap k[X] (RatFunc k) q) ∈
+  have hAlgebraic36 : ∀ q : k[X], algebraMap (RatFunc k) (algClosureRatFunc k) (algebraMap k[X] (RatFunc k) q) ∈
       IntermediateField.adjoin k {u} := by
     intro q
     induction q using Polynomial.induction_on' with
@@ -176,11 +176,10 @@ theorem ratfunc_mem_parameter_field (u : algClosureRatFunc k) (hu : u = rational
       rw [C_eq_algebraMap, ← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply]
       exact IntermediateField.algebraMap_mem _ a
   rw [← RatFunc.num_div_denom z, map_div₀]
-  exact div_mem (hPolyBound4 _) (hPolyBound4 _)
+  exact div_mem (hAlgebraic36 _) (hAlgebraic36 _)
 
 open IntermediateField.algebraAdjoinAdjoin in
-theorem algebraic_over_parameter_algebra (u : algClosureRatFunc k) (hu : u = rationalVariable k ∨
-    u = (rationalVariable k)⁻¹) (x : algClosureRatFunc k) :
+theorem algebraic_over_parameter_algebra (u : algClosureRatFunc k) (hu : u = rationalVariable k ∨ u = (rationalVariable k)⁻¹) (x : algClosureRatFunc k) :
     IsAlgebraic (Algebra.adjoin k {u}) x := by
   let φ : RatFunc k →+* IntermediateField.adjoin k {u} :=
     (algebraMap (RatFunc k) (algClosureRatFunc k)).codRestrict _ (ratfunc_mem_parameter_field u hu)
@@ -192,74 +191,73 @@ theorem algebraic_over_parameter_algebra (u : algClosureRatFunc k) (hu : u = rat
   exact (IsFractionRing.isAlgebraic_iff (Algebra.adjoin k {u}) (IntermediateField.adjoin k {u})
     (algClosureRatFunc k)).mpr hE
 
-theorem exists_poly_coeff_not_mem (u : algClosureRatFunc k) (hu : u = rationalVariable k ∨
-    u = (rationalVariable k)⁻¹) (P : Ideal (integralClosureOver u))
+theorem exists_poly_coeff_not_mem (u : algClosureRatFunc k) (hu : u = rationalVariable k ∨ u = (rationalVariable k)⁻¹) (P : Ideal (integralClosureOver u))
     (hP : P.IsMaximal) (x : algClosureRatFunc k) :
     ∃ g : (integralClosureOver u)[X], aeval x g = 0 ∧ ∃ j, g.coeff j ∉ P := by
   classical
-  let hFixed8 : Algebra.adjoin k {u} := ⟨u, Algebra.self_mem_adjoin_singleton k u⟩
-  let chart_reciprocal_coord : k[X] →+* Algebra.adjoin k {u} := (aeval hFixed8).toRingHom
-  have hPsiNonneg : ∀ q, (chart_reciprocal_coord q : algClosureRatFunc k) = aeval u q := fun q => Polynomial.aeval_subalgebra_coe q _ _
-  have hsurj : Function.Surjective chart_reciprocal_coord := by
+  let uElem : Algebra.adjoin k {u} := ⟨u, Algebra.self_mem_adjoin_singleton k u⟩
+  let evalHom : k[X] →+* Algebra.adjoin k {u} := (aeval uElem).toRingHom
+  have hCoeAeval : ∀ q, (evalHom q : algClosureRatFunc k) = aeval u q := fun q => Polynomial.aeval_subalgebra_coe q _ _
+  have hsurj : Function.Surjective evalHom := by
     rintro ⟨a, ha⟩
     rw [Algebra.adjoin_singleton_eq_range_aeval] at ha
     obtain ⟨q, hq⟩ := ha
-    exact ⟨q, Subtype.ext ((hPsiNonneg q).trans hq)⟩
-  let ψ : k[X] →+* integralClosureOver u := (algebraMap (Algebra.adjoin k {u}) (integralClosureOver u)).comp chart_reciprocal_coord
-  have hψ : ∀ q, (ψ q : algClosureRatFunc k) = aeval u q := hPsiNonneg
-  obtain ⟨hStepAux5, hGcdNeZero, hWitnessSpec12⟩ := algebraic_over_parameter_algebra u hu x
-  obtain ⟨G, hG⟩ := Polynomial.map_surjective chart_reciprocal_coord hsurj hStepAux5
-  have hGNe : G ≠ 0 := by rintro rfl; exact hGcdNeZero (by simp [← hG])
-  have hGAtX : aeval x (G.map ψ) = 0 := by
+    exact ⟨q, Subtype.ext ((hCoeAeval q).trans hq)⟩
+  let ψ : k[X] →+* integralClosureOver u := (algebraMap (Algebra.adjoin k {u}) (integralClosureOver u)).comp evalHom
+  have hψ : ∀ q, (ψ q : algClosureRatFunc k) = aeval u q := hCoeAeval
+  obtain ⟨annPoly, hNonzero2, hWitnessSpec12⟩ := algebraic_over_parameter_algebra u hu x
+  obtain ⟨G, hG⟩ := Polynomial.map_surjective evalHom hsurj annPoly
+  have hGNe : G ≠ 0 := by rintro rfl; exact hNonzero2 (by simp [← hG])
+  have hGMap : aeval x (G.map ψ) = 0 := by
     rw [← Polynomial.map_map, hG, aeval_def, eval₂_map]; exact hWitnessSpec12
   have hc : G.content ≠ 0 := fun h => hGNe (Polynomial.content_eq_zero_iff.mp h)
-  have hGAux15 : aeval x (G.primPart.map ψ) = 0 := by
-    have h := hGAtX
+  have hPrimPart : aeval x (G.primPart.map ψ) = 0 := by
+    have h := hGMap
     rw [Polynomial.eq_C_content_mul_primPart G, Polynomial.map_mul, Polynomial.map_C, aeval_mul,
       aeval_C] at h
     refine (mul_eq_zero.mp h).resolve_left ?_
     show (ψ G.content : algClosureRatFunc k) ≠ 0
     rw [hψ]
     exact fun h0 => parameter_or_inverse_transcendental u hu ⟨_, hc, h0⟩
-  refine ⟨G.primPart.map ψ, hGAux15, ?_⟩
-  by_contra imported_bound_spec
-  push Not at imported_bound_spec
+  refine ⟨G.primPart.map ψ, hPrimPart, ?_⟩
+  by_contra hCoeffMem67
+  push Not at hCoeffMem67
   let p' := P.comap ψ
-  have hVanish5 : ∀ j, G.primPart.coeff j ∈ p' := fun j => by
-    have := imported_bound_spec j; rwa [Polynomial.coeff_map] at this
+  have hCoeffMem : ∀ j, G.primPart.coeff j ∈ p' := fun j => by
+    have := hCoeffMem67 j; rwa [Polynomial.coeff_map] at this
   have hPrimeNeTop : p' ≠ ⊤ := fun h => hP.ne_top (by
     rw [Ideal.eq_top_iff_one]
     have : (1 : k[X]) ∈ p' := h ▸ Submodule.mem_top
     simpa [p'] using this)
   have hdvd : Polynomial.C (Submodule.IsPrincipal.generator p') ∣ G.primPart :=
     (Polynomial.C_dvd_iff_dvd_coeff _ _).mpr fun j =>
-      (Submodule.IsPrincipal.mem_iff_generator_dvd p').mp (hVanish5 j)
+      (Submodule.IsPrincipal.mem_iff_generator_dvd p').mp (hCoeffMem j)
   have hunit := Polynomial.isPrimitive_primPart G _ hdvd
   exact hPrimeNeTop (Ideal.eq_top_of_isUnit_mem _ (Submodule.IsPrincipal.generator_mem p') hunit)
 
 theorem exists_valuation_of_local_relations (u : algClosureRatFunc k) (P : Ideal (integralClosureOver u)) (hP : P.IsMaximal)
-    (hPolyBound4 : ∀ x : algClosureRatFunc k, ∃ g : (integralClosureOver u)[X], aeval x g = 0 ∧ ∃ j, g.coeff j ∉ P) :
+    (hAlgebraic36 : ∀ x : algClosureRatFunc k, ∃ g : (integralClosureOver u)[X], aeval x g = 0 ∧ ∃ j, g.coeff j ∉ P) :
     ∃ O : ValuationSubring (algClosureRatFunc k), (∀ x, x ∈ O ↔ ∃ a b : integralClosureOver u, b ∉ P ∧ x * b = a) ∧
       ∀ x : integralClosureOver u, x.1 ∈ O.nonunits ↔ x ∈ P := by
-  obtain ⟨O, hSubring, hProdMem2⟩ := Ideal.image_subset_nonunits_valuationSubring
+  obtain ⟨O, hMemO, hNonunits⟩ := Ideal.image_subset_nonunits_valuationSubring
     (A := (integralClosureOver u).toSubring) (P : Ideal (integralClosureOver u)) hP.ne_top
   set v := O.valuation with hWitness
-  have hS : ∀ a : integralClosureOver u, v a.1 ≤ 1 := fun a => (O.valuation_le_one_iff _).mpr (hSubring a.2)
-  have hPApply : ∀ a ∈ P, v a.1 < 1 := fun a ha => O.mem_nonunits_iff.mp (hProdMem2 ⟨a, ha, rfl⟩)
+  have hS : ∀ a : integralClosureOver u, v a.1 ≤ 1 := fun a => (O.valuation_le_one_iff _).mpr (hMemO a.2)
+  have hValLt : ∀ a ∈ P, v a.1 < 1 := fun a ha => O.mem_nonunits_iff.mp (hNonunits ⟨a, ha, rfl⟩)
   have hunit : ∀ a : integralClosureOver u, a ∉ P → v a.1 = 1 := by
     intro a ha
     obtain ⟨b, c, hc, hbc⟩ := hP.exists_inv ha
     have h1 : v b.1 * v a.1 = 1 := by
       rw [← map_mul, show b.1 * a.1 = 1 - c.1 by
         rw [eq_sub_iff_add_eq]; exact congrArg Subtype.val hbc]
-      exact Valuation.map_one_sub_of_lt _ (hPApply c hc)
+      exact Valuation.map_one_sub_of_lt _ (hValLt c hc)
     refine le_antisymm (hS a) (not_lt.mp fun hlt => ?_)
     have : v b.1 * v a.1 < 1 :=
       lt_of_le_of_lt (mul_le_mul_left (hS b) _) (by rwa [one_mul])
     exact this.ne h1
-  have hMemS : ∀ z : algClosureRatFunc k, IsIntegral (integralClosureOver u) z → z ∈ integralClosureOver u := fun z hz =>
+  have hIntClosed : ∀ z : algClosureRatFunc k, IsIntegral (integralClosureOver u) z → z ∈ integralClosureOver u := fun z hz =>
     isIntegral_trans z hz
-  refine ⟨O, fun x => ⟨fun hx => ?_, ?_⟩, fun x => ⟨fun hx => ?_, fun hx => hProdMem2 ⟨x, hx, rfl⟩⟩⟩
+  refine ⟨O, fun x => ⟨fun hx => ?_, ?_⟩, fun x => ⟨fun hx => ?_, fun hx => hNonunits ⟨x, hx, rfl⟩⟩⟩
   rotate_left
   · rintro ⟨a, b, hb, hxb⟩
     have h := hS a
@@ -272,30 +270,30 @@ theorem exists_valuation_of_local_relations (u : algClosureRatFunc k) (P : Ideal
   by_cases hx0 : x = 0
   · exact ⟨0, 1, fun h => hP.ne_top ((Ideal.eq_top_iff_one _).mpr h), by simp [hx0]⟩
   have hvx : v x ≤ 1 := (O.valuation_le_one_iff x).mpr hx
-  obtain ⟨hStepAux5, hg0, hInvJNonneg, hj0⟩ := hPolyBound4 x
-  set g := X * hStepAux5 with hg
+  obtain ⟨annPoly, hg0, hCoeffNotMem, hj0⟩ := hAlgebraic36 x
+  set g := X * annPoly with hg
   have hgx : aeval x g = 0 := by simp [hg, hg0]
-  have hGMul : g.coeff (hInvJNonneg + 1) ∉ P := by rwa [hg, coeff_X_mul]
+  have hCoeffSucc : g.coeff (hCoeffNotMem + 1) ∉ P := by rwa [hg, coeff_X_mul]
   have hConstCoeffMem : g.coeff 0 ∈ P := by simp [hg]
   classical
   set n := g.natDegree with hn
   set J := (Finset.range (n + 1)).filter (fun i => g.coeff i ∉ P) with hIndexJ
-  have hJNe : J.Nonempty := ⟨hInvJNonneg + 1, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr
-    (Nat.lt_succ_of_le (le_natDegree_of_ne_zero fun h => hGMul (h ▸ P.zero_mem))), hGMul⟩⟩
-  have hjMemJ := Finset.mem_filter.mp (J.max'_mem hJNe)
-  have hLiesOver : ∀ i ∈ Finset.range (n + 1), J.max' hJNe < i → g.coeff i ∈ P := by
+  have hJNe : J.Nonempty := ⟨hCoeffNotMem + 1, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr
+    (Nat.lt_succ_of_le (le_natDegree_of_ne_zero fun h => hCoeffSucc (h ▸ P.zero_mem))), hCoeffSucc⟩⟩
+  have hMaxMem := Finset.mem_filter.mp (J.max'_mem hJNe)
+  have hAbove : ∀ i ∈ Finset.range (n + 1), J.max' hJNe < i → g.coeff i ∈ P := by
     intro i hi hji
     by_contra h
     exact (not_lt.mpr (J.le_max' i (Finset.mem_filter.mpr ⟨hi, h⟩))) hji
-  have hApply5 : J.max' hJNe ≠ 0 := fun h => hjMemJ.2 (h ▸ hConstCoeffMem)
-  obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hApply5
-  rw [hm] at hjMemJ hLiesOver
-  have hmn : m + 1 ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hjMemJ.1)
-  let y : integralClosureOver u := ⟨_, hMemS _ (polynomial_tail_integral_at_root g x hx0 hgx (m + 1))⟩
-  let t : integralClosureOver u := ⟨_, hMemS _ (polynomial_tail_integral_at_root g x hx0 hgx m)⟩
-  have hyAux2 : y ∈ P := by
-    by_contra hyAux2
-    have h1 := hunit y hyAux2
+  have hMaxNe : J.max' hJNe ≠ 0 := fun h => hMaxMem.2 (h ▸ hConstCoeffMem)
+  obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hMaxNe
+  rw [hm] at hMaxMem hAbove
+  have hmn : m + 1 ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hMaxMem.1)
+  let y : integralClosureOver u := ⟨_, hIntClosed _ (polynomial_tail_integral_at_root g x hx0 hgx (m + 1))⟩
+  let t : integralClosureOver u := ⟨_, hIntClosed _ (polynomial_tail_integral_at_root g x hx0 hgx m)⟩
+  have hyNotMem6 : y ∈ P := by
+    by_contra hyNotMem6
+    have h1 := hunit y hyNotMem6
     have : v y.1 < 1 := by
       change v (∑ i ∈ (Finset.range (g.natDegree + 1)).filter (m + 1 < ·),
         algebraMap (integralClosureOver u) (algClosureRatFunc k) (g.coeff i) * x ^ (i - (m + 1))) < 1
@@ -307,10 +305,10 @@ theorem exists_valuation_of_local_relations (u : algClosureRatFunc k) (P : Ideal
             mul_le_mul_right (pow_le_one' hvx _) _
         _ < 1 := by
             rw [mul_one]
-            exact hPApply _ (hLiesOver i hi'.1 (Nat.succ_eq_add_one m ▸ hi'.2))
+            exact hValLt _ (hAbove i hi'.1 (Nat.succ_eq_add_one m ▸ hi'.2))
     exact this.ne h1
-  have hbData : g.coeff (m + 1) + y ∉ P := fun h => hjMemJ.2 (by simpa using P.sub_mem h hyAux2)
-  refine ⟨t, g.coeff (m + 1) + y, hbData, ?_⟩
+  have hSumNotMem : g.coeff (m + 1) + y ∉ P := fun h => hMaxMem.2 (by simpa using P.sub_mem h hyNotMem6)
+  refine ⟨t, g.coeff (m + 1) + y, hSumNotMem, ?_⟩
   show x * ((g.coeff (m + 1) : algClosureRatFunc k) + y.1) = t.1
   exact (polynomial_tail_succ_identity g x m hmn).symm
 
@@ -319,7 +317,6 @@ end residue_lifts_and_valuation_rings
 theorem residue_lifts_and_valuation_rings : ValuationAtMaximalIdeal := by
   intro k _ u P hu hP
   exact ⟨residue_lifts_and_valuation_rings.exists_algebraic_residue_lift u P,
-    residue_lifts_and_valuation_rings.exists_valuation_of_local_relations u P hP
-        (residue_lifts_and_valuation_rings.exists_poly_coeff_not_mem u hu P hP)⟩
+    residue_lifts_and_valuation_rings.exists_valuation_of_local_relations u P hP (residue_lifts_and_valuation_rings.exists_poly_coeff_not_mem u hu P hP)⟩
 
 end ArithmeticCore.AbelianHeights2.ArtinSchreier

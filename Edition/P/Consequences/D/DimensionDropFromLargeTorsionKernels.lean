@@ -56,15 +56,15 @@ theorem exists_primary_torsion_order_witness {W : Type} [AddCommGroup W] (φ : W
   have hu1 : addOrderOf (φ w) ≠ 1 := fun h => hw (AddMonoid.addOrderOf_eq_one_iff.1 h)
   obtain ⟨l, hl, hlu⟩ := Nat.exists_prime_and_dvd hu1
   obtain ⟨b, m₁, hm₁, hN'⟩ := Nat.exists_eq_pow_mul_and_not_dvd hN.ne' l hl.ne_one
-  have hTorsion6 : l ^ b • (m₁ • w) = 0 := by rw [smul_smul, ← hN', addOrderOf_nsmul_eq_zero]
+  have hTorsion : l ^ b • (m₁ • w) = 0 := by rw [smul_smul, ← hN', addOrderOf_nsmul_eq_zero]
   have hPhiSmulNe : φ (m₁ • w) ≠ 0 := by
     intro h0
     rw [map_nsmul] at h0
     exact hm₁ (hlu.trans (addOrderOf_dvd_of_nsmul_eq_zero h0))
-  refine ⟨l, b, m₁ • w, hl, hTorsion6, hPhiSmulNe, fun k theta_transport_of_fixes_level_eight hwk => ?_⟩
-  have hdvd : addOrderOf (φ theta_transport_of_fixes_level_eight) ∣ l ^ (k + b) := by
+  refine ⟨l, b, m₁ • w, hl, hTorsion, hPhiSmulNe, fun k hkLt hwk => ?_⟩
+  have hdvd : addOrderOf (φ hkLt) ∣ l ^ (k + b) := by
     refine addOrderOf_dvd_of_nsmul_eq_zero ?_
-    rw [← map_nsmul, pow_add, mul_comm, ← smul_smul, hwk, hTorsion6, map_zero]
+    rw [← map_nsmul, pow_add, mul_comm, ← smul_smul, hwk, hTorsion, map_zero]
   obtain ⟨a, -, ha⟩ := (Nat.dvd_prime_pow hl).1 hdvd
   rw [ha]
   by_contra hle

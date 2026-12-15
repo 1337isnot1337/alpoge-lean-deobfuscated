@@ -28,13 +28,13 @@ theorem exists_separating_set_of_symmDiff_closed (F : Finset (Finset ℕ)) (ne :
   have s := card_filter_add_card_filter_not (s := F) (q ∈ ·)
   have n : (F.filter (q ∉ ·)).Nonempty := ⟨_, mem_filter.2 ⟨h B b B b, by simp⟩⟩
   have := n.card_pos
-  obtain ⟨T, t1, t2, hEstimate13⟩ := ih _ (by omega) _ n (fun A a C c => by
+  obtain ⟨T, t1, t2, hTSpec24⟩ := ih _ (by omega) _ n (fun A a C c => by
     simp only [mem_filter] at a c ⊢
     exact ⟨h A a.1 C c.1, by simp [mem_symmDiff, a.2, c.2]⟩) rfl
   refine ⟨insert q T, (Nat.pow_le_pow_right two_pos (card_insert_le _ _)).trans (by omega), ?_, fun A a z => ?_⟩
   · simp only [mem_insert, forall_eq_or_imp]
     exact ⟨⟨B, b, hq⟩, fun t ht => (t2 t ht).imp fun A a => ⟨(mem_filter.1 a.1).1, a.2⟩⟩
-  · exact hEstimate13 A (mem_filter.2 ⟨a, z q (by simp)⟩) fun t ht => z t (by simp [ht])
+  · exact hTSpec24 A (mem_filter.2 ⟨a, z q (by simp)⟩) fun t ht => z t (by simp [ht])
 
 theorem sum_rpow_neg_quarter_le (T : Finset ℕ) (h : 0 ∉ T) : ∑ t ∈ T, (t : ℝ) ^ (-1 / 4 : ℝ) ≤ 4 / 3 * (T.card : ℝ) ^ (3 / 4 : ℝ) := by
   induction T using Finset.induction_on_max with
@@ -52,17 +52,17 @@ theorem sum_rpow_neg_quarter_le (T : Finset ℕ) (h : 0 ∉ T) : ∑ t ∈ T, (t
     have k : ∀ r : ℕ, ∃ x : ℝ, 0 ≤ x ∧ x ^ 4 = r ∧ (r : ℝ) ^ (3 / 4 : ℝ) = x ^ 3 ∧ (r : ℝ) ^ (-1 / 4 : ℝ) = x⁻¹ :=
       fun r => ⟨(r : ℝ) ^ (1 / 4 : ℝ), by positivity, by rw [← rpow_mul_natCast r.cast_nonneg]; norm_num,
         by rw [← rpow_mul_natCast r.cast_nonneg]; norm_num, by rw [← rpow_neg r.cast_nonneg]; norm_num⟩
-    obtain ⟨x, x0, x1, scaled_C_zero_add_beta_le_C_zero_aux, cubic_constant_bound_le_n⟩ := k (T.card + 1)
-    obtain ⟨y, hyPos, one_le_y, y2, -⟩ := k T.card
+    obtain ⟨x, x0, x1, hXCondition, hXSpec⟩ := k (T.card + 1)
+    obtain ⟨y, hYNonneg, hYBound, y2, -⟩ := k T.card
     have p : 0 < x := x0.lt_of_ne' fun z => by
       rw [z] at x1; norm_num at x1; norm_cast at x1
-    rw [scaled_C_zero_add_beta_le_C_zero_aux, cubic_constant_bound_le_n, y2, ← le_sub_iff_add_le, inv_le_iff_one_le_mul₀ p]
+    rw [hXCondition, hXSpec, y2, ← le_sub_iff_add_le, inv_le_iff_one_le_mul₀ p]
     push_cast at x1
     nlinarith [mul_nonneg (sq_nonneg (x - y)) (by positivity : 0 ≤ x ^ 2 + 2 * x * y + 3 * y ^ 2)]
 
 theorem primeFactors_div_gcd_sq_eq_symmDiff {a b : ℕ} (ha : Squarefree a) (hb : Squarefree b) :
     (a * b / a.gcd b ^ 2).primeFactors = a.primeFactors ∆ b.primeFactors := by
-  obtain ⟨g, c, d, hStepAux5, co, rfl, rfl⟩ := Nat.exists_coprime' (Nat.gcd_pos_of_pos_left b (Nat.pos_of_ne_zero ha.ne_zero))
+  obtain ⟨g, c, d, hGPos, co, rfl, rfl⟩ := Nat.exists_coprime' (Nat.gcd_pos_of_pos_left b (Nat.pos_of_ne_zero ha.ne_zero))
   rw [Nat.gcd_mul_right, co, one_mul, mul_mul_mul_comm, ← sq, Nat.mul_div_cancel _ (by positivity)]
   have c0 := left_ne_zero_of_mul ha.ne_zero
   have d0 := left_ne_zero_of_mul hb.ne_zero
@@ -70,18 +70,18 @@ theorem primeFactors_div_gcd_sq_eq_symmDiff {a b : ℕ} (ha : Squarefree a) (hb 
   have v := disjoint_left.1 (Nat.coprime_of_squarefree_mul hb).disjoint_primeFactors
   have w := disjoint_left.1 co.disjoint_primeFactors
   ext q
-  simp only [Nat.primeFactors_mul, c0, d0, hStepAux5.ne', ne_eq, not_false_eq_true, mem_union, mem_symmDiff]
+  simp only [Nat.primeFactors_mul, c0, d0, hGPos.ne', ne_eq, not_false_eq_true, mem_union, mem_symmDiff]
   have := @u q; have := @v q; have := @w q
   tauto
 
 theorem symmDiff_family_bound : SquarefreeReciprocalSumBound := fun s h => by
   rcases s.eq_empty_or_nonempty with rfl | ne
   · simpa using (exp_pos _).le
-  obtain ⟨T, t1, t2, hEstimate13⟩ := exists_separating_set_of_symmDiff_closed (s.image Nat.primeFactors) (ne.image _) (by
+  obtain ⟨T, t1, t2, hTSpec24⟩ := exists_separating_set_of_symmDiff_closed (s.image Nat.primeFactors) (ne.image _) (by
     simp only [forall_mem_image]
     exact fun a ha b hb => primeFactors_div_gcd_sq_eq_symmDiff (h a ha).1 (h b hb).1 ▸ mem_image_of_mem _ ((h a ha).2 b hb))
   have inj : Set.InjOn (fun a : ℕ => a.primeFactors ∩ T) s := fun a ha b hb e => by
-    have := hEstimate13 _ (mem_image_of_mem _ ((h a ha).2 b hb)) fun t ht => by
+    have := hTSpec24 _ (mem_image_of_mem _ ((h a ha).2 b hb)) fun t ht => by
       have := Finset.ext_iff.1 e t
       simp only [mem_inter, ht, and_true] at this
       rw [primeFactors_div_gcd_sq_eq_symmDiff (h a ha).1 (h b hb).1, mem_symmDiff]; tauto

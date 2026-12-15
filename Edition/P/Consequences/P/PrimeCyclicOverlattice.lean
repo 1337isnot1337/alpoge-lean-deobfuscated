@@ -30,12 +30,12 @@ private lemma overlattice_of_second_coeff_unit (L : PeriodPair) {p : ℕ} (hp : 
   have key₂ : (n : ℂ) * (b * t + a * L.ω₂) + a * m * L.ω₁ = t := by
     linear_combination (a : ℂ) * h + t * hab'
   have hind : LinearIndependent ℝ ![L.ω₁, b * t + a * L.ω₂] := by
-    refine LinearIndependent.pair_iff.mpr fun s u hsu ↦ ?_
-    rw [Complex.real_smul, Complex.real_smul] at hsu
+    refine LinearIndependent.pair_iff.mpr fun s u hLinComb ↦ ?_
+    rw [Complex.real_smul, Complex.real_smul] at hLinComb
     obtain ⟨hs, rfl⟩ := LinearIndependent.pair_iff.mp L.indep (p * s + u * b * m) u (by
       rw [Complex.real_smul, Complex.real_smul]
       push_cast
-      linear_combination (p : ℂ) * hsu - (u : ℂ) * key₁)
+      linear_combination (p : ℂ) * hLinComb - (u : ℂ) * key₁)
     simpa [hp.ne_zero] using hs
   refine ⟨⟨L.ω₁, b * t + a * L.ω₂, hind⟩, fun z ↦ ?_⟩
   simp only [PeriodPair.mem_lattice]
@@ -48,8 +48,8 @@ private lemma overlattice_of_second_coeff_unit (L : PeriodPair) {p : ℕ} (hp : 
     linear_combination hcd + (d : ℂ) * key₁ + (k : ℂ) * key₂
 
 theorem prime_cyclic_overlattice_exists : PrimeCyclicOverlatticeExistence := by
-  intro L p t hp ht hPoint4
-  obtain ⟨m, n, h⟩ := PeriodPair.mem_lattice.mp hPoint4
+  intro L p t hp ht hLatticeMem
+  obtain ⟨m, n, h⟩ := PeriodPair.mem_lattice.mp hLatticeMem
   by_cases hn : (p : ℤ) ∣ n
   · have hm : ¬ (p : ℤ) ∣ m := by
       rintro ⟨a, rfl⟩

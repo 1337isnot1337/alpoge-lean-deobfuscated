@@ -44,33 +44,33 @@ private lemma exists_hermite_decomposition (p q r s : ℤ) (hm : 0 < p * s - q *
     push Not at h
     nlinarith
   obtain ⟨b₀, hb₀⟩ : ∃ b₀ : ℤ, b₀ = u * q + v * s := ⟨_, rfl⟩
-  have hDivEq2 : d * (b₀ / d) + b₀ % d = b₀ := Int.mul_ediv_add_emod b₀ d
+  have hDivMod : d * (b₀ / d) + b₀ % d = b₀ := Int.mul_ediv_add_emod b₀ d
   refine ⟨p', p' * (b₀ / d) - v, r', r' * (b₀ / d) + u, g, b₀ % d, d, ?_, hg, hdPos,
     Int.emod_nonneg _ hdPos.ne', Int.emod_lt_of_pos _ hdPos, hgd, ?_, ?_, ?_, ?_⟩
   · linear_combination h1
   · linear_combination (-1 : ℤ) * hp
   · linear_combination (-1 : ℤ) * hr
-  · linear_combination p' * hDivEq2 + p' * hb₀ - v * hd + q * h1
-  · linear_combination r' * hDivEq2 + r' * hb₀ + u * hd + s * h1
+  · linear_combination p' * hDivMod + p' * hb₀ - v * hd + q * h1
+  · linear_combination r' * hDivMod + r' * hb₀ + u * hd + s * h1
 
 theorem exists_sl2_smul_heckeAct (A : Matrix (Fin 2) (Fin 2) ℤ) (hA : 0 < A.det) :
     ∃ γ : SL(2, ℤ), ∃ x ∈ heckeReps A.det.toNat, ∀ τ : ℍ,
       ((γ • heckeAct x τ : ℍ) : ℂ) = (A 0 0 * τ + A 0 1) / (A 1 0 * τ + A 1 1) := by
-  obtain ⟨α, β, γ', δ, a, b, d, hDetAux4, ha, hd, hb, hBounded3, hDep2, hαa, hGamma10, hRootBound, hMulNe⟩ :=
+  obtain ⟨α, β, γ', δ, a, b, d, hDetEq, ha, hd, hb, hBounded, hRowBound, hαa, hGamma, hRootBound, hMulNe⟩ :=
     exists_hermite_decomposition (A 0 0) (A 0 1) (A 1 0) (A 1 1) (by rw [← Matrix.det_fin_two]; exact hA)
-  have hDetNeZero3 : A.det = a * d := by rw [Matrix.det_fin_two]; linarith
+  have hDet : A.det = a * d := by rw [Matrix.det_fin_two]; linarith
   obtain ⟨γ, hγ⟩ : ∃ γ : SL(2, ℤ), (γ : Matrix (Fin 2) (Fin 2) ℤ) = !![α, β; γ', δ] :=
-    ⟨⟨_, by rw [Matrix.det_fin_two_of]; exact hDetAux4⟩, rfl⟩
+    ⟨⟨_, by rw [Matrix.det_fin_two_of]; exact hDetEq⟩, rfl⟩
   refine ⟨γ,
     (a.toNat, b.toNat, d.toNat), ?_, fun τ ↦ ?_⟩
   · refine Finset.mem_biUnion.2 ⟨(a.toNat, d.toNat), Nat.mem_divisorsAntidiagonal.2 ⟨?_, ?_⟩,
       Finset.mem_image.2 ⟨b.toNat, Finset.mem_range.2 (by omega), rfl⟩⟩
-    · rw [hDetNeZero3, Int.toNat_mul ha.le hd.le]
+    · rw [hDet, Int.toNat_mul ha.le hd.le]
     · omega
   have hcast : ∀ n : ℤ, 0 ≤ n → ((n.toNat : ℕ) : ℂ) = (n : ℂ) := fun n hn ↦ by
     rw [← Int.cast_natCast, Int.toNat_of_nonneg hn]
-  have hNeZero2 : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
-  have hMapAux4 : 0 < (((a.toNat : ℂ) * τ + b.toNat) / d.toNat).im := by
+  have hdNe : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
+  have hImPos : 0 < (((a.toNat : ℂ) * τ + b.toNat) / d.toNat).im := by
     rw [hcast a ha.le, hcast b hb, hcast d hd.le]
     have : (((a : ℂ) * τ + b) / d).im = a * τ.im / d := by
       simp [Complex.div_intCast_im]
@@ -80,7 +80,7 @@ theorem exists_sl2_smul_heckeAct (A : Matrix (Fin 2) (Fin 2) ℤ) (hA : 0 < A.de
     have := τ.im_pos
     positivity
   have hx : (heckeAct (a.toNat, b.toNat, d.toNat) τ : ℂ) = ((a : ℂ) * τ + b) / d := by
-    rw [heckeAct, ofComplex_apply_of_im_pos hMapAux4]
+    rw [heckeAct, ofComplex_apply_of_im_pos hImPos]
     change ((a.toNat : ℂ) * τ + b.toNat) / d.toNat = _
     rw [hcast a ha.le, hcast b hb, hcast d hd.le]
   rw [coe_specialLinearGroup_apply, hx]
@@ -93,10 +93,10 @@ theorem exists_sl2_smul_heckeAct (A : Matrix (Fin 2) (Fin 2) ℤ) (hA : 0 < A.de
     field_simp
     ring
   have hden : (γ' : ℂ) * (((a : ℂ) * τ + b) / d) + δ = ((A 1 0 : ℂ) * τ + A 1 1) / d := by
-    rw [← hGamma10, ← hMulNe]
+    rw [← hGamma, ← hMulNe]
     push_cast
     field_simp
     ring
-  rw [hnum, hden, div_div_div_cancel_right₀ hNeZero2]
+  rw [hnum, hden, div_div_div_cancel_right₀ hdNe]
 
 end ModularInvariant

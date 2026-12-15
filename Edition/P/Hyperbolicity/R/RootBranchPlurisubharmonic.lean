@@ -44,9 +44,9 @@ private theorem exists_local_section_eventually_eq (hS : RootMonodromy) (hOmegaO
     (hRootMem12 : ∀ q ∈ Ω, (Fin.tail q, root q) ∈ Z.periodPoints2) (w : ComplexVec n × ℂ → ℝ) {q : ComplexVec (n + 1)} (hq : q ∈ Ω) :
     ∃ U t, Z.IsLocalSection U t ∧ Fin.tail q ∈ U ∧
       ∀ᶠ q' in 𝓝 q, w (Fin.tail q', root q') = w (Fin.tail q', t (Fin.tail q')) := by
-  obtain ⟨U, t, ht, hU, hCeilLtSize⟩ := exists_branch_through_point Z hS (hRootMem12 q hq)
+  obtain ⟨U, t, ht, hU, hUSub⟩ := exists_branch_through_point Z hS (hRootMem12 q hq)
   refine ⟨U, t, ht, hU, ?_⟩
-  filter_upwards [eventually_root_eq_branch Z hS hOmegaOpen5 hRootDiff hRootMem12 ht hq hU hCeilLtSize.symm] with q' h
+  filter_upwards [eventually_root_eq_branch Z hS hOmegaOpen5 hRootDiff hRootMem12 ht hq hU hUSub.symm] with q' h
   rw [h]
 
 private def affineLine2 (q v : ComplexVec (n + 1)) : ComplexVec 1 → ComplexVec (n + 1) :=
@@ -58,7 +58,7 @@ theorem psh_comp_root (hS : RootMonodromy) (hL : leviFormCalculus) (hP : viscosi
     (hRootDiff : DifferentiableOn ℂ root Ω) (hRootMem12 : ∀ q ∈ Ω, (Fin.tail q, root q) ∈ Z.periodPoints2) {w : ComplexVec n × ℂ → ℝ}
     (hw : Z.isViscosityPshOnBranches w) : isPlurisubharmonic Ω fun q => w (Fin.tail q, root q) := by
   set W : ComplexVec (n + 1) → ℝ := fun q => w (Fin.tail q, root q) with hCast2
-  have hPowProd : IsExpBounded2 Ω W := by
+  have hW : IsExpBounded2 Ω W := by
     refine ⟨fun q hq => ?_, fun q hq => ?_⟩
     · obtain ⟨U, t, ht, hU, heq⟩ := exists_local_section_eventually_eq Z hS hOmegaOpen5 hRootDiff hRootMem12 w hq
       have hf : UpperSemicontinuousAt (fun ξ => w (ξ, t ξ)) (Fin.tail q) :=
@@ -82,15 +82,15 @@ theorem psh_comp_root (hS : RootMonodromy) (hL : leviFormCalculus) (hP : viscosi
       refine ⟨b, ?_⟩
       filter_upwards [continuous_fin_tail.continuousAt.eventually hb, heq] with q' h1 h2
       rw [hCast2]; dsimp only; rw [h2]; exact h1
-  refine (hP (n + 1) Ω W hOmegaOpen5 hPowProd).mp ?_
+  refine (hP (n + 1) Ω W hOmegaOpen5 hW).mp ?_
   intro q hq ψ hψ hmax v
   obtain ⟨U, t, ht, hU, heq⟩ := exists_local_section_eventually_eq Z hS hOmegaOpen5 hRootDiff hRootMem12 w hq
   set f : ComplexVec n → ℝ := fun ξ => w (ξ, t ξ) with hF4
   have hDiscF : isPlurisubharmonic U f := (hP n U f ht.1 (hw U t ht).1).mp (hw U t ht).2
   set ℓ : ComplexVec 1 → ComplexVec n := fun s => Fin.tail q + s 0 • Fin.tail v with hℓ
-  have hLineContinuous : Continuous ℓ := continuous_const.add ((continuous_apply 0).smul continuous_const)
+  have hEllCont : Continuous ℓ := continuous_const.add ((continuous_apply 0).smul continuous_const)
   obtain ⟨ε, hε, hεU⟩ : ∃ ε > 0, ball (0 : ComplexVec 1) ε ⊆ ℓ ⁻¹' U :=
-    Metric.isOpen_iff.mp (ht.1.preimage hLineContinuous) 0 (by simpa [hℓ] using hU)
+    Metric.isOpen_iff.mp (ht.1.preimage hEllCont) 0 (by simpa [hℓ] using hU)
   set Ω₁ : Set (ComplexVec 1) := ball 0 ε
   set u : ComplexVec 1 → ℝ := f ∘ ℓ with huEq
   have hTailEq : ∀ s, Fin.tail (affineLine2 q v s) = ℓ s := fun s => rfl
@@ -101,42 +101,42 @@ theorem psh_comp_root (hS : RootMonodromy) (hL : leviFormCalculus) (hP : viscosi
     · have h1 : UpperSemicontinuousWithinAt f U (ℓ s) := hDiscF.1.1 _ (hεU hs)
       intro y hy
       have := (h1 y hy)
-      exact (hLineContinuous.continuousWithinAt.tendsto_nhdsWithin (fun s' hs' => hεU hs')).eventually this
+      exact (hEllCont.continuousWithinAt.tendsto_nhdsWithin (fun s' hs' => hεU hs')).eventually this
     · obtain ⟨b, hb⟩ := hDiscF.1.2 _ (hεU hs)
-      exact ⟨b, hLineContinuous.continuousAt.eventually hb⟩
+      exact ⟨b, hEllCont.continuousAt.eventually hb⟩
   have hDiscU : isPlurisubharmonic Ω₁ u := by
     refine ⟨huw, fun y₁ v₁ hdisc => ?_⟩
-    have hBounds2 : ∀ ζ ∈ closedBall (0 : ℂ) 1, ℓ y₁ + ζ • (v₁ 0 • Fin.tail v) ∈ U := by
+    have hInU : ∀ ζ ∈ closedBall (0 : ℂ) 1, ℓ y₁ + ζ • (v₁ 0 • Fin.tail v) ∈ U := by
       intro ζ hζ; rw [← hLineAdd]; exact hεU (hdisc ζ hζ)
-    have := hDiscF.2 (ℓ y₁) (v₁ 0 • Fin.tail v) hBounds2
+    have := hDiscF.2 (ℓ y₁) (v₁ 0 • Fin.tail v) hInU
     simpa only [huEq, Function.comp_apply, hLineAdd] using this
-  have hRegularU : isViscosityPsh Ω₁ u := (hP 1 Ω₁ u isOpen_ball huw).mpr hDiscU
+  have hOmega : isViscosityPsh Ω₁ u := (hP 1 Ω₁ u isOpen_ball huw).mpr hDiscU
   have hLc : Continuous (affineLine2 q v) := by
     unfold affineLine2; fun_prop
-  have hLBound : affineLine2 q v 0 = q := by simp [joinedRays_apply]
-  have hComp15 : ContDiff ℝ ∞ (ψ ∘ affineLine2 q v) := by
+  have hRayZero : affineLine2 q v 0 = q := by simp [joinedRays_apply]
+  have hSmooth : ContDiff ℝ ∞ (ψ ∘ affineLine2 q v) := by
     refine hψ.comp ?_
     unfold affineLine2
     exact contDiff_const.add (ContinuousLinearMap.contDiff ((ContinuousLinearMap.smulRight
       (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 1 => ℂ) 0) v).restrictScalars ℝ))
-  have hMultStd : IsLocalMax (u - ψ ∘ affineLine2 q v) 0 := by
+  have hLocalMax : IsLocalMax (u - ψ ∘ affineLine2 q v) 0 := by
     have h1 : ∀ᶠ s in 𝓝 (0 : ComplexVec 1), (W - ψ) (affineLine2 q v s) ≤ (W - ψ) q := by
       have := hLc.continuousAt (x := 0)
-      rw [ContinuousAt, hLBound] at this
+      rw [ContinuousAt, hRayZero] at this
       exact this.eventually hmax
     have h2 : ∀ᶠ s in 𝓝 (0 : ComplexVec 1), W (affineLine2 q v s) = u s := by
       have := hLc.continuousAt (x := 0)
-      rw [ContinuousAt, hLBound] at this
+      rw [ContinuousAt, hRayZero] at this
       filter_upwards [this.eventually heq] with s hs
       exact hs
-    have hqPos2 : W q = u 0 := by
+    have hWEq : W q = u 0 := by
       have := heq.self_of_nhds
       simp only [huEq, Function.comp_apply, hℓ, Pi.zero_apply, zero_smul, add_zero]
       exact this
     filter_upwards [h1, h2] with s hs1 hSqrtLe4
     simp only [Pi.sub_apply, Function.comp_apply] at hs1 ⊢
-    rw [← hSqrtLe4, ← hqPos2, hLBound]; exact hs1
-  have key := hRegularU 0 (mem_ball_self hε) (ψ ∘ affineLine2 q v) hComp15 hMultStd (Pi.single 0 1)
+    rw [← hSqrtLe4, ← hWEq, hRayZero]; exact hs1
+  have key := hOmega 0 (mem_ball_self hε) (ψ ∘ affineLine2 q v) hSmooth hLocalMax (Pi.single 0 1)
   have hchain := hL.2.1 (ComplexVec 1) (ComplexVec (n + 1)) ψ (affineLine2 q v) 0 (Pi.single 0 1)
     ((hψ.contDiffAt).of_le (by simp)) (by
       unfold affineLine2
@@ -147,7 +147,7 @@ theorem psh_comp_root (hS : RootMonodromy) (hL : leviFormCalculus) (hP : viscosi
       unfold affineLine2
       exact (ContinuousLinearMap.hasFDerivAt _).const_add q
     rw [this.fderiv]; simp
-  rw [hchain, hLBound, hd] at key
+  rw [hchain, hRayZero, hd] at key
   exact key
 
 end ArithmeticCore.Hyperbolic2.RootBranchPlurisubharmonic

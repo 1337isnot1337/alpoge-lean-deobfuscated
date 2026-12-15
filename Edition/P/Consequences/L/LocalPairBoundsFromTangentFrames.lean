@@ -127,10 +127,10 @@ private theorem extended_equations_bounded (sizes : PolynomialBoundProperties) {
   have mono : ∀ {m n : ℕ} {P : MvPolynomial V ℤ}, m ≤ n → Bounded2 m P → Bounded2 n P :=
     fun h => (sizes V V _ _ _ 0).1 h
   have hX : ∀ l : V, Bounded2 1 (X l : MvPolynomial V ℤ) := (sizes V V 0 0 0 0).2.2.1
-  have hBase4 : ∀ m, Bounded2 m (1 : MvPolynomial V ℤ) := fun m => by
+  have hBoundedOne : ∀ m, Bounded2 m (1 : MvPolynomial V ℤ) := fun m => by
     simpa using (sizes V V m 0 0 0).2.2.2.1 1 (by simpa using Nat.one_le_two_pow)
   have hneg : ∀ {m} {P : MvPolynomial V ℤ}, Bounded2 m P → Bounded2 m (-P) := fun h => (sizes V V _ 0 _ 0).2.2.2.2.1 h
-  have hAdd2 : ∀ {m} {P Q : MvPolynomial V ℤ}, Bounded2 m P → Bounded2 m Q → Bounded2 (m + 1) (P + Q) :=
+  have hBoundedAdd : ∀ {m} {P Q : MvPolynomial V ℤ}, Bounded2 m P → Bounded2 m Q → Bounded2 (m + 1) (P + Q) :=
     fun h h' => (sizes V V _ 0 _ _).2.2.2.2.2.1 h h'
   have hmul : ∀ {m n} {P Q : MvPolynomial V ℤ}, Bounded2 m P → Bounded2 n Q → Bounded2 (m + n) (P * Q) :=
     fun h h' => (sizes V V _ _ _ _).2.2.2.2.2.2.1 h h'
@@ -138,10 +138,10 @@ private theorem extended_equations_bounded (sizes : PolynomialBoundProperties) {
   · exact (sizes (Fin 2) V g g f f).2.2.2.2.2.2.2.2.2.1 hf _
   · have hk : 0 < k := j.pos
     simp only [extendedEquations, sub_eq_add_neg]
-    exact mono (by omega) (hAdd2 (hAdd2 (hX _) (hneg (hX _))) (hBase4 2))
+    exact mono (by omega) (hBoundedAdd (hBoundedAdd (hX _) (hneg (hX _))) (hBoundedOne 2))
   · have hk : 0 < k := j.pos
     simp only [extendedEquations, sub_eq_add_neg]
-    exact mono (by omega) (hAdd2 (hAdd2 (mono (by norm_num) (hX _)) (hneg (hmul (hX _) (hX _)))) (hBase4 3))
+    exact mono (by omega) (hBoundedAdd (hBoundedAdd (mono (by norm_num) (hX _)) (hneg (hmul (hX _) (hX _)))) (hBoundedOne 3))
 
 private theorem det_option_eq_diagonal_prod {R : Type} [CommRing R] (M : Matrix (Option (Fin k)) (Option (Fin k)) R)
     (h0 : ∀ i, M (some i) none = 0) (h1 : ∀ i j, i ≠ j → M (some i) (some j) = 0) :
@@ -204,39 +204,39 @@ private theorem log_frame_factor_eq_pair_score [NumberField K] (f : MvPolynomial
     Real.log (w (t j * (extendedTangentVectors f s a t (some j) (localCoordinateSelection Q a t w.maximalIdeal (some j)) /
         extendedPoint s a t (localCoordinateSelection Q a t w.maximalIdeal (some j))))) =
       (localPairScore (w.maximalIdeal.valuation K) (t j) (a * t j) : ℝ) * logNorm2 w.maximalIdeal := by
-  obtain ⟨hPos12, htLower, hat_eq_pow_mul⟩ := ht j
-  have hTLeOne : t j - 1 ≠ 0 := sub_ne_zero.2 htLower
-  have hSubOneNe : a * t j - 1 ≠ 0 := sub_ne_zero.2 hat_eq_pow_mul
-  have hValLeOneD : a * t j ≠ 0 := mul_ne_zero ha hPos12
+  obtain ⟨hTNe, hValOne35, hATNeOne⟩ := ht j
+  have hTSubNe : t j - 1 ≠ 0 := sub_ne_zero.2 hValOne35
+  have hSubOneNe : a * t j - 1 ≠ 0 := sub_ne_zero.2 hATNeOne
+  have hATNe : a * t j ≠ 0 := mul_ne_zero ha hTNe
   simp only [localCoordinateSelection]
   split_ifs with h1 h2 <;> set v := w.maximalIdeal.valuation K with hWitness <;>
-    have hValOne4 : valuationOrder2 v 1 = 0 := (valuation_order_eq_zero_iff v one_ne_zero).2 (map_one v)
+    have hValOne : valuationOrder2 v 1 = 0 := (valuation_order_eq_zero_iff v one_ne_zero).2 (map_one v)
   · have hz : t j * (extendedTangentVectors f s a t (some j) (.inr (some (.inl j))) /
         extendedPoint s a t (.inr (some (.inl j)))) = t j * (t j - 1)⁻¹ := by
       simp [extendedTangentVectors, extendedPoint]
-    have hValEq : valuationOrder2 v (t j) = 0 := by
-      have := (valuation_order_add_of_lt v one_ne_zero hTLeOne (hValOne4 ▸ h1.2.1)).2
-      rwa [add_sub_cancel, hValOne4] at this
-    rw [hz, log_abs_eq_neg_order_mul_log_norm w (mul_ne_zero hPos12 (inv_ne_zero hTLeOne)),
-      order_mul7 v hPos12 (inv_ne_zero hTLeOne), valuation_order_inv, hValEq]
+    have hValZero6 : valuationOrder2 v (t j) = 0 := by
+      have := (valuation_order_add_of_lt v one_ne_zero hTSubNe (hValOne ▸ h1.2.1)).2
+      rwa [add_sub_cancel, hValOne] at this
+    rw [hz, log_abs_eq_neg_order_mul_log_norm w (mul_ne_zero hTNe (inv_ne_zero hTSubNe)),
+      order_mul7 v hTNe (inv_ne_zero hTSubNe), valuation_order_inv, hValZero6]
     have hc : localPairScore v (t j) (a * t j) = valuationOrder2 v (t j - 1) := by
       simp only [localPairScore, max_def]; split_ifs <;> omega
     rw [hc]; push_cast; ring
   · have hz : t j * (extendedTangentVectors f s a t (some j) (.inr (some (.inr j))) /
         extendedPoint s a t (.inr (some (.inr j)))) = (a * t j) * (a * t j - 1)⁻¹ := by
       simp [extendedTangentVectors, extendedPoint]; ring
-    have hValEq : valuationOrder2 v (a * t j) = 0 := by
-      have := (valuation_order_add_of_lt v one_ne_zero hSubOneNe (hValOne4 ▸ h2.2)).2
-      rwa [add_sub_cancel, hValOne4] at this
-    rw [hz, log_abs_eq_neg_order_mul_log_norm w (mul_ne_zero hValLeOneD (inv_ne_zero hSubOneNe)),
-      order_mul7 v hValLeOneD (inv_ne_zero hSubOneNe), valuation_order_inv, hValEq]
+    have hValZero6 : valuationOrder2 v (a * t j) = 0 := by
+      have := (valuation_order_add_of_lt v one_ne_zero hSubOneNe (hValOne ▸ h2.2)).2
+      rwa [add_sub_cancel, hValOne] at this
+    rw [hz, log_abs_eq_neg_order_mul_log_norm w (mul_ne_zero hATNe (inv_ne_zero hSubOneNe)),
+      order_mul7 v hATNe (inv_ne_zero hSubOneNe), valuation_order_inv, hValZero6]
     have hc : localPairScore v (t j) (a * t j) = valuationOrder2 v (a * t j - 1) := by
       have := h2.2
       simp only [hw, true_and, not_and, not_le] at h1
       simp only [localPairScore, max_def]; split_ifs <;> omega
     rw [hc]; push_cast; ring
   · have hz : t j * (extendedTangentVectors f s a t (some j) (.inl (some j)) / extendedPoint s a t (.inl (some j))) = 1 := by
-      simp [extendedTangentVectors, extendedPoint, hPos12]
+      simp [extendedTangentVectors, extendedPoint, hTNe]
     have hc : localPairScore v (t j) (a * t j) = 0 := by
       simp only [hw, true_and, not_and, not_le, not_lt] at h1 h2
       simp only [localPairScore, max_def]; split_ifs <;> omega
@@ -283,7 +283,7 @@ open Classical in
 private theorem frame_contribution_eq_zero_outside [NumberField K] (f : MvPolynomial (Fin 2) ℤ) {s a : K} {t : Fin k → K}
     (hs : s ≠ 0) (ht : ∀ j, t j ≠ 0) (Q : Finset (HeightOneSpectrum (𝓞 K))) (w : FinitePlace K)
     (hw : w.maximalIdeal ∉ Q) (hs1 : w.maximalIdeal.valuation K s = 1)
-    (htLower : ∀ j, w.maximalIdeal.valuation K (t j) = 1) :
+    (hValOne35 : ∀ j, w.maximalIdeal.valuation K (t j) = 1) :
     ∑ j, Real.log (w (t j * (extendedTangentVectors f s a t (some j) (localCoordinateSelection Q a t w.maximalIdeal (some j)) /
         extendedPoint s a t (localCoordinateSelection Q a t w.maximalIdeal (some j))))) -
       (if ∃ i, w (extendedPoint s a t (localCoordinateSelection Q a t w.maximalIdeal i)) ≠ 1 then
@@ -294,7 +294,7 @@ private theorem frame_contribution_eq_zero_outside [NumberField K] (f : MvPolyno
     rcases i with _ | j
     · exact hi (finite_abs_eq_one_of_valuation_eq_one w hs hs1)
     · rw [hI j] at hi
-      exact hi (finite_abs_eq_one_of_valuation_eq_one w (ht j) (htLower j))
+      exact hi (finite_abs_eq_one_of_valuation_eq_one w (ht j) (hValOne35 j))
   simp only [hex, ↓reduceIte, sub_zero]
   refine Finset.sum_eq_zero fun j _ => ?_
   rw [hI j]
@@ -309,43 +309,43 @@ private theorem place_selection_is_frame [NumberField K] (Q : Finset (HeightOneS
 private theorem inl_is_frame : IsCoordinateSelection (k := k) Sum.inl := ⟨rfl, fun _ => .inl rfl⟩
 
 theorem local_pair_bound_from_frames : LocalPairBoundFromFrames := by
-  intro sizes G frames g k f hg hf K _ _ hK s a t hfNeZero2 hf1 hs ha ht
+  intro sizes G frames g k f hg hf K _ _ hK s a t hTSpec hf1 hs ha ht
   classical
   have hcard : Fintype.card (Option (Fin k) ⊕ Option (Fin k ⊕ Fin k)) ≤ g := by
     simp only [Fintype.card_sum, Fintype.card_option, Fintype.card_fin]
     omega
   obtain h | h := frames g (Option (Fin k)) (Option (Fin k ⊕ Fin k)) (extendedEquations f) hcard
-    (extended_equations_bounded sizes hf hg) K hK (extendedPoint s a t) (extendedTangentVectors f s a t) (extended_vectors_tangent hfNeZero2 hf1)
+    (extended_equations_bounded sizes hf hg) K hK (extendedPoint s a t) (extendedTangentVectors f s a t) (extended_vectors_tangent hTSpec hf1)
   · exact .inl h
   right
   intro Q hQ
   set x := extendedPoint s a t
   set v := extendedTangentVectors f s a t
   have htne : ∀ j, t j ≠ 0 := fun j => (ht j).1
-  have hProdBound : ∏ j, t j ≠ 0 := prod_ne_zero_iff.2 fun j _ => htne j
+  have hProdNe : ∏ j, t j ≠ 0 := prod_ne_zero_iff.2 fun j _ => htne j
   set P : K := (s * ∏ j, t j)⁻¹ with hPEq
-  have hP : P ≠ 0 := inv_ne_zero (mul_ne_zero hs hProdBound)
+  have hP : P ≠ 0 := inv_ne_zero (mul_ne_zero hs hProdNe)
   set z : (Option (Fin k) → Option (Fin k) ⊕ Option (Fin k ⊕ Fin k)) → Fin k → K :=
     fun I j => t j * (v (some j) (I (some j)) / x (I (some j)))
-  have hJac : ∀ I, IsCoordinateSelection I → tangentLogMinor x v I = P * ∏ j, z I j := by
+  have hFrameEq : ∀ I, IsCoordinateSelection I → tangentLogMinor x v I = P * ∏ j, z I j := by
     intro I hI
     rw [log_det_eq_prod_of_coordinate_selection f s a t hI, hPEq, prod_mul_distrib]
     field_simp
     rfl
   have hz : ∀ I, IsCoordinateSelection I → ∀ j, z I j ≠ 0 := fun I hI j =>
     mul_ne_zero (htne j) (frame_diagonal_ratio_ne_zero f ha ht hI j)
-  have hInputNeZero : ∀ I, IsCoordinateSelection I → tangentLogMinor x v I ≠ 0 := fun I hI => by
-    rw [hJac I hI]
+  have hFrameNe : ∀ I, IsCoordinateSelection I → tangentLogMinor x v I ≠ 0 := fun I hI => by
+    rw [hFrameEq I hI]
     exact mul_ne_zero hP (prod_ne_zero_iff.2 fun j _ => hz I hI j)
-  have key := h (fun _ => Sum.inl) (fun w => localCoordinateSelection Q a t w.maximalIdeal) (fun _ => hInputNeZero _ inl_is_frame)
-    (fun w => hInputNeZero _ (place_selection_is_frame Q a t w.maximalIdeal))
+  have key := h (fun _ => Sum.inl) (fun w => localCoordinateSelection Q a t w.maximalIdeal) (fun _ => hFrameNe _ inl_is_frame)
+    (fun w => hFrameNe _ (place_selection_is_frame Q a t w.maximalIdeal))
   have hsum : ∑ l, logHeight₁ (x l) = pairHeightBudget s a t := by
     simp only [x, Fintype.sum_sum_type, Fintype.sum_option, extendedPoint, Option.elim, pairHeightBudget, sum_add_distrib]
     ring
   rw [hsum] at key
   refine le_trans ?_ (key.trans_eq (by ring))
   have hinf : tangentLogMinor x v Sum.inl = P := by
-    rw [hJac _ inl_is_frame]
+    rw [hFrameEq _ inl_is_frame]
     refine (mul_eq_left₀ hP).2 (prod_eq_one fun j _ => ?_)
     simp only [z, v, x, extendedTangentVectors, extendedPoint, Option.elim, ite_true]
     field_simp [htne j]
@@ -358,17 +358,17 @@ theorem local_pair_bound_from_frames : LocalPairBoundFromFrames := by
         (Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)) 0 = Real.log (w P) + Y w := by
     intro w
     have hI := place_selection_is_frame Q a t w.maximalIdeal
-    rw [hJac _ hI, map_mul, map_prod, Real.log_mul ((FinitePlace.pos_iff).2 hP).ne'
+    rw [hFrameEq _ hI, map_mul, map_prod, Real.log_mul ((FinitePlace.pos_iff).2 hP).ne'
       (prod_ne_zero_iff.2 fun j _ => ((FinitePlace.pos_iff).2 (hz _ hI j)).ne'),
       Real.log_prod fun j _ => ((FinitePlace.pos_iff).2 (hz _ hI j)).ne', hY]
     ring
   have hSupportSub2 : Function.support Y ⊆ (Q.image FinitePlace.mk : Set (FinitePlace K)) := by
     intro w hw
     by_contra hn
-    have hValLtOne7 : w.maximalIdeal ∉ Q := fun hm => hn (by
+    have hMaxNotMem : w.maximalIdeal ∉ Q := fun hm => hn (by
       rw [coe_image]; exact ⟨_, hm, FinitePlace.mk_maximalIdeal w⟩)
-    obtain ⟨hs1, htLower⟩ := hQ _ hValLtOne7
-    exact hw ((congrArg₂ _ rfl (by split_ifs <;> rfl)).trans (frame_contribution_eq_zero_outside f hs htne Q w hValLtOne7 hs1 htLower))
+    obtain ⟨hs1, hValOne35⟩ := hQ _ hMaxNotMem
+    exact hw ((congrArg₂ _ rfl (by split_ifs <;> rfl)).trans (frame_contribution_eq_zero_outside f hs htne Q w hMaxNotMem hs1 hValOne35))
   have hLogSupportFinite2 : (Function.support fun w : FinitePlace K => Real.log (w P)).Finite := by
     refine (FinitePlace.hasFiniteMulSupport hP).subset fun w hw => ?_
     intro h1

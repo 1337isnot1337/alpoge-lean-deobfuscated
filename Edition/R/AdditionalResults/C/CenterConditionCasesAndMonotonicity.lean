@@ -104,7 +104,7 @@ private theorem center_condition_mono_aux {k : Type u} [Field k]
     intro z hz
     exact ih z hz ((U z hz).ι.base ⁻¹' memSet) (Set.preimage_mono hsub)
   · intro W p N μ Mem Z U hU H hH hSupportSub4 hSubset56 J hNone hSome hJLocal _ ih memSet hsub
-    refine AuxiliaryCenterCondition.exists_factor_of_surjective U hU H hH hSupportSub4 hSubset56 J hNone hSome ?_ ?_
+    refine AuxiliaryCenterCondition.descend5 U hU H hH hSupportSub4 hSubset56 J hNone hSome ?_ ?_
     · intro z hz localIdeal hComapEq7 x hx
       exact hJLocal z hz localIdeal hComapEq7 x fun hmem => hx (hsub hmem)
     · intro z hz localIdeal hComapEq7
@@ -143,7 +143,7 @@ private theorem aux_center_condition_mono_aux {k : Type u} [Field k] {W : Scheme
     exact AuxiliaryCenterCondition.ofLocal U hU fun z hz =>
       ih z hz ((U z hz).ι.base ⁻¹' memSet) (Set.preimage_mono hs)
   · intro W p N μ Mem Z U hU H hH hSupportSub4 hSubset56 J hNone hSome hJLocal _ ih memSet hs
-    refine AuxiliaryCenterCondition.exists_factor_of_surjective U hU H hH hSupportSub4 hSubset56 J hNone hSome ?_ ?_
+    refine AuxiliaryCenterCondition.descend5 U hU H hH hSupportSub4 hSubset56 J hNone hSome ?_ ?_
     · intro z hz localIdeal hIndexJ x hx
       exact hJLocal z hz localIdeal hIndexJ x fun hm => hx (hs hm)
     · intro z hz localIdeal hIndexJ

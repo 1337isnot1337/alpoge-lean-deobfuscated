@@ -25,7 +25,7 @@ private lemma geometric_sum_bound_five_three :
   obtain ⟨hx2, hxy, -, -, hsum⟩ := hs
   rw [sum_range_three_pow] at hsum
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, pow_zero, pow_one, zero_add] at hsum
-  have auxiliaryBlockCompatibility : (2 * y + 1) ^ 2 = 4 * x ^ 4 + 4 * x ^ 3 + 4 * x ^ 2 + 4 * x + 1 := by nlinarith
+  have hSqEq : (2 * y + 1) ^ 2 = 4 * x ^ 4 + 4 * x ^ 3 + 4 * x ^ 2 + 4 * x + 1 := by nlinarith
   have hx : x = 2 := by
     by_contra hx
     have hx3 : 3 ≤ x := by omega
@@ -47,9 +47,9 @@ private lemma geometric_sum_cubic_root_count_ge : 3 ≤ simpleComplexRootCount g
   have hg : g = C 4 * X ^ 3 + C 4 * X ^ 2 + C 4 * X + C 1 := by
     simp only [hg', geometricSumCubic, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow,
       Polynomial.map_X, map_ofNat, map_one, Polynomial.map_ofNat, Polynomial.map_one]
-  have hdeg : g.natDegree = 3 := by rw [hg]; exact natDegree_cubic (by norm_num)
-  have hg0 : g ≠ 0 := by intro h; rw [h] at hdeg; simp at hdeg
-  have hMult : ∀ z : ℂ, g.rootMultiplicity z ≤ 1 := by
+  have hGDeg : g.natDegree = 3 := by rw [hg]; exact natDegree_cubic (by norm_num)
+  have hg0 : g ≠ 0 := by intro h; rw [h] at hGDeg; simp at hGDeg
+  have hMultLe : ∀ z : ℂ, g.rootMultiplicity z ≤ 1 := by
     intro z
     by_contra h
     rw [not_le, one_lt_rootMultiplicity_iff_isRoot hg0] at h
@@ -62,17 +62,17 @@ private lemma geometric_sum_cubic_root_count_ge : 3 ≤ simpleComplexRootCount g
     have : (19 : ℂ) = 0 := by
       linear_combination (-48 * z - 17) * h1 + (16 * z ^ 2 + 11 * z + 9) * h2
     norm_num at this
-  have hNodup2 : g.roots.Nodup :=
-    Multiset.nodup_iff_count_le_one.2 fun z => by rw [count_roots]; exact hMult z
-  have hLevelSet : {z : ℂ | g.rootMultiplicity z = 1} = (g.roots.toFinset : Set ℂ) := by
+  have hNodup : g.roots.Nodup :=
+    Multiset.nodup_iff_count_le_one.2 fun z => by rw [count_roots]; exact hMultLe z
+  have hRootSet : {z : ℂ | g.rootMultiplicity z = 1} = (g.roots.toFinset : Set ℂ) := by
     ext z
     simp only [Set.mem_ofPred_eq, Finset.mem_coe, Multiset.mem_toFinset, mem_roots hg0]
     constructor
     · intro h; exact (rootMultiplicity_pos hg0).1 (by omega)
-    · intro h; have := (rootMultiplicity_pos hg0).2 h; have := hMult z; omega
+    · intro h; have := (rootMultiplicity_pos hg0).2 h; have := hMultLe z; omega
   unfold simpleComplexRootCount
-  rw [← hg', hLevelSet, Set.ncard_coe_finset, Multiset.toFinset_card_of_nodup hNodup2,
-    IsAlgClosed.card_roots_eq_natDegree, hdeg]
+  rw [← hg', hRootSet, Set.ncard_coe_finset, Multiset.toFinset_card_of_nodup hNodup,
+    IsAlgClosed.card_roots_eq_natDegree, hGDeg]
 
 private lemma geometric_sum_cubic_nat_degree : geometricSumCubic.natDegree = 3 :=
   natDegree_cubic (by norm_num)
@@ -94,13 +94,13 @@ private lemma geometric_sum_bound_four_three {B : ℕ → ℕ → ℕ} (hB : Pow
     push_cast at this
     simp [geometricSumCubic]
     linear_combination 4 * this
-  have hNonzero : geometricSumCubic.eval (x : ℤ) ≠ 0 := by rw [heval]; positivity
-  have hPowBound8 : IsPowerful (geometricSumCubic.eval (x : ℤ)) := by
+  have hEvalNe : geometricSumCubic.eval (x : ℤ) ≠ 0 := by rw [heval]; positivity
+  have hEvalProp : IsPowerful (geometricSumCubic.eval (x : ℤ)) := by
     rw [heval]
     intro p hp hdvd
     exact pow_dvd_pow_of_dvd ((Nat.prime_iff_prime_int.mp hp).dvd_of_dvd_pow hdvd) 2
   have hb := hB geometricSumCubic geometric_sum_cubic_root_count_ge 4 geometric_sum_cubic_coeff_bound
-    (x : ℤ) hNonzero hPowBound8
+    (x : ℤ) hEvalNe hEvalProp
   rw [geometric_sum_cubic_nat_degree, abs_of_nonneg (by positivity)] at hb
   have hxB : x ≤ B 3 4 := by exact_mod_cast hb
   have hy : y ≤ 1 + B 3 4 + B 3 4 ^ 2 + B 3 4 ^ 3 := by
@@ -123,14 +123,14 @@ theorem geometric_sum_solution_bound {K : ℕ → ℕ} {B : ℕ → ℕ → ℕ}
   unfold geometricSumBoundConst
   have hn := hs.2.2.1
   have hnm := hs.2.2.2.1
-  rcases Nat.lt_or_ge n 4 with hnLarge2 | hnLarge2
+  rcases Nat.lt_or_ge n 4 with hNCmp | hNCmp
   · have hn3 : n = 3 := by omega
-    rcases Nat.lt_or_ge m 6 with hmLarge | hmLarge
+    rcases Nat.lt_or_ge m 6 with hMCmp | hMCmp
     · rcases (by omega : m = 4 ∨ m = 5) with hm | hm
       · have := geometric_sum_bound_four_three     hB x y m n hs hn3 hm; omega
       · have := geometric_sum_bound_five_three     x y m n hs hn3 hm; omega
-    · have := equal_geometric_sum_parameters_le       hK hs (Or.inr ⟨hn3, hmLarge⟩); omega
-  · have := equal_geometric_sum_parameters_le hK hs (Or.inl hnLarge2); omega
+    · have := equal_geometric_sum_parameters_le       hK hs (Or.inr ⟨hn3, hMCmp⟩); omega
+  · have := equal_geometric_sum_parameters_le hK hs (Or.inl hNCmp); omega
 
 theorem finite_geometric_solutions_of_bound {T : ℕ} (h : GeometricSumSolutionBound T) : EqualGeometricSumSolutionsFinite := by
   refine ((Set.finite_Iic T).prod ((Set.finite_Iic T).prod ((Set.finite_Iic T).prod

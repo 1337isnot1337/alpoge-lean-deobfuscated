@@ -31,7 +31,7 @@ private theorem one_le_norm_addX_of_slope {W : WeierstrassCurve ℤ_[p]}
   have ha₁ := norm_lt_one_of_prime_pow_one_dvd2 h₁
   have ha₂ := norm_lt_one_of_prime_pow_one_dvd2 h₂
   have hsq : 1 ≤ ‖ℓ ^ 2‖ := by rw [norm_pow]; nlinarith
-  have hRest : ‖(W.a₁ : ℚ_[p]) * ℓ + -(W.a₂ : ℚ_[p]) + -x₁ + -x₂‖ < ‖ℓ ^ 2‖ := by
+  have hNormLt : ‖(W.a₁ : ℚ_[p]) * ℓ + -(W.a₂ : ℚ_[p]) + -x₁ + -x₂‖ < ‖ℓ ^ 2‖ := by
     refine padic_norm_add_lt_of_lt (padic_norm_add_lt_of_lt (padic_norm_add_lt_of_lt ?_ ?_) ?_) ?_
     · rw [norm_mul, norm_pow]
       nlinarith [norm_nonneg (W.a₁ : ℚ_[p])]
@@ -40,10 +40,10 @@ private theorem one_le_norm_addX_of_slope {W : WeierstrassCurve ℤ_[p]}
       ℓ ^ 2 + ((W.a₁ : ℚ_[p]) * ℓ + -(W.a₂ : ℚ_[p]) + -x₁ + -x₂) := by
     simp only [Affine.addX, baseChange, map_a₁, map_a₂, PadicInt.algebraMap_apply]
     ring
-  rw [hx, IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hRest.ne']
+  rw [hx, IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hNormLt.ne']
   exact hsq.trans (le_max_left _ _)
 
-private theorem one_le_norm_div_of_bounds {a b : ℚ_[p]} {r : ℝ} (hb : b ≠ 0) (hSumBound : ‖b‖ ≤ r)
+private theorem one_le_norm_div_of_bounds {a b : ℚ_[p]} {r : ℝ} (hb : b ≠ 0) (hbNormLe2 : ‖b‖ ≤ r)
     (hra : r ≤ ‖a‖) : 1 ≤ ‖a / b‖ := by
   rw [norm_div, one_le_div (norm_pos_iff.2 hb)]
   linarith
@@ -72,7 +72,7 @@ private theorem one_le_norm_slope_of_bounds {W : WeierstrassCurve ℤ_[p]} {x₁
   rw [Affine.slope_of_X_ne hx]
   rcases h with ⟨hX, hY⟩ | ⟨hD, hN⟩
   · exact one_le_norm_div_of_bounds (sub_ne_zero.2 hx) hX hY
-  have auxiliaryBlockCompatibility : (y₁ - y₂) * (y₁ + y₂ + W.a₁ * x₁ + W.a₃) =
+  have hSlopeId : (y₁ - y₂) * (y₁ + y₂ + W.a₁ * x₁ + W.a₃) =
       (x₁ - x₂) * (x₁ ^ 2 + x₁ * x₂ + x₂ ^ 2 + W.a₂ * (x₁ + x₂) + W.a₄ - W.a₁ * y₂) := by
     rw [Affine.equation_iff] at h₁ h₂
     simp only [baseChange, map_a₁, map_a₂, map_a₃, map_a₄, map_a₆,
@@ -80,15 +80,15 @@ private theorem one_le_norm_slope_of_bounds {W : WeierstrassCurve ℤ_[p]} {x₁
     linear_combination h₁ - h₂
   have hD0 : y₁ + y₂ + W.a₁ * x₁ + W.a₃ ≠ 0 := by
     intro hD0
-    rw [hD0, mul_zero, eq_comm, mul_eq_zero] at auxiliaryBlockCompatibility
-    have hNBound := auxiliaryBlockCompatibility.resolve_left (sub_ne_zero.2 hx)
-    rw [hNBound, norm_zero] at hN
+    rw [hD0, mul_zero, eq_comm, mul_eq_zero] at hSlopeId
+    have hYEq := hSlopeId.resolve_left (sub_ne_zero.2 hx)
+    rw [hYEq, norm_zero] at hN
     linarith
-  have hFactor : (y₁ - y₂) / (x₁ - x₂) = (x₁ ^ 2 + x₁ * x₂ + x₂ ^ 2 + W.a₂ * (x₁ + x₂) + W.a₄ -
+  have hSlopeEq : (y₁ - y₂) / (x₁ - x₂) = (x₁ ^ 2 + x₁ * x₂ + x₂ ^ 2 + W.a₂ * (x₁ + x₂) + W.a₄ -
       W.a₁ * y₂) / (y₁ + y₂ + W.a₁ * x₁ + W.a₃) := by
     rw [div_eq_div_iff (sub_ne_zero.2 hx) hD0]
-    linear_combination auxiliaryBlockCompatibility
-  rw [hFactor]
+    linear_combination hSlopeId
+  rw [hSlopeEq]
   exact one_le_norm_div_of_bounds hD0 hD hN
 
 open scoped Classical in
@@ -98,8 +98,8 @@ theorem addition_bound_of_slope_norm : SmallCoordinatesImpliesSumCriterion := by
   · rw [Affine.Point.add_of_Y_eq hxy.1 hxy.2]
     exact zero_mem_nonsingular_points W
   rw [Affine.Point.add_some hxy, some_mem_iff_not_singular_reduction]
-  intro hSingle4
-  have hsum := (hnorm p W _ _ hW (Affine.nonsingular_add h₁ h₂ hxy).1 hSingle4).1
+  intro hNe
+  have hsum := (hnorm p W _ _ hW (Affine.nonsingular_add h₁ h₂ hxy).1 hNe).1
   exact (one_le_norm_addX_of_slope hW hx₁ hx₂ (one_le_norm_slope_of_bounds h₁.1 h₂.1 hxy hr h)).not_gt hsum
 
 end ArithmeticResults

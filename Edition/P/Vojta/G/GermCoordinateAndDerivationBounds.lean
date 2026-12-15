@@ -18,7 +18,7 @@ namespace GermCoordinateBounds
 theorem small_X_sub_of_degree_norm_le_one {σ : Type} {N L : ℕ} (hN : 2 ≤ N) (i : σ) (Q : MvPolynomial σ ℤ)
     (hd : Q.totalDegree ≤ 1) (hn : coeffNatAbsSum5 Q ≤ 1) : Small2 N (size L) (MvPolynomial.X i - Q) := by
   have h1 : 1 ≤ size L := Nat.one_le_two_pow
-  have hMap : coeffNatAbsSum5 (MvPolynomial.X i : MvPolynomial σ ℤ) = 1 := by
+  have hDegX : coeffNatAbsSum5 (MvPolynomial.X i : MvPolynomial σ ℤ) = 1 := by
     rw [show (MvPolynomial.X i : MvPolynomial σ ℤ) = monomial (Finsupp.single i 1) 1 from rfl,
       SmallPolynomialEstimates.coeff_l1_norm_monomial]
     rfl
@@ -28,7 +28,7 @@ theorem small_X_sub_of_degree_norm_le_one {σ : Type} {N L : ℕ} (hN : 2 ≤ N)
     exact (max_le le_rfl hd).trans h1
   · rw [sub_eq_add_neg]
     refine (SmallPolynomialEstimates.coeff_l1_norm_add_le _ _).trans ?_
-    rw [SmallPolynomialEstimates.coeff_l1_norm_neg, hMap]
+    rw [SmallPolynomialEstimates.coeff_l1_norm_neg, hDegX]
     calc 1 + coeffNatAbsSum5 Q ≤ N := by omega
       _ = N ^ 1 := (pow_one N).symm
       _ ≤ N ^ size L := Nat.pow_le_pow_right (by omega) h1

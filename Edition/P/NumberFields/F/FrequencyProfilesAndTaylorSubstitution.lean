@@ -76,7 +76,7 @@ theorem derive_from_point_reduction : boundedRepresentativesReduction := by
     by_contra hNonzero
     have hmem : μ ∈ (N.h i).support := mem_support_iff.mpr (fun h0 => hNonzero (by rw [h0, map_zero]))
     have h5 := le_totalDegree hmem
-    have h6 := (N.hVanishDeg i).2
+    have hDegreeEntry := (N.hVanishDeg i).2
     have h7 : μ.degree = μ.sum fun _ e => e := rfl
     omega
   have hCoeffHouse : ∀ i μ, house ((H i).coeff μ) ≤ Real.exp β := by
@@ -245,7 +245,7 @@ theorem derive_from_point_reduction : boundedRepresentativesReduction := by
       intro j
       have h4 := weightedHouse_sub_le ℓ (e i j) (q i * e i₂ j)
       have h5 := weighted_house_mul_le ℓ (q i) (e i₂ j)
-      have h6 := mul_le_mul (hQNormLe i hINeTwo) (hENormLe i₂ j) (weighted_house_nonneg ℓ _) zero_le_one
+      have hDegreeEntry := mul_le_mul (hQNormLe i hINeTwo) (hENormLe i₂ j) (weighted_house_nonneg ℓ _) zero_le_one
       linarith [hENormLe i j]
     have h2 : weightedHouseSum ℓ (∑ j, (e i j - q i * e i₂ j) * k j) ≤
         ∑ j : Fin r, 2 * ρ * (8 * Real.exp ℓ) :=

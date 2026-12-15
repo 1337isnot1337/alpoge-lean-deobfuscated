@@ -45,7 +45,7 @@ theorem layered_shear_renaming_reduction : chainShearConsequence := by
     Function.Embedding.inr.prodMap (Function.Embedding.refl _)
   have hZero : JointLawApproximation (R.Z ∘ e₀) (K.shiftedHeight (budget K dep ∘ Sum.inr)) 0 :=
     hEmbedding R.Z (K.shiftedHeight (budget K dep)) 0 R.hCoordFamily e₀
-  have hFrameCond := ((hMainApp K hN).2 (R.Z ∘ e₀) (budget K dep ∘ Sum.inr) hZero hInit.card.2.2).1
+  have hSizeBound47 := ((hMainApp K hN).2 (R.Z ∘ e₀) (budget K dep ∘ Sum.inr) hZero hInit.card.2.2).1
     (fun α => (hInit.size (.inr α)).2) 1 le_rfl
   let u : ℤ := ((q : ℕ) : ℤ) ^ m
   let L : IsPlaneNorm dep × K.C → IntegerObservable := fun β ω => map_mem2 (hSumEstimate4 (chainPowerSum K dep τ u)) R.Z (base_proof K dep τ β.1, β.2) ω
@@ -53,9 +53,9 @@ theorem layered_shear_renaming_reduction : chainShearConsequence := by
     offsetBound3 _ _ _ (hComponentSpec _ _ _ hoff fun (β : IsPlaneNorm dep × K.C) v => v (base_proof K dep τ β.1, β.2))
   change K.S.ForMostGoodPrimes 1 _
   refine (hMost K.S).mono ((hMost K.S).ne q) le_rfl fun P hP hPMost => ?_
-  obtain ⟨E₀, hEZero⟩ := hFrameCond P hP
+  obtain ⟨E₀, hEZero⟩ := hSizeBound47 P hP
   obtain ⟨E, hE, hind⟩ :=
-    hAux _ (R.Z ∘ e₀) R.I R.I' E₀ _ (fun α => R.compat3 α.1 α.2) R.hDisjoint7 hEZero
+    hAux _ (R.Z ∘ e₀) R.I R.I' E₀ _ (fun α => R.dependsRight α.1 α.2) R.hDisjoint7 hEZero
   have hq : IsUnit (((q : ℕ) : ZMod ((P.1 : ℕ) ^ n))) :=
     RenamedShearBound.is_unit_prime_cast_zmod_prime_pow hPMost n
   let U : (ZMod ((P.1 : ℕ) ^ n))ˣ := hq.unit ^ m
@@ -80,7 +80,7 @@ theorem layered_shear_renaming_reduction : chainShearConsequence := by
     cases b
     · have hl := (sl.integralCoeffs u β).choose_spec (fun α => R.Z (α, I) ω)
       have hY : Y (PrimeCoordinates.restrictTo R.I ω) I = (fun α => R.Z (α, I) ω) ∘ Sum.inl :=
-        funext fun x => PrimeCoordinates.Locality.apply_extend_restrict (R.split2 x I) ω
+        funext fun x => PrimeCoordinates.Locality.apply_extend_restrict (R.dependsLeft x I) ω
       have hw : ((w ((β, false), I) : (ZMod ((P.1 : ℕ) ^ n))ˣ) : ZMod ((P.1 : ℕ) ^ n)) =
           ((u ^ scaledCeiling K τ (G.SignedDigitExpansion.slot β) : ℤ) : ZMod ((P.1 : ℕ) ^ n)) := by
         simp only [w, U, u, Bool.false_eq_true, ite_false, Units.val_pow_eq_pow_val,
@@ -162,7 +162,7 @@ theorem midpoint_pairing_lower_bound (midpoint : BusemannDistance) {c : ℝ} (sl
       (A.bracket2 q).b T ((A.bracket2 q).nu2 ((2⁻¹ * μ) • (U ⊞₂ h • U))) := by
   have hNPos : 0 < N := Nat.pos_of_ne_zero fun e => by simp [e] at hN
   have s0 : 0 ≤ μ * norm2 U.center2 := mul_nonneg μ.2 (normOf_nonneg _)
-  have importedConstantZero : 0 ≤ B := s0.trans hB
+  have hBNonneg30 : 0 ≤ B := s0.trans hB
   have hNuEquivariant : ∀ y z : A.M.F, (A.bracket2 q).nu2 (h • y) = h • (A.bracket2 q).nu2 y ∧
       (A.bracket2 q).b (h • z) (h • (A.bracket2 q).nu2 y) = (A.bracket2 q).b z ((A.bracket2 q).nu2 y) :=
           fun y z => A.placeData_actOn q h y z _
@@ -195,12 +195,12 @@ theorem midpoint_pairing_lower_bound (midpoint : BusemannDistance) {c : ℝ} (sl
   have distBound2 := (abs_le.1 (((A.bracket2 q).center_properties T (h • T)).2.2.2.2 ((A.bracket2 q).nu2 (μ • h • U)) ImportedChain.o
     ((A.bracket2 q).center_properties _ T).2.1 (A.bracket2 q).height_origin)).1
   rw [(A.bracket2 q).busemann_origin, (A.bracket2 q).busemann_origin, (A.bracket2 q).dist_center_origin, Filtration2.truncation_smul, normOf_smul, norm] at distBound2
-  have target_matches : (A.bracket2 q).b (h • T) ((A.bracket2 q).nu2 (μ • h • U)) =
+  have hScaledPairEq : (A.bracket2 q).b (h • T) ((A.bracket2 q).nu2 (μ • h • U)) =
       (A.bracket2 q).b T ((A.bracket2 q).nu2 (μ • U)) := by
     rw [swap, (hNuEquivariant (μ • U) T).1, (hNuEquivariant (μ • U) T).2]
   have prod := mul_le_mul ((Filtration2.dist_truncation_le (L := A.M.Sub Unit) A.mass2 T (h • T)).trans hT) hB s0
       (dist_nonneg.trans hT)
-  have e0 := mul_nonneg (dist_nonneg.trans hT) importedConstantZero
+  have e0 := mul_nonneg (dist_nonneg.trans hT) hBNonneg30
   have := mul_le_mul_of_nonneg_left err (normOf_nonneg T.center2)
   rw [mul_smul, smul_box μ]
   linarith
@@ -277,7 +277,7 @@ theorem midpoint_averaging_reduction : frobeniusValueBoundReduction := by
     linarith
   have hTSpec := normOf_nonneg T.center2
   have hJ0LeQSq : (K.j₀ : ℝ) ≤ (K.Q : ℝ) ^ 2 := by exact_mod_cast hN.depth.2.2
-  have importedConstantZero : 0 ≤ B := hB ▸ by positivity
+  have hBNonneg30 : 0 ≤ B := hB ▸ by positivity
   have tot : (A.bracket2 q).b T (R.point2 q m) ≤ m *
       ((K.lam + 2 * K.invLogPow 2) * norm2 T.center2 + (K.Q : ℝ) ^ 23 * K.lam * ε) := by
     have h₁ := mul_le_mul_of_nonneg_left
@@ -354,7 +354,7 @@ theorem tower_height_reduction : valueBoundConsequence := by
   · intro g y hg hy
     obtain ⟨J', hdisj, hgSpec⟩ := hg
     have hRenameFix : renameFamily2 g (R.Z ∘ Prod.map Sum.inl id) = R.Z ∘ Prod.map Sum.inl id :=
-      funext fun x => PrimeCoordinates.Renaming.rename_eq_of_disjoint hgSpec hdisj.symm (R.split2 x.1 x.2)
+      funext fun x => PrimeCoordinates.Renaming.rename_eq_of_disjoint hgSpec hdisj.symm (R.dependsLeft x.1 x.2)
     have hRenameRel : IsAdapted (renameFamily2 g (R.Z ∘ Prod.map Sum.inl id)) (R.Z ∘ Prod.map Sum.inl id) K.π := by
       rw [hRenameFix]
       have h0 : IsAdapted (R.Z ∘ Prod.map Sum.inl id) (R.Z ∘ Prod.map Sum.inl id) 0 := by
@@ -417,17 +417,17 @@ private theorem exists_weighted_expansion_point (hR : layeredChainIndexLaws) (hG
       A.localFiltrationValue a.q a.Λ y ≤ 2 * K.invLogPow 9 * K.lam * K.J := by
   have hN := hK.num
   have hRAtK := hR K dep τ hN hS
-  have hw := (hG K dep τ hN hS).digitWeightEstimate 1 s t hst
+  have hw := (hG K dep τ hN hS).weightBound11 1 s t hst
   have hsum : ∑ x, (G.wt (n := n) dep s t x : ℝ) ≤ (K.Q : ℝ) ^ 28 :=
     calc ∑ x, (G.wt (n := n) dep s t x : ℝ) ≤ 2 * K.Q := hw.2
       _ ≤ 100 * (K.Q : ℝ) ^ 1 := by rw [pow_one]; linarith [hN.qpow_pos]
       _ ≤ (K.Q : ℝ) ^ 28 := hN.hundred_mul_pow_le_pow (by norm_num)
   obtain ⟨y, hYSpec, hrp, hYBound⟩ := hK' K hK a.F a.finiteBlockFiltration (G.wt dep s t) a.hCoordFamily
     (fun α => (a.size α).1) hRAtK.card.2.2 hsum
-  have hFrameCond : K.S.StructuralData a.F ((10 : ℕ) * K.π) :=
+  have hSizeBound47 : K.S.StructuralData a.F ((10 : ℕ) * K.π) :=
     ((hB K hN).2 a.F a.finiteBlockFiltration a.hCoordFamily hRAtK.card.2.2).1 (fun α => (a.size α).2) 10 (by norm_num)
   have hDiagonalEstimate := (hD K hN a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (G.wt dep s t) (G.wt dep s t) y y (K.invLogPow 60) (K.invLogPow 60)
-    100 100 1 1 hFrameCond hrp hrp (by norm_num) (by norm_num)
+    100 100 1 1 hSizeBound47 hrp hrp (by norm_num) (by norm_num)
     (le_trans (by norm_num) (hN.hundred_mul_pow_le_pow_nat (i := 0) (j := 59) (by norm_num)))).2.2.1
   have hgd := hw.1
   simp only [Nat.cast_one, one_smul, one_mul] at hgd

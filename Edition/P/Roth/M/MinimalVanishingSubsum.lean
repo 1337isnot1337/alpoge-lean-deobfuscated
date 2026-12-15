@@ -24,18 +24,18 @@ theorem exists_minimal_vanishing_subsum2 : MinimalVanishingSubsum := by
       fun i hi => (Finset.mem_filter.mp hi).2, ?_⟩
     rw [Finset.sum_filter_ne_zero]
     exact hsum
-  obtain ⟨I, hI, hMin2⟩ := Finset.exists_min_image (Finset.univ.filter P) Finset.card
+  obtain ⟨I, hI, hMin⟩ := Finset.exists_min_image (Finset.univ.filter P) Finset.card
     ⟨_, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h₀⟩⟩
-  obtain ⟨hNeTop3, hICond, hISum⟩ := (Finset.mem_filter.mp hI).2
+  obtain ⟨hNeTop, hICond, hISum⟩ := (Finset.mem_filter.mp hI).2
   refine ⟨I, ?_, hICond, hISum, ?_⟩
   · by_contra h
-    obtain ⟨i, rfl⟩ : ∃ i, I = {i} := Finset.card_eq_one.mp (by have := hNeTop3.card_pos; omega)
+    obtain ⟨i, rfl⟩ : ∃ i, I = {i} := Finset.card_eq_one.mp (by have := hNeTop.card_pos; omega)
     rw [Finset.sum_singleton] at hISum
     exact hICond i (Finset.mem_singleton_self i) hISum
-  · intro J hIndexJ hJNe hSumAux16
-    have hJP : P J := ⟨hJNe, fun i hi => hICond i (hIndexJ.subset hi), hSumAux16⟩
-    have h₁ := hMin2 J (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hJP⟩)
-    have h₂ := Finset.card_lt_card hIndexJ
+  · intro J hJSub hJNe hJSum
+    have hJP : P J := ⟨hJNe, fun i hi => hICond i (hJSub.subset hi), hJSum⟩
+    have h₁ := hMin J (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hJP⟩)
+    have h₂ := Finset.card_lt_card hJSub
     omega
 
 end ArithmeticCore.Roth2.Subspace2

@@ -16,7 +16,7 @@ public import Mathlib.RingTheory.Localization.Module
 @[expose] public section
 noncomputable section
 
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial IntermediateField
 
 namespace IntegralClosureAtInfinity
@@ -60,13 +60,13 @@ theorem ne_zero_of_transcendental {t : K} (ht : Transcendental k t) : t ≠ 0 :=
   exact ht isAlgebraic_zero
 
 theorem transcendental_inv {t : K} (ht : Transcendental k t) : Transcendental k t⁻¹ := by
-  rintro ⟨q, hqPos2, hq⟩
-  have hPos12 := ne_zero_of_transcendental ht
+  rintro ⟨q, hLeadNe14, hq⟩
+  have htNeZero13 := ne_zero_of_transcendental ht
   apply ht
   refine ⟨reflect q.natDegree q, by rwa [Ne, reflect_eq_zero_iff], ?_⟩
-  have h := aeval_reflect_inv (inv_ne_zero hPos12) (le_refl q.natDegree)
+  have h := aeval_reflect_inv (inv_ne_zero htNeZero13) (le_refl q.natDegree)
   rw [inv_inv, hq] at h
-  exact (mul_eq_zero.mp h).resolve_right (pow_ne_zero _ (inv_ne_zero hPos12))
+  exact (mul_eq_zero.mp h).resolve_right (pow_ne_zero _ (inv_ne_zero htNeZero13))
 
 def inverseGenerator (t : K) : k⟮t⟯ := (AdjoinSimple.gen k t)⁻¹
 
@@ -117,27 +117,27 @@ theorem coe_eval_localization_constant {t : K} (ht : Transcendental k t) (c : k)
 theorem exists_aeval_div_of_mem_origin_local_ring {t : K} (ht : Transcendental k t) (r : originLocalRing k) :
     ∃ a b : k[X], b ≠ 0 ∧ a.natDegree ≤ b.natDegree ∧ (originLocalRingToAdjoin ht r : K) = aeval t a / aeval t b := by
   obtain ⟨p, q, rfl⟩ := IsLocalization.exists_mk'_eq (originIdeal k).primeCompl r
-  have hPos12 := inv_ne_zero (ne_zero_of_transcendental ht)
+  have htNeZero13 := inv_ne_zero (ne_zero_of_transcendental ht)
   set N := max p.natDegree (q : k[X]).natDegree
-  have hqPos2 : (reflect N (q : k[X])).coeff N ≠ 0 := by
+  have hLeadNe14 : (reflect N (q : k[X])).coeff N ≠ 0 := by
     rw [coeff_bound_reflect]
     exact mem_origin_compl_iff_const_ne_zero.mp q.2
-  refine ⟨reflect N p, reflect N q, fun h => hqPos2 (by rw [h, coeff_zero]),
-    (nat_degree_reflect_le_of_le (le_max_left _ _)).trans (le_natDegree_of_ne_zero hqPos2), ?_⟩
-  rw [coe_eval_localization_mk, ← aeval_reflect_inv hPos12 (le_max_left _ _ : p.natDegree ≤ N),
-    ← aeval_reflect_inv hPos12 (le_max_right _ _ : (q : k[X]).natDegree ≤ N), inv_inv,
-    mul_div_mul_right _ _ (pow_ne_zero _ hPos12)]
+  refine ⟨reflect N p, reflect N q, fun h => hLeadNe14 (by rw [h, coeff_zero]),
+    (nat_degree_reflect_le_of_le (le_max_left _ _)).trans (le_natDegree_of_ne_zero hLeadNe14), ?_⟩
+  rw [coe_eval_localization_mk, ← aeval_reflect_inv htNeZero13 (le_max_left _ _ : p.natDegree ≤ N),
+    ← aeval_reflect_inv htNeZero13 (le_max_right _ _ : (q : k[X]).natDegree ≤ N), inv_inv,
+    mul_div_mul_right _ _ (pow_ne_zero _ htNeZero13)]
 
 theorem exists_local_preimage_of_degree_le {t : K} (ht : Transcendental k t) {a b : k[X]} (hb : b ≠ 0)
     (hab : a.natDegree ≤ b.natDegree) :
     ∃ r : originLocalRing k, (originLocalRingToAdjoin ht r : K) = aeval t a / aeval t b := by
-  have hPos12 := ne_zero_of_transcendental ht
+  have htNeZero13 := ne_zero_of_transcendental ht
   have hq : reflect b.natDegree b ∈ (originIdeal k).primeCompl := by
     rw [mem_origin_compl_iff_const_ne_zero, coeff_zero_reflect]
     exact leadingCoeff_ne_zero.mpr hb
   refine ⟨IsLocalization.mk' _ (reflect b.natDegree a) ⟨_, hq⟩, ?_⟩
-  rw [coe_eval_localization_mk, ← aeval_reflect_inv hPos12 hab, ← aeval_reflect_inv hPos12 le_rfl]
-  exact (mul_div_mul_right _ _ (pow_ne_zero _ hPos12)).symm
+  rw [coe_eval_localization_mk, ← aeval_reflect_inv htNeZero13 hab, ← aeval_reflect_inv htNeZero13 le_rfl]
+  exact (mul_div_mul_right _ _ (pow_ne_zero _ htNeZero13)).symm
 
 theorem origin_local_ring_to_adjoin_injective {t : K} (ht : Transcendental k t) : Function.Injective (originLocalRingToAdjoin ht) := by
   rw [injective_iff_map_eq_zero]
@@ -155,7 +155,7 @@ theorem origin_local_ring_to_adjoin_injective {t : K} (ht : Transcendental k t) 
 theorem is_fraction_ring_origin_local_ring {t : K} (ht : Transcendental k t) :
     letI := inverseGeneratorAlgebra ht; IsFractionRing (originLocalRing k) k⟮t⟯ := by
   let _ := inverseGeneratorAlgebra ht
-  have hPos12 := ne_zero_of_transcendental ht
+  have htNeZero13 := ne_zero_of_transcendental ht
   have : FaithfulSMul (originLocalRing k) k⟮t⟯ :=
     (faithfulSMul_iff_algebraMap_injective _ _).mpr (origin_local_ring_to_adjoin_injective ht)
   refine IsFractionRing.of_field _ _ fun z => ?_
@@ -166,7 +166,7 @@ theorem is_fraction_ring_origin_local_ring {t : K} (ht : Transcendental k t) :
   obtain ⟨y, hy⟩ := exists_local_preimage_of_degree_le ht (a := q) hX (by rw [natDegree_X_pow]; exact le_max_right _ _)
   refine ⟨x, y, Subtype.ext ?_⟩
   change (z : K) = (originLocalRingToAdjoin ht x : K) / (originLocalRingToAdjoin ht y : K) at *
-  rw [hz, hx, hy, map_pow, aeval_X, div_div_div_cancel_right₀ (pow_ne_zero _ hPos12)]
+  rw [hz, hx, hy, map_pow, aeval_X, div_div_div_cancel_right₀ (pow_ne_zero _ htNeZero13)]
 
 theorem is_algebraic_over_adjoin_transcendental (hK : IsOneVarFunctionField k K) {t : K} (ht : Transcendental k t) :
     Algebra.IsAlgebraic k⟮t⟯ K := by
@@ -315,4 +315,4 @@ theorem establish_integral_closure_at_infinity : IntegralClosureAtInfinity := by
     rw [← hr]
     exact mul_mem (Subalgebra.algebraMap_mem _ r) (b l).2
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

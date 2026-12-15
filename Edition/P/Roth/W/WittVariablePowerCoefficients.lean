@@ -26,26 +26,25 @@ theorem verschiebung_pow_eq_iterate2 {p : ℕ} [Fact p.Prime] {R : Type} [CommRi
     rw [h1, WittVector.iterate_verschiebung_mul]
 
 theorem witt_variables_pow_mul_coeff : wittProductCoeffDivisibility := by
-  intro p _ ι _ _ dep i i' e j hj hjProp
-  set x₀ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) dep := X (⟨(i, 0), lt_of_le_of_lt (Nat.zero_le j) hj⟩ :
-      CoordIndex dep) with hx₀
+  intro p _ ι _ _ dep i i' e j hj hDef
+  set x₀ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) dep := X (⟨(i, 0), lt_of_le_of_lt (Nat.zero_le j) hj⟩ : CoordIndex dep) with hx₀
   set U := wittVariables p dep (PrimeCoordinates.PrimeFieldClosure p) i with hU
   set U' := wittVariables p dep (PrimeCoordinates.PrimeFieldClosure p) i' with hU'
   set a := WittVector.teichmuller p x₀ with ha
   set b := U - a with hb
-  have hU3 : U.coeff 0 = x₀ := by
+  have hUCoeffZero : U.coeff 0 = x₀ := by
     simp [hU, wittVariables, WittVector.coeff_mk, lt_of_le_of_lt (Nat.zero_le j) hj, hx₀]
-  have hNonneg6 : ∀ k < 1, b.coeff k = 0 := by
+  have hbLowCoeffZero : ∀ k < 1, b.coeff k = 0 := by
     intro k hk
     obtain rfl : k = 0 := by omega
     have h := WittVector.add_coeff_zero b a
-    rw [hb, sub_add_cancel, hU3, ha, WittVector.teichmuller_coeff_zero] at h
+    rw [hb, sub_add_cancel, hUCoeffZero, ha, WittVector.teichmuller_coeff_zero] at h
     rw [hb]
     linear_combination -h
-  have hMemV : b = WittVector.verschiebung (b.shift 1) := WittVector.eq_iterate_verschiebung hNonneg6
+  have hbVerschiebung : b = WittVector.verschiebung (b.shift 1) := WittVector.eq_iterate_verschiebung hbLowCoeffZero
   obtain ⟨z, hz⟩ := verschiebung_pow_eq_iterate2 (b.shift 1) (j + 1)
-  have hBoundAux4 : WittVector.truncate (j + 1) b ^ (j + 1) = 0 := by
-    rw [← map_pow, hMemV, hz]
+  have hTruncPowZero : WittVector.truncate (j + 1) b ^ (j + 1) = 0 := by
+    rw [← map_pow, hbVerschiebung, hz]
     exact (WittVector.mem_ker_truncate (j + 1) _).2 fun k hk =>
       WittVector.iterate_verschiebung_coeff_eq_zero _ hk
   have hmem : WittVector.truncate (j + 1) U ^ e ∈
@@ -56,14 +55,13 @@ theorem witt_variables_pow_mul_coeff : wittProductCoeffDivisibility := by
     have hk : e - j + (j + 1) ≤ e + 1 := by omega
     have hb' : WittVector.truncate (j + 1) b ^ (j + 1) ∈
         Ideal.span {WittVector.truncate (j + 1) a ^ (e - j)} := by
-      rw [hBoundAux4]; exact Ideal.zero_mem _
+      rw [hTruncPowZero]; exact Ideal.zero_mem _
     rw [hsplit]
     exact Ideal.add_pow_mem_of_pow_mem_of_le _ (Ideal.subset_span rfl) hb' hk
   obtain ⟨Y, hY⟩ := Ideal.mem_span_singleton'.1 hmem
-  obtain ⟨Z, hDataZ⟩ := WittVector.truncate_surjective (p := p) (n := j + 1) (R :=
-      CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) dep) (Y * WittVector.truncate (j + 1) U')
+  obtain ⟨Z, hZ⟩ := WittVector.truncate_surjective (p := p) (n := j + 1) (R := CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) dep) (Y * WittVector.truncate (j + 1) U')
   have key : WittVector.truncate (j + 1) (U ^ e * U') = WittVector.truncate (j + 1) (a ^ (e - j) * Z) := by
-    rw [map_mul, map_mul, map_pow, map_pow, ← hY, hDataZ]; ring
+    rw [map_mul, map_mul, map_pow, map_pow, ← hY, hZ]; ring
   have hc : (U ^ e * U').coeff j = (a ^ (e - j) * Z).coeff j := by
     have h := congrArg (TruncatedWittVector.coeff (⟨j, Nat.lt_succ_self j⟩ : Fin (j + 1))) key
     simpa only [WittVector.coeff_truncate] using h

@@ -58,15 +58,15 @@ theorem kaehler_d_mem_span_transcendence {k K L : Type} [Field k] [CharZero k] [
     show d (φ (algebraMap k E c)) ∈ W
     rw [hφ, IntermediateField.coe_algebraMap_apply, ← IsScalarTower.algebraMap_apply]
     simp
-  set hFirstFamily := IntermediateField.adjoin k (Set.range τ)
-  have hF0 : hFirstFamily ≤ G := IntermediateField.adjoin_le_iff.mpr <| by
+  set adjField := IntermediateField.adjoin k (Set.range τ)
+  have hF0 : adjField ≤ G := IntermediateField.adjoin_le_iff.mpr <| by
     rintro _ ⟨a, rfl⟩
     exact Submodule.subset_span ⟨a, rfl⟩
-  have : Algebra.IsAlgebraic hFirstFamily E := hτ.isAlgebraic_field
-  have : CharZero hFirstFamily := charZero_of_injective_algebraMap (algebraMap k hFirstFamily).injective
+  have : Algebra.IsAlgebraic adjField E := hτ.isAlgebraic_field
+  have : CharZero adjField := charZero_of_injective_algebraMap (algebraMap k adjField).injective
   let y' : E := ⟨y, hy⟩
-  let ψ : hFirstFamily →+* L := φ.comp (algebraMap hFirstFamily E)
-  let P := minpoly hFirstFamily y'
+  let ψ : adjField →+* L := φ.comp (algebraMap adjField E)
+  let P := minpoly adjField y'
   have key := derivation_eval_sub_derivative_mem d W (P.map ψ) (fun n => by
     rw [coeff_map]
     exact hF0 (P.coeff n).2) (φ y')
@@ -75,8 +75,7 @@ theorem kaehler_d_mem_span_transcendence {k K L : Type} [Field k] [CharZero k] [
     simp [P, ← aeval_def]
   have h1 : (P.map ψ).derivative.eval (φ y') ≠ 0 := by
     rw [derivative_map, eval_map, ← hom_eval₂, ← aeval_def]
-    exact (map_ne_zero φ).mpr ((minpoly.irreducible (Algebra.IsIntegral.isIntegral y')).separable.aeval_derivative_ne_zero
-        (minpoly.aeval hFirstFamily y'))
+    exact (map_ne_zero φ).mpr ((minpoly.irreducible (Algebra.IsIntegral.isIntegral y')).separable.aeval_derivative_ne_zero (minpoly.aeval adjField y'))
   rw [h0, map_zero, zero_sub] at key
   have := W.smul_mem ((P.map ψ).derivative.eval (φ y'))⁻¹ (W.neg_mem key)
   rwa [neg_neg, inv_smul_smul₀ h1] at this

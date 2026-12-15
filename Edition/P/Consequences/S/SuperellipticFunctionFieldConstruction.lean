@@ -28,8 +28,8 @@ private theorem superelliptic_irreducible_primitive {k : Type*} [Field k] {n : �
   have hprim : (C (C m) * X ^ n - C φ : k[X][X]).IsPrimitive := by
     intro r hr
     exact isUnit_of_dvd_unit (hlead ▸ (C_dvd_iff_dvd_coeff _ _).1 hr _) hunit
-  have hPhiNonneg : φ ≠ 0 := ne_zero_of_natDegree_gt hd
-  obtain ⟨p, hp, hFactor20⟩ := WfDvdMonoid.exists_irreducible_factor (not_isUnit_of_natDegree_pos φ hd) hPhiNonneg
+  have hPhiNe : φ ≠ 0 := ne_zero_of_natDegree_gt hd
+  obtain ⟨p, hp, hpDvd⟩ := WfDvdMonoid.exists_irreducible_factor (not_isUnit_of_natDegree_pos φ hd) hPhiNe
   have hP : (Ideal.span {p}).IsPrime := (Ideal.span_singleton_prime hp.ne_zero).2 hp.prime
   refine ⟨IsEisensteinAt.irreducible ⟨?_, ?_, ?_⟩ hP hprim (by rw [hIndexWeightEq]; exact hn), hprim⟩
   · rw [hlead, Ideal.mem_span_singleton]
@@ -37,10 +37,10 @@ private theorem superelliptic_irreducible_primitive {k : Type*} [Field k] {n : �
   · intro i hi
     rw [hIndexWeightEq] at hi
     rw [hcoeff, Ideal.mem_span_singleton]
-    by_cases hiBound3 : i = 0
-    · subst hiBound3
-      simp [hn.ne, hFactor20]
-    · simp [hi.ne, hiBound3]
+    by_cases hiZero4 : i = 0
+    · subst hiZero4
+      simp [hn.ne, hpDvd]
+    · simp [hi.ne, hiZero4]
   · have h0 : (C (C m) * X ^ n - C φ : k[X][X]).coeff 0 = -φ := by
       rw [hcoeff]
       simp [hn.ne]
@@ -62,13 +62,13 @@ private theorem superelliptic_minpoly_nat_degree {k K : Type*} [Field k] [Field 
     refine RingHom.ext fun g => ?_
     change algebraMap k⟮t⟯ K (e (algebraMap k[X] (RatFunc k) g)) = aeval t g
     rw [RatFunc.algEquivOfTranscendental_algebraMap, ← aeval_algebraMap_apply, AdjoinSimple.algebraMap_gen]
-  have hRoot5 : aeval y P = 0 := by
+  have hEvalZero85 : aeval y P = 0 := by
     rw [aeval_def, eval₂_map, eval₂_map, hcomp]
     simp [G, eval₂_sub, hy]
   have hPdeg : P.natDegree = n := by
     rw [natDegree_map, natDegree_map_eq_of_injective (IsFractionRing.injective _ _),
       natDegree_sub_C, natDegree_C_mul_X_pow n (C m) (C_ne_zero.2 hm)]
-  rw [← minpoly.eq_of_irreducible hP hRoot5, natDegree_mul_C (inv_ne_zero (leadingCoeff_ne_zero.2 hP.ne_zero)),
+  rw [← minpoly.eq_of_irreducible hP hEvalZero85, natDegree_mul_C (inv_ne_zero (leadingCoeff_ne_zero.2 hP.ne_zero)),
     hPdeg]
 
 private theorem superelliptic_extension_finrank {k K : Type*} [Field k] [Field K] [Algebra k K] {n : ℕ} {φ : k[X]}
@@ -92,13 +92,13 @@ private theorem superelliptic_algebraic_is_constant {k K : Type*} [Field k] [Cha
   have ht' : Transcendental k⟮x⟯ t := ht.extendScalars _
   have hy' : algebraMap k⟮x⟯ K (algebraMap k k⟮x⟯ m) * y ^ n = aeval t (φ.map (algebraMap k k⟮x⟯)) := by
     rw [← IsScalarTower.algebraMap_apply, aeval_map_algebraMap, hy]
-  have hGenAux2 : k⟮x⟯⟮t, y⟯ = ⊤ := by
+  have hAdjoinTop : k⟮x⟯⟮t, y⟯ = ⊤ := by
     refine restrictScalars_injective k ?_
     rw [restrictScalars_top, eq_top_iff, ← hgen, adjoin_le_iff, coe_restrictScalars]
     exact subset_adjoin _ _
   have h1 := superelliptic_extension_finrank hn hm hφ hd ht hy hgen
   have h2 := superelliptic_extension_finrank hn ((_root_.map_ne_zero _).2 hm)
-    ((PerfectField.separable_iff_squarefree.2 hφ).map.squarefree) (by rwa [natDegree_map]) ht' hy' hGenAux2
+    ((PerfectField.separable_iff_squarefree.2 hφ).map.squarefree) (by rwa [natDegree_map]) ht' hy' hAdjoinTop
   have : FiniteDimensional k⟮t⟯ K := Module.finite_of_finrank_pos (h1 ▸ hn)
   have hle : k⟮t⟯ ≤ (k⟮x⟯⟮t⟯).restrictScalars k := by
     rw [adjoin_simple_le_iff, mem_restrictScalars]
@@ -132,20 +132,20 @@ theorem superelliptic_model_exists : SuperellipticModelExistence := by
     rw [IsScalarTower.algebraMap_eq k[X] (RatFunc k) K]
     exact (algebraMap (RatFunc k) K).injective.comp (IsFractionRing.injective _ _)
   have ht : Transcendental k t := (transcendental_algebraMap_iff hinj).2 (transcendental_X k)
-  have hAeval : (aeval t).toRingHom = algebraMap k[X] K :=
+  have hAevalAlg : (aeval t).toRingHom = algebraMap k[X] K :=
     RingHom.ext fun g => by simp [t, aeval_algebraMap_apply]
-  have hRoot5 : (C (C m) * X ^ n - C φ : k[X][X]).eval₂ (aeval t).toRingHom y = 0 := by
-    rw [hAeval, IsScalarTower.algebraMap_eq k[X] (RatFunc k) K, ← eval₂_map, AdjoinRoot.algebraMap_eq]
+  have hEvalZero85 : (C (C m) * X ^ n - C φ : k[X][X]).eval₂ (aeval t).toRingHom y = 0 := by
+    rw [hAevalAlg, IsScalarTower.algebraMap_eq k[X] (RatFunc k) K, ← eval₂_map, AdjoinRoot.algebraMap_eq]
     exact AdjoinRoot.eval₂_root p
   have hy : algebraMap k K m * y ^ n = aeval t φ := by
-    simpa [eval₂_sub, sub_eq_zero] using hRoot5
+    simpa [eval₂_sub, sub_eq_zero] using hEvalZero85
   have hgen : k⟮t, y⟯ = ⊤ := by
     rw [eq_top_iff]
     intro z _
     have hF : ∀ r : RatFunc k, algebraMap (RatFunc k) K r ∈ k⟮t, y⟯ := by
       intro r
       have hq : ∀ q : k[X], algebraMap k[X] K q ∈ k⟮t, y⟯ := fun q => by
-        rw [← hAeval]
+        rw [← hAevalAlg]
         refine (Algebra.adjoin_le ?_ : Algebra.adjoin k {t} ≤ (k⟮t, y⟯).toSubalgebra)
           (aeval_mem_adjoin_singleton k t)
         exact Set.singleton_subset_iff.2 (subset_adjoin k _ (by simp))
@@ -171,7 +171,7 @@ theorem superelliptic_model_exists : SuperellipticModelExistence := by
     (KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale k k[X] K).symm.toLinearMap).compDer
       (KaehlerDifferential.D k K)
   refine ⟨K, inferInstance, inferInstance, t, y, D, ⟨⟨t, ht, Module.finite_of_finrank_pos (hfin ▸ hn)⟩,
-    superelliptic_algebraic_is_constant hn hm hφ hd ht hy hgen⟩, ⟨ht, hgen, hRoot5, by rw [hG]; exact hn, by rw [hG, hfin]⟩, ?_⟩
+    superelliptic_algebraic_is_constant hn hm hφ hd ht hy hgen⟩, ⟨ht, hgen, hEvalZero85, by rw [hG]; exact hn, by rw [hG, hfin]⟩, ?_⟩
   simp [D, t, g, KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale_symm_D_algebraMap]
 
 end ArithmeticResults.Integral

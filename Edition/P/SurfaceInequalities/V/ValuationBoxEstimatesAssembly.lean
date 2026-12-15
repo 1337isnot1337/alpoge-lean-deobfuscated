@@ -1,0 +1,38 @@
+/- Reading edition
+Combines arithmetic hypotheses, valuation box estimates, rational place facts and a
+duality statement to derive the box estimates in the higher-level namespace.
+-/
+
+import P.SurfaceInequalities.B.BoxEstimatesAssembly
+import P.SurfaceInequalities.A.AlgebraicMapHeightBound
+import P.SurfaceInequalities.A.AlgebraicRulesClosure
+import P.SurfaceInequalities.A.AlgebraicElementsPowerBounded
+import P.SurfaceInequalities.U.UniformCoordinateBoundsForIntegrals
+import P.SurfaceInequalities.D.DenominatorClearingForRingHomFamilies
+import P.SurfaceInequalities.F.FrameHeightBoundsFromIntegrality
+import P.SurfaceInequalities.W.WeightedDeterminantProductBound
+import P.SurfaceInequalities.I.IntegralElementValuationBound
+import P.SurfaceInequalities.P.PrimeAdicValuationsOnDomains
+import P.SurfaceInequalities.V.ValuationExtensionByZorn
+import P.SurfaceInequalities.N.NormalizedHeightOfFiniteSets
+import P.SurfaceInequalities.I.IntegralityFromValuationBounds
+import P.SurfaceInequalities.M.MatrixQuantitiesRatioDefinable
+import P.SurfaceInequalities.A.AreaMeanValueForLogSize
+import P.SurfaceInequalities.S.SupremumRatioClosureRules
+import P.SurfaceInequalities.C.ColumnExchangeRatioBound
+import P.SurfaceInequalities.W.WeightedMaximalMinorProperties
+import P.SurfaceInequalities.R.RegularFunctionsAffineCenters
+import P.SurfaceInequalities.M.MaxMinorSpanCriterion
+import P.SurfaceInequalities.F.FinsetAbsoluteSupremum
+import P.SurfaceInequalities.P.ProductFormulaTotals
+import P.SurfaceInequalities.G.GlobalHeightTransferReduction
+import P.SurfaceInequalities.L.LogRatioClosureRules
+
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.HasDefinableGraph
+
+theorem additionLawsExistIff : ValuedFunctionFields.NormMeanDegreeAxioms → ValuedFunctionFields.GluingAndGenusBound.AlgebraicValuationExtension → Val.BoxEstimates → TangentFrame.PlaceProperties → CurveModuli.Dual → BoxEstimates :=
+  box_estimates_of_reductions2 weighted_minor_facts weighted_det_reduction_holds exchange_ratio_bound span_of_weighted_minors algebraic_rules_statement_holds finset_sup_properties_hold ratio_rules_statement_holds log_ratio_rules_statement_holds matrix_rules_statement_holds valuation_extension_exists3 nonintegral_valuation_holds
+    is_integral_of_valuation_bounds coordinate_bounds_holds domination_of_sup_and_integral algebraic_bound_holds heights_reduction_holds sigma_relation_definability_holds area_mean_reduction_holds valuation_domination_of_duality totals_reduction_holds global_height_reduction algebraic_root_valuation_bound
+    denominator_clearing
+
+end ArithmeticCore.BogomolovMiyaokaYauTheory.HasDefinableGraph

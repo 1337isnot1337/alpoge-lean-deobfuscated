@@ -147,21 +147,21 @@ private lemma exists_bounded_power_basis_coeffs {d : ℕ} {C₀ C₁ J : ℝ} (h
     _ = max C₁ 0 * (2 * d * max C₀ 0 + 1) * (J + 1) := by ring
 
 theorem transition_encoding_of_height_bounds : TransitionEncodingFromHeights := by
-  intro hCAux4 𝒞 g d K C₀ a₀ α
-  obtain ⟨C₁, hC₁⟩ := hCAux4 d
+  intro hBoundFor 𝒞 g d K C₀ a₀ α
+  obtain ⟨C₁, hC₁⟩ := hBoundFor d
   refine ⟨(3 * d + 1) * (max C₁ 0 * (2 * d * max C₀ 0 + 1)), ?_⟩
-  intro L L' _ _ _ _ _ t y D replicatedSquareIndex hGood hD hDLe2 h1 h2 h3 h4
+  intro L L' _ _ _ _ _ t y D replicatedSquareIndex hGood hD hDLe h1 h2 h3 h4
   have hIndexJ : 0 ≤ normalizedLogHeight3 t := div_nonneg (logHeight_nonneg _) (Nat.cast_nonneg _)
-  have hRankAux2 : finrank ℚ L' ≤ d := hGood.1
-  have hDegreeBound : finrank ℚ L ≤ d := (finrank_rat_le_of_extension L L').trans hRankAux2
+  have hRankExt : finrank ℚ L' ≤ d := hGood.1
+  have hRankBase : finrank ℚ L ≤ d := (finrank_rat_le_of_extension L L').trans hRankExt
   set B := max C₁ 0 * (2 * d * max C₀ 0 + 1) * (normalizedLogHeight3 t + 1) with hBDef4
   have hB : 0 ≤ B := by
     have : (0 : ℝ) ≤ d * max C₀ 0 := mul_nonneg (Nat.cast_nonneg _) (le_max_right _ _)
     exact mul_nonneg (mul_nonneg (le_max_right _ _) (by linarith)) (by linarith)
-  obtain ⟨c₁, hc₁, hk₁⟩ := exists_bounded_power_basis_coeffs hIndexJ hC₁ hRankAux2 D.scalar5 replicatedSquareIndex.scalar5 hD.1 h1 h2
-  obtain ⟨c₂, hc₂, hk₂⟩ := exists_bounded_power_basis_coeffs hIndexJ hC₁ hRankAux2 replicatedSquareIndex.scalar5 D.scalar5 hDLe2.1 h2 h1
-  obtain ⟨c₃, hc₃, hk₃⟩ := exists_bounded_power_basis_coeffs hIndexJ hC₁ hDegreeBound D.primElt (replicatedSquareIndex.s / D.s) hD.2.1 h3 h4
-  obtain ⟨n, N, hn, hLeading, hDenHeightNonneg, hApprox22⟩ :=
+  obtain ⟨c₁, hc₁, hk₁⟩ := exists_bounded_power_basis_coeffs hIndexJ hC₁ hRankExt D.scalar5 replicatedSquareIndex.scalar5 hD.1 h1 h2
+  obtain ⟨c₂, hc₂, hk₂⟩ := exists_bounded_power_basis_coeffs hIndexJ hC₁ hRankExt replicatedSquareIndex.scalar5 D.scalar5 hDLe.1 h2 h1
+  obtain ⟨c₃, hc₃, hk₃⟩ := exists_bounded_power_basis_coeffs hIndexJ hC₁ hRankBase D.primElt (replicatedSquareIndex.s / D.s) hD.2.1 h3 h4
+  obtain ⟨n, N, hn, hN, hDenom, hApprox22⟩ :=
     exists_common_denominator_height_bounds (Sum.elim c₁ (Sum.elim c₂ c₃)) B
       (by rintro (k | k | k); exacts [hk₁ k, hk₂ k, hk₃ k])
   have hcard :
@@ -169,18 +169,18 @@ theorem transition_encoding_of_height_bounds : TransitionEncodingFromHeights := 
         3 * d + 1 := by
     simp only [Fintype.card_sum, Fintype.card_fin]
     push_cast
-    have a1 : (finrank ℚ L' : ℝ) ≤ d := by exact_mod_cast hRankAux2
-    have a2 : (finrank ℚ L : ℝ) ≤ d := by exact_mod_cast hDegreeBound
+    have a1 : (finrank ℚ L' : ℝ) ≤ d := by exact_mod_cast hRankExt
+    have a2 : (finrank ℚ L : ℝ) ≤ d := by exact_mod_cast hRankBase
     linarith
   refine ⟨encodePowerBasisCoefficients n N, ⟨hn, ?_, ?_, ?_⟩, ?_⟩
-  · exact power_basis_expansion_of_rat_coeffs hc₁ fun k => hLeading (Sum.inl k)
-  · exact power_basis_expansion_of_rat_coeffs hc₂ fun k => hLeading (Sum.inr (Sum.inl k))
-  · exact power_basis_expansion_of_rat_coeffs hc₃ fun k => hLeading (Sum.inr (Sum.inr k))
+  · exact power_basis_expansion_of_rat_coeffs hc₁ fun k => hN (Sum.inl k)
+  · exact power_basis_expansion_of_rat_coeffs hc₂ fun k => hN (Sum.inr (Sum.inl k))
+  · exact power_basis_expansion_of_rat_coeffs hc₃ fun k => hN (Sum.inr (Sum.inr k))
   · have hfin : (3 * d + 1 : ℝ) * B =
         (3 * d + 1) * (max C₁ 0 * (2 * d * max C₀ 0 + 1)) * (normalizedLogHeight3 t + 1) := by
       rw [hBDef4]; ring
     rintro (u | i)
-    · calc ArithmeticCore.integerLogHeight n ≤ _ := hDenHeightNonneg
+    · calc ArithmeticCore.integerLogHeight n ≤ _ := hDenom
         _ ≤ (3 * d + 1) * B := mul_le_mul_of_nonneg_right (by linarith) hB
         _ = _ := hfin
     · calc ArithmeticCore.integerLogHeight (N i) ≤ _ := hApprox22 i

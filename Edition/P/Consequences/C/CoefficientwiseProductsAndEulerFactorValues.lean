@@ -18,7 +18,7 @@ namespace ArithmeticResults
 
 open Real Filter
 
-section AuxiliaryWittPolynomial2
+section AnalyticBounds4
 
 variable {σ ι ι' A B : Type*} [CommRing A] [CommRing B]
 
@@ -138,7 +138,7 @@ lemma eulerFactor_mem_oneThroughDegree [DecidableEq σ] (a : A) {k e : σ →₀
     · simp at h0
     · exact h (le_trans (by rw [succ_nsmul]; exact le_add_self) heBound2)
 
-end AuxiliaryWittPolynomial2
+end AnalyticBounds4
 
 section Analytic
 
@@ -179,7 +179,7 @@ lemma hasSum_antidiagonal_mul2 {M K : Type*} [AddCommMonoid M] [Finset.HasAntidi
 variable (φ : A →+* ℂ) (R : ℝ) (x : σ → ℂ)
 
 structure HasBoundedMvPowerSeriesSum (f : MvPowerSeries σ A) (v : ℂ) (M : ℝ) : Prop where
-  exists_phase_bound : ∃ (g : (σ →₀ ℕ) → ℝ) (m : ℝ), HasSum g m ∧ m ≤ M ∧
+  hSummableBound : ∃ (g : (σ →₀ ℕ) → ℝ) (m : ℝ), HasSum g m ∧ m ≤ M ∧
     ∀ e, ‖φ (MvPowerSeries.coeff e f)‖ * monomialValue3 (fun _ => R) e ≤ g e
   hasSum : HasSum (fun e => φ (MvPowerSeries.coeff e f) * monomialValue3 x e) v
 
@@ -206,7 +206,7 @@ lemma HasBoundedMvPowerSeriesSum.mul (hR : 0 ≤ R) (hx : ∀ j, ‖x j‖ ≤ R
   obtain ⟨⟨g', m', hg', hm', hle'⟩, hs'⟩ := h'
   have hw := monomialValue_const_nonneg (σ := σ) hR
   have h0 : ∀ e, 0 ≤ g e := fun e => le_trans (mul_nonneg (norm_nonneg _) (hw e)) (hle e)
-  have hAtZero : ∀ e, 0 ≤ g' e := fun e => le_trans (mul_nonneg (norm_nonneg _) (hw e)) (hle' e)
+  have hgNonneg : ∀ e, 0 ≤ g' e := fun e => le_trans (mul_nonneg (norm_nonneg _) (hw e)) (hle' e)
   have hn : ∀ {f : MvPowerSeries σ A} {g : (σ →₀ ℕ) → ℝ}, Summable g →
       (∀ e, ‖φ (MvPowerSeries.coeff e f)‖ * monomialValue3 (fun _ => R) e ≤ g e) →
       Summable fun e => ‖φ (MvPowerSeries.coeff e f) * monomialValue3 x e‖ := fun hg hle =>
@@ -214,7 +214,7 @@ lemma HasBoundedMvPowerSeriesSum.mul (hR : 0 ≤ R) (hx : ∀ j, ‖x j‖ ≤ R
       rw [norm_mul]
       exact (mul_le_mul_of_nonneg_left (norm_monomialValue_le hx e) (norm_nonneg _)).trans (hle e)
   refine ⟨⟨_, m * m', hasSum_antidiagonal_mul2 hg hg' hg.summable.norm hg'.summable.norm,
-    mul_le_mul hm hm' (hg'.nonneg hAtZero) ((hg.nonneg h0).trans hm), fun e => ?_⟩, ?_⟩
+    mul_le_mul hm hm' (hg'.nonneg hgNonneg) ((hg.nonneg h0).trans hm), fun e => ?_⟩, ?_⟩
   · rw [MvPowerSeries.coeff_mul, map_sum]
     refine (mul_le_mul_of_nonneg_right (norm_sum_le _ _) (hw e)).trans ?_
     rw [Finset.sum_mul]
@@ -254,7 +254,7 @@ lemma isValue_eulerFactor (hR : 0 ≤ R) (hR1 : R < 1) (hx : ∀ j, ‖x j‖ �
     have := pow_le_one₀ (norm_nonneg _) ha (n := j)
     rw [eulerFactorBaseCoeff]
     split_ifs <;> simp [this]
-  have hSAux : HasBoundedMvPowerSeriesSum φ R x (seriesAlongRay k (eulerFactorBaseCoeff a n))
+  have hFactorEq : HasBoundedMvPowerSeriesSum φ R x (seriesAlongRay k (eulerFactorBaseCoeff a n))
       (if n < 0 then (1 - φ a * monomialValue3 x k)⁻¹ else 1 - φ a * monomialValue3 x k)
       (exp (r / (1 - R))) := by
     refine ⟨⟨Function.extend (fun j : ℕ => j • k) (fun j => r ^ j) 0, (1 - r)⁻¹,
@@ -287,7 +287,7 @@ lemma isValue_eulerFactor (hR : 0 ≤ R) (hR1 : R < 1) (hx : ∀ j, ‖x j‖ �
               have : ¬ j ≤ 1 := by simpa [Nat.lt_succ_iff] using hj
               simp [this]
           simpa [Finset.sum_range_succ, sub_eq_add_neg] using h
-  have h := HasBoundedMvPowerSeriesSum.prod6 hR hx (fun _ : ℕ => hSAux) (Finset.range n.natAbs)
+  have h := HasBoundedMvPowerSeriesSum.prod6 hR hx (fun _ : ℕ => hFactorEq) (Finset.range n.natAbs)
   simp only [Finset.prod_const, Finset.card_range] at h
   rw [eulerFactor]
   convert h using 1
@@ -296,19 +296,19 @@ lemma isValue_eulerFactor (hR : 0 ≤ R) (hR1 : R < 1) (hx : ∀ j, ‖x j‖ �
     · rw [← zpow_natCast, Int.natCast_natAbs, abs_of_nonneg (not_lt.1 hn)]
   · rw [← Real.exp_nat_mul, ← hr, Nat.cast_natAbs, Int.cast_abs, mul_div_assoc]
 
-lemma HasCoeffwiseProd.hasSum_of_hasProd_values {ρ : ℝ} (hR : 0 < R) (hRhoPos : 0 ≤ ρ) (hRhoIneq : ρ ≤ 1)
+lemma HasCoeffwiseProd.hasSum_of_hasProd_values {ρ : ℝ} (hR : 0 < R) (hRhoNonneg22 : 0 ≤ ρ) (hRhoLeOne5 : ρ ≤ 1)
     (hρ : Summable (monomialValue3 fun _ : σ => ρ)) (hx : ∀ j, ‖x j‖ ≤ ρ * R)
     {f : ι → MvPowerSeries σ A} {P : MvPowerSeries σ A} (hP : HasCoeffwiseProd f P) {v : ι → ℂ}
     {m : ι → ℝ} (hm0 : ∀ i, 0 ≤ m i) (hm : Summable m)
     (h : ∀ i, HasBoundedMvPowerSeriesSum φ R x (f i) (v i) (exp (m i))) {V : ℂ} (hV : HasProd v V) :
     HasSum (fun e => φ (MvPowerSeries.coeff e P) * monomialValue3 x e) V := by
   classical
-  have hxR : ∀ j, ‖x j‖ ≤ R := fun j => (hx j).trans (mul_le_of_le_one_left hR.le hRhoIneq)
+  have hxR : ∀ j, ‖x j‖ ≤ R := fun j => (hx j).trans (mul_le_of_le_one_left hR.le hRhoLeOne5)
   have hs := HasBoundedMvPowerSeriesSum.prod6 hR.le hxR h
   have hbound : ∀ s : Finset ι, ∀ e, ‖φ (MvPowerSeries.coeff e (∏ i ∈ s, f i)) * monomialValue3 x e‖ ≤
       exp (∑' i, m i) * monomialValue3 (fun _ => ρ) e := by
     intro s e
-    obtain ⟨g, M, hg, hM, hle⟩ := (hs s).exists_phase_bound
+    obtain ⟨g, M, hg, hM, hle⟩ := (hs s).hSummableBound
     have h0 : ∀ e, 0 ≤ g e := fun e =>
       le_trans (mul_nonneg (norm_nonneg _) (monomialValue_const_nonneg hR.le e)) (hle e)
     have h₁ : g e ≤ exp (∑' i, m i) := by
@@ -321,7 +321,7 @@ lemma HasCoeffwiseProd.hasSum_of_hasProd_values {ρ : ℝ} (hR : 0 < R) (hRhoPos
     rw [norm_mul]
     refine (mul_le_mul_of_nonneg_left (norm_monomialValue_le hx e) (norm_nonneg _)).trans ?_
     rw [h₂, ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right ((hle e).trans h₁) (monomialValue_const_nonneg hRhoPos e)
+    exact mul_le_mul_of_nonneg_right ((hle e).trans h₁) (monomialValue_const_nonneg hRhoNonneg22 e)
   have hlim : ∀ e, Tendsto (fun s : Finset ι => φ (MvPowerSeries.coeff e (∏ i ∈ s, f i)) *
       monomialValue3 x e) atTop (nhds (φ (MvPowerSeries.coeff e P) * monomialValue3 x e)) := fun e =>
     tendsto_const_nhds.congr' ((hP e).mono fun s hs => by simp only [hs])

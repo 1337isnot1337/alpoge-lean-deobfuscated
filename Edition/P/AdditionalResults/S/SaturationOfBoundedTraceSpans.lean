@@ -102,7 +102,7 @@ theorem GoodReductionFinitenessBound.exists_nsmul_mem [Module.Free ℤ R] [Modul
   have mono : Monotone fun k => t ^ 2 ^ k := fun _ _ hk =>
     Nat.pow_le_pow_right (by omega) (Nat.pow_le_pow_right two_pos hk)
   obtain ⟨k, hk, n, hn, hs⟩ := exists_smul_le_of_monotone ((boundedTraceSpan_monotone (τ := τ)).comp mono)
-  have hStrictAtK : t ≤ t ^ 2 ^ k := Nat.le_self_pow (by positivity) t
+  have htLePow : t ≤ t ^ 2 ^ k := Nat.le_self_pow (by positivity) t
   let S := hτ.boundedSpanSubalgebra (s := t ^ 2 ^ k) (h1.trans (Nat.cast_le.2 (by omega))) hn (by
     rw [← pow_mul, ← pow_succ]
     exact hs)
@@ -123,7 +123,7 @@ theorem GoodReductionFinitenessBound.exists_nsmul_mem [Module.Free ℤ R] [Modul
       refine Submodule.subset_span ((hu.trace_star_mul_entry_le hτ i k).trans
         ((mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg _)).trans ?_))
       rw [← Nat.cast_mul, Nat.cast_le]
-      refine le_trans ?_ hStrictAtK
+      refine le_trans ?_ htLePow
       rw [ht, sq]
       exact Nat.mul_le_mul (Nat.mul_le_mul (Nat.fermatNumber_mono a.2) (Nat.fermatNumber_mono a'.2)) N.le_succ) x
   refine ⟨m, hm, ?_⟩

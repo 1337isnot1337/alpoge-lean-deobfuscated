@@ -46,7 +46,7 @@ theorem coordinate_filtration_renaming : CoordinateFiltrationRenaming := by
   set I₀ := initialCoordSet (p ^ (m + 1)) ι l
   set B := coneSum (Finset.range l) fun k => S.co (indicatorWeight U) lam (m + 1) (coordForm ι (basisVector k : LevelVector p m))
   have hCoeffMem := co_mem S ok.pf (nondegenerate_basis (ι := ι) (m := m) l) lam
-  have hDependsSingleton : DependsOn E ({pairIndex p m ι l} : Finset CoordSlot) :=
+  have hDependsOnSingleton : DependsOn E ({pairIndex p m ι l} : Finset CoordSlot) :=
       basis_form_dependsOn_of_mem (Finset.mem_singleton_self _)
   have hCoeffFamilySpec := box_sum_polar_fixed_initial (fun k => co_mem S ok.pf (nondegenerate_basis (ι := ι) (m := m) k) lam) l
   have hLowSpec := block_element_fixed_initial (ι := ι) S ok.pf (le_refl (low p m l))
@@ -75,7 +75,7 @@ theorem coordinate_filtration_renaming : CoordinateFiltrationRenaming := by
       ← box_assoc_smul_index_element hInitialSupported ((supported_on_closed_subcone _).1.smul lam _ hPartitionSupported), ← smul_box, indexElement_eq_box_union hSingletonDisjoint, ← union]
   refine ⟨eq, ?_⟩
   rw [eq]
-  exact (supported_on_closed_subcone _).1.box _ (hCoeffMem.2.supported_on_of_depends_on hDependsSingleton) _
+  exact (supported_on_closed_subcone _).1.box _ (hCoeffMem.2.supported_on_of_depends_on hDependsOnSingleton) _
       ((supported_on_closed_subcone _).1.smul lam _ (SupportedStabilizerProjections.supported_index_element _))
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates
@@ -286,7 +286,7 @@ theorem frame_gradings_of_orbit_line_laws (data : OrbitLineRealizationExistence)
     (base : OrbitFrameBaseLaw)
     (congr : FrameCombinationCongruence) (hEquivariant : FrameCombinationRenaming) (names : TaggedBasisTransport) (pull : OrbitFramePullbackLaw) (eval_pairing_cancels : TransportedGradingCancellation)
     (hTransported : TransportedColumnApproximation) (remove_basic_tensor : CommonCompatibleColumnExtension) (shearMatrix : DigitShearCompatibility) (second : UpdatedCoordinateGradingExistence)
-    (hSecondAux10 : CoordinateFiltrationRenaming)
+    (hZeroInput2 : CoordinateFiltrationRenaming)
     (grading_rep : ColumnTorusRenaming) : FrameGradingsOfOrbitLines := by
   intro _ moveInput lines p _ _ W _ D S U lam m hU hI ok
   have hMoved : RealizedLineRenamingCompatibility := move moveInput
@@ -309,11 +309,11 @@ theorem frame_gradings_of_orbit_line_laws (data : OrbitLineRealizationExistence)
     exact ⟨_, eval_pairing_cancels p W D S U lam m hU hI ok R Z _ 1 l hDataZ e0 e1 spec,
       hTransported hColumnData hMoved p W D S U lam m hU hI ok R Z _ 1 l hDataZ e0 e1 spec⟩
   · intro A B _ _ _ _ Z Z' hDataZ hZ'
-    exact remove_basic_tensor hColumnData hMoved eval_pairing_cancels hTransported hSecondAux10 grading_rep p W D S U lam m hU hI ok R Z Z' hDataZ hZ'
+    exact remove_basic_tensor hColumnData hMoved eval_pairing_cancels hTransported hZeroInput2 grading_rep p W D S U lam m hU hI ok R Z Z' hDataZ hZ'
   · intro σ _ _ E a α γ i χ ne hE hl
     exact shearMatrix p W D S U lam m hU hI ok E a α γ i χ ne hE hl
   · intro ι A _ _ i l c hc
-    exact second hColumnData hMoved eval_pairing_cancels hTransported hSecondAux10 grading_rep p W D S U lam m hU hI ok R ι i l c hc
+    exact second hColumnData hMoved eval_pairing_cancels hTransported hZeroInput2 grading_rep p W D S U lam m hU hI ok R ι i l c hc
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates
 

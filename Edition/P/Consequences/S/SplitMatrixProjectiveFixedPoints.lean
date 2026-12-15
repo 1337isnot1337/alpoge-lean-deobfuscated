@@ -33,33 +33,33 @@ private lemma quadratic_eq_zero_of_eigenvector {K : Type*} [Field K] (G : Matrix
 
 private lemma eigenvectors_proportional_of_disc_ne {K : Type*} [Field K] (G : Matrix (Fin 2) (Fin 2) K)
     (hdisc : G.trace ^ 2 - 4 * G.det ≠ 0) (c : K) {u v : Fin 2 → K} (hu : u ≠ 0)
-    (hSwap3 : G *ᵥ u = c • u) (hGAux5 : G *ᵥ v = c • v) : ∃ a : K, a • u = v := by
-  have hu0 := congrFun hSwap3 0
-  have hu1 := congrFun hSwap3 1
-  have hNz2 := congrFun hGAux5 0
-  have hv1 := congrFun hGAux5 1
+    (hEigenU : G *ᵥ u = c • u) (hEigenV : G *ᵥ v = c • v) : ∃ a : K, a • u = v := by
+  have hu0 := congrFun hEigenU 0
+  have hu1 := congrFun hEigenU 1
+  have hv0 := congrFun hEigenV 0
+  have hv1 := congrFun hEigenV 1
   simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Pi.smul_apply,
-    smul_eq_mul] at hu0 hu1 hNz2 hv1
-  have hIdem : u 0 * v 1 - u 1 * v 0 = 0 := by
+    smul_eq_mul] at hu0 hu1 hv0 hv1
+  have hCross : u 0 * v 1 - u 1 * v 0 = 0 := by
     by_contra hNonzero
-    have hZeroAux : G 0 0 = c := by
+    have hG00 : G 0 0 = c := by
       have : (G 0 0 - c) * (u 0 * v 1 - u 1 * v 0) = 0 := by
-        linear_combination v 1 * hu0 - u 1 * hNz2
+        linear_combination v 1 * hu0 - u 1 * hv0
       exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_right hNonzero)
-    have hPair2 : G 0 1 = 0 := by
+    have hG01 : G 0 1 = 0 := by
       have : G 0 1 * (u 0 * v 1 - u 1 * v 0) = 0 := by
-        linear_combination u 0 * hNz2 - v 0 * hu0
+        linear_combination u 0 * hv0 - v 0 * hu0
       exact (mul_eq_zero.1 this).resolve_right hNonzero
-    have hAux2 : G 1 0 = 0 := by
+    have hG10 : G 1 0 = 0 := by
       have : G 1 0 * (u 0 * v 1 - u 1 * v 0) = 0 := by
         linear_combination v 1 * hu1 - u 1 * hv1
       exact (mul_eq_zero.1 this).resolve_right hNonzero
-    have hEleven : G 1 1 = c := by
+    have hG11 : G 1 1 = c := by
       have : (G 1 1 - c) * (u 0 * v 1 - u 1 * v 0) = 0 := by
         linear_combination u 0 * hv1 - v 0 * hu1
       exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_right hNonzero)
     apply hdisc
-    rw [Matrix.trace_fin_two, Matrix.det_fin_two, hZeroAux, hPair2, hAux2, hEleven]
+    rw [Matrix.trace_fin_two, Matrix.det_fin_two, hG00, hG01, hG10, hG11]
     ring
   by_cases h0 : u 0 = 0
   · have h1 : u 1 ≠ 0 := fun h1 => hu (by ext i; fin_cases i <;> simp [h0, h1])
@@ -67,14 +67,14 @@ private lemma eigenvectors_proportional_of_disc_ne {K : Type*} [Field K] (G : Ma
     fin_cases i
     · simp only [Fin.zero_eta, Pi.smul_apply, smul_eq_mul]
       field_simp
-      linear_combination hIdem
+      linear_combination hCross
     · simp [h1]
   · refine ⟨v 0 / u 0, funext fun i => ?_⟩
     fin_cases i
     · simp [h0]
     · simp only [Fin.mk_one, Pi.smul_apply, smul_eq_mul]
       field_simp
-      linear_combination -hIdem
+      linear_combination -hCross
 
 theorem ncard_fixed_points_eq_two_of_split {K : Type*} [Field K] (g : GL (Fin 2) K)
     (hRoot5 : ∃ z : K, z ^ 2 - Matrix.trace (g : Matrix (Fin 2) (Fin 2) K) * z +
@@ -95,9 +95,9 @@ theorem ncard_fixed_points_eq_two_of_split {K : Type*} [Field K] (g : GL (Fin 2)
         ∃ c : K, G *ᵥ v = c • v := by
     rw [Projectivization.smul_mk, Projectivization.mk_eq_mk_iff']
     exact exists_congr fun c => eq_comm
-  obtain ⟨u, hu, hSwap3⟩ := exists_eigenvector_of_quadratic_root G z hz
-  obtain ⟨w, hw, hEvalZero2⟩ := exists_eigenvector_of_quadratic_root G _ hz'
-  have hLevelSet : {x : ℙ K (Fin 2 → K) | Matrix.GeneralLinearGroup.toLin g • x = x} =
+  obtain ⟨u, hu, hEigenU⟩ := exists_eigenvector_of_quadratic_root G z hz
+  obtain ⟨w, hw, hFixed⟩ := exists_eigenvector_of_quadratic_root G _ hz'
+  have hFixedSetEq : {x : ℙ K (Fin 2 → K) | Matrix.GeneralLinearGroup.toLin g • x = x} =
       {Projectivization.mk K u hu, Projectivization.mk K w hw} := by
     ext x
     induction x using Projectivization.ind with
@@ -110,18 +110,18 @@ theorem ncard_fixed_points_eq_two_of_split {K : Type*} [Field K] (g : GL (Fin 2)
           linear_combination quadratic_eq_zero_of_eigenvector G c hWitness hc - hz
         rcases mul_eq_zero.1 this with h | h
         · rw [sub_eq_zero.1 h] at hc
-          exact Or.inl (eigenvectors_proportional_of_disc_ne G hdisc z hu hSwap3 hc)
+          exact Or.inl (eigenvectors_proportional_of_disc_ne G hdisc z hu hEigenU hc)
         · rw [sub_eq_zero.1 h] at hc
-          exact Or.inr (eigenvectors_proportional_of_disc_ne G hdisc _ hw hEvalZero2 hc)
+          exact Or.inr (eigenvectors_proportional_of_disc_ne G hdisc _ hw hFixed hc)
       · rintro (⟨a, rfl⟩ | ⟨a, rfl⟩)
-        · exact ⟨z, by rw [Matrix.mulVec_smul, hSwap3, smul_comm]⟩
-        · exact ⟨_, by rw [Matrix.mulVec_smul, hEvalZero2, smul_comm]⟩
-  rw [hLevelSet, Set.ncard_pair]
+        · exact ⟨z, by rw [Matrix.mulVec_smul, hEigenU, smul_comm]⟩
+        · exact ⟨_, by rw [Matrix.mulVec_smul, hFixed, smul_comm]⟩
+  rw [hFixedSetEq, Set.ncard_pair]
   rw [Ne, Projectivization.mk_eq_mk_iff']
   rintro ⟨a, rfl⟩
   apply hNonzero
-  have h := hSwap3
-  rw [Matrix.mulVec_smul, hEvalZero2, smul_comm, ← sub_eq_zero, ← sub_smul] at h
+  have h := hEigenU
+  rw [Matrix.mulVec_smul, hFixed, smul_comm, ← sub_eq_zero, ← sub_smul] at h
   exact (sub_eq_zero.1 ((smul_eq_zero.1 h).resolve_right hu)).symm
 
 end ArithmeticResults

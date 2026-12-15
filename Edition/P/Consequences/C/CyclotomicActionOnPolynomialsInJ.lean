@@ -10,7 +10,7 @@ public import P.Consequences.F.FrickeAndKroneckerPropertyStatements
 
 @[expose] public section
 
-namespace ArithmeticResults.recursiveStep
+namespace ArithmeticResults.Modular2
 
 open UpperHalfPlane Matrix Real Function.Periodic Filter Topology
 open scoped MatrixGroups
@@ -18,12 +18,12 @@ open scoped MatrixGroups
 private lemma exists_q_param_eq_of_norm_lt_one {p : ℕ} [NeZero p] {w : ℂ} (hw0 : w ≠ 0) (hw1 : ‖w‖ < 1) :
     ∃ τ : ℍ, qParam p τ = w := by
   have hp : (0 : ℝ) < p := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne p)
-  have hMapAux4 : 0 < (invQParam p w).im := by
+  have hImPos : 0 < (invQParam p w).im := by
     rw [im_invQParam]
-    have hlog : Real.log ‖w‖ < 0 := Real.log_neg (norm_pos_iff.2 hw0) hw1
+    have hLogNeg : Real.log ‖w‖ < 0 := Real.log_neg (norm_pos_iff.2 hw0) hw1
     have h2π : 0 < 2 * π := by positivity
-    exact mul_pos_of_neg_of_neg (div_neg_of_neg_of_pos (neg_neg_of_pos hp) h2π) hlog
-  exact ⟨⟨invQParam p w, hMapAux4⟩, qParam_right_inv hp.ne' hw0⟩
+    exact mul_pos_of_neg_of_neg (div_neg_of_neg_of_pos (neg_neg_of_pos hp) h2π) hLogNeg
+  exact ⟨⟨invQParam p w, hImPos⟩, qParam_right_inv hp.ne' hw0⟩
 
 private lemma _root_.ArithmeticResults.HasShiftedQExpansion.summable_norm_coeff_mul_pow2 {p A : ℕ} [NeZero p] {f : ℍ → ℂ} {φ : ℕ → ℂ}
     (h : HasShiftedQExpansion p A f φ) {z : ℂ} (hz : ‖z‖ < 1) : Summable fun n => ‖φ n * z ^ n‖ := by
@@ -31,13 +31,13 @@ private lemma _root_.ArithmeticResults.HasShiftedQExpansion.summable_norm_coeff_
   have hw : ‖w‖ = (‖z‖ + 1) / 2 := by
     rw [hwDef, Complex.norm_real, Real.norm_eq_abs]
     exact abs_of_pos (by positivity)
-  have hwPos : 0 < ‖w‖ := by rw [hw]; positivity
-  obtain ⟨τ, hτ⟩ := exists_q_param_eq_of_norm_lt_one (p := p) (norm_pos_iff.1 hwPos) (by rw [hw]; linarith)
+  have hNormPos : 0 < ‖w‖ := by rw [hw]; positivity
+  obtain ⟨τ, hτ⟩ := exists_q_param_eq_of_norm_lt_one (p := p) (norm_pos_iff.1 hNormPos) (by rw [hw]; linarith)
   have hs : Summable fun n => φ n * w ^ n := by
     have := (h.2 τ).summable
     rwa [hτ] at this
   obtain ⟨C, hC⟩ := hs.tendsto_atTop_zero.norm.bddAbove_range
-  have hzw : ‖z‖ / ‖w‖ < 1 := by rw [div_lt_one hwPos, hw]; linarith
+  have hzw : ‖z‖ / ‖w‖ < 1 := by rw [div_lt_one hNormPos, hw]; linarith
   refine Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_)
     ((summable_geometric_of_lt_one (by positivity) hzw).mul_left C)
   have hn : ‖φ n * w ^ n‖ ≤ C := hC ⟨n, rfl⟩
@@ -53,11 +53,11 @@ private lemma has_sum_shift_iff {φ : ℕ → ℂ} {q s : ℂ} (hq : q ≠ 0) (B
   rw [← hasSum_nat_add_iff' B]
   have h0 : ∑ i ∈ Finset.range B, (if B ≤ i then φ (i - B) else 0) * q ^ i = 0 :=
     Finset.sum_eq_zero fun i hi => by simp [not_le.2 (Finset.mem_range.1 hi)]
-  have hFun : (fun n => (if B ≤ n + B then φ (n + B - B) else 0) * q ^ (n + B)) =
+  have hShift : (fun n => (if B ≤ n + B then φ (n + B - B) else 0) * q ^ (n + B)) =
       fun n => q ^ B * (φ n * q ^ n) := funext fun n => by
     simp only [le_add_iff_nonneg_left, zero_le, ↓reduceIte, Nat.add_sub_cancel, pow_add]
     ring
-  rw [h0, sub_zero, hFun, hasSum_mul_left_iff (pow_ne_zero B hq)]
+  rw [h0, sub_zero, hShift, hasSum_mul_left_iff (pow_ne_zero B hq)]
 
 private lemma _root_.ArithmeticResults.HasShiftedQExpansion.of_shifted_coeffs {p A B : ℕ} {f : ℍ → ℂ} {φ : ℕ → ℂ}
     (h : HasShiftedQExpansion p (A + B) f fun n => if B ≤ n then φ (n - B) else 0) :
@@ -124,8 +124,8 @@ private lemma exists_paired_j_polynomial_expansions {p K : ℕ} [Fact (1 < p)] {
       · funext n
         by_cases hn : n = 0 <;> simp [hn]
   | add Q₁ Q₂ h₁ h₂ =>
-    obtain ⟨A₁, a₁, h₁, haFirstSpec⟩ := h₁
-    obtain ⟨A₂, a₂, h₂, haSecondSpec⟩ := h₂
+    obtain ⟨A₁, a₁, h₁, hBoundOne⟩ := h₁
+    obtain ⟨A₂, a₂, h₂, hBoundTwo⟩ := h₂
     refine ⟨A₁ + A₂, fun n =>
       (if A₂ ≤ n then a₁ (n - A₂) else 0) + (if A₁ ≤ n then a₂ (n - A₁) else 0), ?_, ?_⟩
     · have h₂' := h₂.shift A₁
@@ -136,16 +136,16 @@ private lemma exists_paired_j_polynomial_expansions {p K : ℕ} [Fact (1 < p)] {
       · funext n
         simp only [Pi.add_apply]
         split_ifs <;> simp
-    · have h₂' := haSecondSpec.shift A₁
+    · have h₂' := hBoundTwo.shift A₁
       rw [Nat.add_comm A₂ A₁] at h₂'
-      convert (haFirstSpec.shift A₂).add h₂' using 1
+      convert (hBoundOne.shift A₂).add h₂' using 1
       · funext τ
         simp
       · funext n
         simp only [Pi.add_apply]
         split_ifs <;> simp
   | monomial n r h =>
-    obtain ⟨A, a, ha, hIndexLower⟩ := h
+    obtain ⟨A, a, ha, hCoeffs10⟩ := h
     refine ⟨A + K, fun k => ∑ i ∈ Finset.range (k + 1), a i * e (k - i), ?_, ?_⟩
     · convert ha.mul hj using 1
       · funext τ
@@ -153,13 +153,13 @@ private lemma exists_paired_j_polynomial_expansions {p K : ℕ} [Fact (1 < p)] {
       · funext k
         push_cast
         rfl
-    · convert hIndexLower.mul hj using 1
+    · convert hCoeffs10.mul hj using 1
       · funext τ
         simp [pow_succ, mul_assoc]
       · funext k
         simp [map_sum, he]
 
-theorem j_polynomial_expansion_map_aut (hJEstimate5 : jIntegralExpansion) {p : ℕ} [Fact (1 < p)]
+theorem j_polynomial_expansion_map_aut (hPolyInput4 : jIntegralExpansion) {p : ℕ} [Fact (1 < p)]
     (P : Polynomial (cyclotomicIntegers p)) (M : ℕ) (c : ℕ → cyclotomicIntegers p)
     (hP : HasShiftedQExpansion p M (fun τ => Polynomial.aeval (modularJ τ) P) fun k => (c k : ℂ))
     (σ : cyclotomicIntegers p ≃+* cyclotomicIntegers p) :
@@ -167,8 +167,8 @@ theorem j_polynomial_expansion_map_aut (hJEstimate5 : jIntegralExpansion) {p : �
       (fun τ => Polynomial.aeval (modularJ τ) (P.map (σ : cyclotomicIntegers p →+* cyclotomicIntegers p)))
       fun k => (σ (c k) : ℂ) := by
   have : NeZero p := ⟨(level_bounds_of_one_lt p).ne_zero⟩
-  obtain ⟨powAct, -, hcj⟩ := hJEstimate5
-  obtain ⟨A, a, ha, hIndexLower⟩ := exists_paired_j_polynomial_expansions (integral_expansion_raise_level (p := p) hcj)
+  obtain ⟨hC2, -, hcj⟩ := hPolyInput4
+  obtain ⟨A, a, ha, hCoeffs10⟩ := exists_paired_j_polynomial_expansions (integral_expansion_raise_level (p := p) hcj)
     (σ : cyclotomicIntegers p →+* cyclotomicIntegers p) (fun m => by split_ifs <;> simp) P
   have h₁ := hP.shift A
   have h₂ := ha.shift M
@@ -179,7 +179,7 @@ theorem j_polynomial_expansion_map_aut (hJEstimate5 : jIntegralExpansion) {p : �
     have hn := congrFun hu n
     apply Subtype.ext
     convert hn using 1 <;> split_ifs <;> rfl
-  have h₃ := hIndexLower.shift M
+  have h₃ := hCoeffs10.shift M
   rw [Nat.add_comm A M] at h₃
   refine HasShiftedQExpansion.of_shifted_coeffs (B := A) ?_
   convert h₃ using 1
@@ -187,4 +187,4 @@ theorem j_polynomial_expansion_map_aut (hJEstimate5 : jIntegralExpansion) {p : �
   have hn := congrArg (fun x => ((σ x : cyclotomicIntegers p) : ℂ)) (hu' n)
   convert hn using 1 <;> split_ifs <;> simp
 
-end ArithmeticResults.recursiveStep
+end ArithmeticResults.Modular2

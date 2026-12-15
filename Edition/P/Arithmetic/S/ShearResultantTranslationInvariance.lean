@@ -10,7 +10,7 @@ public import P.Arithmetic.H.HomogeneousDirectionalResultantInvariance
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial
 
 namespace ShearResultantTranslation
@@ -91,7 +91,7 @@ end ShearResultantTranslation
 open ShearResultantTranslation in
 theorem shear_resultant_translation_invariant : ShearResultantTranslation := by
   intro k _ g n v H₁ H₂ h₁ h₂
-  have hMapEq12 : ∀ w : Fin g → k, MvPolynomial.aeval (fun i => MvPolynomial.X i + MvPolynomial.C (w i))
+  have hTranslateAeval : ∀ w : Fin g → k, MvPolynomial.aeval (fun i => MvPolynomial.X i + MvPolynomial.C (w i))
       (directionalResultant n v H₁ H₂) = resultant
         (shiftAlongDirection v (MvPolynomial.aeval (fun i => MvPolynomial.X i + MvPolynomial.C (w i)) H₁))
         (shiftAlongDirection v (MvPolynomial.aeval (fun i => MvPolynomial.X i + MvPolynomial.C (w i)) H₂)) n n := by
@@ -99,12 +99,12 @@ theorem shear_resultant_translation_invariant : ShearResultantTranslation := by
     rw [← shiftAlongDirection_map_translate, ← shiftAlongDirection_map_translate, resultant_map_map]
     rfl
   refine ⟨fun c => ?_, fun w hw₁ hw₂ => ?_⟩
-  · rw [IsTranslationInvariant, hMapEq12, shear_translate_eq_taylor, shear_translate_eq_taylor]
+  · rw [IsTranslationInvariant, hTranslateAeval, shear_translate_eq_taylor, shear_translate_eq_taylor]
     exact resultant_taylor2 _ _ _ (shear_natDegree_le v h₁.totalDegree_le)
       (shear_natDegree_le v h₂.totalDegree_le)
-  · rw [IsTranslationInvariant, hMapEq12]
+  · rw [IsTranslationInvariant, hTranslateAeval]
     rw [IsTranslationInvariant] at hw₁ hw₂
     rw [hw₁, hw₂]
     rfl
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

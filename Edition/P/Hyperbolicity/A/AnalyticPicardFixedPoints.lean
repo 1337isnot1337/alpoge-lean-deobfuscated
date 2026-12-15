@@ -48,19 +48,19 @@ theorem analyticAt_picard_fixed_point (F : Fin R → Fin N → MvPolynomial (Fin
     norm_num
   have hinv : (fderiv ℂ f ((y, c), x₀) ∘L ContinuousLinearMap.inr ℂ (ComplexVec N × ComplexVec R) _).IsInvertible := by
     rw [h₁.unique h₂]; exact isInvertible_one_sub_of_norm_lt_one _ hnorm
-  have dominanceTransferBound : (ω : WithTop ℕ∞) ≠ 0 := by simp
-  have hψ := hf.contDiffAt_implicitFunction dominanceTransferBound hinv
-  have hGrowthLe3 := hf.implicitFunction_apply_self dominanceTransferBound hinv
-  have hRealization := hf.eventually_apply_implicitFunction dominanceTransferBound hinv
-  have hfNeZero2 : f ((y, c), x₀) = 0 := sub_eq_zero.2 hfix.symm
-  simp only [hfNeZero2] at hRealization
-  have hball : ∀ᶠ p in 𝓝 (y, c), hf.implicitFunction dominanceTransferBound hinv p ∈ ball (0 : Fin N → C(Set.Icc (0 : ℝ) 1, ℂ)) (T + 1) :=
-    hψ.continuousAt.eventually_mem (isOpen_ball.mem_nhds (by rw [hGrowthLe3]; exact mem_ball_zero_iff.2 hlt))
+  have hOmegaNe : (ω : WithTop ℕ∞) ≠ 0 := by simp
+  have hψ := hf.contDiffAt_implicitFunction hOmegaNe hinv
+  have hImplicitSelf := hf.implicitFunction_apply_self hOmegaNe hinv
+  have hEventually := hf.eventually_apply_implicitFunction hOmegaNe hinv
+  have hFixZero : f ((y, c), x₀) = 0 := sub_eq_zero.2 hfix.symm
+  simp only [hFixZero] at hEventually
+  have hball : ∀ᶠ p in 𝓝 (y, c), hf.implicitFunction hOmegaNe hinv p ∈ ball (0 : Fin N → C(Set.Icc (0 : ℝ) 1, ℂ)) (T + 1) :=
+    hψ.continuousAt.eventually_mem (isOpen_ball.mem_nhds (by rw [hImplicitSelf]; exact mem_ball_zero_iff.2 hlt))
   have hy' : ∀ᶠ p in 𝓝 (y, c), ‖p.1‖ < T ∧ ‖p.2‖ < ρ :=
     ((continuous_norm.comp continuous_fst).continuousAt.eventually_lt continuousAt_const hy).and
       ((continuous_norm.comp continuous_snd).continuousAt.eventually_lt continuousAt_const hc)
-  have heq : hf.implicitFunction dominanceTransferBound hinv =ᶠ[𝓝 (y, c)] X := by
-    filter_upwards [hRealization, hball, hy'] with p hp hb ⟨h1, h2⟩
+  have heq : hf.implicitFunction hOmegaNe hinv =ᶠ[𝓝 (y, c)] X := by
+    filter_upwards [hEventually, hball, hy'] with p hp hb ⟨h1, h2⟩
     obtain ⟨-, -, huniq, -⟩ := hX p.1 p.2 h1 h2
     exact huniq _ (mem_ball_zero_iff.1 hb).le (sub_eq_zero.1 hp).symm
   exact hψ.analyticAt.congr heq

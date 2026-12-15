@@ -41,20 +41,20 @@ private lemma char_sum_column_determinant (u : Fin 2 → ZMod p) :
       congr 1
       simp only [Equiv.coe_addRight, Pi.add_apply]
       linear_combination hc
-    have hNonzero : ZMod.stdAddChar (1 : ZMod p) ≠ 1 := by
+    have hCharNe : ZMod.stdAddChar (1 : ZMod p) ≠ 1 := by
       intro h
       exact one_ne_zero (ZMod.injective_stdAddChar (by rw [h, AddChar.map_zero_eq_one]))
     have hmul : (1 - ZMod.stdAddChar (1 : ZMod p)) *
         ∑ b : Fin 2 → ZMod p, ZMod.stdAddChar (u 0 * b 1 - u 1 * b 0) = 0 := by
       rw [sub_mul, one_mul, ← hshift, sub_self]
     rcases mul_eq_zero.1 hmul with h | h
-    · exact absurd (sub_eq_zero.1 h).symm hNonzero
+    · exact absurd (sub_eq_zero.1 h).symm hCharNe
     · exact h
 
 private def columnPairEquivMatrix : (Fin 2 → ZMod p) × (Fin 2 → ZMod p) ≃ Matrix (Fin 2) (Fin 2) (ZMod p) where
-  toFun exists_fourth_roots := !![exists_fourth_roots.1 0, exists_fourth_roots.2 0; exists_fourth_roots.1 1, exists_fourth_roots.2 1]
+  toFun vecPair := !![vecPair.1 0, vecPair.2 0; vecPair.1 1, vecPair.2 1]
   invFun Y := (fun i => Y i 0, fun i => Y i 1)
-  left_inv exists_fourth_roots := by
+  left_inv vecPair := by
     ext i <;> fin_cases i <;> rfl
   right_inv Y := by
     ext i j

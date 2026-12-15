@@ -33,17 +33,17 @@ private theorem primes_above_finite_set_finite (S : Set (HeightOneSpectrum (𝓞
 theorem ramification_weighted_sum_bound_of_cover [FiniteDimensional F L] (S : Set (HeightOneSpectrum (𝓞 F))) (hS : S.Finite)
     (m : ℕ) (γ c : ℝ) (hγ : 0 ≤ γ) (good : Fin m → HeightOneSpectrum (𝓞 L) → Prop)
     (hcover : ∀ w v, v ∈ S → LiesAbovePrime2 w v → ∃ k, good k w)
-    (hApplication : ∀ k, (∑ᶠ w : HeightOneSpectrum (𝓞 L), (if good k w ∧ ∃ v ∈ S, LiesAbovePrime2 w v
+    (hSumBound46 : ∀ k, (∑ᶠ w : HeightOneSpectrum (𝓞 L), (if good k w ∧ ∃ v ∈ S, LiesAbovePrime2 w v
       then γ * relativeRamificationIndex (F := F) w else 0) * log (Ideal.absNorm w.asIdeal)) / finrank ℚ L ≤ c) :
     γ * ((∑ᶠ v ∈ S, log (Ideal.absNorm v.asIdeal)) / finrank ℚ F) ≤ m * c := by
   set G : Set (HeightOneSpectrum (𝓞 L)) := {w | ∃ v ∈ S, LiesAbovePrime2 w v} with hGEq2
   have hG : G.Finite := primes_above_finite_set_finite (F := F) S hS
   set T := hG.toFinset with hTDef
-  have hdeg : (0 : ℝ) ≤ finrank ℚ L := Nat.cast_nonneg _
+  have hFinrankNonneg : (0 : ℝ) ≤ finrank ℚ L := Nat.cast_nonneg _
   set g : Fin m → HeightOneSpectrum (𝓞 L) → ℝ := fun k w =>
     (if good k w ∧ ∃ v ∈ S, LiesAbovePrime2 w v then γ * relativeRamificationIndex (F := F) w else 0) *
       log (Ideal.absNorm w.asIdeal) with hg
-  have hWeightAux : ∀ k, ∑ᶠ w, g k w = ∑ w ∈ T, g k w := by
+  have hFinsumEq : ∀ k, ∑ᶠ w, g k w = ∑ w ∈ T, g k w := by
     intro k
     apply finsum_eq_sum_of_support_subset
     intro w hw
@@ -57,7 +57,7 @@ theorem ramification_weighted_sum_bound_of_cover [FiniteDimensional F L] (S : Se
       (relativeRamificationIndex (F := F) w : ℝ) * log (Ideal.absNorm w.asIdeal) =
       ∑ w ∈ T, (relativeRamificationIndex (F := F) w : ℝ) * log (Ideal.absNorm w.asIdeal) :=
     finsum_mem_eq_finite_toFinset_sum _ hG
-  have hPoint4 : ∀ w ∈ T, γ * ((relativeRamificationIndex (F := F) w : ℝ) * log (Ideal.absNorm w.asIdeal)) ≤
+  have hTermBound : ∀ w ∈ T, γ * ((relativeRamificationIndex (F := F) w : ℝ) * log (Ideal.absNorm w.asIdeal)) ≤
       ∑ k, g k w := by
     intro w hw
     obtain ⟨v, hWitness, hwv⟩ : w ∈ G := hG.mem_toFinset.mp hw
@@ -77,11 +77,11 @@ theorem ramification_weighted_sum_bound_of_cover [FiniteDimensional F L] (S : Se
   calc (∑ w ∈ T, γ * ((relativeRamificationIndex (F := F) w : ℝ) * log (Ideal.absNorm w.asIdeal))) /
         (finrank ℚ L : ℝ)
       ≤ (∑ w ∈ T, ∑ k, g k w) / (finrank ℚ L : ℝ) :=
-        div_le_div_of_nonneg_right (Finset.sum_le_sum hPoint4) hdeg
+        div_le_div_of_nonneg_right (Finset.sum_le_sum hTermBound) hFinrankNonneg
     _ = ∑ k, (∑ᶠ w, g k w) / (finrank ℚ L : ℝ) := by
         rw [Finset.sum_comm, Finset.sum_div]
-        simp only [hWeightAux]
-    _ ≤ ∑ _k : Fin m, c := Finset.sum_le_sum fun k _ => hApplication k
+        simp only [hFinsumEq]
+    _ ≤ ∑ _k : Fin m, c := Finset.sum_le_sum fun k _ => hSumBound46 k
     _ = m * c := by simp
 
 end ArithmeticResults

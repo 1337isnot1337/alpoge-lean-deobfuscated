@@ -22,12 +22,12 @@ section BlowupAux
 variable {X : Scheme.{u}}
 
 theorem BlowupSequence2.transition_refl3 (s : BlowupSequence2 X) (i : ℕ) :
-    s.dropUnit (le_refl i) = 𝟙 (s.modelOver i) := by
+    s.dropUnit (le_refl i) = 𝟙 (s.obj2 i) := by
   rw [s.transition_eq_tower_map]
   simp
 
-def BlowupSequence2.stageIsoOfEq (s : BlowupSequence2 X) {i j : ℕ} (h : i = j) : s.modelOver i ≅ s.modelOver j :=
-  eqToIso (congrArg s.modelOver h)
+def BlowupSequence2.stageIsoOfEq (s : BlowupSequence2 X) {i j : ℕ} (h : i = j) : s.obj2 i ≅ s.obj2 j :=
+  eqToIso (congrArg s.obj2 h)
 
 theorem BlowupSequence2.stageIsoOfEq_hom_comp (s : BlowupSequence2 X) {i j : ℕ} (h : i = j) :
     (s.stageIsoOfEq h).hom ≫ s.structureMap2 j = s.structureMap2 i := by
@@ -40,7 +40,7 @@ structure PullbackWitness {S T : Scheme.{u}} (φ : T ⟶ S) (s' : BlowupSequence
     (s : BlowupSequence2 S) where
   reindex : ℕ → ℕ
   iso : ∀ i : ℕ, i ≤ s'.length →
-    (s'.modelOver i ≅ (pullback φ (s.structureMap2 (reindex i)) : Scheme.{u}))
+    (s'.obj2 i ≅ (pullback φ (s.structureMap2 (reindex i)) : Scheme.{u}))
   reindex_length : reindex s'.length = s.length
   reindexSpec : ∀ i : ℕ, i < s.length →
     ((∃ j : ℕ, ∃ _ : j < s'.length, reindex j = i) ↔
@@ -55,7 +55,7 @@ structure PullbackWitness {S T : Scheme.{u}} (φ : T ⟶ S) (s' : BlowupSequence
 theorem nonempty_pullbackWitness {S T : Scheme.{u}} (φ : T ⟶ S) (s' : BlowupSequence2 T)
     (s : BlowupSequence2 S) (h : isPullbackAfterOmittingEmptyCenters φ s' s) : Nonempty (PullbackWitness φ s' s) := by
   unfold isPullbackAfterOmittingEmptyCenters at h
-  obtain ⟨r, e, hlt, hmono, hlen, hSeqEq, hfst, hStepSpec, hInvariant3⟩ := h
+  obtain ⟨r, e, hlt, hmono, hlen, hSeqEq, hfst, hStepSpec, hInvariant⟩ := h
   have hReindex4 : ∀ i : ℕ, i < s.length →
       ((∃ j : ℕ, ∃ _ : j < s'.length, r j = i) ↔
         ∃ x, x ∈ ((s.center i).comap (pullback.snd φ (s.structureMap2 i))).support) := by
@@ -65,7 +65,7 @@ theorem nonempty_pullbackWitness {S T : Scheme.{u}} (φ : T ⟶ S) (s' : BlowupS
       exact ⟨j, hj1, hj2⟩
     · obtain ⟨j, hj1, hj2⟩ := (hSeqEq i hi).1 hx
       exact ⟨j, hj1, hj2⟩
-  exact ⟨⟨r, e, hlen, hReindex4, hfst, hInvariant3⟩⟩
+  exact ⟨⟨r, e, hlen, hReindex4, hfst, hInvariant⟩⟩
 
 structure LocalSequenceCover (k : Type u) [instField6 : Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (CommRingCat.of k)) [LocallyOfFiniteType f] (s : BlowupSequence2 X) where
@@ -90,7 +90,7 @@ def pullbackWitness (d : LocalSequenceCover k f s) (i : d.cover.I₀) :
 def reindex3 (d : LocalSequenceCover k f s) (i : d.cover.I₀) : ℕ → ℕ := (d.pullbackWitness i).reindex
 
 def stageIso2 (d : LocalSequenceCover k f s) (i : d.cover.I₀) (j : ℕ) (hj : j ≤ (d.seq i).length) :
-    ((d.seq i).modelOver j ≅ (pullback (d.cover.f i) (s.structureMap2 (d.reindex3 i j)) : Scheme.{u})) :=
+    ((d.seq i).obj2 j ≅ (pullback (d.cover.f i) (s.structureMap2 (d.reindex3 i j)) : Scheme.{u})) :=
   (d.pullbackWitness i).iso j hj
 
 theorem reindex_length (d : LocalSequenceCover k f s) (i : d.cover.I₀) :
@@ -148,12 +148,12 @@ private theorem comp_base_apply2 {A B C : Scheme.{u}} (a : A ⟶ B) (b : B ⟶ C
 
 theorem topIso_hom_fst (d : LocalSequenceCover k f s) (i : d.cover.I₀) :
     (d.topIso2 i).hom ≫ pullback.fst (d.cover.f i) s.finalMap = (d.seq i).finalMap := by
-  have hg : eqToHom (congrArg s.modelOver (d.reindex_length i)) ≫ s.finalMap
+  have hg : eqToHom (congrArg s.obj2 (d.reindex_length i)) ≫ s.finalMap
       = s.structureMap2 (d.reindex3 i (d.seq i).length) := by
     rw [s.top_map_eq_stage_map_length]
     exact s.stageIsoOfEq_hom_comp (d.reindex_length i)
   have key := eqToHom_pullback_fst (d.cover.f i)
-    (congrArg s.modelOver (d.reindex_length i)) hg (d.pullback_top_eq i)
+    (congrArg s.obj2 (d.reindex_length i)) hg (d.pullback_top_eq i)
   have e1 : (d.topIso2 i).hom
       = (d.stageIso2 i (d.seq i).length le_rfl).hom ≫ eqToHom (d.pullback_top_eq i) := rfl
   rw [e1, Category.assoc, key, d.stageIso_hom_fst i (d.seq i).length le_rfl,

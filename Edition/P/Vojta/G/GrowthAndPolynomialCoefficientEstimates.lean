@@ -156,33 +156,33 @@ theorem bounded_parametricClearedSubstitution (den : MvPolynomial (γ ⊕ α) �
     (hκ : κ ≤ g) (hMonDeg3 : ∀ i, (mon i).degree = κ) (hden : Bounded2 g den)
     (hnum : ∀ l, Bounded2 g (num l)) (q : β ⊕ Bool ⊕ μ × μ) :
     Bounded2 (g + 1) (clearedMonomial den num e u a E mon q) := by
-  have hPowBound8 : 2 ^ (g + 1) = 2 * 2 ^ g := by ring
+  have hPowSucc : 2 ^ (g + 1) = 2 * 2 ^ g := by ring
   have hpos : 2 ≤ 2 ^ g := by
     calc 2 = 2 ^ 1 := rfl
       _ ≤ 2 ^ g := Nat.pow_le_pow_right (by norm_num) hg
-  have hdStep : ∀ v, (X v : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ).totalDegree = 1 := totalDegree_X
-  have hXBound2 : ∀ v, coeffL1Norm9 (X v : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) ≤ 1 := coeffL1Norm_X_le_one
+  have hXDegree : ∀ v, (X v : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ).totalDegree = 1 := totalDegree_X
+  have hXCoeff : ∀ v, coeffL1Norm9 (X v : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) ≤ 1 := coeffL1Norm_X_le_one
   have hrd : ∀ P : MvPolynomial (γ ⊕ α) ℤ, Bounded2 g P →
       (rename (Sum.map id (Sum.inl ∘ Sum.inl) : γ ⊕ α → γ ⊕ AuxiliaryRelationVar α β μ) P).totalDegree ≤ g ∧
       coeffL1Norm9 (rename (Sum.map id (Sum.inl ∘ Sum.inl) : γ ⊕ α → γ ⊕ AuxiliaryRelationVar α β μ) P) ≤ 2 ^ g :=
     fun P hP => ⟨(totalDegree_rename_le _ _).trans hP.1, (coeffL1Norm_rename_le3 _ _).trans hP.2⟩
   obtain ⟨d1, n1⟩ := hrd den hden
   have hX : ∀ v : γ ⊕ AuxiliaryRelationVar α β μ, (X v : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ).totalDegree = 1 ∧
-      coeffL1Norm9 (X v : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) ≤ 1 := fun v => ⟨hdStep v, hXBound2 v⟩
+      coeffL1Norm9 (X v : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) ≤ 1 := fun v => ⟨hXDegree v, hXCoeff v⟩
   rcases q with l | b | ⟨b, i⟩
   · simp only [clearedMonomial]
     obtain ⟨d2, hDegBound33⟩ := hrd (num l) (hnum l)
-    obtain ⟨hxBound3, hxPolar⟩ := hX (.inr (.inl (.inr l)))
+    obtain ⟨hDegreeL, hCoeffL⟩ := hX (.inr (.inl (.inr l)))
     refine ⟨(totalDegree_sub _ _).trans ?_, (coeff_abs_sum_sub_le2 _ _).trans ?_⟩
     · have := totalDegree_mul (rename (Sum.map id (Sum.inl ∘ Sum.inl)) den)
         (X (.inr (.inl (.inr l))) : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ)
       omega
     · have h1 := (coeffL1Norm_mul_le2 (rename (Sum.map id (Sum.inl ∘ Sum.inl)) den)
         (X (.inr (.inl (.inr l))) : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ)).trans
-        (Nat.mul_le_mul n1 hxPolar)
+        (Nat.mul_le_mul n1 hCoeffL)
       omega
   · obtain ⟨d0, n0⟩ := hX (.inr (.inr (.inl 0)))
-    obtain ⟨hDerivFormula, hValAux10⟩ := hX (.inr (.inr (.inl 1)))
+    obtain ⟨hDegree1, hCoeff1⟩ := hX (.inr (.inr (.inl 1)))
     obtain ⟨d2, hDegBound33⟩ := hX (.inr (.inr (.inl 2)))
     cases b
     · simp only [clearedMonomial]
@@ -210,34 +210,34 @@ theorem bounded_parametricClearedSubstitution (den : MvPolynomial (γ ⊕ α) �
           (Nat.mul_le_mul (coeffL1Norm_X_pow_le_one _ a) (coeffL1Norm_X_pow_le_one _ E))
         omega
   · simp only [clearedMonomial]
-    set normExponent : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ :=
+    set monomialPoly : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ :=
       rename (Sum.inr ∘ Sum.inl ∘ Sum.inl ∘ e) (monomial (mon i) 1)
-    have complexDimension2 : normExponent.totalDegree ≤ κ := by
+    have hMonoDegree : monomialPoly.totalDegree ≤ κ := by
       refine (totalDegree_rename_le _ _).trans ?_
       rw [totalDegree_monomial _ one_ne_zero]
       exact (hMonDeg3 i).le
-    have nm : coeffL1Norm9 normExponent ≤ 1 := (coeffL1Norm_rename_le3 _ _).trans (coeffL1Norm_monomial_le2 _ _)
+    have nm : coeffL1Norm9 monomialPoly ≤ 1 := (coeffL1Norm_rename_le3 _ _).trans (coeffL1Norm_monomial_le2 _ _)
     set x₁ : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ := X (.inr (.inr (.inr (.inr (b, i, true)))))
     set x₂ : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ := X (.inr (.inr (.inr (.inl b))))
     set x₃ : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ := X (.inr (.inr (.inl 3)))
     set x₄ : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ := X (.inr (.inr (.inr (.inr (b, i, false)))))
-    have e1 : x₁.totalDegree = 1 := hdStep _
-    have e2 : x₂.totalDegree = 1 := hdStep _
-    have e3 : x₃.totalDegree = 1 := hdStep _
-    have hEstimate12 : x₄.totalDegree = 1 := hdStep _
-    have f1 : coeffL1Norm9 x₁ ≤ 1 := hXBound2 _
-    have f2 : coeffL1Norm9 x₂ ≤ 1 := hXBound2 _
-    have hCombined3 : coeffL1Norm9 x₃ ≤ 1 := hXBound2 _
-    have hConstraint : coeffL1Norm9 x₄ ≤ 1 := hXBound2 _
-    refine ⟨(totalDegree_sub x₁ (x₂ * normExponent + x₃ * x₄)).trans ?_,
-      (coeff_abs_sum_sub_le2 x₁ (x₂ * normExponent + x₃ * x₄)).trans ?_⟩
-    · have := totalDegree_add (x₂ * normExponent) (x₃ * x₄)
-      have := totalDegree_mul x₂ normExponent
+    have e1 : x₁.totalDegree = 1 := hXDegree _
+    have e2 : x₂.totalDegree = 1 := hXDegree _
+    have hX3Degree : x₃.totalDegree = 1 := hXDegree _
+    have hX4Degree : x₄.totalDegree = 1 := hXDegree _
+    have f1 : coeffL1Norm9 x₁ ≤ 1 := hXCoeff _
+    have f2 : coeffL1Norm9 x₂ ≤ 1 := hXCoeff _
+    have hX3Coeff : coeffL1Norm9 x₃ ≤ 1 := hXCoeff _
+    have hX4Coeff : coeffL1Norm9 x₄ ≤ 1 := hXCoeff _
+    refine ⟨(totalDegree_sub x₁ (x₂ * monomialPoly + x₃ * x₄)).trans ?_,
+      (coeff_abs_sum_sub_le2 x₁ (x₂ * monomialPoly + x₃ * x₄)).trans ?_⟩
+    · have := totalDegree_add (x₂ * monomialPoly) (x₃ * x₄)
+      have := totalDegree_mul x₂ monomialPoly
       have := totalDegree_mul x₃ x₄
       omega
-    · have := coeffL1Norm_add_le3 (x₂ * normExponent) (x₃ * x₄)
-      have h1 := (coeffL1Norm_mul_le2 x₂ normExponent).trans (Nat.mul_le_mul f2 nm)
-      have h2 := (coeffL1Norm_mul_le2 x₃ x₄).trans (Nat.mul_le_mul hCombined3 hConstraint)
+    · have := coeffL1Norm_add_le3 (x₂ * monomialPoly) (x₃ * x₄)
+      have h1 := (coeffL1Norm_mul_le2 x₂ monomialPoly).trans (Nat.mul_le_mul f2 nm)
+      have h2 := (coeffL1Norm_mul_le2 x₃ x₄).trans (Nat.mul_le_mul hX3Coeff hX4Coeff)
       omega
 
 end Relations

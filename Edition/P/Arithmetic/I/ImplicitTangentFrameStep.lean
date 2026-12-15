@@ -19,8 +19,8 @@ namespace ImplicitTangentFrameStep
 
 theorem alg_of_size_mono2 {g g' : ℕ} {τ K : Type} [CommRing K] {y : τ → K} {x : K} (h : AlgOfSize2 g y x)
     (hg : g ≤ g') : AlgOfSize2 g' y x := by
-  obtain ⟨H, hNonzero, ⟨hdeg, hsum⟩, hRealization⟩ := h
-  exact ⟨H, hNonzero, ⟨hdeg.trans hg, hsum.trans (Nat.pow_le_pow_right two_pos hg)⟩, hRealization⟩
+  obtain ⟨H, hHMonic, ⟨hDegLe, hsum⟩, hEval⟩ := h
+  exact ⟨H, hHMonic, ⟨hDegLe.trans hg, hsum.trans (Nat.pow_le_pow_right two_pos hg)⟩, hEval⟩
 
 theorem self_le_growth10 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b ≤ G b := by
   have h1 : b < (b + 2) ^ (b + 2) :=
@@ -46,15 +46,15 @@ def implicitTangentVector {σ ν K : Type} [Fintype σ] [DecidableEq σ] [Fintyp
 
 theorem isTangent_implicitTangentVector {σ ν K : Type} [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] [Field K]
     (ρ : ν → MvPolynomial (σ ⊕ ν) ℤ) (x : σ ⊕ ν → K) (h0 : ∀ i, aeval x (ρ i) = 0)
-    (hDetAux4 : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).det ≠ 0) :
+    (hDetNeZero33 : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).det ≠ 0) :
     IsTangentData ρ x (implicitTangentVector ρ x) := by
-  refine ⟨h0, hDetAux4, fun s t => rfl, fun s i => ?_⟩
+  refine ⟨h0, hDetNeZero33, fun s t => rfl, fun s i => ?_⟩
   set M : Matrix ν ν K := Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i)) with hM
   set b : ν → K := fun i => aeval x (pderiv (.inl s) (ρ i)) with hb
-  have hinv : M * M⁻¹ = 1 := Matrix.mul_nonsing_inv M (isUnit_iff_ne_zero.2 hDetAux4)
-  have hMove : M.mulVec (-(M⁻¹.mulVec b)) = -b := by
+  have hinv : M * M⁻¹ = 1 := Matrix.mul_nonsing_inv M (isUnit_iff_ne_zero.2 hDetNeZero33)
+  have hMulVecNeg : M.mulVec (-(M⁻¹.mulVec b)) = -b := by
     rw [Matrix.mulVec_neg, Matrix.mulVec_mulVec, hinv, Matrix.one_mulVec]
-  have hi := congrFun hMove i
+  have hi := congrFun hMulVecNeg i
   simp only [Matrix.mulVec, dotProduct, Pi.neg_apply, hM, Matrix.of_apply] at hi
   rw [Fintype.sum_sum_type]
   simp only [implicitTangentVector, Sum.elim_inl, Sum.elim_inr, ite_mul, one_mul, zero_mul,
@@ -67,14 +67,14 @@ end ImplicitTangentFrameStep
 
 open ImplicitTangentFrameStep in
 theorem tangent_frame_size_bounds : BoundedTangentAndLogMinors := by
-  intro G hG hL hT g σ ν _ _ _ _ ρ S X c' x' hcard hρ hS h0 hDetAux4
+  intro G hG hL hT g σ ν _ _ _ _ ρ S X c' x' hcard hρ hS h0 hDetNeZero33
   let E : IndependentParameterField := { K := X.K, τ := S.U ⊕ S.T, y := S.linear_combination_not_torsion c' (x' ∘ .inl), indep := hS.indep }
-  have hWitness := isTangent_implicitTangentVector ρ x' h0 hDetAux4
-  obtain ⟨-, hq, hIndexJ⟩ := hT g σ ν X.K ρ x' _ hcard hρ hWitness
+  have hCond := isTangent_implicitTangentVector ρ x' h0 hDetNeZero33
+  obtain ⟨-, hq, hTSpec⟩ := hT g σ ν X.K ρ x' _ hcard hρ hCond
   have hx : ∀ l, AlgOfSize2 (G g) E.y (x' l) := hS.size.2.1
   have hR := fun z (h : QuotOfSize2 (G g) x' z) => (hL.2.1 E (G g) (σ ⊕ ν)).1 x' z hx h
-  refine ⟨implicitTangentVector ρ x', hWitness, fun s l => ?_, fun I => ?_⟩
+  refine ⟨implicitTangentVector ρ x', hCond, fun s l => ?_, fun I => ?_⟩
   · exact alg_of_size_mono2 (hR _ (hq s l)) (double_le_fifth_iterate hG g)
-  · exact alg_of_size_mono2 (hR _ (hIndexJ I)) (double_le_fifth_iterate hG g)
+  · exact alg_of_size_mono2 (hR _ (hTSpec I)) (double_le_fifth_iterate hG g)
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field.ForwardStep

@@ -52,17 +52,17 @@ theorem BoundedDatumFamily.PolynomialSizeBound.chart_frame_bounds_of_family {G :
   have hdb : d ≤ G^[5] b := hG.of_le2 5 hd
   have hcb : gridCoefficientBound s.σ.g ≤ G^[5] b := eight_mul_degree_fourth_le_iterate hG (i := 0) (hG.of_le2 0 hs.model.genus2)
   have he := V.weight_four_span_and_bound o
-  have hIndexJ : ∀ {x : ℕ} (n : ℕ), n ≤ 10 ^ 9 → x ≤ G^[n] b → x ≤ jump2^[5] G b := fun n hn hx =>
+  have hIterTransfer : ∀ {x : ℕ} (n : ℕ), n ≤ 10 ^ 9 → x ≤ G^[n] b → x ≤ jump2^[5] G b := fun n hn hx =>
     hG.le_jump_iterate_of_le_count (k := 1) (hG.le_jump_of_billion_iterates hn hx) (by norm_num)
   have hb : ∀ {x : ℕ}, x ≤ b → x ≤ jump2^[5] G b := fun hx => hG.le_iterated_jump_of_le 5 hx
   have hE := fun c => (V.C o).localCharts c
-  refine ⟨fun c => hIndexJ (5 + 30) (by norm_num) (Datum3.IsFourCanonicalChart.lower_bound_projectiveStarNorm_hat_sq hG hg hgb hdb hcb he (hE c)),
+  refine ⟨fun c => hIterTransfer (5 + 30) (by norm_num) (Datum3.IsFourCanonicalChart.lower_bound_projectiveStarNorm_hat_sq hG hg hgb hdb hcb he (hE c)),
     hb (hV.poly o), fun a => hb (hV.value o a), fun c c' => ?_, fun c c' => ?_, fun c c' j => ?_⟩
   · exact (Datum3.IsFourCanonicalChart.bounded_chart_x hG hg hgb hdb hcb he (hE c) hcb (V.exists_bounded_coeffs_det_ne_zero c')).mono
-      (hIndexJ (5 + 74) (by norm_num) le_rfl)
+      (hIterTransfer (5 + 74) (by norm_num) le_rfl)
   · exact (Datum3.IsFourCanonicalChart.bounded_chart_y hG hg hgb hdb hcb he (hE c) hcb (V.exists_bounded_coeffs_det_ne_zero c')).mono
-      (hIndexJ (5 + 74) (by norm_num) le_rfl)
+      (hIterTransfer (5 + 74) (by norm_num) le_rfl)
   · exact (Datum3.IsFourCanonicalChart.bounded_linear_form_ratio hG hg hgb hdb hcb he (hE c) hcb (V.exists_bounded_coeffs_det_ne_zero c' j)
-      (V.exists_bounded_coeffs_det_ne_zero c 0)).mono (hIndexJ (5 + 74) (by norm_num) le_rfl)
+      (V.exists_bounded_coeffs_det_ne_zero c 0)).mono (hIterTransfer (5 + 74) (by norm_num) le_rfl)
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

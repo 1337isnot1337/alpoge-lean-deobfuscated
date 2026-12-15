@@ -28,14 +28,14 @@ theorem eq_or_neg_of_pointwise_eq_or_neg {p : ℕ} {A : Type*} [AddCommGroup A]
     f = g ∨ f = -g := by
   by_contra hNonzero
   obtain ⟨h1, h2⟩ := not_or.mp hNonzero
-  obtain ⟨v, hWitness⟩ := DFunLike.ne_iff.mp h1
+  obtain ⟨v, hVNe⟩ := DFunLike.ne_iff.mp h1
   obtain ⟨w, hw⟩ := DFunLike.ne_iff.mp h2
   rw [AddMonoidHom.neg_apply] at hw
-  have hv' : f v = -g v := (h v).resolve_left hWitness
+  have hv' : f v = -g v := (h v).resolve_left hVNe
   have hw' : f w = g w := (h w).resolve_right hw
   rcases h (v + w) with h3 | h3
   · rw [map_add, map_add, hv', hw'] at h3
-    exact hWitness (hv'.trans (add_right_cancel h3))
+    exact hVNe (hv'.trans (add_right_cancel h3))
   · rw [map_add, map_add, hv', hw', neg_add] at h3
     exact hw (hw'.trans (add_left_cancel h3))
 

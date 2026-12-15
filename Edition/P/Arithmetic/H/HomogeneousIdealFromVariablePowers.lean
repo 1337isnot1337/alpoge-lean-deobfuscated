@@ -18,8 +18,8 @@ theorem exists_exponent_ge_of_degree {n k : ℕ} (hn : 0 < n) (μ : Fin n →₀
     ∃ j, k ≤ μ j := by
   by_contra h
   push Not at h
-  have hNonzero : (Finset.univ : Finset (Fin n)).Nonempty := ⟨⟨0, hn⟩, Finset.mem_univ _⟩
-  have hlt : ∑ j, μ j < ∑ _j : Fin n, k := Finset.sum_lt_sum_of_nonempty hNonzero fun j _ => h j
+  have hUnivNonempty : (Finset.univ : Finset (Fin n)).Nonempty := ⟨⟨0, hn⟩, Finset.mem_univ _⟩
+  have hlt : ∑ j, μ j < ∑ _j : Fin n, k := Finset.sum_lt_sum_of_nonempty hUnivNonempty fun j _ => h j
   rw [← Finsupp.degree_eq_sum, hμ] at hlt
   simp at hlt
 

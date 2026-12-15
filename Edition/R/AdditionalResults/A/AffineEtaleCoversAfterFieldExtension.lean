@@ -169,15 +169,15 @@ theorem exists_affine_etale_cover_base_change (X : Scheme.{u}) (f : X ⟶ Spec (
         g ≫ baseChangeStructureMap f K = baseChangeStructureMap (c ≫ f) K ∧
         g ≫ baseChangeProjection f K = baseChangeProjection (c ≫ f) K ≫ c := by
   have : CompactSpace ↥X := QuasiCompact.compactSpace_of_compactSpace (f := f)
-  obtain ⟨ι, hι, U, hAffine2, hCoverTop⟩ := exists_finite_affine_open_cover X
+  obtain ⟨ι, hι, U, hAffine3, hCoverTop⟩ := exists_finite_affine_open_cover X
   have := hι
-  have hAffine : IsAffine (openCoproduct X U) := is_affine_open_coproduct X U hAffine2
+  have hAffineCover : IsAffine (openCoproduct X U) := is_affine_open_coproduct X U hAffine3
   have hsurj : Surjective (openCoproductMap X U) := surjective_open_coproduct_map X U hCoverTop
   have hqc : QuasiCompact (openCoproductMap X U ≫ f) := inferInstance
   have hBaseChangeAffine : IsAffine (baseChange2 (openCoproductMap X U ≫ f) K) :=
     is_affine_base_change_comp f (openCoproductMap X U) K
   refine ⟨openCoproduct X U, openCoproductMap X U, baseChangeMap2 f (openCoproductMap X U) K,
-    hAffine, inferInstance, inferInstance, hqc, inferInstance, hsurj, hBaseChangeAffine,
+    hAffineCover, inferInstance, inferInstance, hqc, inferInstance, hsurj, hBaseChangeAffine,
     reduced_base_change_open_coproduct f K U, ?_, ?_, inferInstance, inferInstance,
     base_change_map_snd f (openCoproductMap X U) K,
     base_change_map_fst f (openCoproductMap X U) K⟩

@@ -48,15 +48,15 @@ theorem exists_integral_numerator_denominator2 (P : Pair) (a : P.K) :
   obtain ⟨s, rfl⟩ := hs
   by_cases h₀ : aeval P.x s = (0 : P.K)
   · exact ⟨0, 1, by simp, by simp [h₀]⟩
-  obtain ⟨cr, r', hUpper2, invLogPow⟩ := exists_int_mul_eq_map r
-  obtain ⟨cs, s', hcs, hNegS⟩ := exists_int_mul_eq_map s
-  have hCrNe : (cr : P.K) ≠ 0 := Int.cast_ne_zero.2 hUpper2
+  obtain ⟨cr, r', hCrNe2, hClearR⟩ := exists_int_mul_eq_map r
+  obtain ⟨cs, s', hcs, hClearS⟩ := exists_int_mul_eq_map s
+  have hCrCastNe : (cr : P.K) ≠ 0 := Int.cast_ne_zero.2 hCrNe2
   have hcs' : (cs : P.K) ≠ 0 := Int.cast_ne_zero.2 hcs
   refine ⟨C cs * r', C cr * s', ?_, ?_⟩
-  · rw [map_mul, aeval_cleared_polynomial P hNegS, aeval_C, eq_intCast]
-    exact mul_ne_zero hCrNe (mul_ne_zero hcs' h₀)
+  · rw [map_mul, aeval_cleared_polynomial P hClearS, aeval_C, eq_intCast]
+    exact mul_ne_zero hCrCastNe (mul_ne_zero hcs' h₀)
   · simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
-    rw [map_mul, map_mul, aeval_cleared_polynomial P hNegS, aeval_cleared_polynomial P invLogPow, aeval_C, aeval_C, eq_intCast,
+    rw [map_mul, map_mul, aeval_cleared_polynomial P hClearS, aeval_cleared_polynomial P hClearR, aeval_C, aeval_C, eq_intCast,
       eq_intCast]
     field_simp
 

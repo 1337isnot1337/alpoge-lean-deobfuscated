@@ -30,15 +30,15 @@ theorem sized_aeval_of_bounded {b : ℕ} {P : MvPolynomial ι ℤ} (hP : Bounded
 theorem Sized2.sub2 {N b : ℕ} {f f' : MvPowerSeries T F} (h : Sized2 w J N b f)
     (h' : Sized2 w J N b f') : Sized2 w J N (b + 1) (f - f') := by
   obtain ⟨A, hA, he⟩ := h
-  obtain ⟨A', hA', heBound2⟩ := h'
-  exact ⟨A - A', Bounded2.sub2 hA hA', by rw [sub_mul, he, heBound2, map_sub]⟩
+  obtain ⟨A', hA', hFactor52⟩ := h'
+  exact ⟨A - A', Bounded2.sub2 hA hA', by rw [sub_mul, he, hFactor52, map_sub]⟩
 
 theorem Sized2.mul {N N' b b' : ℕ} {f f' : MvPowerSeries T F} (h : Sized2 w J N b f)
     (h' : Sized2 w J N' b' f') : Sized2 w J (N + N') (b + b') (f * f') := by
   obtain ⟨A, hA, he⟩ := h
-  obtain ⟨A', hA', heBound2⟩ := h'
+  obtain ⟨A', hA', hFactor52⟩ := h'
   refine ⟨A * A', Bounded2.mul hA hA', ?_⟩
-  rw [map_mul, ← he, ← heBound2, pow_add]
+  rw [map_mul, ← he, ← hFactor52, pow_add]
   ring
 
 theorem Sized2.sum2 {κ : Type} {N b : ℕ} (s : Finset κ) {f : κ → MvPowerSeries T F}

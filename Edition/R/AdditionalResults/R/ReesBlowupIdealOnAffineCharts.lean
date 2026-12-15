@@ -64,7 +64,7 @@ private theorem restrict_to_top_eq_of_heq {Z : Scheme.{u}} {A : CommRingCat.{u}}
   rw [show (homOfLE h : (⊤ : Z.Opens) ⟶ ⊤) = 𝟙 (⊤ : Z.Opens) from rfl]
   simp
 
-private theorem app_le_top_eq_app_top_aux {Z S : Scheme.{u}} (f : Z ⟶ S)
+private theorem app_le_top_top_eq_app_top {Z S : Scheme.{u}} (f : Z ⟶ S)
     (h : (⊤ : Z.Opens) ≤ f ⁻¹ᵁ (⊤ : S.Opens)) : f.appLE ⊤ ⊤ h = f.appTop :=
   restrict_to_top_eq_of_heq (f ⁻¹ᵁ (⊤ : S.Opens)) (le_antisymm le_top h) (f.app ⊤) h f.appTop HEq.rfl
 
@@ -73,7 +73,7 @@ private theorem app_le_comp_app_iso_hom {Z X S : Scheme.{u}} (g : Z ⟶ X)
     (e : (g ''ᵁ (⊤ : Z.Opens)) ≤ p ⁻¹ᵁ (⊤ : S.Opens)) :
     p.appLE ⊤ (g ''ᵁ ⊤) e ≫ (g.appIso ⊤).hom = (g ≫ p).appTop := by
   rw [Scheme.Hom.appIso_hom', Scheme.Hom.appLE_comp_appLE]
-  exact app_le_top_eq_app_top_aux (g ≫ p) _
+  exact app_le_top_top_eq_app_top (g ≫ p) _
 
 theorem rees_chart_map_comp_sections_iso (I : Ideal R) (a : ↥I) :
     CommRingCat.ofHom (polynomialMap I a) ≫ (reesChartSectionsIso I a).hom =

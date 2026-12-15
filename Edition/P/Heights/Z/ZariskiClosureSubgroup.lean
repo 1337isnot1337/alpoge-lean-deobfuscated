@@ -32,12 +32,12 @@ theorem comp (G : (ι → K) → ι → K) (h : ∀ j, (fun y => G y j) ∈ V K 
 def Z (x : T → ι → K) (S : Set T) : Set T := {b | ∀ e (p : (Fin e → ι) → K), (∀ a ∈ S, (p ⬝ᵥ fun w => ∏ s, x a (w s)) = 0) → (p ⬝ᵥ fun w => ∏ s, x b (w s)) = 0}
 theorem mapsTo_closure_of_quadratic_coordinates {x : T → ι → K} (φ : T → T) {S : Set T} (G : ι → (ι → K) → ι → K) (hG : ∀ k j, (fun y => G k y j) ∈ V K ι 2) (u : T → ι → K) (u0 : ∀ a, ∃ k, u a k ≠ 0)
     (h : ∀ a k j, G k (x a) j = u a k * x (φ a) j) (m : ∀ a ∈ S, φ a ∈ Z x S) : ∀ b ∈ Z x S, φ b ∈ Z x S := fun b hb e p hp => by
-  obtain ⟨k, hK6⟩ := u0 b
+  obtain ⟨k, hk⟩ := u0 b
   obtain ⟨q, hq⟩ := comp (G k) (hG k) p
-  have scaleChain : ∀ a, (q ⬝ᵥ fun w => ∏ s, x a (w s)) = u a k ^ e * (p ⬝ᵥ fun w => ∏ s, x (φ a) (w s)) := fun a => by
+  have hDotEq : ∀ a, (q ⬝ᵥ fun w => ∏ s, x a (w s)) = u a k ^ e * (p ⬝ᵥ fun w => ∏ s, x (φ a) (w s)) := fun a => by
     rw [hq]
     simp only [h, dotProduct, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin, Finset.mul_sum, mul_left_comm]
-  exact (mul_eq_zero.1 ((scaleChain b).symm.trans (hb _ q fun a ha => by rw [scaleChain, m a ha e p hp, mul_zero]))).resolve_left (pow_ne_zero e hK6)
+  exact (mul_eq_zero.1 ((hDotEq b).symm.trans (hb _ q fun a ha => by rw [hDotEq, m a ha e p hp, mul_zero]))).resolve_left (pow_ne_zero e hk)
 variable [AddCommGroup T] {x : T → ι → K} {L : ι × ι → (Fin 2 → ι) × (Fin 2 → ι) → K} {lw : (ι → K) → (ι → K) → ι × ι → K}
   (hl : ∀ y z r, lw y z r = ∑ w, L r w * ((∏ s, y (w.1 s)) * ∏ s, z (w.2 s))) (ne : ∀ a, x a ≠ 0)
   (add : ∀ a b, ∃ c : K, c ≠ 0 ∧ lw (x a) (x b) = c • fun r => x (a + b) r.1 * x (a - b) r.2)
@@ -59,12 +59,12 @@ theorem exists_addSubgroup_eq_zariski_closure (Γ : AddSubgroup T) : ∃ Γ' : A
 theorem projective_mem_add_and_sub {σ : Type} [SetLike σ K] [SubsemiringClass σ K] (k : σ) (m : ∀ r w, L r w ∈ k) (a b : T) (ha : ∃ y : ι → K, (∀ i, y i ∈ k) ∧ ∃ c : K, c ≠ 0 ∧ x a = c • y)
     (hb : ∃ y : ι → K, (∀ i, y i ∈ k) ∧ ∃ c : K, c ≠ 0 ∧ x b = c • y) :
     (∃ y : ι → K, (∀ i, y i ∈ k) ∧ ∃ c : K, c ≠ 0 ∧ x (a + b) = c • y) ∧ ∃ y : ι → K, (∀ i, y i ∈ k) ∧ ∃ c : K, c ≠ 0 ∧ x (a - b) = c • y := by
-  obtain ⟨y, my, s, s0, hScale8⟩ := ha
-  obtain ⟨z, hMemSet, t, t0, hSplit5⟩ := hb
+  obtain ⟨y, my, s, s0, hyEq⟩ := ha
+  obtain ⟨z, hzMem, t, t0, hzEq⟩ := hb
   obtain ⟨c, c0, hc⟩ := add a b
-  have mem : ∀ r, lw y z r ∈ k := fun r => hl y z r ▸ sum_mem fun w _ => mul_mem (m r w) (mul_mem (prod_mem fun _ _ => my _) (prod_mem fun _ _ => hMemSet _))
+  have mem : ∀ r, lw y z r ∈ k := fun r => hl y z r ▸ sum_mem fun w _ => mul_mem (m r w) (mul_mem (prod_mem fun _ _ => my _) (prod_mem fun _ _ => hzMem _))
   have ev : ∀ i j, c * (x (a + b) i * x (a - b) j) = s ^ 2 * t ^ 2 * lw y z (i, j) := fun i j => (congrFun hc (i, j)).symm.trans (by
-    simp only [hl, hScale8, hSplit5, Fin.prod_univ_two, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+    simp only [hl, hyEq, hzEq, Fin.prod_univ_two, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
     exact Finset.sum_congr rfl fun w _ => by ring)
   have n0 := mul_ne_zero (pow_ne_zero 2 s0) (pow_ne_zero 2 t0)
   obtain ⟨i, i0⟩ := Function.ne_iff.1 (ne (a + b))

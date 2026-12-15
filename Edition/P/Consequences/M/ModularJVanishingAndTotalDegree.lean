@@ -107,9 +107,9 @@ theorem le_total_degree_of_modular_j_bound {K : Subfield ℂ} (P : MvPolynomial 
       rw [analyticOrderAt_of_not_analyticAt hna] at this
       simp at this
     exact han.analyticOrderAt_eq_natCast.1 (hValEq i)
-  choose φ hφ hPhiNonneg hfg using hfac
+  choose φ hφ hPhiNe10 hfg using hfac
   set u : Fin 2 → ℂ := fun i => xs i / φ i (τ i) with huEq
-  have hu : ∀ i, u i * φ i (τ i) = xs i := fun i => div_mul_cancel₀ _ (hPhiNonneg i)
+  have hu : ∀ i, u i * φ i (τ i) = xs i := fun i => div_mul_cancel₀ _ (hPhiNe10 i)
   set w : Fin 2 → ℝ → ℂ := fun i s => (τ i : ℂ) + (s : ℂ) * u i with hw
   set y : ℝ → Fin 2 → ℂ := fun s i => u i * φ i (w i s) with hy
   have hwc : ∀ i, Continuous (w i) := fun i =>

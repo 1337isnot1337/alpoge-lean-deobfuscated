@@ -17,7 +17,7 @@ theorem encard_axis_points_le_five {F : Type} [Field F] (a b : F) :
   classical
   set q : F[X] := X ^ 2 - C b with hq
   set c : F[X] := X ^ 3 + C a * X + C b with hc
-  have hqPos2 : q ≠ 0 := X_pow_sub_C_ne_zero (by norm_num) b
+  have hqNe : q ≠ 0 := X_pow_sub_C_ne_zero (by norm_num) b
   have hc0 : c ≠ 0 := by
     intro h
     have h3 := congrArg (fun r => coeff r 3) h
@@ -29,7 +29,7 @@ theorem encard_axis_points_le_five {F : Type} [Field F] (a b : F) :
     rcases mul_eq_zero.1 h2 with hx | hy
     · subst hx
       refine Or.inl ⟨y, ?_, rfl⟩
-      rw [Finset.mem_coe, Multiset.mem_toFinset, mem_roots hqPos2, IsRoot.def, hq]
+      rw [Finset.mem_coe, Multiset.mem_toFinset, mem_roots hqNe, IsRoot.def, hq]
       simp only [eval_sub, eval_pow, eval_X, eval_C]
       simp only at h1
       rw [h1]; ring
@@ -39,7 +39,7 @@ theorem encard_axis_points_le_five {F : Type} [Field F] (a b : F) :
       simp only [eval_add, eval_mul, eval_pow, eval_X, eval_C]
       simp only at h1
       rw [← h1]; ring
-  have hqBound : q.roots.toFinset.card ≤ 2 :=
+  have hRootsCard : q.roots.toFinset.card ≤ 2 :=
     (Multiset.toFinset_card_le _).trans ((card_roots' q).trans (by rw [hq]; compute_degree))
   have hcd : c.roots.toFinset.card ≤ 3 :=
     (Multiset.toFinset_card_le _).trans ((card_roots' c).trans (by rw [hc]; compute_degree))
@@ -49,7 +49,7 @@ theorem encard_axis_points_le_five {F : Type} [Field F] (a b : F) :
       gcongr
       · refine (Set.encard_image_le _ _).trans ?_
         rw [Set.encard_coe_eq_coe_finsetCard]
-        exact_mod_cast hqBound
+        exact_mod_cast hRootsCard
       · refine (Set.encard_image_le _ _).trans ?_
         rw [Set.encard_coe_eq_coe_finsetCard]
         exact_mod_cast hcd

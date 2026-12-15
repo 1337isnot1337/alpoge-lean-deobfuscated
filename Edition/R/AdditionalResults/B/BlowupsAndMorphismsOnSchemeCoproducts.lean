@@ -242,7 +242,7 @@ private theorem ideal_image_eq_of_comap_eq {W Z : Scheme.{u}} (g : W ⟶ Z) [IsO
   rw [h1, h2] at h3
   exact ideal_map_injective_of_bijective _ (bijective_app_le_image g (V : W.Opens) e) h3
 
-private theorem exists_affine_neighborhood (X : Scheme.{u}) (x : ↥X) :
+private theorem exists_affine_open_mem4 (X : Scheme.{u}) (x : ↥X) :
     ∃ V : ↥(X.affineOpens), x ∈ ((V : X.Opens) : Set ↥X) := by
   have h : x ∈ (⨆ V : ↥(X.affineOpens), (V : X.Opens)) := by
     rw [iSup_affineOpens_eq_top X]
@@ -268,14 +268,14 @@ theorem coprod_ideal_ext {X Y : Scheme.{u}} (I J : (X ⨿ Y).IdealSheafData)
     intro z _
     by_cases hz : z ∈ Set.range ⇑(coprod.inl : X ⟶ X ⨿ Y).base
     · obtain ⟨x, rfl⟩ := hz
-      obtain ⟨V, hV⟩ := exists_affine_neighborhood X x
+      obtain ⟨V, hV⟩ := exists_affine_open_mem4 X x
       refine TopologicalSpace.Opens.mem_iSup.mpr ⟨Sum.inl V, ?_⟩
       exact SetLike.mem_coe.mp (Set.mem_image_of_mem _ hV)
     · have hz' : z ∈ Set.range ⇑(coprod.inr : Y ⟶ X ⨿ Y).base := by
         rw [range_inr_eq_compl_range_inl X Y]
         exact hz
       obtain ⟨y, rfl⟩ := hz'
-      obtain ⟨V, hV⟩ := exists_affine_neighborhood Y y
+      obtain ⟨V, hV⟩ := exists_affine_open_mem4 Y y
       refine TopologicalSpace.Opens.mem_iSup.mpr ⟨Sum.inr V, ?_⟩
       exact SetLike.mem_coe.mp (Set.mem_image_of_mem _ hV)
   · rintro (V | V)

@@ -44,9 +44,9 @@ theorem isIntegral_pow_mul_eval {σ L : Type} [Field L] (f : MvPolynomial σ ℤ
 theorem is_integral_mul_root_of_monic {σ L : Type} [Field L] [NumberField L] (f : MvPolynomial σ ℤ →+* L)
     (m : Polynomial (MvPolynomial σ ℤ)) (hm : m.Monic) (s x : L) (hs : IsIntegral ℤ s)
     (hc : ∀ i, IsIntegral ℤ (s * f (m.coeff i))) (hx : m.eval₂ f x = 0) : IsIntegral ℤ (s * x) := by
-  have hPm : (m.map f).Monic := hm.map f
+  have hMapMonic : (m.map f).Monic := hm.map f
   have hPdeg : (m.map f).natDegree = m.natDegree := hm.natDegree_map f
-  have hRoot5 : Polynomial.eval₂ (RingHom.id L) (s * x) ((m.map f).scaleRoots s) = 0 := by
+  have hRootEval12 : Polynomial.eval₂ (RingHom.id L) (s * x) ((m.map f).scaleRoots s) = 0 := by
     have h := Polynomial.scaleRoots_eval₂_mul (p := m.map f) (RingHom.id L) x s
     rw [RingHom.id_apply] at h
     rw [h, Polynomial.eval₂_map, RingHom.id_comp, hx, mul_zero]
@@ -59,15 +59,15 @@ theorem is_integral_mul_root_of_monic {σ L : Type} [Field L] [NumberField L] (f
       exact (hc i).mul (hs.pow j)
     · rw [Nat.sub_eq_zero_of_le h, pow_zero, mul_one]
       rcases h.eq_or_lt with h | h
-      · rw [← h, ← hPdeg, hPm.coeff_natDegree]; exact isIntegral_one
+      · rw [← h, ← hPdeg, hMapMonic.coeff_natDegree]; exact isIntegral_one
       · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]; exact isIntegral_zero
-  have hQ2 : ((m.map f).scaleRoots s).Monic := (Polynomial.monic_scaleRoots_iff s).2 hPm
+  have hScaleMonic : ((m.map f).scaleRoots s).Monic := (Polynomial.monic_scaleRoots_iff s).2 hMapMonic
   have hlift : ((m.map f).scaleRoots s) ∈ Polynomial.lifts (algebraMap (𝓞 L) L) := by
     rw [Polynomial.lifts_iff_coeff_lifts]
     intro i
     exact ⟨⟨_, hcoeff i⟩, rfl⟩
-  obtain ⟨Q, hQMap3, -, hQPrimeSpec4⟩ := Polynomial.lifts_and_natDegree_eq_and_monic hlift hQ2
-  have h1 : IsIntegral (𝓞 L) (s * x) := ⟨Q, hQPrimeSpec4, by rw [← Polynomial.eval_map, hQMap3]; exact hRoot5⟩
+  obtain ⟨Q, hQLifts, -, hQMonic⟩ := Polynomial.lifts_and_natDegree_eq_and_monic hlift hScaleMonic
+  have h1 : IsIntegral (𝓞 L) (s * x) := ⟨Q, hQMonic, by rw [← Polynomial.eval_map, hQLifts]; exact hRootEval12⟩
   exact isIntegral_trans (R := ℤ) (A := 𝓞 L) _ h1
 
 theorem norm_eval_le_coeffNorm_mul_pow {σ : Type} (f : MvPolynomial σ ℤ →+* ℂ) (F : MvPolynomial σ ℤ) (g : ℕ) (R : ℝ)
@@ -124,14 +124,14 @@ theorem norm_root_le_one_add_degree_mul (z : ℂ) (r : ℕ) (μ : ℕ → ℂ) (
 
 theorem norm_sum_mul_pow_le (s : ℕ) (b : ℕ → ℂ) (z : ℂ) (A X : ℝ) (hA : ∀ j, ‖b j‖ ≤ A) (hX : 1 ≤ X)
     (hz : ‖z‖ ≤ X) : ‖∑ j ∈ Finset.range (s + 1), b j * z ^ j‖ ≤ ((s : ℝ) + 1) * (A * X ^ s) := by
-  have hNonneg : 0 ≤ A := (norm_nonneg _).trans (hA 0)
+  have hANonneg : 0 ≤ A := (norm_nonneg _).trans (hA 0)
   refine (norm_sum_le _ _).trans ?_
   calc ∑ j ∈ Finset.range (s + 1), ‖b j * z ^ j‖ ≤ ∑ _j ∈ Finset.range (s + 1), A * X ^ s := by
         refine Finset.sum_le_sum fun j hj => ?_
         rw [norm_mul, norm_pow]
         have hj' : j ≤ s := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
         calc ‖b j‖ * ‖z‖ ^ j ≤ A * X ^ j := by gcongr; exact hA j
-          _ ≤ A * X ^ s := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hX hj') hNonneg
+          _ ≤ A * X ^ s := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hX hj') hANonneg
     _ = ((s : ℝ) + 1) * (A * X ^ s) := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; push_cast; ring
 
@@ -221,8 +221,8 @@ theorem isIntegral_cleared_constraint_eval {γ ι L : Type} [Fintype ι] [Field 
   rw [key]
   exact ((ha' j).mul (hz.pow j)).mul (hδ.pow _)
 
-def denominatorClearingExponent (n k g r s Condition haMem : ℕ) : ℕ :=
-  k * n * g * (s + 1) + (s + 1 + haMem + (k + 1) * g + (1 + r * Condition + (k + 1) * g) * s)
+def denominatorClearingExponent (n k g r s mBound aBound3 : ℕ) : ℕ :=
+  k * n * g * (s + 1) + (s + 1 + aBound3 + (k + 1) * g + (1 + r * mBound + (k + 1) * g) * s)
 
 theorem pow_prod_den_le_exp_pow {ι : Type} [Fintype ι] (t : ι → ℚ) (k g s : ℕ) (J : ℝ)
     (ht : ∀ l, Height.logHeight₁ (t l) ≤ k * J) :
@@ -232,17 +232,17 @@ theorem pow_prod_den_le_exp_pow {ι : Type} [Fintype ι] (t : ι → ℚ) (k g s
   exact pow_le_pow_left₀ (by positivity) (prod_den_le_exp_pow t k J ht) _
 
 theorem norm_scaled_eval_constraint_expr_le_exp_pow {γ ι L : Type} [Fintype ι] [Field L] [NumberField L]
-    (m a : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)) (k g Condition haMem : ℕ) (hm : m.Monic)
+    (m a : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)) (k g mBound aBound3 : ℕ) (hm : m.Monic)
     (hgm : ∀ i, (m.coeff i).totalDegree ≤ g) (hga : ∀ i, (a.coeff i).totalDegree ≤ g)
-    (hS3 : ∀ i, sumNatAbsCoeffs (m.coeff i) ≤ Condition) (hSBound3 : ∀ i, sumNatAbsCoeffs (a.coeff i) ≤ haMem)
+    (hCoeffM : ∀ i, sumNatAbsCoeffs (m.coeff i) ≤ mBound) (hCoeffA : ∀ i, sumNatAbsCoeffs (a.coeff i) ≤ aBound3)
     (J : ℝ) (c : γ → ℤ) (t : ι → ℚ) (hIndexJ : 1 ≤ J) (hc : ∀ j, integerLogHeight (c j) ≤ J)
     (ht : ∀ l, Height.logHeight₁ (t l) ≤ k * J) (x : L) (hx : evalConstraintExpr c (fun l => (t l : L)) x m = 0)
     (φ : L →+* ℂ) :
     ‖φ ((((∏ l, (t l).den) ^ (g * (a.natDegree + 1)) : ℕ) : L) * evalConstraintExpr c (fun l => (t l : L)) x a)‖ ≤
-      Real.exp J ^ denominatorClearingExponent (Fintype.card ι) k g m.natDegree a.natDegree Condition haMem := by
-  have hEBound : 1 ≤ Real.exp J := Real.one_le_exp (by linarith)
-  have hR1 : 1 ≤ Real.exp J ^ (k + 1) := one_le_pow₀ hEBound
-  have hBAux2 : ∀ i, ‖(φ.comp (evalParameters c (fun l => (t l : L)))) (MvPolynomial.X i)‖ ≤ Real.exp J ^ (k + 1) := by
+      Real.exp J ^ denominatorClearingExponent (Fintype.card ι) k g m.natDegree a.natDegree mBound aBound3 := by
+  have hOneLeExp3 : 1 ≤ Real.exp J := Real.one_le_exp (by linarith)
+  have hR1 : 1 ≤ Real.exp J ^ (k + 1) := one_le_pow₀ hOneLeExp3
+  have hXBound : ∀ i, ‖(φ.comp (evalParameters c (fun l => (t l : L)))) (MvPolynomial.X i)‖ ≤ Real.exp J ^ (k + 1) := by
     intro i
     rw [RingHom.comp_apply]
     cases i with
@@ -252,87 +252,87 @@ theorem norm_scaled_eval_constraint_expr_le_exp_pow {γ ι L : Type} [Fintype ι
       have hpos : 0 < max 1 |((c j : ℤ) : ℝ)| := lt_of_lt_of_le one_pos (le_max_left _ _)
       calc |((c j : ℤ) : ℝ)| ≤ Real.exp J :=
             (le_max_right _ _).trans ((Real.log_le_iff_le_exp hpos).1 (hc j))
-        _ ≤ Real.exp J ^ (k + 1) := le_self_pow₀ hEBound (by omega)
+        _ ≤ Real.exp J ^ (k + 1) := le_self_pow₀ hOneLeExp3 (by omega)
     | inr l =>
       simp only [evalParameters, MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_X, Sum.elim_inr, map_ratCast]
       rw [← Complex.ofReal_ratCast, Complex.norm_real, Real.norm_eq_abs]
       calc |((t l : ℚ) : ℝ)| ≤ (((t l).num.natAbs : ℕ) : ℝ) := abs_ratCast_le_natAbs_num _
         _ ≤ Real.exp (k * J) := (num_den_le_exp_of_logHeight_le _ _ (ht l)).1
         _ = Real.exp J ^ k := Real.exp_nat_mul J k
-        _ ≤ Real.exp J ^ (k + 1) := pow_le_pow_right₀ hEBound (by omega)
-  have hMb : ∀ i, ‖φ (evalParameters c (fun l => (t l : L)) (m.coeff i))‖ ≤ Condition * (Real.exp J ^ (k + 1)) ^ g := fun i =>
-    (norm_eval_le_coeffNorm_mul_pow _ (m.coeff i) g _ (hgm i) hR1 hBAux2).trans
-      (mul_le_mul_of_nonneg_right (by exact_mod_cast hS3 i) (by positivity))
-  have hAStep : ∀ j, ‖φ (evalParameters c (fun l => (t l : L)) (a.coeff j))‖ ≤ haMem * (Real.exp J ^ (k + 1)) ^ g := fun j =>
-    (norm_eval_le_coeffNorm_mul_pow _ (a.coeff j) g _ (hga j) hR1 hBAux2).trans
-      (mul_le_mul_of_nonneg_right (by exact_mod_cast hSBound3 j) (by positivity))
+        _ ≤ Real.exp J ^ (k + 1) := pow_le_pow_right₀ hOneLeExp3 (by omega)
+  have hMb : ∀ i, ‖φ (evalParameters c (fun l => (t l : L)) (m.coeff i))‖ ≤ mBound * (Real.exp J ^ (k + 1)) ^ g := fun i =>
+    (norm_eval_le_coeffNorm_mul_pow _ (m.coeff i) g _ (hgm i) hR1 hXBound).trans
+      (mul_le_mul_of_nonneg_right (by exact_mod_cast hCoeffM i) (by positivity))
+  have hCoeffBound : ∀ j, ‖φ (evalParameters c (fun l => (t l : L)) (a.coeff j))‖ ≤ aBound3 * (Real.exp J ^ (k + 1)) ^ g := fun j =>
+    (norm_eval_le_coeffNorm_mul_pow _ (a.coeff j) g _ (hga j) hR1 hXBound).trans
+      (mul_le_mul_of_nonneg_right (by exact_mod_cast hCoeffA j) (by positivity))
   have h0 : φ x ^ m.natDegree + ∑ i ∈ Finset.range m.natDegree,
       φ (evalParameters c (fun l => (t l : L)) (m.coeff i)) * φ x ^ i = 0 := by
     have h := congrArg φ (show m.eval₂ (evalParameters c (fun l => (t l : L))) x = 0 from hx)
     rw [Polynomial.eval₂_eq_sum_range, map_sum, Finset.sum_range_succ, hm.coeff_natDegree, map_zero] at h
     simp only [map_mul, map_pow, map_one, one_mul] at h
     linear_combination h
-  have hRoot5 := norm_root_le_one_add_degree_mul (φ x) m.natDegree (fun i => φ (evalParameters c (fun l => (t l : L)) (m.coeff i)))
-    (Condition * (Real.exp J ^ (k + 1)) ^ g) (by positivity) (fun i _ => hMb i) h0
-  have hOneLeBound4 : 1 ≤ 1 + (m.natDegree : ℝ) * (Condition * (Real.exp J ^ (k + 1)) ^ g) := by
-    have : 0 ≤ (m.natDegree : ℝ) * (Condition * (Real.exp J ^ (k + 1)) ^ g) := by positivity
+  have hRootEval12 := norm_root_le_one_add_degree_mul (φ x) m.natDegree (fun i => φ (evalParameters c (fun l => (t l : L)) (m.coeff i)))
+    (mBound * (Real.exp J ^ (k + 1)) ^ g) (by positivity) (fun i _ => hMb i) h0
+  have hOneLeBound4 : 1 ≤ 1 + (m.natDegree : ℝ) * (mBound * (Real.exp J ^ (k + 1)) ^ g) := by
+    have : 0 ≤ (m.natDegree : ℝ) * (mBound * (Real.exp J ^ (k + 1)) ^ g) := by positivity
     linarith
-  have hVal2 : ‖φ ((((∏ l, (t l).den) ^ (g * (a.natDegree + 1)) : ℕ) : L) *
+  have hDenBound : ‖φ ((((∏ l, (t l).den) ^ (g * (a.natDegree + 1)) : ℕ) : L) *
       evalConstraintExpr c (fun l => (t l : L)) x a)‖ ≤ (((∏ l, (t l).den) ^ (g * (a.natDegree + 1)) : ℕ) : ℝ) *
-        (((a.natDegree : ℝ) + 1) * ((haMem * (Real.exp J ^ (k + 1)) ^ g) *
-          (1 + (m.natDegree : ℝ) * (Condition * (Real.exp J ^ (k + 1)) ^ g)) ^ a.natDegree)) := by
+        (((a.natDegree : ℝ) + 1) * ((aBound3 * (Real.exp J ^ (k + 1)) ^ g) *
+          (1 + (m.natDegree : ℝ) * (mBound * (Real.exp J ^ (k + 1)) ^ g)) ^ a.natDegree)) := by
     unfold evalConstraintExpr
     rw [map_mul, map_natCast, Polynomial.eval₂_eq_sum_range, map_sum, norm_mul, Complex.norm_natCast]
     simp only [map_mul, map_pow]
-    exact mul_le_mul_of_nonneg_left (norm_sum_mul_pow_le _ _ _ _ _ hAStep hOneLeBound4 hRoot5) (by positivity)
+    exact mul_le_mul_of_nonneg_left (norm_sum_mul_pow_le _ _ _ _ _ hCoeffBound hOneLeBound4 hRootEval12) (by positivity)
   have hV := pow_prod_den_le_exp_pow t k g a.natDegree J ht
   have hs1 : (a.natDegree : ℝ) + 1 ≤ Real.exp J ^ (a.natDegree + 1) := by
     have h := nat_cast_le_exp_pow (a.natDegree + 1) hIndexJ
     push_cast at h
     exact h
-  have hExpLe19 : (haMem : ℝ) ≤ Real.exp J ^ haMem := nat_cast_le_exp_pow haMem hIndexJ
-  have hAct : (Real.exp J ^ (k + 1)) ^ g ≤ Real.exp J ^ ((k + 1) * g) := (pow_mul _ _ _).symm.le
-  have hXZero : 1 + (m.natDegree : ℝ) * (Condition * (Real.exp J ^ (k + 1)) ^ g) ≤
-      Real.exp J ^ (1 + m.natDegree * Condition + (k + 1) * g) := by
-    have h1 := nat_cast_le_exp_pow (1 + m.natDegree * Condition) hIndexJ
+  have hExpLe19 : (aBound3 : ℝ) ≤ Real.exp J ^ aBound3 := nat_cast_le_exp_pow aBound3 hIndexJ
+  have hPowMulLe : (Real.exp J ^ (k + 1)) ^ g ≤ Real.exp J ^ ((k + 1) * g) := (pow_mul _ _ _).symm.le
+  have hSumBound : 1 + (m.natDegree : ℝ) * (mBound * (Real.exp J ^ (k + 1)) ^ g) ≤
+      Real.exp J ^ (1 + m.natDegree * mBound + (k + 1) * g) := by
+    have h1 := nat_cast_le_exp_pow (1 + m.natDegree * mBound) hIndexJ
     push_cast at h1
     have hOneLePow14 : 1 ≤ (Real.exp J ^ (k + 1)) ^ g := one_le_pow₀ hR1
-    calc 1 + (m.natDegree : ℝ) * (Condition * (Real.exp J ^ (k + 1)) ^ g)
-        ≤ (1 + (m.natDegree : ℝ) * Condition) * (Real.exp J ^ (k + 1)) ^ g := by nlinarith
-      _ ≤ Real.exp J ^ (1 + m.natDegree * Condition) * Real.exp J ^ ((k + 1) * g) := by gcongr
-      _ = Real.exp J ^ (1 + m.natDegree * Condition + (k + 1) * g) := by rw [← pow_add]
-  calc _ ≤ _ := hVal2
+    calc 1 + (m.natDegree : ℝ) * (mBound * (Real.exp J ^ (k + 1)) ^ g)
+        ≤ (1 + (m.natDegree : ℝ) * mBound) * (Real.exp J ^ (k + 1)) ^ g := by nlinarith
+      _ ≤ Real.exp J ^ (1 + m.natDegree * mBound) * Real.exp J ^ ((k + 1) * g) := by gcongr
+      _ = Real.exp J ^ (1 + m.natDegree * mBound + (k + 1) * g) := by rw [← pow_add]
+  calc _ ≤ _ := hDenBound
     _ ≤ Real.exp J ^ (k * Fintype.card ι * g * (a.natDegree + 1)) * (Real.exp J ^ (a.natDegree + 1) *
-          ((Real.exp J ^ haMem * Real.exp J ^ ((k + 1) * g)) *
-            (Real.exp J ^ (1 + m.natDegree * Condition + (k + 1) * g)) ^ a.natDegree)) := by gcongr
-    _ = Real.exp J ^ denominatorClearingExponent (Fintype.card ι) k g m.natDegree a.natDegree Condition haMem := by
+          ((Real.exp J ^ aBound3 * Real.exp J ^ ((k + 1) * g)) *
+            (Real.exp J ^ (1 + m.natDegree * mBound + (k + 1) * g)) ^ a.natDegree)) := by gcongr
+    _ = Real.exp J ^ denominatorClearingExponent (Fintype.card ι) k g m.natDegree a.natDegree mBound aBound3 := by
         unfold denominatorClearingExponent; ring
 
 theorem exists_bounded_clearing_factor (γ ι : Type) [Fintype γ] [Fintype ι] (m a : Polynomial (MvPolynomial (γ ⊕ ι) ℤ))
-    (k g Condition haMem : ℕ) (hm : m.Monic) (hgm : ∀ i, (m.coeff i).totalDegree ≤ g)
-    (hga : ∀ i, (a.coeff i).totalDegree ≤ g) (hS3 : ∀ i, sumNatAbsCoeffs (m.coeff i) ≤ Condition)
-    (hSBound3 : ∀ i, sumNatAbsCoeffs (a.coeff i) ≤ haMem) (J : ℝ) (c : γ → ℤ) (t : ι → ℚ) (hIndexJ : 1 ≤ J)
+    (k g mBound aBound3 : ℕ) (hm : m.Monic) (hgm : ∀ i, (m.coeff i).totalDegree ≤ g)
+    (hga : ∀ i, (a.coeff i).totalDegree ≤ g) (hCoeffM : ∀ i, sumNatAbsCoeffs (m.coeff i) ≤ mBound)
+    (hCoeffA : ∀ i, sumNatAbsCoeffs (a.coeff i) ≤ aBound3) (J : ℝ) (c : γ → ℤ) (t : ι → ℚ) (hIndexJ : 1 ≤ J)
     (hc : ∀ j, integerLogHeight (c j) ≤ J) (ht : ∀ l, Height.logHeight₁ (t l) ≤ k * J) :
-    ∃ V : ℕ, 0 < V ∧ Real.log V ≤ denominatorClearingExponent (Fintype.card ι) k g m.natDegree a.natDegree Condition haMem * J ∧
+    ∃ V : ℕ, 0 < V ∧ Real.log V ≤ denominatorClearingExponent (Fintype.card ι) k g m.natDegree a.natDegree mBound aBound3 * J ∧
       ∀ (L : Type) [Field L] [NumberField L] (x : L), evalConstraintExpr c (fun l => (t l : L)) x m = 0 →
         IsIntegral ℤ (V * evalConstraintExpr c (fun l => (t l : L)) x a) ∧
         house (V * evalConstraintExpr c (fun l => (t l : L)) x a) ≤
-          Real.exp (denominatorClearingExponent (Fintype.card ι) k g m.natDegree a.natDegree Condition haMem * J) := by
+          Real.exp (denominatorClearingExponent (Fintype.card ι) k g m.natDegree a.natDegree mBound aBound3 * J) := by
   have hD : 0 < (∏ l, (t l).den) ^ (g * (a.natDegree + 1)) :=
     pow_pos (Finset.prod_pos fun l _ => (t l).den_pos) _
   refine ⟨(∏ l, (t l).den) ^ (g * (a.natDegree + 1)), hD, ?_, fun L _ _ x hx => ?_⟩
-  · have hEBound : 1 ≤ Real.exp J := Real.one_le_exp (by linarith)
+  · have hOneLeExp3 : 1 ≤ Real.exp J := Real.one_le_exp (by linarith)
     have hpos : (0 : ℝ) < (((∏ l, (t l).den) ^ (g * (a.natDegree + 1)) : ℕ) : ℝ) := by exact_mod_cast hD
     have hV : (((∏ l, (t l).den) ^ (g * (a.natDegree + 1)) : ℕ) : ℝ) ≤
-        Real.exp J ^ denominatorClearingExponent (Fintype.card ι) k g m.natDegree a.natDegree Condition haMem :=
-      (pow_prod_den_le_exp_pow t k g a.natDegree J ht).trans (pow_le_pow_right₀ hEBound (Nat.le_add_right _ _))
-    calc Real.log _ ≤ Real.log (Real.exp J ^ denominatorClearingExponent (Fintype.card ι) k g m.natDegree a.natDegree Condition haMem) :=
+        Real.exp J ^ denominatorClearingExponent (Fintype.card ι) k g m.natDegree a.natDegree mBound aBound3 :=
+      (pow_prod_den_le_exp_pow t k g a.natDegree J ht).trans (pow_le_pow_right₀ hOneLeExp3 (Nat.le_add_right _ _))
+    calc Real.log _ ≤ Real.log (Real.exp J ^ denominatorClearingExponent (Fintype.card ι) k g m.natDegree a.natDegree mBound aBound3) :=
           Real.log_le_log hpos hV
       _ = _ := by rw [Real.log_pow, Real.log_exp]
   · refine ⟨isIntegral_cleared_constraint_eval m a g hm hgm hga c t x hx, ?_⟩
     rw [Real.exp_nat_mul]
     exact house_le_of_forall_norm_le (by positivity)
-      fun φ => norm_scaled_eval_constraint_expr_le_exp_pow m a k g Condition haMem hm hgm hga hS3 hSBound3 J c t hIndexJ hc ht x hx φ
+      fun φ => norm_scaled_eval_constraint_expr_le_exp_pow m a k g mBound aBound3 hm hgm hga hCoeffM hCoeffA J c t hIndexJ hc ht x hx φ
 
 theorem coeff_totalDegree_le_sup {σ : Type} (p : Polynomial (MvPolynomial σ ℤ)) (i : ℕ) :
     (p.coeff i).totalDegree ≤ (Finset.range (p.natDegree + 1)).sup fun j => (p.coeff j).totalDegree := by

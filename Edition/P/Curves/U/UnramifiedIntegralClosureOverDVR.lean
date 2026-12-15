@@ -45,10 +45,10 @@ theorem finite_integralClosure (O F E : Type) [CommRing O] [IsDomain O] [IsDiscr
 
 theorem formally_unramified_of_radical (O S : Type) [CommRing O] [IsLocalRing O]
     [PerfectField (O ⧸ maximalIdeal O)] [CommRing S] [Algebra O S] [Module.Finite O S]
-    (hMemRadical : ((maximalIdeal O).map (algebraMap O S)).IsRadical) :
+    (hRadical10 : ((maximalIdeal O).map (algebraMap O S)).IsRadical) :
     Algebra.FormallyUnramified O S := by
   have : IsReduced (S ⧸ (maximalIdeal O).map (algebraMap O S)) :=
-    (Ideal.isRadical_iff_quotient_reduced _).mp hMemRadical
+    (Ideal.isRadical_iff_quotient_reduced _).mp hRadical10
   have : Module.Finite O (S ⧸ (maximalIdeal O).map (algebraMap O S)) :=
     Module.Finite.of_surjective (Ideal.Quotient.mkₐ O _).toLinearMap
       (Ideal.Quotient.mkₐ_surjective O _)
@@ -95,7 +95,7 @@ theorem formally_unramified_of_radical (O S : Type) [CommRing O] [IsLocalRing O]
     (TensorProduct.quotTensorEquivQuotSMul Ω[S⁄O] _).symm.injective.subsingleton
   have htop := Submodule.Quotient.subsingleton_iff.mp hq
   have : Algebra.IsIntegral O S := inferInstance
-  have hJac : (maximalIdeal O).map (algebraMap O S) ≤ (⊥ : Ideal S).jacobson := by
+  have hMapLeJacobson : (maximalIdeal O).map (algebraMap O S) ≤ (⊥ : Ideal S).jacobson := by
     rw [Ideal.map_le_iff_le_comap]
     intro a ha
     rw [Ideal.mem_comap, Ideal.jacobson, Ideal.mem_sInf]
@@ -105,29 +105,29 @@ theorem formally_unramified_of_radical (O S : Type) [CommRing O] [IsLocalRing O]
     rw [← Ideal.mem_comap, IsLocalRing.eq_maximalIdeal hc]
     exact ha
   have : Algebra.FiniteType O S := Module.Finite.finiteType S
-  have hOmegaPos : (⊤ : Submodule S Ω[S⁄O]) = ⊥ :=
+  have hTopEqBot : (⊤ : Submodule S Ω[S⁄O]) = ⊥ :=
     Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ ⊤ (Module.finite_def.mp inferInstance)
-      htop.ge hJac
+      htop.ge hMapLeJacobson
   rw [Algebra.formallyUnramified_iff]
-  exact subsingleton_of_forall_eq 0 fun ω => (Submodule.mem_bot S).mp (hOmegaPos ▸ Submodule.mem_top)
+  exact subsingleton_of_forall_eq 0 fun ω => (Submodule.mem_bot S).mp (hTopEqBot ▸ Submodule.mem_top)
 
 end integral_closure_unramified_assembly
 
 theorem integral_closure_unramified_assembly : ModelComparisonInput := by
-  intro _ O F _ _ _ _ _ _ hF hk E _ _ _ _ _ _ C π hπ hUpperBound3 hsurj hMemRadical
+  intro _ O F _ _ _ _ _ _ hF hk E _ _ _ _ _ _ C π hπ hMaxIdeal hsurj hRadical10
   have hfin := integral_closure_unramified_assembly.finite_integralClosure O F E
   have hm : IsLocalRing.maximalIdeal O = Ideal.span {π} :=
     (IsDiscreteValuationRing.irreducible_iff_uniformizer π).mp hπ
-  have hPiMemMaximal2 : π ∈ IsLocalRing.maximalIdeal O := hm ▸ Ideal.mem_span_singleton_self π
+  have hPiMem : π ∈ IsLocalRing.maximalIdeal O := hm ▸ Ideal.mem_span_singleton_self π
   have hle : Subalgebra.toSubmodule (integralClosure O E) ≤ Subalgebra.toSubmodule C := by
     refine Submodule.le_of_le_smul_of_le_jacobson_bot (I := IsLocalRing.maximalIdeal O)
       (Module.Finite.iff_fg.mp hfin) ?_ ?_
     · rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
     · intro e he
-      obtain ⟨c, hc, e', heBound2, rfl⟩ := hsurj e he
-      exact Submodule.add_mem_sup hc (Submodule.smul_mem_smul hPiMemMaximal2 heBound2)
-  have hFormulaEq : C = integralClosure O E := le_antisymm hUpperBound3 fun x hx => hle hx
-  subst hFormulaEq
+      obtain ⟨c, hc, e', heMem, rfl⟩ := hsurj e he
+      exact Submodule.add_mem_sup hc (Submodule.smul_mem_smul hPiMem heMem)
+  have hClosureEq : C = integralClosure O E := le_antisymm hMaxIdeal fun x hx => hle hx
+  subst hClosureEq
   refine ⟨hfin, ?_⟩
   let _ : Field (O ⧸ IsLocalRing.maximalIdeal O) := Ideal.Quotient.field _
   have : PerfectField (O ⧸ IsLocalRing.maximalIdeal O) := hk
@@ -140,7 +140,7 @@ theorem integral_closure_unramified_assembly : ModelComparisonInput := by
     have := congrArg Subtype.val hy
     simp only [Subalgebra.coe_mul, Subalgebra.coe_pow, Subalgebra.coe_algebraMap] at this
     rw [← this, Algebra.smul_def, mul_comm]
-  obtain ⟨e'', he'', hxe⟩ := hMemRadical x x.2 y y.2 hy'
+  obtain ⟨e'', he'', hxe⟩ := hRadical10 x x.2 y y.2 hy'
   refine ⟨⟨e'', he''⟩, Subtype.ext ?_⟩
   simp only [Subalgebra.coe_mul, Subalgebra.coe_algebraMap]
   rw [hxe, Algebra.smul_def, mul_comm]

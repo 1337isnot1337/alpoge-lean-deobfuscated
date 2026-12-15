@@ -27,11 +27,11 @@ private lemma infinite_place_le_mul_height {K : Type} [Field K] [NumberField K]
   have hfin : 1 ≤ ∏ᶠ v : FinitePlace K, max (v x) 1 := one_le_finprod fun _ ↦ le_max_right ..
   have hw : w x ≤ max (w x) 1 ^ w.mult :=
     (le_max_left _ _).trans (le_self_pow₀ (le_max_right _ _) w.mult_ne_zero)
-  have hProdBound : max (w x) 1 ^ w.mult ≤ ∏ v : InfinitePlace K, max (v x) 1 ^ v.mult := by
+  have hPlaceLeProd : max (w x) 1 ^ w.mult ≤ ∏ v : InfinitePlace K, max (v x) 1 ^ v.mult := by
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ w)]
     exact le_mul_of_one_le_right (by positivity)
       (Finset.one_le_prod₀ fun v _ ↦ one_le_pow₀ (le_max_right _ _))
-  exact hw.trans (hProdBound.trans (le_mul_of_one_le_right (by positivity) hfin))
+  exact hw.trans (hPlaceLeProd.trans (le_mul_of_one_le_right (by positivity) hfin))
 
 private lemma embedding_norm_le_mul_height3 {K : Type} [Field K] [NumberField K] (σ : K →ₐ[ℚ] ℂ) (x : K) :
     ‖σ x‖ ≤ mulHeight₁ x :=
@@ -45,19 +45,19 @@ private lemma rat_mul_height_le_of_mul_eq_int (q : ℚ) {n : ℕ} (hn : n ≠ 0)
   have hden : (q.den : ℤ) ∣ n := by
     have h := Rat.den_dvd m n
     rwa [Rat.divInt_eq_div, Int.cast_natCast, ← hq] at h
-  have hDenom : (q.den : ℝ) ≤ n := by
+  have hDenLe : (q.den : ℝ) ≤ n := by
     exact_mod_cast Nat.le_of_dvd (Nat.pos_of_ne_zero hn) (by exact_mod_cast hden)
   have hnum : (q.num.natAbs : ℝ) = q.den * |(q : ℝ)| := by
     have hd : (q.den : ℝ) ≠ 0 := by positivity
     have h : (q.num : ℝ) = q.den * (q : ℝ) := by
       rw [Rat.cast_def]; field_simp
     rw [Nat.cast_natAbs, Int.cast_abs, h, abs_mul, Nat.abs_cast]
-  have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  have hNNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   push_cast
   refine max_le ?_ ?_
   · rw [hnum]
-    exact mul_le_mul hDenom (le_max_right _ _) (abs_nonneg _) hnNonneg
-  · exact hDenom.trans (le_mul_of_one_le_right hnNonneg (le_max_left _ _))
+    exact mul_le_mul hDenLe (le_max_right _ _) (abs_nonneg _) hNNonneg
+  · exact hDenLe.trans (le_mul_of_one_le_right hNNonneg (le_max_left _ _))
 
 private lemma log_height_nat_cast_le4 {K : Type} [Field K] [NumberField K] (N : ℕ) :
     logHeight₁ (N : K) ≤ finrank ℚ K * log N := by
@@ -184,9 +184,9 @@ private lemma log_height_minpoly_coeff_le (pb : PowerBasis ℚ L) (k : ℕ) :
       2 * finrank ℚ L * logHeight₁ pb.gen + finrank ℚ L * log 2 := by
   set f := minpoly ℚ pb.gen
   set D := finrank ℚ L with hD
-  have hDeg4 : f.natDegree = D := by rw [hD, pb.finrank, pb.natDegree_minpoly]
-  have hTheta := zero_le_logHeight₁ pb.gen
-  have hLogTwo : 0 ≤ log 2 := log_nonneg one_le_two
+  have hFDeg : f.natDegree = D := by rw [hD, pb.finrank, pb.natDegree_minpoly]
+  have hGenHeightNonneg := zero_le_logHeight₁ pb.gen
+  have hLogTwoNonneg : 0 ≤ log 2 := log_nonneg one_le_two
   by_cases hk : k ≤ D
   swap
   · rw [coeff_eq_zero_of_natDegree_lt (by omega), logHeight₁_zero]
@@ -195,13 +195,13 @@ private lemma log_height_minpoly_coeff_le (pb : PowerBasis ℚ L) (k : ℕ) :
   set H := mulHeight₁ pb.gen
   have hH : 1 ≤ H := one_le_mulHeight₁ _
   set p := f.map (algebraMap ℚ ℂ) with hp
-  have hpPow : p.Monic := (minpoly.monic pb.isIntegral_gen).map _
-  have hpAux : p.natDegree = D := by rw [hp, natDegree_map, hDeg4]
+  have hPMonic : p.Monic := (minpoly.monic pb.isIntegral_gen).map _
+  have hPDeg : p.natDegree = D := by rw [hp, natDegree_map, hFDeg]
   have hcard : Multiset.card p.roots = p.natDegree := IsAlgClosed.card_roots_eq_natDegree
   have hcoeff : algebraMap ℚ ℂ (f.coeff k) = (-1) ^ (D - k) * p.roots.esymm (D - k) := by
-    rw [← coeff_map, ← hp, coeff_eq_esymm_roots_of_card hcard (hpAux ▸ hk), hpPow.leadingCoeff,
-      hpAux, one_mul]
-  have hRoot5 : ∀ r ∈ p.roots, ‖r‖ ≤ H ∧ IsIntegral ℤ ((n : ℂ) * r) := by
+    rw [← coeff_map, ← hp, coeff_eq_esymm_roots_of_card hcard (hPDeg ▸ hk), hPMonic.leadingCoeff,
+      hPDeg, one_mul]
+  have hRootBound : ∀ r ∈ p.roots, ‖r‖ ≤ H ∧ IsIntegral ℤ ((n : ℂ) * r) := by
     intro r hr
     obtain ⟨σ, hσ⟩ := exists_embedding_of_minpoly_root pb hr
     refine ⟨hσ ▸ embedding_norm_le_mul_height3 σ pb.gen, ?_⟩
@@ -212,15 +212,15 @@ private lemma log_height_minpoly_coeff_le (pb : PowerBasis ℚ L) (k : ℕ) :
     refine IsIntegral.mul (IsIntegral.pow isIntegral_one.neg _) (is_integral_esymm _ ?_ _)
     intro x hx
     obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hx
-    exact (hRoot5 r hr).2
-  have hIntegralPrime := (isIntegral_algHom_iff ((Algebra.ofId ℚ ℂ).restrictScalars ℤ)
+    exact (hRootBound r hr).2
+  have hIntegralMap := (isIntegral_algHom_iff ((Algebra.ofId ℚ ℂ).restrictScalars ℤ)
     (algebraMap ℚ ℂ).injective).mp hint'
-  obtain ⟨m, hm⟩ := IsIntegrallyClosed.isIntegral_iff.mp hIntegralPrime
+  obtain ⟨m, hm⟩ := IsIntegrallyClosed.isIntegral_iff.mp hIntegralMap
   have habs : |((f.coeff k : ℚ) : ℝ)| ≤ 2 ^ D * H ^ D := by
     rw [← Complex.norm_ratCast, ← eq_ratCast (algebraMap ℚ ℂ), hcoeff, norm_mul, norm_pow,
       norm_neg, norm_one, one_pow, one_mul]
-    refine (norm_esymm_le_choose_mul_pow _ (by linarith) (fun r hr ↦ (hRoot5 r hr).1) _).trans ?_
-    rw [hcard, hpAux]
+    refine (norm_esymm_le_choose_mul_pow _ (by linarith) (fun r hr ↦ (hRootBound r hr).1) _).trans ?_
+    rw [hcard, hPDeg]
     gcongr
     · exact_mod_cast Nat.choose_le_two_pow _ _
     · omega
@@ -307,74 +307,74 @@ private lemma trace_height_bound_le_quartic {D E X Y : ℝ} (hD0 : 0 ≤ D) (hDE
       log D ≤ 39 * E ^ 4 * (X + Y + 1) := by
   have hLogTwoLe12 : log 2 ≤ 1 := by linarith [Real.log_two_lt_d9]
   have hLogTwoNonneg3 : 0 ≤ log 2 := log_nonneg one_le_two
-  have hLD : log D ≤ E := (log_le_self hD0).trans hDE
-  have hLogBound24 : D * log D ≤ E * E :=
+  have hLogDLe : log D ≤ E := (log_le_self hD0).trans hDE
+  have hDLogDLe : D * log D ≤ E * E :=
     (mul_le_mul_of_nonneg_left (log_le_self hD0) hD0).trans (mul_le_mul hDE hDE hD0 (by linarith))
   set T := X + Y + 1 with hT
-  have hT1 : 1 ≤ T := by linarith
+  have hOneLeT : 1 ≤ T := by linarith
   have hENonneg : 0 ≤ E := by linarith
-  have hTwoLeE : E ≤ E ^ 2 := by nlinarith
-  have hEThree : E ^ 2 ≤ E ^ 3 := by nlinarith
+  have hELeSq : E ≤ E ^ 2 := by nlinarith
+  have hSqLeCube : E ^ 2 ≤ E ^ 3 := by nlinarith
   have hPowLe63 : E ^ 3 ≤ E ^ 4 := by nlinarith
   have hDX : D * X ≤ E * T := mul_le_mul hDE (by linarith) hX hENonneg
-  have hDEstimate2 : D * log 2 ≤ E * T := mul_le_mul hDE (by linarith) hLogTwoNonneg3 hENonneg
+  have hDLogTwo : D * log 2 ≤ E * T := mul_le_mul hDE (by linarith) hLogTwoNonneg3 hENonneg
   have hA : 2 * D * (2 * D * X + D * log 2) ≤ 6 * E ^ 2 * T := by
     have hi : 2 * D * X + D * log 2 ≤ 3 * E * T := by linarith
     have hSumNonneg33 : 0 ≤ 2 * D * X + D * log 2 := by positivity
     nlinarith [mul_le_mul hDE hi hSumNonneg33 hENonneg]
   have hB : D * (D * log 2 + 2 * D * (2 * D * X + D * log 2) + X) ≤ 8 * E ^ 3 * T := by
     have hi : D * log 2 + 2 * D * (2 * D * X + D * log 2) + X ≤ 8 * E ^ 2 * T := by
-      nlinarith [mul_le_mul_of_nonneg_right hTwoLeE (by linarith : (0 : ℝ) ≤ T),
-        mul_le_mul_of_nonneg_left hT1 (by positivity : (0 : ℝ) ≤ E ^ 2)]
+      nlinarith [mul_le_mul_of_nonneg_right hELeSq (by linarith : (0 : ℝ) ≤ T),
+        mul_le_mul_of_nonneg_left hOneLeT (by positivity : (0 : ℝ) ≤ E ^ 2)]
     have hSumNonneg33 : 0 ≤ D * log 2 + 2 * D * (2 * D * X + D * log 2) + X := by positivity
     nlinarith [mul_le_mul hDE hi hSumNonneg33 hENonneg]
   have hF : D * log D + D * (D * (D * log 2 + 2 * D * (2 * D * X + D * log 2) + X) + D * X) ≤
       17 * E ^ 4 * T := by
     have hi : D * (D * log 2 + 2 * D * (2 * D * X + D * log 2) + X) + D * X ≤
         9 * E ^ 3 * T := by
-      nlinarith [mul_le_mul_of_nonneg_right hTwoLeE (by linarith : (0 : ℝ) ≤ T),
-        mul_le_mul_of_nonneg_right hEThree (by linarith : (0 : ℝ) ≤ T)]
+      nlinarith [mul_le_mul_of_nonneg_right hELeSq (by linarith : (0 : ℝ) ≤ T),
+        mul_le_mul_of_nonneg_right hSqLeCube (by linarith : (0 : ℝ) ≤ T)]
     have hSumNonneg33 : 0 ≤ D * (D * log 2 + 2 * D * (2 * D * X + D * log 2) + X) + D * X := by
       positivity
     have h1 := mul_le_mul hDE hi hSumNonneg33 hENonneg
-    nlinarith [mul_le_mul_of_nonneg_right hTwoLeE (by linarith : (0 : ℝ) ≤ T),
-      mul_le_mul_of_nonneg_right hEThree (by linarith : (0 : ℝ) ≤ T),
+    nlinarith [mul_le_mul_of_nonneg_right hELeSq (by linarith : (0 : ℝ) ≤ T),
+      mul_le_mul_of_nonneg_right hSqLeCube (by linarith : (0 : ℝ) ≤ T),
       mul_le_mul_of_nonneg_right hPowLe63 (by linarith : (0 : ℝ) ≤ T),
-      mul_le_mul_of_nonneg_left hT1 (by positivity : (0 : ℝ) ≤ E ^ 4)]
-  nlinarith [mul_le_mul_of_nonneg_right hTwoLeE (by linarith : (0 : ℝ) ≤ T),
-    mul_le_mul_of_nonneg_right hEThree (by linarith : (0 : ℝ) ≤ T),
+      mul_le_mul_of_nonneg_left hOneLeT (by positivity : (0 : ℝ) ≤ E ^ 4)]
+  nlinarith [mul_le_mul_of_nonneg_right hELeSq (by linarith : (0 : ℝ) ≤ T),
+    mul_le_mul_of_nonneg_right hSqLeCube (by linarith : (0 : ℝ) ≤ T),
     mul_le_mul_of_nonneg_right hPowLe63 (by linarith : (0 : ℝ) ≤ T),
-    mul_le_mul_of_nonneg_left hT1 (by positivity : (0 : ℝ) ≤ E ^ 4)]
+    mul_le_mul_of_nonneg_left hOneLeT (by positivity : (0 : ℝ) ≤ E ^ 4)]
 
 end Arithmetic
 
 theorem normalized_coordinate_height_bound : PrimitiveElementHeightBounds := by
   intro d
   refine ⟨3 * ((d : ℝ) + 1) + 39 * ((d : ℝ) + 1) ^ 4, ?_⟩
-  intro L _ _ hLocal θ hθ
+  intro L _ _ hDeg θ hθ
   simp only [log_height_one_pair_eq]
   have hDE : (finrank ℚ L : ℝ) ≤ (d : ℝ) + 1 := by
-    have : (finrank ℚ L : ℝ) ≤ d := by exact_mod_cast hLocal
+    have : (finrank ℚ L : ℝ) ≤ d := by exact_mod_cast hDeg
     linarith
   have hOneLe53 : (1 : ℝ) ≤ (d : ℝ) + 1 := by linarith [(Nat.cast_nonneg d : (0 : ℝ) ≤ d)]
   have hD0 : (0 : ℝ) ≤ finrank ℚ L := Nat.cast_nonneg _
   have hLogTwoLe12 : log 2 ≤ 1 := by linarith [Real.log_two_lt_d9]
   have hLogTwoNonneg3 : 0 ≤ log 2 := log_nonneg one_le_two
-  have hXZero := zero_le_logHeight₁ θ
+  have hHeightNonneg := zero_le_logHeight₁ θ
   have hPowLe63 : (0 : ℝ) ≤ 39 * ((d : ℝ) + 1) ^ 4 := by positivity
   have hadj : Algebra.adjoin ℚ {θ} = ⊤ := by
     rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic
       (Algebra.IsAlgebraic.isAlgebraic θ), hθ, IntermediateField.top_toSubalgebra]
   let pb := PowerBasis.ofAdjoinEqTop (Algebra.IsIntegral.isIntegral θ) hadj
   have hg : pb.gen = θ := rfl
-  have hCoeffBound : ∀ k, logHeight₁ ((minpoly ℚ θ).coeff k) ≤
+  have hCoeffHeight : ∀ k, logHeight₁ ((minpoly ℚ θ).coeff k) ≤
       2 * finrank ℚ L * logHeight₁ θ + finrank ℚ L * log 2 := fun k ↦ by
     simpa only [hg] using log_height_minpoly_coeff_le pb k
   refine ⟨fun k ↦ ?_, fun α ↦ ?_⟩
-  · refine (hCoeffBound k).trans ?_
-    nlinarith [mul_le_mul_of_nonneg_right hDE hXZero, mul_le_mul hDE hLogTwoLe12 hLogTwoNonneg3 (by linarith),
+  · refine (hCoeffHeight k).trans ?_
+    nlinarith [mul_le_mul_of_nonneg_right hDE hHeightNonneg, mul_le_mul hDE hLogTwoLe12 hLogTwoNonneg3 (by linarith),
       mul_nonneg hPowLe63 (by linarith : (0 : ℝ) ≤ logHeight₁ θ + 1)]
-  have hYNonneg := zero_le_logHeight₁ α
+  have hAlphaHeight := zero_le_logHeight₁ α
   have hdim : finrank ℚ L = pb.dim := pb.finrank
   have hA : ∀ k, logHeight₁ (algebraMap ℚ L ((minpoly ℚ pb.gen).coeff k)) ≤
       2 * finrank ℚ L * (2 * finrank ℚ L * logHeight₁ θ + finrank ℚ L * log 2) := by
@@ -382,7 +382,7 @@ theorem normalized_coordinate_height_bound : PrimitiveElementHeightBounds := by
     rw [eq_ratCast, hg]
     refine (log_height_rat_cast_le _).trans ?_
     gcongr
-    exact hCoeffBound k
+    exact hCoeffHeight k
   have hB : ∀ i, logHeight₁ ((minpolyDiv ℚ pb.gen).coeff i) ≤
       finrank ℚ L * (finrank ℚ L * log 2 +
         2 * finrank ℚ L * (2 * finrank ℚ L * logHeight₁ θ + finrank ℚ L * log 2) +
@@ -404,14 +404,14 @@ theorem normalized_coordinate_height_bound : PrimitiveElementHeightBounds := by
     refine ht.trans ?_
     have hmul := logHeight₁_mul_le α ((minpolyDiv ℚ pb.gen).coeff (Fin.cast hdim k) /
       aeval pb.gen (derivative (minpoly ℚ pb.gen)))
-    have hDivEq2 := logHeight₁_mul_le ((minpolyDiv ℚ pb.gen).coeff (Fin.cast hdim k))
+    have hMulHeight := logHeight₁_mul_le ((minpolyDiv ℚ pb.gen).coeff (Fin.cast hdim k))
       (aeval pb.gen (derivative (minpoly ℚ pb.gen)))⁻¹
-    rw [logHeight₁_inv, ← div_eq_mul_inv, hg] at hDivEq2
+    rw [logHeight₁_inv, ← div_eq_mul_inv, hg] at hMulHeight
     rw [hg] at hmul
-    have hkMul := hB (Fin.cast hdim k)
-    rw [hg] at hkMul
+    have hBk := hB (Fin.cast hdim k)
+    rw [hg] at hBk
     have key := trace_height_bound_le_quartic (D := finrank ℚ L) (X := logHeight₁ θ) (Y := logHeight₁ α)
-      hD0 hDE hOneLe53 hXZero hYNonneg
+      hD0 hDE hOneLe53 hHeightNonneg hAlphaHeight
     rw [hg]
     linarith [mul_nonneg (by positivity : (0 : ℝ) ≤ 3 * ((d : ℝ) + 1))
       (by linarith : (0 : ℝ) ≤ logHeight₁ θ + logHeight₁ α + 1)]

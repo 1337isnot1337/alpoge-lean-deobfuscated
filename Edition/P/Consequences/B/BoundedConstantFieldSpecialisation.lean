@@ -30,7 +30,7 @@ theorem exists_small_nat_nonvanishing {σ : Type} [Finite σ] {A : MvPolynomial 
     subst hx'
     exact h c fun i => Nat.lt_succ_iff.1 (Finset.mem_range.1 (hc i))
 
-theorem DifferentialBasisData.exists_bounded_specialisation {G : ℕ → ℕ} (hG : Good G) (hInitialBound : BoundedSpecialisation2 G) {g : ℕ} {θ : S.k} {Ω C : Type} [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
+theorem DifferentialBasisData.exists_bounded_specialisation {G : ℕ → ℕ} (hG : Good G) (hAlgBound2 : BoundedSpecialisation2 G) {g : ℕ} {θ : S.k} {Ω C : Type} [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
     [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] [Field C] [Algebra S.k C] [Algebra S.E C] [IsScalarTower S.k S.E C]
     [Algebra C Ω] [IsScalarTower S.E C Ω] [IsScalarTower S.k C Ω] {P : S.G.RationalPoint2 Ω} {o : Fin (S.r + 1)}
     {ξ : Fin (S.r + 1) → Ω}
@@ -43,22 +43,22 @@ theorem DifferentialBasisData.exists_bounded_specialisation {G : ℕ → ℕ} (h
     have h1 : Γ.T.card ≤ S.r + 1 := by simpa using Finset.card_le_univ Γ.T
     simp only [Fintype.card_fin, Fintype.card_coe]
     omega
-  obtain ⟨A, hNonneg, hADegree, hA⟩ := hInitialBound (2 * g) Ω C (Fin Γ.a) Γ.T (Fin (S.r + 1)) Γ.u (fun t : Γ.T => ξ t) ξ hcard
+  obtain ⟨A, hANonneg, hABound, hA⟩ := hAlgBound2 (2 * g) Ω C (Fin Γ.a) Γ.T (Fin (S.r + 1)) Γ.u (fun t : Γ.T => ξ t) ξ hcard
     Γ.basis.1 Γ.closure fun l => (Γ.size l).mono (by omega)
-  obtain ⟨c, hc, hMemA⟩ := exists_small_nat_nonvanishing hNonneg hADegree
-  obtain ⟨η, hEtaLe4, homogeneous_eq_span_variable_pow⟩ := hA _ c (hG.lowerTail _).le hc hMemA
+  obtain ⟨c, hc, hcBound⟩ := exists_small_nat_nonvanishing hANonneg hABound
+  obtain ⟨η, hEtaSpec, hEtaBound⟩ := hA _ c (hG.lowerTail _).le hc hcBound
   have hspec : SpecializesPolynomialRelations C ξ η := fun q hq => by
-    simpa [aeval_rename] using homogeneous_eq_span_variable_pow (rename Sum.inr q) (by simpa [aeval_rename] using hq)
-  obtain ⟨hΛ, hXiBase, hρ⟩ := Γ.inChart
-  have hEtaO : η o = 1 := by
-    have h := hspec (X o - 1) (by simp [hXiBase])
+    simpa [aeval_rename] using hEtaBound (rename Sum.inr q) (by simpa [aeval_rename] using hq)
+  obtain ⟨hΛ, hGammaSpec, hρ⟩ := Γ.inChart
+  have hEtaOne : η o = 1 := by
+    have h := hspec (X o - 1) (by simp [hGammaSpec])
     rw [map_sub, aeval_X, map_one] at h
     exact sub_eq_zero.1 h
   have hEtaRoot : ∀ i, aeval η (S.ρ i) = 0 := fun i => by
     have := hspec (map (algebraMap S.k C) (S.ρ i)) (by rw [aeval_map_algebraMap]; exact hρ i)
     rwa [aeval_map_algebraMap] at this
   obtain ⟨Q, hQ⟩ : ∃ Q : S.G.RationalPoint2 C, Q.Has2 η :=
-    importedLogForms.RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hEtaRoot ⟨o, hΛ, by rw [hEtaO]; exact one_ne_zero⟩
-  exact ⟨Q, η, ⟨hΛ, hEtaO, hEtaRoot⟩, hQ, hEtaLe4, hspec⟩
+    importedLogForms.RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hEtaRoot ⟨o, hΛ, by rw [hEtaOne]; exact one_ne_zero⟩
+  exact ⟨Q, η, ⟨hΛ, hEtaOne, hEtaRoot⟩, hQ, hEtaSpec, hspec⟩
 
 end ArithmeticResults.LogCotangent2.ProductCompatibility

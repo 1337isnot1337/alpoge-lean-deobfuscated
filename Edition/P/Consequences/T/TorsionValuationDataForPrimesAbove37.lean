@@ -22,12 +22,12 @@ open scoped MatrixGroups Classical
 
 private lemma is_primitive_root_std_add_char_one (p : ℕ) [Fact p.Prime] :
     IsPrimitiveRoot (ZMod.stdAddChar (1 : ZMod p) : ℂ) p := by
-  have hPowBound8 : ∀ l : ℕ, (ZMod.stdAddChar (1 : ZMod p) : ℂ) ^ l = ZMod.stdAddChar (l : ZMod p) := by
+  have hCharPow : ∀ l : ℕ, (ZMod.stdAddChar (1 : ZMod p) : ℂ) ^ l = ZMod.stdAddChar (l : ZMod p) := by
     intro l
     rw [← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, mul_one]
   refine IsPrimitiveRoot.iff_def _ _ |>.2 ⟨?_, fun l hl => ?_⟩
-  · rw [hPowBound8, ZMod.natCast_self, AddChar.map_zero_eq_one]
-  · rw [hPowBound8, ← AddChar.map_zero_eq_one (ZMod.stdAddChar (N := p))] at hl
+  · rw [hCharPow, ZMod.natCast_self, AddChar.map_zero_eq_one]
+  · rw [hCharPow, ← AddChar.map_zero_eq_one (ZMod.stdAddChar (N := p))] at hl
     exact (ZMod.natCast_eq_zero_iff l p).1 (ZMod.injective_stdAddChar hl)
 
 private lemma exists_cyclotomic_embedding {L : Type} [Field L] {p : ℕ} [Fact p.Prime] {ι : L →+* ℂ} {ζ : L}
@@ -46,11 +46,11 @@ private lemma exists_cyclotomic_embedding {L : Type} [Field L] {p : ℕ} [Fact p
 
 private lemma valuation_root_of_unity_eq_zero {Ω : Type} [Field Ω] (ν : AddValuation Ω (WithTop ℝ))
     {p : ℕ} (hp : 0 < p) {ω : Ω} (hω : ω ^ p = 1) : ν ω = 0 := by
-  have hOmega2 : ω ≠ 0 := by
+  have hOmegaNe5 : ω ≠ 0 := by
     rintro rfl
     rw [zero_pow hp.ne'] at hω
     exact zero_ne_one hω
-  obtain ⟨c, hc⟩ := WithTop.ne_top_iff_exists.1 ((AddValuation.ne_top_iff ν).2 hOmega2)
+  obtain ⟨c, hc⟩ := WithTop.ne_top_iff_exists.1 ((AddValuation.ne_top_iff ν).2 hOmegaNe5)
   have h := congrArg ν hω
   rw [AddValuation.map_pow, AddValuation.map_one, ← hc, ← WithTop.coe_nsmul] at h
   have h' : (p : ℝ) * c = 0 := by
@@ -65,23 +65,23 @@ private lemma root_eq_one_of_add_valuation_sub_one_pos {Ω : Type} [Field Ω] (�
     have := geom_sum_mul η p
     rw [hη, sub_self] at this
     exact (mul_eq_zero.1 this).resolve_right (sub_ne_zero.2 hNonzero)
-  have hEta : (0 : WithTop ℝ) ≤ ν η := by
+  have hValNonneg : (0 : WithTop ℝ) ≤ ν η := by
     have := AddValuation.map_add ν (η - 1) 1
     rw [sub_add_cancel, AddValuation.map_one] at this
     exact le_trans (le_min h.le le_rfl) this
-  have hPointwise : ∀ i ∈ Finset.range p, ν (η - 1) ≤ ν (η ^ i - 1) := by
+  have hValLe : ∀ i ∈ Finset.range p, ν (η - 1) ≤ ν (η ^ i - 1) := by
     intro i _
     rw [← geom_sum_mul η i, AddValuation.map_mul]
     have : (0 : WithTop ℝ) ≤ ν (∑ j ∈ Finset.range i, η ^ j) :=
       AddValuation.map_le_sum ν fun j _ => by
         rw [AddValuation.map_pow]
-        exact nsmul_nonneg hEta j
+        exact nsmul_nonneg hValNonneg j
     exact le_add_of_nonneg_left this
-  have hDegree : ∑ i ∈ Finset.range p, (η ^ i - 1) = -(p : Ω) := by
+  have hSumEq : ∑ i ∈ Finset.range p, (η ^ i - 1) = -(p : Ω) := by
     rw [Finset.sum_sub_distrib, hsum, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one,
       zero_sub]
-  have hle := AddValuation.map_le_sum ν hPointwise
-  rw [hDegree, AddValuation.map_neg, hν] at hle
+  have hle := AddValuation.map_le_sum ν hValLe
+  rw [hSumEq, AddValuation.map_neg, hν] at hle
   exact absurd (lt_of_lt_of_le h hle) (lt_irrefl _)
 
 private lemma galois_eigenvalue_ratio_eq {Ω : Type} [Field Ω] (ν : AddValuation Ω (WithTop ℝ))
@@ -91,20 +91,20 @@ private lemma galois_eigenvalue_ratio_eq {Ω : Type} [Field Ω] (ν : AddValuati
     {c₁ c₂ : ZMod p} (h₁ : σ' x₁ = ω ^ c₁.val * x₁) (h₂ : σ' x₂ = ω ^ c₂.val * x₂) :
     c₁ * n₂ = c₂ * n₁ := by
   have hp : 0 < p := (Fact.out : p.Prime).pos
-  have hxTwoNeZero : x₂ ≠ 0 := by
+  have hx2NeZero : x₂ ≠ 0 := by
     intro h
     rw [h, AddValuation.map_zero] at hx₂
     exact WithTop.top_ne_coe hx₂
-  have hOmega2 : ω ≠ 0 := hω.ne_zero hp.ne'
+  have hOmegaNe5 : ω ≠ 0 := hω.ne_zero hp.ne'
   set y := x₁ ^ n₂ * (x₂ ^ n₁)⁻¹ with hyDef
   have hy : ν y = 0 := by
-    have hxOneNeZero : x₁ ≠ 0 := by
+    have hx1NeZero : x₁ ≠ 0 := by
       intro h
       rw [h, AddValuation.map_zero] at hx₁
       exact WithTop.top_ne_coe hx₁
-    have hy0 : y ≠ 0 := mul_ne_zero (pow_ne_zero _ hxOneNeZero) (inv_ne_zero (pow_ne_zero _ hxTwoNeZero))
+    have hy0 : y ≠ 0 := mul_ne_zero (pow_ne_zero _ hx1NeZero) (inv_ne_zero (pow_ne_zero _ hx2NeZero))
     have hmul : ν y + ν (x₂ ^ n₁) = ν (x₁ ^ n₂) := by
-      rw [← AddValuation.map_mul, hyDef, mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ hxTwoNeZero),
+      rw [← AddValuation.map_mul, hyDef, mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ hx2NeZero),
         mul_one]
     rw [AddValuation.map_pow, AddValuation.map_pow, hx₁, hx₂, ← WithTop.coe_nsmul,
       ← WithTop.coe_nsmul, nsmul_eq_mul, nsmul_eq_mul] at hmul
@@ -113,22 +113,22 @@ private lemma galois_eigenvalue_ratio_eq {Ω : Type} [Field Ω] (ν : AddValuati
     rw [← hd, WithTop.coe_eq_zero]
     linear_combination hmul
   set η := ω ^ (c₁.val * n₂) * (ω ^ (c₂.val * n₁))⁻¹ with hEtaDef2
-  have hSigmaY : σ' y - y = (η - 1) * y := by
+  have hSigmaSub : σ' y - y = (η - 1) * y := by
     rw [hyDef, hEtaDef2, map_mul, map_inv₀, map_pow, map_pow, h₁, h₂]
     field_simp
     ring
   have hpos := hσ y (le_of_eq hy.symm)
-  rw [hSigmaY, AddValuation.map_mul, hy, add_zero] at hpos
-  have hEtaAux10 : η ^ p = 1 := by
+  rw [hSigmaSub, AddValuation.map_mul, hy, add_zero] at hpos
+  have hEtaPow : η ^ p = 1 := by
     rw [hEtaDef2, mul_pow, inv_pow, ← pow_mul, ← pow_mul, mul_comm _ p, mul_comm _ p, pow_mul ω p,
       pow_mul ω p, hω.pow_eq_one, one_pow, one_pow, inv_one, mul_one]
-  have hEtaLe := root_eq_one_of_add_valuation_sub_one_pos ν hν hEtaAux10 hpos
-  rw [hEtaDef2, mul_inv_eq_one₀ (pow_ne_zero _ hOmega2)] at hEtaLe
+  have hEtaIdent := root_eq_one_of_add_valuation_sub_one_pos ν hν hEtaPow hpos
+  rw [hEtaDef2, mul_inv_eq_one₀ (pow_ne_zero _ hOmegaNe5)] at hEtaIdent
   have hdvd : p ∣ c₁.val * n₂ + (p - 1) * (c₂.val * n₁) := by
     have hb : c₂.val * n₁ + (p - 1) * (c₂.val * n₁) = p * (c₂.val * n₁) := by
       calc c₂.val * n₁ + (p - 1) * (c₂.val * n₁) = (1 + (p - 1)) * (c₂.val * n₁) := by ring
         _ = p * (c₂.val * n₁) := by rw [Nat.add_sub_cancel' hp]
-    rw [← hω.pow_eq_one_iff_dvd, pow_add, hEtaLe, ← pow_add, hb, pow_mul, hω.pow_eq_one, one_pow]
+    rw [← hω.pow_eq_one_iff_dvd, pow_add, hEtaIdent, ← pow_add, hb, pow_mul, hω.pow_eq_one, one_pow]
   have h0 := (ZMod.natCast_eq_zero_iff _ p).2 hdvd
   rw [Nat.cast_add, Nat.cast_mul, Nat.cast_mul, Nat.cast_mul, Nat.cast_sub hp, ZMod.natCast_self,
     ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, Nat.cast_one] at h0
@@ -139,39 +139,39 @@ variable {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algeb
 
 omit [FiniteDimensional F L] [IsGalois F L] in
 private lemma valuation_p_eq_zero_above {w : HeightOneSpectrum (𝓞 L)} {v : HeightOneSpectrum (𝓞 F)}
-    (hwv : LiesAbovePrime2 w v) {p : ℕ} (hp : p ≠ 0) (hvSix : projectiveVanishingOrder v (6 * p : F) = 0) {Ω : Type}
+    (hwv : LiesAbovePrime2 w v) {p : ℕ} (hp : p ≠ 0) (hOrdZero3 : projectiveVanishingOrder v (6 * p : F) = 0) {Ω : Type}
     [Field Ω] [Algebra L Ω] (ν : AddValuation Ω (WithTop ℝ))
     (hν : ∀ y : L, y ≠ 0 → ν (algebraMap L Ω y) = ((projectiveVanishingOrder w y : ℝ) : WithTop ℝ)) :
     ν (p : Ω) = 0 := by
-  have h6 : v.valuation F (6 * p : F) = 1 := by
+  have hVal6p : v.valuation F (6 * p : F) = 1 := by
     have hNonzero : v.valuation F (6 * p : F) ≠ 0 := by
       rw [Valuation.ne_zero_iff]
       exact mul_ne_zero (by norm_num) (Nat.cast_ne_zero.2 hp)
-    unfold projectiveVanishingOrder at hvSix
-    rw [← WithZero.exp_log hNonzero, neg_eq_zero.1 hvSix, WithZero.exp_zero]
+    unfold projectiveVanishingOrder at hOrdZero3
+    rw [← WithZero.exp_log hNonzero, neg_eq_zero.1 hOrdZero3, WithZero.exp_zero]
   have hn : ∀ n : ℕ, v.valuation F (n : F) ≤ 1 := fun n => by
     exact_mod_cast v.valuation_le_one (K := F) (n : 𝓞 F)
-  have hProduct2 : v.valuation F (6 : F) ≤ 1 := by simpa using hn 6
-  have hvAux6 : v.valuation F (p : F) = 1 := by
+  have hSixVal : v.valuation F (6 : F) ≤ 1 := by simpa using hn 6
+  have hPVal : v.valuation F (p : F) = 1 := by
     refine le_antisymm (hn p) (not_lt.1 fun hlt => ?_)
-    have := mul_lt_one_of_lt_of_le hlt hProduct2
-    rw [← map_mul, show (p : F) * 6 = 6 * p by ring, h6] at this
+    have := mul_lt_one_of_lt_of_le hlt hSixVal
+    rw [← map_mul, show (p : F) * 6 = 6 * p by ring, hVal6p] at this
     exact lt_irrefl _ this
-  have hOrderVP : projectiveVanishingOrder v (p : F) = 0 := by
+  have hPOrderF : projectiveVanishingOrder v (p : F) = 0 := by
     unfold projectiveVanishingOrder
-    rw [hvAux6, WithZero.log_one, neg_zero]
-  have hOrderZero4 : projectiveVanishingOrder w (p : L) = 0 := by
+    rw [hPVal, WithZero.log_one, neg_zero]
+  have hPOrderL : projectiveVanishingOrder w (p : L) = 0 := by
     have := vanishing_order_algebraMap_eq_mul_ramification hwv (p : F)
-    rwa [map_natCast, hOrderVP, mul_zero] at this
+    rwa [map_natCast, hPOrderF, mul_zero] at this
   have := hν (p : L) (Nat.cast_ne_zero.2 hp)
-  rwa [map_natCast, hOrderZero4, Int.cast_zero, WithTop.coe_zero] at this
+  rwa [map_natCast, hPOrderL, Int.cast_zero, WithTop.coe_zero] at this
 
 theorem exists_valuation_and_cusp_data
-    (hW8 : frickeInvariance) (hWBound : frickeIntegralExpansion) (hGAuxiliary2 : frickeGaloisAction) (hWAux4 : frickeRelations)
-    (hScale : wpDifferenceUnits) (hTranslate2 : orbitPolynomialIntegral) (hHoms : matrixAgreementRigidity) (hGen4 : jSurjectiveOrbits)
-    (hJsubO : jRamificationOrder) (hIndexJ : latticeJEqJ) (hSubset2 : puiseuxRootBound) (hQLower : QExpansionPolynomialInJ)
-    (hQProp : SymmetricFunctionsPolynomialInJ) (hQBound : TwoVariableQExpansionPolynomialInJ)
-    {W₁ W₂ : WeierstrassCurve F} (hΔ₁ : W₁.Δ ≠ 0) (hDisc : W₂.Δ ≠ 0) {p : ℕ} [Fact p.Prime]
+    (hFrickeInv : frickeInvariance) (hFrickeExp : frickeIntegralExpansion) (hFrickeAux : frickeGaloisAction) (hFricke3 : frickeRelations)
+    (hWpUnits : wpDifferenceUnits) (hOrbitPoly : orbitPolynomialIntegral) (hRigidity7 : matrixAgreementRigidity) (hSurjective7 : jSurjectiveOrbits)
+    (hJRamification : jRamificationOrder) (hIndexJ : latticeJEqJ) (hPuiseux : puiseuxRootBound) (hQExpPoly : QExpansionPolynomialInJ)
+    (hSymmPoly : SymmetricFunctionsPolynomialInJ) (hTwoVarQExp : TwoVariableQExpansionPolynomialInJ)
+    {W₁ W₂ : WeierstrassCurve F} (hΔ₁ : W₁.Δ ≠ 0) (hDiscTwo : W₂.Δ ≠ 0) {p : ℕ} [Fact p.Prime]
     (hp : 37 ≤ p) {ι : L →+* ℂ} {ζ : L} (hζ : IsPrimitiveRoot ζ p) (P₁ : CompatibleTorsionBasis F L W₁ p ι ζ)
     (P₂ : CompatibleTorsionBasis F L W₂ p ι ζ) {t : ZMod p} {N A r : ℕ} {b : Fin r → ℍ → ℂ}
     {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}
@@ -179,7 +179,7 @@ theorem exists_valuation_and_cusp_data
     {R : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℍ → ℂ} (hR : ModularExpansionData t N A r b β n m R)
     (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (hψ : ψ.det = t) (ρ : L) (hρ : ι ρ = R ψ P₁.τ P₂.τ)
     {w : HeightOneSpectrum (𝓞 L)} {v : HeightOneSpectrum (𝓞 F)} (hwv : LiesAbovePrime2 w v)
-    (hvSix : projectiveVanishingOrder v (6 * p : F) = 0)
+    (hOrdZero3 : projectiveVanishingOrder v (6 * p : F) = 0)
     (h₁ : 0 < -projectiveVanishingOrder v (jInv2 W₁))
     (h₂ : 0 < -projectiveVanishingOrder v (jInv2 W₂))
     (σ : L ≃ₐ[F] L) (M₁ M₂ : Matrix (Fin 2) (Fin 2) (ZMod p)) (hσ : IsInertiaAt2 w σ)
@@ -203,42 +203,42 @@ theorem exists_valuation_and_cusp_data
   have hpP : p.Prime := Fact.out
   have hp0 : 0 < p := hpP.pos
   obtain ⟨κ, hκ⟩ := exists_cyclotomic_embedding (ι := ι) hζ
-  obtain ⟨Ω, _, _, _, ν, σ', hν, hSigmaPrimeSpec, hCardEstimate3, hScaledAdmissible⟩ := exists_alg_closed_inertia_lift hσ
-  obtain ⟨Λ₁, hDeriv5⟩ := inertia_action_eq_signed_conjugate_shear hW8 hWBound hGAuxiliary2 hWAux4 hScale hTranslate2 hHoms hGen4 hJsubO hIndexJ hSubset2
-    hQLower hQProp hQBound hΔ₁ hp hζ P₁ hwv hvSix h₁ σ hσ M₁ hM₁ ν hν σ' hSigmaPrimeSpec hCardEstimate3 κ hκ
-  obtain ⟨Λ₂, hBetaPowLeLambda⟩ := inertia_action_eq_signed_conjugate_shear hW8 hWBound hGAuxiliary2 hWAux4 hScale hTranslate2 hHoms hGen4 hJsubO hIndexJ hSubset2
-    hQLower hQProp hQBound hDisc hp hζ P₂ hwv hvSix h₂ σ hσ M₂ hM₂ ν hν σ' hSigmaPrimeSpec hCardEstimate3 κ hκ
-  obtain ⟨hInvLe2, hLambdaBound3⟩ := exists_uniform_bound_for_two_translates hW8 hWBound hGAuxiliary2 hWAux4 hScale hTranslate2 hHoms hGen4 hJsubO hIndexJ hSubset2
-    hQLower hQProp hQBound hΔ₁ hDisc hp hζ P₁ P₂ hR ψ hψ ρ hρ hwv hvSix h₁ h₂ ν hν κ hκ Λ
-  set Λ' := max Λ₁ (max Λ₂ hInvLe2) with hLambdaBound
-  obtain ⟨q₁, x₁, g₁, hq₁, hgOneAux2, hx₁, hm₁⟩ := exists_cusp_parameter_and_root hW8 hWBound hGAuxiliary2 hWAux4 hScale hTranslate2 hHoms
-    hGen4 hJsubO hIndexJ hSubset2 hQLower hQProp hQBound hΔ₁ hp hζ P₁ hwv hvSix h₁ ν hν κ hκ Λ'
-  obtain ⟨q₂, x₂, g₂, hq₂, hgTwoAux2, hx₂, hm₂⟩ := exists_cusp_parameter_and_root hW8 hWBound hGAuxiliary2 hWAux4 hScale hTranslate2 hHoms
-    hGen4 hJsubO hIndexJ hSubset2 hQLower hQProp hQBound hDisc hp hζ P₂ hwv hvSix h₂ ν hν κ hκ Λ'
-  obtain ⟨ε₁, c₁, hε₁, hcOneSpec, hApproxOne2⟩ := hDeriv5 q₁ x₁ g₁ hq₁ hgOneAux2 (hm₁.mono (le_max_left _ _))
-  obtain ⟨ε₂, c₂, hε₂, hcTwoSpec, hApproxTwo⟩ := hBetaPowLeLambda q₂ x₂ g₂ hq₂ hgTwoAux2
+  obtain ⟨Ω, _, _, _, ν, σ', hν, hSigmaPrimeSpec, hCardEstimate, hScaledAdmissible⟩ := exists_alg_closed_inertia_lift hσ
+  obtain ⟨Λ₁, hLambdaOneSpec⟩ := inertia_action_eq_signed_conjugate_shear hFrickeInv hFrickeExp hFrickeAux hFricke3 hWpUnits hOrbitPoly hRigidity7 hSurjective7 hJRamification hIndexJ hPuiseux
+    hQExpPoly hSymmPoly hTwoVarQExp hΔ₁ hp hζ P₁ hwv hOrdZero3 h₁ σ hσ M₁ hM₁ ν hν σ' hSigmaPrimeSpec hCardEstimate κ hκ
+  obtain ⟨Λ₂, hLambdaTwoSpec⟩ := inertia_action_eq_signed_conjugate_shear hFrickeInv hFrickeExp hFrickeAux hFricke3 hWpUnits hOrbitPoly hRigidity7 hSurjective7 hJRamification hIndexJ hPuiseux
+    hQExpPoly hSymmPoly hTwoVarQExp hDiscTwo hp hζ P₂ hwv hOrdZero3 h₂ σ hσ M₂ hM₂ ν hν σ' hSigmaPrimeSpec hCardEstimate κ hκ
+  obtain ⟨hAuxLeft, hAuxRight⟩ := exists_uniform_bound_for_two_translates hFrickeInv hFrickeExp hFrickeAux hFricke3 hWpUnits hOrbitPoly hRigidity7 hSurjective7 hJRamification hIndexJ hPuiseux
+    hQExpPoly hSymmPoly hTwoVarQExp hΔ₁ hDiscTwo hp hζ P₁ P₂ hR ψ hψ ρ hρ hwv hOrdZero3 h₁ h₂ ν hν κ hκ Λ
+  set Λ' := max Λ₁ (max Λ₂ hAuxLeft) with hLambdaBound
+  obtain ⟨q₁, x₁, g₁, hq₁, hgOne, hx₁, hm₁⟩ := exists_cusp_parameter_and_root hFrickeInv hFrickeExp hFrickeAux hFricke3 hWpUnits hOrbitPoly hRigidity7
+    hSurjective7 hJRamification hIndexJ hPuiseux hQExpPoly hSymmPoly hTwoVarQExp hΔ₁ hp hζ P₁ hwv hOrdZero3 h₁ ν hν κ hκ Λ'
+  obtain ⟨q₂, x₂, g₂, hq₂, hgTwo, hx₂, hm₂⟩ := exists_cusp_parameter_and_root hFrickeInv hFrickeExp hFrickeAux hFricke3 hWpUnits hOrbitPoly hRigidity7
+    hSurjective7 hJRamification hIndexJ hPuiseux hQExpPoly hSymmPoly hTwoVarQExp hDiscTwo hp hζ P₂ hwv hOrdZero3 h₂ ν hν κ hκ Λ'
+  obtain ⟨ε₁, c₁, hε₁, hcOne, hBoundOne⟩ := hLambdaOneSpec q₁ x₁ g₁ hq₁ hgOne (hm₁.mono (le_max_left _ _))
+  obtain ⟨ε₂, c₂, hε₂, hcTwo, hBoundTwo⟩ := hLambdaTwoSpec q₂ x₂ g₂ hq₂ hgTwo
     (hm₂.mono (le_trans (le_max_left _ _) (le_max_right _ _)))
-  obtain ⟨D₀, hD⟩ := hLambdaBound3 x₁ x₂ g₁ g₂ hx₁ hx₂
+  obtain ⟨D₀, hD⟩ := hAuxRight x₁ x₂ g₁ g₂ hx₁ hx₂
     (hm₁.mono (le_trans (le_max_right _ _) (le_max_right _ _)))
     (hm₂.mono (le_trans (le_max_right _ _) (le_max_right _ _)))
   set G₁ := g₁.1.map ((↑) : ℤ → ZMod p) with hGOneDef
   set G₂ := g₂.1.map ((↑) : ℤ → ZMod p) with hGTwoDef
-  have hDetAux4 : ∀ g : SL(2, ℤ), (g.1.map ((↑) : ℤ → ZMod p)).det = 1 := by
+  have hDetMapOne : ∀ g : SL(2, ℤ), (g.1.map ((↑) : ℤ → ZMod p)).det = 1 := by
     intro g
     have h := (Int.castRingHom (ZMod p)).map_det g.1
     rw [g.2, map_one] at h
     exact h.symm
-  have hu₁ : IsUnit G₁.det := by rw [hDetAux4 g₁]; exact isUnit_one
-  have hu₂ : IsUnit G₂.det := by rw [hDetAux4 g₂]; exact isUnit_one
+  have hu₁ : IsUnit G₁.det := by rw [hDetMapOne g₁]; exact isUnit_one
+  have hu₂ : IsUnit G₂.det := by rw [hDetMapOne g₂]; exact isUnit_one
   have hinv : ∀ g : SL(2, ℤ), (g.1.map ((↑) : ℤ → ZMod p))⁻¹.det = 1 := by
     intro g
-    rw [Matrix.det_nonsing_inv, hDetAux4 g, Ring.inverse_one]
+    rw [Matrix.det_nonsing_inv, hDetMapOne g, Ring.inverse_one]
   set ω : Ω := algebraMap L Ω (κ ⟨(ZMod.stdAddChar (1 : ZMod p) : ℂ), Subring.subset_closure rfl⟩)
     with hLocalDef2
-  have hRootSpec6 : IsPrimitiveRoot (κ ⟨(ZMod.stdAddChar (1 : ZMod p) : ℂ), Subring.subset_closure rfl⟩) p :=
+  have hPrimRoot : IsPrimitiveRoot (κ ⟨(ZMod.stdAddChar (1 : ZMod p) : ℂ), Subring.subset_closure rfl⟩) p :=
     IsPrimitiveRoot.of_map_of_injective (f := ι) (by rw [hκ]; exact is_primitive_root_std_add_char_one p)
       ι.injective
-  have hω : IsPrimitiveRoot ω p := hRootSpec6.map_of_injective (algebraMap L Ω).injective
+  have hω : IsPrimitiveRoot ω p := hPrimRoot.map_of_injective (algebraMap L Ω).injective
   obtain ⟨n₁, hn₁⟩ := Int.eq_ofNat_of_zero_le h₁.le
   obtain ⟨n₂, hn₂⟩ := Int.eq_ofNat_of_zero_le h₂.le
   have hl : ∀ k : ℕ, (((relativeRamificationIndex (F := F) w : ℝ) * ((k : ℤ) : ℝ) / p : ℝ) : WithTop ℝ) =
@@ -247,12 +247,12 @@ theorem exists_valuation_and_cusp_data
     congr 1
     push_cast
     ring
-  have hx1Le := hx₁
+  have hxOneAlias := hx₁
   have hx₂' := hx₂
-  rw [hn₁, hl] at hx1Le
+  rw [hn₁, hl] at hxOneAlias
   rw [hn₂, hl] at hx₂'
-  have hc := galois_eigenvalue_ratio_eq ν σ' hScaledAdmissible (valuation_p_eq_zero_above hwv hpP.ne_zero hvSix ν hν) hω
-    hx1Le hx₂' hcOneSpec hcTwoSpec
+  have hc := galois_eigenvalue_ratio_eq ν σ' hScaledAdmissible (valuation_p_eq_zero_above hwv hpP.ne_zero hOrdZero3 ν hν) hω
+    hxOneAlias hx₂' hcOne hcTwo
   have hκν : ∀ z, (0 : WithTop ℝ) ≤ ν (((algebraMap L Ω).comp κ) z) := by
     rintro ⟨z, hz⟩
     induction hz using Subring.closure_induction with
@@ -282,9 +282,9 @@ theorem exists_valuation_and_cusp_data
   refine ⟨Ω, inferInstance, inferInstance, ν, (algebraMap L Ω).comp κ, x₁, x₂, G₁⁻¹, G₂⁻¹, ε₁, ε₂,
     c₁, c₂, D₀, hν, hκν, hx₁, hx₂, hinv g₁, hinv g₂, hε₁, hε₂, ?_, ?_, ?_, ?_⟩
   · rw [Matrix.nonsing_inv_nonsing_inv G₁ hu₁]
-    exact hApproxOne2
+    exact hBoundOne
   · rw [Matrix.nonsing_inv_nonsing_inv G₂ hu₂]
-    exact hApproxTwo
+    exact hBoundTwo
   · rw [hn₁, hn₂]
     push_cast
     linear_combination -hc

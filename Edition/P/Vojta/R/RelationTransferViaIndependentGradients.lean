@@ -194,13 +194,13 @@ theorem algOfSize_two_apply {τ A : Type} [CommRing A] (y : τ → A) (i : τ) :
     exact PolynomialBoundProperties.bounded_add2 (PolynomialBoundProperties.bounded_X none)
       (PolynomialBoundProperties.bounded_neg2 (PolynomialBoundProperties.bounded_X (some i)))
 
-theorem gradients_linear_independent (hDual3 : LogJacobianBounds.DualDerivationsExist2) (hStruct2 : AbcCriteria.Assumptions2.DerivationBasisExpansion)
+theorem gradients_linear_independent (hDecomp54 : LogJacobianBounds.DualDerivationsExist2) (hStruct2 : AbcCriteria.Assumptions2.DerivationBasisExpansion)
     (X : DerivationFrame) {b : ℕ} (t : Fin b → X.K) (ht : AlgebraicIndependent X.κ t) :
     LinearIndependent X.K (fun k l => X.D l (t k)) := by
   classical
   obtain ⟨S, hS, hB⟩ := exists_isTranscendenceBasis_superset (R := X.κ) (s := Set.range t) ht.to_subtype_range
-  obtain ⟨D', hD'⟩ := hDual3 X.K X.κ S Subtype.val hB
-  have hExp := hStruct2 X.K X.κ X.s X.T X.D X.basis ⟨fun i x hx => X.vertical i x hx, X.dual⟩
+  obtain ⟨D', hD'⟩ := hDecomp54 X.K X.κ S Subtype.val hB
+  have hStructX := hStruct2 X.K X.κ X.s X.T X.D X.basis ⟨fun i x hx => X.vertical i x hx, X.dual⟩
   have hinj := ht.injective
   rw [Fintype.linearIndependent_iff]
   intro a ha k
@@ -208,7 +208,7 @@ theorem gradients_linear_independent (hDual3 : LogJacobianBounds.DualDerivations
     simpa using congrFun ha l
   set E := D' ⟨t k, hS ⟨k, rfl⟩⟩
   have hE : ∀ k', E (t k') = ∑ j, E (X.T j) * X.D j (t k') := fun k' => by
-    conv_lhs => rw [hExp E fun x hx => hD'.1 _ x hx]
+    conv_lhs => rw [hStructX E fun x hx => hD'.1 _ x hx]
     simp
   have hδ : ∀ k', E (t k') = if k = k' then 1 else 0 := fun k' => by
     have := hD'.2 ⟨t k, hS ⟨k, rfl⟩⟩ ⟨t k', hS ⟨k', rfl⟩⟩
@@ -234,10 +234,10 @@ theorem exists_det_ne_zero_of_linearIndependent {K : Type} [Field K] {s b : ℕ}
   rw [Matrix.rank_transpose, Matrix.rank_eq_finrank_span_row] at hrank
   have htop : Submodule.span K (Set.range N.row) = ⊤ :=
     Submodule.eq_top_of_finrank_eq (by rw [hrank]; simp)
-  obtain ⟨κ, a, ha, hSpan, hli⟩ := exists_linearIndependent' K N.row
+  obtain ⟨κ, a, ha, hRowSpan, hli⟩ := exists_linearIndependent' K N.row
   have : Finite κ := Finite.of_injective a ha
   have : Fintype κ := Fintype.ofFinite κ
-  let B := Module.Basis.mk hli (by rw [hSpan, htop])
+  let B := Module.Basis.mk hli (by rw [hRowSpan, htop])
   have hcard : Fintype.card κ = b := by
     rw [← Module.finrank_eq_card_basis B]
     simp
@@ -271,90 +271,90 @@ end AuxPolynomialTransferStep
 
 open AuxPolynomialTransferStep in
 theorem relation_transfer_of_coordinate_bound : AuxPolynomialTransferStep := by
-  intro hDual3 hStruct2 G G' hL hSizeAux5 hSelect hLimit X g b t r J hRInput hti hsize hrel
+  intro hDecomp54 hStruct2 G G' hL hSizeAux hBalanced hLimit X g b t r J hRInput hti hsize hrel
   classical
   have hG : Good G := hL.1
-  obtain ⟨hSized2, hLift6, hQuadLower, hRepr2⟩ := hRInput
-  obtain ⟨_, hResult2, _, _, _, _, hFiniteDegreeSteps, hSizeG, _⟩ := hSizeAux5
+  obtain ⟨hSized, hLift, hQuadLower, hRepr⟩ := hRInput
+  obtain ⟨_, hResult, _, _, _, _, hFiniteDegreeSteps, hSizeG, _⟩ := hSizeAux
   set L := G^[3] g with hLDef
-  have hgSpec : g ≤ L := hG.le_growth_iterate 3 g
-  have hGEstimate : G L ≤ G' g := hL.le (i := 4) (Function.iterate_succ_apply' G 3 g).symm.le (by norm_num)
-  have hIndexJ : (0 : ℝ) ≤ J := (Nat.cast_nonneg _).trans hQuadLower.1
-  have hGL : (G L : ℝ) ≤ G' g := by exact_mod_cast hGEstimate
+  have hgLeL : g ≤ L := hG.le_growth_iterate 3 g
+  have hGLLe : G L ≤ G' g := hL.le (i := 4) (Function.iterate_succ_apply' G 3 g).symm.le (by norm_num)
+  have hJNonneg : (0 : ℝ) ≤ J := (Nat.cast_nonneg _).trans hQuadLower.1
+  have hGL : (G L : ℝ) ≤ G' g := by exact_mod_cast hGLLe
   have hSizedL : X.Admissible4 L (G L) J := by
-    refine ⟨⟨hSized2.indep, hSized2.base, hSized2.top, hSized2.card_le.trans hgSpec,
-      ⟨fun j => algOfSize_mono4 (hSized2.size.1 j) hgSpec, fun l => algOfSize_mono4 (hSized2.size.2.1 l) hgSpec,
-        fun i => algOfSize_mono4 (hSized2.size.2.2 i) hgSpec⟩⟩,
-      ⟨fun l => (hLift6.1 l).trans ?_, fun i => (hLift6.2 i).trans ?_⟩,
+    refine ⟨⟨hSized.indep, hSized.base, hSized.top, hSized.card_le.trans hgLeL,
+      ⟨fun j => algOfSize_mono4 (hSized.size.1 j) hgLeL, fun l => algOfSize_mono4 (hSized.size.2.1 l) hgLeL,
+        fun i => algOfSize_mono4 (hSized.size.2.2 i) hgLeL⟩⟩,
+      ⟨fun l => (hLift.1 l).trans ?_, fun i => (hLift.2 i).trans ?_⟩,
       ⟨hGL.trans hQuadLower.1, fun k => (mul_le_mul_of_nonneg_right hGL (ht_nonneg _)).trans (hQuadLower.2 k)⟩,
-      fun f hf => hRepr2 f (algOfSize_mono4 hf hGEstimate)⟩ <;>
-    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hgSpec) hIndexJ
+      fun f hf => hRepr f (algOfSize_mono4 hf hGLLe)⟩ <;>
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hgLeL) hJNonneg
   have hmem : ∀ f, AlgOfSize2 L X.y f → f ∈ X.z.A := fun f hf => hSizedL.2.2.2 f (algOfSize_mono4 hf (hG.lowerTail L).le)
-  have hNonzero : ∀ f, AlgOfSize2 L X.y f → f ≠ 0 → X.z.val f ≠ 0 := fun f hf h0 => ((hSelect X L J).2 hSizedL f hf).1 h0
-  let E : IndependentParameterField := ⟨X.K, Fin X.m ⊕ Fin X.s, X.y, hSized2.indep⟩
-  have hcard := hSized2.card_le
+  have hValNeZero : ∀ f, AlgOfSize2 L X.y f → f ≠ 0 → X.z.val f ≠ 0 := fun f hf h0 => ((hBalanced X L J).2 hSizedL f hf).1 h0
+  let E : IndependentParameterField := ⟨X.K, Fin X.m ⊕ Fin X.s, X.y, hSized.indep⟩
+  have hcard := hSized.card_le
   simp only [Fintype.card_sum, Fintype.card_fin] at hcard
-  have hgGrowth : g + 2 ≤ G g := hG.add_two_le_growth g
+  have hGrowth : g + 2 ≤ G g := hG.add_two_le_growth g
   have hTwoG2 : 2 * G g ≤ G^[2] g := by
     have := hG.val_add_le (i := 1) (b := g) (x := G g) (y := G g) le_rfl le_rfl
     rw [two_mul]; exact this
-  have hDAux2 : ∀ l a, X.D l (X.c (X.j a)) = 0 := fun l a => X.vertical l _ (by
-    rw [hSized2.base]; exact IntermediateField.subset_adjoin _ _ ⟨X.j a, rfl⟩)
-  have product_le_saturatedFamily : ∀ l, E.StructuralData (g + 2) (fun i => X.D l (E.y i)) := fun l => by
+  have hDVertical : ∀ l a, X.D l (X.c (X.j a)) = 0 := fun l a => X.vertical l _ (by
+    rw [hSized.base]; exact IntermediateField.subset_adjoin _ _ ⟨X.j a, rfl⟩)
+  have hDerivY : ∀ l, E.StructuralData (g + 2) (fun i => X.D l (E.y i)) := fun l => by
     refine ⟨by simp [E]; omega, by simp [E]; omega, fun i => ?_⟩
     rcases i with a | i
     · change AlgOfSize2 (g + 2) X.y (X.D l (X.c (X.j a)))
-      rw [hDAux2]
+      rw [hDVertical]
       exact algOfSize_mono4 (by simpa using algOfSize_two_intCast X.y 0 (by norm_num)) (by omega)
     · change AlgOfSize2 (g + 2) X.y (X.D l (X.T i))
       rw [X.dual]
       split_ifs
       · exact algOfSize_mono4 (by simpa using algOfSize_two_intCast X.y 1 (by norm_num)) (by omega)
       · exact algOfSize_mono4 (by simpa using algOfSize_two_intCast X.y 0 (by norm_num)) (by omega)
-  have hDNe : ∀ l k, AlgOfSize2 (G (g + 2)) X.y (X.D l (t k)) := fun l k =>
-    hSizeG E (g + 2) (X.D l) (t k) (product_le_saturatedFamily l) (algOfSize_mono4 (hsize k) (by omega))
+  have hDtSize : ∀ l k, AlgOfSize2 (G (g + 2)) X.y (X.D l (t k)) := fun l k =>
+    hSizeG E (g + 2) (X.D l) (t k) (hDerivY l) (algOfSize_mono4 (hsize k) (by omega))
   have hAlgSize8 : ∀ l k, AlgOfSize2 L X.y (X.D l (t k)) := fun l k =>
-    algOfSize_mono4 (hDNe l k) (hG.up (hG.growth_le_step (i := 1) hgGrowth) (by norm_num))
-  have hli := gradients_linear_independent hDual3 hStruct2 X.toDerivationFrame t hti
+    algOfSize_mono4 (hDtSize l k) (hG.up (hG.growth_le_step (i := 1) hGrowth) (by norm_num))
+  have hli := gradients_linear_independent hDecomp54 hStruct2 X.toDerivationFrame t hti
   have hbs : b ≤ X.s := by simpa using hli.fintype_card_le_finrank
   obtain ⟨e, he⟩ := exists_det_ne_zero_of_linearIndependent _ hli
-  let SingleStepContraction : Fin X.s → Fin b → ℚ := fun l k => X.z.val (X.D l (t k))
-  have hV : (Matrix.of fun a k => SingleStepContraction (e a) k).det ≠ 0 := by
-    have hAtomCount2 : AlgOfSize2 (G (G (g + 2))) X.y (Matrix.of fun a k => X.D (e a) (t k)).det :=
-      (hResult2 E (G (g + 2)) (Fin b)).2 _ (by simp; have := hG.lowerTail (g + 2); omega) fun a k => hDNe _ _
-    have := hNonzero _ (algOfSize_mono4 hAtomCount2 (hG.growth_le_step (i := 2) (hG.growth_le_step (i := 1) hgGrowth))) he
+  let derivMatrix : Fin X.s → Fin b → ℚ := fun l k => X.z.val (X.D l (t k))
+  have hV : (Matrix.of fun a k => derivMatrix (e a) k).det ≠ 0 := by
+    have hDetSize : AlgOfSize2 (G (G (g + 2))) X.y (Matrix.of fun a k => X.D (e a) (t k)).det :=
+      (hResult E (G (g + 2)) (Fin b)).2 _ (by simp; have := hG.lowerTail (g + 2); omega) fun a k => hDtSize _ _
+    have := hValNeZero _ (algOfSize_mono4 hDetSize (hG.growth_le_step (i := 2) (hG.growth_le_step (i := 1) hGrowth))) he
     rw [val_det6 X.z (Matrix.of fun a k => X.D (e a) (t k)) fun a k => hmem _ (hAlgSize8 _ _)] at this
-    simpa [SingleStepContraction] using this
+    simpa [derivMatrix] using this
   let x : Fin b ⊕ Fin X.s → ℚ := Sum.elim (fun k => X.z.val (t k)) (fun i => X.z.val (X.T i))
-  let coversZerosOfPolynomial : Finset (Fin b ⊕ Fin X.s) := Finset.univ.map Function.Embedding.inl
-  let eT : Fin b → coversZerosOfPolynomial := fun k => ⟨Sum.inl k, by simp [coversZerosOfPolynomial]⟩
-  have hEOverT : Function.Bijective eT := by
+  let leftIndices : Finset (Fin b ⊕ Fin X.s) := Finset.univ.map Function.Embedding.inl
+  let eT : Fin b → leftIndices := fun k => ⟨Sum.inl k, by simp [leftIndices]⟩
+  have heTBij : Function.Bijective eT := by
     refine ⟨fun k k' h => by simpa [eT] using h, fun u => ?_⟩
     obtain ⟨k, _, hk⟩ := Finset.mem_map.1 u.2
     exact ⟨k, Subtype.ext hk⟩
-  have hTcard : coversZerosOfPolynomial.card ≤ g := by simp [coversZerosOfPolynomial]; omega
-  obtain ⟨H₀, hHeightEq, hdeg, hCoeffBound, homogeneousEvaluation⟩ := bounded_relation_of_injective_subtuple eT hEOverT.1 (fun u : coversZerosOfPolynomial => x u) hrel
-  obtain ⟨ℓ, hℓ, h0, hInvJNonneg, hj0⟩ := exists_vanishing_jet_with_nonzero_grad (fun u : coversZerosOfPolynomial => x u) g H₀ hdeg hHeightEq homogeneousEvaluation
+  have hTcard : leftIndices.card ≤ g := by simp [leftIndices]; omega
+  obtain ⟨H₀, hHeightEq, hMonicRel, hHProp, homogeneousEvaluation⟩ := bounded_relation_of_injective_subtuple eT heTBij.1 (fun u : leftIndices => x u) hrel
+  obtain ⟨ℓ, hℓ, h0, hlProp, hj0⟩ := exists_vanishing_jet_with_nonzero_grad (fun u : leftIndices => x u) g H₀ hMonicRel hHeightEq homogeneousEvaluation
   set Q := ℓ.foldr (fun i P => pderiv i P) H₀ with hQ
-  have thetaLevel : (fun k => eval (fun u : coversZerosOfPolynomial => x u) (pderiv (eT k) Q)) ≠ 0 := fun hz => by
-    obtain ⟨k, hk⟩ := hEOverT.2 hInvJNonneg
+  have hGradNe : (fun k => eval (fun u : leftIndices => x u) (pderiv (eT k) Q)) ≠ 0 := fun hz => by
+    obtain ⟨k, hk⟩ := heTBij.2 hlProp
     exact hj0 (by rw [← hk]; exact congrFun hz k)
-  obtain ⟨l, hl⟩ := exists_nonzero_dot_of_minor_ne_zero SingleStepContraction e hV _ thetaLevel
+  obtain ⟨l, hl⟩ := exists_nonzero_dot_of_minor_ne_zero derivMatrix e hV _ hGradNe
   choose P hPb hP0 hP1 using fun k => hFiniteDegreeSteps E g (t k) (hsize k)
   let charVector : Fin b → Option (Fin X.m ⊕ Fin X.s) → X.K := fun k o => o.elim (t k) X.y
   have hyA : ∀ k o, charVector k o ∈ X.z.A := fun k o => by
     rcases o with _ | a | i
-    · exact hmem _ (algOfSize_mono4 (hsize k) hgSpec)
+    · exact hmem _ (algOfSize_mono4 (hsize k) hgLeL)
     · exact X.mem.1 _
     · exact X.mem.2.2 _
   have hyS : ∀ k o, AlgOfSize2 (2 * G g) X.y (charVector k o) := fun k o => by
     rcases o with _ | i
     · exact algOfSize_mono4 (hsize k) (by omega)
     · exact algOfSize_mono4 (algOfSize_two_apply X.y i) (by omega)
-  have hAEstimate : ∀ k o, AlgOfSize2 L X.y (aeval (charVector k) (pderiv o (P k))) := fun k o => by
+  have hPderivSize : ∀ k o, AlgOfSize2 L X.y (aeval (charVector k) (pderiv o (P k))) := fun k o => by
     have hb1 : Bounded2 (2 * G g) (1 : MvPolynomial (Option (Fin X.m ⊕ Fin X.s)) ℤ) := by
       rw [← C_1]; exact PolynomialBoundProperties.bounded_c_of_nat_abs_le (by simpa using Nat.one_le_two_pow)
-    have := (hResult2 E (2 * G g) (Option (Fin X.m ⊕ Fin X.s))).1 (charVector k) (aeval (charVector k) (pderiv o (P k))) (hyS k)
+    have := (hResult E (2 * G g) (Option (Fin X.m ⊕ Fin X.s))).1 (charVector k) (aeval (charVector k) (pderiv o (P k))) (hyS k)
       ⟨pderiv o (P k), 1, PolynomialBoundProperties.bounded_pderiv (hPb k) o, hb1, by simp, by simp⟩
     exact algOfSize_mono4 this (hG.growth_le_step (i := 2) hTwoG2)
   let π := Fin X.m ⊕ H₀.support
@@ -373,24 +373,24 @@ theorem relation_transfer_of_coordinate_bound : AuxPolynomialTransferStep := by
       X.z.val ∘ charVector k := fun k => by
     funext o
     rcases o with _ | a | i <;> simp [f, p, x, charVector, GaussianRayAgreement.y]
-  have hSubLt : subst p (ρ (Sum.inr l)) = rename Subtype.val Q := by
+  have hSubstEq : subst p (ρ (Sum.inr l)) = rename Subtype.val Q := by
     simp only [ρ, Sum.elim_inr, ite_true]
     exact ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Core.HeightRelationDescentOfCut.aeval_formalIteratedDerivative H₀ ℓ _
-  have hPowAux9 : ∀ k, aeval (charVector k) (P k) = 0 := hP0
-  have hPOne : ∀ k, aeval (charVector k) (pderiv none (P k)) ≠ 0 := hP1
-  have hSolves : IsRegularSystemAt T' (fun i => subst p (ρ i)) x := by
-    refine ⟨fun i hi => ?_, fun v hNz2 hWitness => ?_⟩
+  have hPZero : ∀ k, aeval (charVector k) (P k) = 0 := hP0
+  have hPderivNe : ∀ k, aeval (charVector k) (pderiv none (P k)) ≠ 0 := hP1
+  have hCover : IsRegularSystemAt T' (fun i => subst p (ρ i)) x := by
+    refine ⟨fun i hi => ?_, fun v hvKer hvProp => ?_⟩
     · rcases i with k | i
       · dsimp only
-        rw [hSubst3 k, aeval_aeval_comp, hxk k, ← (aeval_mem_and_val_aeval17 X.z _ (hyA k) _).2, hPowAux9 k, val_zero2]
-      · have hIL : i = l := by
+        rw [hSubst3 k, aeval_aeval_comp, hxk k, ← (aeval_mem_and_val_aeval17 X.z _ (hyA k) _).2, hPZero k, val_zero2]
+      · have hiEq : i = l := by
           by_contra h
           exact hi (hT' i h)
         dsimp only
-        rw [hIL, hSubLt, aeval_rename]
+        rw [hiEq, hSubstEq, aeval_rename]
         exact h0
-    · have hRepr3 : ∀ k, v (Sum.inl k) = v (Sum.inr l) * SingleStepContraction l k := fun k => by
-        have h1 := hWitness (Sum.inl k) (by simp [T'])
+    · have hvInl : ∀ k, v (Sum.inl k) = v (Sum.inr l) * derivMatrix l k := fun k => by
+        have h1 := hvProp (Sum.inl k) (by simp [T'])
         dsimp only at h1
         rw [hSubst3 k, sum_mul_pderiv_aeval_chain] at h1
         have hA : ∀ o, aeval x (aeval (fun o => (Sum.elim (fun q => C (p q)) MvPolynomial.X (f k o) :
@@ -406,85 +406,85 @@ theorem relation_transfer_of_coordinate_bound : AuxPolynomialTransferStep := by
             · exact sum_mul_pderiv_X x v (Sum.inr i)
         simp_rw [hA, hW] at h1
         have hD := derivation_aeval_chain ((X.D l).restrictScalars ℤ) (charVector k) (P k)
-        rw [hPowAux9 k, map_zero] at hD
-        have hScaleEq : ∀ o, ((X.D l).restrictScalars ℤ) (charVector k o) ∈ X.z.A := fun o => by
+        rw [hPZero k, map_zero] at hD
+        have hDMem : ∀ o, ((X.D l).restrictScalars ℤ) (charVector k o) ∈ X.z.A := fun o => by
           rcases o with _ | a | i
           · exact hmem _ (hAlgSize8 l k)
           · show X.D l (X.c (X.j a)) ∈ X.z.A
-            rw [hDAux2]; exact zero_mem _
+            rw [hDVertical]; exact zero_mem _
           · show X.D l (X.T i) ∈ X.z.A
             rw [X.dual]; split_ifs
             · exact one_mem _
             · exact zero_mem _
         have hU := congrArg X.z.val hD
-        rw [val_zero2, val_sum_mul2 X.z _ _ (fun o => (aeval_mem_and_val_aeval17 X.z _ (hyA k) _).1) hScaleEq] at hU
+        rw [val_zero2, val_sum_mul2 X.z _ _ (fun o => (aeval_mem_and_val_aeval17 X.z _ (hyA k) _).1) hDMem] at hU
         have hUo : ∀ o, X.z.val (((X.D l).restrictScalars ℤ) (charVector k o)) =
-            o.elim (SingleStepContraction l k) (Sum.elim (fun _ => 0) fun i => if l = i then 1 else 0) := fun o => by
+            o.elim (derivMatrix l k) (Sum.elim (fun _ => 0) fun i => if l = i then 1 else 0) := fun o => by
           rcases o with _ | a | i
           · rfl
           · show X.z.val (X.D l (X.c (X.j a))) = 0
-            rw [hDAux2, val_zero2]
+            rw [hDVertical, val_zero2]
           · show X.z.val (X.D l (X.T i)) = if l = i then 1 else 0
             rw [X.dual]; split_ifs
             · exact val_one2 X.z
             · exact val_zero2 X.z
         simp_rw [hUo] at hU
         set c := v (Sum.inr l)
-        have hComposite : ∑ o, X.z.val (aeval (charVector k) (pderiv o (P k))) *
+        have hSumEq : ∑ o, X.z.val (aeval (charVector k) (pderiv o (P k))) *
             (o.elim (v (Sum.inl k)) (Sum.elim (fun _ => 0) fun i => v (Sum.inr i)) -
-              c * o.elim (SingleStepContraction l k) (Sum.elim (fun _ => 0) fun i => if l = i then 1 else 0)) = 0 := by
+              c * o.elim (derivMatrix l k) (Sum.elim (fun _ => 0) fun i => if l = i then 1 else 0)) = 0 := by
           have : ∀ o, X.z.val (aeval (charVector k) (pderiv o (P k))) *
               (o.elim (v (Sum.inl k)) (Sum.elim (fun _ => 0) fun i => v (Sum.inr i)) -
-                c * o.elim (SingleStepContraction l k) (Sum.elim (fun _ => 0) fun i => if l = i then 1 else 0)) =
+                c * o.elim (derivMatrix l k) (Sum.elim (fun _ => 0) fun i => if l = i then 1 else 0)) =
               X.z.val (aeval (charVector k) (pderiv o (P k))) *
                 o.elim (v (Sum.inl k)) (Sum.elim (fun _ => 0) fun i => v (Sum.inr i)) -
               c * (X.z.val (aeval (charVector k) (pderiv o (P k))) *
-                o.elim (SingleStepContraction l k) (Sum.elim (fun _ => 0) fun i => if l = i then 1 else 0)) := fun o => by ring
+                o.elim (derivMatrix l k) (Sum.elim (fun _ => 0) fun i => if l = i then 1 else 0)) := fun o => by ring
           rw [Finset.sum_congr rfl fun o _ => this o, Finset.sum_sub_distrib, ← Finset.mul_sum, h1, ← hU]
           ring
-        rw [Fintype.sum_option, Fintype.sum_sum_type] at hComposite
+        rw [Fintype.sum_option, Fintype.sum_sum_type] at hSumEq
         have hz2 : ∀ i, X.z.val (aeval (charVector k) (pderiv (some (Sum.inr i)) (P k))) *
             (v (Sum.inr i) - c * (if l = i then 1 else 0)) = 0 := fun i => by
           by_cases hi : l = i
           · rw [ite_eq_left_iff.2 (fun h => absurd hi h) , ← hi]; ring
-          · rw [ite_eq_right_iff.2 (fun h => absurd h hi), hNz2 _ (hT' i (Ne.symm hi))]; ring
+          · rw [ite_eq_right_iff.2 (fun h => absurd h hi), hvKer _ (hT' i (Ne.symm hi))]; ring
         simp only [Option.elim, Sum.elim_inl, Sum.elim_inr, sub_zero, mul_zero,
-          Finset.sum_const_zero, hz2, add_zero] at hComposite
-        have hAn := hNonzero _ (hAEstimate k none) (hPOne k)
+          Finset.sum_const_zero, hz2, add_zero] at hSumEq
+        have hAn := hValNeZero _ (hPderivSize k none) (hPderivNe k)
         rw [(aeval_mem_and_val_aeval17 X.z _ (hyA k) _).2] at hAn
-        rw [(aeval_mem_and_val_aeval17 X.z _ (hyA k) _).2] at hComposite
-        have := (mul_eq_zero.1 hComposite).resolve_left hAn
+        rw [(aeval_mem_and_val_aeval17 X.z _ (hyA k) _).2] at hSumEq
+        have := (mul_eq_zero.1 hSumEq).resolve_left hAn
         linarith
-      have h2 := hWitness (Sum.inr l) (by simp [T'])
+      have h2 := hvProp (Sum.inr l) (by simp [T'])
       dsimp only at h2
-      have hRename : ∀ R : MvPolynomial coversZerosOfPolynomial ℚ, rename Subtype.val R =
-          aeval (fun u : coversZerosOfPolynomial => (MvPolynomial.X u.1 : MvPolynomial (Fin b ⊕ Fin X.s) ℚ)) R := fun R => by
+      have hRename : ∀ R : MvPolynomial leftIndices ℚ, rename Subtype.val R =
+          aeval (fun u : leftIndices => (MvPolynomial.X u.1 : MvPolynomial (Fin b ⊕ Fin X.s) ℚ)) R := fun R => by
         rw [← aeval_X_left_apply (rename Subtype.val R), aeval_rename]; rfl
-      rw [hSubLt, hRename, sum_mul_pderiv_aeval_chain] at h2
+      rw [hSubstEq, hRename, sum_mul_pderiv_aeval_chain] at h2
       simp_rw [sum_mul_pderiv_X] at h2
-      have hB : ∀ u' : coversZerosOfPolynomial, aeval x (aeval (fun u : coversZerosOfPolynomial => (MvPolynomial.X u.1 : MvPolynomial (Fin b ⊕ Fin X.s) ℚ))
-          (pderiv u' Q)) = eval (fun u : coversZerosOfPolynomial => x u) (pderiv u' Q) := fun u' => by
+      have hB : ∀ u' : leftIndices, aeval x (aeval (fun u : leftIndices => (MvPolynomial.X u.1 : MvPolynomial (Fin b ⊕ Fin X.s) ℚ))
+          (pderiv u' Q)) = eval (fun u : leftIndices => x u) (pderiv u' Q) := fun u' => by
         rw [← hRename, aeval_rename]
         rfl
       simp_rw [hB] at h2
-      rw [← Fintype.sum_bijective eT hEOverT (fun k => eval (fun u : coversZerosOfPolynomial => x u) (pderiv (eT k) Q) * v (Sum.inl k))
-        (fun u' : coversZerosOfPolynomial => eval (fun u : coversZerosOfPolynomial => x u) (pderiv u' Q) * v u'.1) (fun k => rfl)] at h2
-      simp_rw [hRepr3] at h2
-      have h3 : v (Sum.inr l) * ∑ k, eval (fun u : coversZerosOfPolynomial => x u) (pderiv (eT k) Q) * SingleStepContraction l k = 0 := by
+      rw [← Fintype.sum_bijective eT heTBij (fun k => eval (fun u : leftIndices => x u) (pderiv (eT k) Q) * v (Sum.inl k))
+        (fun u' : leftIndices => eval (fun u : leftIndices => x u) (pderiv u' Q) * v u'.1) (fun k => rfl)] at h2
+      simp_rw [hvInl] at h2
+      have h3 : v (Sum.inr l) * ∑ k, eval (fun u : leftIndices => x u) (pderiv (eT k) Q) * derivMatrix l k = 0 := by
         rw [Finset.mul_sum, ← h2]
         exact Finset.sum_congr rfl fun k _ => by ring
-      have hEvalEq : v (Sum.inr l) = 0 := (mul_eq_zero.1 h3).resolve_right hl
+      have hvZero : v (Sum.inr l) = 0 := (mul_eq_zero.1 h3).resolve_right hl
       funext u
       rcases u with k | i
-      · rw [hRepr3, hEvalEq, zero_mul]; rfl
+      · rw [hvInl, hvZero, zero_mul]; rfl
       · by_cases hi : i = l
-        · rw [hi, hEvalEq]; rfl
-        · exact hNz2 _ (hT' i hi)
+        · rw [hi, hvZero]; rfl
+        · exact hvKer _ (hT' i hi)
   have hGgLeL : G g ≤ L := hG.up (i := 1) (j := 3) (b := g) (x := G g) le_rfl (by norm_num)
   have hgg : g + g ≤ G g := hG.val_add_le (i := 0) (b := g) (x := g) (y := g) le_rfl le_rfl
   have hL2 : b + X.s ≤ L := by omega
   have hN : (g + 1) ^ g ≤ G^[2] g :=
-    hG.twice_pow_le (i := 1) (le_trans (Nat.le_succ _) hgGrowth : g + 1 ≤ G g) (hG.le_growth_iterate 1 g)
+    hG.twice_pow_le (i := 1) (le_trans (Nat.le_succ _) hGrowth : g + 1 ≤ G g) (hG.le_growth_iterate 1 g)
   have hNN : (g + 1) ^ g * (g + 1) ^ g ≤ L := hG.val_prod_le_add (i := 2) hN hN
   have hbound : ∀ i, Bounded2 L (ρ i) := by
     intro i
@@ -492,67 +492,67 @@ theorem relation_transfer_of_coordinate_bound : AuxPolynomialTransferStep := by
     · exact PolynomialBoundProperties.polynomial_bound_mono hGgLeL (PolynomialBoundProperties.bounded_rename25 (hPb k) (f k))
     · show Bounded2 L (if i = l then _ else 0)
       split_ifs
-      · obtain ⟨h1, h2⟩ := ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Core.HeightRelationDescentOfCut.formalIteratedDerivative_bounds (γ := Fin X.m) ℓ hdeg hTcard hℓ
+      · obtain ⟨h1, h2⟩ := ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Core.HeightRelationDescentOfCut.formalIteratedDerivative_bounds (γ := Fin X.m) ℓ hMonicRel hTcard hℓ
         exact ⟨h1.trans (by omega), h2.trans (hNN.trans Nat.lt_two_pow_self.le)⟩
       · exact PolynomialBoundProperties.bounded_zero L
-  have hCoordBound7 := hLimit L ℚ π (Fin b ⊕ Fin X.s) p T' ρ x (by simp; omega) hbound hSolves (Sum.inr l)
+  have hCoordBound7 := hLimit L ℚ π (Fin b ⊕ Fin X.s) p T' ρ x (by simp; omega) hbound hCover (Sum.inr l)
   let φ : Option T' → Fin X.s := fun o => o.elim l fun u => u.1.elim (fun _ => l) id
-  have hMemT2 : ∀ u : T', ∃ i, i ≠ l ∧ u.1 = Sum.inr i := fun u => by
+  have hTOther : ∀ u : T', ∃ i, i ≠ l ∧ u.1 = Sum.inr i := fun u => by
     obtain ⟨i, hi, hu⟩ := Finset.mem_map.1 u.2
     exact ⟨i, (Finset.mem_erase.1 hi).1, hu.symm⟩
   have hφ : Function.Injective φ := by
     intro o o' h
     rcases o with _ | u <;> rcases o' with _ | u'
     · rfl
-    · obtain ⟨i', hi', hu'⟩ := hMemT2 u'
+    · obtain ⟨i', hi', hu'⟩ := hTOther u'
       simp only [φ, Option.elim, hu', Sum.elim_inr, id] at h
       exact absurd h.symm hi'
-    · obtain ⟨i, hi, hu⟩ := hMemT2 u
+    · obtain ⟨i, hi, hu⟩ := hTOther u
       simp only [φ, Option.elim, hu, Sum.elim_inr, id] at h
       exact absurd h hi
-    · obtain ⟨i, hi, hu⟩ := hMemT2 u
-      obtain ⟨i', hi', hu'⟩ := hMemT2 u'
+    · obtain ⟨i, hi, hu⟩ := hTOther u
+      obtain ⟨i', hi', hu'⟩ := hTOther u'
       simp only [φ, Option.elim, hu, hu', Sum.elim_inr, id] at h
       exact congrArg some (Subtype.ext (by rw [hu, hu', h]))
   have hcomp : (X.z.val ∘ X.T) ∘ φ = fun o : Option T' => o.elim (x (Sum.inr l)) fun u => x u := by
     funext o
     rcases o with _ | u
     · rfl
-    · obtain ⟨i, hi, hu⟩ := hMemT2 u
+    · obtain ⟨i, hi, hu⟩ := hTOther u
       simp [φ, hu, x]
-  have hIneq := bounded_relation_of_injective_subtuple φ hφ (X.z.val ∘ X.T) (by rw [hcomp]; exact hCoordBound7)
-  refine hasSmallAuxPolynomial_mono hIneq hGEstimate ?_
+  have hRelation := bounded_relation_of_injective_subtuple φ hφ (X.z.val ∘ X.T) (by rw [hcomp]; exact hCoordBound7)
+  refine hasSmallAuxPolynomial_mono hRelation hGLLe ?_
   set S := ∑ k, ht (X.z.val (X.c k)) with hS
   have hS0 : 0 ≤ S := Finset.sum_nonneg fun k _ => ht_nonneg _
   have hr0 : 0 ≤ r := by
     obtain ⟨α, hα⟩ := Finset.nonempty_iff_ne_empty.2 (mt support_eq_empty.1 hHeightEq)
-    exact (ht_nonneg _).trans (hCoeffBound α)
-  have hPAux3 : ∑ a : Fin X.m, ht (X.z.val (X.c (X.j a))) ≤ g * S := by
+    exact (ht_nonneg _).trans (hHProp α)
+  have hSumHtLe : ∑ a : Fin X.m, ht (X.z.val (X.c (X.j a))) ≤ g * S := by
     calc _ ≤ ∑ _a : Fin X.m, S := Finset.sum_le_sum fun a _ =>
           Finset.single_le_sum (f := fun k => ht (X.z.val (X.c k))) (fun k _ => ht_nonneg _)
             (Finset.mem_univ (X.j a))
       _ = X.m * S := by simp
       _ ≤ g * S := mul_le_mul_of_nonneg_right (by exact_mod_cast (by omega : X.m ≤ g)) hS0
-  have hCancelSum : ∑ m : H₀.support, ht (H₀.coeff m.1) ≤ ((g + 1) ^ g : ℕ) * r := by
-    calc _ ≤ ∑ _m : H₀.support, r := Finset.sum_le_sum fun m _ => hCoeffBound m.1
+  have hCoeffHtLe : ∑ m : H₀.support, ht (H₀.coeff m.1) ≤ ((g + 1) ^ g : ℕ) * r := by
+    calc _ ≤ ∑ _m : H₀.support, r := Finset.sum_le_sum fun m _ => hHProp m.1
       _ = H₀.support.card * r := by simp
       _ ≤ ((g + 1) ^ g : ℕ) * r := mul_le_mul_of_nonneg_right
-          (by exact_mod_cast ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Core.HeightRelationDescentOfCut.support_card_le_of_degree_sum_le hdeg hTcard) hr0
-  have hSumEq19 : ∑ k, ht (p k) =
+          (by exact_mod_cast ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Core.HeightRelationDescentOfCut.support_card_le_of_degree_sum_le hMonicRel hTcard) hr0
+  have hHtSplit : ∑ k, ht (p k) =
       ∑ a : Fin X.m, ht (X.z.val (X.c (X.j a))) + ∑ m : H₀.support, ht (H₀.coeff m.1) :=
     Fintype.sum_sum_type _
   set N := (g + 1) ^ g with hNSpec
   have hC : G L * (1 + g + N) ≤ G' g := by
     have h4 : G L ≤ G^[4] g := (Function.iterate_succ_apply' G 3 g).symm.le
-    have hOneLe31 : 1 + g ≤ G^[2] g := hG.up (i := 1) (j := 2) (b := g) (x := 1 + g) (by show 1 + g ≤ G g; omega) (by norm_num)
-    have h3 : 1 + g + N ≤ G^[4] g := hG.up (hG.val_add_le (i := 2) hOneLe31 hN) (by norm_num)
+    have hGTwoGe : 1 + g ≤ G^[2] g := hG.up (i := 1) (j := 2) (b := g) (x := 1 + g) (by show 1 + g ≤ G g; omega) (by norm_num)
+    have h3 : 1 + g + N ≤ G^[4] g := hG.up (hG.val_add_le (i := 2) hGTwoGe hN) (by norm_num)
     exact hL.le (hG.val_prod_le_add (i := 4) h4 h3) (by norm_num)
   have hg0 : (0 : ℝ) ≤ g := Nat.cast_nonneg _
-  have hNBound : (0 : ℝ) ≤ N := Nat.cast_nonneg _
+  have hNNonneg : (0 : ℝ) ≤ N := Nat.cast_nonneg _
   calc (G L : ℝ) * (1 + ∑ k, ht (p k)) ≤ G L * ((1 + g + N) * (1 + r + S)) := by
         refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
-        rw [hSumEq19]
-        nlinarith [mul_nonneg hg0 hr0, mul_nonneg hNBound hS0, mul_nonneg hg0 hS0, mul_nonneg hNBound hr0]
+        rw [hHtSplit]
+        nlinarith [mul_nonneg hg0 hr0, mul_nonneg hNNonneg hS0, mul_nonneg hg0 hS0, mul_nonneg hNNonneg hr0]
     _ = ((G L * (1 + g + N) : ℕ) : ℝ) * (1 + r + S) := by push_cast; ring
     _ ≤ G' g * (1 + r + S) := mul_le_mul_of_nonneg_right (by exact_mod_cast hC) (by positivity)
 

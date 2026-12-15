@@ -43,10 +43,10 @@ private theorem sqrt_bin_entropy_add_error_le {u N x t q : ℝ} (hu : 100 ≤ u)
     have hu2 : (100 : ℝ) ^ 2 ≤ u ^ 2 := pow_le_pow_left₀ (by norm_num) hu 2
     have : u ^ 2 ≤ u ^ 20 := pow_le_pow_right₀ (by linarith) (by norm_num)
     exact inv_anti₀ (by norm_num) (by linarith)
-  have hqLower : q ≤ 1 := by linarith
+  have hqLeOne : q ≤ 1 := by linarith
   have hs0 := Real.sqrt_nonneg q
   have hss := Real.mul_self_sqrt hqPos2
-  have hs1 : √q ≤ 1 := Real.sqrt_le_one.mpr hqLower
+  have hs1 : √q ≤ 1 := Real.sqrt_le_one.mpr hqLeOne
   have hqs : q ≤ √q :=
     calc q = √q * √q := hss.symm
       _ ≤ √q * 1 := mul_le_mul_of_nonneg_left hs1 hs0
@@ -58,7 +58,7 @@ private theorem sqrt_bin_entropy_add_error_le {u N x t q : ℝ} (hu : 100 ≤ u)
     Real.sqrt_le_iff.2 ⟨by positivity, by rw [mul_pow, hExpSq]; linarith [Real.exp_pos (-10 * t)]⟩
   have hY : Real.binEntropy q + q * (x * (11 * t)) ≤ 18 * t ^ 2 * Real.exp (-5 * t) :=
     calc Real.binEntropy q + q * (x * (11 * t)) ≤ 2 * √q + √q * (x * (11 * t)) :=
-          add_le_add (AuxiliaryTheory.PrimeCoordinates.FiniteProbability.bin_entropy_le_two_mul_sqrt hqPos2 hqLower)
+          add_le_add (AuxiliaryTheory.PrimeCoordinates.FiniteProbability.bin_entropy_le_two_mul_sqrt hqPos2 hqLeOne)
             (mul_le_mul_of_nonneg_right hqs (by positivity))
       _ = √q * (2 + 11 * x * t) := by ring
       _ ≤ (18 * Real.exp (-5 * t)) * t ^ 2 := mul_le_mul hsq hxt (by positivity) (by positivity)
@@ -112,9 +112,9 @@ private theorem exists_large_prime_set_log_le_sq {d J t : ℝ} {U : ℕ} (hd : d
     norm_num [Nat.factorial] at hPowDivFact
     linarith
   refine ⟨ArithmeticCore.E.primeInterval e, fun q hq => ?_, ?_⟩
-  · obtain ⟨-, hqLower, hqSpec⟩ := ArithmeticCore.E.Setup2.primeInterval_mem_bounds he0 hq
+  · obtain ⟨-, hqLeOne, hqSpec⟩ := ArithmeticCore.E.Setup2.primeInterval_mem_bounds he0 hq
     have heLePow : e ≤ e ^ 10 := le_self_pow₀ he1 (by norm_num)
-    refine ⟨by exact_mod_cast hU.trans_le (heLePow.trans hqLower), ?_⟩
+    refine ⟨by exact_mod_cast hU.trans_le (heLePow.trans hqLeOne), ?_⟩
     have hqPos2 : (0 : ℝ) < (q : ℕ) := by exact_mod_cast q.2.pos
     rw [Real.log_le_iff_le_exp hqPos2]
     calc ((q : ℕ) : ℝ) ≤ 2 * e ^ 10 := hqSpec
@@ -136,7 +136,7 @@ private theorem exists_large_prime_set_log_le_sq {d J t : ℝ} {U : ℕ} (hd : d
 theorem parameter_consequence_step : parameterConsequenceStep := by
   intro hB A n S₀ S b C Q V U p j₀ J t G Ω hP
   obtain ⟨hLamBound, hLamJ, -, ⟨hBaseCondition, -, -⟩, -, hDim, hKParam, hStepError, hcard, hSize, hBoundTail, hnt⟩ := hB hP
-  obtain ⟨⟨hQ, hn, hnLeQ2, hVGe8, hUt⟩, -, -, ⟨hEAux5, hdeg⟩, ⟨-, -, hAtomCount2, -⟩, -⟩ := hP.par
+  obtain ⟨⟨hQ, hn, hnLeQ, hVGe8, hUt⟩, -, -, ⟨hEAux, hHomog⟩, ⟨-, -, hLogHeight, -⟩, -⟩ := hP.par
   have hTowerData := hP.hundred_le_lam.hLogLe46
   obtain ⟨hAevalTower, hNormEq, hAbove, hDegEq, castEquiv, -, hEtaEq, eη⟩ := hP.above.eq
   have hN := hP.num
@@ -162,7 +162,7 @@ theorem parameter_consequence_step : parameterConsequenceStep := by
   have hVLeU : (V : ℝ) ≤ U := by exact_mod_cast hVU
   have hVGe8Real : (8 : ℝ) ≤ V := by exact_mod_cast hVGe8
   have hTenNLeU : 10 * n ≤ U :=
-    calc 10 * n ≤ Q * Q := Nat.mul_le_mul (by omega) hnLeQ2
+    calc 10 * n ≤ Q * Q := Nat.mul_le_mul (by omega) hnLeQ
       _ = Q ^ 2 := (sq Q).symm
       _ ≤ Q ^ 100 := Nat.pow_le_pow_right (by omega) (by norm_num)
       _ ≤ Q ^ 100 * V := Nat.le_mul_of_pos_right _ (by omega)
@@ -206,7 +206,7 @@ theorem parameter_consequence_step : parameterConsequenceStep := by
   have hNe : (((2 ^ (U + 2) : ℕ) : ℝ)) ≤ Real.exp U := two_pow_add_two_le_exp (by omega)
   have hN1 : (1 : ℝ) ≤ ((2 ^ (U + 2) : ℕ) : ℝ) := by exact_mod_cast Nat.one_le_two_pow
   refine ⟨⟨hHundredLeU, hn, hTenNLeU⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, ?_, ⟨?_, ?_, ?_, ?_⟩,
-    ⟨Real.exp_pos _, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, hOneLeT, ?_⟩, ⟨?_, hdeg, ?_, ?_⟩, ?_⟩
+    ⟨Real.exp_pos _, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, hOneLeT, ?_⟩, ⟨?_, hHomog, ?_, ?_⟩, ?_⟩
   · change (U : ℝ) ^ 30 ≤ S.lam
     exact (hUPowLe 30 (by norm_num)).trans ((le_self_pow₀ hOneLeT (by norm_num)).trans hLamBound)
   · change (S.lam : ℝ) ^ 2 / 3 ≤ S.κ
@@ -354,7 +354,7 @@ theorem parameter_consequence_step : parameterConsequenceStep := by
       _ = w ^ 3 := by ring
       _ ≤ w ^ 20 := pow_le_pow_right₀ hw1 (by norm_num)
       _ = J := hwPowTwenty
-  · exact hAtomCount2.trans hJLeVMulJ
+  · exact hLogHeight.trans hJLeVMulJ
   · change (U : ℝ) ≤ t ^ 2
     exact hut.trans (le_self_pow₀ hOneLeT (by norm_num))
   · change JetReductionProperties A S.c₀
@@ -378,7 +378,7 @@ theorem parameter_consequence_step : parameterConsequenceStep := by
     have hdU : A.dim ≤ (2 : ℝ) ^ U := by
       have hd := Nat.le_pow_clog (by norm_num : 1 < 2) (Module.finrank ℚ A.F)
       have hc : Nat.clog 2 (Module.finrank ℚ A.F) ≤ U := by
-        have := hEAux5
+        have := hEAux
         unfold dual_core_variant at this
         omega
       unfold LocalExpansionData.dim

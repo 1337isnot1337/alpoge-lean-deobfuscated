@@ -101,7 +101,7 @@ theorem ScalarBihomogeneousSystem.exists_system_of_scaled_products (e A : ℕ) :
     Y.reduced = X.reduced ∧ Y.value = X.abelian_unit_and_product_data (k * e) (m * e) e := by
   obtain ⟨R, C, U, -, hU, hR, hC⟩ := X.upper
   choose E hE using fun p : S × _ => X.exists_bound_scaled_product_coordinate e p.1 p.2
-  obtain ⟨E₀, hEZero⟩ := Finite.exists_le E
+  obtain ⟨E₀, hE0Le⟩ := Finite.exists_le E
   obtain ⟨T, hT⟩ := exists_nat_ge
     ((Real.exp Real.pi ^ X.denominator.degree) ^ (m * e) * max C 1 ^ (k * e + m * e + e) * 2 ^ (k * e + m * e))
   refine ⟨A + 1 + Fintype.card σ + Fintype.card S + R + E₀ + T, by omega,
@@ -115,7 +115,7 @@ theorem ScalarBihomogeneousSystem.exists_system_of_scaled_products (e A : ℕ) :
       isPreconnected := X.isPreconnected
       hSiegel4 := X.hSiegel4
       hPeriodShift := X.hPeriodShift
-      exists_bound_comp_null_form := fun s o => (hE (s, o)).mono ((hEZero _).trans (by omega))
+      exists_bound_comp_null_form := fun s o => (hE (s, o)).mono ((hE0Le _).trans (by omega))
       conjugate := fun s s' ξ hξ => (X.conjugate s s' ξ hξ).imp fun _ h => ⟨h.1, X.exists_smul_product_data_of_proportional e h.2⟩
       reduce := fun s ξ hξ => (X.reduce s ξ hξ).imp fun _ h => h.imp fun _ h => ⟨h.1, X.exists_smul_product_data_of_proportional e h.2⟩
       lower := fun ξ hξ t ht => ?_ }, rfl, rfl, rfl⟩
@@ -147,23 +147,23 @@ theorem ScalarBihomogeneousSystem.eq_zero_of_product_deriv_proportional {K L : �
   obtain ⟨⟨a₀, ha⟩, b₀, hb⟩ := X.lower s ξ hξ
   have mem := X.hSiegel4 hξ
   have a0 : X.base s ξ a₀ ≠ 0 := norm_pos_iff.1 (one_half_pos.trans_le ha)
-  have prodB : X.fibre s ξ b₀ ≠ 0 := norm_pos_iff.1 (one_half_pos.trans_le hb)
+  have hFibreNeZero : X.fibre s ξ b₀ ≠ 0 := norm_pos_iff.1 (one_half_pos.trans_le hb)
   have n := fourier_monomial_ne_zero X.denominator
-  have standardPencil : DifferentiableAt ℂ (fun t : ℂ => fourierMonomial X.denominator (ξ + t • v)) 0 := by
+  have hDenomDiff : DifferentiableAt ℂ (fun t : ℂ => fourierMonomial X.denominator (ξ + t • v)) 0 := by
     unfold fourierMonomial
     fun_prop
   have dA (a) : DifferentiableAt ℂ (fun t : ℂ => X.base s (ξ + t • v) a) 0 :=
     (X.leftFourier s a).choose_spec.differentiableAt_line_zero X.isOpen mem v
-  have hMAux (b) : DifferentiableAt ℂ (fun t : ℂ => X.fibre s (ξ + t • v) b) 0 := by
+  have hFibreDiff (b) : DifferentiableAt ℂ (fun t : ℂ => X.fibre s (ξ + t • v) b) 0 := by
     simpa only [mul_div_cancel_left₀ _ (n _)] using
-      ((X.rightFourier s b).choose_spec.differentiableAt_line_zero X.isOpen mem v).fun_div standardPencil (n _)
+      ((X.rightFourier s b).choose_spec.differentiableAt_line_zero X.isOpen mem v).fun_div hDenomDiff (n _)
   have key (i j : ℕ) {f : ℂ → ℂ} (hf : DifferentiableAt ℂ f 0) := hasDerivAt_of_mul_eq_scalar_mul (c := c)
-    (((standardPencil.fun_pow (L + 1)).fun_mul ((dA a₀).fun_pow i)).fun_mul ((hMAux b₀).fun_pow j)) (by simp [n, a0, prodB]) hf
+    (((hDenomDiff.fun_pow (L + 1)).fun_mul ((dA a₀).fun_pow i)).fun_mul ((hFibreDiff b₀).fun_pow j)) (by simp [n, a0, hFibreNeZero]) hf
   have hA (a) := key K (L + 1) (dA a) (by
     convert h (Fin.cons a fun _ => a₀, fun _ => b₀) using 2 <;>
     · simp [ScalarBihomogeneousSystem.abelian_unit_and_product_data, Fin.prod_univ_succ]
       ring)
-  have hB (b) := key (K + 1) L (hMAux b) (by
+  have hB (b) := key (K + 1) L (hFibreDiff b) (by
     convert h (fun _ => a₀, Fin.cons b fun _ => b₀) using 2 <;>
     · simp [ScalarBihomogeneousSystem.abelian_unit_and_product_data, Fin.prod_univ_succ]
       ring)

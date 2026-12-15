@@ -34,15 +34,15 @@ theorem nonempty_derivation_basis {K : Type} [Field K] [CharZero K] {n : ℕ} {T
     intro g hg i
     have h := congrArg (fun d : Derivation ℚ K K => d (T i)) hg
     simpa [hD, Finset.sum_ite_eq'] using h
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span K (Set.range D) := by
+  have hSpanTop : ⊤ ≤ Submodule.span K (Set.range D) := by
     intro d _
-    have hZeroTerm : d - ∑ i, d (T i) • D i = 0 := by
+    have hDiffZero : d - ∑ i, d (T i) • D i = 0 := by
       refine ArithmeticCore.V.LogJacobianBounds.derivation_eq_zero_of_basis K ⊥ K (Fin n) T hbot _ (fun x hx => ?_) (fun j => ?_)
       · simp [deriv_eq_zero_of_mem_bot _ hx]
       · simp [hD, Finset.sum_ite_eq']
-    rw [sub_eq_zero.1 hZeroTerm]
+    rw [sub_eq_zero.1 hDiffZero]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-  exact ⟨Basis.mk hli homogeneous_eq_span_variable_pow⟩
+  exact ⟨Basis.mk hli hSpanTop⟩
 
 end DifferentialDeterminantRatios
 
@@ -72,7 +72,7 @@ theorem exists_algIndep_det_ratios {K : Type} [Field K] [CharZero K] (hK : (⊤ 
       exact absurd h0.symm hD
     · exact h
   let w : Fin p → Fin n → K := fun i j => W i (shiftDerivation j)
-  have hSpan : Submodule.span K (Set.range w) = ⊤ := by
+  have hSpanEq : Submodule.span K (Set.range w) = ⊤ := by
     by_contra h
     obtain ⟨f, hFNe, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 h)
     let c : Fin n → K := fun j => f fun k => if j = k then 1 else 0
@@ -89,31 +89,31 @@ theorem exists_algIndep_det_ratios {K : Type} [Field K] [CharZero K] (hK : (⊤ 
     refine LinearMap.ext fun x => ?_
     rw [LinearMap.pi_apply_eq_sum_univ, LinearMap.zero_apply]
     simp [show ∀ j, (f fun k => if j = k then (1 : K) else 0) = 0 from hc]
-  obtain ⟨J₀, hJ₀⟩ := exists_det_ne_zero_of_span_eq_top w hSpan
-  have hDetNe9 : (Matrix.of fun i j => W (J₀ i) (shiftDerivation j)).det ≠ 0 := hJ₀
-  obtain ⟨δ, -, hwAux7, hVal2⟩ := exists_dual_derivation_basis2 shiftDerivation W J₀ hDetNe9
+  obtain ⟨J₀, hJ₀⟩ := exists_det_ne_zero_of_span_eq_top w hSpanEq
+  have hDetNe : (Matrix.of fun i j => W (J₀ i) (shiftDerivation j)).det ≠ 0 := hJ₀
+  obtain ⟨δ, -, hDelta, hDeltaSpec⟩ := exists_dual_derivation_basis2 shiftDerivation W J₀ hDetNe
   let r : (Fin n → Fin p) → K := fun I =>
     (Matrix.of fun i j => W (I i) (shiftDerivation j)).det / (Matrix.of fun i j => W (J₀ i) (shiftDerivation j)).det
-  have hEvalApply : ∀ a q, W a (δ q) = r (Function.update J₀ q a) := fun a q => by
-    rw [hVal2, ← hwAux7]
+  have hWDelta : ∀ a q, W a (δ q) = r (Function.update J₀ q a) := fun a q => by
+    rw [hDeltaSpec, ← hDelta]
   let K' : IntermediateField ℚ K := IntermediateField.adjoin ℚ (Set.range r)
-  have hAux : ∀ D : Derivation ℚ K K, (∀ y ∈ K', D y = 0) → D = 0 := by
+  have hDerivZero : ∀ D : Derivation ℚ K K, (∀ y ∈ K', D y = 0) → D = 0 := by
     intro D hD
-    have hDAux5 : ∀ a q, D (W a (δ q)) = 0 := fun a q => by
-      rw [hEvalApply]; exact hD _ (IntermediateField.subset_adjoin _ _ ⟨_, rfl⟩)
+    have hDWZero : ∀ a q, D (W a (δ q)) = 0 := fun a q => by
+      rw [hWDelta]; exact hD _ (IntermediateField.subset_adjoin _ _ ⟨_, rfl⟩)
     refine hPreserves3 D fun u => ⟨∑ q, D (δ.repr u q) • δ q, fun i => ?_⟩
     rw [← hW, ← hW]
     conv_lhs => rw [← δ.sum_repr u]
     simp only [map_sum]
     refine Finset.sum_congr rfl fun q _ => ?_
-    simp only [map_smul, smul_eq_mul, Derivation.leibniz, hDAux5, mul_zero, zero_add]
+    simp only [map_smul, smul_eq_mul, Derivation.leibniz, hDWZero, mul_zero, zero_add]
     ring
   have halg : Algebra.IsAlgebraic K' K :=
-    ⟨fun x => isAlgebraic_of_derivations_vanish K' fun D hD => by rw [hAux D hD]; rfl⟩
+    ⟨fun x => isAlgebraic_of_derivations_vanish K' fun D hD => by rw [hDerivZero D hD]; rfl⟩
   haveI : Algebra.IsAlgebraic (Algebra.adjoin ℚ (Set.range r)) K :=
     IntermediateField.isAlgebraic_adjoin_iff_top.1 halg
-  obtain ⟨t, htSpec, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (Set.range r)
-  haveI : Finite t := ((Set.finite_range r).subset htSpec).to_subtype
+  obtain ⟨t, hSub, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (Set.range r)
+  haveI : Finite t := ((Set.finite_range r).subset hSub).to_subtype
   obtain ⟨basisD⟩ := nonempty_derivation_basis (ht.comp_equiv (Finite.equivFin t).symm)
   have hcard : Nat.card t = n := by
     have h1 := Module.finrank_eq_card_basis shiftDerivation
@@ -121,18 +121,18 @@ theorem exists_algIndep_det_ratios {K : Type} [Field K] [CharZero K] (hK : (⊤ 
     simp only [Fintype.card_fin] at h1 h2
     omega
   let e : t ≃ Fin n := (Finite.equivFin t).trans (finCongr hcard)
-  have hmem : ∀ s : Fin n, ∃ I, r I = (e.symm s : K) := fun s => htSpec (e.symm s).2
+  have hmem : ∀ s : Fin n, ∃ I, r I = (e.symm s : K) := fun s => hSub (e.symm s).2
   choose I hI using hmem
   refine ⟨n, shiftDerivation, Fin.cons J₀ I, hn, ?_, ?_⟩
-  · simpa only [Fin.cons_zero, hW] using hDetNe9
-  · have hFun : (fun s : Fin n =>
+  · simpa only [Fin.cons_zero, hW] using hDetNe
+  · have hDetFun : (fun s : Fin n =>
         (Matrix.of fun i j => ∑ l, V ((Fin.cons J₀ I : Fin (n + 1) → Fin n → Fin p) s.succ i) l * shiftDerivation j (z l)).det /
           (Matrix.of fun i j => ∑ l, V ((Fin.cons J₀ I : Fin (n + 1) → Fin n → Fin p) 0 i) l * shiftDerivation j (z l)).det) =
         ((↑) : t → K) ∘ e.symm := by
       funext s
       rw [Function.comp_apply, ← hI s]
       simp only [Fin.cons_succ, Fin.cons_zero, r, hW]
-    rw [hFun]
+    rw [hDetFun]
     exact (ht.comp_equiv e.symm).1
 
 end ArithmeticResults.LogCotangent2.NoNumberFieldSpecialisation

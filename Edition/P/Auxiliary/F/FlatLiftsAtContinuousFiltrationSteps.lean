@@ -28,7 +28,7 @@ theorem exists_approx_step_lift (x : S.X) (β : ℝ) {ϱ : ℝ} (hGammaLe10 : 0 
       -(norm2 z * √(val ((S.copyIndex x).step (β - ϱ)) - val ((S.copyIndex x).step (β + 2 * ϱ)))) ≤ S.adjustedDegree z T := by
   lift ϱ to ℝ≥0 using hGammaLe10.le
   obtain ⟨y, rep, least⟩ := S.exists_rep_ht_eq_D x
-  obtain ⟨ρ, component2, -⟩ := rep.1.range
+  obtain ⟨ρ, hRho, -⟩ := rep.1.range
   obtain ⟨a, ha⟩ : ∃ a : ℕ → ℤ, ∀ i, |(a i : ℝ) - β * S.lam i| ≤ 1 :=
     ⟨fun i => ⌈β * S.lam i⌉, fun i => abs_le.2 ⟨by linarith [Int.le_ceil (β * S.lam i)],
       by linarith [Int.ceil_lt_add_one (β * S.lam i)]⟩⟩
@@ -42,7 +42,7 @@ theorem exists_approx_step_lift (x : S.X) (β : ℝ) {ϱ : ℝ} (hGammaLe10 : 0 
     (by simpa only [add_div] using (tendsto_sequence ha).add (tendsto_sequence hk')) (by linarith)
   obtain ⟨midPoint, hm, hHeightLe⟩ := centeredMid_height_le_basePairing (k := k) (c := 2 * ϱ + 3) rep least a
     (S.eventually_one_le_lam.mono fun i hi => by push_cast; linarith [(hk i).2])
-  choose j hj hj' hWeightRelation2 using fun i => exists_step_degree_le_centered (a i) (k i) (rep.1.fin i) (component2 i) (pos i)
+  choose j hj hj' hWeightRelation2 using fun i => exists_step_degree_le_centered (a i) (k i) (rep.1.fin i) (hRho i) (pos i)
   have word := fun i => (rep.1.fin i).2 (j i)
   obtain ⟨tm, height⟩ := admissible_and_degree_bound_of_height hm.1 hGammaLe10 word fun i =>
     (mul_le_mul_of_nonneg_right (hk i).1 (neg_nonneg.2 (S.d.nonpos _ (word i)))).trans (hWeightRelation2 i)

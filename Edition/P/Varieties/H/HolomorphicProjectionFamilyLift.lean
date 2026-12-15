@@ -53,11 +53,11 @@ theorem exists_holomorphic_frame_projector [CompleteSpace A] (O : Set B) (P : B 
   have a (t : B) (m : t ∈ O) (u : IsUnit (P s + P t - 1)) := idempotent_inverse_identities (id s hs) (id t m) (Ring.mul_inverse_cancel _ u) (Ring.inverse_mul_cancel _ u)
   have key (t : B) (m : t ∈ O) (u : IsUnit (P s + P t - 1)) : ∃ L : B →L[ℂ] A, HasFDerivAt (fun t => w t * P s) L t ∧ ∀ v, L v = -(w t * (1 - P t)) * (θ t v * (w t * P s)) := by
     let M : A → B →L[ℂ] A := fun z => LinearMap.toContinuousLinearMap (LinearMap.mulLeft ℂ z ∘ₗ LinearMap.mulRight ℂ (w t * P s) ∘ₗ θ t)
-    have netParams : ContinuousAt w t := ContinuousAt.comp (f := fun t => P s + P t - 1) (NormedRing.inverse_continuousAt u.unit) (c t m)
+    have hWCont : ContinuousAt w t := ContinuousAt.comp (f := fun t => P s + P t - 1) (NormedRing.inverse_continuousAt u.unit) (c t m)
     have o₁ : (fun x => w x * ((P x - P t - ((1 - P t) * θ t (x - t) * P t + P t * θ' t (x - t) * (1 - P t))) * (w t * P s))) =o[𝓝 t] fun x => ‖x - t‖ := by
-      simpa only [one_mul, mul_one] using (netParams.isBigO_one ℝ).mul_isLittleO ((d t m).norm_right.mul_isBigO (isBigO_const_one ℝ (w t * P s) _))
+      simpa only [one_mul, mul_one] using (hWCont.isBigO_one ℝ).mul_isLittleO ((d t m).norm_right.mul_isBigO (isBigO_const_one ℝ (w t * P s) _))
     have o₂ : (fun x => (w x - w t) * M (1 - P t) (x - t)) =o[𝓝 t] fun x => ‖x - t‖ := by
-      simpa only [one_mul] using ((isLittleO_one_iff ℝ).2 (tendsto_sub_nhds_zero_iff.2 netParams)).mul_isBigO ((M (1 - P t)).isBigO_sub _ t).norm_right
+      simpa only [one_mul] using ((isLittleO_one_iff ℝ).2 (tendsto_sub_nhds_zero_iff.2 hWCont)).mul_isBigO ((M (1 - P t)).isBigO_sub _ t).norm_right
     refine ⟨M (-(w t * (1 - P t))), .of_isLittleO ((o₁.neg_left.sub o₂).of_norm_right.congr' ?_ EventuallyEq.rfl), fun _ => rfl⟩
     filter_upwards [(c t m).eventually (Units.isOpen.mem_nhds u)] with x hSndNondegenerate
     exact (inverse_product_difference_identity (Ring.mul_inverse_cancel _ u) (Ring.inverse_mul_cancel _ hSndNondegenerate) (a t m u).2.1).symm

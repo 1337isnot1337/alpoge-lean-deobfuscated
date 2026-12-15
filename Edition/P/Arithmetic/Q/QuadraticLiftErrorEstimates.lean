@@ -27,7 +27,7 @@ variable {F : Type} [Field F] {w : Valuation F Γ}
 
 theorem valuation_sq_add_mul_sq_of_odd_order {t : F} (ht : Odd (secondaryOrder (w t))) (a b : F) :
     w (a ^ 2 + t * b ^ 2) = max (w a ^ 2) (w t * w b ^ 2) := by
-  have hPos12 : w t ≠ 0 := by
+  have hWTNeZero : w t ≠ 0 := by
     intro h; rw [h] at ht; simp [secondaryOrder] at ht
   by_cases ha : a = 0
   · subst ha; simp
@@ -39,8 +39,7 @@ theorem valuation_sq_add_mul_sq_of_odd_order {t : F} (ht : Odd (secondaryOrder (
   rw [map_pow, map_mul, map_pow]
   intro h
   have h2 := congrArg secondaryOrder h
-  rw [pow_two, pow_two, valuation_order_mul32 ha' ha', valuation_order_mul32 hPos12 (mul_ne_zero hb' hb'),
-      valuation_order_mul32 hb' hb'] at h2
+  rw [pow_two, pow_two, valuation_order_mul32 ha' ha', valuation_order_mul32 hWTNeZero (mul_ne_zero hb' hb'), valuation_order_mul32 hb' hb'] at h2
   obtain ⟨k, hk⟩ := ht
   omega
 
@@ -104,39 +103,32 @@ def BoundedSquareDecomposition (r g A B C : F) : Prop :=
 
 variable {w δ t}
 
-theorem ApproximateDerivationAtTwo.valuation_two_le_valuation_one (H : ApproximateDerivationAtTwo w δ) :
-    w 2 ≤ w 1 := by rw [map_one]; exact H.small.le
+theorem ApproximateDerivationAtTwo.valuation_two_le_valuation_one (H : ApproximateDerivationAtTwo w δ) : w 2 ≤ w 1 := by rw [map_one]; exact H.small.le
 
-theorem ApproximateDerivationAtTwo.valuation_two_mul_le2 (H : ApproximateDerivationAtTwo w δ) {x y : F} (h :
-    w x ≤ w y) : w (2 * x) ≤ w y := by
+theorem ApproximateDerivationAtTwo.valuation_two_mul_le2 (H : ApproximateDerivationAtTwo w δ) {x y : F} (h : w x ≤ w y) : w (2 * x) ≤ w y := by
   rw [map_mul]; exact (mul_le_mul' H.valuation_two_le_valuation_one h).trans (by rw [map_one, one_mul])
 
-theorem ApproximateDerivationAtTwo.valuation_div_two_le2 (H : ApproximateDerivationAtTwo w δ) {x y : F} (h :
-    w x ≤ w (2 * y)) : w (x / 2) ≤ w y := by
+theorem ApproximateDerivationAtTwo.valuation_div_two_le2 (H : ApproximateDerivationAtTwo w δ) {x y : F} (h : w x ≤ w (2 * y)) : w (x / 2) ≤ w y := by
   have h2 : 0 < w 2 := by
     rw [zero_lt_iff]; exact (Valuation.ne_zero_iff w).mpr H.two
   rw [Valuation.map_div, div_le_iff₀ h2]; rw [map_mul] at h; rwa [mul_comm]
 
-theorem ApproximateDerivationAtTwo.hBezout3 (H : ApproximateDerivationAtTwo w δ) (x y : F) : w (δ (x * y) -
-    x * δ y - y * δ x) ≤ w (2 * (x * y)) := by
+theorem ApproximateDerivationAtTwo.hBezout3 (H : ApproximateDerivationAtTwo w δ) (x y : F) : w (δ (x * y) - x * δ y - y * δ x) ≤ w (2 * (x * y)) := by
   rw [map_mul, map_mul]; exact H.mul x y
 
-theorem ApproximateDerivationAtTwo.sq_error_le_two_mul (H : ApproximateDerivationAtTwo w δ) (x : F) :
-    w (δ (x ^ 2) - 2 * x * δ x) ≤ w (2 * x ^ 2) := by
+theorem ApproximateDerivationAtTwo.sq_error_le_two_mul (H : ApproximateDerivationAtTwo w δ) (x : F) : w (δ (x ^ 2) - 2 * x * δ x) ≤ w (2 * x ^ 2) := by
   have := H.hBezout3 x x
   rw [← pow_two] at this
   convert this using 2; ring
 
-theorem ApproximateDerivationAtTwo.valuation_add_defect_le_two_mul (H : ApproximateDerivationAtTwo w δ) {x y r :
-    F} (hx : w x ≤ w r) (hy : w y ≤ w r) :
+theorem ApproximateDerivationAtTwo.valuation_add_defect_le_two_mul (H : ApproximateDerivationAtTwo w δ) {x y r : F} (hx : w x ≤ w r) (hy : w y ≤ w r) :
     w (δ (x + y) - δ x - δ y) ≤ w (2 * r) := by
   rw [map_mul]; exact (H.add x y).trans (mul_le_mul' le_rfl (max_le hx hy))
 
 theorem ApproximateDerivationAtTwo.valuation_delta_two_sub_two_le (H : ApproximateDerivationAtTwo w δ) : w (δ 2 - 2) ≤ w (2 * 2) := by
   rw [map_mul]; exact H.prime
 
-theorem ApproximateDerivationAtTwo.valuation_x_le_of_decomposition (H : ApproximateDerivationAtTwo w δ) {r g A B C :
-    F} (hd : BoundedSquareDecomposition w t r g A B C) :
+theorem ApproximateDerivationAtTwo.valuation_x_le_of_decomposition (H : ApproximateDerivationAtTwo w δ) {r g A B C : F} (hd : BoundedSquareDecomposition w t r g A B C) :
     w (X δ t g A B C) ≤ w r := by
   obtain ⟨rfl, hA, hB, hC⟩ := hd
   have h2C : w (2 * C) ≤ w r := H.valuation_two_mul_le2 hC
@@ -149,17 +141,14 @@ theorem ApproximateDerivationAtTwo.valuation_x_le_of_decomposition (H : Approxim
       C * (δ 2 - 2) / 2 := by
     unfold X; field_simp [H.two]; ring
   rw [e]
-  refine valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le
-      (valuation_add_le ?_ ?_) ?_) ?_) ?_) ?_) ?_
+  refine valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le ?_ ?_) ?_) ?_) ?_) ?_) ?_
   · exact H.valuation_div_two_le2 (H.valuation_add_defect_le_two_mul hAB h2C)
   · exact H.valuation_div_two_le2 (H.valuation_add_defect_le_two_mul hA hB)
   · exact H.valuation_div_two_le2 ((H.sq_error_le_two_mul A).trans (valuation_mul_le_mul4 le_rfl hA))
   · exact H.valuation_div_two_le2 ((H.hBezout3 t (B ^ 2)).trans (valuation_mul_le_mul4 le_rfl hB))
-  · exact H.valuation_div_two_le2 ((valuation_mul_le_mul4 (le_refl (w t)) (H.sq_error_le_two_mul B)).trans
-      (valuation_le_of_eq2 (valuation_mul_le_mul4 le_rfl hB) (by ring) rfl))
+  · exact H.valuation_div_two_le2 ((valuation_mul_le_mul4 (le_refl (w t)) (H.sq_error_le_two_mul B)).trans (valuation_le_of_eq2 (valuation_mul_le_mul4 le_rfl hB) (by ring) rfl))
   · exact H.valuation_div_two_le2 ((H.hBezout3 2 C).trans (valuation_mul_le_mul4 le_rfl h2C))
-  · exact H.valuation_div_two_le2 ((valuation_mul_le_mul4 (le_refl (w C)) H.valuation_delta_two_sub_two_le).trans
-      (valuation_le_of_eq2 (valuation_mul_le_mul4 le_rfl h2C) (by ring) rfl))
+  · exact H.valuation_div_two_le2 ((valuation_mul_le_mul4 (le_refl (w C)) H.valuation_delta_two_sub_two_le).trans (valuation_le_of_eq2 (valuation_mul_le_mul4 le_rfl h2C) (by ring) rfl))
 
 end
 end quadratic_lift_estimates
@@ -167,36 +156,31 @@ namespace quadratic_lift_estimates
 section
 variable {F : Type} [Field F] {w : Valuation F Γ} {δ : F → F} {t : F}
 
-theorem ApproximateDerivationAtTwo.two_mul_of_sq_le_sq (H : ApproximateDerivationAtTwo w δ) {x r : F} (h :
-    w (x ^ 2) ≤ w (r ^ 2)) : HasSquareBound w r (2 * x) := by
+theorem ApproximateDerivationAtTwo.two_mul_of_sq_le_sq (H : ApproximateDerivationAtTwo w δ) {x r : F} (h : w (x ^ 2) ≤ w (r ^ 2)) : HasSquareBound w r (2 * x) := by
   have := valuation_mul_le_mul4 (le_refl (w 2)) (H.valuation_two_mul_le2 h)
   unfold HasSquareBound; exact valuation_le_of_eq2 this (by ring) rfl
 
 theorem block_of_sq_le {x r : F} (h : w (x ^ 2) ≤ w (2 * r ^ 2)) : HasSquareBound w r x := h
 
-theorem ApproximateDerivationAtTwo.scaled_mul_error_block (H : ApproximateDerivationAtTwo w δ) {k x y r :
-    F} (h : w ((k * x * y) ^ 2) ≤ w (r ^ 2)) :
+theorem ApproximateDerivationAtTwo.scaled_mul_error_block (H : ApproximateDerivationAtTwo w δ) {k x y r : F} (h : w ((k * x * y) ^ 2) ≤ w (r ^ 2)) :
     HasSquareBound w r (k * (δ (x * y) - x * δ y - y * δ x)) := by
   have h1 := val_sq_le_of_val_le (valuation_mul_le_mul4 (le_refl (w k)) (H.hBezout3 x y))
   have h2 := H.two_mul_of_sq_le_sq h
   unfold HasSquareBound at *; exact h1.trans (valuation_le_of_eq2 h2 (by ring) rfl)
 
-theorem ApproximateDerivationAtTwo.scaled_half_mul_error_block (H : ApproximateDerivationAtTwo w δ) {k x y r :
-    F} (h : w ((k * x * y) ^ 2) ≤ w (2 * r ^ 2)) :
+theorem ApproximateDerivationAtTwo.scaled_half_mul_error_block (H : ApproximateDerivationAtTwo w δ) {k x y r : F} (h : w ((k * x * y) ^ 2) ≤ w (2 * r ^ 2)) :
     HasSquareBound w r (k * (δ (x * y) - x * δ y - y * δ x) / 2) := by
   have h1 := valuation_mul_le_mul4 (le_refl (w k)) (H.hBezout3 x y)
   have h2 := val_sq_le_of_val_le (H.valuation_div_two_le2 (valuation_le_of_eq2 h1 rfl (show k * (2 * (x * y)) = 2 * (k * x * y) by ring)))
   unfold HasSquareBound; exact h2.trans h
 
-theorem ApproximateDerivationAtTwo.scaled_half_sq_error_block (H : ApproximateDerivationAtTwo w δ) {k x r :
-    F} (h : w ((k * x ^ 2) ^ 2) ≤ w (2 * r ^ 2)) :
+theorem ApproximateDerivationAtTwo.scaled_half_sq_error_block (H : ApproximateDerivationAtTwo w δ) {k x r : F} (h : w ((k * x ^ 2) ^ 2) ≤ w (2 * r ^ 2)) :
     HasSquareBound w r (k * (δ (x ^ 2) - 2 * x * δ x) / 2) := by
   have h1 := valuation_mul_le_mul4 (le_refl (w k)) (H.sq_error_le_two_mul x)
   have h2 := val_sq_le_of_val_le (H.valuation_div_two_le2 (valuation_le_of_eq2 h1 rfl (show k * (2 * x ^ 2) = 2 * (k * x ^ 2) by ring)))
   unfold HasSquareBound; exact h2.trans h
 
-theorem ApproximateDerivationAtTwo.scaled_half_two_error_block (H : ApproximateDerivationAtTwo w δ) {k r :
-    F} (h : w (k ^ 2) ≤ w (r ^ 2)) :
+theorem ApproximateDerivationAtTwo.scaled_half_two_error_block (H : ApproximateDerivationAtTwo w δ) {k r : F} (h : w (k ^ 2) ≤ w (r ^ 2)) :
     HasSquareBound w r (k * (δ 2 - 2) / 2) := by
   have h1 := valuation_mul_le_mul4 (le_refl (w k)) H.valuation_delta_two_sub_two_le
   have h2 := val_sq_le_of_val_le (H.valuation_div_two_le2 (valuation_le_of_eq2 h1 rfl (show k * (2 * 2) = 2 * (2 * k) by ring)))
@@ -208,23 +192,21 @@ theorem exists_max_valuation_of_two (x y : F) : ∃ s, w x ≤ w s ∧ w y ≤ w
   · exact ⟨y, h, le_rfl, Or.inr rfl⟩
   · exact ⟨x, le_rfl, h, Or.inl rfl⟩
 
-theorem ApproximateDerivationAtTwo.scaled_add_error_block (H : ApproximateDerivationAtTwo w δ) {k x y r :
-    F} (hx : w ((k * x) ^ 2) ≤ w (r ^ 2))
+theorem ApproximateDerivationAtTwo.scaled_add_error_block (H : ApproximateDerivationAtTwo w δ) {k x y r : F} (hx : w ((k * x) ^ 2) ≤ w (r ^ 2))
     (hy : w ((k * y) ^ 2) ≤ w (r ^ 2)) : HasSquareBound w r (k * (δ (x + y) - δ x - δ y)) := by
-  obtain ⟨s, hxs, hBoundE2, hs⟩ := exists_max_valuation_of_two (w := w) x y
-  have h1 := val_sq_le_of_val_le (valuation_mul_le_mul4 (le_refl (w k)) (H.valuation_add_defect_le_two_mul hxs hBoundE2))
-  have hEqOn : w ((k * s) ^ 2) ≤ w (r ^ 2) := by rcases hs with rfl | rfl <;> assumption
-  have h2 := H.two_mul_of_sq_le_sq hEqOn
+  obtain ⟨s, hxs, hYMem40, hs⟩ := exists_max_valuation_of_two (w := w) x y
+  have h1 := val_sq_le_of_val_le (valuation_mul_le_mul4 (le_refl (w k)) (H.valuation_add_defect_le_two_mul hxs hYMem40))
+  have hSqLe31 : w ((k * s) ^ 2) ≤ w (r ^ 2) := by rcases hs with rfl | rfl <;> assumption
+  have h2 := H.two_mul_of_sq_le_sq hSqLe31
   unfold HasSquareBound at *; exact h1.trans (valuation_le_of_eq2 h2 (by ring) rfl)
 
-theorem ApproximateDerivationAtTwo.scaled_half_add_error_block (H : ApproximateDerivationAtTwo w δ) {k x y r :
-    F} (hx : w ((k * x) ^ 2) ≤ w (2 * r ^ 2))
+theorem ApproximateDerivationAtTwo.scaled_half_add_error_block (H : ApproximateDerivationAtTwo w δ) {k x y r : F} (hx : w ((k * x) ^ 2) ≤ w (2 * r ^ 2))
     (hy : w ((k * y) ^ 2) ≤ w (2 * r ^ 2)) : HasSquareBound w r (k * (δ (x + y) - δ x - δ y) / 2) := by
-  obtain ⟨s, hxs, hBoundE2, hs⟩ := exists_max_valuation_of_two (w := w) x y
-  have h1 := valuation_mul_le_mul4 (le_refl (w k)) (H.valuation_add_defect_le_two_mul hxs hBoundE2)
+  obtain ⟨s, hxs, hYMem40, hs⟩ := exists_max_valuation_of_two (w := w) x y
+  have h1 := valuation_mul_le_mul4 (le_refl (w k)) (H.valuation_add_defect_le_two_mul hxs hYMem40)
   have h2 := val_sq_le_of_val_le (H.valuation_div_two_le2 (valuation_le_of_eq2 h1 rfl (show k * (2 * s) = 2 * (k * s) by ring)))
-  have hEqOn : w ((k * s) ^ 2) ≤ w (2 * r ^ 2) := by rcases hs with rfl | rfl <;> assumption
-  unfold HasSquareBound; exact h2.trans hEqOn
+  have hSqLe31 : w ((k * s) ^ 2) ≤ w (2 * r ^ 2) := by rcases hs with rfl | rfl <;> assumption
+  unfold HasSquareBound; exact h2.trans hSqLe31
 
 theorem HasSquareBound.le (H : ApproximateDerivationAtTwo w δ) {r x : F} (h : HasSquareBound w r x) : w x ≤ w r :=
   valuation_le_of_sq_le_sq (h.trans (H.valuation_two_mul_le2 le_rfl))
@@ -238,8 +220,7 @@ variable {F : Type} [Field F] {w : Valuation F Γ} {δ : F → F} {t : F}
 theorem ApproximateDerivationAtTwo.drop (H : ApproximateDerivationAtTwo w δ) {x y : F} (h : w x ≤ w (2 * y)) : w x ≤ w y :=
   h.trans (H.valuation_two_mul_le2 le_rfl)
 
-theorem ApproximateDerivationAtTwo.square_terms_le_of_odd_order (H : ApproximateDerivationAtTwo w δ) (ht :
-    Odd (secondaryOrder (w t))) {r A B α β D : F}
+theorem ApproximateDerivationAtTwo.square_terms_le_of_odd_order (H : ApproximateDerivationAtTwo w δ) (ht : Odd (secondaryOrder (w t))) {r A B α β D : F}
     (he : α ^ 2 + t * β ^ 2 = 2 * D - 2 * (A * α) - 2 * (t * B * β))
     (hA : w (A ^ 2) ≤ w r) (hB : w (t * B ^ 2) ≤ w r) (hD : w D ≤ w r) :
     w (α ^ 2) ≤ w (2 * r) ∧ w (t * β ^ 2) ≤ w (2 * r) := by
@@ -255,10 +236,10 @@ theorem ApproximateDerivationAtTwo.square_terms_le_of_odd_order (H : Approximate
     · rw [h0]; exact zero_le
     have h1 := (valuation_mul_le_mul4 h h).trans (valuation_le_of_eq2 (valuation_mul_le_mul4 (le_refl (w (2 * 2))) hu) (by ring)
       (show (2 : F) * 2 * (r * (α ^ 2 + t * β ^ 2)) = 2 * 2 * r * (α ^ 2 + t * β ^ 2) by ring))
-    have hFirst : w (α ^ 2 + t * β ^ 2) * w (α ^ 2 + t * β ^ 2) ≤
+    have hNormProductLe : w (α ^ 2 + t * β ^ 2) * w (α ^ 2 + t * β ^ 2) ≤
         w (2 * 2 * r) * w (α ^ 2 + t * β ^ 2) := by
       rw [← map_mul, ← map_mul]; exact h1
-    exact (le_of_mul_le_mul_right hFirst (zero_lt_iff.mpr h0)).trans
+    exact (le_of_mul_le_mul_right hNormProductLe (zero_lt_iff.mpr h0)).trans
       (valuation_le_of_eq2 (H.valuation_two_mul_le2 (le_refl (w (2 * r)))) (by ring) rfl)
   have hle : w (α ^ 2 + t * β ^ 2) ≤
       max (max (w (2 * D)) (w (2 * (A * α)))) (w (2 * (t * B * β))) := by
@@ -269,12 +250,11 @@ theorem ApproximateDerivationAtTwo.square_terms_le_of_odd_order (H : Approximate
     · exact key (A * α) (valuation_le_of_eq2 (valuation_mul_le_mul4 hA hα) (by ring) rfl) h'
   · exact key (t * B * β) (valuation_le_of_eq2 (valuation_mul_le_mul4 hB hβ) (by ring) rfl) h
 
-theorem ApproximateDerivationAtTwo.valuation_quadratic_lift_sub_le [CharZero F] (H : ApproximateDerivationAtTwo w δ)
-    (ht : Odd (secondaryOrder (w t))) {r g A B C A' B' C' : F}
+theorem ApproximateDerivationAtTwo.valuation_quadratic_lift_sub_le [CharZero F] (H : ApproximateDerivationAtTwo w δ) (ht : Odd (secondaryOrder (w t))) {r g A B C A' B' C' : F}
     (h1 : BoundedSquareDecomposition w t r g A B C) (h2 : BoundedSquareDecomposition w t r g A' B' C') :
     w (Q δ t g A' B' C' - Q δ t g A B C) ≤ w (2 * r ^ 2) := by
   obtain ⟨hg1, hA, hB, hC⟩ := h1
-  have hBasicBound : BoundedSquareDecomposition w t r g A B C := ⟨hg1, hA, hB, hC⟩
+  have hApproachData : BoundedSquareDecomposition w t r g A B C := ⟨hg1, hA, hB, hC⟩
   obtain ⟨hg2, hA', hB', hC'⟩ := h2
   obtain ⟨α, rfl⟩ : ∃ α, A' = A + α := ⟨A' - A, by ring⟩
   obtain ⟨β, rfl⟩ : ∃ β, B' = B + β := ⟨B' - B, by ring⟩
@@ -285,19 +265,18 @@ theorem ApproximateDerivationAtTwo.valuation_quadratic_lift_sub_le [CharZero F] 
   have he : α ^ 2 + t * β ^ 2 = 2 * D - 2 * (A * α) - 2 * (t * B * β) := by
     linear_combination hg1 - hg2
   obtain ⟨hα, hβ⟩ := H.square_terms_le_of_odd_order ht he hA hB hD
-  have hNondegCoord3 : w ((A * α) ^ 2) ≤ w (r ^ 2) := H.drop (valuation_le_of_eq2 (valuation_mul_le_mul4 hA hα) (by ring) (by ring))
-  have hSquareBound4 : w ((t * B * β) ^ 2) ≤ w (r ^ 2) := H.drop (valuation_le_of_eq2 (valuation_mul_le_mul4 hB hβ) (by ring) (by ring))
+  have hAlphaSqLe : w ((A * α) ^ 2) ≤ w (r ^ 2) := H.drop (valuation_le_of_eq2 (valuation_mul_le_mul4 hA hα) (by ring) (by ring))
+  have hBetaSqLe : w ((t * B * β) ^ 2) ≤ w (r ^ 2) := H.drop (valuation_le_of_eq2 (valuation_mul_le_mul4 hB hβ) (by ring) (by ring))
   have hα2 : w ((α ^ 2) ^ 2) ≤ w (2 * r ^ 2) :=
     H.drop (valuation_le_of_eq2 (val_sq_le_of_val_le hα) rfl (by ring))
-  have hBetaLower : w ((t * β ^ 2) ^ 2) ≤ w (2 * r ^ 2) :=
+  have hBetaQuarticLe : w ((t * β ^ 2) ^ 2) ≤ w (2 * r ^ 2) :=
     H.drop (valuation_le_of_eq2 (val_sq_le_of_val_le hβ) rfl (by ring))
-  have hU : HasSquareBound w r (2 * (A * α) + α ^ 2) := (H.two_mul_of_sq_le_sq hNondegCoord3).add hα2
+  have hU : HasSquareBound w r (2 * (A * α) + α ^ 2) := (H.two_mul_of_sq_le_sq hAlphaSqLe).add hα2
   have hW : HasSquareBound w r (t * (2 * (B * β) + β ^ 2)) :=
-    ((H.two_mul_of_sq_le_sq hSquareBound4).add hBetaLower).congr (by ring)
-  have hStepLe2 : w (2 * (A * α) + α ^ 2) ≤ w (2 * r) := valuation_add_le (valuation_mul_le_mul4 le_rfl
-      (valuation_le_of_sq_le_sq hNondegCoord3)) hα
-  have hAux6 : w (t * (2 * (B * β) + β ^ 2)) ≤ w (2 * r) :=
-    valuation_le_of_eq2 (valuation_add_le (valuation_mul_le_mul4 le_rfl (valuation_le_of_sq_le_sq hSquareBound4)) hβ) (by ring) rfl
+    ((H.two_mul_of_sq_le_sq hBetaSqLe).add hBetaQuarticLe).congr (by ring)
+  have hAlphaShiftLe : w (2 * (A * α) + α ^ 2) ≤ w (2 * r) := valuation_add_le (valuation_mul_le_mul4 le_rfl (valuation_le_of_sq_le_sq hAlphaSqLe)) hα
+  have hBetaShiftLe : w (t * (2 * (B * β) + β ^ 2)) ≤ w (2 * r) :=
+    valuation_le_of_eq2 (valuation_add_le (valuation_mul_le_mul4 le_rfl (valuation_le_of_sq_le_sq hBetaSqLe)) hβ) (by ring) rfl
   have hδ : δ (2 * D) = δ (2 * (A * α) + α ^ 2 + t * (2 * (B * β) + β ^ 2)) :=
     congrArg δ (by linear_combination -he)
   have hX : HasSquareBound w r (X δ t g (A + α) (B + β) C' - X δ t g A B (C' + D)) := by
@@ -331,25 +310,22 @@ theorem ApproximateDerivationAtTwo.valuation_quadratic_lift_sub_le [CharZero F] 
         (H.drop (valuation_le_of_eq2 (valuation_mul_le_mul4 hA' hα) (by ring) (by ring)))
     · exact H.scaled_add_error_block (valuation_le_of_eq2 (valuation_mul_le_mul4 hB' hB) (by ring) (by ring))
         (H.drop (valuation_le_of_eq2 (valuation_mul_le_mul4 hB' hβ) (by ring) (by ring)))
-    · exact H.scaled_add_error_block (valuation_le_of_eq2 (val_sq_le_of_val_le hC') (by ring) rfl)
-        (valuation_le_of_eq2 (val_sq_le_of_val_le hD) (by ring) rfl)
+    · exact H.scaled_add_error_block (valuation_le_of_eq2 (val_sq_le_of_val_le hC') (by ring) rfl) (valuation_le_of_eq2 (val_sq_le_of_val_le hD) (by ring) rfl)
     · exact H.scaled_half_mul_error_block (valuation_le_of_eq2 (H.two_mul_of_sq_le_sq (val_sq_le_of_val_le hD)) (by ring) rfl)
     · exact H.scaled_half_two_error_block (valuation_le_of_eq2 (val_sq_le_of_val_le hD) (by ring) rfl)
     · exact H.scaled_half_add_error_block (valuation_le_of_eq2 hU (by ring) rfl) (valuation_le_of_eq2 hW (by ring) rfl)
-    · exact H.scaled_mul_error_block (valuation_le_of_eq2 hNondegCoord3 (by ring) rfl)
-    · exact H.scaled_half_two_error_block hNondegCoord3
-    · exact H.scaled_half_mul_error_block (valuation_le_of_eq2 (H.two_mul_of_sq_le_sq hNondegCoord3) (by ring) rfl)
-    · exact H.scaled_half_add_error_block (valuation_le_of_eq2 (H.two_mul_of_sq_le_sq hNondegCoord3) (by ring) rfl)
-        (valuation_le_of_eq2 hα2 (by ring) rfl)
+    · exact H.scaled_mul_error_block (valuation_le_of_eq2 hAlphaSqLe (by ring) rfl)
+    · exact H.scaled_half_two_error_block hAlphaSqLe
+    · exact H.scaled_half_mul_error_block (valuation_le_of_eq2 (H.two_mul_of_sq_le_sq hAlphaSqLe) (by ring) rfl)
+    · exact H.scaled_half_add_error_block (valuation_le_of_eq2 (H.two_mul_of_sq_le_sq hAlphaSqLe) (by ring) rfl) (valuation_le_of_eq2 hα2 (by ring) rfl)
     · exact H.scaled_half_sq_error_block (valuation_le_of_eq2 hα2 (by ring) rfl)
     · exact H.scaled_half_mul_error_block (valuation_le_of_eq2 hW (by ring) rfl)
-    · exact H.scaled_mul_error_block (valuation_le_of_eq2 hSquareBound4 (by ring) rfl)
-    · exact H.scaled_half_two_error_block (valuation_le_of_eq2 hSquareBound4 (by ring) rfl)
-    · exact H.scaled_half_mul_error_block (valuation_le_of_eq2 (H.two_mul_of_sq_le_sq hSquareBound4) (by ring) rfl)
-    · exact H.scaled_half_add_error_block (valuation_le_of_eq2 (H.two_mul_of_sq_le_sq hSquareBound4) (by ring) rfl)
-        (valuation_le_of_eq2 hBetaLower (by ring) rfl)
-    · exact H.scaled_half_sq_error_block (valuation_le_of_eq2 hBetaLower (by ring) rfl)
-  have hX1 := H.valuation_x_le_of_decomposition hBasicBound
+    · exact H.scaled_mul_error_block (valuation_le_of_eq2 hBetaSqLe (by ring) rfl)
+    · exact H.scaled_half_two_error_block (valuation_le_of_eq2 hBetaSqLe (by ring) rfl)
+    · exact H.scaled_half_mul_error_block (valuation_le_of_eq2 (H.two_mul_of_sq_le_sq hBetaSqLe) (by ring) rfl)
+    · exact H.scaled_half_add_error_block (valuation_le_of_eq2 (H.two_mul_of_sq_le_sq hBetaSqLe) (by ring) rfl) (valuation_le_of_eq2 hBetaQuarticLe (by ring) rfl)
+    · exact H.scaled_half_sq_error_block (valuation_le_of_eq2 hBetaQuarticLe (by ring) rfl)
+  have hX1 := H.valuation_x_le_of_decomposition hApproachData
   have e : Q δ t g (A + α) (B + β) C' - Q δ t g A B (C' + D) =
       A ^ 2 * (t * (2 * (B * β) + β ^ 2)) + (2 * (A * α) + α ^ 2) * (t * B ^ 2) +
       (2 * (A * α) + α ^ 2) * (t * (2 * (B * β) + β ^ 2)) +
@@ -358,9 +334,9 @@ theorem ApproximateDerivationAtTwo.valuation_quadratic_lift_sub_le [CharZero F] 
     unfold Q; ring
   rw [e]
   refine valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le ?_ ?_) ?_) hX) ?_
-  · exact valuation_le_of_eq2 (valuation_mul_le_mul4 hA hAux6) rfl (by ring)
-  · exact valuation_le_of_eq2 (valuation_mul_le_mul4 hStepLe2 hB) rfl (by ring)
-  · exact H.drop (valuation_le_of_eq2 (valuation_mul_le_mul4 hStepLe2 hAux6) rfl (by ring))
+  · exact valuation_le_of_eq2 (valuation_mul_le_mul4 hA hBetaShiftLe) rfl (by ring)
+  · exact valuation_le_of_eq2 (valuation_mul_le_mul4 hAlphaShiftLe hB) rfl (by ring)
+  · exact H.drop (valuation_le_of_eq2 (valuation_mul_le_mul4 hAlphaShiftLe hBetaShiftLe) rfl (by ring))
   · exact valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (le_refl (w 2)) hX1) (HasSquareBound.le H hX)) rfl (by ring)
 
 end
@@ -369,51 +345,46 @@ namespace quadratic_lift_estimates
 section
 variable {F : Type} [Field F] {w : Valuation F Γ} {δ : F → F} {t : F}
 
-theorem BoundedSquareDecomposition.mono {s r g A B C : F} (h : BoundedSquareDecomposition w t s g A B C) (hs :
-    w s ≤ w r) : BoundedSquareDecomposition w t r g A B C :=
+theorem BoundedSquareDecomposition.mono {s r g A B C : F} (h : BoundedSquareDecomposition w t s g A B C) (hs : w s ≤ w r) : BoundedSquareDecomposition w t r g A B C :=
   ⟨h.1, h.2.1.trans hs, h.2.2.1.trans hs, h.2.2.2.trans hs⟩
 
-theorem ApproximateDerivationAtTwo.scaled_sub_add_error_block (H : ApproximateDerivationAtTwo w δ) {k x y r :
-    F} (hx : w ((k * (x - y)) ^ 2) ≤ w (r ^ 2))
+theorem ApproximateDerivationAtTwo.scaled_sub_add_error_block (H : ApproximateDerivationAtTwo w δ) {k x y r : F} (hx : w ((k * (x - y)) ^ 2) ≤ w (r ^ 2))
     (hy : w ((k * y) ^ 2) ≤ w (r ^ 2)) : HasSquareBound w r (k * (δ x - δ (x - y) - δ y)) := by
   have := H.scaled_add_error_block hx hy; rwa [sub_add_cancel] at this
 
-theorem ApproximateDerivationAtTwo.bounded_decomposition_add (H : ApproximateDerivationAtTwo w δ) {r g h a b c a' b' c' :
-    F} (hg : BoundedSquareDecomposition w t r g a b c)
+theorem ApproximateDerivationAtTwo.bounded_decomposition_add (H : ApproximateDerivationAtTwo w δ) {r g h a b c a' b' c' : F} (hg : BoundedSquareDecomposition w t r g a b c)
     (hh : BoundedSquareDecomposition w t r h a' b' c') :
     BoundedSquareDecomposition w t r (g + h) (a + a') (b + b') (c + c' - (a * a' + t * (b * b'))) := by
   obtain ⟨rfl, ha, hb, hc⟩ := hg
   obtain ⟨rfl, ha', hb', hc'⟩ := hh
-  have haLe : w (a * a') ≤ w r := valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 ha ha') (by ring) (by ring))
-  have hbSq : w (t * (b * b')) ≤ w r := valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 hb hb') (by ring) (by ring))
+  have hProdLe42 : w (a * a') ≤ w r := valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 ha ha') (by ring) (by ring))
+  have hTProdLe : w (t * (b * b')) ≤ w r := valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 hb hb') (by ring) (by ring))
   refine ⟨by ring, ?_, ?_, ?_⟩
-  · exact valuation_le_of_eq2 (valuation_add_le (valuation_add_le ha ha') (H.valuation_two_mul_le2 haLe)) (by ring) rfl
-  · exact valuation_le_of_eq2 (valuation_add_le (valuation_add_le hb hb') (H.valuation_two_mul_le2 hbSq)) (by ring) rfl
-  · exact Valuation.map_sub_le w (valuation_add_le hc hc') (valuation_add_le haLe hbSq)
+  · exact valuation_le_of_eq2 (valuation_add_le (valuation_add_le ha ha') (H.valuation_two_mul_le2 hProdLe42)) (by ring) rfl
+  · exact valuation_le_of_eq2 (valuation_add_le (valuation_add_le hb hb') (H.valuation_two_mul_le2 hTProdLe)) (by ring) rfl
+  · exact Valuation.map_sub_le w (valuation_add_le hc hc') (valuation_add_le hProdLe42 hTProdLe)
 
-theorem ApproximateDerivationAtTwo.quadratic_add_error_bound [CharZero F] (H : ApproximateDerivationAtTwo w δ)
-    {r g h a b c a' b' c' : F} (hg : BoundedSquareDecomposition w t r g a b c)
+theorem ApproximateDerivationAtTwo.quadratic_add_error_bound [CharZero F] (H : ApproximateDerivationAtTwo w δ) {r g h a b c a' b' c' : F} (hg : BoundedSquareDecomposition w t r g a b c)
     (hh : BoundedSquareDecomposition w t r h a' b' c') (hgr : w g ≤ w r) (hhBound2 : w h ≤ w r) :
     w (Q δ t (g + h) (a + a') (b + b') (c + c' - (a * a' + t * (b * b'))) - Q δ t g a b c -
       Q δ t h a' b' c' - g * h - ((δ (g + h) - δ g - δ h) / 2) ^ 2) ≤ w (2 * r ^ 2) := by
   have hs := H.bounded_decomposition_add hg hh
-  have hNondegenerate5 := H.valuation_x_le_of_decomposition hg
-  have hCAgreement := H.valuation_x_le_of_decomposition hh
+  have hgSize := H.valuation_x_le_of_decomposition hg
+  have hhSize := H.valuation_x_le_of_decomposition hh
   have hE : w ((δ (g + h) - δ g - δ h) / 2) ≤ w r := H.valuation_div_two_le2 (H.valuation_add_defect_le_two_mul hgr hhBound2)
   obtain ⟨hg', ha, hb, hc⟩ := hg
   obtain ⟨hh', ha', hb', hc'⟩ := hh
   have hCs := hs.2.2.2
   have hAs := hs.2.1
   have hBs := hs.2.2.1
-  have haLe : w (a * a') ≤ w r := valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 ha ha') (by ring) (by ring))
-  have hbSq : w (t * (b * b')) ≤ w r := valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 hb hb') (by ring) (by ring))
-  have hP : w (a * a' + t * (b * b')) ≤ w r := valuation_add_le haLe hbSq
-  set HasBoundedAlgCoords := X δ t (g + h) (a + a') (b + b') (c + c' - (a * a' + t * (b * b')))
+  have hProdLe42 : w (a * a') ≤ w r := valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 ha ha') (by ring) (by ring))
+  have hTProdLe : w (t * (b * b')) ≤ w r := valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 hb hb') (by ring) (by ring))
+  have hP : w (a * a' + t * (b * b')) ≤ w r := valuation_add_le hProdLe42 hTProdLe
+  set combinedX := X δ t (g + h) (a + a') (b + b') (c + c' - (a * a' + t * (b * b')))
   set auxX := X δ t g a b c
-  set weightedPointHeight := X δ t h a' b' c'
-  have hDataZ : HasSquareBound w r (HasBoundedAlgCoords - (auxX + weightedPointHeight + ((δ (g + h) - δ g -
-      δ h) / 2) + (a * a' + t * (b * b')))) := by
-    have e : HasBoundedAlgCoords - (auxX + weightedPointHeight + ((δ (g + h) - δ g - δ h) / 2) + (a * a' + t * (b * b'))) =
+  set rightX := X δ t h a' b' c'
+  have hDataZ : HasSquareBound w r (combinedX - (auxX + rightX + ((δ (g + h) - δ g - δ h) / 2) + (a * a' + t * (b * b')))) := by
+    have e : combinedX - (auxX + rightX + ((δ (g + h) - δ g - δ h) / 2) + (a * a' + t * (b * b'))) =
         -(a + a') * (δ (a + a') - δ a - δ a') +
         -(t * (b + b')) * (δ (b + b') - δ b - δ b') +
         -1 * (δ (c + c') - δ c - δ c') +
@@ -422,71 +393,59 @@ theorem ApproximateDerivationAtTwo.quadratic_add_error_bound [CharZero F] (H : A
         1 * (δ (a * a') - a * δ a' - a' * δ a) +
         t * (δ (b * b') - b * δ b' - b' * δ b) +
         1 * (δ (t * (b * b')) - t * δ (b * b') - b * b' * δ t) := by
-      simp only [HasBoundedAlgCoords, auxX, weightedPointHeight, X]; ring
+      simp only [combinedX, auxX, rightX, X]; ring
     rw [e]
     repeat' refine HasSquareBound.add ?_ ?_
-    · exact H.scaled_add_error_block (valuation_le_of_eq2 (valuation_mul_le_mul4 hAs ha) (by ring) (by ring))
-        (valuation_le_of_eq2 (valuation_mul_le_mul4 hAs ha') (by ring) (by ring))
-    · exact H.scaled_add_error_block (valuation_le_of_eq2 (valuation_mul_le_mul4 hBs hb) (by ring) (by ring))
-        (valuation_le_of_eq2 (valuation_mul_le_mul4 hBs hb') (by ring) (by ring))
-    · exact H.scaled_add_error_block (valuation_le_of_eq2 (val_sq_le_of_val_le hc) (by ring) rfl)
-        (valuation_le_of_eq2 (val_sq_le_of_val_le hc') (by ring) rfl)
-    · exact H.scaled_sub_add_error_block (valuation_le_of_eq2 (val_sq_le_of_val_le hCs) (by ring) rfl)
-        (valuation_le_of_eq2 (val_sq_le_of_val_le hP) (by ring) rfl)
-    · exact H.scaled_add_error_block (valuation_le_of_eq2 (val_sq_le_of_val_le haLe) (by ring) rfl)
-        (valuation_le_of_eq2 (val_sq_le_of_val_le hbSq) (by ring) rfl)
-    · exact H.scaled_mul_error_block (valuation_le_of_eq2 (val_sq_le_of_val_le haLe) (by ring) rfl)
-    · exact H.scaled_mul_error_block (valuation_le_of_eq2 (val_sq_le_of_val_le hbSq) (by ring) rfl)
-    · exact H.scaled_mul_error_block (valuation_le_of_eq2 (val_sq_le_of_val_le hbSq) (by ring) rfl)
-  have hY : w (auxX + weightedPointHeight + ((δ (g + h) - δ g - δ h) / 2) + (a * a' + t * (b * b'))) ≤ w r := valuation_add_le
-      (valuation_add_le (valuation_add_le hNondegenerate5 hCAgreement) hE) hP
-  have hOneLeZ := HasSquareBound.le H hDataZ
+    · exact H.scaled_add_error_block (valuation_le_of_eq2 (valuation_mul_le_mul4 hAs ha) (by ring) (by ring)) (valuation_le_of_eq2 (valuation_mul_le_mul4 hAs ha') (by ring) (by ring))
+    · exact H.scaled_add_error_block (valuation_le_of_eq2 (valuation_mul_le_mul4 hBs hb) (by ring) (by ring)) (valuation_le_of_eq2 (valuation_mul_le_mul4 hBs hb') (by ring) (by ring))
+    · exact H.scaled_add_error_block (valuation_le_of_eq2 (val_sq_le_of_val_le hc) (by ring) rfl) (valuation_le_of_eq2 (val_sq_le_of_val_le hc') (by ring) rfl)
+    · exact H.scaled_sub_add_error_block (valuation_le_of_eq2 (val_sq_le_of_val_le hCs) (by ring) rfl) (valuation_le_of_eq2 (val_sq_le_of_val_le hP) (by ring) rfl)
+    · exact H.scaled_add_error_block (valuation_le_of_eq2 (val_sq_le_of_val_le hProdLe42) (by ring) rfl) (valuation_le_of_eq2 (val_sq_le_of_val_le hTProdLe) (by ring) rfl)
+    · exact H.scaled_mul_error_block (valuation_le_of_eq2 (val_sq_le_of_val_le hProdLe42) (by ring) rfl)
+    · exact H.scaled_mul_error_block (valuation_le_of_eq2 (val_sq_le_of_val_le hTProdLe) (by ring) rfl)
+    · exact H.scaled_mul_error_block (valuation_le_of_eq2 (val_sq_le_of_val_le hTProdLe) (by ring) rfl)
+  have hY : w (auxX + rightX + ((δ (g + h) - δ g - δ h) / 2) + (a * a' + t * (b * b'))) ≤ w r := valuation_add_le
+      (valuation_add_le (valuation_add_le hgSize hhSize) hE) hP
+  have hBlockLe4 := HasSquareBound.le H hDataZ
   have e0 : Q δ t (g + h) (a + a') (b + b') (c + c' - (a * a' + t * (b * b'))) - Q δ t g a b c - Q δ
       t h a' b' c' -
-      g * h - ((δ (g + h) - δ g - δ h) / 2) ^ 2 = ((a + a') ^ 2 * t * (b + b') ^ 2 + HasBoundedAlgCoords ^ 2) - (a ^
+      g * h - ((δ (g + h) - δ g - δ h) / 2) ^ 2 = ((a + a') ^ 2 * t * (b + b') ^ 2 + combinedX ^ 2) - (a ^
           2 * t * b ^ 2 + auxX ^ 2) -
-      (a' ^ 2 * t * b' ^ 2 + weightedPointHeight ^ 2) - g * h - ((δ (g + h) - δ g - δ h) / 2) ^ 2 := rfl
-  have e : ((a + a') ^ 2 * t * (b + b') ^ 2 + HasBoundedAlgCoords ^ 2) - (a ^ 2 * t * b ^ 2 + auxX ^ 2) -
-      (a' ^ 2 * t * b' ^ 2 + weightedPointHeight ^ 2) - g * h - ((δ (g + h) - δ g - δ h) / 2) ^ 2 =
-          (HasBoundedAlgCoords - (auxX + weightedPointHeight +
+      (a' ^ 2 * t * b' ^ 2 + rightX ^ 2) - g * h - ((δ (g + h) - δ g - δ h) / 2) ^ 2 := rfl
+  have e : ((a + a') ^ 2 * t * (b + b') ^ 2 + combinedX ^ 2) - (a ^ 2 * t * b ^ 2 + auxX ^ 2) -
+      (a' ^ 2 * t * b' ^ 2 + rightX ^ 2) - g * h - ((δ (g + h) - δ g - δ h) / 2) ^ 2 = (combinedX - (auxX + rightX +
           ((δ (g + h) - δ g - δ h) / 2) + (a * a' + t * (b * b')))) ^ 2 +
-      2 * ((auxX + weightedPointHeight + ((δ (g + h) - δ g - δ h) / 2) + (a * a' + t * (b * b'))) *
-          (HasBoundedAlgCoords - (auxX + weightedPointHeight +
+      2 * ((auxX + rightX + ((δ (g + h) - δ g - δ h) / 2) + (a * a' + t * (b * b'))) * (combinedX - (auxX + rightX +
           ((δ (g + h) - δ g - δ h) / 2) + (a * a' + t * (b * b'))))) +
-      2 * (auxX * weightedPointHeight + auxX * ((δ (g + h) - δ g - δ h) / 2) + auxX * (a * a' + t * (b * b')) +
-          weightedPointHeight * ((δ (g
-          + h) - δ g - δ h) / 2) + weightedPointHeight * (a * a' + t * (b * b')) + ((δ (g + h) - δ g - δ h) / 2) * (a
+      2 * (auxX * rightX + auxX * ((δ (g + h) - δ g - δ h) / 2) + auxX * (a * a' + t * (b * b')) + rightX * ((δ (g
+          + h) - δ g - δ h) / 2) + rightX * (a * a' + t * (b * b')) + ((δ (g + h) - δ g - δ h) / 2) * (a
           * a' + t * (b * b'))) +
       2 * (t * a ^ 2 * (b * b') + t * (a * a') * b ^ 2 + 3 * ((a * a') * (t * (b * b'))) +
         t * (a * a') * b' ^ 2 + t * a' ^ 2 * (b * b') - c * (a' ^ 2 + t * b' ^ 2) -
         c' * (a ^ 2 + t * b ^ 2) - 2 * (c * c')) := by
     linear_combination (-h) * hg' + (-(a ^ 2 + t * b ^ 2 + 2 * c)) * hh'
   rw [e0, e]
-  have hrSq : ∀ {x y : F}, w x ≤ w r → w y ≤ w r → w (x * y) ≤ w (r ^ 2) :=
+  have hProductLeSq : ∀ {x y : F}, w x ≤ w r → w y ≤ w r → w (x * y) ≤ w (r ^ 2) :=
     fun hx hy => valuation_le_of_eq2 (valuation_mul_le_mul4 hx hy) rfl (by ring)
   have hQuadLe2 : w (a ^ 2 + t * b ^ 2) ≤ w r := valuation_add_le ha hb
   have hQuadPrimeLe : w (a' ^ 2 + t * b' ^ 2) ≤ w r := valuation_add_le ha' hb'
   refine valuation_add_le (valuation_add_le (valuation_add_le hDataZ ?_) ?_) ?_
-  · exact valuation_mul_le_mul4 le_rfl (hrSq hY hOneLeZ)
+  · exact valuation_mul_le_mul4 le_rfl (hProductLeSq hY hBlockLe4)
   · refine valuation_mul_le_mul4 le_rfl ?_
-    refine valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le ?_ ?_) ?_)
-        ?_) ?_) ?_ <;> exact hrSq ‹_› ‹_›
+    refine valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le ?_ ?_) ?_) ?_) ?_) ?_ <;> exact hProductLeSq ‹_› ‹_›
   · refine valuation_mul_le_mul4 le_rfl ?_
     have hMixedASqLe : w (t * a ^ 2 * (b * b')) ≤ w (r ^ 2) :=
-      valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha)
-          (valuation_mul_le_mul4 hb hb')) (by ring) (by ring))
-    have hMixedPrime : w (t * a' ^ 2 * (b * b')) ≤ w (r ^ 2) :=
-      valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha' ha')
-          (valuation_mul_le_mul4 hb hb')) (by ring) (by ring))
-    have hMulBound23 : w (t * (a * a') * b ^ 2) ≤ w (r ^ 2) := valuation_le_of_eq2 (hrSq haLe hb) (by ring) rfl
-    have hMixedProduct : w (t * (a * a') * b' ^ 2) ≤ w (r ^ 2) := valuation_le_of_eq2 (hrSq haLe hb') (by ring) rfl
+      valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) (valuation_mul_le_mul4 hb hb')) (by ring) (by ring))
+    have hCrossTermLe : w (t * a' ^ 2 * (b * b')) ≤ w (r ^ 2) :=
+      valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha' ha') (valuation_mul_le_mul4 hb hb')) (by ring) (by ring))
+    have hMixedBLe : w (t * (a * a') * b ^ 2) ≤ w (r ^ 2) := valuation_le_of_eq2 (hProductLeSq hProdLe42 hb) (by ring) rfl
+    have hMixedBPrimeLe : w (t * (a * a') * b' ^ 2) ≤ w (r ^ 2) := valuation_le_of_eq2 (hProductLeSq hProdLe42 hb') (by ring) rfl
     refine Valuation.map_sub_le w (Valuation.map_sub_le w (Valuation.map_sub_le w
-      (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le hMixedASqLe hMulBound23) ?_)
-          hMixedProduct) hMixedPrime) (hrSq hc hQuadPrimeLe)) (hrSq hc' hQuadLe2)) ?_
+      (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le hMixedASqLe hMixedBLe) ?_) hMixedBPrimeLe) hCrossTermLe) (hProductLeSq hc hQuadPrimeLe)) (hProductLeSq hc' hQuadLe2)) ?_
     · have h3 : w (3 : F) ≤ w 1 := by
         rw [show (3 : F) = 2 + 1 by norm_num]; exact valuation_add_le H.valuation_two_le_valuation_one le_rfl
-      exact valuation_le_of_eq2 (valuation_mul_le_mul4 h3 (hrSq haLe hbSq)) rfl (one_mul _)
-    · exact H.valuation_two_mul_le2 (hrSq hc hc')
+      exact valuation_le_of_eq2 (valuation_mul_le_mul4 h3 (hProductLeSq hProdLe42 hTProdLe)) rfl (one_mul _)
+    · exact H.valuation_two_mul_le2 (hProductLeSq hc hc')
 
 end
 end quadratic_lift_estimates
@@ -496,8 +455,7 @@ variable {F : Type} [Field F] {w : Valuation F Γ} {δ : F → F} {t : F}
 
 theorem valuation_neg_le {x y : F} (h : w x ≤ w y) : w (-x) ≤ w y := by rwa [Valuation.map_neg]
 
-theorem ApproximateDerivationAtTwo.scaled_sq_error_block (H : ApproximateDerivationAtTwo w δ) {k x r : F} (h :
-    w ((k * x ^ 2) ^ 2) ≤ w (r ^ 2)) :
+theorem ApproximateDerivationAtTwo.scaled_sq_error_block (H : ApproximateDerivationAtTwo w δ) {k x r : F} (h : w ((k * x ^ 2) ^ 2) ≤ w (r ^ 2)) :
     HasSquareBound w r (k * (δ (x ^ 2) - 2 * x * δ x)) := by
   have h1 := val_sq_le_of_val_le (valuation_mul_le_mul4 (le_refl (w k)) (H.sq_error_le_two_mul x))
   have h2 := H.two_mul_of_sq_le_sq h
@@ -520,45 +478,25 @@ theorem valuation_product_error_poly_le_sq {g h a b c a' b' c' : F} (ha : w (a ^
         ^ 2 * b' ^ 2 - t * c ^ 2 * a' ^ 2 * b' ^ 2 - t * c ^ 2 * a' ^ 2 * b' ^ 2) ≤ w ((g * h) ^ 2)
         := by
   have m0 : w (t * a ^ 3 * b * a' ^ 3 * b') ≤ w ((g * h) ^ 2) :=
-    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-        (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) ha)
-        hb) ha') ha') ha') hb') (by ring) (by ring))
+    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) ha) hb) ha') ha') ha') hb') (by ring) (by ring))
   have m1 : w (t ^ 2 * a ^ 3 * b * a' * b' ^ 3) ≤ w ((g * h) ^ 2) :=
-    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-        (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) ha)
-        hb) ha') hb') hb') hb') (by ring) (by ring))
-  have rho_inv_mul_rho : w (t * a ^ 2 * b ^ 2 * a' ^ 2 * c') ≤ w ((g * h) ^ 2) :=
-    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-        (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) hb)
-        hb) ha') ha') hc') hc') (by ring) (by ring))
-  have hBound2_2 : w (t ^ 2 * a ^ 2 * b ^ 2 * b' ^ 2 * c') ≤ w ((g * h) ^ 2) :=
-    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-        (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) hb)
-        hb) hb') hb') hc') hc') (by ring) (by ring))
-  have hMul2 : w (t * a ^ 2 * b ^ 2 * c' ^ 2) ≤ w ((g * h) ^ 2) :=
-    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-        (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) hb)
-        hb) hc') hc') hc') hc') (by ring) (by ring))
-  have hStep : w (t * a ^ 2 * c * a' ^ 2 * b' ^ 2) ≤ w ((g * h) ^ 2) :=
-    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-        (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) hc)
-        hc) ha') ha') hb') hb') (by ring) (by ring))
-  have hKeyAux : w (t ^ 2 * a * b ^ 3 * a' ^ 3 * b') ≤ w ((g * h) ^ 2) :=
-    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-        (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) hb)
-        hb) ha') ha') ha') hb') (by ring) (by ring))
-  have hMemPow : w (t ^ 3 * a * b ^ 3 * a' * b' ^ 3) ≤ w ((g * h) ^ 2) :=
-    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-        (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) hb)
-        hb) ha') hb') hb') hb') (by ring) (by ring))
-  have hSecondBound3 : w (t ^ 2 * b ^ 2 * c * a' ^ 2 * b' ^ 2) ≤ w ((g * h) ^ 2) :=
-    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-        (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb) hc)
-        hc) ha') ha') hb') hb') (by ring) (by ring))
-  have hProductEstimate4 : w (t * c ^ 2 * a' ^ 2 * b' ^ 2) ≤ w ((g * h) ^ 2) :=
-    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-        (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hc)
-        hc) ha') ha') hb') hb') (by ring) (by ring))
+    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) ha) hb) ha') hb') hb') hb') (by ring) (by ring))
+  have hTermACPrime : w (t * a ^ 2 * b ^ 2 * a' ^ 2 * c') ≤ w ((g * h) ^ 2) :=
+    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) hb) hb) ha') ha') hc') hc') (by ring) (by ring))
+  have hTermTSqCPrime : w (t ^ 2 * a ^ 2 * b ^ 2 * b' ^ 2 * c') ≤ w ((g * h) ^ 2) :=
+    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) hb) hb) hb') hb') hc') hc') (by ring) (by ring))
+  have hTermCPrimeSq : w (t * a ^ 2 * b ^ 2 * c' ^ 2) ≤ w ((g * h) ^ 2) :=
+    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) hb) hb) hc') hc') hc') hc') (by ring) (by ring))
+  have hTermACrossB : w (t * a ^ 2 * c * a' ^ 2 * b' ^ 2) ≤ w ((g * h) ^ 2) :=
+    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) hc) hc) ha') ha') hb') hb') (by ring) (by ring))
+  have hTermBCubed : w (t ^ 2 * a * b ^ 3 * a' ^ 3 * b') ≤ w ((g * h) ^ 2) :=
+    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) hb) hb) ha') ha') ha') hb') (by ring) (by ring))
+  have hTermTCubed : w (t ^ 3 * a * b ^ 3 * a' * b' ^ 3) ≤ w ((g * h) ^ 2) :=
+    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) hb) hb) ha') hb') hb') hb') (by ring) (by ring))
+  have hTermBSqC : w (t ^ 2 * b ^ 2 * c * a' ^ 2 * b' ^ 2) ≤ w ((g * h) ^ 2) :=
+    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb) hc) hc) ha') ha') hb') hb') (by ring) (by ring))
+  have hTermCSq : w (t * c ^ 2 * a' ^ 2 * b' ^ 2) ≤ w ((g * h) ^ 2) :=
+    valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hc) hc) ha') ha') hb') hb') (by ring) (by ring))
   exact valuation_le_of_eq2 (show w ((t * a ^ 3 * b * a' ^ 3 * b') + (t ^ 2 * a ^ 3 * b * a' * b' ^ 3) + (-(t * a ^
       2 * b ^ 2 * a' ^ 2 * c')) + (-(t * a ^ 2 * b ^ 2 * a' ^ 2 * c')) + (-(t ^ 2 * a ^ 2 * b ^ 2 *
       b' ^ 2 * c')) + (-(t ^ 2 * a ^ 2 * b ^ 2 * b' ^ 2 * c')) + (-(t * a ^ 2 * b ^ 2 * c' ^ 2)) +
@@ -566,35 +504,30 @@ theorem valuation_product_error_poly_le_sq {g h a b c a' b' c' : F} (ha : w (a ^
       ^ 2 * b' ^ 2)) + (t ^ 2 * a * b ^ 3 * a' ^ 3 * b') + (t ^ 3 * a * b ^ 3 * a' * b' ^ 3) + (-(t
       ^ 2 * b ^ 2 * c * a' ^ 2 * b' ^ 2)) + (-(t ^ 2 * b ^ 2 * c * a' ^ 2 * b' ^ 2)) + (-(t * c ^ 2
       * a' ^ 2 * b' ^ 2)) + (-(t * c ^ 2 * a' ^ 2 * b' ^ 2))) ≤ w ((g * h) ^ 2) from
-    (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le
-        (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le
-        (valuation_add_le (valuation_add_le (valuation_add_le m0 m1) (valuation_neg_le rho_inv_mul_rho))
-            (valuation_neg_le rho_inv_mul_rho)) (valuation_neg_le hBound2_2)) (valuation_neg_le hBound2_2))
-            (valuation_neg_le
-        hMul2)) (valuation_neg_le hMul2)) (valuation_neg_le hStep)) (valuation_neg_le hStep)) hKeyAux) hMemPow)
-            (valuation_neg_le hSecondBound3)) (valuation_neg_le hSecondBound3)) (valuation_neg_le hProductEstimate4))
-        (valuation_neg_le hProductEstimate4))) (by ring) rfl
+    (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le
+        (valuation_add_le (valuation_add_le (valuation_add_le m0 m1) (valuation_neg_le hTermACPrime)) (valuation_neg_le hTermACPrime)) (valuation_neg_le hTermTSqCPrime)) (valuation_neg_le hTermTSqCPrime)) (valuation_neg_le
+        hTermCPrimeSq)) (valuation_neg_le hTermCPrimeSq)) (valuation_neg_le hTermACrossB)) (valuation_neg_le hTermACrossB)) hTermBCubed) hTermTCubed) (valuation_neg_le hTermBSqC)) (valuation_neg_le hTermBSqC)) (valuation_neg_le hTermCSq))
+        (valuation_neg_le hTermCSq))) (by ring) rfl
 
-theorem ApproximateDerivationAtTwo.quadratic_mul_error_bound [CharZero F] (H : ApproximateDerivationAtTwo w δ)
-    {g h a b c a' b' c' : F} (hg : BoundedSquareDecomposition w t g g a b c)
+theorem ApproximateDerivationAtTwo.quadratic_mul_error_bound [CharZero F] (H : ApproximateDerivationAtTwo w δ) {g h a b c a' b' c' : F} (hg : BoundedSquareDecomposition w t g g a b c)
     (hh : BoundedSquareDecomposition w t h h a' b' c') :
     w (Q δ t (g * h) ((a * a') + (t * (b * b'))) ((a * b') + (b * a')) ((((((a ^ 2) + (t * (b ^ 2)))
         * c') + (c * ((a' ^ 2) + (t * (b' ^ 2))))) + (2 * (c * c'))) - (2 * ((t * (a * a')) * (b *
         b')))) - g ^ 2 * Q δ t h a' b' c' - h ^ 2 * Q δ t g a b c -
       ((δ (g * h) - g * δ h - h * δ g) / 2) ^ 2) ≤ w (2 * (g * h) ^ 2) := by
-  have hNondegenerate5 := H.valuation_x_le_of_decomposition hg
-  have hCAgreement := H.valuation_x_le_of_decomposition hh
+  have hgSize := H.valuation_x_le_of_decomposition hg
+  have hhSize := H.valuation_x_le_of_decomposition hh
   have hE : w ((δ (g * h) - g * δ h - h * δ g) / 2) ≤ w (g * h) := H.valuation_div_two_le2 (H.hBezout3 g h)
   obtain ⟨hg', ha, hb, hc⟩ := hg
   obtain ⟨hh', ha', hb', hc'⟩ := hh
-  set HasBoundedAlgCoords := X δ t (g * h) ((a * a') + (t * (b * b'))) ((a * b') + (b * a')) ((((((a ^ 2) + (t * (b ^
+  set combinedX := X δ t (g * h) ((a * a') + (t * (b * b'))) ((a * b') + (b * a')) ((((((a ^ 2) + (t * (b ^
       2))) * c') + (c * ((a' ^ 2) + (t * (b' ^ 2))))) + (2 * (c * c'))) - (2 * ((t * (a * a')) * (b
       * b'))))
   set auxX := X δ t g a b c
-  set weightedPointHeight := X δ t h a' b' c'
-  set IsRelated := (δ (g * h) - g * δ h - h * δ g) / 2 with hEStep
-  have hDataZ : HasSquareBound w (g * h) (HasBoundedAlgCoords - (g * weightedPointHeight + h * auxX + IsRelated)) := by
-    have e : HasBoundedAlgCoords - (g * weightedPointHeight + h * auxX + IsRelated) =
+  set rightX := X δ t h a' b' c'
+  set halfBilinear := (δ (g * h) - g * δ h - h * δ g) / 2 with hEStep
+  have hDataZ : HasSquareBound w (g * h) (combinedX - (g * rightX + h * auxX + halfBilinear)) := by
+    have e : combinedX - (g * rightX + h * auxX + halfBilinear) =
         2 * (t * a * b * a' * b' + t * a * b * a' * b') +
         (-a * a' + t * b * b') * (δ (a * a') - a * δ a' - a' * δ a) +
         (t * a * a' - t ^ 2 * b * b') * (δ (b * b') - b * δ b' - b' * δ b) +
@@ -632,262 +565,156 @@ theorem ApproximateDerivationAtTwo.quadratic_mul_error_bound [CharZero F] (H : A
             c'))) - δ ((((((a ^ 2) + (t * (b ^ 2))) * c') + (c * ((a' ^ 2) + (t * (b' ^ 2))))) + (2
             * (c * c'))) - (2 * ((t * (a * a')) * (b * b')))) - δ (2 * ((t * (a * a')) * (b * b'))))
             := by
-      simp only [HasBoundedAlgCoords, auxX, weightedPointHeight, X, hEStep]; rw [hg', hh']; ring
+      simp only [combinedX, auxX, rightX, X, hEStep]; rw [hg', hh']; ring
     rw [e]
     repeat' refine HasSquareBound.add ?_ ?_
-    · exact H.two_mul_of_sq_le_sq (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((t * a * b * a' * b') +
-        (t * a * b * a' * b')) ≤ w (g * h)
-        from (valuation_add_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha')
-        hb') (by ring) (by ring))) (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
+    · exact H.two_mul_of_sq_le_sq (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((t * a * b * a' * b') + (t * a * b * a' * b')) ≤ w (g * h)
+        from (valuation_add_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha')
+        hb') (by ring) (by ring))) (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
         ha hb) ha') hb') (by ring) (by ring))))) (by ring) rfl))
-    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(a ^ 2 * a' ^ 2)) +
-        (t * a * b * a' * b')) ≤ w (g * h)
-        from (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := a ^ 2 * a' ^ 2) (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) ha')
-        ha') (by ring) (by ring)))) (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
+    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(a ^ 2 * a' ^ 2)) + (t * a * b * a' * b')) ≤ w (g * h)
+        from (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := a ^ 2 * a' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) ha')
+        ha') (by ring) (by ring)))) (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
         ha hb) ha') hb') (by ring) (by ring))))) (by ring) rfl))
-    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((t * a * b * a' * b') +
-        (-(t ^ 2 * b ^ 2 * b' ^ 2))) ≤ w (g
-        * h) from (valuation_add_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb)
+    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((t * a * b * a' * b') + (-(t ^ 2 * b ^ 2 * b' ^ 2))) ≤ w (g
+        * h) from (valuation_add_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb)
         ha') hb') (by ring) (by ring))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t ^ 2 * b ^ 2 * b' ^ 2) (y := g * h)
-        (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb) hb') hb')
-            (by ring) (by ring)))))) (by ring) rfl))
-    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * a * b * a' *
-        b')) + (-(t ^ 2 * b ^ 2 * b' ^ 2))) ≤ w
-        (g * h) from (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
+        (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb) hb') hb') (by ring) (by ring)))))) (by ring) rfl))
+    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * a * b * a' * b')) + (-(t ^ 2 * b ^ 2 * b' ^ 2))) ≤ w
+        (g * h) from (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
         ha hb) ha') hb') (by ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t ^ 2 * b ^ 2 * b' ^ 2) (y := g
-        * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb) hb') hb')
-            (by ring) (by ring)))))) (by ring) rfl))
-    · exact H.scaled_add_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(a ^ 2 * a' ^ 2)) +
-        (-(t * a * b * a' * b'))) ≤ w (g * h)
-        from (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := a ^ 2 * a' ^ 2) (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) ha')
-        ha') (by ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4
-        (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha') hb') (by ring) (by ring)))))) (by ring) rfl))
-            (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t
+        * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb) hb') hb') (by ring) (by ring)))))) (by ring) rfl))
+    · exact H.scaled_add_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(a ^ 2 * a' ^ 2)) + (-(t * a * b * a' * b'))) ≤ w (g * h)
+        from (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := a ^ 2 * a' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) ha')
+        ha') (by ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4
+        (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha') hb') (by ring) (by ring)))))) (by ring) rfl)) (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t
         * a * b * a' * b')) + (-(t ^ 2 * b ^ 2 * b' ^ 2))) ≤ w (g * h) from (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq
-        (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 ha hb) ha') hb') (by ring) (by
-        ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t ^ 2 * b ^ 2 * b' ^ 2) (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb)
+        (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha') hb') (by ring) (by
+        ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t ^ 2 * b ^ 2 * b' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb)
         hb') hb') (by ring) (by ring)))))) (by ring) rfl))
-    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * a ^ 2 * b' ^ 2)) +
-        (-(t * a * b * a' * b'))) ≤ w (g
-        * h) from (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * a ^ 2 * b' ^ 2) (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha
+    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * a ^ 2 * b' ^ 2)) + (-(t * a * b * a' * b'))) ≤ w (g
+        * h) from (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * a ^ 2 * b' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha
         ha) hb') hb') (by ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h)
-        (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha') hb')
-            (by ring) (by ring)))))) (by ring) rfl))
-    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * a * b * a' *
-        b')) + (-(t * b ^ 2 * a' ^ 2))) ≤ w (g
-        * h) from (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha
+        (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha') hb') (by ring) (by ring)))))) (by ring) rfl))
+    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * a * b * a' * b')) + (-(t * b ^ 2 * a' ^ 2))) ≤ w (g
+        * h) from (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha
         hb) ha') hb') (by ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * b ^ 2 * a' ^ 2) (y := g * h)
-        (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb) ha') ha')
-            (by ring) (by ring)))))) (by ring) rfl))
-    · exact H.scaled_add_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * a ^ 2 * b' ^ 2)) +
-        (-(t * a * b * a' * b'))) ≤ w (g
-        * h) from (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * a ^ 2 * b' ^ 2) (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha
+        (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb) ha') ha') (by ring) (by ring)))))) (by ring) rfl))
+    · exact H.scaled_add_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * a ^ 2 * b' ^ 2)) + (-(t * a * b * a' * b'))) ≤ w (g
+        * h) from (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * a ^ 2 * b' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha
         ha) hb') hb') (by ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h)
-        (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha') hb')
-            (by ring) (by ring)))))) (by ring) rfl)) (val_sq_le_of_val_le (valuation_le_of_eq2 (show
+        (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha') hb') (by ring) (by ring)))))) (by ring) rfl)) (val_sq_le_of_val_le (valuation_le_of_eq2 (show
         w ((-(t * a * b * a' * b')) + (-(t * b ^ 2 * a' ^ 2))) ≤ w (g * h) from (valuation_add_le (valuation_neg_le
-        (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha') hb') (by ring)
-        (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * b ^ 2 * a' ^ 2) (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb)
+        (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha') hb') (by ring)
+        (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * b ^ 2 * a' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb)
         ha') ha') (by ring) (by ring)))))) (by ring) rfl))
-    · exact H.scaled_sq_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(a ^ 2 * c'))) ≤
-        w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x := a ^
-        2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 ha ha) hc') hc') (by ring) (by ring))))) (by ring)
+    · exact H.scaled_sq_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(a ^ 2 * c'))) ≤ w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x := a ^
+        2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) hc') hc') (by ring) (by ring))))) (by ring)
         rfl))
-    · exact H.scaled_sq_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * b ^ 2 * c'))) ≤
-        w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x :=
-        t * b ^ 2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 hb hb) hc') hc') (by ring) (by ring))))) (by
+    · exact H.scaled_sq_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * b ^ 2 * c'))) ≤ w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x :=
+        t * b ^ 2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb) hc') hc') (by ring) (by ring))))) (by
         ring) rfl))
-    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * b ^ 2 * c'))) ≤
-        w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x :=
-        t * b ^ 2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 hb hb) hc') hc') (by ring) (by ring))))) (by
+    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * b ^ 2 * c'))) ≤ w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x :=
+        t * b ^ 2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb) hc') hc') (by ring) (by ring))))) (by
         ring) rfl))
-    · exact H.scaled_add_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(a ^ 2 * c'))) ≤
-        w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x := a ^
-        2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 ha ha) hc') hc') (by ring) (by ring))))) (by ring)
-        rfl)) (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * b ^ 2 * c'))) ≤ w (g *
-            h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * b
-        ^ 2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 hb hb) hc') hc') (by ring) (by ring))))) (by ring)
+    · exact H.scaled_add_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(a ^ 2 * c'))) ≤ w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x := a ^
+        2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) hc') hc') (by ring) (by ring))))) (by ring)
+        rfl)) (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * b ^ 2 * c'))) ≤ w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * b
+        ^ 2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb) hc') hc') (by ring) (by ring))))) (by ring)
         rfl))
-    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(a ^ 2 * c')) +
-        (-(t * b ^ 2 * c'))) ≤ w (g * h) from
-        (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := a ^ 2 * c') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            ha ha) hc') hc') (by
-        ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * b ^ 2 * c') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb)
+    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(a ^ 2 * c')) + (-(t * b ^ 2 * c'))) ≤ w (g * h) from
+        (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := a ^ 2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) hc') hc') (by
+        ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * b ^ 2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb)
         hc') hc') (by ring) (by ring)))))) (by ring) rfl))
-    · exact H.scaled_sq_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(c * a' ^ 2))) ≤
-        w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x := c *
-        a' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 hc hc) ha') ha') (by ring) (by ring))))) (by ring)
+    · exact H.scaled_sq_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(c * a' ^ 2))) ≤ w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x := c *
+        a' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) ha') ha') (by ring) (by ring))))) (by ring)
         rfl))
-    · exact H.scaled_sq_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * c * b' ^ 2))) ≤
-        w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x :=
-        t * c * b' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 hc hc) hb') hb') (by ring) (by ring))))) (by
+    · exact H.scaled_sq_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * c * b' ^ 2))) ≤ w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x :=
+        t * c * b' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hb') hb') (by ring) (by ring))))) (by
         ring) rfl))
-    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * c * b' ^ 2))) ≤
-        w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x :=
-        t * c * b' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 hc hc) hb') hb') (by ring) (by ring))))) (by
+    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * c * b' ^ 2))) ≤ w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x :=
+        t * c * b' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hb') hb') (by ring) (by ring))))) (by
         ring) rfl))
-    · exact H.scaled_add_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(c * a' ^ 2))) ≤
-        w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x := c *
-        a' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 hc hc) ha') ha') (by ring) (by ring))))) (by ring)
-        rfl)) (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * c * b' ^ 2))) ≤ w (g *
-            h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * c
-        * b' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 hc hc) hb') hb') (by ring) (by ring))))) (by ring)
+    · exact H.scaled_add_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(c * a' ^ 2))) ≤ w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x := c *
+        a' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) ha') ha') (by ring) (by ring))))) (by ring)
+        rfl)) (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(t * c * b' ^ 2))) ≤ w (g * h) from (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * c
+        * b' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hb') hb') (by ring) (by ring))))) (by ring)
         rfl))
-    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(c * a' ^ 2)) +
-        (-(t * c * b' ^ 2))) ≤ w (g * h) from
-        (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := c * a' ^ 2) (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            hc hc) ha') ha') (by
-        ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * c * b' ^ 2) (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc)
+    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(c * a' ^ 2)) + (-(t * c * b' ^ 2))) ≤ w (g * h) from
+        (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := c * a' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) ha') ha') (by
+        ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * c * b' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc)
         hb') hb') (by ring) (by ring)))))) (by ring) rfl))
-    · exact H.scaled_add_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(a ^ 2 * c')) +
-        (-(t * b ^ 2 * c'))) ≤ w (g * h) from
-        (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := a ^ 2 * c') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            ha ha) hc') hc') (by
-        ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * b ^ 2 * c') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb)
+    · exact H.scaled_add_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(a ^ 2 * c')) + (-(t * b ^ 2 * c'))) ≤ w (g * h) from
+        (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := a ^ 2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) hc') hc') (by
+        ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * b ^ 2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb)
         hc') hc') (by ring) (by ring)))))) (by ring) rfl)) (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(c * a' ^ 2)) +
         (-(t * c * b' ^ 2))) ≤ w (g * h) from (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := c * a' ^ 2) (y := g * h)
-        (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) ha') ha')
-            (by ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * c * b' ^
-        2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 hc hc) hb') hb') (by ring) (by ring)))))) (by ring) rfl))
-    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(c * c')) + (-(c *
-        c'))) ≤ w (g * h) from (valuation_add_le (valuation_neg_le
-        (valuation_le_of_sq_le_sq (x := c * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hc') hc') (by ring) (by ring))))
-        (valuation_neg_le (valuation_le_of_sq_le_sq (x := c * c') (y := g * h) (valuation_le_of_eq2
-            (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hc') hc') (by ring) (by
+        (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) ha') ha') (by ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * c * b' ^
+        2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hb') hb') (by ring) (by ring)))))) (by ring) rfl))
+    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(c * c')) + (-(c * c'))) ≤ w (g * h) from (valuation_add_le (valuation_neg_le
+        (valuation_le_of_sq_le_sq (x := c * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hc') hc') (by ring) (by ring))))
+        (valuation_neg_le (valuation_le_of_sq_le_sq (x := c * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hc') hc') (by ring) (by
         ring)))))) (by ring) rfl))
-    · exact H.scaled_two_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((t * a * b * a' * b') +
-        (-(c * c'))) ≤ w (g * h) from
-        (valuation_add_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            ha hb) ha') hb') (by
-        ring) (by ring))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := c * c') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hc')
+    · exact H.scaled_two_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((t * a * b * a' * b') + (-(c * c'))) ≤ w (g * h) from
+        (valuation_add_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha') hb') (by
+        ring) (by ring))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := c * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hc')
         hc') (by ring) (by ring)))))) (by ring) rfl))
-    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(c * c')) + (-(c *
-        c'))) ≤ w (g * h) from (valuation_add_le (valuation_neg_le
-        (valuation_le_of_sq_le_sq (x := c * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hc') hc') (by ring) (by ring))))
-        (valuation_neg_le (valuation_le_of_sq_le_sq (x := c * c') (y := g * h) (valuation_le_of_eq2
-            (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hc') hc') (by ring) (by
+    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(c * c')) + (-(c * c'))) ≤ w (g * h) from (valuation_add_le (valuation_neg_le
+        (valuation_le_of_sq_le_sq (x := c * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hc') hc') (by ring) (by ring))))
+        (valuation_neg_le (valuation_le_of_sq_le_sq (x := c * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hc') hc') (by ring) (by
         ring)))))) (by ring) rfl))
-    · exact H.scaled_add_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(a ^ 2 * c')) +
-        (-(t * b ^ 2 * c')) + (-(c * a' ^ 2)) +
-        (-(t * c * b' ^ 2))) ≤ w (g * h) from (valuation_add_le (valuation_add_le (valuation_add_le (valuation_neg_le
-            (valuation_le_of_sq_le_sq (x := a ^ 2 *
-        c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 ha ha) hc') hc') (by ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x
-        := t * b ^ 2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 hb hb) hc') hc') (by ring) (by ring)))))
-        (valuation_neg_le (valuation_le_of_sq_le_sq (x := c * a' ^ 2) (y := g * h) (valuation_le_of_eq2
-            (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) ha') ha') (by ring)
-        (by ring))))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * c * b' ^ 2) (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hb')
+    · exact H.scaled_add_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(a ^ 2 * c')) + (-(t * b ^ 2 * c')) + (-(c * a' ^ 2)) +
+        (-(t * c * b' ^ 2))) ≤ w (g * h) from (valuation_add_le (valuation_add_le (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := a ^ 2 *
+        c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) hc') hc') (by ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x
+        := t * b ^ 2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb) hc') hc') (by ring) (by ring)))))
+        (valuation_neg_le (valuation_le_of_sq_le_sq (x := c * a' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) ha') ha') (by ring)
+        (by ring))))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * c * b' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc) hb')
         hb') (by ring) (by ring)))))) (by ring) rfl)) (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((-(c * c')) + (-(c *
-        c'))) ≤ w (g * h) from (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := c * c') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc
-        hc) hc') hc') (by ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := c * c') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
+        c'))) ≤ w (g * h) from (valuation_add_le (valuation_neg_le (valuation_le_of_sq_le_sq (x := c * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc
+        hc) hc') hc') (by ring) (by ring)))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := c * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
         (valuation_mul_le_mul4 hc hc) hc') hc') (by ring) (by ring)))))) (by ring) rfl))
-    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((t * a * b * a' * b') +
-        (t * a * b * a' * b')) ≤ w (g * h)
-        from (valuation_add_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha')
-        hb') (by ring) (by ring))) (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
+    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((t * a * b * a' * b') + (t * a * b * a' * b')) ≤ w (g * h)
+        from (valuation_add_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha')
+        hb') (by ring) (by ring))) (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
         ha hb) ha') hb') (by ring) (by ring))))) (by ring) rfl))
-    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((t * a * b * a' * b') +
-        (t * a * b * a' * b')) ≤ w (g * h)
-        from (valuation_add_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha')
-        hb') (by ring) (by ring))) (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
+    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((t * a * b * a' * b') + (t * a * b * a' * b')) ≤ w (g * h)
+        from (valuation_add_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha')
+        hb') (by ring) (by ring))) (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
         ha hb) ha') hb') (by ring) (by ring))))) (by ring) rfl))
-    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((t * a * b * a' * b') +
-        (t * a * b * a' * b')) ≤ w (g * h)
-        from (valuation_add_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha')
-        hb') (by ring) (by ring))) (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
+    · exact H.scaled_mul_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((t * a * b * a' * b') + (t * a * b * a' * b')) ≤ w (g * h)
+        from (valuation_add_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha')
+        hb') (by ring) (by ring))) (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
         ha hb) ha') hb') (by ring) (by ring))))) (by ring) rfl))
-    · exact H.scaled_sub_add_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((a ^ 2 * c') +
-        (-(t * a * b * a' * b')) + (-(t * a * b * a'
+    · exact H.scaled_sub_add_error_block (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((a ^ 2 * c') + (-(t * a * b * a' * b')) + (-(t * a * b * a'
         * b')) + (t * b ^ 2 * c') + (c * a' ^ 2) + (t * c * b' ^ 2) + (c * c') + (c * c')) ≤ w (g *
-        h) from (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le
-            (valuation_add_le (valuation_add_le (valuation_le_of_sq_le_sq (x := a ^ 2 * c') (y
-        := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            ha ha) hc') hc') (by ring) (by ring))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * a
-        * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 ha hb) ha') hb') (by ring) (by ring)))))
-        (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            ha hb) ha') hb') (by
-        ring) (by ring))))) (valuation_le_of_sq_le_sq (x := t * b ^ 2 * c') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb) hc')
-        hc') (by ring) (by ring)))) (valuation_le_of_sq_le_sq (x := c * a' ^ 2) (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc)
-        ha') ha') (by ring) (by ring)))) (valuation_le_of_sq_le_sq (x := t * c * b' ^ 2) (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-        hc hc) hb') hb') (by ring) (by ring)))) (valuation_le_of_sq_le_sq (x := c * c') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-        hc hc) hc') hc') (by ring) (by ring)))) (valuation_le_of_sq_le_sq (x := c * c') (y :=
-            g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
+        h) from (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_add_le (valuation_le_of_sq_le_sq (x := a ^ 2 * c') (y
+        := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha) hc') hc') (by ring) (by ring))) (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * a
+        * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha') hb') (by ring) (by ring)))))
+        (valuation_neg_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha') hb') (by
+        ring) (by ring))))) (valuation_le_of_sq_le_sq (x := t * b ^ 2 * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hb hb) hc')
+        hc') (by ring) (by ring)))) (valuation_le_of_sq_le_sq (x := c * a' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 hc hc)
+        ha') ha') (by ring) (by ring)))) (valuation_le_of_sq_le_sq (x := t * c * b' ^ 2) (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
+        hc hc) hb') hb') (by ring) (by ring)))) (valuation_le_of_sq_le_sq (x := c * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
+        hc hc) hc') hc') (by ring) (by ring)))) (valuation_le_of_sq_le_sq (x := c * c') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4
         hc hc) hc') hc') (by ring) (by ring))))) (by ring) rfl)) (val_sq_le_of_val_le (valuation_le_of_eq2 (show w ((t * a * b *
         a' * b') + (t * a * b * a' * b')) ≤ w (g * h) from (valuation_add_le (valuation_le_of_sq_le_sq (x := t * a * b * a' * b')
-        (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 ha hb) ha') hb') (by ring) (by ring))) (valuation_le_of_sq_le_sq (x := t * a * b
-        * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4
-            (valuation_mul_le_mul4 ha hb) ha') hb') (by ring) (by ring))))) (by ring)
+        (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha') hb') (by ring) (by ring))) (valuation_le_of_sq_le_sq (x := t * a * b
+        * a' * b') (y := g * h) (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha hb) ha') hb') (by ring) (by ring))))) (by ring)
         rfl))
-  have hY : w (g * weightedPointHeight + h * auxX + IsRelated) ≤ w (g * h) :=
-    valuation_add_le (valuation_add_le (valuation_mul_le_mul4 le_rfl hCAgreement) (valuation_le_of_eq2
-        (valuation_mul_le_mul4 (le_refl (w h)) hNondegenerate5) rfl (by ring))) hE
-  have hOneLeZ := HasSquareBound.le H hDataZ
+  have hY : w (g * rightX + h * auxX + halfBilinear) ≤ w (g * h) :=
+    valuation_add_le (valuation_add_le (valuation_mul_le_mul4 le_rfl hhSize) (valuation_le_of_eq2 (valuation_mul_le_mul4 (le_refl (w h)) hgSize) rfl (by ring))) hE
+  have hBlockLe4 := HasSquareBound.le H hDataZ
   have e0 : Q δ t (g * h) ((a * a') + (t * (b * b'))) ((a * b') + (b * a')) ((((((a ^ 2) + (t * (b ^
       2))) * c') + (c * ((a' ^ 2) + (t * (b' ^ 2))))) + (2 * (c * c'))) - (2 * ((t * (a * a')) * (b
       * b')))) - g ^ 2 * Q δ t h a' b' c' - h ^ 2 * Q δ t g a b c -
-      IsRelated ^ 2 = (((a * a') + (t * (b * b'))) ^ 2 * t * ((a * b') + (b * a')) ^ 2 + HasBoundedAlgCoords ^ 2) - g ^ 2 *
-          (a' ^ 2 * t * b' ^ 2 + weightedPointHeight ^ 2) -
-      h ^ 2 * (a ^ 2 * t * b ^ 2 + auxX ^ 2) - IsRelated ^ 2 := rfl
-  have e : (((a * a') + (t * (b * b'))) ^ 2 * t * ((a * b') + (b * a')) ^ 2 + HasBoundedAlgCoords ^ 2) - g ^ 2 * (a'
-      ^ 2 * t * b' ^ 2 + weightedPointHeight ^ 2) -
-      h ^ 2 * (a ^ 2 * t * b ^ 2 + auxX ^ 2) - IsRelated ^ 2 = (HasBoundedAlgCoords - (g * weightedPointHeight +
-          h * auxX + IsRelated)) ^ 2 +
-      2 * ((g * weightedPointHeight + h * auxX + IsRelated) * (HasBoundedAlgCoords - (g * weightedPointHeight +
-          h * auxX + IsRelated))) + 2 * (g * weightedPointHeight * (h * auxX) + g * weightedPointHeight
-          * IsRelated + h * auxX * IsRelated) +
+      halfBilinear ^ 2 = (((a * a') + (t * (b * b'))) ^ 2 * t * ((a * b') + (b * a')) ^ 2 + combinedX ^ 2) - g ^ 2 *
+          (a' ^ 2 * t * b' ^ 2 + rightX ^ 2) -
+      h ^ 2 * (a ^ 2 * t * b ^ 2 + auxX ^ 2) - halfBilinear ^ 2 := rfl
+  have e : (((a * a') + (t * (b * b'))) ^ 2 * t * ((a * b') + (b * a')) ^ 2 + combinedX ^ 2) - g ^ 2 * (a'
+      ^ 2 * t * b' ^ 2 + rightX ^ 2) -
+      h ^ 2 * (a ^ 2 * t * b ^ 2 + auxX ^ 2) - halfBilinear ^ 2 = (combinedX - (g * rightX + h * auxX + halfBilinear)) ^ 2 +
+      2 * ((g * rightX + h * auxX + halfBilinear) * (combinedX - (g * rightX + h * auxX + halfBilinear))) + 2 * (g * rightX * (h * auxX) + g * rightX
+          * halfBilinear + h * auxX * halfBilinear) +
       2 * (t * a ^ 3 * b * a' ^ 3 * b' + t ^ 2 * a ^ 3 * b * a' * b' ^ 3 - t * a ^ 2 * b ^ 2 * a' ^
           2 * c' - t * a ^ 2 * b ^ 2 * a' ^ 2 * c' - t ^ 2 * a ^ 2 * b ^ 2 * b' ^ 2 * c' - t ^ 2 * a
           ^ 2 * b ^ 2 * b' ^ 2 * c' - t * a ^ 2 * b ^ 2 * c' ^ 2 - t * a ^ 2 * b ^ 2 * c' ^ 2 - t *
@@ -898,12 +725,11 @@ theorem ApproximateDerivationAtTwo.quadratic_mul_error_bound [CharZero F] (H : A
       (-(h + (a' ^ 2 + t * b' ^ 2 + 2 * c')) * (a ^ 2 * t * b ^ 2)) * hh'
   rw [e0, e]
   refine valuation_add_le (valuation_add_le (valuation_add_le hDataZ ?_) ?_) ?_
-  · exact valuation_mul_le_mul4 le_rfl (valuation_le_of_eq2 (valuation_mul_le_mul4 hY hOneLeZ) rfl (by ring))
+  · exact valuation_mul_le_mul4 le_rfl (valuation_le_of_eq2 (valuation_mul_le_mul4 hY hBlockLe4) rfl (by ring))
   · refine valuation_mul_le_mul4 le_rfl (valuation_add_le (valuation_add_le ?_ ?_) ?_)
-    · exact valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (le_refl (w g)) hCAgreement)
-        (valuation_mul_le_mul4 (le_refl (w h)) hNondegenerate5)) rfl (by ring)
-    · exact valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (le_refl (w g)) hCAgreement) hE) rfl (by ring)
-    · exact valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (le_refl (w h)) hNondegenerate5) hE) rfl (by ring)
+    · exact valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (le_refl (w g)) hhSize) (valuation_mul_le_mul4 (le_refl (w h)) hgSize)) rfl (by ring)
+    · exact valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (le_refl (w g)) hhSize) hE) rfl (by ring)
+    · exact valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 (le_refl (w h)) hgSize) hE) rfl (by ring)
   · exact valuation_mul_le_mul4 le_rfl (valuation_product_error_poly_le_sq ha hb hc ha' hb' hc')
 
 end
@@ -912,10 +738,8 @@ namespace quadratic_lift_estimates
 section
 variable {F : Type} [Field F] {w : Valuation F Γ} {δ : F → F} {t : F}
 
-theorem ApproximateDerivationAtTwo.bounded_decomposition_mul (H : ApproximateDerivationAtTwo w δ) {g h a b c a' b' c' :
-    F} (hg : BoundedSquareDecomposition w t g g a b c)
-    (hh : BoundedSquareDecomposition w t h h a' b' c') : BoundedSquareDecomposition w t (g * h) (g * h) ((a *
-        a') + (t * (b * b'))) ((a * b') + (b
+theorem ApproximateDerivationAtTwo.bounded_decomposition_mul (H : ApproximateDerivationAtTwo w δ) {g h a b c a' b' c' : F} (hg : BoundedSquareDecomposition w t g g a b c)
+    (hh : BoundedSquareDecomposition w t h h a' b' c') : BoundedSquareDecomposition w t (g * h) (g * h) ((a * a') + (t * (b * b'))) ((a * b') + (b
         * a')) ((((((a ^ 2) + (t * (b ^ 2))) * c') + (c * ((a' ^ 2) + (t * (b' ^ 2))))) + (2 * (c *
         c'))) - (2 * ((t * (a * a')) * (b * b')))) := by
   obtain ⟨hg', ha, hb, hc⟩ := hg
@@ -932,17 +756,15 @@ theorem ApproximateDerivationAtTwo.bounded_decomposition_mul (H : ApproximateDer
     · exact valuation_le_of_eq2 (valuation_mul_le_mul4 ha hb') (by ring) rfl
     · exact valuation_le_of_eq2 (valuation_mul_le_mul4 hb ha') (by ring) (by ring)
   · have hK : w ((t * (a * a')) * (b * b')) ≤ w (g * h) :=
-      valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha')
-          (valuation_mul_le_mul4 hb hb')) (by ring) (by ring))
+      valuation_le_of_sq_le_sq (valuation_le_of_eq2 (valuation_mul_le_mul4 (valuation_mul_le_mul4 ha ha') (valuation_mul_le_mul4 hb hb')) (by ring) (by ring))
     exact Valuation.map_sub_le w (valuation_add_le (valuation_add_le (valuation_mul_le_mul4 (valuation_add_le ha hb) hc')
-      (valuation_le_of_eq2 (valuation_mul_le_mul4 hc (valuation_add_le ha' hb')) rfl rfl)) (H.valuation_two_mul_le2
-          (valuation_mul_le_mul4 hc hc'))) (H.valuation_two_mul_le2 hK)
+      (valuation_le_of_eq2 (valuation_mul_le_mul4 hc (valuation_add_le ha' hb')) rfl rfl)) (H.valuation_two_mul_le2 (valuation_mul_le_mul4 hc hc'))) (H.valuation_two_mul_le2 hK)
 
 end
 end quadratic_lift_estimates
 
 theorem quadratic_lift_estimates : QuadraticCorrectionBoundsOfLift := by
-  intro K F _ _ _ _ _ w δ t A B C hw hap hodd hDecomp hParts
+  intro K F _ _ _ _ _ w δ t A B C hw hap hodd hLeibnizBound hDeltaBound
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
   have h2 : ((2 : ℕ) : F) = 2 := by norm_num
   have H : quadratic_lift_estimates.ApproximateDerivationAtTwo w δ :=
@@ -952,11 +774,10 @@ theorem quadratic_lift_estimates : QuadraticCorrectionBoundsOfLift := by
       mul := fun x y => by have := hap.mul x y; rwa [h2] at this
       prime := by have := hap.prime; rwa [h2] at this }
   have hd : ∀ g, quadratic_lift_estimates.BoundedSquareDecomposition w t g g (A g) (B g) (C g) :=
-    fun g => ⟨hDecomp g, (hParts g).1, (hParts g).2.1, (hParts g).2.2⟩
+    fun g => ⟨hLeibnizBound g, (hDeltaBound g).1, (hDeltaBound g).2.1, (hDeltaBound g).2.2⟩
   refine ⟨fun g => ?_, fun g h => ?_, fun g h => ?_⟩
   · rw [← map_pow]
-    exact quadratic_lift_estimates.valuation_add_le (quadratic_lift_estimates.valuation_le_of_eq2
-        (quadratic_lift_estimates.valuation_mul_le_mul4 (hd g).2.1 (hd g).2.2.1)
+    exact quadratic_lift_estimates.valuation_add_le (quadratic_lift_estimates.valuation_le_of_eq2 (quadratic_lift_estimates.valuation_mul_le_mul4 (hd g).2.1 (hd g).2.2.1)
       (by ring) (by ring)) (quadratic_lift_estimates.val_sq_le_of_val_le (H.valuation_x_le_of_decomposition (hd g)))
   · obtain ⟨r, hgr, hhBound2, hr⟩ := quadratic_lift_estimates.exists_max_valuation_of_two (w := w) g h
     have hs := H.bounded_decomposition_add ((hd g).mono hgr) ((hd h).mono hhBound2)

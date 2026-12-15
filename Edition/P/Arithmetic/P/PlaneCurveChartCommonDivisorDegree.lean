@@ -29,9 +29,9 @@ theorem exists_direction_common_divisor_degree_lt [CharZero F] {N : ℕ} (hN : 4
   have hΔ : normInAdjoinRoot G' (derivative G') ≠ 0 := resultant_derivative_ne_zero hF.monic (irreducible_lift_masked_pushforward hS hc)
   obtain ⟨j, hj, hJProp⟩ := exists_direction_nonzero_over_discriminant hF hΔ (fun x y z hp => masked_pushforward_gradient_ne_zero hS hc hp)
   refine ⟨j, hj, fun h h1 h2 => ?_⟩
-  have hdeg : (normInAdjoinRoot G' (derivative G')).IsHomogeneous (N * (1 * (N - 1))) := resultant_isHomogeneous hF
+  have hHomog : (normInAdjoinRoot G' (derivative G')).IsHomogeneous (N * (1 * (N - 1))) := resultant_isHomogeneous hF
   have h0 : h.totalDegree = 0 := by
-    refine common_divisor_degree_zero_of_no_common_zero hdeg hΔ (fun x z hxz hx => ?_) h1 h2
+    refine common_divisor_degree_zero_of_no_common_zero hHomog hΔ (fun x z hxz hx => ?_) h1 h2
     intro hΦ
     rw [map_upper_companion _ hF.monic] at hΦ
     obtain ⟨y, hy1, hy2⟩ :=

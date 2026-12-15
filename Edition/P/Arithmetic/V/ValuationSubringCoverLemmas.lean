@@ -34,12 +34,12 @@ theorem exists_normalizing_constant_on_finite_set {T : Set (ResidualTranscendent
     (h : ∀ V : ResidualTranscendentalValuation L W, ∃ a : K, V.V.valuation x = V.V.valuation (algebraMap K L a)) : ∃ a : K, a ≠ 0 ∧
       (∃ V ∈ T, V.V.valuation x = V.V.valuation (algebraMap K L a)) ∧ ∀ V ∈ T, x / algebraMap K L a ∈ V.V := by
   choose a ha using h
-  obtain ⟨V, hV, hMax2⟩ := T.exists_max_image (fun V => W.valuation (a V)) hT ne
+  obtain ⟨V, hV, hMaxVal⟩ := T.exists_max_image (fun V => W.valuation (a V)) hT ne
   have a0 : a V ≠ 0 := fun e => x0 (by simpa [e] using ha V)
-  have hAlgNe : algebraMap K L (a V) ≠ 0 := by simpa using a0
+  have hAlgNeZero : algebraMap K L (a V) ≠ 0 := by simpa using a0
   refine ⟨a V, a0, ⟨V, hV, ha V⟩, fun V' h' => ?_⟩
-  rw [div_mem_iff_valuation_le2 _ hAlgNe, ha, ← div_mem_iff_valuation_le2 _ hAlgNe, ← map_div₀, V'.above, div_mem_iff_valuation_le2 _ a0]
-  exact hMax2 V' h'
+  rw [div_mem_iff_valuation_le2 _ hAlgNeZero, ha, ← div_mem_iff_valuation_le2 _ hAlgNeZero, ← map_div₀, V'.above, div_mem_iff_valuation_le2 _ a0]
+  exact hMaxVal V' h'
 
 theorem integral_closure_of_generator_mono {R R' : Subring K} (h : R ≤ R') : hScaleBound10 R φ ≤ hScaleBound10 R' φ := fun _ hy =>
   mem_integralClosureOfGenerator_iff.2 (isIntegral_of_le5 (gen_mono h subset_rfl) (mem_integralClosureOfGenerator_iff.1 hy))

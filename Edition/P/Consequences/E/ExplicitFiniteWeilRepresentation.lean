@@ -178,17 +178,17 @@ theorem weilMatrix_mul_of_upper_triangular {s : SL(2, ZMod p)} (hs : s 1 0 = 0) 
   rw [hs, mul_zero, sub_zero] at hds
   have ha : s 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one hds
   have hd : s 1 1 = (s 0 0)⁻¹ := eq_inv_of_mul_eq_one_right hds
-  have hTopLeft : (s * g) 0 0 = s 0 0 * g 0 0 + s 0 1 * g 1 0 := mul_apply' s g 0 0
-  have hEntry01 : (s * g) 0 1 = s 0 0 * g 0 1 + s 0 1 * g 1 1 := mul_apply' s g 0 1
-  have hEntry2 : (s * g) 1 0 = (s 0 0)⁻¹ * g 1 0 := by rw [mul_apply', hs, hd, zero_mul, zero_add]
-  have hPowEq : (s * g) 1 1 = (s 0 0)⁻¹ * g 1 1 := by rw [mul_apply', hs, hd, zero_mul, zero_add]
+  have hEntryZeroZero2 : (s * g) 0 0 = s 0 0 * g 0 0 + s 0 1 * g 1 0 := mul_apply' s g 0 0
+  have hEntryZeroOne2 : (s * g) 0 1 = s 0 0 * g 0 1 + s 0 1 * g 1 1 := mul_apply' s g 0 1
+  have hEntryOneZero : (s * g) 1 0 = (s 0 0)⁻¹ * g 1 0 := by rw [mul_apply', hs, hd, zero_mul, zero_add]
+  have hEntryOneOne : (s * g) 1 1 = (s 0 0)⁻¹ * g 1 1 := by rw [mul_apply', hs, hd, zero_mul, zero_add]
   ext x y
   rw [upper_triangular_weil_mul_apply hs]
   by_cases hg : g 1 0 = 0
-  · have third_joint_of_generation_and_bounds := det_fin_two_eq_one g
-    rw [hg, mul_zero, sub_zero] at third_joint_of_generation_and_bounds
-    have hsg : (s * g) 1 0 = 0 := by rw [hEntry2, hg, mul_zero]
-    rw [weilMatrix_apply_of_lowerLeft_zero hsg, weilMatrix_apply_of_lowerLeft_zero hg, hTopLeft, hEntry01, hg, mul_zero, add_zero]
+  · have hDet31 := det_fin_two_eq_one g
+    rw [hg, mul_zero, sub_zero] at hDet31
+    have hsg : (s * g) 1 0 = 0 := by rw [hEntryOneZero, hg, mul_zero]
+    rw [weilMatrix_apply_of_lowerLeft_zero hsg, weilMatrix_apply_of_lowerLeft_zero hg, hEntryZeroZero2, hEntryZeroOne2, hg, mul_zero, add_zero]
     by_cases hy : y = s 0 0 * g 0 0 * x
     · have hy' : y = g 0 0 * (s 0 0 * x) := by rw [hy]; ring
       rw [ite_eq_left_of_eq_true _ _ (eq_true hy), ite_eq_left_of_eq_true _ _ (eq_true hy'), map_mul]
@@ -196,13 +196,13 @@ theorem weilMatrix_mul_of_upper_triangular {s : SL(2, ZMod p)} (hs : s 1 0 = 0) 
           scaledAddChar (s 0 0 * s 0 1 * x ^ 2) * scaledAddChar (g 0 0 * g 0 1 * (s 0 0 * x) ^ 2) := by
         rw [← scaled_phase_add]
         congr 1
-        linear_combination s 0 0 * s 0 1 * x ^ 2 * third_joint_of_generation_and_bounds
+        linear_combination s 0 0 * s 0 1 * x ^ 2 * hDet31
       rw [this]
       ring
     · have hy' : ¬ y = g 0 0 * (s 0 0 * x) := fun h => hy (by rw [h]; ring)
       rw [ite_eq_right_of_eq_false _ _ (eq_false hy), ite_eq_right_of_eq_false _ _ (eq_false hy'), mul_zero]
-  · have hNonzero : (s * g) 1 0 ≠ 0 := by rw [hEntry2]; exact mul_ne_zero (inv_ne_zero ha) hg
-    rw [weilMatrix_apply_of_lowerLeft_ne_zero hNonzero, weilMatrix_apply_of_lowerLeft_ne_zero          hg, hTopLeft, hEntry2, hPowEq, map_mul, quadratic_char_inv ha]
+  · have hSGLowerLeftNe : (s * g) 1 0 ≠ 0 := by rw [hEntryOneZero]; exact mul_ne_zero (inv_ne_zero ha) hg
+    rw [weilMatrix_apply_of_lowerLeft_ne_zero hSGLowerLeftNe, weilMatrix_apply_of_lowerLeft_ne_zero          hg, hEntryZeroZero2, hEntryOneZero, hEntryOneOne, map_mul, quadratic_char_inv ha]
     have : scaledAddChar (((s 0 0 * g 0 0 +     s 0 1 * g 1 0) * x ^ 2 - 2 * x * y + (s 0 0)⁻¹ * g 1 1 * y ^ 2) /
         ((s 0 0)⁻¹ * g 1 0)) = scaledAddChar    (s 0 0 * s 0 1 * x ^ 2) *
           scaledAddChar ((g 0 0 * (s 0 0 *      x) ^ 2 - 2 * (s 0 0 * x) * y + g 1 1 * y ^ 2) / g 1 0) := by
@@ -221,25 +221,25 @@ theorem weylElement_entries : (weylElement2 p) 0 0 = 0 ∧ (weylElement2 p) 0 1 
 
 theorem weilMatrix_weyl_mul (hp : 5 ≤ p) (g : SL(2, ZMod p)) :
     weilMatrix (weylElement2 p * g) = weilMatrix (weylElement2 p) * weilMatrix g := by
-  obtain ⟨hPart1, hValZeroOne, hValOneZero, hRest4⟩ := weylElement_entries (p := p)
+  obtain ⟨hPart1, hSecondIdentity, hThirdIdentity, hRest4⟩ := weylElement_entries (p := p)
   have hw : ∀ x z : ZMod p, weilMatrix (weylElement2 p) x z = (quadraticGaussSum p)⁻¹ * scaledAddChar (-2 * x * z) := by
     intro x z
-    rw [weilMatrix_apply_of_lowerLeft_ne_zero (by rw [hValOneZero]; exact one_ne_zero), hPart1, hValOneZero, hRest4, map_one, mul_one]
+    rw [weilMatrix_apply_of_lowerLeft_ne_zero (by rw [hThirdIdentity]; exact one_ne_zero), hPart1, hThirdIdentity, hRest4, map_one, mul_one]
     congr 2
     ring
-  have hTopLeft : (weylElement2 p * g) 0 0 = - g 1 0 := by rw [mul_apply', hPart1, hValZeroOne]; ring
-  have hEntry01 : (weylElement2 p * g) 0 1 = - g 1 1 := by rw [mul_apply', hPart1, hValZeroOne]; ring
-  have hEntry2 : (weylElement2 p * g) 1 0 = g 0 0 := by rw [mul_apply', hValOneZero, hRest4]; ring
-  have hPowEq : (weylElement2 p * g) 1 1 = g 0 1 := by rw [mul_apply', hValOneZero, hRest4]; ring
+  have hEntryZeroZero2 : (weylElement2 p * g) 0 0 = - g 1 0 := by rw [mul_apply', hPart1, hSecondIdentity]; ring
+  have hEntryZeroOne2 : (weylElement2 p * g) 0 1 = - g 1 1 := by rw [mul_apply', hPart1, hSecondIdentity]; ring
+  have hEntryOneZero : (weylElement2 p * g) 1 0 = g 0 0 := by rw [mul_apply', hThirdIdentity, hRest4]; ring
+  have hEntryOneOne : (weylElement2 p * g) 1 1 = g 0 1 := by rw [mul_apply', hThirdIdentity, hRest4]; ring
   have hG := quadratic_gauss_sum_ne_zero hp
-  have third_joint_of_generation_and_bounds := det_fin_two_eq_one g
+  have hDet31 := det_fin_two_eq_one g
   ext x y
   simp only [Matrix.mul_apply, hw]
   by_cases hc : g 1 0 = 0
   ·
-    rw [hc, mul_zero, sub_zero] at third_joint_of_generation_and_bounds
-    have ha : g 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one third_joint_of_generation_and_bounds
-    rw [weilMatrix_apply_of_lowerLeft_ne_zero (by rw [hEntry2]; exact ha), hTopLeft, hEntry2, hPowEq]
+    rw [hc, mul_zero, sub_zero] at hDet31
+    have ha : g 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one hDet31
+    rw [weilMatrix_apply_of_lowerLeft_ne_zero (by rw [hEntryOneZero]; exact ha), hEntryZeroZero2, hEntryOneZero, hEntryOneOne]
     simp only [weilMatrix_apply_of_lowerLeft_zero hc, mul_ite, mul_zero]
     have hz : ∀ z : ZMod p, (y = g 0 0 * z) ↔ (z = (g 0 0)⁻¹ * y) := by
       intro z
@@ -257,7 +257,7 @@ theorem weilMatrix_weyl_mul (hp : 5 ≤ p) (g : SL(2, ZMod p)) :
     ring
   · by_cases ha : g 0 0 = 0
     ·
-      rw [weilMatrix_apply_of_lowerLeft_zero (by rw [hEntry2]; exact ha), hTopLeft, hEntry01]
+      rw [weilMatrix_apply_of_lowerLeft_zero (by rw [hEntryOneZero]; exact ha), hEntryZeroZero2, hEntryZeroOne2]
       simp only [weilMatrix_apply_of_lowerLeft_ne_zero hc]
       have key : ∀ z : ZMod p, (quadraticGaussSum p)⁻¹ * scaledAddChar (-2 * x * z) * ((quadraticGaussSum p)⁻¹ * complexQuadraticChar p (g 1 0) *
           scaledAddChar ((g 0 0 * z ^ 2 - 2 * z * y + g 1 1 * y ^ 2) / g 1 0)) =
@@ -275,7 +275,7 @@ theorem weilMatrix_weyl_mul (hp : 5 ≤ p) (g : SL(2, ZMod p)) :
       simp only [key]
       rw [← Finset.mul_sum, sum_scaled_phase_mul hp]
       have h2 := two_ne_zero_of_five_le hp
-      have hCompare : (-2 * x - 2 * y / g 1 0 = 0) ↔ (y = -g 1 0 * x) := by
+      have hLinearEqIff : (-2 * x - 2 * y / g 1 0 = 0) ↔ (y = -g 1 0 * x) := by
         have hr : -2 * x - 2 * y / g 1 0 = -(2 * (g 1 0 * x + y)) / g 1 0 := by
           field_simp
           ring
@@ -284,21 +284,21 @@ theorem weilMatrix_weyl_mul (hp : 5 ≤ p) (g : SL(2, ZMod p)) :
         · intro h; linear_combination h
         · intro h; linear_combination h
       by_cases hy : y = -g 1 0 * x
-      · rw [ite_eq_left_of_eq_true _ _ (eq_true hy), ite_eq_left_of_eq_true _ _ (eq_true (hCompare.2 hy)), hy]
+      · rw [ite_eq_left_of_eq_true _ _ (eq_true hy), ite_eq_left_of_eq_true _ _ (eq_true (hLinearEqIff.2 hy)), hy]
         have hχ : complexQuadraticChar p (-g 1 0) = complexQuadraticChar p (-1) * complexQuadraticChar p (g 1 0) := by
           rw [← map_mul, neg_one_mul]
         have hψ : g 1 1 * (-g 1 0 * x) ^ 2 / g 1 0 = -g 1 0 * -g 1 1 * x ^ 2 := by
           field_simp
         rw [hχ, hψ, ← inv_gauss_sum_sq_mul_prime hp]
         ring
-      · rw [ite_eq_right_of_eq_false _ _ (eq_false hy), ite_eq_right_of_eq_false _ _ (eq_false (fun h => hy (hCompare.1 h))),
+      · rw [ite_eq_right_of_eq_false _ _ (eq_false hy), ite_eq_right_of_eq_false _ _ (eq_false (fun h => hy (hLinearEqIff.1 h))),
           mul_zero]
     ·
-      rw [weilMatrix_apply_of_lowerLeft_ne_zero (by rw [hEntry2]; exact ha), hTopLeft, hEntry2, hPowEq]
+      rw [weilMatrix_apply_of_lowerLeft_ne_zero (by rw [hEntryOneZero]; exact ha), hEntryZeroZero2, hEntryOneZero, hEntryOneOne]
       simp only [weilMatrix_apply_of_lowerLeft_ne_zero hc]
       have hb : g 0 1 = (g 0 0 * g 1 1 - 1) / g 1 0 := by
         rw [eq_div_iff hc]
-        linear_combination -third_joint_of_generation_and_bounds
+        linear_combination -hDet31
       have key : ∀ z : ZMod p, (quadraticGaussSum p)⁻¹ * scaledAddChar (-2 * x * z) * ((quadraticGaussSum p)⁻¹ * complexQuadraticChar p (g 1 0) *
           scaledAddChar ((g 0 0 * z ^ 2 - 2 * z * y + g 1 1 * y ^ 2) / g 1 0)) =
           (quadraticGaussSum p)⁻¹ ^ 2 * complexQuadraticChar p (g 1 0) *
@@ -338,19 +338,19 @@ theorem exists_upper_triangular_weyl_decomposition {g : SL(2, ZMod p)} (hc : g 1
     ∃ u v : SL(2, ZMod p), u 1 0 = 0 ∧ v 1 0 = 0 ∧ g = u * (weylElement2 p * v) := by
   refine ⟨upperTriangularElement 1 (g 0 0 / g 1 0) one_ne_zero, upperTriangularElement (g 1 0) (g 1 1) hc, by simp [upperTriangularElement],
     by simp [upperTriangularElement], ?_⟩
-  have third_joint_of_generation_and_bounds := det_fin_two_eq_one g
+  have hDet31 := det_fin_two_eq_one g
   ext i j
   fin_cases i <;> fin_cases j <;> simp only [mul_apply'] <;> simp [upperTriangularElement, weylElement2]
   · field_simp
   · field_simp
-    linear_combination -third_joint_of_generation_and_bounds
+    linear_combination -hDet31
 
 theorem weilMatrix_mul (hp : 5 ≤ p) (g h : SL(2, ZMod p)) :
     weilMatrix (g * h) = weilMatrix g * weilMatrix h := by
   by_cases hc : g 1 0 = 0
   · exact weilMatrix_mul_of_upper_triangular hc h
-  · obtain ⟨u, v, hu, hWitness, rfl⟩ := exists_upper_triangular_weyl_decomposition hc
-    simp only [mul_assoc, weilMatrix_mul_of_upper_triangular hu, weilMatrix_mul_of_upper_triangular hWitness, weilMatrix_weyl_mul hp]
+  · obtain ⟨u, v, hu, hVSpec, rfl⟩ := exists_upper_triangular_weyl_decomposition hc
+    simp only [mul_assoc, weilMatrix_mul_of_upper_triangular hu, weilMatrix_mul_of_upper_triangular hVSpec, weilMatrix_weyl_mul hp]
 
 theorem scaled_phase_zero : scaledAddChar (0 : ZMod p) = 1 := by
   rw [← scaledAddChar_apply, AddChar.map_zero_eq_one]
@@ -380,16 +380,16 @@ theorem star_inv_gauss_sum (hp : 5 ≤ p) : star (quadraticGaussSum p)⁻¹ = co
   exact inv_eq_of_mul_eq_one_right hm
 
 theorem weilMatrix_conjTranspose (hp : 5 ≤ p) (g : SL(2, ZMod p)) : (weilMatrix g)ᴴ = weilMatrix g⁻¹ := by
-  obtain ⟨hgSpec12, hCoordIndep, gamma_two_le_two_pow_I_two, second_offset_lt_two_pow_second_width⟩ := slTwo_inv_entries g
-  have third_joint_of_generation_and_bounds := det_fin_two_eq_one g
+  obtain ⟨hgSpec12, hInvTopRight, hInvBottomLeft, hInvBottomRight⟩ := slTwo_inv_entries g
+  have hDet31 := det_fin_two_eq_one g
   ext x y
   rw [Matrix.conjTranspose_apply]
   by_cases hc : g 1 0 = 0
-  · have hci : g⁻¹ 1 0 = 0 := by rw [gamma_two_le_two_pow_I_two, hc, neg_zero]
-    rw [hc, mul_zero, sub_zero] at third_joint_of_generation_and_bounds
-    have ha : g 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one third_joint_of_generation_and_bounds
-    have hd : g 1 1 = (g 0 0)⁻¹ := eq_inv_of_mul_eq_one_right third_joint_of_generation_and_bounds
-    rw [weilMatrix_apply_of_lowerLeft_zero hc, weilMatrix_apply_of_lowerLeft_zero       hci, hgSpec12, hCoordIndep, hd, quadratic_char_inv ha]
+  · have hci : g⁻¹ 1 0 = 0 := by rw [hInvBottomLeft, hc, neg_zero]
+    rw [hc, mul_zero, sub_zero] at hDet31
+    have ha : g 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one hDet31
+    have hd : g 1 1 = (g 0 0)⁻¹ := eq_inv_of_mul_eq_one_right hDet31
+    rw [weilMatrix_apply_of_lowerLeft_zero hc, weilMatrix_apply_of_lowerLeft_zero       hci, hgSpec12, hInvTopRight, hd, quadratic_char_inv ha]
     by_cases hx : x = g 0 0 * y
     · have hy : y = (g 0 0)⁻¹ * x := by rw [hx, ← mul_assoc, inv_mul_cancel₀ ha, one_mul]
       rw [ite_eq_left_of_eq_true _ _ (eq_true hx), ite_eq_left_of_eq_true _ _ (eq_true hy), star_mul',
@@ -398,8 +398,8 @@ theorem weilMatrix_conjTranspose (hp : 5 ≤ p) (g : SL(2, ZMod p)) : (weilMatri
       field_simp
     · have hy : ¬ y = (g 0 0)⁻¹ * x := fun h => hx (by rw [h, ← mul_assoc, mul_inv_cancel₀ ha, one_mul])
       rw [ite_eq_right_of_eq_false _ _ (eq_false hx), ite_eq_right_of_eq_false _ _ (eq_false hy), star_zero]
-  · have hci : g⁻¹ 1 0 ≠ 0 := by rw [gamma_two_le_two_pow_I_two]; exact neg_ne_zero.mpr hc
-    rw [weilMatrix_apply_of_lowerLeft_ne_zero hc, weilMatrix_apply_of_lowerLeft_ne_zero       hci, hgSpec12, gamma_two_le_two_pow_I_two, second_offset_lt_two_pow_second_width, star_mul', star_mul', star_inv_gauss_sum hp,
+  · have hci : g⁻¹ 1 0 ≠ 0 := by rw [hInvBottomLeft]; exact neg_ne_zero.mpr hc
+    rw [weilMatrix_apply_of_lowerLeft_ne_zero hc, weilMatrix_apply_of_lowerLeft_ne_zero       hci, hgSpec12, hInvBottomLeft, hInvBottomRight, star_mul', star_mul', star_inv_gauss_sum hp,
       star_complexQuadraticChar, star_scaled_phase]
     have hχ : complexQuadraticChar p (-g 1     0) = complexQuadraticChar p (-1) * complexQuadraticChar p (g 1 0) := by
       rw [← map_mul, neg_one_mul]
@@ -435,18 +435,18 @@ theorem gauss_sum_mem_cyclotomic_ring : quadraticGaussSum p ∈ cyclotomicIntege
   exact scaled_phase_mem_cyclotomic_ring a
 
 theorem prime_sq_mul_inv_gauss_sum (hp : 5 ≤ p) : (p : ℂ) ^ 2 * (quadraticGaussSum p)⁻¹ = p * complexQuadraticChar p (-1) * quadraticGaussSum p := by
-  have hGSq := quadratic_gauss_sum_sq hp
+  have hPrimeIdentity := quadratic_gauss_sum_sq hp
   have hm := quadratic_char_mul_self (p := p) (neg_ne_zero.mpr one_ne_zero)
   rw [mul_comm, inv_mul_eq_iff_eq_mul₀ (quadratic_gauss_sum_ne_zero hp)]
-  linear_combination (-(p : ℂ) * complexQuadraticChar p (-1)) * hGSq - (p : ℂ) ^ 2 * hm
+  linear_combination (-(p : ℂ) * complexQuadraticChar p (-1)) * hPrimeIdentity - (p : ℂ) ^ 2 * hm
 
 theorem prime_sq_mul_weil_entry_mem_ring (hp : 5 ≤ p) (g : SL(2, ZMod p)) (x y : ZMod p) :
     (p : ℂ) ^ 2 * weilMatrix g x y ∈ cyclotomicIntegers p := by
-  have hpPow : ((p : ℂ) ^ 2) ∈ cyclotomicIntegers p := Subring.pow_mem _ (natCast_mem _ p) _
+  have hPSqMem : ((p : ℂ) ^ 2) ∈ cyclotomicIntegers p := Subring.pow_mem _ (natCast_mem _ p) _
   by_cases hc : g 1 0 = 0
   · rw [weilMatrix_apply_of_lowerLeft_zero hc]
     split_ifs
-    · exact Subring.mul_mem _ hpPow (Subring.mul_mem _ (quadratic_char_mem_cyclotomic_ring _) (scaled_phase_mem_cyclotomic_ring _))
+    · exact Subring.mul_mem _ hPSqMem (Subring.mul_mem _ (quadratic_char_mem_cyclotomic_ring _) (scaled_phase_mem_cyclotomic_ring _))
     · rw [mul_zero]
       exact Subring.zero_mem _
   · rw [weilMatrix_apply_of_lowerLeft_ne_zero hc, ← mul_assoc, ← mul_assoc, prime_sq_mul_inv_gauss_sum hp]

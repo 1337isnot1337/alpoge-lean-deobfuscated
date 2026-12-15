@@ -13,8 +13,8 @@ import Q.AdditionalResults.W.WeightedDegreeAndOrderCalculus
 section
 
 noncomputable section
-namespace ArithmeticCore.V.WittConstruction
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.AuxiliaryTower
+namespace ArithmeticCore.V.Lifts3
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Finite2
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 
 namespace WeightBounds2
@@ -73,8 +73,7 @@ end Weight
 section Filtration
 variable (p : ℕ) [Fact p.Prime] {K : Type} [CommRing K] {Φ ι κ : Type} (n : ℕ) (N : ℝ)
 
-def shiftedWeightSubgroup (x : ℤ) : AddSubgroup (CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ =>
-    n) fun _ : ι => n) fun _ : κ => n) where
+def shiftedWeightSubgroup (x : ℤ) : AddSubgroup (CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : ι => n) fun _ : κ => n) where
   carrier := {G | ∀ J a, (G.coeff J).coeff a ∈ weightAtMost p _ K 1 (N * indexWeight p 1 J) ∧
     (x < perturbationWeight p a → (G.coeff J).coeff a = 0)}
   zero_mem' := fun J a => ⟨by simp, fun _ => by simp⟩
@@ -90,8 +89,7 @@ def shiftedWeightSubgroup (x : ℤ) : AddSubgroup (CoordPolynomial (CoordPolynom
 variable {p n N}
 
 theorem mem_filtration_of_nonneg {h : CoordPolynomial K fun _ : Φ => n} (hh : h ∈ weightAtMost p _ K 1 0) {x : ℤ} (hx : 0 ≤ x) :
-    (C (C h) : CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : ι => n) fun _ : κ =>
-        n) ∈ shiftedWeightSubgroup p n N x := by
+    (C (C h) : CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : ι => n) fun _ : κ => n) ∈ shiftedWeightSubgroup p n N x := by
   classical
   intro J a
   rw [coeff_C]
@@ -107,8 +105,7 @@ theorem mem_filtration_of_nonneg {h : CoordPolynomial K fun _ : Φ => n} (hh : h
 
 theorem coeff_mem_weightAtMost2 {P : CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : κ => n}
     (hP : ∀ J, P.coeff J ∈ weightAtMost p _ K 1 (N * indexWeight p 1 J)) :
-    (MvPolynomial.map C P : CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : ι =>
-        n) fun _ : κ => n) ∈ shiftedWeightSubgroup p
+    (MvPolynomial.map C P : CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : ι => n) fun _ : κ => n) ∈ shiftedWeightSubgroup p
         n N 0 := by
   classical
   intro J a
@@ -119,8 +116,7 @@ theorem coeff_mem_weightAtMost2 {P : CoordPolynomial (CoordPolynomial K fun _ : 
   · exact ⟨zero_mem _, fun _ => rfl⟩
 
 theorem C_X_mem_filtration (v : CoordIndex fun _ : ι => n) :
-    (C (X v) : CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : ι => n) fun _ : κ =>
-        n) ∈ shiftedWeightSubgroup p n N
+    (C (X v) : CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : ι => n) fun _ : κ => n) ∈ shiftedWeightSubgroup p n N
         ((p : ℤ) ^ v.1.2) := by
   classical
   intro J a
@@ -135,8 +131,7 @@ theorem C_X_mem_filtration (v : CoordIndex fun _ : ι => n) :
   · exact ⟨by simp, fun _ => by simp⟩
 
 variable (p n N) in
-def tripleFiltration : WittAuxiliary.Filtration2 (CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ =>
-    n) fun _ : ι => n) fun _ : κ => n) where
+def tripleFiltration : WittAuxiliary.Filtration2 (CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : ι => n) fun _ : κ => n) where
   F := shiftedWeightSubgroup p n N
   one := by simpa using mem_filtration_of_nonneg (ι := ι) (κ := κ) (N := N) (C_mem_weight_at_most_zero p (1 : K)) le_rfl
   mul := by
@@ -187,7 +182,7 @@ variable (p : ℕ) [Fact p.Prime] {K : Type} [Field K] [CharP K p] {γ Φ B : Ty
 end Clear
 
 end WeightBounds2
-end ArithmeticCore.V.WittConstruction
+end ArithmeticCore.V.Lifts3
 
 end
 
@@ -196,8 +191,8 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.V.WittConstruction
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.AuxiliaryTower
+namespace ArithmeticCore.V.Lifts3
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Finite2
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement2)
 
 namespace TaylorQuotient
@@ -259,8 +254,7 @@ def weightIdeal : Ideal (CoordPolynomial S fun _ : Fin s => n) :=
 
 abbrev TruncQuotient : Type := CoordPolynomial S (fun _ : Fin s => n) ⧸ weightIdeal p S s n t
 
-def truncWittFamily : CoordinateFamily p (Fin s) (TruncQuotient p S s n t) := CoordinateFamily.map (Ideal.Quotient.mk _)
-    (wittVariables p _ S)
+def truncWittFamily : CoordinateFamily p (Fin s) (TruncQuotient p S s n t) := CoordinateFamily.map (Ideal.Quotient.mk _) (wittVariables p _ S)
 
 def truncMap : WittVector p S →+* WittVector p (TruncQuotient p S s n t) :=
   WittVector.map (algebraMap S _)
@@ -305,7 +299,7 @@ end Main
 
 end TaylorQuotient
 
-end ArithmeticCore.V.WittConstruction
+end ArithmeticCore.V.Lifts3
 
 end
 

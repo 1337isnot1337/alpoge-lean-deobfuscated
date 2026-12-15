@@ -21,19 +21,16 @@ include hG
 
 private theorem EquationTraceTable.PolynomialSizeBound.exists_bounded_lift {κ : Type} {N : ℕ} {t : EquationTraceTable κ N S}
     (ht : t.PolynomialSizeBound (trivialSize S) (G^[i] b)) {R : Type} [CommRing R] {ν : RingSize2 R} {ρ : R →+* S}
-    (h : ν.HasSmallLifts ρ t.constraintCoeffs) : ∃ t₀ : EquationTraceTable κ N R, t₀.filtrationRingMap ρ = t ∧
-        t₀.PolynomialSizeBound ν (G^[i + 5] b) := by
+    (h : ν.HasSmallLifts ρ t.constraintCoeffs) : ∃ t₀ : EquationTraceTable κ N R, t₀.filtrationRingMap ρ = t ∧ t₀.PolynomialSizeBound ν (G^[i + 5] b) := by
   choose χ hχ hχs using fun c => (h.mono fun x hx => Set.mem_union_left _ (Set.mem_iUnion.2 ⟨c, hx⟩)).exists_renaming_transport
     hG (ht.eqn c)
-  choose τ hτ hTauLe5 using fun γ => (h.mono fun x hx => Set.mem_union_right _ (Set.mem_iUnion.2 ⟨γ,
-      hx⟩)).exists_poly_lift_size_le_iterate
+  choose τ hτ hTauLe5 using fun γ => (h.mono fun x hx => Set.mem_union_right _ (Set.mem_iUnion.2 ⟨γ, hx⟩)).exists_poly_lift_size_le_iterate
     hG (ht.trace γ)
   refine ⟨⟨χ, τ⟩, ?_, ⟨hχs, hTauLe5⟩⟩
   cases t
   simp only [EquationTraceTable.filtrationRingMap, hχ, hτ]
 
-theorem ScaledChartTables.PolynomialSizeBound.exists_bounded_lift {t : ScaledChartTables s φ S} (ht :
-    t.PolynomialSizeBound (trivialSize S) (G^[i] b))
+theorem ScaledChartTables.PolynomialSizeBound.exists_bounded_lift {t : ScaledChartTables s φ S} (ht : t.PolynomialSizeBound (trivialSize S) (G^[i] b))
     (hs : s.PolynomialSizeBound (G^[i] b)) (hφ : Nat.card φ ≤ G^[i] b) :
     ∃ Z : Set S, Z.encard ≤ (G^[i + 30] b : ℕ) ∧
       ∀ (R : Type) [CommRing R] (ν : RingSize2 R) (ρ : R →+* S), ν.HasSmallLifts ρ Z →
@@ -55,33 +52,31 @@ theorem ScaledChartTables.PolynomialSizeBound.exists_bounded_lift {t : ScaledCha
     cases t
     simp only [ScaledChartTables.filtrationRingMap, hScaled8, htBound5]
 
-theorem LineClassChart.PolynomialSizeBound.exists_bounded_lift {t : LineClassChart s φ S} (ht :
-    t.PolynomialSizeBound (trivialSize S) (G^[i] b))
+theorem LineClassChart.PolynomialSizeBound.exists_bounded_lift {t : LineClassChart s φ S} (ht : t.PolynomialSizeBound (trivialSize S) (G^[i] b))
     (hs : s.PolynomialSizeBound (G^[i] b)) (hφ : Nat.card φ ≤ G^[i] b) :
     ∃ Z : Set S, Z.encard ≤ (G^[i + 40] b : ℕ) ∧
       ∀ (R : Type) [CommRing R] (ν : RingSize2 R) (ρ : R →+* S), ν.HasSmallLifts ρ Z →
         ∃ t₀ : LineClassChart s φ R, t₀.filtrationRingMap ρ = t ∧ t₀.PolynomialSizeBound ν (G^[i + 5] b) := by
-  obtain ⟨AlgebraicIntegers, hFamilyAux, hb⟩ := ChartBranchData.PolynomialSizeBound.exists_bounded_lift hG ht.base hs
-  obtain ⟨transport2, hZc, hc⟩ := ScaledChartTables.PolynomialSizeBound.exists_bounded_lift hG ht.classes hs hφ
-  refine ⟨AlgebraicIntegers ∪ transport2 ∪ (⋃ f, Set.range (t.θ f)) ∪ ⋃ f, Set.range (t.M f), ?_, fun R _ ν ρ h => ?_⟩
+  obtain ⟨smallSet, hSmallBound, hb⟩ := ChartBranchData.PolynomialSizeBound.exists_bounded_lift hG ht.base hs
+  obtain ⟨classSet, hZc, hc⟩ := ScaledChartTables.PolynomialSizeBound.exists_bounded_lift hG ht.classes hs hφ
+  refine ⟨smallSet ∪ classSet ∪ (⋃ f, Set.range (t.θ f)) ∪ ⋃ f, Set.range (t.M f), ?_, fun R _ ν ρ h => ?_⟩
   · have hd : Nat.card (Fin (weightSpaceDimension s.σ.g 4)) ≤ G^[i + 31] b := hG.natCard_fin_le_iterate (hG.up
-      (weightSpaceDimension_le_iterate hG (i := i + 2) (hG.up hs.model.genus2 (by omega))
-          (hG.le_iterate_add_two_of_le_thousand2 (by norm_num))) (by omega))
+      (weightSpaceDimension_le_iterate hG (i := i + 2) (hG.up hs.model.genus2 (by omega)) (hG.le_iterate_add_two_of_le_thousand2 (by norm_num))) (by omega))
     have hφ' : Nat.card φ ≤ G^[i + 31] b := hG.up hφ (by omega)
     have hθ : (⋃ f, Set.range (t.θ f)).encard ≤ (G^[i + 32] b : ℕ) :=
       hG.encard_i_union_le_iterate hφ' fun f => hG.encard_range_le_iterate hd _
     have hM : (⋃ f, Set.range (t.M f)).encard ≤ (G^[i + 33] b : ℕ) :=
       hG.encard_le_iterate_mono (hG.encard_i_union_le_iterate hφ' fun f => hG.encard_range_le_iterate hd _) (by omega)
-    have hbc : (AlgebraicIntegers ∪ transport2 ∪ ⋃ f, Set.range (t.θ f)).encard ≤ (G^[i + 33] b : ℕ) :=
-      hG.encard_union_le_iterate (hG.encard_le_iterate_mono (hG.encard_union_le_iterate hFamilyAux hZc) (by omega)) hθ
+    have hbc : (smallSet ∪ classSet ∪ ⋃ f, Set.range (t.θ f)).encard ≤ (G^[i + 33] b : ℕ) :=
+      hG.encard_union_le_iterate (hG.encard_le_iterate_mono (hG.encard_union_le_iterate hSmallBound hZc) (by omega)) hθ
     exact hG.encard_le_iterate_mono (hG.encard_union_le_iterate hbc hM) (by omega)
-  · obtain ⟨b₀, hb₀, hbZeroSpec⟩ := hb R ν ρ (h.mono fun x hx => Or.inl (Or.inl (Or.inl hx)))
-    obtain ⟨c₀, hc₀, hcZeroSpec⟩ := hc R ν ρ (h.mono fun x hx => Or.inl (Or.inl (Or.inr hx)))
+  · obtain ⟨b₀, hb₀, hb0Spec⟩ := hb R ν ρ (h.mono fun x hx => Or.inl (Or.inl (Or.inl hx)))
+    obtain ⟨c₀, hc₀, hc0Spec⟩ := hc R ν ρ (h.mono fun x hx => Or.inl (Or.inl (Or.inr hx)))
     choose θ hθ hθs using fun f a =>
       h.exists_preimage_size_le_iterate hG (i := i) (Set.mem_union_left _ (Set.mem_union_right _ (Set.mem_iUnion.2 ⟨f, a, rfl⟩)))
     choose M hM hMs using fun f a =>
       h.exists_preimage_size_le_iterate hG (i := i) (Set.mem_union_right _ (Set.mem_iUnion.2 ⟨f, a, rfl⟩))
-    refine ⟨⟨b₀, c₀, θ, M⟩, ?_, ⟨hbZeroSpec, hcZeroSpec, hθs, hMs⟩⟩
+    refine ⟨⟨b₀, c₀, θ, M⟩, ?_, ⟨hb0Spec, hc0Spec, hθs, hMs⟩⟩
     cases t
     simp only [LineClassChart.filtrationRingMap, hb₀, hc₀, hθ, hM]
 

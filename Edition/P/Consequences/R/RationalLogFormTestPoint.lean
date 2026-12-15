@@ -20,7 +20,7 @@ variable {t : ℕ}
 theorem exists_pointFactor_quotient (D : Derivation ℚ (RationalFunctionField t) (RationalFunctionField t))
     (hD : ∀ a, (forms2 ℚ t).value2 a 0 (genericTorusCoordinates t) D ∈ (algebraMap ℚ (RationalFunctionField t)).range)
     (l : Fin (t + t + 1)) : ∃ q : ℚ, D (genericTorusCoordinates t l) = algebraMap ℚ _ q * genericTorusCoordinates t l := by
-  have hVal2 : ∀ a, ∃ c : ℚ, D (variableUnit t a : RationalFunctionField t) = algebraMap ℚ _ c * variableUnit t a := by
+  have hDiag : ∀ a, ∃ c : ℚ, D (variableUnit t a : RationalFunctionField t) = algebraMap ℚ _ c * variableUnit t a := by
     intro a
     obtain ⟨c, hc⟩ := hD a
     rw [genericTorusCoordinates, value_torus_coords_eq_log_derivative] at hc
@@ -28,9 +28,9 @@ theorem exists_pointFactor_quotient (D : Derivation ℚ (RationalFunctionField t
     rw [hc, mul_comm _ (D _), mul_assoc, inv_mul_cancel₀ (variableUnit t a).ne_zero, mul_one]
   rcases index_cases l with rfl | ⟨a, rfl⟩ | ⟨a, rfl⟩
   · exact ⟨0, by simp [genericTorusCoordinates]⟩
-  · obtain ⟨c, hc⟩ := hVal2 a
+  · obtain ⟨c, hc⟩ := hDiag a
     exact ⟨c, by simpa only [genericTorusCoordinates, restrict_coordinates_unit_index] using hc⟩
-  · obtain ⟨c, hc⟩ := hVal2 a
+  · obtain ⟨c, hc⟩ := hDiag a
     refine ⟨-c, ?_⟩
     have h0 := (variableUnit t a).ne_zero
     simp only [genericTorusCoordinates, restrict_coordinates_inverse_index]

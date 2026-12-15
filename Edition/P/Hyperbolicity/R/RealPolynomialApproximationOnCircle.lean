@@ -49,7 +49,7 @@ theorem exists_polynomial_re_approx_on_circle {h : ℂ → ℝ} (hh : Continuous
   refine ⟨c.sum fun n a => Polynomial.C (if 0 ≤ n then a else conj a) * Polynomial.X ^ n.natAbs, ?_⟩
   intro ζ hζ
   have hζ1 : ‖ζ‖ = 1 := by simpa using hζ
-  have hZeta4 : exp (arg ζ * I) = ζ := by
+  have hExpArg : exp (arg ζ * I) = ζ := by
     have := Complex.norm_mul_exp_arg_mul_I ζ
     rwa [hζ1, ofReal_one, one_mul] at this
   set θ := arg ζ with hθ
@@ -57,20 +57,20 @@ theorem exists_polynomial_re_approx_on_circle {h : ℂ → ℝ} (hh : Continuous
   have key := lt_of_le_of_lt (ContinuousMap.norm_coe_le_norm (F - c.sum fun n a => a • fourier n)
     (θ : AddCircle (2 * π))) (by rw [← dist_eq_norm]; exact hFG)
   have hx : (AddCircle.toCircle (θ : AddCircle (2 * π)) : ℂ) = ζ := by
-    rw [AddCircle.toCircle_apply_mk, Circle.coe_exp, ← hZeta4]
+    rw [AddCircle.toCircle_apply_mk, Circle.coe_exp, ← hExpArg]
     congr 1
     push_cast
     field_simp
-  have hExpNeg : ∀ n : ℤ, fourier n (θ : AddCircle (2 * π)) = ζ ^ n := by
+  have hFourier : ∀ n : ℤ, fourier n (θ : AddCircle (2 * π)) = ζ ^ n := by
     intro n
-    rw [fourier_coe_apply, ← hZeta4, ← Complex.exp_int_mul]
+    rw [fourier_coe_apply, ← hExpArg, ← Complex.exp_int_mul]
     congr 1
     field_simp
     push_cast
     ring
   have hsum : (c.sum fun n a => a • fourier n) (θ : AddCircle (2 * π)) =
       ∑ n ∈ c.support, c n * ζ ^ n := by
-    simp [Finsupp.sum, hExpNeg]
+    simp [Finsupp.sum, hFourier]
   have hP : ((c.sum fun n a => Polynomial.C (if 0 ≤ n then a else conj a) *
       Polynomial.X ^ n.natAbs).eval ζ).re = (∑ n ∈ c.support, c n * ζ ^ n).re := by
     simp only [Finsupp.sum, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
@@ -78,9 +78,9 @@ theorem exists_polynomial_re_approx_on_circle {h : ℂ → ℝ} (hh : Continuous
     exact Finset.sum_congr rfl fun n _ => (re_mul_zpow_eq_re_mul_natAbs hζ1 (c n) n).symm
   rw [hP]
   rw [ContinuousMap.sub_apply, hsum] at key
-  have hFAux4 : F (θ : AddCircle (2 * π)) = (h ζ : ℂ) := by
+  have hFEval : F (θ : AddCircle (2 * π)) = (h ζ : ℂ) := by
     simp only [F, ContinuousMap.coe_mk, hx]
-  rw [hFAux4] at key
+  rw [hFEval] at key
   calc |(∑ n ∈ c.support, c n * ζ ^ n).re - h ζ|
       = |((∑ n ∈ c.support, c n * ζ ^ n) - (h ζ : ℂ)).re| := by simp
     _ ≤ ‖(∑ n ∈ c.support, c n * ζ ^ n) - (h ζ : ℂ)‖ := Complex.abs_re_le_norm _

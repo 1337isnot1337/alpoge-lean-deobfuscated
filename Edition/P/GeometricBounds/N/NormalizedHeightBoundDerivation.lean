@@ -59,67 +59,67 @@ theorem one_le_product_of_scale_factors (g s : ℕ) (hs : 4 * g + 3 ≤ s) :
 end derive_normalized_height_bound
 
 theorem derive_normalized_height_bound : NormalizedBoundFromPolylogForm := by
-  intro sums2 norm G G₁ G' hG hlift hdesc hRoot5 g d third_joint_of_generation_and_bounds F _ _ y hy
+  intro hBase norm G G₁ G' hG hlift hdesc hBound g d hAux2 F _ _ y hy
   have hr0 : 0 < finrank ℚ F := Module.finrank_pos
   have hr : (1 : ℝ) ≤ (finrank ℚ F : ℝ) := by exact_mod_cast hr0
-  have hrPos : (0 : ℝ) < (finrank ℚ F : ℝ) := by linarith
+  have hFinrankPos : (0 : ℝ) < (finrank ℚ F : ℝ) := by linarith
   have hL : 0 ≤ Real.log |(NumberField.discr F : ℝ)| := by
     apply Real.log_nonneg
     have h1 : (1 : ℤ) ≤ |NumberField.discr F| := Int.one_le_abs (NumberField.discr_ne_zero F)
     rw [← Int.cast_abs]
     exact_mod_cast h1
-  have hP : 0 ≤ primeSum2 (collisionPlaces y) := (sums2.1 F (collisionPlaces y) (collisionPlaces y)).1
+  have hP : 0 ≤ primeSum2 (collisionPlaces y) := (hBase.1 F (collisionPlaces y) (collisionPlaces y)).1
   have ht : (1 : ℝ) ≤ 1 + Real.log (finrank ℚ F) := by
     have := Real.log_nonneg hr
     linarith
   have hε : (0 : ℝ) ≤ 1 / ((g : ℝ) + 1) := by positivity
-  have hLeOne : 1 / ((g : ℝ) + 1) ≤ 1 := by
+  have hInvLe : 1 / ((g : ℝ) + 1) ≤ 1 := by
     rw [div_le_one (by positivity)]
     have : (0 : ℝ) ≤ g := by positivity
     linarith
   have hB0 : (0 : ℝ) ≤ (G' g : ℝ) := by positivity
-  have hWitness : (1 : ℝ) ≤ (1 + Real.log (finrank ℚ F)) ^ (G' g : ℝ) :=
+  have hOneLePow : (1 : ℝ) ≤ (1 + Real.log (finrank ℚ F)) ^ (G' g : ℝ) :=
     Real.one_le_rpow ht hB0
   have hA : 0 ≤ Real.log |(NumberField.discr F : ℝ)| / (finrank ℚ F : ℝ) :=
-    div_nonneg hL hrPos.le
-  rcases norm F d y hy with h0 | ⟨d', y', rfl, hy', hAtZero, hFirst, hClosed4, hdiff⟩
+    div_nonneg hL hFinrankPos.le
+  rcases norm F d y hy with h0 | ⟨d', y', rfl, hy', hDeg27, hBound125, hEq95, hdiff⟩
   · rw [h0, zero_div]
-    refine add_nonneg (mul_nonneg (by linarith) (div_nonneg hP hrPos.le)) (mul_nonneg hB0 ?_)
+    refine add_nonneg (mul_nonneg (by linarith) (div_nonneg hP hFinrankPos.le)) (mul_nonneg hB0 ?_)
     linarith
-  obtain ⟨s, X, hs, hsG, hFrameCond, hspec, hErrorBound3⟩ := hdesc (4 * g + 3) d' F y' (by omega) hy' hAtZero hFirst
-  have hGProperty : G s ≤ G^[9] s := derive_normalized_height_bound.iterate_le_iterate_of_le39 hG (i := 1) (by norm_num) s
-  rcases hRoot5 s d' X hFrameCond F y' hy' hspec with hE | hineq
-  · exact absurd (derive_normalized_height_bound.exceptional_mono hGProperty hE) hErrorBound3
+  obtain ⟨s, X, hs, hsG, hFifth, hspec, hSeventh⟩ := hdesc (4 * g + 3) d' F y' (by omega) hy' hDeg27 hBound125
+  have hIterLe : G s ≤ G^[9] s := derive_normalized_height_bound.iterate_le_iterate_of_le39 hG (i := 1) (by norm_num) s
+  rcases hBound s d' X hFifth F y' hy' hspec with hE | hineq
+  · exact absurd (derive_normalized_height_bound.exceptional_mono hIterLe hE) hSeventh
   simp only [] at hineq
-  rw [hClosed4] at hineq
+  rw [hEq95] at hineq
   have hG₁ := hlift.1
-  have hEstimate20 : 2 * G s + 1 ≤ G' g := by
-    have a1 : G s ≤ G₁ (4 * g + 3) := hGProperty.trans hsG
+  have hTwoGLe : 2 * G s + 1 ≤ G' g := by
+    have a1 : G s ≤ G₁ (4 * g + 3) := hIterLe.trans hsG
     have a2 : G₁ (4 * g + 3) ≤ G₁ (G₁ g) :=
       hG₁.1 (derive_normalized_height_bound.four_mul_add_three_le_growth hG₁ g)
     have a3 : 2 * G₁ (G₁ g) + 1 ≤ G₁ (G₁ (G₁ g)) := by
       have := derive_normalized_height_bound.four_mul_add_three_le_growth hG₁ (G₁ (G₁ g))
       omega
-    have hMulLeftLe : G₁^[3] g ≤ G₁^[99] g := derive_normalized_height_bound.iterate_le_iterate_of_le39 hG₁ (by norm_num) g
-    have hMulRightLe := hlift.2 g
-    have hGrowth10 : G₁^[3] g = G₁ (G₁ (G₁ g)) := rfl
+    have hIterMono : G₁^[3] g ≤ G₁^[99] g := derive_normalized_height_bound.iterate_le_iterate_of_le39 hG₁ (by norm_num) g
+    have hLift := hlift.2 g
+    have hIterEq : G₁^[3] g = G₁ (G₁ (G₁ g)) := rfl
     omega
-  have hGrowthBound2 : 2 * (G s : ℝ) + 1 ≤ (G' g : ℝ) := by exact_mod_cast hEstimate20
-  have hNonneg27 : (0 : ℝ) ≤ (G s : ℝ) := by positivity
+  have hTwoGLeReal : 2 * (G s : ℝ) + 1 ≤ (G' g : ℝ) := by exact_mod_cast hTwoGLe
+  have hGNonneg : (0 : ℝ) ≤ (G s : ℝ) := by positivity
   have hu1 : (1 : ℝ) ≤ (1 + Real.log (finrank ℚ F)) ^ (G s) := one_le_pow₀ ht
   have huv : (1 + Real.log (finrank ℚ F)) ^ (G s) ≤
       (1 + Real.log (finrank ℚ F)) ^ (G' g : ℝ) := by
     rw [← Real.rpow_natCast]
     exact Real.rpow_le_rpow_of_exponent_le ht (by linarith)
-  have hhNonneg2 : 0 ≤ logHeight y' / (finrank ℚ F : ℝ) := div_nonneg (logHeight_nonneg y') hrPos.le
-  have hAux := derive_normalized_height_bound.one_le_product_of_scale_factors g s hs
+  have hHeightNonneg : 0 ≤ logHeight y' / (finrank ℚ F : ℝ) := div_nonneg (logHeight_nonneg y') hFinrankPos.le
+  have hS := derive_normalized_height_bound.one_le_product_of_scale_factors g s hs
   have hc0 : 0 ≤ 1 - 2 / ((s : ℝ) + 1) := by
     have : (4 * g + 3 : ℝ) ≤ s := by exact_mod_cast hs
     rw [sub_nonneg, div_le_one (by positivity)]
     have : (0 : ℝ) ≤ g := by positivity
     linarith
   have hd : diffHeight2 y / (finrank ℚ F : ℝ) ≤ logHeight y' / (finrank ℚ F : ℝ) + 1 := by
-    rw [div_add_one hrPos.ne', div_le_div_iff_of_pos_right hrPos]
+    rw [div_add_one hFinrankPos.ne', div_le_div_iff_of_pos_right hFinrankPos]
     exact hdiff
   set h := logHeight y' / (finrank ℚ F : ℝ)
   set Q := primeSum2 (collisionPlaces y) / (finrank ℚ F : ℝ)
@@ -128,19 +128,19 @@ theorem derive_normalized_height_bound : NormalizedBoundFromPolylogForm := by
   set v := (1 + Real.log (finrank ℚ F)) ^ (G' g : ℝ)
   set ε := 1 / ((g : ℝ) + 1)
   set c := 1 - 2 / ((s : ℝ) + 1)
-  have hQ : 0 ≤ Q := div_nonneg hP hrPos.le
-  have hENonneg : 0 ≤ (G s : ℝ) * (A + u) := mul_nonneg hNonneg27 (by linarith)
+  have hQ : 0 ≤ Q := div_nonneg hP hFinrankPos.le
+  have hProdNonneg : 0 ≤ (G s : ℝ) * (A + u) := mul_nonneg hGNonneg (by linarith)
   have h1 : h ≤ (1 + ε) * (Q + (G s : ℝ) * (A + u)) := by
-    calc h ≤ h * ((1 + ε) * c) := le_mul_of_one_le_right hhNonneg2 hAux
+    calc h ≤ h * ((1 + ε) * c) := le_mul_of_one_le_right hHeightNonneg hS
       _ = (1 + ε) * (c * h) := by ring
       _ ≤ (1 + ε) * (Q + (G s : ℝ) * (A + u)) :=
           mul_le_mul_of_nonneg_left hineq (by linarith)
   have h2 : (1 + ε) * ((G s : ℝ) * (A + u)) + 1 ≤ (G' g : ℝ) * (A + v) := by
-    have b1 : (1 + ε) * ((G s : ℝ) * (A + u)) ≤ 2 * ((G s : ℝ) * (A + v)) := by
-      apply mul_le_mul (by linarith) _ hENonneg (by norm_num)
-      exact mul_le_mul_of_nonneg_left (by linarith) hNonneg27
-    have b2 : (2 * (G s : ℝ) + 1) * (A + v) ≤ (G' g : ℝ) * (A + v) :=
-      mul_le_mul_of_nonneg_right hGrowthBound2 (by linarith)
+    have hScaled : (1 + ε) * ((G s : ℝ) * (A + u)) ≤ 2 * ((G s : ℝ) * (A + v)) := by
+      apply mul_le_mul (by linarith) _ hProdNonneg (by norm_num)
+      exact mul_le_mul_of_nonneg_left (by linarith) hGNonneg
+    have hMulLe : (2 * (G s : ℝ) + 1) * (A + v) ≤ (G' g : ℝ) * (A + v) :=
+      mul_le_mul_of_nonneg_right hTwoGLeReal (by linarith)
     nlinarith
   calc diffHeight2 y / (finrank ℚ F : ℝ) ≤ h + 1 := hd
     _ ≤ (1 + ε) * (Q + (G s : ℝ) * (A + u)) + 1 := by linarith

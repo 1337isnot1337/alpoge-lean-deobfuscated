@@ -67,9 +67,9 @@ private theorem rationalDistancePoint_injective : Function.Injective rationalDis
 private theorem first_three_not_collinear :
     ¬ Collinear ℝ {rationalDistancePoint 0, rationalDistancePoint 1, rationalDistancePoint 2} := by
   rw [collinear_iff_of_mem (Set.mem_insert _ _)]
-  rintro ⟨v, hWitness⟩
-  obtain ⟨r, hr⟩ := hWitness _ (by simp : rationalDistancePoint 1 ∈ _)
-  obtain ⟨s, hs⟩ := hWitness _ (by simp : rationalDistancePoint 2 ∈ _)
+  rintro ⟨v, hvMem⟩
+  obtain ⟨r, hr⟩ := hvMem _ (by simp : rationalDistancePoint 1 ∈ _)
+  obtain ⟨s, hs⟩ := hvMem _ (by simp : rationalDistancePoint 2 ∈ _)
   have h₀ : r * v 0 = 3 / 4 := by
     have h := congrArg (· 0) hr
     norm_num [rationalDistancePoint, halfDiffRatio] at h

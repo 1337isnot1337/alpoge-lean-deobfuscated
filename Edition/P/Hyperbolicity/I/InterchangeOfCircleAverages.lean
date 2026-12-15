@@ -25,14 +25,14 @@ theorem circleIntegrable_and_average_comm (g : ℂ → ℂ → ℝ) (s : ℝ)
       Real.circleAverage (fun t => Real.circleAverage (g t) 0 1) 0 s =
         Real.circleAverage (fun z => Real.circleAverage (fun t => g t z) 0 s) 0 1 := by
   have hG := continuous_comp_circle_maps g s hg
-  have hBounds2 : Continuous fun θ : ℝ => ∫ φ in (0 : ℝ)..2 * Real.pi,
+  have hContIntegral : Continuous fun θ : ℝ => ∫ φ in (0 : ℝ)..2 * Real.pi,
       g (circleMap 0 s θ) (circleMap 0 1 φ) :=
     intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
       (f := fun θ φ => g (circleMap 0 s θ) (circleMap 0 1 φ)) hG _ _
   refine ⟨?_, ?_⟩
   · rw [circleIntegrable_def]
     simp only [Real.circleAverage_def]
-    exact (hBounds2.const_smul ((2 * Real.pi)⁻¹ : ℝ)).intervalIntegrable _ _
+    exact (hContIntegral.const_smul ((2 * Real.pi)⁻¹ : ℝ)).intervalIntegrable _ _
   · simp only [Real.circleAverage_def, smul_eq_mul, intervalIntegral.integral_const_mul]
     congr 1
     congr 1

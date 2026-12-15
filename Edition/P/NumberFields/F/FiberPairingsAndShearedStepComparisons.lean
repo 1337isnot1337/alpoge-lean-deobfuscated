@@ -321,7 +321,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
-namespace PrimePowerFiberComparison
+namespace Assembly10
 
 theorem centered_generic_fiber_norm_sq_eq_sum (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) {p : A.F × A.F} (hp : E.IsAdapted p) :
     norm2 (E.eval2 p).center2 ^ 2 =
@@ -341,10 +341,10 @@ theorem centered_norm_generic_fiber_eq (A : LocalExpansionData) {k : ℕ} (E : A
   rw [← Real.sqrt_sq (normOf_nonneg (E.eval2 p).center2), ← Real.sqrt_sq (normOf_nonneg (E.eval2 p').center2),
     centered_generic_fiber_norm_sq_eq_sum A E hp, centered_generic_fiber_norm_sq_eq_sum A E hp']
 
-end PrimePowerFiberComparison
+end Assembly10
 
-open PrimePowerFiberComparison in
-theorem prime_power_distance_of_aux_bounds (hSumAux : TowerAuxiliary.TotalZeroEvalDefectBound) (pairingLower : TowerAuxiliary.FiberLocalPairingLowerBound) : PrimePowerFiberDistanceBound := by
+open Assembly10 in
+theorem prime_power_distance_of_aux_bounds (hZeroDefect : TowerAuxiliary.TotalZeroEvalDefectBound) (pairingLower : TowerAuxiliary.FiberLocalPairingLowerBound) : PrimePowerFiberDistanceBound := by
   intro A k R H N z C hk hN
   have kpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
   have hRadiusEq : C.E.degree2 = k * R := by simp [LocalModels.Data2.degree2, C.range]
@@ -354,12 +354,12 @@ theorem prime_power_distance_of_aux_bounds (hSumAux : TowerAuxiliary.TotalZeroEv
   have hOnCurve : C.E.IsAdapted (0, 1) := by simpa using GenericFiberDegreeEstimates.GenericFiberFiniteIntegerStep.agreeOff C hs0
   have hFiberFinite : A.isFiniteBasic (C.E.eval2 (0, 1)) := by
     simpa [LocalExpansionData.SaturatedFiltration.eval2] using GenericFiberDegreeEstimates.GenericFiberFiniteIntegerStep.fin C hs0
-  have ideal_eq_truncation_of_syzygy_bound : LocalModels.IsIntegerStep (C.E.eval2 (0, 1)) (k * R) := by
+  have hGenericFiberKR : LocalModels.IsIntegerStep (C.E.eval2 (0, 1)) (k * R) := by
     simpa [LocalExpansionData.SaturatedFiltration.eval2] using GenericFiberDegreeEstimates.GenericFiberFiniteIntegerStep.isIntegerStep_even_smul C hs0
   refine ⟨TowerAuxiliary.totalZeroEvalDefect A C.E, ⟨fun ℓ => Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg,
       fun s => ?_⟩,
     fun q m => ?_⟩
-  · refine (hSumAux A C.E hOnCurve s).trans ?_
+  · refine (hZeroDefect A C.E hOnCurve s).trans ?_
     have hD := A.D_nonneg hFiberFinite
     have hLogNonneg : 0 ≤ Real.log (2 * H * (k * R : ℝ)) := by
       have h := Real.log_natCast_nonneg (2 * H * (k * R))
@@ -378,7 +378,7 @@ theorem prime_power_distance_of_aux_bounds (hSumAux : TowerAuxiliary.TotalZeroEv
   have huOnCurve : C.E.IsAdapted ((u : A.F), 1) := by simpa [hu] using GenericFiberDegreeEstimates.GenericFiberFiniteIntegerStep.agreeOff C hNeN
   have e0 : C.eval2 0 = C.E.eval2 (0, 1) := by simp [LocalExpansionData.SaturatedFiltration.eval2]
   have e1 : C.eval2 ((q : ℕ) ^ m) = C.E.eval2 ((u : A.F), 1) := by simp [LocalExpansionData.SaturatedFiltration.eval2, hu]
-  obtain ⟨z', hzApprox, hzClose, -, hzBound⟩ := A.exists_scaled_step_approx hFiberFinite (LocalModels.IsIntegerStep.bounded2 ideal_eq_truncation_of_syzygy_bound) ((k : ℝ≥0)⁻¹)
+  obtain ⟨z', hzApprox, hzClose, -, hzBound⟩ := A.exists_scaled_step_approx hFiberFinite (LocalModels.IsIntegerStep.bounded2 hGenericFiberKR) ((k : ℝ≥0)⁻¹)
   have hzStep : LocalModels.IsIntegerStep z' (R + 1) := by
     have e : ⌈(((k : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) * ((k * R : ℕ) : ℝ)⌉₊ = R := by
       rw [show (((k : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) * ((k * R : ℕ) : ℝ) = R by push_cast; field_simp]
@@ -419,7 +419,7 @@ theorem prime_power_distance_of_aux_bounds (hSumAux : TowerAuxiliary.TotalZeroEv
       inv_mul_eq_div]
   have hX : norm2 (C.E.eval2 (0, 1)).center2 / k ≤ R := by
     rw [div_le_iff₀ kpos]
-    have h := MidpointSplitting.norm_truncation_le2 hm (Nat.cast_nonneg _) (grid_bounded_one_iff_integer_step.2 ideal_eq_truncation_of_syzygy_bound)
+    have h := MidpointSplitting.norm_truncation_le2 hm (Nat.cast_nonneg _) (grid_bounded_one_iff_integer_step.2 hGenericFiberKR)
     push_cast at h
     linarith
   have step := ArithmeticCore.E.WindowWeightTheory.isWindowWeight.FiltrationInterpolation.interp (A.bracket2 q) _ _ z' (m : ℝ≥0) _ _ hNormScale hX1 hzBound hb

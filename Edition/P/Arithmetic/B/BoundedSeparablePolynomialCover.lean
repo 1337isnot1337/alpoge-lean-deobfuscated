@@ -64,7 +64,7 @@ private theorem multiset_prod_map_le_pow_card {s : Multiset ℂ} {f : ℂ → �
   calc (s.map f).prod ≤ (s.map fun _ => B).prod := Multiset.prod_map_le_prod_map₀ _ _ h0 h
     _ = B ^ Multiset.card s := by rw [Multiset.map_const', Multiset.prod_replicate]
 
-theorem exists_sized_separable_pow_multiple (Δ : (𝓞 K)[X]) (n : ℕ) (Λ : ℝ) (hΛ : 0 ≤ Λ) (hΔ : Δ ≠ 0) (hAtomCount2 : Sized2 (C Δ) n Λ) :
+theorem exists_sized_separable_pow_multiple (Δ : (𝓞 K)[X]) (n : ℕ) (Λ : ℝ) (hΛ : 0 ≤ Λ) (hΔ : Δ ≠ 0) (hHeight28 : Sized2 (C Δ) n Λ) :
     ∃ R : (𝓞 K)[X], (R.map (algebraMap (𝓞 K) K)).Separable ∧
       (∃ k, Δ.map (algebraMap (𝓞 K) K) ∣ R.map (algebraMap (𝓞 K) K) ^ k) ∧
       Sized2 (C R) n (n * (Λ + Real.log (4 * n + 4))) := by
@@ -74,14 +74,14 @@ theorem exists_sized_separable_pow_multiple (Δ : (𝓞 K)[X]) (n : ℕ) (Λ : �
   have hP0 : P ≠ 0 := (Polynomial.map_ne_zero_iff hinj).mpr hΔ
   have hPdeg : P.natDegree = Δ.natDegree := natDegree_map_eq_of_injective hinj _
   have hDeltaDegreeAndLogBound : Δ.natDegree ≤ n ∧ ∀ j, Real.log (max 1 (house ((Δ.coeff j : 𝓞 K) : K))) ≤ Λ := by
-    simpa using hAtomCount2.2 0
+    simpa using hHeight28.2 0
   have hCoeffHouseLeExp : ∀ j, house ((Δ.coeff j : 𝓞 K) : K) ≤ Real.exp Λ := fun j =>
     (le_max_right _ _).trans ((Real.log_le_iff_le_exp (by positivity)).mp (hDeltaDegreeAndLogBound.2 j))
   set Q := UniqueFactorizationMonoid.radical P with hQ
   have hQNeZero : Q ≠ 0 := UniqueFactorizationMonoid.radical_ne_zero
   have hQP : Q ∣ P := UniqueFactorizationMonoid.radical_dvd_self
   obtain ⟨k, hk⟩ := UniqueFactorizationMonoid.exists_dvd_radical_self_pow hP0
-  have hQSeparable : Q.Separable := PerfectField.separable_iff_squarefree.mpr UniqueFactorizationMonoid.squarefree_radical
+  have hQSep : Q.Separable := PerfectField.separable_iff_squarefree.mpr UniqueFactorizationMonoid.squarefree_radical
   set r := Q.natDegree with hrDef
   have hr : r ≤ n := natDegree_radical_le.trans (hPdeg.le.trans hDeltaDegreeAndLogBound.1)
   set c : K := algebraMap (𝓞 K) K Δ.leadingCoeff with hcDef
@@ -198,7 +198,7 @@ theorem exists_sized_separable_pow_multiple (Δ : (𝓞 K)[X]) (n : ℕ) (Λ : �
           exact mul_le_mul hrn (by linarith) (by positivity) hnNonneg
   refine ⟨R, ?_, ⟨k, ?_⟩, ?_⟩
   · rw [hR]
-    refine hQSeparable.of_dvd ⟨C u⁻¹, ?_⟩
+    refine hQSep.of_dvd ⟨C u⁻¹, ?_⟩
     rw [hRK, mul_right_comm, ← C_mul, mul_inv_cancel₀ hu, C_1, one_mul]
   · rw [hR]
     exact hk.trans (pow_dvd_pow_of_dvd (Dvd.intro_left _ hRK.symm) k)

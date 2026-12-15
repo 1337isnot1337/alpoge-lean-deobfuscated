@@ -36,7 +36,7 @@ private theorem logHeight_multiset_sum_le (m : Multiset K) {η : ℝ}
   | cons a m ih =>
     have ha := h a (Multiset.mem_cons_self a m)
     have hm := ih fun x hx => h x (Multiset.mem_cons_of_mem hx)
-    have hAdd2 := (scalar_height_bounds_of_identities normalized_log_height_identities K a m.sum).2
+    have hSumIff := (scalar_height_bounds_of_identities normalized_log_height_identities K a m.sum).2
     rw [Multiset.sum_cons, Multiset.card_cons]
     push_cast
     linarith
@@ -174,8 +174,8 @@ private theorem natDegree_coeff_bimonomial_le (m : Multiset (ℕ × ℕ × K)) {
     · simp
 
 private theorem sparseBounded_charMatrix_entry {ι : Type} [DecidableEq ι] (T : ℕ) (hA : ℝ)
-    (hA₀ : 0 ≤ hA) (A : Matrix ι ι K[X]) (hdeg : ∀ a b, (A a b).natDegree ≤ T)
-    (hHeight : ∀ a b l, scalarHeight ((A a b).coeff l) ≤ hA) (a b : ι) :
+    (hA₀ : 0 ≤ hA) (A : Matrix ι ι K[X]) (hDegLe98 : ∀ a b, (A a b).natDegree ≤ T)
+    (hCoeffHeight13 : ∀ a b l, scalarHeight ((A a b).coeff l) ≤ hA) (a b : ι) :
     SparseBounded (T + 2) hA 1
       ((if a = b then C X else 0) - (A a b).map C) := by
   refine ⟨(Multiset.range (T + 1)).map (fun l => (l, 0, -(A a b).coeff l)) +
@@ -183,22 +183,22 @@ private theorem sparseBounded_charMatrix_entry {ι : Type} [DecidableEq ι] (T :
   · intro t ht
     rcases Multiset.mem_add.1 ht with ht | ht
     · obtain ⟨l, -, rfl⟩ := Multiset.mem_map.1 ht
-      exact ⟨by rw [logHeight_neg2]; exact hHeight a b l, Nat.zero_le 1⟩
+      exact ⟨by rw [logHeight_neg2]; exact hCoeffHeight13 a b l, Nat.zero_le 1⟩
     · rw [Multiset.mem_singleton] at ht
       subst ht
       refine ⟨?_, le_rfl⟩
       split_ifs
       · rw [logHeight_one2]; exact hA₀
       · rw [logHeight_zero3]; exact hA₀
-  · have hMapEq12 : (A a b).map C =
+  · have hMapC : (A a b).map C =
         ∑ l ∈ Finset.range (T + 1), monomial l (monomial 0 ((A a b).coeff l)) := by
       conv_lhs => rw [as_sum_range' ((A a b).map C) (T + 1)
-        (Nat.lt_succ_of_le ((natDegree_map_le).trans (hdeg a b)))]
+        (Nat.lt_succ_of_le ((natDegree_map_le).trans (hDegLe98 a b)))]
       simp [coeff_map, monomial_zero_left]
     have hdiag : (if a = b then C X else 0 : K[X][X]) =
         monomial 0 (monomial 1 (if a = b then 1 else 0)) := by
       split_ifs <;> simp [monomial_zero_left, monomial_one_one_eq_X]
-    rw [hMapEq12, hdiag, Multiset.map_add, Multiset.sum_add, Multiset.map_map, Multiset.map_singleton,
+    rw [hMapC, hdiag, Multiset.map_add, Multiset.sum_add, Multiset.map_map, Multiset.map_singleton,
       Multiset.sum_singleton, sub_eq_add_neg, add_comm, Finset.sum_eq_multiset_sum,
       ← Multiset.sum_map_neg, Finset.range_val]
     congr 1
@@ -209,13 +209,13 @@ private theorem sparseBounded_charMatrix_entry {ι : Type} [DecidableEq ι] (T :
 end Heights4
 
 theorem charPoly_height_bound_holds : CharPolyHeightAndDegreeSpec := by
-  intro K _ _ ι _ _ T hA A hdeg hHeight
+  intro K _ _ ι _ _ T hA A hDegLe98 hCoeffHeight13
   have hrep : SparseBounded ((Fintype.card ι).factorial * (T + 2) ^ Fintype.card ι)
       (Fintype.card ι * (hA : ℝ)) (Fintype.card ι) (polyCharPoly A) := by
     rw [polyCharPoly, Matrix.det_apply]
     have hsum := sparseBounded_finset_sum Finset.univ _ fun σ _ =>
       (sparseBounded_finset_prod (s := Finset.univ) (η := (hA : ℝ)) _
-        fun i _ => sparseBounded_charMatrix_entry T hA (Nat.cast_nonneg hA) A hdeg hHeight (σ i) i
+        fun i _ => sparseBounded_charMatrix_entry T hA (Nat.cast_nonneg hA) A hDegLe98 hCoeffHeight13 (σ i) i
         ).smul_int_unit (Equiv.Perm.sign σ)
     simpa [Finset.card_univ, Fintype.card_perm, Matrix.of_apply] using hsum
   obtain ⟨m, hc, hh, hP⟩ := hrep

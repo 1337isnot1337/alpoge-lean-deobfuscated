@@ -69,7 +69,7 @@ private theorem sum_places_posLog_eq_sum_logHeight (T : Finset F) :
 private theorem logHeight_le_of_place_bounds {x₁ x₂ : F} (h₂ : x₂ ≠ 0) (T : Finset F) (Q : Finset F) (hQ : 0 ∉
     Q)
     (a : InfinitePlace F → F) (b : FinitePlace F → F) (hb : ∀ w, b w ∈ Q) {L B : ℝ}
-    (hSup4 : ∀ v : InfinitePlace F, v x₁ ≤ Real.exp (L + B * ∑ c ∈ T, Real.posLog (v c)) * v (a v) ∧
+    (hInfBound5 : ∀ v : InfinitePlace F, v x₁ ≤ Real.exp (L + B * ∑ c ∈ T, Real.posLog (v c)) * v (a v) ∧
       v x₂ ≤ Real.exp (L + B * ∑ c ∈ T, Real.posLog (v c)) * v (a v))
     (hfin : ∀ w : FinitePlace F, w x₁ ≤ Real.exp (B * ∑ c ∈ T, Real.posLog (w c)) * w (b w) ∧
       w x₂ ≤ Real.exp (B * ∑ c ∈ T, Real.posLog (w c)) * w (b w)) :
@@ -84,30 +84,30 @@ private theorem logHeight_le_of_place_bounds {x₁ x₂ : F} (h₂ : x₂ ≠ 0)
     rw [map_div₀, ← log_max_eq_posLog_div_add_log (u.nonneg _) hu2, ← Real.log_exp e, ← Real.log_mul (Real.exp_pos
         e).ne' hq.ne']
     exact Real.log_le_log (lt_max_of_lt_right hu2) (max_le h1 h2)
-  have hProdBound := sum_log_places_eq_zero h₂
-  have hFinSupp4 : (fun w : FinitePlace F => Real.posLog (w (x₁ / x₂))).HasFiniteSupport :=
+  have hXTwoProp := sum_log_places_eq_zero h₂
+  have hPosLogFin : (fun w : FinitePlace F => Real.posLog (w (x₁ / x₂))).HasFiniteSupport :=
     has_finite_support_pos_log_finite_place _
-  have hFinSupp2 : (fun w : FinitePlace F => Real.log (w x₂)).HasFiniteSupport := has_finite_support_log_finite_place
+  have hLogFin : (fun w : FinitePlace F => Real.log (w x₂)).HasFiniteSupport := has_finite_support_log_finite_place
       h₂
-  have hFinSupp5 : (fun w : FinitePlace F => B * ∑ c ∈ T, Real.posLog (w c)).HasFiniteSupport :=
+  have hBoundFin : (fun w : FinitePlace F => B * ∑ c ∈ T, Real.posLog (w c)).HasFiniteSupport :=
     Function.HasFiniteSupport.mul_right (fun _ => B)
       (has_finite_support_finset_sum T (fun c (w : FinitePlace F) => Real.posLog (w c)) fun c _ =>
         has_finite_support_pos_log_finite_place c)
-  have hLogFinSupp : (fun w : FinitePlace F => Real.log (w (b w))).HasFiniteSupport := by
+  have hLogBFin : (fun w : FinitePlace F => Real.log (w (b w))).HasFiniteSupport := by
     refine (Q.finite_toSet.biUnion fun q hq => has_finite_support_log_finite_place (fun h => hQ (h ▸ hq))).subset
         ?_
     intro w hw
     exact Set.mem_biUnion (hb w) hw
-  have hFiniteSum : ∑ᶠ w : FinitePlace F, (Real.posLog (w (x₁ / x₂)) + Real.log (w x₂)) ≤
+  have hFinSumLe : ∑ᶠ w : FinitePlace F, (Real.posLog (w (x₁ / x₂)) + Real.log (w x₂)) ≤
       ∑ᶠ w : FinitePlace F, (B * ∑ c ∈ T, Real.posLog (w c) + Real.log (w (b w))) :=
-    finsum_le_finsum (hFinSupp4.add hFinSupp2) (hFinSupp5.add hLogFinSupp) fun w => key w.1 _ _ (hfin w).1 (hfin w).2
-  have hInfiniteSum2 : ∑ v : InfinitePlace F, v.mult * (Real.posLog (v (x₁ / x₂)) + Real.log (v x₂)) ≤
+    finsum_le_finsum (hPosLogFin.add hLogFin) (hBoundFin.add hLogBFin) fun w => key w.1 _ _ (hfin w).1 (hfin w).2
+  have hInfSumLe : ∑ v : InfinitePlace F, v.mult * (Real.posLog (v (x₁ / x₂)) + Real.log (v x₂)) ≤
       ∑ v : InfinitePlace F, v.mult * (L + B * ∑ c ∈ T, Real.posLog (v c) + Real.log (v (a v))) :=
-    Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (key v.1 _ _ (hSup4 v).1 (hSup4 v).2) (by
+    Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (key v.1 _ _ (hInfBound5 v).1 (hInfBound5 v).2) (by
         positivity)
-  rw [finsum_add_distrib (hFinSupp4) (hFinSupp2)] at hFiniteSum
-  rw [finsum_add_distrib hFinSupp5 hLogFinSupp, ← mul_finsum] at hFiniteSum
-  simp only [mul_add, Finset.sum_add_distrib] at hInfiniteSum2
+  rw [finsum_add_distrib (hPosLogFin) (hLogFin)] at hFinSumLe
+  rw [finsum_add_distrib hBoundFin hLogBFin, ← mul_finsum] at hFinSumLe
+  simp only [mul_add, Finset.sum_add_distrib] at hInfSumLe
   have hd : ∑ v : InfinitePlace F, (v.mult : ℝ) * L = finrank ℚ F * L := by
     rw [← Finset.sum_mul]
     exact_mod_cast congrArg (fun n : ℕ => (n : ℝ) * L) InfinitePlace.sum_mult_eq
@@ -117,7 +117,7 @@ private theorem logHeight_le_of_place_bounds {x₁ x₂ : F} (h₂ : x₂ ≠ 0)
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun v _ => by ring
   rw [logHeight₁_eq, ← hΛ]
-  nlinarith [hFiniteSum, hInfiniteSum2, hProdBound, hd, hB]
+  nlinarith [hFinSumLe, hInfSumLe, hXTwoProp, hd, hB]
 
 omit [NumberField F] in
 private theorem le_exp_sum_pos_log_of_mem (w : AbsoluteValue F ℝ) (S : Finset F) {c : F} (hc : c ∈ S) :
@@ -138,17 +138,17 @@ theorem log_height_ratio_le_of_local_bounds {ι : Type} (Ξ : Finset ι) (q : ι
       IsLocallyBounded w N x₁ (ν ^ N * w (q u)) ∧ IsLocallyBounded w N x₂ (ν ^ N * w (q u)))
     (h₂ : ∀ w : AbsoluteValue F ℝ, IsNonarchimedean w → (∀ c ∈ S, w c ≤ 1) → ∃ u ∈ Ξ,
       w x₁ ≤ w (q u) ∧ w x₂ ≤ w (q u) ∧ U u w)
-    (hUpper : ∀ (a : InfinitePlace F → ι) (b : FinitePlace F → ι), (∀ v, a v ∈ Ξ) → (∀ w, b w ∈ Ξ) →
+    (hChoiceBound2 : ∀ (a : InfinitePlace F → ι) (b : FinitePlace F → ι), (∀ v, a v ∈ Ξ) → (∀ w, b w ∈ Ξ) →
       (∀ w : FinitePlace F, (∀ c ∈ S, w c ≤ 1) → U (b w) w.1) →
         normalizedPlaceLogSum (fun v => q (a v)) (fun w => q (b w)) ≤ E) :
     ht (x₁ / x₂) ≤ Real.log N + N * ∑ c ∈ S, ht c + E := by
   classical
   set Λ : AbsoluteValue F ℝ → ℝ := fun w => ∑ c ∈ S, Real.posLog (w c) with hLambdaDef
   have hLambdaNonneg : ∀ w, 0 ≤ Λ w := fun w => Finset.sum_nonneg fun _ _ => Real.posLog_nonneg
-  have hNBound : (0 : ℝ) < N := by exact_mod_cast hN
-  have hPowBound8 : ∀ w : AbsoluteValue F ℝ, Real.exp (Λ w) ^ N = Real.exp (N * Λ w) := fun w => by
+  have hNPos : (0 : ℝ) < N := by exact_mod_cast hN
+  have hExpPow : ∀ w : AbsoluteValue F ℝ, Real.exp (Λ w) ^ N = Real.exp (N * Λ w) := fun w => by
     rw [← Real.exp_nat_mul]
-  have hSup4 : ∀ v : InfinitePlace F, ∃ u ∈ Ξ, v x₁ ≤ Real.exp (Real.log N + N * Λ v.1) * v (q u) ∧
+  have hInfBound5 : ∀ v : InfinitePlace F, ∃ u ∈ Ξ, v x₁ ≤ Real.exp (Real.log N + N * Λ v.1) * v (q u) ∧
       v x₂ ≤ Real.exp (Real.log N + N * Λ v.1) * v (q u) := by
     intro v
     obtain ⟨u, hu, h1, h2⟩ := h₁ v.1 (Real.exp (Λ v.1)) (Real.one_le_exp (hLambdaNonneg _))
@@ -156,48 +156,48 @@ theorem log_height_ratio_le_of_local_bounds {ι : Type} (Ξ : Finset ι) (q : ι
     refine ⟨u, hu, ?_, ?_⟩
     · calc v x₁ ≤ N * (Real.exp (Λ v.1) ^ N * v (q u)) := h1.1
         _ = Real.exp (Real.log N + N * Λ v.1) * v (q u) := by
-          rw [hPowBound8, Real.exp_add, Real.exp_log hNBound]; ring
+          rw [hExpPow, Real.exp_add, Real.exp_log hNPos]; ring
     · calc v x₂ ≤ N * (Real.exp (Λ v.1) ^ N * v (q u)) := h2.1
         _ = Real.exp (Real.log N + N * Λ v.1) * v (q u) := by
-          rw [hPowBound8, Real.exp_add, Real.exp_log hNBound]; ring
+          rw [hExpPow, Real.exp_add, Real.exp_log hNPos]; ring
   have hfin : ∀ w : FinitePlace F, ∃ u ∈ Ξ, (w x₁ ≤ Real.exp (N * Λ w.1) * w (q u) ∧
       w x₂ ≤ Real.exp (N * Λ w.1) * w (q u)) ∧ ((∀ c ∈ S, w c ≤ 1) → U u w.1) := by
     intro w
     have hna : IsNonarchimedean w.1 := fun x y => FinitePlace.add_le w x y
-    have hBase4 : 1 ≤ Real.exp (N * Λ w.1) := Real.one_le_exp (by positivity [hLambdaNonneg w.1])
-    by_cases hGood : ∀ c ∈ S, w c ≤ 1
-    · obtain ⟨u, hu, h1, h2, hU⟩ := h₂ w.1 hna hGood
+    have hOneLeExp : 1 ≤ Real.exp (N * Λ w.1) := Real.one_le_exp (by positivity [hLambdaNonneg w.1])
+    by_cases hSLeOne2 : ∀ c ∈ S, w c ≤ 1
+    · obtain ⟨u, hu, h1, h2, hU⟩ := h₂ w.1 hna hSLeOne2
       refine ⟨u, hu, ⟨?_, ?_⟩, fun _ => hU⟩
-      · exact h1.trans (le_mul_of_one_le_left (w.1.nonneg _) hBase4)
-      · exact h2.trans (le_mul_of_one_le_left (w.1.nonneg _) hBase4)
+      · exact h1.trans (le_mul_of_one_le_left (w.1.nonneg _) hOneLeExp)
+      · exact h2.trans (le_mul_of_one_le_left (w.1.nonneg _) hOneLeExp)
     · obtain ⟨u, hu, h1, h2⟩ := h₁ w.1 (Real.exp (Λ w.1)) (Real.one_le_exp (hLambdaNonneg _))
         fun c hc => le_exp_sum_pos_log_of_mem w.1 S hc
-      refine ⟨u, hu, ⟨?_, ?_⟩, fun h => absurd h hGood⟩
-      · rw [← hPowBound8]; exact h1.2 hna
-      · rw [← hPowBound8]; exact h2.2 hna
-  choose a ha hba using hSup4
-  choose b hb hbSq hU using hfin
-  have hqPos2 : ∀ w : FinitePlace F, q (b w) ≠ 0 := by
+      refine ⟨u, hu, ⟨?_, ?_⟩, fun h => absurd h hSLeOne2⟩
+      · rw [← hExpPow]; exact h1.2 hna
+      · rw [← hExpPow]; exact h2.2 hna
+  choose a ha hba using hInfBound5
+  choose b hb hFinPlace2 hU using hfin
+  have hqNe : ∀ w : FinitePlace F, q (b w) ≠ 0 := by
     intro w h0
-    have h := (hbSq w).2
+    have h := (hFinPlace2 w).2
     rw [h0, map_zero, mul_zero] at h
     exact (w.1.pos hx₂).not_ge h
-  have hOff2 := hUpper a b ha hb hU
-  have hlog := logHeight_le_of_place_bounds hx₂ S ((Ξ.image q).erase 0) (Finset.notMem_erase 0 _)
+  have hUpperAB := hChoiceBound2 a b ha hb hU
+  have hXTwoBound := logHeight_le_of_place_bounds hx₂ S ((Ξ.image q).erase 0) (Finset.notMem_erase 0 _)
     (fun v => q (a v)) (fun w => q (b w))
-    (fun w => Finset.mem_erase.2 ⟨hqPos2 w, Finset.mem_image_of_mem _ (hb w)⟩) (L := Real.log N) (B :=
+    (fun w => Finset.mem_erase.2 ⟨hqNe w, Finset.mem_image_of_mem _ (hb w)⟩) (L := Real.log N) (B :=
         N)
-    (fun v => hba v) (fun w => hbSq w)
+    (fun v => hba v) (fun w => hFinPlace2 w)
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  simp only [normalizedPlaceLogSum] at hOff2
-  rw [div_le_iff₀ hd] at hOff2
-  have hHeight : ∀ x : F, Height.logHeight₁ x = finrank ℚ F * ht x := by
+  simp only [normalizedPlaceLogSum] at hUpperAB
+  rw [div_le_iff₀ hd] at hUpperAB
+  have hLogHeightEq : ∀ x : F, Height.logHeight₁ x = finrank ℚ F * ht x := by
     intro x
     simp only [ht]
     field_simp
-  simp only [hHeight, ← Finset.mul_sum] at hlog
+  simp only [hLogHeightEq, ← Finset.mul_sum] at hXTwoBound
   refine le_of_mul_le_mul_left ?_ hd
-  nlinarith [hlog, hOff2]
+  nlinarith [hXTwoBound, hUpperAB]
 
 end KernelLocalData
 

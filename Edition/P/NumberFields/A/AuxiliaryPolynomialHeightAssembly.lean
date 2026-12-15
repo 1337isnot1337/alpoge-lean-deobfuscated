@@ -113,11 +113,11 @@ private lemma pow_mul_height_add_le_of_bound (x H F t : ℝ) (hx : 2 ≤ x) (hH 
   generalize hXEq10 : x + 2 = X at ht ⊢
   have hX : 4 ≤ X := by linarith
   have hY : 1 ≤ H + F := by linarith
-  have hSixteenLe : 2 ≤ X ^ 16 := by
+  have hTwoLeX16 : 2 ≤ X ^ 16 := by
     calc (2 : ℝ) ≤ X := by linarith
       _ = X ^ 1 := (pow_one X).symm
       _ ≤ X ^ 16 := pow_le_pow_right₀ (by linarith) (by norm_num)
-  have hSixteenBound : 2 * (H + F) ≤ X ^ 16 * (H + F) := mul_le_mul_of_nonneg_right hSixteenLe (by linarith)
+  have hMulLe : 2 * (H + F) ≤ X ^ 16 * (H + F) := mul_le_mul_of_nonneg_right hTwoLeX16 (by linarith)
   have h2 : 2 * (X ^ 16 * (H + F)) ≤ X * (X ^ 16 * (H + F)) := by gcongr; linarith
   have e : X * (X ^ 16 * (H + F)) = X ^ 17 * (H + F) := by ring
   have hs : H + 1 + t ≤ X ^ 17 * (H + F) := by linarith
@@ -131,41 +131,41 @@ theorem auxiliary_bound_of_extension_data : planeToCurveTransferReduction := by
   intro hExtension hU hGBound hCF hIndep hStandard δ K _ _ i G H hWeight hLargeHeight hH
   classical
   obtain ⟨M, Ω, _, _, C, y, g, hgen, hHomogeneous, hg2, hGenusAux, hPeriod⟩ := hExtension δ K i G H hWeight hLargeHeight hH
-  obtain ⟨A, hA, hTauAux3⟩ := hGBound K δ _ M i Ω C y hgen
-  have hValueProperty : C.IsGoodGenerator (PlaneModel2.value2 ((algebraMap PlaneModel2.AlgNumbers Ω).comp i) C.t y A /
-      PlaneModel2.value2 ((algebraMap PlaneModel2.AlgNumbers Ω).comp i) C.t y (.C M.Δ) ^ (2 * δ ^ 5 + 1)) := hTauAux3
+  obtain ⟨A, hA, hASpec⟩ := hGBound K δ _ M i Ω C y hgen
+  have hRatEq : C.IsGoodGenerator (PlaneModel2.value2 ((algebraMap PlaneModel2.AlgNumbers Ω).comp i) C.t y A /
+      PlaneModel2.value2 ((algebraMap PlaneModel2.AlgNumbers Ω).comp i) C.t y (.C M.Δ) ^ (2 * δ ^ 5 + 1)) := hASpec
   set f : 𝓞 K →+* PlaneModel2.AlgNumbers := i.comp (algebraMap (𝓞 K) K) with hf
   have hfinj : Function.Injective f := i.injective.comp RingOfIntegers.coe_injective
-  set mappedDelta : PlaneModel2.AlgNumbers[X] := M.Δ.map f with hDeltaRat
-  have hMappedNe : mappedDelta ≠ 0 := (Polynomial.map_ne_zero_iff hfinj).mpr M.ne_zero
-  set S : Finset PlaneModel2.AlgNumbers := mappedDelta.roots.toFinset with hS
+  set deltaPoly : PlaneModel2.AlgNumbers[X] := M.Δ.map f with hMappedDeltaDef2
+  have hMappedNe : deltaPoly ≠ 0 := (Polynomial.map_ne_zero_iff hfinj).mpr M.ne_zero
+  set S : Finset PlaneModel2.AlgNumbers := deltaPoly.roots.toFinset with hS
   have hRamifiedMem : ∀ v b e, C.Over v b e → 2 ≤ e → b ∈ S := by
     intro v b e hOver he
     have h0 := (hU K δ _ M i Ω C y v b e hgen hOver he).1
     simp only [PlaneModel2.value2, eval₂_C, coe_eval₂RingHom] at h0
-    rw [hS, Multiset.mem_toFinset, mem_roots hMappedNe, IsRoot.def, hDeltaRat, eval_map]
+    rw [hS, Multiset.mem_toFinset, mem_roots hMappedNe, IsRoot.def, hMappedDeltaDef2, eval_map]
     exact h0
   have hDeltaDeg : M.Δ.natDegree ≤ 2 * δ ^ 3 := by
     simpa using (M.sized.2.2.1.2 0).1
-  have hCardS : S.card ≤ 2 * δ ^ 3 :=
-    (Multiset.toFinset_card_le _).trans ((card_roots' mappedDelta).trans ((natDegree_map_le (f := f)).trans hDeltaDeg))
-  obtain ⟨combo, l, hl, hnorm⟩ := hIndep Ω C g _ S hg2 hGenusAux hHomogeneous hValueProperty hRamifiedMem
+  have hCardLe : S.card ≤ 2 * δ ^ 3 :=
+    (Multiset.toFinset_card_le _).trans ((card_roots' deltaPoly).trans ((natDegree_map_le (f := f)).trans hDeltaDeg))
+  obtain ⟨combo, l, hl, hnorm⟩ := hIndep Ω C g _ S hg2 hGenusAux hHomogeneous hRatEq hRamifiedMem
   have hDegLeDelta : C.coveringDegree ≤ δ := hgen.2.2 ▸ M.degree
   have hδ2 : 2 ≤ δ := combo.trans hDegLeDelta
   have hl' : l ≤ 2 * δ ^ 4 := by
     calc l ≤ S.card * C.coveringDegree := hl
-      _ ≤ 2 * δ ^ 3 * δ := Nat.mul_le_mul hCardS hDegLeDelta
+      _ ≤ 2 * δ ^ 3 * δ := Nat.mul_le_mul hCardLe hDegLeDelta
       _ = 2 * δ ^ 4 := by ring
   have hnm : 2 * δ ^ 5 + 1 ≤ 14 * δ ^ 8 := by
     have h1 : δ ^ 5 ≤ δ ^ 8 := Nat.pow_le_pow_right (by omega) (by norm_num)
     have h2 : 1 ≤ δ ^ 8 := Nat.one_le_pow _ _ (by omega)
     omega
   obtain ⟨G', hEvalEq, hhLeG, hRoot, hPoint⟩ :=
-    hCF K δ (14 * δ ^ 8) (2 * δ ^ 5 + 1) _ _ M i Ω C y A hgen hA hnm hValueProperty.1
+    hCF K δ (14 * δ ^ 8) (2 * δ ^ 5 + 1) _ _ M i Ω C y A hgen hA hnm hRatEq.1
   have ha : 2 * δ * (14 * δ ^ 8) = 28 * δ ^ 9 := by ring
   rw [ha] at hEvalEq
   have hOneLeBound : 1 ≤ 28 * δ ^ 9 := by have := Nat.one_le_pow 9 δ (by omega); omega
-  have hStd := hStandard K i Ω C _ (28 * δ ^ 9) l G' hOneLeBound combo hEvalEq hValueProperty.2.1 hRoot hnorm
+  have hStd := hStandard K i Ω C _ (28 * δ ^ 9) l G' hOneLeBound combo hEvalEq hRatEq.2.1 hRoot hnorm
   have hx2 : (2 : ℝ) ≤ δ := by exact_mod_cast hδ2
   have hF := one_le_field_constant K
   have hHNonneg : 0 ≤ H := (ht_nonneg _).trans (hH 0)

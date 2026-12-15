@@ -45,15 +45,15 @@ theorem field_bound_of_monotone_curve_bound {G : ℕ → ℕ} (hG : Monotone G) 
     have e : (IsAlgClosed.lift : F →ₐ[ℚ] AlgebraicClosure ℚ).fieldRange = ℚ⟮IsAlgClosed.lift (R := ℚ) θ⟯ := by
       rw [AlgHom.fieldRange_eq_map, ← t, adjoin_map, Set.image_singleton]
     exact ⟨_, θ, e, e ▸ (AlgEquiv.ofInjectiveField _).toLinearEquiv.finrank_eq.symm, l, b.trans (by gcongr)⟩
-  obtain ⟨i, a, chartData4, detInvWeight, li, bi⟩ := emb F ((Nat.le_mul_of_pos_right _ finrank_pos).trans hm)
-  obtain ⟨j, b, basisVec2, disjoint_center, hLabel, hBij⟩ := emb E ((Nat.le_mul_of_pos_left _ finrank_pos).trans hm)
+  obtain ⟨i, a, hIInj, hAMem, li, bi⟩ := emb F ((Nat.le_mul_of_pos_right _ finrank_pos).trans hm)
+  obtain ⟨j, b, hJInj, hBMem, hLinIndepB, hSpanB⟩ := emb E ((Nat.le_mul_of_pos_left _ finrank_pos).trans hm)
   let M := ℚ⟮i a, j b⟯
   have : FiniteDimensional ℚ M := finiteDimensional_adjoin fun x _ => Algebra.IsIntegral.isIntegral x
   have : NumberField M := {}
   have sup : M = ℚ⟮i a⟯ ⊔ ℚ⟮j b⟯ := by rw [← adjoin_union]; rfl
-  let i' : F →+* M := i.toRingHom.codRestrict M fun x => (sup ▸ le_sup_left : ℚ⟮i a⟯ ≤ M) (chartData4 ▸ ⟨x, rfl⟩)
-  let j' : E →+* M := j.toRingHom.codRestrict M fun x => (sup ▸ le_sup_right : ℚ⟮j b⟯ ≤ M) (basisVec2 ▸ ⟨x, rfl⟩)
-  have deg : finrank ℚ M ≤ m := by rw [sup]; exact (finrank_sup_le _ _).trans (by rwa [detInvWeight, disjoint_center])
+  let i' : F →+* M := i.toRingHom.codRestrict M fun x => (sup ▸ le_sup_left : ℚ⟮i a⟯ ≤ M) (hIInj ▸ ⟨x, rfl⟩)
+  let j' : E →+* M := j.toRingHom.codRestrict M fun x => (sup ▸ le_sup_right : ℚ⟮j b⟯ ≤ M) (hJInj ▸ ⟨x, rfl⟩)
+  have deg : finrank ℚ M ≤ m := by rw [sup]; exact (finrank_sup_le _ _).trans (by rwa [hAMem, hBMem])
   have gen : adjoin ℚ ({i' a, j' b} : Set M) = ⊤ :=
     lift_injective M (by rw [lift_adjoin, lift_top, Set.image_pair]; rfl)
   have m0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
@@ -61,7 +61,7 @@ theorem field_bound_of_monotone_curve_bound {G : ℕ → ℕ} (hG : Monotone G) 
     gen (by positivity) ?_).trans ?_⟩
   · rintro x (rfl | rfl)
     · exact (height_invariant_under_embedding _ _ i' a).trans_le (bi.trans (by nlinarith))
-    · exact (height_invariant_under_embedding _ _ j' b).trans_le (hBij.trans (by nlinarith))
+    · exact (height_invariant_under_embedding _ _ j' b).trans_le (hSpanB.trans (by nlinarith))
   · push_cast
     rw [mul_assoc (G m : ℝ)]
     exact mul_le_mul (by exact_mod_cast hG deg) (by nlinarith) (by positivity) (Nat.cast_nonneg _)

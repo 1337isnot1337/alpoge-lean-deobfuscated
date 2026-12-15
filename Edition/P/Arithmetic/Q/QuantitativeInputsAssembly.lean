@@ -1,0 +1,54 @@
+/- Reading edition
+Combines box size estimates, relative normalization and computable growth amplification to
+establish the full package of quantitative inputs.
+-/
+
+module
+public import P.Arithmetic.A.AckermannBoundsForIteratedJumpGrowth
+public import P.Arithmetic.S.ShearChangeOfVariablesForMonicLeadingTerm
+public import P.Arithmetic.B.BoundedDivisionInFirstVariable
+public import P.Arithmetic.D.DiagonalizingMultiplierForPolynomialMatrices
+public import P.Arithmetic.S.SyzygyInductionStepViaDivision
+public import P.Arithmetic.S.SyzygyBoundsByFieldExtensionDescent
+public import P.Arithmetic.I.ImportedDegreeBoundUnderGrowthIterates
+public import P.Arithmetic.F.FieldKernelBoundsViaGrowthIterates
+public import P.Arithmetic.F.FactorialDenominatorsForIntegralSolutions
+public import P.Arithmetic.U.UniversalSyzygiesFromFieldAndTorsion
+public import P.Arithmetic.I.IntegralSolutionsViaLinearizedCoefficients
+public import P.Arithmetic.E.EffectiveNullstellensatzOverIntegers
+public import P.Arithmetic.H.HomogenizedEvaluationForDerivationLift
+public import P.Arithmetic.A.AugmentedMatrixForIdealMembership
+public import P.Arithmetic.I.IdealSpanImagesAndFactorialUnits
+public import P.Arithmetic.B.BoundedCombinationsAndColonIdeals
+public import P.Arithmetic.J.JacobianSelectionAtComplexPoints
+public import P.Arithmetic.B.BoundedModelFromDifferentialData
+public import P.Arithmetic.B.BoundedRelationsForPrimitiveModel
+public import P.Arithmetic.R.RelationMatrixBoundsFromSizeEstimates
+public import P.Arithmetic.C.ClearingDenominatorsInLinearRelations
+public import P.Arithmetic.R.RelationDescentThroughLocalization
+public import P.Arithmetic.S.SmoothnessCoefficientMatrix
+public import P.Arithmetic.I.IrreducibilityTransferToLargeCharacteristic
+public import P.Arithmetic.P.PrimeFiberTransferOfSpecializationCharts
+public import P.Arithmetic.T.TraceDivisibilityIntegrality
+public import P.Arithmetic.R.RadicalMultiplierAlgebraEnlargement
+public import P.Arithmetic.B.BoundedStabilizationOfModuleChains
+public import P.Arithmetic.M.MultiplierBoundsFromTraceCriterion
+public import P.Arithmetic.I.IntegralClosureFromMultiplierBounds
+public import P.Arithmetic.B.BoundedNoetherNormalizationOverParameters
+public import P.Arithmetic.B.BoundedPrimitiveElementConstructionPart2
+public import P.Arithmetic.K.KroneckerSubstitutionHeightBounds
+
+@[expose] public section
+
+namespace ArithmeticCore.Specialization12
+open ArithmeticCore.V.Vojta
+
+theorem jump_iterate_property (size : ∀ G G', IteratedLift 3 G G' → Size2.BoxEstimates G') (effective_noether_normalization : Size2.NormalizationOfRelativeRelation)
+    (growth_amplification_computable : GrowthAmplificationComputable) : QuantitativeInputs :=
+  quantitative_inputs_of_bounds degree_preserving_coordinate_change bounded_division_first_variable exists_diagonalizing_multiplier syzygy_step_of_division syzygy_bound_of_step_all_fields degree_bound_of_growth field_kernel_bound_of_lift integral_solution_bound_of_lift
+    universal_of_field_and_torsion rational_solution_of_syzygy effective_nullstellensatz_of_lift saturation_membership_of_recursive_bound augmented_bound_of_lift regularity_of_lift colon_ideal_bound_of_lift imported_charts_of_lift imported_model_of_size_estimates
+    bounded_relations_of_model relation_matrix_of_size_estimates bounded_representation_of_relations flatness_by_descent_holds smoothness_of_bounded_relations irreducibility_transfer_of_lift prime_fiber_transfer_of_model trace_pderiv_criterion_holds
+    radical_multiplier_enlargement bounded_module_chain_stabilizes multiplier_bounds_of_trace_criterion integral_closure_of_multiplier_bounds relative_normalization_of_size_estimates primitive_element_of_size_estimates polynomial_bound_of_lift2 size
+    effective_noether_normalization growth_amplification_computable
+
+end ArithmeticCore.Specialization12

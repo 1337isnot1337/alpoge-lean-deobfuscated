@@ -35,16 +35,16 @@ theorem algOfSize_root_of_bounded_coeffs {G : ℕ → ℕ} (hG : Good G) (hT : Q
     (hzC : IsAlgebraic (gen fun i => algebraMap C Ω (Γ.u i)) z) :
     AlgOfSize2 (G^[19] g) (fun i => algebraMap C Ω (Γ.u i)) z := by
   classical
-  have hwAux7 : Size2.QuotientClosure G := hT.1.2.1
+  have hSize : Size2.QuotientClosure G := hT.1.2.1
   set u' : Fin Γ.a → Ω := fun i => algebraMap C Ω (Γ.u i)
   set v : Fin Γ.a ⊕ Γ.T → Ω := Sum.elim u' fun t : Γ.T => ξ t with hv'
-  have hWitness : AlgebraicIndependent ℚ v := Γ.basis.1
+  have hIndep : AlgebraicIndependent ℚ v := Γ.basis.1
   have hcard := Γ.card
   have hTcard : Γ.T.card ≤ S.r + 1 := by simpa using Finset.card_le_univ Γ.T
   have hmono : ∀ i j, i ≤ j → G^[i] g ≤ G^[j] g := fun i j hij => hG.iterate_growth_le_tower hij le_rfl
   have hg : ∀ i, g ≤ G^[i] g := fun i => hG.le_growth_iterate i g
-  have hStepEq2 := S.G.map_has_coords S.homogeneous (IsScalarTower.toAlgHom S.k S.E Ω) hs
-  obtain ⟨-, w, -, hw, hws⟩ := S.exists_chart_sub_bounded_mono hwAux7 (hg 4) hS hWitness Γ.has_transfer hStepEq2
+  have hHomog := S.G.map_has_coords S.homogeneous (IsScalarTower.toAlgHom S.k S.E Ω) hs
+  obtain ⟨-, w, -, hw, hws⟩ := S.exists_chart_sub_bounded_mono hSize (hg 4) hS hIndep Γ.has_transfer hHomog
     (fun l => (Γ.size l).mono (hg 4)) fun l => by
       simpa using algOfSize_algebraMap_of_exceptional (L := Ω) (hBoundE2 l) v
   obtain ⟨c, hc, hxw⟩ := hw.exists_finite_approx_smul hx
@@ -59,31 +59,31 @@ theorem algOfSize_root_of_bounded_coeffs {G : ℕ → ℕ} (hG : Good G) (hT : Q
     simp only [Pi.smul_apply, smul_eq_mul, hxo] at h1 h2
     rw [h1, eq_div_iff hw0]
     linear_combination (-(w l)) * h2
-  have hOneLe31 : 1 ≤ G^[5] g := (by omega : 1 ≤ g).trans (hg 5)
+  have hOneLe2 : 1 ≤ G^[5] g := (by omega : 1 ≤ g).trans (hg 5)
   have hxs : ∀ l, AlgOfSize2 (G^[6] g) v (x l) := by
     intro l
-    have := ProductCompatibility.alg_of_size_aeval_div_aeval hwAux7 hWitness w hws (a := X l) (b := X chartIndex4) ((bounded_X l).mono hOneLe31)
-      ((bounded_X chartIndex4).mono hOneLe31) (by simpa using hw0)
+    have := ProductCompatibility.alg_of_size_aeval_div_aeval hSize hIndep w hws (a := X l) (b := X chartIndex4) ((bounded_X l).mono hOneLe2)
+      ((bounded_X chartIndex4).mono hOneLe2) (by simpa using hw0)
     rw [hxl l, show G^[6] g = G (G^[5] g) from Function.iterate_succ_apply' G 5 g]
     simpa using this
   have hcoeff : ∀ k, AlgOfSize2 (G^[7] g) v (aeval x (R.coeff k)) := by
     intro k
-    have := ProductCompatibility.alg_of_size_aeval_div_aeval hwAux7 hWitness x hxs ((hR.2 k).mono (hmono 2 6 (by norm_num))) (bounded_one _)
+    have := ProductCompatibility.alg_of_size_aeval_div_aeval hSize hIndep x hxs ((hR.2 k).mono (hmono 2 6 (by norm_num))) (bounded_one _)
       (by simp)
     rw [show G^[7] g = G (G^[6] g) from Function.iterate_succ_apply' G 6 g]
     simpa using this
-  let E : IndependentParameterField := { K := Ω, τ := Fin Γ.a ⊕ Γ.T, y := v, indep := hWitness }
-  have hCardE : Fintype.card (Fin Γ.a ⊕ Γ.T) ≤ G^[7] g := by
+  let E : IndependentParameterField := { K := Ω, τ := Fin Γ.a ⊕ Γ.T, y := v, indep := hIndep }
+  have hCardLe : Fintype.card (Fin Γ.a ⊕ Γ.T) ≤ G^[7] g := by
     simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_coe]
     have := hg 7
     omega
-  have hRNonneg2 : R.map (aeval x).toRingHom ≠ 0 := by
+  have hMapNeZero : R.map (aeval x).toRingHom ≠ 0 := by
     intro h0
     apply hSizePos2
     have := congrArg (fun p => Polynomial.coeff p R.natDegree) h0
     simpa [Polynomial.coeff_map] using this
   have hzs : AlgOfSize2 (G^[8] g) v z := by
-    have := hRS E (G^[7] g) (R.map (aeval x).toRingHom) z hCardE hRNonneg2
+    have := hRS E (G^[7] g) (R.map (aeval x).toRingHom) z hCardLe hMapNeZero
       ((Polynomial.natDegree_map_le).trans (hR.1.trans (hmono 2 7 (by norm_num))))
       (fun i => by simpa [Polynomial.coeff_map] using hcoeff i) (by rw [Polynomial.eval_map]; exact hz)
     rwa [show G^[8] g = G (G^[7] g) from Function.iterate_succ_apply' G 7 g]
@@ -94,8 +94,8 @@ theorem algOfSize_root_of_bounded_coeffs {G : ℕ → ℕ} (hG : Good G) (hT : Q
       rw [Function.iterate_succ_apply']
       exact ((by omega : 2 ≤ G^[7] g + 2).trans (Nat.le_self_pow (by omega) _)).trans (hG.2 _)
     exact ((bounded_X _).sub2 (bounded_X _)).mono h2
-  have hOneLe := hT.1.2.2.1 E (G^[8] g) (Option (Fin Γ.a)) (fun o => o.elim z u')
-    ⟨(hCardE.trans (hmono 7 8 (by norm_num))), by
+  have hBound := hT.1.2.2.1 E (G^[8] g) (Option (Fin Γ.a)) (fun o => o.elim z u')
+    ⟨(hCardLe.trans (hmono 7 8 (by norm_num))), by
       rw [Fintype.card_option, Fintype.card_fin]
       have := hg 8
       omega, fun o => by
@@ -105,7 +105,7 @@ theorem algOfSize_root_of_bounded_coeffs {G : ℕ → ℕ} (hG : Good G) (hT : Q
     (fun hind => (AlgebraicIndependent.option_iff.1 hind).2
       (IntermediateField.isAlgebraic_adjoin_iff.1 hzC))
   exact Exceptional2.mono ((show G (G^[8] g) = G^[9] g from (Function.iterate_succ_apply' G 8 g).symm) ▸
-    hmono 9 19 (by norm_num)) hOneLe
+    hmono 9 19 (by norm_num)) hBound
 
 end IntegralApproximationReduction
 

@@ -25,12 +25,12 @@ theorem lambda_mem_gen (ia : Fin p × Fin S.ω.g) : algebraMap S.E C (lam ia) �
 
 theorem algebra_map_mem_gen_of_primitive_element (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (t : S.k) :
     algebraMap S.k C t ∈ gen (coordinateGenerators θ lam y) := by
-  have hThetaMem15 : algebraMap S.k C θ ∈ gen (coordinateGenerators θ lam y) := IntermediateField.subset_adjoin _ _ ⟨none, rfl⟩
+  have hThetaMem : algebraMap S.k C θ ∈ gen (coordinateGenerators θ lam y) := IntermediateField.subset_adjoin _ _ ⟨none, rfl⟩
   have ht : t ∈ IntermediateField.adjoin ℚ {θ} := hθ ▸ IntermediateField.mem_top
-  have hMapEq12 : (IntermediateField.adjoin ℚ {θ}).map (IsScalarTower.toAlgHom ℚ S.k C) ≤ gen (coordinateGenerators θ lam y) := by
+  have hAdjoinLe : (IntermediateField.adjoin ℚ {θ}).map (IsScalarTower.toAlgHom ℚ S.k C) ≤ gen (coordinateGenerators θ lam y) := by
     rw [IntermediateField.adjoin_map, Set.image_singleton]
-    exact IntermediateField.adjoin_le_iff.2 (Set.singleton_subset_iff.2 hThetaMem15)
-  exact hMapEq12 ⟨t, ht, rfl⟩
+    exact IntermediateField.adjoin_le_iff.2 (Set.singleton_subset_iff.2 hThetaMem)
+  exact hAdjoinLe ⟨t, ht, rfl⟩
 
 def trivialAbelianVariety (j : Fin N) (l : Fin (S.r + 1)) : gen (coordinateGenerators θ lam y) := ⟨y (j, l), coord_mem_gen S θ lam y (j, l)⟩
 

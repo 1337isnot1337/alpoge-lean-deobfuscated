@@ -30,13 +30,13 @@ theorem pairing_eq_trace_coeff {x t : F} (hx : IsSeparatingElement k x) (ht : Is
     (hQ : Algebra.trace k⟮t⟯ F (h' * γ) = aeval (AdjoinSimple.gen k t) Q) (i : ℕ) :
     residueSum k x (h • traceCoeffRepresentative k x n t γ i) = Q.coeff i := by
   have hD : derivativeWrt k x t ≠ 0 := (isSeparating_iff_derivative_ne_zero hx).1 ht
-  have hStepError : Algebra.trace k⟮t⟯ F (-(h' * γ)) = aeval (AdjoinSimple.gen k t) (-Q) := by
+  have hTraceEq17 : Algebra.trace k⟮t⟯ F (-(h' * γ)) = aeval (AdjoinSimple.gen k t) (-Q) := by
     rw [map_neg, hQ, map_neg]
   have e : h * -(γ * (t ^ (i + 1))⁻¹ * derivativeWrt k x t * (derivativeWrt k x t ^ n)⁻¹) =
       -(h' * γ) * (t ^ (i + 1))⁻¹ * derivativeWrt k x t := by
     rw [hh]
     field_simp
-  rw [traceCoeffRepresentative, smul_pole_supported_function, e, pole_functional_eq_neg_trace_coeff hx ht hStepError, coeff_neg, neg_neg]
+  rw [traceCoeffRepresentative, smul_pole_supported_function, e, pole_functional_eq_neg_trace_coeff hx ht hTraceEq17, coeff_neg, neg_neg]
 
 variable (p : ℕ) [Fact p.Prime] [CharP F p]
 
@@ -46,9 +46,9 @@ theorem pth_power_pairing_eq_trace_coeff {x t : F} (hx : IsSeparatingElement k x
     residueSum k x (h • traceCoeffRepresentative k x n t γ i ^ p) = Q.coeff (p * (i + 1) - 1) := by
   have hD : derivativeWrt k x t ≠ 0 := (isSeparating_iff_derivative_ne_zero hx).1 ht
   have hp : p ≠ 0 := (Fact.out : p.Prime).ne_zero
-  have hStepError : Algebra.trace k⟮t⟯ F (-(h' * γ ^ p)) = aeval (AdjoinSimple.gen k t) (-Q) := by
+  have hTraceEq17 : Algebra.trace k⟮t⟯ F (-(h' * γ ^ p)) = aeval (AdjoinSimple.gen k t) (-Q) := by
     rw [map_neg, hQ, map_neg]
-  have hDAux6 : derivativeWrt k x t ^ M * derivativeWrt k x t ^ p = derivativeWrt k x t ^ (p * n) * derivativeWrt k x t := by
+  have hPowMul : derivativeWrt k x t ^ M * derivativeWrt k x t ^ p = derivativeWrt k x t ^ (p * n) * derivativeWrt k x t := by
     rw [← pow_add, hM, pow_succ]
   have e : h * (-(γ * (t ^ (i + 1))⁻¹ * derivativeWrt k x t * (derivativeWrt k x t ^ n)⁻¹)) ^ p =
       -(h' * γ ^ p) * (t ^ (p * (i + 1) - 1 + 1))⁻¹ * derivativeWrt k x t := by
@@ -56,10 +56,10 @@ theorem pth_power_pairing_eq_trace_coeff {x t : F} (hx : IsSeparatingElement k x
       mul_comm p (i + 1), pow_mul, neg_pow, neg_one_pow_char F p, mul_pow, mul_pow, mul_pow,
       inv_pow, inv_pow, ← pow_mul (derivativeWrt k x t) n p, ← pow_mul t, mul_comm n p]
     generalize (t ^ ((i + 1) * p))⁻¹ = s
-    have hSumBound7 : derivativeWrt k x t ^ (p * n) ≠ 0 := pow_ne_zero _ hD
+    have hPowNe : derivativeWrt k x t ^ (p * n) ≠ 0 := pow_ne_zero _ hD
     field_simp
-    linear_combination (-(h' * γ ^ p)) * s * hDAux6
-  rw [traceCoeffRepresentative, pole_supported_function_pow _ _ hp, smul_pole_supported_function, e, pole_functional_eq_neg_trace_coeff hx ht hStepError, coeff_neg, neg_neg]
+    linear_combination (-(h' * γ ^ p)) * s * hPowMul
+  rw [traceCoeffRepresentative, pole_supported_function_pow _ _ hp, smul_pole_supported_function, e, pole_functional_eq_neg_trace_coeff hx ht hTraceEq17, coeff_neg, neg_neg]
 
 theorem residue_pairing_sum_smul {x : F} (hx : IsSeparatingElement k x) {ι : Type} [Fintype ι]
     {α : ι → Place2 k F → F} (hα : ∀ l, α l ∈ adeleSpace k F) (c : ι → k) (h : F) :

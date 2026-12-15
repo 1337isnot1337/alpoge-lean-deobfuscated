@@ -45,20 +45,20 @@ private lemma no_common_small_add_sub_coordinates {L : Type} [Field L] (v : Abso
   let W' : WeierstrassCurve O := ⟨0, 0, 0, ⟨A, hA⟩, ⟨B, hB⟩⟩
   have c₂ : ((2 : O) : L) = 2 := map_ofNat O.subtype 2
   have c₄ : ((4 : O) : L) = 4 := map_ofNat O.subtype 4
-  have hEight2 : ((8 : O) : L) = 8 := map_ofNat O.subtype 8
+  have hCastEight : ((8 : O) : L) = 8 := map_ofNat O.subtype 8
   have hCast27 : ((27 : O) : L) = 27 := map_ofNat O.subtype 27
-  have hDeltaMap2 : ((W'.Δ : O) : L) = -16 * (4 * A ^ 3 + 27 * B ^ 2) := by
+  have hCastDelta : ((W'.Δ : O) : L) = -16 * (4 * A ^ 3 + 27 * B ^ 2) := by
     simp [W', WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
-      WeierstrassCurve.b₆, WeierstrassCurve.b₈, c₂, c₄, hEight2, hCast27]
+      WeierstrassCurve.b₆, WeierstrassCurve.b₈, c₂, c₄, hCastEight, hCast27]
     ring
   have hNonzero : ((W'.Δ : O) : L) ≠ 0 := by
     intro h
-    rw [hDeltaMap2] at h
+    rw [hCastDelta] at h
     rw [h, map_zero] at hΔ
     exact zero_ne_one hΔ
   have hinv : ((W'.Δ : O) : L)⁻¹ ∈ O := by
     change v _ ≤ 1
-    rw [map_inv₀, hDeltaMap2, hΔ, inv_one]
+    rw [map_inv₀, hCastDelta, hΔ, inv_one]
   have : W'.IsElliptic := ⟨⟨⟨W'.Δ, ⟨_, hinv⟩, Subtype.ext (mul_inv_cancel₀ hNonzero),
     Subtype.ext (inv_mul_cancel₀ hNonzero)⟩, rfl⟩⟩
   have key := congrArg Subtype.val
@@ -105,10 +105,10 @@ private lemma nonarchimedean_nat_cast_le_one {L : Type} [Field L] (v : AbsoluteV
   hWitness.apply_natCast_le_one (by simp) (by simp)
 
 private lemma six_abs_eq_one_of_prime_small {L : Type} [Field L] (v : AbsoluteValue L ℝ)
-    (hWitness : IsNonarchimedean v) {p : ℕ} (hp : p.Prime) (hFifth : 5 ≤ p) (hvp : v (p : L) < 1) :
+    (hWitness : IsNonarchimedean v) {p : ℕ} (hp : p.Prime) (hFiveLe10 : 5 ≤ p) (hvp : v (p : L) < 1) :
     v (6 : L) = 1 := by
-  have h6 : v (6 : L) ≤ 1 := by exact_mod_cast nonarchimedean_nat_cast_le_one v hWitness 6
-  refine le_antisymm h6 (not_lt.1 fun hlt => ?_)
+  have hValSixLeOne : v (6 : L) ≤ 1 := by exact_mod_cast nonarchimedean_nat_cast_le_one v hWitness 6
+  refine le_antisymm hValSixLeOne (not_lt.1 fun hlt => ?_)
   have hnd : ¬ p ∣ 6 := fun hd => by
     have := Nat.le_of_dvd (by norm_num) hd
     interval_cases p
@@ -138,47 +138,47 @@ private lemma normalized_x_of_affine_point {L : Type} [Field L] (W : Weierstrass
   simp [normalizedX, Point.xRep]
 
 theorem torsion_multiples_eq_up_to_sign : NormalizedXSeparatesTorsion := by
-  intro L _ v W δ p T hWitness hΔ hp hFifth hvp hc₄ hδ hT hint a b ha hb hUpper
+  intro L _ v W δ p T hWitness hΔ hp hFiveLe10 hvp hc₄ hδ hT hint a b ha hb hABSpec
   classical
   by_contra hNonzero
   rw [not_or] at hNonzero
-  obtain ⟨hFirstNonzero, hNe12⟩ := hNonzero
+  obtain ⟨hTNonzero, hSumNe⟩ := hNonzero
   have hX : ∀ c : ℤ, c • T ≠ 0 → v (normalizedX W δ (c • T)) ≤ 1 := by
     intro c hc
-    obtain ⟨k, hk, hHeightBound⟩ := exists_nonzero_residue_smul hT hp.pos c hc
-    rw [hHeightBound]
+    obtain ⟨k, hk, hXEq⟩ := exists_nonzero_residue_smul hT hp.pos c hc
+    rw [hXEq]
     exact hint k hk
-  have hAdd2 : a • T + b • T ≠ 0 := fun h => hNe12 (eq_neg_of_add_eq_zero_left h)
-  have hsub : a • T - b • T ≠ 0 := fun h => hFirstNonzero (sub_eq_zero.mp h)
+  have hSumSmulNe : a • T + b • T ≠ 0 := fun h => hSumNe (eq_neg_of_add_eq_zero_left h)
+  have hsub : a • T - b • T ≠ 0 := fun h => hTNonzero (sub_eq_zero.mp h)
   have hX₃ := hX (a + b) (by rwa [add_zsmul])
-  have hXFourth2 := hX (a - b) (by rwa [sub_zsmul])
+  have hXSub := hX (a - b) (by rwa [sub_zsmul])
   rw [add_zsmul] at hX₃
-  rw [sub_zsmul, ← sub_eq_add_neg] at hXFourth2
+  rw [sub_zsmul, ← sub_eq_add_neg] at hXSub
   have hX₁ := hX a ha
   have hX₂ := hX b hb
-  obtain ⟨t, -, htSpec⟩ := Point.sym2x_add_sub_eq_addSubMap_sym2x (a • T) (b • T)
+  obtain ⟨t, -, hSymAddSubEq⟩ := Point.sym2x_add_sub_eq_addSubMap_sym2x (a • T) (b • T)
   obtain ⟨x₁, y₁, h₁, e₁⟩ := exists_eq_some ha
   obtain ⟨x₂, y₂, h₂, e₂⟩ := exists_eq_some hb
-  obtain ⟨x₃, y₃, h₃, e₃⟩ := exists_eq_some hAdd2
+  obtain ⟨x₃, y₃, h₃, e₃⟩ := exists_eq_some hSumSmulNe
   obtain ⟨x₄, y₄, h₄, e₄⟩ := exists_eq_some hsub
-  rw [e₃, e₄, e₁, e₂, Point.sym2x_some_some, Point.addSubMap_sym2x_some_some] at htSpec
-  rw [e₁, normalized_x_of_affine_point] at hX₁ hUpper
-  rw [e₂, normalized_x_of_affine_point] at hX₂ hUpper
+  rw [e₃, e₄, e₁, e₂, Point.sym2x_some_some, Point.addSubMap_sym2x_some_some] at hSymAddSubEq
+  rw [e₁, normalized_x_of_affine_point] at hX₁ hABSpec
+  rw [e₂, normalized_x_of_affine_point] at hX₂ hABSpec
   rw [e₃, normalized_x_of_affine_point] at hX₃
-  rw [e₄, normalized_x_of_affine_point] at hXFourth2
-  have q₀ := congrFun htSpec 0
-  have q₁ := congrFun htSpec 1
-  have q₂ := congrFun htSpec 2
+  rw [e₄, normalized_x_of_affine_point] at hXSub
+  have q₀ := congrFun hSymAddSubEq 0
+  have q₁ := congrFun hSymAddSubEq 1
+  have q₂ := congrFun hSymAddSubEq 2
   simp only [Fin.isValue, Matrix.smul_cons, smul_eq_mul, Matrix.smul_empty, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val] at q₀ q₁ q₂
   rw [mul_one] at q₂
   subst q₂
-  have hDeltaNonneg : δ ≠ 0 := by
+  have hDeltaNeZero : δ ≠ 0 := by
     rintro rfl
     exact hΔ (by rw [← hδ]; ring)
-  have hValDelta : 0 < v W.Δ := v.pos hΔ
-  have hDeltaVal : v δ ^ 12 = v W.Δ := by rw [← map_pow, hδ]
-  have hEstimate20 : ∀ n : ℕ, v (n : L) ≤ 1 := nonarchimedean_nat_cast_le_one v hWitness
+  have hValDeltaPos : 0 < v W.Δ := v.pos hΔ
+  have hValDeltaPow : v δ ^ 12 = v W.Δ := by rw [← map_pow, hδ]
+  have hValNatLeOne : ∀ n : ℕ, v (n : L) ≤ 1 := nonarchimedean_nat_cast_le_one v hWitness
   set X₁ := (36 * x₁ + 3 * W.b₂) / δ ^ 2 with hXOneDef
   set X₂ := (36 * x₂ + 3 * W.b₂) / δ ^ 2 with hXTwoDef
   set X₃ := (36 * x₃ + 3 * W.b₂) / δ ^ 2 with hXThreeDef
@@ -186,18 +186,18 @@ theorem torsion_multiples_eq_up_to_sign : NormalizedXSeparatesTorsion := by
   set A := -27 * W.c₄ / δ ^ 4 with hADef
   set B := -54 * W.c₆ / δ ^ 6 with hBDef
   have hA : v A ≤ 1 := by
-    have hPow27 : v (27 : L) ≤ 1 := by exact_mod_cast hEstimate20 27
+    have hVal27LeOne : v (27 : L) ≤ 1 := by exact_mod_cast hValNatLeOne 27
     have : v A ^ 3 ≤ 1 := by
       rw [hADef, map_div₀, map_mul, v.map_neg, div_pow, map_pow, ← pow_mul, mul_pow,
-        show 4 * 3 = 12 by rfl, hDeltaVal, div_le_one hValDelta]
+        show 4 * 3 = 12 by rfl, hValDeltaPow, div_le_one hValDeltaPos]
       calc v 27 ^ 3 * v W.c₄ ^ 3 ≤ 1 * v W.Δ :=
-            mul_le_mul (pow_le_one₀ (v.nonneg _) hPow27) hc₄ (by positivity) zero_le_one
+            mul_le_mul (pow_le_one₀ (v.nonneg _) hVal27LeOne) hc₄ (by positivity) zero_le_one
         _ = v W.Δ := one_mul _
     exact (pow_le_one_iff_of_nonneg (v.nonneg A) (by norm_num)).1 this
   have hB : v B ≤ 1 := by
-    have hArith3 : v (54 : L) ≤ 1 := by exact_mod_cast hEstimate20 54
-    have h1728 : v (1728 : L) ≤ 1 := by exact_mod_cast hEstimate20 1728
-    have hC6 : v W.c₆ ^ 2 ≤ v W.Δ := by
+    have hVal54LeOne : v (54 : L) ≤ 1 := by exact_mod_cast hValNatLeOne 54
+    have h1728 : v (1728 : L) ≤ 1 := by exact_mod_cast hValNatLeOne 1728
+    have hValCSixSqLe : v W.c₆ ^ 2 ≤ v W.Δ := by
       have hrel : W.c₆ ^ 2 = W.c₄ ^ 3 + -(1728 * W.Δ) := by linear_combination W.c_relation
       rw [← map_pow, hrel]
       refine (hWitness _ _).trans (max_le ?_ ?_)
@@ -206,18 +206,18 @@ theorem torsion_multiples_eq_up_to_sign : NormalizedXSeparatesTorsion := by
         exact (mul_le_of_le_one_left (v.nonneg _) h1728)
     have : v B ^ 2 ≤ 1 := by
       rw [hBDef, map_div₀, map_mul, v.map_neg, div_pow, map_pow, ← pow_mul, mul_pow,
-        show 6 * 2 = 12 by rfl, hDeltaVal, div_le_one hValDelta]
+        show 6 * 2 = 12 by rfl, hValDeltaPow, div_le_one hValDeltaPos]
       calc v 54 ^ 2 * v W.c₆ ^ 2 ≤ 1 * v W.Δ :=
-            mul_le_mul (pow_le_one₀ (v.nonneg _) hArith3) hC6 (by positivity) zero_le_one
+            mul_le_mul (pow_le_one₀ (v.nonneg _) hVal54LeOne) hValCSixSqLe (by positivity) zero_le_one
         _ = v W.Δ := one_mul _
     exact (pow_le_one_iff_of_nonneg (v.nonneg B) (by norm_num)).1 this
   have hdisc : v (-16 * (4 * A ^ 3 + 27 * B ^ 2)) = 1 := by
-    have hu : δ ^ 12 * (δ ^ 12)⁻¹ = 1 := mul_inv_cancel₀ (pow_ne_zero _ hDeltaNonneg)
+    have hu : δ ^ 12 * (δ ^ 12)⁻¹ = 1 := mul_inv_cancel₀ (pow_ne_zero _ hDeltaNeZero)
     have : -16 * (4 * A ^ 3 + 27 * B ^ 2) = 6 ^ 12 := by
       rw [hADef, hBDef]
       linear_combination (-1259712 / δ ^ 12) * W.c_relation - (6 ^ 12 / δ ^ 12) * hδ +
         6 ^ 12 * hu
-    rw [this, map_pow, six_abs_eq_one_of_prime_small v hWitness hp hFifth hvp, one_pow]
+    rw [this, map_pow, six_abs_eq_one_of_prime_small v hWitness hp hFiveLe10 hvp, one_pow]
   have id₂ : (X₁ + X₂) ^ 2 - 4 * (X₁ * X₂) = (X₁ - X₂) ^ 2 := by ring
   have hBiquadraticEq : (X₁ * X₂) ^ 2 - 2 * A * (X₁ * X₂) - 4 * B * (X₁ + X₂) + A ^ 2 =
       (X₁ - X₂) ^ 2 * (X₃ * X₄) := by
@@ -230,15 +230,15 @@ theorem torsion_multiples_eq_up_to_sign : NormalizedXSeparatesTorsion := by
     linear_combination (-(36 ^ 3 / δ ^ 6)) * q₁
   have hsq : v ((X₁ - X₂) ^ 2) < 1 := by
     rw [map_pow]
-    exact pow_lt_one₀ (v.nonneg _) hUpper two_ne_zero
+    exact pow_lt_one₀ (v.nonneg _) hABSpec two_ne_zero
   refine no_common_small_add_sub_coordinates v hWitness A B (X₁ * X₂) (X₁ + X₂) hA hB hdisc ?_ ?_ ?_ ?_ ?_
   · rw [map_mul]; exact mul_le_one_of_right_nonneg hX₁ (v.nonneg _) hX₂
   · exact (hWitness _ _).trans (max_le hX₁ hX₂)
   · rw [hBiquadraticEq, map_mul, map_mul]
     exact mul_lt_one_of_left_lt_one (v.nonneg _) hsq
-      (mul_le_one_of_right_nonneg hX₃ (v.nonneg _) hXFourth2)
+      (mul_le_one_of_right_nonneg hX₃ (v.nonneg _) hXSub)
   · rw [id₁, map_mul]
-    exact mul_lt_one_of_left_lt_one (v.nonneg _) hsq ((hWitness _ _).trans (max_le hX₃ hXFourth2))
+    exact mul_lt_one_of_left_lt_one (v.nonneg _) hsq ((hWitness _ _).trans (max_le hX₃ hXSub))
   · rw [id₂]; exact hsq
 
 end ArithmeticResults

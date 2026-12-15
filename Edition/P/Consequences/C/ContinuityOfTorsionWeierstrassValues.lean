@@ -42,7 +42,7 @@ private lemma norm_inv_sq_sub_le_inv_cube {w l : ℂ} {W c₁ c₂ X : ℝ} (hX 
     (hc₂ : 0 < c₂) (hw : ‖w‖ ≤ W) (h₁ : c₁ * X ≤ ‖w - l‖) (h₂ : c₂ * X ≤ ‖l‖) :
     ‖1 / (w - l) ^ 2 - 1 / l ^ 2‖ ≤
       (2 * W / (c₁ ^ 2 * c₂) + W ^ 2 / (c₁ ^ 2 * c₂ ^ 2)) * (X ^ 3)⁻¹ := by
-  have hXZero : 0 < X := by linarith
+  have hXPos : 0 < X := by linarith
   have ha : 0 < ‖w - l‖ := lt_of_lt_of_le (by positivity) h₁
   have hb : 0 < ‖l‖ := lt_of_lt_of_le (by positivity) h₂
   have hwl : w - l ≠ 0 := norm_pos_iff.mp ha
@@ -51,7 +51,7 @@ private lemma norm_inv_sq_sub_le_inv_cube {w l : ℂ} {W c₁ c₂ X : ℝ} (hX 
   have key : 1 / (w - l) ^ 2 - 1 / l ^ 2 = w * (2 * l - w) / ((w - l) ^ 2 * l ^ 2) := by
     field_simp
     ring
-  have hTwoPow4 : ‖2 * l - w‖ ≤ 2 * ‖l‖ + W := by
+  have hNormBound : ‖2 * l - w‖ ≤ 2 * ‖l‖ + W := by
     calc ‖2 * l - w‖ ≤ ‖2 * l‖ + ‖w‖ := norm_sub_le _ _
       _ ≤ 2 * ‖l‖ + W := by rw [norm_mul, Complex.norm_ofNat]; linarith
   rw [key, norm_div, norm_mul, norm_mul, norm_pow, norm_pow]
@@ -76,10 +76,10 @@ private lemma norm_inv_sq_sub_le_inv_cube {w l : ℂ} {W c₁ c₂ X : ℝ} (hX 
       linarith
 
 theorem continuousAt_torsion_weierstrassP : WeierstrassPTorsionContinuity := by
-  intro b₀ b₁ p τ₀ L hTauHalf hp hL hnot
+  intro b₀ b₁ p τ₀ L hpPos hp hL hnot
   set b : Fin 2 → ℤ := ![b₀, b₁] with hbDef
-  have hCp : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne'
-  have hpAux3 : (0 : ℝ) < p := by exact_mod_cast hp
+  have hpNeZero : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne'
+  have hpPosReal : (0 : ℝ) < p := by exact_mod_cast hp
   have hy0 : ∀ x : Fin 2 → ℤ, (b - (p : ℤ) • x) 0 = b₀ - p * x 0 := fun x ↦ by simp [b]
   have hy1 : ∀ x : Fin 2 → ℤ, (b - (p : ℤ) • x) 1 = b₁ - p * x 1 := fun x ↦ by simp [b]
   have hy : ∀ x : Fin 2 → ℤ, b - (p : ℤ) • x ≠ 0 := by
@@ -116,40 +116,40 @@ theorem continuousAt_torsion_weierstrassP : WeierstrassPTorsionContinuity := by
   set δ : ℝ := min 1 (τ₀.im / 2) with hDeltaDef
   have hδ : 0 < δ := by positivity
   set U := Metric.ball τ₀ δ with hU
-  have hLow4 : ∀ τ ∈ U, ∀ y : Fin 2 → ℤ, y ≠ 0 → ρ * ‖y‖ ≤ ‖(y 0 : ℂ) * τ + y 1‖ := by
+  have hLowerBound : ∀ τ ∈ U, ∀ y : Fin 2 → ℤ, y ≠ 0 → ρ * ‖y‖ ≤ ‖(y 0 : ℂ) * τ + y 1‖ := by
     intro τ hτ y hy'
     have hd : ‖τ - τ₀‖ < δ := by rwa [Metric.mem_ball, dist_eq_norm] at hτ
-    have hTailBound : |τ.re - τ₀.re| ≤ ‖τ - τ₀‖ := by
+    have hReDiff : |τ.re - τ₀.re| ≤ ‖τ - τ₀‖ := by
       rw [← Complex.sub_re]
       exact Complex.abs_re_le_norm _
-    have hMapAux4 : |τ.im - τ₀.im| ≤ ‖τ - τ₀‖ := by
+    have hImDiff : |τ.im - τ₀.im| ≤ ‖τ - τ₀‖ := by
       rw [← Complex.sub_im]
       exact Complex.abs_im_le_norm _
     have hδ1 : δ ≤ 1 := min_le_left _ _
     have hδ2 : δ ≤ τ₀.im / 2 := min_le_right _ _
     have hBLeIm : B ≤ τ.im := by
-      rw [abs_le] at hMapAux4
+      rw [abs_le] at hImDiff
       linarith
-    have hImPos3 : 0 < τ.im := lt_of_lt_of_le hB hBLeIm
-    have hLift3 : (⟨τ, hImPos3⟩ : UpperHalfPlane) ∈ UpperHalfPlane.verticalStrip A B := by
+    have hImPos : 0 < τ.im := lt_of_lt_of_le hB hBLeIm
+    have hInStrip : (⟨τ, hImPos⟩ : UpperHalfPlane) ∈ UpperHalfPlane.verticalStrip A B := by
       refine ⟨?_, hBLeIm⟩
       change |τ.re| ≤ |τ₀.re| + 1
       have := abs_sub_abs_le_abs_sub τ.re τ₀.re
       linarith
-    have hr := EisensteinSeries.r_lower_bound_on_verticalStrip ⟨τ, hImPos3⟩ hB hLift3
+    have hr := EisensteinSeries.r_lower_bound_on_verticalStrip ⟨τ, hImPos⟩ hB hInStrip
     exact le_trans (mul_le_mul_of_nonneg_right hr (norm_nonneg _))
-      (EisensteinSeries.r_mul_max_le ⟨τ, hImPos3⟩ hy')
+      (EisensteinSeries.r_mul_max_le ⟨τ, hImPos⟩ hy')
   have hwl : ∀ τ ∈ U, ∀ x : Fin 2 → ℤ,
       ρ * ‖b - (p : ℤ) • x‖ / p ≤ ‖((b₀ : ℂ) * τ + b₁) / p - (x 0 * τ + x 1)‖ := by
     intro τ hτ x
     rw [hdiff, norm_div, Complex.norm_natCast]
     gcongr
-    exact hLow4 τ hτ _ (hy x)
+    exact hLowerBound τ hτ _ (hy x)
   set W : ℝ := (|(b₀ : ℝ)| * (‖τ₀‖ + 1) + |(b₁ : ℝ)|) / p with hCast2
   have hW : ∀ τ ∈ U, ‖((b₀ : ℂ) * τ + b₁) / p‖ ≤ W := by
     intro τ hτ
     have hd : ‖τ - τ₀‖ < δ := by rwa [Metric.mem_ball, dist_eq_norm] at hτ
-    have hTauBound : ‖τ‖ ≤ ‖τ₀‖ + 1 := by
+    have hNormLe : ‖τ‖ ≤ ‖τ₀‖ + 1 := by
       have h1 := norm_sub_norm_le τ τ₀
       have h2 : δ ≤ 1 := min_le_left _ _
       linarith
@@ -173,7 +173,7 @@ theorem continuousAt_torsion_weierstrassP : WeierstrassPTorsionContinuity := by
     exact (h3.mul_left K).update 0 M
   have hcont : ∀ x : Fin 2 → ℤ, ContinuousOn (torsionWpSummand b₀ b₁ p x) U := by
     intro x
-    have hNonzero : ∀ τ ∈ U, ((b₀ : ℂ) * τ + b₁) / p - (x 0 * τ + x 1) ≠ 0 := by
+    have hNeZero : ∀ τ ∈ U, ((b₀ : ℂ) * τ + b₁) / p - (x 0 * τ + x 1) ≠ 0 := by
       intro τ hτ h0
       have := hwl τ hτ x
       rw [h0, norm_zero] at this
@@ -184,8 +184,8 @@ theorem continuousAt_torsion_weierstrassP : WeierstrassPTorsionContinuity := by
         (fun τ : ℂ ↦ 1 / (((b₀ : ℂ) * τ + b₁) / p - (x 0 * τ + x 1)) ^ 2) U :=
       continuousOn_const.div ((by fun_prop : Continuous fun τ : ℂ ↦
         (((b₀ : ℂ) * τ + b₁) / p - (x 0 * τ + x 1)) ^ 2).continuousOn)
-        fun τ hτ ↦ pow_ne_zero 2 (hNonzero τ hτ)
-    have hcBound3 : ContinuousOn (fun τ : ℂ ↦ 1 / ((x 0 : ℂ) * τ + x 1) ^ 2) U := by
+        fun τ hτ ↦ pow_ne_zero 2 (hNeZero τ hτ)
+    have hContTerm : ContinuousOn (fun τ : ℂ ↦ 1 / ((x 0 : ℂ) * τ + x 1) ^ 2) U := by
       by_cases hx : x = 0
       · subst hx
         have : (fun τ : ℂ ↦ 1 / (((0 : Fin 2 → ℤ) 0 : ℂ) * τ + ((0 : Fin 2 → ℤ) 1 : ℂ)) ^ 2) =
@@ -196,11 +196,11 @@ theorem continuousAt_torsion_weierstrassP : WeierstrassPTorsionContinuity := by
         exact continuousOn_const
       · refine continuousOn_const.div ((by fun_prop : Continuous fun τ : ℂ ↦
           ((x 0 : ℂ) * τ + x 1) ^ 2).continuousOn) fun τ hτ ↦ pow_ne_zero 2 fun h0 ↦ ?_
-        have := hLow4 τ hτ x hx
+        have := hLowerBound τ hτ x hx
         rw [h0, norm_zero] at this
         have := one_le_norm_of_int_pair_ne_zero hx
         nlinarith
-    exact hc1.sub hcBound3
+    exact hc1.sub hContTerm
   have hbound : ∀ (x : Fin 2 → ℤ), ∀ τ ∈ U, ‖torsionWpSummand b₀ b₁ p x τ‖ ≤ u x := by
     intro x τ hτ
     by_cases hx : x = 0
@@ -209,7 +209,7 @@ theorem continuousAt_torsion_weierstrassP : WeierstrassPTorsionContinuity := by
       have hw0 := hwl τ hτ 0
       rw [hz, sub_zero] at hw0
       have hb1 := one_le_norm_of_int_pair_ne_zero (hy 0)
-      have hConstantTerm : ρ / p ≤ ‖((b₀ : ℂ) * τ + b₁) / p‖ := by
+      have hLowerDiv : ρ / p ≤ ‖((b₀ : ℂ) * τ + b₁) / p‖ := by
         refine le_trans ?_ hw0
         rw [mul_div_assoc]
         calc ρ / p = ρ * (1 / p) := by ring
@@ -224,21 +224,21 @@ theorem continuousAt_torsion_weierstrassP : WeierstrassPTorsionContinuity := by
         _ = ((p : ℝ) / ρ) ^ 2 := by field_simp
     · simp only [huEq, Function.update_of_ne hx, torsionWpSummand]
       have hX := one_le_norm_of_int_pair_ne_zero hx
-      have hLogX := hLow4 τ hτ x hx
+      have hLow := hLowerBound τ hτ x hx
       have hyb := mul_norm_le_norm_sub_smul_add b x p
       have hy1 := one_le_norm_of_int_pair_ne_zero (hy x)
       have h₁ : c₁ * ‖x‖ ≤ ‖((b₀ : ℂ) * τ + b₁) / p - (x 0 * τ + x 1)‖ := by
         refine le_trans ?_ (hwl τ hτ x)
         have key : (p : ℝ) * ‖x‖ ≤ ‖b - (p : ℤ) • x‖ * (‖b‖ + 1) := by
           nlinarith [mul_nonneg (sub_nonneg.mpr hy1) (norm_nonneg b)]
-        rw [hCOneDef2, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) hpAux3]
+        rw [hCOneDef2, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) hpPosReal]
         calc ρ * ‖x‖ * p = ρ * (p * ‖x‖) := by ring
           _ ≤ ρ * (‖b - (p : ℤ) • x‖ * (‖b‖ + 1)) := by gcongr
           _ = ρ * ‖b - (p : ℤ) • x‖ * (‖b‖ + 1) := by ring
-      exact norm_inv_sq_sub_le_inv_cube hX hc₁ hρ (hW τ hτ) h₁ hLogX
-  have hContinuousOn4 : ContinuousOn (fun τ ↦ ∑' x : Fin 2 → ℤ, torsionWpSummand b₀ b₁ p x τ) U :=
+      exact norm_inv_sq_sub_le_inv_cube hX hc₁ hρ (hW τ hτ) h₁ hLow
+  have hContSum : ContinuousOn (fun τ ↦ ∑' x : Fin 2 → ℤ, torsionWpSummand b₀ b₁ p x τ) U :=
     continuousOn_tsum hcont hsum hbound
-  have hExpandEq : (fun τ ↦ ∑' x : Fin 2 → ℤ, torsionWpSummand b₀ b₁ p x τ) =ᶠ[𝓝 τ₀]
+  have hEventuallyEq : (fun τ ↦ ∑' x : Fin 2 → ℤ, torsionWpSummand b₀ b₁ p x τ) =ᶠ[𝓝 τ₀]
       fun τ ↦ (L τ).weierstrassP ((b₀ * τ + b₁) / p) := by
     filter_upwards [hL] with τ hτ
     obtain ⟨h1, h2⟩ := hτ
@@ -251,6 +251,6 @@ theorem continuousAt_torsion_weierstrassP : WeierstrassPTorsionContinuity := by
       change ((L τ).latticeEquivProd.symm (x 0, x 1)).1 = _
       rw [PeriodPair.latticeEquiv_symm_apply, h1, h2, mul_one]
     rw [he, torsionWpSummand]
-  exact (hContinuousOn4.continuousAt (Metric.ball_mem_nhds τ₀ hδ)).congr hExpandEq
+  exact (hContSum.continuousAt (Metric.ball_mem_nhds τ₀ hδ)).congr hEventuallyEq
 
 end ArithmeticResults

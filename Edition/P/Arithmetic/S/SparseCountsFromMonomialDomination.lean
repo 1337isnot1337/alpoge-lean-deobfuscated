@@ -39,13 +39,13 @@ lemma card_two_rectangles_le {B Y : ℝ} (hB : 0 ≤ B) (hY : 0 ≤ Y) (T : Fins
   rw [Finset.card_product, Finset.card_product] at hc
   have hc' := (Nat.cast_le (α := ℝ)).2 hc
   push_cast at hc'
-  have hYAux : 0 ≤ Y ^ 2 := by positivity
-  have hYPowBound : 0 ≤ Y ^ 3 := by positivity
+  have hYSqNonneg : 0 ≤ Y ^ 2 := by positivity
+  have hYCubeNonneg : 0 ≤ Y ^ 3 := by positivity
   calc (T.card : ℝ) ≤ _ := hc'
     _ ≤ Y ^ 2 * Y ^ 3 + B * Y ^ 3 * Y ^ 2 :=
         add_le_add
-          (mul_le_mul (card_positive_int_interval_le hYAux) (card_positive_int_interval_le hYPowBound) (Nat.cast_nonneg _) hYAux)
-          (mul_le_mul (card_positive_int_interval_le (by positivity)) (card_positive_int_interval_le hYAux)
+          (mul_le_mul (card_positive_int_interval_le hYSqNonneg) (card_positive_int_interval_le hYCubeNonneg) (Nat.cast_nonneg _) hYSqNonneg)
+          (mul_le_mul (card_positive_int_interval_le (by positivity)) (card_positive_int_interval_le hYSqNonneg)
             (Nat.cast_nonneg _) (by positivity))
     _ = (1 + B) * Y ^ 5 := by ring
 
@@ -70,11 +70,11 @@ lemma sq_le_of_monomial_bound {a b W : ℝ} {i j : ℕ} (ha : 1 ≤ a) (hb : 1 �
 lemma min_cube_le_of_monomial_bound {a b W : ℝ} {i j : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hij : 3 ≤ i + j)
     (h : a ^ i * b ^ j ≤ W) : min a b ^ 3 ≤ W := by
   have ht : 1 ≤ min a b := le_min ha hb
-  have hPos12 : 0 ≤ min a b := zero_le_one.trans ht
+  have hMinNonneg : 0 ≤ min a b := zero_le_one.trans ht
   calc min a b ^ 3 ≤ min a b ^ (i + j) := pow_le_pow_right₀ ht hij
     _ = min a b ^ i * min a b ^ j := pow_add _ _ _
-    _ ≤ a ^ i * b ^ j := mul_le_mul (pow_le_pow_left₀ hPos12 (min_le_left _ _) _)
-        (pow_le_pow_left₀ hPos12 (min_le_right _ _) _) (by positivity) (by positivity)
+    _ ≤ a ^ i * b ^ j := mul_le_mul (pow_le_pow_left₀ hMinNonneg (min_le_left _ _) _)
+        (pow_le_pow_left₀ hMinNonneg (min_le_right _ _) _) (by positivity) (by positivity)
     _ ≤ W := h
 
 lemma le_pow_of_pow_le_pow_mul {a Y : ℝ} {n k : ℕ} (ha : 0 ≤ a) (hY : 0 ≤ Y) (hn : n ≠ 0)
@@ -89,18 +89,18 @@ theorem weighted_lattice_count : MonomialDominancePowerSaving := by
   intro f S hdom hpos hDegree hDegreeOne hCases
   obtain ⟨c, hc, hdom⟩ := hdom
   obtain ⟨m₁, hm₁, hMOneSpec⟩ := exists_support_exponent_ge_two hDegreeOne
-  obtain ⟨m₃, hmThreeBound, hMThreeSpec⟩ := exists_support_degree_ge_three hDegree
+  obtain ⟨m₃, hm3Mem, hMThreeSpec⟩ := exists_support_degree_ge_three hDegree
   obtain ⟨B, hB0, hB⟩ : ∃ B : ℝ, 0 ≤ B ∧ ∀ (z : ℤ × ℤ) (Y : ℝ), 0 ≤ Y → ((z.1 : ℚ), (z.2 : ℚ)) ∈ S →
       (z.2 : ℝ) ≤ Y ^ 3 → (∀ m ∈ f.support, (z.1 : ℝ) ^ m 0 * (z.2 : ℝ) ^ m 1 ≤ Y ^ 6) →
       (z.1 : ℝ) ≤ B * Y ^ 3 := by
     rcases hCases with h0 | ⟨A, hA⟩
-    · obtain ⟨m₀, hm₀, hCompEq3⟩ := exists_support_exponent_ge_two h0
-      refine ⟨1, zero_le_one, fun z Y hY hz _ hMon => ?_⟩
+    · obtain ⟨m₀, hm₀, hm0Spec⟩ := exists_support_exponent_ge_two h0
+      refine ⟨1, zero_le_one, fun z Y hY hz _ hMonoBound3 => ?_⟩
       obtain ⟨h1, h2⟩ := hpos _ hz
       dsimp only at h1 h2
-      have hFirst : (1 : ℝ) ≤ z.1 := by exact_mod_cast (show (0 : ℤ) < z.1 by exact_mod_cast h1)
+      have hOneLeZFst : (1 : ℝ) ≤ z.1 := by exact_mod_cast (show (0 : ℤ) < z.1 by exact_mod_cast h1)
       have h2' : (1 : ℝ) ≤ z.2 := by exact_mod_cast (show (0 : ℤ) < z.2 by exact_mod_cast h2)
-      have hsq := sq_le_of_monomial_bound h2' hFirst hCompEq3 ((mul_comm _ _).le.trans (hMon m₀ hm₀))
+      have hsq := sq_le_of_monomial_bound h2' hOneLeZFst hm0Spec ((mul_comm _ _).le.trans (hMonoBound3 m₀ hm₀))
       rw [one_mul]
       exact le_pow_of_pow_le_pow_mul (by linarith) hY two_ne_zero hsq
     · refine ⟨|(A : ℝ)|, abs_nonneg _, fun z Y hY hz hz2 _ => ?_⟩
@@ -117,49 +117,49 @@ theorem weighted_lattice_count : MonomialDominancePowerSaving := by
   have hK1 : 1 ≤ K := le_max_left _ _
   have hc' : (0 : ℝ) < c := by exact_mod_cast hc
   refine ⟨1, 1 / 6, (1 + B) * K ^ (5 / 6 : ℝ), one_ne_zero, by norm_num, fun N hN T hT => ?_⟩
-  have hNBound : 0 ≤ N := zero_le_one.trans hN
+  have hNNonneg : 0 ≤ N := zero_le_one.trans hN
   have hKN : 0 ≤ K * N := by positivity
   set Y : ℝ := (K * N) ^ (1 / 6 : ℝ) with hYDef
   have hY : 0 ≤ Y := Real.rpow_nonneg hKN _
-  have hYSix : Y ^ 6 = K * N := by
+  have hYSixth : Y ^ 6 = K * N := by
     rw [hYDef, ← Real.rpow_natCast, ← Real.rpow_mul hKN]
     norm_num
-  have hYFiveLower : Y ^ 5 = K ^ (5 / 6 : ℝ) * N ^ (5 / 6 : ℝ) := by
-    rw [hYDef, ← Real.rpow_natCast, ← Real.rpow_mul hKN, ← Real.mul_rpow (by positivity) hNBound]
+  have hYFifth : Y ^ 5 = K ^ (5 / 6 : ℝ) * N ^ (5 / 6 : ℝ) := by
+    rw [hYDef, ← Real.rpow_natCast, ← Real.rpow_mul hKN, ← Real.mul_rpow (by positivity) hNNonneg]
     norm_num
-  have hPoint4 : ∀ z ∈ T, 1 ≤ z.1 ∧ 1 ≤ z.2 ∧ (z.1 : ℝ) ≤ B * Y ^ 3 ∧ (z.2 : ℝ) ≤ Y ^ 3 ∧
+  have hTBounds : ∀ z ∈ T, 1 ≤ z.1 ∧ 1 ≤ z.2 ∧ (z.1 : ℝ) ≤ B * Y ^ 3 ∧ (z.2 : ℝ) ≤ Y ^ 3 ∧
       ((z.1 : ℝ) ≤ Y ^ 2 ∨ (z.2 : ℝ) ≤ Y ^ 2) := by
     intro z hz
-    obtain ⟨hzLeS, -, hZBound2⟩ := hT z hz
-    obtain ⟨h1, h2⟩ := hpos _ hzLeS
+    obtain ⟨hzS, -, hzBound⟩ := hT z hz
+    obtain ⟨h1, h2⟩ := hpos _ hzS
     dsimp only at h1 h2
-    have hWeightI : 1 ≤ z.1 := by exact_mod_cast (show (0 : ℤ) < z.1 by exact_mod_cast h1)
+    have hOneLeZ1 : 1 ≤ z.1 := by exact_mod_cast (show (0 : ℤ) < z.1 by exact_mod_cast h1)
     have h2i : 1 ≤ z.2 := by exact_mod_cast (show (0 : ℤ) < z.2 by exact_mod_cast h2)
-    have hFirst : (1 : ℝ) ≤ z.1 := by exact_mod_cast hWeightI
+    have hOneLeZFst : (1 : ℝ) ≤ z.1 := by exact_mod_cast hOneLeZ1
     have h2' : (1 : ℝ) ≤ z.2 := by exact_mod_cast h2i
-    have hMon : ∀ m ∈ f.support, (z.1 : ℝ) ^ m 0 * (z.2 : ℝ) ^ m 1 ≤ Y ^ 6 := by
+    have hMonoBound3 : ∀ m ∈ f.support, (z.1 : ℝ) ^ m 0 * (z.2 : ℝ) ^ m 1 ≤ Y ^ 6 := by
       intro m hm
-      have h := (Rat.cast_le (K := ℝ)).2 (hdom _ hzLeS m hm)
+      have h := (Rat.cast_le (K := ℝ)).2 (hdom _ hzS m hm)
       change _ ≤ ((|val f z| : ℚ) : ℝ) at h
       push_cast at h
       rw [abs_of_pos (by linarith : (0 : ℝ) < z.1), abs_of_pos (by linarith : (0 : ℝ) < z.2)] at h
-      rw [hYSix]
+      rw [hYSixth]
       have hle : (z.1 : ℝ) ^ m 0 * (z.2 : ℝ) ^ m 1 ≤ N / c := by
         rw [le_div_iff₀ hc']
         linarith
       calc (z.1 : ℝ) ^ m 0 * (z.2 : ℝ) ^ m 1 ≤ N / c := hle
         _ = (1 / c) * N := by ring
-        _ ≤ K * N := mul_le_mul_of_nonneg_right (le_max_right _ _) hNBound
+        _ ≤ K * N := mul_le_mul_of_nonneg_right (le_max_right _ _) hNNonneg
     have hz2 : (z.2 : ℝ) ≤ Y ^ 3 :=
       le_pow_of_pow_le_pow_mul (by linarith) hY two_ne_zero
-        (by simpa using sq_le_of_monomial_bound hFirst h2' hMOneSpec (hMon m₁ hm₁))
-    have hMin2 : min (z.1 : ℝ) z.2 ≤ Y ^ 2 :=
+        (by simpa using sq_le_of_monomial_bound hOneLeZFst h2' hMOneSpec (hMonoBound3 m₁ hm₁))
+    have hMinLe : min (z.1 : ℝ) z.2 ≤ Y ^ 2 :=
       le_pow_of_pow_le_pow_mul (by positivity) hY three_ne_zero
-        (by simpa using min_cube_le_of_monomial_bound hFirst h2' hMThreeSpec (hMon m₃ hmThreeBound))
-    exact ⟨hWeightI, h2i, hB z Y hY hzLeS hz2 hMon, hz2, min_le_iff.1 hMin2⟩
-  calc (T.card : ℝ) ≤ (1 + B) * Y ^ 5 := card_two_rectangles_le hB0 hY T hPoint4
+        (by simpa using min_cube_le_of_monomial_bound hOneLeZFst h2' hMThreeSpec (hMonoBound3 m₃ hm3Mem))
+    exact ⟨hOneLeZ1, h2i, hB z Y hY hzS hz2 hMonoBound3, hz2, min_le_iff.1 hMinLe⟩
+  calc (T.card : ℝ) ≤ (1 + B) * Y ^ 5 := card_two_rectangles_le hB0 hY T hTBounds
     _ = (1 + B) * K ^ (5 / 6 : ℝ) * N ^ (1 - 1 / 6 : ℝ) := by
-      rw [hYFiveLower]
+      rw [hYFifth]
       norm_num
       ring
 

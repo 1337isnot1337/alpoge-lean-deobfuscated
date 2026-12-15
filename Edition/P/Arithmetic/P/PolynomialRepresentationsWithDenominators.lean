@@ -168,27 +168,27 @@ theorem representable_eval_of_representable {y : prefixField N η} (hy : Represe
     exact (degree_compatible_of_mem_adjoin a.2).mul (hy.pow n)
 
 theorem Representable.inv_of_is_algebraic {y : prefixField N η} (hy : Representable N η T y) (halg : IsAlgebraic (selectedSubalgebra N η T) y) : Representable N η T y⁻¹ := by
-  by_cases hyPos : y = 0
-  · simpa [hyPos] using degree_compatible_int_cast (N := N) (η := η) (T := T) 0
+  by_cases hyZero5 : y = 0
+  · simpa [hyZero5] using degree_compatible_int_cast (N := N) (η := η) (T := T) 0
   obtain ⟨p, hp, hpy⟩ := halg
   replace hpy : p.eval₂ (algebraMap (selectedSubalgebra N η T) (prefixField N η)) y = 0 := hpy
   obtain ⟨q, hpq, hq⟩ := Polynomial.exists_eq_pow_rootMultiplicity_mul_and_not_dvd p hp 0
   simp only [map_zero, sub_zero] at hpq hq
-  have hqPos2 : ((q.coeff 0 : selectedSubalgebra N η T) : prefixField N η) ≠ 0 := by
+  have hCoeffNeZero : ((q.coeff 0 : selectedSubalgebra N η T) : prefixField N η) ≠ 0 := by
     intro h
     exact hq (Polynomial.X_dvd_iff.mpr (Subtype.ext h))
-  have hEvalY : q.eval₂ (algebraMap (selectedSubalgebra N η T) (prefixField N η)) y = 0 := by
+  have hqEval : q.eval₂ (algebraMap (selectedSubalgebra N η T) (prefixField N η)) y = 0 := by
     rw [hpq, Polynomial.eval₂_mul, Polynomial.eval₂_X_pow] at hpy
-    exact (mul_eq_zero.mp hpy).resolve_left (pow_ne_zero _ hyPos)
+    exact (mul_eq_zero.mp hpy).resolve_left (pow_ne_zero _ hyZero5)
   have key : y⁻¹ = -q.divX.eval₂ (algebraMap (selectedSubalgebra N η T) (prefixField N η)) y *
       ((q.coeff 0 : selectedSubalgebra N η T) : prefixField N η)⁻¹ := by
     rw [← Polynomial.divX_mul_X_add q, Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_X,
-      Polynomial.eval₂_C] at hEvalY
+      Polynomial.eval₂_C] at hqEval
     change q.divX.eval₂ (algebraMap (selectedSubalgebra N η T) (prefixField N η)) y * y + ((q.coeff 0 : selectedSubalgebra N η T) : prefixField N η) = 0
-      at hEvalY
-    rw [eq_mul_inv_iff_mul_eq₀ hqPos2, eq_neg_of_add_eq_zero_right hEvalY, mul_neg, mul_comm _ y, ← mul_assoc,
-      inv_mul_cancel₀ hyPos, one_mul]
+      at hqEval
+    rw [eq_mul_inv_iff_mul_eq₀ hCoeffNeZero, eq_neg_of_add_eq_zero_right hqEval, mul_neg, mul_comm _ y, ← mul_assoc,
+      inv_mul_cancel₀ hyZero5, one_mul]
   rw [key]
-  exact (representable_eval_of_representable hy _).neg2.mul (degree_compatible_inv_of_mem_adjoin (q.coeff 0).2 hqPos2)
+  exact (representable_eval_of_representable hy _).neg2.mul (degree_compatible_inv_of_mem_adjoin (q.coeff 0).2 hCoeffNeZero)
 
 end ArithmeticCore.SearchHeights2.CertificateExistenceStep

@@ -144,8 +144,7 @@ end
 
 theorem sum_periodic_residues_add [NeZero m] {X : Type} [AddCommMonoid X] (φ : (n → ℤ) × (n → ℤ) → X)
     (h : ∀ l l', φ (l + (m : ℤ) • l') = φ l) (l : (n → ℤ) × (n → ℤ)) :
-    ∑ c : BoundedCoordinatePair n m, φ (integerRepresentatives c + l) = ∑ c : BoundedCoordinatePair n m,
-        φ (integerRepresentatives c) := by
+    ∑ c : BoundedCoordinatePair n m, φ (integerRepresentatives c + l) = ∑ c : BoundedCoordinatePair n m, φ (integerRepresentatives c) := by
   obtain ⟨r, hr⟩ := exists_residue_translation (m := m) l
   rw [← Equiv.sum_comp (Equiv.addRight r) fun c : BoundedCoordinatePair n m => φ (integerRepresentatives c)]
   exact Finset.sum_congr rfl fun c _ => (hr c).elim fun l' e => by rw [e, h]; rfl
@@ -161,7 +160,7 @@ theorem isAlgebraic_torsion_pairing_phase {a b : RealCoordinatePair n} (ha : isT
   generalize l.1 ⬝ᵥ l'.2 - l.2 ⬝ᵥ l'.1 = z at e
   have e' : (i : ℂ) * (j * symplecticPairing3 a b) = z := by exact_mod_cast e
   have i0 : (i : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h₁
-  have hInvJNonneg : (j : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h₃
+  have hjNeZero : (j : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h₃
   convert isAlgebraic_exp_pi_i_rat (k * z / (i * j)) using 2
   push_cast
   rw [← e']

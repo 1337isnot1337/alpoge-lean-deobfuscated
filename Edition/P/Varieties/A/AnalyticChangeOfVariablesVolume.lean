@@ -55,21 +55,21 @@ theorem exists_countable_injective_open_cover (u : (ι → ℂ) → ι → ℂ) 
         ((fderiv ℂ u z).toContinuousLinearEquivOfDetNeZero d : (ι → ℂ) →L[ℂ] (ι → ℂ)) z := by
       rw [ContinuousLinearMap.coe_toContinuousLinearEquivOfDetNeZero]
       exact a.hasStrictFDerivAt
-    obtain ⟨B, b1, b2, first_index_card_le_two_pow_T⟩ := (TopologicalSpace.isBasis_countableBasis (ι → ℂ)).mem_nhds_iff.1 s.eventually_left_inverse
-    obtain ⟨n, e⟩ := hW.le (mem_insert_of_mem _ ⟨b1, LeftInvOn.injOn fun x hx => first_index_card_le_two_pow_T hx⟩)
-    exact ⟨n, e ▸ b2⟩
+    obtain ⟨B, hBasisMem, hPtMem, hBSubset⟩ := (TopologicalSpace.isBasis_countableBasis (ι → ℂ)).mem_nhds_iff.1 s.eventually_left_inverse
+    obtain ⟨n, e⟩ := hW.le (mem_insert_of_mem _ ⟨hBasisMem, LeftInvOn.injOn fun x hx => hBSubset hx⟩)
+    exact ⟨n, e ▸ hPtMem⟩
 
 theorem lintegral_jacobian_sq_le_tsum_volume_image (D : Set (ι → ℂ)) (u : (ι → ℂ) → ι → ℂ) (hD : MeasurableSet D) (hu : ∀ z ∈ D, AnalyticAt ℂ u z) :
     ∃ (P : ℕ → Set (ι → ℂ)) (x : (ι → ℂ) → ℕ), (∀ n, P n ⊆ D ∧ MeasurableSet (u '' P n) ∧ ∀ z ∈ P n, x z = n) ∧
       ∫⁻ z in D, ‖(Matrix.of fun a b => fderiv ℂ u z (Pi.single a 1) b).det‖ₑ ^ 2 ≤ ∑' n, volume (u '' P n) := by
   classical
-  obtain ⟨W, hWidthBound, two_mul_dist_le_of_geodesics⟩ := exists_countable_injective_open_cover u
+  obtain ⟨W, hWSpec, hWCover⟩ := exists_countable_injective_open_cover u
   have m : ∀ n, MeasurableSet (D ∩ disjointed W n) := fun n =>
-    hD.inter (MeasurableSet.disjointed (fun n => (hWidthBound n).1.measurableSet) n)
+    hD.inter (MeasurableSet.disjointed (fun n => (hWSpec n).1.measurableSet) n)
   have d : ∀ n, ∀ z ∈ D ∩ disjointed W n,
       HasFDerivWithinAt u ((fderiv ℂ u z).restrictScalars ℝ) (D ∩ disjointed W n) z := fun n z hz =>
     ((hu z hz.1).differentiableAt.hasFDerivAt.restrictScalars ℝ).hasFDerivWithinAt
-  have i : ∀ n, InjOn u (D ∩ disjointed W n) := fun n => (hWidthBound n).2.mono fun z hz => disjointed_subset W n hz.2
+  have i : ∀ n, InjOn u (D ∩ disjointed W n) := fun n => (hWSpec n).2.mono fun z hz => disjointed_subset W n hz.2
   refine ⟨fun n => D ∩ disjointed W n, fun z => if h : ∃ n, z ∈ disjointed W n then h.choose else 0,
     fun n => ⟨inter_subset_left, measurable_image_of_fderivWithin (m n) (d n) (i n), fun z hz => ?_⟩, ?_⟩
   · have h : ∃ n, z ∈ disjointed W n := ⟨n, hz.2⟩
@@ -85,7 +85,7 @@ theorem lintegral_jacobian_sq_le_tsum_volume_image (D : Set (ι → ℂ)) (u : (
         by_cases h0 : (fderiv ℂ u z).det = 0
         · rw [det_matrix_of_eq_det, h0]
           simp
-        · obtain ⟨n, hn⟩ := mem_iUnion.1 (iUnion_disjointed.ge (mem_iUnion.2 (two_mul_dist_le_of_geodesics z (hu z hz) h0)))
+        · obtain ⟨n, hn⟩ := mem_iUnion.1 (iUnion_disjointed.ge (mem_iUnion.2 (hWCover z (hu z hz) h0)))
           rw [indicator_of_mem (show z ∈ ⋃ n, D ∩ disjointed W n from mem_iUnion.2 ⟨n, hz, hn⟩)]
       · rw [indicator_of_notMem hz]
         exact bot_le

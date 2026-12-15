@@ -111,10 +111,10 @@ end SmallPointBoundAssembly
 
 open SmallPointBoundAssembly in
 theorem assemble_genus_place_bound : SmallPointBoundAssembly := by
-  intro hL hD hP hA hB g k _ _ V q s 𝒜 hsize F _ _ _ P hU4
+  intro hL hD hP hA hB g k _ _ V q s 𝒜 hsize F _ _ _ P hPInput
   obtain ⟨z, hEvalAux, hAnalyticAux, hloc, hRatioBound⟩ := hP k V F P
   obtain ⟨hτ, shiftDerivation, hDerivative⟩ := hD k V 𝒜.τ 𝒜.independent
-  have hreg : ∀ i j, 𝒜.t i j ∈ z.A := fun i j => (hAnalyticAux _).2 (atlas_coordinate_regular_at 𝒜 (hU4 i) j)
+  have hreg : ∀ i j, 𝒜.t i j ∈ z.A := fun i j => (hAnalyticAux _).2 (atlas_coordinate_regular_at 𝒜 (hPInput i) j)
   let 𝒢 : Germ F :=
     { K := V.K
       s := V.dim
@@ -133,20 +133,20 @@ theorem assemble_genus_place_bound : SmallPointBoundAssembly := by
   have hdim : V.dim ≤ s := dim_le_of_atlas 𝒜
   have hqs : q + s ≤ g := hsize.1
   have hS := size_mul_two_pow_size_le_genus_bound g
-  have hAtomCount2 : size (g + 1 + endpointCutWeight (g + 1) 5) ≤ atlasSmallPointTowerBound g :=
+  have hSizeBound : size (g + 1 + endpointCutWeight (g + 1) 5) ≤ atlasSmallPointTowerBound g :=
     (Nat.le_mul_of_pos_right _ (by positivity)).trans hS
   by_cases hR : 𝒢.Admissible4 (g + 1) 2 (g + 1) 1
   · right
-    intro w i hLocal3 j
-    have hTransfer26 : ∀ i j, 𝒢.weightedSimplex 2 (g + 1) (𝒜.t i j) := fun i j => by
+    intro w i hIndex j
+    have hTWeighted : ∀ i j, 𝒢.weightedSimplex 2 (g + 1) (𝒜.t i j) := fun i j => by
       obtain ⟨H, hH, ⟨hd, hc⟩, hz⟩ := hsize.2 i j
       have hg : g ≤ size (g + 1) := (Nat.le_succ g).trans (le_size5 _)
       exact ⟨hreg i j, H, hH,
         ⟨hd.trans hg, hc.trans (Nat.pow_le_pow_right (by norm_num) hg)⟩, hz⟩
     obtain ⟨i₀, hi₀⟩ := hB F 𝒢 (g + 1) (g + 1) (q + 1) s 𝒜.t hR (by omega)
-      (fun i j => ⟨𝒜.ne_zero i j, hTransfer26 i j⟩) (hA k V q s 𝒜 shiftDerivation hDerivative).1 w
+      (fun i j => ⟨𝒜.ne_zero i j, hTWeighted i j⟩) (hA k V q s 𝒜 shiftDerivation hDerivative).1 w
     have hB₁ : 1 ≤ w.bound (transferCost 1 (size (g + 1 + endpointCutWeight (g + 1) 5))) := ((hL F).2.1 w _ 1).1
-    refine (hLocal3.2 i₀ (hU4 i₀) _ hB₁ (fun j => ?_) j).trans
+    refine (hIndex.2 i₀ (hPInput i₀) _ hB₁ (fun j => ?_) j).trans
       (bound_le_of_dvd2 hL w (transfer_cost_dvd_factorial hS))
     rw [← hEvalAux]
     exact hi₀ j
@@ -162,7 +162,7 @@ theorem assemble_genus_place_bound : SmallPointBoundAssembly := by
       (size_mono8 (by
         have : endpointCutWeight (g + 1) 1 ≤ endpointCutWeight (g + 1) 5 := by
           unfold endpointCutWeight; exact Nat.pow_le_pow_right (by omega) (by norm_num)
-        omega)).trans hAtomCount2
+        omega)).trans hSizeBound
     refine exceptional_mono hle ⟨H, h₀, ⟨hd, hc⟩, ?_⟩
     rw [← hEvalAux]
     exact hz

@@ -160,7 +160,7 @@ private theorem analytic_of_simple_specialized_root (Q : Polynomial (Polynomial 
   have hFa : AnalyticAt ℂ F (0, u₀) := analyticAt_evalEval Q _
   have cdf : ContDiffAt ℂ 1 F (0, u₀) := hFa.contDiffAt
   set d := (Polynomial.derivative Q).evalEval 0 u₀ with hd'
-  have hSAux : HasFDerivAt (fun y : ℂ ↦ F (0, y))
+  have hFDerivY : HasFDerivAt (fun y : ℂ ↦ F (0, y))
       ((fderiv ℂ F (0, u₀)).comp (ContinuousLinearMap.inr ℂ ℂ ℂ)) u₀ :=
     (hFa.differentiableAt.hasFDerivAt).comp u₀ (hasFDerivAt_prodMk_right (0 : ℂ) u₀)
   have hderiv : HasDerivAt (fun y : ℂ ↦ F (0, y)) d u₀ := by
@@ -169,7 +169,7 @@ private theorem analytic_of_simple_specialized_root (Q : Polynomial (Polynomial 
     simpa only [hF, hd', evalEval_eq_eval_map] using h
   have heq : (fderiv ℂ F (0, u₀)).comp (ContinuousLinearMap.inr ℂ ℂ ℂ) =
       ContinuousLinearMap.smulRight (1 : ℂ →L[ℂ] ℂ) d :=
-    hSAux.unique hderiv.hasFDerivAt
+    hFDerivY.unique hderiv.hasFDerivAt
   have hinv : ((fderiv ℂ F (0, u₀)).comp (ContinuousLinearMap.inr ℂ ℂ ℂ)).IsInvertible := by
     rw [heq]
     refine ⟨ContinuousLinearEquiv.unitsEquivAut ℂ (Units.mk0 d hd), ?_⟩
@@ -177,20 +177,20 @@ private theorem analytic_of_simple_specialized_root (Q : Polynomial (Polynomial 
     simp
   set g := cdf.implicitFunction one_ne_zero hinv with hg
   have hg0 : g 0 = u₀ := cdf.implicitFunction_apply_self one_ne_zero hinv
-  have hSign5 : ContDiffAt ℂ 1 g 0 := cdf.contDiffAt_implicitFunction one_ne_zero hinv
+  have hImplicitSmooth : ContDiffAt ℂ 1 g 0 := cdf.contDiffAt_implicitFunction one_ne_zero hinv
   have hga : AnalyticAt ℂ g 0 :=
     Complex.analyticAt_iff_eventually_differentiableAt.mpr
-      ((hSign5.eventually (by simp)).mono fun x hx ↦ hx.differentiableAt one_ne_zero)
+      ((hImplicitSmooth.eventually (by simp)).mono fun x hx ↦ hx.differentiableAt one_ne_zero)
   have hF0 : F (0, u₀) = 0 := by
     simp only [hF]
     rw [← constantCoeff_aeval_eq_evalEval, hu, map_zero]
-  have hRealization : ∀ᶠ t in 𝓝 (0 : ℂ), F (t, g t) = 0 := by
+  have hImplicitZero : ∀ᶠ t in 𝓝 (0 : ℂ), F (t, g t) = 0 := by
     filter_upwards [cdf.eventually_apply_implicitFunction one_ne_zero hinv] with t ht
     rw [ht, hF0]
   obtain ⟨_, hT⟩ := analytic_taylorSeries_evalEval Q hga
   have hRoot5 : Polynomial.aeval (taylorSeries2 g) Q = 0 := by
     rw [← hT]
-    exact taylorSeries_eq_zero_of_eventually_zero hRealization
+    exact taylorSeries_eq_zero_of_eventually_zero hImplicitZero
   refine ⟨g, hga, ?_⟩
   have hcomp : (constantCoeff : ℂ⟦X⟧ →+* ℂ).comp (algebraMap (Polynomial ℂ) ℂ⟦X⟧) =
       Polynomial.evalRingHom 0 := by
@@ -267,7 +267,7 @@ private theorem analytic_of_simple_series_root (P : Polynomial (Polynomial ℂ))
     exact hCoeffBelow2 d hd
   obtain ⟨c₀, hc₀⟩ := hPa
   obtain ⟨c₁, hc₁⟩ := hXPowDvd
-  have hCOne4 : c₁.coeff 0 ≠ 0 := by
+  have hCoeffNeZero : c₁.coeff 0 ≠ 0 := by
     have h := hcoe e (by omega)
     simp only [hc₁, Polynomial.coeff_X_pow_mul', le_refl, ite_true, Nat.sub_self] at h
     rw [h]
@@ -277,28 +277,28 @@ private theorem analytic_of_simple_series_root (P : Polynomial (Polynomial ℂ))
     (Polynomial.C (Polynomial.X ^ (e + 1)) * Polynomial.X)
   set Q : Polynomial (Polynomial ℂ) := Polynomial.C (Polynomial.X * c₀) +
     Polynomial.C c₁ * Polynomial.X + Polynomial.C Polynomial.X * k * Polynomial.X ^ 2 with hQ
-  have auxiliaryBlockCompatibility : Polynomial.C (Polynomial.X ^ (2 * e + 1)) * Q =
+  have hMulQ : Polynomial.C (Polynomial.X ^ (2 * e + 1)) * Q =
       P.comp (Polynomial.C a + Polynomial.C (Polynomial.X ^ (e + 1)) * Polynomial.X) := by
     rw [Polynomial.comp, ← Polynomial.eval_map, hk, Polynomial.eval_map,
       Polynomial.eval₂_at_apply, Polynomial.derivative_map, Polynomial.eval_map,
       Polynomial.eval₂_at_apply, hc₀, hc₁, hQ]
     simp only [map_mul, map_pow]
     ring
-  have hPairAux3 : Polynomial.aeval u Q = 0 := by
-    have h := congrArg (Polynomial.aeval u) auxiliaryBlockCompatibility
+  have hAevalQ : Polynomial.aeval u Q = 0 := by
+    have h := congrArg (Polynomial.aeval u) hMulQ
     rw [map_mul, Polynomial.aeval_comp] at h
-    have hBounds2 : Polynomial.aeval u (Polynomial.C a + Polynomial.C (Polynomial.X ^ (e + 1)) *
+    have hAevalSum : Polynomial.aeval u (Polynomial.C a + Polynomial.C (Polynomial.X ^ (e + 1)) *
         Polynomial.X) = ξ := by
       simp [algebraMap_eq_coe, hξ]
-    rw [hBounds2, hP, Polynomial.aeval_C, algebraMap_eq_coe] at h
+    rw [hAevalSum, hP, Polynomial.aeval_C, algebraMap_eq_coe] at h
     refine (mul_eq_zero.mp h).resolve_left ?_
     simp [X_ne_zero]
   have hu0 : constantCoeff u = 0 := by simp [hu]
-  have hSimple : (Polynomial.derivative Q).evalEval 0 (constantCoeff u) ≠ 0 := by
+  have hDerivNeZero : (Polynomial.derivative Q).evalEval 0 (constantCoeff u) ≠ 0 := by
     rw [hu0, hQ]
     simpa [Polynomial.evalEval_C, Polynomial.evalEval_X, Polynomial.evalEval_mul,
-      Polynomial.evalEval_add, Polynomial.coeff_zero_eq_eval_zero] using hCOne4
-  obtain ⟨g, hg, hgu⟩ := analytic_of_simple_specialized_root Q u hPairAux3 hSimple
+      Polynomial.evalEval_add, Polynomial.coeff_zero_eq_eval_zero] using hCoeffNeZero
+  obtain ⟨g, hg, hgu⟩ := analytic_of_simple_specialized_root Q u hAevalQ hDerivNeZero
   refine ⟨fun t ↦ a.eval t + t ^ (e + 1) * g t, ?_, ?_⟩
   · exact (analytic_taylorSeries_polynomial a).1.add ((analyticAt_id.pow _).mul hg)
   · have hp := taylorSeries_pow (f := fun s : ℂ ↦ s) analyticAt_id (e + 1)
@@ -313,17 +313,17 @@ private theorem analytic_of_algebraic_series (P : Polynomial (Polynomial ℂ)) (
   classical
   have hex : ∃ n, ∃ Q : Polynomial (Polynomial ℂ), Q ≠ 0 ∧ Q.natDegree = n ∧
       Polynomial.aeval ξ Q = 0 := ⟨_, P, hP0, rfl, hP⟩
-  obtain ⟨Q, hQNonneg, hQAux, hQ⟩ := Nat.find_spec hex
+  obtain ⟨Q, hQProp, hQAux, hQ⟩ := Nat.find_spec hex
   refine analytic_of_simple_series_root Q ξ hQ fun hD ↦ ?_
-  have hdeg : Q.natDegree ≠ 0 := by
+  have hDegNeZero3 : Q.natDegree ≠ 0 := by
     intro h0
-    rw [Polynomial.eq_C_of_natDegree_eq_zero h0] at hQ hQNonneg
+    rw [Polynomial.eq_C_of_natDegree_eq_zero h0] at hQ hQProp
     rw [Polynomial.aeval_C, algebraMap_eq_coe, Polynomial.coe_eq_zero_iff] at hQ
-    exact hQNonneg (by rw [hQ, map_zero])
+    exact hQProp (by rw [hQ, map_zero])
   have hD0 : Polynomial.derivative Q ≠ 0 :=
-    fun h ↦ hdeg (Polynomial.derivative_eq_zero.mp h)
+    fun h ↦ hDegNeZero3 (Polynomial.derivative_eq_zero.mp h)
   have hlt : (Polynomial.derivative Q).natDegree < Nat.find hex :=
-    hQAux ▸ Polynomial.natDegree_derivative_lt hdeg
+    hQAux ▸ Polynomial.natDegree_derivative_lt hDegNeZero3
   exact Nat.find_min hex hlt ⟨_, hD0, rfl, hD⟩
 
 open WeierstrassCurve
@@ -359,7 +359,7 @@ private lemma laurent_curve_discriminant_ne_zero (j₀ : ℤ) : (specialJLaurent
 
 open Classical in
 private lemma torsion_x_is_division_series_root (hR : OddDivisionPolynomialCriterion) (j₀ : ℤ) (p : ℕ)
-    (hp : p.Prime) (hFifth : 5 ≤ p) (Q : (specialJLaurentCurve ℂ j₀).toAffine.Point) (hQ : Q ≠ 0)
+    (hp : p.Prime) (hFiveLeP7 : 5 ≤ p) (Q : (specialJLaurentCurve ℂ j₀).toAffine.Point) (hQ : Q ≠ 0)
     (hpQ : p • Q = 0) :
     ∃ ξ : ℂ⟦X⟧, Q.xRep 0 = HahnSeries.ofPowerSeries ℤ ℂ ξ ∧
       Polynomial.aeval ξ ((specialJFamily j₀ (Polynomial.X : Polynomial ℂ)).preΨ p) = 0 := by
@@ -379,8 +379,8 @@ private lemma torsion_x_is_division_series_root (hR : OddDivisionPolynomialCrite
     exact (map_ne_zero_iff _ (C_injective)).mpr (by exact_mod_cast hp.ne_zero)
   have hlead : (W'.preΨ p).leadingCoeff = (p : ℂ⟦X⟧) := by
     rw [W'.leadingCoeff_preΨ (n := p) (by exact_mod_cast hpS)]
-    have hNonzero : ¬ Even p := Nat.not_even_iff_odd.mpr hodd
-    simp [hNonzero]
+    have hNotEven : ¬ Even p := Nat.not_even_iff_odd.mpr hodd
+    simp [hNotEven]
   have hmonic : (Polynomial.C (C ((p : ℂ)⁻¹)) * W'.preΨ p).Monic := by
     refine Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one ?_
     rw [hlead, ← map_natCast (C : ℂ →+* ℂ⟦X⟧), ← map_mul,
@@ -402,18 +402,18 @@ private lemma torsion_x_is_division_series_root (hR : OddDivisionPolynomialCrite
 private lemma analytic_torsion_x_of_odd_division (hR : OddDivisionPolynomialCriterion) :
     TorsionMultiplesAnalyticX := by
   classical
-  intro j₀ p T x₁ _ hp hFifth hValEq _ k hkReal hkp
+  intro j₀ p T x₁ _ hp hFiveLeP7 hPointCond _ k hkPos hkp
   have hQ : k • T ≠ 0 := by
     intro h
-    have := Nat.le_of_dvd hkReal (hValEq ▸ addOrderOf_dvd_of_nsmul_eq_zero h)
+    have := Nat.le_of_dvd hkPos (hPointCond ▸ addOrderOf_dvd_of_nsmul_eq_zero h)
     omega
   have hpQ : p • (k • T) = 0 := by
-    rw [smul_comm, ← hValEq, addOrderOf_nsmul_eq_zero, smul_zero]
-  obtain ⟨ξ, hξ, hRoot5⟩ := torsion_x_is_division_series_root hR j₀ p hp hFifth (k • T) hQ hpQ
+    rw [smul_comm, ← hPointCond, addOrderOf_nsmul_eq_zero, smul_zero]
+  obtain ⟨ξ, hξ, hRoot5⟩ := torsion_x_is_division_series_root hR j₀ p hp hFiveLeP7 (k • T) hQ hpQ
   have hΨ : (specialJFamily j₀ (Polynomial.X : Polynomial ℂ)).preΨ p ≠ 0 :=
     WeierstrassCurve.preΨ_ne_zero _ (by exact_mod_cast hp.ne_zero)
-  obtain ⟨f, hf, hFromSpecEq⟩ := analytic_of_algebraic_series _ hΨ ξ hRoot5
-  exact ⟨f, hf, by rw [hξ, hFromSpecEq]⟩
+  obtain ⟨f, hf, hfEq⟩ := analytic_of_algebraic_series _ hΨ ξ hRoot5
+  exact ⟨f, hf, by rw [hξ, hfEq]⟩
 
 theorem analytic_torsion_multiple_x : TorsionMultiplesAnalyticX :=
   analytic_torsion_x_of_odd_division (odd_division_of_mul_formula division_polynomial_mul_formula)

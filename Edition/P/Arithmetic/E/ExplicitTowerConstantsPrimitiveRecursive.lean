@@ -12,7 +12,7 @@ import P.Arithmetic.E.ExplicitMillionScaleTowerBounds
 import P.Arithmetic.A.AdditiveMatrixHeightBound
 import P.AdditionalResults.P.PairedModuleImportsPart3
 
-namespace ArithmeticCore.ExplicitConstantsForm2
+namespace ArithmeticCore.ImportedConstants
 open StatementData
 
 def importedIntegerConstant (n : ℕ) : ℕ := expTower 3 (12 * n + 90)
@@ -25,8 +25,7 @@ theorem natural_inequality_holds (n : ℕ) : AbcInequalityAt (1 / (n + 1)) (impo
 
 theorem abc_variant_holds (d n : ℕ) : FieldInequalityAt d (1 / (n + 1)) (abcVariantConstant d n) := explicit_number_field_abc d n
 
-theorem sharp_inequality_holds (d n : ℕ) : SharpInequalityAt2 d (1 / (n + 1)) (importedSharpConstant d n) :=
-    UniformSelection.number_field_abc_degree_tower d n
+theorem sharp_inequality_holds (d n : ℕ) : SharpInequalityAt2 d (1 / (n + 1)) (importedSharpConstant d n) := UniformSelection.number_field_abc_degree_tower d n
 
 theorem tower_primrec : Primrec₂ expTower := by
   have e : ∀ h x, (fun y => 2 ^ y)^[h] x = expTower h x := fun h x => by
@@ -34,7 +33,7 @@ theorem tower_primrec : Primrec₂ expTower := by
     | zero => rfl
     | succ h ih => rw [Function.iterate_succ_apply', ih, expTower]
   exact (Primrec.nat_iterate (h := fun (_ : ℕ × ℕ) y => 2 ^ y) .fst .snd
-    ((PrimeDefectBounds.tower_primrec2 1).comp .snd).to₂).of_eq fun p => e p.1 p.2
+    ((PolyBounds2.tower_primrec2 1).comp .snd).to₂).of_eq fun p => e p.1 p.2
 
 theorem natural_constant_primrec : Primrec importedIntegerConstant :=
   tower_primrec.comp (.const 3) (Primrec.nat_add.comp (Primrec.nat_mul.comp (.const 12) .id) (.const 90))
@@ -50,4 +49,4 @@ theorem sharp_constant_primrec : Primrec₂ importedSharpConstant :=
     tower_primrec.comp (Primrec.nat_mul.comp (.const c) (Primrec.succ.comp .fst)) Primrec.nat_add
   top 100
 
-end ArithmeticCore.ExplicitConstantsForm2
+end ArithmeticCore.ImportedConstants

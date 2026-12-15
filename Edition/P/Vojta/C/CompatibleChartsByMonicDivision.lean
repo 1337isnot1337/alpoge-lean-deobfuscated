@@ -35,7 +35,7 @@ theorem exists_monic_division_degree_bound {σ : Type} (W : Polynomial (MvPolyno
     have hc : ∀ k, q'.coeff k = q.coeff k - q.coeff (n + 1) * (if j ≤ k then W.coeff (k - j) else 0) := by
       intro k
       rw [hq', Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow_mul']
-    have hdeg : q'.natDegree ≤ n := by
+    have hNatDegLe : q'.natDegree ≤ n := by
       rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
       intro N hN
       rw [hc N]
@@ -48,7 +48,7 @@ theorem exists_monic_division_degree_bound {σ : Type} (W : Polynomial (MvPolyno
         subst hN'
         rw [show n + 1 - j = W.natDegree by omega, hW.coeff_natDegree]
         ring
-    have hEPrime : ∀ k, (q'.coeff k).totalDegree ≤ E + D := by
+    have hTotalDegLe : ∀ k, (q'.coeff k).totalDegree ≤ E + D := by
       intro k
       rw [hc k]
       refine (totalDegree_sub _ _).trans (max_le ((hE k).trans (Nat.le_add_right _ _)) ?_)
@@ -56,7 +56,7 @@ theorem exists_monic_division_degree_bound {σ : Type} (W : Polynomial (MvPolyno
       split_ifs
       · exact hD _
       · simp
-    obtain ⟨t, r, hqr, hr, hrk⟩ := ih (E + D) q' hdeg hEPrime
+    obtain ⟨t, r, hqr, hr, hrk⟩ := ih (E + D) q' hNatDegLe hTotalDegLe
     refine ⟨t + Polynomial.C (q.coeff (n + 1)) * Polynomial.X ^ j, r, ?_, hr, fun k => ?_⟩
     · linear_combination hqr - hq'
     · calc (r.coeff k).totalDegree ≤ E + D + D * n := hrk k
@@ -75,10 +75,10 @@ theorem exists_bounded_representation_mul_pow (x : Φ) (a : Fin (𝓜.W.natDegre
     ∃ μ : Fin (𝓜.W.natDegree + 1) → MvPolynomial (Fin s) Λ, (∀ b, (μ b).totalDegree ≤ projectiveDegreeBound g) ∧
       aeval (fun i => RootModel.gen c 𝓜 (𝓜.fr 𝓜.root i)) (den c 𝓜) * RootModel.gen c 𝓜 x * doubleLowerThreshold c 𝓜 ^ (a : ℕ) =
         ∑ b, aeval (fun i => RootModel.gen c 𝓜 (𝓜.fr 𝓜.root i)) (μ b) * doubleLowerThreshold c 𝓜 ^ (b : ℕ) := by
-  obtain ⟨-, -, ⟨hDense, hValid3⟩, heAux, -⟩ := hg
+  obtain ⟨-, -, ⟨hgLeft, hgRight⟩, hgThird, -⟩ := hg
   have hq : (𝓜.el x * Polynomial.X ^ (a : ℕ)).natDegree ≤ 2 * g := by
     refine Polynomial.natDegree_mul_le.trans ?_
-    have h1 := (heAux x).1
+    have h1 := (hgThird x).1
     have h2 : (Polynomial.X ^ (a : ℕ) : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)).natDegree ≤ g :=
       (Polynomial.natDegree_X_pow_le _).trans (by omega)
     omega
@@ -86,9 +86,9 @@ theorem exists_bounded_representation_mul_pow (x : Φ) (a : Fin (𝓜.W.natDegre
     intro k
     rw [Polynomial.coeff_mul_X_pow']
     split_ifs
-    · exact ((heAux x).2 _).1
+    · exact ((hgThird x).2 _).1
     · simp
-  obtain ⟨t, r, hqr, hr, hrk⟩ := exists_monic_division_degree_bound 𝓜.W 𝓜.monic.1 g (fun k => (hValid3 k).1) (2 * g) g _ hq hE
+  obtain ⟨t, r, hqr, hr, hrk⟩ := exists_monic_division_degree_bound 𝓜.W 𝓜.monic.1 g (fun k => (hgRight k).1) (2 * g) g _ hq hE
   refine ⟨fun b => specializeParams3 c (r.coeff b), fun b => (total_degree_specialize_le c _).trans ?_, ?_⟩
   · exact (hrk b).trans (by unfold projectiveDegreeBound; omega)
   · simp only [den, aeval_specialize_root_frame c 𝓜 hModelRel hc]
@@ -132,10 +132,10 @@ theorem imported_degree_add_le_growth {G : ℕ → ℕ} (hG : Good G) (g : ℕ) 
 
 theorem apply_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (b : ℕ) : G b ≤ G' b := by
   refine le_trans ?_ (hG.2 b)
-  have auxiliaryBlockCompatibility : id ≤ G := fun x =>
+  have hIdLeG : id ≤ G := fun x =>
     ((by omega : x ≤ x + 2).trans (Nat.le_self_pow (by omega) _)).trans (hG.1.2 x)
   rw [show 99 = 98 + 1 from rfl, Function.iterate_succ_apply]
-  exact Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 98 (G b)
+  exact Function.id_le_iterate_of_id_le hIdLeG 98 (G b)
 
 end projectiveActionStep
 

@@ -35,8 +35,7 @@ theorem dimension_le_coord_count {d : ℕ} (X : DifferentialFieldPresentation d)
   have hT : Function.Injective X.T := (X.basis.1.injective).of_comp
   simpa using Fintype.card_le_of_injective X.T hT
 
-theorem graded_family_mono17 {d N : ℕ} (X : DifferentialFieldPresentation d) {e : Fin N → X.K} {s s' : ℕ} (h :
-    s ≤ s') (he : X.StructuralData s e) :
+theorem graded_family_mono17 {d N : ℕ} (X : DifferentialFieldPresentation d) {e : Fin N → X.K} {s s' : ℕ} (h : s ≤ s') (he : X.StructuralData s e) :
     X.StructuralData s' e :=
   ⟨he.1.trans h, fun i => alg_of_size_mono2 h (he.2 i)⟩
 
@@ -57,129 +56,128 @@ theorem finite_dimensional_over_adjoin_coordinates {d : ℕ} (X : DifferentialFi
 end derive_auxiliary_form_exists
 
 theorem derive_auxiliary_form_exists : DeriveAuxiliaryFormExists := by
-  intro hUAux4 hPow G G' hGG' hEstimates hFAux hCore3 g d X hX
+  intro hUAux hPow G G' hGG' hEstimates hFAux hCore g d X hX
   have hG : Good G := hGG'.1
-  obtain ⟨-, hResult2, -, -, hQuot, -⟩ := hEstimates
+  obtain ⟨-, hEstFirst, -, -, hEstSecond, -⟩ := hEstimates
   have hn : X.n ≤ d + 2 := derive_auxiliary_form_exists.dimension_le_coord_count X
-  have third_joint_of_generation_and_bounds : d + 2 ≤ g := hX.1
-  obtain ⟨hInvJNonneg, hj0⟩ : ∃ hInvJNonneg, hInvJNonneg = g * (X.n + 4) := ⟨_, rfl⟩
-  obtain ⟨m0, hm0⟩ : ∃ m0, m0 = hInvJNonneg + X.n + 4 := ⟨_, rfl⟩
+  have hdLe : d + 2 ≤ g := hX.1
+  obtain ⟨jBound, hj0⟩ : ∃ jBound, jBound = g * (X.n + 4) := ⟨_, rfl⟩
+  obtain ⟨m0, hm0⟩ : ∃ m0, m0 = jBound + X.n + 4 := ⟨_, rfl⟩
   have hgLeM : g ≤ m0 := by
     have : g ≤ g * (X.n + 4) := Nat.le_mul_of_pos_right g (by omega)
     omega
-  obtain ⟨hAtZero3, hfNeZero2, hUSpec14⟩ := hUAux4 ℚ X.K X.n d X.D X.y X.injective X.zero X.one
-    (derive_auxiliary_form_exists.finite_dimensional_over_adjoin_coordinates X) (hInvJNonneg + 1)
-  have hEvalEq6 : ∀ a, X.IsForm2 m0 (X.y a ^ (hInvJNonneg + 1) * hAtZero3) := by
+  obtain ⟨uMult, hUProp, hUSpec14⟩ := hUAux ℚ X.K X.n d X.D X.y X.injective X.zero X.one
+    (derive_auxiliary_form_exists.finite_dimensional_over_adjoin_coordinates X) (jBound + 1)
+  have hPowMul : ∀ a, X.IsForm2 m0 (X.y a ^ (jBound + 1) * uMult) := by
     intro a O hO
     obtain ⟨u, hu1, hu2⟩ := hUSpec14 O hO.1
     refine ⟨u, fun hg => hu1 hg.2, ?_⟩
-    have e : hInvJNonneg + 1 + X.n + 3 = m0 := by omega
+    have e : jBound + 1 + X.n + 3 = m0 := by omega
     have := hu2 a
     rw [e] at this
     exact this
-  have hIsForm : X.IsForm2 m0 hAtZero3 := by simpa [X.one] using hEvalEq6 1
-  obtain ⟨N, e, hFEq, hSpan⟩ := hFAux m0 d m0 X (derive_auxiliary_form_exists.graded_family_mono17 X hgLeM hX) le_rfl
-  have hFormMem2 : hAtZero3 ∈ rationalSpan e := hSpan _ hIsForm
+  have hIsForm : X.IsForm2 m0 uMult := by simpa [X.one] using hPowMul 1
+  obtain ⟨N, e, hFEq, hFSpec⟩ := hFAux m0 d m0 X (derive_auxiliary_form_exists.graded_family_mono17 X hgLeM hX) le_rfl
+  have hFormMem2 : uMult ∈ rationalSpan e := hFSpec _ hIsForm
   obtain ⟨t, ht⟩ : ∃ t, t = G m0 := ⟨_, rfl⟩
-  have hMZero2 : m0 ≤ t := ht ▸ (hG.lowerTail m0).le
-  have hUpper7 : N ≤ t := ht ▸ hFEq.1
+  have hm0Le : m0 ≤ t := ht ▸ (hG.lowerTail m0).le
+  have hNLe : N ≤ t := ht ▸ hFEq.1
   have hGraded9 : (derive_auxiliary_form_exists.toIndependentParameterField13 X).StructuralData t X.y :=
     ⟨by show Fintype.card (Fin X.n) ≤ t; simp; omega, by simp; omega,
       fun l => derive_auxiliary_form_exists.alg_of_size_mono2 (by omega) (hX.2 l)⟩
   have hq : ∀ i, QuotOfSize2 (G t) X.y (e i) := fun i =>
-    hQuot (derive_auxiliary_form_exists.toIndependentParameterField13 X) t (Fin (d + 2)) X.y (e i) hGraded9 (ht ▸ hFEq.2 i)
+    hEstSecond (derive_auxiliary_form_exists.toIndependentParameterField13 X) t (Fin (d + 2)) X.y (e i) hGraded9 (ht ▸ hFEq.2 i)
       (by show e i ∈ (gen X.y : IntermediateField ℚ X.K); rw [X.top]; trivial)
-  choose a b ha hb hNonneg6 hab using hq
+  choose a b ha hb hNeZero92 hab using hq
   obtain ⟨P, hP⟩ : ∃ P, P = N * G t := ⟨_, rfl⟩
   obtain ⟨L, hL⟩ : ∃ L, L = P + 1 := ⟨_, rfl⟩
-  obtain ⟨Δ, hDeltaDef2⟩ : ∃ Δ : MvPolynomial (Fin (d + 2)) ℤ, Δ = ∏ i, b i := ⟨_, rfl⟩
-  obtain ⟨hmono, -, hBAux2, hC, -, -, hmul, hPowBound8, -, hRename, -, -, homogeneous_eq_span_variable_pow, -⟩ :=
+  obtain ⟨Δ, hDelta⟩ : ∃ Δ : MvPolynomial (Fin (d + 2)) ℤ, Δ = ∏ i, b i := ⟨_, rfl⟩
+  obtain ⟨hmono, -, hBAux, hC, -, -, hmul, hHeightPow, -, hRename, -, -, hHomogSpan, -⟩ :=
     polynomial_bound_properties2 (Fin (d + 2)) (Fin N) 0 0 0 0
   have hΔ : Bounded2 P Δ := by
     have := ((polynomial_bound_properties2 (Fin (d + 2)) (Fin N) (G t) 0 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1
       Finset.univ b (fun i _ => hb i)).2
-    simpa [hDeltaDef2, hP] using this
-  have hTotalDeg : Δ.totalDegree ≤ L := hΔ.1.trans (by omega)
+    simpa [hDelta, hP] using this
+  have hDeltaDeg : Δ.totalDegree ≤ L := hΔ.1.trans (by omega)
   have hDeltaEvalNeZero3 : aeval X.y Δ ≠ 0 := by
-    rw [hDeltaDef2, map_prod]; exact Finset.prod_ne_zero_iff.mpr fun i _ => hNonneg6 i
-  have hDeltaMem5 : ∀ x ∈ rationalSpan e, aeval X.y Δ * x ∈ Algebra.adjoin ℚ (Set.range X.y) := by
+    rw [hDelta, map_prod]; exact Finset.prod_ne_zero_iff.mpr fun i _ => hNeZero92 i
+  have hDeltaMul : ∀ x ∈ rationalSpan e, aeval X.y Δ * x ∈ Algebra.adjoin ℚ (Set.range X.y) := by
     intro x hx
     induction hx using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨i, rfl⟩ := hx
-      rw [hDeltaDef2, map_prod, ← Finset.prod_erase_mul _ _ (Finset.mem_univ i), mul_assoc, hab i]
+      rw [hDelta, map_prod, ← Finset.prod_erase_mul _ _ (Finset.mem_univ i), mul_assoc, hab i]
       exact Subalgebra.mul_mem _
         (Subalgebra.prod_mem _ fun k _ => derive_auxiliary_form_exists.aeval_int_mem_adjoin_coordinates X _)
         (derive_auxiliary_form_exists.aeval_int_mem_adjoin_coordinates X _)
     | zero => rw [mul_zero]; exact zero_mem _
     | add x y _ _ hx hy => rw [mul_add]; exact add_mem hx hy
     | smul q x _ hx => rw [mul_smul_comm]; exact Subalgebra.smul_mem _ hx q
-  obtain ⟨s2, hSqrtLe4⟩ : ∃ s2, s2 = L + m0 + (hInvJNonneg + 1) + t := ⟨_, rfl⟩
-  obtain ⟨scaleK, hPresentation, hQuotNe2, hPresentationAux, hPresentationSpec⟩ :=
-    hCore3 s2 d L m0 (hInvJNonneg + 1) N X e (derive_auxiliary_form_exists.graded_family_mono17 X (by omega) hX)
-      (derive_auxiliary_form_exists.graded_family_mono17 X (by omega) (ht ▸ hFEq)) (by omega)
-          (by omega) hAtZero3 hFormMem2 hfNeZero2 hEvalEq6
-  have hres := hPow d L m0 hInvJNonneg X scaleK Δ hPresentationSpec hTotalDeg (hDeltaMem5 scaleK hPresentation)
-  obtain ⟨hSumEstimate3, hAuxBound2⟩ : ∃ hSumEstimate3, hSumEstimate3 = G s2 + 2 * L := ⟨_, rfl⟩
+  obtain ⟨s2, hs2⟩ : ∃ s2, s2 = L + m0 + (jBound + 1) + t := ⟨_, rfl⟩
+  obtain ⟨hCoreFirst, hPresentation, hCoreThird, hPresentationAux, hPresentationSpec⟩ :=
+    hCore s2 d L m0 (jBound + 1) N X e (derive_auxiliary_form_exists.graded_family_mono17 X (by omega) hX)
+      (derive_auxiliary_form_exists.graded_family_mono17 X (by omega) (ht ▸ hFEq)) (by omega) (by omega) uMult hFormMem2 hUProp hPowMul
+  have hres := hPow d L m0 jBound X hCoreFirst Δ hPresentationSpec hDeltaDeg (hDeltaMul hCoreFirst hPresentation)
+  obtain ⟨bigBound, hBigBound⟩ : ∃ bigBound, bigBound = G s2 + 2 * L := ⟨_, rfl⟩
   have hS2Lt : s2 < G s2 := hG.lowerTail s2
-  have hsize : AlgOfSize2 (G hSumEstimate3) X.τ (scaleK ^ L * aeval X.y Δ) := by
-    let w : Option (Fin (d + 2)) → X.K := fun o => o.elim scaleK X.y
-    have hw : ∀ l, AlgOfSize2 hSumEstimate3 (derive_auxiliary_form_exists.toIndependentParameterField13 X).y (w l) := by
+  have hsize : AlgOfSize2 (G bigBound) X.τ (hCoreFirst ^ L * aeval X.y Δ) := by
+    let w : Option (Fin (d + 2)) → X.K := fun o => o.elim hCoreFirst X.y
+    have hw : ∀ l, AlgOfSize2 bigBound (derive_auxiliary_form_exists.toIndependentParameterField13 X).y (w l) := by
       intro l
       cases l with
       | none => exact derive_auxiliary_form_exists.alg_of_size_mono2 (by omega) hPresentationAux
       | some i => exact derive_auxiliary_form_exists.alg_of_size_mono2 (by omega) (hX.2 i)
-    have hquot : QuotOfSize2 hSumEstimate3 w (scaleK ^ L * aeval X.y Δ) := by
+    have hquot : QuotOfSize2 bigBound w (hCoreFirst ^ L * aeval X.y Δ) := by
       refine ⟨MvPolynomial.X none ^ L * rename some Δ, 1, ?_, ?_, by simp, ?_⟩
-      · have hLeftAux := polynomial_bound_properties2 (Option (Fin (d + 2))) (Fin (d + 2)) 1 0 (MvPolynomial.X none) 0
-        have h1 := hLeftAux.2.2.2.2.2.2.2.1 (hLeftAux.2.2.1 none) L
+      · have hSpecialized := polynomial_bound_properties2 (Option (Fin (d + 2))) (Fin (d + 2)) 1 0 (MvPolynomial.X none) 0
+        have h1 := hSpecialized.2.2.2.2.2.2.2.1 (hSpecialized.2.2.1 none) L
         have h2 := (polynomial_bound_properties2 (Fin (d + 2)) (Option (Fin (d + 2))) P 0 Δ 0).2.2.2.2.2.2.2.2.2.1
           hΔ some
         have h3 := (polynomial_bound_properties2 (Option (Fin (d + 2))) (Fin (d + 2)) (L * 1) P
           (MvPolynomial.X none ^ L) (rename some Δ)).2.2.2.2.2.2.1 h1 h2
-        exact (polynomial_bound_properties2 (Option (Fin (d + 2))) (Fin (d + 2)) (L * 1 + P) hSumEstimate3 _ 0).1
+        exact (polynomial_bound_properties2 (Option (Fin (d + 2))) (Fin (d + 2)) (L * 1 + P) bigBound _ 0).1
           (by omega) h3
-      · have := (polynomial_bound_properties2 (Option (Fin (d + 2))) (Fin (d + 2)) hSumEstimate3 0 0 0).2.2.2.1 1
+      · have := (polynomial_bound_properties2 (Option (Fin (d + 2))) (Fin (d + 2)) bigBound 0 0 0).2.2.2.1 1
           (by simp; exact Nat.one_le_two_pow)
         simpa using this
       · simp [w, aeval_rename, Function.comp_def]
-    exact (hResult2 (derive_auxiliary_form_exists.toIndependentParameterField13 X) hSumEstimate3 (Option (Fin (d + 2)))).1 w _ hw hquot
+    exact (hEstFirst (derive_auxiliary_form_exists.toIndependentParameterField13 X) bigBound (Option (Fin (d + 2)))).1 w _ hw hquot
   have h2g : g ≤ G^[2] g := hG.le_growth_iterate 2 g
   have hn2 : X.n ≤ G^[2] g := by omega
-  have hcBound3 : 4 ≤ G^[2] g := le_trans (by norm_num) (hG.thousand_le_iterate g)
-  have hn3 : X.n + 4 ≤ G^[3] g := hG.val_add_le hn2 hcBound3
-  have hIterBound : hInvJNonneg ≤ G^[4] g := hj0 ▸ hG.val_prod_le_add (hG.up h2g (by norm_num)) hn3
-  have hMulBound10 : m0 ≤ G^[5] g := by
-    have : hInvJNonneg + (X.n + 4) ≤ G^[5] g := hG.val_add_le hIterBound (hG.up hn3 (by norm_num))
+  have hFourLe : 4 ≤ G^[2] g := le_trans (by norm_num) (hG.thousand_le_iterate g)
+  have hn3 : X.n + 4 ≤ G^[3] g := hG.val_add_le hn2 hFourLe
+  have hjLe : jBound ≤ G^[4] g := hj0 ▸ hG.val_prod_le_add (hG.up h2g (by norm_num)) hn3
+  have hm0Le2 : m0 ≤ G^[5] g := by
+    have : jBound + (X.n + 4) ≤ G^[5] g := hG.val_add_le hjLe (hG.up hn3 (by norm_num))
     rw [hm0]; omega
-  have htBound3 : t ≤ G^[6] g := ht ▸ hG.growth_le_step hMulBound10
-  have hGtBound : G t ≤ G^[7] g := hG.growth_le_step htBound3
-  have hPowP2 : P ≤ G^[8] g := hP ▸ hG.val_prod_le_add (hG.up (hUpper7.trans htBound3) (by norm_num)) hGtBound
-  have hEightLe : 2 ≤ G^[8] g := le_trans (by norm_num) (hG.up (hG.thousand_le_iterate g) (by norm_num))
-  have hDerived2 : L ≤ G^[9] g := by
-    have : P + 2 ≤ G^[9] g := hG.val_add_le hPowP2 hEightLe
+  have htLe : t ≤ G^[6] g := ht ▸ hG.growth_le_step hm0Le2
+  have hGtBound : G t ≤ G^[7] g := hG.growth_le_step htLe
+  have hPLe : P ≤ G^[8] g := hP ▸ hG.val_prod_le_add (hG.up (hNLe.trans htLe) (by norm_num)) hGtBound
+  have hTwoLe : 2 ≤ G^[8] g := le_trans (by norm_num) (hG.up (hG.thousand_le_iterate g) (by norm_num))
+  have hLLe : L ≤ G^[9] g := by
+    have : P + 2 ≤ G^[9] g := hG.val_add_le hPLe hTwoLe
     omega
-  have hSecondBound11 : s2 ≤ G^[12] g := by
-    have hAux2 := hG.val_add_le hDerived2 (hG.up hMulBound10 (by norm_num))
-    have hEleven := hG.val_add_le hAux2 (hG.up (show hInvJNonneg + 1 ≤ G^[10] g by
-      have : hInvJNonneg + 2 ≤ G^[10] g :=
-        hG.val_add_le (hG.up hIterBound (show 4 ≤ 9 by norm_num)) (hG.up hEightLe (by norm_num))
+  have hs2Le : s2 ≤ G^[12] g := by
+    have hValAdd4 := hG.val_add_le hLLe (hG.up hm0Le2 (by norm_num))
+    have hSumLe := hG.val_add_le hValAdd4 (hG.up (show jBound + 1 ≤ G^[10] g by
+      have : jBound + 2 ≤ G^[10] g :=
+        hG.val_add_le (hG.up hjLe (show 4 ≤ 9 by norm_num)) (hG.up hTwoLe (by norm_num))
       omega)
       (by norm_num))
-    have h12 := hG.val_add_le hEleven (hG.up htBound3 (by norm_num))
-    rw [hSqrtLe4]; exact h12
-  have hIterBound11 : hSumEstimate3 ≤ G^[14] g := by
-    have h13 := hG.growth_le_step hSecondBound11
-    have hAux2 := hG.val_prod_le_add (hG.up hEightLe (by norm_num)) hDerived2
-    have := hG.val_add_le h13 (hG.up hAux2 (by norm_num))
-    rw [hAuxBound2]; exact this
-  have hNextIterBound : G hSumEstimate3 ≤ G' g := hGG'.le (hG.growth_le_step hIterBound11) (by norm_num)
-  have hMJ : m0 * L + hInvJNonneg * L ≤ G' g := by
-    have h1 := hG.val_prod_le_add (hG.up hMulBound10 (by norm_num)) hDerived2
-    have h2 := hG.val_prod_le_add (hG.up hIterBound (by norm_num)) hDerived2
+    have h12 := hG.val_add_le hSumLe (hG.up htLe (by norm_num))
+    rw [hs2]; exact h12
+  have hBigLe : bigBound ≤ G^[14] g := by
+    have h13 := hG.growth_le_step hs2Le
+    have hValAdd4 := hG.val_prod_le_add (hG.up hTwoLe (by norm_num)) hLLe
+    have := hG.val_add_le h13 (hG.up hValAdd4 (by norm_num))
+    rw [hBigBound]; exact this
+  have hGBigLe : G bigBound ≤ G' g := hGG'.le (hG.growth_le_step hBigLe) (by norm_num)
+  have hProdLe : m0 * L + jBound * L ≤ G' g := by
+    have h1 := hG.val_prod_le_add (hG.up hm0Le2 (by norm_num)) hLLe
+    have h2 := hG.val_prod_le_add (hG.up hjLe (by norm_num)) hLLe
     exact hGG'.le (hG.val_add_le h1 h2) (by norm_num)
-  refine ⟨m0 * L, hInvJNonneg * L, scaleK ^ L * aeval X.y Δ, Nat.mul_pos (by omega) (by omega), hMJ, ?_,
-    mul_ne_zero (pow_ne_zero _ hQuotNe2) hDeltaEvalNeZero3, derive_auxiliary_form_exists.alg_of_size_mono2 hNextIterBound hsize, hres⟩
+  refine ⟨m0 * L, jBound * L, hCoreFirst ^ L * aeval X.y Δ, Nat.mul_pos (by omega) (by omega), hProdLe, ?_,
+    mul_ne_zero (pow_ne_zero _ hCoreThird) hDeltaEvalNeZero3, derive_auxiliary_form_exists.alg_of_size_mono2 hGBigLe hsize, hres⟩
   apply le_of_eq
   rw [hm0, hj0]; ring
 

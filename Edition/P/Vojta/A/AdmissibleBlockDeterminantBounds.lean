@@ -72,26 +72,26 @@ theorem linear_block_det_bound_of_coeff_le (pivot : PivotNormalization) (ι κ �
         archimedeanFactor2 w N * C ^ Fintype.card μ * determinantValue w A := by
   obtain ⟨N₀, hN₀⟩ := pivot ι κ μ
   refine ⟨(Fintype.card κ).factorial * ((Fintype.card μ).factorial * (Fintype.card τ : ℝ) ^ Fintype.card μ),
-    by positivity, fun F _ w A c l C hA hC hc hVanish2 => ?_⟩
+    by positivity, fun F _ w A c l C hA hC hc hcOrth => ?_⟩
   obtain ⟨P, Q, R, -, hU, -, -, hP, hPR⟩ := hN₀ F w A hA
   set Θ : Matrix μ μ F := Matrix.of fun b a => ∑ t, c b t * A (l t) (.inr a) with hΘ
   set L : Matrix τ (κ ⊕ μ) F := Matrix.of fun t x => A (l t) x with hL
-  have hCMul : Matrix.of c * L = Matrix.fromCols 0 Θ := by
-    ext b (a | a) <;> simp [hΘ, hL, Matrix.mul_apply, hVanish2]
+  have hMulEq : Matrix.of c * L = Matrix.fromCols 0 Θ := by
+    ext b (a | a) <;> simp [hΘ, hL, Matrix.mul_apply, hcOrth]
   have hLU : ∀ t x, (L * Matrix.fromBlocks P Q 0 R) t x = (Matrix.of A * Matrix.fromBlocks P Q 0 R) (l t) x :=
     fun t x => by simp [hL, Matrix.mul_apply]
-  have hAux : Matrix.of c * (L * Matrix.fromBlocks P Q 0 R) = Matrix.fromCols 0 (Θ * R) := by
-    rw [← Matrix.mul_assoc, hCMul]
+  have hMulBlocks : Matrix.of c * (L * Matrix.fromBlocks P Q 0 R) = Matrix.fromCols 0 (Θ * R) := by
+    rw [← Matrix.mul_assoc, hMulEq]
     ext b (a | a) <;> simp [Matrix.mul_apply, Fintype.sum_sum_type]
-  have hThetaMul3 : ∀ b a, (Θ * R) b a = ∑ t, c b t * (Matrix.of A * Matrix.fromBlocks P Q 0 R) (l t) (.inr a) := by
+  have hEntryEq : ∀ b a, (Θ * R) b a = ∑ t, c b t * (Matrix.of A * Matrix.fromBlocks P Q 0 R) (l t) (.inr a) := by
     intro b a
-    have e := congrFun (congrFun hAux b) (.inr a)
+    have e := congrFun (congrFun hMulBlocks b) (.inr a)
     rw [Matrix.mul_apply] at e
     simp only [hLU, Matrix.of_apply, Matrix.fromCols_apply_inr] at e
     exact e.symm
   have hEntryBound : ∀ b a, w ((Θ * R) b a) ≤ archimedeanFactor2 w (Fintype.card τ) * C := by
     intro b a
-    rw [hThetaMul3]
+    rw [hEntryEq]
     have := abs_sum_le_component_entropy_mul w Finset.univ
       (fun t => c b t * (Matrix.of A * Matrix.fromBlocks P Q 0 R) (l t) (.inr a)) hC fun t _ => by
         rw [map_mul]; simpa using mul_le_mul (hc b t) (hU (l t) (.inr a)) (w.nonneg _) hC
@@ -123,15 +123,15 @@ theorem linear_block_det_bound_of_coeff_le (pivot : PivotNormalization) (ι κ �
 theorem linear_block_bound_of_pivot (pivot : PivotNormalization) : RowCombinationVolumeBound := by
   intro ι κ μ τ _ _ _ _ _ _
   obtain ⟨N, -, hN⟩ := linear_block_det_bound_of_coeff_le pivot ι κ μ τ
-  refine ⟨N, fun F _ w A c l hA hc hVanish2 => ?_⟩
-  simpa using hN F w A c l 1 hA zero_le_one hc hVanish2
+  refine ⟨N, fun F _ w A c l hA hc hcOrth => ?_⟩
+  simpa using hN F w A c l 1 hA zero_le_one hc hcOrth
 
 theorem bilinear_block_bound_of_pivot (pivot : PivotNormalization) : BilinearCombinationVolumeBound := by
   intro ι κ μ τ _ _ _ _ _ _
   classical
   obtain ⟨N₀, hN₀⟩ := pivot ι κ μ
   refine ⟨(Fintype.card κ).factorial ^ 2 * ((Fintype.card μ).factorial * (Fintype.card τ : ℝ) ^ Fintype.card μ),
-    fun F _ w A c l r hA hc hMemRadical => ?_⟩
+    fun F _ w A c l r hA hc hl2 => ?_⟩
   obtain ⟨P, Q, R, -, hU, -, -, hP, hPR⟩ := hN₀ F w A hA
   set G : Matrix μ μ F := Matrix.of fun a b => ∑ t, c t * A (l t) (.inr a) * A (r t) (.inr b) with hG
   set L : Matrix τ (κ ⊕ μ) F := Matrix.of fun t x => A (l t) x with hL
@@ -145,7 +145,7 @@ theorem bilinear_block_bound_of_pivot (pivot : PivotNormalization) : BilinearCom
     rw [Matrix.mul_diagonal, Matrix.transpose_apply]
     ring
   have hD : L.transpose * Matrix.diagonal c * L' = Matrix.fromBlocks 0 0 0 G := by
-    ext (a | a) (b | b) <;> simp [hentry, hMemRadical, hG, hL, hL']
+    ext (a | a) (b | b) <;> simp [hentry, hl2, hG, hL, hL']
   have hG' : (L * U).transpose * Matrix.diagonal c * (L' * U) = Matrix.fromBlocks 0 0 0 (R.transpose * G * R) := by
     have e : (L * U).transpose * Matrix.diagonal c * (L' * U) =
         U.transpose * (L.transpose * Matrix.diagonal c * L') * U := by
@@ -202,50 +202,50 @@ theorem bilinear_block_bound_of_pivot (pivot : PivotNormalization) : BilinearCom
 theorem quotient_volume_bound_of_pivot (pivot : PivotNormalization) : ColumnChangeVolumeComparison := by
   intro ι ι' κ κ' μ _ _ _ _ _ _ _ _
   obtain ⟨N₀, hN₀⟩ := pivot ι κ μ
-  obtain ⟨N₁, -, hForms⟩ := linear_block_det_bound_of_coeff_le pivot ι' κ' μ ι
+  obtain ⟨N₁, -, hN1⟩ := linear_block_det_bound_of_coeff_le pivot ι' κ' μ ι
   refine ⟨N₁ * max N₀ 0 ^ Fintype.card μ * (Fintype.card (κ ⊕ μ)).factorial,
     fun F _ w A A' j m hA hA' hl hr => ?_⟩
   obtain ⟨P, Q, R, c, hU, hc, hcU, hP, hPR⟩ := hN₀ F w A hA
   set leftBlock : Matrix μ κ F := Matrix.of fun b a => ∑ α, c b α * A α (.inl a) with hTKappa
-  set restrictedSet : Matrix μ μ F := Matrix.of fun b a => ∑ α, c b α * A α (.inr a) with hTμ
-  have hT : c * Matrix.of A = Matrix.fromCols leftBlock restrictedSet := by
+  set rightBlock : Matrix μ μ F := Matrix.of fun b a => ∑ α, c b α * A α (.inr a) with hTμ
+  have hT : c * Matrix.of A = Matrix.fromCols leftBlock rightBlock := by
     ext b (a | a) <;> simp [hTKappa, hTμ, Matrix.mul_apply]
-  have hTU : Matrix.fromCols leftBlock restrictedSet * Matrix.fromBlocks P Q 0 R = Matrix.fromCols 0 1 := by
+  have hTU : Matrix.fromCols leftBlock rightBlock * Matrix.fromBlocks P Q 0 R = Matrix.fromCols 0 1 := by
     rw [← hT, Matrix.mul_assoc, hcU]
-  have hTop2 : leftBlock * P = 0 := by
+  have hLeftMulZero : leftBlock * P = 0 := by
     ext b a
     have e := congrFun (congrFun hTU b) (.inl a)
     simpa [Matrix.mul_apply, Fintype.sum_sum_type] using e
-  have hDetPNeZero : P.det ≠ 0 := by
+  have hDetNeZero : P.det ≠ 0 := by
     intro h
     rw [h, map_zero, mul_zero] at hP
     linarith
-  have hT0 : leftBlock = 0 :=
+  have hLeftZero : leftBlock = 0 :=
     calc leftBlock = leftBlock * P * P⁻¹ := by
-          rw [Matrix.mul_assoc, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hDetPNeZero), Matrix.mul_one]
-      _ = 0 := by rw [hTop2, Matrix.zero_mul]
-  have hTR : restrictedSet * R = 1 := by
+          rw [Matrix.mul_assoc, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hDetNeZero), Matrix.mul_one]
+      _ = 0 := by rw [hLeftMulZero, Matrix.zero_mul]
+  have hTR : rightBlock * R = 1 := by
     ext b a
     have e := congrFun (congrFun hTU b) (.inr a)
-    rw [hT0] at e
+    rw [hLeftZero] at e
     simpa [Matrix.mul_apply, Fintype.sum_sum_type] using e
-  have hDetAux4 : w restrictedSet.det * w R.det = 1 := by
+  have hDetMulOne : w rightBlock.det * w R.det = 1 := by
     rw [← map_mul, ← Matrix.det_mul, hTR, Matrix.det_one, map_one]
-  have hVanish2 : ∀ b a', ∑ α, c b α * A' (j α) (.inl a') = 0 := by
+  have hcOrth : ∀ b a', ∑ α, c b α * A' (j α) (.inl a') = 0 := by
     intro b a'
     simp only [hl, Finset.mul_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_eq_zero fun a _ => ?_
     have h0 : ∑ α, c b α * A α (.inl a) = 0 := by
-      have := congrFun (congrFun hT0 b) a
+      have := congrFun (congrFun hLeftZero b) a
       simpa [hTKappa] using this
     calc ∑ α, c b α * (A α (.inl a) * m a a') = (∑ α, c b α * A α (.inl a)) * m a a' := by
           rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ => (mul_assoc _ _ _).symm
       _ = 0 := by rw [h0, zero_mul]
   have hC : 0 ≤ archimedeanFactor2 w (max N₀ 0) := component_entropy_nonneg w (le_max_right _ _)
   have hc' : ∀ b α, w (c b α) ≤ archimedeanFactor2 w (max N₀ 0) := fun b α => (hc b α).trans (archimedean_factor_mono w (le_max_left _ _))
-  have hf := hForms F w A' c j (archimedeanFactor2 w (max N₀ 0)) hA' hC hc' hVanish2
-  have hΘ : (Matrix.of fun b a => ∑ α, c b α * A' (j α) (.inr a)) = restrictedSet := by
+  have hf := hN1 F w A' c j (archimedeanFactor2 w (max N₀ 0)) hA' hC hc' hcOrth
+  have hΘ : (Matrix.of fun b a => ∑ α, c b α * A' (j α) (.inr a)) = rightBlock := by
     ext b a; simp [hTμ, hr]
   rw [hΘ] at hf
   have hAU := volume_mul_det_le_entropy_factorial w A _ hU
@@ -253,18 +253,18 @@ theorem quotient_volume_bound_of_pivot (pivot : PivotNormalization) : ColumnChan
   have hV := volume_nonneg w A
   have hV1 := volume_nonneg w (fun α => A α ∘ .inl)
   have hV1' := volume_nonneg w (fun α => A' α ∘ .inl)
-  have hSBound : 0 ≤ archimedeanFactor2 w (Fintype.card (κ ⊕ μ)).factorial := component_entropy_nonneg w (Nat.cast_nonneg _)
-  have hLocal26 : determinantValue w A * w R.det ≤ archimedeanFactor2 w (Fintype.card (κ ⊕ μ)).factorial * determinantValue w (fun α => A α ∘ .inl) :=
+  have hBoundNonneg : 0 ≤ archimedeanFactor2 w (Fintype.card (κ ⊕ μ)).factorial := component_entropy_nonneg w (Nat.cast_nonneg _)
+  have hNormBound : determinantValue w A * w R.det ≤ archimedeanFactor2 w (Fintype.card (κ ⊕ μ)).factorial * determinantValue w (fun α => A α ∘ .inl) :=
     calc determinantValue w A * w R.det ≤ determinantValue w A * w R.det * (determinantValue w (fun α => A α ∘ .inl) * w P.det) :=
           le_mul_of_one_le_right (mul_nonneg hV (w.nonneg _)) hP
       _ = determinantValue w A * (w P.det * w R.det) * determinantValue w (fun α => A α ∘ .inl) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_right hAU hV1
   calc determinantValue w A * determinantValue w (fun α => A' α ∘ .inl)
-      = determinantValue w A * determinantValue w (fun α => A' α ∘ .inl) * (w restrictedSet.det * w R.det) := by rw [hDetAux4, mul_one]
-    _ = (determinantValue w A * w R.det) * (w restrictedSet.det * determinantValue w (fun α => A' α ∘ .inl)) := by ring
+      = determinantValue w A * determinantValue w (fun α => A' α ∘ .inl) * (w rightBlock.det * w R.det) := by rw [hDetMulOne, mul_one]
+    _ = (determinantValue w A * w R.det) * (w rightBlock.det * determinantValue w (fun α => A' α ∘ .inl)) := by ring
     _ ≤ (archimedeanFactor2 w (Fintype.card (κ ⊕ μ)).factorial * determinantValue w (fun α => A α ∘ .inl)) *
           (archimedeanFactor2 w N₁ * archimedeanFactor2 w (max N₀ 0) ^ Fintype.card μ * determinantValue w A') :=
-        mul_le_mul hLocal26 hf (mul_nonneg (w.nonneg _) hV1') (mul_nonneg hSBound hV1)
+        mul_le_mul hNormBound hf (mul_nonneg (w.nonneg _) hV1') (mul_nonneg hBoundNonneg hV1)
     _ = _ := by rw [← component_entropy_mul, ← component_entropy_mul, ← component_entropy_pow]; ring
 
 end ArithmeticCore.V.AbcCriteria.stages2.AdmissibleBounds

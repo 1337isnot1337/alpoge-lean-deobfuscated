@@ -17,7 +17,7 @@ namespace SchemeGeometry
 
 namespace CoordinateCoverResolutionEquations
 
-theorem coefficient_cover_projection_surjective (T : ResolutionProblem.{u}) (hWitness : T.IsStandard)
+theorem coefficient_cover_projection_surjective (T : ResolutionProblem.{u}) (hWitness : T.Valid3)
     (h : ∃ D : CoordinateCoverResolution.CoordinateCoverData T,
       CoordinateCoverResolution.IsAdaptedCoordinateCover T D hWitness.locallyOfFiniteType (problemCoefficientIdeal T hWitness) (problemCoefficientWeight T)) :
     Surjective (coefficientCoverProjection T hWitness) := by

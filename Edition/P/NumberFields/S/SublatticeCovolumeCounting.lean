@@ -214,7 +214,7 @@ theorem ideal_translate_volume_mul_norm_le {F : Type*} [Field F] [NumberField F]
   have key := lattice_translate_union_measure_le volume hLLe hFundDomain hG T
   rw [volume_fundamentalDomain_fractionalIdealLatticeBasis] at key
   have hvol := volume_preimage_mul_right (y := mixedEmbedding F a) (by simpa using ha) s
-  have hNotConstant : (FractionalIdeal.absNorm (U : FractionalIdeal (𝓞 F)⁰ F) : ℝ) * mixedEmbedding.norm
+  have hAbsNormMulMixedNorm : (FractionalIdeal.absNorm (U : FractionalIdeal (𝓞 F)⁰ F) : ℝ) * mixedEmbedding.norm
       (mixedEmbedding F a) =
       (FractionalIdeal.absNorm I : ℚ) := by
     rw [norm_eq_norm, hUDef2, Units.val_mk0, hJDef2, map_mul, FractionalIdeal.absNorm_span_singleton]
@@ -241,7 +241,7 @@ theorem ideal_translate_volume_mul_norm_le {F : Type*} [Field F] [NumberField F]
           fundamentalDomain (latticeBasis F)) *
           (ENNReal.ofReal (FractionalIdeal.absNorm (U : FractionalIdeal (𝓞 F)⁰ F)) * g) *
           ENNReal.ofReal (mixedEmbedding.norm (mixedEmbedding F a)) := by
-        rw [← hNotConstant, ENNReal.ofReal_mul hnn]; ring
+        rw [← hAbsNormMulMixedNorm, ENNReal.ofReal_mul hnn]; ring
     _ ≤ volume ({y | ∃ l ∈ L, y + l ∈ T} ∩ fundamentalDomain (latticeBasis F)) *
           (ENNReal.ofReal (FractionalIdeal.absNorm (U : FractionalIdeal (𝓞 F)⁰ F)) * g) *
           ENNReal.ofReal (mixedEmbedding.norm (mixedEmbedding F a)) := by

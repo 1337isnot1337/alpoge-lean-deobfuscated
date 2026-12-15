@@ -51,7 +51,7 @@ private lemma integral_over_aeval_of_integral_adjoin {κ K ι : Type} [Field κ]
   exact hpx
 
 theorem exists_bounded_monic_relation : MonicRelationDegreeBound := by
-  intro κ K ι _ _ _ _ z x g P hz hx hP hdeg hPx
+  intro κ K ι _ _ _ _ z x g P hz hx hP hPProp hPx
   classical
   let A := MvPolynomial ι κ
   let _ : Algebra A K := (aeval z).toRingHom.toAlgebra
@@ -64,23 +64,23 @@ theorem exists_bounded_monic_relation : MonicRelationDegreeBound := by
   obtain ⟨q, hq⟩ := minpoly.isIntegrallyClosed_dvd hxA hQ
   set m := minpoly A x
   let M := (optionEquivLeft κ ι).symm m
-  have hMLe3 : optionEquivLeft κ ι M = m := AlgEquiv.apply_symm_apply _ _
-  have hTwoPLe : P = M * (optionEquivLeft κ ι).symm q := by
+  have hOptionEq : optionEquivLeft κ ι M = m := AlgEquiv.apply_symm_apply _ _
+  have hPEq : P = M * (optionEquivLeft κ ι).symm q := by
     rw [← map_mul, ← hq, AlgEquiv.symm_apply_apply]
-  have hMBound : M ≠ 0 := by
+  have hMNe0 : M ≠ 0 := by
     intro h
-    exact hP (by rw [hTwoPLe, h, zero_mul])
-  have hqPos2 : (optionEquivLeft κ ι).symm q ≠ 0 := by
+    exact hP (by rw [hPEq, h, zero_mul])
+  have hqNe0 : (optionEquivLeft κ ι).symm q ≠ 0 := by
     intro h
-    exact hP (by rw [hTwoPLe, h, mul_zero])
-  have hTotalDeg3 : M.totalDegree ≤ g := by
-    rw [hTwoPLe, totalDegree_mul_of_isDomain hMBound hqPos2] at hdeg
+    exact hP (by rw [hPEq, h, mul_zero])
+  have hMDeg : M.totalDegree ≤ g := by
+    rw [hPEq, totalDegree_mul_of_isDomain hMNe0 hqNe0] at hPProp
     omega
   refine ⟨m, minpoly.monic hxA, ?_, ?_, minpoly.aeval A x⟩
-  · rw [← hMLe3, natDegree_optionEquivLeft]
-    exact (degreeOf_le_totalDegree M none).trans hTotalDeg3
+  · rw [← hOptionEq, natDegree_optionEquivLeft]
+    exact (degreeOf_le_totalDegree M none).trans hMDeg
   · intro k
-    rw [← hMLe3]
-    exact (totalDegree_coeff_optionEquivLeft_le (R := κ) (S₁ := ι) M k).trans hTotalDeg3
+    rw [← hOptionEq]
+    exact (totalDegree_coeff_optionEquivLeft_le (R := κ) (S₁ := ι) M k).trans hMDeg
 
 end ArithmeticCore.V.Vojta.Size2

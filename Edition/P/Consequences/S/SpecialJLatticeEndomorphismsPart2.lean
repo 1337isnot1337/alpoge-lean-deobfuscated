@@ -84,8 +84,8 @@ private lemma eisenstein_four_rho_eq_zero2 : (periodPairOf ellipticRho).G 4 = 0 
   rw [eq_inv_mul_iff_mul_eq₀ (pow_ne_zero _ ellipticRho.ne_zero)] at h
   have h1 : ρ - 1 ≠ 0 := by
     intro h0
-    have hMapAux4 := congrArg Complex.im h0
-    simp [hRhoDef, coe_elliptic_rho] at hMapAux4
+    have hIm7 := congrArg Complex.im h0
+    simp [hRhoDef, coe_elliptic_rho] at hIm7
   have h2 : (ρ - 1) * (periodPairOf ellipticRho).G 4 = 0 := by
     linear_combination h - (ρ ^ 2 - ρ) * (periodPairOf ellipticRho).G 4 * hρ
   exact (mul_eq_zero.1 h2).resolve_left h1
@@ -109,15 +109,15 @@ private lemma eisenstein_six_I_eq_zero2 : (periodPairOf UpperHalfPlane.I).G 6 = 
     (Complex.I ^ 4 - Complex.I ^ 2 + 1) * Complex.I_sq
 
 private lemma sl_denom_ne_zero (g : SL(2, ℤ)) (τ : ℍ) : (g 1 0 : ℂ) * τ + g 1 1 ≠ 0 := by
-  have hDetAux4 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
+  have hDetOne14 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
     rw [← Matrix.det_fin_two]; exact g.det_coe
   intro h0
-  have hMapAux4 := congrArg Complex.im h0
-  have hTailBound := congrArg Complex.re h0
-  simp [τ.im_ne_zero] at hMapAux4 hTailBound
-  simp [hMapAux4] at hTailBound
-  rw [hMapAux4, hTailBound] at hDetAux4
-  simp at hDetAux4
+  have hIm7 := congrArg Complex.im h0
+  have hRe6 := congrArg Complex.re h0
+  simp [τ.im_ne_zero] at hIm7 hRe6
+  simp [hIm7] at hRe6
+  rw [hIm7, hRe6] at hDetOne14
+  simp at hDetOne14
 
 private lemma coe_sl_smul (g : SL(2, ℤ)) (τ : ℍ) :
     ((g • τ : ℍ) : ℂ) = ((g 0 0 : ℂ) * τ + g 0 1) / ((g 1 0 : ℂ) * τ + g 1 1) := by
@@ -127,13 +127,13 @@ private lemma coe_sl_smul (g : SL(2, ℤ)) (τ : ℍ) :
 private lemma mem_lattice_sl_smul_iff (g : SL(2, ℤ)) (τ : ℍ) (x : ℂ) :
     x ∈ (periodPairOf (g • τ)).lattice ↔
       ((g 1 0 : ℂ) * τ + g 1 1) * x ∈ (periodPairOf τ).lattice := by
-  have hDetAux4 : (g 0 0 : ℂ) * g 1 1 - g 0 1 * g 1 0 = 1 := by
+  have hDetOne14 : (g 0 0 : ℂ) * g 1 1 - g 0 1 * g 1 0 = 1 := by
     have h : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
       rw [← Matrix.det_fin_two]; exact g.det_coe
     exact_mod_cast h
   have hμ := sl_denom_ne_zero g τ
-  have hgTau := coe_sl_smul g τ
-  simp only [PeriodPair.mem_lattice, period_pair_of_omega_one, period_pair_of_omega_two, hgTau]
+  have hMem := coe_sl_smul g τ
+  simp only [PeriodPair.mem_lattice, period_pair_of_omega_one, period_pair_of_omega_two, hMem]
   constructor
   · rintro ⟨m, n, rfl⟩
     refine ⟨m * g 1 1 + n * g 0 1, m * g 1 0 + n * g 0 0, ?_⟩
@@ -147,18 +147,18 @@ private lemma mem_lattice_sl_smul_iff (g : SL(2, ℤ)) (τ : ℍ) (x : ℂ) :
     rw [hx]
     push_cast
     field_simp
-    linear_combination (m + n * (τ : ℂ)) * hDetAux4
+    linear_combination (m + n * (τ : ℂ)) * hDetOne14
 
 private lemma sl_smul_rho_ne_I (g : SL(2, ℤ)) : g • ellipticRho ≠ UpperHalfPlane.I := by
   intro hg
-  have hDetAux4 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
+  have hDetOne14 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
     rw [← Matrix.det_fin_two]; exact g.det_coe
   have h := congrArg (fun z : ℍ => (z : ℂ)) hg
   simp only [coe_sl_smul, UpperHalfPlane.coe_I] at h
   rw [div_eq_iff (sl_denom_ne_zero g ellipticRho)] at h
-  have hTailBound := congrArg Complex.re h
-  have hMapAux4 := congrArg Complex.im h
-  simp [coe_elliptic_rho] at hTailBound hMapAux4
+  have hRe6 := congrArg Complex.re h
+  have hIm7 := congrArg Complex.im h
+  simp [coe_elliptic_rho] at hRe6 hIm7
   have hirr := (irrational_iff_ne_rational _).1 (by simpa using Nat.prime_three.irrational_sqrt)
   have hc : g 1 0 = 0 := by
     by_contra hc
@@ -172,15 +172,15 @@ private lemma sl_smul_rho_ne_I (g : SL(2, ℤ)) : g • ellipticRho ≠ UpperHal
     field_simp
     push_cast
     linarith
-  rw [ha, hc] at hDetAux4
-  simp at hDetAux4
+  rw [ha, hc] at hDetOne14
+  simp at hDetOne14
 
 private lemma modular_j_rho_eq_zero2 (hIndexJ : latticeJEqJ) : modularJ ellipticRho = 0 := by
   rw [← hIndexJ, latticeJ, latticeC4, PeriodPair.g₂, eisenstein_four_rho_eq_zero2]
   simp
 
 private lemma jFunction_I (hF : jSurjectiveOrbits) (hIndexJ : latticeJEqJ) : modularJ UpperHalfPlane.I = 1728 := by
-  have hC6 : latticeC6 UpperHalfPlane.I = 0 := by
+  have hC6AtI : latticeC6 UpperHalfPlane.I = 0 := by
     rw [latticeC6, PeriodPair.g₃, eisenstein_six_I_eq_zero2]
     simp
   by_cases hc₄ : latticeC4 UpperHalfPlane.I = 0
@@ -190,24 +190,24 @@ private lemma jFunction_I (hF : jSurjectiveOrbits) (hIndexJ : latticeJEqJ) : mod
       simp
     obtain ⟨g, hg⟩ := (hF.2 ellipticRho UpperHalfPlane.I).1 h0
     exact sl_smul_rho_ne_I g hg
-  · rw [← hIndexJ, latticeJ, latticeDiscriminant, hC6]
+  · rw [← hIndexJ, latticeJ, latticeDiscriminant, hC6AtI]
     field_simp
     ring
 
 theorem exists_noninteger_lattice_multiplier (hF : jSurjectiveOrbits) (hIndexJ : latticeJEqJ) (τ : ℍ)
     (hj : modularJ τ = 0 ∨ modularJ τ = 1728) :
     ∃ α : ℂ, (∀ ω ∈ (periodPairOf τ).lattice, α * ω ∈ (periodPairOf τ).lattice) ∧ ∀ n : ℤ, α ≠ n := by
-  obtain ⟨τ₀, α, hTauHalf, hα, hNormPos8⟩ : ∃ τ₀ : ℍ, ∃ α : ℂ, modularJ τ₀ = modularJ τ ∧
+  obtain ⟨τ₀, α, hJEq, hα, hTauRel⟩ : ∃ τ₀ : ℍ, ∃ α : ℂ, modularJ τ₀ = modularJ τ ∧
       (∀ ω ∈ (periodPairOf τ₀).lattice, α * ω ∈ (periodPairOf τ₀).lattice) ∧ ∀ n : ℤ, α ≠ n := by
     rcases hj with h | h
     · refine ⟨ellipticRho, ellipticRho, by rw [modular_j_rho_eq_zero2 hIndexJ, h],
         rho_mul_mem_lattice, fun n hn => ?_⟩
-      have hMapAux4 := congrArg Complex.im hn
-      simp [coe_elliptic_rho] at hMapAux4
+      have hIm7 := congrArg Complex.im hn
+      simp [coe_elliptic_rho] at hIm7
     · refine ⟨UpperHalfPlane.I, Complex.I, by rw [jFunction_I hF hIndexJ, h], I_mul_mem_lattice, fun n hn => ?_⟩
       simpa using congrArg Complex.im hn
-  obtain ⟨g, rfl⟩ := (hF.2 τ₀ τ).1 hTauHalf
-  refine ⟨α, fun ω hω => ?_, hNormPos8⟩
+  obtain ⟨g, rfl⟩ := (hF.2 τ₀ τ).1 hJEq
+  refine ⟨α, fun ω hω => ?_, hTauRel⟩
   rw [mem_lattice_sl_smul_iff] at hω ⊢
   rw [mul_left_comm]
   exact hα _ hω

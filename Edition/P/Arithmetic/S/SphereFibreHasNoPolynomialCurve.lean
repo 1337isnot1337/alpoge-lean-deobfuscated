@@ -28,14 +28,14 @@ theorem natDegree_add_of_nonneg_leading {f g : Polynomial ℚ} (hf : 0 ≤ f.lea
   · refine ⟨by rw [Polynomial.natDegree_add_eq_right_of_natDegree_lt h, max_eq_right h.le], ?_⟩
     rw [Polynomial.leadingCoeff_add_of_degree_lt (Polynomial.degree_lt_degree h)]
     exact hg
-  · have hNonzero : f.leadingCoeff + g.leadingCoeff ≠ 0 := (add_pos hf' hg').ne'
-    have hdeg : f.degree = g.degree := by
+  · have hLeadingSumNeZero : f.leadingCoeff + g.leadingCoeff ≠ 0 := (add_pos hf' hg').ne'
+    have hDegreeEq : f.degree = g.degree := by
       rw [Polynomial.degree_eq_natDegree hfNeZero2, Polynomial.degree_eq_natDegree hg0, h]
     refine ⟨?_, ?_⟩
-    · have hsum := Polynomial.degree_add_eq_of_leadingCoeff_add_ne_zero hNonzero
-      rw [hdeg, max_self] at hsum
+    · have hsum := Polynomial.degree_add_eq_of_leadingCoeff_add_ne_zero hLeadingSumNeZero
+      rw [hDegreeEq, max_self] at hsum
       rw [Polynomial.natDegree_eq_of_degree_eq hsum, h, max_self]
-    · rw [Polynomial.leadingCoeff_add_of_degree_eq hdeg hNonzero]
+    · rw [Polynomial.leadingCoeff_add_of_degree_eq hDegreeEq hLeadingSumNeZero]
       exact (add_pos hf' hg').le
   · refine ⟨by rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt h, max_eq_left h.le], ?_⟩
     rw [Polynomial.leadingCoeff_add_of_degree_lt' (Polynomial.degree_lt_degree h)]
@@ -49,12 +49,12 @@ theorem natDegree_sq_nonneg_leading (f : Polynomial ℚ) :
 
 theorem sum_three_sq_const_natDegree_zero {u : Fin 3 → Polynomial ℚ} {a : ℚ}
     (h : u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 = Polynomial.C a) (i : Fin 3) : (u i).natDegree = 0 := by
-  obtain ⟨d0, relativeMass⟩ := natDegree_sq_nonneg_leading (u 0)
+  obtain ⟨d0, hFirstSqLeadingNonneg⟩ := natDegree_sq_nonneg_leading (u 0)
   obtain ⟨d1, l1⟩ := natDegree_sq_nonneg_leading (u 1)
-  obtain ⟨d2, routing_lower_bound⟩ := natDegree_sq_nonneg_leading (u 2)
-  obtain ⟨hD01, hCoordPair⟩ := natDegree_add_of_nonneg_leading relativeMass l1
-  obtain ⟨hDegreeConstraint, -⟩ := natDegree_add_of_nonneg_leading hCoordPair routing_lower_bound
-  rw [h, Polynomial.natDegree_C, hD01, d0, d1, d2] at hDegreeConstraint
+  obtain ⟨d2, hThirdSqLeadingNonneg⟩ := natDegree_sq_nonneg_leading (u 2)
+  obtain ⟨hPairNatDegree, hPairLeadingNonneg⟩ := natDegree_add_of_nonneg_leading hFirstSqLeadingNonneg l1
+  obtain ⟨hDegreeConstraint, -⟩ := natDegree_add_of_nonneg_leading hPairLeadingNonneg hThirdSqLeadingNonneg
+  rw [h, Polynomial.natDegree_C, hPairNatDegree, d0, d1, d2] at hDegreeConstraint
   fin_cases i <;> simp <;> omega
 
 theorem aeval_rename_specialize (p : Fin (2 + 10) → Polynomial ℚ) (z : Fin 4 → ℚ)
@@ -86,34 +86,34 @@ theorem no_polynomial_curve_on_fibre : NoPolynomialCurveOnFibre := by
   have h3 := heq 3
   have h4 := heq 4
   have h5 := heq 5
-  have h6 := heq 6
+  have hEqSix := heq 6
   have h7 := heq 7
-  have hAuxBound := heq 8
-  have hGrowth := heq 9
-  simp [sphereSystem, paramPoint] at h0 h1 h2 h3 h4 h5 h6 h7 hAuxBound hGrowth
+  have hEqEight := heq 8
+  have hEqNine := heq 9
+  simp [sphereSystem, paramPoint] at h0 h1 h2 h3 h4 h5 hEqSix h7 hEqEight hEqNine
   have hu : ∀ j, (q (chartCoordinateIndex c j)).natDegree = 0 :=
     NoPolynomialCurveOnFibre.sum_three_sq_const_natDegree_zero (u := fun j => q (chartCoordinateIndex c j)) (a := m)
       (by rw [map_natCast]; linear_combination h0)
   choose a ha using fun j => Polynomial.natDegree_eq_zero.1 (hu j)
   have ha0 := ha 0
-  have hA7 := ha 1
-  have haAux6 := ha 2
+  have hAtOne := ha 1
+  have hAtTwo := ha 2
   have hc : ∀ l, ∃ b : ℚ, Polynomial.C b = q l := by
     rintro (l | k)
-    · fin_cases c <;> fin_cases l <;> simp [chartCoordinateIndex] at ha0 hA7 haAux6 ⊢ <;>
-        first | exact ⟨_, ha0⟩ | exact ⟨_, hA7⟩ | exact ⟨_, haAux6⟩
+    · fin_cases c <;> fin_cases l <;> simp [chartCoordinateIndex] at ha0 hAtOne hAtTwo ⊢ <;>
+        first | exact ⟨_, ha0⟩ | exact ⟨_, hAtOne⟩ | exact ⟨_, hAtTwo⟩
     · fin_cases k <;> simp only [Fin.reduceFinMk, Fin.isValue]
-      · fin_cases c <;> simp [chartCoordinateIndex] at ha0 hA7 haAux6 ⊢ <;>
-          first | exact ⟨_, ha0⟩ | exact ⟨_, hA7⟩ | exact ⟨_, haAux6⟩
+      · fin_cases c <;> simp [chartCoordinateIndex] at ha0 hAtOne hAtTwo ⊢ <;>
+          first | exact ⟨_, ha0⟩ | exact ⟨_, hAtOne⟩ | exact ⟨_, hAtTwo⟩
       · exact ⟨a 0 - x₀ 0, by simp only [map_sub, map_intCast]; linear_combination ha 0 - h1⟩
       · exact ⟨a 1 - x₀ 1, by simp only [map_sub, map_intCast]; linear_combination ha 1 - h2⟩
       · exact ⟨a 2 - x₀ 2, by simp only [map_sub, map_intCast]; linear_combination ha 2 - h3⟩
       · exact ⟨a 0 + 1, by simp only [map_add, map_one]; linear_combination ha 0 - h4⟩
       · exact ⟨a 1 + 1, by simp only [map_add, map_one]; linear_combination ha 1 - h5⟩
-      · exact ⟨a 2 + 1, by simp only [map_add, map_one]; linear_combination ha 2 - h6⟩
+      · exact ⟨a 2 + 1, by simp only [map_add, map_one]; linear_combination ha 2 - hEqSix⟩
       · exact ⟨a 0 - x₀ 0 + 1, by simp only [map_add, map_sub, map_one, map_intCast]; linear_combination ha 0 - h7⟩
-      · exact ⟨a 1 - x₀ 1 + 1, by simp only [map_add, map_sub, map_one, map_intCast]; linear_combination ha 1 - hAuxBound⟩
-      · exact ⟨a 2 - x₀ 2 + 1, by simp only [map_add, map_sub, map_one, map_intCast]; linear_combination ha 2 - hGrowth⟩
+      · exact ⟨a 1 - x₀ 1 + 1, by simp only [map_add, map_sub, map_one, map_intCast]; linear_combination ha 1 - hEqEight⟩
+      · exact ⟨a 2 - x₀ 2 + 1, by simp only [map_add, map_sub, map_one, map_intCast]; linear_combination ha 2 - hEqNine⟩
   obtain ⟨b, hb⟩ := hc (finSumFinEquiv.symm i)
   simp only [← hb, Polynomial.natDegree_C] at hi
   exact lt_irrefl 0 hi

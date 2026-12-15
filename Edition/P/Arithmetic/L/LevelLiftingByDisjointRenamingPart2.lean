@@ -77,8 +77,8 @@ theorem level_step_of_indep_and_displacement (hR : DegreeTransferLaws) (hX : Ind
     obtain ⟨a, b, c⟩ := hRLast d y S.depth5 g truncatedSupport hIntAux
     exact (show A.isFiniteBasic (g • y) ∧ LocalModels.IsIntegerStep (g • y) S.depth5 ∧ d.D (g • y) ≤
         S.Db from ⟨a, b, c.le.trans hD3⟩)
-  have hStepError : 0 ≤ S.translateWitt := Real.sqrt_nonneg _
-  have hMapEq : ∀ (P : Nat.Primes) (k : finiteRenamingGroup), A.restrictValue P (k • y) = k • A.restrictValue P y :=
+  have hSqrtNonneg : 0 ≤ S.translateWitt := Real.sqrt_nonneg _
+  have hReduceSmul : ∀ (P : Nat.Primes) (k : finiteRenamingGroup), A.restrictValue P (k • y) = k • A.restrictValue P y :=
       fun P k => A.reduce_action P k y
   obtain ⟨badSet, hB1, h1⟩ := hTranslate
   obtain ⟨N₀, hN₀⟩ := embedInterval S.W (fun P J => P ∉ badSet → ∃ (Γ : Type) (E : SampleDomain → Γ) (w : (A.res P).M.F),
@@ -88,15 +88,15 @@ theorem level_step_of_indep_and_displacement (hR : DegreeTransferLaws) (hX : Ind
       obtain ⟨Γ, E, w, hE, hCommute13⟩ := hq hP
       exact ⟨Γ, E, w, dependsOn_finset_mono hE hIndexJ, hCommute13⟩)
     (fun P hP => by
-      by_cases hBControl : P ∈ badSet
-      · exact ⟨∅, fun h => absurd hBControl h⟩
-      · obtain ⟨Γ, E, w, hIndependence, hfix, hdist⟩ := h1 P hP hBControl
-        obtain ⟨J, hIndexJ⟩ := hIndependence.1
-        exact ⟨J, fun _ => ⟨Γ, E, w, hIndexJ, hIndependence, hfix, hdist⟩⟩)
+      by_cases hNotMem97 : P ∈ badSet
+      · exact ⟨∅, fun h => absurd hNotMem97 h⟩
+      · obtain ⟨Γ, E, w, hFixed71, hfix, hdist⟩ := h1 P hP hNotMem97
+        obtain ⟨J, hIndexJ⟩ := hFixed71.1
+        exact ⟨J, fun _ => ⟨Γ, E, w, hIndexJ, hFixed71, hfix, hdist⟩⟩)
   have hN : ∀ P ∈ S.W, P ∉ badSet → ∃ (Γ : Type) (E : SampleDomain → Γ) (w : (A.res P).M.F),
       DependsOn E ((I ∪ N₀ : Finset CoordSlot) : Set CoordSlot) ∧ Indep E (PrimeCoordinates.restrictTo I) ∧
-      (∀ h : finiteRenamingGroup, rename2 h E = E → h • w = w) ∧ dist (A.restrictValue P y) w ≤ e := fun P hP hBControl => by
-    obtain ⟨Γ, E, w, hE, hCommute13⟩ := hN₀ P hP hBControl
+      (∀ h : finiteRenamingGroup, rename2 h E = E → h • w = w) ∧ dist (A.restrictValue P y) w ≤ e := fun P hP hNotMem97 => by
+    obtain ⟨Γ, E, w, hE, hCommute13⟩ := hN₀ P hP hNotMem97
     exact ⟨Γ, E, w, dependsOn_finset_mono hE Finset.subset_union_right, hCommute13⟩
   obtain ⟨g, K', hK', hRenaming⟩ := PrimeCoordinates.exists_involutive_swap_disjoint ((I ∪ N₀) \ I) (I ∪ (I ∪ N₀))
   have hIDisjointUnion : Disjoint I ((I ∪ N₀) \ I ∪ K') := Finset.disjoint_left.2 fun x hxI hx => by
@@ -112,7 +112,7 @@ theorem level_step_of_indep_and_displacement (hR : DegreeTransferLaws) (hX : Ind
     unfold IsRenamingAwayFrom; exact ⟨(I ∪ N₀) \ I ∪ K', hIDisjointUnion, (PrimeCoordinates.isInvolutiveSwap.renaming hRenaming).1⟩
   obtain ⟨g', N', hNN', hNPrime, hIndepAux⟩ := hF y truncatedSupport (I ∪ N₀)
   obtain ⟨exceptSet, hExceptCard2, h3⟩ := hT S y (g' • y) hSetAux (hSmul g')
-  obtain ⟨P, hPMem, hBControl⟩ : ∃ P ∈ S.W, P ∉ badSet ∪ exceptSet := by
+  obtain ⟨P, hPMem, hNotMem97⟩ : ∃ P ∈ S.W, P ∉ badSet ∪ exceptSet := by
     by_contra hno
     push_neg at hno
     have hc1 := Finset.card_le_card (show S.W ⊆ badSet ∪ exceptSet from fun P hP => hno P hP)
@@ -120,19 +120,19 @@ theorem level_step_of_indep_and_displacement (hR : DegreeTransferLaws) (hX : Ind
     have hc : (S.W.card : ℝ) ≤ badSet.card + exceptSet.card := by exact_mod_cast hc1.trans hCardUnion
     have h0 : (0 : ℝ) ≤ exceptSet.card := Nat.cast_nonneg _
     linarith
-  rw [Finset.mem_union, not_or] at hBControl
-  obtain ⟨Γ, E, w, hGammaSpec13, hIndependence, hfix, hdist⟩ := hN P hPMem hBControl.1
-  obtain ⟨-, -, hDistBound, -⟩ := h3 P hPMem hBControl.2
-  rw [hMapEq P g'] at hDistBound
-  have hApply12 := hX E I ((I ∪ N₀) \ I) K' g hIDisjointUnion hKDisjointDiff (dependsOn_finset_mono hGammaSpec13 hUnionSub) hRenaming hIndependence
+  rw [Finset.mem_union, not_or] at hNotMem97
+  obtain ⟨Γ, E, w, hGammaSpec13, hFixed71, hfix, hdist⟩ := hN P hPMem hNotMem97.1
+  obtain ⟨-, -, hDistBound, -⟩ := h3 P hPMem hNotMem97.2
+  rw [hReduceSmul P g'] at hDistBound
+  have hApply12 := hX E I ((I ∪ N₀) \ I) K' g hIDisjointUnion hKDisjointDiff (dependsOn_finset_mono hGammaSpec13 hUnionSub) hRenaming hFixed71
   have hIndep : Indep (rename2 g' E) E := PrimeCoordinates.indep_of_disjoint_supports (hIndepAux E hGammaSpec13) hGammaSpec13 hNN'.symm
   have heq := hD E w g g' hfix hApply12.1 hIndep
   have hlip : dist (A.restrictValue P y) (A.restrictValue P (g • y)) ≤ dist y (g • y) := by
     simpa using (A.lipschitz_reduce P).dist_le_mul y (g • y)
-  rw [hMapEq P g] at hlip
+  rw [hReduceSmul P g] at hlip
   have a1 := dist_triangle4 w (A.restrictValue P y) (g • A.restrictValue P y) (g • w)
   have a2 := dist_triangle4 (A.restrictValue P y) w (g' • w) (g' • A.restrictValue P y)
-  have b1 := _root_.dist_smul g (A.restrictValue P y) w
+  have hDistSmul3 := _root_.dist_smul g (A.restrictValue P y) w
   have hDistSmul := _root_.dist_smul g' w (A.restrictValue P y)
   have hDistComm := dist_comm w (A.restrictValue P y)
   have hd' : Real.sqrt 2 * norm2 y.center2 ≤ dist y (g' • y) := by
@@ -152,10 +152,10 @@ theorem level_step_of_indep_and_displacement (hR : DegreeTransferLaws) (hX : Ind
     have hc' : ((badSet ∪ exceptSet2).card : ℝ) ≤ badSet.card + exceptSet2.card := by exact_mod_cast hc
     linarith
   · rw [Finset.mem_union, not_or] at hQNotMem
-    obtain ⟨Γ, E, w, hGammaSpec13, hIndependence, hfix, hdist⟩ := hN Q hQ hQNotMem.1
+    obtain ⟨Γ, E, w, hGammaSpec13, hFixed71, hfix, hdist⟩ := hN Q hQ hQNotMem.1
     obtain ⟨-, h2b, -, -⟩ := h2 Q hQ hQNotMem.2
-    rw [hMapEq Q g] at h2b
-    have hApply12 := hX E I ((I ∪ N₀) \ I) K' g hIDisjointUnion hKDisjointDiff (dependsOn_finset_mono hGammaSpec13 hUnionSub) hRenaming hIndependence
+    rw [hReduceSmul Q g] at h2b
+    have hApply12 := hX E I ((I ∪ N₀) \ I) K' g hIDisjointUnion hKDisjointDiff (dependsOn_finset_mono hGammaSpec13 hUnionSub) hRenaming hFixed71
     refine ⟨Γ × Γ, PrimeCoordinates.pair2 (rename2 g E) E, w ⊞₂ g • w, hApply12.2, fun h hh => ?_, ?_⟩
     · have hA : rename2 h (rename2 g E) = rename2 g E := congrArg (fun F : SampleDomain → Γ × Γ => fun ω => (F ω).1) hh
       have hB : rename2 h E = E := congrArg (fun F : SampleDomain → Γ × Γ => fun ω => (F ω).2) hh
@@ -169,7 +169,7 @@ theorem level_step_of_indep_and_displacement (hR : DegreeTransferLaws) (hX : Ind
       calc h • (w ⊞₂ g • w) = h • w ⊞₂ h • (g • w) := EquivariantModel.actOn_add (A.res Q) h w (g • w)
         _ = w ⊞₂ g • w := by rw [hw, hFixSmul]
     · have hAddDistBound := MetricCone.dist_box_eq_of_compatible (A.restrictValue Q y) (g • A.restrictValue Q y) w (g • w)
-      have b1 := _root_.dist_smul g (A.restrictValue Q y) w
+      have hDistSmul3 := _root_.dist_smul g (A.restrictValue Q y) w
       have hDistTriangle := dist_triangle (A.restrictValue Q (y ⊞₂ g • y)) (A.restrictValue Q y ⊞₂ g • A.restrictValue Q y) (w ⊞₂ g • w)
       linarith
 

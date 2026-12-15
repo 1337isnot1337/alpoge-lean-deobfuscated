@@ -36,11 +36,11 @@ def gramConstrainedSum {D t : ℕ} (d : Fin g → Fin g → Fin (t + 1)) (μ : F
 
 def IsAlgebraicThetaNull : Prop :=
   let D := algebraic_dependence_degree (thetaLocusComplexityBound g M)
-  let importedIteratedJumpAckermannBound := gramConstrainedSum (g := g) (M := M) (D := D) (t := thetaLocusComplexityBound g M ^ 3 * D) ζ
+  let zeta := gramConstrainedSum (g := g) (M := M) (D := D) (t := thetaLocusComplexityBound g M ^ 3 * D) ζ
   (ζ ^ (2 * M ^ 2) = 1 ∧ ∀ j ∈ Ioo 0 (2 * M ^ 2), ζ ^ j ≠ 1) ∧
     (∀ a : LayeredIndex (Fin g) 4, ∃ b, ModEqPair (M / 2) (hBetaLe5.up b) ((M / 4) • hBetaLe5.up a) ∧ y b ≠ 0) ∧
-      minorRank2 (fun o : Option _ => o.elim (fun μ => ∏ j, ζ ^ (∑ i, ((μ j).1 i : ℕ) * (μ j).2 i) * y (μ j)) importedIteratedJumpAckermannBound) =
-        minorRank2 importedIteratedJumpAckermannBound
+      minorRank2 (fun o : Option _ => o.elim (fun μ => ∏ j, ζ ^ (∑ i, ((μ j).1 i : ℕ) * (μ j).2 i) * y (μ j)) zeta) =
+        minorRank2 zeta
 
 instance : Decidable (IsAlgebraicThetaNull ζ y) := by
   unfold IsAlgebraicThetaNull

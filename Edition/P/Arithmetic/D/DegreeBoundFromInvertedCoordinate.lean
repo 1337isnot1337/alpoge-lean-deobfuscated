@@ -30,18 +30,18 @@ theorem degreeOf_le_of_mem_adjoin_update_inv {k K σ : Type*} [Field k] [Field K
   · simp [hP]
   have hτi : τ i ≠ 0 := hτ.ne_zero i
   rw [Algebra.adjoin_range_eq_range_aeval] at h
-  obtain ⟨Φ, hPhiAux⟩ := h
-  have hΦ : aeval (Function.update τ i (τ i)⁻¹) Φ = aeval τ P * (τ i)⁻¹ ^ e := hPhiAux
+  obtain ⟨Φ, hPhiEval⟩ := h
+  have hΦ : aeval (Function.update τ i (τ i)⁻¹) Φ = aeval τ P * (τ i)⁻¹ ^ e := hPhiEval
   set M := Φ.degreeOf i
   set Ψ : MvPolynomial σ k :=
     ∑ m ∈ Φ.support, monomial (m.erase i) (Φ.coeff m) * X i ^ (M - m i) with hΨ
-  have hPsiDegree2 : Ψ.degreeOf i ≤ M := by
+  have hDegOfLe : Ψ.degreeOf i ≤ M := by
     refine (degreeOf_sum_le _ _ _).trans (Finset.sup_le fun m hm => ?_)
     refine (degreeOf_mul_le _ _ _).trans ?_
     rw [degreeOf_monomial_eq _ _ (mem_support_iff.mp hm), degreeOf_X_self_pow, Finsupp.erase_same,
       zero_add]
     exact Nat.sub_le _ _
-  have hAevalEq5 : aeval τ Ψ = τ i ^ M * aeval (Function.update τ i (τ i)⁻¹) Φ := by
+  have hPsiEval : aeval τ Ψ = τ i ^ M * aeval (Function.update τ i (τ i)⁻¹) Φ := by
     conv_rhs => rw [Φ.as_sum]
     rw [hΨ, map_sum, map_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun m hm => ?_
@@ -54,12 +54,12 @@ theorem degreeOf_le_of_mem_adjoin_update_inv {k K σ : Type*} [Field k] [Field K
     ring
   have key : X i ^ e * Ψ = X i ^ M * P := by
     refine hτ ?_
-    simp only [map_mul, map_pow, aeval_X, hAevalEq5, hΦ, inv_pow]
+    simp only [map_mul, map_pow, aeval_X, hPsiEval, hΦ, inv_pow]
     rw [mul_left_comm, mul_left_comm (τ i ^ e), mul_inv_cancel₀ (pow_ne_zero e hτi), mul_one]
-  have hdeg := congrArg (degreeOf i) key
-  rw [mul_comm (X i ^ M), degreeOf_mul_X_self_pow_eq_add_of_ne_zero _ _ hP] at hdeg
+  have hDegCongr := congrArg (degreeOf i) key
+  rw [mul_comm (X i ^ M), degreeOf_mul_X_self_pow_eq_add_of_ne_zero _ _ hP] at hDegCongr
   have h2 := degreeOf_mul_le i (X i ^ e) Ψ
-  rw [hdeg, degreeOf_X_self_pow] at h2
+  rw [hDegCongr, degreeOf_X_self_pow] at h2
   omega
 
 end ArithmeticCore.Complete2.TraceIsBoundedPolynomial

@@ -13,9 +13,9 @@ namespace ArithmeticCore.SmoothCurveData.WeightedCopyFamily
 
 theorem smooth_fiber_existence_step : SmoothFiberExistenceStep := by
   open AlgebraicGeometry CategoryTheory Limits in
-  intro _ hSI hCS hSL Φ E _ t ht
+  intro _ hSI hCS hPhiSpec Φ E _ t ht
   let V : Φ.T.Opens := ⟨{τ | Φ.HasSmoothFiberAt τ}, (hCS Φ).2.1⟩
-  have : SmoothOfRelativeDimension 1 (Φ.π ∣_ V) := hSL Φ V (fun τ h => h)
+  have : SmoothOfRelativeDimension 1 (Φ.π ∣_ V) := hPhiSpec Φ V (fun τ h => h)
   have hr : Set.range t ⊆ Set.range V.ι := by
     rintro _ ⟨x, rfl⟩
     rw [Scheme.Opens.range_ι]

@@ -28,7 +28,7 @@ theorem triple_pair_dist_sq_le {d : DegreeTheory A} {C : ℝ} (hA : d.DegreeEsti
     (hρ : 0 < ρ) {δ : ℝ} (hδ : 2 + 2 * (l ^ 2 * Real.log q) / ρ ≤ δ) :
     dist (rationalTripleFiltration A (scaledCoordinateSumTriple A l q l₁ l₂ ρ)) (scaledPairFiltration A.toEquivariantModel l q l₁ l₂) ^ 2 ≤
       12 * δ * √(9 / 2 * (l ^ 2 * Real.log q)) + 9 * δ ^ 2 := by
-  obtain ⟨hs, hWitness⟩ := triple_pair_norms_and_gram A.toEquivariantModel l (by omega : 2 ≤ q) h
+  obtain ⟨hs, hTow⟩ := triple_pair_norms_and_gram A.toEquivariantModel l (by omega : 2 ≤ q) h
   set u := scaledPairFiltration A.toEquivariantModel l q l₁ l₂
   have up : MetricCone.norm2 (rationalTripleFiltration A (scaledCoordinateSumTriple A l q l₁ l₂ ρ)) ≤ MetricCone.norm2 u + 3 * δ := by
     have := approx_triple_norm_le_of_odd hA l hq ho h hρ
@@ -37,7 +37,7 @@ theorem triple_pair_dist_sq_le {d : DegreeTheory A} {C : ℝ} (hA : d.DegreeEsti
   have one : ∀ v, 3 / 2 * (l ^ 2 * Real.log q) - MetricCone.norm2 u * δ ≤ MetricCone.pairing2 (scaledCoordinateSumTriple A l q l₁ l₂ ρ v) u := fun v => by
     have h₁ := inner_sub_le_norm_mul_dist u (flipFirstBlock A.toEquivariantModel l q l₁ l₂ v) (scaledCoordinateSumTriple A l q l₁ l₂ ρ v)
     have h₂ := mul_le_mul_of_nonneg_left ((coordinate_approx_dist_le (A := A) (l := l) (by omega : 2 ≤ q) h hρ v).trans hδ) (normOf_nonneg u)
-    rw [MetricCone.inner_comm u, MetricCone.inner_comm u, (hWitness v).2, dist_comm] at h₁
+    rw [MetricCone.inner_comm u, MetricCone.inner_comm u, (hTow v).2, dist_comm] at h₁
     linarith
   have low := sum_gram_le_triple_gram (f := scaledCoordinateSumTriple A l q l₁ l₂ ρ) (fun v => isIntegerStep_discretize ρ _) u
   rw [Fin.sum_univ_three] at low
@@ -55,14 +55,14 @@ theorem reduced_triple_box_dist_le (P : Nat.Primes) {y f f' : Fin 3 → A.M.F} {
       2 * ∑ v, dist (A.restrictValue P (y v)) (w v) + (6 + 3 * δ + dist (rationalTripleFiltration A f) u) := by
   have red : ∀ x x', dist (A.restrictValue P x) (A.restrictValue P x') ≤ dist x x' := fun x x' => by
     simpa using (ArithmeticModel.lipschitz_reduce P).dist_le_mul x x'
-  have profile_le_add_abs : ∀ z z', dist (residueTripleFiltration A P z) (residueTripleFiltration A P z') ≤ ∑ v, dist (z v) (z' v) := fun z z' =>
+  have hDist : ∀ z z', dist (residueTripleFiltration A P z) (residueTripleFiltration A P z') ≤ ∑ v, dist (z v) (z' v) := fun z z' =>
     (dist_and_norm_charPGlued_le (A.res P).mass P standardThreePoints_injective z z' _).1
-  have component2 : ∀ v, dist (A.restrictValue P (y v ⊞₂ f v)) (w v ⊞₂ A.restrictValue P (f' v)) ≤
+  have hDistLe : ∀ v, dist (A.restrictValue P (y v ⊞₂ f v)) (w v ⊞₂ A.restrictValue P (f' v)) ≤
       dist (A.restrictValue P (y v)) (w v) + (1 + δ) := fun v => by
     have := dist_triangle (A.restrictValue P (y v ⊞₂ f v)) (A.restrictValue P (y v) ⊞₂ A.restrictValue P (f v)) (w v ⊞₂ A.restrictValue P (f' v))
     linarith [dist_box_eq_of_compatible (A.restrictValue P (y v)) (A.restrictValue P (f v)) (w v) (A.restrictValue P (f' v)), red (f v) (f' v), hδ v, h₁ v]
-  have s₁ := profile_le_add_abs (fun v => A.restrictValue P (y v ⊞₂ f v)) fun v => w v ⊞₂ A.restrictValue P (f' v)
-  have s₂ := profile_le_add_abs (fun v => A.restrictValue P (y v)) w
+  have s₁ := hDist (fun v => A.restrictValue P (y v ⊞₂ f v)) fun v => w v ⊞₂ A.restrictValue P (f' v)
+  have s₂ := hDist (fun v => A.restrictValue P (y v)) w
   have s₃ := dist_box_eq_of_compatible (A.restrictValue P (rationalTripleFiltration A y)) (A.restrictValue P (rationalTripleFiltration A f)) (residueTripleFiltration A P w) (A.restrictValue P u)
   have s₄ := dist_triangle (A.restrictValue P (rationalTripleFiltration A y)) (residueTripleFiltration A P fun v => A.restrictValue P (y v)) (residueTripleFiltration A P w)
   have s₅ := dist_triangle4 (residueTripleFiltration A P fun v => w v ⊞₂ A.restrictValue P (f' v)) (A.restrictValue P (rationalTripleFiltration A y ⊞₂ rationalTripleFiltration A f))
@@ -71,6 +71,6 @@ theorem reduced_triple_box_dist_le (P : Nat.Primes) {y f f' : Fin 3 → A.M.F} {
     (residueTripleFiltration A P fun v => A.restrictValue P (y v ⊞₂ f v))
   rw [add, dist_comm] at h₂
   rw [Fin.sum_univ_three] at s₁ s₂ ⊢
-  linarith [component2 0, component2 1, component2 2, red (rationalTripleFiltration A f) u]
+  linarith [hDistLe 0, hDistLe 1, hDistLe 2, red (rationalTripleFiltration A f) u]
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm

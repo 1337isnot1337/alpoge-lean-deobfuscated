@@ -110,7 +110,7 @@ theorem mul_eq_of_shifted_inverse {t t₀ : K} {e : F} (ht : t * (t₀ - algebra
 
 theorem adjoin_shifted_inverse_eq {t t₀ : K} {e : F} (ht : t * (t₀ - algebraMap F K e) = 1) :
     F⟮t⟯ = F⟮t₀⟯ := by
-  have hPos12 : t ≠ 0 := left_ne_zero_of_mul_eq_one ht
+  have htNe18 : t ≠ 0 := left_ne_zero_of_mul_eq_one ht
   have h₀ : t₀ = algebraMap F K e + t⁻¹ := by
     field_simp
     linear_combination ht
@@ -124,15 +124,15 @@ theorem adjoin_shifted_inverse_eq {t t₀ : K} {e : F} (ht : t * (t₀ - algebra
 theorem is_model_monic_reciprocal {P₀ : F[X][X]} {t₀ y₀ t : K} {g : ℕ} {e : F}
     (hP₀ : importedIsModel P₀ t₀ y₀) (hIndexWeightEq : DegreeLe2 P₀ g) (ht : t * (t₀ - algebraMap F K e) = 1) :
     importedIsModel (monicReciprocalModel P₀ g e) t (aeval t₀ P₀.leadingCoeff * y₀ * t ^ g) := by
-  have hPos12 : t ≠ 0 := left_ne_zero_of_mul_eq_one ht
+  have htNe18 : t ≠ 0 := left_ne_zero_of_mul_eq_one ht
   have hadj := adjoin_shifted_inverse_eq ht
   have hP0 : P₀ ≠ 0 := fun h => by simpa [h] using hP₀.natDegree_pos
   have hα : aeval t₀ P₀.leadingCoeff ≠ 0 := fun h =>
     hP₀.transcendental ⟨_, leadingCoeff_ne_zero.mpr hP0, h⟩
-  obtain ⟨-, hDegreeEq3⟩ := monic_reciprocal_model_degree P₀ g e
+  obtain ⟨-, hP0Spec⟩ := monic_reciprocal_model_degree P₀ g e
   refine ⟨fun h => hP₀.transcendental ?_, ?_,
     monic_reciprocal_model_root (mul_eq_of_shifted_inverse ht) hIndexWeightEq hP₀.natDegree_pos hP₀.root,
-    hDegreeEq3 ▸ hP₀.natDegree_pos, ?_⟩
+    hP0Spec ▸ hP₀.natDegree_pos, ?_⟩
   · have h₀ : t₀ = algebraMap F K e + t⁻¹ := by
       field_simp
       linear_combination ht
@@ -154,7 +154,7 @@ theorem is_model_monic_reciprocal {P₀ : F[X][X]} {t₀ y₀ t : K} {g : ℕ} {
         field_simp
       have hq := div_mem hy (mul_mem hα' (pow_mem htm g))
       rwa [← hz] at hq
-  · rw [hDegreeEq3, hP₀.natDegree_eq, hadj]
+  · rw [hP0Spec, hP₀.natDegree_eq, hadj]
 
 theorem log_height_nat_cast_le {L : Type} [Field L] [NumberField L] (n : ℕ) :
     Height.logHeight₁ (n : L) ≤ finrank ℚ L * n := by
@@ -221,7 +221,7 @@ theorem ht_sum_le_log_card_add_sum_ht2 {ι : Type} (s : Finset ι) (x : ι → F
 
 theorem coeff_height_bound_mul {r s : F[X]} {D x a b : ℕ} {H : ℝ} (hH : 0 ≤ H) (hx : 3 ≤ x)
     (hD : 2 * D + 1 ≤ x) (hr : CoeffHeightBound r (x ^ a * (1 + H))) (hs : CoeffHeightBound s (x ^ b * (1 + H)))
-    (hrd : r.natDegree ≤ D) (hs2 : s.natDegree ≤ D) :
+    (hrd : r.natDegree ≤ D) (hsDeg : s.natDegree ≤ D) :
     CoeffHeightBound (r * s) (x ^ (a + b + 2) * (1 + H)) := by
   intro j
   have hpos : (0 : ℝ) ≤ x ^ (a + b + 2) * (1 + H) := by positivity
@@ -235,7 +235,7 @@ theorem coeff_height_bound_mul {r s : F[X]} {D x a b : ℕ} {H : ℝ} (hH : 0 �
       have := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < ((j + 1 : ℕ) : ℝ))
       push_cast at this ⊢
       nlinarith
-    have hEstimate20 : (j + 1) * (x ^ a + x ^ b + 1) ≤ x ^ (a + b + 2) := by
+    have hPowNat : (j + 1) * (x ^ a + x ^ b + 1) ≤ x ^ (a + b + 2) := by
       have h1 : x ^ a ≤ x ^ (a + b) := Nat.pow_le_pow_right (by omega) (by omega)
       have h2 : x ^ b ≤ x ^ (a + b) := Nat.pow_le_pow_right (by omega) (by omega)
       have h3 : 1 ≤ x ^ (a + b) := Nat.one_le_pow _ _ (by omega)
@@ -245,11 +245,11 @@ theorem coeff_height_bound_mul {r s : F[X]} {D x a b : ℕ} {H : ℝ} (hH : 0 �
       calc (j + 1) * (x ^ a + x ^ b + 1) ≤ x * (3 * x ^ (a + b)) :=
             Nat.mul_le_mul h5 (by omega)
         _ ≤ x * (x * x ^ (a + b)) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hx)
-    have hProductLe4 : ((j + 1 : ℕ) : ℝ) * ((x : ℝ) ^ a + (x : ℝ) ^ b + 1) ≤ (x : ℝ) ^ (a + b + 2) := by
-      exact_mod_cast hEstimate20
+    have hPowReal : ((j + 1 : ℕ) : ℝ) * ((x : ℝ) ^ a + (x : ℝ) ^ b + 1) ≤ (x : ℝ) ^ (a + b + 2) := by
+      exact_mod_cast hPowNat
     have hOneH : 0 ≤ 1 + H := by linarith
-    push_cast at hProductLe4 hLogBound28 ⊢
-    have hm := mul_le_mul_of_nonneg_right hProductLe4 hOneH
+    push_cast at hPowReal hLogBound28 ⊢
+    have hm := mul_le_mul_of_nonneg_right hPowReal hOneH
     linarith [hLogBound28, hm]
   · rw [coeff_eq_zero_of_natDegree_lt ((natDegree_mul_le).trans_lt (by omega)), ht_zero]
     exact hpos
@@ -321,7 +321,7 @@ theorem coeff_height_bound_sum_range {m x a : ℕ} {H : ℝ} (hH : 0 ≤ H) (hx 
   have f1 : (m : ℝ) * (x ^ a * (1 + H)) ≤ x * (x ^ a * (1 + H)) :=
     mul_le_mul_of_nonneg_right hm' (by linarith)
   have f2 : (m : ℝ) ≤ x * (x ^ a * (1 + H)) := by nlinarith
-  have hCombined3 : 2 * (x * (x ^ a * (1 + H))) ≤ x * (x * (x ^ a * (1 + H))) :=
+  have hTwoX : 2 * (x * (x ^ a * (1 + H))) ≤ x * (x * (x ^ a * (1 + H))) :=
     mul_le_mul_of_nonneg_right hx' (by positivity)
   have e1 : (x : ℝ) ^ a * x * x * (1 + H) = x * (x * (x ^ a * (1 + H))) := by ring
   rw [e1]
@@ -347,11 +347,11 @@ theorem coeff_height_bound_shifted_reciprocal {r : F[X]} {N e x a : ℕ} {H : �
   unfold shiftedReciprocal
   refine coeff_height_bound_sum_range (a := a + 3 * N + 1) hH (by omega) (by omega) _ fun k hk => ?_
   have hk' : k ≤ N := (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)).trans hrd
-  have hLin2 := coeff_height_bound_linear (F := F) hH he (H := H)
-  have hPowBound8 := coeff_height_bound_pow hH hx hD hLin2 ((natDegree_add_le _ _).trans (max_le
+  have hHeightPoly := coeff_height_bound_linear (F := F) hH he (H := H)
+  have hCoeffHeight := coeff_height_bound_pow hH hx hD hHeightPoly ((natDegree_add_le _ _).trans (max_le
     ((natDegree_C_mul_le _ _).trans natDegree_X_le) (by simp))) k (by omega) hN
-  have hPowBound3 := coeff_height_bound_mono_exponent hH (by omega) (show k * (1 + 2) ≤ 3 * N by omega) hPowBound8
-  have hC := coeff_height_bound_C_mul hH (by omega) (hr k) hPowBound3
+  have hTowerBound := coeff_height_bound_mono_exponent hH (by omega) (show k * (1 + 2) ≤ 3 * N by omega) hCoeffHeight
+  have hC := coeff_height_bound_C_mul hH (by omega) (hr k) hTowerBound
   rw [show a + 3 * N + 1 = a + 3 * N + 1 from rfl]
   exact coeff_height_bound_mul_X_pow (by positivity) hC _
 

@@ -51,7 +51,7 @@ theorem norm_translate_product_le_pow {p : ℕ} [Fact p.Prime] {t : ZMod p} {N A
       ‖R ψ (g • z₁) (h • z₂) * T₁ (g • z₁) * T₂ (h • z₂)‖ ≤ C * ε ^ (N * s.card) := by
   classical
   set μ := N * s.card with hμ
-  have hWeighted2 : Continuous fun q : ℍ × ℍ => R ψ q.1 q.2 := by
+  have hContR : Continuous fun q : ℍ × ℍ => R ψ q.1 q.2 := by
     have hn : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hR.pos.2.ne'
     have hb : ∀ i, Continuous (b i) := fun i => (hR.expansion i).1.continuous
     have heq : (fun q : ℍ × ℍ => R ψ q.1 q.2) =
@@ -64,28 +64,28 @@ theorem norm_translate_product_le_pow {p : ℕ} [Fact p.Prime] {t : ZMod p} {N A
   have hR₁ : ∀ δ : SL(2, ℤ), δ.1.map ((↑) : ℤ → ZMod p) = 1 → ∀ w₁ w₂,
       R ψ (δ • w₁) w₂ = R ψ w₁ w₂ := by
     intro δ hδ w₁ w₂
-    rw [(hR.center_equivariant ψ δ 1 w₁ w₂ hψ).2, hδ, mul_one]
+    rw [(hR.transport7 ψ δ 1 w₁ w₂ hψ).2, hδ, mul_one]
   have hR₂ : ∀ δ : SL(2, ℤ), δ.1.map ((↑) : ℤ → ZMod p) = 1 → ∀ w₁ w₂,
       R ψ w₁ (δ • w₂) = R ψ w₁ w₂ := by
     intro δ hδ w₁ w₂
-    have h := (hR.center_equivariant ψ 1 δ w₁ w₂ hψ).1
+    have h := (hR.transport7 ψ 1 δ w₁ w₂ hψ).1
     rwa [hδ, one_mul] at h
-  obtain ⟨rR, hrR, hMReal⟩ := exists_radius_norm_le_add_one hWeighted2 (g • τ₁, h • τ₂)
+  obtain ⟨rR, hrR, hBall⟩ := exists_radius_norm_le_add_one hContR (g • τ₁, h • τ₂)
   obtain ⟨r₁, hr₁, hM₁⟩ := exists_radius_norm_le_add_one hc₁ (g • τ₁)
   obtain ⟨r₂, hr₂, hM₂⟩ := exists_radius_norm_le_add_one hc₂ (h • τ₂)
-  set IsConjugateAtLevel := ‖R ψ (g • τ₁) (h • τ₂)‖ + 1 with hRNormDef
+  set boundR := ‖R ψ (g • τ₁) (h • τ₂)‖ + 1 with hRNormDef
   set M₁ := ‖T₁ (g • τ₁)‖ + 1 with hMOneDef2
   set M₂ := ‖T₂ (h • τ₂)‖ + 1 with hMTwoDef
-  have hbAux2 : ∀ z₁ z₂ : ℍ, dist z₁ τ₁ < rR → dist z₂ τ₂ < rR → ‖R ψ (g • z₁) (h • z₂)‖ ≤ IsConjugateAtLevel := by
+  have hRBound : ∀ z₁ z₂ : ℍ, dist z₁ τ₁ < rR → dist z₂ τ₂ < rR → ‖R ψ (g • z₁) (h • z₂)‖ ≤ boundR := by
     intro z₁ z₂ h₁ h₂
-    refine hMReal (g • z₁, h • z₂) ?_
+    refine hBall (g • z₁, h • z₂) ?_
     rw [Prod.dist_eq, dist_modular_smul, dist_modular_smul]
     exact max_lt h₁ h₂
   have hb₁ : ∀ z₁ : ℍ, dist z₁ τ₁ < r₁ → ‖T₁ (g • z₁)‖ ≤ M₁ := fun z₁ h₁ =>
     hM₁ _ (by rwa [dist_modular_smul])
   have hb₂ : ∀ z₂ : ℍ, dist z₂ τ₂ < r₂ → ‖T₂ (h • z₂)‖ ≤ M₂ := fun z₂ h₂ =>
     hM₂ _ (by rwa [dist_modular_smul])
-  have hUpper : ∃ C r₀ : ℝ, 0 < r₀ ∧ ∀ (z₁ z₂ : ℍ) (ε : ℝ), ε < r₀ → dist z₁ τ₁ ≤ ε →
+  have hLocalBound : ∃ C r₀ : ℝ, 0 < r₀ ∧ ∀ (z₁ z₂ : ℍ) (ε : ℝ), ε < r₀ → dist z₁ τ₁ ≤ ε →
       dist z₂ τ₂ ≤ ε → ‖R ψ (g • z₁) (h • z₂) * T₁ (g • z₁) * T₂ (h • z₂)‖ ≤ C * ε ^ μ := by
     by_cases hA₁ : ∃ δ : SL(2, ℤ), δ.1.map ((↑) : ℤ → ZMod p) = 1 ∧ δ • τ₁ = g • τ₁
     · by_cases hA₂ : ∃ δ : SL(2, ℤ), δ.1.map ((↑) : ℤ → ZMod p) = 1 ∧ δ • τ₂ = h • τ₂
@@ -97,7 +97,7 @@ theorem norm_translate_product_le_pow {p : ℕ} [Fact p.Prime] {t : ZMod p} {N A
         have hε₀ : ε < r₀ := hε.trans_le (min_le_left _ _)
         have hε₁ : ε < r₁ := hε.trans_le ((min_le_right _ _).trans (min_le_left _ _))
         have hε₂ : ε < r₂ := hε.trans_le ((min_le_right _ _).trans (min_le_right _ _))
-        have hBezout2 : R ψ (g • z₁) (h • z₂) = R ψ (δ₁⁻¹ • g • z₁) (δ₂⁻¹ • h • z₂) := by
+        have hRInvariant : R ψ (g • z₁) (h • z₂) = R ψ (δ₁⁻¹ • g • z₁) (δ₂⁻¹ • h • z₂) := by
           symm
           rw [← hR₁ δ₁ hδ₁, smul_inv_smul, ← hR₂ δ₂ hδ₂, smul_inv_smul]
         have hd₁ : dist (δ₁⁻¹ • g • z₁) τ₁ ≤ ε := by
@@ -106,27 +106,27 @@ theorem norm_translate_product_le_pow {p : ℕ} [Fact p.Prime] {t : ZMod p} {N A
         have hd₂ : dist (δ₂⁻¹ • h • z₂) τ₂ ≤ ε := by
           rw [show τ₂ = δ₂⁻¹ • h • τ₂ by rw [← hτ₂, inv_smul_smul], dist_modular_smul, dist_modular_smul]
           exact h₂
-        refine (norm_mul_mul_le_of_norm_le (hBezout2 ▸ hC _ _ ε hε₀ hd₁ hd₂) (hb₁ z₁ (h₁.trans_lt hε₁))
+        refine (norm_mul_mul_le_of_norm_le (hRInvariant ▸ hC _ _ ε hε₀ hd₁ hd₂) (hb₁ z₁ (h₁.trans_lt hε₁))
           (hb₂ z₂ (h₂.trans_lt hε₂))).trans_eq ?_
         ring
       · obtain ⟨C, r₀, hr₀, hC⟩ := hv₂ h fun δ hδ he => hA₂ ⟨δ, hδ, he⟩
-        refine ⟨IsConjugateAtLevel * M₁ * C, min r₀ (min rR r₁), lt_min hr₀ (lt_min hrR hr₁),
+        refine ⟨boundR * M₁ * C, min r₀ (min rR r₁), lt_min hr₀ (lt_min hrR hr₁),
           fun z₁ z₂ ε hε h₁ h₂ => ?_⟩
         have hε₀ : ε < r₀ := hε.trans_le (min_le_left _ _)
-        have hEpsR : ε < rR := hε.trans_le ((min_le_right _ _).trans (min_le_left _ _))
+        have hEpsLt3 : ε < rR := hε.trans_le ((min_le_right _ _).trans (min_le_left _ _))
         have hε₁ : ε < r₁ := hε.trans_le ((min_le_right _ _).trans (min_le_right _ _))
-        refine (norm_mul_mul_le_of_norm_le (hbAux2 z₁ z₂ (h₁.trans_lt hEpsR) (h₂.trans_lt hEpsR))
+        refine (norm_mul_mul_le_of_norm_le (hRBound z₁ z₂ (h₁.trans_lt hEpsLt3) (h₂.trans_lt hEpsLt3))
           (hb₁ z₁ (h₁.trans_lt hε₁)) (hC _ ε hε₀ (by rwa [dist_modular_smul]))).trans_eq ?_
         ring
     · obtain ⟨C, r₀, hr₀, hC⟩ := hv₁ g fun δ hδ he => hA₁ ⟨δ, hδ, he⟩
-      refine ⟨IsConjugateAtLevel * C * M₂, min r₀ (min rR r₂), lt_min hr₀ (lt_min hrR hr₂),
+      refine ⟨boundR * C * M₂, min r₀ (min rR r₂), lt_min hr₀ (lt_min hrR hr₂),
         fun z₁ z₂ ε hε h₁ h₂ => ?_⟩
       have hε₀ : ε < r₀ := hε.trans_le (min_le_left _ _)
-      have hEpsR : ε < rR := hε.trans_le ((min_le_right _ _).trans (min_le_left _ _))
+      have hEpsLt3 : ε < rR := hε.trans_le ((min_le_right _ _).trans (min_le_left _ _))
       have hε₂ : ε < r₂ := hε.trans_le ((min_le_right _ _).trans (min_le_right _ _))
-      refine (norm_mul_mul_le_of_norm_le (hbAux2 z₁ z₂ (h₁.trans_lt hEpsR) (h₂.trans_lt hEpsR))
+      refine (norm_mul_mul_le_of_norm_le (hRBound z₁ z₂ (h₁.trans_lt hEpsLt3) (h₂.trans_lt hEpsLt3))
         (hC _ ε hε₀ (by rwa [dist_modular_smul])) (hb₂ z₂ (h₂.trans_lt hε₂))).trans_eq ?_
       ring
-  exact hUpper
+  exact hLocalBound
 
 end ArithmeticResults

@@ -42,28 +42,28 @@ private theorem laurent_X_uniformizer :
   rw [coeff_single_of_ne (by omega)]
 
 private theorem eq_one_of_pow_eq_one_of_const_coeff_one {a : ℕ} (hunit : IsUnit (a : R)) {v : PowerSeries R}
-    (hNz2 : PowerSeries.constantCoeff v = 1) (hva : v ^ a = 1) : v = 1 := by
-  have hGeom := geom_sum_mul v a
-  rw [hva, sub_self] at hGeom
+    (hConstCoeff10 : PowerSeries.constantCoeff v = 1) (hva : v ^ a = 1) : v = 1 := by
+  have hGeomSumMul := geom_sum_mul v a
+  rw [hva, sub_self] at hGeomSumMul
   have hsum : IsUnit (∑ i ∈ Finset.range a, v ^ i) := by
     rw [PowerSeries.isUnit_iff_constantCoeff]
-    simpa [map_sum, hNz2] using hunit
-  exact sub_eq_zero.mp ((hsum.mul_right_eq_zero).mp hGeom)
+    simpa [map_sum, hConstCoeff10] using hunit
+  exact sub_eq_zero.mp ((hsum.mul_right_eq_zero).mp hGeomSumMul)
 
 theorem root_from_scaled_autos : RootFromScaledAutos := by
-  intro hex hGrowthAux3 R _ a y ha hunit hy
+  intro hex hUniq R _ a y ha hunit hy
   have hs := laurent_X_uniformizer (R := R)
   have hsa := single_one_pow_mul_single_neg_eq_one2 (R := R) a
-  have hBase4 : ((1 : Rˣ) : R) = 1 := Units.val_one
+  have hUnitOneVal : ((1 : Rˣ) : R) = 1 := Units.val_one
   have uniq : ∀ Φ₁ Φ₂ : R⸨X⸩ ≃ₐ[R] R⸨X⸩, IsLeadingScaledAuto 1 Φ₁ → Φ₁ y = single (-(a : ℤ)) 1 → IsLeadingScaledAuto 1 Φ₂ →
       Φ₂ y = single (-(a : ℤ)) 1 → Φ₂ = Φ₁ := by
     intro Φ₁ Φ₂ h₁ hPhiFirstValue h₂ hPhiSecondValue
-    have h₁s : IsLeadingScaledAuto 1⁻¹ Φ₁.symm := (((hGrowthAux3 R).2 1).2 Φ₁ h₁).1
+    have h₁s : IsLeadingScaledAuto 1⁻¹ Φ₁.symm := (((hUniq R).2 1).2 Φ₁ h₁).1
     have hθ : IsLeadingScaledAuto 1 (Φ₁.symm.trans Φ₂) := by
-      have := (((hGrowthAux3 R).2 1⁻¹).2 Φ₁.symm h₁s).2.1 1 Φ₂ h₂
+      have := (((hUniq R).2 1⁻¹).2 Φ₁.symm h₁s).2.1 1 Φ₂ h₂
       rwa [inv_one, one_mul] at this
     set θ := Φ₁.symm.trans Φ₂ with hThetaDef
-    have haSpec2 : θ (single (-(a : ℤ)) 1) = single (-(a : ℤ)) 1 := by
+    have hThetaFixNegMonomial : θ (single (-(a : ℤ)) 1) = single (-(a : ℤ)) 1 := by
       rw [hThetaDef, AlgEquiv.trans_apply, ← hPhiFirstValue, AlgEquiv.symm_apply_apply, hPhiSecondValue, hPhiFirstValue]
     set t := θ (single 1 1) with ht
     have htc := hθ 1 (single 1 1) hs.2
@@ -72,21 +72,21 @@ theorem root_from_scaled_autos : RootFromScaledAutos := by
     have hV0 : PowerSeries.constantCoeff V = 1 := by
       rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, hVDef, PowerSeries.coeff_mk, Nat.cast_zero, zero_add, ht, htc.2, hs.1]
       simp
-    have hPowAux4 : t ^ a * single (-(a : ℤ)) 1 = 1 := by
-      rw [ht, ← map_pow, ← haSpec2, ← map_mul, hsa, map_one]
-    have extended_coordinate_height_bounds : V ^ a = 1 := by
+    have hPowMulSingle : t ^ a * single (-(a : ℤ)) 1 = 1 := by
+      rw [ht, ← map_pow, ← hThetaFixNegMonomial, ← map_mul, hsa, map_one]
+    have hVPowOne : V ^ a = 1 := by
       apply ofPowerSeries_injective (Γ := ℤ)
       rw [map_pow, map_one]
-      rw [htV, mul_pow] at hPowAux4
+      rw [htV, mul_pow] at hPowMulSingle
       calc ofPowerSeries ℤ R V ^ a
           = (single (1 : ℤ) (1 : R) ^ a * single (-(a : ℤ)) 1) * ofPowerSeries ℤ R V ^ a := by
             rw [hsa, one_mul]
-        _ = 1 := by rw [← hPowAux4]; ring
-    have hV : V = 1 := eq_one_of_pow_eq_one_of_const_coeff_one hunit hV0 extended_coordinate_height_bounds
-    have htSpec : θ (single 1 1) = single 1 1 := by
+        _ = 1 := by rw [← hPowMulSingle]; ring
+    have hV : V = 1 := eq_one_of_pow_eq_one_of_const_coeff_one hunit hV0 hVPowOne
+    have hThetaFixSingle : θ (single 1 1) = single 1 1 := by
       rw [← ht, htV, hV, (ofPowerSeries ℤ R).map_one, mul_one]
     have hThetaRefl : θ = AlgEquiv.refl :=
-      (hex R 1 (single 1 1) (by rw [hBase4]; exact hs.1) hs.2).unique ⟨hθ, htSpec⟩ ⟨(hGrowthAux3 R).1, rfl⟩
+      (hex R 1 (single 1 1) (by rw [hUnitOneVal]; exact hs.1) hs.2).unique ⟨hθ, hThetaFixSingle⟩ ⟨(hUniq R).1, rfl⟩
     refine AlgEquiv.ext fun x => ?_
     have hx := congrArg (fun Θ : R⸨X⸩ ≃ₐ[R] R⸨X⸩ => Θ (Φ₁ x)) hThetaRefl
     simpa [hThetaDef] using hx
@@ -125,22 +125,22 @@ theorem root_from_scaled_autos : RootFromScaledAutos := by
     rw [zero_add] at h
     rw [hwDef, h, one_mul, ← Nat.cast_zero, ofPowerSeries_apply_coeff, PowerSeries.coeff_zero_eq_constantCoeff_apply,
       hqDef2, PowerSeries.constantCoeff_invOfUnit, inv_one]
-  have hSmallDiff : ∀ n < (1 : ℤ), w.coeff n = 0 := by
+  have hCoeffBelowOne : ∀ n < (1 : ℤ), w.coeff n = 0 := by
     intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by ring⟩
     rw [hwDef, coeff_single_mul_add, of_power_series_coeff_neg _ (by omega), mul_zero]
-  obtain ⟨Ψ, ⟨hΨ, hPsi11⟩, -⟩ := hex R 1 w hw1 hSmallDiff
+  obtain ⟨Ψ, ⟨hΨ, hPsiMap⟩, -⟩ := hex R 1 w hw1 hCoeffBelowOne
   have hΦ : IsLeadingScaledAuto 1 Ψ.symm := by
-    have := (((hGrowthAux3 R).2 1).2 Ψ hΨ).1
+    have := (((hUniq R).2 1).2 Ψ hΨ).1
     rwa [inv_one] at this
-  have hImageY : Ψ.symm y = single (-(a : ℤ)) 1 := by
+  have hPsiSymmY : Ψ.symm y = single (-(a : ℤ)) 1 := by
     apply Ψ.injective
     rw [AlgEquiv.apply_symm_apply]
     have h₁ : Ψ (single (-(a : ℤ)) 1) * w ^ a = 1 := by
-      rw [← hPsi11, ← map_pow, ← map_mul, mul_comm, hsa, map_one]
+      rw [← hPsiMap, ← map_pow, ← map_mul, mul_comm, hsa, map_one]
     calc y = y * (Ψ (single (-(a : ℤ)) 1) * w ^ a) := by rw [h₁, mul_one]
       _ = (w ^ a * y) * Ψ (single (-(a : ℤ)) 1) := by ring
       _ = Ψ (single (-(a : ℤ)) 1) := by rw [hw, one_mul]
-  exact ⟨Ψ.symm, ⟨hΦ, hImageY⟩, fun Φ₂ ⟨h₂, hPhiSecondValue⟩ => uniq _ _ hΦ hImageY h₂ hPhiSecondValue⟩
+  exact ⟨Ψ.symm, ⟨hΦ, hPsiSymmY⟩, fun Φ₂ ⟨h₂, hPhiSecondValue⟩ => uniq _ _ hΦ hPsiSymmY h₂ hPhiSecondValue⟩
 
 end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations

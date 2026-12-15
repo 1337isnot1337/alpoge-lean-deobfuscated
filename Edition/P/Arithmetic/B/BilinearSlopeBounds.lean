@@ -117,7 +117,7 @@ theorem slope_bounded_quotient (hQ : AdelicDegreeOfImage) (hD : AdelicSubspaceRe
   unfold IsSlopeBounded
   intro X hX
   have hYW : W ⊓ X.comap S.mkQ ≤ W := inf_le_left
-  have hExpansion2 : S ≤ W ⊓ X.comap S.mkQ := by
+  have hSLe : S ≤ W ⊓ X.comap S.mkQ := by
     refine le_inf hS fun x hx => ?_
     show S.mkQ x ∈ X
     rw [Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero S).mpr hx]
@@ -131,7 +131,7 @@ theorem slope_bounded_quotient (hQ : AdelicDegreeOfImage) (hD : AdelicSubspaceRe
       exact Submodule.mem_map_of_mem ⟨hw, hx⟩
   have hY : HasGaloisOrthonormalBasis ν (W ⊓ X.comap S.mkQ) := hD L Ω t hb V V V ν W _ hW hYW
   obtain ⟨-, h1, d1⟩ := quotient_orthonormal_covolume hQ hb ν hW hS
-  obtain ⟨-, h2, d2⟩ := quotient_orthonormal_covolume hQ hb ν hY hExpansion2
+  obtain ⟨-, h2, d2⟩ := quotient_orthonormal_covolume hQ hb ν hY hSLe
   have hc : avgLogCovolume (fun b => quotientNorm2 (ν b) S.mkQ W) X =
       avgLogCovolume (fun b => quotientNorm2 (ν b) S.mkQ (W ⊓ X.comap S.mkQ)) X :=
     degree_congr fun b y hy => quotient_norm_eq_of_preimage_subset (ν b) S.mkQ hYW (fun v hWitness hfv => ⟨hWitness, hfv⟩) hy
@@ -141,34 +141,34 @@ theorem slope_bounded_quotient (hQ : AdelicDegreeOfImage) (hD : AdelicSubspaceRe
   linarith
 
 theorem bilinear_image_slope_bound (hN : NormScalingInvarianceAll) (hM : ScaledPointStructure) (hD : AdelicSubspaceRestricts) (hL : AdelicDegreeOfLine) (hQ : AdelicDegreeOfImage)
-    (hEval3 : AdelicImageDegreeBound) (hS : ExistsVectorNearAverage) (hb : FunctionFieldBase L t) {V' : Type} [AddCommGroup V'] [Module Ω V']
+    (hHeightMap : AdelicImageDegreeBound) (hS : ExistsVectorNearAverage) (hb : FunctionFieldBase L t) {V' : Type} [AddCommGroup V'] [Module Ω V']
     (ν' : NormalizedPlace L t → V' → ℝ≥0) (W' : Submodule Ω V') (a a' ε : ℝ) (hε : 0 < ε)
     (hW' : HasGaloisOrthonormalBasis ν' W') (hn' : IsSlopeBounded ν' W' a') :
     ∀ (n : ℕ) (V V'' : Type) [AddCommGroup V] [Module Ω V] [AddCommGroup V''] [Module Ω V'']
-      (ν : NormalizedPlace L t → V → ℝ≥0) (extendedNorm : NormalizedPlace L t → V'' → ℝ≥0) (g : V →ₗ[Ω] V' →ₗ[Ω] V'')
+      (ν : NormalizedPlace L t → V → ℝ≥0) (baseSpace : NormalizedPlace L t → V'' → ℝ≥0) (g : V →ₗ[Ω] V' →ₗ[Ω] V'')
       (W : Submodule Ω V), finrank Ω W = n → HasGaloisOrthonormalBasis ν W → IsSlopeBounded ν W a →
-      HasGaloisOrthonormalBasis extendedNorm (Submodule.map₂ g W W') →
-      (∀ b, ∀ v ∈ W, ∀ v' ∈ W', extendedNorm b (g v v') ≤ ν b v * ν' b v') →
-      -((a + a' + ε) * finrank Ω (Submodule.map₂ g W W')) ≤ avgLogCovolume extendedNorm (Submodule.map₂ g W W') := by
+      HasGaloisOrthonormalBasis baseSpace (Submodule.map₂ g W W') →
+      (∀ b, ∀ v ∈ W, ∀ v' ∈ W', baseSpace b (g v v') ≤ ν b v * ν' b v') →
+      -((a + a' + ε) * finrank Ω (Submodule.map₂ g W W')) ≤ avgLogCovolume baseSpace (Submodule.map₂ g W W') := by
   have := finiteDimensional_of_galois_orthonormal hW'
   intro n
   induction n with
   | zero =>
-    intro V V'' _ _ _ _ ν extendedNorm g W hr hW hn hU hg
+    intro V V'' _ _ _ _ ν baseSpace g W hr hW hn hU hg
     have := finiteDimensional_of_galois_orthonormal hW
     have : W = ⊥ := Submodule.finrank_eq_zero.mp hr
     subst this
     rw [Submodule.map₂_bot_left, degree_bot6 hM hb, finrank_bot]
     simp
   | succ n ih =>
-    intro V V'' _ _ _ _ ν extendedNorm g W hr hW hn hU hg
+    intro V V'' _ _ _ _ ν baseSpace g W hr hW hn hU hg
     have := finiteDimensional_of_galois_orthonormal hW
-    have hWNeZero : W ≠ ⊥ := by
+    have hWNeBot : W ≠ ⊥ := by
       intro h
       rw [h, finrank_bot] at hr
       exact Nat.succ_ne_zero n hr.symm
-    obtain ⟨v, hW2, hNz2, hMulAux⟩ := hS L Ω t hb V V V ν W ε hW hWNeZero hε
-    have hFactor : -a ≤ avgLogCovolume ν W / finrank Ω W := by
+    obtain ⟨v, hvMemW, hvBound, hvSlope⟩ := hS L Ω t hb V V V ν W ε hW hWNeBot hε
+    have hNegALe : -a ≤ avgLogCovolume ν W / finrank Ω W := by
       have h0 := hn ⊥ bot_le
       rw [degree_bot6 hM hb, finrank_bot] at h0
       have hpos : (0 : ℝ) < finrank Ω W := by
@@ -177,30 +177,30 @@ theorem bilinear_image_slope_bound (hN : NormScalingInvarianceAll) (hM : ScaledP
       rw [le_div_iff₀ hpos]
       push_cast at h0
       linarith
-    have hDistBound17 : -a - ε ≤ vectorDegree ν v := by linarith
-    have hMapAux15 : W'.map (g v) ≤ Submodule.map₂ g W W' := by
+    have hSlopeLower : -a - ε ≤ vectorDegree ν v := by linarith
+    have hMapLe : W'.map (g v) ≤ Submodule.map₂ g W W' := by
       rw [Submodule.map_le_iff_le_comap]
       intro x hx
-      exact Submodule.apply_mem_map₂ g hW2 hx
-    have hA₁ : HasGaloisOrthonormalBasis extendedNorm (W'.map (g v)) := hD L Ω t hb V'' V'' V'' extendedNorm _ _ hU hMapAux15
-    have hSAux := hL L Ω t hb V V V ν W v hW hW2 hNz2
-    have hMapEq12 := hEval3 L Ω t hb V' V'' V' ν' extendedNorm (g v) W' (fun b => ν b v) hW' hA₁
-      (fun b => norm_pos_of_mem_ne_zero (hW.1 b) hW2 hNz2) hSAux.1 (fun b v' hv' => hg b v hW2 v' hv')
+      exact Submodule.apply_mem_map₂ g hvMemW hx
+    have hA₁ : HasGaloisOrthonormalBasis baseSpace (W'.map (g v)) := hD L Ω t hb V'' V'' V'' baseSpace _ _ hU hMapLe
+    have hLApply := hL L Ω t hb V V V ν W v hW hvMemW hvBound
+    have hQuotBound := hHeightMap L Ω t hb V' V'' V' ν' baseSpace (g v) W' (fun b => ν b v) hW' hA₁
+      (fun b => norm_pos_of_mem_ne_zero (hW.1 b) hvMemW hvBound) hLApply.1 (fun b v' hv' => hg b v hvMemW v' hv')
     have hr₁ := finrank_map_add_finrank_inf_ker3 (g v) W'
     have hn₁ := hn' (W' ⊓ LinearMap.ker (g v)) inf_le_left
-    have hDegreeAux : -((a + a' + ε) * finrank Ω (W'.map (g v))) ≤ avgLogCovolume extendedNorm (W'.map (g v)) := by
+    have hMapBound : -((a + a' + ε) * finrank Ω (W'.map (g v))) ≤ avgLogCovolume baseSpace (W'.map (g v)) := by
       have e1 : (finrank Ω W' : ℝ) - finrank Ω (W' ⊓ LinearMap.ker (g v) : Submodule Ω V') =
           finrank Ω (W'.map (g v)) := by
         rw [← hr₁]
         push_cast
         ring
       rw [e1] at hn₁
-      have hVEq : vectorDegree ν v = mean2 fun b => size2 (ν b v) := rfl
-      rw [← hVEq] at hMapEq12
+      have hSlopeDef : vectorDegree ν v = mean2 fun b => size2 (ν b v) := rfl
+      rw [← hSlopeDef] at hQuotBound
       have hf : (0 : ℝ) ≤ finrank Ω (W'.map (g v)) := Nat.cast_nonneg _
       nlinarith
     obtain ⟨P, hP⟩ := W'.subtype.exists_leftInverse_of_injective (Submodule.ker_subtype W')
-    have hPBound2 : ∀ v' ∈ W', (P v' : V') = v' := by
+    have hProjId : ∀ v' ∈ W', (P v' : V') = v' := by
       intro v' hv'
       have h1 := LinearMap.congr_fun hP ⟨v', hv'⟩
       simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearMap.id_apply] at h1
@@ -215,45 +215,45 @@ theorem bilinear_image_slope_bound (hN : NormScalingInvarianceAll) (hM : ScaledP
         Submodule.subtype_apply, Submodule.mkQ_apply, LinearMap.zero_apply,
         Submodule.Quotient.mk_eq_zero]
       exact Submodule.mem_map_of_mem (P v').2
-    have hgPrimeSpec3 : ∀ w, ∀ v' ∈ W', g' ((Ω ∙ v).mkQ w) v' = (W'.map (g v)).mkQ (g w v') := by
+    have hQuotCompat : ∀ w, ∀ v' ∈ W', g' ((Ω ∙ v).mkQ w) v' = (W'.map (g v)).mkQ (g w v') := by
       intro w v' hv'
-      rw [hg', hPBound2 v' hv']
+      rw [hg', hProjId v' hv']
     have hMapQuotientEq : Submodule.map₂ g' (W.map (Ω ∙ v).mkQ) W' =
         (Submodule.map₂ g W W').map (W'.map (g v)).mkQ := by
       apply le_antisymm
       · rw [Submodule.map₂_le]
         intro x hx v' hv'
         obtain ⟨w, hw, rfl⟩ := hx
-        rw [hgPrimeSpec3 w v' hv']
+        rw [hQuotCompat w v' hv']
         exact Submodule.mem_map_of_mem (Submodule.apply_mem_map₂ g hw hv')
       · rw [Submodule.map_le_iff_le_comap, Submodule.map₂_le]
         intro w hw v' hv'
         show (W'.map (g v)).mkQ (g w v') ∈ Submodule.map₂ g' (W.map (Ω ∙ v).mkQ) W'
-        rw [← hgPrimeSpec3 w v' hv']
+        rw [← hQuotCompat w v' hv']
         exact Submodule.apply_mem_map₂ g' (Submodule.mem_map_of_mem hw) hv'
-    have hSumBound2 : Ω ∙ v ≤ W := (Submodule.span_singleton_le_iff_mem v W).mpr hW2
-    obtain ⟨hAW, -, wirtingerDbar⟩ := quotient_orthonormal_covolume hQ hb ν hW hSumBound2
-    obtain ⟨hAU, hBU, hMem9⟩ := quotient_orthonormal_covolume hQ hb extendedNorm hU hMapAux15
+    have hSpanLe : Ω ∙ v ≤ W := (Submodule.span_singleton_le_iff_mem v W).mpr hvMemW
+    obtain ⟨hAW, -, wirtingerDbar⟩ := quotient_orthonormal_covolume hQ hb ν hW hSpanLe
+    obtain ⟨hAU, hBU, hCovolume⟩ := quotient_orthonormal_covolume hQ hb baseSpace hU hMapLe
     have hQuotientFinrank : finrank Ω (W.map (Ω ∙ v).mkQ) = n := by
       have h1 : (finrank Ω (W.map (Ω ∙ v).mkQ) : ℝ) = n := by
-        rw [wirtingerDbar, hr, finrank_span_singleton hNz2]
+        rw [wirtingerDbar, hr, finrank_span_singleton hvBound]
         push_cast
         ring
       exact_mod_cast h1
-    have hQuotientBound2 := slope_bounded_quotient hQ hD hb ν hW hSumBound2 hn
+    have hQuotientBound2 := slope_bounded_quotient hQ hD hb ν hW hSpanLe hn
     have hbound : ∀ b, ∀ x ∈ W.map (Ω ∙ v).mkQ, ∀ v' ∈ W',
-        quotientNorm2 (extendedNorm b) (W'.map (g v)).mkQ (Submodule.map₂ g W W') (g' x v') ≤
+        quotientNorm2 (baseSpace b) (W'.map (g v)).mkQ (Submodule.map₂ g W W') (g' x v') ≤
           quotientNorm2 (ν b) (Ω ∙ v).mkQ W x * ν' b v' := by
       intro b x hx v' hv'
-      obtain ⟨w, hw, hfw, hMapSpec8⟩ :=
+      obtain ⟨w, hw, hfw, hwSpec⟩ :=
         ((hN Ω V (V ⧸ (Ω ∙ v)) b.1).quotient2 (ν b) (Ω ∙ v).mkQ W (hW.1 b)).2 x hx
-      rw [← hMapSpec8, ← hfw, hgPrimeSpec3 w v' hv']
+      rw [← hwSpec, ← hfw, hQuotCompat w v' hv']
       exact (quotient_norm_apply_le _ _ _ (Submodule.apply_mem_map₂ g hw hv')).trans (hg b w hw v' hv')
-    rw [← hMapQuotientEq] at hAU hBU hMem9
-    have hIH2 := ih (V ⧸ (Ω ∙ v)) (V'' ⧸ W'.map (g v)) (fun b => quotientNorm2 (ν b) (Ω ∙ v).mkQ W)
-      (fun b => quotientNorm2 (extendedNorm b) (W'.map (g v)).mkQ (Submodule.map₂ g W W')) g'
+    rw [← hMapQuotientEq] at hAU hBU hCovolume
+    have hInd := ih (V ⧸ (Ω ∙ v)) (V'' ⧸ W'.map (g v)) (fun b => quotientNorm2 (ν b) (Ω ∙ v).mkQ W)
+      (fun b => quotientNorm2 (baseSpace b) (W'.map (g v)).mkQ (Submodule.map₂ g W W')) g'
       (W.map (Ω ∙ v).mkQ) hQuotientFinrank hAW hQuotientBound2 hAU hbound
-    rw [hBU, hMem9] at hIH2
+    rw [hBU, hCovolume] at hInd
     linarith
 
 end UniformGrowthWitnessExistence
@@ -265,16 +265,16 @@ namespace ArithmeticCore.ValuedFunctionFields
 open Module BilinearSlopeBounds
 
 theorem bilinear_slope_step_holds : BilinearSlopeStep := by
-  intro hN hM hD _ hL hQ hEval3 _ hS L Ω _ _ _ t hb V V' V'' _ _ _ _ _ _ ν ν' extendedNorm f W W' a a' hW hW'
+  intro hN hM hD _ hL hQ hHeightMap _ hS L Ω _ _ _ t hb V V' V'' _ _ _ _ _ _ ν ν' baseSpace f W W' a a' hW hW'
     hU hf hn hn'
   unfold IsSlopeBounded
   intro U' hU'
-  obtain ⟨hYPowMulLeQ, hqAux, hrq⟩ := quotient_orthonormal_covolume hQ hb extendedNorm hU hU'
-  rw [Submodule.map_map₂] at hYPowMulLeQ hqAux hrq
-  rw [← hrq, ← hqAux]
+  obtain ⟨hQuotRank, hQuotOrth, hrq⟩ := quotient_orthonormal_covolume hQ hb baseSpace hU hU'
+  rw [Submodule.map_map₂] at hQuotRank hQuotOrth hrq
+  rw [← hrq, ← hQuotOrth]
   refine neg_mul_le_of_forall_pos (Nat.cast_nonneg _) fun ε hε => ?_
-  refine bilinear_image_slope_bound hN hM hD hL hQ hEval3 hS hb ν' W' a a' ε hε hW' hn' _ V (V'' ⧸ U') ν _
-    (f.compr₂ U'.mkQ) W rfl hW hn hYPowMulLeQ fun b v hWitness v' hv' => ?_
+  refine bilinear_image_slope_bound hN hM hD hL hQ hHeightMap hS hb ν' W' a a' ε hε hW' hn' _ V (V'' ⧸ U') ν _
+    (f.compr₂ U'.mkQ) W rfl hW hn hQuotRank fun b v hWitness v' hv' => ?_
   rw [LinearMap.compr₂_apply]
   exact (quotient_norm_apply_le _ _ _ (Submodule.apply_mem_map₂ f hWitness hv')).trans (hf b v hWitness v' hv')
 

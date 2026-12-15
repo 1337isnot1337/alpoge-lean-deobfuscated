@@ -49,19 +49,19 @@ private lemma inv_norm_pow_le_weight_product (n : Fin 2 → ℤ) {k : ℕ} (hk :
       mul_nonneg (inv_max_one_sq_nonneg 0) (inv_max_one_sq_nonneg 0)
   have hle (i : Fin 2) : |(n i : ℝ)| ≤ ‖n‖ := by
     simpa [Int.norm_eq_abs] using norm_le_pi_norm n i
-  have hBase4 : 1 ≤ ‖n‖ := by
+  have hNormGe : 1 ≤ ‖n‖ := by
     obtain ⟨i, hi⟩ := Function.ne_iff.mp hn
     exact (show (1 : ℝ) ≤ |(n i : ℝ)| by exact_mod_cast Int.one_le_abs hi).trans (hle i)
   have hsq (i : Fin 2) : max 1 ((n i : ℝ) ^ 2) ≤ ‖n‖ ^ 2 := by
-    refine max_le (one_le_pow₀ hBase4) ?_
+    refine max_le (one_le_pow₀ hNormGe) ?_
     rw [← sq_abs]
     exact pow_le_pow_left₀ (abs_nonneg _) (hle i) 2
-  have hProdBound : max 1 ((n 0 : ℝ) ^ 2) * max 1 ((n 1 : ℝ) ^ 2) ≤ ‖n‖ ^ k :=
+  have hMaxLe : max 1 ((n 0 : ℝ) ^ 2) * max 1 ((n 1 : ℝ) ^ 2) ≤ ‖n‖ ^ k :=
     calc _ ≤ ‖n‖ ^ 2 * ‖n‖ ^ 2 := mul_le_mul (hsq 0) (hsq 1) (by positivity) (by positivity)
       _ = ‖n‖ ^ 4 := by ring
-      _ ≤ ‖n‖ ^ k := pow_le_pow_right₀ hBase4 hk
+      _ ≤ ‖n‖ ^ k := pow_le_pow_right₀ hNormGe hk
   rw [invMaxOneSq, invMaxOneSq, ← mul_inv]
-  exact inv_anti₀ (by positivity) hProdBound
+  exact inv_anti₀ (by positivity) hMaxLe
 
 private lemma sum_integer_weight_le_five (s : Finset ℤ) : ∑ a ∈ s, invMaxOneSq a ≤ 5 := by
   refine (sum_le_hasSum s (fun a _ ↦ inv_max_one_sq_nonneg a) has_sum_integer_weight).trans ?_

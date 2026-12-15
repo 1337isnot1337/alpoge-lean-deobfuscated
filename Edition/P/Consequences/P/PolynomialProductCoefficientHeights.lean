@@ -23,7 +23,7 @@ private theorem ht_sum_le_sum_add_log_two2 {F ι : Type} [Field F] [NumberField 
     linarith [ht_add_le (g a) (∑ i ∈ s, g i)]
 
 theorem ht_mul_coeff_le : ProductHeightBound := by
-  intro F _ _ p p' e e' H H' hH hHReal hp hp' hpc hpPrimeCompat n
+  intro F _ _ p p' e e' H H' hH hHPrime hp hp' hpc hpPrimeCompat n
   have hpos : 0 ≤ ((e : ℝ) + e' + 2) ^ 2 * (1 + H + H') := by positivity
   by_cases hn : n ≤ e + e'
   · rw [coeff_mul]
@@ -31,27 +31,27 @@ theorem ht_mul_coeff_le : ProductHeightBound := by
     have hLogTwoLtOne : Real.log 2 < 1 := by
       have := Real.log_two_lt_d9
       linarith
-    have hPointwise : ∀ x ∈ Finset.HasAntidiagonal.antidiagonal n,
+    have hTermBound : ∀ x ∈ Finset.HasAntidiagonal.antidiagonal n,
         ht (p.coeff x.1 * p'.coeff x.2) + Real.log 2 ≤ 1 + H + H' := by
       intro x _
       linarith [ht_mul_le (p.coeff x.1) (p'.coeff x.2), hpc x.1, hpPrimeCompat x.2]
-    have hCount : (n : ℝ) + 1 ≤ ((e : ℝ) + e' + 2) ^ 2 := by
+    have hNLe : (n : ℝ) + 1 ≤ ((e : ℝ) + e' + 2) ^ 2 := by
       have h1 : (n : ℝ) ≤ e + e' := by exact_mod_cast hn
       have h2 : (0 : ℝ) ≤ e + e' := by positivity
       nlinarith
     calc ∑ x ∈ Finset.HasAntidiagonal.antidiagonal n,
           (ht (p.coeff x.1 * p'.coeff x.2) + Real.log 2)
-        ≤ ∑ _x ∈ Finset.HasAntidiagonal.antidiagonal n, (1 + H + H') := Finset.sum_le_sum hPointwise
+        ≤ ∑ _x ∈ Finset.HasAntidiagonal.antidiagonal n, (1 + H + H') := Finset.sum_le_sum hTermBound
       _ = ((n : ℝ) + 1) * (1 + H + H') := by
         rw [Finset.sum_const, Finset.Nat.card_antidiagonal, nsmul_eq_mul]
         push_cast
         ring
       _ ≤ ((e : ℝ) + e' + 2) ^ 2 * (1 + H + H') :=
-        mul_le_mul_of_nonneg_right hCount (by linarith)
+        mul_le_mul_of_nonneg_right hNLe (by linarith)
   · replace hn := Nat.lt_of_not_le hn
-    have hdeg : (p * p').natDegree < n :=
+    have hDegLt : (p * p').natDegree < n :=
       lt_of_le_of_lt (natDegree_mul_le.trans (add_le_add hp hp')) hn
-    rw [coeff_eq_zero_of_natDegree_lt hdeg, ht_zero]
+    rw [coeff_eq_zero_of_natDegree_lt hDegLt, ht_zero]
     exact hpos
 
 end ArithmeticResults.Curves2

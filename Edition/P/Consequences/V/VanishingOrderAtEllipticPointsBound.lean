@@ -102,7 +102,7 @@ theorem shifted_poly_coeff_integral {K : Subfield ℂ} (v' : Valuation K ℝ≥0
       (Subring.prod_mem _ fun i _ => Subring.pow_mem _ (hX i) _)
   exact mem_integralCoeffPolynomials.1 hmem e
 
-theorem vanishing_order_le_shifted_degree (hJsubO : jRamificationOrder) (hIndexJ : latticeJEqJ) {c : ℕ} (hc : c = 0 ∨ c = 1728)
+theorem vanishing_order_le_shifted_degree (hJRamification : jRamificationOrder) (hIndexJ : latticeJEqJ) {c : ℕ} (hc : c = 0 ∨ c = 1728)
     {K : Subfield ℂ} (P : MvPolynomial (Fin 2) K) (g₁ g₂ : SL(2, ℤ)) (M : ℕ)
     (hP : ∃ C r₀ : ℝ, 0 < r₀ ∧ ∀ (z₁ z₂ : ℍ) (ε : ℝ), ε < r₀ → dist z₁ (g₁ • ellipticReferencePoint c) ≤ ε →
       dist z₂ (g₂ • ellipticReferencePoint c) ≤ ε →
@@ -111,12 +111,12 @@ theorem vanishing_order_le_shifted_degree (hJsubO : jRamificationOrder) (hIndexJ
     (he : (MvPolynomial.aeval (fun k => MvPolynomial.X k + MvPolynomial.C (c : K)) P).coeff e ≠ 0) :
     M ≤ (if c = 0 then 3 else 2) * e 0 + (if c = 0 then 3 else 2) * e 1 := by
   classical
-  set e' : ℕ := if c = 0 then 3 else 2 with heBound2
-  have hePrimePos : 0 < e' := by rw [heBound2]; split_ifs <;> norm_num
+  set e' : ℕ := if c = 0 then 3 else 2 with hTorsionRange
+  have hePos : 0 < e' := by rw [hTorsionRange]; split_ifs <;> norm_num
   obtain ⟨C, r₀, hr₀, hPb⟩ := hP
   set G : MvPolynomial (Fin 2) ℂ := MvPolynomial.aeval
     (fun k => MvPolynomial.X k + MvPolynomial.C (c : ℂ)) (MvPolynomial.map K.subtype P) with hGEq2
-  have hMapG : G = MvPolynomial.map K.subtype
+  have hGEq : G = MvPolynomial.map K.subtype
       (MvPolynomial.aeval (fun k => MvPolynomial.X k + MvPolynomial.C (c : K)) P) := by
     have hLimit4 := MvPolynomial.ringHom_ext
       (f := (MvPolynomial.aeval (R := ℂ) (fun k : Fin 2 => MvPolynomial.X k +
@@ -126,7 +126,7 @@ theorem vanishing_order_le_shifted_degree (hJsubO : jRamificationOrder) (hIndexJ
       (fun r => by simp) (fun i => by simp)
     exact congrArg (fun f => f P) hLimit4
   have hGDivE : G.coeff e ≠ 0 := by
-    rw [hMapG, MvPolynomial.coeff_map]
+    rw [hGEq, MvPolynomial.coeff_map]
     exact fun h => he (by simpa using h)
   have hG : ∀ x : Fin 2 → ℂ, MvPolynomial.eval x G =
       MvPolynomial.eval (fun i => (c : ℂ) + x i) (MvPolynomial.map K.subtype P) := by
@@ -163,26 +163,26 @@ theorem vanishing_order_le_shifted_degree (hJsubO : jRamificationOrder) (hIndexJ
   set τ : Fin 2 → ℍ := ![g₁ • ellipticReferencePoint c, g₂ • ellipticReferencePoint c] with hτ
   have hjc : ∀ i, modularJ (τ i) = c := fun i => by
     fin_cases i <;> exact (modular_j_smul_eq _ _).trans (j_ellipticReferencePoint hc)
-  have hValEq : ∀ i, analyticOrderAt (fun z : ℂ => modularJ (ofComplex z) - (c : ℂ)) (τ i : ℂ) =
+  have hOrderAt : ∀ i, analyticOrderAt (fun z : ℂ => modularJ (ofComplex z) - (c : ℂ)) (τ i : ℂ) =
       (e' : ℕ) := by
     intro i
-    have h := hJsubO (τ i)
+    have h := hJRamification (τ i)
     rw [hjc i] at h
-    rw [h, heBound2]
+    rw [h, hTorsionRange]
     rcases hc with rfl | rfl <;> norm_num
   have hfac : ∀ i, ∃ φ : ℂ → ℂ, AnalyticAt ℂ φ (τ i : ℂ) ∧ φ (τ i : ℂ) ≠ 0 ∧
       ∀ᶠ z in 𝓝 (τ i : ℂ), modularJ (ofComplex z) - (c : ℂ) = (z - τ i) ^ e' • φ z := by
     intro i
     have han : AnalyticAt ℂ (fun z : ℂ => modularJ (ofComplex z) - (c : ℂ)) (τ i : ℂ) := by
       by_contra hna
-      have := hValEq i
+      have := hOrderAt i
       rw [analyticOrderAt_of_not_analyticAt hna] at this
-      exact hePrimePos.ne (by exact_mod_cast this)
-    exact han.analyticOrderAt_eq_natCast.1 (hValEq i)
+      exact hePos.ne (by exact_mod_cast this)
+    exact han.analyticOrderAt_eq_natCast.1 (hOrderAt i)
   choose φ hφ hPhiNonneg hfg using hfac
   have hu : ∀ i, ∃ u : ℂ, u ^ e' * φ i (τ i) = xs i := by
     intro i
-    obtain ⟨u, hu⟩ := IsAlgClosed.exists_pow_nat_eq (xs i / φ i (τ i)) hePrimePos
+    obtain ⟨u, hu⟩ := IsAlgClosed.exists_pow_nat_eq (xs i / φ i (τ i)) hePos
     exact ⟨u, by rw [hu, div_mul_cancel₀ _ (hPhiNonneg i)]⟩
   choose u hu using hu
   set w : Fin 2 → ℝ → ℂ := fun i s => (τ i : ℂ) + (s : ℂ) * u i with hw
@@ -203,7 +203,7 @@ theorem vanishing_order_le_shifted_degree (hJsubO : jRamificationOrder) (hIndexJ
   set Φ : ℝ → ℂ := fun s => ∑ k ∈ Finset.range (G.totalDegree + 1),
     ((s : ℂ) ^ e') ^ (k - d₀) * MvPolynomial.eval (y s) (MvPolynomial.homogeneousComponent k G)
     with hΦ
-  have hRootEq3 : ∀ s : ℝ, ((s : ℂ) ^ e') ^ d₀ * Φ s = MvPolynomial.eval (((s : ℂ) ^ e') • y s) G := by
+  have hPhiEval : ∀ s : ℝ, ((s : ℂ) ^ e') ^ d₀ * Φ s = MvPolynomial.eval (((s : ℂ) ^ e') • y s) G := by
     intro s
     conv_rhs => rw [← MvPolynomial.sum_homogeneousComponent G]
     rw [map_sum]
@@ -222,7 +222,7 @@ theorem vanishing_order_le_shifted_degree (hJsubO : jRamificationOrder) (hIndexJ
     · intro k _ hk
       rcases lt_or_gt_of_ne hk with hk | hk
       · simp [hLow4 k hk]
-      · rw [zero_pow hePrimePos.ne', zero_pow (Nat.sub_ne_zero_of_lt hk), zero_mul]
+      · rw [zero_pow hePos.ne', zero_pow (Nat.sub_ne_zero_of_lt hk), zero_mul]
     · intro h
       exact absurd (Finset.mem_range.2 (Nat.lt_succ_of_le hMinLeTotalDegree)) h
   have hPhiCont : Filter.Tendsto Φ (𝓝 0) (𝓝 (Φ 0)) := by
@@ -242,7 +242,7 @@ theorem vanishing_order_le_shifted_degree (hJsubO : jRamificationOrder) (hIndexJ
       linarith
     · show levelStepCount 1 ≤ levelStepCount 0 + levelStepCount 1 + 1
       linarith
-  have hAuxBoundSign : 0 < stripRegion := by have := hStepNonneg 0; have := hStepNonneg 1; linarith
+  have hPos : 0 < stripRegion := by have := hStepNonneg 0; have := hStepNonneg 1; linarith
   have hRealization : ∀ᶠ s : ℝ in 𝓝[>] 0, ‖Φ s‖ ≤ |C| * stripRegion ^ M * s := by
     have e1 : ∀ᶠ s : ℝ in 𝓝 0, ∀ i,
         modularJ (ofComplex (w i s)) - (c : ℂ) = (w i s - τ i) ^ e' • φ i (w i s) :=
@@ -297,15 +297,15 @@ theorem vanishing_order_le_shifted_degree (hJsubO : jRamificationOrder) (hIndexJ
       show modularJ (ofComplex (w i s)) = (c : ℂ) + (s : ℂ) ^ e' * (u i ^ e' * φ i (w i s))
       rw [← sub_eq_iff_eq_add', hi]
       ring
-    have hcAux3 : ![modularJ (z 0), modularJ (z 1)] = fun i => (c : ℂ) + (((s : ℂ) ^ e') • y s) i := by
+    have hJVals : ![modularJ (z 0), modularJ (z 1)] = fun i => (c : ℂ) + (((s : ℂ) ^ e') • y s) i := by
       funext i
       fin_cases i
       · exact hj 0
       · exact hj 1
     have hb := hPb (z 0) (z 1) (stripRegion * s) h3 (hdist 0) (hdist 1)
-    rw [hcAux3, ← hG, ← hRootEq3, norm_mul, norm_pow, norm_pow, Complex.norm_real,
+    rw [hJVals, ← hG, ← hPhiEval, norm_mul, norm_pow, norm_pow, Complex.norm_real,
       Real.norm_of_nonneg h5.le] at hb
-    have hPowBound8 : s ^ M ≤ (s ^ e') ^ d₀ * s := by
+    have hPowLe : s ^ M ≤ (s ^ e') ^ d₀ * s := by
       rw [← pow_mul, ← pow_succ]
       exact pow_le_pow_of_le_one h5.le h4.le hlt
     have hA : 0 < (s ^ e') ^ d₀ := by positivity
@@ -313,7 +313,7 @@ theorem vanishing_order_le_shifted_degree (hJsubO : jRamificationOrder) (hIndexJ
       calc (s ^ e') ^ d₀ * ‖Φ s‖ ≤ C * (stripRegion * s) ^ M := hb
         _ ≤ |C| * (stripRegion * s) ^ M := mul_le_mul_of_nonneg_right (le_abs_self C) (by positivity)
         _ = |C| * stripRegion ^ M * s ^ M := by rw [mul_pow]; ring
-        _ ≤ |C| * stripRegion ^ M * ((s ^ e') ^ d₀ * s) := mul_le_mul_of_nonneg_left hPowBound8 (by positivity)
+        _ ≤ |C| * stripRegion ^ M * ((s ^ e') ^ d₀ * s) := mul_le_mul_of_nonneg_left hPowLe (by positivity)
         _ = (s ^ e') ^ d₀ * (|C| * stripRegion ^ M * s) := by ring
     exact le_of_mul_le_mul_left hfin hA
   have hlim : Filter.Tendsto (fun s => ‖Φ s‖) (𝓝[>] 0) (𝓝 ‖Φ 0‖) :=
@@ -323,7 +323,7 @@ theorem vanishing_order_le_shifted_degree (hJsubO : jRamificationOrder) (hIndexJ
       (continuous_const.mul continuous_id).tendsto 0
     simpa using ht.mono_left nhdsWithin_le_nhds
   have hle := le_of_tendsto_of_tendsto hlim hTendsto hRealization
-  have hNonzero : Φ 0 ≠ 0 := by rw [hPhi]; exact hxs
-  exact hNonzero (norm_le_zero_iff.1 hle)
+  have hPhiZeroNe : Φ 0 ≠ 0 := by rw [hPhi]; exact hxs
+  exact hPhiZeroNe (norm_le_zero_iff.1 hle)
 
 end ArithmeticResults

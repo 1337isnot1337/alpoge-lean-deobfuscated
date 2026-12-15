@@ -34,9 +34,9 @@ open AlgebraicGeometry ArithmeticCore.V.SchemeSetting2 CanonicalSectionRegularit
 
 theorem canonical_section_regularity : CanonicalSectionRegularity := by
   intro k _ V D K D' A ω a f hK hD hA hω x
-  obtain ⟨b, hxb, U, hxU, h, hMuLeHi, hreg⟩ := hω x
-  have hu := hD U h x hxU hMuLeHi
-  have hWitness := hA b x hxb
+  obtain ⟨b, hxb, U, hxU, h, hXGerm, hreg⟩ := hω x
+  have hu := hD U h x hxU hXGerm
+  have hAB := hA b x hxb
   set g := algebraMap _ V.K (V.X.presheaf.germ U.1 x hxU h)
   set t := V.coord 0 / V.coord b
   have hEqn4 : IsRegularAt2 x (g * t ^ a * f * K.eqn x) := by
@@ -44,8 +44,8 @@ theorem canonical_section_regularity : CanonicalSectionRegularity := by
     have := regular_form_at_to_variety hreg
     rwa [smul_smul] at this
   have hg0 : g ≠ 0 := fun h0 => hu.1 (by rw [h0, zero_div])
-  have hPos12 : t ≠ 0 := fun h0 => hWitness.1 (by rw [h0, zero_div])
-  rw [mul_eq_mul_inv_ratio_pow a hg0 hPos12]
-  exact (localRing2 x).mul_mem ((localRing2 x).mul_mem hEqn4 hu.2.2) ((localRing2 x).pow_mem hWitness.2.2 a)
+  have hTNe : t ≠ 0 := fun h0 => hAB.1 (by rw [h0, zero_div])
+  rw [mul_eq_mul_inv_ratio_pow a hg0 hTNe]
+  exact (localRing2 x).mul_mem ((localRing2 x).mul_mem hEqn4 hu.2.2) ((localRing2 x).pow_mem hAB.2.2 a)
 
 end ArithmeticCore.Complete2

@@ -51,7 +51,7 @@ theorem analyticAt_of_proportional_immersion {ι : Type} [Fintype ι] {p p' : X 
   have c' : ContinuousAt (fun y => p' (τ y) i) y₀ := (continuous_apply i).continuousAt.comp (h'.continuousAt.comp hTauCont)
   obtain ⟨r, hr⟩ : ∃ r : X → ℂ, r = fun y => p y i / p' (τ y) i := ⟨_, rfl⟩
   have rc : ContinuousAt r y₀ := hr ▸ ((continuous_apply i).continuousAt.comp h.continuousAt).div c' hi
-  have invLogPow : ∀ᶠ y in 𝓝 y₀, r y • p' (τ y) = p y := by
+  have hEventuallyEq : ∀ᶠ y in 𝓝 y₀, r y • p' (τ y) = p y := by
     filter_upwards [e, c'.eventually_ne hi] with y ⟨t, ht⟩ n0
     have : r y = t := by
       rw [hr]
@@ -59,16 +59,16 @@ theorem analyticAt_of_proportional_immersion {ι : Type} [Fintype ι] {p p' : X 
       rw [ht, Pi.smul_apply, smul_eq_mul, mul_div_cancel_right₀ _ n0]
     rw [this]
     exact ht.symm
-  have hRNeZero7 : r y₀ ≠ 0 := fun z => h0 (by rw [← invLogPow.self_of_nhds, z, zero_smul])
+  have hRNeZero7 : r y₀ ≠ 0 := fun z => h0 (by rw [← hEventuallyEq.self_of_nhds, z, zero_smul])
   have a := lift (F := fun q : ℂ × X => q.1 • p' q.2) (g := fun y => (r y, τ y))
-    (analyticAt_fst.smul (h'.comp_of_eq analyticAt_snd rfl)) ?_ (rc.prodMk hTauCont) h invLogPow
-  · exact ⟨analyticAt_snd.comp a, r, analyticAt_fst.comp a, hRNeZero7, invLogPow.mono fun _ => Eq.symm⟩
-  intro v hWitness
+    (analyticAt_fst.smul (h'.comp_of_eq analyticAt_snd rfl)) ?_ (rc.prodMk hTauCont) h hEventuallyEq
+  · exact ⟨analyticAt_snd.comp a, r, analyticAt_fst.comp a, hRNeZero7, hEventuallyEq.mono fun _ => Eq.symm⟩
+  intro v hVMem
   have d := (hasFDerivAt_fst (𝕜 := ℂ) (p := (r y₀, τ y₀))).smul
     (HasFDerivAt.comp (r y₀, τ y₀) (f := Prod.snd) h'.differentiableAt.hasFDerivAt hasFDerivAt_snd)
   have := k v.1 (r y₀ • v.2) (by
     rw [map_smul, add_comm]
-    exact (congrArg (· v) d.fderiv).symm.trans hWitness)
+    exact (congrArg (· v) d.fderiv).symm.trans hVMem)
   exact Prod.ext this.1 ((smul_eq_zero.1 this.2).resolve_left hRNeZero7)
 
 theorem tangent_condition_transfer [NormedAddCommGroup Z] [NormedSpace ℂ Z] {p p' : X → Z} {τ : X → X} {r : X → ℂ} {y : X}

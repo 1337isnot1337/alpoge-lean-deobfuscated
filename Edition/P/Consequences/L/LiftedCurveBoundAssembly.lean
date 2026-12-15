@@ -11,9 +11,9 @@ noncomputable section
 namespace ArithmeticResults.Curves2
 open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData Finset
 
-private lemma phi_add_aux_size_le {a d g e residueChartPoly Uc : ℕ} (hΦ : residueChartPoly ≤ a * (4 * d + 1) + (2 * g + 1) + g + e)
+private lemma phi_add_aux_size_le {a d g e phiSize Uc : ℕ} (hΦ : phiSize ≤ a * (4 * d + 1) + (2 * g + 1) + g + e)
     (hU : Uc ≤ g * (a * (4 * d + 1)) + g * (2 * g + 1) + g * g + 2 + g) :
-    residueChartPoly + Uc ≤ (3 * g + 3) * ((a + 2 * g + 2) * (4 * d + 2) + e) + g ^ 2 + 2 := by
+    phiSize + Uc ≤ (3 * g + 3) * ((a + 2 * g + 2) * (4 * d + 2) + e) + g ^ 2 + 2 := by
   have h1 : (g + 1) * (a * (4 * d + 1)) ≤ (3 * g + 3) * (a * (4 * d + 2)) :=
     Nat.mul_le_mul (by omega) (Nat.mul_le_mul_left _ (by omega))
   have h2 : (2 * g + 2) * 2 ≤ (2 * g + 2) * (4 * d + 2) := Nat.mul_le_mul_left _ (by omega)
@@ -22,9 +22,9 @@ private lemma phi_add_aux_size_le {a d g e residueChartPoly Uc : ℕ} (hΦ : res
       Nat.mul_le_mul_left _ h2
     nlinarith
   have h3 : e ≤ (3 * g + 3) * e := Nat.le_mul_of_pos_left _ (by omega)
-  have hExp : (3 * g + 3) * ((a + 2 * g + 2) * (4 * d + 2) + e) = (3 * g + 3) * (a * (4 * d + 2)) +
+  have hExpand : (3 * g + 3) * ((a + 2 * g + 2) * (4 * d + 2) + e) = (3 * g + 3) * (a * (4 * d + 2)) +
       (3 * g + 3) * ((2 * g + 2) * (4 * d + 2)) + (3 * g + 3) * e := by ring
-  have hsum : residueChartPoly + Uc ≤ (g + 1) * (a * (4 * d + 1)) + (3 * g ^ 2 + 5 * g + 3) + e := by
+  have hsum : phiSize + Uc ≤ (g + 1) * (a * (4 * d + 1)) + (3 * g ^ 2 + 5 * g + 3) + e := by
     have : (g + 1) * (a * (4 * d + 1)) = g * (a * (4 * d + 1)) + a * (4 * d + 1) := by ring
     have : g * (2 * g + 1) + g * g = 3 * g ^ 2 + g := by ring
     omega
@@ -33,147 +33,138 @@ private lemma phi_add_aux_size_le {a d g e residueChartPoly Uc : ℕ} (hΦ : res
 open CopyEvaluationBounds in
 public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecializationAssembly := by
   unfold DerivativeAndSpecializationAssembly LocalBoundsAssembly LocalBoundsReduction
-  intro hInv hSizeG hDegreeWitness hSelect hValuationData hInput hPowerInput3 hPow hSpecialization11
-      hWeightedLogSumBound hDual3 hDualAux4 hExcludedExists
-  intro hPG hPGAux hB2 hDetermined2 hExpMul hTLe4 hFAux hGEstimate2 hGAux3 hGAux8 G G' hLift2 hComparison2
-      hCoverData2 hFlow hFH hHC hExists6
+  intro hInv hSizeG hDegreeWitness hBalancedBounds hValuationData hInput hPowerInput3 hPow hSpecialization11 hWeightedLogSumBound hDual hDualAux4 hExcludedExists
+  intro hPG hPGAux hB hDetermined hExpMul hTLe hFAux hIndepDet hGAux2 hGAuxAlt G G' hLift hComparison hCoverData hFlow hFH hHC hExists
   unfold LocalSpecializationBoundsData
-  intro F K _ _ _ _ 𝓑 P₀ y g k H₀ H q M _ _ P j hSizeAux5 hH hq hPBound9 hIdx hM
+  intro F K _ _ _ _ 𝓑 P₀ y g k H₀ H q M _ _ P j hSizeAux hH hq hPBound hIdx hM
   classical
-  have hBasisBound5 : BoundedSmoothModel 𝓑 P₀ y g H := sized_mono_height hSizeAux5 hH
-  have hGrowth9 : Good G := hLift2.1
-  obtain ⟨hlt, -, -, -, -, -⟩ := hB2 G hGrowth9
-  obtain ⟨stepBound⟩ := hDetermined2 F K hSizeAux5.saturated_of_lift_base 𝓑.D (𝓑.Index2 ⊕ Empty)
-  obtain ⟨rankDistanceChartPoint, hzBound⟩ := hExpMul F K 𝓑.D (𝓑.Index2 ⊕ Empty) stepBound (Sum.elim q Empty.elim) (by
+  have hBasisBound5 : BoundedSmoothModel 𝓑 P₀ y g H := sized_mono_height hSizeAux hH
+  have hGProp : Good G := hLift.1
+  obtain ⟨hlt, -, -, -, -, -⟩ := hB G hGProp
+  obtain ⟨specData⟩ := hDetermined F K hSizeAux.saturated_of_lift_base 𝓑.D (𝓑.Index2 ⊕ Empty)
+  obtain ⟨chartPoint, hzBound⟩ := hExpMul F K 𝓑.D (𝓑.Index2 ⊕ Empty) specData (Sum.elim q Empty.elim) (by
     rintro (b | e) f hf
     · exact (hq b).1 f hf
     · exact e.elim)
   set k' : ℕ := 2 ^ Fintype.card 𝓑.Index2 * (k + 1) - 1 with hk'
-  set D₀ : ℕ := G (g + k') with hDAux
+  set D₀ : ℕ := G (g + k') with hGLeD
   set D₁ : ℕ := G (g + D₀) with hDBound
-  have hDZeroPos : 1 ≤ D₀ := Nat.one_le_iff_ne_zero.2 (by
+  have hD0Pos : 1 ≤ D₀ := Nat.one_le_iff_ne_zero.2 (by
     have := hlt (g + k'); omega)
-  have hAuxiliaryBound : InvariantHomogeneousSystem ⊥ (D₁.factorial ^ 2) (hankelPowerFamily stepBound rankDistanceChartPoint D₀ D₁) :=
-    hPowerInput3 hTLe4 G hFlow F K 𝓑 P₀ y g D₀ H q stepBound rankDistanceChartPoint hBasisBound5 hq hPBound9 hzBound hDZeroPos
-  obtain ⟨Γ, hGammaCard, hGammaRep, hGammaSpec10⟩ := hHC F K 𝓑 P₀ y g H q stepBound rankDistanceChartPoint
-      hBasisBound5 hq hPBound9 hzBound
+  have hBound : InvariantHomogeneousSystem ⊥ (D₁.factorial ^ 2) (hankelPowerFamily specData chartPoint D₀ D₁) :=
+    hPowerInput3 hTLe G hFlow F K 𝓑 P₀ y g D₀ H q specData chartPoint hBasisBound5 hq hPBound hzBound hD0Pos
+  obtain ⟨Γ, hGammaCard, hGammaRep, hGammaSpec10⟩ := hHC F K 𝓑 P₀ y g H q specData chartPoint hBasisBound5 hq hPBound hzBound
   obtain ⟨e₀, he₀, D, hDSpec10, hDBound20, hφ⟩ :=
-    hDegreeWitness hSelect hTLe4 G hFlow F K 𝓑 P₀ y g D₀ H q stepBound rankDistanceChartPoint hBasisBound5 hq
-        hPBound9 hzBound hIdx hDZeroPos
-  set jetNorm : MvPolynomial 𝓑.Index2 F := projectiveForm2 rankDistanceChartPoint (taylorHankelDet stepBound e₀ D) with hHeightAux17
-  set φ : K := MvPolynomial.aeval 𝓑.s jetNorm with hPhiEq4
+    hDegreeWitness hBalancedBounds hTLe G hFlow F K 𝓑 P₀ y g D₀ H q specData chartPoint hBasisBound5 hq hPBound hzBound hIdx hD0Pos
+  set specPoly : MvPolynomial 𝓑.Index2 F := projectiveForm2 chartPoint (taylorHankelDet specData e₀ D) with hMem208
+  set φ : K := MvPolynomial.aeval 𝓑.s specPoly with hPhiEq4
   set p : ℕ := D₁.factorial ^ 2 / D ^ 2 with hp
-  have hDPos : 1 ≤ D := hDZeroPos.trans hDSpec10
-  have hpAux : D ^ 2 * p = D₁.factorial ^ 2 :=
+  have hDPos : 1 ≤ D := hD0Pos.trans hDSpec10
+  have hDSqMul : D ^ 2 * p = D₁.factorial ^ 2 :=
     Nat.mul_div_cancel' (pow_dvd_pow_of_dvd (Nat.dvd_factorial hDPos hDBound20) 2)
-  have hHomog : jetNorm.IsHomogeneous (D ^ 2) := projective_form_homogeneous rankDistanceChartPoint
-      ((hTLe4 F K 𝓑 Empty stepBound).2 e₀ D).1
-  have hPowMemFamily : jetNorm ^ p ∈ hankelPowerFamily stepBound rankDistanceChartPoint D₀ D₁ := by
+  have hHomog : specPoly.IsHomogeneous (D ^ 2) := projective_form_homogeneous chartPoint ((hTLe F K 𝓑 Empty specData).2 e₀ D).1
+  have hPowMemFamily : specPoly ^ p ∈ hankelPowerFamily specData chartPoint D₀ D₁ := by
     unfold hankelPowerFamily
     exact Finset.mem_image.2 ⟨(e₀, D), Finset.mem_product.2 ⟨Finset.mem_range.2 (Nat.lt_succ_of_le he₀),
       Finset.mem_Icc.2 ⟨hDSpec10, hDBound20⟩⟩, rfl⟩
-  obtain ⟨excludedPoints, hExcludedCard, hExcludedSpec, hSetSpec5⟩ :=
-    hExcludedExists hSelect hTLe4 G G' hLift2 hComparison2 F K 𝓑 P₀ y g H q stepBound rankDistanceChartPoint
-        hBasisBound5 hq hPBound9 hzBound
+  obtain ⟨witness, hExcludedCard, hExcludedSpec, hLast⟩ :=
+    hExcludedExists hBalancedBounds hTLe G G' hLift hComparison F K 𝓑 P₀ y g H q specData chartPoint hBasisBound5 hq hPBound hzBound
   set L : ℕ := 4 * D₁ with hL
   set g'' : ℕ := D₁.factorial ^ 2 + (g + 1) * (D₁ + 1) + 2 * g +
-    D₁.factorial ^ 2 * (G (g + D₁) + (D₁ ^ 2 + 1) * g) with hGBound5
-  set lambdaNNReal : ℕ := G g'' with hLevelParam
-  set N : ℕ := 2 ^ lambdaNNReal * L.factorial ^ lambdaNNReal with hN
-  have hCardBound5 : Fintype.card 𝓑.Index2 ≤ g := hSizeAux5.card_le
-  obtain ⟨importedConstantZero, hBOne, hMonoParams, hInitialBound3, SubstitutionDerivativeSystem,
-      DerivationAnnihilatorDescent⟩ := weight_test_cost_bound hB2 hLift2 g k (Fintype.card 𝓑.Index2) hCardBound5
-  have hGrowthLe8 : G (g + D₁) + 2 * g + 1 ≤ G' (g + k) := hInitialBound3
+    D₁.factorial ^ 2 * (G (g + D₁) + (D₁ ^ 2 + 1) * g) with hgDef7
+  set gVal : ℕ := G g'' with hGLe24
+  set N : ℕ := 2 ^ gVal * L.factorial ^ gVal with hN
+  have hCardBound : Fintype.card 𝓑.Index2 ≤ g := hSizeAux.card_le
+  obtain ⟨hConstZero, hMinors, hEtale, hWittRing, hSubstDeriv, hDerivDescent⟩ := weight_test_cost_bound hB hLift g k (Fintype.card 𝓑.Index2) hCardBound
+  have hGrowthLe8 : G (g + D₁) + 2 * g + 1 ≤ G' (g + k) := hWittRing
   have hHNonneg : 0 ≤ H := by
     obtain ⟨b₀⟩ := hIdx
     exact (ht_nonneg5 _).trans ((hq b₀).2.2 𝓑.t (Or.inl rfl)).2
-  have hPowerFamilyCard : (hankelPowerFamily stepBound rankDistanceChartPoint D₀ D₁).card ≤ (g + 1) * (D₁ + 1) := by
+  have hPowerFamilyCard : (hankelPowerFamily specData chartPoint D₀ D₁).card ≤ (g + 1) * (D₁ + 1) := by
     unfold hankelPowerFamily
     refine Finset.card_image_le.trans ?_
     rw [Finset.card_product, Finset.card_range, Nat.card_Icc]
     exact Nat.mul_le_mul (by omega) (by omega)
-  have hg1 : D₁.factorial ^ 2 + (hankelPowerFamily stepBound rankDistanceChartPoint D₀ D₁).card + Fintype.card 𝓑.Index2 ≤ g'' := by
-    rw [hGBound5]; omega
-  have hg2 : D₁.factorial ^ 2 * (G (g + D₁) + (D₁ ^ 2 + 1) * g) ≤ g'' := by rw [hGBound5]; omega
-  have hMg : Fintype.card M + Fintype.card 𝓑.Index2 ≤ g'' := by rw [hGBound5]; omega
-  have hkPrimeCast : (k' : ℝ) + 1 = 2 ^ Fintype.card 𝓑.Index2 * ((k : ℝ) + 1) := by
+  have hg1 : D₁.factorial ^ 2 + (hankelPowerFamily specData chartPoint D₀ D₁).card + Fintype.card 𝓑.Index2 ≤ g'' := by
+    rw [hgDef7]; omega
+  have hg2 : D₁.factorial ^ 2 * (G (g + D₁) + (D₁ ^ 2 + 1) * g) ≤ g'' := by rw [hgDef7]; omega
+  have hMg : Fintype.card M + Fintype.card 𝓑.Index2 ≤ g'' := by rw [hgDef7]; omega
+  have hKPrime : (k' : ℝ) + 1 = 2 ^ Fintype.card 𝓑.Index2 * ((k : ℝ) + 1) := by
     have h1 : 1 ≤ 2 ^ Fintype.card 𝓑.Index2 * (k + 1) := Nat.one_le_iff_ne_zero.2 (by positivity)
     rw [hk']; push_cast [Nat.cast_sub h1]; ring
   have hkk' : k ≤ k' := by
     rw [hk']
     have : k + 1 ≤ 2 ^ Fintype.card 𝓑.Index2 * (k + 1) := Nat.le_mul_of_pos_left _ (by positivity)
     omega
-  set gammaDerivatives : Finset K := (Γ ×ˢ Finset.range (L + 1)).image fun coordForm => 𝓑.D^[coordForm.2] coordForm.1 with hGammaAux7
+  set gammaDerivatives : Finset K := (Γ ×ˢ Finset.range (L + 1)).image fun pair21 => 𝓑.D^[pair21.2] pair21.1 with hGammaAux7
   set cs : Finset F := Finset.univ.image (fun b => residueValue (q b) 𝓑.t) ∪
     (Finset.range (Fintype.card 𝓑.Index2 + 1)).image (fun e : ℕ => (e : F)) with hcs
-  set JacobianControl : Finset K := cs.image fun c => 𝓑.t - algebraMap F K c with hTs
+  set shiftSet : Finset K := cs.image fun c => 𝓑.t - algebraMap F K c with hTs
   have hZeroMemCs : (0 : F) ∈ cs := Finset.mem_union_right _ (Finset.mem_image.2 ⟨0, Finset.mem_range.2 (Nat.succ_pos _), by simp⟩)
-  set smallCols : Finset K := jetNorm.support.image fun β => algebraMap F K (jetNorm.coeff β) with hCs
-  set testFunctions : Finset K := gammaDerivatives ∪ JacobianControl ∪ Finset.univ.image 𝓑.s ∪ smallCols with hCoeffClosure
+  set coeffSet : Finset K := specPoly.support.image fun β => algebraMap F K (specPoly.coeff β) with hCs
+  set testFunctions : Finset K := gammaDerivatives ∪ shiftSet ∪ Finset.univ.image 𝓑.s ∪ coeffSet with hTestDef
   set Φ : Fin testFunctions.card → K := fun f => (testFunctions.equivFin.symm f : K) with hΦ
-  have hPhiCover : ∀ f, f ∈ testFunctions → ∃ f', Φ f' = f := fun f hf => ⟨testFunctions.equivFin ⟨f, hf⟩, by simp [hΦ]⟩
+  have hSurj : ∀ f, f ∈ testFunctions → ∃ f', Φ f' = f := fun f hf => ⟨testFunctions.equivFin ⟨f, hf⟩, by simp [hΦ]⟩
   have hPhiMem12 : ∀ f', Φ f' ∈ testFunctions := fun f' => (testFunctions.equivFin.symm f').2
   set hh : M → P.L := fun i => P.x (.inr i) φ ^ p with hHeightBound3
-  set hNeg : Finset P.L := (Finset.univ ×ˢ gammaDerivatives.filter (· ≠ 0)).image fun isFormula_iff2 =>
-      P.x (.inr isFormula_iff2.1) isFormula_iff2.2
-  set hSq2 : Finset P.L := (Finset.univ ×ˢ JacobianControl).image fun isFormula_iff2 => P.x (.inr isFormula_iff2.1) isFormula_iff2.2
-  set ScaledFormElimination : Finset P.L := ((Finset.univ : Finset (M × M)).filter fun interleave2 => interleave2.1 ≠ interleave2.2).image
-    fun interleave2 => P.x (.inr interleave2.1) 𝓑.t - P.x (.inr interleave2.2) 𝓑.t
+  set chartValues : Finset P.L := (Finset.univ ×ˢ gammaDerivatives.filter (· ≠ 0)).image fun pair19 => P.x (.inr pair19.1) pair19.2
+  set shiftValues : Finset P.L := (Finset.univ ×ˢ shiftSet).image fun pair19 => P.x (.inr pair19.1) pair19.2
+  set diffValues : Finset P.L := ((Finset.univ : Finset (M × M)).filter fun pair20 => pair20.1 ≠ pair20.2).image
+    fun pair20 => P.x (.inr pair20.1) 𝓑.t - P.x (.inr pair20.2) 𝓑.t
   set basisDet : P.L := (Matrix.of fun b c => P.x (.inr (j c)) (𝓑.s b)).det with hDetNonzero
-  set 𝒰 : Finset P.L := hNeg ∪ hSq2 ∪ ScaledFormElimination ∪ {basisDet, 1} ∪ Finset.univ.image hh with h𝒰
+  set 𝒰 : Finset P.L := chartValues ∪ shiftValues ∪ diffValues ∪ {basisDet, 1} ∪ Finset.univ.image hh with h𝒰
   set Ξ : M → Finset P.L := fun i =>
-    ((Γ ×ˢ Finset.range L).filter fun coordForm => 𝓑.D^[coordForm.2 + 1] coordForm.1 ≠ 0).image
-      (fun coordForm => P.x (.inr i) (𝓑.D^[coordForm.2] coordForm.1)) ∪ JacobianControl.image (P.x (.inr i)) with hFiltrationRelation
-  refine ⟨testFunctions.card, Φ, Γ, 𝒰, excludedPoints, Ξ, hh, D₁.factorial ^ 2, N, ∅, ?_, ?_, ?_, ?_, ?_,
-      hExcludedCard, hExcludedSpec, ?_, ?_,
+    ((Γ ×ˢ Finset.range L).filter fun pair21 => 𝓑.D^[pair21.2 + 1] pair21.1 ≠ 0).image
+      (fun pair21 => P.x (.inr i) (𝓑.D^[pair21.2] pair21.1)) ∪ shiftSet.image (P.x (.inr i)) with hFiltrationRelation
+  refine ⟨testFunctions.card, Φ, Γ, 𝒰, witness, Ξ, hh, D₁.factorial ^ 2, N, ∅, ?_, ?_, ?_, ?_, ?_, hExcludedCard, hExcludedSpec, ?_, ?_,
     by positivity, by positivity, ?_, by simp, ?_⟩
   ·
-    have hCombinedBound5 : (3 * g + 3) * ((G g + 2 * g + 2) * (4 * D₁ + 2) + (D₁ ^ 2 + 1) ^ g) + g ^ 2 + 2 ≤ G' (g + k) := hBOne
+    have hGPrimeBound : (3 * g + 3) * ((G g + 2 * g + 2) * (4 * D₁ + 2) + (D₁ ^ 2 + 1) ^ g) + g ^ 2 + 2 ≤ G' (g + k) := hMinors
     have hDerivativeCard : gammaDerivatives.card ≤ G g * (4 * D₁ + 1) := by
       refine Finset.card_image_le.trans ?_
       rw [Finset.card_product, Finset.card_range]
       exact Nat.mul_le_mul hGammaCard (by rw [hL])
-    have hCsBound2 : cs.card ≤ 2 * g + 1 := by
+    have hCsCard : cs.card ≤ 2 * g + 1 := by
       refine (Finset.card_union_le _ _).trans ?_
       have h1 : (Finset.univ.image fun b => residueValue (q b) 𝓑.t).card ≤ g :=
-        Finset.card_image_le.trans (by simpa using hCardBound5)
+        Finset.card_image_le.trans (by simpa using hCardBound)
       have h2 : ((Finset.range (Fintype.card 𝓑.Index2 + 1)).image fun e : ℕ => (e : F)).card ≤ g + 1 :=
-        Finset.card_image_le.trans (by simpa using hCardBound5)
+        Finset.card_image_le.trans (by simpa using hCardBound)
       omega
-    have hImageBound6 : JacobianControl.card ≤ 2 * g + 1 := Finset.card_image_le.trans hCsBound2
-    have hFourK : (Finset.univ.image 𝓑.s).card ≤ g := Finset.card_image_le.trans (by simpa using hCardBound5)
-    have hCoordBound8 : smallCols.card ≤ (D₁ ^ 2 + 1) ^ g := by
+    have hShiftCard : shiftSet.card ≤ 2 * g + 1 := Finset.card_image_le.trans hCsCard
+    have hSCard : (Finset.univ.image 𝓑.s).card ≤ g := Finset.card_image_le.trans (by simpa using hCardBound)
+    have hCoeffCard : coeffSet.card ≤ (D₁ ^ 2 + 1) ^ g := by
       refine Finset.card_image_le.trans ((card_support_le_of_homogeneous hHomog).trans ?_)
       exact (Nat.pow_le_pow_left (Nat.add_le_add_right (Nat.pow_le_pow_left hDBound20 2) 1) _).trans
-        (Nat.pow_le_pow_right (Nat.succ_pos _) hCardBound5)
-    have hPhiCont : testFunctions.card ≤ G g * (4 * D₁ + 1) + (2 * g + 1) + g + (D₁ ^ 2 + 1) ^ g := by
-      rw [hCoeffClosure]
-      have := Finset.card_union_le (gammaDerivatives ∪ JacobianControl ∪ Finset.univ.image 𝓑.s) smallCols
-      have := Finset.card_union_le (gammaDerivatives ∪ JacobianControl) (Finset.univ.image 𝓑.s)
-      have := Finset.card_union_le gammaDerivatives JacobianControl
+        (Nat.pow_le_pow_right (Nat.succ_pos _) hCardBound)
+    have hTestCard : testFunctions.card ≤ G g * (4 * D₁ + 1) + (2 * g + 1) + g + (D₁ ^ 2 + 1) ^ g := by
+      rw [hTestDef]
+      have := Finset.card_union_le (gammaDerivatives ∪ shiftSet ∪ Finset.univ.image 𝓑.s) coeffSet
+      have := Finset.card_union_le (gammaDerivatives ∪ shiftSet) (Finset.univ.image 𝓑.s)
+      have := Finset.card_union_le gammaDerivatives shiftSet
       omega
     have hUc : 𝒰.card ≤ g * (G g * (4 * D₁ + 1)) + g * (2 * g + 1) + g * g + 2 + g := by
-      have e1 : hNeg.card ≤ g * (G g * (4 * D₁ + 1)) := by
+      have e1 : chartValues.card ≤ g * (G g * (4 * D₁ + 1)) := by
         refine Finset.card_image_le.trans ?_
         rw [Finset.card_product, Finset.card_univ]
         exact Nat.mul_le_mul hM ((Finset.card_filter_le _ _).trans hDerivativeCard)
-      have e2 : hSq2.card ≤ g * (2 * g + 1) := by
+      have e2 : shiftValues.card ≤ g * (2 * g + 1) := by
         refine Finset.card_image_le.trans ?_
         rw [Finset.card_product, Finset.card_univ]
-        exact Nat.mul_le_mul hM hImageBound6
-      have e3 : ScaledFormElimination.card ≤ g * g := by
+        exact Nat.mul_le_mul hM hShiftCard
+      have hPairCard : diffValues.card ≤ g * g := by
         refine Finset.card_image_le.trans ((Finset.card_filter_le _ _).trans ?_)
         rw [Finset.card_univ, Fintype.card_prod]
         exact Nat.mul_le_mul hM hM
-      have hEstimate12 : ({basisDet, 1} : Finset P.L).card ≤ 2 := Finset.card_le_two
-      have hRelBound : (Finset.univ.image hh).card ≤ g := Finset.card_image_le.trans (by simpa using hM)
+      have hPairSetCard : ({basisDet, 1} : Finset P.L).card ≤ 2 := Finset.card_le_two
+      have hImageCard : (Finset.univ.image hh).card ≤ g := Finset.card_image_le.trans (by simpa using hM)
       rw [h𝒰]
-      have := Finset.card_union_le (hNeg ∪ hSq2 ∪ ScaledFormElimination ∪ {basisDet, 1}) (Finset.univ.image hh)
-      have := Finset.card_union_le (hNeg ∪ hSq2 ∪ ScaledFormElimination) {basisDet, 1}
-      have := Finset.card_union_le (hNeg ∪ hSq2) ScaledFormElimination
-      have := Finset.card_union_le hNeg hSq2
+      have := Finset.card_union_le (chartValues ∪ shiftValues ∪ diffValues ∪ {basisDet, 1}) (Finset.univ.image hh)
+      have := Finset.card_union_le (chartValues ∪ shiftValues ∪ diffValues) {basisDet, 1}
+      have := Finset.card_union_le (chartValues ∪ shiftValues) diffValues
+      have := Finset.card_union_le chartValues shiftValues
       omega
-    exact (phi_add_aux_size_le hPhiCont hUc).trans hCombinedBound5
+    exact (phi_add_aux_size_le hTestCard hUc).trans hGPrimeBound
   ·
     intro f'
     have hf := hPhiMem12 f'
@@ -181,30 +172,30 @@ public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecialization
     have hLinearBound3 : 2 * g + 1 ≤ G' (g + k) := by omega
     have hOneLe30 : (1 : ℝ) ≤ G' (g + k) := by exact_mod_cast (by omega : 1 ≤ G' (g + k))
     have hHeightScale2 : ∀ {a : ℝ}, a ≤ H → a ≤ (G' (g + k) : ℝ) * (1 + H) := fun ha => le_mul_one_add_of_le2 ha hHNonneg hOneLe30
-    simp only [hCoeffClosure, Finset.mem_union] at hf
+    simp only [hTestDef, Finset.mem_union] at hf
     rcases hf with ((hf | hf) | hf) | hf
     ·
       obtain ⟨⟨f₀, m⟩, hfm, rfl⟩ := Finset.mem_image.1 hf
       obtain ⟨hf₀, hm⟩ := Finset.mem_product.1 hfm
       rw [Finset.mem_range] at hm
-      have hgLe : g ≤ G g := (hlt g).le
-      have hGOne : (1 : ℝ) ≤ G g := by exact_mod_cast (by have := hlt g; omega : 1 ≤ G g)
-      have hdeg : DegreeLe2 P₀ (G g) := ⟨hSizeAux5.degree.1.trans hgLe, fun i => (hSizeAux5.degree.2 i).trans hgLe⟩
-      have hHeight : height2 P₀ ≤ G g * (1 + H) := le_mul_one_add_of_le2 (hSizeAux5.height_le.trans hH) hHNonneg hGOne
-      have hR := hSizeG hInv F K P₀ 𝓑.t y f₀ 𝓑.D (G g) (G g * (1 + H)) hSizeAux5.model 𝓑.hTrans4 hdeg hHeight
+      have hgLeG : g ≤ G g := (hlt g).le
+      have hOneLeG : (1 : ℝ) ≤ G g := by exact_mod_cast (by have := hlt g; omega : 1 ≤ G g)
+      have hDegreeBound : DegreeLe2 P₀ (G g) := ⟨hSizeAux.degree.1.trans hgLeG, fun i => (hSizeAux.degree.2 i).trans hgLeG⟩
+      have hHeightBound : height2 P₀ ≤ G g * (1 + H) := le_mul_one_add_of_le2 (hSizeAux.height_le.trans hH) hHNonneg hOneLeG
+      have hR := hSizeG hInv F K P₀ 𝓑.t y f₀ 𝓑.D (G g) (G g * (1 + H)) hSizeAux.model 𝓑.hTrans4 hDegreeBound hHeightBound
         (hGammaRep f₀ hf₀) m
       simp only at hR
       set R : ℕ := arithmeticBound^[4] (G g + 1) with hRDef
       have hm' : m + 1 ≤ 4 * D₁ + 1 := by rw [hL] at hm; omega
-      have hTwoLe : R * (4 * D₁ + 1) * (G g + 4 * D₁ + 2) ≤ G' (g + k) := hMonoParams
-      have hAtomCount2 : R * (m + 1) ≤ G' (g + k) := by
+      have hCompBound : R * (4 * D₁ + 1) * (G g + 4 * D₁ + 2) ≤ G' (g + k) := hEtale
+      have hRmBound : R * (m + 1) ≤ G' (g + k) := by
         calc R * (m + 1) ≤ R * (4 * D₁ + 1) * 1 := by rw [mul_one]; exact Nat.mul_le_mul_left _ hm'
           _ ≤ R * (4 * D₁ + 1) * (G g + 4 * D₁ + 2) := Nat.mul_le_mul_left _ (by omega)
-          _ ≤ _ := hTwoLe
-      exact degree_compatible_mono hR hAtomCount2 (weighted_log_bound_le hHNonneg hm' hTwoLe)
+          _ ≤ _ := hCompBound
+      exact degree_compatible_mono hR hRmBound (weighted_log_bound_le hHNonneg hm' hCompBound)
     ·
       obtain ⟨c, hc, rfl⟩ := Finset.mem_image.1 hf
-      have hcHAux : ht c ≤ H ⊔ (g : ℝ) := by
+      have hHtLe : ht c ≤ H ⊔ (g : ℝ) := by
         rcases Finset.mem_union.1 hc with hc | hc
         · obtain ⟨b, -, rfl⟩ := Finset.mem_image.1 hc
           exact le_sup_of_le_left ((hq b).2.2 𝓑.t (Or.inl rfl)).2
@@ -212,80 +203,79 @@ public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecialization
           rw [Finset.mem_range] at hOneLeE4
           refine le_sup_of_le_right ((ht_natCast_le e').trans ?_)
           exact_mod_cast (by omega : e' ≤ g)
-      refine degree_compatible_mono (degreeCompatible_param_sub_const 𝓑.t y c hcHAux) (by omega) ?_
+      refine degree_compatible_mono (degreeCompatible_param_sub_const 𝓑.t y c hHtLe) (by omega) ?_
       refine sup_le (hHeightScale2 le_rfl) ?_
       exact le_mul_one_add_of_le (by exact_mod_cast (by omega : g ≤ G' (g + k))) (Nat.cast_nonneg _) hHNonneg
     ·
       obtain ⟨a, -, rfl⟩ := Finset.mem_image.1 hf
       have h1 := degreeCompatible_param_pow_mul hHNonneg (hBasisBound5.basis a.1).2 (a.2 : ℕ)
-      have haAux6 : (a.2 : ℕ) ≤ g := by
-        have := a.2.2; have := hSizeAux5.hSuccDegreeLePow a.1; omega
+      have hIdxLe : (a.2 : ℕ) ≤ g := by
+        have := a.2.2; have := hSizeAux.hSuccDegreeLePow a.1; omega
       exact degree_compatible_mono h1 (by omega) (hHeightScale2 le_rfl)
     ·
       obtain ⟨β, -, rfl⟩ := Finset.mem_image.1 hf
-      have hβ := hFH F K 𝓑 P₀ y g H q stepBound rankDistanceChartPoint hBasisBound5 hq hPBound9 hzBound e₀ he₀ D β
+      have hβ := hFH F K 𝓑 P₀ y g H q specData chartPoint hBasisBound5 hq hPBound hzBound e₀ he₀ D β
       refine degree_compatible_mono (represents_const 𝓑.t y _ hβ) (Nat.zero_le _) ?_
-      have hGEstimate2 : G (g + D) ≤ G' (g + k) := (hGrowth9.1 (by omega : g + D ≤ g + D₁)).trans (by omega)
-      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hGEstimate2) (by linarith)
-  · exact hGammaCard.trans DerivationAnnihilatorDescent
+      have hIndepDet : G (g + D) ≤ G' (g + k) := (hGProp.1 (by omega : g + D ≤ g + D₁)).trans (by omega)
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hIndepDet) (by linarith)
+  · exact hGammaCard.trans hDerivDescent
   · intro f hf
-    refine ⟨hPhiCover f ?_, degree_compatible_mono (hGammaRep f hf) DerivationAnnihilatorDescent ?_⟩
-    · simp only [hCoeffClosure, Finset.mem_union]
+    refine ⟨hSurj f ?_, degree_compatible_mono (hGammaRep f hf) hDerivDescent ?_⟩
+    · simp only [hTestDef, Finset.mem_union]
       exact Or.inl (Or.inl (Or.inl (Finset.mem_image.2 ⟨(f, 0), Finset.mem_product.2
         ⟨hf, Finset.mem_range.2 (Nat.succ_pos _)⟩, rfl⟩)))
-    · exact mul_le_mul_of_nonneg_right (by exact_mod_cast DerivationAnnihilatorDescent) (by linarith)
+    · exact mul_le_mul_of_nonneg_right (by exact_mod_cast hDerivDescent) (by linarith)
   ·
     have hPolyBounds3 : PolynomialBoundProperties := polynomial_bound_properties
     have hOneLe30 : 1 ≤ G' (g + k) := by omega
-    have hFactorialBound3 : D₁.factorial ^ 2 * (1 + g * D₁ ^ 2 + (D₁ ^ 2 + 1) ^ g) + g * (g + 1) + 2 ≤ G' (g + k) :=
-        SubstitutionDerivativeSystem
+    have hFactorialBound3 : D₁.factorial ^ 2 * (1 + g * D₁ ^ 2 + (D₁ ^ 2 + 1) ^ g) + g * (g + 1) + 2 ≤ G' (g + k) := hSubstDeriv
     set W : M × Fin testFunctions.card → P.L := fun p => P.x (.inr p.1) (Φ p.2) with hCast2
     have hW : ∀ i f (hf : f ∈ testFunctions), W (i, testFunctions.equivFin ⟨f, hf⟩) = P.x (.inr i) f := fun i f hf => by
       simp [hCast2, hΦ]
     have hinj : ∀ i, Function.Injective (P.x (.inr i)) := fun i => (P.x (.inr i)).toRingHom.injective
-    have hMap : ∀ i f (hf : f ∈ testFunctions), f ≠ 0 → P.x (.inr i) f ≠ 0 ∧
-        QuotOfSize2 (G' (g + k)) W (P.x (.inr i) f) := fun i f hf hfNeZero2 => by
-      refine ⟨(map_ne_zero_iff _ (hinj i)).2 hfNeZero2, ?_⟩
+    have hNonzero2 : ∀ i f (hf : f ∈ testFunctions), f ≠ 0 → P.x (.inr i) f ≠ 0 ∧
+        QuotOfSize2 (G' (g + k)) W (P.x (.inr i) f) := fun i f hf hNe74 => by
+      refine ⟨(map_ne_zero_iff _ (hinj i)).2 hNe74, ?_⟩
       have h := quotOfSize_of_bounded W (MvPolynomial.X (i, testFunctions.equivFin ⟨f, hf⟩))
         ((hPolyBounds3 _ Empty 1 0 0 0).2.2.1 (i, testFunctions.equivFin ⟨f, hf⟩))
       rw [MvPolynomial.aeval_X, hW] at h
       exact quotOfSize_mono2 h hOneLe30
-    have hPos12 : 𝓑.t - algebraMap F K 0 ∈ testFunctions := by
-      simp only [hCoeffClosure, Finset.mem_union]
+    have hTMem : 𝓑.t - algebraMap F K 0 ∈ testFunctions := by
+      simp only [hTestDef, Finset.mem_union]
       exact Or.inl (Or.inl (Or.inr (Finset.mem_image.2 ⟨0, hZeroMemCs, rfl⟩)))
     intro u hu
     simp only [h𝒰, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton] at hu
     rcases hu with ((((hu | hu) | hu) | hu | hu) | hu)
     · obtain ⟨⟨i, f⟩, hif, rfl⟩ := Finset.mem_image.1 hu
       obtain ⟨-, hf⟩ := Finset.mem_product.1 hif
-      obtain ⟨hf, hfNeZero2⟩ := Finset.mem_filter.1 hf
-      exact hMap i f (by simp only [hCoeffClosure, Finset.mem_union]; exact Or.inl (Or.inl (Or.inl hf))) hfNeZero2
+      obtain ⟨hf, hNe74⟩ := Finset.mem_filter.1 hf
+      exact hNonzero2 i f (by simp only [hTestDef, Finset.mem_union]; exact Or.inl (Or.inl (Or.inl hf))) hNe74
     · obtain ⟨⟨i, f⟩, hif, rfl⟩ := Finset.mem_image.1 hu
       obtain ⟨-, hf⟩ := Finset.mem_product.1 hif
-      refine hMap i f (by simp only [hCoeffClosure, Finset.mem_union]; exact Or.inl (Or.inl (Or.inr hf))) ?_
+      refine hNonzero2 i f (by simp only [hTestDef, Finset.mem_union]; exact Or.inl (Or.inl (Or.inr hf))) ?_
       obtain ⟨c, -, rfl⟩ := Finset.mem_image.1 hf
       refine sub_ne_zero.2 fun h => 𝓑.transcendental ?_
       rw [h]; exact isAlgebraic_algebraMap c
-    · obtain ⟨⟨i, l⟩, hIL, rfl⟩ := Finset.mem_image.1 hu
-      have hil : i ≠ l := (Finset.mem_filter.1 hIL).2
-      refine ⟨copies_param_sub_ne_zero hGEstimate2 𝓑 P (fun h => hil (Sum.inr_injective h)), ?_⟩
-      have hb := (hPolyBounds3 (M × Fin testFunctions.card) Empty 1 1 (MvPolynomial.X (i, testFunctions.equivFin ⟨_, hPos12⟩))
-        (-MvPolynomial.X (l, testFunctions.equivFin ⟨_, hPos12⟩))).2.2.2.2.2.1 ((hPolyBounds3 _ Empty 1 0 0 0).2.2.1 _)
-        ((hPolyBounds3 _ Empty 1 1 (MvPolynomial.X (l, testFunctions.equivFin ⟨_, hPos12⟩)) 0).2.2.2.2.1
+    · obtain ⟨⟨i, l⟩, hiMem, rfl⟩ := Finset.mem_image.1 hu
+      have hil : i ≠ l := (Finset.mem_filter.1 hiMem).2
+      refine ⟨copies_param_sub_ne_zero hIndepDet 𝓑 P (fun h => hil (Sum.inr_injective h)), ?_⟩
+      have hb := (hPolyBounds3 (M × Fin testFunctions.card) Empty 1 1 (MvPolynomial.X (i, testFunctions.equivFin ⟨_, hTMem⟩))
+        (-MvPolynomial.X (l, testFunctions.equivFin ⟨_, hTMem⟩))).2.2.2.2.2.1 ((hPolyBounds3 _ Empty 1 0 0 0).2.2.1 _)
+        ((hPolyBounds3 _ Empty 1 1 (MvPolynomial.X (l, testFunctions.equivFin ⟨_, hTMem⟩)) 0).2.2.2.2.1
           ((hPolyBounds3 _ Empty 1 0 0 0).2.2.1 _))
       have h := quotOfSize_mono2 (quotOfSize_of_bounded W _ hb) (by omega : 1 + 1 ≤ G' (g + k))
       rw [map_add, map_neg, MvPolynomial.aeval_X, MvPolynomial.aeval_X, hW, hW, ← sub_eq_add_neg,
         map_sub, map_sub, AlgHom.commutes, AlgHom.commutes, map_zero, sub_zero, sub_zero] at h
       exact h
     · rw [hu]
-      refine ⟨copy_basis_det_ne_zero hGEstimate2 hFAux 𝓑 P j, ?_⟩
-      have hs : ∀ b, 𝓑.s b ∈ testFunctions := fun b => by simp [hCoeffClosure]
+      refine ⟨copy_basis_det_ne_zero hIndepDet hFAux 𝓑 P j, ?_⟩
+      have hs : ∀ b, 𝓑.s b ∈ testFunctions := fun b => by simp [hTestDef]
       have hb := (hPolyBounds3 (M × Fin testFunctions.card) 𝓑.Index2 1 0 0 0).2.2.2.2.2.2.2.2.2.2.2.2.2.1
         (Matrix.of fun b c => MvPolynomial.X (j c, testFunctions.equivFin ⟨_, hs b⟩))
         (fun b c => (hPolyBounds3 _ Empty 1 0 0 0).2.2.1 _)
       have h := quotOfSize_mono2 (g' := G' (g + k)) (quotOfSize_of_bounded W _ hb) (by
         have : Fintype.card 𝓑.Index2 * (1 + Fintype.card 𝓑.Index2) ≤ g * (g + 1) := by
-          rw [add_comm 1]; exact Nat.mul_le_mul hCardBound5 (by omega)
+          rw [add_comm 1]; exact Nat.mul_le_mul hCardBound (by omega)
         omega)
       have he : (Matrix.of fun b c => MvPolynomial.X (j c, testFunctions.equivFin ⟨_, hs b⟩)).map
           (MvPolynomial.aeval (R := ℤ) W) = Matrix.of fun b c => P.x (.inr (j c)) (𝓑.s b) := by
@@ -300,20 +290,19 @@ public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecialization
     · obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hu
       refine ⟨pow_ne_zero _ ((map_ne_zero_iff _ (hinj i)).2 hφ), ?_⟩
       obtain ⟨a₀⟩ := hIdx
-      have hs : ∀ b, 𝓑.s b ∈ testFunctions := fun b => by simp [hCoeffClosure]
-      have hExpFactor : ∀ β ∈ jetNorm.support, algebraMap F K (jetNorm.coeff β) ∈ testFunctions := fun β hβ => by
-        simp only [hCoeffClosure, Finset.mem_union]; exact Or.inr (Finset.mem_image.2 ⟨β, hβ, rfl⟩)
-      let comp_injective2 : (𝓑.Index2 →₀ ℕ) → M × Fin testFunctions.card := fun β =>
-        if h : β ∈ jetNorm.support then (i, testFunctions.equivFin ⟨_, hExpFactor β h⟩) else (i, testFunctions.equivFin ⟨_, hs a₀⟩)
-      have h := quotOfSize_pow_aeval_homogeneous hPolyBounds3 (P.x (.inr i)) 𝓑.s jetNorm hHomog W (fun a =>
-          (i, testFunctions.equivFin ⟨_, hs a⟩)) comp_injective2
-        (fun a => hW i _ _) (fun β hβ => by simp only [comp_injective2, dif_pos hβ]; exact hW i _ _) p
+      have hs : ∀ b, 𝓑.s b ∈ testFunctions := fun b => by simp [hTestDef]
+      have hConstMem9 : ∀ β ∈ specPoly.support, algebraMap F K (specPoly.coeff β) ∈ testFunctions := fun β hβ => by
+        simp only [hTestDef, Finset.mem_union]; exact Or.inr (Finset.mem_image.2 ⟨β, hβ, rfl⟩)
+      let indexMap : (𝓑.Index2 →₀ ℕ) → M × Fin testFunctions.card := fun β =>
+        if h : β ∈ specPoly.support then (i, testFunctions.equivFin ⟨_, hConstMem9 β h⟩) else (i, testFunctions.equivFin ⟨_, hs a₀⟩)
+      have h := quotOfSize_pow_aeval_homogeneous hPolyBounds3 (P.x (.inr i)) 𝓑.s specPoly hHomog W (fun a => (i, testFunctions.equivFin ⟨_, hs a⟩)) indexMap
+        (fun a => hW i _ _) (fun β hβ => by simp only [indexMap, dif_pos hβ]; exact hW i _ _) p
       refine quotOfSize_mono2 h ?_
       have hp1 : p ≤ D₁.factorial ^ 2 := Nat.div_le_self _ _
-      have hBoundD : D ^ 2 ≤ D₁ ^ 2 := Nat.pow_le_pow_left hDBound20 2
-      have hPowBound8 : (D ^ 2 + 1) ^ Fintype.card 𝓑.Index2 ≤ (D₁ ^ 2 + 1) ^ g :=
-        (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) hCardBound5)
-      have hcd : Fintype.card 𝓑.Index2 * D ^ 2 ≤ g * D₁ ^ 2 := Nat.mul_le_mul hCardBound5 hBoundD
+      have hDSqLe : D ^ 2 ≤ D₁ ^ 2 := Nat.pow_le_pow_left hDBound20 2
+      have hCardPow : (D ^ 2 + 1) ^ Fintype.card 𝓑.Index2 ≤ (D₁ ^ 2 + 1) ^ g :=
+        (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) hCardBound)
+      have hcd : Fintype.card 𝓑.Index2 * D ^ 2 ≤ g * D₁ ^ 2 := Nat.mul_le_mul hCardBound hDSqLe
       calc p * (1 + Fintype.card 𝓑.Index2 * D ^ 2 + (D ^ 2 + 1) ^ Fintype.card 𝓑.Index2)
           ≤ D₁.factorial ^ 2 * (1 + g * D₁ ^ 2 + (D₁ ^ 2 + 1) ^ g) := Nat.mul_le_mul hp1 (by omega)
         _ ≤ G' (g + k) := by omega
@@ -324,38 +313,38 @@ public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecialization
     rcases hu with ⟨⟨f, m⟩, ⟨⟨hf, hm⟩, hm1⟩, rfl⟩ | ⟨f, hf, rfl⟩
     · have hm0 : 𝓑.D^[m] f ≠ 0 := fun h0 => hm1 (by rw [Function.iterate_succ_apply', h0, map_zero])
       have hmem : ∀ m', m' ≤ L → 𝓑.D^[m'] f ≠ 0 → P.x (.inr i) (𝓑.D^[m'] f) ∈ 𝒰 := fun m' hm' h0 => by
-        have hBounds2 : (i, 𝓑.D^[m'] f) ∈ (Finset.univ ×ˢ gammaDerivatives.filter (· ≠ 0)) :=
+        have hPairMem12 : (i, 𝓑.D^[m'] f) ∈ (Finset.univ ×ˢ gammaDerivatives.filter (· ≠ 0)) :=
           Finset.mem_product.2 ⟨Finset.mem_univ _, Finset.mem_filter.2 ⟨Finset.mem_image.2
             ⟨(f, m'), Finset.mem_product.2 ⟨hf, Finset.mem_range.2 (by omega)⟩, rfl⟩, h0⟩⟩
         simp only [h𝒰, Finset.mem_union]
-        exact Or.inl (Or.inl (Or.inl (Or.inl (Finset.mem_image.2 ⟨_, hBounds2, rfl⟩))))
+        exact Or.inl (Or.inl (Or.inl (Or.inl (Finset.mem_image.2 ⟨_, hPairMem12, rfl⟩))))
       refine ⟨hmem m hm.le hm0, ?_, copy_mem_sub_self P _ _⟩
-      simp only [P.pd_apply_x, ↓reduceIte]
+      simp only [P.pdOnVars, ↓reduceIte]
       rw [← Function.iterate_succ_apply' 𝓑.D m f]
       exact hmem (m + 1) hm hm1
-    · have hScaledSum4 : P.x (.inr i) f ∈ 𝒰 := by
-        have hBounds2 : (i, f) ∈ (Finset.univ ×ˢ JacobianControl) := Finset.mem_product.2 ⟨Finset.mem_univ _, hf⟩
+    · have hInU4 : P.x (.inr i) f ∈ 𝒰 := by
+        have hPairMem12 : (i, f) ∈ (Finset.univ ×ˢ shiftSet) := Finset.mem_product.2 ⟨Finset.mem_univ _, hf⟩
         simp only [h𝒰, Finset.mem_union]
-        exact Or.inl (Or.inl (Or.inl (Or.inr (Finset.mem_image.2 ⟨_, hBounds2, rfl⟩))))
-      refine ⟨hScaledSum4, ?_, copy_mem_sub_self P _ _⟩
+        exact Or.inl (Or.inl (Or.inl (Or.inr (Finset.mem_image.2 ⟨_, hPairMem12, rfl⟩))))
+      refine ⟨hInU4, ?_, copy_mem_sub_self P _ _⟩
       obtain ⟨c, -, rfl⟩ := Finset.mem_image.1 hf
-      simp only [P.pd_apply_x, ↓reduceIte, map_sub, 𝓑.hTrans4, Derivation.map_algebraMap, sub_zero, map_one]
+      simp only [P.pdOnVars, ↓reduceIte, map_sub, 𝓑.hTrans4, Derivation.map_algebraMap, sub_zero, map_one]
       simp [h𝒰]
   · intro i; simp [h𝒰]
-  · exact importedConstantZero
+  · exact hConstZero
   ·
     intro x z hx hz hU
     haveI : Nonempty M := ⟨j (Classical.arbitrary _)⟩
     have hTestMem : ∀ i, ∀ f ∈ testFunctions, f ∈ (x i).1 := fun i f hf => by
-      obtain ⟨f', rfl⟩ := hPhiCover f hf; exact (hx i).2.2 f'
+      obtain ⟨f', rfl⟩ := hSurj f hf; exact (hx i).2.2 f'
     have hsx : ∀ i a, 𝓑.s a ∈ (x i).1 := fun i a =>
-      hTestMem i _ (by simp [hCoeffClosure])
+      hTestMem i _ (by simp [hTestDef])
     have hstab : ∀ i, ∀ f ∈ (x i).1, 𝓑.D f ∈ (x i).1 := fun i => (hx i).2.1.1
-    have hValZero : ∀ i f, f ∈ (x i).1 → P.x (.inr i) f ∈ 𝒰 → residueValue (x i) f ≠ 0 := fun i f hf hu => by
+    have hValNe : ∀ i f, f ∈ (x i).1 → P.x (.inr i) f ∈ 𝒰 → residueValue (x i) f ≠ 0 := fun i f hf hu => by
       have h := hz.mem (.inr i) f hf
       simp only [Sum.elim_inr] at h
       rw [← h.2]; exact hU _ hu
-    have hDetAux4 : (Matrix.of fun b c => residueValue (x (j c)) (𝓑.s b)).det ≠ 0 := by
+    have hDetNe : (Matrix.of fun b c => residueValue (x (j c)) (𝓑.s b)).det ≠ 0 := by
       have hm : ∀ b c, (Matrix.of fun b c => P.x (.inr (j c)) (𝓑.s b)) b c ∈ z.A := fun b c => by
         have h := hz.mem (.inr (j c)) _ (hsx (j c) b)
         simp only [Sum.elim_inr] at h
@@ -367,30 +356,30 @@ public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecialization
       have h := hz.mem (.inr (j c)) _ (hsx (j c) b)
       simp only [Sum.elim_inr] at h
       simp [h.2]
-    have hValueBound : ∀ (w : AbsoluteValue F ℝ) (μ : M → ℝ) (ν : ℝ), (∀ i, ∀ f ∈ Γ, w (residueValue (x i) f) ≤ ν) →
+    have hAbsBound : ∀ (w : AbsoluteValue F ℝ) (μ : M → ℝ) (ν : ℝ), (∀ i, ∀ f ∈ Γ, w (residueValue (x i) f) ≤ ν) →
         (∀ i, ∀ u ∈ Ξ i, w (z.val (P.pd (.inr i) u / u)) ≤ μ i) → (∀ i, 0 < μ i) →
         ∀ i, ∀ f ∈ Γ, f ∈ (x i).1 ∧ w (residueValue (x i) f) ≤ ν ∧ ∀ m < 4 * D₁, 𝓑.D^[m] f ≠ 0 →
           residueValue (x i) (𝓑.D^[m] f) ≠ 0 ∧
             w (residueValue (x i) (𝓑.D^[m + 1] f) / residueValue (x i) (𝓑.D^[m] f)) ≤ μ i := by
       intro w μ ν hΛ hMapXiB hμ i f hf
-      have hDeg4 : ∀ m ≤ L, 𝓑.D^[m] f ∈ testFunctions := fun m hm => by
-        simp only [hCoeffClosure, Finset.mem_union]
+      have hIterMem : ∀ m ≤ L, 𝓑.D^[m] f ∈ testFunctions := fun m hm => by
+        simp only [hTestDef, Finset.mem_union]
         exact Or.inl (Or.inl (Or.inl (Finset.mem_image.2 ⟨(f, m), Finset.mem_product.2
           ⟨hf, Finset.mem_range.2 (Nat.lt_succ_of_le hm)⟩, rfl⟩)))
-      refine ⟨hTestMem i f (by simpa using hDeg4 0 (Nat.zero_le _)), hΛ i f hf, fun m hm hm0 => ?_⟩
-      have hmem : 𝓑.D^[m] f ∈ (x i).1 := hTestMem i _ (hDeg4 m hm.le)
-      have hStepLe2 : P.x (.inr i) (𝓑.D^[m] f) ∈ 𝒰 := by
-        have hBounds2 : (i, 𝓑.D^[m] f) ∈ (Finset.univ ×ˢ gammaDerivatives.filter (· ≠ 0)) :=
+      refine ⟨hTestMem i f (by simpa using hIterMem 0 (Nat.zero_le _)), hΛ i f hf, fun m hm hm0 => ?_⟩
+      have hmem : 𝓑.D^[m] f ∈ (x i).1 := hTestMem i _ (hIterMem m hm.le)
+      have hIterU : P.x (.inr i) (𝓑.D^[m] f) ∈ 𝒰 := by
+        have hPairMem12 : (i, 𝓑.D^[m] f) ∈ (Finset.univ ×ˢ gammaDerivatives.filter (· ≠ 0)) :=
           Finset.mem_product.2 ⟨Finset.mem_univ _, Finset.mem_filter.2 ⟨Finset.mem_image.2
             ⟨(f, m), Finset.mem_product.2 ⟨hf, Finset.mem_range.2 (by omega)⟩, rfl⟩, hm0⟩⟩
         simp only [h𝒰, Finset.mem_union]
-        exact Or.inl (Or.inl (Or.inl (Or.inl (Finset.mem_image.2 ⟨_, hBounds2, rfl⟩))))
-      have hNonzero : residueValue (x i) (𝓑.D^[m] f) ≠ 0 := hValZero i _ hmem hStepLe2
+        exact Or.inl (Or.inl (Or.inl (Or.inl (Finset.mem_image.2 ⟨_, hPairMem12, rfl⟩))))
+      have hNonzero : residueValue (x i) (𝓑.D^[m] f) ≠ 0 := hValNe i _ hmem hIterU
       refine ⟨hNonzero, ?_⟩
       by_cases h1 : 𝓑.D^[m + 1] f = 0
       · have : residueValue (x i) (𝓑.D^[m + 1] f) = 0 := by
           rw [h1]
-          have h0 := ((hSelect F K).1 (x i)).choose_spec.2.1 0
+          have h0 := ((hBalancedBounds F K).1 (x i)).choose_spec.2.1 0
           simpa using h0
         rw [this, zero_div, map_zero]; exact (hμ i).le
       · have hu : P.x (.inr i) (𝓑.D^[m] f) ∈ Ξ i := by
@@ -399,38 +388,38 @@ public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecialization
             ⟨Finset.mem_product.2 ⟨hf, Finset.mem_range.2 hm⟩, h1⟩, rfl⟩)
         have := hMapXiB i _ hu
         rwa [val_logDerivative_copy hz i hmem (hstab i _ hmem) hNonzero, ← Function.iterate_succ_apply' 𝓑.D m f] at this
-    have hBase4 : ∀ i, residueValue (x i) 1 = 1 := fun i => by
-      have h1 := ((hSelect F K).1 (x i)).choose_spec.2.1 1
+    have hValOne : ∀ i, residueValue (x i) 1 = 1 := fun i => by
+      have h1 := ((hBalancedBounds F K).1 (x i)).choose_spec.2.1 1
       simpa using h1
     have hTs : ∀ (w : AbsoluteValue F ℝ) (μ : M → ℝ),
         (∀ i, ∀ u ∈ Ξ i, w (z.val (P.pd (.inr i) u / u)) ≤ μ i) →
         ∀ i (c : F), c ∈ cs → residueValue (x i) 𝓑.t ≠ c ∧ w (residueValue (x i) 𝓑.t - c)⁻¹ ≤ μ i := by
       intro w μ hMapXiB i c hc
-      have hMemRange : 𝓑.t - algebraMap F K c ∈ JacobianControl := Finset.mem_image.2 ⟨c, hc, rfl⟩
+      have hShiftMem : 𝓑.t - algebraMap F K c ∈ shiftSet := Finset.mem_image.2 ⟨c, hc, rfl⟩
       have hmem : 𝓑.t - algebraMap F K c ∈ (x i).1 := hTestMem i _ (by
-        simp only [hCoeffClosure, Finset.mem_union]; exact Or.inl (Or.inl (Or.inr hMemRange)))
+        simp only [hTestDef, Finset.mem_union]; exact Or.inl (Or.inl (Or.inr hShiftMem)))
       have hValueSubConst : residueValue (x i) (𝓑.t - algebraMap F K c) = residueValue (x i) 𝓑.t - c := by
-        obtain ⟨ψ, hψ, hc', -⟩ := (hSelect F K).1 (x i)
+        obtain ⟨ψ, hψ, hc', -⟩ := (hBalancedBounds F K).1 (x i)
         have ht : 𝓑.t ∈ (x i).1 := ((hx i).2.1.2.2 𝓑.t (Or.inl rfl)).1
-        have hExpFactor : algebraMap F K c ∈ (x i).1 := (x i).2.1 c
-        have e := hψ (⟨_, ht⟩ - ⟨_, hExpFactor⟩)
+        have hConstMem9 : algebraMap F K c ∈ (x i).1 := (x i).2.1 c
+        have e := hψ (⟨_, ht⟩ - ⟨_, hConstMem9⟩)
         rw [map_sub, hψ, hψ, hc'] at e
         exact e.symm
-      have hScaledSum4 : P.x (.inr i) (𝓑.t - algebraMap F K c) ∈ 𝒰 := by
-        have hBounds2 : (i, 𝓑.t - algebraMap F K c) ∈ (Finset.univ ×ˢ JacobianControl) :=
-          Finset.mem_product.2 ⟨Finset.mem_univ _, hMemRange⟩
+      have hInU4 : P.x (.inr i) (𝓑.t - algebraMap F K c) ∈ 𝒰 := by
+        have hPairMem12 : (i, 𝓑.t - algebraMap F K c) ∈ (Finset.univ ×ˢ shiftSet) :=
+          Finset.mem_product.2 ⟨Finset.mem_univ _, hShiftMem⟩
         simp only [h𝒰, Finset.mem_union]
-        exact Or.inl (Or.inl (Or.inl (Or.inr (Finset.mem_image.2 ⟨_, hBounds2, rfl⟩))))
-      have hNonzero := hValZero i _ hmem hScaledSum4
+        exact Or.inl (Or.inl (Or.inl (Or.inr (Finset.mem_image.2 ⟨_, hPairMem12, rfl⟩))))
+      have hNonzero := hValNe i _ hmem hInU4
       have hne' := hNonzero
       rw [hValueSubConst] at hne'
       refine ⟨sub_ne_zero.1 hne', ?_⟩
       have hu : P.x (.inr i) (𝓑.t - algebraMap F K c) ∈ Ξ i := by
-        simp only [hFiltrationRelation, Finset.mem_union]; exact Or.inr (Finset.mem_image.2 ⟨_, hMemRange, rfl⟩)
+        simp only [hFiltrationRelation, Finset.mem_union]; exact Or.inr (Finset.mem_image.2 ⟨_, hShiftMem, rfl⟩)
       have hb := hMapXiB i _ hu
       have hD1 : 𝓑.D (𝓑.t - algebraMap F K c) = 1 := by
         rw [map_sub, 𝓑.hTrans4, Derivation.map_algebraMap, sub_zero]
-      rw [val_logDerivative_copy hz i hmem (hstab i _ hmem) hNonzero, hValueSubConst, hD1, hBase4, one_div] at hb
+      rw [val_logDerivative_copy hz i hmem (hstab i _ hmem) hNonzero, hValueSubConst, hD1, hValOne, one_div] at hb
       exact hb
     have hValueMemCs : ∀ b, residueValue (q b) 𝓑.t ∈ cs := fun b =>
       Finset.mem_union_left _ (Finset.mem_image.2 ⟨b, Finset.mem_univ _, rfl⟩)
@@ -444,41 +433,38 @@ public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecialization
       intro w μ hMapXiB hd i c hc
       rcases hc with ⟨l, hl, rfl⟩ | ⟨b, rfl⟩ | ⟨e, he, rfl⟩
       · have hti : 𝓑.t ∈ (x i).1 := ((hx i).2.1.2.2 𝓑.t (Or.inl rfl)).1
-        have hLe3 : 𝓑.t ∈ (x l).1 := ((hx l).2.1.2.2 𝓑.t (Or.inl rfl)).1
+        have htMem : 𝓑.t ∈ (x l).1 := ((hx l).2.1.2.2 𝓑.t (Or.inl rfl)).1
         have h1 := hz.mem (.inr i) _ hti
-        have h2 := hz.mem (.inr l) _ hLe3
+        have h2 := hz.mem (.inr l) _ htMem
         simp only [Sum.elim_inr] at h1 h2
         have hsub : z.val (P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t) = residueValue (x i) 𝓑.t - residueValue (x l) 𝓑.t := by
           rw [val_sub6 z h1.1 h2.1, h1.2, h2.2]
-        have hJoint3 : P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t ∈ 𝒰 := by
-          have hBounds2 : (i, l) ∈ (Finset.univ : Finset (M × M)).filter fun interleave2 => interleave2.1 ≠ interleave2.2 :=
+        have hDiffMem : P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t ∈ 𝒰 := by
+          have hPairMem12 : (i, l) ∈ (Finset.univ : Finset (M × M)).filter fun pair20 => pair20.1 ≠ pair20.2 :=
             Finset.mem_filter.2 ⟨Finset.mem_univ _, fun h => hl h.symm⟩
           simp only [h𝒰, Finset.mem_union]
-          exact Or.inl (Or.inl (Or.inr (Finset.mem_image.2 ⟨_, hBounds2, rfl⟩)))
-        have hNonzero := hU _ hJoint3
+          exact Or.inl (Or.inl (Or.inr (Finset.mem_image.2 ⟨_, hPairMem12, rfl⟩)))
+        have hNonzero := hU _ hDiffMem
         rw [hsub] at hNonzero
         refine ⟨sub_ne_zero.1 hNonzero, ?_⟩
         have := hd i l hl
         rwa [hsub] at this
       · exact hTs w μ hMapXiB i _ (hValueMemCs b)
       · exact hTs w μ hMapXiB i _ (hNatCastMemCs e he)
-    obtain ⟨c, m, e, hCmLe, hb⟩ := nonarch_inverse_eval_bound hPG hWeightedLogSumBound hSpecialization11 hSelect
-        hPow hGAux3 hGAux8 hTLe4 hDual3 G hGrowth9.1 hExists6 𝓑 y H
-      q stepBound rankDistanceChartPoint Γ g k k' D₀ D₁ g'' lambdaNNReal hGammaSpec10 le_rfl hDZeroPos hkPrimeCast
-          hAuxiliaryBound hg1 hg2 le_rfl M P j hM hMg x z
-      (fun i => (hx i).2.1) hz hsx hDetAux4
-    have hLambdaOneLe : 1 ≤ lambdaNNReal := Nat.one_le_iff_ne_zero.2 (by have := hlt g''; omega)
-    have hLocalData8 : L.factorial ∣ N := Dvd.dvd.mul_left (dvd_pow_self _ (by omega)) _
-    refine ⟨c, m, e, hCmLe, fun w μ hw hμ => ⟨fun ν hν _ hΛ hMapXiB => ⟨fun i => ?_, fun hd a i => ?_⟩,
-      fun hna hS1 hN1 thetaLevel => ⟨fun i => ?_, ?_⟩⟩⟩
+    obtain ⟨c, m, e, hSpec, hb⟩ := nonarch_inverse_eval_bound hPG hWeightedLogSumBound hSpecialization11 hBalancedBounds hPow hGAux2 hGAuxAlt hTLe hDual G hGProp.1 hExists 𝓑 y H
+      q specData chartPoint Γ g k k' D₀ D₁ g'' gVal hGammaSpec10 le_rfl hD0Pos hKPrime hBound hg1 hg2 le_rfl M P j hM hMg x z
+      (fun i => (hx i).2.1) hz hsx hDetNe
+    have hLambdaOneLe : 1 ≤ gVal := Nat.one_le_iff_ne_zero.2 (by have := hlt g''; omega)
+    have hFactDvd : L.factorial ∣ N := Dvd.dvd.mul_left (dvd_pow_self _ (by omega)) _
+    refine ⟨c, m, e, hSpec, fun w μ hw hμ => ⟨fun ν hν _ hΛ hMapXiB => ⟨fun i => ?_, fun hd a i => ?_⟩,
+      fun hna hS1 hN1 hLast2 => ⟨fun i => ?_, ?_⟩⟩⟩
     ·
-      obtain ⟨θ, hThetaLe, hGAux6, hThetaCoeff, hThetaMulLower⟩ := hWeightedLogSumBound F w L lambdaNNReal hw
-      have hgAux16 : Fintype.card Unit ≤ g := by
+      obtain ⟨θ, hThetaLe, hGAux, hThetaCoeff, hThetaMulLower⟩ := hWeightedLogSumBound F w L gVal hw
+      have hCardUnit : Fintype.card Unit ≤ g := by
         have := Fintype.card_pos (α := 𝓑.Index2); simp; omega
-      obtain ⟨S, hS, hSetSpec6⟩ := subst_form_coeff_mem_restriction hPG hSpecialization11 hSelect hPow hGAux3
-          hGAux8 hTLe4 G hGrowth9.1 𝓑 q stepBound rankDistanceChartPoint Γ g k' D₀ D₁
-        hGammaSpec10 le_rfl hDZeroPos Unit (fun _ => x i) hgAux16 (fun _ => hstab i) w (fun _ => μ i) ν θ
-        (fun _ => hμ i) hν hThetaLe hGAux6 hThetaCoeff (fun _ => hValueBound w μ ν hΛ hMapXiB hμ i) (by
+      obtain ⟨S, hS, hSetSpec6⟩ := subst_form_coeff_mem_restriction hPG hSpecialization11 hBalancedBounds hPow hGAux2 hGAuxAlt hTLe G hGProp.1 𝓑 q specData chartPoint Γ g k' D₀ D₁
+        hGammaSpec10 le_rfl hD0Pos Unit (fun _ => x i) hCardUnit (fun _ => hstab i) w (fun _ => μ i) ν θ
+        (fun _ => hμ i) hν hThetaLe hGAux hThetaCoeff (fun _ => hAbsBound w μ ν hΛ hMapXiB hμ i) (by
           intro u c hc
           rcases hc with ⟨l, hl, -⟩ | ⟨b, rfl⟩ | ⟨e', hOneLeE4, rfl⟩
           · exact absurd (Subsingleton.elim l u) hl
@@ -486,39 +472,39 @@ public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecialization
           · exact hTs w μ hMapXiB i _ (hNatCastMemCs e' hOneLeE4))
       have hThetaBound18 := abs_aeval_pow_le_of_restriction w S (μ i) ν θ (fun α ρ l a => hS α ρ l a) hHomog
         (fun a => residueValue (x i) (𝓑.s a)) (hSetSpec6 _ hPowMemFamily)
-      have hVEq : ∀ a, z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a) = residueValue (x i) (𝓑.s a) := fun a => by
+      have hValCoord : ∀ a, z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a) = residueValue (x i) (𝓑.s a) := fun a => by
         have h := hz.mem (.inr i) _ (hsx i a)
         simp only [Sum.elim_inr] at h
         exact h.2
-      have hVal2 : z.val (hh i) = MvPolynomial.aeval (fun a => residueValue (x i) (𝓑.s a)) jetNorm ^ p := by
+      have hValPow : z.val (hh i) = MvPolynomial.aeval (fun a => residueValue (x i) (𝓑.s a)) specPoly ^ p := by
         simp only [hHeightBound3]
-        rw [val_pow_aeval_copy hSelect hz i (hsx i) jetNorm p]
-        simp_rw [hVEq]
-      rw [hVal2, map_pow]
-      rw [map_pow, hpAux] at hThetaBound18
-      have hPowerBound18 : θ ^ (D₁.factorial ^ 2 * (G (g + D₁) + (D₁ ^ 2 + 1) * g)) ≤ θ ^ lambdaNNReal :=
+        rw [val_pow_aeval_copy hBalancedBounds hz i (hsx i) specPoly p]
+        simp_rw [hValCoord]
+      rw [hValPow, map_pow]
+      rw [map_pow, hDSqMul] at hThetaBound18
+      have hThetaPow : θ ^ (D₁.factorial ^ 2 * (G (g + D₁) + (D₁ ^ 2 + 1) * g)) ≤ θ ^ gVal :=
         pow_le_pow_right₀ hThetaLe (hg2.trans (hlt g'').le)
       have hρ : ((D₁.factorial ^ 2 : ℕ) : ℝ) / (k' + 1) ≤ ((D₁.factorial ^ 2 : ℕ) : ℝ) / (k + 1) :=
         div_le_div_of_nonneg_left (by positivity) (by positivity) (by exact_mod_cast Nat.succ_le_succ hkk')
       have hν' : ν ^ (((D₁.factorial ^ 2 : ℕ) : ℝ) / (k' + 1)) ≤ ν ^ (((D₁.factorial ^ 2 : ℕ) : ℝ) / (k + 1)) :=
         Real.rpow_le_rpow_of_exponent_le hν hρ
-      have hMuEstimate2 : 0 ≤ μ i ^ (D₁.factorial ^ 2) := pow_nonneg (hμ i).le _
-      have hNuP : 0 ≤ ν ^ (((D₁.factorial ^ 2 : ℕ) : ℝ) / (k' + 1)) := Real.rpow_nonneg (by linarith) _
+      have hMuPow : 0 ≤ μ i ^ (D₁.factorial ^ 2) := pow_nonneg (hμ i).le _
+      have hNuPow : 0 ≤ ν ^ (((D₁.factorial ^ 2 : ℕ) : ℝ) / (k' + 1)) := Real.rpow_nonneg (by linarith) _
       calc _ ≤ θ ^ (D₁.factorial ^ 2 * (G (g + D₁) + (D₁ ^ 2 + 1) * g)) * μ i ^ (D₁.factorial ^ 2) *
               ν ^ (((D₁.factorial ^ 2 : ℕ) : ℝ) / (k' + 1)) := hThetaBound18
         _ ≤ (max 1 (w (N : F)) * max 1 (w (N : F)⁻¹)) * μ i ^ (D₁.factorial ^ 2) *
               ν ^ (((D₁.factorial ^ 2 : ℕ) : ℝ) / (k + 1)) := by
             gcongr
-            · exact hPowerBound18.trans (by simpa [hN] using hThetaMulLower)
-    · exact (hb w μ hw hμ).1 ν hν (hValueBound w μ ν hΛ hMapXiB hμ) (hWeightedBound2 w μ hMapXiB hd) a i
+            · exact hThetaPow.trans (by simpa [hN] using hThetaMulLower)
+    · exact (hb w μ hw hμ).1 ν hν (hAbsBound w μ ν hΛ hMapXiB hμ) (hWeightedBound2 w μ hMapXiB hd) a i
     ·
-      have hLBound2 : w (L.factorial : F) = 1 := abs_natCast_eq_one_of_dvd w hna hLocalData8 hN1
-      have hc1 : ∀ β, w (jetNorm.coeff β) ≤ 1 := fun β =>
-        hSetSpec5 w L hna hS1 hLBound2 e₀ he₀ D β (by rw [hL]; omega)
-      have := abs_val_pow_aeval_le hSelect hz i (hsx i) w hna hHomog hc1 (hμ i).le (thetaLevel i) p
-      rwa [hpAux] at this
-    · have hLBound2 : w (L.factorial : F) = 1 := abs_natCast_eq_one_of_dvd w hna hLocalData8 hN1
-      exact (hb w μ hw hμ).2 hna (fun e' hOneLeE4 D' β hD' => hSetSpec5 w L hna hS1 hLBound2 e' hOneLeE4 D' β (by rw [hL]; omega))
-        thetaLevel
+      have hFactAbs : w (L.factorial : F) = 1 := abs_natCast_eq_one_of_dvd w hna hFactDvd hN1
+      have hc1 : ∀ β, w (specPoly.coeff β) ≤ 1 := fun β =>
+        hLast w L hna hS1 hFactAbs e₀ he₀ D β (by rw [hL]; omega)
+      have := abs_val_pow_aeval_le hBalancedBounds hz i (hsx i) w hna hHomog hc1 (hμ i).le (hLast2 i) p
+      rwa [hDSqMul] at this
+    · have hFactAbs : w (L.factorial : F) = 1 := abs_natCast_eq_one_of_dvd w hna hFactDvd hN1
+      exact (hb w μ hw hμ).2 hna (fun e' hOneLeE4 D' β hD' => hLast w L hna hS1 hFactAbs e' hOneLeE4 D' β (by rw [hL]; omega))
+        hLast2
 
 end ArithmeticResults.Curves2

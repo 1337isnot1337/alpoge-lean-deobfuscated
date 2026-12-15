@@ -17,9 +17,9 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 private theorem mul_add_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') {n k g : ℕ} (hn : n ≤ g) (hk : k ≤ g) :
     n * k + 2 + g ≤ G' g := by
   have hG := hL.1
-  have hnBase : n ≤ G^[0] g := hn
-  have hkBase : k ≤ G^[0] g := hk
-  have h1 : n * k ≤ G^[1] g := hG.val_prod_le_add hnBase hkBase
+  have hNLeZeroIterate : n ≤ G^[0] g := hn
+  have hKLeZeroIterate : k ≤ G^[0] g := hk
+  have h1 : n * k ≤ G^[1] g := hG.val_prod_le_add hNLeZeroIterate hKLeZeroIterate
   have h2 : 2 ≤ G^[1] g := by
     have := hG.add_two_le_growth g
     simp only [Function.iterate_one]
@@ -29,13 +29,13 @@ private theorem mul_add_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') {n k g : �
 
 open Classical in
 theorem specialization_step_holds : specializationToDegreeOneMembership := by
-  intro jump_iterate_property G G' hL bound γ σ ν ζ φ _ _ _ _ 𝒜 n k e g den cof num hn hW hP hg _ _ hKappaBound _ p _ c' c hc m Q A R h
-    h0 he hFrob hA4 τ s s' hs hτ k'' hk''
-  have hg := (bound (Option γ) (GridBoundary (σ ⊕ ν) φ) cof g hKappaBound).1
+  intro hAuxiliary G G' hL bound γ σ ν ζ φ _ _ _ _ 𝒜 n k e g den cof num hn hW hP hg _ _ hCofCondition _ p _ c' c hc m Q A R h
+    h0 he hFrob hAlgSpec2 τ s s' hs hτ k'' hk''
+  have hg := (bound (Option γ) (GridBoundary (σ ⊕ ν) φ) cof g hCofCondition).1
   replace hk'' : n * k + 2 + g ≤ k'' := (mul_add_le_lift hL (by omega) (by omega)).trans hk''
-  obtain ⟨-, -, -, hResidueCondition, hResidueBound⟩ := jump_iterate_property p (PrimeCoordinates.PrimeFieldClosure p) n
-  choose R' hR' using fun i f => hResidueBound k (R i f) hn ((hA4 i).2 f).1
-  choose A' hA' using fun i => hResidueBound k (A i) hn (hA4 i).1
+  obtain ⟨-, -, -, hResidueCondition, hResidueBound⟩ := hAuxiliary p (PrimeCoordinates.PrimeFieldClosure p) n
+  choose R' hR' using fun i f => hResidueBound k (R i f) hn ((hAlgSpec2 i).2 f).1
+  choose A' hA' using fun i => hResidueBound k (A i) hn (hAlgSpec2 i).1
   have hk : ((n * k + 2 + g : ℕ) : ℝ) ≤ k'' := by exact_mod_cast hk''
   simp only [Nat.cast_add, Nat.cast_ofNat] at hk
   have hGNonneg : (0 : ℝ) ≤ g := Nat.cast_nonneg _
@@ -89,7 +89,7 @@ theorem specialization_step_holds : specializationToDegreeOneMembership := by
     have hQ : ∀ i f, ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => t (.inl l)) (Q i) =
         frobeniusMap p n S (denInv * evalCoeffPoly cc t Θ (𝒜.β f)) *
           ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun j => denInv * evalCoeffPoly cc t Θ (𝒜.z f j)) (R i f) := fun i f =>
-      ((hA4 i).2 f).2 S t Θ _ _ (coeff_zero_ne_zero_of_is_unit hD) hΘ
+      ((hAlgSpec2 i).2 f).2 S t Θ _ _ (coeff_zero_ne_zero_of_is_unit hD) hΘ
         (fun j => mul_mul_cancel_of_mul_eq_one hDenInv _) (mul_mul_cancel_of_mul_eq_one hDenInv _)
     have hRightCoordEq : ∀ f b j, x (.inr (some (f, b, j))) =
         x (.inl (GridBoundary.exists_shift_large_norm_denominator f b)) * (denInv * evalCoeffPoly cc t Θ (𝒜.z f j)) := fun f b j => by

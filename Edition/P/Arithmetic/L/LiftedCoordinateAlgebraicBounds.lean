@@ -28,8 +28,8 @@ private theorem aeval_mem_and_val_aeval29 {ι K F : Type} [Field K] [Field F] (z
   refine ⟨(aeval w₀ f).2, ?_⟩
   rw [val_eq_phi_of_mem18 z (aeval w₀ f).2]
   have hφ := comp_aeval_apply w₀ z.φ.toIntAlgHom f
-  have hWitness : (fun i => z.φ.toIntAlgHom (w₀ i)) = z.val ∘ w := funext fun i => (val_eq_phi_of_mem18 z (hw i)).symm
-  rw [hWitness] at hφ
+  have hValComp : (fun i => z.φ.toIntAlgHom (w₀ i)) = z.val ∘ w := funext fun i => (val_eq_phi_of_mem18 z (hw i)).symm
+  rw [hValComp] at hφ
   exact hφ
 
 private theorem specialises_of_mem_and_val {ι K F : Type} [Field K] [Field F] (z : RationalPoint2 K F) (w : ι → K) (t : ι → F)
@@ -45,38 +45,38 @@ private theorem specialises_of_mem_and_val {ι K F : Type} [Field K] [Field F] (
 
 theorem lifted_coordinate_size_bounds : LiftedCoordinateSizeBounds := by
   classical
-  intro etale G hG X g τ _ ω S c a K' _ _ _ x' z' hcard hS hApprox hT ha hVal2 hx' heq
+  intro etale G hG X g τ _ ω S c a K' _ _ _ x' z' hcard hS hSub hT ha hW hx' heq
   let W : S.γ ⊕ ((Fin X.s ⊕ τ) ⊕ Empty) → K' :=
     Sum.elim (x' ∘ .inl) (Sum.elim (Sum.elim (algebraMap X.K K' ∘ X.T) (x' ∘ .inr)) Empty.elim)
   let t : (Fin X.s ⊕ τ) ⊕ Empty → ℚ := Sum.elim (Sum.elim (X.z.val ∘ X.T) ω) Empty.elim
-  have hWAux2 : ∀ i, W i ∈ z'.A ∧ z'.val (W i) = Sum.elim c t i := by
+  have hWSpec : ∀ i, W i ∈ z'.A ∧ z'.val (W i) = Sum.elim c t i := by
     rintro (j | ((i | s) | k))
     · exact hx' (.inl j)
-    · exact hVal2 _ (X.mem.2.2 i)
+    · exact hW _ (X.mem.2.2 i)
     · exact hx' (.inr s)
     · exact k.elim
   have hH : ∀ j ∉ S.U, aeval (x' ∘ .inl) (S.H j) = 0 := by
     intro j hj
-    have hVanish : (Sum.inl j : S.γ ⊕ τ) ∉ freeCoordinates2 X S a := by simp [freeCoordinates2, hj]
+    have hNotMemSplit : (Sum.inl j : S.γ ⊕ τ) ∉ freeCoordinates2 X S a := by simp [freeCoordinates2, hj]
     have hna : ¬ ∃ k, a k = j := fun ⟨k, hk⟩ => hj (hk ▸ (ha k).1)
-    have h := heq _ hVanish
+    have h := heq _ hNotMemSplit
     simp only [extensionEquations, Sum.elim_inl, dif_neg hna, if_neg hj, aeval_rename] at h
     exact h
   have hR : ∀ i ∉ S.T,
       aeval (Sum.elim (x' ∘ .inl) (Sum.elim (algebraMap X.K K' ∘ X.T) (x' ∘ .inr))) (S.R i) = 0 := by
     rintro (i | s) hi
     · exact absurd (hT i) hi
-    · have hVanish : (Sum.inr s : S.γ ⊕ τ) ∉ freeCoordinates2 X S a := by simp [freeCoordinates2, hi]
-      have h := heq _ hVanish
+    · have hNotMemSplit : (Sum.inr s : S.γ ⊕ τ) ∉ freeCoordinates2 X S a := by simp [freeCoordinates2, hi]
+      have h := heq _ hNotMemSplit
       simp only [extensionEquations, Sum.elim_inr, if_neg hi, aeval_rename]  at h
       convert h using 3
       funext l
       rcases l with l | i | s <;> rfl
   have hE : IsRegularSystemAt S.U S.H (x' ∘ .inl) :=
-    etale S.γ K' ℚ S.U S.H (x' ∘ .inl) c (specialises_of_mem_and_val z' _ _ fun j => hx' (.inl j)) hH hApprox.1
-  have hIndexJ : IsRegularSystemAt (combinedFreeIndices3 Empty S) (combinedEquations (fun k : Empty => k.elim) S) (Sum.elim c t) :=
-    combined_system_regular (Fin X.s ⊕ τ) Empty ℚ (fun k => k.elim) S t c (fun k => k.elim) (by simp) hApprox
-  have hZeroTerm : ∀ i ∉ combinedFreeIndices3 Empty S, aeval W (combinedEquations (fun k : Empty => k.elim) S i) = 0 := by
+    etale S.γ K' ℚ S.U S.H (x' ∘ .inl) c (specialises_of_mem_and_val z' _ _ fun j => hx' (.inl j)) hH hSub.1
+  have hCombined : IsRegularSystemAt (combinedFreeIndices3 Empty S) (combinedEquations (fun k : Empty => k.elim) S) (Sum.elim c t) :=
+    combined_system_regular (Fin X.s ⊕ τ) Empty ℚ (fun k => k.elim) S t c (fun k => k.elim) (by simp) hSub
+  have hEqnZero : ∀ i ∉ combinedFreeIndices3 Empty S, aeval W (combinedEquations (fun k : Empty => k.elim) S i) = 0 := by
     rintro (j | i | k) hi
     · simp only [combinedEquations, Sum.elim_inl, aeval_rename]
       exact hH j fun h => hi (by simp [combinedFreeIndices3, h])
@@ -85,13 +85,13 @@ theorem lifted_coordinate_size_bounds : LiftedCoordinateSizeBounds := by
       funext l
       rcases l with l | l <;> rfl
     · exact k.elim
-  have hComponentIndep := etale _ K' ℚ (combinedFreeIndices3 Empty S) (combinedEquations (fun k : Empty => k.elim) S) W (Sum.elim c t)
-    (specialises_of_mem_and_val z' W _ hWAux2) hZeroTerm hIndexJ
+  have hEtale := etale _ K' ℚ (combinedFreeIndices3 Empty S) (combinedEquations (fun k : Empty => k.elim) S) W (Sum.elim c t)
+    (specialises_of_mem_and_val z' W _ hWSpec) hEqnZero hCombined
   have hsize : ∀ i, AlgOfSize2 (G (3 * g)) (combinedLiftedCoordinates X S x') (W i) := fun i =>
     algOfSize_reindex_equiv (Equiv.ofBijective _ (combinedFreeIndex_bijective Empty S)) (by rintro (p | p) <;> rfl)
       (hG (3 * g) _ K' (combinedFreeIndices3 Empty S) (combinedEquations (fun k : Empty => k.elim) S) W
         (by simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_empty]; have := hS.1; omega)
-        (fun i _ => bounded_mono126 (by omega) (combined_equation_bounded (fun k => k.elim) hS i)) hComponentIndep i)
+        (fun i _ => bounded_mono126 (by omega) (combined_equation_bounded (fun k => k.elim) hS i)) hEtale i)
   refine ⟨fun j => hG (3 * g) S.γ K' S.U S.H (x' ∘ .inl) (by have := hS.1; omega)
     (fun j _ => bounded_mono126 (by omega) (hS.2.1 j)) hE j, ?_⟩
   rintro (j | s)

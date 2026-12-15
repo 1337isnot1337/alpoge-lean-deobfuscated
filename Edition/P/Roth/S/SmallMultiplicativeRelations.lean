@@ -90,9 +90,9 @@ private theorem abs_log_place_prod_le {K F : Type*} [Field K] [FunLike F K ℝ]
   rw [abs_mul, abs_sub_comm]
   exact mul_le_mul_of_nonneg_right (hb j) (abs_nonneg _)
 
-private theorem height_prod_zpow_le (hEstimate15 : HeightAbsoluteLogFormula) {K : Type} [Field K]
+private theorem height_prod_zpow_le (hHeightFormula : HeightAbsoluteLogFormula) {K : Type} [Field K]
     [NumberField K] {n : ℕ} {μ : Fin n → K} {h : ℕ} (hμ : ∀ j, μ j ≠ 0)
-    (hMuDivPos : ∀ j, scalarHeight (μ j) ≤ h) {x : Fin n → ℝ}
+    (hMuHeightLe : ∀ j, scalarHeight (μ j) ≤ h) {x : Fin n → ℝ}
     (hxw : ∀ w : InfinitePlace K, ∑ j, x j * Real.log (w (μ j)) = 0)
     (hxv : ∀ v : FinitePlace K, ∑ j, x j * Real.log (v (μ j)) = 0) {q ε : ℝ} (hε : 0 ≤ ε)
     {b : Fin n → ℤ} (hb : ∀ j, |q * x j - b j| ≤ ε) :
@@ -120,10 +120,10 @@ private theorem height_prod_zpow_le (hEstimate15 : HeightAbsoluteLogFormula) {K 
   have hj : ∀ j, ∑ w : InfinitePlace K, (w.mult : ℝ) * |Real.log (w (μ j))| +
       ∑ v ∈ T, |Real.log (v (μ j))| = 2 * (Module.finrank ℚ K : ℝ) * scalarHeight (μ j) := by
     intro j
-    rw [hEstimate15 K (μ j) (hμ j), hsupp (μ j) (fun v hWitness => hT v hWitness j)]
+    rw [hHeightFormula K (μ j) (hμ j), hsupp (μ j) (fun v hWitness => hT v hWitness j)]
   have key : 2 * (Module.finrank ℚ K : ℝ) * scalarHeight (∏ j, μ j ^ b j) ≤
       2 * (Module.finrank ℚ K : ℝ) * (ε * (n * h)) := by
-    rw [hEstimate15 K _ hy0, hsupp _ hyT]
+    rw [hHeightFormula K _ hy0, hsupp _ hyT]
     calc _ ≤ ∑ w : InfinitePlace K, (w.mult : ℝ) * (ε * ∑ j, |Real.log (w (μ j))|) +
           ∑ v ∈ T, ε * ∑ j, |Real.log (v (μ j))| := by
           gcongr with w _ v _
@@ -139,15 +139,15 @@ private theorem height_prod_zpow_le (hEstimate15 : HeightAbsoluteLogFormula) {K 
       _ ≤ ε * ∑ _j : Fin n, 2 * (Module.finrank ℚ K : ℝ) * h := by
           rw [Finset.sum_congr rfl fun j _ => hj j]
           gcongr with j
-          exact hMuDivPos j
+          exact hMuHeightLe j
       _ = 2 * (Module.finrank ℚ K : ℝ) * (ε * (n * h)) := by
           simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
           ring
   exact le_of_mul_le_mul_left key (by positivity)
 
-private theorem torsion_of_close_approximation (hProjection10 : SmallHeightImpliesTorsion) (hEstimate15 : HeightAbsoluteLogFormula)
+private theorem torsion_of_close_approximation (hProjection10 : SmallHeightImpliesTorsion) (hHeightFormula : HeightAbsoluteLogFormula)
     {K : Type} [Field K] [NumberField K] {n : ℕ} {μ : Fin n → K} {h : ℕ} (hμ : ∀ j, μ j ≠ 0)
-    (hMuDivPos : ∀ j, scalarHeight (μ j) ≤ h) {x : Fin n → ℝ}
+    (hMuHeightLe : ∀ j, scalarHeight (μ j) ≤ h) {x : Fin n → ℝ}
     (hxw : ∀ w : InfinitePlace K, ∑ j, x j * Real.log (w (μ j)) = 0)
     (hxv : ∀ v : FinitePlace K, ∑ j, x j * Real.log (v (μ j)) = 0) {q : ℝ} {b : Fin n → ℤ}
     (hb : ∀ j, |q * x j - b j| ≤
@@ -159,28 +159,28 @@ private theorem torsion_of_close_approximation (hProjection10 : SmallHeightImpli
   have hL : (0 : ℝ) < degreeConstant (Module.finrank ℚ K) := by
     unfold degreeConstant
     positivity
-  have hle := height_prod_zpow_le hEstimate15 hμ hMuDivPos hxw hxv (by positivity) hb
+  have hle := height_prod_zpow_le hHeightFormula hμ hMuHeightLe hxw hxv (by positivity) hb
   refine hle.trans_lt ?_
   rw [one_div_mul_eq_div, div_lt_div_iff₀ (by positivity) hL]
   push_cast
   nlinarith [mul_nonneg (mul_nonneg (Nat.cast_nonneg (α := ℝ) n) (Nat.cast_nonneg (α := ℝ) h))
     hL.le, (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
 
-private theorem eq_zero_of_torsion_pairing (hProjection10 : SmallHeightImpliesTorsion) (hEstimate15 : HeightAbsoluteLogFormula)
+private theorem eq_zero_of_torsion_pairing (hProjection10 : SmallHeightImpliesTorsion) (hHeightFormula : HeightAbsoluteLogFormula)
     {K : Type} [Field K] [NumberField K] {n : ℕ} {μ : Fin n → K} {h : ℕ} (hμ : ∀ j, μ j ≠ 0)
-    (hMuDivPos : ∀ j, scalarHeight (μ j) ≤ h) {w : Fin n → ℝ}
+    (hMuHeightLe : ∀ j, scalarHeight (μ j) ≤ h) {w : Fin n → ℝ}
     (hww : ∀ p : InfinitePlace K, ∑ j, w j * Real.log (p (μ j)) = 0)
     (hwv : ∀ p : FinitePlace K, ∑ j, w j * Real.log (p (μ j)) = 0)
-    (hPairing : ∀ b : Fin n → ℤ, (∀ j, |b j| ≤ boxSizeBound n (Module.finrank ℚ K) h) →
+    (hRelation55 : ∀ b : Fin n → ℤ, (∀ j, |b j| ≤ boxSizeBound n (Module.finrank ℚ K) h) →
       (∃ m : ℕ, 0 < m ∧ (∏ j, μ j ^ b j) ^ m = 1) → ∑ j, (b j : ℝ) * w j = 0) :
     w = 0 := by
   by_contra hw
-  obtain ⟨j₀, hjZero⟩ : ∃ j, w j ≠ 0 := by
+  obtain ⟨j₀, hwj⟩ : ∃ j, w j ≠ 0 := by
     by_contra! H
     exact hw (funext H)
   obtain ⟨k, -, hk⟩ := Finset.exists_max_image Finset.univ (fun j => |w j|)
     ⟨j₀, Finset.mem_univ _⟩
-  have hM : 0 < |w k| := (abs_pos.2 hjZero).trans_le (hk j₀ (Finset.mem_univ _))
+  have hM : 0 < |w k| := (abs_pos.2 hwj).trans_le (hk j₀ (Finset.mem_univ _))
   set x : Fin n → ℝ := fun j => w j / |w k| with hx
   have hx1 : ∀ j, |x j| ≤ 1 := fun j => by
     rw [hx, abs_div, abs_abs, div_le_one hM]
@@ -195,34 +195,34 @@ private theorem eq_zero_of_torsion_pairing (hProjection10 : SmallHeightImpliesTo
   have hxv : ∀ p : FinitePlace K, ∑ j, x j * Real.log (p (μ j)) = 0 := fun p => by
     rw [hsum, hwv p, zero_div]
   set Q := n * h * degreeConstant (Module.finrank ℚ K) + 2 * n + 2 with hQ
-  have hQNonneg : 0 < Q := by omega
-  have hQReal : (0 : ℝ) < Q := by exact_mod_cast hQNonneg
-  obtain ⟨q, hq, hFloorLe, b, hb⟩ := dirichlet_simultaneous_approx hQNonneg x
+  have hQPos : 0 < Q := by omega
+  have hQReal : (0 : ℝ) < Q := by exact_mod_cast hQPos
+  obtain ⟨q, hq, hqLe, b, hb⟩ := dirichlet_simultaneous_approx hQPos x
   have hb' : ∀ j, |(q : ℝ) * x j - b j| ≤ 1 / Q := fun j => (hb j).le
-  have hrel := torsion_of_close_approximation hProjection10 hEstimate15 hμ hMuDivPos hxw hxv hb'
-  have hQLower : (1 : ℝ) / Q ≤ 1 := by
+  have hrel := torsion_of_close_approximation hProjection10 hHeightFormula hμ hMuHeightLe hxw hxv hb'
+  have hInvQLe : (1 : ℝ) / Q ≤ 1 := by
     rw [div_le_one hQReal]
-    exact_mod_cast hQNonneg
-  have hqLe5 : (q : ℝ) ≤ (Q ^ n : ℕ) := by exact_mod_cast hFloorLe
+    exact_mod_cast hQPos
+  have hqCast : (q : ℝ) ≤ (Q ^ n : ℕ) := by exact_mod_cast hqLe
   have hMinBound : ∀ j, |b j| ≤ boxSizeBound n (Module.finrank ℚ K) h := by
     intro j
     have h1 := abs_le.1 (hb' j)
     have h2 := abs_le.1 (hx1 j)
-    have hqPos2 : (0 : ℝ) ≤ q := Nat.cast_nonneg q
+    have hqNe26 : (0 : ℝ) ≤ q := Nat.cast_nonneg q
     have h3 : (q : ℝ) * x j ≤ q := by nlinarith
     have h4 : -(q : ℝ) ≤ q * x j := by nlinarith
     have h5 : |(b j : ℝ)| ≤ ((Q ^ n + 1 : ℕ) : ℝ) := by
-      push_cast at hqLe5 ⊢
+      push_cast at hqCast ⊢
       rw [abs_le]
       constructor <;> linarith
-    have h6 : ((|b j| : ℤ) : ℝ) ≤ ((boxSizeBound n (Module.finrank ℚ K) h : ℤ) : ℝ) := by
+    have hbAbs : ((|b j| : ℤ) : ℝ) ≤ ((boxSizeBound n (Module.finrank ℚ K) h : ℤ) : ℝ) := by
       rw [Int.cast_abs]
       exact_mod_cast h5
-    exact_mod_cast h6
-  have hZeroTerm : ∑ j, (b j : ℝ) * x j = 0 := by
+    exact_mod_cast hbAbs
+  have hSumZero17 : ∑ j, (b j : ℝ) * x j = 0 := by
     rw [Finset.sum_congr rfl fun j _ => mul_comm (b j : ℝ) (x j), hsum,
-      Finset.sum_congr rfl fun j _ => mul_comm (w j) (b j : ℝ), hPairing b hMinBound hrel, zero_div]
-  have hPointwise : ∀ j, (q : ℝ) * x j ^ 2 - 1 / Q ≤ (b j : ℝ) * x j := by
+      Finset.sum_congr rfl fun j _ => mul_comm (w j) (b j : ℝ), hRelation55 b hMinBound hrel, zero_div]
+  have hTermLe : ∀ j, (q : ℝ) * x j ^ 2 - 1 / Q ≤ (b j : ℝ) * x j := by
     intro j
     have h1 : ((q : ℝ) * x j - b j) * x j ≤ 1 / Q := by
       refine (le_abs_self _).trans ?_
@@ -231,23 +231,23 @@ private theorem eq_zero_of_torsion_pairing (hProjection10 : SmallHeightImpliesTo
             mul_le_mul (hb' j) (hx1 j) (abs_nonneg _) (by positivity)
         _ = 1 / Q := mul_one _
     nlinarith
-  have hLow4 := Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) => hPointwise j
+  have hSumLe := Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) => hTermLe j
   rw [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
-    Fintype.card_fin, nsmul_eq_mul, hZeroTerm] at hLow4
+    Fintype.card_fin, nsmul_eq_mul, hSumZero17] at hSumLe
   have hsq : 1 ≤ ∑ j, x j ^ 2 :=
     hxk ▸ Finset.single_le_sum (fun j _ => sq_nonneg (x j)) (Finset.mem_univ k)
-  have hqLower : (1 : ℝ) ≤ q := by exact_mod_cast hq
-  have hnLeQ2 : (n : ℝ) * (1 / Q) < 1 := by
+  have hqOne : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  have hnInvQ : (n : ℝ) * (1 / Q) < 1 := by
     rw [mul_one_div, div_lt_one hQReal]
     exact_mod_cast (show n < Q by omega)
-  nlinarith [one_le_mul_of_one_le_of_one_le hqLower hsq]
+  nlinarith [one_le_mul_of_one_le_of_one_le hqOne hsq]
 
 private theorem int_multiple_mem_int_span {n : ℕ} (S : Finset (Fin n → ℤ)) {c : Fin n → ℤ}
     (hc : (fun j => (c j : ℚ)) ∈ Submodule.span ℚ
       (Set.range fun s : S => fun j => ((s : Fin n → ℤ) j : ℚ))) :
     ∃ q : ℤ, q ≠ 0 ∧ q • c ∈ Submodule.span ℤ (S : Set (Fin n → ℤ)) := by
   obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun ℚ).1 hc
-  obtain ⟨q, hqPos2, z, hz⟩ : ∃ q : ℤ, q ≠ 0 ∧ ∃ z : S → ℤ, ∀ s, (z s : ℚ) = q * a s := by
+  obtain ⟨q, hqNe26, z, hz⟩ : ∃ q : ℤ, q ≠ 0 ∧ ∃ z : S → ℤ, ∀ s, (z s : ℚ) = q * a s := by
     refine ⟨∏ s, ((a s).den : ℤ), Finset.prod_ne_zero_iff.2 fun s _ => by
         exact_mod_cast (a s).den_pos.ne',
       fun s => (a s).num * ∏ t ∈ Finset.univ.erase s, ((a t).den : ℤ), fun s => ?_⟩
@@ -266,12 +266,12 @@ private theorem int_multiple_mem_int_span {n : ℕ} (S : Finset (Fin n → ℤ))
       exact Finset.sum_congr rfl fun s _ => by ring
     simp only [Pi.smul_apply, smul_eq_mul, Finset.sum_apply]
     exact_mod_cast h
-  refine ⟨q, hqPos2, heq ▸ Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ ?_⟩
+  refine ⟨q, hqNe26, heq ▸ Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ ?_⟩
   exact Submodule.subset_span s.2
 
-private theorem torsion_relation_mem_rat_span (hProjection10 : SmallHeightImpliesTorsion) (hEstimate15 : HeightAbsoluteLogFormula)
+private theorem torsion_relation_mem_rat_span (hProjection10 : SmallHeightImpliesTorsion) (hHeightFormula : HeightAbsoluteLogFormula)
     {K : Type} [Field K] [NumberField K] {n : ℕ} {μ : Fin n → K} {h : ℕ} (hμ : ∀ j, μ j ≠ 0)
-    (hMuDivPos : ∀ j, scalarHeight (μ j) ≤ h) (S : Finset (Fin n → ℤ))
+    (hMuHeightLe : ∀ j, scalarHeight (μ j) ≤ h) (S : Finset (Fin n → ℤ))
     (hS : ∀ b : Fin n → ℤ, (∀ j, |b j| ≤ boxSizeBound n (Module.finrank ℚ K) h) →
       (∃ m : ℕ, 0 < m ∧ (∏ j, μ j ^ b j) ^ m = 1) → b ∈ S)
     {c : Fin n → ℤ} (hc : ∃ m : ℕ, 0 < m ∧ (∏ j, μ j ^ c j) ^ m = 1) :
@@ -284,13 +284,13 @@ private theorem torsion_relation_mem_rat_span (hProjection10 : SmallHeightImplie
   have hf : ∀ y : Fin n → ℚ, f y = ∑ i, y i * α i := fun y => by
     rw [LinearMap.pi_apply_eq_sum_univ f y]
     rfl
-  have hMapLe2 : ∀ s ∈ S, ∑ i, (s i : ℚ) * α i = 0 := by
+  have hRel : ∀ s ∈ S, ∑ i, (s i : ℚ) * α i = 0 := by
     intro s hs
-    have hMapEq12 : f (fun j => (s j : ℚ)) ∈ (Submodule.span ℚ
+    have hSpanMem : f (fun j => (s j : ℚ)) ∈ (Submodule.span ℚ
         (Set.range fun s : S => fun j => ((s : Fin n → ℤ) j : ℚ))).map f :=
       Submodule.mem_map_of_mem (Submodule.subset_span ⟨⟨s, hs⟩, rfl⟩)
-    rw [hfP, Submodule.mem_bot, hf] at hMapEq12
-    exact hMapEq12
+    rw [hfP, Submodule.mem_bot, hf] at hSpanMem
+    exact hSpanMem
   let W : Submodule ℝ (EuclideanSpace ℝ (Fin n)) :=
     (⨅ p : InfinitePlace K,
       LinearMap.ker (innerₛₗ ℝ (WithLp.toLp 2 fun j => Real.log (p (μ j))))) ⊓
@@ -301,33 +301,33 @@ private theorem torsion_relation_mem_rat_span (hProjection10 : SmallHeightImplie
       (∀ p : FinitePlace K, ∑ j, y j * Real.log (p (μ j)) = 0) := by
     intro y
     simp [W, Submodule.mem_iInf, PiLp.inner_apply]
-  have hRelation7 : ∀ b : Fin n → ℤ, (∃ m : ℕ, 0 < m ∧ (∏ j, μ j ^ b j) ^ m = 1) →
+  have hTorsion : ∀ b : Fin n → ℤ, (∃ m : ℕ, 0 < m ∧ (∏ j, μ j ^ b j) ^ m = 1) →
       (WithLp.toLp 2 fun j => (b j : ℝ) : EuclideanSpace ℝ (Fin n)) ∈ W := fun b hb =>
     (hmem _).2 ⟨fun p => by simpa using log_combination_zero_of_torsion p hμ hb,
       fun p => by simpa using log_combination_zero_of_torsion p hμ hb⟩
   set A : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 fun j => (α j : ℝ) with hA
-  set natCoordinate := W.starProjection A with hProjectionEq2
-  have hwv : natCoordinate ∈ W := W.starProjection_apply_mem A
+  set projA := W.starProjection A with hProjectionEq2
+  have hwv : projA ∈ W := W.starProjection_apply_mem A
   have hinner : ∀ b : Fin n → ℤ, (WithLp.toLp 2 fun j => (b j : ℝ) : EuclideanSpace ℝ (Fin n)) ∈ W →
-      ∑ j, (b j : ℝ) * natCoordinate j = ∑ j, (b j : ℝ) * (α j : ℝ) := by
+      ∑ j, (b j : ℝ) * projA j = ∑ j, (b j : ℝ) * (α j : ℝ) := by
     intro b hb
-    have h1 : inner ℝ (WithLp.toLp 2 fun j => (b j : ℝ) : EuclideanSpace ℝ (Fin n)) natCoordinate =
+    have h1 : inner ℝ (WithLp.toLp 2 fun j => (b j : ℝ) : EuclideanSpace ℝ (Fin n)) projA =
         inner ℝ (WithLp.toLp 2 fun j => (b j : ℝ) : EuclideanSpace ℝ (Fin n)) A := by
       rw [hProjectionEq2, ← Submodule.inner_starProjection_left_eq_right,
         Submodule.starProjection_eq_self_iff.mpr hb]
     simpa [PiLp.inner_apply, hA, mul_comm] using h1
-  have hZeroTerm := eq_zero_of_torsion_pairing hProjection10 hEstimate15 hμ hMuDivPos (w := fun j => natCoordinate j)
-    ((hmem natCoordinate).1 hwv).1 ((hmem natCoordinate).1 hwv).2 fun b hMinBound hb => by
-      rw [hinner b (hRelation7 b hb)]
-      exact_mod_cast hMapLe2 b (hS b hMinBound hb)
+  have hSumZero17 := eq_zero_of_torsion_pairing hProjection10 hHeightFormula hμ hMuHeightLe (w := fun j => projA j)
+    ((hmem projA).1 hwv).1 ((hmem projA).1 hwv).2 fun b hMinBound hb => by
+      rw [hinner b (hTorsion b hb)]
+      exact_mod_cast hRel b (hS b hMinBound hb)
   have h0 : ((∑ j, (c j : ℚ) * α j : ℚ) : ℝ) = 0 := by
     push_cast
-    rw [← hinner c (hRelation7 c hc)]
-    simp [fun j => congrFun hZeroTerm j]
+    rw [← hinner c (hTorsion c hc)]
+    simp [fun j => congrFun hSumZero17 j]
   exact hfc (by rw [hf]; exact_mod_cast h0)
 
 theorem small_torsion_relations_generate : MultiplicativeRelationBasisReduction := by
-  intro hProjection10 hEstimate15 _ K _ _ n μ h hμ hMuDivPos
+  intro hProjection10 hHeightFormula _ K _ _ n μ h hμ hMuHeightLe
   classical
   set B := boxSizeBound n (Module.finrank ℚ K) h
   set S : Finset (Fin n → ℤ) := (Fintype.piFinset fun _ => Finset.Icc (-(B : ℤ)) B).filter
@@ -346,7 +346,7 @@ theorem small_torsion_relations_generate : MultiplicativeRelationBasisReduction 
     fun i j => ((hMemS _).1 (S.equivFin.symm i).2).1 j,
     fun i => ((hMemS _).1 (S.equivFin.symm i).2).2, fun c hc => ?_⟩
   rw [hrange]
-  exact int_multiple_mem_int_span S (torsion_relation_mem_rat_span hProjection10 hEstimate15 hμ hMuDivPos S
+  exact int_multiple_mem_int_span S (torsion_relation_mem_rat_span hProjection10 hHeightFormula hμ hMuHeightLe S
     (fun b hb hr => (hMemS b).2 ⟨hb, hr⟩) hc)
 
 end ArithmeticCore.Roth2.Subspace2

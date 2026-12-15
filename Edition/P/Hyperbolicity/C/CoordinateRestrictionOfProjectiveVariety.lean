@@ -161,8 +161,8 @@ theorem adjoin_ratioCoords_eq_top : IntermediateField.adjoin F (Set.range (ratio
       exact zero_mem _
   rw [eq_top_iff]
   intro y _
-  obtain ⟨y', hy', hYY⟩ := (IntermediateField.mem_map _).1 (hle y.2)
-  rwa [show y' = y from Subtype.ext hYY] at hy'
+  obtain ⟨y', hy', hyEq⟩ := (IntermediateField.mem_map _).1 (hle y.2)
+  rwa [show y' = y from Subtype.ext hyEq] at hy'
 
 abbrev transportModel : ImportedModel F V.functionField2 where
   M := m
@@ -219,13 +219,13 @@ theorem point_coord_eq_zero_of_not_mem {x : Fin (V.M + 1) → L} (hx : V.IsPoint
 
 theorem isPoint_patchState (hι : Function.Injective ι) {y : Fin (m + 1) → L}
     (hy : ImportedLogarithmicSpecialAck.IsPointOf2 (transportModel V hS) y) : V.IsPoint2 (patchState ι y) := by
-  refine isPoint_of_homogeneous_vanishing V (fun h => hy.1 ?_) fun P e hP hIntegrable2 => ?_
+  refine isPoint_of_homogeneous_vanishing V (fun h => hy.1 ?_) fun P e hP hPEval => ?_
   · funext j
     rw [← patchState_apply_embedding hι y j, h]
     rfl
   · rw [← aeval_restrictPoly hι]
     exact hy.2 _ e (isHomogeneous_restrictPoly hι hP)
-      ((aeval_restrictPoly_eq_zero_iff V hS hι hP).2 hIntegrable2)
+      ((aeval_restrictPoly_eq_zero_iff V hS hι hP).2 hPEval)
 
 theorem patchState_comp_point (hι : Function.Injective ι) {x : Fin (V.M + 1) → L}
     (hx : V.IsPoint2 x) :
@@ -234,7 +234,7 @@ theorem patchState_comp_point (hι : Function.Injective ι) {x : Fin (V.M + 1) �
 
 theorem isPointOf_transportModel_comp (hι : Function.Injective ι) {x : Fin (V.M + 1) → L} (hx : V.IsPoint2 x) :
     ImportedLogarithmicSpecialAck.IsPointOf2 (transportModel V hS) (x ∘ ι) := by
-  refine ⟨fun h => hx.1 ?_, fun G e hG hGAtX => ?_⟩
+  refine ⟨fun h => hx.1 ?_, fun G e hG hGEval => ?_⟩
   · rw [← patchState_comp_point V hS hι hx, h]
     funext i
     by_cases hi : i ∈ Set.range ι
@@ -242,7 +242,7 @@ theorem isPointOf_transportModel_comp (hι : Function.Injective ι) {x : Fin (V.
       exact patchState_apply_embedding hι _ j
     · exact patchState_apply_of_not_mem _ hi
   · rw [← aeval_rename]
-    exact hx.2 _ ((aeval_transport_eq_zero_iff_rename_mem V hS hι hG).1 hGAtX)
+    exact hx.2 _ ((aeval_transport_eq_zero_iff_rename_mem V hS hι hG).1 hGEval)
 
 end Model
 

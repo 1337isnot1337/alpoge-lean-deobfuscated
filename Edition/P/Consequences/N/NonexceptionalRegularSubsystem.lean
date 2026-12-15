@@ -34,7 +34,7 @@ private theorem regular_reduction_induction {ι F : Type} [Fintype ι] [Field F]
   | succ n ih =>
     intro j T ρ hn hj hT hx hb hρ
     by_cases hex : Exceptional2 (w ((eliminationStep w)^[j] m₀)) fun t : T => x t
-    · obtain ⟨s, hs, ρ', hx', hb', hRhoBound2⟩ := erase_of_regular_and_exceptional hx hb hex
+    · obtain ⟨s, hs, ρ', hx', hb', hRecover⟩ := erase_of_regular_and_exceptional hx hb hex
       have hcard : (T.erase s).card = n := by rw [Finset.card_erase_of_mem hs]; omega
       refine ih (j + 1) (T.erase s) ρ' hcard (by omega) ((Finset.erase_subset s T).trans hT) hx'
         ?_ ?_
@@ -42,7 +42,7 @@ private theorem regular_reduction_induction {ι F : Type} [Fintype ι] [Field F]
         rw [Function.iterate_succ_apply']
         exact hb' i hi
       · intro i hi
-        rw [hRhoBound2 i fun h => hi (hT h), hρ i hi]
+        rw [hRecover i fun h => hi (hT h), hρ i hi]
     · exact ⟨j, T, ρ, by omega, hT, hx, hb, hρ, hex⟩
 
 theorem exists_nonexceptional_regular_system {ι F : Type} [Fintype ι] [Field F] [CharZero F]

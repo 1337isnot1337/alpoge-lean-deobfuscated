@@ -73,7 +73,7 @@ theorem finrank_le_of_exceptional_generator {g : ℕ} {θ : k} (hθ : Intermedia
     (hex : Exceptional2 g fun _ : Unit => θ) : finrank ℚ k ≤ g := by
   obtain ⟨H, hH, hb, hz⟩ := hex
   set p : Polynomial ℤ := MvPolynomial.pUnitAlgEquiv ℤ H with hp
-  have hRealization : Polynomial.aeval θ p = 0 := by
+  have hAevalZero : Polynomial.aeval θ p = 0 := by
     rw [Polynomial.aeval_def, hp, MvPolynomial.eval₂_const_pUnitAlgEquiv, ← MvPolynomial.aeval_def, hz]
   have hp0 : p ≠ 0 := (map_ne_zero_iff _ (MvPolynomial.pUnitAlgEquiv ℤ).injective).2 hH
   have hIndexWeightEq : p.natDegree ≤ g := by
@@ -84,13 +84,13 @@ theorem finrank_le_of_exceptional_generator {g : ℕ} {θ : k} (hθ : Intermedia
     rw [Finsupp.sum_single_index rfl] at h1
     exact absurd (h1.trans hb.1) (by exact_mod_cast not_le.2 hN)
   have hint : IsIntegral ℚ θ := Algebra.IsIntegral.isIntegral θ
-  have hqPos2 : p.map (algebraMap ℤ ℚ) ≠ 0 := (Polynomial.map_ne_zero_iff (algebraMap ℤ ℚ).injective_int).2 hp0
+  have hMapNeZero : p.map (algebraMap ℤ ℚ) ≠ 0 := (Polynomial.map_ne_zero_iff (algebraMap ℤ ℚ).injective_int).2 hp0
   have hdvd : minpoly ℚ θ ∣ p.map (algebraMap ℤ ℚ) :=
-    minpoly.dvd ℚ θ (by rw [Polynomial.aeval_map_algebraMap, hRealization])
+    minpoly.dvd ℚ θ (by rw [Polynomial.aeval_map_algebraMap, hAevalZero])
   have h1 := IntermediateField.adjoin.finrank hint
   rw [hθ, IntermediateField.finrank_top'] at h1
   rw [h1]
-  exact (Polynomial.natDegree_le_of_dvd hdvd hqPos2).trans (Polynomial.natDegree_map_le.trans hIndexWeightEq)
+  exact (Polynomial.natDegree_le_of_dvd hdvd hMapNeZero).trans (Polynomial.natDegree_map_le.trans hIndexWeightEq)
 
 theorem alg_of_size_generator_pow {G : ℕ → ℕ} (hG : Good G) (hA : Size2.ArithmeticSizeBounds G) {g : ℕ} {θ : k}
     (hex : Exceptional2 g fun _ : Unit => θ) : ∀ i, AlgOfSize2 (G^[i + 1] g) (emptyParameterField k).y (θ ^ i) := by
@@ -141,7 +141,7 @@ theorem exists_bounded_power_basis_expansion {G : ℕ → ℕ} (hG : Good G) (hT
   set g₂ := G^[g + 5] g
   have hS : powerBasisSizeBound G g = G g₂ := Function.iterate_succ_apply' G (g + 5) g
   rw [hS]
-  have hPowBound8 : ∀ j : Fin n, AlgOfSize2 g₂ E.y (θ ^ (j : ℕ)) := fun j =>
+  have hPowBound : ∀ j : Fin n, AlgOfSize2 g₂ E.y (θ ^ (j : ℕ)) := fun j =>
     alg_of_size_mono2 (hG.iterate_growth_le_tower (by have := j.isLt; omega) le_rfl) (alg_of_size_generator_pow hG hT.1.1 hex j)
   have h7 : 7 * (g + 1) * (n + 1) ≤ g₂ := by
     have h2 : g + 1 ≤ G^[2] g := by have := hG.add_le_iterate 2 g; omega
@@ -150,20 +150,20 @@ theorem exists_bounded_power_basis_expansion {G : ℕ → ℕ} (hG : Good G) (hT
     exact hG.up h4 (by omega)
   have hxs : AlgOfSize2 g₂ E.y x :=
     alg_of_size_mono2 h7 (alg_of_size_empty_of_exceptional (exceptional_of_log_height_le hx))
-  have hGradedFamily5 : E.StructuralData g₂ (Empty.elim : Empty → k) :=
+  have hGradedEmpty : E.StructuralData g₂ (Empty.elim : Empty → k) :=
     ⟨by simp [E, emptyParameterField], by simp, fun l => l.elim⟩
-  have hGraded5 : E.StructuralData g₂ (fun j : Fin n => θ ^ (j : ℕ)) :=
-    ⟨by simp [E, emptyParameterField], by simpa using hn.trans (hG.le_growth_iterate _ _), hPowBound8⟩
+  have hGradedPow : E.StructuralData g₂ (fun j : Fin n => θ ^ (j : ℕ)) :=
+    ⟨by simp [E, emptyParameterField], by simpa using hn.trans (hG.le_growth_iterate _ _), hPowBound⟩
   obtain ⟨a, ha⟩ := exists_rat_linear_combination_powers hθ x
-  have hSpan : x ∈ Submodule.span (gen (Empty.elim : Empty → k)) (Set.range fun j : Fin n => θ ^ (j : ℕ)) := by
+  have hXSpan : x ∈ Submodule.span (gen (Empty.elim : Empty → k)) (Set.range fun j : Fin n => θ ^ (j : ℕ)) := by
     rw [ha]
     refine Submodule.sum_mem _ fun j _ => ?_
     have h : (a j : k) * θ ^ (j : ℕ) =
         (⟨(a j : k), SubfieldClass.ratCast_mem _ _⟩ : gen (Empty.elim : Empty → k)) • θ ^ (j : ℕ) := rfl
     rw [h]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
-  obtain ⟨c, hc, hsum⟩ := hT.1.2.2.2.2.2.1 E g₂ Empty (Fin n) Empty.elim (fun j => θ ^ (j : ℕ)) x hGradedFamily5 hGraded5
-    hxs hSpan
+  obtain ⟨c, hc, hsum⟩ := hT.1.2.2.2.2.2.1 E g₂ Empty (Fin n) Empty.elim (fun j => θ ^ (j : ℕ)) x hGradedEmpty hGradedPow
+    hxs hXSpan
   have hq : ∀ j, ∃ q : ℚ, c j = (q : k) := fun j => by
     have h := (hc j).1
     simp only [gen, Set.range_eq_empty, IntermediateField.adjoin_empty, IntermediateField.mem_bot,
@@ -228,40 +228,40 @@ end BoundedPolynomialLift
 
 open BoundedPolynomialLift in
 theorem bounded_polynomial_lift_holds : BoundedPolynomialLift := by
-  intro G G' hIndexJ hT g k _ _ θ r hθ hex hr
+  intro G G' hBound hT g k _ _ θ r hθ hex hr
   classical
-  have hG : Good G := hIndexJ.1
+  have hG : Good G := hBound.1
   set s := powerBasisSizeBound G g
   set N := (2 ^ s).factorial
   set M := N * 2 ^ (s + 1)
   set n := finrank ℚ k
   have hn : n ≤ g := finrank_le_of_exceptional_generator hθ hex
   have h1 : 2 ^ s ≤ G^[g + 7] g := hG.two_pow_le_growth (i := g + 6) le_rfl
-  have hNLeMul : N ≤ G^[g + 8] g := hG.factorial_le_growth h1
+  have hNLeIter : N ≤ G^[g + 8] g := hG.factorial_le_growth h1
   have hlt : s < G^[g + 7] g := by
     rw [show g + 7 = (g + 6) + 1 from rfl, Function.iterate_succ_apply']
     exact hG.lowerTail _
   have h2 : 2 ^ (s + 1) ≤ G^[g + 8] g := hG.two_pow_le_growth (i := g + 7) (by omega)
-  have hSizeBound : M ≤ G^[g + 9] g := hG.val_prod_le_add hNLeMul h2
-  have hGIterate : g + (g + 9) ≤ G^[g + 9] g := hG.add_le_iterate (g + 9) g
-  have hMemSpan : g * M ≤ G^[g + 10] g := hG.val_prod_le_add (i := g + 9) (by omega) hSizeBound
-  have hAux3 : (g + 1) ^ (r + 1) ≤ G^[g + 10] g := hG.twice_pow_le (i := g + 9) (by omega) (by omega)
-  have hKeyEstimate : (g + 1) ^ (r + 1) * (g * M) ≤ G^[g + 11] g := hG.val_prod_le_add hAux3 hMemSpan
-  have hIterate2 : g + 99 ≤ G^[99] g := hG.add_le_iterate 99 g
-  have hJump : G^[g + 11] g ≤ G' g := by
+  have hMLeIter : M ≤ G^[g + 9] g := hG.val_prod_le_add hNLeIter h2
+  have hAddLeIter : g + (g + 9) ≤ G^[g + 9] g := hG.add_le_iterate (g + 9) g
+  have hMulLeIter : g * M ≤ G^[g + 10] g := hG.val_prod_le_add (i := g + 9) (by omega) hMLeIter
+  have hPowLeIter : (g + 1) ^ (r + 1) ≤ G^[g + 10] g := hG.twice_pow_le (i := g + 9) (by omega) (by omega)
+  have hProdLeIter : (g + 1) ^ (r + 1) * (g * M) ≤ G^[g + 11] g := hG.val_prod_le_add hPowLeIter hMulLeIter
+  have hShiftLeIter : g + 99 ≤ G^[99] g := hG.add_le_iterate 99 g
+  have hIterLeLift : G^[g + 11] g ≤ G' g := by
     refine (hG.iterate_le_jump (n := g + 11) (by omega)).trans ?_
-    simpa using hIndexJ.2 g
-  have hIterLower : g + (g + 11) ≤ G^[g + 11] g := hG.add_le_iterate (g + 11) g
-  have hDegree2 : g + g ≤ G' g := by omega
+    simpa using hBound.2 g
+  have hSumLeIter : g + (g + 11) ≤ G^[g + 11] g := hG.add_le_iterate (g + 11) g
+  have hDoubleLeLift : g + g ≤ G' g := by omega
   refine ⟨N, Nat.factorial_ne_zero _, fun p hpd hph => ?_⟩
-  have hCoeffBound : ∀ α, logHeight₁ (p.coeff α) ≤ g := by
+  have hCoeffHeight : ∀ α, logHeight₁ (p.coeff α) ≤ g := by
     intro α
     by_cases hα : α ∈ p.support
     · refine le_trans ?_ hph
       exact Finset.single_le_sum (f := fun β => logHeight₁ (p.coeff β)) (fun β _ => zero_le_logHeight₁ _) hα
     · rw [notMem_support_iff.1 hα, logHeight₁_zero]
       positivity
-  choose m hm hmb using fun α => exists_bounded_power_basis_expansion hG hT hθ hex (hCoeffBound α)
+  choose m hm hmb using fun α => exists_bounded_power_basis_expansion hG hT hθ hex (hCoeffHeight α)
   let q : MvPolynomial (Option (Fin (r + 1))) ℤ :=
     ∑ α ∈ p.support, ∑ j : Fin n, monomial (Finsupp.single none (j : ℕ) + α.mapDomain some) (m α j)
   refine ⟨q, ⟨?_, ?_⟩, ?_⟩
@@ -281,7 +281,7 @@ theorem bounded_polynomial_lift_holds : BoundedPolynomialLift := by
       _ ≤ ∑ _α ∈ p.support, ∑ _j : Fin n, M := Finset.sum_le_sum fun α _ => Finset.sum_le_sum fun j _ => hmb α j
       _ = p.support.card * (n * M) := by simp
       _ ≤ (g + 1) ^ (r + 1) * (g * M) := Nat.mul_le_mul (card_support_le_of_total_degree_le5 p hpd) (Nat.mul_le_mul_right _ hn)
-      _ ≤ G' g := hKeyEstimate.trans hJump
+      _ ≤ G' g := hProdLeIter.trans hIterLeLift
       _ ≤ 2 ^ G' g := Nat.lt_two_pow_self.le
   · show aeval (fun o : Option (Fin (r + 1)) => o.elim (C θ) X) q = C (N : k) * p
     have hα : ∀ α, ∑ j : Fin n, monomial α ((m α j : k) * θ ^ (j : ℕ)) = monomial α ((N : k) * p.coeff α) :=

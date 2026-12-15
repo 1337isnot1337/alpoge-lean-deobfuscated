@@ -78,7 +78,7 @@ theorem effective_monic_relation : EffectiveMonicRelation := by
     rw [Set.range_eq_empty, IntermediateField.adjoin_empty]
   have : Algebra.IsIntegral ℚ (gen c) := by rw [hbot]; infer_instance
   have hbasis : IsTranscendenceBasis (gen c) z := (Algebra.IsIntegral.isTranscendenceBasis_iff ℚ (gen c)).1 hb
-  obtain ⟨D, hRestrict2, hDual⟩ := dual K (gen c) n z hbasis
+  obtain ⟨D, hDSpec, hDBasis⟩ := dual K (gen c) n z hbasis
   have hmem : ∀ x : K, x ∈ gen w := fun x => hgen ▸ IntermediateField.mem_top
   have hfg : (⊤ : IntermediateField (gen c) K).FG := by
     refine ⟨(Set.finite_range w).toFinset, ?_⟩
@@ -97,9 +97,9 @@ theorem effective_monic_relation : EffectiveMonicRelation := by
       T := z
       basis := hbasis
       D := D
-      vertical := hRestrict2
-      dual := hDual }
-  have hTransfer26 : Field.Sized2 (3 * g + 1) X z c w := by
+      vertical := hDSpec
+      dual := hDBasis }
+  have hFieldData : Field.Sized2 (3 * g + 1) X z c w := by
     refine ⟨hz, rfl, ?_, ?_, fun k => k.elim, fun l => EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 (by omega) (hw l),
       fun i => EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 (by omega) (EffectiveMonicRelation.alg_of_size_one_coord2 z i)⟩
     · change IntermediateField.adjoin ℚ (Set.range (Sum.elim c w)) = ⊤
@@ -108,37 +108,37 @@ theorem effective_monic_relation : EffectiveMonicRelation := by
     · change Fintype.card (Fin n) + Fintype.card Empty + Fintype.card (Fin s) + n ≤ 3 * g + 1
       simp only [Fintype.card_fin, Fintype.card_empty]
       omega
-  obtain ⟨ϑ, W, hComparisonStep, hFrame, hWAux, hRoot5, hDerivative, -, hrep⟩ := hmonic (3 * g + 1) X _ _ _ z c w hTransfer26
+  obtain ⟨ϑ, W, hComparisonStep, hFrame, hWAux, hRoot, hDerivative, -, hrep⟩ := hmonic (3 * g + 1) X _ _ _ z c w hFieldData
   have hbound : G (3 * g + 1) ≤ G' g := by
     have h1 : (g + 2) ^ 2 ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     have h2 : 3 * g + 1 ≤ (g + 2) ^ 2 := by nlinarith
     exact hL.le (i := 2) (show G (3 * g + 1) ≤ G (G g) from hG.1 ((h2.trans h1).trans (hG.2 g))) (by norm_num)
   have htop : (gen fun o : Option (Fin n) => o.elim ϑ z) = ⊤ := by
     set L := gen fun o : Option (Fin n) => o.elim ϑ z
-    have hLevel : ∀ i, z i ∈ L := fun i => IntermediateField.subset_adjoin ℚ _ ⟨some i, rfl⟩
-    have hThetaMem18 : ϑ ∈ L := IntermediateField.subset_adjoin ℚ _ ⟨none, rfl⟩
+    have hzMem : ∀ i, z i ∈ L := fun i => IntermediateField.subset_adjoin ℚ _ ⟨some i, rfl⟩
+    have hThetaMem : ϑ ∈ L := IntermediateField.subset_adjoin ℚ _ ⟨none, rfl⟩
     have hcz : ∀ k, Sum.elim c z k ∈ L := by
       rintro (k | i)
       · exact k.elim
-      · exact hLevel i
-    have hEvalAux21 : ∀ p : Polynomial (MvPolynomial (Empty ⊕ Fin n) ℤ), evalCoeffPoly c z ϑ p ∈ L := by
+      · exact hzMem i
+    have hEvalMem : ∀ p : Polynomial (MvPolynomial (Empty ⊕ Fin n) ℤ), evalCoeffPoly c z ϑ p ∈ L := by
       intro p
       rw [evalCoeffPoly, Polynomial.eval₂_eq_sum_range]
-      exact sum_mem fun k _ => mul_mem (EffectiveMonicRelation.eval₂_mem L _ hcz _) (pow_mem hThetaMem18 _)
+      exact sum_mem fun k _ => mul_mem (EffectiveMonicRelation.eval₂_mem L _ hcz _) (pow_mem hThetaMem _)
     rw [eq_top_iff]
     intro x _
     refine IntermediateField.adjoin_le_iff.mpr ?_ (hmem x)
     rintro _ ⟨l, rfl⟩
-    obtain ⟨q, p, -, -, hqPos2, hqBound2⟩ := hrep (3 * g + 1) le_rfl (w l)
+    obtain ⟨q, p, -, -, hqBound, hRepEq⟩ := hrep (3 * g + 1) le_rfl (w l)
       (EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 (by omega) (hw l))
-    have hwl : w l = evalCoeffPoly c z ϑ p / evaluationHom2 c z q := eq_div_of_mul_eq hqPos2 (by rw [mul_comm]; exact hqBound2)
+    have hwl : w l = evalCoeffPoly c z ϑ p / evaluationHom2 c z q := eq_div_of_mul_eq hqBound (by rw [mul_comm]; exact hRepEq)
     rw [hwl]
-    exact div_mem (hEvalAux21 p) (EffectiveMonicRelation.eval₂_mem L _ hcz q)
+    exact div_mem (hEvalMem p) (EffectiveMonicRelation.eval₂_mem L _ hcz q)
   refine ⟨ϑ, W.map (rename (R := ℤ) (Equiv.emptySum Empty (Fin n))).toRingHom,
     ⟨hWAux.map _, ?_, ?_, htop⟩, ⟨?_, fun k => ?_⟩,
     EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 hbound hComparisonStep⟩
   · rw [EffectiveMonicRelation.eval_map_emptySum_eq c]
-    exact hRoot5
+    exact hRoot
   · rw [Polynomial.derivative_map, EffectiveMonicRelation.eval_map_emptySum_eq c]
     exact hDerivative
   · exact (Polynomial.natDegree_map_le).trans (hFrame.1.trans hbound)

@@ -58,7 +58,7 @@ private lemma map_cubic_separable_of_disc_ne_zero {A B : ℤ} (h : 4 * A ^ 3 + 2
     Int.coe_castRingHom]
   set p : ℚ := (A : ℚ)
   set q : ℚ := (B : ℚ)
-  have hDerivative : derivative (X ^ 3 + C p * X + C q) = 3 * X ^ 2 + C p := by
+  have hDerivCubic : derivative (X ^ 3 + C p * X + C q) = 3 * X ^ 2 + C p := by
     simp only [derivative_X_pow_succ, Nat.cast_ofNat, map_add, map_one,
       derivative_mul, derivative_C, zero_mul, derivative_X, mul_one, zero_add, add_zero,
       add_left_inj, mul_eq_mul_right_iff, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
@@ -72,37 +72,37 @@ private lemma map_cubic_separable_of_disc_ne_zero {A B : ℤ} (h : 4 * A ^ 3 + 2
     ring
   refine ⟨C (4 * p ^ 3 + 27 * q ^ 2)⁻¹ * (27 * C q - 18 * C p * X),
     C (4 * p ^ 3 + 27 * q ^ 2)⁻¹ * (6 * C p * X ^ 2 - 9 * C q * X + 4 * C p ^ 2), ?_⟩
-  rw [hDerivative]
+  rw [hDerivCubic]
   calc _ = C (4 * p ^ 3 + 27 * q ^ 2)⁻¹ * ((27 * C q - 18 * C p * X) * (X ^ 3 + C p * X + C q) +
         (6 * C p * X ^ 2 - 9 * C q * X + 4 * C p ^ 2) * (3 * X ^ 2 + C p)) := by ring
     _ = 1 := by rw [key, ← C_mul, inv_mul_cancel₀ hD, C_1]
 
 private lemma square_le_three_mul_height_mul_cube {a A B w d M H : ℝ}
-    (hw : w ^ 2 = a ^ 3 + A * a * d ^ 2 + B * d ^ 3) (ha : |a| ≤ M) (hdNonneg : 0 ≤ d) (hd : d ≤ M)
+    (hw : w ^ 2 = a ^ 3 + A * a * d ^ 2 + B * d ^ 3) (ha : |a| ≤ M) (hDenBound : 0 ≤ d) (hd : d ≤ M)
     (hA : |A| ≤ H) (hB : |B| ≤ H) (hH : 1 ≤ H) :
     w ^ 2 ≤ 3 * H * M ^ 3 := by
-  have hMBound : 0 ≤ M := hdNonneg.trans hd
+  have hMNonneg : 0 ≤ M := hDenBound.trans hd
   have t1 : |a ^ 3| ≤ M ^ 3 := by
     rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) ha 3
   have t2 : |A * a * d ^ 2| ≤ H * M ^ 3 := by
-    rw [abs_mul, abs_mul, abs_pow, abs_of_nonneg hdNonneg]
+    rw [abs_mul, abs_mul, abs_pow, abs_of_nonneg hDenBound]
     calc |A| * |a| * d ^ 2 ≤ H * M * M ^ 2 :=
           mul_le_mul (mul_le_mul hA ha (abs_nonneg _) (by linarith [abs_nonneg A]))
-            (pow_le_pow_left₀ hdNonneg hd 2) (by positivity) (by positivity)
+            (pow_le_pow_left₀ hDenBound hd 2) (by positivity) (by positivity)
       _ = H * M ^ 3 := by ring
-  have hEstimate13 : |B * d ^ 3| ≤ H * M ^ 3 := by
-    rw [abs_mul, abs_pow, abs_of_nonneg hdNonneg]
-    exact mul_le_mul hB (pow_le_pow_left₀ hdNonneg hd 3) (by positivity) (by linarith [abs_nonneg B])
-  have zilber_pink_of_orthogonal_to_both : M ^ 3 ≤ H * M ^ 3 := le_mul_of_one_le_left (by positivity) hH
+  have hBDCubeLe : |B * d ^ 3| ≤ H * M ^ 3 := by
+    rw [abs_mul, abs_pow, abs_of_nonneg hDenBound]
+    exact mul_le_mul hB (pow_le_pow_left₀ hDenBound hd 3) (by positivity) (by linarith [abs_nonneg B])
+  have hMCubeLe : M ^ 3 ≤ H * M ^ 3 := le_mul_of_one_le_left (by positivity) hH
   calc w ^ 2 = |a ^ 3 + A * a * d ^ 2 + B * d ^ 3| := by rw [← hw, abs_of_nonneg (sq_nonneg w)]
     _ ≤ |a ^ 3 + A * a * d ^ 2| + |B * d ^ 3| := abs_add_le _ _
     _ ≤ |a ^ 3| + |A * a * d ^ 2| + |B * d ^ 3| := by gcongr; exact abs_add_le _ _
     _ ≤ 3 * H * M ^ 3 := by linarith
 
 theorem point_bound_of_cubic_radical_bound : RadicalBoundOfCubicForm := by
-  intro E hSBound2 hM A B hdisc x y hy hxy
-  obtain ⟨b, hb, w, hw⟩ := hSBound2 A B x y hxy
-  have hdNonneg : x.den ≠ 0 := x.den_nz
+  intro E hRep hM A B hdisc x y hy hxy
+  obtain ⟨b, hb, w, hw⟩ := hRep A B x y hxy
+  have hDenBound : x.den ≠ 0 := x.den_nz
   have hBNeZero : b ≠ 0 := by
     rintro rfl
     simp at hb
@@ -121,42 +121,42 @@ theorem point_bound_of_cubic_radical_bound : RadicalBoundOfCubicForm := by
   have hhom : homogenizedEval2 (X ^ 3 + C A * X + C B) x.num x.den = w ^ 2 := by
     rw [homogenized_cubic_eq, hint]
   set H : ℝ := max (max |(A : ℝ)| |(B : ℝ)|) 2
-  have hEntropyLe : 2 ≤ H := le_max_right _ _
-  have hLogNonneg3 : |(A : ℝ)| ≤ H := (le_max_left _ _).trans (le_max_left _ _)
-  have hBAux8 : |(B : ℝ)| ≤ H := (le_max_right _ _).trans (le_max_left _ _)
+  have hTwoLeH : 2 ≤ H := le_max_right _ _
+  have hALeH : |(A : ℝ)| ≤ H := (le_max_left _ _).trans (le_max_left _ _)
+  have hBLeH : |(B : ℝ)| ≤ H := (le_max_right _ _).trans (le_max_left _ _)
   have hcop : IsCoprime x.num (x.den : ℤ) := Int.isCoprime_iff_gcd_eq_one.mpr x.reduced
-  have hNonzero : (x.den : ℤ) * homogenizedEval2 (X ^ 3 + C A * X + C B) x.num x.den ≠ 0 := by
-    rw [hhom]; exact mul_ne_zero (by exact_mod_cast hdNonneg) (pow_ne_zero 2 hw0)
-  have key := hM _ (map_cubic_separable_of_disc_ne_zero hdisc) (int_cubic_natDegree A B) H hEntropyLe
-    (int_cubic_coeff_abs_le hLogNonneg3 hBAux8 (by linarith)) x.num x.den hcop hNonzero
+  have hDenEvalNeZero : (x.den : ℤ) * homogenizedEval2 (X ^ 3 + C A * X + C B) x.num x.den ≠ 0 := by
+    rw [hhom]; exact mul_ne_zero (by exact_mod_cast hDenBound) (pow_ne_zero 2 hw0)
+  have key := hM _ (map_cubic_separable_of_disc_ne_zero hdisc) (int_cubic_natDegree A B) H hTwoLeH
+    (int_cubic_coeff_abs_le hALeH hBLeH (by linarith)) x.num x.den hcop hDenEvalNeZero
   rw [hhom] at key
   set M : ℝ := max |(x.num : ℝ)| |((x.den : ℤ) : ℝ)| with hMDef
-  have hShiftLe : (x.den : ℝ) ≤ M := by
+  have hDenLeM : (x.den : ℝ) ≤ M := by
     refine le_trans (le_of_eq ?_) (le_max_right _ _)
     simp
-  have hM1 : 1 ≤ M := le_trans (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hdNonneg) hShiftLe
+  have hM1 : 1 ≤ M := le_trans (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hDenBound) hDenLeM
   have hMPos : 0 < M := by linarith
-  have hHeightBound4 : Height.logHeight₁ x = Real.log M := by
+  have hLogHeightEq : Height.logHeight₁ x = Real.log M := by
     rw [Rat.logHeight₁_eq_log_max, hMDef]
     congr 1
     push_cast [Nat.cast_max, Nat.cast_natAbs, Int.cast_abs]
     simp
-  have hEstimate20 : ((x.den : ℤ) * w ^ 2).natAbs = x.den * w.natAbs ^ 2 := by
+  have hNatAbsEq : ((x.den : ℤ) * w ^ 2).natAbs = x.den * w.natAbs ^ 2 := by
     rw [Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_natCast]
   have hwAbsNeZero : w.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hw0
-  have hRadicalMulLe : abcRadical ((x.den : ℤ) * w ^ 2).natAbs ≤ abcRadical x.den * w.natAbs := by
-    rw [hEstimate20]
+  have hRadLe : abcRadical ((x.den : ℤ) * w ^ 2).natAbs ≤ abcRadical x.den * w.natAbs := by
+    rw [hNatAbsEq]
     calc abcRadical (x.den * w.natAbs ^ 2) ≤ abcRadical x.den * abcRadical (w.natAbs ^ 2) :=
-          natural_radical_mul_le3 hdNonneg (pow_ne_zero 2 hwAbsNeZero)
+          natural_radical_mul_le3 hDenBound (pow_ne_zero 2 hwAbsNeZero)
       _ ≤ abcRadical x.den * w.natAbs := by
           rw [naturalRadical_sq]; exact Nat.mul_le_mul_left _ (naturalRadical_le hwAbsNeZero)
-  have hMemRadical : (abcRadical ((x.den : ℤ) * w ^ 2).natAbs : ℝ) ≤ (abcRadical x.den : ℝ) * |(w : ℝ)| := by
-    have h := (Nat.cast_le (α := ℝ)).mpr hRadicalMulLe
+  have hRadLeCast : (abcRadical ((x.den : ℤ) * w ^ 2).natAbs : ℝ) ≤ (abcRadical x.den : ℝ) * |(w : ℝ)| := by
+    have h := (Nat.cast_le (α := ℝ)).mpr hRadLe
     push_cast [Nat.cast_natAbs, Int.cast_abs] at h
     exact h
   have hR1 : (1 : ℝ) ≤ abcRadical ((x.den : ℤ) * w ^ 2).natAbs := by exact_mod_cast one_le_natural_radical2 _
   have hr1 : (1 : ℝ) ≤ abcRadical x.den := by exact_mod_cast one_le_natural_radical2 _
-  have hwPos : 0 < |(w : ℝ)| := abs_pos.mpr (by exact_mod_cast hw0)
+  have hAbsWPos : 0 < |(w : ℝ)| := abs_pos.mpr (by exact_mod_cast hw0)
   have hLogMLowerEstimate : (3 - 1 - 1 / 16) * Real.log M ≤
       E * Real.log H + Real.log (abcRadical ((x.den : ℤ) * w ^ 2).natAbs) := by
     have h := Real.log_le_log (Real.rpow_pos_of_pos hMPos _) key
@@ -166,29 +166,29 @@ theorem point_bound_of_cubic_radical_bound : RadicalBoundOfCubicForm := by
     linarith
   have hLogRadicalLe : Real.log (abcRadical ((x.den : ℤ) * w ^ 2).natAbs) ≤
       Real.log (abcRadical x.den) + Real.log |(w : ℝ)| := by
-    rw [← Real.log_mul (by linarith) hwPos.ne']
-    exact Real.log_le_log (by linarith) hMemRadical
-  have hwRelation : (w : ℝ) ^ 2 ≤ 3 * H * M ^ 3 := by
+    rw [← Real.log_mul (by linarith) hAbsWPos.ne']
+    exact Real.log_le_log (by linarith) hRadLeCast
+  have hWSqLe : (w : ℝ) ^ 2 ≤ 3 * H * M ^ 3 := by
     have hR : (w : ℝ) ^ 2 =
         (x.num : ℝ) ^ 3 + A * x.num * (x.den : ℝ) ^ 2 + B * (x.den : ℝ) ^ 3 := by
       have h := congrArg (Int.cast : ℤ → ℝ) hint
       push_cast at h
       linarith
-    exact square_le_three_mul_height_mul_cube hR (le_max_left _ _) (Nat.cast_nonneg _) hShiftLe hLogNonneg3 hBAux8 (by linarith)
-  have hLogBound12 : 2 * Real.log |(w : ℝ)| ≤ Real.log 3 + Real.log H + 3 * Real.log M := by
+    exact square_le_three_mul_height_mul_cube hR (le_max_left _ _) (Nat.cast_nonneg _) hDenLeM hALeH hBLeH (by linarith)
+  have hLogWLe : 2 * Real.log |(w : ℝ)| ≤ Real.log 3 + Real.log H + 3 * Real.log M := by
     have h : Real.log (|(w : ℝ)| ^ 2) ≤ Real.log (3 * H * M ^ 3) :=
       Real.log_le_log (by positivity) (by rwa [sq_abs])
     rw [Real.log_pow, Real.log_mul (by positivity) (by positivity),
       Real.log_mul (by norm_num) (by linarith), Real.log_pow] at h
     push_cast at h
     linarith
-  have hAuxBound3 : |(A : ℝ)| ≤ |(A : ℝ)| ^ 3 := by
+  have hALeCube : |(A : ℝ)| ≤ |(A : ℝ)| ^ 3 := by
     rcases eq_or_ne A 0 with h0 | h0
     · simp [h0]
     · have : (1 : ℝ) ≤ |(A : ℝ)| := by
         rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs h0
       exact le_self_pow₀ this (by norm_num)
-  have hTwoLe : |(B : ℝ)| ≤ (B : ℝ) ^ 2 := by
+  have hBLeSq : |(B : ℝ)| ≤ (B : ℝ) ^ 2 := by
     rw [← sq_abs]
     rcases eq_or_ne B 0 with h0 | h0
     · simp [h0]
@@ -198,22 +198,22 @@ theorem point_bound_of_cubic_radical_bound : RadicalBoundOfCubicForm := by
   have hLogHLe : Real.log H ≤ shortCurveHeight A B := by
     unfold shortCurveHeight
     refine Real.log_le_log (by linarith) (max_le (max_le ?_ ?_) (le_max_right _ _))
-    · exact hAuxBound3.trans ((le_max_left _ _).trans (le_max_left _ _))
-    · exact hTwoLe.trans ((le_max_right _ _).trans (le_max_left _ _))
+    · exact hALeCube.trans ((le_max_left _ _).trans (le_max_left _ _))
+    · exact hBLeSq.trans ((le_max_right _ _).trans (le_max_left _ _))
   have hLogHNonneg2 : 0 ≤ Real.log H := Real.log_nonneg (by linarith)
-  have hIndexJ : Real.log 2 ≤ shortCurveHeight A B := by
+  have hLogTwoLe : Real.log 2 ≤ shortCurveHeight A B := by
     unfold shortCurveHeight
     exact Real.log_le_log (by norm_num) (le_max_right _ _)
-  have hLogThree : Real.log 3 ≤ 2 * Real.log 2 := by
+  have hLogThreeLe : Real.log 3 ≤ 2 * Real.log 2 := by
     have h : Real.log 3 ≤ Real.log (2 ^ 2) := Real.log_le_log (by norm_num) (by norm_num)
     rw [Real.log_pow] at h
     push_cast at h
     exact h
   have hLogTwoNonneg : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-  have hLBound : 0 ≤ Real.log M := Real.log_nonneg hM1
-  have hEq11 : (E : ℝ) * Real.log H ≤ E * shortCurveHeight A B :=
+  have hLogMNonneg : 0 ≤ Real.log M := Real.log_nonneg hM1
+  have hELogHLe : (E : ℝ) * Real.log H ≤ E * shortCurveHeight A B :=
     mul_le_mul_of_nonneg_left hLogHLe (Nat.cast_nonneg E)
-  rw [hHeightBound4]
+  rw [hLogHeightEq]
   nlinarith
 
 end ArithmeticResults

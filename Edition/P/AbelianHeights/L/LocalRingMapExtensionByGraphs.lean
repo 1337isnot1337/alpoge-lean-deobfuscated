@@ -69,29 +69,29 @@ theorem valuation_extension_of_ring_map : ValuationRingExtension := by
   obtain ⟨G, hGMem10, hmax⟩ := zorn_le_nonempty₀
     {G : Subring (K × Ω) | IsFunctionalGraph G ∧ G₀ ≤ G} (by
       intro c hcs hc y hy
-      have hNonzero : c.Nonempty := ⟨y, hy⟩
+      have hcNonempty : c.Nonempty := ⟨y, hy⟩
       refine ⟨sSup c, ⟨fun t ht => ?_, (hcs hy).2.trans (le_sSup hy)⟩, fun z hz => le_sSup hz⟩
-      obtain ⟨H, hH, htBound2⟩ := (Subring.mem_sSup_of_directedOn hNonzero hc.directedOn).mp ht
-      exact (hcs hH).1 t htBound2) G₀ ⟨hG₀, le_rfl⟩
+      obtain ⟨H, hH, htMemH⟩ := (Subring.mem_sSup_of_directedOn hcNonempty hc.directedOn).mp ht
+      exact (hcs hH).1 t htMemH) G₀ ⟨hG₀, le_rfl⟩
   have hGf : IsFunctionalGraph G := hmax.1.1
-  have tagCoordMap : ∀ H : Subring (K × Ω), IsFunctionalGraph H → G ≤ H → H ≤ G :=
+  have hGMaximal : ∀ H : Subring (K × Ω), IsFunctionalGraph H → G ≤ H → H ≤ G :=
     fun H hH hle => hmax.2 ⟨hH, hGMem10.trans hle⟩ hle
   let B : Subring K := G.map (RingHom.fst K Ω)
   have hB : ∀ b : B, ∃ c : Ω, ((b : K), c) ∈ G := by
     rintro ⟨_, ⟨⟨a, c⟩, h, rfl⟩⟩
     exact ⟨c, h⟩
-  let restrictToGenericFiber : B → Ω := fun b => (hB b).choose
-  have hgf : ∀ b : B, ((b : K), restrictToGenericFiber b) ∈ G := fun b => (hB b).choose_spec
-  have hgu : ∀ (b : B) c, ((b : K), c) ∈ G → restrictToGenericFiber b = c := fun b c h => hGf.eq (hgf b) h
+  let liftFun : B → Ω := fun b => (hB b).choose
+  have hgf : ∀ b : B, ((b : K), liftFun b) ∈ G := fun b => (hB b).choose_spec
+  have hgu : ∀ (b : B) c, ((b : K), c) ∈ G → liftFun b = c := fun b c h => hGf.eq (hgf b) h
   let g : B →+* Ω :=
-    { toFun := restrictToGenericFiber
+    { toFun := liftFun
       map_one' := hgu 1 1 G.one_mem
       map_mul' := fun a b => hgu _ _ (G.mul_mem (hgf a) (hgf b))
       map_zero' := hgu 0 0 G.zero_mem
       map_add' := fun a b => hgu _ _ (G.add_mem (hgf a) (hgf b)) }
-  have hGEstimate3 : ∀ {a : K} {c : Ω}, (a, c) ∈ G → ∃ h : a ∈ B, g ⟨a, h⟩ = c :=
+  have hGraphMem : ∀ {a : K} {c : Ω}, (a, c) ∈ G → ∃ h : a ∈ B, g ⟨a, h⟩ = c :=
     fun {a c} hac => ⟨⟨(a, c), hac, rfl⟩, hgu _ _ hac⟩
-  have hNeZero : ∀ b : B, g b ≠ 0 → (b : K) ≠ 0 := by
+  have hNeZeroOfGNe : ∀ b : B, g b ≠ 0 → (b : K) ≠ 0 := by
     intro b hb h0
     apply hb
     have : b = 0 := Subtype.ext h0
@@ -124,16 +124,16 @@ theorem valuation_extension_of_ring_map : ValuationRingExtension := by
     have hz : ((b : K)⁻¹, (g b)⁻¹) ∈ H := by
       refine ⟨1, ?_⟩
       have h1 : w ^ 1 * ((b : K)⁻¹, (g b)⁻¹) = 1 := by
-        simp only [pow_one, w, Prod.mk_mul_mk, mul_inv_cancel₀ (hNeZero b hb),
+        simp only [pow_one, w, Prod.mk_mul_mk, mul_inv_cancel₀ (hNeZeroOfGNe b hb),
           mul_inv_cancel₀ hb, Prod.mk_one_one]
       rw [h1]
       exact G.one_mem
-    exact (hGEstimate3 (tagCoordMap H hH hGH hz)).1
+    exact (hGraphMem (hGMaximal H hH hGH hz)).1
   have hunit : ∀ b : B, IsUnit b ↔ g b ≠ 0 := by
     intro b
     refine ⟨fun h => (h.map g).ne_zero, fun hb => ?_⟩
     exact isUnit_iff_exists_inv.mpr
-      ⟨⟨_, hloc b hb⟩, Subtype.ext (mul_inv_cancel₀ (hNeZero b hb))⟩
+      ⟨⟨_, hloc b hb⟩, Subtype.ext (mul_inv_cancel₀ (hNeZeroOfGNe b hb))⟩
   have : IsLocalRing B := IsLocalRing.of_isUnit_or_isUnit_one_sub_self fun a => by
     by_cases ha : g a = 0
     · exact Or.inr ((hunit _).mpr (by simp [ha]))
@@ -153,12 +153,12 @@ theorem valuation_extension_of_ring_map : ValuationRingExtension := by
       rw [← hs.2, hs0, map_zero]
     have hGH : G ≤ H := by
       rintro ⟨a, c⟩ hac
-      obtain ⟨ha, rfl⟩ := hGEstimate3 hac
+      obtain ⟨ha, rfl⟩ := hGraphMem hac
       exact ⟨algebraMap B _ ⟨a, ha⟩, by simp only [RingHom.prod_apply, hh]; rfl⟩
-    have hPairMem9 : (x, h ⟨x, Algebra.self_mem_adjoin_singleton B x⟩) ∈ G :=
-      tagCoordMap H hH hGH ⟨⟨x, _⟩, rfl⟩
-    exact (hGEstimate3 hPairMem9).1
-  have integrableOn_sum_div_prod_erase : ∀ x : K, IsIntegral B x → x ∈ B := by
+    have hxGraphMem : (x, h ⟨x, Algebra.self_mem_adjoin_singleton B x⟩) ∈ G :=
+      hGMaximal H hH hGH ⟨⟨x, _⟩, rfl⟩
+    exact (hGraphMem hxGraphMem).1
+  have hIntClosed : ∀ x : K, IsIntegral B x → x ∈ B := by
     intro x hx
     apply key
     have : Algebra.IsIntegral B (Algebra.adjoin B {x}) := Algebra.IsIntegral.adjoin (by simpa)
@@ -168,9 +168,9 @@ theorem valuation_extension_of_ring_map : ValuationRingExtension := by
     apply hQ.ne_top
     rw [eq_top_iff, ← htop, Ideal.map_le_iff_le_comap]
     exact e.ge
-  have hVal2 : ∀ x : K, x ∈ B ∨ x⁻¹ ∈ B := by
+  have hMemOrInvMem : ∀ x : K, x ∈ B ∨ x⁻¹ ∈ B := by
     intro x
-    refine or_iff_not_imp_left.mpr fun hx => integrableOn_sum_div_prod_erase _ ?_
+    refine or_iff_not_imp_left.mpr fun hx => hIntClosed _ ?_
     have hx0 : x ≠ 0 := fun e => hx (e ▸ B.zero_mem)
     let := invertibleOfNonzero hx0
     have htop : (maximalIdeal B).map (algebraMap B (Algebra.adjoin B {x})) = ⊤ :=
@@ -179,8 +179,8 @@ theorem valuation_extension_of_ring_map : ValuationRingExtension := by
       (maximalIdeal.isMaximal B).ne_top (top_unique (htop.ge.trans le_self_add))
     have H : IsUnit p.leadingCoeff := of_not_not fun h => by simpa using sub_mem h hp
     exact ⟨.C H.unit⁻¹.1 * p, by simp [Polynomial.Monic], by simpa using .inr hpx⟩
-  let O : ValuationSubring K := { B with mem_or_inv_mem' := hVal2 }
+  let O : ValuationSubring K := { B with mem_or_inv_mem' := hMemOrInvMem }
   have hbase : ∀ r, (j r, f r) ∈ G := fun r => hGMem10 ⟨r, rfl⟩
-  exact ⟨O, g, fun a => (hGEstimate3 (hbase a)).1, fun a => (hGEstimate3 (hbase a)).2⟩
+  exact ⟨O, g, fun a => (hGraphMem (hbase a)).1, fun a => (hGraphMem (hbase a)).2⟩
 
 end ArithmeticCore.AbelianHeights2.ArtinSchreier

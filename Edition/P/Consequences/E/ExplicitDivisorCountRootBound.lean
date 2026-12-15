@@ -28,18 +28,18 @@ private lemma one_add_inv_two_mul_le_two_rpow {k : ℕ} (hk : 1 ≤ k) :
     1 + 1 / (2 * (k : ℝ)) ≤ (2 : ℝ) ^ (1 / (k : ℝ)) := by
   have hkPos12 : (0 : ℝ) < k := by exact_mod_cast hk
   rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2)]
-  have hlog : (1 : ℝ) / 2 < Real.log 2 := by
+  have hHalfLtLog : (1 : ℝ) / 2 < Real.log 2 := by
     have := Real.log_two_gt_d9
     linarith
   have h1 : 1 / (2 * (k : ℝ)) ≤ Real.log 2 * (1 / (k : ℝ)) := by
     rw [show 1 / (2 * (k : ℝ)) = (1 / 2) * (1 / (k : ℝ)) by field_simp]
-    exact mul_le_mul_of_nonneg_right hlog.le (by positivity)
+    exact mul_le_mul_of_nonneg_right hHalfLtLog.le (by positivity)
   calc 1 + 1 / (2 * (k : ℝ)) ≤ Real.log 2 * (1 / (k : ℝ)) + 1 := by linarith
     _ ≤ Real.exp (Real.log 2 * (1 / (k : ℝ))) := Real.add_one_le_exp _
 
 private lemma max_one_inv_two_rpow_sub_one_le {k : ℕ} (hk : 1 ≤ k) :
     max 1 (1 / ((2 : ℝ) ^ (1 / (k : ℝ)) - 1)) ≤ 2 * (k : ℝ) := by
-  have hkBound5 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkOne : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have h := one_add_inv_two_mul_le_two_rpow hk
   have hpos : (0 : ℝ) < 1 / (2 * (k : ℝ)) := by positivity
   refine max_le (by linarith) ?_
@@ -53,9 +53,9 @@ private lemma prime_pow_divisor_factor_bound {k : ℕ} (hk : 1 ≤ k) {p : ℕ} 
   have hδ : (0 : ℝ) < 1 / (k : ℝ) := by positivity
   have hp0 : (0 : ℝ) ≤ p := Nat.cast_nonneg p
   have h2p : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
-  have hPowBound8 : ((p : ℝ) ^ e) ^ (1 / (k : ℝ)) = ((p : ℝ) ^ (1 / (k : ℝ))) ^ e := by
+  have hRpowComm : ((p : ℝ) ^ e) ^ (1 / (k : ℝ)) = ((p : ℝ) ^ (1 / (k : ℝ))) ^ e := by
     rw [← Real.rpow_natCast_mul hp0, ← Real.rpow_mul_natCast hp0, mul_comm]
-  rw [hPowBound8]
+  rw [hRpowComm]
   split_ifs with h
   · calc (e + 1 : ℝ) ≤ max 1 (1 / ((2 : ℝ) ^ (1 / (k : ℝ)) - 1)) *
           ((2 : ℝ) ^ (1 / (k : ℝ))) ^ e :=

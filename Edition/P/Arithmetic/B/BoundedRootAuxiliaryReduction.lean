@@ -32,10 +32,10 @@ theorem bounded_conclusion_of_root_stability : ∀ (_ : RootConstraintDerivative
     rw [mem_exactWeight_iff.1 hγ a ha] at this
     push_cast at this ⊢
     exact this
-  obtain ⟨h, δ, hhNonneg2, hh, hδ, hIAux5⟩ := hκ p hp K (Fin 2) (constantDepth 2 (m + 1)) P₁ γ (fun _ => Nat.succ_pos m)
+  obtain ⟨h, δ, hH1, hh, hδ, hHAux⟩ := hκ p hp K (Fin 2) (constantDepth 2 (m + 1)) P₁ γ (fun _ => Nat.succ_pos m)
     (by simp) h0 hγ hGammaLe
-  refine ⟨h, δ, hhNonneg2, hh, hδ, ?_⟩
-  refine Submodule.span_mono ?_ (mem_span_derivative_products hγ (homogeneous_lift_exactWeight (fun _ => Nat.succ_pos m) hh) hIAux5)
+  refine ⟨h, δ, hH1, hh, hδ, ?_⟩
+  refine Submodule.span_mono ?_ (mem_span_derivative_products hγ (homogeneous_lift_exactWeight (fun _ => Nat.succ_pos m) hh) hHAux)
   rintro _ ⟨I, hIc, A, hA, rfl⟩
   refine ⟨_, ?_, A, hA, rfl⟩
   have hDEstimate := hD p K m q θ r _ _ _ P₁ I h1 (by

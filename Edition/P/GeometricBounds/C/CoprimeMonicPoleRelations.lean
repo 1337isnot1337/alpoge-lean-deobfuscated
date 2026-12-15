@@ -51,8 +51,8 @@ private theorem pair_relation_coeff_mem_subring {a b : ℕ} {y z : R⸨X⸩} (ha
     (hyS : LowCoeffsIn (S : Set R) a (a * b) y) (hzLow : LowCoeffsIn (S : Set R) b (a * b) z)
     (m : Fin 2 →₀ ℕ) : F.coeff m ∈ S := by
   set L := F - X 1 ^ a + X 0 ^ b with hL
-  have hFAux3 : F = L + X 1 ^ a - X 0 ^ b := by rw [hL]; ring
-  have hMon : ∀ m : Fin 2 →₀ ℕ, (∀ n < -((m 0 * a + m 1 * b : ℕ) : ℤ), (y ^ m 0 * z ^ m 1).coeff n = 0) ∧
+  have hFEq : F = L + X 1 ^ a - X 0 ^ b := by rw [hL]; ring
+  have hCoeffVanish : ∀ m : Fin 2 →₀ ℕ, (∀ n < -((m 0 * a + m 1 * b : ℕ) : ℤ), (y ^ m 0 * z ^ m 1).coeff n = 0) ∧
       (y ^ m 0 * z ^ m 1).coeff (-((m 0 * a + m 1 * b : ℕ) : ℤ)) = 1 ∧
       LowCoeffsIn (S : Set R) (m 0 * a + m 1 * b) (a * b) (y ^ m 0 * z ^ m 1) := by
     intro m
@@ -60,43 +60,43 @@ private theorem pair_relation_coeff_mem_subring {a b : ℕ} {y z : R⸨X⸩} (ha
     have h2 := is_monic_pole_pow hz (m 1)
     have h12 := StandardFiltrationRing.is_monic_pole_mul5 h1 h2
     exact ⟨h12.2, h12.1, low_coeffs_in_mul S h1.2 h2.2 (low_coeffs_in_pow S hy.2 hyS _) (low_coeffs_in_pow S hz.2 hzLow _)⟩
-  have hAeval : aeval ![y, z] L = y ^ b - z ^ a := by
+  have hEvalL : aeval ![y, z] L = y ^ b - z ^ a := by
     rw [hL, map_add, map_sub, hF.1]
     simp only [map_pow, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one]
     ring
   have hinj : Set.InjOn (fun m : Fin 2 →₀ ℕ => m 0 * a + m 1 * b) L.support :=
     (weight_inj_on_snd_lt hab).mono (fun m hm => second_exponent_lt_of_weight_lt_mul (hF.2 m hm))
-  have hLogLeS : ∀ k, ∀ m ∈ L.support, a * b - (m 0 * a + m 1 * b) = k → L.coeff m ∈ S := by
+  have hCoeffMemS : ∀ k, ∀ m ∈ L.support, a * b - (m 0 * a + m 1 * b) = k → L.coeff m ∈ S := by
     intro k
     induction k using Nat.strong_induction_on with
     | _ k ih =>
     intro m hm hk
-    have hw2 : m 0 * a + m 1 * b < a * b := hF.2 m hm
+    have hWeightLt : m 0 * a + m 1 * b < a * b := hF.2 m hm
     set w := m 0 * a + m 1 * b with hw
     have hsum := coeff_aeval_pair_eq_sum y z L (-(w : ℤ))
-    rw [← Finset.add_sum_erase _ _ hm, (hMon m).2.1, mul_one, hAeval] at hsum
+    rw [← Finset.add_sum_erase _ _ hm, (hCoeffVanish m).2.1, mul_one, hEvalL] at hsum
     have hlhs : (y ^ b - z ^ a).coeff (-(w : ℤ)) ∈ S := by
       rw [HahnSeries.coeff_sub]
       have e : ((a * b - w : ℕ) : ℤ) - ((b * a : ℕ) : ℤ) = -(w : ℤ) := by
-        rw [Nat.cast_sub hw2.le]; push_cast; ring
+        rw [Nat.cast_sub hWeightLt.le]; push_cast; ring
       have e' : ((a * b - w : ℕ) : ℤ) - ((a * b : ℕ) : ℤ) = -(w : ℤ) := by
-        rw [Nat.cast_sub hw2.le]; push_cast; ring
+        rw [Nat.cast_sub hWeightLt.le]; push_cast; ring
       have h1 := low_coeffs_in_pow S hy.2 hyS b (a * b - w) (Nat.sub_le _ _)
       have h2 := low_coeffs_in_pow S hz.2 hzLow a (a * b - w) (Nat.sub_le _ _)
       rw [e] at h1
       rw [e'] at h2
       exact S.sub_mem h1 h2
-    have hRest : ∑ m' ∈ L.support.erase m, L.coeff m' * (y ^ m' 0 * z ^ m' 1).coeff (-(w : ℤ)) ∈ S := by
+    have hSumMem : ∑ m' ∈ L.support.erase m, L.coeff m' * (y ^ m' 0 * z ^ m' 1).coeff (-(w : ℤ)) ∈ S := by
       refine S.sum_mem fun m' hm' => ?_
       obtain ⟨hNonzero, hm'⟩ := Finset.mem_erase.1 hm'
       set w' := m' 0 * a + m' 1 * b with hw'
       rcases lt_trichotomy w' w with hlt | heq | hgt
-      · rw [(hMon m').1 _ (by omega), mul_zero]
+      · rw [(hCoeffVanish m').1 _ (by omega), mul_zero]
         exact S.zero_mem
       · exact absurd (hinj hm' hm heq) hNonzero
       · have hWLt : w' < a * b := hF.2 m' hm'
         refine S.mul_mem (ih _ (by omega) m' hm' rfl) ?_
-        have h3 := (hMon m').2.2 (w' - w) (by omega)
+        have h3 := (hCoeffVanish m').2.2 (w' - w) (by omega)
         have e : ((w' - w : ℕ) : ℤ) - (w' : ℤ) = -(w : ℤ) := by
           rw [Nat.cast_sub hgt.le]; ring
         rw [e] at h3
@@ -105,26 +105,26 @@ private theorem pair_relation_coeff_mem_subring {a b : ℕ} {y z : R⸨X⸩} (ha
         ∑ m' ∈ L.support.erase m, L.coeff m' * (y ^ m' 0 * z ^ m' 1).coeff (-(w : ℤ)) := by
       rw [hsum]; ring
     rw [this]
-    exact S.sub_mem hlhs hRest
-  have hLLeS : ∀ m, L.coeff m ∈ S := by
+    exact S.sub_mem hlhs hSumMem
+  have hAllCoeff : ∀ m, L.coeff m ∈ S := by
     intro m
     by_cases hm : m ∈ L.support
-    · exact hLogLeS _ m hm rfl
+    · exact hCoeffMemS _ m hm rfl
     · rw [MvPolynomial.notMem_support_iff.1 hm]
       exact S.zero_mem
-  rw [hFAux3, MvPolynomial.coeff_sub, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_X_pow, coeff_X_pow]
-  refine S.sub_mem (S.add_mem (hLLeS m) ?_) ?_ <;> split_ifs
+  rw [hFEq, MvPolynomial.coeff_sub, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_X_pow, coeff_X_pow]
+  refine S.sub_mem (S.add_mem (hAllCoeff m) ?_) ?_ <;> split_ifs
   all_goals first | exact S.one_mem | exact S.zero_mem
 
 private theorem monic_pair_relation_dvd {a b : ℕ} {y z : R⸨X⸩} (hb : 0 < b) (hab : a.Coprime b)
     (hy : IsMonicPole a y) (hz : IsMonicPole b z) {F G : MvPolynomial (Fin 2) R} (hF : IsMonicPairRelation a b y z F)
     (hG : aeval ![y, z] G = 0) : F ∣ G := by
-  obtain ⟨Q, H, hQBound12, hH⟩ := exists_weighted_div_mod (a := a) hb hF.2 G
-  have hHNonneg : H = 0 := eq_zero_of_aeval_eq_zero_of_weight_inj_on hy hz ((weight_inj_on_fst_lt hab).mono hH) (by
-    have := congrArg (aeval ![y, z]) hQBound12
+  obtain ⟨Q, H, hDecomp, hH⟩ := exists_weighted_div_mod (a := a) hb hF.2 G
+  have hHZero : H = 0 := eq_zero_of_aeval_eq_zero_of_weight_inj_on hy hz ((weight_inj_on_fst_lt hab).mono hH) (by
+    have := congrArg (aeval ![y, z]) hDecomp
     rw [map_add, map_mul, hF.1, zero_mul, zero_add, hG] at this
     exact this.symm)
-  exact ⟨Q, by rw [hQBound12, hHNonneg, add_zero]⟩
+  exact ⟨Q, by rw [hDecomp, hHZero, add_zero]⟩
 
 private theorem monic_pair_relation_of_reduced_eq [Nontrivial R] {a b : ℕ} (ha : 0 < a) (hab : a.Coprime b) {y z : R⸨X⸩}
     (hy : IsMonicPole a y) (hz : IsMonicPole b z) {L : MvPolynomial (Fin 2) R} (hL : ∀ m ∈ L.support, m 1 < a)
@@ -132,7 +132,7 @@ private theorem monic_pair_relation_of_reduced_eq [Nontrivial R] {a b : ℕ} (ha
   refine ⟨h, ?_⟩
   have hinj : Set.InjOn (fun m : Fin 2 →₀ ℕ => m 0 * a + m 1 * b) L.support :=
     (weight_inj_on_snd_lt hab).mono hL
-  have hLimitEq : aeval ![y, z] L = -(z ^ a) := by
+  have hEvalNeg : aeval ![y, z] L = -(z ^ a) := by
     rw [map_add] at h
     simp only [map_pow, aeval_X, Matrix.cons_val_one] at h
     exact eq_neg_of_add_eq_zero_right h
@@ -145,39 +145,39 @@ private theorem monic_pair_relation_of_reduced_eq [Nontrivial R] {a b : ℕ} (ha
       (fun m : Fin 2 →₀ ℕ => m 0 * a + m 1 * b)
     have hmax : ∀ m' ∈ L.support, m' 0 * a + m' 1 * b ≤ m₀ 0 * a + m₀ 1 * b := fun m' hm' =>
       hsup ▸ Finset.le_sup (f := fun m : Fin 2 →₀ ℕ => m 0 * a + m 1 * b) hm'
-    have hPowLe : a * b < m₀ 0 * a + m₀ 1 * b := lt_of_lt_of_le hlt (hmax m hm)
+    have hWeightGt : a * b < m₀ 0 * a + m₀ 1 * b := lt_of_lt_of_le hlt (hmax m hm)
     obtain ⟨-, htop⟩ := aeval_coeff_at_weight_bound hy hz L hmax
-    rw [sum_coeff_of_injective_weight hinj hm₀, hLimitEq, HahnSeries.coeff_neg, hza.2 _ (by push_cast; omega), neg_zero] at htop
+    rw [sum_coeff_of_injective_weight hinj hm₀, hEvalNeg, HahnSeries.coeff_neg, hza.2 _ (by push_cast; omega), neg_zero] at htop
     exact (MvPolynomial.mem_support_iff.1 hm₀) htop.symm
   obtain ⟨-, htop⟩ := aeval_coeff_at_weight_bound (N := a * b) hy hz L hle
-  rw [hLimitEq, HahnSeries.coeff_neg, show (-((a * b : ℕ) : ℤ)) = -((a * b : ℕ) : ℤ) from rfl, hza.1] at htop
-  set hMeasB : Fin 2 →₀ ℕ := Finsupp.single 0 b with hmb
-  have hNonnegProd2 : hMeasB 0 = b := by simp [hmb]
-  have hWeightOne : hMeasB 1 = 0 := by simp [hmb]
-  have hWeightSum4 : hMeasB 0 * a + hMeasB 1 * b = a * b := by rw [hNonnegProd2, hWeightOne]; ring
-  have hWeightSupp : hMeasB ∈ L.support := by
+  rw [hEvalNeg, HahnSeries.coeff_neg, show (-((a * b : ℕ) : ℤ)) = -((a * b : ℕ) : ℤ) from rfl, hza.1] at htop
+  set monomialB : Fin 2 →₀ ℕ := Finsupp.single 0 b with hmb
+  have hMbZero : monomialB 0 = b := by simp [hmb]
+  have hWeightOne : monomialB 1 = 0 := by simp [hmb]
+  have hWeightSum4 : monomialB 0 * a + monomialB 1 * b = a * b := by rw [hMbZero, hWeightOne]; ring
+  have hWeightSupp : monomialB ∈ L.support := by
     by_contra hc
     rw [Finset.sum_eq_zero] at htop
     · exact one_ne_zero (neg_eq_zero.1 htop)
     intro m' hm'
     rw [Finset.mem_filter] at hm'
-    exact absurd (weight_inj_on_snd_lt hab (hL m' hm'.1) (show hMeasB 1 < a by rw [hWeightOne]; exact ha) (hm'.2.trans hWeightSum4.symm)
+    exact absurd (weight_inj_on_snd_lt hab (hL m' hm'.1) (show monomialB 1 < a by rw [hWeightOne]; exact ha) (hm'.2.trans hWeightSum4.symm)
       ▸ hm'.1) hc
-  have hCoeffMem54 : L.coeff hMeasB = -1 := by
+  have hCoeffMem54 : L.coeff monomialB = -1 := by
     rw [← hWeightSum4, sum_coeff_of_injective_weight hinj hWeightSupp] at htop
     rw [← htop]
   intro m hm
   have e : X 1 ^ a + L - X 1 ^ a + X 0 ^ b = L + X 0 ^ b := by ring
   rw [e, MvPolynomial.mem_support_iff, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_X_pow] at hm
-  by_cases hmm : hMeasB = m
+  by_cases hmm : monomialB = m
   · subst hmm
     rw [hCoeffMem54] at hm
     simp [hmb] at hm
   · have hc : ¬ (Finsupp.single 0 b = m) := fun h' => hmm (hmb.trans h')
     simp only [hc, ↓reduceIte, add_zero] at hm
-    have hLogQLe : m ∈ L.support := MvPolynomial.mem_support_iff.2 hm
-    refine lt_of_le_of_ne (hle m hLogQLe) fun heq => hmm ?_
-    exact (weight_inj_on_snd_lt hab (hL m hLogQLe) (show hMeasB 1 < a by rw [hWeightOne]; exact ha) (heq.trans hWeightSum4.symm)).symm
+    have hMemSupport : m ∈ L.support := MvPolynomial.mem_support_iff.2 hm
+    refine lt_of_le_of_ne (hle m hMemSupport) fun heq => hmm ?_
+    exact (weight_inj_on_snd_lt hab (hL m hMemSupport) (show monomialB 1 < a by rw [hWeightOne]; exact ha) (heq.trans hWeightSum4.symm)).symm
 
 private def laurentSeriesMap2 {K : Type} [CommRing K] (ρ : R →+* K) : R⸨X⸩ →+* K⸨X⸩ where
   toFun x := x.map ρ
@@ -240,14 +240,14 @@ private theorem exists_pair_relation_of_standard (hReduce : BasisReduction) (hMi
     (C : SaturatedFiltration R g) (hC : C.IsStandard) (hyC : y ∈ C.ring) (hzC : z ∈ C.ring) : ∃ F, IsMonicPairRelation a b y z F := by
   let ρ : R →+* FractionRing R := algebraMap R (FractionRing R)
   have hρ : Function.Injective ρ := IsFractionRing.injective R (FractionRing R)
-  obtain ⟨hSelect, -, -, hmem, -⟩ := (hReduce R g C hC).2.2.2.2.2.1 (FractionRing R) ρ
-  have hTowerMono := ((hMinimalVectors (FractionRing R) g (C.map ρ).ring).2 (C.map ρ) hSelect rfl).2.2
+  obtain ⟨hFrac, -, -, hmem, -⟩ := (hReduce R g C hC).2.2.2.2.2.1 (FractionRing R) ρ
+  have hRank := ((hMinimalVectors (FractionRing R) g (C.map ρ).ring).2 (C.map ρ) hFrac rfl).2.2
   let y' : (C.map ρ).ring := ⟨laurentSeriesMap2 ρ y, hmem y hyC⟩
   let z' : (C.map ρ).ring := ⟨laurentSeriesMap2 ρ z, hmem z hzC⟩
-  obtain ⟨hfin, hrank⟩ := hTowerMono a y' (monic_pole_map ρ hy) ha
-  obtain ⟨L, hL, haAux2⟩ := exists_laurent_bivariate_relation (C.map ρ).ring y' z' a hfin hrank
+  obtain ⟨hfin, hrank⟩ := hRank a y' (monic_pole_map ρ hy) ha
+  obtain ⟨L, hL, hLProp⟩ := exists_laurent_bivariate_relation (C.map ρ).ring y' z' a hfin hrank
   exact exists_pair_relation_of_injective_map ρ hρ hab hy hz
-    (monic_pair_relation_of_reduced_eq ha hab (monic_pole_map ρ hy) (monic_pole_map ρ hz) hL haAux2)
+    (monic_pair_relation_of_reduced_eq ha hab (monic_pole_map ρ hy) (monic_pole_map ρ hz) hL hLProp)
 
 theorem pair_relations_of_field_structure : minimalVectorStep := by
   intro hReduce hMinimalVectors R _ a b y z ha hb hab hy hz

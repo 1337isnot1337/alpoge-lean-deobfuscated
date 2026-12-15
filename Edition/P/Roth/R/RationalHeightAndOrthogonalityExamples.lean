@@ -100,7 +100,7 @@ theorem rat_coordinate_forms_independent : LinearIndependent ℚ ratCoordinateFo
 
 theorem rat_coordinate_forms_frames :
     PlacewiseLinearIndependent ratCoordinateForms (∅ : Finset (FinitePlace ℚ)) (fun _ => id) (fun _ => id) :=
-  ⟨fun _ => rat_coordinate_forms_independent, fun v hWitness => by simp at hWitness⟩
+  ⟨fun _ => rat_coordinate_forms_independent, fun v hvMem => by simp at hvMem⟩
 
 theorem rat_coordinate_form_height_zero (r : Fin 3) : formHeight2 (ratCoordinateForms r) = 0 := by
   have e : (Fin.cons 1 (ratCoordinateForms r) : Fin (3 + 1) → ℚ) =
@@ -178,11 +178,9 @@ theorem large_height_with_zero_height_normal (t : ℕ) (B : ℝ) :
     have := congrFun h 0
     simp [coordinatePlaneVector] at this
   · rw [coordinate_lhs_zero_of_last_zero _ (by simp [coordinatePlaneVector]),
-      rat_relative_height_of_coord_one (coordinatePlaneVector N) 0 (by simp [coordinatePlaneVector]),
-          sup_norm_coordinate_plane_vector N hN]
+      rat_relative_height_of_coord_one (coordinatePlaneVector N) 0 (by simp [coordinatePlaneVector]), sup_norm_coordinate_plane_vector N hN]
     positivity
-  · rwa [rat_affine_height_of_coord_one (coordinatePlaneVector N) 0 (by simp [coordinatePlaneVector]),
-      sup_norm_coordinate_plane_vector N hN]
+  · rwa [rat_affine_height_of_coord_one (coordinatePlaneVector N) 0 (by simp [coordinatePlaneVector]), sup_norm_coordinate_plane_vector N hN]
   · intro h
     have := congrFun h 2
     simp [lastUnitVector] at this
@@ -236,7 +234,7 @@ theorem zero_sum_triple_sum (N : ℕ) : ∑ i : Fin 3, (zeroSumTriple N i : ℚ)
 theorem zero_sum_triple_no_vanishing_subsum (N : ℕ) (hN : 1 ≤ N) :
     NoVanishingSubsum (n := 2) (fun i : Fin 3 => (zeroSumTriple N i : ℚ)) := by
   have hN' : (1 : ℚ) ≤ N := by exact_mod_cast hN
-  intro I hNonzero huniv
+  intro I hIMem huniv
   have e : ∑ i ∈ I, (zeroSumTriple N i : ℚ) =
       ∑ i : Fin 3, if i ∈ I then (zeroSumTriple N i : ℚ) else 0 := by
     rw [Finset.sum_ite_mem, Finset.univ_inter]
@@ -245,7 +243,7 @@ theorem zero_sum_triple_no_vanishing_subsum (N : ℕ) (hN : 1 ≤ N) :
     by_cases h2 : (2 : Fin 3) ∈ I
   · exact absurd (Finset.eq_univ_of_forall fun i => by fin_cases i <;> assumption) huniv
   all_goals first
-    | (obtain ⟨i, hi⟩ := hNonzero; fin_cases i <;> contradiction)
+    | (obtain ⟨i, hi⟩ := hIMem; fin_cases i <;> contradiction)
     | (simp only [h0, h1, h2, ite_true, ite_false]
        simp only [zeroSumTriple, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
          Matrix.cons_val_two, Matrix.tail_cons]
@@ -301,7 +299,7 @@ private theorem relativeLogHeight_eq_mulHeight4 {K : Type} [Field K] [NumberFiel
 theorem height_primitive_integer_rescaling {n : ℕ} [Nonempty (Fin n)] (c : ℚ) (z : Fin n → ℤ) (hc : c ≠ 0)
     (hz : Finset.univ.gcd z = 1) :
     absoluteLogProjectiveHeight (c • fun i => (z i : ℚ)) = Real.log (((⨆ i, |z i| : ℤ)) : ℝ) := by
-  have hZero : (fun i => (z i : ℚ)) ≠ 0 := by
+  have hzNe : (fun i => (z i : ℚ)) ≠ 0 := by
     intro h
     apply one_ne_zero (α := ℤ)
     rw [← hz]
@@ -309,7 +307,7 @@ theorem height_primitive_integer_rescaling {n : ℕ} [Nonempty (Fin n)] (c : ℚ
     have := congrFun h i
     simpa using this
   unfold absoluteLogProjectiveHeight
-  rw [relativeLogHeight_eq_mulHeight4 _ (smul_ne_zero hc hZero), Height.mulHeight_smul_eq_mulHeight _ hc,
+  rw [relativeLogHeight_eq_mulHeight4 _ (smul_ne_zero hc hzNe), Height.mulHeight_smul_eq_mulHeight _ hc,
     Module.finrank_self, Nat.cast_one, div_one,
     show (fun i => (z i : ℚ)) = Int.cast ∘ z from rfl, Rat.mulHeight_eq_max_abs_of_gcd_eq_one hz]
 
@@ -317,17 +315,17 @@ def quadraticPowerTriple (N : ℕ) : Fin 3 → ℤ := ![1, N, (N : ℤ) ^ 2]
 
 theorem small_quadratic_relation_trivial (N : ℕ) (hN : 1 ≤ N) (a b c : ℤ) (ha : |a| < N)
     (hb : |b| < N) (h : a + b * N + c * (N : ℤ) ^ 2 = 0) : a = 0 ∧ b = 0 ∧ c = 0 := by
-  have hNBound : (N : ℤ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
+  have hNNe : (N : ℤ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
   have ha0 : a = 0 := Int.eq_zero_of_abs_lt_dvd ⟨-(b + c * N), by linear_combination h⟩ ha
   subst ha0
   have h' : b + c * N = 0 := by
     have h2 : (N : ℤ) * (b + c * N) = 0 := by linear_combination h
-    exact (mul_eq_zero.mp h2).resolve_left hNBound
-  have hNonneg6 : b = 0 := Int.eq_zero_of_abs_lt_dvd ⟨-c, by linear_combination h'⟩ hb
-  subst hNonneg6
+    exact (mul_eq_zero.mp h2).resolve_left hNNe
+  have hbZero : b = 0 := Int.eq_zero_of_abs_lt_dvd ⟨-c, by linear_combination h'⟩ hb
+  subst hbZero
   refine ⟨rfl, rfl, ?_⟩
   have h3 : c * N = 0 := by linear_combination h'
-  exact (mul_eq_zero.mp h3).resolve_right hNBound
+  exact (mul_eq_zero.mp h3).resolve_right hNNe
 
 theorem quadratic_triple_normal_height_ge (N : ℕ) (hN : 1 ≤ N) (y : Fin 3 → ℚ) (hy : y ≠ 0)
     (hyx : y ⬝ᵥ (fun i => (quadraticPowerTriple N i : ℚ)) = 0) : Real.log N ≤ absoluteLogProjectiveHeight y := by
@@ -358,7 +356,7 @@ theorem quadratic_triple_normal_height_ge (N : ℕ) (hN : 1 ≤ N) (y : Fin 3 �
 theorem sup_norm_quadratic_power_triple (N : ℕ) (hN : 1 ≤ N) : intSupNorm (quadraticPowerTriple N) = (N : ℝ) ^ 2 := by
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hN2 : (1 : ℝ) ≤ (N : ℝ) ^ 2 := by nlinarith
-  have hNCubeLe : (N : ℝ) ≤ (N : ℝ) ^ 2 := by nlinarith
+  have hNLeSq : (N : ℝ) ≤ (N : ℝ) ^ 2 := by nlinarith
   have hj : |((quadraticPowerTriple N 2 : ℤ) : ℝ)| = (N : ℝ) ^ 2 := by
     show |((((N : ℤ) ^ 2) : ℤ) : ℝ)| = _
     push_cast
@@ -370,7 +368,7 @@ theorem sup_norm_quadratic_power_triple (N : ℕ) (hN : 1 ≤ N) : intSupNorm (q
     exact hN2
   · show |(((N : ℤ)) : ℝ)| ≤ _
     rw [Int.cast_natCast, Nat.abs_cast]
-    exact hNCubeLe
+    exact hNLeSq
   · exact hj.le
 
 theorem rat_coordinate_height_factor_one : hhNonneg2 ratCoordinateForms = 1 := by

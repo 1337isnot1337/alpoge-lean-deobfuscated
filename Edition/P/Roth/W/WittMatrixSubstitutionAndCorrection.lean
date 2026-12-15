@@ -154,13 +154,13 @@ section PrimeFieldParameters
 variable (p : ℕ) [Fact p.Prime] {K : Type} [Field K]
 
 private theorem truncate_map_ev_matrixActionFamily {S : Type} [CommRing S] [Algebra K S] (m N : ℕ) (e : Fin N → ℕ)
-    (squareSite : Matrix (Fin N) (Fin N) (WittVector p K)) (z : CoordinateFamily p (Fin (N + 1)) S) (j : Fin N) :
+    (wittMatrix3 : Matrix (Fin N) (Fin N) (WittVector p K)) (z : CoordinateFamily p (Fin (N + 1)) S) (j : Fin N) :
     WittVector.truncate (m + 1)
         (WittVector.map (ev K (fun _ : Fin (N + 1) => m + 1) z : CoordPolynomial K (fun _ : Fin (N + 1) => m + 1) →+* S)
           (WittVector.map (ev K (fun _ : Fin N => m + 1) (weightedHomogenizedWittFamily p K m N e) :
               CoordPolynomial K (fun _ : Fin N => m + 1) →+* CoordPolynomial K (fun _ : Fin (N + 1) => m + 1))
-            (matrixWittFamily p K m N squareSite j))) =
-      WittVector.truncate (m + 1) (∑ k, WittVector.map (algebraMap K S) (squareSite j k) * (z 0 ^ e k * z k.succ)) := by
+            (matrixWittFamily p K m N wittMatrix3 j))) =
+      WittVector.truncate (m + 1) (∑ k, WittVector.map (algebraMap K S) (wittMatrix3 j k) * (z 0 ^ e k * z k.succ)) := by
   have hu : ∀ k, WittVector.truncate (m + 1)
       (WittVector.map (ev K (fun _ : Fin (N + 1) => m + 1) z : CoordPolynomial K (fun _ : Fin (N + 1) => m + 1) →+* S)
         (WittVector.map (ev K (fun _ : Fin N => m + 1) (weightedHomogenizedWittFamily p K m N e) :
@@ -172,8 +172,8 @@ private theorem truncate_map_ev_matrixActionFamily {S : Type} [CommRing S] [Alge
   have hsum : WittVector.map (ev K (fun _ : Fin (N + 1) => m + 1) z : CoordPolynomial K (fun _ : Fin (N + 1) => m + 1) →+* S)
         (WittVector.map (ev K (fun _ : Fin N => m + 1) (weightedHomogenizedWittFamily p K m N e) :
             CoordPolynomial K (fun _ : Fin N => m + 1) →+* CoordPolynomial K (fun _ : Fin (N + 1) => m + 1))
-          (matrixWittFamily p K m N squareSite j)) =
-      ∑ k, WittVector.map (algebraMap K S) (squareSite j k) *
+          (matrixWittFamily p K m N wittMatrix3 j)) =
+      ∑ k, WittVector.map (algebraMap K S) (wittMatrix3 j k) *
         WittVector.map (ev K (fun _ : Fin (N + 1) => m + 1) z : CoordPolynomial K (fun _ : Fin (N + 1) => m + 1) →+* S)
           (WittVector.map (ev K (fun _ : Fin N => m + 1) (weightedHomogenizedWittFamily p K m N e) :
               CoordPolynomial K (fun _ : Fin N => m + 1) →+* CoordPolynomial K (fun _ : Fin (N + 1) => m + 1))
@@ -186,15 +186,15 @@ private theorem truncate_map_ev_matrixActionFamily {S : Type} [CommRing S] [Alge
 variable {p}
 
 private theorem hasWittDegreeBound_twisted_matrixAction {m N : ℕ} (r : ℕ) (e : Fin N → ℕ) (he : ∀ k, e k ≤ r)
-    (squareSite : Matrix (Fin N) (Fin N) (WittVector p K)) (l : Fin N) :
+    (wittMatrix3 : Matrix (Fin N) (Fin N) (WittVector p K)) (l : Fin N) :
     WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : Fin (N + 1) => m + 1) K (m + 1) Finset.univ) ((r + 1 : ℕ) : ℤ) m
       (CoordinateFamily.map (ev K (fun _ : Fin N => m + 1) (weightedHomogenizedWittFamily p K m N e) :
-          CoordPolynomial K (fun _ : Fin N => m + 1) →+* CoordPolynomial K (fun _ : Fin (N + 1) => m + 1)) (matrixWittFamily p K m N squareSite) l) := by
+          CoordPolynomial K (fun _ : Fin N => m + 1) →+* CoordPolynomial K (fun _ : Fin (N + 1) => m + 1)) (matrixWittFamily p K m N wittMatrix3) l) := by
   show WittAuxiliary.HasWittDegreeBound _ _ m (WittVector.map _ (∑ k, _))
   rw [map_sum]
   refine WittAuxiliary.HasWittDegreeBound.sum2 fun k _ => ?_
   rw [map_mul, map_ev_map_C4, MvPolynomial.algebraMap_eq]
-  refine (WittAuxiliary.HasWittDegreeBound.mul (hasWittDegreeBound_map_C3 _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) m (squareSite l k)) ?_).of_eq2 (zero_add _)
+  refine (WittAuxiliary.HasWittDegreeBound.mul (hasWittDegreeBound_map_C3 _ (fun c => WittAuxiliary.C_mem_weightFiltration _ c) m (wittMatrix3 l k)) ?_).of_eq2 (zero_add _)
   refine hasWittDegreeBound_map_ev_wittVariables _ (weightedHomogenizedWittFamily p K m N e) k ?_
   have h := ((hasWittDegreeBound_wittVariables2 (p := p) (K := K) m (0 : Fin (N + 1))).pow (e k)).mul (hasWittDegreeBound_wittVariables2 (p := p) (K := K) m k.succ)
   refine (h.mono SevenSlotEmbedding.filtration_mono ?_)
@@ -207,28 +207,28 @@ section H1
 variable (p : ℕ) [Fact p.Prime] (N q d t : ℕ) {R : Type} [CommRing R]
 
 theorem twist_matrixAction_mem_weightAtMost {K : Type} [Field K] (m : ℕ) (e : Fin N → ℕ) (he : ∀ k, e k ≤ rankBound2 N t)
-    (squareSite : Matrix (Fin N) (Fin N) (WittVector p K)) {Q : CoordPolynomial K fun _ : Fin N => m + 1} {γ : ℝ}
+    (wittMatrix3 : Matrix (Fin N) (Fin N) (WittVector p K)) {Q : CoordPolynomial K fun _ : Fin N => m + 1} {γ : ℝ}
     (hQ : Q ∈ weightAtMost p (fun _ : Fin N => m + 1) K 1 γ) :
-    ev K (fun _ : Fin N => m + 1) (weightedHomogenizedWittFamily p K m N e) (ev K (fun _ : Fin N => m + 1) (matrixWittFamily p K m N squareSite) Q) ∈
+    ev K (fun _ : Fin N => m + 1) (weightedHomogenizedWittFamily p K m N e) (ev K (fun _ : Fin N => m + 1) (matrixWittFamily p K m N wittMatrix3) Q) ∈
       weightAtMost p (fun _ : Fin (N + 1) => m + 1) K 1 ((rankBound2 N t + 1) * γ) := by
-  rw [ev_map_eq (ev K (fun _ : Fin N => m + 1) (weightedHomogenizedWittFamily p K m N e)) (matrixWittFamily p K m N squareSite) Q]
-  have h := ev_mem_weightAtMost_of_degreeBound _ (rankBound2 N t + 1) (hasWittDegreeBound_twisted_matrixAction (rankBound2 N t) e he squareSite) hQ
+  rw [ev_map_eq (ev K (fun _ : Fin N => m + 1) (weightedHomogenizedWittFamily p K m N e)) (matrixWittFamily p K m N wittMatrix3) Q]
+  have h := ev_mem_weightAtMost_of_degreeBound _ (rankBound2 N t + 1) (hasWittDegreeBound_twisted_matrixAction (rankBound2 N t) e he wittMatrix3) hQ
   push_cast at h
   exact h
 
 private theorem isUnit_det_map (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
-    (B : Fin q → Matrix (Fin N) (Fin N) R) (hDetAux4 : ∀ i f, (σ i (B f).det).coeff 0 ≠ 0) (i : Fin d) (f : Fin q) :
+    (B : Fin q → Matrix (Fin N) (Fin N) R) (hDetCoeff2 : ∀ i f, (σ i (B f).det).coeff 0 ≠ 0) (i : Fin d) (f : Fin q) :
     IsUnit ((B f).map (σ i)).det := by
   have h : ((B f).map (σ i)).det = σ i (B f).det := ((σ i).map_det (B f)).symm
   rw [h]
-  exact WittVector.isUnit_of_coeff_zero_ne_zero _ (hDetAux4 i f)
+  exact WittVector.isUnit_of_coeff_zero_ne_zero _ (hDetCoeff2 i f)
 
 theorem inverseMappedMatrix_det_coeff_ne_zero (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
-    (B : Fin q → Matrix (Fin N) (Fin N) R) (hDetAux4 : ∀ i f, (σ i (B f).det).coeff 0 ≠ 0) (i : Fin d) (f : Fin q) :
+    (B : Fin q → Matrix (Fin N) (Fin N) R) (hDetCoeff2 : ∀ i f, (σ i (B f).det).coeff 0 ≠ 0) (i : Fin d) (f : Fin q) :
     (inverseMappedMatrix p N q d σ B i f).det.coeff 0 ≠ 0 := by
   intro h0
   have h := congrArg (fun x : WittVector p (PrimeCoordinates.PrimeFieldClosure p) => x.coeff 0)
-    (Matrix.det_nonsing_inv_mul_det _ (isUnit_det_map p N q d σ B hDetAux4 i f))
+    (Matrix.det_nonsing_inv_mul_det _ (isUnit_det_map p N q d σ B hDetCoeff2 i f))
   simp only [WittVector.mul_coeff_zero, WittVector.one_coeff_zero] at h
   unfold inverseMappedMatrix at h0
   rw [h0, zero_mul] at h
@@ -307,26 +307,26 @@ theorem composedWittMatrixFamily_coeff_mem (σ : Fin d → (R →+* WittVector p
   exact h2
 
 private theorem row_combination_split_identity {A : Type} [CommRing A] {N n : ℕ} (c : Fin N → A) (β : Fin N → Fin N → A)
-    (scaleFactorAux scaleFactor7 u : A) (e : Fin N → ℕ) (a : Fin n → A) (y : Fin n → Fin N → A) (y' : Fin N → Fin n → A) (j : Fin N)
-    (hm : scaleFactorAux * scaleFactor7 = 1) (hBetaStep2 : ∀ l, ∑ k, c k * β k l = if j = l then 1 else 0) :
-    ∑ b, a b * y b j = ∑ k, c k * (u ^ e k * ∑ b, scaleFactorAux * a b * y' k b) +
-      ∑ k, c k * scaleFactorAux * ∑ b, a b * (scaleFactor7 * ∑ l, β k l * y b l - u ^ e k * y' k b) := by
-  have h1 : ∀ k, c k * (u ^ e k * ∑ b, scaleFactorAux * a b * y' k b) +
-      c k * scaleFactorAux * ∑ b, a b * (scaleFactor7 * ∑ l, β k l * y b l - u ^ e k * y' k b) =
+    (scaleUnit scaleInv u : A) (e : Fin N → ℕ) (a : Fin n → A) (y : Fin n → Fin N → A) (y' : Fin N → Fin n → A) (j : Fin N)
+    (hm : scaleUnit * scaleInv = 1) (hDualSum : ∀ l, ∑ k, c k * β k l = if j = l then 1 else 0) :
+    ∑ b, a b * y b j = ∑ k, c k * (u ^ e k * ∑ b, scaleUnit * a b * y' k b) +
+      ∑ k, c k * scaleUnit * ∑ b, a b * (scaleInv * ∑ l, β k l * y b l - u ^ e k * y' k b) := by
+  have h1 : ∀ k, c k * (u ^ e k * ∑ b, scaleUnit * a b * y' k b) +
+      c k * scaleUnit * ∑ b, a b * (scaleInv * ∑ l, β k l * y b l - u ^ e k * y' k b) =
       ∑ b, a b * ∑ l, c k * β k l * y b l := by
     intro k
-    have h2 : ∀ b, c k * (u ^ e k * (scaleFactorAux * a b * y' k b)) +
-        c k * scaleFactorAux * (a b * (scaleFactor7 * ∑ l, β k l * y b l - u ^ e k * y' k b)) = a b * ∑ l, c k * β k l * y b l := by
+    have h2 : ∀ b, c k * (u ^ e k * (scaleUnit * a b * y' k b)) +
+        c k * scaleUnit * (a b * (scaleInv * ∑ l, β k l * y b l - u ^ e k * y' k b)) = a b * ∑ l, c k * β k l * y b l := by
       intro b
       have hs : ∑ l, c k * β k l * y b l = c k * ∑ l, β k l * y b l := by
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl fun l _ => by ring
       rw [hs]
       linear_combination (c k * a b * ∑ l, β k l * y b l) * hm
-    have e1 : c k * (u ^ e k * ∑ b, scaleFactorAux * a b * y' k b) = ∑ b, c k * (u ^ e k * (scaleFactorAux * a b * y' k b)) := by
+    have e1 : c k * (u ^ e k * ∑ b, scaleUnit * a b * y' k b) = ∑ b, c k * (u ^ e k * (scaleUnit * a b * y' k b)) := by
       rw [Finset.mul_sum, Finset.mul_sum]
-    have e2 : c k * scaleFactorAux * ∑ b, a b * (scaleFactor7 * ∑ l, β k l * y b l - u ^ e k * y' k b) =
-        ∑ b, c k * scaleFactorAux * (a b * (scaleFactor7 * ∑ l, β k l * y b l - u ^ e k * y' k b)) := by
+    have e2 : c k * scaleUnit * ∑ b, a b * (scaleInv * ∑ l, β k l * y b l - u ^ e k * y' k b) =
+        ∑ b, c k * scaleUnit * (a b * (scaleInv * ∑ l, β k l * y b l - u ^ e k * y' k b)) := by
       rw [Finset.mul_sum]
     rw [e1, e2, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun b _ => h2 b
@@ -336,7 +336,7 @@ private theorem row_combination_split_identity {A : Type} [CommRing A] {N n : �
   congr 1
   have h3 : ∀ l, ∑ k, c k * β k l * y b l = (if j = l then 1 else 0) * y b l := by
     intro l
-    rw [← Finset.sum_mul, hBetaStep2 l]
+    rw [← Finset.sum_mul, hDualSum l]
   simp only [h3, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, if_true]
 
 private theorem wittRelationFamily_apply (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
@@ -401,7 +401,7 @@ private theorem truncate_substitutedInverse_eq (σ : Fin d → (R →+* WittVect
 
 theorem truncate_rowCombination_decomposition (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
     (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
-    (hM : ¬ (p : ℤ) ∣ M) (hDetAux4 : ∀ i f, (σ i (B f).det).coeff 0 ≠ 0) (i : Fin d) (g : ControlIndex N q (rankBound2 N t))
+    (hM : ¬ (p : ℤ) ∣ M) (hDetCoeff2 : ∀ i f, (σ i (B f).det).coeff 0 ≠ 0) (i : Fin d) (g : ControlIndex N q (rankBound2 N t))
     (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (j : Fin N) :
     WittVector.truncate (wittLength N q t + 1) (wittRowCombination p N q d t (wittLength N q t + 1) i a j) =
       WittVector.truncate (wittLength N q t + 1)
@@ -416,10 +416,10 @@ theorem truncate_rowCombination_decomposition (σ : Fin d → (R →+* WittVecto
       Ring.inverse_mul_cancel _ ((WittVector.isUnit_of_coeff_zero_ne_zero _ hCoeffNe).pow _)
     have h2 := congrArg (WittVector.map (p := p) (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1)) h1
     rwa [map_mul, map_pow, map_intCast, map_one] at h2
-  have hBetaStep2 : ∀ l, ∑ k, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (inverseMappedMatrix p N q d σ B i g.1 j k) * WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (σ i (B g.1 k l)) = if j = l then 1 else 0 := by
+  have hDualSum : ∀ l, ∑ k, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (inverseMappedMatrix p N q d σ B i g.1 j k) * WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (σ i (B g.1 k l)) = if j = l then 1 else 0 := by
     intro l
     have hinv : inverseMappedMatrix p N q d σ B i g.1 * (B g.1).map (σ i) = 1 :=
-      Matrix.nonsing_inv_mul _ (isUnit_det_map p N q d σ B hDetAux4 i g.1)
+      Matrix.nonsing_inv_mul _ (isUnit_det_map p N q d σ B hDetCoeff2 i g.1)
     have h := congrArg (fun A => WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (A j l)) hinv
     simp only [Matrix.mul_apply, Matrix.map_apply, Matrix.one_apply, map_sum, map_mul] at h
     rw [h]
@@ -433,7 +433,7 @@ theorem truncate_rowCombination_decomposition (σ : Fin d → (R →+* WittVecto
     simp only [wittRowCombination]
     exact row_combination_split_identity (fun k => WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (inverseMappedMatrix p N q d σ B i g.1 j k)) (fun k l => WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (σ i (B g.1 k l)))
       (WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (inverseIntegerPower2 p N t M)) ((M : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1)) ^ rankBound2 N t) (wittVariables p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.u g, i)) (fun k => (g.2 k : ℕ))
-      (fun b => WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (a b)) (fun b l => wittVariables p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.y b l, i)) (fun k b => wittVariables p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.y' g k b, i)) j hm hBetaStep2
+      (fun b => WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (a b)) (fun b l => wittVariables p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.y b l, i)) (fun k b => wittVariables p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.y' g k b, i)) j hm hDualSum
   rw [key, Pi.add_apply, map_add, map_add, truncate_composedWittMatrixFamily_eq, truncate_substitutedInverse_eq]
 
 private theorem map_ev_sum_C_mul {K : Type} [Field K] {ι ι' κ : Type} [Fintype κ] (dep : ι → ℕ) (depPrime : ι' → ℕ)

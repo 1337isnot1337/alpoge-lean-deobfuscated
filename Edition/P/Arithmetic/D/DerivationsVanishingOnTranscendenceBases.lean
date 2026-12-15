@@ -59,12 +59,12 @@ theorem exists_dual_derivation_basis3 (hFrame28 : ExistsMaximalLogJacobian) {L :
     intro c hc i
     have := congrArg (fun δ : Derivation ℚ L L => δ (τ i)) hc
     simpa [hD'] using this
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span L (Set.range D) := by
+  have hSpanTop : ⊤ ≤ Submodule.span L (Set.range D) := by
     intro δ _
     have h0 := derivation_eq_zero_of_zero_on_basis2 hτ (δ - ∑ a, δ (τ a) • D a)
       (fun i => by simp [hD'])
     rw [sub_eq_zero.mp h0]
     exact Submodule.sum_mem _ fun a _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, rfl⟩)
-  exact ⟨Module.Basis.mk hli homogeneous_eq_span_variable_pow, fun a i => by simp [hD']⟩
+  exact ⟨Module.Basis.mk hli hSpanTop, fun a i => by simp [hD']⟩
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck.RegularIntegrality

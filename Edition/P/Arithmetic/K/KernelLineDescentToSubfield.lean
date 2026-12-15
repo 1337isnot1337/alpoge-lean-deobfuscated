@@ -37,16 +37,16 @@ private lemma mulVec_zero_map_subfield {F : Type} [Field F] (E : Subfield F) {m 
   simpa [Matrix.mulVec, dotProduct] using this
 
 theorem kernel_line_descends_to_subfield : KernelVectorRescalesIntoSubfield := by
-  intro F _ E m n A v hWitness hAv hSAux
+  intro F _ E m n A v hvMem hAv hAux
   obtain ⟨w, hw0, hw⟩ : ∃ w : Fin n → E, w ≠ 0 ∧ A.mulVec w = 0 := by
     by_contra hcon
     obtain ⟨B, hB⟩ := exists_leftInverse_of_mulVec_injective A
       (fun w hw => by_contra fun h => hcon ⟨w, h, hw⟩)
-    have hSubsetF : B.map (E.subtype : E →+* F) * A.map (E.subtype : E →+* F) = 1 := by
+    have hInvMul : B.map (E.subtype : E →+* F) * A.map (E.subtype : E →+* F) = 1 := by
       rw [← Matrix.map_mul, hB, Matrix.map_one _ (map_zero _) (map_one _)]
-    apply hWitness
-    rw [← Matrix.one_mulVec v, ← hSubsetF, ← Matrix.mulVec_mulVec, hAv, Matrix.mulVec_zero]
-  obtain ⟨a, ha⟩ := hSAux _ (mulVec_zero_map_subfield E A w hw)
+    apply hvMem
+    rw [← Matrix.one_mulVec v, ← hInvMul, ← Matrix.mulVec_mulVec, hAv, Matrix.mulVec_zero]
+  obtain ⟨a, ha⟩ := hAux _ (mulVec_zero_map_subfield E A w hw)
   refine ⟨a, ?_, fun i => ?_⟩
   · rintro rfl
     apply hw0

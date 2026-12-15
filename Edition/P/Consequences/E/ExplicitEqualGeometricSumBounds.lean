@@ -54,7 +54,7 @@ private lemma twentieth_power_radical_bound {K : ℕ} (hK : AbcInequalityAt (1 /
     rwa [← hg, hAa, hBb, Nat.mul_div_cancel_left _ hg0, Nat.mul_div_cancel_left _ hg0] at this
   have ha : 0 < a := Nat.pos_of_mul_pos_left (hAa ▸ hA)
   have hb : 0 < b := Nat.pos_of_mul_pos_left (hBb ▸ hB)
-  have hCAux : C = g * (a + b) := by rw [← hC, hAa, hBb, mul_add]
+  have hCEq : C = g * (a + b) := by rw [← hC, hAa, hBb, mul_add]
   have h := hK a b (a + b) ha hb hcop rfl
   set r : ℝ := (abcRadical (a * b * (a + b)) : ℝ) with hr
   have hr0 : 0 ≤ r := Nat.cast_nonneg _
@@ -71,10 +71,10 @@ private lemma twentieth_power_radical_bound {K : ℕ} (hK : AbcInequalityAt (1 /
           gcongr
           · exact radical_le_of_dvd ⟨g, by rw [hAa, mul_comm]⟩ hA.ne'
           · exact natural_radical_le_self2 hb
-          · exact radical_le_of_dvd ⟨g, by rw [hCAux, mul_comm]⟩ (by omega)
+          · exact radical_le_of_dvd ⟨g, by rw [hCEq, mul_comm]⟩ (by omega)
   have hg1 : (1 : ℝ) ≤ g := by exact_mod_cast hg0
   have key : ((C ^ 20 : ℕ) : ℝ) ≤ ((K ^ 20 * (abcRadical A * B * abcRadical C) ^ 21 : ℕ) : ℝ) := by
-    calc ((C ^ 20 : ℕ) : ℝ) = (g : ℝ) ^ 20 * ((a + b : ℕ) : ℝ) ^ 20 := by rw [hCAux]; push_cast; ring
+    calc ((C ^ 20 : ℕ) : ℝ) = (g : ℝ) ^ 20 * ((a + b : ℕ) : ℝ) ^ 20 := by rw [hCEq]; push_cast; ring
       _ ≤ (g : ℝ) ^ 20 * ((K : ℝ) ^ 20 * r ^ 21) := by gcongr
       _ ≤ (g : ℝ) ^ 20 * ((K : ℝ) ^ 20 * ((abcRadical A * b * abcRadical C : ℕ) : ℝ) ^ 21) := by
           gcongr
@@ -115,8 +115,8 @@ private lemma equal_geom_sum_bound_of_four_le {M : ℕ} (hM : ∀ A B C : ℕ, 0
   obtain ⟨hx2, hxy, -, hnm, hsum⟩ := hs
   obtain ⟨a, ha⟩ : ∃ a, x = a + 1 := ⟨x - 1, by omega⟩
   obtain ⟨d, hy⟩ : ∃ d, y = a + d + 1 := ⟨y - x, by omega⟩
-  have hA7 : 1 ≤ a := by omega
-  have hBasicBound : 1 ≤ d := by omega
+  have hOneLeA11 : 1 ≤ a := by omega
+  have hOneLeD : 1 ≤ d := by omega
   set S := ∑ i ∈ Finset.range n, y ^ i with hS
   have hxS : S * a + 1 = x ^ m := by rw [← hsum]; exact geom_sum_mul_pred_add_one ha m
   have hyS : S * (a + d) + 1 = y ^ n := geom_sum_mul_pred_add_one (by rw [hy]) n
@@ -130,31 +130,31 @@ private lemma equal_geom_sum_bound_of_four_le {M : ℕ} (hM : ∀ A B C : ℕ, 0
       _ ≤ (2 * a) * y * y * (y * (2 * a)) := by gcongr <;> omega
       _ = (2 * a) ^ 2 * y ^ 3 := by ring
   have hC : a * y ^ n ≤ (a + d) * x ^ m := by rw [← hAC]; exact Nat.le_add_right _ _
-  have bound_of_unique_normalized_point : (a * y ^ n) ^ 20 ≤ M * ((2 * a) ^ 2 * y ^ 3) ^ 21 :=
+  have hPowTwentyBound : (a * y ^ n) ^ 20 ≤ M * ((2 * a) ^ 2 * y ^ 3) ^ 21 :=
     (Nat.pow_le_pow_left hC 20).trans (habc.trans (Nat.mul_le_mul_left M (Nat.pow_le_pow_left hR 21)))
-  have hGDivSub : y ^ (20 * n) ≤ M * 2 ^ 42 * (a ^ 22 * y ^ 63) := by
+  have hYPowBound : y ^ (20 * n) ≤ M * 2 ^ 42 * (a ^ 22 * y ^ 63) := by
     have : a ^ 20 * y ^ (20 * n) ≤ a ^ 20 * (M * 2 ^ 42 * (a ^ 22 * y ^ 63)) := by
       calc a ^ 20 * y ^ (20 * n) = (a * y ^ n) ^ 20 := by ring
-        _ ≤ M * ((2 * a) ^ 2 * y ^ 3) ^ 21 := bound_of_unique_normalized_point
+        _ ≤ M * ((2 * a) ^ 2 * y ^ 3) ^ 21 := hPowTwentyBound
         _ = a ^ 20 * (M * 2 ^ 42 * (a ^ 22 * y ^ 63)) := by ring
-    exact le_of_mul_le_mul_left this (pow_pos hA7 20)
-  generalize M * 2 ^ 42 = P at hGDivSub ⊢
-  have hEstimate52 : y ^ (20 * n) ≤ P * y ^ 85 := by
-    refine hGDivSub.trans ?_
+    exact le_of_mul_le_mul_left this (pow_pos hOneLeA11 20)
+  generalize M * 2 ^ 42 = P at hYPowBound ⊢
+  have hYPowLeP : y ^ (20 * n) ≤ P * y ^ 85 := by
+    refine hYPowBound.trans ?_
     have : a ^ 22 ≤ y ^ 22 := Nat.pow_le_pow_left (by omega) 22
     calc P * (a ^ 22 * y ^ 63) ≤ P * (y ^ 22 * y ^ 63) := by gcongr
       _ = P * y ^ 85 := by ring
   have hnN : n ≤ 85 + P := by
     by_contra h
     have h1 : y ^ (85 + (P + 1)) ≤ P * y ^ 85 :=
-      (Nat.pow_le_pow_right (by omega) (by omega)).trans hEstimate52
+      (Nat.pow_le_pow_right (by omega) (by omega)).trans hYPowLeP
     have h2 : P + 1 ≤ y ^ (P + 1) := (exponent_lt_pow (by omega) _).le
     rw [pow_add] at h1
     have h3 : y ^ 85 * (P + 1) ≤ y ^ 85 * y ^ (P + 1) := Nat.mul_le_mul_left _ h2
     have h4 : 0 < y ^ 85 := pow_pos (by omega) _
     nlinarith
   have hPowLeSum : x ^ n ≤ S := by rw [← hsum]; exact pow_le_geom_sum hnm
-  have hRatioLe5 : x ^ n * y ≤ 2 * y ^ n := by
+  have hXPowLe : x ^ n * y ≤ 2 * y ^ n := by
     have h1 : S * y ≤ 2 * (S * (a + d)) := by
       rw [hy]
       have := Nat.le_mul_of_pos_right S (by omega : 0 < a + d)
@@ -162,10 +162,10 @@ private lemma equal_geom_sum_bound_of_four_le {M : ℕ} (hM : ∀ A B C : ℕ, 0
     calc x ^ n * y ≤ S * y := Nat.mul_le_mul_right _ hPowLeSum
       _ ≤ 2 * (S * (a + d)) := h1
       _ ≤ 2 * y ^ n := by omega
-  have hyAux2 : y ≤ 2 ^ 22 * (P) ^ n := by
-    have hEstimate12 : y ^ (85 * n) * y ≤ y ^ (20 * n * n + 22) := by
+  have hYLe : y ≤ 2 ^ 22 * (P) ^ n := by
+    have hExpCompare : y ^ (85 * n) * y ≤ y ^ (20 * n * n + 22) := by
       rw [← pow_succ]; exact Nat.pow_le_pow_right (by omega) (by nlinarith)
-    have hRelBound : y ^ (20 * n * n + 22) ≤ y ^ (85 * n) * (2 ^ 22 * (P) ^ n) := by
+    have hPowUpper : y ^ (20 * n * n + 22) ≤ y ^ (85 * n) * (2 ^ 22 * (P) ^ n) := by
       calc y ^ (20 * n * n + 22) = (y ^ (20 * n)) ^ n * y ^ 22 := by ring
         _ ≤ (P * (a ^ 22 * y ^ 63)) ^ n * y ^ 22 := by gcongr
         _ = (P) ^ n * y ^ (63 * n) * ((a ^ n) ^ 22 * y ^ 22) := by ring
@@ -174,16 +174,16 @@ private lemma equal_geom_sum_bound_of_four_le {M : ℕ} (hM : ∀ A B C : ℕ, 0
         _ = (P) ^ n * y ^ (63 * n) * (x ^ n * y) ^ 22 := by ring
         _ ≤ (P) ^ n * y ^ (63 * n) * (2 * y ^ n) ^ 22 := by gcongr
         _ = y ^ (85 * n) * (2 ^ 22 * (P) ^ n) := by ring
-    exact le_of_mul_le_mul_left (hEstimate12.trans hRelBound) (pow_pos (by omega) _)
-  have hMemFilter : y ≤ 2 ^ 22 * (P + 1) ^ (85 + P) := by
-    refine hyAux2.trans (Nat.mul_le_mul_left _ ?_)
+    exact le_of_mul_le_mul_left (hExpCompare.trans hPowUpper) (pow_pos (by omega) _)
+  have hYBound : y ≤ 2 ^ 22 * (P + 1) ^ (85 + P) := by
+    refine hYLe.trans (Nat.mul_le_mul_left _ ?_)
     exact (Nat.pow_le_pow_left (Nat.le_succ _) n).trans (Nat.pow_le_pow_right (Nat.succ_pos _) hnN)
-  have hPowLeS : x ^ (m - 1) ≤ S := by rw [← hsum]; exact pow_le_geom_sum (by omega)
-  have hSum7 : S ≤ y ^ n := by
+  have hXPowLeS : x ^ (m - 1) ≤ S := by rw [← hsum]; exact pow_le_geom_sum (by omega)
+  have hSLeYPow : S ≤ y ^ n := by
     have := Nat.le_mul_of_pos_right S (by omega : 0 < a + d)
     omega
-  have hyAux3 : y ^ n ≤ (2 ^ 22 * (P + 1) ^ (85 + P)) ^ (85 + P) :=
-    (Nat.pow_le_pow_left hMemFilter n).trans (Nat.pow_le_pow_right (by omega) hnN)
+  have hYPowFinal : y ^ n ≤ (2 ^ 22 * (P + 1) ^ (85 + P)) ^ (85 + P) :=
+    (Nat.pow_le_pow_left hYBound n).trans (Nat.pow_le_pow_right (by omega) hnN)
   have hm : m - 1 < x ^ (m - 1) := exponent_lt_pow hx2 _
   refine ⟨by omega, by omega, by omega, by omega⟩
 
@@ -208,17 +208,17 @@ private lemma equal_geom_sum_bound_of_three {M : ℕ} (hM : ∀ A B C : ℕ, 0 <
   subst hn
   obtain ⟨hx2, hxy, -, -, hsum⟩ := hs
   obtain ⟨a, ha⟩ : ∃ a, x = a + 1 := ⟨x - 1, by omega⟩
-  have hA7 : 1 ≤ a := by omega
+  have hOneLeA11 : 1 ≤ a := by omega
   have hxS : (1 + y + y ^ 2) * a + 1 = x ^ m := by rw [← sum_range_three_pow, ← hsum]; exact geom_sum_mul_pred_add_one ha m
-  have auxiliaryBlockCompatibility : a * (2 * y + 1) ^ 2 + (3 * x + 1) = 4 * x ^ m := by rw [← hxS, ha]; ring
-  have habc := hM (a * (2 * y + 1) ^ 2) (3 * x + 1) (4 * x ^ m) (by positivity) (by omega) auxiliaryBlockCompatibility
+  have hKeyIdentity : a * (2 * y + 1) ^ 2 + (3 * x + 1) = 4 * x ^ m := by rw [← hxS, ha]; ring
+  have habc := hM (a * (2 * y + 1) ^ 2) (3 * x + 1) (4 * x ^ m) (by positivity) (by omega) hKeyIdentity
   have hR : abcRadical (a * (2 * y + 1) ^ 2) * (3 * x + 1) * abcRadical (4 * x ^ m) ≤
       a * (2 * y + 1) * (3 * x + 1) * (4 * x) := by
     have h1 := radical_mul_pow_le_mul (u := a) (v := 2 * y + 1) (k := 2) (by omega) (by omega) (by omega)
     have h2 := radical_mul_pow_le_mul (u := 4) (v := x) (k := m) (by omega) (by omega) (by omega)
     exact Nat.mul_le_mul (Nat.mul_le_mul h1 le_rfl) h2
   have hsq : (a * (2 * y + 1) * (3 * x + 1) * (4 * x)) ^ 2 ≤ 1024 * x ^ (m + 5) := by
-    have hDataZ : a * (2 * y + 1) ^ 2 ≤ 4 * x ^ m := by omega
+    have hLeFourXPow : a * (2 * y + 1) ^ 2 ≤ 4 * x ^ m := by omega
     calc (a * (2 * y + 1) * (3 * x + 1) * (4 * x)) ^ 2 =
         a * (a * (2 * y + 1) ^ 2) * (3 * x + 1) ^ 2 * (16 * x ^ 2) := by ring
       _ ≤ x * (4 * x ^ m) * (4 * x) ^ 2 * (16 * x ^ 2) := by gcongr <;> omega
@@ -236,7 +236,7 @@ private lemma equal_geom_sum_bound_of_three {M : ℕ} (hM : ∀ A B C : ℕ, 0 <
       _ = M ^ 2 * 1024 ^ 21 * x ^ (21 * m + 105) := by ring
   have hk := pow_le_of_cancel_common_pow (by omega) key
   have hxQ : x ≤ M ^ 2 * 1024 ^ 21 := (le_self_pow (by omega) (by omega)).trans hk
-  have hQBound2 : 19 * m - 105 < M ^ 2 * 1024 ^ 21 := (exponent_lt_pow hx2 _).trans_le hk
+  have hMBound : 19 * m - 105 < M ^ 2 * 1024 ^ 21 := (exponent_lt_pow hx2 _).trans_le hk
   have hxm : x ^ m ≤ (M ^ 2 * 1024 ^ 21) ^ (M ^ 2 * 1024 ^ 21 + 105) :=
     (Nat.pow_le_pow_left hxQ m).trans (Nat.pow_le_pow_right (by omega) (by omega))
   have hy : y ≤ 4 * x ^ m := by
@@ -267,8 +267,8 @@ theorem equal_geometric_sum_parameters_le {K : ℕ → ℕ} (hK : ∀ t : ℕ, A
 
 theorem equal_geometric_sum_bound_mono {K K' : ℕ → ℕ} (h : ∀ t, K t ≤ K' t) :
     equalGeometricSumBound K ≤ equalGeometricSumBound K' := by
-  have hPow19 : K 19 ^ 20 ≤ K' 19 ^ 20 := Nat.pow_le_pow_left (h 19) 20
-  exact max_le_max (long_sum_bound_mono (Nat.mul_le_mul_right _ (Nat.succ_le_succ hPow19)))
-    (three_term_sum_bound_succ_mono hPow19)
+  have hKMono : K 19 ^ 20 ≤ K' 19 ^ 20 := Nat.pow_le_pow_left (h 19) 20
+  exact max_le_max (long_sum_bound_mono (Nat.mul_le_mul_right _ (Nat.succ_le_succ hKMono)))
+    (three_term_sum_bound_succ_mono hKMono)
 
 end ArithmeticResults

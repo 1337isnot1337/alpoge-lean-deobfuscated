@@ -24,8 +24,8 @@ theorem x_mem_radical_of_no_common_zero {K : Type} [Field K] {q : ℕ} {α : Typ
     X j ∈ (Ideal.span (Set.range ω)).radical := by
   rw [← vanishingIdeal_zeroLocus_eq_radical (K := AlgebraicClosure K)]
   intro t ht
-  have hPos12 : t = 0 := h t fun a => ht _ (Ideal.subset_span ⟨a, rfl⟩)
-  simp [hPos12]
+  have htZero : t = 0 := h t fun a => ht _ (Ideal.subset_span ⟨a, rfl⟩)
+  simp [htZero]
 
 theorem exists_uniform_pow_mem_of_mem_radical {K : Type} [Field K] {q : ℕ} (J : Ideal (MvPolynomial (Fin q) K))
     (h : ∀ j, X j ∈ J.radical) : ∃ k : ℕ, ∀ j, X j ^ k ∈ J := by

@@ -46,33 +46,33 @@ end SubgroupDecompositionReduction
 
 open SubgroupDecompositionReduction in
 theorem lift_growth_stabilizer_bound : SubgroupDecompositionReduction := by
-  intro hsub haLe4 G G' hIndexJ hT hInitialBound S g θ hS Ω C _ _ _ _ _ _ _ _ _ _ _ _ _ P o ξ Γ
-  have hG : Good G := hIndexJ.1
+  intro hsub hPolyBound G G' hTorusMulJ hT hInitialBound S g θ hS Ω C _ _ _ _ _ _ _ _ _ _ _ _ _ P o ξ Γ
+  have hG : Good G := hTorusMulJ.1
   have hL : Size2.BoxEstimates G := hT.1
-  have hle : G^[4] (2 * g) ≤ G' g := iterate_four_double_le hIndexJ g
+  have hle : G^[4] (2 * g) ≤ G' g := iterate_four_double_le hTorusMulJ g
   have hmono : ∀ i j, i ≤ j → G^[i] (2 * g) ≤ G^[j] (2 * g) := fun i j hij => hG.iterate_growth_le_tower hij le_rfl
-  obtain ⟨Q, η, hη, hQ, hEtaLe4, hspec⟩ := ProductCompatibility.DifferentialBasisData.exists_bounded_specialisation S hG hInitialBound Γ
+  obtain ⟨Q, η, hη, hQ, hQEta, hspec⟩ := ProductCompatibility.DifferentialBasisData.exists_bounded_specialisation S hG hInitialBound Γ
   obtain ⟨t, ht⟩ := ProductCompatibility.DifferentialBasisData.exists_log_derivative_combination_expansion S Γ
-  obtain ⟨H, hH, hCompat3⟩ := ProductCompatibility.DifferentialBasisData.locus_sub_eq_subgroup S hsub haLe4 Γ t ht hη hQ hspec
-  have hWitness : AlgebraicIndependent ℚ (Sum.elim (fun i => algebraMap C Ω (Γ.u i)) fun t : Γ.T => ξ t) :=
+  obtain ⟨H, hH, hHSpec⟩ := ProductCompatibility.DifferentialBasisData.locus_sub_eq_subgroup S hsub hPolyBound Γ t ht hη hQ hspec
+  have hAlgIndep : AlgebraicIndependent ℚ (Sum.elim (fun i => algebraMap C Ω (Γ.u i)) fun t : Γ.T => ξ t) :=
     Γ.basis.1
   have hgm : g ≤ G^[2] (2 * g) := (by omega : g ≤ 2 * g).trans (hG.le_growth_iterate 2 _)
-  have hXi5 : ∀ l, AlgOfSize2 (G^[2] (2 * g)) (Sum.elim (fun i => algebraMap C Ω (Γ.u i)) fun t : Γ.T => ξ t)
+  have hDegreeBound2 : ∀ l, AlgOfSize2 (G^[2] (2 * g)) (Sum.elim (fun i => algebraMap C Ω (Γ.u i)) fun t : Γ.T => ξ t)
       (ξ l) := fun l => (Γ.size l).mono hgm
   have hQs := S.G.map_has_coords S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) hQ
-  have hAlgFamily : ∀ l, AlgOfSize2 (G^[2] (2 * g)) (Sum.elim (fun i => algebraMap C Ω (Γ.u i)) fun t : Γ.T => ξ t)
-      (IsScalarTower.toAlgHom S.k C Ω (η l)) := fun l => algOfSize_algebraMap_sum_elim _ (hEtaLe4 l)
-  obtain ⟨o', z, hz, hDeltaZ, hzs⟩ :=
-    S.exists_chart_sub_bounded_mono hL.independence hgm hS hWitness Γ.has_transfer hQs hXi5 hAlgFamily
+  have hDegreeBound : ∀ l, AlgOfSize2 (G^[2] (2 * g)) (Sum.elim (fun i => algebraMap C Ω (Γ.u i)) fun t : Γ.T => ξ t)
+      (IsScalarTower.toAlgHom S.k C Ω (η l)) := fun l => algOfSize_algebraMap_sum_elim _ (hQEta l)
+  obtain ⟨o', z, hz, hzSpec, hzs⟩ :=
+    S.exists_chart_sub_bounded_mono hL.independence hgm hS hAlgIndep Γ.has_transfer hQs hDegreeBound2 hDegreeBound
   have hcard : Fintype.card (Fin Γ.a ⊕ Γ.T) ≤ G (G^[2] (2 * g)) ∧ S.r + 1 ≤ G (G^[2] (2 * g)) := by
     have h0 := Γ.card
     have h1 : Γ.T.card ≤ S.r + 1 := by simpa using Finset.card_le_univ Γ.T
     have h3 : 2 * g ≤ G (G^[2] (2 * g)) := hG.le_growth_iterate 3 (2 * g)
     simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_coe]
     omega
-  obtain ⟨T', hTProp, hBasisBound3⟩ := S.exists_bounded_transcendence_basis hL.dependent hG hWitness hcard.1 z hcard.2 hzs
-  refine ⟨Q, η, H, _, o', z, T', hη, hQ, fun l => (hEtaLe4 l).mono ((hmono 2 4 (by norm_num)).trans hle), hspec, rfl,
-    hH, hCompat3, hz, hDeltaZ, (S.algebraic_independent_iff_rat _).2 hTProp, fun l => (hBasisBound3 l).mono (le_of_eq_of_le ?_ hle)⟩
+  obtain ⟨T', hTCard, hTSpec⟩ := S.exists_bounded_transcendence_basis hL.dependent hG hAlgIndep hcard.1 z hcard.2 hzs
+  refine ⟨Q, η, H, _, o', z, T', hη, hQ, fun l => (hQEta l).mono ((hmono 2 4 (by norm_num)).trans hle), hspec, rfl,
+    hH, hHSpec, hz, hzSpec, (S.algebraic_independent_iff_rat _).2 hTCard, fun l => (hTSpec l).mono (le_of_eq_of_le ?_ hle)⟩
   rfl
 
 end ArithmeticResults.LogCotangent2

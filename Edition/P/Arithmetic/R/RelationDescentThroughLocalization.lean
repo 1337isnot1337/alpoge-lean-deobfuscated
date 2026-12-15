@@ -86,11 +86,11 @@ theorem mem_cast_ideal_of_eval_zero {Λ : Type} [CommRing Λ] [Algebra ℤ Λ] (
     (hM : IsUnit (M : Λ)) (hn : IsUnit (n : Λ)) (P : MvPolynomial ι Λ) (hP : eval₂Hom ψ w P = 0) :
     P ∈ castIdeal Λ f := by
   obtain ⟨k, F, hF⟩ := exists_pow_mul_eq_cast n P
-  have hKer : F ∈ differenceChartEquations w := by
+  have hMemKer : F ∈ differenceChartEquations w := by
     rw [RingHom.mem_ker]
     show aeval w F = 0
     rw [← eval_cast_eq_aeval ψ w, ← hF, map_mul, hP, mul_zero]
-  obtain ⟨a, ha⟩ := hgen F hKer
+  obtain ⟨a, ha⟩ := hgen F hMemKer
   have hmem := Ideal.mem_map_of_mem (castPoly2 Λ) ha
   rw [Ideal.map_span, ← Set.range_comp, map_nsmul, ← hF, nsmul_eq_mul, ← mul_assoc] at hmem
   refine (Ideal.unit_mul_mem_iff_mem _ ?_).mp hmem
@@ -137,52 +137,52 @@ end LocalizedRelationsOfMatrixBounds
 
 open LocalizedRelationsOfMatrixBounds in
 theorem flatness_by_descent_holds : LocalizedRelationsOfMatrixBounds := by
-  intro G G' hL hHoms hHeightEstimates hEBound4 E g ι κ μ _ _ _ w v hw hWitness hκ
-  obtain ⟨f, hf, hgen⟩ := hHeightEstimates E g ι w hw
-  obtain ⟨m, A, hA, hIff2⟩ := hEBound4 E g ι κ μ w v hw hWitness hκ
+  intro G G' hL hHoms hExtRel hEBound E g ι κ μ _ _ _ w v hw hv hκ
+  obtain ⟨f, hf, hgen⟩ := hExtRel E g ι w hw
+  obtain ⟨m, A, hA, hIff2⟩ := hEBound E g ι κ μ w v hw hv hκ
   obtain ⟨m', B, hB, hAB, hExistsZ⟩ :=
     hHoms.2.2.2.2.2.1 (G g) ι (Fin m) κ (Fin (G g)) A f hA (by simp) (fun j => (hf j).2)
-  have hGOne : G g ≤ G' g := Lift.le hL (i := 1) le_rfl (by norm_num)
-  have hGSq : G (G g) ≤ G' g := Lift.le hL (i := 2) le_rfl (by norm_num)
+  have hGLe : G g ≤ G' g := Lift.le hL (i := 1) le_rfl (by norm_num)
+  have hGGLe : G (G g) ≤ G' g := Lift.le hL (i := 2) le_rfl (by norm_num)
   have hm' : m' ≤ G' g := by
     have := hB.1
     simp only [card_fin] at this
     omega
   have hrel : Ideal.span (Set.range f) ≤ differenceChartEquations w :=
     Ideal.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact (hf j).1)
-  have hGenMem4 : ∀ P : MvPolynomial ι ℤ, aeval w P ∈ gen w := fun P =>
+  have hAevalMem : ∀ P : MvPolynomial ι ℤ, aeval w P ∈ gen w := fun P =>
     aeval_mem_subring (gen w).toSubring (fun l => IntermediateField.subset_adjoin ℚ _ (Set.mem_range_self l)) P
   let b : Fin (G' g) → κ → MvPolynomial ι ℤ := fun i j => if h : (i : ℕ) < m' then B j ⟨i, h⟩ else 0
   refine ⟨b, fun i j => ?_, fun i s => ?_, ?_⟩
   · by_cases h : (i : ℕ) < m'
-    · simpa [b, h] using bounded_mono hGSq (hB.2 j ⟨i, h⟩)
+    · simpa [b, h] using bounded_mono hGGLe (hB.2 j ⟨i, h⟩)
     · simpa [b, h] using bounded_zero (G' g)
   · by_cases h : (i : ℕ) < m'
     · simp only [b, h, dite_true]
-      refine (hIff2 (fun j => aeval w (B j ⟨i, h⟩)) (fun j => hGenMem4 _)).mpr (fun r => ?_) s
+      refine (hIff2 (fun j => aeval w (B j ⟨i, h⟩)) (fun j => hAevalMem _)).mpr (fun r => ?_) s
       have hr := hrel (hAB r ⟨i, h⟩)
       rw [RingHom.mem_ker, Matrix.mul_apply] at hr
       simpa using hr
     · simp [b, h]
   · intro N hN hdvd a ha
     set ψ := awayLift4 (K := E.K) N hN
-    have hNSpec2 : IsUnit (N : (Localization.Away (N : ℤ))) := by
+    have hNUnit2 : IsUnit (N : (Localization.Away (N : ℤ))) := by
       simpa using IsLocalization.Away.algebraMap_isUnit (S := Localization.Away (N : ℤ)) (N : ℤ)
     have hunit : ∀ t : ℕ, t ∣ N → IsUnit (t : (Localization.Away (N : ℤ))) := fun t ht => by
       obtain ⟨u, rfl⟩ := ht
-      exact isUnit_of_mul_isUnit_left (by simpa using hNSpec2)
-    have hNUnit : IsUnit ((N : ℤ) : (Localization.Away (N : ℤ))) := by simpa using hNSpec2
+      exact isUnit_of_mul_isUnit_left (by simpa using hNUnit2)
+    have hNUnit : IsUnit ((N : ℤ) : (Localization.Away (N : ℤ))) := by simpa using hNUnit2
     have hlift : ∀ j, ∃ P : MvPolynomial ι (Localization.Away (N : ℤ)), eval₂Hom ψ w P = a j := fun j =>
       exists_eval_of_mem_adjoin_with_inverse N w hN (a j).2
     choose x hx using hlift
-    have hZeroTerm := (hIff2 (fun j => (a j : E.K)) (fun j => adjoin_inv_le_gen N w (a j).2)).mp ha
-    have hxMemSupp : ∀ r, (A.map (castPoly2 (Localization.Away (N : ℤ))) *ᵥ x) r ∈ castIdeal (Localization.Away (N : ℤ)) f := fun r => by
+    have hCoordProp := (hIff2 (fun j => (a j : E.K)) (fun j => adjoin_inv_le_gen N w (a j).2)).mp ha
+    have hMulVecMem : ∀ r, (A.map (castPoly2 (Localization.Away (N : ℤ))) *ᵥ x) r ∈ castIdeal (Localization.Away (N : ℤ)) f := fun r => by
       refine mem_cast_ideal_of_eval_zero (Λ := Localization.Away (N : ℤ)) (N : ℤ) ψ hgen
-        (hunit _ ((Nat.factorial_dvd_factorial hGOne).trans hdvd)) hNUnit _ ?_
+        (hunit _ ((Nat.factorial_dvd_factorial hGLe).trans hdvd)) hNUnit _ ?_
       simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, map_sum, map_mul]
       simp only [eval_cast_eq_aeval, hx]
-      exact hZeroTerm r
-    obtain ⟨z, hz⟩ := hExistsZ (Localization.Away (N : ℤ)) (hunit _ ((Nat.factorial_dvd_factorial hGSq).trans hdvd)) x hxMemSupp
+      exact hCoordProp r
+    obtain ⟨z, hz⟩ := hExistsZ (Localization.Away (N : ℤ)) (hunit _ ((Nat.factorial_dvd_factorial hGGLe).trans hdvd)) x hMulVecMem
     refine ⟨fun i => if h : (i : ℕ) < m' then ⟨eval₂Hom ψ w (z ⟨i, h⟩), eval_mem_adjoin_inv N w hN _⟩ else 0,
       fun j => ?_⟩
     have hj := congrArg (eval₂Hom ψ w) (congrFun hz j)

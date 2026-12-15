@@ -22,12 +22,12 @@ theorem bounded_length_of_binary_form_bound (hF : BinaryFormRadicalLowerBound) :
   rw [not_lt] at hk
   have hH := h₁ n d k y l h (le_trans (le_max_left _ _) hk)
   obtain ⟨hn, hd, hnd, hl, hy⟩ := h
-  rcases Nat.lt_or_ge l 3 with hLogBound9 | hLogBound9
+  rcases Nat.lt_or_ge l 3 with hLCmp | hLCmp
   · obtain rfl : l = 2 := by omega
     have h2 := h₂ n d k y hn hd hnd hy hH
     have : K₂ ≤ k := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hk
     omega
-  · have h3 := h₃ n d k y l ⟨hn, hd, hnd, hl, hy⟩ hLogBound9 hH
+  · have h3 := h₃ n d k y l ⟨hn, hd, hnd, hl, hy⟩ hLCmp hH
     have : K₃ ≤ k := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hk
     omega
 

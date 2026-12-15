@@ -19,21 +19,21 @@ private lemma affineCompatible_conj {A : Matrix (Fin 2) (Fin 2) ℤ} (g : SL(2, 
     (hτ : IsMobiusTransform A τ τ) :
     IsMobiusTransform ((g : Matrix (Fin 2) (Fin 2) ℤ) * A * ((g⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ))
       (g • τ) (g • τ) := by
-  obtain ⟨hDetAux4, heq⟩ := hτ
+  obtain ⟨hDet29, heq⟩ := hτ
   refine ⟨by rwa [Matrix.det_mul, Matrix.det_mul, Matrix.SpecialLinearGroup.det_coe,
     Matrix.SpecialLinearGroup.det_coe, one_mul, mul_one], ?_⟩
   have hg : (g 0 0 : ℂ) * g 1 1 - g 0 1 * g 1 0 = 1 := by
     have h := g.det_coe
     rw [Matrix.det_fin_two] at h
     exact_mod_cast h
-  have hSmulCompat := UpperHalfPlane.coe_specialLinearGroup_apply g τ
-  simp only [algebraMap_int_eq, eq_intCast, Complex.ofReal_intCast] at hSmulCompat
+  have hCoeApply := UpperHalfPlane.coe_specialLinearGroup_apply g τ
+  simp only [algebraMap_int_eq, eq_intCast, Complex.ofReal_intCast] at hCoeApply
   have hD : (g 1 0 : ℂ) * τ + g 1 1 ≠ 0 := by
     intro hD
-    have hMapAux4 := (g • τ).im_pos
-    rw [← UpperHalfPlane.coe_im, hSmulCompat, hD, div_zero] at hMapAux4
-    simp at hMapAux4
-  rw [hSmulCompat, Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
+    have hImPos11 := (g • τ).im_pos
+    rw [← UpperHalfPlane.coe_im, hCoeApply, hD, div_zero] at hImPos11
+    simp at hImPos11
+  rw [hCoeApply, Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
   simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val',
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one]
   push_cast
@@ -45,12 +45,12 @@ private lemma lower_left_ne_zero_and_im_identity {B : Matrix (Fin 2) (Fin 2) ℤ
     B 1 0 ≠ 0 ∧ 4 * ((B 1 0 : ℝ) ^ 2 * z.im ^ 2) =
       4 * (B 0 0 * B 1 1 - B 0 1 * B 1 0) - (B 0 0 + B 1 1) ^ 2 := by
   have hRe := congrArg Complex.re h
-  have hMapAux4 := congrArg Complex.im h
+  have hImPos11 := congrArg Complex.im h
   simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.intCast_re,
-    Complex.intCast_im, UpperHalfPlane.coe_re, UpperHalfPlane.coe_im] at hRe hMapAux4
+    Complex.intCast_im, UpperHalfPlane.coe_re, UpperHalfPlane.coe_im] at hRe hImPos11
   have hy := z.im_pos
   have hx : (B 0 0 : ℝ) - B 1 1 = 2 * B 1 0 * z.re := by
-    have h' : ((B 0 0 : ℝ) - B 1 1 - 2 * B 1 0 * z.re) * z.im = 0 := by linear_combination hMapAux4
+    have h' : ((B 0 0 : ℝ) - B 1 1 - 2 * B 1 0 * z.re) * z.im = 0 := by linear_combination hImPos11
     linarith [(mul_eq_zero.mp h').resolve_right hy.ne']
   refine ⟨fun hc => hs (B 0 0) ?_, ?_⟩
   · rw [hc, Int.cast_zero, mul_zero, zero_mul, sub_eq_zero] at hx
@@ -73,7 +73,7 @@ theorem exists_conj_reduced_lower_left {A : Matrix (Fin 2) (Fin 2) ℤ}
         ((g⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ)) 1 0) ^ 2 ≤ 4 * A.det := by
   obtain ⟨g, hg⟩ := ModularGroup.exists_smul_mem_fd τ
   have hC := affineCompatible_conj g hτ
-  have hDetAux4 : ((g : Matrix (Fin 2) (Fin 2) ℤ) * A *
+  have hDet29 : ((g : Matrix (Fin 2) (Fin 2) ℤ) * A *
       ((g⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ)).det = A.det := by
     rw [Matrix.det_mul, Matrix.det_mul, Matrix.SpecialLinearGroup.det_coe,
       Matrix.SpecialLinearGroup.det_coe, one_mul, mul_one]
@@ -93,7 +93,7 @@ theorem exists_conj_reduced_lower_left {A : Matrix (Fin 2) (Fin 2) ℤ}
   obtain ⟨hc, hsq⟩ := lower_left_ne_zero_and_im_identity hsB hC.2
   refine ⟨g, hC, hc, ?_⟩
   have h3 := ModularGroup.three_le_four_mul_im_sq_of_mem_fd hg
-  rw [← hDetAux4, Matrix.det_fin_two]
+  rw [← hDet29, Matrix.det_fin_two]
   set B := (g : Matrix (Fin 2) (Fin 2) ℤ) * A * ((g⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ)
   have key : (3 : ℝ) * (B 1 0 : ℝ) ^ 2 ≤ ((4 * (B 0 0 * B 1 1 - B 0 1 * B 1 0) : ℤ) : ℝ) := by
     push_cast

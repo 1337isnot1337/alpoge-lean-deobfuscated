@@ -36,8 +36,8 @@ theorem specialization_cover_from_models_holds : specializationCoverFromModels :
   have hxj : aeval (x ∘ Sum.inl) (H j) ≠ 0 := by
     rw [map_prod] at hH
     exact Finset.prod_ne_zero_iff.mp hH j (Finset.mem_univ j)
-  have hVal2 : (fun s => φ ((M j).gen (.inl s))) = x ∘ Sum.inl := funext fun s => hφ (.inl s)
-  obtain ⟨z, hG, hq, hX⟩ := hExit2 j F φ (hVal2 ▸ hxj)
+  have hPhiInl : (fun s => φ ((M j).gen (.inl s))) = x ∘ Sum.inl := funext fun s => hφ (.inl s)
+  obtain ⟨z, hG, hq, hX⟩ := hExit2 j F φ (hPhiInl ▸ hxj)
   exact ⟨j, z, hG, hq, fun l => (hX l).imp fun _ h => h.trans (hφ l)⟩
 
 end ArithmeticCore.V.CenteredGaussianCombinations

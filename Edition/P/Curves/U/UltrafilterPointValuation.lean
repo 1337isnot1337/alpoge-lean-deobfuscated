@@ -35,33 +35,33 @@ theorem exists_affine_fraction_of_mem_localRing {X : Scheme.{0}} [IsIntegral X] 
     convert this using 2 <;> exact (X.presheaf.germ_stalkSpecializes_apply hx _ _).symm
 
 open CategoryTheory AlgebraicGeometry in
-theorem hasValueAt_eq_div_of_fraction (hU5 : LocalRingProperties) (hVLoc : PointEvaluationProperties) {X : Scheme.{0}} [IsIntegral X]
+theorem hasValueAt_eq_div_of_fraction (hLocal65 : LocalRingProperties) (hResidue17 : PointEvaluationProperties) {X : Scheme.{0}} [IsIntegral X]
     {U : X.Opens} (hg : genericPoint X ∈ U) {L : Type} [Field L] (p : Spec (.of L) ⟶ X)
     (ψ : Γ(X, U) →+* L) (hψ : ∀ a, HasSectionValueAt p a (ψ a)) {f : X.functionField} {a b : Γ(X, U)}
     (hb : pointImage p ∈ X.basicOpen b)
     (hf : f * X.presheaf.germ U _ hg b = X.presheaf.germ U _ hg a) :
     ψ b ≠ 0 ∧ ∀ z, HasValueAt p f z ↔ z = ψ a / ψ b := by
   have hpU : pointImage p ∈ U := X.basicOpen_le b hb
-  obtain ⟨⟨φ, hPhiEq2, hKer4⟩, hSection, -⟩ := hVLoc X L p
-  obtain ⟨ha, hφa⟩ := (hPhiEq2 _ _).1 ((hSection U hg a _ hpU).2 (hψ a))
-  obtain ⟨hSizeEq2, hPhiBasis⟩ := (hPhiEq2 _ _).1 ((hSection U hg b _ hpU).2 (hψ b))
+  obtain ⟨⟨φ, hPhiEq, hKer⟩, hSection, -⟩ := hResidue17 X L p
+  obtain ⟨ha, hφa⟩ := (hPhiEq _ _).1 ((hSection U hg a _ hpU).2 (hψ a))
+  obtain ⟨phiPreimage, hPhiBasis⟩ := (hPhiEq _ _).1 ((hSection U hg b _ hpU).2 (hψ b))
   have hunit : IsUnitAt2 (pointImage p) (X.presheaf.germ U _ hg b) :=
-    (((hU5 X).2.2 U hg b _ hpU).2).2 hb
+    (((hLocal65 X).2.2 U hg b _ hpU).2).2 hb
   have hfe : f = X.presheaf.germ U _ hg a / X.presheaf.germ U _ hg b := (eq_div_iff hunit.1).2 hf
   have hfm : f ∈ localRing2 (pointImage p) := by
     rw [hfe, div_eq_mul_inv]; exact mul_mem ha hunit.2.2
-  have hNonneg6 : ψ b ≠ 0 := hPhiBasis ▸ (hKer4 _).2 hunit
+  have hPsiNeZero : ψ b ≠ 0 := hPhiBasis ▸ (hKer _).2 hunit
   have hmul : φ ⟨f, hfm⟩ * ψ b = ψ a := by
     rw [← hφa, ← hPhiBasis, ← map_mul]; congr 1; exact Subtype.ext hf
-  refine ⟨hNonneg6, fun z => ⟨fun h => ?_, fun h => (hPhiEq2 _ _).2 ⟨hfm, ?_⟩⟩⟩
-  · obtain ⟨_, rfl⟩ := (hPhiEq2 _ _).1 h
-    exact (eq_div_iff hNonneg6).2 hmul
-  · rw [h]; exact (eq_div_iff hNonneg6).2 hmul
+  refine ⟨hPsiNeZero, fun z => ⟨fun h => ?_, fun h => (hPhiEq _ _).2 ⟨hfm, ?_⟩⟩⟩
+  · obtain ⟨_, rfl⟩ := (hPhiEq _ _).1 h
+    exact (eq_div_iff hPsiNeZero).2 hmul
+  · rw [h]; exact (eq_div_iff hPsiNeZero).2 hmul
 
 open CategoryTheory AlgebraicGeometry in
 theorem ultrafilter_point_step_proof : UltrafilterPointStep := by
   classical
-  intro _ hU5 hVLoc hSL X _ _ 𝒰 L _ Ω _ ℓ p hℓ
+  intro _ hLocal65 hResidue17 hLocInput X _ _ 𝒰 L _ Ω _ ℓ p hℓ
   obtain ⟨U, hU, hpU⟩ : ∃ U : X.Opens, IsAffineOpen U ∧ ∀ᶠ k in 𝒰, pointImage (p k) ∈ U := by
     obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
       (fun U : X.affineOpens => ((U : X.Opens) : Set X)) (fun U => (U : X.Opens).isOpen)
@@ -73,7 +73,7 @@ theorem ultrafilter_point_step_proof : UltrafilterPointStep := by
       Filter.univ_mem' fun k => by simpa using ht (Set.mem_univ (pointImage (p k)))
     obtain ⟨i, -, hi⟩ := (Ultrafilter.finite_biUnion_mem_iff t.finite_toSet).1 this
     exact ⟨i, i.2, hi⟩
-  choose ψ hψ using fun k (hk : pointImage (p k) ∈ U) => ((hSL X U (L k)).1 (p k)).1 hk
+  choose ψ hψ using fun k (hk : pointImage (p k) ∈ U) => ((hLocInput X U (L k)).1 (p k)).1 hk
   let Ψ : Γ(X, U) → ∀ k, L k := fun g k => if hk : pointImage (p k) ∈ U then ψ k hk g else 0
   have hΨ : ∀ g k (hk : pointImage (p k) ∈ U), Ψ g k = ψ k hk g := fun g k hk => by simp [Ψ, hk]
   let φ : Γ(X, U) →+* Ω :=
@@ -92,9 +92,9 @@ theorem ultrafilter_point_step_proof : UltrafilterPointStep := by
         rw [← map_add ℓ]
         exact ultraproduct_map_eq_of_eventually_eq hℓ (hpU.mono fun k hk => by
           simp only [Pi.add_apply, hΨ _ k hk, map_add]) }
-  obtain ⟨q, hq, -⟩ := (hSL X U Ω).2 hU φ
-  have hSizeEstimate : pointImage q ∈ U := (hq 1).1
-  obtain ⟨χ, hχ⟩ := ((hSL X U Ω).1 q).1 hSizeEstimate
+  obtain ⟨q, hq, -⟩ := (hLocInput X U Ω).2 hU φ
+  have hBaseMem : pointImage q ∈ U := (hq 1).1
+  obtain ⟨χ, hχ⟩ := ((hLocInput X U Ω).1 q).1 hBaseMem
   have hχφ : ∀ g, χ g = φ g := fun g => ((hχ g).1 _).1 (hq g)
   have hlim : ∀ g, φ g ≠ 0 → ∀ᶠ k in 𝒰, ∃ hk : pointImage (p k) ∈ U, ψ k hk g ≠ 0 := by
     intro g hg
@@ -102,14 +102,14 @@ theorem ultrafilter_point_step_proof : UltrafilterPointStep := by
     rw [← Ultrafilter.eventually_not] at h1
     exact (h1.and hpU).mono fun k ⟨h2, hk⟩ => ⟨hk, by rwa [← hΨ g k hk]⟩
   refine ⟨q, fun V hV => ?_, fun f z hfz => ?_⟩
-  · obtain ⟨g, hgV, hqAux14⟩ := hU.exists_basicOpen_le ⟨pointImage q, hV⟩ hSizeEstimate
-    have hg0 : φ g ≠ 0 := by rw [← hχφ]; exact (hχ g).2.2 hqAux14
+  · obtain ⟨g, hgV, hBasicOpenLe⟩ := hU.exists_basicOpen_le ⟨pointImage q, hV⟩ hBaseMem
+    have hg0 : φ g ≠ 0 := by rw [← hχφ]; exact (hχ g).2.2 hBasicOpenLe
     exact (hlim g hg0).mono fun k ⟨hk, hNonzero⟩ => hgV ((hψ k hk g).2.1 hNonzero)
   · have hg : genericPoint X ∈ U :=
-      ((genericPoint_spec X).mem_open_set_iff U.isOpen).2 ⟨pointImage q, trivial, hSizeEstimate⟩
+      ((genericPoint_spec X).mem_open_set_iff U.isOpen).2 ⟨pointImage q, trivial, hBaseMem⟩
     obtain ⟨s, hs, -⟩ := id hfz
-    obtain ⟨a, b, hqb, hab⟩ := exists_affine_fraction_of_mem_localRing hU hSizeEstimate hg ⟨s, hs⟩
-    have hqv := hasValueAt_eq_div_of_fraction hU5 hVLoc hg q φ hq hqb hab
+    obtain ⟨a, b, hqb, hab⟩ := exists_affine_fraction_of_mem_localRing hU hBaseMem hg ⟨s, hs⟩
+    have hqv := hasValueAt_eq_div_of_fraction hLocal65 hResidue17 hg q φ hq hqb hab
     have hz : z = φ a / φ b := (hqv.2 z).1 hfz
     refine ⟨fun k => Ψ a k / Ψ b k, ?_, ?_⟩
     · rw [hz, eq_div_iff hqv.1]
@@ -120,7 +120,7 @@ theorem ultrafilter_point_step_proof : UltrafilterPointStep := by
       exact div_mul_cancel₀ _ hNonzero
     · refine (hlim b hqv.1).mono fun k ⟨hk, hNonzero⟩ => ?_
       simp only [hΨ _ k hk]
-      exact ((hasValueAt_eq_div_of_fraction hU5 hVLoc hg (p k) (ψ k hk)
+      exact ((hasValueAt_eq_div_of_fraction hLocal65 hResidue17 hg (p k) (ψ k hk)
         (fun g => ((hψ k hk g).1 _).2 rfl) ((hψ k hk b).2.1 hNonzero) hab).2 _).2 rfl
 
 theorem ultrafilter_point_step : UltrafilterPointStep := ultrafilter_point_step_proof

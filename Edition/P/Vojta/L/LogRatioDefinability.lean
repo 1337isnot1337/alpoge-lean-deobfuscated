@@ -50,15 +50,15 @@ theorem logRatio_of_log {f g : ∀ π, ValuedPoint (V π) → ℝ} {n : P → �
   refine ⟨I, J, S, T, n, hn, hS, hT, fun π τ => ?_⟩
   have := hS.1.1 π
   have := hT.1.1 π
-  have hT0 := iSup_abs_pos_of_ne_zero3 τ.v _ (eg π τ).1
+  have hNonarch := iSup_abs_pos_of_ne_zero3 τ.v _ (eg π τ).1
   have hS0 : 0 < ⨆ i, τ.v (S π τ i) := by
     have h := hp π τ
     rw [(eg π τ).2] at h
-    exact (div_pos_iff_of_pos_right hT0).1 h
+    exact (div_pos_iff_of_pos_right hNonarch).1 h
   refine ⟨fun h0 => ?_, (eg π τ).1, ?_⟩
   · rw [h0] at hS0
     simp at hS0
-  · rw [e, (eg π τ).2, Real.log_div hS0.ne' hT0.ne']
+  · rw [e, (eg π τ).2, Real.log_div hS0.ne' hNonarch.ne']
 
 theorem log_truncation_eq (x : ℝ) (hx : 0 ≤ x) : Real.log (max x 1 * (max x⁻¹ 1)⁻¹) = Real.log x := by
   rcases hx.eq_or_lt with h | h

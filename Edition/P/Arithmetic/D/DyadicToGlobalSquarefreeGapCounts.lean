@@ -27,7 +27,7 @@ theorem count_le_twice_of_dyadic_bound (Q : ℕ → Prop) (B : ℝ) (hB : 0 ≤ 
       positivity
     by_cases h2 : N < 2 * x₁
     · have hsub : {m : ℕ | x₁ ≤ m ∧ m ≤ N ∧ Q m} ⊆ {m : ℕ | x₁ ≤ m ∧ m ≤ 2 * x₁ ∧ Q m} :=
-        fun m ⟨hm1, hmN, hQBound2⟩ => ⟨hm1, by omega, hQBound2⟩
+        fun m ⟨hm1, hmN, hQm⟩ => ⟨hm1, by omega, hQm⟩
       have hfin : {m : ℕ | x₁ ≤ m ∧ m ≤ 2 * x₁ ∧ Q m}.Finite :=
         (Set.finite_Iic (2 * x₁)).subset fun m hm => hm.2.1
       have hle := Set.ncard_le_ncard hsub hfin
@@ -40,10 +40,10 @@ theorem count_le_twice_of_dyadic_bound (Q : ℕ → Prop) (B : ℝ) (hB : 0 ≤ 
       have hMN : M < N := by omega
       have hsub : {m : ℕ | x₁ ≤ m ∧ m ≤ N ∧ Q m} ⊆
           {m : ℕ | x₁ ≤ m ∧ m ≤ M ∧ Q m} ∪ {m : ℕ | M + 1 ≤ m ∧ m ≤ 2 * (M + 1) ∧ Q m} := by
-        rintro m ⟨hm1, hmN, hQBound2⟩
+        rintro m ⟨hm1, hmN, hQm⟩
         by_cases hmM : m ≤ M
-        · exact Or.inl ⟨hm1, hmM, hQBound2⟩
-        · exact Or.inr ⟨by omega, by omega, hQBound2⟩
+        · exact Or.inl ⟨hm1, hmM, hQm⟩
+        · exact Or.inr ⟨by omega, by omega, hQm⟩
       have hfin : ({m : ℕ | x₁ ≤ m ∧ m ≤ M ∧ Q m} ∪
           {m : ℕ | M + 1 ≤ m ∧ m ≤ 2 * (M + 1) ∧ Q m}).Finite :=
         ((Set.finite_Iic M).subset fun m hm => hm.2.1).union
@@ -51,9 +51,9 @@ theorem count_le_twice_of_dyadic_bound (Q : ℕ → Prop) (B : ℝ) (hB : 0 ≤ 
       have hle := (Set.ncard_le_ncard hsub hfin).trans (Set.ncard_union_le _ _)
       have hA := ih M hMN
       have hD := h (M + 1) (by omega)
-      have hTwoM2 : ((2 * M : ℕ) : ℝ) ≤ N := by exact_mod_cast (by omega : 2 * M ≤ N)
+      have hTwiceMLeN : ((2 * M : ℕ) : ℝ) ≤ N := by exact_mod_cast (by omega : 2 * M ≤ N)
       have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast (by omega : 1 ≤ M)
-      push_cast at hTwoM2 hD
+      push_cast at hTwiceMLeN hD
       calc ({m : ℕ | x₁ ≤ m ∧ m ≤ N ∧ Q m}.ncard : ℝ)
           ≤ ({m : ℕ | x₁ ≤ m ∧ m ≤ M ∧ Q m}.ncard : ℝ) +
               ({m : ℕ | M + 1 ≤ m ∧ m ≤ 2 * (M + 1) ∧ Q m}.ncard : ℝ) := by exact_mod_cast hle
@@ -67,10 +67,10 @@ theorem global_gap_bound_of_dyadic : DyadicToGlobalGapTail := by
   intro hT k hk
   obtain ⟨C, x₀, hC⟩ := hT k hk
   refine ⟨2 * max C 0, max x₀ 1, le_max_right _ _, fun N t ht => ?_⟩
-  have hStrictAtK : (0 : ℝ) < (t : ℝ) ^ k := by
+  have htPowPos : (0 : ℝ) < (t : ℝ) ^ k := by
     have : (0 : ℝ) < t := by exact_mod_cast ht
     positivity
-  have hB : 0 ≤ max C 0 / (t : ℝ) ^ k := div_nonneg (le_max_right _ _) hStrictAtK.le
+  have hB : 0 ≤ max C 0 / (t : ℝ) ^ k := div_nonneg (le_max_right _ _) htPowPos.le
   have key := count_le_twice_of_dyadic_bound
     (fun m => Squarefree m ∧ ∀ i : ℕ, 1 ≤ i → i ≤ t → ¬ Squarefree (m + i))
     (max C 0 / (t : ℝ) ^ k) hB (max x₀ 1) (le_max_right _ _) (fun x hx => by

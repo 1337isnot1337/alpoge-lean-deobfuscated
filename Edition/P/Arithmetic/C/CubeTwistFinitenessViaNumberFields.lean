@@ -27,10 +27,10 @@ theorem exists_number_field_cube_root (c : ℚ) :
     ∃ (F : Type) (_ : Field F) (_ : NumberField F) (γ : F), γ ^ 3 = (c : F) := by
   let F := (X ^ 3 - C c : ℚ[X]).SplittingField
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap ℚ F).injective
-  have hdeg : (X ^ 3 - C c : ℚ[X]).degree = 3 := by
+  have hDegThree : (X ^ 3 - C c : ℚ[X]).degree = 3 := by
     rw [degree_X_pow_sub_C (by norm_num)]; rfl
-  have homogeneous_eq_span_variable_pow := SplittingField.splits (X ^ 3 - C c : ℚ[X])
-  obtain ⟨γ, hγ⟩ := homogeneous_eq_span_variable_pow.exists_eval_eq_zero (by rw [degree_map, hdeg]; norm_num)
+  have hSplits := SplittingField.splits (X ^ 3 - C c : ℚ[X])
+  obtain ⟨γ, hγ⟩ := hSplits.exists_eval_eq_zero (by rw [degree_map, hDegThree]; norm_num)
   refine ⟨F, inferInstance, ⟨⟩, γ, ?_⟩
   simp only [Polynomial.map_sub, Polynomial.map_pow, map_X, map_C, eval_sub, eval_pow, eval_X,
     eval_C, sub_eq_zero] at hγ
@@ -45,11 +45,11 @@ end CubeTwistFinitenessReduction
 open CubeTwistFinitenessReduction in
 theorem cube_twist_finiteness_reduction : CubeTwistFinitenessReduction := by
   intro hL hT hC hI f a b hm hd hab hga hgb
-  obtain ⟨hsa, A₁, A₂, hA₁, hA₂, Ω, _, _, x, ρ, hfx, hStepError⟩ := hga
-  obtain ⟨hsb, B, B', hB, -, Ω', _, _, x', ρ', -, hGeneric⟩ := hgb
+  obtain ⟨hsa, A₁, A₂, hA₁, hA₂, Ω, _, _, x, ρ, hfx, hRhoSpec⟩ := hga
+  obtain ⟨hsb, B, B', hB, -, Ω', _, _, x', ρ', -, hRhoSpecB⟩ := hgb
   have hB0 : B ≠ 0 := by
     rintro rfl
-    exact hGeneric (by rw [map_zero, div_zero]; exact isAlgebraic_zero)
+    exact hRhoSpecB (by rw [map_zero, div_zero]; exact isAlgebraic_zero)
   have hG : ∀ e : ℚ, f - C (C e) ≠ 0 := by
     intro e h
     rw [sub_eq_zero] at h
@@ -69,7 +69,7 @@ theorem cube_twist_finiteness_reduction : CubeTwistFinitenessReduction := by
   have hBK := left_ne_zero_of_mul (div_ne_zero_iff.mp hU).1
   have haK := right_ne_zero_of_mul (div_ne_zero_iff.mp hU).1
   have hAK := left_ne_zero_of_mul hW
-  have hKAux := right_ne_zero_of_mul hW
+  have hRightNe := right_ne_zero_of_mul hW
   have hs0 : s ≠ 0 := by
     rintro rfl
     apply haK
@@ -82,7 +82,7 @@ theorem cube_twist_finiteness_reduction : CubeTwistFinitenessReduction := by
   let φ : Fin 3 → K := ![P.evalPolynomial (A₁ * A₁ * B) / ((P.evalPolynomial f - a) ^ 2 * (P.evalPolynomial f - b)),
     P.evalPolynomial (B * B * A₁) / ((P.evalPolynomial f - b) ^ 2 * (P.evalPolynomial f - a)),
     P.evalPolynomial (A₁ * A₂ * B) / ((P.evalPolynomial f - a) ^ 2 * (P.evalPolynomial f - b))]
-  have hDivBound : ![φ 1 / φ 0, φ 2 / φ 0] = ![aevalAeval P.x P.y B * (aevalAeval P.x P.y f - a) /
+  have hRatioEq : ![φ 1 / φ 0, φ 2 / φ 0] = ![aevalAeval P.x P.y B * (aevalAeval P.x P.y f - a) /
       (aevalAeval P.x P.y A₁ * (aevalAeval P.x P.y f - b)), aevalAeval P.x P.y A₂ *
       (aevalAeval P.x P.y f - b) / (aevalAeval P.x P.y A₁ * (aevalAeval P.x P.y f - b))] := by
     have h1 : φ 1 / φ 0 = aevalAeval P.x P.y B * (aevalAeval P.x P.y f - a) /
@@ -106,8 +106,8 @@ theorem cube_twist_finiteness_reduction : CubeTwistFinitenessReduction := by
     · exact hT K P s f A₁ A₁ B a b hfin hm hab hs hsa hsb hA₁ hA₁ hB O hO
     · exact hT K P s⁻¹ f B B A₁ b a hfin hm hab.symm hs' hsb hsa hB hB hA₁ O hO
     · exact hT K P s f A₁ A₂ B a b hfin hm hab hs hsa hsb hA₁ hA₂ hB O hO
-  obtain ⟨H, hHNonneg, hfinite⟩ := hL K P s 3 φ htop (hDivBound ▸ hind) hreg
-  refine ⟨H, hHNonneg, fun c hc => ?_⟩
+  obtain ⟨H, hHSpec, hfinite⟩ := hL K P s 3 φ htop (hRatioEq ▸ hind) hreg
+  refine ⟨H, hHSpec, fun c hc => ?_⟩
   classical
   obtain ⟨F, _, _, γ, hγ⟩ := exists_number_field_cube_root c
   let t : ℚ × ℚ → ℚ := fun z =>
@@ -120,17 +120,17 @@ theorem cube_twist_finiteness_reduction : CubeTwistFinitenessReduction := by
     simp only [g, Matrix.cons_val_zero, Matrix.cons_val_one, Rat.cast_inj] at h0 h1
     exact Prod.ext h0 h1
   refine Set.Finite.of_finite_image ((hfinite F).subset ?_) hinj.injOn
-  rintro _ ⟨z, ⟨hEstimate11, ht⟩, rfl⟩
+  rintro _ ⟨z, ⟨hzMem, ht⟩, rfl⟩
   have hg0 : aevalAeval (R := ℚ) (g z 0) (g z 1) = aevalAeval (z.1 : F) (z.2 : F) := rfl
   refine ⟨fun R hR => huniv F (g z) ?_ R hR, ?_⟩
-  · have hStable : c * t z ^ 3 * (ev f z - b) = ev f z - a := by
+  · have hCubicRel : c * t z ^ 3 * (ev f z - b) = ev f z - a := by
       simp only [t]
       split_ifs
       exact ht.choose_spec
     have h2 : g z 2 = γ * (t z : F) := rfl
     rw [hg0, h2, aeval_aeval_rat_cast_eq_cast_ev, mul_pow, hγ]
-    exact_mod_cast hStable
+    exact_mod_cast hCubicRel
   · rw [hg0, aeval_aeval_rat_cast_eq_cast_ev]
-    exact_mod_cast hEstimate11
+    exact_mod_cast hzMem
 
 end ArithmeticCore.Deduction2.RationalValues2

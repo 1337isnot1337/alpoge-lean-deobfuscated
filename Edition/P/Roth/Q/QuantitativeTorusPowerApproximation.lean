@@ -61,22 +61,22 @@ private theorem torus_kernel_product_decay {n : ℕ} {x : Fin n → ℂ} (hx : I
     rw [torus_kernel_eq_real_part (hx i), ← Complex.ofReal_pow]
   simp only [hbase]
   rw [← Complex.ofReal_prod, Complex.ofReal_re]
-  have hTailBound : ∀ i, |(x i).re| ≤ 1 := fun i => (Complex.abs_re_le_norm (x i)).trans (hx i).le
+  have hReAbsLe : ∀ i, |(x i).re| ≤ 1 := fun i => (Complex.abs_re_le_norm (x i)).trans (hx i).le
   have h0 : ∀ i, 0 ≤ (1 + (x i).re) / 2 := fun i => by
-    linarith [neg_abs_le (x i).re, hTailBound i]
+    linarith [neg_abs_le (x i).re, hReAbsLe i]
   have h1 : ∀ i, (1 + (x i).re) / 2 ≤ 1 := fun i => by
-    linarith [le_abs_self (x i).re, hTailBound i]
+    linarith [le_abs_self (x i).re, hReAbsLe i]
   rw [← mul_prod_erase univ _ (mem_univ j)]
-  have hRest : ∏ i ∈ univ.erase j, ((1 + (x i).re) / 2) ^ R ≤ 1 :=
+  have hProdLeOne : ∏ i ∈ univ.erase j, ((1 + (x i).re) / 2) ^ R ≤ 1 :=
     prod_le_one₀ (fun i _ => pow_nonneg (h0 i) _) (fun i _ => pow_le_one₀ (h0 i) (h1 i))
-  have hJLe4 : (1 + (x j).re) / 2 ≤ 1 - 1 / (4 * (k : ℝ) ^ 2) := by
+  have hFactorJLe : (1 + (x j).re) / 2 ≤ 1 - 1 / (4 * (k : ℝ) ^ 2) := by
     rw [half_one_add_re_eq_distance (hx j)]
     have h2 : (1 / (k : ℝ)) ^ 2 ≤ ‖x j - 1‖ ^ 2 := pow_le_pow_left₀ (by positivity) hj 2
     have h3 : 1 / (4 * (k : ℝ) ^ 2) = (1 / (k : ℝ)) ^ 2 / 4 := by ring
     linarith
-  refine (mul_le_mul_of_nonneg_left hRest (pow_nonneg (h0 j) _)).trans ?_
+  refine (mul_le_mul_of_nonneg_left hProdLeOne (pow_nonneg (h0 j) _)).trans ?_
   rw [mul_one]
-  exact pow_le_pow_left₀ (h0 j) hJLe4 R
+  exact pow_le_pow_left₀ (h0 j) hFactorJLe R
 
 private theorem quadratic_le_exp_four_mul {t : ℕ} (ht : 1 ≤ t) :
     32 * (t : ℝ) ^ 2 + 1 ≤ Real.exp (4 * t) := by
@@ -85,10 +85,10 @@ private theorem quadratic_le_exp_four_mul {t : ℕ} (ht : 1 ≤ t) :
     have h4 : Real.exp 4 = Real.exp 1 ^ 4 := by
       rw [← Real.exp_nat_mul]
       norm_num
-    have hPow27 : (2.7 : ℝ) ≤ Real.exp 1 := by linarith
+    have hExpOneGe : (2.7 : ℝ) ≤ Real.exp 1 := by linarith
     rw [h4]
     calc (53 : ℝ) ≤ 2.7 ^ 4 := by norm_num
-      _ ≤ Real.exp 1 ^ 4 := pow_le_pow_left₀ (by norm_num) hPow27 4
+      _ ≤ Real.exp 1 ^ 4 := pow_le_pow_left₀ (by norm_num) hExpOneGe 4
   induction t, ht using Nat.le_induction with
   | base =>
     norm_num
@@ -101,7 +101,7 @@ private theorem quadratic_le_exp_four_mul {t : ℕ} (ht : 1 ≤ t) :
       ring
     rw [hsplit]
     have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
-    have hProdBound : (32 * (m : ℝ) ^ 2 + 1) * 53 ≤ Real.exp (4 * m) * Real.exp 4 :=
+    have hExpBound : (32 * (m : ℝ) ^ 2 + 1) * 53 ≤ Real.exp (4 * m) * Real.exp 4 :=
       mul_le_mul ih he (by norm_num) (Real.exp_pos _).le
     push_cast
     nlinarith
@@ -110,7 +110,7 @@ private theorem torus_kernel_decay_at_cutoff {n k : ℕ} (hk : 0 < k) :
     (1 - 1 / (4 * (k : ℝ) ^ 2)) ^ gridScale2 n k ≤
       1 / (2 * (2 * (gridScale2 n k : ℝ) + 1) ^ n) := by
   obtain ⟨t, ht⟩ : ∃ t : ℕ, t = (n + 1) * k ^ 2 := ⟨_, rfl⟩
-  have htLower : 1 ≤ t := by
+  have hOneLeT : 1 ≤ t := by
     rw [ht]
     exact Nat.one_le_iff_ne_zero.mpr (by positivity)
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
@@ -118,18 +118,18 @@ private theorem torus_kernel_decay_at_cutoff {n k : ℕ} (hk : 0 < k) :
     unfold gridScale2
     push_cast
     ring
-  have htReal : (t : ℝ) = ((n : ℝ) + 1) * (k : ℝ) ^ 2 := by
+  have hTEq : (t : ℝ) = ((n : ℝ) + 1) * (k : ℝ) ^ 2 := by
     rw [ht]
     push_cast
     ring
-  have hGSq2 : 2 * (gridScale2 n k : ℝ) + 1 = 32 * (t : ℝ) ^ 2 + 1 := by
-    rw [hR, htReal]
+  have hGridEq : 2 * (gridScale2 n k : ℝ) + 1 = 32 * (t : ℝ) ^ 2 + 1 := by
+    rw [hR, hTEq]
     ring
-  have hE := quadratic_le_exp_four_mul htLower
+  have hE := quadratic_le_exp_four_mul hOneLeT
   have ha : 1 / (4 * (k : ℝ) ^ 2) ≤ 1 := by
     rw [div_le_one (by positivity)]
     nlinarith
-  have pathRayCut : (1 - 1 / (4 * (k : ℝ) ^ 2)) ^ gridScale2 n k ≤
+  have hPowLe : (1 - 1 / (4 * (k : ℝ) ^ 2)) ^ gridScale2 n k ≤
       Real.exp (-(4 * ((n : ℝ) + 1) * t)) := by
     calc (1 - 1 / (4 * (k : ℝ) ^ 2)) ^ gridScale2 n k
         ≤ Real.exp (-(1 / (4 * (k : ℝ) ^ 2))) ^ gridScale2 n k :=
@@ -138,12 +138,12 @@ private theorem torus_kernel_decay_at_cutoff {n k : ℕ} (hk : 0 < k) :
       _ = Real.exp (-(4 * ((n : ℝ) + 1) * t)) := by
           rw [← Real.exp_nat_mul]
           congr 1
-          rw [hR, htReal]
+          rw [hR, hTEq]
           field_simp
           ring
-  have hEstimate21 : 2 * (2 * (gridScale2 n k : ℝ) + 1) ^ n ≤ Real.exp (4 * ((n : ℝ) + 1) * t) := by
-    rw [hGSq2]
-    have ht' : (1 : ℝ) ≤ t := by exact_mod_cast htLower
+  have hGridPowLe : 2 * (2 * (gridScale2 n k : ℝ) + 1) ^ n ≤ Real.exp (4 * ((n : ℝ) + 1) * t) := by
+    rw [hGridEq]
+    have ht' : (1 : ℝ) ≤ t := by exact_mod_cast hOneLeT
     have h2 : (2 : ℝ) ≤ Real.exp (4 * t) := by nlinarith
     have hsplit : Real.exp (4 * ((n : ℝ) + 1) * t) = Real.exp (4 * t) * Real.exp (4 * t) ^ n := by
       rw [← Real.exp_nat_mul, ← Real.exp_add]
@@ -152,10 +152,10 @@ private theorem torus_kernel_decay_at_cutoff {n k : ℕ} (hk : 0 < k) :
     rw [hsplit]
     exact mul_le_mul h2 (pow_le_pow_left₀ (by positivity) hE n) (by positivity) (by positivity)
   calc (1 - 1 / (4 * (k : ℝ) ^ 2)) ^ gridScale2 n k
-      ≤ Real.exp (-(4 * ((n : ℝ) + 1) * t)) := pathRayCut
+      ≤ Real.exp (-(4 * ((n : ℝ) + 1) * t)) := hPowLe
     _ = 1 / Real.exp (4 * ((n : ℝ) + 1) * t) := by rw [Real.exp_neg, one_div]
     _ ≤ 1 / (2 * (2 * (gridScale2 n k : ℝ) + 1) ^ n) :=
-        one_div_le_one_div_of_le (by positivity) hEstimate21
+        one_div_le_one_div_of_le (by positivity) hGridPowLe
 
 private theorem central_binomial_weight_lower_bound (n R : ℕ) :
     1 / (2 * (R : ℝ) + 1) ^ n ≤ (((2 * R).choose R : ℝ) / 4 ^ R) ^ n := by
@@ -168,48 +168,48 @@ private theorem central_binomial_weight_lower_bound (n R : ℕ) :
   linarith
 
 theorem quantitative_torus_approximation : QuantitativeTorusApproximation := by
-  intro n ν z hν hz hrel k κ hk hκ hGapLe N₀
+  intro n ν z hν hz hrel k κ hk hκ hFHyp N₀
   by_contra hcon
   push Not at hcon
-  have hLittleO := torus_kernel_decay_at_cutoff (n := n) hk
+  have hGridPos := torus_kernel_decay_at_cutoff (n := n) hk
   obtain ⟨R, hR⟩ : ∃ R, gridScale2 n k = R := ⟨_, rfl⟩
   obtain ⟨W, hW⟩ : ∃ W, pigeonholeBound n k κ = W := ⟨_, rfl⟩
-  have hValid3 : (W : ℝ) = 4 * κ * (2 * (R : ℝ) + 1) ^ n + 1 := by
+  have hWEq : (W : ℝ) = 4 * κ * (2 * (R : ℝ) + 1) ^ n + 1 := by
     rw [← hW, ← hR]
     unfold pigeonholeBound
     push_cast
     ring
-  rw [hR] at hGapLe hLittleO
+  rw [hR] at hFHyp hGridPos
   rw [hW] at hcon
-  have hZero : ∀ j, z j ≠ 0 := fun j h => by
+  have hzNeZero : ∀ j, z j ≠ 0 := fun j h => by
     have := hz j
     rw [h, norm_zero] at this
     exact zero_ne_one this
   let x : ℕ → Fin n → ℂ := fun q j => ν j ^ (N₀ + q) * (z j)⁻¹
-  have hxScale : ∀ q, IsOnUnitTorus (x q) := fun q j => by
+  have hxProp : ∀ q, IsOnUnitTorus (x q) := fun q j => by
     simp [x, norm_pow, norm_inv, hν j, hz j]
   have hx0 : ∀ q j, x q j ≠ 0 := fun q j h => by
-    have := hxScale q j
+    have := hxProp q j
     rw [h, norm_zero] at this
     exact zero_ne_one this
-  have hIdentity : ∀ q < W, ∃ j, 1 / (k : ℝ) ≤ ‖x q j - 1‖ := by
+  have hFarFromOne : ∀ q < W, ∃ j, 1 / (k : ℝ) ≤ ‖x q j - 1‖ := by
     intro q hq
     obtain ⟨j, hj⟩ := hcon (N₀ + q) (Nat.le_add_right _ _) (by omega)
     refine ⟨j, ?_⟩
-    have auxiliaryBlockCompatibility : ν j ^ (N₀ + q) - z j = z j * (x q j - 1) := by
+    have hPowSubEq : ν j ^ (N₀ + q) - z j = z j * (x q j - 1) := by
       simp only [x]
-      rw [mul_sub, mul_one, mul_left_comm, mul_inv_cancel₀ (hZero j), mul_one]
-    rw [auxiliaryBlockCompatibility, norm_mul, hz j, one_mul] at hj
+      rw [mul_sub, mul_one, mul_left_comm, mul_inv_cancel₀ (hzNeZero j), mul_one]
+    rw [hPowSubEq, norm_mul, hz j, one_mul] at hj
     exact hj
   let F : (Fin n → ℂ) → ℂ := fun y => ∏ j, ((2 + y j + (y j)⁻¹) / 4) ^ R
-  have hInd2 : ∀ q < W, (F (x q)).re ≤ (1 - 1 / (4 * (k : ℝ) ^ 2)) ^ R := fun q hq => by
-    obtain ⟨j, hj⟩ := hIdentity q hq
-    exact torus_kernel_product_decay (hxScale q) R hj
+  have hFReLe : ∀ q < W, (F (x q)).re ≤ (1 - 1 / (4 * (k : ℝ) ^ 2)) ^ R := fun q hq => by
+    obtain ⟨j, hj⟩ := hFarFromOne q hq
+    exact torus_kernel_product_decay (hxProp q) R hj
   let P := Fintype.piFinset (fun _ : Fin n => range (2 * R + 1))
   let A : (Fin n → ℕ) → ℝ := fun p => ∏ j, ((2 * R).choose (p j) : ℝ) / 4 ^ R
   let c : (Fin n → ℕ) → Fin n → ℤ := fun p j => (p j : ℤ) - R
   have hA : ∀ p, 0 ≤ A p := fun p => prod_nonneg fun j _ => by positivity
-  have hExp : ∀ y : Fin n → ℂ, (∀ j, y j ≠ 0) →
+  have hFExpand : ∀ y : Fin n → ℂ, (∀ j, y j ≠ 0) →
       F y = ∑ p ∈ P, (A p : ℂ) * monomialEval y (c p) := by
     intro y hy
     have h1 : F y = ∏ j, ∑ i ∈ range (2 * R + 1),
@@ -220,21 +220,21 @@ theorem quantitative_torus_approximation : QuantitativeTorusApproximation := by
     simp only [A, c, monomialEval, prod_mul_distrib]
     push_cast
     rfl
-  have hSum10 : ∑ p ∈ P, A p = 1 := by
-    have h := hExp (fun _ => 1) (fun _ => one_ne_zero)
+  have hSumA : ∑ p ∈ P, A p = 1 := by
+    have h := hFExpand (fun _ => 1) (fun _ => one_ne_zero)
     simp only [F, monomialEval, one_zpow, prod_const_one, mul_one] at h
     norm_num at h
     exact_mod_cast h.symm
   let T : (Fin n → ℕ) → ℂ := fun p =>
     (A p : ℂ) * (monomialEval z (c p))⁻¹ * ∑ q ∈ range W, monomialEval ν (c p) ^ (N₀ + q)
   have hS : ∑ q ∈ range W, F (x q) = ∑ p ∈ P, T p := by
-    rw [sum_congr rfl fun q _ => hExp (x q) (hx0 q), sum_comm]
+    rw [sum_congr rfl fun q _ => hFExpand (x q) (hx0 q), sum_comm]
     refine sum_congr rfl fun p _ => ?_
     simp only [T, mul_sum]
     refine sum_congr rfl fun q _ => ?_
     simp only [x, character_pow_mul_inv]
     ring
-  have hPointwise : ∀ p ∈ P, -(2 * κ * A p) ≤ (T p).re := by
+  have hTReLower : ∀ p ∈ P, -(2 * κ * A p) ≤ (T p).re := by
     intro p hp
     have hcp : ∀ j, |c p j| ≤ (R : ℤ) := by
       intro j
@@ -250,16 +250,16 @@ theorem quantitative_torus_approximation : QuantitativeTorusApproximation := by
       rw [← Complex.ofReal_natCast, ← Complex.ofReal_mul, Complex.ofReal_re]
       have := hA p
       nlinarith [mul_nonneg (hA p) (Nat.cast_nonneg (α := ℝ) W)]
-    · have hg := hGapLe (c p) hcp hμ
-      have hMuLeN : ‖monomialEval ν (c p)‖ = 1 := norm_monomial_eval_eq_one hν _
+    · have hg := hFHyp (c p) hcp hμ
+      have hMonNormOne : ‖monomialEval ν (c p)‖ = 1 := norm_monomial_eval_eq_one hν _
       have hsub : 0 < ‖monomialEval ν (c p) - 1‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hμ)
       have hG : ‖∑ q ∈ range W, monomialEval ν (c p) ^ (N₀ + q)‖ ≤ 2 * κ := by
         simp only [pow_add, ← mul_sum]
-        rw [norm_mul, norm_pow, hMuLeN, one_pow, one_mul, geom_sum_eq hμ, norm_div,
+        rw [norm_mul, norm_pow, hMonNormOne, one_pow, one_mul, geom_sum_eq hμ, norm_div,
           div_le_iff₀ hsub]
         have h2 : ‖monomialEval ν (c p) ^ W - 1‖ ≤ 2 := by
           refine (norm_sub_le _ _).trans ?_
-          rw [norm_pow, hMuLeN, one_pow, norm_one]
+          rw [norm_pow, hMonNormOne, one_pow, norm_one]
           norm_num
         rw [div_le_iff₀ hκ'] at hg
         nlinarith
@@ -284,26 +284,26 @@ theorem quantitative_torus_approximation : QuantitativeTorusApproximation := by
   have hReUpper : (∑ q ∈ range W, F (x q)).re ≤ W * (1 - 1 / (4 * (k : ℝ) ^ 2)) ^ R := by
     rw [Complex.re_sum]
     calc ∑ q ∈ range W, (F (x q)).re ≤ ∑ _q ∈ range W, (1 - 1 / (4 * (k : ℝ) ^ 2)) ^ R :=
-          sum_le_sum fun q hq => hInd2 q (mem_range.mp hq)
+          sum_le_sum fun q hq => hFReLe q (mem_range.mp hq)
       _ = W * (1 - 1 / (4 * (k : ℝ) ^ 2)) ^ R := by rw [sum_const, card_range, nsmul_eq_mul]
   have hReLower : A p₀ * W - 2 * κ ≤ (∑ q ∈ range W, F (x q)).re := by
     rw [hS, Complex.re_sum, ← add_sum_erase P _ hp₀, hT₀]
     have h1 : ∑ p ∈ P.erase p₀, -(2 * κ * A p) ≤ ∑ p ∈ P.erase p₀, (T p).re :=
-      sum_le_sum fun p hp => hPointwise p (mem_of_mem_erase hp)
+      sum_le_sum fun p hp => hTReLower p (mem_of_mem_erase hp)
     have h2 : ∑ p ∈ P.erase p₀, A p ≤ 1 :=
-      hSum10 ▸ sum_le_sum_of_subset_of_nonneg (erase_subset _ _) fun p _ _ => hA p
+      hSumA ▸ sum_le_sum_of_subset_of_nonneg (erase_subset _ _) fun p _ _ => hA p
     rw [sum_neg_distrib, ← mul_sum] at h1
     have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 2 * κ)
     linarith
   have hD : (0 : ℝ) < 1 / (2 * (R : ℝ) + 1) ^ n := by positivity
   have h1 : (W : ℝ) * (1 - 1 / (4 * (k : ℝ) ^ 2)) ^ R ≤ W * (1 / (2 * (2 * (R : ℝ) + 1) ^ n)) :=
-    mul_le_mul_of_nonneg_left hLittleO (Nat.cast_nonneg _)
+    mul_le_mul_of_nonneg_left hGridPos (Nat.cast_nonneg _)
   have h2 : (W : ℝ) * (1 / (2 * (R : ℝ) + 1) ^ n) ≤ W * A p₀ :=
     mul_le_mul_of_nonneg_left hA₀ (Nat.cast_nonneg _)
   have h3 : (W : ℝ) * (1 / (2 * (2 * (R : ℝ) + 1) ^ n)) =
       (W * (1 / (2 * (R : ℝ) + 1) ^ n)) / 2 := by ring
   have h4 : (W : ℝ) * (1 / (2 * (R : ℝ) + 1) ^ n) = 4 * κ + 1 / (2 * (R : ℝ) + 1) ^ n := by
-    rw [hValid3]
+    rw [hWEq]
     field_simp
   linarith
 

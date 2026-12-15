@@ -55,10 +55,10 @@ theorem exists_root_of_pow_eq [IsAlgClosed L] [CharZero L] (q : ∀ m : ℕ, (m 
         field_simp
         ring
     have := l _ fun ρ m => ⟨fun z => s (sub_eq_zero.1 z ▸ isRoot_of_mem_roots m), t ρ m⟩
-    have relativeMass := leadingCoeff_ne_zero.2 (show P.derivative ≠ 0 from fun z => s (by rw [z, eval_zero]))
+    have hLeadNe := leadingCoeff_ne_zero.2 (show P.derivative ≠ 0 from fun z => s (by rw [z, eval_zero]))
     rw [hβ]
-    generalize P.derivative.roots = S, P.derivative.leadingCoeff = l at f this relativeMass
-    rwa [f, eval_mul, mul_comp, eval_C, C_comp, mul_inv, C_mul, mul_mul_mul_comm, ← C_mul, inv_mul_cancel₀ relativeMass, C_1, one_mul]
+    generalize P.derivative.roots = S, P.derivative.leadingCoeff = l at f this hLeadNe
+    rwa [f, eval_mul, mul_comp, eval_C, C_comp, mul_inv, C_mul, mul_mul_mul_comm, ← C_mul, inv_mul_cancel₀ hLeadNe, C_1, one_mul]
   have hShiftedCoeffMem : ∀ i, (β * e)⁻¹ * e ^ (i + 1) * P.coeff (i + 1) ∈ O := fun i => by
     obtain ⟨z, hz⟩ := (lifts_iff_coeff_lifts _).1 k1_2 i
     convert mul_mem z.2 (q (i + 1)) using 1
@@ -71,10 +71,10 @@ theorem exists_root_of_pow_eq [IsAlgClosed L] [CharZero L] (q : ∀ m : ℕ, (m 
     rw [eval_eq_sum_range, Finset.sum_range_succ'] at r
     rw [mul_assoc, mul_comm (e ^ _), show P.coeff .zero * e ^ Nat.zero = _ from eq_neg_of_add_eq_zero_right r, mul_neg, Finset.mul_sum]
     exact neg_mem (sum_mem fun i _ => by convert hShiftedCoeffMem i using 1; ring)
-  have hFirstTerm := congrArg ((β * e)⁻¹ • ·) (gradient_polynomial_eval (D := D) P e)
+  have hScaled := congrArg ((β * e)⁻¹ • ·) (gradient_polynomial_eval (D := D) P e)
   simp only [r, show coordWeight D 0 = 0 from funext fun i => map_zero (D i), smul_zero, smul_add, ← hβ, smul_smul, Polynomial.sum,
-    Finset.smul_sum] at hFirstTerm
-  rw [generatorPencil_eq_inv_smul, show e⁻¹ = (β * e)⁻¹ * β by rw [← hβ] at s; field_simp, eq_neg_of_add_eq_zero_right hFirstTerm.symm]
+    Finset.smul_sum] at hScaled
+  rw [generatorPencil_eq_inv_smul, show e⁻¹ = (β * e)⁻¹ * β by rw [← hβ] at s; field_simp, eq_neg_of_add_eq_zero_right hScaled.symm]
   exact neg_mem (sum_mem fun i _ => scaleChain (h i) (hCoeffMem40 i))
 
 theorem exists_ratio_mem_valuationSubring (O : ValuationSubring L) (c : L) (S : Finset L) (h : S.Nonempty) : ∃ ρ ∈ S, ∀ ρ' ∈ S, (c - ρ) / (c - ρ') ∈ O := by
@@ -176,22 +176,22 @@ variable {k L : Type} [Field k] [Field L] [Algebra k L] {n : ℕ} {D : Fin n →
 scoped notation "𝐯" => ValuationSubring.valuation
 def Top (O : ValuationSubring L) (a : L) : Prop := a ≠ 0 ∧ 𝐯 O a < 1 ∧ ∀ y ≠ 0, ∃ m : ℕ, 𝐯 O a ^ m ≤ 𝐯 O y
 theorem valuation_pos (h : a ≠ 0) : 0 < 𝐯 O a := zero_lt_iff.2 ((𝐯 O).ne_zero_iff.2 h)
-theorem valuation_le_of_comap_le (O : ValuationSubring L) (z : h ≠ 0) : 𝐯 O a ≤ 𝐯 O h ↔ a / h ∈ O := by
+theorem valuation_le_comparison (O : ValuationSubring L) (z : h ≠ 0) : 𝐯 O a ≤ 𝐯 O h ↔ a / h ∈ O := by
   rw [← O.valuation_le_one_iff, map_div₀, div_le_one₀ (valuation_pos z)]
 variable (D) in
 abbrev hLabel (u : Fin n → L) : L := (Matrix.of (generatorPencil D ∘ u)).det
 theorem Top.top_of_pow_valuation_le {x : L} (t : Top O x) (a0 : a ≠ 0) {m : ℕ} (l : 𝐯 O a ^ m ≤ 𝐯 O x) : Top O a :=
-  ⟨a0, not_le.1 fun q => (l.trans_lt t.2.1).not_ge (one_le_pow₀ q), fun y hyPos => (t.2.2 y hyPos).elim fun j q =>
+  ⟨a0, not_le.1 fun q => (l.trans_lt t.2.1).not_ge (one_le_pow₀ q), fun y hyMem => (t.2.2 y hyMem).elim fun j q =>
     ⟨m * j, (pow_mul _ _ _).trans_le ((pow_le_pow_left' l j).trans q)⟩⟩
 theorem exists_top {y : Fin n → L} (tb : IsTranscendenceBasis k y) (o : ∀ c, algebraMap k L c ∈ O) (ne : O ≠ ⊤) : ∃ a, Top O a := by
   by_contra! H
   obtain ⟨x₀, -, h0⟩ := SetLike.exists_of_lt (lt_top_iff_ne_top.2 ne)
-  have hxPolar : ∀ a : {a // a ≠ 0 ∧ 𝐯 O a < 1}, ∃ b : {a // a ≠ 0 ∧ 𝐯 O a < 1}, ∀ m : ℕ, 𝐯 O b.1 < 𝐯 O a.1 ^ m := fun a => by
+  have hSmaller : ∀ a : {a // a ≠ 0 ∧ 𝐯 O a < 1}, ∃ b : {a // a ≠ 0 ∧ 𝐯 O a < 1}, ∀ m : ℕ, 𝐯 O b.1 < 𝐯 O a.1 ^ m := fun a => by
     have := H a
     simp only [Top, a.2.1, a.2.2, ne_eq, not_false_eq_true, true_and, not_forall, not_exists, not_le] at this
     obtain ⟨b, base_specialization, q⟩ := this
     exact ⟨⟨b, base_specialization, (q 0).trans_eq (pow_zero _)⟩, q⟩
-  choose f hf using hxPolar
+  choose f hf using hSmaller
   obtain ⟨x, p, q⟩ : ∃ x : ℕ → L, (∀ i, x i ≠ 0 ∧ 𝐯 O (x i) < 1) ∧ ∀ i m, 𝐯 O (x (i + 1)) < 𝐯 O (x i) ^ m :=
     ⟨fun i => (f^[i] ⟨x₀⁻¹, inv_ne_zero fun z => h0 (z ▸ zero_mem O), (map_inv₀ _ _).trans_lt (inv_lt_one_of_one_lt₀
       (not_le.1 (mt (O.valuation_le_one_iff _).1 h0)))⟩).1, fun i => (f^[i] _).2, fun i m => by
@@ -213,7 +213,7 @@ theorem exists_top {y : Fin n → L} (tb : IsTranscendenceBasis k y) (o : ∀ c,
       have := (hShiftedCoeffMem j α β e).antisymm (hShiftedCoeffMem j β α e.symm)
       rw [prod_range_succ, prod_range_succ, this] at e
       exact (Nat.lt_succ_iff_lt_or_eq.1 l).elim (ih (mul_right_cancel₀ (pow_pos (valuation_pos (p j).1) _).ne' e) i) fun z => z ▸ this
-  have hActive : AlgebraicIndependent k x := algebraicIndependent_iff.2 fun P e => by_contra fun P0 => by
+  have hIndep : AlgebraicIndependent k x := algebraicIndependent_iff.2 fun P e => by_contra fun P0 => by
     obtain ⟨j, hj⟩ := P.vars.exists_nat_subset_range
     have s : ∀ α ∈ P.support, α.support ⊆ range j := fun α m i u => hj ((MvPolynomial.mem_vars_iff_mem_support i).2 ⟨α, m, u⟩)
     have w : ∀ α ∈ P.support, 𝐯 O (algebraMap k L (P.coeff α) * ∏ i ∈ α.support, x i ^ α i) = ∏ i ∈ range j, 𝐯 O (x i) ^ α i :=
@@ -231,20 +231,20 @@ theorem exists_top {y : Fin n → L} (tb : IsTranscendenceBasis k y) (o : ∀ c,
     exact (l β u').lt_of_ne fun e => u (Finsupp.ext fun i => (lt_or_ge i j).elim (hCoeffMem40 j β α e i) fun c => by
       rw [Finsupp.notMem_support_iff.1 fun d => c.not_gt (mem_range.1 (s α m d)),
         Finsupp.notMem_support_iff.1 fun d => c.not_gt (mem_range.1 (s β u' d))])
-  exact (Cardinal.lt_aleph0_of_finite (Fin n)).not_ge (Cardinal.mk_nat.ge.trans (hActive.cardinalMk_le_trdeg.trans_eq tb.cardinalMk_eq_trdeg.symm))
+  exact (Cardinal.lt_aleph0_of_finite (Fin n)).not_ge (Cardinal.mk_nat.ge.trans (hIndep.cardinalMk_le_trdeg.trans_eq tb.cardinalMk_eq_trdeg.symm))
 theorem Top.exists_coarsening_top (t : Top O a) : ∃ O₁, O ≤ O₁ ∧ O₁ ≠ ⊤ ∧ ∀ b ≠ 0, 𝐯 O₁ b < 1 → Top O b := by
   have l : ∀ y ∈ O, ∀ m : ℕ, 𝐯 O a * 𝐯 O y ^ m ≤ 1 := fun y h m => mul_le_one' t.2.1.le (pow_le_one' ((O.valuation_le_one_iff _).2 h) m)
-  have normExponent : ∀ {y z : O.ValueGroup} m, y ≤ z → 𝐯 O a * z ^ m ≤ 1 → 𝐯 O a * y ^ m ≤ 1 := fun m h =>
+  have hMono : ∀ {y z : O.ValueGroup} m, y ≤ z → 𝐯 O a * z ^ m ≤ 1 → 𝐯 O a * y ^ m ≤ 1 := fun m h =>
     (mul_le_mul_right (pow_le_pow_left' h m) _).trans
   let S : Subring L :=
     { carrier := {y | ∀ m : ℕ, 𝐯 O a * 𝐯 O y ^ m ≤ 1}
       mul_mem' := fun {y z} p q m => by
         rw [map_mul]
         rcases le_total (𝐯 O y) (𝐯 O z) with h | h
-        · exact normExponent m (mul_le_mul_left h _) (by rw [← sq, ← pow_mul]; exact q _)
-        · exact normExponent m (mul_le_mul_right h _) (by rw [← sq, ← pow_mul]; exact p _)
+        · exact hMono m (mul_le_mul_left h _) (by rw [← sq, ← pow_mul]; exact q _)
+        · exact hMono m (mul_le_mul_right h _) (by rw [← sq, ← pow_mul]; exact p _)
       one_mem' := l 1 (one_mem O)
-      add_mem' := fun p q m => ((𝐯 O).map_add' _ _).elim (fun h => normExponent m h (p m)) fun h => normExponent m h (q m)
+      add_mem' := fun p q m => ((𝐯 O).map_add' _ _).elim (fun h => hMono m h (p m)) fun h => hMono m h (q m)
       zero_mem' := l 0 (zero_mem O)
       neg_mem' := fun p m => by rw [(𝐯 O).map_neg]; exact p m }
   refine ⟨O.ofLE S l, l, fun e => ?_, fun b base_specialization h => ?_⟩
@@ -262,8 +262,8 @@ theorem Top.exists_power_normalization (t : Top O a) (h0 : h ≠ 0) : ∃ m : �
   obtain ⟨m, u, v⟩ := Int.exists_greatest_of_bdd (P := fun m => 𝐯 O h ≤ 𝐯 O a ^ m) ⟨M, fun z l =>
     (zpow_le_zpow_iff_right_of_lt_one₀ p t.2.1).1 ((zpow_natCast _ _).trans_le (q.trans l))⟩
     ⟨-M', by rwa [zpow_neg, zpow_natCast, le_inv_comm₀ (valuation_pos h0) (pow_pos p _), ← map_inv₀]⟩
-  refine ⟨m, (valuation_le_of_comap_le O (zpow_ne_zero m t.1)).1 (u.trans_eq (map_zpow₀ _ _ _).symm), ?_⟩
-  rw [div_div_eq_mul_div, ← zpow_one_add₀ t.1, ← valuation_le_of_comap_le O h0, map_zpow₀]
+  refine ⟨m, (valuation_le_comparison O (zpow_ne_zero m t.1)).1 (u.trans_eq (map_zpow₀ _ _ _).symm), ?_⟩
+  rw [div_div_eq_mul_div, ← zpow_one_add₀ t.1, ← valuation_le_comparison O h0, map_zpow₀]
   exact (not_le.1 fun l => by have := v _ l; omega).le
 variable {E : IntermediateField k L}
 theorem Top.split (t : Top O a) (m : a ∈ E) (H : Finset L) (hH : ∀ h ∈ H, h ∈ E ∧ h ≠ 0) : ∃ (ι : Type) (_ : Fintype ι) (e : ι → L),
@@ -278,26 +278,26 @@ theorem Top.split (t : Top O a) (m : a ∈ E) (H : Finset L) (hH : ∀ h ∈ H, 
       rw [← q, z, prod_empty, map_one]))
     obtain ⟨μ, u, v⟩ := (t.top_of_pow_valuation_le (p j).2.1 (by rw [← q, map_prod]; exact pow_card_le_prod _ _ _ l)).exists_power_normalization h0
     obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = h / e j ^ μ := ⟨_, rfl⟩
-    have hRhoMem3 : ρ ∈ E := hρ ▸ div_mem hE (zpow_mem (p j).1 μ)
+    have hRhoMem : ρ ∈ E := hρ ▸ div_mem hE (zpow_mem (p j).1 μ)
     have z0 := zpow_ne_zero μ (p j).2.1
-    have hRhoPositive : ρ ≠ 0 := hρ ▸ div_ne_zero h0 z0
+    have hRhoNe : ρ ≠ 0 := hρ ▸ div_ne_zero h0 z0
     rw [← hρ] at u v
     have g : ∀ o : Option ι, generatorPencil D (o.elim ρ (update e j (e j / ρ))) ∈ span O ((generatorPencil D ∘ fun o : Option ι =>
       o.elim ρ (update e j (e j / ρ))) '' Set.univ) := fun o => subset_span ⟨o, trivial, rfl⟩
-    refine ⟨Option ι, inferInstance, fun o => o.elim ρ (update e j (e j / ρ)), Option.forall.2 ⟨⟨hRhoMem3, hRhoPositive, u⟩,
-      (forall_update_iff e fun _ x => x ∈ E ∧ x ≠ 0 ∧ x ∈ O).2 ⟨⟨div_mem (p j).1 hRhoMem3, div_ne_zero (p j).2.1 hRhoPositive, v⟩, fun i _ => p i⟩⟩, ?_, ?_⟩
+    refine ⟨Option ι, inferInstance, fun o => o.elim ρ (update e j (e j / ρ)), Option.forall.2 ⟨⟨hRhoMem, hRhoNe, u⟩,
+      (forall_update_iff e fun _ x => x ∈ E ∧ x ≠ 0 ∧ x ∈ O).2 ⟨⟨div_mem (p j).1 hRhoMem, div_ne_zero (p j).2.1 hRhoNe, v⟩, fun i _ => p i⟩⟩, ?_, ?_⟩
     · simp only [Fintype.prod_option, Option.elim]
-      rw [prod_update_of_mem (mem_univ j), ← mul_assoc, mul_div_cancel₀ _ hRhoPositive, ← q, prod_eq_mul_prod_sdiff_singleton_of_mem (mem_univ j)]
+      rw [prod_update_of_mem (mem_univ j), ← mul_assoc, mul_div_cancel₀ _ hRhoNe, ← q, prod_eq_mul_prod_sdiff_singleton_of_mem (mem_univ j)]
     generalize span O (_ '' (Set.univ : Set (Option ι)) : Set (Fin n → L)) = N at g ⊢
     have g' : ∀ i, generatorPencil D (e i) ∈ N := fun i => by
       have := g (some i)
       by_cases c : i = j
       · rw [c, Option.elim, update_self] at this
-        rw [c, ← mul_div_cancel₀ (e j) hRhoPositive, generatorPencil_mul hRhoPositive (div_ne_zero (p j).2.1 hRhoPositive)]
+        rw [c, ← mul_div_cancel₀ (e j) hRhoNe, generatorPencil_mul hRhoNe (div_ne_zero (p j).2.1 hRhoNe)]
         exact add_mem (g none) this
       · rwa [Option.elim, update_of_ne c] at this
     refine forall_mem_insert _ _ _ |>.2 ⟨?_, fun h m => span_le.2 (Set.image_subset_iff.2 fun i _ => g' i) (r h m)⟩
-    rw [← mul_div_cancel₀ h z0, ← hρ, generatorPencil_mul z0 hRhoPositive, logDeriv_zpow2 (p j).2.1]
+    rw [← mul_div_cancel₀ h z0, ← hρ, generatorPencil_mul z0 hRhoNe, logDeriv_zpow2 (p j).2.1]
     exact add_mem (zsmul_mem (g' j) μ) (g none)
 theorem ne_zero_of_logJacobian_ne_zero2 {u : Fin n → L} (z : hLabel D u ≠ 0) (i : Fin n) : u i ≠ 0 := fun e =>
   z (Matrix.det_eq_zero_of_row_eq_zero i fun a => by simp [generatorPencil, e])
@@ -315,12 +315,12 @@ theorem Top.exists_unit_logJacobian_ge (t : Top O a) (m : a ∈ E) {h : Fin n �
   obtain ⟨ι, _, e, p, q, r⟩ := t.split (D := D) m (univ.image h) (forall_mem_image.2 fun i _ => ⟨hE i, ne_zero_of_logJacobian_ne_zero2 z i⟩)
   obtain ⟨j, -, l⟩ := hermitianDomain2 _ _ (fun i => r _ (mem_image_of_mem h (mem_univ i))) z
   have z' := (𝐯 O).ne_zero_iff.1 ((valuation_pos z).trans_le l).ne'
-  have termIndex : Injective j := fun i i' c => by_contra fun d => z' (Matrix.det_zero_of_row_eq d (congrArg (generatorPencil D ∘ e) c))
+  have hjInj : Injective j := fun i i' c => by_contra fun d => z' (Matrix.det_zero_of_row_eq d (congrArg (generatorPencil D ∘ e) c))
   have e1 : (Matrix.of fun i => coordWeight D (e (j i))).det = (∏ i, e (j i)) * (Matrix.of ((generatorPencil D ∘ e) ∘ j)).det :=
     ((Matrix.det_mul_column _ _).symm.trans (congrArg Matrix.det (Matrix.ext fun i a => mul_div_cancel₀ _ (p (j i)).2.1))).symm
   obtain ⟨u, s, l'⟩ := exists_unit_tuple_of_gradient_det (fun i => (p (j i)).imp_right And.right) (e1 ▸ mul_ne_zero (prod_ne_zero_iff.2 fun i _ => (p _).2.1) z')
   refine ⟨u, s, le_trans ?_ l'⟩
-  rw [e1, map_mul, ← q, ← prod_image (f := e) termIndex.injOn, map_prod, map_prod]
+  rw [e1, map_mul, ← q, ← prod_image (f := e) hjInj.injOn, map_prod, map_prod]
   exact mul_le_mul' (prod_le_prod_of_subset_of_le_one (subset_univ _) fun i _ _ => (O.valuation_le_one_iff _).2 (p i).2.2) l
 def hMax2 {ι : Type} [Fintype ι] (O : ValuationSubring L) (s : ι → L) : O.ValueGroup := univ.sup fun i => 𝐯 O (s i)
 theorem val_le_maxVal {ι : Type} [Fintype ι] (O : ValuationSubring L) (s : ι → L) (i : ι) : 𝐯 O (s i) ≤ hMax2 O s :=
@@ -349,7 +349,7 @@ theorem exists_unit_logJacobian_bound [CharZero k] [IsAlgClosed L] {y : Fin n �
           fun O' t => ⟨⟨u0, fun i => (p i).1⟩, fun i => ((O'.valuation_le_one_iff _).2 (t (.inl (.inl ⟨i, rfl⟩)))).antisymm
             ((inv_le_one₀ (valuation_pos (ne_zero_of_logJacobian_ne_zero2 u0 i))).1 ((map_inv₀ _ _).ge.trans ((O'.valuation_le_one_iff _).2 (t (.inl (.inr ⟨i, rfl⟩)))))),
               (eq_or_ne _ 0).elim (fun e => by rw [e, zero_pow hAPos10.ne']; exact zero_le) fun e => (exists_attains_maxVal g e).elim fun j e => e.2 ▸ ?_⟩⟩
-        have := (valuation_le_of_comap_le O' (mul_ne_zero (pow_ne_zero _ u0) (mul_ne_zero i0 (pow_ne_zero _ hBetaNe5)))).2 (t (.inr ⟨j, rfl⟩))
+        have := (valuation_le_comparison O' (mul_ne_zero (pow_ne_zero _ u0) (mul_ne_zero i0 (pow_ne_zero _ hBetaNe5)))).2 (t (.inr ⟨j, rfl⟩))
         simp only [map_mul, map_pow] at this
         refine this.trans (mul_le_mul_right (mul_le_mul' (val_le_maxVal O' s i) (pow_le_pow_left' ?_ A)) _)
         exact β.casesOn ((map_one _).trans_le (le_max_left _ _)) fun j => (val_le_maxVal O' b j).trans (le_max_right _ _)
@@ -371,9 +371,9 @@ theorem exists_unit_logJacobian_bound [CharZero k] [IsAlgClosed L] {y : Fin n �
       (ValuationSubring.mem_top _)) fun e => ?_⟩
     rw [(𝐯 O).zero_iff.1 (le_zero_iff.1 ((val_le_maxVal O g j).trans_eq e)), zero_pow hAPos10.ne', zero_div]
     exact zero_mem O
-  obtain ⟨j, hStepAux5, hj⟩ := exists_attains_maxVal g (not_or.1 c).2
+  obtain ⟨j, hjMem, hj⟩ := exists_attains_maxVal g (not_or.1 c).2
   obtain ⟨_, t⟩ := exists_top tb o (not_or.1 c).1
-  obtain ⟨O₁, le, ne, htPos2⟩ := t.exists_coarsening_top
+  obtain ⟨O₁, le, ne, hOOneProp⟩ := t.exists_coarsening_top
   have o₁ := fun c => le (o c)
   obtain ⟨z, z0, lt⟩ := logJacobian_approx_holds j O₁ o₁ ne
   obtain ⟨h, hE, l1⟩ := hermitianDomain2 (O := O₁) (T := (E : Set L)) (generatorPencil D) (generatorPencil D ∘ z) (fun i => pairModel_property (K := E) (fun m => by simpa using o₁ (m : k)⁻¹)
@@ -381,24 +381,24 @@ theorem exists_unit_logJacobian_bound [CharZero k] [IsAlgClosed L] {y : Fin n �
       (adjoin_le_iff.2 (Set.range_subset_iff.2 hy)))) z0
   have h0 := (𝐯 O₁).ne_zero_iff.1 ((valuation_pos z0).trans_le l1).ne'
   obtain ⟨i, i0, hi⟩ := exists_attains_maxVal s (zero_le.trans_lt lt).ne'
-  have placeFamilyExtension : g j / hLabel D h ∈ E := div_mem (hg j) (by
+  have hRatioMem : g j / hLabel D h ∈ E := div_mem (hg j) (by
     rw [hLabel, Matrix.det_apply']
     exact sum_mem fun σ _ => mul_mem (intCast_mem E _) (prod_mem fun m _ => div_mem (st _ _ (hE _)) (hE _)))
   replace lt : 𝐯 O₁ (g j / hLabel D h) ^ A < 𝐯 O₁ (s i) := (pow_le_pow_left' (by
     rw [map_div₀, map_div₀]
     exact div_le_div_of_nonneg_left zero_le (valuation_pos z0) l1) A).trans_lt (hi ▸ lt)
-  have hG7 := div_ne_zero hStepAux5 h0
+  have hDivNe := div_ne_zero hjMem h0
   obtain ⟨a, β, hAMem16, a0, hBetaNe5, a1, m⟩ : ∃ (a : L) (β : Option (Fin l'')), a ∈ E ∧ a ≠ 0 ∧ β.elim 1 b ≠ 0 ∧ 𝐯 O₁ a < 1 ∧
       (g j / hLabel D h) ^ A / (a ^ A * (s i * β.elim 1 b ^ A)) ∈ O := by
-    generalize g j / hLabel D h = G at placeFamilyExtension lt hG7
+    generalize g j / hLabel D h = G at hRatioMem lt hDivNe
     by_cases q : ∀ i, b i ∈ O₁
     · have e := hi.symm.trans (w O₁ o₁ q)
-      obtain ⟨m, hXi2, hm⟩ := exists_attains_maxVal (O := O₁) s' fun z => (valuation_pos i0).ne' (by rw [e, z, zero_pow hAPos10.ne'])
+      obtain ⟨m, hmMem, hm⟩ := exists_attains_maxVal (O := O₁) s' fun z => (valuation_pos i0).ne' (by rw [e, z, zero_pow hAPos10.ne'])
       rw [hm] at e
-      have a1 : 𝐯 O₁ (G / s' m) < 1 := (map_div₀ _ _ _).trans_lt ((div_lt_one₀ (valuation_pos hXi2)).2 (lt_of_pow_lt_pow_left' A (e ▸ lt)))
-      have hAMem16 := div_mem placeFamilyExtension (hs' m)
-      refine (O.mem_or_inv_mem (s' m ^ A / s i)).elim (fun u => ⟨_, none, hAMem16, div_ne_zero hG7 hXi2, one_ne_zero, a1, ?_⟩) fun u =>
-        ⟨_, none, mul_mem hAMem16 (div_mem (pow_mem (hs' m) A) (hs i)), mul_ne_zero (div_ne_zero hG7 hXi2) (div_ne_zero (pow_ne_zero _ hXi2) i0),
+      have a1 : 𝐯 O₁ (G / s' m) < 1 := (map_div₀ _ _ _).trans_lt ((div_lt_one₀ (valuation_pos hmMem)).2 (lt_of_pow_lt_pow_left' A (e ▸ lt)))
+      have hAMem16 := div_mem hRatioMem (hs' m)
+      refine (O.mem_or_inv_mem (s' m ^ A / s i)).elim (fun u => ⟨_, none, hAMem16, div_ne_zero hDivNe hmMem, one_ne_zero, a1, ?_⟩) fun u =>
+        ⟨_, none, mul_mem hAMem16 (div_mem (pow_mem (hs' m) A) (hs i)), mul_ne_zero (div_ne_zero hDivNe hmMem) (div_ne_zero (pow_ne_zero _ hmMem) i0),
           one_ne_zero, by rwa [map_mul, map_div₀ _ (_ ^ _), map_pow, ← e, div_self (valuation_pos i0).ne', mul_one], ?_⟩
       · convert u using 1
         simp only [Option.elim, div_pow, one_pow]
@@ -406,8 +406,8 @@ theorem exists_unit_logJacobian_bound [CharZero k] [IsAlgClosed L] {y : Fin n �
       obtain ⟨A, rfl⟩ := Nat.exists_eq_add_one.2 hAPos10
       convert pow_mem u A using 1
       rw [mul_pow, pow_succ (_ / s i), inv_pow, div_pow G, Option.elim, one_pow]
-      have := pow_ne_zero A (div_ne_zero (pow_ne_zero (A + 1) hXi2) i0)
-      generalize (s' m ^ (A + 1) / s i) ^ A = x, pow_ne_zero (A + 1) hXi2 = hXiAux8, pow_ne_zero (A + 1) hG7 = hOneLe11 at this
+      have := pow_ne_zero A (div_ne_zero (pow_ne_zero (A + 1) hmMem) i0)
+      generalize (s' m ^ (A + 1) / s i) ^ A = x, pow_ne_zero (A + 1) hmMem = hXiAux8, pow_ne_zero (A + 1) hDivNe = hOneLe11 at this
       generalize s' m ^ (A + 1) = ξ, G ^ (A + 1) = G' at hXiAux8 hOneLe11
       field_simp
     obtain ⟨m, q⟩ := not_forall.1 q
@@ -415,13 +415,13 @@ theorem exists_unit_logJacobian_bound [CharZero k] [IsAlgClosed L] {y : Fin n �
     refine ⟨_, some m, inv_mem (hb m), inv_ne_zero base_specialization, base_specialization, (map_inv₀ _ _).trans_lt (inv_lt_one_of_one_lt₀
       (not_le.1 (mt (O₁.valuation_le_one_iff _).1 q))), ?_⟩
     rw [Option.elim, mul_left_comm, ← mul_pow, inv_mul_cancel₀ base_specialization, one_pow, mul_one]
-    exact (O.valuation_le_one_iff _).1 (htPos2 _ (div_ne_zero (pow_ne_zero _ hG7) i0) (by
+    exact (O.valuation_le_one_iff _).1 (hOOneProp _ (div_ne_zero (pow_ne_zero _ hDivNe) i0) (by
       rwa [map_div₀, map_pow, div_lt_one₀ (valuation_pos i0)])).2.1.le
-  obtain ⟨u, p, q⟩ := (htPos2 a a0 a1).exists_unit_logJacobian_ge hAMem16 hE h0
+  obtain ⟨u, p, q⟩ := (hOOneProp a a0 a1).exists_unit_logJacobian_ge hAMem16 hE h0
   have u0 := (𝐯 O).ne_zero_iff.1 ((mul_pos (valuation_pos a0) (valuation_pos h0)).trans_le q).ne'
   refine ⟨u, i, β, u0, i0, hBetaNe5, p, fun j' => ?_⟩
-  convert mul_mem m (pow_mem (mul_mem ((valuation_le_of_comap_le O u0).1 ((map_mul _ _ _).trans_le q))
-    ((valuation_le_of_comap_le O hStepAux5).1 ((val_le_maxVal O g j').trans_eq hj))) A) using 1
+  convert mul_mem m (pow_mem (mul_mem ((valuation_le_comparison O u0).1 ((map_mul _ _ _).trans_le q))
+    ((valuation_le_comparison O hjMem).1 ((val_le_maxVal O g j').trans_eq hj))) A) using 1
   simp only [mul_pow, div_pow]
   field_simp
 

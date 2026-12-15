@@ -44,11 +44,11 @@ private lemma j_inv_base_change {F L : Type} [Field F] [NumberField F] [Field L]
 
 theorem local_result_of_base_change_estimates : ProductInputsImplyPoleAlternative := by
   classical
-  intro hEval3 hAuxBound17 hGammaExists hLocal8 hTorsionProd F _ _ W p L hΔ hp hp3 hfin hGalois2 hpL hL v hWitness
+  intro hEval hAuxBound hGammaExists hLocal hTorsionProd F _ _ W p L hΔ hp hp3 hfin hGalois hpL hL v hv
   have := Fact.mk hp
   have : NumberField L := NumberField.of_module_finite F L
-  obtain ⟨w, e, he, hValEq, hdvd⟩ := hAuxBound17 F L v
-  obtain ⟨E, ⟨hEInj, -⟩, hProdBound⟩ := hTorsionProd F W p hΔ hp3
+  obtain ⟨w, e, he, hRamification, hdvd⟩ := hAuxBound F L v
+  obtain ⟨E, ⟨hEInj, -⟩, hHeightBound⟩ := hTorsionProd F W p hΔ hp3
   have hdesc (u : Fin 2 → ZMod p) :
       ∃ T : (W.baseChange L).toAffine.Point, Affine.Point.map (W' := W) L.val T = E u := by
     refine hGammaExists F W L (E u) fun σ hσ => hL σ hσ _ ?_
@@ -57,59 +57,59 @@ theorem local_result_of_base_change_estimates : ProductInputsImplyPoleAlternativ
     ext i
     simp
   choose T hT using hdesc
-  have hDeltaMapNe : (W.baseChange L).Δ ≠ 0 := by
+  have hDeltaNe : (W.baseChange L).Δ ≠ 0 := by
     simpa [baseChange, map_Δ] using hΔ
   have horder (u : Fin 2 → ZMod p) (hu : u ≠ 0) : addOrderOf (T u) = p := by
     rw [← addOrderOf_injective _ (Affine.Point.map_injective (W' := W) L.val), hT,
       addOrderOf_injective E hEInj]
     exact addOrderOf_eq_prime (by ext i; simp) hu
   have hloc (u : Fin 2 → ZMod p) (hu : u ≠ 0) :=
-    hLocal8 L (W.baseChange L) p (T u) hDeltaMapNe hp hp3 (by convert horder u hu)
+    hLocal L (W.baseChange L) p (T u) hDeltaNe hp hp3 (by convert horder u hu)
   obtain ⟨ρ, hρ⟩ : ∃ ρ : (Fin 2 → ZMod p) → L, ∀ u, ρ u = normalizedTorsionProduct (W.baseChange L) p (T u) :=
     ⟨_, fun _ => rfl⟩
-  have hRhoProd : (p : L) ^ (12 * (p - 1)) * ∏ u ∈ univ.erase 0, ρ u = 1 := by
+  have hProdOne : (p : L) ^ (12 * (p - 1)) * ∏ u ∈ univ.erase 0, ρ u = 1 := by
     apply L.val.toRingHom.injective
     have hE (u : Fin 2 → ZMod p) : normalizedTorsionProduct _ p (E u) = L.val (ρ u) := by
       rw [hρ, ← hT]
-      exact hEval3 _ _ _ W L.val p (T u)
-    simpa [hE, map_prod] using hProdBound
-  have hRhoPos (u : Fin 2 → ZMod p) (hu : u ∈ univ.erase 0) : ρ u ≠ 0 :=
+      exact hEval _ _ _ W L.val p (T u)
+    simpa [hE, map_prod] using hHeightBound
+  have hRhoNe (u : Fin 2 → ZMod p) (hu : u ∈ univ.erase 0) : ρ u ≠ 0 :=
     hρ u ▸ (hloc u (ne_of_mem_erase hu)).1
   have hsum : 12 * ((p : ℤ) - 1) * (e * projectiveVanishingOrder v (p : F)) +
       ∑ u ∈ univ.erase 0, projectiveVanishingOrder w (ρ u) = 0 := by
-    have := congrArg (projectiveVanishingOrder w) hRhoProd
-    have hAux3 : projectiveVanishingOrder w (p : L) = e * projectiveVanishingOrder v (p : F) := by
-      rw [← hValEq, map_natCast]
-    rw [projective_vanishing_order_mul3 w (pow_ne_zero _ (Nat.cast_ne_zero.2 hp.ne_zero)) (prod_ne_zero_iff.2 hRhoPos),
-      projective_vanishing_order_pow2, projectiveVanishingOrder_prod w _ _ hRhoPos, hAux3] at this
+    have := congrArg (projectiveVanishingOrder w) hProdOne
+    have hOrdP : projectiveVanishingOrder w (p : L) = e * projectiveVanishingOrder v (p : F) := by
+      rw [← hRamification, map_natCast]
+    rw [projective_vanishing_order_mul3 w (pow_ne_zero _ (Nat.cast_ne_zero.2 hp.ne_zero)) (prod_ne_zero_iff.2 hRhoNe),
+      projective_vanishing_order_pow2, projectiveVanishingOrder_prod w _ _ hRhoNe, hOrdP] at this
     simpa [Nat.cast_sub hp.one_le, projectiveVanishingOrder] using this
   have hj : projectiveVanishingOrder w (jInv2 (W.baseChange L)) = e * projectiveVanishingOrder v (jInv2 W) := by
-    rw [j_inv_base_change, hValEq]
+    rw [j_inv_base_change, hRamification]
   have hpPrimeInt : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-  have hpe : ¬ (p : ℤ) ∣ e := fun h => hpL ((Int.natCast_dvd_natCast.mp h).trans (hdvd hGalois2))
+  have hpe : ¬ (p : ℤ) ∣ e := fun h => hpL ((Int.natCast_dvd_natCast.mp h).trans (hdvd hGalois))
   have hpp : ¬ (p : ℤ) ∣ p - 1 := fun h =>
     hpPrimeInt.not_dvd_one (by simpa using dvd_sub (dvd_refl (p : ℤ)) h)
-  have hValAux3 : projectiveVanishingOrder w (jInv2 (W.baseChange L)) < 0 := by
+  have hOrdJNeg : projectiveVanishingOrder w (jInv2 (W.baseChange L)) < 0 := by
     rw [hj]
-    exact mul_neg_of_pos_of_neg (by exact_mod_cast he) hWitness
-  by_cases hUpper : ∃ u ∈ univ.erase 0, ¬ projectiveVanishingOrder w (ρ u) ≤ (p - 1) * (e * projectiveVanishingOrder v (jInv2 W))
-  · obtain ⟨u, hu, hlt⟩ := hUpper
-    have h := ((hloc u (ne_of_mem_erase hu)).2 w).2 hValAux3
+    exact mul_neg_of_pos_of_neg (by exact_mod_cast he) hv
+  by_cases hExistsLarge2 : ∃ u ∈ univ.erase 0, ¬ projectiveVanishingOrder w (ρ u) ≤ (p - 1) * (e * projectiveVanishingOrder v (jInv2 W))
+  · obtain ⟨u, hu, hlt⟩ := hExistsLarge2
+    have h := ((hloc u (ne_of_mem_erase hu)).2 w).2 hOrdJNeg
     rw [← hρ, hj] at h
-    have hDivEq2 : (p : ℤ) ∣ (p - 1) * (e * projectiveVanishingOrder v (jInv2 W)) :=
+    have hDvd : (p : ℤ) ∣ (p - 1) * (e * projectiveVanishingOrder v (jInv2 W)) :=
       ⟨-projectiveVanishingOrder w (ρ u), by linarith [h.resolve_left hlt]⟩
     left
-    rcases hpPrimeInt.dvd_or_dvd hDivEq2 with h1 | h2
+    rcases hpPrimeInt.dvd_or_dvd hDvd with h1 | h2
     · exact absurd h1 hpp
     · exact (hpPrimeInt.dvd_or_dvd h2).resolve_left hpe
-  · push Not at hUpper
+  · push Not at hExistsLarge2
     right
     have hcard : ((univ.erase (0 : Fin 2 → ZMod p)).card : ℤ) = (p : ℤ) ^ 2 - 1 := by
       rw [card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fun, ZMod.card,
         Fintype.card_fin, Nat.cast_sub (Nat.one_le_pow _ _ hp.pos)]
       push_cast
       ring
-    have hle := sum_le_card_nsmul _ _ _ hUpper
+    have hle := sum_le_card_nsmul _ _ _ hExistsLarge2
     rw [nsmul_eq_mul, hcard] at hle
     have hc : 0 < ((p : ℤ) - 1) * e := by
       have : (3 : ℤ) ≤ p := by exact_mod_cast hp3

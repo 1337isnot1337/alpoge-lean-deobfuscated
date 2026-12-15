@@ -34,11 +34,11 @@ theorem exists_multiple_small_house_large_norm (additionLawsExistIff : HouseBoun
     have := integer_log_height_norm_le additionLawsExistIff D
     linarith
   obtain ⟨ζ, -, hZetaNeZero, hζ⟩ := hIndependent2 F ⊤ top_ne_bot t hsum
-  have hLD : 1 ≤ onePlusLogAbsDiscriminant F := (additionLawsExistIff F).1
+  have hOneLe : 1 ≤ onePlusLogAbsDiscriminant F := (additionLawsExistIff F).1
   have hd : 0 ≤ d := by positivity
   have hD' : (D : F) ≠ 0 := coe_ne_zero_of_ne_zero hD
   have hζ' : (ζ : F) ≠ 0 := coe_ne_zero_of_ne_zero hZetaNeZero
-  have hlog : ∀ w : InfinitePlace F, Real.log (w ((ζ * D : 𝓞 F) : F)) = Real.log (w (ζ : F)) + Real.log (w (D : F)) := by
+  have hLogMul : ∀ w : InfinitePlace F, Real.log (w ((ζ * D : 𝓞 F) : F)) = Real.log (w (ζ : F)) + Real.log (w (D : F)) := by
     intro w
     rw [show ((ζ * D : 𝓞 F) : F) = (ζ : F) * (D : F) by push_cast; rfl, map_mul,
       Real.log_mul (InfinitePlace.pos_iff.mpr hζ').ne' (InfinitePlace.pos_iff.mpr hD').ne']
@@ -46,7 +46,7 @@ theorem exists_multiple_small_house_large_norm (additionLawsExistIff : HouseBoun
       Real.log (w ((ζ * D : 𝓞 F) : F)) ≤ logHouse D + 2 * d * onePlusLogAbsDiscriminant F := by
     intro w
     have h := abs_le.mp (hζ w)
-    rw [hlog]
+    rw [hLogMul]
     simp only [t] at h
     constructor <;> linarith [h.1, h.2]
   have hZetaMulDNeZero : ζ * D ≠ 0 := mul_ne_zero hZetaNeZero hD
@@ -97,7 +97,7 @@ theorem exists_nat_seq_dominating_partial_sums (A W r : ℝ) (d : ℕ) (hA : 0 �
   have hS : 0 ≤ ∑ i ∈ Finset.range j, (Q : ℝ) ^ i := Finset.sum_nonneg fun i _ => by positivity
   push_cast
   rw [← Finset.mul_sum]
-  have hLogBoundNonneg2 : (0 : ℝ) ≤ B := by positivity
+  have hBNonneg : (0 : ℝ) ≤ B := by positivity
   calc A + W * d * (B * ∑ i ∈ Finset.range j, (Q : ℝ) ^ i)
       ≤ r / 4 * B + r / 4 * ((Q : ℝ) - 1) * (B * ∑ i ∈ Finset.range j, (Q : ℝ) ^ i) := by
         gcongr

@@ -24,12 +24,12 @@ theorem exists_root_lift_of_monic2 (s : ℕ) (χ : IntegralFunctionRing s →+* 
   | succ n ih =>
     intro q hIndexWeightEq hq hc
     set ι := algebraMap (IntegralFunctionRing s) (FunctionFieldAlgebraicClosure s)
-    have hDegBound : (q.map ι).natDegree = n + 1 := by rw [hq.natDegree_map, hIndexWeightEq]
+    have hNatDegree : (q.map ι).natDegree = n + 1 := by rw [hq.natDegree_map, hIndexWeightEq]
     obtain ⟨z, hz⟩ := IsAlgClosed.exists_root (q.map ι)
       (Polynomial.natDegree_pos_iff_degree_pos.mp (by omega)).ne'
-    have hAnalyticAux : IsIntegral (IntegralFunctionRing s) z := ⟨q, hq, by rwa [Polynomial.IsRoot, Polynomial.eval_map] at hz⟩
-    have hzStep : IsIntegral (IntegerPolynomialRing s) z := isIntegral_trans z hAnalyticAux
-    let y₁ : IntegralFunctionRing s := ⟨z, hzStep⟩
+    have hZIntegral : IsIntegral (IntegralFunctionRing s) z := ⟨q, hq, by rwa [Polynomial.IsRoot, Polynomial.eval_map] at hz⟩
+    have hZIntegralTrans : IsIntegral (IntegerPolynomialRing s) z := isIntegral_trans z hZIntegral
+    let y₁ : IntegralFunctionRing s := ⟨z, hZIntegralTrans⟩
     have hy₁ : q.IsRoot y₁ := by
       apply Subtype.val_injective
       change ι (q.eval y₁) = ι 0
@@ -38,16 +38,16 @@ theorem exists_root_lift_of_monic2 (s : ℕ) (χ : IntegralFunctionRing s →+* 
     set q₁ := q /ₘ (X - C y₁)
     have hfac : (X - C y₁) * q₁ = q := Polynomial.mul_divByMonic_eq_iff_isRoot.mpr hy₁
     have hq₁ : q₁.Monic := Polynomial.Monic.of_mul_monic_left (Polynomial.monic_X_sub_C y₁) (by rw [hfac]; exact hq)
-    have hDegreeAux : q₁.natDegree = n := by
+    have hQ1Degree : q₁.natDegree = n := by
       rw [Polynomial.natDegree_divByMonic _ (Polynomial.monic_X_sub_C y₁), hIndexWeightEq, Polynomial.natDegree_X_sub_C]
       omega
-    have hMapEq12 : (q.map χ).eval c = (c - χ y₁) * (q₁.map χ).eval c := by
+    have hEvalFactor : (q.map χ).eval c = (c - χ y₁) * (q₁.map χ).eval c := by
       rw [← hfac, Polynomial.map_mul, Polynomial.eval_mul, Polynomial.map_sub, Polynomial.map_X,
         Polynomial.map_C, Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C]
-    rw [Polynomial.IsRoot, hMapEq12] at hc
+    rw [Polynomial.IsRoot, hEvalFactor] at hc
     rcases mul_eq_zero.mp hc with h | h
     · exact ⟨y₁, hy₁, (sub_eq_zero.mp h).symm⟩
-    · obtain ⟨y, hy, hyc⟩ := ih q₁ hDegreeAux hq₁ h
+    · obtain ⟨y, hy, hyc⟩ := ih q₁ hQ1Degree hq₁ h
       refine ⟨y, ?_, hyc⟩
       rw [Polynomial.IsRoot, ← hfac, Polynomial.eval_mul]
       rw [Polynomial.IsRoot] at hy

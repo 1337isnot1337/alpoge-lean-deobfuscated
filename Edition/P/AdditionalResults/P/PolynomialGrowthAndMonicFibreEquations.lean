@@ -25,14 +25,14 @@ private theorem exists_poly_of_entire_growth {h : ℂ → ℂ} {K : ℝ} {e : �
       tendsto_id.const_div_atTop _
     refine norm_le_zero_iff.1 (ge_of_tendsto lim ?_)
     filter_upwards [eventually_ge_atTop 1] with R hR
-    have hRNonneg3 : 0 < R := zero_lt_one.trans_le hR
+    have hRPos : 0 < R := zero_lt_one.trans_le hR
     refine (Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le
-      (C := K * 2 ^ e * R ^ e) n hRNonneg3 hd.diffContOnCl
+      (C := K * 2 ^ e * R ^ e) n hRPos hd.diffContOnCl
       fun z hz => (hb z).trans ?_).trans ?_
     · rw [mem_sphere_zero_iff_norm.1 hz, mul_assoc, ← mul_pow]
       gcongr
       linarith
-    · rw [div_le_div_iff₀ (pow_pos hRNonneg3 n) hRNonneg3, ← mul_assoc, mul_assoc, ← pow_succ]
+    · rw [div_le_div_iff₀ (pow_pos hRPos n) hRPos, ← mul_assoc, mul_assoc, ← pow_succ]
       gcongr
       exact hn
   refine ⟨∑ i : Fin (e + 1),

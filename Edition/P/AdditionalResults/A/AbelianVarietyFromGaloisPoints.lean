@@ -71,22 +71,22 @@ theorem GaloisProjVariety.exists_abelian_variety_of_sub_law {k : ComplexSubfield
   have : IsIntegral X.left := GeometricallyIntegral.isIntegral_of_subsingleton X.hom
   obtain ⟨_, _⟩ := integral_finite_type_product X X
   obtain ⟨_, _⟩ := integral_finite_type_product (X ⊗ X) X
-  have combinedGeneratorSystem : ∀ (T : Over (Spec (.of k))) [LocallyOfFiniteType T.hom],
+  have hFiniteType : ∀ (T : Over (Spec (.of k))) [LocallyOfFiniteType T.hom],
       HitsLocallyClosed ((·.left) '' (Set.univ : Set (spec (algebraMap k AlgNumbers) ⟶ T))) := fun T _ => by
     rw [Set.image_univ]
     exact alg_closed_points_very_dense _ T
-  have hJoint5 := law.exists_factor_of_surjective k fun g a => ⟨(g⁻¹ • a.1, g⁻¹ • a.2), fun j => by
+  have hAction := law.exists_factor_of_surjective k fun g a => ⟨(g⁻¹ • a.1, g⁻¹ • a.2), fun j => by
     fin_cases j
     · simpa using toMatrix3 g (g⁻¹ • a.1)
     · simpa using toMatrix3 g (g⁻¹ • a.2), by
     simpa [← smul_sub] using h.smul g (g⁻¹ • (a.1 - a.2))⟩
-  obtain ⟨s, hs⟩ := exists_hom_of_points c (combinedGeneratorSystem (X ⊗ X))
+  obtain ⟨s, hs⟩ := exists_hom_of_points c (hFiniteType (X ⊗ X))
     (fun P => θ.symm (θ (P.1 ≫ fst X X) - θ (P.1 ≫ snd X X))) fun P =>
-      (exists_local_subtraction_sections h₁ ![fst X X, snd X X] hJoint5 P.1).imp fun _ a => a.imp fun _ b => ⟨b.1, fun Q => b.2 Q.1⟩
+      (exists_local_subtraction_sections h₁ ![fst X X, snd X X] hAction P.1).imp fun _ a => a.imp fun _ b => ⟨b.1, fun Q => b.2 Q.1⟩
   obtain ⟨z, hz⟩ := exists_rational_zero_point h₁ (h.ne 0) fun g => by simpa using toMatrix3 g 0
   obtain ⟨grp, hg⟩ := exists_group_object_of_subtraction θ s z (fun P Q => by
       rw [hs ⟨lift P Q, trivial⟩, Equiv.apply_symm_apply, lift_fst, lift_snd]) hz
-    (fun f g e => ext4 (combinedGeneratorSystem X) fun P _ => e P) fun f g e => ext4 (combinedGeneratorSystem _) fun P _ => e P
+    (fun f g e => ext4 (hFiniteType X) fun P _ => e P) fun f g e => ext4 (hFiniteType _) fun P _ => e P
   refine ⟨⟨X, grp, inferInstance, inferInstance⟩, c, ⟨θ, hg⟩, fun g P => key _ _ ?_, h₁, h₂⟩
   obtain ⟨u, u0, hu⟩ := toMatrix3 g (θ P)
   refine ((h₁ P).map c (g.1 : AlgNumbers →+* AlgNumbers)).smul.2 ⟨(Units.mk0 u u0)⁻¹, ?_⟩

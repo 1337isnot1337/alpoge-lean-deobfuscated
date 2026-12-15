@@ -51,8 +51,8 @@ def linearSystemHeightFactor (n b : ℕ) : ℕ := (n + 1).factorial * 2 ^ (n * b
 
 def UniformHeightWindowCover (G : ℕ → ℕ) : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (n κ : ℕ) (V : ℝ)
-    (CellAssignment : Finset (HeightOneSpectrum (𝓞 F))), 1 ≤ n → 1 ≤ V → normalizedLogNormSum2 CellAssignment ≤ κ * V →
-      CoveredByHyperplanes (heightWindowSolutions (n := n) CellAssignment V κ)
+    (badPrimes3 : Finset (HeightOneSpectrum (𝓞 F))), 1 ≤ n → 1 ≤ V → normalizedLogNormSum2 badPrimes3 ≤ κ * V →
+      CoveredByHyperplanes (heightWindowSolutions (n := n) badPrimes3 V κ)
         (G (n + κ + finrank ℚ F + (discr F).natAbs))
 
 def HeightWindowCoverOfUniformCover : Prop := ∀ G : ℕ → ℕ, UniformHeightWindowCover G → HeightWindowHyperplaneCover
@@ -94,9 +94,9 @@ def LogDerivativePolynomialExpansion : Prop :=
 
 def SUnitExceptionalHeightBound : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (N : ℕ) (y : Fin N → F)
-    (CellAssignment : Finset (HeightOneSpectrum (𝓞 F))) (L : Finset (Fin N)), (∀ l, y l ≠ 0) →
-    (∀ l ∉ L, IsSUnit CellAssignment (y l)) →
-      conductorHeight y ≤ normalizedLogNormSum2 CellAssignment + 2 * ∑ l ∈ L, logHeight₁ (y l) / finrank ℚ F
+    (badPrimes3 : Finset (HeightOneSpectrum (𝓞 F))) (L : Finset (Fin N)), (∀ l, y l ≠ 0) →
+    (∀ l ∉ L, IsSUnit badPrimes3 (y l)) →
+      conductorHeight y ≤ normalizedLogNormSum2 badPrimes3 + 2 * ∑ l ∈ L, logHeight₁ (y l) / finrank ℚ F
 
 def PolynomialLinearSystemHeightBound : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (n b : ℕ) (κ : Type) [Fintype κ]

@@ -55,37 +55,37 @@ theorem exists_cover_piece_closure_contains {K₀ : Type} [Field K₀] [Algebra 
 theorem divisible_top_of_universal_point (hCE : ClosedSubgroupFiniteIndexModel) {K₀ : Type} [Field K₀] [Algebra S.k K₀] [Algebra S.E K₀]
     [IsScalarTower S.k S.E K₀] {Z : S.G.RationalPoint2 K₀} (hDataZ : S.specialisations Z = Set.univ) :
     isDivisibleSubgroup (⊤ : AddSubgroup (S.G.RationalPoint2 S.E)) := by
-  obtain ⟨H₀, -, hfi, hDivEq2, K₁, _, _, _, _, Z₀, -, hCoeffZero⟩ := hCE S ⊤ fun _ _ => AddSubgroup.mem_top _
+  obtain ⟨H₀, -, hfi, hH0Prop, K₁, _, _, _, _, Z₀, -, hZ0Prop⟩ := hCE S ⊤ fun _ _ => AddSubgroup.mem_top _
   obtain ⟨R, hR, hcov⟩ := exists_finite_coset_representatives S hfi
-  obtain ⟨c, -, hClosed4⟩ := exists_cover_piece_closure_contains S hDataZ hR (fun c => S.specialisations (Z₀ + S.const K₁ c)) fun p => by
+  obtain ⟨c, -, hcSpec⟩ := exists_cover_piece_closure_contains S hDataZ hR (fun c => S.specialisations (Z₀ + S.const K₁ c)) fun p => by
     obtain ⟨c, hc, hcp⟩ := hcov p
     refine ⟨c, hc, ?_⟩
-    rw [ProductCompatibility.TranslationStabilizer.specialisations_add_const, hCoeffZero, Set.mem_vadd_set_iff_neg_vadd_mem, vadd_eq_add]
+    rw [ProductCompatibility.TranslationStabilizer.specialisations_add_const, hZ0Prop, Set.mem_vadd_set_iff_neg_vadd_mem, vadd_eq_add]
     exact hcp
-  have homogeneous_eq_span_variable_pow := (ProductCompatibility.locus_vanishing_iff_specialises S _ Z).1 hClosed4
+  have hMemIff := (ProductCompatibility.locus_vanishing_iff_specialises S _ Z).1 hcSpec
   have hmem : ∀ p, -c + p ∈ H₀ := fun p => by
-    have hZPow : p ∈ S.specialisations Z := hDataZ ▸ Set.mem_univ p
-    have hp : p ∈ S.specialisations (Z₀ + S.const K₁ c) := fun q e hq h => hZPow q e hq (homogeneous_eq_span_variable_pow q e hq h)
-    rw [ProductCompatibility.TranslationStabilizer.specialisations_add_const, hCoeffZero, Set.mem_vadd_set_iff_neg_vadd_mem, vadd_eq_add] at hp
+    have hpMem : p ∈ S.specialisations Z := hDataZ ▸ Set.mem_univ p
+    have hp : p ∈ S.specialisations (Z₀ + S.const K₁ c) := fun q e hq h => hpMem q e hq (hMemIff q e hq h)
+    rw [ProductCompatibility.TranslationStabilizer.specialisations_add_const, hZ0Prop, Set.mem_vadd_set_iff_neg_vadd_mem, vadd_eq_add] at hp
     exact hp
   have imported_bound_spec : ∀ p, p ∈ H₀ := fun p => by
     have h := H₀.sub_mem (hmem p) (hmem 0)
     rwa [add_zero, add_sub_cancel_left] at h
   intro m hm s _
-  obtain ⟨s', -, hs'⟩ := hDivEq2 m hm s (imported_bound_spec s)
+  obtain ⟨s', -, hs'⟩ := hH0Prop m hm s (imported_bound_spec s)
   exact ⟨s', AddSubgroup.mem_top s', hs'⟩
 
 theorem integral_of_all_boundary_sets_empty (hΛ : ∀ b, S.ω.Λ b = ∅) (O : ValuationSubring S.E) (p : S.G.RationalPoint2 S.E) :
     S.Integral O p := by
   obtain ⟨o, -, ho⟩ := Finset.exists_max_image Finset.univ (fun l => O.valuation (p.1.rep l)) Finset.univ_nonempty
-  have hNonzero : p.1.rep o ≠ 0 := by
+  have hRepNe : p.1.rep o ≠ 0 := by
     intro h0
     apply (importedLogForms.RationalPoint2.has_rep p).ne_zero_of_ne_zero
     funext l
     have h := ho l (Finset.mem_univ l)
     rw [h0, map_zero] at h
     exact (Valuation.zero_iff _).1 (le_antisymm h zero_le)
-  refine (ProductCompatibility.integral_iff_integralAt S O (importedLogForms.RationalPoint2.has_rep p)).2 ⟨o, hΛ o, hNonzero, fun l => ?_⟩
+  refine (ProductCompatibility.integral_iff_integralAt S O (importedLogForms.RationalPoint2.has_rep p)).2 ⟨o, hΛ o, hRepNe, fun l => ?_⟩
   rw [← O.valuation_le_one_iff, map_div₀]
   exact div_le_one_of_le₀ (ho l (Finset.mem_univ l)) zero_le
 

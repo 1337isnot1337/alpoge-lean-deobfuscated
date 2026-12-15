@@ -67,25 +67,25 @@ private theorem re_trace_induced_matrix_linear_combination {N R : ℕ} (A : Matr
 
 
 theorem aux_poly_exists_step : CertificateOfIdempotenceAndForms := by
-  intro hInitial4 hIdem3 formHeight2 N n C δ φ hsup
-  obtain ⟨hCompact4, ⟨R, e, σ, hhom, hSpan⟩, hPoint4⟩ := hIdem3 N n C.toCone
-  obtain ⟨⟨H, hHEstimate, hH⟩, ⟨prodB, hNonneg6⟩, -, -⟩ := formHeight2 N n C δ φ hsup.1
+  intro hInitial hIdem hFormHeight N n C δ φ hsup
+  obtain ⟨hCompact, ⟨R, e, σ, hhom, hSpan⟩, hPoint⟩ := hIdem N n C.toCone
+  obtain ⟨⟨H, hHom, hH⟩, ⟨hHCont2, hHProp⟩, -, -⟩ := hFormHeight N n C δ φ hsup.1
   set S : Set (ComplexVec N) := {y ∈ C.periodPoints2 | normSq2 y = 1} with hS4
   set s : ComplexVec N → Fin R → ComplexVec N := fun y i l => MvPolynomial.eval y (σ i l) with hsDef
   have hConeMap : ∀ y ∈ C.periodPoints2, ∀ i, C.IsTangent2 y (s y i) := fun y hy i =>
     (hSpan y hy _).2 (Submodule.subset_span ⟨i, rfl⟩)
-  have hHeightEq3 : ∀ y ∈ C.periodPoints2, Matrix.of (H y) *ᵥ y = 0 := by
+  have hKernel : ∀ y ∈ C.periodPoints2, Matrix.of (H y) *ᵥ y = 0 := by
     intro y hy
     refine mulVec_eq_zero_of_translation_invariant ((hH y hy).1) fun V a => ?_
-    have := ((hNonneg6 y hy).2 V).2.2 1 a one_ne_zero
+    have := ((hHProp y hy).2 V).2.2 1 a one_ne_zero
     rw [one_smul, one_smul, (hH y hy).2, (hH y hy).2] at this
     exact this
   have hconv : ∀ y ∈ S, Convex ℝ {c | c.IsHermitian ∧ IsAdmissibleMatrix n H σ φ y c} := by
-    rintro y ⟨hy, hy1⟩ c₁ ⟨hh₁, ⟨m₁, hm₁, hMatrixOne⟩, hΦ₁, hFirstStage3⟩ c₂ ⟨hh₂, ⟨m₂, hm₂, hMatrixTwo⟩, hΦ₂, hSecondStage2⟩ a b ha hb hab
-    obtain ⟨V, hV⟩ := (hPoint4 y hy).2.1
-    have hSetMem : ∀ i, s y i ∈ Submodule.span ℂ (Set.range (Fin.cons y V : Fin (n + 1) → ComplexVec N)) :=
-      fun i => (hPoint4 y hy).2.2.1 _ hV _ (hConeMap y hy i)
-    obtain ⟨U, M, hNegBlockLeM⟩ := exists_projected_outer_factorization hy1 hSetMem
+    rintro y ⟨hy, hy1⟩ c₁ ⟨hh₁, ⟨m₁, hm₁, hMatrixOne⟩, hΦ₁, hFirstStage⟩ c₂ ⟨hh₂, ⟨m₂, hm₂, hMatrixTwo⟩, hΦ₂, hSecondStage⟩ a b ha hb hab
+    obtain ⟨V, hV⟩ := (hPoint y hy).2.1
+    have hSpanMem : ∀ i, s y i ∈ Submodule.span ℂ (Set.range (Fin.cons y V : Fin (n + 1) → ComplexVec N)) :=
+      fun i => (hPoint y hy).2.2.1 _ hV _ (hConeMap y hy i)
+    obtain ⟨U, M, hFactor⟩ := exists_projected_outer_factorization hy1 hSpanMem
     refine ⟨(is_hermitian_real_smul hh₁ a).add (is_hermitian_real_smul hh₂ b), ⟨a * m₁ + b * m₂, ?_, fun x => ?_⟩, ?_, ?_⟩
     · rcases ha.lt_or_eq with ha' | ha'
       · positivity
@@ -106,18 +106,18 @@ theorem aux_poly_exists_step : CertificateOfIdempotenceAndForms := by
       have hPosSemidefEq : ∀ c : Matrix (Fin R) (Fin R) ℂ, (Mᴴ * cᵀ * M).PosSemidef →
           principalMinorSum n (orthogonalProj y * weightedOuterSum (s y) c * orthogonalProj y) =
             (Mᴴ * cᵀ * M).det.re * blockMinGram (N := N) (fun a l => U l a) := fun c hc => by
-        rw [hNegBlockLeM c, minor_sum_congruence_eq_det_mul_gram hInitial4 U hc]
+        rw [hFactor c, minor_sum_congruence_eq_det_mul_gram hInitial U hc]
       have hP₁ := hX c₁ hh₁ ⟨m₁, hm₁, hMatrixOne⟩
       have hP₂ := hX c₂ hh₂ ⟨m₂, hm₂, hMatrixTwo⟩
-      have hGammaOne := hPosSemidefEq c₁ hP₁ ▸ hFirstStage3
-      have hGammaTwo := hPosSemidefEq c₂ hP₂ ▸ hSecondStage2
-      have hDetNeZero2 : 0 ≤ (Mᴴ * c₁ᵀ * M).det.re := by
+      have hFirstPsd := hPosSemidefEq c₁ hP₁ ▸ hFirstStage
+      have hSecondPsd := hPosSemidefEq c₂ hP₂ ▸ hSecondStage
+      have hDetNonneg : 0 ≤ (Mᴴ * c₁ᵀ * M).det.re := by
         have := hP₁.det_nonneg
         exact (Complex.nonneg_iff.1 this).1
       have hg : 0 < blockMinGram (N := N) (fun a l => U l a) := by
         by_contra hg
         push Not at hg
-        have := mul_nonpos_of_nonneg_of_nonpos hDetNeZero2 hg
+        have := mul_nonpos_of_nonneg_of_nonpos hDetNonneg hg
         linarith [Real.exp_pos (-φ y)]
       have hsum : Mᴴ * (a • c₁ + b • c₂)ᵀ * M = ∑ i : Fin 2, ![a, b] i • ![Mᴴ * c₁ᵀ * M, Mᴴ * c₂ᵀ * M] i := by
         simp [Matrix.transpose_add, Matrix.transpose_smul, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul,
@@ -127,55 +127,55 @@ theorem aux_poly_exists_step : CertificateOfIdempotenceAndForms := by
         (fun i _ => by fin_cases i <;> simp [hP₁, hP₂]) (div_pos (Real.exp_pos (-φ y)) hg)
         (fun i _ => by
           fin_cases i
-          · simpa using (div_lt_iff₀ hg).2 hGammaOne
-          · simpa using (div_lt_iff₀ hg).2 hGammaTwo)
-      have hEvalP : (Mᴴ * (a • c₁ + b • c₂)ᵀ * M).PosSemidef := hsum ▸ by
+          · simpa using (div_lt_iff₀ hg).2 hFirstPsd
+          · simpa using (div_lt_iff₀ hg).2 hSecondPsd)
+      have hSumPsd : (Mᴴ * (a • c₁ + b • c₂)ᵀ * M).PosSemidef := hsum ▸ by
         simpa using (hP₁.smul ha).add (hP₂.smul hb)
       show Real.exp (-φ y) < principalMinorSum n (orthogonalProj y * weightedOuterSum (s y) (a • c₁ + b • c₂) * orthogonalProj y)
-      rw [hPosSemidefEq _ hEvalP, hsum]
+      rw [hPosSemidefEq _ hSumPsd, hsum]
       exact (div_lt_iff₀ hg).1 hlt
   have hopen : ∀ y ∈ S, ∀ c, IsAdmissibleMatrix n H σ φ y c →
       ∀ᶠ p in 𝓝 (y, c), p.1 ∈ S → IsAdmissibleMatrix n H σ φ p.1 p.2 := by
     rintro y ⟨hy, hy1⟩ c ⟨⟨m, hm, hMEq11⟩, hΦ, hΓ⟩
-    have hFourK : Continuous fun p : ComplexVec N × Matrix (Fin R) (Fin R) ℂ => s p.1 :=
+    have hsCont : Continuous fun p : ComplexVec N × Matrix (Fin R) (Fin R) ℂ => s p.1 :=
       continuous_pi fun i => continuous_pi fun l => (MvPolynomial.continuous_eval (σ i l)).comp continuous_fst
     have hF : Continuous fun p : ComplexVec N × Matrix (Fin R) (Fin R) ℂ => weightedOuterSum (s p.1) p.2 :=
-      continuous_weighted_outer_sum.comp (hFourK.prodMk continuous_snd)
+      continuous_weighted_outer_sum.comp (hsCont.prodMk continuous_snd)
     have hT : ∀ p ∈ {p : ComplexVec N × Matrix (Fin R) (Fin R) ℂ | p.1 ∈ S}, p.1 ∈ C.periodPoints2 := fun p hp => hp.1
-    have hEigen : ContinuousWithinAt (fun p : ComplexVec N × Matrix (Fin R) (Fin R) ℂ => Matrix.of (H p.1))
+    have hHCont : ContinuousWithinAt (fun p : ComplexVec N × Matrix (Fin R) (Fin R) ℂ => Matrix.of (H p.1))
         {p | p.1 ∈ S} (y, c) :=
-      ContinuousWithinAt.comp (f := Prod.fst) (x := (y, c)) (hHEstimate y hy) continuous_fst.continuousWithinAt hT
-    have hCoeMul : Continuous fun q : Matrix (Fin N) (Fin N) ℂ × Matrix (Fin N) (Fin N) ℂ =>
+      ContinuousWithinAt.comp (f := Prod.fst) (x := (y, c)) (hHom y hy) continuous_fst.continuousWithinAt hT
+    have hMulCont : Continuous fun q : Matrix (Fin N) (Fin N) ℂ × Matrix (Fin N) (Fin N) ℂ =>
         (q.1 * q.2).trace.re :=
       Complex.continuous_re.comp ((continuous_fst.matrix_mul continuous_snd).matrix_trace)
-    have hConj6 : ContinuousWithinAt (fun p : ComplexVec N × Matrix (Fin R) (Fin R) ℂ =>
+    have hProdCont : ContinuousWithinAt (fun p : ComplexVec N × Matrix (Fin R) (Fin R) ℂ =>
         (Matrix.of (H p.1) * weightedOuterSum (s p.1) p.2).trace.re) {p | p.1 ∈ S} (y, c) :=
       ContinuousAt.comp_continuousWithinAt (x := (y, c))
         (f := fun p : ComplexVec N × Matrix (Fin R) (Fin R) ℂ =>
           ((Matrix.of (H p.1) : Matrix (Fin N) (Fin N) ℂ), weightedOuterSum (s p.1) p.2))
-        hCoeMul.continuousAt (hEigen.prodMk hF.continuousWithinAt)
+        hMulCont.continuousAt (hHCont.prodMk hF.continuousWithinAt)
     have hφw : ContinuousWithinAt (fun p : ComplexVec N × Matrix (Fin R) (Fin R) ℂ => Real.exp (-φ p.1))
         {p | p.1 ∈ S} (y, c) := by
       have : ContinuousWithinAt φ C.periodPoints2 y :=
         (hsup.1.1.continuousOn.mono fun z hz => hz.1) y hy
       exact (this.comp continuous_fst.continuousWithinAt hT).neg.rexp
-    have hCircleLift2 : Continuous fun p : ComplexVec N × Matrix (Fin R) (Fin R) ℂ =>
+    have hCont : Continuous fun p : ComplexVec N × Matrix (Fin R) (Fin R) ℂ =>
         principalMinorSum n (orthogonalProj p.1 * weightedOuterSum (s p.1) p.2 * orthogonalProj p.1) :=
       continuous_principal_minor_sum.comp
         (((continuous_orthogonal_proj.comp continuous_fst).matrix_mul hF).matrix_mul (continuous_orthogonal_proj.comp continuous_fst))
     have h1 : ∀ᶠ p in 𝓝[{p : ComplexVec N × Matrix (Fin R) (Fin R) ℂ | p.1 ∈ S}] (y, c),
         (Matrix.of (H p.1) * weightedOuterSum (s p.1) p.2).trace.re < n :=
-      hConj6.eventually_lt continuousWithinAt_const hΦ
+      hProdCont.eventually_lt continuousWithinAt_const hΦ
     have h2 : ∀ᶠ p in 𝓝[{p : ComplexVec N × Matrix (Fin R) (Fin R) ℂ | p.1 ∈ S}] (y, c),
         Real.exp (-φ p.1) < principalMinorSum n (orthogonalProj p.1 * weightedOuterSum (s p.1) p.2 * orthogonalProj p.1) :=
-      hφw.eventually_lt hCircleLift2.continuousWithinAt hΓ
+      hφw.eventually_lt hCont.continuousWithinAt hΓ
     have h3 := (continuous_snd.tendsto (y, c)).eventually (eventually_half_quadratic_lower_bound hm hMEq11)
     have h12 := eventually_nhdsWithin_iff.1 (h1.and h2)
     filter_upwards [h12, h3] with p hp hp3 hpS
     exact ⟨⟨m / 2, by positivity, hp3⟩, (hp hpS).1, (hp hpS).2⟩
-  have hNonzero : ∀ y ∈ S, ∃ c, c.IsHermitian ∧ IsAdmissibleMatrix n H σ φ y c := by
+  have hHermExists : ∀ y ∈ S, ∃ c, c.IsHermitian ∧ IsAdmissibleMatrix n H σ φ y c := by
     rintro y ⟨hy, hy1⟩
-    obtain ⟨V, hV, hVDerivZero, hVSpan⟩ := hsup.2 y hy
+    obtain ⟨V, hV, hVSpan2, hVSpan⟩ := hsup.2 y hy
     have hVs : ∀ j, V j ∈ Submodule.span ℂ (Set.range (s y)) := fun j =>
       (hSpan y hy (V j)).1 (by simpa using hV.2.1 j.succ)
     choose Sc hSc using fun j => (Submodule.mem_span_range_iff_exists_fun ℂ).1 (hVs j)
@@ -193,28 +193,28 @@ theorem aux_poly_exists_step : CertificateOfIdempotenceAndForms := by
       simp only [Pi.smul_apply, smul_eq_mul]
       ring
     have hHermitian : (S'ᴴ * S').IsHermitian := Matrix.isHermitian_conjTranspose_mul_self S'
-    have hPhi := sum_quadratic_forms_eq_trace_re2 hy1 (hH y hy).1 (hHeightEq3 y hy) hHermitian hξ
-    have hCardPos := gram_cons_eq_projected_minor_sum hInitial4 hy1 hHermitian hξ
-    simp only [(hH y hy).2] at hVDerivZero
-    rw [hPhi] at hVDerivZero
-    rw [hy1, one_pow, mul_one, hCardPos] at hVSpan
+    have hEst := sum_quadratic_forms_eq_trace_re2 hy1 (hH y hy).1 (hKernel y hy) hHermitian hξ
+    have hIneq := gram_cons_eq_projected_minor_sum hInitial hy1 hHermitian hξ
+    simp only [(hH y hy).2] at hVSpan2
+    rw [hEst] at hVSpan2
+    rw [hy1, one_pow, mul_one, hIneq] at hVSpan
     have hcont : Continuous fun t : ℝ => S'ᴴ * S' + t • (1 : Matrix (Fin R) (Fin R) ℂ) :=
       continuous_const.add (continuous_id.smul continuous_const)
-    have hEvalEq37 : ∀ᶠ t in 𝓝 (0 : ℝ), (Matrix.of (H y) * weightedOuterSum (s y) (S'ᴴ * S' + t • 1)).trace.re < n := by
+    have hTraceLt : ∀ᶠ t in 𝓝 (0 : ℝ), (Matrix.of (H y) * weightedOuterSum (s y) (S'ᴴ * S' + t • 1)).trace.re < n := by
       have : Continuous fun t : ℝ => (Matrix.of (H y) * weightedOuterSum (s y) (S'ᴴ * S' + t • 1)).trace.re :=
         Complex.continuous_re.comp ((continuous_const.matrix_mul
           (continuous_weighted_outer_sum.comp (continuous_const.prodMk hcont))).matrix_trace)
-      exact this.continuousAt.eventually_lt continuousAt_const (by simpa using hVDerivZero)
-    have hEventuallyLt : ∀ᶠ t in 𝓝 (0 : ℝ), Real.exp (-φ y) <
+      exact this.continuousAt.eventually_lt continuousAt_const (by simpa using hVSpan2)
+    have hExpLt : ∀ᶠ t in 𝓝 (0 : ℝ), Real.exp (-φ y) <
         principalMinorSum n (orthogonalProj y * weightedOuterSum (s y) (S'ᴴ * S' + t • 1) * orthogonalProj y) := by
       have : Continuous fun t : ℝ => principalMinorSum n (orthogonalProj y * weightedOuterSum (s y) (S'ᴴ * S' + t • 1) *
           orthogonalProj y) :=
         continuous_principal_minor_sum.comp ((continuous_const.matrix_mul
           (continuous_weighted_outer_sum.comp (continuous_const.prodMk hcont))).matrix_mul continuous_const)
       exact continuousAt_const.eventually_lt this.continuousAt (by simpa using hVSpan)
-    have hRealization : ∀ᶠ t in 𝓝[>] (0 : ℝ), _ := nhdsWithin_le_nhds (hEvalEq37.and hEventuallyLt)
-    obtain ⟨t, ⟨htEval, htMem3⟩, ht⟩ := (hRealization.and self_mem_nhdsWithin).exists
-    refine ⟨S'ᴴ * S' + t • 1, hHermitian.add (is_hermitian_real_smul Matrix.isHermitian_one t), ⟨t, ht, fun x => ?_⟩, htEval, htMem3⟩
+    have hEventually : ∀ᶠ t in 𝓝[>] (0 : ℝ), _ := nhdsWithin_le_nhds (hTraceLt.and hExpLt)
+    obtain ⟨t, ⟨hTraceAt, hExpAt⟩, ht⟩ := (hEventually.and self_mem_nhdsWithin).exists
+    refine ⟨S'ᴴ * S' + t • 1, hHermitian.add (is_hermitian_real_smul Matrix.isHermitian_one t), ⟨t, ht, fun x => ?_⟩, hTraceAt, hExpAt⟩
     have := quadratic_form_conj_transpose_mul S' x
     unfold realQuadraticForm at this
     have hx : 0 ≤ normSq2 (S' *ᵥ x) := Finset.sum_nonneg fun _ _ => by positivity
@@ -227,7 +227,7 @@ theorem aux_poly_exists_step : CertificateOfIdempotenceAndForms := by
     rw [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_add, dotProduct_smul, Complex.add_re,
       Complex.smul_re, smul_eq_mul, hxx]
     linarith
-  have hUnitScale : ∀ y ∈ S, ∀ c, IsAdmissibleMatrix n H σ φ y c → ∀ a : ℂ, ‖a‖ = 1 → a • y ∈ S →
+  have hCircleInv : ∀ y ∈ S, ∀ c, IsAdmissibleMatrix n H σ φ y c → ∀ a : ℂ, ‖a‖ = 1 → a • y ∈ S →
       IsAdmissibleMatrix n H σ φ (a • y) c := by
     rintro y ⟨hy, hy1⟩ c ⟨hMEq11, hΦ, hΓ⟩ a ha ⟨hay, -⟩
     have ha0 : a ≠ 0 := by rintro rfl; simp at ha
@@ -235,30 +235,30 @@ theorem aux_poly_exists_step : CertificateOfIdempotenceAndForms := by
       funext i l
       simp [s, eval_smul_of_is_homogeneous16 (hhom i l) a y, smul_eq_mul]
     have hae : ‖a ^ e‖ = 1 := by rw [norm_pow, ha, one_pow]
-    have hHLocal : Matrix.of (H (a • y)) = Matrix.of (H y) := by
+    have hHInv : Matrix.of (H (a • y)) = Matrix.of (H y) := by
       refine hermitian_eq_of_quadratic_form_eq (hH _ hay).1 (hH y hy).1 fun V => ?_
       rw [← (hH _ hay).2, ← (hH y hy).2]
-      have := ((hNonneg6 y hy).2 (a⁻¹ • V)).2.2 a 0 ha0
+      have := ((hHProp y hy).2 (a⁻¹ • V)).2.2 a 0 ha0
       rw [zero_smul, add_zero, smul_smul, mul_inv_cancel₀ ha0, one_smul] at this
       rw [this, (hH y hy).2, (hH y hy).2, hermitian_form_smul, norm_inv, ha, inv_one, one_pow, one_mul]
     have hφa : φ (a • y) = φ y := hsup.1.2 a y ha0
     refine ⟨hMEq11, ?_, ?_⟩
     · show (Matrix.of (H (a • y)) * weightedOuterSum (s (a • y)) c).trace.re < n
-      rw [hHLocal, hsa, weighted_outer_sum_unit_smul _ _ hae]
+      rw [hHInv, hsa, weighted_outer_sum_unit_smul _ _ hae]
       exact hΦ
     · show Real.exp (-φ (a • y)) < principalMinorSum n (orthogonalProj (a • y) * weightedOuterSum (s (a • y)) c * orthogonalProj (a • y))
       rw [hφa, hsa, weighted_outer_sum_unit_smul _ _ hae, orthogonal_proj_unit_smul _ ha]
       exact hΓ
-  obtain ⟨c, hc⟩ := exists_hermitian_polynomial_selection hCompact4 (fun y hy => hy.2) _ hconv hopen hNonzero hUnitScale
+  obtain ⟨c, hc⟩ := exists_hermitian_polynomial_selection hCompact (fun y hy => hy.2) _ hconv hopen hHermExists hCircleInv
   refine ⟨R, e, σ, c, hhom, fun y hy hy1 => ?_⟩
   have hyS : y ∈ S := ⟨hy, hy1⟩
   obtain ⟨hHermitian, ⟨m, hm, hMEq11⟩, hΦ, hΓ⟩ := hc y hyS
   refine ⟨hConeMap y hy, fun V hV => (hSpan y hy V).1 hV, posDef_of_quadratic_lower_bound hHermitian hm hMEq11, fun b _ hξ => ⟨?_, ?_⟩⟩
-  · have := sum_quadratic_forms_eq_trace_re2 hy1 (hH y hy).1 (hHeightEq3 y hy) hHermitian hξ
+  · have := sum_quadratic_forms_eq_trace_re2 hy1 (hH y hy).1 (hKernel y hy) hHermitian hξ
     simp only [(hH y hy).2]
     rw [this]
     exact hΦ.le
-  · rw [gram_cons_eq_projected_minor_sum hInitial4 hy1 hHermitian hξ]
+  · rw [gram_cons_eq_projected_minor_sum hInitial hy1 hHermitian hξ]
     exact hΓ.le
 
 end ArithmeticCore.Hyperbolic2

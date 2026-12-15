@@ -94,10 +94,10 @@ private lemma jOnComplex_eq_formula :
 private lemma hasDerivAt_jOnComplex {z : ℂ} (hz : 0 < z.im) :
     HasDerivAt complexModularJ (jFirstDeriv z) z := by
   have h4 := hasDerivAt_e4OnComplex hz
-  have h6 := hasDerivAt_e6OnComplex hz
+  have hESixDeriv := hasDerivAt_e6OnComplex hz
   have hF := e4_cube_sub_e6_sq_ne_zero (z := z)
   rw [jOnComplex_eq_formula]
-  refine (((h4.pow 3).const_mul 1728).div ((h4.pow 3).sub (h6.pow 2)) hF).congr_deriv ?_
+  refine (((h4.pow 3).const_mul 1728).div ((h4.pow 3).sub (hESixDeriv.pow 2)) hF).congr_deriv ?_
   simp only [jFirstDeriv, Pi.pow_apply, Pi.sub_apply]
   field_simp
   ring
@@ -105,14 +105,14 @@ private lemma hasDerivAt_jOnComplex {z : ℂ} (hz : 0 < z.im) :
 private lemma hasDerivAt_jFirstDeriv {z : ℂ} (hz : 0 < z.im) :
     HasDerivAt jFirstDeriv (jSecondDeriv z) z := by
   have h4 := hasDerivAt_e4OnComplex hz
-  have h6 := hasDerivAt_e6OnComplex hz
+  have hESixDeriv := hasDerivAt_e6OnComplex hz
   have hF := e4_cube_sub_e6_sq_ne_zero (z := z)
   have e : jFirstDeriv = fun x ↦
       (-1728 * (2 * Real.pi * I)) * e4OnComplex x ^ 2 * e6OnComplex x / (e4OnComplex x ^ 3 - e6OnComplex x ^ 2) := by
     funext x; simp only [jFirstDeriv]
   rw [e]
-  refine ((((h4.pow 2).const_mul (-1728 * (2 * Real.pi * I))).mul h6).div
-    ((h4.pow 3).sub (h6.pow 2)) hF).congr_deriv ?_
+  refine ((((h4.pow 2).const_mul (-1728 * (2 * Real.pi * I))).mul hESixDeriv).div
+    ((h4.pow 3).sub (hESixDeriv.pow 2)) hF).congr_deriv ?_
   simp only [jSecondDeriv, Pi.pow_apply, Pi.sub_apply, Pi.mul_apply]
   field_simp
   ring
@@ -121,7 +121,7 @@ private lemma hasDerivAt_jSecondDeriv {z : ℂ} (hz : 0 < z.im) :
     HasDerivAt jSecondDeriv (jThirdDeriv z) z := by
   have h2 := hasDerivAt_e2OnComplex hz
   have h4 := hasDerivAt_e4OnComplex hz
-  have h6 := hasDerivAt_e6OnComplex hz
+  have hESixDeriv := hasDerivAt_e6OnComplex hz
   have hF := e4_cube_sub_e6_sq_ne_zero (z := z)
   have e : jSecondDeriv = fun x ↦
       (-288 * (2 * Real.pi * I) ^ 2) * e4OnComplex x *
@@ -130,8 +130,8 @@ private lemma hasDerivAt_jSecondDeriv {z : ℂ} (hz : 0 < z.im) :
     funext x; simp only [jSecondDeriv]
   rw [e]
   refine (((h4.const_mul (-288 * (2 * Real.pi * I) ^ 2)).mul
-    ((((h2.mul h4).mul h6).sub ((h4.pow 3).const_mul 3)).sub ((h6.pow 2).const_mul 4))).div
-    ((h4.pow 3).sub (h6.pow 2)) hF).congr_deriv ?_
+    ((((h2.mul h4).mul hESixDeriv).sub ((h4.pow 3).const_mul 3)).sub ((hESixDeriv.pow 2).const_mul 4))).div
+    ((h4.pow 3).sub (hESixDeriv.pow 2)) hF).congr_deriv ?_
   simp only [jThirdDeriv, Pi.pow_apply, Pi.sub_apply, Pi.mul_apply]
   field_simp
   ring

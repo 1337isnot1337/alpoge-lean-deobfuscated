@@ -32,7 +32,7 @@ private lemma one_le_log_approximation_scale : 1 ≤ logApproximationScale F := 
     one_le_pow₀ (Nat.one_le_cast.mpr finrank_pos)
   have he : 1 ≤ Real.exp (2 * logRootDiscriminant F) :=
     Real.one_le_exp (by linarith [log_root_discriminant_nonneg F])
-  have h6 : (6 : ℝ) ≤ Real.exp (logApproximationScale F) := by
+  have hSixLeExp : (6 : ℝ) ≤ Real.exp (logApproximationScale F) := by
     rw [exp_log_approximation_scale_eq]
     nlinarith
   by_contra h
@@ -116,7 +116,7 @@ end Lifts
 
 theorem weighted_presentation_reduction : weightedPresentationReduction := by
   unfold weightedPresentationReduction weightedPresentationStatement
-  intro hGridEval hGSize hGroupEstimate2 hValuationAux12 F _ _ n K hn
+  intro hGridEval hGSize hGroupEstimate hValuationAux F _ _ n K hn
   have h0 : house (((0 : 𝓞 F) : 𝓞 F) : F) ≤ Real.exp (3 * logApproximationScale F) := by
     rw [house_coe_zero3]
     exact (Real.exp_pos _).le
@@ -137,12 +137,12 @@ theorem weighted_presentation_reduction : weightedPresentationReduction := by
     push_cast
     exact scaled_weight_le_uniform_bound hn hX hP.size.2.1
   · have hm' : m + 1 ≤ n := hm
-    refine hValuationAux12 F r (m + 1) (4 * n) s ℓ _ _ (Nat.succ_pos m) (by omega) fun x hx => ?_
+    refine hValuationAux F r (m + 1) (4 * n) s ℓ _ _ (Nat.succ_pos m) (by omega) fun x hx => ?_
     obtain ⟨P, hPx⟩ := hx r s hsurj
-    have hIndexJ : congrBelowDegree (m + 1) (taylorExpansion s P) (MvPolynomial.C x) := hPx
-    obtain ⟨P', hPEq4, hCoeffValLeOne⟩ :=
-      hGroupEstimate2 F r (m + 1) s ℓ _ (house (x : F)) hP (house_nonneg _) P (truncated_bound_of_eq_constant ℓ x hIndexJ)
-    refine ⟨P', fun μ hμ => (hPEq4 μ hμ).trans (hIndexJ μ hμ), polynomial_weight_bound_mono2 (by omega) ?_ hCoeffValLeOne⟩
+    have hPxC : congrBelowDegree (m + 1) (taylorExpansion s P) (MvPolynomial.C x) := hPx
+    obtain ⟨P', hPNew, hPEstimate⟩ :=
+      hGroupEstimate F r (m + 1) s ℓ _ (house (x : F)) hP (house_nonneg _) P (truncated_bound_of_eq_constant ℓ x hPxC)
+    refine ⟨P', fun μ hμ => (hPNew μ hμ).trans (hPxC μ hμ), polynomial_weight_bound_mono2 (by omega) ?_ hPEstimate⟩
     have hT : 30 * ((m + 1 : ℕ) : ℝ) ^ 3 * ((r : ℝ) + dual_core_variant F) ≤ presentationLiftBound F n := by
       unfold presentationLiftBound
       exact_mod_cast cubic_size_le_power_bound hm' hr hg

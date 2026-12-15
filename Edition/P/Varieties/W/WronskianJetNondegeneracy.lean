@@ -22,15 +22,15 @@ def firstJet (D : Fin n → Derivation k R R) (f : R) : Fin (n + 1) → R := Fin
 theorem spanningFamily {ι : Type} {f : ι → R} (hfNe4 : f ≠ 0) (top : IntermediateField.adjoin k {w | ∃ i j, w = f i / f j} = ⊤) (du : ∀ a b, D a (y b) = if a = b then 1 else 0) :
     ∃ S : Fin (n + 1) → ι, (Matrix.of fun i => firstJet D (f (S i))).det ≠ 0 := by
   have li : LinearIndependent R fun b i => firstJet D (f i) b := Fintype.linearIndependent_iff.2 fun v h => by
-    have haStep : ∀ w, (∑ a, v (.succ a) • D a) w = ∑ a, v (.succ a) * D a w := fun w =>
+    have hSumApply : ∀ w, (∑ a, v (.succ a) • D a) w = ∑ a, v (.succ a) * D a w := fun w =>
       (congrFun (map_sum (Derivation.coeFnAddMonoidHom (R := k) (A := R) (M := R)) _ _) w).trans (Finset.sum_apply _ _ _)
     have e : ∀ i, (∑ a, v (.succ a) • D a) (f i) = -v 0 * f i := fun i => by
       have := congrFun h i
       simp [firstJet, Fin.sum_univ_succ] at this
-      rw [haStep]
+      rw [hSumApply]
       linear_combination this
     have z : ∀ w, (∑ a, v (.succ a) • D a) w = 0 := fun w => by
-      clear haStep
+      clear hSumApply
       generalize ∑ a, v (.succ a) • D a = δ at e
       induction (top.ge trivial : w ∈ _) using IntermediateField.adjoin_induction with
       | mem _ h => obtain ⟨i, j, rfl⟩ := h; rw [δ.leibniz_div, e, e]; simp [mul_left_comm, mul_comm]
@@ -39,7 +39,7 @@ theorem spanningFamily {ι : Type} {f : ι → R} (hfNe4 : f ≠ 0) (top : Inter
       | inv a _ p => rw [δ.leibniz_inv, p, smul_zero]
       | mul a b _ _ p q => rw [δ.leibniz, p, q, smul_zero, smul_zero, add_zero]
     obtain ⟨i, n⟩ := Function.ne_iff.1 hfNe4
-    exact Fin.cases (neg_eq_zero.1 ((mul_eq_zero.1 ((e i).symm.trans (z _))).resolve_right n)) fun a => by simpa [du] using (haStep _).symm.trans (z (y a))
+    exact Fin.cases (neg_eq_zero.1 ((mul_eq_zero.1 ((e i).symm.trans (z _))).resolve_right n)) fun a => by simpa [du] using (hSumApply _).symm.trans (z (y a))
   by_contra! c
   have := MultilinearMap.ext_of_span_eq_top (φ := (detRowAlternating (n := Fin (n + 1)) (R := R)).toMultilinearMap) (φ' := 0)
     (fun _ => span_flip_eq_top_iff_linearIndependent.2 li) c

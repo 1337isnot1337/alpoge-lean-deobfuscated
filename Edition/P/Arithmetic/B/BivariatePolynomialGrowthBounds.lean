@@ -131,22 +131,22 @@ theorem homogeneous_eval_size_le {S : Type} [CommRing S] [Algebra R S] (μ : Rin
     (hq : ν.importedPlaneHeightTheorem.size q ≤ G^[i] b) (hx : μ.size x ≤ G^[i] b) (hy : μ.size y ≤ G^[i] b) (hz : μ.size z ≤ G^[i] b) :
     μ.size (homogeneousEval4 d q x y z) ≤ G^[i + 8] b := by
   unfold homogeneousEval4
-  have hBasicBound : d + 1 ≤ G^[i + 1] b :=
+  have hSuccLe : d + 1 ≤ G^[i + 1] b :=
     le_trans (by simp) (hG.mul_le_next_iterate2 (i := i) (b := b) (x := d + 1) (y := 1) (by omega) (by omega))
   refine hG.up (μ.val_sum_le_log_card hG (i := i + 7) ?_ fun j hj => μ.val_sum_le_log_card hG (i := i + 6) ?_ fun k hk => ?_) (by omega)
   · rw [Finset.card_range]
-    exact hG.up hBasicBound (by omega)
+    exact hG.up hSuccLe (by omega)
   · rw [Finset.card_range]
-    exact hG.up ((Nat.sub_le _ _).trans hBasicBound) (by omega)
+    exact hG.up ((Nat.sub_le _ _).trans hSuccLe) (by omega)
   · have hj' := Finset.mem_range.mp hj
     have hk' := Finset.mem_range.mp hk
-    have hjBound2 : j ≤ G^[i + 2] b := hG.up ((show j ≤ d by omega).trans hd) (by omega)
-    have projHeight_factorial : k ≤ G^[i + 2] b := hG.up ((show k ≤ d by omega).trans hd) (by omega)
-    have hZAux2 : d - k - j ≤ G^[i + 2] b := hG.up ((show d - k - j ≤ d by omega).trans hd) (by omega)
+    have hjLe : j ≤ G^[i + 2] b := hG.up ((show j ≤ d by omega).trans hd) (by omega)
+    have hkLe : k ≤ G^[i + 2] b := hG.up ((show k ≤ d by omega).trans hd) (by omega)
+    have hDiffLe : d - k - j ≤ G^[i + 2] b := hG.up ((show d - k - j ≤ d by omega).trans hd) (by omega)
     have ha : μ.size (algebraMap R S ((q.coeff j).coeff k)) ≤ G^[i + 2] b := (hμ _).trans (ν.coeff_coeff_size_le hG hq k j)
-    have hy' := μ.twice_pow_le hG (hG.up hy (show i ≤ i + 2 by omega)) projHeight_factorial
-    have hz' := μ.twice_pow_le hG (hG.up hz (show i ≤ i + 2 by omega)) hjBound2
-    have hx' := μ.twice_pow_le hG (hG.up hx (show i ≤ i + 2 by omega)) hZAux2
+    have hy' := μ.twice_pow_le hG (hG.up hy (show i ≤ i + 2 by omega)) hkLe
+    have hz' := μ.twice_pow_le hG (hG.up hz (show i ≤ i + 2 by omega)) hjLe
+    have hx' := μ.twice_pow_le hG (hG.up hx (show i ≤ i + 2 by omega)) hDiffLe
     have h1 := μ.val_prod_le_add hG (hG.up ha (show i + 2 ≤ i + 3 by omega)) hy'
     have h2 := μ.val_prod_le_add hG h1 (hG.up hz' (by omega))
     exact μ.val_prod_le_add hG h2 (hG.up hx' (by omega))

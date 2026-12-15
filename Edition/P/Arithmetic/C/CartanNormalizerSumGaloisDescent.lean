@@ -8,7 +8,7 @@ public import P.Arithmetic.A.AveragedThetaValueStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open StatementData ArithmeticResults Matrix
 open scoped MatrixGroups Classical
@@ -78,10 +78,10 @@ theorem commute_or_neg_of_signed_action {M : Type*} [AddCommGroup M] (e : (Fin 2
 
 theorem anisotropic_traceless_conjugate {J P Q : Matrix (Fin 2) (Fin 2) (ZMod p)} (hPQ : P * Q = 1) (hIndexJ : IsAnisotropicTraceless J) :
     IsAnisotropicTraceless (Q * J * P) := by
-  have hDetAux4 : (Q * J * P).det = J.det := by
+  have hDetConjugate : (Q * J * P).det = J.det := by
     rw [Matrix.det_mul, Matrix.det_mul, mul_comm, ← mul_assoc, ← Matrix.det_mul, hPQ, Matrix.det_one,
       one_mul]
-  refine ⟨?_, fun a => hDetAux4 ▸ hIndexJ.2 a⟩
+  refine ⟨?_, fun a => hDetConjugate ▸ hIndexJ.2 a⟩
   rw [Matrix.trace_mul_cycle, hPQ, Matrix.one_mul]
   exact hIndexJ.1
 
@@ -113,7 +113,7 @@ theorem exists_weil_entry_preimage_in_adjoin {F K : Type*} [Field F] [Field K] [
     ∃ c ∈ IntermediateField.adjoin F {ζ}, ι c = ρ g x y := by
   have hmem := hρ.2.1 g x y
   rw [cyclotomicIntegers, ← hζ, ← Set.image_singleton, ← RingHom.map_closure] at hmem
-  obtain ⟨d, hd, hImageEq14⟩ := hmem
+  obtain ⟨d, hd, hDSpec⟩ := hmem
   have hp : (p : K) ≠ 0 := by
     intro h0
     have : ((p : ℂ)) = 0 := by rw [← map_natCast ι, h0, map_zero]
@@ -123,18 +123,18 @@ theorem exists_weil_entry_preimage_in_adjoin {F K : Type*} [Field F] [Field K] [
     have hle : Subring.closure {ζ} ≤ (IntermediateField.adjoin F {ζ}).toSubalgebra.toSubring :=
       Subring.closure_le.mpr (Set.singleton_subset_iff.mpr (IntermediateField.mem_adjoin_simple_self F ζ))
     exact hle hd
-  · have hCp : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-    rw [map_div₀, map_pow, map_natCast, hImageEq14]
+  · have hPCastNeZero : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
+    rw [map_div₀, map_pow, map_natCast, hDSpec]
     field_simp
 
 end NormalizerSumGaloisDescent
 
 open NormalizerSumGaloisDescent in
 theorem normalizer_sum_galois_descent : NormalizerSumGaloisDescent := by
-  intro hExtensionInput F _ _ W p n s k _ κ ρ ι τ μ hΔ hp20 hT hS hW hM hNN
-  obtain ⟨e, f, ζ, ⟨he, preliminary_input_proof⟩, hf, hζ, hσ⟩ := hExtensionInput F W p n s k κ ρ ι τ μ hΔ hp20 hT hS hW hM
+  intro hExtensionInput F _ _ W p n s k _ κ ρ ι τ μ hΔ hTwentyLeP hT hS hW hM hNN
+  obtain ⟨e, f, ζ, ⟨he, hECompat⟩, hf, hζ, hσ⟩ := hExtensionInput F W p n s k κ ρ ι τ μ hΔ hTwentyLeP hT hS hW hM
   obtain ⟨e₀, J₀, ⟨he₀, -⟩, hJ₀, hN⟩ := hNN
-  have hr : ∀ a, e₀ a ∈ e.range := fun a => preliminary_input_proof _ (by
+  have hr : ∀ a, e₀ a ∈ e.range := fun a => hECompat _ (by
     rw [← map_nsmul, show p • a = 0 from funext fun i => by simp [nsmul_eq_mul], map_zero])
   obtain ⟨φ, hφ⟩ := exists_linearEquiv_of_range_subset e e₀ he he₀ hr
   set P := (LinearMap.toMatrix' (φ : (Fin 2 → ZMod p) →ₗ[ZMod p] (Fin 2 → ZMod p)))ᵀ with hPEq
@@ -151,40 +151,40 @@ theorem normalizer_sum_galois_descent : NormalizerSumGaloisDescent := by
   have hIndexJ : IsAnisotropicTraceless J := anisotropic_traceless_conjugate hPQ hJ₀
   have hprim : IsPrimitiveRoot ζ p := isPrimitiveRoot_of_map_stdAddChar ι ζ hζ
   set K := IntermediateField.adjoin F {ζ} with hKDef
-  choose c hCastC hc using exists_weil_entry_preimage_in_adjoin (F := F) ι ζ hζ ρ hW
+  choose c hcSpec10 hc using exists_weil_entry_preimage_in_adjoin (F := F) ι ζ hζ ρ hW
   let Z : ((Fin 3 → ZMod p) → AlgebraicClosure F) → (Fin 3 → ZMod p) → AlgebraicClosure F :=
     fun h x => ∑ m ∈ cartanNormalizer J, ∑ y, (∏ i, c m (x i) (y i)) * h y
-  have hDataZ : ∀ h x, ι (Z h x) = ∑ m ∈ cartanNormalizer J, tensorAction ρ m (fun y => ι (h y)) x := by
+  have hMapZSum : ∀ h x, ι (Z h x) = ∑ m ∈ cartanNormalizer J, tensorAction ρ m (fun y => ι (h y)) x := by
     intro h x
     simp only [Z, tensorAction, map_sum, map_mul, map_prod, hc]
   have hfix : ∀ σ ∈ K.fixingSubgroup, ∀ x, σ (Z f x) = Z f x := by
-    intro σ hSigmaBase x
-    have hSigma4 : ∀ a ∈ K, σ a = a := fun a ha => (IntermediateField.mem_fixingSubgroup_iff _ _).mp hSigmaBase a ha
-    obtain ⟨t, g, hZetaTAux, hg, hfg⟩ := hσ σ
-    rw [hSigma4 ζ (IntermediateField.mem_adjoin_simple_self F ζ)] at hZetaTAux
-    obtain rfl : t = 1 := exponent_eq_one_of_root_fixed hprim hZetaTAux
+    intro σ hMemFixingSubgroup x
+    have hFixesK : ∀ a ∈ K, σ a = a := fun a ha => (IntermediateField.mem_fixingSubgroup_iff _ _).mp hMemFixingSubgroup a ha
+    obtain ⟨t, g, hSigmaZeta, hg, hfg⟩ := hσ σ
+    rw [hFixesK ζ (IntermediateField.mem_adjoin_simple_self F ζ)] at hSigmaZeta
+    obtain rfl : t = 1 := exponent_eq_one_of_root_fixed hprim hSigmaZeta
     have hg' : ∀ u, galoisAction W σ (e u) = e (u ᵥ* g.1) := fun u => by
       rw [hg]; congr 2; funext i; fin_cases i <;> simp
     obtain ⟨sg, hsg⟩ := hN σ
-    have hJPow : ∀ u, galoisAction W σ (e (u ᵥ* J)) = (sg : ℤ) • e ((u ᵥ* g.1) ᵥ* J) := by
+    have hActionOnEJ : ∀ u, galoisAction W σ (e (u ᵥ* J)) = (sg : ℤ) • e ((u ᵥ* g.1) ᵥ* J) := by
       intro u
       have h := hsg (u ᵥ* Q) ((u ᵥ* g.1) ᵥ* Q) (by rw [hE0, hE0, hQP, hQP, hg'])
       rw [hE0, hE0] at h
       simpa only [hJDef2, ← Matrix.vecMul_vecMul] using h
-    have hgEq2 : g ∈ cartanNormalizer J := by
+    have hMemNormalizer : g ∈ cartanNormalizer J := by
       simp only [cartanNormalizer, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact commute_or_neg_of_signed_action e he (galoisAction W σ) g.1 J sg hg' hJPow
+      exact commute_or_neg_of_signed_action e he (galoisAction W σ) g.1 J sg hg' hActionOnEJ
     have hSigmaZ : σ (Z f x) = Z (fun y => σ (f y)) x := by
       simp only [Z, map_sum, map_mul, map_prod]
       refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun y _ => ?_
       congr 1
-      exact Finset.prod_congr rfl fun i _ => hSigma4 _ (hCastC _ _ _)
+      exact Finset.prod_congr rfl fun i _ => hFixesK _ (hcSpec10 _ _ _)
     apply ι.injective
-    rw [hSigmaZ, hDataZ, hDataZ]
+    rw [hSigmaZ, hMapZSum, hMapZSum]
     simp_rw [hfg]
     rw [show (fun y => tensorAction ρ g (fun y => ι (f y)) y) = tensorAction ρ g (fun y => ι (f y)) from rfl]
     simp_rw [tensor_action_comp2]
-    exact sum_normalizer_mul_right hgEq2 (fun m => tensorAction ρ m (fun y => ι (f y)) x)
+    exact sum_normalizer_mul_right hMemNormalizer (fun m => tensorAction ρ m (fun y => ι (f y)) x)
   have hmem : ∀ x, Z f x ∈ K := by
     intro x
     rw [← InfiniteGalois.fixedField_fixingSubgroup K]
@@ -195,10 +195,10 @@ theorem normalizer_sum_galois_descent : NormalizerSumGaloisDescent := by
     ι.comp (algebraMap K (AlgebraicClosure F)), fun x => ⟨Z f x, hmem x⟩,
     hprim.intermediateField_adjoin_isCyclotomicExtension F, hIndexJ, fun a => rfl, fun x => ?_⟩
   show ι (Z f x) = _
-  rw [hDataZ]
+  rw [hMapZSum]
   simp only [hf, averageOverNormalizer, tensorAction, Finset.sum_apply, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun y _ => ?_
   ring
 
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

@@ -18,7 +18,7 @@ variable {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algeb
 theorem aeval_deriv_minpoly_mem_different (x : 𝓞 L) (hx : IntermediateField.adjoin F {(x : L)} = ⊤) :
     aeval x (derivative (minpoly ℤ x)) ∈ differentIdeal (𝓞 F) (𝓞 L) := by
   have hxF : IsIntegral (𝓞 F) x := Algebra.IsIntegral.isIntegral x
-  have hXBound4 : IsIntegral ℤ x := Algebra.IsIntegral.isIntegral x
+  have hIntegral93 : IsIntegral ℤ x := Algebra.IsIntegral.isIntegral x
   have hdvd : minpoly (𝓞 F) x ∣ (minpoly ℤ x).map (algebraMap ℤ (𝓞 F)) :=
     minpoly.isIntegrallyClosed_dvd hxF (by rw [aeval_map_algebraMap, minpoly.aeval])
   obtain ⟨h, hh⟩ := hdvd
@@ -33,11 +33,11 @@ theorem aeval_deriv_minpoly_mem_different (x : 𝓞 L) (hx : IntermediateField.a
   exact Ideal.mul_mem_right _ _ hmem
 
 theorem aeval_deriv_minpoly_ne_zero (x : 𝓞 L) : aeval x (derivative (minpoly ℤ x)) ≠ 0 := by
-  have hXBound4 : IsIntegral ℤ x := Algebra.IsIntegral.isIntegral x
-  have hxL : IsIntegral ℤ (x : L) := hXBound4.map (IsScalarTower.toAlgHom ℤ (𝓞 L) L)
+  have hIntegral93 : IsIntegral ℤ x := Algebra.IsIntegral.isIntegral x
+  have hxL : IsIntegral ℤ (x : L) := hIntegral93.map (IsScalarTower.toAlgHom ℤ (𝓞 L) L)
   intro h0
-  have hNonzero := (Algebra.IsSeparable.isSeparable ℚ (x : L)).aeval_derivative_ne_zero (minpoly.aeval ℚ (x : L))
-  apply hNonzero
+  have hDerivNe := (Algebra.IsSeparable.isSeparable ℚ (x : L)).aeval_derivative_ne_zero (minpoly.aeval ℚ (x : L))
+  apply hDerivNe
   have hm : minpoly ℤ (x : L) = minpoly ℤ x :=
     minpoly.algebraMap_eq (FaithfulSMul.algebraMap_injective (𝓞 L) L) x
   rw [minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hxL, derivative_map, aeval_map_algebraMap, hm]
@@ -47,13 +47,13 @@ theorem aeval_deriv_minpoly_ne_zero (x : 𝓞 L) : aeval x (derivative (minpoly 
 theorem norm_minpoly_root_le_of_embeddings {x : L} (hxL : IsIntegral ℤ x) {B : ℝ} (hB : ∀ σ : L →ₐ[ℚ] ℂ, ‖σ x‖ ≤ B) :
     ∀ z ∈ ((minpoly ℤ x).map (algebraMap ℤ ℂ)).roots, ‖z‖ ≤ B := by
   intro z hz
-  have hZero : aeval z (minpoly ℤ x) = 0 := by
+  have hRootZ : aeval z (minpoly ℤ x) = 0 := by
     rw [mem_roots', IsRoot.def, eval_map_algebraMap] at hz
     exact hz.2
-  have hZero2 : aeval z (minpoly ℚ x) = 0 := by
-    rw [minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hxL, aeval_map_algebraMap, hZero]
+  have hRootQ : aeval z (minpoly ℚ x) = 0 := by
+    rw [minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hxL, aeval_map_algebraMap, hRootZ]
   obtain ⟨σ, hσ⟩ := IntermediateField.exists_algHom_of_splits_of_aeval
-    (fun s => ⟨Algebra.IsIntegral.isIntegral s, IsAlgClosed.splits _⟩) hZero2
+    (fun s => ⟨Algebra.IsIntegral.isIntegral s, IsAlgClosed.splits _⟩) hRootQ
   rw [← hσ]
   exact hB σ
 
@@ -64,7 +64,7 @@ theorem norm_embed_deriv_minpoly_le {x : L} (hxL : IsIntegral ℤ x) {B : ℝ} (
       (finrank ℚ L : ℝ) ^ 2 * 2 ^ finrank ℚ L * B ^ finrank ℚ L := by
   set P := minpoly ℤ x with hP
   set d := finrank ℚ L
-  have hMon : P.Monic := minpoly.monic hxL
+  have hPMonic : P.Monic := minpoly.monic hxL
   have hdP : P.natDegree ≤ d := by
     rw [hP, ← (minpoly.monic hxL).natDegree_map (algebraMap ℤ ℚ),
       ← minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hxL]
@@ -72,19 +72,19 @@ theorem norm_embed_deriv_minpoly_le {x : L} (hxL : IsIntegral ℤ x) {B : ℝ} (
   have hDegPos : 1 ≤ P.natDegree := (minpoly.natDegree_pos hxL).nat_succ_le
   have hroots := norm_minpoly_root_le_of_embeddings hxL hB
   set Q := P.map (algebraMap ℤ ℂ) with hQ
-  have hQAux : Q.natDegree = P.natDegree := hMon.natDegree_map _
+  have hDegEq : Q.natDegree = P.natDegree := hPMonic.natDegree_map _
   have hcoeff : ∀ i, ‖Q.coeff i‖ ≤ B ^ (P.natDegree - i) * P.natDegree.choose i := fun i =>
-    coeff_le_of_roots_le i hMon (IsAlgClosed.splits _) hroots
+    coeff_le_of_roots_le i hPMonic (IsAlgClosed.splits _) hroots
   have hz : ‖σ x‖ ≤ B := hB σ
-  have hVal2 : σ (aeval x (derivative P)) = eval (σ x) (derivative Q) := by
+  have hSigmaEq : σ (aeval x (derivative P)) = eval (σ x) (derivative Q) := by
     have h := (aeval_algHom_apply (σ.restrictScalars ℤ) x (derivative P)).symm
     rw [AlgHom.coe_restrictScalars'] at h
     rw [h, hQ, derivative_map, eval_map_algebraMap]
-  rw [hVal2]
+  rw [hSigmaEq]
   have hlt : (derivative Q).natDegree < P.natDegree := by
-    rw [← hQAux]; exact natDegree_derivative_lt (by omega)
+    rw [← hDegEq]; exact natDegree_derivative_lt (by omega)
   rw [eval_eq_sum_range' hlt]
-  have hPointwise : ∀ i ∈ Finset.range P.natDegree, ‖(derivative Q).coeff i * σ x ^ i‖ ≤
+  have hCoeffBound : ∀ i ∈ Finset.range P.natDegree, ‖(derivative Q).coeff i * σ x ^ i‖ ≤
       (d : ℝ) * 2 ^ d * B ^ d := by
     intro i hi
     rw [Finset.mem_range] at hi
@@ -107,7 +107,7 @@ theorem norm_embed_deriv_minpoly_le {x : L} (hxL : IsIntegral ℤ x) {B : ℝ} (
       _ ≤ (d : ℝ) * 2 ^ d * B ^ d := by gcongr
   calc ‖∑ i ∈ Finset.range P.natDegree, (derivative Q).coeff i * σ x ^ i‖
       ≤ ∑ i ∈ Finset.range P.natDegree, ‖(derivative Q).coeff i * σ x ^ i‖ := norm_sum_le _ _
-    _ ≤ ∑ _i ∈ Finset.range P.natDegree, (d : ℝ) * 2 ^ d * B ^ d := Finset.sum_le_sum hPointwise
+    _ ≤ ∑ _i ∈ Finset.range P.natDegree, (d : ℝ) * 2 ^ d * B ^ d := Finset.sum_le_sum hCoeffBound
     _ = P.natDegree * ((d : ℝ) * 2 ^ d * B ^ d) := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
     _ ≤ d * ((d : ℝ) * 2 ^ d * B ^ d) := by gcongr
     _ = (d : ℝ) ^ 2 * 2 ^ d * B ^ d := by ring
@@ -139,8 +139,8 @@ theorem abs_discr_le_of_integral_generator (x : 𝓞 L) (hx : IntermediateField.
           rw [hyL]
           exact norm_embed_deriv_minpoly_le hxL hB1 hB σ
       _ = _ := by rw [Finset.prod_const, Finset.card_univ, AlgHom.card]
-  have hIdentity12 := natAbs_discr_eq_absNorm_differentIdeal_mul_natAbs_discr_pow F (𝓞 F) L (𝓞 L)
-  rw [hIdentity12]
+  have hDiscr := natAbs_discr_eq_absNorm_differentIdeal_mul_natAbs_discr_pow F (𝓞 F) L (𝓞 L)
+  rw [hDiscr]
   push_cast
   gcongr
   exact (Nat.cast_le.2 hD).trans hN

@@ -33,10 +33,10 @@ private theorem exists_integral_weierstrass_model (E : WeierstrassCurve ℚ) :
     by rw [hD]; ring⟩
   obtain ⟨n₄, h₄⟩ := exists_int_eq_mul_of_den_dvd E.a₄ (D := D) ⟨E.a₁.den * E.a₂.den * E.a₃.den * E.a₆.den,
     by rw [hD]; ring⟩
-  obtain ⟨hSummable, h₆⟩ := exists_int_eq_mul_of_den_dvd E.a₆ (D := D) ⟨E.a₁.den * E.a₂.den * E.a₃.den * E.a₄.den,
+  obtain ⟨hDen, h₆⟩ := exists_int_eq_mul_of_den_dvd E.a₆ (D := D) ⟨E.a₁.den * E.a₂.den * E.a₃.den * E.a₄.den,
     by rw [hD]; ring⟩
   refine ⟨⟨Units.mk0 (D : ℚ)⁻¹ (inv_ne_zero hD0), 0, 0, 0⟩,
-    ⟨n₁, n₂ * D, n₃ * D ^ 2, n₄ * D ^ 3, hSummable * D ^ 5⟩, ?_⟩
+    ⟨n₁, n₂ * D, n₃ * D ^ 2, n₄ * D ^ 3, hDen * D ^ 5⟩, ?_⟩
   ext <;> simp [variableChange_a₁, variableChange_a₂, variableChange_a₃, variableChange_a₄,
     variableChange_a₆, h₁, h₂, h₃, h₄, h₆] <;> ring
 

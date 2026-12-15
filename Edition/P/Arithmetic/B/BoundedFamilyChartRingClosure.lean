@@ -106,7 +106,7 @@ theorem trace_prod_triv_coeff_mem (hT : ChartTreeHypotheses) (η : s.LineIndex) 
     (fun o => ((((V.C o).selectedLineFrames hT).frame η).tracePoly
       (∏ a, (((V.C o).selectedLineFrames hT).frame η).triv k (b a o) ^ γ a)).coeff i) ∈
         heightControlledRing (fun o => (V.X o).F) V.J := by
-  rcases isEmpty_or_nonempty Ω with hOmegaPos | ⟨⟨pt0⟩⟩
+  rcases isEmpty_or_nonempty Ω with hEmpty | ⟨⟨basePoint35⟩⟩
   · convert zero_mem (heightControlledRing (fun o => (V.X o).F) V.J)
   have hu : (fun o => ∏ a, ((V.C o).eventual_base_mem η).triv k (b a o) ^ γ a) ∈ V.chartRing3 (s.lineChart η) := by
     refine V.chartRing_le_chartRing s.σ.baseChart _ ?_
@@ -115,12 +115,12 @@ theorem trace_prod_triv_coeff_mem (hT : ChartTreeHypotheses) (η : s.LineIndex) 
     simp [Finset.prod_apply]
   have hreg : ∀ o, ((V.C o).eventual_base_mem η).IsIntegralOverParameter (∏ a, ((V.C o).eventual_base_mem η).triv k (b a o) ^ γ a) := fun o =>
     IsIntegral.prod _ fun a _ => (((V.C o).pluricanonical_frame_bounds hT k).isBounded η (b a o) ((hb a).mem o)).1.pow _
-  obtain ⟨G, hGAux2, hG⟩ := V.exists_monic_common_lift (s.lineChart η)
-  have hdeg : G.natDegree = s.σ.chartDegree2 := by
-    rw [← hGAux2.natDegree_map (mapRingHom (heightControlledRing.value2 pt0)), ← hG pt0,
-      ((V.C pt0).localCharts _).natDegree_eq3 s.σ.two_le]
+  obtain ⟨G, hGMonic, hG⟩ := V.exists_monic_common_lift (s.lineChart η)
+  have hNatDeg : G.natDegree = s.σ.chartDegree2 := by
+    rw [← hGMonic.natDegree_map (mapRingHom (heightControlledRing.value2 basePoint35)), ← hG basePoint35,
+      ((V.C basePoint35).localCharts _).natDegree_eq3 s.σ.two_le]
     rfl
-  have hGEstimate : MonicOfDegree s.σ.chartDegree2 G := ⟨by rw [← hdeg]; exact hGAux2.coeff_natDegree, hdeg.le⟩
+  have hMonicDeg : MonicOfDegree s.σ.chartDegree2 G := ⟨by rw [← hNatDeg]; exact hGMonic.coeff_natDegree, hNatDeg.le⟩
   have hn : 0 < s.σ.chartDegree2 := by
     have := s.σ.two_le
     unfold RectangleRepresentation.chartDegree2
@@ -131,20 +131,20 @@ theorem trace_prod_triv_coeff_mem (hT : ChartTreeHypotheses) (η : s.LineIndex) 
     exact ((V.C o).localCharts _).plane_model
   rcases η with c | v
   · let L : PlaneCoordinateData Empty V.coefficientRing := ⟨G, Polynomial.X, 0, 1, 1, 1, Empty.elim, Empty.elim⟩
-    exact tracePoly_coeff_mem (L := L) hn one_pos ⟨hGEstimate, ⟨coeff_X_one, natDegree_X_le⟩, mul_one 1⟩
+    exact tracePoly_coeff_mem (L := L) hn one_pos ⟨hMonicDeg, ⟨coeff_X_one, natDegree_X_le⟩, mul_one 1⟩
       hxy (fun o => by simp [L, PlaneCoordinateData.filtrationRingMap, PlaneCoordinateData.coord2, PlaneCoordinateData.coordPoly3, ChartFrameData.eventual_base_mem,
         ChartFrameData.lineParameter2, WeightedBasisSetup.lineChart]) hu hreg i
-  · obtain ⟨Q, hQAux, hQ⟩ := V.exists_lift_of_natDegree_le
+  · obtain ⟨Q, hQ2, hQ⟩ := V.exists_lift_of_natDegree_le
     have ha := V.value_mem_filtration
-    have hNonzero : ∀ o, (V.C o).a v.1.2.2 - (V.C o).a v.1.2.1 ≠ 0 := fun o =>
+    have hDiffNe : ∀ o, (V.C o).a v.1.2.2 - (V.C o).a v.1.2.1 ≠ 0 := fun o =>
       sub_ne_zero.2 ((V.C o).injective.ne (Ne.symm v.2.1))
     let L : PlaneCoordinateData Empty V.coefficientRing := ⟨G, Q, ⟨_, ha v.1.2.1⟩, ⟨_, sub_mem (ha v.1.2.2) (ha v.1.2.1)⟩,
       ⟨_, heightControlledRing.inv_mem_regularSubalgebra (sub_mem (ha v.1.2.2) (ha v.1.2.1))⟩, 1, Empty.elim, Empty.elim⟩
-    have hQEq : MonicOfDegree s.β.d Q := ⟨Subtype.ext <| funext fun o => by
-      simpa [coeff_map, (V.C o).monic.1] using congrArg (fun P => P.coeff s.β.d) (hQ o), hQAux⟩
+    have hQMonic : MonicOfDegree s.β.d Q := ⟨Subtype.ext <| funext fun o => by
+      simpa [coeff_map, (V.C o).monic.1] using congrArg (fun P => P.coeff s.β.d) (hQ o), hQ2⟩
     have hunit : L.ρ * L.leadingCoeff2 = 1 := Subtype.ext <| funext fun o => by
-      simp [L, hNonzero o]
-    exact tracePoly_coeff_mem (L := L) hn s.β.d_pos ⟨hGEstimate, hQEq, hunit⟩
+      simp [L, hDiffNe o]
+    exact tracePoly_coeff_mem (L := L) hn s.β.d_pos ⟨hMonicDeg, hQMonic, hunit⟩
       hxy (fun o => by simp [L, PlaneCoordinateData.filtrationRingMap, PlaneCoordinateData.coord2, PlaneCoordinateData.coordPoly3, ChartFrameData.eventual_base_mem,
         ChartFrameData.lineParameter2, WeightedBasisSetup.lineChart, hQ, div_eq_inv_mul]) hu hreg i
 

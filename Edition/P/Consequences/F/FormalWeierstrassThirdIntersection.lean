@@ -49,10 +49,10 @@ theorem exists_formal_third_intersection : FormalThirdIntersectionExists := by
       C W.a₂ * (t₁ + t₂) * w₁ + C W.a₄ * w₁ ^ 2 := ⟨_, rfl⟩
   obtain ⟨u, hu⟩ : ∃ u, u = C W.a₁ * t₂ + C W.a₂ * t₂ ^ 2 + C W.a₃ * (w₁ + w₂) +
       C W.a₄ * t₂ * (w₁ + w₂) + C W.a₆ * (w₁ ^ 2 + w₁ * w₂ + w₂ ^ 2) - 1 := ⟨_, rfl⟩
-  have hAux4 : constantCoeff u = ((-1 : Aˣ) : A) := by simp [hu, hP₂, hQ₁, hQ₂]
-  have huv := mul_invOfUnit u (-1) hAux4
-  obtain ⟨v, hWitness⟩ : ∃ v, v = invOfUnit u (-1) := ⟨_, rfl⟩
-  rw [← hWitness] at huv
+  have hConstCoeffU : constantCoeff u = ((-1 : Aˣ) : A) := by simp [hu, hP₂, hQ₁, hQ₂]
+  have huv := mul_invOfUnit u (-1) hConstCoeffU
+  obtain ⟨v, hvDef⟩ : ∃ v, v = invOfUnit u (-1) := ⟨_, rfl⟩
+  rw [← hvDef] at huv
   obtain ⟨l, hl⟩ : ∃ l, l = -g * v := ⟨_, rfl⟩
   obtain ⟨n, hn⟩ : ∃ n, n = w₁ - l * t₁ := ⟨_, rfl⟩
   have hl₀ : constantCoeff l = 0 := by simp [hl, hg, hP₁, hP₂, hQ₁]
@@ -67,11 +67,11 @@ theorem exists_formal_third_intersection : FormalThirdIntersectionExists := by
   obtain ⟨c₂, hc₂⟩ : ∃ c₂, c₂ = C W.a₁ * l + C W.a₂ * n + C W.a₃ * l ^ 2 + 2 * C W.a₄ * l * n +
       3 * C W.a₆ * l ^ 2 * n := ⟨_, rfl⟩
   have hConstC3 : constantCoeff c₃ = ((1 : Aˣ) : A) := by simp [hc₃, hl₀]
-  have hcSpec := mul_invOfUnit c₃ 1 hConstC3
-  obtain ⟨v₃, hgThreeValLe⟩ : ∃ v₃, v₃ = invOfUnit c₃ 1 := ⟨_, rfl⟩
-  rw [← hgThreeValLe] at hcSpec
+  have hMulInv := mul_invOfUnit c₃ 1 hConstC3
+  obtain ⟨v₃, hv3Def⟩ : ∃ v₃, v₃ = invOfUnit c₃ 1 := ⟨_, rfl⟩
+  rw [← hv3Def] at hMulInv
   obtain ⟨t₃, ht₃⟩ : ∃ t₃, t₃ = -c₂ * v₃ - t₁ - t₂ := ⟨_, rfl⟩
-  have h₃ : c₂ = -c₃ * (t₁ + t₂ + t₃) := by linear_combination c₃ * ht₃ - c₂ * hcSpec
+  have h₃ : c₂ = -c₃ * (t₁ + t₂ + t₃) := by linear_combination c₃ * ht₃ - c₂ * hMulInv
   have hConstT3 : constantCoeff t₃ = 0 := by simp [ht₃, hc₂, hl₀, hn₀, hP₁, hQ₁]
   rw [hc₂, hc₃] at h₃
   obtain ⟨e₂, e₃, e₄⟩ := third_intersection_cubic_identity (C W.a₁) (C W.a₂) (C W.a₃) (C W.a₄) (C W.a₆) t₁ t₂ t₃ w₁ w₂

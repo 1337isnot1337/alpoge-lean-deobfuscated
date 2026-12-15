@@ -36,7 +36,7 @@ theorem ideal_sheaf_inputs : IdealHeightPrerequisites where
   local_weil_equation_bound := local_weil_bound_reduction
   hInitialCondition3 := derive_valuation_jacobian_witness
   firstPart := transfer_jacobian_witness_to_places
-  diagonal_specialization := ideal_atlas_inequality_transfer
+  init4 := ideal_atlas_inequality_transfer
   inputBound := ideal_atlas_to_height_transfer
   input_bound_double_exp := remove_auxiliary_ideal
 
@@ -57,11 +57,11 @@ theorem weil_function_exists : WeilFunctionsExist := weil_function_exists_reduct
 theorem unit_weight_criterion : UnitWeightLogCanonicalCriterion :=
   derive_unit_weight_criterion normal_crossing_divisor_exists_holds canonical_divisor_exists basicSubs.embedCoordVars basicSubs.rank
     (basicSubs.slotData (basicSubs.localFrame basicSubs.localData14 basicSubs.localModel basicSubs.localCoordinates
-      basicSubs.localBasis basicSubs.frameData3) basicSubs.fieldData3 (basicSubs.transcendenceBasis basicSubs.exists_regular_denominator)
+      basicSubs.localBasis basicSubs.frameData3) basicSubs.fieldData3 (basicSubs.transcendenceBasis basicSubs.first3)
       basicSubs.parameters basicSubs.rank readCoordinate.wedge)
 
 theorem cotangent_independence_criterion : CotangentLogCanonicalCriterion :=
   derive_cotangent_criterion basicSubs.fieldData3 basicSubs.parameters basicSubs.embedCoordVars
-    (basicSubs.transcendenceBasis basicSubs.exists_regular_denominator) readCoordinate.wedge basicSubs.frameData3 basicSubs.rank ideal_support_and_generators
+    (basicSubs.transcendenceBasis basicSubs.first3) readCoordinate.wedge basicSubs.frameData3 basicSubs.rank ideal_support_and_generators
 
 end ArithmeticCore.Complete2.IdealSheafHeightBounds

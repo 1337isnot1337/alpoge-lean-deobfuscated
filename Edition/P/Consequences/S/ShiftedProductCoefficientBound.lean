@@ -16,10 +16,10 @@ theorem abs_coeff_prod_X_add_le_pow {s : Finset ℕ} {W : ℕ} (hs : s ⊆ Finse
     |(∏ t ∈ s, (X + C (t : ℤ))).coeff i| ≤ ((W ^ s.card : ℕ) : ℤ) := by
   classical
   set P : ℕ[X] := ∏ t ∈ s, (X + C t) with hP
-  have hMapEq12 : P.map (Nat.castRingHom ℤ) = ∏ t ∈ s, (X + C (t : ℤ)) := by
+  have hPMap : P.map (Nat.castRingHom ℤ) = ∏ t ∈ s, (X + C (t : ℤ)) := by
     simp [hP, Polynomial.map_prod]
   have hcoeff : (∏ t ∈ s, (X + C (t : ℤ))).coeff i = (P.coeff i : ℤ) := by
-    rw [← hMapEq12, coeff_map]; rfl
+    rw [← hPMap, coeff_map]; rfl
   have hle : P.coeff i ≤ W ^ s.card := by
     have h1 : P.coeff i ≤ P.eval 1 := by
       rw [eval_eq_sum_range]

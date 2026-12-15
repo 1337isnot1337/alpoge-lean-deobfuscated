@@ -32,11 +32,11 @@ private lemma xRep_neg_eq (P : W.toAffine.Point) : (-P).xRep 0 = P.xRep 0 := by
   rw [Affine.Point.xRep_neg]
 
 private lemma eq_zero_of_prime_and_small_torsion {G : Type} [AddCommGroup G] {p k : ℕ} (hp : p.Prime)
-    (h5 : 5 ≤ p) (hk : k = 2 ∨ k = 3) {R : G} (hR : p • R = 0) (hCast : k • R = 0) : R = 0 := by
+    (h5 : 5 ≤ p) (hk : k = 2 ∨ k = 3) {R : G} (hR : p • R = 0) (hkSmul : k • R = 0) : R = 0 := by
   by_contra h
   have := Fact.mk hp
   have ho : addOrderOf R = p := addOrderOf_eq_prime hR h
-  have hd := addOrderOf_dvd_of_nsmul_eq_zero hCast
+  have hd := addOrderOf_dvd_of_nsmul_eq_zero hkSmul
   rw [ho] at hd
   have := Nat.le_of_dvd (by omega) hd
   omega
@@ -47,7 +47,7 @@ private lemma nsmul_eq_zero_of_dvd {G : Type} [AddCommGroup G] {p n : ℕ} {P : 
 
 private lemma not_dvd_of_norm_form_eq_prime {p : ℕ} (hp : p.Prime) {a b : ℤ}
     (h : a ^ 2 + b ^ 2 = p ∨ a ^ 2 - a * b + b ^ 2 = p) : ¬ (p : ℤ) ∣ b ∧ ¬ (p : ℤ) ∣ a := by
-  have hZAux : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
+  have hPrimeInt2 : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
   have hp1 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hp0 : (0 : ℤ) ≤ p := by positivity
   have both : (p : ℤ) ∣ a → (p : ℤ) ∣ b → False := by
@@ -60,7 +60,7 @@ private lemma not_dvd_of_norm_form_eq_prime {p : ℕ} (hp : p.Prime) {a b : ℤ}
     exact hp.one_lt.ne' (by exact_mod_cast this)
   constructor
   · intro hb
-    refine both (hZAux.dvd_of_dvd_pow (n := 2) ?_) hb
+    refine both (hPrimeInt2.dvd_of_dvd_pow (n := 2) ?_) hb
     rcases h with h | h
     · have : a ^ 2 = p - b ^ 2 := by linear_combination h
       rw [this]; exact dvd_sub dvd_rfl (dvd_pow hb two_ne_zero)
@@ -68,7 +68,7 @@ private lemma not_dvd_of_norm_form_eq_prime {p : ℕ} (hp : p.Prime) {a b : ℤ}
       rw [this]
       exact dvd_sub (dvd_add dvd_rfl (dvd_mul_of_dvd_right hb _)) (dvd_pow hb two_ne_zero)
   · intro ha
-    refine both ha (hZAux.dvd_of_dvd_pow (n := 2) ?_)
+    refine both ha (hPrimeInt2.dvd_of_dvd_pow (n := 2) ?_)
     rcases h with h | h
     · have : b ^ 2 = p - a ^ 2 := by linear_combination h
       rw [this]; exact dvd_sub dvd_rfl (dvd_pow ha two_ne_zero)
@@ -81,7 +81,7 @@ private lemma exists_lt_prime_dvd_linear {p : ℕ} (hp : p.Prime) {a b : ℤ} (h
   have := Fact.mk hp
   refine ⟨((-(a : ZMod p)) * (b : ZMod p)⁻¹).val, ZMod.val_lt _, ?_⟩
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-  have hNonneg6 : (b : ZMod p) ≠ 0 := by
+  have hbNe : (b : ZMod p) ≠ 0 := by
     rwa [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
   push_cast
   rw [ZMod.natCast_zmod_val]
@@ -96,20 +96,20 @@ private lemma iterate_twice_eq_neg_of_x_neg [CharZero K] {p : ℕ} (hp : p.Prime
   by_cases hP : P = 0
   · simp [hP]
   have hx2 : ∀ R : W.toAffine.Point, p • R = 0 → R ≠ 0 → R.xRep 0 ≠ -R.xRep 0 := by
-    intro R hR hRBound h
+    intro R hR hRNe h
     have : R.xRep 0 = 0 := by linear_combination h / 2
-    exact hRBound (eq_zero_of_prime_and_small_torsion hp h5 (Or.inl rfl) hR (hx0 R hRBound this))
+    exact hRNe (eq_zero_of_prime_and_small_torsion hp h5 (Or.inl rfl) hR (hx0 R hRNe this))
   have hfP := hinj P hP
   have hx : (f (f P)).xRep 0 = P.xRep 0 := by rw [hf _ hfP, hf _ hP, neg_neg]
   rcases eq_or_eq_neg_of_xRep_eq2 (hinj _ hfP) hP hx with h | h
   · exfalso
     have hfR : f (f P + P) = f P + P := by rw [map_add, h, add_comm]
-    have hRltP : p • (f P + P) = 0 := by rw [smul_add, ← map_nsmul, hPp, map_zero, zero_add]
+    have hpSmulSum : p • (f P + P) = 0 := by rw [smul_add, ← map_nsmul, hPp, map_zero, zero_add]
     by_cases hR : f P + P = 0
     · have hneg : f P = -P := eq_neg_of_add_eq_zero_left hR
       apply hx2 P hPp hP
       rw [← hf P hP, hneg, xRep_neg_eq]
-    · apply hx2 _ hRltP hR
+    · apply hx2 _ hpSmulSum hR
       conv_lhs => rw [← hfR]
       exact hf _ hR
   · exact h
@@ -127,15 +127,15 @@ private lemma iterate_thrice_eq_or_eq_neg {θ : K} (hθ : θ ^ 2 + θ + 1 = 0)
   linear_combination (θ - 1) * P.xRep 0 * hθ
 
 private lemma iterate_thrice_uniform_sign {G : Type} [AddCommGroup G] {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
-    (f : G →+ G) (hpPow : ∀ P : G, p • P = 0 → f (f (f P)) = P ∨ f (f (f P)) = -P) :
+    (f : G →+ G) (hCubeSign : ∀ P : G, p • P = 0 → f (f (f P)) = P ∨ f (f (f P)) = -P) :
     (∀ P : G, p • P = 0 → f (f (f P)) = P) ∨ (∀ P : G, p • P = 0 → f (f (f P)) = -P) := by
   by_contra h
   push Not at h
   obtain ⟨⟨P₁, hP₁, h₁⟩, ⟨P₂, hP₂, h₂⟩⟩ := h
-  have e₁ : f (f (f P₁)) = -P₁ := (hpPow P₁ hP₁).resolve_left h₁
-  have e₂ : f (f (f P₂)) = P₂ := (hpPow P₂ hP₂).resolve_right h₂
+  have e₁ : f (f (f P₁)) = -P₁ := (hCubeSign P₁ hP₁).resolve_left h₁
+  have e₂ : f (f (f P₂)) = P₂ := (hCubeSign P₂ hP₂).resolve_right h₂
   have h12 : p • (P₁ + P₂) = 0 := by rw [smul_add, hP₁, hP₂, add_zero]
-  rcases hpPow _ h12 with h | h
+  rcases hCubeSign _ h12 with h | h
   · simp only [map_add, e₁, e₂] at h
     have h2 : (2 : ℕ) • P₁ = 0 := by
       calc (2 : ℕ) • P₁ = (P₁ + P₂) - (-P₁ + P₂) := by abel
@@ -150,24 +150,24 @@ private lemma iterate_thrice_uniform_sign {G : Type} [AddCommGroup G] {p : ℕ} 
     exact h₂ (by rw [this]; simp)
 
 private lemma iterate_sum_eq_zero_of_order_three {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) {θ : K}
-    (hThetaLe : θ ≠ 1) (f : W.toAffine.Point →+ W.toAffine.Point)
+    (hThetaNe17 : θ ≠ 1) (f : W.toAffine.Point →+ W.toAffine.Point)
     (hf : ∀ P, P ≠ 0 → (f P).xRep 0 = θ * P.xRep 0)
     (hx0 : ∀ P : W.toAffine.Point, P ≠ 0 → P.xRep 0 = 0 → 3 • P = 0)
-    (hDerivEq9 : ∀ P : W.toAffine.Point, p • P = 0 → f (f (f P)) = P)
+    (hCubeId2 : ∀ P : W.toAffine.Point, p • P = 0 → f (f (f P)) = P)
     {P : W.toAffine.Point} (hPp : p • P = 0) : f (f P) + f P + P = 0 := by
   by_contra hR
   have hfp : ∀ Q : W.toAffine.Point, p • Q = 0 → p • f Q = 0 := fun Q hQ => by
     rw [← map_nsmul, hQ, map_zero]
   have hfR : f (f (f P) + f P + P) = f (f P) + f P + P := by
-    simp only [map_add, hDerivEq9 P hPp]; abel
-  have hRltP : p • (f (f P) + f P + P) = 0 := by
+    simp only [map_add, hCubeId2 P hPp]; abel
+  have hpSmulSum : p • (f (f P) + f P + P) = 0 := by
     rw [smul_add, smul_add, hfp _ (hfp _ hPp), hfp _ hPp, hPp, add_zero, add_zero]
   have hx : (f (f P) + f P + P).xRep 0 = 0 := by
     have h := hf _ hR
     rw [hfR] at h
     have : (θ - 1) * (f (f P) + f P + P).xRep 0 = 0 := by linear_combination -h
-    exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hThetaLe)
-  exact hR (eq_zero_of_prime_and_small_torsion hp h5 (Or.inr rfl) hRltP (hx0 _ hR hx))
+    exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hThetaNe17)
+  exact hR (eq_zero_of_prime_and_small_torsion hp h5 (Or.inr rfl) hpSmulSum (hx0 _ hR hx))
 
 theorem exists_special_j_torsion_eigen_point [CharZero K] {j₀ a b : ℤ} {p : ℕ} {θ : K} (hp : p.Prime) (h5 : 5 ≤ p)
     (hab : (j₀ = 1728 ∧ θ ^ 2 + 1 = 0 ∧ a ^ 2 + b ^ 2 = p) ∨
@@ -181,55 +181,55 @@ theorem exists_special_j_torsion_eigen_point [CharZero K] {j₀ a b : ℤ} {p : 
       SpecialJPrimeNormData p j₀ a' b' l θ ∧ 0 < l ∧ l < p ∧ addOrderOf Q = p ∧
         (l • Q).xRep 0 = specialJAutomorphismX j₀ θ (Q.xRep 0) := by
   have := Fact.mk hp
-  have hZAux : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
+  have hPrimeInt2 : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
   have hinj : ∀ Q, Q ≠ 0 → e Q ≠ 0 := fun Q hQ h =>
     hQ (e.injective (h.trans (map_zero e).symm))
   rcases hab with ⟨hj, hθ, hab⟩ | ⟨hj, hθ, hab⟩
   · subst hj
     have hf : ∀ Q, Q ≠ 0 → (e.toAddMonoidHom Q).xRep 0 = -Q.xRep 0 := fun Q hQ => by
       simpa [specialJAutomorphismX] using he Q hQ
-    have hxZeroEq : ∀ Q : (specialJFamily 1728 (0 : K)).toAffine.Point, Q ≠ 0 → Q.xRep 0 = 0 →
+    have hXZeroTorsion : ∀ Q : (specialJFamily 1728 (0 : K)).toAffine.Point, Q ≠ 0 → Q.xRep 0 = 0 →
         2 • Q = 0 := fun Q hQ h => by
       simpa using hx0 Q hQ h
     obtain ⟨hnb, hna⟩ := not_dvd_of_norm_form_eq_prime hp (Or.inl hab)
-    obtain ⟨l, hLogHeight2, hdvd⟩ := exists_lt_prime_dvd_linear hp hnb
-    have hLowerBound : 0 < l := Nat.pos_of_ne_zero fun h => hna (by simpa [h] using hdvd)
-    have hLogTwo3 : (p : ℤ) ∣ (l : ℤ) ^ 2 + 1 := by
+    obtain ⟨l, hlLtP, hdvd⟩ := exists_lt_prime_dvd_linear hp hnb
+    have hlPos16 : 0 < l := Nat.pos_of_ne_zero fun h => hna (by simpa [h] using hdvd)
+    have hpDvd8 : (p : ℤ) ∣ (l : ℤ) ^ 2 + 1 := by
       have h1 : (p : ℤ) ∣ b ^ 2 * ((l : ℤ) ^ 2 + 1) := by
         have : b ^ 2 * ((l : ℤ) ^ 2 + 1) = (a + b * l) * (b * l - a) + p := by
           rw [← hab]; ring
         rw [this]; exact dvd_add (dvd_mul_of_dvd_left hdvd _) dvd_rfl
-      exact (hZAux.dvd_or_dvd h1).resolve_left fun h => hnb (hZAux.dvd_of_dvd_pow h)
+      exact (hPrimeInt2.dvd_or_dvd h1).resolve_left fun h => hnb (hPrimeInt2.dvd_of_dvd_pow h)
     have hlAux4 : p ∣ l * l + 1 :=
-      Int.natCast_dvd_natCast.mp (by push_cast; convert hLogTwo3 using 1; ring)
+      Int.natCast_dvd_natCast.mp (by push_cast; convert hpDvd8 using 1; ring)
     have hll : (l * l) • P = -P :=
       eq_neg_of_add_eq_zero_left (by rw [← succ_nsmul]; exact nsmul_eq_zero_of_dvd hPp hlAux4)
-    have hsq := iterate_twice_eq_neg_of_x_neg hp h5 e.toAddMonoidHom hinj hf hxZeroEq hPp
+    have hsq := iterate_twice_eq_neg_of_x_neg hp h5 e.toAddMonoidHom hinj hf hXZeroTorsion hPp
     have hQp : p • (e P + l • P) = 0 := by
       rw [smul_add, ← map_nsmul, hPp, map_zero, zero_add, smul_comm, hPp, smul_zero]
-    have hEApply2 : e (e P + l • P) = l • (e P + l • P) := by
+    have heEigen : e (e P + l • P) = l • (e P + l • P) := by
       have h' : e (e P) = -P := hsq
       rw [map_add, map_nsmul, h', smul_add, smul_smul, hll]
       abel
-    have hprime : SpecialJPrimeNormData p 1728 a b l θ := ⟨Or.inl ⟨rfl, hθ, hab, hLogTwo3⟩, hdvd⟩
+    have hprime : SpecialJPrimeNormData p 1728 a b l θ := ⟨Or.inl ⟨rfl, hθ, hab, hpDvd8⟩, hdvd⟩
     by_cases hQ : e P + l • P = 0
-    · refine ⟨a, b, l, P, hprime, hLowerBound, hLogHeight2, addOrderOf_eq_prime hPp hP, ?_⟩
+    · refine ⟨a, b, l, P, hprime, hlPos16, hlLtP, addOrderOf_eq_prime hPp hP, ?_⟩
       have hneg : e P = -(l • P) := eq_neg_of_add_eq_zero_left hQ
       rw [← xRep_neg_eq (l • P), ← hneg]
       exact he P hP
-    · refine ⟨a, b, l, _, hprime, hLowerBound, hLogHeight2, addOrderOf_eq_prime hQp hQ, ?_⟩
-      rw [← hEApply2]
+    · refine ⟨a, b, l, _, hprime, hlPos16, hlLtP, addOrderOf_eq_prime hQp hQ, ?_⟩
+      rw [← heEigen]
       exact he _ hQ
   · subst hj
-    have hThetaLe : θ ≠ 1 := by
+    have hThetaNe17 : θ ≠ 1 := by
       rintro rfl
       norm_num at hθ
     have hf : ∀ Q, Q ≠ 0 → (e.toAddMonoidHom Q).xRep 0 = θ * Q.xRep 0 := fun Q hQ => by
       simpa [specialJAutomorphismX] using he Q hQ
-    have hxZeroEq : ∀ Q : (specialJFamily 0 (0 : K)).toAffine.Point, Q ≠ 0 → Q.xRep 0 = 0 →
+    have hXZeroTorsion : ∀ Q : (specialJFamily 0 (0 : K)).toAffine.Point, Q ≠ 0 → Q.xRep 0 = 0 →
         3 • Q = 0 := fun Q hQ h => by
       simpa using hx0 Q hQ h
-    obtain ⟨f, hfinj, hfx, hDerivEq9, hfe⟩ : ∃ f : (specialJFamily 0 (0 : K)).toAffine.Point →+
+    obtain ⟨f, hfinj, hfx, hCubeId2, hfe⟩ : ∃ f : (specialJFamily 0 (0 : K)).toAffine.Point →+
         (specialJFamily 0 (0 : K)).toAffine.Point, (∀ Q, Q ≠ 0 → f Q ≠ 0) ∧
         (∀ Q, Q ≠ 0 → (f Q).xRep 0 = θ * Q.xRep 0) ∧
         (∀ Q, p • Q = 0 → f (f (f Q)) = Q) ∧ ∀ Q, (f Q).xRep 0 = (e Q).xRep 0 := by
@@ -243,34 +243,34 @@ theorem exists_special_j_torsion_eigen_point [CharZero K] {j₀ a b : ℤ} {p : 
         simp only [AddMonoidHom.neg_apply, map_neg, neg_neg, AddEquiv.coe_toAddMonoidHom] at this ⊢
         rw [this, neg_neg]
     obtain ⟨hnb, hna⟩ := not_dvd_of_norm_form_eq_prime hp (Or.inr hab)
-    obtain ⟨l, hLogHeight2, hdvd⟩ := exists_lt_prime_dvd_linear hp hnb
-    have hLowerBound : 0 < l := Nat.pos_of_ne_zero fun h => hna (by simpa [h] using hdvd)
-    have hLogTwo3 : (p : ℤ) ∣ (l : ℤ) ^ 2 + l + 1 := by
+    obtain ⟨l, hlLtP, hdvd⟩ := exists_lt_prime_dvd_linear hp hnb
+    have hlPos16 : 0 < l := Nat.pos_of_ne_zero fun h => hna (by simpa [h] using hdvd)
+    have hpDvd8 : (p : ℤ) ∣ (l : ℤ) ^ 2 + l + 1 := by
       have h1 : (p : ℤ) ∣ b ^ 2 * ((l : ℤ) ^ 2 + l + 1) := by
         have : b ^ 2 * ((l : ℤ) ^ 2 + l + 1) = (a + b * l) * (b * l - a + b) + p := by
           rw [← hab]; ring
         rw [this]; exact dvd_add (dvd_mul_of_dvd_left hdvd _) dvd_rfl
-      exact (hZAux.dvd_or_dvd h1).resolve_left fun h => hnb (hZAux.dvd_of_dvd_pow h)
+      exact (hPrimeInt2.dvd_or_dvd h1).resolve_left fun h => hnb (hPrimeInt2.dvd_of_dvd_pow h)
     have hlAux4 : p ∣ l * (1 + l) + 1 :=
-      Int.natCast_dvd_natCast.mp (by push_cast; convert hLogTwo3 using 1; ring)
+      Int.natCast_dvd_natCast.mp (by push_cast; convert hpDvd8 using 1; ring)
     have hll : (l * (1 + l)) • P = -P :=
       eq_neg_of_add_eq_zero_left (by rw [← succ_nsmul]; exact nsmul_eq_zero_of_dvd hPp hlAux4)
-    have hR := iterate_sum_eq_zero_of_order_three hp h5 hThetaLe f hfx hxZeroEq hDerivEq9 hPp
+    have hR := iterate_sum_eq_zero_of_order_three hp h5 hThetaNe17 f hfx hXZeroTorsion hCubeId2 hPp
     have hff : f (f P) = -f P - P := by
       rw [← sub_eq_zero, ← hR]; abel
     have hQp : p • (f P + (1 + l) • P) = 0 := by
       rw [smul_add, ← map_nsmul, hPp, map_zero, zero_add, smul_comm, hPp, smul_zero]
-    have hQAux5 : f (f P + (1 + l) • P) = l • (f P + (1 + l) • P) := by
+    have hfEigen : f (f P + (1 + l) • P) = l • (f P + (1 + l) • P) := by
       rw [map_add, map_nsmul, hff, smul_add, smul_smul, hll, add_nsmul, one_nsmul]
       abel
     by_cases hQ : f P + (1 + l) • P = 0
-    · have hLamBound2 : l + 1 < p := by
+    · have hlLt : l + 1 < p := by
         by_contra hle
-        have hLVal : (l : ℤ) = p - 1 := by omega
+        have hlEq : (l : ℤ) = p - 1 := by omega
         have h1 : (p : ℤ) ∣ 1 := by
-          have : (l : ℤ) ^ 2 + l + 1 = p * (p - 1) + 1 := by rw [hLVal]; ring
-          rw [this] at hLogTwo3
-          exact (Int.dvd_add_right (dvd_mul_right _ _)).mp hLogTwo3
+          have : (l : ℤ) ^ 2 + l + 1 = p * (p - 1) + 1 := by rw [hlEq]; ring
+          rw [this] at hpDvd8
+          exact (Int.dvd_add_right (dvd_mul_right _ _)).mp hpDvd8
         exact hp.one_lt.ne' (by exact_mod_cast Int.eq_one_of_dvd_one (by positivity) h1)
       have hcast : ((p - 1 - l : ℕ) : ℤ) = p - 1 - l := by omega
       refine ⟨a - b, -b, p - 1 - l, P, ⟨Or.inr ⟨rfl, hθ, by linear_combination hab, ?_⟩, ?_⟩,
@@ -278,7 +278,7 @@ theorem exists_special_j_torsion_eigen_point [CharZero K] {j₀ a b : ℤ} {p : 
       · rw [hcast]
         have : ((p : ℤ) - 1 - l) ^ 2 + (p - 1 - l) + 1 =
             (l ^ 2 + l + 1) + p * (p - 2 * (1 + l) + 1) := by ring
-        rw [this]; exact dvd_add hLogTwo3 (dvd_mul_right _ _)
+        rw [this]; exact dvd_add hpDvd8 (dvd_mul_right _ _)
       · rw [hcast]
         have : a - b + -b * ((p : ℤ) - 1 - l) = (a + b * l) - p * b := by ring
         rw [this]; exact dvd_sub hdvd (dvd_mul_right _ _)
@@ -287,9 +287,9 @@ theorem exists_special_j_torsion_eigen_point [CharZero K] {j₀ a b : ℤ} {p : 
         have h1 : (p - 1 - l) • P = f P := by
           rw [eq_neg_of_add_eq_zero_left hsum, eq_neg_of_add_eq_zero_left hQ]
         rw [h1, hfe, he P hP]
-    · refine ⟨a, b, l, _, ⟨Or.inr ⟨rfl, hθ, hab, hLogTwo3⟩, hdvd⟩, hLowerBound, hLogHeight2,
+    · refine ⟨a, b, l, _, ⟨Or.inr ⟨rfl, hθ, hab, hpDvd8⟩, hdvd⟩, hlPos16, hlLtP,
         addOrderOf_eq_prime hQp hQ, ?_⟩
-      rw [← hQAux5, hfx _ hQ]
+      rw [← hfEigen, hfx _ hQ]
       simp [specialJAutomorphismX]
 
 end ArithmeticResults

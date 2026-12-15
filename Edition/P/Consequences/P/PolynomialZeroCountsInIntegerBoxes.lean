@@ -22,13 +22,13 @@ private lemma card_interval_residue_le (p : ℕ) (hp : 0 < p) (a b : ℤ) (hab :
       ({t ∈ Icc a b | ((t : ℤ) : ZMod p) = r} : Finset ℤ) := by
     intro t ht t' ht' h
     simp only [coe_filter, Set.mem_ofPred_eq] at ht ht'
-    have hCongr3 : (t - a) % (p : ℤ) = (t' - a) % (p : ℤ) := by
+    have hModEq : (t - a) % (p : ℤ) = (t' - a) % (p : ℤ) := by
       have := (ZMod.intCast_eq_intCast_iff' t t' p).1 (ht.2.trans ht'.2.symm)
       rw [Int.sub_emod, this, ← Int.sub_emod]
     have e1 := Int.mul_ediv_add_emod (t - a) (p : ℤ)
     have e2 := Int.mul_ediv_add_emod (t' - a) (p : ℤ)
     simp only at h
-    rw [h, hCongr3] at e1
+    rw [h, hModEq] at e1
     linarith
   have hmaps : ∀ t ∈ ({t ∈ Icc a b | ((t : ℤ) : ZMod p) = r} : Finset ℤ),
       (fun t : ℤ => (t - a) / (p : ℤ)) t ∈ Icc (0 : ℤ) ((b - a) / p) := by
@@ -38,15 +38,15 @@ private lemma card_interval_residue_le (p : ℕ) (hp : 0 < p) (a b : ℤ) (hab :
   have hcard := card_le_card_of_injOn _ hmaps hinj
   rw [Int.card_Icc] at hcard
   have hq : 0 ≤ (b - a) / (p : ℤ) := Int.ediv_nonneg (by omega) hp'.le
-  have hCardCast : ((#{t ∈ Icc a b | ((t : ℤ) : ZMod p) = r} : ℕ) : ℤ) ≤ (b - a) / (p : ℤ) + 1 := by
+  have hCountLe : ((#{t ∈ Icc a b | ((t : ℤ) : ZMod p) = r} : ℕ) : ℤ) ≤ (b - a) / (p : ℤ) + 1 := by
     omega
   have hmul : (b - a) / (p : ℤ) * p ≤ b - a := Int.ediv_mul_le _ hp'.ne'
   have hle : (((b - a) / (p : ℤ) : ℤ) : ℝ) ≤ ((b - a : ℤ) : ℝ) / p := by
     rw [le_div_iff₀ (by exact_mod_cast hp)]
     exact_mod_cast hmul
-  have hCardLe8 : (#{t ∈ Icc a b | ((t : ℤ) : ZMod p) = r} : ℝ) ≤
+  have hCountLeReal : (#{t ∈ Icc a b | ((t : ℤ) : ZMod p) = r} : ℝ) ≤
       (((b - a) / (p : ℤ) : ℤ) : ℝ) + 1 := by
-    exact_mod_cast hCardCast
+    exact_mod_cast hCountLe
   linarith
 
 private lemma eval_map_zmod_eq_cast_eval (p : ℕ) {n : ℕ} (R : MvPolynomial (Fin n) ℤ) (y : Fin n → ℤ) :
@@ -57,26 +57,26 @@ private lemma eval_map_zmod_eq_cast_eval (p : ℕ) {n : ℕ} (R : MvPolynomial (
   | mul_X f i hf => simp [hf]
 
 private lemma card_box_residue_le (p : ℕ) (hp : 0 < p) {n : ℕ} (a b : Fin n → ℤ)
-    (hValid2 : ∀ i, (p : ℝ) ≤ ((b i - a i : ℤ) : ℝ)) (r : Fin n → ZMod p) :
+    (hpLeWidths2 : ∀ i, (p : ℝ) ≤ ((b i - a i : ℤ) : ℝ)) (r : Fin n → ZMod p) :
     (#{y ∈ Icc a b | (fun i => ((y i : ℤ) : ZMod p)) = r} : ℝ) ≤ (2 / p) ^ n * #(Icc a b) := by
-  have hFiberSum : ({y ∈ Icc a b | (fun i => ((y i : ℤ) : ZMod p)) = r} : Finset (Fin n → ℤ)) =
+  have hFilterEq : ({y ∈ Icc a b | (fun i => ((y i : ℤ) : ZMod p)) = r} : Finset (Fin n → ℤ)) =
       Fintype.piFinset fun i => {t ∈ Icc (a i) (b i) | ((t : ℤ) : ZMod p) = r i} := by
     ext y
     simp only [mem_filter, Pi.Icc_eq, Fintype.mem_piFinset, funext_iff]
     exact ⟨fun h i => ⟨h.1 i, h.2 i⟩, fun h => ⟨fun i => (h i).1, fun i => (h i).2⟩⟩
-  have hpAux3 : (0 : ℝ) < p := by exact_mod_cast hp
-  rw [hFiberSum, Fintype.card_piFinset, Pi.card_Icc, Nat.cast_prod, Nat.cast_prod]
+  have hpPosReal : (0 : ℝ) < p := by exact_mod_cast hp
+  rw [hFilterEq, Fintype.card_piFinset, Pi.card_Icc, Nat.cast_prod, Nat.cast_prod]
   calc (∏ i, (#{t ∈ Icc (a i) (b i) | ((t : ℤ) : ZMod p) = r i} : ℝ))
       ≤ ∏ i, ((2 / p) * (#(Icc (a i) (b i)) : ℝ)) := by
         gcongr with i
-        have h0 : (0 : ℤ) ≤ b i - a i := Int.cast_nonneg_iff.1 (hpAux3.le.trans (hValid2 i))
+        have h0 : (0 : ℤ) ≤ b i - a i := Int.cast_nonneg_iff.1 (hpPosReal.le.trans (hpLeWidths2 i))
         have hc : (#(Icc (a i) (b i)) : ℝ) = ((b i - a i : ℤ) : ℝ) + 1 := by
           rw [Int.card_Icc, ← Int.cast_natCast, Int.toNat_of_nonneg (by omega)]
           push_cast
           ring
         refine (card_interval_residue_le p hp (a i) (b i) (sub_nonneg.1 h0) (r i)).trans ?_
-        rw [hc, div_add_one hpAux3.ne', div_mul_eq_mul_div, div_le_div_iff_of_pos_right hpAux3]
-        linarith [hValid2 i]
+        rw [hc, div_add_one hpPosReal.ne', div_mul_eq_mul_div, div_le_div_iff_of_pos_right hpPosReal]
+        linarith [hpLeWidths2 i]
     _ = (2 / p) ^ n * ∏ i, (#(Icc (a i) (b i)) : ℝ) := by
         rw [prod_mul_distrib, prod_const, card_univ, Fintype.card_fin]
 
@@ -96,17 +96,17 @@ theorem polynomial_box_zero_count_bounds : EffectivePolynomialZeroCounts := by
   intro n R e hR he
   set D : ℝ := (R.totalDegree : ℝ) with hD
   have hD0 : 0 ≤ D := Nat.cast_nonneg _
-  have hScoreEq : D ≤ e := by rw [hD]; exact_mod_cast he
+  have hDLe : D ≤ e := by rw [hD]; exact_mod_cast he
   have hK : ((zeroCountConstant n e : ℕ) : ℝ) = 2 ^ n * ((e : ℝ) + 1) := by
     simp [zeroCountConstant]
   have h2n : (n : ℝ) ≤ 2 ^ n := by exact_mod_cast (Nat.lt_two_pow_self).le
   refine ⟨?_, ?_⟩
-  · intro p a b hp hRltP hValid2
+  · intro p a b hp hab2 hpLeWidths2
     have : Fact p.Prime := ⟨hp⟩
     classical
     set Q := R.map (Int.castRingHom (ZMod p)) with hQ
     set Z : Finset (Fin n → ZMod p) := {r | eval r Q = 0} with hZDef
-    have hpAux3 : (0 : ℝ) < p := by exact_mod_cast hp.pos
+    have hpPosReal : (0 : ℝ) < p := by exact_mod_cast hp.pos
     have hsub : {y ∈ Icc a b | (p : ℤ) ∣ eval y R} ⊆
         Z.biUnion fun r => {y ∈ Icc a b | (fun i => ((y i : ℤ) : ZMod p)) = r} := by
       intro y hy
@@ -116,8 +116,8 @@ theorem polynomial_box_zero_count_bounds : EffectivePolynomialZeroCounts := by
       rw [hQ, eval_map_zmod_eq_cast_eval, ZMod.intCast_zmod_eq_zero_iff_dvd]
       exact hy.2
     have hcard := (card_le_card hsub).trans card_biUnion_le
-    have hDataZ := card_finite_field_zeros_le p Q hRltP
-    have hdeg : (Q.totalDegree : ℝ) ≤ D := by
+    have hPolyBound := card_finite_field_zeros_le p Q hab2
+    have hDegLe : (Q.totalDegree : ℝ) ≤ D := by
       rw [hD, hQ, Nat.cast_le]
       simp only [totalDegree]
       exact Finset.sup_mono (support_map_subset _ _)
@@ -125,11 +125,11 @@ theorem polynomial_box_zero_count_bounds : EffectivePolynomialZeroCounts := by
         ≤ ∑ r ∈ Z, (#{y ∈ Icc a b | (fun i => ((y i : ℤ) : ZMod p)) = r} : ℝ) := by
           exact_mod_cast hcard
       _ ≤ ∑ r ∈ Z, (2 / p) ^ n * (#(Icc a b) : ℝ) :=
-          sum_le_sum fun r _ => card_box_residue_le p hp.pos a b hValid2 r
+          sum_le_sum fun r _ => card_box_residue_le p hp.pos a b hpLeWidths2 r
       _ = #Z * ((2 / p) ^ n * #(Icc a b)) := by rw [sum_const, nsmul_eq_mul]
       _ ≤ (D * p ^ n / p) * ((2 / p) ^ n * #(Icc a b)) := by
           gcongr
-          exact hDataZ.trans (by gcongr)
+          exact hPolyBound.trans (by gcongr)
       _ = 2 ^ n * D * #(Icc a b) / p := by
           rw [div_pow]
           field_simp
@@ -137,25 +137,25 @@ theorem polynomial_box_zero_count_bounds : EffectivePolynomialZeroCounts := by
           rw [hK]
           gcongr
           linarith
-  · intro a b L hL hValid2
+  · intro a b L hL hpLeWidths2
     classical
-    have hab : a ≤ b := fun i => sub_nonneg.1 (Int.cast_nonneg_iff.1 (hL.le.trans (hValid2 i)))
-    have hIntervalCardLower : ∀ i, L ≤ (#(Icc (a i) (b i)) : ℝ) := fun i => by
+    have hab : a ≤ b := fun i => sub_nonneg.1 (Int.cast_nonneg_iff.1 (hL.le.trans (hpLeWidths2 i)))
+    have hLLeCard : ∀ i, L ≤ (#(Icc (a i) (b i)) : ℝ) := fun i => by
       rw [Int.card_Icc, ← Int.cast_natCast, Int.toNat_of_nonneg (by linarith [hab i])]
-      have := hValid2 i
+      have := hpLeWidths2 i
       push_cast at this ⊢
       linarith
     have h := schwartz_zippel_sum_degreeOf hR (fun i => Icc (a i) (b i))
     have h' := (NNRat.cast_le (K := ℝ)).2 h
     push_cast at h'
-    have hProdBound : (∏ i, (#(Icc (a i) (b i)) : ℝ)) = #(Icc a b) := by
+    have hProdCard : (∏ i, (#(Icc (a i) (b i)) : ℝ)) = #(Icc a b) := by
       rw [Pi.card_Icc, Nat.cast_prod]
-    have hBPos : (0 : ℝ) < #(Icc a b) := by
+    have hCardPos : (0 : ℝ) < #(Icc a b) := by
       exact_mod_cast (nonempty_Icc.2 hab).card_pos
-    rw [hProdBound, div_le_iff₀ hBPos] at h'
+    rw [hProdCard, div_le_iff₀ hCardPos] at h'
     have hsum : ∑ i, (R.degreeOf i : ℝ) / #(Icc (a i) (b i)) ≤ n * D / L := by
       calc ∑ i, (R.degreeOf i : ℝ) / #(Icc (a i) (b i)) ≤ ∑ _i : Fin n, D / L := by
-            refine sum_le_sum fun i _ => div_le_div₀ hD0 ?_ hL (hIntervalCardLower i)
+            refine sum_le_sum fun i _ => div_le_div₀ hD0 ?_ hL (hLLeCard i)
             rw [hD]
             exact_mod_cast degreeOf_le_totalDegree R i
         _ = n * D / L := by rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]; ring

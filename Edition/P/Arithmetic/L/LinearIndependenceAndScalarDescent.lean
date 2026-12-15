@@ -94,13 +94,13 @@ theorem coeff_mem_range_of_independent_sum {ι : Type} {u : ι → K}
   have hc' : c i ∉ LinearMap.range (Algebra.linearMap F k) := by
     rintro ⟨a, ha⟩
     exact hc ⟨a, ha⟩
-  obtain ⟨ψ, hPsiDiff, hψ⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hc' inferInstance
+  obtain ⟨ψ, hPsiNe, hψ⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hc' inferInstance
   have h1 : ψ 1 = 0 := by
     have h1 : ψ 1 ∈ (LinearMap.range (Algebra.linearMap F k)).map ψ :=
       Submodule.mem_map_of_mem ⟨1, by rw [Algebra.linearMap_apply, map_one]⟩
     rwa [hψ, Submodule.mem_bot] at h1
   have e := apply_functional_to_scalar_sum K L ψ h
   rw [h1, zero_smul] at e
-  exact hPsiDiff ((linearIndependent_iff'.mp huF) s (fun j => ψ (c j)) e i hi)
+  exact hPsiNe ((linearIndependent_iff'.mp huF) s (fun j => ψ (c j)) e i hi)
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

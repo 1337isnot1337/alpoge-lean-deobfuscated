@@ -67,13 +67,13 @@ theorem algebraic_and_finrank_le_of_relation {E L : Type} [Field E] [Field L] [A
     apply htop
     · exact mem_adjoin_simple_self _ a
     · exact (E⟮b⟯⟮a⟯).algebraMap_mem ⟨b, mem_adjoin_simple_self E b⟩
-  have hWeightSpan : E⟮b⟯⟮a⟯ = ⊤ :=
+  have hAdjoinTop : E⟮b⟯⟮a⟯ = ⊤ :=
     restrictScalars_injective E (by rw [hS, restrictScalars_top])
   have hfin : FiniteDimensional E⟮b⟯ E⟮b⟯⟮a⟯ := adjoin.finiteDimensional hint
   have hrank : Module.finrank E⟮b⟯ L = (minpoly E⟮b⟯ a).natDegree := by
-    rw [← finrank_top', ← hWeightSpan, adjoin.finrank hint]
+    rw [← finrank_top', ← hAdjoinTop, adjoin.finrank hint]
   refine ⟨?_, ?_⟩
-  · rw [hWeightSpan] at hfin
+  · rw [hAdjoinTop] at hfin
     exact (IntermediateField.topEquiv (F := E⟮b⟯) (E := L)).toLinearEquiv.finiteDimensional
   · rw [hrank]
     refine le_trans ?_ (hPdeg.trans hn)
@@ -85,12 +85,12 @@ theorem two_generator_transcendence : TwoGeneratorTranscendenceStep := by
   intro _ E L _ _ _ n z G
   have hz : z = ![z 0, z 1] := by
     funext i; fin_cases i <;> rfl
-  have hSwap : MvPolynomial.aeval ![z 1, z 0]
+  have hSwapEval : MvPolynomial.aeval ![z 1, z 0]
       (MvPolynomial.rename (Equiv.swap (0 : Fin 2) 1) G) = MvPolynomial.aeval z G := by
     have hc : ![z 1, z 0] ∘ ⇑(Equiv.swap (0 : Fin 2) 1) = z := by
       funext i; fin_cases i <;> simp
     rw [MvPolynomial.aeval_rename, hc]
-  have hdeg : (MvPolynomial.rename (Equiv.swap (0 : Fin 2) 1) G).totalDegree ≤ G.totalDegree :=
+  have hSwapDeg : (MvPolynomial.rename (Equiv.swap (0 : Fin 2) 1) G).totalDegree ≤ G.totalDegree :=
     MvPolynomial.totalDegree_rename_le _ G
   have htop : IsBoundedPlanePresentation n z G → ∀ S : IntermediateField E L, z 0 ∈ S → z 1 ∈ S → S = ⊤ := by
     intro hP S h0 h1
@@ -104,10 +104,10 @@ theorem two_generator_transcendence : TwoGeneratorTranscendenceStep := by
   · by_contra hNonzero
     push Not at hNonzero
     apply Algebra.transcendental_iff_not_isAlgebraic.1 hT
-    have imported_bound_spec : ∀ i, IsIntegral E (z i) := fun i => by
+    have hIntegral : ∀ i, IsIntegral E (z i) := fun i => by
       exact (not_not.1 (hNonzero i) : IsAlgebraic E (z i)).isIntegral
     have halg : Algebra.IsAlgebraic E (IntermediateField.adjoin E (Set.range z)) :=
-      IntermediateField.isAlgebraic_adjoin (by rintro _ ⟨i, rfl⟩; exact imported_bound_spec i)
+      IntermediateField.isAlgebraic_adjoin (by rintro _ ⟨i, rfl⟩; exact hIntegral i)
     refine ⟨fun x => ?_⟩
     have hx : x ∈ IntermediateField.adjoin E (Set.range z) := by rw [hP.1]; trivial
     exact (IntermediateField.isAlgebraic_iff (x := ⟨x, hx⟩)).1
@@ -118,7 +118,7 @@ theorem two_generator_transcendence : TwoGeneratorTranscendenceStep := by
         PlanePresentationTranscendence.algebraic_and_finrank_le_of_relation n (z 1) (z 0) _ hj' (by
           intro h; apply hG
           exact MvPolynomial.rename_injective _ (Equiv.injective _) (by rw [h, map_zero]))
-          (hSwap.trans h0)
+          (hSwapEval.trans h0)
       refine ⟨fun hG h0 i => ?_, fun hP => ?_⟩
       · fin_cases i
         · exact isAlgebraic_algebraMap
@@ -126,7 +126,7 @@ theorem two_generator_transcendence : TwoGeneratorTranscendenceStep := by
               IntermediateField.adjoin E {z 0})
         · exact (key hG h0).1
       · exact (key hP.2.1 hP.2.2.1).2 (fun S h1 h0 => htop hP S h0 h1)
-          (hdeg.trans hP.2.2.2)
+          (hSwapDeg.trans hP.2.2.2)
     · have hj' : Transcendental E (z 1) := hj
       have key := fun (hG : G ≠ 0) (h0 : MvPolynomial.aeval z G = 0) =>
         PlanePresentationTranscendence.algebraic_and_finrank_le_of_relation n (z 0) (z 1) G hj' hG (by rw [← hz]; exact h0)

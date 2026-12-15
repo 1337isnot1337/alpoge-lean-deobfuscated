@@ -25,7 +25,7 @@ end Reduction24
 
 end
 
-namespace ArithBounds.EffectiveBounds.FrameGramIdentities
+namespace ArithBounds.EffectiveBounds.hDenominator2
 
 open Finset Module
 
@@ -39,7 +39,7 @@ def matrixLinearCombination2 (v : Fin n → ℚ) : Matrix (Fin n) (Fin n) ℚ :=
 def boundedRationalCoordinates (B : ℕ) : Finset (Fin n → ℚ) := Fintype.piFinset fun _ =>
   boundedRationals3 (n.factorial * (n * ((∑ i, ∑ j, ∑ k, (T i j k).natAbs) + B ^ 2) ^ 2) ^ n * B)
 
-end ArithBounds.EffectiveBounds.FrameGramIdentities
+end ArithBounds.EffectiveBounds.hDenominator2
 
 section
 open ArithBounds.EffectiveBounds
@@ -69,7 +69,7 @@ def powerBasisCombinations (Q : Finset ℚ) : Finset (CompanionAlgebra f) :=
   (Fintype.piFinset fun _ : Fin (s + 1) => Q).image fun v => ∑ i, v i • companionRoot f ^ i.1
 
 def boundedRoots (B : ℕ) : Finset (CompanionAlgebra f) :=
-  {r ∈ powerBasisCombinations f (FrameGramIdentities.boundedRationals3 B) | r ^ (s + 1) = ∑ i, f i • r ^ i.1}
+  {r ∈ powerBasisCombinations f (hDenominator2.boundedRationals3 B) | r ^ (s + 1) = ∑ i, f i • r ^ i.1}
 
 variable {f}
 
@@ -77,12 +77,12 @@ def quadratic_packing_normal_form (r x : CompanionAlgebra f) : CompanionAlgebra 
 
 def IsAdmissible16 {n : ℕ} (T : Fin n → Matrix (Fin n) (Fin n) ℤ) (H B : ℕ) (κ : Fin n → CompanionAlgebra f) :
     Prop :=
-  (∀ x ∈ powerBasisCombinations f (FrameGramIdentities.boundedRationals3 ((2 * (∑ i, (f i).natAbs + 1)) ^ (s + 1))),
+  (∀ x ∈ powerBasisCombinations f (hDenominator2.boundedRationals3 ((2 * (∑ i, (f i).natAbs + 1)) ^ (s + 1))),
     x = 0 ∨ x.1.det ≠ 0) ∧ #(boundedRoots f B) = s + 1 ∧
     ((∃ i, κ i ≠ 0) ∧ ∀ i j, κ i * κ j = ∑ k, T i k j • κ k) ∧
       ∀ d ∈ range (H + 1), ∀ P ∈ Fintype.piFinset fun _ : Fin (d + 1) => Icc (-H : ℤ) H,
         P (Fin.last d) ≠ 0 →
-        ∃ r ∈ Fintype.piFinset fun _ : Fin d => powerBasisCombinations f (FrameGramIdentities.boundedRationals3 B), ∀ j ∈ range (d + 1),
+        ∃ r ∈ Fintype.piFinset fun _ : Fin d => powerBasisCombinations f (hDenominator2.boundedRationals3 B), ∀ j ∈ range (d + 1),
           ((∑ i, P i * j ^ i.1 : ℤ) : CompanionAlgebra f) = P (Fin.last d) * ∏ i, (j - r i)
 
 instance {n : ℕ} (T : Fin n → Matrix (Fin n) (Fin n) ℤ) (H B : ℕ) (κ : Fin n → CompanionAlgebra f) :
@@ -176,13 +176,13 @@ def gramConstrainedSum2 {D t : ℕ} (d : Fin g → Fin g → Fin (t + 1)) (μ : 
 
 def ThetaInterpolationCriterion : Prop :=
   let D := relationDegreeBound2 (dimensionLevelPowerBound g M)
-  let importedIteratedJumpAckermannBound := gramConstrainedSum2 (g := g) (M := M) (D := D) (t := dimensionLevelPowerBound g M ^ 3 * D) ζ
+  let auxField := gramConstrainedSum2 (g := g) (M := M) (D := D) (t := dimensionLevelPowerBound g M ^ 3 * D) ζ
   (ζ ^ (2 * M ^ 2) = 1 ∧ ∀ j ∈ Ioo 0 (2 * M ^ 2), ζ ^ j ≠ 1) ∧
     (∀ a : BoundedCoordinatePair (Fin g) 4, ∃ b, ModEqPair (M / 2) (integerRepresentatives b) ((M / 4) • integerRepresentatives a) ∧
       y b ≠ 0) ∧
       minorRank2 (fun o : Option _ => o.elim (fun μ => ∏ j,
-        ζ ^ (∑ i, ((μ j).1 i : ℕ) * (μ j).2 i) * y (μ j)) importedIteratedJumpAckermannBound) =
-        minorRank2 importedIteratedJumpAckermannBound
+        ζ ^ (∑ i, ((μ j).1 i : ℕ) * (μ j).2 i) * y (μ j)) auxField) =
+        minorRank2 auxField
 
 instance : Decidable (ThetaInterpolationCriterion ζ y) := by
   unfold ThetaInterpolationCriterion

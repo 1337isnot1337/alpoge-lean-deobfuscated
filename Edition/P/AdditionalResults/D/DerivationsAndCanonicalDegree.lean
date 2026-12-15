@@ -89,24 +89,24 @@ theorem exists_finset_controlling_derivation_order {t : Φ} (ht : Transcendental
   obtain ⟨s, hs⟩ := (IsIntegralClosure.finite (Algebra.adjoin k {t}) k⟮t⟯ Φ
     (integralClosure (Algebra.adjoin k {t}) Φ)).fg_top
   refine ⟨s.image Subtype.val, fun D v n hWitness hBasicOpen2 hW u hu => ?_⟩
-  have hint : ∀ b, IsIntegral (Algebra.adjoin k {t}) b → v.OrderGE b 0 := fun b hb => (integral_iff_integralAt ht b).1 hb v hWitness
+  have hint : ∀ b, IsIntegral (Algebra.adjoin k {t}) b → v.OrderGE b 0 := fun b hb => (is_integral_iff_mem_all_valuation_rings ht b).1 hb v hWitness
   have hmul : ∀ a b, v.OrderGE a 0 → v.OrderGE b 0 → v.OrderGE (D a) n → v.OrderGE (D b) n → v.OrderGE (D (a * b)) n := fun a b h1 h2 h3 h4 => by
     simpa using (h1.mul h4).add (h2.mul h3)
-  have hNonneg : ∀ a ∈ Algebra.adjoin k {t}, v.OrderGE a 0 := fun a ha =>
+  have hAdjoinProp : ∀ a ∈ Algebra.adjoin k {t}, v.OrderGE a 0 := fun a ha =>
     hint a (isIntegral_algebraMap (x := (⟨a, ha⟩ : Algebra.adjoin k {t})))
   have hA : ∀ a ∈ Algebra.adjoin k {t}, v.OrderGE (D a) n := fun a ha => by
     induction ha using Algebra.adjoin_induction with
     | mem x hx => rwa [Set.mem_singleton_iff.1 hx]
     | algebraMap c => rw [D.map_algebraMap]; exact v.order_ge_zero_left n
     | add x y _ _ hx hy => rw [map_add]; exact hx.add hy
-    | mul x y h1 h2 hx hy => exact hmul x y (hNonneg x h1) (hNonneg y h2) hx hy
+    | mul x y h1 h2 hx hy => exact hmul x y (hAdjoinProp x h1) (hAdjoinProp y h2) hx hy
   have hB : ∀ b : integralClosure (Algebra.adjoin k {t}) Φ, v.OrderGE (D b) n := fun b => by
     have hb : b ∈ Submodule.span (Algebra.adjoin k {t}) (s : Set _) := hs ▸ Submodule.mem_top
     induction hb using Submodule.span_induction with
     | mem x hx => exact hW _ (Finset.mem_image_of_mem _ hx)
     | zero => rw [Subalgebra.coe_zero, map_zero]; exact v.order_ge_zero_left n
     | add x y _ _ hx hy => rw [Subalgebra.coe_add, map_add]; exact hx.add hy
-    | smul a x _ hx => exact hmul a x (hNonneg _ a.2) (hint _ x.2) (hA _ a.2) hx
+    | smul a x _ hx => exact hmul a x (hAdjoinProp _ a.2) (hint _ x.2) (hA _ a.2) hx
   obtain ⟨b, r, hb, hr, hr1, e⟩ := v.exists_integral_fraction_of_regular ht hWitness hu
   have h1 : r * D u = D b - u * D r := by rw [← e, Derivation.leibniz, smul_eq_mul, smul_eq_mul]; ring
   refine IndexSet.OrderGE.of_const_mul_error (u := r) (m := 0) ?_ fun h => ?_
@@ -235,14 +235,14 @@ theorem sum_ramification_le_canonical (φ : E →ₐ[k] L) (S : Finset (IndexSet
   classical
   obtain ⟨t, ht, -⟩ := OneVariableFunctionField.out (k := k) (Φ := E)
   obtain ⟨D, hD, hBasicOpen2⟩ := exists_nonzero_derivation_apply_eq_one ht
-  obtain ⟨D', hD', hDerivNe⟩ := exists_nonzero_derivation_apply_eq_one (k := k) (t := φ t) (transcendental_iff_ne_algebra_map.2 fun c h =>
+  obtain ⟨D', hD', hDerivT⟩ := exists_nonzero_derivation_apply_eq_one (k := k) (t := φ t) (transcendental_iff_ne_algebra_map.2 fun c h =>
     transcendental_iff_ne_algebra_map.1 ht c (φ.injective (h.trans (φ.commutes c).symm)))
   have hcomm : ∀ u, D' (φ u) = φ (D u) := fun u => by
     let _ : Algebra E L := φ.toRingHom.toAlgebra
     have : IsScalarTower k E L := .of_algebraMap_eq fun c => (φ.commutes c).symm
     refine sub_eq_zero.1 (derivation_eq_zero_of_transcendental (D'.compAlgebraMap E - (Algebra.linearMap E L).compDer D) ht ?_ u)
     change D' (φ t) - φ (D t) = 0
-    rw [hBasicOpen2, hDerivNe, map_one, sub_self]
+    rw [hBasicOpen2, hDerivT, map_one, sub_self]
   have key : ∀ w, (ramificationBound φ w : ℤ) - 1 = ramificationBound φ w * (upper_companion φ w).derivOrd D - w.derivOrd D' := fun w => by
     have h1 := order_map φ w (upper_companion φ w).exists_uniform_multiplier_of_lifts
     have h2 := ramIndex_pos φ w
@@ -276,12 +276,12 @@ theorem exists_canonical_degree_formula : ∃ (t : Φ) (C : Finset k) (S : Finse
   have hres : ∀ t : Φ, ∃ r : IndexSet k Φ → k, ∀ v : IndexSet k Φ, v.OrderGE t 0 → v.OrderGE (t - algebraMap k Φ (r v)) 1 := fun t => by
     choose! r hr using fun (v : IndexSet k Φ) (hWitness : v.OrderGE t 0) => v.exists_const_order_sub_ge_one hWitness
     exact ⟨r, hr⟩
-  have hValEq : ∀ {t : Φ} {D : Derivation k Φ Φ}, D ≠ 0 → D t = 1 → ∀ (v : IndexSet k Φ) (c : k),
+  have hDerivBound : ∀ {t : Φ} {D : Derivation k Φ Φ}, D ≠ 0 → D t = 1 → ∀ (v : IndexSet k Φ) (c : k),
       v.ord2 (t - algebraMap k Φ c) ≠ 0 → v.derivOrd D = 1 - v.ord2 (t - algebraMap k Φ c) := fun {t D} hD h v c h0 => by
     have := (v.ord_derivation_of_ord_ne_zero hD h0).2
     rw [map_sub, h, D.map_algebraMap, sub_zero, v.order_one6] at this
     omega
-  obtain ⟨t, ht, hUpperEstimate⟩ : ∃ t : Φ, Transcendental k t ∧ ∀ v : IndexSet k Φ, -1 ≤ v.ord2 t := by
+  obtain ⟨t, ht, hValLowerBound⟩ : ∃ t : Φ, Transcendental k t ∧ ∀ v : IndexSet k Φ, -1 ≤ v.ord2 t := by
     obtain ⟨t, ht, -⟩ := OneVariableFunctionField.out (k := k) (Φ := Φ)
     obtain ⟨D, hD, hBasicOpen2⟩ := exists_nonzero_derivation_apply_eq_one ht
     obtain ⟨r, hr⟩ := hres t
@@ -291,51 +291,51 @@ theorem exists_canonical_degree_formula : ∃ (t : Φ) (C : Finset k) (S : Finse
     · rw [v.order_inv2]
       by_contra h
       have h1 : v.OrderGE (t - algebraMap k Φ c) 1 := (v.ordGe_ord_self _).mono (by omega)
-      have h2 := hValEq hD hBasicOpen2 v c (by omega)
+      have h2 := hDerivBound hD hBasicOpen2 v c (by omega)
       exact hc (Finset.mem_image.2 ⟨v, (finite_derivOrd_ne_zero D).mem_toFinset.2 (show v.derivOrd D ≠ 0 by omega),
         residue_const_unique (hr v (ordGe_zero_of_close_const h1)) h1⟩)
   obtain ⟨D, hD, hBasicOpen2⟩ := exists_nonzero_derivation_apply_eq_one ht
   obtain ⟨r, hr⟩ := hres t
-  have hNonzero : ∀ c, t - algebraMap k Φ c ≠ 0 := fun c => sub_ne_zero.2 (transcendental_iff_ne_algebra_map.1 ht c)
+  have hSubNeZero : ∀ c, t - algebraMap k Φ c ≠ 0 := fun c => sub_ne_zero.2 (transcendental_iff_ne_algebra_map.1 ht c)
   obtain ⟨C, hC⟩ : ∃ C : Finset k, ∀ v : IndexSet k Φ, v.derivOrd D ≠ 0 → r v ∈ C :=
     ⟨(finite_derivOrd_ne_zero D).toFinset.image r, fun v hWitness => Finset.mem_image_of_mem _ ((finite_derivOrd_ne_zero D).mem_toFinset.2 hWitness)⟩
   have hfin : {v : IndexSet k Φ | ∃ c ∈ C, v.OrderGE (t - algebraMap k Φ c) 1}.Finite :=
     (C.finite_toSet.biUnion fun c _ => finite_ord_ne_zero (k := k) (t - algebraMap k Φ c)).subset fun v ⟨c, hc, h⟩ =>
-      Set.mem_biUnion hc (ne_of_gt (zero_lt_one.trans_le ((v.ordGe_iff_le_ord (hNonzero c)).1 h)))
+      Set.mem_biUnion hc (ne_of_gt (zero_lt_one.trans_le ((v.ordGe_iff_le_ord (hSubNeZero c)).1 h)))
   obtain ⟨S, hS⟩ : ∃ S : Finset (IndexSet k Φ), ∀ v : IndexSet k Φ, v ∈ S ↔ ∃ c ∈ C, v.OrderGE (t - algebraMap k Φ c) 1 :=
     ⟨hfin.toFinset, fun _ => hfin.mem_toFinset⟩
   refine ⟨t, C, S, ht, fun v c hc h => (hS v).2 ⟨c, hc, h⟩, ?_⟩
   have hmax : ∀ (v : IndexSet k Φ) c, ¬ v.OrderGE (t - algebraMap k Φ c) 1 → max (v.ord2 (t - algebraMap k Φ c)) 0 = 0 :=
     fun v c h => by
-    rw [v.ordGe_iff_le_ord (hNonzero c)] at h
+    rw [v.ordGe_iff_le_ord (hSubNeZero c)] at h
     omega
-  have hPos12 : t ≠ 0 := by simpa using hNonzero 0
+  have htNeZero : t ≠ 0 := by simpa using hSubNeZero 0
   have key : ∀ v : IndexSet k Φ, v.derivOrd D = 2 * max (-v.ord2 t) 0 + (if v ∈ S then 1 else 0) -
       ∑ c ∈ C, max (v.ord2 (t - algebraMap k Φ c)) 0 := fun v => by
     by_cases hWitness : v ∈ S
     · obtain ⟨c, hc, h⟩ := (hS v).1 hWitness
-      have h1 := (v.ordGe_iff_le_ord (hNonzero c)).1 h
-      have h2 := (v.ordGe_iff_le_ord hPos12).1 (ordGe_zero_of_close_const h)
+      have h1 := (v.ordGe_iff_le_ord (hSubNeZero c)).1 h
+      have h2 := (v.ordGe_iff_le_ord htNeZero).1 (ordGe_zero_of_close_const h)
       rw [if_pos hWitness, Finset.sum_eq_single_of_mem c hc fun c' _ e => hmax v c' fun h' => e (residue_const_unique h' h),
-        hValEq hD hBasicOpen2 v c (by omega)]
+        hDerivBound hD hBasicOpen2 v c (by omega)]
       omega
     · rw [if_neg hWitness, Finset.sum_eq_zero fun c hc => hmax v c fun h => hWitness ((hS v).2 ⟨c, hc, h⟩)]
       by_cases h0 : v.OrderGE t 0
-      · have h1 := (v.ordGe_iff_le_ord hPos12).1 h0
+      · have h1 := (v.ordGe_iff_le_ord htNeZero).1 h0
         have h2 : v.derivOrd D = 0 := by_contra fun h => hWitness ((hS v).2 ⟨_, hC v h, hr v h0⟩)
         omega
-      · have h1 := hValEq hD hBasicOpen2 v 0
-        have h2 := hUpperEstimate v
-        rw [v.ordGe_iff_le_ord hPos12] at h0
+      · have h1 := hDerivBound hD hBasicOpen2 v 0
+        have h2 := hValLowerBound v
+        rw [v.ordGe_iff_le_ord htNeZero] at h0
         rw [map_zero, sub_zero] at h1
         omega
-  obtain ⟨T, hMemT9, hDerivMem14, hTCube⟩ : ∃ T : Finset (IndexSet k Φ), S ⊆ T ∧ (∀ v : IndexSet k Φ, v.derivOrd D ≠ 0 → v ∈ T) ∧
+  obtain ⟨T, hMemT9, hDerivMem14, hTProp⟩ : ∃ T : Finset (IndexSet k Φ), S ⊆ T ∧ (∀ v : IndexSet k Φ, v.derivOrd D ≠ 0 → v ∈ T) ∧
       ∀ v : IndexSet k Φ, v.ord2 t ≠ 0 → v ∈ T :=
     ⟨S ∪ ((finite_derivOrd_ne_zero D).toFinset ∪ (finite_ord_ne_zero t).toFinset), Finset.subset_union_left,
       fun v h => Finset.mem_union_right _ (Finset.mem_union_left _ ((finite_derivOrd_ne_zero D).mem_toFinset.2 h)),
       fun v h => Finset.mem_union_right _ (Finset.mem_union_right _ ((finite_ord_ne_zero t).mem_toFinset.2 h))⟩
   have e1 := finsum_neg_part_ord_eq_degree (k := k) t
-  rw [finsum_eq_sum_of_support_subset _ (s := T) fun v hWitness => hTCube v fun h => hWitness (by simp [h])] at e1
+  rw [finsum_eq_sum_of_support_subset _ (s := T) fun v hWitness => hTProp v fun h => hWitness (by simp [h])] at e1
   have e2 : ∀ c ∈ C, ∑ v ∈ T, max (v.ord2 (t - algebraMap k Φ c)) 0 = indexWeight k t := fun c hc => by
     rw [← degree_sub_const t c, ← finsum_pos_part_ord_eq_degree, finsum_eq_sum_of_support_subset _ (s := T) fun v hWitness =>
       hMemT9 ((hS v).2 ⟨c, hc, by_contra fun h => hWitness (hmax v c h)⟩)]

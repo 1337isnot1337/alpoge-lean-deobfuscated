@@ -27,9 +27,9 @@ theorem sum_gap_powers_eq_sum_mul_ncard (hB : SquarefreeGapBounds) (A : ℝ) (G 
   set s := (Finset.Icc 1 N).filter (fun m => Squarefree m ∧ nextSquarefreeGap m ≤ G)
   have hmaps : ∀ m ∈ s, nextSquarefreeGap m ∈ Finset.Icc 1 G := by
     intro m hm
-    obtain ⟨hm1, -, hCubeLe⟩ : m ∈ Finset.Icc 1 N ∧ Squarefree m ∧ nextSquarefreeGap m ≤ G := by
+    obtain ⟨hm1, -, hRadLe⟩ : m ∈ Finset.Icc 1 N ∧ Squarefree m ∧ nextSquarefreeGap m ≤ G := by
       simpa [s] using hm
-    exact Finset.mem_Icc.2 ⟨(hB m (Finset.mem_Icc.1 hm1).1).1, hCubeLe⟩
+    exact Finset.mem_Icc.2 ⟨(hB m (Finset.mem_Icc.1 hm1).1).1, hRadLe⟩
   rw [← Finset.sum_fiberwise_of_maps_to hmaps]
   refine Finset.sum_congr rfl fun g hg => ?_
   have hgLe : g ≤ G := (Finset.mem_Icc.1 hg).2
@@ -48,8 +48,8 @@ end GapMomentSplitFromHyps
 
 open GapMomentSplitFromHyps in
 theorem gap_moment_split_proof : GapMomentSplitFromHyps := by
-  intro hExpandEq hB A G N
-  rw [hExpandEq, ← sum_gap_powers_eq_sum_mul_ncard hB, ← add_div]
+  intro hDef hB A G N
+  rw [hDef, ← sum_gap_powers_eq_sum_mul_ncard hB, ← add_div]
   congr 1
   rw [← Finset.sum_filter_add_sum_filter_not
     ((Finset.Icc 1 N).filter (fun m => Squarefree m)) (fun m => nextSquarefreeGap m ≤ G)]

@@ -61,8 +61,8 @@ private theorem canonical_height_le_of_pred {c : ℕ} {C : ℝ} (hc : IntegralPo
     (hC : HeightDifferenceBound C) {A B : ℤ} (hD : shortDiscriminantFactor A B ≠ 0) (Q : ShortCurvePoint A B)
     (hQ : hasIntegralX Q) :
     canonicalHeight4 Q ≤ ((c : ℝ) + C) * shortCurveHeight A B := by
-  have hApprox2 := (abs_le.1 (hC A B hD Q)).2
-  have hNaiveHeightBound : Q.naiveHeight ≤ (c : ℝ) * shortCurveHeight A B := by
+  have hHeightAbs := (abs_le.1 (hC A B hD Q)).2
+  have hNaiveLe : Q.naiveHeight ≤ (c : ℝ) * shortCurveHeight A B := by
     cases Q with
     | zero => exact hQ.elim
     | some x y h =>
@@ -78,13 +78,13 @@ private theorem canonical_height_le_of_pred {c : ℕ} {C : ℝ} (hc : IntegralPo
   linarith
 
 theorem integral_point_bound_corollary : IntegralMultipleOfHeightBounds := by
-  intro c D hH hComparison13 hHeightLower hHL A B hD hR P hP n hn
+  intro c D hH hHUpper hHeightLower hHL A B hD hR P hP n hn
   obtain ⟨hc, hGenCond⟩ := hHeightLower
   have hDPos : (0 : ℝ) < D := one_div_pos.mp hc
-  have hIndexJ := log_coeff_height_pos A B
+  have hAux := log_coeff_height_pos A B
   have h1 := hGenCond A B hD hR P hP
   have h2 := hH.2.1 A B hD P n
-  have h3 := canonical_height_le_of_pred hHL hComparison13 hD (n • P) hn
+  have h3 := canonical_height_le_of_pred hHL hHUpper hD (n • P) hn
   have h4 : ((n : ℝ) ^ 2 * (1 / (D : ℝ))) * shortCurveHeight A B ≤
       ((c : ℝ) + heightDiffConstant) * shortCurveHeight A B :=
     calc ((n : ℝ) ^ 2 * (1 / (D : ℝ))) * shortCurveHeight A B
@@ -93,14 +93,14 @@ theorem integral_point_bound_corollary : IntegralMultipleOfHeightBounds := by
       _ = canonicalHeight4 (n • P) := h2.symm
       _ ≤ ((c : ℝ) + heightDiffConstant) * shortCurveHeight A B := h3
   have h5 : (n : ℝ) ^ 2 ≤ ((c : ℝ) + heightDiffConstant) * D := by
-    have h6 := le_of_mul_le_mul_right h4 hIndexJ
-    rwa [← div_eq_mul_one_div, div_le_iff₀ hDPos] at h6
+    have hMulLe := le_of_mul_le_mul_right h4 hAux
+    rwa [← div_eq_mul_one_div, div_le_iff₀ hDPos] at hMulLe
   have h7 : (n.natAbs : ℝ) ≤ (n : ℝ) ^ 2 := by
     rw [Nat.cast_natAbs]
     exact_mod_cast Int.natAbs_le_self_sq n
-  have hAux2 : (n.natAbs : ℝ) ≤ (((c + heightDiffConstant) * D : ℕ) : ℝ) := by
+  have hNLe : (n.natAbs : ℝ) ≤ (((c + heightDiffConstant) * D : ℕ) : ℝ) := by
     push_cast
     linarith
-  exact_mod_cast hAux2
+  exact_mod_cast hNLe
 
 end ArithmeticResults

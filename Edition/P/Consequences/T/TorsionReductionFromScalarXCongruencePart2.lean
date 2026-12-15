@@ -47,26 +47,26 @@ private lemma reduces_to_infinity_of_smul (hW : ShortGoodReductionModel val W) {
 open Classical in
 theorem reduces_to_infinity_of_x_congruence (hW : ShortGoodReductionModel val W) {p : ℕ} [Fact p.Prime]
     (e : (Fin 2 → ZMod p) →+ W.toAffine.Point) (he : Function.Injective e) (c : ZMod p)
-    (hc0 : c ≠ 0) (hc1 : c ≠ 1) (hcBound3 : c ≠ -1)
-    (hEq2 : ∀ a, val ((e a).xRep 0) ≤ 1 → val ((e (c • a)).xRep 0 - (e a).xRep 0) < 1) :
+    (hc0 : c ≠ 0) (hc1 : c ≠ 1) (hNeNegOne : c ≠ -1)
+    (hClose10 : ∀ a, val ((e a).xRep 0) ≤ 1 → val ((e (c • a)).xRep 0 - (e a).xRep 0) < 1) :
     ∀ a, a ≠ 0 → reducesToInfinity val (e a) := by
   intro a ha
   by_contra hk
   have hk' := hk
   simp only [reducesToInfinity, not_or, not_lt] at hk'
-  obtain ⟨heProp, hx1⟩ := hk'
-  have hNonzero : ∀ b, b ≠ 0 → e b ≠ 0 := fun b hb h => hb (he (h.trans e.map_zero.symm))
+  obtain ⟨hkLeft, hx1⟩ := hk'
+  have heNeZero : ∀ b, b ≠ 0 → e b ≠ 0 := fun b hb h => hb (he (h.trans e.map_zero.symm))
   have hca : c • a ≠ 0 := smul_ne_zero hc0 ha
   have hx2 : val ((e (c • a)).xRep 0) ≤ 1 := by
     have h : (e (c • a)).xRep 0 = ((e (c • a)).xRep 0 - (e a).xRep 0) + (e a).xRep 0 := by ring
     rw [h]
-    exact (Valuation.map_add _ _ _).trans (max_le (hEq2 a hx1).le hx1)
-  have hCLe2 : c - 1 ≠ 0 := sub_ne_zero.mpr hc1
-  have hcBound2 : c + 1 ≠ 0 := fun h => hcBound3 (eq_neg_of_add_eq_zero_left h)
-  rcases sum_or_diff_reduces_to_infinity hW (hNonzero _ hca) heProp hx2 hx1 (hEq2 a hx1) with h | h
+    exact (Valuation.map_add _ _ _).trans (max_le (hClose10 a hx1).le hx1)
+  have hcSubOneNeZero : c - 1 ≠ 0 := sub_ne_zero.mpr hc1
+  have hcAddOneNeZero : c + 1 ≠ 0 := fun h => hNeNegOne (eq_neg_of_add_eq_zero_left h)
+  rcases sum_or_diff_reduces_to_infinity hW (heNeZero _ hca) hkLeft hx2 hx1 (hClose10 a hx1) with h | h
   · rw [← map_add, ← one_smul (ZMod p) a, smul_smul, mul_one, ← add_smul] at h
-    exact hk (reduces_to_infinity_of_smul hW e hcBound2 h)
+    exact hk (reduces_to_infinity_of_smul hW e hcAddOneNeZero h)
   · rw [← map_sub, ← one_smul (ZMod p) a, smul_smul, mul_one, ← sub_smul] at h
-    exact hk (reduces_to_infinity_of_smul hW e hCLe2 h)
+    exact hk (reduces_to_infinity_of_smul hW e hcSubOneNeZero h)
 
 end ArithmeticResults

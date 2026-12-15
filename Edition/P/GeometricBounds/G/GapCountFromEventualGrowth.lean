@@ -14,7 +14,7 @@ namespace ArithmeticCore.MilnorWood2.Field
 
 theorem encard_gaps_of_eventual_count (S : AddSubmonoid ℕ) {a d n g : ℕ} (ha : a ∈ S) (ha' : a + 1 ∈ S) (hd : 0 < d)
     (h : ∀ᶠ m in atTop, {i | i ∈ S ∧ i ≤ m * d}.ncard + g = m * n + 1) : {i | i ∉ S}.encard = g := by
-  have hundred_le_lam : ∀ i, a * a ≤ i → i ∈ S := fun i hi => by
+  have hLargeMem : ∀ i, a * a ≤ i → i ∈ S := fun i hi => by
     have key : (i / a - i % a) • a + (i % a) • (a + 1) = i := by
       rcases a.eq_zero_or_pos with rfl | h0
       · simp
@@ -27,7 +27,7 @@ theorem encard_gaps_of_eventual_count (S : AddSubmonoid ℕ) {a d n g : ℕ} (ha
   have count : ∀ N, a * a ≤ N → {i | i ∈ S ∧ i ≤ N}.ncard + {i | i ∉ S}.ncard = N + 1 ∧ {i | i ∉ S}.Finite :=
     fun N hN => by
     have hu : {i | i ∈ S ∧ i ≤ N} ∪ {i | i ∉ S} = Set.Iic N := Set.ext fun i =>
-      ⟨fun h => h.elim And.right fun h => le_of_not_ge fun hi => h (hundred_le_lam i (hN.trans hi)),
+      ⟨fun h => h.elim And.right fun h => le_of_not_ge fun hi => h (hLargeMem i (hN.trans hi)),
         fun h => (em (i ∈ S)).imp (⟨·, h⟩) id⟩
     have hf := Set.finite_union.1 (hu ▸ Set.finite_Iic N)
     have := (Set.ncard_union_eq · hf.1 hf.2) (by exact Set.disjoint_left.2 fun i h h' => h' h.1)

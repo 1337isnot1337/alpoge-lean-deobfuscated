@@ -51,18 +51,18 @@ theorem primrec_skolem_explicit : Primrec₂ explicitSkolemSearchBound := by
   have c : ∀ n : ℕ, Primrec fun _ : ℕ × ℕ => n := fun n => Primrec.const n
   have N : Primrec fun p : ℕ × ℕ => p.1 := Primrec.fst
   have M : Primrec fun p : ℕ × ℕ => p.2 := Primrec.snd
-  have hNPos4 := add N (c 1)
-  have hSqLeCube := add M (c 1)
+  have nPlusOne := add N (c 1)
+  have mPlusOne := add M (c 1)
   have F := factorial3 N
-  have pairedRowProduct := add F (c 1)
-  have P := factorial3 (pow (mul (c 2) F) pairedRowProduct)
-  have R := mul (mul (mul (pow N (c 2)) (pow hSqLeCube P)) (pow (mul (c 2) P) N))
-    (mul F (pow (mul (pow N N) (pow hSqLeCube N)) N))
+  have factorialPlusOne := add F (c 1)
+  have P := factorial3 (pow (mul (c 2) F) factorialPlusOne)
+  have R := mul (mul (mul (pow N (c 2)) (pow mPlusOne P)) (pow (mul (c 2) P) N))
+    (mul F (pow (mul (pow N N) (pow mPlusOne N)) N))
   have W := pow (c 2) (pow (c 2) (expTower 4 (add (add (add N N) F) (c 440))))
-  have S := add (add (add (c 1) (mul P hSqLeCube)) (mul N R))
-    (mul (mul hNPos4 (mul pairedRowProduct (mul (c 2) (pow F (c 3))))) (add M (c 2)))
-  have T := add (add (mul (mul hNPos4 (mul pairedRowProduct W)) S) R) (c 1)
-  have B := add (add (mul hNPos4 (mul P (add T (c 1)))) N) P
+  have S := add (add (add (c 1) (mul P mPlusOne)) (mul N R))
+    (mul (mul nPlusOne (mul factorialPlusOne (mul (c 2) (pow F (c 3))))) (add M (c 2)))
+  have T := add (add (mul (mul nPlusOne (mul factorialPlusOne W)) S) R) (c 1)
+  have B := add (add (mul nPlusOne (mul P (add T (c 1)))) N) P
   exact Primrec₂.mk (B.of_eq fun p => by simp only [explicitSkolemSearchBound])
 
 theorem explicit_skolem_bound_computable : Computable₂ explicitSkolemSearchBound :=

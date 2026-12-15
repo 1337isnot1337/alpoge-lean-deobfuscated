@@ -253,7 +253,7 @@ private lemma eval_mem_weighted_witt_ideal {p : ℕ} [Fact p.Prime] {K σ ν A :
   exact Ideal.mul_mem_left _ _ (eval_monomial_mem_weighted_witt_ideal e R f g hg L b (hT b hb))
 
 theorem witt_specialization_statement_holds : WittSpecializationStatement := by
-  intro p _ K σ ν _ _ _ _ _ _ ρ l y D w e η hη q _ hw hEvalZero
+  intro p _ K σ ν _ _ _ _ _ _ ρ l y D w e η hη q _ hw hWeightSmall
   set U := wittVariables p (fun _ : σ ⊕ ν => 2 ^ l + 1) K with hU
   set x : CoordinateFamily p (Fin (card (σ ⊕ ν))) (JetCoeffIndex K (2 ^ l + 1) (σ ⊕ ν)) := fun i => U (e.symm i) with hx
   have hxe : x ∘ e = U := funext fun a => by simp [hx]
@@ -284,7 +284,7 @@ theorem witt_specialization_statement_holds : WittSpecializationStatement := by
     rw [show reindexPolynomials e ρ (e (.inr k)) = rename e (ρ k) by simp [reindexPolynomials],
       eval_witt_polynomial_rename, hxe]
   · have hNoSmallWeight : ¬ ∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l :=
-      fun h => (mem_support_iff.1 hb) (hEvalZero b h)
+      fun h => (mem_support_iff.1 hb) (hWeightSmall b h)
     simp only [not_exists, not_lt] at hNoSmallWeight
     rw [Nat.sub_sub, Nat.sub_mul]
     exact Nat.sub_le_iff_le_add.2 (hNoSmallWeight i)
@@ -302,7 +302,7 @@ open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials
 open Fintype (card)
 
 theorem auxiliary_counting_reduction : auxiliaryCountingReduction := by
-  intro hU hSlotAdd hNonzero hEvalZero hForms hch hCount hinv p _ K σ ν _ _ _ _ _ _ ρ g δ l y hν hg hρ hp hy
+  intro hU hSlotAdd hNonzero hWeightSmall hForms hch hCount hinv p _ K σ ν _ _ _ _ _ _ ρ g δ l y hν hg hρ hp hy
   set e := Fintype.equivFin (σ ⊕ ν)
   have hf : ∀ i, (reindexPolynomials e ρ i).totalDegree ≤ 2 ^ δ := by
     intro i
@@ -318,7 +318,7 @@ theorem auxiliary_counting_reduction : auxiliaryCountingReduction := by
   have ht' : ∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + 10 * g + 10) * p ^ 2 ^ l :=
     fun b hb i => (ht b hb i).trans (Nat.mul_le_mul_right _ (by omega))
   refine ⟨homogenizedWittLift p K e (2 ^ l) (l + 10 * g + 10) q, hNonzero p K _ _ e _ _ q ht' hq2,
-    hSlotAdd p K _ _ e _ _ q hc ht', hEvalZero p K σ ν ρ l y _ _ e η hEtaSpec q ht' hw hk, ?_⟩
+    hSlotAdd p K _ _ e _ _ q hc ht', hWeightSmall p K σ ν ρ l y _ _ e η hEtaSpec q ht' hw hk, ?_⟩
   exact hForms p K ⟨(hch p K).2.1, (hch p K).2.2.1, (hch p K).2.2.2⟩ _ e l g _ _ _ q hg (by omega)
     (le_trans hg (by rw [mul_assoc]; exact Nat.le_mul_of_pos_right _ (by positivity)))
     hc ht' hw hQAux

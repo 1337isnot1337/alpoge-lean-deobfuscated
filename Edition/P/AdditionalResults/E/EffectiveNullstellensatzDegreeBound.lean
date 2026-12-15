@@ -71,7 +71,7 @@ private lemma inIdealWithDegree.prod_pow_sub {ι : Type} {G : ℕ} {a b : ι →
     (hb : ∀ j, (b j).totalDegree ≤ G) (e : ι → ℕ) (s : Finset ι) :
     inIdealWithDegree c ((∑ j ∈ s, e j) * G) (∏ j ∈ s, a j ^ e j - ∏ j ∈ s, b j ^ e j) := by
   classical
-  have hdeg : ∀ (x : ι → MvPolynomial σ K), (∀ j, (x j).totalDegree ≤ G) → ∀ t : Finset ι,
+  have hCoeffDegree5 : ∀ (x : ι → MvPolynomial σ K), (∀ j, (x j).totalDegree ≤ G) → ∀ t : Finset ι,
       (∏ j ∈ t, x j ^ e j).totalDegree ≤ (∑ j ∈ t, e j) * G := by
     intro x hx t
     refine (totalDegree_finsetProd _ _).trans ?_
@@ -81,7 +81,7 @@ private lemma inIdealWithDegree.prod_pow_sub {ι : Type} {G : ℕ} {a b : ι →
   | empty => simpa using inIdealWithDegree.zero7 0
   | insert j s hj ih =>
     rw [Finset.prod_insert hj, Finset.prod_insert hj, Finset.sum_insert hj]
-    have h1 := ((inIdealWithDegree.pow_sub_pow2 (hab j) (ha j) (hb j) (e j)).mul_left2 (hdeg a ha s)).mono
+    have h1 := ((inIdealWithDegree.pow_sub_pow2 (hab j) (ha j) (hb j) (e j)).mul_left2 (hCoeffDegree5 a ha s)).mono
       (show (∑ k ∈ s, e k) * G + e j * G ≤ (e j + ∑ k ∈ s, e k) * G by nlinarith)
     have h2 := (ih.mul_left2 ((totalDegree_pow (b j) (e j)).trans (Nat.mul_le_mul_left _ (hb j)))).mono
       (show e j * G + (∑ k ∈ s, e k) * G ≤ (e j + ∑ k ∈ s, e k) * G by nlinarith)
@@ -120,7 +120,7 @@ private lemma degree_bounded_cofactors_of_monic {ι : Type} {n g E : ℕ} (f : �
     (hψ : ∀ j, (ψ j).totalDegree ≤ g + 1) (hℓ : ∀ j, (ℓ j).totalDegree ≤ 1)
     (hDiv5 : ∀ j, inIdealWithDegree (scaledGenerators f) 0 (ψ j - rename some (ℓ j)))
     (m : Polynomial (MvPolynomial (Fin n) K)) (hm : m.Monic)
-    (hdeg : ∀ k ≤ m.natDegree, (m.coeff k).totalDegree + k ≤ E)
+    (hCoeffDegree5 : ∀ k ≤ m.natDegree, (m.coeff k).totalDegree + k ≤ E)
     (hEvalZero40 : m.eval₂ (aeval ψ).toRingHom (X none) = 0) :
     ∃ h : κ → MvPolynomial ι K, (∀ i, (h i).totalDegree ≤ E * (g + 1)) ∧ ∑ i, h i * f i = 1 := by
   have hb : ∀ j, (rename some (ℓ j) : MvPolynomial (Option ι) K).totalDegree ≤ g + 1 :=
@@ -134,7 +134,7 @@ private lemma degree_bounded_cofactors_of_monic {ι : Type} {n g E : ℕ} (f : �
     have hX : ((X none : MvPolynomial (Option ι) K) ^ k).totalDegree ≤ k :=
       (totalDegree_pow _ _).trans (by simp [totalDegree_X])
     have := (inIdealWithDegree.aeval_sub2 hDiv5 hψ hb (m.coeff k)).mul_left2 hX
-    have hbound : k + (m.coeff k).totalDegree * (g + 1) ≤ E * (g + 1) := by nlinarith [hdeg k hk']
+    have hbound : k + (m.coeff k).totalDegree * (g + 1) ≤ E * (g + 1) := by nlinarith [hCoeffDegree5 k hk']
     have h2 := this.mono hbound
     rw [mul_comm (X none ^ k)] at h2
     exact h2

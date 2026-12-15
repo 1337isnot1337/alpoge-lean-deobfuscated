@@ -131,7 +131,7 @@ private lemma summable_of_convolution_bound {f g : (Fin 2 →₀ ℕ) → ℝ} (
     (hrec : ∀ e, g e ≤ (if e = 0 then 1 else 0) +
       ∑ z ∈ Finset.HasAntidiagonal.antidiagonal e, f z.1 * g z.2) : Summable g := by
   classical
-  have hProduct3 : ∀ d : Fin 2 →₀ ℕ, ∑ e ∈ Finset.Iic d, g e ≤ 2 := by
+  have hSumLe : ∀ d : Fin 2 →₀ ℕ, ∑ e ∈ Finset.Iic d, g e ≤ 2 := by
     intro d
     obtain ⟨g', hg'⟩ : ∃ g' : (Fin 2 →₀ ℕ) → ℝ, ∀ e, g' e = if e ≤ d then g e else 0 :=
       ⟨_, fun _ => rfl⟩
@@ -158,7 +158,7 @@ private lemma summable_of_convolution_bound {f g : (Fin 2 →₀ ℕ) → ℝ} (
     nlinarith
   refine summable_of_sum_le hg (c := 2) fun s => ?_
   refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg (fun e he => ?_)
-    fun e _ _ => hg e) (hProduct3 (s.sup id))
+    fun e _ _ => hg e) (hSumLe (s.sup id))
   exact Finset.mem_Iic.mpr (Finset.le_sup (f := id) he)
 
 private lemma summable_inverse_of_small_complement (hST : S * T = 1) {M : ℝ} (hM : M ≤ 1 / 2)
@@ -198,7 +198,7 @@ private lemma exists_radius_summable_inverse (hST : S * T = 1) (h1 : MvPowerSeri
   have hM : 0 ≤ M := tsum_nonneg fun _ => norm_nonneg _
   set ε : ℝ := 1 / (2 * (M + 1)) with hε
   have hε0 : 0 < ε := by positivity
-  have hLeOne : ε ≤ 1 := by rw [hε, div_le_one (by positivity)]; linarith
+  have hEpsLeOne : ε ≤ 1 := by rw [hε, div_le_one (by positivity)]; linarith
   refine ⟨ε * ‖z‖, by positivity, fun x y hx hy => ?_⟩
   have hle : ∀ e : Fin 2 →₀ ℕ, ‖φ (MvPowerSeries.coeff e (1 - S)) * x ^ e 0 * y ^ e 1‖ ≤
       ε * ‖φ (MvPowerSeries.coeff e (1 - S)) * z ^ e 0 * z ^ e 1‖ := by
@@ -208,7 +208,7 @@ private lemma exists_radius_summable_inverse (hST : S * T = 1) (h1 : MvPowerSeri
     have hn : e 0 + e 1 ≠ 0 := fun h => he (by
       ext i
       fin_cases i <;> simp <;> omega)
-    have hPowBound8 : ε ^ (e 0 + e 1) ≤ ε := pow_le_of_le_one hε0.le hLeOne hn
+    have hEpsPowLe : ε ^ (e 0 + e 1) ≤ ε := pow_le_of_le_one hε0.le hEpsLeOne hn
     simp only [norm_mul, norm_pow]
     calc _ ≤ ‖φ (MvPowerSeries.coeff e (1 - S))‖ * (ε * ‖z‖) ^ e 0 * (ε * ‖z‖) ^ e 1 := by gcongr
       _ = ε ^ (e 0 + e 1) * (‖φ (MvPowerSeries.coeff e (1 - S))‖ * ‖z‖ ^ e 0 * ‖z‖ ^ e 1) := by
@@ -255,13 +255,13 @@ private lemma exists_series_q_pow_sub_div_j_diff (p : ℕ) [Fact p.Prime] :
       (fun e => MvPowerSeries.coeff e (MvPowerSeries.invOfUnit u 1)), Y,
     fun τ₁ τ₂ h₁ h₂ hj a ha => ?_⟩
   obtain ⟨k, rfl⟩ := ha
-  obtain ⟨v, hWitness, hjNe⟩ := hu τ₁ τ₂
+  obtain ⟨v, hvMem, hvSpec⟩ := hu τ₁ τ₂
   obtain ⟨w, hw⟩ := hsum _ _ (hY τ₁ h₁) (hY τ₂ h₂)
   have hvw : v * w = 1 := by
-    have h := HasBivariateSeriesSum.mul (φ := Int.castRingHom ℂ) hWitness hw
+    have h := HasBivariateSeriesSum.mul (φ := Int.castRingHom ℂ) hvMem hw
     rw [hinv] at h
     exact HasSum.unique h HasBivariateSeriesSum.one2
-  rw [q_param_one_eq_pow6 (p := p), q_param_one_eq_pow6 (p := p)] at hw hjNe
+  rw [q_param_one_eq_pow6 (p := p), q_param_one_eq_pow6 (p := p)] at hw hvSpec
   have hT₁ : qParam p (τ₁ : ℂ) ≠ 0 := Complex.exp_ne_zero _
   have hT₂ : qParam p (τ₂ : ℂ) ≠ 0 := Complex.exp_ne_zero _
   generalize qParam p (τ₁ : ℂ) = x at *
@@ -274,34 +274,34 @@ private lemma exists_series_q_pow_sub_div_j_diff (p : ℕ) [Fact p.Prime] :
     fun i _ => ((HasBivariateSeriesSum.X_one.pow p).pow i).mul ((HasBivariateSeriesSum.X_zero.pow p).pow (k - 1 - i))
   simp only [Nat.mul_div_cancel_left k (Nat.pos_of_ne_zero hp)]
   convert hG.mul hW using 1
-  have hNonzero : (x * y) ^ p * (modularJ τ₁ - modularJ τ₂) ≠ 0 :=
+  have hProdNe : (x * y) ^ p * (modularJ τ₁ - modularJ τ₂) ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ (mul_ne_zero hT₁ hT₂)) (sub_ne_zero.mpr hj)
-  rw [div_eq_iff hNonzero, mul_pow, hjNe, pow_mul, pow_mul, ← geom_sum₂_mul]
+  rw [div_eq_iff hProdNe, mul_pow, hvSpec, pow_mul, pow_mul, ← geom_sum₂_mul]
   linear_combination
     -(∑ i ∈ Finset.range k, (y ^ p) ^ i * (x ^ p) ^ (k - 1 - i)) * (y ^ p - x ^ p) * hvw
 
 private lemma IsAdmissibleData.triangular_coeff_nonneg2 (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.det = t)
     {a d : ℕ} (ha : 0 < a) (hd : 0 < d) (b : ZMod p) : 0 ≤ triangularCoeff c ψ a b d := by
-  obtain ⟨-, -, imported_bound_spec⟩ := H
-  obtain ⟨-, -, -, hLow4, -, -, mem_closure_int, -⟩ := imported_bound_spec ψ hψ
+  obtain ⟨-, -, hTorsionRange2⟩ := H
+  obtain ⟨-, -, -, hDiffTsum, -, -, hPsiProp, -⟩ := hTorsionRange2 ψ hψ
   unfold triangularCoeff
   rw [← Nat.cast_mul]
   rcases le_or_gt (a * d) m₀ with h | h
-  · have h1 := (mem_closure_int (a * d) (upperTriangular a b d) (Nat.mul_pos ha hd) h
+  · have h1 := (hPsiProp (a * d) (upperTriangular a b d) (Nat.mul_pos ha hd) h
       (by simp [upperTriangular, Matrix.det_fin_two])).1
     have h2 : 0 ≤ periodExponentialWeights ψ (upperTriangular a b d) (a * d) := by
       unfold periodExponentialWeights
       positivity
     have h3 : (0 : ℝ) ≤ c ψ (-((a * d : ℕ) : ℤ)) (upperTriangular a b d) := le_trans (by positivity) h1
     exact_mod_cast h3
-  · exact (hLow4 _ _ (by omega)).ge
+  · exact (hDiffTsum _ _ (by omega)).ge
 
 private lemma IsAdmissibleData.j_exponent_eq_sum_diagonal_coeff (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.det = t) :
     jExponent c ψ m₀ = ∑ a ∈ Finset.Icc 1 m₀, ∑ d ∈ Finset.Icc 1 m₀, ∑ b : ZMod p,
       if a = d ∧ p ∣ a ∧ b = 0 then 24 * triangularCoeff c ψ a b d else 0 := by
   have hp : 0 < p := (Fact.out : p.Prime).pos
-  obtain ⟨-, -, imported_bound_spec⟩ := H
-  obtain ⟨-, -, -, hLow4, -⟩ := imported_bound_spec ψ hψ
+  obtain ⟨-, -, hTorsionRange2⟩ := H
+  obtain ⟨-, -, -, hDiffTsum, -⟩ := hTorsionRange2 ψ hψ
   have h1 : ∀ a ∈ Finset.Icc 1 m₀, (∑ d ∈ Finset.Icc 1 m₀, ∑ b : ZMod p,
       if a = d ∧ p ∣ a ∧ b = 0 then 24 * triangularCoeff c ψ a b d else 0) =
       if p ∣ a then 24 * c ψ (-(a : ℤ) ^ 2) 0 else 0 := by
@@ -317,7 +317,7 @@ private lemma IsAdmissibleData.j_exponent_eq_sum_diagonal_coeff (H : IsAdmissibl
   rw [Finset.sum_congr rfl h1, ← Finset.sum_filter, jExponent, Finset.mul_sum]
   symm
   refine Finset.sum_bij_ne_zero (fun a _ _ => a / p) (fun a ha _ => ?_)
-    (fun a ha _ a' ha' _ h => ?_) (fun k hk hkReal => ?_) (fun a ha _ => ?_)
+    (fun a ha _ a' ha' _ h => ?_) (fun k hk hNotMem => ?_) (fun a ha _ => ?_)
   · obtain ⟨ha, k, rfl⟩ := Finset.mem_filter.mp ha
     rw [Finset.mem_Icc] at ha ⊢
     rw [Nat.mul_div_cancel_left k hp]
@@ -326,10 +326,10 @@ private lemma IsAdmissibleData.j_exponent_eq_sum_diagonal_coeff (H : IsAdmissibl
       Nat.mul_div_cancel' (Finset.mem_filter.mp ha').2]
   · rw [Finset.mem_Icc] at hk
     refine ⟨p * k, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.mul_pos hp hk.1, ?_⟩,
-      dvd_mul_right _ _⟩, hkReal, Nat.mul_div_cancel_left k hp⟩
+      dvd_mul_right _ _⟩, hNotMem, Nat.mul_div_cancel_left k hp⟩
     by_contra hlt
-    refine hkReal ?_
-    rw [hLow4 _ _ ?_, mul_zero]
+    refine hNotMem ?_
+    rw [hDiffTsum _ _ ?_, mul_zero]
     have h2 : (m₀ : ℤ) < (p * k : ℕ) := by exact_mod_cast not_le.mp hlt
     nlinarith [Int.natCast_nonneg m₀]
   · rw [Nat.mul_div_cancel' (Finset.mem_filter.mp ha).2]
@@ -338,8 +338,8 @@ private lemma IsAdmissibleData.triangular_coeff_conj_diag (H : IsAdmissibleData 
     {s : ZMod p} (hs : s ≠ 0) (a d : ℤ) (b : ZMod p) :
     triangularCoeff c (!![1, 0; 0, s⁻¹] * ψ * !![1, 0; 0, s]) a (b * s) d =
       triangularCoeff c ψ a b d := by
-  obtain ⟨-, -, imported_bound_spec⟩ := H
-  obtain ⟨-, -, -, -, -, -, -, -, -, hconj⟩ := imported_bound_spec ψ hψ
+  obtain ⟨-, -, hTorsionRange2⟩ := H
+  obtain ⟨-, -, -, -, -, -, -, -, -, hconj⟩ := hTorsionRange2 ψ hψ
   have h1 : (!![1, 0; 0, s⁻¹] : ModMatrix p) * !![1, 0; 0, s] = 1 := by
     simp [hs, Matrix.one_fin_two]
   have h2 : (!![1, 0; 0, s] : ModMatrix p) * !![1, 0; 0, s⁻¹] = 1 := by
@@ -365,14 +365,14 @@ private lemma conj_diag_lower_left_eq_zero_iff {s : ZMod p} (hs : s ≠ 0) (ψ :
 private lemma IsAdmissibleData.second_cusp_order_conj_diag (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.det = t)
     {s : ZMod p} (hs : s ≠ 0) (k : Fin 2) :
     secondCuspOrder k c (!![1, 0; 0, s⁻¹] * ψ * !![1, 0; 0, s]) m₀ N₀ = secondCuspOrder k c ψ m₀ N₀ := by
-  have hDetAux4 := (det_conj_diag hs ψ).trans hψ
+  have hBound := (det_conj_diag hs ψ).trans hψ
   have h1 : exponentSum2 k c (!![1, 0; 0, s⁻¹] * ψ * !![1, 0; 0, s]) m₀ =
       exponentSum2 k c ψ m₀ := by
     refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun d _ => ?_
     rw [← Equiv.sum_comp (Equiv.mulRight₀ s hs)]
     exact Finset.sum_congr rfl fun b _ => congrArg _ (H.triangular_coeff_conj_diag hψ hs a d b)
   have h2 : jExponent c (!![1, 0; 0, s⁻¹] * ψ * !![1, 0; 0, s]) m₀ = jExponent c ψ m₀ := by
-    rw [H.j_exponent_eq_sum_diagonal_coeff hDetAux4, H.j_exponent_eq_sum_diagonal_coeff hψ]
+    rw [H.j_exponent_eq_sum_diagonal_coeff hBound, H.j_exponent_eq_sum_diagonal_coeff hψ]
     refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun d _ => ?_
     rw [← Equiv.sum_comp (Equiv.mulRight₀ s hs)]
     refine Finset.sum_congr rfl fun b _ => ?_
@@ -411,8 +411,7 @@ private lemma IsAdmissibleData.has_sum_truncated_series_mul_diagonal_prod (H : I
   rw [H.j_exponent_eq_sum_diagonal_coeff hψ, finiteProduct, truncatedSeries, diagonalSeriesProd]
   simp only [zpow_sum_eq_prod _ hIndexJ, map_prod, ← Finset.prod_pow, ← Finset.prod_div_distrib,
     ← Finset.prod_mul_distrib]
-  refine HasBivariateSeriesSum.finset_prod3 _ fun a ha => HasBivariateSeriesSum.finset_prod3 _ fun d hd =>
-      HasBivariateSeriesSum.finset_prod3 _ fun b _ => ?_
+  refine HasBivariateSeriesSum.finset_prod3 _ fun a ha => HasBivariateSeriesSum.finset_prod3 _ fun d hd => HasBivariateSeriesSum.finset_prod3 _ fun b _ => ?_
   have h0 := H.triangular_coeff_nonneg2 hψ (Finset.mem_Icc.mp ha).1 (Finset.mem_Icc.mp hd).1 b
   obtain ⟨n, hn⟩ := Int.eq_ofNat_of_zero_le h0
   have hn' : (24 * (n : ℤ)).toNat = n * 24 := by omega
@@ -461,9 +460,9 @@ private lemma q_param_pow_mul_modular_ratio {A : ℕ} (hA : ∀ k, secondCuspOrd
     (pow_to_nat_mul_zpow_eq hT₁ (hA 0)).symm
   have k₂ := eq_div_of_mul_eq (zpow_ne_zero (jExponent c ψ m₀) (pow_ne_zero p hT₂))
     (pow_to_nat_mul_zpow_eq hT₂ (hA 1)).symm
-  have hExp : Complex.exp (24 * logTail c ψ τ₁ τ₂) = Complex.exp (logTail c ψ τ₁ τ₂) ^ 24 := by
+  have hExpPow : Complex.exp (24 * logTail c ψ τ₁ τ₂) = Complex.exp (logTail c ψ τ₁ τ₂) ^ 24 := by
     rw [← Complex.exp_nat_mul, Nat.cast_ofNat]
-  rw [modularRatio, normalizedProduct, hExp, secondCuspOrder, secondCuspOrder, mul_pow (qParam p (τ₁ : ℂ)) _ p, mul_zpow,
+  rw [modularRatio, normalizedProduct, hExpPow, secondCuspOrder, secondCuspOrder, mul_pow (qParam p (τ₁ : ℂ)) _ p, mul_zpow,
     mul_zpow, mul_div_mul_comm (discriminantTwist 0 ψ τ₁)]
   simp only [mul_div_assoc, mul_pow]
   generalize (qParam p (τ₁ : ℂ) ^ p) ^ jExponent c ψ m₀ = a₁ at *
@@ -482,8 +481,8 @@ theorem IsAdmissibleData.exists_equivariant_double_q_expansion (H : IsAdmissible
       ∀ (σ : cyclotomicIntegers p ≃+* cyclotomicIntegers p) (s : ZMod p), s ≠ 0 →
         σ (zetaP p) = zetaP p ^ s.val → ∀ ψ : ModMatrix p, ψ.det = t →
           MvPowerSeries.map σ.toRingHom (G ψ) = G (!![1, 0; 0, s⁻¹] * ψ * !![1, 0; 0, s]) := by
-  obtain ⟨P, hP, hSigmaAction3⟩ := H.exists_equivariant_exp_tail_series
-  obtain ⟨V, hV, hVSpec12⟩ := exists_equivariant_twist_ratio_series (p := p)
+  obtain ⟨P, hP, hPSpec⟩ := H.exists_equivariant_exp_tail_series
+  obtain ⟨V, hV, hVSpec⟩ := exists_equivariant_twist_ratio_series (p := p)
   obtain ⟨B, Y, hB⟩ := exists_series_q_pow_sub_div_j_diff p
   refine ⟨fun ψ => MvPowerSeries.map (Int.castRingHom _) (diagonalSeriesProd B c ψ m₀) *
       MvPowerSeries.map (Int.castRingHom _)
@@ -528,8 +527,8 @@ theorem IsAdmissibleData.exists_equivariant_double_q_expansion (H : IsAdmissible
     have hVc : ∀ k, (fun n => σ.toRingHom (PowerSeries.coeff n (V ψ k))) =
         fun n => PowerSeries.coeff n (V (!![1, 0; 0, s⁻¹] * ψ * !![1, 0; 0, s]) k) := fun k => by
       funext n
-      rw [← hVSpec12 σ s hs hσ ψ (hψ ▸ ht) k, PowerSeries.coeff_map]
-    rw [map_mul, map_mul, map_mul, hint, hint, hSigmaAction3 σ s hs hσ ψ hψ,
+      rw [← hVSpec σ s hs hσ ψ (hψ ▸ ht) k, PowerSeries.coeff_map]
+    rw [map_mul, map_mul, map_mul, hint, hint, hPSpec σ s hs hσ ψ hψ,
       map_pow (MvPowerSeries.map σ.toRingHom), map_mul (MvPowerSeries.map σ.toRingHom),
       map_series_of_exponents (Finsupp.single_injective _), map_series_of_exponents (Finsupp.single_injective _),
       hVc, hVc]

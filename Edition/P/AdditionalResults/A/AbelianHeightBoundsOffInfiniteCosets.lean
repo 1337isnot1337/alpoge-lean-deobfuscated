@@ -25,10 +25,10 @@ theorem exists_projective_group_model (projModel : ProjectiveGroupModel) (presen
     ∃ (n : ℕ) (ρ : Fin n → MvPolynomial (Fin (r + 1)) K) (ω : importedLogForms ρ) (G : ω.importedGroupLaw)
       (f : Additive (A.RationalPoint2 (algebraMap K Algebraic2)) ≃+ G.RationalPoint2 Algebraic2), Homogeneous2 ρ ∧ ω.Spanning2 ∧
       ω.Closed2 ∧ (∀ b, ω.Λ b = ∅) ∧ ∀ P x, (f (.ofMul P)).Has2 x ↔ c.RepresentsPoint P x := by
-  obtain ⟨n, ρ, T, e, hρ, chart2, he⟩ := projModel K A r c
-  obtain ⟨ω, G, span, closed, hΛ, hG⟩ := presentation K r (Fin n) ρ hρ T chart2
-  obtain ⟨e', heBound2⟩ := hG Algebraic2
-  exact ⟨n, ρ, ω, G, e.trans e', hρ, span, closed, hΛ, fun P x => (heBound2 _ x).trans (he P x)⟩
+  obtain ⟨n, ρ, T, e, hρ, hTSpec, he⟩ := projModel K A r c
+  obtain ⟨ω, G, span, closed, hΛ, hG⟩ := presentation K r (Fin n) ρ hρ T hTSpec
+  obtain ⟨e', hEquivEq⟩ := hG Algebraic2
+  exact ⟨n, ρ, ω, G, e.trans e', hρ, span, closed, hΛ, fun P x => (hEquivEq _ x).trans (he P x)⟩
 
 variable {r n : ℕ} {ρ : Fin n → MvPolynomial (Fin (r + 1)) K} {ω : importedLogForms ρ} {G : ω.importedGroupLaw}
 
@@ -60,13 +60,13 @@ end AbelianHeightBoundTransfer
 
 open AbelianHeightBoundTransfer in
 theorem abelian_height_bound_of_log_bound : AbelianHeightBoundTransfer := by
-  intro projModel cut presentation offCosetsWithIff K _ A m c X hX
+  intro projModel cut presentation combine K _ A m c X hX
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (ne_zero_of_ne_zero c)
-  obtain ⟨n', σ, hSigmaHalf, hσ⟩ := cut K A r c X hX
+  obtain ⟨n', σ, cutMap, hσ⟩ := cut K A r c X hX
   obtain ⟨n, ρ, ω, G, f, hρ, span, closed, hΛ, hf⟩ := exists_projective_group_model projModel presentation c
-  obtain ⟨A₀, B₀, h⟩ := offCosetsWithIff K r (Fin n) (Fin n') ρ hρ ω G span closed σ hSigmaHalf
-  refine ⟨B₀, fun F _ hLeAux3 P z hz hP => ?_⟩
-  letI : Algebra K F := (IntermediateField.inclusion hLeAux3).toRingHom.toAlgebra
+  obtain ⟨A₀, B₀, h⟩ := combine K r (Fin n) (Fin n') ρ hρ ω G span closed σ cutMap
+  refine ⟨B₀, fun F _ hKLeF P z hz hP => ?_⟩
+  letI : Algebra K F := (IntermediateField.inclusion hKLeF).toRingHom.toAlgebra
   haveI : IsScalarTower K F Algebraic2 := IsScalarTower.of_algebraMap_eq fun _ => rfl
   haveI : IsAlgClosure F Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) F⟩
   rcases h F Algebraic2 z (f (.ofMul P)) ((hf P _).2 hz) ((isOn_iff_of_chart_coordinates hf hσ P).2 hP) with ⟨H, hH, hb⟩ | hz'

@@ -11,7 +11,7 @@ namespace ArithmeticCore.ProjectiveHeights2
 
 open IntermediateField Module
 
-section ZeroCoordinateReplacement
+section Helpers16
 
 variable {F K : Type} [Field F] [Field K] [Algebra F K]
 
@@ -60,7 +60,7 @@ theorem derivation_eq_zero_of_transcendence_basis2 [CharZero F] {ι : Type} {z :
   ext a
   simpa using derivation_eq_zero_of_is_algebraic5 (derivationOverIntermediateField3 _ δ hL) (Algebra.IsAlgebraic.isAlgebraic a)
 
-end ZeroCoordinateReplacement
+end Helpers16
 
 section Dual
 
@@ -72,12 +72,12 @@ def derivationMatrix (b : Fin n → Derivation ℚ K K) (z : Fin n → K) : Matr
 theorem derivation_matrix_det_ne_zero (b : Basis (Fin n) K (Derivation ℚ K K)) {z : Fin n → K}
     (hz : IsTranscendenceBasis ℚ z) : (derivationMatrix b z).det ≠ 0 := by
   intro h
-  obtain ⟨c, hc, hWitness⟩ := Matrix.exists_vecMul_eq_zero_iff.2 h
+  obtain ⟨c, hc, hcVec⟩ := Matrix.exists_vecMul_eq_zero_iff.2 h
   apply hc
   have hδ : (∑ l, c l • b l) = 0 := by
     apply derivation_eq_zero_of_transcendence_basis2 hz
     intro j
-    have := congrFun hWitness j
+    have := congrFun hcVec j
     simpa [derivationMatrix, Matrix.vecMul, dotProduct] using this
   exact funext fun l => Fintype.linearIndependent_iff.1 b.linearIndependent c hδ l
 

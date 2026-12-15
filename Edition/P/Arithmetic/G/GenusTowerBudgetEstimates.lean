@@ -15,7 +15,7 @@ open StatementData ArithmeticCore.EffectiveTranscendence ArithmeticCore.Effectiv
 
 private theorem square_poly_le_quartic_bound (g r κ : ℕ) (hκ : κ ≤ g) :
     10 ^ 25 * (4 * (g + 1) ^ 2 + κ * r + 1) ^ 2 + 5 ≤ 10 ^ 27 * (g + r + 1) ^ 4 := by
-  have hKappaAux4 : κ * r ≤ g * r := Nat.mul_le_mul_right r hκ
+  have hKappaRLe : κ * r ≤ g * r := Nat.mul_le_mul_right r hκ
   have h1 : 4 * (g + 1) ^ 2 + κ * r + 1 ≤ 9 * (g + r + 1) ^ 2 := by nlinarith
   have h2 : (4 * (g + 1) ^ 2 + κ * r + 1) ^ 2 ≤ 81 * (g + r + 1) ^ 4 :=
     calc _ ≤ (9 * (g + r + 1) ^ 2) ^ 2 := Nat.pow_le_pow_left h1 2
@@ -53,20 +53,19 @@ theorem tower_bound_sum_le {g a κ r : ℕ} (ha : a ≤ g) (hκ : κ ≤ g) :
     omega
   have hS : cubicExpBound g ≤ expTower 8 y :=
     le_tower_of_height_and_base_le (two_pow_le_tower_succ (le_tower2 0 _)) (by norm_num) hG
-  have hKappaTower : κ ≤ expTower 8 y := le_tower_of_le (by omega)
-  have hGTower : g ≤ expTower 8 y := le_tower_of_le (by omega)
+  have hKappaLeTower : κ ≤ expTower 8 y := le_tower_of_le (by omega)
+  have hGLeTower : g ≤ expTower 8 y := le_tower_of_le (by omega)
   have hay : a + 1 ≤ expTower 8 y := le_tower_of_le (by omega)
   have t1 : κ * mainExponent (4 * (g + 1) ^ 2 + κ * r) ≤ expTower 8 (y + 1) :=
-    mul_le_tower (h := 6) hKappaTower hB (by omega) (by omega)
-  have powActRingHom : g * cubicExpBound g ≤ expTower 8 (y + 1) :=
-    mul_le_tower (h := 6) hGTower hS (by omega) (by omega)
+    mul_le_tower (h := 6) hKappaLeTower hB (by omega) (by omega)
+  have hGMulLe : g * cubicExpBound g ≤ expTower 8 (y + 1) :=
+    mul_le_tower (h := 6) hGLeTower hS (by omega) (by omega)
   have t2 : (a + 1) * (g * cubicExpBound g) ≤ expTower 8 (y + 2) :=
-    mul_le_tower (h := 6) hay powActRingHom (by omega) (by omega)
-  have hEstimate13 := add_le_tower (h := 7) powActRingHom t2 (z := y + 3) (by omega) (by omega)
-  have zilber_pink_of_orthogonal_to_both := add_le_tower (h := 7) t1 hEstimate13 (z := y + 4) (by omega) (by omega)
-  have all_statements_of_orthogonal_to_both := add_le_tower (h := 7) zilber_pink_of_orthogonal_to_both hS (z :=
-      y + 5) (by omega) (by omega)
-  exact all_statements_of_orthogonal_to_both.trans (tower_mono 8 hY)
+    mul_le_tower (h := 6) hay hGMulLe (by omega) (by omega)
+  have hAddStep := add_le_tower (h := 7) hGMulLe t2 (z := y + 3) (by omega) (by omega)
+  have hAddStepNext := add_le_tower (h := 7) t1 hAddStep (z := y + 4) (by omega) (by omega)
+  have hAddStepLast := add_le_tower (h := 7) hAddStepNext hS (z := y + 5) (by omega) (by omega)
+  exact hAddStepLast.trans (tower_mono 8 hY)
 
 theorem bound_le_tower {g κ r : ℕ} (hκ : κ ≤ g) :
     mainExponent (4 * (g + 1) ^ 2 + κ * r) ≤ degreeExponent3 (g + r) :=

@@ -33,7 +33,7 @@ theorem ord_sub_eq_one_of_smooth_point (P : Place2 k L) {a b : k} (hx : P.1 (x -
   have hxLe : P.1 x ≤ 1 := by
     rw [show x = t + algebraMap k L a by rw [ht]; ring]
     exact (P.1.map_add _ _).trans (max_le hx.le (hconst a))
-  have hValLe : P.1 y ≤ 1 := by
+  have hyLe : P.1 y ≤ 1 := by
     rw [show y = (y - algebraMap k L b) + algebraMap k L b by ring]
     exact (P.1.map_add _ _).trans (max_le hy.le (hconst b))
   have hAv : ∀ f ∈ A, P.1 f ≤ 1 := by
@@ -41,11 +41,11 @@ theorem ord_sub_eq_one_of_smooth_point (P : Place2 k L) {a b : k} (hx : P.1 (x -
     induction hf using Algebra.adjoin_induction with
     | mem f hf =>
       rcases hf with h | h <;> rw [h]
-      exacts [hxLe, hValLe]
+      exacts [hxLe, hyLe]
     | algebraMap c => exact hconst c
     | add f g _ _ hf hg => exact (P.1.map_add _ _).trans (max_le hf hg)
     | mul f g _ _ hf hg => rw [map_mul]; exact mul_le_one' hf hg
-  have hpAux2 (p : k[X][Y]) : aevalAeval x y p ∈ A := by
+  have hPolyMem (p : k[X][Y]) : aevalAeval x y p ∈ A := by
     induction p using Polynomial.induction_on' with
     | add p q hp hq => rw [map_add]; exact add_mem hp hq
     | monomial n q =>
@@ -64,17 +64,17 @@ theorem ord_sub_eq_one_of_smooth_point (P : Place2 k L) {a b : k} (hx : P.1 (x -
           by convert add_mem (mul_mem hz₁ hh₂) (mul_mem hz₂ hh₁) using 1; ring⟩
       algebraMap_mem' c :=
         ⟨1, one_mem A, map_one _, by rw [mul_one]; exact Subalgebra.algebraMap_mem A c⟩ }
-  have hPreserved2 (z : L) : z ∈ B ↔ ∃ h ∈ A, P.1 h = 1 ∧ z * h ∈ A := Iff.rfl
-  have hMatVec : ∀ z ∈ B, P.1 z ≤ 1 := by
+  have hMemB (z : L) : z ∈ B ↔ ∃ h ∈ A, P.1 h = 1 ∧ z * h ∈ A := Iff.rfl
+  have hBLe : ∀ z ∈ B, P.1 z ≤ 1 := by
     intro z hz
-    obtain ⟨h, _, hWitness, hEvalZero5⟩ := (hPreserved2 z).1 hz
-    simpa [hWitness] using hAv _ hEvalZero5
+    obtain ⟨h, _, hWitness, hMem163⟩ := (hMemB z).1 hz
+    simpa [hWitness] using hAv _ hMem163
   have hinv : ∀ h ∈ A, P.1 h = 1 → h⁻¹ ∈ B := by
     intro h hh hWitness
     have h0 : h ≠ 0 := by rintro rfl; simp at hWitness
     exact ⟨h, hh, hWitness, by rw [inv_mul_cancel₀ h0]; exact one_mem A⟩
   have hAB : ∀ f ∈ A, f ∈ B := fun f hf => ⟨1, one_mem A, map_one _, by rwa [mul_one]⟩
-  have hSumLe2 : t ∈ B :=
+  have htMem : t ∈ B :=
     hAB _ (sub_mem (Algebra.subset_adjoin (by simp)) (Subalgebra.algebraMap_mem A a))
   obtain ⟨w, hwB, hw⟩ : ∃ w ∈ B, y - algebraMap k L b = t * w := by
     obtain ⟨U, hU⟩ : ∃ U, G = C (G.eval (C b)) + (X - C (C b)) * U :=
@@ -91,18 +91,18 @@ theorem ord_sub_eq_one_of_smooth_point (P : Place2 k L) {a b : k} (hx : P.1 (x -
       rw [derivative_add, derivative_C, derivative_mul, derivative_sub, derivative_X,
         derivative_C]
       ring
-    have hQuotient : P.1 (aevalAeval x y U) = 1 := by
-      have coordValue : aevalAeval x y (derivative G) =
+    have hUNorm : P.1 (aevalAeval x y U) = 1 := by
+      have hDerivSplit : aevalAeval x y (derivative G) =
           aevalAeval x y U + (y - algebraMap k L b) * aevalAeval x y (derivative U) := by
         rw [hd, map_add, map_mul, map_sub, aevalAeval_Y, aevalAeval_C, aeval_C]
       refine (P.1.map_eq_of_sub_lt (x := aevalAeval x y (derivative G)) ?_).trans hG
-      rw [hG, coordValue, sub_add_cancel_left, Valuation.map_neg, map_mul]
-      exact (mul_le_of_le_one_right' (hAv _ (hpAux2 _))).trans_lt hy
-    have hU3 : aevalAeval x y U ≠ 0 := by intro e; simp [e] at hQuotient
+      rw [hG, hDerivSplit, sub_add_cancel_left, Valuation.map_neg, map_mul]
+      exact (mul_le_of_le_one_right' (hAv _ (hPolyMem _))).trans_lt hy
+    have hUNe : aevalAeval x y U ≠ 0 := by intro e; simp [e] at hUNorm
     rw [hU, map_add, map_mul, map_sub, aevalAeval_C, aevalAeval_Y, aevalAeval_C, aeval_C, hV,
       map_add, map_mul, map_sub, aeval_C, aeval_X, aeval_C, hc, map_zero, zero_add] at h0
     refine ⟨-aeval x V * (aevalAeval x y U)⁻¹,
-      mul_mem (neg_mem (hAB _ (by simpa using hpAux2 (C V)))) (hinv _ (hpAux2 U) hQuotient), ?_⟩
+      mul_mem (neg_mem (hAB _ (by simpa using hPolyMem (C V)))) (hinv _ (hPolyMem U) hUNorm), ?_⟩
     field_simp
     linear_combination h0
   have hS1 : ∀ f ∈ A, ∃ c : k, ∃ f' ∈ B, f = algebraMap k L c + t * f' := by
@@ -122,20 +122,20 @@ theorem ord_sub_eq_one_of_smooth_point (P : Place2 k L) {a b : k} (hx : P.1 (x -
       obtain ⟨d, g', hg', rfl⟩ := hg
       refine ⟨c * d, algebraMap k L c * g' + algebraMap k L d * f' + t * f' * g',
         add_mem (add_mem (mul_mem (B.algebraMap_mem c) hg') (mul_mem (B.algebraMap_mem d) hf'))
-          (mul_mem (mul_mem hSumLe2 hf') hg'), by rw [map_mul]; ring⟩
+          (mul_mem (mul_mem htMem hf') hg'), by rw [map_mul]; ring⟩
   have hS2 : ∀ z ∈ B, ∃ c : k, ∃ z' ∈ B, z = algebraMap k L c + t * z' := by
     intro z hz
-    obtain ⟨h, hhMem, hLower, hEvalZero5⟩ := (hPreserved2 z).1 hz
+    obtain ⟨h, hhMem, hhNorm, hMem163⟩ := (hMemB z).1 hz
     obtain ⟨ch, h', hh', hh⟩ := hS1 h hhMem
-    obtain ⟨cf, f', hf', hf⟩ := hS1 _ hEvalZero5
+    obtain ⟨cf, f', hf', hf⟩ := hS1 _ hMem163
     have hch : algebraMap k L ch ≠ 0 := by
       rw [_root_.map_ne_zero]
       rintro rfl
-      rw [hh, map_zero, zero_add, map_mul] at hLower
-      exact ((mul_le_of_le_one_right' (hMatVec h' hh')).trans_lt hx).ne hLower
-    have hAtZero : h ≠ 0 := by rintro rfl; simp at hLower
+      rw [hh, map_zero, zero_add, map_mul] at hhNorm
+      exact ((mul_le_of_le_one_right' (hBLe h' hh')).trans_lt hx).ne hhNorm
+    have hhNe : h ≠ 0 := by rintro rfl; simp at hhNorm
     refine ⟨cf / ch, (f' - algebraMap k L (cf / ch) * h') * h⁻¹,
-      mul_mem (sub_mem hf' (mul_mem (B.algebraMap_mem _) hh')) (hinv h hhMem hLower), ?_⟩
+      mul_mem (sub_mem hf' (mul_mem (B.algebraMap_mem _) hh')) (hinv h hhMem hhNorm), ?_⟩
     rw [map_div₀]
     field_simp
     linear_combination algebraMap k L ch * hf - algebraMap k L cf * hh
@@ -144,34 +144,34 @@ theorem ord_sub_eq_one_of_smooth_point (P : Place2 k L) {a b : k} (hx : P.1 (x -
     induction n with
     | zero =>
       intro z hz _ hn
-      have := (P.order_nonneg_iff_valuation_le_one2 z).2 (hMatVec z hz)
+      have := (P.order_nonneg_iff_valuation_le_one2 z).2 (hBLe z hz)
       omega
     | succ n ih =>
-      intro z hz hZero hn
+      intro z hz hzNe hn
       obtain ⟨c, z', hz', rfl⟩ := hS2 z hz
       rcases eq_or_ne c 0 with rfl | hc
-      · rw [map_zero, zero_add] at hZero hn ⊢
-        have hScalarCondition : t ≠ 0 := left_ne_zero_of_mul hZero
-        have hzPrime2 : z' ≠ 0 := right_ne_zero_of_mul hZero
-        rw [P.order_mul3 hScalarCondition hzPrime2] at hn ⊢
+      · rw [map_zero, zero_add] at hzNe hn ⊢
+        have hScalarCondition : t ≠ 0 := left_ne_zero_of_mul hzNe
+        have hzRestNe : z' ≠ 0 := right_ne_zero_of_mul hzNe
+        rw [P.order_mul3 hScalarCondition hzRestNe] at hn ⊢
         have := (P.order_pos_iff_valuation_lt_one hScalarCondition).2 hx
-        exact dvd_add dvd_rfl (ih z' hz' hzPrime2 (by push_cast at hn; omega))
+        exact dvd_add dvd_rfl (ih z' hz' hzRestNe (by push_cast at hn; omega))
       · have hWitness : P.1 (algebraMap k L c + t * z') = 1 := by
           rw [P.1.map_eq_of_sub_lt (x := algebraMap k L c), P.2.2 c hc]
           rw [add_sub_cancel_left, map_mul, P.2.2 c hc]
-          exact (mul_le_of_le_one_right' (hMatVec z' hz')).trans_lt hx
+          exact (mul_le_of_le_one_right' (hBLe z' hz')).trans_lt hx
         simp [Place2.ord2, hWitness]
-  have imported_bound_spec : ∀ z : L, z ≠ 0 → P.ord2 t ∣ P.ord2 z := by
+  have hValDvd : ∀ z : L, z ≠ 0 → P.ord2 t ∣ P.ord2 z := by
     intro z hz
     have hmem : z ∈ adjoin k {x, y} := by rw [htop]; trivial
     obtain ⟨r, hr, s, hs, rfl⟩ := mem_adjoin_iff_div.1 hmem
     have hs0 : s ≠ 0 := by rintro rfl; simp at hz
     have hr0 : r ≠ 0 := by rintro rfl; simp at hz
-    have key : ∀ f ∈ A, f ≠ 0 → P.ord2 t ∣ P.ord2 f := fun f hf hfNeZero2 =>
-      hDvdInduction ((P.ord2 f).toNat + 1) f (hAB f hf) hfNeZero2 (by push_cast; omega)
+    have key : ∀ f ∈ A, f ≠ 0 → P.ord2 t ∣ P.ord2 f := fun f hf hfNe =>
+      hDvdInduction ((P.ord2 f).toNat + 1) f (hAB f hf) hfNe (by push_cast; omega)
     rw [div_eq_mul_inv, P.order_mul3 hr0 (inv_ne_zero hs0), ← zpow_neg_one, P.order_zpow2]
     exact dvd_add (key r hr hr0) (dvd_mul_of_dvd_right (key s hs hs0) _)
-  exact Int.eq_one_of_dvd_one ((P.order_nonneg_iff_valuation_le_one2 t).2 hx.le) (P.uniformizer_spec.2.1 ▸ imported_bound_spec _ P.uniformizer_spec.2.2)
+  exact Int.eq_one_of_dvd_one ((P.order_nonneg_iff_valuation_le_one2 t).2 hx.le) (P.uniformizer_spec.2.1 ▸ hValDvd _ P.uniformizer_spec.2.2)
 
 end
 

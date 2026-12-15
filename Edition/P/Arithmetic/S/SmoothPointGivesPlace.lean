@@ -15,7 +15,7 @@ public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 namespace SmoothPointPlace
 open Polynomial IntermediateField Module
 
@@ -46,11 +46,11 @@ theorem dvd_of_primitive_model_of_eval_eq_zero {G q : F[X][X]} {t y : K} (hG : A
     apply restrictScalars_injective F
     rw [adjoin_simple_adjoin_simple, restrictScalars_top]
     exact hG.adjoin_eq
-  have hdeg : (minpoly F⟮t⟯ y).natDegree = (G.map ι).natDegree := by
+  have hMinpolyDegreeEq : (minpoly F⟮t⟯ y).natDegree = (G.map ι).natDegree := by
     rw [← adjoin.finrank hint, htop, finrank_top', natDegree_map_eq_of_injective hinj, hfin]
-  have hMin2 : minpoly F⟮t⟯ y ∣ G.map ι := minpoly.dvd F⟮t⟯ y (by rw [heval]; exact hG.root)
+  have hMinpolyDvd : minpoly F⟮t⟯ y ∣ G.map ι := minpoly.dvd F⟮t⟯ y (by rw [heval]; exact hG.root)
   have hG' : G.map ι = C (G.map ι).leadingCoeff * minpoly F⟮t⟯ y :=
-    eq_leadingCoeff_mul_of_monic_of_dvd_of_natDegree_le (minpoly.monic hint) hMin2 hdeg.ge
+    eq_leadingCoeff_mul_of_monic_of_dvd_of_natDegree_le (minpoly.monic hint) hMinpolyDvd hMinpolyDegreeEq.ge
   have hlc : (G.map ι).leadingCoeff ≠ 0 := by
     rw [Ne, leadingCoeff_eq_zero]
     intro h
@@ -89,26 +89,26 @@ end SmoothPointPlace
 open Polynomial IntermediateField SmoothPointPlace
 
 theorem smooth_point_gives_place : SmoothPointPlace := by
-  intro F K _ _ _ _ G t y _ hG hprim a b hab hDerivative
+  intro F K _ _ _ _ G t y _ hG hprim a b hab hAtPoint
   classical
   let ψ : F[X][X] →+* K := eval₂RingHom (aeval t).toRingHom y
   have hψ : ∀ q, ψ q = q.eval₂ (aeval t).toRingHom y := fun _ => rfl
   let ε : F[X][X] →+* F := evalEvalRingHom a b
-  have hKer : RingHom.ker ψ ≤ RingHom.ker ε := fun q hq => by
+  have hKerLe : RingHom.ker ψ ≤ RingHom.ker ε := fun q hq => by
     obtain ⟨s, rfl⟩ := dvd_of_primitive_model_of_eval_eq_zero hG hprim hq
     rw [RingHom.mem_ker, map_mul]
     simp [ε, hab]
   let A : Subring K := ψ.range
   let r : F[X][X] →+* A := ψ.rangeRestrict
   let φ : A →+* F :=
-    (Ideal.Quotient.lift _ ε hKer).comp (RingHom.quotientKerEquivRange ψ).symm.toRingHom
+    (Ideal.Quotient.lift _ ε hKerLe).comp (RingHom.quotientKerEquivRange ψ).symm.toRingHom
   have hφ : ∀ q, φ (r q) = ε q := fun q => by
     have : (RingHom.quotientKerEquivRange ψ).symm (r q) = Ideal.Quotient.mk _ q :=
       (RingHom.quotientKerEquivRange ψ).symm_apply_eq.2 rfl
-    change Ideal.Quotient.lift _ ε hKer ((RingHom.quotientKerEquivRange ψ).symm (r q)) = ε q
+    change Ideal.Quotient.lift _ ε hKerLe ((RingHom.quotientKerEquivRange ψ).symm (r q)) = ε q
     rw [this]
     rfl
-  have hExp : ∀ (q : F[X][X]) (e : F) (s : F[X]) (w : F[X][X]),
+  have hPolynomialRelation : ∀ (q : F[X][X]) (e : F) (s : F[X]) (w : F[X][X]),
       q = C (C e) + C ((X - C a) * s) + (X - C (C b)) * w →
         ψ q = algebraMap F K e + (t - algebraMap F K a) * aeval t s + (y - algebraMap F K b) * ψ w := by
     rintro q e s w rfl
@@ -118,13 +118,13 @@ theorem smooth_point_gives_place : SmoothPointPlace := by
   have hAN : IsNoetherianRing A := isNoetherianRing_of_surjective _ _ r ψ.rangeRestrict_surjective
   let L : LocalSubring K := LocalSubring.ofPrime A P
   let ι : A →+* L.toSubring := algebraMap A L.toSubring
-  have hLocalData8 : IsNoetherianRing L.toSubring := IsLocalization.isNoetherianRing P.primeCompl _ hAN
+  have hNoetherian : IsNoetherianRing L.toSubring := IsLocalization.isNoetherianRing P.primeCompl _ hAN
   have hmax : P.map ι = IsLocalRing.maximalIdeal L.toSubring :=
     IsLocalization.AtPrime.map_eq_maximalIdeal P _
   have hP : ∀ q, r q ∈ P ↔ q.evalEval a b = 0 := fun q => by
     rw [RingHom.mem_ker, hφ]
     rfl
-  have hPrimeMem : ∀ z ∈ P, ι z ∈ IsLocalRing.maximalIdeal L.toSubring := fun z hz =>
+  have hImageMemMaximal : ∀ z ∈ P, ι z ∈ IsLocalRing.maximalIdeal L.toSubring := fun z hz =>
     hmax ▸ Ideal.mem_map_of_mem ι hz
   have hunit : ∀ z ∉ P, IsUnit (ι z) := fun z hz =>
     IsLocalization.map_units L.toSubring (⟨z, hz⟩ : P.primeCompl)
@@ -136,12 +136,12 @@ theorem smooth_point_gives_place : SmoothPointPlace := by
   have hσ : ((ι σ : L.toSubring) : K) = y - algebraMap F K b := by
     change ψ (X - C (C b)) = _
     simp [hψ]
-  have hImageSpec2 : π ∈ P := (hP _).2 (by simp [evalEval_C])
-  have hSigmaP : σ ∈ P := (hP _).2 (by simp)
-  have hPiFactor : ι π ∣ ι σ := by
+  have hPiMem : π ∈ P := (hP _).2 (by simp [evalEval_C])
+  have hSigmaMem : σ ∈ P := (hP _).2 (by simp)
+  have hPiDvdSigma : ι π ∣ ι σ := by
     obtain ⟨s₀, w₀, hG₀, hw₀⟩ := exists_eval_eval_expansion_with_derivative G a b
     rw [hab] at hG₀
-    have hK := hExp G 0 s₀ w₀ hG₀
+    have hK := hPolynomialRelation G 0 s₀ w₀ hG₀
     rw [hψ, hG.root, map_zero, zero_add] at hK
     have h1 : ι σ * ι (r w₀) = ι π * (-ι (r (C s₀))) := by
       apply Subtype.ext
@@ -150,7 +150,7 @@ theorem smooth_point_gives_place : SmoothPointPlace := by
       change _ * ψ w₀ = _ * -ψ (C s₀)
       rw [hψ (C s₀), eval₂_C]
       linear_combination -hK
-    have hw : ¬ r w₀ ∈ P := by rw [hP, hw₀]; exact hDerivative
+    have hw : ¬ r w₀ ∈ P := by rw [hP, hw₀]; exact hAtPoint
     exact ((hunit _ hw).dvd_mul_right).1 (h1 ▸ dvd_mul_right _ _)
   have hprinc : IsLocalRing.maximalIdeal L.toSubring = Ideal.span {ι π} := by
     apply le_antisymm
@@ -159,7 +159,7 @@ theorem smooth_point_gives_place : SmoothPointPlace := by
       obtain ⟨q, rfl⟩ := ψ.rangeRestrict_surjective z
       obtain ⟨s, w, hq, -⟩ := exists_eval_eval_expansion_with_derivative q a b
       have hε : q.evalEval a b = 0 := (hP q).1 hz
-      have hK := hExp q _ s w hq
+      have hK := hPolynomialRelation q _ s w hq
       rw [hε, map_zero, zero_add] at hK
       have : ι (r q) = ι π * ι (r (C s)) + ι σ * ι (r w) := by
         apply Subtype.ext
@@ -169,27 +169,27 @@ theorem smooth_point_gives_place : SmoothPointPlace := by
         rw [hK, hψ (C s), eval₂_C]
         rfl
       rw [Ideal.mem_comap, this, Ideal.mem_span_singleton]
-      exact dvd_add (dvd_mul_right _ _) (dvd_mul_of_dvd_left hPiFactor _)
+      exact dvd_add (dvd_mul_right _ _) (dvd_mul_of_dvd_left hPiDvdSigma _)
     · rw [Ideal.span_le, Set.singleton_subset_iff]
-      exact hPrimeMem π hImageSpec2
-  have hPiNeZero : ι π ≠ 0 := by
+      exact hImageMemMaximal π hPiMem
+  have hIotaPiNe : ι π ≠ 0 := by
     intro h
     have h' : t - algebraMap F K a = 0 := by rw [← hπ, h]; rfl
     exact hG.transcendental (by rw [sub_eq_zero.1 h']; exact isAlgebraic_algebraMap a)
-  have hParamBound2 : ¬ IsField L.toSubring := by
+  have hNotField : ¬ IsField L.toSubring := by
     rw [IsLocalRing.isField_iff_maximalIdeal_eq, hprinc, Ideal.span_singleton_eq_bot]
-    exact hPiNeZero
+    exact hIotaPiNe
   have : ValuationRing L.toSubring :=
-    ((IsDiscreteValuationRing.TFAE L.toSubring hParamBound2).out 5 2).mp
+    ((IsDiscreteValuationRing.TFAE L.toSubring hNotField).out 5 2).mp
       (show Submodule.IsPrincipal (IsLocalRing.maximalIdeal L.toSubring) from ⟨⟨ι π, hprinc⟩⟩)
   obtain ⟨O, hle, hloc⟩ := L.exists_le_valuationSubring
-  have hAL : ∀ z : A, (z : K) ∈ O := fun z => hle (LocalSubring.le_ofPrime A P z.2)
-  have hPsiSpec16 : ∀ q, ψ q ∈ O := fun q => hAL (r q)
-  have hUpper : ∀ x : L.toSubring, x ∈ IsLocalRing.maximalIdeal L.toSubring → O.valuation (x : K) < 1 := by
+  have hAMemO : ∀ z : A, (z : K) ∈ O := fun z => hle (LocalSubring.le_ofPrime A P z.2)
+  have hPsiMemO : ∀ q, ψ q ∈ O := fun q => hAMemO (r q)
+  have hMaximalValLtOne : ∀ x : L.toSubring, x ∈ IsLocalRing.maximalIdeal L.toSubring → O.valuation (x : K) < 1 := by
     intro x hx
-    have hXIntegral : (x : K) ∈ O := hle x.2
-    refine lt_of_le_of_ne ((O.valuation_le_one_iff _).2 hXIntegral) fun h1 => hx ?_
-    have hu : IsUnit (⟨x, hXIntegral⟩ : O) := (O.valuation_eq_one_iff ⟨x, hXIntegral⟩).2 h1
+    have hXMemO : (x : K) ∈ O := hle x.2
+    refine lt_of_le_of_ne ((O.valuation_le_one_iff _).2 hXMemO) fun h1 => hx ?_
+    have hu : IsUnit (⟨x, hXMemO⟩ : O) := (O.valuation_eq_one_iff ⟨x, hXMemO⟩).2 h1
     exact (isUnit_map_iff (Subring.inclusion hle) x).1 hu
   have hinv : ∀ c : L.toSubring, ((c : K))⁻¹ ∈ O → ((c : K))⁻¹ ∈ L.toSubring := by
     intro c hc
@@ -216,7 +216,7 @@ theorem smooth_point_gives_place : SmoothPointPlace := by
       · exact show _ ∈ ψ.range from ⟨C X, by simp [hψ]⟩
       · exact show _ ∈ ψ.range from ⟨X, by simp [hψ]⟩)
     exact hS hz
-  have hValIff : ∀ x ∈ O, x ∈ L.toSubring := by
+  have hOLeL : ∀ x ∈ O, x ∈ L.toSubring := by
     intro x hx
     have hmem : x ∈ F⟮t, y⟯ := by
       rw [hG.adjoin_eq]
@@ -224,29 +224,29 @@ theorem smooth_point_gives_place : SmoothPointPlace := by
     obtain ⟨p, hp, q, hq, rfl⟩ := mem_adjoin_iff_div.1 hmem
     let p' : L.toSubring := ι ⟨p, hadj p hp⟩
     let q' : L.toSubring := ι ⟨q, hadj q hq⟩
-    by_cases hqPos2 : q = 0
-    · rw [hqPos2, div_zero]
+    by_cases hqZero15 : q = 0
+    · rw [hqZero15, div_zero]
       exact zero_mem _
     obtain ⟨c, hc | hc⟩ := ValuationRing.cond p' q'
     · have hc' : p * (c : K) = q := congrArg Subtype.val hc
       have hp0 : p ≠ 0 := by
         rintro rfl
         rw [zero_mul] at hc'
-        exact hqPos2 hc'.symm
+        exact hqZero15 hc'.symm
       have : p / q = ((c : K))⁻¹ := by rw [← hc', div_mul_cancel_left₀ hp0]
       rw [this] at hx ⊢
       exact hinv c hx
     · have hc' : q * (c : K) = p := congrArg Subtype.val hc
-      rw [← hc', mul_div_cancel_left₀ _ hqPos2]
+      rw [← hc', mul_div_cancel_left₀ _ hqZero15]
       exact c.2
   refine ⟨O, ⟨fun c => ?_, fun z hz => ?_⟩, ?_, ?_, ?_, ?_⟩
-  · simpa [hψ] using hPsiSpec16 (C (C c))
-  · obtain ⟨⟨n, d⟩, hnd⟩ := IsLocalization.surj P.primeCompl (⟨z, hValIff z hz⟩ : L.toSubring)
-    have hNodup : (⟨z, hValIff z hz⟩ : L.toSubring) * ι d = ι n := hnd
+  · simpa [hψ] using hPsiMemO (C (C c))
+  · obtain ⟨⟨n, d⟩, hnd⟩ := IsLocalization.surj P.primeCompl (⟨z, hOLeL z hz⟩ : L.toSubring)
+    have hMulDenomEq : (⟨z, hOLeL z hz⟩ : L.toSubring) * ι d = ι n := hnd
     have hd : φ d ≠ 0 := d.2
     refine ⟨φ n / φ d, ?_⟩
     let κ : A := r (C (C (φ n / φ d)))
-    have hKappa15 : ((ι κ : L.toSubring) : K) = algebraMap F K (φ n / φ d) := by
+    have hIotaKappaEq : ((ι κ : L.toSubring) : K) = algebraMap F K (φ n / φ d) := by
       change ψ (C (C (φ n / φ d))) = _
       simp [hψ]
     have he : n - κ * d ∈ P := by
@@ -254,23 +254,23 @@ theorem smooth_point_gives_place : SmoothPointPlace := by
       rw [map_sub, map_mul, hφ, show ε (C (C (φ n / φ d))) = φ n / φ d from evalEval_CC _ _ _,
         div_mul_cancel₀ _ hd, sub_self]
     obtain ⟨u, hu⟩ := hunit d d.2
-    have heq : (⟨z, hValIff z hz⟩ : L.toSubring) - ι κ = ι (n - κ * d) * ↑u⁻¹ := by
-      calc (⟨z, hValIff z hz⟩ : L.toSubring) - ι κ
-          = ((⟨z, hValIff z hz⟩ : L.toSubring) - ι κ) * (ι d * ↑u⁻¹) := by
+    have heq : (⟨z, hOLeL z hz⟩ : L.toSubring) - ι κ = ι (n - κ * d) * ↑u⁻¹ := by
+      calc (⟨z, hOLeL z hz⟩ : L.toSubring) - ι κ
+          = ((⟨z, hOLeL z hz⟩ : L.toSubring) - ι κ) * (ι d * ↑u⁻¹) := by
             rw [← hu, Units.mul_inv, mul_one]
         _ = ι (n - κ * d) * ↑u⁻¹ := by
-            rw [map_sub, map_mul, ← hNodup]
+            rw [map_sub, map_mul, ← hMulDenomEq]
             ring
-    have hm : (⟨z, hValIff z hz⟩ : L.toSubring) - ι κ ∈ IsLocalRing.maximalIdeal L.toSubring := by
+    have hm : (⟨z, hOLeL z hz⟩ : L.toSubring) - ι κ ∈ IsLocalRing.maximalIdeal L.toSubring := by
       rw [heq]
-      exact Ideal.mul_mem_right _ _ (hPrimeMem _ he)
-    rw [← hKappa15]
-    exact hUpper _ hm
-  · simpa [hψ] using hPsiSpec16 (C X)
-  · simpa [hψ] using hPsiSpec16 X
+      exact Ideal.mul_mem_right _ _ (hImageMemMaximal _ he)
+    rw [← hIotaKappaEq]
+    exact hMaximalValLtOne _ hm
+  · simpa [hψ] using hPsiMemO (C X)
+  · simpa [hψ] using hPsiMemO X
   · rw [← hπ]
-    exact hUpper _ (hPrimeMem π hImageSpec2)
+    exact hMaximalValLtOne _ (hImageMemMaximal π hPiMem)
   · rw [← hσ]
-    exact hUpper _ (hPrimeMem σ hSigmaP)
+    exact hMaximalValLtOne _ (hImageMemMaximal σ hSigmaMem)
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

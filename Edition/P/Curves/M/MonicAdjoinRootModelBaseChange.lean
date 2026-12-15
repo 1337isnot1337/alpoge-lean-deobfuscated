@@ -46,7 +46,7 @@ theorem adjoinRoot_baseChange {O F : Type} [CommRing O] [IsDomain O] [Field F] [
   induction z using AdjoinRoot.induction_on with
   | ih g =>
     obtain ⟨b, hb, hg⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors O) g
-    have hNonneg6 : algebraMap O F b ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hb
+    have hbNeZero : algebraMap O F b ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hb
     refine ⟨AdjoinRoot.mk h (IsLocalization.integerNormalization (nonZeroDivisors O) g),
       AdjoinRoot.of h b, ?_⟩
     have key : (AdjoinRoot.map (algebraMap O F) h (h.map (algebraMap O F)) dvd_rfl).comp
@@ -59,14 +59,14 @@ theorem adjoinRoot_baseChange {O F : Type} [CommRing O] [IsDomain O] [Field F] [
       AdjoinRoot.map (algebraMap O F) h _ dvd_rfl _
     rw [e1, hg, AdjoinRoot.map_of,
       ← algebraMap_smul F b g, smul_eq_C_mul, map_mul, AdjoinRoot.mk_C,
-      eq_div_iff ((_root_.map_ne_zero _).mpr hNonneg6), mul_comm]
+      eq_div_iff ((_root_.map_ne_zero _).mpr hbNeZero), mul_comm]
 
 end ModelAdjoinRootBaseChange
 
 theorem model_adjoin_root_base_change : ModelBaseChangeOfAtlasBaseChange := by
   intro hFirstCompanion hFiber hAdjoinRoot hAuxConstruction M h hm hirr
-  obtain ⟨hMapIrreducible2, hdom, hDVR, -, hPerfect⟩ := hAdjoinRoot M.O M.F h hm hirr
-  have : Fact (Irreducible (h.map (algebraMap M.O M.F))) := ⟨hMapIrreducible2⟩
+  obtain ⟨hMapIrreducible, hdom, hDVR, -, hPerfect⟩ := hAdjoinRoot M.O M.F h hm hirr
+  have : Fact (Irreducible (h.map (algebraMap M.O M.F))) := ⟨hMapIrreducible⟩
   have hd : IsDomain (TensorProduct M.F (AdjoinRoot (h.map (algebraMap M.O M.F))) M.K) :=
     hFirstCompanion M.F M.K M.function.1 M.function (AdjoinRoot (h.map (algebraMap M.O M.F)))
   have hq : (((h.map (algebraMap M.O M.F)).map
@@ -78,7 +78,7 @@ theorem model_adjoin_root_base_change : ModelBaseChangeOfAtlasBaseChange := by
     congr 1
     ext a
     simp [IsScalarTower.algebraMap_apply M.O M.F M.K, Algebra.smul_def]
-  have hIrredMap : Irreducible (h.map (algebraMap M.O M.K)) := by
+  have hIrredK : Irreducible (h.map (algebraMap M.O M.K)) := by
     let e : AdjoinRoot (h.map (algebraMap M.O M.K)) ≃+*
         TensorProduct M.F (AdjoinRoot (h.map (algebraMap M.O M.F))) M.K :=
       (AdjoinRoot.mapRingEquiv (Algebra.TensorProduct.rid M.F M.F M.K).toRingEquiv _ _
@@ -89,7 +89,7 @@ theorem model_adjoin_root_base_change : ModelBaseChangeOfAtlasBaseChange := by
     have hp : (Ideal.span {h.map (algebraMap M.O M.K)}).IsPrime :=
       (Ideal.Quotient.isDomain_iff_prime _).mp this
     exact ((Ideal.span_singleton_prime (hm.map _).ne_zero).mp hp).irreducible
-  have : Fact (Irreducible (h.map (algebraMap M.O M.K))) := ⟨hIrredMap⟩
+  have : Fact (Irreducible (h.map (algebraMap M.O M.K))) := ⟨hIrredK⟩
   have hdvd : h.map (algebraMap M.O M.K) ∣
       (h.map (algebraMap M.O M.F)).map (algebraMap M.F M.K) :=
     ⟨1, by rw [mul_one, Polynomial.map_map, ← IsScalarTower.algebraMap_eq]⟩
@@ -107,10 +107,10 @@ theorem model_adjoin_root_base_change : ModelBaseChangeOfAtlasBaseChange := by
     (AdjoinRoot.powerBasis (hm.map _).ne_zero).finite
   have halg : Algebra.IsAlgebraic M.F (AdjoinRoot (h.map (algebraMap M.O M.F))) :=
     Algebra.IsAlgebraic.of_finite _ _
-  have infinityParameter : IsScalarTower M.F M.K (AdjoinRoot (h.map (algebraMap M.O M.K))) :=
+  have hTowerK : IsScalarTower M.F M.K (AdjoinRoot (h.map (algebraMap M.O M.K))) :=
     IsScalarTower.of_algebraMap_eq fun x => by
       simp [AdjoinRoot.algebraMap_eq, AdjoinRoot.algebraMap_eq']
-  have hTendstoF : IsScalarTower M.F (AdjoinRoot (h.map (algebraMap M.O M.F)))
+  have hTowerF : IsScalarTower M.F (AdjoinRoot (h.map (algebraMap M.O M.F)))
       (AdjoinRoot (h.map (algebraMap M.O M.K))) :=
     IsScalarTower.of_algebraMap_eq fun x => by
       show _ = φ₂ _
@@ -133,19 +133,19 @@ theorem model_adjoin_root_base_change : ModelBaseChangeOfAtlasBaseChange := by
     | algebraMap r => exact IntermediateField.subset_adjoin _ _ ⟨r, rfl⟩
     | add y z _ _ hy hz => exact add_mem hy hz
     | mul y z _ _ hy hz => exact mul_mem hy hz
-  have hFun := (hFiber M.F M.K (AdjoinRoot (h.map (algebraMap M.O M.F)))
+  have hFiberApp := (hFiber M.F M.K (AdjoinRoot (h.map (algebraMap M.O M.F)))
     (AdjoinRoot (h.map (algebraMap M.O M.K))) M.function halg htop).2.1
-  have hOfEq : ∀ a, algebraMap (AdjoinRoot h) (AdjoinRoot (h.map (algebraMap M.O M.K)))
+  have hAlgMapApply : ∀ a, algebraMap (AdjoinRoot h) (AdjoinRoot (h.map (algebraMap M.O M.K)))
       (AdjoinRoot.of h a) = RingEquiv.refl _ (AdjoinRoot.of _ (algebraMap M.O M.K a)) := by
     intro a
     show φ₂ (φ₁ _) = _
     simp [φ₁, φ₂, ← IsScalarTower.algebraMap_apply]
-  have hRoot5 : algebraMap (AdjoinRoot h) (AdjoinRoot (h.map (algebraMap M.O M.K)))
+  have hAlgMapEq : algebraMap (AdjoinRoot h) (AdjoinRoot (h.map (algebraMap M.O M.K)))
       (AdjoinRoot.root h) = RingEquiv.refl _ (AdjoinRoot.root (h.map (algebraMap M.O M.K))) := by
     show φ₂ (φ₁ _) = _
     simp [φ₁, φ₂]
   have hat := hAuxConstruction M.O M.K (AdjoinRoot (h.map (algebraMap M.O M.K))) h (RingEquiv.refl _)
-    M.toImportedCharts hm hOfEq hRoot5 M.atlas
+    M.toImportedCharts hm hAlgMapApply hAlgMapEq M.atlas
   let M' : ImportedModel :=
     { O := AdjoinRoot h
       F := AdjoinRoot (h.map (algebraMap M.O M.F))
@@ -159,9 +159,9 @@ theorem model_adjoin_root_base_change : ModelBaseChangeOfAtlasBaseChange := by
       fraction := hfr
       perfectField2 := Algebra.IsAlgebraic.perfectField M.F
       fieldProperty := hPerfect M.fieldProperty
-      function := hFun
+      function := hFiberApp
       toImportedCharts := _
       atlas := hat }
-  exact ⟨M', RingEquiv.refl _, RingEquiv.refl _, hOfEq, hRoot5, fun c hc => ⟨c, hc, rfl⟩⟩
+  exact ⟨M', RingEquiv.refl _, RingEquiv.refl _, hAlgMapApply, hAlgMapEq, fun c hc => ⟨c, hc, rfl⟩⟩
 
 end ArithmeticCore.SmoothCurveData

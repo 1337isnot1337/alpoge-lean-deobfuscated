@@ -6,7 +6,7 @@ the standard natural-number encoding of integers.
 
 import Mathlib
 
-namespace Computable2.pairConsistencyIndicator
+namespace Computable2.ThetaCompatible
 
 open Encodable
 
@@ -173,4 +173,4 @@ theorem exists_primrec_bounded_tuples_enum (n : ℕ) : ∃ C : ℕ → List (Fin
       · rintro ⟨h0, h1⟩
         exact ⟨x 0, h0, Fin.tail x, h1, Fin.cons_self_tail x⟩
 
-end Computable2.pairConsistencyIndicator
+end Computable2.ThetaCompatible

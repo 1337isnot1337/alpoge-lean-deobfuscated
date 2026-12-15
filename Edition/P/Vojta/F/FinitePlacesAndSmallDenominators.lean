@@ -80,13 +80,13 @@ private lemma finite_prod_mul_ideal_norm_eq_norm (a c : 𝓞 K) (hc : c ≠ 0) :
     (∏ᶠ w : FinitePlace K, max (w ((a : K) / c)) 1) * (Ideal.absNorm (Ideal.span {a, c}) : ℝ) =
       |((Algebra.norm ℤ c : ℤ) : ℝ)| := by
   set I : Ideal (𝓞 K) := Ideal.span {a, c} with hI3
-  have hIAux : c ∈ I := Ideal.subset_span (by simp)
+  have hcMem : c ∈ I := Ideal.subset_span (by simp)
   have hI : I ≠ ⊥ := by
-    intro h; rw [h, Ideal.mem_bot] at hIAux; exact hc hIAux
+    intro h; rw [h, Ideal.mem_bot] at hcMem; exact hc hcMem
   obtain ⟨n, hn, g, hg⟩ := exists_pos_pow_eq_span_singleton I hI
   have hg0 : g ≠ 0 := by
     intro h0
-    have hm : c ^ n ∈ Ideal.span {g} := hg ▸ Ideal.pow_mem_pow hIAux n
+    have hm : c ^ n ∈ Ideal.span {g} := hg ▸ Ideal.pow_mem_pow hcMem n
     rw [h0, Ideal.span_singleton_eq_bot.mpr rfl, Ideal.mem_bot] at hm
     exact hc (pow_eq_zero_iff hn.ne' |>.mp hm)
   have hcNe : (c : K) ≠ 0 := by exact_mod_cast hc
@@ -115,7 +115,7 @@ private lemma finite_prod_mul_ideal_norm_eq_norm (a c : 𝓞 K) (hc : c ≠ 0) :
   have hN : ((Ideal.absNorm I : ℕ) : ℝ) ^ n = |((Algebra.norm ℤ g : ℤ) : ℝ)| := by
     rw [← Nat.cast_pow, ← map_pow, hg, Ideal.absNorm_span_singleton]
     rw [Nat.cast_natAbs, Int.cast_abs]
-  have hContN : ((Algebra.norm ℤ c : ℤ) : ℝ) ≠ 0 := by exact_mod_cast (Algebra.norm_ne_zero_iff.mpr hc)
+  have hNormNeZero : ((Algebra.norm ℤ c : ℤ) : ℝ) ≠ 0 := by exact_mod_cast (Algebra.norm_ne_zero_iff.mpr hc)
   have hNormGNe : ((Algebra.norm ℤ g : ℤ) : ℝ) ≠ 0 := by exact_mod_cast (Algebra.norm_ne_zero_iff.mpr hg0)
   have hNormCNe : ((Algebra.norm ℤ c : ℤ) : ℚ) ≠ 0 := by exact_mod_cast (Algebra.norm_ne_zero_iff.mpr hc)
   have hgq : Algebra.norm ℚ (g : K) = ((Algebra.norm ℤ g : ℤ) : ℚ) := (Algebra.coe_norm_int g).symm
@@ -136,7 +136,7 @@ theorem exists_bounded_denominator (x : K) :
     ∃ n : ℕ, 0 < n ∧ (∃ y : 𝓞 K, (y : K) = n * x) ∧ Real.log n ≤ finrank ℚ K * StatementData.ht x ∧
       ∀ w : InfinitePlace K, Real.log (max 1 (w x)) ≤ finrank ℚ K * StatementData.ht x := by
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := 𝓞 K) x
-  have hNonneg6 : b ≠ 0 := nonZeroDivisors.ne_zero hb
+  have hbNeZero : b ≠ 0 := nonZeroDivisors.ne_zero hb
   have hxe : algebraMap (𝓞 K) K a / algebraMap (𝓞 K) K b = (a : K) / (b : K) := rfl
   rw [hxe]
   set I : Ideal (𝓞 K) := Ideal.span {a, b} with hI3
@@ -147,14 +147,14 @@ theorem exists_bounded_denominator (x : K) :
     intro h
     rw [Ideal.absNorm_eq_zero_iff] at h
     rw [h, Ideal.mul_bot, Ideal.span_singleton_eq_bot] at hB
-    exact hNonneg6 hB
+    exact hbNeZero hB
   have hI0 : Ideal.absNorm I ≠ 0 := by
     intro h
     rw [Ideal.absNorm_eq_zero_iff] at h
     rw [h, Ideal.mem_bot] at hbI
-    exact hNonneg6 hbI
+    exact hbNeZero hbI
   have hfin : (∏ᶠ w : FinitePlace K, max (w ((a : K) / b)) 1) = (Ideal.absNorm B : ℝ) := by
-    have h1 := finite_prod_mul_ideal_norm_eq_norm a b hNonneg6
+    have h1 := finite_prod_mul_ideal_norm_eq_norm a b hbNeZero
     have h2 : |((Algebra.norm ℤ b : ℤ) : ℝ)| = (Ideal.absNorm I : ℝ) * (Ideal.absNorm B : ℝ) := by
       rw [← Nat.cast_mul, ← map_mul, ← hB, Ideal.absNorm_span_singleton, Nat.cast_natAbs, Int.cast_abs]
     rw [h2, mul_comm (Ideal.absNorm I : ℝ)] at h1
@@ -163,7 +163,7 @@ theorem exists_bounded_denominator (x : K) :
     fun v => pow_pos (lt_of_lt_of_le zero_lt_one (le_max_right _ _)) _
   have hinf : 0 < ∏ v : InfinitePlace K, max (v ((a : K) / b)) 1 ^ v.mult :=
     Finset.prod_pos fun v _ => hpos v
-  have hExpansion26 : Real.log (∏ v : InfinitePlace K, max (v ((a : K) / b)) 1 ^ v.mult) =
+  have hLogProd : Real.log (∏ v : InfinitePlace K, max (v ((a : K) / b)) 1 ^ v.mult) =
       ∑ v : InfinitePlace K, (v.mult : ℝ) * Real.log (max 1 (v ((a : K) / b))) := by
     rw [Real.log_prod (fun v _ => (hpos v).ne')]
     refine Finset.sum_congr rfl (fun v _ => ?_)
@@ -176,7 +176,7 @@ theorem exists_bounded_denominator (x : K) :
     have e1 : (finrank ℚ K : ℝ) * StatementData.ht ((a : K) / b) = Height.logHeight₁ ((a : K) / b) := by
       unfold StatementData.ht; field_simp
     rw [e1, Height.logHeight₁_eq_log_mulHeight₁, NumberField.mulHeight₁_eq, hfin, Real.log_mul hinf.ne' hB'.ne',
-      hExpansion26]
+      hLogProd]
   have hS0 : 0 ≤ ∑ v : InfinitePlace K, (v.mult : ℝ) * Real.log (max 1 (v ((a : K) / b))) :=
     Finset.sum_nonneg fun v _ => mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg (le_max_left _ _))
   have hLogNonneg : 0 ≤ Real.log (Ideal.absNorm B : ℝ) := Real.log_natCast_nonneg _
@@ -189,7 +189,7 @@ theorem exists_bounded_denominator (x : K) :
     have e := congrArg (algebraMap (𝓞 K) K) hy
     rw [map_mul, map_mul, map_natCast] at e
     change (y : K) * (b : K) = (Ideal.absNorm B : K) * (a : K) at e
-    have hKAux : (b : K) ≠ 0 := by exact_mod_cast hNonneg6
+    have hbNe : (b : K) ≠ 0 := by exact_mod_cast hbNeZero
     field_simp
     linear_combination e
   · have h1 : (w.mult : ℝ) * Real.log (max 1 (w ((a : K) / b))) ≤

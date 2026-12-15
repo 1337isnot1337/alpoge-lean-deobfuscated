@@ -27,7 +27,7 @@ theorem recurrence_zero_bound_by_induction : SkolemPeriodicZeroBoundReduction :=
     intro c u0 hc hu
     refine ⟨Nat.factorial_pos _, ?_⟩
     by_cases h : c (Fin.last N) = 0
-    · have hWitness := (ih (fun i => c i.castSucc) (fun i => u0 i.succ) (fun i => hc _) (fun i => hu _)).2
+    · have hIH := (ih (fun i => c i.castSucc) (fun i => u0 i.succ) (fun i => hc _) (fun i => hu _)).2
       have hB : zeroPeriodicityCutoff A C N M + 1 ≤ zeroPeriodicityCutoff A C (N + 1) M := by
         unfold zeroPeriodicityCutoff
         rw [Finset.sum_range_succ _ (N + 1)]; omega
@@ -37,7 +37,7 @@ theorem recurrence_zero_bound_by_induction : SkolemPeriodicZeroBoundReduction :=
       obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
       obtain ⟨k', rfl⟩ : ∃ j, k' = j + 1 := ⟨k' - 1, by omega⟩
       rw [hS N c u0 h, hS N c u0 h]
-      exact hWitness k k' (by omega) (by omega)
+      exact hIH k k' (by omega) (by omega)
         (Nat.ModEq.add_right_cancel' 1 (Nat.ModEq.of_dvd hd hm))
     · have hB : skolemResiduePeriod (N + 1) * (levelBound A C (N + 1) M + 1) ≤ zeroPeriodicityCutoff A C (N + 1) M := by
         unfold zeroPeriodicityCutoff

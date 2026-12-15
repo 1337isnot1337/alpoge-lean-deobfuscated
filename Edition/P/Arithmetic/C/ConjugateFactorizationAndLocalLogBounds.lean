@@ -19,7 +19,7 @@ private theorem congruence_of_auxiliary_bounds (hU : NonzeroRootHasNonzeroConsta
     (hP : HasseCenterOfInvariantsAndCharpoly)
     (hC : coprimeNatAbsValueOne) (h₂ : rootNormRationalExponent) (h₃ : weightedLogDerivCongruence) (hS : ValuationExponentPropagation) :
         rootLogDerivExponentReduction := by
-  intro hBase hSp hB L _ _ _ w d n q N ρ g x hn hg hHomogMonic hx hx0 hsym hq hqAux hna hwq hN1 hρ hcong
+  intro hBase hSp hB L _ _ _ w d n q N ρ g x hn hg hHomogMonic hx hx0 hsym hq hDegLt24 hna hwq hN1 hρ hcong
   have step := hS hC hB hU hT hN (hP hSp hBase hU) h₂ h₃
   have base : rootExponentConclusion w q N ρ 0 := by
     intro g hg hd _ _ x hx _
@@ -347,7 +347,7 @@ theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactoriz
         [Algebra k F]
     (w : AbsoluteValue F ℝ) {d : ℕ} (x₀ : F) (u : Fin d → k) (γ : Fin d → PowerSeries k)
     (hd : Module.finrank k F = d) (hx0 : x₀ ≠ 0) (hx1 : x₀ ≠ 1)
-    (hAlong : IsRootInvariantTangentLift2 (lmulCharpolyCoeffs k d x₀) u γ)
+    (hGeneric18 : IsRootInvariantTangentLift2 (lmulCharpolyCoeffs k d x₀) u γ)
     {L : Type} [Field L] [CharZero L] [IsAlgClosed L] (ι : F →+* L) (w' : AbsoluteValue L ℝ)
     (hExtend6 : ∀ z, w' (ι z) = w z) (hna : IsNonarchimedean w' ∨ ∀ n : ℕ, w (n : F) = n)
     (hLogBound28 : ∀ f ∈ reflectedAuxiliaryList (MvPolynomial.X : Fin d → MvPolynomial (Fin d) ℚ),
@@ -364,7 +364,7 @@ theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactoriz
   have hk : ∀ z : k, w' (algebraMap k L z) = w (algebraMap k F z) := fun z => hExtend6 _
   let iotaAlg : F →ₐ[k] L := { ι with commutes' := fun _ => rfl }
   have hcard : Fintype.card (F →ₐ[k] L) = d := (AlgHom.card k F L).trans hd
-  obtain ⟨η, hη, hEta2⟩ := hA k F L d x₀ (Fintype.equivFinOfCardEq hcard).symm u γ hd hAlong
+  obtain ⟨η, hη, hEta2⟩ := hA k F L d x₀ (Fintype.equivFinOfCardEq hcard).symm u γ hd hGeneric18
   set i₀ := Fintype.equivFinOfCardEq hcard iotaAlg
   have hσ : ∀ z, (Fintype.equivFinOfCardEq hcard).symm i₀ z = ι z := fun z => by simp [i₀, iotaAlg]
   have hEtaConstCoeff : PowerSeries.coeff 0 (η i₀) = ι x₀ := by rw [(hEta2 i₀).1, hσ]
@@ -372,7 +372,7 @@ theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactoriz
   have hsym : ∀ s ∈ reflectedAuxiliaryList (fun l => PowerSeries.map (algebraMap k L) (γ l)),
       (PowerSeries.coeff 0 s = 0 → s = 0) ∧ w' (logDerivativeAtZero s) ≤ 1 := by
     intro s hs
-    obtain ⟨f, hf, h0, -, hj⟩ := exists_symbol_poly_with_coeff_data hS hAlong hs
+    obtain ⟨f, hf, h0, -, hj⟩ := exists_symbol_poly_with_coeff_data hS hGeneric18 hs
     exact ⟨h0, by rw [hj, hk]; exact hLogBound28 f hf⟩
   obtain ⟨hm₁, hn₁, he₁⟩ := prod_linear_monic_degree_roots η
   obtain ⟨hm₂, hn₂, he₂⟩ := prod_linear_monic_degree_roots fun i => 1 - η i
@@ -395,7 +395,7 @@ theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactoriz
   have hw0 : 0 < w x₀ := w.pos hx0
   have hw1 : 0 < w (1 - x₀) := w.pos (sub_ne_zero.2 hx1.symm)
   have hfac : w' (d.factorial : L) = w (d.factorial : F) := by rw [← map_natCast ι, hExtend6]
-  refine ⟨?_, fun q hq hqAux hwq => ?_⟩
+  refine ⟨?_, fun q hq hDegLt24 hwq => ?_⟩
   · have h₁ := (hR L w' d d _ (η i₀) le_rfl hm₁ hn₁ (he₁ i₀) hx hSymLeft).1
     have h₂ := (hR L w' d d _ (1 - η i₀) le_rfl hm₂ hn₂ (he₂ i₀) hy hSymRight).1
     rw [hj₁, hfac, div_le_iff₀ hw0] at h₁
@@ -407,11 +407,11 @@ theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactoriz
     have h1 : (1 : ℝ) < q := by exact_mod_cast hq.one_lt
     rw [h q] at hwq
     linarith
-  have hValFactorial : w' (d.factorial : L) = 1 :=
+  have hFactorialValOne : w' (d.factorial : L) = 1 :=
     natCast_eq_one_of_coprime L w' q d.factorial hq hNonarch hwqLt fun h =>
-        absurd (hq.dvd_factorial.1 h) (not_le.2 hqAux)
-  have t₁ := hT L w' d d _ (η i₀) le_rfl hm₁ hn₁ (he₁ i₀) hNonarch hValFactorial hSymLeft
-  have t₂ := hT L w' d d _ (1 - η i₀) le_rfl hm₂ hn₂ (he₂ i₀) hNonarch hValFactorial hSymRight
+        absurd (hq.dvd_factorial.1 h) (not_le.2 hDegLt24)
+  have t₁ := hT L w' d d _ (η i₀) le_rfl hm₁ hn₁ (he₁ i₀) hNonarch hFactorialValOne hSymLeft
+  have t₂ := hT L w' d d _ (1 - η i₀) le_rfl hm₂ hn₂ (he₂ i₀) hNonarch hFactorialValOne hSymRight
   rw [hj₁, div_le_one hw0] at t₁
   rw [hj₂, div_le_one hw1] at t₂
   refine ⟨le_min t₁ t₂, fun N ρ hN hρ hcong hBound => ?_⟩
@@ -420,7 +420,7 @@ theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactoriz
       ∃ e : ℤ, w' (PowerSeries.coeff 0 s) = N ^ (-e) ∧
           w' (logDerivativeAtZero s - algebraMap k L ρ * e) < 1 := by
     intro s hs hs0
-    obtain ⟨f, hf, h0, hc0, hj⟩ := exists_symbol_poly_with_coeff_data hS hAlong (List.mem_append_left _ hs)
+    obtain ⟨f, hf, h0, hc0, hj⟩ := exists_symbol_poly_with_coeff_data hS hGeneric18 (List.mem_append_left _ hs)
     have hWitness : MvPolynomial.aeval (lmulCharpolyCoeffs k d x₀) f ≠ 0 :=
         fun hWitness => hs0 (h0 (by rw [hc0, hWitness, map_zero]))
     obtain ⟨e, he0, he1⟩ := hcong f hf hWitness
@@ -428,7 +428,7 @@ theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactoriz
     rw [hj, ← map_intCast (algebraMap k L), ← map_mul, ← map_sub, hk]
     exact he1
   obtain ⟨e, -, he0, he1⟩ := hC L w' d d q N (algebraMap k L ρ) _ (η i₀) le_rfl hm₁ hn₁
-      (he₁ i₀) hx hSymLeft hq hqAux
+      (he₁ i₀) hx hSymLeft hq hDegLt24
     hNonarch hwqLt hN hRhoLe hc
   rw [hEtaConstCoeff, hExtend6, hBound] at he0
   have he : e = 0 := by
@@ -446,10 +446,10 @@ theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactoriz
 end LocalLogFactorBound
 
 theorem local_log_factor_bound : LocalLogFactorBound := by
-  intro hS hA hR hT hC k F _ _ _ _ _ w d x₀ u γ hd hx0 hx1 hAlong hw 𝒮 hLogBound28
+  intro hS hA hR hT hC k F _ _ _ _ _ w d x₀ u γ hd hx0 hx1 hGeneric18 hw 𝒮 hLogBound28
   obtain ⟨L, _, _, _, ι, w', hExtend6, hna⟩ :=
     LocalLogFactorBound.exists_abs_extension_alg_closed ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound.extend_nonarchimedean_absolute_value w hw
-  exact LocalLogFactorBound.bounds2 hS hA hR hT hC w x₀ u γ hd hx0 hx1 hAlong ι w' hExtend6 hna hLogBound28
+  exact LocalLogFactorBound.bounds2 hS hA hR hT hC w x₀ u γ hd hx0 hx1 hGeneric18 ι w' hExtend6 hna hLogBound28
 
 end ArithmeticCore.UniformExplicitBoundsForm
 

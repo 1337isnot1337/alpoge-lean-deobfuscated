@@ -340,12 +340,12 @@ def embeddedIndicator (k : Fin 𝓛.s) : σ ⊕ Fin r → MvPolynomial (𝓛.γ 
 
 theorem tangent_vector_eq_zero {x : σ ⊕ Fin r → F} {V : Matrix σ (σ ⊕ Fin r) F}
     {A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F}
-    (hApprox : FieldInequalityAt 𝓛 c₀ x V A) (u : σ ⊕ Fin r → F) (hσ : ∀ j, u (.inl j) = 0)
+    (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A) (u : σ ⊕ Fin r → F) (hσ : ∀ j, u (.inl j) = 0)
     (htan : ∀ i, ∑ l, aeval (Sum.elim c₀ x) (pderiv (.inr l) (𝓛.ρ i)) * u l = 0) : u = 0 := by
   set J : Matrix (Fin r) (Fin r) F :=
     Matrix.of fun i m => aeval (Sum.elim c₀ x) (pderiv (.inr (.inr m)) (𝓛.ρ i)) with hIndexJ
   have hDetJNeZero : J.det ≠ 0 := by
-    have h := hApprox.hRoots
+    have h := hHeight35.hJacobianNe2
     rw [jacobianDet9, ← AlgHom.coe_toRingHom, RingHom.map_det] at h
     convert h using 2
     ext i m
@@ -399,35 +399,35 @@ theorem bounded_embeddedIndicator (hB : PolynomialBoundProperties) (g : ℕ) (k 
   · exact bounded_ite_one_zero hB _ _
   · exact bounded_zero hB _
 
-theorem sum_tangentJacobian_mul_row (hApprox : FieldInequalityAt 𝓛 c₀ x V A) (i : σ) (a : σ ⊕ Fin r) :
+theorem sum_tangentJacobian_mul_row (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A) (i : σ) (a : σ ⊕ Fin r) :
     ∑ l, aeval (Sum.elim c₀ x) (tangentJacobian 𝓛 a l) * V i l = aeval (Sum.elim c₀ x) (inlIndicator 𝓛 i a) := by
   rcases a with j | i'
-  · simp [tangentJacobian, inlIndicator, apply_ite, hApprox.dual i j]
-  · simpa [tangentJacobian, inlIndicator, evalParamsVars_eq_aeval4] using hApprox.tangent i i'
+  · simp [tangentJacobian, inlIndicator, apply_ite, hHeight35.dual i j]
+  · simpa [tangentJacobian, inlIndicator, evalParamsVars_eq_aeval4] using hHeight35.tangent i i'
 
-theorem eq_zero_of_tangentJacobian_mulVec_eq_zero (hApprox : FieldInequalityAt 𝓛 c₀ x V A) (u : σ ⊕ Fin r → F)
+theorem eq_zero_of_tangentJacobian_mulVec_eq_zero (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A) (u : σ ⊕ Fin r → F)
     (hu : ∀ a, ∑ l, aeval (Sum.elim c₀ x) (tangentJacobian 𝓛 a l) * u l = 0) : u = 0 := by
-  refine tangent_vector_eq_zero 𝓛 hApprox u (fun j => ?_) (fun i => ?_)
+  refine tangent_vector_eq_zero 𝓛 hHeight35 u (fun j => ?_) (fun i => ?_)
   · simpa [tangentJacobian, apply_ite] using hu (.inl j)
   · simpa only [tangentJacobian, Matrix.of_apply, Sum.elim_inr] using hu (.inr i)
 
-theorem sum_fullTangentJacobian_mul_column (hApprox : FieldInequalityAt 𝓛 c₀ x V A) (k : Fin 𝓛.s) (a : σ ⊕ Fin r) :
+theorem sum_fullTangentJacobian_mul_column (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A) (k : Fin 𝓛.s) (a : σ ⊕ Fin r) :
     ∑ l, aeval (Sum.elim c₀ x) (fullTangentJacobian 𝓛 a l) * A k l = aeval (Sum.elim c₀ x) (embeddedIndicator 𝓛 k a) := by
   rcases a with j | i'
   · by_cases hj : j ∈ Finset.univ.map 𝓛.e
     · obtain ⟨i, -, rfl⟩ := Finset.mem_map.1 hj
-      simp [fullTangentJacobian, embeddedIndicator, apply_ite, hApprox.A_inl k i, 𝓛.e.injective.eq_iff, eq_comm]
+      simp [fullTangentJacobian, embeddedIndicator, apply_ite, hHeight35.A_inl k i, 𝓛.e.injective.eq_iff, eq_comm]
     · have hNonzero : j ≠ 𝓛.e k := fun h => hj (h ▸ Finset.mem_map_of_mem _ (Finset.mem_univ k))
-      have h := (hApprox.hSolutions2 k).2 j hj
+      have h := (hHeight35.hSolutions2 k).2 j hj
       simp only [evalParamsVars_eq_aeval4] at h
       simp only [fullTangentJacobian, Matrix.of_apply, Sum.elim_inl, hj, ↓reduceIte]
       simp [embeddedIndicator, hNonzero, Fintype.sum_sum_type, aeval_rename, Sum.elim_comp_map, h]
-  · simpa [fullTangentJacobian, embeddedIndicator, evalParamsVars_eq_aeval4] using (hApprox.hSolutions2 k).1 i'
+  · simpa [fullTangentJacobian, embeddedIndicator, evalParamsVars_eq_aeval4] using (hHeight35.hSolutions2 k).1 i'
 
-theorem eq_zero_of_fullTangentJacobian_mulVec_eq_zero (hApprox : FieldInequalityAt 𝓛 c₀ x V A) (u : σ ⊕ Fin r → F)
+theorem eq_zero_of_fullTangentJacobian_mulVec_eq_zero (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A) (u : σ ⊕ Fin r → F)
     (hu : ∀ a, ∑ l, aeval (Sum.elim c₀ x) (fullTangentJacobian 𝓛 a l) * u l = 0) : u = 0 := by
   have hσ : u ∘ Sum.inl = 0 := by
-    refine hApprox.etale.2 _ (fun l hl => ?_) (fun i hi => ?_)
+    refine hHeight35.etale.2 _ (fun l hl => ?_) (fun i hi => ?_)
     · have h := hu (.inl l)
       simp only [fullTangentJacobian, Matrix.of_apply, Sum.elim_inl, hl, ↓reduceIte] at h
       simpa [apply_ite] using h
@@ -441,7 +441,7 @@ theorem eq_zero_of_fullTangentJacobian_mulVec_eq_zero (hApprox : FieldInequality
       refine Finset.sum_congr rfl fun l _ => ?_
       rw [mul_comm]
       rfl
-  exact tangent_vector_eq_zero 𝓛 hApprox u (fun j => congrFun hσ j)
+  exact tangent_vector_eq_zero 𝓛 hHeight35 u (fun j => congrFun hσ j)
     (fun i => by simpa only [fullTangentJacobian, Matrix.of_apply, Sum.elim_inr] using hu (.inr i))
 
 end TangentEntrySizeReduction
@@ -449,7 +449,7 @@ end TangentEntrySizeReduction
 open TangentEntrySizeReduction in
 theorem implicit_derivative_bound_of_cramer : TangentEntrySizeReduction := by
   intro hB hC σ _ _ r g 𝓛 F _ c₀
-    x V A hS hApprox l
+    x V A hS hHeight35 l
   have hsize : (card (σ ⊕ Fin r) + 1) * (2 * g + card (σ ⊕ Fin r) + 1) ≤
       liftedSizeBound2 (card σ + r) g := by
     rw [Fintype.card_sum, Fintype.card_fin, liftedSizeBound2]
@@ -457,12 +457,12 @@ theorem implicit_derivative_bound_of_cramer : TangentEntrySizeReduction := by
   refine ⟨fun i => ?_, fun k => ?_⟩
   · exact quotOfSize_mono5 hB hsize (hC hB (2 * g) (σ ⊕ Fin r) _ F (Sum.elim c₀ x) (tangentJacobian 𝓛)
         (inlIndicator 𝓛 i)
-      (V i) (bounded_tangentJacobian hB hS) (bounded_inlIndicator hB g i) (eq_zero_of_tangentJacobian_mulVec_eq_zero hApprox)
-          (sum_tangentJacobian_mul_row hApprox i) l)
+      (V i) (bounded_tangentJacobian hB hS) (bounded_inlIndicator hB g i) (eq_zero_of_tangentJacobian_mulVec_eq_zero hHeight35)
+          (sum_tangentJacobian_mul_row hHeight35 i) l)
   · exact quotOfSize_mono5 hB hsize (hC hB (2 * g) (σ ⊕ Fin r) _ F (Sum.elim c₀ x) (fullTangentJacobian 𝓛)
         (embeddedIndicator 𝓛 k)
-      (A k) (bounded_fullTangentJacobian hB hS) (bounded_embeddedIndicator hB g k) (eq_zero_of_fullTangentJacobian_mulVec_eq_zero hApprox)
-          (sum_fullTangentJacobian_mul_column hApprox k) l)
+      (A k) (bounded_fullTangentJacobian hB hS) (bounded_embeddedIndicator hB g k) (eq_zero_of_fullTangentJacobian_mulVec_eq_zero hHeight35)
+          (sum_fullTangentJacobian_mul_column hHeight35 k) l)
 
 end ArithmeticCore.UniformExplicitBoundsForm.ImportedModel
 

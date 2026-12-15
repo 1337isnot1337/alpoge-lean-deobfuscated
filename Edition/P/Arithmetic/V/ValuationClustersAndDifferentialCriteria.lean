@@ -16,7 +16,7 @@ namespace ArithmeticCore.hasBasicBound
 structure Place2 (K : Type) [Field K] where
   ord : K → ℤ
   π : K
-  germ_ne_zero_iff : π ≠ 0
+  hPiNe24 : π ≠ 0
   ordPi : ord π = 1
   zero : ord 0 = 0
   mul : ∀ a b, a ≠ 0 → b ≠ 0 → ord (a * b) = ord a + ord b
@@ -80,7 +80,7 @@ structure Flat (Z : Finset K) (γ : Place2 K → ℕ) (𝒱 : Set (Place2 K)) : 
   bdd : ∀ a : K, ∃ M : ℤ, ∀ v ∈ 𝒱, |v.ord a| ≤ M
   dual : ∀ v ∈ 𝒱, ∀ w : Ω[K⁄k], (∀ e ∈ v.T k, v.HasOrderAtLeast 0 (e.liftKaehlerDifferential w)) →
     ∃ (n : ℕ) (a b : Fin n → K), (∀ i, v.HasOrderAtLeast 0 (a i) ∧ v.HasOrderAtLeast 0 (b i)) ∧ w = ∑ i, a i • KaehlerDifferential.D k K (b i)
-  toTensor2 : ∀ (N : ℕ) (Δ : Derivation k K K → K), IsHomogeneousDerivationPolynomial N Δ → (∃ e, Δ e ≠ 0) → ∀ η : ℝ, 0 < η → ∃ (u : K) (M : ℕ), u ≠ 0 ∧ 1 ≤ M ∧
+  exists_unit_approx : ∀ (N : ℕ) (Δ : Derivation k K K → K), IsHomogeneousDerivationPolynomial N Δ → (∃ e, Δ e ≠ 0) → ∀ η : ℝ, 0 < η → ∃ (u : K) (M : ℕ), u ≠ 0 ∧ 1 ≤ M ∧
     ∀ v ∈ 𝒱, ∃ e ∈ v.T k, Δ e ≠ 0 ∧ (v.ord (Δ e) : ℝ) ≤ v.ord u / M + N * γ v + η * v.finite_poles2 Z
   fib : ∀ S : Finset K, ∃ k' : IntermediateField k K, (∃ z ∈ Z, Transcendental k' z) ∧
     ∀ V : ValuationSubring K, (∀ a ∈ k', a ∈ V) → (∀ a ∈ S, a ∈ V) ∨ ∃ v ∈ 𝒱, v.Over V

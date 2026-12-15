@@ -36,19 +36,19 @@ private theorem succ_mul_exp_growth_succ_le_lift {G G' : ℕ → ℕ} (hG : Lift
     ((m + 1 : ℕ) : ℝ) * Real.exp (G (g + 1)) ≤ G' g := by
   have h2 := add_two_le_growth2 hG.1
   have hX := h2 (g + 1)
-  have hXG : G (g + 1) ≤ G (G g) := hG.1.1 (by linarith [h2 g])
-  have hEstimate20 : (m + 1) * 3 ^ G (g + 1) ≤ G' g :=
+  have hGSuccLeGG : G (g + 1) ≤ G (G g) := hG.1.1 (by linarith [h2 g])
+  have hTriplePowBound : (m + 1) * 3 ^ G (g + 1) ≤ G' g :=
     calc (m + 1) * 3 ^ G (g + 1) ≤ (G (g + 1) + 2) ^ 2 * (G (g + 1) + 2) ^ G (g + 1) :=
           Nat.mul_le_mul (by nlinarith) (Nat.pow_le_pow_left (by omega) _)
       _ = (G (g + 1) + 2) ^ (G (g + 1) + 2) := by ring
       _ ≤ G (G (g + 1)) := hG.1.2 _
-      _ ≤ G (G (G g)) := hG.1.1 hXG
+      _ ≤ G (G (G g)) := hG.1.1 hGSuccLeGG
       _ ≤ G' g := growth_triple_le_lift hG g
-  have hExp : Real.exp (G (g + 1)) ≤ 3 ^ G (g + 1) := by
+  have hExpLeThreePow : Real.exp (G (g + 1)) ≤ 3 ^ G (g + 1) := by
     rw [← Real.exp_one_pow]
     exact pow_le_pow_left₀ (Real.exp_pos 1).le (by linarith [Real.exp_one_lt_d9]) _
   calc ((m + 1 : ℕ) : ℝ) * Real.exp (G (g + 1)) ≤ ((m + 1 : ℕ) : ℝ) * 3 ^ G (g + 1) := by gcongr
-    _ ≤ G' g := by exact_mod_cast hEstimate20
+    _ ≤ G' g := by exact_mod_cast hTriplePowBound
 
 private theorem sum_nat_abs_coeff_add_le9 {σ : Type} (P Q : MvPolynomial σ ℤ) :
     ∑ a ∈ (P + Q).support, ((P + Q).coeff a).natAbs ≤
@@ -170,20 +170,20 @@ private theorem finite_place_sum_le_log_radical {m : ℕ} (b : Fin (m + 1) → �
   obtain ⟨e, he⟩ := AbcCriteria.Assumptions2.rational_finite_place_prime_equivalence
   set S : Set (FinitePlace ℚ) := {w | w (1 + ∑ j : Fin m, (b j.succ : ℚ) / b 0) ≠ 1 ∨
     ∃ j : Fin m, w ((b j.succ : ℚ) / b 0) ≠ 1}
-  have hProdBound : (∏ i, b i) * c ≠ 0 := mul_ne_zero (Finset.prod_ne_zero_iff.2 fun i _ => hb i) hc
+  have hProdMulNeZero : (∏ i, b i) * c ≠ 0 := mul_ne_zero (Finset.prod_ne_zero_iff.2 fun i _ => hb i) hc
   have hmem : ∀ w ∈ S, (e w : ℕ) ∈ ((∏ i, b i) * c).natAbs.primeFactors := by
     intro w hw
-    refine Nat.mem_primeFactors.2 ⟨(e w).2, ?_, Int.natAbs_ne_zero.2 hProdBound⟩
+    refine Nat.mem_primeFactors.2 ⟨(e w).2, ?_, Int.natAbs_ne_zero.2 hProdMulNeZero⟩
     by_contra hnd
     have := Fact.mk (e w).2
-    have hBase4 : ∀ n : ℤ, n ∣ (∏ i, b i) * c → w (n : ℚ) = 1 := by
+    have hDivisorValOne : ∀ n : ℤ, n ∣ (∏ i, b i) * c → w (n : ℚ) = 1 := by
       intro n hn
       have h1 : padicNorm (e w) (n : ℚ) = 1 := (padicNorm.int_eq_one_iff n).2 fun hp =>
         hnd (Int.natCast_dvd.1 (hp.trans hn))
       rw [(he w).2, AbcCriteria.placeNorm, Option.elim, h1, Rat.cast_one]
     have hb1 : ∀ i, w (b i : ℚ) = 1 := fun i =>
-      hBase4 _ (Dvd.dvd.mul_right (Finset.dvd_prod_of_mem b (Finset.mem_univ i)) c)
-    have hc1 : w (c : ℚ) = 1 := hBase4 _ (Dvd.intro_left _ rfl)
+      hDivisorValOne _ (Dvd.dvd.mul_right (Finset.dvd_prod_of_mem b (Finset.mem_univ i)) c)
+    have hc1 : w (c : ℚ) = 1 := hDivisorValOne _ (Dvd.intro_left _ rfl)
     rcases hw with hw | ⟨j, hj⟩
     · rw [one_add_sum_ratios_eq_neg_ratio b c (hb 0) hsum, map_div₀, map_neg_eq_map, hc1, hb1, div_one] at hw
       exact hw rfl
@@ -231,29 +231,29 @@ theorem primitive_sum_bound_of_tuple_height : PrimitiveSumOfTupleHeight := by
       simp at h1
       omega
     · simpa [hl] using hsum'
-  have hNonneg6 : ((Fin.init a 0 : ℤ) : ℚ) ≠ 0 := Int.cast_ne_zero.2 (hz 0)
+  have hInitCastNeZero : ((Fin.init a 0 : ℤ) : ℚ) ≠ 0 := Int.cast_ne_zero.2 (hz 0)
   rcases hT g m (by omega) ℚ (fun j => (Fin.init a j.succ : ℚ) / Fin.init a 0) with
     ⟨H, hHNonneg, hErrorBound, hHx⟩ | h
   · refine Or.inl ⟨homogenizeAtDegree H.totalDegree H, H.totalDegree, homogenize_ne_zero hHNonneg,
       homogenize_isHomogeneous H, ⟨(homogenize_isHomogeneous H).totalDegree_le.trans
         (hErrorBound.1.trans (growth_le_lift4 hG g)), (homogenize_coeff_abs_sum_le _ _).trans
         (hErrorBound.2.trans (Nat.pow_le_pow_right two_pos (growth_le_lift4 hG g)))⟩, ?_⟩
-    have h := aeval_homogenize2 H (fun i => (Fin.init a i : ℚ)) hNonneg6
+    have h := aeval_homogenize2 H (fun i => (Fin.init a i : ℚ)) hInitCastNeZero
     rw [hHx, mul_zero, PairHeightApplications.aeval_int_cast_eq_cast_eval] at h
     exact_mod_cast h
   right
   intro i
   set M : ℤ := ⨆ j, |Fin.init a j| with hM
-  have hb3 : ∀ j, |Fin.init a j| ≤ M := fun j =>
+  have hInitAbsLeM : ∀ j, |Fin.init a j| ≤ M := fun j =>
     le_ciSup (f := fun j => |Fin.init a j|) (Finite.bddAbove_range _) j
-  have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast (Int.one_le_abs (hz 0)).trans (hb3 0)
+  have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast (Int.one_le_abs (hz 0)).trans (hInitAbsLeM 0)
   have hcons : (Fin.cons 1 fun j => (Fin.init a j.succ : ℚ) / Fin.init a 0 : Fin (m + 1) → ℚ) =
       (Fin.init a 0 : ℚ)⁻¹ • (((↑) : ℤ → ℚ) ∘ Fin.init a) := by
     funext j
     induction j using Fin.cases with
-    | zero => simp [hNonneg6]
+    | zero => simp [hInitCastNeZero]
     | succ j => simp [div_eq_inv_mul]
-  rw [hcons, logHeight_eq_log_mulHeight, mulHeight_smul_eq_mulHeight _ (inv_ne_zero hNonneg6),
+  rw [hcons, logHeight_eq_log_mulHeight, mulHeight_smul_eq_mulHeight _ (inv_ne_zero hInitCastNeZero),
     ← logHeight_eq_log_mulHeight,
     Rat.logHeight_eq_max_abs_of_gcd_eq_one (gcd_init_eq_one_of_sum_zero a hsum hgcd), ← hM, growthValue,
     Module.finrank_self, discr_rat] at h
@@ -261,7 +261,7 @@ theorem primitive_sum_bound_of_tuple_height : PrimitiveSumOfTupleHeight := by
   rw [show (∏ j, Fin.init a j) * a (Fin.last _) = ∏ j, a j from
     (Fin.prod_univ_castSucc a).symm] at hS
   have hR : 0 < (abcRadical (∏ j, a j).natAbs : ℝ) := by exact_mod_cast PairHeightApplications.one_le_natural_radical6 _
-  have hSizeBound : (M : ℝ) ≤
+  have hMExpBound : (M : ℝ) ≤
       Real.exp (G (g + 1)) * (abcRadical (∏ j, a j).natAbs : ℝ) ^ (1 + 1 / (g + 1) : ℝ) := by
     rw [Real.rpow_def_of_pos hR, ← Real.exp_add]
     calc (M : ℝ) = Real.exp (Real.log M) := (Real.exp_log (by linarith)).symm
@@ -275,11 +275,11 @@ theorem primitive_sum_bound_of_tuple_height : PrimitiveSumOfTupleHeight := by
       | last =>
         rw [eq_neg_of_add_eq_zero_right hsum', abs_neg]
         calc |∑ j, Fin.init a j| ≤ ∑ j, |Fin.init a j| := Finset.abs_sum_le_sum_abs _ _
-          _ ≤ ∑ _j : Fin (m + 1), M := Finset.sum_le_sum fun j _ => hb3 j
+          _ ≤ ∑ _j : Fin (m + 1), M := Finset.sum_le_sum fun j _ => hInitAbsLeM j
           _ = (m + 1 : ℕ) * M := by simp
       | cast j =>
-        exact (hb3 j).trans
-          (le_mul_of_one_le_left ((abs_nonneg _).trans (hb3 j)) (by push_cast; omega))
+        exact (hInitAbsLeM j).trans
+          (le_mul_of_one_le_left ((abs_nonneg _).trans (hInitAbsLeM j)) (by push_cast; omega))
     exact_mod_cast this
   calc |(a i : ℝ)| ≤ ((m + 1 : ℕ) : ℝ) * M := hai
     _ ≤ ((m + 1 : ℕ) : ℝ) *

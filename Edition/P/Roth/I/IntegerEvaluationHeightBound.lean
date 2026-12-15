@@ -22,7 +22,7 @@ theorem polynomial_eval_int_height_le : IntegerEvalHeightBound := by
     rw [Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hP)]
     simp only [hx, Int.cast_pow]
     exact (Fin.sum_univ_eq_sum_range (fun i => P.coeff i * (k : K) ^ i) (e + 1)).symm
-  have hComposite : formHeight2 ![P.eval (k : K)] ≤
+  have hFormHeightLe : formHeight2 ![P.eval (k : K)] ≤
       formHeight2 (fun j : Fin (e + 1) => P.coeff j) + Real.log (((e + 1 : ℕ) : ℝ) * intSupNorm x) := by
     rw [hsum]
     exact form_height_int_linear_comb_le K (e + 1) _ x hx0
@@ -33,8 +33,8 @@ theorem polynomial_eval_int_height_le : IntegerEvalHeightBound := by
     simp only [hx, Int.cast_pow, abs_pow]
     calc |(k : ℝ)| ^ (j : ℕ) ≤ (|(k : ℝ)| + 1) ^ (j : ℕ) := pow_le_pow_left₀ hk (by linarith) _
       _ ≤ (|(k : ℝ)| + 1) ^ e := pow_le_pow_right₀ (by linarith) (Nat.lt_succ_iff.mp j.isLt)
-  have hFinSupp4 : 1 ≤ intSupNorm x := one_le_intHeight_of_ne_zero x hx0
-  have hlog : Real.log (((e + 1 : ℕ) : ℝ) * intSupNorm x) ≤
+  have hSupNormGe : 1 ≤ intSupNorm x := one_le_intHeight_of_ne_zero x hx0
+  have hLogLe : Real.log (((e + 1 : ℕ) : ℝ) * intSupNorm x) ≤
       e * Real.log (|(k : ℝ)| + 1) + Real.log ((e : ℝ) + 1) := by
     have he : (0 : ℝ) < ((e + 1 : ℕ) : ℝ) := by positivity
     have h1 : Real.log (intSupNorm x) ≤ Real.log ((|(k : ℝ)| + 1) ^ e) :=

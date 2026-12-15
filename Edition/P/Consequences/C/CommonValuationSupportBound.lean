@@ -28,13 +28,13 @@ private theorem normalized_log_norm_biUnion_le {F ι : Type} [Field F] [NumberFi
 theorem exists_bounded_valuation_support : BoundedNonunitPrimeSupport := by
   classical
   intro F _ _ Y b hY
-  refine ⟨Y.biUnion valuationSupport, ?_, fun v hWitness y hy hy0 ↦ ?_⟩
+  refine ⟨Y.biUnion valuationSupport, ?_, fun v hvMem y hy hy0 ↦ ?_⟩
   · calc normalizedLogNormSum (Y.biUnion valuationSupport)
         ≤ ∑ y ∈ Y, normalizedLogNormSum (valuationSupport y) := normalized_log_norm_biUnion_le Y valuationSupport
       _ ≤ ∑ _y ∈ Y, 2 * b :=
         Finset.sum_le_sum fun y hy ↦ (support_log_norm_le_twice_ht y).trans (by linarith [hY y hy])
       _ = 2 * Y.card * b := by rw [Finset.sum_const, nsmul_eq_mul]; ring
   · by_contra h
-    exact hWitness (Finset.mem_biUnion.mpr ⟨y, hy, (mem_valuationSupport_iff hy0).mpr h⟩)
+    exact hvMem (Finset.mem_biUnion.mpr ⟨y, hy, (mem_valuationSupport_iff hy0).mpr h⟩)
 
 end ArithmeticResults.HomogeneousMap

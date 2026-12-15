@@ -233,10 +233,10 @@ theorem residue_interp_dist_box_le_tail : InterpolationDistanceToFirstPair := by
   have hK : Function.Injective (fun v => residueProjectivePoint (N v : ZMod p)) := fun v w h =>
     hN ((algebraMap (ZMod p) (AlgebraicClosure (ZMod p))).injective (OnePoint.coe_injective h))
   set u' : Fin (k + 2) → W.M.F := Fin.cons (u 0) (Fin.cons (u 1) 0)
-  have hNondeg := interp_two_cons_zero_eq_box W hK (u 0) (u 1) (wittResiduePoint s)
+  have hDistBound26 := interp_two_cons_zero_eq_box W hK (u 0) (u 1) (wittResiduePoint s)
   calc dist (perfectFieldFiltration p (fun v => residueProjectivePoint (N v : ZMod p)) u (wittResiduePoint s)) (u 0 ⊞₂ u 1)
       = dist (perfectFieldFiltration p (fun v => residueProjectivePoint (N v : ZMod p)) u (wittResiduePoint s))
-          (perfectFieldFiltration p (fun v => residueProjectivePoint (N v : ZMod p)) u' (wittResiduePoint s)) := by rw [hNondeg]
+          (perfectFieldFiltration p (fun v => residueProjectivePoint (N v : ZMod p)) u' (wittResiduePoint s)) := by rw [hDistBound26]
     _ ≤ ∑ v, dist (u v) (u' v) := interp_dist_le_sum_dist W hK u u' _
     _ = ∑ v : Fin k, MetricCone.norm2 (u v.succ.succ) := by
       simp [Fin.sum_univ_succ, u', MetricCone.norm2]
@@ -298,7 +298,7 @@ end TwoRowBoundAssembly
 open TwoRowBoundAssembly
 
 theorem interpolation_bound_of_two_shears : TwoRowBoundAssembly := by
-  intro hPairing2 hInitial4 hIdem3 hDensity hInjectiveInput p _ _ W n ζ ξ κ _ _ _ _ hFBound hCMul A _ _ Z w j k N c s hDataZ hw
+  intro hPairing hInitial hIdem hDensity hInjectiveInput p _ _ W n ζ ξ κ _ _ _ _ hFBound hCMul A _ _ Z w j k N c s hDataZ hw
       hinj hunit
     hc0 hc1 hcle
   show dist (perfectFieldFiltration p (fun v => residueProjectivePoint (N v : ZMod p))
@@ -308,17 +308,17 @@ theorem interpolation_bound_of_two_shears : TwoRowBoundAssembly := by
   have hEvalEq : ∀ v, norm2 (ξ Z (twoRowShear (N v : ResidueClosureWittVectors p) w) (adjacentLevelWeights j)) =
       norm2 (ξ Z (twoRowShear s w) (adjacentLevelWeights j)) := by
     intro v
-    have h1 := (hInitial4 p W n ζ ξ κ hFBound Z (twoRowShear (N v : ResidueClosureWittVectors p) w) j hDataZ (hframe _)).1
-    have h2 := (hInitial4 p W n ζ ξ κ hFBound Z (twoRowShear s w) j hDataZ (hframe s)).1
+    have h1 := (hInitial p W n ζ ξ κ hFBound Z (twoRowShear (N v : ResidueClosureWittVectors p) w) j hDataZ (hframe _)).1
+    have h2 := (hInitial p W n ζ ξ κ hFBound Z (twoRowShear s w) j hDataZ (hframe s)).1
     exact (pow_left_inj₀ (MetricCone.normOf_nonneg _) (MetricCone.normOf_nonneg _) two_ne_zero).1 (h1.trans h2.symm)
-  obtain ⟨-, g2, hInitialSpec⟩ := hInitial4 p W n ζ ξ κ hFBound Z (twoRowShear s w) j hDataZ (hframe s)
+  obtain ⟨-, g2, hInitialSpec⟩ := hInitial p W n ζ ξ κ hFBound Z (twoRowShear s w) j hDataZ (hframe s)
   have hN0NeN1 : (N 0 : ZMod p) ≠ (N 1 : ZMod p) := fun e => by
     have := congrArg Fin.val (hinj e)
     simp at this
-  have hNondeg := hPairing2 p W n ζ ξ κ hFBound Z w j (N 0) (N 1) s hDataZ hw (isUnit_int_sub_of_residue_ne hN0NeN1)
+  have hDistBound26 := hPairing p W n ζ ξ κ hFBound Z w j (N 0) (N 1) s hDataZ hw (isUnit_int_sub_of_residue_ne hN0NeN1)
   have hIndepInst := hInjectiveInput p W k N (fun v =>
       c v • ξ Z (twoRowShear (N v : ResidueClosureWittVectors p) w) (adjacentLevelWeights j)) s hinj
-  simp only [hc0, hc1, one_smul, hNondeg, MetricCone.normOf_smul, hEvalEq] at hIndepInst
+  simp only [hc0, hc1, one_smul, hDistBound26, MetricCone.normOf_smul, hEvalEq] at hIndepInst
   rw [← Finset.sum_mul] at hIndepInst
   have hDensityInst := hDensity p W n ζ ξ κ hFBound hCMul Z w j (k + 2) N c s hDataZ hw hinj hunit hcle
   have hsum : ∑ v, c v = (∑ v : Fin k, c v.succ.succ) + 2 := by
@@ -330,7 +330,7 @@ theorem interpolation_bound_of_two_shears : TwoRowBoundAssembly := by
     ring
   rw [hSumEq] at hDensityInst
   rw [hsum]
-  exact hIdem3 p W _ _ _ _ κ hDensityInst (by exact_mod_cast hIndepInst) g2 hInitialSpec
+  exact hIdem p W _ _ _ _ κ hDensityInst (by exact_mod_cast hIndepInst) g2 hInitialSpec
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
 

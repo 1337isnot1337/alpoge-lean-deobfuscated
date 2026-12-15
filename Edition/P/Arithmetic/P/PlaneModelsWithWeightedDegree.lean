@@ -52,7 +52,7 @@ theorem exists_plane_model_total_degree (hx : IsSeparatingElement k x) (htop : a
   have := finite_dimensional_over_parameter hxt
   have hneg : ∀ P : Place2 k L, (principalDivisorOfFunction k x)⁻ P = max (-P.ord2 x) 0 := fun P => by
     rw [negPart_def, Finsupp.sup_apply, Finsupp.neg_apply, Finsupp.zero_apply, principal_divisor_apply]
-  have hValEq : ∀ P : Place2 k L, min (P.ord2 x) 0 ≤ P.ord2 y := fun P => by
+  have hMinBound : ∀ P : Place2 k L, min (P.ord2 x) 0 ≤ P.ord2 y := fun P => by
     rcases eq_or_ne y 0 with rfl | hy0
     · simp [Place2.ord2]
     · have := (mem_riemann_roch_iff_neg_le_order hy0).1 hy P
@@ -61,25 +61,25 @@ theorem exists_plane_model_total_degree (hx : IsSeparatingElement k x) (htop : a
   have hinv : ∀ P : Place2 k L, P.ord2 x⁻¹ = -P.ord2 x := fun P => by
     simpa using P.order_zpow2 x (-1)
   have hyi : IsIntegral k⟮x⟯ y := Algebra.IsIntegral.isIntegral y
-  choose q hq using exists_minpoly_coeff_eq_aeval hx y fun P h => by have := hValEq P; omega
-  obtain ⟨G, hGf, hGStep, hGAux2⟩ := lifts_and_natDegree_eq_and_monic
+  choose q hq using exists_minpoly_coeff_eq_aeval hx y fun P h => by have := hMinBound P; omega
+  obtain ⟨G, hGf, hGDeg, hGMonic⟩ := lifts_and_natDegree_eq_and_monic
     ((lifts_iff_coeff_lifts _).2 fun i => ⟨q i, (hq i).symm⟩) (minpoly.monic hyi)
-  have hyAux9 : k⟮x⟯⟮y⟯ = ⊤ := restrictScalars_injective k (by
+  have hAdjoinTop : k⟮x⟯⟮y⟯ = ⊤ := restrictScalars_injective k (by
     rw [adjoin_simple_adjoin_simple, restrictScalars_top]; exact htop)
   have hP : IsPlaneModel x y G :=
-    ⟨hxt, hGAux2, by rw [← aeval_map_adjoin_gen_eq_aevalAeval, hGf]; exact minpoly.aeval k⟮x⟯ y, htop,
-      by rw [hGStep, ← IntermediateField.adjoin.finrank hyi, hyAux9, finrank_top']⟩
+    ⟨hxt, hGMonic, by rw [← aeval_map_adjoin_gen_eq_aevalAeval, hGf]; exact minpoly.aeval k⟮x⟯ y, htop,
+      by rw [hGDeg, ← IntermediateField.adjoin.finrank hyi, hAdjoinTop, finrank_top']⟩
   refine ⟨G, hP, ?_⟩
   have hK : k⟮x⁻¹⟯ = k⟮x⟯ :=
     le_antisymm (adjoin_simple_le_iff.2 (inv_mem (mem_adjoin_simple_self k x)))
     (adjoin_simple_le_iff.2 (by simpa using inv_mem (mem_adjoin_simple_self k x⁻¹)))
-  have htSpec : IsSeparatingElement k x⁻¹ := ⟨fun h => hxt (IsAlgebraic.inv_iff.1 h), by rw [hK]; exact hx.2⟩
-  choose r hr using exists_minpoly_coeff_eq_aeval htSpec (y / x) fun P h => by
+  have hxInv : IsSeparatingElement k x⁻¹ := ⟨fun h => hxt (IsAlgebraic.inv_iff.1 h), by rw [hK]; exact hx.2⟩
+  choose r hr using exists_minpoly_coeff_eq_aeval hxInv (y / x) fun P h => by
     rcases eq_or_ne y 0 with rfl | hy0
     · simp [Place2.ord2]
     · rw [div_eq_mul_inv, P.order_mul3 hy0 (inv_ne_zero hx0)]
-      have := hValEq P; have := hinv P; omega
-  have hZBound : ∀ i, algebraMap k⟮x⟯ L ((minpoly k⟮x⟯ (y / x)).coeff i) = aeval x⁻¹ (r i) :=
+      have := hMinBound P; have := hinv P; omega
+  have hCoeffMap : ∀ i, algebraMap k⟮x⟯ L ((minpoly k⟮x⟯ (y / x)).coeff i) = aeval x⁻¹ (r i) :=
       fun i => by
     have e := congrArg
       (fun E : IntermediateField k L => ((minpoly E (y / x)).map (algebraMap E L)).coeff i) hK
@@ -87,7 +87,7 @@ theorem exists_plane_model_total_degree (hx : IsSeparatingElement k x) (htop : a
     rw [← e, hr, ← aeval_algebraMap_apply, AdjoinSimple.algebraMap_gen]
   have hzi : IsIntegral k⟮x⟯ (y / x) := Algebra.IsIntegral.isIntegral _
   have hg : algebraMap k⟮x⟯ L (AdjoinSimple.gen k x) = x := AdjoinSimple.algebraMap_gen k x
-  have hFourK : (minpoly k⟮x⟯ (y / x)).scaleRoots (AdjoinSimple.gen k x) = minpoly k⟮x⟯ y := by
+  have hScaleRoots : (minpoly k⟮x⟯ (y / x)).scaleRoots (AdjoinSimple.gen k x) = minpoly k⟮x⟯ y := by
     refine minpoly.unique k⟮x⟯ y ((monic_scaleRoots_iff _).2 (minpoly.monic hzi)) ?_
       fun p hp hp0 => ?_
     · have := scaleRoots_aeval_eq_zero (r := AdjoinSimple.gen k x) (minpoly.aeval k⟮x⟯ (y / x))
@@ -98,10 +98,10 @@ theorem exists_plane_model_total_degree (hx : IsSeparatingElement k x) (htop : a
       have := scaleRoots_aeval_eq_zero (r := (AdjoinSimple.gen k x)⁻¹) hp0
       rwa [map_inv₀, hg, inv_mul_eq_div] at this
   have hcoeff : ∀ j, aeval x (G.coeff j) = aeval x⁻¹ (r j) * x ^ (G.natDegree - j) := fun j => by
-    have e := congrArg (fun p => algebraMap k⟮x⟯ L (p.coeff j)) hFourK
-    simp only [coeff_scaleRoots, map_mul, map_pow, hZBound, hg] at e
+    have e := congrArg (fun p => algebraMap k⟮x⟯ L (p.coeff j)) hScaleRoots
+    simp only [coeff_scaleRoots, map_mul, map_pow, hCoeffMap, hg] at e
     have hn : G.natDegree = (minpoly k⟮x⟯ (y / x)).natDegree := by
-      rw [hGStep, ← hFourK, natDegree_scaleRoots]
+      rw [hGDeg, ← hScaleRoots, natDegree_scaleRoots]
     rw [hn, e, ← hGf, coeff_map, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, ← aeval_algebraMap_apply,
       hg]
   obtain ⟨P, hP1⟩ : ∃ P : Place2 k L, 1 < P.1 x := by
@@ -117,14 +117,14 @@ theorem exists_plane_model_total_degree (hx : IsSeparatingElement k x) (htop : a
   have hj0 : G.coeff j ≠ 0 := fun h => hij (by simp [h])
   have hjn : j ≤ G.natDegree := le_natDegree_of_ne_zero hj0
   have hi := le_natDegree_of_ne_zero hij
-  have htLower : P.1 x⁻¹ ≤ 1 := by rw [map_inv₀]; exact inv_le_one_of_one_le₀ hP1.le
-  have hWitness := valuation_aeval_of_pole hP1 hj0
-  rw [hcoeff, map_mul, map_pow] at hWitness
+  have hPInvLe : P.1 x⁻¹ ≤ 1 := by rw [map_inv₀]; exact inv_le_one_of_one_le₀ hP1.le
+  have hTerm := valuation_aeval_of_pole hP1 hj0
+  rw [hcoeff, map_mul, map_pow] at hTerm
   have hle : P.1 x ^ (G.coeff j).natDegree ≤ P.1 x ^ (G.natDegree - j) := by
-    rw [← hWitness]
+    rw [← hTerm]
     calc _ ≤ 1 * P.1 x ^ (G.natDegree - j) := by
           gcongr
-          simpa using valuation_aevalAeval_le_one P htLower htLower (C (r j))
+          simpa using valuation_aevalAeval_le_one P hPInvLe hPInvLe (C (r j))
       _ = _ := one_mul _
   rw [P.v_eq_sum_V hx0, ← WithZero.exp_nsmul, ← WithZero.exp_nsmul, WithZero.exp_le_exp,
     nsmul_eq_mul, nsmul_eq_mul] at hle
@@ -171,11 +171,11 @@ theorem mem_weighted_space_of_monic_relation (hx : x ≠ 0) (hG : G.Monic) (hd :
     conv_lhs => rw [G.as_sum_range' (n + 1) (Nat.lt_succ_self n)]
     simp only [map_sum, ← C_mul_X_pow_eq_monomial, map_mul, map_pow, aevalAeval_C, aevalAeval_Y]
     rw [Finset.sum_range_succ, hG.coeff_natDegree, map_one, one_mul]
-  have hNonzero : P.1 (y ^ n) ≠ 0 := by simp [hy0]
+  have hPyNe : P.1 (y ^ n) ≠ 0 := by simp [hy0]
   rw [hsum] at h0
   have := Valuation.map_add_eq_of_lt_left P.1
-    (Valuation.map_sum_lt P.1 hNonzero fun j hj => key j (Finset.mem_range.1 hj))
+    (Valuation.map_sum_lt P.1 hPyNe fun j hj => key j (Finset.mem_range.1 hj))
   rw [add_comm, h0, map_zero] at this
-  exact hNonzero this.symm
+  exact hPyNe this.symm
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

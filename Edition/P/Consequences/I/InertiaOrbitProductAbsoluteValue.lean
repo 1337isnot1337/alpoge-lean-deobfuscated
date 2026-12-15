@@ -76,37 +76,37 @@ private theorem exists_orbit_prod_pow_abs_eq [NumberField F]
   have hs : ∀ y, y ∈ s ↔ ∃ σ, isInertiaFixing K v σ ∧ σ x = y := fun y => by
     rw [hsDef2, Set.Finite.mem_toFinset]; rfl
   set M : IntermediateField F (AlgebraicClosure F) := K ⊔ IntermediateField.adjoin F {x}
-  have hIntegral : IsIntegral F x := Algebra.IsIntegral.isIntegral x
+  have hIntegralX : IsIntegral F x := Algebra.IsIntegral.isIntegral x
   have : FiniteDimensional F (IntermediateField.adjoin F {x}) :=
-    IntermediateField.adjoin.finiteDimensional hIntegral
+    IntermediateField.adjoin.finiteDimensional hIntegralX
   have : FiniteDimensional F M := IntermediateField.finiteDimensional_sup _ _
   set N : IntermediateField F (AlgebraicClosure F) :=
     IntermediateField.normalClosure F M (AlgebraicClosure F)
-  have hNAux13 : FiniteDimensional F N := normalClosure.is_finiteDimensional F M _
+  have hFiniteDimN : FiniteDimensional F N := normalClosure.is_finiteDimensional F M _
   have hNNormal : Normal F N := normalClosure.normal F M _
   have hMN : M ≤ N := IntermediateField.le_normalClosure M
   have hKN : K ≤ N := le_sup_left.trans hMN
-  have hxFamily : x ∈ N := hMN (le_sup_right (a := K) (IntermediateField.mem_adjoin_simple_self F x))
-  have hStable5 : ∀ σ : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F, ∀ z ∈ N, σ z ∈ N := by
+  have hxMemN : x ∈ N := hMN (le_sup_right (a := K) (IntermediateField.mem_adjoin_simple_self F x))
+  have hStableN : ∀ σ : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F, ∀ z ∈ N, σ z ∈ N := by
     intro σ z hz
     exact (IntermediateField.normal_iff_forall_map_le.1 hNNormal (σ : _ →ₐ[F] _))
       ((IntermediateField.mem_map N).2 ⟨z, hz, rfl⟩)
-  have hClosed3 : (∏ y ∈ s, y) ∈ N := by
+  have hProdMemN : (∏ y ∈ s, y) ∈ N := by
     refine N.prod_mem fun y hy => ?_
     obtain ⟨σ, -, rfl⟩ := (hs y).1 hy
-    exact hStable5 σ x hxFamily
-  obtain ⟨k, hkBound2, hk⟩ :=
-      exists_base_abs_of_inertia_fixed K N w v D hNAux13 hNNormal hKN hWitness _ hClosed3 fun τ hAlgIndep8 hτ => by
-    obtain ⟨σ, hσ, hστ⟩ := exists_extension_agreeing_on_normal K N w v D hNNormal hKN hWitness τ hAlgIndep8 hτ
-    rw [← hστ _ hClosed3]
+    exact hStableN σ x hxMemN
+  obtain ⟨k, hkMem, hk⟩ :=
+      exists_base_abs_of_inertia_fixed K N w v D hFiniteDimN hNNormal hKN hWitness _ hProdMemN fun τ hTauMem hτ => by
+    obtain ⟨σ, hσ, hστ⟩ := exists_extension_agreeing_on_normal K N w v D hNNormal hKN hWitness τ hTauMem hτ
+    rw [← hστ _ hProdMemN]
     exact inertia_orbit_prod_fixed hna x s hs hσ
   obtain ⟨s', c, hs', hc⟩ := hWitness.2.2.2.2 k
-  have hcAux3 : ∀ y ∈ s', v y = v k := fun y hy => by
+  have hValEqOnS : ∀ y ∈ s', v y = v k := fun y hy => by
     obtain ⟨σ, hσ, rfl⟩ := (hs' y).1 hy
     exact hWitness.2.2.2.1 σ hσ k
-  have hProdBound : v (∏ y ∈ s', y) = v k ^ s'.card := by
-    rw [map_prod, Finset.prod_congr rfl hcAux3, Finset.prod_const]
-  have hkMem7 : k ∈ s' := (hs' k).2 ⟨1, hWitness.2.1, rfl⟩
+  have hValProd : v (∏ y ∈ s', y) = v k ^ s'.card := by
+    rw [map_prod, Finset.prod_congr rfl hValEqOnS, Finset.prod_const]
+  have hkMemS : k ∈ s' := (hs' k).2 ⟨1, hWitness.2.1, rfl⟩
   have hroots : s' ⊆ ((minpoly F k).aroots (AlgebraicClosure F)).toFinset := by
     intro y hy
     obtain ⟨σ, -, rfl⟩ := (hs' y).1 hy
@@ -119,10 +119,10 @@ private theorem exists_orbit_prod_pow_abs_eq [NumberField F]
       _ ≤ Multiset.card ((minpoly F k).aroots (AlgebraicClosure F)) := Multiset.toFinset_card_le _
       _ ≤ ((minpoly F k).map (algebraMap F (AlgebraicClosure F))).natDegree := card_roots' _
       _ = (minpoly F k).natDegree := natDegree_map _
-      _ = (minpoly F (⟨k, hkBound2⟩ : K)).natDegree := by rw [IntermediateField.minpoly_eq]
+      _ = (minpoly F (⟨k, hkMem⟩ : K)).natDegree := by rw [IntermediateField.minpoly_eq]
       _ ≤ finrank F K := minpoly.natDegree_le _
-  refine ⟨s, c, s'.card, hs, Finset.card_pos.2 ⟨k, hkMem7⟩, hcard, ?_⟩
-  rw [hk, ← hProdBound, hc]
+  refine ⟨s, c, s'.card, hs, Finset.card_pos.2 ⟨k, hkMemS⟩, hcard, ?_⟩
+  rw [hk, ← hValProd, hc]
 
 theorem inertia_orbit_product_descent : InertiaOrbitNormValuation := by
   intro F _ _ K w v D hK hWitness x

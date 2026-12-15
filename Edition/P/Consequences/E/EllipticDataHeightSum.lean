@@ -65,25 +65,25 @@ theorem elliptic_data_height_sum_le {F : Type} [Field F] [NumberField F] (a b c 
     Finset.sum_singleton, curveParamValues, curvePointValues, Sum.elim_inl, Sum.elim_inr,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
     Matrix.cons_val_four, Matrix.tail_cons, Matrix.head_cons]
-  have h6 : ht (6 : F) ≤ 6 * Real.log 2 := by exact_mod_cast ht_nat_cast_le_mul_log_two (F := F) 6
+  have hHtSixLe : ht (6 : F) ≤ 6 * Real.log 2 := by exact_mod_cast ht_nat_cast_le_mul_log_two (F := F) 6
   have h4 : ht (4 : F) ≤ 4 * Real.log 2 := by exact_mod_cast ht_nat_cast_le_mul_log_two (F := F) 4
-  have hPow27 : ht (27 : F) ≤ 27 * Real.log 2 := by exact_mod_cast ht_nat_cast_le_mul_log_two (F := F) 27
+  have hHtTwentySevenLe : ht (27 : F) ≤ 27 * Real.log 2 := by exact_mod_cast ht_nat_cast_le_mul_log_two (F := F) 27
   have h3 : ht (3 : F) ≤ 3 * Real.log 2 := by exact_mod_cast ht_nat_cast_le_mul_log_two (F := F) 3
   have h2 : ht (2 : F) ≤ 2 * Real.log 2 := by exact_mod_cast ht_nat_cast_le_mul_log_two (F := F) 2
-  have haLower2 := ht_pow_le a 3
+  have haCube := ht_pow_le a 3
   have hb2 := ht_pow_le b 2
   have hx2 := ht_pow_le x 2
   have e1 := ht_add_le2 (4 * a ^ 3) (27 * b ^ 2)
   have e2 := ht_mul_le2 (4 : F) (a ^ 3)
-  have e3 := ht_mul_le2 (27 : F) (b ^ 2)
+  have hHtMulTwentySeven := ht_mul_le2 (27 : F) (b ^ 2)
   have f1 := ht_div_le2 (3 * x ^ 2 + a) 2
   have f2 := ht_add_le2 (3 * x ^ 2) a
-  have hCombined3 := ht_mul_le2 (3 : F) (x ^ 2)
+  have hHtMulThree := ht_mul_le2 (3 : F) (x ^ 2)
   have g1 := ht_add_le2 x 1
   have g2 := ht_add_le2 y 1
   rw [ht_one2] at g1 g2
   have hl := Real.log_two_lt_d9
-  push_cast at haLower2 hb2 hx2
+  push_cast at haCube hb2 hx2
   linarith
 
 end ArithmeticResults.Integral

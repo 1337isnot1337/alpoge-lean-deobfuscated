@@ -34,26 +34,26 @@ theorem pow_mul_inv_pow_add {a : K} (ha : a ≠ 0) (l r : ℕ) : a ^ l * a⁻¹ 
 end ValuationIntegralityCriterion
 
 theorem valuation_integrality_criterion : ValuationIntegralityCriterion := by
-  intro K _ _ O n h z i a hz hO ha haMemO
+  intro K _ _ O n h z i a hz hO ha haAux
   classical
-  obtain ⟨p, hpa, hpb, hpX⟩ := LocalPoleEquationProperties.exists_bounded_relation_not_divisible i hz ha
+  obtain ⟨p, hpa, hpb, hpX⟩ := IntegralClosure4.exists_bounded_relation_not_divisible i hz ha
   set c : ℕ → K := fun l => aeval z (p.coeff l) with hc
   set D := p.natDegree
-  have hEvalMem3 : ∀ j, z j ∈ O := hO.1.2
+  have hZMem : ∀ j, z j ∈ O := hO.1.2
   set k := Nat.findGreatest (fun l => ¬ X i ∣ p.coeff l) D
-  have hFactorD : k ≤ D := Nat.findGreatest_le D
-  have hCancels2 : ¬ X i ∣ p.coeff k := by
+  have hkLeD : k ≤ D := Nat.findGreatest_le D
+  have hXNotDvdCoeff : ¬ X i ∣ p.coeff k := by
     obtain ⟨l, hl⟩ := hpX
-    have hLD : l ≤ D := by
+    have hlLeD : l ≤ D := by
       by_contra hlt
       push_neg at hlt
       exact hl (by rw [Polynomial.coeff_eq_zero_of_natDegree_lt hlt]; exact dvd_zero _)
-    exact Nat.findGreatest_spec (P := fun l => ¬ X i ∣ p.coeff l) hLD hl
-  have hLiesOver : ∀ l, k < l → X i ∣ p.coeff l := fun l hl => by
-    by_cases hLD : l ≤ D
-    · exact not_not.mp (Nat.findGreatest_is_greatest hl hLD)
-    · push_neg at hLD
-      rw [Polynomial.coeff_eq_zero_of_natDegree_lt hLD]
+    exact Nat.findGreatest_spec (P := fun l => ¬ X i ∣ p.coeff l) hlLeD hl
+  have hXDvdHigherCoeffs : ∀ l, k < l → X i ∣ p.coeff l := fun l hl => by
+    by_cases hlLeD : l ≤ D
+    · exact not_not.mp (Nat.findGreatest_is_greatest hl hlLeD)
+    · push_neg at hlLeD
+      rw [Polynomial.coeff_eq_zero_of_natDegree_lt hlLeD]
       exact dvd_zero _
   have hsum : ∑ l ∈ Finset.range (D + 1), c l * a ^ l = 0 := by
     have h1 := hpa
@@ -61,46 +61,46 @@ theorem valuation_integrality_criterion : ValuationIntegralityCriterion := by
     simpa [Polynomial.coeff_map, hc] using h1
   set b := ∑ l ∈ Finset.Ico k (D + 1), c l * a ^ (l - k) with hb
   have hsplit : a ^ k * b = -∑ l ∈ Finset.range k, c l * a ^ l := by
-    rw [← Finset.sum_range_add_sum_Ico _ (Nat.le_succ_of_le hFactorD)] at hsum
+    rw [← Finset.sum_range_add_sum_Ico _ (Nat.le_succ_of_le hkLeD)] at hsum
     rw [eq_neg_iff_add_eq_zero, add_comm, ← hsum, hb, Finset.mul_sum]
     congr 1
     refine Finset.sum_congr rfl fun l hl => ?_
     rw [Finset.mem_Ico] at hl
     rw [mul_left_comm, ← pow_add, Nat.add_sub_cancel' hl.1]
-  have hVal2 : O.valuation b = 1 := by
-    have hHeightBound : O.valuation (c k) = 1 := hO.2.2 _ (hpb k) hCancels2
-    have hRest : O.valuation (b - c k) < 1 := by
-      have hbAux3 : b - c k = ∑ l ∈ Finset.Ico (k + 1) (D + 1), c l * a ^ (l - k) := by
+  have hValBEqOne : O.valuation b = 1 := by
+    have hValCkEqOne : O.valuation (c k) = 1 := hO.2.2 _ (hpb k) hXNotDvdCoeff
+    have hValDiffLtOne : O.valuation (b - c k) < 1 := by
+      have hDiffEqTail : b - c k = ∑ l ∈ Finset.Ico (k + 1) (D + 1), c l * a ^ (l - k) := by
         rw [hb, Finset.sum_eq_sum_Ico_succ_bot (by omega : k < D + 1), Nat.sub_self, pow_zero, mul_one,
           add_sub_cancel_left]
-      rw [hbAux3]
+      rw [hDiffEqTail]
       refine Valuation.map_sum_lt _ one_ne_zero fun l hl => ?_
       rw [Finset.mem_Ico] at hl
-      obtain ⟨d, hd⟩ := hLiesOver l (by omega)
+      obtain ⟨d, hd⟩ := hXDvdHigherCoeffs l (by omega)
       have ht : aeval z d * a ^ (l - k) ∈ O :=
-        mul_mem (LocalPoleEquationProperties.aeval_mem_subring2 (S := O.toSubring) hEvalMem3 d) (pow_mem haMemO _)
+        mul_mem (IntegralClosure4.aeval_mem_subring2 (S := O.toSubring) hZMem d) (pow_mem haAux _)
       have he : c l * a ^ (l - k) = z i * (aeval z d * a ^ (l - k)) := by
         simp only [hc, hd, map_mul, aeval_X]
         ring
       rw [he, Valuation.map_mul]
       exact lt_of_le_of_lt (mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 ht)) hO.2.1
     calc O.valuation b = O.valuation (c k + (b - c k)) := by congr 1; ring
-      _ = 1 := by rw [O.valuation.map_add_eq_of_lt_left (x := c k) (y := b - c k) (by rw [hHeightBound]; exact hRest), hHeightBound]
-  have hkReal : 0 < k := by
+      _ = 1 := by rw [O.valuation.map_add_eq_of_lt_left (x := c k) (y := b - c k) (by rw [hValCkEqOne]; exact hValDiffLtOne), hValCkEqOne]
+  have hkPos : 0 < k := by
     rcases Nat.eq_zero_or_pos k with h0 | h0
     · exfalso
-      have hNonneg6 : a ^ k * b = 0 := by rw [hsplit, h0, Finset.range_zero, Finset.sum_empty, neg_zero]
-      rw [h0, pow_zero, one_mul] at hNonneg6
-      rw [hNonneg6, map_zero] at hVal2
-      exact zero_ne_one hVal2
+      have hPowMulZero : a ^ k * b = 0 := by rw [hsplit, h0, Finset.range_zero, Finset.sum_empty, neg_zero]
+      rw [h0, pow_zero, one_mul] at hPowMulZero
+      rw [hPowMulZero, map_zero] at hValBEqOne
+      exact zero_ne_one hValBEqOne
     · exact h0
   have hV : ∀ V : ValuationSubring K, (∀ j, z j ∈ V) → ∀ j ≤ 1, b * a ^ j ∈ V := by
     intro V hzV j hj
-    have hVAux4 : ∀ l, c l ∈ V := fun l => LocalPoleEquationProperties.aeval_mem_subring2 (S := V.toSubring) hzV (p.coeff l)
-    by_cases haMemV : a ∈ V
-    · exact mul_mem (sum_mem fun l _ => mul_mem (hVAux4 l) (pow_mem haMemV _)) (pow_mem haMemV _)
-    have ha0 : a ≠ 0 := by rintro rfl; exact haMemV (zero_mem V)
-    have hInvMem28 : a⁻¹ ∈ V := (V.mem_or_inv_mem a).resolve_left haMemV
+    have hCMem : ∀ l, c l ∈ V := fun l => IntegralClosure4.aeval_mem_subring2 (S := V.toSubring) hzV (p.coeff l)
+    by_cases hNotMem82 : a ∈ V
+    · exact mul_mem (sum_mem fun l _ => mul_mem (hCMem l) (pow_mem hNotMem82 _)) (pow_mem hNotMem82 _)
+    have ha0 : a ≠ 0 := by rintro rfl; exact hNotMem82 (zero_mem V)
+    have hInvMem28 : a⁻¹ ∈ V := (V.mem_or_inv_mem a).resolve_left hNotMem82
     have h1 : a ^ k * a⁻¹ ^ k = 1 := by simpa using ValuationIntegralityCriterion.pow_mul_inv_pow_add ha0 k 0
     have h2 := ValuationIntegralityCriterion.pow_mul_inv_pow_add ha0 j (k - j)
     rw [Nat.add_sub_cancel' (by omega : j ≤ k)] at h2
@@ -112,8 +112,8 @@ theorem valuation_integrality_criterion : ValuationIntegralityCriterion := by
     have h4 := ValuationIntegralityCriterion.pow_mul_inv_pow_add ha0 l (k - j - l)
     rw [Nat.add_sub_cancel' (by omega : l ≤ k - j)] at h4
     rw [mul_assoc, h4]
-    exact mul_mem (hVAux4 l) (pow_mem hInvMem28 _)
+    exact mul_mem (hCMem l) (pow_mem hInvMem28 _)
   refine ⟨b, ValuationIntegralityCriterion.isIntegral_of_forall_valuationSubring fun V hzV => by simpa using hV V hzV 0 (by omega),
-    ValuationIntegralityCriterion.isIntegral_of_forall_valuationSubring fun V hzV => by simpa using hV V hzV 1 le_rfl, hVal2⟩
+    ValuationIntegralityCriterion.isIntegral_of_forall_valuationSubring fun V hzV => by simpa using hV V hzV 1 le_rfl, hValBEqOne⟩
 
 end ArithmeticCore.ProofSteps

@@ -40,8 +40,8 @@ structure CompatibleChartIntegralData {J : Type} [Fintype J] (U : J → Set (Fin
   agree : ∀ k i j, ∀ w ∈ V i j, χ k i (T i j w) = χ k j w
   support : ∀ i j, ∀ w ∈ U j \ V i j, χ i j w = 0
   compact : ∀ j, ∃ C ⊆ U j, IsCompact C ∧ ∀ w ∈ U j \ C, χ j j w = 0
-  roots_eq_of_dist_lt_one : ∀ j, ∀ w ∈ U j, ∑ k, χ k j w = 1
-  holomorphicDiscAlgebra : ∀ j, ContDiffOn ℂ 1 (h j) (U j) ∧ ∀ l, ContDiffOn ℂ 1 (b j l) (U j)
+  hPartition12 : ∀ j, ∀ w ∈ U j, ∑ k, χ k j w = 1
+  hSmooth40 : ∀ j, ContDiffOn ℂ 1 (h j) (U j) ∧ ∀ l, ContDiffOn ℂ 1 (b j l) (U j)
   chartCompatibility2 : ∀ j, ∀ w ∈ U j, (∀ l, w l ≠ 0) → ∑ l, fderiv ℂ (b j l) w (Pi.single l 1) / prodExcept l w = h j w
   top : ∀ i j, ∀ w ∈ V i j, h j w = (fderiv ℂ (T i j) w).det * h i (T i j w)
   below : ∀ i j, ∀ w ∈ V i j, (∀ l, w l ≠ 0 ∧ T i j w l ≠ 0) → fderiv ℂ (T i j) w (fun l => b j l w / prodExcept l w) =

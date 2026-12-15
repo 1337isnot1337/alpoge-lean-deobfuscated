@@ -50,10 +50,10 @@ private theorem transfer_frame_slot_identities {s d X b : ℕ} {K : Intermediate
     exact e ▸ hWitness _
   have twistedBlock : ∀ β : S, ((∏ i, cellEvaluation (frameValue ζ x) β.1 i) / 𝒟.det (cellEvaluation (frameValue ζ x) β.1),
     v (treeAuxIndex β 2)) ∈ Γ := fun β => hWitness (treeAuxIndex β 2)
-  have mem_roots_map_of_eval_eq_zero : cellEvaluation (frameValue ζ x) 𝒯.root.1 = coordinateVariable2 K := by
-    rw [𝒯.eval_specialized_root_eq_zero]
+  have hRootValue : cellEvaluation (frameValue ζ x) 𝒯.root.1 = coordinateVariable2 K := by
+    rw [𝒯.rootLabelsNone]
     rfl
-  refine ⟨?_, fun i => eq (fr _ i) (hT i) (congrFun mem_roots_map_of_eval_eq_zero i), ?_, fun β hβ y hyPos one_le_y => ?_⟩
+  refine ⟨?_, fun i => eq (fr _ i) (hT i) (congrFun hRootValue i), ?_, fun β hβ y hYMem hYBound => ?_⟩
   · rintro ⟨_ | _, φ⟩
     · exact eq (mul (hWitness _) (hWitness _)) one (mul_inv_cancel₀ (h0 (false, φ)))
     · exact eq (mul (hWitness _) (hWitness _)) one (inv_mul_cancel₀ (h0 (false, φ)))
@@ -62,8 +62,8 @@ private theorem transfer_frame_slot_identities {s d X b : ℕ} {K : Intermediate
     have h2 : (Matrix.of fun a i => 𝒟.D i (coordinateVariable2 K a)) = 1 := Matrix.ext fun a i => by
       rw [Matrix.of_apply, 𝒟.coord, Matrix.one_apply]
       exact if_congr eq_comm rfl rfl
-    exact eq (twistedBlock _) h1 (by rw [mem_roots_map_of_eval_eq_zero, CoordinateDerivations.det, h2, Matrix.det_one, div_one])
-  obtain ⟨-, e1, e2, e3, hEstimate12, hRelBound⟩ := 𝒯.edge β hβ
+    exact eq (twistedBlock _) h1 (by rw [hRootValue, CoordinateDerivations.det, h2, Matrix.det_one, div_one])
+  obtain ⟨-, e1, e2, hPairingBound, hProjection, hCentralizerBound⟩ := 𝒯.edge β hβ
   have p1 : cellEvaluation (frameValue ζ x) (𝒯.par β).1 (𝒯.pos β) = coordinateVariable2 K (𝒯.pos β) := by
     rw [cellEvaluation, e1, Function.update_self]
     rfl
@@ -73,20 +73,20 @@ private theorem transfer_frame_slot_identities {s d X b : ℕ} {K : Intermediate
   have arg : ∀ o, (extendedCellEval (frameValue ζ x) β.1 (𝒯.pos β) o, y o) ∈ Γ := by
     rintro (_ | i)
     · have := fr (𝒯.par β) (𝒯.pos β)
-      rwa [p1, ← hyPos] at this
-    · exact one_le_y i ▸ fr β i
+      rwa [p1, ← hYMem] at this
+    · exact hYBound i ▸ fr β i
   have u0 : (nonzeroOrOne (aeval (extendedCellEval (frameValue ζ x) β.1 (𝒯.pos β)) (pderiv none (𝒯.P β)))⁻¹, v (treeAuxIndex β 0)) ∈ Γ :=
     hWitness (treeAuxIndex β 0)
   have u1 : (nonzeroOrOne (aeval (extendedCellEval (frameValue ζ x) β.1 (𝒯.pos β)) (pderiv (some (𝒯.pos β)) (𝒯.P β)))⁻¹,
     v (treeAuxIndex β 1)) ∈ Γ := hWitness (treeAuxIndex β 1)
-  rw [nonzeroOrOne, if_neg (inv_ne_zero e3)] at u0
-  rw [nonzeroOrOne, if_neg (inv_ne_zero hEstimate12)] at u1
-  refine ⟨hΓ _ (e2 ▸ aeval_pair_mem2 arg _), eq (mul u0 (aeval_pair_mem2 arg _)) one (inv_mul_cancel₀ e3),
-    eq (mul u1 (aeval_pair_mem2 arg _)) one (inv_mul_cancel₀ hEstimate12),
+  rw [nonzeroOrOne, if_neg (inv_ne_zero hPairingBound)] at u0
+  rw [nonzeroOrOne, if_neg (inv_ne_zero hProjection)] at u1
+  refine ⟨hΓ _ (e2 ▸ aeval_pair_mem2 arg _), eq (mul u0 (aeval_pair_mem2 arg _)) one (inv_mul_cancel₀ hPairingBound),
+    eq (mul u1 (aeval_pair_mem2 arg _)) one (inv_mul_cancel₀ hProjection),
     eq (mul (mul (twistedBlock β) (fr _ _)) u1) (Γ.neg_mem (mul (mul (twistedBlock _) (fr β _)) u0)) ?_⟩
   have d1 := (𝒯.det_ne_zero2 β).1
   show _ = -(_ : K)
-  rw [eq_div_of_mul_eq e3 hRelBound, ← Finset.mul_prod_erase _ _ (Finset.mem_univ (𝒯.pos β)),
+  rw [eq_div_of_mul_eq hPairingBound hCentralizerBound, ← Finset.mul_prod_erase _ _ (Finset.mem_univ (𝒯.pos β)),
     ← Finset.mul_prod_erase _ (cellEvaluation (frameValue ζ x) (𝒯.par β).1) (Finset.mem_univ (𝒯.pos β)), p2]
   field_simp
 
@@ -110,7 +110,7 @@ theorem bounded_model_of_tree_presentation : ModelConstructionExists := by
     monic := ⟨(minpoly.monic (integralClosure.isIntegral _)).map _,
       fun _ => (minpoly.monic (integralClosure.isIntegral _)).map _⟩
     rank_le_s := fun β => (Finset.card_le_univ _).trans (Fintype.card_fin s).le
-    base_eq := by simp [𝒯.eval_specialized_root_eq_zero]
+    base_eq := by simp [𝒯.rootLabelsNone]
     step := fun β hβ => ?_ }, ⟨small_rename_inr_of_le hX h₂ R.small.1, small_univariate_rename_inr_of_le hX h₂ R.small.2.2.1,
       fun φ => ⟨small_univariate_rename_inr_of_le hX h₂ (R.small.2.2.2 φ).1, small_univariate_rename_inr_of_le hX h₂ (R.small.2.2.2 φ).2⟩,
       fun β => small_rename_inr_of_le hX h₁ (𝒯.det_ne_zero2 β).2⟩, ?_, rfl, rfl, fun _ => rfl, fun _ => rfl, rfl, rfl⟩
@@ -124,7 +124,7 @@ theorem bounded_model_of_tree_presentation : ModelConstructionExists := by
     simp only [evalSum_rename_inr, evalConstraint_map_rename_inr, Polynomial.derivative_map, pderiv_rename Sum.inr_injective] at a1 a2 a3 ⊢
     obtain ⟨c1, c2, -⟩ := R.spec A T ϑ v a1 a2 a3
     obtain ⟨Γ, hΓ, hT, hWitness⟩ := exists_functional_graph_of_presentation R a1 a2 a3
-    obtain ⟨one_le_I_two, alpha_add_three_le_two_pow_I_two, one_le_second_constant, scaled_second_constant_le_aux⟩ := transfer_frame_slot_identities 𝒯 h0 hΓ hT hWitness
-    exact ⟨c1, fun φ => ⟨one_le_I_two φ, c2 φ⟩, alpha_add_three_le_two_pow_I_two, one_le_second_constant, fun β hβ => scaled_second_constant_le_aux β hβ _ rfl fun _ => rfl⟩
+    obtain ⟨hOneLeITwo, hAlphaLePow, hOneLeConst, hScaledConstLe⟩ := transfer_frame_slot_identities 𝒯 h0 hΓ hT hWitness
+    exact ⟨c1, fun φ => ⟨hOneLeITwo φ, c2 φ⟩, hAlphaLePow, hOneLeConst, fun β hβ => hScaledConstLe β hβ _ rfl fun _ => rfl⟩
 
 end ArithmeticCore.UniformSelection.PolyNorms

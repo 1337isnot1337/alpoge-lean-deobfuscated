@@ -59,20 +59,20 @@ theorem logHeight_natCast_le5 (m : ℕ) : logHeight₁ (m : F) ≤ finrank ℚ F
 
 theorem logHeight_intCast_le3 (n : ℤ) {R : ℝ} (hR : 1 ≤ R) (hn : |(n : ℝ)| ≤ R) :
     logHeight₁ (n : F) ≤ finrank ℚ F * log R := by
-  have hEstimate20 : logHeight₁ (n : F) ≤ finrank ℚ F * log n.natAbs := by
+  have hIntHeight : logHeight₁ (n : F) ≤ finrank ℚ F * log n.natAbs := by
     rcases Int.natAbs_eq n with h | h
     · rw [h]
       simpa using logHeight_natCast_le5 (F := F) n.natAbs
     · rw [h]
       simpa using logHeight_natCast_le5 (F := F) n.natAbs
-  have hlog : log n.natAbs ≤ log R := by
+  have hLogLe79 : log n.natAbs ≤ log R := by
     rcases Nat.eq_zero_or_pos n.natAbs with h0 | h0
     · rw [h0, Nat.cast_zero, Real.log_zero]
       exact Real.log_nonneg hR
     · refine Real.log_le_log (by exact_mod_cast h0) ?_
       rw [Nat.cast_natAbs, Int.cast_abs]
       exact hn
-  exact hEstimate20.trans (mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg _))
+  exact hIntHeight.trans (mul_le_mul_of_nonneg_left hLogLe79 (Nat.cast_nonneg _))
 
 theorem logHeight_le_of_quartic {t c₂ c₁ c₀ : F} (h : t ^ 4 = c₂ * t ^ 2 + c₁ * t + c₀) :
     logHeight₁ t ≤ 2 * finrank ℚ F * log 2 + logHeight₁ c₂ + logHeight₁ c₁ + logHeight₁ c₀ := by
@@ -84,8 +84,8 @@ theorem logHeight_le_of_quartic {t c₂ c₁ c₀ : F} (h : t ^ 4 = c₂ * t ^ 2
     norm_num
   have e1 := logHeight₁_add_le (c₂ * t ^ 2 + c₁ * t) c₀
   have e2 := logHeight₁_add_le (c₂ * t ^ 2) (c₁ * t)
-  have e3 := logHeight₁_mul_le c₂ (t ^ 2)
-  have hEstimate12 := logHeight₁_mul_le c₁ t
+  have hMulSq := logHeight₁_mul_le c₂ (t ^ 2)
+  have hMulT := logHeight₁_mul_le c₁ t
   rw [totalWeight_eq_finrank] at e1 e2
   rw [h] at h4
   linarith
@@ -94,32 +94,32 @@ theorem coeff_abs_le_pow_eight {a b x y : ℤ} (hc : y ^ 2 = x ^ 3 + a * x + b) 
     (hx : |(x : ℝ)| ≤ M) (ha : |(a : ℝ)| ≤ M) (hb : |(b : ℝ)| ≤ M) :
     |((6 * x : ℤ) : ℝ)| ≤ M ^ 8 ∧ |((8 * y : ℤ) : ℝ)| ≤ M ^ 8 ∧
       |((4 * a + 3 * x ^ 2 : ℤ) : ℝ)| ≤ M ^ 8 := by
-  have hMBound : 0 ≤ M := by linarith
+  have hMNonneg : 0 ≤ M := by linarith
   have hsq : 1 ≤ M ^ 2 := by nlinarith
   have hM1 : M ≤ M ^ 3 := by nlinarith
   have hM2 : M ^ 2 ≤ M ^ 3 := by nlinarith
   have h32 : 32 * M ^ 3 ≤ M ^ 8 := by
     have : (2 : ℝ) ^ 5 ≤ M ^ 5 := pow_le_pow_left₀ (by norm_num) h2 5
-    nlinarith [pow_nonneg hMBound 3]
-  have hyMemZ : |y| ≤ y ^ 2 := by
+    nlinarith [pow_nonneg hMNonneg 3]
+  have hAbsLeSq : |y| ≤ y ^ 2 := by
     rcases eq_or_ne y 0 with h | h
     · simp [h]
     · have h1 : 1 ≤ |y| := Int.one_le_abs h
       nlinarith [sq_abs y]
-  have hy : |(y : ℝ)| ≤ (y : ℝ) ^ 2 := by exact_mod_cast hyMemZ
+  have hy : |(y : ℝ)| ≤ (y : ℝ) ^ 2 := by exact_mod_cast hAbsLeSq
   have hcR : (y : ℝ) ^ 2 = (x : ℝ) ^ 3 + a * x + b := by exact_mod_cast hc
   have hx3 : |(x : ℝ) ^ 3| ≤ M ^ 3 := by
     rw [abs_pow]
     exact pow_le_pow_left₀ (abs_nonneg _) hx 3
   have hax : |(a : ℝ) * x| ≤ M ^ 2 := by
     rw [abs_mul, sq]
-    exact mul_le_mul ha hx (abs_nonneg _) hMBound
+    exact mul_le_mul ha hx (abs_nonneg _) hMNonneg
   have hx2 : (x : ℝ) ^ 2 ≤ M ^ 2 := by
     rw [← sq_abs]
     exact pow_le_pow_left₀ (abs_nonneg _) hx 2
   have hsum : |(x : ℝ) ^ 3 + a * x + b| ≤ M ^ 3 + M ^ 2 + M :=
     (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans (add_le_add hx3 hax)) hb)
-  have hyAux4 : |(y : ℝ)| ≤ 3 * M ^ 3 := by
+  have hyBound : |(y : ℝ)| ≤ 3 * M ^ 3 := by
     rw [hcR] at hy
     linarith [le_abs_self ((x : ℝ) ^ 3 + a * x + b)]
   refine ⟨?_, ?_, ?_⟩
@@ -148,17 +148,17 @@ theorem logHeight_root_le2 {a b x y : ℤ} (hc : y ^ 2 = x ^ 3 + a * x + b) {t :
   have hb : |(b : ℝ)| ≤ M := le_trans (le_max_right _ _) (le_max_right _ _)
   obtain ⟨c₂, c₁, c₀⟩ := coeff_abs_le_pow_eight hc h2 hx ha hb
   have hM : 1 ≤ M ^ 8 := one_le_pow₀ (by linarith)
-  have hRoot5 : t i ^ 4 = ((6 * x : ℤ) : F) * t i ^ 2 + ((8 * y : ℤ) : F) * t i +
+  have hQuartic : t i ^ 4 = ((6 * x : ℤ) : F) * t i ^ 2 + ((8 * y : ℤ) : F) * t i +
       ((4 * a + 3 * x ^ 2 : ℤ) : F) := by
     push_cast
     linear_combination quarticRoot_eq ht i
-  have e := logHeight_le_of_quartic hRoot5
+  have e := logHeight_le_of_quartic hQuartic
   have e₂ := logHeight_intCast_le3 (F := F) _ hM c₂
   have e₁ := logHeight_intCast_le3 (F := F) _ hM c₁
   have e₀ := logHeight_intCast_le3 (F := F) _ hM c₀
   rw [Real.log_pow] at e₂ e₁ e₀
-  have hlog : log 2 ≤ log M := Real.log_le_log (by norm_num) h2
-  have hd := mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg (α := ℝ) (finrank ℚ F))
+  have hLogLe79 : log 2 ≤ log M := Real.log_le_log (by norm_num) h2
+  have hd := mul_le_mul_of_nonneg_left hLogLe79 (Nat.cast_nonneg (α := ℝ) (finrank ℚ F))
   push_cast at e e₂ e₁ e₀
   linarith
 
@@ -196,13 +196,13 @@ theorem crossRatioHeight_le {a b x y : ℤ} (hc : y ^ 2 = x ^ 3 + a * x + b) {t 
   have hd : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   have hB : 0 ≤ 26 * finrank ℚ F * L :=
     mul_nonneg (mul_nonneg (by norm_num) hd) (le_trans (Real.log_nonneg (by norm_num)) hL)
-  have hCoord := logHeight_rootsWithInfinity_le hB (logHeight_root_le2 hc ht)
-  have hDegreeBound := mul_le_mul_of_nonneg_left hL hd
+  have hBound := logHeight_rootsWithInfinity_le hB (logHeight_root_le2 hc ht)
+  have hMulLe := mul_le_mul_of_nonneg_left hL hd
   unfold crossRatioHeightSum
   calc ∑ q : Fin 4 ↪ Fin 5, logHeight₁ (crossRatioAt (rootsWithInfinity t) q)
       ≤ ∑ _q : Fin 4 ↪ Fin 5, 4 * (finrank ℚ F * log 2 + 4 * (26 * finrank ℚ F * L)) :=
         Finset.sum_le_sum fun q _ => logHeight_crossRatio_le _
-          (fun i j => logHeight_pairDet_le (hCoord i) (hCoord j)) q
+          (fun i j => logHeight_pairDet_le (hBound i) (hBound j)) q
     _ = Fintype.card (Fin 4 ↪ Fin 5) * (4 * (finrank ℚ F * log 2 + 4 * (26 * finrank ℚ F * L))) := by
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     _ ≤ Fintype.card (Fin 4 ↪ Fin 5) * (420 * finrank ℚ F * L) :=
@@ -229,17 +229,17 @@ theorem valuation_crossRatio_eq_one (hQ : QuarticDifferenceIdentities) {a b x y 
     valuation_le_one_of_isIntegral4 v (isIntegral_quarticRoot ht i)
   have hd : ∀ i j, v.valuation F (t i - t j) ≤ 1 := fun i j =>
     (Valuation.map_sub _ _ _).trans (max_le (hint i) (hint j))
-  have hDataZ : ∀ n : ℤ, v.valuation F (n : F) ≤ 1 := fun n =>
+  have hIntVal : ∀ n : ℤ, v.valuation F (n : F) ≤ 1 := fun n =>
     valuation_le_one_of_isIntegral4 v (by simpa using isIntegral_algebraMap (R := ℤ) (A := F) (x := n))
   rw [valuation_natAbs_cast, not_lt] at hWitness
   push_cast at hWitness
   rw [map_mul] at hWitness
-  have hDBound2 : v.valuation F (4 * (a : F) ^ 3 + 27 * (b : F) ^ 2) ≤ 1 := by
-    have := hDataZ (4 * a ^ 3 + 27 * b ^ 2)
+  have hDiscVal : v.valuation F (4 * (a : F) ^ 3 + 27 * (b : F) ^ 2) ≤ 1 := by
+    have := hIntVal (4 * a ^ 3 + 27 * b ^ 2)
     push_cast at this
     exact this
-  have hTwoLe2 : v.valuation F (2 : F) ≤ 1 := by simpa using hDataZ 2
-  obtain ⟨h2, hD1⟩ := eq_one_of_mul_eq_one_of_le_one hTwoLe2 hDBound2 (le_antisymm (mul_le_one' hTwoLe2 hDBound2) hWitness)
+  have hTwoVal : v.valuation F (2 : F) ≤ 1 := by simpa using hIntVal 2
+  obtain ⟨h2, hD1⟩ := eq_one_of_mul_eq_one_of_le_one hTwoVal hDiscVal (le_antisymm (mul_le_one' hTwoVal hDiscVal) hWitness)
   have hcF : (y : F) ^ 2 = (x : F) ^ 3 + (a : F) * x + b := by exact_mod_cast congrArg (fun n : ℤ => (n : F)) hc
   have hsq := rootDifferenceProduct_sq hQ hcF ht
   have hsplit : v.valuation F (rootDifferenceProduct2 t) = v.valuation F (t 0 - t 1) * v.valuation F (t 2 - t 3) *
@@ -260,9 +260,9 @@ theorem valuation_crossRatio_eq_one (hQ : QuarticDifferenceIdentities) {a b x y 
   rw [hsplit] at hP1
   obtain ⟨hAB, h₃⟩ := eq_one_of_mul_eq_one_of_le_one (mul_le_one' hA hB) hC hP1
   obtain ⟨h₁, h₂⟩ := eq_one_of_mul_eq_one_of_le_one hA hB hAB
-  obtain ⟨hPair2, h23⟩ := eq_one_of_mul_eq_one_of_le_one (hd 0 1) (hd 2 3) h₁
-  obtain ⟨hNondeg9, h31⟩ := eq_one_of_mul_eq_one_of_le_one (hd 0 2) (hd 3 1) h₂
-  obtain ⟨hLt03, h12⟩ := eq_one_of_mul_eq_one_of_le_one (hd 0 3) (hd 1 2) h₃
+  obtain ⟨h01, h23⟩ := eq_one_of_mul_eq_one_of_le_one (hd 0 1) (hd 2 3) h₁
+  obtain ⟨h02, h31⟩ := eq_one_of_mul_eq_one_of_le_one (hd 0 2) (hd 3 1) h₂
+  obtain ⟨h03, h12⟩ := eq_one_of_mul_eq_one_of_le_one (hd 0 3) (hd 1 2) h₃
   have hb : ∀ i j : Fin 5, i ≠ j →
       v.valuation F (wedge3 (rootsWithInfinity t i) (rootsWithInfinity t j)) = 1 := by
     intro i j hij

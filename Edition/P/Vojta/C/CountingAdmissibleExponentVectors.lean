@@ -48,19 +48,19 @@ private lemma sum_exponents_le_of_prod_cost {c n : ℕ} (a : Fin c → ℕ) (h :
 private lemma one_div_pow_four_le_sub_inv {x : ℕ} (hx : 1 ≤ x) :
     (1 : ℝ) / (exponentCost x : ℝ) ^ 4 ≤ 1 / x - 1 / (x + 1) := by
   have hq : x + 2 ≤ 2 * exponentCost x := by unfold exponentCost; omega
-  have hQPos3 : (x : ℝ) + 2 ≤ 2 * exponentCost x := by exact_mod_cast hq
+  have hLeTwoCost : (x : ℝ) + 2 ≤ 2 * exponentCost x := by exact_mod_cast hq
   have hxR : (1 : ℝ) ≤ x := by exact_mod_cast hx
-  have hAuxBound : 8 * (x : ℝ) ≤ ((x : ℝ) + 2) ^ 2 := by nlinarith [sq_nonneg ((x : ℝ) - 2)]
+  have hEightLe : 8 * (x : ℝ) ≤ ((x : ℝ) + 2) ^ 2 := by nlinarith [sq_nonneg ((x : ℝ) - 2)]
   have h2 : 2 * ((x : ℝ) + 1) ≤ ((x : ℝ) + 2) ^ 2 := by nlinarith
   have h4 : 16 * ((x : ℝ) * (x + 1)) ≤ ((x : ℝ) + 2) ^ 4 := by
-    have := mul_le_mul hAuxBound h2 (by positivity) (by positivity)
+    have := mul_le_mul hEightLe h2 (by positivity) (by positivity)
     nlinarith
   have hp : ((x : ℝ) + 2) ^ 4 ≤ (2 * (exponentCost x : ℝ)) ^ 4 :=
-    pow_le_pow_left₀ (by positivity) hQPos3 4
-  have hMainBound : (x : ℝ) * (x + 1) ≤ (exponentCost x : ℝ) ^ 4 := by nlinarith
+    pow_le_pow_left₀ (by positivity) hLeTwoCost 4
+  have hMulLeCostPow : (x : ℝ) * (x + 1) ≤ (exponentCost x : ℝ) ^ 4 := by nlinarith
   have hpos : (0 : ℝ) < x * (x + 1) := by positivity
   rw [show (1 : ℝ) / x - 1 / (x + 1) = 1 / (x * (x + 1)) by field_simp; ring]
-  exact one_div_le_one_div_of_le hpos hMainBound
+  exact one_div_le_one_div_of_le hpos hMulLeCostPow
 
 private lemma sum_inv_cost_pow_four_le_sub (M : ℕ) :
     ∑ x ∈ range (M + 1), (1 : ℝ) / (exponentCost x : ℝ) ^ 4 ≤ 2 - 1 / (M + 1) := by
@@ -91,13 +91,13 @@ theorem exists_bounded_exponent_family : BoundedExponentFamily := by
       have hn : ∏ j, exponentCost (a j) ≤ n := (mem_filter.1 ha).2
       have h1 : 0 < ∏ j, exponentCost (a j) := prod_pos fun j _ => one_le_exponent_cost _
       have hP : (1 : ℝ) ≤ ∏ j, (exponentCost (a j) : ℝ) := by exact_mod_cast h1
-      have hPrimePowLe : ∏ j, (exponentCost (a j) : ℝ) ≤ n := by exact_mod_cast hn
-      have hPowBound8 : (∏ j, (exponentCost (a j) : ℝ)) ^ 4 ≤ (n : ℝ) ^ 4 :=
-        pow_le_pow_left₀ (by positivity) hPrimePowLe 4
+      have hProdLe : ∏ j, (exponentCost (a j) : ℝ) ≤ n := by exact_mod_cast hn
+      have hProdPowLe : (∏ j, (exponentCost (a j) : ℝ)) ^ 4 ≤ (n : ℝ) ^ 4 :=
+        pow_le_pow_left₀ (by positivity) hProdLe 4
       rw [show ∏ j, 1 / (exponentCost (a j) : ℝ) ^ 4 = 1 / (∏ j, (exponentCost (a j) : ℝ)) ^ 4 by
         simp [one_div, prod_inv_distrib, prod_pow]]
       rw [mul_one_div, le_div_iff₀ (by positivity), one_mul]
-      exact hPowBound8
+      exact hProdPowLe
     have hR : (𝒜.card : ℝ) ≤ 2 ^ c * (n : ℝ) ^ 4 := by
       calc (𝒜.card : ℝ) = ∑ a ∈ 𝒜, (1 : ℝ) := by simp
         _ ≤ ∑ a ∈ 𝒜, (n : ℝ) ^ 4 * ∏ j, 1 / (exponentCost (a j) : ℝ) ^ 4 := sum_le_sum key

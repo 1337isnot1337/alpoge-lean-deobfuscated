@@ -62,7 +62,7 @@ theorem exists_monic_relation_after_scaling {f : BivariateRatPolynomial} {z : E}
   have hp : φ p ≠ 0 := by
     rw [map_prod]
     exact Finset.prod_ne_zero_iff.2 fun i _ => hb i
-  have hLow4 (i : ℕ) (hi : i < n) :
+  have hCoeffEq (i : ℕ) (hi : i < n) :
       Q.coeff i * φ p = φ (a i * ∏ j ∈ (Finset.range n).erase i, b j) := by
     change _ * φ (∏ i ∈ Finset.range n, b i) = _
     rw [hab i, ← Finset.mul_prod_erase (Finset.range n) b (Finset.mem_range.2 hi)]
@@ -74,7 +74,7 @@ theorem exists_monic_relation_after_scaling {f : BivariateRatPolynomial} {z : E}
     rw [coeff_scaleRoots]
     rcases lt_or_ge k n with hk | hk
     · obtain ⟨m, hm⟩ : ∃ m, n - k = m + 1 := ⟨n - k - 1, by omega⟩
-      rw [hm, pow_succ', ← mul_assoc, hLow4 k hk, ← map_pow, ← map_mul]
+      rw [hm, pow_succ', ← mul_assoc, hCoeffEq k hk, ← map_pow, ← map_mul]
       exact Set.mem_range_self _
     · rw [Nat.sub_eq_zero_of_le hk, pow_zero, mul_one]
       rcases hk.eq_or_lt with rfl | hk
@@ -82,9 +82,9 @@ theorem exists_monic_relation_after_scaling {f : BivariateRatPolynomial} {z : E}
         exact ⟨1, map_one φ⟩
       · rw [coeff_eq_zero_of_natDegree_lt hk]
         exact ⟨0, map_zero φ⟩
-  obtain ⟨M, hMQT, -, hM⟩ := lifts_and_natDegree_eq_and_monic hlifts ((monic_scaleRoots_iff _).2 hQ)
+  obtain ⟨M, hMMap, -, hM⟩ := lifts_and_natDegree_eq_and_monic hlifts ((monic_scaleRoots_iff _).2 hQ)
   refine ⟨p, hp, M, hM, ?_⟩
-  rw [← eval_map, hMQT]
+  rw [← eval_map, hMMap]
   exact scaleRoots_eval₂_eq_zero (RingHom.id E) hQz
 
 theorem exists_polynomial_lift_of_monic_root {f M : BivariateRatPolynomial} {w : E} (hM : M.Monic) (hw : M.eval₂ (aeval (ι f)).toRingHom w = 0) :
@@ -97,39 +97,39 @@ theorem exists_polynomial_lift_of_monic_root {f M : BivariateRatPolynomial} {w :
   rw [hom_eval₂, ← hφ, map_zero, hg]
   exact hw
 
-theorem exists_aeval_of_surjective_integral (hBalance : InfiniteRootlessSpecializations) {f g : BivariateRatPolynomial} (hf : Function.Surjective (ev f))
+theorem exists_aeval_of_surjective_integral (hExists41 : InfiniteRootlessSpecializations) {f g : BivariateRatPolynomial} (hf : Function.Surjective (ev f))
     (h : ∃ M : BivariateRatPolynomial, M.Monic ∧ M.eval₂ (aeval f).toRingHom g = 0) : ∃ q : ℚ[X], g = aeval f q := by
   classical
   have hex : ∃ d, ∃ M : BivariateRatPolynomial, M.Monic ∧ M.eval₂ (aeval f).toRingHom g = 0 ∧ M.natDegree = d :=
     let ⟨M, h1, h2⟩ := h
     ⟨_, M, h1, h2, rfl⟩
-  obtain ⟨R, hR, hRBound, hdeg⟩ := Nat.find_spec hex
-  have hRoot5 : ∃ q : ℚ[X], R.eval q = 0 := by
+  obtain ⟨R, hR, hRMonic, hRRel⟩ := Nat.find_spec hex
+  have hRoot : ∃ q : ℚ[X], R.eval q = 0 := by
     by_contra hno
     push Not at hno
-    obtain ⟨s, hs⟩ := (hBalance R hR hno).nonempty
+    obtain ⟨s, hs⟩ := (hExists41 R hR hno).nonempty
     obtain ⟨z, rfl⟩ := hf s
-    exact hs (ev g z) (eval_eq_zero_of_close hRBound z)
-  obtain ⟨q, hq⟩ := hRoot5
+    exact hs (ev g z) (eval_eq_zero_of_close hRMonic z)
+  obtain ⟨q, hq⟩ := hRoot
   have hfac : (X - C q) * (R /ₘ (X - C q)) = R := mul_divByMonic_eq_iff_isRoot.2 hq
   have hR' : (R /ₘ (X - C q)).Monic := (monic_X_sub_C q).of_mul_monic_left (by rw [hfac]; exact hR)
-  have hDegBound : (R /ₘ (X - C q)).natDegree < R.natDegree := by
+  have hDegLt : (R /ₘ (X - C q)).natDegree < R.natDegree := by
     conv_rhs => rw [← hfac]
     rw [(monic_X_sub_C q).natDegree_mul hR', natDegree_X_sub_C]
     omega
-  rw [← hfac, eval₂_mul] at hRBound
-  rcases mul_eq_zero.1 hRBound with h1 | h1
+  rw [← hfac, eval₂_mul] at hRMonic
+  rcases mul_eq_zero.1 hRMonic with h1 | h1
   · refine ⟨q, sub_eq_zero.1 ?_⟩
     simpa using h1
-  · exact absurd ⟨_, hR', h1, rfl⟩ (Nat.find_min hex (hdeg ▸ hDegBound))
+  · exact absurd ⟨_, hR', h1, rfl⟩ (Nat.find_min hex (hRRel ▸ hDegLt))
 
 end SurjectivityToClosedReduction
 
 theorem surjectivity_to_closed : SurjectivityToClosedReduction := by
-  intro hBalance f hf z hz
-  obtain ⟨p, hp, M, hM, hMBound⟩ := SurjectivityToClosedReduction.exists_monic_relation_after_scaling hz
-  obtain ⟨g, hg, hMg⟩ := SurjectivityToClosedReduction.exists_polynomial_lift_of_monic_root hM hMBound
-  obtain ⟨q, rfl⟩ := SurjectivityToClosedReduction.exists_aeval_of_surjective_integral hBalance hf ⟨M, hM, hMg⟩
+  intro hExists41 f hf z hz
+  obtain ⟨p, hp, M, hM, hMSpec⟩ := SurjectivityToClosedReduction.exists_monic_relation_after_scaling hz
+  obtain ⟨g, hg, hMg⟩ := SurjectivityToClosedReduction.exists_polynomial_lift_of_monic_root hM hMSpec
+  obtain ⟨q, rfl⟩ := SurjectivityToClosedReduction.exists_aeval_of_surjective_integral hExists41 hf ⟨M, hM, hMg⟩
   rw [mem_adjoin_simple_iff]
   refine ⟨q, p, ?_⟩
   rw [eq_div_iff hp, mul_comm, ← hg]

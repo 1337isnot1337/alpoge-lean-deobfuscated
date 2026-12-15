@@ -86,16 +86,14 @@ theorem special_places_le_pair_sum (j₁ j₂ : F) (p M : ℕ) (hM : 1 ≤ M) :
   set A := exceptionalJZeroPlacesAwayFrom (6 * p) j₁
   set B := smallPolePlacesAwayFrom (6 * p) M j₁
   set S₁ : Set (HeightOneSpectrum (𝓞 F)) := {v | projectiveVanishingOrder v (6 * p : F) = 0 ∧
-    -(M : ℤ) < projectiveVanishingOrder v j₁ ∧ -(M : ℤ) < projectiveVanishingOrder v j₂ ∧ (IsExceptionalJOrder v j₁ ∨
-        IsExceptionalJOrder v j₂)}
+    -(M : ℤ) < projectiveVanishingOrder v j₁ ∧ -(M : ℤ) < projectiveVanishingOrder v j₂ ∧ (IsExceptionalJOrder v j₁ ∨ IsExceptionalJOrder v j₂)}
   set S₂ : Set (HeightOneSpectrum (𝓞 F)) := {v | projectiveVanishingOrder v j₂ ≤ -(M : ℤ)} with mem_iff2
   have hS₂ : S₂.Finite := (projectiveVanishingOrder_support_finite j₂).subset fun v hWitness => by
     simp only [mem_iff2, Set.mem_ofPred_eq] at hWitness ⊢
     omega
   have hS₁ : S₁.Finite := by
     refine (((projectiveVanishingOrder_support_finite j₁).union (projectiveVanishingOrder_support_finite (j₁ - 1728))).union
-      ((projectiveVanishingOrder_support_finite j₂).union (projectiveVanishingOrder_support_finite (j₂ -
-          1728)))).subset fun v hWitness => ?_
+      ((projectiveVanishingOrder_support_finite j₂).union (projectiveVanishingOrder_support_finite (j₂ - 1728)))).subset fun v hWitness => ?_
     rcases hWitness.2.2.2 with h | h
     · exact Or.inl (order_ne_zero_of_exceptional h)
     · exact Or.inr (order_ne_zero_of_exceptional h)
@@ -105,10 +103,9 @@ theorem special_places_le_pair_sum (j₁ j₂ : F) (p M : ℕ) (hM : 1 ≤ M) :
     push_cast at h1
     exact h1
   have hsplit : ∀ v : HeightOneSpectrum (𝓞 F), ((6 * p : ℕ) : 𝓞 F) ∉ v.asIdeal →
-      -(M : ℤ) < projectiveVanishingOrder v j₁ → IsExceptionalJOrder v j₁ → v ∈ S₁ ∪ S₂ :=
-          fun v hn hlt homogeneous_eq_span_variable_pow => by
+      -(M : ℤ) < projectiveVanishingOrder v j₁ → IsExceptionalJOrder v j₁ → v ∈ S₁ ∪ S₂ := fun v hn hlt hPred => by
     by_cases h₂ : -(M : ℤ) < projectiveVanishingOrder v j₂
-    · exact Or.inl ⟨hprime v hn, hlt, h₂, Or.inl homogeneous_eq_span_variable_pow⟩
+    · exact Or.inl ⟨hprime v hn, hlt, h₂, Or.inl hPred⟩
     · exact Or.inr (show projectiveVanishingOrder v j₂ ≤ -(M : ℤ) by omega)
   have hjOneOrderNonneg : ∀ v ∈ A, 0 ≤ projectiveVanishingOrder v j₁ := fun v hWitness => by
     rcases hWitness.2 with h | h | h
@@ -126,9 +123,9 @@ theorem special_places_le_pair_sum (j₁ j₂ : F) (p M : ℕ) (hM : 1 ≤ M) :
       exact hsplit v hn (by omega) (Or.inl (by omega))
   have hdisj : Disjoint A B := by
     rw [Set.disjoint_left]
-    intro v hvAux7 hBMem
-    have := hjOneOrderNonneg v hvAux7
-    have := hBMem.2.1
+    intro v hvMem hvSecond
+    have := hjOneOrderNonneg v hvMem
+    have := hvSecond.2.1
     omega
   have hfin : (S₁ ∪ S₂).Finite := hS₁.union hS₂
   have hA : A.Finite := hfin.subset (Set.subset_union_left.trans hsub)
@@ -146,11 +143,9 @@ theorem truncatedPairJPrimeSum_comm (M p : ℕ) (j₁ j₂ : F) :
   unfold truncatedPairJPrimeSum
   congr 1
   refine finsum_congr fun v => ?_
-  have h : (projectiveVanishingOrder v (6 * p : F) = 0 ∧ -(M : ℤ) < projectiveVanishingOrder v j₁ ∧
-      -(M : ℤ) < projectiveVanishingOrder v j₂ ∧
+  have h : (projectiveVanishingOrder v (6 * p : F) = 0 ∧ -(M : ℤ) < projectiveVanishingOrder v j₁ ∧ -(M : ℤ) < projectiveVanishingOrder v j₂ ∧
       (IsExceptionalJOrder v j₁ ∨ IsExceptionalJOrder v j₂)) ↔ (projectiveVanishingOrder v (6 * p : F) = 0 ∧
-      -(M : ℤ) < projectiveVanishingOrder v j₂ ∧ -(M : ℤ) < projectiveVanishingOrder v j₁ ∧ (IsExceptionalJOrder v j₂ ∨
-          IsExceptionalJOrder v j₁)) := by
+      -(M : ℤ) < projectiveVanishingOrder v j₂ ∧ -(M : ℤ) < projectiveVanishingOrder v j₁ ∧ (IsExceptionalJOrder v j₂ ∨ IsExceptionalJOrder v j₁)) := by
     constructor <;> rintro ⟨a, b, c, d⟩ <;> exact ⟨a, c, b, d.symm⟩
   rw [h]
 

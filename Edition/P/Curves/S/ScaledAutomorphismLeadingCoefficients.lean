@@ -23,28 +23,28 @@ theorem scaled_auto_order_and_leading_coeff {F : Type} [Field F] {μ : Fˣ} {Φ 
   have hc : y.coeff y.order ≠ 0 := by
     rw [← HahnSeries.leadingCoeff_eq]
     exact fun h0 => hy (HahnSeries.leadingCoeff_eq_zero.1 h0)
-  have hPhiCont : (Φ y).coeff y.order ≠ 0 := by
+  have hLeadCoeff : (Φ y).coeff y.order ≠ 0 := by
     rw [h.2]
     exact mul_ne_zero (Units.ne_zero _) hc
-  have hNonzero : Φ y ≠ 0 := HahnSeries.ne_zero_of_coeff_ne_zero hPhiCont
-  have hValEq : (Φ y).order = y.order := by
-    refine le_antisymm (HahnSeries.order_le_of_coeff_ne_zero hPhiCont) ?_
+  have hPhiNe : Φ y ≠ 0 := HahnSeries.ne_zero_of_coeff_ne_zero hLeadCoeff
+  have hOrder19 : (Φ y).order = y.order := by
+    refine le_antisymm (HahnSeries.order_le_of_coeff_ne_zero hLeadCoeff) ?_
     by_contra hlt
     have h0 := h.1 _ (not_le.1 hlt)
     rw [← HahnSeries.leadingCoeff_eq] at h0
-    exact hNonzero (HahnSeries.leadingCoeff_eq_zero.1 h0)
-  refine ⟨hValEq, ?_⟩
-  rw [HahnSeries.leadingCoeff_eq, hValEq, h.2, HahnSeries.leadingCoeff_eq, Units.val_zpow_eq_zpow_val]
+    exact hPhiNe (HahnSeries.leadingCoeff_eq_zero.1 h0)
+  refine ⟨hOrder19, ?_⟩
+  rw [HahnSeries.leadingCoeff_eq, hOrder19, h.2, HahnSeries.leadingCoeff_eq, Units.val_zpow_eq_zpow_val]
 
 end scaled_auto_assembly
 
 theorem scaled_auto_assembly : LocalModelsOfIntegralCharts := by
   intro hB hA hK hF F K _ _ _ _ g w O j hO hG ht T I hI hW
-  obtain ⟨V, φ, hfoc, J, hIndexJ, hfin, huAux⟩ := hW
+  obtain ⟨V, φ, hfoc, J, hTorusJ, hfin, hFinAux⟩ := hW
   have hCancels : GoodReductionWitness g w.1 φ := hfoc.1
   obtain ⟨μ, Φ, hΦ, hPhiAux13, hex⟩ := hA F K g w O j hO hG ht V φ hCancels
   have hFocus := (hF F K g w O j hO hG ht V φ hfoc).1
-  have hOff2 := (hK F K g w O j hO hG ht V φ hCancels φ.1 (by simp)).1
+  have hLocal := (hK F K g w O j hO hG ht V φ hCancels φ.1 (by simp)).1
   have hPL := (hB.place_properties F K g j hG ht).1
   have hoff : ∀ f, ArithmeticCore.MilnorWood2.Field.IsRegularAwayFromCenter j f → j f ∈ regularOff2 j :=
     fun f hf => Algebra.subset_adjoin ⟨f, hf, rfl⟩
@@ -63,44 +63,44 @@ theorem scaled_auto_assembly : LocalModelsOfIntegralCharts := by
   let ι : regularOff2 j →ₐ[F] LaurentSeries F :=
     (Φ : LaurentSeries F →ₐ[F] LaurentSeries F).comp (regularOff2 j).val
   have hι : ∀ a, ι a = Φ a.1 := fun a => rfl
-  have hMemCriterion2 : ∀ a : regularOff2 j, a ∈ e0.range ↔ ∀ m, w.1 ((ι a).coeff m) ≤ 1 := by
+  have hRangeIff : ∀ a : regularOff2 j, a ∈ e0.range ↔ ∀ m, w.1 ((ι a).coeff m) ≤ 1 := by
     intro a
-    obtain ⟨f, hf, hfa2⟩ := (hPL a.1).1 a.2
-    rw [AlgHom.mem_range, hι, ← hfa2]
+    obtain ⟨f, hf, hEq99⟩ := (hPL a.1).1 a.2
+    rw [AlgHom.mem_range, hι, ← hEq99]
     constructor
     · rintro ⟨c, hc⟩
       have hcf : c.1 = f :=
-        (j : K →+* LaurentSeries F).injective (show j c.1 = j f by rw [← he0, hc, hfa2])
+        (j : K →+* LaurentSeries F).injective (show j c.1 = j f by rw [← he0, hc, hEq99])
       exact (hPhiAux13 f hf).1 (hcf ▸ ((hFocus c.1).1 c.2).2)
     · intro hb
-      exact ⟨⟨f, (hFocus f).2 ⟨hf, (hPhiAux13 f hf).2 hb⟩⟩, Subtype.ext hfa2⟩
+      exact ⟨⟨f, (hFocus f).2 ⟨hf, (hPhiAux13 f hf).2 hb⟩⟩, Subtype.ext hEq99⟩
 
   have hIJ : I.comap e0.range.val = J.map (e : integralClosureAdjoin O φ.1 →+* e0.range) := by
     have key : ∀ c, e c ∈ I.comap e0.range.val ↔ c ∈ J := fun c => by
-      rw [Ideal.mem_comap, hIndexJ]
+      rw [Ideal.mem_comap, hTorusJ]
       exact hI c.1 _ (he c).symm
     refine le_antisymm (fun b hb => ?_) (Ideal.map_le_iff_le_comap.2 fun c hc => (key c).2 hc)
     have hb' : e (e.symm b) ∈ I.comap e0.range.val := by rwa [e.apply_symm_apply]
     have := Ideal.mem_map_of_mem (e : integralClosureAdjoin O φ.1 →+* e0.range) ((key _).1 hb')
     simpa using this
   let q := Ideal.quotientEquivAlg J (I.comap e0.range.val) e hIJ
-  have hSpan : Submodule.span F (e0.range : Set (regularOff2 j)) = ⊤ := by
+  have hSpanTop : Submodule.span F (e0.range : Set (regularOff2 j)) = ⊤ := by
     refine eq_top_iff.2 fun a _ => ?_
-    obtain ⟨f, hf, hfa2⟩ := (hPL a.1).1 a.2
-    by_cases hfNeZero2 : f = 0
-    · have : a = 0 := Subtype.ext (by rw [← hfa2, hfNeZero2, map_zero]; rfl)
+    obtain ⟨f, hf, hEq99⟩ := (hPL a.1).1 a.2
+    by_cases hZero55 : f = 0
+    · have : a = 0 := Subtype.ext (by rw [← hEq99, hZero55, map_zero]; rfl)
       rw [this]
       exact Submodule.zero_mem _
-    obtain ⟨κ, L, _, _, _, ρ, hV, hSmallDist, hcon, hgen, hnr, hfr⟩ := hCancels
+    obtain ⟨κ, L, _, _, _, ρ, hV, hVSpec, hcon, hgen, hnr, hfr⟩ := hCancels
     let D : ArithmeticCore.MilnorWood2.Field.FrobeniusPointReduction F K g :=
       { w := w, O := O.toSubring, V := V, κ := κ, L := L, ρ := ρ, φ := φ,
-        mem := fun a => ⟨hO a, hV a⟩, surjective_to_field := hSmallDist, constants := hcon, genus2 := ⟨hG, hgen⟩,
+        mem := fun a => ⟨hO a, hV a⟩, surjective_to_field := hVSpec, constants := hcon, genus2 := ⟨hG, hgen⟩,
         regular := ⟨hnr, hfr⟩ }
     obtain ⟨c, hc⟩ := (hB.regular F K g D).2.2.1 f
     have hc0 : c ≠ 0 := by
       rintro rfl
       rw [map_zero, map_zero, Valuation.zero_iff] at hc
-      exact hfNeZero2 hc
+      exact hZero55 hc
     have hf' : ArithmeticCore.MilnorWood2.Field.IsRegularAwayFromCenter j (algebraMap F K c⁻¹ * f) := fun P hP hy =>
       mul_mem (hP _) (hf P hP hy)
     have hV' : algebraMap F K c⁻¹ * f ∈ V := by
@@ -111,17 +111,17 @@ theorem scaled_auto_assembly : LocalModelsOfIntegralCharts := by
       rw [Algebra.smul_def]
       apply Subtype.ext
       rw [Subalgebra.coe_mul, Subalgebra.coe_algebraMap, he0, map_mul, j.commutes, ← mul_assoc,
-        ← map_mul, mul_inv_cancel₀ hc0, map_one, one_mul, hfa2]
+        ← map_mul, mul_inv_cancel₀ hc0, map_one, one_mul, hEq99]
     rw [hax]
     exact Submodule.smul_mem _ c (Submodule.subset_span hx)
-  have := hOff2
-  refine ⟨ι, μ, O.toSubring, e0.range, ⟨μ.ne_zero, fun f => ?_, fun k hk => ?_⟩, hO, hMemCriterion2, hSpan,
+  have := hLocal
+  refine ⟨ι, μ, O.toSubring, e0.range, ⟨μ.ne_zero, fun f => ?_, fun k hk => ?_⟩, hO, hRangeIff, hSpanTop,
     Algebra.Smooth.of_equiv e, Module.Finite.equiv q.toLinearEquiv,
     Algebra.FormallyUnramified.of_equiv q⟩
   · rw [hι, (scaled_auto_assembly.scaled_auto_order_and_leading_coeff hΦ f.1).1, (scaled_auto_assembly.scaled_auto_order_and_leading_coeff hΦ f.1).2]
     simp
-  · obtain ⟨f, hf, hValEq, hlc, -⟩ := hex k hk.1
-    exact ⟨Φ (j f.1), Submodule.subset_span ⟨⟨j f.1, hoff _ hf⟩, rfl⟩, hValEq, hlc,
+  · obtain ⟨f, hf, hOrder19, hlc, -⟩ := hex k hk.1
+    exact ⟨Φ (j f.1), Submodule.subset_span ⟨⟨j f.1, hoff _ hf⟩, rfl⟩, hOrder19, hlc,
       (hPhiAux13 f.1 hf).1 f.2⟩
 
 end ArithmeticCore.SmoothCurveData

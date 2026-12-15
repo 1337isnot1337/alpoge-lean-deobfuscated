@@ -74,7 +74,7 @@ theorem sized_zero (hX : 1 ≤ X) : Sized2 X L y (0 : K) := by
 
 theorem sized_one (hX : 2 ≤ X) : Sized2 X L y (1 : K) := by
   classical
-  have hNonzero : (Finsupp.single none 1 : Option σ →₀ ℕ) ≠ 0 := Finsupp.single_ne_zero.2 one_ne_zero
+  have hSingleNe : (Finsupp.single none 1 : Option σ →₀ ℕ) ≠ 0 := Finsupp.single_ne_zero.2 one_ne_zero
   refine ⟨MvPolynomial.X none - 1, ?_, ⟨?_, ?_⟩, by simp⟩
   · intro h
     have := congrArg (MvPolynomial.eval fun _ => (0 : ℤ)) h
@@ -93,8 +93,8 @@ theorem sized_one (hX : 2 ≤ X) : Sized2 X L y (1 : K) := by
         ≤ ∑ m ∈ {Finsupp.single none 1, 0}, ((MvPolynomial.X none - 1 : MvPolynomial (Option σ) ℤ).coeff m).natAbs :=
           Finset.sum_le_sum_of_subset hs
       _ = 2 := by
-          rw [Finset.sum_pair hNonzero]
-          simp [coeff_X, coeff_one, hNonzero, hNonzero.symm]
+          rw [Finset.sum_pair hSingleNe]
+          simp [coeff_X, coeff_one, hSingleNe, hSingleNe.symm]
       _ ≤ X := hX
       _ ≤ X ^ size L := Nat.le_self_pow (by have := two_le_size5 L; omega) X
 end Sized

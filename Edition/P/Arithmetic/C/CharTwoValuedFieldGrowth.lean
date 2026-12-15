@@ -19,11 +19,11 @@ structure CharTwoValuedField (κ : Type) [Field κ] where
   const : ∀ d, ∀ c ∈ C, v d c ≤ 1
   reg : ∀ x, (∀ d, v d x ≤ 1) → x ∈ C
   deriv6 : κ → κ
-  derivation_add : ∀ x y, deriv6 (x + y) = deriv6 x + deriv6 y
+  mapAdd2 : ∀ x y, deriv6 (x + y) = deriv6 x + deriv6 y
   hDerivSq : ∀ x y, deriv6 (x ^ 2 * y) = x ^ 2 * deriv6 y
-  derivative_one2 : deriv6 1 = 0
+  mapOne3 : deriv6 1 = 0
   ker : ∀ x, deriv6 x = 0 → ∃ y, x = y ^ 2
-  derived_le_of_brackets : ∀ d x, v d x ≤ 1 → v d (deriv6 x) ≤ 1
+  mapIntegral : ∀ d x, v d x ≤ 1 → v d (deriv6 x) ≤ 1
 
 namespace CharTwoValuedField
 variable {κ : Type} [Field κ] (G : CharTwoValuedField κ) (t : κ)
@@ -82,11 +82,11 @@ theorem zero' (hc : c ∈ G.C) (hx : G.H t k x) (e : c = t * x) : c = 0 ∧ x = 
 omit ht in
 theorem H.deriv6 (a : G.H t (j * 2) x) : G.H t (j * 2) (G.deriv6 x) := fun d => by
   rcases le_or_gt (G.v d t) 1 with b | b
-  · simpa [max_eq_left b] using G.derived_le_of_brackets d x (by simpa [max_eq_left b] using a d)
+  · simpa [max_eq_left b] using G.mapIntegral d x (by simpa [max_eq_left b] using a d)
   · have h0 : 0 < G.v d t ^ (j * 2) := pow_pos (zero_lt_one.trans b) _
     have e : ∀ z, G.v d ((t ^ j)⁻¹ ^ 2 * z) ≤ 1 ↔ G.v d z ≤ max 1 (G.v d t) ^ (j * 2) := fun z => by
       rw [inv_pow, ← pow_mul, map_mul, map_inv₀, map_pow, inv_mul_le_iff₀ h0, mul_one, max_eq_right b.le]
-    rw [← e, ← G.hDerivSq]; exact G.derived_le_of_brackets d _ ((e x).2 (a d))
+    rw [← e, ← G.hDerivSq]; exact G.mapIntegral d _ ((e x).2 (a d))
 
 macro "hh" : tactic => `(tactic| ((with_reducible apply CharTwoValuedField.H.mono); (focus (repeat' with_reducible first | assumption | exact CharTwoValuedField.H.encoding_of_combined_input | exact CharTwoValuedField.H.constant_mem (by assumption) | exact CharTwoValuedField.H.one2 | apply CharTwoValuedField.H.add | apply CharTwoValuedField.H.mul | apply CharTwoValuedField.H.pow)); decide))
 
@@ -98,7 +98,7 @@ theorem split {g : κ} (hx : G.H t 2 x) (hy : G.H t 2 y) (e : g ^ 2 = t ^ 6 * x 
     ∃ a b, G.H t 1 a ∧ G.H t 1 b ∧ x = a ^ 2 ∧ y = b ^ 2 ∧ g = t ^ 3 * a + b := by
   have e1 : G.deriv6 y = t ^ 6 * G.deriv6 x := by
     have := G.hDerivSq g 1
-    rw [mul_one, G.derivative_one2, mul_zero, e, G.derivation_add, show t ^ 6 = (t ^ 3) ^ 2 by ring, G.hDerivSq] at this
+    rw [mul_one, G.mapOne3, mul_zero, e, G.mapAdd2, show t ^ 6 = (t ^ 3) ^ 2 by ring, G.hDerivSq] at this
     linear_combination this - t ^ 6 * G.deriv6 x * G.two
   have e2 := zero18 ht (hAdjoinTop5 6) (H.deriv6 (j := 1) hx) (H.deriv6 (j := 1) hy) e1 (by decide)
   obtain ⟨a, rfl⟩ := G.ker x e2
@@ -112,8 +112,8 @@ theorem low {g y' : κ} (hg : G.H t 8 g) (hy : G.H t 3 y) (hy' : G.H t 3 y') (e 
 theorem exists_square_decomposition_of_fourth_pow {g y' : κ} (hg : G.H t 2 g) (hy : G.H t 3 y) (hy' : G.H t 3 y') (e : g ^ 4 * t = t ^ 7 * y + y') :
     ∃ a b, G.H t 1 a ∧ G.H t 1 b ∧ y = a ^ 2 ∧ y' = t * b ^ 2 ∧ g ^ 2 = t ^ 3 * a + b := by
   obtain ⟨h1, h2, h3⟩ := low ht (hg.pow 4) hy hy' e
-  obtain ⟨a, b, ha, hb, e1, e2, e3⟩ := split (g := g ^ 2) ht h1 h2 (by linear_combination -t ^ 6 * y * G.two)
-  exact ⟨a, b, ha, hb, e1, by rw [h3, e2], e3⟩
+  obtain ⟨a, b, ha, hb, e1, e2, hRel⟩ := split (g := g ^ 2) ht h1 h2 (by linear_combination -t ^ 6 * y * G.two)
+  exact ⟨a, b, ha, hb, e1, by rw [h3, e2], hRel⟩
 theorem eq_zero_of_fourth_pow_mul_eq {y' : κ} (hx : G.H t 2 x) (hy : G.H t 3 y) (hy' : G.H t 3 y') (e : t ^ 4 * x = t ^ 7 * y + y') : x = 0 := by
   have e1 : x + t ^ 3 * y = 0 := zero18 (k := 6) ht (hAdjoinTop5 4) (by hh) hy'
     (by linear_combination -e - t ^ 7 * y * G.two) (by decide)
@@ -126,24 +126,24 @@ theorem exists_constant_decomposition_of_quartic {y' n : κ} (hn : n ∈ G.C) (h
   have two := G.two
   obtain ⟨N, hN⟩ : ∃ N, N = t + n * (1 + t) ^ 2 := ⟨_, rfl⟩
   obtain ⟨L, hL⟩ : ∃ L, L = (1 + t) ^ 4 := ⟨_, rfl⟩
-  have frobTwist : G.H t 2 N := by rw [hN]; hh
-  have perm2 : G.H t 4 L := by rw [hL]; hh
-  have hAtomTight : G.Top t 4 L := hL ▸ top_one_add_t_pow 4
-  have hEstimate12 : L = 1 + t ^ 4 := by rw [hL]; linear_combination (2 * t + 3 * t ^ 2 + 2 * t ^ 3) * two
-  have hRelBound : N ^ 2 = t ^ 2 + n ^ 2 * L := by rw [hN, hL]; linear_combination t * n * (1 + t) ^ 2 * two
+  have hHN : G.H t 2 N := by rw [hN]; hh
+  have hHL : G.H t 4 L := by rw [hL]; hh
+  have hTopL : G.Top t 4 L := hL ▸ top_one_add_t_pow 4
+  have hLEq : L = 1 + t ^ 4 := by rw [hL]; linear_combination (2 * t + 3 * t ^ 2 + 2 * t ^ 3) * two
+  have hNSq : N ^ 2 = t ^ 2 + n ^ 2 * L := by rw [hN, hL]; linear_combination t * n * (1 + t) ^ 2 * two
   rw [← hN, ← hL] at e ⊢
-  have hk : x * N * t + L * y ∈ G.C := (cancel_mul_bound (k := 7) (j := 0) (y := y + t * y') hAtomTight (by hh) (by hh)
-    (by c2 two, t * e + (L + 1 + t ^ 4) * y * hEstimate12)).toC
-  obtain ⟨k, hRewrite7⟩ : ∃ k, k = x * N * t + L * y := ⟨_, rfl⟩
-  rw [← hRewrite7] at hk
-  have hSix2 : x + k * t * N = L * ((1 + n ^ 2 * t ^ 2) * x + y * t * N) := by
-    c2 two, t * N * hRewrite7 + x * t ^ 2 * hRelBound + x * hEstimate12
-  have hk' := (cancel_mul_bound (k := 6) (j := 0) hAtomTight (by hh) (by hh) hSix2).toC
-  obtain ⟨k', hSumEqK⟩ : ∃ k', k' = (1 + n ^ 2 * t ^ 2) * x + y * t * N := ⟨_, rfl⟩
-  rw [← hSumEqK] at hk' hSix2
-  refine ⟨k, hk, k', hk', by linear_combination hSix2 - k * t * N * two, ?_⟩
+  have hk : x * N * t + L * y ∈ G.C := (cancel_mul_bound (k := 7) (j := 0) (y := y + t * y') hTopL (by hh) (by hh)
+    (by c2 two, t * e + (L + 1 + t ^ 4) * y * hLEq)).toC
+  obtain ⟨k, hkDef⟩ : ∃ k, k = x * N * t + L * y := ⟨_, rfl⟩
+  rw [← hkDef] at hk
+  have hXEq : x + k * t * N = L * ((1 + n ^ 2 * t ^ 2) * x + y * t * N) := by
+    c2 two, t * N * hkDef + x * t ^ 2 * hNSq + x * hLEq
+  have hk' := (cancel_mul_bound (k := 6) (j := 0) hTopL (by hh) (by hh) hXEq).toC
+  obtain ⟨k', hkDef2⟩ : ∃ k', k' = (1 + n ^ 2 * t ^ 2) * x + y * t * N := ⟨_, rfl⟩
+  rw [← hkDef2] at hk' hXEq
+  refine ⟨k, hk, k', hk', by linear_combination hXEq - k * t * N * two, ?_⟩
   apply mul_left_cancel₀ (hL ▸ pow_ne_zero 4 (one_add_t_ne_zero ht) : L ≠ 0)
-  c2 two, hRewrite7 + t * N * hSix2 + k * t ^ 2 * hRelBound + k * hEstimate12
+  c2 two, hkDef + t * N * hXEq + k * t ^ 2 * hNSq + k * hLEq
 theorem quadratic_coeffs_eq_zero {a b : κ} (ha : a ∈ G.C) (hb : b ∈ G.C) (hc : c ∈ G.C) (e : a + b * t + c * t ^ 2 = 0) :
     a = 0 ∧ b = 0 ∧ c = 0 := by
   obtain ⟨h1, h2⟩ := zero' (k := 1) (x := b + c * t) ht ha (by hh) (by linear_combination e - (b * t + c * t ^ 2) * G.two)

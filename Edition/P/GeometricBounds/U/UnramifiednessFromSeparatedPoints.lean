@@ -41,22 +41,22 @@ private lemma inertia_sub_lt_one_of_le_one {F : Type} [Field F] [Algebra F L] (P
     FinitePlace.mk P (σ x - x) < 1 := by
   obtain ⟨a, s, hs, hxs⟩ := exists_integral_mul P hx
   have hcoe : ∀ y : 𝓞 L, ((σ • y : 𝓞 L) : L) = σ (y : L) := fun y => rfl
-  have hSigmaAux5 : σ • s ∉ P.asIdeal := fun h => hs (by
+  have hSigmaNotMem : σ • s ∉ P.asIdeal := fun h => hs (by
     have := P.asIdeal.sub_mem h (hσ s); simpa using this)
   have hu : (σ • a) * s - a * (σ • s) ∈ P.asIdeal := by
     have := P.asIdeal.sub_mem (P.asIdeal.mul_mem_right s (hσ a)) (P.asIdeal.mul_mem_left a (hσ s))
     convert this using 1; ring
-  have hAux : (σ x - x) * ((s : L) * ((σ • s : 𝓞 L) : L)) = (((σ • a) * s - a * (σ • s) : 𝓞 L) : L) := by
+  have hDiffEq : (σ x - x) * ((s : L) * ((σ • s : 𝓞 L) : L)) = (((σ • a) * s - a * (σ • s) : 𝓞 L) : L) := by
     have h2 : σ x * σ (s : L) = σ (a : L) := by rw [← map_mul, hxs]
     push_cast [hcoe]
     rw [← h2]; linear_combination (-σ (s : L)) * hxs
-  have h1 := congrArg (FinitePlace.mk P) hAux
-  rw [map_mul, map_mul, (finite_place_eq_one_iff_not_mem2 P s).2 hs, (finite_place_eq_one_iff_not_mem2 P _).2 hSigmaAux5, mul_one, mul_one] at h1
+  have h1 := congrArg (FinitePlace.mk P) hDiffEq
+  rw [map_mul, map_mul, (finite_place_eq_one_iff_not_mem2 P s).2 hs, (finite_place_eq_one_iff_not_mem2 P _).2 hSigmaNotMem, mul_one, mul_one] at h1
   rw [h1]
   exact (finite_place_lt_one_iff_mem P _).2 hu
 
 theorem unramified_of_galois_separation : UnramifiedOfGaloisSeparation := by
-  intro F L R _ _ _ _ _ _ _ _ n χ B w hGalois2 hSeparation2
+  intro F L R _ _ _ _ _ _ _ _ n χ B w hwSpec hChi
   have : IsGaloisGroup (L ≃ₐ[F] L) (𝓞 F) (𝓞 L) := IsGaloisGroup.of_isFractionRing _ _ _ F L
   rw [Algebra.isUnramifiedIn_iff_forall_ramificationIdx_eq_one]
   intro P _ hP
@@ -65,17 +65,17 @@ theorem unramified_of_galois_separation : UnramifiedOfGaloisSeparation := by
     Subgroup.card_eq_one, eq_bot_iff]
   intro σ hσ
   rw [Subgroup.mem_bot]
-  have hPNonzero : P ≠ ⊥ := Ideal.ne_bot_of_liesOver_of_ne_bot w.maximalIdeal.ne_bot P
-  let Q : HeightOneSpectrum (𝓞 L) := ⟨P, inferInstance, hPNonzero⟩
-  have hWitness : FinitePlace.mk Q ∈ ArithmeticModel.four_point_height_bound L {w} :=
+  have hPNeBot : P ≠ ⊥ := Ideal.ne_bot_of_liesOver_of_ne_bot w.maximalIdeal.ne_bot P
+  let Q : HeightOneSpectrum (𝓞 L) := ⟨P, inferInstance, hPNeBot⟩
+  have hPlaceMem : FinitePlace.mk Q ∈ ArithmeticModel.four_point_height_bound L {w} :=
     ⟨w, rfl, by rw [FinitePlace.maximalIdeal_mk]; exact hP.over.symm⟩
-  refine (hGalois2 σ).2 fun i f => ?_
-  obtain ⟨i', hi'⟩ := (hGalois2 σ).1 i
+  refine (hwSpec σ).2 fun i f => ?_
+  obtain ⟨i', hi'⟩ := (hwSpec σ).1 i
   by_cases h : i' = i
   · subst h; exact hi' f
   · exfalso
-    obtain ⟨g, hgB, hg⟩ := ((hSeparation2 _ hWitness) i).2 i' h
-    have hlt := inertia_sub_lt_one_of_le_one Q hσ (((hSeparation2 _ hWitness) i).1 g hgB)
+    obtain ⟨g, hgB, hg⟩ := ((hChi _ hPlaceMem) i).2 i' h
+    have hlt := inertia_sub_lt_one_of_le_one Q hσ (((hChi _ hPlaceMem) i).1 g hgB)
     rw [hi', ← map_neg_eq_map, neg_sub] at hlt
     exact absurd hg hlt.ne
 

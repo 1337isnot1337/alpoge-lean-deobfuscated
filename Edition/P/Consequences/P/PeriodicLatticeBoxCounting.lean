@@ -43,11 +43,11 @@ private lemma periodic_add_smul_iff
     | insert j S hj ih =>
       intro y
       rw [sum_insert hj, ← add_assoc, add_right_comm, periodic_add_single_mul_iff hP, ih]
-  have hWitness : (Q : ℤ) • v = ∑ i, Pi.single i (v i * Q) := by
+  have hSmulEq : (Q : ℤ) • v = ∑ i, Pi.single i (v i * Q) := by
     conv_lhs => rw [← Finset.univ_sum_single ((Q : ℤ) • v)]
     refine sum_congr rfl fun i _ => ?_
     simp [mul_comm]
-  rw [hWitness, key]
+  rw [hSmulEq, key]
 
 private lemma periodic_mod_iff
     (hP : ∀ (x : Fin n → ℤ) (i : Fin n), P (x + Pi.single i (Q : ℤ)) ↔ P x)
@@ -164,7 +164,7 @@ private lemma card_filter_lt_mul_le (a b : Fin n → ℤ) (i : Fin n) (t : ℤ) 
       exact ⟨(mem_Icc.1 (hx.1 j)).1, hx.2⟩
     · rw [Function.update_of_ne hj]
       exact hx.1 j
-  have hProdBound : ∀ X : Finset ℤ, ∏ j, #(Function.update T i X j) =
+  have hProdUpdate : ∀ X : Finset ℤ, ∏ j, #(Function.update T i X j) =
       #X * ∏ j ∈ univ.erase i, #(T j) := by
     intro X
     rw [← mul_prod_erase univ _ (mem_univ i), Function.update_self]
@@ -176,7 +176,7 @@ private lemma card_filter_lt_mul_le (a b : Fin n → ℤ) (i : Fin n) (t : ℤ) 
       ≤ #(Fintype.piFinset (Function.update T i (Ico (a i) (a i + t)))) * #(T i) :=
         Nat.mul_le_mul_right _ (card_le_card hsub)
     _ = t.toNat * #(Icc a b) := by
-        rw [Fintype.card_piFinset, hProdBound, hB, Int.card_Ico, add_sub_cancel_left]
+        rw [Fintype.card_piFinset, hProdUpdate, hB, Int.card_Ico, add_sub_cancel_left]
         ring
 
 private lemma card_sdiff_translate_le (a b s : Fin n → ℤ) (hs : 0 ≤ s) :
@@ -213,10 +213,10 @@ private lemma abs_card_filter_translate_sub_le [DecidablePred P] (a b : Fin n �
     (card_image_of_injective _ (add_left_injective s)).symm
   rw [himage]
   refine (abs_card_filter_sub_le P hcard).trans ?_
-  have hCountSlice : ∀ i, (#{x ∈ Icc a b | x i < a i + s i} : ℝ) ≤ Q / L * #(Icc a b) := by
+  have hSlabBound : ∀ i, (#{x ∈ Icc a b | x i < a i + s i} : ℝ) ≤ Q / L * #(Icc a b) := by
     intro i
     have h1 := card_filter_lt_mul_le a b i (s i)
-    have hValid2 : (#(Icc (a i) (b i)) : ℝ) = ((b i - a i : ℤ) : ℝ) + 1 := by
+    have hCardIcc : (#(Icc (a i) (b i)) : ℝ) = ((b i - a i : ℤ) : ℝ) + 1 := by
       have hle : a i ≤ b i + 1 := by
         have : (0 : ℝ) < ((b i - a i : ℤ) : ℝ) := hL.trans_le (hab i)
         have : (0 : ℤ) < b i - a i := by exact_mod_cast this
@@ -225,14 +225,14 @@ private lemma abs_card_filter_translate_sub_le [DecidablePred P] (a b : Fin n �
       have : ((#(Icc (a i) (b i)) : ℤ) : ℝ) = ((b i + 1 - a i : ℤ) : ℝ) := by rw [this]
       push_cast at this ⊢
       linarith
-    have hLocalAux4 : ((s i).toNat : ℝ) ≤ Q := by
+    have hsLeQ : ((s i).toNat : ℝ) ≤ Q := by
       have : (s i).toNat ≤ Q := by
         have := (hs' i).2
         omega
       exact_mod_cast this
-    have hFirst : (#{x ∈ Icc a b | x i < a i + s i} : ℝ) * #(Icc (a i) (b i)) ≤
+    have hSlabMul : (#{x ∈ Icc a b | x i < a i + s i} : ℝ) * #(Icc (a i) (b i)) ≤
         (s i).toNat * #(Icc a b) := by exact_mod_cast h1
-    rw [hValid2] at hFirst
+    rw [hCardIcc] at hSlabMul
     rw [div_mul_eq_mul_div, le_div_iff₀ hL]
     have hc : (0 : ℝ) ≤ #{x ∈ Icc a b | x i < a i + s i} := Nat.cast_nonneg _
     have hB : (0 : ℝ) ≤ #(Icc a b) := Nat.cast_nonneg _
@@ -240,7 +240,7 @@ private lemma abs_card_filter_translate_sub_le [DecidablePred P] (a b : Fin n �
   calc (#(Icc a b \ (Icc a b).image (· + s)) : ℝ)
       ≤ ∑ i, (#{x ∈ Icc a b | x i < a i + s i} : ℝ) := by
         exact_mod_cast card_sdiff_translate_le a b s (fun i => (hs' i).1)
-    _ ≤ ∑ _i : Fin n, (Q : ℝ) / L * #(Icc a b) := sum_le_sum fun i _ => hCountSlice i
+    _ ≤ ∑ _i : Fin n, (Q : ℝ) / L * #(Icc a b) := sum_le_sum fun i _ => hSlabBound i
     _ = n * Q / L * #(Icc a b) := by
         rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
@@ -248,20 +248,20 @@ private lemma abs_card_filter_translate_sub_le [DecidablePred P] (a b : Fin n �
 theorem periodic_density_estimate : PeriodicBoxCountEstimate := by
   classical
   intro n P Q hQ hP a b L hL hab
-  have hFourK := sum_card_translate_eq hQ hP (Icc a b)
+  have hCount := sum_card_translate_eq hQ hP (Icc a b)
   set S := Icc (0 : Fin n → ℤ) (fun _ => (Q : ℤ) - 1)
   set N : ℝ := ((#(Icc a b) : ℕ) : ℝ)
   set c : ℝ := ((#{x ∈ S | P x} : ℕ) : ℝ)
   set D : ℝ := n * Q / L * N
   have hS : (#S : ℝ) = (Q : ℝ) ^ n := by
     simp [S, Pi.card_Icc, Int.card_Icc]
-  have hQAux6 : (0 : ℝ) < (Q : ℝ) ^ n := by positivity
+  have hQPow : (0 : ℝ) < (Q : ℝ) ^ n := by positivity
   have hD : 0 ≤ D := by positivity
   have hsum : ∑ s ∈ S, ((#{x ∈ Icc a b | P x} : ℝ) - #{x ∈ Icc a b | P (x + s)}) =
       (Q : ℝ) ^ n * #{x ∈ Icc a b | P x} - N * c := by
     rw [sum_sub_distrib, sum_const, nsmul_eq_mul, hS]
     congr 1
-    rw [← Nat.cast_sum, hFourK, Nat.cast_mul]
+    rw [← Nat.cast_sum, hCount, Nat.cast_mul]
   have hbound : |(Q : ℝ) ^ n * #{x ∈ Icc a b | P x} - N * c| ≤ (Q : ℝ) ^ n * D := by
     rw [← hsum]
     refine (abs_sum_le_sum_abs _ _).trans ?_
@@ -271,7 +271,7 @@ theorem periodic_density_estimate : PeriodicBoxCountEstimate := by
     have e : (#{x ∈ Icc a b | P x} : ℝ) - N * c / (Q : ℝ) ^ n =
         ((Q : ℝ) ^ n * #{x ∈ Icc a b | P x} - N * c) / (Q : ℝ) ^ n := by
       field_simp
-    rw [e, abs_div, abs_of_pos hQAux6, div_le_iff₀ hQAux6]
+    rw [e, abs_div, abs_of_pos hQPow, div_le_iff₀ hQPow]
     linarith [hbound]
   calc _ ≤ D := key
     _ ≤ 2 * n * Q / L * N := by

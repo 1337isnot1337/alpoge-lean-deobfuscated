@@ -15,23 +15,23 @@ open Polynomial Finset
 private theorem not_dvd_derivative_eval_of_bezout {f u v : ℤ[X]} {D q : ℤ}
     (h : u * f + v * derivative f = C D) (hD : ¬ q ∣ D) {m : ℤ} (hm : q ∣ f.eval m) :
     ¬ q ∣ (derivative f).eval m := by
-  intro hDerivative
+  intro hqNotDvdDerivative
   apply hD
-  have hRealization := congrArg (eval m) h
-  rw [eval_add, eval_mul, eval_mul, eval_C] at hRealization
-  rw [← hRealization]
-  exact dvd_add (dvd_mul_of_dvd_right hm _) (dvd_mul_of_dvd_right hDerivative _)
+  have hEval := congrArg (eval m) h
+  rw [eval_add, eval_mul, eval_mul, eval_C] at hEval
+  rw [← hEval]
+  exact dvd_add (dvd_mul_of_dvd_right hm _) (dvd_mul_of_dvd_right hqNotDvdDerivative _)
 
 private theorem pow_dvd_shift_of_dvd_eval_sub {f : ℤ[X]} {q : ℤ} (hq : Prime q) {m h : ℤ}
-    (hDerivative : ¬ q ∣ (derivative f).eval m) (hh : q ∣ h) (k : ℕ)
+    (hqNotDvdDerivative : ¬ q ∣ (derivative f).eval m) (hh : q ∣ h) (k : ℕ)
     (hk : q ^ k ∣ f.eval (m + h) - f.eval m) : q ^ k ∣ h := by
   obtain ⟨c, hc⟩ := binomExpansion f m h
   have hsub : f.eval (m + h) - f.eval m = h * ((derivative f).eval m + c * h) := by
     rw [hc]; ring
   rw [hsub] at hk
   refine hq.pow_dvd_of_dvd_mul_right k ?_ hk
-  intro hDivEq2
-  exact hDerivative ((dvd_add_left (dvd_mul_of_dvd_right hh c)).mp hDivEq2)
+  intro hDvdDiff3
+  exact hqNotDvdDerivative ((dvd_add_left (dvd_mul_of_dvd_right hh c)).mp hDvdDiff3)
 
 theorem root_count_prime_pow_le_of_bezout : GoodPrimePowerRootBound := by
   intro f u v D p k hp hk h hD
@@ -39,10 +39,10 @@ theorem root_count_prime_pow_le_of_bezout : GoodPrimePowerRootBound := by
   have : Fact p.Prime := ⟨hp⟩
   have hg : f.map (Int.castRingHom (ZMod p)) ≠ 0 := by
     intro hg0
-    have hMapEq12 := congrArg (Polynomial.map (Int.castRingHom (ZMod p))) h
+    have hMap := congrArg (Polynomial.map (Int.castRingHom (ZMod p))) h
     rw [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_mul, ← derivative_map, hg0,
-      derivative_zero, mul_zero, mul_zero, add_zero, Polynomial.map_C] at hMapEq12
-    have hD0 := Polynomial.C_eq_zero.mp hMapEq12.symm
+      derivative_zero, mul_zero, mul_zero, add_zero, Polynomial.map_C] at hMap
+    have hD0 := Polynomial.C_eq_zero.mp hMap.symm
     rw [eq_intCast] at hD0
     exact hD ((ZMod.intCast_zmod_eq_zero_iff_dvd D p).mp hD0)
   have hpk : (p : ℤ) ∣ (p : ℤ) ^ k := dvd_pow_self _ (by omega)
@@ -64,21 +64,21 @@ theorem root_count_prime_pow_le_of_bezout : GoodPrimePowerRootBound := by
             simpa only [Int.cast_natCast] using hmm
           have hp1 : (p : ℤ) ∣ (m' : ℤ) - m :=
             (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).mp hmm'
-          have hRoot5 : (p : ℤ) ∣ f.eval (m : ℤ) := by
+          have hpDvd : (p : ℤ) ∣ f.eval (m : ℤ) := by
             push_cast at hm
             exact hpk.trans hm.2
-          have hDerivative := not_dvd_derivative_eval_of_bezout h hD hRoot5
-          have hDivEq2 : ((p ^ k : ℕ) : ℤ) ∣ (m' : ℤ) - m := by
+          have hqNotDvdDerivative := not_dvd_derivative_eval_of_bezout h hD hpDvd
+          have hDvdDiff3 : ((p ^ k : ℕ) : ℤ) ∣ (m' : ℤ) - m := by
             push_cast
-            refine pow_dvd_shift_of_dvd_eval_sub hpPrimeInt hDerivative hp1 k ?_
+            refine pow_dvd_shift_of_dvd_eval_sub hpPrimeInt hqNotDvdDerivative hp1 k ?_
             rw [add_sub_cancel]
             push_cast at hm hm'
             exact dvd_sub hm'.2 hm.2
           obtain ⟨hm1, -⟩ := hm
-          obtain ⟨hOneLeM, -⟩ := hm'
-          generalize p ^ k = q at hm1 hOneLeM hDivEq2
-          have hZeroTerm : (m' : ℤ) - m = 0 :=
-            Int.eq_zero_of_abs_lt_dvd hDivEq2 (by rw [abs_lt]; constructor <;> omega)
+          obtain ⟨hDvd, -⟩ := hm'
+          generalize p ^ k = q at hm1 hDvd hDvdDiff3
+          have hDiffZero : (m' : ℤ) - m = 0 :=
+            Int.eq_zero_of_abs_lt_dvd hDvdDiff3 (by rw [abs_lt]; constructor <;> omega)
           omega
     _ ≤ Multiset.card (f.map (Int.castRingHom (ZMod p))).roots := Multiset.toFinset_card_le _
     _ ≤ (f.map (Int.castRingHom (ZMod p))).natDegree := card_roots' _

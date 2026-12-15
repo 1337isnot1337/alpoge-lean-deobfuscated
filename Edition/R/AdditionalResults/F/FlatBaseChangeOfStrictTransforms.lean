@@ -73,7 +73,7 @@ theorem map_saturation_of_flat {A B : Type*} [CommRing A] [CommRing B] [Algebra 
   refine le_antisymm (map_saturation_le2 J a) ?_
   rintro y ⟨n, hy⟩
   obtain ⟨u, hu⟩ : ∃ u : A →ₗ[A] (A ⧸ J), u = J.mkQ ∘ₗ LinearMap.lsmul A A (a ^ n) := ⟨_, rfl⟩
-  have hKer : ∀ c : A, u c = 0 ↔ a ^ n * c ∈ J := by
+  have hKerIff : ∀ c : A, u c = 0 ↔ a ^ n * c ∈ J := by
     intro c
     rw [hu, LinearMap.comp_apply, LinearMap.lsmul_apply, Submodule.mkQ_apply, smul_eq_mul,
       Submodule.Quotient.mk_eq_zero]
@@ -84,7 +84,7 @@ theorem map_saturation_of_flat {A B : Type*} [CommRing A] [CommRing B] [Algebra 
       exact ⟨⟨c, hc⟩, rfl⟩
     · rintro ⟨⟨c, hc⟩, rfl⟩
       exact hc
-  have hFlat3 : Function.Exact (LinearMap.lTensor B (LinearMap.ker u).subtype)
+  have hExactTensor : Function.Exact (LinearMap.lTensor B (LinearMap.ker u).subtype)
       (LinearMap.lTensor B u) := Module.Flat.lTensor_exact B hex
   have key : LinearMap.lTensor B u (y ⊗ₜ[A] (1 : A)) = 0 := by
     have hMappedIdeal : (Ideal.map (algebraMap A B) J : Ideal B)
@@ -93,8 +93,8 @@ theorem map_saturation_of_flat {A B : Type*} [CommRing A] [CommRing B] [Algebra 
     obtain ⟨k, cf, gg, hsum⟩ := Submodule.mem_span_set'.1 hy
     have hgg : ∀ i, ∃ c : A, c ∈ J ∧ algebraMap A B c = (gg i : B) := by
       intro i
-      obtain ⟨c, hc1, hcBound3⟩ := (gg i).2
-      exact ⟨c, hc1, hcBound3⟩
+      obtain ⟨c, hc1, hcSpec⟩ := (gg i).2
+      exact ⟨c, hc1, hcSpec⟩
     choose c hCoeffBound3 hMapEq32 using hgg
     have e1 : LinearMap.lTensor B u (y ⊗ₜ[A] (1 : A)) = y ⊗ₜ[A] (J.mkQ (a ^ n)) := by
       rw [LinearMap.lTensor_tmul, hu]
@@ -102,21 +102,21 @@ theorem map_saturation_of_flat {A B : Type*} [CommRing A] [CommRing B] [Algebra 
     have e2 : (J.mkQ (a ^ n) : A ⧸ J) = (a ^ n) • (J.mkQ (1 : A)) := by
       rw [← map_smul]
       simp
-    have e3 : algebraMap A B (a ^ n) * y = ∑ i, c i • cf i := by
+    have hScaledSum : algebraMap A B (a ^ n) * y = ∑ i, c i • cf i := by
       rw [map_pow, ← hsum]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [← hMapEq32 i, smul_eq_mul, Algebra.smul_def]
       ring
-    rw [e1, e2, ← TensorProduct.smul_tmul, Algebra.smul_def, e3, TensorProduct.sum_tmul]
+    rw [e1, e2, ← TensorProduct.smul_tmul, Algebra.smul_def, hScaledSum, TensorProduct.sum_tmul]
     refine Finset.sum_eq_zero fun i _ => ?_
     rw [TensorProduct.smul_tmul]
     have hz : (c i) • (J.mkQ (1 : A)) = 0 := by
-      have hLt : (c i) • (J.mkQ (1 : A)) = J.mkQ (c i) := by
+      have hSmulMkQ : (c i) • (J.mkQ (1 : A)) = J.mkQ (c i) := by
         rw [← map_smul, smul_eq_mul, mul_one]
-      rw [hLt, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
+      rw [hSmulMkQ, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
       exact hCoeffBound3 i
     rw [hz, TensorProduct.tmul_zero]
-  obtain ⟨w, hw⟩ := (hFlat3 (y ⊗ₜ[A] (1 : A))).1 key
+  obtain ⟨w, hw⟩ := (hExactTensor (y ⊗ₜ[A] (1 : A))).1 key
   have main : ∀ z : TensorProduct A B (LinearMap.ker u),
       TensorProduct.rid A B (LinearMap.lTensor B (LinearMap.ker u).subtype z) ∈
         (saturation4 J a).map (algebraMap A B) := by
@@ -124,7 +124,7 @@ theorem map_saturation_of_flat {A B : Type*} [CommRing A] [CommRing B] [Algebra 
     induction z using TensorProduct.induction_on with
     | zero => simp
     | tmul b cc =>
-        have hcc : (cc : A) ∈ saturation4 J a := ⟨n, (hKer _).1 cc.2⟩
+        have hcc : (cc : A) ∈ saturation4 J a := ⟨n, (hKerIff _).1 cc.2⟩
         have h2 : algebraMap A B (cc : A) * b ∈ (saturation4 J a).map (algebraMap A B) :=
           Ideal.mul_mem_right b _ (Ideal.mem_map_of_mem (algebraMap A B) hcc)
         simpa [Algebra.smul_def] using h2
@@ -137,7 +137,7 @@ theorem map_saturation_of_flat {A B : Type*} [CommRing A] [CommRing B] [Algebra 
   rw [hy2]
   exact main w
 
-private theorem exists_pow_mul_mem_of_away {A B : Type*} [CommRing A] [CommRing B]
+private theorem exists_pow_mul_mem_of_mem_map_away3 {A B : Type*} [CommRing A] [CommRing B]
     [Algebra A B] (f : A) [IsLocalization.Away f B] (I : Ideal A) (x : A)
     (hx : algebraMap A B x ∈ I.map (algebraMap A B)) : ∃ n : ℕ, f ^ n * x ∈ I := by
   rw [IsLocalization.mem_map_algebraMap_iff (Submonoid.powers f) B] at hx
@@ -162,24 +162,24 @@ private theorem exists_pow_mul_mem_of_basicOpen {X : Scheme.{u}} (U : X.affineOp
       Ideal.map (CommRingCat.Hom.hom (X.presheaf.map (homOfLE (X.basicOpen_le f)).op)) I) :
     ∃ n : ℕ, f ^ n * x ∈ I := by
   have := U.2.isLocalization_basicOpen f
-  exact exists_pow_mul_mem_of_away (A := Γ(X, U.1)) (B := Γ(X, X.basicOpen f)) f I x hx
+  exact exists_pow_mul_mem_of_mem_map_away3 (A := Γ(X, U.1)) (B := Γ(X, X.basicOpen f)) f I x hx
 
-private theorem span_eq_top_of_basicOpen_cover {X : Scheme.{u}} (U : X.Opens)
+private theorem span_eq_top_of_basic_open_cover4 {X : Scheme.{u}} (U : X.Opens)
     (hU : IsAffineOpen U) (s : Set Γ(X, U))
     (hcov : ∀ y : X, y ∈ U → ∃ f ∈ s, y ∈ X.basicOpen f) :
     Ideal.span s = ⊤ := by
   by_contra hNonzero
-  obtain ⟨m, hm, hOff2⟩ := Ideal.exists_le_maximal _ hNonzero
+  obtain ⟨m, hm, hLeMax⟩ := Ideal.exists_le_maximal _ hNonzero
   have hmp : m.IsPrime := hm.isPrime
   have hy : (IsAffineOpen.fromSpec hU).base ⟨m, hmp⟩ ∈ U := by
     have hr : (IsAffineOpen.fromSpec hU).base ⟨m, hmp⟩ ∈
         Set.range (IsAffineOpen.fromSpec hU).base := Set.mem_range_self _
     rwa [IsAffineOpen.range_fromSpec] at hr
-  obtain ⟨f, hFrameEstimate, hf⟩ := hcov _ hy
+  obtain ⟨f, hfMem, hf⟩ := hcov _ hy
   have h1 : (⟨m, hmp⟩ : PrimeSpectrum Γ(X, U)) ∈
       (IsAffineOpen.fromSpec hU) ⁻¹ᵁ X.basicOpen f := hf
   rw [IsAffineOpen.fromSpec_preimage_basicOpen hU f] at h1
-  exact ((PrimeSpectrum.mem_basicOpen f _).1 h1) (hOff2 (Ideal.subset_span hFrameEstimate))
+  exact ((PrimeSpectrum.mem_basicOpen f _).1 h1) (hLeMax (Ideal.subset_span hfMem))
 
 private theorem ideal_eq_of_basicOpen_cover {X : Scheme.{u}} (I J : X.IdealSheafData)
     (U : X.affineOpens) (s : Set Γ(X, U.1)) (hs : Ideal.span s = ⊤)
@@ -246,11 +246,11 @@ theorem saturatedIdeal_comap_flat {Y Y' : Scheme.{u}} (g : Y' ⟶ Y)
   refine ideal_eq_of_basicOpen_cover _ _ V
     {f : Γ(Y', V.1) | ∃ (U : Y.affineOpens) (t : Γ(Y, U.1)), F.ideal U = Ideal.span {t} ∧
       Y'.basicOpen f ≤ (TopologicalSpace.Opens.map g.base).obj U.1} ?_ ?_
-  · refine span_eq_top_of_basicOpen_cover V.1 V.2 _ ?_
+  · refine span_eq_top_of_basic_open_cover4 V.1 V.2 _ ?_
     intro y hy
-    obtain ⟨U, t, hUSpec15, -, ht⟩ := hF (g.base y)
+    obtain ⟨U, t, hyMemU, -, ht⟩ := hF (g.base y)
     obtain ⟨f, hf1, hf2⟩ := IsAffineOpen.exists_basicOpen_le V.2
-      (⟨y, ⟨hy, hUSpec15⟩⟩ : (V.1 ⊓ (TopologicalSpace.Opens.map g.base).obj U.1 : Y'.Opens)) hy
+      (⟨y, ⟨hy, hyMemU⟩⟩ : (V.1 ⊓ (TopologicalSpace.Opens.map g.base).obj U.1 : Y'.Opens)) hy
     exact ⟨f, ⟨U, t, ht, le_trans hf1 inf_le_right⟩, hf2⟩
   · rintro f ⟨U, t, ht, hle⟩
     exact saturatedIdeal_comap_flat_local g F T U (Y'.affineBasicOpen f) hle t ht
@@ -263,21 +263,21 @@ theorem strictTransform_comap_flat_of_quasiCompact {X X₁ X' X₁' : Scheme.{u}
     [QuasiCompact (offCenterInclusion π Z D)]
     [QuasiCompact (offCenterInclusion π' (Z.comap g) (D.comap g))] :
     (strictTransformIdeal π Z D).comap g₁ = strictTransformIdeal π' (Z.comap g) (D.comap g) := by
-  have hDataZ : (Z.comap π).comap g₁ = (Z.comap g).comap π' := by
+  have hComapComm : (Z.comap π).comap g₁ = (Z.comap g).comap π' := by
     rw [← Scheme.IdealSheafData.comap_comp, hsq.w, Scheme.IdealSheafData.comap_comp]
   have hD : (D.comap π).comap g₁ = (D.comap g).comap π' := by
     rw [← Scheme.IdealSheafData.comap_comp, hsq.w, Scheme.IdealSheafData.comap_comp]
   have : AlgebraicGeometry.Flat g₁ :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := @AlgebraicGeometry.Flat)
       hsq.flip inferInstance
-  have one_le_I_two : QuasiCompact (offSupportInclusion (Z.comap π) (D.comap π)) :=
+  have hQcInclusion : QuasiCompact (offSupportInclusion (Z.comap π) (D.comap π)) :=
     inferInstanceAs (QuasiCompact (offCenterInclusion π Z D))
-  have alpha_add_three_le_two_pow_I_two : QuasiCompact (offSupportInclusion ((Z.comap π).comap g₁) ((D.comap π).comap g₁)) := by
-    rw [hDataZ, hD]
+  have hQcPulledInclusion : QuasiCompact (offSupportInclusion ((Z.comap π).comap g₁) ((D.comap π).comap g₁)) := by
+    rw [hComapComm, hD]
     exact inferInstanceAs (QuasiCompact (offCenterInclusion π' (Z.comap g) (D.comap g)))
   have h := saturatedIdeal_comap_flat g₁ (Z.comap π) (D.comap π) hπ.1
   simp only [strict_transform_eq_saturated]
-  rw [h, hDataZ, hD]
+  rw [h, hComapComm, hD]
 
 theorem strictTransform_comap_flat {X X₁ X' X₁' : Scheme.{u}}
     (π : X₁ ⟶ X) (g : X' ⟶ X) (π' : X₁' ⟶ X') (g₁ : X₁' ⟶ X₁)

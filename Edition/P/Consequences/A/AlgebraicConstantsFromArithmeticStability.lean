@@ -25,10 +25,10 @@ private theorem aeval_smul_of_is_homogeneous2 {R T σ : Type} [CommSemiring R] [
   classical
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 private theorem aeval_rep_eq_zero_of_homogeneous {k E L : Type} [Field k] [Field E] [Field L] [Algebra k L] [Algebra E L]
@@ -55,11 +55,11 @@ theorem mem_range_of_is_algebraic_of_stable {P : S.G.RationalPoint2 K}
   replace hb : aeval ξ b = s₁ := hb
   by_cases hs0 : s₁ = 0
   · exact ⟨0, by rw [map_zero, hcs, hs0, div_zero]⟩
-  obtain ⟨a', haHom, haSpec10⟩ := exists_homogeneous_chart_extension a o (max a.totalDegree b.totalDegree) (le_max_left _ _)
-  obtain ⟨b', hbHom, hbSpec12⟩ := exists_homogeneous_chart_extension b o (max a.totalDegree b.totalDegree) (le_max_right _ _)
+  obtain ⟨a', hADeg, haSpec10⟩ := exists_homogeneous_chart_extension a o (max a.totalDegree b.totalDegree) (le_max_left _ _)
+  obtain ⟨b', hBDeg, hbSpec12⟩ := exists_homogeneous_chart_extension b o (max a.totalDegree b.totalDegree) (le_max_right _ _)
   set N := max a.totalDegree b.totalDegree
-  have hEvalXi : aeval ξ a' = r₁ := by rw [haSpec10 K₀ ξ hξ.2.1, ha]
-  have hXiAux2 : aeval ξ b' = s₁ := by rw [hbSpec12 K₀ ξ hξ.2.1, hb]
+  have hAevalA : aeval ξ a' = r₁ := by rw [haSpec10 K₀ ξ hξ.2.1, ha]
+  have hAevalB : aeval ξ b' = s₁ := by rw [hbSpec12 K₀ ξ hξ.2.1, hb]
   have hint : IsIntegral S.E (ι c) := (hc.isIntegral.map ι).tower_top
   obtain ⟨β, hβ⟩ : ∃ β : S.E, algebraMap S.E K β = ι c := by
     have h := IsAlgClosed.degree_eq_one_of_irreducible S.E (minpoly.irreducible hint)
@@ -70,42 +70,41 @@ theorem mem_range_of_is_algebraic_of_stable {P : S.G.RationalPoint2 K}
     exact ⟨-(minpoly S.E (ι c)).coeff 0, by rw [map_neg]; exact hx.symm⟩
   let q : MvPolynomial (Fin (S.r + 1)) S.E :=
     MvPolynomial.map (algebraMap S.k S.E) a' - C β * MvPolynomial.map (algebraMap S.k S.E) b'
-  have hSumLeHalf : q.IsHomogeneous N := by
-    have := (isHomogeneous_C (Fin (S.r + 1)) β).mul (hbHom.map (algebraMap S.k S.E))
+  have hqHomog : q.IsHomogeneous N := by
+    have := (isHomogeneous_C (Fin (S.r + 1)) β).mul (hBDeg.map (algebraMap S.k S.E))
     rw [zero_add] at this
-    exact (haHom.map _).sub this
-  have hEvalQ2 : ∀ {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L] [IsScalarTower S.k S.E L]
+    exact (hADeg.map _).sub this
+  have hUniv : ∀ {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L] [IsScalarTower S.k S.E L]
       (x : Fin (S.r + 1) → L), aeval x q = aeval x a' - algebraMap S.E L β * aeval x b' := by
     intro L _ _ _ _ x
     simp only [q, map_sub, map_mul, aeval_C, MvPolynomial.aeval_map_algebraMap]
-  have hqAux2 : aeval P.1.rep q = 0 := by
-    refine aeval_rep_eq_zero_of_homogeneous hP hSumLeHalf ?_
-    rw [hEvalQ2, aeval_comp_alg_hom3, aeval_comp_alg_hom3, hEvalXi, hXiAux2, hβ, hcs, ← map_mul,
+  have hqVanish : aeval P.1.rep q = 0 := by
+    refine aeval_rep_eq_zero_of_homogeneous hP hqHomog ?_
+    rw [hUniv, aeval_comp_alg_hom3, aeval_comp_alg_hom3, hAevalA, hAevalB, hβ, hcs, ← map_mul,
       div_mul_cancel₀ _ hs0, sub_self]
   have hloc : ∀ p ∈ S.specialisations P, ∀ x, p.Has2 x → aeval x (MvPolynomial.map (algebraMap S.k S.E) a') =
       β * aeval x (MvPolynomial.map (algebraMap S.k S.E) b') := by
     intro p hp x hx
-    have h1 : aeval p.1.rep q = 0 := hp q N hSumLeHalf hqAux2
+    have h1 : aeval p.1.rep q = 0 := hp q N hqHomog hqVanish
     obtain ⟨u, hu, hxu⟩ := importedLogForms.RationalPoint2.Has2.exists_finite_approx_smul hx (importedLogForms.RationalPoint2.has_rep p)
-    rw [hxu, aeval_smul_of_is_homogeneous2 hSumLeHalf, mul_eq_zero, or_iff_right (pow_ne_zero _ hu), hEvalQ2] at h1
+    rw [hxu, aeval_smul_of_is_homogeneous2 hqHomog, mul_eq_zero, or_iff_right (pow_ne_zero _ hu), hUniv] at h1
     rw [MvPolynomial.aeval_map_algebraMap, MvPolynomial.aeval_map_algebraMap]
     simpa [sub_eq_zero] using h1
-  obtain ⟨p, hLabelBound, hpb⟩ : ∃ p ∈ S.specialisations P, aeval p.1.rep b' ≠ 0 := by
+  obtain ⟨p, hpMem, hpb⟩ : ∃ p ∈ S.specialisations P, aeval p.1.rep b' ≠ 0 := by
     by_contra hcon
     push_neg at hcon
     have h1 := (S.locus_vanishing_iff_specialises P P).2 (fun _ _ _ h => h) (MvPolynomial.map (algebraMap S.k S.E) b') N
-      (hbHom.map _) fun p hp => by rw [MvPolynomial.aeval_map_algebraMap]; exact hcon p hp
+      (hBDeg.map _) fun p hp => by rw [MvPolynomial.aeval_map_algebraMap]; exact hcon p hp
     rw [MvPolynomial.aeval_map_algebraMap] at h1
     obtain ⟨u, hu, hxu⟩ := importedLogForms.RationalPoint2.Has2.exists_finite_approx_smul hP (importedLogForms.RationalPoint2.has_rep P)
-    rw [hxu, aeval_smul_of_is_homogeneous2 hbHom, mul_eq_zero, or_iff_right (pow_ne_zero _ hu), aeval_comp_alg_hom3,
-      hXiAux2, map_eq_zero_iff ι ι.toRingHom.injective] at h1
+    rw [hxu, aeval_smul_of_is_homogeneous2 hBDeg, mul_eq_zero, or_iff_right (pow_ne_zero _ hu), aeval_comp_alg_hom3,
+      hAevalB, map_eq_zero_iff ι ι.toRingHom.injective] at h1
     exact hs0 h1
   have hfix : ∀ τ : S.E ≃ₐ[S.k] S.E, τ β = β := by
     intro τ
-    have h1 := hloc p hLabelBound _ (importedLogForms.RationalPoint2.has_rep p)
-    have h2 := hloc _ (hstab τ.symm p hLabelBound) _
-      (importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous (τ.symm : S.E →ₐ[S.k] S.E)
-          (importedLogForms.RationalPoint2.has_rep p))
+    have h1 := hloc p hpMem _ (importedLogForms.RationalPoint2.has_rep p)
+    have h2 := hloc _ (hstab τ.symm p hpMem) _
+      (importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous (τ.symm : S.E →ₐ[S.k] S.E) (importedLogForms.RationalPoint2.has_rep p))
     rw [MvPolynomial.aeval_map_algebraMap, MvPolynomial.aeval_map_algebraMap] at h1 h2
     rw [aeval_comp_alg_hom3, aeval_comp_alg_hom3] at h2
     have h3 : aeval p.1.rep a' = τ β * aeval p.1.rep b' := by
@@ -115,10 +114,10 @@ theorem mem_range_of_is_algebraic_of_stable {P : S.G.RationalPoint2 K}
     have h4 : (τ β - β) * aeval p.1.rep b' = 0 := by rw [sub_mul, ← h3, ← h1, sub_self]
     exact sub_eq_zero.1 ((mul_eq_zero.1 h4).resolve_right hpb)
   haveI : IsGalois S.k S.E := { }
-  have hBetaLower5 : β ∈ (⊥ : IntermediateField S.k S.E) := by
+  have hBetaBot : β ∈ (⊥ : IntermediateField S.k S.E) := by
     rw [← InfiniteGalois.fixedField_fixingSubgroup ⊥, IntermediateField.mem_fixedField_iff]
     exact fun τ _ => hfix τ
-  obtain ⟨β₀, hβ₀⟩ := IntermediateField.mem_bot.1 hBetaLower5
+  obtain ⟨β₀, hβ₀⟩ := IntermediateField.mem_bot.1 hBetaBot
   refine ⟨β₀, ι.toRingHom.injective ?_⟩
   change ι (algebraMap S.k K₀ β₀) = ι c
   rw [AlgHom.commutes, ← hβ, ← hβ₀, ← IsScalarTower.algebraMap_apply]

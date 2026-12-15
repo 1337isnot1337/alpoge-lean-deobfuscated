@@ -17,14 +17,14 @@ theorem exists_local_implicit_root2 {n : ℕ} {f : ComplexVec n × ℂ → ℂ} 
     ∃ φ : ComplexVec n → ℂ, φ x = t ∧ DifferentiableAt ℂ φ x ∧ ∀ᶠ ξ in 𝓝 x, f (ξ, φ ξ) = 0 := by
   set D := fderiv ℂ f (x, t) with hDDef
   have hD : HasStrictFDerivAt f D (x, t) := hf.hasStrictFDerivAt one_ne_zero
-  have hDAux2 : D ((0 : ComplexVec n), (1 : ℂ)) = c := by
+  have hDEq : D ((0 : ComplexVec n), (1 : ℂ)) = c := by
     have h1 : HasDerivAt (fun s : ℂ => ((x, s) : ComplexVec n × ℂ)) ((0 : ComplexVec n), (1 : ℂ)) t :=
       (hasDerivAt_const t x).prodMk (hasDerivAt_id t)
     exact (hD.hasFDerivAt.comp_hasDerivAt t h1).unique hc
   have hsplit : ∀ (u : ComplexVec n) (s : ℂ), D (u, s) = D (u, 0) + s * c := by
     intro u s
     have : ((u, s) : ComplexVec n × ℂ) = (u, 0) + s • ((0 : ComplexVec n), (1 : ℂ)) := by ext <;> simp
-    rw [this, map_add, map_smul, hDAux2, smul_eq_mul]
+    rw [this, map_add, map_smul, hDEq, smul_eq_mul]
   set Φ' : (ComplexVec n × ℂ) →L[ℂ] (ComplexVec n × ℂ) := (ContinuousLinearMap.fst ℂ (ComplexVec n) ℂ).prod D
     with hPhiAux
   set Ψ : (ComplexVec n × ℂ) →L[ℂ] (ComplexVec n × ℂ) := (ContinuousLinearMap.fst ℂ (ComplexVec n) ℂ).prod
@@ -66,20 +66,20 @@ theorem exists_local_implicit_root2 {n : ℕ} {f : ComplexVec n × ℂ → ℂ} 
   · have hψ : DifferentiableAt ℂ (hΦ.localInverse _ _ _) (x, 0) := by
       have h := hΦ.to_localInverse.differentiableAt
       rwa [himage] at h
-    have hBounds2 : DifferentiableAt ℂ (fun ξ : ComplexVec n => ((ξ, 0) : ComplexVec n × ℂ)) x :=
+    have hDiffAt : DifferentiableAt ℂ (fun ξ : ComplexVec n => ((ξ, 0) : ComplexVec n × ℂ)) x :=
       differentiableAt_id.prodMk (differentiableAt_const _)
-    exact (hψ.comp x hBounds2).snd
-  · have hRealization := hΦ.eventually_right_inverse
-    rw [himage] at hRealization
+    exact (hψ.comp x hDiffAt).snd
+  · have hRightInv := hΦ.eventually_right_inverse
+    rw [himage] at hRightInv
     have htend : Tendsto (fun ξ : ComplexVec n => ((ξ, 0) : ComplexVec n × ℂ)) (𝓝 x) (𝓝 (x, 0)) :=
       (continuous_id.prodMk continuous_const).continuousAt
-    filter_upwards [htend.eventually hRealization] with ξ hξ
+    filter_upwards [htend.eventually hRightInv] with ξ hξ
     have h1 := congrArg Prod.fst hξ
     have h2 := congrArg Prod.snd hξ
     simp only at h1 h2
-    have hNondeg : hΦ.localInverse _ _ _ (ξ, 0) = (ξ, (hΦ.localInverse _ _ _ (ξ, 0)).2) :=
+    have hInvEq : hΦ.localInverse _ _ _ (ξ, 0) = (ξ, (hΦ.localInverse _ _ _ (ξ, 0)).2) :=
       Prod.ext h1 rfl
-    rw [← hNondeg]
+    rw [← hInvEq]
     exact h2
 
 end ArithmeticCore.Hyperbolic2.baseData21.BaseComparisonStep.LocalComplexImplicitRoot

@@ -130,7 +130,7 @@ theorem explicit_constant_step_holds : liftedProductChainWeightBound := by
   · have hsum : ∑ i ∈ range N, ℓ j ^ i * x ^ (N - 1 - i) ∈
         weightAtMost p (fun _ : ι => n) K 1 (((2 * N) * c : ℕ) : ℝ) := by
       refine Submodule.sum_mem _ fun i hi => ?_
-      have upperScaleNN := mem_range.1 hi
+      have hiRange := mem_range.1 hi
       exact weight_at_most_mul_mono
         (mul_mem_weight_at_most (pow_mem_weightAtMost (u _ (hFamilySpec j).2.1) i) (pow_mem_weightAtMost hxm _))
         (by omega)

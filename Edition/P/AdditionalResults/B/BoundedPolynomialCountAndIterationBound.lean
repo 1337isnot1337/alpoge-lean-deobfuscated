@@ -50,9 +50,9 @@ theorem le_iterate_correction (e : ℕ → ℕ) (t n : ℕ) : n ≤ (exists_powe
     rw [iterate_succ_apply']
     exact ih.trans (by unfold exists_power_series_correction; omega)
 
-theorem depth_le_bound_of_not_injective (e : ℕ → ℕ) (n : ℕ) : n ≤ bound e n := le_iterate_correction e _ n
+theorem le_bound2 (e : ℕ → ℕ) (n : ℕ) : n ≤ bound e n := le_iterate_correction e _ n
 
-theorem bound_computable (he : Computable e) : Computable (bound e) := by
+theorem computable_bound6 (he : Computable e) : Computable (bound e) := by
   have hs : Computable (exists_power_series_correction e) := by
     unfold exists_power_series_correction
     fun_prop

@@ -48,18 +48,18 @@ theorem exists_integral_orthonormal_matrix (N : FiniteIntermediateField L t) (hD
     (hSpan42 : HasOrthogonalBasis b.1 (ν b) (Submodule.span Ω (Set.range e)))
     (hValueMem4 : ∀ v ∈ intermediateFieldSpan N e, ∃ c ∈ N.1, ν b v = b.1 c) :
     ∃ H : Matrix (Fin r) (Fin r) Ω, (∀ i l, H i l ∈ N.1) ∧ IsOrthonormal2 b.1 (ν b) fun i => ∑ l, H i l • e l := by
-  obtain ⟨g, c, hg, hNear⟩ := hD.exists_bounded_basis2 N ν r e b hind hSections6 hSpan42
+  obtain ⟨g, c, hg, hgcSpec⟩ := hD.exists_bounded_basis2 N ν r e b hind hSections6 hSpan42
   choose c' hcPrimeMem4 hChartSpec8 using fun i => hValueMem4 (∑ l, g i l • e l) ⟨g i, fun l => hg i l, rfl⟩
   have hc0 : ∀ i, c i ≠ 0 := by
     intro i h
-    have h1 := hNear.apply i
-    simp only [h, zero_smul, hNear.apply_zero2] at h1
+    have h1 := hgcSpec.apply i
+    simp only [h, zero_smul, hgcSpec.apply_zero2] at h1
     exact zero_ne_one h1
   have hWitness : ∀ i, b.1 (c' i) = (b.1 (c i))⁻¹ := by
     intro i
     have hs : ∑ l, g i l • e l = (c i)⁻¹ • (c i • ∑ l, g i l • e l) := (inv_smul_smul₀ (hc0 i) _).symm
-    rw [← hChartSpec8 i, hs, hNear.smul _ (Submodule.subset_span ⟨i, rfl⟩), hNear.apply i, mul_one, Valuation.map_inv]
-  have hcPrime : ∀ i, c' i ≠ 0 := by
+    rw [← hChartSpec8 i, hs, hgcSpec.smul _ (Submodule.subset_span ⟨i, rfl⟩), hgcSpec.apply i, mul_one, Valuation.map_inv]
+  have hcNeZero : ∀ i, c' i ≠ 0 := by
     intro i h
     have h1 := hWitness i
     rw [h, Valuation.map_zero] at h1
@@ -71,7 +71,7 @@ theorem exists_integral_orthonormal_matrix (N : FiniteIntermediateField L t) (hD
     rw [smul_smul, mul_assoc, inv_mul_cancel₀ (hc0 i), mul_one, Finset.smul_sum]
     simp only [Matrix.of_apply, smul_smul]
   rw [hf]
-  refine IsOrthonormal2.smul_of_valuation_eq_one hNear fun i => ?_
+  refine IsOrthonormal2.smul_of_valuation_eq_one hgcSpec fun i => ?_
   rw [map_mul, Valuation.map_inv, Valuation.map_inv, hWitness i, inv_inv]
   exact mul_inv_cancel₀ ((b.1.ne_zero_iff).mpr (hc0 i))
 
@@ -93,11 +93,11 @@ theorem exists_integral_coords_of_mem (N : FiniteIntermediateField L t) {e : Fin
     (hWitness : v ∈ intermediateFieldSpan N e) : ∃ a : Fin r → Ω, (∀ i, a i ∈ N.1) ∧ v = ∑ i, a i • ∑ l, H i l • e l := by
   obtain ⟨g, hg, rfl⟩ := hWitness
   let φ : N.1 →+* Ω := N.1.val.toRingHom
-  let LocalModels : Matrix (Fin r) (Fin r) N.1 := Matrix.of fun i l => ⟨H i l, hH i l⟩
-  have hMapEq12 : LocalModels.map φ = H := by
+  let gradedMatrix : Matrix (Fin r) (Fin r) N.1 := Matrix.of fun i l => ⟨H i l, hH i l⟩
+  have hMapEq : gradedMatrix.map φ = H := by
     ext i l
     rfl
-  have hDetAux4 : H.det ≠ 0 := by
+  have hHDetNeZero : H.det ≠ 0 := by
     intro h
     obtain ⟨x, hx0, hx⟩ := Matrix.exists_vecMul_eq_zero_iff.mpr h
     apply hx0
@@ -108,18 +108,18 @@ theorem exists_integral_coords_of_mem (N : FiniteIntermediateField L t) {e : Fin
     have := congrFun hx l
     simp only [Matrix.vecMul, dotProduct, Pi.zero_apply] at this
     rw [this, zero_smul]
-  have hDetAux3 : LocalModels.det ≠ 0 := by
+  have hGradedDetNe : gradedMatrix.det ≠ 0 := by
     intro h
-    apply hDetAux4
-    rw [← hMapEq12]
-    have := RingHom.map_det φ LocalModels
+    apply hHDetNeZero
+    rw [← hMapEq]
+    have := RingHom.map_det φ gradedMatrix
     rw [h, map_zero] at this
     exact this.symm
-  let G : Matrix (Fin r) (Fin r) Ω := LocalModels⁻¹.map φ
+  let G : Matrix (Fin r) (Fin r) Ω := gradedMatrix⁻¹.map φ
   have hGH : G * H = 1 := by
-    rw [← hMapEq12, ← Matrix.map_mul, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hDetAux3)]
+    rw [← hMapEq, ← Matrix.map_mul, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hGradedDetNe)]
     exact Matrix.map_one φ (map_zero φ) (map_one φ)
-  refine ⟨fun i => ∑ l, g l * G l i, fun i => sum_mem fun l _ => mul_mem (hg l) (LocalModels⁻¹ l i).2, ?_⟩
+  refine ⟨fun i => ∑ l, g l * G l i, fun i => sum_mem fun l _ => mul_mem (hg l) (gradedMatrix⁻¹ l i).2, ?_⟩
   rw [sum_smul_matrix_sum]
   refine Finset.sum_congr rfl fun m _ => ?_
   congr 1

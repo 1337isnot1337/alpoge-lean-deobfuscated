@@ -98,7 +98,7 @@ private theorem top_fg_of_adjoin_eq_top {L K L' K' : Type} [Field L] [Field K] [
   obtain ⟨s, hs⟩ := hR
   refine ⟨s.image (algebraMap K K'), ?_⟩
   set F := IntermediateField.adjoin L' (↑(s.image (algebraMap K K')) : Set K') with hF
-  have hRF : ∀ r ∈ R, algebraMap K K' r ∈ F := by
+  have hRMemF : ∀ r ∈ R, algebraMap K K' r ∈ F := by
     intro r hr
     rw [← hs] at hr
     induction hr using Algebra.adjoin_induction with
@@ -114,7 +114,7 @@ private theorem top_fg_of_adjoin_eq_top {L K L' K' : Type} [Field L] [Field K] [
   rintro _ ⟨k, rfl⟩
   obtain ⟨a, b, -, rfl⟩ := IsFractionRing.div_surjective (A := R) k
   rw [map_div₀]
-  exact F.div_mem (hRF _ a.2) (hRF _ b.2)
+  exact F.div_mem (hRMemF _ a.2) (hRMemF _ b.2)
 
 open scoped IntermediateField.algebraAdjoinAdjoin in
 private theorem wedge_differentials_ne_zero {g : ℕ} {L' K' : Type} [Field L'] [CharZero L']
@@ -190,43 +190,43 @@ private theorem placeOrder_le_mul {L : Type} [Field L] [NumberField L]
   linarith
 
 public theorem logNorm_nonempty_of_normal : logNormNonemptyOfNormal := by
-  intro hG g L K _ _ _ _ m w L' _ _ _ K' _ _ _ _ _ _ w' hinj hadj hLiesOver
+  intro hG g L K _ _ _ _ m w L' _ _ _ K' _ _ _ _ _ _ w' hinj hadj hCompat
   set x' : Fin g → K' := fun j => algebraMap K K' (m.coord j : K) with hXPrimeEq
   have hx' : IsTranscendenceBasis L' x' :=
     transcendence_basis_base_change2 m.isTranscendenceBasis hinj hadj
   have hfg : (⊤ : IntermediateField L' K').FG :=
     top_fg_of_adjoin_eq_top m.ring m.toAlgebra2 m.isFractionRing hadj
   set N : L := (Ideal.absNorm w.asIdeal : L) with hNSpec
-  have hNBound : N ≠ 0 := by
+  have hNNe : N ≠ 0 := by
     rw [hNSpec, Nat.cast_ne_zero, Ne, Ideal.absNorm_eq_zero_iff]
     exact w.ne_bot
-  have hAbsNLe : w.valuation L N < 1 := by
+  have hValNLtOne : w.valuation L N < 1 := by
     have h := (w.valuation_lt_one_iff_mem (K := L) (Ideal.absNorm w.asIdeal : 𝓞 L)).2
       (Ideal.absNorm_mem _)
     simpa [hNSpec] using h
   set t : L' := algebraMap L L' N with htDef2
-  have hNeZero68 : t ≠ 0 := (map_ne_zero _).2 hNBound
-  have htv : w'.valuation L' t < 1 := (hLiesOver N).2 hAbsNLe
-  obtain ⟨O, hOpenAux4, hValuationRing, b, hNonneg6, hb⟩ := hG L' K' g x' hx' hfg w' t hNeZero68 htv
-  have hKappaBound : ∀ a : K', ∃ k : ℕ, algebraMap L K' (N ^ k) * a ∈ O := by
+  have hNeZero68 : t ≠ 0 := (map_ne_zero _).2 hNNe
+  have htv : w'.valuation L' t < 1 := (hCompat N).2 hValNLtOne
+  obtain ⟨O, hMemO, hOAux, b, hbProp, hb⟩ := hG L' K' g x' hx' hfg w' t hNeZero68 htv
+  have hDenomPow : ∀ a : K', ∃ k : ℕ, algebraMap L K' (N ^ k) * a ∈ O := by
     intro a
-    obtain ⟨k, hk⟩ := hValuationRing a
+    obtain ⟨k, hk⟩ := hOAux a
     refine ⟨k, ?_⟩
     rwa [IsScalarTower.algebraMap_apply L L' K', map_pow]
   set f' : K' := algebraMap K K' (m.coeff : K) with hDef13
-  have hfPrimeNe : f' ≠ 0 := by
+  have hFNe : f' ≠ 0 := by
     rw [hDef13]
     refine (map_ne_zero _).2 ?_
     exact_mod_cast m.coeff_ne_zero
-  have hNonzero5 : ∀ j, x' j ≠ 0 := fun j => hx'.1.ne_zero j
-  have hLambdaNonneg := wedge_differentials_ne_zero hx'
-  have hEvalEq6 : m.formIn2 L' K' =
+  have hXNe : ∀ j, x' j ≠ 0 := fun j => hx'.1.ne_zero j
+  have hFormNe := wedge_differentials_ne_zero hx'
+  have hFormEq : m.formIn2 L' K' =
       f' • exteriorPower.ιMulti K' g (fun j => KaehlerDifferential.D L' K' (x' j)) := rfl
-  refine ⟨_, O, hOpenAux4, hKappaBound, ?_, ?_, rfl⟩
-  · set u : Fin g → K'ˣ := fun j => Units.mk0 (x' j) (hNonzero5 j) with huEq
+  refine ⟨_, O, hMemO, hDenomPow, ?_, ?_, rfl⟩
+  · set u : Fin g → K'ˣ := fun j => Units.mk0 (x' j) (hXNe j) with huEq
     set P : K' := ∏ j, x' j with hPEq
-    have hP0 : P ≠ 0 := Finset.prod_ne_zero_iff.2 fun j _ => hNonzero5 j
-    have hlog : exteriorPower.ιMulti K' g
+    have hP0 : P ≠ 0 := Finset.prod_ne_zero_iff.2 fun j _ => hXNe j
+    have hLogFormEq : exteriorPower.ιMulti K' g
         (fun i => ((u i : K')⁻¹) • KaehlerDifferential.D L' K' (u i : K')) =
         P⁻¹ • exteriorPower.ιMulti K' g (fun j => KaehlerDifferential.D L' K' (x' j)) := by
       have := (exteriorPower.ιMulti K' g (M := Ω[K'⁄L'])).toMultilinearMap.map_smul_univ
@@ -234,43 +234,43 @@ public theorem logNorm_nonempty_of_normal : logNormNonemptyOfNormal := by
       simp only [AlternatingMap.coe_multilinearMap] at this
       simp only [huEq, Units.val_mk0, hPEq]
       rw [this, Finset.prod_inv_distrib]
-    obtain ⟨k, hk⟩ := hValuationRing (f' * P)
-    have hStrictAtK : algebraMap L' K' (t ^ k) ≠ 0 := (map_ne_zero _).2 (pow_ne_zero _ hNeZero68)
+    obtain ⟨k, hk⟩ := hOAux (f' * P)
+    have hTPowNe : algebraMap L' K' (t ^ k) ≠ 0 := (map_ne_zero _).2 (pow_ne_zero _ hNeZero68)
     refine ⟨_, (t ^ k)⁻¹, inv_ne_zero (pow_ne_zero _ hNeZero68),
       ⟨1, fun _ => _, fun _ => u, fun _ => hk, ?_⟩, rfl⟩
-    rw [hEvalEq6, Fin.sum_univ_one, hlog, smul_smul, smul_smul, map_inv₀]
+    rw [hFormEq, Fin.sum_univ_one, hLogFormEq, smul_smul, smul_smul, map_inv₀]
     congr 1
     field_simp
-  · obtain ⟨k, hk⟩ := hValuationRing (b * f'⁻¹)
+  · obtain ⟨k, hk⟩ := hOAux (b * f'⁻¹)
     set p : ℝ := (placeOrder2 w N : ℝ) with hpDef
     set q : ℝ := (placeOrder2 w' t : ℝ) with hqDef2
     have hp : 0 ≤ p := by
-      rw [hpDef]; exact_mod_cast placeOrder_nonneg w hNBound hAbsNLe.le
+      rw [hpDef]; exact_mod_cast placeOrder_nonneg w hNNe hValNLtOne.le
     have hq : 0 ≤ q := by
       rw [hqDef2]; exact_mod_cast placeOrder_nonneg w' hNeZero68 htv.le
     have hl : 0 ≤ Real.log (Ideal.absNorm w.asIdeal) := Real.log_natCast_nonneg _
     refine ⟨-((k * q) * p / q) * Real.log (Ideal.absNorm w.asIdeal), ?_⟩
     rintro s ⟨c, hc0, hc, rfl⟩
-    obtain ⟨a, haMemO, ha⟩ := hb _ _ hc
-    rw [hEvalEq6] at ha
-    have hfa2 : f' = algebraMap L' K' c * b * a := smul_left_injective K' hLambdaNonneg ha
+    obtain ⟨a, haMem, ha⟩ := hb _ _ hc
+    rw [hFormEq] at ha
+    have hFEq : f' = algebraMap L' K' c * b * a := smul_left_injective K' hFormNe ha
     have hc' : algebraMap L' K' c ≠ 0 := (map_ne_zero _).2 hc0
     have hmem : algebraMap L' K' (t ^ k / c) ∈ O := by
       have : algebraMap L' K' (t ^ k / c) = algebraMap L' K' (t ^ k) * (b * f'⁻¹) * a := by
-        rw [hfa2, map_div₀]
+        rw [hFEq, map_div₀]
         have ha0 : a ≠ 0 := by
           rintro rfl
-          exact hfPrimeNe (by rw [hfa2, mul_zero])
+          exact hFNe (by rw [hFEq, mul_zero])
         field_simp
       rw [this]
-      exact O.mul_mem _ _ hk haMemO
-    have hValEq := placeOrder_le_mul w' hc0 hNeZero68 k ((hOpenAux4 _).1 hmem)
-    have hOrderBound4 : (placeOrder2 w' c : ℝ) ≤ k * q := by
-      rw [hqDef2]; exact_mod_cast hValEq
+      exact O.mul_mem _ _ hk haMem
+    have hValBound := placeOrder_le_mul w' hc0 hNeZero68 k ((hMemO _).1 hmem)
+    have hOrderLe : (placeOrder2 w' c : ℝ) ≤ k * q := by
+      rw [hqDef2]; exact_mod_cast hValBound
     unfold normalizedLogAbs2
     rw [← htDef2]
     have key : (placeOrder2 w' c : ℝ) * p / q ≤ (k * q) * p / q :=
-      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hOrderBound4 hp) hq
+      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hOrderLe hp) hq
     rw [neg_mul, neg_mul]
     exact neg_le_neg (mul_le_mul_of_nonneg_right key hl)
 

@@ -158,17 +158,17 @@ private def CotangentGenerators.transfer (ω : CotangentGenerators ρ)
     have := ω.glue L x y ((tangent_iff_of_ideal_span_eq h x y).2 hxy) a b b'
     simp only [map_mul, aeval_C, mul_assoc, ← Finset.mul_sum]
     rw [mul_left_comm, this, mul_left_comm]
-  mvPolynomial_of_separately_polynomial L _ _ x y hxy := by
+  relationIff L _ _ x y hxy := by
     have hm' : algebraMap k L m ≠ 0 := (map_ne_zero_iff _ (algebraMap k L).injective).mpr hm
     simp only [map_mul, aeval_C, mul_assoc, ← Finset.mul_sum, mul_eq_zero, hm', false_or]
-    exact ω.mvPolynomial_of_separately_polynomial L x y ((tangent_iff_of_ideal_span_eq h x y).2 hxy)
+    exact ω.relationIff L x y ((tangent_iff_of_ideal_span_eq h x y).2 hxy)
 
 private lemma CotangentGenerators.closed_transfer (ω : CotangentGenerators ρ)
     (h : Ideal.span (Set.range ρ) = Ideal.span (Set.range ρ')) {m : k} (hm : m ≠ 0)
     (hω : ω.Closed2) : (ω.transfer h m hm).Closed2 := by
-  intro L _ _ x y y' hy hy' a b hb hyb hyOne
+  intro L _ _ x y y' hy hy' a b hb hyb hSpec
   have := hω L x y y' ((tangent_iff_of_ideal_span_eq h x y).2 hy)
-    ((tangent_iff_of_ideal_span_eq h x y').2 hy') a b hb hyb hyOne
+    ((tangent_iff_of_ideal_span_eq h x y').2 hy') a b hb hyb hSpec
   simp only [CotangentGenerators.transfer, pderiv_C_mul, map_mul, aeval_C, mul_assoc, ← Finset.mul_sum, this,
     mul_zero]
 
@@ -176,7 +176,7 @@ private lemma CotangentGenerators.mem_locus_of_transfer (ω : CotangentGenerator
     (h : Ideal.span (Set.range ρ) = Ideal.span (Set.range ρ')) {m : k} (hm : m ≠ 0) {E : Type}
     [Field E] [Algebra k E] {z : Fin (r + 1) → E} (hz : (ω.transfer h m hm).HasFullRankDifferentialModel z) :
     ω.HasFullRankDifferentialModel z := by
-  obtain ⟨b, K, _, _, ξ, hzb, hξ, hadj, hρ, hG, hpos, hSpan⟩ := hz
+  obtain ⟨b, K, _, _, ξ, hzb, hξ, hadj, hρ, hG, hpos, hSpanEq48⟩ := hz
   unfold CotangentGenerators.HasFullRankDifferentialModel
   refine ⟨b, K, inferInstance, inferInstance, ξ, hzb, hξ, hadj, ?_, hG, hpos, ?_⟩
   · have := forall_mem_iff_of_span_eq h
@@ -191,11 +191,11 @@ private lemma CotangentGenerators.mem_locus_of_transfer (ω : CotangentGenerator
       funext a
       simp only [CotangentGenerators.transfer, map_mul, map_C, aeval_C, mul_smul, Finset.smul_sum,
         algebraMap_smul]
-    rw [hWitness] at hSpan
+    rw [hWitness] at hSpanEq48
     change finrank E (Submodule.span E (Set.range fun a : Fin ω.g => algebraMap k E m • ∑ l,
-      aeval ξ (map (algebraMap k E) (ω.c a b l)) • KaehlerDifferential.D E K (ξ l))) = _ at hSpan
+      aeval ξ (map (algebraMap k E) (ω.c a b l)) • KaehlerDifferential.D E K (ξ l))) = _ at hSpanEq48
     rwa [← Set.smul_set_range,
-      Submodule.span_smul_eq_of_isUnit _ _ (isUnit_iff_ne_zero.mpr he)] at hSpan
+      Submodule.span_smul_eq_of_isUnit _ _ (isUnit_iff_ne_zero.mpr he)] at hSpanEq48
 
 end Transfer
 
@@ -206,9 +206,9 @@ private lemma sum_log_abs_norm_le_finrank_mul_log2 {F : Type} [Field F] [NumberF
     (T : Finset (HeightOneSpectrum (𝓞 F))) {m : ℕ} (hm : 0 < m)
     (hT : ∀ v ∈ T, (m : 𝓞 F) ∈ v.asIdeal) :
     ∑ v ∈ T, Real.log (Ideal.absNorm v.asIdeal) ≤ finrank ℚ F * Real.log m := by
-  have hNonzero : ∀ v ∈ T, ((Ideal.absNorm v.asIdeal : ℕ) : ℝ) ≠ 0 := fun v _ => by
+  have hAbsNormNeZero : ∀ v ∈ T, ((Ideal.absNorm v.asIdeal : ℕ) : ℝ) ≠ 0 := fun v _ => by
     exact_mod_cast (Ideal.absNorm_eq_zero_iff.not.mpr v.ne_bot)
-  rw [← Real.log_prod hNonzero, ← Real.log_pow]
+  rw [← Real.log_prod hAbsNormNeZero, ← Real.log_pow]
   have hdvd : ∏ v ∈ T, v.asIdeal ∣ Ideal.span {(m : 𝓞 F)} := by
     refine Finset.prod_dvd_of_coprime (fun v _ w _ hvw => ?_) fun v hWitness => ?_
     · have := v.isMaximal
@@ -220,7 +220,7 @@ private lemma sum_log_abs_norm_le_finrank_mul_log2 {F : Type} [Field F] [NumberF
     (Ideal.absNorm_dvd_absNorm_of_le (Ideal.le_of_dvd hdvd))
   rw [map_prod, Ideal.absNorm_span_natCast, NumberField.RingOfIntegers.rank] at hle
   apply Real.log_le_log
-    (Finset.prod_pos fun v hWitness => lt_of_le_of_ne (Nat.cast_nonneg _) (hNonzero v hWitness).symm)
+    (Finset.prod_pos fun v hWitness => lt_of_le_of_ne (Nat.cast_nonneg _) (hAbsNormNeZero v hWitness).symm)
   exact_mod_cast hle
 
 private lemma logNumeratorSupport_natCast_mul_le {r : ℕ} {F : Type} [Field F] [NumberField F]
@@ -232,7 +232,7 @@ private lemma logNumeratorSupport_natCast_mul_le {r : ℕ} {F : Type} [Field F] 
     ∃ b, v.valuation F ((m : F) * t) < v.valuation F (z b) ^ e}
   set B := {v : HeightOneSpectrum (𝓞 F) | ∃ b, v.valuation F t < v.valuation F (z b) ^ e}
   have hf : ∀ v, 0 ≤ f v := fun v => Real.log_natCast_nonneg _
-  have hlog : 0 ≤ finrank ℚ F * Real.log m :=
+  have hFinrankLogNonneg : 0 ≤ finrank ℚ F * Real.log m :=
     mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg _)
   have hBA : B ⊆ A := by
     rintro v ⟨b, hb⟩
@@ -244,11 +244,11 @@ private lemma logNumeratorSupport_natCast_mul_le {r : ℕ} {F : Type} [Field F] 
     rintro v ⟨b, hb⟩ hWitness
     rw [← valuation_lt_one_iff_mem (K := F)]
     by_contra h1
-    have hFirst : 1 ≤ v.valuation F (m : F) := by simpa using not_lt.mp h1
+    have hOneLeVal : 1 ≤ v.valuation F (m : F) := by simpa using not_lt.mp h1
     apply hWitness
     refine ⟨b, lt_of_le_of_lt ?_ hb⟩
     rw [map_mul]
-    exact le_mul_of_one_le_left' hFirst
+    exact le_mul_of_one_le_left' hOneLeVal
   change ∑ᶠ v ∈ A, f v ≤ ∑ᶠ v ∈ B, f v + _
   have hB0 : 0 ≤ ∑ᶠ v ∈ B, f v := finsum_nonneg fun v => finsum_nonneg fun _ => hf v
   by_cases hA : A.Finite
@@ -293,9 +293,9 @@ private lemma exists_finite_scaled_data_of_size {k : Type} [Field k] [NumberFiel
     {ρ : ι → MvPolynomial (Fin (r + 1)) k} {θ : k} (hθ : IntermediateField.adjoin ℚ {θ} = ⊤)
     {μ : MvPolynomial Unit ℤ} (hμ0 : μ ≠ 0) (hμ : aeval (fun _ => θ) μ = 0) (ω : CotangentGenerators ρ)
     (g₀ : ℕ) :
-    ∃ (S : Finset ι) (m₁ : ℕ) (hSpan : Ideal.span (Set.range ρ) =
+    ∃ (S : Finset ι) (m₁ : ℕ) (hSpanEq48 : Ideal.span (Set.range ρ) =
         Ideal.span (Set.range fun i : S => C (m₁ : k) * ρ i)) (m : k) (hm : m ≠ 0) (g : ℕ),
-      g₀ ≤ g ∧ DataOfSize2 g θ (fun i : S => C (m₁ : k) * ρ i) (ω.transfer hSpan m hm) := by
+      g₀ ≤ g ∧ DataOfSize2 g θ (fun i : S => C (m₁ : k) * ρ i) (ω.transfer hSpanEq48 m hm) := by
   classical
   obtain ⟨S, hS⟩ := exists_finset_same_ideal_span ρ
   obtain ⟨m₁, hm₁, hq₁⟩ := exists_common_scaled_specialisations θ hθ fun i : S => ρ i
@@ -303,7 +303,7 @@ private lemma exists_finite_scaled_data_of_size {k : Type} [Field k] [NumberFiel
   obtain ⟨m₂, hm₂, hq₂⟩ := exists_common_scaled_specialisations θ hθ
     fun x : Fin ω.g × Fin (r + 1) × Fin (r + 1) => ω.c x.1 x.2.1 x.2.2
   choose q₂ hq₂ using hq₂
-  have hSpan : Ideal.span (Set.range ρ) =
+  have hSpanEq48 : Ideal.span (Set.range ρ) =
       Ideal.span (Set.range fun i : S => C (m₁ : k) * ρ i) := by
     rw [ideal_span_mul_nonzero_const _ (Nat.cast_ne_zero.mpr hm₁.ne'), hS]
   let g := g₀ + size μ + ∑ i, size (q₁ i) + ∑ x, size (q₂ x) + S.card + (r + 1) + ω.M + ω.g
@@ -313,7 +313,7 @@ private lemma exists_finite_scaled_data_of_size {k : Type} [Field k] [NumberFiel
   have h₂ : ∀ x, size (q₂ x) ≤ g := fun x => by
     have := Finset.single_le_sum (fun j _ => Nat.zero_le (size (q₂ j))) (Finset.mem_univ x)
     omega
-  refine ⟨S, m₁, hSpan, m₂, Nat.cast_ne_zero.mpr hm₂.ne', g, by omega, hθ,
+  refine ⟨S, m₁, hSpanEq48, m₂, Nat.cast_ne_zero.mpr hm₂.ne', g, by omega, hθ,
     ⟨μ, hμ0, bounded_of_size_le (by omega), hμ⟩, by simp only [Fintype.card_coe]; omega,
     by omega, by simp only [CotangentGenerators.transfer]; omega, by simp only [CotangentGenerators.transfer]; omega,
     fun i => ⟨q₁ i, bounded_of_size_le (h₁ i), hq₁ i⟩,
@@ -326,38 +326,38 @@ theorem height_off_divisor_of_support_bound (A : ℕ → ℕ) (B : ℕ → ℕ �
   classical
   intro k _ _ r ι ρ deg hIndexWeightEq ⟨ω⟩ s e he hs d
   obtain ⟨θ, hθ, μ, hμ0, hμ⟩ := exists_primitive_element_with_int_relation k
-  obtain ⟨m₃, hmThreeBound, q₃, hThirdAux⟩ := exists_scaled_polynomial_specialisation θ hθ s
-  obtain ⟨S, m₁, hSpan, m, hm, g, hg, hData4⟩ := exists_finite_scaled_data_of_size hθ hμ0 hμ ω (size q₃ + e)
-  have hhom : (specialise2 θ q₃).IsHomogeneous e := by rw [hThirdAux]; exact hs.C_mul _
-  refine ⟨A g + A g * d * Real.log m₃ + B g d, fun F _ _ _ hDiff z hz hAtomCount2 => ?_⟩
-  have hVal2 : aeval z (specialise2 θ q₃) = (m₃ : F) * aeval z s := by simp [hThirdAux]
+  obtain ⟨m₃, hm3, q₃, hq3Eq⟩ := exists_scaled_polynomial_specialisation θ hθ s
+  obtain ⟨S, m₁, hSpanEq48, m, hm, g, hg, hBound108⟩ := exists_finite_scaled_data_of_size hθ hμ0 hμ ω (size q₃ + e)
+  have hhom : (specialise2 θ q₃).IsHomogeneous e := by rw [hq3Eq]; exact hs.C_mul _
+  refine ⟨A g + A g * d * Real.log m₃ + B g d, fun F _ _ _ hF5 z hz hzSpec => ?_⟩
+  have hAevalScaled : aeval z (specialise2 θ q₃) = (m₃ : F) * aeval z s := by simp [hq3Eq]
   have hsz' : aeval z (specialise2 θ q₃) ≠ 0 := by
-    rw [hVal2]; exact mul_ne_zero (Nat.cast_ne_zero.mpr hmThreeBound.ne') hAtomCount2
-  have hMainBound := h g k θ r S (fun i : S => C (m₁ : k) * ρ i) (fun i => deg i)
-    (fun i => (hIndexWeightEq i).C_mul _) (ω.transfer hSpan m hm) hData4 q₃ e
+    rw [hAevalScaled]; exact mul_ne_zero (Nat.cast_ne_zero.mpr hm3.ne') hzSpec
+  have hApplied10 := h g k θ r S (fun i : S => C (m₁ : k) * ρ i) (fun i => deg i)
+    (fun i => (hIndexWeightEq i).C_mul _) (ω.transfer hSpanEq48 m hm) hBound108 q₃ e
     (bounded_of_size_le (by omega)) he (by omega) hhom F z (fun i => by simp [hz]) hsz'
-  have hCount := logNumeratorSupport_natCast_mul_le z (aeval z s) e hmThreeBound
-  rw [hVal2] at hMainBound
-  rw [hDiff] at hMainBound hCount
+  have hScaledSpec := logNumeratorSupport_natCast_mul_le z (aeval z s) e hm3
+  rw [hAevalScaled] at hApplied10
+  rw [hF5] at hApplied10 hScaledSpec
   have hL := log_abs_discr_nonneg15 F
-  have hDataZ := logNumeratorSupport_nonneg z (aeval z s) e
+  have hAevalProp := logNumeratorSupport_nonneg z (aeval z s) e
   have hlm : 0 ≤ Real.log m₃ := Real.log_natCast_nonneg _
   have hA : (0 : ℝ) ≤ A g := Nat.cast_nonneg _
   have hB : (0 : ℝ) ≤ B g d := Nat.cast_nonneg _
   have hd : (0 : ℝ) ≤ d := Nat.cast_nonneg _
-  have hAConditions : 0 ≤ (A g : ℝ) * d * Real.log m₃ := by positivity
-  nlinarith [mul_le_mul_of_nonneg_left hCount hA, mul_nonneg hAConditions (add_nonneg hDataZ hL),
-    mul_nonneg hA (add_nonneg hDataZ hL), mul_nonneg hB hDataZ, mul_nonneg hA hDataZ]
+  have hMulLogNonneg : 0 ≤ (A g : ℝ) * d * Real.log m₃ := by positivity
+  nlinarith [mul_le_mul_of_nonneg_left hScaledSpec hA, mul_nonneg hMulLogNonneg (add_nonneg hAevalProp hL),
+    mul_nonneg hA (add_nonneg hAevalProp hL), mul_nonneg hB hAevalProp, mul_nonneg hA hAevalProp]
 
 theorem height_outside_locus_of_conductor (B : ℕ → ℕ → ℕ) (h : UniformHeightConductorBound B) : HeightBoundOutsideLocus := by
   classical
   intro k _ _ r ι ρ deg hIndexWeightEq ω hω d
   obtain ⟨θ, hθ, μ, hμ0, hμ⟩ := exists_primitive_element_with_int_relation k
-  obtain ⟨S, m₁, hSpan, m, hm, g, -, hData4⟩ := exists_finite_scaled_data_of_size hθ hμ0 hμ ω 0
-  refine ⟨B g d, fun F _ _ _ hDiff z hZero hz homogeneous_eq_span_variable_pow => ?_⟩
-  have hMainBound := h g k θ r S (fun i : S => C (m₁ : k) * ρ i) (fun i => deg i)
-    (fun i => (hIndexWeightEq i).C_mul _) (ω.transfer hSpan m hm) (ω.closed_transfer hSpan hm hω) hData4 F
-    z hZero (fun i => by simp [hz]) fun h' => homogeneous_eq_span_variable_pow (ω.mem_locus_of_transfer hSpan hm h')
-  rwa [hDiff] at hMainBound
+  obtain ⟨S, m₁, hSpanEq48, m, hm, g, -, hBound108⟩ := exists_finite_scaled_data_of_size hθ hμ0 hμ ω 0
+  refine ⟨B g d, fun F _ _ _ hF5 z hzProp hz hzCond => ?_⟩
+  have hApplied10 := h g k θ r S (fun i : S => C (m₁ : k) * ρ i) (fun i => deg i)
+    (fun i => (hIndexWeightEq i).C_mul _) (ω.transfer hSpanEq48 m hm) (ω.closed_transfer hSpanEq48 hm hω) hBound108 F
+    z hzProp (fun i => by simp [hz]) fun h' => hzCond (ω.mem_locus_of_transfer hSpanEq48 hm h')
+  rwa [hF5] at hApplied10
 
 end ArithmeticResults.GeneratedCotangent2

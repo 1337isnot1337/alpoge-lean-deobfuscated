@@ -40,7 +40,7 @@ private theorem eval_at_root_dvd_quotientNorm (c h : W[X]) (hc : c.Monic) {d : �
     Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self _)
   set M := π.mapMatrix (quotientMulMatrix c d h)
   set v : Fin d → _ := fun i => π (ρ ^ (i : ℕ))
-  have hWitness : Matrix.vecMul v M = 0 := by
+  have hVecMul : Matrix.vecMul v M = 0 := by
     funext j
     have hj := eval_eq_sum_modByMonic_at_root c (X ^ (j : ℕ) * h) hc hd hDPos13 ρ hρ
     simp only [eval_mul, eval_pow, eval_X] at hj
@@ -51,11 +51,11 @@ private theorem eval_at_root_dvd_quotientNorm (c h : W[X]) (hc : c.Monic) {d : �
       exact Finset.sum_congr rfl fun i _ => mul_comm _ _
     rw [this, map_mul, hs, mul_zero]
     rfl
-  have hDetAux4 : M.det • v = 0 := by
-    have := congrArg (fun w => Matrix.vecMul w M.adjugate) hWitness
+  have hDetSmul : M.det • v = 0 := by
+    have := congrArg (fun w => Matrix.vecMul w M.adjugate) hVecMul
     simpa [Matrix.vecMul_vecMul, Matrix.mul_adjugate, Matrix.vecMul_smul] using this
   have h0 : M.det = 0 := by
-    have := congrFun hDetAux4 ⟨0, hDPos13⟩
+    have := congrFun hDetSmul ⟨0, hDPos13⟩
     simpa [v] using this
   have : π (resultantDet c d h) = 0 := by
     rw [resultantDet, RingHom.map_det]
@@ -91,13 +91,13 @@ private theorem aeval_partial_homogenize {ι W : Type} [CommRing W] (T : ι → 
   have hle : markedDegree T m ≤ D := Finset.le_sup hm
   rw [Finsupp.prod_add_index' (by simp) (by intros; rw [pow_add]),
     Finsupp.prod_single_index (by simp)]
-  have hProdBound : (m.prod fun i k => (if T i then f i * u else f i) ^ k) =
+  have hProdEq : (m.prod fun i k => (if T i then f i * u else f i) ^ k) =
       (m.prod fun i k => f i ^ k) * u ^ markedDegree T m := by
     simp only [Finsupp.prod, markedDegree, Finsupp.sum, ← Finset.prod_pow_eq_pow_sum,
       ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun i _ => ?_
     split_ifs <;> simp [mul_pow]
-  rw [hProdBound]
+  rw [hProdEq]
   have hD : f n ^ D = f n ^ (D - markedDegree T m) * f n ^ markedDegree T m := by
     rw [← pow_add, Nat.sub_add_cancel hle]
   have hu' : f n ^ markedDegree T m * u ^ markedDegree T m = 1 := by
@@ -207,60 +207,60 @@ private theorem frobenius_bezout_sum_ne_zero {K ι : Type} [Field K] [Fintype ι
 
 theorem eventual_atlas_eval_ne_zero : normLiftNonvanishing := by
   intro 𝒞 d₀ d' g e b a a' a₀ α
-  refine ⟨0, fun p _ _ _ P hP R hR x ρ hComponents hunit hsplit hP0 => ?_⟩
+  refine ⟨0, fun p _ _ _ P hP R hR x ρ hRho hunit hsplit hP0 => ?_⟩
   classical
   have hu := isUnit_iff_ne_zero.mp hunit
   simp only [nondegeneracyPoly, map_mul, Fintype.prod_bool, aeval_X, WittVector.mul_coeff_zero,
     mul_ne_zero_iff] at hu
-  obtain ⟨⟨⟨⟨⟨⟨hFunction, h_df⟩, hDerivativeAux⟩, ⟨⟨_, hA⟩, hG⟩, _⟩, haAux3⟩, hDeltaAux5⟩, _⟩ := hu
+  obtain ⟨⟨⟨⟨⟨⟨hFunction, h_df⟩, hDerivativeAux⟩, ⟨⟨_, hA⟩, hG⟩, _⟩, haAux⟩, hDeltaAux⟩, _⟩ := hu
   have hu₁ : IsUnit (x (den true)) := WittVector.isUnit_of_coeff_zero_ne_zero _ hFunction
   have hu₂ : IsUnit (x (den false)) := WittVector.isUnit_of_coeff_zero_ne_zero _ h_df
   have hu₃ : IsUnit (x sharedDen) := WittVector.isUnit_of_coeff_zero_ne_zero _ hDerivativeAux
-  have hRel : ∀ i, aeval x (homogenizeAll (copyEquation (𝒞 := 𝒞) (d₀ := d₀) (d' := d') g true i))
-      = 0 := fun i => hComponents (Sum.inl (true, i))
-  obtain ⟨-, -, hEstimate10⟩ := hR
-  rw [hEstimate10 (PrimeCoordinates.PrimeFieldClosure p) x ρ hRel (isUnit_iff_ne_zero.mpr hFunction) hsplit]
+  have hAevalTrue : ∀ i, aeval x (homogenizeAll (copyEquation (𝒞 := 𝒞) (d₀ := d₀) (d' := d') g true i))
+      = 0 := fun i => hRho (Sum.inl (true, i))
+  obtain ⟨-, -, hRoot⟩ := hR
+  rw [hRoot (PrimeCoordinates.PrimeFieldClosure p) x ρ hAevalTrue (isUnit_iff_ne_zero.mpr hFunction) hsplit]
   have hMonic51 : ((extMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') true).map (evalAtPoint3 x)).Monic := by
     rw [hsplit]
     exact Polynomial.monic_prod_of_monic _ _ fun σ _ => Polynomial.monic_X_sub_C _
   have hIndexWeightEq : ((extMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') true).map (evalAtPoint3 x)).natDegree = d' := by
     rw [hsplit, Polynomial.natDegree_prod_of_monic _ _ fun σ _ => Polynomial.monic_X_sub_C _]
     simp
-  have hRoot5 : ∀ σ, ((extMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') true).map (evalAtPoint3 x)).eval (ρ σ)
+  have hEvalRho : ∀ σ, ((extMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') true).map (evalAtPoint3 x)).eval (ρ σ)
       = 0 := fun σ => by
     rw [hsplit, Polynomial.eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ σ) (by simp)
   refine mul_ne_zero (pow_ne_zero _ hFunction) (Finset.prod_ne_zero_iff.mpr fun σ _ => ?_)
   have hDPos13 : 0 < d' := Fin.pos σ
-  have nz := fun H hN => atlas_root_eval_of_unit_denominators x hu₁ hu₂ hu₃ (ρ σ) hMonic51 hIndexWeightEq hDPos13 (hRoot5 σ) H hN
-  have formula_eq_zero := fun F hF => atlas_root_norm_of_unit_denominators x hu₁ hu₂ hu₃ (ρ σ) hMonic51 hIndexWeightEq hDPos13 (hRoot5 σ) F hF
-  have hAEval := nz _ hA
-  rw [Polynomial.map_comp, Polynomial.eval_comp] at hAEval
-  have hConstantCoeffNeZero : (copyPointAt true x (ρ σ) (Sum.inl a₀)).coeff 0 ≠ 0 := nz _ haAux3
+  have nz := fun H hN => atlas_root_eval_of_unit_denominators x hu₁ hu₂ hu₃ (ρ σ) hMonic51 hIndexWeightEq hDPos13 (hEvalRho σ) H hN
+  have hApply := fun F hF => atlas_root_norm_of_unit_denominators x hu₁ hu₂ hu₃ (ρ σ) hMonic51 hIndexWeightEq hDPos13 (hEvalRho σ) F hF
+  have hNz := nz _ hA
+  rw [Polynomial.map_comp, Polynomial.eval_comp] at hNz
+  have hCoeffNe : (copyPointAt true x (ρ σ) (Sum.inl a₀)).coeff 0 ≠ 0 := nz _ haAux
   have hrel : ∀ G ∈ 𝒞.idealGenerators, aeval (copyPointAt true x (ρ σ)) G = 0 := fun G hG => by
-    have := formula_eq_zero _ fun k => hComponents (Sum.inl (true, Sum.inr (Sum.inl (⟨G, hG⟩, k))))
+    have := hApply _ fun k => hRho (Sum.inl (true, Sum.inr (Sum.inl (⟨G, hG⟩, k))))
     rwa [eval_map_chart_substitution] at this
-  have hPoint4 : 𝒞.IsPoint2 (copyPointAt true x (ρ σ)) := by
+  have hCriterion : 𝒞.IsPoint2 (copyPointAt true x (ρ σ)) := by
     refine ⟨fun G hG => ?_, α, isUnit_iff_ne_zero.mpr ?_⟩
-    · have hSpan : Ideal.span (𝒞.idealGenerators : Set (MvPolynomial (𝒞.θ ⊕ 𝒞.η) ℤ)) = 𝒞.I :=
+    · have hSpanEq : Ideal.span (𝒞.idealGenerators : Set (MvPolynomial (𝒞.θ ⊕ 𝒞.η) ℤ)) = 𝒞.I :=
         Classical.choose_spec (IsNoetherian.noetherian 𝒞.I)
       have hle : Ideal.span (𝒞.idealGenerators : Set (MvPolynomial (𝒞.θ ⊕ 𝒞.η) ℤ)) ≤
           RingHom.ker (aeval (copyPointAt true x (ρ σ))) :=
         Ideal.span_le.mpr fun G' hG' => RingHom.mem_ker.mpr (hrel G' hG')
-      exact RingHom.mem_ker.mp (hle (by rw [hSpan]; exact hG))
-    · have := nz _ hDeltaAux5
+      exact RingHom.mem_ker.mp (hle (by rw [hSpanEq]; exact hG))
+    · have := nz _ hDeltaAux
       rwa [eval_map_chart_substitution] at this
-  have hbz := formula_eq_zero _ fun k => hComponents (Sum.inl (true, Sum.inr (Sum.inr k)))
+  have hbz := hApply _ fun k => hRho (Sum.inl (true, Sum.inr (Sum.inr k)))
   simp only [Polynomial.map_sub, Polynomial.map_sum, Polynomial.map_mul, Polynomial.map_pow,
     Polynomial.eval_sub, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_pow,
     eval_map_chart_substitution] at hbz
-  have hConstantCoeffEq := congrArg WittVector.constantCoeff hbz
-  simp only [map_sub, map_sum, map_mul, map_pow, map_zero, sub_eq_zero] at hConstantCoeffEq
+  have hConstCoeff := congrArg WittVector.constantCoeff hbz
+  simp only [map_sub, map_sum, map_mul, map_pow, map_zero, sub_eq_zero] at hConstCoeff
   have hG₀ := nz _ hG
   obtain ⟨f₀, hf₀⟩ := hP0 σ
-  have hRatio19 := (hP.2 (PrimeCoordinates.PrimeFieldClosure p) (copyPointAt true x (ρ σ)) hPoint4).1
-  refine mul_ne_zero (mul_ne_zero (pow_ne_zero _ hAEval) (pow_ne_zero _ ?_)) (pow_ne_zero _ hConstantCoeffNeZero)
+  have hRatio19 := (hP.2 (PrimeCoordinates.PrimeFieldClosure p) (copyPointAt true x (ρ σ)) hCriterion).1
+  refine mul_ne_zero (mul_ne_zero (pow_ne_zero _ hNz) (pow_ne_zero _ ?_)) (pow_ne_zero _ hCoeffNe)
   exact frobenius_bezout_sum_ne_zero p g _
-    (fun f => (aeval (copyPointAt true x (ρ σ)) (𝒞.W f)).coeff 0) _ _ hG₀ hConstantCoeffEq hRatio19 f₀ hf₀
+    (fun f => (aeval (copyPointAt true x (ρ σ)) (𝒞.W f)).coeff 0) _ _ hG₀ hConstCoeff hRatio19 f₀ hf₀
 
 end ArithmeticCore.AbelianHeights2

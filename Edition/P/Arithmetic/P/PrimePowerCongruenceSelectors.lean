@@ -39,24 +39,24 @@ theorem exists_prime_power_selector (S : Finset (HeightOneSpectrum (𝓞 F))) (e
       ∀ y ∈ v.asIdeal ^ (multiplicity v.asIdeal (Ideal.span {a}) + e v),
         ε * y ∈ Ideal.span {a} * ∏ w ∈ S, w.asIdeal ^ e w := by
   classical
-  obtain ⟨L, hL, hvProp⟩ := exists_prime_power_factor_span v ha
+  obtain ⟨L, hL, hLSpec⟩ := exists_prime_power_factor_span v ha
   obtain ⟨Q, hQ⟩ : ∃ Q : Ideal (𝓞 F), Q = ∏ w ∈ S.erase v, w.asIdeal ^ e w := ⟨_, rfl⟩
   have hcop : IsCoprime (L * Q) (v.asIdeal ^ e v) := by
-    refine IsCoprime.mul_left (isCoprime_prime_pow_of_not_le v hvProp _) ?_
+    refine IsCoprime.mul_left (isCoprime_prime_pow_of_not_le v hLSpec _) ?_
     rw [hQ]
     refine IsCoprime.prod_left fun w hw => ?_
     exact HeightOneSpectrum.isCoprime_pow_of_ne w v (Finset.ne_of_mem_erase hw) _ _
   have h1 : (1 : 𝓞 F) ∈ L * Q ⊔ v.asIdeal ^ e v := by
     rw [hcop.sup_eq]; exact Submodule.mem_top
-  obtain ⟨ε, hε, b, hb, hEpsSq⟩ := Submodule.mem_sup.1 h1
+  obtain ⟨ε, hε, b, hb, hSum⟩ := Submodule.mem_sup.1 h1
   refine ⟨ε, ?_, ?_, ?_⟩
-  · have : 1 - ε = b := by rw [← hEpsSq]; ring
+  · have : 1 - ε = b := by rw [← hSum]; ring
     rw [this]; exact hb
   · intro w hw hwv
-    have hPowNonnegQ : Q ≤ w.asIdeal ^ e w := by
+    have hQLe : Q ≤ w.asIdeal ^ e w := by
       rw [hQ]
       exact Ideal.le_of_dvd (Finset.dvd_prod_of_mem (fun w => w.asIdeal ^ e w) (Finset.mem_erase.2 ⟨hwv, hw⟩))
-    exact hPowNonnegQ ((show L * Q ≤ Q from Ideal.mul_le_right) hε)
+    exact hQLe ((show L * Q ≤ Q from Ideal.mul_le_right) hε)
   · intro y hy
     have hmem : ε * y ∈ (L * Q) * v.asIdeal ^ (multiplicity v.asIdeal (Ideal.span {a}) + e v) :=
       Ideal.mul_mem_mul hε hy

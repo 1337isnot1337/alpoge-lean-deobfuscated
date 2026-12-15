@@ -83,9 +83,9 @@ private lemma range_rowCombination_le_cone {y : ComplexVec N} (hy : y ∈ C.peri
 
 private lemma finrank_tangent_space (hC : ConeGeometry3) {y : ComplexVec N} (hy : y ∈ C.periodPoints2) :
     finrank ℂ (tangentSubmodule2 C.toCone y) = n + 1 := by
-  obtain ⟨-, ⟨V, hV⟩, hSpan, -⟩ := ((hC N n C.toCone).2.2 y hy)
+  obtain ⟨-, ⟨V, hV⟩, hTangentSpan2, -⟩ := ((hC N n C.toCone).2.2 y hy)
   have h : tangentSubmodule2 C.toCone y = Submodule.span ℂ (Set.range (Fin.cons y V : Fin (n + 1) → ComplexVec N)) :=
-    le_antisymm (fun W hW => hSpan _ hV W hW)
+    le_antisymm (fun W hW => hTangentSpan2 _ hV W hW)
       (Submodule.span_le.mpr (Set.range_subset_iff.mpr fun a => hV.2.1 a))
   rw [h, finrank_span_eq_card hV.2.2, Fintype.card_fin]
 
@@ -177,8 +177,8 @@ private lemma exists_value_frame {y : ComplexVec N} (hy : y ∈ C.periodPoints2)
       obtain ⟨x, hx⟩ := exists_linearIndependent_snoc_of_lt_finrank hv' hlt
       obtain ⟨d, hd⟩ := LinearMap.mem_range.mp x.2
       refine ⟨Fin.snoc c d, ?_⟩
-      have hMapEq12 := hx.map' W.subtype (Submodule.ker_subtype W)
-      convert hMapEq12 using 1
+      have hMapIndep := hx.map' W.subtype (Submodule.ker_subtype W)
+      convert hMapIndep using 1
       funext a
       rw [Fin.cons_snoc_eq_snoc_cons]
       refine Fin.lastCases ?_ (fun i => ?_) a
@@ -244,7 +244,7 @@ private lemma regular_smul (hC : ConeGeometry3) {y : ComplexVec N} (hy : y ∈ C
   obtain ⟨c, rfl⟩ := LinearMap.mem_range.mp hmem
   refine ⟨(a ^ C.e)⁻¹ • c, ?_⟩
   funext l
-  have hPowBound8 : a ^ C.e ≠ 0 := pow_ne_zero _ ha
+  have hPowNeZero : a ^ C.e ≠ 0 := pow_ne_zero _ ha
   simp only [row_combination_map_apply, evalFieldCombination, Pi.smul_apply, smul_eq_mul,
     ArithmeticCore.Hyperbolic2.PolynomialGradientEuler.eval_smul_of_is_homogeneous17 (C.degrees.1 _ l)]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -297,41 +297,41 @@ private lemma exists_local_frame_bound (hG : GramExistenceAndDeterminantChange) 
   have hVc : Continuous fun x => C.valueFrame x c := C.continuous_value_frame c
   have hq : Continuous fun x => normSq2 x ^ ((n + 1) * C.k) * blockMinGram (F x) :=
     (continuous_sq_norm.pow _).mul (continuous_gram_det.comp hFc)
-  have hAevalY : 0 < blockMinGram (F y) := ((hG N (n + 1)).1 (F y)).2.1.mpr ((C.regular_iff_field_frame hC hc).mp hy).2.2
+  have hFPos : 0 < blockMinGram (F y) := ((hG N (n + 1)).1 (F y)).2.1.mpr ((C.regular_iff_field_frame hC hc).mp hy).2.2
   have hYGood : 0 < blockMinGram (C.valueFrame y c) := ((hG C.P (n + 1)).1 _).2.1.mpr hc.2
   have hny : 0 < normSq2 y := sq_norm_pos_of_ne_zero hy.1.1
   set g := blockMinGram (C.valueFrame y c)
   set q := normSq2 y ^ ((n + 1) * C.k) * blockMinGram (F y)
-  have hQPos2 : 0 < q := mul_pos (pow_pos hny _) hAevalY
+  have hqPos : 0 < q := mul_pos (pow_pos hny _) hFPos
   refine ⟨Real.log (2 * (|g| + 1) / q), ?_⟩
-  have hExp : Real.exp (Real.log (2 * (|g| + 1) / q)) = 2 * (|g| + 1) / q := Real.exp_log (by positivity)
+  have hExpLog : Real.exp (Real.log (2 * (|g| + 1) / q)) = 2 * (|g| + 1) / q := Real.exp_log (by positivity)
   have h1 : ∀ᶠ x in 𝓝 y, 0 < blockMinGram (C.valueFrame x c) :=
     continuousAt_const.eventually_lt (continuous_gram_det.comp hVc).continuousAt hYGood
   have h2 : ∀ᶠ x in 𝓝 y, blockMinGram (C.valueFrame x c) <
       Real.exp (Real.log (2 * (|g| + 1) / q)) * (normSq2 x ^ ((n + 1) * C.k) * blockMinGram (F x)) := by
     refine (continuous_gram_det.comp hVc).continuousAt.eventually_lt (continuousAt_const.mul hq.continuousAt) ?_
     show g < Real.exp (Real.log (2 * (|g| + 1) / q)) * q
-    rw [hExp, div_mul_cancel₀ _ hQPos2.ne']
+    rw [hExpLog, div_mul_cancel₀ _ hqPos.ne']
     linarith [le_abs_self g]
   filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds h1, nhdsWithin_le_nhds h2] with x hx h1x hXSqBound
   intro b
-  obtain ⟨d, hDf2, hWeightEq⟩ := C.exists_euler_coefficients hx
+  obtain ⟨d, hdCoeff, hdEuler⟩ := C.exists_euler_coefficients hx
   have hbx : C.IsPolyBasis x c := ⟨hx, ((hG C.P (n + 1)).1 _).2.1.mp h1x⟩
   have hmem : ∀ a, C.valueFrame x b a ∈ Submodule.span ℂ (Set.range (C.valueFrame x c)) := by
     intro a
-    rw [C.span_value_frame_eq_range hbx, C.value_frame_eq_cons_combination hWeightEq b]
+    rw [C.span_value_frame_eq_range hbx, C.value_frame_eq_cons_combination hdEuler b]
     exact LinearMap.mem_range_self _ _
   choose M hM using fun a => (Submodule.mem_span_range_iff_exists_fun ℂ).mp (hmem a)
   have hRowExpansion : C.valueFrame x b = fun a => ∑ e, M a e • C.valueFrame x c e := funext fun a => (hM a).symm
   have hDerivEq19 : (Fin.cons x fun j => evalFieldCombination C.field x (b j) : Fin (n + 1) → ComplexVec N) =
       fun a => ∑ e, M a e • F x e := by
     have hF' : F x = fun a => evalFieldCombination C.field x ((Fin.cons d c : Fin (n + 1) → ComplexVec C.R) a) :=
-      C.field_frame_eq_cons_combination hDf2 c
-    rw [C.field_frame_eq_cons_combination hDf2 b, hF']
+      C.field_frame_eq_cons_combination hdCoeff c
+    rw [C.field_frame_eq_cons_combination hdCoeff b, hF']
     funext a
     refine C.field_relation_of_value_relation hx _ _ M (fun a' => ?_) a
     have h := hM a'
-    rw [C.value_frame_eq_cons_combination hWeightEq b, C.value_frame_eq_cons_combination hWeightEq c] at h
+    rw [C.value_frame_eq_cons_combination hdEuler b, C.value_frame_eq_cons_combination hdEuler c] at h
     exact h.symm
   rw [hRowExpansion, hDerivEq19, ((hG C.P (n + 1)).1 _).2.2 M, ((hG N (n + 1)).1 _).2.2 M]
   calc ‖Matrix.det M‖ ^ 2 * blockMinGram (C.valueFrame x c)
@@ -361,7 +361,7 @@ private lemma exists_analytic_derivative_lift (hC : ConeGeometry3) (χ : Complex
     ∃ c : ComplexVec n → Fin n → ComplexVec C.R, AnalyticAt ℂ c t₀ ∧
       ∀ᶠ t in 𝓝 t₀, C.IsPolyBasis (χ t) (c t) ∧ ∀ j, evalFieldCombination C.field (χ t) (c t j) = fderiv ℂ χ t (restrictToVar j) := by
   have hF₀ : C.IsFrame2 (χ t₀) (chartFrame2 χ t₀) := hF.self_of_nhds
-  have hRealization : ∀ p : MvPolynomial (Fin N) ℂ, AnalyticAt ℂ (fun t => MvPolynomial.eval (χ t) p) t₀ :=
+  have hPolyAnalytic : ∀ p : MvPolynomial (Fin N) ℂ, AnalyticAt ℂ (fun t => MvPolynomial.eval (χ t) p) t₀ :=
     fun p => (PolynomialGradientEuler.analytic_at_mv_polynomial_eval7 p (χ t₀)).comp hχ
   have hcs : ∀ a, ∃ d : ComplexVec C.R, evalFieldCombination C.field (χ t₀) d = chartFrame2 χ t₀ a := by
     intro a
@@ -374,11 +374,11 @@ private lemma exists_analytic_derivative_lift (hC : ConeGeometry3) (χ : Complex
   have hB₀ : B t₀ = chartFrame2 χ t₀ := funext hcs
   obtain ⟨β, hβ⟩ := ConeTangentRank.exists_minor_det_ne_zero_of_independent (B t₀) (hB₀ ▸ hF₀.2.2)
   set M : ComplexVec n → Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ := fun t => Matrix.of fun a b => B t a (β b) with hM
-  have hMEstimate : ∀ a b, AnalyticAt ℂ (fun t => M t a b) t₀ := by
+  have hEntryAnalytic : ∀ a b, AnalyticAt ℂ (fun t => M t a b) t₀ := by
     intro a b
     simp only [hM, hB, Matrix.of_apply, evalFieldCombination]
-    exact Finset.univ.analyticAt_fun_sum fun i _ => analyticAt_const.mul (hRealization _)
-  have hDetAux4 : ∀ᶠ t in 𝓝 t₀, (M t).det ≠ 0 := (analyticAt_matrix_det hMEstimate).continuousAt.eventually_ne hβ
+    exact Finset.univ.analyticAt_fun_sum fun i _ => analyticAt_const.mul (hPolyAnalytic _)
+  have hDetNeZero : ∀ᶠ t in 𝓝 t₀, (M t).det ≠ 0 := (analyticAt_matrix_det hEntryAnalytic).continuousAt.eventually_ne hβ
   set w : Fin n → ComplexVec n → Fin (n + 1) → ℂ := fun j t b => fderiv ℂ χ t (restrictToVar j) (β b) with hw
   have hwa : ∀ j b, AnalyticAt ℂ (fun t => w j t b) t₀ := by
     intro j b
@@ -390,37 +390,37 @@ private lemma exists_analytic_derivative_lift (hC : ConeGeometry3) (χ : Complex
   · refine analyticAt_pi_iff.2 fun j => analyticAt_pi_iff.2 fun i => ?_
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hm, Matrix.vecMul, dotProduct]
     exact Finset.univ.analyticAt_fun_sum fun a _ => (Finset.univ.analyticAt_fun_sum fun b _ =>
-      (hwa j b).mul (analyticAt_inv_matrix_entry hMEstimate hβ b a)).mul analyticAt_const
-  · filter_upwards [hF, hDetAux4] with t hT8 hdt
-    have hPoint4 : χ t ∈ C.periodPoints2 := hT8.1
+      (hwa j b).mul (analyticAt_inv_matrix_entry hEntryAnalytic hβ b a)).mul analyticAt_const
+  · filter_upwards [hF, hDetNeZero] with t hT8 hdt
+    have hChiMem : χ t ∈ C.periodPoints2 := hT8.1
     have hli : LinearIndependent ℂ (B t) := ConeTangentRank.indep_rows_of_nonzero_minor (B t) β hdt
-    have hSpan : Submodule.span ℂ (Set.range (B t)) = tangentSubmodule2 C.toCone (χ t) := by
+    have hTangentSpan2 : Submodule.span ℂ (Set.range (B t)) = tangentSubmodule2 C.toCone (χ t) := by
       apply Submodule.eq_of_le_of_finrank_eq
       · rw [Submodule.span_le]
         rintro _ ⟨a, rfl⟩
-        exact C.range_rowCombination_le_cone hPoint4 (LinearMap.mem_range_self _ _)
-      · rw [finrank_span_eq_card hli, Fintype.card_fin, C.finrank_tangent_space hC hPoint4]
+        exact C.range_rowCombination_le_cone hChiMem (LinearMap.mem_range_self _ _)
+      · rw [finrank_span_eq_card hli, Fintype.card_fin, C.finrank_tangent_space hC hChiMem]
     have hDerivEq19 : ∀ j, evalFieldCombination C.field (χ t) (∑ a, m j t a • cs a) = fderiv ℂ χ t (restrictToVar j) := by
       intro j
       have hmem : fderiv ℂ χ t (restrictToVar j) ∈ Submodule.span ℂ (Set.range (B t)) := by
-        rw [hSpan]
+        rw [hTangentSpan2]
         have h1 := hT8.2.1 j.succ
         simp only [chartFrame2, Fin.cons_succ] at h1
         exact h1
       obtain ⟨g, hg⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hmem
-      have hMemSpan : Matrix.vecMul g (M t) = w j t := by
+      have hVecMulEq : Matrix.vecMul g (M t) = w j t := by
         funext b
         have h1 := congrFun hg (β b)
         simpa [Matrix.vecMul, dotProduct, Finset.sum_apply, hM, hw] using h1
       have hgm : m j t = g := by
         simp only [hm]
-        rw [← hMemSpan, Matrix.vecMul_vecMul, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.2 hdt), Matrix.vecMul_one]
+        rw [← hVecMulEq, Matrix.vecMul_vecMul, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.2 hdt), Matrix.vecMul_one]
       rw [← row_combination_map_apply, map_sum]
       simp only [map_smul, row_combination_map_apply]
       rw [hgm]
       exact hg
-    refine ⟨⟨hPoint4, ?_⟩, hDerivEq19⟩
-    obtain ⟨d, hd₁, hd₂⟩ := C.exists_euler_coefficients hPoint4
+    refine ⟨⟨hChiMem, ?_⟩, hDerivEq19⟩
+    obtain ⟨d, hd₁, hd₂⟩ := C.exists_euler_coefficients hChiMem
     rw [C.value_frame_eq_cons_combination hd₂]
     have h2 := C.field_frame_eq_cons_combination hd₁ (fun j => ∑ a, m j t a • cs a)
     have h3 : (Fin.cons (χ t) fun j => evalFieldCombination C.field (χ t) (∑ a, m j t a • cs a) : Fin (n + 1) → ComplexVec N) =
@@ -428,7 +428,7 @@ private lemma exists_analytic_derivative_lift (hC : ConeGeometry3) (χ : Complex
       simp only [hDerivEq19]
       rfl
     rw [h3] at h2
-    exact linear_independent_of_ker_le (rowCombinationMap C.value (χ t)) (rowCombinationMap C.field (χ t)) (C.ker_value_le_ker_field hPoint4)
+    exact linear_independent_of_ker_le (rowCombinationMap C.value (χ t)) (rowCombinationMap C.field (χ t)) (C.ker_value_le_ker_field hChiMem)
       (Fin.cons d (fun j => ∑ a, m j t a • cs a) : Fin (n + 1) → ComplexVec C.R) (h2 ▸ hT8.2.2)
 
 end Pair

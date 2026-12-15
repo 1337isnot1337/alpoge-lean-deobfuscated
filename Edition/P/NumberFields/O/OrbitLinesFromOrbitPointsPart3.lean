@@ -135,9 +135,9 @@ private theorem apply_supSupport_succ_eq_zero (v : WittCoordinates3 p) : v (v.su
   exact Nat.not_succ_le_self _ (Finset.le_sup (f := id) (Finsupp.mem_support_iff.2 h))
 
 theorem orbitLines_of_orbitPoints (digits : teichmullerExpansionModPow) (zero : ZeroDistanceEq) (cancel : ShiftCancellation)
-    (torusInput : OverClosedUnderLimits)
-    (cmFieldPropertiesProof : TeichmullerDigitsGiveWords) (limitStep2 : OrbitPointCompatInvariance) (base : OrbitLineBaseCase) (move : LineLawGeneratorMove) (torusElement : LineLawTorusMove)
-    (exists_theta_product : SwapFixesLineZeta) (auxInput : SwapCommutation) (integratedMass : SwapFixesTorusLimit) (forwardClosure : PrimitiveClosureCriterion) :
+    (overClosed : OverClosedUnderLimits)
+    (cmFieldPropertiesProof : TeichmullerDigitsGiveWords) (limitStep2 : OrbitPointCompatInvariance) (base : OrbitLineBaseCase) (move : LineLawGeneratorMove) (torAction : LineLawTorusMove)
+    (swapFixesLine : SwapFixesLineZeta) (swapCommutation : SwapCommutation) (swapFixesLimit : SwapFixesTorusLimit) (closureCriterion : PrimitiveClosureCriterion) :
         OrbitLinesOfOrbitPoints := by
   intro lim hEvalSingle toPoint p _ m Ω κ X _ ⟨O⟩
   have uniq : ∀ v j y y', lineLawHolds O v j y → lineLawHolds O v j y' → y = y' := fun v j y y' hy hy' =>
@@ -158,10 +158,10 @@ theorem orbitLines_of_orbitPoints (digits : teichmullerExpansionModPow) (zero : 
     intro i v hu h0 hi
     have hZeroMemPair : (0 : ℕ) ∈ ({0, i} : Finset ℕ) := by simp
     have hIMemPair : i ∈ ({0, i} : Finset ℕ) := by simp
-    refine forwardClosure hEvalSingle toPoint p m {0, i} (C i) ?_ ?_ ?_ ?_ v hu ?_
+    refine closureCriterion hEvalSingle toPoint p m {0, i} (C i) ?_ ?_ ?_ ?_ v hu ?_
     · intro a ha hF _ _ j hj
       exact ⟨X.ζ (linearCombo a j), base lim p m Ω κ X O a j (hF 0 hZeroMemPair) ha hj,
-        fun s hs => exists_theta_product p m Ω κ X s i a j (hF 0 hZeroMemPair) (hF i hIMemPair) hs⟩
+        fun s hs => swapFixesLine p m Ω κ X s i a j (hF 0 hZeroMemPair) (hF i hIMemPair) hs⟩
     · intro v v' hWitness hInSet2 hVPrime hc _ _ j hj
       obtain ⟨y, hy, hs⟩ := hWitness (hInSet2 0 hZeroMemPair) (hInSet2 i hIMemPair) j hj
       exact ⟨y, ⟨hy.1, by rw [hy.2, hLineCompat v v' j (hInSet2 0 hZeroMemPair) (hVPrime 0 hZeroMemPair) hc]⟩, hs⟩
@@ -169,15 +169,15 @@ theorem orbitLines_of_orbitPoints (digits : teichmullerExpansionModPow) (zero : 
       obtain ⟨y, hy, hs⟩ := hWitness (hInSet2 0 hZeroMemPair) (hInSet2 i hIMemPair) j hj
       refine ⟨X.a g • y, move p m Ω κ X O g v j y (hInSet2 0 hZeroMemPair) (hg 0 hZeroMemPair).1 (hg 0 hZeroMemPair).2 hy,
           fun s hs' => ?_⟩
-      rw [← mul_smul, ← map_mul, auxInput p m g s i hs' (hg 0 hZeroMemPair).1 (hg i hIMemPair).1 (hg 0 hZeroMemPair).2 (hg i hIMemPair).2,
+      rw [← mul_smul, ← map_mul, swapCommutation p m g s i hs' (hg 0 hZeroMemPair).1 (hg i hIMemPair).1 (hg 0 hZeroMemPair).2 (hg i hIMemPair).2,
           map_mul,
         mul_smul, hs s hs']
     · intro a t v hWitness hInSet2 ha _ _ j hj
       obtain ⟨y, hy, hs⟩ := hWitness (hInSet2 0 hZeroMemPair) (hInSet2 i hIMemPair) j hj
       have ha0 : a ≠ 0 := fun e => ha (e ▸ hZeroMemPair)
       have hai : a ≠ i := fun e => ha (e ▸ hIMemPair)
-      obtain ⟨y', hy', ht⟩ := torusElement lim cancel torusInput p m Ω κ X O a t v j y ha0 (hInSet2 0 hZeroMemPair) hj hy
-      exact ⟨y', hy', fun s hs' => integratedMass lim p m Ω κ X s i a t y y' hs' ha0 hai (hs s hs') ht⟩
+      obtain ⟨y', hy', ht⟩ := torAction lim cancel overClosed p m Ω κ X O a t v j y ha0 (hInSet2 0 hZeroMemPair) hj hy
+      exact ⟨y', hy', fun s hs' => swapFixesLimit lim p m Ω κ X s i a t y y' hs' ha0 hai (hs s hs') ht⟩
     · intro f hf
       rcases Finset.mem_insert.1 hf with rfl | hf
       · exact h0
@@ -192,7 +192,7 @@ theorem orbitLines_of_orbitPoints (digits : teichmullerExpansionModPow) (zero : 
     line := line
     congr := ?_
     int := ?_
-    generatorCase := ?_
+    shiftBound4 := ?_
     unitScale2 := ?_
     swap := ?_
     hSmulSupported := ?_
@@ -205,7 +205,7 @@ theorem orbitLines_of_orbitPoints (digits : teichmullerExpansionModPow) (zero : 
   · intro g v j h0 hu hj hg0 hgh
     exact (hLineEq (move p m Ω κ X O g v j _ h0 hg0 hgh (good v j h0 hu hj))).symm
   · intro a t v j ha h0 hu hj
-    obtain ⟨y', hy', ht⟩ := torusElement lim cancel torusInput p m Ω κ X O a t v j _ ha h0 hj
+    obtain ⟨y', hy', ht⟩ := torAction lim cancel overClosed p m Ω κ X O a t v j _ ha h0 hj
         (good v j h0 hu hj)
     rw [hLineEq hy']
     exact ht
@@ -266,10 +266,10 @@ theorem coordGradingZero_cancels_of_over {x : Ω.F} (hx : X.Over {N | compatible
   rwa [hIdApply] at eval_pairing_cancels
 
 theorem coordGradingZero_cancels_basisLine (k : ℕ) : (X.coordGrading 0).CancelsOnSteps (X.ζ (linearCombo (basisVector 0) k)) := by
-  have of_le_const_level := CoordinateSplitting.homogeneous_single_of_split (p := p) (m := m) (N := ⊥) bot_le
+  have hBotAux := CoordinateSplitting.homogeneous_single_of_split (p := p) (m := m) (N := ⊥) bot_le
       (CoordinateSplitting.linePoint_le_span (basisVector 0) k) 1
-  rw [bot_sup_eq] at of_le_const_level
-  exact X.gradingOf_cancels_zeta (.inl (linePoint_fg _ _)) of_le_const_level
+  rw [bot_sup_eq] at hBotAux
+  exact X.gradingOf_cancels_zeta (.inl (linePoint_fg _ _)) hBotAux
 
 end ShiftCancellation
 

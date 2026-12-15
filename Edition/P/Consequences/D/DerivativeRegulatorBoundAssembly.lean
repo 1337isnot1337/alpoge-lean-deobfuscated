@@ -17,13 +17,13 @@ private theorem one_le_log_invariant_size (W : WeierstrassCurve ℤ) (hΔ : W.Δ
     1 ≤ log (invariantSize (W.map (Int.castRingHom ℂ))) := by
   have hrel : (1728 : ℝ) * W.Δ = (W.c₄ : ℝ) ^ 3 - (W.c₆ : ℝ) ^ 2 := by
     exact_mod_cast W.c_relation
-  have hDeltaOne : (1 : ℝ) ≤ |(W.Δ : ℝ)| := by
+  have hDeltaAbs : (1 : ℝ) ≤ |(W.Δ : ℝ)| := by
     have h : (1 : ℤ) ≤ |W.Δ| := Int.one_le_abs hΔ
     exact_mod_cast h
   have hsize : invariantSize (W.map (Int.castRingHom ℂ)) =
       max (|(W.c₄ : ℝ)| ^ 3) (|(W.c₆ : ℝ)| ^ 2) := by
     simp [invariantSize, WeierstrassCurve.map_c₄, WeierstrassCurve.map_c₆, Complex.norm_intCast]
-  have hPowLe : (864 : ℝ) ≤ invariantSize (W.map (Int.castRingHom ℂ)) := by
+  have hDiscLower : (864 : ℝ) ≤ invariantSize (W.map (Int.castRingHom ℂ)) := by
     rw [hsize]
     have h1 : (1728 : ℝ) ≤ |(W.c₄ : ℝ) ^ 3 - (W.c₆ : ℝ) ^ 2| := by
       rw [← hrel, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1728)]
@@ -59,42 +59,42 @@ private theorem torsion_count_le (W : WeierstrassCurve ℚ) {A B : ℤ}
     exact Nat.zero_le _
 
 theorem assemble_derivative_regulator_bound : DerivativeRegulatorBoundAssembly := by
-  intro hIntegralScale hCoeff hConductorBound2 hSzpiro hPeriod6 hMinimal hTorsionCard hWeight3 r k δ hδ
+  intro hIntegralScale hCoeff hConductorBound hSzpiro hPeriod hMinimal hTorsionCard hWeight r k δ hδ
   obtain ⟨C₁, hC₁⟩ := hSzpiro r (δ / 2) (by linarith)
-  obtain ⟨c₂, hc₂, hC₂⟩ := hPeriod6 (δ / 2) (by linarith)
-  obtain ⟨c₃, hc₃, hC3⟩ := hWeight3 k
+  obtain ⟨c₂, hc₂, hC₂⟩ := hPeriod (δ / 2) (by linarith)
+  obtain ⟨c₃, hc₃, hc3Bound⟩ := hWeight k
   obtain ⟨N₀, hN₀⟩ := hTorsionCard
   obtain ⟨_, _, hSM⟩ := hMinimal
-  have hCSpec9 : 0 ≤ max C₁ 0 := le_max_right _ _
+  have hMaxNonneg : 0 ≤ max C₁ 0 := le_max_right _ _
   refine ⟨max C₁ 0 * (N₀ : ℝ) ^ 2 / (c₂ * c₃), ?_⟩
   intro W L M f G θ hCurveData hG hθ P hP
-  obtain ⟨hΔ, hMin2, -, hM, hf⟩ := hCurveData
-  have hE := hIntegralScale W hΔ hMin2
-  have hEstimateStep2 := hC₁ M f _ G θ hM hf hE.2.1 (hCoeff W _ hE) hG hθ
-  have hdvd := hConductorBound2 W M f _ hΔ hE hf
-  obtain ⟨A, B, e, hdisc, -, -, -⟩ := hSM W hΔ hMin2
+  obtain ⟨hΔ, hMinModel, -, hM, hf⟩ := hCurveData
+  have hE := hIntegralScale W hΔ hMinModel
+  have hCOneApply := hC₁ M f _ G θ hM hf hE.2.1 (hCoeff W _ hE) hG hθ
+  have hdvd := hConductorBound W M f _ hΔ hE hf
+  obtain ⟨A, B, e, hdisc, -, -, -⟩ := hSM W hΔ hMinModel
   have hT : rationalTorsionCard (W.baseChange ℚ) ≤ N₀ := torsion_count_le _ e N₀ (hN₀ A B hdisc)
-  have hOmegaPos := (hC₂ W hΔ hMin2).1
-  have hR := hC3 W hΔ hMin2 P hP
-  have hlog := one_le_log_invariant_size W hΔ
-  have hMBound : 0 < M := hM
-  have hMPos : (0 : ℝ) < M := by exact_mod_cast hMBound
-  have hNPos : (0 : ℝ) < curveWeightedRadical W := by exact_mod_cast Nat.pos_of_dvd_of_pos hdvd hMBound
-  have hNM : (curveWeightedRadical W : ℝ) ≤ M := by exact_mod_cast Nat.le_of_dvd hMBound hdvd
-  have hPowBound8 : (M : ℝ) ^ (-(1 / 2 + δ / 2)) ≤ (curveWeightedRadical W : ℝ) ^ (-(1 / 2 + δ / 2)) :=
-    Real.rpow_le_rpow_of_nonpos hNPos hNM (by linarith)
+  have hC2Prop := (hC₂ W hΔ hMinModel).1
+  have hR := hc3Bound W hΔ hMinModel P hP
+  have hCurve := one_le_log_invariant_size W hΔ
+  have hMPos2 : 0 < M := hM
+  have hMReal : (0 : ℝ) < M := by exact_mod_cast hMPos2
+  have hRadPos : (0 : ℝ) < curveWeightedRadical W := by exact_mod_cast Nat.pos_of_dvd_of_pos hdvd hMPos2
+  have hNM : (curveWeightedRadical W : ℝ) ≤ M := by exact_mod_cast Nat.le_of_dvd hMPos2 hdvd
+  have hRpowLe : (M : ℝ) ^ (-(1 / 2 + δ / 2)) ≤ (curveWeightedRadical W : ℝ) ^ (-(1 / 2 + δ / 2)) :=
+    Real.rpow_le_rpow_of_nonpos hRadPos hNM (by linarith)
   have hsplit :
       (M : ℝ) ^ (1 / 2 + θ + δ) = (M : ℝ) ^ (θ + δ / 2) * (M : ℝ) ^ (1 / 2 + δ / 2) := by
-    rw [← Real.rpow_add hMPos]
+    rw [← Real.rpow_add hMReal]
     congr 1
     ring
   have hinv : (M : ℝ) ^ (1 / 2 + δ / 2) * (M : ℝ) ^ (-(1 / 2 + δ / 2)) = 1 := by
-    rw [← Real.rpow_add hMPos, add_neg_cancel, Real.rpow_zero]
-  have hp1 : 0 < (M : ℝ) ^ (θ + δ / 2) := Real.rpow_pos_of_pos hMPos _
+    rw [← Real.rpow_add hMReal, add_neg_cancel, Real.rpow_zero]
+  have hp1 : 0 < (M : ℝ) ^ (θ + δ / 2) := Real.rpow_pos_of_pos hMReal _
   have hPeriodLower : c₂ * (M : ℝ) ^ (-(1 / 2 + δ / 2)) ≤ realPeriod (W.map (Int.castRingHom ℝ)) :=
-    (mul_le_mul_of_nonneg_left hPowBound8 hc₂.le).trans hOmegaPos
+    (mul_le_mul_of_nonneg_left hRpowLe hc₂.le).trans hC2Prop
   have hR' : c₃ ≤ heightPairingDet2 (W.baseChange ℚ) P := by
-    have h1 : (1 : ℝ) ≤ log (invariantSize (W.map (Int.castRingHom ℂ))) ^ k := one_le_pow₀ hlog
+    have h1 : (1 : ℝ) ≤ log (invariantSize (W.map (Int.castRingHom ℂ))) ^ k := one_le_pow₀ hCurve
     nlinarith
   have hA : c₂ * (M : ℝ) ^ (θ + δ / 2) ≤
       (M : ℝ) ^ (1 / 2 + θ + δ) * realPeriod (W.map (Int.castRingHom ℝ)) := by
@@ -108,7 +108,7 @@ theorem assemble_derivative_regulator_bound : DerivativeRegulatorBoundAssembly :
       _ ≤ _ := by
           rw [hsplit]
           exact mul_le_mul_of_nonneg_left hPeriodLower (by positivity)
-  have hAux : c₂ * c₃ * (M : ℝ) ^ (θ + δ / 2) ≤
+  have hMainIneq : c₂ * c₃ * (M : ℝ) ^ (θ + δ / 2) ≤
       (M : ℝ) ^ (1 / 2 + θ + δ) * realPeriod (W.map (Int.castRingHom ℝ)) *
         heightPairingDet2 (W.baseChange ℚ) P := by
     have hNonnegRHS : 0 ≤ c₂ * (M : ℝ) ^ (θ + δ / 2) := by positivity
@@ -117,19 +117,19 @@ theorem assemble_derivative_regulator_bound : DerivativeRegulatorBoundAssembly :
   have hfac : (1 : ℝ) ≤ r.factorial := by exact_mod_cast Nat.factorial_pos r
   have h1 : ‖iteratedDeriv r G 1‖ / r.factorial ≤ max C₁ 0 * (M : ℝ) ^ (θ + δ / 2) :=
     (div_le_self (norm_nonneg _) hfac).trans
-      (hEstimateStep2.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hp1.le))
+      (hCOneApply.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hp1.le))
   have h2 : (rationalTorsionCard (W.baseChange ℚ) : ℝ) ^ 2 ≤ (N₀ : ℝ) ^ 2 :=
     pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast hT) 2
-  have hcAux12 : 0 < c₂ * c₃ := mul_pos hc₂ hc₃
+  have hc23Pos : 0 < c₂ * c₃ := mul_pos hc₂ hc₃
   calc ‖iteratedDeriv r G 1‖ / r.factorial * (rationalTorsionCard (W.baseChange ℚ) : ℝ) ^ 2
       ≤ max C₁ 0 * (M : ℝ) ^ (θ + δ / 2) * (N₀ : ℝ) ^ 2 :=
-        mul_le_mul h1 h2 (by positivity) (mul_nonneg hCSpec9 hp1.le)
+        mul_le_mul h1 h2 (by positivity) (mul_nonneg hMaxNonneg hp1.le)
     _ = max C₁ 0 * (N₀ : ℝ) ^ 2 / (c₂ * c₃) * (c₂ * c₃ * (M : ℝ) ^ (θ + δ / 2)) := by
-        rw [div_mul_eq_mul_div, eq_div_iff hcAux12.ne']
+        rw [div_mul_eq_mul_div, eq_div_iff hc23Pos.ne']
         ring
     _ ≤ max C₁ 0 * (N₀ : ℝ) ^ 2 / (c₂ * c₃) * ((M : ℝ) ^ (1 / 2 + θ + δ) *
           realPeriod (W.map (Int.castRingHom ℝ)) * heightPairingDet2 (W.baseChange ℚ) P) :=
-        mul_le_mul_of_nonneg_left hAux (div_nonneg (mul_nonneg hCSpec9 (sq_nonneg _)) hcAux12.le)
+        mul_le_mul_of_nonneg_left hMainIneq (div_nonneg (mul_nonneg hMaxNonneg (sq_nonneg _)) hc23Pos.le)
     _ = _ := by ring
 
 end ArithmeticResults

@@ -55,27 +55,26 @@ theorem truncCount_one_eq_log_radical (n : ℕ) :
   rw [show min (2 - 1) (n.factorization l) = 1 by omega]
   simp
 
-theorem abc_exponent_from_truncated_bound (hX : SquarefreeHomogeneousForm 3 (X 0 * X 1 * (X 0 + X 1) :
-    MvPolynomial (Fin 2) ℤ)) : truncatedCountDepthTwoReduction := by
-  intro C hC t a b c ha hb hab hc hPhiAux2
-  have hCardAux8 : (c : ℤ) = a + b := by exact_mod_cast hc.symm
+theorem abc_exponent_from_truncated_bound (hX : SquarefreeHomogeneousForm 3 (X 0 * X 1 * (X 0 + X 1) : MvPolynomial (Fin 2) ℤ)) : truncatedCountDepthTwoReduction := by
+  intro C hC t a b c ha hb hab hc hCond
+  have hcEqZ : (c : ℤ) = a + b := by exact_mod_cast hc.symm
   have hcR : (c : ℝ) = a + b := by exact_mod_cast hc.symm
-  have haReal : (0 : ℝ) < a := by exact_mod_cast ha
-  have hbAux2 : (0 : ℝ) < b := by exact_mod_cast hb
+  have haPos : (0 : ℝ) < a := by exact_mod_cast ha
+  have hbPos : (0 : ℝ) < b := by exact_mod_cast hb
   have hcpos : (0 : ℝ) < c := by rw [hcR]; linarith
   have hc1 : (1 : ℝ) ≤ c := by exact_mod_cast (show 1 ≤ c by omega)
   have hcop : IsCoprime (a : ℤ) (-(c : ℤ)) := by
     obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.mpr hab
-    exact ⟨u - v, -v, by rw [hCardAux8]; linear_combination huv⟩
-  have hRealization : evalBinary (X 0 * X 1 * (X 0 + X 1)) (a : ℤ) (-(c : ℤ)) = ((a * b * c : ℕ) : ℤ) := by
-    simp [evalBinary, hCardAux8]
+    exact ⟨u - v, -v, by rw [hcEqZ]; linear_combination huv⟩
+  have hEvalEq : evalBinary (X 0 * X 1 * (X 0 + X 1)) (a : ℤ) (-(c : ℤ)) = ((a * b * c : ℕ) : ℤ) := by
+    simp [evalBinary, hcEqZ]
     try ring
-  have hNonzero : evalBinary (X 0 * X 1 * (X 0 + X 1)) (a : ℤ) (-(c : ℤ)) ≠ 0 := by
-    rw [hRealization]; exact_mod_cast (Nat.mul_pos (Nat.mul_pos ha hb) (by omega)).ne'
+  have hEvalNe : evalBinary (X 0 * X 1 * (X 0 + X 1)) (a : ℤ) (-(c : ℤ)) ≠ 0 := by
+    rw [hEvalEq]; exact_mod_cast (Nat.mul_pos (Nat.mul_pos ha hb) (by omega)).ne'
   have hmax : pairHeight (a : ℤ) (-(c : ℤ)) = c := by
     unfold pairHeight
     push_cast
-    rw [abs_neg, abs_of_nonneg haReal.le, abs_of_nonneg hcpos.le]
+    rw [abs_neg, abs_of_nonneg haPos.le, abs_of_nonneg hcpos.le]
     exact max_eq_right (by rw [hcR]; linarith)
   have hLc : Real.log (binaryCoeffNorm (X 0 * X 1 * (X 0 + X 1) : MvPolynomial (Fin 2) ℤ)) ≤ 1 := by
     have h0 : 0 ≤ binaryCoeffNorm (X 0 * X 1 * (X 0 + X 1) : MvPolynomial (Fin 2) ℤ) :=
@@ -84,28 +83,28 @@ theorem abc_exponent_from_truncated_bound (hX : SquarefreeHomogeneousForm 3 (X 0
     · rw [← h, Real.log_zero]; norm_num
     · linarith [Real.log_le_sub_one_of_pos h, coeffNorm_cubic_xy_le_two]
   have hCNonneg : (0 : ℝ) ≤ (C 2 3 (40 * t + 39) : ℝ) := Nat.cast_nonneg _
-  have hThetaLeM : (C 2 3 (40 * t + 39) : ℝ) * (1 + Real.log (binaryCoeffNorm (X 0 * X 1 * (X 0 + X 1)))) ≤
+  have hMainBound : (C 2 3 (40 * t + 39) : ℝ) * (1 + Real.log (binaryCoeffNorm (X 0 * X 1 * (X 0 + X 1)))) ≤
       Real.log (pairHeight (a : ℤ) (-(c : ℤ))) := by
     rw [hmax]
     have h2 : ((depthTwoHeightBound C t : ℕ) : ℝ) = 2 * (C 2 3 (40 * t + 39) : ℝ) + 8 * t + 10 := by
       simp [depthTwoHeightBound]
-    have hPos12 : (0 : ℝ) ≤ t := Nat.cast_nonneg _
+    have htNonneg : (0 : ℝ) ≤ t := Nat.cast_nonneg _
     nlinarith [mul_le_mul_of_nonneg_left (show 1 + Real.log (binaryCoeffNorm (X 0 * X 1 * (X 0 + X 1) :
       MvPolynomial (Fin 2) ℤ)) ≤ 2 by linarith) hCNonneg]
   have hk : SimpleOrSqrtKappa 2 3 (Real.sqrt 6) := Or.inr ⟨rfl, by norm_num⟩
-  have main := hC 2 3 (40 * t + 39) le_rfl le_rfl (Real.sqrt 6) hk _ hX (a : ℤ) (-(c : ℤ)) hcop hNonzero hThetaLeM
-  rw [hmax, hRealization, truncCount_one_eq_log_radical] at main
+  have main := hC 2 3 (40 * t + 39) le_rfl le_rfl (Real.sqrt 6) hk _ hX (a : ℤ) (-(c : ℤ)) hcop hEvalNe hMainBound
+  rw [hmax, hEvalEq, truncCount_one_eq_log_radical] at main
   have hβ : (1 : ℝ) / (((40 * t + 39 : ℕ) : ℝ) + 1) = 1 / ((t : ℝ) + 1) / 40 := by
     push_cast
     rw [div_div]
     congr 1
     ring
   rw [hβ] at main
-  have hMemRadical : (0 : ℝ) < ((∏ p ∈ (a * b * c).primeFactors, p : ℕ) : ℝ) := by
+  have hRadPos : (0 : ℝ) < ((∏ p ∈ (a * b * c).primeFactors, p : ℕ) : ℝ) := by
     exact_mod_cast Nat.pos_of_ne_zero (Finset.prod_ne_zero_iff.mpr fun p hp =>
       (Nat.mem_primeFactors.mp hp).1.ne_zero)
-  rw [← Real.log_lt_log_iff hcpos (Real.rpow_pos_of_pos hMemRadical _), Real.log_rpow hMemRadical]
-  have hLBound : 0 ≤ Real.log (c : ℝ) := Real.log_nonneg hc1
+  rw [← Real.log_lt_log_iff hcpos (Real.rpow_pos_of_pos hRadPos _), Real.log_rpow hRadPos]
+  have hLogCNonneg : 0 ≤ Real.log (c : ℝ) := Real.log_nonneg hc1
   set L := Real.log (c : ℝ)
   set R := Real.log ((∏ p ∈ (a * b * c).primeFactors, p : ℕ) : ℝ)
   set e := 1 / ((t : ℝ) + 1) with he
@@ -115,25 +114,25 @@ theorem abc_exponent_from_truncated_bound (hX : SquarefreeHomogeneousForm 3 (X 0
     rw [he, div_le_one (by positivity)]
     have : (0 : ℝ) ≤ t := Nat.cast_nonneg _
     linarith
-  have hSPow6 : s ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+  have hsSq : s ^ 2 = 6 := Real.sq_sqrt (by norm_num)
   have hs0 : 0 ≤ s := Real.sqrt_nonneg _
-  have hSLower4 : 2.44 < s := by nlinarith
-  have hSUpper : s < 2.45 := by nlinarith
+  have hsGt : 2.44 < s := by nlinarith
+  have hsLt : s < 2.45 := by nlinarith
   have main' : (3 - s - 2 * (e / 40)) * L < R := by
     have := main
     push_cast at this
     linarith
   have hθ : 0 < 3 - s := by linarith
-  have hBounds2 : 0 ≤ (3 - s) ^ 2 - 1 / 20 - e * (3 - s) / 20 := by
+  have hQuadNonneg : 0 ≤ (3 - s) ^ 2 - 1 / 20 - e * (3 - s) / 20 := by
     nlinarith [mul_le_of_le_one_left hθ.le he1]
-  have hGapLe : 0 ≤ e * (3 - s) ^ 2 - 2 * (e / 40) - 2 * (e / 40) * e * (3 - s) := by
+  have hErrNonneg : 0 ≤ e * (3 - s) ^ 2 - 2 * (e / 40) - 2 * (e / 40) * e * (3 - s) := by
     have : e * (3 - s) ^ 2 - 2 * (e / 40) - 2 * (e / 40) * e * (3 - s) =
         e * ((3 - s) ^ 2 - 1 / 20 - e * (3 - s) / 20) := by ring
     rw [this]
-    exact mul_nonneg he0.le hBounds2
-  have hOneAux3 : 0 < 1 + e * (3 - s) := by positivity
+    exact mul_nonneg he0.le hQuadNonneg
+  have hDenomPos : 0 < 1 + e * (3 - s) := by positivity
   have key : (3 - s) * L < (1 + e * (3 - s)) * R := by
-    nlinarith [mul_lt_mul_of_pos_left main' hOneAux3, mul_nonneg hGapLe hLBound]
+    nlinarith [mul_lt_mul_of_pos_left main' hDenomPos, mul_nonneg hErrNonneg hLogCNonneg]
   rw [div_add' _ _ _ hθ.ne', div_mul_eq_mul_div, lt_div_iff₀ hθ]
   linarith
 

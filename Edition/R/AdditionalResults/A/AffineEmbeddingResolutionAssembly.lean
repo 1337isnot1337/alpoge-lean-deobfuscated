@@ -83,48 +83,48 @@ def droppedToY (i : ℕ) : S.droppedSubscheme i ⟶ Y :=
 theorem droppedToY_eq (i : ℕ) :
     S.droppedToY i = S.droppedInclusion i ≫ S.strictCompose i ≫ S.strictZeroToY := rfl
 
-def FinalStrictIdealTop : Prop := S.strictIdeal S.residueCount = ⊤
+def FinalStrictIdealTop : Prop := S.strictIdeal S.length3 = ⊤
 
 def DroppedSmooth : Prop :=
-  ∀ i, i < S.residueCount →
+  ∀ i, i < S.length3 →
     AlgebraicGeometry.Smooth (S.droppedInclusion i ≫ S.strictInclusion i ≫ S.levelStructureMap i)
 
 def DroppedSmoothLocusDense : Prop :=
-  ∀ i, i < S.residueCount →
+  ∀ i, i < S.length3 →
     Dense ((S.droppedToY i).base ⁻¹' (hDimY.smoothLocus : Set ↥Y))
 
 def InducedSingularCompatible (h : S.totalStepsAreBlowups) : Prop :=
   (S.inducedSequence h).centersSupportedOver ((nonSmoothLocus hDimY : TopologicalSpace.Closeds ↥Y) : Set ↥Y)
 
 def DroppedClopenInCenter : Prop :=
-  ∀ i, i < S.residueCount →
+  ∀ i, i < S.length3 →
     ∃ (T : (S.centerAt2 i).subscheme.Opens),
       IsClosed ((T : Set ↥((S.centerAt2 i).subscheme))) ∧
       ∃ e : S.droppedSubscheme i ≅ T.toScheme,
         e.hom ≫ T.ι ≫ (S.centerAt2 i).subschemeι = S.droppedInclusion i ≫ S.strictInclusion i
 
 def DroppedComponentsOffBoundary : Prop :=
-  ∀ i, i < S.residueCount → ∀ (j : ℕ) (hj : j < (S.boundary2 i).length),
+  ∀ i, i < S.length3 → ∀ (j : ℕ) (hj : j < (S.boundary2 i).length),
     ∀ C ∈ irreducibleComponents ↥(S.droppedSubscheme i),
       ¬ ((S.droppedInclusion i ≫ S.strictInclusion i).base '' C ⊆
         ((((S.boundary2 i).get ⟨j, hj⟩).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) :
           Set ↥(S.importedProjectiveLevelBound i)))
 
 def DroppedSingularEqBoundary : Prop :=
-  ∀ i, i < S.residueCount →
+  ∀ i, i < S.length3 →
     (S.droppedToY i).base ⁻¹' ((nonSmoothLocus hDimY : TopologicalSpace.Closeds ↥Y) : Set ↥Y) =
       (S.droppedInclusion i ≫ S.strictInclusion i).base ⁻¹'
         (⋃ D ∈ S.boundary2 i,
           ((D.support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) : Set ↥(S.importedProjectiveLevelBound i)))
 
 def CentersNormalCrossings : Prop :=
-  ∀ i, i < S.residueCount → CenterHasNormalCrossings (S.levelStructureMap i) (S.centerAt2 i) (S.boundary2 i)
+  ∀ i, i < S.length3 → CenterHasNormalCrossings (S.levelStructureMap i) (S.centerAt2 i) (S.boundary2 i)
 
 def LevelsSmooth : Prop :=
-  ∀ i, i ≤ S.residueCount → AlgebraicGeometry.Smooth (S.levelStructureMap i)
+  ∀ i, i ≤ S.length3 → AlgebraicGeometry.Smooth (S.levelStructureMap i)
 
 def BoundariesSnc : Prop :=
-  ∀ i, i ≤ S.residueCount → IsSimpleNormalCrossings (S.levelStructureMap i) (S.boundary2 i)
+  ∀ i, i ≤ S.length3 → IsSimpleNormalCrossings (S.levelStructureMap i) (S.boundary2 i)
 
 theorem inl_comp_inducedMap (h : S.totalStepsAreBlowups) (j : ℕ) :
     (coprod.inl : S.strictSubscheme j ⟶ S.totalStage j) ≫ (S.inducedSequence h).structureMap2 j =
@@ -154,19 +154,19 @@ theorem inl_comp_inducedMap (h : S.totalStepsAreBlowups) (j : ℕ) :
             ≫ (S.inducedSequence h).structureMap2 j :=
       congrArg (fun g : S.strictSubscheme (j + 1) ⟶ S.totalStage j =>
         g ≫ (S.inducedSequence h).structureMap2 j) (S.inl_comp_totalStep j)
-    have e3 : (S.strictStep j ≫ (coprod.inl : S.strictSubscheme j ⟶ S.totalStage j))
+    have hStrictStepInl : (S.strictStep j ≫ (coprod.inl : S.strictSubscheme j ⟶ S.totalStage j))
                  ≫ (S.inducedSequence h).structureMap2 j
         = S.strictStep j ≫ ((coprod.inl : S.strictSubscheme j ⟶ S.totalStage j)
             ≫ (S.inducedSequence h).structureMap2 j) :=
       Category.assoc _ _ _
-    have hEstimate12 : S.strictStep j ≫ ((coprod.inl : S.strictSubscheme j ⟶ S.totalStage j)
+    have hStrictStepComp : S.strictStep j ≫ ((coprod.inl : S.strictSubscheme j ⟶ S.totalStage j)
                  ≫ (S.inducedSequence h).structureMap2 j)
         = S.strictStep j ≫ (S.strictCompose j ≫ S.strictZeroToY) :=
       congrArg (fun g : S.strictSubscheme j ⟶ Y => S.strictStep j ≫ g) ih
-    have hRelBound : S.strictStep j ≫ (S.strictCompose j ≫ S.strictZeroToY)
+    have hStrictStepComm : S.strictStep j ≫ (S.strictCompose j ≫ S.strictZeroToY)
         = S.strictCompose (j + 1) ≫ S.strictZeroToY := by
       rw [S.strictCompose_succ j, Category.assoc]
-    exact e1.trans (e2.trans (e3.trans (hEstimate12.trans hRelBound)))
+    exact e1.trans (e2.trans (hStrictStepInl.trans (hStrictStepComp.trans hStrictStepComm)))
 
 end AffineSpaceEmbedding
 
@@ -288,8 +288,8 @@ private theorem dense_of_coprod_dense {A B : Scheme.{u}} (T : Set ↥(A ⨿ B))
     (hA : Dense ((coprod.inl : A ⟶ A ⨿ B).base ⁻¹' T))
     (hB : Dense ((coprod.inr : B ⟶ A ⨿ B).base ⁻¹' T)) : Dense T := by
   rw [dense_iff_inter_open]
-  intro U hU hNonzero
-  obtain ⟨z, hz⟩ := hNonzero
+  intro U hU hNonempty
+  obtain ⟨z, hz⟩ := hNonempty
   by_cases hInRange2 : z ∈ Set.range ⇑(coprod.inl : A ⟶ A ⨿ B).base
   · obtain ⟨a, ha⟩ := hInRange2
     have hopen : IsOpen ((coprod.inl : A ⟶ A ⨿ B).base ⁻¹' U) :=
@@ -398,12 +398,12 @@ private theorem image_irreducibleComponent_of_homeo {α β : Type u} [Topologica
   refine ⟨hirr.image g hg.continuousOn, ?_⟩
   intro b hb hsub
   have hb' : IsIrreducible (f '' b) := hb.image f hf.continuousOn
-  have hCSubset : C ⊆ f '' b := by
+  have hCSubsetImage : C ⊆ f '' b := by
     intro y hy
     exact ⟨g y, hsub ⟨y, hy, rfl⟩, hfg y⟩
-  have hMaximal := hmax hb' hCSubset
+  have hMaxRes := hmax hb' hCSubsetImage
   intro x hx
-  exact ⟨f x, hMaximal ⟨x, hx, rfl⟩, hgf x⟩
+  exact ⟨f x, hMaxRes ⟨x, hx, rfl⟩, hgf x⟩
 
 private theorem support_list_prod2 {X : Scheme.{u}} (L : List X.IdealSheafData) :
     ((L.prod.support : TopologicalSpace.Closeds ↥X) : Set ↥X)
@@ -433,7 +433,7 @@ private theorem isProper_sequence_maps (hProper : BlowupProperness.{u}) {X : Sch
   | succ n ih =>
       intro hn
       have hlt : n < s.length := hn
-      have : AlgebraicGeometry.IsNoetherian (s.modelOver n) :=
+      have : AlgebraicGeometry.IsNoetherian (s.obj2 n) :=
         noetherian_model_over s n (le_of_lt hlt)
       have : AlgebraicGeometry.IsProper (s.structureMap2 n) := ih (le_of_lt hlt)
       have : AlgebraicGeometry.IsProper (s.stepMap2 n) :=
@@ -492,26 +492,26 @@ private theorem isSnc_dropped_singular {k : Type u} [Field k] [CharZero k]
     (hCenterPresentation : S.DroppedClopenInCenter) (hComponentOff : S.DroppedComponentsOffBoundary)
     (hDroppedSingular : S.DroppedSingularEqBoundary) (hLevelData : S.CentersNormalCrossings) (hCenterData : S.BoundariesSnc)
     (hLevelSmooth : S.LevelsSmooth) (hCenterBoundary : RestrictedBoundaryRadicalProperty.{u})
-    (i : ℕ) (hi : i < S.residueCount) :
+    (i : ℕ) (hi : i < S.length3) :
     hasSimpleNormalCrossings (preimageVanishingIdeal (S.droppedToY i) (nonSmoothLocus hDimY)) := by
-  obtain ⟨T, hTSpec8, e, he⟩ := hCenterPresentation i hi
+  obtain ⟨T, hT, e, he⟩ := hCenterPresentation i hi
   have : AlgebraicGeometry.Smooth (S.levelStructureMap i) := hLevelSmooth i (le_of_lt hi)
-  have hOpenImmersion : AlgebraicGeometry.IsOpenImmersion e.inv := inferInstance
+  have hOpenImmInv : AlgebraicGeometry.IsOpenImmersion e.inv := inferInstance
   have hgf : ∀ x : ↥(S.droppedSubscheme i), e.inv.base (e.hom.base x) = x := by
     intro x
     simp
   have hfg : ∀ x : ↥(T.toScheme), e.hom.base (e.inv.base x) = x := by
     intro x
     simp
-  have hCompatEq : e.inv ≫ (S.droppedInclusion i ≫ S.strictInclusion i) = T.ι ≫ (S.centerAt2 i).subschemeι := by
+  have hInvComm : e.inv ≫ (S.droppedInclusion i ≫ S.strictInclusion i) = T.ι ≫ (S.centerAt2 i).subschemeι := by
     rw [← he, ← Category.assoc, e.inv_hom_id, Category.id_comp]
   have hbase : ∀ x : ↥(T.toScheme),
       (S.droppedInclusion i ≫ S.strictInclusion i).base (e.inv.base x)
         = (T.ι ≫ (S.centerAt2 i).subschemeι).base x := by
     intro x
-    have hh := congrArg (fun f : T.toScheme ⟶ S.importedProjectiveLevelBound i => f.base x) hCompatEq
+    have hh := congrArg (fun f : T.toScheme ⟶ S.importedProjectiveLevelBound i => f.base x) hInvComm
     simpa using hh
-  have hCompare : ∀ D ∈ S.boundary2 i, ∀ C ∈ irreducibleComponents ↥(T.toScheme),
+  have hIrredCompT : ∀ D ∈ S.boundary2 i, ∀ C ∈ irreducibleComponents ↥(T.toScheme),
       ¬ ((T.ι ≫ (S.centerAt2 i).subschemeι).base '' C ⊆
         ((D.support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound i)) : Set ↥(S.importedProjectiveLevelBound i))) := by
     intro D hD C hC hsub
@@ -519,15 +519,15 @@ private theorem isSnc_dropped_singular {k : Type u} [Field k] [CharZero k]
     have hC' : e.inv.base '' C ∈ irreducibleComponents ↥(S.droppedSubscheme i) :=
       image_irreducibleComponent_of_homeo e.hom.base e.inv.base
         (Scheme.Hom.continuous _) (Scheme.Hom.continuous _) hgf hfg hC
-    have hCompat : (S.droppedInclusion i ≫ S.strictInclusion i).base '' (e.inv.base '' C)
+    have hImageComp : (S.droppedInclusion i ≫ S.strictInclusion i).base '' (e.inv.base '' C)
         = (T.ι ≫ (S.centerAt2 i).subschemeι).base '' C := by
       rw [Set.image_image]
       exact Set.image_congr (fun x _ => hbase x)
     have hoff := hComponentOff i hi j hj (e.inv.base '' C) hC'
     rw [List.get_eq_getElem] at hoff
-    exact hoff (by rw [hCompat]; exact hsub)
-  have hBoundaryCondition := hCenterBoundary k (S.importedProjectiveLevelBound i) (S.levelStructureMap i) (S.boundary2 i) (S.centerAt2 i)
-      (hCenterData i (le_of_lt hi)) (hLevelData i hi) T hTSpec8 hCompare
+    exact hoff (by rw [hImageComp]; exact hsub)
+  have hStageRes := hCenterBoundary k (S.importedProjectiveLevelBound i) (S.levelStructureMap i) (S.boundary2 i) (S.centerAt2 i)
+      (hCenterData i (le_of_lt hi)) (hLevelData i hi) T hT hIrredCompT
   have hpre : ∀ W : Set ↥(S.importedProjectiveLevelBound i),
       (T.ι ≫ (S.centerAt2 i).subschemeι).base ⁻¹' W
         = e.inv.base ⁻¹' ((S.droppedInclusion i ≫ S.strictInclusion i).base ⁻¹' W) := by
@@ -547,12 +547,12 @@ private theorem isSnc_dropped_singular {k : Type u} [Field k] [CharZero k]
     refine preimage_ideal_eq_radical_of_support _ _ _ ?_
     rw [hBoundarySupport, hpre, ← hDroppedSingular i hi, preimage_comp2]
   refine hasSimpleNormalCrossings.of_open_cover2 (preimageVanishingIdeal (S.droppedToY i) (nonSmoothLocus hDimY))
-      (fun _ : Unit => T.toScheme) (fun _ => e.inv) (fun _ => hOpenImmersion) ?_ ?_
+      (fun _ : Unit => T.toScheme) (fun _ => e.inv) (fun _ => hOpenImmInv) ?_ ?_
   · intro x
     exact ⟨(), e.hom.base x, hgf x⟩
   · intro _
     rw [preimage_ideal_comap_open_immersion e.inv (S.droppedToY i) (nonSmoothLocus hDimY), hrp]
-    exact hBoundaryCondition
+    exact hStageRes
 
 private theorem smooth_accum {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}}
     [AlgebraicGeometry.IsAffine Y] {hDimY : Y ⟶ Spec (CommRingCat.of k)}
@@ -560,7 +560,7 @@ private theorem smooth_accum {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}
     (G : ∀ j, S.droppedAccum j ⟶ Y)
     (hG : ∀ j, G (j + 1) = coprod.desc (G j) (S.droppedToY j))
     (hDroppedSmooth : S.DroppedSmooth) :
-    ∀ j, j ≤ S.residueCount → AlgebraicGeometry.Smooth (G j ≫ hDimY) := by
+    ∀ j, j ≤ S.length3 → AlgebraicGeometry.Smooth (G j ≫ hDimY) := by
   intro j
   induction j with
   | zero =>
@@ -568,7 +568,7 @@ private theorem smooth_accum {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}
       exact smooth_from_initial (G 0 ≫ hDimY)
   | succ j ih =>
       intro hj
-      have hj' : j < S.residueCount := hj
+      have hj' : j < S.length3 := hj
       have e1 : G (j + 1) ≫ hDimY
           = coprod.desc (G j ≫ hDimY) (S.droppedToY j ≫ hDimY) :=
         (congrArg (fun t : S.droppedAccum (j + 1) ⟶ Y => t ≫ hDimY) (hG j)).trans
@@ -583,7 +583,7 @@ private theorem dense_accum_smoothLocus {k : Type u} [Field k] [CharZero k]
     (G : ∀ j, S.droppedAccum j ⟶ Y)
     (hG : ∀ j, G (j + 1) = coprod.desc (G j) (S.droppedToY j))
     (hDroppedDense : S.DroppedSmoothLocusDense) :
-    ∀ j, j ≤ S.residueCount → Dense ((G j).base ⁻¹' (hDimY.smoothLocus : Set ↥Y)) := by
+    ∀ j, j ≤ S.length3 → Dense ((G j).base ⁻¹' (hDimY.smoothLocus : Set ↥Y)) := by
   intro j
   induction j with
   | zero =>
@@ -592,7 +592,7 @@ private theorem dense_accum_smoothLocus {k : Type u} [Field k] [CharZero k]
       exact dense_of_isEmpty _
   | succ j ih =>
       intro hj
-      have hj' : j < S.residueCount := hj
+      have hj' : j < S.length3 := hj
       refine dense_preimage_of_eq (hG j) _ ?_
       exact dense_preimage_coprod_desc _ _ _ (ih (le_of_lt hj')) (hDroppedDense j hj')
 
@@ -604,7 +604,7 @@ private theorem isSnc_accum_singular {k : Type u} [Field k] [CharZero k]
     (hCenterPresentation : S.DroppedClopenInCenter) (hComponentOff : S.DroppedComponentsOffBoundary)
     (hDroppedSingular : S.DroppedSingularEqBoundary) (hLevelData : S.CentersNormalCrossings) (hCenterData : S.BoundariesSnc)
     (hLevelSmooth : S.LevelsSmooth) (hCenterBoundary : RestrictedBoundaryRadicalProperty.{u}) :
-    ∀ j, j ≤ S.residueCount → hasSimpleNormalCrossings (preimageVanishingIdeal (G j) (nonSmoothLocus hDimY)) := by
+    ∀ j, j ≤ S.length3 → hasSimpleNormalCrossings (preimageVanishingIdeal (G j) (nonSmoothLocus hDimY)) := by
   intro j
   induction j with
   | zero =>
@@ -613,7 +613,7 @@ private theorem isSnc_accum_singular {k : Type u} [Field k] [CharZero k]
         (preimageVanishingIdeal (G 0) (nonSmoothLocus hDimY))
   | succ j ih =>
       intro hj
-      have hj' : j < S.residueCount := hj
+      have hj' : j < S.length3 := hj
       refine isSnc_pullback_of_eq (hG j) _ ?_
       exact isSnc_pullback_coprod_desc _ _ _ (ih (le_of_lt hj'))
         (isSnc_dropped_singular S hCenterPresentation hComponentOff hDroppedSingular hLevelData hCenterData hLevelSmooth
@@ -632,7 +632,7 @@ private theorem isResolution_induced {k : Type u} [Field k] [CharZero k]
   have : IsNoetherianRing ↑(CommRingCat.of k) := inferInstanceAs (IsNoetherianRing k)
   have : AlgebraicGeometry.IsNoetherian (Spec (CommRingCat.of k)) := inferInstance
   have : AlgebraicGeometry.IsNoetherian Y := noetherian_of_finite_type hDimY
-  have hFEq2 : ∀ j : ℕ, S.totalStep j ≫ (S.inducedSequence h).structureMap2 j
+  have hInducedStrMap : ∀ j : ℕ, S.totalStep j ≫ (S.inducedSequence h).structureMap2 j
       = (S.inducedSequence h).structureMap2 (j + 1) := by
     intro j
     have hDropEq2 : (S.inducedSequence h).dropUnit (Nat.le_succ j) = S.totalStep j := by
@@ -641,72 +641,72 @@ private theorem isResolution_induced {k : Type u} [Field k] [CharZero k]
     have hd := (S.inducedSequence h).transition_comp_structure_map (Nat.le_succ j)
     rw [hDropEq2] at hd
     exact hd
-  have hWEq10 : ∀ j : ℕ, S.droppedInclusion j ≫ ((coprod.inl : S.strictSubscheme j ⟶ S.totalStage j) ≫
+  have hDroppedInlComp : ∀ j : ℕ, S.droppedInclusion j ≫ ((coprod.inl : S.strictSubscheme j ⟶ S.totalStage j) ≫
       (S.inducedSequence h).structureMap2 j) = S.droppedToY j := by
     intro j
     rw [S.inl_comp_inducedMap h j]
     exact (S.droppedToY_eq j).symm
-  have hGEq8 : ∀ j : ℕ,
+  have hInrComp : ∀ j : ℕ,
       ((coprod.inr : S.droppedAccum (j + 1) ⟶ S.totalStage (j + 1)) ≫
           (S.inducedSequence h).structureMap2 (j + 1))
         = coprod.desc ((coprod.inr : S.droppedAccum j ⟶ S.totalStage j) ≫
             (S.inducedSequence h).structureMap2 j) (S.droppedToY j) := fun j =>
     coprod_inr_reassoc (S.droppedInclusion j) (S.totalStep j) ((S.inducedSequence h).structureMap2 (j + 1))
-      ((S.inducedSequence h).structureMap2 j) (S.droppedToY j) (coprod.inr_desc _ _) (hFEq2 j) (hWEq10 j)
-  have hFinalEmpty : IsEmpty ↥(S.strictSubscheme S.residueCount) := by
-    have h2 : Set.range ⇑(S.strictInclusion S.residueCount)
-        = (((S.strictIdeal S.residueCount).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound S.residueCount)) :
-          Set ↥(S.importedProjectiveLevelBound S.residueCount)) :=
+      ((S.inducedSequence h).structureMap2 j) (S.droppedToY j) (coprod.inr_desc _ _) (hInducedStrMap j) (hDroppedInlComp j)
+  have hFinalEmpty : IsEmpty ↥(S.strictSubscheme S.length3) := by
+    have h2 : Set.range ⇑(S.strictInclusion S.length3)
+        = (((S.strictIdeal S.length3).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound S.length3)) :
+          Set ↥(S.importedProjectiveLevelBound S.length3)) :=
       AlgebraicGeometry.Scheme.IdealSheafData.range_subschemeι _
-    have h3 : (((S.strictIdeal S.residueCount).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound S.residueCount)) :
-        Set ↥(S.importedProjectiveLevelBound S.residueCount)) = ∅ := by
-      have h1 : S.strictIdeal S.residueCount = ⊤ := hProjectiveData
+    have h3 : (((S.strictIdeal S.length3).support : TopologicalSpace.Closeds ↥(S.importedProjectiveLevelBound S.length3)) :
+        Set ↥(S.importedProjectiveLevelBound S.length3)) = ∅ := by
+      have h1 : S.strictIdeal S.length3 = ⊤ := hProjectiveData
       simp [h1, AlgebraicGeometry.Scheme.IdealSheafData.support_top]
     rw [h3] at h2
     exact Set.range_eq_empty_iff.mp h2
   have htop : (S.inducedSequenceNormalized h).finalMap
       = eqToHom (BlowupSequence2.trim_unit_centers_top (S.inducedSequence h)) ≫ (S.inducedSequence h).finalMap :=
     BlowupSequence2.trim_unit_centers_top_map (S.inducedSequence h)
-  have hTopEq5 : (S.inducedSequence h).finalMap = (S.inducedSequence h).structureMap2 S.residueCount :=
+  have hFinalStrMapEq : (S.inducedSequence h).finalMap = (S.inducedSequence h).structureMap2 S.length3 :=
     BlowupSequence2.top_map_eq_stage_map_length (S.inducedSequence h)
   have hInrSmooth : AlgebraicGeometry.Smooth
-      (((coprod.inr : S.droppedAccum S.residueCount ⟶ S.totalStage S.residueCount) ≫
-        (S.inducedSequence h).structureMap2 S.residueCount) ≫ hDimY) :=
+      (((coprod.inr : S.droppedAccum S.length3 ⟶ S.totalStage S.length3) ≫
+        (S.inducedSequence h).structureMap2 S.length3) ≫ hDimY) :=
     smooth_accum S
       (fun j => (coprod.inr : S.droppedAccum j ⟶ S.totalStage j) ≫ (S.inducedSequence h).structureMap2 j)
-      hGEq8 hDroppedSmooth S.residueCount le_rfl
-  have hInrDense : Dense ((((coprod.inr : S.droppedAccum S.residueCount ⟶ S.totalStage S.residueCount) ≫
-      (S.inducedSequence h).structureMap2 S.residueCount)).base ⁻¹' (hDimY.smoothLocus : Set ↥Y)) :=
+      hInrComp hDroppedSmooth S.length3 le_rfl
+  have hInrDense : Dense ((((coprod.inr : S.droppedAccum S.length3 ⟶ S.totalStage S.length3) ≫
+      (S.inducedSequence h).structureMap2 S.length3)).base ⁻¹' (hDimY.smoothLocus : Set ↥Y)) :=
     dense_accum_smoothLocus S
       (fun j => (coprod.inr : S.droppedAccum j ⟶ S.totalStage j) ≫ (S.inducedSequence h).structureMap2 j)
-      hGEq8 hDroppedDense S.residueCount le_rfl
+      hInrComp hDroppedDense S.length3 le_rfl
   have hInrSpec : hasSimpleNormalCrossings (preimageVanishingIdeal
-      ((coprod.inr : S.droppedAccum S.residueCount ⟶ S.totalStage S.residueCount) ≫
-        (S.inducedSequence h).structureMap2 S.residueCount) (nonSmoothLocus hDimY)) :=
+      ((coprod.inr : S.droppedAccum S.length3 ⟶ S.totalStage S.length3) ≫
+        (S.inducedSequence h).structureMap2 S.length3) (nonSmoothLocus hDimY)) :=
     isSnc_accum_singular S
       (fun j => (coprod.inr : S.droppedAccum j ⟶ S.totalStage j) ≫ (S.inducedSequence h).structureMap2 j)
-      hGEq8 hCenterPresentation hComponentOff hDroppedSingular hLevelData hCenterData hLevelSmooth hCenterBoundary S.residueCount le_rfl
-  have hInitialComp : AlgebraicGeometry.Smooth ((S.inducedSequence h).structureMap2 S.residueCount ≫ hDimY) := by
-    refine smooth_coprod_of_empty_left (A := S.strictSubscheme S.residueCount) (P := S.droppedAccum S.residueCount)
-      ((S.inducedSequence h).structureMap2 S.residueCount ≫ hDimY) hFinalEmpty ?_
+      hInrComp hCenterPresentation hComponentOff hDroppedSingular hLevelData hCenterData hLevelSmooth hCenterBoundary S.length3 le_rfl
+  have hSmoothFinalComp : AlgebraicGeometry.Smooth ((S.inducedSequence h).structureMap2 S.length3 ≫ hDimY) := by
+    refine smooth_coprod_of_empty_left (A := S.strictSubscheme S.length3) (P := S.droppedAccum S.length3)
+      ((S.inducedSequence h).structureMap2 S.length3 ≫ hDimY) hFinalEmpty ?_
     exact smooth_of_eq (Category.assoc _ _ _).symm hInrSmooth
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [htop, hTopEq5]
+  · rw [htop, hFinalStrMapEq]
     refine smooth_eqToHom_comp _ _ _ ?_
-    exact hInitialComp
-  · rw [htop, hTopEq5]
+    exact hSmoothFinalComp
+  · rw [htop, hFinalStrMapEq]
     exact isProper_eqToHom_comp _ _
-      (isProper_sequence_maps hProper (S.inducedSequence h) S.residueCount le_rfl)
+      (isProper_sequence_maps hProper (S.inducedSequence h) S.length3 le_rfl)
   · exact isIso_smooth_locus_of_center_support hDimY _ (BlowupSequence2.trim_unit_centers_preserves_support _ hAlgorithmCompat)
-  · rw [htop, hTopEq5]
+  · rw [htop, hFinalStrMapEq]
     refine dense_eqToHom_comp _ _ _ ?_
-    exact dense_coprod_of_empty_left (A := S.strictSubscheme S.residueCount) (P := S.droppedAccum S.residueCount)
+    exact dense_coprod_of_empty_left (A := S.strictSubscheme S.length3) (P := S.droppedAccum S.length3)
       _ _ hFinalEmpty hInrDense
   · exact BlowupSequence2.trim_unit_centers_preserves_support _ hAlgorithmCompat
-  · rw [htop, hTopEq5]
+  · rw [htop, hFinalStrMapEq]
     refine isSnc_eqToHom_comp _ _ _ ?_
-    exact isSnc_coprod_of_empty_left (A := S.strictSubscheme S.residueCount)
-      (P := S.droppedAccum S.residueCount) _ _ hFinalEmpty hInrSpec
+    exact isSnc_coprod_of_empty_left (A := S.strictSubscheme S.length3)
+      (P := S.droppedAccum S.length3) _ _ hFinalEmpty hInrSpec
 
 theorem isResolution_of_algorithm_hypotheses (A : PrincipalizationAlgorithm.{u})
     (hClosedEmbed : AffineEmbeddingAvoidingComponents.{u}) (hNormalCrossings2 : AffineSpaceEmptyBoundarySNC.{u})

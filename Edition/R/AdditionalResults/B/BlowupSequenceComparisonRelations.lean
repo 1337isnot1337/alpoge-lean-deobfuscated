@@ -30,7 +30,7 @@ theorem pushforwardIdeal_eq_ker {S X : Scheme.{u}} (σ : S ⟶ X) (I : S.IdealSh
 
 def BlowupSequence2.IsSequenceIso {X : Scheme.{u}} (B B' : BlowupSequence2 X) : Prop :=
   B.length = B'.length ∧
-    ∃ e : ∀ i : ℕ, i ≤ B.length → (B.modelOver i ≅ B'.modelOver i),
+    ∃ e : ∀ i : ℕ, i ≤ B.length → (B.obj2 i ≅ B'.obj2 i),
       ((e 0 (Nat.zero_le _)).hom ≫ B'.isoZero.hom = B.isoZero.hom) ∧
       (∀ i : ℕ, ∀ hi : i < B.length,
         (e (i + 1) hi).hom ≫ B'.stepMap2 i = B.stepMap2 i ≫ (e i hi.le).hom) ∧
@@ -43,7 +43,7 @@ theorem BlowupSequence2.sequenceIso_refl {X : Scheme.{u}} (B : BlowupSequence2 X
 def IsSequenceRestriction {S X : Scheme.{u}} (j : S ⟶ X) [IsClosedImmersion j]
     (B : BlowupSequence2 X) (sourceSeq : BlowupSequence2 S) : Prop :=
   sourceSeq.length = B.length ∧
-    ∃ σ : ∀ i : ℕ, i ≤ sourceSeq.length → (sourceSeq.modelOver i ⟶ B.modelOver i),
+    ∃ σ : ∀ i : ℕ, i ≤ sourceSeq.length → (sourceSeq.obj2 i ⟶ B.obj2 i),
       (∀ i : ℕ, ∀ hi : i ≤ sourceSeq.length, IsClosedImmersion (σ i hi)) ∧
       (σ 0 (Nat.zero_le _) ≫ B.isoZero.hom = sourceSeq.isoZero.hom ≫ j) ∧
       (∀ i : ℕ, ∀ hi : i < sourceSeq.length,
@@ -57,7 +57,7 @@ def IsSequenceRestriction {S X : Scheme.{u}} (j : S ⟶ X) [IsClosedImmersion j]
 def IsSequencePushforward {S X : Scheme.{u}} (j : S ⟶ X) [IsClosedImmersion j]
     (sourceSeq : BlowupSequence2 S) (B : BlowupSequence2 X) : Prop :=
   sourceSeq.length = B.length ∧
-    ∃ σ : ∀ i : ℕ, i ≤ sourceSeq.length → (sourceSeq.modelOver i ⟶ B.modelOver i),
+    ∃ σ : ∀ i : ℕ, i ≤ sourceSeq.length → (sourceSeq.obj2 i ⟶ B.obj2 i),
       (∀ i : ℕ, ∀ hi : i ≤ sourceSeq.length, IsClosedImmersion (σ i hi)) ∧
       (σ 0 (Nat.zero_le _) ≫ B.isoZero.hom = sourceSeq.isoZero.hom ≫ j) ∧
       (∀ i : ℕ, ∀ hi : i < sourceSeq.length,
@@ -75,7 +75,7 @@ theorem IsSequencePushforward.length_eq2 {S X : Scheme.{u}} {j : S ⟶ X} [IsClo
 def IsSequencePullback {X' X : Scheme.{u}} (φ : X' ⟶ X)
     (B' : BlowupSequence2 X') (B : BlowupSequence2 X) : Prop :=
   B'.length = B.length ∧
-    ∃ σ : ∀ i : ℕ, i ≤ B'.length → (B'.modelOver i ⟶ B.modelOver i),
+    ∃ σ : ∀ i : ℕ, i ≤ B'.length → (B'.obj2 i ⟶ B.obj2 i),
       (σ 0 (Nat.zero_le _) ≫ B.isoZero.hom = B'.isoZero.hom ≫ φ) ∧
       (∀ i : ℕ, ∀ hi : i < B'.length,
         IsPullback (σ (i + 1) hi) (B'.stepMap2 i) (B.stepMap2 i) (σ i hi.le)) ∧
@@ -83,9 +83,9 @@ def IsSequencePullback {X' X : Scheme.{u}} (φ : X' ⟶ X)
         B'.center i = (B.center i).comap (σ i hi.le))
 
 private def zeroStageMap {X' X : Scheme.{u}} (g : X' ⟶ X) (t : BlowupSequence2 X') (s : BlowupSequence2 X)
-    (i : ℕ) (hIndexZero2 : i = 0) : t.modelOver i ⟶ s.modelOver i :=
-  eqToHom (congrArg t.modelOver hIndexZero2) ≫ t.isoZero.hom ≫ g ≫ s.isoZero.inv ≫
-    eqToHom (congrArg s.modelOver hIndexZero2).symm
+    (i : ℕ) (hIndexZero2 : i = 0) : t.obj2 i ⟶ s.obj2 i :=
+  eqToHom (congrArg t.obj2 hIndexZero2) ≫ t.isoZero.hom ≫ g ≫ s.isoZero.inv ≫
+    eqToHom (congrArg s.obj2 hIndexZero2).symm
 
 theorem IsSequencePullback.of_length_zero {X' X : Scheme.{u}} (g : X' ⟶ X) (t : BlowupSequence2 X')
     (s : BlowupSequence2 X) (ht : t.length = 0) (hs : s.length = 0) :

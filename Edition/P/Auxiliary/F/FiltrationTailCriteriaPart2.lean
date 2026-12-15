@@ -42,7 +42,7 @@ theorem HasVanishingBaseTail.isBetweenAt_of_affine {w : ℝ → ℝ} (hw : HasVa
   refine IntegrableOn.congr_fun (h.const_mul k) (fun a _ => ?_) measurableSet_Ioi
   field_simp
 
-theorem HasVanishingBaseTail.integrableOn_of_eventually_le {v w : ℝ → ℝ} (hw : HasVanishingBaseTail w) (anti : Antitone v)
+theorem HasVanishingBaseTail.integrable_on_of_bound {v w : ℝ → ℝ} (hw : HasVanishingBaseTail w) (anti : Antitone v)
     (nonneg : ∀ a, 0 ≤ v a) (le : ∀ᶠ a in atTop, v a ≤ w a) :
     IntegrableOn (fun a => a * v a) (Ioi 0) := by
   obtain ⟨r, hr⟩ := hw.int
@@ -83,13 +83,13 @@ theorem filtration_condition_of_tail_bounds {s : ℝ → L} (anti : Antitone s) 
     (hu : HasVanishingBaseTail u) (hw : HasVanishingBaseTail w) (hi : ∀ᶠ a in atTop, val (s a) ≤ u a)
     (lo : ∀ᶠ a in atTop, mass2 L - val (s (-a)) ≤ w a) : IsFiltration s := by
   refine ⟨anti, fun a => le_antisymm (le_iInf₂ fun b hb => anti (le_of_lt hb)) (left a), ?_, ?_,
-    hu.integrableOn_of_eventually_le (fun a b h => val_mono (anti h)) (fun a => val_nonneg _) hi, ?_⟩
+    hu.integrable_on_of_bound (fun a b h => val_mono (anti h)) (fun a => val_nonneg _) hi, ?_⟩
   · refine eq_top_of_total_le (le_of_tendsto (f := fun a => mass2 L - w a)
       (by simpa using hw.lim.const_sub (mass2 L)) (lo.mono fun a h => ?_))
     linarith [val_mono (le_iSup s (-a))]
   · exact eq_bot_of_val_nonpos (ge_of_tendsto hu.lim (hi.mono fun a h => (val_mono (iInf_le s a)).trans h))
   · exact (integrableOn_neg_iff_reflect fun a => mass2 L - val (s a)).2
-      (hw.integrableOn_of_eventually_le (fun a b h => sub_le_sub_left (val_mono (anti (neg_le_neg h))) _)
+      (hw.integrable_on_of_bound (fun a b h => sub_le_sub_left (val_mono (anti (neg_le_neg h))) _)
         (fun a => sub_nonneg.2 (val_le_total _)) lo)
 
 theorem is_filtration_of_scaled_bounds {s : ℝ → L} (anti : Antitone s) (left : LeftInfBound s) (x y : Filtration2 L) {k : ℝ}

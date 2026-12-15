@@ -25,8 +25,8 @@ private theorem HasTraceDuality.of_dvd3 (hd : HasTraceDuality j k) (hk : k ∣ k
 
 private theorem IsPolarizationForm.of_dvd3 (hE : IsPolarizationForm j E k) (hk : k ∣ k') : IsPolarizationForm j E k' := by
   obtain ⟨c, rfl⟩ := hk
-  obtain ⟨E', hEPrime⟩ := hE.exponent
-  exact ⟨hE.alternating, hE.positive, c • E', by rw [smul_mul_assoc, hEPrime, smul_smul, mul_comm]⟩
+  obtain ⟨E', hExp⟩ := hE.exponent
+  exact ⟨hE.alternating, hE.positive, c • E', by rw [smul_mul_assoc, hExp, smul_smul, mul_comm]⟩
 
 omit [DecidableEq κ] in
 private theorem map_intCast_mul4 (R : Type) [Ring R] (a b : Matrix κ κ ℤ) :
@@ -66,7 +66,7 @@ private theorem eq_of_conjugacy_and_mod_intertwining (hE : IsPolarizationForm j 
     have := congrArg (reduceMatrixHom κ N) conj
     rw [map_mul, map_mul, residue_embed_int_cast, residue_embed_int_cast, table] at this
     exact ((hr.map (reduceMatrixHom κ N)).mul_right_cancel this).symm
-  have hFormPreserved : f'ᵀ * E' * f' = E := by
+  have hCongr : f'ᵀ * E' * f' = E := by
     refine ProfiniteIntegers2.map_injective12 (hr.mul_right_cancel (((isUnit_transpose r).2 hr).mul_left_cancel ?_))
     have h1 : rᵀ * ((f'ᵀ * E' * f').map (↑) * r) =
         (f'.map (↑) * r)ᵀ * E'.map ((↑) : ℤ → ProfiniteIntegers2) * (f'.map (↑) * r) := by
@@ -81,7 +81,7 @@ private theorem eq_of_conjugacy_and_mod_intertwining (hE : IsPolarizationForm j 
       _ = E' := by rw [hf', transpose_one, one_mul, mul_one]
   have one : h * f' = 1 := hE.eq_one_of_map_zmod_eq_one k₀ (intertwines_self_iff_mem.1 ((hasCompatibleGaloisLift.symm8 hf').mul hIntertwines2))
     (by calc (h * f')ᵀ * E * (h * f') = f'ᵀ * (hᵀ * E * h) * f' := by simp only [transpose_mul, mul_assoc]
-          _ = E := by rw [back, hFormPreserved])
+          _ = E := by rw [back, hCongr])
     hN (by rw [map_intCast_mul4, mod, map_intCast_mul_eq_one2 _ hf])
   rw [← one_mul f', ← hf', mul_assoc, one, mul_one]
 
@@ -161,7 +161,7 @@ theorem assemble_computable_finiteness_bound (hβ : Computable β) (f : AdelicRe
   obtain ⟨T, hT, t⟩ := t
   refine ⟨fun n => P n (H n) * T (3 ^ (2 * β n * (2 * β n)) + n + 3),
     Computable2.tailComplementSum.mul (hP.comp Computable.id hH) (hT.comp (by fun_prop)), fun n g hg K _ A hd hD hA good => ?_⟩
-  obtain ⟨hBeta2, hd⟩ := le_min_iff.1 hd
+  obtain ⟨hdLe, hd⟩ := le_min_iff.1 hd
   obtain ⟨⟨χ, hχ⟩, f⟩ := f K
   let e : AlgNumbers →+* ℂ := (IsAlgClosed.lift (R := ℚ) (S := AlgNumbers) (M := ℂ)).toRingHom
   have F : ∀ i, UniformizationData (A i) e g := fun i => hA i ▸ (f (A i) e).1.some
@@ -174,18 +174,18 @@ theorem assemble_computable_finiteness_bound (hβ : Computable β) (f : AdelicRe
         simp
       rw [this, add_assoc]
       exact (Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul (by omega) (by omega))).trans (Nat.le_add_right _ _))
-  choose E hE hinv using fun i => r n K (A i) e g (F i) hBeta2 hg ⟨hd, hD⟩ (good i) χ hχ
-  choose x hx a ha hIntertwines hCancels using fun i => p K (A i) e g (F i) hBeta2 hg ⟨hd, hD⟩ (good i) (E i) (hE i)
+  choose E hE hinv using fun i => r n K (A i) e g (F i) hdLe hg ⟨hd, hD⟩ (good i) χ hχ
+  choose x hx a ha hIntertwines hCancels using fun i => p K (A i) e g (F i) hdLe hg ⟨hd, hD⟩ (good i) (E i) (hE i)
   choose b hb using fun i => (ha i).exists_right_inv
   have hmem : ∀ i, conjReductionHom (F i).law 3 (hb i) ∈ U := fun i => t _
-    (((f (A i) e).2 g (F i) 3).imp fun Z hDataZ s hs => conjugated_residue_eq_one _ (hDataZ s hs))
+    (((f (A i) e).2 g (F i) 3).imp fun Z hZ s hs => conjugated_residue_eq_one _ (hZ s hs))
     fun w E s hp hs => conjugated_residue_eq_one _ ((F i).law_mod_eq_one_of_good_reduction E (good i w E ((le_of_add_le_left hn).trans_lt hp))
       (N := 3) ((le_of_add_le_right hn).trans_lt hp) hs)
-  obtain ⟨i, -, i', -, hNonzero, heq⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to (s := Finset.univ) (t := S g ×ˢ U)
+  obtain ⟨i, -, i', -, hNe, heq⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to (s := Finset.univ) (t := S g ×ˢ U)
     (f := fun i => (x i, conjReductionHom (F i).law 3 (hb i)))
     (by rw [Finset.card_product, Finset.card_fin]; exact Nat.lt_succ_of_le (Nat.mul_le_mul (hS g) hU))
     fun i _ => Finset.mem_coe.2 (Finset.mem_product.2 ⟨hx i, hmem i⟩)
-  obtain ⟨hxx, hTMul⟩ := Prod.mk.inj heq
+  obtain ⟨hxx, hEq⟩ := Prod.mk.inj heq
   have lin : IntertwinesComplex (F i).complex (F i').complex (b i' * a i) := ((hIntertwines i').symm8 (hb i')).mul (hxx ▸ hIntertwines i)
   have inv : b i * a i' * (b i' * a i) = 1 := by
     rw [mul_assoc, ← mul_assoc (a i'), hb i', one_mul, mul_eq_one_comm.1 (hb i)]
@@ -197,8 +197,8 @@ theorem assemble_computable_finiteness_bound (hβ : Computable β) (f : AdelicRe
   obtain ⟨u, φ, hφ, -⟩ := iso (IsUnit.of_mul_eq_one_right _ inv) fun s => by
     obtain ⟨f', hIntertwines2, cf'⟩ := conj s
     rwa [eq_of_conjugacy_and_mod_intertwining (hE i) (Nat.factorial_ne_zero _) inv lin hIntertwines2 keep ((Group.isUnit s).map (F i).law)
-      (hinv i s) (hinv i' s) cf' (N := 3) le_rfl (intertwine_of_conjugated_residue_eq (hb i) (hb i') hTMul s)] at cf'
-  exact ⟨i, i', hNonzero, u, φ, hφ⟩
+      (hinv i s) (hinv i' s) cf' (N := 3) le_rfl (intertwine_of_conjugated_residue_eq (hb i) (hb i') hEq s)] at cf'
+  exact ⟨i, i', hNe, u, φ, hφ⟩
 
 theorem uniform_finiteness_of_id_bound (h : EffectiveGoodReductionFiniteness id) : UniformComputableFiniteness :=
   h.imp fun _ hB => ⟨hB.1, fun n g hg => by simpa using hB.2 n g hg⟩

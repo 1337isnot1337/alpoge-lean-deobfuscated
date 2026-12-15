@@ -203,8 +203,8 @@ theorem uniform_gap_of_linear_discr_bound {A : ℕ → ℕ → ℕ → ℕ → �
 
 theorem uniform_radical_of_homogeneous_bound {K : ℕ → ℕ → ℕ → ℕ} (h : HomogeneousRadicalWithDenominator K)
     (hG : ∀ g e, e ≤ g → K e g g ≤ G g) : UniformHomogeneousRadicalBound G := by
-  intro g f hf hs a b hab hNonzero
-  refine (h f hs g g hf.2 a b hab hNonzero).trans ?_
+  intro g f hf hs a b hab hBound
+  refine (h f hs g g hf.2 a b hab hBound).trans ?_
   gcongr
   exact hG g _ hf.1
 

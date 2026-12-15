@@ -285,11 +285,11 @@ theorem adic_local_contribution_lower_bound {w : pairConsistencyIndicator L} {q 
   rcases le_or_gt 0 (normalizedValue2 w q z) with h | h
   · rw [max_eq_left h, max_eq_right (by linarith : -normalizedValue2 w q z ≤ 0)]
     linarith [le_max_left (normalizedValue2 w q (1 - z)) 0]
-  have hValEq : ord2 w z < 0 := by
+  have hNeg : ord2 w z < 0 := by
     by_contra hc
     exact absurd h (not_lt.2 (div_nonneg (by exact_mod_cast not_lt.1 hc) (by exact_mod_cast (ord_pos_of_over3 hw).le)))
   have h1 : w.valuation L (1 - z) = w.valuation L z :=
-    Valuation.map_sub_eq_of_lt_right (w.valuation L) (by rw [map_one]; exact one_lt_valuation_of_ord_neg hValEq)
+    Valuation.map_sub_eq_of_lt_right (w.valuation L) (by rw [map_one]; exact one_lt_valuation_of_ord_neg hNeg)
   have h2 : normalizedValue2 w q (1 - z) = normalizedValue2 w q z := by simp [normalizedValue2, ord2, h1]
   rw [h2, max_eq_right h.le, max_eq_left (by linarith : 0 ≤ -normalizedValue2 w q z)]
   linarith
@@ -392,7 +392,7 @@ theorem local_orbit_determinant_inequality (frobeniusGen : InertiaGeneratorForLa
   · obtain ⟨H, hH, hIndexJ, hineq⟩ := archBound2 L ζ (fun i => σ i x₀) inducedMap A (W.adicAbv (one_lt_adic_base2 hW)) hgen.ne hDetNeZero19
     refine ⟨H, ⟨hIndexJ, fun a => (hH a).2, fun _ a => (hH a).1, fun h => absurd h (not_lt.2 hq)⟩, ?_⟩
     simp only [hq, ↓reduceIte]
-    have hWeightLeFour : ∑ a, localContribution (fun y => -Real.log (W.adicAbv (one_lt_adic_base2 hW) y)) (σ (A a) x₀) =
+    have hSumLog : ∑ a, localContribution (fun y => -Real.log (W.adicAbv (one_lt_adic_base2 hW) y)) (σ (A a) x₀) =
         ∑ a, localContribution (normalizedValue2 W q) (σ (A a) x₀) := Finset.sum_congr rfl fun a _ => by
       unfold localContribution
       dsimp only
@@ -406,7 +406,7 @@ theorem local_orbit_determinant_inequality (frobeniusGen : InertiaGeneratorForLa
         -normalizedValue2 W q (jacobian5 ζ (fun i => σ i x₀) inducedMap H) := by
       rw [← neg_log_adic_abv_eq_normalized_ord hW hIndexJ]
       ring
-    rw [hWeightLeFour, hfac, hD, hJ'] at hineq
+    rw [hSumLog, hfac, hD, hJ'] at hineq
     have hr : ∑ a, (localContribution (normalizedValue2 W q) (σ (A a) x₀) - localRamificationWeight2 W (σ (A a) x₀) (ord2 (P (A a)) (q : F)).toNat) ≤
         ∑ a, localContribution (normalizedValue2 W q) (σ (A a) x₀) :=
       Finset.sum_le_sum fun a _ => by linarith [local_ramification_weight_nonneg W (σ (A a) x₀) (ord2 (P (A a)) (q : F)).toNat]
@@ -417,16 +417,16 @@ theorem local_orbit_determinant_inequality (frobeniusGen : InertiaGeneratorForLa
       (Nat.Prime.coprime_iff_not_dvd hW.1).2 fun h => by
         have := (Nat.Prime.dvd_factorial hW.1).1 h
         omega
-    have hSigmaSpec2 : RealizesPermutation ζ (fun i => σ i x₀) γ (embeddingPerm σ γ) :=
+    have hTheta : RealizesPermutation ζ (fun i => σ i x₀) γ (embeddingPerm σ γ) :=
       ⟨inertia_fixes_root_of_unity_of_coprime hW hγ.1 hcop d.factorial_ne_zero hgen.prim.pow_eq_one, fun i => aut_embedding_eq_embedding_perm σ γ i x₀⟩
-    have hPrimeBound : ∀ i, Over (P i) q := fun i => ⟨hW.1, (valuation_nat_cast_lt_one_iff_mem2 (P i) q).1 ((hP i q).2 (by
+    have hOver : ∀ i, Over (P i) q := fun i => ⟨hW.1, (valuation_nat_cast_lt_one_iff_mem2 (P i) q).1 ((hP i q).2 (by
       rw [map_natCast]
       exact (valuation_nat_cast_lt_one_iff_mem2 W q).2 hW.2))⟩
     have he : ∀ i, 0 < (ord2 (P i) (q : F)).toNat ∧ (γ ^ (ord2 (P i) (q : F)).toNat) (σ i x₀) = σ i x₀ := fun i =>
-      ⟨by have := ord_pos_of_over3 (hPrimeBound i); omega, hIP L F (σ i) W (P i) q γ hW hγ (hP i) x₀⟩
+      ⟨by have := ord_pos_of_over3 (hOver i); omega, hIP L F (σ i) W (P i) q γ hW hγ (hP i) x₀⟩
     obtain ⟨H, hH, hIndexJ, hineq⟩ := localDetBound hFI L ζ (fun i => σ i x₀) inducedMap A W q γ (embeddingPerm σ γ)
-      (fun i => (ord2 (P i) (q : F)).toNat) hgen hW (lt_of_le_of_lt hDLeCard2 hCardLt) hγ hSigmaSpec2 he hDetNeZero19
-    refine ⟨H, ⟨hIndexJ, fun a => (hH a).2, fun h => absurd h hq, fun _ => ⟨γ, embeddingPerm σ γ, hγ, hSigmaSpec2, fun a => (hH a).1⟩⟩, ?_⟩
+      (fun i => (ord2 (P i) (q : F)).toNat) hgen hW (lt_of_le_of_lt hDLeCard2 hCardLt) hγ hTheta he hDetNeZero19
+    refine ⟨H, ⟨hIndexJ, fun a => (hH a).2, fun h => absurd h hq, fun _ => ⟨γ, embeddingPerm σ γ, hγ, hTheta, fun a => (hH a).1⟩⟩, ?_⟩
     simp only [hq, ↓reduceIte, localRamificationWeight2]
     linarith
 

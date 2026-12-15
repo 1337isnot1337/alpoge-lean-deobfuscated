@@ -25,9 +25,9 @@ theorem planar_concentration_of_complex : SameBoundTransfer := by
     exact hT
   · rcases hTs with hl | ⟨c, r, hc⟩
     · rw [collinear_iff_exists_forall_eq_smul_vadd] at hl ⊢
-      obtain ⟨p₀, v, hWitness⟩ := hl
+      obtain ⟨p₀, v, hOnLine⟩ := hl
       refine Or.inl ⟨e.symm p₀, e.symm v, fun p hp ↦ ?_⟩
-      obtain ⟨r, hr⟩ := hWitness (e p) hp.2
+      obtain ⟨r, hr⟩ := hOnLine (e p) hp.2
       refine ⟨r, ?_⟩
       rw [vadd_eq_add] at hr ⊢
       rw [← e.symm_apply_apply p, hr, map_add, map_smul]

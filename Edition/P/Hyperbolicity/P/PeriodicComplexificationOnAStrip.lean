@@ -16,7 +16,7 @@ private lemma eqOn_of_eq_on_real_slice {U : Set ℂ} (hU : IsOpen U) (hc : Conve
     (h₂ : DifferentiableOn ℂ F₂ U) (h : ∀ t : ℝ, (t : ℂ) ∈ U → F₁ t = F₂ t) : EqOn F₁ F₂ U := by
   refine (h₁.analyticOnNhd hU).eqOn_of_preconnected_of_frequently_eq (h₂.analyticOnNhd hU)
     hc.isPreconnected hx ?_
-  have hRealization : ∀ᶠ t : ℝ in 𝓝[≠] x, F₁ t = F₂ t := by
+  have hEqNear : ∀ᶠ t : ℝ in 𝓝[≠] x, F₁ t = F₂ t := by
     have : ∀ᶠ t : ℝ in 𝓝 x, (t : ℂ) ∈ U :=
       (continuous_ofReal.tendsto x).eventually (hU.mem_nhds hx)
     exact (eventually_nhdsWithin_of_eventually_nhds this).mono fun t ht => h t ht
@@ -25,7 +25,7 @@ private lemma eqOn_of_eq_on_real_slice {U : Set ℂ} (hU : IsOpen U) (hc : Conve
       ((continuous_ofReal.tendsto x).mono_left nhdsWithin_le_nhds) ?_
     filter_upwards [self_mem_nhdsWithin] with t ht
     simpa using ht
-  exact ht.frequently hRealization.frequently
+  exact ht.frequently hEqNear.frequently
 
 private lemma exists_local_complex_extension {f : ℝ → E} {x : ℝ} (hf : AnalyticAt ℝ f x) :
     ∃ ρ : ℝ, 0 < ρ ∧ ∃ F : ℂ → E, DifferentiableOn ℂ F (ball (x : ℂ) ρ) ∧
@@ -37,10 +37,10 @@ private lemma exists_local_complex_extension {f : ℝ → E} {x : ℝ} (hf : Ana
     simp only [FormalMultilinearSeries.radius, q, ContinuousMultilinearMap.norm_mkPiRing,
       FormalMultilinearSeries.norm_apply_eq_norm_coef]
   obtain ⟨ρ, hRhoPos, hρr⟩ := ENNReal.lt_iff_exists_nnreal_btwn.1 hp.r_pos
-  have hMapSpec7 : (ρ : ENNReal) ≤ q.radius := hq ▸ hρr.le.trans hp.r_le
-  have hqs := (q.hasFPowerSeriesOnBall (hRhoPos.trans_le hMapSpec7)).mono hRhoPos hMapSpec7
-  have hRhoNe2 : (0 : ℝ) < ρ := by exact_mod_cast hRhoPos
-  refine ⟨ρ, hRhoNe2, fun w => q.sum (w - x), ?_, ?_⟩
+  have hRhoLeRadius : (ρ : ENNReal) ≤ q.radius := hq ▸ hρr.le.trans hp.r_le
+  have hqs := (q.hasFPowerSeriesOnBall (hRhoPos.trans_le hRhoLeRadius)).mono hRhoPos hRhoLeRadius
+  have hRhoPosReal : (0 : ℝ) < ρ := by exact_mod_cast hRhoPos
+  refine ⟨ρ, hRhoPosReal, fun w => q.sum (w - x), ?_, ?_⟩
   · have hd := hqs.differentiableOn
     rw [Metric.eball_coe] at hd
     refine hd.comp ((differentiable_id.sub_const _).differentiableOn) fun w hw => ?_
@@ -73,43 +73,43 @@ private lemma exists_uniform_complex_extension_radius2 {f : ℝ → E} (hf : ∀
     (isCompact_Icc : IsCompact (Icc (0 : ℝ) (2 * Real.pi))) (c := fun x => ball x (ρ x))
     (fun _ => isOpen_ball) (fun θ _ => mem_iUnion.2 ⟨θ, mem_ball_self (hρ θ)⟩)
   refine ⟨δ / 2, half_pos hδ, fun θ => ?_⟩
-  set thetaZero := toIcoMod Real.two_pi_pos 0 θ with hRewrite15
-  have hθ₀ : thetaZero ∈ Icc 0 (2 * Real.pi) := by
+  set thetaMod := toIcoMod Real.two_pi_pos 0 θ with hRewrite15
+  have hθ₀ : thetaMod ∈ Icc 0 (2 * Real.pi) := by
     have := toIcoMod_mem_Ico Real.two_pi_pos 0 θ
     rw [zero_add] at this
     exact ⟨this.1, this.2.le⟩
   set n := toIcoDiv Real.two_pi_pos 0 θ
   set s : ℝ := n • (2 * Real.pi) with hs
-  have hn : θ = thetaZero + s := by
+  have hn : θ = thetaMod + s := by
     have := self_sub_toIcoMod Real.two_pi_pos 0 θ
     rw [← hRewrite15] at this
     linarith
-  obtain ⟨y, hy⟩ := hcov thetaZero hθ₀
-  have key : |thetaZero - y| + δ / 2 < ρ y := by
-    rcases le_total y thetaZero with h | h
-    · have hm : thetaZero + δ / 2 ∈ ball y (ρ y) := hy (by
+  obtain ⟨y, hy⟩ := hcov thetaMod hθ₀
+  have key : |thetaMod - y| + δ / 2 < ρ y := by
+    rcases le_total y thetaMod with h | h
+    · have hm : thetaMod + δ / 2 ∈ ball y (ρ y) := hy (by
         rw [Real.ball_eq_Ioo]; constructor <;> linarith)
       rw [Real.ball_eq_Ioo] at hm
       rw [abs_of_nonneg (by linarith)]; linarith [hm.2]
-    · have hm : thetaZero - δ / 2 ∈ ball y (ρ y) := hy (by
+    · have hm : thetaMod - δ / 2 ∈ ball y (ρ y) := hy (by
         rw [Real.ball_eq_Ioo]; constructor <;> linarith)
       rw [Real.ball_eq_Ioo] at hm
       rw [abs_of_nonpos (by linarith)]; linarith [hm.1]
   refine ⟨fun w => F y (w - s), ?_, ?_⟩
   · refine (hF y).comp ((differentiable_id.sub_const _).differentiableOn) fun w hw => ?_
     rw [mem_ball_iff_norm] at hw ⊢
-    have h1 : w - (s : ℂ) - y = (w - θ) + ((thetaZero - y : ℝ) : ℂ) := by
+    have h1 : w - (s : ℂ) - y = (w - θ) + ((thetaMod - y : ℝ) : ℂ) := by
       rw [hn]; push_cast; ring
     rw [h1]
-    calc ‖(w - θ) + ((thetaZero - y : ℝ) : ℂ)‖ ≤ ‖w - θ‖ + ‖((thetaZero - y : ℝ) : ℂ)‖ := norm_add_le _ _
-      _ < δ / 2 + |thetaZero - y| := by
+    calc ‖(w - θ) + ((thetaMod - y : ℝ) : ℂ)‖ ≤ ‖w - θ‖ + ‖((thetaMod - y : ℝ) : ℂ)‖ := norm_add_le _ _
+      _ < δ / 2 + |thetaMod - y| := by
         rw [norm_real, Real.norm_eq_abs]; linarith
       _ < ρ y := by linarith
   · intro t ht
     have h1 : |(t - s) - y| < ρ y := by
-      have : (t - s) - y = (t - θ) + (thetaZero - y) := by rw [hn]; ring
+      have : (t - s) - y = (t - θ) + (thetaMod - y) := by rw [hn]; ring
       rw [this]
-      calc |(t - θ) + (thetaZero - y)| ≤ |t - θ| + |thetaZero - y| := abs_add_le _ _
+      calc |(t - θ) + (thetaMod - y)| ≤ |t - θ| + |thetaMod - y| := abs_add_le _ _
         _ < ρ y := by linarith
     have h2 := hFf y (t - s) h1
     simp only [← ofReal_sub]
@@ -126,28 +126,28 @@ private lemma exists_periodic_strip_extension {f : ℝ → E} (hf : ∀ x, Analy
     intro w
     have : w - (w.re : ℂ) = (w.im : ℂ) * I := by apply Complex.ext <;> simp
     rw [this, norm_mul, norm_I, mul_one, norm_real, Real.norm_eq_abs]
-  have hNormProd : ∀ a b : ℝ, ‖(a : ℂ) - b‖ = |a - b| := by
+  have hNormSub : ∀ a b : ℝ, ‖(a : ℂ) - b‖ = |a - b| := by
     intro a b; rw [← ofReal_sub, norm_real, Real.norm_eq_abs]
   have hopen : IsOpen {w : ℂ | |w.im| < ε / 2} :=
     isOpen_lt (continuous_abs.comp continuous_im) continuous_const
   let Φ : ℂ → E := fun w => F w.re w
   have hdiff : DifferentiableOn ℂ Φ {w : ℂ | |w.im| < ε / 2} := by
     intro w₀ hw₀
-    have hwBound4 : |w₀.im| < ε / 2 := hw₀
+    have hImLt : |w₀.im| < ε / 2 := hw₀
     set η := ε / 2 - |w₀.im| with hη
-    have hEta : 0 < η := by linarith
+    have hEtaPos : 0 < η := by linarith
     have hloc : ∀ w ∈ ball w₀ η, Φ w = F w₀.re w := by
       intro w hw
       rw [mem_ball_iff_norm] at hw
-      have hMapAux4 : |w.im| ≤ |w₀.im| + ‖w - w₀‖ := by
+      have hImLe : |w.im| ≤ |w₀.im| + ‖w - w₀‖ := by
         have := abs_im_le_norm (w - w₀); rw [sub_im] at this
         calc |w.im| = |w₀.im + (w.im - w₀.im)| := by ring_nf
           _ ≤ |w₀.im| + |w.im - w₀.im| := abs_add_le _ _
           _ ≤ _ := by linarith
-      have hReAux : |w.re - w₀.re| ≤ ‖w - w₀‖ := by
+      have hReLe : |w.re - w₀.re| ≤ ‖w - w₀‖ := by
         have := abs_re_le_norm (w - w₀); rwa [sub_re] at this
       let U := ball (w.re : ℂ) ε ∩ ball (w₀.re : ℂ) ε
-      have hUnitAt : w ∈ U := by
+      have hwMem : w ∈ U := by
         refine ⟨?_, ?_⟩ <;> rw [mem_ball_iff_norm]
         · rw [hReIm]; linarith
         · calc ‖w - (w₀.re : ℂ)‖ = ‖(w - w₀) + (w₀ - (w₀.re : ℂ))‖ := by ring_nf
@@ -155,19 +155,19 @@ private lemma exists_periodic_strip_extension {f : ℝ → E} (hf : ∀ x, Analy
             _ < ε := by rw [hReIm]; linarith
       have hxU : (w.re : ℂ) ∈ U := by
         refine ⟨mem_ball_self hε, ?_⟩
-        rw [mem_ball_iff_norm, hNormProd]; linarith [abs_nonneg w₀.im]
+        rw [mem_ball_iff_norm, hNormSub]; linarith [abs_nonneg w₀.im]
       refine eqOn_of_eq_on_real_slice (isOpen_ball.inter isOpen_ball) ((convex_ball _ _).inter
         (convex_ball _ _)) hxU ((hF _).mono inter_subset_left) ((hF _).mono inter_subset_right)
-        (fun t ht => ?_) hUnitAt
+        (fun t ht => ?_) hwMem
       have h1 := ht.1; have h2 := ht.2
-      rw [mem_ball_iff_norm, hNormProd] at h1 h2
+      rw [mem_ball_iff_norm, hNormSub] at h1 h2
       rw [hFf _ t h1, hFf _ t h2]
     have hd : DifferentiableAt ℂ (F w₀.re) w₀ :=
       (hF w₀.re).differentiableAt (isOpen_ball.mem_nhds (by
         rw [mem_ball_iff_norm, hReIm]; linarith))
     refine (hd.congr_of_eventuallyEq ?_).differentiableWithinAt
-    filter_upwards [isOpen_ball.mem_nhds (mem_ball_self hEta)] with w hw using hloc w hw
-  have hPhiReal2 : ∀ t : ℝ, Φ t = f t := by
+    filter_upwards [isOpen_ball.mem_nhds (mem_ball_self hEtaPos)] with w hw using hloc w hw
+  have hPhiEqF : ∀ t : ℝ, Φ t = f t := by
     intro t
     simp only [Φ, ofReal_re]
     exact hFf t t (by simp [hε])
@@ -181,15 +181,15 @@ private lemma exists_periodic_strip_extension {f : ℝ → E} (hf : ∀ x, Analy
       simp only [sub_im, ofReal_im, sub_zero] at this
       show |v.im| < ε / 2
       linarith
-    have hBasicBound : DifferentiableOn ℂ (fun v => Φ (v + s)) (ball (w.re : ℂ) (ε / 2)) := by
+    have hDiffShift : DifferentiableOn ℂ (fun v => Φ (v + s)) (ball (w.re : ℂ) (ε / 2)) := by
       refine hdiff.comp ((differentiable_id.add_const _).differentiableOn) fun v hWitness => ?_
       have h' : |v.im| < ε / 2 := hsub hWitness
       show |(v + (s : ℂ)).im| < ε / 2
       simpa using h'
-    refine eqOn_of_eq_on_real_slice isOpen_ball (convex_ball _ _) (mem_ball_self (by linarith)) hBasicBound
+    refine eqOn_of_eq_on_real_slice isOpen_ball (convex_ball _ _) (mem_ball_self (by linarith)) hDiffShift
       (hdiff.mono hsub) (fun t _ => ?_) (by rw [mem_ball_iff_norm, hReIm]; exact hw)
-    rw [← ofReal_add, hPhiReal2, hPhiReal2, hs]
-  refine ⟨ε / 2, half_pos hε, Φ, hdiff, hPhiReal2, fun w₁ w₂ h₁ h₂ he => ?_⟩
+    rw [← ofReal_add, hPhiEqF, hPhiEqF, hs]
+  refine ⟨ε / 2, half_pos hε, Φ, hdiff, hPhiEqF, fun w₁ w₂ h₁ h₂ he => ?_⟩
   have h1 : exp (I * w₁ - I * w₂) = 1 := by rw [exp_sub, he, div_self (exp_ne_zero _)]
   obtain ⟨n, hn⟩ := exp_eq_one_iff.1 h1
   have h3 : I * (w₁ - w₂ - n * (2 * Real.pi)) = 0 := by linear_combination hn
@@ -206,22 +206,22 @@ theorem exists_holomorphic_annulus_extension {H : ℂ → E}
   set f : ℝ → E := fun θ => H (exp (θ * I)) with hF4
   have hf : ∀ x, AnalyticAt ℝ f x := by
     intro x
-    have hBounds2 : AnalyticAt ℝ (fun θ : ℝ => exp (θ * I)) x :=
+    have hAnalyticExp : AnalyticAt ℝ (fun θ : ℝ => exp (θ * I)) x :=
       (analyticAt_cexp.restrictScalars (𝕜 := ℝ)).comp
         ((ofRealCLM.analyticAt x).mul analyticAt_const)
-    exact (hH _ (by rw [mem_sphere_zero_iff_norm]; exact norm_exp_ofReal_mul_I x)).comp hBounds2
+    exact (hH _ (by rw [mem_sphere_zero_iff_norm]; exact norm_exp_ofReal_mul_I x)).comp hAnalyticExp
   have hper : Function.Periodic f (2 * Real.pi) := by
     intro θ
     simp only [hF4]
     congr 1
     have : ((θ + 2 * Real.pi : ℝ) : ℂ) * I = θ * I + 2 * Real.pi * I := by push_cast; ring
     rw [this, exp_periodic]
-  obtain ⟨ε, hε, Φ, hΦ, hLinAll, hRootEq3⟩ := exists_periodic_strip_extension hf hper
+  obtain ⟨ε, hε, Φ, hΦ, hPhiBound, hPhiAux⟩ := exists_periodic_strip_extension hf hper
   have hopen : IsOpen {w : ℂ | |w.im| < ε} :=
     isOpen_lt (continuous_abs.comp continuous_im) continuous_const
-  have hConeMeasurable : ∀ x : ℂ, I * (-I * x) = x := by
+  have hIMulNeg : ∀ x : ℂ, I * (-I * x) = x := by
     intro x; rw [← mul_assoc, mul_neg, I_mul_I, neg_neg, one_mul]
-  have hLift3 : ∀ z : ℂ, Real.exp (-ε) < ‖z‖ → ‖z‖ < Real.exp ε →
+  have hAnnulus : ∀ z : ℂ, Real.exp (-ε) < ‖z‖ → ‖z‖ < Real.exp ε →
       |(-I * log z).im| < ε ∧ |(-I * log (-z) + Real.pi).im| < ε := by
     intro z h1 h2
     have hz : 0 < ‖z‖ := (Real.exp_pos _).trans h1
@@ -234,21 +234,21 @@ theorem exists_holomorphic_annulus_extension {H : ℂ → E}
     Real.exp_zero.symm.trans_lt (Real.exp_lt_exp.2 hε), fun z => Φ (-I * log z), ?_, ?_⟩
   · intro z hz
     obtain ⟨h1, h2⟩ := hz
-    have hZero : z ≠ 0 := by
+    have hzNeZero : z ≠ 0 := by
       rintro rfl; simp only [norm_zero] at h1; exact absurd h1 (not_lt.2 (Real.exp_pos _).le)
     by_cases hs : z ∈ slitPlane
     · have hd : DifferentiableAt ℂ (fun z => Φ (-I * log z)) z :=
-        (hΦ.differentiableAt (hopen.mem_nhds (hLift3 z h1 h2).1)).comp z
+        (hΦ.differentiableAt (hopen.mem_nhds (hAnnulus z h1 h2).1)).comp z
           ((differentiableAt_log hs).const_mul _)
       exact hd.differentiableWithinAt
     · have hs' : -z ∈ slitPlane := by
         rw [mem_slitPlane_iff] at hs ⊢
         simp only [not_or, not_lt, ne_eq, not_not] at hs
         left
-        have hReIm : z.re ≠ 0 := fun h => hZero (Complex.ext h hs.2)
+        have hReIm : z.re ≠ 0 := fun h => hzNeZero (Complex.ext h hs.2)
         simp only [neg_re]; exact neg_pos.2 (lt_of_le_of_ne hs.1 hReIm)
       have hd : DifferentiableAt ℂ (fun z => Φ (-I * log (-z) + Real.pi)) z :=
-        (hΦ.differentiableAt (hopen.mem_nhds (hLift3 z h1 h2).2)).comp z
+        (hΦ.differentiableAt (hopen.mem_nhds (hAnnulus z h1 h2).2)).comp z
           ((((differentiableAt_log hs').comp z differentiable_neg.differentiableAt).const_mul _).add_const _)
       refine (hd.congr_of_eventuallyEq ?_).differentiableWithinAt
       have hU : IsOpen {z : ℂ | Real.exp (-ε) < ‖z‖ ∧ ‖z‖ < Real.exp ε} :=
@@ -256,8 +256,8 @@ theorem exists_holomorphic_annulus_extension {H : ℂ → E}
       filter_upwards [hU.mem_nhds ⟨h1, h2⟩] with y hy
       have hy0 : y ≠ 0 := by
         rintro rfl; simp only [norm_zero] at hy; exact absurd hy.1 (not_lt.2 (Real.exp_pos _).le)
-      refine hRootEq3 _ _ (hLift3 y hy.1 hy.2).1 (hLift3 y hy.1 hy.2).2 ?_
-      rw [hConeMeasurable, exp_log hy0, mul_add, hConeMeasurable, exp_add, exp_log (neg_ne_zero.2 hy0), mul_comm I,
+      refine hPhiAux _ _ (hAnnulus y hy.1 hy.2).1 (hAnnulus y hy.1 hy.2).2 ?_
+      rw [hIMulNeg, exp_log hy0, mul_add, hIMulNeg, exp_add, exp_log (neg_ne_zero.2 hy0), mul_comm I,
         exp_pi_mul_I]
       ring
   · intro z hz
@@ -265,7 +265,7 @@ theorem exists_holomorphic_annulus_extension {H : ℂ → E}
     have h1 : -I * log z = (arg z : ℂ) := by
       apply Complex.ext <;> simp [mul_re, mul_im, log_re, log_im, hz]
     simp only
-    rw [h1, hLinAll, hF4]
+    rw [h1, hPhiBound, hF4]
     simp only
     congr 1
     have := norm_mul_exp_arg_mul_I z

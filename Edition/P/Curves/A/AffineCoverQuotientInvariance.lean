@@ -91,10 +91,10 @@ theorem approx (hP : ApproximationConditions) {A : Subalgebra k K} (hA : IsAffin
   by_cases hS : W ∈ S
   · have := neg_mem (h1 W hS)
     rwa [one_mul, neg_sub] at this
-  · have hRhoLeTheta : r W ∈ W := by
+  · have hrMem : r W ∈ W := by
       by_contra h
       exact hS (Finset.mem_filter.mpr ⟨hr.mem_toFinset.mpr ⟨over_of_subalgebra_subset hW, h⟩, hW⟩)
-    exact sub_mem hRhoLeTheta (h2 W hS hW)
+    exact sub_mem hrMem (h2 W hS hW)
 
 theorem mem_integralFamilies_iff {r : ValuationSubring K → K} :
     r ∈ integralFamilySubmodule k K ↔ ∀ W : ValuationSubring K, Over k W → r W ∈ W :=
@@ -123,33 +123,33 @@ theorem patchState_mem_null_iff (hO : DedekindOverringProperties) {A B : Subalge
   constructor
   · intro h
     obtain ⟨y, hy, z, ⟨g, rfl⟩, hsum⟩ := Submodule.mem_sup.mp h
-    have e1 : ∀ W : ValuationSubring K, (A : Set K) ⊆ W → y W + g = f := fun W hAAux4 => by
+    have e1 : ∀ W : ValuationSubring K, (A : Set K) ⊆ W → y W + g = f := fun W hASubW2 => by
       have := congrFun hsum W
-      rwa [Pi.add_apply, diagonal_apply2, restrictedDiagonal_apply, if_pos hAAux4] at this
-    have e2 : ∀ W : ValuationSubring K, ¬ (A : Set K) ⊆ W → y W + g = 0 := fun W hAAux4 => by
+      rwa [Pi.add_apply, diagonal_apply2, restrictedDiagonal_apply, if_pos hASubW2] at this
+    have e2 : ∀ W : ValuationSubring K, ¬ (A : Set K) ⊆ W → y W + g = 0 := fun W hASubW2 => by
       have := congrFun hsum W
-      rwa [Pi.add_apply, diagonal_apply2, restrictedDiagonal_apply, if_neg hAAux4] at this
-    have hfg : f - g ∈ A := mem_of_support_monomials_mem2 hO hc.1 A le_rfl _ fun W hAAux4 => by
-      rw [show f - g = y W by linear_combination -(e1 W hAAux4)]
-      exact mem_integralFamilies_iff.mp hy W (over_of_subalgebra_subset hAAux4)
-    have hg : g ∈ B := mem_of_support_monomials_mem2 hO hc.2.1 B le_rfl _ fun W hWMem => by
-      by_cases hAAux4 : (A : Set K) ⊆ W
-      · rw [show g = f - y W by linear_combination e1 W hAAux4]
-        exact sub_mem (sup_subset_valuationSubring hAAux4 hWMem hf) (mem_integralFamilies_iff.mp hy W (over_of_subalgebra_subset hAAux4))
-      · rw [show g = -y W by linear_combination e2 W hAAux4]
-        exact neg_mem (mem_integralFamilies_iff.mp hy W (over_of_subalgebra_subset hWMem))
+      rwa [Pi.add_apply, diagonal_apply2, restrictedDiagonal_apply, if_neg hASubW2] at this
+    have hfg : f - g ∈ A := mem_of_support_monomials_mem2 hO hc.1 A le_rfl _ fun W hASubW2 => by
+      rw [show f - g = y W by linear_combination -(e1 W hASubW2)]
+      exact mem_integralFamilies_iff.mp hy W (over_of_subalgebra_subset hASubW2)
+    have hg : g ∈ B := mem_of_support_monomials_mem2 hO hc.2.1 B le_rfl _ fun W hBSubW => by
+      by_cases hASubW2 : (A : Set K) ⊆ W
+      · rw [show g = f - y W by linear_combination e1 W hASubW2]
+        exact sub_mem (sup_subset_valuationSubring hASubW2 hBSubW hf) (mem_integralFamilies_iff.mp hy W (over_of_subalgebra_subset hASubW2))
+      · rw [show g = -y W by linear_combination e2 W hASubW2]
+        exact neg_mem (mem_integralFamilies_iff.mp hy W (over_of_subalgebra_subset hBSubW))
     exact Submodule.mem_sup.mpr ⟨f - g, hfg, g, hg, sub_add_cancel f g⟩
   · intro h
     obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp h
     refine Submodule.mem_sup.mpr ⟨restrictedDiagonal A (a + b) - diagonalEmbedding k K b, ?_, diagonalEmbedding k K b, ⟨b, rfl⟩,
       sub_add_cancel _ _⟩
     refine mem_integralFamilies_iff.mpr fun W hW => ?_
-    by_cases hAAux4 : (A : Set K) ⊆ W
-    · rw [Pi.sub_apply, restrictedDiagonal_apply, if_pos hAAux4, diagonal_apply2, add_sub_cancel_right]
-      exact hAAux4 ha
-    · have hWMem := (hc.2.2 W hW).resolve_left hAAux4
-      rw [Pi.sub_apply, restrictedDiagonal_apply, if_neg hAAux4, diagonal_apply2, zero_sub]
-      exact neg_mem (hWMem hb)
+    by_cases hASubW2 : (A : Set K) ⊆ W
+    · rw [Pi.sub_apply, restrictedDiagonal_apply, if_pos hASubW2, diagonal_apply2, add_sub_cancel_right]
+      exact hASubW2 ha
+    · have hBSubW := (hc.2.2 W hW).resolve_left hASubW2
+      rw [Pi.sub_apply, restrictedDiagonal_apply, if_neg hASubW2, diagonal_apply2, zero_sub]
+      exact neg_mem (hBSubW hb)
 
 theorem nonempty_linearEquiv_nullQuotient (hO : DedekindOverringProperties) (hP : ApproximationConditions)
     (hF : ∀ f : K, {W : ValuationSubring K | Over k W ∧ f ∉ W}.Finite)
@@ -157,7 +157,7 @@ theorem nonempty_linearEquiv_nullQuotient (hO : DedekindOverringProperties) (hP 
   let φ : (A ⊔ B).toSubmodule →ₗ[k] nullQuotient k K :=
     ((null k K).comap (rep k K).subtype).mkQ ∘ₗ
       ((restrictedDiagonal A).codRestrict (rep k K) (patchState_mem_rep hF A)) ∘ₗ (A ⊔ B).toSubmodule.subtype
-  have hKer : LinearMap.ker φ =
+  have hKerEq : LinearMap.ker φ =
       (A.toSubmodule ⊔ B.toSubmodule).submoduleOf (A ⊔ B).toSubmodule := by
     ext x
     rw [LinearMap.mem_ker, Submodule.submoduleOf, Submodule.mem_comap]
@@ -176,10 +176,10 @@ theorem nonempty_linearEquiv_nullQuotient (hO : DedekindOverringProperties) (hP 
       exact h (sub_mem (h'.1 hW) (h'.2 hW))
     obtain ⟨g, h2⟩ := approx hP hc.2.1 (fun W => r W - f1) hr'
     have hg : g ∈ A ⊔ B := mem_of_support_monomials_mem2 hO hc.1 (A ⊔ B) le_sup_left g fun W hW => by
-      have hAAux4 : (A : Set K) ⊆ W := fun x hx => hW (le_sup_left (a := A) (b := B) hx)
-      have hWMem : (B : Set K) ⊆ W := fun x hx => hW (le_sup_right (a := A) (b := B) hx)
+      have hASubW2 : (A : Set K) ⊆ W := fun x hx => hW (le_sup_left (a := A) (b := B) hx)
+      have hBSubW : (B : Set K) ⊆ W := fun x hx => hW (le_sup_right (a := A) (b := B) hx)
       rw [show g = (r W - f1) - (r W - f1 - g) by ring]
-      exact sub_mem (h1 W hAAux4) (h2 W hWMem)
+      exact sub_mem (h1 W hASubW2) (h2 W hBSubW)
     refine ⟨⟨-g, neg_mem hg⟩, ?_⟩
     simp only [φ, LinearMap.comp_apply, Submodule.mkQ_apply]
     rw [Submodule.Quotient.eq, Submodule.mem_comap]
@@ -188,15 +188,15 @@ theorem nonempty_linearEquiv_nullQuotient (hO : DedekindOverringProperties) (hP 
       diagonalEmbedding k K (-(f1 + g)), ⟨_, rfl⟩,
       by rw [add_assoc, ← map_add, add_neg_cancel, map_zero, add_zero]⟩
     refine mem_integralFamilies_iff.mpr fun W hW => ?_
-    by_cases hAAux4 : (A : Set K) ⊆ W
-    · rw [Pi.add_apply, Pi.sub_apply, restrictedDiagonal_apply, if_pos hAAux4, diagonal_apply2,
+    by_cases hASubW2 : (A : Set K) ⊆ W
+    · rw [Pi.add_apply, Pi.sub_apply, restrictedDiagonal_apply, if_pos hASubW2, diagonal_apply2,
         show -g - r W + (f1 + g) = -(r W - f1) by ring]
-      exact neg_mem (h1 W hAAux4)
-    · have hWMem := (hc.2.2 W hW).resolve_left hAAux4
-      rw [Pi.add_apply, Pi.sub_apply, restrictedDiagonal_apply, if_neg hAAux4, diagonal_apply2,
+      exact neg_mem (h1 W hASubW2)
+    · have hBSubW := (hc.2.2 W hW).resolve_left hASubW2
+      rw [Pi.add_apply, Pi.sub_apply, restrictedDiagonal_apply, if_neg hASubW2, diagonal_apply2,
         show (0 : K) - r W + (f1 + g) = -(r W - f1 - g) by ring]
-      exact neg_mem (h2 W hWMem)
-  exact ⟨(Submodule.quotEquivOfEq _ _ hKer.symm).trans (φ.quotKerEquivOfSurjective hsurj)⟩
+      exact neg_mem (h2 W hBSubW)
+  exact ⟨(Submodule.quotEquivOfEq _ _ hKerEq.symm).trans (φ.quotKerEquivOfSurjective hsurj)⟩
 
 end affine_cover_quotient_invariant
 

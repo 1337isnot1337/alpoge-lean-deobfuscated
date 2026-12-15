@@ -29,29 +29,29 @@ private theorem volume_abs_annulus_le (r δ : ℝ) (hδ : 0 ≤ δ) :
       rw [Real.volume_Icc, Real.volume_Icc, ← ENNReal.ofReal_add (by linarith) (by linarith)]
       ring_nf
 
-private theorem volume_fibre_large_a_le {a X : ℝ} (hX : 0 < X) (ha : a < 0) (hXStep : X ≤ |a| ^ 3) :
+private theorem volume_fibre_large_a_le {a X : ℝ} (hX : 0 < X) (ha : a < 0) (hXLe13 : X ≤ |a| ^ 3) :
     volume {b : ℝ | |4 * a ^ 3 + 27 * b ^ 2| ≤ X} ≤
       ENNReal.ofReal (2 * X / 9 * |a| ^ (-(3 : ℝ) / 2)) := by
   have habs : 0 < |a| := abs_pos.mpr ha.ne
   set s := |a| ^ ((3 : ℝ) / 2) with hsDef2
   have hs : 0 < s := rpow_pos_of_pos habs _
-  have hSqrtLe4 : s ^ 2 = |a| ^ 3 := by
+  have hsSq : s ^ 2 = |a| ^ 3 := by
     rw [hsDef2, ← rpow_natCast, ← rpow_mul habs.le]; norm_num
-  have hIneq2 : a ^ 3 = -|a| ^ 3 := by rw [abs_of_neg ha]; ring
+  have haCubeNeg : a ^ 3 = -|a| ^ 3 := by rw [abs_of_neg ha]; ring
   set δ := X / 9 * |a| ^ (-(3 : ℝ) / 2) with hDelta2
-  have hDeltaS : δ * s = X / 9 := by
+  have hDeltaMulS : δ * s = X / 9 := by
     rw [hDelta2, hsDef2, mul_assoc, ← rpow_add habs]; norm_num
   have hδ : 0 ≤ δ := by positivity
   set c := (4 * |a| ^ 3 - X) / 27 with hcDef
   have hc : 0 ≤ c := by rw [hcDef]; linarith
   set r := √c with hrDef
-  have hR5 : r ^ 2 = c := sq_sqrt hc
+  have hrSq : r ^ 2 = c := sq_sqrt hc
   have hrs : s / 3 ≤ r := by
     rw [hrDef, ← sqrt_sq (by positivity : 0 ≤ s / 3)]
-    exact sqrt_le_sqrt (by rw [hcDef, div_pow, hSqrtLe4]; linarith)
+    exact sqrt_le_sqrt (by rw [hcDef, div_pow, hsSq]; linarith)
   have hsub : {b : ℝ | |4 * a ^ 3 + 27 * b ^ 2| ≤ X} ⊆ {b : ℝ | r ≤ |b| ∧ |b| ≤ r + δ} := by
     intro b hb
-    rw [mem_ofPred_eq, hIneq2, abs_le] at hb
+    rw [mem_ofPred_eq, haCubeNeg, abs_le] at hb
     refine ⟨?_, ?_⟩
     · rw [hrDef, ← sqrt_sq_eq_abs]
       exact sqrt_le_sqrt (by rw [hcDef]; linarith)
@@ -65,9 +65,9 @@ private theorem volume_fibre_large_a_le {a X : ℝ} (hX : 0 < X) (ha : a < 0) (h
 private theorem lintegral_tail_rpow {X z : ℝ} (hX : 0 ≤ X) (hz : 0 < z) :
     ∫⁻ a in Iic (-z), ENNReal.ofReal (2 * X / 9 * |a| ^ (-(3 : ℝ) / 2)) =
       ENNReal.ofReal (4 * X / 9 * z ^ (-(1 : ℝ) / 2)) := by
-  have hExp : -(3 : ℝ) / 2 < -1 := by norm_num
-  have hRightTail : IntegrableOn (fun x : ℝ ↦ 2 * X / 9 * |x| ^ (-(3 : ℝ) / 2)) (Ioi z) :=
-    IntegrableOn.congr_fun ((integrableOn_Ioi_rpow_of_lt hExp hz).const_mul (2 * X / 9))
+  have hExpLtNegOne : -(3 : ℝ) / 2 < -1 := by norm_num
+  have hIntegrableTail : IntegrableOn (fun x : ℝ ↦ 2 * X / 9 * |x| ^ (-(3 : ℝ) / 2)) (Ioi z) :=
+    IntegrableOn.congr_fun ((integrableOn_Ioi_rpow_of_lt hExpLtNegOne hz).const_mul (2 * X / 9))
       (fun x hx ↦ by rw [abs_of_pos (hz.trans hx)]) measurableSet_Ioi
   have hLeftIntegrable : IntegrableOn (fun a : ℝ ↦ 2 * X / 9 * |a| ^ (-(3 : ℝ) / 2)) (Iic (-z)) := by
     rw [← Measure.map_neg_eq_self (volume : Measure ℝ)]
@@ -75,13 +75,13 @@ private theorem lintegral_tail_rpow {X z : ℝ} (hX : 0 ≤ X) (hz : 0 < z) :
       (Homeomorph.neg ℝ).isClosedEmbedding.measurableEmbedding
     rw [hm.integrableOn_map_iff]
     simpa [Function.comp_def, neg_preimage, neg_Iic] using
-      Iff.mpr integrableOn_Ici_iff_integrableOn_Ioi hRightTail
+      Iff.mpr integrableOn_Ici_iff_integrableOn_Ioi hIntegrableTail
   rw [← ofReal_integral_eq_lintegral_ofReal hLeftIntegrable
     (Filter.Eventually.of_forall fun a ↦ ?_), ← integral_comp_neg_Ioi]
   · congr 1
     rw [setIntegral_congr_fun measurableSet_Ioi (g := fun x ↦ 2 * X / 9 * x ^ (-(3 : ℝ) / 2))
       (fun x hx ↦ by rw [abs_neg, abs_of_pos (hz.trans hx)]), integral_const_mul,
-      integral_Ioi_rpow_of_lt hExp hz]
+      integral_Ioi_rpow_of_lt hExpLtNegOne hz]
     norm_num
     ring
   · simp only [Pi.zero_apply]
@@ -89,11 +89,11 @@ private theorem lintegral_tail_rpow {X z : ℝ} (hX : 0 ≤ X) (hz : 0 < z) :
 
 theorem volume_large_a_tail : DiscriminantVolumeTailBound := by
   intro σ hσ X Z hX hXZ
-  have hDataZ : 0 < Z := hX.trans_le hXZ
+  have hZPos : 0 < Z := hX.trans_le hXZ
   set z := Z ^ ((1 : ℝ) / 3) with hzDef2
-  have hz : 0 < z := rpow_pos_of_pos hDataZ _
+  have hz : 0 < z := rpow_pos_of_pos hZPos _
   have hz3 : z ^ 3 = Z := by
-    rw [hzDef2, ← rpow_natCast, ← rpow_mul hDataZ.le]; norm_num
+    rw [hzDef2, ← rpow_natCast, ← rpow_mul hZPos.le]; norm_num
   set T := {p : ℝ × ℝ | p.1 ≤ -z ∧ |4 * p.1 ^ 3 + 27 * p.2 ^ 2| ≤ X} with hTDef2
   have hTm : MeasurableSet T := by
     change MeasurableSet ({p : ℝ × ℝ | p.1 ≤ -z} ∩ {p | |4 * p.1 ^ 3 + 27 * p.2 ^ 2| ≤ X})
@@ -114,15 +114,15 @@ theorem volume_large_a_tail : DiscriminantVolumeTailBound := by
       nlinarith [sq_nonneg b]
     have hza : z < |a| := lt_of_pow_lt_pow_left₀ 3 (abs_nonneg a) (hz3 ▸ h₃)
     exact ⟨by rw [abs_of_neg ha] at hza; linarith, hD⟩
-  have hAction4 : ∀ a : ℝ, volume (Prod.mk a ⁻¹' T) ≤
+  have hSliceVolume : ∀ a : ℝ, volume (Prod.mk a ⁻¹' T) ≤
       (Iic (-z)).indicator (fun a ↦ ENNReal.ofReal (2 * X / 9 * |a| ^ (-(3 : ℝ) / 2))) a := by
     intro a
     by_cases ha : a ≤ -z
     · rw [indicator_of_mem (show a ∈ Iic (-z) from ha)]
-      have hXStep : X ≤ |a| ^ 3 := by
+      have hXLe13 : X ≤ |a| ^ 3 := by
         rw [abs_of_neg (by linarith)]
         nlinarith [pow_le_pow_left₀ hz.le (show z ≤ -a by linarith) 3]
-      refine le_trans (measure_mono fun b hb ↦ hb.2) (volume_fibre_large_a_le hX (by linarith) hXStep)
+      refine le_trans (measure_mono fun b hb ↦ hb.2) (volume_fibre_large_a_le hX (by linarith) hXLe13)
     · rw [indicator_of_notMem (show a ∉ Iic (-z) from ha)]
       simp [hTDef2, ha]
   calc volume {p : ℝ × ℝ | p ∈ signedDiscriminantRegion σ X ∧ Z < |p.1| ^ 3}
@@ -130,14 +130,14 @@ theorem volume_large_a_tail : DiscriminantVolumeTailBound := by
     _ = ∫⁻ a, volume (Prod.mk a ⁻¹' T) := by
       rw [Measure.volume_eq_prod, Measure.prod_apply hTm]
     _ ≤ ∫⁻ a, (Iic (-z)).indicator
-          (fun a ↦ ENNReal.ofReal (2 * X / 9 * |a| ^ (-(3 : ℝ) / 2))) a := lintegral_mono hAction4
+          (fun a ↦ ENNReal.ofReal (2 * X / 9 * |a| ^ (-(3 : ℝ) / 2))) a := lintegral_mono hSliceVolume
     _ = ENNReal.ofReal (4 * X / 9 * z ^ (-(1 : ℝ) / 2)) := by
       rw [lintegral_indicator measurableSet_Iic, lintegral_tail_rpow hX.le hz]
     _ ≤ ENNReal.ofReal (X * Z ^ (-(1 : ℝ) / 6)) := by
-      have hPointSupport : z ^ (-(1 : ℝ) / 2) = Z ^ (-(1 : ℝ) / 6) := by
-        rw [hzDef2, ← rpow_mul hDataZ.le]; norm_num
-      rw [hPointSupport]
+      have hzPowEq : z ^ (-(1 : ℝ) / 2) = Z ^ (-(1 : ℝ) / 6) := by
+        rw [hzDef2, ← rpow_mul hZPos.le]; norm_num
+      rw [hzPowEq]
       exact ENNReal.ofReal_le_ofReal
-        (by nlinarith [rpow_nonneg hDataZ.le (-(1 : ℝ) / 6)])
+        (by nlinarith [rpow_nonneg hZPos.le (-(1 : ℝ) / 6)])
 
 end ArithmeticResults.DiscriminantCounting

@@ -166,11 +166,11 @@ theorem exists_theta_proportional (M₀ : M ≠ 0) (hBound104 : 8 ∣ M) {n : �
       thetaNullValue M (z i).Ω b.1 / thetaNullValue M (z i).Ω b.2)
     (by simpa [Nat.lt_succ_iff] using (Nat.pow_le_pow_left c _).trans hn) fun i _ => by
       refine Finset.mem_coe.2 (Fintype.mem_piFinset.2 fun b => ?_)
-      obtain ⟨κ, kappa, e⟩ := (z i).hMatches
+      obtain ⟨κ, hKappa, e⟩ := (z i).hMatches
       obtain ⟨l, a, o, r⟩ :=
         exists_bounded_annihilating_list (z i).i (hd i) ((mul_height_ratio_le (z i).y b.1 b.2).trans (hy i))
       refine m _ l a o ?_
-      simpa only [e, map_div₀, Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ kappa,
+      simpa only [e, map_div₀, Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ hKappa,
         Function.comp_apply] using r
   obtain ⟨r, hr⟩ :=
     Function.ne_iff.1 (thetaCoordinates_ne_zero (z b).isPeriodMatrix (even_iff_two_dvd.2 (.trans (by decide) hBound104)) M₀ 0)

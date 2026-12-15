@@ -34,7 +34,7 @@ def boundaryIntersectionIdeal (L : List Y.IdealSheafData) (J : Finset (Fin L.len
 theorem boundary_intersection_ideal_eq (L : List Y.IdealSheafData) (J : Finset (Fin L.length)) :
     boundaryIntersectionIdeal L J = ⨆ j ∈ J, L.get j := rfl
 
-def minimalComponents (L : List Y.IdealSheafData) (J : Finset (Fin L.length)) : Set (Set ↥Y) :=
+def boundaryIntersectionComponents (L : List Y.IdealSheafData) (J : Finset (Fin L.length)) : Set (Set ↥Y) :=
   {C | IsIrreducible C ∧ C ⊆ ((boundaryIntersectionIdeal L J).support : Set ↥Y) ∧
     ∀ C' : Set ↥Y, IsIrreducible C' → C ⊆ C' → C' ⊆ ((boundaryIntersectionIdeal L J).support : Set ↥Y) → C' = C}
 
@@ -44,35 +44,35 @@ def genericOrder (I : Y.IdealSheafData) (C : Set ↥Y) : ℕ∞ :=
 
 def IsEligibleBoundaryComponent (I : Y.IdealSheafData) (m : ℕ) (L : List Y.IdealSheafData) (r : ℕ)
     (J : Finset (Fin L.length)) (C : Set ↥Y) : Prop :=
-  J.card = r ∧ C ∈ minimalComponents L J ∧ (m : ℕ∞) ≤ genericOrder I C
+  J.card = r ∧ C ∈ boundaryIntersectionComponents L J ∧ (m : ℕ∞) ≤ genericOrder I C
 
 def minBoundaryCardinality (I : Y.IdealSheafData) (m : ℕ) (L : List Y.IdealSheafData) : ℕ :=
   sInf {r : ℕ | 1 ≤ r ∧ ∃ (J : Finset (Fin L.length)) (C : Set ↥Y), IsEligibleBoundaryComponent I m L r J C}
 
-def exponentR2 (I : Y.IdealSheafData) (m : ℕ) (L : List Y.IdealSheafData) : ℕ∞ :=
+def maxGenericOrder (I : Y.IdealSheafData) (m : ℕ) (L : List Y.IdealSheafData) : ℕ∞ :=
   ⨆ (J : Finset (Fin L.length)) (C : Set ↥Y)
     (_ : IsEligibleBoundaryComponent I m L (minBoundaryCardinality I m L) J C), genericOrder I C
 
-def IsMaximizingPair (I : Y.IdealSheafData) (m : ℕ) (L : List Y.IdealSheafData)
+def AttainsMaxGenericOrder (I : Y.IdealSheafData) (m : ℕ) (L : List Y.IdealSheafData)
     (J : Finset (Fin L.length)) : Prop :=
-  ∃ C : Set ↥Y, IsEligibleBoundaryComponent I m L (minBoundaryCardinality I m L) J C ∧ genericOrder I C = exponentR2 I m L
+  ∃ C : Set ↥Y, IsEligibleBoundaryComponent I m L (minBoundaryCardinality I m L) J C ∧ genericOrder I C = maxGenericOrder I m L
 
 def boundaryIndexCode {n : ℕ} (J : Finset (Fin n)) : ℕ :=
   ∑ j ∈ J, 2 ^ (n - 1 - (j : ℕ))
 
 def maxBoundaryIndexCode (I : Y.IdealSheafData) (m : ℕ) (L : List Y.IdealSheafData) : ℕ :=
-  sSup {c : ℕ | ∃ J : Finset (Fin L.length), IsMaximizingPair I m L J ∧ boundaryIndexCode J = c}
+  sSup {c : ℕ | ∃ J : Finset (Fin L.length), AttainsMaxGenericOrder I m L J ∧ boundaryIndexCode J = c}
 
 open Classical in
 def selectedBoundaryIndices (I : Y.IdealSheafData) (m : ℕ) (L : List Y.IdealSheafData) :
     Finset (Fin L.length) :=
-  if h : ∃ J : Finset (Fin L.length), IsMaximizingPair I m L J ∧ boundaryIndexCode J = maxBoundaryIndexCode I m L then
+  if h : ∃ J : Finset (Fin L.length), AttainsMaxGenericOrder I m L J ∧ boundaryIndexCode J = maxBoundaryIndexCode I m L then
     h.choose
   else ∅
 
 def selectedComponentUnion (I : Y.IdealSheafData) (m : ℕ) (L : List Y.IdealSheafData) : Set ↥Y :=
   ⋃₀ {C : Set ↥Y |
-    IsEligibleBoundaryComponent I m L (minBoundaryCardinality I m L) (selectedBoundaryIndices I m L) C ∧ genericOrder I C = exponentR2 I m L}
+    IsEligibleBoundaryComponent I m L (minBoundaryCardinality I m L) (selectedBoundaryIndices I m L) C ∧ genericOrder I C = maxGenericOrder I m L}
 
 def openImageIdeal {V : Scheme.{u}} (ι : V ⟶ Y) (S : Set ↥V) (hS : IsOpen S) : Y.IdealSheafData :=
   AlgebraicGeometry.Scheme.Hom.ker
@@ -103,9 +103,9 @@ def BoundaryCenterAdmissible (d : MarkedBlowupSequenceData p I m E) : Prop :=
   AlgebraicGeometry.Smooth ((terminalBoundaryCenter d).subschemeι ≫ d.proj d.length ≫ p) ∧
   CenterHasNormalCrossings (d.proj d.length ≫ p) (terminalBoundaryCenter d) (d.boundary d.length) ∧
   (((terminalBoundaryCenter d).support : Set ↥(d.obj d.length)) ⊆ orderLocus (d.ideal d.length) m) ∧
-  (∃ B : (exists_tangent_cone (terminalBoundaryCenter d)).IdealSheafData,
-    ((terminalBoundaryCenter d).comap (exists_tangent_cone.proj (terminalBoundaryCenter d))) ^ m * B =
-      (d.ideal d.length).comap (exists_tangent_cone.proj (terminalBoundaryCenter d)))
+  (∃ B : (blowup2 (terminalBoundaryCenter d)).IdealSheafData,
+    ((terminalBoundaryCenter d).comap (blowup2.proj (terminalBoundaryCenter d))) ^ m * B =
+      (d.ideal d.length).comap (blowup2.proj (terminalBoundaryCenter d)))
 
 open Classical in
 def boundaryCenterStep (hinv : IsoTransportAxioms.{u}) (d : MarkedBlowupSequenceData p I m E) :

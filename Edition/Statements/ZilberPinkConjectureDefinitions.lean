@@ -127,7 +127,7 @@ theorem subvariety_eq : @ZilberPinkConjecture.OptimalSubvarieties.Subvariety = @
 theorem optimal_eq : @ZilberPinkConjecture.OptimalSubvarieties.Optimal = @MixedShimura2.Optimal2 := rfl
 theorem zilber_pink_holds_eq : @ZilberPinkConjecture.OptimalSubvarieties.ZilberPinkHolds = @MixedShimura2.ZilberPinkHolds2 := rfl
 
-section gridContraction
+section siegelBlockMatrices
 variable (D : ZilberPinkConjecture.MixedShimura.Datum n) (μ₀ : Fin n → ℂ) (Γ : Subgroup (GL (Fin n) ℤ))
 
 theorem mixed_period_points_eq : ZilberPinkConjecture.MixedShimura.periodPoints D = MixedShimura3.periodPoints2 (toD D) := rfl
@@ -182,7 +182,7 @@ theorem mixed_statement_iff :
   rewrite [fourierJacobiSums D μ₀ Γ, mixed_special_eq D μ₀ Γ, mixed_hermitian_domain_eq D μ₀, mixed_complex_dimension_eq D μ₀, zilber_pink_holds_eq]
   exact rfl
 
-end gridContraction
+end siegelBlockMatrices
 
 theorem pure_zilber_pink_iff : ZilberPinkConjecture.PureShimura.ZilberPink ↔ PureShimura2.ZilberPink2 :=
   ⟨fun h n L J₀ Γ a b => (pure_well_defined_iff (fromL L) J₀ Γ).mp (h n (fromL L) J₀ Γ a b),

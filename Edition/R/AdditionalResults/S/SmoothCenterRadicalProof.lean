@@ -23,12 +23,12 @@ private theorem radical_ker_le_ker_of_reduced {R S : Type*} [CommRing R] [CommRi
   exact IsNilpotent.eq_zero ⟨n, hn⟩
 
 theorem smooth_center_radical_holds : SmoothCenterRadical.{u} := by
-  intro k integrable_fderiv_smul X p Z ism J hsub
-  have hLocalProperty : ∀ x : ↥Z.subscheme, _root_.IsReduced ↑(Z.subscheme.presheaf.stalk x) := by
+  intro k hkProp X p Z ism J hsub
+  have hReducedStalk : ∀ x : ↥Z.subscheme, _root_.IsReduced ↑(Z.subscheme.presheaf.stalk x) := by
     intro x
     have := domain_stalk_of_smooth_over_field (Z.subschemeι ≫ p) x
     infer_instance
-  have hReductionBound : AlgebraicGeometry.IsReduced Z.subscheme :=
+  have hReduced : AlgebraicGeometry.IsReduced Z.subscheme :=
     isReduced_of_isReduced_stalk Z.subscheme
   have hcomp : ∀ U : Z.subscheme.Opens,
       _root_.IsReduced ↑(Z.subscheme.presheaf.obj (Opposite.op U)) :=
@@ -38,15 +38,15 @@ theorem smooth_center_radical_holds : SmoothCenterRadical.{u} := by
     rw [← Z.ker_subschemeι_app U]
     exact radical_ker_le_ker_of_reduced _
   have hle : Z.support ≤ J.support := SetLike.coe_subset_coe.mp hsub
-  have hPosVal : J ≤ Scheme.IdealSheafData.vanishingIdeal Z.support := by
+  have hJLeVanishing : J ≤ Scheme.IdealSheafData.vanishingIdeal Z.support := by
     apply (Scheme.IdealSheafData.gc J Z.support).mp
     exact hle
-  rw [Scheme.IdealSheafData.vanishingIdeal_support] at hPosVal
-  have hMemRadical : Z.radical ≤ Z := by
+  rw [Scheme.IdealSheafData.vanishingIdeal_support] at hJLeVanishing
+  have hRadicalLeZ : Z.radical ≤ Z := by
     rw [Scheme.IdealSheafData.le_def]
     intro U
     rw [Scheme.IdealSheafData.radical_ideal]
     exact hRadicalLe U
-  exact le_trans hPosVal hMemRadical
+  exact le_trans hJLeVanishing hRadicalLeZ
 
 end SchemeGeometry

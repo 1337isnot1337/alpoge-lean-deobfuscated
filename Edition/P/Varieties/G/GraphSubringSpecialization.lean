@@ -42,11 +42,11 @@ theorem exists_specialization_graph (li : LinearIndependent Ω (j ∘ Module.Bas
     have := Submodule.mem_map_of_mem (f := j.toLinearMap) (β.mem_span u)
     rw [Submodule.map_span, ← range_comp] at this
     exact Submodule.span_le_restrictScalars E Ω _ this
-  obtain ⟨u, hu, v, hWitness, rfl⟩ := mem_adjoin_iff_div.1 (top.ge (mem_top (x := y)))
+  obtain ⟨u, hu, v, hvMem, rfl⟩ := mem_adjoin_iff_div.1 (top.ge (mem_top (x := y)))
   by_cases z : v = 0
   · exact ⟨∅, finite_empty, fun B σ _ => ⟨0, by rw [z, div_zero]; exact zero_mem _⟩⟩
   obtain ⟨a, rfl⟩ := sp u hu
-  obtain ⟨b, rfl⟩ := sp v hWitness
+  obtain ⟨b, rfl⟩ := sp v hvMem
   obtain ⟨i, hi⟩ := Finsupp.support_nonempty_iff.2 (show b ≠ 0 by rintro rfl; simp at z)
   refine ⟨_, (a.finite_range.union b.finite_range).insert (b i)⁻¹, fun B σ h => ?_⟩
   have n : ∑ l ∈ b.support, σ ⟨b l, h (.inr (.inr ⟨l, rfl⟩))⟩ • β l ≠ 0 := fun e => by

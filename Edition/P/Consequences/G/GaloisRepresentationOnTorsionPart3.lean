@@ -48,7 +48,7 @@ theorem exists_galois_rep_of_torsion_basis {K L : Type} [Field K] [Field L] [Alg
     rw [← map_nsmul, ← map_nsmul, hWitness, map_zero, map_zero]
   choose g hg using hmem
   have hg1 : ∀ v, g 1 v = v := fun v => he.1 (by rw [hg, point_map_refl])
-  have hCompat29 : ∀ σ τ v, g (σ * τ) v = g σ (g τ v) := fun σ τ v =>
+  have hMulAction : ∀ σ τ v, g (σ * τ) v = g σ (g τ v) := fun σ τ v =>
     he.1 (by rw [hg, hg, hg, point_map_mul])
   let G : (L ≃ₐ[K] L) → (Fin 2 → ZMod p) →+ (Fin 2 → ZMod p) := fun σ =>
     { toFun := g σ
@@ -61,7 +61,7 @@ theorem exists_galois_rep_of_torsion_basis {K L : Type} [Field K] [Field L] [Alg
         exact congrArg _ (LinearMap.ext hg1)
       map_mul' := fun σ τ => by
         rw [← LinearMap.toMatrix'_comp]
-        exact congrArg _ (LinearMap.ext (hCompat29 σ τ)) }
+        exact congrArg _ (LinearMap.ext (hMulAction σ τ)) }
   refine ⟨M.toHomUnits, fun σ v => ?_⟩
   rw [MonoidHom.coe_toHomUnits]
   change _ = e (LinearMap.toMatrix' ((G σ).toZModLinearMap p) *ᵥ v)

@@ -34,10 +34,10 @@ private theorem cyclicShift_pow_apply {R : Type*} [CommRing R] {l : ℕ} (t : R)
         simp only [twistedShiftMatrix, Matrix.of_apply]
         split_ifs <;> first | (exfalso; omega) | simp
       · simp
-    · have hIL : (i : ℕ) + 1 = l := by omega
+    · have hSuccEq : (i : ℕ) + 1 = l := by omega
       rw [Finset.sum_eq_single ⟨0, by omega⟩]
       · rw [ih']
-        simp only [twistedShiftMatrix, Matrix.of_apply, hIL, and_true]
+        simp only [twistedShiftMatrix, Matrix.of_apply, hSuccEq, and_true]
         split_ifs <;> first | rfl | (exfalso; omega) | simp
       · intro b _ hb
         have hb' : (b : ℕ) ≠ 0 := fun e     => hb (Fin.ext e)
@@ -121,13 +121,13 @@ theorem charpoly_generic_powerBasisMulMatrix_mod (l : ℕ) (hl : l.Prime) :
     (twistedCirculantMatrix l (MvPolynomial.X none) fun r => MvPolynomial.X (some r)).charpoly -
     (Polynomial.X ^ l - Polynomial.C (∑ r : Fin l,
       MvPolynomial.X none ^ (r : ℕ) * MvPolynomial.X (some r) ^ l)) with hD
-  have hKer : D ∈ RingHom.ker (Polynomial.mapRingHom φ) := by
+  have hDMemKer : D ∈ RingHom.ker (Polynomial.mapRingHom φ) := by
     rw [RingHom.mem_ker, Polynomial.coe_mapRingHom, hD, Polynomial.map_sub, ← Matrix.charpoly_map,
       powerBasisMulMatrix_map, charpoly_powerBasisMulMatrix_charP, sub_eq_zero]
     simp [φ, Polynomial.map_sub, Polynomial.map_sum, Polynomial.map_mul, Polynomial.map_pow]
   rw [Polynomial.ker_mapRingHom, MvPolynomial.ker_map, ZMod.ker_intCastRingHom, Ideal.map_span,
-    Ideal.map_span, Set.image_singleton, Set.image_singleton, Ideal.mem_span_singleton'] at hKer
-  obtain ⟨Q, hQ⟩ := hKer
+    Ideal.map_span, Set.image_singleton, Set.image_singleton, Ideal.mem_span_singleton'] at hDMemKer
+  obtain ⟨Q, hQ⟩ := hDMemKer
   refine ⟨Q, ?_⟩
   rw [← sub_eq_iff_eq_add', ← hD, ← hQ, mul_comm]
   simp

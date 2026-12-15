@@ -33,7 +33,7 @@ structure AuxiliaryArithmeticData (F : Type) [Field F] [NumberField F] (r : ℕ)
   t₀ : 𝓞 F
   M₀ : ℤ
   hARelation : (hInPolar : 𝓞 F) * a = (∏ j, hANorm2 j ^ ex r j) * a₂
-  hIdentity5 : (nb : 𝓞 F) * (c - a) = (∏ j, ub j ^ ex r j) * b₂
+  expansionSize : (nb : 𝓞 F) * (c - a) = (∏ j, ub j ^ ex r j) * b₂
   hCRelation : (hNormHeight2 : 𝓞 F) * c = (∏ j, hCNorm2 j ^ ex r j) * c₂
   eα : ζ * α = toRatSubalgebra
   eβ : ξ * β = hbStep
@@ -78,7 +78,7 @@ structure RelationDataBounds {F : Type} [Field F] [NumberField F] {r : ℕ} (R :
   hb : R.c - R.a ≠ 0
   quarterMin : logHouse R.c ≤ StatementData.ht X + onePlusLogAbsDiscriminant F
   hDistLe6 : logHouse R.a ≤ StatementData.ht X + onePlusLogAbsDiscriminant F + (3 * finrank ℚ F + 1)
-  scaleK : logHouse (R.c - R.a) ≤ StatementData.ht X + onePlusLogAbsDiscriminant F + (3 * finrank ℚ F + 1) + 1
+  productPowerCoeffMatrix : logHouse (R.c - R.a) ≤ StatementData.ht X + onePlusLogAbsDiscriminant F + (3 * finrank ℚ F + 1) + 1
   hNormHeight2 : finrank ℚ F * (StatementData.ht X - (3 * finrank ℚ F + 1)) ≤ logNorm2 R.c
   gcd : Real.log (Ideal.absNorm (Ideal.span {R.a, R.c}) : ℝ) ≤ finrank ℚ F * onePlusLogAbsDiscriminant F
   radius2 : logRadical (Ideal.span {R.a}) + logRadical (Ideal.span {R.c - R.a}) + logRadical (Ideal.span {R.c}) ≤

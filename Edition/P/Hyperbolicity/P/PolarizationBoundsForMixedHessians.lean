@@ -87,16 +87,16 @@ private theorem mixed_difference_le_of_levi_bound {S : ComplexVec n →L[ℝ] Co
   · simp
   rcases eq_or_ne y 0 with rfl | hy
   · simp
-  have hUnit : 0 < ‖u‖ := norm_pos_iff.2 hu
+  have hNormU : 0 < ‖u‖ := norm_pos_iff.2 hu
   have hny : 0 < ‖y‖ := norm_pos_iff.2 hy
   have hLamNonneg4 : 0 ≤ Λ := nonneg_of_abs_le_mul_sq_norm (hΛ u) hu
   set a : ComplexVec n := ‖u‖⁻¹ • u with haDef
   set b : ComplexVec n := ‖y‖⁻¹ • y with hbDef2
-  have ha : ‖a‖ = 1 := by rw [haDef, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hUnit.ne']
+  have ha : ‖a‖ = 1 := by rw [haDef, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hNormU.ne']
   have hb : ‖b‖ = 1 := by rw [hbDef2, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hny.ne']
-  have hu' : u = ‖u‖ • a := by rw [haDef, smul_smul, mul_inv_cancel₀ hUnit.ne', one_smul]
+  have hu' : u = ‖u‖ • a := by rw [haDef, smul_smul, mul_inv_cancel₀ hNormU.ne', one_smul]
   have hy' : y = ‖y‖ • b := by rw [hbDef2, smul_smul, mul_inv_cancel₀ hny.ne', one_smul]
-  have hScale9 : S u (I • y) - S (I • u) y = ‖u‖ * ‖y‖ * (S a (I • b) - S (I • a) b) := by
+  have hSymm : S u (I • y) - S (I • u) y = ‖u‖ * ‖y‖ * (S a (I • b) - S (I • a) b) := by
     conv_lhs => rw [hu', hy', smul_comm I ‖u‖ a, smul_comm I ‖y‖ b]
     simp only [map_smul, ContinuousLinearMap.smul_apply, smul_eq_mul]
     ring
@@ -104,7 +104,7 @@ private theorem mixed_difference_le_of_levi_bound {S : ComplexVec n →L[ℝ] Co
   have hnb := norm_sq_le_dim_mul_sup_norm_sq2 b
   rw [ha] at hna
   rw [hb] at hnb
-  rw [hScale9, abs_mul, abs_of_pos (mul_pos hUnit hny)]
+  rw [hSymm, abs_mul, abs_of_pos (mul_pos hNormU hny)]
   calc ‖u‖ * ‖y‖ * |S a (I • b) - S (I • a) b| ≤ ‖u‖ * ‖y‖ * (2 * Λ * (normSq2 a + normSq2 b)) := by
         gcongr; exact bound a b
     _ ≤ ‖u‖ * ‖y‖ * (2 * Λ * (n + n)) := by
@@ -116,12 +116,12 @@ theorem paired_input_of_mixed_hessian_bound : PairedInputConditionStep := by
   refine ⟨4 * n, fun v Λ hWitness hΛ => ?_⟩
   obtain ⟨w, hw, hwv⟩ := exists_smooth_extension_on_ball_two hWitness
   have hw1 : ContDiff ℝ ∞ (fderiv ℝ w) := hw.fderiv_right (m := ∞) (by simp)
-  have hWeightAux4 : ContDiff ℝ ∞ (fderiv ℝ (fderiv ℝ w)) := hw1.fderiv_right (m := ∞) (by simp)
+  have hD2Smooth : ContDiff ℝ ∞ (fderiv ℝ (fderiv ℝ w)) := hw1.fderiv_right (m := ∞) (by simp)
   have hc1 : Continuous (fderiv ℝ w) := hw1.continuous
-  have hcBound3 : Continuous (fderiv ℝ (fderiv ℝ w)) := hWeightAux4.continuous
+  have hD2Cont : Continuous (fderiv ℝ (fderiv ℝ w)) := hD2Smooth.continuous
   have hD1 : ∀ z, HasFDerivAt (fderiv ℝ w) (fderiv ℝ (fderiv ℝ w) z) z := fun z =>
     (hw1.differentiable (by simp) z).hasFDerivAt
-  have hLevi : ∀ z ∈ ball (0 : ComplexVec n) 2, ∀ a : ComplexVec n,
+  have hBallProp : ∀ z ∈ ball (0 : ComplexVec n) 2, ∀ a : ComplexVec n,
       |(fderiv ℝ (fderiv ℝ w) z a a + fderiv ℝ (fderiv ℝ w) z (I • a) (I • a)) / 4| ≤ Λ * normSq2 a := by
     intro z hz a
     have heq : fderiv ℝ (fderiv ℝ w) z = fderiv ℝ (fderiv ℝ v) z :=
@@ -135,31 +135,31 @@ theorem paired_input_of_mixed_hessian_bound : PairedInputConditionStep := by
     (hw1.comp (contDiff_snd.smul contDiff_fst)).clm_apply (contDiff_fst.const_smul I)
   set Q : ComplexVec n → ℝ := fun y => ∫ t in (0 : ℝ)..1, F y t with hQEq2
   have hQ : ContDiff ℝ ∞ Q := SmoothIntervalIntegrals.contDiff_infty_interval_integral hF 0 1
-  have hwAux8 : ContDiff ℝ ∞ (fun y => (w y : ℂ)) := ofRealCLM.contDiff.comp hw
-  have hQCAux : ContDiff ℝ ∞ (fun y => (Q y : ℂ)) := ofRealCLM.contDiff.comp hQ
-  refine ⟨fun y => (w y : ℂ) - I * (Q y : ℂ), (hwAux8.sub (contDiff_const.mul hQCAux)).contDiffOn,
+  have hwCSmooth : ContDiff ℝ ∞ (fun y => (w y : ℂ)) := ofRealCLM.contDiff.comp hw
+  have hQCSmooth : ContDiff ℝ ∞ (fun y => (Q y : ℂ)) := ofRealCLM.contDiff.comp hQ
+  refine ⟨fun y => (w y : ℂ) - I * (Q y : ℂ), (hwCSmooth.sub (contDiff_const.mul hQCSmooth)).contDiffOn,
     fun y hy => ⟨?_, fun u => ?_⟩⟩
   · have hy2 : y ∈ ball (0 : ComplexVec n) 2 := ball_subset_ball (by norm_num) hy
-    have hTailBound : ((w y : ℂ) - I * (Q y : ℂ)).re = v y := by simp [hwv hy2]
+    have hRe : ((w y : ℂ) - I * (Q y : ℂ)).re = v y := by simp [hwv hy2]
     show |((w y : ℂ) - I * (Q y : ℂ)).re - v y| ≤ _
-    rw [hTailBound, sub_self, abs_zero]
+    rw [hRe, sub_self, abs_zero]
     rcases eq_or_ne y 0 with rfl | hy0
     · simp
     have hLamNonneg4 : 0 ≤ Λ := nonneg_of_abs_le_mul_sq_norm (hΛ y (ball_subset_ball (by norm_num) hy) y) hy0
     positivity
-  have hScaledY : ∀ t ∈ Icc (0 : ℝ) 1, t • y ∈ ball (0 : ComplexVec n) 2 := by
+  have hSegment : ∀ t ∈ Icc (0 : ℝ) 1, t • y ∈ ball (0 : ComplexVec n) 2 := by
     intro t ht
     rw [mem_ball_zero_iff, norm_smul, Real.norm_eq_abs, abs_of_nonneg ht.1]
     have := mem_ball_zero_iff.1 hy
     nlinarith [ht.2, norm_nonneg y]
-  have hSlice : ∀ t : ℝ, fderiv ℝ (fun z => F z t) y =
+  have hFDerivSlice : ∀ t : ℝ, fderiv ℝ (fun z => F z t) y =
       (fderiv ℝ (Function.uncurry F) (y, t)).comp (ContinuousLinearMap.inl ℝ (ComplexVec n) ℝ) := by
     intro t
     have h1 : HasFDerivAt (Function.uncurry F) (fderiv ℝ (Function.uncurry F) (y, t)) (y, t) :=
       (hF.differentiable (by simp) (y, t)).hasFDerivAt
     exact (h1.comp y (hasFDerivAt_prodMk_left (𝕜 := ℝ) y t)).fderiv
   have hint : IntervalIntegrable (fun t => fderiv ℝ (fun z => F z t) y) volume 0 1 := by
-    simp_rw [hSlice]
+    simp_rw [hFDerivSlice]
     exact (((hF.continuous_fderiv (by simp)).comp (continuous_const.prodMk continuous_id)).clm_comp
       continuous_const).intervalIntegrable 0 1
   have hE : ∀ u', |fderiv ℝ Q y u' - fderiv ℝ w y (I • u')| ≤ 4 * n * Λ * ‖u'‖ * ‖y‖ := by
@@ -169,7 +169,7 @@ theorem paired_input_of_mixed_hessian_bound : PairedInputConditionStep := by
           ((fderiv ℝ (fderiv ℝ w) (t • y)).comp (t • ContinuousLinearMap.id ℝ (ComplexVec n))).flip (I • y)) y :=
       fun t => ((hD1 (t • y)).comp y ((hasFDerivAt_id y).const_smul t)).clm_apply
         ((hasFDerivAt_id y).const_smul I)
-    have hPairAux3 : fderiv ℝ Q y u' = ∫ t in (0 : ℝ)..1,
+    have hFDerivQ : fderiv ℝ Q y u' = ∫ t in (0 : ℝ)..1,
         (fderiv ℝ w (t • y) (I • u') + t * fderiv ℝ (fderiv ℝ w) (t • y) u' (I • y)) := by
       rw [(SmoothIntervalIntegrals.has_fderiv_at_interval_integral (hF.of_le (by simp)) 0 1 y).fderiv,
         ContinuousLinearMap.intervalIntegral_apply hint]
@@ -185,16 +185,16 @@ theorem paired_input_of_mixed_hessian_bound : PairedInputConditionStep := by
       convert h3 using 1
       · rfl
       · simp
-    have hMemA : Continuous fun t : ℝ =>
+    have hIntegrandCont : Continuous fun t : ℝ =>
         fderiv ℝ w (t • y) (I • u') + t * fderiv ℝ (fderiv ℝ w) (t • y) u' (I • y) := by fun_prop
-    have hB3 : Continuous fun t : ℝ =>
+    have hSwappedCont : Continuous fun t : ℝ =>
         fderiv ℝ w (t • y) (I • u') + t * fderiv ℝ (fderiv ℝ w) (t • y) y (I • u') := by fun_prop
     have hwu : fderiv ℝ w y (I • u') = ∫ t in (0 : ℝ)..1,
         (fderiv ℝ w (t • y) (I • u') + t * fderiv ℝ (fderiv ℝ w) (t • y) y (I • u')) := by
-      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hG t) (hB3.intervalIntegrable 0 1)]
+      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hG t) (hSwappedCont.intervalIntegrable 0 1)]
       simp
-    rw [hPairAux3, hwu, ← intervalIntegral.integral_sub (hMemA.intervalIntegrable 0 1) (hB3.intervalIntegrable 0 1)]
-    have hEq2 : ∫ t in (0 : ℝ)..1, ((fderiv ℝ w (t • y) (I • u') +
+    rw [hFDerivQ, hwu, ← intervalIntegral.integral_sub (hIntegrandCont.intervalIntegrable 0 1) (hSwappedCont.intervalIntegrable 0 1)]
+    have hIntegralEq : ∫ t in (0 : ℝ)..1, ((fderiv ℝ w (t • y) (I • u') +
           t * fderiv ℝ (fderiv ℝ w) (t • y) u' (I • y)) -
         (fderiv ℝ w (t • y) (I • u') + t * fderiv ℝ (fderiv ℝ w) (t • y) y (I • u'))) =
         ∫ t in (0 : ℝ)..1, t * (fderiv ℝ (fderiv ℝ w) (t • y) u' (I • y) -
@@ -202,29 +202,29 @@ theorem paired_input_of_mixed_hessian_bound : PairedInputConditionStep := by
       refine intervalIntegral.integral_congr fun t _ => ?_
       rw [hsymm (t • y) y (I • u')]
       ring
-    rw [hEq2]
+    rw [hIntegralEq]
     have hb := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0 : ℝ)) (b := 1)
       (C := 4 * n * Λ * ‖u'‖ * ‖y‖) (f := fun t => t * (fderiv ℝ (fderiv ℝ w) (t • y) u' (I • y) -
           fderiv ℝ (fderiv ℝ w) (t • y) (I • u') y)) ?_
     · simpa using hb
     intro t ht
     rw [uIoc_of_le zero_le_one] at ht
-    have hB := mixed_difference_le_of_levi_bound (hsymm (t • y)) (hLevi _ (hScaledY t ⟨ht.1.le, ht.2⟩)) u' y
+    have hB := mixed_difference_le_of_levi_bound (hsymm (t • y)) (hBallProp _ (hSegment t ⟨ht.1.le, ht.2⟩)) u' y
     rw [Real.norm_eq_abs, abs_mul, abs_of_pos ht.1]
     calc t * |fderiv ℝ (fderiv ℝ w) (t • y) u' (I • y) - fderiv ℝ (fderiv ℝ w) (t • y) (I • u') y|
         ≤ 1 * |fderiv ℝ (fderiv ℝ w) (t • y) u' (I • y) - fderiv ℝ (fderiv ℝ w) (t • y) (I • u') y| := by
           gcongr; exact ht.2
       _ ≤ 4 * n * Λ * ‖u'‖ * ‖y‖ := by rw [one_mul]; exact hB
-  have hNatDegEq : fderiv ℝ (fun y => (w y : ℂ) - I * (Q y : ℂ)) y =
+  have hFDerivEq : fderiv ℝ (fun y => (w y : ℂ) - I * (Q y : ℂ)) y =
       ofRealCLM.comp (fderiv ℝ w y) - I • ofRealCLM.comp (fderiv ℝ Q y) :=
     ((ofRealCLM.hasFDerivAt.comp y (hw.differentiable (by simp) y).hasFDerivAt).sub
       ((ofRealCLM.hasFDerivAt.comp y (hQ.differentiable (by simp) y).hasFDerivAt).const_mul I)).fderiv
-  have hConeMeasurable : I • I • u = -u := by rw [smul_smul, I_mul_I, neg_one_smul]
+  have hIISmul : I • I • u = -u := by rw [smul_smul, I_mul_I, neg_one_smul]
   have h1 := hE u
   have h2 := hE (I • u)
-  rw [hConeMeasurable, map_neg, sub_neg_eq_add, norm_smul, norm_I, one_mul] at h2
+  rw [hIISmul, map_neg, sub_neg_eq_add, norm_smul, norm_I, one_mul] at h2
   unfold wirtingerDbar
-  rw [hNatDegEq]
+  rw [hFDerivEq]
   simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.smul_apply,
     ofRealCLM_apply, smul_eq_mul]
   have hexpr : ((fderiv ℝ w y u : ℂ) - I * (fderiv ℝ Q y u : ℂ) +

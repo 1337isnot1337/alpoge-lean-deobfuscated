@@ -97,7 +97,7 @@ private theorem degree_compatible_iterate_mono (hG : Good G) (hH : 0 ≤ H) {s s
   exact degree_compatible_mono hf hle (mul_le_mul_of_nonneg_right (by exact_mod_cast hle) (by linarith))
 
 private theorem degree_compatible_add_mul_or_deriv (hG : Good G) (hL : FunctionArithmeticAndValueBounds G) (hP : importedIsModel P t y) (hD : D t = 1)
-    (hIndexWeightEq : DegreeLe2 P g) (hH : height2 P ≤ H) (hHNonneg : 0 ≤ H) {s : ℕ} (hs : 1 ≤ s) {a b : K}
+    (hIndexWeightEq : DegreeLe2 P g) (hH : height2 P ≤ H) (hDegCompat : 0 ≤ H) {s : ℕ} (hs : 1 ≤ s) {a b : K}
     (ha : DegreeCompatible F t y (G^[s] g) (G^[s] g * (1 + H)) a)
     (hb : DegreeCompatible F t y (G^[s] g) (G^[s] g * (1 + H)) b) (f : K)
     (hf : f = a + b ∨ f = a * b ∨ f = D a) :
@@ -125,7 +125,7 @@ private theorem degree_compatible_add_mul_or_deriv (hG : Good G) (hL : FunctionA
     _ ≤ (G (G (G^[s] g)) : ℝ) * (1 + H) := mul_le_mul_of_nonneg_right hm (by linarith)
 
 private theorem degree_compatible_nat_cast_mul (hG : Good G) (hL : FunctionArithmeticAndValueBounds G) (hP : importedIsModel P t y)
-    (hD : D t = 1) (hIndexWeightEq : DegreeLe2 P g) (hH : height2 P ≤ H) (hHNonneg : 0 ≤ H) {s : ℕ} (hs : 1 ≤ s)
+    (hD : D t = 1) (hIndexWeightEq : DegreeLe2 P g) (hH : height2 P ≤ H) (hDegCompat : 0 ≤ H) {s : ℕ} (hs : 1 ≤ s)
     {x : K} (hx : DegreeCompatible F t y (G^[s] g) (G^[s] g * (1 + H)) x) (k : ℕ) :
     DegreeCompatible F t y (G^[s + 2 * k] g) (G^[s + 2 * k] g * (1 + H)) ((k : K) * x) := by
   induction k with
@@ -133,8 +133,8 @@ private theorem degree_compatible_nat_cast_mul (hG : Good G) (hL : FunctionArith
     rw [Nat.cast_zero, zero_mul]
     exact degreeCompatible_zero t y _ (mul_nonneg (Nat.cast_nonneg _) (by linarith))
   | succ k ih =>
-    have hx' := degree_compatible_iterate_mono hG hHNonneg (show s ≤ s + 2 * k by omega) hx
-    have h := degree_compatible_add_mul_or_deriv (D := D) hG hL hP hD hIndexWeightEq hH hHNonneg (s := s + 2 * k) (by omega) ih hx' _
+    have hx' := degree_compatible_iterate_mono hG hDegCompat (show s ≤ s + 2 * k by omega) hx
+    have h := degree_compatible_add_mul_or_deriv (D := D) hG hL hP hD hIndexWeightEq hH hDegCompat (s := s + 2 * k) (by omega) ih hx' _
       (Or.inl rfl)
     rw [show s + 2 * (k + 1) = s + 2 * k + 2 by ring]
     convert h using 1
@@ -142,29 +142,29 @@ private theorem degree_compatible_nat_cast_mul (hG : Good G) (hL : FunctionArith
     ring
 
 private theorem degree_compatible_differential_factor (hG : Good G) (hL : FunctionArithmeticAndValueBounds G) (hP : importedIsModel P t y)
-    (hD : D t = 1) (hIndexWeightEq : DegreeLe2 P g) (hH : height2 P ≤ H) (hHNonneg : 0 ≤ H) {r : F[X]}
+    (hD : D t = 1) (hIndexWeightEq : DegreeLe2 P g) (hH : height2 P ≤ H) (hDegCompat : 0 ≤ H) {r : F[X]}
     (hr : DegreeCompatible F t y (G^[4] g) (G^[4] g * (1 + H)) (aeval t r))
     (hr' : DegreeCompatible F t y (G^[4] g) (G^[4] g * (1 + H)) (aeval t (derivative r))) {e i : ℕ}
     (he : e ≤ g) (hi : i ≤ g) {s : ℕ} (hs : 4 ≤ s) {f : K}
     (hf : DegreeCompatible F t y (G^[s] g) (G^[s] g * (1 + H)) f) :
     DegreeCompatible F t y (G^[s + (2 * g + 6)] g) (G^[s + (2 * g + 6)] g * (1 + H))
       (weightedDerivative D t r e i f) := by
-  have hrs := degree_compatible_iterate_mono hG hHNonneg (show 4 ≤ s + 2 by omega) hr
-  have hMono := degree_compatible_iterate_mono hG hHNonneg (show 4 ≤ s by omega) hr'
-  have h1 := degree_compatible_add_mul_or_deriv hG hL hP hD hIndexWeightEq hH hHNonneg (by omega) hf hf (D f) (Or.inr (Or.inr rfl))
-  have h2 := degree_compatible_add_mul_or_deriv hG hL hP hD hIndexWeightEq hH hHNonneg (s := s + 2) (by omega) hrs h1 _
+  have hrs := degree_compatible_iterate_mono hG hDegCompat (show 4 ≤ s + 2 by omega) hr
+  have hMono := degree_compatible_iterate_mono hG hDegCompat (show 4 ≤ s by omega) hr'
+  have h1 := degree_compatible_add_mul_or_deriv hG hL hP hD hIndexWeightEq hH hDegCompat (by omega) hf hf (D f) (Or.inr (Or.inr rfl))
+  have h2 := degree_compatible_add_mul_or_deriv hG hL hP hD hIndexWeightEq hH hDegCompat (s := s + 2) (by omega) hrs h1 _
     (Or.inr (Or.inl rfl))
-  have h3 := degree_compatible_nat_cast_mul hG hL hP hD hIndexWeightEq hH hHNonneg (s := s + 2 + 2) (by omega) h2 e
-  have h4 := degree_compatible_add_mul_or_deriv hG hL hP hD hIndexWeightEq hH hHNonneg (by omega) hMono hf _ (Or.inr (Or.inl rfl))
-  have h5 := degree_compatible_nat_cast_mul hG hL hP hD hIndexWeightEq hH hHNonneg (s := s + 2) (by omega) h4 i
-  have hMonoE := degree_compatible_iterate_mono hG hHNonneg (show s + 2 + 2 + 2 * e ≤ s + 2 * g + 4 by omega) h3
-  have hMonoI := degree_compatible_iterate_mono hG hHNonneg (show s + 2 + 2 * i ≤ s + 2 * g + 4 by omega) h5
-  have hAux := degree_compatible_add_mul_or_deriv hG hL hP hD hIndexWeightEq hH hHNonneg (by omega) hMonoE hMonoI _ (Or.inl rfl)
+  have h3 := degree_compatible_nat_cast_mul hG hL hP hD hIndexWeightEq hH hDegCompat (s := s + 2 + 2) (by omega) h2 e
+  have h4 := degree_compatible_add_mul_or_deriv hG hL hP hD hIndexWeightEq hH hDegCompat (by omega) hMono hf _ (Or.inr (Or.inl rfl))
+  have h5 := degree_compatible_nat_cast_mul hG hL hP hD hIndexWeightEq hH hDegCompat (s := s + 2) (by omega) h4 i
+  have hMonoE := degree_compatible_iterate_mono hG hDegCompat (show s + 2 + 2 + 2 * e ≤ s + 2 * g + 4 by omega) h3
+  have hMonoI := degree_compatible_iterate_mono hG hDegCompat (show s + 2 + 2 * i ≤ s + 2 * g + 4 by omega) h5
+  have hAux := degree_compatible_add_mul_or_deriv hG hL hP hD hIndexWeightEq hH hDegCompat (by omega) hMonoE hMonoI _ (Or.inl rfl)
   rw [show s + (2 * g + 6) = s + 2 * g + 4 + 2 by ring]
   exact hAux
 
 private theorem degree_compatible_factor_chain (hG : Good G) (hL : FunctionArithmeticAndValueBounds G) (hP : importedIsModel P t y)
-    (hD : D t = 1) (hIndexWeightEq : DegreeLe2 P g) (hH : height2 P ≤ H) (hHNonneg : 0 ≤ H) {r : F[X]}
+    (hD : D t = 1) (hIndexWeightEq : DegreeLe2 P g) (hH : height2 P ≤ H) (hDegCompat : 0 ≤ H) {r : F[X]}
     (hr : DegreeCompatible F t y (G^[4] g) (G^[4] g * (1 + H)) (aeval t r))
     (hr' : DegreeCompatible F t y (G^[4] g) (G^[4] g * (1 + H)) (aeval t (derivative r))) {i : ℕ}
     (hi : i ≤ g) (n : ℕ) (hn : n ≤ g) {s : ℕ} (hs : 4 ≤ s) {f : K}
@@ -174,13 +174,13 @@ private theorem degree_compatible_factor_chain (hG : Good G) (hL : FunctionArith
   induction n with
   | zero => simpa [iteratedWeightedDerivative2] using hf
   | succ n ih =>
-    have h := degree_compatible_differential_factor hG hL hP hD hIndexWeightEq hH hHNonneg hr hr' (e := n + 1) hn hi
+    have h := degree_compatible_differential_factor hG hL hP hD hIndexWeightEq hH hDegCompat hr hr' (e := n + 1) hn hi
       (show 4 ≤ s + n * (2 * g + 6) by omega) (ih (by omega))
     rw [show s + (n + 1) * (2 * g + 6) = s + n * (2 * g + 6) + (2 * g + 6) by ring]
     exact h
 
 private theorem degree_compatible_pole_removal (hG : Good G) (hL : FunctionArithmeticAndValueBounds G) (hP : importedIsModel P t y)
-    (hD : D t = 1) (hIndexWeightEq : DegreeLe2 P g) (hH : height2 P ≤ H) (hHNonneg : 0 ≤ H) {r : F[X]}
+    (hD : D t = 1) (hIndexWeightEq : DegreeLe2 P g) (hH : height2 P ≤ H) (hDegCompat : 0 ≤ H) {r : F[X]}
     (hr : DegreeCompatible F t y (G^[4] g) (G^[4] g * (1 + H)) (aeval t r))
     (hr' : DegreeCompatible F t y (G^[4] g) (G^[4] g * (1 + H)) (aeval t (derivative r))) {n : ℕ}
     (hn : n ≤ g) (M : ℕ) (hM : M ≤ g) {s : ℕ} (hs : 4 ≤ s) {f : K}
@@ -190,14 +190,14 @@ private theorem degree_compatible_pole_removal (hG : Good G) (hL : FunctionArith
   induction M generalizing s f with
   | zero => simpa [poleClearingOperator] using hf
   | succ M ih =>
-    have h1 := degree_compatible_factor_chain hG hL hP hD hIndexWeightEq hH hHNonneg hr hr' (i := M + 1) hM n hn hs hf
+    have h1 := degree_compatible_factor_chain hG hL hP hD hIndexWeightEq hH hDegCompat hr hr' (i := M + 1) hM n hn hs hf
     have h2 := ih (by omega) (show 4 ≤ s + n * (2 * g + 6) by omega) h1
     rw [show s + (M + 1) * (n * (2 * g + 6)) = s + n * (2 * g + 6) + M * (n * (2 * g + 6)) by
       ring]
     exact h2
 
 theorem pole_removal_monomial_bounds : ClearedMonomialSizeBounds := by
-  intro G hG hL F K _ _ _ _ P t y r D g M H hP hD hIndexWeightEq hH hHNonneg hΔ hDeltaDeg hrd hM hMulMem9 hrc i j hi hj
+  intro G hG hL F K _ _ _ _ P t y r D g M H hP hD hIndexWeightEq hH hDegCompat hΔ hDeltaDeg hrd hM hMulMem9 hrc i j hi hj
   have hgLeIterFour : g ≤ G^[4] g := iterate_le_iterate_of_le7 hG g (Nat.zero_le 4)
   have h4 : 2 * g ≤ G^[4] g := by
     have h1 : G^[1] g ≤ G^[4] g := iterate_le_iterate_of_le7 hG g (by omega)
@@ -214,13 +214,13 @@ theorem pole_removal_monomial_bounds : ClearedMonomialSizeBounds := by
     have hg2 : g ≤ G^[2] g := iterate_le_iterate_of_le7 hG g (Nat.zero_le 2)
     have hOneLeIter : (1 : ℝ) ≤ G^[2] g := by exact_mod_cast one_le_positive_growth_iterate hG g (by omega)
     exact degree_compatible_aeval t y r (by nlinarith) (hrd.trans hg2) (fun k => (hrc k).trans (by nlinarith))
-  have hr := degree_compatible_iterate_mono hG hHNonneg (show 2 ≤ 4 by omega) hEvalBound
+  have hr := degree_compatible_iterate_mono hG hDegCompat (show 2 ≤ 4 by omega) hEvalBound
   have hDerivEval : D (aeval t r) = aeval t (derivative r) := by
     rw [Derivation.map_aeval, hD, smul_eq_mul, mul_one]
-  have hr' := degree_compatible_add_mul_or_deriv hG hL hP hD hIndexWeightEq hH hHNonneg (s := 2) (by omega) hEvalBound hEvalBound _
+  have hr' := degree_compatible_add_mul_or_deriv hG hL hP hD hIndexWeightEq hH hDegCompat (s := 2) (by omega) hEvalBound hEvalBound _
     (Or.inr (Or.inr hDerivEval.symm))
-  have h := degree_compatible_pole_removal hG hL hP hD hIndexWeightEq hH hHNonneg hr hr' hIndexWeightEq.1 M hM (le_refl 4) hbase
-  refine degree_compatible_iterate_mono hG hHNonneg ?_ h
+  have h := degree_compatible_pole_removal hG hL hP hD hIndexWeightEq hH hDegCompat hr hr' hIndexWeightEq.1 M hM (le_refl 4) hbase
+  refine degree_compatible_iterate_mono hG hDegCompat ?_ h
   have hDegMulLe : M * (P.natDegree * (2 * g + 6)) ≤ g * (g * (2 * g + 6)) :=
     Nat.mul_le_mul hM (Nat.mul_le_mul_right _ hIndexWeightEq.1)
   have hPowLe : (g + 2) ^ 4 ≤ (g + 2) ^ 9 := Nat.pow_le_pow_right (by omega) (by omega)

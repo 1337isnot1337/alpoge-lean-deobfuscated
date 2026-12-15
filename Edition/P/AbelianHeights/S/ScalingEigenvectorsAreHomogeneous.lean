@@ -37,15 +37,15 @@ private theorem decompose_eq_zero_of_weight_ne {k T : Type} [Field k] [CommRing 
     {d : ℕ} (hd : (d : ℤ) ≠ e) : (DirectSum.decompose 𝒜 c d : T) = 0 := by
   by_contra hc
   refine hU ((finite_roots_of_unity (sub_ne_zero.mpr hd)).subset fun t ht => ?_)
-  obtain ⟨σ, hσ, hSigma4⟩ := h t ht
+  obtain ⟨σ, hσ, hSigma⟩ := h t ht
   have key := decompose_graded_scaling 𝒜 (t : k) σ hσ c d
-  rw [hSigma4, DirectSum.decompose_smul] at key
-  have hZeroTerm : ((t : k) ^ e - (t : k) ^ d) • (DirectSum.decompose 𝒜 c d : T) = 0 := by
+  rw [hSigma, DirectSum.decompose_smul] at key
+  have hSmulZero : ((t : k) ^ e - (t : k) ^ d) • (DirectSum.decompose 𝒜 c d : T) = 0 := by
     rw [sub_smul, sub_eq_zero]
     simpa [DirectSum.smul_apply] using key
   have htd : (t : k) ^ (d : ℤ) = (t : k) ^ e := by
     rw [zpow_natCast]
-    exact (sub_eq_zero.mp ((smul_eq_zero.mp hZeroTerm).resolve_right hc)).symm
+    exact (sub_eq_zero.mp ((smul_eq_zero.mp hSmulZero).resolve_right hc)).symm
   change t ^ ((d : ℤ) - e) = 1
   rw [zpow_sub, mul_inv_eq_one]
   exact Units.ext (by simpa [Units.val_zpow_eq_zpow_val] using htd)

@@ -46,24 +46,24 @@ theorem exists_integral_form_leading_coeff_one {m i : ℕ} (hi : i ≤ m) :
   · simp only [D, coe_mcast, coe_mul, coe_pow, Pi.mul_apply, Pi.pow_apply]
     rfl
   rw [hq]
-  set weights3 := qExpansion 1 ModularForm.discriminant with hHeightLe2_2
-  set qLift := qExpansion 1 E₄ with hqAux6
-  have hD0 : weights3.coeff 0 = 0 :=
+  set discQExp := qExpansion 1 ModularForm.discriminant with hHeightLe2_2
+  set qExpE4 := qExpansion 1 E₄ with hqAux6
+  have hD0 : discQExp.coeff 0 = 0 :=
     PowerSeries.coeff_of_lt_order 0 (by rw [hHeightLe2_2, discriminant_qExpansion_order]; norm_num)
-  have hENonneg : qLift.coeff 0 = 1 :=
+  have hCoeffZero : qExpE4.coeff 0 = 1 :=
     EisensteinSeries.E_qExpansion_coeff_zero (k := 4) (by norm_num) ⟨2, rfl⟩
-  set r := PowerSeries.mk fun n ↦ weights3.coeff (n + 1) with hr
-  have hDAux5 : weights3 = PowerSeries.X * r := by
+  set r := PowerSeries.mk fun n ↦ discQExp.coeff (n + 1) with hr
+  have hXMul : discQExp = PowerSeries.X * r := by
     ext n
     rcases n with _ | n
     · simp [hD0]
     · simp [r, PowerSeries.coeff_succ_X_mul]
   have hr0 : r.coeff 0 = 1 := by simpa [r] using discriminant_qExpansion_coeff_one
-  have hs0 : (r ^ i * qLift ^ (3 * (m - i))).coeff 0 = 1 := by
-    rw [PowerSeries.coeff_zero_eq_constantCoeff_apply] at hr0 hENonneg ⊢
-    simp [map_mul, map_pow, hr0, hENonneg]
-  have hX : weights3 ^ i * qLift ^ (3 * (m - i)) = PowerSeries.X ^ i * (r ^ i * qLift ^ (3 * (m - i))) := by
-    rw [hDAux5, mul_pow, mul_assoc]
+  have hs0 : (r ^ i * qExpE4 ^ (3 * (m - i))).coeff 0 = 1 := by
+    rw [PowerSeries.coeff_zero_eq_constantCoeff_apply] at hr0 hCoeffZero ⊢
+    simp [map_mul, map_pow, hr0, hCoeffZero]
+  have hX : discQExp ^ i * qExpE4 ^ (3 * (m - i)) = PowerSeries.X ^ i * (r ^ i * qExpE4 ^ (3 * (m - i))) := by
+    rw [hXMul, mul_pow, mul_assoc]
   refine ⟨integral_coeff_of_mem_int_map_range ?_, fun n hn ↦ ?_, ?_⟩
   · exact Subring.mul_mem _ (Subring.pow_mem _ (mem_int_map_range_of_integral_coeff
       discriminant_q_coeff_integral) _) (Subring.pow_mem _

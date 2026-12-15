@@ -85,19 +85,19 @@ private lemma torsion_basis_of_injective {W : WeierstrassCurve F} {p : ℕ} [Fac
     exact hT
   exact hT'
 
-variable [NumberField F] [hL : NumberField L] [hFAux3 : FiniteDimensional F L] [IsGalois F L]
-include hL hFAux3
+variable [NumberField F] [hL : NumberField L] [instFinite4 : FiniteDimensional F L] [IsGalois F L]
+include hL instFinite4
 
-theorem galois_image_not_contains_SL2 (hTB : GeometricTorsionProductIdentity) {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) {p : ℕ}
+theorem galois_image_not_contains_SL2 (hTorsionProduct3 : GeometricTorsionProductIdentity) {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) {p : ℕ}
     [Fact p.Prime] (hp : 3 ≤ p) (e : (Fin 2 → ZMod p) →+ (W.baseChange L).toAffine.Point)
-    (he : Function.Injective e) (heBound2 : ∀ T, p • T = 0 → T ∈ e.range) (h : ¬ GaloisImageContainsSL W p) :
+    (he : Function.Injective e) (hTorsionRange : ∀ T, p • T = 0 → T ∈ e.range) (h : ¬ GaloisImageContainsSL W p) :
     ¬ ∀ s : SL(2, ZMod p), (s : GL (Fin 2) (ZMod p)) ∈ torsionGaloisImage e := by
-  have _ := heBound2
+  have _ := hTorsionRange
   have _ := hL
-  have _ := hFAux3
+  have _ := instFinite4
   intro hs
   apply h
-  obtain ⟨e₀, he₀, -⟩ := hTB F W p hΔ hp
+  obtain ⟨e₀, he₀, -⟩ := hTorsionProduct3 F W p hΔ hp
   let ι : L →ₐ[F] AlgebraicClosure F := IsAlgClosed.lift
   let _ : Algebra L (AlgebraicClosure F) := ι.toRingHom.toAlgebra
   have : IsScalarTower F L (AlgebraicClosure F) :=

@@ -13,16 +13,16 @@ namespace ArithmeticResults
 open UpperHalfPlane Complex Real Filter Topology
 open scoped MatrixGroups Manifold
 
-private noncomputable def wpFourierTerm (τ : ℍ) (w : ℂ) (hExistsDirection : ℕ × ℕ) : ℂ :=
-  ((hExistsDirection.2 + 1 : ℕ) : ℂ) *
-    (cexp (2 * π * Complex.I * w) ^ (hExistsDirection.2 + 1) +
-      (cexp (2 * π * Complex.I * w))⁻¹ ^ (hExistsDirection.2 + 1) - 2) *
-    cexp (2 * π * Complex.I * τ) ^ ((hExistsDirection.1 + 1) * (hExistsDirection.2 + 1))
+private noncomputable def wpFourierTerm (τ : ℍ) (w : ℂ) (indexPair10 : ℕ × ℕ) : ℂ :=
+  ((indexPair10.2 + 1 : ℕ) : ℂ) *
+    (cexp (2 * π * Complex.I * w) ^ (indexPair10.2 + 1) +
+      (cexp (2 * π * Complex.I * w))⁻¹ ^ (indexPair10.2 + 1) - 2) *
+    cexp (2 * π * Complex.I * τ) ^ ((indexPair10.1 + 1) * (indexPair10.2 + 1))
 
 private noncomputable def lipschitzExpansion (τ : ℍ) (w : ℂ) : ℂ :=
   -(4 * (π : ℂ) ^ 2) * (1 / 12 +
     cexp (2 * π * Complex.I * w) / (1 - cexp (2 * π * Complex.I * w)) ^ 2 +
-    ∑' hExistsDirection : ℕ × ℕ, wpFourierTerm τ w hExistsDirection)
+    ∑' indexPair10 : ℕ × ℕ, wpFourierTerm τ w indexPair10)
 
 private lemma norm_exp_two_pi_I_mul (w : ℂ) :
     ‖cexp (2 * π * Complex.I * w)‖ = Real.exp (-(2 * π * w.im)) := by
@@ -30,9 +30,9 @@ private lemma norm_exp_two_pi_I_mul (w : ℂ) :
   congr 1
   simp [Complex.mul_re, Complex.mul_im]
 
-private noncomputable def lipschitzMajorant (τ : ℍ) (hExistsDirection : ℕ × ℕ) : ℝ :=
-  Real.exp (-(2 * π * τ.im)) ^ hExistsDirection.1 *
-    (4 * ((hExistsDirection.2 + 1 : ℕ) : ℝ) * Real.exp (-(π * τ.im)) ^ (hExistsDirection.2 + 1))
+private noncomputable def lipschitzMajorant (τ : ℍ) (indexPair10 : ℕ × ℕ) : ℝ :=
+  Real.exp (-(2 * π * τ.im)) ^ indexPair10.1 *
+    (4 * ((indexPair10.2 + 1 : ℕ) : ℝ) * Real.exp (-(π * τ.im)) ^ (indexPair10.2 + 1))
 
 private lemma summable_lipschitz_majorant (τ : ℍ) : Summable (lipschitzMajorant τ) := by
   have hτ := τ.im_pos
@@ -56,8 +56,8 @@ private lemma summable_lipschitz_majorant (τ : ℍ) : Summable (lipschitzMajora
   exact h
 
 private lemma norm_wp_fourier_term_le (τ : ℍ) (w : ℂ) (h0 : 0 ≤ w.im) (h1 : w.im ≤ τ.im / 2)
-    (hExistsDirection : ℕ × ℕ) : ‖wpFourierTerm τ w hExistsDirection‖ ≤ lipschitzMajorant τ hExistsDirection := by
-  obtain ⟨n, k⟩ := hExistsDirection
+    (indexPair10 : ℕ × ℕ) : ‖wpFourierTerm τ w indexPair10‖ ≤ lipschitzMajorant τ indexPair10 := by
+  obtain ⟨n, k⟩ := indexPair10
   have hτ := τ.im_pos
   have hu : ‖cexp (2 * π * Complex.I * w)‖ ≤ 1 := by
     rw [norm_exp_two_pi_I_mul, ← Real.exp_zero]
@@ -75,9 +75,9 @@ private lemma norm_wp_fourier_term_le (τ : ℍ) (w : ℂ) (h0 : 0 ≤ w.im) (h1
   have hmid :
       ‖cexp (2 * π * Complex.I * w) ^ (k + 1) + (cexp (2 * π * Complex.I * w))⁻¹ ^ (k + 1) - 2‖ ≤
         4 * Real.exp (π * τ.im) ^ (k + 1) := by
-    have hFirst := pow_le_one₀ (norm_nonneg _) hu (n := k + 1)
+    have hNormPowLeOne := pow_le_one₀ (norm_nonneg _) hu (n := k + 1)
     have h2' := pow_le_pow_left₀ (norm_nonneg _) hui (k + 1)
-    have hTLe := one_le_pow₀ hE (n := k + 1)
+    have hOneLePow := one_le_pow₀ hE (n := k + 1)
     calc _ ≤ ‖cexp (2 * π * Complex.I * w) ^ (k + 1)‖ +
           ‖(cexp (2 * π * Complex.I * w))⁻¹ ^ (k + 1)‖ + ‖(2 : ℂ)‖ :=
           (norm_sub_le _ _).trans (by gcongr; exact norm_add_le _ _)
@@ -87,7 +87,7 @@ private lemma norm_wp_fourier_term_le (τ : ℍ) (w : ℂ) (h0 : 0 ≤ w.im) (h1
   have hs : Real.exp (-(π * τ.im)) = Real.exp (π * τ.im) * Real.exp (-(2 * π * τ.im)) := by
     rw [← Real.exp_add]
     ring_nf
-  have hPowBound8 : Real.exp (-(2 * π * τ.im)) ^ ((n + 1) * (k + 1)) ≤
+  have hExpPowBound : Real.exp (-(2 * π * τ.im)) ^ ((n + 1) * (k + 1)) ≤
       Real.exp (-(2 * π * τ.im)) ^ (k + 1) * Real.exp (-(2 * π * τ.im)) ^ n := by
     rw [show (n + 1) * (k + 1) = (k + 1) + n * (k + 1) by ring, pow_add]
     exact mul_le_mul_of_nonneg_left
@@ -103,7 +103,7 @@ private lemma norm_wp_fourier_term_le (τ : ℍ) (w : ℂ) (h0 : 0 ≤ w.im) (h1
         rw [lipschitzMajorant, hs, mul_pow]
         ring
 
-private lemma continuous_lipschitz_term (τ : ℍ) (hExistsDirection : ℕ × ℕ) : Continuous fun w => wpFourierTerm τ w hExistsDirection := by
+private lemma continuous_lipschitz_term (τ : ℍ) (indexPair10 : ℕ × ℕ) : Continuous fun w => wpFourierTerm τ w indexPair10 := by
   have hu : Continuous fun w : ℂ => cexp (2 * π * Complex.I * w) := by fun_prop
   have hi : Continuous fun w : ℂ => (cexp (2 * π * Complex.I * w))⁻¹ :=
     hu.inv₀ fun _ => Complex.exp_ne_zero _
@@ -112,26 +112,26 @@ private lemma continuous_lipschitz_term (τ : ℍ) (hExistsDirection : ℕ × �
 
 theorem weierstrass_p_lipschitz_expansion (τ : ℍ) (z : ℂ) (h0 : 0 ≤ z.im) (h1 : z.im < τ.im)
     (hz : ∀ n : ℤ, z ≠ n) :
-    Summable (fun hExistsDirection : ℕ × ℕ => ((hExistsDirection.2 + 1 : ℕ) : ℂ) *
-        (cexp (2 * π * Complex.I * z) ^ (hExistsDirection.2 + 1) +
-          (cexp (2 * π * Complex.I * z))⁻¹ ^ (hExistsDirection.2 + 1) - 2) *
-        cexp (2 * π * Complex.I * τ) ^ ((hExistsDirection.1 + 1) * (hExistsDirection.2 + 1))) ∧
+    Summable (fun indexPair10 : ℕ × ℕ => ((indexPair10.2 + 1 : ℕ) : ℂ) *
+        (cexp (2 * π * Complex.I * z) ^ (indexPair10.2 + 1) +
+          (cexp (2 * π * Complex.I * z))⁻¹ ^ (indexPair10.2 + 1) - 2) *
+        cexp (2 * π * Complex.I * τ) ^ ((indexPair10.1 + 1) * (indexPair10.2 + 1))) ∧
     (periodPairOf τ).weierstrassP z = -(4 * (π : ℂ) ^ 2) * (1 / 12 +
       cexp (2 * π * Complex.I * z) / (1 - cexp (2 * π * Complex.I * z)) ^ 2 +
-      ∑' hExistsDirection : ℕ × ℕ, ((hExistsDirection.2 + 1 : ℕ) : ℂ) *
-        (cexp (2 * π * Complex.I * z) ^ (hExistsDirection.2 + 1) +
-          (cexp (2 * π * Complex.I * z))⁻¹ ^ (hExistsDirection.2 + 1) - 2) *
-        cexp (2 * π * Complex.I * τ) ^ ((hExistsDirection.1 + 1) * (hExistsDirection.2 + 1))) := by
-  rcases h0.lt_or_eq with hpos | hZeroTerm
+      ∑' indexPair10 : ℕ × ℕ, ((indexPair10.2 + 1 : ℕ) : ℂ) *
+        (cexp (2 * π * Complex.I * z) ^ (indexPair10.2 + 1) +
+          (cexp (2 * π * Complex.I * z))⁻¹ ^ (indexPair10.2 + 1) - 2) *
+        cexp (2 * π * Complex.I * τ) ^ ((indexPair10.1 + 1) * (indexPair10.2 + 1))) := by
+  rcases h0.lt_or_eq with hpos | hzEq9
   · exact weierstrassP_q_expansion τ z hpos h1
   have hτ := τ.im_pos
   refine ⟨(summable_lipschitz_majorant τ).of_norm_bounded
-    (norm_wp_fourier_term_le τ z h0 (by rw [← hZeroTerm]; positivity)), ?_⟩
-  have hLevel : z ∉ (periodPairOf τ).lattice := by
+    (norm_wp_fourier_term_le τ z h0 (by rw [← hzEq9]; positivity)), ?_⟩
+  have hZNotMemLattice : z ∉ (periodPairOf τ).lattice := by
     intro hm
     obtain ⟨m, n, hmn⟩ := PeriodPair.mem_lattice.1 hm
-    have hMapAux4 := congrArg Complex.im hmn
-    have hn : (n : ℝ) * τ.im = 0 := by simpa [periodPairOf, ← hZeroTerm] using hMapAux4
+    have hImPos11 := congrArg Complex.im hmn
+    have hn : (n : ℝ) * τ.im = 0 := by simpa [periodPairOf, ← hzEq9] using hImPos11
     have hn' : n = 0 := by exact_mod_cast (mul_eq_zero.1 hn).resolve_right hτ.ne'
     subst hn'
     exact hz m (by simpa [periodPairOf] using hmn.symm)
@@ -142,15 +142,15 @@ theorem weierstrass_p_lipschitz_expansion (τ : ℍ) (z : ℂ) (h0 : 0 ≤ z.im)
     apply mul_left_cancel₀ Complex.two_pi_I_ne_zero
     rw [hn]
     ring
-  have hMapAux4 : ∀ t : ℝ, (z + (t : ℂ) * Complex.I).im = t := fun t => by simp [← hZeroTerm]
+  have hImPos11 : ∀ t : ℝ, (z + (t : ℂ) * Complex.I).im = t := fun t => by simp [← hzEq9]
   have hw : Tendsto (fun t : ℝ => z + (t : ℂ) * Complex.I) (𝓝[>] 0) (𝓝 z) := by
     have hc : Continuous (fun t : ℝ => z + (t : ℂ) * Complex.I) := by fun_prop
     simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
-  have hRealization : ∀ᶠ t in 𝓝[>] (0 : ℝ), t ∈ Set.Ioc 0 (τ.im / 2) := Ioc_mem_nhdsGT (half_pos hτ)
+  have hEventuallyMemIoc : ∀ᶠ t in 𝓝[>] (0 : ℝ), t ∈ Set.Ioc 0 (τ.im / 2) := Ioc_mem_nhdsGT (half_pos hτ)
   have hP : Tendsto (fun t : ℝ => (periodPairOf τ).weierstrassP (z + (t : ℂ) * Complex.I)) (𝓝[>] 0)
       (𝓝 ((periodPairOf τ).weierstrassP z)) :=
     ((periodPairOf τ).differentiableOn_weierstrassP.continuousOn.continuousAt
-      ((periodPairOf τ).isClosed_lattice.isOpen_compl.mem_nhds hLevel)).tendsto.comp hw
+      ((periodPairOf τ).isClosed_lattice.isOpen_compl.mem_nhds hZNotMemLattice)).tendsto.comp hw
   have hF :
       Tendsto (fun t : ℝ => lipschitzExpansion τ (z + (t : ℂ) * Complex.I)) (𝓝[>] 0) (𝓝 (lipschitzExpansion τ z)) := by
     have hu : Continuous fun w : ℂ => cexp (2 * π * Complex.I * w) := by fun_prop
@@ -158,19 +158,19 @@ theorem weierstrass_p_lipschitz_expansion (τ : ℍ) (z : ℂ) (h0 : 0 ≤ z.im)
         (1 - cexp (2 * π * Complex.I * w)) ^ 2) z :=
       hu.continuousAt.div ((continuous_const.sub hu).pow 2).continuousAt
         (pow_ne_zero 2 (sub_ne_zero.2 (Ne.symm hu1)))
-    have h3 : Tendsto (fun t : ℝ => ∑' hExistsDirection, wpFourierTerm τ (z + (t : ℂ) * Complex.I) hExistsDirection) (𝓝[>] 0)
-        (𝓝 (∑' hExistsDirection, wpFourierTerm τ z hExistsDirection)) := by
+    have h3 : Tendsto (fun t : ℝ => ∑' indexPair10, wpFourierTerm τ (z + (t : ℂ) * Complex.I) indexPair10) (𝓝[>] 0)
+        (𝓝 (∑' indexPair10, wpFourierTerm τ z indexPair10)) := by
       refine tendsto_tsum_of_dominated_convergence
-        (f := fun (t : ℝ) (hExistsDirection : ℕ × ℕ) => wpFourierTerm τ (z + (t : ℂ) * Complex.I) hExistsDirection)
+        (f := fun (t : ℝ) (indexPair10 : ℕ × ℕ) => wpFourierTerm τ (z + (t : ℂ) * Complex.I) indexPair10)
         (summable_lipschitz_majorant τ)
-        (fun hExistsDirection => ((continuous_lipschitz_term τ hExistsDirection).tendsto z).comp hw) ?_
-      filter_upwards [hRealization] with t ht hExistsDirection
-      exact norm_wp_fourier_term_le τ (z + (t : ℂ) * Complex.I) (by rw [hMapAux4]; exact ht.1.le)
-        (by rw [hMapAux4]; exact ht.2) hExistsDirection
+        (fun indexPair10 => ((continuous_lipschitz_term τ indexPair10).tendsto z).comp hw) ?_
+      filter_upwards [hEventuallyMemIoc] with t ht indexPair10
+      exact norm_wp_fourier_term_le τ (z + (t : ℂ) * Complex.I) (by rw [hImPos11]; exact ht.1.le)
+        (by rw [hImPos11]; exact ht.2) indexPair10
     exact ((tendsto_const_nhds.add (h2.tendsto.comp hw)).add h3).const_mul _
   refine tendsto_nhds_unique hP (hF.congr' ?_)
-  filter_upwards [hRealization] with t ht
-  exact ((weierstrassP_q_expansion τ _ (by rw [hMapAux4]; exact ht.1)
-    (by rw [hMapAux4]; linarith [ht.2])).2).symm
+  filter_upwards [hEventuallyMemIoc] with t ht
+  exact ((weierstrassP_q_expansion τ _ (by rw [hImPos11]; exact ht.1)
+    (by rw [hImPos11]; linarith [ht.2])).2).symm
 
 end ArithmeticResults

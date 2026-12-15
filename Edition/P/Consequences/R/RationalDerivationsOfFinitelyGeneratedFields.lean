@@ -22,8 +22,8 @@ private theorem exists_fin_transcendence_basis_of_fg (hK : (⊤ : IntermediateFi
   have : Algebra.IsAlgebraic (Algebra.adjoin ℚ (s : Set K)) K := by
     rw [← IntermediateField.isAlgebraic_adjoin_iff_top, hs, Algebra.isAlgebraic_iff_isIntegral]
     exact Algebra.isIntegral_of_surjective IntermediateField.topEquiv.surjective
-  obtain ⟨t, htSpec, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (s : Set K)
-  have : Finite t := (s.finite_toSet.subset htSpec).to_subtype
+  obtain ⟨t, hBasis, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (s : Set K)
+  have : Finite t := (s.finite_toSet.subset hBasis).to_subtype
   exact ⟨Nat.card t, _, ht.comp_equiv (Finite.equivFin t).symm⟩
 
 private theorem derivation_eq_zero_of_mem_bot (d : Derivation ℚ K K) {x : K}
@@ -41,15 +41,15 @@ private theorem derivation_basis_of_transcendence_basis {n : ℕ} {T : Fin n →
     intro g hg i
     have h := congrArg (fun d : Derivation ℚ K K => d (T i)) hg
     simpa [hD, Finset.sum_ite_eq'] using h
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span K (Set.range D) := by
+  have hSpanTop : ⊤ ≤ Submodule.span K (Set.range D) := by
     intro d _
-    have hZeroTerm : d - ∑ i, d (T i) • D i = 0 := by
+    have hDiffZero : d - ∑ i, d (T i) • D i = 0 := by
       refine ArithmeticCore.V.LogJacobianBounds.derivation_eq_zero_of_basis K ⊥ K (Fin n) T hbot _ (fun x hx => ?_) (fun j => ?_)
       · simp [derivation_eq_zero_of_mem_bot _ hx]
       · simp [hD, Finset.sum_ite_eq']
-    rw [sub_eq_zero.1 hZeroTerm]
+    rw [sub_eq_zero.1 hDiffZero]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-  exact ⟨Basis.mk hli homogeneous_eq_span_variable_pow⟩
+  exact ⟨Basis.mk hli hSpanTop⟩
 
 theorem exists_derivation_basis_of_fg2 (hK : (⊤ : IntermediateField ℚ K).FG) :
     ∃ (n : ℕ) (_ : Basis (Fin n) K (Derivation ℚ K K)), n = 0 → Algebra.IsAlgebraic ℚ K := by
@@ -65,8 +65,8 @@ theorem derivation_eq_zero_of_is_algebraic (D : Derivation ℚ K K) {a : K} (ha 
   have h0 : Polynomial.aeval a (minpoly ℚ a) = 0 := minpoly.aeval ℚ a
   have hD := D.map_aeval (minpoly ℚ a) a
   rw [h0, map_zero, smul_eq_mul] at hD
-  have hNonzero := (minpoly.irreducible hint).separable.aeval_derivative_ne_zero h0
-  exact (mul_eq_zero.mp hD.symm).resolve_left hNonzero
+  have hDerivNeZero := (minpoly.irreducible hint).separable.aeval_derivative_ne_zero h0
+  exact (mul_eq_zero.mp hD.symm).resolve_left hDerivNeZero
 
 theorem derivation_algebra_map_number_field {k : Type} [Field k] [NumberField k] [Algebra k K]
     (D : Derivation ℚ K K) (c : k) : D (algebraMap k K c) = 0 := by

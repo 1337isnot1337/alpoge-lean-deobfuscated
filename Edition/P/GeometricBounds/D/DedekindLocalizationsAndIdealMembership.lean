@@ -19,8 +19,8 @@ variable {k K : Type} [Field k] [Field K] [Algebra k K] {g : ℕ} {A : Subalgebr
   {j : K →ₐ[k] k⸨X⸩} {ι : A →ₐ[k] K}
 
 theorem is_dedekind_domain_of_genus_gap (c : CellDecomposition) (h : IsGenusGapAlgebra g A) (hn : IsIntegrallyClosed A) : IsDedekindDomain A := by
-  obtain ⟨C, hC, -, e⟩ := (c.polynomial_action.hMinimalVectors k g A).1 h.1 h.2
-  have : IsNoetherianRing A := isNoetherianRing_of_fg (e ▸ (c.polynomial_action.hReduce k g C hC).2.2.2.1 ▸
+  obtain ⟨C, hC, -, e⟩ := (c.order_zero_constant_coeff.hMinimalVectors k g A).1 h.1 h.2
+  have : IsNoetherianRing A := isNoetherianRing_of_fg (e ▸ (c.order_zero_constant_coeff.hReduce k g C hC).2.2.2.1 ▸
     Subalgebra.fg_def.2 ⟨_, (Set.finite_Iic _).image _, rfl⟩)
   have : Ring.DimensionLEOne A := ⟨fun {p} h0 _ => by
     have := @Algebra.IsIntegral.of_finite k _ _ _ _ (finiteDimensional_quotient_nonzero c h h0)
@@ -42,16 +42,16 @@ theorem exists_valuation_subring_at_prime [IsDedekindDomain A] (hK : ∀ f, ∃ 
             mem_or_inv_mem' := fun y => ?_ }, fun _ => Iff.rfl⟩
   obtain ⟨a, b, hb, e⟩ := hK y
   obtain ⟨u, ⟨s, hs⟩, w, hw⟩ := exists_complementary_divisibility a b
-  have prodB := (map_ne_zero_iff ι hι).2 hb
+  have hIotaB := (map_ne_zero_iff ι hι).2 hb
   replace hs := congrArg ι hs
   replace hw := congrArg ι hw
   rw [map_mul, map_mul, ← e] at hs hw
   by_cases hu : u ∈ p
-  · rcases eq_or_ne y 0 with rfl | hyPos
+  · rcases eq_or_ne y 0 with rfl | hDiffNeZero
     · exact .inl ⟨1, h1, 0, by simp⟩
-    exact .inr ⟨1 - u, fun h => h1 (by simpa using add_mem h hu), w, (inv_mul_eq_iff_eq_mul₀ hyPos).2
-      (mul_left_cancel₀ prodB (by linear_combination hw))⟩
-  · exact .inl ⟨u, hu, s, mul_left_cancel₀ prodB (by linear_combination hs)⟩
+    exact .inr ⟨1 - u, fun h => h1 (by simpa using add_mem h hu), w, (inv_mul_eq_iff_eq_mul₀ hDiffNeZero).2
+      (mul_left_cancel₀ hIotaB (by linear_combination hw))⟩
+  · exact .inl ⟨u, hu, s, mul_left_cancel₀ hIotaB (by linear_combination hs)⟩
 
 theorem mem_ideal_image_of_local_mem {I : Ideal A} {y : K}
     (h : ∀ p : Ideal A, p.IsMaximal → ∃ x ∉ p, ∃ z ∈ I, y * ι x = ι z) : ∃ z ∈ I, ι z = y := by

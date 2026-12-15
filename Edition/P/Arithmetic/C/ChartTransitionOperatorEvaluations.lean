@@ -43,27 +43,27 @@ theorem operator_eval_eq :
   have hp := (C.localCharts A).plane_model
   have hd : derivativeWrt X.F (C.chartX3 A) (C.chartX3 A) = 1 :=
     FrobeniusPointReduction.deriv_self_of_transcendental X.closure2 X.L hp.transcendental
-  have hDerivative (u : X.F[X][Y]) : aevalAeval (C.chartX3 A) (C.chartY3 A) (curveDerivation2 (C.G A) u) =
+  have hEvalComp (u : X.F[X][Y]) : aevalAeval (C.chartX3 A) (C.chartY3 A) (curveDerivation2 (C.G A) u) =
       C.chartDerivative2 A * derivativeWrt X.F (C.chartX3 A) (aevalAeval (C.chartX3 A) (C.chartY3 A) u) := by
     simpa [hd] using eval_curveDerivation_mul_dx (derivativeWrt X.F (C.chartX3 A)) hp.aeval_eq_zero u
-  obtain ⟨hNonneg, hP, -⟩ := (C.localCharts A).ne_zero_of_ne_zero
+  obtain ⟨hANeZero5, hP, -⟩ := (C.localCharts A).ne_zero_of_ne_zero
   obtain ⟨hB0, -, -⟩ := (C.localCharts B).ne_zero_of_ne_zero
   have hq : aevalAeval (C.chartX3 A) (C.chartY3 A) num =
       C.chartX3 B * aevalAeval (C.chartX3 A) (C.chartY3 A) den := by
     rw [hnum.eq, hden.eq]
     simp only [coordinateRatio4, chartX3, chartX]
     field_simp
-  simp only [weightedCurveOperator, map_sub, map_mul, hDerivative]
+  simp only [weightedCurveOperator, map_sub, map_mul, hEvalComp]
   rw [← hden.eq, hq, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
   ring
 
 theorem operator_eval_ne_zero : aevalAeval (C.chartX3 A) (C.chartY3 A) (weightedCurveOperator (C.G A) den num) ≠ 0 := by
-  obtain ⟨hNonneg, hP, -⟩ := (C.localCharts A).ne_zero_of_ne_zero
+  obtain ⟨hANeZero5, hP, -⟩ := (C.localCharts A).ne_zero_of_ne_zero
   obtain ⟨hB0, -, -⟩ := (C.localCharts B).ne_zero_of_ne_zero
   rw [C.operator_eval_eq A B hnum hden]
   refine mul_ne_zero (mul_ne_zero hP (pow_ne_zero _ (mul_ne_zero ?_ hP))) (C.differential_ratio_ne_zero A B)
   simp only [coordinateRatio4]
-  exact div_ne_zero hB0 hNonneg
+  exact div_ne_zero hB0 hANeZero5
 
 omit hnum hden in
 private theorem valuation_aeval_le_one2 {P : Place2 X.closure2 X.L} {t : X.L} (ht : P.1 t ≤ 1) (q : X.F[X]) :
@@ -82,14 +82,14 @@ private theorem quotient_integral (hlc : C.leadCoeffInv A B ≠ 0) :
       aevalAeval (C.chartX3 A) (C.chartY3 A) (weightedCurveOperator (C.G A) den num)) := by
   have hA : IsSeparatingPlaneChart _ _ _ := C.localCharts A
   have hB : IsSeparatingPlaneChart _ _ _ := C.localCharts B
-  have hpAux2 := (C.localCharts A).plane_model
+  have hChartA := (C.localCharts A).plane_model
   have hg := s.σ.two_le
   have hinj := map_injective _ (algebraMap X.F X.closure2).injective
   have hnA : ((C.G A).map (mapRingHom (algebraMap X.F X.closure2))).natDegree = s.σ.chartDegree2 := by
     rw [natDegree_map_eq_of_injective hinj, (C.localCharts A).natDegree_eq3 hg]
     rfl
   have hn1 : 1 ≤ s.σ.chartDegree2 := by simp only [RectangleRepresentation.chartDegree2]; omega
-  have hJNonneg := C.operator_eval_ne_zero A B hnum hden
+  have hRelation := C.operator_eval_ne_zero A B hnum hden
   set J := aevalAeval (C.chartX3 A) (C.chartY3 A) (weightedCurveOperator (C.G A) den num) with hIndexJ
   have hxA : algebraMap X.K X.L (C.chartX3 A) = chartX fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i) :=
     map_div₀ _ _ _
@@ -97,14 +97,14 @@ private theorem quotient_integral (hlc : C.leadCoeffInv A B ≠ 0) :
     map_div₀ _ _ _
   have hxB : algebraMap X.K X.L (C.chartX3 B) = chartX fun i => algebraMap X.K X.L (evalLinearTriple e (la B) i) :=
     map_div₀ _ _ _
-  have hVal2 (q : X.F[X][Y]) : algebraMap X.K X.L (aevalAeval (C.chartX3 A) (C.chartY3 A) q) =
+  have hMapEval2 (q : X.F[X][Y]) : algebraMap X.K X.L (aevalAeval (C.chartX3 A) (C.chartY3 A) q) =
       aevalAeval (chartX fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i))
         (chartY fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i)) (q.map (mapRingHom (algebraMap X.F X.closure2))) := by
     rw [FrobeniusPointReduction.algebra_map_aeval_aeval, hxA, hyA, FrobeniusPointReduction.aeval_aeval_map_algebra_map]
-  have mem_closure_int (q : X.F[X]) : algebraMap X.K X.L (aeval (C.chartX3 A) q) =
+  have hMapEval (q : X.F[X]) : algebraMap X.K X.L (aeval (C.chartX3 A) q) =
       aeval (chartX fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i)) q := by
     rw [← hxA, aeval_algebraMap_apply]
-  refine integral_of_nonneg_orders_base_change X.closure2 X.L hpAux2.transcendental fun P hP => ?_
+  refine integral_of_nonneg_orders_base_change X.closure2 X.L hChartA.transcendental fun P hP => ?_
   have hx : P.1 (chartX fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i)) ≤ 1 := by
     rw [← hxA, ← Place2.order_nonneg_iff_valuation_le_one2]
     exact hP
@@ -116,28 +116,28 @@ private theorem quotient_integral (hlc : C.leadCoeffInv A B ≠ 0) :
   rcases eq_or_ne (aeval (C.chartX3 A) (C.additional_joint_input_proof A * C.normalizedConstantCoeff2 A B)) 0 with h0 | h0
   · rw [h0, zero_pow he, zero_div, map_zero]
     simp [Place2.ord2]
-  have hJNonzero : algebraMap X.K X.L J ≠ 0 := (_root_.map_ne_zero _).2 hJNonneg
-  have hAtZero : algebraMap X.K X.L (aeval (C.chartX3 A) (C.additional_joint_input_proof A * C.normalizedConstantCoeff2 A B)) ≠ 0 :=
+  have hJMapNe : algebraMap X.K X.L J ≠ 0 := (_root_.map_ne_zero _).2 hRelation
+  have hProdMapNe : algebraMap X.K X.L (aeval (C.chartX3 A) (C.additional_joint_input_proof A * C.normalizedConstantCoeff2 A B)) ≠ 0 :=
     (_root_.map_ne_zero _).2 h0
-  rw [map_div₀, map_pow, Place2.order_div7 P (pow_ne_zero _ hAtZero) hJNonzero, Place2.order_pow13]
+  rw [map_div₀, map_pow, Place2.order_div7 P (pow_ne_zero _ hProdMapNe) hJMapNe, Place2.order_pow13]
   have ha : 0 ≤ P.ord2 (algebraMap X.K X.L (aeval (C.chartX3 A) (C.additional_joint_input_proof A * C.normalizedConstantCoeff2 A B))) := by
-    rw [Place2.order_nonneg_iff_valuation_le_one2, mem_closure_int]
+    rw [Place2.order_nonneg_iff_valuation_le_one2, hMapEval]
     exact valuation_aeval_le_one2 hx _
-  have hUpper6 : P.ord2 (algebraMap X.K X.L J) ≤
+  have hValJLe : P.ord2 (algebraMap X.K X.L J) ≤
       (s.coverExponent - 1 : ℕ) * P.ord2 (algebraMap X.K X.L (aeval (C.chartX3 A) (C.additional_joint_input_proof A * C.normalizedConstantCoeff2 A B))) := by
     rcases ha.eq_or_lt with ha0 | hA7
     · have hsplit : algebraMap X.K X.L (aeval (C.chartX3 A) (C.additional_joint_input_proof A * C.normalizedConstantCoeff2 A B)) =
           algebraMap X.K X.L (aeval (C.chartX3 A) (C.additional_joint_input_proof A)) *
             algebraMap X.K X.L (aeval (C.chartX3 A) (C.normalizedConstantCoeff2 A B)) := by
         rw [map_mul, map_mul]
-      rw [hsplit] at hAtZero
-      have hr0 := left_ne_zero_of_mul hAtZero
-      have hm0 := right_ne_zero_of_mul hAtZero
-      have hRLe10 : 0 ≤ P.ord2 (algebraMap X.K X.L (aeval (C.chartX3 A) (C.additional_joint_input_proof A))) := by
-        rw [Place2.order_nonneg_iff_valuation_le_one2, mem_closure_int]
+      rw [hsplit] at hProdMapNe
+      have hr0 := left_ne_zero_of_mul hProdMapNe
+      have hm0 := right_ne_zero_of_mul hProdMapNe
+      have hValFirstNonneg : 0 ≤ P.ord2 (algebraMap X.K X.L (aeval (C.chartX3 A) (C.additional_joint_input_proof A))) := by
+        rw [Place2.order_nonneg_iff_valuation_le_one2, hMapEval]
         exact valuation_aeval_le_one2 hx _
-      have hMaxBound2 : 0 ≤ P.ord2 (algebraMap X.K X.L (aeval (C.chartX3 A) (C.normalizedConstantCoeff2 A B))) := by
-        rw [Place2.order_nonneg_iff_valuation_le_one2, mem_closure_int]
+      have hValSecondNonneg : 0 ≤ P.ord2 (algebraMap X.K X.L (aeval (C.chartX3 A) (C.normalizedConstantCoeff2 A B))) := by
+        rw [Place2.order_nonneg_iff_valuation_le_one2, hMapEval]
         exact valuation_aeval_le_one2 hx _
       have hsum := ha0
       rw [hsplit, P.order_mul3 hr0 hm0] at hsum
@@ -151,7 +151,7 @@ private theorem quotient_integral (hlc : C.leadCoeffInv A B ≠ 0) :
           (chartY fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i))
           ((C.G A).map (mapRingHom (algebraMap X.F X.closure2))) P := by
         refine hA.importedPlaneHeightTheorem.good_reduction_of_resultant_unit hx ?_
-        rw [hnA, derivative_resultant_map, aeval_map_algebraMap, ← mem_closure_int]
+        rw [hnA, derivative_resultant_map, aeval_map_algebraMap, ← hMapEval]
         exact hr1
       have hχ : aevalAeval (C.chartX3 A) (C.scaledPolarValue A B) (C.charPolyOfScaledPolar A B) = 0 :=
         (C.transition_factor_bounded A B).1.aevalAeval_charPoly_eq_zero
@@ -159,7 +159,7 @@ private theorem quotient_integral (hlc : C.leadCoeffInv A B ≠ 0) :
           (algebraMap X.K X.L (C.scaledPolarValue A B))
           ((C.charPolyOfScaledPolar A B).map (mapRingHom (algebraMap X.F X.closure2))) = 0 := by
         rw [FrobeniusPointReduction.aeval_aeval_map_algebra_map, ← hxA, ← FrobeniusPointReduction.algebra_map_aeval_aeval, hχ, map_zero]
-      have hMon := ((C.eventual_base_mem (.inl A)).charPoly_monic (C.scaledPolarValue A B)).map (mapRingHom (algebraMap X.F X.closure2))
+      have hMapped := ((C.eventual_base_mem (.inl A)).charPoly_monic (C.scaledPolarValue A B)).map (mapRingHom (algebraMap X.F X.closure2))
       have hlm : algebraMap X.K X.L (aeval (C.chartX3 A) (C.normalizedConstantCoeff2 A B)) =
           algebraMap X.F X.L (C.leadCoeffInv A B) * algebraMap X.K X.L (aeval (C.chartX3 A) ((C.charPolyOfScaledPolar A B).coeff 0)) := by
         show algebraMap X.K X.L (aeval (C.chartX3 A) (Polynomial.C (C.leadCoeffInv A B) * (C.charPolyOfScaledPolar A B).coeff 0)) = _
@@ -167,13 +167,13 @@ private theorem quotient_integral (hlc : C.leadCoeffInv A B ≠ 0) :
       rw [hlm, map_mul, valuation_algebra_map_eq_one8 P hlc, one_mul] at hm1
       have hconst : P.1 (aeval (chartX fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i))
           (((C.charPolyOfScaledPolar A B).map (mapRingHom (algebraMap X.F X.closure2))).coeff 0)) = 1 := by
-        rw [coeff_map, coe_mapRingHom, aeval_map_algebraMap, ← mem_closure_int]
+        rw [coeff_map, coe_mapRingHom, aeval_map_algebraMap, ← hMapEval]
         exact hm1
-      have hunit := valuation_eq_one_of_monic_unit_coeff hMon hχ' hx hconst
+      have hunit := valuation_eq_one_of_monic_unit_coeff hMapped hχ' hx hconst
       rw [C.algebraMap_transition_factor A B] at hunit
       have hgB := (hA.scaled_derivative_eq_one_iff_good hB hnA hx).1 hunit
       have hW := chart_transition_valuation_eq_one hA hB hgA hgB
-      have hPosVal : algebraMap X.K X.L J = aevalAeval (chartX fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i))
+      have hImageEq27 : algebraMap X.K X.L J = aevalAeval (chartX fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i))
           (chartY fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i))
           (derivative ((C.G A).map (mapRingHom (algebraMap X.F X.closure2)))) *
           ((algebraMap X.K X.L (evalLinearTriple e (la B) 0) / algebraMap X.K X.L (evalLinearTriple e (la A) 0)) *
@@ -183,49 +183,49 @@ private theorem quotient_integral (hlc : C.leadCoeffInv A B ≠ 0) :
           derivativeWrt X.closure2 (chartX fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i))
             (chartX fun i => algebraMap X.K X.L (evalLinearTriple e (la B) i)) := by
         rw [hIndexJ, C.operator_eval_eq A B hnum hden, map_mul, map_mul, map_pow, map_mul,
-          differential_base_change X.closure2 X.L hpAux2.transcendental, hxA, hxB, derivative_map, ← hVal2, coordinateRatio4, map_div₀]
-      have hOrderOne : P.ord2 (algebraMap X.K X.L J) = 0 := by
-        rw [Place2.ord2, hPosVal, hW, WithZero.log_one, neg_zero]
-      rw [hOrderOne, ← ha0, mul_zero]
-    · have hNBound2 : TotalDegreeLE s.σ.chartDegree2 den := by
+          differential_base_change X.closure2 X.L hChartA.transcendental, hxA, hxB, derivative_map, ← hMapEval2, coordinateRatio4, map_div₀]
+      have hValJZero : P.ord2 (algebraMap X.K X.L J) = 0 := by
+        rw [Place2.ord2, hImageEq27, hW, WithZero.log_one, neg_zero]
+      rw [hValJZero, ← ha0, mul_zero]
+    · have hDenBound : TotalDegreeLE s.σ.chartDegree2 den := by
         obtain ⟨N, hN, hT⟩ := C.exists_chart_coordinate_numerator A B 0
         rwa [IsLowDegreeRep.unique2 C A hden hN]
-      have hNatCast : TotalDegreeLE s.σ.chartDegree2 num := by
+      have hNumBound : TotalDegreeLE s.σ.chartDegree2 num := by
         obtain ⟨N, hN, hT⟩ := C.exists_chart_coordinate_numerator A B 1
         rwa [IsLowDegreeRep.unique2 C A hnum hN]
-      have hW := TotalDegreeLE.weightedCurveOperator ((C.localCharts A).total_degree_le hg) hNBound2 hNatCast
-      have hPosVal := hVal2 (weightedCurveOperator (C.G A) den num)
-      rw [← hIndexJ] at hPosVal
+      have hW := TotalDegreeLE.weightedCurveOperator ((C.localCharts A).total_degree_le hg) hDenBound hNumBound
+      have hImageEq27 := hMapEval2 (weightedCurveOperator (C.G A) den num)
+      rw [← hIndexJ] at hImageEq27
       have hle := eval_order_le_degree_mul_finrank hA.transcendental hA.chart_y_mem_pole_space
-        (hW.map (algebraMap X.F X.closure2)) (hPosVal ▸ hJNonzero) P
-      rw [← hPosVal, ← hA.importedPlaneHeightTheorem.natDegree_eq, hnA] at hle
+        (hW.map (algebraMap X.F X.closure2)) (hImageEq27 ▸ hJMapNe) P
+      rw [← hImageEq27, ← hA.importedPlaneHeightTheorem.natDegree_eq, hnA] at hle
       have hpp : ((s.coverExponent - 1 : ℕ) : ℤ) = 4 * (s.σ.chartDegree2 : ℤ) ^ 2 - 1 := by
         simp only [WeightedBasisSetup.coverExponent]
         have := Nat.one_le_pow 2 _ hn1
         push_cast [Nat.cast_sub (by omega : 1 ≤ 4 * s.σ.chartDegree2 ^ 2)]
         ring
       rw [hpp]
-      have hOneLeN2 : (1 : ℤ) ≤ s.σ.chartDegree2 := by exact_mod_cast hn1
+      have hOneLeDeg : (1 : ℤ) ≤ s.σ.chartDegree2 := by exact_mod_cast hn1
       rw [show (8 * s.σ.g - 8 : ℕ) = s.σ.chartDegree2 from rfl] at hle
       push_cast at hle
-      have hValGe : 1 ≤ P.ord2 (algebraMap X.K X.L (aeval (C.chartX3 A) (C.additional_joint_input_proof A * C.normalizedConstantCoeff2 A B))) := hA7
-      have hm := mul_le_mul_of_nonneg_left hValGe (show (0 : ℤ) ≤ 4 * (s.σ.chartDegree2 : ℤ) ^ 2 - 1 by nlinarith)
+      have hOneLeVal : 1 ≤ P.ord2 (algebraMap X.K X.L (aeval (C.chartX3 A) (C.additional_joint_input_proof A * C.normalizedConstantCoeff2 A B))) := hA7
+      have hm := mul_le_mul_of_nonneg_left hOneLeVal (show (0 : ℤ) ≤ 4 * (s.σ.chartDegree2 : ℤ) ^ 2 - 1 by nlinarith)
       nlinarith
   linarith
 
 theorem exists_pluricanonical_quotient (hlc : C.leadCoeffInv A B ≠ 0) :
     ∃ U, C.IsLowDegreeRep A U (aeval (C.chartX3 A) (C.additional_joint_input_proof A ^ s.coverExponent * C.normalizedConstantCoeff2 A B ^ s.coverExponent) /
       aevalAeval (C.chartX3 A) (C.chartY3 A) (weightedCurveOperator (C.G A) den num)) := by
-  have hpAux2 := (C.localCharts A).plane_model
+  have hChartA := (C.localCharts A).plane_model
   have hn := (C.localCharts A).natDegree_eq3 s.σ.two_le
   have hn1 : 1 ≤ s.σ.chartDegree2 := by have := s.σ.two_le; simp only [RectangleRepresentation.chartDegree2]; omega
   obtain ⟨N, -, hN⟩ := Frame.IsIntegralOverParameter.exists_reduced_derivative_numerator (η := C.eventual_base_mem (.inl A)) (y := C.chartY3 A)
-    (G := C.G A) hpAux2 (C.quotient_integral A B hnum hden hlc)
+    (G := C.G A) hChartA (C.quotient_integral A B hnum hden hlc)
   obtain ⟨U', V, hUV⟩ := derivative_resultant_bezout2 (G := C.G A) (n := s.σ.chartDegree2) (by omega) hn.le
   refine ⟨(N * V * Polynomial.C (C.normalizedConstantCoeff2 A B)) %ₘ C.G A, ?_⟩
   convert C.mod_by_monic_represents_eval A (N * V * Polynomial.C (C.normalizedConstantCoeff2 A B)) using 1
   have hUV' := congrArg (aevalAeval (C.chartX3 A) (C.chartY3 A)) hUV
-  rw [map_add, map_mul, map_mul, hpAux2.aeval_eq_zero, zero_mul, zero_add, aevalAeval_C] at hUV'
+  rw [map_add, map_mul, map_mul, hChartA.aeval_eq_zero, zero_mul, zero_add, aevalAeval_C] at hUV'
   change aevalAeval (C.chartX3 A) (C.chartY3 A) N = _ * C.chartDerivative2 A at hN
   obtain ⟨q, hq⟩ : ∃ q, s.coverExponent = q + 1 := ⟨s.coverExponent - 1, by
     simp only [WeightedBasisSetup.coverExponent]; have := Nat.one_le_pow 2 _ hn1; omega⟩

@@ -73,7 +73,7 @@ end DeriveLogDerivativeEscape
 
 open MvPolynomial ArithmeticCore.V.Vojta DeriveLogDerivativeEscape in
 theorem valuation_bound_of_frame_expansion : DeriveLogDerivativeEscape := by
-  intro G G' G'' hIndexJ hJ' hT hC hL g γ k _ _ _ c r ι ρ hρ ω K _ _ _ o ξ Φ U T hΦ hExpandEq ι' σ hσ hOpenInter O b hk hb hx hValSigma
+  intro G G' G'' hJ2 hJ' hT hC hL g γ k _ _ _ c r ι ρ hρ ω K _ _ _ o ξ Φ U T hΦ hExpandEq ι' σ hσ hOpenInter O b hk hb hx hValSigma
   obtain ⟨i₀, w, hw, hwv⟩ := hOpenInter O b hk hb hx
   have hreg : ∀ i l, ∃ p : MvPolynomial (Fin (r + 1)) k, Φ.D i (ξ l / ξ b) = aeval (fun j => ξ j / ξ b) p := by
     intro i l
@@ -83,26 +83,26 @@ theorem valuation_bound_of_frame_expansion : DeriveLogDerivativeEscape := by
     exact ⟨p, hp.symm⟩
   choose d hd using hreg
   have hsize : AlgOfSize2 (G' g) (combinedParameters c U ξ T) (aeval (fun l => ξ l / ξ b) (σ i₀)) :=
-    orthogonalCore.alg_of_size_mono2 (orthogonalCore.growth_comp_le_iterated_lift hIndexJ g) (orthogonalCore.alg_of_size_aeval_coord_ratios hT hIndexJ.1 hΦ hb (hσ i₀))
+    orthogonalCore.alg_of_size_mono2 (orthogonalCore.growth_comp_le_iterated_lift hJ2 g) (orthogonalCore.alg_of_size_aeval_coord_ratios hT hJ2.1 hΦ hb (hσ i₀))
   have hcard : Fintype.card Unit ≤ g := by
     have := hΦ.2.1
     simp only [Fintype.card_unit]
     omega
-  obtain ⟨L, _, _, X, N, R, -, hm, hτ, hR, htan, hF⟩ := orthogonalCore.specialise_differential_polynomial_relations G G' G'' hIndexJ hJ' hT hC hL Φ hΦ hb d hd
+  obtain ⟨L, _, _, X, N, R, -, hm, hτ, hR, htan, hF⟩ := orthogonalCore.specialise_differential_polynomial_relations G G' G'' hJ2 hJ' hT hC hL Φ hΦ hb d hd
     O hk hx (fun _ : Unit => σ i₀) hcard (fun _ => hsize) (fun _ => hValSigma i₀)
   set x : Fin (r + 1) → K := fun l => ξ l / ξ b with hxDef
   by_contra hcon
   push_neg at hcon
-  have hUpper : ∀ l i, O.valuation (Φ.D i (aeval x (R l))) < 1 := by
+  have hDerivValLtOne : ∀ l i, O.valuation (Φ.D i (aeval x (R l))) < 1 := by
     intro l i
     by_contra hWitness
     exact div_notMem_of_valuation_lt_one (hm _ (hR l).2) hWitness (fun h => by rw [h, map_zero])
-      (hcon _ i (orthogonalCore.alg_of_size_mono2 (orthogonalCore.iterate_growth_le_tower hIndexJ hJ' g).1 (hR l).1))
-  have hTangent3 : ∀ i (p : MvPolynomial (Fin (r + 1)) k), aeval X p = 0 → ∑ j, aeval X (pderiv j p) * aeval X (d i j) = 0 := by
+      (hcon _ i (orthogonalCore.alg_of_size_mono2 (orthogonalCore.iterate_growth_le_tower hJ2 hJ' g).1 (hR l).1))
+  have hDerivativeRelation : ∀ i (p : MvPolynomial (Fin (r + 1)) k), aeval X p = 0 → ∑ j, aeval X (pderiv j p) * aeval X (d i j) = 0 := by
     intro i p hp
     refine htan (fun j => aeval X (d i j)) (fun l => ?_) p hp
     have h := hF (MvPolynomial.X (l, i)) ⟨by rw [totalDegree_X]; omega, by rw [support_X]; simp⟩
-      (by simpa using hUpper l i)
+      (by simpa using hDerivValLtOne l i)
     simpa using h
   let S : Submodule k K :=
     { carrier := {f | ∃ p : MvPolynomial (Fin (r + 1)) k, aeval X p = 0 ∧ f = aeval x p}
@@ -116,10 +116,10 @@ theorem valuation_bound_of_frame_expansion : DeriveLogDerivativeEscape := by
   have hD : ∀ i, ∀ f ∈ S, Φ.D i f ∈ S := by
     rintro i _ ⟨p, hp, rfl⟩
     refine ⟨∑ j, pderiv j p * d i j, ?_, ?_⟩
-    · simpa [map_sum, map_mul] using hTangent3 i p hp
+    · simpa [map_sum, map_mul] using hDerivativeRelation i p hp
     · rw [FieldDerivations.map_aeval_of_intertwining]
       simp [map_sum, map_mul, hd, smul_eq_mul, hxDef]
-  have hGenerated2 : ∀ w' : List (Derivation k K K), (∀ D ∈ w', ∀ a, ω.value2 a o ξ D ∈ (algebraMap k K).range) →
+  have hDerivationList : ∀ w' : List (Derivation k K K), (∀ D ∈ w', ∀ a, ω.value2 a o ξ D ∈ (algebraMap k K).range) →
       w'.foldr (fun D f => D f) (aeval x (σ i₀)) ∈ S := by
     intro w' hw'
     induction w' with
@@ -129,7 +129,7 @@ theorem valuation_bound_of_frame_expansion : DeriveLogDerivativeEscape := by
       obtain ⟨a, ha⟩ := exists_base_coeffs_of_constant_values Φ D (hw' D (by simp))
       rw [List.foldr_cons, ha]
       exact S.sum_mem fun j _ => S.smul_mem _ (hD j _ ih')
-  obtain ⟨p, hp, hpe⟩ := hGenerated2 w hw
+  obtain ⟨p, hp, hpe⟩ := hDerivationList w hw
   have := hm p hp
   rw [← hpe] at this
   exact absurd hwv (not_le.mpr this)

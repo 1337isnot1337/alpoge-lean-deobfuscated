@@ -1,0 +1,27 @@
+/- Reading edition
+Combines box estimates and a generic specialization extension with chart closure and
+integrality results to obtain the concrete estimates package.
+-/
+
+import P.GeometricBounds.P.PolynomialZeroSetsAndConnectedComplements
+import P.GeometricBounds.P.PolydiscMeansByAffineRescaling
+import P.GeometricBounds.C.CommonDomainsForFiniteChartFamilies
+import P.GeometricBounds.C.CoveringLiftsOnConvexDomains
+import P.GeometricBounds.W.WeightedPointwiseFromPolydiscMeans
+import P.GeometricBounds.C.CombinedWeightLocalLogarithms
+import P.GeometricBounds.G.GlobalMassFromChartCutoffs
+import P.GeometricBounds.L.LocalIntegrabilityOfMonomialWeights
+import P.GeometricBounds.I.IntegrabilityOfPerturbedCanonicalWeights
+import P.GeometricBounds.S.SectionAbsorptionByCanonicalWeight
+import P.GeometricBounds.S.SectionLowerBoundsFromWeightedMass
+import P.GeometricBounds.S.SectionClosureViaPointwiseCompactness
+import P.GeometricBounds.C.CanonicalWeightFromSectionEstimates
+
+namespace ArithmeticCore.MilnorWood2.ArithmeticModel
+
+theorem concrete_estimates (additionLawsExistIff : BoxEstimates) (point : PointwiseL2Interpolation) : CanonicalityCondition :=
+  conclusion_of_auxiliary_bounds additionLawsExistIff.hyperbolic_inputs_hold.holomorphicDiscAlgebra polynomial_complement_facts polydisc_mean_reduction common_chart_domain_reduction covering_lift_reduction weighted_pointwise_bound_reduction
+    combined_weight_properties finite_mass_of_chart_integrals lintegral_monomial_weight_lt_top finite_mass_of_monomial_integrability sections_absorbed_by_canonical_shift section_lower_bound_reduction
+    section_closure_reduction canonical_weight_reduction additionLawsExistIff point
+
+end ArithmeticCore.MilnorWood2.ArithmeticModel

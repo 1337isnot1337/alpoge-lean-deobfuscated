@@ -11,8 +11,7 @@ noncomputable section
 
 namespace ArithmeticCore.PlaneOctic2
 
-open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples
-    ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
 
 namespace fermat_factor_relation
 
@@ -50,24 +49,24 @@ theorem exists_fourth_roots {K : Type} [Field K] [IsAlgClosed K] (e p q d i : K)
 end fermat_factor_relation
 
 theorem fermat_factor_relation : OcticConverseFromParametrization := by
-  intro hRightInvertible K _ _ _ u hsum hPEq11
-  obtain ⟨j, hj⟩ := hPEq11
+  intro hStmt K _ _ _ u hsum hExists
+  obtain ⟨j, hj⟩ := hExists
   have hvs : ∑ i, (u ∘ swapOneSucc j) i = 0 := by
     simp only [Function.comp]
     rw [Equiv.sum_comp (swapOneSucc j) u]
     exact hsum
-  obtain ⟨c, hc⟩ := (hRightInvertible K (u ∘ swapOneSucc j)).1 ⟨hvs, hj⟩
+  obtain ⟨c, hc⟩ := (hStmt K (u ∘ swapOneSucc j)).1 ⟨hvs, hj⟩
   obtain ⟨α, hα⟩ := IsAlgClosed.exists_pow_nat_eq (2 : K) (by norm_num : 0 < 4)
   obtain ⟨e, he⟩ := IsAlgClosed.exists_pow_nat_eq c (by norm_num : 0 < 2)
   obtain ⟨i, hi⟩ := IsAlgClosed.exists_pow_nat_eq (-1 : K) (by norm_num : 0 < 2)
   suffices H : ∃ A B C E : K, A ^ 8 = u (swapOneSucc j 0) ∧ B ^ 8 = u (swapOneSucc j 1) ∧
       C ^ 8 = -u (swapOneSucc j 2) ∧ E ^ 8 = -u (swapOneSucc j 3) ∧
       (A ^ 2 + B ^ 2) ^ 2 = (α * C * E) ^ 2 ∧ (C ^ 2 + E ^ 2) ^ 2 = (α * A * B) ^ 2 by
-    obtain ⟨A, B, C, E, h0, h1, h2, h3, hFirstProduct, hSecondProduct⟩ := H
-    obtain ⟨B', C', hB', hC', e1, e2⟩ := fermat_factor_relation.fix_eighth_roots α A B C E hFirstProduct hSecondProduct
+    obtain ⟨A, B, C, E, h0, h1, h2, h3, hSumEq, hDiffEq⟩ := H
+    obtain ⟨B', C', hB', hC', e1, e2⟩ := fermat_factor_relation.fix_eighth_roots α A B C E hSumEq hDiffEq
     exact ⟨swapOneSucc j, α, A, B', C', E, hα, h0, hB'.trans h1, hC'.trans h2, h3, e1, e2⟩
-  have hWitness : ∀ k, u (swapOneSucc j k) = (u ∘ swapOneSucc j) k := fun k => rfl
-  simp only [hWitness]
+  have hCompApply : ∀ k, u (swapOneSucc j k) = (u ∘ swapOneSucc j) k := fun k => rfl
+  simp only [hCompApply]
   rcases hc with hc | ⟨P, hP, hc⟩
   · obtain ⟨A, B, hA, hB, hAB⟩ := fermat_factor_relation.exists_fourth_roots e 1 1 1 i hi (by ring)
     obtain ⟨C, hC⟩ := IsAlgClosed.exists_pow_nat_eq (-(α ^ 2 * e)) (by norm_num : 0 < 4)
@@ -88,9 +87,9 @@ theorem fermat_factor_relation : OcticConverseFromParametrization := by
       ((x - 1) ^ 2) i hi (by linear_combination (-4) * hP')
     obtain ⟨E, hE⟩ := IsAlgClosed.exists_pow_nat_eq (-4 * α ^ 2 * e) (by norm_num : 0 < 4)
     obtain ⟨C, hC⟩ := IsAlgClosed.exists_pow_nat_eq (-(x + 1) * E ^ 2 / 2) (by norm_num : 0 < 2)
-    have hEightLeMax : C ^ 8 = (x + 1) ^ 4 * (E ^ 4) ^ 2 / 16 := by
+    have hC8 : C ^ 8 = (x + 1) ^ 4 * (E ^ 4) ^ 2 / 16 := by
       rw [show C ^ 8 = (C ^ 2) ^ 4 by ring, hC]; ring
-    have hEBounds2 : E ^ 8 = 32 * c := by
+    have hE8 : E ^ 8 = 32 * c := by
       rw [show E ^ 8 = (E ^ 4) ^ 2 by ring, hE]
       linear_combination 16 * e ^ 2 * hα + 32 * he
     rw [hc]
@@ -100,10 +99,10 @@ theorem fermat_factor_relation : OcticConverseFromParametrization := by
     · simp [ellipticToOctic]
       linear_combination (B ^ 4 + e * (x ^ 2 + 3 + 2 * y)) * hB + (x ^ 2 + 3 + 2 * y) ^ 2 * he
     · simp [ellipticToOctic]
-      rw [hEightLeMax, hE]
+      rw [hC8, hE]
       linear_combination (x + 1) ^ 4 * e ^ 2 * hα + 2 * (x + 1) ^ 4 * he
     · simp [ellipticToOctic]
-      linear_combination hEBounds2
+      linear_combination hE8
     · linear_combination hA + hB + 2 * hAB - α ^ 2 * E ^ 2 * hC + α ^ 2 * (x + 1) / 2 * hE
         - 2 * (x + 1) * e * hα
     · linear_combination (C ^ 2 - (x + 1) / 2 * E ^ 2 + 2 * E ^ 2) * hC

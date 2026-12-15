@@ -40,8 +40,8 @@ theorem ideals_agree_near_iff {W : Scheme.{u}} (I J : W.IdealSheafData) (x : ↥
 
 theorem ideals_agree_near_symm {W : Scheme.{u}} {I J : W.IdealSheafData} {x : ↥W}
     (h : IdealsAgreeNear I J x) : IdealsAgreeNear J I x := by
-  obtain ⟨U, hU, hExpandEq⟩ := h
-  exact ⟨U, hU, hExpandEq.symm⟩
+  obtain ⟨U, hU, hUEq⟩ := h
+  exact ⟨U, hU, hUEq.symm⟩
 
 structure ClosedSetIdealLaws (V : ClosedSetIdealAssignment.{u}) : Prop where
   comapInf : ∀ (W : Scheme.{u}) (U : W.Opens) (I J : W.IdealSheafData)
@@ -109,7 +109,7 @@ theorem mem_support_iff_of_agree_near {V : ClosedSetIdealAssignment.{u}} (hV : C
     rw [h1]
     exact hx'
 
-def TowerBaseLocusFinite (V : ClosedSetIdealAssignment.{u}) {k : Type u} [Field k] (W : Scheme.{u})
+def OrderOnePointSeparation (V : ClosedSetIdealAssignment.{u}) {k : Type u} [Field k] (W : Scheme.{u})
     (_p : W ⟶ Spec (CommRingCat.of k)) (I : W.IdealSheafData) (m : ℕ) (Mem : Set ↥W)
     (Z : W.IdealSheafData) : Prop :=
   ∀ C : IntersectingIrreduciblePair W, m = 1 → C.S1 ⊆ (Z.support : Set ↥W) →
@@ -120,12 +120,12 @@ def TowerBaseLocusFinite (V : ClosedSetIdealAssignment.{u}) {k : Type u} [Field 
 def ResidualPairExclusion (V : ClosedSetIdealAssignment.{u}) {k : Type u} [Field k] (W : Scheme.{u})
     (p : W ⟶ Spec (CommRingCat.of k)) (N : W.IdealSheafData) (μ : ℕ) (Mem : Set ↥W)
     (Z : W.IdealSheafData) : Prop :=
-  TowerBaseLocusFinite V W p N μ Mem Z
+  OrderOnePointSeparation V W p N μ Mem Z
 
 theorem residual_pair_exclusion_iff (V : ClosedSetIdealAssignment.{u}) {k : Type u} [Field k]
     (W : Scheme.{u}) (p : W ⟶ Spec (CommRingCat.of k)) (N : W.IdealSheafData) (μ : ℕ)
     (Mem : Set ↥W) (Z : W.IdealSheafData) :
-    ResidualPairExclusion V W p N μ Mem Z ↔ TowerBaseLocusFinite V W p N μ Mem Z := Iff.rfl
+    ResidualPairExclusion V W p N μ Mem Z ↔ OrderOnePointSeparation V W p N μ Mem Z := Iff.rfl
 
 theorem isInducing_subscheme_comp_open {V : ClosedSetIdealAssignment.{u}} (hV : ClosedSetIdealLaws V)
     (W : Scheme.{u}) (U : W.Opens) (D : (U.toScheme).IdealSheafData) :
@@ -133,10 +133,10 @@ theorem isInducing_subscheme_comp_open {V : ClosedSetIdealAssignment.{u}} (hV : 
   have h1 : Topology.IsInducing ⇑D.subschemeι.base :=
     (hV.closedEmbedding U.toScheme D).toIsEmbedding.toIsInducing
   have h2 : Topology.IsInducing ⇑U.ι.base := (hV.openEmbedding W U).toIsInducing
-  have hFun : ⇑(D.subschemeι ≫ U.ι).base = ⇑U.ι.base ∘ ⇑D.subschemeι.base := by
+  have hBaseComp : ⇑(D.subschemeι ≫ U.ι).base = ⇑U.ι.base ∘ ⇑D.subschemeι.base := by
     funext y
     exact hV.base_comp _ _ _ D.subschemeι U.ι y
-  rw [hFun]
+  rw [hBaseComp]
   exact h2.comp h1
 
 theorem generic_point_subscheme_preimage {V : ClosedSetIdealAssignment.{u}} (hV : ClosedSetIdealLaws V)
@@ -152,7 +152,7 @@ theorem isClosed_subscheme_preimage {V : ClosedSetIdealAssignment.{u}} (hV : Clo
     IsClosed ((D.subschemeι ≫ U.ι).base ⁻¹' T) :=
   hT.preimage (isInducing_subscheme_comp_open hV W U D).continuous
 
-theorem exists_global_lift {V : ClosedSetIdealAssignment.{u}} (hV : ClosedSetIdealLaws V)
+theorem exists_subscheme_point_over_mem {V : ClosedSetIdealAssignment.{u}} (hV : ClosedSetIdealLaws V)
     (W : Scheme.{u}) (U : W.Opens) (D : (U.toScheme).IdealSheafData) (T : Set ↥W)
     (hT : U.ι.base ⁻¹' T ⊆ (D.support : Set ↥(U.toScheme)))
     (x : ↥W) (hxU : x ∈ (U : Set ↥W)) (hMemT13 : x ∈ T) :
@@ -161,7 +161,7 @@ theorem exists_global_lift {V : ClosedSetIdealAssignment.{u}} (hV : ClosedSetIde
     rw [hV.range_ι W U]
     exact hxU
   obtain ⟨y₀, hy₀⟩ := hx
-  have hy0Mem : y₀ ∈ (D.support : Set ↥(U.toScheme)) := by
+  have hy0Supp : y₀ ∈ (D.support : Set ↥(U.toScheme)) := by
     refine hT ?_
     have h' : U.ι.base y₀ ∈ T := by
       rw [hy₀]
@@ -169,7 +169,7 @@ theorem exists_global_lift {V : ClosedSetIdealAssignment.{u}} (hV : ClosedSetIde
     exact h'
   have hy0Range : y₀ ∈ Set.range ⇑D.subschemeι.base := by
     rw [hV.range_subschemeι U.toScheme D]
-    exact hy0Mem
+    exact hy0Supp
   obtain ⟨y, hy⟩ := hy0Range
   refine ⟨y, ?_⟩
   rw [hV.base_comp _ _ _ D.subschemeι U.ι y, hy, hy₀]
@@ -192,16 +192,16 @@ theorem false_of_open_support_on_subscheme {V : ClosedSetIdealAssignment.{u}} (h
   have hPreSub : ⇑U.ι.base ⁻¹' (N.support : Set ↥W) ⊆ (H.support : Set ↥(U.toScheme)) := by
     rw [← support_comap_eq_preimage]
     exact hSupportSub4
-  obtain ⟨genericPt, hy0⟩ := exists_global_lift hV W U H (Z.support : Set ↥W) hClosureSubset C.pt hPtMemOpen hPtZ
-  obtain ⟨y2, hy2⟩ := exists_global_lift hV W U H (N.support : Set ↥W) hPreSub C.secondPt hPt2U0 hPt2Mem
+  obtain ⟨genericPt, hy0⟩ := exists_subscheme_point_over_mem hV W U H (Z.support : Set ↥W) hClosureSubset C.pt hPtMemOpen hPtZ
+  obtain ⟨y2, hy2⟩ := exists_subscheme_point_over_mem hV W U H (N.support : Set ↥W) hPreSub C.secondPt hPt2U0 hPt2Mem
   have hCurveAux5 : IsGenericPoint y2 ((H.subschemeι ≫ U.ι).base ⁻¹' C.locusSet) :=
     generic_point_subscheme_preimage hV W U H C.locusSet C.secondPt C.isGeneric2 y2 hy2
-  have hClosed9 : IsClosed (⇑H.subschemeι.base ⁻¹'
+  have hPreClosed : IsClosed (⇑H.subschemeι.base ⁻¹'
       ((Z.comap U.ι).support : Set ↥(U.toScheme))) :=
     (hV.isClosed_support U.toScheme (Z.comap U.ι)).preimage
       (hV.closedEmbedding U.toScheme H).continuous
   have hA : IsClopen (⇑H.subschemeι.base ⁻¹'
-      ((Z.comap U.ι).support : Set ↥(U.toScheme))) := ⟨hClosed9, hopen⟩
+      ((Z.comap U.ι).support : Set ↥(U.toScheme))) := ⟨hPreClosed, hopen⟩
   have hirr : IsIrreducible ((H.subschemeι ≫ U.ι).base ⁻¹' C.locusSet) := by
     rw [← hCurveAux5.def]
     exact isIrreducible_singleton.closure
@@ -226,14 +226,14 @@ theorem false_of_open_support_on_subscheme {V : ClosedSetIdealAssignment.{u}} (h
 private theorem exclude_pair_of_support_subset_mem {V : ClosedSetIdealAssignment.{u}} {k : Type u} [Field k]
     {W : Scheme.{u}} {p : W ⟶ Spec (CommRingCat.of k)} (I : W.IdealSheafData) (m : ℕ)
     {Mem : Set ↥W} {Z : W.IdealSheafData} (h : (Z.support : Set ↥W) ⊆ Mem) :
-    TowerBaseLocusFinite V W p I m Mem Z := by
+    OrderOnePointSeparation V W p I m Mem Z := by
   intro C _ hS1 _ hPt1Not _ _ _ _
   exact hPt1Not (h (hS1 C.isGeneric1.mem))
 
 private theorem exclude_pair_of_two_le_mark {V : ClosedSetIdealAssignment.{u}} {k : Type u} [Field k]
     {W : Scheme.{u}} {p : W ⟶ Spec (CommRingCat.of k)} (I : W.IdealSheafData) (m : ℕ)
     {Mem : Set ↥W} {Z : W.IdealSheafData} (hm : 2 ≤ m) :
-    TowerBaseLocusFinite V W p I m Mem Z := by
+    OrderOnePointSeparation V W p I m Mem Z := by
   intro _ hm1 _ _ _ _ _ _ _
   omega
 
@@ -243,7 +243,7 @@ private theorem exclude_pair_of_product {V : ClosedSetIdealAssignment.{u}} (hV :
     (M N : W.IdealSheafData) (μ : ℕ) (hI : I = M * N)
     (hM : (M.support : Set ↥W) ⊆ Mem) (hMultLe3 : m ≤ μ)
     (hDataZ : (Z.support : Set ↥W) ⊆ orderLocus N μ)
-    (ih : TowerBaseLocusFinite V W p N μ Mem Z) : TowerBaseLocusFinite V W p I m Mem Z := by
+    (ih : OrderOnePointSeparation V W p N μ Mem Z) : OrderOnePointSeparation V W p I m Mem Z := by
   intro C hm1 hS1 hS2_2 hPt1Not hPt2Not hAgree hOrderOne6 hPt2I
   have hPt1S1 : C.pt1 ∈ C.S1 := C.isGeneric1.mem
   have hM1 : C.pt1 ∉ (M.support : Set ↥W) := fun hh => hPt1Not (hM hh)
@@ -255,30 +255,30 @@ private theorem exclude_pair_of_product {V : ClosedSetIdealAssignment.{u}} (hV :
     ⟨Uc, hPt1Uc, by rw [hI, hV.comap_mul, hMTop, hV.top_mul]⟩
   have hAN : IdealsAgreeNear N (V W ⟨C.S1, C.isOpenS1⟩) C.pt1 :=
     hV.idealTrans W N I (V W ⟨C.S1, C.isOpenS1⟩) C.pt1 (ideals_agree_near_symm hLocalPt1) hAgree
-  have hMBound : orderAt M C.pt1 = 0 := (order_at_eq_zero_iff M C.pt1).2 hM1
+  have hOrderZero : orderAt M C.pt1 = 0 := (order_at_eq_zero_iff M C.pt1).2 hM1
   have hle : orderAt N C.pt1 ≤ 1 := by
     have h2 := add_order_at_le_order_at_mul M N C.pt1
-    rw [hMBound, zero_add, ← hI, hOrderOne6] at h2
+    rw [hOrderZero, zero_add, ← hI, hOrderOne6] at h2
     exact h2
-  have hValUpper : (μ : ℕ∞) ≤ orderAt N C.pt1 := (mem_order_locus_iff N μ C.pt1).1 (hDataZ (hS1 hPt1S1))
-  have hMuLe3 : μ ≤ 1 := by exact_mod_cast le_trans hValUpper hle
+  have hMuLeOrder : (μ : ℕ∞) ≤ orderAt N C.pt1 := (mem_order_locus_iff N μ C.pt1).1 (hDataZ (hS1 hPt1S1))
+  have hMuLeOne : μ ≤ 1 := by exact_mod_cast le_trans hMuLeOrder hle
   have hμ1 : μ = 1 := by omega
-  have hValBound3 : orderAt N C.pt1 = 1 := by
+  have hOrderOne2 : orderAt N C.pt1 = 1 := by
     refine le_antisymm hle ?_
-    rw [hμ1] at hValUpper
-    exact_mod_cast hValUpper
+    rw [hμ1] at hMuLeOrder
+    exact_mod_cast hMuLeOrder
   have hPt2N : C.secondPt ∈ (N.support : Set ↥W) := by
     rw [hI, hV.support_mul] at hPt2I
     rcases (Set.mem_union _ _ _).1 hPt2I with h' | h'
     · exact absurd h' hM2
     · exact h'
-  exact ih C hμ1 hS1 hS2_2 hPt1Not hPt2Not hAN hValBound3 hPt2N
+  exact ih C hμ1 hS1 hS2_2 hPt1Not hPt2Not hAN hOrderOne2 hPt2N
 
 private theorem false_of_pair_exclusion_on_open {V : ClosedSetIdealAssignment.{u}} (hV : ClosedSetIdealLaws V)
     {k : Type u} [Field k] {W : Scheme.{u}} {p : W ⟶ Spec (CommRingCat.of k)}
     {I : W.IdealSheafData} {m : ℕ} {Mem : Set ↥W} {Z : W.IdealSheafData}
     (U₀ : W.Opens) (C : IntersectingIrreduciblePair W) (hPtMemOpen : C.pt ∈ (U₀ : Set ↥W))
-    (key : TowerBaseLocusFinite V U₀.toScheme (U₀.ι ≫ p) (I.comap U₀.ι) m (⇑U₀.ι.base ⁻¹' Mem)
+    (key : OrderOnePointSeparation V U₀.toScheme (U₀.ι ≫ p) (I.comap U₀.ι) m (⇑U₀.ι.base ⁻¹' Mem)
       (Z.comap U₀.ι))
     (hm1 : m = 1) (hS1 : C.S1 ⊆ (Z.support : Set ↥W)) (hS2_2 : C.secondPt ∉ (Z.support : Set ↥W))
     (hPt1Not : C.pt1 ∉ Mem) (hPt2Not : C.secondPt ∉ Mem)
@@ -292,20 +292,20 @@ private theorem false_of_pair_exclusion_on_open {V : ClosedSetIdealAssignment.{u
   have hrange : Set.range ⇑U₀.ι.base = (U₀ : Set ↥W) := hV.range_ι W U₀
   obtain ⟨x1, hx1⟩ : ∃ y, U₀.ι.base y = C.pt1 := by
     rw [← Set.mem_range, hrange]; exact hPt1U0
-  obtain ⟨scaled_C_zero_add_beta_le_C_zero_aux, hx2⟩ : ∃ y, U₀.ι.base y = C.secondPt := by
+  obtain ⟨preimagePt, hx2⟩ : ∃ y, U₀.ι.base y = C.secondPt := by
     rw [← Set.mem_range, hrange]; exact hPt2U0
   obtain ⟨x0, hx0⟩ : ∃ y, U₀.ι.base y = C.pt := by
     rw [← Set.mem_range, hrange]; exact hPtMemOpen
   have hcont : Continuous ⇑U₀.ι.base := (hV.openEmbedding W U₀).continuous
   have hg1 : IsGenericPoint x1 (⇑U₀.ι.base ⁻¹' C.S1) :=
     generic_point_preimage_of_inducing (hV.openEmbedding W U₀).toIsInducing C.isGeneric1 hx1
-  have hg2 : IsGenericPoint scaled_C_zero_add_beta_le_C_zero_aux (⇑U₀.ι.base ⁻¹' C.locusSet) :=
+  have hg2 : IsGenericPoint preimagePt (⇑U₀.ι.base ⁻¹' C.locusSet) :=
     generic_point_preimage_of_inducing (hV.openEmbedding W U₀).toIsInducing C.isGeneric2 hx2
   refine key
     { S1 := ⇑U₀.ι.base ⁻¹' C.S1
       locusSet := ⇑U₀.ι.base ⁻¹' C.locusSet
       pt1 := x1
-      secondPt := scaled_C_zero_add_beta_le_C_zero_aux
+      secondPt := preimagePt
       pt := x0
       isOpenS1 := C.isOpenS1.preimage hcont
       isOpenS2 := C.isOpenS2.preimage hcont
@@ -329,7 +329,7 @@ private theorem false_of_pair_exclusion_on_open {V : ClosedSetIdealAssignment.{u
   · rw [support_comap_eq_preimage]
     intro hcon
     apply hS2_2
-    have h' : U₀.ι.base scaled_C_zero_add_beta_le_C_zero_aux ∈ (Z.support : Set ↥W) := hcon
+    have h' : U₀.ι.base preimagePt ∈ (Z.support : Set ↥W) := hcon
     rwa [hx2] at h'
   · intro hcon
     apply hPt1Not
@@ -337,7 +337,7 @@ private theorem false_of_pair_exclusion_on_open {V : ClosedSetIdealAssignment.{u
     rwa [hx1] at h'
   · intro hcon
     apply hPt2Not
-    have h' : U₀.ι.base scaled_C_zero_add_beta_le_C_zero_aux ∈ Mem := hcon
+    have h' : U₀.ι.base preimagePt ∈ Mem := hcon
     rwa [hx2] at h'
   · have h1 : IdealsAgreeNear I (V W ⟨C.S1, C.isOpenS1⟩) (U₀.ι.base x1) := by
       rw [hx1]; exact hAgree
@@ -348,9 +348,9 @@ private theorem false_of_pair_exclusion_on_open {V : ClosedSetIdealAssignment.{u
   · show orderAt (I.comap U₀.ι) x1 = 1
     rw [hV.order_at_comap_smooth W U₀ I x1, hx1]
     exact hOrderOne6
-  · show scaled_C_zero_add_beta_le_C_zero_aux ∈ ((I.comap U₀.ι).support : Set ↥(U₀.toScheme))
+  · show preimagePt ∈ ((I.comap U₀.ι).support : Set ↥(U₀.toScheme))
     rw [support_comap_eq_preimage]
-    show U₀.ι.base scaled_C_zero_add_beta_le_C_zero_aux ∈ (I.support : Set ↥W)
+    show U₀.ι.base preimagePt ∈ (I.support : Set ↥W)
     rw [hx2]
     exact hPt2I
 
@@ -360,9 +360,9 @@ private theorem exclude_pair_of_local_exclusion {V : ClosedSetIdealAssignment.{u
     (U : ∀ z : ↥W, z ∈ Z.support → W.Opens)
     (hU : ∀ (z : ↥W) (hz : z ∈ Z.support), z ∈ U z hz)
     (ih : ∀ (z : ↥W) (hz : z ∈ Z.support),
-      TowerBaseLocusFinite V (U z hz).toScheme ((U z hz).ι ≫ p) (I.comap (U z hz).ι) m
+      OrderOnePointSeparation V (U z hz).toScheme ((U z hz).ι ≫ p) (I.comap (U z hz).ι) m
         (⇑(U z hz).ι.base ⁻¹' Mem) (Z.comap (U z hz).ι)) :
-    TowerBaseLocusFinite V W p I m Mem Z := by
+    OrderOnePointSeparation V W p I m Mem Z := by
   intro C hm1 hS1 hS2_2 hPt1Not hPt2Not hAgree hOrderOne6 hPt2I
   have hz : C.pt ∈ Z.support := hS1 C.ptMem1
   exact false_of_pair_exclusion_on_open hV (U C.pt hz) C (hU C.pt hz) (ih C.pt hz) hm1 hS1 hS2_2
@@ -383,7 +383,7 @@ private theorem false_of_subscheme_pair_exclusion {V : ClosedSetIdealAssignment.
     (hloc : ∀ x : ↥(H₀.subscheme), (H₀.subschemeι ≫ U₀.ι).base x ∉ Mem →
       ∃ V' : (H₀.subscheme).Opens, x ∈ V' ∧
         localIdeal.comap V'.ι = ((N.comap U₀.ι).comap H₀.subschemeι).comap V'.ι)
-    (key : TowerBaseLocusFinite V H₀.subscheme (H₀.subschemeι ≫ (U₀.ι ≫ p)) localIdeal μ
+    (key : OrderOnePointSeparation V H₀.subscheme (H₀.subschemeι ≫ (U₀.ι ≫ p)) localIdeal μ
       (⇑(H₀.subschemeι ≫ U₀.ι).base ⁻¹' Mem) ((Z.comap U₀.ι).comap H₀.subschemeι))
     (hm1 : μ = 1) (hS1 : C.S1 ⊆ (Z.support : Set ↥W)) (hS2_2 : C.secondPt ∉ (Z.support : Set ↥W))
     (hPt1Not : C.pt1 ∉ Mem) (hPt2Not : C.secondPt ∉ Mem)
@@ -401,57 +401,57 @@ private theorem false_of_subscheme_pair_exclusion {V : ClosedSetIdealAssignment.
   have hPreSub : ⇑U₀.ι.base ⁻¹' (N.support : Set ↥W) ⊆ (H₀.support : Set ↥(U₀.toScheme)) := by
     rw [← support_comap_eq_preimage]
     exact hSupportSub4
-  obtain ⟨one_le_y, hy1⟩ := exists_global_lift hV W U₀ H₀ (Z.support : Set ↥W) hClosureSubset C.pt1 hPt1U0
+  obtain ⟨genericPt2, hy1⟩ := exists_subscheme_point_over_mem hV W U₀ H₀ (Z.support : Set ↥W) hClosureSubset C.pt1 hPt1U0
     (hS1 C.isGeneric1.mem)
-  obtain ⟨genericPt, hy0⟩ := exists_global_lift hV W U₀ H₀ (Z.support : Set ↥W) hClosureSubset C.pt hPtMemOpen hPtZ
-  obtain ⟨y2, hy2⟩ := exists_global_lift hV W U₀ H₀ (N.support : Set ↥W) hPreSub C.secondPt hPt2U0
+  obtain ⟨genericPt, hy0⟩ := exists_subscheme_point_over_mem hV W U₀ H₀ (Z.support : Set ↥W) hClosureSubset C.pt hPtMemOpen hPtZ
+  obtain ⟨y2, hy2⟩ := exists_subscheme_point_over_mem hV W U₀ H₀ (N.support : Set ↥W) hPreSub C.secondPt hPt2U0
     hPt2Mem
-  have hCompatAux2 : IsGenericPoint one_le_y ((H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1) :=
-    generic_point_subscheme_preimage hV W U₀ H₀ C.S1 C.pt1 C.isGeneric1 one_le_y hy1
+  have hGeneric : IsGenericPoint genericPt2 ((H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1) :=
+    generic_point_subscheme_preimage hV W U₀ H₀ C.S1 C.pt1 C.isGeneric1 genericPt2 hy1
   have hCurveAux5 : IsGenericPoint y2 ((H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.locusSet) :=
     generic_point_subscheme_preimage hV W U₀ H₀ C.locusSet C.secondPt C.isGeneric2 y2 hy2
-  have hConstLower : IsClosed ((H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1) :=
+  have hPreClosed2 : IsClosed ((H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1) :=
     isClosed_subscheme_preimage hV W U₀ H₀ C.S1 C.isOpenS1
-  have hPowUpper : IsClosed ((H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.locusSet) :=
+  have hPreClosedAlt : IsClosed ((H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.locusSet) :=
     isClosed_subscheme_preimage hV W U₀ H₀ C.locusSet C.isOpenS2
-  have hA1 : IdealsAgreeNear localIdeal ((N.comap U₀.ι).comap H₀.subschemeι) one_le_y := by
-    refine hloc one_le_y ?_
+  have hA1 : IdealsAgreeNear localIdeal ((N.comap U₀.ι).comap H₀.subschemeι) genericPt2 := by
+    refine hloc genericPt2 ?_
     rw [hy1]
     exact hPt1Not
   have hA2 : IdealsAgreeNear ((N.comap U₀.ι).comap H₀.subschemeι)
-      (V H₀.subscheme ⟨(H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1, hConstLower⟩) one_le_y := by
+      (V H₀.subscheme ⟨(H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1, hPreClosed2⟩) genericPt2 := by
     refine hV.restrictIdeal W N U₀ H₀ ⟨C.S1, C.isOpenS1⟩
-      ⟨(H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1, hConstLower⟩ one_le_y rfl ?_ ?_
+      ⟨(H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1, hPreClosed2⟩ genericPt2 rfl ?_ ?_
     · exact fun a ha => hClosureSubset (Set.preimage_mono hS1 ha)
     · rw [hy1]
       exact hAgree
-  have hAuxBound3 : IdealsAgreeNear localIdeal (V H₀.subscheme ⟨(H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1, hConstLower⟩) one_le_y :=
+  have hAgreeNear : IdealsAgreeNear localIdeal (V H₀.subscheme ⟨(H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1, hPreClosed2⟩) genericPt2 :=
     hV.idealTrans H₀.subscheme localIdeal ((N.comap U₀.ι).comap H₀.subschemeι)
-      (V H₀.subscheme ⟨(H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1, hConstLower⟩) one_le_y hA1 hA2
-  have hY1Supp : one_le_y ∈ (localIdeal.support : Set ↥(H₀.subscheme)) := by
-    refine (mem_support_iff_of_agree_near hV hAuxBound3).2 ?_
+      (V H₀.subscheme ⟨(H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1, hPreClosed2⟩) genericPt2 hA1 hA2
+  have hY1Supp : genericPt2 ∈ (localIdeal.support : Set ↥(H₀.subscheme)) := by
+    refine (mem_support_iff_of_agree_near hV hAgreeNear).2 ?_
     rw [hV.vanishingSupport]
-    exact hCompatAux2.mem
+    exact hGeneric.mem
   have hNotMemS1 : ((H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1) ∉
       irreducibleComponents ↥(H₀.subscheme) := by
     intro hmem
     refine hV.supportIff H₀.subscheme localIdeal hcomp _ hmem ?_
-    rw [← hCompatAux2.def]
+    rw [← hGeneric.def]
     exact (hV.isClosed_support H₀.subscheme localIdeal).closure_subset_iff.mpr
       (Set.singleton_subset_iff.mpr hY1Supp)
-  have hOrdOne : orderAt (V H₀.subscheme ⟨(H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1, hConstLower⟩) one_le_y = 1 :=
+  have hOrdOne : orderAt (V H₀.subscheme ⟨(H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1, hPreClosed2⟩) genericPt2 = 1 :=
     hV.supportProp k W p U₀ H₀ hH
-      ⟨(H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1, hConstLower⟩ one_le_y hCompatAux2 hNotMemS1
-  have hOrdEqOne : orderAt localIdeal one_le_y = 1 := by
+      ⟨(H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1, hPreClosed2⟩ genericPt2 hGeneric hNotMemS1
+  have hOrderOne : orderAt localIdeal genericPt2 = 1 := by
     rw [hV.supportInf H₀.subscheme localIdeal
-      (V H₀.subscheme ⟨(H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1, hConstLower⟩) one_le_y hAuxBound3]
+      (V H₀.subscheme ⟨(H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1, hPreClosed2⟩) genericPt2 hAgreeNear]
     exact hOrdOne
-  have hDvdProd2 : IdealsAgreeNear localIdeal ((N.comap U₀.ι).comap H₀.subschemeι) y2 := by
+  have hAgreeY : IdealsAgreeNear localIdeal ((N.comap U₀.ι).comap H₀.subschemeι) y2 := by
     refine hloc y2 ?_
     rw [hy2]
     exact hPt2Not
   have hY2Supp : y2 ∈ (localIdeal.support : Set ↥(H₀.subscheme)) := by
-    refine (mem_support_iff_of_agree_near hV hDvdProd2).2 ?_
+    refine (mem_support_iff_of_agree_near hV hAgreeY).2 ?_
     rw [support_comap_eq_preimage, support_comap_eq_preimage]
     show U₀.ι.base (H₀.subschemeι.base y2) ∈ (N.support : Set ↥W)
     rw [← hV.base_comp _ _ _ H₀.subschemeι U₀.ι y2, hy2]
@@ -459,18 +459,18 @@ private theorem false_of_subscheme_pair_exclusion {V : ClosedSetIdealAssignment.
   refine key
     { S1 := (H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.S1
       locusSet := (H₀.subschemeι ≫ U₀.ι).base ⁻¹' C.locusSet
-      pt1 := one_le_y
+      pt1 := genericPt2
       secondPt := y2
       pt := genericPt
-      isOpenS1 := hConstLower
-      isOpenS2 := hPowUpper
+      isOpenS1 := hPreClosed2
+      isOpenS2 := hPreClosedAlt
       s1Def := by
-        rw [← hCompatAux2.def]
+        rw [← hGeneric.def]
         exact isIrreducible_singleton.closure
       s2Def := by
         rw [← hCurveAux5.def]
         exact isIrreducible_singleton.closure
-      isGeneric1 := hCompatAux2
+      isGeneric1 := hGeneric
       isGeneric2 := hCurveAux5
       ptMem1 := by
         show (H₀.subschemeι ≫ U₀.ι).base genericPt ∈ C.S1
@@ -492,14 +492,14 @@ private theorem false_of_subscheme_pair_exclusion {V : ClosedSetIdealAssignment.
     exact h'
   · intro hcon
     apply hPt1Not
-    have h' : (H₀.subschemeι ≫ U₀.ι).base one_le_y ∈ Mem := hcon
+    have h' : (H₀.subschemeι ≫ U₀.ι).base genericPt2 ∈ Mem := hcon
     rwa [hy1] at h'
   · intro hcon
     apply hPt2Not
     have h' : (H₀.subschemeι ≫ U₀.ι).base y2 ∈ Mem := hcon
     rwa [hy2] at h'
-  · exact hAuxBound3
-  · exact hOrdEqOne
+  · exact hAgreeNear
+  · exact hOrderOne
   · exact hY2Supp
 
 private theorem exclude_pair_of_local_subschemes {V : ClosedSetIdealAssignment.{u}} (hV : ClosedSetIdealLaws V)
@@ -528,10 +528,10 @@ private theorem exclude_pair_of_local_subschemes {V : ClosedSetIdealAssignment.{
           localIdeal.comap V'.ι = ((N.comap (U z hz).ι).comap (H z hz).subschemeι).comap V'.ι)
     (ih : ∀ (z : ↥W) (hz : z ∈ Z.support) (localIdeal : ((H z hz).subscheme).IdealSheafData),
       J z hz = some localIdeal →
-      TowerBaseLocusFinite V ((H z hz).subscheme) ((H z hz).subschemeι ≫ ((U z hz).ι ≫ p)) localIdeal μ
+      OrderOnePointSeparation V ((H z hz).subscheme) ((H z hz).subschemeι ≫ ((U z hz).ι ≫ p)) localIdeal μ
         (⇑((H z hz).subschemeι ≫ (U z hz).ι).base ⁻¹' Mem)
         ((Z.comap (U z hz).ι).comap (H z hz).subschemeι)) :
-    TowerBaseLocusFinite V W p N μ Mem Z := by
+    OrderOnePointSeparation V W p N μ Mem Z := by
   intro C hm1 hS1 hS2_2 hPt1Not hPt2Not hAgree hOrderOne6 hPt2Mem
   have hz : C.pt ∈ Z.support := hS1 C.ptMem1
   have hPtZ : C.pt ∈ (Z.support : Set ↥W) := hS1 C.ptMem1
@@ -545,10 +545,10 @@ private theorem exclude_pair_of_local_subschemes {V : ClosedSetIdealAssignment.{
 theorem exclude_pair_of_ideal_condition {V : ClosedSetIdealAssignment.{u}} (hV : ClosedSetIdealLaws V)
     {k : Type u} [Field k] {W : Scheme.{u}} {p : W ⟶ Spec (CommRingCat.of k)}
     {I : W.IdealSheafData} {m : ℕ} {Mem : Set ↥W} {Z : W.IdealSheafData}
-    (h : CenterCondition W p I m Mem Z) : TowerBaseLocusFinite V W p I m Mem Z := by
+    (h : CenterCondition W p I m Mem Z) : OrderOnePointSeparation V W p I m Mem Z := by
   refine CenterCondition.rec
-    (motive_1 := fun W' p' I' m' boundary6 Z' _ => TowerBaseLocusFinite V W' p' I' m' boundary6 Z')
-    (motive_2 := fun W' p' N' μ' boundary6 Z' _ => TowerBaseLocusFinite V W' p' N' μ' boundary6 Z')
+    (motive_1 := fun W' p' I' m' boundary6 Z' _ => OrderOnePointSeparation V W' p' I' m' boundary6 Z')
+    (motive_2 := fun W' p' N' μ' boundary6 Z' _ => OrderOnePointSeparation V W' p' N' μ' boundary6 Z')
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ h
   · intro W' p' I' m' boundary6 Z' hmem
     exact exclude_pair_of_support_subset_mem I' m' hmem
@@ -571,10 +571,10 @@ theorem residual_exclusion_of_condition {V : ClosedSetIdealAssignment.{u}} (hV :
     {k : Type u} [Field k] {W : Scheme.{u}} {p : W ⟶ Spec (CommRingCat.of k)}
     {N : W.IdealSheafData} {μ : ℕ} {Mem : Set ↥W} {Z : W.IdealSheafData}
     (h : AuxiliaryCenterCondition W p N μ Mem Z) : ResidualPairExclusion V W p N μ Mem Z := by
-  show TowerBaseLocusFinite V W p N μ Mem Z
+  show OrderOnePointSeparation V W p N μ Mem Z
   refine AuxiliaryCenterCondition.rec
-    (motive_1 := fun W' p' I' m' boundary6 Z' _ => TowerBaseLocusFinite V W' p' I' m' boundary6 Z')
-    (motive_2 := fun W' p' N' μ' boundary6 Z' _ => TowerBaseLocusFinite V W' p' N' μ' boundary6 Z')
+    (motive_1 := fun W' p' I' m' boundary6 Z' _ => OrderOnePointSeparation V W' p' I' m' boundary6 Z')
+    (motive_2 := fun W' p' N' μ' boundary6 Z' _ => OrderOnePointSeparation V W' p' N' μ' boundary6 Z')
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ h
   · intro W' p' I' m' boundary6 Z' hmem
     exact exclude_pair_of_support_subset_mem I' m' hmem

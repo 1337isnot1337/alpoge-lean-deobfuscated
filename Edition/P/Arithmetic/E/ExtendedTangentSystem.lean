@@ -220,22 +220,22 @@ private theorem shifted_variable_bounds (i : Fin r) : (shiftedVariable2 S ξ i).
 
 private theorem shifted_equation_bounds (hY : 2 ≤ Y) (i : Fin r) :
     (shiftedEquation S ξ i).totalDegree ≤ 2 * b ∧ coeffNatAbsSum5 (shiftedEquation S ξ i) ≤ Y ^ (3 * b) := by
-  have homogeneous_eq_span_variable_pow := (S.entries2 i).2.1
-  have hk : ∀ k ∈ (S.eqn i).support, k ≤ b := fun k hk => (Polynomial.le_natDegree_of_mem_supp k hk).trans homogeneous_eq_span_variable_pow.1
+  have hEqnSpec := (S.entries2 i).2.1
+  have hk : ∀ k ∈ (S.eqn i).support, k ≤ b := fun k hk => (Polynomial.le_natDegree_of_mem_supp k hk).trans hEqnSpec.1
   have hEquationAtXi := shifted_variable_bounds S ξ i
   rw [shiftedEquation, Polynomial.sum_def]
   constructor
   · refine total_degree_sum_le _ _ fun k hk' => (totalDegree_mul _ _).trans ?_
-    have h1 := (totalDegree_rename_le (Sum.inl : Fin s → Fin s ⊕ ExtendedDependentIndex r a ξ) ((S.eqn i).coeff k)).trans (homogeneous_eq_span_variable_pow.2 k).1
+    have h1 := (totalDegree_rename_le (Sum.inl : Fin s → Fin s ⊕ ExtendedDependentIndex r a ξ) ((S.eqn i).coeff k)).trans (hEqnSpec.2 k).1
     have h2 := (totalDegree_pow (shiftedVariable2 S ξ i) k).trans (Nat.mul_le_mul_left k hEquationAtXi.1)
     have := hk k hk'
     omega
   · have hcard : (S.eqn i).support.card ≤ b + 1 :=
-      (Finset.card_le_card Polynomial.supp_subset_range_natDegree_succ).trans (by simp [homogeneous_eq_span_variable_pow.1])
+      (Finset.card_le_card Polynomial.supp_subset_range_natDegree_succ).trans (by simp [hEqnSpec.1])
     refine (coeff_l1_norm_sum_le_card_mul _ _ (B := Y ^ b * Y ^ b) fun k hk' => ?_).trans ?_
     · refine (coeff_l1_norm_mul_le _ _).trans (Nat.mul_le_mul ?_ ?_)
       · rw [coeff_l1_norm_rename_of_injective Sum.inl_injective]
-        exact (homogeneous_eq_span_variable_pow.2 k).2
+        exact (hEqnSpec.2 k).2
       · exact (coeff_l1_norm_pow_le _ _).trans ((Nat.pow_le_pow_left (hEquationAtXi.2.trans hY) k).trans
           (Nat.pow_le_pow_right (by omega) (hk k hk')))
     · have hb : b + 1 ≤ Y ^ b := Nat.succ_le_of_lt (Nat.lt_two_pow_self.trans_le (Nat.pow_le_pow_left hY b))

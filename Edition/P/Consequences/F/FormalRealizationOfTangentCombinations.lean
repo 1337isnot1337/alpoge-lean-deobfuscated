@@ -11,8 +11,8 @@ public import P.Consequences.F.FormalCotangentMinorsAndRatios
 noncomputable section
 namespace ArithmeticResults.GeneratedCotangent2
 
-variable {k : Type} [Field k] [NumberField k] {r : ℕ} (Z : NormalizedFunctionField k r) {Index3 : Type}
-  {ρ : Index3 → MvPolynomial (Fin (r + 1)) k} (ω : CotangentGenerators ρ)
+variable {k : Type} [Field k] [NumberField k] {r : ℕ} (Z : NormalizedFunctionField k r) {Rel2 : Type}
+  {ρ : Rel2 → MvPolynomial (Fin (r + 1)) k} (ω : CotangentGenerators ρ)
 
 private theorem finset_sum_derivation_apply {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
     {m : Type*} (s : Finset m) (δ : m → Derivation R A A) (y : A) :
@@ -71,12 +71,12 @@ theorem map_tripleForm_sum_smul {δ : m → Derivation ℚ Z.K Z.K} {b : m → T
 variable [DecidableEq T] {ν : Fin Z.n ≃ T}
 
 theorem map_basis_deriv_eq_delta_sum
-    (hZEval : ∀ (s : Fin Z.n) (y : Z.K) (Y : MvPowerSeries T F), e y = algebraMap _ _ Y →
+    (hDerivCompat5 : ∀ (s : Fin Z.n) (y : Z.K) (Y : MvPowerSeries T F), e y = algebraMap _ _ Y →
       e (Z.D s y) = algebraMap _ _ (MvPowerSeries.pderiv (ν s) Y))
     (s : Fin Z.n) {y : Z.K} {Y : MvPowerSeries T F} (hy : e y = algebraMap _ _ Y) :
     e (Z.D s y) =
       algebraMap _ _ (∑ t, (if t = ν s then 1 else 0) * MvPowerSeries.pderiv t Y) := by
-  rw [hZEval s y Y hy]
+  rw [hDerivCompat5 s y Y hy]
   simp [ite_mul]
 
 theorem map_basis_tripleForm_eq_delta_sum

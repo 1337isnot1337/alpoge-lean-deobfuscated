@@ -100,14 +100,14 @@ def liftedCoordinateBound : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (E : Type) [AddCommGroup E] [Module K E]
     (N : PlaceNorm K E) {ι : Type} [Fintype ι] (b : Basis (Option ι) K E)
     (N' : PlaceNorm K (E ⧸ Submodule.span K {b none}))
-    (b' : Basis ι K (E ⧸ Submodule.span K {b none})) (alpha2 : ι → ℝ) (lam δ C' C'' : ℝ),
+    (b' : Basis ι K (E ⧸ Submodule.span K {b none})) (weight21 : ι → ℝ) (lam δ C' C'' : ℝ),
     (∀ w s, N'.toFun w ((Submodule.span K {b none}).mkQ s) ≤ N.toFun w s) →
     (∀ a, (Submodule.span K {b none}).mkQ (b (some a)) = b' a) →
-    (∀ a, 0 < alpha2 a) → 0 < lam → 0 ≤ C' → 0 ≤ C'' →
-    (∀ a w s, w (b'.repr s a) ≤ C' * N'.toFun w s / alpha2 a) →
-    (∀ w, lam ≤ δ * N.toFun w (b none)) → (∀ a w, N.toFun w (b (some a)) ≤ C'' * alpha2 a) →
+    (∀ a, 0 < weight21 a) → 0 < lam → 0 ≤ C' → 0 ≤ C'' →
+    (∀ a w s, w (b'.repr s a) ≤ C' * N'.toFun w s / weight21 a) →
+    (∀ w, lam ≤ δ * N.toFun w (b none)) → (∀ a w, N.toFun w (b (some a)) ≤ C'' * weight21 a) →
     ∀ w s, w (b.repr s none) ≤ δ * (1 + Fintype.card ι * C' * C'') * N.toFun w s / lam ∧
-      ∀ a, w (b.repr s (some a)) ≤ C' * N.toFun w s / alpha2 a
+      ∀ a, w (b.repr s (some a)) ≤ C' * N.toFun w s / weight21 a
 
 def liftedDenominatorBound : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (E : Type) [AddCommGroup E] [Module K E] [Module (𝓞 K) E] [IsScalarTower (𝓞 K) K E]

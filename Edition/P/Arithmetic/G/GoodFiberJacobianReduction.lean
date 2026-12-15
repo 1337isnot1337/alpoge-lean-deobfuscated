@@ -78,16 +78,16 @@ theorem transcendental_ratio_of_wronskian_ne_zero {K : Type} [Field K] [CharZero
   have h0 := derivation_algebraic_eq_zero δ halg
   have hfd : aevalAeval x ρ (partialX f) + aevalAeval x ρ (derivative f) * δ ρ = 0 := by
     rw [← hchain, hf, int_derivation_ratCast_eq_zero]
-  have hAux : aevalAeval x ρ A₀ * δ (aevalAeval x ρ A₁) -
+  have hEvalDerivRelation : aevalAeval x ρ A₀ * δ (aevalAeval x ρ A₁) -
       aevalAeval x ρ A₁ * δ (aevalAeval x ρ A₀) = 0 := by
     by_cases hWitness : aevalAeval x ρ A₀ = 0
     · simp [hWitness]
     · rw [δ.leibniz_div, smul_eq_mul, smul_eq_mul, smul_eq_mul] at h0
       exact (mul_eq_zero.mp h0).resolve_left (pow_ne_zero 2 (inv_ne_zero hWitness))
-  rw [hchain A₁, hchain A₀] at hAux
+  rw [hchain A₁, hchain A₀] at hEvalDerivRelation
   apply hW
   simp only [fiberWronskian, exists_large_threshold, map_mul, map_sub]
-  linear_combination aevalAeval x ρ (derivative f) * hAux -
+  linear_combination aevalAeval x ρ (derivative f) * hEvalDerivRelation -
     (aevalAeval x ρ A₀ * aevalAeval x ρ (derivative A₁) -
       aevalAeval x ρ A₁ * aevalAeval x ρ (derivative A₀)) * hfd
 
@@ -127,8 +127,8 @@ theorem deriv_aeval_aeval_chain_rule {K : Type} [Field K] [CharZero K] [Algebra 
 
 theorem wronskian_ne_zero_of_independent (f : BivariateRatPolynomial) (A : Fin 2 → BivariateRatPolynomial) (hd : 1 ≤ f.natDegree)
     (hA : LinearIndependent ℚ⟮ι f⟯ (fun i => ι (A i))) (D : Derivation ℚ E E)
-    (hKey : ∀ g, D (ι g) * ι (derivative f) = ι (partialX g * derivative f - derivative g * partialX f))
-    (hAuxiliary2 : ∀ z, D z = 0 ↔ z ∈ ℚ⟮ι f⟯) : fiberWronskian f (A 0) (A 1) ≠ 0 := by
+    (hDerivation5 : ∀ g, D (ι g) * ι (derivative f) = ι (partialX g * derivative f - derivative g * partialX f))
+    (hKernel27 : ∀ z, D z = 0 ↔ z ∈ ℚ⟮ι f⟯) : fiberWronskian f (A 0) (A 1) ≠ 0 := by
   intro hW
   have hy : derivative f ≠ 0 := fun h => by
     have := derivative_eq_zero.mp h
@@ -137,14 +137,14 @@ theorem wronskian_ne_zero_of_independent (f : BivariateRatPolynomial) (A : Fin 2
   have h0 : ι (A 0) ≠ 0 := hA.ne_zero 0
   have h' : (ι (A 0) * D (ι (A 1)) - ι (A 1) * D (ι (A 0))) * ι (derivative f) = 0 := by
     have h := congrArg ι hW
-    have h1 := hKey (A 0)
-    have h2 := hKey (A 1)
+    have h1 := hDerivation5 (A 0)
+    have h2 := hDerivation5 (A 1)
     simp only [fiberWronskian, exists_large_threshold, ι, map_mul, map_sub, map_zero] at h h1 h2 ⊢
     linear_combination algebraMap BivariateRatPolynomial E (A 0) * h2 - algebraMap BivariateRatPolynomial E (A 1) * h1 + h
   have hWitness := (mul_eq_zero.mp h').resolve_right hfy
   have hD : D (ι (A 1) / ι (A 0)) = 0 := by
     rw [D.leibniz_div, smul_eq_mul, smul_eq_mul, smul_eq_mul, hWitness, mul_zero]
-  have hk := (hAuxiliary2 _).mp hD
+  have hk := (hKernel27 _).mp hD
   have := Fintype.linearIndependent_iff.mp hA ![⟨_, hk⟩, -1] (by
     simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, neg_smul, one_smul]
     rw [IntermediateField.smul_def]
@@ -184,10 +184,10 @@ end GoodFiberReduction
 
 open GoodFiberReduction in
 theorem good_fiber_reduction : GoodFiberReduction := by
-  intro hRefinement hInputAux4 _ hBaseSpec4 f A hm hd hc hA hAConditions
-  obtain ⟨D, -, hKey, hAuxiliary2⟩ := hRefinement f hd hc
-  have hW := wronskian_ne_zero_of_independent f A hd hA D hKey hAuxiliary2
-  refine ((hInputAux4 f).union ((hBaseSpec4 f (A 0) hm hd (hAConditions 0)).union ((hBaseSpec4 f (A 1) hm hd (hAConditions 1)).union
+  intro hRefinement hInputAux4 _ hBaseSpec f A hm hd hc hA hJSpec
+  obtain ⟨D, -, hDerivation5, hKernel27⟩ := hRefinement f hd hc
+  have hW := wronskian_ne_zero_of_independent f A hd hA D hDerivation5 hKernel27
+  refine ((hInputAux4 f).union ((hBaseSpec f (A 0) hm hd (hJSpec 0)).union ((hBaseSpec f (A 1) hm hd (hJSpec 1)).union
     (finite_fibers_sharing_irreducible_factor f _ hW)))).subset ?_
   intro a ha
   by_contra hn
@@ -199,9 +199,9 @@ theorem good_fiber_reduction : GoodFiberReduction := by
   have hgd : 0 < ((f - C (C a)).map coefficientEmbedding).natDegree := by
     rw [hgm.natDegree_map, natDegree_sub_C]
     omega
-  obtain ⟨p, hpPow, hpi, hpd⟩ := exists_monic_irreducible_factor _ (not_isUnit_of_natDegree_pos _ hgd)
+  obtain ⟨p, hPMonic, hpi, hpd⟩ := exists_monic_irreducible_factor _ (not_isUnit_of_natDegree_pos _ hgd)
   have : Fact (Irreducible p) := ⟨hpi⟩
-  have : Fact p.Monic := ⟨hpPow⟩
+  have : Fact p.Monic := ⟨hPMonic⟩
   obtain ⟨δ, hδ⟩ := exists_int_derivation_of_rat D
   let : Differential E := ⟨δ⟩
   have : CharZero (AdjoinRoot p) := charZero_of_injective_algebraMap (algebraMap E _).injective
@@ -213,25 +213,25 @@ theorem good_fiber_reduction : GoodFiberReduction := by
       have := derivative_eq_zero.mp h
       omega
     have hfy : ι (derivative f) ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective BivariateRatPolynomial E)).mpr hy
-    have h := hKey (C c)
+    have h := hDerivation5 (C c)
     rw [partialX_C2, derivative_C, zero_mul, sub_zero] at h
     simp only [ι, map_mul] at h hfy ⊢
     exact mul_right_cancel₀ hfy h
-  have hRoot5 : ∀ g : BivariateRatPolynomial, aevalAeval (algebraMap E (AdjoinRoot p) (ι (C X))) (AdjoinRoot.root p) g =
+  have hEvalAdjoinRoot : ∀ g : BivariateRatPolynomial, aevalAeval (algebraMap E (AdjoinRoot p) (ι (C X))) (AdjoinRoot.root p) g =
       AdjoinRoot.mk p (g.map coefficientEmbedding) := fun g => by rw [aeval_aeval_eq_aeval_map, AdjoinRoot.aeval_eq]
   have hg0 : aevalAeval (algebraMap E (AdjoinRoot p) (ι (C X))) (AdjoinRoot.root p)
       (f - C (C a)) = 0 := by
-    rw [hRoot5, AdjoinRoot.mk_eq_zero]
+    rw [hEvalAdjoinRoot, AdjoinRoot.mk_eq_zero]
     exact hpd
-  have hfa2 : aevalAeval (algebraMap E (AdjoinRoot p) (ι (C X))) (AdjoinRoot.root p) f = a := by
+  have hEvalFEqA : aevalAeval (algebraMap E (AdjoinRoot p) (ι (C X))) (AdjoinRoot.root p) f = a := by
     rw [map_sub, sub_eq_zero, aevalAeval_C, aeval_C] at hg0
     rw [hg0]
     exact eq_ratCast _ a
   refine ⟨hs, _, _, h0, h1, AdjoinRoot p, inferInstance, inferInstance,
-    algebraMap E (AdjoinRoot p) (ι (C X)), AdjoinRoot.root p, hfa2, ?_⟩
+    algebraMap E (AdjoinRoot p) (ι (C X)), AdjoinRoot.root p, hEvalFEqA, ?_⟩
   rw [aevalAeval_modByMonic_of_root _ _ _ _ hg0, aevalAeval_modByMonic_of_root _ _ _ _ hg0]
-  refine transcendental_ratio_of_wronskian_ne_zero Differential.deriv _ _ f (A 0) (A 1) a hfa2 (deriv_aeval_aeval_chain_rule hD _) ?_
-  rw [hRoot5, Ne, AdjoinRoot.mk_eq_zero]
+  refine transcendental_ratio_of_wronskian_ne_zero Differential.deriv _ _ f (A 0) (A 1) a hEvalFEqA (deriv_aeval_aeval_chain_rule hD _) ?_
+  rw [hEvalAdjoinRoot, Ne, AdjoinRoot.mk_eq_zero]
   exact hp p hpi hpd
 
 end ArithmeticCore.Deduction2.RationalValues2

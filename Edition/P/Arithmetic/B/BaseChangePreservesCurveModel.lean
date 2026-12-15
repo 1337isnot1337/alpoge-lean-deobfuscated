@@ -15,7 +15,7 @@ public import Mathlib.RingTheory.Flat.Basic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 
 namespace BaseChangePreservesCurve
 open Polynomial IntermediateField
@@ -47,7 +47,7 @@ theorem transcendental_quotientFractionMap [IsDomain (L ⊗[k] K)] {t : K} (ht :
     Transcendental L (includeRightFraction2 (k := k) (L := L) t) := by
   have hinj : Function.Injective (LinearMap.lTensor L (aeval t : k[X] →ₐ[k] K).toLinearMap) :=
     Module.Flat.lTensor_preserves_injective_linearMap _ (transcendental_iff_injective.mp ht)
-  have hMapEq12 : ∀ y, Algebra.TensorProduct.map (AlgHom.id k L) (aeval t) y =
+  have hTensorMapEq : ∀ y, Algebra.TensorProduct.map (AlgHom.id k L) (aeval t) y =
       LinearMap.lTensor L (aeval t : k[X] →ₐ[k] K).toLinearMap y := fun y => by
     induction y using TensorProduct.inductionOn with
     | tmul a b => simp
@@ -63,7 +63,7 @@ theorem transcendental_quotientFractionMap [IsDomain (L ⊗[k] K)] {t : K} (ht :
   have h2 := IsFractionRing.injective (L ⊗[k] K) (FractionRing (L ⊗[k] K)) hpq
   have h3 : ∀ r : L[X], aeval (1 ⊗ₜ[k] t : L ⊗[k] K) r =
       LinearMap.lTensor L (aeval t : k[X] →ₐ[k] K).toLinearMap (polyEquivTensor k L r) := fun r => by
-    rw [← hMapEq12]; exact (RingHom.congr_fun heq r).symm
+    rw [← hTensorMapEq]; exact (RingHom.congr_fun heq r).symm
   rw [h3, h3] at h2
   exact (polyEquivTensor k L).injective (hinj h2)
 
@@ -75,9 +75,9 @@ theorem finiteDimensional_of_fractionRing_span {F E R : Type} [Field F] [Field E
     rw [Algebra.adjoin_eq_span_of_subset]
     · exact Submodule.span_le.mpr (by rintro _ ⟨z, rfl⟩; exact h z)
     intro x hx
-    have hClosed4 : Submonoid.closure (Set.range (algebraMap R E)) ≤ MonoidHom.mrange (algebraMap R E : R →* E) :=
+    have hClosureLeRange : Submonoid.closure (Set.range (algebraMap R E)) ≤ MonoidHom.mrange (algebraMap R E : R →* E) :=
       Submonoid.closure_le.mpr (by rintro _ ⟨z, rfl⟩; exact ⟨z, rfl⟩)
-    obtain ⟨z, rfl⟩ := hClosed4 hx
+    obtain ⟨z, rfl⟩ := hClosureLeRange hx
     exact Submodule.subset_span ⟨z, rfl⟩
   have : FiniteDimensional F (Submodule.span F s) := FiniteDimensional.span_of_finite _ hs
   have : FiniteDimensional F (Subalgebra.toSubmodule S) := Submodule.finiteDimensional_of_le hS
@@ -85,10 +85,10 @@ theorem finiteDimensional_of_fractionRing_span {F E R : Type} [Field F] [Field E
   have htop : ∀ e : E, e ∈ S := by
     intro e
     obtain ⟨a, b, _, rfl⟩ := IsFractionRing.div_surjective (A := R) e
-    have hUniform : algebraMap R E b ∈ S := Algebra.subset_adjoin ⟨b, rfl⟩
+    have hbMapMemS : algebraMap R E b ∈ S := Algebra.subset_adjoin ⟨b, rfl⟩
     have haS : algebraMap R E a ∈ S := Algebra.subset_adjoin ⟨a, rfl⟩
-    have hinv := S.inv_mem_of_algebraic (x := ⟨_, hUniform⟩)
-      ((IsIntegral.of_finite F (⟨_, hUniform⟩ : S)).map S.val).isAlgebraic
+    have hinv := S.inv_mem_of_algebraic (x := ⟨_, hbMapMemS⟩)
+      ((IsIntegral.of_finite F (⟨_, hbMapMemS⟩ : S)).map S.val).isAlgebraic
     rw [div_eq_mul_inv]
     exact S.mul_mem haS hinv
   have hV : Submodule.span F s = ⊤ := eq_top_iff.mpr fun e _ => hS (htop e)
@@ -147,8 +147,8 @@ theorem tensor_lift_injective (F : IntermediateField L E) [FiniteDimensional L F
     induction w using TensorProduct.inductionOn with
     | tmul f y =>
       have h1 : IsIntegral (L ⊗[k] K) (f ⊗ₜ[k] (1 : K)) := by
-        obtain ⟨p, hpPow, hp⟩ := Algebra.IsIntegral.isIntegral (R := L) f
-        refine ⟨p.map (algebraMap L (L ⊗[k] K)), hpPow.map _, ?_⟩
+        obtain ⟨p, hpMonic, hp⟩ := Algebra.IsIntegral.isIntegral (R := L) f
+        refine ⟨p.map (algebraMap L (L ⊗[k] K)), hpMonic.map _, ?_⟩
         have hcomp : (algebraMap (L ⊗[k] K) (F ⊗[k] K)).comp (algebraMap L (L ⊗[k] K)) =
             (Algebra.TensorProduct.includeLeftRingHom).comp (algebraMap L F) := RingHom.ext fun c => by
           simp [RingHom.algebraMap_toAlgebra, ι, Algebra.TensorProduct.algebraMap_apply]
@@ -163,7 +163,7 @@ theorem tensor_lift_injective (F : IntermediateField L E) [FiniteDimensional L F
       rw [this]
       exact h1.mul h2
     | add a b ha hb => exact ha.add hb⟩
-  have hKer : RingHom.ker φ.toRingHom = ⊥ := by
+  have hKerEqBot : RingHom.ker φ.toRingHom = ⊥ := by
     apply Ideal.eq_bot_of_under_eq_bot (R := L ⊗[k] K)
     ext z
     simp only [Ideal.under, Ideal.mem_comap, RingHom.mem_ker, Ideal.mem_bot]
@@ -174,7 +174,7 @@ theorem tensor_lift_injective (F : IntermediateField L E) [FiniteDimensional L F
       exact IsFractionRing.injective (L ⊗[k] K) E (this.trans (map_zero _).symm)
     · rintro rfl
       simp
-  exact (RingHom.injective_iff_ker_eq_bot φ.toRingHom).mpr hKer
+  exact (RingHom.injective_iff_ker_eq_bot φ.toRingHom).mpr hKerEqBot
 
 theorem exists_algebra_map_eq_of_is_algebraic2 [IsDomain (L ⊗[k] K)]
     (hdom : ∀ F : IntermediateField L E, FiniteDimensional L F → IsDomain (F ⊗[k] K))
@@ -191,18 +191,18 @@ theorem exists_algebra_map_eq_of_is_algebraic2 [IsDomain (L ⊗[k] K)]
     | tmul l y => simp [ι, algebraMap_tmul_eq_mul l y]
     | add a b ha hb => simp only [map_add, ha, hb]
   obtain ⟨a, b, hb, hab⟩ := IsFractionRing.div_surjective (A := L ⊗[k] K) x
-  have hMul3 : algebraMap (L ⊗[k] K) E b ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hb
-  set jInvariantFormula : F := AdjoinSimple.gen L x
-  have hw : (jInvariantFormula ⊗ₜ[k] (1 : K)) * ι b = ι a := by
+  have hbMapNeZero : algebraMap (L ⊗[k] K) E b ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hb
+  set genX : F := AdjoinSimple.gen L x
+  have hw : (genX ⊗ₜ[k] (1 : K)) * ι b = ι a := by
     apply tensor_lift_injective F
     rw [map_mul, hPhiIota, hPhiIota]
-    simpa [jInvariantFormula, ← Algebra.TensorProduct.one_def] using (eq_div_iff hMul3).mp hab.symm
+    simpa [genX, ← Algebra.TensorProduct.one_def] using (eq_div_iff hbMapNeZero).mp hab.symm
   by_contra hNonzero
   push Not at hNonzero
-  have hxp : jInvariantFormula ∉ LinearMap.range (Algebra.linearMap L F) := by
+  have hxp : genX ∉ LinearMap.range (Algebra.linearMap L F) := by
     rintro ⟨c, hc⟩
-    exact hNonzero c (by simpa [jInvariantFormula] using congrArg Subtype.val hc)
-  obtain ⟨μ, hEvalAux13, hμp⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hxp inferInstance
+    exact hNonzero c (by simpa [genX] using congrArg Subtype.val hc)
+  obtain ⟨μ, hDualNonzeroAtX, hμp⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hxp inferInstance
   have hμ1 : μ 1 = 0 := by
     have : μ 1 ∈ (LinearMap.range (Algebra.linearMap L F)).map μ := ⟨1, ⟨1, by simp⟩, rfl⟩
     rwa [hμp, Submodule.mem_bot] at this
@@ -219,7 +219,7 @@ theorem exists_algebra_map_eq_of_is_algebraic2 [IsDomain (L ⊗[k] K)]
   have h := congrArg Φ hw
   rw [hΦ, show ι a = ((1 : F) ⊗ₜ[k] (1 : K)) * ι a by rw [← Algebra.TensorProduct.one_def, one_mul], hΦ, hμ1,
     zero_smul] at h
-  exact smul_ne_zero hEvalAux13 (nonZeroDivisors.ne_zero hb) h
+  exact smul_ne_zero hDualNonzeroAtX (nonZeroDivisors.ne_zero hb) h
 
 end Constants
 
@@ -239,4 +239,4 @@ theorem base_change_is_curve : BaseChangePreservesCurve := by
     fun x hx => exists_algebra_map_eq_of_is_algebraic2 hd hx
   exact ⟨⟨_, h1, h2⟩, h3⟩
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

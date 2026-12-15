@@ -47,7 +47,7 @@ theorem quot_of_size_poly_ratio_div_pow (hC : PolyFamilyClosure) (hB : Polynomia
     QuotOfSize2 g (pair2 hWitness δ).x (A.val (coordElem c N T η) / B.val (coordElem c N T η) / (∏ l, (etaElem hWitness hT l)⁻¹) ^ m) := by
   let vA : ℕ → MvPolynomial (Fin ((pair2 hWitness δ).M + 1)) ℤ := fun j =>
     if h : j < (pair2 hWitness δ).M + 1 then X ⟨j, h⟩ else 0
-  have hvAux7 : ∀ p : SearchProcedure2, aeval (pair2 hWitness δ).x (p.val vA) = p.val (coordElem c N T η) := by
+  have hValAeval : ∀ p : SearchProcedure2, aeval (pair2 hWitness δ).x (p.val vA) = p.val (coordElem c N T η) := by
     intro p
     rw [← AlgHom.coe_toRingHom, ringHom_map_val]
     congr 1
@@ -70,8 +70,8 @@ theorem quot_of_size_poly_ratio_div_pow (hC : PolyFamilyClosure) (hB : Polynomia
     · have h3 := bounded_mul66 hB (hC.bounded A vA hvACases) (bounded_prod_X_pow hB Finset.univ T' m)
       rw [Finset.card_univ, Fintype.card_fin] at h3
       exact bounded_mono224 hB hA h3
-    · rwa [hvAux7]
-    · rw [map_mul, hvAux7, hvAux7, map_prod]
+    · rwa [hValAeval]
+    · rw [map_mul, hValAeval, hValAeval, map_prod]
       simp only [map_pow, aeval_X, hT']
       rw [Finset.prod_inv_distrib, inv_pow, div_inv_eq_mul, Finset.prod_pow]
       field_simp
@@ -94,7 +94,7 @@ theorem alg_of_size_coord_over_base (hL : SignedPolynomialCorrectness) (hC : Pol
   obtain ⟨-, hs0, hs1⟩ := hWitness.2.2.2.1 b hb
   let varMap : ℕ → MvPolynomial (Option (Fin T.length)) ℤ :=
     prepend (X none) fun k => if h : k < T.length then X (some ⟨k, h⟩) else 0
-  have hQEval2 : ∀ k, varMap k = 0 ∨ ∃ t, varMap k = X t := by
+  have hVarMapCases : ∀ k, varMap k = 0 ∨ ∃ t, varMap k = X t := by
     intro k
     cases k with
     | zero => exact Or.inr ⟨none, rfl⟩
@@ -105,7 +105,7 @@ theorem alg_of_size_coord_over_base (hL : SignedPolynomialCorrectness) (hC : Pol
   let ψ : MvPolynomial (Option (Fin T.length)) ℤ →+* coordField c N T η :=
     ((aeval fun o : Option (Fin T.length) => o.elim ((pair2 hWitness δ).x b) ((pair2 hWitness δ).x ∘ T') :
       MvPolynomial (Option (Fin T.length)) ℤ →ₐ[ℤ] coordField c N T η) : _ →+* _)
-  have hRealization : ψ ∘ varMap = prepend (coordElem c N T η b) (etaElemOrZero hWitness hT) := by
+  have hPsiVarMap : ψ ∘ varMap = prepend (coordElem c N T η b) (etaElemOrZero hWitness hT) := by
     funext k
     cases k with
     | zero => simp [ψ, varMap]
@@ -125,7 +125,7 @@ theorem alg_of_size_coord_over_base (hL : SignedPolynomialCorrectness) (hC : Pol
       · simp [φ, varMap, h, etaElemOrZero]
       · simp [φ, varMap, h, etaElemOrZero]
   refine ⟨(c.2.2.1.getD b []).val varMap, fun h0 => poly_ne_zero_of_pderiv_ne_zero hL (c.2.2.1.getD b []) (coordElem c N T η b) (etaElemOrZero hWitness hT) ?_ ?_,
-    bounded_mono224 hB hQ (hC.bounded _ varMap hQEval2), ?_⟩
+    bounded_mono224 hB hQ (hC.bounded _ varMap hVarMapCases), ?_⟩
   · intro e
     apply hs1
     rw [← embedding_field_coord, ← embedding_val_prepend_params hWitness hT, e, map_zero]
@@ -133,7 +133,7 @@ theorem alg_of_size_coord_over_base (hL : SignedPolynomialCorrectness) (hC : Pol
     rw [h0, map_zero, hφ] at h3
     exact h3.symm
   · have h3 := ringHom_map_val ψ varMap (c.2.2.1.getD b [])
-    rw [hRealization] at h3
+    rw [hPsiVarMap] at h3
     exact h3.trans (coordFieldSubtype_injective c N T η ((embedding_val_prepend_params hWitness hT _ _).trans (hs0.trans (map_zero _).symm)))
 
 end ArithmeticCore.SearchHeights2.CertificateHeightBoundStep

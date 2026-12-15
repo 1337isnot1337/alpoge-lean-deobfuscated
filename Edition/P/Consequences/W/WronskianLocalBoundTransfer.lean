@@ -45,7 +45,7 @@ end Aux
 theorem local_bound_of_log_deriv_det : TriangularDetSmallnessReduction := by
   intro hT k F L Z M ν _ _ _ _ _ _ _ _ _ D z 𝒰 co S Ξ c p v E h𝒰 hS hTriangle hXiSpec hUpper a b
     ha hb hunit
-  have hVal2 : ∀ i, ∀ u ∈ Ξ i,
+  have hValDiv : ∀ i, ∀ u ∈ Ξ i,
       z.val (D i u / u) = z.val (D i u) / z.val u ∧ z.val (D i u / u) ≠ 0 := by
     intro i u hu
     obtain ⟨huMem12, hXiAux12⟩ := hXiSpec i u hu
@@ -67,7 +67,7 @@ theorem local_bound_of_log_deriv_det : TriangularDetSmallnessReduction := by
     simp only [Matrix.of_apply]
     rw [((h𝒰 _ (hXiSpec t _ (hx t)).1).2.2.2.2 s).2, (h𝒰 _ (hXiSpec t _ (hx t)).1).2.2.2.1]
   have hNonzero : ∀ x : M → L, (∀ i, x i ∈ Ξ i) → ∏ i, z.val (D i (x i) / x i) ≠ 0 := fun x hx =>
-    Finset.prod_ne_zero_iff.2 fun i _ => (hVal2 i _ (hx i)).2
+    Finset.prod_ne_zero_iff.2 fun i _ => (hValDiv i _ (hx i)).2
   have h := hUpper (fun w s => Sum.inr (co (a s w))) (fun w s => Sum.inr (co (b s w)))
     (fun w => by rw [key _ fun i => ha i w]; exact hNonzero _ fun i => ha i w)
     (fun w => by rw [key _ fun i => hb i w]; exact hNonzero _ fun i => hb i w)
@@ -83,18 +83,18 @@ theorem local_bound_of_log_deriv_det : TriangularDetSmallnessReduction := by
     exact hc j (hj ▸ he0)
   simp only [hif, ite_false, sub_zero] at h
   simp only [key _ fun i => ha i _, key _ fun i => hb i _, map_prod] at h
-  have hLogEq4 : ∀ w : InfinitePlace F, Real.log (∏ i, w (z.val (D i (a i w) / a i w))) =
+  have hInfLog : ∀ w : InfinitePlace F, Real.log (∏ i, w (z.val (D i (a i w) / a i w))) =
       ∑ i, Real.log (w (z.val (D i (a i w) / a i w))) := fun w =>
-    Real.log_prod fun i _ => (InfinitePlace.pos_iff.2 (hVal2 i _ (ha i w)).2).ne'
-  have hLogFLeZero : ∀ w : FinitePlace F, Real.log (∏ i, w (z.val (D i (b i w) / b i w))) =
+    Real.log_prod fun i _ => (InfinitePlace.pos_iff.2 (hValDiv i _ (ha i w)).2).ne'
+  have hFinLog : ∀ w : FinitePlace F, Real.log (∏ i, w (z.val (D i (b i w) / b i w))) =
       ∑ i, Real.log (w (z.val (D i (b i w) / b i w))) := fun w =>
-    Real.log_prod fun i _ => (FinitePlace.pos_iff.2 (hVal2 i _ (hb i w)).2).ne'
-  simp only [hLogEq4, hLogFLeZero] at h
+    Real.log_prod fun i _ => (FinitePlace.pos_iff.2 (hValDiv i _ (hb i w)).2).ne'
+  simp only [hInfLog, hFinLog] at h
   have hfin : ∀ i ∈ (Finset.univ : Finset M),
       (fun w : FinitePlace F => Real.log (w (z.val (D i (b i w) / b i w)))).HasFiniteSupport := by
     intro i _
     refine ((Ξ i).finite_toSet.biUnion fun u hu =>
-      FinitePlace.hasFiniteMulSupport (hVal2 i u hu).2).subset ?_
+      FinitePlace.hasFiniteMulSupport (hValDiv i u hu).2).subset ?_
     intro w hw
     simp only [Function.mem_support] at hw
     simp only [Set.mem_iUnion]

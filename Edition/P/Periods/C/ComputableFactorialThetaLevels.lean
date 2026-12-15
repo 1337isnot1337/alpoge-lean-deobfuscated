@@ -48,7 +48,7 @@ private theorem computable_reductionConstant :
   ⟨h, computable_projectionBound.comp .id h⟩
 
 theorem computable_dimension_iteration_bound (he : Computable e) : Computable (dimensionIterationBound e) := by
-  have h := (IteratedDegreeBounds.bound_computable he).comp
+  have h := (IteratedDegreeBounds.computable_bound7 he).comp
     ((computable_replicate_and_iterationBound computable_projectionBound).2.comp
       (Computable.id.pair computable_reductionConstant.1))
   unfold dimensionIterationBound

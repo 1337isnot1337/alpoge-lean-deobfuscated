@@ -35,22 +35,22 @@ private lemma minpoly_natDegree_eq_of_closed {K A Ω : Type*} [Field K] [Field A
     [Algebra A Ω] [Algebra K Ω] [IsScalarTower K A Ω]
     (hK : ∀ x : A, IsIntegral K x → x ∈ Set.range (algebraMap K A)) (β : Ω) (hβ : IsIntegral K β) :
     (minpoly A β).natDegree = (minpoly K β).natDegree := by
-  have hBetaLeA : IsIntegral A β := hβ.tower_top
+  have hIntegral : IsIntegral A β := hβ.tower_top
   have hdvd : minpoly A β ∣ (minpoly K β).map (algebraMap K A) :=
     minpoly.dvd A β (by rw [Polynomial.aeval_map_algebraMap, minpoly.aeval])
   have hlift : minpoly A β ∈ Polynomial.lifts (algebraMap K A) :=
     (Polynomial.lifts_iff_coeff_lifts _).2 fun i => hK _
-      (Polynomial.isIntegral_coeff_of_dvd _ _ (minpoly.monic hβ) (minpoly.monic hBetaLeA) hdvd i)
-  obtain ⟨q, hq, hqDeg, hqMonic⟩ :=
-    Polynomial.lifts_and_natDegree_eq_and_monic hlift (minpoly.monic hBetaLeA)
-  have hqPos2 : Polynomial.aeval β q = 0 := by
+      (Polynomial.isIntegral_coeff_of_dvd _ _ (minpoly.monic hβ) (minpoly.monic hIntegral) hdvd i)
+  obtain ⟨q, hq, hDeg, hMonic⟩ :=
+    Polynomial.lifts_and_natDegree_eq_and_monic hlift (minpoly.monic hIntegral)
+  have hQRoot : Polynomial.aeval β q = 0 := by
     rw [← Polynomial.aeval_map_algebraMap A, hq, minpoly.aeval]
   apply le_antisymm
   · calc (minpoly A β).natDegree ≤ ((minpoly K β).map (algebraMap K A)).natDegree :=
           Polynomial.natDegree_le_of_dvd hdvd ((minpoly.monic hβ).map _).ne_zero
       _ = (minpoly K β).natDegree := Polynomial.natDegree_map _
-  · rw [← hqDeg]
-    exact Polynomial.natDegree_le_natDegree (minpoly.min K β hqMonic hqPos2)
+  · rw [← hDeg]
+    exact Polynomial.natDegree_le_natDegree (minpoly.min K β hMonic hQRoot)
 
 theorem isField_tensor_of_closed {K E F : Type} [Field K] [CharZero K] [Field E] [Algebra K E]
     [Field F] [Algebra K F] [FiniteDimensional K F]
@@ -67,11 +67,11 @@ theorem isField_tensor_of_closed {K E F : Type} [Field K] [CharZero K] [Field E]
       exact (isIntegral_algHom_iff fa.fieldRange.val (RingHom.injective _)).mpr hx
     obtain ⟨c, rfl⟩ := hK y hy
     exact ⟨c, Subtype.ext (by simp)⟩
-  have hdeg := minpoly_natDegree_eq_of_closed (A := fa.fieldRange) hKA β hβ
-  have hMin2 : minpoly K β = minpoly K pb.gen := minpoly.algHom_eq fb fb.injective pb.gen
-  rw [hMin2, pb.natDegree_minpoly] at hdeg
+  have hAux := minpoly_natDegree_eq_of_closed (A := fa.fieldRange) hKA β hβ
+  have hMin : minpoly K β = minpoly K pb.gen := minpoly.algHom_eq fb fb.injective pb.gen
+  rw [hMin, pb.natDegree_minpoly] at hAux
   have hli : LinearIndependent fa.fieldRange fun i : Fin pb.dim => β ^ (i : ℕ) :=
-    (linearIndependent_pow β).comp (Fin.cast hdeg.symm) (Fin.cast_injective _)
+    (linearIndependent_pow β).comp (Fin.cast hAux.symm) (Fin.cast_injective _)
   refine IntermediateField.LinearDisjoint.of_basis_right
     (pb.basis.map (AlgEquiv.ofInjectiveField fb).toLinearEquiv) ?_
   convert hli using 1
@@ -126,9 +126,9 @@ private lemma exists_place_above {A B : Type} [Field A] [NumberField A] [Field B
       ∀ x : 𝓞 A, RingOfIntegers.mapRingHom f x ∈ Q.asIdeal ↔ x ∈ v.asIdeal := by
   let _ : Algebra A B := f.toAlgebra
   have := v.isMaximal
-  obtain ⟨Q, hQ, hOpenAux3⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 B) v.asIdeal
+  obtain ⟨Q, hQ, hLies⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 B) v.asIdeal
   refine ⟨⟨Q, hQ.isPrime, Ideal.ne_bot_of_liesOver_of_ne_bot v.ne_bot Q⟩, fun x => ?_⟩
-  exact (Eq.to_iff (congrArg (x ∈ ·) hOpenAux3.over)).symm
+  exact (Eq.to_iff (congrArg (x ∈ ·) hLies.over)).symm
 
 theorem exists_common_place_extension (w : HeightOneSpectrum (𝓞 K)) (w' : HeightOneSpectrum (𝓞 L))
     (hw : w'.asIdeal.under (𝓞 K) = w.asIdeal) {L'' : Type} [Field L''] [NumberField L''] [Algebra K L'']
@@ -160,21 +160,21 @@ theorem exists_common_place_extension (w : HeightOneSpectrum (𝓞 K)) (w' : Hei
   obtain ⟨Q, hQ⟩ := exists_place_above j₁.toRingHom w''
   obtain ⟨Q₁, hQ₁⟩ := exists_place_above j₂.toRingHom w'
   have hw'' := under_eq_of_isAbovePlace w w'' h₃
-  have hPowNonnegQ : Q.asIdeal.LiesOver w.asIdeal := ⟨by
+  have hQLies : Q.asIdeal.LiesOver w.asIdeal := ⟨by
     ext x
     rw [← hw'', Ideal.under, Ideal.under, Ideal.mem_comap, Ideal.mem_comap, ← hQ]
     convert Iff.rfl using 2
     exact RingOfIntegers.ext (j₁.commutes (x : K)).symm⟩
-  have hLiesOver5 : Q₁.asIdeal.LiesOver w.asIdeal := ⟨by
+  have hQOneLies : Q₁.asIdeal.LiesOver w.asIdeal := ⟨by
     ext x
     rw [← hw, Ideal.under, Ideal.under, Ideal.mem_comap, Ideal.mem_comap, ← hQ₁]
     convert Iff.rfl using 2
     exact RingOfIntegers.ext (j₂.commutes (x : K)).symm⟩
   obtain ⟨σ, hσ⟩ := Ideal.exists_smul_eq_of_isGaloisGroup w.asIdeal Q₁.asIdeal Q.asIdeal (N ≃ₐ[K] N)
   let ι₂ : L →+* N := (σ : N →+* N).comp j₂.toRingHom
-  obtain ⟨e₀, he₀, hValEq⟩ := exists_ramification_scale j₁.toRingHom w'' Q hQ
+  obtain ⟨e₀, he₀, hEZero⟩ := exists_ramification_scale j₁.toRingHom w'' Q hQ
   refine ⟨N, inferInstance, inferInstance, j₁.toRingHom, ι₂, Q, e₀, fun x => ?_,
-    valuation_lt_one_iff_comap ι₂ w' Q fun x => ?_, he₀, hValEq⟩
+    valuation_lt_one_iff_comap ι₂ w' Q fun x => ?_, he₀, hEZero⟩
   · simp [ι₂, j₁.commutes, j₂.commutes]
   · rw [← hσ, Ideal.mem_pointwise_smul_iff_inv_smul_mem, ← hQ₁ x]
     convert Iff.rfl using 2
@@ -261,7 +261,7 @@ theorem compositum_place_compat {E E' : Type} [Field E] [Algebra K E] [Field E']
   have hPL (l : L) : P.symm (algebraMap L E' l) = l ⊗ₜ 1 :=
     P.symm_apply_eq.mpr
       (Algebra.TensorProduct.productMap_left_apply (IsScalarTower.toAlgHom K L E') φK l).symm
-  have hDetermined2 (x : E) : P.symm (φ x) = 1 ⊗ₜ x :=
+  have hPSymm (x : E) : P.symm (φ x) = 1 ⊗ₜ x :=
     P.symm_apply_eq.mpr (Algebra.TensorProduct.productMap_right_apply _ φK x).symm
   let eL : E' ≃ₐ[L] TensorProduct K L E := AlgEquiv.ofRingEquiv (f := P.symm) fun l => by
     rw [hPL, Algebra.TensorProduct.algebraMap_apply]
@@ -277,28 +277,28 @@ theorem compositum_place_compat {E E' : Type} [Field E] [Algebra K E] [Field E']
     (Algebra.TensorProduct.map ιK (AlgHom.id K E)).toRingHom.comp Q.symm.toRingHom
   have hψφ (x : E) : ψ (φ x) = 1 ⊗ₜ x := by
     change Algebra.TensorProduct.map inclK (AlgHom.id K E) (P.symm (φ x)) = _
-    rw [hDetermined2, Algebra.TensorProduct.map_tmul, map_one, AlgHom.id_apply]
-  have hComp15 (l : L) : ψ (algebraMap L E' l) = ι₂ l ⊗ₜ 1 := by
+    rw [hPSymm, Algebra.TensorProduct.map_tmul, map_one, AlgHom.id_apply]
+  have hPsiAlg (l : L) : ψ (algebraMap L E' l) = ι₂ l ⊗ₜ 1 := by
     change Algebra.TensorProduct.map inclK (AlgHom.id K E) (P.symm (algebraMap L E' l)) = _
     rw [hPL, Algebra.TensorProduct.map_tmul, map_one]
     rfl
-  have hQEstimate2 (x : E) : Q.symm (algebraMap E K'' x) = 1 ⊗ₜ x :=
+  have hQSymm (x : E) : Q.symm (algebraMap E K'' x) = 1 ⊗ₜ x :=
     Q.symm_apply_eq.mpr (Algebra.TensorProduct.productMap_right_apply
       (IsScalarTower.toAlgHom K L'' K'') (IsScalarTower.toAlgHom K E K'') x).symm
-  have hQEq (x : L'') : Q.symm (algebraMap L'' K'' x) = x ⊗ₜ 1 :=
+  have hQSymmL (x : L'') : Q.symm (algebraMap L'' K'' x) = x ⊗ₜ 1 :=
     Q.symm_apply_eq.mpr (Algebra.TensorProduct.productMap_left_apply
       (IsScalarTower.toAlgHom K L'' K'') (IsScalarTower.toAlgHom K E K'') x).symm
-  let jScaled : F →+* TensorProduct K F E := Algebra.TensorProduct.includeLeftRingHom
+  let inclLeft : F →+* TensorProduct K F E := Algebra.TensorProduct.includeLeftRingHom
   let : Field (TensorProduct K F E) := hT.toField
-  let hInt3 : Algebra F (TensorProduct K F E) := jScaled.toAlgebra
-  let iL : Algebra L (TensorProduct K F E) := (jScaled.comp ι₂).toAlgebra
+  let algF : Algebra F (TensorProduct K F E) := inclLeft.toAlgebra
+  let iL : Algebra L (TensorProduct K F E) := (inclLeft.comp ι₂).toAlgebra
   let algE : Algebra E' (TensorProduct K F E) := ψ.toAlgebra
-  refine ⟨TensorProduct K F E, inferInstance, iL, hInt3, algE,
+  refine ⟨TensorProduct K F E, inferInstance, iL, algF, algE,
     IsScalarTower.of_algebraMap_eq fun _ => rfl,
     IsScalarTower.of_algebraMap_eq fun l => ?_, κ,
     ring_hom_injective_of_is_field hTensorIsField (AlgHom.toRingHom _), ?_, fun x => ?_, fun x => ?_⟩
   · change ι₂ l ⊗ₜ 1 = ψ (algebraMap L E' l)
-    rw [hComp15]
+    rw [hPsiAlg]
   · rw [eq_top_iff]
     rintro x -
     induction x using TensorProduct.induction_on with
@@ -313,9 +313,9 @@ theorem compositum_place_compat {E E' : Type} [Field E] [Algebra K E] [Field E']
         (IntermediateField.subset_adjoin _ _ ⟨φ e, rfl⟩)
     | add x y hx hy => exact add_mem hx hy
   · change Algebra.TensorProduct.map ιK (AlgHom.id K E) (Q.symm (algebraMap E K'' x)) = ψ (φ x)
-    rw [hQEstimate2, hψφ, Algebra.TensorProduct.map_tmul, map_one, AlgHom.id_apply]
+    rw [hQSymm, hψφ, Algebra.TensorProduct.map_tmul, map_one, AlgHom.id_apply]
   · change Algebra.TensorProduct.map ιK (AlgHom.id K E) (Q.symm (algebraMap L'' K'' x)) = ι x ⊗ₜ 1
-    rw [hQEq, Algebra.TensorProduct.map_tmul, map_one]
+    rw [hQSymmL, Algebra.TensorProduct.map_tmul, map_one]
     rfl
 
 end ArithmeticCore.AbelianHeights2.PlaceOrderCompositum

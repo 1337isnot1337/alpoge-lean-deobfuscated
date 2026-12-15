@@ -52,8 +52,8 @@ private lemma eval_homogeneous_binary_form {f : MvPolynomial (Fin 2) ℚ} {d : �
 
 private lemma binary_form_eq_zero_of_coeffs {f : MvPolynomial (Fin 2) ℚ} {d : ℕ}
     (hf : f.IsHomogeneous d) (hc : ∀ e < d + 1, f.coeff (binaryExponent d e) = 0) : f = 0 := by
-  by_contra hfNeZero2
-  obtain ⟨m, hm⟩ := ne_zero_iff.mp hfNeZero2
+  by_contra hSumNe4
+  obtain ⟨m, hm⟩ := ne_zero_iff.mp hSumNe4
   have hdeg : m.degree = d := by
     by_contra hd
     exact hm (hf.coeff_eq_zero hd)
@@ -63,8 +63,8 @@ private lemma binary_form_eq_zero_of_coeffs {f : MvPolynomial (Fin 2) ℚ} {d : 
 private lemma binary_form_eq_zero_of_projective_eval {ι : Type*} [Fintype ι] [DecidableEq ι]
     {f : MvPolynomial (Fin 2) ℚ} {d : ℕ} (hf : f.IsHomogeneous d) (w : ι → Fin 2 → ℚ)
     (hcard : Fintype.card ι = d + 1) (hw : ∀ b, w b ≠ 0)
-    (hProp : ∀ b b', b ≠ b' → w b 0 * w b' 1 ≠ w b' 0 * w b 1)
-    (hZeroTerm : ∀ b, eval (w b) f = 0) : f = 0 := by
+    (hDistinct12 : ∀ b b', b ≠ b' → w b 0 * w b' 1 ≠ w b' 0 * w b 1)
+    (hVanish80 : ∀ b, eval (w b) f = 0) : f = 0 := by
   set c : ℕ → ℚ := fun e => f.coeff (binaryExponent d e) with hc
   set p : Polynomial ℚ := ∑ e ∈ range (d + 1), Polynomial.C (c e) * Polynomial.X ^ e with hp
   have hpc : ∀ m, p.coeff m = if m < d + 1 then c m else 0 := by
@@ -72,13 +72,13 @@ private lemma binary_form_eq_zero_of_projective_eval {ι : Type*} [Fintype ι] [
     simp [hp, Polynomial.finsetSum_coeff]
   have hpe : ∀ b, w b 1 ≠ 0 → w b 1 ^ d * p.eval (w b 0 / w b 1) = 0 := by
     intro b hb
-    rw [← hZeroTerm b, eval_homogeneous_binary_form hf, hp, Polynomial.eval_finsetSum, mul_sum]
+    rw [← hVanish80 b, eval_homogeneous_binary_form hf, hp, Polynomial.eval_finsetSum, mul_sum]
     refine sum_congr rfl fun e he => ?_
     have hle : e ≤ d := Nat.lt_succ_iff.mp (mem_range.mp he)
-    have hPowBound8 : w b 1 ^ d = w b 1 ^ (d - e) * w b 1 ^ e := by
+    have hPowSplit : w b 1 ^ d = w b 1 ^ (d - e) * w b 1 ^ e := by
       rw [← pow_add, Nat.sub_add_cancel hle]
     simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X,
-      hPowBound8, div_pow, hc]
+      hPowSplit, div_pow, hc]
     field_simp
   have hp0 : p = 0 := by
     set S := univ.filter fun b => w b 1 ≠ 0 with hS
@@ -86,25 +86,25 @@ private lemma binary_form_eq_zero_of_projective_eval {ι : Type*} [Fintype ι] [
       intro b hb b' hb' h
       by_contra hNonzero
       simp only [hS, mem_coe, mem_filter, mem_univ, true_and] at hb hb'
-      exact hProp b b' hNonzero ((div_eq_div_iff hb hb').mp h)
+      exact hDistinct12 b b' hNonzero ((div_eq_div_iff hb hb').mp h)
     refine Polynomial.eq_zero_of_degree_lt_of_eval_finset_eq_zero
       (S.image fun b => w b 0 / w b 1) ?_ ?_
     · rw [card_image_of_injOn hinj]
-      by_cases imported_bound_spec : ∀ b, w b 1 ≠ 0
-      · have hSumNondeg : S = univ := filter_true_of_mem fun b _ => imported_bound_spec b
-        rw [hSumNondeg, card_univ, hcard, Polynomial.degree_lt_iff_coeff_zero]
+      by_cases hAllNe : ∀ b, w b 1 ≠ 0
+      · have hSUniv : S = univ := filter_true_of_mem fun b _ => hAllNe b
+        rw [hSUniv, card_univ, hcard, Polynomial.degree_lt_iff_coeff_zero]
         intro m hm
         rw [hpc, ite_eq_right_iff]
         omega
-      · simp only [not_forall, not_not] at imported_bound_spec
-        obtain ⟨b₀, hb₀⟩ := imported_bound_spec
+      · simp only [not_forall, not_not] at hAllNe
+        obtain ⟨b₀, hb₀⟩ := hAllNe
         have hx : w b₀ 0 ≠ 0 := by
           intro h0
           apply hw b₀
           ext i
           fin_cases i <;> simp [h0, hb₀]
         have hcd : c d = 0 := by
-          have h := hZeroTerm b₀
+          have h := hVanish80 b₀
           rw [eval_homogeneous_binary_form hf, sum_eq_single d] at h
           · simpa [hb₀, hx, hc] using h
           · intro e he hNonzero
@@ -118,12 +118,12 @@ private lemma binary_form_eq_zero_of_projective_eval {ι : Type*} [Fintype ι] [
           intro b hb
           simp only [hS, mem_filter, mem_univ, true_and]
           intro h1
-          exact hProp b b₀ (ne_of_mem_erase hb) (by simp [h1, hb₀])
-        have hCardEq : d ≤ S.card := by
+          exact hDistinct12 b b₀ (ne_of_mem_erase hb) (by simp [h1, hb₀])
+        have hdLeCard : d ≤ S.card := by
           have := card_le_card hsub
           rw [card_erase_of_mem (mem_univ _), card_univ, hcard] at this
           omega
-        refine lt_of_lt_of_le (b := (d : WithBot ℕ)) ?_ (WithBot.coe_le_coe.mpr hCardEq)
+        refine lt_of_lt_of_le (b := (d : WithBot ℕ)) ?_ (WithBot.coe_le_coe.mpr hdLeCard)
         rw [Polynomial.degree_lt_iff_coeff_zero]
         intro m hm
         rw [hpc]
@@ -155,17 +155,17 @@ private lemma iterate_coordinate_homogeneous (A B : ℤ) (i : ℕ) (c : Fin 2) :
     have hV := ih 1
     have h2 := intCast_isHomogeneous_zero 2
     have h4 := intCast_isHomogeneous_zero 4
-    have hAuxBound := intCast_isHomogeneous_zero 8
+    have hAtEight := intCast_isHomogeneous_zero 8
     have hA := intCast_isHomogeneous_zero A
     have hB := intCast_isHomogeneous_zero B
-    push_cast at h2 h4 hAuxBound
+    push_cast at h2 h4 hAtEight
     fin_cases c
     · show (duplicationForms A B (iteratedDuplicationForms A B i) 0).IsHomogeneous _
       simp only [duplicationForms, Matrix.cons_val_zero]
       refine ((((homogeneous_of_degree_eq (n := 4 ^ (i + 1)) (hU.pow 4) ?_).sub
         (homogeneous_of_degree_eq (n := 4 ^ (i + 1)) (((h2.mul hA).mul (hU.pow 2)).mul (hV.pow 2))
           ?_)).sub
-        (homogeneous_of_degree_eq (n := 4 ^ (i + 1)) (((hAuxBound.mul hB).mul hU).mul (hV.pow 3)) ?_)).add
+        (homogeneous_of_degree_eq (n := 4 ^ (i + 1)) (((hAtEight.mul hB).mul hU).mul (hV.pow 3)) ?_)).add
         (homogeneous_of_degree_eq (n := 4 ^ (i + 1)) ((hA.pow 2).mul (hV.pow 4)) ?_)) <;> ring
     · show (duplicationForms A B (iteratedDuplicationForms A B i) 1).IsHomogeneous _
       simp only [duplicationForms, Matrix.cons_val_one, Matrix.cons_val_zero]
@@ -204,34 +204,34 @@ private lemma cast_int_eval_eq_rat_eval (x : Fin 2 → ℤ) (p : MvPolynomial (F
   rfl
 
 theorem evaluation_det_of_independence : IndependenceToNonzeroDeterminant := by
-  intro hIndependence A B hAB j v hWitness hProp hDetAux4
+  intro hSetup A B hAB j v hv hDistinct12 hDet
   set M := duplicationEvaluationMatrix A B j v with hM
   have hdet' : (M.map (Int.castRingHom ℚ)).det = 0 := by
-    rw [← RingHom.mapMatrix_apply, ← RingHom.map_det, hDetAux4, map_zero]
-  obtain ⟨lam, hLamBound, thetaLevel⟩ := Matrix.exists_vecMul_eq_zero_iff.mpr hdet'
+    rw [← RingHom.mapMatrix_apply, ← RingHom.map_det, hDet, map_zero]
+  obtain ⟨lam, hLamNe, hVecMulZero⟩ := Matrix.exists_vecMul_eq_zero_iff.mpr hdet'
   set s : (Fin j → Fin 4) → MvPolynomial (Fin 2) ℚ :=
     fun a => map (Int.castRingHom ℚ) (duplicationMonomialProduct A B j a) with hs
-  have hfNeZero2 : ∑ a, lam a • s a ≠ 0 := by
+  have hSumNe4 : ∑ a, lam a • s a ≠ 0 := by
     intro h
-    apply hLamBound
+    apply hLamNe
     funext a
-    exact Fintype.linearIndependent_iff.mp (hIndependence A B hAB j) lam h a
+    exact Fintype.linearIndependent_iff.mp (hSetup A B hAB j) lam h a
   have hfh : (∑ a, lam a • s a).IsHomogeneous (4 ^ j - 1) := by
     refine IsHomogeneous.sum _ _ _ fun a _ => ?_
     rw [smul_eq_C_mul]
     exact ((iterate_product_homogeneous A B j a).map _).C_mul _
-  refine hfNeZero2 (binary_form_eq_zero_of_projective_eval hfh (fun b i => (v b i : ℚ)) ?_ ?_ ?_ ?_)
+  refine hSumNe4 (binary_form_eq_zero_of_projective_eval hfh (fun b i => (v b i : ℚ)) ?_ ?_ ?_ ?_)
   · have := Nat.one_le_pow j 4 (by norm_num)
     simp only [Fintype.card_fun, Fintype.card_fin]
     omega
   · intro b h
-    apply hWitness b
+    apply hv b
     funext i
     simpa using congrFun h i
   · intro b b' hNonzero h
-    exact hProp b b' hNonzero (by exact_mod_cast h)
+    exact hDistinct12 b b' hNonzero (by exact_mod_cast h)
   · intro b
-    have h := congrFun thetaLevel b
+    have h := congrFun hVecMulZero b
     simp only [Matrix.vecMul, dotProduct, Matrix.map_apply, hM, duplicationEvaluationMatrix, Matrix.of_apply,
       Pi.zero_apply, eq_intCast, cast_int_eval_eq_rat_eval] at h
     simpa [map_sum, smul_eval, hs] using h

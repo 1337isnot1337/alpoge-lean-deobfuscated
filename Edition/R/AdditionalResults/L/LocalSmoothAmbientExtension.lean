@@ -39,14 +39,14 @@ theorem exists_local_standard_smooth_lift {A X Y : Scheme.{u}}
       RingHom.IsStandardSmoothOfRelativeDimension r (CommRingCat.Hom.hom σ) ∧
         AlgebraicGeometry.IsClosedImmersion j ∧
         CategoryTheory.IsPullback j (V.ι ≫ h) (Spec.map σ ≫ A.isoSpec.inv) i := by
-  obtain ⟨V, hyV, hV, hOff2⟩ :=
+  obtain ⟨V, hyV, hV, hVSpec⟩ :=
     StandardSmoothLifting.exists_standard_smooth_affine_open3 r h y
   have : AlgebraicGeometry.IsAffine (V : Scheme.{u}) := hV
   obtain ⟨B', σ, ψ, hσ, hψ, hpo⟩ :=
     StandardSmoothLifting.exists_standard_smooth_pushout_lift
       (Scheme.Hom.appTop i)
       (AlgebraicGeometry.IsClosedImmersion.isAffine_surjective_of_isAffine i).2
-      (Scheme.Hom.appTop (V.ι ≫ h)) r hOff2
+      (Scheme.Hom.appTop (V.ι ≫ h)) r hVSpec
   have S1 : CategoryTheory.IsPullback (Spec.map ψ)
       (Spec.map (Scheme.Hom.appTop (V.ι ≫ h))) (Spec.map σ)
       (Spec.map (Scheme.Hom.appTop i)) := hpo.op.map Scheme.Spec

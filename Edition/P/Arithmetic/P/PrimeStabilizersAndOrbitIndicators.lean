@@ -38,11 +38,11 @@ theorem prime_conjugatePrimeIdeal (w : pairConsistencyIndicator L) (γ : L ≃�
   haveI := w.isPrime
   refine Ideal.prime_of_isPrime ?_ (Ideal.comap_isPrime _ _)
   intro hbot
-  obtain ⟨z, hz, hZero⟩ := Submodule.exists_mem_ne_zero_of_ne_bot w.ne_bot
+  obtain ⟨z, hz, hzNeZero⟩ := Submodule.exists_mem_ne_zero_of_ne_bot w.ne_bot
   have h1 : RingOfIntegers.mapAlgEquiv γ.symm z ∈ conjugatePrimeIdeal w γ := by
     rw [mem_conjugatePrimeIdeal_iff, mapAlgEquiv_apply_symm]; exact hz
   rw [hbot, Ideal.mem_bot] at h1
-  apply hZero
+  apply hzNeZero
   rw [← mapAlgEquiv_apply_symm γ z, h1, map_zero]
 
 theorem map_mem_pow_of_stabilizes_prime {w : pairConsistencyIndicator L} {γ : L ≃ₐ[ℚ] L} (h : conjugatePrimeIdeal w γ = w.asIdeal)
@@ -58,20 +58,19 @@ theorem symm_stabilizes_prime {w : pairConsistencyIndicator L} {γ : L ≃ₐ[�
 
 theorem intValuation_le_of_mem_pow_imp (w : pairConsistencyIndicator L) {a b : 𝓞 L} (ha : a ≠ 0)
     (h : ∀ n : ℕ, a ∈ w.asIdeal ^ n → b ∈ w.asIdeal ^ n) : w.intValuation b ≤ w.intValuation a := by
-  have hExp := (WithZero.exp_log (w.intValuation_ne_zero a ha)).symm
+  have hExpLog := (WithZero.exp_log (w.intValuation_ne_zero a ha)).symm
   set m := WithZero.log (w.intValuation a)
   have hm : m ≤ 0 := by
     have := w.intValuation_le_one a
-    rw [hExp, ← WithZero.exp_zero, WithZero.exp_le_exp] at this
+    rw [hExpLog, ← WithZero.exp_zero, WithZero.exp_le_exp] at this
     exact this
   have hn : (-((-m).toNat : ℤ)) = m := by omega
-  have hle : w.intValuation a ≤ WithZero.exp (-((-m).toNat : ℤ)) := by rw [hn, ← hExp]
+  have hle : w.intValuation a ≤ WithZero.exp (-((-m).toNat : ℤ)) := by rw [hn, ← hExpLog]
   have hb := (w.intValuation_le_pow_iff_mem b _).mpr (h _ ((w.intValuation_le_pow_iff_mem a _).mp hle))
-  rw [hn, ← hExp] at hb
+  rw [hn, ← hExpLog] at hb
   exact hb
 
-theorem preserves_valuation_of_fixed_prime {w : pairConsistencyIndicator L} {γ : L ≃ₐ[ℚ] L} (h : conjugatePrimeIdeal w γ =
-    w.asIdeal) : CancelsOnSteps w γ := by
+theorem preserves_valuation_of_fixed_prime {w : pairConsistencyIndicator L} {γ : L ≃ₐ[ℚ] L} (h : conjugatePrimeIdeal w γ = w.asIdeal) : CancelsOnSteps w γ := by
   have hint : ∀ a : 𝓞 L, w.intValuation (RingOfIntegers.mapAlgEquiv γ a) = w.intValuation a := by
     intro a
     by_cases ha : a = 0
@@ -93,12 +92,12 @@ theorem preserves_valuation_of_fixed_prime {w : pairConsistencyIndicator L} {γ 
 
 theorem exists_ideal_pow_le_valuation_bound (w : pairConsistencyIndicator L) {q : ℕ} (hq : q ≠ 0) (N : ℤ) :
     ∃ M : ℕ, ∀ x : 𝓞 L, x ∈ w.asIdeal ^ M → ValuationAtMostPow w q N (x : L) := by
-  have hWitness : w.valuation L ((q : L) ^ N) ≠ 0 :=
+  have hValNeZero : w.valuation L ((q : L) ^ N) ≠ 0 :=
     (Valuation.ne_zero_iff _).mpr (zpow_ne_zero _ (Nat.cast_ne_zero.mpr hq))
   refine ⟨(WithZero.log (w.valuation L ((q : L) ^ N))).natAbs, fun x hx => ?_⟩
   unfold ValuationAtMostPow
   rw [show (x : L) = algebraMap (𝓞 L) L x from rfl, w.valuation_of_algebraMap,
-    ← WithZero.exp_log hWitness]
+    ← WithZero.exp_log hValNeZero]
   refine ((w.intValuation_le_pow_iff_mem x _).mpr hx).trans (WithZero.exp_le_exp.mpr ?_)
   rcases Int.natAbs_eq (WithZero.log (w.valuation L ((q : L) ^ N))) with h | h <;> omega
 
@@ -113,9 +112,9 @@ theorem orbit_indicator_from_descent : indicatorApproximationFromDescent := by
   intro hI L _ _ _ ι _ Φ w q N hq
   classical
   obtain ⟨M, hM⟩ := exists_ideal_pow_le_valuation_bound w hq.1.ne_zero (N : ℤ)
-  let Good : (L ≃ₐ[ℚ] L) → Prop := fun γ => ∃ d : L ≃ₐ[ℚ] L, CancelsOnSteps w d ∧ d (Φ.ρ Φ.i₀) = γ (Φ.ρ Φ.i₀)
-  have hAgreement : ∀ γ γ', conjugatePrimeIdeal w γ' = conjugatePrimeIdeal w γ → Good γ' → Good γ := by
-    rintro γ γ' hP ⟨d, hd, hRho5⟩
+  let galoisPred : (L ≃ₐ[ℚ] L) → Prop := fun γ => ∃ d : L ≃ₐ[ℚ] L, CancelsOnSteps w d ∧ d (Φ.ρ Φ.i₀) = γ (Φ.ρ Φ.i₀)
+  have hPredTransfer : ∀ γ γ', conjugatePrimeIdeal w γ' = conjugatePrimeIdeal w γ → galoisPred γ' → galoisPred γ := by
+    rintro γ γ' hP ⟨d, hd, hdEq2⟩
     have hδ : conjugatePrimeIdeal w (γ'.symm.trans γ) = w.asIdeal := by
       ext x
       have e1 : RingOfIntegers.mapAlgEquiv (γ'.symm.trans γ) x =
@@ -124,25 +123,25 @@ theorem orbit_indicator_from_descent : indicatorApproximationFromDescent := by
     have hk := preserves_valuation_of_fixed_prime hδ
     refine ⟨d.trans (γ'.symm.trans γ), fun y => ?_, ?_⟩
     · rw [AlgEquiv.trans_apply, hk, hd]
-    · rw [AlgEquiv.trans_apply, hRho5, AlgEquiv.trans_apply, AlgEquiv.symm_apply_apply]
+    · rw [AlgEquiv.trans_apply, hdEq2, AlgEquiv.trans_apply, AlgEquiv.symm_apply_apply]
   let S : Finset (Ideal (𝓞 L)) := Finset.univ.image (conjugatePrimeIdeal w)
-  have hPrime14 : ∀ P ∈ S, Prime (id P) := by
+  have hPrime : ∀ P ∈ S, Prime (id P) := by
     intro P hP
     obtain ⟨γ, _, rfl⟩ := Finset.mem_image.mp hP
     exact prime_conjugatePrimeIdeal w γ
-  obtain ⟨e, he⟩ := IsDedekindDomain.exists_forall_sub_mem_ideal (s := S) id (fun _ => M) hPrime14
-    (fun _ _ _ _ h => h) (fun P => if ∃ γ, Good γ ∧ conjugatePrimeIdeal w γ = P.1 then 1 else 0)
+  obtain ⟨e, he⟩ := IsDedekindDomain.exists_forall_sub_mem_ideal (s := S) id (fun _ => M) hPrime
+    (fun _ _ _ _ h => h) (fun P => if ∃ γ, galoisPred γ ∧ conjugatePrimeIdeal w γ = P.1 then 1 else 0)
   have hmem : ∀ γ, conjugatePrimeIdeal w γ ∈ S := fun γ => Finset.mem_image_of_mem _ (Finset.mem_univ γ)
-  have hGood : ∀ γ, Good γ → RingOfIntegers.mapAlgEquiv γ e - 1 ∈ w.asIdeal ^ M := by
+  have hFixedMem : ∀ γ, galoisPred γ → RingOfIntegers.mapAlgEquiv γ e - 1 ∈ w.asIdeal ^ M := by
     intro γ hγ
     have h1 := he (conjugatePrimeIdeal w γ) (hmem γ)
     rw [if_pos ⟨γ, hγ, rfl⟩] at h1
     have h2 := map_mem_pow_of_mem_conjugate_pow h1
     rwa [map_sub, map_one] at h2
-  have hBadCard : ∀ γ, ¬ Good γ → RingOfIntegers.mapAlgEquiv γ e ∈ w.asIdeal ^ M := by
+  have hMovedMem : ∀ γ, ¬ galoisPred γ → RingOfIntegers.mapAlgEquiv γ e ∈ w.asIdeal ^ M := by
     intro γ hγ
     have h1 := he (conjugatePrimeIdeal w γ) (hmem γ)
-    rw [if_neg (fun ⟨γ', hγ', hP⟩ => hγ (hAgreement γ γ' hP hγ')), sub_zero] at h1
+    rw [if_neg (fun ⟨γ', hγ', hP⟩ => hγ (hPredTransfer γ γ' hP hγ')), sub_zero] at h1
     exact map_mem_pow_of_mem_conjugate_pow h1
   let F : ι → Finset (L ≃ₐ[ℚ] L) := fun i => Finset.univ.filter fun γ => γ (Φ.ρ Φ.i₀) = Φ.ρ i
   let y : ι → L := fun i => if ∃ γ : L ≃ₐ[ℚ] L, γ (Φ.ρ Φ.i₀) = Φ.ρ i then
@@ -173,14 +172,14 @@ theorem orbit_indicator_from_descent : indicatorApproximationFromDescent := by
         rintro ⟨δ, hδ⟩
         exact hi ⟨γ'⁻¹ * δ, by rw [AlgEquiv.mul_apply, hδ, hji]⟩
       simp only [y, if_neg hi, if_neg hj, map_zero]
-  obtain ⟨a, hdeg, ha⟩ := hI L ι Φ y hequiv
-  refine ⟨a, hdeg, fun i => ⟨fun hApproxDist => ?_, fun hIdentity => ?_⟩⟩
+  obtain ⟨a, haSpec, ha⟩ := hI L ι Φ y hequiv
+  refine ⟨a, haSpec, fun i => ⟨fun hApproxDist => ?_, fun hIdentity => ?_⟩⟩
   · obtain ⟨d, hd, hdi⟩ := hApproxDist
     have hi : ∃ γ : L ≃ₐ[ℚ] L, γ (Φ.ρ Φ.i₀) = Φ.ρ i := ⟨d, hdi⟩
     rw [ha i]
     simp only [y, if_pos hi]
     rw [← map_one (algebraMap (𝓞 L) L), ← map_sub]
-    refine hM _ (prod_sub_one_mem_ideal2 _ _ _ fun γ hγ => hGood γ ⟨d, hd, ?_⟩)
+    refine hM _ (prod_sub_one_mem_ideal2 _ _ _ fun γ hγ => hFixedMem γ ⟨d, hd, ?_⟩)
     simp only [F, Finset.mem_filter, Finset.mem_univ, true_and] at hγ
     rw [hdi, hγ]
   · rw [ha i]
@@ -188,9 +187,9 @@ theorem orbit_indicator_from_descent : indicatorApproximationFromDescent := by
     · simp only [y, if_pos hi]
       refine hM _ ?_
       obtain ⟨γ, hγ⟩ := hi
-      have hMemF2 : γ ∈ F i := by simp only [F, Finset.mem_filter, Finset.mem_univ, true_and]; exact hγ
-      rw [← Finset.mul_prod_erase _ _ hMemF2]
-      exact Ideal.mul_mem_right _ _ (hBadCard γ fun ⟨d, hd, hdTrans⟩ => hIdentity ⟨d, hd, hdTrans.trans hγ⟩)
+      have hGammaMem : γ ∈ F i := by simp only [F, Finset.mem_filter, Finset.mem_univ, true_and]; exact hγ
+      rw [← Finset.mul_prod_erase _ _ hGammaMem]
+      exact Ideal.mul_mem_right _ _ (hMovedMem γ fun ⟨d, hd, hdEq⟩ => hIdentity ⟨d, hd, hdEq.trans hγ⟩)
     · simp only [y, if_neg hi]
       unfold ValuationAtMostPow
       rw [map_zero]

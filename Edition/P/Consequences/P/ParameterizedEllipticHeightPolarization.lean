@@ -93,28 +93,28 @@ private lemma not_torsion_of_linearIndependent {G : Type*} [AddCommGroup G] {k :
   · exact h
 
 theorem height_bound_of_inv_bound_and_size : RegulatorBoundFromHeightInputs := by
-  intro d s hSM hReductionInput6 hHeightLower hMatrixScale2 k W hΔ hMin2 P hP
+  intro d s hSM hReductionInput hHeightLower hMatrixScale k W hΔ hMinimal P hP
   obtain ⟨hd, hL⟩ := hHeightLower
-  have hdNonneg : (0 : ℝ) < d := one_div_pos.1 hd
-  obtain ⟨A, B, e, hdisc, hReductionBound, hsize, hHeight⟩ := hSM W hΔ hMin2
+  have hdPos : (0 : ℝ) < d := one_div_pos.1 hd
+  obtain ⟨A, B, e, hdisc, hReductionBound, hsize, hHeight⟩ := hSM W hΔ hMinimal
   have hH : ∀ x y, canonicalHeight4 (e (x + y)) + canonicalHeight4 (e (x - y)) =
       2 * canonicalHeight4 (e x) + 2 * canonicalHeight4 (e y) := by
     intro x y
     rw [map_add, map_sub]
-    exact hReductionInput6 A B hdisc _ _
+    exact hReductionInput A B hdisc _ _
   obtain ⟨F, hF, hdiag⟩ := exists_biadditive_polarization2 (fun x => canonicalHeight4 (e x)) hH
-  let mulSpec : Matrix (Fin k) (Fin k) ℝ := Matrix.of fun i j => F (P i) (P j)
-  have hreg : heightPairingDet2 (W.baseChange ℚ) P = mulSpec.det := by
+  let gramMatrix : Matrix (Fin k) (Fin k) ℝ := Matrix.of fun i j => F (P i) (P j)
+  have hreg : heightPairingDet2 (W.baseChange ℚ) P = gramMatrix.det := by
     unfold heightPairingDet2
     congr 1
     ext i j
-    simp only [Matrix.of_apply, mulSpec, hF, hHeight]
-  have hsymm : mulSpec.IsSymm := Matrix.IsSymm.ext fun i j => by
-    simp only [Matrix.of_apply, mulSpec, hF, add_comm (P j) (P i)]
+    simp only [Matrix.of_apply, gramMatrix, hF, hHeight]
+  have hsymm : gramMatrix.IsSymm := Matrix.IsSymm.ext fun i j => by
+    simp only [Matrix.of_apply, gramMatrix, hF, add_comm (P j) (P i)]
     ring
   set μ := 1 / (d : ℝ) * shortCurveHeight A B with hMuDef
   have hμ : 0 < μ := mul_pos hd (log_coefficient_size_pos A B)
-  have hLow4 : ∀ v : Fin k → ℤ, v ≠ 0 → μ ≤ ∑ i, ∑ j, mulSpec i j * v i * v j := by
+  have hFormLower : ∀ v : Fin k → ℤ, v ≠ 0 → μ ≤ ∑ i, ∑ j, gramMatrix i j * v i * v j := by
     intro v hWitness
     have hnt : ¬ IsOfFinAddOrder (e (∑ i, v i • P i)) := by
       rw [← addOrderOf_pos_iff, AddEquiv.addOrderOf_eq, addOrderOf_pos_iff]
@@ -122,41 +122,41 @@ theorem height_bound_of_inv_bound_and_size : RegulatorBoundFromHeightInputs := b
     have h1 := hL A B hdisc hReductionBound _ hnt
     rw [← hdiag, biadditive_diagonal_sum_expand] at h1
     exact h1
-  obtain ⟨U, hU⟩ := hMatrixScale2 k mulSpec μ hsymm hμ hLow4
-  have hAction4 : ∀ l, (fun i => (U : Matrix (Fin k) (Fin k) ℤ) l i) ≠ 0 := by
+  obtain ⟨U, hU⟩ := hMatrixScale k gramMatrix μ hsymm hμ hFormLower
+  have hRowNe : ∀ l, (fun i => (U : Matrix (Fin k) (Fin k) ℤ) l i) ≠ 0 := by
     intro l hl
     have h := congrFun (congrFun (Units.mul_inv U) l) l
     rw [Matrix.mul_apply, Matrix.one_apply_eq] at h
     simp only [funext_iff, Pi.zero_apply] at hl
     simp [hl] at h
-  have hProdBound : μ ^ k ≤ ∏ l, ∑ i, ∑ j, mulSpec i j * (U : Matrix (Fin k) (Fin k) ℤ) l i *
+  have hProdLower : μ ^ k ≤ ∏ l, ∑ i, ∑ j, gramMatrix i j * (U : Matrix (Fin k) (Fin k) ℤ) l i *
       (U : Matrix (Fin k) (Fin k) ℤ) l j := by
     have := Finset.prod_le_prod₀ (s := Finset.univ) (f := fun _ : Fin k => μ)
-      (fun _ _ => hμ.le) (fun l _ => hLow4 _ (hAction4 l))
+      (fun _ _ => hμ.le) (fun l _ => hFormLower _ (hRowNe l))
     simpa using this
   set m := k * (k - 1) / 2
-  have hDetAux4 : μ ^ k ≤ (4 / 3) ^ m * mulSpec.det := hProdBound.trans hU
-  have hDetAux : 0 ≤ mulSpec.det := by
-    have h1 : 0 < (4 / 3 : ℝ) ^ m * mulSpec.det := (pow_pos hμ k).trans_le hDetAux4
+  have hMuPowLe : μ ^ k ≤ (4 / 3) ^ m * gramMatrix.det := hProdLower.trans hU
+  have hDetNonneg : 0 ≤ gramMatrix.det := by
+    have h1 : 0 < (4 / 3 : ℝ) ^ m * gramMatrix.det := (pow_pos hμ k).trans_le hMuPowLe
     exact (pos_of_mul_pos_right h1 (by positivity)).le
-  have hlog : 0 ≤ log (invariantSize (W.map (Int.castRingHom ℂ))) :=
+  have hLogNonneg : 0 ≤ log (invariantSize (W.map (Int.castRingHom ℂ))) :=
     Real.log_nonneg (one_le_invariant_size_of_integral W hΔ)
   have hsμ : log (invariantSize (W.map (Int.castRingHom ℂ))) ≤ (d : ℝ) * s * μ := by
     rw [hMuDef, ← mul_assoc, mul_assoc (d : ℝ), mul_comm (s : ℝ), ← mul_assoc,
-      mul_one_div_cancel hdNonneg.ne', one_mul]
+      mul_one_div_cancel hdPos.ne', one_mul]
     exact hsize
-  have hPowBound8 : log (invariantSize (W.map (Int.castRingHom ℂ))) ^ k ≤ ((d : ℝ) * s) ^ k * μ ^ k := by
+  have hLogPow : log (invariantSize (W.map (Int.castRingHom ℂ))) ^ k ≤ ((d : ℝ) * s) ^ k * μ ^ k := by
     rw [← mul_pow]
-    exact pow_le_pow_left₀ hlog hsμ k
-  have hFourthPower : (4 / 3 : ℝ) ^ m ≤ 2 ^ m := pow_le_pow_left₀ (by norm_num) (by norm_num) m
+    exact pow_le_pow_left₀ hLogNonneg hsμ k
+  have hFourThirds : (4 / 3 : ℝ) ^ m ≤ 2 ^ m := pow_le_pow_left₀ (by norm_num) (by norm_num) m
   rw [hreg]
   unfold regulatorBoundConstant
   push_cast
-  calc log (invariantSize (W.map (Int.castRingHom ℂ))) ^ k ≤ ((d : ℝ) * s) ^ k * μ ^ k := hPowBound8
-    _ ≤ ((d : ℝ) * s) ^ k * ((4 / 3) ^ m * mulSpec.det) :=
-        mul_le_mul_of_nonneg_left hDetAux4 (by positivity)
-    _ ≤ ((d : ℝ) * s) ^ k * (2 ^ m * mulSpec.det) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hFourthPower hDetAux) (by positivity)
-    _ = 2 ^ m * ((d : ℝ) * s) ^ k * mulSpec.det := by ring
+  calc log (invariantSize (W.map (Int.castRingHom ℂ))) ^ k ≤ ((d : ℝ) * s) ^ k * μ ^ k := hLogPow
+    _ ≤ ((d : ℝ) * s) ^ k * ((4 / 3) ^ m * gramMatrix.det) :=
+        mul_le_mul_of_nonneg_left hMuPowLe (by positivity)
+    _ ≤ ((d : ℝ) * s) ^ k * (2 ^ m * gramMatrix.det) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hFourThirds hDetNonneg) (by positivity)
+    _ = 2 ^ m * ((d : ℝ) * s) ^ k * gramMatrix.det := by ring
 
 end ArithmeticResults

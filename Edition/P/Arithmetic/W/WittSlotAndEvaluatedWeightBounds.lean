@@ -104,7 +104,7 @@ theorem ground_relation_selected_slots (hSub : WittFiltrationCriterion) (ρ : ν
     GroundRelation p m (coeffwiseFiltration (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0
       (formalWittSubstitution ρ x v A l) := by
   have hΦ := scaled_weight_filtration_laws (K := K) (S := S) (μ := ν × A) p m L
-  have hUnitPow2 : ∀ {a b : WittVector p (AuxiliaryWittPolynomial2 m S ν κ A)},
+  have hWittEq : ∀ {a b : WittVector p (AuxiliaryWittPolynomial2 m S ν κ A)},
       GroundRelation p m (coeffwiseFiltration (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0 a →
       GroundRelation p m (coeffwiseFiltration (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0 b →
       GroundRelation p m (coeffwiseFiltration (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0
@@ -126,8 +126,8 @@ theorem ground_relation_selected_slots (hSub : WittFiltrationCriterion) (ρ : ν
       split_ifs <;> nlinarith
   have hfr : ∀ l, GroundRelation p m (coeffwiseFiltration (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
       (selectedSlotWeight (p := p) A L) 0 (liftedLinearIncrement (m := m) v A l) := fun l =>
-    GroundRelation.sum2 hSub hΦ _ _ fun a _ => hUnitPow2 (hS _) (hu a)
-  have hRealization : ∀ z : σ ⊕ ν → WittVector p (AuxiliaryWittPolynomial2 m S ν κ A),
+    GroundRelation.sum2 hSub hΦ _ _ fun a _ => hWittEq (hS _) (hu a)
+  have hWittEval : ∀ z : σ ⊕ ν → WittVector p (AuxiliaryWittPolynomial2 m S ν κ A),
       (∀ l, GroundRelation p m (coeffwiseFiltration (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0
         (z l)) → ∀ F : MvPolynomial (σ ⊕ ν) (WittVector p K),
       GroundRelation p m (coeffwiseFiltration (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0
@@ -147,7 +147,7 @@ theorem ground_relation_selected_slots (hSub : WittFiltrationCriterion) (ρ : ν
         refine X_mem_coeffwiseFiltration _ ?_
         have h1 : (0 : ℤ) ≤ (p : ℤ) ^ j * (2 * j) := by positivity
         nlinarith
-    have hUAux : ∀ a : A, GroundRelation p m (coeffwiseFiltration (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
+    have hProjEq : ∀ a : A, GroundRelation p m (coeffwiseFiltration (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
         (selectedSlotWeight (p := p) A L) L
         (wittVariables p (fun _ : κ => m + 1) (CoordPolynomial S fun _ : ν × A => m + 1) a) := fun a =>
       GroundRelation.wittVariables hΦ (a : κ) fun j hj => by
@@ -156,12 +156,12 @@ theorem ground_relation_selected_slots (hSub : WittFiltrationCriterion) (ρ : ν
         nlinarith
     show GroundRelation _ _ _ _ _ (_ + _ + _)
     refine (GroundRelation.add hSub hΦ (GroundRelation.add hSub hΦ ?_ ?_).1 ?_).1
-    · exact GroundRelation.sub2 hSub hΦ (GroundRelation.sub2 hSub hΦ (hRealization _ (fun l => (GroundRelation.add hSub hΦ (hx l) (hfr l)).1) _)
-        (hRealization _ hx _)) (GroundRelation.sum2 hSub hΦ _ _ fun l _ => hUnitPow2 (hRealization _ hx _) (hfr l))
+    · exact GroundRelation.sub2 hSub hΦ (GroundRelation.sub2 hSub hΦ (hWittEval _ (fun l => (GroundRelation.add hSub hΦ (hx l) (hfr l)).1) _)
+        (hWittEval _ hx _)) (GroundRelation.sum2 hSub hΦ _ _ fun l _ => hWittEq (hWittEval _ hx _) (hfr l))
     · exact GroundRelation.sum2 hSub hΦ _ _ fun a _ =>
-        hUnitPow2 (GroundRelation.sum2 hSub hΦ _ _ fun l _ => hUnitPow2 (hRealization _ hx _) (hS _)) (hu a)
+        hWittEq (GroundRelation.sum2 hSub hΦ _ _ fun l _ => hWittEq (hWittEval _ hx _) (hS _)) (hu a)
     · refine GroundRelation.sum2 hSub hΦ _ _ fun a _ => ?_
-      have := GroundRelation.mul hSub hΦ (hT a) (hUAux a)
+      have := GroundRelation.mul hSub hΦ (hT a) (hProjEq a)
       rwa [neg_add_cancel] at this
 
 theorem aux_weight_le_sum_slotDegree (hSub : WittFiltrationCriterion)
@@ -177,7 +177,7 @@ theorem aux_weight_le_sum_slotDegree (hSub : WittFiltrationCriterion)
   have hENonneg : 0 ≤ E := by
     simp only [hE, Finsupp.weight_apply, Finsupp.sum, smul_eq_mul]
     exact Finset.sum_nonneg fun _ _ => by positivity
-  have hEPrime : Finsupp.weight (fun w : CoordIndex fun _ : σ ⊕ ν => m + 1 =>
+  have hWeightEq2 : Finsupp.weight (fun w : CoordIndex fun _ : σ ⊕ ν => m + 1 =>
       (p : ℤ) ^ w.1.2 * ((fun _ => (0 : ℤ)) w.1.1 - 2 * w.1.2)) I' = -E := by
     simp only [hE, Finsupp.weight_apply, Finsupp.sum, smul_eq_mul, ← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun _ _ => by ring
@@ -186,7 +186,7 @@ theorem aux_weight_le_sum_slotDegree (hSub : WittFiltrationCriterion)
     (ground_relation_selected_slots hSub ρ x v A (by linarith)) I' I
   rw [mem_weighted_coeff_submodule_iff] at hmem
   have hd := hmem d
-  rw [hEPrime, weight_eq_mul_sum_slotDegree] at hd
+  rw [hWeightEq2, weight_eq_mul_sum_slotDegree] at hd
   unfold scaledWeightFiltration6 at hd
   split_ifs at hd with hc
   · have hT : (0 : ℤ) ≤ ∑ a ∈ A, (slotDegree p I a : ℤ) := Finset.sum_nonneg fun _ _ => by positivity
@@ -235,9 +235,9 @@ theorem mem_rescaledEvaluatedFiltration_iff {w : η → WittVector p S} {c : ℕ
     f ∈ scaledEvaluatedFiltration p m K w c n ↔ ∀ d, f.coeff d ∈ evalSpace p K (m + 1) w ((c : ℝ) * n / (p : ℝ) ^ m) :=
   Iff.rfl
 
-theorem rescaledEvaluatedFiltration_laws [CharP K p] (hSL : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) (c : ℕ) :
+theorem rescaledEvaluatedFiltration_laws [CharP K p] (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) (c : ℕ) :
     IsMultiplicativeFiltration (scaledEvaluatedFiltration p m K (μ := μ) w c) := by
-  obtain ⟨hmono, h1, hmul, -⟩ := hSL p K (m + 1) η S w
+  obtain ⟨hmono, h1, hmul, -⟩ := hAssume2 p K (m + 1) η S w
   refine coeffwiseFiltration_isMultiplicative (fun U a b hab => hmono ?_) ?_ (fun a b U U' => ?_)
   · have : (a : ℝ) ≤ b := by exact_mod_cast hab
     gcongr
@@ -260,11 +260,11 @@ theorem C_mem_rescaledEvaluatedFiltration {w : η → WittVector p S} {c : ℕ} 
   · exact hs
   · exact zero_mem _
 
-theorem X_mem_rescaledEvaluatedFiltration [CharP K p] (hSL : PeriodRepresentation.weightedSpanLawsStatement) {w : η → WittVector p S} {c : ℕ} {n : ℤ}
+theorem X_mem_rescaledEvaluatedFiltration [CharP K p] (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) {w : η → WittVector p S} {c : ℕ} {n : ℤ}
     (hn : 0 ≤ n) (v : CoordIndex fun _ : μ => m + 1) :
         (X v : CoordPolynomial S fun _ : μ => m + 1) ∈ scaledEvaluatedFiltration p m K w c n := by
   classical
-  obtain ⟨hmono, h1, -⟩ := hSL p K (m + 1) η S w
+  obtain ⟨hmono, h1, -⟩ := hAssume2 p K (m + 1) η S w
   rw [mem_rescaledEvaluatedFiltration_iff]
   intro d
   rw [coeff_X']
@@ -296,11 +296,11 @@ theorem ground_relation_of_coeff_mem_rescaled (w : η → WittVector p S) (c : �
     ring
   · exact zero_mem _
 
-theorem coeff_mem_of_weightedSpanBound (hSL : PeriodRepresentation.weightedSpanLawsStatement) {w : η → WittVector p S} {c : ℕ}
+theorem coeff_mem_of_weightedSpanBound (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) {w : η → WittVector p S} {c : ℕ}
     {a : WittVector p S} (ha : WittWeightBound p K (m + 1) w c a) {j : ℕ} (hj : j ≤ m) :
     a.coeff j ∈ evalSpace p K (m + 1) w
       ((c : ℝ) * ((p : ℝ) ^ j * (2 * j - ((-1 : ℤ) : ℝ))) / (p : ℝ) ^ m) := by
-  obtain ⟨hmono, -⟩ := hSL p K (m + 1) η S w
+  obtain ⟨hmono, -⟩ := hAssume2 p K (m + 1) η S w
   refine hmono ?_ (ha j (Nat.lt_succ_of_le hj))
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   rw [div_le_div_iff₀ (pow_pos hp _) (pow_pos hp _)]
@@ -309,7 +309,7 @@ theorem coeff_mem_of_weightedSpanBound (hSL : PeriodRepresentation.weightedSpanL
     _ ≤ c * p ^ j * p ^ m * p * (2 * j + 1) := by gcongr; linarith
     _ = c * (p ^ j * (2 * j - ((-1 : ℤ) : ℝ))) * p ^ (m + 1) := by push_cast; ring
 
-theorem coeff_mem_coord_filtration (hSL : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {η : Type}
+theorem coeff_mem_coord_filtration (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {η : Type}
     (w : η → WittVector p S) {c k : ℕ}
     (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (x : CoordinateFamily p (σ ⊕ ν) S)
     (v : Matrix (σ ⊕ ν) κ (WittVector p S)) (A : Finset κ) (I' : WittMultiIndex fun _ : σ ⊕ ν => m + 1)
@@ -320,8 +320,8 @@ theorem coeff_mem_coord_filtration (hSL : PeriodRepresentation.weightedSpanLawsS
     ((ev (CoordPolynomial S fun _ : ν × A => m + 1) (fun _ : σ ⊕ ν => m + 1) (formalWittSubstitution ρ x v A)
       (monomial I' 1)).coeff I).coeff d ∈ evalSpace p K (m + 1) w ((c + k + 2) ^ 4 : ℕ) := by
   classical
-  have hΦ : IsMultiplicativeFiltration (scaledEvaluatedFiltration p m K (μ := ν × A) w c) := rescaledEvaluatedFiltration_laws hSL w c
-  obtain ⟨hmono, h1, -⟩ := hSL p K (m + 1) η S w
+  have hΦ : IsMultiplicativeFiltration (scaledEvaluatedFiltration p m K (μ := ν × A) w c) := rescaledEvaluatedFiltration_laws hAssume2 w c
+  obtain ⟨hmono, h1, -⟩ := hAssume2 p K (m + 1) η S w
   have hMulVal : ∀ {γ γ' δ : ℤ} {a b : WittVector p (AuxiliaryWittPolynomial2 m S ν κ A)}, δ ≤ γ + γ' →
       GroundRelation p m (scaledEvaluatedFiltration p m K (μ := ν × A) w c) 0 γ a →
       GroundRelation p m (scaledEvaluatedFiltration p m K (μ := ν × A) w c) 0 γ' b →
@@ -341,10 +341,10 @@ theorem coeff_mem_coord_filtration (hSL : PeriodRepresentation.weightedSpanLawsS
     ground_relation_of_coeff_mem_rescaled w c A _ id (fun r => by simp [MvPolynomial.algebraMap_apply]) s hs
   have hX : ∀ l, GroundRelation p m (scaledEvaluatedFiltration p m K (μ := ν × A) w c) 0 (-1)
       (WittVector.map (algebraMap S (AuxiliaryWittPolynomial2 m S ν κ A)) (x l)) := fun l =>
-    hS _ fun j hj => coeff_mem_of_weightedSpanBound hSL (hx l).1 hj
+    hS _ fun j hj => coeff_mem_of_weightedSpanBound hAssume2 (hx l).1 hj
   have hV : ∀ l a, GroundRelation p m (scaledEvaluatedFiltration p m K (μ := ν × A) w c) 0 (-1)
       (WittVector.map (algebraMap S (AuxiliaryWittPolynomial2 m S ν κ A)) (v l a)) := fun l a =>
-    hS _ fun j hj => coeff_mem_of_weightedSpanBound hSL ((hx l).2 a) hj
+    hS _ fun j hj => coeff_mem_of_weightedSpanBound hAssume2 ((hx l).2 a) hj
   have hu : ∀ a : κ, GroundRelation p m (scaledEvaluatedFiltration p m K (μ := ν × A) w c) 0 0
       (wittVariables p (fun _ : κ => m + 1) (CoordPolynomial S fun _ : ν × A => m + 1) a) := fun a =>
     GroundRelation.wittVariables hΦ a fun j _ => by
@@ -355,7 +355,7 @@ theorem coeff_mem_coord_filtration (hSL : PeriodRepresentation.weightedSpanLawsS
       (WittVector.map C (formalDirectionalDerivative (m := m) ρ x v A q)) := fun q =>
     GroundRelation.map_C2 (κ := κ) (ω := 0) _ fun j hj => by
       rw [formalDirectionalDerivative, WittVector.coeff_mk, dif_pos (Nat.lt_succ_of_le hj)]
-      refine X_mem_rescaledEvaluatedFiltration hSL ?_ _
+      refine X_mem_rescaledEvaluatedFiltration hAssume2 ?_ _
       have : (0 : ℤ) ≤ (p : ℤ) ^ j * j := by positivity
       nlinarith
   have hfr : ∀ l, GroundRelation p m (scaledEvaluatedFiltration p m K (μ := ν × A) w c) 0 (-1) (liftedLinearIncrement (m := m) v A l) :=

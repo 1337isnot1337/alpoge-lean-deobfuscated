@@ -1,0 +1,34 @@
+/- Reading edition
+Combines included directions, intersection pairing existence and leading divisor estimates
+into a global bound obtained from a local drop, through an encoded chain of intermediate
+lemmas.
+-/
+
+import P.SurfaceInequalities.W.WideScaleChainAssembly
+import P.SurfaceInequalities.W.WideScaleDirectionsAssembly
+import P.SurfaceInequalities.L.LastRowPairingIdentities
+import P.SurfaceInequalities.T.TensorExtensionStepProof
+import P.SurfaceInequalities.L.LocalSpanRescalingAndSerreStep
+import P.SurfaceInequalities.S.ScaledUnitVectorMembership
+import P.SurfaceInequalities.S.ScaledDropEstimateAssembly
+import P.SurfaceInequalities.W.WeightedDivisorPairingLinearity
+import P.SurfaceInequalities.P.PackageDropBoundProof
+import P.SurfaceInequalities.L.LiftStepAlgebra
+import P.SurfaceInequalities.P.PrefixScaleBoundAssembly
+import P.SurfaceInequalities.G.GapMonotonicityScaling
+import P.SurfaceInequalities.F.FamiliesFinalGlobalAssembly
+import P.SurfaceInequalities.P.PlainFactsAndLargeDefect
+import P.SurfaceInequalities.F.FiniteSupDivisorClosure
+import P.SurfaceInequalities.T.TwistedCoordinateSeparation
+import P.SurfaceInequalities.E.ExponentAndJacobianPowerSteps
+
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.LocalDropAssembly.IsAdmissible9
+
+theorem global_bound_of_directions : AuxiliaryHypotheses → IntersectionPairingExistence → LeadingDivisorExistence → LeadingDivisorQuadraticBound → GlobalBoundOfLocalDrop :=
+  global_bound_of_auxiliary_estimates exponent_choice_holds base_indicator_bound_holds differential_powers_of_jacobian_holds separated_by_points_proof lift_step_proof lift_step_holds2 prefix_scale_bound_holds scaled_drop_estimate_holds scale_constraint_step_holds package_drop_bound_proof weighted_divisor_step_holds shift_compatible_holds
+    gap_change_proof monotonicity_proof scaling_invariance_proof plain_facts_proof large_defect_reduction2 growth_approximation_of_inputs growth_bound_of_local_witnesses pointed_curve_existence_of_inputs logarithmic_data_of_extension_inputs finite_sup_bounded_closure finite_span_combination wide_scale_reduction_of_inputs nef_pairing_proof no_concentration_proof
+
+theorem done : GaloisBasis → ProjectiveLineToolkit → hasBasicBound.logDifferentialDependence → IntersectionPairingExistence → LeadingDivisorExistence → LeadingDivisorQuadraticBound → GlobalBoundOfLocalDrop :=
+  fun k hArg hArgNext => global_bound_of_directions (includeDirections k hArg hArgNext)
+
+end ArithmeticCore.BogomolovMiyaokaYauTheory.LocalDropAssembly.IsAdmissible9

@@ -109,13 +109,13 @@ theorem HasPolarizedPeriodMaps.exists_theta_proportional (s : HasPolarizedPeriod
     simp only [T, LinearMap.smul_apply, symplectic_smul_left, symplectic_smul_right,
       ← Finset.mul_sum, sum_sym_realPeriodMap2 hΦ]
     field_simp
-  have holomorphic := IsThetaForm.abelianProd hPeriod12 (fun _ => hW) (fun _ =>
+  have hApplied := IsThetaForm.abelianProd hPeriod12 (fun _ => hW) (fun _ =>
     hW.theta_is_theta_form.twisted_translate hW (boundedToRealPair β)) T (fun i =>
       ((k : ℝ)⁻¹ : ℝ) • A i)
     (fun i a => by
       rw [LinearMap.smul_apply, period_map_smul, period_eval_realPeriodMap _ (hA i),
         smul_mulVec]; rfl) form
-  choose c hc using torsion_fourier_sum_eq_smul_theta (m := 2 * k) hPeriod12 (even_two_mul k) holomorphic fun l =>
+  choose c hc using torsion_fourier_sum_eq_smul_theta (m := 2 * k) hPeriod12 (even_two_mul k) hApplied fun l =>
     funext fun x => by
     obtain ⟨w, hw⟩ := smul_torsion_point_is_lattice β
     have shift (i) :
@@ -220,12 +220,12 @@ theorem logHeight_le_bound2 :
   have ne : κ • (i' ∘ w) ≠ 0 := fun q => thetaNullValues_ne_zero hW (M := 8) (by decide) (by
     decide) (funext fun b => by
     rw [thetaNull_eight_eq_phase_mul hW, e, q, Pi.zero_apply, mul_zero])
-  have kappa := left_ne_zero_of_smul ne
+  have hLeftNe := left_ne_zero_of_smul ne
   have := NeZero.mk (mul_ne_zero two_ne_zero k₀)
   have key := logHeight_ratio_bound_of_theta_relations (δ := BoundedCoordinatePair (Fin h) 2) (ε := BoundedCoordinatePair (Fin g)
     (2 * k)) z.i i' (y := z.y) (w := w)
     (fun q => ne (by ext; simp [q])) (θ := κ⁻¹ • thetaNullValue (2 * M * k * k) W)
-    (smul_ne_zero (inv_ne_zero kappa) (thetaNullValues_ne_zero hW (even_iff_two_dvd.2 two) M₀)) (m := 2 ^ h)
+    (smul_ne_zero (inv_ne_zero hLeftNe) (thetaNullValues_ne_zero hW (even_iff_two_dvd.2 two) M₀)) (m := 2 ^ h)
       (n := r)
     (by positivity) (c := κ⁻¹ ^ r * (c * μ)) (by positivity) (fun b => by
       obtain ⟨u, s, t, hu, q⟩ := thetaNull_pow_four_eq_sum hW M₀ two b

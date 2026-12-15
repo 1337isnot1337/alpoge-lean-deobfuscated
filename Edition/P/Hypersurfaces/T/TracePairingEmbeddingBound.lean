@@ -47,7 +47,7 @@ lemma TraceEmbeddings.norm_embedding_le_twice_of_trace_bound (L : Type) [Field L
     fun σ => by
       rw [← hc, map_sum]
       simp only [map_mul, ComplexEmbedding.conjugate_coe_eq, Complex.conj_conj]
-  have hTailBound : ‖fun σ : L →+* ℂ => ∑ i, ((c i).re : ℂ) * σ (integralBasis L i)‖ ≤ 1 :=
+  have hReNorm : ‖fun σ : L →+* ℂ => ∑ i, ((c i).re : ℂ) * σ (integralBasis L i)‖ ≤ 1 :=
     (pi_norm_le_iff_of_nonneg zero_le_one).2 fun σ => by
       have h1 : ∑ i, ((c i).re : ℂ) * σ (integralBasis L i) = (w σ + conj (w (ComplexEmbedding.conjugate σ))) / 2 := by
         rw [← hc σ, ← hc' σ, ← Finset.sum_add_distrib, Finset.sum_div]
@@ -58,7 +58,7 @@ lemma TraceEmbeddings.norm_embedding_le_twice_of_trace_bound (L : Type) [Field L
       rw [Complex.norm_conj] at h2
       rw [h1, norm_div, Complex.norm_two]
       linarith [hw σ, hw (ComplexEmbedding.conjugate σ)]
-  have hMapAux4 : ‖fun σ : L →+* ℂ => ∑ i, ((c i).im : ℂ) * σ (integralBasis L i)‖ ≤ 1 :=
+  have hImNorm : ‖fun σ : L →+* ℂ => ∑ i, ((c i).im : ℂ) * σ (integralBasis L i)‖ ≤ 1 :=
     (pi_norm_le_iff_of_nonneg zero_le_one).2 fun σ => by
       have h1 : ∑ i, ((c i).im : ℂ) * σ (integralBasis L i) =
           (w σ - conj (w (ComplexEmbedding.conjugate σ))) / (2 * Complex.I) := by
@@ -70,8 +70,8 @@ lemma TraceEmbeddings.norm_embedding_le_twice_of_trace_bound (L : Type) [Field L
       rw [Complex.norm_conj] at h2
       rw [h1, norm_div, norm_mul, Complex.norm_two, Complex.norm_I, mul_one]
       linarith [hw σ, hw (ComplexEmbedding.conjugate σ)]
-  have h1 := (TraceEmbeddings.norm_sum_embeddings_le_of_trace_bound (integralBasis L) y A h fun i => (c i).re).trans (mul_le_of_le_one_right hA hTailBound)
-  have h2 := (TraceEmbeddings.norm_sum_embeddings_le_of_trace_bound (integralBasis L) y A h fun i => (c i).im).trans (mul_le_of_le_one_right hA hMapAux4)
+  have h1 := (TraceEmbeddings.norm_sum_embeddings_le_of_trace_bound (integralBasis L) y A h fun i => (c i).re).trans (mul_le_of_le_one_right hA hReNorm)
+  have h2 := (TraceEmbeddings.norm_sum_embeddings_le_of_trace_bound (integralBasis L) y A h fun i => (c i).im).trans (mul_le_of_le_one_right hA hImNorm)
   have h3 : ι y = ∑ σ : L →+* ℂ, (∑ i, ((c i).re : ℂ) * σ (integralBasis L i)) * σ y +
       Complex.I * ∑ σ : L →+* ℂ, (∑ i, ((c i).im : ℂ) * σ (integralBasis L i)) * σ y := by
     rw [← hy, Finset.mul_sum, ← Finset.sum_add_distrib]

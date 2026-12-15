@@ -98,31 +98,31 @@ def CircleSupportFromDerivativeIntegral : Prop := PeriodicDerivativeIntegralZero
 def EigenfunctionMomentsFromFourier : Prop := FourierMomentExpansion → FiniteFourierReconstruction → EigenfunctionCircleSupport → ∀ K, HasExpSumMomentBound K → HasEigenfunctionMomentBound K
 
 structure CoreInputs : Prop where
-  weightNormalization : WeightNormalizationAndRestriction
+  sourceData : WeightNormalizationAndRestriction
   rootData4 : PairBoundAndMinimum
   square : FiberSquareSumBound
   lowerData : SubsumBoundFromFiberSquares
-  norm_proj_sq_le : WeightedCutAveraging
+  cutAveraging : WeightedCutAveraging
   periodData2 : QuarterBoundFromCutAveraging
   cover : PeriodRepresentation
-  nonneg_of_cut_nonneg_min_transitive : ValuationCutRepresentation
-  hSumEq6 : ZeroSumValuationExtrema
+  coverData3 : ValuationCutRepresentation
+  valuationExtrema : ZeroSumValuationExtrema
   valuation3 : LargeCoordinatesFromExtrema
   gapPair : ValuationGapPairWitness
   sparseGap : SparseGapFromExtrema
-  support_dichotomy_from_gap_bounds : SupportDichotomyFromGapBounds
+  supportDichotomy : SupportDichotomyFromGapBounds
   fiberData3 : TripleBoundFromRestriction
   scoreBound : ScoreBoundFromSubsumFibers
   rangeBound2 : RangeBoundFromDichotomy
   relativeBound : RelativeBoundFromRanges
   translatedBound : TranslatedBoundFromRelativeBound
-  DegreeEstimates3 : ExplicitParameterEstimates
+  closureData : ExplicitParameterEstimates
   countData : ImprovementFromCutEstimates
-  main_theorem5 : UniformBoundFromImprovement
+  uniformBound6 : UniformBoundFromImprovement
   local_pair_bound_from_frames : LocalPairBoundFromFrames
   polyCount : PolynomialCountFromGrowth
   gridPoint3 : GridPointFromPolynomialCount
-  hA8 : DegreeEstimates
+  heightData4 : DegreeEstimates
   growth7 : QuadraticDiscriminantBound
   quadCount : QuadraticCountFromGrowth
   pairTransfer : PairTransferFromDegreeEstimates
@@ -141,15 +141,15 @@ structure CoreInputs : Prop where
 
 theorem CoreInputs.uniform_coordinate_bounds_of_estimates (s : CoreInputs) : UniformCoordinateBoundsOfValuationBounds :=
   have d := s.lowerData s.square
-  s.main_theorem5 s.rootData4 (s.countData s.weightNormalization d (s.periodData2 s.norm_proj_sq_le) s.cover s.nonneg_of_cut_nonneg_min_transitive s.DegreeEstimates3
-    (s.translatedBound (s.relativeBound s.weightNormalization d (s.rangeBound2 (s.support_dichotomy_from_gap_bounds s.gapPair (s.sparseGap s.hSumEq6))
-      (s.fiberData3 s.weightNormalization) (s.scoreBound s.weightNormalization d (s.valuation3 s.hSumEq6))))))
+  s.uniformBound6 s.rootData4 (s.countData s.sourceData d (s.periodData2 s.cutAveraging) s.cover s.coverData3 s.closureData
+    (s.translatedBound (s.relativeBound s.sourceData d (s.rangeBound2 (s.supportDichotomy s.gapPair (s.sparseGap s.valuationExtrema))
+      (s.fiberData3 s.sourceData) (s.scoreBound s.sourceData d (s.valuation3 s.valuationExtrema))))))
 
 theorem CoreInputs.effective_height_results (s : CoreInputs) (additionLawsExistIff : GrowthClosureProperties) (sizes : PolynomialBoundProperties) {G : ℕ → ℕ} (h : Good G)
     (frames : DegreeBoundStatement G G) :
     HasEnergyBound (jump2 G) ∧ HasExpSumMomentBound (jump2 G) ∧ HasEigenfunctionMomentBound (jump2 G) := by
-  have weightedAdditiveEnergy := s.transfer12 additionLawsExistIff s.hA8 s.circleEllipse s.embed s.transfer s.uniform_coordinate_bounds_of_estimates G h
-    (s.pairCount2 additionLawsExistIff sizes s.hA8 s.growth7 (s.pairTransfer s.hA8) s.heightBounds G h
+  have weightedAdditiveEnergy := s.transfer12 additionLawsExistIff s.heightData4 s.circleEllipse s.embed s.transfer s.uniform_coordinate_bounds_of_estimates G h
+    (s.pairCount2 additionLawsExistIff sizes s.heightData4 s.growth7 (s.pairTransfer s.heightData4) s.heightBounds G h
       (s.local_pair_bound_from_frames sizes G frames) (s.gridPoint3 additionLawsExistIff sizes G h (s.polyCount additionLawsExistIff G h))
       (s.quadCount additionLawsExistIff G h))
   obtain ⟨lt, -, -, mono, -, -, -, -, le, -⟩ := additionLawsExistIff G h

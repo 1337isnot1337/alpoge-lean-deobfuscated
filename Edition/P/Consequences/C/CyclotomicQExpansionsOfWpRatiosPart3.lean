@@ -41,40 +41,39 @@ theorem exists_cyclotomic_q_expansion_wp_ratio (p : ℕ) [Fact p.Prime] (a b : F
   have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.2 pi_ne_zero
   have hc : c ≠ 0 := neg_ne_zero.2 (mul_ne_zero (by norm_num) (pow_ne_zero _ hπ))
   set D := torsionVectorSeries p a - torsionVectorSeries p b with hDDef2
-  obtain ⟨d, hdNonneg, hd⟩ := inv_discriminant_integral_qSeries p hp
-  set hInvol := PowerSeries.map (Int.castRingHom ℂ) d with hSeriesMap
-  have hS := ((torsionWeierstrassP_series_expansion p a ha).sub2 (torsionWeierstrassP_series_expansion p b hb)).const_mul2
-      ((p : ℂ) ^ 2 / c)
-  have hFactorEq11 : PowerSeries.C ((p : ℂ) ^ 2 / c) *
+  obtain ⟨d, hdCoeff, hd⟩ := inv_discriminant_integral_qSeries p hp
+  set dComplex := PowerSeries.map (Int.castRingHom ℂ) d with hSeriesMap
+  have hS := ((torsionWeierstrassP_series_expansion p a ha).sub2 (torsionWeierstrassP_series_expansion p b hb)).const_mul2 ((p : ℂ) ^ 2 / c)
+  have hScaledDiff : PowerSeries.C ((p : ℂ) ^ 2 / c) *
       (PowerSeries.C c * torsionVectorSeries p a - PowerSeries.C c * torsionVectorSeries p b) =
       PowerSeries.C ((p : ℂ) ^ 2) * D := by
     rw [hDDef2, ← mul_sub, ← mul_assoc, ← map_mul, div_mul_cancel₀ _ hc]
-  rw [hFactorEq11] at hS
+  rw [hScaledDiff] at hS
   have hT := (hS.pow hp 12).mul hp (hd.mul hp hd)
-  refine ⟨(PowerSeries.C ((p : ℂ) ^ 2) * D) ^ 12 * (hInvol * hInvol), ?_⟩
+  refine ⟨(PowerSeries.C ((p : ℂ) ^ 2) * D) ^ 12 * (dComplex * dComplex), ?_⟩
   obtain ⟨r, m, y, hy, -, hz, hlead⟩ := torsion_series_sub_leading_coeff p a b ha hb hab hab'
   obtain ⟨D', hD'⟩ := (PowerSeries.X_pow_dvd_iff (n := r) (φ := D)).2 hz
-  have hCoeffEq6 : PowerSeries.coeff r D = PowerSeries.constantCoeff D' := by
+  have hCoeffEq : PowerSeries.coeff r D = PowerSeries.constantCoeff D' := by
     rw [hD', ← PowerSeries.coeff_zero_eq_constantCoeff_apply, ← PowerSeries.coeff_X_pow_mul D' r 0,
       zero_add]
-  have hDistNonneg : PowerSeries.constantCoeff hInvol = 1 := by
+  have hConstOne : PowerSeries.constantCoeff dComplex = 1 := by
     rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, hSeriesMap, PowerSeries.coeff_map,
-      PowerSeries.coeff_zero_eq_constantCoeff_apply, hdNonneg, map_one]
-  set G := (PowerSeries.C ((p : ℂ) ^ 2) * D') ^ 12 * (hInvol * hInvol) with hGDef
-  have hβ : (PowerSeries.C ((p : ℂ) ^ 2) * D) ^ 12 * (hInvol * hInvol) = PowerSeries.X ^ (12 * r) * G := by
+      PowerSeries.coeff_zero_eq_constantCoeff_apply, hdCoeff, map_one]
+  set G := (PowerSeries.C ((p : ℂ) ^ 2) * D') ^ 12 * (dComplex * dComplex) with hGDef
+  have hβ : (PowerSeries.C ((p : ℂ) ^ 2) * D) ^ 12 * (dComplex * dComplex) = PowerSeries.X ^ (12 * r) * G := by
     rw [hD', hGDef]
     ring
-  have hSeriesMemRange : hInvol ∈ (PowerSeries.map (cyclotomicIntegers p).subtype).range :=
+  have hMemRange : dComplex ∈ (PowerSeries.map (cyclotomicIntegers p).subtype).range :=
     mem_map_range_of_coeff_mem fun n => by
       rw [hSeriesMap, PowerSeries.coeff_map]
       exact intCast_mem _ _
-  have hScaledDMemRange :
+  have hScaledMem :
       PowerSeries.C ((p : ℂ) ^ 2) * D ∈ (PowerSeries.map (cyclotomicIntegers p).subtype).range :=
     mem_map_range_of_coeff_mem fun n => by
       rw [PowerSeries.coeff_C_mul]
       exact p_sq_mul_coeff_sub_mem p a b ha hb n
   refine ⟨12 * r, 24 + 12 * m, y ^ 12,
-    coeff_mem_of_mem_map_range (mul_mem (pow_mem hScaledDMemRange 12) (mul_mem hSeriesMemRange hSeriesMemRange)), ?_,
+    coeff_mem_of_mem_map_range (mul_mem (pow_mem hScaledMem 12) (mul_mem hMemRange hMemRange)), ?_,
     pow_mem hy 12, fun N hN => ?_, ?_⟩
   · convert hT using 2
     · ring
@@ -88,7 +87,7 @@ theorem exists_cyclotomic_q_expansion_wp_ratio (p : ℕ) [Fact p.Prime] (a b : F
   · have hX := PowerSeries.coeff_X_pow_mul G (12 * r) 0
     rw [zero_add] at hX
     rw [hβ, hX, PowerSeries.coeff_zero_eq_constantCoeff_apply, hGDef]
-    simp only [map_mul, map_pow, PowerSeries.constantCoeff_C, hDistNonneg, mul_one, ← hCoeffEq6]
+    simp only [map_mul, map_pow, PowerSeries.constantCoeff_C, hConstOne, mul_one, ← hCoeffEq]
     calc _ = ((p : ℂ) ^ 2 * (PowerSeries.coeff r D * y)) ^ 12 := by ring
       _ = _ := by rw [show PowerSeries.coeff r D * y = (p : ℂ) ^ m from hlead]; ring
 

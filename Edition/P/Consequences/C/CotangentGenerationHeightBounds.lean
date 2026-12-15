@@ -22,7 +22,7 @@ structure CotangentGenerators (ρ : ι → MvPolynomial (Fin (r + 1)) k) where
   homogeneous : ∀ a b l, (c a b l).IsHomogeneous M
   glue : ∀ (L : Type) [Field L] [Algebra k L] (x y : Fin (r + 1) → L), IsTangentData ρ x y → ∀ a b b',
     x b' ^ (M + 1) * ∑ l, aeval x (c a b l) * y l = x b ^ (M + 1) * ∑ l, aeval x (c a b' l) * y l
-  mvPolynomial_of_separately_polynomial : ∀ (L : Type) [Field L] [Algebra k L] (x y : Fin (r + 1) → L), IsTangentData ρ x y →
+  relationIff : ∀ (L : Type) [Field L] [Algebra k L] (x y : Fin (r + 1) → L), IsTangentData ρ x y →
     ((∀ a b, ∑ l, aeval x (c a b l) * y l = 0) ↔ ∃ t : L, y = t • x)
 
 def CotangentGenerators.Closed2 {ρ : ι → MvPolynomial (Fin (r + 1)) k} (ω : CotangentGenerators ρ) : Prop :=

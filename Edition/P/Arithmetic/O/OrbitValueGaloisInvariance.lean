@@ -41,7 +41,7 @@ theorem weighted_orbit_sum_eigenidentity {L : Type} [Field L] [NumberField L] {d
     _ = ∑ j ∈ Finset.range d.factorial, f j := by linear_combination -h1 + h2 + hfN
 
 theorem orbit_value_invariance : OrbitValueInvariance := by
-  intro L _ _ d ζ x γ b hζ hPointwise2 hγ
+  intro L _ _ d ζ x γ b hζ hx hγ
   have hsum := weighted_orbit_sum_eigenidentity ζ x γ b.perm b.coord b.start (b.permIndex2 : ℕ) hζ hγ
   have hb : b.base_proof ζ x = (∑ j ∈ Finset.range d.factorial,
       ζ ^ (j * (b.permIndex2 : ℕ)) * coordinateTransform2 b.coord (x ((b.perm ^ j) b.start))) +
@@ -50,7 +50,7 @@ theorem orbit_value_invariance : OrbitValueInvariance := by
   · simp only [OrbitIndex.val, hb, hs, Bool.false_eq_true, if_false, add_zero, map_pow]
     conv_rhs => rw [← hsum, mul_pow, ← pow_mul, mul_comm (b.permIndex2 : ℕ), pow_mul, hζ.pow_eq_one, one_pow,
       one_mul]
-  · have hk : (b.permIndex2 : ℕ) = 0 := hPointwise2 hs
+  · have hk : (b.permIndex2 : ℕ) = 0 := hx hs
     rw [hk, pow_zero, one_mul] at hsum
     simp only [OrbitIndex.val, hb, hs, if_true, map_pow, map_add, map_one, hk, hsum]
 end ArithmeticCore.UniformSelection.PolyNorms

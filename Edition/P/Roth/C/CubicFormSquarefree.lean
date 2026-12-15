@@ -22,13 +22,13 @@ theorem cubic_xy_sum_squarefree : SquarefreeHomogeneousForm 3 (X 0 * X 1 * (X 0 
   have h0 : Irreducible (X 0 : MvPolynomial (Fin 2) ℚ) := X_prime.irreducible
   have h1 : Irreducible (X 1 : MvPolynomial (Fin 2) ℚ) := X_prime.irreducible
   have hs : Irreducible (X 0 + X 1 : MvPolynomial (Fin 2) ℚ) := by
-    have hNonzero : (X 0 + X 1 : MvPolynomial (Fin 2) ℚ) ≠ 0 := fun h => by
+    have hTraceEmbed : (X 0 + X 1 : MvPolynomial (Fin 2) ℚ) ≠ 0 := fun h => by
       have h' := congrArg (eval ![1, 0]) h
       simp at h'
     refine irreducible_of_totalDegree_eq_one
-      (((isHomogeneous_X _ _).add (isHomogeneous_X _ _)).totalDegree hNonzero) fun x hx => ?_
+      (((isHomogeneous_X _ _).add (isHomogeneous_X _ _)).totalDegree hTraceEmbed) fun x hx => ?_
     rcases eq_or_ne x 0 with rfl | hx0
-    · exact absurd (MvPolynomial.ext _ _ fun i => (zero_dvd_iff.mp (hx i)).trans (by simp)) hNonzero
+    · exact absurd (MvPolynomial.ext _ _ fun i => (zero_dvd_iff.mp (hx i)).trans (by simp)) hTraceEmbed
     · exact hx0.isUnit
   refine squarefree_mul_iff.mpr ⟨IsRelPrime.mul_left (h0.isRelPrime_iff_not_dvd.mpr ?_)
     (h1.isRelPrime_iff_not_dvd.mpr ?_), squarefree_mul_iff.mpr ⟨h0.isRelPrime_iff_not_dvd.mpr ?_,

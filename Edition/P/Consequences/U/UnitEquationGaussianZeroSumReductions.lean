@@ -42,9 +42,9 @@ def pairWeight {n : ℕ} (S : Finset (HeightOneSpectrum (𝓞 F))) (a : Fin n �
   (∑ᶠ (v : HeightOneSpectrum (𝓞 F)) (_ : v ∉ S ∧ ∃ i, v.valuation F (a i) ≠ 1),
     log (Ideal.absNorm v.asIdeal)) / finrank ℚ F
 
-def heightWindowSolutions {n : ℕ} (CellAssignment : Finset (HeightOneSpectrum (𝓞 F))) (V κ : ℝ) :
+def heightWindowSolutions {n : ℕ} (badPrimes3 : Finset (HeightOneSpectrum (𝓞 F))) (V κ : ℝ) :
     Set (Fin n → F) :=
-  {t | (∀ i, IsSUnit CellAssignment (t i)) ∧ ∑ i, t i = 1 ∧ V ≤ normalizedLogHeight2 t ∧ normalizedLogHeight2 t ≤ κ * V}
+  {t | (∀ i, IsSUnit badPrimes3 (t i)) ∧ ∑ i, t i = 1 ∧ V ≤ normalizedLogHeight2 t ∧ normalizedLogHeight2 t ≤ κ * V}
 
 end AuxLemmas13
 
@@ -99,18 +99,18 @@ namespace PolynomialLinearSystemHeight
 
 def HeightWindowHyperplaneCover : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (n : ℕ) (κ : ℝ), ∃ B : ℕ,
-    ∀ (V : ℝ) (CellAssignment : Finset (HeightOneSpectrum (𝓞 F))), 1 ≤ V → normalizedLogNormSum2 CellAssignment ≤ κ * V →
-      CoveredByHyperplanes (heightWindowSolutions (n := n) CellAssignment V κ) B
+    ∀ (V : ℝ) (badPrimes3 : Finset (HeightOneSpectrum (𝓞 F))), 1 ≤ V → normalizedLogNormSum2 badPrimes3 ≤ κ * V →
+      CoveredByHyperplanes (heightWindowSolutions (n := n) badPrimes3 V κ) B
 
 def PairHeightImpliesHyperplaneCover : Prop := PairHeightConjecture → HeightWindowHyperplaneCover
 
 def WeightedCoveringLemma : Prop :=
   ∀ β > (0 : ℝ), ∀ (ι α : Type) (S : Finset ι) (ω : ι → ℝ), (∀ i ∈ S, 0 < ω i) →
     ∀ T : α → Finset ι, (∀ x, T x ⊆ S) →
-      ∃ (m : ℕ) (component2 : α → Fin m) (V : Fin m → ℝ) (U : Fin m → Finset ι),
+      ∃ (m : ℕ) (classIdx : α → Fin m) (V : Fin m → ℝ) (U : Fin m → Finset ι),
         m ≤ 1 + S.card ^ 2 * ∑ j ∈ Finset.range (⌊2 * β * S.card⌋₊ + 1), S.card.choose j ∧
         ∀ j, 0 ≤ V j ∧ ∑ i ∈ U j, ω i ≤ (2 + 1 / β) * V j ∧
-          ∀ x, component2 x = j → V j ≤ ∑ i ∈ T x, ω i ∧ T x ⊆ U j
+          ∀ x, classIdx x = j → V j ≤ ∑ i ∈ T x, ω i ∧ T x ⊆ U j
 
 def BinomialSubexponential : Prop :=
   ∀ η > (0 : ℝ), ∃ β > (0 : ℝ), ∃ C : ℝ, ∀ s : ℕ,

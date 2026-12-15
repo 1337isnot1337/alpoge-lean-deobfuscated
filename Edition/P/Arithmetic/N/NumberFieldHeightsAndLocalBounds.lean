@@ -137,12 +137,12 @@ theorem abs_log_finite_le_finrank_mul_ht (w : FinitePlace F) (y : F) : |Real.log
 theorem exists_common_denominator_log_le3 {α : Type*} [Fintype α] (y : α → F) :
     ∃ N : ℕ, 0 < N ∧ Real.log N ≤ finrank ℚ F * ∑ i, ht (y i) ∧
       ∀ w : FinitePlace F, w (N : F) * ∏ i, max 1 (w (y i)) ≤ 1 := by
-  choose n hnNonneg hnle hint using fun i ↦ exists_nat_le_mulHeight₁ (y i)
-  refine ⟨∏ i, n i, Finset.prod_pos fun i _ ↦ Nat.pos_of_ne_zero (hnNonneg i), ?_, fun w ↦ ?_⟩
-  · rw [Nat.cast_prod, Real.log_prod fun i _ ↦ by exact_mod_cast hnNonneg i, Finset.mul_sum]
+  choose n hNeZero87 hnle hint using fun i ↦ exists_nat_le_mulHeight₁ (y i)
+  refine ⟨∏ i, n i, Finset.prod_pos fun i _ ↦ Nat.pos_of_ne_zero (hNeZero87 i), ?_, fun w ↦ ?_⟩
+  · rw [Nat.cast_prod, Real.log_prod fun i _ ↦ by exact_mod_cast hNeZero87 i, Finset.mul_sum]
     refine Finset.sum_le_sum fun i _ ↦ ?_
     rw [← log_height_eq_finrank_mul_ht5, Height.logHeight₁_eq_log_mulHeight₁]
-    exact Real.log_le_log (by exact_mod_cast Nat.pos_of_ne_zero (hnNonneg i)) (hnle i)
+    exact Real.log_le_log (by exact_mod_cast Nat.pos_of_ne_zero (hNeZero87 i)) (hnle i)
   · rw [Nat.cast_prod, map_prod, ← Finset.prod_mul_distrib]
     refine Finset.prod_le_one₀ (fun i _ ↦ by positivity) fun i _ ↦ ?_
     rw [mul_max_of_nonneg _ _ (apply_nonneg w _), mul_one, ← map_mul]

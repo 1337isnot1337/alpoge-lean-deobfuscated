@@ -19,18 +19,18 @@ private theorem large_prime_conductor_pos (A B : ℤ) : 0 < conductorAwayFromTwo
     split_ifs <;> positivity
 
 theorem tail_bound_of_primitive_reduction : TailWeightFromPrimitiveReduction := by
-  intro hReductionBound hOmegaEq f n X Y hX hY A B htail
+  intro hReductionBound hBoundAux f n X Y hX hY A B htail
   obtain ⟨d, A', B', hd, -, -, -, -, hdStep, -, hcard⟩ := hReductionBound f X Y hX hY A B htail
   set N := conductorAwayFromTwoThree A' B'
   have hN := large_prime_conductor_pos A' B'
-  have hIff : ((d * N : ℕ) : ℝ) ≤ X :=
+  have hDNLeX : ((d * N : ℕ) : ℝ) ≤ X :=
     calc ((d * N : ℕ) : ℝ) = d * N := by push_cast; rfl
     _ ≤ d ^ 12 * N := by
       gcongr
       exact le_self_pow₀ (by exact_mod_cast hd) (by norm_num)
     _ ≤ X := hdStep
   have htwo : (2 : ℝ) ^ (d * N).primeFactors.card ≤ primeFactorPowerConstant n * X ^ (1 / ((n : ℝ) + 1)) :=
-    (hOmegaEq n (d * N) (Nat.one_le_iff_ne_zero.2 (by positivity))).trans
+    (hBoundAux n (d * N) (Nat.one_le_iff_ne_zero.2 (by positivity))).trans
       (by gcongr)
   calc (3 : ℝ) ^ (conductorAwayFromTwoThree A B).primeFactors.card
       ≤ 3 ^ (d * N).primeFactors.card := pow_le_pow_right₀ (by norm_num) hcard

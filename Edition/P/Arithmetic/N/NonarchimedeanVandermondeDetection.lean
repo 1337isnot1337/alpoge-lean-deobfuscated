@@ -10,7 +10,7 @@ import Mathlib.LinearAlgebra.Matrix.Adjugate
 
 public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 namespace NonarchimedeanUnitDetection
 
@@ -42,7 +42,7 @@ private theorem exists_vandermonde_eval_not_lt_one (hWitness : IsNonarchimedean 
     ∃ i, ¬ v (∑ k : Fin m, t i ^ (k : ℕ) * c k) < 1 := by
   by_contra! h
   set V := Matrix.vandermonde t
-  have hDetAux4 : v V.det = 1 := by
+  have hDetOne : v V.det = 1 := by
     rw [Matrix.det_vandermonde, map_prod]
     refine Finset.prod_eq_one fun i _ => ?_
     rw [map_prod]
@@ -65,7 +65,7 @@ private theorem exists_vandermonde_eval_not_lt_one (hWitness : IsNonarchimedean 
     refine abs_sum_lt_one hWitness _ _ fun i _ => ?_
     rw [map_mul]
     exact (mul_le_of_le_one_left (v.nonneg _) (hadj k₀ i)).trans_lt (h i)
-  rw [map_mul, hDetAux4, hk₀, one_mul] at hlt
+  rw [map_mul, hDetOne, hk₀, one_mul] at hlt
   exact lt_irrefl _ hlt
 
 end NonarchimedeanUnitDetection
@@ -77,15 +77,15 @@ theorem unit_detection_of_vandermonde : NonarchimedeanUnitDetection := by
   obtain ⟨S, hcard, hS⟩ := hS
   set e := Fintype.equivFin X
   set m := Fintype.card X
-  let badLocus : (X → L) → Finset L := fun u => S.filter fun t => v (∑ x, t ^ (e x : ℕ) * u x) < 1
-  have hBadCard : ∀ u ∈ U, (badLocus u).card < m := by
+  let smallSet : (X → L) → Finset L := fun u => S.filter fun t => v (∑ x, t ^ (e x : ℕ) * u x) < 1
+  have hCardLt : ∀ u ∈ U, (smallSet u).card < m := by
     intro u hu
     by_contra! hle
     obtain ⟨x₀, hx₀⟩ := hunit u hu
-    let t : Fin m → L := fun i => ((badLocus u).equivFin.symm (Fin.castLE hle i) : L)
-    have ht_mem : ∀ i, t i ∈ badLocus u := fun i => ((badLocus u).equivFin.symm _).2
+    let t : Fin m → L := fun i => ((smallSet u).equivFin.symm (Fin.castLE hle i) : L)
+    have ht_mem : ∀ i, t i ∈ smallSet u := fun i => ((smallSet u).equivFin.symm _).2
     have ht_comp_injective_le : Function.Injective t := fun i j hij =>
-      Fin.castLE_injective hle ((badLocus u).equivFin.symm.injective (Subtype.ext hij))
+      Fin.castLE_injective hle ((smallSet u).equivFin.symm.injective (Subtype.ext hij))
     have htS : ∀ i, t i ∈ S := fun i => (Finset.mem_filter.mp (ht_mem i)).1
     obtain ⟨i, hi⟩ := exists_vandermonde_eval_not_lt_one hWitness t (fun i => (hS _ (htS i)).1)
       (fun i j hij => (hS _ (htS i)).2 _ (htS j) (ht_comp_injective_le.ne hij))
@@ -95,9 +95,9 @@ theorem unit_detection_of_vandermonde : NonarchimedeanUnitDetection := by
     simp only [Equiv.apply_symm_apply] at hsum
     rw [hsum]
     exact (Finset.mem_filter.mp (ht_mem i)).2
-  have hlt : (U.biUnion badLocus).card < S.card :=
-    calc (U.biUnion badLocus).card ≤ ∑ u ∈ U, (badLocus u).card := Finset.card_biUnion_le
-      _ ≤ U.card • m := Finset.sum_le_card_nsmul _ _ _ fun u hu => (hBadCard u hu).le
+  have hlt : (U.biUnion smallSet).card < S.card :=
+    calc (U.biUnion smallSet).card ≤ ∑ u ∈ U, (smallSet u).card := Finset.card_biUnion_le
+      _ ≤ U.card • m := Finset.sum_le_card_nsmul _ _ _ fun u hu => (hCardLt u hu).le
       _ < S.card := by rwa [smul_eq_mul]
   obtain ⟨t, htS, hNotMemUnion⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
   have ht : ∀ k : ℕ, v (t ^ k) ≤ 1 := fun k => by
@@ -109,4 +109,4 @@ theorem unit_detection_of_vandermonde : NonarchimedeanUnitDetection := by
     exact (mul_le_of_le_one_left (v.nonneg _) (ht _)).trans (hint u hu x)
   · exact not_lt.mp fun h => hNotMemUnion (Finset.mem_biUnion.mpr ⟨u, hu, Finset.mem_filter.mpr ⟨htS, h⟩⟩)
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

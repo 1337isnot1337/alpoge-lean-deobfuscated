@@ -50,9 +50,9 @@ theorem diagonal_torsion_pi_prod (h : ThetaCoordinateProperties e Λ f) : ThetaC
     fun (z : J → E) (x : J → ι) => ∏ j, f (z j) (x j) := by
   have d : ∀ j i, Differentiable ℂ fun z : J → E => f (z j) i := fun j i =>
     (differentiable_pi.1 h.diff i).comp (differentiable_apply j)
-  have hSplitBound : Differentiable ℂ fun (z : J → E) (x : J → ι) => ∏ j, f (z j) (x j) :=
+  have hProdDiff : Differentiable ℂ fun (z : J → E) (x : J → ι) => ∏ j, f (z j) (x j) :=
     differentiable_pi.2 fun x => differentiable_finset_prod _ fun j => d j _
-  refine ⟨hSplitBound, fun z => ?_, fun z w => ?_, fun z t c k => ?_, ?_, fun z n hn hz => ?_⟩
+  refine ⟨hProdDiff, fun z => ?_, fun z w => ?_, fun z t c k => ?_, ?_, fun z n hn hz => ?_⟩
   · choose x hx using fun j => Function.ne_iff.1 (h.ne (z j))
     exact Function.ne_iff.2 ⟨x, Finset.prod_ne_zero_iff.2 fun k _ => hx k⟩
   · rw [prod_proportional_iff_each fun j => h.ne (z j)]
@@ -61,22 +61,22 @@ theorem diagonal_torsion_pi_prod (h : ThetaCoordinateProperties e Λ f) : ThetaC
     choose x hx using fun j => Function.ne_iff.1 (h.ne (z j))
     have A : ∏ k ∈ Finset.univ.erase j, f (z k) (x k) ≠ 0 :=
       Finset.prod_ne_zero_iff.2 fun k _ => hx k
-    have hHAux7 := (differentiable_finset_prod (Finset.univ.erase j) (fun k => d k (x k)) z).hasFDerivAt
-    generalize fderiv ℂ (fun z : J → E => ∏ k ∈ Finset.univ.erase j, f (z k) (x k)) z = H at hHAux7
+    have hDeriv := (differentiable_finset_prod (Finset.univ.erase j) (fun k => d k (x k)) z).hasFDerivAt
+    generalize fderiv ℂ (fun z : J → E => ∏ k ∈ Finset.univ.erase j, f (z k) (x k)) z = H at hDeriv
     refine h.hFderivInj (z j) (t j) (c - H t / ∏ k ∈ Finset.univ.erase j, f (z k) (x k)) (funext fun i => ?_)
-    have a := hasFDerivAt_pi'.1 (hSplitBound z).hasFDerivAt (Function.update x j i)
+    have a := hasFDerivAt_pi'.1 (hProdDiff z).hasFDerivAt (Function.update x j i)
     have b := ((hasFDerivAt_pi'.1 (h.diff (z j)).hasFDerivAt i).comp z
-      (hasFDerivAt_apply (𝕜 := ℂ) j z)).fun_mul hHAux7
+      (hasFDerivAt_apply (𝕜 := ℂ) j z)).fun_mul hDeriv
     simp only [prod_update_eq_mul_prod_erase] at a
-    have k1_2 := DFunLike.congr_fun (a.unique b) t
-    have k2 := congrFun k (Function.update x j i)
-    simp only [Pi.smul_apply, smul_eq_mul, prod_update_eq_mul_prod_erase] at k2
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply, k2,
+    have hUnique := DFunLike.congr_fun (a.unique b) t
+    have hCongr := congrFun k (Function.update x j i)
+    simp only [Pi.smul_apply, smul_eq_mul, prod_update_eq_mul_prod_erase] at hCongr
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply, hCongr,
       ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul,
-      Function.comp_apply] at k1_2
+      Function.comp_apply] at hUnique
     rw [Pi.smul_apply, smul_eq_mul]
     field_simp
-    linear_combination -k1_2
+    linear_combination -hUnique
   · obtain ⟨C, c1, c2⟩ := h.hCompact2
     refine ⟨Set.pi Set.univ fun _ => C, isCompact_univ_pi fun _ => c1, fun z => ?_⟩
     choose w hMem115 hNotMemRange using fun j => c2 (z j)

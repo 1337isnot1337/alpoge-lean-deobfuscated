@@ -46,7 +46,7 @@ theorem isIso_stage_zero_map {X : Scheme.{0}} (t : SchemeGeometry.BlowupSequence
 theorem exists_model_at_tower_stage (hCompanion5 : CommonDegreeIdealGenerators) {Y : ImportedModel k K} {X : Scheme.{0}}
     {f : X ⟶ Spec (CommRingCat.of k)} {η : Spec (CommRingCat.of K) ⟶ X}
     (t : SchemeGeometry.BlowupSequence2 X) (hY : isModelChartCover Y f η) (htop : Nonempty t.top) :
-    ∀ i, i ≤ t.length → ∃ (Y' : ImportedModel k K) (η' : Spec (CommRingCat.of K) ⟶ t.modelOver i),
+    ∀ i, i ≤ t.length → ∃ (Y' : ImportedModel k K) (η' : Spec (CommRingCat.of K) ⟶ t.obj2 i),
       isModelChartCover Y' (t.structureMap2 i ≫ f) η' ∧ η' ≫ t.structureMap2 i = η ∧
         ∀ b', ∃ b, Y.chart2 b ≤ Y'.chart2 b' := by
   intro i
@@ -58,16 +58,16 @@ theorem exists_model_at_tower_stage (hCompanion5 : CommonDegreeIdealGenerators) 
       fun b' => ⟨b', le_rfl⟩⟩
   | succ i ih =>
     intro hi
-    obtain ⟨thirdMatrix, hEtaNe, hYPos, hEventually3, hle⟩ := ih (Nat.le_of_succ_le hi)
-    have hNonzero : Nonempty (t.modelOver (i + 1)) := ⟨(t.dropUnit hi).base htop.some⟩
-    obtain ⟨Y', η', hY', hHalf, hle'⟩ := exists_refined_model_charts hCompanion5 thirdMatrix (t.structureMap2 i ≫ f) hEtaNe
-      (t.stepMap2 i) (t.center i) hYPos (t.stepSpec i hi) hNonzero
+    obtain ⟨thirdMatrix, hEtaNe, hYPos, hEventually, hle⟩ := ih (Nat.le_of_succ_le hi)
+    have hNonempty : Nonempty (t.obj2 (i + 1)) := ⟨(t.dropUnit hi).base htop.some⟩
+    obtain ⟨Y', η', hY', hEtaNeNext, hle'⟩ := exists_refined_model_charts hCompanion5 thirdMatrix (t.structureMap2 i ≫ f) hEtaNe
+      (t.stepMap2 i) (t.center i) hYPos (t.stepSpec i hi) hNonempty
     have hs : t.stepMap2 i ≫ t.structureMap2 i = t.structureMap2 (i + 1) :=
       t.transition_comp_structure_map (Nat.le_succ i)
     refine ⟨Y', η', ?_, ?_, fun b' => ?_⟩
     · rw [← hs, Category.assoc]
       exact hY'
-    · rw [← hs, ← Category.assoc, hHalf, hEventually3]
+    · rw [← hs, ← Category.assoc, hEtaNeNext, hEventually]
     · obtain ⟨b, hb⟩ := hle' b'
       obtain ⟨b₀, hb₀⟩ := hle b
       exact ⟨b₀, hb₀.trans hb⟩

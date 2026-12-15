@@ -61,7 +61,7 @@ theorem exists_standard_smooth_lift2 (r : ℕ)
   have : Finite ι := hι
   have : Finite σ := hσ
   refine ⟨StandardSmoothLift.JacobianLocalization2 hsurj P, inferInstance, inferInstance,
-    StandardSmoothLift.chartLift2 hsurj P, ?_,
+    StandardSmoothLift.jacobianLocalizationLift hsurj P, ?_,
     StandardSmoothLift.chart_lift_surjective hsurj P,
     StandardSmoothLift.baseChangeEquiv hsurj P,
     StandardSmoothLift.base_change_equiv_one_tmul hsurj P⟩

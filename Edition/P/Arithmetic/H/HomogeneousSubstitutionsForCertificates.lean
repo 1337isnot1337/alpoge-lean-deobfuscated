@@ -21,7 +21,7 @@ lemma isHomogeneous_of_mul_left {σ : Type} {m n : ℕ} {g q : MvPolynomial σ K
     intro k
     conv_lhs => rw [← sum_homogeneousComponent q]
     rw [Finset.mul_sum, map_sum]
-    have hPointwise : ∀ j ∈ Finset.range (q.totalDegree + 1),
+    have hHomComp : ∀ j ∈ Finset.range (q.totalDegree + 1),
         homogeneousComponent (m + k) (g * homogeneousComponent j q) =
           if k = j then g * homogeneousComponent k q else 0 := by
       intro j _
@@ -29,13 +29,13 @@ lemma isHomogeneous_of_mul_left {σ : Type} {m n : ℕ} {g q : MvPolynomial σ K
       by_cases hjk : k = j
       · subst hjk; simp
       · rw [if_neg (by omega), if_neg hjk]
-    rw [Finset.sum_congr rfl hPointwise, Finset.sum_ite_eq]
+    rw [Finset.sum_congr rfl hHomComp, Finset.sum_ite_eq]
     split_ifs with hk
     · rfl
     · rw [homogeneousComponent_eq_zero k q (by simp at hk; omega), mul_zero]
   intro d hd
-  have hdeg : d.degree = (Finsupp.weight 1) d := by rw [Finsupp.degree_eq_weight_one]; rfl
-  rw [← hdeg]
+  have hDegWeight : d.degree = (Finsupp.weight 1) d := by rw [Finsupp.degree_eq_weight_one]; rfl
+  rw [← hDegWeight]
   by_contra hNonzero
   have h1 : homogeneousComponent d.degree q = 0 := by
     have h0 : g * homogeneousComponent d.degree q = 0 := by
@@ -81,10 +81,10 @@ end NonvanishingInvariantWittForms
 open NonvanishingInvariantWittForms in
 theorem invariant_forms_of_growth_and_divisibility : InvariantFormsOfGrowthAndDivisibility := by
   intro hSC hDivAux p _ hp
-  obtain ⟨hCompatible7, hGrowthAux3⟩ := hSC p hp
-  obtain ⟨B, A, c, hc, hBA, hDetAux4⟩ := hDivAux p hp
+  obtain ⟨hCompatible, hGrowthAux⟩ := hSC p hp
+  obtain ⟨B, A, c, hc, hBA, hDetLe⟩ := hDivAux p hp
   choose Q hQ using fun i => (hBA i).2
-  have hFrob2 : (X 0 + X 1 : MvPolynomial (Fin 2) (PrimeFieldClosure p)) ^ p = X 0 ^ p + X 1 ^ p := add_pow_char _ _ _
+  have hAddPow : (X 0 + X 1 : MvPolynomial (Fin 2) (PrimeFieldClosure p)) ^ p = X 0 ^ p + X 1 ^ p := add_pow_char _ _ _
   refine ⟨fun i => ![B i, -bind₁ ![X 1, X 0] (B i), -bind₁ ![X 1, X 0 - X 1] (B i)],
     fun i => ![A i, bind₁ ![X 1, X 0] (A i), bind₁ ![X 1, X 0 - X 1] (Q i)], ?_, ?_, ?_⟩
   · intro i v
@@ -99,18 +99,17 @@ theorem invariant_forms_of_growth_and_divisibility : InvariantFormsOfGrowthAndDi
       intro h
       have h' := congrArg (eval ![1, 0]) h
       simp at h'
-    have hHerm : (Q i).IsHomogeneous δ := by
+    have hQHom : (Q i).IsHomogeneous δ := by
       refine isHomogeneous_of_mul_left hg hg0 ?_
       rw [← hQ i]
       have h3 := (isHomogeneous_X_pow (R := PrimeFieldClosure p) (1 : Fin 2) p).mul hA
-      have h4 := hB.mul hCompatible7
+      have h4 := hB.mul hCompatible
       rw [add_comm δ p] at h4
       exact h3.sub h4
     fin_cases v
     · exact ⟨δ, hB, hA, h1, h2⟩
     · exact ⟨δ, (isHomogeneous_bind_linear hB swap_vars_homogeneous).neg, isHomogeneous_bind_linear hA swap_vars_homogeneous, h1, h2⟩
-    · exact ⟨δ, (isHomogeneous_bind_linear hB swap_sub_vars_homogeneous).neg,
-        isHomogeneous_bind_linear hHerm swap_sub_vars_homogeneous, h1, h2⟩
+    · exact ⟨δ, (isHomogeneous_bind_linear hB swap_sub_vars_homogeneous).neg, isHomogeneous_bind_linear hQHom swap_sub_vars_homogeneous, h1, h2⟩
   · intro S _ _ a b i v
     fin_cases v
     · rfl
@@ -119,16 +118,16 @@ theorem invariant_forms_of_growth_and_divisibility : InvariantFormsOfGrowthAndDi
       ring
     · change wittForm (-bind₁ ![X 1, X 0 - X 1] (B i)) (bind₁ ![X 1, X 0 - X 1] (Q i)) (a + b) a =
         wittForm (B i) (A i) a b
-      have hAdd2 := ((hGrowthAux3 S a b).1)
+      have hGrowth := ((hGrowthAux S a b).1)
       have hF : (a.coeff 0 + b.coeff 0) ^ p = a.coeff 0 ^ p + b.coeff 0 ^ p := by
-        have h := congrArg (aeval ![a.coeff 0, b.coeff 0]) hFrob2
+        have h := congrArg (aeval ![a.coeff 0, b.coeff 0]) hAddPow
         simpa using h
-      have hQAux2 := congrArg (aeval ![a.coeff 0, b.coeff 0]) (hQ i)
+      have hQEval := congrArg (aeval ![a.coeff 0, b.coeff 0]) (hQ i)
       simp only [map_sub, map_mul, map_pow, map_add, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons] at hQAux2
+        Matrix.head_cons] at hQEval
       simp only [wittForm, wittDeterminant, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, map_neg, aeval_bind_swap_sub,
-        WittVector.add_coeff_zero, add_sub_cancel_left, hAdd2]
-      linear_combination (-(aeval ![a.coeff 0, b.coeff 0] (B i)) * a.coeff 1) * hF - a.coeff 0 ^ p * hQAux2
+        WittVector.add_coeff_zero, add_sub_cancel_left, hGrowth]
+      linear_combination (-(aeval ![a.coeff 0, b.coeff 0] (B i)) * a.coeff 1) * hF - a.coeff 0 ^ p * hQEval
   · intro a b hu
     by_contra hNonzero
     push_neg at hNonzero
@@ -136,19 +135,19 @@ theorem invariant_forms_of_growth_and_divisibility : InvariantFormsOfGrowthAndDi
     have hb : IsUnit b := isUnit_of_mul_isUnit_right (isUnit_of_mul_isUnit_left hu)
     have hab : IsUnit (a + b) := isUnit_of_mul_isUnit_right hu
     have ha0 : a.coeff 0 ≠ 0 := (ha.map (WittVector.constantCoeff (p := p) (R := PrimeFieldClosure p))).ne_zero
-    have hNonneg6 : b.coeff 0 ≠ 0 := (hb.map (WittVector.constantCoeff (p := p) (R := PrimeFieldClosure p))).ne_zero
-    have hSumNe : a.coeff 0 + b.coeff 0 ≠ 0 := by
+    have hbCoeffNe : b.coeff 0 ≠ 0 := (hb.map (WittVector.constantCoeff (p := p) (R := PrimeFieldClosure p))).ne_zero
+    have hSumCoeffNe : a.coeff 0 + b.coeff 0 ≠ 0 := by
       have h := (hab.map (WittVector.constantCoeff (p := p) (R := PrimeFieldClosure p))).ne_zero
       rwa [WittVector.constantCoeff_apply, WittVector.add_coeff_zero] at h
     have e0 := hNonzero 0
     have e1 := hNonzero 1
     simp only [wittForm, Matrix.cons_val_zero] at e0 e1
-    have hWeightEq := congrArg (aeval ![a.coeff 0, b.coeff 0]) hDetAux4
+    have hDetEval := congrArg (aeval ![a.coeff 0, b.coeff 0]) hDetLe
     simp only [map_sub, map_mul, map_pow, map_add, aeval_X, aeval_C, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Algebra.algebraMap_self, RingHom.id_apply] at hWeightEq
+      Matrix.head_cons, Algebra.algebraMap_self, RingHom.id_apply] at hDetEval
     have hz : a.coeff 0 ^ p * b.coeff 0 ^ p * c * (a.coeff 0 + b.coeff 0) ^ p = 0 := by
       linear_combination (aeval ![a.coeff 0, b.coeff 0] (B 1)) * e0 - (aeval ![a.coeff 0, b.coeff 0] (B 0)) * e1 -
-        (a.coeff 0 ^ p * b.coeff 0 ^ p) * hWeightEq
-    exact mul_ne_zero (mul_ne_zero (mul_ne_zero (pow_ne_zero _ ha0) (pow_ne_zero _ hNonneg6)) hc) (pow_ne_zero _ hSumNe) hz
+        (a.coeff 0 ^ p * b.coeff 0 ^ p) * hDetEval
+    exact mul_ne_zero (mul_ne_zero (mul_ne_zero (pow_ne_zero _ ha0) (pow_ne_zero _ hbCoeffNe)) hc) (pow_ne_zero _ hSumCoeffNe) hz
 
 end ArithmeticCore.Flat.ExplicitAbc

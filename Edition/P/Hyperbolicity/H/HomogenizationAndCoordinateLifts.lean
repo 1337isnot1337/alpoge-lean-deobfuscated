@@ -29,7 +29,7 @@ theorem homogenizeAt_isHomogeneous2 (b : Fin N) (T : ℕ) (P : MvPolynomial (Fin
 theorem aeval_homogenizeAt {L : Type} [Field L] [Algebra k L] (b : Fin N) {T : ℕ}
     {P : MvPolynomial (Fin N) k} (hT : P.totalDegree ≤ T) (v : Fin N → L) (hb : v b ≠ 0) :
     aeval v (homogenizeAt6 b T P) = v b ^ T * aeval (fun i => v i / v b) P := by
-  have hWitness : v = v b • fun i => v i / v b := by
+  have hvNormalize : v = v b • fun i => v i / v b := by
     funext i
     simp [mul_div_cancel₀ _ hb]
   have hP : P = ∑ j ∈ Finset.range (T + 1), homogeneousComponent j P := by
@@ -45,7 +45,7 @@ theorem aeval_homogenizeAt {L : Type} [Field L] [Algebra k L] (b : Fin N) {T : �
   rw [map_mul, map_pow, aeval_X]
   have hc : aeval v (homogeneousComponent j P) =
       v b ^ j * aeval (fun i => v i / v b) (homogeneousComponent j P) := by
-    conv_lhs => rw [hWitness]
+    conv_lhs => rw [hvNormalize]
     exact JacobianRankCriterion.aeval_smul_of_is_homogeneous10 (homogeneousComponent_isHomogeneous j P) _ _
   have : v b ^ T = v b ^ j * v b ^ (T - j) := by rw [← pow_add, Nat.add_sub_cancel' hj]
   rw [hc, this]
@@ -102,22 +102,22 @@ theorem exists_homogeneous_coordinate_lift (hS : ProductCompatibility Y₀ Y g d
     have hβ : (Y.x b ^ D.eB)⁻¹ • D.β L ∈ chartFunctionSpan Y₀ Y g d c₀ b := by
       rw [D.hSpanBeta b]
       exact Submodule.subset_span ⟨L, rfl⟩
-    have hBetaLe2 : aeval Y.x (D.B L) / Y.x b ^ D.eB ∈ Y.chart2 b :=
+    have hQuotMem : aeval Y.x (D.B L) / Y.x b ^ D.eB ∈ Y.chart2 b :=
       homogeneous_ratio_mem_chart Y b (D.hBHom L)
-    have hyL := aeval_eq_coord_pow_mul_chart_eval Y hb hφ (D.hBHom L) ⟨_, hBetaLe2⟩ rfl
+    have hyL := aeval_eq_coord_pow_mul_chart_eval Y hb hφ (D.hBHom L) ⟨_, hQuotMem⟩ rfl
     rw [hyL] at hL
-    have hPhiBeta : φ ⟨_, hBetaLe2⟩ ≠ 0 := right_ne_zero_of_mul hL
+    have hPhiNe : φ ⟨_, hQuotMem⟩ ≠ 0 := right_ne_zero_of_mul hL
     obtain ⟨r, hr⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp hβ
     let f : Fin s → Y.chart2 b := fun l => ⟨_, chartFunction_mem_chart hS.homogeneous (hS.hChartLe2 b) l⟩
-    have hsum : (⟨_, hBetaLe2⟩ : Y.chart2 b) = ∑ l, r l * f l := by
+    have hsum : (⟨_, hQuotMem⟩ : Y.chart2 b) = ∑ l, r l * f l := by
       apply Subtype.ext
       change aeval Y.x (D.B L) / Y.x b ^ D.eB = ((∑ l, r l * f l : Y.chart2 b) : K)
       rw [D.hBEval, div_eq_inv_mul, ← smul_eq_mul, ← hr]
       push_cast
       rfl
-    rw [hsum, map_sum] at hPhiBeta
-    simp only [map_mul] at hPhiBeta
-    obtain ⟨l, -, hl⟩ := Finset.exists_ne_zero_of_sum_ne_zero hPhiBeta
+    rw [hsum, map_sum] at hPhiNe
+    simp only [map_mul] at hPhiNe
+    obtain ⟨l, -, hl⟩ := Finset.exists_ne_zero_of_sum_ne_zero hPhiNe
     refine ⟨l, ?_⟩
     have hgl : aeval (fun i => aeval y (homogenizeAt6 b T (P i))) (g l) = (y b ^ T) ^ d * φ (f l) := by
       have h1 : (fun i => aeval y (homogenizeAt6 b T (P i))) = y b ^ T • fun i => φ (w i) := by
@@ -139,10 +139,10 @@ theorem exists_homogeneous_coordinate_lift (hS : ProductCompatibility Y₀ Y g d
         rw [← AlgHom.comp_apply, MvPolynomial.comp_aeval]
         rfl
       have h5 := JacobianRankCriterion.aeval_smul_of_is_homogeneous10 (hS.homogeneous l) (Y₀.x c₀)⁻¹ Y₀.x
-      have h6 : (Y₀.x c₀)⁻¹ • Y₀.x = fun i => Y₀.x i / Y₀.x c₀ := by
+      have hNormalizeEq : (Y₀.x c₀)⁻¹ • Y₀.x = fun i => Y₀.x i / Y₀.x c₀ := by
         funext i
         simp [div_eq_inv_mul]
-      rw [h4, ← h6, h5]
+      rw [h4, ← hNormalizeEq, h5]
       simp only [f, chartFunction, inv_pow, div_eq_inv_mul]
       rfl
     rw [hgl]

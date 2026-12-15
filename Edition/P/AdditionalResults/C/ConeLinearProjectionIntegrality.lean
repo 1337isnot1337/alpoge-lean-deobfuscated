@@ -85,14 +85,14 @@ theorem exists_lower_dim_projection (h : Cone U g) (A : E × ℂ →ₗ[ℂ] ι 
   obtain ⟨η, hη⟩ : ∃ η, η ∉ LinearMap.range (L.comp A) := by
     by_contra! k
     exact ne (Submodule.eq_top_iff'.2 k)
-  obtain ⟨w, hWidthBound, hNotMemRange⟩ := ((frequently_eval_ne_zero P0 η).and_eventually
+  obtain ⟨w, hwMem, hNotMemRange⟩ := ((frequently_eval_ne_zero P0 η).and_eventually
     ((LinearMap.range (L.comp A)).closed_of_finiteDimensional.isOpen_compl.mem_nhds hη)).exists
   have hNotMemRange : w ∉ LinearMap.range (L.comp A) := hNotMemRange
-  have w0 : w ≠ 0 := fun k => hNotMemRange (k ▸ zero_mem _)
+  have hwNeZero : w ≠ 0 := fun k => hNotMemRange (k ▸ zero_mem _)
   have rk : Module.finrank ℂ ((Fin (m + 1) → ℂ) ⧸ Submodule.span ℂ {w}) =
       Module.finrank ℂ (Fin m → ℂ) := by
     have := (Submodule.span ℂ {w}).finrank_quotient_add_finrank
-    rw [finrank_span_singleton w0] at this
+    rw [finrank_span_singleton hwNeZero] at this
     simp only [Module.finrank_fin_fun] at this ⊢
     omega
   let π := (LinearEquiv.ofFinrankEq _ _ rk).toLinearMap.comp (Submodule.span ℂ {w}).mkQ
@@ -103,7 +103,7 @@ theorem exists_lower_dim_projection (h : Cone U g) (A : E × ℂ →ₗ[ℂ] ι 
     have c0 : c ≠ 0 := by
       rintro rfl
       exact h₁ u hu (by rw [← hc, zero_smul])
-    apply hWidthBound
+    apply hwMem
     rw [← hP u hu c⁻¹, map_smul, ← hc, inv_smul_smul₀ c0]
   · obtain ⟨c, hc⟩ := hπ _ k
     by_cases c0 : c = 0
@@ -148,7 +148,7 @@ theorem exists_tangent_injective_finite_projection (h : Cone U g) {u₀ : E} (hu
     { toFun := fun v => Fin.cons (v i) (L v)
       map_add' := fun a b => funext fun j => Fin.cases (by simp) (fun j => by simp) j
       map_smul' := fun c a => funext fun j => Fin.cases (by simp) (fun j => by simp) j }
-  have ten_pow_eight_le_T : ∀ u ∈ U, T (g u) ≠ 0 := fun u hu k =>
+  have hTgNeZero : ∀ u ∈ U, T (g u) ≠ 0 := fun u hu k =>
     h₁ u hu (funext fun j => congrFun k j.succ)
   have cones : MultiCone (J := Unit) (ι := fun _ => ι) U fun _ => g :=
     ⟨h.isOpen, h.conn, fun _ => h.hAnalytic2, fun u hu _ => h.ne u hu, by
@@ -158,7 +158,7 @@ theorem exists_tangent_injective_finite_projection (h : Cone U g) {u₀ : E} (hu
   obtain ⟨S, hS⟩ := cones.exists_defining_polynomials_of_auxiliary (J := Unit)
     (ι := fun _ => Fin (Module.finrank ℂ E + 1 + 1)) (f := fun _ u => T (g u))
     (fun _ u hu => (T.toContinuousLinearMap.analyticAt _).comp (h.hAnalytic2 u hu))
-    (fun u hu _ => ten_pow_eight_le_T u hu) (by
+    (fun u hu _ => hTgNeZero u hu) (by
       obtain ⟨K, a, b, c⟩ := h.hCompact2
       refine ⟨K, a, b, fun u hu => ?_⟩
       obtain ⟨k, hk, d, hd⟩ := c u hu
@@ -174,11 +174,11 @@ theorem exists_tangent_injective_finite_projection (h : Cone U g) {u₀ : E} (hu
     · exact h₁ u hu k
   simp only [VanishesOnScalings, not_forall] at no
   obtain ⟨c, p, hp, no⟩ := no
-  obtain ⟨Q, hPowLe14, IsGoodPlace2⟩ := exists_monic_integral_relation (rename (fun x => x.2) p) (c := c ()) (by
+  obtain ⟨Q, hQSpec, hQAux⟩ := exists_monic_integral_relation (rename (fun x => x.2) p) (c := c ()) (by
     rw [eval_rename]
     exact no)
-  refine ⟨Q, hPowLe14, fun u hu d => IsGoodPlace2 _ _ fun c' => ?_⟩
-  have := (hS (fun _ => T (g u)) fun _ => ten_pow_eight_le_T u hu).2 ⟨u, hu, fun _ => ⟨1, (one_smul _ _).symm⟩⟩
+  refine ⟨Q, hQSpec, fun u hu d => hQAux _ _ fun c' => ?_⟩
+  have := (hS (fun _ => T (g u)) fun _ => hTgNeZero u hu).2 ⟨u, hu, fun _ => ⟨1, (one_smul _ _).symm⟩⟩
     (fun _ => c' * d) p hp
   rw [eval_rename, ← this]
   change eval _ p = eval _ p

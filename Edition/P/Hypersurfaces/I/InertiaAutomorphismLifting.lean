@@ -95,11 +95,11 @@ theorem exists_unit_clearing_denominators (valSubring5 : ValuationSubring E) {O 
 theorem exists_galois_twist_trivial_mod_maximal [IsGalois E Ω] (O : ValuationSubring Ω) (σ : Ω →+* Ω) (h : ∀ a, algebraMap E Ω a ∈ O → O.valuation (σ (algebraMap E Ω a) - algebraMap E Ω a) < 1) :
     ∃ g : Ω ≃ₐ[E] Ω, ∀ x ∈ O, O.valuation (σ (g x) - x) < 1 := by
   let B : Subring Ω := ⨅ O' : {O' : ValuationSubring Ω // O.comap (algebraMap E Ω) ≤ O'.comap (algebraMap E Ω)}, O'.1.toSubring
-  have powerFourBound : ∀ x, x ∈ B ↔ ∀ O' : ValuationSubring Ω, O.comap (algebraMap E Ω) ≤ O'.comap (algebraMap E Ω) → x ∈ O' := fun x => Subring.mem_iInf.trans Subtype.forall
-  let ρ : (Ω ≃ₐ[E] Ω) → B →+* B := fun g => (g : Ω →+* Ω).restrict B B fun x m => (powerFourBound _).2 fun O' l =>
-    (powerFourBound x).1 m (O'.comap (g : Ω →+* Ω)) fun a q => (congrArg (· ∈ O') (g.commutes a)).mpr (l q)
-  let φ : B →+* O := B.subtype.codRestrict O fun x => (powerFourBound _).1 x.2 O le_rfl
-  let ψ : B →+* O := (σ.comp B.subtype).codRestrict O fun x => (powerFourBound _).1 x.2 (O.comap σ) fun a q => by
+  have hMemB : ∀ x, x ∈ B ↔ ∀ O' : ValuationSubring Ω, O.comap (algebraMap E Ω) ≤ O'.comap (algebraMap E Ω) → x ∈ O' := fun x => Subring.mem_iInf.trans Subtype.forall
+  let ρ : (Ω ≃ₐ[E] Ω) → B →+* B := fun g => (g : Ω →+* Ω).restrict B B fun x m => (hMemB _).2 fun O' l =>
+    (hMemB x).1 m (O'.comap (g : Ω →+* Ω)) fun a q => (congrArg (· ∈ O') (g.commutes a)).mpr (l q)
+  let φ : B →+* O := B.subtype.codRestrict O fun x => (hMemB _).1 x.2 O le_rfl
+  let ψ : B →+* O := (σ.comp B.subtype).codRestrict O fun x => (hMemB _).1 x.2 (O.comap σ) fun a q => by
     have := add_mem ((O.valuation_le_one_iff _).1 (h a q).le) q
     rwa [sub_add_cancel] at this
   have r : ∀ x y : O, IsLocalRing.residue O x = IsLocalRing.residue O y ↔ O.valuation (x.1 - y.1) < 1 := fun x y => Ideal.Quotient.eq.trans (O.valuation_lt_one_iff _)
@@ -115,8 +115,8 @@ theorem exists_galois_twist_trivial_mod_maximal [IsGalois E Ω] (O : ValuationSu
       exact ⟨g, trivial, Set.mem_iInter₂.2 fun b m => (r _ _).1 (q b m)⟩
   refine ⟨g, fun x m => ?_⟩
   obtain ⟨s, u, w⟩ := exists_unit_clearing_denominators _ le_rfl (Algebra.IsAlgebraic.isAlgebraic (R := E) x) m
-  have a : O.valuation (σ (g s) - s) < 1 := Set.mem_iInter.1 q ⟨s, (powerFourBound _).2 fun O' l => (w O' l).1⟩
-  have b : O.valuation (σ (g (s * x)) - s * x) < 1 := Set.mem_iInter.1 q ⟨s * x, (powerFourBound _).2 fun O' l => (w O' l).2⟩
+  have a : O.valuation (σ (g s) - s) < 1 := Set.mem_iInter.1 q ⟨s, (hMemB _).2 fun O' l => (w O' l).1⟩
+  have b : O.valuation (σ (g (s * x)) - s * x) < 1 := Set.mem_iInter.1 q ⟨s * x, (hMemB _).2 fun O' l => (w O' l).2⟩
   have c := O.valuation.map_sub_lt b (((map_mul _ _ x).trans_le (mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 m))).trans_lt a)
   rwa [map_mul g, map_mul σ, show σ (g s) * σ (g x) - s * x - (σ (g s) - s) * x = σ (g s) * (σ (g x) - x) by ring, map_mul,
     O.valuation.map_eq_of_sub_lt (u.symm ▸ a), u, one_mul] at c

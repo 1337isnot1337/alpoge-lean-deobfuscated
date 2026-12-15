@@ -47,7 +47,7 @@ theorem model (G : MvPolynomial (Fin 2) AlgNumbers) :
   ⟨fun ⟨C, x, y, h⟩ => ⟨toProofSmoothCurve C, x, y, h⟩, fun ⟨C, x, y, h⟩ => ⟨toStatementSmoothCurve C, x, y, h⟩⟩
 
 theorem row (h : EffectiveMordell.Statement) : EffectiveMordell.JointStatement :=
-  fun d δ K one_le_I_two alpha_add_three_le_two_pow_I_two i G H hd hδ hG => @h.1 d δ K one_le_I_two alpha_add_three_le_two_pow_I_two i G H hd hδ ((h.2 _).2 hG)
+  fun d δ K hOneLeITwo hAlphaLe i G H hd hδ hG => @h.1 d δ K hOneLeITwo hAlphaLe i G H hd hδ ((h.2 _).2 hG)
 
 end EffectiveMordell4
 

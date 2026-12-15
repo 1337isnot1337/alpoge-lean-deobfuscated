@@ -147,25 +147,25 @@ end IntegralValueBoundReduction
 open IntegralValueBoundReduction in
 theorem specialized_root_bound_of_relation : IntegralValueBoundReduction := by
   intro hIE F _ _ 𝒢 a X L d μ _ y b w hs ha hX hμ hy hb hint hw hyw
-  obtain ⟨P, N, hN, hlc, hUpper, hRealization⟩ :=
+  obtain ⟨P, N, hN, hlc, hUpper, hEval⟩ :=
     hIE a X L 𝒢.s 𝒢.K μ 𝒢.T y b 𝒢.basis hs ha hX hμ (fun m => (hy m).2) hb.2 hint
   generalize hSizeEq6 : size (L + endpointCutWeight a 3) = B at hUpper
   set φ : MvPolynomial μ ℤ →+* F := (aeval (𝒢.z.val ∘ y)).toRingHom with hφ
-  have hPhiC : φ P.leadingCoeff = (N : F) := by simp [hφ, hlc]
+  have hLeadEq : φ P.leadingCoeff = (N : F) := by simp [hφ, hlc]
   have hNF : (N : F) ≠ 0 := by exact_mod_cast hN.ne'
-  have hLeadAux : φ P.leadingCoeff ≠ 0 := hPhiC ▸ hNF
+  have hLeadNe : φ P.leadingCoeff ≠ 0 := hLeadEq ▸ hNF
   set p := P.map φ with hp
   have hpne : p ≠ 0 := by
     intro h0
-    have := Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero φ hLeadAux
+    have := Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero φ hLeadNe
     rw [← hp, h0, Polynomial.leadingCoeff_zero] at this
-    exact hLeadAux this.symm
-  have hRoot5 : p.eval (𝒢.z.val b) = 0 := by
+    exact hLeadNe this.symm
+  have hPEval : p.eval (𝒢.z.val b) = 0 := by
     rw [hp, Polynomial.eval_map]
-    exact eval_mem_closure 𝒢.z y (fun m => (hy m).1) hb.1 P hRealization
-  have hdeg : p.natDegree = P.natDegree := Polynomial.natDegree_map_of_leadingCoeff_ne_zero φ hLeadAux
-  have hpAux4 : p.leadingCoeff = (N : F) := by
-    rw [hp, Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero φ hLeadAux, hPhiC]
+    exact eval_mem_closure 𝒢.z y (fun m => (hy m).1) hb.1 P hEval
+  have hNatDegEq : p.natDegree = P.natDegree := Polynomial.natDegree_map_of_leadingCoeff_ne_zero φ hLeadNe
+  have hPLead : p.leadingCoeff = (N : F) := by
+    rw [hp, Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero φ hLeadNe, hLeadEq]
   have hcoeff : ∀ i, w (p.coeff i) ≤ (X : ℝ) ^ B := by
     intro i
     rw [hp, Polynomial.coeff_map]
@@ -177,28 +177,28 @@ theorem specialized_root_bound_of_relation : IntegralValueBoundReduction := by
       _ = p.natDegree * (X : ℝ) ^ B := by simp
       _ ≤ (B : ℝ) * (X : ℝ) ^ B := by
           gcongr
-          rw [hdeg]
+          rw [hNatDegEq]
           exact_mod_cast hUpper.1
-  have hNLeMul : (N : ℝ) ≤ (X : ℝ) ^ B := by
+  have hNLeXB : (N : ℝ) ≤ (X : ℝ) ^ B := by
     have h := (hUpper.2 P.natDegree).2
     rw [← Polynomial.leadingCoeff, hlc, coeff_l1_norm_c_nat_cast] at h
     exact_mod_cast h
-  have hNSetAux : 0 < w (N : F) := w.pos hNF
-  have hNBound2 := hw N hN.ne'
-  have hDivEq2 : (∑ i ∈ Finset.range p.natDegree, w (p.coeff i)) / w p.leadingCoeff ≤
+  have hWNPos : 0 < w (N : F) := w.pos hNF
+  have hWN := hw N hN.ne'
+  have hCoeffRatio : (∑ i ∈ Finset.range p.natDegree, w (p.coeff i)) / w p.leadingCoeff ≤
       (B : ℝ) * (X : ℝ) ^ B * ((X : ℝ) ^ B) ^ d := by
-    rw [hpAux4, div_le_iff₀ hNSetAux]
+    rw [hPLead, div_le_iff₀ hWNPos]
     have hS0 : 0 ≤ ∑ i ∈ Finset.range p.natDegree, w (p.coeff i) := Finset.sum_nonneg fun _ _ => w.nonneg _
-    have hSwapAux2 : (N : ℝ) ^ d ≤ ((X : ℝ) ^ B) ^ d := pow_le_pow_left₀ (Nat.cast_nonneg _) hNLeMul d
+    have hNPowLe : (N : ℝ) ^ d ≤ ((X : ℝ) ^ B) ^ d := pow_le_pow_left₀ (Nat.cast_nonneg _) hNLeXB d
     have hBX : 0 ≤ (B : ℝ) * (X : ℝ) ^ B := by positivity
     calc ∑ i ∈ Finset.range p.natDegree, w (p.coeff i)
-        ≤ (∑ i ∈ Finset.range p.natDegree, w (p.coeff i)) * (w (N : F) * (N : ℝ) ^ d) := le_mul_of_one_le_right hS0 hNBound2
+        ≤ (∑ i ∈ Finset.range p.natDegree, w (p.coeff i)) * (w (N : F) * (N : ℝ) ^ d) := le_mul_of_one_le_right hS0 hWN
       _ ≤ ((B : ℝ) * (X : ℝ) ^ B) * (w (N : F) * ((X : ℝ) ^ B) ^ d) := by
           gcongr
       _ = _ := by ring
   calc w (𝒢.z.val b) ≤ max 1 ((∑ i ∈ Finset.range p.natDegree, w (p.coeff i)) / w p.leadingCoeff) :=
-        abs_root_le_max_coeff_sum_div_leading w p hpne hRoot5
-    _ ≤ max 1 ((B : ℝ) * (X : ℝ) ^ B * ((X : ℝ) ^ B) ^ d) := max_le_max le_rfl hDivEq2
+        abs_root_le_max_coeff_sum_div_leading w p hpne hPEval
+    _ ≤ max 1 ((B : ℝ) * (X : ℝ) ^ B * ((X : ℝ) ^ B) ^ d) := max_le_max le_rfl hCoeffRatio
     _ ≤ (X : ℝ) ^ ((d + 1) * size (L + endpointCutWeight a 4)) :=
         max_one_mul_pow_le_pow_of_sq_le X B _ d hX (hSizeEq6 ▸ two_le_size3 _) (hSizeEq6 ▸ size_sq_le_next_endpoint_size a L)
 

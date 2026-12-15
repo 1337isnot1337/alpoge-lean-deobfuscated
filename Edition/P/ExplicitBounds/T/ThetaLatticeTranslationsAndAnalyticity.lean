@@ -327,7 +327,7 @@ theorem IsThetaForm.mul_ne_zero3 (h : IsPeriodMatrix Ω) {k' : ℝ} {G : RealCoo
   obtain ⟨P, hP⟩ := h.exists_period_map_equiv
   intro h0
   obtain ⟨a, ha⟩ := Function.ne_iff.1 h₁
-  have hfa2 : f (periodMap Ω a) ≠ 0 := fun h => ha (by rw [e, h]; simp)
+  have hFNeZero : f (periodMap Ω a) ≠ 0 := fun h => ha (by rw [e, h]; simp)
   have hfg : ∀ z, f z ≠ 0 → g z = 0 := by
     intro z hz
     obtain ⟨x, rfl⟩ := P.surjective z
@@ -336,10 +336,10 @@ theorem IsThetaForm.mul_ne_zero3 (h : IsPeriodMatrix Ω) {k' : ℝ} {G : RealCoo
     simpa [exp_pi_i_ne_zero, hz] using this
   have hga : AnalyticOnNhd ℂ g Set.univ :=
     analytic_on_nhd_of_differentiable_on isOpen_univ hg.differentiableOn
-  have hRealization : g =ᶠ[nhds (periodMap Ω a)] 0 := by
-    filter_upwards [hf.continuous.continuousAt.eventually_ne hfa2] with z hz using hfg z hz
+  have hGEventuallyZero : g =ᶠ[nhds (periodMap Ω a)] 0 := by
+    filter_upwards [hf.continuous.continuousAt.eventually_ne hFNeZero] with z hz using hfg z hz
   have hg0 := hga.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ
-    (Set.mem_univ _) hRealization
+    (Set.mem_univ _) hGEventuallyZero
   apply h₂
   funext x
   rw [e', hg0 (Set.mem_univ _)]; simp
@@ -455,9 +455,9 @@ theorem IsPeriodMatrix.theta_coords_add_lattice_of_even (h : IsPeriodMatrix Ω) 
     apply Even.neg_one_zpow
     rw [Prod.smul_fst, smul_dotProduct, smul_eq_mul]
     exact (Even.natCast hm).mul_right _
-  have e3 := congrFun (h.theta_lattice_translation ((m : ℤ) • l))
+  have hCongrApp := congrFun (h.theta_lattice_translation ((m : ℤ) • l))
     ((m : ℝ) • a + boundedToRealPair b)
-  rw [e2, one_smul, ← e1] at e3
+  rw [e2, one_smul, ← e1] at hCongrApp
   obtain ⟨N, hN⟩ :
     ∃ N : ℤ, (m : ℝ) * symplecticPairing3 (boundedToRealPair b) (integerToRealPair l) = N := by
     rcases Nat.eq_zero_or_pos m with rfl | m0
@@ -467,8 +467,8 @@ theorem IsPeriodMatrix.theta_coords_add_lattice_of_even (h : IsPeriodMatrix Ω) 
         have : (m : ℝ) ≠ 0 := by positivity
         ext i <;> simp [integerToRealPair, boundedToRealPair] <;> field_simp
       exact ⟨_, by rw [← symplectic_pairing_smul_left, this, symplectic_pairing_integer_pairs]⟩
-  simp only [thetaCoordinates, twisted_translate, Pi.smul_apply, smul_eq_mul] at e3 ⊢
-  rw [← e3, smul_add, add_right_comm ((m : ℝ) • a), ← mul_assoc, ← mul_assoc, ← exp_pi_i_add,
+  simp only [thetaCoordinates, twisted_translate, Pi.smul_apply, smul_eq_mul] at hCongrApp ⊢
+  rw [← hCongrApp, smul_add, add_right_comm ((m : ℝ) • a), ← mul_assoc, ← mul_assoc, ← exp_pi_i_add,
     ← exp_pi_i_add]
   congr 1
   rw [← mul_one (expPiI (_ + _ + _)), ← exp_pi_i_two_mul_int N, ← exp_pi_i_add]

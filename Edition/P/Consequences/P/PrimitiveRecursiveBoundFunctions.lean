@@ -18,13 +18,13 @@ open NumberField IsDedekindDomain Real Module Polynomial StatementData
 private theorem primrec_iterate_recursion {σ : Type*} [Primcodable σ] {step : σ → σ} {a : σ → ℕ} {b : σ → ℕ → ℕ}
     {F : ℕ → σ → ℕ} (h0 : ∀ s, F 0 s = a s) (hs : ∀ k s, F (k + 1) s = b s (F k (step s)))
     (hStep17 : Primrec step) (ha : Primrec a) (hb : Primrec₂ b) : Primrec₂ F := by
-  have CanMatch : Primrec fun p : ℕ × σ => step^[p.1] p.2 :=
+  have hIterPrimrec : Primrec fun p : ℕ × σ => step^[p.1] p.2 :=
     Primrec.nat_iterate Primrec.fst Primrec.snd (hStep17.comp₂ Primrec₂.right)
   have hg : Primrec₂ fun (p : ℕ × σ) (q : ℕ × ℕ) => b (step^[p.1 - (q.1 + 1)] p.2) q.2 :=
-    hb.comp₂ (CanMatch.comp₂ ((Primrec.nat_sub.comp (Primrec.fst.comp Primrec.fst)
+    hb.comp₂ (hIterPrimrec.comp₂ ((Primrec.nat_sub.comp (Primrec.fst.comp Primrec.fst)
         (Primrec.succ.comp (Primrec.fst.comp Primrec.snd))).pair (Primrec.snd.comp Primrec.fst)).to₂)
       (Primrec.snd.comp Primrec.snd).to₂
-  have hG := Primrec.nat_rec (ha.comp CanMatch) hg
+  have hG := Primrec.nat_rec (ha.comp hIterPrimrec) hg
   have key : ∀ (k : ℕ) (s : σ) (i : ℕ), i ≤ k →
       i.rec (motive := fun _ => ℕ) (a (step^[k] s)) (fun j acc => b (step^[k - (j + 1)] s) acc) =
         F i (step^[k - i] s) := by
@@ -38,8 +38,7 @@ private theorem primrec_iterate_recursion {σ : Type*} [Primcodable σ] {step : 
   refine (hG.comp (Primrec.fst.pair Primrec.snd) Primrec.fst).of_eq fun p => ?_
   rw [key p.1 p.2 p.1 le_rfl, Nat.sub_self, Function.iterate_zero, id]
 
-attribute [local irreducible] splitAbcPrecisionIndex splitGapErrorBound descentDegreeBound descentHeightBound
-    gapTransferErrorBound degreeHeightBound
+attribute [local irreducible] splitAbcPrecisionIndex splitGapErrorBound descentDegreeBound descentHeightBound gapTransferErrorBound degreeHeightBound
 
 private theorem primrec_step : Primrec stepTriple :=
   (primrec_descent_degree_bound.comp Primrec.fst).pair ((primrec_descent_height_bound.comp Primrec.fst

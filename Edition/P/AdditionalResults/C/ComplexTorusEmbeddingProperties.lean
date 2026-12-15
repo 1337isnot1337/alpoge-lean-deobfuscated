@@ -61,11 +61,11 @@ theorem ThetaCoordinateProperties.exists_standard_lattice_form (h : ThetaCoordin
       inferInstance
     obtain ⟨C, c1, c2⟩ := h.hCompact2
     obtain ⟨R, hR⟩ := c1.exists_bound_of_continuousOn φ.continuous_of_finiteDimensional.continuousOn
-    obtain ⟨v, hWitness⟩ := DFunLike.ne_iff.1 p0
+    obtain ⟨v, hvNeZero⟩ := DFunLike.ne_iff.1 p0
     obtain ⟨w, hMem115, hNotMemRange⟩ := c2 (((R + 1) / φ v) • v)
     have : φ (((R + 1) / φ v) • v - w) = 0 :=
       p1.le (Submodule.mem_map_of_mem (Submodule.subset_span hNotMemRange))
-    rw [map_sub, map_smul, smul_eq_mul, div_mul_cancel₀ _ hWitness, sub_eq_zero] at this
+    rw [map_sub, map_smul, smul_eq_mul, div_mul_cancel₀ _ hvNeZero, sub_eq_zero] at this
     have := (le_abs_self _).trans (hR w hMem115)
     linarith⟩
   let b := (Module.Free.chooseBasis ℤ L).ofZLatticeBasis ℝ L

@@ -23,14 +23,14 @@ theorem projective_line_example_data : IsStrictNormalCrossingsDivisor boundaryId
       ∃ (P : projectiveLineModel.RationalPoint2 (IntermediateField.adjoin ℚ {x})) (ξ : IntermediateField.adjoin ℚ {x}),
         (ξ : F) = x ∧ P.pt ∉ boundaryIdeal.support ∧ IsProjectiveReduction P projectiveLineModel.coord ![1, ξ] ∧
           IsProjectiveReduction P lineForms ![1, ξ] := by
-  have chart2 := chart_sections_polynomial
-  have equation2 := boundary_equations_of_radical (boundary_radical_in_charts chart2)
-  have hChart8 : IsStrictNormalCrossingsDivisor boundaryIdeal := fun y =>
-    ⟨regular_stalks_of_chart_sections chart2 y, boundary_parameters_of_chart_equations chart2 equation2 y⟩
-  obtain ⟨g, d, T, h⟩ := arithmetic_data_of_regular_divisor ℚ projectiveLineModel boundaryIdeal hChart8 _ lineForms
-  refine ⟨hChart8, line_log_forms_of_boundary_equations equation2, ⟨g, d, T, h.1, h.2.1, h.2.2.2⟩, fun F _ _ x h₀ h₁ => ?_⟩
-  obtain ⟨P, s, hs, hP⟩ := affine_point_of_chart_sections chart2 F x
-  exact ⟨P, _, rfl, avoid_boundary_of_chart_equations equation2 _ P s _ hs hP (fun h => h₀ (congrArg Subtype.val h))
+  have chart := chart_sections_polynomial
+  have chartData := boundary_equations_of_radical (boundary_radical_in_charts chart)
+  have chartFamily : IsStrictNormalCrossingsDivisor boundaryIdeal := fun y =>
+    ⟨regular_stalks_of_chart_sections chart y, boundary_parameters_of_chart_equations chart chartData y⟩
+  obtain ⟨g, d, T, h⟩ := arithmetic_data_of_regular_divisor ℚ projectiveLineModel boundaryIdeal chartFamily _ lineForms
+  refine ⟨chartFamily, line_log_forms_of_boundary_equations chartData, ⟨g, d, T, h.1, h.2.1, h.2.2.2⟩, fun F _ _ x h₀ h₁ => ?_⟩
+  obtain ⟨P, s, hs, hP⟩ := affine_point_of_chart_sections chart F x
+  exact ⟨P, _, rfl, avoid_boundary_of_chart_equations chartData _ P s _ hs hP (fun h => h₀ (congrArg Subtype.val h))
     (fun h => h₁ (congrArg Subtype.val h)), line_coordinates_and_forms_evaluation _ P s _ hs hP⟩
 
 theorem uniform_abc_of_growth_bound (G : ℕ → ℕ) (h : SharpLogFormHeightBound G) : StatementData.UniformNumberFieldAbc :=

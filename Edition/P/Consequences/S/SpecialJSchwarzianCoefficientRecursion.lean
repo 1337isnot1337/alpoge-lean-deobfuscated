@@ -78,7 +78,7 @@ private theorem schwarzian_perturbation_factor (ℓ c β g₀ : R) (w e : R⟦X�
   obtain ⟨p, hp⟩ : ∃ q : R⟦X⟧, q = derivative (X * w) := ⟨_, rfl⟩
   obtain ⟨e₁, he₁⟩ : ∃ q : R⟦X⟧, q = ((m : R⟦X⟧) + 1) * e + X * derivative e := ⟨_, rfl⟩
   obtain ⟨e₂, he₂⟩ : ∃ q : R⟦X⟧, q = (m : R⟦X⟧) * e₁ + X * derivative e₁ := ⟨_, rfl⟩
-  obtain ⟨e₃, heThreeEq⟩ : ∃ q : R⟦X⟧, q = (m : R⟦X⟧) * e₂ + X * derivative e₂ - e₂ := ⟨_, rfl⟩
+  obtain ⟨e₃, he3Def⟩ : ∃ q : R⟦X⟧, q = (m : R⟦X⟧) * e₂ + X * derivative e₂ - e₂ := ⟨_, rfl⟩
   have hd₁ : derivative (X * w + X ^ (m + 1) * e) = p + X ^ m * e₁ := by
     rw [map_add, derivative_X_pow_succ_mul2, hp, he₁]
   have hd₂ : X ^ 2 * derivative (p + X ^ m * e₁) = X ^ 2 * derivative p + X * X ^ m * e₂ := by
@@ -92,7 +92,7 @@ private theorem schwarzian_perturbation_factor (ℓ c β g₀ : R) (w e : R⟦X�
     rw [← he₂] at hg
     rw [hg] at h₁
     rw [map_add, map_add]
-    linear_combination (-X ^ 2) * h₁ + X * h₂ - X * hg + (-X * X ^ m) * heThreeEq
+    linear_combination (-X ^ 2) * h₁ + X * h₂ - X * hg + (-X * X ^ m) * he3Def
   refine ⟨schwarzianDifferenceQuotient2 (C ℓ) (C c) (C β) (C g₀) X (X ^ m) w e p (derivative p)
     (derivative (derivative p)) e₁ e₂ e₃, ?_, ?_⟩
   · have key := schwarzian_difference_factorization2 (C ℓ) (C c) (C β) (C g₀) X (X ^ m) w e p (derivative p)
@@ -111,7 +111,7 @@ private theorem schwarzian_perturbation_factor (ℓ c β g₀ : R) (w e : R⟦X�
     have h₂ : constantCoeff e₂ = (m : R) * constantCoeff e₁ := by
       rw [he₂]; simp
     have h₃ : constantCoeff e₃ = (m : R) * constantCoeff e₂ - constantCoeff e₂ := by
-      rw [heThreeEq]; simp
+      rw [he3Def]; simp
     simp only [schwarzianDifferenceQuotient2, map_add, map_mul, map_sub, map_pow, constantCoeff_C, constantCoeff_X,
       hX, hp0, h₃, h₂, h₁, map_ofNat]
     ring
@@ -133,27 +133,27 @@ private theorem schwarzian_coeff_eq_trunc_add_term (c β g₀ : R) (φ : R⟦X�
     coeff (m + 1 + 1) (schwarzianSeries 1 c β g₀ φ) =
       2 * c ^ 2 * (m * (c ^ 2 * ((m + 1) * (m - 1)) + g₀)) * coeff 1 φ ^ 3 * coeff (m + 1) φ +
         coeff (m + 1 + 1) (schwarzianSeries 1 c β g₀ (trunc (m + 1) φ : R⟦X⟧)) := by
-  have hCoeffBound : ∀ k, coeff k (trunc (m + 1) φ : R⟦X⟧) = if k < m + 1 then coeff k φ else 0 :=
+  have hTruncCoeff : ∀ k, coeff k (trunc (m + 1) φ : R⟦X⟧) = if k < m + 1 then coeff k φ else 0 :=
     fun k => by rw [Polynomial.coeff_coe, coeff_trunc]
-  have hPos12 : constantCoeff (trunc (m + 1) φ : R⟦X⟧) = 0 := by
-    rw [← coeff_zero_eq_constantCoeff_apply, hCoeffBound]
+  have hTruncConst : constantCoeff (trunc (m + 1) φ : R⟦X⟧) = 0 := by
+    rw [← coeff_zero_eq_constantCoeff_apply, hTruncCoeff]
     simp only [show 0 < m + 1 by omega, ↓reduceIte, coeff_zero_eq_constantCoeff_apply, h0]
-  obtain ⟨w, hw⟩ := X_dvd_iff.mpr hPos12
+  obtain ⟨w, hw⟩ := X_dvd_iff.mpr hTruncConst
   obtain ⟨e, he⟩ : X ^ (m + 1) ∣ φ - (trunc (m + 1) φ : R⟦X⟧) :=
-    X_pow_dvd_iff.mpr fun k hk => by simp only [map_sub, hCoeffBound, hk, ↓reduceIte, sub_self]
+    X_pow_dvd_iff.mpr fun k hk => by simp only [map_sub, hTruncCoeff, hk, ↓reduceIte, sub_self]
   have hφ : φ = X * w + X ^ (m + 1) * e := by rw [← hw, ← he]; ring
-  obtain ⟨Q, hQ, hDenPos⟩ := schwarzian_perturbation_factor 1 c β g₀ w e m
+  obtain ⟨Q, hQ, hQSpec⟩ := schwarzian_perturbation_factor 1 c β g₀ w e m
   have hw0 : constantCoeff w = coeff 1 φ := by
-    have h1 := hCoeffBound 1
+    have h1 := hTruncCoeff 1
     simp only [show 1 < m + 1 by omega, ↓reduceIte] at h1
     rw [hw, coeff_succ_X_mul] at h1
     rw [← coeff_zero_eq_constantCoeff_apply, h1]
   have he0 : constantCoeff e = coeff (m + 1) φ := by
     have h2 : coeff (m + 1) (φ - (trunc (m + 1) φ : R⟦X⟧)) = coeff (m + 1) φ := by
-      simp only [map_sub, hCoeffBound, lt_irrefl, ↓reduceIte, sub_zero]
+      simp only [map_sub, hTruncCoeff, lt_irrefl, ↓reduceIte, sub_zero]
     rw [he, mul_comm] at h2
     simpa using (coeff_mul_X_pow e (m + 1) 0).symm.trans (by simpa using h2)
-  have hXLe3 : coeff (m + 1 + 1) (X ^ (m + 2) * Q) = constantCoeff Q := by
+  have hCoeffShift : coeff (m + 1 + 1) (X ^ (m + 2) * Q) = constantCoeff Q := by
     rw [mul_comm]
     simpa using coeff_mul_X_pow Q (m + 2) 0
   have key : schwarzianSeries 1 c β g₀ φ =
@@ -161,7 +161,7 @@ private theorem schwarzian_coeff_eq_trunc_add_term (c β g₀ : R) (φ : R⟦X�
     rw [hw, ← hQ]
     conv_lhs => rw [hφ]
     ring
-  rw [key, map_add, hXLe3, hDenPos hm, hw0, he0]
+  rw [key, map_add, hCoeffShift, hQSpec hm, hw0, he0]
   ring
 
 theorem special_j_coefficient_recursion : AdaptedLiftCoeffRecurrence := by

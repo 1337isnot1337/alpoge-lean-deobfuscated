@@ -61,27 +61,27 @@ theorem card_le_height_eval_kernel [Fintype ι] (p : ι → k) :
     ⟨RingHom.ker (specializeOn p (S j)), RingHom.ker_isPrime _⟩
   have hS : ∀ j, S j ⊆ S (j + 1) := fun j i hi => by
     simp only [S, Set.mem_ofPred_eq] at hi ⊢; omega
-  have hStep17 : ∀ j : Fin (Fintype.card ι), Q j < Q (j + 1) := by
+  have hQStrictMono : ∀ j : Fin (Fintype.card ι), Q j < Q (j + 1) := by
     intro j
     rw [← PrimeSpectrum.asIdeal_lt_asIdeal]
     refine lt_of_le_of_ne (ker_specializeOn_mono p (hS j)) fun heq => ?_
-    have hBounds2 : X (e.symm j) - C (p (e.symm j)) ∈ RingHom.ker (specializeOn p (S (j + 1))) := by
+    have hMemKer : X (e.symm j) - C (p (e.symm j)) ∈ RingHom.ker (specializeOn p (S (j + 1))) := by
       rw [RingHom.mem_ker, specializeOn_sub_C]
       simp [S]
     have hout : X (e.symm j) - C (p (e.symm j)) ∉ RingHom.ker (specializeOn p (S j)) := by
       rw [RingHom.mem_ker, specializeOn_sub_C]
       simpa [S] using X_sub_C_ne_zero3 (p (e.symm j)) (e.symm j)
-    exact hout (heq.ge hBounds2)
+    exact hout (heq.ge hMemKer)
   let c : LTSeries (PrimeSpectrum (MvPolynomial ι k)) :=
     LTSeries.mk (Fintype.card ι) (fun j => Q j) (Fin.strictMono_iff_lt_succ.2 fun j => by
-      simpa using hStep17 j)
+      simpa using hQStrictMono j)
   have hprime : (RingHom.ker (MvPolynomial.eval p)).IsPrime := RingHom.ker_isPrime _
   have hlast : c.last ≤ ⟨RingHom.ker (MvPolynomial.eval p), hprime⟩ := by
     rw [← PrimeSpectrum.asIdeal_le_asIdeal]
     intro f hf
-    have hSumNondeg : S (Fintype.card ι) = Set.univ := Set.eq_univ_of_forall fun i => (e i).2
+    have hSUniv : S (Fintype.card ι) = Set.univ := Set.eq_univ_of_forall fun i => (e i).2
     have hf' : specializeOn p (S (Fintype.card ι)) f = 0 := hf
-    rw [hSumNondeg, specializeOn_univ] at hf'
+    rw [hSUniv, specializeOn_univ] at hf'
     rw [RingHom.mem_ker]
     simpa using hf'
   have := Order.length_le_height hlast

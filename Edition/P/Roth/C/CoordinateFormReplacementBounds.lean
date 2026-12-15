@@ -27,8 +27,7 @@ theorem one_le_finiteNorm_cons_one (v : FinitePlace F) {m : ℕ} (l : Fin m → 
   refine le_ciSup_of_le (Set.finite_range _).bddAbove 0 ?_
   simp
 
-theorem one_le_relativeLogHeight_cons_one {m : ℕ} (l : Fin m → F) : 1 ≤ relativeMultiplicativeHeight (Fin.cons 1 l :
-    Fin (m + 1) → F) := by
+theorem one_le_relativeLogHeight_cons_one {m : ℕ} (l : Fin m → F) : 1 ≤ relativeMultiplicativeHeight (Fin.cons 1 l : Fin (m + 1) → F) := by
   unfold relativeMultiplicativeHeight
   have h1 : 1 ≤ ∏ w : InfinitePlace F, infiniteNorm2 w (Fin.cons 1 l : Fin (m + 1) → F) ^ w.mult :=
     Finset.one_le_prod₀ fun w _ => one_le_pow₀ (one_le_infiniteNorm_cons_one w l)
@@ -73,8 +72,7 @@ theorem list_height_coordinate_extension {n : ℕ} (α : Fin n → F) : listHeig
     rw [formHeight_single_one]
     exact form_height_nonneg α
 
-theorem coordinate_extension_bound_eq {n : ℕ} (α : Fin n → F) : formsComplexity (augmentedCoordinateForms α) =
-    formHeightWithDiscriminant α := by
+theorem coordinate_extension_bound_eq {n : ℕ} (α : Fin n → F) : formsComplexity (augmentedCoordinateForms α) = formHeightWithDiscriminant α := by
   unfold formsComplexity formHeightWithDiscriminant
   rw [list_height_coordinate_extension]
 
@@ -113,9 +111,9 @@ theorem selected_forms_linear_independent {n : ℕ} (α : Fin n → F) (i₀ : F
       rw [Finset.sum_eq_single i, selected_form_away_from_pivot α hi, Pi.single_apply, if_pos rfl,
         mul_one]
       · intro k _ hk
-        by_cases hkReal : k = i₀
-        · rw [hkReal, hc0, zero_mul]
-        · rw [selected_form_away_from_pivot α hkReal, Pi.single_apply, if_neg (Ne.symm hk), mul_zero]
+        by_cases hkNonneg8 : k = i₀
+        · rw [hkNonneg8, hc0, zero_mul]
+        · rw [selected_form_away_from_pivot α hkNonneg8, Pi.single_apply, if_neg (Ne.symm hk), mul_zero]
       · intro hn; exact absurd (Finset.mem_univ i) hn
     rw [hs] at h1
     exact h1

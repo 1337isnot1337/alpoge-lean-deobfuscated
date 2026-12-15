@@ -165,7 +165,7 @@ theorem IsSiegelReduced3.four_point_height_bound (h : IsSiegelReduced3 Ω) : Rat
   have h2 : ∑ i, x i ^ 2 ≤ 2 * ∑ i, (Ω.map im) i i * x i ^ 2 := by
     rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun i _ => ?_
-    have := h.half_sum_le i
+    have := h.diagImLowerBound i
     rw [map_apply]
     nlinarith [sq_nonneg (x i)]
   rw [imaginaryQuadForm]
@@ -201,7 +201,7 @@ theorem IsSiegelReduced3.trace_div_le_quadratic (h : IsSiegelReduced3 Ω) {v : F
   have h2 : imaginaryTrace2 Ω ≤ 16 * ∑ i, (Ω.map im) i i * v i ^ 2 := by
     rw [Finset.mul_sum, imaginaryTrace2]
     refine Finset.sum_le_sum fun i _ => ?_
-    have h3 := h.half_sum_le i
+    have h3 := h.diagImLowerBound i
     have h4 : (1 / 4 : ℝ) ^ 2 ≤ v i ^ 2 := by
       rw [← sq_abs (v i)]
       exact pow_le_pow_left₀ (by norm_num) (hWitness i) 2
@@ -218,7 +218,7 @@ theorem is_closed_reduced_period_matrices (g : ℕ) : IsClosed {Ω : Matrix (Fin
         (g + 1).factorial * ∑ i, x i * ∑ j, (Ω i j).im * x j} := by
     ext Ω
     simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter]
-    exact ⟨fun h => ⟨⟨⟨⟨h.symm, h.reBound⟩, h.half_sum_le⟩, h.hermite.size⟩, h.hermite.form⟩,
+    exact ⟨fun h => ⟨⟨⟨⟨h.symm, h.reBound⟩, h.diagImLowerBound⟩, h.hermite.size⟩, h.hermite.form⟩,
       fun h => ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩⟩
   rw [e]
   refine ((((isClosed_eq (by fun_prop) (by fun_prop)).inter ?_).inter ?_).inter ?_).inter ?_
@@ -240,7 +240,7 @@ theorem isCompact_reduced_bounded_trace (g : ℕ) (T : ℝ) :
     exact (is_closed_reduced_period_matrices g).inter hc
   · rintro Ω ⟨h, hT⟩ i - j -
     have h1 : (Ω j j).im ≤ T := (Finset.single_le_sum (f := fun i => (Ω i i).im)
-      (fun i _ => le_trans (by norm_num) (h.half_sum_le i)) (Finset.mem_univ j)).trans hT
+      (fun i _ => le_trans (by norm_num) (h.diagImLowerBound i)) (Finset.mem_univ j)).trans hT
     have hs : |(Ω i j).im| ≤ g * (Ω j j).im := h.hermite.size i j
     rw [mem_closedBall_zero_iff]
     refine (norm_le_abs_re_add_abs_im _).trans (add_le_add (h.reBound i j) (hs.trans ?_))
@@ -439,7 +439,7 @@ theorem IsSiegelReduced3.quadForm_shift_lower_bound (h : IsSiegelReduced3 Ω) (h
   have hL := sixteen_mul_factorial_le hN
   have hL' := sixteen_mul_dim_add_two_le_level hN
   have hg : (0 : ℝ) ≤ g := Nat.cast_nonneg g
-  have hNBound : (0 : ℝ) < N := by linarith
+  have hNPos41 : (0 : ℝ) < N := by linarith
   have hK : (0 : ℝ) < (g + 1).factorial := by exact_mod_cast Nat.factorial_pos (g + 1)
   have hc := (abs_le.1 (h.abs_cross_term_le hWitness n)).1
   have hf : ∑ j, (Ω j j).im * (n j : ℝ) ^ 2 ≤ (g + 1).factorial * imaginaryQuadForm Ω fun i => n i :=
@@ -447,7 +447,7 @@ theorem IsSiegelReduced3.quadForm_shift_lower_bound (h : IsSiegelReduced3 Ω) (h
   have hS : ∑ i, |(n i : ℝ)| ≤ 2 * ∑ j, (Ω j j).im * (n j : ℝ) ^ 2 := by
     rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun j _ => (abs_le_sq_int _).trans ?_
-    nlinarith [h.half_sum_le j, sq_nonneg (n j : ℝ)]
+    nlinarith [h.diagImLowerBound j, sq_nonneg (n j : ℝ)]
   have hS0 : 0 ≤ ∑ i, |(n i : ℝ)| := Finset.sum_nonneg fun i _ => abs_nonneg _
   rw [h.quadForm_add_smul3 N v fun i => n i]
   generalize ∑ i, |(n i : ℝ)| = S at *
@@ -466,7 +466,7 @@ theorem IsSiegelReduced3.quadForm_shift_lower_bound (h : IsSiegelReduced3 Ω) (h
     calc _ ≤ 16 * ((g : ℝ) + 2) * ((g + 1).factorial * Q) :=
             mul_le_mul_of_nonneg_left hf (by positivity)
       _ ≤ _ := by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hL hQ
-  have h3 := mul_le_mul_of_nonneg_left h2 hNBound.le
+  have h3 := mul_le_mul_of_nonneg_left h2 hNPos41.le
   have h4 : (g + 2) * N * S ≤ (g + 2) * N * (2 * D) := mul_le_mul_of_nonneg_left hS (by positivity)
   have h5 : 4 * (g : ℝ) ^ 2 * D ≤ 14 * (g + 2) * N * D :=
     mul_le_mul_of_nonneg_right (by nlinarith) hD
@@ -480,14 +480,14 @@ private theorem IsSiegelReduced3.norm_tail_term_le (h : IsSiegelReduced3 Ω) (hN
         |(n i : ℝ)|) := by
   have hL := sixteen_mul_dim_add_two_le_level hN
   have hg : (0 : ℝ) ≤ g := Nat.cast_nonneg g
-  have hNBound : (0 : ℝ) < N := by linarith
+  have hNPos41 : (0 : ℝ) < N := by linarith
   have h1 := h.quadForm_shift_lower_bound hN hWitness n
   have h2 : ∑ i, |v i + N * n i| ≤ 1 + N * ∑ i, |(n i : ℝ)| := by
     have e : (g : ℝ) * (2 / N) ≤ 1 := by
-      rw [← mul_div_assoc, div_le_one hNBound]; linarith
+      rw [← mul_div_assoc, div_le_one hNPos41]; linarith
     calc _ ≤ ∑ i : Fin g, (2 / N + N * |(n i : ℝ)|) := Finset.sum_le_sum fun i _ => by
           refine (abs_add_le _ _).trans (add_le_add (hWitness i) ?_)
-          rw [abs_mul, abs_of_pos hNBound]
+          rw [abs_mul, abs_of_pos hNPos41]
       _ ≤ _ := by
           rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
             nsmul_eq_mul,
@@ -515,7 +515,7 @@ theorem IsSiegelReduced3.norm_weighted_theta_tail_le (h : IsSiegelReduced3 Ω) (
     |v i| ≤ 2 / N)
     {p : (Fin g → ℝ) → ℂ} (hp : IsExpBounded2 p) (s : Fin g → ℝ) :
     ‖latticeThetaSum N Ω s v p - p v * quadraticPhase Ω s v‖ ≤ Real.exp (-((g + 2) * N)) * ‖quadraticPhase Ω s v‖ := by
-  have hNBound : N ≠ 0 := by
+  have hNPos41 : N ≠ 0 := by
     have := sixteen_mul_dim_add_two_le_level hN
     rintro rfl
     have : (0 : ℝ) ≤ g := Nat.cast_nonneg g
@@ -523,7 +523,7 @@ theorem IsSiegelReduced3.norm_weighted_theta_tail_le (h : IsSiegelReduced3 Ω) (
     linarith
   have hs := summable_exp_neg_l1_shift (0 : Fin g → ℝ)
   simp only [Pi.zero_apply, zero_add, Fintype.card_fin] at hs
-  rw [latticeThetaSum, (h.four_point_height_bound.summable_weighted_gaussian2 hp hNBound s v).tsum_eq_add_tsum_ite 0]
+  rw [latticeThetaSum, (h.four_point_height_bound.summable_weighted_gaussian2 hp hNPos41 s v).tsum_eq_add_tsum_ite 0]
   simp only [Pi.zero_apply, Int.cast_zero, mul_zero, add_zero, add_sub_cancel_left]
   have h4 : Real.exp (-(2 * g)) * 4 ^ g ≤ 1 := by
     rw [show (-(2 * g) : ℝ) = g * -2 by ring, Real.exp_nat_mul, ← mul_pow]

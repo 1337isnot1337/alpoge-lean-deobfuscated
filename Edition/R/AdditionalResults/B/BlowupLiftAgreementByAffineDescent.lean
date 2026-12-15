@@ -24,7 +24,7 @@ noncomputable section
 
 namespace SchemeGeometry
 
-private theorem mul_le_right3 {X : Scheme.{u}} (I J : X.IdealSheafData) :
+private theorem ideal_sheaf_mul_le_right2 {X : Scheme.{u}} (I J : X.IdealSheafData) :
     I * J ≤ J := by
   rw [Scheme.IdealSheafData.le_def]
   intro V
@@ -104,7 +104,7 @@ theorem subscheme_agreement_of_product {V V₁ P : Scheme.{u}} (f : V₁ ⟶ V) 
     residualIdeal.subschemeι ≫ f ≫ u = residualIdeal.subschemeι ≫ f ≫ v := by
   have hle : 𝔟.comap f ≤ residualIdeal := by
     rw [← hmul]
-    exact mul_le_right3 e residualIdeal
+    exact ideal_sheaf_mul_le_right2 e residualIdeal
   obtain ⟨t, ht⟩ : ∃ t : residualIdeal.subscheme ⟶ (𝔟.comap f).subscheme,
       t ≫ (𝔟.comap f).subschemeι = residualIdeal.subschemeι :=
     ⟨Scheme.IdealSheafData.inclusion hle, Scheme.IdealSheafData.inclusion_subschemeι hle⟩
@@ -127,10 +127,10 @@ theorem blowup_lift_agreement_spec {R : Type u} [CommRing R] {B W : Scheme.{u}}
     residualIdeal.subschemeι ≫ h = residualIdeal.subschemeι ≫ h' := by
   obtain ⟨I, rfl⟩ := exists_spec_ideal_sheaf R J
   have hq : isBlowup (ReesBlowup.structureMap3 I) (specIdealSheaf I) := rees_blowup_is_blowup I
-  obtain ⟨β, hβ⟩ := hq.nonempty_lift_int p hp.1
-  obtain ⟨α, hα⟩ := hp.nonempty_lift_int (ReesBlowup.structureMap3 I) hq.1
+  obtain ⟨β, hβ⟩ := hq.exists_lift13 p hp.1
+  obtain ⟨α, hα⟩ := hp.exists_lift13 (ReesBlowup.structureMap3 I) hq.1
   have hβα : β ≫ α = 𝟙 B := by
-    refine hp.lift_injective3 hp.1 ?_ ?_
+    refine hp.lift_unique4 hp.1 ?_ ?_
     · rw [Category.assoc, hα, hβ]
     · rw [Category.id_comp]
   have key := blowup_lifts_agree_on_subscheme I ρ ρ' 𝔞 residualIdeal (h ≫ β) (h' ≫ β) hAgree hComapEq10 hCartier2 hfac
@@ -154,11 +154,11 @@ theorem blowup_lift_agreement_on_affine_open {P P₁ V V₁ : Scheme.{u}} (π : 
   let _ : CommRing R := hR
   have hres : (ρ ≫ ψ).resLE U O hO ≫ U.ι = O.ι ≫ (ρ ≫ ψ) := by
     rw [Scheme.Hom.resLE_comp_ι]
-  have hResidue8 : (ρ ≫ ψ').resLE U O hOrderBound11 ≫ U.ι = O.ι ≫ (ρ ≫ ψ') := by
+  have hResLeComm : (ρ ≫ ψ').resLE U O hOrderBound11 ≫ U.ι = O.ι ≫ (ρ ≫ ψ') := by
     rw [Scheme.Hom.resLE_comp_ι]
-  have hPiMem13 : isBlowup (Limits.pullback.snd π U.ι ≫ e.hom) ((Z.comap U.ι).comap e.inv) :=
+  have hKerProp : isBlowup (Limits.pullback.snd π U.ι ≫ e.hom) ((Z.comap U.ι).comap e.inv) :=
     (hπ.pullback_openImmersion U.ι).comp_iso2 e
-  have hRelation : ∀ (χ : V ⟶ P) (hχ : O ≤ (Opens.map (ρ ≫ χ).base).obj U),
+  have hForallChi : ∀ (χ : V ⟶ P) (hχ : O ≤ (Opens.map (ρ ≫ χ).base).obj U),
       ((Z.comap U.ι).comap e.inv).comap ((ρ ≫ χ).resLE U O hχ ≫ e.hom)
         = ((Z.comap χ).comap ρ).comap O.ι := by
     intro χ hχ
@@ -167,40 +167,40 @@ theorem blowup_lift_agreement_on_affine_open {P P₁ V V₁ : Scheme.{u}} (π : 
     simp [Scheme.Hom.resLE_comp_ι]
   have hPropPull : isEffectiveCartierIdeal (((Z.comap U.ι).comap e.inv).comap
       ((ρ ≫ ψ).resLE U O hO ≫ e.hom)) := by
-    rw [hRelation ψ hO]
+    rw [hForallChi ψ hO]
     exact hCartier2.comap_of_open_immersion O.ι
-  have hComapA : ((Z.comap U.ι).comap e.inv).comap ((ρ ≫ ψ).resLE U O hO ≫ e.hom)
+  have hComapEq2 : ((Z.comap U.ι).comap e.inv).comap ((ρ ≫ ψ).resLE U O hO ≫ e.hom)
       = ((Z.comap U.ι).comap e.inv).comap ((ρ ≫ ψ').resLE U O hOrderBound11 ≫ e.hom) := by
-    rw [hRelation ψ hO, hRelation ψ' hOrderBound11, hDataZ]
-  have hComapB : ((Z.comap U.ι).comap e.inv).comap ((ρ ≫ ψ).resLE U O hO ≫ e.hom)
+    rw [hForallChi ψ hO, hForallChi ψ' hOrderBound11, hDataZ]
+  have hComapEq : ((Z.comap U.ι).comap e.inv).comap ((ρ ≫ ψ).resLE U O hO ≫ e.hom)
       * residualIdeal.comap O.ι = (𝔟.comap ρ).comap O.ι := by
-    rw [hRelation ψ hO, ← comap_mul_of_open_immersion O.ι, hfac]
+    rw [hForallChi ψ hO, ← comap_mul_of_open_immersion O.ι, hfac]
   have hSubComp : ((𝔟.comap ρ).comap O.ι).subschemeι ≫ ((ρ ≫ ψ).resLE U O hO ≫ e.hom)
       = ((𝔟.comap ρ).comap O.ι).subschemeι ≫ ((ρ ≫ ψ').resLE U O hOrderBound11 ≫ e.hom) := by
-    have pathRayCut := subscheme_agreement_comap ρ ψ ψ' 𝔟 hAgree
-    have hEstimate21 := subscheme_agreement_comap O.ι (ρ ≫ ψ) (ρ ≫ ψ') (𝔟.comap ρ) pathRayCut
+    have hAgreeRho := subscheme_agreement_comap ρ ψ ψ' 𝔟 hAgree
+    have hAgreeO := subscheme_agreement_comap O.ι (ρ ≫ ψ) (ρ ≫ ψ') (𝔟.comap ρ) hAgreeRho
     have step3 : (((𝔟.comap ρ).comap O.ι).subschemeι ≫ (ρ ≫ ψ).resLE U O hO) ≫ U.ι
         = (((𝔟.comap ρ).comap O.ι).subschemeι ≫ (ρ ≫ ψ').resLE U O hOrderBound11) ≫ U.ι := by
-      rw [Category.assoc, Category.assoc, hres, hResidue8]
-      exact hEstimate21
+      rw [Category.assoc, Category.assoc, hres, hResLeComm]
+      exact hAgreeO
     have step4 := cancel_open_inclusion U step3
     rw [← Category.assoc, ← Category.assoc, step4]
-  have hCompare : (O.ι ≫ ψ₁) ≫ π = (ρ ≫ ψ).resLE U O hO ≫ U.ι := by
+  have hPsiOneComm : (O.ι ≫ ψ₁) ≫ π = (ρ ≫ ψ).resLE U O hO ≫ U.ι := by
     rw [hres, Category.assoc, hψ₁]
-  have hCoeffAux17 : (O.ι ≫ psiTwo2) ≫ π = (ρ ≫ ψ').resLE U O hOrderBound11 ≫ U.ι := by
-    rw [hResidue8, Category.assoc, hPsiTwo]
-  have hh : Limits.pullback.lift (O.ι ≫ ψ₁) ((ρ ≫ ψ).resLE U O hO) hCompare
+  have hPsiTwoComm : (O.ι ≫ psiTwo2) ≫ π = (ρ ≫ ψ').resLE U O hOrderBound11 ≫ U.ι := by
+    rw [hResLeComm, Category.assoc, hPsiTwo]
+  have hh : Limits.pullback.lift (O.ι ≫ ψ₁) ((ρ ≫ ψ).resLE U O hO) hPsiOneComm
       ≫ (Limits.pullback.snd π U.ι ≫ e.hom) = (ρ ≫ ψ).resLE U O hO ≫ e.hom := by
     rw [← Category.assoc, Limits.pullback.lift_snd]
-  have hh' : Limits.pullback.lift (O.ι ≫ psiTwo2) ((ρ ≫ ψ').resLE U O hOrderBound11) hCoeffAux17
+  have hh' : Limits.pullback.lift (O.ι ≫ psiTwo2) ((ρ ≫ ψ').resLE U O hOrderBound11) hPsiTwoComm
       ≫ (Limits.pullback.snd π U.ι ≫ e.hom) = (ρ ≫ ψ').resLE U O hOrderBound11 ≫ e.hom := by
     rw [← Category.assoc, Limits.pullback.lift_snd]
   have key := blowup_lift_agreement_spec (R := R)
-    (Limits.pullback.snd π U.ι ≫ e.hom) ((Z.comap U.ι).comap e.inv) hPiMem13
+    (Limits.pullback.snd π U.ι ≫ e.hom) ((Z.comap U.ι).comap e.inv) hKerProp
     ((ρ ≫ ψ).resLE U O hO ≫ e.hom) ((ρ ≫ ψ').resLE U O hOrderBound11 ≫ e.hom)
-    ((𝔟.comap ρ).comap O.ι) (residualIdeal.comap O.ι) hSubComp hComapA hPropPull hComapB
-    (Limits.pullback.lift (O.ι ≫ ψ₁) ((ρ ≫ ψ).resLE U O hO) hCompare)
-    (Limits.pullback.lift (O.ι ≫ psiTwo2) ((ρ ≫ ψ').resLE U O hOrderBound11) hCoeffAux17) hh hh'
+    ((𝔟.comap ρ).comap O.ι) (residualIdeal.comap O.ι) hSubComp hComapEq2 hPropPull hComapEq
+    (Limits.pullback.lift (O.ι ≫ ψ₁) ((ρ ≫ ψ).resLE U O hO) hPsiOneComm)
+    (Limits.pullback.lift (O.ι ≫ psiTwo2) ((ρ ≫ ψ').resLE U O hOrderBound11) hPsiTwoComm) hh hh'
   have hfin := congrArg (fun m => m ≫ Limits.pullback.fst π U.ι) key
   simpa only [Category.assoc, Limits.pullback.lift_fst] using hfin
 
@@ -244,20 +244,20 @@ private theorem subscheme_agreement_on_preimage {T Y : Scheme.{u}} (c : T.IdealS
 
 theorem blowup_lift_agreement : BlowupLiftAgreement.{u} := by
   intro X Y S T π Z hπ f g hfg ρ hρ f' g' hf' hg' a hAgree c hc
-  have hCompare5 : c.subschemeι ≫ ρ ≫ f = c.subschemeι ≫ ρ ≫ g :=
+  have hSubschemeEq : c.subschemeι ≫ ρ ≫ f = c.subschemeι ≫ ρ ≫ g :=
     subscheme_agreement_of_product ρ f g a hAgree ((Z.comap f).comap ρ) c hc
   have main : ∀ x : ↥(c.subscheme), ∃ O : T.Opens, c.subschemeι.base x ∈ O ∧
       (c.subschemeι ⁻¹ᵁ O).ι ≫ c.subschemeι ≫ f'
         = (c.subschemeι ⁻¹ᵁ O).ι ≫ c.subschemeι ≫ g' := by
     intro x
-    have hPoint4 : (ρ ≫ f).base (c.subschemeι.base x)
+    have hBaseEq : (ρ ≫ f).base (c.subschemeι.base x)
         = (ρ ≫ g).base (c.subschemeι.base x) := by
-      have h := congrArg (fun m : c.subscheme ⟶ X => m.base x) hCompare5
+      have h := congrArg (fun m : c.subscheme ⟶ X => m.base x) hSubschemeEq
       simpa using h
     obtain ⟨U, hxU, hU⟩ := X.exists_affine_open_mem2 ((ρ ≫ f).base (c.subschemeι.base x))
     refine ⟨(Opens.map (ρ ≫ f).base).obj U ⊓ (Opens.map (ρ ≫ g).base).obj U, ⟨hxU, ?_⟩, ?_⟩
     · show (ρ ≫ g).base (c.subschemeι.base x) ∈ U
-      rw [← hPoint4]
+      rw [← hBaseEq]
       exact hxU
     · refine subscheme_agreement_on_preimage c _ f' g' ?_
       exact blowup_lift_agreement_on_affine_open π Z hπ f g hfg ρ hρ.1 f' g' hf' hg' a hAgree

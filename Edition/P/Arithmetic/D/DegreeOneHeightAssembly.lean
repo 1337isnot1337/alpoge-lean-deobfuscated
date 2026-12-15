@@ -80,7 +80,7 @@ theorem degreeOne_polynomialBounds (hS : PolynomialBoundRenameMonomial) {k a k' 
   have two : ∀ {F : MvPolynomial (Option (σ ⊕ ν)) ℤ} {g g' : MvPolynomial (GridBoundary σ ν φ) ℤ} {e e' : ℕ},
       SmallHeight k (3 * Q) J F → IsBoundedMonomial2 g e → IsBoundedMonomial2 g' e' → k + e ≤ k' → k + e' ≤ k' →
       SmallHeight k' Q J (rename .inl F * g) ∧ SmallHeight k' Q J (rename .inl F * (g - g')) := by
-    intro F g g' e e' hF hg hg' he heBound2
+    intro F g g' e e' hF hg hg' he heRight
     obtain ⟨x, rfl, hx⟩ := exists_monomial_eq hg
     obtain ⟨y, rfl, hy⟩ := exists_monomial_eq hg'
     exact hS _ _ _ k k' Q J F x y Sum.inl_injective hIndexJ hF (by omega) (by omega)
@@ -104,9 +104,9 @@ theorem liftCondition_mono {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP 
     WittPolynomialConditions p K n den num e u k' P := by
   have m : ∀ {ι : Type} {A : JetCoeffIndex K n ι}, A ∈ weightAtMost p _ K 1 k → A ∈ weightAtMost p _ K 1 k' := fun hA =>
     mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hA a ha).trans (Nat.cast_le.2 hk)
-  obtain ⟨Q, γ, A, j, h1, h2, h3, h4, h5, h6⟩ := h.top
+  obtain ⟨Q, γ, A, j, h1, h2, h3, h4, h5, hSum28⟩ := h.top
   exact ⟨m h.deg, fun f => (h.loc f).imp fun R hR => ⟨m hR.1, hR.2⟩, Q, γ, A, j, h1.trans hk, h2, h3,
-    h4.trans (Nat.cast_le.2 hk), m h5, h6⟩
+    h4.trans (Nat.cast_le.2 hk), m h5, hSum28⟩
 
 theorem combinedBound_components (n k k' leftDegree2 rightDegree2 coeffDegree2 extraDegree : ℕ) :
     (leftDegree2 + rightDegree2) * k + (n * k + 1) * (coeffDegree2 * ((leftDegree2 + rightDegree2) * k * k + 2)) + 1 ≤ gadgetDegreeBound n k k' leftDegree2 rightDegree2 coeffDegree2 extraDegree ∧
@@ -130,92 +130,92 @@ end DegreeOneHeightAssembly
 open DegreeOneHeightAssembly
 
 theorem degree_one_assembly : GadgetReductionAssembly := by
-  intro hH hS hC hP hR hV σ ν ζ φ _ _ _ _ _ n k k' hkMAux κ m kBound specialize2 _ hk hI hM hkM J t D b bi cls M hIndexJ ht hDBound7 hbStep hD hbIntegrable
+  intro hH hS hC hP hR hV σ ν ζ φ _ _ _ _ _ n k k' kM κ m kBound dBound _ hk hI hM hkM J t D b bi cls M hIndexJ ht hDBound hDSpec hD hbIntegral
     hint hinf hTrace4 M0 growthProp hpr
-  obtain ⟨n1, hFirstBound4⟩ := combinedBound_components n k k' (Fintype.card σ) (Fintype.card ν) (Fintype.card ζ) (Fintype.card φ)
+  obtain ⟨n1, hn1Spec⟩ := combinedBound_components n k k' (Fintype.card σ) (Fintype.card ν) (Fintype.card ζ) (Fintype.card φ)
   replace n1 := (Nat.cast_le (α := ℝ)).2 (n1.trans hkM)
-  replace hFirstBound4 := hFirstBound4.trans hkM
+  replace hn1Spec := hn1Spec.trans hkM
   have hc : Fintype.card σ + Fintype.card ν = Fintype.card (σ ⊕ ν) := Fintype.card_sum.symm
   rw [hc] at n1 hIndexJ
-  have hFirstCond : k * (Fintype.card (σ ⊕ ν) + 1) ≤ hkMAux * (Fintype.card (σ ⊕ ν) + Fintype.card ζ + Fintype.card φ + 2) :=
+  have hkLeKM : k * (Fintype.card (σ ⊕ ν) + 1) ≤ kM * (Fintype.card (σ ⊕ ν) + Fintype.card ζ + Fintype.card φ + 2) :=
     Nat.mul_le_mul (by omega) (by omega)
-  have jacobian_val_le_of_perm_bound : ∀ x : ℕ, x ≤ kBound + hkMAux * (Fintype.card (σ ⊕ ν) + Fintype.card ζ + Fintype.card φ + 2) + 3 * specialize2 + 1 →
+  have jacobian_val_le_of_perm_bound : ∀ x : ℕ, x ≤ kBound + kM * (Fintype.card (σ ⊕ ν) + Fintype.card ζ + Fintype.card φ + 2) + 3 * dBound + 1 →
     (x : ℝ) ≤ J := fun x hx => (Nat.cast_le.2 hx).trans hIndexJ
-  have hOneLeJ : 1 ≤ J := by exact_mod_cast jacobian_val_le_of_perm_bound 1 (by omega)
-  have hLambdaBounds := jacobian_val_le_of_perm_bound _ (show 3 * specialize2 ≤ _ by omega)
-  have hJCube := jacobian_val_le_of_perm_bound _ (show k * (Fintype.card (σ ⊕ ν) + 1) ≤ _ by omega)
-  have hJ8 : 0 < J := by linarith
-  have hK6 : (0 : ℝ) < k := Nat.cast_pos.2 hk
-  obtain ⟨Q, hQ⟩ : ∃ Q, Q = 3 * specialize2 + 2 * n * k ^ 2 + 1 := ⟨_, rfl⟩
-  rw [← hQ] at hDBound7 hbStep hinf
+  have hJOne : 1 ≤ J := by exact_mod_cast jacobian_val_le_of_perm_bound 1 (by omega)
+  have hJDeg := jacobian_val_le_of_perm_bound _ (show 3 * dBound ≤ _ by omega)
+  have hJk := jacobian_val_le_of_perm_bound _ (show k * (Fintype.card (σ ⊕ ν) + 1) ≤ _ by omega)
+  have hJPos : 0 < J := by linarith
+  have hkPos : (0 : ℝ) < k := Nat.cast_pos.2 hk
+  obtain ⟨Q, hQ⟩ : ∃ Q, Q = 3 * dBound + 2 * n * k ^ 2 + 1 := ⟨_, rfl⟩
+  rw [← hQ] at hDBound hDSpec hinf
   have hOneLeQ : (1 : ℝ) ≤ Q := Nat.one_le_cast.2 (by omega)
-  have hLift4 : ∀ {F : MvPolynomial (σ ⊕ ν) ℤ} {Q' : ℕ}, SmallHeight k Q J F → Q' ≤ Q → SmallHeight k Q' J (hom k F) := by
+  have hHomBound : ∀ {F : MvPolynomial (σ ⊕ ν) ℤ} {Q' : ℕ}, SmallHeight k Q J F → Q' ≤ Q → SmallHeight k Q' J (hom k F) := by
     intro F Q' hF hQ'
     obtain ⟨h1, h2, -⟩ := (hH _ k).1 F hF.1
     refine ⟨h1, fun a => ?_⟩
     rcases h2 a with h | ⟨c, h⟩ <;> rw [h]
-    · simpa [integerLogHeight] using hJ8.le
+    · simpa [integerLogHeight] using hJPos.le
     · exact (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hQ') (integerLogHeight_nonneg _)).trans (hF.2 c)
-  obtain ⟨N, x, hPos13, hx, lambdaNNReal, lx, -⟩ := hC _ t (k * J) ht (by positivity)
-  obtain ⟨x₀, hxNone, hxSome⟩ : ∃ x₀ : Option (σ ⊕ ν) → ℤ, x₀ none = N ∧ ∀ l, x₀ (some l) = x l :=
+  obtain ⟨N, x, hNPos, hx, hxSpec, lx, -⟩ := hC _ t (k * J) ht (by positivity)
+  obtain ⟨x₀, hxNone, hx0None⟩ : ∃ x₀ : Option (σ ⊕ ν) → ℤ, x₀ none = N ∧ ∀ l, x₀ (some l) = x l :=
     ⟨fun o => o.elim N x, rfl, fun _ => rfl⟩
-  generalize hcd : (Fintype.card (σ ⊕ ν) : ℝ) = c at lambdaNNReal lx
+  generalize hcd : (Fintype.card (σ ⊕ ν) : ℝ) = c at hxSpec lx
   have c0 : 0 ≤ c := hcd ▸ Nat.cast_nonneg _
-  push_cast at n1 hLambdaBounds hJCube
-  rw [hcd] at n1 hJCube
-  have hCastNNeZero : (N : ℚ) ≠ 0 := Int.cast_ne_zero.2 hPos13.ne'
+  push_cast at n1 hJDeg hJk
+  rw [hcd] at n1 hJk
+  have hCastNNeZero : (N : ℚ) ≠ 0 := Int.cast_ne_zero.2 hNPos.ne'
   have hxHeight : ∀ o, integerLogHeight (x₀ o) ≤ c * (k * J) := by
     rintro (_ | l)
-    exacts [hxNone ▸ lambdaNNReal, hxSome l ▸ lx l]
+    exacts [hxNone ▸ hxSpec, hx0None l ▸ lx l]
   have val : ∀ {F : MvPolynomial (σ ⊕ ν) ℤ}, SmallHeight k Q J F →
       ((eval x₀ (hom k F) : ℤ) : ℚ) = (N : ℚ) ^ k * aeval t F ∧ integerLogHeight (eval x₀ (hom k F)) ≤ (c * k * k + 2) * J := by
     intro F hF
     refine ⟨?_, ?_⟩
-    · rw [intCast_eval_eq_aeval3, ((hH _ k).1 F hF.1).2.2 ℚ _ t fun l => by rw [hxNone, hxSome, hx], hxNone]
-    · have h1 := hLift4 (Q' := 1) hF (by omega)
-      have := hV _ _ x₀ k J _ h1.1 hJ8.le (by positivity) (fun a => by simpa using h1.2 a) hxHeight
+    · rw [intCast_eval_eq_aeval3, ((hH _ k).1 F hF.1).2.2 ℚ _ t fun l => by rw [hxNone, hx0None, hx], hxNone]
+    · have h1 := hHomBound (Q' := 1) hF (by omega)
+      have := hV _ _ x₀ k J _ h1.1 hJPos.le (by positivity) (fun a => by simpa using h1.2 a) hxHeight
       rw [Fintype.card_option, Nat.cast_succ, hcd] at this
       linarith
-  have D_one_pos : eval x₀ (hom k D) ≠ 0 := fun h => by
-    have := (val hDBound7).1
+  have hEvalDNe : eval x₀ (hom k D) ≠ 0 := fun h => by
+    have := (val hDBound).1
     rw [h, Int.cast_zero] at this
     exact mul_ne_zero (pow_ne_zero _ hCastNNeZero) hD this.symm
-  have rescaleUnit : ∀ f w, aeval t (b f w) / aeval t D = ((eval x₀ (hom k (b f w)) : ℤ) : ℚ) / (eval x₀ (hom k D) : ℤ) :=
-    fun f w => by rw [(val hDBound7).1, (val (hbStep f w)).1, mul_div_mul_left _ _ (pow_ne_zero _ hCastNNeZero)]
+  have hRatioEq : ∀ f w, aeval t (b f w) / aeval t D = ((eval x₀ (hom k (b f w)) : ℤ) : ℚ) / (eval x₀ (hom k D) : ℤ) :=
+    fun f w => by rw [(val hDBound).1, (val (hDSpec f w)).1, mul_div_mul_left _ _ (pow_ne_zero _ hCastNNeZero)]
   choose d y d0 hy ld ly hd using fun f => hC ζ (fun w => aeval t (b f w) / aeval t D) ((c * k * k + 2) * J)
-    (fun w => by rw [rescaleUnit]; exact logHeight_div_le D_one_pos (val (hbStep f w)).2 (val hDBound7).2) (by positivity)
-  have hDataZ : ∀ f w, eval x₀ (hom k D) * y f w = eval x₀ (hom k (b f w)) * d f := fun f w => by
-    have h0 : ((eval x₀ (hom k D) : ℤ) : ℚ) ≠ 0 := Int.cast_ne_zero.2 D_one_pos
+    (fun w => by rw [hRatioEq]; exact logHeight_div_le hEvalDNe (val (hDSpec f w)).2 (val hDBound).2) (by positivity)
+  have hEvalMul : ∀ f w, eval x₀ (hom k D) * y f w = eval x₀ (hom k (b f w)) * d f := fun f w => by
+    have h0 : ((eval x₀ (hom k D) : ℤ) : ℚ) ≠ 0 := Int.cast_ne_zero.2 hEvalDNe
     refine Int.cast_injective (α := ℚ) ?_
-    rw [Int.cast_mul, Int.cast_mul, hy, rescaleUnit]
+    rw [Int.cast_mul, Int.cast_mul, hy, hRatioEq]
     field_simp
-  have stageCost : ∀ f, x (.inr (bi f)) ≠ 0 := fun f h => by
+  have hxNe : ∀ f, x (.inr (bi f)) ≠ 0 := fun f h => by
     have := hx (.inr (bi f))
     rw [h, Int.cast_zero] at this
-    exact mul_ne_zero hCastNNeZero (hbIntegrable f) this.symm
-  obtain ⟨u, A, B, lam, mu, hu, wittAdditionPullback, auxiliary_structure_of_components⟩ := hP φ cls (fun f => x (.inr (bi (some f))) * d none ^ (n * k))
-    (fun f => d (some f) ^ (n * k)) (x (.inr (bi none))) (stageCost none)
-    (fun f => ⟨mul_ne_zero (stageCost _) (pow_ne_zero _ (d0 _).ne'), pow_ne_zero _ (d0 _).ne'⟩)
+    exact mul_ne_zero hCastNNeZero (hbIntegral f) this.symm
+  obtain ⟨u, A, B, lam, mu, hu, hPRel, hPBound⟩ := hP φ cls (fun f => x (.inr (bi (some f))) * d none ^ (n * k))
+    (fun f => d (some f) ^ (n * k)) (x (.inr (bi none))) (hxNe none)
+    (fun f => ⟨mul_ne_zero (hxNe _) (pow_ne_zero _ (d0 _).ne'), pow_ne_zero _ (d0 _).ne'⟩)
     fun q h => hd _ q q.2 (hint q) ((Nat.prime_iff_prime_int.1 q.2).dvd_of_dvd_pow h)
   obtain ⟨s, hs⟩ : ∃ s : ℝ, s = Fintype.card ζ * (c * k * k + 2) := ⟨_, rfl⟩
   have s0 : 0 ≤ s := by rw [hs]; positivity
   simp only [← mul_assoc (Fintype.card ζ : ℝ), ← hs] at ld ly
   rw [← hs] at n1
   have a0 : (0 : ℝ) ≤ n * k := by positivity
-  have hundred_le_lam := mul_le_mul_of_nonneg_right n1 hJ8.le
+  have hn1Mul := mul_le_mul_of_nonneg_right n1 hJPos.le
   have p1 : 0 ≤ c * (k * J) := by positivity
   have p2 : 0 ≤ s * J := by positivity
-  have hStep16 : 0 ≤ n * k * (s * J) := by positivity
-  have pow_le_tower_succ : ∀ f, integerLogHeight (d f ^ (n * k)) ≤ n * k * (s * J) := fun f =>
+  have hNKSJNonneg : 0 ≤ n * k * (s * J) := by positivity
+  have hdPowHeight : ∀ f, integerLogHeight (d f ^ (n * k)) ≤ n * k * (s * J) := fun f =>
     (height_pow_le2 _ _).trans (by rw [Nat.cast_mul]; exact mul_le_mul_of_nonneg_left (ld f) a0)
-  have la : ∀ f, integerLogHeight (x (.inr (bi (some f))) * d none ^ (n * k)) ≤ hkMAux * J := fun f => by
-    linarith [logHeight_mul_le2 (x (.inr (bi (some f)))) (d none ^ (n * k)), lx (.inr (bi (some f))), pow_le_tower_succ none]
+  have la : ∀ f, integerLogHeight (x (.inr (bi (some f))) * d none ^ (n * k)) ≤ kM * J := fun f => by
+    linarith [logHeight_mul_le2 (x (.inr (bi (some f)))) (d none ^ (n * k)), lx (.inr (bi (some f))), hdPowHeight none]
   obtain ⟨t₀, ht₀⟩ : ∃ t₀ : ℝ, t₀ = integerLogHeight (d none) / J + 1 / Q := ⟨_, rfl⟩
-  have htLeJ : t₀ * J = integerLogHeight (d none) + J / Q := by rw [ht₀]; field_simp
+  have ht0J : t₀ * J = integerLogHeight (d none) + J / Q := by rw [ht₀]; field_simp
   have t0 : 0 ≤ t₀ := by have := integerLogHeight_nonneg (d none); rw [ht₀]; positivity
-  have hLeJ3 : J / Q ≤ J := div_le_self hJ8.le hOneLeQ
+  have hJDivQLe : J / Q ≤ J := div_le_self hJPos.le hOneLeQ
   have hJDivNonneg2 : 0 ≤ J / Q := by positivity
-  have hPowLe10 : t₀ ≤ hkMAux := le_of_mul_le_mul_right (by linarith [ld none]) hJ8
+  have ht0LeKM : t₀ ≤ kM := le_of_mul_le_mul_right (by linarith [ld none]) hJPos
   have hyNoneHeight : ∀ w, integerLogHeight (y none w) ≤ t₀ * J := fun w => by
     have h1 : Real.log (max 1 |((aeval t (b none w) / aeval t D : ℚ) : ℝ)|) ≤ J / Q :=
       (le_div_iff₀' (by linarith)).2 (hinf w)
@@ -225,108 +225,108 @@ theorem degree_one_assembly : GadgetReductionAssembly := by
       exact Real.log_le_log (by positivity) (max_le (one_le_mul_of_one_le_of_one_le (le_max_left _ _) (le_max_left _ _))
         (mul_le_mul (le_max_right _ _) (le_max_right _ _) (abs_nonneg _) (by positivity)))
     linarith
-  have km : ∀ {v : ℤ}, integerLogHeight v ≤ hkMAux * J → integerLogHeight v ≤ hkMAux * J ∧ (0 : ℝ) ≤ hkMAux ∧ (hkMAux : ℝ) ≤ hkMAux :=
+  have km : ∀ {v : ℤ}, integerLogHeight v ≤ kM * J → integerLogHeight v ≤ kM * J ∧ (0 : ℝ) ≤ kM ∧ (kM : ℝ) ≤ kM :=
     fun h => ⟨h, Nat.cast_nonneg _, le_rfl⟩
-  obtain ⟨z, hOneLeZ2, topGram, three_term_ratio_bound, derivativeFourthPowerValue, hZAux3⟩ : ∃ z : GridBoundary σ ν φ → ℤ, z ∘ .inl = x₀ ∧ (∀ f, z (.inr (.inl f)) = d f) ∧
+  obtain ⟨z, hzInl, hzD, hzRatio, hzDeriv, hzAux⟩ : ∃ z : GridBoundary σ ν φ → ℤ, z ∘ .inl = x₀ ∧ (∀ f, z (.inr (.inl f)) = d f) ∧
       (∀ f, z (.inr (.inr (f, 0))) = u f) ∧ (∀ f, z (.inr (.inr (f, 1))) = B f) ∧ ∀ f, z (.inr (.inr (f, 2))) = lam f :=
     ⟨Sum.elim x₀ (Sum.elim d fun q => ![u q.1, B q.1, lam q.1] q.2), rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl,
       fun _ => rfl⟩
-  have z0 : ∀ o, z (.inl o) = x₀ o := congrFun hOneLeZ2
+  have z0 : ∀ o, z (.inl o) = x₀ o := congrFun hzInl
   have em : ∀ T, eval z (degree_le_of_bounded_shear σ ν T) = N * (∏ f, d f) * ∏ f ∈ T, u f := fun T => by
-    simp only [degree_le_of_bounded_shear, map_mul, map_prod, eval_X, z0, topGram, three_term_ratio_bound, hxNone]
-  have en : ∀ f, eval z (o097893 bi σ f) = x (.inr (bi f)) := fun f => by rw [o097893, eval_X, z0, hxSome]
-  have hDEq2 : eval z (gadgetDenominator k D bi) = eval x₀ (hom k D) * (x (.inr (bi none)) * (N * (∏ f, d f) * ∏ f, u f)) := by
-    rw [gadgetDenominator, map_mul, map_mul, eval_rename, hOneLeZ2, en, em]
-  obtain ⟨hLiftData2, hLiftResult⟩ := degreeOne_polynomialBounds hS (a := n * k) (k' := hkMAux) bi hLambdaBounds (by omega) (hLift4 hDBound7 (by omega))
-    fun f w => hLift4 (hbStep f w) (by omega)
-  obtain ⟨H, H0, hBasis2, diagonalEqualizer, hVanish13⟩ := hM J (Sum.elim z (Sum.elim (fun q => y q.1 q.2) fun q => ![A q.1, mu q.1] q.2))
+    simp only [degree_le_of_bounded_shear, map_mul, map_prod, eval_X, z0, hzD, hzRatio, hxNone]
+  have en : ∀ f, eval z (o097893 bi σ f) = x (.inr (bi f)) := fun f => by rw [o097893, eval_X, z0, hx0None]
+  have hEvalZ : eval z (gadgetDenominator k D bi) = eval x₀ (hom k D) * (x (.inr (bi none)) * (N * (∏ f, d f) * ∏ f, u f)) := by
+    rw [gadgetDenominator, map_mul, map_mul, eval_rename, hzInl, en, em]
+  obtain ⟨hLiftData2, hLiftResult⟩ := degreeOne_polynomialBounds hS (a := n * k) (k' := kM) bi hJDeg (by omega) (hHomBound hDBound (by omega))
+    fun f w => hHomBound (hDSpec f w) (by omega)
+  obtain ⟨H, H0, hHProp, hHDeg, hHHeight⟩ := hM J (Sum.elim z (Sum.elim (fun q => y q.1 q.2) fun q => ![A q.1, mu q.1] q.2))
     (gadgetDenominator k D bi) (gadgetRelation k (n * k) D b bi) (fun s => .inl (s.map .inl)) (fun f => .inr (.inr (f, 0)))
-    (Sum.elim (Sum.elim (fun _ => hkMAux) (Sum.elim (fun f => f.elim t₀ fun _ => hkMAux) fun _ => hkMAux))
-      (Sum.elim (fun q => q.1.elim t₀ fun _ => hkMAux) fun _ => hkMAux)) (t₀ * (n * k : ℕ)) M (jacobian_val_le_of_perm_bound _ (by omega))
+    (Sum.elim (Sum.elim (fun _ => kM) (Sum.elim (fun f => f.elim t₀ fun _ => kM) fun _ => kM))
+      (Sum.elim (fun q => q.1.elim t₀ fun _ => kM) fun _ => kM)) (t₀ * (n * k : ℕ)) M (jacobian_val_le_of_perm_bound _ (by omega))
     (Sum.inl_injective.comp (Option.map_injective Sum.inl_injective))
     (by
       rintro ((o | (_ | f) | ⟨f, i⟩) | ⟨_ | f, w⟩ | ⟨f, i⟩)
       · exact km (v := z (.inl o)) (by rw [z0]; linarith [hxHeight o])
-      · exact ⟨show integerLogHeight (z (.inr (.inl none))) ≤ t₀ * J by rw [topGram]; linarith, t0, hPowLe10⟩
-      · exact km (v := z (.inr (.inl (some f)))) (by rw [topGram]; linarith [ld (some f)])
+      · exact ⟨show integerLogHeight (z (.inr (.inl none))) ≤ t₀ * J by rw [hzD]; linarith, t0, ht0LeKM⟩
+      · exact km (v := z (.inr (.inl (some f)))) (by rw [hzD]; linarith [ld (some f)])
       · obtain ⟨-, -, -, h1, -, h2, h3, -⟩ := hu f
         refine km (v := z (.inr (.inr (f, i)))) ?_
         obtain rfl | rfl | rfl : i = 0 ∨ i = 1 ∨ i = 2 := by omega
-        · exact three_term_ratio_bound f ▸ h1.trans (la f)
-        · rw [derivativeFourthPowerValue]
+        · exact hzRatio f ▸ h1.trans (la f)
+        · rw [hzDeriv]
           linarith [lx (.inr (bi none))]
-        · exact hZAux3 f ▸ h3.trans (la f)
-      · exact ⟨hyNoneHeight w, t0, hPowLe10⟩
+        · exact hzAux f ▸ h3.trans (la f)
+      · exact ⟨hyNoneHeight w, t0, ht0LeKM⟩
       · exact km (v := y (some f) w) (by linarith [ly (some f) w])
       · obtain ⟨-, -, -, -, h1, -, -, h2⟩ := hu f
         obtain rfl | rfl : i = 0 ∨ i = 1 := by omega
         · exact km (v := A f) (h1.trans (la f))
-        · exact km (v := mu f) (by linarith [lx (.inr (bi none)), pow_le_tower_succ (some f)]))
+        · exact km (v := mu f) (by linarith [lx (.inr (bi none)), hdPowHeight (some f)]))
     hLiftData2 hLiftResult
     (by
-      rw [Sum.elim_comp_inl, hDEq2]
-      exact mul_ne_zero D_one_pos (mul_ne_zero (stageCost _) (mul_ne_zero (mul_ne_zero hPos13.ne'
+      rw [Sum.elim_comp_inl, hEvalZ]
+      exact mul_ne_zero hEvalDNe (mul_ne_zero (hxNe _) (mul_ne_zero (mul_ne_zero hNPos.ne'
         (Finset.prod_ne_zero_iff.2 fun f _ => (d0 f).ne')) (Finset.prod_ne_zero_iff.2 fun f _ => (hu f).1.ne'))))
     (by
-      rw [Sum.elim_comp_inl, hDEq2]
+      rw [Sum.elim_comp_inl, hEvalZ]
       rintro (⟨f, w⟩ | ⟨f, i⟩)
-      · rw [gadgetRelation, map_mul, map_mul, map_mul, eval_rename, hOneLeZ2, en, em, eval_X, topGram]
+      · rw [gadgetRelation, map_mul, map_mul, map_mul, eval_rename, hzInl, en, em, eval_X, hzD]
         show _ * y f w = _
-        linear_combination x (.inr (bi none)) * (N * (∏ f, d f) * ∏ f, u f) * hDataZ f w
-      · rw [gadgetRelation, map_mul, map_mul, eval_rename, hOneLeZ2, em, ← Finset.mul_prod_erase _ u (Finset.mem_univ f)]
+        linear_combination x (.inr (bi none)) * (N * (∏ f, d f) * ∏ f, u f) * hEvalMul f w
+      · rw [gadgetRelation, map_mul, map_mul, eval_rename, hzInl, em, ← Finset.mul_prod_erase _ u (Finset.mem_univ f)]
         obtain ⟨-, h1, h2, -⟩ := hu f
         obtain rfl | rfl : i = 0 ∨ i = 1 := by omega
-        · rw [if_pos rfl, map_mul, map_mul, map_pow, en, eval_X, eval_X, derivativeFourthPowerValue, topGram]
+        · rw [if_pos rfl, map_mul, map_mul, map_pow, en, eval_X, eval_X, hzDeriv, hzD]
           show _ * A f = _
           linear_combination eval x₀ (hom k D) * (N * (∏ f, d f) * ∏ f' ∈ Finset.univ.erase f, u f') * h1
-        · rw [if_neg (by decide), map_mul, map_sub, map_one, map_mul, map_mul, map_pow, en, eval_X, eval_X, eval_X, hZAux3,
-            derivativeFourthPowerValue, topGram]
+        · rw [if_neg (by decide), map_mul, map_sub, map_one, map_mul, map_mul, map_pow, en, eval_X, eval_X, eval_X, hzAux,
+            hzDeriv, hzD]
           show _ * mu f = _
           linear_combination eval x₀ (hom k D) * (N * (∏ f, d f) * ∏ f' ∈ Finset.univ.erase f, u f') *
             x (.inr (bi none)) * h2)
-    (fun f => show 0 < z _ from three_term_ratio_bound f ▸ (hu f).1)
-    (fun f f' h => show IsCoprime (z _) (z _) from three_term_ratio_bound f ▸ three_term_ratio_bound f' ▸ wittAdditionPullback h) (by positivity)
+    (fun f => show 0 < z _ from hzRatio f ▸ (hu f).1)
+    (fun f f' h => show IsCoprime (z _) (z _) from hzRatio f ▸ hzRatio f' ▸ hPRel h) (by positivity)
     (by
       have dq : (d none : ℚ) ≠ 0 := Int.cast_ne_zero.2 (d0 none).ne'
-      have relativeDimensionGain : (0 : ℝ) < d none := Int.cast_pos.2 (d0 none)
+      have hdNonePos : (0 : ℝ) < d none := Int.cast_pos.2 (d0 none)
       have h1 := hR φ cls (fun f => t (.inr (bi (some f)))) ((d none : ℚ) ^ (n * k) / t (.inr (bi none)))
-        (fun f => hbIntegrable _) (div_ne_zero (pow_ne_zero _ dq) (hbIntegrable _))
+        (fun f => hbIntegral _) (div_ne_zero (pow_ne_zero _ dq) (hbIntegral _))
       have h2 : ∀ f, ((x (.inr (bi (some f))) * d none ^ (n * k) : ℤ) : ℚ) / (x (.inr (bi none)) : ℤ) =
           t (.inr (bi (some f))) * ((d none : ℚ) ^ (n * k) / t (.inr (bi none))) := fun f => by
-        have := hbIntegrable none
+        have := hbIntegral none
         rw [Int.cast_mul, Int.cast_pow, hx, hx]
         field_simp
       have h3 : Real.log |(((d none : ℚ) ^ (n * k) / t (.inr (bi none)) : ℚ) : ℝ)| =
           n * k * integerLogHeight (d none) - Real.log |(t (.inr (bi none)) : ℝ)| := by
         rw [Real.log_abs, Real.log_abs, Rat.cast_div, Rat.cast_pow, Rat.cast_intCast,
-          Real.log_div (pow_pos relativeDimensionGain _).ne' (Rat.cast_ne_zero.2 (hbIntegrable _)), Real.log_pow, height_of_pos (d0 none), Nat.cast_mul]
-      simp only [h2] at auxiliary_structure_of_components
-      rw [h1, h3] at auxiliary_structure_of_components
+          Real.log_div (pow_pos hdNonePos _).ne' (Rat.cast_ne_zero.2 (hbIntegral _)), Real.log_pow, height_of_pos (d0 none), Nat.cast_mul]
+      simp only [h2] at hPBound
+      rw [h1, h3] at hPBound
       have h4 : (n : ℝ) * k / Q ≤ 1 / (2 * k) := by
         rw [div_le_div_iff₀ (by linarith) (by linarith), hQ]
         push_cast
-        linarith [Nat.cast_nonneg (α := ℝ) specialize2]
-      have h5 : 1 / (hkMAux : ℝ) ≤ 1 / (2 * k) :=
-        one_div_le_one_div_of_le (by linarith) (by exact_mod_cast (show 2 * k ≤ hkMAux by omega))
-      have h6 := mul_le_mul_of_nonneg_right (add_le_add h4 h5) hJ8.le
+        linarith [Nat.cast_nonneg (α := ℝ) dBound]
+      have h5 : 1 / (kM : ℝ) ≤ 1 / (2 * k) :=
+        one_div_le_one_div_of_le (by linarith) (by exact_mod_cast (show 2 * k ≤ kM by omega))
+      have hSum28 := mul_le_mul_of_nonneg_right (add_le_add h4 h5) hJPos.le
       have h7 : (1 / (2 * (k : ℝ)) + 1 / (2 * k)) * J = J / k := by field_simp; ring
-      have hAuxBound : (t₀ * (n * k : ℕ) + 1 / hkMAux) * J = n * k * integerLogHeight (d none) + ((n : ℝ) * k / Q + 1 / hkMAux) * J := by
-        rw [add_mul, mul_right_comm, htLeJ]
+      have hExpandJ : (t₀ * (n * k : ℕ) + 1 / kM) * J = n * k * integerLogHeight (d none) + ((n : ℝ) * k / Q + 1 / kM) * J := by
+        rw [add_mul, mul_right_comm, ht0J]
         push_cast
         ring
-      simp only [Sum.elim_inl, three_term_ratio_bound]
-      rw [← Finset.sum_div, le_div_iff₀ hJ8, hAuxBound]
+      simp only [Sum.elim_inl, hzRatio]
+      rw [← Finset.sum_div, le_div_iff₀ hJPos, hExpandJ]
       linarith)
-    M0 (growthProp.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (by omega)) hJ8.le))
-    (fun p _ hp hpM => by
-      obtain ⟨Q₀, R, q0, hFirstProduct, hSecondProduct⟩ := hpr p (by omega) hpM
-      obtain ⟨P, h1, h2⟩ := hI p D b bi Q₀ R hDBound7.1 (fun f w => (hbStep f w).1) q0 hFirstProduct hSecondProduct
+    M0 (growthProp.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (by omega)) hJPos.le))
+    (fun p _ hp hpCond => by
+      obtain ⟨Q₀, R, q0, hDefinable, hFormula⟩ := hpr p (by omega) hpCond
+      obtain ⟨P, h1, h2⟩ := hI p D b bi Q₀ R hDBound.1 (fun f w => (hDSpec f w).1) q0 hDefinable hFormula
       exact ⟨P, h2 _ t₀ rfl fun _ => rfl, liftCondition_mono h1 (by omega)⟩)
-  refine (hH σ κ).2 H _ _ m J hJ8.le H0 hBasis2 diagonalEqualizer ?_ (fun l => ?_) hVanish13
+  refine (hH σ κ).2 H _ _ m J hJPos.le H0 hHProp hHDeg ?_ (fun l => ?_) hHHeight
   · show z (.inl none) ≠ 0
     rw [z0, hxNone]
-    exact hPos13.ne'
+    exact hNPos.ne'
   · show (z (.inl (some (.inl l))) : ℚ) = z (.inl none) * _
-    rw [z0, z0, hxNone, hxSome, hx]
+    rw [z0, z0, hxNone, hx0None, hx]
 
 end ArithmeticCore.UniformSelection.HasSmallRelation3

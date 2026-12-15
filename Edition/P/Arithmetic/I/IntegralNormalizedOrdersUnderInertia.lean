@@ -46,14 +46,14 @@ theorem is_inertia_at_of_mem_inertia2 (g : L ≃ₐ[ℚ] L) (hg : g ∈ inertiaS
     have e2 : algebraMap (𝓞 L) L (g • n) = g (algebraMap (𝓞 L) L n) := rfl
     simp only [map_mul, map_sub, e1, e2]
     linear_combination (algebraMap (𝓞 L) L d) * h1 - g (algebraMap (𝓞 L) L d) * hnd
-  have hWitness : w.valuation L (algebraMap (𝓞 L) L ((d : 𝓞 L) * g • (d : 𝓞 L))) = 1 :=
+  have hValMulConjugateOne : w.valuation L (algebraMap (𝓞 L) L ((d : 𝓞 L) * g • (d : 𝓞 L))) = 1 :=
     (HeightOneSpectrum.valuation_eq_one_iff_notMem (v := w) (K := L)).mpr
       fun h => (w.isPrime.mem_or_mem h).elim hd hgd
   have hlt : w.valuation L (algebraMap (𝓞 L) L ((g • n - n) * d - n * (g • (d : 𝓞 L) - d))) < 1 :=
     (HeightOneSpectrum.valuation_lt_one_iff_mem (K := L) w
     ((g • n - n) * d - n * (g • (d : 𝓞 L) - d))).mpr
     (sub_mem (Ideal.mul_mem_right _ _ (hg n)) (Ideal.mul_mem_left _ _ (hg (d : 𝓞 L))))
-  rw [← key, map_mul, hWitness, mul_one] at hlt
+  rw [← key, map_mul, hValMulConjugateOne, mul_one] at hlt
   exact hlt
 
 theorem order_algebra_map_eq_ramification_idx_mul2 {A K : Type} [CommRing A] [IsDedekindDomain A] [Algebra A (𝓞 L)]
@@ -74,11 +74,11 @@ theorem as_ideal_under_int_eq_span_of_over (q : ℕ) (h : Over w q) : w.asIdeal.
 theorem order_prime_eq_ramification_idx2 (q : ℕ) (h : Over w q) :
     ord2 w (q : L) = ((primeUnder w ℤ).asIdeal.ramificationIdx' w.asIdeal : ℤ) := by
   have hq : (q : ℤ) ≠ 0 := by exact_mod_cast h.1.ne_zero
-  have hVal2 : (primeUnder w ℤ).valuation ℚ (q : ℚ) = WithZero.exp (-1 : ℤ) := by
+  have hValQEqExpNegOne : (primeUnder w ℤ).valuation ℚ (q : ℚ) = WithZero.exp (-1 : ℤ) := by
     rw [show (q : ℚ) = algebraMap ℤ ℚ (q : ℤ) by simp, HeightOneSpectrum.valuation_of_algebraMap]
     exact HeightOneSpectrum.intValuation_singleton _ hq (as_ideal_under_int_eq_span_of_over w q h)
   have := order_algebra_map_eq_ramification_idx_mul2 w (primeUnder w ℤ) (q : ℚ)
-  rw [map_natCast, hVal2, WithZero.log_exp] at this
+  rw [map_natCast, hValQEqExpNegOne, WithZero.log_exp] at this
   rw [this]
   ring
 
@@ -103,17 +103,17 @@ theorem ramification_idx_fixed_eq_inertia_card :
 end
 
 theorem normalized_order_int_of_inertia_fixed : InertiaFixedValuationInteger := by
-  intro L _ _ _ w q y hOver hfix
-  have hP3 : y ∈ inertiaFixedField w := fun g => hfix g (is_inertia_at_of_mem_inertia2 w g g.2)
-  let x : inertiaFixedField w := ⟨y, hP3⟩
+  intro L _ _ _ w q y hYCondition hfix
+  have hYMemFixedField : y ∈ inertiaFixedField w := fun g => hfix g (is_inertia_at_of_mem_inertia2 w g g.2)
+  let x : inertiaFixedField w := ⟨y, hYMemFixedField⟩
   let v := primeUnder w (𝓞 (inertiaFixedField w))
   have h1 := order_algebra_map_eq_ramification_idx_mul2 w v x
-  have h2 := order_prime_eq_ramification_idx2 w q hOver
+  have h2 := order_prime_eq_ramification_idx2 w q hYCondition
   rw [ramification_idx_int_eq_inertia_card, ← ramification_idx_fixed_eq_inertia_card] at h2
-  have hNonzero : ((v.asIdeal.ramificationIdx' w.asIdeal : ℕ) : ℝ) ≠ 0 := by
+  have hRamificationIdxNeZero : ((v.asIdeal.ramificationIdx' w.asIdeal : ℕ) : ℝ) ≠ 0 := by
     exact_mod_cast Ideal.IsDedekindDomain.ramificationIdx'_ne_zero_of_liesOver w.asIdeal v.ne_bot
   refine ⟨-WithZero.log (v.valuation (inertiaFixedField w) x), ?_⟩
   have hy : algebraMap (inertiaFixedField w) L x = y := rfl
-  rw [normalizedValue2, ← hy, h1, h2, Int.cast_mul, Int.cast_natCast, mul_div_cancel_left₀ _ hNonzero]
+  rw [normalizedValue2, ← hy, h1, h2, Int.cast_mul, Int.cast_natCast, mul_div_cancel_left₀ _ hRamificationIdxNeZero]
 
 end ArithmeticCore.UniformSelection.Approximation3

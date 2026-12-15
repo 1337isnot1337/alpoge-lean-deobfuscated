@@ -20,9 +20,9 @@ theorem stdAddChar_intCast_coprime_mul {m n : ℕ} [NeZero m] [NeZero n] (hmn : 
   have hn : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
   set a : ℤ := (((n : ZMod m)⁻¹).val : ℤ) with ha
   set b : ℤ := (((m : ZMod n)⁻¹).val : ℤ) with hb
-  have hajNe : (j : ZMod m) * (n : ZMod m)⁻¹ = ((j * a : ℤ) : ZMod m) := by
+  have hModMEq : (j : ZMod m) * (n : ZMod m)⁻¹ = ((j * a : ℤ) : ZMod m) := by
     rw [ha]; push_cast; rw [natCast_zmod_val]
-  have hJ6 : (j : ZMod n) * (m : ZMod n)⁻¹ = ((j * b : ℤ) : ZMod n) := by
+  have hModNEq : (j : ZMod n) * (m : ZMod n)⁻¹ = ((j * b : ℤ) : ZMod n) := by
     rw [hb]; push_cast; rw [natCast_zmod_val]
   have hdm : (m : ℤ) ∣ a * n + b * m - 1 := by
     rw [← intCast_zmod_eq_zero_iff_dvd, ha, hb]
@@ -38,14 +38,14 @@ theorem stdAddChar_intCast_coprime_mul {m n : ℕ} [NeZero m] [NeZero n] (hmn : 
   have key : (a : ℂ) * n + b * m = 1 + m * n * t := by
     have : a * n + b * m = 1 + m * n * t := by linarith
     exact_mod_cast this
-  rw [hajNe, hJ6, stdAddChar_coe, stdAddChar_coe, stdAddChar_coe, ← Complex.exp_add]
-  have hRatioBound2 : 2 * Real.pi * Complex.I * ((j * a : ℤ) : ℂ) / m +
+  rw [hModMEq, hModNEq, stdAddChar_coe, stdAddChar_coe, stdAddChar_coe, ← Complex.exp_add]
+  have hExpArgEq : 2 * Real.pi * Complex.I * ((j * a : ℤ) : ℂ) / m +
         2 * Real.pi * Complex.I * ((j * b : ℤ) : ℂ) / n =
       2 * Real.pi * Complex.I * (j : ℂ) / ((m * n : ℕ) : ℂ) +
         (j * t : ℤ) * (2 * Real.pi * Complex.I) := by
     push_cast
     field_simp
     linear_combination (j : ℂ) * key
-  rw [hRatioBound2, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+  rw [hExpArgEq, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
 
 end ZMod

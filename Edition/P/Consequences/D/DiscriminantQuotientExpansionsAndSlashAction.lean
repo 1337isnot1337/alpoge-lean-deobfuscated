@@ -51,7 +51,7 @@ private lemma scaled_shear_product_integral_series (p : ℕ) [Fact p.Prime] (a :
   have hp0 : ((p : ℂ) ^ 12) ≠ 0 := pow_ne_zero _ (by exact_mod_cast (Fact.out : p.Prime).ne_zero)
   have hP := euler_product_pow_taylor_and_nonzero R hp1
   have hP2 := euler_product_pow_taylor_and_nonzero R (Nat.one_le_iff_ne_zero.mpr (by positivity) : 1 ≤ p * p)
-  have hpAux3 : ((p : ℂ) ^ 12) ∈ R := Subring.pow_mem _ (natCast_mem R p) _
+  have hPPowMem : ((p : ℂ) ^ 12) ∈ R := Subring.pow_mem _ (natCast_mem R p) _
   by_cases ha : a 0 = 0
   · have hinv := (hP2.1.pow 24).inv_of_nonvanishing_of_zero_eq_one (fun x hx => pow_ne_zero _ (hP2.2.1 x hx))
       (by simp [hP2.2.2])
@@ -66,7 +66,7 @@ private lemma scaled_shear_product_integral_series (p : ℕ) [Fact p.Prime] (a :
     have hinv := (hQ.1.pow 24).inv_of_nonvanishing_of_zero_eq_one (fun x hx => pow_ne_zero _ (hQ.2.1 x hx))
       (show eulerProduct2 (ζ ^ b * 0) ^ 24 = 1 by rw [hQ.2.2, one_pow])
     have hc : (p : ℂ) ^ 12 * ζ ^ (b * (p - 1)) ∈ R :=
-      Subring.mul_mem _ hpAux3 (Subring.pow_mem _ (zeta_mem_cyclotomic_subring p) _)
+      Subring.mul_mem _ hPPowMem (Subring.pow_mem _ (zeta_mem_cyclotomic_subring p) _)
     refine ((((has_taylor_coeffs_in_const hc).mul (has_taylor_coeffs_in_monomial R (p * p - 1))).mul
       (hP.1.pow (24 * p))).mul hinv).congr fun x => ?_
     simp only [shearEulerProduct, ite_eq_right ha]
@@ -135,24 +135,24 @@ private lemma shear_eq_euler_product (p : ℕ) [Fact p.Prime] (a : Fin 2 → ZMo
   have hp1 : 1 ≤ p := (Fact.out : p.Prime).one_lt.le
   have hΔ := discriminant_eq_q_mul_euler_pow τ
   rw [q_param_one_eq_prime_pow p τ] at hΔ
-  have hEBound := (euler_product_pow_taylor_and_nonzero ⊥ (by omega : 1 ≤ p)).2.1 x hxn
+  have hEulerPowP := (euler_product_pow_taylor_and_nonzero ⊥ (by omega : 1 ≤ p)).2.1 x hxn
   unfold discriminantRatio2 shearEulerProduct
   split_ifs with ha
-  · have hPowAux3 := discriminant_eq_q_mul_euler_pow (positivePrime p • τ)
-    rw [q_param_prime_smul p τ] at hPowAux3
-    have hTwoLeE := (euler_product_pow_taylor_and_nonzero ⊥ (by nlinarith : 1 ≤ p * p)).2.1 x hxn
-    rw [hΔ, hPowAux3, ← hx, ← mul_div_assoc, ← pow_succ, Nat.sub_add_cancel hp1, mul_pow,
+  · have hDiscrScaled := discriminant_eq_q_mul_euler_pow (positivePrime p • τ)
+    rw [q_param_prime_smul p τ] at hDiscrScaled
+    have hEulerPowPSq := (euler_product_pow_taylor_and_nonzero ⊥ (by nlinarith : 1 ≤ p * p)).2.1 x hxn
+    rw [hΔ, hDiscrScaled, ← hx, ← mul_div_assoc, ← pow_succ, Nat.sub_add_cancel hp1, mul_pow,
       pow_mul x p p, pow_mul (eulerProduct2 (x ^ p)) 24 p, ← pow_mul x p p]
     have hy : (x ^ p) ^ p ≠ 0 := pow_ne_zero _ (pow_ne_zero _ hx0)
     field_simp
   · set b := (a 1 / a 0).val
-    have hEvalBound := discriminant_eq_q_mul_euler_pow (positivePrimeInv p • ((b : ℝ) +ᵥ τ))
-    rw [q_param_shift_div_prime p τ b] at hEvalBound
+    have hDiscrShifted := discriminant_eq_q_mul_euler_pow (positivePrimeInv p • ((b : ℝ) +ᵥ τ))
+    rw [q_param_shift_div_prime p τ b] at hDiscrShifted
     have hζ1 : ‖rootOfUnity p ^ b‖ = 1 := by rw [norm_pow, norm_zeta_eq_one, one_pow]
-    have hEThree := (euler_product_twist_taylor_and_nonzero (R := ⊤) (Subring.mem_top _) hζ1).2.1 x hxn
-    have hZeta : rootOfUnity p ^ b ≠ 0 := by
+    have hTwistedEuler := (euler_product_twist_taylor_and_nonzero (R := ⊤) (Subring.mem_top _) hζ1).2.1 x hxn
+    have hZetaPowNeZero : rootOfUnity p ^ b ≠ 0 := by
       intro h; rw [h, norm_zero] at hζ1; exact zero_ne_one hζ1
-    rw [hΔ, hEvalBound, ← hx, ← mul_div_assoc, ← pow_succ, Nat.sub_add_cancel hp1, mul_pow,
+    rw [hΔ, hDiscrShifted, ← hx, ← mul_div_assoc, ← pow_succ, Nat.sub_add_cancel hp1, mul_pow,
       pow_mul (eulerProduct2 (x ^ p)) 24 p]
     have hw : rootOfUnity p ^ b * rootOfUnity p ^ (b * (p - 1)) = 1 := by
       have hb : b + b * (p - 1) = p * b := by zify [hp1]; ring
@@ -266,17 +266,17 @@ private lemma shear_slash_S (p : ℕ) [Fact p.Prime] (a : Fin 2 → ZMod p) (ha0
     simp [UpperHalfPlane.denom, ModularGroup.coe_S]
   have hs : ((ModularGroup.S • τ : ℍ) : ℂ) = -(τ : ℂ)⁻¹ := by
     rw [UpperHalfPlane.modular_S_smul]; simp [inv_neg]
-  have hDeg2_2 : ModularForm.discriminant (ModularGroup.S • τ) = (τ : ℂ) ^ 12 *
+  have hDiscrS : ModularForm.discriminant (ModularGroup.S • τ) = (τ : ℂ) ^ 12 *
       ModularForm.discriminant τ := by
     have := discriminant_transform_of_cross_mul ModularGroup.S (w := ModularGroup.S • τ) (z := τ)
       (by rw [hs]; simp [ModularGroup.coe_S]; field_simp)
     simpa [ModularGroup.coe_S] using this
   rw [hd]
-  simp only [scaledDiscriminantRatio2, discriminantRatio2, hDeg2_2, Matrix.cons_val_zero, Matrix.cons_val_one]
+  simp only [scaledDiscriminantRatio2, discriminantRatio2, hDiscrS, Matrix.cons_val_zero, Matrix.cons_val_one]
   by_cases ha : a 0 = 0
-  · have hA7 : a 1 ≠ 0 := by
+  · have hAOneNeZero : a 1 ≠ 0 := by
       intro h; apply ha0; ext i; fin_cases i <;> simp [ha, h]
-    simp only [ha, hA7, ite_true, ite_false, neg_zero, zero_div, ZMod.val_zero, Nat.cast_zero]
+    simp only [ha, hAOneNeZero, ite_true, ite_false, neg_zero, zero_div, ZMod.val_zero, Nat.cast_zero]
     refine cancel_discriminant_slash_factors hτ (ModularForm.discriminant_ne_zero _) ?_
     set z := positivePrimeInv p • ((0 : ℝ) +ᵥ τ)
     have hz : (z : ℂ) = τ / p := by rw [coe_shift_div_prime]; simp
@@ -287,8 +287,8 @@ private lemma shear_slash_S (p : ℕ) [Fact p.Prime] (a : Fin 2 → ZMod p) (ha0
     simp [hz]
     field_simp
   · simp only [ha, ite_false]
-    by_cases hA7 : a 1 = 0
-    · simp only [hA7, ite_true, zero_div, ZMod.val_zero, Nat.cast_zero]
+    by_cases hAOneNeZero : a 1 = 0
+    · simp only [hAOneNeZero, ite_true, zero_div, ZMod.val_zero, Nat.cast_zero]
       refine cancel_discriminant_slash_factors hτ (mul_ne_zero (pow_ne_zero _ hp)
         (ModularForm.discriminant_ne_zero _)) ?_
       have := discriminant_transform_of_cross_mul ModularGroup.S
@@ -301,7 +301,7 @@ private lemma shear_slash_S (p : ℕ) [Fact p.Prime] (a : Fin 2 → ZMod p) (ha0
       rw [coe_prime_smul]
       simp
       ring
-    · simp only [hA7, ite_false]
+    · simp only [hAOneNeZero, ite_false]
       set b := (a 1 / a 0).val
       set b' := (-a 0 / a 1).val
       have hb : ((b * b' + 1 : ℕ) : ZMod p) = 0 := by
@@ -375,14 +375,14 @@ private lemma shear_equivariance_subgroup_eq_top (p : ℕ) [Fact p.Prime] : shea
   · exact fun a _ => shear_slash_T p a
 
 theorem shear_modularity_of_series_data : RatioFormsOfSlashFamily := by
-  intro hModFormExists p _ hFifth
-  have hExp := fun a => exists_shear_product_expansion p a
-  choose c hSumNonneg24 hIntegral23 hc0 using hExp
-  have hRewrite2 : ∀ (a : Fin 2 → ZMod p) (γ : SL(2, ℤ)), a ≠ 0 →
+  intro hModFormExists p _ hPBound
+  have hShearExpansion := fun a => exists_shear_product_expansion p a
+  choose c hSumNonneg24 hIntegral23 hc0 using hShearExpansion
+  have hShearTransform : ∀ (a : Fin 2 → ZMod p) (γ : SL(2, ℤ)), a ≠ 0 →
       scaledDiscriminantRatio2 p a ∣[((12 * (p - 1) : ℕ) : ℤ)] γ =
         scaledDiscriminantRatio2 p (a ᵥ* (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ).1) :=
     fun a γ ha => (shear_equivariance_subgroup_eq_top p ▸ Subgroup.mem_top γ : γ ∈ shearEquivarianceSubgroup p) a ha
-  have hEvalEq6 : ∀ a : Fin 2 → ZMod p, ∃ g : ModularForm (Gamma p) ((12 * (p - 1) : ℕ) : ℤ),
+  have hExistsModularForm : ∀ a : Fin 2 → ZMod p, ∃ g : ModularForm (Gamma p) ((12 * (p - 1) : ℕ) : ℤ),
       a ≠ 0 → ⇑g = scaledDiscriminantRatio2 p a ∧ qExpansion p g = PowerSeries.mk (c a) := by
     intro a
     by_cases ha : a = 0
@@ -395,13 +395,13 @@ theorem shear_modularity_of_series_data : RatioFormsOfSlashFamily := by
       rw [scaledDiscriminantRatio2, shear_eq_euler_product]
       exact hSumNonneg24 _ _ (Function.Periodic.norm_qParam_lt_one
         (by exact_mod_cast (Fact.out : p.Prime).pos) (by simpa using τ.im_pos))
-    have hSlash2 : ∀ γ δ : SL(2, ℤ),
+    have hShearSlash : ∀ γ δ : SL(2, ℤ),
         scaledDiscriminantRatio2 p (a ᵥ* (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ).1) ∣[
           ((12 * (p - 1) : ℕ) : ℤ)] δ =
         scaledDiscriminantRatio2 p (a ᵥ* (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) (γ * δ)).1) := by
       intro γ δ
-      rw [hRewrite2 _ _ (vec_mul_reduction_ne_zero p ha γ), map_mul, sl_val_mul, Matrix.vecMul_vecMul]
-    have hLevelAux : ∀ γ ∈ CongruenceSubgroup.Gamma p,
+      rw [hShearTransform _ _ (vec_mul_reduction_ne_zero p ha γ), map_mul, sl_val_mul, Matrix.vecMul_vecMul]
+    have hShearGamma : ∀ γ ∈ CongruenceSubgroup.Gamma p,
         scaledDiscriminantRatio2 p (a ᵥ* (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ).1) =
         scaledDiscriminantRatio2 p (a ᵥ* (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) 1).1) := by
       intro γ hγ
@@ -411,15 +411,15 @@ theorem shear_modularity_of_series_data : RatioFormsOfSlashFamily := by
     obtain ⟨g, hg1, hg2⟩ := hModFormExists p ((12 * (p - 1) : ℕ) : ℤ)
       (fun γ => scaledDiscriminantRatio2 p (a ᵥ* (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ).1))
       (fun γ => c (a ᵥ* (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ).1))
-      (Fact.out : p.Prime).one_lt.le hsum hSlash2 hLevelAux
+      (Fact.out : p.Prime).one_lt.le hsum hShearSlash hShearGamma
     refine ⟨g, fun _ => ⟨by simpa [sl_val_one] using hg1, ?_⟩⟩
     have := (hg2 1).2
     simpa [sl_val_one] using this
-  choose e he using hEvalEq6
+  choose e he using hExistsModularForm
   refine ⟨e, fun a τ ha => ?_, fun a γ ha => ?_, fun a i ha => ?_, fun a ha => ?_⟩
   · rw [(he a ha).1]; rfl
   · rw [(he a ha).1, (he _ (vec_mul_reduction_ne_zero p ha γ)).1]
-    exact hRewrite2 a γ ha
+    exact hShearTransform a γ ha
   · rw [(he a ha).2, PowerSeries.coeff_mk]
     exact hIntegral23 a i
   · rw [(he a ha).2, PowerSeries.coeff_mk]

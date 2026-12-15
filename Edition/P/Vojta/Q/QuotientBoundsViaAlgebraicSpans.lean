@@ -140,14 +140,14 @@ private theorem integral_minpoly_degree_of_relation {K σ : Type} [Field K] [Cha
   let φ : MvPolynomial σ ℤ →+* gen v :=
     (aeval (R := ℤ) fun i =>
       (⟨v i, IntermediateField.subset_adjoin _ _ (Set.mem_range_self i)⟩ : gen v)).toRingHom
-  have hVal2 : ∀ p, ((φ p : gen v) : K) = aeval v p := by
+  have hPhiEval : ∀ p, ((φ p : gen v) : K) = aeval v p := by
     intro p
     induction p using MvPolynomial.induction_on <;> simp_all [φ]
   have hφ : Function.Injective φ := by
     intro p q hpq
-    have hDataZ : AlgebraicIndependent ℤ v := hWitness.restrictScalars (algebraMap ℤ ℚ).injective_int
-    apply hDataZ
-    simpa [hVal2] using congrArg Subtype.val hpq
+    have hIndep : AlgebraicIndependent ℤ v := hWitness.restrictScalars (algebraMap ℤ ℚ).injective_int
+    apply hIndep
+    simpa [hPhiEval] using congrArg Subtype.val hpq
   set p := (optionEquivLeft ℤ σ H).map φ
   have hp0 : p ≠ 0 :=
     (Polynomial.map_ne_zero_iff hφ).2 ((optionEquivLeft ℤ σ).injective.ne (by simpa using hH))
@@ -199,14 +199,14 @@ private theorem mem_span_bounded_powers_of_mem_adjoin {F K ι : Type} [Field F] 
     | zero => simp
     | add b c _ _ hb hc => rw [mul_add]; exact S.add_mem hb hc
     | smul r b _ hb => rw [mul_smul_comm]; exact S.smul_mem r hb
-  have imported_bound_spec : ∀ b ∈ S, a * b ∈ S := by
+  have hMulMem : ∀ b ∈ S, a * b ∈ S := by
     induction ha using Algebra.adjoin_induction with
     | mem x hx => obtain ⟨l, rfl⟩ := hx; exact hmul l
     | algebraMap r => intro b hb; rw [← Algebra.smul_def]; exact S.smul_mem r hb
     | add x y _ _ hx hy => intro b hb; rw [add_mul]; exact S.add_mem (hx b hb) (hy b hb)
     | mul x y _ _ hx hy => intro b hb; rw [mul_assoc]; exact hx _ (hy b hb)
   have h1 : (1 : K) ∈ S := Submodule.subset_span ⟨fun _ => ⟨0, hD⟩, by simp⟩
-  simpa using imported_bound_spec 1 h1
+  simpa using hMulMem 1 h1
 
 end AuxLemmas13
 
@@ -235,13 +235,13 @@ private theorem quot_of_size_sum_mul_aeval {ι μ K : Type} [Field K] [Fintype �
     QuotOfSize2 (e + e * Fintype.card μ + d + Fintype.card μ) w (∑ j, c j * aeval w (m j)) := by
   classical
   choose a b ha hb h0 h1 using hc
-  have hProdBound : ∀ s : Finset μ, Bounded2 (e * Fintype.card μ) (∏ k ∈ s, b k) := fun s =>
+  have hProdSize : ∀ s : Finset μ, Bounded2 (e * Fintype.card μ) (∏ k ∈ s, b k) := fun s =>
     bounded_mono76 ((Nat.mul_le_mul_right e (Finset.card_le_univ s)).trans_eq (mul_comm _ _))
       (bounded_prod11 _ _ fun k _ => hb k)
   refine ⟨∑ j, a j * (∏ k ∈ Finset.univ.erase j, b k) * m j, ∏ j, b j, ?_, ?_, ?_, ?_⟩
   · exact bounded_mono76 (by rw [Finset.card_univ])
-      (bounded_sum9 _ _ fun j _ => bounded_mul21 (bounded_mul21 (ha j) (hProdBound _)) (hm j))
-  · exact bounded_mono76 (by omega) (hProdBound Finset.univ)
+      (bounded_sum9 _ _ fun j _ => bounded_mul21 (bounded_mul21 (ha j) (hProdSize _)) (hm j))
+  · exact bounded_mono76 (by omega) (hProdSize Finset.univ)
   · rw [map_prod]
     exact Finset.prod_ne_zero_iff.2 fun j _ => h0 j
   · rw [map_prod, Finset.mul_sum, map_sum]
@@ -275,7 +275,7 @@ private theorem growth_and_succ_le_iterate_succ {G : ℕ → ℕ} (hG : Good G) 
 end TranscendenceBasisAlgSize
 
 theorem quot_bound_of_span_and_base_bounds : GeneratedFieldQuotientReduction := by
-  intro G G' hGG' hResult2 hSize5 hBase2 hSpan4 E g ι _ w x hw hx hxw
+  intro G G' hGG' hResult hSize hBase hSpan E g ι _ w x hw hx hxw
   classical
   have hG := hGG'.1
   obtain ⟨s, hs, halg⟩ := exists_indep_subfamily_algebraic w
@@ -286,7 +286,7 @@ theorem quot_bound_of_span_and_base_bounds : GeneratedFieldQuotientReduction := 
   have hsize : ∀ {h : ℕ} {a : E.K}, g ≤ h → AlgOfSize2 h E.y a →
       IsAlgebraic (Algebra.adjoin ℚ (Set.range v)) a → AlgOfSize2 (G (h + 1)) v a := by
     intro h a hgh ha hWitness19
-    refine hSize5 E (h + 1) (Option s) (fun o => o.elim a v) ⟨by linarith [hw.1], ?_, ?_⟩ ?_
+    refine hSize E (h + 1) (Option s) (fun o => o.elim a v) ⟨by linarith [hw.1], ?_, ?_⟩ ?_
     · rw [Fintype.card_option]; omega
     · rintro (_ | i)
       · exact alg_of_size_mono2 (Nat.le_succ h) ha
@@ -294,43 +294,43 @@ theorem quot_bound_of_span_and_base_bounds : GeneratedFieldQuotientReduction := 
     · rw [hs.option_iff_transcendental]
       exact fun h => h hWitness19
   set D := G (g + 1) with hDDef
-  have hdeg : ∀ l, IsIntegral (gen v) (w l) ∧ (minpoly (gen v) (w l)).natDegree ≤ D := by
+  have hIntegral : ∀ l, IsIntegral (gen v) (w l) ∧ (minpoly (gen v) (w l)).natDegree ≤ D := by
     intro l
-    obtain ⟨H, hH, hErrorBound, hHNonneg⟩ := hsize le_rfl (hw.2.2 l) (halg l)
-    exact (integral_minpoly_degree_of_relation hs hH hHNonneg).imp_right fun h => h.trans hErrorBound.1
+    obtain ⟨H, hH, hHLe, hHSpec⟩ := hsize le_rfl (hw.2.2 l) (halg l)
+    exact (integral_minpoly_degree_of_relation hs hH hHSpec).imp_right fun h => h.trans hHLe.1
   have hD : 0 < D := (Nat.zero_le _).trans_lt (self_lt_growth3 hG _)
   have hint : ∀ a ∈ Algebra.adjoin (gen v) (Set.range w),
       IsAlgebraic (Algebra.adjoin ℚ (Set.range v)) a := by
     intro a ha
     have : IsIntegral (gen v) a := Algebra.adjoin_le (S := integralClosure (gen v) E.K)
-      (by rintro _ ⟨l, rfl⟩; exact (hdeg l).1) ha
+      (by rintro _ ⟨l, rfl⟩; exact (hIntegral l).1) ha
     exact IntermediateField.isAlgebraic_adjoin_iff.1 this.isAlgebraic
   have hMemAdjoin3 : x ∈ Algebra.adjoin (gen v) (Set.range w) := by
     rw [← IntermediateField.adjoin_toSubalgebra_of_isAlgebraic
-      (by rintro _ ⟨l, rfl⟩; exact (hdeg l).1.isAlgebraic)]
+      (by rintro _ ⟨l, rfl⟩; exact (hIntegral l).1.isAlgebraic)]
     have hle : gen w ≤ (IntermediateField.adjoin (gen v) (Set.range w)).restrictScalars ℚ :=
       IntermediateField.adjoin_le_iff.2 (IntermediateField.subset_adjoin (gen v) (Set.range w))
     exact hle hxw
   let mon : (ι → Fin D) → MvPolynomial ι ℤ := fun α => ∏ l, X l ^ (α l : ℕ)
   let z : (ι → Fin D) → E.K := fun α => ∏ l, w l ^ (α l : ℕ)
-  have hMon : ∀ α, aeval w (mon α) = z α := fun α => by simp [mon, z]
+  have hMonEval : ∀ α, aeval w (mon α) = z α := fun α => by simp [mon, z]
   have hMonomialBound : ∀ α, Bounded2 (g * D) (mon α) := fun α =>
     bounded_mono76 (Nat.mul_le_mul_right D (by rw [Finset.card_univ]; exact hw.2.1))
       (bounded_prod11 _ _ fun l _ => bounded_X_pow l (α l).2.le)
   set h2 := g * D + g with hhAux
   have hGLeSecond : g ≤ h2 := Nat.le_add_left g _
-  have hStrict := self_lt_growth3 hG h2
+  have hGrowth := self_lt_growth3 hG h2
   have hz : ∀ α, AlgOfSize2 (G (G h2 + 1)) v (z α) := by
     intro α
-    refine hsize (hGLeSecond.trans hStrict.le) ?_ (hint _ ?_)
-    · exact (hResult2 E h2 ι).1 w (z α) (fun l => alg_of_size_mono2 hGLeSecond (hw.2.2 l))
+    refine hsize (hGLeSecond.trans hGrowth.le) ?_ (hint _ ?_)
+    · exact (hResult E h2 ι).1 w (z α) (fun l => alg_of_size_mono2 hGLeSecond (hw.2.2 l))
         ⟨mon α, 1, bounded_mono76 (Nat.le_add_right _ _) (hMonomialBound α), bounded_one _, by simp,
-          by rw [map_one, one_mul, hMon]⟩
+          by rw [map_one, one_mul, hMonEval]⟩
     · exact Subalgebra.prod_mem _ fun l _ => Subalgebra.pow_mem _
         (Algebra.subset_adjoin (Set.mem_range_self l)) _
   set h3 := G (G h2 + 1) with hhAux2
   set h4 := h3 + D ^ g with hTwoPowLe2
-  have hProdLt := self_lt_growth3 hG (G h2 + 1)
+  have hGrowthNext := self_lt_growth3 hG (G h2 + 1)
   have hGLeFourth : g ≤ h4 := by omega
   have hxv : AlgOfSize2 h4 v x :=
     alg_of_size_mono2 ((hG.1 (by omega : g + 1 ≤ G h2 + 1)).trans (Nat.le_add_right _ _))
@@ -338,32 +338,32 @@ theorem quot_bound_of_span_and_base_bounds : GeneratedFieldQuotientReduction := 
   have hCardFunctions : Fintype.card (ι → Fin D) ≤ D ^ g := by
     rw [Fintype.card_fun, Fintype.card_fin]
     exact Nat.pow_le_pow_right hD hw.2.1
-  obtain ⟨c, hc, hxc⟩ := hSpan4 E' h4 (gen v) (ι → Fin D) z x
+  obtain ⟨c, hc, hxc⟩ := hSpan E' h4 (gen v) (ι → Fin D) z x
     (fun i => IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩)
     ⟨hcs.trans hGLeFourth, hCardFunctions.trans (Nat.le_add_left _ _),
-      fun α => alg_of_size_mono2 (Nat.le_add_right _ _) (hz α)⟩ hxv (mem_span_bounded_powers_of_mem_adjoin w hD hdeg hMemAdjoin3)
+      fun α => alg_of_size_mono2 (Nat.le_add_right _ _) (hz α)⟩ hxv (mem_span_bounded_powers_of_mem_adjoin w hD hIntegral hMemAdjoin3)
   have hGrowthFourth := self_lt_growth3 hG h4
   have hq : ∀ α, QuotOfSize2 (G (G h4)) w (c α) := fun α =>
     quot_of_size_of_injective_subfamily Subtype.val_injective
-      (hBase2 E' (G h4) (c α) ((hcs.trans hGLeFourth).trans hGrowthFourth.le) (hc α).1 (hc α).2)
+      (hBase E' (G h4) (c α) ((hcs.trans hGLeFourth).trans hGrowthFourth.le) (hc α).1 (hc α).2)
   have hfin := quot_of_size_sum_mul_aeval c mon hq hMonomialBound
-  rw [show ∑ α, c α * aeval w (mon α) = x by simp only [hMon]; exact hxc.symm] at hfin
+  rw [show ∑ α, c α * aeval w (mon α) = x by simp only [hMonEval]; exact hxc.symm] at hfin
   refine quot_of_size_mono ?_ hfin
   have up : ∀ {y i j : ℕ}, y ≤ G^[i] g → i ≤ j → y ≤ G^[j] g := fun hy hij =>
     hy.trans (iterate_le_iterate_of_le18 hG g hij)
   have a1 : g + 1 ≤ G^[1] g := (growth_and_succ_le_iterate_succ hG (i := 0) le_rfl).2
   have a2 : D ≤ G^[2] g := (growth_and_succ_le_iterate_succ hG a1).1
   have a3 : g * D ≤ G^[3] g := (add_mul_pow_le_next_iterate3 hG (up (i := 0) le_rfl (by omega)) a2).2.1
-  have hFirstAux7 : D ^ g ≤ G^[3] g := (add_mul_pow_le_next_iterate3 hG a2 (up (i := 0) le_rfl (by omega))).2.2
-  have hMulLeftLe : h2 ≤ G^[4] g := (add_mul_pow_le_next_iterate3 hG a3 (up (i := 0) le_rfl (by omega))).1
-  have hGrowth10 : G h2 + 1 ≤ G^[6] g := (growth_and_succ_le_iterate_succ hG (growth_and_succ_le_iterate_succ hG hMulLeftLe).1).2
-  have hNext2 : h4 ≤ G^[8] g := (add_mul_pow_le_next_iterate3 hG (growth_and_succ_le_iterate_succ hG hGrowth10).1 (up hFirstAux7 (by omega))).1
-  have hIterLe4 : G (G h4) ≤ G^[10] g := (growth_and_succ_le_iterate_succ hG (growth_and_succ_le_iterate_succ hG hNext2).1).1
-  have heightThreshold2 : Fintype.card (ι → Fin D) ≤ G^[10] g := up (hCardFunctions.trans hFirstAux7) (by omega)
-  have hIter2 : G (G h4) + G (G h4) * Fintype.card (ι → Fin D) ≤ G^[12] g :=
-    (add_mul_pow_le_next_iterate3 hG (up hIterLe4 (by omega)) (add_mul_pow_le_next_iterate3 hG hIterLe4 heightThreshold2).2.1).1
-  have hSizeOneLeThree := (add_mul_pow_le_next_iterate3 hG hIter2 (up a3 (by omega))).1
-  exact ((add_mul_pow_le_next_iterate3 hG hSizeOneLeThree (up heightThreshold2 (by omega))).1.trans (iterate_le_iterate_of_le18 hG g (by omega))).trans
+  have hPowLe : D ^ g ≤ G^[3] g := (add_mul_pow_le_next_iterate3 hG a2 (up (i := 0) le_rfl (by omega))).2.2
+  have hH2Le : h2 ≤ G^[4] g := (add_mul_pow_le_next_iterate3 hG a3 (up (i := 0) le_rfl (by omega))).1
+  have hGH2Le : G h2 + 1 ≤ G^[6] g := (growth_and_succ_le_iterate_succ hG (growth_and_succ_le_iterate_succ hG hH2Le).1).2
+  have hH4Le : h4 ≤ G^[8] g := (add_mul_pow_le_next_iterate3 hG (growth_and_succ_le_iterate_succ hG hGH2Le).1 (up hPowLe (by omega))).1
+  have hGGH4Le : G (G h4) ≤ G^[10] g := (growth_and_succ_le_iterate_succ hG (growth_and_succ_le_iterate_succ hG hH4Le).1).1
+  have hCardLe : Fintype.card (ι → Fin D) ≤ G^[10] g := up (hCardFunctions.trans hPowLe) (by omega)
+  have hSumLe : G (G h4) + G (G h4) * Fintype.card (ι → Fin D) ≤ G^[12] g :=
+    (add_mul_pow_le_next_iterate3 hG (up hGGH4Le (by omega)) (add_mul_pow_le_next_iterate3 hG hGGH4Le hCardLe).2.1).1
+  have hIter := (add_mul_pow_le_next_iterate3 hG hSumLe (up a3 (by omega))).1
+  exact ((add_mul_pow_le_next_iterate3 hG hIter (up hCardLe (by omega))).1.trans (iterate_le_iterate_of_le18 hG g (by omega))).trans
     (hGG'.2 g)
 
 end ArithmeticCore.V.Vojta.Size2

@@ -19,7 +19,7 @@ theorem translate_witt_add (h : E ≤ Φ) : Algebra.trdeg k E + Algebra.trdeg E 
   trdeg_add_trdeg_tower k E (extendScalars h)
 theorem algebraic_of_relative_trdeg_zero (h : E ≤ Φ) (hm : Algebra.trdeg E (extendScalars h) = 0) : ∀ a ∈ Φ, IsAlgebraic E a := fun a ha =>
   ((trdeg_eq_zero_iff.1 hm).isAlgebraic ⟨a, ha⟩).algHom (extendScalars h).val
-theorem chosenPoint_eq (h : E ≤ Φ) (s : Set Ω) (hs : s ⊆ Φ) (halg : ∀ g ∈ Φ, IsAlgebraic (adjoin k s) g) :
+theorem trdeg_eq_of_generators (h : E ≤ Φ) (s : Set Ω) (hs : s ⊆ Φ) (halg : ∀ g ∈ Φ, IsAlgebraic (adjoin k s) g) :
     Algebra.trdeg E (adjoin E s) = Algebra.trdeg E (extendScalars h) := by
   have h1 : adjoin E s ≤ extendScalars h := adjoin_le_iff.2 hs
   have h2 : adjoin k s ≤ (adjoin E s).restrictScalars k := adjoin_le_iff.2 (subset_adjoin E s)
@@ -28,7 +28,7 @@ theorem chosenPoint_eq (h : E ≤ Φ) (s : Set Ω) (hs : s ⊆ Φ) (halg : ∀ g
       (IsAlgebraic.tower_top_of_subalgebra_le (A := (adjoin k s).toSubalgebra)
         (B := ((adjoin E s).restrictScalars k).toSubalgebra) h2 (halg g g.2))⟩
   rw [← translate_witt_add h1, trdeg_eq_zero (R := adjoin E s), add_zero]
-theorem trace_le_of_scaled_idempotent (h : E ≤ Φ) : Algebra.trdeg E (extendScalars h) ≤ Algebra.trdeg k Φ := le_add_self.trans (translate_witt_add h).le
+theorem trdeg_le_of_algebraic_extension (h : E ≤ Φ) : Algebra.trdeg E (extendScalars h) ≤ Algebra.trdeg k Φ := le_add_self.trans (translate_witt_add h).le
 theorem algebraic_of_trdeg_le_lower (h' : E' ≤ E) (h : E ≤ Φ) {m : ℕ} (hm : Algebra.trdeg E (extendScalars h) = m)
     (hm' : Algebra.trdeg E' (extendScalars (h'.trans h)) ≤ m) : ∀ a ∈ E, IsAlgebraic E' a := by
   refine algebraic_of_relative_trdeg_zero h' ?_

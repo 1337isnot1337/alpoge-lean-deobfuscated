@@ -28,12 +28,12 @@ namespace SchemeGeometry
 
 namespace CoordinateCoverResolutionEquations
 
-noncomputable def problemCoefficientIdeal (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) : T.scheme.IdealSheafData :=
+noncomputable def problemCoefficientIdeal (T : ResolutionProblem.{u}) (hWitness : T.Valid3) : T.scheme.IdealSheafData :=
   @coefficientIdeal T.base _ _ T.scheme T.structureMap2 hWitness.locallyOfFiniteType T.ideal T.mult
 
 abbrev problemCoefficientWeight (T : ResolutionProblem.{u}) : ℕ := coefficientWeight2 T.mult
 
-noncomputable def coefficientCover (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
+noncomputable def coefficientCover (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
     CoordinateCoverResolution.CoordinateCoverData T :=
   CoordinateCoverResolution.chooseCoordinateCover T hWitness.locallyOfFiniteType (problemCoefficientIdeal T hWitness) (problemCoefficientWeight T)
 
@@ -45,125 +45,125 @@ theorem choose_coordinate_cover_adapted (T : ResolutionProblem.{u})
   rw [he]
   exact h.choose_spec
 
-theorem coefficient_cover_adapted (T : ResolutionProblem.{u}) (hWitness : T.IsStandard)
+theorem coefficient_cover_adapted (T : ResolutionProblem.{u}) (hWitness : T.Valid3)
     (h : ∃ D : CoordinateCoverResolution.CoordinateCoverData T,
       CoordinateCoverResolution.IsAdaptedCoordinateCover T D hWitness.locallyOfFiniteType (problemCoefficientIdeal T hWitness) (problemCoefficientWeight T)) :
     CoordinateCoverResolution.IsAdaptedCoordinateCover T (coefficientCover T hWitness) hWitness.locallyOfFiniteType
       (problemCoefficientIdeal T hWitness) (problemCoefficientWeight T) :=
   choose_coordinate_cover_adapted T hWitness.locallyOfFiniteType (problemCoefficientIdeal T hWitness) (problemCoefficientWeight T) h
 
-@[reducible] noncomputable def coefficientCoverProjection (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
-    (coefficientCover T hWitness).total_layout_size_le ⟶ T.scheme :=
+@[reducible] noncomputable def coefficientCoverProjection (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
+    (coefficientCover T hWitness).coverScheme ⟶ T.scheme :=
   (coefficientCover T hWitness).coverProjection
 
-theorem projection_eq_open_coproduct_map (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
+theorem projection_eq_open_coproduct_map (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
     coefficientCoverProjection T hWitness = openCoproductMap T.scheme (coefficientCover T hWitness).opens := rfl
 
-theorem etale_coefficient_cover_projection (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
+theorem etale_coefficient_cover_projection (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
     Etale (coefficientCoverProjection T hWitness) := by
   rw [projection_eq_open_coproduct_map]
   exact etale_open_coproduct_map T.scheme (coefficientCover T hWitness).opens
 
-instance instEtaleCoefficientCoverProjection (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
+instance instEtaleCoefficientCoverProjection (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
     Etale (coefficientCoverProjection T hWitness) :=
   etale_coefficient_cover_projection T hWitness
 
-theorem smooth_coefficient_cover_projection (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
+theorem smooth_coefficient_cover_projection (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
     AlgebraicGeometry.Smooth (coefficientCoverProjection T hWitness) := by
   have : Etale (coefficientCoverProjection T hWitness) := etale_coefficient_cover_projection T hWitness
   infer_instance
 
-instance instSmoothCoefficientCoverProjection (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
+instance instSmoothCoefficientCoverProjection (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
     AlgebraicGeometry.Smooth (coefficientCoverProjection T hWitness) :=
   smooth_coefficient_cover_projection T hWitness
 
-theorem flat_coefficient_cover_projection (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
+theorem flat_coefficient_cover_projection (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
     AlgebraicGeometry.Flat (coefficientCoverProjection T hWitness) := by
   have : Etale (coefficientCoverProjection T hWitness) := etale_coefficient_cover_projection T hWitness
   infer_instance
 
-instance instFlatCoefficientCoverProjection (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
+instance instFlatCoefficientCoverProjection (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
     AlgebraicGeometry.Flat (coefficientCoverProjection T hWitness) :=
   flat_coefficient_cover_projection T hWitness
 
-theorem locally_finite_type_coefficient_proj (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
+theorem locally_finite_type_coefficient_proj (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
     LocallyOfFiniteType (coefficientCoverProjection T hWitness) := by
   rw [projection_eq_open_coproduct_map]
   exact locally_finite_type_open_coproduct_map T.scheme (coefficientCover T hWitness).opens
 
-instance instLocallyFiniteTypeCoefficientProj (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
+instance instLocallyFiniteTypeCoefficientProj (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
     LocallyOfFiniteType (coefficientCoverProjection T hWitness) :=
   locally_finite_type_coefficient_proj T hWitness
 
-theorem surjective_projection_of_adapted (T : ResolutionProblem.{u}) (hWitness : T.IsStandard)
+theorem surjective_projection_of_adapted (T : ResolutionProblem.{u}) (hWitness : T.Valid3)
     (h : CoordinateCoverResolution.IsAdaptedCoordinateCover T (coefficientCover T hWitness) hWitness.locallyOfFiniteType
       (problemCoefficientIdeal T hWitness) (problemCoefficientWeight T)) :
     Surjective (coefficientCoverProjection T hWitness) := by
   rw [projection_eq_open_coproduct_map]
   exact surjective_open_coproduct_map T.scheme (coefficientCover T hWitness).opens h.covers
 
-@[reducible] noncomputable def coefficientCoverCoordinateIdeal (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
-    (coefficientCover T hWitness).total_layout_size_le.IdealSheafData :=
+@[reducible] noncomputable def coefficientCoverCoordinateIdeal (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
+    (coefficientCover T hWitness).coverScheme.IdealSheafData :=
   (coefficientCover T hWitness).coverCoordinateIdeal
 
-noncomputable def coefficientCoverProblem (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) : ResolutionProblem.{u} :=
+noncomputable def coefficientCoverProblem (T : ResolutionProblem.{u}) (hWitness : T.Valid3) : ResolutionProblem.{u} :=
   (coefficientCover T hWitness).coverProblem (problemCoefficientIdeal T hWitness) (problemCoefficientWeight T)
 
-@[simp] theorem coefficient_cover_problem_scheme (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
-    (coefficientCoverProblem T hWitness).scheme = (coefficientCover T hWitness).total_layout_size_le := rfl
+@[simp] theorem coefficient_cover_problem_scheme (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
+    (coefficientCoverProblem T hWitness).scheme = (coefficientCover T hWitness).coverScheme := rfl
 
-@[simp] theorem coefficient_cover_problem_base (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
+@[simp] theorem coefficient_cover_problem_base (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
     (coefficientCoverProblem T hWitness).base = T.base := rfl
 
-@[simp] theorem coefficient_cover_problem_structure_map (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
+@[simp] theorem coefficient_cover_problem_structure_map (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
     (coefficientCoverProblem T hWitness).structureMap2 = coefficientCoverProjection T hWitness ≫ T.structureMap2 := rfl
 
-@[simp] theorem coefficient_cover_problem_ideal (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
+@[simp] theorem coefficient_cover_problem_ideal (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
     (coefficientCoverProblem T hWitness).ideal = (problemCoefficientIdeal T hWitness).comap (coefficientCoverProjection T hWitness) := rfl
 
-@[simp] theorem coefficient_cover_problem_mult (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
+@[simp] theorem coefficient_cover_problem_mult (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
     (coefficientCoverProblem T hWitness).mult = problemCoefficientWeight T := rfl
 
-@[simp] theorem coefficient_cover_problem_boundary (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
+@[simp] theorem coefficient_cover_problem_boundary (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
     (coefficientCoverProblem T hWitness).boundary = T.boundary.map (fun D => D.comap (coefficientCoverProjection T hWitness)) := rfl
 
-@[simp] theorem coefficient_cover_problem_dim (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) :
-    (coefficientCoverProblem T hWitness).dim = schemeDimNat (coefficientCover T hWitness).total_layout_size_le := rfl
+@[simp] theorem coefficient_cover_problem_dim (T : ResolutionProblem.{u}) (hWitness : T.Valid3) :
+    (coefficientCoverProblem T hWitness).dim = schemeDimNat (coefficientCover T hWitness).coverScheme := rfl
 
-noncomputable def resolveCoefficientCover (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) (hinv : IsoTransportAxioms.{u})
+noncomputable def resolveCoefficientCover (T : ResolutionProblem.{u}) (hWitness : T.Valid3) (hinv : IsoTransportAxioms.{u})
     (rc : ∀ S : ResolutionProblem.{u}, S.dim ≤ T.dim → ℕ → S.Resolution3) :
     MarkedBlowupSequenceData (coefficientCoverProblem T hWitness).structureMap2 (coefficientCoverProblem T hWitness).ideal
       (coefficientCoverProblem T hWitness).mult (coefficientCoverProblem T hWitness).boundary :=
   CoordinateCoverResolution.resolveWithCoordinateIdeal hinv T rc (coefficientCoverProblem T hWitness) (coefficientCoverCoordinateIdeal T hWitness)
 
-theorem resolve_coefficient_cover_eq (T : ResolutionProblem.{u}) (hWitness : T.IsStandard) (hinv : IsoTransportAxioms.{u})
+theorem resolve_coefficient_cover_eq (T : ResolutionProblem.{u}) (hWitness : T.Valid3) (hinv : IsoTransportAxioms.{u})
     (rc : ∀ S : ResolutionProblem.{u}, S.dim ≤ T.dim → ℕ → S.Resolution3) :
     resolveCoefficientCover T hWitness hinv rc =
       CoordinateCoverResolution.resolveWithCoordinateIdeal hinv T rc (coefficientCoverProblem T hWitness) (coefficientCoverCoordinateIdeal T hWitness) := rfl
 
 theorem sequence_pullback_of_descent_some {T S : ResolutionProblem.{u}} (φ : S.scheme ⟶ T.scheme)
     (s : MarkedBlowupSequenceData S.structureMap2 S.ideal S.mult S.boundary) {d : BlowupSequenceData T.scheme}
-    (hd : CoordinateCoverResolution.exists_factor_of_surjective T S φ s = some d) :
+    (hd : CoordinateCoverResolution.descend5 T S φ s = some d) :
     IsSequencePullback φ s.toBlowupSequenceData.toBlowupSequence d.toBlowupSequence := by
   by_cases hex : ∃ e : BlowupSequenceData T.scheme, IsSequencePullback φ s.toBlowupSequenceData.toBlowupSequence e.toBlowupSequence
-  · have he : CoordinateCoverResolution.exists_factor_of_surjective T S φ s = some hex.choose := dif_pos hex
+  · have he : CoordinateCoverResolution.descend5 T S φ s = some hex.choose := dif_pos hex
     rw [he] at hd
     have h2 : hex.choose = d := Option.some.inj hd
     exact h2 ▸ hex.choose_spec
-  · have he : CoordinateCoverResolution.exists_factor_of_surjective T S φ s = none := dif_neg hex
+  · have he : CoordinateCoverResolution.descend5 T S φ s = none := dif_neg hex
     rw [he] at hd
     simp at hd
 
 theorem descent_some_of_exists_pullback {T S : ResolutionProblem.{u}} (φ : S.scheme ⟶ T.scheme)
     (s : MarkedBlowupSequenceData S.structureMap2 S.ideal S.mult S.boundary)
     (h : ∃ d : BlowupSequenceData T.scheme, IsSequencePullback φ s.toBlowupSequenceData.toBlowupSequence d.toBlowupSequence) :
-    ∃ d : BlowupSequenceData T.scheme, CoordinateCoverResolution.exists_factor_of_surjective T S φ s = some d :=
+    ∃ d : BlowupSequenceData T.scheme, CoordinateCoverResolution.descend5 T S φ s = some d :=
   ⟨h.choose, dif_pos h⟩
 
 theorem descent_none_of_no_pullback {T S : ResolutionProblem.{u}} (φ : S.scheme ⟶ T.scheme)
     (s : MarkedBlowupSequenceData S.structureMap2 S.ideal S.mult S.boundary)
     (h : ¬ ∃ d : BlowupSequenceData T.scheme, IsSequencePullback φ s.toBlowupSequenceData.toBlowupSequence d.toBlowupSequence) :
-    CoordinateCoverResolution.exists_factor_of_surjective T S φ s = none :=
+    CoordinateCoverResolution.descend5 T S φ s = none :=
   dif_neg h
 
 theorem resolution_of_sequence_of_admissible (T : ResolutionProblem.{u}) (d : BlowupSequenceData T.scheme)
@@ -184,56 +184,56 @@ theorem admissible_resolution_sequence_eq (T : ResolutionProblem.{u}) (d : Blowu
     BlowupSequenceData.toMarked_toPrincipalization_eq]
 
 theorem resolution_eq_of_descent_some (hinv : IsoTransportAxioms.{u}) (T : ResolutionProblem.{u})
-    (rc : ∀ S : ResolutionProblem.{u}, S.dim ≤ T.dim → ℕ → S.Resolution3) (hWitness : T.IsStandard)
+    (rc : ∀ S : ResolutionProblem.{u}, S.dim ≤ T.dim → ℕ → S.Resolution3) (hWitness : T.Valid3)
     (hNonzero : orderLocus T.ideal T.mult ≠ ∅)
-    (hTransformedHyp : (CoordinateCoverResolution.removeUnitBoundary T).IsStandard) (d : BlowupSequenceData T.scheme)
-    (hd : CoordinateCoverResolution.exists_factor_of_surjective (CoordinateCoverResolution.removeUnitBoundary T)
+    (hTransformedHyp : (CoordinateCoverResolution.removeUnitBoundary T).Valid3) (d : BlowupSequenceData T.scheme)
+    (hd : CoordinateCoverResolution.descend5 (CoordinateCoverResolution.removeUnitBoundary T)
         (coefficientCoverProblem (CoordinateCoverResolution.removeUnitBoundary T) hTransformedHyp)
         (coefficientCoverProjection (CoordinateCoverResolution.removeUnitBoundary T) hTransformedHyp)
         (resolveCoefficientCover (CoordinateCoverResolution.removeUnitBoundary T) hTransformedHyp hinv rc) = some d) :
-    CoordinateCoverResolution.nodePositions hinv T rc = CoordinateCoverResolution.resolutionOfSequence T d := by
+    CoordinateCoverResolution.resolve2 hinv T rc = CoordinateCoverResolution.resolutionOfSequence T d := by
   have key : CoordinateCoverResolution.resolveStandardProblem hinv T rc hWitness = CoordinateCoverResolution.resolutionOfSequence T d := by
-    show (match CoordinateCoverResolution.exists_factor_of_surjective (CoordinateCoverResolution.removeUnitBoundary T)
+    show (match CoordinateCoverResolution.descend5 (CoordinateCoverResolution.removeUnitBoundary T)
             (coefficientCoverProblem (CoordinateCoverResolution.removeUnitBoundary T) hTransformedHyp)
             (coefficientCoverProjection (CoordinateCoverResolution.removeUnitBoundary T) hTransformedHyp)
             (resolveCoefficientCover (CoordinateCoverResolution.removeUnitBoundary T) hTransformedHyp hinv rc) with
           | some e => CoordinateCoverResolution.resolutionOfSequence T e
           | none => CoordinateCoverResolution.emptyResolution T) = CoordinateCoverResolution.resolutionOfSequence T d
     rw [hd]
-  unfold CoordinateCoverResolution.nodePositions
+  unfold CoordinateCoverResolution.resolve2
   rw [dif_pos hWitness, if_neg hNonzero, key]
 
 theorem resolution_eq_of_admissible_descent (hinv : IsoTransportAxioms.{u}) (T : ResolutionProblem.{u})
-    (rc : ∀ S : ResolutionProblem.{u}, S.dim ≤ T.dim → ℕ → S.Resolution3) (hWitness : T.IsStandard)
+    (rc : ∀ S : ResolutionProblem.{u}, S.dim ≤ T.dim → ℕ → S.Resolution3) (hWitness : T.Valid3)
     (hNonzero : orderLocus T.ideal T.mult ≠ ∅)
-    (hTransformedHyp : (CoordinateCoverResolution.removeUnitBoundary T).IsStandard) (d : BlowupSequenceData T.scheme)
-    (hd : CoordinateCoverResolution.exists_factor_of_surjective (CoordinateCoverResolution.removeUnitBoundary T)
+    (hTransformedHyp : (CoordinateCoverResolution.removeUnitBoundary T).Valid3) (d : BlowupSequenceData T.scheme)
+    (hd : CoordinateCoverResolution.descend5 (CoordinateCoverResolution.removeUnitBoundary T)
         (coefficientCoverProblem (CoordinateCoverResolution.removeUnitBoundary T) hTransformedHyp)
         (coefficientCoverProjection (CoordinateCoverResolution.removeUnitBoundary T) hTransformedHyp)
         (resolveCoefficientCover (CoordinateCoverResolution.removeUnitBoundary T) hTransformedHyp hinv rc) = some d)
     (hm : d.MarkedAdmissible T.structureMap2 T.ideal T.mult T.boundary) :
-    CoordinateCoverResolution.nodePositions hinv T rc =
+    CoordinateCoverResolution.resolve2 hinv T rc =
       (d.toMarked T.structureMap2 T.ideal T.mult T.boundary hm).toPrincipalization2 := by
   rw [resolution_eq_of_descent_some hinv T rc hWitness hNonzero hTransformedHyp d hd, resolution_of_sequence_of_admissible T d hm]
 
 theorem resolution_eq_empty_of_descent_none (hinv : IsoTransportAxioms.{u}) (T : ResolutionProblem.{u})
-    (rc : ∀ S : ResolutionProblem.{u}, S.dim ≤ T.dim → ℕ → S.Resolution3) (hWitness : T.IsStandard)
+    (rc : ∀ S : ResolutionProblem.{u}, S.dim ≤ T.dim → ℕ → S.Resolution3) (hWitness : T.Valid3)
     (hNonzero : orderLocus T.ideal T.mult ≠ ∅)
-    (hTransformedHyp : (CoordinateCoverResolution.removeUnitBoundary T).IsStandard)
-    (hd : CoordinateCoverResolution.exists_factor_of_surjective (CoordinateCoverResolution.removeUnitBoundary T)
+    (hTransformedHyp : (CoordinateCoverResolution.removeUnitBoundary T).Valid3)
+    (hd : CoordinateCoverResolution.descend5 (CoordinateCoverResolution.removeUnitBoundary T)
         (coefficientCoverProblem (CoordinateCoverResolution.removeUnitBoundary T) hTransformedHyp)
         (coefficientCoverProjection (CoordinateCoverResolution.removeUnitBoundary T) hTransformedHyp)
         (resolveCoefficientCover (CoordinateCoverResolution.removeUnitBoundary T) hTransformedHyp hinv rc) = none) :
-    CoordinateCoverResolution.nodePositions hinv T rc = CoordinateCoverResolution.emptyResolution T := by
+    CoordinateCoverResolution.resolve2 hinv T rc = CoordinateCoverResolution.emptyResolution T := by
   have key : CoordinateCoverResolution.resolveStandardProblem hinv T rc hWitness = CoordinateCoverResolution.emptyResolution T := by
-    show (match CoordinateCoverResolution.exists_factor_of_surjective (CoordinateCoverResolution.removeUnitBoundary T)
+    show (match CoordinateCoverResolution.descend5 (CoordinateCoverResolution.removeUnitBoundary T)
             (coefficientCoverProblem (CoordinateCoverResolution.removeUnitBoundary T) hTransformedHyp)
             (coefficientCoverProjection (CoordinateCoverResolution.removeUnitBoundary T) hTransformedHyp)
             (resolveCoefficientCover (CoordinateCoverResolution.removeUnitBoundary T) hTransformedHyp hinv rc) with
           | some e => CoordinateCoverResolution.resolutionOfSequence T e
           | none => CoordinateCoverResolution.emptyResolution T) = CoordinateCoverResolution.emptyResolution T
     rw [hd]
-  unfold CoordinateCoverResolution.nodePositions
+  unfold CoordinateCoverResolution.resolve2
   rw [dif_pos hWitness, if_neg hNonzero, key]
 
 @[simp] theorem empty_resolution_length (T : ResolutionProblem.{u}) :

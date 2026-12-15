@@ -92,15 +92,15 @@ private theorem valuation_twisted_deriv_lt_one (hL : ControlledApproxClosureStat
       rwa [mul_comm ρ u, mul_inv_cancel_right₀ hρ] at this
     have hch := (𝒲.mul u huH ρ hMemH3).2
     have h3 := (hL Ω O N 𝒲 D).2.2.1 u huH ((O.valuation_le_one_iff _).1 hu)
-    have hlog : D (ρ * u) / (ρ * u) = D u / u + D ρ / ρ := by
+    have hLogDerivMul : D (ρ * u) / (ρ * u) = D u / u + D ρ / ρ := by
       rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]
       field_simp
-    have hRatioLe5 : D u + u * (D ρ / ρ - 𝒲.ch ρ) = (D u - u * (D u / u - 𝒲.ch u)) +
+    have hRearrange : D u + u * (D ρ / ρ - 𝒲.ch ρ) = (D u - u * (D u / u - 𝒲.ch u)) +
         u * ((D (ρ * u) / (ρ * u) - 𝒲.ch (ρ * u)) + (𝒲.ch (u * ρ) - 𝒲.ch u - 𝒲.ch ρ)) := by
-      rw [hlog, mul_comm ρ u]
+      rw [hLogDerivMul, mul_comm ρ u]
       field_simp
       ring
-    rw [hRatioLe5]
+    rw [hRearrange]
     refine O.valuation.map_add_lt h3 ?_
     rw [mul_comm]
     exact valuation_mul_lt_one_of_lt_le (O.valuation.map_add_lt hValLt12 hch) hu
@@ -115,12 +115,12 @@ private theorem exists_cluster_sum_expansion (hL : ControlledApproxClosureStatem
       𝒲.ControlledApprox D (ρ * (∑ k ∈ U, (x l - x k) / ρ + η)) := by
   obtain ⟨h1, h2⟩ := hE Ω O n m a ρ x U l ha hρ hU hcard
   refine ⟨_, h1, h2 D hDivMem4 hD, ?_⟩
-  have hSignAux : ∀ k ∈ Uᶜ, x l - x k ≠ 0 := by
+  have hDiffNe : ∀ k ∈ Uᶜ, x l - x k ≠ 0 := by
     intro k hk h
     have := (hU k).not.1 (Finset.mem_compl.1 hk)
     rw [h, map_zero] at this
     exact this zero_le
-  have hProdBound : ∏ k ∈ Uᶜ, (x l - x k) ≠ 0 := Finset.prod_ne_zero_iff.2 hSignAux
+  have hProdNe : ∏ k ∈ Uᶜ, (x l - x k) ≠ 0 := Finset.prod_ne_zero_iff.2 hDiffNe
   have hmul : ∀ y y', 𝒲.ControlledApprox D y → 𝒲.ControlledApprox D y' → 𝒲.ControlledApprox D (y * y') :=
     fun y y' hy hy' => ((hL Ω O N 𝒲 D).1 y y' hy hy').1
   have hP : 𝒲.ControlledApprox D (a * ∏ k ∈ Uᶜ, (x l - x k)) :=
@@ -141,10 +141,10 @@ private theorem controlled_root_differences (hL : ControlledApproxClosureStateme
   push Not at hcon
   obtain ⟨i₀, k₀, h₀⟩ := hcon
   let S := (Finset.univ : Finset (Fin n × Fin n)).filter fun p => ¬ 𝒲.ControlledApprox D (x p.1 - x p.2)
-  have hSNe : S.Nonempty := ⟨(i₀, k₀), by simpa [S] using h₀⟩
-  obtain ⟨⟨i, k⟩, hp, hmax⟩ := S.exists_max_image (fun p => O.valuation (x p.1 - x p.2)) hSNe
+  have hSNonempty : S.Nonempty := ⟨(i₀, k₀), by simpa [S] using h₀⟩
+  obtain ⟨⟨i, k⟩, hp, hmax⟩ := S.exists_max_image (fun p => O.valuation (x p.1 - x p.2)) hSNonempty
   have hnot : ¬ 𝒲.ControlledApprox D (x i - x k) := by simpa [S] using hp
-  have hPowLe : ∀ l k', O.valuation (x i - x k) < O.valuation (x l - x k') →
+  have hValLtImp : ∀ l k', O.valuation (x i - x k) < O.valuation (x l - x k') →
       𝒲.ControlledApprox D (x l - x k') := by
     intro l k' hlt
     by_contra h
@@ -152,12 +152,12 @@ private theorem controlled_root_differences (hL : ControlledApproxClosureStateme
   have hρ : x i - x k ≠ 0 := fun h => hnot (Or.inl h)
   let U := (Finset.univ : Finset (Fin n)).filter
     fun l => O.valuation (x i - x l) ≤ O.valuation (x i - x k)
-  have hNondegI : ∀ l, l ∈ U ↔ O.valuation (x i - x l) ≤ O.valuation (x i - x k) := by
+  have hMemUIffI : ∀ l, l ∈ U ↔ O.valuation (x i - x l) ≤ O.valuation (x i - x k) := by
     intro l
     simp [U]
-  have hNondegX2 : ∀ l, l ∈ U ↔ O.valuation (x k - x l) ≤ O.valuation (x i - x k) := by
+  have hMemUIffK : ∀ l, l ∈ U ↔ O.valuation (x k - x l) ≤ O.valuation (x i - x k) := by
     intro l
-    rw [hNondegI]
+    rw [hMemUIffI]
     constructor
     · intro h
       have e : x k - x l = (x i - x l) + -(x i - x k) := by ring
@@ -168,18 +168,18 @@ private theorem controlled_root_differences (hL : ControlledApproxClosureStateme
       rw [e]
       exact (O.valuation.map_add _ _).trans (max_le h le_rfl)
   have hik : i ≠ k := fun h => hρ (by rw [h, sub_self])
-  have hiU : i ∈ U := (hNondegI i).2 (by rw [sub_self, map_zero]; exact zero_le)
-  have hkMem2 : k ∈ U := (hNondegI k).2 le_rfl
-  have hCardSum2 : 2 ≤ U.card := by
-    have := Finset.card_le_card (Finset.insert_subset hiU (Finset.singleton_subset_iff.2 hkMem2))
+  have hiU : i ∈ U := (hMemUIffI i).2 (by rw [sub_self, map_zero]; exact zero_le)
+  have hKMem : k ∈ U := (hMemUIffI k).2 le_rfl
+  have hCardTwo : 2 ≤ U.card := by
+    have := Finset.card_le_card (Finset.insert_subset hiU (Finset.singleton_subset_iff.2 hKMem))
     rwa [Finset.card_pair hik] at this
-  have hCardLe44 : U.card ≤ n := (Finset.card_le_univ U).trans_eq (Fintype.card_fin n)
+  have hCardLe : U.card ≤ n := (Finset.card_le_univ U).trans_eq (Fintype.card_fin n)
   obtain ⟨m, hm⟩ : ∃ m, U.card = m + 1 := ⟨U.card - 1, by omega⟩
   have hmn : m < n := by omega
   have hOutside5 : ∀ l, (∀ k', k' ∈ U ↔ O.valuation (x l - x k') ≤ O.valuation (x i - x k)) →
       ∀ k' ∉ U, 𝒲.ControlledApprox D (x l - x k') :=
-    fun l hl k' hk' => hPowLe l k' (not_le.1 fun h => hk' ((hl k').2 h))
-  have hSigmaLe5 : ∀ l, (∀ k', k' ∈ U ↔ O.valuation (x l - x k') ≤ O.valuation (x i - x k)) →
+    fun l hl k' hk' => hValLtImp l k' (not_le.1 fun h => hk' ((hl k').2 h))
+  have hSameU : ∀ l, (∀ k', k' ∈ U ↔ O.valuation (x l - x k') ≤ O.valuation (x i - x k)) →
       O.valuation (∑ k' ∈ U, (x l - x k') / (x i - x k)) ≤ 1 := by
     intro l hl
     refine O.valuation.map_sum_le fun k' hk' => ?_
@@ -188,32 +188,32 @@ private theorem controlled_root_differences (hL : ControlledApproxClosureStateme
         ≤ (O.valuation (x i - x k))⁻¹ * O.valuation (x i - x k) :=
           mul_le_mul_right ((hl k').1 hk') _
       _ = 1 := inv_mul_cancel₀ (valuation_ne_zero3 hρ)
-  obtain ⟨hEtaNe, hEventually3, hApprox1_2, hq5⟩ := exists_cluster_sum_expansion hL hE 𝒲 D ha hρ hna (hw ⟨m, hmn⟩ i) hNondegI hm
-    (hOutside5 i hNondegI) (hD i k) (hD i)
-  obtain ⟨hEta6, hEtaBound14, hApprox2_2, hFilter⟩ := exists_cluster_sum_expansion hL hE 𝒲 D ha hρ hna (hw ⟨m, hmn⟩ k) hNondegX2 hm
-    (hOutside5 k hNondegX2) (hD i k) (hD k)
+  obtain ⟨sumI, hSumEqI, hApprox1_2, hBoundI⟩ := exists_cluster_sum_expansion hL hE 𝒲 D ha hρ hna (hw ⟨m, hmn⟩ i) hMemUIffI hm
+    (hOutside5 i hMemUIffI) (hD i k) (hD i)
+  obtain ⟨sumK, hSumEqK, hApprox2_2, hBoundK⟩ := exists_cluster_sum_expansion hL hE 𝒲 D ha hρ hna (hw ⟨m, hmn⟩ k) hMemUIffK hm
+    (hOutside5 k hMemUIffK) (hD i k) (hD k)
   have hdiff : ∑ l ∈ U, (x i - x l) / (x i - x k) - ∑ l ∈ U, (x k - x l) / (x i - x k) =
       (U.card : Ω) := by
     rw [← Finset.sum_sub_distrib, Finset.card_eq_sum_ones, Nat.cast_sum, Nat.cast_one]
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [← sub_div, sub_sub_sub_cancel_right, div_self hρ]
-  have hcSpec : O.valuation (U.card : Ω) = 1 := 𝒲.nat _ (by omega) (hCardLe44.trans hn)
+  have hValCard : O.valuation (U.card : Ω) = 1 := 𝒲.nat _ (by omega) (hCardLe.trans hn)
   have hMemH3 : x i - x k ∈ 𝒲.H := by
-    rcases (hSigmaLe5 i hNondegI).lt_or_eq with hi | hi
-    · rcases (hSigmaLe5 k hNondegX2).lt_or_eq with hk | hk
+    rcases (hSameU i hMemUIffI).lt_or_eq with hi | hi
+    · rcases (hSameU k hMemUIffK).lt_or_eq with hk | hk
       · have := valuation_sub_lt_one4 hi hk
-        rw [hdiff, hcSpec] at this
+        rw [hdiff, hValCard] at this
         exact absurd this (lt_irrefl 1)
-      · exact mem_H_of_controlled_unit_perturbation hρ hk hEtaBound14 hFilter
-    · exact mem_H_of_controlled_unit_perturbation hρ hi hEventually3 hq5
+      · exact mem_H_of_controlled_unit_perturbation hρ hk hSumEqK hBoundK
+    · exact mem_H_of_controlled_unit_perturbation hρ hi hSumEqI hBoundI
   have hDivMem4 := (O.valuation_le_one_iff _).2 (hD i k)
-  have hsub := valuation_sub_lt_one4 (valuation_twisted_deriv_lt_one hL hρ hMemH3 hDivMem4 (hSigmaLe5 i hNondegI) hEventually3 hApprox1_2 hq5)
-    (valuation_twisted_deriv_lt_one hL hρ hMemH3 hDivMem4 (hSigmaLe5 k hNondegX2) hEtaBound14 hApprox2_2 hFilter)
+  have hsub := valuation_sub_lt_one4 (valuation_twisted_deriv_lt_one hL hρ hMemH3 hDivMem4 (hSameU i hMemUIffI) hSumEqI hApprox1_2 hBoundI)
+    (valuation_twisted_deriv_lt_one hL hρ hMemH3 hDivMem4 (hSameU k hMemUIffK) hSumEqK hApprox2_2 hBoundK)
   have e : ∀ s t d : Ω, D s + s * d - (D t + t * d) = D (s - t) + (s - t) * d := by
     intro s t d
     rw [map_sub]
     ring
-  rw [e, hdiff, Derivation.map_natCast, zero_add, map_mul, hcSpec, one_mul] at hsub
+  rw [e, hdiff, Derivation.map_natCast, zero_add, map_mul, hValCard, one_mul] at hsub
   exact hnot (Or.inr ⟨hMemH3, hsub⟩)
 
 public theorem root_differences_controlled : RootDiffApproxReduction := by
@@ -227,10 +227,10 @@ public theorem root_differences_controlled : RootDiffApproxReduction := by
       fun p => D (x p.1 - x p.2) / (x p.1 - x p.2)
     have hT₀ : D (x i₀ - x k₀) / (x i₀ - x k₀) ∈ T :=
       Finset.mem_image_of_mem _ (Finset.mem_univ (i₀, k₀))
-    obtain ⟨c, hCLogT, hCLogTLeTheta⟩ := T.exists_max_image O.valuation ⟨_, hT₀⟩
-    obtain ⟨⟨i, k⟩, -, hHeightBound⟩ := Finset.mem_image.1 hCLogT
+    obtain ⟨c, hCMem, hCMax⟩ := T.exists_max_image O.valuation ⟨_, hT₀⟩
+    obtain ⟨⟨i, k⟩, -, hCEq⟩ := Finset.mem_image.1 hCMem
     have hc1 : 1 < O.valuation c :=
-      (not_le.1 fun h => h₀ ((O.valuation_le_one_iff _).1 h)).trans_le (hCLogTLeTheta _ hT₀)
+      (not_le.1 fun h => h₀ ((O.valuation_le_one_iff _).1 h)).trans_le (hCMax _ hT₀)
     have hc0 : c ≠ 0 := fun h => by rw [h, map_zero] at hc1; exact not_lt.2 zero_le hc1
     let controlData : ValuationCharData O N :=
       { H := {y | y ≠ 0}
@@ -256,14 +256,14 @@ public theorem root_differences_controlled : RootDiffApproxReduction := by
         map_inv₀]
       calc (O.valuation c)⁻¹ * O.valuation (D (x i' - x k') / (x i' - x k'))
           ≤ (O.valuation c)⁻¹ * O.valuation c :=
-            mul_le_mul_right (hCLogTLeTheta _ (Finset.mem_image_of_mem _ (Finset.mem_univ (i', k')))) _
+            mul_le_mul_right (hCMax _ (Finset.mem_image_of_mem _ (Finset.mem_univ (i', k')))) _
         _ = 1 := inv_mul_cancel₀ (valuation_ne_zero3 hc0)
     rcases controlled_root_differences hL hE controlData (c⁻¹ • D) hn ha (hControlled a hna)
       (fun m i => hControlled _ (hw m i)) hD' i k with h | ⟨-, h⟩
-    · rw [h, map_zero, zero_div] at hHeightBound
-      exact hc0 hHeightBound.symm
+    · rw [h, map_zero, zero_div] at hCEq
+      exact hc0 hCEq.symm
     · change O.valuation ((c⁻¹ • D) (x i - x k) / (x i - x k) - 0) < 1 at h
-      rw [Derivation.smul_apply, smul_eq_mul, mul_div_assoc, sub_zero, hHeightBound,
+      rw [Derivation.smul_apply, smul_eq_mul, mul_div_assoc, sub_zero, hCEq,
         inv_mul_cancel₀ hc0, map_one] at h
       exact lt_irrefl _ h
   exact controlled_root_differences hL hE 𝒲 D hn ha hna hw hD

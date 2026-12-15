@@ -16,8 +16,8 @@ theorem exists_lattice_theta_cone_with_centers (P : Cone → ℕ → ℕ → ℕ
       ∃ (𝒞 : Cone) (b : ℕ), 𝒞.HasThetaFrameRealization g M ∧ P 𝒞 g (g * thetaFrameExponent g - 2) b)
     (hConclusion12 : ∀ (𝒞 : Cone) (g e b : ℕ), 0 < g → P 𝒞 g e b → 𝒞.WittLiftProperty g e b) : thetaConeExistenceStatement := by
   intro g hg
-  obtain ⟨M₀, hM5, h⟩ := hcone g hg
-  refine ⟨M₀, hM5, fun M hM hdvd => ?_⟩
+  obtain ⟨M₀, hM0Pos, h⟩ := hcone g hg
+  refine ⟨M₀, hM0Pos, fun M hM hdvd => ?_⟩
   obtain ⟨𝒞, b, hθ, hP⟩ := h M hM hdvd
   exact ⟨𝒞, b, hθ, hConclusion12 𝒞 g _ b (by omega) hP⟩
 

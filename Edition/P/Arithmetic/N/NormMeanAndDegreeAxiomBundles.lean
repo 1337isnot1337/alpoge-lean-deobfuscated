@@ -81,17 +81,17 @@ structure AdelicNormProperties (V V' V'' : Type) [AddCommGroup V] [Module Ω V] 
     HasGaloisOrthonormalBasis ν W → HasGaloisOrthonormalBasis ν' (W.map f) → (∀ b, 0 < φ b) → IsAdmissiblePlaceFunction (fun b => size2 (φ b)) →
     (∀ b, ∀ v ∈ W, ν' b (f v) ≤ φ b * ν b v) →
       avgLogCovolume ν W - avgLogCovolume ν (W ⊓ LinearMap.ker f) + finrank Ω (W.map f) * mean2 (fun b => size2 (φ b)) ≤ avgLogCovolume ν' (W.map f)
-  stacked_rank_le_of_commuting_square : ∀ (ν : NormalizedPlace L t → V → ℝ≥0) A B, HasGaloisOrthonormalBasis ν (A ⊔ B) → avgLogCovolume ν A + avgLogCovolume ν B ≤ avgLogCovolume ν (A ⊔ B) + avgLogCovolume ν (A ⊓ B)
+  hSupermodular : ∀ (ν : NormalizedPlace L t → V → ℝ≥0) A B, HasGaloisOrthonormalBasis ν (A ⊔ B) → avgLogCovolume ν A + avgLogCovolume ν B ≤ avgLogCovolume ν (A ⊔ B) + avgLogCovolume ν (A ⊓ B)
   prod : ∀ (ν : NormalizedPlace L t → V → ℝ≥0) (ν' : NormalizedPlace L t → V' → ℝ≥0) W W', HasGaloisOrthonormalBasis ν W → HasGaloisOrthonormalBasis ν' W' →
     HasGaloisOrthonormalBasis (fun b (p : V × V') => ν b p.1 ⊔ ν' b p.2) (W.prod W') ∧
       avgLogCovolume (fun b (p : V × V') => ν b p.1 ⊔ ν' b p.2) (W.prod W') = avgLogCovolume ν W + avgLogCovolume ν' W'
   small : ∀ (ν : NormalizedPlace L t → V → ℝ≥0) W (ε : ℝ), HasGaloisOrthonormalBasis ν W → W ≠ ⊥ → 0 < ε →
     ∃ v ∈ W, v ≠ 0 ∧ avgLogCovolume ν W / finrank Ω W - ε ≤ vectorDegree ν v
   bounded : ∀ (ν : NormalizedPlace L t → V → ℝ≥0) W, HasGaloisOrthonormalBasis ν W → ∃ a, IsSlopeBounded ν W a
-  tensor : ∀ (ν : NormalizedPlace L t → V → ℝ≥0) (ν' : NormalizedPlace L t → V' → ℝ≥0) (extendedNorm : NormalizedPlace L t → V'' → ℝ≥0)
-    (f : V →ₗ[Ω] V' →ₗ[Ω] V'') W W' a a', HasGaloisOrthonormalBasis ν W → HasGaloisOrthonormalBasis ν' W' → HasGaloisOrthonormalBasis extendedNorm (Submodule.map₂ f W W') →
-    (∀ b, ∀ v ∈ W, ∀ v' ∈ W', extendedNorm b (f v v') ≤ ν b v * ν' b v') → IsSlopeBounded ν W a → IsSlopeBounded ν' W' a' →
-      IsSlopeBounded extendedNorm (Submodule.map₂ f W W') (a + a')
+  tensor : ∀ (ν : NormalizedPlace L t → V → ℝ≥0) (ν' : NormalizedPlace L t → V' → ℝ≥0) (baseSpace : NormalizedPlace L t → V'' → ℝ≥0)
+    (f : V →ₗ[Ω] V' →ₗ[Ω] V'') W W' a a', HasGaloisOrthonormalBasis ν W → HasGaloisOrthonormalBasis ν' W' → HasGaloisOrthonormalBasis baseSpace (Submodule.map₂ f W W') →
+    (∀ b, ∀ v ∈ W, ∀ v' ∈ W', baseSpace b (f v v') ≤ ν b v * ν' b v') → IsSlopeBounded ν W a → IsSlopeBounded ν' W' a' →
+      IsSlopeBounded baseSpace (Submodule.map₂ f W W') (a + a')
   exists_bounded_basis2 : ∀ (N : FiniteIntermediateField L t) (ν : NormalizedPlace L t → V → ℝ≥0) (r : ℕ) (e : Fin r → V) (b : NormalizedPlace L t),
     LinearIndependent Ω e → IsGaloisEquivariantNormFamily N ν e → HasOrthogonalBasis b.1 (ν b) (.span Ω (Set.range e)) →
       ∃ (g : Matrix (Fin r) (Fin r) Ω) (c : Fin r → Ω), (∀ i j, g i j ∈ N.1) ∧

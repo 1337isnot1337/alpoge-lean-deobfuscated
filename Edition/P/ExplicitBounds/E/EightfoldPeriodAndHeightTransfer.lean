@@ -35,7 +35,7 @@ theorem exists_eightfold_change_with_relation {L : AddSubgroup (RationalCoordina
       ∀ i, P (rationalBlockProjection i a) := fun h₁ h₂ i => by
     obtain ⟨i | i, rfl⟩ := σ.surjective i
     exacts [h₁ i, h₂ i]
-  have pathValue : ∀ u v, ∃ a, p a = u ∧ q a = v := fun u v =>
+  have hSurj : ∀ u v, ∃ a, p a = u ∧ q a = v := fun u v =>
     ⟨assembleRationalBlocks fun i => Sum.elim u v (σ.symm i), funext fun i => congrArg (Sum.elim u v)
       (σ.symm_apply_apply (.inl i)), funext fun i => congrArg (Sum.elim u v)
       (σ.symm_apply_apply (.inr i))⟩
@@ -69,7 +69,7 @@ theorem exists_eightfold_change_with_relation {L : AddSubgroup (RationalCoordina
   have st : StableSelfDualLattice2 (M := ⊥) 1 m L' :=
     ⟨m0, fun a => (eightfold_graph_self_dual2 h m0 k a₁ a₂ e (p a) (q a)).trans
       ⟨fun x b y => sp a b ▸ x _ _ y.1 y.2, fun x u v y₁ y₂ => by
-        obtain ⟨b, rfl, rfl⟩ := pathValue u v
+        obtain ⟨b, rfl, rfl⟩ := hSurj u v
         exact sp a b ▸ x b ⟨y₁, y₂⟩⟩,
     fun a x => mem_lattice_iff_blocks.2 fun i => map_nsmul (rationalBlockProjection i) m a ▸ up a x i,
       fun g a a' x y => by
@@ -141,7 +141,7 @@ theorem exists_split_eightfold_period_family (h : IsCompatibleTorsionModel A X �
     (∑ j, d j • φ j) (reindexRatPair q (T.symm (blockInclusion (m := fun _ : Fin 8 => Fin g) i₀ a))) =
     a := fun a => by
     simp [pi, block_projection_inclusion, Pi.single_apply, d₁]
-  have mem_roots_map_of_eval_eq_zero : ∀ a ∈ integerLattice2 _, π ((∑ j, d j • φ j) a) = 0 := fun a o => by
+  have hProjZero : ∀ a ∈ integerLattice2 _, π ((∑ j, d j • φ j) a) = 0 := fun a o => by
     rw [LinearMap.sum_apply]
     exact sl _ (reindex_rat_pair_mem_lattice q.symm o)
   refine ⟨W.submatrix q q, φ, l, reindexRatPair q ∘ₗ T.symm.toLinearMap ∘ₗ blockInclusion
@@ -149,8 +149,8 @@ theorem exists_split_eightfold_period_family (h : IsCompatibleTorsionModel A X �
     ∑ j, d j • φ j, ⟨h, siegel_reindex2 q w, iso, fun x =>
       ⟨_, fun i => pi i (assembleRationalBlocks x)⟩, low, up⟩, fun γ f => ⟨f, ?_⟩,
     period_compatible_comp2 (period_compatible_comp2 (period_compatible_block_inclusion (W := fun _ : Fin 8 =>
-      X.Ω) i₀) li) (period_linear_reindex q W), ?_, mem_roots_map_of_eval_eq_zero, id,
-    fun a => ⟨fun o => low _ fun i => ?_, fun o => id a ▸ mem_roots_map_of_eval_eq_zero _ o⟩⟩
+      X.Ω) i₀) li) (period_linear_reindex q W), ?_, hProjZero, id,
+    fun a => ⟨fun o => low _ fun i => ?_, fun o => id a ▸ hProjZero _ o⟩⟩
   · obtain ⟨c, c0, k⟩ := z.conjugate_action_level_eight h f
     refine ⟨c, c0, fun N U d u =>
       ⟨reindexRatPair q ∘ₗ T.symm.toLinearMap ∘ₗ blockDiagonalMap (fun _ : Fin 8 => U) ∘ₗ
@@ -181,7 +181,7 @@ theorem period_realization_of_split_maps (h : IsCompatibleTorsionModel A X π) {
     ∃ (N : Matrix n (Fin g) ℂ) (R : Matrix (Fin g) n ℂ), (∀ v, u (R *ᵥ N *ᵥ v) = u v) ∧
       (∀ m : n ⊕ n → ℤ, u (R *ᵥ fromCols W 1 *ᵥ fun j => (m j : ℂ)) = 0) ∧ ∀ z, u z = 0 ↔
       ∃ m : n ⊕ n → ℤ, N *ᵥ z = fromCols W 1 *ᵥ fun j => (m j : ℂ) := by
-  obtain ⟨j, ⟨rfl, s, ⟨k₁, -⟩, U', t', u', N₀, x, hPos13, q⟩, p⟩ := h.hAnalytic2
+  obtain ⟨j, ⟨rfl, s, ⟨k₁, -⟩, U', t', u', N₀, x, hN0, q⟩, p⟩ := h.hAnalytic2
   have o : ⊤ ≤ (u 0).toSchemeHom ⁻¹ᵁ U' := (u'.map_zero.trans u.map_zero.symm) ▸ x.mem
   obtain ⟨L, hL⟩ : ∃ L : Module.End ℂ (Fin (dimension2 A) → ℂ), ∀ z, u z = u' (L z) :=
     ⟨_, (normalized_uniformization_properties x).2.2 _ u _ (normalized_holomorphic_at_origin hu)
@@ -193,7 +193,7 @@ theorem period_realization_of_split_maps (h : IsCompatibleTorsionModel A X π) {
   obtain ⟨P', hP'⟩ := w.exists_period_map_equiv
   rw [← hP] at q
   rw [← hP, ← hP'] at hN hN'
-  have lift2 : ∀ a, N' *ᵥ N *ᵥ P a = P a := fun a => denseRange_real_pair_cast.induction_on a
+  have hInvMulVec : ∀ a, N' *ᵥ N *ᵥ P a = P a := fun a => denseRange_real_pair_cast.induction_on a
     (isClosed_eq (by fun_prop) (by fun_prop)) fun a => by rw [← hN, ← hN', i]
   have pl : ∀ m : n ⊕ n → ℤ, (fromCols W 1 *ᵥ fun j => (m j : ℂ)) =
       P' (integerToRealPair (m ∘ Sum.inl, m ∘ Sum.inr)) := fun m => by
@@ -211,7 +211,7 @@ theorem period_realization_of_split_maps (h : IsCompatibleTorsionModel A X π) {
     fun z => ?_⟩
   · obtain ⟨a, ha⟩ := P.surjective (N₀⁻¹ *ᵥ L z)
     simp only [← mulVec_mulVec, LinearMap.toMatrix'_mulVec]
-    rw [← hL', ← ha, lift2, ha, mulVec_mulVec, mul_nonsing_inv _ hPos13.isUnit, one_mulVec, ← hL]
+    rw [← hL', ← ha, hInvMulVec, ha, mulVec_mulVec, mul_nonsing_inv _ hN0.isUnit, one_mulVec, ← hL]
   · obtain ⟨b, r⟩ :=
       exists_rational_pair_of_torsion (lattice_cast_is_torsion (m ∘ Sum.inl, m ∘ Sum.inr))
     rw [pl, ← r, ← mulVec_mulVec, ← mulVec_mulVec, LinearMap.toMatrix'_mulVec, ← hL', ← hN', ← q,
@@ -219,7 +219,7 @@ theorem period_realization_of_split_maps (h : IsCompatibleTorsionModel A X π) {
       k' b (mem_lattice_iff_real_int_pair.2 ⟨_, r⟩), map_zero]
   obtain ⟨a, ha⟩ := P.surjective (N₀⁻¹ *ᵥ L z)
   have := q a
-  rw [ha, mulVec_mulVec, mul_nonsing_inv _ hPos13.isUnit, one_mulVec] at this
+  rw [ha, mulVec_mulVec, mul_nonsing_inv _ hN0.isUnit, one_mulVec] at this
   rw [hL, ← this, ← mulVec_mulVec, ← mulVec_mulVec, LinearMap.toMatrix'_mulVec, ← ha]
   refine ⟨fun o => ?_, fun ⟨m, o⟩ => ?_⟩
   · obtain ⟨b, rfl⟩ := exists_rat_pair_of_nsmul_mem one_ne_zero (x := a) (by
@@ -229,7 +229,7 @@ theorem period_realization_of_split_maps (h : IsCompatibleTorsionModel A X π) {
   · obtain ⟨b, r⟩ :=
       exists_rational_pair_of_torsion (lattice_cast_is_torsion (m ∘ Sum.inl, m ∘ Sum.inr))
     rw [pl, ← r] at o
-    obtain rfl : a = rationalToRealPair (χ b) := P.injective (by rw [hN', ← o, lift2])
+    obtain rfl : a = rationalToRealPair (χ b) := P.injective (by rw [hN', ← o, hInvMulVec])
     rw [← hN] at o
     exact (z0 _).2 (mem_lattice_iff_real_int_pair.2 ⟨_, (P'.injective o).trans r⟩)
 
@@ -256,7 +256,7 @@ theorem ThetaHeightBound2.le {g M n B : ℕ} {C : ℕ → ℕ} (h : ThetaHeightB
     C k ≤ B) {L : AlgebraicIntermediateField}
     [NumberField L] (y : AlgebraicThetaPoint g M L) (deg : finrank ℚ L ≤ TorsionTower.extensionDegreeBound n) {s : ℝ}
       {a : ℤ} (hs : 0 ≤ s)
-    (additional_joint_input_proof : log |(discr L : ℝ)| ≤ TorsionTower.discrExponentBound (TorsionTower.extensionDegreeBound n) *
+    (hDiscrBound7 : log |(discr L : ℝ)| ≤ TorsionTower.discrExponentBound (TorsionTower.extensionDegreeBound n) *
       (s + log |(a : ℝ)| + 1)) :
     Height.logHeight y.y ≤ (fieldDegreeTowerBound n * B : ℕ) * (s + log |(a : ℝ)| + 1) := by
   have hD (a : ℤ) : 0 ≤ log |(a : ℝ)| := log_abs (a : ℝ) ▸ log_intCast_nonneg a
@@ -278,30 +278,30 @@ theorem effective_enlarged_height_transfer : EffectiveEnlargedHeightTransfer := 
   obtain ⟨ε, hε⟩ := oddChar.exists_algebraic_exp_pi_i_lift e
   obtain ⟨_, _, X, ρ, k⟩ :=
     Abelian2.exists_compatible_torsion_model (g := dimension6 A) (Abelian2.toVariety4 A) hε rfl
-  obtain ⟨W, φ, l, ψ, χ, z, z₁, z₂, z₃, hmLeZ, hSqLeZ, hTwoPowLe5⟩ :=
+  obtain ⟨W, φ, l, ψ, χ, z, z₁, z₂, z₃, hzProp, hzRel, hzEq⟩ :=
     Abelian2.exists_split_eightfold_period_family (n := Fin (8 * dimension6 A)) k
     (Fintype.equivOfCardEq (by simp))
   obtain ⟨N, P, p₁, p₂, p₃⟩ :=
-    Abelian2.period_realization_of_split_maps k z.sg z₂ z₃ hSqLeZ hmLeZ hTwoPowLe5 (U := U) (t := t) (u := u)
+    Abelian2.period_realization_of_split_maps k z.sg z₂ z₃ hzRel hzProp hzEq (U := U) (t := t) (u := u)
     ⟨x.1, x.2, x.3, x.4⟩
-  obtain ⟨L, _, y, rfl, deg, additional_joint_input_proof⟩ :=
+  obtain ⟨L, _, y, rfl, deg, hDiscrBound7⟩ :=
     level_bounds_of_period_model_transport (n := dimension6 A + M + d) (hK.trans (by omega))
     (by omega) hM (by omega) hBound104 good z (by omega) one_ne_zero (by omega) fun γ a b => z₁ γ ⟨b, a⟩
   exact ⟨L, inferInstance, y, N, P, deg.trans le_self_add, p₁, p₂, p₃, h.le hB y deg (by
-    positivity) additional_joint_input_proof⟩
+    positivity) hDiscrBound7⟩
 
 theorem effective_fixed_period_transfer : EffectiveFixedPeriodTransfer := by
   refine ⟨_, degree_discriminant_bound_computable, ?_⟩
-  rintro _ M d m B C hM hBound104 hm h hB K _ A S σ U t u Ω N hK rfl good x hOmegaPos hN ker exp
+  rintro _ M d m B C hM hBound104 hm h hB K _ A S σ U t u Ω N hK rfl good x hx hN ker exp
   obtain ⟨e, ε, _, _, X, ρ, b, rfl, -, q⟩ :=
     Abelian2.period_uniformization_of_kernel_data (A := Abelian2.toVariety4 A) (g := dimension6 A)
     (u := u) rfl
-    ⟨x.1, x.2, x.3, x.4⟩ hOmegaPos hN hm ker exp
-  obtain ⟨L, _, y, e, deg, additional_joint_input_proof⟩ :=
+    ⟨x.1, x.2, x.3, x.4⟩ hx hN hm ker exp
+  obtain ⟨L, _, y, e, deg, hDiscrBound7⟩ :=
     level_bounds_of_period_model_transport (n := dimension6 A + M + d + m) (hK.trans (by omega))
     (by omega) hM (by omega) hBound104 good (b.identity_period_family hm q) (by omega) hm (by
       omega) fun _ => b.identity_level_eight_action_lift hm q
-  exact ⟨L, inferInstance, y, e, deg.trans le_self_add, h.le hB y deg (by positivity) additional_joint_input_proof⟩
+  exact ⟨L, inferInstance, y, e, deg.trans le_self_add, h.le hB y deg (by positivity) hDiscrBound7⟩
 
 end Reduction24
 

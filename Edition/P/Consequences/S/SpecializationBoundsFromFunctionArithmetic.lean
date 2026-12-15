@@ -15,11 +15,11 @@ noncomputable section
 namespace ArithmeticResults.Curves2
 
 private theorem specialization_bounds_of_aux_inputs : IntegralityReductionAssembly := by
-  intro hLiftStep hLiftAux21 hFlow hV _ G G' hLift2 hComparison2 F K _ _ _ _ 𝓑 P₀ y g H q P z hS hPl hN hE
-  obtain ⟨S, hcard, hSSpec, hint⟩ :=
-    hLiftAux21 hV (hLiftStep hV) G G' hLift2 hComparison2 F K 𝓑 P₀ y g H q hS hPl hN
-  refine ⟨S, hcard, hSSpec, fun w L hw hUpperEstimate3 hL e he D β hD => ?_⟩
-  obtain ⟨h1, h2, h3, h4⟩ := hint w hw hUpperEstimate3
+  intro hLiftStep hLiftAux21 hFlow hV _ G G' hLift hCompare F K _ _ _ _ 𝓑 P₀ y g H q P z hS hPl hN hE
+  obtain ⟨S, hcard, hSMem, hint⟩ :=
+    hLiftAux21 hV (hLiftStep hV) G G' hLift hCompare F K 𝓑 P₀ y g H q hS hPl hN
+  refine ⟨S, hcard, hSMem, fun w L hw hwBound hL e he D β hD => ?_⟩
+  obtain ⟨h1, h2, h3, h4⟩ := hint w hw hwBound
   exact hFlow F K 𝓑 y H q P z w L hPl hN hE hw hL h1 h2 h3 h4 e he D β hD
 
 theorem specialization_bounds_of_arithmetic : IntegralityReduction :=

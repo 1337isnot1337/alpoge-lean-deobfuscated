@@ -392,22 +392,22 @@ private theorem localization_lift_algebra_map (s : S) :
   rw [IsScalarTower.algebraMap_apply S (LiftedQuotient hsurj P) (JacobianLocalization2 hsurj P) s, h]
   exact (quotientToOriginal hsurj P).commutes s
 
-noncomputable def chartLift2 : JacobianLocalization2 hsurj P →ₐ[S] B :=
+noncomputable def jacobianLocalizationLift : JacobianLocalization2 hsurj P →ₐ[S] B :=
   { (IsLocalization.Away.lift (liftedPreSubmersivePresentation hsurj P).jacobian
       (quotient_to_original_jacobian_is_unit hsurj P) : JacobianLocalization2 hsurj P →+* B) with
     commutes' := localization_lift_algebra_map hsurj P }
 
 theorem chart_lift_algebra_map (x : LiftedQuotient hsurj P) :
-    chartLift2 hsurj P (algebraMap (LiftedQuotient hsurj P) (JacobianLocalization2 hsurj P) x) =
+    jacobianLocalizationLift hsurj P (algebraMap (LiftedQuotient hsurj P) (JacobianLocalization2 hsurj P) x) =
       quotientToOriginal hsurj P x := by
-  have h : chartLift2 hsurj P (algebraMap (LiftedQuotient hsurj P) (JacobianLocalization2 hsurj P) x) =
+  have h : jacobianLocalizationLift hsurj P (algebraMap (LiftedQuotient hsurj P) (JacobianLocalization2 hsurj P) x) =
       (IsLocalization.Away.lift (liftedPreSubmersivePresentation hsurj P).jacobian
         (quotient_to_original_jacobian_is_unit hsurj P) : JacobianLocalization2 hsurj P →+* B)
         (algebraMap (LiftedQuotient hsurj P) (JacobianLocalization2 hsurj P) x) := rfl
   rw [h]
   simp only [IsLocalization.Away.lift_eq, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
 
-theorem chart_lift_surjective : Function.Surjective (chartLift2 hsurj P) := by
+theorem chart_lift_surjective : Function.Surjective (jacobianLocalizationLift hsurj P) := by
   intro b
   obtain ⟨p, hp⟩ := MvPolynomial.map_surjective (algebraMap S R) hsurj (P.σ' b)
   have h1 : (MvPolynomial.aeval P.val : MvPolynomial ι R →ₐ[R] B)
@@ -419,8 +419,8 @@ theorem chart_lift_surjective : Function.Surjective (chartLift2 hsurj P) := by
   rw [chart_lift_algebra_map, quotient_to_original_mk, ← h1, hp]
   exact P.aeval_val_σ' b
 
-noncomputable def baseChangeOrderHom : (R ⊗[S] JacobianLocalization2 hsurj P) →ₐ[R] B :=
-  Algebra.TensorProduct.lift (Algebra.ofId R B) (chartLift2 hsurj P)
+noncomputable def tensorJacobianLift : (R ⊗[S] JacobianLocalization2 hsurj P) →ₐ[R] B :=
+  Algebra.TensorProduct.lift (Algebra.ofId R B) (jacobianLocalizationLift hsurj P)
     (fun _ _ => Commute.all _ _)
 
 private theorem to_base_change_quotient_to_original (q : LiftedQuotient hsurj P) :
@@ -435,8 +435,8 @@ private theorem to_base_change_quotient_to_original (q : LiftedQuotient hsurj P)
   exact base_change_eval_map hsurj P p
 
 private theorem to_base_change_chart_lift (x : JacobianLocalization2 hsurj P) :
-    toBaseChange5 hsurj P (chartLift2 hsurj P x) = (1 : R) ⊗ₜ[S] x := by
-  have key : (toBaseChange5 hsurj P).toRingHom.comp (chartLift2 hsurj P).toRingHom =
+    toBaseChange5 hsurj P (jacobianLocalizationLift hsurj P x) = (1 : R) ⊗ₜ[S] x := by
+  have key : (toBaseChange5 hsurj P).toRingHom.comp (jacobianLocalizationLift hsurj P).toRingHom =
       (Algebra.TensorProduct.includeRight :
         JacobianLocalization2 hsurj P →ₐ[S] R ⊗[S] JacobianLocalization2 hsurj P).toRingHom := by
     refine IsLocalization.ringHom_ext
@@ -447,17 +447,17 @@ private theorem to_base_change_chart_lift (x : JacobianLocalization2 hsurj P) :
     exact h
   exact DFunLike.congr_fun key x
 
-theorem base_change_hom_bijective : Function.Bijective (baseChangeOrderHom hsurj P) := by
+theorem base_change_hom_bijective : Function.Bijective (tensorJacobianLift hsurj P) := by
   constructor
-  · have hleft : Function.LeftInverse (toBaseChange5 hsurj P) (baseChangeOrderHom hsurj P) := by
+  · have hleft : Function.LeftInverse (toBaseChange5 hsurj P) (tensorJacobianLift hsurj P) := by
       intro t
       refine TensorProduct.induction_on
-        (motive := fun t => toBaseChange5 hsurj P (baseChangeOrderHom hsurj P t) = t) t ?_ ?_ ?_
+        (motive := fun t => toBaseChange5 hsurj P (tensorJacobianLift hsurj P t) = t) t ?_ ?_ ?_
       · simp
       · intro r x
-        have h1 : baseChangeOrderHom hsurj P (r ⊗ₜ[S] x)
-            = algebraMap R B r * chartLift2 hsurj P x := by
-          simp only [baseChangeOrderHom, Algebra.TensorProduct.lift_tmul, Algebra.ofId_apply]
+        have h1 : tensorJacobianLift hsurj P (r ⊗ₜ[S] x)
+            = algebraMap R B r * jacobianLocalizationLift hsurj P x := by
+          simp only [tensorJacobianLift, Algebra.TensorProduct.lift_tmul, Algebra.ofId_apply]
         have h2 : toBaseChange5 hsurj P (algebraMap R B r)
             = r ⊗ₜ[S] (1 : JacobianLocalization2 hsurj P) := (toBaseChange5 hsurj P).commutes r
         rw [h1, map_mul, h2, to_base_change_chart_lift,
@@ -469,15 +469,15 @@ theorem base_change_hom_bijective : Function.Bijective (baseChangeOrderHom hsurj
     obtain ⟨x, hx⟩ := chart_lift_surjective hsurj P b
     refine ⟨(1 : R) ⊗ₜ[S] x, ?_⟩
     rw [← hx]
-    simp only [baseChangeOrderHom, Algebra.TensorProduct.lift_tmul, map_one, one_mul]
+    simp only [tensorJacobianLift, Algebra.TensorProduct.lift_tmul, map_one, one_mul]
 
 noncomputable def baseChangeEquiv : (R ⊗[S] JacobianLocalization2 hsurj P) ≃ₐ[R] B :=
-  AlgEquiv.ofBijective (baseChangeOrderHom hsurj P) (base_change_hom_bijective hsurj P)
+  AlgEquiv.ofBijective (tensorJacobianLift hsurj P) (base_change_hom_bijective hsurj P)
 
 theorem base_change_equiv_one_tmul (b' : JacobianLocalization2 hsurj P) :
-    baseChangeEquiv hsurj P (1 ⊗ₜ[S] b') = chartLift2 hsurj P b' := by
+    baseChangeEquiv hsurj P (1 ⊗ₜ[S] b') = jacobianLocalizationLift hsurj P b' := by
   have h : baseChangeEquiv hsurj P (1 ⊗ₜ[S] b')
-      = (Algebra.ofId R B) (1 : R) * chartLift2 hsurj P b' := rfl
+      = (Algebra.ofId R B) (1 : R) * jacobianLocalizationLift hsurj P b' := rfl
   rw [h, map_one, one_mul]
 
 end Tower
@@ -497,7 +497,7 @@ theorem exists_standard_smooth_lift [Algebra.IsStandardSmooth R B]
   obtain ⟨ι, σ, hι, hσ, ⟨P⟩⟩ := ‹Algebra.IsStandardSmooth R B›
   have : Finite ι := hσ
   have : Finite σ := hι
-  exact ⟨JacobianLocalization2 hsurj P, inferInstance, inferInstance, chartLift2 hsurj P,
+  exact ⟨JacobianLocalization2 hsurj P, inferInstance, inferInstance, jacobianLocalizationLift hsurj P,
     jacobian_localization_standard_smooth hsurj P, chart_lift_surjective hsurj P,
     baseChangeEquiv hsurj P, base_change_equiv_one_tmul hsurj P⟩
 

@@ -28,16 +28,15 @@ private theorem two_mul_le_shifted_cube {x y c : ℕ} (hx : x ≤ c) (hy : y ≤
 private theorem ReducedBasisFamily.transfer_of_size_and_cost_bounds (hΓ : IsWittGluingLogBound Γ) (hs : s.Admissible5)
     (hb : s.PolynomialSizeBound b) (hd : d ≤ b) {V : ReducedBasisFamily hT s d Unit} (hV : V.PolynomialSizeBound b) (hm : 0 < m)
     (hmb : m ≤ b) (hIndexJ : (jump2^[8] Γ b : ℕ) * (V.X ()).size ≤ V.J ())
-    (hTotalBound2 : ((2 * V.transferCost * m : ℕ) : ℝ) * (V.X ()).size ≤ V.J ()) :
+    (hTransferLe : ((2 * V.transferCost * m : ℕ) : ℝ) * (V.X ()).size ≤ V.J ()) :
     (V.X ()).hasControlledLatticePair (V.J () / m) := by
   have hm' : (0 : ℝ) < m := Nat.cast_pos.2 hm
   rw [div_eq_inv_mul]
   have hJ₀ : 0 ≤ V.J () := zero_le_one.trans ((V.X ()).one_le_size.trans (V.size_le ()))
-  refine V.controlled_lattice_pair_of_bounds () (mul_nonneg (inv_nonneg.2 hm'.le) hJ₀) ((V.transferCost_discr_le_exp
-      ()).trans (Real.exp_le_exp.2 ?_))
+  refine V.controlled_lattice_pair_of_bounds () (mul_nonneg (inv_nonneg.2 hm'.le) hJ₀) ((V.transferCost_discr_le_exp ()).trans (Real.exp_le_exp.2 ?_))
     (hV.lam_four_le_exp hΓ hs hb hd hm hmb hIndexJ) (hV.exp_neg_le_lam_fourfold_degree hΓ hs hb hd hm hmb hIndexJ)
   rw [← div_eq_inv_mul, le_div_iff₀ hm']
-  push_cast at hTotalBound2
+  push_cast at hTransferLe
   linarith
 
 theorem chart_transfer_of_nine_jumps {Γ : ℕ → ℕ} (hΓ : IsWittGluingLogBound Γ) (hT : ChartTreeHypotheses) :
@@ -50,10 +49,10 @@ theorem chart_transfer_of_nine_jumps {Γ : ℕ → ℕ} (hΓ : IsWittGluingLogBo
   have hJ₀ : X.size ≤ J := by
     have h1 : (1 : ℝ) ≤ (jump2^[9] Γ b : ℕ) := Nat.one_le_cast.2 ((hG.jump_iterate_step_bounded 9).lowerTail b).pos
     nlinarith
-  refine X.lattice_pair_of_family_statement hG hg hgb hdb hX hJ₀ he fun s hs hsb V hV hVJBound hIndepAux3 => ?_
+  refine X.lattice_pair_of_family_statement hG hg hgb hdb hX hJ₀ he fun s hs hScale V hV hVSpec hVBound => ?_
   set b₁ := jump2^[6] Γ b
   have hbLe2 : b ≤ b₁ := hG.le_iterated_jump_of_le 6 le_rfl
-  obtain ⟨W, rfl, hW⟩ := hV.exists_reduced_basis_family hG hT hsb (hdb.trans hbLe2)
+  obtain ⟨W, rfl, hW⟩ := hV.exists_reduced_basis_family hG hT hScale (hdb.trans hbLe2)
   set b₂ := jump2^[6] Γ b₁
   have hb₁₂ : b₁ ≤ b₂ := hG.le_iterated_jump_of_le 6 le_rfl
   have h₁ : b₁ ≤ K b := hG.le_jump_iterate_of_le_count (k := 6) (l := 8) le_rfl (by norm_num)
@@ -63,14 +62,14 @@ theorem chart_transfer_of_nine_jumps {Γ : ℕ → ℕ} (hΓ : IsWittGluingLogBo
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply', Function.iterate_one]
     exact hK.1 hb₂
   have hJumpBound : K b₂ ≤ jump2^[9] Γ b := by exact hG.le_next_jump_of_billion_iterates (k := 8) (n := 3) (by norm_num) h₃
-  have hTotalBound2 : 2 * W.transferCost * m ≤ jump2^[9] Γ b := by
+  have hTransferLe : 2 * W.transferCost * m ≤ jump2^[9] Γ b := by
     have h2 : (b₂ + 2) ^ 3 ≤ K b₂ := (Nat.pow_le_pow_right (by omega) (by omega)).trans (hK.2 b₂)
     exact (two_mul_le_shifted_cube hW.transferCost (hmb.trans (hbLe2.trans hb₁₂))).trans (h2.trans hJumpBound)
-  have hScale9 : ∀ n : ℕ, n ≤ jump2^[9] Γ b → (n : ℝ) * (W.X ()).size ≤ W.J () := fun n hn => by
-    rw [hVJBound, hIndepAux3]
+  have hSizeBound : ∀ n : ℕ, n ≤ jump2^[9] Γ b → (n : ℝ) * (W.X ()).size ≤ W.J () := fun n hn => by
+    rw [hVSpec, hVBound]
     exact (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hn) hsize).trans hIndexJ
-  have := ReducedBasisFamily.transfer_of_size_and_cost_bounds hΓ hs (hsb.mono hb₁₂) (hdb.trans (hbLe2.trans hb₁₂)) hW hm
-    (hmb.trans (hbLe2.trans hb₁₂)) (hScale9 _ hJumpBound) (hScale9 _ hTotalBound2)
-  rwa [hVJBound] at this
+  have := ReducedBasisFamily.transfer_of_size_and_cost_bounds hΓ hs (hScale.mono hb₁₂) (hdb.trans (hbLe2.trans hb₁₂)) hW hm
+    (hmb.trans (hbLe2.trans hb₁₂)) (hSizeBound _ hJumpBound) (hSizeBound _ hTransferLe)
+  rwa [hVSpec] at this
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

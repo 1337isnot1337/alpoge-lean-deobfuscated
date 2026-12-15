@@ -1,0 +1,74 @@
+/- Reading edition
+States that a chain of standing inputs, from the standard filtration span through
+positivity, implies the Witt weight bound, assembling the main result from all previous
+steps.
+-/
+
+import P.Arithmetic.E.EncodingOfFullArgumentState
+import P.Arithmetic.T.ThetaEquivarianceUnderAlgebraicEmbedding
+import P.Arithmetic.D.DerivationsSeparateEmbeddings
+import P.Arithmetic.V.VertexDerivativeNonvanishingStep
+import P.Arithmetic.O.OpenIntersectionFiniteness
+import P.Arithmetic.C.CoverConstructionOverInfiniteField
+import P.Arithmetic.V.ValuationPropertyFromKeyInput
+import P.Arithmetic.L.LocalDerivationRulesAtPlaces
+import P.Arithmetic.F.FlattenedPolynomialAffineShift
+import P.Arithmetic.S.ShiftedCoordinateValuation
+import P.Arithmetic.L.LocalSectionBoundFromSlope
+import P.Arithmetic.A.ApproximationInputAssemblyStep
+import P.Arithmetic.T.TwistedFrameCompatibility
+import P.Arithmetic.S.SectionNormSquareRootBound
+import P.Arithmetic.S.SectionSpecificationBoundAtPlace
+import P.Arithmetic.P.PlaceWiseDepthBound
+import P.Arithmetic.M.MatchingConstructionFromBounds
+import P.Arithmetic.G.GlobalModelReductionAssembly
+import P.Arithmetic.C.CommonBasisToSupNormReduction
+import P.Arithmetic.L.LocalImplicationFromStandardFacts
+import P.Arithmetic.S.SpreadBoundFromSecondJoint
+import P.Arithmetic.T.TwoLevelEvaluationJetReduction
+import P.Arithmetic.W.WittNullSpaceDescentViaIntegerProducts
+import P.Arithmetic.B.BasicLocalFactsForPlaces
+import P.Arithmetic.R.ReductionFormExistence
+import P.Arithmetic.D.DerivationCoefficientRecursion
+import P.Arithmetic.D.DirectionalDerivativeLimitFromCubicGrowth
+import P.Arithmetic.S.SecondLeadingTermConstruction
+import P.Arithmetic.L.LiftedCoefficientBoundStep
+import P.Arithmetic.H.HallInjectionForFrames
+import P.Arithmetic.S.SkeletonSectionStep
+import P.Arithmetic.N.NormalizationReductionAndDualFunctionals
+import P.Arithmetic.W.WeightedCoefficientSizeLowerBound
+import P.Arithmetic.L.LocalExpansionOfReduction
+import P.Arithmetic.B.BoundedSectionFromHyperplaneAvoidance
+import P.Arithmetic.R.ResidueImageSpecializationStep
+import P.Arithmetic.E.ExponentialRescalingFrameBound
+import P.Arithmetic.T.TwoPointDivisorBound
+import P.Arithmetic.I.InfiniteSequenceIndependentSpecialization
+import P.Arithmetic.V.ValuationDescentStep
+import P.Arithmetic.H.HomogenizedRelationHeightBound
+import P.Arithmetic.H.HomogeneousPartVanishing
+import P.Arithmetic.C.CharacteristicZeroConsequences
+import P.Arithmetic.D.DerivationFrameInputFromContext
+import P.Arithmetic.I.InclusionFactorsThroughTensor
+import P.Arithmetic.A.ArchimedeanBoundFromScales
+import P.Arithmetic.G.GenusAtLeastTwoAssembly
+import P.Arithmetic.R.ReductionBoundFromSlopeInputs
+import P.Arithmetic.C.ChainBoundFromSpecializationData
+import P.Arithmetic.C.ConeCoordinateTelescopingStep
+import P.Arithmetic.G.GaloisOrthonormalTensorBases
+import P.Arithmetic.O.OrthonormalFrameTransfer
+import P.Arithmetic.S.SuccessiveMinimaInfimumIdentity
+import P.Arithmetic.F.FinalEstimateFromNonzeroParameter
+import P.Arithmetic.W.WeightEqualityExponentContradiction
+
+namespace ArithmeticCore.ValuedFunctionFields.riemannRoch
+
+theorem done : FunctionFieldInputs → NormMeanDegreeAxioms → ModelProperties → BooleanVertexApprox → Approximation3 → MainResults → DerivationLiftProperty → DeltaQuadraticGrowth →
+    HeightGrowthBounds → WittWeightAtLeast :=
+  weight_bound_of_inputs2 normalization_reduction_holds common_basis_to_sup_norm_holds exists_injective_of_hall_condition norm_infimum_eq_of_orthonormal orthonormal_transfer_of_frames tensor_galois_orthonormal exponential_rescaling_frame_bound_holds weighted_mean_bound_of_inputs
+    directional_derivative_limit_step_holds derivation_coeff_recursion witt_null_space_descent_holds final_estimate_holds weight_equality_contradiction basic_facts_hold local_derivation_rules_of_closure local_implication_holds exists_nonzero_jet_tensor_of_inputs cover_construction_holds second_lead_holds
+    matching_construction_holds open_intersection_finiteness embeddings_separated_by_derivation theta_equivariance_of_embedding spread_bound_holds sigma_twist_compatibility local_section_bound combination_system_of_inputs char_zero_consequence_holds derivation_frame_input_holds
+    inclusion_factors_through_tensor unique_diagonal_place_of_inputs shifted_coordinate_valuation homogeneous_part_vanishing valuation_descent_step_holds2 homogenized_relation_height_bound section_bound_of_sqrt_le two_point_divisor_bound_holds valuation_property_of_key section_spec_bound_at_place
+    depth_bound_at_all_places genus_two_assembly_step vertex_derivative_step_holds separable_specialization_of_inputs approximation_assembly_step_holds chain_bound_step_holds reduction_bound_of_slope_inputs skeleton_section_step_holds section_selection_of_inputs reduction_form_exists coefficient_size_lower_bound_holds
+    local_expansion_of_reduction lifted_bound_step_holds global_model_reduction_holds weight_bound_of_asymptotic_estimate
+
+end ArithmeticCore.ValuedFunctionFields.riemannRoch

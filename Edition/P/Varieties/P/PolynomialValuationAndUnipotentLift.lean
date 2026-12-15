@@ -91,14 +91,14 @@ theorem exists_polynomial_solution_of_nilpotent {N : ℕ} (Y : Matrix (Fin N) (F
     simpa using h2
   have hz : ∀ m, N ≤ m → Y ^ m = 0 := fun m hm => pow_eq_zero_of_le hm h0
   let Z : Matrix (Fin N) (Fin N) k[X] := (C : k →+* k[X]).mapMatrix Y
-  have hDataZ : ∀ m i j, (Z ^ m) i j = C ((Y ^ m) i j) := fun m i j => by
+  have hPowMap : ∀ m i j, (Z ^ m) i j = C ((Y ^ m) i j) := fun m i j => by
     rw [← map_pow]
     rfl
   let g : Matrix (Fin N) (Fin N) k[X] :=
     ∑ m ∈ Finset.range (N + 1), (monomial m ((m.factorial : k)⁻¹) : k[X]) • Z ^ m
   have hc : ∀ i j m, (g i j).coeff m = (m.factorial : k)⁻¹ * (Y ^ m) i j := by
     intro i j m
-    simp only [g, Matrix.sum_apply, Matrix.smul_apply, hDataZ, smul_eq_mul, finset_sum_coeff, coeff_mul_C,
+    simp only [g, Matrix.sum_apply, Matrix.smul_apply, hPowMap, smul_eq_mul, finset_sum_coeff, coeff_mul_C,
       coeff_monomial, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_range]
     split_ifs with h
     · rfl

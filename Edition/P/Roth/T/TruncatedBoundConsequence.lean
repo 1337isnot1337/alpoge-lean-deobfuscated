@@ -22,12 +22,12 @@ theorem logPartOutside_eq_zero_of_primes_mem {S : Finset ℕ} {m : ℤ}
   rw [hE, Finset.sum_empty]
 
 theorem truncated_bound_consequence : truncatedBoundConsequence := by
-  intro adm C hC n d t hn hd κ hκ F hF S hS x y hxy hm imported_bound_spec
+  intro adm C hC n d t hn hd κ hκ F hF S hS x y hxy hm hFinalHyp
   by_cases hlt : Real.log (pairHeight x y) < (C n d t : ℝ) * (1 + Real.log (binaryCoeffNorm F))
   · exact Or.inl hlt
   · right
     have hB := hC n d t hn hd κ hκ F hF S hS x y hxy hm (not_lt.mp hlt)
-    rw [logPartOutside_eq_zero_of_primes_mem imported_bound_spec, zero_add] at hB
+    rw [logPartOutside_eq_zero_of_primes_mem hFinalHyp, zero_add] at hB
     exact hB
 
 end ArithmeticCore.Roth2

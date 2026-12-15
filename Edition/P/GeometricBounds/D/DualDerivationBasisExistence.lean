@@ -17,19 +17,18 @@ private theorem sum_derivation_apply14 {K : Type} [Field K] [CharZero K] {ι : T
   | empty => simp
   | insert a s ha ih => simp [Finset.sum_insert ha, ih]
 
-theorem exists_dual_derivation_basis2 (hD : V.LogJacobianBounds.DualDerivationsExist2) (hE :
-    V.LogJacobianBounds.DerivationBasisExtensionality)
+theorem exists_dual_derivation_basis2 (hD : V.LogJacobianBounds.DualDerivationsExist2) (hE : V.LogJacobianBounds.DerivationBasisExtensionality)
     {K : Type} [Field K] [CharZero K] {n : ℕ} (τ : Fin n → K) (hτ : IsTranscendenceBasis ℚ τ) :
     ∃ D : Basis (Fin n) K (Derivation ℚ K K), IsDualToCoordinates D τ := by
   have hτ' : IsTranscendenceBasis (⊥ : IntermediateField ℚ K) τ :=
     (Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ (⊥ : IntermediateField ℚ K)).1 hτ
-  obtain ⟨D, hSumZero2, hDual⟩ := hD K ⊥ (Fin n) τ hτ'
+  obtain ⟨D, hDAux, hDSpec⟩ := hD K ⊥ (Fin n) τ hτ'
   have hli : LinearIndependent K D := by
     rw [Fintype.linearIndependent_iff]
     intro c hc j
     have := congrArg (fun d : Derivation ℚ K K => d (τ j)) hc
-    simpa [sum_derivation_apply14, hDual] using this
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span K (Set.range D) := by
+    simpa [sum_derivation_apply14, hDSpec] using this
+  have hSpanTop : ⊤ ≤ Submodule.span K (Set.range D) := by
     intro d _
     have hd : d = ∑ i, d (τ i) • D i := by
       have h0 := hE K ⊥ K (Fin n) τ hτ' (d - ∑ i, d (τ i) • D i) ?_ ?_
@@ -38,10 +37,10 @@ theorem exists_dual_derivation_basis2 (hD : V.LogJacobianBounds.DualDerivationsE
         obtain ⟨q, rfl⟩ := IntermediateField.mem_bot.1 hx
         exact Derivation.map_algebraMap _ q
       · intro i
-        simp [hDual]
+        simp [hDSpec]
     rw [hd]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-  refine ⟨Basis.mk hli homogeneous_eq_span_variable_pow, fun i j => ?_⟩
-  simp [Basis.mk_apply, hDual]
+  refine ⟨Basis.mk hli hSpanTop, fun i j => ?_⟩
+  simp [Basis.mk_apply, hDSpec]
 
 end ArithmeticCore.MilnorWood2.Cone.DualDerivationBasis2

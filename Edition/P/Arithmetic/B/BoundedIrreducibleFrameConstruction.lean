@@ -10,8 +10,7 @@ noncomputable section
 
 namespace ArithmeticCore.DiophantineExamples.Field
 
-open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
-    ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
+open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
 open IsDedekindDomain GaussNorm
 
 namespace bounded_frame_of_polynomial_relation
@@ -28,24 +27,24 @@ theorem aeval_homogeneous_scale_rat {σ : Type} (G : MvPolynomial σ ℤ) (e : �
     (r : ℚ) (v : σ → ℚ) : aeval (fun j => r * v j) G = r ^ e * aeval v G := by
   rw [aeval_def, aeval_def, eval₂_eq, eval₂_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg := he (mem_support_iff.mp hd)
-  simp only [Finsupp.weight_apply, Pi.one_apply, smul_eq_mul, mul_one] at hdeg
+  have hDegLe126 := he (mem_support_iff.mp hd)
+  simp only [Finsupp.weight_apply, Pi.one_apply, smul_eq_mul, mul_one] at hDegLe126
   rw [mul_left_comm]
   congr 1
   simp_rw [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
-  rw [← hdeg, Finsupp.sum]
+  rw [← hDegLe126, Finsupp.sum]
 
 theorem aeval_homogeneous_scale {σ K : Type} [CommRing K] (G : MvPolynomial σ ℤ) (e : ℕ)
     (he : G.IsHomogeneous e) (r : K) (v : σ → K) :
     aeval (fun j => r * v j) G = r ^ e * aeval v G := by
   rw [aeval_def, aeval_def, eval₂_eq, eval₂_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg := he (mem_support_iff.mp hd)
-  simp only [Finsupp.weight_apply, Pi.one_apply, smul_eq_mul, mul_one] at hdeg
+  have hDegLe126 := he (mem_support_iff.mp hd)
+  simp only [Finsupp.weight_apply, Pi.one_apply, smul_eq_mul, mul_one] at hDegLe126
   rw [mul_left_comm]
   congr 1
   simp_rw [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
-  rw [← hdeg, Finsupp.sum]
+  rw [← hDegLe126, Finsupp.sum]
 
 theorem int_cast_eval_eq_aeval {σ K : Type} [CommRing K] (G : MvPolynomial σ ℤ) (r : σ → ℤ) :
     ((eval r G : ℤ) : K) = aeval (fun j => (r j : K)) G := by
@@ -89,12 +88,12 @@ theorem frame_coefficients_sum_zero_and_eval {K : Type} [Field K] (G : MvPolynom
       simp only [h0, h1, h3] <;> ring
   · unfold framePolynomial
     rw [aeval_eq_bind₁, aeval_bind₁]
-    have hPoint4 : (fun j : Fin 3 => aeval ![A / B, s 2 / B]
+    have hEvalLinear : (fun j : Fin 3 => aeval ![A / B, s 2 / B]
         (ratio_scalar_descends (frameCoefficients al x0 x1) 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) j.castSucc)) =
         fun j => B⁻¹ * Fin.init s j := by
       funext j
       fin_cases j <;> simp [ratio_scalar_descends, frameCoefficients, Fin.init] <;> field_simp <;> simp only [h0, h1] <;> ring
-    rw [hPoint4, aeval_homogeneous_scale G e he, hsG, mul_zero]
+    rw [hEvalLinear, aeval_homogeneous_scale G e he, hsG, mul_zero]
 
 theorem totalDegree_aeval_le_of_linear4 {σ τ : Type} (G : MvPolynomial σ ℤ) (g : σ → MvPolynomial τ ℤ)
     (hg : ∀ i, (g i).totalDegree ≤ 1) : (aeval g G).totalDegree ≤ G.totalDegree := by
@@ -141,14 +140,14 @@ theorem exists_small_nonvanishing_point (G : MvPolynomial (Fin 3) ℤ) (e : ℕ)
     ∃ x0 x1 : ℤ, 0 ≤ x0 ∧ x0 ≤ e ∧ 0 ≤ x1 ∧ x1 ≤ e ∧ eval ![x0, x1, 1] G ≠ 0 := by
   set D : MvPolynomial (Fin 2) ℤ := aeval ![X 0, X 1, 1] G with hDDef
   have hD : D ≠ 0 := dehomogenize_ne_zero G e hG he
-  have hScoreEq : D.totalDegree ≤ e := by
+  have hDegLe : D.totalDegree ≤ e := by
     refine (totalDegree_aeval_le_of_linear4 G _ fun i => ?_).trans (by rw [he.totalDegree hG])
     fin_cases i <;> simp [totalDegree_X]
   obtain ⟨t, ht, htd⟩ := Finset.exists_mem_eq_sup D.support (support_nonempty.mpr hD)
     fun s => s.sum fun _ e => e
-  have hDegree : D.totalDegree = Finsupp.degree t := htd
+  have hTotalDegree2 : D.totalDegree = Finsupp.degree t := htd
   obtain ⟨p, hpS, hp⟩ := combinatorial_nullstellensatz_exists_eval_nonzero D t
-    (mem_support_iff.mp ht) hDegree (fun _ => Finset.Icc (0 : ℤ) e) fun i => by
+    (mem_support_iff.mp ht) hTotalDegree2 (fun _ => Finset.Icc (0 : ℤ) e) fun i => by
       have h1 : t i ≤ D.totalDegree :=
         (monomial_le_degreeOf i ht).trans (degreeOf_le_totalDegree _ _)
       simp only [Int.card_Icc]
@@ -282,23 +281,22 @@ theorem abs_frameCoefficients_le (al x0 x1 : ℤ) (ha : 0 ≤ al) (h0 : 0 ≤ x0
     | (rw [abs_le]; constructor <;> linarith)
 
 theorem frameForm_coeffAbsSum_le (al x0 x1 : ℤ) (ha : 0 ≤ al) (h0 : 0 ≤ x0) (h1 : 0 ≤ x1) (i : Fin 3) :
-    ((absCoeffSum2 (ratio_scalar_descends (frameCoefficients al x0 x1) 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1)
-        (Fin.castSucc i)) : ℕ) : ℤ) ≤
+    ((absCoeffSum2 (ratio_scalar_descends (frameCoefficients al x0 x1) 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) (Fin.castSucc i)) : ℕ) : ℤ) ≤
       al + x0 + x1 + 1 := by
   refine (Nat.cast_le.mpr (affineForm_coeffAbsSum_le _ _)).trans ?_
   push_cast
   fin_cases i <;> simp [frameCoefficients, abs_of_nonneg ha, abs_of_nonneg h0, abs_of_nonneg h1] <;> linarith
 
 theorem size (m e : ℕ) (G : MvPolynomial (Fin 3) ℤ) (he : G.IsHomogeneous e) (hem : e ≤ m)
-    (hG : absCoeffSum2 G ≤ 2 ^ (m * (m + 3))) (al x0 x1 : ℤ) (haLe4 : 0 ≤ al ∧ al ≤ 3 * (e + 1) ^ 2)
+    (hG : absCoeffSum2 G ≤ 2 ^ (m * (m + 3))) (al x0 x1 : ℤ) (hAlRange : 0 ≤ al ∧ al ≤ 3 * (e + 1) ^ 2)
     (hx : 0 ≤ x0 ∧ x0 ≤ e ∧ 0 ≤ x1 ∧ x1 ≤ e) :
     Bounded2 ((m + 3) ^ 3) (framePolynomial G al x0 x1) ∧
       ∀ i j, (frameCoefficients al x0 x1 i j).natAbs ≤ 2 ^ ((m + 3) ^ 3) := by
-  obtain ⟨ha0, hA7⟩ := haLe4
-  obtain ⟨h0, hMulNeZero, h1, hOneAux3⟩ := hx
+  obtain ⟨ha0, hAlLe⟩ := hAlRange
+  obtain ⟨h0, hFirstCond3, h1, hSecondCond5⟩ := hx
   set M : ℕ := 3 * (m + 1) ^ 2 + 2 * m + 1 with hMDef
   have hsum : al + x0 + x1 + 1 ≤ (M : ℤ) := by
-    have hNorm4 : (e : ℤ) ≤ m := by exact_mod_cast hem
+    have hELeM : (e : ℤ) ≤ m := by exact_mod_cast hem
     have hsq : ((e : ℤ) + 1) ^ 2 ≤ ((m : ℤ) + 1) ^ 2 := by nlinarith
     simp only [hMDef]
     push_cast
@@ -306,22 +304,22 @@ theorem size (m e : ℕ) (G : MvPolynomial (Fin 3) ℤ) (he : G.IsHomogeneous e)
   have hM2 : M ≤ 2 ^ (2 * m + 3) := frame_parameter_sum_le_two_pow m
   have hmono : 2 * m + 3 ≤ (m + 3) ^ 3 := by nlinarith
   have hM3 : M ≤ 2 ^ ((m + 3) ^ 3) := hM2.trans (Nat.pow_le_pow_right (by norm_num) hmono)
-  have hComparison5 : ∀ i j, (frameCoefficients al x0 x1 i j).natAbs ≤ M := fun i j => by
+  have hCoeffBound3 : ∀ i j, (frameCoefficients al x0 x1 i j).natAbs ≤ M := fun i j => by
     have := (abs_frameCoefficients_le al x0 x1 ha0 h0 h1 i j).trans hsum
     rw [← Int.natCast_natAbs] at this
     exact_mod_cast this
-  have hDegreeEq : G.totalDegree ≤ e := by
-    by_cases hGNonneg : G = 0
-    · simp [hGNonneg]
-    · rw [he.totalDegree hGNonneg]
-  have hdeg : (framePolynomial G al x0 x1).totalDegree ≤ e :=
-    (totalDegree_aeval_le_of_linear4 G _ fun i => affineForm_totalDegree_le_one _ _).trans hDegreeEq
-  refine ⟨⟨hdeg.trans (hem.trans (by nlinarith)), ?_⟩, fun i j => (hComparison5 i j).trans hM3⟩
+  have hDegree49 : G.totalDegree ≤ e := by
+    by_cases hGNe22 : G = 0
+    · simp [hGNe22]
+    · rw [he.totalDegree hGNe22]
+  have hDegLe126 : (framePolynomial G al x0 x1).totalDegree ≤ e :=
+    (totalDegree_aeval_le_of_linear4 G _ fun i => affineForm_totalDegree_le_one _ _).trans hDegree49
+  refine ⟨⟨hDegLe126.trans (hem.trans (by nlinarith)), ?_⟩, fun i j => (hCoeffBound3 i j).trans hM3⟩
   change absCoeffSum2 (framePolynomial G al x0 x1) ≤ _
-  have hAction4 : ∀ i : Fin 3,
+  have hCoordBound : ∀ i : Fin 3,
       absCoeffSum2 (ratio_scalar_descends (frameCoefficients al x0 x1) 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) (Fin.castSucc i)) ≤ M :=
     fun i => by exact_mod_cast (frameForm_coeffAbsSum_le al x0 x1 ha0 h0 h1 i).trans hsum
-  refine (coeffAbsSum_aeval_le G e M hDegreeEq (by omega) _ hAction4).trans ?_
+  refine (coeffAbsSum_aeval_le G e M hDegree49 (by omega) _ hCoordBound).trans ?_
   calc absCoeffSum2 G * M ^ e ≤ 2 ^ (m * (m + 3)) * (2 ^ (2 * m + 3)) ^ m :=
         Nat.mul_le_mul hG ((Nat.pow_le_pow_right (by omega) hem).trans (Nat.pow_le_pow_left hM2 m))
     _ = 2 ^ (m * (m + 3) + (2 * m + 3) * m) := by rw [← pow_mul, ← pow_add]
@@ -419,47 +417,47 @@ theorem exists_primitive_irreducible_factor {K : Type} [Field K] [CharZero K] (k
   classical
   have hinj : Function.Injective (map (σ := Fin 3) (Int.castRingHom ℚ)) :=
     map_injective _ (RingHom.injective_int _)
-  set auxPoly := map (Int.castRingHom ℚ) H with hHAux3
-  have hMappedNe2 : auxPoly ≠ 0 := fun h => hH (hinj (by rw [← hHAux3, h, map_zero]))
-  have hMappedHomogeneous : auxPoly.IsHomogeneous k := hk.map _
-  have hvAux : aeval v auxPoly = 0 := by
-    rw [hHAux3, aeval_map_int_rat, hWitness]
-  obtain ⟨F, hWeightFamily, hSingle2⟩ : ∃ F ∈ UniqueFactorizationMonoid.factors auxPoly, aeval v F = 0 := by
+  set hRat := map (Int.castRingHom ℚ) H with hHMapDef
+  have hMappedNe2 : hRat ≠ 0 := fun h => hH (hinj (by rw [← hHMapDef, h, map_zero]))
+  have hMappedHomogeneous : hRat.IsHomogeneous k := hk.map _
+  have hEvalZero : aeval v hRat = 0 := by
+    rw [hHMapDef, aeval_map_int_rat, hWitness]
+  obtain ⟨F, hFMemFactors, hFEvalZero⟩ : ∃ F ∈ UniqueFactorizationMonoid.factors hRat, aeval v F = 0 := by
     obtain ⟨u, hu⟩ := UniqueFactorizationMonoid.factors_prod hMappedNe2
     have h := congrArg (aeval v) hu
-    rw [map_mul, hvAux, map_multiset_prod] at h
+    rw [map_mul, hEvalZero, map_multiset_prod] at h
     have hu0 : aeval v (u : MvPolynomial (Fin 3) ℚ) ≠ 0 := (u.isUnit.map (aeval v)).ne_zero
     have h' := (mul_eq_zero.mp h).resolve_right hu0
     rw [Multiset.prod_eq_zero_iff, Multiset.mem_map] at h'
     obtain ⟨F, hF, hF0⟩ := h'
     exact ⟨F, hF, hF0⟩
-  have hIrred := UniqueFactorizationMonoid.irreducible_of_factor F hWeightFamily
-  have hDvd16 := UniqueFactorizationMonoid.dvd_of_mem_factors hWeightFamily
-  have hF0 : F ≠ 0 := hIrred.ne_zero
-  obtain ⟨e, hFEq⟩ := homogeneous_of_dvd_homogeneous hMappedNe2 hMappedHomogeneous hDvd16
-  have heAux4 : e ≤ k := by
-    obtain ⟨Q, hQ⟩ := hDvd16
-    have hQNonneg : Q ≠ 0 := by
+  have hFIrreducible := UniqueFactorizationMonoid.irreducible_of_factor F hFMemFactors
+  have hFDvd := UniqueFactorizationMonoid.dvd_of_mem_factors hFMemFactors
+  have hF0 : F ≠ 0 := hFIrreducible.ne_zero
+  obtain ⟨e, hHomog41⟩ := homogeneous_of_dvd_homogeneous hMappedNe2 hMappedHomogeneous hFDvd
+  have hELeK2 : e ≤ k := by
+    obtain ⟨Q, hQ⟩ := hFDvd
+    have hQNe25 : Q ≠ 0 := by
       rintro rfl
       rw [mul_zero] at hQ
       exact hMappedNe2 hQ
-    have := totalDegree_mul_of_isDomain hF0 hQNonneg
-    rw [← hQ, hMappedHomogeneous.totalDegree hMappedNe2, hFEq.totalDegree hF0] at this
+    have := totalDegree_mul_of_isDomain hF0 hQNe25
+    rw [← hQ, hMappedHomogeneous.totalDegree hMappedNe2, hHomog41.totalDegree hF0] at this
     omega
   have he1 : 1 ≤ e := by
     by_contra h0
     have he0 : e = 0 := by omega
-    have htd : F.totalDegree = 0 := by rw [hFEq.totalDegree hF0, he0]
+    have htd : F.totalDegree = 0 := by rw [hHomog41.totalDegree hF0, he0]
     rw [totalDegree_eq_zero_iff_eq_C] at htd
-    rw [htd, aeval_C] at hSingle2
-    have hc0 : F.coeff 0 = 0 := (algebraMap ℚ K).injective (hSingle2.trans (map_zero _).symm)
+    rw [htd, aeval_C] at hFEvalZero
+    have hc0 : F.coeff 0 = 0 := (algebraMap ℚ K).injective (hFEvalZero.trans (map_zero _).symm)
     rw [hc0, C_0] at htd
     exact hF0 htd
   set D : ℕ := ∏ a ∈ F.support, (F.coeff a).den with hD
   have hD0 : (D : ℚ) ≠ 0 := by
     rw [hD, Nat.cast_ne_zero, Finset.prod_ne_zero_iff]
     exact fun a _ => (F.coeff a).den_nz
-  obtain ⟨hG7, hGNonneg⟩ := exists_int_lift_of_integral_coeffs (C (D : ℚ) * F) (fun a => by
+  obtain ⟨scaledPoly, hGNe22⟩ := exists_int_lift_of_integral_coeffs (C (D : ℚ) * F) (fun a => by
     rw [coeff_C_mul]
     by_cases haF : a ∈ F.support
     · obtain ⟨t, ht⟩ : (F.coeff a).den ∣ D := Finset.dvd_prod_of_mem _ haF
@@ -470,66 +468,66 @@ theorem exists_primitive_irreducible_factor {K : Type} [Field K] [CharZero K] (k
       ring
     · rw [notMem_support_iff.mp haF, mul_zero]
       exact ⟨0, by simp⟩)
-  have hGNe4 : hG7 ≠ 0 := by
+  have hScaledNeZero : scaledPoly ≠ 0 := by
     rintro rfl
-    rw [map_zero] at hGNonneg
-    exact mul_ne_zero ((isUnit_iff_ne_zero.mpr hD0).map C).ne_zero hF0 hGNonneg.symm
-  set g : ℤ := hG7.support.gcd hG7.coeff with hgDef
-  have hg : ∀ a, g ∣ hG7.coeff a := by
+    rw [map_zero] at hGNe22
+    exact mul_ne_zero ((isUnit_iff_ne_zero.mpr hD0).map C).ne_zero hF0 hGNe22.symm
+  set g : ℤ := scaledPoly.support.gcd scaledPoly.coeff with hgDef
+  have hg : ∀ a, g ∣ scaledPoly.coeff a := by
     intro a
-    by_cases ha : a ∈ hG7.support
+    by_cases ha : a ∈ scaledPoly.support
     · exact Finset.gcd_dvd ha
     · rw [notMem_support_iff.mp ha]
       exact dvd_zero _
   have hg0 : g ≠ 0 := by
     rw [hgDef, Ne, Finset.gcd_eq_zero_iff]
     intro h
-    apply hGNe4
+    apply hScaledNeZero
     ext a
-    by_cases ha : a ∈ hG7.support
+    by_cases ha : a ∈ scaledPoly.support
     · simpa using h a ha
     · simpa using notMem_support_iff.mp ha
-  obtain ⟨G, hG⟩ := exists_int_lift_of_integral_coeffs (C ((g : ℚ)⁻¹) * map (Int.castRingHom ℚ) hG7) (fun a => by
+  obtain ⟨G, hG⟩ := exists_int_lift_of_integral_coeffs (C ((g : ℚ)⁻¹) * map (Int.castRingHom ℚ) scaledPoly) (fun a => by
     obtain ⟨t, ht⟩ := hg a
     refine ⟨t, ?_⟩
     rw [coeff_C_mul, coeff_map, ht]
     have : (g : ℚ) ≠ 0 := by exact_mod_cast hg0
     simp only [eq_intCast, Int.cast_mul]
     field_simp)
-  have hGAux : ∀ a, hG7.coeff a = g * G.coeff a := by
+  have hCoeffEq : ∀ a, scaledPoly.coeff a = g * G.coeff a := by
     intro a
     have h := congrArg (fun P => P.coeff a) hG
     simp only [coeff_map, coeff_C_mul, eq_intCast] at h
     have : (g : ℚ) ≠ 0 := by exact_mod_cast hg0
-    have h2 : ((hG7.coeff a : ℤ) : ℚ) = (g * G.coeff a : ℤ) := by
+    have h2 : ((scaledPoly.coeff a : ℤ) : ℚ) = (g * G.coeff a : ℤ) := by
       push_cast
       rw [h]
       field_simp
     exact_mod_cast h2
   set c : ℚ := (g : ℚ)⁻¹ * D with hc
   have hc0 : c ≠ 0 := mul_ne_zero (inv_ne_zero (by exact_mod_cast hg0)) hD0
-  have hGBound2 : map (Int.castRingHom ℚ) G = C c * F := by
-    rw [hG, hGNonneg, ← mul_assoc, ← C_mul]
-  have hCData : IsUnit (C c : MvPolynomial (Fin 3) ℚ) := (isUnit_iff_ne_zero.mpr hc0).map C
-  refine ⟨G, e, ?_, ?_, he1, heAux4, ?_, ?_, ?_⟩
-  · rw [hGBound2, irreducible_isUnit_mul hCData]
-    exact hIrred
+  have hMapEq : map (Int.castRingHom ℚ) G = C c * F := by
+    rw [hG, hGNe22, ← mul_assoc, ← C_mul]
+  have hUnitC : IsUnit (C c : MvPolynomial (Fin 3) ℚ) := (isUnit_iff_ne_zero.mpr hc0).map C
+  refine ⟨G, e, ?_, ?_, he1, hELeK2, ?_, ?_, ?_⟩
+  · rw [hMapEq, irreducible_isUnit_mul hUnitC]
+    exact hFIrreducible
   · apply IsHomogeneous.of_map (RingHom.injective_int (Int.castRingHom ℚ))
-    rw [hGBound2]
-    exact hFEq.C_mul c
-  · rw [← aeval_map_int_rat, hGBound2, map_mul, hSingle2, mul_zero]
+    rw [hMapEq]
+    exact hHomog41.C_mul c
+  · rw [← aeval_map_int_rat, hMapEq, map_mul, hFEvalZero, mul_zero]
   · intro p hp
     have hpg : p * g ∣ g := by
       rw [hgDef]
       refine Finset.dvd_gcd fun a _ => ?_
-      rw [hGAux a, mul_comm p g]
+      rw [hCoeffEq a, mul_comm p g]
       exact mul_dvd_mul_left g (hp a)
     have : p ∣ 1 := by
       rw [← mul_dvd_mul_iff_right hg0, one_mul]
       exact hpg
     exact isUnit_of_dvd_one this
-  · rw [hGBound2]
-    exact hCData.mul_left_dvd.mpr hDvd16
+  · rw [hMapEq]
+    exact hUnitC.mul_left_dvd.mpr hFDvd
 
 theorem natAbs_coeff_eq_norm_map_complex (p : Polynomial ℤ) (i : ℕ) :
     ((p.coeff i).natAbs : ℝ) = ‖(p.map (Int.castRingHom ℂ)).coeff i‖ := by
@@ -548,16 +546,16 @@ theorem primitive_factor_coeff_sum_le (g h : Polynomial ℤ) (hg : g.IsPrimitive
   have hd' : g.map (algebraMap ℤ ℚ) ∣ h.map (algebraMap ℤ ℚ) := by
     simpa [algebraMap_int_eq] using hd
   have hgh : g ∣ h := hg.dvd_of_fraction_map_dvd_fraction_map hd'
-  have hdeg : g.natDegree ≤ h.natDegree := Polynomial.natDegree_le_of_dvd hgh hh
+  have hDegLe126 : g.natDegree ≤ h.natDegree := Polynomial.natDegree_le_of_dvd hgh hh
   obtain ⟨q, rfl⟩ := hgh
   have hq : q ≠ 0 := by rintro rfl; exact hh (by simp)
   set M := ((g * q).map (Int.castRingHom ℂ)).mahlerMeasure with hM
-  have hMBound : 0 ≤ M := Polynomial.mahlerMeasure_nonneg _
-  have hDegreeEq : (g.map (Int.castRingHom ℂ)).natDegree = g.natDegree :=
+  have hMahlerNonneg : 0 ≤ M := Polynomial.mahlerMeasure_nonneg _
+  have hDegree49 : (g.map (Int.castRingHom ℂ)).natDegree = g.natDegree :=
     Polynomial.natDegree_map_eq_of_injective (RingHom.injective_int _) _
   have hCoeffBound : ∀ i, ((g.coeff i).natAbs : ℝ) ≤ (g.natDegree.choose i : ℝ) * M := by
     intro i
-    rw [natAbs_coeff_eq_norm_map_complex, ← hDegreeEq, hM, Polynomial.map_mul]
+    rw [natAbs_coeff_eq_norm_map_complex, ← hDegree49, hM, Polynomial.map_mul]
     exact Polynomial.norm_coeff_le_choose_mul_mahlerMeasure_of_one_le_mahlerMeasure i _ _
       (Polynomial.one_le_mahlerMeasure_of_ne_zero hq)
   have hsub : g.support ⊆ Finset.range (g.natDegree + 1) := fun i hi =>
@@ -574,7 +572,7 @@ theorem primitive_factor_coeff_sum_le (g h : Polynomial ℤ) (hg : g.IsPrimitive
           congr 1
           exact_mod_cast Nat.sum_range_choose g.natDegree
       _ ≤ (2 : ℝ) ^ (g * q).natDegree * M :=
-          mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) hdeg) hMBound
+          mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) hDegLe126) hMahlerNonneg
       _ ≤ _ := mul_le_mul_of_nonneg_left (mahlerMeasure_le_sum_natAbs_coeff _) (by positivity)
   exact_mod_cast key
 
@@ -663,29 +661,29 @@ theorem kronecker_substitution_map_rat (m : ℕ) (P : MvPolynomial (Fin 3) ℤ) 
 
 
 theorem homogeneous_factor_coeffAbsSum_le (m e k : ℕ) (G H : MvPolynomial (Fin 3) ℤ) (he : G.IsHomogeneous e)
-    (hk : H.IsHomogeneous k) (hkm2 : k ≤ m) (hH : H ≠ 0)
+    (hk : H.IsHomogeneous k) (hKLeM4 : k ≤ m) (hH : H ≠ 0)
     (hG : ∀ p : ℤ, (∀ a, p ∣ G.coeff a) → IsUnit p)
     (hd : map (Int.castRingHom ℚ) G ∣ map (Int.castRingHom ℚ) H) :
     absCoeffSum2 G ≤ 2 ^ (m * (m + 1)) * absCoeffSum2 H := by
-  have hGNonneg : G ≠ 0 := by
+  have hGNe22 : G ≠ 0 := by
     rintro rfl
     have h2 := hG 2 (by simp)
     simp [Int.isUnit_iff] at h2
   have hinj : Function.Injective (map (Int.castRingHom ℚ) : MvPolynomial (Fin 3) ℤ → _) :=
     map_injective _ Int.cast_injective
-  have hMG : map (Int.castRingHom ℚ) G ≠ 0 := fun h => hGNonneg (hinj (by rw [h, map_zero]))
-  have hHAux10 : map (Int.castRingHom ℚ) H ≠ 0 := fun h => hH (hinj (by rw [h, map_zero]))
-  have heAux4 : e ≤ k := by
+  have hGRatNeZero : map (Int.castRingHom ℚ) G ≠ 0 := fun h => hGNe22 (hinj (by rw [h, map_zero]))
+  have hHRatNeZero : map (Int.castRingHom ℚ) H ≠ 0 := fun h => hH (hinj (by rw [h, map_zero]))
+  have hELeK2 : e ≤ k := by
     obtain ⟨Q, hQ⟩ := hd
-    have hQNonneg : Q ≠ 0 := by
+    have hQNe25 : Q ≠ 0 := by
       rintro rfl
       rw [mul_zero] at hQ
-      exact hHAux10 hQ
+      exact hHRatNeZero hQ
     have h := congrArg totalDegree hQ
-    rw [totalDegree_mul_of_isDomain hMG hQNonneg, (hk.map _).totalDegree hHAux10,
-      (he.map _).totalDegree hMG] at h
+    rw [totalDegree_mul_of_isDomain hGRatNeZero hQNe25, (hk.map _).totalDegree hHRatNeZero,
+      (he.map _).totalDegree hGRatNeZero] at h
     omega
-  have hem : e ≤ m := heAux4.trans hkm2
+  have hem : e ≤ m := hELeK2.trans hKLeM4
   have hprim :
       (aeval ![(1 : Polynomial ℤ), Polynomial.X, Polynomial.X ^ (m + 1)] G).IsPrimitive := by
     intro r hr
@@ -697,11 +695,11 @@ theorem homogeneous_factor_coeffAbsSum_le (m e k : ℕ) (G H : MvPolynomial (Fin
     · rw [MvPolynomial.mem_support_iff, not_not] at ha
       rw [ha]
       exact dvd_zero r
-  have hHNonneg : aeval ![(1 : Polynomial ℤ), Polynomial.X, Polynomial.X ^ (m + 1)] H ≠ 0 := by
+  have hEvalNeZero : aeval ![(1 : Polynomial ℤ), Polynomial.X, Polynomial.X ^ (m + 1)] H ≠ 0 := by
     obtain ⟨a, ha0⟩ := ne_zero_iff.mp hH
     have ha : a ∈ H.support := MvPolynomial.mem_support_iff.mpr ha0
     intro h0
-    have h := kronecker_substitution_coeff m k hkm2 H hk a ha
+    have h := kronecker_substitution_coeff m k hKLeM4 H hk a ha
     rw [h0, Polynomial.coeff_zero] at h
     exact ha0 h.symm
   have hdvd : (aeval ![(1 : Polynomial ℤ), Polynomial.X, Polynomial.X ^ (m + 1)] G).map
@@ -710,28 +708,28 @@ theorem homogeneous_factor_coeffAbsSum_le (m e k : ℕ) (G H : MvPolynomial (Fin
         (Int.castRingHom ℚ) := by
     rw [← kronecker_substitution_map_rat, ← kronecker_substitution_map_rat]
     exact map_dvd _ hd
-  have hdeg : (aeval ![(1 : Polynomial ℤ), Polynomial.X, Polynomial.X ^ (m + 1)] H).natDegree ≤
+  have hDegLe126 : (aeval ![(1 : Polynomial ℤ), Polynomial.X, Polynomial.X ^ (m + 1)] H).natDegree ≤
       m * (m + 1) := by
     rw [kronecker_substitution_eq_sum2]
     refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun a ha => ?_
     refine (Polynomial.natDegree_monomial_le _).trans ?_
     have h := homogeneous_exponent_sum H k hk a ha
     nlinarith
-  have hB := primitive_factor_coeff_sum_le _ _ hprim hHNonneg hdvd
-  rw [kronecker_substitution_coeffAbsSum m e hem G he, kronecker_substitution_coeffAbsSum m k hkm2 H hk] at hB
-  exact hB.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) hdeg))
+  have hB := primitive_factor_coeff_sum_le _ _ hprim hEvalNeZero hdvd
+  rw [kronecker_substitution_coeffAbsSum m e hem G he, kronecker_substitution_coeffAbsSum m k hKLeM4 H hk] at hB
+  exact hB.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) hDegLe126))
 
 theorem exists_irreducible_homogeneous_factor {K : Type} [Field K] [CharZero K] (m k : ℕ) (H : MvPolynomial (Fin 3) ℤ)
     (v : Fin 3 → K) (hH : H ≠ 0) (hk : H.IsHomogeneous k) (hb : Bounded2 m H)
     (hWitness : aeval v H = 0) :
     ∃ (G : MvPolynomial (Fin 3) ℤ) (e : ℕ), Irreducible (map (Int.castRingHom ℚ) G) ∧
       G.IsHomogeneous e ∧ 1 ≤ e ∧ e ≤ m ∧ aeval v G = 0 ∧ absCoeffSum2 G ≤ 2 ^ (m * (m + 3)) := by
-  obtain ⟨G, e, hirr, he, he1, heAux4, hValFormula2, hprim, hdvd⟩ := exists_primitive_irreducible_factor k H v hH hk hWitness
-  have hkm2 : k ≤ m := by
+  obtain ⟨G, e, hirr, he, he1, hELeK2, hGDvd, hprim, hdvd⟩ := exists_primitive_irreducible_factor k H v hH hk hWitness
+  have hKLeM4 : k ≤ m := by
     have h := hb.1
     rwa [hk.totalDegree hH] at h
-  refine ⟨G, e, hirr, he, he1, heAux4.trans hkm2, hValFormula2, ?_⟩
-  have h1 := homogeneous_factor_coeffAbsSum_le m e k G H he hk hkm2 hH hprim hdvd
+  refine ⟨G, e, hirr, he, he1, hELeK2.trans hKLeM4, hGDvd, ?_⟩
+  have h1 := homogeneous_factor_coeffAbsSum_le m e k G H he hk hKLeM4 hH hprim hdvd
   have h2 : absCoeffSum2 H ≤ 2 ^ m := hb.2
   calc absCoeffSum2 G ≤ 2 ^ (m * (m + 1)) * absCoeffSum2 H := h1
     _ ≤ 2 ^ (m * (m + 1)) * 2 ^ m := Nat.mul_le_mul_left _ h2
@@ -858,36 +856,36 @@ theorem irreducible_dehomogenize2 (G : MvPolynomial (Fin 3) ℚ) (e : ℕ) (hirr
     (he : G.IsHomogeneous e) (hX : ¬ X 0 ∣ G) :
     Irreducible (aeval ![1, X 0, X 1] G : MvPolynomial (Fin 2) ℚ) := by
   have hD := dehomogenize_totalDegree_of_not_dvd G e he hX
-  have hGNonneg : G ≠ 0 := by
+  have hGNe22 : G ≠ 0 := by
     rintro rfl
     exact hX (dvd_zero _)
   have hD0 : (aeval ![1, X 0, X 1] G : MvPolynomial (Fin 2) ℚ) ≠ 0 := fun h =>
-    hGNonneg (dehomogenize_injective_fixed_degree G 0 e he (isHomogeneous_zero _ _ _) (by rw [h, map_zero]))
+    hGNe22 (dehomogenize_injective_fixed_degree G 0 e he (isHomogeneous_zero _ _ _) (by rw [h, map_zero]))
   refine ⟨fun hu => ?_, fun A B hAB => ?_⟩
-  · obtain ⟨r, hr, hDAux5⟩ := isUnit_iff_eq_C_of_isReduced.mp hu
-    have he0 : e = 0 := by rw [← hD, hDAux5, totalDegree_C]
+  · obtain ⟨r, hr, hUEqC⟩ := isUnit_iff_eq_C_of_isReduced.mp hu
+    have he0 : e = 0 := by rw [← hD, hUEqC, totalDegree_C]
     subst he0
-    have hGAux8 : G = C r :=
-      dehomogenize_injective_fixed_degree G (C r) 0 he (isHomogeneous_C (σ := Fin 3) r) (by rw [hDAux5]; simp)
-    rw [hGAux8] at hirr
+    have hGEqC : G = C r :=
+      dehomogenize_injective_fixed_degree G (C r) 0 he (isHomogeneous_C (σ := Fin 3) r) (by rw [hUEqC]; simp)
+    rw [hGEqC] at hirr
     exact hirr.not_isUnit (hr.map C)
-  · have hNonneg : A ≠ 0 := by
+  · have hANeZero : A ≠ 0 := by
       rintro rfl
       exact hD0 (by rw [hAB, zero_mul])
     have hB0 : B ≠ 0 := by
       rintro rfl
       exact hD0 (by rw [hAB, mul_zero])
-    obtain ⟨A', hA', hAHomogenize⟩ := exists_homogenization_rat A
+    obtain ⟨A', hA', hAEq⟩ := exists_homogenization_rat A
     obtain ⟨B', hB', hBPrimeEq⟩ := exists_homogenization_rat B
-    have hProdBound : (A' * B').IsHomogeneous e := by
-      rw [← hD, hAB, totalDegree_mul_of_isDomain hNonneg hB0]
+    have hProdHomog : (A' * B').IsHomogeneous e := by
+      rw [← hD, hAB, totalDegree_mul_of_isDomain hANeZero hB0]
       exact hA'.mul hB'
-    have hG' : G = A' * B' := dehomogenize_injective_fixed_degree G (A' * B') e he hProdBound (by
-      rw [map_mul, hAHomogenize, hBPrimeEq]
+    have hG' : G = A' * B' := dehomogenize_injective_fixed_degree G (A' * B') e he hProdHomog (by
+      rw [map_mul, hAEq, hBPrimeEq]
       exact hAB)
     rcases hirr.isUnit_or_isUnit hG' with h | h
     · left
-      rw [← hAHomogenize]
+      rw [← hAEq]
       exact h.map _
     · right
       rw [← hBPrimeEq]
@@ -953,10 +951,10 @@ theorem framePolynomial_irreducible (G : MvPolynomial (Fin 3) ℤ) (e : ℕ)
     Irreducible (map (Int.castRingHom ℚ) (framePolynomial G al x0 x1)) := by
   let E := AlgEquiv.ofAlgHom _ _ (coordinateChange_comp_inverse al x0 x1) (inverse_comp_coordinateChange al x0 x1)
   have hF : Irreducible (E (map (Int.castRingHom ℚ) G)) := (MulEquiv.irreducible_iff E).mpr hirr
-  have hFEq := (he.map (Int.castRingHom ℚ)).aeval _ (coordinateChange_homogeneous al x0 x1)
-  rw [one_mul] at hFEq
+  have hHomog41 := (he.map (Int.castRingHom ℚ)).aeval _ (coordinateChange_homogeneous al x0 x1)
+  rw [one_mul] at hHomog41
   rw [framePolynomial_map_rat]
-  refine irreducible_dehomogenize2 _ e hF hFEq ?_
+  refine irreducible_dehomogenize2 _ e hF hHomog41 ?_
   rintro ⟨Q, hQ⟩
   have h0 := congrArg (eval ![(0 : ℚ), 0, 1]) hQ
   change eval ![(0 : ℚ), 0, 1] (aeval (![X 0 - C (al : ℚ) * X 1 + C (x0 : ℚ) * X 2,
@@ -1029,12 +1027,12 @@ theorem support_degree_aeval_sub_aeval_lt {σ τ : Type} (G : MvPolynomial σ �
   refine support_degree_sum_lt _ _ _ fun c hc => ?_
   rw [← mul_sub, mul_comm]
   have hce : c.degree = e := (he.degree_eq_sum_deg_support hc).symm
-  have hPowBound8 : ∀ (p : MvPolynomial τ ℤ) (n : ℕ), p.totalDegree ≤ 1 → (p ^ n).totalDegree ≤ n :=
+  have hPowDegLe : ∀ (p : MvPolynomial τ ℤ) (n : ℕ), p.totalDegree ≤ 1 → (p ^ n).totalDegree ≤ n :=
     fun p n hp => (totalDegree_pow _ _).trans (by simpa using Nat.mul_le_mul_left n hp)
   have h := support_degree_mul_lt _ (algebraMap ℤ (MvPolynomial τ ℤ) (G.coeff c)) _ 0
     (support_degree_prod_sub_prod_lt c.support (fun i => a i ^ c i) (fun i => b i ^ c i) (fun i => c i)
       (fun i _ => support_degree_pow_sub_pow_lt _ _ _ (hab i) (ha i) (hb i))
-      (fun i _ => hPowBound8 _ _ (ha i)) (fun i _ => hPowBound8 _ _ (hb i)))
+      (fun i _ => hPowDegLe _ _ (ha i)) (fun i _ => hPowDegLe _ _ (hb i)))
     (by rw [algebraMap_eq, totalDegree_C])
   rw [add_zero, ← Finsupp.degree_apply, hce] at h
   exact h
@@ -1081,14 +1079,14 @@ theorem binary_form_degree_and_top_coeff (L : MvPolynomial (Fin 2) ℤ) (e : ℕ
     rw [aeval_def, eval₂_eq']
     refine Finset.sum_congr rfl fun d _ => ?_
     simp [Fin.prod_univ_two]
-  have hdeg : ∀ d ∈ L.support, d.degree = e := fun d hd =>
+  have hDegLe126 : ∀ d ∈ L.support, d.degree = e := fun d hd =>
     (hL.degree_eq_sum_deg_support hd).symm
-  have hRealization : eval ![0, 1] L = L.coeff (Finsupp.single 1 e) := by
+  have hEvalEq84 : eval ![0, 1] L = L.coeff (Finsupp.single 1 e) := by
     rw [eval_eq']
     rw [Finset.sum_eq_single (Finsupp.single 1 e)]
     · simp [Fin.prod_univ_two]
     · intro b hb hNonzero
-      have h0 : b 0 ≠ 0 := fun h0 => hNonzero (eq_single_of_degree_and_exponent e b (hdeg b hb) (Or.inl h0))
+      have h0 : b 0 ≠ 0 := fun h0 => hNonzero (eq_single_of_degree_and_exponent e b (hDegLe126 b hb) (Or.inl h0))
       simp [Fin.prod_univ_two, zero_pow h0]
     · intro hn
       rw [notMem_support_iff.mp hn, zero_mul]
@@ -1097,14 +1095,14 @@ theorem binary_form_degree_and_top_coeff (L : MvPolynomial (Fin 2) ℤ) (e : ℕ
     refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun d hd =>
       (Polynomial.natDegree_C_mul_X_pow_le _ _).trans ?_
     have := Finsupp.le_degree 1 d
-    rwa [hdeg d hd] at this
-  · rw [hsum, Polynomial.finsetSum_coeff, hRealization]
+    rwa [hDegLe126 d hd] at this
+  · rw [hsum, Polynomial.finsetSum_coeff, hEvalEq84]
     simp only [Polynomial.coeff_C_mul_X_pow]
     rw [Finset.sum_eq_single (Finsupp.single 1 e)]
     · simp
     · intro b hb hNonzero
       split_ifs with h
-      · exact absurd (eq_single_of_degree_and_exponent e b (hdeg b hb) (Or.inr h.symm)) hNonzero
+      · exact absurd (eq_single_of_degree_and_exponent e b (hDegLe126 b hb) (Or.inr h.symm)) hNonzero
       · rfl
     · intro hn
       simp [notMem_support_iff.mp hn]
@@ -1118,53 +1116,53 @@ theorem framePolynomial_degree_and_top (G : MvPolynomial (Fin 3) ℤ) (e : ℕ) 
       (aeval ![Polynomial.C (x0 : ℚ) * Polynomial.X - Polynomial.C (al : ℚ),
         1 + Polynomial.C (x1 : ℚ) * Polynomial.X, Polynomial.X] G : Polynomial ℚ).natDegree =
         e := by
-  have hGNonneg : G ≠ 0 := by
+  have hGNe22 : G ≠ 0 := by
     rintro rfl
     simp at hc
-  obtain ⟨L, hLDef⟩ : ∃ L, L = aeval (fun j : Fin 3 =>
+  obtain ⟨L, hLEq⟩ : ∃ L, L = aeval (fun j : Fin 3 =>
       ratio_scalar_descends (frameCoefficients al x0 x1) 0 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) j.castSucc) G := ⟨_, rfl⟩
-  have hLSuccEq : L.IsHomogeneous e := by
-    rw [hLDef]
+  have hLHomog : L.IsHomogeneous e := by
+    rw [hLEq]
     simpa using he.aeval _ (fun j => linearPart_homogeneous (frameCoefficients al x0 x1) j.castSucc)
-  have hLow4 : ∀ d ∈ (framePolynomial G al x0 x1 - L).support, d.degree < e := by
-    rw [hLDef]
+  have hLowerDeg : ∀ d ∈ (framePolynomial G al x0 x1 - L).support, d.degree < e := by
+    rw [hLEq]
     exact support_degree_aeval_sub_aeval_lt G e he _ _ (fun i => affineForm_sub_linearPart_degree_lt _ _)
       (fun i => affineForm_totalDegree_le_one _ _) (fun i => (linearPart_homogeneous _ _).totalDegree_le)
   have hcomp : homogeneousComponent e (framePolynomial G al x0 x1) = L := by
     have h : framePolynomial G al x0 x1 = L + (framePolynomial G al x0 x1 - L) := by ring
-    rw [h, map_add, homogeneousComponent_eq_self hLSuccEq,
-      homogeneousComponent_eq_zero' e _ fun d hd => (hLow4 d hd).ne, add_zero]
-  have hVal2 : eval ![0, 1] L = eval ![x0, x1, 1] G := by
+    rw [h, map_add, homogeneousComponent_eq_self hLHomog,
+      homogeneousComponent_eq_zero' e _ fun d hd => (hLowerDeg d hd).ne, add_zero]
+  have hEvalLEq : eval ![0, 1] L = eval ![x0, x1, 1] G := by
     have hk : ∀ {σ : Type} (f : σ → ℤ) (p : MvPolynomial σ ℤ), eval f p = aeval f p :=
       fun f p => by rw [aeval_eq_eval₂Hom, Algebra.algebraMap_self]; rfl
-    rw [hk, hk, hLDef, aeval_aeval_int2]
+    rw [hk, hk, hLEq, aeval_aeval_int2]
     refine congrArg (fun f => aeval f G) (funext fun j => ?_)
     fin_cases j <;> simp [ratio_scalar_descends, frameCoefficients]
-  have hLBound : L ≠ 0 := by
+  have hLNeZero : L ≠ 0 := by
     rintro rfl
-    rw [map_zero] at hVal2
-    exact hc hVal2.symm
-  have hDegree : (framePolynomial G al x0 x1).totalDegree = e := by
+    rw [map_zero] at hEvalLEq
+    exact hc hEvalLEq.symm
+  have hTotalDegree2 : (framePolynomial G al x0 x1).totalDegree = e := by
     refine le_antisymm ?_ ?_
     · exact (totalDegree_aeval_le_of_linear4 G _ fun i => affineForm_totalDegree_le_one _ _).trans
-        (he.totalDegree hGNonneg).le
+        (he.totalDegree hGNe22).le
     · by_contra h
       have h0 := homogeneousComponent_eq_zero e _ (not_le.mp h)
       rw [hcomp] at h0
-      exact hLBound h0
+      exact hLNeZero h0
   have hT : (aeval ![1, Polynomial.X] L : Polynomial ℚ) =
       aeval ![Polynomial.C (x0 : ℚ) * Polynomial.X - Polynomial.C (al : ℚ),
         1 + Polynomial.C (x1 : ℚ) * Polynomial.X, Polynomial.X] G := by
-    rw [hLDef, aeval_aeval_int2]
+    rw [hLEq, aeval_aeval_int2]
     refine congrArg (fun f => aeval f G) (funext fun j => ?_)
     fin_cases j <;> simp [ratio_scalar_descends, frameCoefficients] <;> ring
-  refine ⟨hDegree, ?_, ?_⟩
+  refine ⟨hTotalDegree2, ?_, ?_⟩
   · unfold top
-    rw [hDegree, hcomp, hT]
+    rw [hTotalDegree2, hcomp, hT]
   · rw [← hT]
-    have h := binary_form_degree_and_top_coeff L e hLSuccEq
+    have h := binary_form_degree_and_top_coeff L e hLHomog
     refine Polynomial.natDegree_eq_of_le_of_coeff_ne_zero h.1 ?_
-    rw [h.2, hVal2]
+    rw [h.2, hEvalLEq]
     exact_mod_cast hc
 
 theorem linear_degree_and_coeff {R : Type} [CommRing R] (c d : R) :
@@ -1187,9 +1185,9 @@ theorem linear_prod_degree_and_top_coeff {R : Type} [CommRing R] (c d : Fin 3 �
     have h := Polynomial.coeff_pow_of_natDegree_le (m := m i) (linear_degree_and_coeff (c i) (d i)).1
     rwa [mul_one, (linear_degree_and_coeff (c i) (d i)).2] at h
   rw [Fin.prod_univ_three, Fin.prod_univ_three]
-  have hPair2 := Polynomial.natDegree_mul_le.trans (add_le_add (hd 0) (hd 1))
-  refine ⟨Polynomial.natDegree_mul_le.trans (add_le_add hPair2 (hd 2)), ?_⟩
-  rw [Polynomial.coeff_mul_add_eq_of_natDegree_le hPair2 (hd 2),
+  have hDegMulLe := Polynomial.natDegree_mul_le.trans (add_le_add (hd 0) (hd 1))
+  refine ⟨Polynomial.natDegree_mul_le.trans (add_le_add hDegMulLe (hd 2)), ?_⟩
+  rw [Polynomial.coeff_mul_add_eq_of_natDegree_le hDegMulLe (hd 2),
     Polynomial.coeff_mul_add_eq_of_natDegree_le (hd 0) (hd 1), hc, hc, hc]
 
 theorem coeff_natDegree_mul_le (p q : Polynomial (Polynomial ℚ)) (n k : ℕ)
@@ -1245,7 +1243,7 @@ theorem homogeneous_linear_aeval_bounds (G : MvPolynomial (Fin 3) ℤ) (e : ℕ)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype, Fin.sum_univ_three] using h
   have hz : ∀ z : ℤ, algebraMap ℤ (Polynomial (Polynomial ℚ)) z =
       Polynomial.C (algebraMap ℤ (Polynomial ℚ) z) := fun z => by simp
-  have hZero : ∀ z : ℤ, (algebraMap ℤ (Polynomial ℚ) z).natDegree = 0 := fun z => by simp
+  have hCastDegZero : ∀ z : ℤ, (algebraMap ℤ (Polynomial ℚ) z).natDegree = 0 := fun z => by simp
   rw [aeval_def, eval₂_eq', aeval_def, eval₂_eq']
   refine ⟨Polynomial.natDegree_sum_le_of_forall_le _ _ fun m hm => ?_, ?_, fun hc hd i => ?_⟩
   · rw [hz]
@@ -1258,7 +1256,7 @@ theorem homogeneous_linear_aeval_bounds (G : MvPolynomial (Fin 3) ℤ) (e : ℕ)
     refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun m hm => ?_
     rw [hz, Polynomial.coeff_C_mul]
     refine Polynomial.natDegree_mul_le.trans ?_
-    rw [hZero, zero_add, ← hsum m hm]
+    rw [hCastDegZero, zero_add, ← hsum m hm]
     exact linear_prod_coeff_natDegree_le c d hc hd m i
 
 theorem generic_top_irreducible (G : MvPolynomial (Fin 3) ℤ) (e : ℕ)
@@ -1267,34 +1265,34 @@ theorem generic_top_irreducible (G : MvPolynomial (Fin 3) ℤ) (e : ℕ)
     Irreducible (aeval ![Polynomial.C (Polynomial.C (x0 : ℚ)) * Polynomial.X -
         Polynomial.C Polynomial.X, 1 + Polynomial.C (Polynomial.C (x1 : ℚ)) * Polynomial.X,
         Polynomial.X] G : Polynomial (Polynomial ℚ)) := by
-  set IsCompatible7 := map (Int.castRingHom ℚ) G with hQParam
+  set gRat := map (Int.castRingHom ℚ) G with hQParam
   set w : Fin 3 → MvPolynomial (Fin 3) ℚ :=
     ![C (x0 : ℚ) * X 2 - X 1, X 0 + C (x1 : ℚ) * X 2, X 2] with hw
   let φ : MvPolynomial (Fin 3) ℚ ≃ₐ[ℚ] MvPolynomial (Fin 3) ℚ :=
     AlgEquiv.ofAlgHom (aeval w) (aeval ![X 1 - C (x1 : ℚ) * X 2, C (x0 : ℚ) * X 2 - X 0, X 2])
       (algHom_ext fun i => by fin_cases i <;> simp [hw])
       (algHom_ext fun i => by fin_cases i <;> simp [hw])
-  have hF : Irreducible (aeval w IsCompatible7) := (MulEquiv.irreducible_iff φ).mpr hirr
+  have hF : Irreducible (aeval w gRat) := (MulEquiv.irreducible_iff φ).mpr hirr
   have hw1 : ∀ i, (w i).IsHomogeneous 1 := by
     intro i
     fin_cases i
     · exact (isHomogeneous_C_mul_X _ _).sub (isHomogeneous_X _ _)
     · exact (isHomogeneous_X _ _).add (isHomogeneous_C_mul_X _ _)
     · exact isHomogeneous_X _ _
-  have hCard : (aeval w IsCompatible7).IsHomogeneous e := by
+  have hHomogAeval : (aeval w gRat).IsHomogeneous e := by
     simpa using (he.map (Int.castRingHom ℚ)).aeval w hw1
-  have hRealization : (eval ![(0 : ℚ), 0, 1]).comp ((aeval w).toRingHom.comp
+  have hEvalEq84 : (eval ![(0 : ℚ), 0, 1]).comp ((aeval w).toRingHom.comp
       (map (Int.castRingHom ℚ))) = (Int.castRingHom ℚ).comp (eval ![x0, x1, 1]) :=
     ringHom_ext (fun r => by simp) (fun i => by fin_cases i <;> simp [hw])
-  have hX : ¬ X 0 ∣ aeval w IsCompatible7 := by
+  have hX : ¬ X 0 ∣ aeval w gRat := by
     rintro ⟨q, hq⟩
-    have h := RingHom.congr_fun hRealization G
-    change (eval ![(0 : ℚ), 0, 1]) (aeval w IsCompatible7) =
+    have h := RingHom.congr_fun hEvalEq84 G
+    change (eval ![(0 : ℚ), 0, 1]) (aeval w gRat) =
       (Int.castRingHom ℚ) (eval ![x0, x1, 1] G) at h
     rw [hq, eval_mul, eval_X] at h
     simp at h
     exact hc (by exact_mod_cast h.symm)
-  have hQ := irreducible_dehomogenize2 (aeval w IsCompatible7) e hF hCard hX
+  have hQ := irreducible_dehomogenize2 (aeval w gRat) e hF hHomogAeval hX
   let f : MvPolynomial (Fin 2) ℚ →+* Polynomial (Polynomial ℚ) :=
     (aeval (R := ℚ) (![Polynomial.C Polynomial.X, Polynomial.X] :
       Fin 2 → Polynomial (Polynomial ℚ))).toRingHom
@@ -1312,7 +1310,7 @@ theorem generic_top_irreducible (G : MvPolynomial (Fin 3) ℤ) (e : ℕ)
         1 + Polynomial.C (Polynomial.C (x1 : ℚ)) * Polynomial.X, Polynomial.X]).toRingHom :=
     ringHom_ext (fun r => by simp [f]) (fun i => by fin_cases i <;> simp [f, hw])
   have h := (MulEquiv.irreducible_iff ψ).mpr hQ
-  have h2 : ψ (aeval ![1, X 0, X 1] (aeval w IsCompatible7)) = aeval ![Polynomial.C (Polynomial.C
+  have h2 : ψ (aeval ![1, X 0, X 1] (aeval w gRat)) = aeval ![Polynomial.C (Polynomial.C
       (x0 : ℚ)) * Polynomial.X - Polynomial.C Polynomial.X,
       1 + Polynomial.C (Polynomial.C (x1 : ℚ)) * Polynomial.X, Polynomial.X] G :=
     RingHom.congr_fun key G
@@ -1342,32 +1340,32 @@ theorem generic_top_properties (G : MvPolynomial (Fin 3) ℤ) (e : ℕ)
   have hGenericTop := generic_top_irreducible G e hirr he x0 x1 hc
   set v : Fin 3 → Polynomial (Polynomial ℚ) := ![Polynomial.C (Polynomial.C (x0 : ℚ)) *
     Polynomial.X - Polynomial.C Polynomial.X,
-    1 + Polynomial.C (Polynomial.C (x1 : ℚ)) * Polynomial.X, Polynomial.X] with hvDef
-  set c : Fin 3 → Polynomial ℚ := ![-Polynomial.X, 1, 0] with hcEq
+    1 + Polynomial.C (Polynomial.C (x1 : ℚ)) * Polynomial.X, Polynomial.X] with hCoordZero8
+  set c : Fin 3 → Polynomial ℚ := ![-Polynomial.X, 1, 0] with hCoordOne6
   set d : Fin 3 → Polynomial ℚ := ![Polynomial.C (x0 : ℚ), Polynomial.C (x1 : ℚ), 1]
-    with hdDef2
+    with hCoordLast2
   have hWitness : v = fun j => Polynomial.C (c j) + Polynomial.C (d j) * Polynomial.X := by
     funext j
-    fin_cases j <;> simp [hvDef, hcEq, hdDef2] <;> ring
-  have hDLeG : aeval d G = Polynomial.C ((eval ![x0, x1, 1] G : ℤ) : ℚ) := by
+    fin_cases j <;> simp [hCoordZero8, hCoordOne6, hCoordLast2] <;> ring
+  have hAevalEq : aeval d G = Polynomial.C ((eval ![x0, x1, 1] G : ℤ) : ℚ) := by
     have key : (aeval d).toRingHom = (Polynomial.C : ℚ →+* Polynomial ℚ).comp
         ((Int.castRingHom ℚ).comp (eval ![x0, x1, 1])) :=
-      ringHom_ext (fun r => by simp) (fun i => by fin_cases i <;> simp [hdDef2])
+      ringHom_ext (fun r => by simp) (fun i => by fin_cases i <;> simp [hCoordLast2])
     exact RingHom.congr_fun key G
   obtain ⟨h1, h2, h3⟩ := homogeneous_linear_aeval_bounds G e he c d
   rw [← hWitness] at h1 h2 h3
   have hNonzero : (aeval v G).coeff e ≠ 0 := by
-    rw [h2, hDLeG, Ne, Polynomial.C_eq_zero]
+    rw [h2, hAevalEq, Ne, Polynomial.C_eq_zero]
     exact_mod_cast hc
-  have hdeg : (aeval v G).natDegree = e := Polynomial.natDegree_eq_of_le_of_coeff_ne_zero h1 hNonzero
-  refine ⟨hGenericTop, hdeg, ?_, h3 (fun j => by fin_cases j <;> simp [hcEq])
-    (fun j => by fin_cases j <;> simp [hdDef2]), fun al => ?_⟩
-  · rw [Polynomial.leadingCoeff, hdeg, h2, hDLeG]
+  have hDegLe126 : (aeval v G).natDegree = e := Polynomial.natDegree_eq_of_le_of_coeff_ne_zero h1 hNonzero
+  refine ⟨hGenericTop, hDegLe126, ?_, h3 (fun j => by fin_cases j <;> simp [hCoordOne6])
+    (fun j => by fin_cases j <;> simp [hCoordLast2]), fun al => ?_⟩
+  · rw [Polynomial.leadingCoeff, hDegLe126, h2, hAevalEq]
   · have key : (Polynomial.mapRingHom (Polynomial.evalRingHom (al : ℚ))).comp
         (aeval v).toRingHom = (aeval ![Polynomial.C (x0 : ℚ) * Polynomial.X -
           Polynomial.C (al : ℚ), 1 + Polynomial.C (x1 : ℚ) * Polynomial.X,
           Polynomial.X]).toRingHom :=
-      ringHom_ext (R := ℤ) (fun r => by simp) (fun i => by fin_cases i <;> simp [hvDef])
+      ringHom_ext (R := ℤ) (fun r => by simp) (fun i => by fin_cases i <;> simp [hCoordZero8])
     exact RingHom.congr_fun key G
 
 theorem det_natDegree_le {n : ℕ} (M : Matrix (Fin n) (Fin n) (Polynomial ℚ)) (d : ℕ)
@@ -1401,8 +1399,8 @@ theorem separable_iff_resultant_ne_zero {K : Type} [Field K] [CharZero K] (f : P
     exact h ⟨Or.inl hfNe, hn⟩
 
 theorem exists_small_bad_specialization_set (P : Polynomial (Polynomial ℚ)) (e : ℕ) (c : ℚ) (hc : c ≠ 0)
-    (hirr : Irreducible P) (hdeg : P.natDegree = e) (he : 1 ≤ e)
-    (hlc : P.leadingCoeff = Polynomial.C c) (hSelection : ∀ i, (P.coeff i).natDegree ≤ e) :
+    (hirr : Irreducible P) (hDegLe126 : P.natDegree = e) (he : 1 ≤ e)
+    (hlc : P.leadingCoeff = Polynomial.C c) (hCoeffDeg10 : ∀ i, (P.coeff i).natDegree ≤ e) :
     ∃ B : Finset ℚ, B.card ≤ 2 * e ^ 2 ∧
       ∀ a ∉ B, (P.map (Polynomial.evalRingHom a)).Separable := by
   classical
@@ -1413,18 +1411,18 @@ theorem exists_small_bad_specialization_set (P : Polynomial (Polynomial ℚ)) (e
     have h := hr P.natDegree
     rw [Polynomial.coeff_natDegree, hlc] at h
     exact isUnit_of_dvd_unit h (Polynomial.isUnit_C.mpr hc.isUnit)
-  have hIrredMap : Irreducible (P.map (algebraMap (Polynomial ℚ) (FractionRing (Polynomial ℚ)))) :=
+  have hIrreducible : Irreducible (P.map (algebraMap (Polynomial ℚ) (FractionRing (Polynomial ℚ)))) :=
     (Polynomial.IsPrimitive.irreducible_iff_irreducible_map_fraction_map
       (K := FractionRing (Polynomial ℚ)) hprim).mp hirr
   have hinj : Function.Injective (algebraMap (Polynomial ℚ) (FractionRing (Polynomial ℚ))) :=
     IsFractionRing.injective _ _
-  have hFractionDegree : (P.map (algebraMap (Polynomial ℚ) (FractionRing (Polynomial ℚ)))).natDegree = e := by
-    rw [Polynomial.natDegree_map_eq_of_injective hinj, hdeg]
+  have hNatDegree : (P.map (algebraMap (Polynomial ℚ) (FractionRing (Polynomial ℚ)))).natDegree = e := by
+    rw [Polynomial.natDegree_map_eq_of_injective hinj, hDegLe126]
   have hRK : algebraMap (Polynomial ℚ) (FractionRing (Polynomial ℚ)) R ≠ 0 := by
     rw [hR, ← Polynomial.resultant_map_map, ← Polynomial.derivative_map]
-    exact (separable_iff_resultant_ne_zero _ e he hFractionDegree).mp hIrredMap.separable
-  have hRBound : R ≠ 0 := fun h => hRK (by rw [h, map_zero])
-  have hEntryBound : ∀ i j, ((Polynomial.sylvester P (Polynomial.derivative P) e (e - 1)) i j).natDegree
+    exact (separable_iff_resultant_ne_zero _ e he hNatDegree).mp hIrreducible.separable
+  have hRNeZero : R ≠ 0 := fun h => hRK (by rw [h, map_zero])
+  have hSylvDeg : ∀ i j, ((Polynomial.sylvester P (Polynomial.derivative P) e (e - 1)) i j).natDegree
       ≤ e := by
     intro i j
     refine Fin.addCases (fun j₁ => ?_) (fun j₁ => ?_) j
@@ -1435,33 +1433,33 @@ theorem exists_small_bad_specialization_set (P : Polynomial (Polynomial ℚ)) (e
         have h2 : ((↑(↑i - ↑j₁ : ℕ) : Polynomial ℚ) + 1).natDegree = 0 := by
           rw [← Nat.cast_succ, Polynomial.natDegree_natCast]
         rw [h2, add_zero]
-        exact hSelection _
+        exact hCoeffDeg10 _
       · simp
     · simp only [Polynomial.sylvester, Matrix.of_apply, Fin.addCases_right]
       split_ifs
-      · exact hSelection _
+      · exact hCoeffDeg10 _
       · simp
-  have hDegR : R.natDegree ≤ 2 * e ^ 2 := by
-    have h1 : R.natDegree ≤ (e + (e - 1)) * e := det_natDegree_le _ e hEntryBound
+  have hRDegLe : R.natDegree ≤ 2 * e ^ 2 := by
+    have h1 : R.natDegree ≤ (e + (e - 1)) * e := det_natDegree_le _ e hSylvDeg
     have h2 : e + (e - 1) ≤ 2 * e := by omega
     calc R.natDegree ≤ (e + (e - 1)) * e := h1
       _ ≤ 2 * e * e := Nat.mul_le_mul_right _ h2
       _ = 2 * e ^ 2 := by ring
   refine ⟨R.roots.toFinset, ?_, fun a ha => ?_⟩
-  · exact (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' R).trans hDegR)
-  · have hBallMem : R.eval a ≠ 0 := by
+  · exact (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' R).trans hRDegLe)
+  · have hREvalNeZero : R.eval a ≠ 0 := by
       intro h0
       apply ha
-      rw [Multiset.mem_toFinset, Polynomial.mem_roots hRBound]
+      rw [Multiset.mem_toFinset, Polynomial.mem_roots hRNeZero]
       exact h0
     have hLeadingEvalNe : Polynomial.evalRingHom a P.leadingCoeff ≠ 0 := by
       rw [hlc, Polynomial.coe_evalRingHom, Polynomial.eval_C]
       exact hc
-    have hSpecializedDegree : (P.map (Polynomial.evalRingHom a)).natDegree = e := by
-      rw [Polynomial.natDegree_map_of_leadingCoeff_ne_zero _ hLeadingEvalNe, hdeg]
-    rw [separable_iff_resultant_ne_zero _ e he hSpecializedDegree, Polynomial.derivative_map,
+    have hSpecDeg : (P.map (Polynomial.evalRingHom a)).natDegree = e := by
+      rw [Polynomial.natDegree_map_of_leadingCoeff_ne_zero _ hLeadingEvalNe, hDegLe126]
+    rw [separable_iff_resultant_ne_zero _ e he hSpecDeg, Polynomial.derivative_map,
       Polynomial.resultant_map_map, Polynomial.coe_evalRingHom]
-    exact hBallMem
+    exact hREvalNeZero
 
 theorem map_aeval_ternary_int {A B : Type} [CommRing A] [CommRing B] [Algebra ℤ A] [Algebra ℤ B]
     (φ : A →+* B) (f : Fin 3 → A) (G : MvPolynomial (Fin 3) ℤ) :
@@ -1488,21 +1486,21 @@ theorem irreducible_hyperplane_contradiction {K : Type} [Field K] [CharZero K] (
     (f g : Fin 3 → MvPolynomial (Fin 3) ℚ) (hfg : ∀ j, aeval g (f j) = X j)
     (hz : aeval (fun j => aeval (![0, X 1, X 2] : Fin 3 → MvPolynomial (Fin 3) ℚ) (f j)) F = 0)
     (hl : aeval v (g 0) ≠ 0)
-    (hLowerBound : eval 0 (g 0) = 0) : False := by
-  have auxiliaryBlockCompatibility : aeval g (aeval f F) = F := by
+    (hEvalZero108 : eval 0 (g 0) = 0) : False := by
+  have hAevalInv : aeval g (aeval f F) = F := by
     rw [comp_aeval_apply, show (fun j => aeval g (f j)) = X from funext hfg, aeval_X_left_apply]
   have hz' : aeval (![0, X 1, X 2] : Fin 3 → MvPolynomial (Fin 3) ℚ) (aeval f F) = 0 := by
     rw [comp_aeval_apply]; exact hz
   obtain ⟨U, hU⟩ : X 0 ∣ aeval f F := by
     have := X_zero_dvd_sub_specialization (aeval f F)
     rwa [hz', sub_zero] at this
-  have hCover : F = g 0 * aeval g U := by rw [← auxiliaryBlockCompatibility, hU, map_mul, aeval_X]
-  rcases hF.isUnit_or_isUnit hCover with h | h
+  have hFFactor : F = g 0 * aeval g U := by rw [← hAevalInv, hU, map_mul, aeval_X]
+  rcases hF.isUnit_or_isUnit hFFactor with h | h
   · have := h.map (eval 0)
-    rw [hLowerBound] at this
+    rw [hEvalZero108] at this
     exact not_isUnit_zero this
   · have h2 := (h.map (aeval v)).ne_zero
-    rw [hCover, map_mul] at hWitness
+    rw [hFFactor, map_mul] at hWitness
     exact mul_ne_zero hl h2 hWitness
 
 theorem homogenize_vanishing_line (G : MvPolynomial (Fin 3) ℤ) (e : ℕ) (he : G.IsHomogeneous e)
@@ -1536,10 +1534,10 @@ theorem line_restriction_ne_zero {K : Type} [Field K] [CharZero K] (G : MvPolyno
     (hfg : ∀ j, aeval g (f j) = X j)
     (hpq : ∀ j, aeval (![0, X 1, X 2] : Fin 3 → MvPolynomial (Fin 3) ℚ) (f j) =
       C (p j) * X 1 + C (q j) * X 2)
-    (hl : aeval v (g 0) ≠ 0) (hLowerBound : eval 0 (g 0) = 0) :
+    (hl : aeval v (g 0) ≠ 0) (hEvalZero108 : eval 0 (g 0) = 0) :
     aeval (fun j => Polynomial.C (p j) + Polynomial.C (q j) * Polynomial.X) G ≠ 0 := by
   intro hQ
-  refine irreducible_hyperplane_contradiction _ hirr v ?_ f g hfg ?_ hl hLowerBound
+  refine irreducible_hyperplane_contradiction _ hirr v ?_ f g hfg ?_ hl hEvalZero108
   · rw [aeval_map_int_rat]; exact hWitness
   · rw [← algebraMap_int_eq, aeval_map_algebraMap]
     simp_rw [hpq]
@@ -1558,7 +1556,7 @@ theorem natDegree_aeval_linear_le (G : MvPolynomial (Fin 3) ℤ) (e : ℕ) (hG :
 
 theorem exists_small_integer_root_set (Q : Polynomial ℚ) (hQ : Q ≠ 0) :
     ∃ B : Finset ℤ, B.card ≤ Q.natDegree ∧ ∀ al : ℤ, al ∉ B → Q.eval (al : ℚ) ≠ 0 := by
-  refine ⟨Q.roots.toFinset.image Int.floor, ?_, fun al haLe4 h0 => haLe4 ?_⟩
+  refine ⟨Q.roots.toFinset.image Int.floor, ?_, fun al hAlRange h0 => hAlRange ?_⟩
   · exact Finset.card_image_le.trans ((Multiset.toFinset_card_le _).trans
       (Polynomial.card_roots' Q))
   · refine Finset.mem_image.mpr ⟨al, ?_, Int.floor_intCast al⟩
@@ -1586,30 +1584,30 @@ theorem top_coprime_of_line_eval_ne_zero (G : MvPolynomial (Fin 3) ℤ) (e : ℕ
     (x0 x1 : ℤ) (i : Fin 4) (p q : Fin 3 → ℚ)
     (hQ : aeval (fun j => Polynomial.C (p j) + Polynomial.C (q j) * Polynomial.X) G ≠ 0)
     (u w : ℤ → ℚ) (hw : ∀ al, w al ≠ 0)
-    (hLin2 : ∀ al : ℤ, ratio_scalar_descends (frameCoefficients al x0 x1) 0 1 Polynomial.X i =
+    (hLinearForm2 : ∀ al : ℤ, ratio_scalar_descends (frameCoefficients al x0 x1) 0 1 Polynomial.X i =
       Polynomial.C (u al) + Polynomial.C (w al) * Polynomial.X)
-    (hPoint4 : ∀ (al : ℤ) (j : Fin 3), Polynomial.eval (-u al / w al)
+    (hEvalLinear : ∀ (al : ℤ) (j : Fin 3), Polynomial.eval (-u al / w al)
       (![Polynomial.C (x0 : ℚ) * Polynomial.X - Polynomial.C (al : ℚ),
         1 + Polynomial.C (x1 : ℚ) * Polynomial.X, Polynomial.X] j) = p j + q j * al) :
     ∃ Q : Polynomial ℚ, Q ≠ 0 ∧ Q.natDegree ≤ e ∧ ∀ al : ℤ, Q.eval (al : ℚ) ≠ 0 →
       IsCoprime (aeval ![Polynomial.C (x0 : ℚ) * Polynomial.X - Polynomial.C (al : ℚ),
         1 + Polynomial.C (x1 : ℚ) * Polynomial.X, Polynomial.X] G : Polynomial ℚ)
         (ratio_scalar_descends (frameCoefficients al x0 x1) 0 1 Polynomial.X i) := by
-  refine ⟨_, hQ, natDegree_aeval_linear_le G e he.totalDegree_le _ fun j => ?_, fun al haLe4 => ?_⟩
+  refine ⟨_, hQ, natDegree_aeval_linear_le G e he.totalDegree_le _ fun j => ?_, fun al hAlRange => ?_⟩
   · rw [add_comm]
     exact Polynomial.natDegree_linear_le
-  · rw [hLin2]
+  · rw [hLinearForm2]
     refine isCoprime_linear_of_eval_ne_zero _ _ _ (hw al) ?_
     rw [← Polynomial.coe_evalRingHom, map_aeval_ternary_int]
-    rw [← Polynomial.coe_evalRingHom, map_aeval_ternary_int] at haLe4
-    convert haLe4 using 3
+    rw [← Polynomial.coe_evalRingHom, map_aeval_ternary_int] at hAlRange
+    convert hAlRange using 3
     funext j
-    rw [Polynomial.coe_evalRingHom, hPoint4]
+    rw [Polynomial.coe_evalRingHom, hEvalLinear]
     simp
 
 theorem coprime_third_form_witness {K : Type} [Field K] [CharZero K] (G : MvPolynomial (Fin 3) ℤ) (e : ℕ)
     (hirr : Irreducible (map (Int.castRingHom ℚ) G)) (he : G.IsHomogeneous e)
-    (x0 x1 : ℤ) (v : Fin 3 → K) (hWitness : aeval v G = 0) (hVSpec3 : v 2 ≠ 0) :
+    (x0 x1 : ℤ) (v : Fin 3 → K) (hWitness : aeval v G = 0) (hLastNe3 : v 2 ≠ 0) :
     ∃ Q : Polynomial ℚ, Q ≠ 0 ∧ Q.natDegree ≤ e ∧ ∀ al : ℤ, Q.eval (al : ℚ) ≠ 0 →
       IsCoprime (aeval ![Polynomial.C (x0 : ℚ) * Polynomial.X - Polynomial.C (al : ℚ),
         1 + Polynomial.C (x1 : ℚ) * Polynomial.X, Polynomial.X] G : Polynomial ℚ)
@@ -1617,7 +1615,7 @@ theorem coprime_third_form_witness {K : Type} [Field K] [CharZero K] (G : MvPoly
   refine top_coprime_of_line_eval_ne_zero G e he x0 x1 2 ![0, 1, 0] ![-1, 0, 0] ?_ (fun _ => 0) (fun _ => 1)
     (fun _ => one_ne_zero) (fun al => ?_) (fun al j => ?_)
   · refine line_restriction_ne_zero G e hirr he v hWitness _ _ ![-X 2, X 1, X 0] ![X 2, X 1, -X 0] (fun j => ?_)
-      (fun j => ?_) (by simpa using hVSpec3) (by simp)
+      (fun j => ?_) (by simpa using hLastNe3) (by simp)
     · fin_cases j <;> (refine MvPolynomial.funext fun y => ?_; simp <;> field_simp <;> ring)
     · fin_cases j <;> (refine MvPolynomial.funext fun y => ?_; simp <;> field_simp <;> ring)
   · (refine Polynomial.funext fun t => ?_; simp [ratio_scalar_descends, frameCoefficients] <;> ring)
@@ -1650,24 +1648,24 @@ theorem coprime_second_form_witness {K : Type} [Field K] [CharZero K] (G : MvPol
 
 theorem coprime_first_form_witness {K : Type} [Field K] [CharZero K] (G : MvPolynomial (Fin 3) ℤ) (e : ℕ)
     (hirr : Irreducible (map (Int.castRingHom ℚ) G)) (he : G.IsHomogeneous e) (he1 : 1 ≤ e)
-    (x0 x1 : ℤ) (v : Fin 3 → K) (hWitness : aeval v G = 0) (hNz2 : v 0 ≠ 0) :
+    (x0 x1 : ℤ) (v : Fin 3 → K) (hWitness : aeval v G = 0) (hFirstNe3 : v 0 ≠ 0) :
     ∃ Q : Polynomial ℚ, Q ≠ 0 ∧ Q.natDegree ≤ e ∧ ∀ al : ℤ, Q.eval (al : ℚ) ≠ 0 →
       IsCoprime (aeval ![Polynomial.C (x0 : ℚ) * Polynomial.X - Polynomial.C (al : ℚ),
         1 + Polynomial.C (x1 : ℚ) * Polynomial.X, Polynomial.X] G : Polynomial ℚ)
         (ratio_scalar_descends (frameCoefficients al x0 x1) 0 1 Polynomial.X 0) := by
   by_cases hx : x0 = 0
-  · refine ⟨Polynomial.X, Polynomial.X_ne_zero, by simpa using he1, fun al haLe4 => ?_⟩
+  · refine ⟨Polynomial.X, Polynomial.X_ne_zero, by simpa using he1, fun al hAlRange => ?_⟩
     have : ratio_scalar_descends (frameCoefficients al x0 x1) 0 1 Polynomial.X 0 = Polynomial.C (-(al : ℚ)) := by
       subst hx; (refine Polynomial.funext fun t => ?_; simp [ratio_scalar_descends, frameCoefficients] <;> ring)
     rw [this]
-    exact isCoprime_nonzero_constant _ _ (by simpa using haLe4)
+    exact isCoprime_nonzero_constant _ _ (by simpa using hAlRange)
   · have hx' : (x0 : ℚ) ≠ 0 := by exact_mod_cast hx
     refine top_coprime_of_line_eval_ne_zero G e he x0       x1 0 ![0, 1, 0] ![0, (x1 : ℚ) / x0, 1 / x0] ?_
       (fun al => -(al : ℚ)) (fun _ => x0) (fun _ => hx') (fun al => ?_) (fun al j => ?_)
     · refine line_restriction_ne_zero G e hirr      he v hWitness _ _
         ![X 0, X 1 + C ((x1 : ℚ) / x0) * X 2, C (1 / (x0 : ℚ)) * X 2]
         ![X 0, X 1 - C (x1 : ℚ) * X 2, C (x0 : ℚ) * X 2] (fun j => ?_) (fun j => ?_)
-        (by simpa using hNz2) (by simp)
+        (by simpa using hFirstNe3) (by simp)
       · fin_cases j <;> (refine MvPolynomial.funext fun y => ?_; simp <;> field_simp <;> ring)
       · fin_cases j <;> (refine MvPolynomial.funext fun y => ?_; simp <;> field_simp <;> ring)
     · (refine Polynomial.funext fun t => ?_; simp [ratio_scalar_descends, frameCoefficients] <;> ring)
@@ -1676,7 +1674,7 @@ theorem coprime_first_form_witness {K : Type} [Field K] [CharZero K] (G : MvPoly
 theorem coprime_fourth_form_witness {K : Type} [Field K] [CharZero K] (G : MvPolynomial (Fin 3) ℤ) (e : ℕ)
     (hirr : Irreducible (map (Int.castRingHom ℚ) G)) (he : G.IsHomogeneous e)
     (x0 x1 : ℤ) (h0 : 0 ≤ x0) (h1 : 0 ≤ x1) (v : Fin 3 → K) (hWitness : aeval v G = 0)
-    (hVal : v 0 + v 1 + v 2 ≠ 0) :
+    (hSumNe9 : v 0 + v 1 + v 2 ≠ 0) :
     ∃ Q : Polynomial ℚ, Q ≠ 0 ∧ Q.natDegree ≤ e ∧ ∀ al : ℤ, Q.eval (al : ℚ) ≠ 0 →
       IsCoprime (aeval ![Polynomial.C (x0 : ℚ) * Polynomial.X - Polynomial.C (al : ℚ),
         1 + Polynomial.C (x1 : ℚ) * Polynomial.X, Polynomial.X] G : Polynomial ℚ)
@@ -1696,7 +1694,7 @@ theorem coprime_fourth_form_witness {K : Type} [Field K] [CharZero K] (G : MvPol
         C (1 - (x1 : ℚ) / (x0 + x1 + 1)) * X 1 + C ((x1 : ℚ) / (x0 + x1 + 1)) * X 2,
         C (-1 / ((x0 : ℚ) + x1 + 1)) * X 1 + C (1 / ((x0 : ℚ) + x1 + 1)) * X 2]
       ![X 0 + X 1 + X 2, X 1 - C (x1 : ℚ) * X 2, X 1 + C ((x0 : ℚ) + 1) * X 2]
-      (fun j => ?_) (fun j => ?_) (by simpa using hVal) (by simp)
+      (fun j => ?_) (fun j => ?_) (by simpa using hSumNe9) (by simp)
     · fin_cases j <;> (refine MvPolynomial.funext fun y => ?_; simp <;> field_simp <;> ring)
     · fin_cases j <;> (refine MvPolynomial.funext fun y => ?_; simp <;> field_simp <;> ring)
   · (refine Polynomial.funext fun t => ?_; simp [ratio_scalar_descends, frameCoefficients] <;> ring)
@@ -1728,7 +1726,7 @@ theorem denominator_bad_set_card_le_one {K : Type} [Field K] [CharZero K] (G : M
     rw [hsG] at key
     exact mul_ne_zero (pow_ne_zero _ h2) hc' key.symm
   refine ⟨Q.roots.toFinset.preimage (fun a : ℤ => (a : K)) Int.cast_injective.injOn, ?_,
-    fun al haLe4 h => haLe4 ?_⟩
+    fun al hAlRange h => hAlRange ?_⟩
   · refine (Finset.card_le_card_of_injOn (fun a : ℤ => (a : K)) (fun a ha => ?_)
       Int.cast_injective.injOn).trans ((Multiset.toFinset_card_le _).trans
       ((Polynomial.card_roots' Q).trans ?_))
@@ -1756,33 +1754,33 @@ theorem exists_small_bad_parameter_set {K : Type} [Field K] [CharZero K] (G : Mv
   have hq3 : s 0 + s 1 + s 2 ≠ 0 := by
     rw [show s 0 + s 1 + s 2 = -s 3 by linear_combination hsum]
     exact neg_ne_zero.mpr (hq 3)
-  obtain ⟨wittMat, hBb, hb⟩ := denominator_bad_set_card_le_one G e he x0 x1 hc s hs hsG
-  obtain ⟨hQZero2, hQNonneg, hdNonneg, hr0⟩ :=
+  obtain ⟨bound, hBoundSpec, hb⟩ := denominator_bad_set_card_le_one G e he x0 x1 hc s hs hsG
+  obtain ⟨definableDets, hQNe25, hDetBound, hr0⟩ :=
     coprime_first_form_witness G e hirr he he1 x0 x1 _ hWitness (by simpa [Fin.init] using hq 0)
-  obtain ⟨hPowLe14, hQLower, hBasicBound, hr1⟩ :=
+  obtain ⟨powLe, hQLower, hPowBound, hr1⟩ :=
     coprime_second_form_witness G e hirr he x0 x1 _ hWitness (by simpa [Fin.init] using hq 1)
-  obtain ⟨IsGoodPlace2, hQBound, hDistLe5, hR5⟩ :=
+  obtain ⟨dyadicRelations, hQBound, hDerivTwisted, hNormInvTwo⟩ :=
     coprime_third_form_witness G e hirr he x0 x1 _ hWitness (by simpa [Fin.init] using hq 2)
-  obtain ⟨DiagonalRestrictionFormulas, hPCubeBound, hCubeLe2, hCube⟩ :=
+  obtain ⟨diagFormulas, hPCubeBound, hCubeLe, hCube⟩ :=
     coprime_fourth_form_witness G e hirr he x0 x1 h0 h1 _ hWitness (by simpa [Fin.init] using hq3)
-  obtain ⟨importedConstantZero, hB0, hFactor9⟩ := exists_small_integer_root_set hQZero2 hQNonneg
-  obtain ⟨hBOne, hB1, hEvalEq2⟩ := exists_small_integer_root_set hPowLe14 hQLower
-  obtain ⟨hMonoParams, hTwoLe, hCompAux6⟩ := exists_small_integer_root_set IsGoodPlace2 hQBound
-  obtain ⟨hInitialBound3, hProbBound, hWitnessSpec15⟩ := exists_small_integer_root_set DiagonalRestrictionFormulas hPCubeBound
-  refine ⟨wittMat ∪ importedConstantZero ∪ hBOne ∪ hMonoParams ∪ hInitialBound3, ?_, fun al haLe4 => ?_⟩
-  · have := Finset.card_union_le (wittMat ∪ importedConstantZero ∪ hBOne ∪ hMonoParams) hInitialBound3
-    have := Finset.card_union_le (wittMat ∪ importedConstantZero ∪ hBOne) hMonoParams
-    have := Finset.card_union_le (wittMat ∪ importedConstantZero) hBOne
-    have := Finset.card_union_le wittMat importedConstantZero
+  obtain ⟨minorsRoot, hB0, hMinorsEval⟩ := exists_small_integer_root_set definableDets hQNe25
+  obtain ⟨actionMinors, hB1, hEvalEq⟩ := exists_small_integer_root_set powLe hQLower
+  obtain ⟨etaleSpec, hTwoLe, hCompAux⟩ := exists_small_integer_root_set dyadicRelations hQBound
+  obtain ⟨diagRoot, hDiagBound, hWitnessSpec15⟩ := exists_small_integer_root_set diagFormulas hPCubeBound
+  refine ⟨bound ∪ minorsRoot ∪ actionMinors ∪ etaleSpec ∪ diagRoot, ?_, fun al hAlRange => ?_⟩
+  · have := Finset.card_union_le (bound ∪ minorsRoot ∪ actionMinors ∪ etaleSpec) diagRoot
+    have := Finset.card_union_le (bound ∪ minorsRoot ∪ actionMinors) etaleSpec
+    have := Finset.card_union_le (bound ∪ minorsRoot) actionMinors
+    have := Finset.card_union_le bound minorsRoot
     omega
-  · simp only [Finset.mem_union, not_or] at haLe4
-    obtain ⟨⟨⟨⟨hab, ha0⟩, hA7⟩, haAux6⟩, haLower2⟩ := haLe4
+  · simp only [Finset.mem_union, not_or] at hAlRange
+    obtain ⟨⟨⟨⟨hab, ha0⟩, hAlLe⟩, hHarnack⟩, hLowerHalf⟩ := hAlRange
     refine ⟨hb al hab, fun i => ?_⟩
     fin_cases i
-    · exact hr0 al (hFactor9 al ha0)
-    · exact hr1 al (hEvalEq2 al hA7)
-    · exact hR5 al (hCompAux6 al haAux6)
-    · exact hCube al (hWitnessSpec15 al haLower2)
+    · exact hr0 al (hMinorsEval al ha0)
+    · exact hr1 al (hEvalEq al hAlLe)
+    · exact hNormInvTwo al (hCompAux al hHarnack)
+    · exact hCube al (hWitnessSpec15 al hLowerHalf)
 
 theorem exists_good_frame_parameter {K : Type} [Field K] [CharZero K] (G : MvPolynomial (Fin 3) ℤ) (e : ℕ)
     (hirr : Irreducible (map (Int.castRingHom ℚ) G)) (he : G.IsHomogeneous e) (he1 : 1 ≤ e)
@@ -1792,34 +1790,34 @@ theorem exists_good_frame_parameter {K : Type} [Field K] [CharZero K] (G : MvPol
       (top (framePolynomial G al x0 x1)).natDegree = (framePolynomial G al x0 x1).totalDegree ∧
       (top (framePolynomial G al x0 x1)).Separable ∧
       ∀ i, IsCoprime (top (framePolynomial G al x0 x1)) (ratio_scalar_descends (frameCoefficients al x0 x1) 0 1 Polynomial.X i) := by
-  obtain ⟨hGenericTop, hPolyBound3, hTopDegree, hTopSpec, hspec⟩ := generic_top_properties G e hirr he he1 x0 x1 hc
+  obtain ⟨hGenericTop, hGoodSet, hTopDegree, hTopSpec, hspec⟩ := generic_top_properties G e hirr he he1 x0 x1 hc
   have hc' : ((eval ![x0, x1, 1] G : ℤ) : ℚ) ≠ 0 := by exact_mod_cast hc
-  obtain ⟨SplitIndex, hBI, hBadSetSpec⟩ := exists_small_bad_specialization_set _ e _ hc' hGenericTop hPolyBound3 he1 hTopDegree hTopSpec
-  obtain ⟨total2, hJPrime3, hExceptionalSpec⟩ := exists_small_bad_parameter_set G e hirr he he1 x0 x1 h0 h1 hc s hs hsG
+  obtain ⟨SplitIndex, hBI, hBadSetSpec⟩ := exists_small_bad_specialization_set _ e _ hc' hGenericTop hGoodSet he1 hTopDegree hTopSpec
+  obtain ⟨badSet, hBadSetCard, hExceptionalSpec⟩ := exists_small_bad_parameter_set G e hirr he he1 x0 x1 h0 h1 hc s hs hsG
   set T : Finset ℤ := Finset.Icc 0 (3 * ((e : ℤ) + 1) ^ 2) with hT
   set S : Finset ℤ := Finset.filter (fun a : ℤ => ((a : ℤ) : ℚ) ∈ SplitIndex) T with hS
-  set errorSubspace : Finset ℤ := total2 ∪ S with hCountable
-  have hComparison3 : S.card ≤ SplitIndex.card :=
+  set totalSet : Finset ℤ := badSet ∪ S with hCountable
+  have hCardLe : S.card ≤ SplitIndex.card :=
     Finset.card_le_card_of_injOn (fun a : ℤ => (a : ℚ))
       (fun a ha => (Finset.mem_filter.mp ha).2) (fun a _ b _ h => by simpa using h)
-  have hCardUnionBound : errorSubspace.card ≤ 4 * e + 1 + 2 * e ^ 2 :=
-    (Finset.card_union_le _ _).trans (Nat.add_le_add hJPrime3 (hComparison3.trans hBI))
-  have hCountBound : T.card = 3 * (e + 1) ^ 2 + 1 := by
+  have hCardUnionBound : totalSet.card ≤ 4 * e + 1 + 2 * e ^ 2 :=
+    (Finset.card_union_le _ _).trans (Nat.add_le_add hBadSetCard (hCardLe.trans hBI))
+  have hTCard : T.card = 3 * (e + 1) ^ 2 + 1 := by
     rw [hT, Int.card_Icc]
     have : (3 * ((e : ℤ) + 1) ^ 2 + 1 - 0) = ((3 * (e + 1) ^ 2 + 1 : ℕ) : ℤ) := by push_cast; ring
     rw [this, Int.toNat_natCast]
-  have hlt : errorSubspace.card < T.card := by
-    rw [hCountBound]
+  have hlt : totalSet.card < T.card := by
+    rw [hTCard]
     nlinarith
   obtain ⟨al, halMem, halNotMem⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-  have hIndexJ : al ∉ total2 := fun h => halNotMem (Finset.mem_union_left _ h)
+  have hAlNotMem : al ∉ badSet := fun h => halNotMem (Finset.mem_union_left _ h)
   have hI : (al : ℚ) ∉ SplitIndex := fun h =>
     halNotMem (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨halMem, h⟩))
-  obtain ⟨hCoeffAux3, hFirstCoeff⟩ := Finset.mem_Icc.mp halMem
-  obtain ⟨hDegreeAux18, htop, hEstimate20⟩ := framePolynomial_degree_and_top G e he al x0 x1 hc
-  obtain ⟨hb, hcop⟩ := hExceptionalSpec al hIndexJ
-  refine ⟨al, hCoeffAux3, hFirstCoeff, hb, ?_, ?_, ?_⟩
-  · rw [htop, hEstimate20, hDegreeAux18]
+  obtain ⟨hAlNonneg2, hAlUpper⟩ := Finset.mem_Icc.mp halMem
+  obtain ⟨hDegreeEq2, htop, hTopCoeff⟩ := framePolynomial_degree_and_top G e he al x0 x1 hc
+  obtain ⟨hb, hcop⟩ := hExceptionalSpec al hAlNotMem
+  refine ⟨al, hAlNonneg2, hAlUpper, hb, ?_, ?_, ?_⟩
+  · rw [htop, hTopCoeff, hDegreeEq2]
   · rw [htop, ← hspec al]
     exact hBadSetSpec _ hI
   · intro i
@@ -1873,32 +1871,27 @@ end bounded_frame_of_polynomial_relation
 theorem bounded_frame_of_polynomial_relation : FrameExistence3 := by
   intro F _ _ m H s hH hb hz hs
   have hs0 : s 0 ≠ 0 := hs.2.1 0
-  have hGNonneg : bounded_frame_of_polynomial_relation.homogenize8 H ≠ 0 := by
+  have hGNe22 : bounded_frame_of_polynomial_relation.homogenize8 H ≠ 0 := by
     intro h0
     apply hH
     rw [← bounded_frame_of_polynomial_relation.dehomogenize_homogenization H, h0, map_zero]
-  have hCoeffBound2 : Bounded2 m (bounded_frame_of_polynomial_relation.homogenize8 H) :=
+  have hBoundedFrame : Bounded2 m (bounded_frame_of_polynomial_relation.homogenize8 H) :=
     ⟨(bounded_frame_of_polynomial_relation.homogenization_isHomogeneous2 H).totalDegree_le.trans hb.1,
       (bounded_frame_of_polynomial_relation.homogenization_coeffAbsSum_le H).trans hb.2⟩
-  obtain ⟨G, e, hirr, he, he1, hem, hGProperty, hLamBound2⟩ :=
-      bounded_frame_of_polynomial_relation.exists_irreducible_homogeneous_factor m H.totalDegree
-    (bounded_frame_of_polynomial_relation.homogenize8 H) (Fin.init s) hGNonneg
-        (bounded_frame_of_polynomial_relation.homogenization_isHomogeneous2 H) hCoeffBound2
+  obtain ⟨G, e, hirr, he, he1, hem, hGProperty, hGBound⟩ := bounded_frame_of_polynomial_relation.exists_irreducible_homogeneous_factor m H.totalDegree
+    (bounded_frame_of_polynomial_relation.homogenize8 H) (Fin.init s) hGNe22 (bounded_frame_of_polynomial_relation.homogenization_isHomogeneous2 H) hBoundedFrame
     (bounded_frame_of_polynomial_relation.homogenization_vanishes H s hs0 hz)
-  have hGNonneg : G ≠ 0 := by rintro rfl; simp at hirr
-  obtain ⟨x0, x1, h0, hMulNeZero, h1, hOneAux3, hc⟩ :=
-      bounded_frame_of_polynomial_relation.exists_small_nonvanishing_point G e hGNonneg he
-  obtain ⟨al, hCoeffAux3, hale, hNonneg6, hdeg, hsep, hcop⟩ :=
+  have hGNe22 : G ≠ 0 := by rintro rfl; simp at hirr
+  obtain ⟨x0, x1, h0, hFirstCond3, h1, hSecondCond5, hc⟩ := bounded_frame_of_polynomial_relation.exists_small_nonvanishing_point G e hGNe22 he
+  obtain ⟨al, hAlNonneg2, hale, hAlBad, hDegLe126, hsep, hcop⟩ :=
     bounded_frame_of_polynomial_relation.exists_good_frame_parameter G e hirr he he1 x0 x1 h0 h1 hc s hs hGProperty
-  obtain ⟨hsum, hSmallDist, hPoint4, hZeroTerm⟩ := bounded_frame_of_polynomial_relation.frame_coefficients_sum_zero_and_eval
-      G e he al x0 x1 s hs hGProperty hNonneg6
-  obtain ⟨hAtomCount2, hcz⟩ := bounded_frame_of_polynomial_relation.size m e G he hem hLamBound2 al x0 x1 ⟨hCoeffAux3,
-      hale⟩ ⟨h0, hMulNeZero, h1, hOneAux3⟩
+  obtain ⟨hsum, hSumSpec, hEvalLinear, hEigenAux⟩ := bounded_frame_of_polynomial_relation.frame_coefficients_sum_zero_and_eval G e he al x0 x1 s hs hGProperty hAlBad
+  obtain ⟨hSize, hcz⟩ := bounded_frame_of_polynomial_relation.size m e G he hem hGBound al x0 x1 ⟨hAlNonneg2, hale⟩ ⟨h0, hFirstCond3, h1, hSecondCond5⟩
   exact ⟨bounded_frame_of_polynomial_relation.framePolynomial G al x0 x1, bounded_frame_of_polynomial_relation.frameCoefficients al x0 x1,
     s 0 - x0 * s 2 + al * (s 1 - x1 * s 2),
     (s 1 - x1 * s 2) / (s 0 - x0 * s 2 + al * (s 1 - x1 * s 2)),
-    s 2 / (s 0 - x0 * s 2 + al * (s 1 - x1 * s 2)), ⟨⟨hAtomCount2, hcz⟩,
-    bounded_frame_of_polynomial_relation.framePolynomial_irreducible G e hirr he he1 al x0 x1 hc, ⟨hdeg, hsep, hcop⟩, hsum, hSmallDist,
-    ⟨hs, hPoint4, hZeroTerm⟩⟩⟩
+    s 2 / (s 0 - x0 * s 2 + al * (s 1 - x1 * s 2)), ⟨⟨hSize, hcz⟩,
+    bounded_frame_of_polynomial_relation.framePolynomial_irreducible G e hirr he he1 al x0 x1 hc, ⟨hDegLe126, hsep, hcop⟩, hsum, hSumSpec,
+    ⟨hs, hEvalLinear, hEigenAux⟩⟩⟩
 
 end ArithmeticCore.DiophantineExamples.Field

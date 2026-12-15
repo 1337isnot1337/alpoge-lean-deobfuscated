@@ -29,12 +29,12 @@ private lemma ideal_sheaf_germ_mem_maximal_ideal {X : Scheme} (D : X.IdealSheafD
   exact (Scheme.mem_zeroLocus_iff X _ x).1 ((D.mem_support_iff_of_mem hxU).1 hxD) f hf
 
 theorem three_point_divisor_stalk_vanishing : StalkVanishingOfBoundaryEquations := by
-  intro hExpandEq
+  intro hInput
   refine ⟨⟨3, divisor_poly_is_homogeneous⟩, ?_⟩
   intro x hx b hb
-  obtain ⟨h, hSpan, hVal2⟩ := hExpandEq b
+  obtain ⟨h, hhMem, hhSpec⟩ := hInput b
   have hmem : h ∈ boundaryIdeal.ideal (lineAffineChart b) :=
-    hSpan ▸ Ideal.subset_span rfl
-  exact ⟨_, ideal_sheaf_germ_mem_maximal_ideal boundaryIdeal hx hb hmem, hVal2 x hb⟩
+    hhMem ▸ Ideal.subset_span rfl
+  exact ⟨_, ideal_sheaf_germ_mem_maximal_ideal boundaryIdeal hx hb hmem, hhSpec x hb⟩
 
 end ArithmeticCore.V.SchemeSetting2

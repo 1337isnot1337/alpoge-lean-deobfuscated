@@ -27,36 +27,36 @@ theorem finite_inter_compact_of_no_lines {E : Type} [NormedAddCommGroup E] [Norm
   have sphere (k : ℕ) : ‖x k‖⁻¹ • x k ∈ Metric.sphere (0 : E) 1 := by
     simp [norm_smul, (pos k).ne']
   have : ProperSpace E := FiniteDimensional.proper_real E
-  obtain ⟨v, hWitness, φ, hφ, lim⟩ := (isCompact_sphere (0 : E) 1).tendsto_subseq sphere
-  have hNormSubseqTendsto : Filter.Tendsto (fun k => ‖x (φ k)‖) Filter.atTop (nhds 0) :=
+  obtain ⟨v, hvSphere, φ, hφ, lim⟩ := (isCompact_sphere (0 : E) 1).tendsto_subseq sphere
+  have hNormTendsZero : Filter.Tendsto (fun k => ‖x (φ k)‖) Filter.atTop (nhds 0) :=
     (squeeze_zero (fun k => (pos k).le) (fun k => (xlt k).le)
       tendsto_one_div_add_atTop_nhds_zero_nat).comp hφ.tendsto_atTop
   have zero : v = 0 := by
     refine line v fun t => ?_
-    have fourierCoeff : Filter.Tendsto (fun k => (⌊t / ‖x (φ k)‖⌋ : ℝ) * ‖x (φ k)‖) Filter.atTop (nhds t) := by
+    have hFloorTends : Filter.Tendsto (fun k => (⌊t / ‖x (φ k)‖⌋ : ℝ) * ‖x (φ k)‖) Filter.atTop (nhds t) := by
       have lower : Filter.Tendsto (fun k => t - ‖x (φ k)‖) Filter.atTop (nhds t) := by
-        simpa using hNormSubseqTendsto.const_sub t
+        simpa using hNormTendsZero.const_sub t
       refine tendsto_of_tendsto_of_tendsto_of_le_of_le lower tendsto_const_nhds (fun k => ?_) fun k => ?_
       · have h := mul_le_mul_of_nonneg_right (Int.sub_one_lt_floor (t / ‖x (φ k)‖)).le (pos (φ k)).le
         rwa [sub_mul, div_mul_cancel₀ _ (pos _).ne', one_mul] at h
       · have h := mul_le_mul_of_nonneg_right (Int.floor_le (t / ‖x (φ k)‖)) (pos (φ k)).le
         rwa [div_mul_cancel₀ _ (pos _).ne'] at h
-    refine closed.mem_of_tendsto (fourierCoeff.smul lim) (Filter.Eventually.of_forall fun k => ?_)
+    refine closed.mem_of_tendsto (hFloorTends.smul lim) (Filter.Eventually.of_forall fun k => ?_)
     have h := H.zsmul_mem (xH (φ k)) ⌊t / ‖x (φ k)‖⌋
     rw [← Int.cast_smul_eq_zsmul ℝ] at h
     simpa [smul_smul, mul_assoc, (pos _).ne'] using h
-  simp [zero] at hWitness
+  simp [zero] at hvSphere
 
 theorem relIndex_ne_zero4 {g n : ℕ} (n₀ : n ≠ 0) {H Λ : AddSubgroup (V (Fin g))}
     (closed : IsClosed (H : Set (V (Fin g)))) (line : ∀ v, (∀ t : ℝ, t • v ∈ H) → v = 0) (le : Λ ≤ H)
     (lattice : ∀ l, n • localShiftPoint l ∈ Λ) : Λ.relIndex H ≠ 0 := by
-  have pos_self_pairing : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.pos_of_ne_zero n₀)
+  have hNPos : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.pos_of_ne_zero n₀)
   have := (finite_inter_compact_of_no_lines closed line (isCompact_closedBall (0 : V (Fin g)) n)).to_subtype
   have bound (a : ℝ) : |a - n * (⌊a / n⌋ : ℝ)| ≤ n := by
-    have h₁ := mul_le_mul_of_nonneg_right (Int.sub_one_lt_floor (a / n)).le pos_self_pairing.le
-    have h₂ := mul_le_mul_of_nonneg_right (Int.floor_le (a / n)) pos_self_pairing.le
-    rw [sub_mul, div_mul_cancel₀ _ pos_self_pairing.ne', one_mul] at h₁
-    rw [div_mul_cancel₀ _ pos_self_pairing.ne'] at h₂
+    have h₁ := mul_le_mul_of_nonneg_right (Int.sub_one_lt_floor (a / n)).le hNPos.le
+    have h₂ := mul_le_mul_of_nonneg_right (Int.floor_le (a / n)) hNPos.le
+    rw [sub_mul, div_mul_cancel₀ _ hNPos.ne', one_mul] at h₁
+    rw [div_mul_cancel₀ _ hNPos.ne'] at h₂
     rw [abs_le]
     constructor <;> linarith
   have : Finite (H ⧸ Λ.addSubgroupOf H) := by
@@ -67,8 +67,8 @@ theorem relIndex_ne_zero4 {g n : ℕ} (n₀ : n ≠ 0) {H Λ : AddSubgroup (V (F
     let l : (Fin g → ℤ) × (Fin g → ℤ) := (fun i => ⌊x.1.1 i / n⌋, fun i => ⌊x.1.2 i / n⌋)
     refine ⟨⟨x.1 - n • localShiftPoint l, H.sub_mem x.2 (le (lattice l)), ?_⟩, ?_⟩
     · rw [mem_closedBall_zero_iff, Prod.norm_def, max_le_iff]
-      refine ⟨(pi_norm_le_iff_of_nonneg pos_self_pairing.le).mpr fun i => ?_,
-        (pi_norm_le_iff_of_nonneg pos_self_pairing.le).mpr fun i => ?_⟩
+      refine ⟨(pi_norm_le_iff_of_nonneg hNPos.le).mpr fun i => ?_,
+        (pi_norm_le_iff_of_nonneg hNPos.le).mpr fun i => ?_⟩
       · simpa [localShiftPoint, l] using bound (x.1.1 i)
       · simpa [localShiftPoint, l] using bound (x.1.2 i)
     · rw [QuotientAddGroup.eq, AddSubgroup.mem_addSubgroupOf]

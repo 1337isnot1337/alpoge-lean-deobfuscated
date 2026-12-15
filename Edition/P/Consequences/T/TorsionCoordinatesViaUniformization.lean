@@ -76,14 +76,13 @@ noncomputable def complexPointMap (W : WeierstrassCurve AlgebraicNumbers2) :
 theorem complex_embedding_injective (W : WeierstrassCurve AlgebraicNumbers2) : Function.Injective (complexPointMap W) :=
   WeierstrassCurve.Affine.Point.map_injective _
 
-theorem prime_torsion_mem_range (hLeT : TorsionCoordsAlgebraic) {W : WeierstrassCurve AlgebraicNumbers2} (hΔ : W.Δ ≠ 0)
+theorem prime_torsion_mem_range (hDescent15 : TorsionCoordsAlgebraic) {W : WeierstrassCurve AlgebraicNumbers2} (hΔ : W.Δ ≠ 0)
     {q : ℕ} (hq : q.Prime) (P : (W.map (algebraMap AlgebraicNumbers2 ℂ)).toAffine.Point) (hP : q • P = 0) :
     P ∈ (complexPointMap W).range := by
   rcases P with _ | ⟨x, y, h⟩
   · exact ⟨0, map_zero _⟩
-  · obtain ⟨⟨x', rfl⟩, y', rfl⟩ := hLeT W q x y h hΔ hq hP
-    exact ⟨.some x' y' ((WeierstrassCurve.Affine.baseChange_nonsingular (W :=
-        W) (Algebra.ofId AlgebraicNumbers2 ℂ).injective x' y').mp h), rfl⟩
+  · obtain ⟨⟨x', rfl⟩, y', rfl⟩ := hDescent15 W q x y h hΔ hq hP
+    exact ⟨.some x' y' ((WeierstrassCurve.Affine.baseChange_nonsingular (W := W) (Algebra.ofId AlgebraicNumbers2 ℂ).injective x' y').mp h), rfl⟩
 
 theorem exists_lift_of_mem_complex_point_range {G : Type*} [AddCommGroup G] {W : WeierstrassCurve AlgebraicNumbers2}
     (ψ : G →+ (W.map (algebraMap AlgebraicNumbers2 ℂ)).toAffine.Point) (hψ : ∀ g, ψ g ∈ (complexPointMap W).range) :
@@ -105,7 +104,7 @@ noncomputable def weierstrassYCoord {W : WeierstrassCurve AlgebraicNumbers2} : W
 
 theorem coords_eq_weierstrass_values {W : WeierstrassCurve AlgebraicNumbers2} {Λ : PeriodPair}
     {φ : ℂ →+ (W.map (algebraMap AlgebraicNumbers2 ℂ)).toAffine.Point} (hKer : ∀ z, φ z = 0 ↔ z ∈ Λ.lattice)
-    (hVal2 : ∀ z ∉ Λ.lattice, ∃ h, φ z = .some (Λ.weierstrassP z - (W.map (algebraMap AlgebraicNumbers2 ℂ)).b₂ / 12)
+    (hPointMap3 : ∀ z ∉ Λ.lattice, ∃ h, φ z = .some (Λ.weierstrassP z - (W.map (algebraMap AlgebraicNumbers2 ℂ)).b₂ / 12)
       ((Λ.derivWeierstrassP z - (W.map (algebraMap AlgebraicNumbers2 ℂ)).a₁ *
         (Λ.weierstrassP z - (W.map (algebraMap AlgebraicNumbers2 ℂ)).b₂ / 12) -
           (W.map (algebraMap AlgebraicNumbers2 ℂ)).a₃) / 2) h)
@@ -115,7 +114,7 @@ theorem coords_eq_weierstrass_values {W : WeierstrassCurve AlgebraicNumbers2} {�
   · have hP : P = 0 := complex_embedding_injective W (by rw [hPz, map_zero, (hKer z).2 hz])
     subst hP
     exact ⟨(Λ.weierstrassP_coe ⟨z, hz⟩).symm, (Λ.derivWeierstrassP_coe ⟨z, hz⟩).symm⟩
-  · obtain ⟨h, hφ⟩ := hVal2 z hz
+  · obtain ⟨h, hφ⟩ := hPointMap3 z hz
     rcases P with _ | ⟨x, y, hxy⟩
     · exact absurd ((hKer z).1 (hPz.symm.trans (map_zero _))) hz
     · rw [hφ] at hPz
@@ -146,12 +145,12 @@ end TorsionCoordinateGalois
 
 open TorsionCoordinateGalois in
 theorem torsion_galois_coords_holds : TorsionCoordinateGalois := by
-  intro hUniformization6 hLeT hAdd W Λ p _ hΔ hp hL
+  intro hUniformization6 hDescent15 hAdd W Λ p _ hΔ hp hL
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  obtain ⟨φ, hsurj, hKer, hVal2⟩ := hUniformization6 _ Λ hL
+  obtain ⟨φ, hsurj, hKer, hPointMap3⟩ := hUniformization6 _ Λ hL
   have hrange : ∀ (q : ℕ) [NeZero q], q.Prime → ∀ a : Fin 2 → ZMod q,
       φ (torsionLift Λ a) ∈ (complexPointMap W).range := fun q _ hq a =>
-    prime_torsion_mem_range hLeT hΔ hq _ (by rw [← map_nsmul, (hKer _).2 (nsmul_torsion_point_mem_lattice Λ a)])
+    prime_torsion_mem_range hDescent15 hΔ hq _ (by rw [← map_nsmul, (hKer _).2 (nsmul_torsion_point_mem_lattice Λ a)])
   obtain ⟨ψ, hψ⟩ := exists_torsion_hom_of_kernel Λ φ hKer p
   obtain ⟨χ, hχ⟩ := exists_torsion_hom_of_kernel Λ φ hKer 2
   obtain ⟨e, he⟩ := exists_lift_of_mem_complex_point_range ψ fun a => hψ a ▸ hrange p Fact.out a
@@ -160,7 +159,7 @@ theorem torsion_galois_coords_holds : TorsionCoordinateGalois := by
     intro h a
     rw [map_add, hT, he, hχ, hψ, halfPeriodAddTorsionLift, map_add]
   refine ⟨e, fun h a => shiftedXCoord2 (T h + e a), fun h a => weierstrassYCoord (T h + e a), ?_, ?_,
-    fun h a => coords_eq_weierstrass_values hKer hVal2 (hsum h a), ?_⟩
+    fun h a => coords_eq_weierstrass_values hKer hPointMap3 (hsum h a), ?_⟩
   · intro a b hab
     have hab' := congrArg (complexPointMap W) hab
     rw [he, he, hψ, hψ] at hab'
@@ -169,12 +168,12 @@ theorem torsion_galois_coords_holds : TorsionCoordinateGalois := by
     obtain ⟨z, hz⟩ := hsurj (complexPointMap W P)
     have hpz : p • z ∈ Λ.lattice := by
       rw [← hKer, map_nsmul, hz, ← map_nsmul, hP, map_zero]
-    obtain ⟨m, k, hAuxBound6⟩ := Submodule.mem_span_pair.1 hpz
+    obtain ⟨m, k, hEq⟩ := Submodule.mem_span_pair.1 hpz
     have hn : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne p)
     have hzeq : z = (m * Λ.ω₁ + k * Λ.ω₂) / p := by
-      rw [zsmul_eq_mul, zsmul_eq_mul, nsmul_eq_mul] at hAuxBound6
+      rw [zsmul_eq_mul, zsmul_eq_mul, nsmul_eq_mul] at hEq
       rw [eq_div_iff hn]
-      linear_combination -hAuxBound6
+      linear_combination -hEq
     have hsub := int_div_sub_torsion_point_mem (n := p) Λ ![m, k]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at hsub
     rw [← hzeq] at hsub
@@ -186,12 +185,12 @@ theorem torsion_galois_coords_holds : TorsionCoordinateGalois := by
   · intro σ g hW hfix hsend h a
     have h2 : 2 • T h = 0 := complex_embedding_injective W (by
       rw [map_nsmul, hT, hχ, ← map_nsmul, (hKer _).2 (nsmul_torsion_point_mem_lattice Λ h), map_zero])
-    have hFixedSmul2 : GaloisPointRelated σ (T h) (T h) := by
-      rcases hTLeH : T h with _ | ⟨u, v, huv⟩
+    have hRel : GaloisPointRelated σ (T h) (T h) := by
+      rcases hT10 : T h with _ | ⟨u, v, huv⟩
       · exact Or.inl ⟨rfl, rfl⟩
-      · rw [hTLeH] at h2
+      · rw [hT10] at h2
         obtain ⟨hu, hWitness⟩ := hfix u v huv h2
         exact Or.inr ⟨u, v, huv, by rw [hu, hWitness]; exact huv, rfl, by simp only [hu, hWitness]⟩
-    exact galois_conj_coords hW (hAdd W σ hW _ _ _ _ hFixedSmul2 (hsend a))
+    exact galois_conj_coords hW (hAdd W σ hW _ _ _ _ hRel (hsend a))
 
 end ArithmeticResults.EllipticTorsionTheory.AnalyticTorsion

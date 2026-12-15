@@ -67,11 +67,11 @@ theorem log_deriv_eq_sum_det_ratios (x : K₁) (h : logJacobianDet D τ ≠ 0) (
     · subst hi
       simp [M, v]
     · simp [M, v, hi]
-  have hDetAux4 : logJacobianDet D τ = M.det := rfl
+  have hDetEq : logJacobianDet D τ = M.det := rfl
   have key := congrFun (Matrix.mulVec_cramer M v) a
   simp only [Matrix.mulVec, dotProduct, Matrix.cramer_apply, Pi.smul_apply, smul_eq_mul] at key
-  rw [hDetAux4] at h
-  simp_rw [hcol, hDetAux4]
+  rw [hDetEq] at h
+  simp_rw [hcol, hDetEq]
   have hsum : ∑ b, (M.updateCol b v).det / M.det * (D a (τ b) / τ b) =
       (∑ b, M a b * (M.updateCol b v).det) / M.det := by
     rw [Finset.sum_div]
@@ -113,15 +113,15 @@ open NumberField Module ExpansionOfTensorValuationBound
 
 theorem tower_estimate_of_det_coordinates : ExpansionOfTensorValuationBound := by
   classical
-  intro hAAux6 K K₁ _ _ _ _ _ s 𝒯 u
+  intro hInput K K₁ _ _ _ _ _ s 𝒯 u
   have := 𝒯.logDeriv6
-  obtain ⟨𝒮, G₀, n, hτ, S₀, hSZero, hMainBound⟩ := hAAux6 K₁ (𝒯.κ.map (IsScalarTower.toAlgHom ℚ K K₁)) s
+  obtain ⟨𝒮, G₀, n, hτ, S₀, hS0Spec, hMainBound⟩ := hInput K₁ (𝒯.κ.map (IsScalarTower.toAlgHom ℚ K K₁)) s
     (algebraMap K K₁ ∘ 𝒯.T) 𝒯.D (transcendence_basis_algebraic_map 𝒯.κ 𝒯.T 𝒯.basis)
     ⟨fun a y hy => by
       obtain ⟨c, hc, rfl⟩ := (IntermediateField.mem_map _).mp hy
       exact 𝒯.vertical a c hc, fun a b => 𝒯.dual a b⟩ u
   have hrange : ∀ τ ∈ 𝒮, ∀ a, ∃ y : K, algebraMap K K₁ y = τ a := by
-    intro τ hTau3 a
+    intro τ hTauMem23 a
     have hle : TensorValuationExtension.adjoinParameters (𝒯.κ.map (IsScalarTower.toAlgHom ℚ K K₁)) (algebraMap K K₁ ∘ 𝒯.T) ≤
         (IsScalarTower.toAlgHom ℚ K K₁).fieldRange := by
       refine sup_le ?_ ?_
@@ -131,25 +131,25 @@ theorem tower_estimate_of_det_coordinates : ExpansionOfTensorValuationBound := b
       · rw [IntermediateField.adjoin_le_iff]
         rintro _ ⟨b, rfl⟩
         exact AlgHom.mem_fieldRange.mpr ⟨𝒯.T b, rfl⟩
-    obtain ⟨y, hy⟩ := AlgHom.mem_fieldRange.mp (hle ((hτ τ hTau3).2 a))
+    obtain ⟨y, hy⟩ := AlgHom.mem_fieldRange.mp (hle ((hτ τ hTauMem23).2 a))
     exact ⟨y, hy⟩
   let pre : K₁ → K := Function.invFun (algebraMap K K₁)
-  have hpre : ∀ τ ∈ 𝒮, ∀ a, algebraMap K K₁ (pre (τ a)) = τ a := fun τ hTau3 a =>
-    Function.invFun_eq (hrange τ hTau3 a)
+  have hpre : ∀ τ ∈ 𝒮, ∀ a, algebraMap K K₁ (pre (τ a)) = τ a := fun τ hTauMem23 a =>
+    Function.invFun_eq (hrange τ hTauMem23 a)
   let Φ : Finset K := 𝒮.biUnion fun τ => Finset.univ.image fun a => pre (τ a)
-  have hΦ : ∀ τ ∈ 𝒮, ∀ a, pre (τ a) ∈ Φ := fun τ hTau3 a =>
-    Finset.mem_biUnion.mpr ⟨τ, hTau3, Finset.mem_image_of_mem _ (Finset.mem_univ a)⟩
-  let extendModuli : K₁ → ℚ := fun c => if h : ∃ q : ℚ, algebraMap ℚ K₁ q = c then h.choose else 0
-  have hq : ∀ c ∈ S₀, ((extendModuli c : ℚ) : K₁) = c := by
+  have hΦ : ∀ τ ∈ 𝒮, ∀ a, pre (τ a) ∈ Φ := fun τ hTauMem23 a =>
+    Finset.mem_biUnion.mpr ⟨τ, hTauMem23, Finset.mem_image_of_mem _ (Finset.mem_univ a)⟩
+  let ratOf : K₁ → ℚ := fun c => if h : ∃ q : ℚ, algebraMap ℚ K₁ q = c then h.choose else 0
+  have hq : ∀ c ∈ S₀, ((ratOf c : ℚ) : K₁) = c := by
     intro c hc
-    have h : ∃ q : ℚ, algebraMap ℚ K₁ q = c := IntermediateField.mem_bot.mp (hSZero c hc)
-    simp only [extendModuli, h, ↓reduceDIte]
+    have h : ∃ q : ℚ, algebraMap ℚ K₁ q = c := IntermediateField.mem_bot.mp (hS0Spec c hc)
+    simp only [ratOf, h, ↓reduceDIte]
     rw [← eq_ratCast (algebraMap ℚ K₁)]
     exact h.choose_spec
-  let den : ℕ := ∏ c ∈ S₀, (extendModuli c).den
-  let B : ℕ := 2 + ∑ c ∈ S₀, ⌈|extendModuli c|⌉₊
+  let den : ℕ := ∏ c ∈ S₀, (ratOf c).den
+  let B : ℕ := 2 + ∑ c ∈ S₀, ⌈|ratOf c|⌉₊
   let N : ℕ := (B * den) ^ (n + 1)
-  have hden : 0 < den := Finset.prod_pos fun c _ => (extendModuli c).pos
+  have hden : 0 < den := Finset.prod_pos fun c _ => (ratOf c).pos
   have hB : 2 ≤ B := Nat.le_add_right 2 _
   have hBN : B ^ n ≤ N :=
     (Nat.pow_le_pow_right (by omega) (Nat.le_succ n)).trans
@@ -159,53 +159,53 @@ theorem tower_estimate_of_det_coordinates : ExpansionOfTensorValuationBound := b
       𝒯.D a (τ b) / τ b}
   refine ⟨Φ, G, N, pow_pos (Nat.mul_pos (by omega) hden) _, ?_, ?_⟩
   · intro φ hφ h0
-    obtain ⟨τ, hTau3, hφ'⟩ := Finset.mem_biUnion.mp hφ
+    obtain ⟨τ, hTauMem23, hφ'⟩ := Finset.mem_biUnion.mp hφ
     obtain ⟨a, -, rfl⟩ := Finset.mem_image.mp hφ'
-    apply ne_zero_of_log_jacobian_det_ne_zero2 𝒯.D τ (hτ τ hTau3).1 a
-    rw [← hpre τ hTau3 a, h0, map_zero]
+    apply ne_zero_of_log_jacobian_det_ne_zero2 𝒯.D τ (hτ τ hTauMem23).1 a
+    rw [← hpre τ hTauMem23 a, h0, map_zero]
   intro F _ _ z hG x hx
   have hG₀ : ∀ g ∈ G₀, g ∈ z.A := fun g hg =>
     hG g (Finset.mem_union_left _ (Finset.mem_union_left _ hg))
   have hS : ∀ c ∈ S₀, c ∈ z.A := fun c hc =>
     hG c (Finset.mem_union_left _ (Finset.mem_union_right _ hc))
-  have hPointwise : ∀ τ ∈ 𝒮, ∀ a b, 𝒯.D a x / x ∈ z.A ∧
+  have hDerivMem : ∀ τ ∈ 𝒮, ∀ a b, 𝒯.D a x / x ∈ z.A ∧
       logJacobianDet 𝒯.D (Function.update τ b x) / logJacobianDet 𝒯.D τ ∈ z.A ∧ 𝒯.D a (τ b) / τ b ∈ z.A := by
-    intro τ hTau3 a b
+    intro τ hTauMem23 a b
     have hmem : ∀ y ∈ ({𝒯.D a x / x, logJacobianDet 𝒯.D (Function.update τ b x) / logJacobianDet 𝒯.D τ,
         𝒯.D a (τ b) / τ b} : Finset K₁), y ∈ z.A := fun y hy =>
-      hG y (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨τ, hTau3, Finset.mem_biUnion.mpr
+      hG y (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨τ, hTauMem23, Finset.mem_biUnion.mpr
         ⟨x, hx, Finset.mem_biUnion.mpr ⟨a, Finset.mem_univ _, Finset.mem_biUnion.mpr
           ⟨b, Finset.mem_univ _, hy⟩⟩⟩⟩))
     exact ⟨hmem _ (by simp), hmem _ (by simp), hmem _ (by simp)⟩
-  have hVal2 : ∀ c ∈ S₀, z.val c = ((extendModuli c : ℚ) : F) := by
+  have hValRat : ∀ c ∈ S₀, z.val c = ((ratOf c : ℚ) : F) := by
     intro c hc
-    have h := val_rat_cast_of_mem2 z (extendModuli c) (by rw [hq c hc]; exact hS c hc)
+    have h := val_rat_cast_of_mem2 z (ratOf c) (by rw [hq c hc]; exact hS c hc)
     rwa [hq c hc] at h
-  have hComposite : ∀ τ ∈ 𝒮, ∃ γ : Φ → F, (∀ a, z.val (𝒯.D a x / x) = ∑ φ : Φ, γ φ *
+  have hGammaExists : ∀ τ ∈ 𝒮, ∃ γ : Φ → F, (∀ a, z.val (𝒯.D a x / x) = ∑ φ : Φ, γ φ *
       z.val (𝒯.D a (algebraMap K K₁ φ) / algebraMap K K₁ φ)) ∧
       ∀ φ : Φ, γ φ = 0 ∨ ∃ b, γ φ = z.val (logJacobianDet 𝒯.D (Function.update τ b x) / logJacobianDet 𝒯.D τ) ∧
         algebraMap K K₁ φ = τ b := by
-    intro τ hTau3
-    have hinj := injective_of_log_deriv_det_ne_zero 𝒯.D τ (hτ τ hTau3).1
-    let ψ : Fin s → Φ := fun b => ⟨pre (τ b), hΦ τ hTau3 b⟩
+    intro τ hTauMem23
+    have hinj := injective_of_log_deriv_det_ne_zero 𝒯.D τ (hτ τ hTauMem23).1
+    let ψ : Fin s → Φ := fun b => ⟨pre (τ b), hΦ τ hTauMem23 b⟩
     have hψ : Function.Injective ψ := by
       intro b b' h
       apply hinj
-      rw [← hpre τ hTau3 b, ← hpre τ hTau3 b']
+      rw [← hpre τ hTauMem23 b, ← hpre τ hTauMem23 b']
       exact congrArg (fun φ : Φ => algebraMap K K₁ φ.1) h
     let c : Fin s → F := fun b => z.val (logJacobianDet 𝒯.D (Function.update τ b x) / logJacobianDet 𝒯.D τ)
     refine ⟨fun φ => ∑ b, if φ = ψ b then c b else 0, fun a => ?_, fun φ => ?_⟩
-    · rw [log_deriv_eq_sum_det_ratios 𝒯.D τ x (hτ τ hTau3).1 a, val_sum_mul_of_mem z _ _ (fun b => (hPointwise τ hTau3 a b).2.1)
-        (fun b => (hPointwise τ hTau3 a b).2.2)]
+    · rw [log_deriv_eq_sum_det_ratios 𝒯.D τ x (hτ τ hTauMem23).1 a, val_sum_mul_of_mem z _ _ (fun b => (hDerivMem τ hTauMem23 a b).2.1)
+        (fun b => (hDerivMem τ hTauMem23 a b).2.2)]
       simp only [Finset.sum_mul, ite_mul, zero_mul]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun b _ => ?_
       rw [Finset.sum_ite_eq']
-      simp only [Finset.mem_univ, ite_true, ψ, c, hpre τ hTau3 b]
+      simp only [Finset.mem_univ, ite_true, ψ, c, hpre τ hTauMem23 b]
     · by_cases h : ∃ b, φ = ψ b
       · obtain ⟨b, rfl⟩ := h
         right
-        refine ⟨b, ?_, hpre τ hTau3 b⟩
+        refine ⟨b, ?_, hpre τ hTauMem23 b⟩
         beta_reduce
         rw [Finset.sum_eq_single b]
         · simp [c]
@@ -231,71 +231,71 @@ theorem tower_estimate_of_det_coordinates : ExpansionOfTensorValuationBound := b
               linarith [le_max_left (v.1 a) (v.1 b), le_max_right (v.1 a) (v.1 b)]
             _ ≤ B * max (v.1 a) (v.1 b) :=
               mul_le_mul_of_nonneg_right hB' (le_max_of_le_left (v.1.nonneg a)) }
-    have hAdmissible3 : σ.AdmissibleScale G₀ S₀ := by
+    have hSigmaSpec21 : σ.AdmissibleScale G₀ S₀ := by
       refine ⟨hG₀, fun c hc => ?_⟩
       show v (z.val c) ≤ (B : ℝ)
-      rw [hVal2 c hc, ← v.norm_embedding_eq, map_ratCast, Complex.norm_ratCast]
-      have h1 : (|extendModuli c| : ℚ) ≤ ⌈|extendModuli c|⌉₊ := Nat.le_ceil _
-      have h2 : ⌈|extendModuli c|⌉₊ ≤ B := (Finset.single_le_sum (f := fun c => ⌈|extendModuli c|⌉₊)
+      rw [hValRat c hc, ← v.norm_embedding_eq, map_ratCast, Complex.norm_ratCast]
+      have h1 : (|ratOf c| : ℚ) ≤ ⌈|ratOf c|⌉₊ := Nat.le_ceil _
+      have h2 : ⌈|ratOf c|⌉₊ ≤ B := (Finset.single_le_sum (f := fun c => ⌈|ratOf c|⌉₊)
         (fun _ _ => Nat.zero_le _) hc).trans (Nat.le_add_left _ 2)
-      have h3 : (|extendModuli c| : ℚ) ≤ B := h1.trans (by exact_mod_cast h2)
+      have h3 : (|ratOf c| : ℚ) ≤ B := h1.trans (by exact_mod_cast h2)
       exact_mod_cast h3
-    obtain ⟨τ, hTau3, hBounded3⟩ := hMainBound σ hAdmissible3
-    obtain ⟨γ, hγ, hγ'⟩ := hComposite τ hTau3
+    obtain ⟨τ, hTauMem23, hValBound29⟩ := hMainBound σ hSigmaSpec21
+    obtain ⟨γ, hγ, hγ'⟩ := hGammaExists τ hTauMem23
     refine ⟨γ, hγ, fun φ => ?_⟩
     rcases hγ' φ with h0 | ⟨b, hb, -⟩
     · rw [h0, map_zero]
       positivity
     · rw [hb]
-      calc v (z.val (logJacobianDet 𝒯.D (Function.update τ b x) / logJacobianDet 𝒯.D τ)) ≤ (B : ℝ) ^ n := (hBounded3 x hx b).1
+      calc v (z.val (logJacobianDet 𝒯.D (Function.update τ b x) / logJacobianDet 𝒯.D τ)) ≤ (B : ℝ) ^ n := (hValBound29 x hx b).1
         _ ≤ (N : ℝ) := by exact_mod_cast hBN
   ·
     have hw : IsNonarchimedean w.1 := fun a b => w.add_le a b
-    have hdNonneg : (den : F) ≠ 0 := Nat.cast_ne_zero.mpr hden.ne'
-    have hdPos : 0 < w (den : F) := w.pos_iff.mpr hdNonneg
-    have hdBound2 : w (den : F) ≤ 1 := hw.apply_natCast_le_one (by simp) (by simp)
-    have hBUpper : w (B : F) ≤ 1 := hw.apply_natCast_le_one (by simp) (by simp)
-    have hμ : 1 ≤ (w (den : F))⁻¹ := (one_le_inv₀ hdPos).mpr hdBound2
+    have hDenNeZero : (den : F) ≠ 0 := Nat.cast_ne_zero.mpr hden.ne'
+    have hWDenPos : 0 < w (den : F) := w.pos_iff.mpr hDenNeZero
+    have hWDenLe : w (den : F) ≤ 1 := hw.apply_natCast_le_one (by simp) (by simp)
+    have hWBLe : w (B : F) ≤ 1 := hw.apply_natCast_le_one (by simp) (by simp)
+    have hμ : 1 ≤ (w (den : F))⁻¹ := (one_le_inv₀ hWDenPos).mpr hWDenLe
     let σ : TensorValuationExtension.ScaledPoint K₁ :=
       { F := F, z := z, w := w.1, μ := (w (den : F))⁻¹, one_le := hμ
         add_le := fun a b => (hw a b).trans (le_mul_of_one_le_left (le_max_of_le_left (w.1.nonneg a)) hμ) }
-    have hAdmissible3 : σ.AdmissibleScale G₀ S₀ := by
+    have hSigmaSpec21 : σ.AdmissibleScale G₀ S₀ := by
       refine ⟨hG₀, fun c hc => ?_⟩
       show w (z.val c) ≤ (w (den : F))⁻¹
-      have h := abs_rat_mul_le_one_of_den_dvd w.1 hw (extendModuli c) den (Finset.dvd_prod_of_mem _ hc)
+      have h := abs_rat_mul_le_one_of_den_dvd w.1 hw (ratOf c) den (Finset.dvd_prod_of_mem _ hc)
       rw [map_mul] at h
-      rw [hVal2 c hc, ← one_div, le_div_iff₀ hdPos]
+      rw [hValRat c hc, ← one_div, le_div_iff₀ hWDenPos]
       exact h
-    obtain ⟨τ, hTau3, hBounded3⟩ := hMainBound σ hAdmissible3
-    obtain ⟨γ, hγ, hγ'⟩ := hComposite τ hTau3
-    have hNSetAux : w (N : F) = (w (B : F) * w (den : F)) ^ (n + 1) := by
+    obtain ⟨τ, hTauMem23, hValBound29⟩ := hMainBound σ hSigmaSpec21
+    obtain ⟨γ, hγ, hγ'⟩ := hGammaExists τ hTauMem23
+    have hWNEq : w (N : F) = (w (B : F) * w (den : F)) ^ (n + 1) := by
       simp only [N]
       push_cast
       rw [map_pow, map_mul]
     have hA : w (N : F) ≤ w (den : F) ^ (n + 1) := by
-      rw [hNSetAux]
+      rw [hWNEq]
       exact pow_le_pow_left₀ (mul_nonneg (w.1.nonneg _) (w.1.nonneg _))
-        (mul_le_of_le_one_left (w.1.nonneg _) hBUpper) _
-    have hNLeMul : w (N : F) ≤ w (den : F) ^ n :=
-      hA.trans (by rw [pow_succ]; exact mul_le_of_le_one_right (pow_nonneg hdPos.le n) hdBound2)
-    have hNBound2 : w (N : F) ≤ w (den : F) := hA.trans (pow_le_of_le_one hdPos.le hdBound2 (Nat.succ_ne_zero n))
-    have hCoeffBound : ∀ y : F, w y ≤ (w (den : F))⁻¹ ^ n → w ((N : F) * y) ≤ 1 := by
+        (mul_le_of_le_one_left (w.1.nonneg _) hWBLe) _
+    have hWNLePow : w (N : F) ≤ w (den : F) ^ n :=
+      hA.trans (by rw [pow_succ]; exact mul_le_of_le_one_right (pow_nonneg hWDenPos.le n) hWDenLe)
+    have hWNLeDen : w (N : F) ≤ w (den : F) := hA.trans (pow_le_of_le_one hWDenPos.le hWDenLe (Nat.succ_ne_zero n))
+    have hMulLeOne : ∀ y : F, w y ≤ (w (den : F))⁻¹ ^ n → w ((N : F) * y) ≤ 1 := by
       intro y hy
       rw [map_mul]
       calc w (N : F) * w y ≤ w (den : F) ^ n * (w (den : F))⁻¹ ^ n :=
-            mul_le_mul hNLeMul hy (w.1.nonneg _) (pow_nonneg hdPos.le n)
-        _ = 1 := by rw [← mul_pow, mul_inv_cancel₀ hdPos.ne', one_pow]
+            mul_le_mul hWNLePow hy (w.1.nonneg _) (pow_nonneg hWDenPos.le n)
+        _ = 1 := by rw [← mul_pow, mul_inv_cancel₀ hWDenPos.ne', one_pow]
     refine ⟨γ, hγ, fun φ => ⟨?_, fun hN1 hx1 => ?_⟩⟩
     · rcases hγ' φ with h0 | ⟨b, hb, -⟩
       · rw [h0, mul_zero, map_zero]
         exact zero_le_one
       · rw [hb]
-        exact hCoeffBound _ (hBounded3 x hx b).1
-    · have hBasicBound : w (den : F) = 1 := le_antisymm hdBound2 (hN1.symm.le.trans hNBound2)
+        exact hMulLeOne _ (hValBound29 x hx b).1
+    · have hWDenEq : w (den : F) = 1 := le_antisymm hWDenLe (hN1.symm.le.trans hWNLeDen)
       have hμ1 : σ.μ = 1 := by
         show (w (den : F))⁻¹ = 1
-        rw [hBasicBound, inv_one]
-      rcases hγ' φ with h0 | ⟨b, hb, hPhiBasis⟩
+        rw [hWDenEq, inv_one]
+      rcases hγ' φ with h0 | ⟨b, hb, hbEq13⟩
       · right
         rw [h0, map_zero]
         exact zero_lt_one
@@ -303,6 +303,6 @@ theorem tower_estimate_of_det_coordinates : ExpansionOfTensorValuationBound := b
         · exact Or.inl hfb
         · right
           rw [hb]
-          exact (hBounded3 x hx b).2 hμ1 hx1 (by rw [← hPhiBasis]; exact hfb)
+          exact (hValBound29 x hx b).2 hμ1 hx1 (by rw [← hbEq13]; exact hfb)
 
 end ArithmeticCore.V.AbcCriteria.Compatibility

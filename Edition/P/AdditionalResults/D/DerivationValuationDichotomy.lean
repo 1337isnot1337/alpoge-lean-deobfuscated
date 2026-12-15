@@ -54,7 +54,7 @@ theorem derivation_nonzero_and_bounded [DecidableEq σ] (O : ValuationSubring K)
       simp
   choose y hy s s0 hs using ex
   refine ⟨⟨y i, hy i, by simpa [e, hs] using ⟨ci, s0 i⟩⟩, ?_⟩
-  have hJ8 : (Matrix.of fun a j => D a (y j)).det ≠ 0 := by
+  have hDetNe : (Matrix.of fun a j => D a (y j)).det ≠ 0 := by
     have q : (Matrix.of fun a j => D a (y j)) = diagonal s := by
       ext a j
       rw [of_apply, hs, diagonal_apply]
@@ -66,7 +66,7 @@ theorem derivation_nonzero_and_bounded [DecidableEq σ] (O : ValuationSubring K)
   have : Nonempty σ := ⟨i⟩
   obtain ⟨m, hm⟩ := Finite.exists_max fun j => O.valuation (δ (y j))
   refine ⟨δ (y m) * a / (Matrix.of fun a j => D a (y j)).det, fun b hb => ?_⟩
-  rw [map_div₀, le_div_iff₀ (zero_lt_iff.2 ((map_ne_zero _).2 hJ8)), ← map_mul]
+  rw [map_div₀, le_div_iff₀ (zero_lt_iff.2 ((map_ne_zero _).2 hDetNe)), ← map_mul]
   have cr := congrArg (c ⬝ᵥ ·) (mulVec_cramer (Matrix.of fun a j => D a (y j)) fun a => D a b)
   beta_reduce at cr
   rw [dotProduct_mulVec, dotProduct_smul, smul_eq_mul, mul_comm] at cr
@@ -111,26 +111,26 @@ theorem normalize_with_positions {k K σ : Type} [Field k] [CharZero k] [Field K
   let ι : O →ₐ[k] K := ⟨O.subtype, fun _ => rfl⟩
   let ρ : O →ₐ[k] IsLocalRing.ResidueField O := ⟨IsLocalRing.residue O, fun _ => rfl⟩
   obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible O
-  have coordWeight : ∀ a : O, ρ a = 0 → π ∣ a := fun a h => Ideal.mem_span_singleton.1 (hπ.maximalIdeal_eq ▸ (IsLocalRing.residue_eq_zero_iff a).1 h)
+  have hPiDvd : ∀ a : O, ρ a = 0 → π ∣ a := fun a h => Ideal.mem_span_singleton.1 (hπ.maximalIdeal_eq ▸ (IsLocalRing.residue_eq_zero_iff a).1 h)
   have un : ∀ a : O, ρ a ≠ 0 → IsUnit a := fun a => (IsLocalRing.residue_ne_zero_iff_isUnit a).1
   obtain ⟨s, hs⟩ := exists_isTranscendenceBasis k (IsLocalRing.ResidueField O)
   choose w hw using fun j : s => IsLocalRing.residue_surjective j.1
-  have netParams : ∀ Q, ρ (MvPolynomial.aeval w Q) = MvPolynomial.aeval ((↑) : s → _) Q := fun Q => by
+  have hResAeval : ∀ Q, ρ (MvPolynomial.aeval w Q) = MvPolynomial.aeval ((↑) : s → _) Q := fun Q => by
     rw [← AlgHom.comp_apply, MvPolynomial.comp_aeval]
     exact congrArg (fun f => MvPolynomial.aeval f Q) (funext hw)
-  have torusReflectionPair : ∀ Q : MvPolynomial s k, Q ≠ 0 → IsUnit (MvPolynomial.aeval w Q) := fun Q n => un _ fun q => n (hs.1.eq_zero_of_aeval_eq_zero Q ((netParams Q).symm.trans q))
-  have hActive : AlgebraicIndependent k fun o : Option s => o.elim π w := AlgebraicIndependent.option_iff.2
-    ⟨algebraicIndependent_iff.2 fun Q q => by_contra fun n => (torusReflectionPair Q n).ne_zero q, fun al => by
-      obtain ⟨⟨r, hr⟩, hrZeroCond, d⟩ := al.exists_nonzero_dvd (mem_nonZeroDivisors_of_ne_zero hπ.ne_zero)
+  have hUnit : ∀ Q : MvPolynomial s k, Q ≠ 0 → IsUnit (MvPolynomial.aeval w Q) := fun Q n => un _ fun q => n (hs.1.eq_zero_of_aeval_eq_zero Q ((hResAeval Q).symm.trans q))
+  have hIndep : AlgebraicIndependent k fun o : Option s => o.elim π w := AlgebraicIndependent.option_iff.2
+    ⟨algebraicIndependent_iff.2 fun Q q => by_contra fun n => (hUnit Q n).ne_zero q, fun al => by
+      obtain ⟨⟨r, hr⟩, hRNe, d⟩ := al.exists_nonzero_dvd (mem_nonZeroDivisors_of_ne_zero hπ.ne_zero)
       obtain ⟨Q, rfl⟩ := (Algebra.adjoin_range_eq_range_aeval k w).le hr
-      exact hπ.not_isUnit (isUnit_of_dvd_unit d (torusReflectionPair Q fun q => hrZeroCond (Subtype.ext (by simp [q]))))⟩
-  have hkName := hActive.map' (f := ι) Subtype.val_injective
-  rcases (hkName.cardinalMk_le_trdeg.trans_eq tb.cardinalMk_eq_trdeg.symm).eq_or_lt with q | q
+      exact hπ.not_isUnit (isUnit_of_dvd_unit d (hUnit Q fun q => hRNe (Subtype.ext (by simp [q]))))⟩
+  have hIndepMap := hIndep.map' (f := ι) Subtype.val_injective
+  rcases (hIndepMap.cardinalMk_le_trdeg.trans_eq tb.cardinalMk_eq_trdeg.symm).eq_or_lt with q | q
   · obtain ⟨e⟩ := Cardinal.eq.1 q
     have v1 : O.valuation π < 1 := (O.valuation_lt_one_iff π).1 hπ.not_isUnit
     obtain ⟨u, hu⟩ : ∃ u : σ → K, u = (ι ∘ fun o : Option s => o.elim π w) ∘ e.symm := ⟨_, rfl⟩
     have u0 : u (e none) = π := by rw [hu, Function.comp_apply, e.symm_apply_apply]; rfl
-    refine .inr ⟨u, e none, ⟨hu ▸ (hkName.comp _ e.symm.injective).isTranscendenceBasis_of_trdeg_le_of_finite tb.cardinalMk_eq_trdeg.ge, u0 ▸ v1, fun P P0 n => ?_⟩,
+    refine .inr ⟨u, e none, ⟨hu ▸ (hIndepMap.comp _ e.symm.injective).isTranscendenceBasis_of_trdeg_le_of_finite tb.cardinalMk_eq_trdeg.ge, u0 ▸ v1, fun P P0 n => ?_⟩,
       u0 ▸ fun q => hπ.ne_zero (Subtype.ext q), u0 ▸ v1, fun a ha => ?_⟩
     · obtain ⟨Q, rfl⟩ := MvPolynomial.exists_rename_eq_of_vars_subset_range P (e ∘ some) (e.injective.comp (Option.some_injective _)) fun j hj => by
         obtain ⟨o, rfl⟩ := e.surjective j
@@ -139,8 +139,8 @@ theorem normalize_with_positions {k K σ : Type} [Field k] [CharZero k] [Field K
         | some o => exact ⟨o, rfl⟩
       have c : u ∘ e ∘ some = fun j => ι (w j) := funext fun j => by simp [hu]
       rw [MvPolynomial.aeval_rename, c, ← MvPolynomial.comp_aeval]
-      exact (O.valuation_eq_one_iff _).1 (torusReflectionPair Q fun q => P0 (by rw [q, map_zero]))
-    · obtain ⟨b, hb⟩ := coordWeight ⟨a, (O.valuation_le_one_iff a).1 ha.le⟩ ((IsLocalRing.residue_eq_zero_iff _).2 ((O.valuation_lt_one_iff _).2 ha))
+      exact (O.valuation_eq_one_iff _).1 (hUnit Q fun q => P0 (by rw [q, map_zero]))
+    · obtain ⟨b, hb⟩ := hPiDvd ⟨a, (O.valuation_le_one_iff a).1 ha.le⟩ ((IsLocalRing.residue_eq_zero_iff _).2 ((O.valuation_lt_one_iff _).2 ha))
       rw [u0, show a = π * b from congrArg Subtype.val hb, map_mul]
       exact mul_le_of_le_one_right' (O.valuation_le_one b)
   · refine .inl fun a => by_contra fun n => ?_
@@ -152,14 +152,14 @@ theorem normalize_with_positions {k K σ : Type} [Field k] [CharZero k] [Field K
     obtain ⟨P, P0, hP⟩ := hs.isAlgebraic.isAlgebraic (ρ ⟨u, hu⟩)
     obtain ⟨P, rfl⟩ := Polynomial.map_surjective (hs.1.aevalEquiv : MvPolynomial s k →+* _) hs.1.aevalEquiv.surjective P
     rw [Polynomial.aeval_def, Polynomial.eval₂_map] at hP
-    have hCoeffEq7 : (algebraMap (Algebra.adjoin k (Set.range ((↑) : s → IsLocalRing.ResidueField O))) (IsLocalRing.ResidueField O)).comp hs.1.aevalEquiv =
-        (ρ : O →+* _).comp (MvPolynomial.aeval w : MvPolynomial s k →ₐ[k] O) := RingHom.ext fun Q => (hs.1.algebraMap_aevalEquiv Q).trans (netParams Q).symm
-    rw [hCoeffEq7] at hP
-    obtain ⟨Q, q0, hFirstProduct⟩ := exists_separable_vanishing_poly ((ρ : O →+* IsLocalRing.ResidueField O).comp (MvPolynomial.aeval w : MvPolynomial s k →ₐ[k] O))
-      ((injective_iff_map_eq_zero _).2 fun Q q => hs.1.eq_zero_of_aeval_eq_zero Q ((netParams Q).symm.trans q)) _ _ P rfl (fun q => P0 (by rw [q, Polynomial.map_zero])) hP
+    have hComp : (algebraMap (Algebra.adjoin k (Set.range ((↑) : s → IsLocalRing.ResidueField O))) (IsLocalRing.ResidueField O)).comp hs.1.aevalEquiv =
+        (ρ : O →+* _).comp (MvPolynomial.aeval w : MvPolynomial s k →ₐ[k] O) := RingHom.ext fun Q => (hs.1.algebraMap_aevalEquiv Q).trans (hResAeval Q).symm
+    rw [hComp] at hP
+    obtain ⟨Q, q0, hQEq⟩ := exists_separable_vanishing_poly ((ρ : O →+* IsLocalRing.ResidueField O).comp (MvPolynomial.aeval w : MvPolynomial s k →ₐ[k] O))
+      ((injective_iff_map_eq_zero _).2 fun Q q => hs.1.eq_zero_of_aeval_eq_zero Q ((hResAeval Q).symm.trans q)) _ _ P rfl (fun q => P0 (by rw [q, Polynomial.map_zero])) hP
     have he := fun Q : Polynomial (MvPolynomial s k) => Polynomial.hom_eval₂ Q (MvPolynomial.aeval w : MvPolynomial s k →ₐ[k] O) (ρ : O →+* IsLocalRing.ResidueField O) ⟨u, hu⟩
-    obtain ⟨y, hy⟩ := coordWeight _ ((he Q).trans q0)
-    have v := (O.valuation_eq_one_iff _).1 (un _ fun q => hFirstProduct ((he _).symm.trans q))
+    obtain ⟨y, hy⟩ := hPiDvd _ ((he Q).trans q0)
+    have v := (O.valuation_eq_one_iff _).1 (un _ fun q => hQEq ((he _).symm.trans q))
     have ch := derivation_eval2_2 δ ((ι : O →+* K).comp (MvPolynomial.aeval w : MvPolynomial s k →ₐ[k] O)) (fun c => by
       have := derivation_aeval_eq_zero2 δ (fun j => ι (w j)) (fun j => h (some j)) c
       rwa [← MvPolynomial.comp_aeval] at this) ((ι : O →+* K) ⟨u, hu⟩) Q

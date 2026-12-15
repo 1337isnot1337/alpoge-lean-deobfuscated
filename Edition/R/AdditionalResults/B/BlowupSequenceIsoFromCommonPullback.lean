@@ -81,17 +81,17 @@ def BlowupLiftAgreement : Prop :=
 variable {V P : Scheme.{u}}
 
 structure CompatibleStageIso (C : BlowupSequence2 V) (B₁ B₂ : BlowupSequence2 P) (L : ℕ)
-    (σ₁ : ∀ i : ℕ, i ≤ L → (C.modelOver i ⟶ B₁.modelOver i))
-    (σ₂ : ∀ i : ℕ, i ≤ L → (C.modelOver i ⟶ B₂.modelOver i))
-    (a : ∀ i : ℕ, (C.modelOver i).IdealSheafData) (i : ℕ) where
-  iso : B₁.modelOver i ≅ B₂.modelOver i
+    (σ₁ : ∀ i : ℕ, i ≤ L → (C.obj2 i ⟶ B₁.obj2 i))
+    (σ₂ : ∀ i : ℕ, i ≤ L → (C.obj2 i ⟶ B₂.obj2 i))
+    (a : ∀ i : ℕ, (C.obj2 i).IdealSheafData) (i : ℕ) where
+  iso : B₁.obj2 i ≅ B₂.obj2 i
   compat : ∀ hi : i ≤ L,
     (a i).subschemeι ≫ σ₁ i hi = (a i).subschemeι ≫ σ₂ i hi ≫ iso.inv
 
 structure CommonPullbackIsoHypotheses (f g : V ⟶ P) (C : BlowupSequence2 V) (B₁ B₂ : BlowupSequence2 P) (L : ℕ)
-    (σ₁ : ∀ i : ℕ, i ≤ L → (C.modelOver i ⟶ B₁.modelOver i))
-    (σ₂ : ∀ i : ℕ, i ≤ L → (C.modelOver i ⟶ B₂.modelOver i))
-    (a : ∀ i : ℕ, (C.modelOver i).IdealSheafData) : Prop where
+    (σ₁ : ∀ i : ℕ, i ≤ L → (C.obj2 i ⟶ B₁.obj2 i))
+    (σ₂ : ∀ i : ℕ, i ≤ L → (C.obj2 i ⟶ B₂.obj2 i))
+    (a : ∀ i : ℕ, (C.obj2 i).IdealSheafData) : Prop where
   hCompEqZero :
     (a 0).subschemeι ≫ C.isoZero.hom ≫ f = (a 0).subschemeι ≫ C.isoZero.hom ≫ g
   smoothLeft : ∀ i : ℕ, i < L → isBlowup (B₁.stepMap2 i) (B₁.center i)
@@ -107,9 +107,9 @@ structure CommonPullbackIsoHypotheses (f g : V ⟶ P) (C : BlowupSequence2 V) (B
   rightCond : ∀ i : ℕ, i < L → ∀ x ∈ (B₂.center i).support,
     (B₂.structureMap2 i).base x ∈ Set.range g.base
   blowup_lift_agreement_holds : BlowupLiftAgreement.{u}
-  leftDet : ∀ i : ℕ, i < L → ∀ J : (B₁.modelOver i).IdealSheafData,
+  leftDet : ∀ i : ℕ, i < L → ∀ J : (B₁.obj2 i).IdealSheafData,
     (B₁.center i).support ≤ J.support → J ≤ B₁.center i
-  rightDet : ∀ i : ℕ, i < L → ∀ J : (B₂.modelOver i).IdealSheafData,
+  rightDet : ∀ i : ℕ, i < L → ∀ J : (B₂.obj2 i).IdealSheafData,
     (B₂.center i).support ≤ J.support → J ≤ B₂.center i
   pullback₁ : ∀ i : ℕ, ∀ hi : i < L,
     IsPullback (σ₁ (i + 1) hi) (C.stepMap2 i) (B₁.stepMap2 i) (σ₁ i hi.le)
@@ -119,20 +119,20 @@ structure CommonPullbackIsoHypotheses (f g : V ⟶ P) (C : BlowupSequence2 V) (B
   zero₂ : σ₂ 0 (Nat.zero_le _) ≫ B₂.isoZero.hom = C.isoZero.hom ≫ g
 
 variable {f g : V ⟶ P} {C : BlowupSequence2 V} {B₁ B₂ : BlowupSequence2 P} {L : ℕ}
-  {σ₁ : ∀ i : ℕ, i ≤ L → (C.modelOver i ⟶ B₁.modelOver i)}
-  {σ₂ : ∀ i : ℕ, i ≤ L → (C.modelOver i ⟶ B₂.modelOver i)}
-  {a : ∀ i : ℕ, (C.modelOver i).IdealSheafData}
+  {σ₁ : ∀ i : ℕ, i ≤ L → (C.obj2 i ⟶ B₁.obj2 i)}
+  {σ₂ : ∀ i : ℕ, i ≤ L → (C.obj2 i ⟶ B₂.obj2 i)}
+  {a : ∀ i : ℕ, (C.obj2 i).IdealSheafData}
 
 theorem CommonPullbackIsoHypotheses.exists_lift_left_center_point (hd : CommonPullbackIsoHypotheses f g C B₁ B₂ L σ₁ σ₂ a)
-    (i : ℕ) (hi : i < L) (x : ↥(B₁.modelOver i)) (hx : x ∈ (B₁.center i).support) :
-    ∃ y : ↥(C.modelOver i), (σ₁ i hi.le).base y = x := by
+    (i : ℕ) (hi : i < L) (x : ↥(B₁.obj2 i)) (hx : x ∈ (B₁.center i).support) :
+    ∃ y : ↥(C.obj2 i), (σ₁ i hi.le).base y = x := by
   have hsq : IsPullback (σ₁ i hi.le) (C.structureMap2 i) (B₁.structureMap2 i) f :=
     isPullback_projection f C B₁ L σ₁ hd.zero₁ hd.pullback₁ i hi.le
   exact exists_lift_of_is_pullback hsq x (hd.leftCond i hi x hx)
 
 theorem CommonPullbackIsoHypotheses.exists_lift_right_center_point (hd : CommonPullbackIsoHypotheses f g C B₁ B₂ L σ₁ σ₂ a)
-    (i : ℕ) (hi : i < L) (x : ↥(B₂.modelOver i)) (hx : x ∈ (B₂.center i).support) :
-    ∃ y : ↥(C.modelOver i), (σ₂ i hi.le).base y = x := by
+    (i : ℕ) (hi : i < L) (x : ↥(B₂.obj2 i)) (hx : x ∈ (B₂.center i).support) :
+    ∃ y : ↥(C.obj2 i), (σ₂ i hi.le).base y = x := by
   have hsq : IsPullback (σ₂ i hi.le) (C.structureMap2 i) (B₂.structureMap2 i) g :=
     isPullback_projection g C B₂ L σ₂ hd.zero₂ hd.pullback₂ i hi.le
   exact exists_lift_of_is_pullback hsq x (hd.rightCond i hi x hx)
@@ -163,7 +163,7 @@ theorem initial_stage_iso_comp_iso_zero (hd : CommonPullbackIsoHypotheses f g C 
 theorem CompatibleStageIso.center_comap_iso_hom (hd : CommonPullbackIsoHypotheses f g C B₁ B₂ L σ₁ σ₂ a)
     {i : ℕ} (hi : i < L) (st : CompatibleStageIso C B₁ B₂ L σ₁ σ₂ a i) :
     (B₂.center i).comap st.iso.hom = B₁.center i := by
-  have hAux : ∀ y : ↥(C.modelOver i), y ∈ (C.center i).support →
+  have hSupportSpec : ∀ y : ↥(C.obj2 i), y ∈ (C.center i).support →
       (σ₁ i hi.le).base y = st.iso.inv.base ((σ₂ i hi.le).base y) := by
     intro y hy
     have hy2 : y ∈ (a i).support := mem_support_of_le (hd.lenLe i hi) y hy
@@ -188,7 +188,7 @@ theorem CompatibleStageIso.center_comap_iso_hom (hd : CommonPullbackIsoHypothese
     rw [Scheme.IdealSheafData.mem_support_comap_iff]
     have hx' : x = st.iso.inv.base ((σ₂ i hi.le).base y) := by
       rw [← hy]
-      exact hAux y hyc
+      exact hSupportSpec y hyc
     rw [hx', Scheme.inv_hom_apply]
     exact hy2
   have h2 : (B₂.center i).support ≤ ((B₁.center i).comap st.iso.inv).support := by
@@ -201,32 +201,32 @@ theorem CompatibleStageIso.center_comap_iso_hom (hd : CommonPullbackIsoHypothese
       have := hyc
       rw [hd.centerCond i hi, Scheme.IdealSheafData.mem_support_comap_iff] at this
       exact this
-    rw [Scheme.IdealSheafData.mem_support_comap_iff, ← hy, ← hAux y hyc]
+    rw [Scheme.IdealSheafData.mem_support_comap_iff, ← hy, ← hSupportSpec y hyc]
     exact hy1
-  have hLeOne2 : (B₂.center i).comap st.iso.hom ≤ B₁.center i :=
+  have hComapLe : (B₂.center i).comap st.iso.hom ≤ B₁.center i :=
     hd.leftDet i hi _ h1
-  have hMapLe : (B₁.center i).comap st.iso.inv ≤ B₂.center i :=
+  have hComapInvLe : (B₁.center i).comap st.iso.inv ≤ B₂.center i :=
     hd.rightDet i hi _ h2
-  have hStepLe9 : B₁.center i ≤ (B₂.center i).comap st.iso.hom := by
+  have hLeComap : B₁.center i ≤ (B₂.center i).comap st.iso.hom := by
     have hmono : ((B₁.center i).comap st.iso.inv).comap st.iso.hom
         ≤ (B₂.center i).comap st.iso.hom :=
-      Scheme.IdealSheafData.comap_mono st.iso.hom hMapLe
+      Scheme.IdealSheafData.comap_mono st.iso.hom hComapInvLe
     rwa [← Scheme.IdealSheafData.comap_comp, st.iso.hom_inv_id,
       Scheme.IdealSheafData.comap_id] at hmono
-  exact le_antisymm hLeOne2 hStepLe9
+  exact le_antisymm hComapLe hLeComap
 
 theorem CompatibleStageIso.exists_successor_iso (hd : CommonPullbackIsoHypotheses f g C B₁ B₂ L σ₁ σ₂ a)
     {i : ℕ} (hi : i < L) (st : CompatibleStageIso C B₁ B₂ L σ₁ σ₂ a i) :
-    ∃ e : B₁.modelOver (i + 1) ≅ B₂.modelOver (i + 1),
+    ∃ e : B₁.obj2 (i + 1) ≅ B₂.obj2 (i + 1),
       e.hom ≫ B₂.stepMap2 i ≫ st.iso.inv = B₁.stepMap2 i := by
   have h2 : isBlowup (B₂.stepMap2 i ≫ st.iso.symm.hom)
       ((B₂.center i).comap st.iso.symm.inv) :=
     (hd.smoothRight i hi).comp_iso2 st.iso.symm
   rw [Iso.symm_hom, Iso.symm_inv, CompatibleStageIso.center_comap_iso_hom hd hi st] at h2
-  exact (hd.smoothLeft i hi).exists_bijective_of_openImmersion h2
+  exact (hd.smoothLeft i hi).exists_iso_over_base h2
 
 theorem CompatibleStageIso.successor_iso_commutes {i : ℕ} (st : CompatibleStageIso C B₁ B₂ L σ₁ σ₂ a i)
-    (e : B₁.modelOver (i + 1) ≅ B₂.modelOver (i + 1))
+    (e : B₁.obj2 (i + 1) ≅ B₂.obj2 (i + 1))
     (he : e.hom ≫ B₂.stepMap2 i ≫ st.iso.inv = B₁.stepMap2 i) :
     e.hom ≫ B₂.stepMap2 i = B₁.stepMap2 i ≫ st.iso.hom := by
   rw [← he]
@@ -234,7 +234,7 @@ theorem CompatibleStageIso.successor_iso_commutes {i : ℕ} (st : CompatibleStag
 
 def CompatibleStageIso.successorIso (hd : CommonPullbackIsoHypotheses f g C B₁ B₂ L σ₁ σ₂ a)
     {i : ℕ} (hi : i < L) (st : CompatibleStageIso C B₁ B₂ L σ₁ σ₂ a i) :
-    B₁.modelOver (i + 1) ≅ B₂.modelOver (i + 1) :=
+    B₁.obj2 (i + 1) ≅ B₂.obj2 (i + 1) :=
   (CompatibleStageIso.exists_successor_iso hd hi st).choose
 
 theorem CompatibleStageIso.successor_iso_spec (hd : CommonPullbackIsoHypotheses f g C B₁ B₂ L σ₁ σ₂ a)
@@ -252,18 +252,18 @@ theorem CompatibleStageIso.successor_iso_compat (hd : CommonPullbackIsoHypothese
   have hinv : (B₁.center i).comap st.iso.inv = B₂.center i := by
     have h := CompatibleStageIso.center_comap_iso_hom hd hi st
     rw [← h, comap_iso_hom_inv2]
-  have hCenterComap2 : (B₁.center i).comap (σ₂ i hi.le ≫ st.iso.inv) = C.center i := by
+  have hComapInvEq : (B₁.center i).comap (σ₂ i hi.le ≫ st.iso.inv) = C.center i := by
     rw [Scheme.IdealSheafData.comap_comp, hinv, ← hd.boundCond i hi]
-  have hZEq3 : (B₁.center i).comap (σ₁ i hi.le)
+  have hComapEq : (B₁.center i).comap (σ₁ i hi.le)
       = (B₁.center i).comap (σ₂ i hi.le ≫ st.iso.inv) := by
-    rw [← hCenterEq, hCenterComap2]
+    rw [← hCenterEq, hComapInvEq]
   have hρ : isBlowup (C.stepMap2 i) ((B₁.center i).comap (σ₁ i hi.le)) := by
     rw [← hCenterEq]
     exact hd.stepSmooth i hi
   have hf' : σ₁ (i + 1) hj ≫ B₁.stepMap2 i = C.stepMap2 i ≫ σ₁ i hi.le :=
     (hd.pullback₁ i hi).w
   have hspec := CompatibleStageIso.successor_iso_spec hd hi st
-  have hWeightAux4 : σ₂ (i + 1) hj ≫ B₂.stepMap2 i = C.stepMap2 i ≫ σ₂ i hi.le :=
+  have hStepComm : σ₂ (i + 1) hj ≫ B₂.stepMap2 i = C.stepMap2 i ≫ σ₂ i hi.le :=
     (hd.pullback₂ i hi).w
   have hg' : (σ₂ (i + 1) hj ≫ (CompatibleStageIso.successorIso hd hi st).inv) ≫ B₁.stepMap2 i
       = C.stepMap2 i ≫ σ₂ i hi.le ≫ st.iso.inv := by
@@ -274,18 +274,18 @@ theorem CompatibleStageIso.successor_iso_compat (hd : CommonPullbackIsoHypothese
           rw [← hspec]
           simp
       _ = (σ₂ (i + 1) hj ≫ B₂.stepMap2 i) ≫ st.iso.inv := by rw [Category.assoc]
-      _ = C.stepMap2 i ≫ σ₂ i hi.le ≫ st.iso.inv := by rw [hWeightAux4, Category.assoc]
+      _ = C.stepMap2 i ≫ σ₂ i hi.le ≫ st.iso.inv := by rw [hStepComm, Category.assoc]
   have hc : exceptionalIdeal (C.stepMap2 i) ((B₁.center i).comap (σ₁ i hi.le)) * a (i + 1)
       = (a i).comap (C.stepMap2 i) := by
     rw [← hCenterEq]
     exact hd.idealStep i hi
-  exact hd.blowup_lift_agreement_holds (B₁.modelOver i) (B₁.modelOver (i + 1)) (C.modelOver i) (C.modelOver (i + 1)) (B₁.stepMap2 i)
-    (B₁.center i) (hd.smoothLeft i hi) (σ₁ i hi.le) (σ₂ i hi.le ≫ st.iso.inv) hZEq3
+  exact hd.blowup_lift_agreement_holds (B₁.obj2 i) (B₁.obj2 (i + 1)) (C.obj2 i) (C.obj2 (i + 1)) (B₁.stepMap2 i)
+    (B₁.center i) (hd.smoothLeft i hi) (σ₁ i hi.le) (σ₂ i hi.le ≫ st.iso.inv) hComapEq
     (C.stepMap2 i) hρ (σ₁ (i + 1) hj)
     (σ₂ (i + 1) hj ≫ (CompatibleStageIso.successorIso hd hi st).inv) hf' hg' (a i) (st.compat hi.le)
     (a (i + 1)) hc
 
-def CompatibleStageIso.succ_of_scale_by_q (hd : CommonPullbackIsoHypotheses f g C B₁ B₂ L σ₁ σ₂ a)
+def CompatibleStageIso.succ2 (hd : CommonPullbackIsoHypotheses f g C B₁ B₂ L σ₁ σ₂ a)
     {i : ℕ} (hi : i < L) (st : CompatibleStageIso C B₁ B₂ L σ₁ σ₂ a i) :
     CompatibleStageIso C B₁ B₂ L σ₁ σ₂ a (i + 1) where
   iso := CompatibleStageIso.successorIso hd hi st
@@ -295,7 +295,7 @@ private def compatibleStageIsoAt (hd : CommonPullbackIsoHypotheses f g C B₁ B�
     ∀ i : ℕ, i ≤ L → CompatibleStageIso C B₁ B₂ L σ₁ σ₂ a i
   | 0, _ => initialStageIso hd
   | (i + 1), h =>
-      CompatibleStageIso.succ_of_scale_by_q hd (Nat.lt_of_succ_le h) (compatibleStageIsoAt hd i (Nat.le_of_succ_le h))
+      CompatibleStageIso.succ2 hd (Nat.lt_of_succ_le h) (compatibleStageIsoAt hd i (Nat.le_of_succ_le h))
 
 theorem BlowupSequence2.is_sequence_iso_of_common_pullback (B B' : BlowupSequence2 P)
     {φ ψ : V ⟶ P} {D : BlowupSequence2 V}
@@ -305,48 +305,48 @@ theorem BlowupSequence2.is_sequence_iso_of_common_pullback (B B' : BlowupSequenc
       (B.structureMap2 i).base x ∈ Set.range φ.base)
     (hIndexedCompat : ∀ i : ℕ, i < B'.length → ∀ x ∈ (B'.center i).support,
       (B'.structureMap2 i).base x ∈ Set.range ψ.base)
-    (hDetNeZero2 : ∀ i : ℕ, i < B.length → ∀ J : (B.modelOver i).IdealSheafData,
+    (hDetNeZero2 : ∀ i : ℕ, i < B.length → ∀ J : (B.obj2 i).IdealSheafData,
       (B.center i).support ≤ J.support → J ≤ B.center i)
-    (hDetUnit8 : ∀ i : ℕ, i < B'.length → ∀ J : (B'.modelOver i).IdealSheafData,
+    (hDetUnit8 : ∀ i : ℕ, i < B'.length → ∀ J : (B'.obj2 i).IdealSheafData,
       (B'.center i).support ≤ J.support → J ≤ B'.center i)
-    (b : ∀ i : ℕ, (D.modelOver i).IdealSheafData)
+    (b : ∀ i : ℕ, (D.obj2 i).IdealSheafData)
     (hResidualZero : (b 0).subschemeι ≫ D.isoZero.hom ≫ φ = (b 0).subschemeι ≫ D.isoZero.hom ≫ ψ)
     (hsucc : ∀ i : ℕ, i < D.length →
       exceptionalIdeal (D.stepMap2 i) (D.center i) * b (i + 1) = (b i).comap (D.stepMap2 i))
     (hle : ∀ i : ℕ, i < D.length → b i ≤ D.center i) :
     B.IsSequenceIso B' := by
   unfold IsSequencePullback at h₁ h₂
-  obtain ⟨hLengthBound3, s₁, hLt, hPullbackAux3, hc1⟩ := h₁
-  obtain ⟨hLenEq, s₂, hz2, hComparison23, hcBound3⟩ := h₂
+  obtain ⟨hLenEq1, s₁, hz1, hComparison1, hc1⟩ := h₁
+  obtain ⟨hLenEq, s₂, hz2, hComparison, hcBound⟩ := h₂
   have hd : CommonPullbackIsoHypotheses φ ψ D B B' D.length s₁ s₂ b :=
     { hCompEqZero := hResidualZero
-      smoothLeft := fun i hi => B.step_center_spec i (by rw [← hLengthBound3]; exact hi)
+      smoothLeft := fun i hi => B.step_center_spec i (by rw [← hLenEq1]; exact hi)
       smoothRight := fun i hi => B'.step_center_spec i (by rw [← hLenEq]; exact hi)
       stepSmooth := fun i hi => D.step_center_spec i hi
       idealStep := hsucc
       lenLe := hle
       centerCond := fun i hi => hc1 i hi
-      boundCond := fun i hi => hcBound3 i hi
-      leftCond := fun i hi => hFirstSpec6 i (by rw [← hLengthBound3]; exact hi)
+      boundCond := fun i hi => hcBound i hi
+      leftCond := fun i hi => hFirstSpec6 i (by rw [← hLenEq1]; exact hi)
       rightCond := fun i hi => hIndexedCompat i (by rw [← hLenEq]; exact hi)
       blowup_lift_agreement_holds := hlift
-      leftDet := fun i hi => hDetNeZero2 i (by rw [← hLengthBound3]; exact hi)
+      leftDet := fun i hi => hDetNeZero2 i (by rw [← hLenEq1]; exact hi)
       rightDet := fun i hi => hDetUnit8 i (by rw [← hLenEq]; exact hi)
-      pullback₁ := hPullbackAux3
-      pullback₂ := hComparison23
-      zero₁ := hLt
+      pullback₁ := hComparison1
+      pullback₂ := hComparison
+      zero₁ := hz1
       zero₂ := hz2 }
   unfold BlowupSequence2.IsSequenceIso
-  refine ⟨hLengthBound3.symm.trans hLenEq,
-    fun i hi => (compatibleStageIsoAt hd i (le_of_le_of_eq hi hLengthBound3.symm)).iso, ?_, ?_, ?_⟩
+  refine ⟨hLenEq1.symm.trans hLenEq,
+    fun i hi => (compatibleStageIsoAt hd i (le_of_le_of_eq hi hLenEq1.symm)).iso, ?_, ?_, ?_⟩
   · exact initial_stage_iso_comp_iso_zero hd
   · intro i hi
-    have hiLtLen : i < D.length := by rw [hLengthBound3]; exact hi
+    have hiLtLen : i < D.length := by rw [hLenEq1]; exact hi
     exact CompatibleStageIso.successor_iso_commutes (compatibleStageIsoAt hd i hiLtLen.le)
       (CompatibleStageIso.successorIso hd hiLtLen (compatibleStageIsoAt hd i hiLtLen.le))
       (CompatibleStageIso.successor_iso_spec hd hiLtLen (compatibleStageIsoAt hd i hiLtLen.le))
   · intro i hi
-    have hiLtLen : i < D.length := by rw [hLengthBound3]; exact hi
+    have hiLtLen : i < D.length := by rw [hLenEq1]; exact hi
     exact CompatibleStageIso.center_comap_iso_hom hd hiLtLen (compatibleStageIsoAt hd i hiLtLen.le)
 
 end SchemeGeometry

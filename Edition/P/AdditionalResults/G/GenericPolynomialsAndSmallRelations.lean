@@ -16,38 +16,38 @@ variable {ι σ R F : Type} [CommRing R] [CommRing F] [Algebra R F]
 def IsBlockHomogeneous {B : Type} [DecidableEq B] (β : ι → B) (G : MvPolynomial ι R) : Prop :=
   ∃ k : B → ℕ, G.IsWeightedHomogeneous (fun l => Pi.single (β l) 1) k
 
-noncomputable def residueRatio [Fintype ι] (x w : ι → F) (G : MvPolynomial ι R) : F :=
+noncomputable def directionalDeriv6 [Fintype ι] (x w : ι → F) (G : MvPolynomial ι R) : F :=
   ∑ l, w l * aeval x (pderiv l G)
 
-structure HasFiniteDegreeSteps [Fintype ι] (f : σ → ι) (ρ : ι → MvPolynomial ι R) (x : ι → F) : Prop where
+structure IsRegularCoordinateSystem2 [Fintype ι] (f : σ → ι) (ρ : ι → MvPolynomial ι R) (x : ι → F) : Prop where
   zero : ∀ l ∉ range f, aeval x (ρ l) = 0
-  unique : ∀ w : ι → F, (∀ s, w (f s) = 0) → (∀ l ∉ range f, residueRatio x w (ρ l) = 0) → w = 0
+  unique : ∀ w : ι → F, (∀ s, w (f s) = 0) → (∀ l ∉ range f, directionalDeriv6 x w (ρ l) = 0) → w = 0
 
-structure IsPolyBasis [Fintype ι] [DecidableEq σ] (f : σ → ι) (ρ : ι → MvPolynomial ι R) (x : ι →
+structure IsDualTangentFamily [Fintype ι] [DecidableEq σ] (f : σ → ι) (ρ : ι → MvPolynomial ι R) (x : ι →
     F) (v : σ → ι → F) :
     Prop where
   dual : ∀ s t, v s (f t) = if s = t then 1 else 0
-  tangent : ∀ s, ∀ l ∉ range f, residueRatio x (v s) (ρ l) = 0
+  tangent : ∀ s, ∀ l ∉ range f, directionalDeriv6 x (v s) (ρ l) = 0
 
-def restrictedTuple [Fintype σ] [DecidableEq σ] (v : σ → ι → F) (I : σ → ι) : F :=
+def coordinateMinor [Fintype σ] [DecidableEq σ] (v : σ → ι → F) (I : σ → ι) : F :=
   (Matrix.of fun s t => v s (I t)).det
 
-noncomputable def stableLead {Z : Type} (z : Z → F) (G : MvPolynomial (Z ⊕ ι) ℤ) : MvPolynomial ι F :=
+noncomputable def specialize8 {Z : Type} (z : Z → F) (G : MvPolynomial (Z ⊕ ι) ℤ) : MvPolynomial ι F :=
   aeval (Sum.elim (fun i => C (z i)) X) G
 
 def glue2 {Z : Type} {r : ℕ} : Z ⊕ Fin r × ι → Option (Fin r) :=
   Sum.elim (fun _ => none) fun v => some v.1
 
-def HasDenseRange (r k : ℕ) (f : σ → ι) (P : Set (ι → F)) : Prop :=
+def AvoidsBoundedBlockHomogeneousZeros (r k : ℕ) (f : σ → ι) (P : Set (ι → F)) : Prop :=
   ∀ S : Finset (MvPolynomial (Fin r × σ) F), ∑ H ∈ S, H.totalDegree ≤ k →
     (∀ H ∈ S, H ≠ 0 ∧ IsBlockHomogeneous Prod.fst H) →
     ∃ x : Fin r → ι → F, (∀ j, x j ∈ P) ∧ ∀ H ∈ S, eval (fun v => x v.1 (f v.2)) H ≠ 0
 
-noncomputable def equation2 {d : ℕ} [Fintype σ] [DecidableEq σ] (f : σ → ι) (b : ι) (c : (Fin d →
+noncomputable def homogeneousForm {d : ℕ} [Fintype σ] [DecidableEq σ] (f : σ → ι) (b : ι) (c : (Fin d →
     Option σ) → R) :
     MvPolynomial ι R := ∑ m, C (c m) * ∏ j, X ((m j).elim b f)
 
-noncomputable def Lemmas2 (d : ℕ) [Fintype σ] [DecidableEq σ] (f : σ → ι) (b : ι) :
+noncomputable def universalHomogeneousForm (d : ℕ) [Fintype σ] [DecidableEq σ] (f : σ → ι) (b : ι) :
     MvPolynomial ((ι × (Fin d → Option σ)) ⊕ ι) ℤ :=
       ∑ m, X (.inl (b, m)) * ∏ j, X (.inr ((m j).elim b f))
 
@@ -61,7 +61,7 @@ open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
 variable {ι σ K L : Type} [Fintype σ] [DecidableEq σ] [Field K] [Field L] {d n : ℕ} {f : σ → ι}
 
-private theorem eval_smul_of_isHomogeneous2 {G : MvPolynomial ι K} (hG : G.IsHomogeneous n) (κ : K) (x : ι → K) :
+private theorem eval_smul_of_homogeneous39 {G : MvPolynomial ι K} (hG : G.IsHomogeneous n) (κ : K) (x : ι → K) :
     eval (κ • x) G = κ ^ n * eval x G := by
   rw [eval_eq, eval_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun α hα => ?_
@@ -72,22 +72,22 @@ private theorem eval_smul_of_isHomogeneous2 {G : MvPolynomial ι K} (hG : G.IsHo
 
 private theorem pderiv_genericPoly_eq_zero {b l : ι} (hl : l ≠ b) (hf : l ∉ range f) (c : (Fin d → Option σ) →
     L) :
-    pderiv l (equation2 f b c) = 0 := by
-  have h : equation2 f b c = rename (fun o : Option σ => o.elim b f) (∑ m, C (c m) * ∏ j,
+    pderiv l (homogeneousForm f b c) = 0 := by
+  have h : homogeneousForm f b c = rename (fun o : Option σ => o.elim b f) (∑ m, C (c m) * ∏ j,
     X (m j)) := by
-    simp [equation2]
+    simp [homogeneousForm]
   refine pderiv_eq_zero_of_notMem_vars fun hWitness => ?_
   rw [h] at hWitness
   obtain ⟨_ | s, -, ho⟩ := mem_vars_rename _ _ hWitness
   exacts [hl ho.symm, hf ⟨s, ho⟩]
 
-theorem universalPoly_small (hn : d + 1 ≤ n) (b : ι) : Small2 Sum.isLeft n (Lemmas2 d f b) := by
+theorem universalPoly_small (hn : d + 1 ≤ n) (b : ι) : Small2 Sum.isLeft n (universalHomogeneousForm d f b) := by
   classical
   refine ⟨⟨Pi.single true 1 + ∑ _j : Fin d, Pi.single false 1,
     IsWeightedHomogeneous.sum _ _ _ fun m _ =>
     (isWeightedHomogeneous_X ℤ _ _).mul (IsWeightedHomogeneous.prod _ _ _ fun j _ =>
       isWeightedHomogeneous_X ℤ _ _)⟩, ?_, fun α => ?_⟩
-  · have h : (Lemmas2 d f b).IsHomogeneous (1 + ∑ _j : Fin d, 1) :=
+  · have h : (universalHomogeneousForm d f b).IsHomogeneous (1 + ∑ _j : Fin d, 1) :=
       IsHomogeneous.sum _ _ _ fun m _ =>
         (isHomogeneous_X ℤ _).mul (IsHomogeneous.prod _ _ _ fun j _ => isHomogeneous_X ℤ _)
     refine h.totalDegree_le.trans ?_
@@ -97,7 +97,7 @@ theorem universalPoly_small (hn : d + 1 ≤ n) (b : ι) : Small2 Sum.isLeft n (L
     have he : Injective e := fun m m' h => by
       by_contra hm
       simpa [e, hm, Finsupp.finsetSum_apply] using DFunLike.congr_fun h (.inl (b, m'))
-    have h : Lemmas2 d f b = ∑ m, monomial (e m) 1 := Finset.sum_congr rfl fun m _ => by
+    have h : universalHomogeneousForm d f b = ∑ m, monomial (e m) 1 := Finset.sum_congr rfl fun m _ => by
       simp only [e, X, ← monomial_sum_one, monomial_mul_monomial, mul_one]
     have h1 : (Finset.univ.filter fun m => e m = α).card ≤ 1 :=
       Finset.card_le_one.2 fun m hm m' hm' =>
@@ -107,30 +107,30 @@ theorem universalPoly_small (hn : d + 1 ≤ n) (b : ι) : Small2 Sum.isLeft n (L
     omega
 
 theorem specialize_universalPoly (ρ : ι → (Fin d → Option σ) → L) (b : ι) :
-    stableLead (fun s : ι × _ => ρ s.1 s.2) (Lemmas2 d f b) = equation2 f b (ρ b) := by
-  simp [stableLead, Lemmas2, equation2]
+    specialize8 (fun s : ι × _ => ρ s.1 s.2) (universalHomogeneousForm d f b) = homogeneousForm f b (ρ b) := by
+  simp [specialize8, universalHomogeneousForm, homogeneousForm]
 
 theorem genericPoly_isHomogeneous (b : ι) (c : (Fin d → Option σ) → L) :
-    (equation2 f b c).IsHomogeneous d := by
-  have h : (equation2 f b c).IsHomogeneous (∑ _j : Fin d, 1) :=
+    (homogeneousForm f b c).IsHomogeneous d := by
+  have h : (homogeneousForm f b c).IsHomogeneous (∑ _j : Fin d, 1) :=
     IsHomogeneous.sum _ _ _ fun m _ => (IsHomogeneous.prod _ _ _ fun j _ =>
       isHomogeneous_X L _).C_mul _
   simpa using h
 
 theorem map_genericPoly (i : L →+* K) (b : ι) (c : (Fin d → Option σ) → L) :
-    map i (equation2 f b c) = equation2 f b fun m => i (c m) := by
-  simp [equation2]
+    map i (homogeneousForm f b c) = homogeneousForm f b fun m => i (c m) := by
+  simp [homogeneousForm]
 
 theorem nondegenerate_of_simple_roots [Fintype ι] {ρ : ι → (Fin d → Option σ) → L} {x : ι → L}
-    (h : ∀ b ∉ range f, eval x (equation2 f b (ρ b)) = 0 ∧
-      eval x (pderiv b (equation2 f b (ρ b))) ≠ 0) :
-    HasFiniteDegreeSteps f (fun b => equation2 f b (ρ b)) x := by
+    (h : ∀ b ∉ range f, eval x (homogeneousForm f b (ρ b)) = 0 ∧
+      eval x (pderiv b (homogeneousForm f b (ρ b))) ≠ 0) :
+    IsRegularCoordinateSystem2 f (fun b => homogeneousForm f b (ρ b)) x := by
   refine ⟨fun l hl => (h l hl).1, fun w hw hs => funext fun b => ?_⟩
   by_cases hb : b ∈ range f
   · obtain ⟨s, rfl⟩ := hb
     exact hw s
   · have h1 := hs b hb
-    rw [residueRatio, Finset.sum_eq_single b (fun l _ hl => ?_) (by simp)] at h1
+    rw [directionalDeriv6, Finset.sum_eq_single b (fun l _ hl => ?_) (by simp)] at h1
     · exact (mul_eq_zero.1 h1).resolve_right (h b hb).2
     · by_cases hl' : l ∈ range f
       · obtain ⟨s, rfl⟩ := hl'
@@ -139,19 +139,19 @@ theorem nondegenerate_of_simple_roots [Fintype ι] {ρ : ι → (Fin d → Optio
 
 theorem minors_eq_det_smul_tangentMinors [Fintype ι] (i : L →+* K) {ρ : ι → (Fin d → Option σ) → L} {x : ι →
     L} {κ : K}
-    (hκ : κ ≠ 0) (h : ∀ b ∉ range f, eval x (equation2 f b (ρ b)) = 0 ∧
-      eval x (pderiv b (equation2 f b (ρ b))) ≠ 0)
-    {v : σ → ι → L} (hWitness : IsPolyBasis f (fun b => equation2 f b (ρ b)) x v) (T : Matrix ι σ K)
-    (hT : ∀ b ∉ range f, ∀ j, ∑ l, eval (κ • (i ∘ x)) (pderiv l (equation2 f b fun m =>
+    (hκ : κ ≠ 0) (h : ∀ b ∉ range f, eval x (homogeneousForm f b (ρ b)) = 0 ∧
+      eval x (pderiv b (homogeneousForm f b (ρ b))) ≠ 0)
+    {v : σ → ι → L} (hWitness : IsDualTangentFamily f (fun b => homogeneousForm f b (ρ b)) x v) (T : Matrix ι σ K)
+    (hT : ∀ b ∉ range f, ∀ j, ∑ l, eval (κ • (i ∘ x)) (pderiv l (homogeneousForm f b fun m =>
       i (ρ b m))) * T l j = 0) :
-    (fun I : σ → ι => (T.submatrix I id).det) = (T.submatrix f id).det • (i ∘ restrictedTuple v) := by
+    (fun I : σ → ι => (T.submatrix I id).det) = (T.submatrix f id).det • (i ∘ coordinateMinor v) := by
   have key : ∀ {G : MvPolynomial ι L} {k : ℕ}, G.IsHomogeneous k →
       eval (κ • (i ∘ x)) (map i G) = κ ^ k * i (eval x G) := fun {G k} hG => by
-    rw [eval_smul_of_isHomogeneous2 (hG.map i), eval_map, eval₂_comp]
-  have hd : ∀ b l, eval (κ • (i ∘ x)) (pderiv l (equation2 f b fun m => i (ρ b m))) =
-      κ ^ (d - 1) * i (eval x (pderiv l (equation2 f b (ρ b)))) := fun b l => by
+    rw [eval_smul_of_homogeneous39 (hG.map i), eval_map, eval₂_comp]
+  have hd : ∀ b l, eval (κ • (i ∘ x)) (pderiv l (homogeneousForm f b fun m => i (ρ b m))) =
+      κ ^ (d - 1) * i (eval x (pderiv l (homogeneousForm f b (ρ b)))) := fun b l => by
     rw [← map_genericPoly, pderiv_map, key (genericPoly_isHomogeneous b (ρ b)).pderiv]
-  have hs : HasFiniteDegreeSteps f (fun b => equation2 f b fun m => i (ρ b m)) (κ • (i ∘ x)) :=
+  have hs : IsRegularCoordinateSystem2 f (fun b => homogeneousForm f b fun m => i (ρ b m)) (κ • (i ∘ x)) :=
     nondegenerate_of_simple_roots (ρ := fun b m => i (ρ b m)) fun b hb => ⟨by
       rw [← map_genericPoly, key (genericPoly_isHomogeneous b (ρ b)), (h b hb).1, map_zero, mul_zero], by
       rw [hd]
@@ -160,13 +160,13 @@ theorem minors_eq_det_smul_tangentMinors [Fintype ι] (i : L →+* K) {ρ : ι �
     refine sub_eq_zero.1 (congrFun (hs.unique (fun l => T l j - ∑ s, T (f s) j * i (v s l))
       (fun t => ?_) fun b hb => ?_) l)
     · simp [hWitness.dual, apply_ite i]
-    · have h1 : ∀ s, ∑ l, i (v s l) * i (eval x (pderiv l (equation2 f b (ρ b)))) = 0 := fun s => by
-        simpa [residueRatio] using congrArg i (hWitness.tangent s b hb)
+    · have h1 : ∀ s, ∑ l, i (v s l) * i (eval x (pderiv l (homogeneousForm f b (ρ b)))) = 0 := fun s => by
+        simpa [directionalDeriv6] using congrArg i (hWitness.tangent s b hb)
       have h2 := hT b hb j
-      simp only [residueRatio, aeval_eq_eval, hd] at h2 ⊢
-      calc _ = ∑ l, κ ^ (d - 1) * i (eval x (pderiv l (equation2 f b (ρ b)))) * T l j -
+      simp only [directionalDeriv6, aeval_eq_eval, hd] at h2 ⊢
+      calc _ = ∑ l, κ ^ (d - 1) * i (eval x (pderiv l (homogeneousForm f b (ρ b)))) * T l j -
             ∑ s, T (f s) j * κ ^ (d - 1) * ∑ l,
-              i (v s l) * i (eval x (pderiv l (equation2 f b (ρ b)))) := by
+              i (v s l) * i (eval x (pderiv l (homogeneousForm f b (ρ b)))) := by
             simp only [sub_mul, Finset.sum_sub_distrib, Finset.sum_mul, Finset.mul_sum]
             rw [Finset.sum_comm]
             congr 1
@@ -204,7 +204,7 @@ private theorem eval2_isWeightedHomogeneous {M M' : Type} [AddCommMonoid M] [Add
   rw [map_nsmul]
   exact (hh l).pow _
 
-theorem structure_constant_bound_mono {β : ι → B} {m n : ℕ} {G : MvPolynomial ι ℤ} (h : Small2 β m G) (hn : m ≤ n) :
+theorem small_mono34 {β : ι → B} {m n : ℕ} {G : MvPolynomial ι ℤ} (h : Small2 β m G) (hn : m ≤ n) :
     Small2 β n G :=
   ⟨h.1, h.2.1.trans hn, fun α => (h.2.2 α).trans hn⟩
 
@@ -247,57 +247,57 @@ theorem small_rename_of_injective [Fintype B] {β : ι → B} {β' : ι' → B'}
   · rw [coeff_rename_eq_zero φ G α fun u hu => absurd ⟨u, hu⟩ e]
     exact Nat.zero_le n
 
-private theorem derivAlong_C [Fintype ι] (x w : ι → F) (c : R) : residueRatio x w (C c) = 0 := by
-  simp [residueRatio]
+private theorem derivAlong_C [Fintype ι] (x w : ι → F) (c : R) : directionalDeriv6 x w (C c) = 0 := by
+  simp [directionalDeriv6]
 
 private theorem derivAlong_add [Fintype ι] (x w : ι → F) (p q : MvPolynomial ι R) :
-    residueRatio x w (p + q) = residueRatio x w p + residueRatio x w q := by
-  simp [residueRatio, mul_add, Finset.sum_add_distrib]
+    directionalDeriv6 x w (p + q) = directionalDeriv6 x w p + directionalDeriv6 x w q := by
+  simp [directionalDeriv6, mul_add, Finset.sum_add_distrib]
 
-private theorem slope_mul_block_matrix [Fintype ι] (x w : ι → F) (p q : MvPolynomial ι R) :
-    residueRatio x w (p * q) = aeval x p * residueRatio x w q + aeval x q * residueRatio x w p := by
-  simp only [residueRatio, Derivation.leibniz, smul_eq_mul, map_add, map_mul, Finset.mul_sum,
+private theorem directional_deriv_mul4 [Fintype ι] (x w : ι → F) (p q : MvPolynomial ι R) :
+    directionalDeriv6 x w (p * q) = aeval x p * directionalDeriv6 x w q + aeval x q * directionalDeriv6 x w p := by
+  simp only [directionalDeriv6, Derivation.leibniz, smul_eq_mul, map_add, map_mul, Finset.mul_sum,
     ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun l _ => by ring
 
 private theorem derivAlong_X [Fintype ι] (x w : ι → F) (l : ι) :
-    residueRatio x w (X l : MvPolynomial ι R) = w l := by
+    directionalDeriv6 x w (X l : MvPolynomial ι R) = w l := by
   classical
-  simp [residueRatio, pderiv_X, Pi.single_apply, apply_ite (aeval x)]
+  simp [directionalDeriv6, pderiv_X, Pi.single_apply, apply_ite (aeval x)]
 
 theorem derivAlong_rename [Fintype ι] [Fintype ι'] (φ : ι → ι') (x w : ι' → F) (G : MvPolynomial ι R) :
-    residueRatio x w (rename φ G) = residueRatio (x ∘ φ) (w ∘ φ) G := by
+    directionalDeriv6 x w (rename φ G) = directionalDeriv6 (x ∘ φ) (w ∘ φ) G := by
   induction G using MvPolynomial.induction_on with
   | C c => rw [rename_C, derivAlong_C, derivAlong_C]
   | add p q hp hq => rw [map_add, derivAlong_add, derivAlong_add, hp, hq]
-  | mul_X p l hp => simp [slope_mul_block_matrix, derivAlong_X, hp, aeval_rename]
+  | mul_X p l hp => simp [directional_deriv_mul4, derivAlong_X, hp, aeval_rename]
 
 theorem aeval_specialize3 (z : Z → F) (x : ι → F) (G : MvPolynomial (Z ⊕ ι) ℤ) :
-    aeval x (stableLead z G) = aeval (Sum.elim z x) G := by
+    aeval x (specialize8 z G) = aeval (Sum.elim z x) G := by
   induction G using MvPolynomial.induction_on with
-  | C c => simp [stableLead]
-  | add p q hp hq => simpa [stableLead] using congrArg₂ (· + ·) hp hq
+  | C c => simp [specialize8]
+  | add p q hp hq => simpa [specialize8] using congrArg₂ (· + ·) hp hq
   | mul_X p l hp =>
-    unfold stableLead at hp ⊢
+    unfold specialize8 at hp ⊢
     rw [map_mul, map_mul, map_mul, hp]
     cases l <;> simp
 
 theorem derivAlong_specialize [Fintype Z] [Fintype ι] (z : Z → F) (x w : ι → F) (G : MvPolynomial (Z ⊕ ι) ℤ) :
-    residueRatio x w (stableLead z G) = residueRatio (Sum.elim z x) (Sum.elim 0 w) G := by
+    directionalDeriv6 x w (specialize8 z G) = directionalDeriv6 (Sum.elim z x) (Sum.elim 0 w) G := by
   induction G using MvPolynomial.induction_on with
-  | C c => rw [stableLead, aeval_C, MvPolynomial.algebraMap_apply, derivAlong_C, derivAlong_C]
+  | C c => rw [specialize8, aeval_C, MvPolynomial.algebraMap_apply, derivAlong_C, derivAlong_C]
   | add p q hp hq =>
-    unfold stableLead at hp hq ⊢
+    unfold specialize8 at hp hq ⊢
     rw [map_add, derivAlong_add, derivAlong_add, hp, hq]
   | mul_X p l hp =>
     have e := aeval_specialize3 z x p
-    unfold stableLead at hp e ⊢
-    rw [map_mul, slope_mul_block_matrix, slope_mul_block_matrix, hp, e, derivAlong_X, aeval_X]
+    unfold specialize8 at hp e ⊢
+    rw [map_mul, directional_deriv_mul4, directional_deriv_mul4, hp, e, derivAlong_X, aeval_X]
     cases l <;> simp [derivAlong_C, derivAlong_X]
 
 theorem totalDegree_specialize_le2 (z : Z → F) (G : MvPolynomial (Z ⊕ ι) ℤ) :
-    (stableLead z G).totalDegree ≤ G.totalDegree := by
-  rw [stableLead, aeval_def, eval₂_eq]
+    (specialize8 z G).totalDegree ≤ G.totalDegree := by
+  rw [specialize8, aeval_def, eval₂_eq]
   refine totalDegree_finsetSum_le fun d hd => (totalDegree_mul _ _).trans ?_
   rw [MvPolynomial.algebraMap_apply, totalDegree_C, zero_add]
   refine (totalDegree_finsetProd _ _).trans (le_trans (Finset.sum_le_sum fun l _ =>
@@ -307,13 +307,13 @@ theorem totalDegree_specialize_le2 (z : Z → F) (G : MvPolynomial (Z ⊕ ι) �
   | inl i => simp
   | inr i => exact (isHomogeneous_X F i).totalDegree_le
 
-theorem IsBlockHomogeneous.stableLead {r : ℕ} (z : Z → F) {G : MvPolynomial (Z ⊕ Fin r × ι) ℤ}
+theorem IsBlockHomogeneous.specialize8 {r : ℕ} (z : Z → F) {G : MvPolynomial (Z ⊕ Fin r × ι) ℤ}
     (h : IsBlockHomogeneous glue2 G) :
-    IsBlockHomogeneous Prod.fst (stableLead z G) := by
+    IsBlockHomogeneous Prod.fst (specialize8 z G) := by
   obtain ⟨k, hk⟩ := h
   let T : (Option (Fin r) → ℕ) →+ Fin r → ℕ := (LinearMap.funLeft ℕ ℕ some).toAddMonoidHom
   refine ⟨T k, ?_⟩
-  rw [IteratedDegreeBounds.stableLead, aeval_def, Subsingleton.elim (algebraMap ℤ _) (C.comp (Int.castRingHom F))]
+  rw [IteratedDegreeBounds.specialize8, aeval_def, Subsingleton.elim (algebraMap ℤ _) (C.comp (Int.castRingHom F))]
   refine eval2_isWeightedHomogeneous T (Int.castRingHom F) (fun l => ?_) hk
   cases l with
   | inl i =>
@@ -334,16 +334,16 @@ open HeightFunctions MvPolynomial NumberField Height Module Function Set
 variable {α τ F : Type} [Field F] [CharZero F] {a : ℕ}
 
 private theorem coeff_coeff_specialize_X (H : MvPolynomial (α ⊕ τ) ℤ) (β : α →₀ ℕ) (γ : τ →₀ ℕ) :
-    ((stableLead (X : α → MvPolynomial α ℤ) H).coeff γ).coeff β = H.coeff (β.sumElim γ) := by
+    ((specialize8 (X : α → MvPolynomial α ℤ) H).coeff γ).coeff β = H.coeff (β.sumElim γ) := by
   classical
   induction H using MvPolynomial.induction_on' with
-  | add p q hp hq => simp [← hp, ← hq, stableLead]
+  | add p q hp hq => simp [← hp, ← hq, specialize8]
   | monomial m c =>
     obtain ⟨β', γ', rfl⟩ : ∃ (β' : α →₀ ℕ) (γ' : τ →₀ ℕ), m = β'.sumElim γ' :=
       ⟨_, _, (Finsupp.comapDomain_sumElim_comapDomain m).symm⟩
-    have e : stableLead (X : α → MvPolynomial α ℤ) (monomial (β'.sumElim γ') c) = monomial γ'
+    have e : specialize8 (X : α → MvPolynomial α ℤ) (monomial (β'.sumElim γ') c) = monomial γ'
       (monomial β' c) := by
-      rw [stableLead, aeval_monomial, Finsupp.prod_sumElim, monomial_eq, monomial_eq, map_mul,
+      rw [specialize8, aeval_monomial, Finsupp.prod_sumElim, monomial_eq, monomial_eq, map_mul,
         map_finsuppProd, mul_assoc]
       simp [comp_def]
     have i : β'.sumElim γ' = β.sumElim γ ↔ β' = β ∧ γ' = γ := by simp [Finsupp.ext_iff]
@@ -352,14 +352,14 @@ private theorem coeff_coeff_specialize_X (H : MvPolynomial (α ⊕ τ) ℤ) (β 
 
 omit [CharZero F] in
 private theorem coeff_specialize_eq_aeval (z : α → F) (H : MvPolynomial (α ⊕ τ) ℤ) (γ : τ →₀ ℕ) :
-    (stableLead z H).coeff γ = aeval z ((stableLead (X : α → MvPolynomial α ℤ) H).coeff γ) := by
-  have e : stableLead z H =
-      map (aeval z : MvPolynomial α ℤ →ₐ[ℤ] F).toRingHom (stableLead (X : α → MvPolynomial α ℤ) H) := by
+    (specialize8 z H).coeff γ = aeval z ((specialize8 (X : α → MvPolynomial α ℤ) H).coeff γ) := by
+  have e : specialize8 z H =
+      map (aeval z : MvPolynomial α ℤ →ₐ[ℤ] F).toRingHom (specialize8 (X : α → MvPolynomial α ℤ) H) := by
     induction H using MvPolynomial.induction_on with
-    | C c => simp [stableLead]
-    | add p q hp hq => simp only [stableLead, map_add] at hp hq ⊢; rw [hp, hq]
+    | C c => simp [specialize8]
+    | add p q hp hq => simp only [specialize8, map_add] at hp hq ⊢; rw [hp, hq]
     | mul_X p l hp =>
-      simp only [stableLead, map_mul] at hp ⊢
+      simp only [specialize8, map_mul] at hp ⊢
       rw [hp]
       cases l <;> simp
   rw [e, coeff_map]
@@ -407,7 +407,7 @@ private theorem exists_low_derivative_nonvanishing {z : α → F} (k : ℕ) (hk 
 omit [CharZero F] in
 theorem exists_small_relation_of_specialize_zero {z : α → F} {H : MvPolynomial (α ⊕ τ) ℤ} (h0 : H ≠ 0)
     (hs : Small2 (fun _ => ()) a H)
-    (hz : stableLead z H = 0) : ∃ G : MvPolynomial α ℤ, G ≠ 0 ∧ Small2 (fun _ => ()) a G ∧
+    (hz : specialize8 z H = 0) : ∃ G : MvPolynomial α ℤ, G ≠ 0 ∧ Small2 (fun _ => ()) a G ∧
       aeval z G = 0 := by
   obtain ⟨m, hm⟩ := exists_coeff_ne_zero h0
   obtain ⟨β, γ, rfl⟩ : ∃ (β : α →₀ ℕ) (γ : τ →₀ ℕ), m = β.sumElim γ :=
@@ -415,13 +415,13 @@ theorem exists_small_relation_of_specialize_zero {z : α → F} {H : MvPolynomia
   obtain ⟨k, hk⟩ := blockHomogeneous_unit_iff.1 hs.1
   have deg (n : α →₀ ℕ) : (n.sumElim γ).degree = n.degree + γ.degree := by
     simp [Finsupp.sumElim_eq_add]
-  have hom : ((stableLead (X : α → MvPolynomial α ℤ) H).coeff γ).IsHomogeneous β.degree := fun n hn => by
+  have hom : ((specialize8 (X : α → MvPolynomial α ℤ) H).coeff γ).IsHomogeneous β.degree := fun n hn => by
     rw [coeff_coeff_specialize_X] at hn
     have h₁ : (n.sumElim γ).degree = k := by_contra fun d => hn (hk.coeff_eq_zero d)
     have h₂ : (β.sumElim γ).degree = k := by_contra fun d => hm (hk.coeff_eq_zero d)
     rw [deg] at h₁ h₂
     exact (DFunLike.congr_fun Finsupp.degree_eq_weight_one n).symm.trans (by omega)
-  refine ⟨(stableLead X H).coeff γ, fun n => hm (by rw [← coeff_coeff_specialize_X, n]; rfl),
+  refine ⟨(specialize8 X H).coeff γ, fun n => hm (by rw [← coeff_coeff_specialize_X, n]; rfl),
     ⟨blockHomogeneous_unit_iff.2 ⟨_, hom⟩, hom.totalDegree_le.trans ?_, fun n => ?_⟩, by
       rw [← coeff_specialize_eq_aeval, hz]; rfl⟩
   · have h₂ : (β.sumElim γ).degree = k := by_contra fun d => hm (hk.coeff_eq_zero d)

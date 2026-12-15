@@ -18,15 +18,15 @@ theorem succ_le_scaled_prime_pow_rpow2 {ε : ℝ} (hε : 0 < ε) {p : ℕ} (hp :
     (k + 1 : ℝ) ≤ (1 + 2 / ε) * ((p : ℝ) ^ k) ^ ε := by
   have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
   have hp0 : (0 : ℝ) < p := by linarith
-  have hlog : Real.log 2 ≤ Real.log p := Real.log_le_log (by norm_num) hp2
+  have hLogTwoLeLogP : Real.log 2 ≤ Real.log p := Real.log_le_log (by norm_num) hp2
   have hL := Real.log_two_gt_d9
-  have hExp : 1 + ε * k * Real.log 2 ≤ ((p : ℝ) ^ k) ^ ε := by
+  have hPrimePowerLower : 1 + ε * k * Real.log 2 ≤ ((p : ℝ) ^ k) ^ ε := by
     rw [← Real.rpow_pow_comm hp0.le, ← Real.rpow_natCast, ← Real.rpow_mul hp0.le, Real.rpow_def_of_pos hp0]
     have := Real.add_one_le_exp (Real.log p * (ε * k))
     have hk : (0 : ℝ) ≤ ε * k := by positivity
-    nlinarith [mul_le_mul_of_nonneg_left hlog hk]
+    nlinarith [mul_le_mul_of_nonneg_left hLogTwoLeLogP hk]
   have h2 : (0 : ℝ) ≤ 2 / ε := by positivity
-  have hKLe4 : (0 : ℝ) ≤ ε * k * Real.log 2 := by
+  have hLogTermNonneg : (0 : ℝ) ≤ ε * k * Real.log 2 := by
     have : (0 : ℝ) ≤ (k : ℝ) := by positivity
     have : (0 : ℝ) < Real.log 2 := by linarith
     positivity
@@ -70,9 +70,9 @@ end DivisorCountBound3
 open DivisorCountBound3 in
 theorem divisor_count_power_bound2 : DivisorCountBound3 := by
   intro ε hε N hN
-  have hNBound : N ≠ 0 := hN.ne'
+  have hNNeZero : N ≠ 0 := hN.ne'
   set C : ℝ := 1 + 2 / ε with hC
-  have hOneLe2 : 1 ≤ C := by
+  have hOneLeC : 1 ≤ C := by
     have : 0 ≤ 2 / ε := by positivity
     linarith
   set s := N.primeFactors
@@ -85,26 +85,26 @@ theorem divisor_count_power_bound2 : DivisorCountBound3 := by
     split_ifs with h
     · exact succ_le_scaled_prime_pow_rpow2 hε hpp _
     · rw [one_mul]; exact succ_le_pow_rpow_of_two_le (not_lt.mp h) _
-  have hPowBound23 : (N : ℝ) ^ ε = ∏ p ∈ s, ((p : ℝ) ^ N.factorization p) ^ ε := by
+  have hRpowFactorization : (N : ℝ) ^ ε = ∏ p ∈ s, ((p : ℝ) ^ N.factorization p) ^ ε := by
     rw [Real.finsetProd_rpow _ _ (fun p _ => by positivity)]
     congr 1
-    conv_lhs => rw [Nat.prod_primeFactors_pow_factorization hNBound]
+    conv_lhs => rw [Nat.prod_primeFactors_pow_factorization hNNeZero]
     push_cast
     rfl
-  have hProdEq2 : ∏ p ∈ s, c p = C ^ (s.filter fun p : ℕ => (p : ℝ) ^ ε < 2).card := by
+  have hProdCEq : ∏ p ∈ s, c p = C ^ (s.filter fun p : ℕ => (p : ℝ) ^ ε < 2).card := by
     simp only [hc]
     rw [Finset.prod_ite]
     simp
   calc (N.divisors.card : ℝ) = ∏ p ∈ s, ((N.factorization p + 1 : ℕ) : ℝ) := by
-        rw [Nat.card_divisors hNBound]; push_cast; rfl
+        rw [Nat.card_divisors hNNeZero]; push_cast; rfl
     _ ≤ ∏ p ∈ s, (c p * ((p : ℝ) ^ N.factorization p) ^ ε) := by
         gcongr with p hp
         exact hfac p hp
-    _ = (∏ p ∈ s, c p) * (N : ℝ) ^ ε := by rw [Finset.prod_mul_distrib, hPowBound23]
+    _ = (∏ p ∈ s, c p) * (N : ℝ) ^ ε := by rw [Finset.prod_mul_distrib, hRpowFactorization]
     _ ≤ divisorBoundConstant ε * (N : ℝ) ^ ε := by
         gcongr
-        rw [hProdEq2, divisorBoundConstant, ← hC, ← Real.rpow_natCast]
-        exact Real.rpow_le_rpow_of_exponent_le hOneLe2
+        rw [hProdCEq, divisorBoundConstant, ← hC, ← Real.rpow_natCast]
+        exact Real.rpow_le_rpow_of_exponent_le hOneLeC
           (card_primes_rpow_lt_two_le hε s (fun p hp => Nat.prime_of_mem_primeFactors hp))
 
 end ArithmeticCore.IntegralPointCounting2.Pair

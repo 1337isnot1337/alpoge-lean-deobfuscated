@@ -54,11 +54,11 @@ def jacobianMatrix : σ ⊕ ν → MvPolynomial ((σ × Fin d) ⊕ (σ ⊕ ν)) 
 omit [Fintype σ] [Fintype ν] in
 theorem combined_equations_bounded (hB : PolynomialBoundProperties) {g : ℕ} (hn : ∀ s, n s ≤ d) (hR : ∀ l, Bounded2 g (R l))
     (hg : 2 * d + 1 ≤ g) (i : σ ⊕ ν) : Bounded2 g (jacobianMatrix d r R n f i) := by
-  have hRename := fun (α β : Type) (P : MvPolynomial α ℤ) => (hB α β g g P 0).2.2.2.2.2.2.2.2.2.1
+  have hBProj := fun (α β : Type) (P : MvPolynomial α ℤ) => (hB α β g g P 0).2.2.2.2.2.2.2.2.2.1
   rcases i with s | u
   · exact (hB _ Unit (2 * d + 1) g (truncatedMonicPoly d (n s) s (Sum.inl s) : MvPolynomial ((σ × Fin d) ⊕ (σ ⊕ ν)) ℤ) 0).1 hg
       (truncatedMonicPoly_bounded d hB (hn s) s _)
-  · exact hRename _ _ _ (hRename _ _ _ (hR _) _) _
+  · exact hBProj _ _ _ (hBProj _ _ _ (hR _) _) _
 
 theorem is_regular_system_at_of_simple_roots {K : Type} [Field K] (p : σ × Fin d → K) (w : σ ⊕ ν → K)
     (hBelowFind : ∀ s, aeval (Sum.elim p w) (truncatedMonicPoly d (n s) s (.inl s)) = 0)
@@ -73,19 +73,19 @@ theorem is_regular_system_at_of_simple_roots {K : Type} [Field K] (p : σ × Fin
   have hinj : ∀ u : ν, Function.Injective (fun o : Option σ => o.elim (Sum.inr u) Sum.inl : Option σ → σ ⊕ ν) := by
     intro u o o' h
     rcases o with _ | s <;> rcases o' with _ | s' <;> simp_all
-  have hPoint4 : ∀ u : ν, (Sum.elim p w ∘ Sum.inr) ∘ (fun o : Option σ => o.elim (Sum.inr u) Sum.inl : Option σ → σ ⊕ ν) =
+  have hCompEq : ∀ u : ν, (Sum.elim p w ∘ Sum.inr) ∘ (fun o : Option σ => o.elim (Sum.inr u) Sum.inl : Option σ → σ ⊕ ν) =
       fun o : Option σ => o.elim (w (.inr u)) (w ∘ .inl) := by
     intro u; funext o; rcases o with _ | s <;> rfl
-  refine ⟨fun i _ => ?_, fun v _ hWitness => ?_⟩
+  refine ⟨fun i _ => ?_, fun v _ hvMem => ?_⟩
   · rw [aeval_subst]
     rcases i with s | u
     · exact hBelowFind s
     · simp only [jacobianMatrix, aeval_rename, Function.comp_assoc]
-      rw [← Function.comp_assoc, hPoint4]
+      rw [← Function.comp_assoc, hCompEq]
       exact hR u
   · have hs : ∀ s, v (.inl s) = 0 := by
       intro s
-      have h := hWitness (.inl s) (by simp)
+      have h := hvMem (.inl s) (by simp)
       rw [Fintype.sum_eq_single (Sum.inl s)] at h
       · rw [key] at h
         exact (mul_eq_zero.mp h).resolve_right (hPDerivNe s)
@@ -97,7 +97,7 @@ theorem is_regular_system_at_of_simple_roots {K : Type} [Field K] (p : σ × Fin
     funext i
     rcases i with s | u
     · exact hs s
-    · have h := hWitness (.inr u) (by simp)
+    · have h := hvMem (.inr u) (by simp)
       have hd : ∀ l : σ ⊕ ν, pderiv (Sum.inr l) (jacobianMatrix d r R n f (.inr u)) =
           rename Sum.inr (pderiv l (rename (fun o : Option σ => o.elim (Sum.inr u) Sum.inl) (R (f u)))) :=
         fun l => pderiv_rename Sum.inr_injective l _
@@ -106,7 +106,7 @@ theorem is_regular_system_at_of_simple_roots {K : Type} [Field K] (p : σ × Fin
         have h2 : pderiv (Sum.inr u) (rename (fun o : Option σ => o.elim (Sum.inr u) Sum.inl) (R (f u))) =
             rename (fun o : Option σ => o.elim (Sum.inr u) Sum.inl) (pderiv none (R (f u))) :=
           pderiv_rename (hinj u) none _
-        rw [h2, aeval_rename, aeval_rename, hPoint4] at h
+        rw [h2, aeval_rename, aeval_rename, hCompEq] at h
         exact (mul_eq_zero.mp h).resolve_right (hR' u)
       · intro l hl
         rcases l with s | u'
@@ -127,9 +127,9 @@ theorem exists_bounded_coordinate_relation {K : Type} [Field K] [CharZero K] {a 
   obtain ⟨P, hPb, hP0, hPe⟩ := hE g K K (σ × Fin d) (σ ⊕ ν) p ∅ (jacobianMatrix d r R n f) (X (.inr t)) w
     (by rw [Fintype.card_sum]; exact hcard) hg (bounded_X h1 _) he
   let e : (∅ : Finset (σ ⊕ ν)) → Fin 0 := fun x => (Finset.notMem_empty _ x.2).elim
-  have heBound2 : Function.Injective e := fun x => (Finset.notMem_empty _ x.2).elim
-  have hOpenEmbedding : Function.Injective (Option.map e) := Option.map_injective heBound2
-  have hm : Function.Injective (Sum.map (id : σ × Fin d → σ × Fin d) (Option.map e)) := Sum.map_injective.2 ⟨Function.injective_id, hOpenEmbedding⟩
+  have hEInj : Function.Injective e := fun x => (Finset.notMem_empty _ x.2).elim
+  have hOptionInj : Function.Injective (Option.map e) := Option.map_injective hEInj
+  have hm : Function.Injective (Sum.map (id : σ × Fin d → σ × Fin d) (Option.map e)) := Sum.map_injective.2 ⟨Function.injective_id, hOptionInj⟩
   refine ⟨rename (Sum.map (id : σ × Fin d → σ × Fin d) (Option.map e)) P, bounded_rename_of_injective6 hm hPb, ?_, ?_⟩
   · have hs : ∀ Q : MvPolynomial ((σ × Fin d) ⊕ Option (∅ : Finset (σ ⊕ ν))) ℤ,
         subst p (rename (Sum.map (id : σ × Fin d → σ × Fin d) (Option.map e)) Q) = rename (Option.map e) (subst p Q) := by
@@ -143,7 +143,7 @@ theorem exists_bounded_coordinate_relation {K : Type} [Field K] [CharZero K] {a 
         rcases i with k | o <;> simp
     rw [hs]
     intro h0
-    exact hP0 (rename_injective _ hOpenEmbedding (by rw [h0, map_zero]))
+    exact hP0 (rename_injective _ hOptionInj (by rw [h0, map_zero]))
   · rw [aeval_subst] at hPe
     rw [aeval_rename]
     convert hPe using 3

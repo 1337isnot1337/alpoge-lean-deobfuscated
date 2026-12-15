@@ -35,7 +35,7 @@ theorem periodHom_apply
 
 theorem exists_torsion_multiple_of_period
     (hconst : ∀ γ ∈ Γ, ∀ τ τ' : ℍ, Φ (γ • τ) - Φ τ = Φ (γ • τ') - Φ τ') (B : ℝ)
-    (hCount : ∀ (t : ℕ) (δ : Fin t → SL(2, ℤ)), (∀ i, δ i ∈ Γ) →
+    (hDistinctBound2 : ∀ (t : ℕ) (δ : Fin t → SL(2, ℤ)), (∀ i, δ i ∈ Γ) →
       (∀ i j, Φ (δ i • I) - Φ (δ j • I) ∈ Λ → i = j) → (t : ℝ) ≤ B) :
     ∃ t : ℕ, 1 ≤ t ∧ (t : ℝ) ≤ B ∧ ∀ γ ∈ Γ, ∀ τ : ℍ, (t : ℂ) * (Φ (γ • τ) - Φ τ) ∈ Λ := by
   set χ := periodHom Φ Γ Λ hconst
@@ -47,7 +47,7 @@ theorem exists_torsion_multiple_of_period
       obtain ⟨g, hg⟩ := hs x.2
       exact ⟨Additive.toMul g, hg⟩
     choose g hg using hpre
-    refine hCount s.card (fun i => (g (s.equivFin.symm i) : SL(2, ℤ))) (fun i => (g _).2) ?_
+    refine hDistinctBound2 s.card (fun i => (g (s.equivFin.symm i) : SL(2, ℤ))) (fun i => (g _).2) ?_
     intro i j hij
     have h0 : Λ.mkQ (Φ ((g (s.equivFin.symm i) : SL(2, ℤ)) • I) -
         Φ ((g (s.equivFin.symm j) : SL(2, ℤ)) • I)) = 0 := by
@@ -60,41 +60,41 @@ theorem exists_torsion_multiple_of_period
       ring
     rw [hg, hg, sub_eq_zero] at hsub
     exact s.equivFin.symm.injective (Subtype.ext hsub)
-  have hFinite28 : (H : Set (ℂ ⧸ Λ)).Finite := by
+  have hFinite : (H : Set (ℂ ⧸ Λ)).Finite := by
     by_contra hinf
     obtain ⟨s, hs, hcard⟩ := Set.Infinite.exists_subset_card_eq hinf (⌈B⌉₊ + 1)
     have h1 := hfin s hs
     rw [hcard] at h1
     push_cast at h1
     linarith [Nat.le_ceil B]
-  have : Finite H := hFinite28.to_subtype
+  have : Finite H := hFinite.to_subtype
   refine ⟨Nat.card H, Nat.card_pos, ?_, ?_⟩
   · rw [show Nat.card H = Nat.card (H : Set (ℂ ⧸ Λ)) from rfl,
-      Nat.card_eq_card_finite_toFinset hFinite28]
+      Nat.card_eq_card_finite_toFinset hFinite]
     exact hfin _ (by simp)
   · intro γ hγ τ
     rw [hconst γ hγ τ I, ← nsmul_eq_mul, ← Submodule.Quotient.mk_eq_zero, ← Submodule.mkQ_apply,
       map_nsmul]
     have hmem : χ (Additive.ofMul ⟨γ, hγ⟩) ∈ H := AddMonoidHom.mem_range.mpr ⟨_, rfl⟩
-    have hVanish2 := congrArg Subtype.val (card_nsmul_eq_zero' (G := H) (x := ⟨_, hmem⟩))
-    rw [AddSubgroup.coe_nsmul, AddSubgroup.coe_zero] at hVanish2
-    exact hVanish2
+    have hNsmul := congrArg Subtype.val (card_nsmul_eq_zero' (G := H) (x := ⟨_, hmem⟩))
+    rw [AddSubgroup.coe_nsmul, AddSubgroup.coe_zero] at hNsmul
+    exact hNsmul
 
 end PeriodModularSymbolBound
 
 theorem period_modular_symbol_bound : PeriodModularSymbolBound := by
-  intro hClassBound2 hScaleExists hEichler2
+  intro hClassBound2 hScaleExists hFinal
   obtain ⟨C, hC⟩ := hClassBound2
   refine ⟨60 * C, ?_⟩
-  intro W L M f a hΔ hL hM hIntegralScale hCoeffs2
-  obtain ⟨m, hm1, hmLower, hm⟩ := hScaleExists W M f a hM hIntegralScale hCoeffs2
-  have hconst := (hEichler2 M f a hM hCoeffs2).2.2.1
-  obtain ⟨t, htLower, hSumLe2, ht⟩ := PeriodModularSymbolBound.exists_torsion_multiple_of_period (eichlerIntegral a) (Gamma1 M) L.lattice
+  intro W L M f a hΔ hL hM hIntegralScale hCoeffs
+  obtain ⟨m, hm1, hmLower, hm⟩ := hScaleExists W M f a hM hIntegralScale hCoeffs
+  have hconst := (hFinal M f a hM hCoeffs).2.2.1
+  obtain ⟨t, htPos, htMem, ht⟩ := PeriodModularSymbolBound.exists_torsion_multiple_of_period (eichlerIntegral a) (Gamma1 M) L.lattice
     (fun γ hγ => hconst γ (Gamma1_in_Gamma0 M hγ)) (C * log (2 * M))
-    (fun t δ hδ hinj => hC W L M M f a hΔ hL hM dvd_rfl hIntegralScale hCoeffs2 t δ hδ hinj)
+    (fun t δ hδ hinj => hC W L M M f a hΔ hL hM dvd_rfl hIntegralScale hCoeffs t δ hδ hinj)
   refine ⟨m * t, Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega)), ?_, ?_⟩
   · have hm' : (m : ℝ) ≤ 60 := by exact_mod_cast hmLower
-    have hPos12 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
+    have htNonneg : (0 : ℝ) ≤ t := Nat.cast_nonneg t
     push_cast
     nlinarith
   · intro γ hγ τ

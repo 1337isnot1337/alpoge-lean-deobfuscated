@@ -96,14 +96,14 @@ theorem contains_sl_two_of_rel_index_lt (hT : GLTwoSubgroupDichotomy) {p : ℕ} 
     rw [Subgroup.normalCore_eq_ker, Subgroup.index_ker, Subgroup.index_eq_card, ← Nat.card_perm]
     exact Subgroup.card_subgroup_dvd_card _
   have hNotDvd : p ∣ Nat.card K.normalCore := by
-    have hProj5 := prime_dvd_card_sl_two p
-    rw [← K.normalCore.card_mul_index] at hProj5
-    rcases (Nat.Prime.dvd_mul hpp).1 hProj5 with h1 | h1
+    have hDvdCard := prime_dvd_card_sl_two p
+    rw [← K.normalCore.card_mul_index] at hDvdCard
+    rcases (Nat.Prime.dvd_mul hpp).1 hDvdCard with h1 | h1
     · exact h1
     · exact absurd ((Nat.Prime.dvd_factorial hpp).1 (h1.trans hDivisibility3)) (not_le.2 hKBound17)
-  have hProj5 : p ∣ Nat.card (K.normalCore.map Matrix.SpecialLinearGroup.toGL) := by
+  have hDvdCard : p ∣ Nat.card (K.normalCore.map Matrix.SpecialLinearGroup.toGL) := by
     rwa [Subgroup.card_map_of_injective Matrix.SpecialLinearGroup.toGL_injective]
-  rcases hT p _ hProj5 with ⟨v, hWitness, hfix⟩ | imported_bound_spec
+  rcases hT p _ hDvdCard with ⟨v, hWitness, hfix⟩ | hMemMap2
   · exfalso
     have hsq : ∀ x ∈ K.normalCore, x * x = 1 := by
       intro x hx
@@ -127,7 +127,7 @@ theorem contains_sl_two_of_rel_index_lt (hT : GLTwoSubgroupDichotomy) {p : ℕ} 
     have := Nat.le_of_dvd two_pos h2
     omega
   · intro g
-    obtain ⟨y, hy, hyg⟩ := Subgroup.mem_map.1 (imported_bound_spec g)
+    obtain ⟨y, hy, hyg⟩ := Subgroup.mem_map.1 (hMemMap2 g)
     rw [← Matrix.SpecialLinearGroup.toGL_injective hyg]
     exact K.normalCore_le hy
 

@@ -47,16 +47,16 @@ theorem logRatio_rational_const_mul (hm : RatioClosureRules) {f : ∀ π, Valued
     (hc : ShiftChainCondition c) (hn : ShiftChainCondition n) (hi : ∀ π, n π ≠ 0 ∧ ∃ a : ℤ, n π * c π = a) :
     IsLogRatioDefinable V fun π τ => c π * f π τ := by
   obtain ⟨m, g, t, hg, p, e⟩ := exists_log_repr h
-  have hTauFixTwo : ShiftChainCondition fun π => (n π : ℝ) * c π := hn.nat_cast_real.real_mul hc
+  have hShiftChain : ShiftChainCondition fun π => (n π : ℝ) * c π := hn.nat_cast_real.real_mul hc
   refine logRatio_of_log (n := fun π => n π * (m π + 1) - 1) (hn.mul (t.add (.const 1))).sub2
-    (hm.mul (hm.pow hg hTauFixTwo.nat_ceil) (hm.pow (hm.inv hg) hTauFixTwo.neg2.nat_ceil))
+    (hm.mul (hm.pow hg hShiftChain.nat_ceil) (hm.pow (hm.inv hg) hShiftChain.neg2.nat_ceil))
     (fun π τ => mul_pos (pow_pos (p π τ) _) (pow_pos (inv_pos.2 (p π τ)) _)) fun π τ => ?_
-  obtain ⟨hnNonneg, a, ha⟩ := hi π
+  obtain ⟨hiSpec, a, ha⟩ := hi π
   have hk : (⌈(n π : ℝ) * c π⌉₊ : ℝ) - (⌈-((n π : ℝ) * c π)⌉₊ : ℝ) = (n π : ℝ) * c π := by
     rw [ha, ← Int.cast_neg, Nat.ceil_intCast, Nat.ceil_intCast]
     exact_mod_cast Int.toNat_sub_toNat_neg a
   have hN : ((n π * (m π + 1) - 1 : ℕ) : ℝ) + 1 = (n π : ℝ) * ((m π : ℝ) + 1) := by
-    have : 1 ≤ n π * (m π + 1) := Nat.one_le_iff_ne_zero.2 (mul_ne_zero hnNonneg (Nat.succ_ne_zero _))
+    have : 1 ≤ n π * (m π + 1) := Nat.one_le_iff_ne_zero.2 (mul_ne_zero hiSpec (Nat.succ_ne_zero _))
     rw [← Nat.cast_add_one, Nat.sub_add_cancel this]
     push_cast
     ring
@@ -78,16 +78,16 @@ theorem logRatio_max (hm : RatioClosureRules) {f₁ f₂ : ∀ π, ValuedPoint (
 theorem logRatio_iInf (ha : AlgebraicClosureRules) (hm : RatioClosureRules) {I : P → Type} {f : ∀ π, ValuedPoint (V π) → I π → ℝ} (hI : IsAdmissible8 I)
     (hf : IsLogRatioDefinable (fun p : Σ π, I π => V p.1) fun p τ => f p.1 τ p.2) : IsLogRatioDefinable V fun π τ => ⨅ i, f π τ i := by
   obtain ⟨n, g, t, hg, p, e⟩ := exists_log_repr hf
-  obtain ⟨c, hScaledBound, hc⟩ := t.exists_uniform_sigma_size_bound
-  have param_M_bounded : ShiftChainCondition fun π => (c π + 1).factorial := (hScaledBound.add (.const 1)).factorial2
-  have hq : ShiftChainCondition fun q : (Σ π, I π) => (c q.1 + 1).factorial / (n q + 1) := (param_M_bounded.comp (ShiftChainCondition.sigma2 .id')).isBetweenAt_of_affine
+  obtain ⟨c, hcChain, hc⟩ := t.exists_uniform_sigma_size_bound
+  have hFactChain : ShiftChainCondition fun π => (c π + 1).factorial := (hcChain.add (.const 1)).factorial2
+  have hq : ShiftChainCondition fun q : (Σ π, I π) => (c q.1 + 1).factorial / (n q + 1) := (hFactChain.comp (ShiftChainCondition.sigma2 .id')).isBetweenAt_of_affine
   have hG := hm.pow hg hq
   have hH := (hm.many (f := fun π τ i => g ⟨π, i⟩ τ ^ ((c π + 1).factorial / (n ⟨π, i⟩ + 1))) hI (by
     intro P' _ ρ t' i
     exact hm.pull hG (ρ := fun π => (⟨ρ π, i π⟩ : Σ π, I π)) (t'.sigma_mk i))).2.1
   have hE : IsRatioOfValuationSuprema V fun π τ => τ.v ((if IsEmpty (I π) then 1 else 0 : ℕ) : τ.k) :=
     hm.atom (ha.nat ((ShiftChainCondition.const 1).of_le2 fun π => by split_ifs <;> simp))
-  refine logRatio_of_log (n := fun π => (c π + 1).factorial - 1) param_M_bounded.sub2 (hm.max hH hE) (fun π τ => ?_) fun π τ => ?_
+  refine logRatio_of_log (n := fun π => (c π + 1).factorial - 1) hFactChain.sub2 (hm.max hH hE) (fun π τ => ?_) fun π τ => ?_
   · by_cases h0 : IsEmpty (I π)
     · refine lt_max_of_lt_right ?_
       rw [if_pos h0]
@@ -108,10 +108,10 @@ theorem logRatio_iInf (ha : AlgebraicClosureRules) (hm : RatioClosureRules) {I :
       have hPowPos : ∀ i, 0 < g ⟨π, i⟩ τ ^ ((c π + 1).factorial / (n ⟨π, i⟩ + 1)) := fun i => pow_pos (p ⟨π, i⟩ τ) _
       have key : ∀ i, ((c π + 1).factorial : ℝ) * f π τ i =
           Real.log (g ⟨π, i⟩ τ ^ ((c π + 1).factorial / (n ⟨π, i⟩ + 1))) := fun i => by
-        have chartData4 : ((n ⟨π, i⟩ : ℝ) + 1) * f π τ i = Real.log (g ⟨π, i⟩ τ) := e ⟨π, i⟩ τ
+        have hLogEq : ((n ⟨π, i⟩ : ℝ) + 1) * f π τ i = Real.log (g ⟨π, i⟩ τ) := e ⟨π, i⟩ τ
         have hd : n ⟨π, i⟩ + 1 ∣ (c π + 1).factorial :=
           Nat.dvd_factorial (Nat.succ_pos _) (Nat.succ_le_succ (hc π i))
-        rw [Real.log_pow, ← chartData4, ← mul_assoc]
+        rw [Real.log_pow, ← hLogEq, ← mul_assoc]
         congr 1
         rw [← Nat.cast_add_one, ← Nat.cast_mul, Nat.div_mul_cancel hd]
       rw [Real.mul_iInf_of_nonneg (Nat.cast_nonneg _), iInf_congr key, iInf_log _ hPowPos, if_neg h0, Nat.cast_zero,

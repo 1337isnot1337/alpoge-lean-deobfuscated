@@ -42,13 +42,13 @@ theorem galois_invariant_sum_algebraic_holds : GaloisInvariantSumAlgebraic := by
   set s : AlgebraicNumbers2 := ∑ t : ZMod p, (6 * x h (t • ν) ^ 2 - (u : AlgebraicNumbers2) / 2) with hsDef2
   have hs : s ∈ L := by
     rw [← InfiniteGalois.fixedField_fixingSubgroup L, IntermediateField.mem_fixedField_iff]
-    intro σ hLAux5
-    obtain ⟨g, hgA, hgu, hg⟩ := hσ σ hLAux5
-    obtain ⟨c, hc, hNuEquivariant⟩ := eigenvector_of_stabilizer_unit hν hgA hgu
-    have hSigmaBound : σ (u : AlgebraicNumbers2) = u := (IntermediateField.mem_fixingSubgroup_iff _ _).1 hLAux5 _ u.2
-    have hSigmaEq2 : ∀ t : ZMod p, σ (x h (t • ν)) = x h (t • c • ν) := fun t => by
-      rw [(hg h _).1, Matrix.smul_vecMul, hNuEquivariant]
-    simp only [hsDef2, map_sum, map_sub, map_mul, map_pow, map_div₀, map_ofNat, hSigmaBound, hSigmaEq2]
+    intro σ hSigma
+    obtain ⟨g, hgA, hgu, hg⟩ := hσ σ hSigma
+    obtain ⟨c, hc, hcSpec⟩ := eigenvector_of_stabilizer_unit hν hgA hgu
+    have hSigmaU : σ (u : AlgebraicNumbers2) = u := (IntermediateField.mem_fixingSubgroup_iff _ _).1 hSigma _ u.2
+    have hSigmaX : ∀ t : ZMod p, σ (x h (t • ν)) = x h (t • c • ν) := fun t => by
+      rw [(hg h _).1, Matrix.smul_vecMul, hcSpec]
+    simp only [hsDef2, map_sum, map_sub, map_mul, map_pow, map_div₀, map_ofNat, hSigmaU, hSigmaX]
     exact sum_smul_line_invariant ν c hc fun a => 6 * x h a ^ 2 - (u : AlgebraicNumbers2) / 2
   refine ⟨⟨s, hs⟩, ?_⟩
   simp only [hsDef2]

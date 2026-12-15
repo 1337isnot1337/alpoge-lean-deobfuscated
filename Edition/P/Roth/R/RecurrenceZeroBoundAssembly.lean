@@ -11,24 +11,24 @@ public import P.Roth.S.SkolemProblemSpecifications
 
 namespace ArithmeticCore.Roth2.Subspace2
 
-theorem recurrence_bound_of_hypotheses (hPullZero : ExpPolySumUniquenessSpec)
-    (hPullAux : PolyExpRecurrenceSolutionSpec) (hMain6 : RecSeqCharAndUniquenessSpec) (hRoot : CharRootIntegralHouseBoundSpec)
-    (hEval18 : ExpPolyInterpolationFromUnique) (hEvalConv : RecSeqExpPolyReprReduction) (hEvalAux22 : IntRootHouseBoundSpec)
-    (hBetaPowLe2 : FormHeightLeLogHouseSpec) (hSplit4 : ExpPolyNondegenSubseqSpec) (hDerivedCondition : ExpPolyResidueCollapseReduction)
-    (hInitialStep3 : LastNonzeroZerosPeriodicReduction) (hAddStep : RecSeqTrailingZeroShiftSpec) (hFixedPt : SkolemPeriodicZeroBoundReduction)
+theorem recurrence_bound_of_hypotheses (hSumUnique : ExpPolySumUniquenessSpec)
+    (hPullAux : PolyExpRecurrenceSolutionSpec) (hCharUnique : RecSeqCharAndUniquenessSpec) (hRoot : CharRootIntegralHouseBoundSpec)
+    (hEval18 : ExpPolyInterpolationFromUnique) (hReprReduction : RecSeqExpPolyReprReduction) (hEvalAux22 : IntRootHouseBoundSpec)
+    (hHeightLog : FormHeightLeLogHouseSpec) (hNondegen2 : ExpPolyNondegenSubseqSpec) (hResidueCollapse : ExpPolyResidueCollapseReduction)
+    (hInitialStep3 : LastNonzeroZerosPeriodicReduction) (hTrailingZero : RecSeqTrailingZeroShiftSpec) (hPeriodicBound : SkolemPeriodicZeroBoundReduction)
     (A : ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ) : SkolemPeriodicBoundFromAux A C := fun hA hC =>
-  hFixedPt A C hAddStep <| hInitialStep3 A C (hEvalConv hPullAux hMain6 hRoot (hEval18 hPullZero)) <|
-    hDerivedCondition A C hEvalAux22 hBetaPowLe2 hSplit4 hA hC
+  hPeriodicBound A C hTrailingZero <| hInitialStep3 A C (hReprReduction hPullAux hCharUnique hRoot (hEval18 hSumUnique)) <|
+    hResidueCollapse A C hEvalAux22 hHeightLog hNondegen2 hA hC
 
-theorem recurrence_bound_with_modular (hPullZero : ExpPolySumUniquenessSpec)
-    (hPullAux : PolyExpRecurrenceSolutionSpec) (hMain6 : RecSeqCharAndUniquenessSpec) (hRoot : CharRootIntegralHouseBoundSpec)
-    (hEval18 : ExpPolyInterpolationFromUnique) (hEvalConv : RecSeqExpPolyReprReduction) (hEvalAux22 : IntRootHouseBoundSpec)
-    (hBetaPowLe2 : FormHeightLeLogHouseSpec) (hSplit4 : ExpPolyNondegenSubseqSpec) (hDerivedCondition : ExpPolyResidueCollapseReduction)
-    (hInitialStep3 : LastNonzeroZerosPeriodicReduction) (hAddStep : RecSeqTrailingZeroShiftSpec) (hFixedPt : SkolemPeriodicZeroBoundReduction)
-    (hModular : SkolemBoundOfPeriodicZerosSpec) (A : ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ) :
+theorem recurrence_bound_with_modular (hSumUnique : ExpPolySumUniquenessSpec)
+    (hPullAux : PolyExpRecurrenceSolutionSpec) (hCharUnique : RecSeqCharAndUniquenessSpec) (hRoot : CharRootIntegralHouseBoundSpec)
+    (hEval18 : ExpPolyInterpolationFromUnique) (hReprReduction : RecSeqExpPolyReprReduction) (hEvalAux22 : IntRootHouseBoundSpec)
+    (hHeightLog : FormHeightLeLogHouseSpec) (hNondegen2 : ExpPolyNondegenSubseqSpec) (hResidueCollapse : ExpPolyResidueCollapseReduction)
+    (hInitialStep3 : LastNonzeroZerosPeriodicReduction) (hTrailingZero : RecSeqTrailingZeroShiftSpec) (hPeriodicBound : SkolemPeriodicZeroBoundReduction)
+    (hBoundOfPeriodic : SkolemBoundOfPeriodicZerosSpec) (A : ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ) :
     SkolemBoundFromAux A C := fun hA hC =>
-  hModular _ _ (recurrence_bound_of_hypotheses hPullZero hPullAux hMain6 hRoot hEval18 hEvalConv
-    hEvalAux22 hBetaPowLe2 hSplit4 hDerivedCondition hInitialStep3 hAddStep hFixedPt A C hA hC)
+  hBoundOfPeriodic _ _ (recurrence_bound_of_hypotheses hSumUnique hPullAux hCharUnique hRoot hEval18 hReprReduction
+    hEvalAux22 hHeightLog hNondegen2 hResidueCollapse hInitialStep3 hTrailingZero hPeriodicBound A C hA hC)
 
 private theorem computable_curry_three {A : ℕ × ℕ × ℕ → ℕ} (hA : Computable A) :
     Computable fun q : ℕ × ℕ × ℕ => (fun n e d => A (n, e, d)) q.1 q.2.1 q.2.2 :=
@@ -38,43 +38,43 @@ private theorem computable_curry_two {C : ℕ × ℕ → ℕ} (hC : Computable C
     Computable fun q : ℕ × ℕ => (fun n d => C (n, d)) q.1 q.2 :=
   hC.of_eq fun _ => rfl
 
-theorem recurrence_bound_computable (hPullZero : ExpPolySumUniquenessSpec)
-    (hPullAux : PolyExpRecurrenceSolutionSpec) (hMain6 : RecSeqCharAndUniquenessSpec) (hRoot : CharRootIntegralHouseBoundSpec)
-    (hEval18 : ExpPolyInterpolationFromUnique) (hEvalConv : RecSeqExpPolyReprReduction) (hEvalAux22 : IntRootHouseBoundSpec)
-    (hBetaPowLe2 : FormHeightLeLogHouseSpec) (hSplit4 : ExpPolyNondegenSubseqSpec) (hDerivedCondition : ExpPolyResidueCollapseReduction)
-    (hInitialStep3 : LastNonzeroZerosPeriodicReduction) (hAddStep : RecSeqTrailingZeroShiftSpec) (hFixedPt : SkolemPeriodicZeroBoundReduction)
-    (hModular : SkolemBoundOfPeriodicZerosSpec) (hComp : SkolemBoundsComputableSpec) : SkolemBoundExistsFromAux := by
-  rintro ⟨A, hCeilBound3, hA⟩ ⟨C, hCAux, hC⟩
+theorem recurrence_bound_computable (hSumUnique : ExpPolySumUniquenessSpec)
+    (hPullAux : PolyExpRecurrenceSolutionSpec) (hCharUnique : RecSeqCharAndUniquenessSpec) (hRoot : CharRootIntegralHouseBoundSpec)
+    (hEval18 : ExpPolyInterpolationFromUnique) (hReprReduction : RecSeqExpPolyReprReduction) (hEvalAux22 : IntRootHouseBoundSpec)
+    (hHeightLog : FormHeightLeLogHouseSpec) (hNondegen2 : ExpPolyNondegenSubseqSpec) (hResidueCollapse : ExpPolyResidueCollapseReduction)
+    (hInitialStep3 : LastNonzeroZerosPeriodicReduction) (hTrailingZero : RecSeqTrailingZeroShiftSpec) (hPeriodicBound : SkolemPeriodicZeroBoundReduction)
+    (hBoundOfPeriodic : SkolemBoundOfPeriodicZerosSpec) (hComp : SkolemBoundsComputableSpec) : SkolemBoundExistsFromAux := by
+  rintro ⟨A, hAComp, hA⟩ ⟨C, hCComp, hC⟩
   exact ⟨zeroSearchCutoff (fun n e d => A (n, e, d)) (fun n d => C (n, d)),
     (hComp (fun n e d => A (n, e, d)) (fun n d => C (n, d))
-      (computable_curry_three hCeilBound3) (computable_curry_two hCAux)).2.2,
-    recurrence_bound_with_modular hPullZero hPullAux hMain6 hRoot hEval18 hEvalConv hEvalAux22 hBetaPowLe2 hSplit4
-      hDerivedCondition hInitialStep3 hAddStep hFixedPt hModular _ _ hA hC⟩
+      (computable_curry_three hAComp) (computable_curry_two hCComp)).2.2,
+    recurrence_bound_with_modular hSumUnique hPullAux hCharUnique hRoot hEval18 hReprReduction hEvalAux22 hHeightLog hNondegen2
+      hResidueCollapse hInitialStep3 hTrailingZero hPeriodicBound hBoundOfPeriodic _ _ hA hC⟩
 
-theorem recurrence_effective_with_heights (hPullZero : ExpPolySumUniquenessSpec)
-    (hPullAux : PolyExpRecurrenceSolutionSpec) (hMain6 : RecSeqCharAndUniquenessSpec) (hRoot : CharRootIntegralHouseBoundSpec)
-    (hEval18 : ExpPolyInterpolationFromUnique) (hEvalConv : RecSeqExpPolyReprReduction) (hEvalAux22 : IntRootHouseBoundSpec)
-    (hBetaPowLe2 : FormHeightLeLogHouseSpec) (hSplit4 : ExpPolyNondegenSubseqSpec) (hDerivedCondition : ExpPolyResidueCollapseReduction)
-    (hInitialStep3 : LastNonzeroZerosPeriodicReduction) (hAddStep : RecSeqTrailingZeroShiftSpec) (hFixedPt : SkolemPeriodicZeroBoundReduction)
-    (hModular : SkolemBoundOfPeriodicZerosSpec) (hComp : SkolemBoundsComputableSpec)
+theorem recurrence_effective_with_heights (hSumUnique : ExpPolySumUniquenessSpec)
+    (hPullAux : PolyExpRecurrenceSolutionSpec) (hCharUnique : RecSeqCharAndUniquenessSpec) (hRoot : CharRootIntegralHouseBoundSpec)
+    (hEval18 : ExpPolyInterpolationFromUnique) (hReprReduction : RecSeqExpPolyReprReduction) (hEvalAux22 : IntRootHouseBoundSpec)
+    (hHeightLog : FormHeightLeLogHouseSpec) (hNondegen2 : ExpPolyNondegenSubseqSpec) (hResidueCollapse : ExpPolyResidueCollapseReduction)
+    (hInitialStep3 : LastNonzeroZerosPeriodicReduction) (hTrailingZero : RecSeqTrailingZeroShiftSpec) (hPeriodicBound : SkolemPeriodicZeroBoundReduction)
+    (hBoundOfPeriodic : SkolemBoundOfPeriodicZerosSpec) (hComp : SkolemBoundsComputableSpec)
     (listHeight2 : RecSeqListComputableSpec) (hHeightAux26 : SkolemDecidableOfBoundSpec) : SkolemDecidableFromAux :=
   fun hA hC => by
-    obtain ⟨B, hBc, hB⟩ := recurrence_bound_computable hPullZero hPullAux hMain6 hRoot hEval18 hEvalConv
-      hEvalAux22 hBetaPowLe2 hSplit4 hDerivedCondition hInitialStep3 hAddStep hFixedPt hModular hComp hA hC
+    obtain ⟨B, hBc, hB⟩ := recurrence_bound_computable hSumUnique hPullAux hCharUnique hRoot hEval18 hReprReduction
+      hEvalAux22 hHeightLog hNondegen2 hResidueCollapse hInitialStep3 hTrailingZero hPeriodicBound hBoundOfPeriodic hComp hA hC
     exact hHeightAux26 listHeight2 B hBc hB
 
-theorem recurrence_effective_with_columns (hPullZero : ExpPolySumUniquenessSpec)
-    (hPullAux : PolyExpRecurrenceSolutionSpec) (hMain6 : RecSeqCharAndUniquenessSpec) (hRoot : CharRootIntegralHouseBoundSpec)
-    (hEval18 : ExpPolyInterpolationFromUnique) (hEvalConv : RecSeqExpPolyReprReduction) (hEvalAux22 : IntRootHouseBoundSpec)
-    (hBetaPowLe2 : FormHeightLeLogHouseSpec) (hSplit4 : ExpPolyNondegenSubseqSpec) (hDerivedCondition : ExpPolyResidueCollapseReduction)
-    (hInitialStep3 : LastNonzeroZerosPeriodicReduction) (hAddStep : RecSeqTrailingZeroShiftSpec) (hFixedPt : SkolemPeriodicZeroBoundReduction)
+theorem recurrence_effective_with_columns (hSumUnique : ExpPolySumUniquenessSpec)
+    (hPullAux : PolyExpRecurrenceSolutionSpec) (hCharUnique : RecSeqCharAndUniquenessSpec) (hRoot : CharRootIntegralHouseBoundSpec)
+    (hEval18 : ExpPolyInterpolationFromUnique) (hReprReduction : RecSeqExpPolyReprReduction) (hEvalAux22 : IntRootHouseBoundSpec)
+    (hHeightLog : FormHeightLeLogHouseSpec) (hNondegen2 : ExpPolyNondegenSubseqSpec) (hResidueCollapse : ExpPolyResidueCollapseReduction)
+    (hInitialStep3 : LastNonzeroZerosPeriodicReduction) (hTrailingZero : RecSeqTrailingZeroShiftSpec) (hPeriodicBound : SkolemPeriodicZeroBoundReduction)
     (hComp : SkolemBoundsComputableSpec) (listHeight2 : RecSeqListComputableSpec)
-    (hInitialColumn : SkolemZeroSetOfPeriodicSpec) : SkolemZeroSetFromAux := by
-  rintro ⟨A, hCeilBound3, hA⟩ ⟨C, hCAux, hC⟩
+    (hEffective6 : SkolemZeroSetOfPeriodicSpec) : SkolemZeroSetFromAux := by
+  rintro ⟨A, hAComp, hA⟩ ⟨C, hCComp, hC⟩
   have hc := hComp (fun n e d => A (n, e, d)) (fun n d => C (n, d))
-      (computable_curry_three hCeilBound3) (computable_curry_two hCAux)
-  exact hInitialColumn listHeight2 _ _ hc.1 hc.2.1
-    (recurrence_bound_of_hypotheses hPullZero hPullAux hMain6 hRoot hEval18 hEvalConv hEvalAux22
-      hBetaPowLe2 hSplit4 hDerivedCondition hInitialStep3 hAddStep hFixedPt _ _ hA hC)
+      (computable_curry_three hAComp) (computable_curry_two hCComp)
+  exact hEffective6 listHeight2 _ _ hc.1 hc.2.1
+    (recurrence_bound_of_hypotheses hSumUnique hPullAux hCharUnique hRoot hEval18 hReprReduction hEvalAux22
+      hHeightLog hNondegen2 hResidueCollapse hInitialStep3 hTrailingZero hPeriodicBound _ _ hA hC)
 
 end ArithmeticCore.Roth2.Subspace2

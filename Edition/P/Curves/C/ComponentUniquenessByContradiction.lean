@@ -13,20 +13,20 @@ namespace ArithmeticCore.SmoothCurveData
 open MilnorWood2
 
 theorem components_agree_by_contradiction : ValuationUniquenessOfReducedBounds := by
-  intro _ hPairs hScoreBound hDetermined2 hPD M Γ Γ'
+  intro _ hPairs hScoreBound hDetermined hPD M Γ Γ'
   by_contra hNonzero
   obtain ⟨t, ht, hfd⟩ := M.function.1
-  obtain ⟨Z⟩ := hDetermined2 M Γ t ht
-  obtain ⟨Z'⟩ := hDetermined2 M Γ' t ht
+  obtain ⟨Z⟩ := hDetermined M Γ t ht
+  obtain ⟨Z'⟩ := hDetermined M Γ' t ht
   have h1 := (hPD M Γ t Z ht).1
   have h2 := (hPD M Γ' t Z' ht).1
   let sumFamily2 : (Z.S ⊕ Z'.S) → RelativeHeightBounds M := Sum.elim (fun _ => Γ) (fun _ => Γ')
-  let IsQuadraticBound : ∀ i, ValuationSubring (sumFamily2 i).L := fun i =>
+  let valRing : ∀ i, ValuationSubring (sumFamily2 i).L := fun i =>
     Sum.rec (motive := fun i => ValuationSubring (sumFamily2 i).L) (fun q => q.1) (fun q => q.1) i
   let Af : (Z.S ⊕ Z'.S) → Subalgebra M.O M.K := Sum.elim (fun q => Z.A q.1) (fun q => Z'.A q.1)
-  let atomEval : ∀ i, (sumFamily2 i).V := fun i =>
+  let basePoint : ∀ i, (sumFamily2 i).V := fun i =>
     Sum.rec (motive := fun i => (sumFamily2 i).V) (fun q => Z.t q.1) (fun q => Z'.t q.1) i
-  have hGerm3 : ∀ i, IsComponentGerm (sumFamily2 i) (IsQuadraticBound i) (Af i) ∧ GeneratesPoleIdeal t (Af i) (atomEval i).1 := by
+  have hFamilySpec : ∀ i, IsComponentGerm (sumFamily2 i) (valRing i) (Af i) ∧ GeneratesPoleIdeal t (Af i) (basePoint i).1 := by
     rintro (q | q)
     · exact Z.germ q.1 (Z.divisor.1 q.1 q.2)
     · exact Z'.germ q.1 (Z'.divisor.1 q.1 q.2)
@@ -46,15 +46,13 @@ theorem components_agree_by_contradiction : ValuationUniquenessOfReducedBounds :
       have : Z'.A q.1 = Z'.A q'.1 := h
       rw [this, e2] at e1
       exact congrArg Sum.inr (Subtype.ext (SetLike.coe_injective e1.symm))
-  have hle := hScoreBound M (Z.S ⊕ Z'.S) sumFamily2 IsQuadraticBound Af t (fun i => (hGerm3 i).1) hinj ht atomEval
-    (fun i => (hGerm3 i).2)
+  have hle := hScoreBound M (Z.S ⊕ Z'.S) sumFamily2 valRing Af t (fun i => (hFamilySpec i).1) hinj ht basePoint
+    (fun i => (hFamilySpec i).2)
   rw [Fintype.sum_sum_type] at hle
-  have s1 : (∑ q : Z.S, valuationQuotientDimension M.residueField4 (IsQuadraticBound (Sum.inl q))
-      ((sumFamily2 (Sum.inl q)).ρ (atomEval (Sum.inl q))))
+  have s1 : (∑ q : Z.S, valuationQuotientDimension M.residueField4 (valRing (Sum.inl q)) ((sumFamily2 (Sum.inl q)).ρ (basePoint (Sum.inl q))))
       = ∑ Q ∈ Z.S, valuationQuotientDimension M.residueField4 Q (Γ.ρ (Z.t Q)) :=
     Finset.sum_coe_sort Z.S (fun Q => valuationQuotientDimension M.residueField4 Q (Γ.ρ (Z.t Q)))
-  have s2 : (∑ q : Z'.S, valuationQuotientDimension M.residueField4 (IsQuadraticBound (Sum.inr q))
-      ((sumFamily2 (Sum.inr q)).ρ (atomEval (Sum.inr q))))
+  have s2 : (∑ q : Z'.S, valuationQuotientDimension M.residueField4 (valRing (Sum.inr q)) ((sumFamily2 (Sum.inr q)).ρ (basePoint (Sum.inr q))))
       = ∑ Q ∈ Z'.S, valuationQuotientDimension M.residueField4 Q (Γ'.ρ (Z'.t Q)) :=
     Finset.sum_coe_sort Z'.S (fun Q => valuationQuotientDimension M.residueField4 Q (Γ'.ρ (Z'.t Q)))
   rw [s1, s2, h1, h2] at hle

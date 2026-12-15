@@ -15,10 +15,10 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryThe
 structure ContainsSpecialLinear2 (n b C : ℕ) (c₀ J t : ℝ) : Prop where
   hLogLe46 : Real.log J ≤ t
   powerBound3 : 20 ≤ J
-  hTwentyLeB : 20 ≤ b
+  twentyLeB : 20 ≤ b
   t_lower_bound : (C : ℝ) ≤ t ∧ 11 * (n : ℝ) + 20 ≤ t ∧ c₀ ≤ t ^ 2
   t_pow_c_le : t ^ C ≤ J
-  hTPowLargeLeJ : t ^ (10 * (b + 30)) ≤ J
+  powLeJ : t ^ (10 * (b + 30)) ≤ J
 
 structure Setup2 {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
   b : ℕ

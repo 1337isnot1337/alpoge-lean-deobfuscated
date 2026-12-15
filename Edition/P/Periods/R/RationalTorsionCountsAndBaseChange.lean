@@ -113,7 +113,7 @@ theorem rational_n_torsion_encard_of_fixed {K : AlgebraicIntermediateField2} (A 
 theorem exists_full_rational_torsion : FullRationalTorsionExistence := by
   intro g n n₀
   obtain ⟨K, _, A, -, -, -, -, -, -, rfl, -⟩ := exists_period_lattice_realization g
-  obtain ⟨Z, hDataZ⟩ := exists_finite_fixer_of_finite_set (X := ⟨A.X, A.grp, A.proper, A.integral⟩)
+  obtain ⟨Z, hDimEq⟩ := exists_finite_fixer_of_finite_set (X := ⟨A.X, A.grp, A.proper, A.integral⟩)
     (Set.finite_of_encard_eq_coe (geometric_n_torsion_encard A n₀))
   have : FiniteDimensional ℚ (adjoin ℚ (Z : Set AlgebraicClosureRat)) :=
     finiteDimensional_adjoin fun x _ => ((AlgebraicClosure.isAlgebraic ℚ).isAlgebraic x).isIntegral
@@ -123,18 +123,18 @@ theorem exists_full_rational_torsion : FullRationalTorsionExistence := by
   obtain ⟨u, hu⟩ : ∃ u : GeometricPoints2 A ≃+ GeometricPoints2 (baseChange8 j A), _ :=
     exists_base_change_point_equiv j A (algebraMap L AlgebraicClosureRat)
   have zero {m : ℕ} {P} : m • u P = 0 ↔ m • P = 0 := by rw [← map_nsmul, u.map_eq_zero_iff]
-  have target_matches : dimension6 (baseChange8 j A) = dimension6 A := by
+  have hRefinement : dimension6 (baseChange8 j A) = dimension6 A := by
     have e := geometric_n_torsion_encard (baseChange8 j A) two_ne_zero
     rw [← u.surjective.image_preimage {P | 2 • P = 0}, u.injective.encard_image,
       show u ⁻¹' {P | 2 • P = 0} = {P | 2 • P = 0} from Set.ext fun _ => zero,
         geometric_n_torsion_encard A two_ne_zero,
       Nat.cast_inj, Nat.pow_right_inj one_lt_two] at e
     omega
-  refine ⟨L, {}, baseChange8 j A, target_matches,
-    target_matches ▸ rational_n_torsion_encard_of_fixed _ n₀ (u.surjective.forall.2 fun P hP s => ?_)⟩
+  refine ⟨L, {}, baseChange8 j A, hRefinement,
+    hRefinement ▸ rational_n_torsion_encard_of_fixed _ n₀ (u.surjective.forall.2 fun P hP s => ?_)⟩
   have fix : specMap4 (s.1 : AlgebraicClosureRat →+* AlgebraicClosureRat) ≫ P.toSchemeHom = P.toSchemeHom :=
     congrArg Points2.toSchemeHom
-    (hDataZ ⟨s.1, fun z hz => s.2 z ((le_sup_left : K ≤ L) hz)⟩
+    (hDimEq ⟨s.1, fun z hz => s.2 z ((le_sup_left : K ≤ L) hz)⟩
       (fun z hz => s.2 z ((le_sup_right : _ ≤ L) (subset_adjoin _ _ hz))) P (zero.1 hP))
   refine Points4.ext (pullback.hom_ext ?_ ((Over.w (Points4.toOverHom _)).trans
     (Over.w (Points4.toOverHom _)).symm))

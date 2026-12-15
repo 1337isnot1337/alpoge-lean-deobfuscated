@@ -44,17 +44,17 @@ private lemma scaled_height_rpow_le_inv_succ_sq (k : ℕ) {M δ : ℝ} (hM : 0 <
   rwa [show (-1 - δ) = -(1 + δ) by ring] at h2
 
 theorem power_bound_of_divisor_estimates : MassBoundOfStripEstimates := by
-  intro hRelation24 hTailContraction hUnfoldBound hDiv δ hδ
+  intro hRelation hTailContraction hUnfoldBound hDiv δ hδ
   set e : ℝ := δ / 4 with he
   have he0 : 0 < e := by positivity
-  obtain ⟨C₁, hC₁⟩ := hRelation24 e he0
+  obtain ⟨C₁, hC₁⟩ := hRelation e he0
   obtain ⟨C₂, hC₂⟩ := hDiv e he0
-  have hC2Pos2 : 0 < C₂ := by
+  have hC2Pos : 0 < C₂ := by
     have h := hC₂ 1
     simp at h
     linarith
   set Z : ℝ := ∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 2 with hDataZ
-  have hZPos : 0 ≤ Z := tsum_nonneg fun k => by positivity
+  have hZNonneg : 0 ≤ Z := tsum_nonneg fun k => by positivity
   set K : ℝ := 4 * max C₁ 0 * 8 ^ (1 + e) * Z with hK
   have hK0 : 0 ≤ K := by positivity
   refine ⟨C₂ * K / 2, fun M f a hM hf ha => ?_⟩
@@ -63,7 +63,7 @@ theorem power_bound_of_divisor_estimates : MassBoundOfStripEstimates := by
   rcases le_or_gt p 0 with hp0 | hp0
   · exact hp0.trans (by positivity)
   set T := ∑' k : ℕ, squareNormIntegral f (truncatedVerticalStrip 1 (((k : ℝ) + 1) ^ 2 / (8 * (M : ℝ) ^ 3))) with hT
-  have hTLe3 : T ≤ ENNReal.ofReal (max C₁ 0 * 8 ^ (1 + e) * (M : ℝ) ^ (3 + 3 * e) * Z) := by
+  have hTBound : T ≤ ENNReal.ofReal (max C₁ 0 * 8 ^ (1 + e) * (M : ℝ) ^ (3 + 3 * e) * Z) := by
     rw [hDataZ, ← tsum_mul_left, ENNReal.ofReal_tsum_of_nonneg
       (fun k => by positivity) (summable_inv_succ_sq.mul_left _)]
     refine ENNReal.tsum_le_tsum fun k => ?_
@@ -74,7 +74,7 @@ theorem power_bound_of_divisor_estimates : MassBoundOfStripEstimates := by
       _ ≤ max C₁ 0 * (8 ^ (1 + e) * (M : ℝ) ^ (3 + 3 * e) * (1 / ((k : ℝ) + 1) ^ 2)) :=
           mul_le_mul_of_nonneg_left (scaled_height_rpow_le_inv_succ_sq k hMr he0) (le_max_right _ _)
       _ = _ := by ring
-  have hMainBound : (M.totient : ℝ) * (2 * M) * p ≤ K * (M : ℝ) ^ (3 + 3 * e) := by
+  have hTotientBound : (M.totient : ℝ) * (2 * M) * p ≤ K * (M : ℝ) ^ (3 + 3 * e) := by
     have h1 := (hTailContraction M f hM).2
     have h2 := hUnfoldBound M f hM
     have h3 : ((M.totient * (2 * M) : ℕ) : ℝ≥0∞) * ENNReal.ofReal p ≤
@@ -101,7 +101,7 @@ theorem power_bound_of_divisor_estimates : MassBoundOfStripEstimates := by
     calc (M : ℝ) ≤ (M.totient : ℝ) * M.divisors.card := by exact_mod_cast h
       _ ≤ M.totient * (C₂ * (M : ℝ) ^ e) :=
           mul_le_mul_of_nonneg_left (hC₂ M) (Nat.cast_nonneg _)
-  have hPowBound8 : (M : ℝ) ^ (3 + 3 * e) * (M : ℝ) ^ e = (M : ℝ) ^ 2 * (M : ℝ) ^ (1 + δ) := by
+  have hPowEq : (M : ℝ) ^ (3 + 3 * e) * (M : ℝ) ^ e = (M : ℝ) ^ 2 * (M : ℝ) ^ (1 + δ) := by
     rw [← Real.rpow_add hMr, ← Real.rpow_natCast, ← Real.rpow_add hMr, he]
     congr 1
     push_cast
@@ -112,9 +112,9 @@ theorem power_bound_of_divisor_estimates : MassBoundOfStripEstimates := by
           mul_le_mul_of_nonneg_left hφ (by positivity)
       _ = C₂ * (M : ℝ) ^ e * ((M.totient : ℝ) * (2 * M) * p) := by ring
       _ ≤ C₂ * (M : ℝ) ^ e * (K * (M : ℝ) ^ (3 + 3 * e)) :=
-          mul_le_mul_of_nonneg_left hMainBound (by positivity)
+          mul_le_mul_of_nonneg_left hTotientBound (by positivity)
       _ = C₂ * K * ((M : ℝ) ^ (3 + 3 * e) * (M : ℝ) ^ e) := by ring
-      _ = 2 * (M : ℝ) ^ 2 * (C₂ * K / 2 * (M : ℝ) ^ (1 + δ)) := by rw [hPowBound8]; ring
+      _ = 2 * (M : ℝ) ^ 2 * (C₂ * K / 2 * (M : ℝ) ^ (1 + δ)) := by rw [hPowEq]; ring
   exact le_of_mul_le_mul_left key (by positivity)
 
 end ArithmeticResults

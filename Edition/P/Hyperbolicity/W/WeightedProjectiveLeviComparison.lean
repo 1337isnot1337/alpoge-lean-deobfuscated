@@ -61,10 +61,10 @@ private theorem contDiffAt_curvatureDensity2 (σ : Fin R → Fin N → MvPolynom
     ContDiffAt ℝ 2 (curvatureDensity σ c) y := by
   have hc : ContDiffAt ℝ 2 (fun y : ComplexVec N => fun i j => normalizedWeightMatrix c y i j) y :=
     ((contDiffOn_weight_matrix c).contDiffAt (isOpen_compl_singleton.mem_nhds hy)).of_le (by simp)
-  have hContDiff2 : ∀ i j, ContDiffAt ℝ 2 (fun y => normalizedWeightMatrix c y i j) y := fun i j =>
+  have hContDiffEntry : ∀ i j, ContDiffAt ℝ 2 (fun y => normalizedWeightMatrix c y i j) y := fun i j =>
     contDiffAt_pi.1 (contDiffAt_pi.1 hc i) j
   have hn : ContDiffAt ℝ 2 (fun y : ComplexVec N => (normSq2 y : ℂ)) y := ofRealCLM.contDiff.contDiffAt.comp y contDiff_normSq10.contDiffAt
-  have hProj : ∀ l, ContDiffAt ℝ 2 (fun y : ComplexVec N => tangentProjection y l) y := by
+  have hContDiffL : ∀ l, ContDiffAt ℝ 2 (fun y : ComplexVec N => tangentProjection y l) y := by
     intro l
     unfold tangentProjection
     refine contDiffAt_pi.2 fun k => contDiffAt_const.sub ?_
@@ -72,8 +72,8 @@ private theorem contDiffAt_curvatureDensity2 (σ : Fin R → Fin N → MvPolynom
     refine (((contDiff_apply ℝ ℂ l).contDiffAt).mul (contDiffAt_star4 (contDiff_apply ℝ ℂ k).contDiffAt)).mul (hn.inv ?_)
     exact_mod_cast (normSq_pos16 hy).ne'
   unfold curvatureDensity
-  refine ContDiffAt.div (ContDiffAt.sum fun l _ => contDiffAt_hermForm3 hContDiff2 ?_) contDiff_normSq10.contDiffAt (normSq_pos16 hy).ne'
-  exact contDiffAt_pi.2 fun i => contDiffAt_dotProduct (hProj l)
+  refine ContDiffAt.div (ContDiffAt.sum fun l _ => contDiffAt_hermForm3 hContDiffEntry ?_) contDiff_normSq10.contDiffAt (normSq_pos16 hy).ne'
+  exact contDiffAt_pi.2 fun i => contDiffAt_dotProduct (hContDiffL l)
     (contDiffAt_pi.2 fun k => contDiffAt_mvPolynomial_eval _ contDiffAt_id)
 
 private theorem contDiffAt_fubiniStudy2 {f g : E → ComplexVec N} {x : E} (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x)
@@ -91,7 +91,7 @@ private theorem fubiniStudy_smul2 (y V : ComplexVec N) (a : ℂ) : projectiveMet
 
 private theorem leviForm_finset_sum2 {ι : Type} (s : Finset ι) {f : ι → ℂ → ℝ} {z : ℂ}
     (hf : ∀ i ∈ s, ContDiffAt ℝ 2 (f i) z) : leviForm2 (fun t => ∑ i ∈ s, f i t) z 1 = ∑ i ∈ s, leviForm2 (f i) z 1 := by
-  have hRealization : fderiv ℝ (fun t => ∑ i ∈ s, f i t) =ᶠ[𝓝 z] fun t => ∑ i ∈ s, fderiv ℝ (f i) t := by
+  have hFDerivSum : fderiv ℝ (fun t => ∑ i ∈ s, f i t) =ᶠ[𝓝 z] fun t => ∑ i ∈ s, fderiv ℝ (f i) t := by
     have h : ∀ᶠ t in 𝓝 z, ∀ i ∈ s, ContDiffAt ℝ 2 (f i) t :=
       (eventually_all_finset s).2 fun i hi => (hf i hi).eventually (by simp)
     filter_upwards [h] with t ht
@@ -99,7 +99,7 @@ private theorem leviForm_finset_sum2 {ι : Type} (s : Finset ι) {f : ι → ℂ
   have hd : ∀ i ∈ s, DifferentiableAt ℝ (fderiv ℝ (f i)) z := fun i hi =>
     ((hf i hi).fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
   unfold leviForm2
-  rw [hRealization.fderiv_eq, fderiv_fun_sum hd]
+  rw [hFDerivSum.fderiv_eq, fderiv_fun_sum hd]
   simp only [FunLike.coe_sum, Finset.sum_apply]
   rw [← Finset.sum_add_distrib, Finset.sum_div]
 
@@ -124,19 +124,19 @@ theorem integral_fubiniStudy_le_integral_leviForm (hG : diskGreenFormulas) {C : 
     ∑ j, ∫ z in ball (0 : ℂ) 1, leviForm2 (fun t => projectiveMetricSq (X t) (t • transformedFrame U B t j)) z 1 ≤
       ∫ z in ball (0 : ℂ) 1, leviForm2 (fun t => ‖t‖ ^ 2 * (normSq2 (X t) ^ β * curvatureDensity σ c (X t))) z 1 := by
   have hXNeZero : ∀ z ∈ closedBall (0 : ℂ) 1, X z ≠ 0 := fun z hz => (hX.1 z hz).1.1.1
-  have hdStep : ∀ z ∈ closedBall (0 : ℂ) 1, ContDiffAt ℝ 2 X z := fun z hz =>
+  have hXContDiff : ∀ z ∈ closedBall (0 : ℂ) 1, ContDiffAt ℝ 2 X z := fun z hz =>
     ((hX.2.1.1 z hz).contDiffAt).restrict_scalars ℝ
   have hBSmooth : ∀ z ∈ closedBall (0 : ℂ) 1, ContDiffAt ℝ 2 B z := fun z hz =>
     ((hX.2.2.1.1 z hz).contDiffAt).restrict_scalars ℝ
-  have hUAux3 : ∀ z ∈ closedBall (0 : ℂ) 1, ContDiffAt ℝ 2 U z := fun z hz => ((hU z hz).contDiffAt).restrict_scalars ℝ
+  have hUContDiff : ∀ z ∈ closedBall (0 : ℂ) 1, ContDiffAt ℝ 2 U z := fun z hz => ((hU z hz).contDiffAt).restrict_scalars ℝ
   have hSmulSmooth : ∀ j, ∀ z ∈ closedBall (0 : ℂ) 1, ContDiffAt ℝ 2 (fun t => t • transformedFrame U B t j) z := by
     intro j z hz
     refine contDiffAt_id.smul ?_
     unfold transformedFrame
     exact ContDiffAt.sum fun a _ =>
-      (contDiffAt_pi.1 (contDiffAt_pi.1 (hUAux3 z hz) j) a).smul (contDiffAt_pi.1 (hBSmooth z hz) a)
+      (contDiffAt_pi.1 (contDiffAt_pi.1 (hUContDiff z hz) j) a).smul (contDiffAt_pi.1 (hBSmooth z hz) a)
   have hF : ∀ j, ∀ z ∈ closedBall (0 : ℂ) 1, ContDiffAt ℝ 2 (fun t => projectiveMetricSq (X t) (t • transformedFrame U B t j)) z :=
-    fun j z hz => contDiffAt_fubiniStudy2 (hdStep z hz) (hSmulSmooth j z hz) (hXNeZero z hz)
+    fun j z hz => contDiffAt_fubiniStudy2 (hXContDiff z hz) (hSmulSmooth j z hz) (hXNeZero z hz)
   have hsum : ∀ z ∈ ball (0 : ℂ) 1, leviForm2 (fun t => ∑ j, projectiveMetricSq (X t) (t • transformedFrame U B t j)) z 1 =
       ∑ j, leviForm2 (fun t => projectiveMetricSq (X t) (t • transformedFrame U B t j)) z 1 := fun z hz =>
     leviForm_finset_sum2 Finset.univ fun j _ => hF j z (ball_subset_closedBall hz)
@@ -144,8 +144,8 @@ theorem integral_fubiniStudy_le_integral_leviForm (hG : diskGreenFormulas) {C : 
     ← setIntegral_congr_fun measurableSet_ball hsum]
   refine LeviIntegralComparison.integral_leviForm_le_of_boundary_eq hG (fun z hz => ContDiffAt.sum fun j _ => hF j z hz) (fun z hz => ?_)
     (fun z hz => ?_) (fun z hz => ?_)
-  · exact (contDiff_norm_sq ℝ).contDiffAt.mul (((contDiff_normSq10.contDiffAt.comp z (hdStep z hz)).pow β).mul
-      ((contDiffAt_curvatureDensity2 σ c (hXNeZero z hz)).comp z (hdStep z hz)))
+  · exact (contDiff_norm_sq ℝ).contDiffAt.mul (((contDiff_normSq10.contDiffAt.comp z (hXContDiff z hz)).pow β).mul
+      ((contDiffAt_curvatureDensity2 σ c (hXNeZero z hz)).comp z (hXContDiff z hz)))
   · simp only [fubiniStudy_smul2, ← Finset.mul_sum]
     exact mul_le_mul_of_nonneg_left (hPointBound13 z hz) (sq_nonneg _)
   · simp only [fubiniStudy_smul2, ← hon z hz, mem_sphere_zero_iff_norm.1 hz, one_pow, one_mul]

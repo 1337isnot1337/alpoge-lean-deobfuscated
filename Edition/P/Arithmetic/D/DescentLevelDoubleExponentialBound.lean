@@ -37,7 +37,7 @@ private theorem initial_level_le_double_exp (baseBound12 : ProjectiveBoundMonoto
 
 private theorem mul_le_of_forall_lt2 {a b c A s : ℕ} (ha : a ≤ 2 ^ 2 ^ A) (hb : b ≤ 2 ^ 2 ^ A)
     (hc : c ≤ 2 ^ 2 ^ (A + s + 2)) : a * b * c ≤ 2 ^ 2 ^ (A + (s + 1) + 2) := by
-  have hSumAux : 2 ^ A + 2 ^ A ≤ 2 ^ (A + s + 2) := by
+  have hPowAdd : 2 ^ A + 2 ^ A ≤ 2 ^ (A + s + 2) := by
     rw [← two_mul, ← pow_succ']
     exact Nat.pow_le_pow_right (by norm_num) (by omega)
   have hTop : 2 ^ (A + (s + 1) + 2) = 2 ^ (A + s + 2) + 2 ^ (A + s + 2) := by
@@ -57,14 +57,14 @@ theorem descent_level_double_exp_bound : HeightFactorBoundFromGrowth := by
     exact (initial_level_le_double_exp baseBound12 hDescentGrowth n d L).trans (double_exp_mono3 (by omega))
   | succ s ih =>
     intro L
-    have hAddStep : L + descentLevelIncrement d + (s + 1) * descentLevelIncrement d = L + (s + 1 + 1) * descentLevelIncrement d := by
+    have hLevelAdd : L + descentLevelIncrement d + (s + 1) * descentLevelIncrement d = L + (s + 1 + 1) * descentLevelIncrement d := by
       ring
-    have hIH4 := ih (L + descentLevelIncrement d)
-    rw [hAddStep] at hIH4
-    have hLAux3 : L + descentLevelIncrement d ≤ L + (s + 1 + 1) * descentLevelIncrement d := by nlinarith
-    have hAuxBound17 := lt_recursive_height_threshold d n (L + (s + 1 + 1) * descentLevelIncrement d)
+    have hIh := ih (L + descentLevelIncrement d)
+    rw [hLevelAdd] at hIh
+    have hLevelLe : L + descentLevelIncrement d ≤ L + (s + 1 + 1) * descentLevelIncrement d := by nlinarith
+    have hStepBound := lt_recursive_height_threshold d n (L + (s + 1 + 1) * descentLevelIncrement d)
     rw [recursiveHeightFactor]
     exact mul_le_of_forall_lt2 (double_exp_mono3 (recursiveHeightThreshold_mono d n (by omega)))
-      ((level_pow_le_double_exp hDescentGrowth d L).trans (double_exp_mono3 (by omega))) hIH4
+      ((level_pow_le_double_exp hDescentGrowth d L).trans (double_exp_mono3 (by omega))) hIh
 
 end ArithmeticCore.FixedDegree2

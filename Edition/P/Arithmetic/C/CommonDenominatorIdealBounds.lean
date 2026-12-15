@@ -59,8 +59,8 @@ theorem prime_power_dvd_span_of_place_le (w : FinitePlace F) {N y : 𝓞 F} (hN 
   have hA : (1 : ℝ) < Ideal.absNorm P := by
     exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm w.maximalIdeal
   have hwy := w.apply_mul_absNorm_pow_eq_one hy0
-  have hNSetAux := w.apply_mul_absNorm_pow_eq_one hN
-  rw [eq_inv_of_mul_eq_one_left hwy, eq_inv_of_mul_eq_one_left hNSetAux,
+  have hNormPow := w.apply_mul_absNorm_pow_eq_one hN
+  rw [eq_inv_of_mul_eq_one_left hwy, eq_inv_of_mul_eq_one_left hNormPow,
     inv_le_inv₀ (by positivity) (by positivity)] at hy
   exact (pow_le_pow_iff_right₀ hA).1 hy
 
@@ -78,19 +78,19 @@ theorem exists_local_unit_multiplier (w : FinitePlace F) {N : 𝓞 F} (hN : N �
     have hunit : ¬ IsUnit P := by
       rw [Ideal.isUnit_iff]
       exact w.maximalIdeal.isPrime.ne_top
-    have hNonzero : Ideal.span {N} ≠ 0 := by
+    have hSpanNe : Ideal.span {N} ≠ 0 := by
       rw [Ideal.zero_eq_bot, Ne, Ideal.span_singleton_eq_bot]
       exact hN
-    have := (FiniteMultiplicity.of_not_isUnit hunit hNonzero).le_multiplicity_of_pow_dvd hdvd
+    have := (FiniteMultiplicity.of_not_isUnit hunit hSpanNe).le_multiplicity_of_pow_dvd hdvd
     omega
-  obtain ⟨s, hsAux4, hsP⟩ := SetLike.not_le_iff_exists.1 hQP
+  obtain ⟨s, hsMem, hsP⟩ := SetLike.not_le_iff_exists.1 hQP
   refine ⟨s, ?_, fun i => ?_⟩
   · rw [← w.norm_embedding_eq]
     exact (NumberField.FinitePlace.norm_eq_one_iff_notMem F w.maximalIdeal s).2 hsP
-  · have hyAux2 : y i ∈ P ^ e := Ideal.dvd_span_singleton.1 (prime_power_dvd_span_of_place_le w hN (hy i))
+  · have hYMemPow : y i ∈ P ^ e := Ideal.dvd_span_singleton.1 (prime_power_dvd_span_of_place_le w hN (hy i))
     have hmem : s * y i ∈ Ideal.span {N} := by
       rw [hQ, mul_comm (P ^ e)]
-      exact Ideal.mul_mem_mul hsAux4 hyAux2
+      exact Ideal.mul_mem_mul hsMem hYMemPow
     obtain ⟨t, ht⟩ := Ideal.mem_span_singleton'.1 hmem
     exact ⟨t, by rw [← ht, mul_comm]⟩
 
@@ -99,21 +99,21 @@ end DenominatorIdealFromSmallHeight
 open DenominatorIdealFromSmallHeight in
 theorem denominator_ideal_of_common_bound : DenominatorIdealFromSmallHeight := by
   intro common F ζ _ _ _ z
-  obtain ⟨N, y, hN, hlog, hy⟩ := common F ζ z
+  obtain ⟨N, y, hN, hCommon, hy⟩ := common F ζ z
   have hNF : (N : F) ≠ 0 := Nat.cast_ne_zero.2 hN.ne'
-  have hNBound : (N : 𝓞 F) ≠ 0 := Nat.cast_ne_zero.2 hN.ne'
+  have hNNe : (N : 𝓞 F) ≠ 0 := Nat.cast_ne_zero.2 hN.ne'
   have hmem : (N : 𝓞 F) ∈ commonDenominatorIdeal z := fun i => ⟨y i, by rw [(hy i).1]; simp⟩
-  refine ⟨commonDenominatorIdeal z, (Submodule.ne_bot_iff _).2 ⟨_, hmem, hNBound⟩, fun x hx => mem_commonDenominatorIdeal_iff.1 hx, ?_, ?_⟩
+  refine ⟨commonDenominatorIdeal z, (Submodule.ne_bot_iff _).2 ⟨_, hmem, hNNe⟩, fun x hx => mem_commonDenominatorIdeal_iff.1 hx, ?_, ?_⟩
   · calc Real.log (Ideal.absNorm (commonDenominatorIdeal z)) ≤ finrank ℚ F * Real.log N := log_absNorm_le_of_natCast_mem hN hmem
       _ ≤ finrank ℚ F * (finrank ℚ F * ∑ i, ht (z i)) :=
-        mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg _)
+        mul_le_mul_of_nonneg_left hCommon (Nat.cast_nonneg _)
       _ = (finrank ℚ F : ℝ) ^ 2 * ∑ i, ht (z i) := by ring
   · intro w hw
     have hle : ∀ i, w (y i : F) ≤ w ((N : 𝓞 F) : F) := fun i => by
       rw [(hy i).1, map_mul]
       push_cast
       exact mul_le_of_le_one_right (apply_nonneg _ _) (hw i)
-    obtain ⟨s, hs, ht⟩ := exists_local_unit_multiplier w hNBound y hle
+    obtain ⟨s, hs, ht⟩ := exists_local_unit_multiplier w hNNe y hle
     refine ⟨s, fun i => ?_, hs⟩
     obtain ⟨t, hst⟩ := ht i
     refine ⟨t, mul_left_cancel₀ hNF ?_⟩

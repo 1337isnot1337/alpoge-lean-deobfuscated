@@ -23,33 +23,33 @@ theorem ReducedBasisFamily.exists_uniform_scaling_parameters (V : ReducedBasisFa
       ∃ U q : ℕ, (V.C o).ScaleParameterBounds (V.lam o) (δ * V.J o) R A U q := by
   classical
   set n : ℕ := 8 * s.σ.g - 8 with hnDef
-  have hEightLe3 : (8 : ℝ) ≤ n := by
+  have hEightLe : (8 : ℝ) ≤ n := by
     have := s.σ.two_le
     exact_mod_cast (by omega : 8 ≤ n)
   have hn : (0 : ℝ) < n := by linarith
-  have hnN : 8 ≤ n := by exact_mod_cast hEightLe3
+  have hnN : 8 ≤ n := by exact_mod_cast hEightLe
   let x : Fin s.β.r × Fin s.β.r → V.coefficientRing := fun p =>
     ⟨_, V.value_mem_filtration p.2⟩ - ⟨_, V.value_mem_filtration p.1⟩
-  obtain ⟨C₁, hFirstConstantNonneg, hC₁⟩ := heightControlledRing.finite_bddAbove x
+  obtain ⟨C₁, hC1Pos, hC₁⟩ := heightControlledRing.finite_bddAbove x
   let μ := {p : Fin s.β.r × Fin s.β.r // p.1 ≠ p.2}
-  obtain ⟨D, hDDef2⟩ : ∃ D : ℝ, D = δ / (192 * n) := ⟨_, rfl⟩
-  have hD : 0 < D := by rw [hDDef2]; positivity
-  obtain ⟨K, hKDef7⟩ : ∃ K : ℝ, K = 2 * Fintype.card μ * (d * C₁) := ⟨_, rfl⟩
-  have hK : 0 ≤ K := by rw [hKDef7]; positivity
-  obtain ⟨R, hRDef2⟩ : ∃ R : ℕ, R = ⌈K / D⌉₊ + 1 := ⟨_, rfl⟩
-  have hR : (0 : ℝ) < R := by rw [hRDef2]; positivity
-  have hCastEq : K ≤ R * D := by
+  obtain ⟨D, hDDef⟩ : ∃ D : ℝ, D = δ / (192 * n) := ⟨_, rfl⟩
+  have hD : 0 < D := by rw [hDDef]; positivity
+  obtain ⟨K, hKDef⟩ : ∃ K : ℝ, K = 2 * Fintype.card μ * (d * C₁) := ⟨_, rfl⟩
+  have hK : 0 ≤ K := by rw [hKDef]; positivity
+  obtain ⟨R, hRDef⟩ : ∃ R : ℕ, R = ⌈K / D⌉₊ + 1 := ⟨_, rfl⟩
+  have hR : (0 : ℝ) < R := by rw [hRDef]; positivity
+  have hKLeRD : K ≤ R * D := by
     have h1 : K / D < R := by
-      rw [hRDef2]; push_cast; linarith [Nat.le_ceil (K / D)]
+      rw [hRDef]; push_cast; linarith [Nat.le_ceil (K / D)]
     rw [div_lt_iff₀ hD] at h1
     linarith
-  obtain ⟨M, hMDef4⟩ : ∃ M : ℝ, M = max V.patchState 0 := ⟨_, rfl⟩
-  obtain ⟨A, hADef2⟩ : ∃ A : ℕ, A = ⌈16 * n * M / δ⌉₊ := ⟨_, rfl⟩
+  obtain ⟨M, hMDef⟩ : ∃ M : ℝ, M = max V.patchState 0 := ⟨_, rfl⟩
+  obtain ⟨A, hADef⟩ : ∃ A : ℕ, A = ⌈16 * n * M / δ⌉₊ := ⟨_, rfl⟩
   refine ⟨R, A, D / (d + 2), by positivity, fun o hsize => ?_⟩
   have hJ1 : 1 ≤ V.J o := V.one_le_bound3 o
-  have hLamBound := V.valuePos o
+  have hVProp := V.valuePos o
   generalize hJDef3 : V.J o = J at *
-  have hRhoLe4 : 1 ≤ D / (d + 2) * J := (V.X o).one_le_size.trans hsize
+  have hOneLeDJ : 1 ≤ D / (d + 2) * J := (V.X o).one_le_size.trans hsize
   have hd : (0 : ℝ) < d := by
     have := finrank_rat_cast_pos6 (F := (V.X o).F)
     rwa [(V.X o).finrank_eq] at this
@@ -63,7 +63,7 @@ theorem ReducedBasisFamily.exists_uniform_scaling_parameters (V : ReducedBasisFa
     rw [(V.X o).finrank_eq, div_le_iff₀ hd] at h
     linarith
   set S' := (V.X o).S.image FinitePlace.mk with hPlaces
-  obtain ⟨U, hU3, -, hUS, hHeightBound34, hNormBound5⟩ :=
+  obtain ⟨U, hU, -, hUS, hHeightBound, hNormBound⟩ :=
     hT.heightCase (V.X o).F μ y S' (d * C₁) J R 1 (by exact_mod_cast hR) one_pos hy0 hyh
   have hsum : ∑ w ∈ S', Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤ d * (D / (d + 2)) * J := by
     refine (Finset.sum_image_le_of_nonneg fun _ _ => Real.log_natCast_nonneg _).trans ?_
@@ -72,13 +72,13 @@ theorem ReducedBasisFamily.exists_uniform_scaling_parameters (V : ReducedBasisFa
       apply Real.log_nonneg
       rw [← Int.cast_abs]
       exact_mod_cast Int.one_le_abs (discr_ne_zero (V.X o).F)
-    have hAtomCount2 := hsize
-    simp only [Datum3.size, conductorSize2, (V.X o).finrank_eq] at hAtomCount2
+    have hSize := hsize
+    simp only [Datum3.size, conductorSize2, (V.X o).finrank_eq] at hSize
     have hS : (∑ l ∈ (V.X o).S, Real.log (Ideal.absNorm l.asIdeal)) / d ≤ D / (d + 2) * J := by
       linarith
     rw [div_le_iff₀ hd] at hS
     linarith
-  have hLog2 : Real.log U ≤ δ * J / (64 * n) := by
+  have hLogULe : Real.log U ≤ δ * J / (64 * n) := by
     have h1 : 2 * Fintype.card μ * (d * C₁) * J / R ≤ D * J := by
       rw [div_le_iff₀ hR]
       nlinarith
@@ -95,24 +95,24 @@ theorem ReducedBasisFamily.exists_uniform_scaling_parameters (V : ReducedBasisFa
         nlinarith
       nlinarith
     have h4 : δ * J / (64 * n) = 3 * (D * J) := by
-      rw [hDDef2]; field_simp; ring
-    simp only [Nat.cast_one, Real.log_one] at hNormBound5
+      rw [hDDef]; field_simp; ring
+    simp only [Nat.cast_one, Real.log_one] at hNormBound
     linarith
-  have hCompare : 4 * ((4 * n : ℕ) : ℝ) * Real.log 2 ≤ δ * J := by
-    have hLogTwoLe : Real.log 2 ≤ 1 := by
+  have hLogTwoLe : 4 * ((4 * n : ℕ) : ℝ) * Real.log 2 ≤ δ * J := by
+    have hLogTwoLe2 : Real.log 2 ≤ 1 := by
       linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
-    have hDJ : 2 ≤ D * J := by
+    have hTwoLeDJ : 2 ≤ D * J := by
       have : 2 * (D / (d + 2)) ≤ D := by
         rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
         nlinarith
       nlinarith
-    have hDeltaJ : δ * J = 192 * n * (D * J) := by
-      rw [hDDef2]; field_simp
+    have hDeltaJEq : δ * J = 192 * n * (D * J) := by
+      rw [hDDef]; field_simp
     push_cast
-    rw [hDeltaJ]
+    rw [hDeltaJEq]
     nlinarith [Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 2)]
-  obtain ⟨q, hTwoLe7, hQLeExp, hqPow, -⟩ := hT.depthCase.2 (4 * n) δ J (by omega) hCompare
-  have hLogQBound : δ * J / (16 * n) ≤ Real.log q := by
+  obtain ⟨q, hTwoLe, hQLeExp, hqPow, -⟩ := hT.depthCase.2 (4 * n) δ J (by omega) hLogTwoLe
+  have hLogQLower : δ * J / (16 * n) ≤ Real.log q := by
     have := Real.log_le_log (Real.exp_pos _) hQLeExp
     rw [Real.log_exp] at this
     convert this using 2
@@ -121,19 +121,19 @@ theorem ReducedBasisFamily.exists_uniform_scaling_parameters (V : ReducedBasisFa
   obtain ⟨v⟩ := (inferInstance : Nonempty (InfinitePlace (V.X o).F))
   refine
     { hUGe3 := ?_
-      hqGe3 := hTwoLe7
+      hqGe3 := hTwoLe
       small := fun l hl => ?_
       injective10 := fun w i j hij => ?_
       pow_le := ?_
       lam_four_le_exp := fun i => ?_
       auxiliary_structure_of_components := ?_ }
-  · have h := (hHeightBound34 v).1
+  · have h := (hHeightBound v).1
     rw [InfinitePlace.map_natCast] at h
     have : 1 < U := by exact_mod_cast h
     omega
   · obtain ⟨h1, h2⟩ := hUS _ (Finset.mem_image_of_mem _ hl)
     exact ⟨h1, fun i j hij => h2 ⟨(i, j), hij⟩⟩
-  · have h := (hHeightBound34 w).2 ⟨(i, j), hij⟩
+  · have h := (hHeightBound w).2 ⟨(i, j), hij⟩
     rwa [InfinitePlace.map_natCast] at h
   · have h : 2 * (4 * n) = 8 * (8 * s.σ.g - 8) := by omega
     rw [← h]
@@ -142,16 +142,16 @@ theorem ReducedBasisFamily.exists_uniform_scaling_parameters (V : ReducedBasisFa
     have hqPos : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
     rw [← Real.exp_log hl, ← Real.exp_log (pow_pos hqPos A), Real.log_pow, Real.exp_le_exp]
     have h1 : Real.log (V.lam o i) ≤ M * J :=
-      (le_abs_self _).trans ((hLamBound i).trans
-        (mul_le_mul_of_nonneg_right (hMDef4 ▸ le_max_left _ _) (by linarith)))
-    have h2 : 16 * n * M / δ ≤ A := hADef2 ▸ Nat.le_ceil _
+      (le_abs_self _).trans ((hVProp i).trans
+        (mul_le_mul_of_nonneg_right (hMDef ▸ le_max_left _ _) (by linarith)))
+    have h2 : 16 * n * M / δ ≤ A := hADef ▸ Nat.le_ceil _
     have h3 : 0 ≤ δ * J / (16 * n) := by positivity
     have h4 : M * J = 16 * n * M / δ * (δ * J / (16 * n)) := by
       field_simp
-    have hMBound : 0 ≤ M := hMDef4 ▸ le_max_right _ _
+    have hMNonneg : 0 ≤ M := hMDef ▸ le_max_right _ _
     calc Real.log (V.lam o i) ≤ M * J := h1
       _ = 16 * n * M / δ * (δ * J / (16 * n)) := h4
-      _ ≤ A * Real.log q := mul_le_mul h2 hLogQBound h3 (by positivity)
+      _ ≤ A * Real.log q := mul_le_mul h2 hLogQLower h3 (by positivity)
   · have h : δ * J / (32 * n) = δ * J / (16 * n) - 2 * (δ * J / (64 * n)) := by
       field_simp; ring
     linarith

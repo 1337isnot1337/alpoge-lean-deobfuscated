@@ -9,7 +9,7 @@ public import P.Arithmetic.C.CartanAndIsotropicStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults Matrix
 open scoped MatrixGroups
@@ -27,9 +27,9 @@ private theorem pow_145_lt_two_pow (n m : ℕ) (hn : n ≠ 0) (hm : 8 * n ≤ m)
 
 private theorem two_pow_threshold_bounds (m : ℕ) (hm : 2 ^ 147 ≤ m) :
     2 < twoPow2 m ∧ 10 ^ 4 ≤ twoPow2 m ∧ (144 + 1) ^ 2 ^ 144 < twoPow2 m := by
-  have hFour : 14 ≤ m := le_trans (by norm_num) hm
-  have hLow4 : 2 ^ 14 ≤ twoPow2 m := Nat.pow_le_pow_right (by norm_num) hFour
-  refine ⟨lt_of_lt_of_le (by norm_num) hLow4, le_trans (by norm_num) hLow4, ?_⟩
+  have hm14 : 14 ≤ m := le_trans (by norm_num) hm
+  have hTwoPow : 2 ^ 14 ≤ twoPow2 m := Nat.pow_le_pow_right (by norm_num) hm14
+  refine ⟨lt_of_lt_of_le (by norm_num) hTwoPow, le_trans (by norm_num) hTwoPow, ?_⟩
   exact pow_145_lt_two_pow (2 ^ 144) m (pow_pos (by norm_num) _).ne' (le_trans (by norm_num) hm)
 
 omit [Fact p.Prime] in
@@ -45,7 +45,7 @@ theorem two_ne_zero_zmod_of_prime_ne_two (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 :=
   have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
   rw [CharP.cast_eq_zero_iff (ZMod p) p] at h'
   have hle := Nat.le_of_dvd (by norm_num) h'
-  have hControl4 := (Fact.out : p.Prime).two_le
+  have hTwoLe := (Fact.out : p.Prime).two_le
   omega
 
 theorem dot_self_affine_plane_expand (x₀ u w : Fin 3 → ZMod p) (s t : ZMod p) :
@@ -69,11 +69,11 @@ theorem exists_nonzero_avoiding_dots (hp : 10 ^ 4 ≤ p) (Z : Finset (Fin 3 → 
       fun B _ => h B
     have hcard := Finset.card_le_card hsub
     rw [Finset.card_univ, ZMod.card] at hcard
-    have hInsert := (Finset.card_insert_le (0 : ZMod p) (Z.image fun z => z ⬝ᵥ u)).trans
+    have hCardLe := (Finset.card_insert_le (0 : ZMod p) (Z.image fun z => z ⬝ᵥ u)).trans
       (Nat.succ_le_succ (Finset.card_image_le.trans hDataZ))
     omega
   rw [Finset.mem_insert, Finset.mem_image, not_or] at hB
-  refine ⟨B, hB.1, fun z hz hNotMem => hB.2 ⟨z, hz, hNotMem⟩⟩
+  refine ⟨B, hB.1, fun z hz hzEq => hB.2 ⟨z, hz, hzEq⟩⟩
 
 theorem exists_dot_eq (u : Fin 3 → ZMod p) (hu : u ≠ 0) (B : ZMod p) :
     ∃ x₀ : Fin 3 → ZMod p, x₀ ⬝ᵥ u = B := by
@@ -98,30 +98,30 @@ def constantCoeff2 (x₀ : Fin 3 → ZMod p) (i : SL(2, ZMod p) × (Fin 3 → ZM
   i.1 0 0 / i.1 1 0 * (x₀ ⬝ᵥ x₀) - 2 * (i.1 1 0)⁻¹ * (x₀ ⬝ᵥ i.2)
 
 theorem phase_decomposition (g : SL(2, ZMod p)) (x₀ u w v : Fin 3 → ZMod p) (B s t : ZMod p)
-    (huu2 : u ⬝ᵥ u = 0) (huw : u ⬝ᵥ w = 0) (hB : x₀ ⬝ᵥ u = B) :
+    (hUSelfDotZero : u ⬝ᵥ u = 0) (huw : u ⬝ᵥ w = 0) (hB : x₀ ⬝ᵥ u = B) :
     (g 0 0 * ((x₀ + s • u + t • w) ⬝ᵥ (x₀ + s • u + t • w))
         - 2 * ((x₀ + s • u + t • w) ⬝ᵥ v)) / g 1 0 =
       constantCoeff2 x₀ (g, v) + (linearCoeff B u (g, v) * s + quadraticCoeff w (g, v) * t ^ 2
         + mixedCoeff x₀ w (g, v) * t) := by
-  rw [dot_self_affine_plane_expand, dot_affine_plane_expand, huu2, huw, hB]
+  rw [dot_self_affine_plane_expand, dot_affine_plane_expand, hUSelfDotZero, huw, hB]
   simp only [constantCoeff2, linearCoeff, quadraticCoeff, mixedCoeff]
   ring
 
-theorem linear_coeff_fiber_card_le (hCardIter : CartanNormalizerLineFiberBound) (hp2 : p ≠ 2)
-    (J : Matrix (Fin 2) (Fin 2) (ZMod p)) (hStepError : J.trace = 0) (hDetAux4 : J.det ≠ 0) (hIndexJ : J 1 0 ≠ 0)
-    (s : Finset SL(2, ZMod p)) (hs : s ⊆ cartanNormalizer J) (hTenLeSqrt : ∀ g ∈ s, g 1 0 ≠ 0)
+theorem linear_coeff_fiber_card_le (hCartanInput : CartanNormalizerLineFiberBound) (hp2 : p ≠ 2)
+    (J : Matrix (Fin 2) (Fin 2) (ZMod p)) (hJTraceZero2 : J.trace = 0) (hJDetNeZero : J.det ≠ 0) (hIndexJ : J 1 0 ≠ 0)
+    (s : Finset SL(2, ZMod p)) (hs : s ⊆ cartanNormalizer J) (hLowerLeftNe2 : ∀ g ∈ s, g 1 0 ≠ 0)
     (V : Finset (Fin 3 → ZMod p)) (hV : V.card ≤ 36) (B : ZMod p) (hB : B ≠ 0)
     (u : Fin 3 → ZMod p) (z : ZMod p) :
     ((s ×ˢ V).filter fun i => linearCoeff B u i = z).card ≤ 144 := by
   have hper : ∀ v ∈ V, (s.filter fun g => linearCoeff B u (g, v) = z).card ≤ 4 := by
     intro v _
     refine le_trans (Finset.card_le_card ?_)
-      (hCardIter p hp2 J hStepError hDetAux4 hIndexJ (2 * B) (-(2 * (u ⬝ᵥ v))) z
+      (hCartanInput p hp2 J hJTraceZero2 hJDetNeZero hIndexJ (2 * B) (-(2 * (u ⬝ᵥ v))) z
         (Or.inl (mul_ne_zero (two_ne_zero_zmod_of_prime_ne_two hp2) hB)))
     intro g hg
     rw [Finset.mem_filter] at hg ⊢
     refine ⟨hs hg.1, ?_⟩
-    have hAux2 := hTenLeSqrt g hg.1
+    have hgLemma := hLowerLeftNe2 g hg.1
     rw [← hg.2]
     simp only [linearCoeff]
     field_simp
@@ -137,12 +137,12 @@ theorem linear_coeff_fiber_card_le (hCardIter : CartanNormalizerLineFiberBound) 
         omega
 
 theorem coeffs_injective (hAssump : CartanScaledVectorInjective) (hp2 : p ≠ 2)
-    (J : Matrix (Fin 2) (Fin 2) (ZMod p)) (hStepError : J.trace = 0) (hDetAux4 : J.det ≠ 0)
+    (J : Matrix (Fin 2) (Fin 2) (ZMod p)) (hJTraceZero2 : J.trace = 0) (hJDetNeZero : J.det ≠ 0)
     (s : Finset SL(2, ZMod p)) (hs : s ⊆ cartanNormalizer J)
     (hsg : ∀ g ∈ s, g 1 0 ≠ 0 ∧ -g ∉ s) (V : Finset (Fin 3 → ZMod p)) (ν : ZMod p) (hν : ν ≠ 0)
     (hV : ∀ v ∈ V, v ⬝ᵥ v = ν) (x₀ u w : Fin 3 → ZMod p) (B : ZMod p) (hww : w ⬝ᵥ w ≠ 0)
-    (hPairing : ∀ y : Fin 3 → ZMod p, y ⬝ᵥ u = 0 → y ⬝ᵥ w = 0 → ∃ l : ZMod p, y = l • u)
-    (hSpan : ∀ v ∈ V, ∀ v' ∈ V, ∀ a b : ZMod p, u ≠ a • v + b • v') :
+    (hOrthogonalInSpan : ∀ y : Fin 3 → ZMod p, y ⬝ᵥ u = 0 → y ⬝ᵥ w = 0 → ∃ l : ZMod p, y = l • u)
+    (hUOutsidePairSpans : ∀ v ∈ V, ∀ v' ∈ V, ∀ a b : ZMod p, u ≠ a • v + b • v') :
     ∀ i ∈ s ×ˢ V, ∀ j ∈ s ×ˢ V, linearCoeff B u i = linearCoeff B u j →
       quadraticCoeff w i = quadraticCoeff w j → mixedCoeff x₀ w i = mixedCoeff x₀ w j → i = j := by
   rintro ⟨g, v⟩ hi ⟨g', v'⟩ hj hf ha hb
@@ -159,17 +159,17 @@ theorem coeffs_injective (hAssump : CartanScaledVectorInjective) (hp2 : p ≠ 2)
     have : 2 * ((g 1 0)⁻¹ * (w ⬝ᵥ v)) = 2 * ((g' 1 0)⁻¹ * (w ⬝ᵥ v')) := by
       linear_combination -hb
     exact mul_left_cancel₀ h2 this
-  obtain ⟨l, hl⟩ := hPairing ((g 1 0)⁻¹ • v - (g' 1 0)⁻¹ • v')
+  obtain ⟨l, hl⟩ := hOrthogonalInSpan ((g 1 0)⁻¹ • v - (g' 1 0)⁻¹ • v')
     (by rw [sub_dotProduct, smul_dotProduct, smul_dotProduct, smul_eq_mul, smul_eq_mul,
         dotProduct_comm v, dotProduct_comm v', hfu, sub_self])
     (by rw [sub_dotProduct, smul_dotProduct, smul_dotProduct, smul_eq_mul, smul_eq_mul,
         dotProduct_comm v, dotProduct_comm v', hbw, sub_self])
-  have hVEq : (g 1 0)⁻¹ • v = (g' 1 0)⁻¹ • v' := by
-    by_cases hLowerBound : l = 0
-    · rw [hLowerBound, zero_smul, sub_eq_zero] at hl
+  have hScaleEq : (g 1 0)⁻¹ • v = (g' 1 0)⁻¹ • v' := by
+    by_cases hLZero6 : l = 0
+    · rw [hLZero6, zero_smul, sub_eq_zero] at hl
       exact hl
     · exfalso
-      refine hSpan v hi.2 v' hj.2 (l⁻¹ * (g 1 0)⁻¹) (-(l⁻¹ * (g' 1 0)⁻¹)) ?_
+      refine hUOutsidePairSpans v hi.2 v' hj.2 (l⁻¹ * (g 1 0)⁻¹) (-(l⁻¹ * (g' 1 0)⁻¹)) ?_
       funext k
       have hk := congrFun hl k
       simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.add_apply] at hk ⊢
@@ -177,8 +177,8 @@ theorem coeffs_injective (hAssump : CartanScaledVectorInjective) (hp2 : p ≠ 2)
       linear_combination -hk
   have hDotNe : v ⬝ᵥ v ≠ 0 := by rw [hV v hi.2]; exact hν
   have hDotEq3 : v' ⬝ᵥ v' = v ⬝ᵥ v := by rw [hV v hi.2, hV v' hj.2]
-  rcases hAssump p hp2 J hStepError hDetAux4 g (hs hi.1) g' (hs hj.1) v v' hDotNe hDotEq3 (hsg g hi.1).1
-      (hsg g' hj.1).1 hα hVEq with ⟨rfl, rfl⟩ | ⟨rfl, _⟩
+  rcases hAssump p hp2 J hJTraceZero2 hJDetNeZero g (hs hi.1) g' (hs hj.1) v v' hDotNe hDotEq3 (hsg g hi.1).1
+      (hsg g' hj.1).1 hα hScaleEq with ⟨rfl, rfl⟩ | ⟨rfl, _⟩
   · rfl
   · exact absurd hj.1 (hsg g hi.1).2
 
@@ -192,33 +192,33 @@ end PhaseSumNonvanishingAssembly
 
 open PhaseSumNonvanishingAssembly in
 theorem phase_sum_nonvanishing_assembly : PhaseSumNonvanishingAssembly := by
-  intro hCardIter hGroundFamily hAssump hIndependence2 p _ K _ ψ J s V Z ν c hψ hp hStepError hDetAux4 hIndexJ hs hsne hsg hVNontrivial
+  intro hCartanInput hGroundFamily hAssump hIndependence p _ K _ ψ J s V Z ν c hψ hp hJTraceZero2 hJDetNeZero hIndexJ hs hsne hsg hVNontrivial
     hVBound8 hν hV hDataZ hc
-  obtain ⟨hp2, hFourBound, hpAux3⟩ := bounds_of_huge_prime_threshold hp
-  obtain ⟨u, w, hu0, huu2, huw, hww, hPairing, hSpan⟩ := hGroundFamily p hFourBound V hVBound8
-  obtain ⟨B, hB0, hPairNondeg2⟩ := exists_nonzero_avoiding_dots hFourBound Z hDataZ u
+  obtain ⟨hp2, hFourBound, hLogLower⟩ := bounds_of_huge_prime_threshold hp
+  obtain ⟨u, w, hu0, hUSelfDotZero, huw, hww, hOrthogonalInSpan, hUOutsidePairSpans⟩ := hGroundFamily p hFourBound V hVBound8
+  obtain ⟨B, hB0, hBSpec⟩ := exists_nonzero_avoiding_dots hFourBound Z hDataZ u
   obtain ⟨x₀, hx₀⟩ := exists_dot_eq u hu0 B
   by_contra hcon
   push Not at hcon
-  have hZeroTerm := hIndependence2 p K ψ (SL(2, ZMod p) × (Fin 3 → ZMod p)) (s ×ˢ V) (linearCoeff B u)
-    (quadraticCoeff w) (mixedCoeff x₀ w) (fun i => c i.1 i.2 * ψ (constantCoeff2 x₀ i)) 144 hψ hpAux3
-    (coeffs_injective hAssump hp2 J hStepError hDetAux4 s hs hsg V ν hν hV x₀ u w B hww hPairing hSpan)
-    (linear_coeff_fiber_card_le hCardIter hp2 J hStepError hDetAux4 hIndexJ s hs (fun g hg => (hsg g hg).1) V hVBound8 B hB0 u)
+  have hIndep := hIndependence p K ψ (SL(2, ZMod p) × (Fin 3 → ZMod p)) (s ×ˢ V) (linearCoeff B u)
+    (quadraticCoeff w) (mixedCoeff x₀ w) (fun i => c i.1 i.2 * ψ (constantCoeff2 x₀ i)) 144 hψ hLogLower
+    (coeffs_injective hAssump hp2 J hJTraceZero2 hJDetNeZero s hs hsg V ν hν hV x₀ u w B hww hOrthogonalInSpan hUOutsidePairSpans)
+    (linear_coeff_fiber_card_le hCartanInput hp2 J hJTraceZero2 hJDetNeZero hIndexJ s hs (fun g hg => (hsg g hg).1) V hVBound8 B hB0 u)
     (by
       intro σ τ
       have hx : x₀ + σ • u + τ • w ∉ Z := by
-        intro hXBound4
-        refine hPairNondeg2 _ hXBound4 ?_
+        intro hMem
+        refine hBSpec _ hMem ?_
         rw [add_dotProduct, add_dotProduct, smul_dotProduct, smul_dotProduct, hx₀,
-          dotProduct_comm w u, huu2, huw, smul_zero, smul_zero, add_zero, add_zero]
+          dotProduct_comm w u, hUSelfDotZero, huw, smul_zero, smul_zero, add_zero, add_zero]
       rw [← hcon _ hx, Finset.sum_product]
       refine Finset.sum_congr rfl fun g _ => Finset.sum_congr rfl fun v _ => ?_
-      rw [phase_decomposition g x₀ u w v B σ τ huu2 huw hx₀, ψ.map_add_eq_mul (constantCoeff2 x₀ (g, v))]
+      rw [phase_decomposition g x₀ u w v B σ τ hUSelfDotZero huw hx₀, ψ.map_add_eq_mul (constantCoeff2 x₀ (g, v))]
       dsimp only
       ring)
   obtain ⟨g, hg⟩ := hsne
   obtain ⟨v, hWitness⟩ := hVNontrivial
-  have h0 := hZeroTerm (g, v) (Finset.mem_product.mpr ⟨hg, hWitness⟩)
+  have h0 := hIndep (g, v) (Finset.mem_product.mpr ⟨hg, hWitness⟩)
   exact mul_ne_zero (hc g hg v hWitness) (add_char_apply_ne_zero ψ _) h0
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

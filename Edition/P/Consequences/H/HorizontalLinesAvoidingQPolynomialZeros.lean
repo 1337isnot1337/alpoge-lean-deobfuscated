@@ -47,13 +47,13 @@ theorem exists_height_avoiding_q_poly_zeros (M : ℕ) (hM : 1 ≤ M) (B : Polyno
     rintro rfl
     simp at hB
   have hS := countable_q_param_polynomial_zeros hB0
-  have hBadCard := (hS.image UpperHalfPlane.im).union
+  have hImSetFin := (hS.image UpperHalfPlane.im).union
     ((hS.preimage (MulAction.injective (lowerUnipotent3 M))).image UpperHalfPlane.im)
   have hM' : (1 : ℝ) ≤ M := by exact_mod_cast hM
   have hlt : 1 / (8 * (M : ℝ) ^ 2) < 1 / (4 * (M : ℝ) ^ 2) := by
     apply one_div_lt_one_div_of_lt <;> nlinarith
   obtain ⟨Y, hY, hExclude2⟩ := Set.sdiff_nonempty.mpr fun h =>
-    (not_le.mpr hlt) (Cardinal.Real.Icc_countable_iff.mp (hBadCard.mono h))
+    (not_le.mpr hlt) (Cardinal.Real.Icc_countable_iff.mp (hImSetFin.mono h))
   exact ⟨Y, hY.1, hY.2, fun τ hτ =>
     ⟨fun h => hExclude2 (Or.inl ⟨τ, h, hτ⟩), fun h => hExclude2 (Or.inr ⟨τ, h, hτ⟩)⟩⟩
 

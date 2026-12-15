@@ -38,7 +38,7 @@ end StageDenominatorNonvanishing
 
 open StageDenominatorNonvanishing in
 theorem eval_stage_denominator_ne_zero : StageDenominatorNonvanishing := by
-  intro hF hIndexJ s r D W T θ e t g φ _ _ P 𝓛 _ F _ c z hU hJac
+  intro hF hBound s r D W T θ e t g φ _ _ P 𝓛 _ F _ c z hU hUAux
   rw [exists_shift_large_norm_denominator, map_prod, Finset.prod_ne_zero_iff]
   intro i _
   rw [map_pow]
@@ -57,7 +57,7 @@ theorem eval_stage_denominator_ne_zero : StageDenominatorNonvanishing := by
       triangular j f (i, i) from rfl, eval_formal_triangular_diagonal]
     exact (hU.2.2 j).2 f i
   · rw [show stageFactorPoly P 𝓛 (.inr (.inr (.inr (.inr (.inr u))))) = jacobianDetPoly 𝓛 from rfl,
-      ← hIndexJ s r φ F 𝓛 c (tailCoords z)]
-    simpa only [eval_section_coordinate] using hJac
+      ← hBound s r φ F 𝓛 c (tailCoords z)]
+    simpa only [eval_section_coordinate] using hUAux
 
 end ArithmeticCore.FixedDegree2

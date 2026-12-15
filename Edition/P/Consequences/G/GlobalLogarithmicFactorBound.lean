@@ -55,63 +55,63 @@ theorem factor_log_sum_le {G : ℕ → ℕ} (hL : Size2.BoxEstimates G) (hG : Go
       G^[20] (m + finrank ℚ F) := by
   classical
   have hw0 : ∀ (w : FinitePlace F) (x : F), 0 ≤ w x := fun w x => w.1.nonneg x
-  have hNz2 : ∀ (v : InfinitePlace F) (x : F), 0 ≤ v x := fun v x => v.1.nonneg x
-  have hnNonneg : ∀ j, (n j : F) ≠ 0 := fun j => Nat.cast_ne_zero.2 (hn j).1.ne'
+  have hPlaceNonneg : ∀ (v : InfinitePlace F) (x : F), 0 ≤ v x := fun v x => v.1.nonneg x
+  have hnNe : ∀ j, (n j : F) ≠ 0 := fun j => Nat.cast_ne_zero.2 (hn j).1.ne'
   obtain ⟨T, hT⟩ := exists_finset_places_unit_outside2 (Sum.elim (fun j => (n j : F)) t)
-  have hwn : ∀ w ∉ T, ∀ j, w (n j : F) = 1 := fun w hw j => hT w hw (Sum.inl j) (hnNonneg j)
+  have hwn : ∀ w ∉ T, ∀ j, w (n j : F) = 1 := fun w hw j => hT w hw (Sum.inl j) (hnNe j)
   have hwt : ∀ w ∉ T, ∀ q, max 1 (w (t q)) = 1 := by
     intro w hw q
     by_cases h : t q = 0
     · simp [h]
     · rw [show w (t q) = 1 from hT w hw (Sum.inr q) h, max_self]
   have hinv : ∀ (w : FinitePlace F) j, 1 ≤ (w (n j : F))⁻¹ := fun w j =>
-    (one_le_inv₀ (FinitePlace.pos_iff.2 (hnNonneg j))).2 (finite_place_nat_cast_le_one7 w _)
+    (one_le_inv₀ (FinitePlace.pos_iff.2 (hnNe j))).2 (finite_place_nat_cast_le_one7 w _)
   have hK1 : ∀ w : FinitePlace F, 1 ≤ (∏ j, (w (n j : F))⁻¹) * weightProduct (fun x => w x) g t := fun w =>
     one_le_mul_of_one_le_of_one_le (Finset.one_le_prod₀ fun j _ => hinv w j) (one_le_weight_product _ _ _)
-  have hKT : ∀ w ∉ T, (∏ j, (w (n j : F))⁻¹) * weightProduct (fun x => w x) g t = 1 := fun w hw => by
+  have hProdEqOne : ∀ w ∉ T, (∏ j, (w (n j : F))⁻¹) * weightProduct (fun x => w x) g t = 1 := fun w hw => by
     simp [weightProduct, hwn w hw, hwt w hw]
   refine ⟨fun v => one_le_mul_of_one_le_of_one_le (by exact_mod_cast hA.1) (one_le_pow₀ (one_le_weight_product _ _ _)),
     fun w => one_le_pow₀ (hK1 w), ?_, ?_⟩
   · refine T.finite_toSet.subset fun w hw => ?_
     by_contra hTEstimate
-    exact hw (by simp only [hKT w hTEstimate, one_pow])
+    exact hw (by simp only [hProdEqOne w hTEstimate, one_pow])
   have toT : ∀ φ : FinitePlace F → ℝ, (∀ w ∉ T, φ w = 0) → ∑ᶠ w, φ w = ∑ w ∈ T, φ w := fun φ h =>
     finsum_eq_sum_of_support_subset φ fun w hw => by
       by_contra hTEstimate
       exact hw (h w hTEstimate)
-  have hBControl : ∀ f : F → ℝ, 0 < weightProduct f g t := fun f => lt_of_lt_of_le one_pos (one_le_weight_product _ _ _)
-  have hLabelBound : ∀ w ∉ T, ∀ q, Real.posLog (w (t q)) = 0 := fun w hw q => by
+  have hWeightPos : ∀ f : F → ℝ, 0 < weightProduct f g t := fun f => lt_of_lt_of_le one_pos (one_le_weight_product _ _ _)
+  have hPosLogZero : ∀ w ∉ T, ∀ q, Real.posLog (w (t q)) = 0 := fun w hw q => by
     rw [Real.posLog_eq_log_max_one (hw0 w _), hwt w hw q, Real.log_one]
-  have hLogInfinite : ∀ v : InfinitePlace F, Real.log ((A : ℝ) * weightProduct (fun x => v x) g t ^ d) =
+  have hLogInf : ∀ v : InfinitePlace F, Real.log ((A : ℝ) * weightProduct (fun x => v x) g t ^ d) =
       Real.log A + d * (g * ∑ q, Real.posLog (v (t q))) := fun v => by
-    rw [Real.log_mul (Nat.cast_pos.2 (by omega)).ne' (pow_pos (hBControl _) _).ne', Real.log_pow,
-      log_weight_product_eq_sum_posLog (fun x => v x) (fun x => hNz2 v x)]
-  have hLogFinite : ∀ w : FinitePlace F, Real.log (((∏ j, (w (n j : F))⁻¹) * weightProduct (fun x => w x) g t) ^ d) =
+    rw [Real.log_mul (Nat.cast_pos.2 (by omega)).ne' (pow_pos (hWeightPos _) _).ne', Real.log_pow,
+      log_weight_product_eq_sum_posLog (fun x => v x) (fun x => hPlaceNonneg v x)]
+  have hLogFin : ∀ w : FinitePlace F, Real.log (((∏ j, (w (n j : F))⁻¹) * weightProduct (fun x => w x) g t) ^ d) =
       d * (∑ j, Real.log (w (n j : F))⁻¹ + g * ∑ q, Real.posLog (w (t q))) := fun w => by
     rw [Real.log_pow, Real.log_mul (lt_of_lt_of_le one_pos (Finset.one_le_prod₀ fun j _ => hinv w j)).ne'
-      (hBControl _).ne', Real.log_prod fun j _ => (inv_pos.2 (FinitePlace.pos_iff.2 (hnNonneg j))).ne',
+      (hWeightPos _).ne', Real.log_prod fun j _ => (inv_pos.2 (FinitePlace.pos_iff.2 (hnNe j))).ne',
       log_weight_product_eq_sum_posLog (fun x => w x) (fun x => hw0 w x)]
-  rw [finsum_congr hLogFinite, Finset.sum_congr rfl fun v _ => by rw [hLogInfinite v]]
-  rw [toT _ fun w hw => by simp [hwn w hw, hLabelBound w hw]]
+  rw [finsum_congr hLogFin, Finset.sum_congr rfl fun v _ => by rw [hLogInf v]]
+  rw [toT _ fun w hw => by simp [hwn w hw, hPosLogZero w hw]]
   have hq : ∀ q, ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.posLog (v (t q)) + ∑ w ∈ T, Real.posLog (w (t q)) ≤
       2 * (g + 1) * finrank ℚ F := fun q => by
     obtain ⟨μ, hμ, hb, hr⟩ := ht q
     have h := ArithmeticResults.GeneratedCotangent2.LocalHeightEstimates.log_height_le_of_bounded_root μ hμ hb (t q) hr
-    rwa [NumberField.logHeight₁_eq, toT _ fun w hw => hLabelBound w hw q] at h
+    rwa [NumberField.logHeight₁_eq, toT _ fun w hw => hPosLogZero w hw q] at h
   have hj : ∀ j, ∑ w ∈ T, Real.log (w (n j : F))⁻¹ = finrank ℚ F * Real.log (n j) := fun j => by
-    have hC1_2 : (1 : ℝ) ≤ n j := by exact_mod_cast (hn j).1
+    have hnGeOne : (1 : ℝ) ≤ n j := by exact_mod_cast (hn j).1
     have h1 := NumberField.logHeight₁_eq ((n j : F)⁻¹)
     rw [Height.logHeight₁_inv, NumberField.logHeight₁_eq] at h1
     have e1 : ∀ v : InfinitePlace F, Real.posLog (v (n j : F)) = Real.log (n j) := fun v => by
-      rw [InfinitePlace.map_natCast, Real.posLog_eq_log_max_one (by positivity), max_eq_right hC1_2]
+      rw [InfinitePlace.map_natCast, Real.posLog_eq_log_max_one (by positivity), max_eq_right hnGeOne]
     have e2 : ∀ v : InfinitePlace F, Real.posLog (v (n j : F)⁻¹) = 0 := fun v => by
       rw [map_inv₀, InfinitePlace.map_natCast, Real.posLog_eq_log_max_one (by positivity),
-        max_eq_left (inv_le_one_of_one_le₀ hC1_2), Real.log_one]
-    have e3 : ∀ w : FinitePlace F, Real.posLog (w (n j : F)) = 0 := fun w => by
+        max_eq_left (inv_le_one_of_one_le₀ hnGeOne), Real.log_one]
+    have hPosLogN : ∀ w : FinitePlace F, Real.posLog (w (n j : F)) = 0 := fun w => by
       rw [Real.posLog_eq_log_max_one (hw0 w _), max_eq_left (finite_place_nat_cast_le_one7 w _), Real.log_one]
-    have hEstimate12 : ∀ w : FinitePlace F, Real.posLog (w (n j : F)⁻¹) = Real.log (w (n j : F))⁻¹ := fun w => by
+    have hPosLogInv : ∀ w : FinitePlace F, Real.posLog (w (n j : F)⁻¹) = Real.log (w (n j : F))⁻¹ := fun w => by
       rw [map_inv₀, Real.posLog_eq_log_max_one (inv_nonneg.2 (hw0 w _)), max_eq_right (hinv w j)]
-    simp only [e1, e2, e3, hEstimate12, mul_zero, Finset.sum_const_zero, finsum_zero, add_zero, zero_add] at h1
+    simp only [e1, e2, hPosLogN, hPosLogInv, mul_zero, Finset.sum_const_zero, finsum_zero, add_zero, zero_add] at h1
     rw [← Finset.sum_mul, ← Nat.cast_sum, InfinitePlace.sum_mult_eq] at h1
     rw [← toT _ fun w hw => by rw [hwn w hw j, inv_one, Real.log_one]]
     exact h1.symm
@@ -130,27 +130,27 @@ theorem factor_log_sum_le {G : ℕ → ℕ} (hL : Size2.BoxEstimates G) (hG : Go
       exact Finset.sum_congr rfl fun q _ => Finset.sum_congr rfl fun w _ => by ring
   rw [s1, s2, Finset.sum_congr rfl fun j _ => hj j]
   have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
-  have hHalfBound : (2 : ℝ) ≤ m := by exact_mod_cast hm
+  have hmGeTwo : (2 : ℝ) ≤ m := by exact_mod_cast hm
   have hD0 : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   have hgm : (g : ℝ) ≤ m := by exact_mod_cast hg
   have hdm : (d : ℝ) ≤ m := by exact_mod_cast hd
-  have hMulBound8 : (Fintype.card κ : ℝ) ≤ m := by exact_mod_cast hκ
-  have hWeightBound : (N : ℝ) ≤ m := by exact_mod_cast hN
+  have hCardLe : (Fintype.card κ : ℝ) ≤ m := by exact_mod_cast hκ
+  have hNLe : (N : ℝ) ≤ m := by exact_mod_cast hN
   have hsq : ∑ q, ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.posLog (v (t q)) +
       ∑ q, ∑ w ∈ T, Real.posLog (w (t q)) ≤ m * (2 * (m + 1) * finrank ℚ F) := by
     rw [← Finset.sum_add_distrib]
     refine (Finset.sum_le_sum fun q _ => hq q).trans ?_
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     gcongr
-  have hLogM : Real.log m ≤ m := (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
+  have hLogLe : Real.log m ≤ m := (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
   have hsn : ∑ j, (finrank ℚ F : ℝ) * Real.log (n j) ≤ m * (finrank ℚ F * m) := by
     refine (Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (?_ : Real.log (n j) ≤ m) hD0).trans ?_
     · have h1 : (0 : ℝ) < n j := Nat.cast_pos.2 (hn j).1
       have h2 : (n j : ℝ) ≤ m := by exact_mod_cast (hn j).2
-      exact (Real.log_le_log h1 h2).trans hLogM
+      exact (Real.log_le_log h1 h2).trans hLogLe
     · rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       gcongr
-  have hLogA : Real.log A ≤ m * (3 * m + 2) := by
+  have hLogALe : Real.log A ≤ m * (3 * m + 2) := by
     have h1 : (0 : ℝ) < A := Nat.cast_pos.2 (by omega)
     have h2 : (A : ℝ) ≤ ((2 : ℝ) ^ (m + 2) * (m : ℝ) ^ 2) ^ m := by exact_mod_cast hA.2
     have hm1 : (0 : ℝ) < m := by linarith
@@ -159,27 +159,27 @@ theorem factor_log_sum_le {G : ℕ → ℕ} (hL : Size2.BoxEstimates G) (hG : Go
     have hLogTwoLeOne : Real.log 2 ≤ 1 := by linarith [Real.log_two_lt_d9]
     push_cast
     nlinarith [mul_le_mul_of_nonneg_left hLogTwoLeOne (by linarith : (0 : ℝ) ≤ m + 2)]
-  have third_joint_of_generation_and_bounds : (0 : ℝ) ≤ d * g := by positivity
+  have hdgNonneg : (0 : ℝ) ≤ d * g := by positivity
   have hbound : (finrank ℚ F : ℝ) * Real.log A + d * g * ∑ q, ∑ v : InfinitePlace F, (v.mult : ℝ) *
       Real.posLog (v (t q)) + (d * ∑ j, (finrank ℚ F : ℝ) * Real.log (n j) +
       d * g * ∑ q, ∑ w ∈ T, Real.posLog (w (t q))) ≤ finrank ℚ F * (5 * (m + 2) ^ 4) := by
-    have a1 := mul_le_mul_of_nonneg_left hLogA hD0
+    have a1 := mul_le_mul_of_nonneg_left hLogALe hD0
     have a2 : (d : ℝ) * g * (∑ q, ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.posLog (v (t q)) +
         ∑ q, ∑ w ∈ T, Real.posLog (w (t q))) ≤ m * m * (m * (2 * (m + 1) * finrank ℚ F)) :=
-      (mul_le_mul_of_nonneg_left hsq third_joint_of_generation_and_bounds).trans (by gcongr)
+      (mul_le_mul_of_nonneg_left hsq hdgNonneg).trans (by gcongr)
     have a3 : (d : ℝ) * ∑ j, (finrank ℚ F : ℝ) * Real.log (n j) ≤ m * (m * (finrank ℚ F * m)) :=
       (mul_le_mul_of_nonneg_left hsn (Nat.cast_nonneg _)).trans (by gcongr)
-    have hMulLeftLe : m * (3 * m + 2) + m * m * (m * (2 * (m + 1))) + m * (m * m) ≤ 5 * ((m : ℝ) + 2) ^ 4 := by
+    have hPolyBound : m * (3 * m + 2) + m * m * (m * (2 * (m + 1))) + m * (m * m) ≤ 5 * ((m : ℝ) + 2) ^ 4 := by
       nlinarith [pow_nonneg hm0 2, pow_nonneg hm0 3, pow_nonneg hm0 4]
-    have hMulRightLe := mul_le_mul_of_nonneg_left hMulLeftLe hD0
-    nlinarith [a1, a2, a3, hMulRightLe]
+    have hMulBound := mul_le_mul_of_nonneg_left hPolyBound hD0
+    nlinarith [a1, a2, a3, hMulBound]
   refine hbound.trans ?_
   have hD : 1 ≤ finrank ℚ F := Module.finrank_pos
-  have hEstimate20 : finrank ℚ F * (5 * (m + 2) ^ 4) ≤ G^[20] (m + finrank ℚ F) := by
+  have hFinrankBound : finrank ℚ F * (5 * (m + 2) ^ 4) ≤ G^[20] (m + finrank ℚ F) := by
     set D := finrank ℚ F
     have e : (D + (m + 2)) ^ 5 = 5 * D * (m + 2) ^ 4 + (D ^ 5 + 5 * D ^ 4 * (m + 2) + 10 * D ^ 3 * (m + 2) ^ 2 +
         10 * D ^ 2 * (m + 2) ^ 3 + (m + 2) ^ 5) := by ring
-    have auxiliaryBlockCompatibility : id ≤ G := fun b => (show b ≤ (b + 2) ^ (b + 2) from
+    have hIdLe : id ≤ G := fun b => (show b ≤ (b + 2) ^ (b + 2) from
       (Nat.le_add_right b 2).trans (Nat.le_self_pow (by omega) _)).trans (hG.2 b)
     calc D * (5 * (m + 2) ^ 4) = 5 * D * (m + 2) ^ 4 := by ring
       _ ≤ (D + (m + 2)) ^ 5 := by rw [e]; exact Nat.le_add_right _ _
@@ -188,7 +188,7 @@ theorem factor_log_sum_le {G : ℕ → ℕ} (hL : Size2.BoxEstimates G) (hG : Go
       _ ≤ G (m + D) := hG.2 (m + D)
       _ ≤ G^[20] (m + D) := by
         rw [show 20 = 19 + 1 from rfl, Function.iterate_succ_apply]
-        exact Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 19 (G (m + D))
-  exact_mod_cast hEstimate20
+        exact Function.id_le_iterate_of_id_le hIdLe 19 (G (m + D))
+  exact_mod_cast hFinrankBound
 
 end ArithmeticResults.LogCotangent2.CoordinateHeightReduction

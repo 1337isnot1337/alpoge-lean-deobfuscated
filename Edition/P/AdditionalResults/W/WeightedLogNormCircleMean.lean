@@ -35,12 +35,12 @@ private theorem log_weightedNorm_centeredCayley (F : ℍ → ℂ) (k : ℝ) (z :
     (hw : ‖w‖ < 1) (hF : F (ofComplex (centeredCayley z w)) ≠ 0) :
     Real.log (weightedNorm k F (ofComplex (centeredCayley z w))) =
       Real.log ‖F (ofComplex (centeredCayley z w))‖ + k * Real.log (centeredCayley z w).im := by
-  have hMapAux4 := centeredCayley_im_pos z hw
+  have hImPos11 := centeredCayley_im_pos z hw
   have hcoe : (ofComplex (centeredCayley z w)).im = (centeredCayley z w).im := by
-    rw [ofComplex_apply_of_im_pos hMapAux4]
+    rw [ofComplex_apply_of_im_pos hImPos11]
     rfl
-  rw [weightedNorm, hcoe, Real.log_mul (norm_ne_zero_iff.mpr hF) (Real.rpow_pos_of_pos hMapAux4 k).ne',
-    Real.log_rpow hMapAux4]
+  rw [weightedNorm, hcoe, Real.log_mul (norm_ne_zero_iff.mpr hF) (Real.rpow_pos_of_pos hImPos11 k).ne',
+    Real.log_rpow hImPos11]
 
 private theorem circleIntegrable_mul_log_im (k : ℝ) (z : ℍ) {r : ℝ} (hr₀ : 0 ≤ r)
     (hr₁ : r < 1) : CircleIntegrable (fun w ↦ k * Real.log (centeredCayley z w).im) 0 r := by
@@ -81,30 +81,30 @@ theorem log_weightedNorm_le_circleAverage {F : ℍ → ℂ} (hF : MDifferentiabl
     Real.log (weightedNorm k F z) ≤
       Real.circleAverage (fun w ↦ Real.log (weightedNorm k F (ofComplex (centeredCayley z w)))) 0 r -
         k * Real.log (1 - r ^ 2) := by
-  have hVal2 : F (ofComplex (centeredCayley z 0)) = F z := by rw [centeredCayley_zero, ofComplex_apply]
+  have hFCayley : F (ofComplex (centeredCayley z 0)) = F z := by rw [centeredCayley_zero, ofComplex_apply]
   rcases hr₀.eq_or_lt with rfl | hr
   · simp [centeredCayley_zero, ofComplex_apply]
-  have hLogEq2 : Real.log (weightedNorm k F z) = Real.log ‖F z‖ + k * Real.log z.im := by
+  have hLogEq : Real.log (weightedNorm k F z) = Real.log ‖F z‖ + k * Real.log z.im := by
     rw [weightedNorm, Real.log_mul (norm_ne_zero_iff.mpr hz) (Real.rpow_pos_of_pos z.im_pos k).ne',
       Real.log_rpow z.im_pos]
   rcases (analyticOnNhd_comp_centeredCayley hF z).eqOn_zero_or_eventually_ne_zero_of_preconnected
       (convex_ball (0 : ℂ) 1).isPreconnected with h0 | hNonzero
   · have h := h0 (Metric.mem_ball_self one_pos)
-    simp only [Pi.zero_apply, hVal2] at h
+    simp only [Pi.zero_apply, hFCayley] at h
     exact absurd h hz
-  have hAdd2 : Real.circleAverage
+  have hCircleAvg : Real.circleAverage
       (fun w ↦ Real.log ‖F (ofComplex (centeredCayley z w))‖ + k * Real.log (centeredCayley z w).im) 0 r =
       Real.circleAverage (fun w ↦ Real.log ‖F (ofComplex (centeredCayley z w))‖) 0 r +
         Real.circleAverage (fun w ↦ k * Real.log (centeredCayley z w).im) 0 r :=
     Real.circleAverage_add (circleIntegrable_log_norm_cayley hF z hr₀ hr₁)
       (circleIntegrable_mul_log_im k z hr₀ hr₁)
-  have hMapAux4 : Real.circleAverage (fun w ↦ k * Real.log (centeredCayley z w).im) 0 r =
+  have hImPos11 : Real.circleAverage (fun w ↦ k * Real.log (centeredCayley z w).im) 0 r =
       k * (Real.log z.im + Real.log (1 - r ^ 2)) := by
     rw [← circleAverage_log_im_centeredCayley z hr₀ hr₁]
     exact Real.circleAverage_fun_smul (𝕜 := ℝ) (E := ℝ) (a := k)
-  have hIndexJ := log_norm_le_circleAverage_cayley hF hz hr₀ hr₁
+  have hAvgBound := log_norm_le_circleAverage_cayley hF hz hr₀ hr₁
   rw [Real.circleAverage_congr_codiscreteWithin (log_weightedNorm_eq_codiscrete k z hr₀ hr₁ hNonzero)
-    hr.ne', hAdd2, hMapAux4, hLogEq2]
+    hr.ne', hCircleAvg, hImPos11, hLogEq]
   linarith [mul_add k (Real.log z.im) (Real.log (1 - r ^ 2))]
 
 end UpperHalfPlane

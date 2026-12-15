@@ -130,7 +130,7 @@ theorem exists_shear_combination (j δ G N : ℕ) {h : MvPolynomial (Fin 2) K} (
     · exact ⟨0, 0, isHomogeneous_zero _ _ _, isHomogeneous_zero _ _ _, fun h' => absurd h' hr⟩
   choose q₁ q₂ h₁ h₂ e using key
   set ψ : MvPolynomial (Fin 2) K →ₐ[K] MvPolynomial (Fin 6) K := rename ![(1 : Fin 6), 2] with hψ
-  have hFormula : ψ (shearMatrix j h) = aeval ![X 2 - C (j : K) * X 1, X 1] h := by
+  have hPsiRename : ψ (shearMatrix j h) = aeval ![X 2 - C (j : K) * X 1, X 1] h := by
     have hc : ψ.comp (aeval ![X 1 - C (j : K) * X 0, X 0]) = aeval ![X 2 - C (j : K) * X 1, X 1] := by
       refine algHom_ext fun i => ?_
       fin_cases i <;> simp [hψ]
@@ -155,14 +155,14 @@ theorem exists_shear_combination (j δ G N : ℕ) {h : MvPolynomial (Fin 2) K} (
       rw [hψ]
       exact (totalDegree_rename_le _ _).trans (totalDegree_le_of_isHomogeneous (h₂ r))
     exact (totalDegree_mul _ _).trans ((add_le_add (hwt r hr') this).trans (by omega))
-  · rw [← hFormula, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, add_pow, Finset.mul_sum]
+  · rw [← hPsiRename, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, add_pow, Finset.mul_sum]
     refine Finset.sum_congr rfl fun r hr => ?_
-    have invLogPow := congrArg ψ (e r (Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)))
+    have hEqCongr := congrArg ψ (e r (Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)))
     simp only [map_mul, map_add, map_pow, hψ, rename_X, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons] at invLogPow
-    rw [← hψ] at invLogPow
+      Matrix.head_cons] at hEqCongr
+    rw [← hψ] at hEqCongr
     simp only [mul_pow]
-    linear_combination ((N.choose r : MvPolynomial (Fin 6) K) * (X 3 ^ r * X 4 ^ (N - r))) * invLogPow
+    linear_combination ((N.choose r : MvPolynomial (Fin 6) K) * (X 3 ^ r * X 4 ^ (N - r))) * hEqCongr
 
 theorem exists_elimination_identity (j δ k G : ℕ) {h : MvPolynomial (Fin 2) K} (h0 : h ≠ 0) (hh : h.IsHomogeneous δ)
     (hδ : δ ≤ k) : ∃ Q₁ Q₂ Q₃ Q₄ : MvPolynomial (Fin 6) K, Q₁.totalDegree ≤ 2 * G + 3 * k ∧
@@ -173,25 +173,25 @@ theorem exists_elimination_identity (j δ k G : ℕ) {h : MvPolynomial (Fin 2) K
   have hL : (X 3 * X 2 + X 4 * X 1 : MvPolynomial (Fin 6) K).totalDegree ≤ 2 := by
     refine (totalDegree_add _ _).trans (max_le ?_ ?_) <;>
       exact (totalDegree_mul _ _).trans (by rw [totalDegree_X, totalDegree_X])
-  have hFiveFactor : (X 5 : MvPolynomial (Fin 6) K).totalDegree ≤ 2 := by rw [totalDegree_X]; omega
-  obtain ⟨ControlAssignment, hGAux2, eA⟩ := exists_pow_difference_quotient_degree_le (X 5) (X 3 * X 2 + X 4 * X 1) N 2 hFiveFactor hL
+  have hX5Degree : (X 5 : MvPolynomial (Fin 6) K).totalDegree ≤ 2 := by rw [totalDegree_X]; omega
+  obtain ⟨powerCoeff, hCoeffDegree, eA⟩ := exists_pow_difference_quotient_degree_le (X 5) (X 3 * X 2 + X 4 * X 1) N 2 hX5Degree hL
   obtain ⟨A₁, A₂, hA₁, hA₂, eB⟩ := exists_shear_combination (K := K) j δ G N h0 hh (by omega)
   have hu : (X 2 - C (j : K) * X 1 : MvPolynomial (Fin 6) K).totalDegree ≤ 1 := by
     refine (totalDegree_sub _ _).trans (max_le (by rw [totalDegree_X]) ?_)
     exact (totalDegree_mul _ _).trans (by rw [totalDegree_C, totalDegree_X])
-  obtain ⟨D, hD, hDEq2⟩ := aeval_eq_add_difference_mul h (X 2 - C (j : K) * X 1) (X 0) (X 1) hu (by rw [totalDegree_X])
+  obtain ⟨D, hD, hDEq⟩ := aeval_eq_add_difference_mul h (X 2 - C (j : K) * X 1) (X 0) (X 1) hu (by rw [totalDegree_X])
     (by rw [totalDegree_X])
-  have hRename : (rename ![(0 : Fin 6), 1] : MvPolynomial (Fin 2) K →ₐ[K] MvPolynomial (Fin 6) K) =
+  have hRenameEq : (rename ![(0 : Fin 6), 1] : MvPolynomial (Fin 2) K →ₐ[K] MvPolynomial (Fin 6) K) =
       aeval ![X 0, X 1] := by
     refine algHom_ext fun i => ?_
     fin_cases i <;> simp
   have hj : (C (j : K) : MvPolynomial (Fin 6) K) = (j : MvPolynomial (Fin 6) K) := map_natCast C j
-  have hRewrite7 : (X 2 : MvPolynomial (Fin 6) K) ^ k = X 2 ^ (k - δ) * X 2 ^ δ := by
+  have hPowSplit : (X 2 : MvPolynomial (Fin 6) K) ^ k = X 2 ^ (k - δ) * X 2 ^ δ := by
     rw [← pow_add]
     congr 1
     omega
-  have hDEstimate : D.totalDegree ≤ δ := hD.trans (totalDegree_le_of_isHomogeneous hh)
-  refine ⟨X 2 ^ (k - δ) * A₁, X 2 ^ (k - δ) * A₂, X 2 ^ (k - δ) * D * A₁, X 2 ^ k * ControlAssignment, ?_, ?_, ?_, ?_, ?_⟩
+  have hDDegree : D.totalDegree ≤ δ := hD.trans (totalDegree_le_of_isHomogeneous hh)
+  refine ⟨X 2 ^ (k - δ) * A₁, X 2 ^ (k - δ) * A₂, X 2 ^ (k - δ) * D * A₁, X 2 ^ k * powerCoeff, ?_, ?_, ?_, ?_, ?_⟩
   · refine (totalDegree_mul _ _).trans ?_
     rw [totalDegree_X_pow]
     omega
@@ -205,10 +205,10 @@ theorem exists_elimination_identity (j δ k G : ℕ) {h : MvPolynomial (Fin 2) K
   · refine (totalDegree_mul _ _).trans ?_
     rw [totalDegree_X_pow]
     omega
-  · rw [DFunLike.congr_fun hRename h]
-    rw [hj] at eB hDEq2
+  · rw [DFunLike.congr_fun hRenameEq h]
+    rw [hj] at eB hDEq
     linear_combination (X 2 ^ k : MvPolynomial (Fin 6) K) * eA + X 2 ^ (k - δ) * eB +
-      (X 2 ^ (k - δ) * A₁) * hDEq2 + (X 3 * X 2 + X 4 * X 1) ^ N * hRewrite7
+      (X 2 ^ (k - δ) * A₁) * hDEq + (X 3 * X 2 + X 4 * X 1) ^ N * hPowSplit
 
 end Identity
 
@@ -217,13 +217,11 @@ variable {p : ℕ} [Fact p.Prime] {n : ℕ}
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 theorem mem_weight_at_most_of_le10 {ι : Type} {ω : ι → ℝ} {γ γ' : ℝ} (h : γ ≤ γ') {Q : CombinationSystem p n ι}
-    (hQ : Q ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) ω γ) : Q ∈ weightAtMost p (fun _ : ι =>
-        n) (PrimeFieldClosure p) ω γ' :=
+    (hQ : Q ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) ω γ) : Q ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) ω γ' :=
   (mem_weightAtMost_iff (p := p)).2 fun a ha => ((mem_weightAtMost_iff (p := p)).1 hQ a ha).trans h
 
 theorem frobenius_lift_X4 (hn : 0 < n) {ι : Type} (l : ι) :
-    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeFieldClosure p) (X l) = X (σ := CoordIndex (fun _ : ι =>
-        n)) ⟨(l, 0), hn⟩ ^ p ^ (n - 1) := by
+    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeFieldClosure p) (X l) = X (σ := CoordIndex (fun _ : ι => n)) ⟨(l, 0), hn⟩ ^ p ^ (n - 1) := by
   rw [wittFrobeniusSubstitution, aeval_X]
   simp only [wittVariables, WittVector.coeff_mk, dif_pos hn]
 
@@ -238,12 +236,10 @@ theorem indexWeight_single_base (hn : 0 < n) {ι : Type} (ω : ι → ℝ) (v : 
   ring
 
 theorem frobenius_lift_X_mem_weight_at_most2 (hn : 0 < n) {ι : Type} (ω : ι → ℝ) (l : ι) :
-    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeFieldClosure p) (X l) ∈ weightAtMost p (fun _ : ι =>
-        n) (PrimeFieldClosure p) ω (ω l) := by
+    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeFieldClosure p) (X l) ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) ω (ω l) := by
   classical
   let v : CoordIndex (fun _ : ι => n) := ⟨(l, 0), hn⟩
-  have hsupp : (X v ^ p ^ (n - 1) : CoordPolynomial (PrimeFieldClosure p) (fun _ : ι => n)).support =
-      {Finsupp.single v (p ^ (n - 1))} := by
+  have hsupp : (X v ^ p ^ (n - 1) : CoordPolynomial (PrimeFieldClosure p) (fun _ : ι => n)).support = {Finsupp.single v (p ^ (n - 1))} := by
     rw [X_pow_eq_monomial]
     simp [support_monomial]
   rw [frobenius_lift_X4 hn]
@@ -254,8 +250,7 @@ theorem frobenius_lift_X_mem_weight_at_most2 (hn : 0 < n) {ι : Type} (ω : ι �
   exact (indexWeight_single_base hn ω _ rfl).le
 
 theorem symbol_eq_eval_witt {ι : Type} (f : MvPolynomial ι ℤ) :
-    symbol p n f = eval₂ (WittVector.map C) (wittVariables p (fun _ : ι => n) (PrimeFieldClosure p))
-        (map (Int.castRingHom (ResidueClosureWittVectors p)) f) := by
+    symbol p n f = eval₂ (WittVector.map C) (wittVariables p (fun _ : ι => n) (PrimeFieldClosure p)) (map (Int.castRingHom (ResidueClosureWittVectors p)) f) := by
   rw [symbol, eval₂_map]
   congr 1
   exact RingHom.ext_int _ _
@@ -270,8 +265,7 @@ theorem lift_eq_coeff_zero_pow {ι : Type} (f : MvPolynomial ι ℤ) : frobenius
   haveI : ExpChar (CombinationSystem p n ι) p := ExpChar.prime (Fact.out : p.Prime)
   have h : (wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeFieldClosure p)).toRingHom.comp (map (Int.castRingHom _)) =
       (iterateFrobenius (CombinationSystem p n ι) p (n - 1)).comp
-        ((WittVector.constantCoeff (p := p)).comp (eval₂Hom (Int.castRingHom _) (wittVariables p (fun _ : ι =>
-            n) (PrimeFieldClosure p)))) := by
+        ((WittVector.constantCoeff (p := p)).comp (eval₂Hom (Int.castRingHom _) (wittVariables p (fun _ : ι => n) (PrimeFieldClosure p)))) := by
     refine ringHom_ext_of_X fun l => ?_
     simp [wittFrobeniusSubstitution, iterateFrobenius_def, WittVector.constantCoeff_apply]
   have := RingHom.congr_fun h f
@@ -284,8 +278,7 @@ theorem lift_mem_relation_space (hn : 0 < n) {ι κ : Type} (k : ℕ) (hk : 1 �
     frobeniusSymbol p n (r j) ∈ relationSpace p (PrimeFieldClosure p) n k (fun i => symbol p n (r i)) := by
   classical
   let v : CoordIndex (fun _ : κ => n) := ⟨(j, 0), hn⟩
-  have hsupp : (X v ^ p ^ (n - 1) : CoordPolynomial (PrimeFieldClosure p) (fun _ : κ => n)).support =
-      {Finsupp.single v (p ^ (n - 1))} := by
+  have hsupp : (X v ^ p ^ (n - 1) : CoordPolynomial (PrimeFieldClosure p) (fun _ : κ => n)).support = {Finsupp.single v (p ^ (n - 1))} := by
     rw [X_pow_eq_monomial]
     simp [support_monomial]
   have hIndexWeightEq : indexWeight p (1 : κ → ℝ) (Finsupp.single v (p ^ (n - 1))) = 1 := indexWeight_single_base hn 1 v rfl
@@ -303,12 +296,11 @@ theorem lift_mem_relation_space (hn : 0 < n) {ι κ : Type} (k : ℕ) (hk : 1 �
     simp only [AlgHom.toLinearMap_apply, map_pow, ev_X]
     rfl
 
-theorem aeval_mem_weight_at_most_of_total_degree_le {ι σ : Type} (g : σ → CombinationSystem p n ι) (hg : ∀ i,
-    g i ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) 1 1)
+theorem aeval_mem_weight_at_most_of_total_degree_le {ι σ : Type} (g : σ → CombinationSystem p n ι) (hg : ∀ i, g i ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) 1 1)
     (f : MvPolynomial σ (PrimeFieldClosure p)) {d : ℕ} (hf : f.totalDegree ≤ d) :
     aeval g f ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) 1 d := by
   classical
-  have hProdBound : ∀ (m : σ →₀ ℕ) (s : Finset σ),
+  have hMonomialWeight : ∀ (m : σ →₀ ℕ) (s : Finset σ),
       ∏ i ∈ s, g i ^ m i ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) 1 (∑ i ∈ s, (m i : ℝ)) := by
     intro m s
     induction s using Finset.induction_on with
@@ -328,7 +320,7 @@ theorem aeval_mem_weight_at_most_of_total_degree_le {ι σ : Type} (g : σ → C
   rw [f.as_sum, map_sum]
   refine Submodule.sum_mem _ fun m hm => ?_
   rw [aeval_monomial, ← Algebra.smul_def]
-  refine Submodule.smul_mem _ _ (mem_weight_at_most_of_le10 ?_ (hProdBound m m.support))
+  refine Submodule.smul_mem _ _ (mem_weight_at_most_of_le10 ?_ (hMonomialWeight m m.support))
   have := (le_totalDegree hm).trans hf
   have e : (∑ i ∈ m.support, (m i : ℝ)) = ((m.sum fun _ e => e : ℕ) : ℝ) := by
     rw [Finsupp.sum, Nat.cast_sum]
@@ -341,12 +333,10 @@ end EliminationStep
 
 open EliminationStep in
 theorem elimination_step : EliminationStep := by
-  intro p _ n k k₁ k' G j δ ι κ x i₀ i₁ ρ u e τ γ Ω W h hn h0 hh hδ hk' hBoundAux hRho6 hu he hOmegaPos hγ hyp
+  intro p _ n k k₁ k' G j δ ι κ x i₀ i₁ ρ u e τ γ Ω W h hn h0 hh hδ hk' hBoundAux hRho hu he hOmegaPos hγ hyp
   classical
-  obtain ⟨Q₁, Q₂, Q₃, Q₄, hQ₁, hQ₂, hQThird, hQFour, eq⟩ := exists_elimination_identity (K :=
-      PrimeCoordinates.PrimeFieldClosure p) j δ k G h0 hh hδ
-  obtain ⟨g, hg⟩ : ∃ g : Fin 6 → CombinationSystem p n ι, g = fun i => wittFrobeniusSubstitution p (fun _ : ι =>
-      n) (PrimeCoordinates.PrimeFieldClosure p) (X (x i)) :=
+  obtain ⟨Q₁, Q₂, Q₃, Q₄, hQ₁, hQ₂, hThirdDegree, hFourthDegree, eq⟩ := exists_elimination_identity (K := PrimeCoordinates.PrimeFieldClosure p) j δ k G h0 hh hδ
+  obtain ⟨g, hg⟩ : ∃ g : Fin 6 → CombinationSystem p n ι, g = fun i => wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (X (x i)) :=
     ⟨_, rfl⟩
   have hg1 : ∀ i, g i ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 1 := fun i => by
     rw [hg]
@@ -362,17 +352,14 @@ theorem elimination_step : EliminationStep := by
       refine algHom_ext fun i => ?_
       fin_cases i <;> simp [hg]
     exact (DFunLike.congr_fun hc h).symm
-  have hR₀ : aeval g (X 2 - X 0 - (j : MvPolynomial (Fin 6) (PrimeCoordinates.PrimeFieldClosure p)) * X 1) =
-      frobeniusSymbol p n (ρ i₀) := by
+  have hR₀ : aeval g (X 2 - X 0 - (j : MvPolynomial (Fin 6) (PrimeCoordinates.PrimeFieldClosure p)) * X 1) = frobeniusSymbol p n (ρ i₀) := by
     rw [hBoundAux]
     simp [frobeniusSymbol, hg]
-  have hR₁ : aeval g (X 5 - X 3 * X 2 - X 4 * X 1 : MvPolynomial (Fin 6) (PrimeCoordinates.PrimeFieldClosure p)) =
-      frobeniusSymbol p n (ρ i₁) := by
-    rw [hRho6]
+  have hR₁ : aeval g (X 5 - X 3 * X 2 - X 4 * X 1 : MvPolynomial (Fin 6) (PrimeCoordinates.PrimeFieldClosure p)) = frobeniusSymbol p n (ρ i₁) := by
+    rw [hRho]
     simp [frobeniusSymbol, hg]
   have hsplit : frobeniusSymbol p n (Ω * X (x 2) ^ k * X (x 5) ^ (G + k)) =
-      frobeniusSymbol p n Ω * wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)
-          (rename ![x 0, x 1] h) * aeval g Q₁ +
+      frobeniusSymbol p n Ω * wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (rename ![x 0, x 1] h) * aeval g Q₁ +
         g 2 ^ G * (frobeniusSymbol p n Ω * aeval g Q₂) + frobeniusSymbol p n (ρ i₀) * (frobeniusSymbol p n Ω * aeval g Q₃) +
         frobeniusSymbol p n (ρ i₁) * (frobeniusSymbol p n Ω * aeval g Q₄) := by
     rw [hX, eq]
@@ -384,30 +371,26 @@ theorem elimination_step : EliminationStep := by
   set N₀ := relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k' (fun i => symbol p n (ρ i))
   set N₁ := null (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k' (fun i => symbol p n (ρ i)) τ γ
     (fun j _ => wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (X (u j)) ^ e j) 1
-  have hkBound5 : (1 : ℕ) ≤ k' := by omega
+  have hkPrimePos : (1 : ℕ) ≤ k' := by omega
   have hDegreeEstimate3 : ∀ Q : MvPolynomial (Fin 6) (PrimeCoordinates.PrimeFieldClosure p), Q.totalDegree ≤ 2 * G + 3 * k →
       frobeniusSymbol p n Ω * aeval g Q ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k' := fun Q hQ =>
     mem_weight_at_most_of_le10 (by push_cast; exact_mod_cast (show k₁ + (2 * G + 3 * k) ≤ k' by omega))
       (mul_mem_weightAtMost hOmegaPos.1 (aeval_mem_weight_at_most_of_total_degree_le g hg1 Q hQ))
-  have hStep17 : ∀ P, P ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k' →
+  have hWeightMem : ∀ P, P ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k' →
       P ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) τ (γ 1) →
-      P ∈ (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {g 2 ^ G} ⊔ N₀ ⊔ N₁) * weightAtMost p (fun _ : ι =>
-          n) (PrimeCoordinates.PrimeFieldClosure p) 1 k' →
+      P ∈ (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {g 2 ^ G} ⊔ N₀ ⊔ N₁) * weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k' →
       P ∈ null (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k' (fun i => symbol p n (ρ i)) τ γ
         (fun j _ => wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (X (u j)) ^ e j) 2 := by
     intro P h1 h2 h3
-    have hU : wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (X (u 1)) ^ e 1 =
-        g 2 ^ G := by rw [hu, he, hg]
+    have hU : wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (X (u 1)) ^ e 1 = g 2 ^ G := by rw [hu, he, hg]
     refine Submodule.mem_sup_right (Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨h1, h2⟩,
       (Submodule.mem_iInf _).2 fun _ => ?_⟩)
     simpa only [hU] using h3
-  refine hStep17 _ ?_ ?_ ?_
+  refine hWeightMem _ ?_ ?_ ?_
   · rw [hX]
-    have := aeval_mem_weight_at_most_of_total_degree_le g hg1 (X 2 ^ k * X 5 ^ (G + k) : MvPolynomial (Fin 6)
-        (PrimeCoordinates.PrimeFieldClosure p))
+    have := aeval_mem_weight_at_most_of_total_degree_le g hg1 (X 2 ^ k * X 5 ^ (G + k) : MvPolynomial (Fin 6) (PrimeCoordinates.PrimeFieldClosure p))
       (d := k + (G + k)) ((totalDegree_mul _ _).trans (by rw [totalDegree_X_pow, totalDegree_X_pow]))
-    exact mem_weight_at_most_of_le10 (by push_cast; exact_mod_cast (show k₁ + (k + (G + k)) ≤ k' by omega))
-        (mul_mem_weightAtMost hOmegaPos.1 this)
+    exact mem_weight_at_most_of_le10 (by push_cast; exact_mod_cast (show k₁ + (k + (G + k)) ≤ k' by omega)) (mul_mem_weightAtMost hOmegaPos.1 this)
   · have ha := pow_mem_weight_le (frobenius_lift_X_mem_weight_at_most2 (p := p) hn τ (x 2)) k
     have hM := pow_mem_weight_le (frobenius_lift_X_mem_weight_at_most2 (p := p) hn τ (x 5)) (G + k)
     have := mul_mem_weightAtMost (mul_mem_weightAtMost hOmegaPos.2 ha) hM
@@ -416,7 +399,7 @@ theorem elimination_step : EliminationStep := by
     push_cast
     linarith
   · rw [hsplit]
-    have hSZero : N₀ ≤ Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {g 2 ^ G} ⊔ N₀ ⊔ N₁ := le_sup_right.trans le_sup_left
+    have hN0LeSup : N₀ ≤ Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {g 2 ^ G} ⊔ N₀ ⊔ N₁ := le_sup_right.trans le_sup_left
     have hS₁ : N₁ ≤ Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {g 2 ^ G} ⊔ N₀ ⊔ N₁ := le_sup_right
     refine add_mem (add_mem (add_mem ?_ ?_) ?_) ?_
     · have hmul : weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k₁ *
@@ -426,10 +409,10 @@ theorem elimination_step : EliminationStep := by
           mem_weight_at_most_of_le10 (by push_cast; exact_mod_cast (show k₁ + (2 * G + 3 * k) ≤ k' by omega)) (mul_mem_weightAtMost ha hb)
       have := Submodule.mul_mem_mul hyp (aeval_mem_weight_at_most_of_total_degree_le g hg1 Q₁ hQ₁)
       rw [mul_assoc] at this
-      exact (Submodule.mul_le.2 fun a ha b hb => Submodule.mul_mem_mul (sup_le hSZero hS₁ ha) (hmul hb)) this
+      exact (Submodule.mul_le.2 fun a ha b hb => Submodule.mul_mem_mul (sup_le hN0LeSup hS₁ ha) (hmul hb)) this
     · exact Submodule.mul_mem_mul (Submodule.mem_sup_left (Submodule.mem_sup_left
         (Submodule.mem_span_singleton_self _))) (hDegreeEstimate3 Q₂ hQ₂)
-    · exact Submodule.mul_mem_mul (hSZero (lift_mem_relation_space hn k' hkBound5 ρ i₀)) (hDegreeEstimate3 Q₃ hQThird)
-    · exact Submodule.mul_mem_mul (hSZero (lift_mem_relation_space hn k' hkBound5 ρ i₁)) (hDegreeEstimate3 Q₄ hQFour)
+    · exact Submodule.mul_mem_mul (hN0LeSup (lift_mem_relation_space hn k' hkPrimePos ρ i₀)) (hDegreeEstimate3 Q₃ hThirdDegree)
+    · exact Submodule.mul_mem_mul (hN0LeSup (lift_mem_relation_space hn k' hkPrimePos ρ i₁)) (hDegreeEstimate3 Q₄ hFourthDegree)
 
 end ArithmeticCore.Flat

@@ -29,7 +29,7 @@ noncomputable def BlowupSequenceData.controlledIdeal {X : Scheme.{u}} (d : Blowu
     (I : X.IdealSheafData) (m : ℕ) : ∀ i : ℕ, (d.obj i).IdealSheafData
   | 0 => I.comap d.isoZero.hom
   | (i + 1) =>
-      frobeniusRootMatrix ((d.controlledIdeal I m i).comap (d.map i))
+      divideByIdealPower ((d.controlledIdeal I m i).comap (d.map i))
         (exceptionalIdeal (d.map i) (d.center i)) m
 
 @[simp]
@@ -41,7 +41,7 @@ theorem BlowupSequenceData.controlledIdeal_zero {X : Scheme.{u}} (d : BlowupSequ
 theorem BlowupSequenceData.controlledIdeal_succ {X : Scheme.{u}} (d : BlowupSequenceData X)
     (I : X.IdealSheafData) (m : ℕ) (i : ℕ) :
     d.controlledIdeal I m (i + 1) =
-      frobeniusRootMatrix ((d.controlledIdeal I m i).comap (d.map i))
+      divideByIdealPower ((d.controlledIdeal I m i).comap (d.map i))
         (exceptionalIdeal (d.map i) (d.center i)) m := rfl
 
 theorem BlowupSequenceData.exceptional_pow_mul_controlledIdeal_succ {X : Scheme.{u}} (d : BlowupSequenceData X)
@@ -191,13 +191,13 @@ private theorem stalkIdeal_eq_of_principal_mul_eq {Y : Scheme.{u}} {F A B : Y.Id
     IsLocalization.map_nonZeroDivisors_le
       (IsAffineOpen.primeIdealOf U.2 (⟨x, hxU⟩ : ↥(U : Y.Opens))).asIdeal.primeCompl
       ↑(Y.presheaf.stalk x) ⟨f, hf, rfl⟩
-  have hFixed : stalkIdeal F x =
+  have hIdealSpan : stalkIdeal F x =
       Ideal.span ({(CommRingCat.Hom.hom (Y.presheaf.germ (U : Y.Opens) x hxU)) f} :
         Set ↑(Y.presheaf.stalk x)) := by
     rw [stalk_ideal_eq_germ_map F x U hxU, hLocal56, Ideal.map_span, Set.image_singleton]
   have hmul : stalkIdeal F x * stalkIdeal A x = stalkIdeal F x * stalkIdeal B x := by
     rw [← stalk_ideal_mul, ← stalk_ideal_mul, h]
-  rw [hFixed] at hmul
+  rw [hIdealSpan] at hmul
   exact span_mul_cancel_of_nonZeroDivisor hnzd hmul
 
 private theorem ext_of_stalkIdeal_eq {Y : Scheme.{u}} {A B : Y.IdealSheafData}
@@ -257,8 +257,8 @@ theorem exists_pow_mul_eq_of_le {Y : Scheme.{u}} (F M N : Y.IdealSheafData) (m s
     (hmLe11 : m ≤ e + s) (h : F ^ e * M = N) :
     ∃ C : Y.IdealSheafData, F ^ m * C = N * F ^ s := by
   refine ⟨M * F ^ (e + s - m), ?_⟩
-  have hExp : m + (e + s - m) = e + s := by omega
-  rw [← mul_assoc, mul_comm (F ^ m) M, mul_assoc, ← pow_add, hExp, pow_add, ← mul_assoc,
+  have hExpEq : m + (e + s - m) = e + s := by omega
+  rw [← mul_assoc, mul_comm (F ^ m) M, mul_assoc, ← pow_add, hExpEq, pow_add, ← mul_assoc,
     mul_comm M (F ^ e), h]
 
 theorem exists_exceptional_pow_mul_eq {X' X : Scheme.{u}} (π : X' ⟶ X)

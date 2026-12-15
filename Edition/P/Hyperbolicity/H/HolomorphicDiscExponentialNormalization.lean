@@ -23,11 +23,11 @@ private lemma analyticAt_sq_norm_comp {N : ℕ} {φ : ℂ → ComplexVec N} {x :
   have hi : AnalyticAt ℝ (fun y => φ y i) x :=
     ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin N => ℂ) i).analyticAt _ |>.comp hφ).restrictScalars
   have hRePart3 : AnalyticAt ℝ (fun y => (φ y i).re) x := (Complex.reCLM.analyticAt _).comp hi
-  have hMapAux4 : AnalyticAt ℝ (fun y => (φ y i).im) x := (Complex.imCLM.analyticAt _).comp hi
+  have hImAnalytic : AnalyticAt ℝ (fun y => (φ y i).im) x := (Complex.imCLM.analyticAt _).comp hi
   have : (fun y => ‖φ y i‖ ^ 2) = fun y => (φ y i).re * (φ y i).re + (φ y i).im * (φ y i).im := by
     funext y; rw [Complex.sq_norm, Complex.normSq_apply]
   rw [this]
-  exact (hRePart3.mul hRePart3).add (hMapAux4.mul hMapAux4)
+  exact (hRePart3.mul hRePart3).add (hImAnalytic.mul hImAnalytic)
 
 private lemma cont_diff_two_sum_norm_sq {N : ℕ} : ContDiff ℝ 2 (normSq2 : ComplexVec N → ℝ) := by
   unfold normSq2
@@ -58,9 +58,9 @@ private lemma levi_form_sub {f₁ f₂ : ℂ → ℝ} {z : ℂ} (h₁ : ContDiff
 
 private lemma levi_scaled_shifted_norm_sq (hL : leviFormCalculus) (c d : ℝ) (z : ℂ) :
     leviForm2 ((fun t : ℝ => c * (t - d)) ∘ fun y : ℂ => ‖y‖ ^ 2) z 1 = c := by
-  have hOff2 : ContDiffAt ℝ 2 (fun y : ℂ => ‖y‖ ^ 2) z := (contDiff_norm_sq ℝ).contDiffAt
+  have hNormSqSmooth : ContDiffAt ℝ 2 (fun y : ℂ => ‖y‖ ^ 2) z := (contDiff_norm_sq ℝ).contDiffAt
   have hχ : ContDiffAt ℝ 2 (fun t : ℝ => c * (t - d)) (‖z‖ ^ 2) := by fun_prop
-  rw [hL.2.2.1 ℂ (fun t : ℝ => c * (t - d)) (fun y : ℂ => ‖y‖ ^ 2) z 1 hOff2 hχ]
+  rw [hL.2.2.1 ℂ (fun t : ℝ => c * (t - d)) (fun y : ℂ => ‖y‖ ^ 2) z 1 hNormSqSmooth hχ]
   have hd : deriv (fun t : ℝ => c * (t - d)) = fun _ => c := by
     funext t
     have : HasDerivAt (fun t : ℝ => c * (t - d)) (c * 1) t := ((hasDerivAt_id t).sub_const d).const_mul c
@@ -81,10 +81,10 @@ theorem exists_holomorphic_exp_rescaling (hL : leviFormCalculus) (hG : GramExist
     (hDerivBound9 : ∀ z ∈ ball (0 : ℂ) R, projectiveMetricSq (g z) (deriv g z) ≤ B) :
     ∃ h : ℂ → ℂ, DifferentiableOn ℂ h (ball 0 r) ∧ (h 0).im = 0 ∧ ∀ z ∈ ball (0 : ℂ) r,
       Real.exp (-(B + 1) * r ^ 2) ≤ normSq2 (exp (h z) • g z) ∧ normSq2 (exp (h z) • g z) ≤ N := by
-  have hClosed4 : closedBall (0 : ℂ) r ⊆ ball 0 R := closedBall_subset_ball hrR
+  have hClosedSubBall : closedBall (0 : ℂ) r ⊆ ball 0 R := closedBall_subset_ball hrR
   have hgA : AnalyticOnNhd ℂ g (ball 0 R) := hg.analyticOnNhd isOpen_ball
   have hg0 : ∀ z ∈ ball (0 : ℂ) R, g z ≠ 0 := fun z hz h0 => hS (h0 ▸ hMapsTo20 z hz)
-  have hgPos : ∀ z ∈ ball (0 : ℂ) R, 0 < normSq2 (g z) := fun z hz => sum_norm_sq_pos6 (hg0 z hz)
+  have hNormSqPos : ∀ z ∈ ball (0 : ℂ) R, 0 < normSq2 (g z) := fun z hz => sum_norm_sq_pos6 (hg0 z hz)
   have hrc : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
   set f : ℂ → ℂ := fun ζ => ((-(1 / 2) * Real.log (normSq2 (g ((r : ℂ) * ζ))) : ℝ) : ℂ) with hfDef
   have hmem : ∀ ζ ∈ sphere (0 : ℂ) 1, (r : ℂ) * ζ ∈ ball (0 : ℂ) R := by
@@ -97,7 +97,7 @@ theorem exists_holomorphic_exp_rescaling (hL : leviFormCalculus) (hG : GramExist
     have h1 : AnalyticAt ℂ (fun ζ => g ((r : ℂ) * ζ)) ζ :=
       (hgA _ (hmem ζ hζ)).comp (f := fun ζ : ℂ => (r : ℂ) * ζ) (by fun_prop)
     have h3 : AnalyticAt ℝ (fun ζ => Real.log (normSq2 (g ((r : ℂ) * ζ)))) ζ :=
-      (_root_.analyticAt_log (hgPos _ (hmem ζ hζ))).comp
+      (_root_.analyticAt_log (hNormSqPos _ (hmem ζ hζ))).comp
         (f := fun ζ => normSq2 (g ((r : ℂ) * ζ))) (analyticAt_sq_norm_comp h1)
     exact (Complex.ofRealCLM.analyticAt _).comp (analyticAt_const.mul h3)
   obtain ⟨a, b, ha, hb, hab⟩ := hBallMem5 f hfA
@@ -113,102 +113,102 @@ theorem exists_holomorphic_exp_rescaling (hL : leviFormCalculus) (hG : GramExist
       ((hb _ hz').differentiableAt.comp z hq)).sub_const _
   have hRePart3 : ∀ z ∈ sphere (0 : ℂ) r, (h z).re = -(1 / 2) * Real.log (normSq2 (g z)) := by
     intro z hz
-    have hLt : z / r ∈ sphere (0 : ℂ) 1 := by
+    have hScaledOnSphere : z / r ∈ sphere (0 : ℂ) 1 := by
       rw [mem_sphere_zero_iff_norm] at hz ⊢
       rw [norm_div, Complex.norm_real, Real.norm_of_nonneg hr.le, hz, div_self hr.ne']
-    have e := congrArg Complex.re (hab _ hLt)
-    have hZEstimate : (r : ℂ) * (z / r) = z := by field_simp
-    simp only [hfDef, hZEstimate, Complex.ofReal_re, Complex.add_re, Complex.star_def,
+    have e := congrArg Complex.re (hab _ hScaledOnSphere)
+    have hScaleCancel : (r : ℂ) * (z / r) = z := by field_simp
+    simp only [hfDef, hScaleCancel, Complex.ofReal_re, Complex.add_re, Complex.star_def,
       Complex.conj_re] at e
     simp only [hh, hh₀, Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
       Complex.ofReal_im, Complex.I_re, Complex.I_im]
     linarith
   set G : ℂ → ComplexVec N := fun z => exp (h z) • g z with hGDef
   have hgd : ∀ z ∈ closedBall (0 : ℂ) r, DifferentiableAt ℂ g z := fun z hz =>
-    hg.differentiableAt (isOpen_ball.mem_nhds (hClosed4 hz))
-  have hG2 : ∀ z ∈ closedBall (0 : ℂ) r, DifferentiableAt ℂ G z := fun z hz =>
+    hg.differentiableAt (isOpen_ball.mem_nhds (hClosedSubBall hz))
+  have hGDiff2 : ∀ z ∈ closedBall (0 : ℂ) r, DifferentiableAt ℂ G z := fun z hz =>
     ((hdiff z hz).cexp).smul (hgd z hz)
   have hGDiff : DifferentiableOn ℂ G (ball 0 r) := fun z hz =>
-    (hG2 z (ball_subset_closedBall hz)).differentiableWithinAt
+    (hGDiff2 z (ball_subset_closedBall hz)).differentiableWithinAt
   have hNormSqG2 : ∀ z, normSq2 (G z) = Real.exp (2 * (h z).re) * normSq2 (g z) := by
     intro z
     rw [hGDef, sum_norm_sq_smul11, Complex.norm_exp, ← Real.exp_nat_mul]
     norm_num
-  have hGPos : ∀ z ∈ closedBall (0 : ℂ) r, 0 < normSq2 (G z) := fun z hz => by
-    rw [hNormSqG2]; exact mul_pos (Real.exp_pos _) (hgPos z (hClosed4 hz))
-  have hSphereBound : ∀ z ∈ sphere (0 : ℂ) r, normSq2 (G z) = 1 := by
+  have hGNormSqPos : ∀ z ∈ closedBall (0 : ℂ) r, 0 < normSq2 (G z) := fun z hz => by
+    rw [hNormSqG2]; exact mul_pos (Real.exp_pos _) (hNormSqPos z (hClosedSubBall hz))
+  have hGNormSqOne : ∀ z ∈ sphere (0 : ℂ) r, normSq2 (G z) = 1 := by
     intro z hz
-    have hp := hgPos z (hClosed4 (sphere_subset_closedBall hz))
+    have hp := hNormSqPos z (hClosedSubBall (sphere_subset_closedBall hz))
     rw [hNormSqG2, hRePart3 z hz, show 2 * (-(1 / 2) * Real.log (normSq2 (g z))) = -Real.log (normSq2 (g z)) by ring,
       Real.exp_neg, Real.exp_log hp, inv_mul_cancel₀ hp.ne']
-  have hCoord : ∀ i, ∀ z ∈ ball (0 : ℂ) r, ‖G z i‖ ≤ 1 := by
+  have hGCoordLeOne : ∀ i, ∀ z ∈ ball (0 : ℂ) r, ‖G z i‖ ≤ 1 := by
     intro i z hz
     have hD : DiffContOnCl ℂ (fun z => G z i) (ball 0 r) := by
       apply DifferentiableOn.diffContOnCl
       rw [closure_ball 0 hr.ne']
       intro w hw
-      exact (differentiableAt_pi.1 (hG2 w hw) i).differentiableWithinAt
+      exact (differentiableAt_pi.1 (hGDiff2 w hw) i).differentiableWithinAt
     refine Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball hD (fun w hw => ?_)
       (subset_closure hz)
     rw [frontier_ball 0 hr.ne'] at hw
     have h1 : ‖G w i‖ ^ 2 ≤ normSq2 (G w) := Finset.single_le_sum (f := fun j => ‖G w j‖ ^ 2)
       (fun j _ => by positivity) (Finset.mem_univ i)
-    rw [hSphereBound w hw] at h1
+    rw [hGNormSqOne w hw] at h1
     nlinarith [norm_nonneg (G w i)]
   set v : ℂ → ℝ := (fun z => Real.log (normSq2 (G z))) -
     ((fun t : ℝ => (B + 1) * (t - r ^ 2)) ∘ fun y : ℂ => ‖y‖ ^ 2) with hvDef2
-  have hSection : ∀ z, ContDiffAt ℝ 2 ((fun t : ℝ => (B + 1) * (t - r ^ 2)) ∘ fun y : ℂ => ‖y‖ ^ 2) z :=
+  have hQuadSmooth : ∀ z, ContDiffAt ℝ 2 ((fun t : ℝ => (B + 1) * (t - r ^ 2)) ∘ fun y : ℂ => ‖y‖ ^ 2) z :=
     fun z => ((contDiff_const.mul (contDiff_id.sub contDiff_const)).comp (contDiff_norm_sq ℝ)).contDiffAt
-  have hAbsBound : ∀ z ∈ ball (0 : ℂ) r, ContDiffAt ℝ 2 (fun z => Real.log (normSq2 (G z))) z := by
+  have hLogSmooth : ∀ z ∈ ball (0 : ℂ) r, ContDiffAt ℝ 2 (fun z => Real.log (normSq2 (G z))) z := by
     intro z hz
     have hGRegular2 : ContDiffAt ℝ 2 G z :=
       ((hGDiff.contDiffOn isOpen_ball).contDiffAt (isOpen_ball.mem_nhds hz)).restrict_scalars ℝ
-    exact (cont_diff_two_sum_norm_sq.contDiffAt.comp z hGRegular2).log (hGPos z (ball_subset_closedBall hz)).ne'
-  have hvc : ∀ z ∈ ball (0 : ℂ) r, ContDiffAt ℝ 2 v z := fun z hz => (hAbsBound z hz).sub (hSection z)
+    exact (cont_diff_two_sum_norm_sq.contDiffAt.comp z hGRegular2).log (hGNormSqPos z (ball_subset_closedBall hz)).ne'
+  have hvc : ∀ z ∈ ball (0 : ℂ) r, ContDiffAt ℝ 2 v z := fun z hz => (hLogSmooth z hz).sub (hQuadSmooth z)
   have hneg : ∀ z ∈ ball (0 : ℂ) r, leviForm2 v z 1 < 0 := by
     intro z hz
     have hz' := ball_subset_closedBall hz
-    have hGNe : G z ≠ 0 := fun h0 => by simpa [h0, normSq2] using hGPos z hz'
-    rw [hvDef2, levi_form_sub (hAbsBound z hz) (hSection z), levi_scaled_shifted_norm_sq hL]
-    have hcBound3 : ContDiffAt ℝ 2 (fun w : ComplexVec N => Real.log (normSq2 w)) (G z) :=
-      cont_diff_two_sum_norm_sq.contDiffAt.log (hGPos z hz').ne'
+    have hGzNeZero : G z ≠ 0 := fun h0 => by simpa [h0, normSq2] using hGNormSqPos z hz'
+    rw [hvDef2, levi_form_sub (hLogSmooth z hz) (hQuadSmooth z), levi_scaled_shifted_norm_sq hL]
+    have hLogNormSmooth : ContDiffAt ℝ 2 (fun w : ComplexVec N => Real.log (normSq2 w)) (G z) :=
+      cont_diff_two_sum_norm_sq.contDiffAt.log (hGNormSqPos z hz').ne'
     have hGAnalytic : AnalyticAt ℂ G z := hGDiff.analyticOnNhd isOpen_ball z hz
-    have e1 := hL.2.1 ℂ (ComplexVec N) (fun w : ComplexVec N => Real.log (normSq2 w)) G z 1 hcBound3 hGAnalytic
-    have e2 := (((hG N 0).2 (G z) hGNe).2 (fderiv ℂ G z 1)).1
-    have hDerivative : HasDerivAt G (exp (h z) • deriv g z + (exp (h z) * deriv h z) • g z) z :=
+    have e1 := hL.2.1 ℂ (ComplexVec N) (fun w : ComplexVec N => Real.log (normSq2 w)) G z 1 hLogNormSmooth hGAnalytic
+    have e2 := (((hG N 0).2 (G z) hGzNeZero).2 (fderiv ℂ G z 1)).1
+    have hGHasDeriv : HasDerivAt G (exp (h z) • deriv g z + (exp (h z) * deriv h z) • g z) z :=
       ((hdiff z hz').hasDerivAt.cexp).smul (hgd z hz').hasDerivAt
-    have e3 : fderiv ℂ G z 1 = exp (h z) • deriv g z + (exp (h z) * deriv h z) • g z :=
-      hDerivative.deriv
-    have hEstimate12 := (((hG N 0).2 (g z) (hg0 z (hClosed4 hz'))).2 (deriv g z)).2.2.2 (exp (h z))
+    have hFDerivEq : fderiv ℂ G z 1 = exp (h z) • deriv g z + (exp (h z) * deriv h z) • g z :=
+      hGHasDeriv.deriv
+    have hGaugeEq := (((hG N 0).2 (g z) (hg0 z (hClosedSubBall hz'))).2 (deriv g z)).2.2.2 (exp (h z))
       (exp (h z) * deriv h z) (exp_ne_zero _)
-    have hRelBound : leviForm2 (fun z => Real.log (normSq2 (G z))) z 1 = projectiveMetricSq (g z) (deriv g z) := by
+    have hLogDerivEq : leviForm2 (fun z => Real.log (normSq2 (G z))) z 1 = projectiveMetricSq (g z) (deriv g z) := by
       change leviForm2 ((fun w : ComplexVec N => Real.log (normSq2 w)) ∘ G) z 1 = _
-      rw [e1, e2, e3]; exact hEstimate12
-    rw [hRelBound]
-    linarith [hDerivBound9 z (hClosed4 hz')]
-  have hBounded3 : ∀ z ∈ sphere (0 : ℂ) r, 0 ≤ v z := by
+      rw [e1, e2, hFDerivEq]; exact hGaugeEq
+    rw [hLogDerivEq]
+    linarith [hDerivBound9 z (hClosedSubBall hz')]
+  have hVNonneg : ∀ z ∈ sphere (0 : ℂ) r, 0 ≤ v z := by
     intro z hz
     have hn : ‖z‖ = r := by simpa using hz
-    simp [hvDef2, hSphereBound z hz, hn]
+    simp [hvDef2, hGNormSqOne z hz, hn]
   have hcont : ContinuousOn v (closedBall 0 r) := by
-    have hGRegular2 : ContinuousOn G (closedBall 0 r) := fun z hz => (hG2 z hz).continuousAt.continuousWithinAt
+    have hGRegular2 : ContinuousOn G (closedBall 0 r) := fun z hz => (hGDiff2 z hz).continuousAt.continuousWithinAt
     refine ContinuousOn.sub ?_ ?_
-    · exact ((cont_diff_two_sum_norm_sq.continuous.comp_continuousOn hGRegular2)).log (fun z hz => (hGPos z hz).ne')
+    · exact ((cont_diff_two_sum_norm_sq.continuous.comp_continuousOn hGRegular2)).log (fun z hz => (hGNormSqPos z hz).ne')
     · exact ((continuous_const.mul (continuous_id.sub continuous_const)).comp
         (continuous_norm.pow 2)).continuousOn
-  have hMin2 := StrictDiskMinimumPrinciple.nonneg_on_disk_of_levi_neg hvc hcont hneg hBounded3
+  have hMaxPrinciple := StrictDiskMinimumPrinciple.nonneg_on_disk_of_levi_neg hvc hcont hneg hVNonneg
   refine ⟨h, fun z hz => (hdiff z (ball_subset_closedBall hz)).differentiableWithinAt, by simp [hh],
     fun z hz => ⟨?_, ?_⟩⟩
   · have hz' := ball_subset_closedBall hz
-    have h0 := hMin2 z hz'
+    have h0 := hMaxPrinciple z hz'
     simp only [hvDef2, Pi.sub_apply, Function.comp_apply] at h0
     have hle : -(B + 1) * r ^ 2 ≤ Real.log (normSq2 (G z)) := by nlinarith [norm_nonneg z]
     calc Real.exp (-(B + 1) * r ^ 2) ≤ Real.exp (Real.log (normSq2 (G z))) := Real.exp_le_exp.2 hle
-      _ = normSq2 (G z) := Real.exp_log (hGPos z hz')
+      _ = normSq2 (G z) := Real.exp_log (hGNormSqPos z hz')
   · change normSq2 (G z) ≤ N
     unfold normSq2
     calc ∑ i, ‖G z i‖ ^ 2 ≤ ∑ _i : Fin N, (1 : ℝ) :=
-          Finset.sum_le_sum fun i _ => pow_le_one₀ (norm_nonneg _) (hCoord i z hz)
+          Finset.sum_le_sum fun i _ => pow_le_one₀ (norm_nonneg _) (hGCoordLeOne i z hz)
       _ = N := by simp
 
 end ArithmeticCore.Hyperbolic2.HolomorphicDiscNormalization

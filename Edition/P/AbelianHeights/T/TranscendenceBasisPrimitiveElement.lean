@@ -34,10 +34,10 @@ private lemma exists_alg_indep_subset_spanning {L : Type} [Field L] [CharZero L]
   · exact isAlgebraic_algebraMap
       (⟨x j, Algebra.subset_adjoin ⟨j, hj, rfl⟩⟩ : Algebra.adjoin ℚ (x '' (S : Set (Fin n))))
   · by_contra h
-    have hInsert : AlgebraicIndepOn ℚ x ((insert j S : Finset (Fin n)) : Set (Fin n)) := by
+    have hIndepInsert : AlgebraicIndepOn ℚ x ((insert j S : Finset (Fin n)) : Set (Fin n)) := by
       rw [Finset.coe_insert]
       exact hS.insert h
-    have hle := hmax (insert j S) hInsert
+    have hle := hmax (insert j S) hIndepInsert
     rw [Finset.card_insert_of_notMem hj] at hle
     omega
 
@@ -73,8 +73,8 @@ theorem exists_transcendence_basis_primitive_element : IntegralLinearPrimitiveEl
     have hzi : z i ∈ IntermediateField.adjoin K {∑ j ∈ Finset.univ, (c j : E) * z j} := by
       rw [hc]
       exact IntermediateField.subset_adjoin K _ ⟨i, Finset.mem_coe.mpr (Finset.mem_univ i), rfl⟩
-    have hMapEq12 := (IntermediateField.mem_map _ (f := E.val)).mpr ⟨z i, hzi, rfl⟩
-    rw [IntermediateField.adjoin_map, Set.image_singleton] at hMapEq12
-    convert hMapEq12 using 3 <;> simp [z]
+    have hMemMap := (IntermediateField.mem_map _ (f := E.val)).mpr ⟨z i, hzi, rfl⟩
+    rw [IntermediateField.adjoin_map, Set.image_singleton] at hMemMap
+    convert hMemMap using 3 <;> simp [z]
 
 end ArithmeticCore.AbelianHeights2

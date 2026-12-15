@@ -94,13 +94,13 @@ theorem exists_taylor_map_of_commuting {F A E : Type} [Field F] [CharZero F] [Co
         smul_eq_mul, smul_eq_mul, map_add, map_add, map_add, ih m hm, ih m hm, hD, hD]
   have hPsiMul : ∀ a b, Ψ (a * b) = Ψ a * Ψ b := fun a b =>
     MvPowerSeries.ext fun n => hmul _ n rfl a b
-  have hPsiOne2 : Ψ 1 = 1 := by
+  have hPsiOne : Ψ 1 = 1 := by
     ext n
     rcases eq_or_ne n 0 with rfl | hn
     · rw [MvPowerSeries.coeff_zero_eq_constantCoeff_apply,
         MvPowerSeries.coeff_zero_eq_constantCoeff_apply, h0, map_one, map_one]
     · obtain ⟨m, i, rfl⟩ := hDecomp n hn
       rw [hsplit, hsplit, hD, Derivation.map_one_eq_zero, map_zero, MvPowerSeries.pderiv_one]
-  exact ⟨AlgHom.ofLinearMap Ψ hPsiOne2 hPsiMul, h0, hD⟩
+  exact ⟨AlgHom.ofLinearMap Ψ hPsiOne hPsiMul, h0, hD⟩
 
 end ArithmeticResults.GeneratedCotangent2

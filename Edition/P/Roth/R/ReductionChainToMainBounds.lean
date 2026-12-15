@@ -56,8 +56,8 @@ theorem sUnitSplitBound_mono {n d : ℕ} {κ β β' C : ℝ} {F : MvPolynomial (
 
 theorem sUnitValueBound_mono {n d : ℕ} {κ β β' C : ℝ} {F : MvPolynomial (Fin 2) ℤ} (hC : 0 ≤ C) (hβ : β' ≤ β)
     (h : SUnitValueBound n d κ β' C F) : SUnitValueBound n d κ β C F := by
-  intro S hS x y hxy hm hS3
-  rcases h S hS x y hxy hm hS3 with h1 | h1
+  intro S hS x y hxy hm hDist
+  rcases h S hS x y hxy hm hDist with h1 | h1
   · exact Or.inl h1
   · by_cases hH : C * (1 + Real.log (binaryCoeffNorm F)) ≤ Real.log (pairHeight x y)
     · have hL := log_padded_tensor_nonneg2 F
@@ -132,34 +132,34 @@ theorem exists_prime_selection_bound {importedConstantSizeC : ℕ → ℕ} (hM :
   obtain ⟨J₀, Q, hH⟩ := exists_common_grade_exposure hM 𝒯 fun T hT' => (hT T hT').1
   exact ⟨_, _, h J₀ Q hH⟩
 
-theorem truncatedRadicalBoundFor_mono_adm {adm hPoint : ℕ → ℕ → ℝ → Prop} {C : ℕ → ℕ → ℕ → ℕ} (hA : ∀ n d κ, hPoint n d κ → adm n d κ)
-    (h : TruncatedRadicalBoundFor adm C) : TruncatedRadicalBoundFor hPoint C :=
+theorem truncatedRadicalBoundFor_mono_adm {adm strongAdm : ℕ → ℕ → ℝ → Prop} {C : ℕ → ℕ → ℕ → ℕ} (hA : ∀ n d κ, strongAdm n d κ → adm n d κ)
+    (h : TruncatedRadicalBoundFor adm C) : TruncatedRadicalBoundFor strongAdm C :=
   fun n d t hn hd κ hκ F hF => h n d t hn hd κ (hA n d κ hκ) F hF
 
-theorem sUnitSplitBoundFor_mono_adm {adm hPoint : ℕ → ℕ → ℝ → Prop} {C : ℕ → ℕ → ℕ → ℕ} (hA : ∀ n d κ, hPoint n d κ → adm n d κ)
-    (h : SUnitSplitBoundFor adm C) : SUnitSplitBoundFor hPoint C :=
+theorem sUnitSplitBoundFor_mono_adm {adm strongAdm : ℕ → ℕ → ℝ → Prop} {C : ℕ → ℕ → ℕ → ℕ} (hA : ∀ n d κ, strongAdm n d κ → adm n d κ)
+    (h : SUnitSplitBoundFor adm C) : SUnitSplitBoundFor strongAdm C :=
   fun n d t hn hd κ hκ F hF => h n d t hn hd κ (hA n d κ hκ) F hF
 
 theorem lower_bounds_of_reductions {importedConstantSizeC : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction importedConstantSizeC) (hP : binomialFactorAuxExistence) (hL : primeSelectionToTruncatedCount)
-    (hS : balancedToGeneralTruncatedCount) (hCS : truncatedCountBoundReduction) (hTLower : truncatedBoundConsequence) (hR : truncatedBoundToRidout) (hA : truncatedCountDepthTwoReduction) (hK : admissibilityImpliesBinomial) :
+    (hS : balancedToGeneralTruncatedCount) (hCS : truncatedCountBoundReduction) (hConsequence4 : truncatedBoundConsequence) (hR : truncatedBoundToRidout) (hA : truncatedCountDepthTwoReduction) (hK : admissibilityImpliesBinomial) :
     TruncatedRadicalLowerBound ∧ SUnitSplitLowerBound ∧ SUnitValueLowerBound ∧ SAdicRootApproxBound ∧ AbcExponentBound := by
-  choose! J₀ Q hJQ using exists_prime_selection_bound hM hC
-  have h := truncated_radical_bound_of_selection (J₀ := J₀) (Q := Q) (fun n d t hn _ => hJQ n d t (by omega)) hP hL hS
+  choose! J₀ Q hBoundSpec10 using exists_prime_selection_bound hM hC
+  have h := truncated_radical_bound_of_selection (J₀ := J₀) (Q := Q) (fun n d t hn _ => hBoundSpec10 n d t (by omega)) hP hL hS
   have hs := hCS _ _ h
-  exact ⟨truncated_radical_lower_bound_of h, sunit_split_lower_bound_of hs, sunit_value_lower_bound_of (hTLower _ _ hs), sadic_root_approx_of_ridout (hR _ (sUnitSplitBoundFor_mono_adm hK hs)),
+  exact ⟨truncated_radical_lower_bound_of h, sunit_split_lower_bound_of hs, sunit_value_lower_bound_of (hConsequence4 _ _ hs), sadic_root_approx_of_ridout (hR _ (sUnitSplitBoundFor_mono_adm hK hs)),
     abc_exponent_bound_of_seq (hA _ (truncatedRadicalBoundFor_mono_adm hK h))⟩
 
 theorem main_bounds_of_reductions {importedConstantSizeC : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction importedConstantSizeC) (hP : factorAuxExistenceFor SimpleOrSqrtKappa)
-    (hL : primeSelectionToTruncatedCount) (hS : balancedToGeneralTruncatedCount) (hCS : truncatedCountBoundReduction) (hTLower : truncatedBoundConsequence) (hR : truncatedBoundToRidout) (hA : truncatedCountDepthTwoReduction) :
+    (hL : primeSelectionToTruncatedCount) (hS : balancedToGeneralTruncatedCount) (hCS : truncatedCountBoundReduction) (hConsequence4 : truncatedBoundConsequence) (hR : truncatedBoundToRidout) (hA : truncatedCountDepthTwoReduction) :
     (∃ C : ℕ → ℕ → ℕ → ℕ, TruncatedRadicalBoundFor SimpleOrSqrtKappa C ∧ SUnitSplitBoundFor SimpleOrSqrtKappa C ∧ SUnitValueBoundFor SimpleOrSqrtKappa C) ∧
       SAdicRootApproxBound ∧ AbcExponentBound := by
-  choose! J₀ Q hJQ using exists_prime_selection_bound hM hC
-  have h := truncated_radical_bound_of_selection (J₀ := J₀) (Q := Q) (fun n d t hn _ => hJQ n d t (by omega)) hP hL hS
+  choose! J₀ Q hBoundSpec10 using exists_prime_selection_bound hM hC
+  have h := truncated_radical_bound_of_selection (J₀ := J₀) (Q := Q) (fun n d t hn _ => hBoundSpec10 n d t (by omega)) hP hL hS
   have hs := hCS _ _ h
-  exact ⟨⟨_, h, hs, hTLower _ _ hs⟩, sadic_root_approx_of_ridout (hR _ hs), abc_exponent_bound_of_seq (hA _ h)⟩
+  exact ⟨⟨_, h, hs, hConsequence4 _ _ hs⟩, sadic_root_approx_of_ridout (hR _ hs), abc_exponent_bound_of_seq (hA _ h)⟩
 
 theorem explicit_bounds_of_reductions {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (hP : binomialFactorAuxExistence) (hL : primeSelectionToTruncatedCount)
-    (hS : balancedToGeneralTruncatedCount) (hCS : truncatedCountBoundReduction) (hTLower : truncatedBoundConsequence) (hR : truncatedBoundToRidout) (hA : truncatedCountDepthTwoReduction) (hK : admissibilityImpliesBinomial) :
+    (hS : balancedToGeneralTruncatedCount) (hCS : truncatedCountBoundReduction) (hConsequence4 : truncatedBoundConsequence) (hR : truncatedBoundToRidout) (hA : truncatedCountDepthTwoReduction) (hK : admissibilityImpliesBinomial) :
     TruncatedRadicalBoundWith (truncatedCountHeightBound B) ∧ SUnitSplitBoundWith (truncatedCountHeightBound B) ∧ SUnitValueBoundWith (truncatedCountHeightBound B) ∧ RidoutBoundWithConstant (ridoutHeightBound (truncatedCountHeightBound B)) ∧
       AbcExponentBoundSeq (depthTwoHeightBound (truncatedCountHeightBound B)) := by
   have h : TruncatedRadicalBoundWith (truncatedCountHeightBound B) := truncated_radical_bound_of_selection (J₀ := fun n d t => B (truncatedAuxDegreeBound n d t))
@@ -168,7 +168,7 @@ theorem explicit_bounds_of_reductions {B : ℕ → ℕ} (hB : uniformIntegerVani
       (card_factor_types_le_auxDegree n d t).2.2 (by omega) (truncatedAuxDegreeBound_bounds n d t).1 (by have := (truncatedAuxDegreeBound_bounds n d t).2.1; omega))
     hP hL hS
   have hs := hCS _ _ h
-  exact ⟨h, hs, hTLower _ _ hs, hR _ (sUnitSplitBoundFor_mono_adm hK hs), hA _ (truncatedRadicalBoundFor_mono_adm hK h)⟩
+  exact ⟨h, hs, hConsequence4 _ _ hs, hR _ (sUnitSplitBoundFor_mono_adm hK hs), hA _ (truncatedRadicalBoundFor_mono_adm hK h)⟩
 
 theorem prime_selection_bound_uniform {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (n d t : ℕ) (hn : 2 ≤ n) :
     PrimeSelectionBound (FactorSystemVar (factorGroupingRadius n d t ^ 2 + 1)) (FactorRelationIdx (factorGroupingRadius n d t ^ 2 + 1)) (FactorConstraintIdx (factorGroupingRadius n d t ^ 2 + 1))
@@ -177,35 +177,35 @@ theorem prime_selection_bound_uniform {B : ℕ → ℕ} (hB : uniformIntegerVani
     (by omega) (truncatedAuxDegreeBound_bounds n d t).1 (by have := (truncatedAuxDegreeBound_bounds n d t).2.1; omega)
 
 theorem explicit_simple_bounds_of_reductions {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (hP : factorAuxExistenceFor SimpleOrSqrtKappa) (hL : primeSelectionToTruncatedCount)
-    (hS : balancedToGeneralTruncatedCount) (hCS : truncatedCountBoundReduction) (hTLower : truncatedBoundConsequence) (hR : truncatedBoundToRidout) (hA : truncatedCountDepthTwoReduction) :
+    (hS : balancedToGeneralTruncatedCount) (hCS : truncatedCountBoundReduction) (hConsequence4 : truncatedBoundConsequence) (hR : truncatedBoundToRidout) (hA : truncatedCountDepthTwoReduction) :
     TruncatedRadicalBoundFor SimpleOrSqrtKappa (truncatedCountHeightBound B) ∧ SUnitSplitBoundFor SimpleOrSqrtKappa (truncatedCountHeightBound B) ∧ SUnitValueBoundFor SimpleOrSqrtKappa (truncatedCountHeightBound B) ∧
       RidoutBoundWithConstant (ridoutHeightBound (truncatedCountHeightBound B)) ∧ AbcExponentBoundSeq (depthTwoHeightBound (truncatedCountHeightBound B)) := by
   have h : TruncatedRadicalBoundFor SimpleOrSqrtKappa (truncatedCountHeightBound B) := truncated_radical_bound_of_selection (J₀ := fun n d t => B (truncatedAuxDegreeBound n d t))
     (Q := fun n d t => B (truncatedAuxDegreeBound n d t)) (fun n d t hn _ => prime_selection_bound_uniform hB n d t hn) hP hL hS
   have hs := hCS _ _ h
-  exact ⟨h, hs, hTLower _ _ hs, hR _ hs, hA _ h⟩
+  exact ⟨h, hs, hConsequence4 _ _ hs, hR _ hs, hA _ h⟩
 
 def ExplicitBoundsComputable : Prop := ∀ B : ℕ → ℕ, Computable B →
   Computable (fun a : ℕ × ℕ × ℕ => truncatedCountHeightBound B a.1 a.2.1 a.2.2) ∧
     Computable (fun a : ℕ × ℕ => ridoutHeightBound (truncatedCountHeightBound B) a.1 a.2)
 
 theorem computable_bounds_of_reductions {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (modelInst : Computable B) (hc : ExplicitBoundsComputable)
-    (hP : binomialFactorAuxExistence) (hL : primeSelectionToTruncatedCount) (hS : balancedToGeneralTruncatedCount) (hCS : truncatedCountBoundReduction) (hTLower : truncatedBoundConsequence)
+    (hP : binomialFactorAuxExistence) (hL : primeSelectionToTruncatedCount) (hS : balancedToGeneralTruncatedCount) (hCS : truncatedCountBoundReduction) (hConsequence4 : truncatedBoundConsequence)
     (hR : truncatedBoundToRidout) (hA : truncatedCountDepthTwoReduction) (hK : admissibilityImpliesBinomial) : TruncatedRadicalComputable ∧ SUnitValueComputable ∧ SAdicRootApproxComputable := by
-  obtain ⟨h1, -, h3, h4, -⟩ := explicit_bounds_of_reductions hB hP hL hS hCS hTLower hR hA hK
+  obtain ⟨h1, -, h3, h4, -⟩ := explicit_bounds_of_reductions hB hP hL hS hCS hConsequence4 hR hA hK
   exact ⟨⟨_, (hc B modelInst).1, h1⟩, ⟨_, (hc B modelInst).1, h3⟩, ⟨_, (hc B modelInst).2, h4⟩⟩
 
 theorem kappa_two_bounds_of_reductions {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (hP : factorAuxExistenceFor SimpleOrSqrtKappa) (hL : primeSelectionToTruncatedCount)
-    (hS : balancedToGeneralTruncatedCount) (hCS : truncatedCountBoundReduction) (hTLower : truncatedBoundConsequence) (hR : truncatedBoundToRidout) (hA : truncatedCountDepthTwoReduction) (hTB : pairedTruncatedBoundConsequences) :
+    (hS : balancedToGeneralTruncatedCount) (hCS : truncatedCountBoundReduction) (hConsequence4 : truncatedBoundConsequence) (hR : truncatedBoundToRidout) (hA : truncatedCountDepthTwoReduction) (hFinal49 : pairedTruncatedBoundConsequences) :
     KappaTwoRadicalBoundWith chernoffDimensionParameter (fun d t => truncatedCountHeightBound B (chernoffDimensionParameter d t) d (chernoffStepParameter t)) ∧
       KappaTwoSplitBoundWith chernoffDimensionParameter (fun d t => truncatedCountHeightBound B (chernoffDimensionParameter d t) d (chernoffStepParameter t)) := by
-  obtain ⟨h1, h2, -⟩ := explicit_simple_bounds_of_reductions hB hP hL hS hCS hTLower hR hA
-  exact hTB _ h1 h2
+  obtain ⟨h1, h2, -⟩ := explicit_simple_bounds_of_reductions hB hP hL hS hCS hConsequence4 hR hA
+  exact hFinal49 _ h1 h2
 
 theorem computable_simple_bounds_of_reductions {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (modelInst : Computable B) (hc : ExplicitBoundsComputable)
-    (hP : factorAuxExistenceFor SimpleOrSqrtKappa) (hL : primeSelectionToTruncatedCount) (hS : balancedToGeneralTruncatedCount) (hCS : truncatedCountBoundReduction) (hTLower : truncatedBoundConsequence)
+    (hP : factorAuxExistenceFor SimpleOrSqrtKappa) (hL : primeSelectionToTruncatedCount) (hS : balancedToGeneralTruncatedCount) (hCS : truncatedCountBoundReduction) (hConsequence4 : truncatedBoundConsequence)
     (hR : truncatedBoundToRidout) (hA : truncatedCountDepthTwoReduction) : TruncatedRadicalComputableSimple ∧ SAdicRootApproxComputable := by
-  obtain ⟨h1, -, -, h4, -⟩ := explicit_simple_bounds_of_reductions hB hP hL hS hCS hTLower hR hA
+  obtain ⟨h1, -, -, h4, -⟩ := explicit_simple_bounds_of_reductions hB hP hL hS hCS hConsequence4 hR hA
   exact ⟨⟨_, (hc B modelInst).1, h1⟩, ⟨_, (hc B modelInst).2, h4⟩⟩
 
 end ArithmeticCore.Roth2

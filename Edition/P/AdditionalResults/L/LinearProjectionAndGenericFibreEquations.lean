@@ -64,7 +64,7 @@ theorem exists_monic_with_full_generic_fibres {κ τ E : Type} [Fintype κ] [Fin
     filter_upwards [((MvPolynomial.continuous_eval G).continuousAt.eventually_ne hG).filter_mono nhdsWithin_le_nhds,
       self_mem_nhdsWithin] with q a b
     simpa [a] using h q b) free dep (hf c)
-  obtain ⟨D, P, D_one_pos, deg, root, simple⟩ : ∃ (D : MvPolynomial τ ℂ) (P : Option κ → Polynomial (MvPolynomial τ ℂ)),
+  obtain ⟨D, P, hDNonzero, deg, root, simple⟩ : ∃ (D : MvPolynomial τ ℂ) (P : Option κ → Polynomial (MvPolynomial τ ℂ)),
       D ≠ 0 ∧ (∀ i, (P i).natDegree ≤ r) ∧ (∀ p ∈ T, ∀ i, (P i).eval₂ (eval (w p)) (p i) = 0) ∧
       ∀ p ∈ closure T, eval (w p) D ≠ 0 → (∀ c, p (o c) ≠ 0) ∧ ∀ i, (P i).derivative.eval₂ (eval (w p)) (p i) ≠ 0 := by
     refine ⟨∏ c, Δ c, R (Classical.arbitrary γ), Finset.prod_ne_zero_iff.2 fun c _ => hDeltaNe14 c, hRDeg2 _, rR _,
@@ -74,12 +74,12 @@ theorem exists_monic_with_full_generic_fibres {κ τ E : Type} [Fintype κ] [Fin
   obtain ⟨p₁, hp₁, hD⟩ : ∃ p ∈ T, eval (w p) D ≠ 0 := by
     by_contra h
     push Not at h
-    exact D_one_pos (free D h)
+    exact hDNonzero (free D h)
   let Ψ : (Option κ → ℂ) → (τ → ℂ) × ℂ := fun p => (w p, p none)
   have hPsiContinuous : Continuous Ψ := hWContinuous.prodMk (continuous_apply none)
   have b₁ : ∀ p ∈ T, ‖p ∘ some‖ ≤ |C'| * ‖w p‖ := fun p hp =>
     (prop p hp).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (norm_nonneg _))
-  obtain ⟨Q, mon, totalCost, hQ, all⟩ := exists_monic_of_simple_fibres (Z := Ψ '' T) (D := D) (P := P none) (C := |C| * |C'|)
+  obtain ⟨Q, mon, hQDeg, hQ, all⟩ := exists_monic_of_simple_fibres (Z := Ψ '' T) (D := D) (P := P none) (C := |C| * |C'|)
     (by rintro _ ⟨p, hp, rfl⟩; exact root p hp none)
     (by rintro _ ⟨p, hp, rfl⟩ h; exact (simple p (subset_closure hp) h).2 none)
     (by
@@ -121,7 +121,7 @@ theorem exists_monic_with_full_generic_fibres {κ τ E : Type} [Fintype κ] [Fin
     rw [Polynomial.hom_eval₂, eval_X]
     congr 1
     exact ringHom_ext (fun c => by simp) fun j => by simp [hl]
-  refine ⟨Q, D, mon, totalCost.trans (deg none), D_one_pos, fun p hp => (hG p).symm.trans ?_, fun x hx => (all x hx).imp
+  refine ⟨Q, D, mon, hQDeg.trans (deg none), hDNonzero, fun p hp => (hG p).symm.trans ?_, fun x hx => (all x hx).imp
     fun s hs => ⟨hs.1, fun v hWitness => (hs.2 v hWitness).imp fun p hp => ⟨hp.1, Prod.ext_iff.1 hp.2⟩⟩⟩
   refine identity _ p₁ hp₁ ?_ p hp
   filter_upwards [(hWContinuous.continuousAt.eventually hQ).filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with q a b

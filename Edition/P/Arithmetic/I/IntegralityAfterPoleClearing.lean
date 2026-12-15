@@ -58,13 +58,13 @@ private lemma valuation_aeval_eq_one_of_eval_ne_zero {Ω : Type} [Field Ω] [Alg
 variable {K : Type} [Field K] [NumberField K] {δ : ℕ} {Λ : ℝ} (M : ImportedModel K δ Λ) (i : K →+* AlgNumbers) {Ω : Type} [Field Ω]
   [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) (y : Ω)
 
-theorem ImportedModel.is_integral_pole_cleared_quotient (hPAux2 : FinitePlaceBoundsAndIntegrality) (hPK : LocalFilterValuationBounds) (hN : BoundedFilterNumerator) (hg : M.ForGenericSequence i C y)
+theorem ImportedModel.is_integral_pole_cleared_quotient (hFinitePlace2 : FinitePlaceBoundsAndIntegrality) (hPK : LocalFilterValuationBounds) (hN : BoundedFilterNumerator) (hg : M.ForGenericSequence i C y)
     {A : (𝓞 K)[X][X]} {L : ℝ} (hA : Sized2 A (2 * δ ^ 3) L) :
     IsIntegral (Algebra.adjoin AlgNumbers {C.t}) (C.iteratedTwistedDerivative (value2 ((algebraMap AlgNumbers Ω).comp i) C.t y (.C M.R)) δ (2 * δ ^ 4)
       (value2 ((algebraMap AlgNumbers Ω).comp i) C.t y A / value2 ((algebraMap AlgNumbers Ω).comp i) C.t y (.C M.Δ))) := by
-  refine (hPAux2 Ω C).2.2.2 _ fun v hvt => ?_
-  obtain ⟨b, e, hWitness⟩ := (hPAux2 Ω C).1 v hvt
-  have he : e ≤ δ := ((hPAux2 Ω C).2.1 v b e hWitness).trans (M.degree_bounds_of_generic_sequence i C y hg).2
+  refine (hFinitePlace2 Ω C).2.2.2 _ fun v hvt => ?_
+  obtain ⟨b, e, hWitness⟩ := (hFinitePlace2 Ω C).1 v hvt
+  have he : e ≤ δ := ((hFinitePlace2 Ω C).2.1 v b e hWitness).trans (M.degree_bounds_of_generic_sequence i C y hg).2
   have hy : v.1 y ≤ 1 := C.valuation_le_one_of_isIntegral7 hvt (M.is_integral_y_over_adjoin_t i C y hg)
   set j : 𝓞 K →+* AlgNumbers := i.comp (algebraMap (𝓞 K) K) with hj
   have hDeltaMapNeZero : M.Δ.map j ≠ 0 :=

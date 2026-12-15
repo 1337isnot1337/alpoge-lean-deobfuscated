@@ -14,9 +14,9 @@ variable {F : Type} [Field F] [NumberField F]
 
 private lemma bounded_remainder_of_product_chain {b : Fin (finrank ℚ F) → 𝓞 F} {G : ℝ} (hG : 1 ≤ G)
     (hb : hasBoundedTraceDualFrame b G) (a : 𝓞 F) (ha : a ≠ 0) (D g : ℕ) (hg : 1 ≤ g) (t : Fin (D + 1) → 𝓞 F)
-    (selectionMatrix : ℕ → Fin (D + 1) → Bool) (M : ℕ → 𝓞 F) (hMNe5 : ∀ k, M k ≠ 0) (hdvd : ∀ k, a ∣ M k)
-    (hMFormula : ∀ k, k < 2 ^ D → M k = (∏ j ∈ Finset.univ.filter (fun j => selectionMatrix k j = true), t j) *
-      (g : 𝓞 F) ^ (Finset.univ.filter (fun j => ¬ selectionMatrix k j = true)).card)
+    (hMask : ℕ → Fin (D + 1) → Bool) (M : ℕ → 𝓞 F) (hMNe5 : ∀ k, M k ≠ 0) (hdvd : ∀ k, a ∣ M k)
+    (hMFormula : ∀ k, k < 2 ^ D → M k = (∏ j ∈ Finset.univ.filter (fun j => hMask k j = true), t j) *
+      (g : 𝓞 F) ^ (Finset.univ.filter (fun j => ¬ hMask k j = true)).card)
     (R X : ℝ) (hRatio16 : ∀ k (w : InfinitePlace F), w (M k : F) ≤ R * w (M (k + 1) : F))
     (hFirstGe : ∀ w : InfinitePlace F, 1 ≤ w (M 0 : F))
     (hlast : ∀ w : InfinitePlace F,
@@ -43,12 +43,12 @@ private lemma bounded_remainder_of_product_chain {b : Fin (finrank ℚ F) → �
     exact dvd_sub (dvd_mul_right a x) (Finset.dvd_sum fun k _ => (hdvd k).mul_right _)
   obtain ⟨x₁, hx₁⟩ := hADvdRho
   refine ⟨fun i J => ∑ k ∈ Finset.range (2 ^ D),
-    if J = Finset.univ.filter (fun j => selectionMatrix k j = true) then
-      n k i * (g : ℤ) ^ (Finset.univ.filter (fun j => ¬ selectionMatrix k j = true)).card else 0,
+    if J = Finset.univ.filter (fun j => hMask k j = true) then
+      n k i * (g : ℤ) ^ (Finset.univ.filter (fun j => ¬ hMask k j = true)).card else 0,
     x₁, ?_, ?_, fun i J => ?_⟩
   · have hCoeffBound : ∀ i, value2 t (fun J => ∑ k ∈ Finset.range (2 ^ D),
-        if J = Finset.univ.filter (fun j => selectionMatrix k j = true) then
-          n k i * (g : ℤ) ^ (Finset.univ.filter (fun j => ¬ selectionMatrix k j = true)).card else 0) =
+        if J = Finset.univ.filter (fun j => hMask k j = true) then
+          n k i * (g : ℤ) ^ (Finset.univ.filter (fun j => ¬ hMask k j = true)).card else 0) =
         ∑ k ∈ Finset.range (2 ^ D), (n k i : 𝓞 F) * M k := by
       intro i
       simp only [value2, squarefreeMonomialDerivative, Finset.empty_subset, ite_true, Finset.sdiff_empty]
@@ -76,7 +76,7 @@ private lemma bounded_remainder_of_product_chain {b : Fin (finrank ℚ F) → �
       rw [hx₁]; push_cast; exact map_mul w _ _
     rw [hPlaceRhoEq] at h1
     exact le_of_mul_le_mul_left (by nlinarith) hwa
-  · have hcard : ∀ k, (Finset.univ.filter (fun j : Fin (D + 1) => ¬ selectionMatrix k j = true)).card ≤ D + 1 :=
+  · have hcard : ∀ k, (Finset.univ.filter (fun j : Fin (D + 1) => ¬ hMask k j = true)).card ≤ D + 1 :=
       fun k => (Finset.card_filter_le _ _).trans (by simp)
     have hg0 : (1 : ℝ) ≤ g := by exact_mod_cast hg
     push_cast
@@ -88,11 +88,11 @@ private lemma bounded_remainder_of_product_chain {b : Fin (finrank ℚ F) → �
           · rw [abs_mul, abs_of_nonneg (pow_nonneg (by positivity : (0 : ℝ) ≤ g) _)]
             have h1 := pow_le_pow_right₀ hg0 (hcard k)
             have h3 := hn k i
-            have : 0 ≤ (g : ℝ) ^ (Finset.univ.filter (fun j => ¬ selectionMatrix k j = true)).card := by
+            have : 0 ≤ (g : ℝ) ^ (Finset.univ.filter (fun j => ¬ hMask k j = true)).card := by
               positivity
             calc _ ≤ (4 * finrank ℚ F * max (house ((a * x : 𝓞 F) : F))
                   (2 * finrank ℚ F * G * R) + 1) *
-                  (g : ℝ) ^ (Finset.univ.filter (fun j => ¬ selectionMatrix k j = true)).card := by gcongr
+                  (g : ℝ) ^ (Finset.univ.filter (fun j => ¬ hMask k j = true)).card := by gcongr
               _ ≤ _ := by gcongr
           · simp only [abs_zero]
             have : 0 ≤ 4 * (finrank ℚ F : ℝ) * max (house ((a * x : 𝓞 F) : F))
@@ -280,10 +280,10 @@ theorem exists_bounded_squarefree_remainder : boundedFrameDecompositionStatement
   have hg1 : E ≤ g := hg ▸ Nat.le_ceil E
   have hg2 : (g : ℝ) ≤ E + 1 := hg ▸ (Nat.ceil_lt_add_one (by linarith)).le
   obtain ⟨t, ht⟩ : ∃ t : Fin (dual_core_variant F + 1) → 𝓞 F, t = Fin.lastCases (a * z) u := ⟨_, rfl⟩
-  obtain ⟨selectionMatrix, hDigitSpec⟩ : ∃ selectionMatrix : ℕ → Fin (dual_core_variant F + 1) → Bool,
-      selectionMatrix = fun k => Fin.lastCases true (fun i => k.testBit i) := ⟨_, rfl⟩
+  obtain ⟨hMask, hDigitSpec⟩ : ∃ hMask : ℕ → Fin (dual_core_variant F + 1) → Bool,
+      hMask = fun k => Fin.lastCases true (fun i => k.testBit i) := ⟨_, rfl⟩
   obtain ⟨f, hf⟩ : ∃ f : ℕ → Fin (dual_core_variant F + 1) → 𝓞 F,
-      f = fun k j => if selectionMatrix k j then t j else (g : 𝓞 F) := ⟨_, rfl⟩
+      f = fun k j => if hMask k j then t j else (g : 𝓞 F) := ⟨_, rfl⟩
   obtain ⟨cut, hCutDef2⟩ : ∃ cut : ℕ → ℕ, cut = fun k => min k (2 ^ dual_core_variant F - 1) := ⟨_, rfl⟩
   obtain ⟨M, hM⟩ : ∃ M : ℕ → 𝓞 F, M = fun k => ∏ j, f (cut k) j := ⟨_, rfl⟩
   obtain ⟨weightTable, hxw⟩ : ∃ weightTable : InfinitePlace F → ℕ → Fin (dual_core_variant F + 1) → ℝ, weightTable = fun w k =>
@@ -349,8 +349,8 @@ theorem exists_bounded_squarefree_remainder : boundedFrameDecompositionStatement
     rw [hM]
     exact (dvd_mul_right a z).trans (h ▸ Finset.dvd_prod_of_mem _ (Finset.mem_univ _))
   have hMFormula : ∀ k, k < 2 ^ dual_core_variant F →
-      M k = (∏ j ∈ Finset.univ.filter (fun j => selectionMatrix k j = true), t j) *
-        (g : 𝓞 F) ^ (Finset.univ.filter (fun j => ¬ selectionMatrix k j = true)).card := by
+      M k = (∏ j ∈ Finset.univ.filter (fun j => hMask k j = true), t j) *
+        (g : 𝓞 F) ^ (Finset.univ.filter (fun j => ¬ hMask k j = true)).card := by
     intro k hk
     have hCutEq : cut k = k := by rw [hCutDef2]; simp only; omega
     rw [hM]
@@ -392,7 +392,7 @@ theorem exists_bounded_squarefree_remainder : boundedFrameDecompositionStatement
           Real.exp A * Real.exp A := by
         gcongr
       linarith
-  obtain ⟨c, x₁, heq, hx₁, hc⟩ := bounded_remainder_of_product_chain hG hb a ha (dual_core_variant F) g hOneLeG t selectionMatrix M hMNe5 hADvdM
+  obtain ⟨c, x₁, heq, hx₁, hc⟩ := bounded_remainder_of_product_chain hG hb a ha (dual_core_variant F) g hOneLeG t hMask M hMNe5 hADvdM
     hMFormula _ _ hRatio16 hFirstGe hlast' x
   obtain ⟨witnessT, hTSpec⟩ := remainder_and_coeff_power_bounds (finrank ℚ F) G (idealApproximationConstant F) (Real.exp A)
     (house ((a * x : 𝓞 F) : F)) g (dual_core_variant F) hOneLeRank3 hG hConstGe2 hExpBound29 hTwoLeDual (by rw [← hE]; linarith)

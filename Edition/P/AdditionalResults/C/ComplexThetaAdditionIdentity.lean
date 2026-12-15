@@ -87,9 +87,9 @@ theorem sum_characters_eq_ite_dvd {r : ℕ} (hr : r ≠ 0) (w : n → ℤ) :
     ∑ b : n → Fin r, ex (∑ j, 2 * (w j : ℂ) / r * (b j : ℕ)) =
       if ∀ j, (r : ℤ) ∣ w j then (r : ℂ) ^ Fintype.card n else 0 := by
   have hRNe7 : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hr
-  have scale2 : ∀ (t : ℂ) (k : ℕ), ex (t * k) = ex t ^ k := fun t k => by
+  have hExpMul : ∀ (t : ℂ) (k : ℕ), ex (t * k) = ex t ^ k := fun t k => by
     rw [ex, ex, ← Complex.exp_nat_mul]; congr 1; ring
-  simp only [ex_sum, scale2]
+  simp only [ex_sum, hExpMul]
   rw [← Fintype.prod_sum fun j (k : Fin r) => ex (2 * (w j : ℂ) / r) ^ (k : ℕ)]
   split_ifs with H
   · rw [← Finset.card_univ, ← Finset.prod_const]
@@ -99,7 +99,7 @@ theorem sum_characters_eq_ite_dvd {r : ℕ} (hr : r ≠ 0) (w : n → ℤ) :
     simp
   · obtain ⟨j, hj⟩ := not_forall.1 H
     refine Finset.prod_eq_zero (Finset.mem_univ j) ?_
-    rw [Fin.sum_univ_eq_sum_range (fun k => ex (2 * (w j : ℂ) / r) ^ k), geom_sum_eq, ← scale2,
+    rw [Fin.sum_univ_eq_sum_range (fun k => ex (2 * (w j : ℂ) / r) ^ k), geom_sum_eq, ← hExpMul,
       div_mul_cancel₀ _ hRNe7, ex_two_mul_int, sub_self, zero_div]
     intro e
     obtain ⟨u, hu⟩ := Complex.exp_eq_one_iff.1 e
@@ -188,14 +188,14 @@ theorem complex_theta_system (h : CellAssignment Ω) {r : ℕ} (hr : r ≠ 0) :
     Int.toNat_of_nonneg (Int.emod_nonneg _ (Int.natCast_ne_zero.2 hr))
   let J : (Fin (2 * r) → n → ℤ) → (n → Fin r) × (Fin (2 * r) → n → ℤ) := fun L =>
     (w L, fun i j => L i j + (-∑ i, L i j) / r)
-  have hWeightIdentity : ∀ L j, ∑ i, (J L).2 i j + (J L).1 j = r * ((-∑ i, L i j) / r) := fun L j => by
+  have hSumEq : ∀ L j, ∑ i, (J L).2 i j + (J L).1 j = r * ((-∑ i, L i j) / r) := fun L j => by
     simp only [J, hw, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul]
     push_cast
     linear_combination Int.emod_add_mul_ediv (-∑ i, L i j) r
   have inj : Function.Injective J := fun L L' e => funext₂ fun i j => by
-    have a := hWeightIdentity L j
-    rw [e, hWeightIdentity, mul_right_inj' (Int.natCast_ne_zero.2 hr)] at a
+    have a := hSumEq L j
+    rw [e, hSumEq, mul_right_inj' (Int.natCast_ne_zero.2 hr)] at a
     have := congrFun₂ (congrArg Prod.snd e) i j
     simp only [J] at this
     omega
@@ -222,7 +222,7 @@ theorem complex_theta_system (h : CellAssignment Ω) {r : ℕ} (hr : r ≠ 0) :
           Int.ediv_eq_zero_of_lt (Int.natCast_nonneg _) (lt j), zero_add, sub_add_cancel]
     · refine (lhs.mul_left _).congr_fun fun L => ?_
       simp only [Function.comp_apply, F, ← Finset.sum_mul, ComplexThetaFormula.sum_characters_eq_ite_dvd hr]
-      rw [if_pos fun j => ⟨_, hWeightIdentity L j⟩]
+      rw [if_pos fun j => ⟨_, hSumEq L j⟩]
       congr 2
       funext i j
       have := congrArg (Int.cast (R := ℂ)) (Int.emod_add_mul_ediv (-∑ i, L i j) r)

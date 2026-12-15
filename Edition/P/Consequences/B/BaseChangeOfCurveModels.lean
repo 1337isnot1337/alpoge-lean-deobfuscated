@@ -85,16 +85,16 @@ variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisDat
 
 theorem pd_inverseEntry_eq_zero {i : M} (hi : i ∉ Set.range j) (a b : 𝓑.Index2) : P.pd (.inr i) (inverseEvaluationEntry P j a b) = 0 :=
   derivation_inv_entry_eq_zero _ _ (fun b' c => by
-    simp only [Matrix.of_apply, mul_vec_eq_of_cm_fixed_torsion, P.pd_apply_x]
+    simp only [Matrix.of_apply, mul_vec_eq_of_cm_fixed_torsion, P.pdOnVars]
     exact ite_eq_right_iff.mpr fun h => (hi ⟨c, (Sum.inr_injective h).symm⟩).elim) a b
 
 theorem pd_normalizedEval_self {i : M} (hi : i ∉ Set.range j) (a : 𝓑.Index2) :
     P.pd (.inr i) (normalizedEvaluation P j a i) = ∑ b, inverseEvaluationEntry P j a b * P.x (.inr i) (𝓑.D (𝓑.s b)) := by
-  simp [normalizedEvaluation, Derivation.leibniz, pd_inverseEntry_eq_zero P j hi, mul_vec_eq_of_cm_fixed_torsion, P.pd_apply_x]
+  simp [normalizedEvaluation, Derivation.leibniz, pd_inverseEntry_eq_zero P j hi, mul_vec_eq_of_cm_fixed_torsion, P.pdOnVars]
 
 theorem pd_normalizedEval_of_ne {i o : M} (hi : i ∉ Set.range j) (ho : i ≠ o) (a : 𝓑.Index2) :
     P.pd (.inr i) (normalizedEvaluation P j a o) = 0 := by
-  simp [normalizedEvaluation, Derivation.leibniz, pd_inverseEntry_eq_zero P j hi, mul_vec_eq_of_cm_fixed_torsion, P.pd_apply_x, ho]
+  simp [normalizedEvaluation, Derivation.leibniz, pd_inverseEntry_eq_zero P j hi, mul_vec_eq_of_cm_fixed_torsion, P.pdOnVars, ho]
 end Values
 
 section Extension
@@ -137,11 +137,11 @@ theorem smul_kaehler_mem_regular {t s : K} (h : IsRegularDifferentialCoeff k t s
   intro O
   rw [Submodule.mem_iInf]
   intro hO
-  have hOAux : ∀ c : k, algebraMap k K c ∈ O.comap y.toRingHom := fun c => by
+  have hConstMem : ∀ c : k, algebraMap k K c ∈ O.comap y.toRingHom := fun c => by
     show y (algebraMap k K c) ∈ O
     rw [y.commutes, IsScalarTower.algebraMap_apply k L E]
     exact hO _
-  have h' := Submodule.mem_iInf _ |>.mp (h (O.comap y.toRingHom)) hOAux
+  have h' := Submodule.mem_iInf _ |>.mp (h (O.comap y.toRingHom)) hConstMem
   rw [← hμ]
   refine Submodule.span_induction (p := fun x _ => μ x ∈ Submodule.span L _) ?_ ?_ ?_ ?_ h'
   · rintro _ ⟨c, hc, u, hu, rfl⟩
@@ -162,7 +162,7 @@ theorem smul_kaehler_mem_regular {t s : K} (h : IsRegularDifferentialCoeff k t s
 theorem kaehler_D_eq_derivation_smul (t : K) (d : Derivation k K K)
     (hK : ∀ g : K, KaehlerDifferential.D k K g = d g • KaehlerDifferential.D k K t)
     (hE : adjoin L (Set.range y) = ⊤) (D : Derivation k E E) (hD : ∀ c, D (algebraMap L E c) = 0)
-    (hD2 : ∀ f, D (y f) = y (d f)) (f : E) :
+    (hDCompat : ∀ f, D (y f) = y (d f)) (f : E) :
     KaehlerDifferential.D L E f = D f • KaehlerDifferential.D L E (y t) := by
   let _ : Algebra K E := y.toRingHom.toAlgebra
   have _ : IsScalarTower k K E := IsScalarTower.of_algebraMap_eq fun c => (y.commutes c).symm
@@ -186,7 +186,7 @@ theorem kaehler_D_eq_derivation_smul (t : K) (d : Derivation k K K)
     show KaehlerDifferential.D L E (y g) = D (y g) • ω
     have := congrArg (KaehlerDifferential.map k L K E) (hK g)
     rw [KaehlerDifferential.map_D, map_smul, KaehlerDifferential.map_D, ← algebraMap_smul E (d g)] at this
-    rw [hD2]
+    rw [hDCompat]
     exact this
   have := adjoin_le_iff.mpr hsub
   rw [hE] at this
@@ -231,34 +231,34 @@ theorem linear_independent_pow_mul_pow {t u : K} {G : k[X][X]} (h : importedIsMo
 
 omit [IsScalarTower k L E] in
 theorem finrank_eq_nat_degree_of_base_change (hy : ∀ (n : ℕ) (f : Fin n → K), LinearIndependent k f → LinearIndependent L (y ∘ f))
-    {G : k[X][X]} {t u : K} (h : importedIsModel G t u) (hStepError : Transcendental L (y t)) (hadj : L⟮y t, y u⟯ = ⊤)
+    {G : k[X][X]} {t u : K} (h : importedIsModel G t u) (hTransc13 : Transcendental L (y t)) (hadj : L⟮y t, y u⟯ = ⊤)
     (hRoot5 : G.eval₂ ((aeval (y t) : L[X] →ₐ[L] E).toRingHom.comp (mapRingHom (algebraMap k L))) (y u) = 0) :
     finrank L⟮y t⟯ E = G.natDegree := by
   set T := y t
   set U := y u
-  let hUSpec3 : k[X] →+* L⟮T⟯ := (aeval (AdjoinSimple.gen L T)).toRingHom.comp (mapRingHom (algebraMap k L))
-  have hPoint4 : ∀ p, algebraMap L⟮T⟯ E (hUSpec3 p) = aeval T (p.map (algebraMap k L)) := fun p => by
-    simp only [hUSpec3, RingHom.comp_apply, coe_mapRingHom, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
+  let evalAtGen : k[X] →+* L⟮T⟯ := (aeval (AdjoinSimple.gen L T)).toRingHom.comp (mapRingHom (algebraMap k L))
+  have hEvalCompat : ∀ p, algebraMap L⟮T⟯ E (evalAtGen p) = aeval T (p.map (algebraMap k L)) := fun p => by
+    simp only [evalAtGen, RingHom.comp_apply, coe_mapRingHom, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
     rw [← aeval_algebraMap_apply, AdjoinSimple.algebraMap_gen]
-  have hTControl : (algebraMap L⟮T⟯ E).comp hUSpec3 = (aeval T : L[X] →ₐ[L] E).toRingHom.comp (mapRingHom (algebraMap k L)) :=
-    RingHom.ext hPoint4
-  have hinj : Function.Injective hUSpec3 := by
+  have hCompEq : (algebraMap L⟮T⟯ E).comp evalAtGen = (aeval T : L[X] →ₐ[L] E).toRingHom.comp (mapRingHom (algebraMap k L)) :=
+    RingHom.ext hEvalCompat
+  have hinj : Function.Injective evalAtGen := by
     rw [injective_iff_map_eq_zero]
     intro p hp
-    have h1 : aeval T (p.map (algebraMap k L)) = 0 := by rw [← hPoint4 p, hp, map_zero]
+    have h1 : aeval T (p.map (algebraMap k L)) = 0 := by rw [← hEvalCompat p, hp, map_zero]
     have h2 : p.map (algebraMap k L) = 0 := by
       by_contra h2
-      exact hStepError ⟨_, h2, h1⟩
+      exact hTransc13 ⟨_, h2, h1⟩
     exact (Polynomial.map_eq_zero_iff (algebraMap k L).injective).mp h2
-  have hDegBound2 : (G.map hUSpec3).natDegree = G.natDegree := natDegree_map_eq_of_injective hinj _
-  have hQNonneg : G.map hUSpec3 ≠ 0 := fun h0 => by
+  have hMapDegEq : (G.map evalAtGen).natDegree = G.natDegree := natDegree_map_eq_of_injective hinj _
+  have hMapNeZero : G.map evalAtGen ≠ 0 := fun h0 => by
     have := h.natDegree_pos
-    rw [← hDegBound2, h0, natDegree_zero] at this
+    rw [← hMapDegEq, h0, natDegree_zero] at this
     exact lt_irrefl _ this
-  have hIsRoot : aeval U (G.map hUSpec3) = 0 := by
-    rw [aeval_def, eval₂_map, hTControl]
+  have hAevalMapZero : aeval U (G.map evalAtGen) = 0 := by
+    rw [aeval_def, eval₂_map, hCompEq]
     exact hRoot5
-  have hint : IsIntegral L⟮T⟯ U := IsAlgebraic.isIntegral ⟨_, hQNonneg, hIsRoot⟩
+  have hint : IsIntegral L⟮T⟯ U := IsAlgebraic.isIntegral ⟨_, hMapNeZero, hAevalMapZero⟩
   have htop : L⟮T⟯⟮U⟯ = ⊤ := by
     apply IntermediateField.restrictScalars_injective L
     rw [adjoin_simple_adjoin_simple, restrictScalars_top]
@@ -269,8 +269,8 @@ theorem finrank_eq_nat_degree_of_base_change (hy : ∀ (n : ℕ) (f : Fin n → 
   have hfd : FiniteDimensional L⟮T⟯ E :=
     Module.finite_of_finrank_pos (by rw [hrank]; exact minpoly.natDegree_pos hint)
   refine le_antisymm ?_ ?_
-  · rw [hrank, ← hDegBound2]
-    exact natDegree_le_of_dvd (minpoly.dvd _ U hIsRoot) hQNonneg
+  · rw [hrank, ← hMapDegEq]
+    exact natDegree_le_of_dvd (minpoly.dvd _ U hAevalMapZero) hMapNeZero
   have hli : LinearIndependent L⟮T⟯ fun b : Fin G.natDegree => U ^ (b : ℕ) := by
     rw [Fintype.linearIndependent_iff]
     intro g hg b₀
@@ -298,15 +298,15 @@ theorem finrank_eq_nat_degree_of_base_change (hy : ∀ (n : ℕ) (f : Fin n → 
     let A := ∑ b, (P b).natDegree + 1
     have hA : ∀ b, (P b).natDegree < A := fun b =>
       Nat.lt_succ_of_le (single_le_sum (f := fun b => (P b).natDegree) (fun _ _ => Nat.zero_le _) (mem_univ b))
-    have hLin2 := linearIndependent_comp_of_finite y hy (linear_independent_pow_mul_pow h A)
-    rw [Fintype.linearIndependent_iff] at hLin2
+    have hLinIndep := linearIndependent_comp_of_finite y hy (linear_independent_pow_mul_pow h A)
+    rw [Fintype.linearIndependent_iff] at hLinIndep
     have key : ∀ b : Fin G.natDegree, ∑ a : Fin A, (P b).coeff a • y (t ^ (a : ℕ) * u ^ (b : ℕ)) =
         aeval T (P b) * U ^ (b : ℕ) := fun b => by
       rw [aeval_eq_sum_range' (hA b), sum_mul,
         ← Fin.sum_univ_eq_sum_range (fun i => (P b).coeff i • T ^ i * U ^ (b : ℕ))]
       refine sum_congr rfl fun a _ => ?_
       rw [map_mul, map_pow, map_pow, smul_mul_assoc]
-    have hZeroTerm := hLin2 (fun p => (P p.2).coeff p.1) (by
+    have hCoeffRel := hLinIndep (fun p => (P p.2).coeff p.1) (by
       rw [Fintype.sum_prod_type, sum_comm]
       simp only [Function.comp_apply]
       rw [← hsum]
@@ -315,22 +315,22 @@ theorem finrank_eq_nat_degree_of_base_change (hy : ∀ (n : ℕ) (f : Fin n → 
       ext a
       rw [coeff_zero]
       by_cases ha : a < A
-      · exact hZeroTerm (⟨a, ha⟩, b₀)
+      · exact hCoeffRel (⟨a, ha⟩, b₀)
       · exact coeff_eq_zero_of_natDegree_lt (lt_of_lt_of_le (hA b₀) (not_lt.mp ha))
-    have hProdBound : ∏ b', aeval T (s b') ≠ 0 := prod_ne_zero_iff.mpr fun b' _ => hs b'
+    have hProdNeZero : ∏ b', aeval T (s b') ≠ 0 := prod_ne_zero_iff.mpr fun b' _ => hs b'
     have := hP b₀
     rw [hPb, map_zero] at this
-    exact Subtype.ext ((mul_eq_zero.mp this.symm).resolve_right hProdBound)
+    exact Subtype.ext ((mul_eq_zero.mp this.symm).resolve_right hProdNeZero)
   simpa using hli.fintype_card_le_finrank
 
 theorem curveModel_map_of_base_change (hy : ∀ (n : ℕ) (f : Fin n → K), LinearIndependent k f → LinearIndependent L (y ∘ f))
-    (hDensity : IsCurveFunctionField L E) (hE : adjoin L (Set.range y) = ⊤) (D : Derivation k E E)
-    (hD : ∀ c, D (algebraMap L E c) = 0) (d : Derivation k K K) (hD2 : ∀ f, D (y f) = y (d f)) {G : k[X][X]}
+    (hFunctionField5 : IsCurveFunctionField L E) (hE : adjoin L (Set.range y) = ⊤) (D : Derivation k E E)
+    (hD : ∀ c, D (algebraMap L E c) = 0) (d : Derivation k K K) (hDCompat : ∀ f, D (y f) = y (d f)) {G : k[X][X]}
     {t u : K} (hdt : d t = 1) (h : importedIsModel G t u) : importedIsModel (G.map (mapRingHom (algebraMap k L))) (y t) (y u) := by
-  have hStepError : Transcendental L (y t) := fun halg => by
-    obtain ⟨c, hc⟩ := hDensity.2 _ halg
+  have hTransc13 : Transcendental L (y t) := fun halg => by
+    obtain ⟨c, hc⟩ := hFunctionField5.2 _ halg
     have := congrArg D hc
-    rw [hD, hD2, hdt, map_one] at this
+    rw [hD, hDCompat, hdt, map_one] at this
     exact zero_ne_one this
   let f : k[X] →+* E := (aeval (y t) : L[X] →ₐ[L] E).toRingHom.comp (mapRingHom (algebraMap k L))
   have hf : f = (y : K →+* E).comp (aeval t).toRingHom := by
@@ -349,16 +349,16 @@ theorem curveModel_map_of_base_change (hy : ∀ (n : ℕ) (f : Fin n → K), Lin
     rw [eq_top_iff, ← hE, adjoin_le_iff]
     rintro _ ⟨g, rfl⟩
     have hg : g ∈ k⟮t, u⟯ := h.adjoin_eq ▸ mem_top
-    have hMapEq12 : (k⟮t, u⟯).map y ≤ (L⟮y t, y u⟯).restrictScalars k := by
+    have hMapLe : (k⟮t, u⟯).map y ≤ (L⟮y t, y u⟯).restrictScalars k := by
       rw [adjoin_map, adjoin_le_iff]
       rintro _ ⟨x, hx, rfl⟩
       rcases hx with rfl | rfl
       · exact subset_adjoin L _ (by simp)
       · exact subset_adjoin L _ (by simp)
-    exact hMapEq12 ⟨g, hg, rfl⟩
-  refine ⟨hStepError, hadj, by rw [eval₂_map]; exact hRoot5, hIndexWeightEq ▸ h.natDegree_pos, ?_⟩
+    exact hMapLe ⟨g, hg, rfl⟩
+  refine ⟨hTransc13, hadj, by rw [eval₂_map]; exact hRoot5, hIndexWeightEq ▸ h.natDegree_pos, ?_⟩
   rw [hIndexWeightEq]
-  exact (finrank_eq_nat_degree_of_base_change y hy h hStepError hadj hRoot5).symm
+  exact (finrank_eq_nat_degree_of_base_change y hy h hTransc13 hadj hRoot5).symm
 end Model
 
 

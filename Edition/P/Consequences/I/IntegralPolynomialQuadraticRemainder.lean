@@ -26,8 +26,8 @@ private theorem eval_mem_and_linearize_subring {E σ : Type} [Field E] [Fintype 
     simp
   | add p q hp hq =>
     obtain ⟨hp0, Λ, hΛ, hp⟩ := hp
-    obtain ⟨hqPos2, M, hM, hq⟩ := hq
-    refine ⟨by simpa using add_mem hp0 hqPos2, Λ + M, fun i => add_mem (hΛ i) (hM i),
+    obtain ⟨hqMem, M, hM, hq⟩ := hq
+    refine ⟨by simpa using add_mem hp0 hqMem, Λ + M, fun i => add_mem (hΛ i) (hM i),
       fun γ h hγ hh => ?_⟩
     have key : eval (e + h) (map O.subtype (p + q)) - eval e (map O.subtype (p + q))
           - ∑ i, (Λ + M) i * h i
@@ -56,8 +56,8 @@ private theorem eval_mem_and_linearize_subring {E σ : Type} [Field E] [Fintype 
           = e i * δ + (δ + ∑ j, Λ j * h j) * h i := by
         rw [hsum]; simp only [δ, a, b, map_mul, map_X, eval_mul, eval_X, Pi.add_apply]; ring
       have hδ : O.valuation δ ≤ γ * γ := hp γ h hγ hh
-      have hGammaMul : γ * γ ≤ γ := mul_le_of_le_one_left' hγ
-      have hLambdaLe5 : O.valuation (∑ j, Λ j * h j) ≤ γ := by
+      have hGammaSq : γ * γ ≤ γ := mul_le_of_le_one_left' hγ
+      have hSumVal : O.valuation (∑ j, Λ j * h j) ≤ γ := by
         refine Valuation.map_sum_le _ fun j _ => ?_
         rw [map_mul]
         exact (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (hΛ j))).trans (hh j)
@@ -66,7 +66,7 @@ private theorem eval_mem_and_linearize_subring {E σ : Type} [Field E] [Fintype 
       · rw [map_mul]
         exact (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (he i))).trans hδ
       · rw [map_mul]
-        exact mul_le_mul' ((O.valuation.map_add _ _).trans (max_le (hδ.trans hGammaMul) hLambdaLe5)) (hh i)
+        exact mul_le_mul' ((O.valuation.map_add _ _).trans (max_le (hδ.trans hGammaSq) hSumVal)) (hh i)
 
 theorem exists_integral_linear_approximation {E σ : Type} [Field E] [Fintype σ] (O : ValuationSubring E)
     (f : MvPolynomial σ E) (hf : ∀ m, f.coeff m ∈ O) (e : σ → E) (he : ∀ i, e i ∈ O) :

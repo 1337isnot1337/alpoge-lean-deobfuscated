@@ -65,12 +65,12 @@ theorem alg_of_size_sum (hR : Size2.QuotientClosure G) (E : IndependentParameter
 theorem is_algebraic_of_alg_of_size (E : IndependentParameterField) {g : ℕ} {x : E.K} (h : AlgOfSize2 g E.y x) :
     IsAlgebraic (gen E.y) x := by
   obtain ⟨H, h0, -, he⟩ := h
-  have hOneLe : ¬ AlgebraicIndependent ℚ (fun o : Option E.τ => o.elim x E.y) := fun hi => by
+  have hNotIndep : ¬ AlgebraicIndependent ℚ (fun o : Option E.τ => o.elim x E.y) := fun hi => by
     have h1 := hi.eq_zero_of_aeval_eq_zero (map (algebraMap ℤ ℚ) H) (by rw [aeval_map_algebraMap]; exact he)
     exact h0 (map_injective _ (algebraMap ℤ ℚ).injective_int (by simpa using h1))
   have halg : IsAlgebraic (Algebra.adjoin ℚ (Set.range E.y)) x := by
     by_contra hx
-    exact hOneLe (AlgebraicIndependent.option_iff.mpr ⟨E.indep, hx⟩)
+    exact hNotIndep (AlgebraicIndependent.option_iff.mpr ⟨E.indep, hx⟩)
   exact halg.tower_top_of_subalgebra_le (IntermediateField.algebra_adjoin_le_adjoin ℚ (Set.range E.y))
 
 end Elements

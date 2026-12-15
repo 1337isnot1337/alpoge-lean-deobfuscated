@@ -28,8 +28,8 @@ def HasFilteredCommonMultiple (k : ℕ) (Z : φ → Set A) (β : φ → A) : Pro
 theorem HasFilteredCommonMultiple.mono {k k' : ℕ} {Z : φ → Set A} {β : φ → A} (h : HasFilteredCommonMultiple k Z β) (hk : k ≤ k') :
     HasFilteredCommonMultiple k' Z β := by
   intro p _ hp x₀
-  obtain ⟨Φ, hPhi, hΦ⟩ := h p (hk.trans_lt hp) x₀
-  refine ⟨Φ, hPhi, fun f => ?_⟩
+  obtain ⟨Φ, hPhiSpec26, hΦ⟩ := h p (hk.trans_lt hp) x₀
+  refine ⟨Φ, hPhiSpec26, fun f => ?_⟩
   obtain ⟨r, hr, hPhiAux7⟩ := hΦ f
   exact ⟨r, weighted_level_mono le_rfl (Nat.mul_le_mul_right p hk) hr, hPhiAux7⟩
 
@@ -48,7 +48,7 @@ theorem HasFilteredCommonMultiple.witt_gluing_of_variable_cover {ι ζ : Type} [
     (hDataZ : ∀ f, Z f ⊆ Set.range fun a => Ideal.Quotient.mk I (MvPolynomial.X (z f a))) :
     WittGluingCondition I z β k := by
   intro p _ hp x₀ hx₀ _
-  obtain ⟨Φ, hPhi, hΦ⟩ := h p hp (quotientWittRealization x₀ hx₀)
+  obtain ⟨Φ, hPhiSpec26, hΦ⟩ := h p hp (quotientWittRealization x₀ hx₀)
   choose r hr hPhiAux7 using hΦ
   have hrep : ∀ f, IsWeightedPolyEval p (fun a => Ideal.Quotient.mk I (MvPolynomial.X (z f a))) (k : ℝ) (r f) := fun f => by
     have h := weightedPolyEval_of_mem_filtration (hDataZ f) (hr f)
@@ -58,11 +58,10 @@ theorem HasFilteredCommonMultiple.witt_gluing_of_variable_cover {ι ζ : Type} [
   have key : ∀ x (hx : VanishesOnIdeal3 I x) f, frobeniusScaledWittEval p z β R x f = Φ (quotientWittRealization x hx) := by
     intro x hx f
     rw [hPhiAux7 f]
-    simp only [frobeniusScaledWittEval, Pi.mul_apply, Pi.pow_apply, liftToZeroCoordinates_apply, hRStep f,
-        quotient_witt_realization_variable]
+    simp only [frobeniusScaledWittEval, Pi.mul_apply, Pi.pow_apply, liftToZeroCoordinates_apply, hRStep f, quotient_witt_realization_variable]
   refine ⟨R, hR, fun f => ?_, fun x hx _ f f' => by rw [key x hx f, key x hx f']⟩
   rw [key x₀ hx₀ f]
-  exact hPhi
+  exact hPhiSpec26
 
 end Approximation3
 

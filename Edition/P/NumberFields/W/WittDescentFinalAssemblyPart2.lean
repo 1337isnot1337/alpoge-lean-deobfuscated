@@ -1,0 +1,38 @@
+/- Reading edition
+Combines homogenization, substitution and coefficient laws into Witt null space descent,
+then derives the scaled-to-balanced vanishing reduction from height recursion and bounded
+integral remainders.
+-/
+
+import P.NumberFields.S.ScaledBalancedVanishingAssemblyPart2
+import P.NumberFields.E.ExtendedRelationEstimatesAssemblyPart2
+import P.NumberFields.W.WittNullSpaceDescentFromInputsPart2
+import P.NumberFields.C.CoprimeNatWittUnitPart2
+import P.NumberFields.E.ExactWeightTeichmullerScalingPart2
+import P.NumberFields.H.HomogenizedEvaluationAtOnePart2
+import P.NumberFields.S.ScaledSubstitutionEvaluationPart2
+import P.NumberFields.G.GradedSelectedEndpointPart2
+import P.NumberFields.N.NullSpaceDescentReductionPart2
+import P.NumberFields.L.LevelExponentAndDegreeBoundsPart2
+import P.NumberFields.N.NullSpaceTransferLiftingBoundsPart2
+import P.NumberFields.S.SelectedFrobeniusPowerTransferPart2
+import P.NumberFields.A.AuxiliaryRelationPowerDecompositionPart2
+import P.NumberFields.R.RelationCoefficientSubstitutionLawsPart2
+import P.NumberFields.H.HomogenizedRelationExactWeightsPart2
+import P.NumberFields.R.RelationProductTransferPart2
+import P.Arithmetic.H.HomogenizationOperatorLawsPart2
+import P.Arithmetic.W.WittSubstitutionFiltrationLawsPart2
+import P.Arithmetic.P.PivotTailFiltrationAndInverseBoundPart2
+import P.Arithmetic.W.WittMultiplicationWeightedHomogeneityPart2
+
+noncomputable section
+namespace ArithmeticCore.NumberFields.PositivelyHomogeneous
+
+theorem assemble_lifted_polynomial_estimate : WittVanishingDescent :=
+  witt_null_space_descent_of_inputs ArithmeticCore.E.PositivelyHomogeneous.homogenization_laws ArithmeticCore.E.PositivelyHomogeneous.substitution_laws ArithmeticCore.E.PositivelyHomogeneous.inverse_pow_coeff_bounds ArithmeticCore.E.PositivelyHomogeneous.wittMul_support_weights homogenized_witt_coeff_identity homogenized_relation_coeff_weight
+    assemble_lifted_relation_bounds selected_frobenius_power_transfer auxiliary_relation_power_decomposition lifting_parameter_bounds assemble_local_lifting_bounds ev_scale_of_exact_weight ev_homogenized_at_one ev_scaled_substitution selectedEndpoint lifted_estimate_of_local_global
+
+theorem scaled_to_balanced_vanishing_reduction (hT : heightRecursionProperties) (hR : boundedIntegralRemainder) : scaledToBalancedVanishingReduction :=
+  scaled_balanced_vanishing_of_components hT hR height_transfer_bounds hSelect hHeightEstimates extended_relations_map_and_bounds assemble_lifted_polynomial_estimate coprime_nat_is_witt_unit
+
+end ArithmeticCore.NumberFields.PositivelyHomogeneous

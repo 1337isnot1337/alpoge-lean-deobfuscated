@@ -30,6 +30,6 @@ def SkolemZeroExistenceDecidable : Prop := ComputablePred fun p : List ℤ × Li
 
 def ComputableSkolemZeroDescription : Prop :=
   ∃ Z : List ℤ × List ℤ → List ℕ × List (ℕ × ℕ), Computable Z ∧ ∀ (p : List ℤ × List ℤ) (k : ℕ),
-    paddedSkolemSequence p.1 p.2 k = 0 ↔ k ∈ (Z p).1 ∨ ∃ progression2 ∈ (Z p).2, progression2.1 ≤ k ∧ k % progression2.2 = progression2.1 % progression2.2
+    paddedSkolemSequence p.1 p.2 k = 0 ↔ k ∈ (Z p).1 ∨ ∃ entry4 ∈ (Z p).2, entry4.1 ≤ k ∧ k % entry4.2 = entry4.1 % entry4.2
 
 end ArithmeticCore.Roth2.Subspace2

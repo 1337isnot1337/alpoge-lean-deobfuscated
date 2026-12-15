@@ -30,8 +30,8 @@ private theorem volume_unitCube {N : ℕ} (m : Fin N → ℕ) :
 private theorem volume_biUnion_unitCube {N : ℕ} (S : Finset (Fin N → ℕ)) :
     MeasureTheory.volume (⋃ m ∈ S, unitCube m) = S.card := by
   have hdisj : (S : Set (Fin N → ℕ)).PairwiseDisjoint unitCube := by
-    intro a _ b _ hNonzero
-    refine Set.disjoint_left.mpr fun u hu hu' => hNonzero (funext fun j => ?_)
+    intro a _ b _ hANeB
+    refine Set.disjoint_left.mpr fun u hu hu' => hANeB (funext fun j => ?_)
     obtain ⟨h₁, h₂⟩ := mem_unitCube_iff.mp hu j
     obtain ⟨h₃, h₄⟩ := mem_unitCube_iff.mp hu' j
     have h₅ : a j < b j + 1 := by exact_mod_cast h₁.trans_lt h₄
@@ -97,15 +97,15 @@ theorem restricted_lattice_count_le_volume (N : ℕ) (w : Fin N → ℝ) (X : Fi
     refine MeasureTheory.measure_mono (Set.iUnion₂_subset fun m hm u hu => ?_)
     rw [Set.Finite.mem_toFinset] at hm
     have hc := mem_unitCube_iff.mp hu
-    have hInd2 : ∀ j, w j * u j ≤ w j * m j + w j := fun j => by
+    have hWeightedCoordLe : ∀ j, w j * u j ≤ w j * m j + w j := fun j => by
       have := mul_le_mul_of_nonneg_left (hc j).2.le (hw j).le
       linarith
     refine ⟨fun j => (Nat.cast_nonneg _).trans (hc j).1, ?_, ?_⟩
-    · calc ∑ j, w j * u j ≤ ∑ j, (w j * m j + w j) := Finset.sum_le_sum fun j _ => hInd2 j
+    · calc ∑ j, w j * u j ≤ ∑ j, (w j * m j + w j) := Finset.sum_le_sum fun j _ => hWeightedCoordLe j
         _ = ∑ j, w j * m j + ∑ j, w j := Finset.sum_add_distrib
         _ ≤ E + ∑ j, w j := by linarith [hm.1]
     · calc ∑ j ∈ X, w j * u j ≤ ∑ j ∈ X, (w j * m j + w j) :=
-            Finset.sum_le_sum fun j _ => hInd2 j
+            Finset.sum_le_sum fun j _ => hWeightedCoordLe j
         _ = ∑ j ∈ X, w j * m j + ∑ j ∈ X, w j := Finset.sum_add_distrib
         _ < V + ∑ j ∈ X, w j := by linarith [hm.2]
   have hWeightedSum6 := volume_weighted_region_ne_top hw (E + ∑ j, w j) fun u => ∑ j ∈ X, w j * u j < V + ∑ j ∈ X, w j

@@ -14,7 +14,7 @@ noncomputable section
 
 namespace ArithmeticResults.HomogeneousMap
 
-open MvPolynomial ProjectiveDynamics SquarefreeHomogeneousForm
+open MvPolynomial ProjectiveDynamics ComputableLemmas
 
 theorem iterate_nonvanishing_of_pos_degree : DehomogenizedTargetNonzero := by
   intro F _ d f β i hd h

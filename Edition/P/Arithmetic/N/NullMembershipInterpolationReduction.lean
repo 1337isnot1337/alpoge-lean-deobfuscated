@@ -12,11 +12,11 @@ noncomputable section
 namespace ArithmeticCore.Gadget.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
-theorem null_membership_of_auxiliary_results (hLiftAux22 : frobeniusRelationsMembership) (hTransfer37 : copyEmbeddingProperties) (hLevel4 : boundedMonomialDecomposition) (hEnergy : InterpolatedProductStep)
-    (hScoreBound : InterpolatedProductWeightBound) (hKBound7 : finalInterpolatedProductFormula) (hSat2 : RootConstraintClosedUnderWeightedComponents) (hSecondInput : DiscountedWeightBound) (hEvalEq13 : FirstStageMembership2)
-    (hInv : BoundedWittInverseNumerator) (hRootLift2 : WittArithmeticWeightBounds) (hRoot : TaylorStepMembership) (hSetAux : LowWeightTaylorDivisibility) (hFieldAux19 : LowWeightTaylorWeightBound)
-    (hPolyAux11 : WeightBoundAfterFactorRemoval) (hProductBound27 : DistinctPowerProductDivisibility) (hPAux2 : HomogeneousFactorDecomposition) (hAux10 : AuxiliaryPolynomialReduction2)
-    (hFirstStage4 : AnnihilationReduction) : nullMembershipStatement := by
+theorem null_membership_of_auxiliary_results (frobeniusMem : frobeniusRelationsMembership) (copyEmbedding2 : copyEmbeddingProperties) (monomialDecomp : boundedMonomialDecomposition) (productStep : InterpolatedProductStep)
+    (productWeightBound : InterpolatedProductWeightBound) (finalFormula2 : finalInterpolatedProductFormula) (rootComponent : RootConstraintClosedUnderWeightedComponents) (betaApprox : DiscountedWeightBound) (reducedMem : FirstStageMembership2)
+    (hInv : BoundedWittInverseNumerator) (hRootLift2 : WittArithmeticWeightBounds) (hRoot : TaylorStepMembership) (hRootDegree : LowWeightTaylorDivisibility) (hFieldAux19 : LowWeightTaylorWeightBound)
+    (hPolyAux11 : WeightBoundAfterFactorRemoval) (powerProductDvd : DistinctPowerProductDivisibility) (factorDecomp : HomogeneousFactorDecomposition) (stageDegrees : AuxiliaryPolynomialReduction2)
+    (firstStage : AnnihilationReduction) : nullMembershipStatement := by
   intro q s l m κ d r k hC hd hq hr hl hk p _ hp L τ hτ
   have hE : 1 ≤ stageVanishingOrder d q s l m κ (d + 1) := by
     unfold stageVanishingOrder successorOrderBase
@@ -45,18 +45,18 @@ theorem null_membership_of_auxiliary_results (hLiftAux22 : frobeniusRelationsMem
     fun i => hC p (PrimeCoordinates.PrimeFieldClosure p) (L.root i) (r ^ 2) (L.rootCoeffZeroInjective i) hSqLtP hκ
   choose h δ hh using cert
   refine ⟨finalNumeratorExponent d (initialNumeratorDegree q s l m) (stageVanishingOrder d q s l m κ) δ, ?_⟩
-  rw [← hKBound7 (PrimeCoordinates.PrimeFieldClosure p) d r (initialNumeratorDegree q s l m) (stageVanishingOrder d q s l m κ) h δ]
-  have hKLe : 2 * (annihilatingPolynomialDegreeBound d q r s l m κ / 2) ≤ k := by omega
+  rw [← finalFormula2 (PrimeCoordinates.PrimeFieldClosure p) d r (initialNumeratorDegree q s l m) (stageVanishingOrder d q s l m κ) h δ]
+  have hTwoMulLe : 2 * (annihilatingPolynomialDegreeBound d q r s l m κ / 2) ≤ k := by omega
   refine ArithmeticCore.A.mem_null_of_iterated_decompositions (F := fun j => wittFrobeniusSubstitution p (constraintDepth d r m) (PrimeCoordinates.PrimeFieldClosure p)
-    (stageProduct2 (PrimeCoordinates.PrimeFieldClosure p) d r (initialNumeratorDegree q s l m) (stageVanishingOrder d q s l m κ) h δ j)) hd hKLe ?_ ?_ ?_
-  · exact hFirstStage4 hInv hRootLift2 hRoot hSetAux hFieldAux19 hPolyAux11 hProductBound27 hPAux2
-      (hAux10 hInv hRootLift2 hRoot hSetAux hFieldAux19 hPolyAux11 hProductBound27 hPAux2) hSat2 hSecondInput hEvalEq13 hLiftAux22 hTransfer37 q s l m κ d r k hd (by omega) hr hl hk p hp L h δ
+    (stageProduct2 (PrimeCoordinates.PrimeFieldClosure p) d r (initialNumeratorDegree q s l m) (stageVanishingOrder d q s l m κ) h δ j)) hd hTwoMulLe ?_ ?_ ?_
+  · exact firstStage hInv hRootLift2 hRoot hRootDegree hFieldAux19 hPolyAux11 powerProductDvd factorDecomp
+      (stageDegrees hInv hRootLift2 hRoot hRootDegree hFieldAux19 hPolyAux11 powerProductDvd factorDecomp) rootComponent betaApprox reducedMem frobeniusMem copyEmbedding2 q s l m κ d r k hd (by omega) hr hl hk p hp L h δ
       (fun i => ⟨(hh i).2.1, (hh i).2.2.1, (hh i).2.2.2⟩) τ hτ
   · intro j hj _
-    exact hEnergy hLiftAux22 hTransfer37 hLevel4 q s l m κ d r k hd (by omega) hr hk p hp L h δ
+    exact productStep frobeniusMem copyEmbedding2 monomialDecomp q s l m κ d r k hd (by omega) hr hk p hp L h δ
       (fun i => ⟨(hh i).1, (hh i).2.1, (hh i).2.2.1⟩) j hj
   · intro j hj1 hj2
-    obtain ⟨h1, h2⟩ := hScoreBound q s l m κ d r hd (by omega) hr p (PrimeCoordinates.PrimeFieldClosure p) h δ
+    obtain ⟨h1, h2⟩ := productWeightBound q s l m κ d r hd (by omega) hr p (PrimeCoordinates.PrimeFieldClosure p) h δ
       (fun i => ⟨(hh i).2.1, (hh i).2.2.1⟩) τ hτ j hj1 hj2
     exact ⟨mem_weightAtMost_iff.2 fun a ha => le_trans (mem_weightAtMost_iff.1 h1 a ha) (by exact_mod_cast hk), h2⟩
 

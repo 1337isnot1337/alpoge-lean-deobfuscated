@@ -287,7 +287,7 @@ theorem chart_count_le_double_exponential (g δ l y n B : ℕ) (hn : n ≤ g) (h
     rw [pow_succ]
     omega
   have hn2 : n ≤ 2 ^ n := (Nat.le_succ n).trans (h2 n)
-  have hExp : 7 + n + (2 * l + δ + 6 * g + 8) * n + l * n ≤ 2 ^ y := by
+  have hSizeLe : 7 + n + (2 * l + δ + 6 * g + 8) * n + l * n ≤ 2 ^ y := by
     have h4 := Nat.mul_le_mul_left (3 * l + δ + 6 * g + 9) hn
     nlinarith
   calc 64 * n * ((7 * (g + 1) * (2 ^ δ + 1) * (g * 2 ^ l * (l + 10 * g + 10))) ^ n *
@@ -299,7 +299,7 @@ theorem chart_count_le_double_exponential (g δ l y n B : ℕ) (hn : n ≤ g) (h
         rw [← pow_mul, ← pow_add, ← pow_add, ← pow_add]
         congr 1
         ring
-    _ ≤ 2 ^ 2 ^ y := Nat.pow_le_pow_right (by norm_num) hExp
+    _ ≤ 2 ^ 2 ^ y := Nat.pow_le_pow_right (by norm_num) hSizeLe
 
 theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p]
     (hChartCount : WeightedChartCountBound) (n l y g A : ℕ) (J : Type) [Fintype J] (Δ : J → MvPolynomial (Fin n) K)
@@ -402,17 +402,17 @@ theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [
     fun u b hb => (hG b).1 (Finset.mem_filter.1 (hQs u b hb)).1
   let Z : J → (Fin n × Fin (2 ^ l) →₀ ℕ) → ChartPolynomial (MvPolynomial (Fin n) K) n (2 ^ l) :=
     fun j => reducedCoeffTerm p K D (W * P) (Δ j) (η j)
-  let UniformizationHoms : J →
+  let mulOps : J →
       (ChartPolynomial (MvPolynomial (Fin n) K) n (2 ^ l) →ₗ[K] ChartPolynomial (MvPolynomial (Fin n) K) n (2 ^ l)) :=
     fun j => ∑ a ∈ Typ, ((lcoeff (MvPolynomial (Fin n) K) a).smulRight (Z j a)).restrictScalars K
-  have hHoms : ∀ j q, UniformizationHoms j q = ∑ a ∈ Typ, q.coeff a • Z j a := fun j q => by
-    simp [UniformizationHoms]
+  have hOpEq : ∀ j q, mulOps j q = ∑ a ∈ Typ, q.coeff a • Z j a := fun j q => by
+    simp [mulOps]
   let ι := {x // x ∈ sigmaSet} ⊕ (J × {x // x ∈ boundedMonomials})
   let f : ι → (Typ × (Fin n → Fin (P + 1)) → K) →ₗ[K] MvPolynomial (Fin n) K := Sum.elim
     (fun x => ((lcoeff (MvPolynomial (Fin n) K) x.1.2).comp
       (wittPowerSubstitution p (MvPolynomial (Fin n) K) (2 ^ l) x.1.1.1 x.1.1.2).toLinearMap).restrictScalars K ∘ₗ
         qMap)
-    (fun x => (lcoeff (MvPolynomial (Fin n) K) x.2.1).restrictScalars K ∘ₗ UniformizationHoms x.1 ∘ₗ qMap)
+    (fun x => (lcoeff (MvPolynomial (Fin n) K) x.2.1).restrictScalars K ∘ₗ mulOps x.1 ∘ₗ qMap)
   let polySpaces : ι → Submodule K (MvPolynomial (Fin n) K) :=
     Sum.elim (fun _ => boundedDegreeSpan K n P) (fun _ => boundedDegreeSpan K n (T - 1))
   have hf1 : ∀ x u, f (Sum.inl x) u = (wittPowerSubstitution p _ (2 ^ l) x.1.1.1 x.1.1.2 (qMap u)).coeff x.1.2 :=
@@ -420,8 +420,8 @@ theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [
   have hf2 : ∀ x u, f (Sum.inr x) u =
       (reducedCoeffs p K D (W * P) (Δ x.1) (η x.1) (qMap u)).coeff x.2.1 := by
     intro x u
-    change (UniformizationHoms x.1 (qMap u)).coeff x.2.1 = _
-    rw [hHoms, reducedCoeffs_eq_sum p K D (W * P) (Δ x.1) (η x.1) Typ (qMap u) (hQs u)]
+    change (mulOps x.1 (qMap u)).coeff x.2.1 = _
+    rw [hOpEq, reducedCoeffs_eq_sum p K D (W * P) (Δ x.1) (η x.1) Typ (qMap u) (hQs u)]
   have hfMem : ∀ k u, f k u ∈ polySpaces k := by
     rintro (x | x) u
     · rw [hf1]
@@ -463,7 +463,7 @@ theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [
     hFinrankLt
   refine ⟨qMap u, monomialCombination_ne_zero2 Typ P hu0, hCoeffMem u,
     fun b hb i => (Finset.mem_filter.1 (hQs u b hb)).2.2 i, fun b hb => hWeightLe b (hQs u b hb),
-    fun e i₀ b hb => ?_, fun j b hUpper => ?_⟩
+    fun e i₀ b hb => ?_, fun j b hbProp => ?_⟩
   · by_contra hlt
     rw [not_le] at hlt
     have hwb : Finsupp.weight (chartVariableWeight p) b ≤ w₀ := (hCS n (2 ^ l) _ e i₀ (qMap u)).1 w₀ (hSupportWeightLe u) b hb
@@ -474,7 +474,7 @@ theorem exists_auxiliary_chart_polynomial2 (p : ℕ) [Fact p.Prime] (K : Type) [
     rw [hf1] at h0
     exact (mem_support_iff.1 hb) h0
   · by_cases hwb : Finsupp.weight (chartVariableWeight p) b ≤ w₀
-    · have hmem : b ∈ boundedMonomials := Finset.mem_filter.2 ⟨(hG b).2 hwb, hwb, hUpper⟩
+    · have hmem : b ∈ boundedMonomials := Finset.mem_filter.2 ⟨(hG b).2 hwb, hwb, hbProp⟩
       have h0 := hu (Sum.inr (j, ⟨b, hmem⟩))
       rwa [hf2] at h0
     · by_contra h0

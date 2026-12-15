@@ -29,22 +29,22 @@ private theorem exists_conjugates_attaining_height {D n : ℕ} {u : K} (hu : η.
   obtain ⟨φ₀, hφ₀, hsup⟩ := η.exists_norm_eq_matrixHeight (v := v) (B := B) u
   have hmem := hφ₀
   simp only [boundedBranchEmbeddings, Set.mem_iUnion, Set.mem_Iic, exists_prop] at hmem
-  obtain ⟨j₀, hjZero, hjWitness2⟩ := hmem
+  obtain ⟨j₀, hIndexLe, hjWitness2⟩ := hmem
   obtain ⟨φ, hrange, hφ⟩ := exists_embeddings_trace_charpoly η v.embedding (transcendental_node j₀)
   obtain ⟨a₀, ha₀⟩ : φ₀ ∈ Set.range φ := hrange ▸ hjWitness2
-  have hPeriod : ∀ a, φ a ∈ η.boundedBranchEmbeddings v B := fun a =>
-    Set.mem_biUnion (Set.mem_Iic.2 hjZero) (hrange ▸ Set.mem_range_self a)
+  have hPhiMemUnion : ∀ a, φ a ∈ η.boundedBranchEmbeddings v B := fun a =>
+    Set.mem_biUnion (Set.mem_Iic.2 hIndexLe) (hrange ▸ Set.mem_range_self a)
   refine ⟨fun a => φ a u, a₀, by simp only [hsup, ha₀], fun a => ?_, fun j hj M hM => ?_⟩
   · simp only [ha₀, ← hsup]
-    exact norm_le_matrixHeight (hPeriod a) u
+    exact norm_le_matrixHeight (hPhiMemUnion a) u
   have hb := hu.pow (j + 1)
   have hsum : ∑ a, φ a u ^ (j + 1) = ((η.tracePoly (u ^ (j + 1))).map v.embedding).eval (scaledLiouvilleFraction j₀) := by
     rw [eval_map, (hφ _ hb.1).1]
     simp only [map_pow]
   rw [hsum]
-  have hdeg : (j + 1) * D ≤ n * D := Nat.mul_le_mul_right _ (by omega)
+  have hSuccMulDLe : (j + 1) * D ≤ n * D := Nat.mul_le_mul_right _ (by omega)
   push_cast [← Nat.cast_mul]
-  refine norm_eval_le_of_coeff_bound3 ((natDegree_map_le).trans (hb.tracePoly_natDegree_le.trans hdeg)) (fun i => ?_) j₀
+  refine norm_eval_le_of_coeff_bound3 ((natDegree_map_le).trans (hb.tracePoly_natDegree_le.trans hSuccMulDLe)) (fun i => ?_) j₀
   rw [coeff_map, InfinitePlace.norm_embedding_eq]
   exact hM i
 

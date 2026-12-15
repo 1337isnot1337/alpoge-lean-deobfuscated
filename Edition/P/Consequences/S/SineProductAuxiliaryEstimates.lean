@@ -15,13 +15,13 @@ namespace ArithmeticResults.EllipticTorsionTheory.SineProductAuxiliary
 open Real
 
 theorem norm_sin_sq_eq (z : ℂ) : ‖Complex.sin z‖ ^ 2 = Real.sin z.re ^ 2 + Real.sinh z.im ^ 2 := by
-  have hTailBound : (Complex.sin z).re = Real.sin z.re * Real.cosh z.im := by
+  have hSinRe : (Complex.sin z).re = Real.sin z.re * Real.cosh z.im := by
     rw [Complex.sin_eq]; simp [← Complex.ofReal_sin, ← Complex.ofReal_cos, ← Complex.ofReal_sinh,
       ← Complex.ofReal_cosh]
-  have hMapAux4 : (Complex.sin z).im = Real.cos z.re * Real.sinh z.im := by
+  have hSinIm : (Complex.sin z).im = Real.cos z.re * Real.sinh z.im := by
     rw [Complex.sin_eq]; simp [← Complex.ofReal_sin, ← Complex.ofReal_cos, ← Complex.ofReal_sinh,
       ← Complex.ofReal_cosh]
-  rw [Complex.sq_norm, Complex.normSq_apply, hTailBound, hMapAux4]
+  rw [Complex.sq_norm, Complex.normSq_apply, hSinRe, hSinIm]
   have h1 := Real.sin_sq_add_cos_sq z.re
   have h2 := Real.cosh_sq z.im
   linear_combination (Real.sinh z.im ^ 2) * h1 + Real.sin z.re ^ 2 * h2
@@ -169,10 +169,10 @@ theorem norm_sineProduct_sq_le_near_node (σ t : ℂ) (K : ℕ) (j k : ℤ) (hk 
 theorem sineProduct_sq_lower_bound (σ t : ℂ) (K : ℕ) (l : ℝ) (hl : 1 ≤ l) (hσ : 1 / (2 * l) ≤ |σ.im|)
     (ht : ‖t‖ ≤ 1 / (8 * l)) : (1 / (8 * l)) ^ (2 * (2 * K + 1)) ≤ ‖sineProduct2 σ K t ^ 2‖ := by
   rw [norm_sineProduct_sq_eq_prod]
-  have hLowerBound : 0 < l := by linarith
-  have hTailBound : |t.re| ≤ 1 / (8 * l) := (Complex.abs_re_le_norm t).trans ht
-  have hMapAux4 : |t.im| ≤ 1 / (8 * l) := (Complex.abs_im_le_norm t).trans ht
-  have hAuxBound : 1 / (8 * l) ≤ 1 / 8 := by
+  have hlPos : 0 < l := by linarith
+  have hSinRe : |t.re| ≤ 1 / (8 * l) := (Complex.abs_re_le_norm t).trans ht
+  have hSinIm : |t.im| ≤ 1 / (8 * l) := (Complex.abs_im_le_norm t).trans ht
+  have hInvLe : 1 / (8 * l) ≤ 1 / 8 := by
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
   have hc : ∀ k ∈ Finset.Icc (-(K : ℤ)) K,
       (1 / (8 * l)) ^ 2 ≤ ‖Complex.sin (π * (t + 1 / 2 - k * σ))‖ ^ 2 := by
@@ -188,19 +188,19 @@ theorem sineProduct_sq_lower_bound (σ t : ℂ) (K : ℕ) (l : ℝ) (hl : 1 ≤ 
       have hx2 : (π * t.re) ^ 2 ≤ 1 / 4 := by
         have := sq_abs (π * t.re)
         nlinarith [abs_nonneg (π * t.re)]
-      have hPow18 : 0 ≤ 1 / (8 * l) := by positivity
+      have hInvNonneg : 0 ≤ 1 / (8 * l) := by positivity
       nlinarith [sq_nonneg (Real.sinh ((π : ℂ) * (t + 1 / 2 - ((0 : ℤ) : ℂ) * σ)).im)]
-    · have hkBound5 : (1 : ℝ) ≤ |(k : ℝ)| := by
+    · have hOneLeAbsK : (1 : ℝ) ≤ |(k : ℝ)| := by
         have : 1 ≤ |k| := Int.one_le_abs hk
         exact_mod_cast this
-      have hLow4 : 3 / (8 * l) ≤ |t.im - k * σ.im| := by
+      have hImLower : 3 / (8 * l) ≤ |t.im - k * σ.im| := by
         have e1 : |(k : ℝ) * σ.im| ≤ |t.im - k * σ.im| + |t.im| := by
           have := abs_sub (t.im) (t.im - k * σ.im)
           simp only [sub_sub_cancel] at this
           linarith [abs_sub_comm (t.im - k * σ.im) t.im, this]
         have e2 : 1 / (2 * l) ≤ |(k : ℝ) * σ.im| := by
           rw [abs_mul]; nlinarith [abs_nonneg σ.im]
-        have e3 : 3 / (8 * l) = 1 / (2 * l) - 1 / (8 * l) := by field_simp; norm_num
+        have hThreeEighths : 3 / (8 * l) = 1 / (2 * l) - 1 / (8 * l) := by field_simp; norm_num
         linarith
       have hs := im_sq_le_norm_sin_sq (π * (t + 1 / 2 - k * σ))
       rw [sine_arg_im] at hs
@@ -208,12 +208,12 @@ theorem sineProduct_sq_lower_bound (σ t : ℂ) (K : ℕ) (l : ℝ) (hl : 1 ≤ 
         have := sq_abs (t.im - k * σ.im)
         nlinarith [div_pos (by norm_num : (0:ℝ) < 3) (by positivity : (0:ℝ) < 8 * l)]
       have hp := Real.pi_gt_three
-      have hEstimate12 : (1 / (8 * l)) ^ 2 ≤ (π * (t.im - k * σ.im)) ^ 2 := by
+      have hSqLe : (1 / (8 * l)) ^ 2 ≤ (π * (t.im - k * σ.im)) ^ 2 := by
         rw [mul_pow]
         have : (1 / (8 * l)) ^ 2 ≤ (3 / (8 * l)) ^ 2 := by
           gcongr; norm_num
-        have hGrowth : (1 : ℝ) ≤ π ^ 2 := by nlinarith
-        have := mul_le_mul_of_nonneg_right hGrowth (sq_nonneg (t.im - k * σ.im))
+        have hOneLePiSq : (1 : ℝ) ≤ π ^ 2 := by nlinarith
+        have := mul_le_mul_of_nonneg_right hOneLePiSq (sq_nonneg (t.im - k * σ.im))
         linarith
       linarith
   calc (1 / (8 * l)) ^ (2 * (2 * K + 1)) = ∏ k ∈ Finset.Icc (-(K : ℤ)) K, (1 / (8 * l)) ^ 2 := by
@@ -224,14 +224,14 @@ theorem sineProduct_sq_lower_bound (σ t : ℂ) (K : ℕ) (l : ℝ) (hl : 1 ≤ 
 
 open Real Filter Topology
 
-theorem period_ratio_im_lower_bound (Λ : PeriodPair) (l : ℝ) (hReductionBound : IsReducedPeriodPair Λ) (hl : 1 ≤ l)
+theorem period_ratio_im_lower_bound (Λ : PeriodPair) (l : ℝ) (hIntegralBasis3 : IsReducedPeriodPair Λ) (hl : 1 ≤ l)
     (hτ : ‖Λ.ω₂ / Λ.ω₁‖ ≤ l) :
     1 / (2 * l) ≤ |(Λ.ω₂ / Λ.ω₁).im| ∧ 1 / (2 * l) ≤ |(Λ.ω₁ / Λ.ω₂).im| := by
   have h1 : Λ.ω₁ ≠ 0 := by simpa using Λ.indep.ne_zero 0
   have hn : 1 ≤ ‖Λ.ω₂ / Λ.ω₁‖ := by
-    rw [norm_div, one_le_div (norm_pos_iff.mpr h1)]; exact hReductionBound.1
+    rw [norm_div, one_le_div (norm_pos_iff.mpr h1)]; exact hIntegralBasis3.1
   set τ := Λ.ω₂ / Λ.ω₁
-  have hx : |τ.re| ≤ 1 / 2 := hReductionBound.2
+  have hx : |τ.re| ≤ 1 / 2 := hIntegralBasis3.2
   have hsq : ‖τ‖ ^ 2 = τ.re ^ 2 + τ.im ^ 2 := by
     rw [Complex.sq_norm, Complex.normSq_apply]; ring
   have hx2 : τ.re ^ 2 ≤ 1 / 4 := by
@@ -239,10 +239,10 @@ theorem period_ratio_im_lower_bound (Λ : PeriodPair) (l : ℝ) (hReductionBound
   have hy2 : 3 / 4 ≤ τ.im ^ 2 := by nlinarith
   have hy : 1 / 2 ≤ |τ.im| := by
     have := sq_abs τ.im; nlinarith [abs_nonneg τ.im]
-  have general_type_specialization_of_inputs : |τ.im| ≤ l := (Complex.abs_im_le_norm τ).trans hτ
-  have hLogTwo3 : 1 / (2 * l) ≤ 1 / 2 := by
+  have hAbsImLe : |τ.im| ≤ l := (Complex.abs_im_le_norm τ).trans hτ
+  have hInvLe17 : 1 / (2 * l) ≤ 1 / 2 := by
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
-  refine ⟨hLogTwo3.trans hy, ?_⟩
+  refine ⟨hInvLe17.trans hy, ?_⟩
   have hinv : Λ.ω₁ / Λ.ω₂ = τ⁻¹ := by rw [inv_div]
   rw [hinv, Complex.inv_im, Complex.normSq_apply, abs_div, abs_neg]
   have hpos : 0 < τ.re * τ.re + τ.im * τ.im := by nlinarith
@@ -276,7 +276,7 @@ theorem node_im (σ : ℂ) (j k : ℤ) : ((j : ℂ) - 1 / 2 + k * σ).im = k * �
 theorem node_separation (σ : ℂ) (l : ℝ) (hl : 1 ≤ l) (hσ : 1 / (2 * l) ≤ |σ.im|) (j k j' k' : ℤ)
     (hNonzero : ¬ (j = j' ∧ k = k')) :
     1 / (2 * l) ≤ ‖((j : ℂ) - 1 / 2 + k * σ) - (j' - 1 / 2 + k' * σ)‖ := by
-  have hLogTwo3 : 1 / (2 * l) ≤ 1 := by
+  have hInvLe17 : 1 / (2 * l) ≤ 1 := by
     rw [div_le_one (by positivity)]; linarith
   by_cases hk : k = k'
   · subst hk
@@ -335,7 +335,7 @@ theorem analyticAt_regularized_sq_of_zero (Λ : PeriodPair) (c β : ℂ) (hc : c
     AnalyticAt ℂ (regularizedProduct Λ c β fun u => P u ^ 2) t₀ := by
   set w := c * t₀ + β with hw
   set D := dslope P t₀
-  have hPD : ∀ u, P u = (u - t₀) * D u := by
+  have hFactor : ∀ u, P u = (u - t₀) * D u := by
     intro u
     have := sub_smul_dslope P t₀ u
     rw [hP₀, sub_zero, smul_eq_mul] at this
@@ -354,9 +354,9 @@ theorem analyticAt_regularized_sq_of_zero (Λ : PeriodPair) (c β : ℂ) (hc : c
     have hsub : u - t₀ ≠ 0 := sub_ne_zero.mpr hu
     have he := Λ.weierstrassPExcept_add ⟨w, ht⟩ (c * u + β)
     simp only at he
-    rw [← he, hPD u]
+    rw [← he, hFactor u]
     have : c * u + β - w = c * (u - t₀) := by rw [hw]; ring
-    simp only [H, hPD u, this]
+    simp only [H, hFactor u, this]
     field_simp
     ring
   have hT : Tendsto (fun u => P u ^ 2 * Λ.weierstrassP (c * u + β)) (𝓝[≠] t₀) (𝓝 (H t₀)) := by
@@ -365,8 +365,8 @@ theorem analyticAt_regularized_sq_of_zero (Λ : PeriodPair) (c β : ℂ) (hc : c
   have hG₀ : regularizedProduct Λ c β (fun u => P u ^ 2) t₀ = H t₀ := by
     rw [regularizedProduct, ite_eq_left ht]; exact hT.limUnder_eq
   refine hH.congr ?_
-  have hRealization := eventually_nhdsWithin_iff.mp (eventually_affine_not_mem_lattice Λ c β hc t₀)
-  filter_upwards [hRealization] with u hu
+  have hEventually74 := eventually_nhdsWithin_iff.mp (eventually_affine_not_mem_lattice Λ c β hc t₀)
+  filter_upwards [hEventually74] with u hu
   by_cases hut : u = t₀
   · rw [hut, hG₀]
   · rw [regularizedProduct, ite_eq_right (hu hut)]; exact (hFH u hut).symm
@@ -375,9 +375,9 @@ theorem norm_regularized_le_of_eventually (Λ : PeriodPair) (c β : ℂ) (hc : c
     (hA : AnalyticAt ℂ (regularizedProduct Λ c β h) t₀) (M : ℝ)
     (hM : ∀ᶠ u in 𝓝[≠] t₀, c * u + β ∉ Λ.lattice → ‖h u * Λ.weierstrassP (c * u + β)‖ ≤ M) :
     ‖regularizedProduct Λ c β h t₀‖ ≤ M := by
-  have hRealization : ∀ᶠ u in 𝓝[≠] t₀, ‖regularizedProduct Λ c β h u‖ ≤ M := by
+  have hEventually74 : ∀ᶠ u in 𝓝[≠] t₀, ‖regularizedProduct Λ c β h u‖ ≤ M := by
     filter_upwards [eventually_affine_not_mem_lattice Λ c β hc t₀, hM] with u hu hMAux3
     rw [regularizedProduct, ite_eq_right hu]; exact hMAux3 hu
-  exact le_of_tendsto (hA.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).norm hRealization
+  exact le_of_tendsto (hA.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).norm hEventually74
 
 end ArithmeticResults.EllipticTorsionTheory.SineProductAuxiliary

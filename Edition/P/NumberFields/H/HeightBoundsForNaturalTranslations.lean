@@ -31,7 +31,7 @@ theorem height_nat_cast_le3 (n : ℕ) : StatementData.ht (n : F) ≤ Real.log (1
   have e : (n : F) = ∑ _k ∈ Finset.range n, (1 : F) := by simp
   have h := logHeight₁_sum_le (Finset.range n) (fun _ => (1 : F))
   simp only [logHeight₁_one, Finset.sum_const_zero, add_zero, Finset.card_range, slotDegree] at h
-  have hlog : Real.log n ≤ Real.log (1 + n) := by
+  have hLogNLeLogOneAddN : Real.log n ≤ Real.log (1 + n) := by
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · simp
     · exact Real.log_le_log (by exact_mod_cast hn) (by linarith)

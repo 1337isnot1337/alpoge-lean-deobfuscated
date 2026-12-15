@@ -53,31 +53,31 @@ theorem nestedPowerBound_parameters {G : ℕ → ℕ} {g₀ g n k b a' κ E m c�
   have o : ∀ x, (h : x ≤ z + 2 := by omega) → NestedPowerBound Q z 1 x := fun _ => of_le2
   have app : ∀ {i x}, NestedPowerBound Q z i x → NestedPowerBound Q z (max i 1 + 1 + 1) (G x) := fun h =>
     le_trans (tagCoordMap _) ((h.add (o 2)).pow (by omega))
-  have size2 : NestedPowerBound Q z 2 g := hg ▸ ((o g₀).add (j := 0) ((Nat.le_succ _).trans (pow_one _).ge)).mono
+  have hGNestedBound : NestedPowerBound Q z 2 g := hg ▸ ((o g₀).add (j := 0) ((Nat.le_succ _).trans (pow_one _).ge)).mono
       (by decide)
   have lm := (app (o m)).mono (j := 3) (by decide)
-  have hLift25 := ((((((size2.add (o n)).add (o k)).add (o b)).add (o a')).add (o κ)).add (o E)).mono
+  have hSumNestedBound := ((((((hGNestedBound.add (o n)).add (o k)).add (o b)).add (o a')).add (o κ)).add (o E)).mono
       (j := 8) (by decide)
-  have lc := (mul (le_trans hc (app hLift25)) (o k)).mono (j := 11) (by decide)
+  have lc := (mul (le_trans hc (app hSumNestedBound)) (o k)).mono (j := 11) (by decide)
   have hBoundW : NestedPowerBound Q z 5 W := hW ▸ ((((o κ).mul (o k)).add lm).add (o 2)).mono (by decide)
-  have hGammaBound20 : NestedPowerBound Q z 14 Γ := hΓ ▸ (((o 2).mul size2).mul
+  have hGammaNestedBound : NestedPowerBound Q z 14 Γ := hΓ ▸ (((o 2).mul hGNestedBound).mul
       ((lc.add ((o a').mul (hBoundW.add (o 1)))).add (o 1))).mono (by decide)
-  have hBoundApp := ((app size2).mul (o (k + 1))).mono (j := 5) (by decide)
-  have hBoundH : NestedPowerBound Q z 5 h := hh ▸ (((size2.mul size2).add size2).add (o 4)).mono (by decide)
+  have hBoundApp := ((app hGNestedBound).mul (o (k + 1))).mono (j := 5) (by decide)
+  have hBoundH : NestedPowerBound Q z 5 h := hh ▸ (((hGNestedBound.mul hGNestedBound).add hGNestedBound).add (o 4)).mono (by decide)
   have hBoundFactorial : NestedPowerBound Q z 2 m.factorial := (Nat.factorial_le_pow m).trans ((o m).pow (by omega))
   have l₁ := ((((lc.add (o 4)).add ((o E).mul hBoundApp)).add ((o 2).mul hBoundW)).add lm).mono (j := 15)
       (by decide)
   have l₂ := (((((l₁.add (o k)).add hBoundApp).add ((o m).mul (hBoundW.add lm))).add hBoundFactorial).add hBoundH).mono (j := 20)
       (by decide)
-  have hBoundK : NestedPowerBound Q z 21 k' := hk ▸ ((app (hLift25.add hGammaBound20)).add l₂).mono (by decide)
-  exact ⟨(((o 2).mul size2).mul (lm.add (o 1))).mono (by decide),
+  have hBoundK : NestedPowerBound Q z 21 k' := hk ▸ ((app (hSumNestedBound.add hGammaNestedBound)).add l₂).mono (by decide)
+  exact ⟨(((o 2).mul hGNestedBound).mul (lm.add (o 1))).mono (by decide),
     ((app hBoundH).mul ((hBoundK.add (o 2)).pow (by omega))).mono (by decide)⟩
 
 end AuxiliaryParameterEstimates.NestedPowerBound
 
 set_option maxHeartbeats 800000 in
 theorem auxiliary_bound_of_polynomial_growth : WeightedHomogeneousRelationReduction := by
-  intro additionLawsExistIff cancel a G G' step tagCoordMap wide algebra short bound γ α β σ _ _ _ _ den num e u n k b a' κ
+  intro hAdditionLawsIff cancel a G G' step tagCoordMap wide algebra short bound γ α β σ _ _ _ _ den num e u n k b a' κ
       E g₀ Q r hσ hn hsize
     hden hnum hOneLe48
   classical
@@ -129,7 +129,7 @@ theorem auxiliary_bound_of_polynomial_growth : WeightedHomogeneousRelationReduct
   have hGNLeTop : G N ≤ G' g₀ := hGNLe.trans ((up z).trans top)
   have fin : ∀ {x}, NestedPowerBound Q z 100 x → x ≤ (Q + 2) ^ G' g₀ := fun h =>
     le_trans h (Nat.pow_le_pow_right (Nat.succ_pos _) ((poly z 100 hundred).trans top))
-  obtain ⟨hLBound2, hL2⟩ := (NestedPowerBound.nestedPowerBound_parameters (fun x => by simpa using tagCoordMap 0 x)
+  obtain ⟨hLFirst, hL2⟩ := (NestedPowerBound.nestedPowerBound_parameters (fun x => by simpa using tagCoordMap 0 x)
       ((step.1.1 (Nat.zero_le g₀)).trans z₁) (z₂.trans z₁)
     (z₀.trans z₁) (show n + k + b + a' + κ + E ≤ g₀ by omega)
         (lm.trans z₁) hGNLe hgDef hC0Pos hW hΓ hh hk').imp fin fin
@@ -153,7 +153,7 @@ theorem auxiliary_bound_of_polynomial_growth : WeightedHomogeneousRelationReduct
         1 / (2 * g * (cs + 1)))
       hDenomPos.le
     rwa [one_div_mul_cancel hDenomPos.ne'] at this
-  have hRhoHeight : ρ * G h ≤ ρ' := by
+  have hRhoMulLeRho : ρ * G h ≤ ρ' := by
     have := mul_le_mul_of_nonneg_right (min_le_right _ _ : ρ ≤ ρ' / G h)
         (by linarith : (0 : ℝ) ≤ G h)
     rwa [div_mul_cancel₀ _ (by linarith)] at this
@@ -164,7 +164,7 @@ theorem auxiliary_bound_of_polynomial_growth : WeightedHomogeneousRelationReduct
     rw [hρ, mul_min_of_nonneg _ _ hPowNonneg, mul_min_of_nonneg _ _ hPowNonneg]
     refine le_min (le_min (by linarith) ?_) ?_
     · rw [mul_one_div, le_div_iff₀ hDenomPos, one_mul]
-      exact_mod_cast hLBound2
+      exact_mod_cast hLFirst
     · rw [← mul_div_assoc, le_div_iff₀ (by linarith), one_mul]
       have h1 : ((G h * (k' + 2) ^ G N : ℕ) : ℝ) ≤ ((Q    + 2) ^ G' g₀ : ℕ) := Nat.cast_le.2 hL2
       push_cast at h1
@@ -172,15 +172,15 @@ theorem auxiliary_bound_of_polynomial_growth : WeightedHomogeneousRelationReduct
       nlinarith
   intro F _ _ J γ' c z τ M hP hγ' hJBound hJSpec
   have hJNonneg : 0 ≤ J := by
-    have h1 := ((additionLawsExistIff F).2 (G' g₀)).1
+    have h1 := ((hAdditionLawsIff F).2 (G' g₀)).1
     exact (pos_of_mul_pos_right (lt_of_lt_of_le one_pos (h1.trans hP.transferCost)) hRhoPos.le).le
   have hr₀ : (1 / g : ℝ) * g = 1 := one_div_mul_cancel hg0.ne'
   have hr₀r : (1 / g : ℝ) ≤ r := by rw [div_le_iff₀ hg0]; linarith [mul_comm (g : ℝ) r]
-  obtain ⟨H, hH, hhom, hSelection, hRealization⟩ := auxiliary_parameter_estimate additionLawsExistIff cancel up bound short den num e u n k
+  obtain ⟨H, hH, hhom, hHAux, hHSpec⟩ := auxiliary_parameter_estimate hAdditionLawsIff cancel up bound short den num e u n k
       b a' κ E g c₀ W Γ
     k' (G' g₀) (1 / g) ρ ρ' hn hg (hBoundedMono hden) (fun l => hBoundedMono (hnum l)) (by omega)
         (by omega) hc₀ rfl rfl le_rfl hWide
-    (by omega) hGNLeTop hRhoPos hRhoLeOne hRhoMulLeOne hRhoHeight hRhoLeRhoPrime hr₀ F J γ' c z τ M hP hγ' hJBound hJSpec
-  exact ⟨H, hH, hhom, fun i => (hSelection i).trans (mul_le_mul_of_nonneg_right hr₀r hJNonneg), hRealization⟩
+    (by omega) hGNLeTop hRhoPos hRhoLeOne hRhoMulLeOne hRhoMulLeRho hRhoLeRhoPrime hr₀ F J γ' c z τ M hP hγ' hJBound hJSpec
+  exact ⟨H, hH, hhom, fun i => (hHAux i).trans (mul_le_mul_of_nonneg_right hr₀r hJNonneg), hHSpec⟩
 
 end ArithmeticCore.UniformExplicitBoundsForm

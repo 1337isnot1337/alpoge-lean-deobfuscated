@@ -15,9 +15,9 @@ variable {K L : Type} [Field K] [Field L] [Algebra K L] {W : ValuationSubring K}
 theorem neg_part_apply_eq_max {X : Type} (D : X →₀ ℤ) (P : X) : D⁻ P = max (-D P) 0 := by
   rw [negPart_def]; rfl
 
-theorem integral_mem_regular_subalgebra {U : ValuationSubring L} {φ x : L} (hφ : φ ∈ ({f, f⁻¹} : Set L)) (hPhiMap5 : φ ∈ U)
+theorem integral_mem_regular_subalgebra {U : ValuationSubring L} {φ x : L} (hφ : φ ∈ ({f, f⁻¹} : Set L)) (hPhiMem16 : φ ∈ U)
     (hx : x ∈ hScaleBound10 W.toSubring φ) : x ∈ compare_of_coordinate_dependence W f U :=
-  Subring.subset_closure ⟨φ, hφ, hPhiMap5, 1, Subring.one_mem _, map_one _, by rwa [one_mul]⟩
+  Subring.subset_closure ⟨φ, hφ, hPhiMem16, 1, Subring.one_mem _, map_one _, by rwa [one_mul]⟩
 
 theorem generator_mem_integral_closure (φ : L) : φ ∈ hScaleBound10 W.toSubring φ :=
   (integralClosure (gen W.toSubring {φ}) L).algebraMap_mem ⟨φ, mem_gen_of_mem rfl⟩
@@ -97,9 +97,9 @@ theorem compatible_section_of_residues (c : Preliminaries5 W f) {x : L} (hx : x 
     have hB := (h.basic K L W hW).2.2.2.1 ⟨V, P⟩
     have hle := ((hB.2 _).2.1.1 ((h.valuationBounds K L W hW f hf _ hB.1).2.2.1 hy)).2
     rw [hr] at hle
-    have hClosed4 : c.E V P = -P.ord2 (V.reduce2 (c.t (GoodReductionData.compare_of_coordinate_dependence ⟨V, P⟩ f))) := c.closed ⟨V, P⟩ hV'
+    have hClosedEq : c.E V P = -P.ord2 (V.reduce2 (c.t (GoodReductionData.compare_of_coordinate_dependence ⟨V, P⟩ f))) := c.closed ⟨V, P⟩ hV'
     have t0 : V.reduce2 (c.t (GoodReductionData.compare_of_coordinate_dependence ⟨V, P⟩ f)) ≠ 0 := V.reduce_ne_zero_iff.2 hu
-    rw [hClosed4, ← P.v_eq_sum_V t0]
+    rw [hClosedEq, ← P.v_eq_sum_V t0]
     calc P.1 (V.reduce2 x)
         = P.1 (V.reduce2 x / V.reduce2 (c.t (GoodReductionData.compare_of_coordinate_dependence ⟨V, P⟩ f))) * P.1 (V.reduce2 (c.t (GoodReductionData.compare_of_coordinate_dependence ⟨V, P⟩ f))) := by
           rw [← map_mul, div_mul_cancel₀ _ t0]
@@ -110,21 +110,21 @@ theorem compatible_section_of_residues (c : Preliminaries5 W f) {x : L} (hx : x 
     rw [← hr, ← hr', ← hl]
     have hB := (h.basic K L W hW).2.2.2.1 b
     have hB' := (h.basic K L W hW).2.2.2.1 b'
-    have relativeDegreeError := h.valuationBounds K L W hW f hf b.ring hB.1
-    obtain ⟨a, ha, hlt⟩ := relativeDegreeError.2.2.2.2.2.2.1 (hB.2 f).1 _ hy
+    have hValBounds := h.valuationBounds K L W hW f hf b.ring hB.1
+    obtain ⟨a, ha, hlt⟩ := hValBounds.2.2.2.2.2.2.1 (hB.2 f).1 _ hy
     have hya : x / c.t (b.compare_of_coordinate_dependence f) - algebraMap K L a ∈ compare_of_coordinate_dependence W f b.ring :=
       Subring.sub_mem _ hy (algebra_map_mem_local_ring2 _ ha)
-    have hlt' := ((relativeDegreeError.2.2.2.2.2.2.2.1 b'.ring hB'.1).1 hl' _ hya).2 hlt
-    have hy' : x / c.t (b.compare_of_coordinate_dependence f) ∈ b'.ring := ((relativeDegreeError.2.2.2.2.2.2.2.1 b'.ring hB'.1).1 hl' _ hy).1
+    have hlt' := ((hValBounds.2.2.2.2.2.2.2.1 b'.ring hB'.1).1 hl' _ hya).2 hlt
+    have hy' : x / c.t (b.compare_of_coordinate_dependence f) ∈ b'.ring := ((hValBounds.2.2.2.2.2.2.2.1 b'.ring hB'.1).1 hl' _ hy).1
     have e1 := (hB.2 _).2.2.1 hlt
     have e2 := (hB'.2 _).2.2.1 hlt'
-    rw [eval_residue_eq_of_sub_lt_one b ((hB.2 _).2.1.1 (relativeDegreeError.2.2.1 hy)).1 ha e1.2, eval_residue_eq_of_sub_lt_one b' ((hB'.2 _).2.1.1 hy').1 ha e2.2]
+    rw [eval_residue_eq_of_sub_lt_one b ((hB.2 _).2.1.1 (hValBounds.2.2.1 hy)).1 ha e1.2, eval_residue_eq_of_sub_lt_one b' ((hB'.2 _).2.1.1 hy').1 ha e2.2]
 
 include h hW hf in
 theorem exists_pole_specialization_data : ∃ c : Preliminaries5 W f, (∀ O, c.t O = if f ∈ O then 1 else f) ∧ c.D = (principalDivisorOfFunction K f)⁻ ∧
     ∀ V ∈ residualTranscendenceLocus W f, c.E V = (principalDivisorOfFunction (ResidueField W) (V.reduce2 f))⁻ := by
   have := (h.basic K L W hW).1
-  have hAtZero3 : f ≠ 0 := fun e => hf (e ▸ isAlgebraic_zero)
+  have hfNe : f ≠ 0 := fun e => hf (e ▸ isAlgebraic_zero)
   refine ⟨⟨fun O => if f ∈ O then 1 else f, (principalDivisorOfFunction K f)⁻, fun V => (principalDivisorOfFunction (ResidueField W) (V.reduce2 f))⁻,
     fun b hb => ?_, fun Q => ?_, fun b hb => ?_⟩, fun _ => rfl, rfl, fun _ _ => rfl⟩
   · have hb' : HasTranscendentalResidue K b.1.V f := hb
@@ -143,17 +143,17 @@ theorem exists_pole_specialization_data : ∃ c : Preliminaries5 W f, (∀ O, c.
     · have : Q.ord2 f ≤ 0 := by
         by_contra hc
         replace hc := not_le.1 hc
-        have hlt := (Q.order_pos_iff_valuation_lt_one hAtZero3).1 hc
+        have hlt := (Q.order_pos_iff_valuation_lt_one hfNe).1 hc
         exact hfl (generator_mem_regular_subalgebra ((hs.2 f).2.1.2 ⟨hlt.le, by rw [(Q.ev_eq_zero_iff_lt_one hlt.le).2 hlt]; exact W.zero_mem⟩))
       omega
   · have hb' : HasTranscendentalResidue K b.1.V f := hb
     have := ((h.basic K L W hW).2.2.1 b.1).1
     have hB := (h.basic K L W hW).2.2.2.1 b
-    have relativeDegreeError := h.valuationBounds K L W hW f hf _ hB.1
+    have hValBounds := h.valuationBounds K L W hW f hf _ hB.1
     try dsimp only
     rw [neg_part_apply_eq_max, principal_divisor_apply]
     split_ifs with hfl
-    · have h1 := ((hB.2 f).2.1.1 (relativeDegreeError.2.2.1 hfl)).2
+    · have h1 := ((hB.2 f).2.1.1 (hValBounds.2.2.1 hfl)).2
       have h2 := (b.2.order_nonneg_iff_valuation_le_one2 _).2 h1
       rw [b.1.reduce_one4, show b.2.ord2 (1 : b.1.residueField4) = 0 by simp [Place2.ord2]]
       omega
@@ -174,17 +174,17 @@ theorem exists_specialization_data_add_zsmul (c c' : Preliminaries5 W f) (n : �
   · simp only [map_mul, map_zpow₀, c.unit b hb, c'.unit b hb, one_zpow, one_mul]
   · have hs := (h.basic K L W hW).2.2.2.2 Q
     have t0 := exists_ne_zero2 h hW hf c hs.1 (hs.2 f).1
-    have htAux7 := exists_ne_zero2 h hW hf c' hs.1 (hs.2 f).1
+    have hCombined := exists_ne_zero2 h hW hf c' hs.1 (hs.2 f).1
     simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, c.generic2 Q, c'.generic2 Q]
-    rw [Place2.order_mul3 _ t0 (zpow_ne_zero _ htAux7), Place2.order_zpow2]
+    rw [Place2.order_mul3 _ t0 (zpow_ne_zero _ hCombined), Place2.order_zpow2]
     ring
   · have hu := c.unit b hb
     have hu' := c'.unit b hb
     have m1 := (b.1.V.valuation_le_one_iff _).1 hu.le
-    have rho_inv_mul_rho : c'.t (b.compare_of_coordinate_dependence f) ^ n ∈ b.1.V :=
+    have hPowMem : c'.t (b.compare_of_coordinate_dependence f) ^ n ∈ b.1.V :=
       (b.1.V.valuation_le_one_iff _).1 (by rw [map_zpow₀, hu', one_zpow])
     simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, c.closed b hb, c'.closed b hb]
-    rw [b.1.residue_mul2 m1 rho_inv_mul_rho, residue_zpow_of_valuation_eq_one _ hu', Place2.order_mul3 _ (b.1.reduce_ne_zero_iff.2 hu)
+    rw [b.1.residue_mul2 m1 hPowMem, residue_zpow_of_valuation_eq_one _ hu', Place2.order_mul3 _ (b.1.reduce_ne_zero_iff.2 hu)
       (zpow_ne_zero _ (b.1.reduce_ne_zero_iff.2 hu')), Place2.order_zpow2]
     ring
 

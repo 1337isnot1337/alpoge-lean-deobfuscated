@@ -44,22 +44,22 @@ private theorem sum_mul_exp_neg_le_inv_sq {v : ℝ} (hWitness : 0 < v) (S : Fins
   set s := exp (-(v / 2)) with hs
   have hs0 : 0 < s := exp_pos _
   have hs1 : s < 1 := Real.exp_lt_one_iff.mpr (by linarith)
-  have hSqrtLe4 : s ^ 2 < 1 := by nlinarith
-  have hPointwise : ∀ d : ℕ, exp (-(v * d)) = (s ^ 2) ^ d := fun d => by
+  have hsSq : s ^ 2 < 1 := by nlinarith
+  have hExpDecay : ∀ d : ℕ, exp (-(v * d)) = (s ^ 2) ^ d := fun d => by
     rw [hs, ← Real.exp_nat_mul, ← Real.exp_nat_mul]
     congr 1
     push_cast
     ring
-  simp_rw [hPointwise]
+  simp_rw [hExpDecay]
   have hsum := hasSum_coe_mul_geometric_of_norm_lt_one (r := s ^ 2)
     (by rwa [Real.norm_of_nonneg (sq_nonneg s)])
   refine (sum_le_hasSum S (fun d _ => by positivity) hsum).trans ?_
   have hE : exp (v / 2) * s = 1 := by rw [hs, ← Real.exp_add]; simp
-  have hSinhLower := Real.self_le_sinh_iff.mpr (show 0 ≤ v / 2 by linarith)
-  rw [Real.sinh_eq, ← hs] at hSinhLower
-  have hAux : s * v ≤ 1 - s ^ 2 := by nlinarith
+  have hSinh := Real.self_le_sinh_iff.mpr (show 0 ≤ v / 2 by linarith)
+  rw [Real.sinh_eq, ← hs] at hSinh
+  have hsv : s * v ≤ 1 - s ^ 2 := by nlinarith
   rw [inv_eq_one_div, div_le_div_iff₀ (by nlinarith) (by positivity), one_mul, ← mul_pow]
-  exact pow_le_pow_left₀ (by positivity) hAux 2
+  exact pow_le_pow_left₀ (by positivity) hsv 2
 
 theorem hecke_card_exp_sum_le {b : ℝ} (hb : 0 < b) (M : ℕ) :
     ∑ k ∈ Finset.Icc 1 M, ((heckeRepresentatives k).card : ℝ) * exp (-(k : ℝ) / b) ≤ 2 * b ^ 2 := by
@@ -72,7 +72,7 @@ theorem hecke_card_exp_sum_le {b : ℝ} (hb : 0 < b) (M : ℕ) :
     rintro ⟨k, a, b', d⟩ hx
     simp only [Finset.mem_sigma, Finset.mem_Icc, heckeRepresentatives, Finset.mem_filter,
       Finset.mem_product, Finset.mem_range] at hx
-    obtain ⟨⟨h1, h2⟩, ⟨h3, -, h4⟩, h5, h6⟩ := hx
+    obtain ⟨⟨h1, h2⟩, ⟨h3, -, h4⟩, h5, hLast⟩ := hx
     have ha : 0 < a := Nat.pos_of_ne_zero (by rintro rfl; omega)
     exact ⟨h5, by simp only [S, e, Finset.mem_sigma, Finset.mem_Ioo, Finset.mem_range]; omega⟩
   have hinj : Set.InjOn e ((Finset.Icc 1 M).sigma heckeRepresentatives) := by
@@ -114,7 +114,7 @@ variable {p : ℕ} [Fact p.Prime] {t : ZMod p} {N₀ m₀ : ℕ} {c : CoeffFamil
 
 private theorem card_det_orthogonal_fiber_le (t : ZMod p) {X : ModMatrix p} (hX : X ≠ 0) :
     (Finset.univ.filter fun ψ : ModMatrix p => ψ.det = t ∧ traceAdjugatePairing X ψ = 0).card ≤ 2 * p ^ 2 := by
-  have hLimit4 : ∀ x y : ModMatrix p, x 0 0 = y 0 0 → x 0 1 = y 0 1 → x 1 0 = y 1 0 → x 1 1 = y 1 1 →
+  have hExt : ∀ x y : ModMatrix p, x 0 0 = y 0 0 → x 0 1 = y 0 1 → x 1 0 = y 1 0 → x 1 1 = y 1 1 →
       x = y := fun x y h1 h2 h3 h4 => by
     rw [Matrix.eta_fin_two x, Matrix.eta_fin_two y, h1, h2, h3, h4]
   set S := Finset.univ.filter fun ψ : ModMatrix p => ψ.det = t ∧ traceAdjugatePairing X ψ = 0
@@ -129,36 +129,36 @@ private theorem card_det_orthogonal_fiber_le (t : ZMod p) {X : ModMatrix p} (hX 
     exact ⟨h1, by linear_combination h2⟩
   refine le_of_le_of_eq (b := 2 * Fintype.card (ZMod p) ^ 2) ?_ (by rw [ZMod.card])
   by_contra hlt
-  refine hX (hLimit4 _ _ ?_ ?_ ?_ ?_) <;> by_contra hNonzero <;> refine hlt ?_
+  refine hX (hExt _ _ ?_ ?_ ?_ ?_) <;> by_contra hNonzero <;> refine hlt ?_
   · exact card_det_linear_slice_le S (· 0 0) (· 0 1) (· 1 0) (· 1 1) (α := -X 1 1) (β := X 1 0)
-      (γ := X 0 1) (s := t) hNonzero hLimit4 fun x hx => ⟨(hS x hx).1, by linear_combination (hS x hx).2⟩
+      (γ := X 0 1) (s := t) hNonzero hExt fun x hx => ⟨(hS x hx).1, by linear_combination (hS x hx).2⟩
   · exact card_det_linear_slice_le S (· 0 1) (· 0 0) (· 1 1) (· 1 0) (α := -X 1 0) (β := X 1 1)
-      (γ := X 0 0) (s := -t) hNonzero (fun x y h1 h2 h3 h4 => hLimit4 x y h2 h1 h4 h3) fun x hx =>
+      (γ := X 0 0) (s := -t) hNonzero (fun x y h1 h2 h3 h4 => hExt x y h2 h1 h4 h3) fun x hx =>
         ⟨by linear_combination -(hS x hx).1, by linear_combination -(hS x hx).2⟩
   · exact card_det_linear_slice_le S (· 1 0) (· 0 0) (· 1 1) (· 0 1) (α := -X 0 1) (β := X 1 1)
-      (γ := X 0 0) (s := -t) hNonzero (fun x y h1 h2 h3 h4 => hLimit4 x y h2 h4 h1 h3) fun x hx =>
+      (γ := X 0 0) (s := -t) hNonzero (fun x y h1 h2 h3 h4 => hExt x y h2 h4 h1 h3) fun x hx =>
         ⟨by linear_combination -(hS x hx).1, by linear_combination -(hS x hx).2⟩
   · exact card_det_linear_slice_le S (· 1 1) (· 0 1) (· 1 0) (· 0 0) (α := -X 0 0) (β := X 1 0)
-      (γ := X 0 1) (s := t) hNonzero (fun x y h1 h2 h3 h4 => hLimit4 x y h4 h2 h3 h1) fun x hx =>
+      (γ := X 0 1) (s := t) hNonzero (fun x y h1 h2 h3 h4 => hExt x y h4 h2 h3 h1) fun x hx =>
         ⟨by linear_combination (hS x hx).1, by linear_combination (hS x hx).2⟩
 
 private theorem card_det_scalar_fiber_le_two (ht : t ≠ 0) {X : ModMatrix p} (hX : X ≠ 0) :
     (Finset.univ.filter fun ψ : ModMatrix p => ψ.det = t ∧ ∃ k : ZMod p, X = k • ψ).card ≤ 2 := by
   set S := Finset.univ.filter fun ψ : ModMatrix p => ψ.det = t ∧ ∃ k : ZMod p, X = k • ψ
-  rcases S.eq_empty_or_nonempty with h | ⟨liftMap, h₀⟩
+  rcases S.eq_empty_or_nonempty with h | ⟨psiZero, h₀⟩
   · simp [h]
-  refine (Finset.card_le_card (t := {liftMap, -liftMap}) fun ψ hψ => ?_).trans Finset.card_le_two
+  refine (Finset.card_le_card (t := {psiZero, -psiZero}) fun ψ hψ => ?_).trans Finset.card_le_two
   obtain ⟨h1, k, hk⟩ := (Finset.mem_filter.1 hψ).2
   obtain ⟨h2, k₀, hk₀⟩ := (Finset.mem_filter.1 h₀).2
-  have hkReal : k₀ ≠ 0 := by
+  have hLeadNeZero7 : k₀ ≠ 0 := by
     rintro rfl
     exact hX (by rw [hk₀, zero_smul])
-  have hDetAux4 := congrArg Matrix.det (hk.symm.trans hk₀)
-  rw [Matrix.det_smul, Matrix.det_smul, h1, h2, Fintype.card_fin] at hDetAux4
+  have hDet29 := congrArg Matrix.det (hk.symm.trans hk₀)
+  rw [Matrix.det_smul, Matrix.det_smul, h1, h2, Fintype.card_fin] at hDet29
   rw [Finset.mem_insert, Finset.mem_singleton]
-  rcases sq_eq_sq_iff_eq_or_eq_neg.1 (mul_right_cancel₀ ht hDetAux4) with rfl | rfl
-  · exact Or.inl (smul_right_injective _ hkReal (hk.symm.trans hk₀))
-  · refine Or.inr (smul_right_injective _ hkReal ?_)
+  rcases sq_eq_sq_iff_eq_or_eq_neg.1 (mul_right_cancel₀ ht hDet29) with rfl | rfl
+  · exact Or.inl (smul_right_injective _ hLeadNeZero7 (hk.symm.trans hk₀))
+  · refine Or.inr (smul_right_injective _ hLeadNeZero7 ?_)
     simp only [smul_neg]
     rw [← hk₀, hk, _root_.neg_smul, neg_neg]
 
@@ -170,9 +170,9 @@ private theorem sum_period_weights_det_fiber_le (hp : 1000 ≤ p) (ht : t ≠ 0)
   have hp' : (1000 : ℝ) ≤ p := by exact_mod_cast hp
   have hs : (31 : ℝ) ≤ √p := Real.le_sqrt_of_sq_le (by linarith)
   have hss : √(p : ℝ) ^ 2 = p := Real.sq_sqrt (by linarith)
-  have hkReal : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  have hLeadNeZero7 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have hπ := Real.pi_gt_three
-  have hExp : ∀ b : ℝ, 0 < b → exp (-2 * π * k / b) ≤ exp (-(k : ℝ) / b) := fun b hb =>
+  have hExpLe : ∀ b : ℝ, 0 < b → exp (-2 * π * k / b) ≤ exp (-(k : ℝ) / b) := fun b hb =>
     Real.exp_le_exp.2 (div_le_div_of_nonneg_right (by nlinarith) hb.le)
   by_cases h0 : X.map ((↑) : ℤ → ZMod p) = 0
   · have hdvd : ∀ i j, (p : ℤ) ∣ X i j := fun i j =>
@@ -180,7 +180,7 @@ private theorem sum_period_weights_det_fiber_le (hp : 1000 ≤ p) (ht : t ≠ 0)
     have hpk : (p : ℤ) * p ∣ k := by
       rw [← hX, Matrix.det_fin_two]
       exact (mul_dvd_mul (hdvd 0 0) (hdvd 1 1)).sub (mul_dvd_mul (hdvd 0 1) (hdvd 1 0))
-    have hpBound2 : (p : ℝ) * p ≤ k := by exact_mod_cast Int.le_of_dvd (by exact_mod_cast hk) hpk
+    have hpSq : (p : ℝ) * p ≤ k := by exact_mod_cast Int.le_of_dvd (by exact_mod_cast hk) hpk
     have hw : ∀ ψ : ModMatrix p, periodExponentialWeights ψ (X.map ((↑) : ℤ → ZMod p)) k ≤
         2 * (exp (-(5 * √p)) * exp (-(k : ℝ) / (p * √p))) := fun ψ => by
       have h1 : exp (-2 * π * k / (p * √p)) ≤ exp (-(5 * √p)) * exp (-(k : ℝ) / (p * √p)) := by
@@ -221,34 +221,34 @@ private theorem sum_period_weights_det_fiber_le (hp : 1000 ≤ p) (ht : t ≠ 0)
     simp only [periodExponentialWeights, Finset.sum_add_distrib, ← Finset.sum_filter, Finset.filter_filter,
       Finset.sum_const, nsmul_eq_mul]
     rw [mul_add, ← mul_assoc]
-    exact add_le_add (mul_le_mul h1 (hExp _ (by positivity)) (exp_pos _).le (by positivity))
-      (mul_le_mul h2 (hExp _ (by positivity)) (exp_pos _).le (by positivity))
+    exact add_le_add (mul_le_mul h1 (hExpLe _ (by positivity)) (exp_pos _).le (by positivity))
+      (mul_le_mul h2 (hExpLe _ (by positivity)) (exp_pos _).le (by positivity))
 
 theorem IsAdmissibleData.scaled_summed_coeff_to_nat_le (H : IsAdmissibleData t N₀ m₀ c F) (hp : 1000 ≤ p)
     (ht : t ≠ 0) {k : ℕ} (hk : k ∈ Finset.Icc 1 m₀) {Y : Matrix (Fin 2) (Fin 2) ℤ}
     (hY : Y.det = k) : ((24 * summedCoeff c t Y).toNat : ℝ) ≤
       96 * N₀ * (p ^ 2 * exp (-(k : ℝ) / √p) + exp (-(k : ℝ) / (p * √p))) := by
-  obtain ⟨hkBound5, hkBound6⟩ := Finset.mem_Icc.1 hk
+  obtain ⟨hkLo, hkHi⟩ := Finset.mem_Icc.1 hk
   have hX : Y.adjugate.det = k := by rw [Matrix.det_adjugate, hY]; simp
   have hX' : (k : ZMod p) = (Y.adjugate.map ((↑) : ℤ → ZMod p)).det := by
     have h := RingHom.map_det (Int.castRingHom (ZMod p)) Y.adjugate
     rw [hX] at h
     simpa using h
-  have hPointwise : ∀ ψ ∈ Finset.univ.filter (fun ψ : ModMatrix p => ψ.det = t),
+  have hExpDecay : ∀ ψ ∈ Finset.univ.filter (fun ψ : ModMatrix p => ψ.det = t),
       (latticeCoeff c ψ Y.adjugate : ℝ) ≤
         2 * N₀ * periodExponentialWeights ψ (Y.adjugate.map ((↑) : ℤ → ZMod p)) k := by
     intro ψ hψ
-    obtain ⟨-, -, -, -, -, -, hBounded3, -⟩ := H.2.2 ψ (Finset.mem_filter.1 hψ).2
+    obtain ⟨-, -, -, -, -, -, hPsiProp, -⟩ := H.2.2 ψ (Finset.mem_filter.1 hψ).2
     unfold latticeCoeff
     split_ifs
     · unfold periodExponentialWeights
       push_cast
       split_ifs <;> positivity
     · rw [hX]
-      exact (hBounded3 k _ hkBound5 hkBound6 hX').2
-  have hsum := Finset.sum_le_sum hPointwise
+      exact (hPsiProp k _ hkLo hkHi hX').2
+  have hsum := Finset.sum_le_sum hExpDecay
   rw [← Finset.mul_sum, ← Int.cast_sum] at hsum
-  have h2 := mul_le_mul_of_nonneg_left (sum_period_weights_det_fiber_le hp ht hkBound5 hX)
+  have h2 := mul_le_mul_of_nonneg_left (sum_period_weights_det_fiber_le hp ht hkLo hX)
     (show (0 : ℝ) ≤ 2 * N₀ by positivity)
   rcases le_total (24 * summedCoeff c t Y) 0 with h | h
   · rw [Int.toNat_eq_zero.2 h, Nat.cast_zero]
@@ -284,9 +284,9 @@ theorem bijOn_inv_mul_det_fiber (ht : t ≠ 0) (hψ : ψ.det = t) :
     rw [Matrix.det_mul, (g⁻¹).2, one_mul, hψ]
   · exact inv_injective (Subtype.ext (((Matrix.isUnit_iff_isUnit_det ψ).2 hu).mul_right_cancel h))
   · simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hφ
-    have hDetAux4 : (φ * ψ⁻¹).det = 1 := by
+    have hDet29 : (φ * ψ⁻¹).det = 1 := by
       rw [Matrix.det_mul, Matrix.det_nonsing_inv, hφ, hψ, Ring.inverse_eq_inv, mul_inv_cancel₀ ht]
-    refine ⟨(⟨φ * ψ⁻¹, hDetAux4⟩ : SL(2, ZMod p))⁻¹, by simp, ?_⟩
+    refine ⟨(⟨φ * ψ⁻¹, hDet29⟩ : SL(2, ZMod p))⁻¹, by simp, ?_⟩
     exact (congrArg (fun g : SL(2, ZMod p) => g.1 * ψ) (inv_inv _)).trans
       (Matrix.nonsing_inv_mul_cancel_right ψ φ hu)
 

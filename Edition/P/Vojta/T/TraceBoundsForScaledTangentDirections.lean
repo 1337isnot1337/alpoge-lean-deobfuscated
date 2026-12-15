@@ -210,34 +210,34 @@ theorem trace_logDeriv_root_decomposition [Fintype γ] [DecidableEq γ] [Fintype
     have h := hW.2.2.2 ℂ (φ ∘ t) (φ ϑ) (by rw [hc']; exact hMappedRegular) i
     simp only [aeval_def, RingHom.algebraMap_toAlgebra, hc] at h
     exact h
-  have hCompAux5 : φ ∘ (fun k => (z' k : F)) = ∑ τ : E →ₐ[ℚ] ℂ, τ a • ((τ : E →+* ℂ) ∘ z i) := by
+  have hPhiZ : φ ∘ (fun k => (z' k : F)) = ∑ τ : E →ₐ[ℚ] ℂ, τ a • ((τ : E →+* ℂ) ∘ z i) := by
     funext k
     rw [Function.comp_apply, map_int_trace_eq_sum_embeddings φ (hz' k), Finset.sum_apply]
     refine Finset.sum_congr rfl fun τ _ => ?_
     rw [Pi.smul_apply, smul_eq_mul, map_mul]
     rfl
   refine ⟨scaled_tangent_of_map φ 𝒮 ρ cF t ϑ _ ?_, fun I v hBelowFind hWitness l => ?_⟩
-  · rw [hCompAux5]
+  · rw [hPhiZ]
     exact scaled_tangent_linear_comb 𝒮 ρ (φ ∘ cF) (φ ∘ t) (φ ϑ) (fun τ : E →ₐ[ℚ] ℂ => τ a) _ fun τ => (key τ).1
   have hMappedNeZero : 𝒮.exists_eval_det_ne_zero_of_indep (φ ∘ cF) (φ ∘ t) (φ ϑ) I ≠ 0 := by rw [jacobian_det_map]; exact (map_ne_zero φ).2 hBelowFind
   choose y hy using fun τ : E →ₐ[ℚ] ℂ => exists_jacobian_solution 𝒮 (φ ∘ cF) (φ ∘ t) (φ ϑ) hMappedNeZero ((τ : E →+* ℂ) ∘ z i)
   have helim : Sum.elim (φ ∘ fun k => (z' k : F)) (∑ τ, τ a • y τ) =
       ∑ τ : E →ₐ[ℚ] ℂ, τ a • Sum.elim ((τ : E →+* ℂ) ∘ z i) (y τ) := by
-    rw [hCompAux5]
+    rw [hPhiZ]
     funext k
     cases k <;> simp [Finset.sum_apply]
-  have hComposite : ∀ l', 𝒮.logDeriv4 (φ ∘ cF) (φ ∘ t) (φ ϑ) (Sum.elim (φ ∘ fun k => (z' k : F)) (∑ τ, τ a • y τ)) l' =
+  have hEvalL : ∀ l', 𝒮.logDeriv4 (φ ∘ cF) (φ ∘ t) (φ ϑ) (Sum.elim (φ ∘ fun k => (z' k : F)) (∑ τ, τ a • y τ)) l' =
       ∑ τ : E →ₐ[ℚ] ℂ, τ a * 𝒮.logDeriv4 (φ ∘ cF) (φ ∘ t) (φ ϑ) (Sum.elim ((τ : E →+* ℂ) ∘ z i) (y τ)) l' := by
     intro l'
     rw [helim, log_deriv_direction_sum_smul]
-  have hMapEq12 : φ ∘ Sum.elim (fun k => (z' k : F)) v = Sum.elim (φ ∘ fun k => (z' k : F)) (φ ∘ v) := by
+  have hPhiElim : φ ∘ Sum.elim (fun k => (z' k : F)) v = Sum.elim (φ ∘ fun k => (z' k : F)) (φ ∘ v) := by
     funext k
     cases k <;> rfl
-  have hPhiEq2 : φ ∘ v = ∑ τ, τ a • y τ := by
+  have hPhiV : φ ∘ v = ∑ τ, τ a • y τ := by
     refine jacobian_solution_unique 𝒮 (φ ∘ cF) (φ ∘ t) (φ ϑ) hMappedNeZero (u := φ ∘ fun k => (z' k : F)) fun j => ?_
-    rw [hComposite, Finset.sum_eq_zero fun τ _ => by rw [hy τ j, mul_zero], ← hMapEq12, ← map_logDeriv, hWitness j, map_zero]
+    rw [hEvalL, Finset.sum_eq_zero fun τ _ => by rw [hy τ j, mul_zero], ← hPhiElim, ← map_logDeriv, hWitness j, map_zero]
   refine ⟨fun τ => 𝒮.logDeriv4 (φ ∘ cF) (φ ∘ t) (φ ϑ) (Sum.elim ((τ : E →+* ℂ) ∘ z i) (y τ)) l, ?_, fun τ => ?_⟩
-  · rw [map_logDeriv, hMapEq12, hPhiEq2, hComposite]
+  · rw [map_logDeriv, hPhiElim, hPhiV, hEvalL]
   · have h := (key τ).2 I (y τ) hMappedNeZero (hy τ) l
     simp only [jacobian_det_map] at h
     simpa only [map_div₀] using h
@@ -325,26 +325,26 @@ theorem finite_place_sum_weighted_roots_le_one (w : FinitePlace F) (φ : F →+*
     (hu : ∀ τ : E →ₐ[ℚ] ℂ, u τ ^ n + ∑ k, eval₂ (τ : E →+* ℂ) (φ ∘ g) (P k) * u τ ^ (k : ℕ) = 0) : w X ≤ 1 := by
   classical
   let _ : Algebra F ℂ := φ.toAlgebra
-  have hDataZ : ∀ {x : ℂ}, IsIntegral ℤ x → IsIntegral (finitePlaceUnitBall w) x := fun hx => hx.tower_top
-  have hIntegralBound4 : ∀ j, IsIntegral (finitePlaceUnitBall w) (φ (g j)) := fun j => by
+  have hIntTower : ∀ {x : ℂ}, IsIntegral ℤ x → IsIntegral (finitePlaceUnitBall w) x := fun hx => hx.tower_top
+  have hIntG : ∀ j, IsIntegral (finitePlaceUnitBall w) (φ (g j)) := fun j => by
     have := isIntegral_algebraMap (R := finitePlaceUnitBall w) (A := ℂ) (x := ⟨g j, hg j⟩)
     exact this
-  have hCoeffBound : ∀ (τ : E →ₐ[ℚ] ℂ) k, IsIntegral (finitePlaceUnitBall w) ((D : ℂ) * eval₂ (τ : E →+* ℂ) (φ ∘ g) (P k)) := by
+  have hIntEval : ∀ (τ : E →ₐ[ℚ] ℂ) k, IsIntegral (finitePlaceUnitBall w) ((D : ℂ) * eval₂ (τ : E →+* ℂ) (φ ∘ g) (P k)) := by
     intro τ k
     rw [eval₂_eq', Finset.mul_sum]
     refine IsIntegral.sum _ fun α _ => ?_
     rw [← mul_assoc, ← map_natCast (τ : E →+* ℂ) D, ← map_mul]
-    exact (hDataZ ((hP k α).map (τ : E →+* ℂ).toIntAlgHom)).mul (IsIntegral.prod _ fun j _ => (hIntegralBound4 j).pow _)
-  have hNondeg4 : IsIntegral (finitePlaceUnitBall w) (D : ℂ) := by
+    exact (hIntTower ((hP k α).map (τ : E →+* ℂ).toIntAlgHom)).mul (IsIntegral.prod _ fun j _ => (hIntG j).pow _)
+  have hIntD : IsIntegral (finitePlaceUnitBall w) (D : ℂ) := by
     have : IsIntegral ℤ (algebraMap ℤ ℂ (D : ℤ)) := isIntegral_algebraMap
-    exact hDataZ (by simpa using this)
-  have hIntegral45 : IsIntegral (finitePlaceUnitBall w) (φ X) := by
+    exact hIntTower (by simpa using this)
+  have hIntX : IsIntegral (finitePlaceUnitBall w) (φ X) := by
     rw [hX]
     refine IsIntegral.sum _ fun τ _ => ?_
     rw [map_mul, map_natCast, mul_assoc]
-    exact (hDataZ (hω.map (τ : E →+* ℂ).toIntAlgHom)).mul (isIntegral_mul_root_of_monic _ hNondeg4 (hCoeffBound τ) (hu τ))
+    exact (hIntTower (hω.map (τ : E →+* ℂ).toIntAlgHom)).mul (isIntegral_mul_root_of_monic _ hIntD (hIntEval τ) (hu τ))
   exact finite_place_le_one_of_is_integral6 w
-    ((isIntegral_algHom_iff (IsScalarTower.toAlgHom (finitePlaceUnitBall w) F ℂ) φ.injective).1 hIntegral45)
+    ((isIntegral_algHom_iff (IsScalarTower.toAlgHom (finitePlaceUnitBall w) F ℂ) φ.injective).1 hIntX)
 
 end NumberFieldFacts2
 
@@ -381,10 +381,10 @@ theorem norm_root_le_one_add_mul_exp {ι : Type} [Fintype ι] {n N D : ℕ} {b :
     rw [map_mul, map_natCast, norm_mul, Complex.norm_natCast] at h1
     nlinarith [norm_nonneg (τ ((P k).coeff α))]
   refine (TraceSpanReconstruction.norm_root_le_one_add_sum_norm3 x _ hx).trans ?_
-  have hNonneg6 : 0 ≤ Real.exp b := (Real.exp_pos b).le
+  have hExpB : 0 ≤ Real.exp b := (Real.exp_pos b).le
   have hs : ∑ k, ‖eval₂ τ g (P k)‖ ≤ n * (n + 1) ^ card ι * Real.exp b := by
     calc ∑ k, ‖eval₂ τ g (P k)‖ ≤ ∑ _k : Fin n, ((n + 1 : ℝ) ^ card ι * Real.exp b) :=
-          Finset.sum_le_sum fun k _ => norm_eval_le_of_coeff_bound τ (P k) (hP k) hNonneg6 (hc k) g hg
+          Finset.sum_le_sum fun k _ => norm_eval_le_of_coeff_bound τ (P k) (hP k) hExpB (hc k) g hg
       _ = n * (n + 1) ^ card ι * Real.exp b := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
   have hN' : (n : ℝ) * (n + 1) ^ card ι ≤ N := by exact_mod_cast hN
@@ -397,33 +397,33 @@ theorem norm_weighted_embedding_sum_le {N D : ℕ} {b : ℝ} (hb : 1 ≤ b) (hd 
   have hD' : (D : ℝ) ≤ Real.exp b := by
     rw [← Real.exp_log (by exact_mod_cast hD : (0 : ℝ) < D)]
     exact Real.exp_le_exp.2 hLogLe61
-  have hNBound : (0 : ℝ) ≤ N := Nat.cast_nonneg N
-  have hNAux : (N : ℝ) + 1 ≤ Real.exp (N * b) := by
+  have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+  have hNLeExp : (N : ℝ) + 1 ≤ Real.exp (N * b) := by
     have h1 := Real.add_one_le_exp (N * b)
     nlinarith
-  have hNonneg : 0 ≤ Real.exp (N * b) := (Real.exp_pos _).le
+  have hExpNb : 0 ≤ Real.exp (N * b) := (Real.exp_pos _).le
   have hB0 : 0 ≤ Real.exp b := (Real.exp_pos _).le
   have hB1 : 1 ≤ Real.exp b := Real.one_le_exp (by linarith)
-  have hPointwise : ∀ τ : E →ₐ[ℚ] ℂ, ‖τ (ω * D) * u τ‖ ≤
+  have hNormLe : ∀ τ : E →ₐ[ℚ] ℂ, ‖τ (ω * D) * u τ‖ ≤
       Real.exp (N * b) * Real.exp b * (Real.exp (N * b) * Real.exp b) := by
     intro τ
     rw [norm_mul, map_mul, map_natCast, norm_mul, Complex.norm_natCast]
     have h1 : ‖u τ‖ ≤ Real.exp (N * b) * Real.exp b :=
       calc ‖u τ‖ ≤ 1 + N * Real.exp b := hu τ
         _ ≤ (N + 1) * Real.exp b := by nlinarith
-        _ ≤ Real.exp (N * b) * Real.exp b := mul_le_mul_of_nonneg_right hNAux hB0
-    exact mul_le_mul (mul_le_mul (hω (τ : E →+* ℂ)) hD' (Nat.cast_nonneg _) hNonneg) h1 (norm_nonneg _)
-      (mul_nonneg hNonneg hB0)
-  have hDLe3 : (finrank ℚ E : ℝ) ≤ Real.exp (N * b) := by
+        _ ≤ Real.exp (N * b) * Real.exp b := mul_le_mul_of_nonneg_right hNLeExp hB0
+    exact mul_le_mul (mul_le_mul (hω (τ : E →+* ℂ)) hD' (Nat.cast_nonneg _) hExpNb) h1 (norm_nonneg _)
+      (mul_nonneg hExpNb hB0)
+  have hRankLe : (finrank ℚ E : ℝ) ≤ Real.exp (N * b) := by
     have : (finrank ℚ E : ℝ) ≤ N := by exact_mod_cast hd
     linarith
   calc ‖∑ τ : E →ₐ[ℚ] ℂ, τ (ω * D) * u τ‖
       ≤ ∑ emb2 : E →ₐ[ℚ] ℂ, Real.exp (N * b) * Real.exp b * (Real.exp (N * b) * Real.exp b) :=
-        (norm_sum_le _ _).trans (Finset.sum_le_sum fun τ _ => hPointwise τ)
+        (norm_sum_le _ _).trans (Finset.sum_le_sum fun τ _ => hNormLe τ)
     _ = finrank ℚ E * (Real.exp (N * b) * Real.exp b * (Real.exp (N * b) * Real.exp b)) := by
         rw [Finset.sum_const, Finset.card_univ, AlgHom.card ℚ E ℂ, nsmul_eq_mul]
     _ ≤ Real.exp (N * b) * (Real.exp (N * b) * Real.exp b * (Real.exp (N * b) * Real.exp b)) :=
-        mul_le_mul_of_nonneg_right hDLe3 (by positivity)
+        mul_le_mul_of_nonneg_right hRankLe (by positivity)
     _ = Real.exp (N * b + (N * b + b + (N * b + b))) := by simp only [Real.exp_add]
     _ ≤ Real.exp ((3 * N + 3) * b) := Real.exp_le_exp.2 (by nlinarith)
 
@@ -438,8 +438,8 @@ open Fintype (card)
 theorem scaled_trace_direction_bound : TraceTangentDirectionBound := by
   intro F γ σ E _ _ _ _ _ _ _ s r n N D 𝒮 ρ c z q t₀ hRatePos b ω i z' t ϑ hW hd hN hb hD hLogLe61 hq hω hz' hreg
   classical
-  have hZAuxEq : ∀ k, (z' k : ℚ) = Algebra.trace ℚ E (ω * D * z i k) := fun k => by rw [hz' k, mul_assoc]
-  have hDecomp := fun φ : F →+* ℂ => trace_logDeriv_root_decomposition 𝒮 ρ c hW i (ω * D) hZAuxEq hreg φ
+  have hTrace : ∀ k, (z' k : ℚ) = Algebra.trace ℚ E (ω * D * z i k) := fun k => by rw [hz' k, mul_assoc]
+  have hPhi := fun φ : F →+* ℂ => trace_logDeriv_root_decomposition 𝒮 ρ c hW i (ω * D) hTrace hreg φ
   obtain ⟨φ₀⟩ := (inferInstance : Nonempty (F →+* ℂ))
   have hcard : n * (n + 1) ^ card (Fin s → σ ⊕ Fin r) ≤ N := by
     rw [show card (Fin s → σ ⊕ Fin r) = (card σ + r) ^ s by simp [Fintype.card_sum]]
@@ -447,12 +447,12 @@ theorem scaled_trace_direction_bound : TraceTangentDirectionBound := by
           Nat.mul_le_mul_right _ (by omega)
       _ = (n + 1) ^ ((card σ + r) ^ s + 1) := by ring
       _ ≤ N := hN
-  refine ⟨(hDecomp φ₀).1, fun I v hBelowFind hWitness l => ⟨fun w hw => ?_, fun w hw => ?_⟩⟩
-  · obtain ⟨u, hu, hValBound18⟩ := (hDecomp φ₀).2 I v hBelowFind hWitness l
+  refine ⟨(hPhi φ₀).1, fun I v hBelowFind hWitness l => ⟨fun w hw => ?_, fun w hw => ?_⟩⟩
+  · obtain ⟨u, hu, hValBound18⟩ := (hPhi φ₀).2 I v hBelowFind hWitness l
     have hg : ∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep (algebraMap ℚ F ∘ c) t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap ℚ F ∘ c) t ϑ I) ≤ 1 :=
       fun I' => by rw [map_div₀]; exact div_le_one_of_le₀ (hw I') (apply_nonneg w _)
     exact finite_place_sum_weighted_roots_le_one w φ₀ _ hg (q i I l) (fun k α => (hq I l k α).1) hω.1 _ u hu hValBound18
-  · obtain ⟨u, hu, hValBound18⟩ := (hDecomp w.embedding).2 I v hBelowFind hWitness l
+  · obtain ⟨u, hu, hValBound18⟩ := (hPhi w.embedding).2 I v hBelowFind hWitness l
     have hg : ∀ I', ‖w.embedding (𝒮.exists_eval_det_ne_zero_of_indep (algebraMap ℚ F ∘ c) t ϑ I' /
         𝒮.exists_eval_det_ne_zero_of_indep (algebraMap ℚ F ∘ c) t ϑ I)‖ ≤ 1 := fun I' => by
       rw [InfinitePlace.norm_embedding_eq, map_div₀]; exact div_le_one_of_le₀ (hw I') (apply_nonneg w _)

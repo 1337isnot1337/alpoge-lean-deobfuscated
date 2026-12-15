@@ -62,8 +62,8 @@ private theorem one_sub_sum_le_prod_one_sub (s : Finset ℕ) (x : ℕ → ℝ)
   have ih' := ih (fun i hi => h0 i (mem_insert_of_mem hi))
     (fun i hi => h1 i (mem_insert_of_mem hi))
   have ha0 := h0 a (mem_insert_self a s)
-  have hA7 := h1 a (mem_insert_self a s)
-  nlinarith [mul_le_mul_of_nonneg_left ih' (sub_nonneg.2 hA7), mul_nonneg ha0 hs0]
+  have hALe := h1 a (mem_insert_self a s)
+  nlinarith [mul_le_mul_of_nonneg_left ih' (sub_nonneg.2 hALe), mul_nonneg ha0 hs0]
 
 private theorem partial_product_mem_unit_interval (f : ℤ[X]) (k z : ℕ) :
     0 ≤ partialPowerFreeProduct f k z ∧ partialPowerFreeProduct f k z ≤ 1 :=
@@ -92,7 +92,7 @@ private theorem sum_inv_sq_le_inv_sub_inv (z : ℕ) (hz : 1 ≤ z) {w : ℕ} (hz
   | succ n hzBound ih =>
     rw [sum_Ioc_succ_top hzBound]
     have hn : (1 : ℝ) ≤ n := by exact_mod_cast hz.trans hzBound
-    have hStep17 : ((((n + 1 : ℕ) : ℝ)) ^ 2)⁻¹ ≤ (n : ℝ)⁻¹ - (((n + 1 : ℕ) : ℝ))⁻¹ := by
+    have hInvSqLe : ((((n + 1 : ℕ) : ℝ)) ^ 2)⁻¹ ≤ (n : ℝ)⁻¹ - (((n + 1 : ℕ) : ℝ))⁻¹ := by
       push_cast
       rw [inv_eq_one_div, inv_eq_one_div, inv_eq_one_div, div_sub_div _ _ (by positivity)
         (by positivity), div_le_div_iff₀ (by positivity) (by positivity)]
@@ -110,22 +110,22 @@ private theorem sum_inv_sq_le_inv (z : ℕ) (hz : 1 ≤ z) (w : ℕ) :
 
 theorem product_tail_bound_of_bezout_roots : EulerTailFromBezoutAndRoots := by
   intro hB hR f hf H hH k hk z hz
-  obtain ⟨u, v, D, hD0, hDBound2, hUV⟩ := hB f hf H hH
+  obtain ⟨u, v, D, hD0, hDBound, hUV⟩ := hB f hf H hH
   set d := f.natDegree
-  have hDLe13 : D.natAbs ≤ univariateBezoutBound d H := by
-    rw [Int.abs_eq_natAbs] at hDBound2
-    exact_mod_cast hDBound2
+  have hDNatAbsLe : D.natAbs ≤ univariateBezoutBound d H := by
+    rw [Int.abs_eq_natAbs] at hDBound
+    exact_mod_cast hDBound
   have hD1 : 1 ≤ D.natAbs := Int.natAbs_pos.2 hD0
-  have hLt : 1 ≤ z := by omega
-  have hzpos : (0 : ℝ) < z := by exact_mod_cast hLt
-  have hzDist : (0 : ℝ) ≤ (d : ℝ) / z := div_nonneg (Nat.cast_nonneg _) hzpos.le
+  have hOneLeZ : 1 ≤ z := by omega
+  have hzpos : (0 : ℝ) < z := by exact_mod_cast hOneLeZ
+  have hDivNonneg : (0 : ℝ) ≤ (d : ℝ) / z := div_nonneg (Nat.cast_nonneg _) hzpos.le
   change 0 ≤ partialPowerFreeProduct f k z - ⨅ w : ℕ, partialPowerFreeProduct f k w ∧
     partialPowerFreeProduct f k z - ⨅ w : ℕ, partialPowerFreeProduct f k w ≤ (d : ℝ) / z
   have hbdd : BddBelow (Set.range (partialPowerFreeProduct f k)) := by
     refine ⟨0, ?_⟩
     rintro _ ⟨w, rfl⟩
     exact (partial_product_mem_unit_interval f k w).1
-  have hLow4 : ∀ w, partialPowerFreeProduct f k z - (d : ℝ) / z ≤ partialPowerFreeProduct f k w := by
+  have hProdLower : ∀ w, partialPowerFreeProduct f k z - (d : ℝ) / z ≤ partialPowerFreeProduct f k w := by
     intro w
     rcases le_total w z with hwz | hzw
     · have := partial_product_antitone f k hwz
@@ -143,46 +143,46 @@ theorem product_tail_bound_of_bezout_roots : EulerTailFromBezoutAndRoots := by
       constructor
       · rintro ⟨⟨_, hp⟩, hpz⟩; exact ⟨by omega, hp⟩
       · rintro ⟨hpz, hp⟩; exact ⟨⟨by omega, hp⟩, by omega⟩
-    have hPrimeRange : ∀ p ∈ T, p.Prime ∧ z < p ∧ p ≤ w := by
+    have hTPrimes : ∀ p ∈ T, p.Prime ∧ z < p ∧ p ≤ w := by
       intro p hp
       rw [hT, mem_filter, mem_filter, mem_range] at hp
       exact ⟨hp.1.2, by omega, by omega⟩
-    have hDivBound : ∀ p ∈ T, (residueRootCount f (p ^ k) : ℝ) / (p : ℝ) ^ k ≤
+    have hLocalBound : ∀ p ∈ T, (residueRootCount f (p ^ k) : ℝ) / (p : ℝ) ^ k ≤
         d * ((p : ℝ) ^ 2)⁻¹ := by
       intro p hp
-      obtain ⟨hpp, hpz, _⟩ := hPrimeRange p hp
-      have hpAux : ¬ (p : ℤ) ∣ D := by
+      obtain ⟨hpp, hpz, _⟩ := hTPrimes p hp
+      have hpNotDvd : ¬ (p : ℤ) ∣ D := by
         intro hdvd
         have := Nat.le_of_dvd (Int.natAbs_pos.2 hD0) (Int.ofNat_dvd_left.1 hdvd)
         omega
-      exact root_ratio_le_mul_inv_sq f hk hpp (hR f u v D p k hpp (by omega) hUV hpAux)
+      exact root_ratio_le_mul_inv_sq f hk hpp (hR f u v D p k hpp (by omega) hUV hpNotDvd)
     have hsum : ∑ p ∈ T, (residueRootCount f (p ^ k) : ℝ) / (p : ℝ) ^ k ≤
         (d : ℝ) / z := by
       calc ∑ p ∈ T, (residueRootCount f (p ^ k) : ℝ) / (p : ℝ) ^ k
-          ≤ ∑ p ∈ T, (d : ℝ) * ((p : ℝ) ^ 2)⁻¹ := sum_le_sum hDivBound
+          ≤ ∑ p ∈ T, (d : ℝ) * ((p : ℝ) ^ 2)⁻¹ := sum_le_sum hLocalBound
         _ ≤ ∑ i ∈ Ioc z w, (d : ℝ) * ((i : ℝ) ^ 2)⁻¹ := by
           refine sum_le_sum_of_subset_of_nonneg (fun p hp => ?_) fun i _ _ => by positivity
-          obtain ⟨_, h1, h2⟩ := hPrimeRange p hp
+          obtain ⟨_, h1, h2⟩ := hTPrimes p hp
           exact mem_Ioc.2 ⟨h1, h2⟩
         _ = (d : ℝ) * ∑ i ∈ Ioc z w, ((i : ℝ) ^ 2)⁻¹ := by rw [mul_sum]
         _ ≤ (d : ℝ) * (z : ℝ)⁻¹ :=
-          mul_le_mul_of_nonneg_left (sum_inv_sq_le_inv z hLt w) (Nat.cast_nonneg _)
+          mul_le_mul_of_nonneg_left (sum_inv_sq_le_inv z hOneLeZ w) (Nat.cast_nonneg _)
         _ = (d : ℝ) / z := (div_eq_mul_inv _ _).symm
-    have hProdBound : 1 - (d : ℝ) / z ≤ ∏ p ∈ T, powerFreeLocalFactor f k p := by
+    have hProdTLower : 1 - (d : ℝ) / z ≤ ∏ p ∈ T, powerFreeLocalFactor f k p := by
       have := one_sub_sum_le_prod_one_sub T
         (fun p => (residueRootCount f (p ^ k) : ℝ) / (p : ℝ) ^ k)
-        (fun p hp => (root_ratio_mem_unit_interval f k (hPrimeRange p hp).1).1)
-        (fun p hp => (root_ratio_mem_unit_interval f k (hPrimeRange p hp).1).2)
+        (fun p hp => (root_ratio_mem_unit_interval f k (hTPrimes p hp).1).1)
+        (fun p hp => (root_ratio_mem_unit_interval f k (hTPrimes p hp).1).2)
       unfold powerFreeLocalFactor
       linarith
     obtain ⟨hP0, hP1⟩ := partial_product_mem_unit_interval f k z
     rw [hsplit]
-    have h1 := mul_le_mul_of_nonneg_left hProdBound hP0
+    have h1 := mul_le_mul_of_nonneg_left hProdTLower hP0
     have h2 : partialPowerFreeProduct f k z * ((d : ℝ) / z) ≤ (d : ℝ) / z :=
-      mul_le_of_le_one_left hzDist hP1
+      mul_le_of_le_one_left hDivNonneg hP1
     nlinarith
   refine ⟨sub_nonneg.2 (ciInf_le hbdd z), ?_⟩
-  have := le_ciInf hLow4
+  have := le_ciInf hProdLower
   linarith
 
 end ArithmeticResults.PolynomialSieveBounds

@@ -219,13 +219,13 @@ private lemma coeff_evalWittPolynomial_congr {p : ℕ} [Fact p.Prime] {K A σ : 
     intro z
     change ((WittVector.truncate (m + 1)).comp (eval₂Hom _ z)) P = _
     rw [comp_eval₂Hom]
-  have hYY : (fun i => WittVector.truncate (m + 1) (y i)) =
+  have hTruncEq : (fun i => WittVector.truncate (m + 1) (y i)) =
       fun i => WittVector.truncate (m + 1) (y' i) := by
     funext i
     ext k
     simp only [WittVector.coeff_truncate]
     exact h i k (by omega)
-  have := congrArg (TruncatedWittVector.coeff ⟨j, by omega⟩) ((ht y).trans (hYY ▸ (ht y').symm))
+  have := congrArg (TruncatedWittVector.coeff ⟨j, by omega⟩) ((ht y).trans (hTruncEq ▸ (ht y').symm))
   simpa [WittVector.coeff_truncate] using this
 
 private lemma aeval_witt_constant_coeff {p : ℕ} [Fact p.Prime] {K S α : Type} [Field K]
@@ -341,18 +341,18 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
         algebraMap K A c := by
       rw [hf, witt_chart_reduced_jacobian_det, aeval_C]
       rfl
-    have hDetAux4 : (evalWittPolynomial p K (fun i => y (e.symm i))
+    have hDetCoeffZero : (evalWittPolynomial p K (fun i => y (e.symm i))
         (Matrix.of fun i j => pderiv j (f i)).det).coeff 0 = algebraMap K A c := by
       rw [← aeval_witt_constant_coeff]
       exact hΔ
     rw [hR, eval_jacobian_cleared_substitution D w _ η q _ _ (fun v => (y (e.symm v.1)).coeff (v.2 + 1))
-      (fun v => by rw [hΔ, ← hDetAux4]; exact hη A _ v) hw, hΔ]
+      (fun v => by rw [hΔ, ← hDetCoeffZero]; exact hη A _ v) hw, hΔ]
     congr 1
     rw [hQ]
     unfold homogenizedWittLift
     rw [map_sum]
     refine Finset.sum_congr rfl fun b _ => ?_
-    have hRename : ∀ P : MvPolynomial (Fin n) K,
+    have hEvalPoly : ∀ P : MvPolynomial (Fin n) K,
         AuxiliaryTheory.CoordinateModels.WittPolynomials.ev (p := p) K (fun _ : ι => m + 1) y
           (rename (fun i => zeroCoordIdx5 m (e.symm i)) P) =
           aeval (fun i => (y (e.symm i)).coeff 0) P := by
@@ -367,7 +367,7 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
         (X (succCoordIdx m v)) = (y v.1).coeff (v.2 + 1) := fun v => by
       rw [AuxiliaryTheory.CoordinateModels.WittPolynomials.ev, aeval_X]
       rfl
-    rw [map_mul, map_mul, map_prod, map_prod, hRename]
+    rw [map_mul, map_mul, map_prod, map_prod, hEvalPoly]
     congr 1
     · congr 1
       refine Finset.prod_congr rfl fun i _ => ?_
@@ -378,15 +378,15 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
   set μ : (Fin n × Fin m →₀ ℕ) → (Fin n →₀ ℕ) → ℤ := fun b c' =>
     (c'.sum fun _ e => (e : ℤ) * 1) + b.sum fun v e => (e : ℤ) * (p : ℤ) ^ ((v.2 : ℕ) + 1)
     with hμ
-  set lowSet := filterNestedMonomials (fun b c' => μ b c' ≤ N) R with hRBound3
-  set highSet := filterNestedMonomials (fun b c' => ¬ μ b c' ≤ N) R with hHighSet
-  have hsplit : R = lowSet + highSet := eq_filter_add_complement _ R
+  set lowMonomials := filterNestedMonomials (fun b c' => μ b c' ≤ N) R with hRBound3
+  set highMonomials := filterNestedMonomials (fun b c' => ¬ μ b c' ≤ N) R with hHighSet
+  have hsplit : R = lowMonomials + highMonomials := eq_filter_add_complement _ R
   set U := wittVariables p (fun _ : ι => m + 1) K with hU
   set ω : CoordIndex (fun _ : ι => m + 1) → ℕ := fun v => p ^ v.1.2 with hω
   set u : Fin n → JetCoeffIndex K (m + 1) ι := fun i => (U (e.symm i)).coeff 0 with hu
   set g : Fin n × Fin m → JetCoeffIndex K (m + 1) ι :=
     fun v => (evalWittPolynomial p K (fun i => U (e.symm i)) (f v.1)).coeff (v.2 + 1) with hg
-  have hUNondeg : ∀ i, WittCoeffFiltrationBound2 p (WeightedFiltration3.weightFiltration5 ω) 0 1 m (U (e.symm i)) ∧
+  have hUBound : ∀ i, WittCoeffFiltrationBound2 p (WeightedFiltration3.weightFiltration5 ω) 0 1 m (U (e.symm i)) ∧
       WittCoeffFiltrationBound2 p (lowerWeightFiltration2 ω) 0 (-1) m (U (e.symm i)) := by
     intro i
     constructor <;> intro j hj <;> rw [hU, wittVariables_coeff3 m _ (by omega)]
@@ -394,25 +394,25 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
         (WeightedFiltration3.variable_mem_weight_bound (R := K) ω ⟨(e.symm i, j), (show j < m + 1 by omega)⟩)
     · exact lower_weight_filtration_mono ω (le_of_eq (by simp [hω]))
         (X_mem_weight_lower_bound (R := K) ω ⟨(e.symm i, j), (show j < m + 1 by omega)⟩)
-  have hFiniteOneLe : ∀ i, WittCoeffFiltrationBound2 p (WeightedFiltration3.weightFiltration5 ω) 0 1 m
+  have hEvalUpperBound : ∀ i, WittCoeffFiltrationBound2 p (WeightedFiltration3.weightFiltration5 ω) 0 1 m
       (evalWittPolynomial p K (fun i => U (e.symm i)) (f i)) := fun i =>
-    witt_chart_eval_degree_bound _ (WeightedFiltration3.weighted_filtration_monotone ω) hn _ 1 _ (fun i => (hUNondeg i).1) i
-  have hFilt : ∀ i, WittCoeffFiltrationBound2 p (lowerWeightFiltration2 ω) 0 (-1) m
+    witt_chart_eval_degree_bound _ (WeightedFiltration3.weighted_filtration_monotone ω) hn _ 1 _ (fun i => (hUBound i).1) i
+  have hEvalLowerBound : ∀ i, WittCoeffFiltrationBound2 p (lowerWeightFiltration2 ω) 0 (-1) m
       (evalWittPolynomial p K (fun i => U (e.symm i)) (f i)) := fun i =>
-    witt_chart_eval_degree_bound _ (lower_weight_filtration_mono ω) hn _ (-1) _ (fun i => (hUNondeg i).2) i
+    witt_chart_eval_degree_bound _ (lower_weight_filtration_mono ω) hn _ (-1) _ (fun i => (hUBound i).2) i
   have hg1 : ∀ v, g v ∈ (WeightedFiltration3.weightFiltration5 (R := K) ω).F ((p : ℤ) ^ ((v.2 : ℕ) + 1)) := fun v => by
-    simpa using hFiniteOneLe v.1 ((v.2 : ℕ) + 1) (by omega)
+    simpa using hEvalUpperBound v.1 ((v.2 : ℕ) + 1) (by omega)
   have hg2 : ∀ v, g v ∈ (lowerWeightFiltration2 (R := K) ω).F (-(p : ℤ) ^ ((v.2 : ℕ) + 1)) := fun v => by
-    simpa using hFilt v.1 ((v.2 : ℕ) + 1) (by omega)
+    simpa using hEvalLowerBound v.1 ((v.2 : ℕ) + 1) (by omega)
   have hu1 : ∀ i, u i ∈ (WeightedFiltration3.weightFiltration5 (R := K) ω).F 1 := fun i => by
-    simpa using (hUNondeg i).1 0 (Nat.zero_le _)
+    simpa using (hUBound i).1 0 (Nat.zero_le _)
   have hu2 : ∀ i, u i ∈ (lowerWeightFiltration2 (R := K) ω).F (-1) := fun i => by
-    simpa using (hUNondeg i).2 0 (Nat.zero_le _)
+    simpa using (hUBound i).2 0 (Nat.zero_le _)
   have hK1 : ∀ k : K, algebraMap K (JetCoeffIndex K (m + 1) ι) k ∈ (WeightedFiltration3.weightFiltration5 (R := K) ω).F 0 :=
     fun k => WeightedFiltration3.constant_mem_weight_bound_zero ω k
   have hK2 : ∀ k : K, algebraMap K (JetCoeffIndex K (m + 1) ι) k ∈ (lowerWeightFiltration2 (R := K) ω).F 0 :=
     fun k => C_mem_weight_lower_bound ω k
-  have hNUpper : Q ∈ WeightedFiltration3.admissible2 (R := K) ω N := by
+  have hQMem : Q ∈ WeightedFiltration3.admissible2 (R := K) ω N := by
     intro b hb
     have h1 := positive_char_polynomial_statement p K ι n e m D q hq hSlotDegreeEq b hb
     have h2 : Finsupp.weight ω b ≤ n * ((D + 1) * p ^ m) := by
@@ -423,22 +423,22 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
             smul_eq_mul]
     rw [hN]
     exact_mod_cast h2
-  have hRBound : eval₂ (aeval u).toRingHom g R = algebraMap K _ c ^ (2 * w) * Q := by
+  have hEvalR : eval₂ (aeval u).toRingHom g R = algebraMap K _ c ^ (2 * w) * Q := by
     rw [← key _ U, hU, ev_jet_eq]
-  have hle : eval₂ (aeval u).toRingHom g lowSet ∈ (WeightedFiltration3.weightFiltration5 (R := K) ω).F N :=
+  have hle : eval₂ (aeval u).toRingHom g lowMonomials ∈ (WeightedFiltration3.weightFiltration5 (R := K) ω).F N :=
     eval_filtered_terms_mem_filtration _ (WeightedFiltration3.weighted_filtration_monotone ω) hK1 u g 1 _ hu1 hg1 _ R N
       fun b _ c' _ hk => hk
-  have hMemF : eval₂ (aeval u).toRingHom g highSet ∈ (WeightedFiltration3.weightFiltration5 (R := K) ω).F N := by
-    have h : eval₂ (aeval u).toRingHom g highSet =
-        algebraMap K _ c ^ (2 * w) * Q - eval₂ (aeval u).toRingHom g lowSet := by
-      rw [← hRBound, hsplit, eval₂_add]
+  have hHighUpper : eval₂ (aeval u).toRingHom g highMonomials ∈ (WeightedFiltration3.weightFiltration5 (R := K) ω).F N := by
+    have h : eval₂ (aeval u).toRingHom g highMonomials =
+        algebraMap K _ c ^ (2 * w) * Q - eval₂ (aeval u).toRingHom g lowMonomials := by
+      rw [← hEvalR, hsplit, eval₂_add]
       ring
     rw [h]
     refine sub_mem ?_ hle
-    have := (WeightedFiltration3.weightFiltration5 (R := K) ω).mul (hK1 (c ^ (2 * w))) hNUpper
+    have := (WeightedFiltration3.weightFiltration5 (R := K) ω).mul (hK1 (c ^ (2 * w))) hQMem
     rw [zero_add, map_pow] at this
     exact this
-  have hMemFNeg : eval₂ (aeval u).toRingHom g highSet ∈ (lowerWeightFiltration2 (R := K) ω).F (-(N + 1)) := by
+  have hHighLower : eval₂ (aeval u).toRingHom g highMonomials ∈ (lowerWeightFiltration2 (R := K) ω).F (-(N + 1)) := by
     refine eval_filtered_terms_mem_filtration _ (lower_weight_filtration_mono ω) hK2 u g (-1) _ hu2 hg2 _ R _
       fun b _ c' _ hk => ?_
     have h : ((c'.sum fun _ e => (e : ℤ) * -1) +
@@ -448,63 +448,63 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
     rw [h]
     rw [not_le] at hk
     linarith
-  have hEvalEqZero : eval₂ (aeval u).toRingHom g highSet = 0 := eq_zero_of_disjoint_weight_bounds ω hMemF hMemFNeg
+  have hHighZero : eval₂ (aeval u).toRingHom g highMonomials = 0 := eq_zero_of_disjoint_weight_bounds ω hHighUpper hHighLower
   set P : CoordinateFamily p ι (CoordPolynomial (JetCoeffIndex K (m + 1) ι) fun _ : Unit => m + 1) := fun l =>
     WittVector.map C (U l) + ∑ k : Unit, WittVector.map C ((Matrix.of fun l (_ : Unit) =>
       (a l : WittVector p (JetCoeffIndex K (m + 1) ι))) l k) *
         wittVariables p (fun _ : Unit => m + 1) (JetCoeffIndex K (m + 1) ι) k with hP
   set τ := AuxiliaryTheory.CoordinateModels.WittPolynomials.ev (p := p) K (fun _ : ι => m + 1) P with hτ
-  have hTarget5 : segmentPoint p m U (Matrix.of fun l (_ : Unit) => (a l : WittVector p _)) Q = τ Q := rfl
-  set unitCoord : Fin n → CoordPolynomial (JetCoeffIndex K (m + 1) ι) (fun _ : Unit => m + 1) :=
+  have hTauEq : segmentPoint p m U (Matrix.of fun l (_ : Unit) => (a l : WittVector p _)) Q = τ Q := rfl
+  set polyFamily : Fin n → CoordPolynomial (JetCoeffIndex K (m + 1) ι) (fun _ : Unit => m + 1) :=
     fun i => (P (e.symm i)).coeff 0 with hUEq5
-  set coordPoly2 : Fin n × Fin m → CoordPolynomial (JetCoeffIndex K (m + 1) ι) (fun _ : Unit => m + 1) :=
+  set coeffFamily : Fin n × Fin m → CoordPolynomial (JetCoeffIndex K (m + 1) ι) (fun _ : Unit => m + 1) :=
     fun v => (evalWittPolynomial p K (fun i => P (e.symm i)) (f v.1)).coeff (v.2 + 1) with hGEps
-  have hMapEval3 : ∀ v : CoordIndex (fun _ : ι => m + 1), τ (X v) = (P v.1.1).coeff v.1.2 := fun v => by
+  have hTauX : ∀ v : CoordIndex (fun _ : ι => m + 1), τ (X v) = (P v.1.1).coeff v.1.2 := fun v => by
     rw [hτ, AuxiliaryTheory.CoordinateModels.WittPolynomials.ev, aeval_X]
   have hcomp : ∀ X', τ (eval₂ (aeval (R := K) u).toRingHom g X') =
-      eval₂ (aeval (R := K) unitCoord).toRingHom coordPoly2 X' := by
+      eval₂ (aeval (R := K) polyFamily).toRingHom coeffFamily X' := by
     intro X'
     have h := MvPolynomial.eval₂_comp_left τ.toRingHom (aeval (R := K) u).toRingHom g X'
     rw [show τ (eval₂ (aeval (R := K) u).toRingHom g X') =
       τ.toRingHom (eval₂ (aeval (R := K) u).toRingHom g X') from rfl, h]
     congr 1
     · refine RingHom.ext fun P' => ?_
-      change τ (aeval u P') = aeval unitCoord P'
+      change τ (aeval u P') = aeval polyFamily P'
       rw [← AlgHom.comp_apply, comp_aeval]
       congr 2
       funext i
       change τ ((wittVariables p (fun _ : ι => m + 1) K (e.symm i)).coeff 0) = (P (e.symm i)).coeff 0
       rw [wittVariables_coeff3 m _ (Nat.succ_pos m)]
-      exact hMapEval3 ⟨(e.symm i, 0), Nat.succ_pos m⟩
+      exact hTauX ⟨(e.symm i, 0), Nat.succ_pos m⟩
     · funext v
       change τ.toRingHom ((evalWittPolynomial p K (fun i => U (e.symm i)) (f v.1)).coeff (v.2 + 1)) = _
       rw [← WittVector.map_coeff, map_eval_witt_polynomial3 τ]
       refine coeff_evalWittPolynomial_congr m _ _ (fun i j hj => ?_) _ _ (by omega)
       rw [WittVector.map_coeff, hU, wittVariables_coeff3 m _ (by omega)]
-      exact hMapEval3 _
-  have hCoordEval : eval₂ (aeval (R := K) unitCoord).toRingHom coordPoly2 highSet = 0 := by rw [← hcomp, hEvalEqZero, map_zero]
-  have hε : algebraMap K _ c ^ (2 * w) * τ Q = eval₂ (aeval (R := K) unitCoord).toRingHom coordPoly2 lowSet := by
-    rw [key _ P, hsplit, eval₂_add, hCoordEval, add_zero]
+      exact hTauX _
+  have hCoordEvalZero : eval₂ (aeval (R := K) polyFamily).toRingHom coeffFamily highMonomials = 0 := by rw [← hcomp, hHighZero, map_zero]
+  have hε : algebraMap K _ c ^ (2 * w) * τ Q = eval₂ (aeval (R := K) polyFamily).toRingHom coeffFamily lowMonomials := by
+    rw [key _ P, hsplit, eval₂_add, hCoordEvalZero, add_zero]
   set weightFn : CoordIndex (fun _ : Unit => m + 1) → ℕ := fun v => p ^ v.1.2 with hWeightFn
   set Ψ := WeightedFiltration3.weightFiltration5 (R := JetCoeffIndex K (m + 1) ι) weightFn with hΨ
-  have hPhiMon : Monotone Ψ.F := WeightedFiltration3.weighted_filtration_monotone weightFn
+  have hMonotone : Monotone Ψ.F := WeightedFiltration3.weighted_filtration_monotone weightFn
   have hPb : ∀ l, WittCoeffFiltrationBound2 p Ψ 0 1 m (P l) := by
     intro l
-    refine WittCoeffFiltrationBound2.add hPhiMon (fun j _ => ?_) (WittCoeffFiltrationBound2.sum2 hPhiMon fun k _ => ?_)
+    refine WittCoeffFiltrationBound2.add hMonotone (fun j _ => ?_) (WittCoeffFiltrationBound2.sum2 hMonotone fun k _ => ?_)
     · rw [WittVector.map_coeff]
-      exact hPhiMon (by positivity) (WeightedFiltration3.constant_mem_weight_bound_zero weightFn _)
+      exact hMonotone (by positivity) (WeightedFiltration3.constant_mem_weight_bound_zero weightFn _)
     · have h1 : WittCoeffFiltrationBound2 p Ψ 0 1 m (wittVariables p (fun _ : Unit => m + 1) (JetCoeffIndex K (m + 1) ι) k) := by
         intro j hj
         rw [wittVariables_coeff3 m _ (show j < m + 1 by omega)]
-        exact hPhiMon (le_of_eq (by simp [hWeightFn]))
+        exact hMonotone (le_of_eq (by simp [hWeightFn]))
           (WeightedFiltration3.variable_mem_weight_bound weightFn ⟨(k, j), (show j < m + 1 by omega)⟩)
-      have h0 := (witt_nat_cast_degree_bound Ψ hPhiMon m (a l)).mul hPhiMon h1
+      have h0 := (witt_nat_cast_degree_bound Ψ hMonotone m (a l)).mul hMonotone h1
       rw [zero_add] at h0
       simpa [Matrix.of_apply, map_natCast] using h0
-  have hUnitMem4 : ∀ i, unitCoord i ∈ Ψ.F 1 := fun i => by simpa using hPb (e.symm i) 0 (Nat.zero_le _)
-  have hKAux11 : ∀ k : K, algebraMap K (CoordPolynomial (JetCoeffIndex K (m + 1) ι) fun _ : Unit => m + 1) k ∈ Ψ.F 0 :=
+  have hUnitCoordMem : ∀ i, polyFamily i ∈ Ψ.F 1 := fun i => by simpa using hPb (e.symm i) 0 (Nat.zero_le _)
+  have hConstMem : ∀ k : K, algebraMap K (CoordPolynomial (JetCoeffIndex K (m + 1) ι) fun _ : Unit => m + 1) k ∈ Ψ.F 0 :=
     fun k => by rw [MvPolynomial.algebraMap_apply]; exact WeightedFiltration3.constant_mem_weight_bound_zero weightFn _
-  have hCoordMem4 : ∀ v, coordPoly2 v ∈ Ψ.F (if v.1 = z then (p : ℤ) ^ ((v.2 : ℕ) + 1) else 0) := by
+  have hCoordPolyMem : ∀ v, coeffFamily v ∈ Ψ.F (if v.1 = z then (p : ℤ) ^ ((v.2 : ℕ) + 1) else 0) := by
     intro v
     split_ifs with hWitness
     · have h : evalWittPolynomial p K (fun i => P (e.symm i)) (f v.1) = P (e.symm z) := by
@@ -524,10 +524,10 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
       change (evalWittPolynomial p K (fun i => P (e.symm i)) (f v.1)).coeff (v.2 + 1) ∈ _
       rw [h, WittVector.map_coeff]
       exact WeightedFiltration3.constant_mem_weight_bound_zero weightFn _
-  have hbound : eval₂ (aeval (R := K) unitCoord).toRingHom coordPoly2 lowSet ∈
+  have hbound : eval₂ (aeval (R := K) polyFamily).toRingHom coeffFamily lowMonomials ∈
       Ψ.F (N - ((n - 1) * (L * p ^ m) : ℕ)) := by
-    refine eval_filtered_terms_mem_filtration Ψ hPhiMon hKAux11 unitCoord coordPoly2 1 _ hUnitMem4 hCoordMem4 _ R _ fun b hb c' _ hk => ?_
-    have imported_bound_spec : ∀ i, L * p ^ m ≤ Finsupp.weight (rowPrimePowerWeight p i) b := by
+    refine eval_filtered_terms_mem_filtration Ψ hMonotone hConstMem polyFamily coeffFamily 1 _ hUnitCoordMem hCoordPolyMem _ R _ fun b hb c' _ hk => ?_
+    have hWeightLower : ∀ i, L * p ^ m ≤ Finsupp.weight (rowPrimePowerWeight p i) b := by
       intro i
       by_contra hlt
       exact (mem_support_iff.1 hb) (hVanishLow b ⟨i, not_le.1 hlt⟩)
@@ -538,7 +538,7 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
       calc (n - 1) * (L * p ^ m) = ∑ _i ∈ Finset.univ.erase z, L * p ^ m := by
             rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
               Fintype.card_fin, smul_eq_mul]
-        _ ≤ _ := Finset.sum_le_sum fun i _ => imported_bound_spec i
+        _ ≤ _ := Finset.sum_le_sum fun i _ => hWeightLower i
     have hsum' : (Finsupp.weight (rowPrimePowerWeight p z) b : ℤ) + ((n - 1) * (L * p ^ m) : ℕ) ≤
         ∑ i, (Finsupp.weight (rowPrimePowerWeight p i) b : ℤ) := by exact_mod_cast hsum
     rw [← weight_chartWeight2]
@@ -547,16 +547,16 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
     rw [← sum_chart_row_weights_eq] at hk
     linarith
   intro I hI
-  rw [hTarget5] at hI
-  have hNonzero : (eval₂ (aeval (R := K) unitCoord).toRingHom coordPoly2 lowSet).coeff I ≠ 0 := by
+  rw [hTauEq] at hI
+  have hCoeffNe : (eval₂ (aeval (R := K) polyFamily).toRingHom coeffFamily lowMonomials).coeff I ≠ 0 := by
     rw [← hε, MvPolynomial.algebraMap_apply, ← map_pow, coeff_C_mul]
     refine mul_ne_zero (pow_ne_zero _ ?_) (mem_support_iff.1 hI)
     exact (map_ne_zero_iff _ (algebraMap K (JetCoeffIndex K (m + 1) ι)).injective).2 hc0
-  have hmem := hbound I (mem_support_iff.2 hNonzero)
-  have hWeightEq6 : Finsupp.weight weightFn I = slotDegree p I () := by
+  have hmem := hbound I (mem_support_iff.2 hCoeffNe)
+  have hWeightEq : Finsupp.weight weightFn I = slotDegree p I () := by
     rw [hWeightFn, weight_eq_sum_slotDegree]
     simp
-  rw [hWeightEq6, hN] at hmem
+  rw [hWeightEq, hN] at hmem
   push_cast at hmem ⊢
   linarith
 

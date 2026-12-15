@@ -34,54 +34,54 @@ private theorem add_two_le_growth {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b 
 
 private theorem iterate_mono5 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) {m n : ℕ} (h : m ≤ n) :
     G^[m] b ≤ G^[n] b := by
-  have hStep17 : ∀ k, G^[k] b ≤ G^[k + 1] b := by
+  have hIterMono : ∀ k, G^[k] b ≤ G^[k + 1] b := by
     intro k
     induction k with
     | zero => exact (Nat.le_add_right b 2).trans (add_two_le_growth hG b)
     | succ k ih =>
       rw [Function.iterate_succ_apply', Function.iterate_succ_apply' G (k + 1)]
       exact hG.1 ih
-  exact monotone_nat_of_le_succ hStep17 h
+  exact monotone_nat_of_le_succ hIterMono h
 
 private theorem seven_pow_seven_le_growth_twice {G : ℕ → ℕ} (hG : Good G) {d : ℕ} (hd : 1 ≤ d) :
     7 * d ^ 7 ≤ G (G d) := by
   set y := G d with hy
   have hdy : d + 2 ≤ y := add_two_le_growth hG d
-  have hPow27 : 3 ^ 3 ≤ y :=
+  have hCubeLe19 : 3 ^ 3 ≤ y :=
     (Nat.pow_le_pow_left (by omega) 3).trans
       ((Nat.pow_le_pow_right (by omega) (by omega : 3 ≤ d + 2)).trans (hG.2 d))
-  have hAuxBound : (y + 2) ^ 8 ≤ G y :=
+  have hPow8Le : (y + 2) ^ 8 ≤ G y :=
     (Nat.pow_le_pow_right (by omega) (by omega : 8 ≤ y + 2)).trans (hG.2 y)
   have h7 : 7 * d ^ 7 ≤ (y + 2) * (y + 2) ^ 7 :=
     Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (by omega) 7)
   calc 7 * d ^ 7 ≤ (y + 2) * (y + 2) ^ 7 := h7
     _ = (y + 2) ^ 8 := by ring
-    _ ≤ G y := hAuxBound
+    _ ≤ G y := hPow8Le
 
 private theorem three_pow_quartic_le_third_iterate {G : ℕ → ℕ} (hG : Good G) {b : ℕ} (hb : 1 ≤ b) :
     3 ^ (10 * b ^ 4) ≤ G^[3] b := by
-  have CanMatch : G^[3] b = G (G (G b)) := by
+  have hIter3 : G^[3] b = G (G (G b)) := by
     simp only [Function.iterate_succ_apply', Function.iterate_zero_apply]
-  rw [CanMatch]
+  rw [hIter3]
   set y := G b with hy
   set w := G y with hw
   have hby : b + 2 ≤ y := add_two_le_growth hG b
-  have hPow27 : 3 ^ 3 ≤ y :=
+  have hCubeLe19 : 3 ^ 3 ≤ y :=
     (Nat.pow_le_pow_left (by omega) 3).trans
       ((Nat.pow_le_pow_right (by omega) (by omega : 3 ≤ b + 2)).trans (hG.2 b))
-  have hPowFive : (y + 2) ^ 5 ≤ w :=
+  have hPow5Le : (y + 2) ^ 5 ≤ w :=
     (Nat.pow_le_pow_right (by omega) (by omega : 5 ≤ y + 2)).trans (hG.2 y)
-  have hBVal : 10 * b ^ 4 ≤ w := by
+  have hTenB4Le : 10 * b ^ 4 ≤ w := by
     have h4 : 10 * b ^ 4 ≤ (y + 2) * (y + 2) ^ 4 :=
       Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (by omega) 4)
     calc 10 * b ^ 4 ≤ (y + 2) * (y + 2) ^ 4 := h4
       _ = (y + 2) ^ 5 := by ring
-      _ ≤ w := hPowFive
-  have hProductEstimate : 1 ≤ b ^ 4 := Nat.one_le_pow _ _ hb
-  have hPowBound : 3 ≤ w + 2 := by omega
+      _ ≤ w := hPow5Le
+  have hOneLeB4 : 1 ≤ b ^ 4 := Nat.one_le_pow _ _ hb
+  have hThreeLe : 3 ≤ w + 2 := by omega
   calc 3 ^ (10 * b ^ 4) ≤ 3 ^ (w + 2) :=
-        Nat.pow_le_pow_right (by norm_num) (hBVal.trans (Nat.le_add_right w 2))
-    _ ≤ (w + 2) ^ (w + 2) := Nat.pow_le_pow_left hPowBound _
+        Nat.pow_le_pow_right (by norm_num) (hTenB4Le.trans (Nat.le_add_right w 2))
+    _ ≤ (w + 2) ^ (w + 2) := Nat.pow_le_pow_left hThreeLe _
     _ ≤ G w := hG.2 w
 
 private theorem log_discr_le_of_generator_height (F : Type) [Field F] [NumberField F] (S : Set F) (J : ℝ)
@@ -90,20 +90,19 @@ private theorem log_discr_le_of_generator_height (F : Type) [Field F] [NumberFie
       (2 * ((finrank ℚ F : ℝ) - 1) * ((finrank ℚ F : ℝ) + 1) *
         ((finrank ℚ F : ℝ) ^ 2 + (finrank ℚ F : ℝ) ^ 4 + finrank ℚ F) +
           (finrank ℚ F : ℝ) ^ 2 * Real.log 2) * J := by
-  obtain ⟨T, hTS, hTcard, hGen5⟩ := ArithmeticCore.UniformDegreeBound2.bounded_generating_subset F S hgen
-  obtain ⟨c, hc, hThetaTop⟩ := ArithmeticCore.UniformDegreeBound2.primitive_element_of_generators
-    ArithmeticCore.UniformDegreeBound2.bounded_linear_form_avoidance
-        ArithmeticCore.UniformDegreeBound2.primitive_of_separates_embeddings F T hGen5
-  obtain ⟨n, hn, hnle, hScaledIntegral⟩ := exists_nat_le_mulHeight₁ (∑ t ∈ T, (c t : F) * t)
+  obtain ⟨T, hTS, hTcard, hTCover⟩ := ArithmeticCore.UniformDegreeBound2.bounded_generating_subset F S hgen
+  obtain ⟨c, hc, hcBound⟩ := ArithmeticCore.UniformDegreeBound2.primitive_element_of_generators
+    ArithmeticCore.UniformDegreeBound2.bounded_linear_form_avoidance ArithmeticCore.UniformDegreeBound2.primitive_of_separates_embeddings F T hTCover
+  obtain ⟨n, hn, hnle, hnHeight⟩ := exists_nat_le_mulHeight₁ (∑ t ∈ T, (c t : F) * t)
   have hθ := ArithmeticCore.UniformDegreeBound2.GeneratorDiscriminantReduction.log_height_weighted_sum_le F T c J hIndexJ
     (fun t ht => hS t (hTS ht)) hc hTcard
   have hα := ArithmeticCore.UniformDegreeBound2.GeneratorDiscriminantReduction.log_height_nat_mul_le F _ n hn hnle
-  have h1 := ArithmeticCore.UniformDegreeBound2.abs_field_discr_le_abs_power_discr F _ hScaledIntegral
-    (ArithmeticCore.UniformDegreeBound2.GeneratorDiscriminantReduction.adjoin_nat_mul_eq_top F _ n hn hThetaTop)
+  have h1 := ArithmeticCore.UniformDegreeBound2.abs_field_discr_le_abs_power_discr F _ hnHeight
+    (ArithmeticCore.UniformDegreeBound2.GeneratorDiscriminantReduction.adjoin_nat_mul_eq_top F _ n hn hcBound)
   have h2 := ArithmeticCore.UniformDegreeBound2.log_power_discr_le_height F ((n : F) * ∑ t ∈ T, (c t : F) * t)
   have hdisc : 0 < |(discr F : ℝ)| := abs_pos.2 (Int.cast_ne_zero.2 (discr_ne_zero F))
   have hLogBound28 := (Real.log_le_log hdisc h1).trans h2
-  have hBasicBound : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
+  have hFinrankGe : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hJNonneg : (0 : ℝ) ≤ J := zero_le_one.trans hIndexJ
   have hpos := zero_le_logHeight₁ (∑ t ∈ T, (c t : F) * t)
   have hA : 2 * ((finrank ℚ F : ℝ) - 1) * logHeight₁ ((n : F) * ∑ t ∈ T, (c t : F) * t) ≤
@@ -124,14 +123,14 @@ private theorem discr_coeff_poly_le_seven_pow (d : ℝ) (hd : 1 ≤ d) :
   have hLogBound28 : Real.log 2 ≤ 1 := by
     have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
     linarith
-  have hTwentyFour : d ^ 2 ≤ d ^ 4 := pow_le_pow_right₀ hd (by norm_num)
-  have hFour : d ≤ d ^ 4 := by simpa using pow_le_pow_right₀ hd (by norm_num : 1 ≤ 4)
+  have hd2Le4 : d ^ 2 ≤ d ^ 4 := pow_le_pow_right₀ hd (by norm_num)
+  have hdLe4 : d ≤ d ^ 4 := by simpa using pow_le_pow_right₀ hd (by norm_num : 1 ≤ 4)
   have ha : (d - 1) * (d + 1) ≤ d ^ 2 := by nlinarith
   have ha0 : 0 ≤ (d - 1) * (d + 1) := by nlinarith
   have hb : d ^ 2 + d ^ 4 + d ≤ 3 * d ^ 4 := by linarith
-  have hNonneg6 : 0 ≤ d ^ 2 + d ^ 4 + d := by positivity
-  have hab := mul_le_mul ha hb hNonneg6 (by positivity)
-  have hPowSeven : d ^ 3 ≤ d ^ 7 := pow_le_pow_right₀ hd (by norm_num)
+  have hSumNonneg : 0 ≤ d ^ 2 + d ^ 4 + d := by positivity
+  have hab := mul_le_mul ha hb hSumNonneg (by positivity)
+  have hd3Le7 : d ^ 3 ≤ d ^ 7 := pow_le_pow_right₀ hd (by norm_num)
   have hdNonneg : 0 ≤ d := by linarith
   have hl : d ^ 2 * Real.log 2 * d ≤ d ^ 3 := by
     have : d ^ 2 * Real.log 2 * d = d ^ 3 * Real.log 2 := by ring
@@ -147,23 +146,23 @@ private theorem log_discr_le_growth_iterate {G : ℕ → ℕ} (hG : Good G) (F :
     (T : Set F) (H : ℝ) (hT : IntermediateField.adjoin ℚ T = ⊤) (hH : 0 ≤ H)
     (hx : ∀ x ∈ T, StatementData.ht x ≤ H) :
     Real.log |(discr F : ℝ)| ≤ (G (G (finrank ℚ F)) : ℝ) * (1 + H) := by
-  have hBasicBound : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
+  have hFinrankGe : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hIndexJ : 1 ≤ (finrank ℚ F : ℝ) * (1 + H) := by nlinarith
   have hS : ∀ t ∈ T, logHeight₁ t ≤ (finrank ℚ F : ℝ) * (1 + H) := fun t ht => by
     rw [logHeight_eq_finrank_mul_ht2]
     have := hx t ht
     nlinarith
   have h1 := log_discr_le_of_generator_height F T _ hIndexJ hS hT
-  have h2 := discr_coeff_poly_le_seven_pow (finrank ℚ F : ℝ) hBasicBound
+  have h2 := discr_coeff_poly_le_seven_pow (finrank ℚ F : ℝ) hFinrankGe
   have h3 : (7 : ℝ) * (finrank ℚ F : ℝ) ^ 7 ≤ (G (G (finrank ℚ F)) : ℝ) := by
     exact_mod_cast seven_pow_seven_le_growth_twice hG Module.finrank_pos
-  have hOneLeH : 0 ≤ 1 + H := by linarith
+  have hHNonneg : 0 ≤ 1 + H := by linarith
   calc Real.log |(discr F : ℝ)| ≤ _ := h1
     _ = ((2 * ((finrank ℚ F : ℝ) - 1) * ((finrank ℚ F : ℝ) + 1) *
         ((finrank ℚ F : ℝ) ^ 2 + (finrank ℚ F : ℝ) ^ 4 + finrank ℚ F) +
           (finrank ℚ F : ℝ) ^ 2 * Real.log 2) * finrank ℚ F) * (1 + H) := by ring
     _ ≤ (G (G (finrank ℚ F)) : ℝ) * (1 + H) :=
-      mul_le_mul_of_nonneg_right (h2.trans h3) hOneLeH
+      mul_le_mul_of_nonneg_right (h2.trans h3) hHNonneg
 
 
 private theorem encard_bounded_ht_le (F : Type) [Field F] [NumberField F] (H : ℕ) :
@@ -182,10 +181,10 @@ private theorem encard_bounded_ht_le (F : Type) [Field F] [NumberField F] (H : �
   have hsub : {x : F | StatementData.ht x ≤ H} ⊆ S := fun z hz => by
     have hz' : logHeight₁ z ≤ B := by
       rw [logHeight_eq_finrank_mul_ht2, hB]
-      have hZAuxEq : StatementData.ht z ≤ H := hz
-      exact mul_le_mul_of_nonneg_left hZAuxEq (Nat.cast_nonneg _)
-    obtain ⟨n, hn, p, hp, hFAux6⟩ := ArithmeticCore.V.Bounded2.mem_scaled_roots_of_height_le2 hz'
-    exact Finset.mem_biUnion.2 ⟨(n, p), Finset.mem_product.2 ⟨hn, hp⟩, hFAux6⟩
+      have hzHt : StatementData.ht z ≤ H := hz
+      exact mul_le_mul_of_nonneg_left hzHt (Nat.cast_nonneg _)
+    obtain ⟨n, hn, p, hp, hpEval⟩ := ArithmeticCore.V.Bounded2.mem_scaled_roots_of_height_le2 hz'
+    exact Finset.mem_biUnion.2 ⟨(n, p), Finset.mem_product.2 ⟨hn, hp⟩, hpEval⟩
   have hcard : S.card ≤ ⌊Real.exp B⌋₊ * (2 * M.toNat + 1) ^ (finrank ℚ F + 1) * finrank ℚ F := by
     refine Finset.card_biUnion_le.trans ?_
     have hq : ∀ q ∈ Finset.Icc 1 ⌊Real.exp B⌋₊ ×ˢ ArithmeticCore.V.Bounded2.boundedIntPolynomials (finrank ℚ F) M,
@@ -213,15 +212,15 @@ private theorem northcott_count_le_three_pow (d H : ℕ) (hd : 1 ≤ d) :
     have := exp_nat_le_three_pow2 (d * H)
     push_cast at this ⊢
     exact this
-  have hFloor : ⌊Real.exp ((d : ℝ) * H)⌋₊ ≤ 3 ^ (d * H) := by
+  have hFloorLe : ⌊Real.exp ((d : ℝ) * H)⌋₊ ≤ 3 ^ (d * H) := by
     have := Nat.floor_le_floor (R := ℝ) he
     rwa [Nat.floor_natCast] at this
-  have hBase4 : 1 ≤ Real.exp ((d : ℝ) * H) * Real.exp ((d : ℝ) * H) :=
+  have hOneLeExp : 1 ≤ Real.exp ((d : ℝ) * H) * Real.exp ((d : ℝ) * H) :=
     one_le_mul_of_one_le_of_one_le (Real.one_le_exp (by positivity))
       (Real.one_le_exp (by positivity))
-  have hNormProd : max (Real.exp ((d : ℝ) * H) * Real.exp ((d : ℝ) * H)) 1 ^ d *
+  have hMaxPowLe : max (Real.exp ((d : ℝ) * H) * Real.exp ((d : ℝ) * H)) 1 ^ d *
       (d.choose (d / 2) : ℝ) ≤ (((3 ^ (d * H) * 3 ^ (d * H)) ^ d * 2 ^ d : ℕ) : ℝ) := by
-    rw [max_eq_left hBase4]
+    rw [max_eq_left hOneLeExp]
     have hc : (d.choose (d / 2) : ℝ) ≤ ((2 ^ d : ℕ) : ℝ) := by
       exact_mod_cast Nat.choose_le_two_pow d (d / 2)
     have hp : (Real.exp ((d : ℝ) * H) * Real.exp ((d : ℝ) * H)) ^ d ≤
@@ -236,7 +235,7 @@ private theorem northcott_count_le_three_pow (d H : ℕ) (hd : 1 ≤ d) :
     have h1 : (⌈max (Real.exp ((d : ℝ) * H) * Real.exp ((d : ℝ) * H)) 1 ^ d *
         (d.choose (d / 2) : ℝ)⌉).toNat ≤ (3 ^ (d * H) * 3 ^ (d * H)) ^ d * 2 ^ d := by
       rw [Int.toNat_le]
-      exact Int.ceil_le.2 (by exact_mod_cast hNormProd)
+      exact Int.ceil_le.2 (by exact_mod_cast hMaxPowLe)
     have h2 : (3 ^ (d * H) * 3 ^ (d * H)) ^ d * 2 ^ d ≤ 3 ^ (2 * d * H * d + d) := by
       rw [← pow_add, ← pow_mul, pow_add]
       refine Nat.mul_le_mul (le_of_eq ?_) (Nat.pow_le_pow_left (by norm_num) d)
@@ -248,34 +247,34 @@ private theorem northcott_count_le_three_pow (d H : ℕ) (hd : 1 ≤ d) :
     have : 1 ≤ 3 ^ (2 * d * H * d + d) := Nat.one_le_pow _ _ (by norm_num)
     rw [pow_succ]
     omega
-  have hCubeLe2 : d ≤ 3 ^ d := (Nat.lt_pow_self (by norm_num)).le
-  have hExp : d * H + (2 * d * H * d + d + 1) * (d + 1) + d ≤ 10 * (d + H) ^ 4 := by
+  have hdLePow : d ≤ 3 ^ d := (Nat.lt_pow_self (by norm_num)).le
+  have hPolyLe : d * H + (2 * d * H * d + d + 1) * (d + 1) + d ≤ 10 * (d + H) ^ 4 := by
     have hb : 1 ≤ d + H := by omega
     have hdb : d ≤ d + H := Nat.le_add_right d H
-    have hErrorBound : H ≤ d + H := Nat.le_add_left H d
-    have k1_2 : d * H ≤ (d + H) ^ 4 := by
-      calc d * H ≤ (d + H) * (d + H) := Nat.mul_le_mul hdb hErrorBound
+    have hHLe : H ≤ d + H := Nat.le_add_left H d
+    have hDHLePow : d * H ≤ (d + H) ^ 4 := by
+      calc d * H ≤ (d + H) * (d + H) := Nat.mul_le_mul hdb hHLe
         _ = (d + H) ^ 2 := by ring
         _ ≤ (d + H) ^ 4 := Nat.pow_le_pow_right hb (by norm_num)
-    have k2 : d * H * d * d ≤ (d + H) ^ 4 := by
+    have hDHDDLePow : d * H * d * d ≤ (d + H) ^ 4 := by
       calc d * H * d * d ≤ (d + H) * (d + H) * (d + H) * (d + H) := by gcongr
         _ = (d + H) ^ 4 := by ring
-    have hLower8 : d * H * d ≤ (d + H) ^ 4 := by
+    have hDHDLePow : d * H * d ≤ (d + H) ^ 4 := by
       calc d * H * d ≤ (d + H) * (d + H) * (d + H) := by gcongr
         _ = (d + H) ^ 3 := by ring
         _ ≤ (d + H) ^ 4 := Nat.pow_le_pow_right hb (by norm_num)
-    have hFirstTerm : d * d ≤ (d + H) ^ 4 := by
+    have hDDLePow : d * d ≤ (d + H) ^ 4 := by
       calc d * d ≤ (d + H) * (d + H) := by gcongr
         _ = (d + H) ^ 2 := by ring
         _ ≤ (d + H) ^ 4 := Nat.pow_le_pow_right hb (by norm_num)
-    have hMulLe18 : d ≤ (d + H) ^ 4 := hdb.trans (Nat.le_self_pow (by norm_num) _)
-    have hLeMulL : 1 ≤ (d + H) ^ 4 := Nat.one_le_pow _ _ hb
+    have hDLePow : d ≤ (d + H) ^ 4 := hdb.trans (Nat.le_self_pow (by norm_num) _)
+    have hOneLePow : 1 ≤ (d + H) ^ 4 := Nat.one_le_pow _ _ hb
     nlinarith
   calc _ ≤ 3 ^ (d * H) * (3 ^ (2 * d * H * d + d + 1)) ^ (d + 1) * 3 ^ d := by
         gcongr
     _ = 3 ^ (d * H + (2 * d * H * d + d + 1) * (d + 1) + d) := by
         rw [← pow_mul, ← pow_add, ← pow_add]
-    _ ≤ 3 ^ (10 * (d + H) ^ 4) := Nat.pow_le_pow_right (by norm_num) hExp
+    _ ≤ 3 ^ (10 * (d + H) ^ 4) := Nat.pow_le_pow_right (by norm_num) hPolyLe
 
 end DiscriminantNorthcottStatement
 

@@ -29,8 +29,8 @@ theorem mem_span_comp_iff_exists (hj : ∀ (c : Ω) v, j (c • v) = σ c • j 
     refine ⟨∑ i, σ.symm (a i) • f i, Submodule.sum_mem _ fun i _ =>
       Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩), ?_⟩
     exact map_sum_symm_smul σ j hj a f
-  · rintro ⟨v, hWitness, rfl⟩
-    obtain ⟨a, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun Ω).1 hWitness
+  · rintro ⟨v, hvSpan, rfl⟩
+    obtain ⟨a, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun Ω).1 hvSpan
     refine ⟨fun i => σ (a i), ?_⟩
     have h := map_sum_symm_smul σ j hj (fun i => σ (a i)) f
     simp only [AlgEquiv.symm_apply_apply] at h

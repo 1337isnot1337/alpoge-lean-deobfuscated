@@ -36,7 +36,7 @@ private theorem abs_factorial_eq_one_of_le2 (w : AbsoluteValue F ℝ) (hw : IsNo
 
 end Ball
 
-section Construction4
+section CommRingLemmas2
 variable {A : Type} [CommRing A]
 
 private theorem det_mem_subring {n : Type} [Fintype n] [DecidableEq n] (S : Subring A)
@@ -97,7 +97,7 @@ private theorem monomial_mem_polynomial_subring {σ : Type} (S : Subring A) (β 
     · exact hc
     · exact S.zero_mem
 
-end Construction4
+end CommRingLemmas2
 
 section Point
 variable {F L : Type} [Field F] [Field L]
@@ -154,9 +154,9 @@ private theorem det_mem_and_val_det {n : Type} [Fintype n] [DecidableEq n] (z : 
     (M : Matrix n n L) (hM : ∀ i j, M i j ∈ z.A) :
     M.det ∈ z.A ∧ z.val M.det = (M.map z.val).det := by
   let M₀ : Matrix n n z.A := Matrix.of fun i j => ⟨M i j, hM i j⟩
-  have hM5 : M = M₀.map z.A.subtype := by ext i j; rfl
+  have hMEq : M = M₀.map z.A.subtype := by ext i j; rfl
   have hd : M.det = z.A.subtype M₀.det := by
-    rw [hM5, RingHom.map_det]; rfl
+    rw [hMEq, RingHom.map_det]; rfl
   refine ⟨hd ▸ (M₀.det).2, ?_⟩
   rw [hd]
   change z.val ((M₀.det : z.A) : L) = _
@@ -198,7 +198,7 @@ private def taylorRingGenerators (P : IndependentCurveCopies 𝓑.D (𝓑.Index2
 
 private theorem partial_deriv_left_embedding (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (i j : 𝓑.Index2) (f : K) :
     P.pd (.inl i) (P.x (.inl j) f) = if i = j then P.x (.inl i) (𝓑.D f) else 0 := by
-  rw [P.pd_apply_x]
+  rw [P.pdOnVars]
   simp only [Sum.inl.injEq]
 
 private theorem partial_deriv_mem_base_closure (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (i : 𝓑.Index2) :
@@ -263,8 +263,7 @@ private theorem coordinateDerivation_mem_closure (P : IndependentCurveCopies �
     Ring.inverse_eq_inv']
   refine mul_mem (mul_mem (Subring.subset_closure (Or.inl (Or.inr rfl))) (hsub ?_))
     (partial_deriv_mem_taylor_closure P L j r hr)
-  have hWitness : ∀ j b, (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) j b ∈
-      Subring.closure (basisPointGenerators P) :=
+  have hWitness : ∀ j b, (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) j b ∈ Subring.closure (basisPointGenerators P) :=
     fun j b => Subring.subset_closure (show P.x (.inl j) (𝓑.D^[0] (𝓑.s b)) ∈ basisPointGenerators P from
       Or.inl ⟨j, b, 0, rfl⟩)
   exact adjugate_entry_mem_subring _ _ hWitness _ _
@@ -328,16 +327,16 @@ private theorem iterated_basis_deriv_mem_point {F K : Type} [Field F] [NumberFie
     exact hO.1 _ ih
 
 theorem nonarch_hankel_coeff_le_one : LocalHankelCoefficientIntegrality := by
-  intro F K _ _ _ _ 𝓑 y H q P z w L hPl hN hE hw hL hDerivative hvt hinv hDetAux4 e he D β hD
+  intro F K _ _ _ _ 𝓑 y H q P z w L hPl hN hE hw hL hValBound hvt hinv hDetLe e he D β hD
   have hmem : ∀ j f, f ∈ (q j).1 →
       P.x (.inl j) f ∈ z.A ∧ z.val (P.x (.inl j) f) = residueValue (q j) f :=
     fun j f hf => hE.mem (.inl j) f hf
   have htm : ∀ j, 𝓑.t ∈ (q j).1 := fun j => ((hPl j).2.2 𝓑.t (Or.inl rfl)).1
-  have hOff2 : ∀ j b, 𝓑.s b ∈ (q j).1 := fun j b => iterated_basis_deriv_mem_point (hPl j) b 0
+  have hsMem : ∀ j b, 𝓑.s b ∈ (q j).1 := fun j b => iterated_basis_deriv_mem_point (hPl j) b 0
   have hgen : taylorRingGenerators P L ⊆ specializationUnitBall z w hw := by
     rintro a ((((⟨j, b, k, rfl⟩ | ⟨j, rfl⟩) | ⟨j, c, hc, rfl⟩) | rfl) | ⟨n, hn, rfl⟩)
     · obtain ⟨h1, h2⟩ := hmem j _ (iterated_basis_deriv_mem_point (hPl j) b k)
-      exact mem_specialization_unit_ball z hw h1 (h2 ▸ hDerivative j b k)
+      exact mem_specialization_unit_ball z hw h1 (h2 ▸ hValBound j b k)
     · obtain ⟨h1, h2⟩ := hmem j _ (htm j)
       exact mem_specialization_unit_ball z hw h1 (h2 ▸ hvt j)
     · obtain ⟨h1, h2⟩ := hmem j _ (htm j)
@@ -349,19 +348,19 @@ theorem nonarch_hankel_coeff_le_one : LocalHankelCoefficientIntegrality := by
         exact sub_ne_zero.2 (hN.2.1 j c hc).symm
       obtain ⟨h3, h4⟩ := inv_mem_and_val_inv z hE.inv hs h0
       exact mem_specialization_unit_ball z hw h3 (by rw [h4, hWitness]; exact hinv j c hc)
-    · have hEntryBound : ∀ j b, (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) j b ∈ z.A :=
-        fun j b => (hmem j _ (hOff2 j b)).1
-      obtain ⟨hBasicBound, hDistLe5⟩ := det_mem_and_val_det z _ hEntryBound
-      have hMapEq12 : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).map z.val =
+    · have hEntryMem : ∀ j b, (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) j b ∈ z.A :=
+        fun j b => (hmem j _ (hsMem j b)).1
+      obtain ⟨hDetMem, hValDet⟩ := det_mem_and_val_det z _ hEntryMem
+      have hMapVal : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).map z.val =
           Matrix.of fun j b => residueValue (q j) (𝓑.s b) := by
         ext j b
         simp only [Matrix.map_apply, Matrix.of_apply, mul_vec_eq_of_cm_fixed_torsion]
-        exact (hmem j _ (hOff2 j b)).2
-      rw [hMapEq12] at hDistLe5
+        exact (hmem j _ (hsMem j b)).2
+      rw [hMapVal] at hValDet
       have h0 : z.val (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det ≠ 0 := by
-        rw [hDistLe5]; exact hN.2.2
-      obtain ⟨h3, h4⟩ := inv_mem_and_val_inv z hE.inv hBasicBound h0
-      exact mem_specialization_unit_ball z hw h3 (by rw [h4, hDistLe5]; exact hDetAux4)
+        rw [hValDet]; exact hN.2.2
+      obtain ⟨h3, h4⟩ := inv_mem_and_val_inv z hE.inv hDetMem h0
+      exact mem_specialization_unit_ball z hw h3 (by rw [h4, hValDet]; exact hDetLe)
     · have h1 : ((n.factorial : ℕ) : P.L) ∈ z.A := natCast_mem _ _
       have h0 : z.val ((n.factorial : ℕ) : P.L) ≠ 0 := by
         rw [val_nat_cast]

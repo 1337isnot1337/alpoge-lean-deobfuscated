@@ -80,7 +80,7 @@ theorem Int.box_card_le_mul_card_cross {p : ℕ} (hp : p.Prime) (v : Fin 2 → �
   have hmem : ∀ x, x ∈ f.ker ↔ (p : ℤ) ∣ x 0 * v 1 - x 1 * v 0 := fun x => by
     rw [AddMonoidHom.mem_ker]
     exact ZMod.intCast_zmod_eq_zero_iff_dvd _ p
-  have hIndex6 : f.ker.index ≤ p := by
+  have hKerIndexLe : f.ker.index ≤ p := by
     rw [AddSubgroup.index_ker]
     calc Nat.card (Set.range f) ≤ Nat.card (ZMod p) := Finite.card_subtype_le _
       _ = p := Nat.card_zmod p
@@ -90,7 +90,7 @@ theorem Int.box_card_le_mul_card_cross {p : ℕ} (hp : p.Prime) (v : Fin 2 → �
   have key := AddSubgroup.prod_succ_le_index_mul_card_box f.ker U
   rw [Fin.prod_univ_two] at key
   rw [Finset.filter_congr (fun x _ => hmem x)] at key
-  exact key.trans (Nat.mul_le_mul_right _ hIndex6)
+  exact key.trans (Nat.mul_le_mul_right _ hKerIndexLe)
 
 theorem Int.box_card_le_mul_card_cross_ne_zero {p : ℕ} (hp : p.Prime)
     (v : Fin 2 → ℤ) (U : Fin 2 → ℕ) :

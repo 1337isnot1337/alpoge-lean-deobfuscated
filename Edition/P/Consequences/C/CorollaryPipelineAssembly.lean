@@ -13,20 +13,19 @@ public section
 
 namespace ArithmeticResults.HyperellipticHeights
 
-open Polynomial ArithmeticResults.QuadraticModelGenusFormula ArithmeticResults.Curves2
-    ArithmeticResults.ConjugateSquareBounds ArithmeticResults.RelativeHeightBounds ArithmeticCore.V.Vojta
+open Polynomial ArithmeticResults.QuadraticModelGenusFormula ArithmeticResults.Curves2 ArithmeticResults.ConjugateSquareBounds ArithmeticResults.RelativeHeightBounds ArithmeticCore.V.Vojta
 
 theorem sample_admissible_configuration :
     HasGeneralPositionPoints (X ^ 2 - C X : ℚ[X][X]) ![((1 : ℚ), (1 : ℚ)), (4, 2)] := by
-  have hdeg : (X ^ 2 - C X : ℚ[X][X]).natDegree = 2 := natDegree_X_pow_sub_C
-  have hSimple : ∀ x : ℚ, x ≠ 0 → HasGoodFiber (X ^ 2 - C X : ℚ[X][X]) x := fun x hx => by
-    have hMapEq12 : (X ^ 2 - C X : ℚ[X][X]).map (evalRingHom x) = X ^ 2 - C x := by simp
-    rw [HasGoodFiber, hMapEq12, hdeg]
+  have hDegTwo : (X ^ 2 - C X : ℚ[X][X]).natDegree = 2 := natDegree_X_pow_sub_C
+  have hRootProp : ∀ x : ℚ, x ≠ 0 → HasGoodFiber (X ^ 2 - C X : ℚ[X][X]) x := fun x hx => by
+    have hMapEval : (X ^ 2 - C X : ℚ[X][X]).map (evalRingHom x) = X ^ 2 - C x := by simp
+    rw [HasGoodFiber, hMapEval, hDegTwo]
     exact ⟨natDegree_X_pow_sub_C, separable_X_pow_sub_C x (by norm_num) hx⟩
   refine ⟨fun i => ?_, fun i j hij => ?_⟩
   · fin_cases i
-    · exact ⟨by simp [evalEval_pow, evalEval_C], hSimple _ (by norm_num)⟩
-    · exact ⟨by simp [evalEval_pow, evalEval_C]; norm_num, hSimple _ (by norm_num)⟩
+    · exact ⟨by simp [evalEval_pow, evalEval_C], hRootProp _ (by norm_num)⟩
+    · exact ⟨by simp [evalEval_pow, evalEval_C]; norm_num, hRootProp _ (by norm_num)⟩
   · fin_cases i <;> fin_cases j <;> simp_all [evalEval_pow, evalEval_C] <;> norm_num
 
 theorem RationalDistanceStructureAt.mono {N N' : ℕ} (h : RationalDistanceStructureAt N) (hN : N ≤ N') :
@@ -45,9 +44,8 @@ structure CorollaryPipeline : Prop where
     QuantitativeCurveSquareBound n d (squareProductBound n U)
   cluster : ∀ B n N N' : ℕ, QuantitativePolynomialCover B n N → QuantitativeCurveSquareBound n 2 N' →
     QuantitativeQuadraticFieldBound B (N + 2 * n * (B + N') + 1)
-  patternTail : ∀ B : ℕ, SexticGenusTwoPointBound B → LineOrCircleExtension (B + 2)
-  importedPlaneHeightTheorem : ∀ B N : ℕ, QuantitativeQuadraticFieldBound B N → LineOrCircleExtension B →
-      RationalDistanceStructureAt (B + N + 1)
+  stepUp : ∀ B : ℕ, SexticGenusTwoPointBound B → LineOrCircleExtension (B + 2)
+  importedPlaneHeightTheorem : ∀ B N : ℕ, QuantitativeQuadraticFieldBound B N → LineOrCircleExtension B → RationalDistanceStructureAt (B + N + 1)
   importedLogarithmicGeneralBound : ∀ N : ℕ, RationalDistanceStructureAt N → GeneralPositionBoundAt (N + 7)
 
 theorem CorollaryPipeline.plane_bound_of_pipeline (h : CorollaryPipeline) {R C : ℕ → ℕ → ℕ} {U : ℕ → ℕ} {B : ℕ}
@@ -58,7 +56,7 @@ theorem CorollaryPipeline.plane_bound_of_pipeline (h : CorollaryPipeline) {R C :
   have hlt : B + 2 < enlargedSize (B + 2) ^ 2 :=
     lt_of_lt_of_le (by simp [enlargedSize]) (Nat.le_self_pow two_ne_zero _)
   exact h.importedPlaneHeightTheorem _ _ (h.cluster _ _ _ _ (h.frameNormalizedBound _ _ _ _ _ (h.patchState _ _ _ _ _ hlt hm
-    (Nat.le_succ _) (hE _ _ (by omega)))) (h.square_point_bound _ _ _ (hU _))) (h.patternTail B hB)
+    (Nat.le_succ _) (hE _ _ (by omega)))) (h.square_point_bound _ _ _ (hU _))) (h.stepUp B hB)
 
 theorem exists_uniform_place_count (h : DegreeUniformPlaceBound) (c d : ℕ) : ∃ U, CurvePointCountBound c d U := by
   choose! U hU using fun g (hg : 2 ≤ g) => h g hg d
@@ -67,14 +65,14 @@ theorem exists_uniform_place_count (h : DegreeUniformPlaceBound) (c d : ℕ) : �
   exact_mod_cast Finset.single_le_sum (f := U) (fun _ _ => Nat.zero_le _)
     (Finset.mem_range.mpr (Nat.lt_succ_of_le hc))
 
-theorem CorollaryPipeline.integral_thue_of_pipeline (h : CorollaryPipeline) (hSAux : VojtaFromSharpError)
+theorem CorollaryPipeline.integral_thue_of_pipeline (h : CorollaryPipeline) (hExistsParams : VojtaFromSharpError)
     (hSum5 : ∀ M d t n C : ℕ, VojtaInequalityAt M ((4 * M + 3) * (t + 1)) d t n C →
       QuantitativeSmallExcessSelection M d t (n + M) (4 * M ^ 2 + C)) : ConjugateSquareBounds.IntegralAndThueCorollaries := by
   intro hP hH hU
-  choose n C hNormSqC using fun M t => hSAux hP M ((4 * M + 3) * (t + 1)) 2 t
+  choose n C hParamSpec7 using fun M t => hExistsParams hP M ((4 * M + 3) * (t + 1)) 2 t
   choose U hU using fun c => exists_uniform_place_count hU c 2
   obtain ⟨B, hB⟩ := hH 6 (by norm_num) 1
-  have key := h.plane_bound_of_pipeline (fun M t _ => hSum5 M 2 t _ _ (hNormSqC M t)) hU
+  have key := h.plane_bound_of_pipeline (fun M t _ => hSum5 M 2 t _ _ (hParamSpec7 M t)) hU
     fun f hf hsq => hB ℚ (Module.finrank_self ℚ) f hf hsq
   exact ⟨⟨_, key⟩, ⟨_, h.importedLogarithmicGeneralBound _ key⟩⟩
 
@@ -116,9 +114,9 @@ theorem CorollaryPipeline.plane_bounds_of_lift (h : CorollaryPipeline) (hSum5 : 
 
 theorem CorollaryPipeline.quantitative_bounds_of_pipeline (h : CorollaryPipeline) (hSum5 : ParameterizedExcessEstimate)
     (hPlaneGrowth : ∀ G : ℕ → ℕ, UniformAffineZeroCountBound G → SexticGenusTwoPointBound (G 7)) :
-    ConjugateSquareBounds.QuantitativeIntegralAndThueBounds := fun _ _ hIndexJ hF hD hP =>
+    ConjugateSquareBounds.QuantitativeIntegralAndThueBounds := fun _ _ hArg hF hD hP =>
   h.plane_bounds_of_lift hSum5 hPlaneGrowth
-    ⟨hIndexJ.1, fun b => (hIndexJ.1.iterate_le_jump (hIndexJ.1.add_le_iterate 99 b |>.trans' (by omega))).trans
-      (hIndexJ.2 b)⟩ hF hD hP
+    ⟨hArg.1, fun b => (hArg.1.iterate_le_jump (hArg.1.add_le_iterate 99 b |>.trans' (by omega))).trans
+      (hArg.2 b)⟩ hF hD hP
 
 end ArithmeticResults.HyperellipticHeights

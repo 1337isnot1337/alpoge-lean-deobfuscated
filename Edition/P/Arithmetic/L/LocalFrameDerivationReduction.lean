@@ -51,7 +51,7 @@ theorem derivDet_eq_of_dual_coords {B : Type} [CommRing B] {r n : ℕ} (l : Fin 
     (hw : ∀ i, i ∉ Set.range l → ∀ j, δ j (u i) = if i = j then 1 else 0) : jacobianDet4 δ u = jacobianDet4 (δ ∘ l) g := by
   unfold jacobianDet4
   rw [← Matrix.det_submatrix_equiv_self (embeddingSumComplEquiv l)]
-  have hUniform2 : (Matrix.of fun i j => δ j (u i)).submatrix (embeddingSumComplEquiv l) (embeddingSumComplEquiv l) =
+  have hSubmatrixEq : (Matrix.of fun i j => δ j (u i)).submatrix (embeddingSumComplEquiv l) (embeddingSumComplEquiv l) =
       Matrix.fromBlocks (Matrix.of fun m m' => (δ ∘ l) m' (g m)) (Matrix.of fun m c => δ c.1 (g m)) 0 1 := by
     ext (s | s) (t | t)
     · simp [hu]
@@ -59,15 +59,15 @@ theorem derivDet_eq_of_dual_coords {B : Type} [CommRing B] {r n : ℕ} (l : Fin 
     · have hNonzero : s.1 ≠ l t := fun h => s.2 ⟨t, h.symm⟩
       simp [hw s.1 s.2, hNonzero]
     · simp [hw s.1 s.2, Matrix.one_apply, Subtype.ext_iff]
-  rw [hUniform2, Matrix.det_fromBlocks_zero₂₁]
+  rw [hSubmatrixEq, Matrix.det_fromBlocks_zero₂₁]
   simp
 
 end LocalFrameReduction
 
 open LocalFrameReduction in
 theorem local_frame_reduction : LocalFrameReduction := by
-  intro hB hS hC hV hP A K _ _ _ ρ O n d y p h hdom hy hp hJac hRhoHeight hN
-  obtain ⟨R, _, _, _, _, hFlat3, hOff2, hmax, r, z, hz, hRes2⟩ := hN
+  intro hB hS hC hV hP A K _ _ _ ρ O n d y p h hdom hy hp hpProp hpAux hN
+  obtain ⟨R, _, _, _, _, hIntegralLift, hEvalSmul, hmax, r, z, hz, hRes⟩ := hN
   let B := AdicCompletion (maximalIdeal R) R
   let _ : Algebra ℤ B := Ring.toIntAlgebra B
   let φ : A →+* B := algebraMap A B
@@ -84,40 +84,40 @@ theorem local_frame_reduction : LocalFrameReduction := by
       hmax ▸ Ideal.mem_map_of_mem _ ((IsLocalRing.mem_maximalIdeal _).2 hna)
     rw [hφ] at ha
     exact (IsLocalRing.mem_maximalIdeal _).1 h1 (isUnit_of_map_unit _ _ ha)
-  obtain ⟨F, _, O', ι, ρ', hcomm, hDominant, hcomap⟩ := hV A B K ρ O hdom
-  have hRhoBound2 : ∀ a, ρ' (φ a) = ι (ρ a) := fun a => RingHom.congr_fun hcomm a
-  have hSpan : Ideal.span (Set.range fun i => φ (p i)) = maximalIdeal B := by
-    have hBLe3 : Ideal.map φ (maximalIdeal A) = maximalIdeal B := by
+  obtain ⟨F, _, O', ι, ρ', hcomm, hValSub, hcomap⟩ := hV A B K ρ O hdom
+  have hRhoComm : ∀ a, ρ' (φ a) = ι (ρ a) := fun a => RingHom.congr_fun hcomm a
+  have hSpanMaximal : Ideal.span (Set.range fun i => φ (p i)) = maximalIdeal B := by
+    have hMapMaximal : Ideal.map φ (maximalIdeal A) = maximalIdeal B := by
       rw [AdicCompletion.maximalIdeal_eq_map, ← congrArg (Ideal.map (algebraMap R B)) hmax, Ideal.map_map,
         ← IsScalarTower.algebraMap_eq]
-    rw [← hBLe3, ← hp, Ideal.map_span, ← Set.range_comp]
+    rw [← hMapMaximal, ← hp, Ideal.map_span, ← Set.range_comp]
     rfl
   have hunit : IsUnit (jacobianDet4 δ fun i => φ (p i)) := by
-    have := hJac.map φ
+    have := hpProp.map φ
     rwa [map_derivDet φ d δ hδ] at this
-  obtain ⟨l, hl⟩ := hP B n r δ (fun i => φ (p i)) z hSpan hunit hz
+  obtain ⟨l, hl⟩ := hP B n r δ (fun i => φ (p i)) z hSpanMaximal hunit hz
   let v := O'.valuation.comap ρ'
-  have hAssociatedProd : Associated (φ h) (∏ i, z i) := by rw [hφ]; exact hRes2
-  have hv1 : ∀ a, v a ≤ 1 := fun a => (O'.valuation_le_one_iff _).2 (hDominant.1 a)
+  have hAssociatedProd : Associated (φ h) (∏ i, z i) := by rw [hφ]; exact hRes
+  have hv1 : ∀ a, v a ≤ 1 := fun a => (O'.valuation_le_one_iff _).2 (hValSub.1 a)
   have hz' : ∀ i, v (z i) ≠ 0 ∧ v (z i) < 1 := by
     intro i
-    refine ⟨?_, hDominant.2 (z i) (hz.1 i)⟩
+    refine ⟨?_, hValSub.2 (z i) (hz.1 i)⟩
     obtain ⟨w, hw⟩ := hAssociatedProd
-    have hProdBound : ρ' (∏ i, z i) ≠ 0 := by
-      rw [← hw, map_mul, hRhoBound2]
-      exact mul_ne_zero ((map_ne_zero ι).2 hRhoHeight) ((w.isUnit.map ρ').ne_zero)
-    rw [map_prod, Finset.prod_ne_zero_iff] at hProdBound
-    exact (Valuation.ne_zero_iff O'.valuation).2 (hProdBound i (Finset.mem_univ i))
-  obtain ⟨BoxOutputIndex, hlen, hNonzero, hineq⟩ := hB B O'.ValueGroup v r (δ ∘ l) z (φ h) hv1 hz' hl hAssociatedProd
-  let u : Fin n → A := fun i => Sum.elim (fun m => iterDeriv d ((BoxOutputIndex m).map l) h) (fun c => y c.1)
+    have hProdNeZero : ρ' (∏ i, z i) ≠ 0 := by
+      rw [← hw, map_mul, hRhoComm]
+      exact mul_ne_zero ((map_ne_zero ι).2 hpAux) ((w.isUnit.map ρ').ne_zero)
+    rw [map_prod, Finset.prod_ne_zero_iff] at hProdNeZero
+    exact (Valuation.ne_zero_iff O'.valuation).2 (hProdNeZero i (Finset.mem_univ i))
+  obtain ⟨witnessList, hlen, hNonzero, hineq⟩ := hB B O'.ValueGroup v r (δ ∘ l) z (φ h) hv1 hz' hl hAssociatedProd
+  let u : Fin n → A := fun i => Sum.elim (fun m => iterDeriv d ((witnessList m).map l) h) (fun c => y c.1)
     ((embeddingSumComplEquiv l).symm i)
-  have hul : ∀ m, u (l m) = iterDeriv d ((BoxOutputIndex m).map l) h := by
+  have hul : ∀ m, u (l m) = iterDeriv d ((witnessList m).map l) h := by
     intro m
     simp only [u, ← embeddingSumComplEquiv_inl l m, Equiv.symm_apply_apply, Sum.elim_inl]
   have huc : ∀ c : {i // i ∉ Set.range l}, u c.1 = y c.1 := by
     intro c
     simp only [u, ← embeddingSumComplEquiv_inr l c, Equiv.symm_apply_apply, Sum.elim_inr]
-  have hIndexJ : φ (jacobianDet4 d u) = jacobianDet4 (δ ∘ l) fun m => iterDeriv (δ ∘ l) (BoxOutputIndex m) (φ h) := by
+  have hBinaryEq : φ (jacobianDet4 d u) = jacobianDet4 (δ ∘ l) fun m => iterDeriv (δ ∘ l) (witnessList m) (φ h) := by
     rw [map_derivDet φ d δ hδ]
     refine derivDet_eq_of_dual_coords l δ _ _ (fun m => by rw [hul, map_iterDeriv φ d δ hδ]) ?_
     intro i hi j
@@ -126,21 +126,21 @@ theorem local_frame_reduction : LocalFrameReduction := by
   have hrn : r ≤ n := by simpa using Fintype.card_le_of_embedding l
   refine ⟨u, fun i => ?_, fun h0 => hNonzero ?_, ?_⟩
   · rcases hs : (embeddingSumComplEquiv l).symm i with m | c
-    · exact Or.inr ⟨(BoxOutputIndex m).map l, by simpa using (hlen m).trans_le hrn, by simp [u, hs]⟩
+    · exact Or.inr ⟨(witnessList m).map l, by simpa using (hlen m).trans_le hrn, by simp [u, hs]⟩
     · exact Or.inl ⟨c.1, by simp [u, hs]⟩
   · change O'.valuation (ρ' _) = 0
-    rw [← hIndexJ, hRhoBound2, h0, map_zero, map_zero]
+    rw [← hBinaryEq, hRhoComm, h0, map_zero, map_zero]
   · have hequiv : (O'.valuation.comap ι).IsEquiv O.valuation :=
       Valuation.isEquiv_of_val_le_one fun x => by
         rw [Valuation.comap_apply, ValuationSubring.valuation_le_one_iff,
           ValuationSubring.valuation_le_one_iff, ← hcomap, ValuationSubring.mem_comap]
     rw [← map_prod O.valuation, ← map_prod ρ, ← map_mul O.valuation, ← map_mul ρ]
     refine (hequiv _ _).1 ?_
-    simp only [Valuation.comap_apply, map_mul, ← hRhoBound2, hIndexJ]
-    change v (φ (∏ i, u i)) ≤ v (φ h) * v (jacobianDet4 (δ ∘ l) fun m => iterDeriv (δ ∘ l) (BoxOutputIndex m) (φ h))
+    simp only [Valuation.comap_apply, map_mul, ← hRhoComm, hBinaryEq]
+    change v (φ (∏ i, u i)) ≤ v (φ h) * v (jacobianDet4 (δ ∘ l) fun m => iterDeriv (δ ∘ l) (witnessList m) (φ h))
     rw [map_prod, map_prod, ← (embeddingSumComplEquiv l).prod_comp, Fintype.prod_sum_type]
     simp only [embeddingSumComplEquiv_inl, embeddingSumComplEquiv_inr, hul, huc, map_iterDeriv φ d δ hδ]
-    calc _ ≤ ∏ m, v (iterDeriv (δ ∘ l) (BoxOutputIndex m) (φ h)) :=
+    calc _ ≤ ∏ m, v (iterDeriv (δ ∘ l) (witnessList m) (φ h)) :=
           mul_le_of_le_one_right' (Finset.prod_le_one fun c _ => hv1 _)
       _ ≤ _ := hineq
 

@@ -54,16 +54,16 @@ theorem exists_uniform_root_denominator (R : BivariateRatPolynomial) (hm : R.Mon
       (Int.castRingHom ℚ).range := by
     intro i
     by_cases hi : i ≤ R.natDegree
-    · have auxiliaryBlockCompatibility : i ∈ Finset.range (R.natDegree + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_le hi)
-      exact scaled_eval_reciprocal_mem_int_range (Finset.le_sup (f := fun i => (R.coeff i).natDegree) auxiliaryBlockCompatibility)
+    · have hiMem : i ∈ Finset.range (R.natDegree + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_le hi)
+      exact scaled_eval_reciprocal_mem_int_range (Finset.le_sup (f := fun i => (R.coeff i).natDegree) hiMem)
         (fun j hj => (Finset.dvd_prod_of_mem _ hj).trans
           (Finset.dvd_prod_of_mem (fun i => ∏ j ∈ Finset.range (e + 1),
-            ((R.coeff i).coeff j).den) auxiliaryBlockCompatibility)) hn.ne'
+            ((R.coeff i).coeff j).den) hiMem)) hn.ne'
     · rw [coeff_eq_zero_of_natDegree_lt (not_le.mp hi), eval_zero, mul_zero]
       exact zero_mem _
   have hc : (D : ℚ) * n ^ e ∈ (Int.castRingHom ℚ).range :=
     Subring.mul_mem _ (nat_cast_mem_int_cast_range D) (Subring.pow_mem _ (nat_cast_mem_int_cast_range n) e)
-  have hpPow : (R.map (evalRingHom (1 / (n : ℚ)))).Monic := hm.map _
+  have hMapMonic : (R.map (evalRingHom (1 / (n : ℚ)))).Monic := hm.map _
   have hpd : (R.map (evalRingHom (1 / (n : ℚ)))).natDegree = R.natDegree := hm.natDegree_map _
   have hq : (R.map (evalRingHom (1 / (n : ℚ)))).scaleRoots ((D : ℚ) * n ^ e) ∈
       lifts (Int.castRingHom ℚ) := by
@@ -82,11 +82,11 @@ theorem exists_uniform_root_denominator (R : BivariateRatPolynomial) (hm : R.Mon
         exact one_mem _
       · rw [coeff_eq_zero_of_natDegree_lt h, eval_zero]
         exact zero_mem _
-  obtain ⟨z, hz, -, hFirstMoment⟩ := lifts_and_natDegree_eq_and_monic hq ((monic_scaleRoots_iff _).mpr hpPow)
-  have hRoot5 : aeval ((D : ℚ) * n ^ e * θ) z = 0 := by
+  obtain ⟨z, hz, -, hzMonic⟩ := lifts_and_natDegree_eq_and_monic hq ((monic_scaleRoots_iff _).mpr hMapMonic)
+  have hAevalZero : aeval ((D : ℚ) * n ^ e * θ) z = 0 := by
     rw [aeval_def, ← eval_map, algebraMap_int_eq, hz, scaleRoots_eval_mul, map_evalRingHom_eval,
       hθ, mul_zero]
-  obtain ⟨m, hm'⟩ := isInteger_of_is_root_of_monic hFirstMoment hRoot5
+  obtain ⟨m, hm'⟩ := isInteger_of_is_root_of_monic hzMonic hAevalZero
   exact ⟨m, by simpa using hm'⟩
 
 end RootlessSpecializationReduction

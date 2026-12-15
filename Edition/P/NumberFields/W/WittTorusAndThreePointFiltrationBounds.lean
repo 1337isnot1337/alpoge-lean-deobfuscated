@@ -229,14 +229,14 @@ theorem fin_coord_approx_of_word_congruence (hp : p ≠ 2) (hX : WordCongruenceA
         (by simp)
     (half_pair_word_congruent_single hp t)
   refine ⟨c + 3, hc.mono fun D hD => ?_⟩
-  have controlled_approx_of_same_point := controlled_limit_inverse_torus (TwistedBlockOrbits.coord_up_law_singleton_zero X 0) (TwistedBlockOrbits.finCoord_one X zero_ne_one) D
+  have hOrbitApplied := controlled_limit_inverse_torus (TwistedBlockOrbits.coord_up_law_singleton_zero X 0) (TwistedBlockOrbits.finCoord_one X zero_ne_one) D
       (inverseFrobeniusUnit D t)
   have e : ((inverseFrobeniusUnit D t : (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p) = inverseIterateFrobenius D t := rfl
   have hR : unitAction2 ((X.coordGrading 0).tor p D (inverseFrobeniusUnit D t))⁻¹ • TwistedBlockOrbits.constrainedValue X 0 1 1 =
       X.scale2 D [((basisVector 1 : LevelVector p m), ((inverseFrobeniusUnit D t : (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p))] ⊞₂ X.ζ
           (toFamily2 ((p : ZMod (p ^ (m + 1))) • basisVector 1)) := by
     rw [constrained_value_eq_box_sum X zero_ne_one, one_smul, ValPreservingAut.smul_box, inv_tor_smul_eq_of_cancels_on_steps hZetaCondition, tensor_pow_singleton_basis_one]
-  rw [e, inverse_frobenius_pow, hR] at controlled_approx_of_same_point
+  rw [e, inverse_frobenius_pow, hR] at hOrbitApplied
   have hw : X.scale2 D (inverseFrobeniusWord D [((2⁻¹ : ZMod (p ^ (m + 1))) • (basisVector 1 : LevelVector p m), (t : PrimeFieldClosure p)),
       (-((2⁻¹ : ZMod (p ^ (m + 1))) • basisVector 1), -(t : PrimeFieldClosure p))]) =
       unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D (WittVector.teichmuller p (inverseIterateFrobenius (D + m) (t : PrimeFieldClosure p)))) • X.ζ
@@ -245,7 +245,7 @@ theorem fin_coord_approx_of_word_congruence (hp : p ≠ 2) (hX : WordCongruenceA
     simp [inverseFrobeniusWord, inverseIterateFrobenius]
   rw [hw] at hD
   have key := (hD.box (ControlledApprox.refl2 (X.ζ (toFamily2 ((p : ZMod (p ^ (m + 1))) • basisVector 1))) le_rfl)).trans
-      controlled_approx_of_same_point.symm
+      hOrbitApplied.symm
   refine key.mono (le_of_eq ?_)
   simp only [add_zero, add_div]
 

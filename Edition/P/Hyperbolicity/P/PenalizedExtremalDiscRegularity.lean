@@ -96,8 +96,8 @@ private lemma is_bounded_const {x : ComplexVec N} (hx : x ∈ C.periodPoints2) :
 private lemma disk_functional_const (hF : FormRepresentationInput) (hφ : isScaleInvariantSmooth φ) (ε : ℝ) {x : ComplexVec N} (hx : x ∈ C.periodPoints2) :
     C.auxiliary_structure_of_components δ φ ε (fun _ => x) = 0 := by
   obtain ⟨H, -, hH⟩ := (hF N n C δ φ hφ).1
-  have hEvalEq6 : C.tripleForm δ φ x 0 = 0 := by rw [((hH x hx).2 0)]; simp [realQuadraticForm]
-  simp [MetricCone3.auxiliary_structure_of_components, MetricCone3.weightedGreenEnergy, diskEnergy, projectiveMetricSq, normSq2, hEvalEq6]
+  have hAtZero : C.tripleForm δ φ x 0 = 0 := by rw [((hH x hx).2 0)]; simp [realQuadraticForm]
+  simp [MetricCone3.auxiliary_structure_of_components, MetricCone3.weightedGreenEnergy, diskEnergy, projectiveMetricSq, normSq2, hAtZero]
 
 private lemma projective_deriv_le_of_bounded (hG : GramExistenceAndDeterminantChange) (hC : ConeGeometry3) {x : ComplexVec N} {D : ℝ} (hBoundAt4 : C.hasTangentGrowthBound x D)
     {X : ℂ → ComplexVec N} (hX : C.IsAdmissibleDisc x X) : projectiveMetricSq (X 0) (deriv X 0) ≤ D := by
@@ -150,7 +150,7 @@ private lemma exists_extremal_disk (hH : holomorphicMeanValueAndMontel) (hG : Gr
     · rwa [disk_functional_smul C δ φ hG hF hφ ε hX.1 (inv_ne_zero hc0)]
   choose X hXSpec15 hXZeroNe4 hSeqBound3 using hseq
   set L := (D + A - M + 1) / ε with hL
-  have hXBound5 : ∀ k, diskEnergy (X k) ≤ L := by
+  have hNormSqLe : ∀ k, diskEnergy (X k) ≤ L := by
     intro k
     have h1 := disk_functional_le_sub_energy C δ φ (ε := ε) hG hC hBoundAt4 hA (hXSpec15 k)
     have h2 := hSeqBound3 k
@@ -167,59 +167,59 @@ private lemma exists_extremal_disk (hH : holomorphicMeanValueAndMontel) (hG : Gr
         have h' := (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => by positivity)).1 h.symm i (Finset.mem_univ i)
         simpa using h'
       exact hx.1 this
-  have hBounded3 : ∀ r < 1, ∃ κ : ℝ, ∀ k, ∀ z ∈ closedBall (0 : ℂ) r,
+  have hUniformBound : ∀ r < 1, ∃ κ : ℝ, ∀ k, ∀ z ∈ closedBall (0 : ℂ) r,
       Real.exp (-κ) * normSq2 x ≤ normSq2 (X k z) ∧ normSq2 (X k z) ≤ Real.exp κ * normSq2 x := by
     intro r hr
     obtain ⟨κ, hκ⟩ := NormSqHarnackBound.exists_normSq_harnack_bound (N := N) hE L r hr
     refine ⟨κ, fun k z hz => ?_⟩
-    have := hκ (X k) (hXSpec15 k).1.1 (fun z hz => ((hXSpec15 k).1.2 z hz).1) (hXSpec15 k).2.2 (hXBound5 k) z hz
+    have := hκ (X k) (hXSpec15 k).1.1 (fun z hz => ((hXSpec15 k).1.2 z hz).1) (hXSpec15 k).2.2 (hNormSqLe k) z hz
     rwa [hXZeroNe4 k] at this
   have hb : ∀ r < 1, ∃ K, ∀ k, ∀ z ∈ closedBall (0 : ℂ) r, ‖X k z‖ ≤ K := by
     intro r hr
-    obtain ⟨κ, hκ⟩ := hBounded3 r hr
+    obtain ⟨κ, hκ⟩ := hUniformBound r hr
     exact ⟨Real.sqrt (Real.exp κ * normSq2 x), fun k z hz =>
       (norm_le_sqrt_norm_sq2 _).trans (Real.sqrt_le_sqrt (hκ k z hz).2)⟩
-  obtain ⟨Y, σ, hσ, hYBound7, hconv⟩ :=
+  obtain ⟨Y, σ, hσ, hYSpec, hconv⟩ :=
     VectorDiscNormalFamilies.exists_locally_uniform_subseq_discs hH X (fun k => (hXSpec15 k).1.1) hb
-  have hYMem3 : ∀ z ∈ ball (0 : ℂ) 1, Y z ∈ C.periodPoints2 := by
+  have hYPeriod : ∀ z ∈ ball (0 : ℂ) 1, Y z ∈ C.periodPoints2 := by
     intro z hz
     have ht : Tendsto (fun k => X (σ k) z) atTop (𝓝 (Y z)) := hconv.tendsto_at hz
-    obtain ⟨κ, hκ⟩ := hBounded3 ‖z‖ (by simpa using hz)
-    have hSqAux : Continuous (normSq2 : ComplexVec N → ℝ) := by unfold normSq2; fun_prop
-    have hLow4 : Real.exp (-κ) * normSq2 x ≤ normSq2 (Y z) :=
-      ge_of_tendsto ((hSqAux.tendsto _).comp ht)
+    obtain ⟨κ, hκ⟩ := hUniformBound ‖z‖ (by simpa using hz)
+    have hContNormSq : Continuous (normSq2 : ComplexVec N → ℝ) := by unfold normSq2; fun_prop
+    have hExpLower : Real.exp (-κ) * normSq2 x ≤ normSq2 (Y z) :=
+      ge_of_tendsto ((hContNormSq.tendsto _).comp ht)
         (Eventually.of_forall fun k => (hκ (σ k) z (by simp)).1)
     refine ⟨fun h0 => ?_, fun j => ?_⟩
-    · rw [h0, norm_sq_zero] at hLow4
+    · rw [h0, norm_sq_zero] at hExpLower
       have : 0 < Real.exp (-κ) * normSq2 x := by positivity
       linarith
-    · have hRealization : Continuous fun y : ComplexVec N => MvPolynomial.eval y (C.eqn j) := MvPolynomial.continuous_eval _
-      exact tendsto_nhds_unique ((hRealization.tendsto _).comp ht)
+    · have hContEval : Continuous fun y : ComplexVec N => MvPolynomial.eval y (C.eqn j) := MvPolynomial.continuous_eval _
+      exact tendsto_nhds_unique ((hContEval.tendsto _).comp ht)
         (tendsto_const_nhds.congr fun k => (((hXSpec15 (σ k)).1.2 z hz).2 j).symm)
-  obtain ⟨hYAux3, hZeros⟩ := DiscLimitEstimates.disc_limit_and_frequent_upper_bound hG hF hD C δ φ hφ x ε L hε
-    (fun k => X (σ k)) (fun k => hXSpec15 (σ k)) (fun k => hXZeroNe4 (σ k)) (fun k => hXBound5 (σ k)) Y hYBound7 hYMem3 hconv
-  have hSmallProd : M ≤ C.auxiliary_structure_of_components δ φ ε Y := by
+  obtain ⟨hLimit, hZeros⟩ := DiscLimitEstimates.disc_limit_and_frequent_upper_bound hG hF hD C δ φ hφ x ε L hε
+    (fun k => X (σ k)) (fun k => hXSpec15 (σ k)) (fun k => hXZeroNe4 (σ k)) (fun k => hNormSqLe (σ k)) Y hYSpec hYPeriod hconv
+  have hMLe : M ≤ C.auxiliary_structure_of_components δ φ ε Y := by
     refine le_of_forall_pos_lt_add fun θ hθ => ?_
     obtain ⟨K, hK⟩ := exists_nat_gt (2 / θ)
-    obtain ⟨k, hk, hkBound2⟩ := ((hZeros (θ / 2) (half_pos hθ)).and_eventually (eventually_ge_atTop K)).exists
+    obtain ⟨k, hk, hkBound⟩ := ((hZeros (θ / 2) (half_pos hθ)).and_eventually (eventually_ge_atTop K)).exists
     have h1 := hSeqBound3 (σ k)
-    have hSigma8 : (K : ℝ) ≤ σ k := by exact_mod_cast hkBound2.trans (hσ.id_le k)
+    have hKLeSigma : (K : ℝ) ≤ σ k := by exact_mod_cast hkBound.trans (hσ.id_le k)
     have h2 : 1 / ((σ k : ℝ) + 1) < θ / 2 := by
       rw [div_lt_iff₀ (by positivity)]
       have : 2 / θ < (σ k : ℝ) + 1 := by linarith
       rw [div_lt_iff₀ hθ] at this
       linarith
     linarith
-  exact ⟨Y, hYAux3, fun Z hDataZ => (le_csSup hbdd ⟨Z, hDataZ, rfl⟩).trans hSmallProd⟩
+  exact ⟨Y, hLimit, fun Z hZMem => (le_csSup hbdd ⟨Z, hZMem, rfl⟩).trans hMLe⟩
 
 end MetricCone3
 
 theorem right_regularity_condition : SmallPenaltyMaximizerExistenceStep := by
-  intro hH hG hC hF hE hD hT N n C δ φ x D hφ hx hBoundAt4 hBAux7 η hη
-  obtain ⟨A, hA⟩ := WeightedGreenEnergyBounds.exists_disk_functional_lower_bound hG hC hF hD hT C δ φ hφ x hBAux7
-  have hLimit4 : ∀ ε : ℝ, 0 < ε → ∃ X, C.isExtremalDisk δ φ ε x X := fun ε hε =>
+  intro hH hG hC hF hE hD hT N n C δ φ x D hφ hx hBoundAt4 hBound η hη
+  obtain ⟨A, hA⟩ := WeightedGreenEnergyBounds.exists_disk_functional_lower_bound hG hC hF hD hT C δ φ hφ x hBound
+  have hExistsX : ∀ ε : ℝ, 0 < ε → ∃ X, C.isExtremalDisk δ φ ε x X := fun ε hε =>
     exists_extremal_disk C δ φ hH hG hC hF hE hD hφ hx hBoundAt4 hA hε
-  choose! scaleOf hXe using hLimit4
+  choose! scaleOf hXe using hExistsX
   set e : ℕ → ℝ := fun k => η / 2 / 2 ^ k with heDef2
   have he : ∀ k, 0 < e k := fun k => by positivity
   have hHalve : ∀ k, e (k + 1) = e k / 2 := fun k => by simp only [heDef2, pow_succ]; ring
@@ -230,7 +230,7 @@ theorem right_regularity_condition : SmallPenaltyMaximizerExistenceStep := by
   have haBound : ∀ k, a k ≤ D + A := fun k => by
     have := disk_functional_le_sub_energy C δ φ (ε := e k) hG hC hBoundAt4 hA (hXe (e k) (he k)).1
     nlinarith [disk_energy_nonneg (scaleOf (e k)), he k]
-  have hStep17 : ∀ k, a k + e k / 2 * diskEnergy (scaleOf (e k)) ≤ a (k + 1) := fun k => by
+  have hIncrease : ∀ k, a k + e k / 2 * diskEnergy (scaleOf (e k)) ≤ a (k + 1) := fun k => by
     have := (hXe (e (k + 1)) (he (k + 1))).2 _ (hXe (e k) (he k)).1
     simp only [haDef, MetricCone3.auxiliary_structure_of_components, hHalve] at this ⊢
     linarith
@@ -246,13 +246,13 @@ theorem right_regularity_condition : SmallPenaltyMaximizerExistenceStep := by
     rw [div_lt_iff₀ (by positivity)] at hm
     linarith [hLinearGrowth m, haBound m, ha0 0]
   obtain ⟨k, hk⟩ := hk
-  have heAux4 : e k ≤ η / 2 := by
+  have heLe : e k ≤ η / 2 := by
     simp only [heDef2]
     rw [div_le_iff₀ (by positivity)]
     have : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ (by norm_num)
     nlinarith
   refine ⟨e k, he k, scaleOf (e k), hXe (e k) (he k), ?_, ?_⟩
-  · have := hStep17 k
+  · have := hIncrease k
     nlinarith
   · have h1 := projective_deriv_le_of_bounded C hG hC hBoundAt4 (hXe (e k) (he k)).1
     have h2 := ha0 k

@@ -35,13 +35,13 @@ theorem large_prime_sq_shift_unique {m t p i i' : ℕ} (ht : 100 ≤ t) (hp : t 
     rwa [Nat.add_sub_add_left] at this
   have hle : p ^ 2 ≤ i' - i := Nat.le_of_dvd (by omega) hd
   generalize hP : p ^ 2 = P at hle
-  have hPAux : P < t := by omega
+  have hPLt : P < t := by omega
   have hsq : t * t < 10 * p * (10 * p) := Nat.mul_lt_mul'' hp hp
   have : 100 * t ≤ t * t := Nat.mul_le_mul_right t ht
-  rw [← hP] at hPAux
+  rw [← hP] at hPLt
   nlinarith
 
-theorem quotient_le_sq_of_radical_bound (J q M R : ℕ) (c x : ℝ) (hc : 0 < c) (hx : 0 < x) (hQPos3 : q * R ≤ M)
+theorem quotient_le_sq_of_radical_bound (J q M R : ℕ) (c x : ℝ) (hc : 0 < c) (hx : 0 < x) (hqRLe : q * R ≤ M)
     (hR : c * x ^ ((J : ℝ) - 1 - 1 / 2) ≤ R) (hM : (M : ℝ) ≤ (4 * x) ^ J)
     (hC : (4 : ℝ) ^ J / c ≤ Real.sqrt x) : (q : ℝ) ≤ x ^ 2 := by
   have hy : 0 < x ^ ((J : ℝ) - 1 - 1 / 2) := Real.rpow_pos_of_pos hx _
@@ -52,7 +52,7 @@ theorem quotient_le_sq_of_radical_bound (J q M R : ℕ) (c x : ℝ) (hc : 0 < c)
     rw [e1, ← Real.rpow_add hx, ← Real.rpow_natCast]
     congr 1
     ring
-  have hQRLeM : (q : ℝ) * R ≤ M := by exact_mod_cast hQPos3
+  have hQRLeM : (q : ℝ) * R ≤ M := by exact_mod_cast hqRLe
   have h1 : (q : ℝ) * c * x ^ ((J : ℝ) - 1 - 1 / 2) ≤
       4 ^ J * (x * Real.sqrt x) * x ^ ((J : ℝ) - 1 - 1 / 2) :=
     calc (q : ℝ) * c * x ^ ((J : ℝ) - 1 - 1 / 2) = q * (c * x ^ ((J : ℝ) - 1 - 1 / 2)) := by ring
@@ -77,49 +77,48 @@ end PrimeSquarePatternReduction
 
 open PrimeSquarePatternReduction in
 theorem prime_square_witnesses_of_run_bounds : PrimeSquarePatternReduction := by
-  intro hBaseCondition hSBound2 hAddStep hConjEq hInvariant k hk
+  intro hBaseCondition hSBound hAddStep hConjEq hInvariant k hk
   set J := 60 * k with hJDef2
   have hJ1 : 1 ≤ J := by omega
-  have hLogM3 : (J : ℝ) = 60 * k := by rw [hJDef2]; push_cast; ring
-  have hCast : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hJCast : (J : ℝ) = 60 * k := by rw [hJDef2]; push_cast; ring
+  have hOneLeK : (1 : ℝ) ≤ k := by exact_mod_cast hk
   obtain ⟨c, hc, mem_radical_of_le⟩ := hAddStep J hJ1 (1 / 2) (by norm_num)
   refine ⟨⌈((4 : ℝ) ^ J / c) ^ 2⌉₊ + 1, J ^ 2 + 100, ?_⟩
-  intro x t m hx ht hxm hHalfBound hApplication
+  intro x t m hx ht hxm hPrem hApplication
   have hx1 : 1 ≤ x := by omega
-  have hHundredLe : 100 ≤ t := le_trans (Nat.le_add_left 100 (J ^ 2)) ht
+  have hHundredLeT : 100 ≤ t := le_trans (Nat.le_add_left 100 (J ^ 2)) ht
   have htm : t < m := nonsquarefree_run_length_lt_start m t (by omega) hApplication
   classical
   set S : Finset ℕ := (Finset.Icc 1 t).filter
     (fun i => ∃ p : ℕ, p.Prime ∧ t < 10 * p ∧ p ^ 2 ∣ m + i) with hS
-  have hCardS : (t : ℝ) ≤ 7 * S.card := by
+  have hTLeCard : (t : ℝ) ≤ 7 * S.card := by
     have h := hBaseCondition m t (by omega) hApplication
-    have hLevelSet : {i : ℕ | 1 ≤ i ∧ i ≤ t ∧ ∃ p : ℕ, p.Prime ∧ t < 10 * p ∧ p ^ 2 ∣ m + i} = ↑S := by
+    have hSetEq : {i : ℕ | 1 ≤ i ∧ i ≤ t ∧ ∃ p : ℕ, p.Prime ∧ t < 10 * p ∧ p ^ 2 ∣ m + i} = ↑S := by
       ext i
       simp [hS, and_assoc]
-    rwa [hLevelSet, Set.ncard_coe_finset] at h
-  have hSpMem : ∀ i ∈ S, 1 ≤ i ∧ i ≤ t := fun i hi => Finset.mem_Icc.mp (Finset.mem_filter.mp hi).1
-  have hPrimeSqDvd : ∀ i ∈ S, ∃ p : ℕ, p.Prime ∧ t < 10 * p ∧ p ^ 2 ∣ m + i :=
+    rwa [hSetEq, Set.ncard_coe_finset] at h
+  have hSRange : ∀ i ∈ S, 1 ≤ i ∧ i ≤ t := fun i hi => Finset.mem_Icc.mp (Finset.mem_filter.mp hi).1
+  have hSPrime : ∀ i ∈ S, ∃ p : ℕ, p.Prime ∧ t < 10 * p ∧ p ^ 2 ∣ m + i :=
     fun i hi => (Finset.mem_filter.mp hi).2
-  choose! P hPp hPAux hNatDegEq using hPrimeSqDvd
-  have hInjective21 : Set.InjOn P ↑S := by
+  choose! P hPp hPLt hDvd49 using hSPrime
+  have hPInj : Set.InjOn P ↑S := by
     intro i hi i' hi' he
-    have hDivUpper := hSpMem i hi
-    have hSpMemAux := hSpMem i' hi'
-    exact large_prime_sq_shift_unique hHundredLe (hPAux i hi) hDivUpper.1 hDivUpper.2 hSpMemAux.1 hSpMemAux.2
-        (hNatDegEq i hi) (he ▸ hNatDegEq i' hi')
-  obtain ⟨b, hNotMem2, hPrimeExists⟩ := hConjEq J t S hJ1 (le_trans (Nat.le_add_right _ _) ht) hSpMem hCardS
+    have hSpI := hSRange i hi
+    have hSpIPrime := hSRange i' hi'
+    exact large_prime_sq_shift_unique hHundredLeT (hPLt i hi) hSpI.1 hSpI.2 hSpIPrime.1 hSpIPrime.2 (hDvd49 i hi) (he ▸ hDvd49 i' hi')
+  obtain ⟨b, hBSubset, hBCard2⟩ := hConjEq J t S hJ1 (le_trans (Nat.le_add_right _ _) ht) hSRange hTLeCard
   set B := S.filter (fun i => b < i ∧ i ≤ b + J)
   have hBS : B ⊆ S := Finset.filter_subset _ _
-  have hBCard : 4 * k ≤ B.card := by
+  have hFourKLe : 4 * k ≤ B.card := by
     have h : ((4 * k : ℕ) : ℝ) ≤ B.card := by
-      rw [hLogM3] at hPrimeExists
+      rw [hJCast] at hBCard2
       push_cast
       linarith
     exact_mod_cast h
   set s := B.image P with hs
-  have hInjSub : Set.InjOn P ↑B := Set.InjOn.mono (Finset.coe_subset.mpr hBS) hInjective21
-  have hscard : s.card = B.card := Finset.card_image_of_injOn hInjSub
-  have hPrime13 : ∀ p ∈ s, p.Prime := by
+  have hPInjB : Set.InjOn P ↑B := Set.InjOn.mono (Finset.coe_subset.mpr hBS) hPInj
+  have hscard : s.card = B.card := Finset.card_image_of_injOn hPInjB
+  have hSPrime2 : ∀ p ∈ s, p.Prime := by
     intro p hp
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hp
     exact hPp i (hBS hi)
@@ -127,14 +126,14 @@ theorem prime_square_witnesses_of_run_bounds : PrimeSquarePatternReduction := by
   have hMPos : 0 < M := Finset.prod_pos fun j hj => by
     have := (Finset.mem_Ioc.mp hj).1
     omega
-  have hSquarefree4 : Squarefree (∏ p ∈ s, p) := by
-    refine Finset.squarefree_prod_of_pairwise_isCoprime (fun p hp p' hp' hNonzero => ?_)
-      (fun p hp => (hPrime13 p hp).squarefree)
-    exact Nat.coprime_iff_isRelPrime.mp ((Nat.coprime_primes (hPrime13 p hp) (hPrime13 p' hp')).mpr hNonzero)
+  have hSqfreeProd : Squarefree (∏ p ∈ s, p) := by
+    refine Finset.squarefree_prod_of_pairwise_isCoprime (fun p hp p' hp' hNe => ?_)
+      (fun p hp => (hSPrime2 p hp).squarefree)
+    exact Nat.coprime_iff_isRelPrime.mp ((Nat.coprime_primes (hSPrime2 p hp) (hSPrime2 p' hp')).mpr hNe)
   have hqdvd : (∏ p ∈ s, p) ^ 2 ∣ M := by
-    rw [← Finset.prod_pow, hs, Finset.prod_image hInjSub]
+    rw [← Finset.prod_pow, hs, Finset.prod_image hPInjB]
     calc ∏ i ∈ B, P i ^ 2 ∣ ∏ i ∈ B, (m + i) :=
-          Finset.prod_dvd_prod_of_dvd _ _ (fun i hi => hNatDegEq i (hBS hi))
+          Finset.prod_dvd_prod_of_dvd _ _ (fun i hi => hDvd49 i (hBS hi))
       _ = ∏ j ∈ B.image (fun i => m + i), j :=
           by rw [Finset.prod_image (fun i _ i' _ h => Nat.add_left_cancel h)]
       _ ∣ M := by
@@ -143,9 +142,9 @@ theorem prime_square_witnesses_of_run_bounds : PrimeSquarePatternReduction := by
           have := (Finset.mem_filter.mp hi).2
           rw [Finset.mem_Ioc]
           omega
-  have hMemRadical := mem_radical_of_le (m + b) (by omega)
-  have hQPos3 := hSBound2 M _ hMPos hSquarefree4 hqdvd
-  have hSizeBound : (M : ℝ) ≤ (4 * x) ^ J := by
+  have hRadical := mem_radical_of_le (m + b) (by omega)
+  have hqRLe := hSBound M _ hMPos hSqfreeProd hqdvd
+  have hMLe : (M : ℝ) ≤ (4 * x) ^ J := by
     have h : M ≤ (4 * x) ^ J :=
       calc M ≤ (m + b + J) ^ J := by
             have h := Finset.prod_le_pow_card (Finset.Ioc (m + b) (m + b + J)) (fun j => j) (m + b + J)
@@ -153,25 +152,25 @@ theorem prime_square_witnesses_of_run_bounds : PrimeSquarePatternReduction := by
             simpa using h
         _ ≤ (4 * x) ^ J := Nat.pow_le_pow_left (by omega) J
     exact_mod_cast h
-  have hExp : (0 : ℝ) ≤ (J : ℝ) - 1 - 1 / 2 := by rw [hLogM3]; linarith
-  have hxFamily : (x : ℝ) ≤ ((m + b : ℕ) : ℝ) := by exact_mod_cast (by omega : x ≤ m + b)
-  have hRadicalLower : c * (x : ℝ) ^ ((J : ℝ) - 1 - 1 / 2) ≤ abcRadical M :=
-    le_trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (Nat.cast_nonneg _) hxFamily hExp) hc.le) hMemRadical
-  have hCx : (4 : ℝ) ^ J / c ≤ Real.sqrt x := by
+  have hExpNonneg : (0 : ℝ) ≤ (J : ℝ) - 1 - 1 / 2 := by rw [hJCast]; linarith
+  have hXLe : (x : ℝ) ≤ ((m + b : ℕ) : ℝ) := by exact_mod_cast (by omega : x ≤ m + b)
+  have hLowerBound : c * (x : ℝ) ^ ((J : ℝ) - 1 - 1 / 2) ≤ abcRadical M :=
+    le_trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (Nat.cast_nonneg _) hXLe hExpNonneg) hc.le) hRadical
+  have hPowDivLe : (4 : ℝ) ^ J / c ≤ Real.sqrt x := by
     rw [Real.le_sqrt (by positivity) (by positivity)]
     have h1 := Nat.le_ceil (((4 : ℝ) ^ J / c) ^ 2)
     have h2 : ((⌈((4 : ℝ) ^ J / c) ^ 2⌉₊ + 1 : ℕ) : ℝ) ≤ x := by exact_mod_cast hx
     push_cast at h2
     linarith
   have hq : ((∏ p ∈ s, p : ℕ) : ℝ) ≤ (x : ℝ) ^ 2 :=
-    quotient_le_sq_of_radical_bound J _ M (abcRadical M) c x hc (by positivity) hQPos3 hRadicalLower hSizeBound hCx
+    quotient_le_sq_of_radical_bound J _ M (abcRadical M) c x hc (by positivity) hqRLe hLowerBound hMLe hPowDivLe
   have hq' : ∏ p ∈ s, p ≤ x ^ 2 := by exact_mod_cast hq
-  obtain ⟨u, hus, hucard, huFourth⟩ :=
-    hInvariant s k (hscard ▸ hBCard) (fun p hp => (hPrime13 p hp).one_lt.le)
+  obtain ⟨u, hus, hucard, hUProp⟩ :=
+    hInvariant s k (hscard ▸ hFourKLe) (fun p hp => (hSPrime2 p hp).one_lt.le)
   have hu2 : (∏ p ∈ u, p) ^ 2 ≤ x := by
     have h : ((∏ p ∈ u, p) ^ 2) ^ 2 ≤ x ^ 2 := by
       rw [← pow_mul]
-      exact le_trans huFourth hq'
+      exact le_trans hUProp hq'
     exact (Nat.pow_le_pow_iff_left two_ne_zero).mp h
   set e := u.orderEmbOfFin hucard
   have hex : ∀ j : Fin k, ∃ i ∈ B, P i = e j :=
@@ -188,7 +187,7 @@ theorem prime_square_witnesses_of_run_bounds : PrimeSquarePatternReduction := by
     exact hPp _ (hBS (hIB j))
   · intro j
     rw [← hIP j]
-    exact hPAux _ (hBS (hIB j))
+    exact hPLt _ (hBS (hIB j))
   · calc ∏ j, e j ^ 2 = ∏ p ∈ u, p ^ 2 := by
           conv_rhs => rw [← u.image_orderEmbOfFin_univ hucard]
           rw [Finset.prod_image (fun a _ a' _ h => e.injective h)]
@@ -199,6 +198,6 @@ theorem prime_square_witnesses_of_run_bounds : PrimeSquarePatternReduction := by
     have h : m + b + 1 + (I j - b - 1) = m + I j := by omega
     dsimp only
     rw [h, ← hIP j]
-    exact hNatDegEq _ (hBS (hIB j))
+    exact hDvd49 _ (hBS (hIB j))
 
 end ArithmeticCore.ExplicitTowerInstances

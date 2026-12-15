@@ -45,7 +45,7 @@ theorem specialized_log_deriv_det : TriangularLogDerivativeDeterminant := by
       val_mul9 z ((hA i).2.2 i) (hA i).2.1,
       val_inv3 z (hA i).1 (hA i).2.1]
   · intro s i hlt
-    have hZeroTerm : D s (a i) = 0 := (hD i (a i) (hmem i)).2 s hlt
-    rw [Matrix.of_apply, hZeroTerm, val_zero4, zero_div]
+    have hDZero : D s (a i) = 0 := (hD i (a i) (hmem i)).2 s hlt
+    rw [Matrix.of_apply, hDZero, val_zero4, zero_div]
 
 end ArithmeticResults.Curves2

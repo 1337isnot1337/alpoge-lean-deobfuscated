@@ -37,17 +37,17 @@ private lemma log_height_pair_minors_le {K : Type} [Field K] [AdmissibleAbsValue
   let x : Equiv.Perm (Fin s) × Fin 2 → K := fun p => T (cs p.2 ∘ p.1)
   let A : Fin 2 × (Equiv.Perm (Fin s) × Fin 2) → K :=
     fun q => if q.1 = q.2.2 then ((Equiv.Perm.sign q.2.1 : ℤ) : K) else 0
-  have hDetAux4 : ∀ j, (Matrix.of fun i k => r i (cs j k)).det = ∑ p, A (j, p) * x p := by
+  have hDetSum : ∀ j, (Matrix.of fun i k => r i (cs j k)).det = ∑ p, A (j, p) * x p := by
     intro j
     rw [← Matrix.det_transpose, Matrix.det_apply', Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun σ _ => ?_
     simp [A, x, T, ite_mul]
-  have thetaLevel : ![(Matrix.of fun i k => r i (c₀ k)).det, (Matrix.of fun i k => r i (c₁ k)).det] =
+  have hDetVec : ![(Matrix.of fun i k => r i (c₀ k)).det, (Matrix.of fun i k => r i (c₁ k)).det] =
       fun j => ∑ p, A (j, p) * x p := by
     funext j
     fin_cases j
-    · simpa [cs] using hDetAux4 0
-    · simpa [cs] using hDetAux4 1
+    · simpa [cs] using hDetSum 0
+    · simpa [cs] using hDetSum 1
   have hA : logHeight A = 0 := by
     refine log_height_eq_zero_of_cube_eq_self A (funext fun q => ?_)
     simp only [Pi.pow_apply, A]
@@ -60,7 +60,7 @@ private lemma log_height_pair_minors_le {K : Type} [Field K] [AdmissibleAbsValue
     linarith
   have hcard : Nat.card (Equiv.Perm (Fin s) × Fin 2) = s.factorial * 2 := by
     simp [Nat.card_eq_fintype_card, Fintype.card_perm]
-  rw [thetaLevel]
+  rw [hDetVec]
   have := logHeight_linearMap_apply_le A x
   rw [hcard, hA] at this
   push_cast at this
@@ -99,9 +99,9 @@ private lemma exists_injective_minor_det_ne_zero {L β : Type} [Field L] [Fintyp
   have htop : Submodule.span L (Set.range A.col) = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
     rw [← Matrix.rank_eq_finrank_span_cols, hrank, Module.finrank_fin_fun]
-  obtain ⟨κ, a, ha, homogeneous_eq_span_variable_pow, hli⟩ := exists_linearIndependent' L A.col
-  rw [htop] at homogeneous_eq_span_variable_pow
-  let bs : Basis κ L (Fin s → L) := Basis.mk hli (by rw [homogeneous_eq_span_variable_pow])
+  obtain ⟨κ, a, ha, hSpanEq, hli⟩ := exists_linearIndependent' L A.col
+  rw [htop] at hSpanEq
+  let bs : Basis κ L (Fin s → L) := Basis.mk hli (by rw [hSpanEq])
   let e : κ ≃ Fin s := bs.indexEquiv (Pi.basisFun L (Fin s))
   refine ⟨a ∘ e.symm, ha.comp e.symm.injective, ?_⟩
   have hcol : LinearIndependent L (Matrix.of fun i k => r i ((a ∘ e.symm) k)).col := by
@@ -120,86 +120,86 @@ theorem exists_rational_basis_bounded_height {F L α β : Type} [Field F] [Numbe
       ∀ i b, finrank F L * logHeight₁ (w i b) ≤ s * h + s ^ 2 * finrank ℚ L := by
   classical
   haveI : FiniteDimensional F L := Module.Finite.of_restrictScalars_finite ℚ F L
-  obtain ⟨κ, a, ha, hSpan, hli⟩ := exists_linearIndependent' L v
+  obtain ⟨κ, a, ha, hSpanEq2, hli⟩ := exists_linearIndependent' L v
   haveI : Finite κ := Finite.of_injective a ha
   set s := Nat.card κ
   let e : κ ≃ Fin s := Finite.equivFin κ
   let r : Fin s → β → L := fun i => v (a (e.symm i))
-  have hrIndependent : LinearIndependent L r := hli.comp e.symm e.symm.injective
-  have hrSpan : Submodule.span L (Set.range r) = Submodule.span L (Set.range v) := by
-    rw [← hSpan]
+  have hRLinIndep : LinearIndependent L r := hli.comp e.symm e.symm.injective
+  have hSpanREq : Submodule.span L (Set.range r) = Submodule.span L (Set.range v) := by
+    rw [← hSpanEq2]
     congr 1
     ext y
     simp only [Set.mem_range, Function.comp_apply, r]
     exact ⟨fun ⟨i, hi⟩ => ⟨e.symm i, hi⟩, fun ⟨k, hk⟩ => ⟨e k, by simpa using hk⟩⟩
-  have hr0 : ∀ i, r i ≠ 0 := fun i => hrIndependent.ne_zero i
-  obtain ⟨c, hc, hN⟩ := exists_injective_minor_det_ne_zero r hrIndependent
+  have hr0 : ∀ i, r i ≠ 0 := fun i => hRLinIndep.ne_zero i
+  obtain ⟨c, hc, hN⟩ := exists_injective_minor_det_ne_zero r hRLinIndep
   let Mat : Matrix (Fin s) β L := Matrix.of r
   let N : Matrix (Fin s) (Fin s) L := Matrix.of fun i k => r i (c k)
   let W : Matrix (Fin s) β L := Matrix.of fun j b => N.cramer (fun i => r i b) j / N.det
-  have hNSpec2 : IsUnit N.det := isUnit_iff_ne_zero.2 hN
-  have hSubschemeNoetherian : N * W = Mat := by
+  have hNDetUnit : IsUnit N.det := isUnit_iff_ne_zero.2 hN
+  have hNW : N * W = Mat := by
     ext i b
     have hc := congrFun (Matrix.mulVec_cramer N (fun i => r i b)) i
     simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at hc
     simp only [Matrix.mul_apply, W, Mat, Matrix.of_apply, mul_div_assoc', ← Finset.sum_div, hc]
     exact mul_div_cancel_left₀ _ hN
-  have hInvFactor : W = N⁻¹ * Mat := by
-    rw [← hSubschemeNoetherian]
-    exact (Matrix.nonsing_inv_mul_cancel_left N W hNSpec2).symm
+  have hWEq : W = N⁻¹ * Mat := by
+    rw [← hNW]
+    exact (Matrix.nonsing_inv_mul_cancel_left N W hNDetUnit).symm
   have hfix : ∀ τ : L ≃ₐ[F] L, ∀ j b, τ (W j b) = W j b := by
     intro τ
     have hQ : ∀ i, ∃ q : Fin s → L, ∑ k, q k • r k = fun b => τ (r i b) := by
       intro i
       obtain ⟨a', ha'⟩ := hWitness τ (a (e.symm i))
       have hmem : (fun b => τ (r i b)) ∈ Submodule.span L (Set.range r) := by
-        rw [hrSpan]
+        rw [hSpanREq]
         exact Submodule.subset_span ⟨a', funext fun b => (ha' b).symm⟩
       exact (Submodule.mem_span_range_iff_exists_fun L).1 hmem
     choose Q hQ using hQ
-    have hLinear2 : ∀ i b, τ (r i b) = ∑ k, Q i k * r k b := fun i b => by
+    have hTauR : ∀ i b, τ (r i b) = ∑ k, Q i k * r k b := fun i b => by
       rw [← congrFun (hQ i) b]
       simp [Finset.sum_apply]
-    let qMap : Matrix (Fin s) (Fin s) L := Matrix.of Q
-    have hTauEq : N.map τ = qMap * N := by
+    let qMat : Matrix (Fin s) (Fin s) L := Matrix.of Q
+    have hNMapTau : N.map τ = qMat * N := by
       ext i k
-      simp [N, qMap, Matrix.mul_apply, hLinear2]
-    have hMatMap : Mat.map τ = qMap * Mat := by
+      simp [N, qMat, Matrix.mul_apply, hTauR]
+    have hMatMap : Mat.map τ = qMat * Mat := by
       ext i b
-      simp [Mat, qMap, Matrix.mul_apply, hLinear2]
+      simp [Mat, qMat, Matrix.mul_apply, hTauR]
     have hMapMul2 : N.map τ * W.map τ = Mat.map τ := by
       ext i b
-      rw [← hSubschemeNoetherian]
+      rw [← hNW]
       simp [Matrix.mul_apply, map_sum, map_mul]
-    have hDetAux4 : IsUnit (N.map τ).det := by
+    have hDetSum : IsUnit (N.map τ).det := by
       have : (N.map τ).det = τ N.det := by
         simpa using (RingHom.map_det (τ : L →+* L) N).symm
       rw [this]
       exact isUnit_iff_ne_zero.2 ((map_ne_zero τ).2 hN)
     have hW : W.map τ = W := by
       have h2 : N.map τ * W.map τ = N.map τ * W := by
-        rw [hMapMul2, hMatMap, hTauEq, Matrix.mul_assoc, hSubschemeNoetherian]
-      rw [← Matrix.nonsing_inv_mul_cancel_left (N.map τ) (W.map τ) hDetAux4, h2,
-        Matrix.nonsing_inv_mul_cancel_left (N.map τ) W hDetAux4]
+        rw [hMapMul2, hMatMap, hNMapTau, Matrix.mul_assoc, hNW]
+      rw [← Matrix.nonsing_inv_mul_cancel_left (N.map τ) (W.map τ) hDetSum, h2,
+        Matrix.nonsing_inv_mul_cancel_left (N.map τ) W hDetSum]
     intro j b
     simpa using congrFun (congrFun hW j) b
-  have hCoeffMem18 : ∀ j b, W j b ∈ Set.range (algebraMap F L) := fun j b =>
+  have hWRange : ∀ j b, W j b ∈ Set.range (algebraMap F L) := fun j b =>
     (IsGalois.mem_range_algebraMap_iff_fixed _).2 fun τ => hfix τ j b
-  choose w hw using hCoeffMem18
+  choose w hw using hWRange
   refine ⟨s, w, ?_, ?_, ?_⟩
   · simpa using Fintype.card_le_of_injective c hc
   ·
-    have hFun : (fun i b => algebraMap F L (w i b)) = fun j b => W j b := by
+    have hWEqFun : (fun i b => algebraMap F L (w i b)) = fun j b => W j b := by
       funext i b
       exact hw i b
-    rw [hFun, ← hrSpan]
+    rw [hWEqFun, ← hSpanREq]
     apply le_antisymm
     · rw [Submodule.span_le]
       rintro _ ⟨j, rfl⟩
       show (fun b => W j b) ∈ (Submodule.span L (Set.range r) : Set (β → L))
       have : (fun b => W j b) = ∑ k, N⁻¹ j k • r k := by
         funext b
-        rw [hInvFactor]
+        rw [hWEq]
         simp [Matrix.mul_apply, Finset.sum_apply, Mat]
       rw [this]
       exact Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, rfl⟩)
@@ -208,7 +208,7 @@ theorem exists_rational_basis_bounded_height {F L α β : Type} [Field F] [Numbe
       show r i ∈ (Submodule.span L (Set.range fun j b => W j b) : Set (β → L))
       have : r i = ∑ k, N i k • fun b => W k b := by
         funext b
-        have := congrFun (congrFun hSubschemeNoetherian i) b
+        have := congrFun (congrFun hNW i) b
         simp only [Matrix.mul_apply, Mat, Matrix.of_apply] at this
         simp [Finset.sum_apply, this]
       rw [this]
@@ -227,10 +227,10 @@ theorem exists_rational_basis_bounded_height {F L α β : Type} [Field F] [Numbe
     have hsum : ∑ i, logHeight (r i) ≤ s * h := by
       calc ∑ i, logHeight (r i) ≤ ∑ _i : Fin s, h := Finset.sum_le_sum fun i _ => hh _
         _ = s * h := by simp
-    have hlog := log_factorial_mul_two_le_sq hs
+    have hWeightAux := log_factorial_mul_two_le_sq hs
     rw [totalWeight_eq_finrank]
     have : (finrank ℚ L : ℝ) * Real.log (s.factorial * 2) ≤ finrank ℚ L * s ^ 2 :=
-      mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg _)
+      mul_le_mul_of_nonneg_left hWeightAux (Nat.cast_nonneg _)
     linarith
 
 end ArithmeticResults.LogCotangent2.CoefficientHeightReduction

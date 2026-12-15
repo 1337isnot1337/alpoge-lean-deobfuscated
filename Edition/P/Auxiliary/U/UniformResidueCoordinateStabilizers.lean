@@ -27,12 +27,11 @@ theorem exists_local_crt_lift (hQ : ∀ b α, 2 ≤ Q b α) (hc : ∀ α, Pairwi
   have : ∀ b α, NeZero (Q b α) := fun b α => ⟨by have := hQ b α; omega⟩
   have : ∀ α, NeZero (∏ b, Q b α) := fun α => ⟨Finset.prod_ne_zero_iff.2 fun b _ => NeZero.ne _⟩
   let crtEquiv := fun α => ZMod.prodEquivPi (fun b => Q b α) (hc α)
-  let embed5 : (Σ _ : σ, κ) ↪ ℕ := ⟨fun p => idx (p.2, p.1), by
+  let pairEmb : (Σ _ : σ, κ) ↪ ℕ := ⟨fun p => idx (p.2, p.1), by
     rintro ⟨α, b⟩ ⟨α', b'⟩ h
     obtain ⟨rfl, rfl⟩ : b = b' ∧ α = α' := Prod.ext_iff.1 (idx.injective h)
     rfl⟩
-  have hE := (nondegenerate_coords_of_embedding (fun p : Σ _ : σ, κ => Q p.2 p.1) (fun p =>
-      hQ _ _) embed5).comp (PrimeCoordinates.uniform_fibers_equiv
+  have hE := (nondegenerate_coords_of_embedding (fun p : Σ _ : σ, κ => Q p.2 p.1) (fun p => hQ _ _) pairEmb).comp (PrimeCoordinates.uniform_fibers_equiv
     ((Equiv.piCurry fun α (b : κ) => ZMod (Q b α)).trans (Equiv.piCongrRight fun α => (crtEquiv α).symm.toEquiv)))
   refine ⟨_, hE.1.comp fun x α => ((x α).val : ℤ), map_val_eq_uniform hE, fun b α ω ω' h => ?_⟩
   have hValCast : ∀ x, (((ZMod.val x : ℕ) : ℤ) : ZMod (Q b α)) = crtEquiv α x b := fun x => by
@@ -50,27 +49,25 @@ theorem local_model_log_estimate {Z : σ → SampleDomain → ℤ} (l : ∀ α, 
     ∃ g : finiteRenamingGroup, ∀ b α, ∀ h : finiteRenamingGroup,
       (∀ ω, (g⁻¹ * h * g : finiteRenamingGroup).1 ω (digitIndex (Q b α) (idx (b, α))) = ω (digitIndex (Q b α) (idx (b, α)))) →
       pairConsistencyIndicator.real {ω | ¬ Z α ω ≡ rename2 h (Z α) ω [ZMOD Q b α]} ≤
-        2 * totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α ω % (∏ b, Q b α : ℕ)) (Measure.pi fun α =>
-            uniformMod (∏ b, Q b α : ℕ)) := by
+        2 * totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α ω % (∏ b, Q b α : ℕ)) (Measure.pi fun α => uniformMod (∏ b, Q b α : ℕ)) := by
   obtain ⟨F, lF, hF, hres⟩ := exists_local_crt_lift hQ hc idx
-  have hScaled2 : Loc fun ω α => Z α ω % (∏ b, Q b α : ℕ) := (PrimeCoordinates.Loc.stack l).comp fun x α => x α % (∏ b, Q b α : ℕ)
-  obtain ⟨g, hg⟩ := exists_renaming_coupling lF hScaled2
+  have hLoc : Loc fun ω α => Z α ω % (∏ b, Q b α : ℕ) := (PrimeCoordinates.Loc.stack l).comp fun x α => x α % (∏ b, Q b α : ℕ)
+  obtain ⟨g, hg⟩ := exists_renaming_coupling lF hLoc
   rw [hF, total_variation_symm] at hg
   refine ⟨g, fun b α h hh => ?_⟩
-  set badLocus : SampleDomain → Prop := fun ω => rename2 g F ω ≠ fun α => Z α ω % (∏ b, Q b α : ℕ) with hProb3
-  have hLocBad : Loc badLocus := ((lF.rename2 g).pair2 hScaled2).comp fun v => v.1 ≠ v.2
-  have hGood : ∀ ω, ¬ badLocus ω → F (g.1.symm ω) α ≡ Z α ω [ZMOD Q b α] := fun ω hω => by
+  set isBad : SampleDomain → Prop := fun ω => rename2 g F ω ≠ fun α => Z α ω % (∏ b, Q b α : ℕ) with hProb3
+  have hLocBad : Loc isBad := ((lF.rename2 g).pair2 hLoc).comp fun v => v.1 ≠ v.2
+  have hCongr : ∀ ω, ¬ isBad ω → F (g.1.symm ω) α ≡ Z α ω [ZMOD Q b α] := fun ω hω => by
     rw [show F (g.1.symm ω) α = _ from congrFun (not_not.1 hω) α]
     exact (Int.mod_modEq _ _).of_dvd
       (Int.natCast_dvd_natCast.2 (Finset.dvd_prod_of_mem (fun b => Q b α) (Finset.mem_univ b)))
-  have hsub : {ω | ¬ Z α ω ≡ rename2 h (Z α) ω [ZMOD Q b α]} ⊆ {ω | badLocus ω} ∪ {ω | rename2 h badLocus ω} := fun ω hω => by
+  have hsub : {ω | ¬ Z α ω ≡ rename2 h (Z α) ω [ZMOD Q b α]} ⊆ {ω | isBad ω} ∪ {ω | rename2 h isBad ω} := fun ω hω => by
     by_contra hcon
     obtain ⟨h₁, h₂⟩ := not_or.1 hcon
-    refine hω ((hGood ω h₁).symm.trans ((hres b α _ _ ?_).trans (hGood _ h₂)))
+    refine hω ((hCongr ω h₁).symm.trans ((hres b α _ _ ?_).trans (hCongr _ h₂)))
     rw [← hh (g.1.symm (h.1.symm ω))]
     simp [Equiv.Perm.inv_def]
-  have hRenameMeasure : pairConsistencyIndicator.real {ω | rename2 h badLocus ω} =
-      pairConsistencyIndicator.real {ω | badLocus ω} := PrimeCoordinates.prob_rename h hLocBad
+  have hRenameMeasure : pairConsistencyIndicator.real {ω | rename2 h isBad ω} = pairConsistencyIndicator.real {ω | isBad ω} := PrimeCoordinates.prob_rename h hLocBad
   refine (measureReal_mono hsub).trans ((measureReal_union_le _ _).trans ?_)
   rw [hRenameMeasure, two_mul]
   exact add_le_add hg hg
@@ -79,8 +76,7 @@ theorem exists_stabilizers_of_uniform_residues {R : GrowthScale} {Z : σ → Int
     (hQ : ∀ᶠ i in (R.U : Filter ℕ), (∀ b α, 2 ≤ Q b α i) ∧
       ∀ α, Pairwise fun b b' => Nat.Coprime (Q b α i) (Q b' α i))
     (hu : R.UniformResidues Z fun α i => ∏ b, Q b α i) :
-    ∃ H : κ → Set ProjectiveVarieties2, GrowthScale.DisjointCoordinateStabilizers H ∧ ∀ b, ∀ g ∈ H b, ∀ α,
-        R.CompatibleOrder (Q b α) (Z α) (g • Z α) := by
+    ∃ H : κ → Set ProjectiveVarieties2, GrowthScale.DisjointCoordinateStabilizers H ∧ ∀ b, ∀ g ∈ H b, ∀ α, R.CompatibleOrder (Q b α) (Z α) (g • Z α) := by
   classical
   obtain ⟨idx⟩ := nonempty_embedding_nat (κ × σ)
   let I : κ → ℕ → Finset CoordSlot := fun b i => Finset.univ.image fun α => digitIndex (Q b α i) (idx (b, α))

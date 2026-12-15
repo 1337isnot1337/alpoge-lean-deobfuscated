@@ -74,12 +74,12 @@ structure PeriodComplexStructure (Ω : Matrix n n ℂ) (P : V n ≃ₗ[ℝ] (n �
 
 theorem exists_period_complex_structure (h : CellAssignment Ω) : ∃ P J j, PeriodComplexStructure Ω P J j := by
   obtain ⟨P, hP⟩ := h.exists_differential_equiv_rat
-  obtain ⟨J, hFirstCond, hSum8, hCubic⟩ := exists_positive_complex_structure h
-  rw [← hP] at hFirstCond
-  let J' : V n →ₗ[ℝ] V n := ⟨⟨J, fun a b => P.injective (by simp only [hFirstCond, map_add, smul_add])⟩,
-    fun t a => P.injective (by simp only [hFirstCond, map_smul, RingHom.id_apply]; exact smul_comm _ _ _)⟩
-  exact ⟨P.toLinearEquiv, J', fun l => rationalProjection l ∘ₗ J'.restrictScalars ℚ ∘ₗ rationalEmbedding, congrFun hP, hFirstCond,
-    fun _ _ => rfl, fun a b => (hSum8 a b).2, hCubic⟩
+  obtain ⟨J, hJProp, hSum, hCubic⟩ := exists_positive_complex_structure h
+  rw [← hP] at hJProp
+  let J' : V n →ₗ[ℝ] V n := ⟨⟨J, fun a b => P.injective (by simp only [hJProp, map_add, smul_add])⟩,
+    fun t a => P.injective (by simp only [hJProp, map_smul, RingHom.id_apply]; exact smul_comm _ _ _)⟩
+  exact ⟨P.toLinearEquiv, J', fun l => rationalProjection l ∘ₗ J'.restrictScalars ℚ ∘ₗ rationalEmbedding, congrFun hP, hJProp,
+    fun _ _ => rfl, fun a b => (hSum a b).2, hCubic⟩
 
 variable {P : V n ≃ₗ[ℝ] (n → ℂ)} {J : V n →ₗ[ℝ] V n} {j : (ℝ →ₗ[ℚ] ℚ) → RatCharSpace n →ₗ[ℚ] RatCharSpace n}
   {P' : V n' ≃ₗ[ℝ] (n' → ℂ)} {J' : V n' →ₗ[ℝ] V n'} {j' : (ℝ →ₗ[ℚ] ℚ) → RatCharSpace n' →ₗ[ℚ] RatCharSpace n'}

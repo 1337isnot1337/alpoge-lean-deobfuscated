@@ -31,15 +31,15 @@ private theorem bounded_nsmul_of_le_two_pow {σ : Type} {g a n : ℕ} {P : MvPol
     _ = 2 ^ (g + a) := by rw [pow_add, mul_comm]
 
 private theorem add_mul_self_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (g : ℕ) : g + g * g ≤ G' g := by
-  obtain ⟨⟨-, hPowBound8⟩, CanMatch⟩ := hG
-  have auxiliaryBlockCompatibility : id ≤ G := fun b =>
-    (Nat.le_add_right b 2).trans ((Nat.le_self_pow (by omega) _).trans (hPowBound8 b))
+  obtain ⟨⟨-, hGGrowth⟩, hGRest⟩ := hG
+  have hIdLeG : id ≤ G := fun b =>
+    (Nat.le_add_right b 2).trans ((Nat.le_self_pow (by omega) _).trans (hGGrowth b))
   calc g + g * g ≤ (g + 2) ^ 2 := by nlinarith
     _ ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
-    _ ≤ G g := hPowBound8 g
-    _ ≤ G^[98] (G g) := Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 98 (G g)
+    _ ≤ G g := hGGrowth g
+    _ ≤ G^[98] (G g) := Function.id_le_iterate_of_id_le hIdLeG 98 (G g)
     _ = G^[99] g := (Function.iterate_succ_apply G 98 g).symm
-    _ ≤ G' g := CanMatch g
+    _ ≤ G' g := hGRest g
 
 theorem lifted_root_relation_bound : SimpleRootWitnessOfLift := by
   classical
@@ -56,27 +56,27 @@ theorem lifted_root_relation_bound : SimpleRootWitnessOfLift := by
     rw [← coeff_map, hP, ← hd]
     exact leadingCoeff_ne_zero.mpr hP0
   have hPx : P.eval x = 0 := by rw [← hP, ← heval, hx]
-  have third_joint_of_generation_and_bounds : d ≤ g := hd ▸ hP ▸ (natDegree_map_le).trans hν.1
-  have hBasicBound : 1 ≤ d := by
+  have hDegLe : d ≤ g := hd ▸ hP ▸ (natDegree_map_le).trans hν.1
+  have hDegPos : 1 ≤ d := by
     refine Nat.one_le_iff_ne_zero.mpr fun h0 => hlc ?_
     rw [← coeff_map, hP, h0, ← hPx, eq_C_of_natDegree_eq_zero (hd.trans h0), eval_C, coeff_C_zero]
-  have hCoeffEq33 : ∀ k ≤ d,
+  have hDerivCoeff : ∀ k ≤ d,
       (derivative^[k] P).coeff (d - k) = (d.descFactorial k) • f (ν.coeff d) := by
     intro k hk
     rw [coeff_iterate_derivative, Nat.sub_add_cancel hk, ← hP, coeff_map]
-  have hNonzero : ∀ k ≤ d, (d.descFactorial k) • f (ν.coeff d) ≠ 0 := fun k hk =>
+  have hDerivCoeffNe : ∀ k ≤ d, (d.descFactorial k) • f (ν.coeff d) ≠ 0 := fun k hk =>
     smul_ne_zero (Nat.descFactorial_eq_zero_iff_lt.not.mpr (by omega)) hlc
   have hDerivEvalNe2 : (derivative^[d] P).eval x ≠ 0 := by
-    have hdeg : (derivative^[d] P).natDegree = 0 :=
+    have hDerivNatDegZero : (derivative^[d] P).natDegree = 0 :=
       Nat.eq_zero_of_le_zero ((natDegree_iterate_derivative P d).trans (by omega))
-    rw [eq_C_of_natDegree_eq_zero hdeg, eval_C]
-    simpa [Nat.sub_self] using (hCoeffEq33 d le_rfl).trans_ne (hNonzero d le_rfl)
-  have hex : ∃ k, (derivative^[k + 1] P).eval x ≠ 0 := ⟨d - 1, by rwa [Nat.sub_add_cancel hBasicBound]⟩
-  obtain ⟨k, projHeight_factorial, hkReal, hkBound5⟩ : ∃ k < d, (derivative^[k] P).eval x = 0 ∧
+    rw [eq_C_of_natDegree_eq_zero hDerivNatDegZero, eval_C]
+    simpa [Nat.sub_self] using (hDerivCoeff d le_rfl).trans_ne (hDerivCoeffNe d le_rfl)
+  have hex : ∃ k, (derivative^[k + 1] P).eval x ≠ 0 := ⟨d - 1, by rwa [Nat.sub_add_cancel hDegPos]⟩
+  obtain ⟨k, hkLt, hDerivEvalZero, hDerivSpec⟩ : ∃ k < d, (derivative^[k] P).eval x = 0 ∧
       (derivative^[k + 1] P).eval x ≠ 0 := by
     refine ⟨Nat.find hex, ?_, ?_, Nat.find_spec hex⟩
     · have := Nat.find_min' hex (show (derivative^[d - 1 + 1] P).eval x ≠ 0 by
-        rwa [Nat.sub_add_cancel hBasicBound])
+        rwa [Nat.sub_add_cancel hDegPos])
       omega
     · rcases Nat.eq_zero_or_eq_succ_pred (Nat.find hex) with h | h
       · rw [h]; exact hPx
@@ -85,28 +85,28 @@ theorem lifted_root_relation_bound : SimpleRootWitnessOfLift := by
       ∀ i, ν₁.coeff i = if i ≤ d then ν.coeff i else 0 :=
     ⟨∑ i ∈ Finset.range (d + 1), C (ν.coeff i) * X ^ i, fun i => by
       simp⟩
-  have hMapEq38 : ν₁.map f = P := by
+  have hMapEq : ν₁.map f = P := by
     ext i
     rw [coeff_map, hLift10, ← hP, coeff_map]
     split_ifs with hi
     · rfl
     · rw [map_zero, ← coeff_map, coeff_eq_zero_of_natDegree_lt (by rw [hP, hd]; omega)]
   have hDerivMap : ∀ m, (derivative^[m] ν₁).map f = derivative^[m] P := fun m => by
-    rw [← iterate_derivative_map, hMapEq38]
+    rw [← iterate_derivative_map, hMapEq]
   have hNuDeg : ν₁.natDegree ≤ d := natDegree_le_iff_coeff_eq_zero.mpr fun i hi => by
     rw [hLift10, ite_eq_right_iff]
     exact fun h => absurd h (by omega)
   have hlead : f ((derivative^[k] ν₁).coeff (d - k)) ≠ 0 := by
-    rw [← coeff_map, hDerivMap, hCoeffEq33 k projHeight_factorial.le]
-    exact hNonzero k projHeight_factorial.le
-  have hEstimate20 : (derivative^[k] ν₁).natDegree = d - k :=
+    rw [← coeff_map, hDerivMap, hDerivCoeff k hkLt.le]
+    exact hDerivCoeffNe k hkLt.le
+  have hDerivNatDeg : (derivative^[k] ν₁).natDegree = d - k :=
     le_antisymm ((natDegree_iterate_derivative ν₁ k).trans (Nat.sub_le_sub_right hNuDeg k))
       (le_natDegree_of_ne_zero fun h => hlead (by rw [h, map_zero]))
-  have hgGrowth := add_mul_self_le_lift hG g
+  have hGInst := add_mul_self_le_lift hG g
   refine ⟨derivative^[k] ν₁, ⟨by omega, fun i => ?_⟩, by omega, ?_, ?_, ?_⟩
   · rw [coeff_iterate_derivative, hLift10]
     split_ifs with hi
-    · refine bounded_mono168 hgGrowth (bounded_nsmul_of_le_two_pow ?_ (hν.2 _))
+    · refine bounded_mono168 hGInst (bounded_nsmul_of_le_two_pow ?_ (hν.2 _))
       calc (i + k).descFactorial k ≤ (i + k) ^ k := Nat.descFactorial_le_pow _ _
         _ ≤ (2 ^ g) ^ k := Nat.pow_le_pow_left ((by omega : i + k ≤ g).trans
             Nat.lt_two_pow_self.le) k
@@ -114,10 +114,10 @@ theorem lifted_root_relation_bound : SimpleRootWitnessOfLift := by
         _ = 2 ^ (g * g) := (pow_mul 2 g g).symm
     · rw [smul_zero]
       exact ⟨by simp, by simp⟩
-  · rw [leadingCoeff, hEstimate20]
+  · rw [leadingCoeff, hDerivNatDeg]
     exact hlead
-  · rw [heval, hDerivMap, hkReal]
+  · rw [heval, hDerivMap, hDerivEvalZero]
   · rw [← Function.iterate_succ_apply' derivative, heval, hDerivMap]
-    exact hkBound5
+    exact hDerivSpec
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.Vojta

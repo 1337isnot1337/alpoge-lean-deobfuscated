@@ -60,9 +60,9 @@ instance instIsClosedImmersionEmb (T : EmbeddedSequenceData k Y hDimY) :
 
 variable (T : EmbeddedSequenceData k Y hDimY)
 
-abbrev residueCount : ℕ := T.blowupSequence.length
+abbrev length3 : ℕ := T.blowupSequence.length
 
-abbrev importedProjectiveLevelBound (i : ℕ) : Scheme.{u} := T.blowupSequence.modelOver i
+abbrev importedProjectiveLevelBound (i : ℕ) : Scheme.{u} := T.blowupSequence.obj2 i
 
 abbrev stepMap3 (i : ℕ) : T.importedProjectiveLevelBound (i + 1) ⟶ T.importedProjectiveLevelBound i := T.blowupSequence.stepMap2 i
 
@@ -119,11 +119,11 @@ theorem componentsInCenterUnion_eq (i : ℕ) : T.componentsInCenterUnion i = ⋃
 theorem isClosed_componentsInCenterUnion (i : ℕ)
     [TopologicalSpace.NoetherianSpace ↥(T.strictSubscheme i)] :
     IsClosed (T.componentsInCenterUnion i) := by
-  have hComponentAux : (irreducibleComponents ↥(T.strictSubscheme i)).Finite :=
+  have hIrredCompFin : (irreducibleComponents ↥(T.strictSubscheme i)).Finite :=
     TopologicalSpace.NoetherianSpace.finite_irreducibleComponents
   have hsub : T.componentsInCenter i ⊆ irreducibleComponents ↥(T.strictSubscheme i) :=
     fun C hC => ((T.mem_componentsInCenter i C).mp hC).1
-  have hfin : (T.componentsInCenter i).Finite := hComponentAux.subset hsub
+  have hfin : (T.componentsInCenter i).Finite := hIrredCompFin.subset hsub
   rw [T.componentsInCenterUnion_eq i, Set.sUnion_eq_biUnion]
   exact hfin.isClosed_biUnion fun C hC => isClosed_of_mem_irreducibleComponents _ (hsub hC)
 
@@ -303,16 +303,16 @@ theorem totalTower_map_succ (i : ℕ) :
   rfl
 
 def totalStepsAreBlowups : Prop :=
-  ∀ i, i < T.residueCount → isBlowup (T.totalTower.map (homOfLE (Nat.le_succ i)).op) (T.totalCenter i)
+  ∀ i, i < T.length3 → isBlowup (T.totalTower.map (homOfLE (Nat.le_succ i)).op) (T.totalCenter i)
 
 def inducedSequence (h : T.totalStepsAreBlowups) : BlowupSequence2 Y where
-  length := T.residueCount
+  length := T.length3
   expTower := T.totalTower
   isoZero := T.totalStageZeroIso
   center := T.totalCenter
   stepSpec := h
 
-@[simp] theorem inducedSequence_length (h : T.totalStepsAreBlowups) : (T.inducedSequence h).length = T.residueCount := rfl
+@[simp] theorem inducedSequence_length (h : T.totalStepsAreBlowups) : (T.inducedSequence h).length = T.length3 := rfl
 
 @[simp] theorem inducedSequence_tower (h : T.totalStepsAreBlowups) : (T.inducedSequence h).expTower = T.totalTower := rfl
 

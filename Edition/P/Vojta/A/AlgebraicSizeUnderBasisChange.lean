@@ -16,20 +16,20 @@ namespace ScalarExtensionEquiv
 
 theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ} (hgg : g ≤ g')
     (h : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
-  obtain ⟨H, hH, ⟨hdeg, hsum⟩, hRealization⟩ := h
-  exact ⟨H, hH, ⟨hdeg.trans hgg, hsum.trans (Nat.pow_le_pow_right two_pos hgg)⟩, hRealization⟩
+  obtain ⟨H, hH, ⟨hdeg, hsum⟩, hBound134⟩ := h
+  exact ⟨H, hH, ⟨hdeg.trans hgg, hsum.trans (Nat.pow_le_pow_right two_pos hgg)⟩, hBound134⟩
 
 theorem is_algebraic_adjoin_of_alg_of_size8 {τ K : Type} [Field K] [CharZero K] {y : τ → K}
     (hy : AlgebraicIndependent ℚ y) {x : K} {g : ℕ} (h : AlgOfSize2 g y x) :
     IsAlgebraic (Algebra.adjoin ℚ (Set.range y)) x := by
-  obtain ⟨H, hH, -, hRealization⟩ := h
+  obtain ⟨H, hH, -, hBound134⟩ := h
   by_contra hx
   have hind := (hy.option_iff_transcendental x).mpr hx
-  have hMapEq12 : MvPolynomial.map (algebraMap ℤ ℚ) H = 0 := by
+  have hMapZero : MvPolynomial.map (algebraMap ℤ ℚ) H = 0 := by
     apply hind
     rw [map_zero, aeval_map_algebraMap]
-    exact hRealization
-  exact hH (map_injective _ (algebraMap ℤ ℚ).injective_int (hMapEq12.trans (map_zero _).symm))
+    exact hBound134
+  exact hH (map_injective _ (algebraMap ℤ ℚ).injective_int (hMapZero.trans (map_zero _).symm))
 
 theorem card_le_of_independent_algebraic {τ ι K : Type} [Fintype τ] [Fintype ι] [Field K] [CharZero K] {y : τ → K}
     (hy : AlgebraicIndependent ℚ y) {z : ι → K} (hz : AlgebraicIndependent ℚ z)

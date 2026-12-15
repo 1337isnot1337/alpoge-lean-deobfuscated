@@ -66,7 +66,7 @@ private lemma weighted_place_sum_le_trace_sum (b : (Σ w : InfinitePlace F, Fin 
       rw [Finset.sum_eq_single k.1]
       · simp only [hMDef]
         rw [mul_left_comm _ (G : ℂ), Complex.re_ofReal_mul]; ring
-      · intro v _ hWitness; simp [placeCoordinateVector, hWitness]
+      · intro v _ hvMem; simp [placeCoordinateVector, hvMem]
       · simp
     rw [hGMExpand, hRDef, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun v _ => ?_
@@ -197,13 +197,13 @@ private lemma exists_multiple_near_targets (Δ : 𝓞 F) (hΔ : Δ ≠ 0) (τ : 
     gcongr with w
     rw [← norm_embedding_eq]
     exact norm_embedding_le_house _ _
-  obtain ⟨u, hu, hApprox2⟩ := fractional_ideal_approximation F _ (fun _ => house (Δ : F)) hI (fun _ => hh) hnorm
+  obtain ⟨u, hu, huBound⟩ := fractional_ideal_approximation F _ (fun _ => house (Δ : F)) hI (fun _ => hh) hnorm
     (((fun w => (τ w.1).re), fun w => τ w.1) : mixedSpace F)
   obtain ⟨z, rfl⟩ := (FractionalIdeal.mem_spanSingleton (𝓞 F)⁰).1 hu
   have e : z • (Δ : F) = ((z * Δ : 𝓞 F) : F) := by
     rw [Algebra.smul_def]; push_cast; rfl
   refine ⟨z * Δ, dvd_mul_left Δ z, fun w => ?_⟩
-  have h := hApprox2 w
+  have h := huBound w
   rw [e] at h
   by_cases hw : IsReal w
   · rw [normAtPlace_apply_of_isReal hw] at h
@@ -226,7 +226,7 @@ theorem divisible_trace_dual_frame_exists : divisibleTraceDualFrameExistence := 
   set ε := idealApproximationConstant F * house (Δ : F) with hEpsDef
   have hε0 : 0 < ε := by positivity
   have hε : 16 * finrank ℚ F * ε ≤ G := by rw [hEpsDef, ← mul_assoc]; exact hG
-  have hGNonneg : 0 < G := lt_of_lt_of_le (by positivity) hε
+  have hGPos : 0 < G := lt_of_lt_of_le (by positivity) hε
   have hex : ∀ k : (Σ w : InfinitePlace F, Fin (mult w)), ∃ a : 𝓞 F, Δ ∣ a ∧
       ∀ v : InfinitePlace F, ‖v.embedding (a : F) - (G : ℂ) * placeCoordinateVector k v‖ ≤ ε := by
     intro k
@@ -243,13 +243,13 @@ theorem divisible_trace_dual_frame_exists : divisibleTraceDualFrameExistence := 
   have hcard : Fintype.card (Σ w : InfinitePlace F, Fin (mult w)) = finrank ℚ F := by
     simp [Fintype.card_sigma, sum_mult_eq]
   let κ := (Fintype.equivFinOfCardEq hcard).symm
-  refine ⟨fun i => b (κ i), bounded_trace_duals_of_approximation b hGNonneg (fun k => ?_) (fun v => ?_) κ, fun i => hb _⟩
+  refine ⟨fun i => b (κ i), bounded_trace_duals_of_approximation b hGPos (fun k => ?_) (fun v => ?_) κ, fun i => hb _⟩
   · refine house_le_of_nonneg_of_forall_place_le2 _ (by positivity) fun v => ?_
     rw [← norm_embedding_eq]
     have h1 := hTermLe15 k v
     have h2 : ‖placeCoordinateVector k v‖ ≤ 1 := by unfold placeCoordinateVector; split_ifs <;> simp
     have h3 := norm_sub_norm_le (v.embedding (b k : F)) ((G : ℂ) * placeCoordinateVector k v)
-    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hGNonneg.le] at h3
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hGPos.le] at h3
     have h4 : ε ≤ G := by nlinarith
     nlinarith
   · calc ∑ k, ‖v.embedding (b k : F) - (G : ℂ) * placeCoordinateVector k v‖

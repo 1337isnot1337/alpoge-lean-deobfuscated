@@ -32,14 +32,14 @@ theorem cone_height_bound : heightBoundOfDiscrInequality := by
   have : FiniteDimensional ℚ K := FiniteDimensional.left ℚ K L'
   have : NumberField K := { }
   let y' : 𝒞.η → K := fun b => ⟨y b, IntermediateField.subset_adjoin L _ ⟨b, rfl⟩⟩
-  have hBaseCase5 : 𝒞.combineConeCoordinates t y = algebraMap K L' ∘ 𝒞.combineConeCoordinates t y' := by
+  have hCoordEq : 𝒞.combineConeCoordinates t y = algebraMap K L' ∘ 𝒞.combineConeCoordinates t y' := by
     funext i
     rcases i with a | b
     · exact IsScalarTower.algebraMap_apply L K L' (t a)
     · rfl
-  have hRealization : ∀ G, aeval (𝒞.combineConeCoordinates t y) G =
+  have hAevalEq : ∀ G, aeval (𝒞.combineConeCoordinates t y) G =
       algebraMap K L' (aeval (𝒞.combineConeCoordinates t y') G) := fun G => by
-    rw [hBaseCase5, aeval_algebraMap_apply (R := ℤ) L']
+    rw [hCoordEq, aeval_algebraMap_apply (R := ℤ) L']
   have hinj : Function.Injective (algebraMap K L') := (algebraMap K L').injective
   have hadj : IntermediateField.adjoin L (Set.range y') = ⊤ := by
     apply IntermediateField.lift_injective
@@ -50,14 +50,14 @@ theorem cone_height_bound : heightBoundOfDiscrInequality := by
   have hfin : finrank ℚ L' = finrank ℚ K * finrank K L' :=
     (Module.finrank_mul_finrank ℚ K L').symm
   have hKL : 0 < finrank K L' := Module.finrank_pos
-  have hdAux2 : finrank ℚ K ≤ d := le_trans (by rw [hfin]; exact Nat.le_mul_of_pos_right _ hKL) hd
-  have key := H L K hdAux2 t y' hadj
-    (fun G hG => hinj (by rw [← hRealization, hI G hG, map_zero]))
+  have hFinrankLe : finrank ℚ K ≤ d := le_trans (by rw [hfin]; exact Nat.le_mul_of_pos_right _ hKL) hd
+  have key := H L K hFinrankLe t y' hadj
+    (fun G hG => hinj (by rw [← hAevalEq, hI G hG, map_zero]))
     (by
       obtain ⟨α, hα⟩ := hΔ
-      exact ⟨α, fun h => hα (by rw [hRealization, h, map_zero])⟩) ht
+      exact ⟨α, fun h => hα (by rw [hAevalEq, h, map_zero])⟩) ht
   have hW : (fun f => aeval (𝒞.combineConeCoordinates t y) (𝒞.W f)) =
-      fun f => algebraMap K L' (aeval (𝒞.combineConeCoordinates t y') (𝒞.W f)) := funext fun f => hRealization _
+      fun f => algebraMap K L' (aeval (𝒞.combineConeCoordinates t y') (𝒞.W f)) := funext fun f => hAevalEq _
   have hh : logHeight (fun f => aeval (𝒞.combineConeCoordinates t y) (𝒞.W f)) / finrank ℚ L' =
       logHeight (fun f => aeval (𝒞.combineConeCoordinates t y') (𝒞.W f)) / finrank ℚ K := by
     rw [hW, logHeight_map_eq_finrank_mul, hfin, Nat.cast_mul]

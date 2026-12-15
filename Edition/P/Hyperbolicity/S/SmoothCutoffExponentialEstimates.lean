@@ -63,9 +63,9 @@ theorem mem_unit_ball_of_sq_norm_lt_one {y : ComplexVec n} (hy : normSq2 y < 1) 
 theorem cont_diff_cutoff_exp {P : ComplexVec n → ℂ} (hP : ContDiffOn ℝ ∞ P (ball 0 1)) : ContDiff ℝ ∞ (cutoffExpHalf P) := by
   refine contDiff_iff_contDiffAt.2 fun y => ?_
   by_cases hy : normSq2 y < 1
-  · have hPy : ContDiffAt ℝ ∞ P y := hP.contDiffAt (isOpen_ball.mem_nhds (mem_unit_ball_of_sq_norm_lt_one hy))
+  · have hPContDiff : ContDiffAt ℝ ∞ P y := hP.contDiffAt (isOpen_ball.mem_nhds (mem_unit_ball_of_sq_norm_lt_one hy))
     exact (ofRealCLM.contDiff.comp cont_diff_cutoff).contDiffAt.mul
-      ((contDiffAt_const.mul hPy).cexp)
+      ((contDiffAt_const.mul hPContDiff).cexp)
   · exact contDiffAt_const.congr_of_eventuallyEq (cutoff_exp_eventually_zero P (by linarith))
 
 theorem norm_basis_vector_le_one (j : Fin n) : ‖restrictToVar j‖ ≤ 1 := by
@@ -83,11 +83,11 @@ theorem norm_exp_half_sq (z : ℂ) : ‖cexp (1 / 2 * z)‖ ^ 2 = Real.exp z.re 
 theorem norm_dbar_cutoff_exp_le {P : ComplexVec n → ℂ} (hP : ContDiffOn ℝ ∞ P (ball 0 1)) {y : ComplexVec n}
     (hy : y ∈ ball (0 : ComplexVec n) 1) (u : ComplexVec n) :
     ‖wirtingerDbar (cutoffExpHalf P) y u‖ ≤ ‖cexp (1 / 2 * P y)‖ * (‖wirtingerDbar P y u‖ / 2 + ‖fderiv ℝ smoothCutoff y‖ * ‖u‖) := by
-  have hNatDegEq : HasFDerivAt P (fderiv ℝ P y) y :=
+  have hPDeriv : HasFDerivAt P (fderiv ℝ P y) y :=
     ((hP.contDiffAt (isOpen_ball.mem_nhds hy)).differentiableAt (by simp)).hasFDerivAt
   have hχ : HasFDerivAt (fun z => (smoothCutoff z : ℂ)) (ofRealCLM.comp (fderiv ℝ smoothCutoff y)) y :=
     ofRealCLM.hasFDerivAt.comp y ((cont_diff_cutoff.differentiable (by simp)) y).hasFDerivAt
-  have hE := (hNatDegEq.const_mul (1 / 2 : ℂ)).cexp
+  have hE := (hPDeriv.const_mul (1 / 2 : ℂ)).cexp
   have hg : HasFDerivAt (fun z => (smoothCutoff z : ℂ) * cexp (1 / 2 * P z)) _ y := hχ.mul hE
   set D := fderiv ℝ smoothCutoff y
   have key : wirtingerDbar (cutoffExpHalf P) y u = cexp (1 / 2 * P y) * ((smoothCutoff y : ℂ) / 2 * wirtingerDbar P y u +
@@ -139,27 +139,27 @@ theorem cutoff_exp_weighted_bounds {P : ComplexVec n → ℂ} {v : ComplexVec n 
       have hdP := (hApprox55 y hy).2 (restrictToVar j)
       have hax := norm_basis_vector_le_one j
       have hny := norm_nonneg y
-      have hDiffAux2 : ‖wirtingerDbar P y (restrictToVar j)‖ / 2 + ‖fderiv ℝ smoothCutoff y‖ * ‖restrictToVar j‖ ≤ c * ‖y‖ / 2 + ‖fderiv ℝ smoothCutoff y‖ := by
+      have hDbarBound : ‖wirtingerDbar P y (restrictToVar j)‖ / 2 + ‖fderiv ℝ smoothCutoff y‖ * ‖restrictToVar j‖ ≤ c * ‖y‖ / 2 + ‖fderiv ℝ smoothCutoff y‖ := by
         have := norm_nonneg (fderiv ℝ (smoothCutoff : ComplexVec n → ℝ) y)
         have : c * ‖y‖ * ‖restrictToVar j‖ ≤ c * ‖y‖ := mul_le_of_le_one_right (by positivity) hax
         nlinarith [norm_nonneg (restrictToVar j)]
       have hsq : ‖wirtingerDbar (cutoffExpHalf P) y (restrictToVar j)‖ ^ 2 ≤
           ‖cexp (1 / 2 * P y)‖ ^ 2 * (c * ‖y‖ / 2 + ‖fderiv ℝ smoothCutoff y‖) ^ 2 := by
         rw [← mul_pow]
-        exact pow_le_pow_left₀ (norm_nonneg _) (hd.trans (mul_le_mul_of_nonneg_left hDiffAux2 (norm_nonneg _))) 2
-      have hExp : Real.exp (c * ‖y‖ ^ 2) ≤ Real.exp c := Real.exp_le_exp.2 (by nlinarith [hy1 y hy])
-      have hMainBound : ‖wirtingerDbar (cutoffExpHalf P) y (restrictToVar j)‖ ^ 2 * Real.exp (-v y) ≤
+        exact pow_le_pow_left₀ (norm_nonneg _) (hd.trans (mul_le_mul_of_nonneg_left hDbarBound (norm_nonneg _))) 2
+      have hExpLe : Real.exp (c * ‖y‖ ^ 2) ≤ Real.exp c := Real.exp_le_exp.2 (by nlinarith [hy1 y hy])
+      have hWeightedBound : ‖wirtingerDbar (cutoffExpHalf P) y (restrictToVar j)‖ ^ 2 * Real.exp (-v y) ≤
           Real.exp c * (c * ‖y‖ / 2 + ‖fderiv ℝ smoothCutoff y‖) ^ 2 := by
         calc ‖wirtingerDbar (cutoffExpHalf P) y (restrictToVar j)‖ ^ 2 * Real.exp (-v y)
             ≤ ‖cexp (1 / 2 * P y)‖ ^ 2 * (c * ‖y‖ / 2 + ‖fderiv ℝ smoothCutoff y‖) ^ 2 * Real.exp (-v y) :=
               mul_le_mul_of_nonneg_right hsq (Real.exp_pos _).le
           _ = (‖cexp (1 / 2 * P y)‖ ^ 2 * Real.exp (-v y)) * (c * ‖y‖ / 2 + ‖fderiv ℝ smoothCutoff y‖) ^ 2 := by ring
           _ ≤ Real.exp c * (c * ‖y‖ / 2 + ‖fderiv ℝ smoothCutoff y‖) ^ 2 :=
-              mul_le_mul_of_nonneg_right ((hE y hy).trans hExp) (sq_nonneg _)
+              mul_le_mul_of_nonneg_right ((hE y hy).trans hExpLe) (sq_nonneg _)
       by_cases h2 : normSq2 y < 1 / 16
       · simp only [radialDbarBound, h2, ↓reduceIte]
-        rw [fderiv_cutoff_eq_zero_near_origin h2, norm_zero, add_zero] at hMainBound
-        refine hMainBound.trans ?_
+        rw [fderiv_cutoff_eq_zero_near_origin h2, norm_zero, add_zero] at hWeightedBound
+        refine hWeightedBound.trans ?_
         have hn := norm_sq_le_sum_norm_sq3 y
         have : (c * ‖y‖ / 2) ^ 2 ≤ (c / 2 + K) ^ 2 * normSq2 y := by
           have : (c * ‖y‖ / 2) ^ 2 = (c / 2) ^ 2 * ‖y‖ ^ 2 := by ring
@@ -168,7 +168,7 @@ theorem cutoff_exp_weighted_bounds {P : ComplexVec n → ℂ} {v : ComplexVec n 
         calc Real.exp c * (c * ‖y‖ / 2) ^ 2 ≤ Real.exp c * ((c / 2 + K) ^ 2 * normSq2 y) := by gcongr
           _ = Real.exp c * (c / 2 + K) ^ 2 * normSq2 y := by ring
       · simp only [radialDbarBound, h2, h1, ↓reduceIte]
-        refine hMainBound.trans ?_
+        refine hWeightedBound.trans ?_
         have hy' : ‖y‖ ≤ 1 := (mem_ball_zero_iff.1 hy).le
         have : c * ‖y‖ / 2 + ‖fderiv ℝ smoothCutoff y‖ ≤ c / 2 + K := by
           have := hK y
@@ -194,11 +194,11 @@ theorem cutoff_exp_weighted_bounds {P : ComplexVec n → ℂ} {v : ComplexVec n 
       simp [Real.exp_nonneg]
   · have h0 : normSq2 (0 : ComplexVec n) = 0 := by simp [normSq2]
     have hc0 := cutoff_eq_one_of_sum_norm_sq_lt (n := n) (y :=           0) (by rw [h0]; norm_num)
-    have hTailBound : (P 0).re = v 0 := by
+    have hPZeroRe : (P 0).re = v 0 := by
       have := (hApprox55 0 (mem_ball_self one_pos)).1
       simp only [norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero] at this
       linarith [abs_nonneg ((P 0).re - v 0),     abs_le.1 this]
-    rw [cutoffExpHalf, hc0, Complex.ofReal_one, one_mul, norm_exp_half_sq, hTailBound, ← Real.exp_add, add_neg_cancel,
+    rw [cutoffExpHalf, hc0, Complex.ofReal_one, one_mul, norm_exp_half_sq, hPZeroRe, ← Real.exp_add, add_neg_cancel,
       Real.exp_zero]
 
 end ArithmeticCore.Hyperbolic2.Subharmonic.CombinedIntermediateConditionStep.CutoffExponential

@@ -1,0 +1,32 @@
+/- Reading edition
+Combines the established auxiliary factorization, shear, relation and interpolation
+results to discharge the null membership statement used in height elimination.
+-/
+
+import P.Arithmetic.N.NullMembershipFromInterpolationStepsPart2
+import P.Arithmetic.F.FactoredQuotientMembershipCriteriaPart2
+import P.Arithmetic.R.RequiredDegreeLowerBoundsPart2
+import P.Arithmetic.F.FrobeniusLiftsOfAuxiliaryRelationsPart2
+import P.Arithmetic.W.WittCopyEmbeddingCompatibilityPart2
+import P.Arithmetic.A.AuxiliaryWittPairFactorizationPart2
+import P.Arithmetic.W.WittShearInversionAndWeightBoundsPart2
+import P.Arithmetic.S.ShearedQuotientSupportBoundsPart2
+import P.Arithmetic.S.ShearedSupportToRelationMembershipPart2
+import P.Arithmetic.C.CombiningAuxiliaryIndicatorBoundsPart2
+import P.Arithmetic.F.FrobeniusUnitFactorCancellationPart2
+import P.Arithmetic.F.FirstStageAuxiliaryProductMembershipPart2
+import P.Arithmetic.B.BoundedMonomialDecompositionPart2
+import P.Arithmetic.I.InterpolatedProductStepDecompositionPart2
+import P.Arithmetic.I.InterpolatedProductWeightEstimatesPart3
+import P.Arithmetic.I.IteratedNullSubmoduleMembershipPart2
+import P.Arithmetic.F.FinalInterpolatedMonomialFormulaPart2
+
+namespace ArithmeticCore.A
+
+theorem null_membership_statement : ArithmeticCore.HeightElimination.nullMembershipStatement :=
+  null_membership_of_interpolation required_degree_bounds residue_closure_relation_bound copy_embedding_properties auxiliary_evaluation_factorization
+    (factored_quotient_of_components residue_closure_relation_bound witt_shear_properties sheared_quotient_support membership_of_sheared_support auxiliary_evaluation_factorization combined_indicator_weight_bounds
+      unit_factor_cancellation)
+    first_stage_membership2 exists_auxiliary_polynomials interpolated_product_step_membership interpolated_product_weight_bounds iterated_null_membership final_interpolated_product_formula
+
+end ArithmeticCore.A

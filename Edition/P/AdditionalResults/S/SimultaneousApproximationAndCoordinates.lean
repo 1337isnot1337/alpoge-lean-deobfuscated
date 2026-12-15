@@ -14,13 +14,13 @@ omit [DecidableEq κ] in
 theorem exists_simultaneous_approximation2 (a : κ → ℝ) {Q : ℕ} (Q₀ : Q ≠ 0) :
     ∃ q : ℕ, q ≠ 0 ∧ q ≤ Q ^ Fintype.card κ ∧ ∃ z : κ → ℤ, ∀ k, |q * a k - z k| < 1 / Q := by
   classical
-  have hQZero2 : (0 : ℝ) < Q := Nat.cast_pos.2 (Nat.pos_of_ne_zero Q₀)
+  have hQPos : (0 : ℝ) < Q := Nat.cast_pos.2 (Nat.pos_of_ne_zero Q₀)
   have key : ∀ p q : ℕ, p < q → q < Q ^ Fintype.card κ + 1 →
       (∀ k, ⌊Q * Int.fract (p * a k)⌋ = ⌊Q * Int.fract (q * a k)⌋) →
       ∃ q : ℕ, q ≠ 0 ∧ q ≤ Q ^ Fintype.card κ ∧ ∃ z : κ → ℤ, ∀ k, |q * a k - z k| < 1 / Q :=
     fun p q hpq hq e => ⟨q - p, by omega, by omega, fun k => ⌊q * a k⌋ - ⌊p * a k⌋, fun k => by
       have := Int.abs_sub_lt_one_of_floor_eq_floor (e k).symm
-      rw [← mul_sub, abs_mul, abs_of_pos hQZero2, ← lt_div_iff₀' hQZero2] at this
+      rw [← mul_sub, abs_mul, abs_of_pos hQPos, ← lt_div_iff₀' hQPos] at this
       convert this using 2
       rw [Nat.cast_sub hpq.le, Int.fract, Int.fract]
       push_cast
@@ -29,8 +29,8 @@ theorem exists_simultaneous_approximation2 (a : κ → ℝ) {Q : ℕ} (Q₀ : Q 
     (s := Finset.range (Q ^ Fintype.card κ + 1)) (t := Fintype.piFinset fun _ : κ => Finset.Ico (0 : ℤ) Q)
     (f := fun (q : ℕ) k => ⌊Q * Int.fract (q * a k)⌋) (by simp) fun q _ => by
       simp only [Finset.mem_coe, Fintype.mem_piFinset, Finset.mem_Ico]
-      exact fun k => ⟨Int.floor_nonneg.2 (mul_nonneg hQZero2.le (Int.fract_nonneg _)),
-        Int.floor_lt.2 (by simpa using mul_lt_of_lt_one_right hQZero2 (Int.fract_lt_one _))⟩
+      exact fun k => ⟨Int.floor_nonneg.2 (mul_nonneg hQPos.le (Int.fract_nonneg _)),
+        Int.floor_lt.2 (by simpa using mul_lt_of_lt_one_right hQPos (Int.fract_lt_one _))⟩
   rcases lt_or_gt_of_ne hNonzero with h | h
   · exact key p q h (Finset.mem_range.1 hq) (congrFun e)
   · exact key q p h (Finset.mem_range.1 hp) (congrFun e.symm)

@@ -41,28 +41,28 @@ private theorem coeffWeightSum_monomial (hν : ν 0 = 0) (n : ℕ) (c : R) :
     coeffWeightSum ν (monomial n c) = ν c := by
   rw [coeffWeightSum_eq_sum_of_subset hν (support_monomial_subset n c), sum_singleton, coeff_monomial_same]
 
-private theorem coeffWeightSum_add_le (hν : ν 0 = 0) (hAdd2 : ∀ a b, ν (a + b) ≤ ν a + ν b)
+private theorem coeffWeightSum_add_le (hν : ν 0 = 0) (hSubadd : ∀ a b, ν (a + b) ≤ ν a + ν b)
     (p q : R[X]) : coeffWeightSum ν (p + q) ≤ coeffWeightSum ν p + coeffWeightSum ν q := by
   rw [coeffWeightSum_eq_sum_of_subset hν support_add,
     coeffWeightSum_eq_sum_of_subset hν (subset_union_left (s₂ := q.support)),
     coeffWeightSum_eq_sum_of_subset hν (subset_union_right (s₁ := p.support)), ← sum_add_distrib]
-  exact sum_le_sum fun i _ => by rw [coeff_add]; exact hAdd2 _ _
+  exact sum_le_sum fun i _ => by rw [coeff_add]; exact hSubadd _ _
 
-private theorem coeffWeightSum_sum_le (hν : ν 0 = 0) (hAdd2 : ∀ a b, ν (a + b) ≤ ν a + ν b)
+private theorem coeffWeightSum_sum_le (hν : ν 0 = 0) (hSubadd : ∀ a b, ν (a + b) ≤ ν a + ν b)
     {ι : Type*} (s : Finset ι) (f : ι → R[X]) :
     coeffWeightSum ν (∑ i ∈ s, f i) ≤ ∑ i ∈ s, coeffWeightSum ν (f i) :=
-  Finset.le_sum_of_subadditive (coeffWeightSum ν) coeffWeightSum_zero.le (coeffWeightSum_add_le hν hAdd2) s f
+  Finset.le_sum_of_subadditive (coeffWeightSum ν) coeffWeightSum_zero.le (coeffWeightSum_add_le hν hSubadd) s f
 
-private theorem coeffWeightSum_mul_le (hν : ν 0 = 0) (hAdd2 : ∀ a b, ν (a + b) ≤ ν a + ν b)
+private theorem coeffWeightSum_mul_le (hν : ν 0 = 0) (hSubadd : ∀ a b, ν (a + b) ≤ ν a + ν b)
     (hmul : ∀ a b, ν (a * b) ≤ ν a * ν b) (p q : R[X]) :
     coeffWeightSum ν (p * q) ≤ coeffWeightSum ν p * coeffWeightSum ν q := by
   have hpq : coeffWeightSum ν p * coeffWeightSum ν q =
       ∑ i ∈ p.support, ∑ j ∈ q.support, ν (p.coeff i) * ν (q.coeff j) := by
     simp only [coeffWeightSum]; exact sum_mul_sum _ _ _ _
   rw [mul_eq_sum_sum, hpq]
-  refine (coeffWeightSum_sum_le hν hAdd2 _ _).trans (sum_le_sum fun i _ => ?_)
+  refine (coeffWeightSum_sum_le hν hSubadd _ _).trans (sum_le_sum fun i _ => ?_)
   rw [Polynomial.sum_def]
-  refine (coeffWeightSum_sum_le hν hAdd2 _ _).trans (sum_le_sum fun j _ => ?_)
+  refine (coeffWeightSum_sum_le hν hSubadd _ _).trans (sum_le_sum fun j _ => ?_)
   rw [coeffWeightSum_monomial hν]
   exact hmul _ _
 
@@ -171,7 +171,7 @@ private theorem eq_zero_of_bezout_degree_lt {R : Type*} [CommRing R] [IsDomain R
     (hdvd : ∀ q, g ∣ f * q → g ∣ q) (hg : g = 0 → f.natDegree = 0) (p q : R[X])
     (hp : p.degree < f.natDegree) (hq : q.degree < g.natDegree) (heq : f * q + g * p = 0) :
     p = 0 ∧ q = 0 := by
-  have hqPos2 : q = 0 := by
+  have hqZero18 : q = 0 := by
     by_contra hNonzero
     obtain ⟨r, hr⟩ := hdvd q ⟨-p, by linear_combination heq⟩
     have hg0 : g ≠ 0 := by rintro rfl; simp [hr] at hNonzero
@@ -179,8 +179,8 @@ private theorem eq_zero_of_bezout_degree_lt {R : Type*} [CommRing R] [IsDomain R
     have h1 := (natDegree_lt_iff_degree_lt hNonzero).mpr hq
     rw [hr, natDegree_mul hg0 hr0] at h1
     omega
-  refine ⟨?_, hqPos2⟩
-  rw [hqPos2, mul_zero, zero_add] at heq
+  refine ⟨?_, hqZero18⟩
+  rw [hqZero18, mul_zero, zero_add] at heq
   rcases mul_eq_zero.mp heq with hg0 | hp0
   · by_contra hNonzero
     have h1 := (natDegree_lt_iff_degree_lt hNonzero).mpr hp
@@ -193,7 +193,7 @@ private theorem resultant_ne_zero_of_coprime2 {R : Type*} [CommRing R] [IsDomain
     resultant f g f.natDegree g.natDegree ≠ 0 := by
   classical
   intro h0
-  obtain ⟨v, hWitness, hVNeZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
+  obtain ⟨v, hvNe, hVNeZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
   let F := sylvesterMap f g (le_refl f.natDegree) (le_refl g.natDegree)
   let b₁ := ((degreeLT.basis R f.natDegree).prod
     (degreeLT.basis R g.natDegree)).reindex finSumFinEquiv
@@ -201,7 +201,7 @@ private theorem resultant_ne_zero_of_coprime2 {R : Type*} [CommRing R] [IsDomain
   let x := b₁.equivFun.symm v
   have hxv : ⇑(b₁.repr x) = v := by
     rw [← Module.Basis.equivFun_apply, LinearEquiv.apply_symm_apply]
-  have hFixed : F x = 0 := by
+  have hFx : F x = 0 := by
     have h := LinearMap.toMatrix_mulVec_repr b₁ b₂ F x
     rw [toMatrix_sylvesterMap', hxv, hVNeZero] at h
     apply b₂.repr.injective
@@ -209,14 +209,14 @@ private theorem resultant_ne_zero_of_coprime2 {R : Type*} [CommRing R] [IsDomain
     simpa using (congrFun h i).symm
   have hx0 : x ≠ 0 := by
     intro h
-    apply hWitness
+    apply hvNe
     rw [← hxv, h, map_zero]
     rfl
   have heq : f * (x.2 : R[X]) + g * (x.1 : R[X]) = 0 := by
-    simpa [F] using congrArg Subtype.val hFixed
-  obtain ⟨hp0, hqPos2⟩ := eq_zero_of_bezout_degree_lt f g hdvd hg _ _ (mem_degreeLT.mp x.1.2)
+    simpa [F] using congrArg Subtype.val hFx
+  obtain ⟨hp0, hqZero18⟩ := eq_zero_of_bezout_degree_lt f g hdvd hg _ _ (mem_degreeLT.mp x.1.2)
     (mem_degreeLT.mp x.2.2) heq
-  exact hx0 (Prod.ext (Subtype.ext hp0) (Subtype.ext hqPos2))
+  exact hx0 (Prod.ext (Subtype.ext hp0) (Subtype.ext hqZero18))
 
 end Resultant
 
@@ -307,7 +307,7 @@ private theorem exists_int_lift_of_height {A : MvPolynomial (Fin 2) ℚ} {H : �
     ∃ A' : MvPolynomial (Fin 2) ℤ, MvPolynomial.map (Int.castRingHom ℚ) A' = A ∧
       A'.support ⊆ A.support ∧ ∀ s, |((A'.coeff s : ℤ) : ℝ)| ≤ H := by
   classical
-  choose z hz hHEval2 using h
+  choose z hz hzSpec22 using h
   let A' : MvPolynomial (Fin 2) ℤ := ∑ s ∈ A.support, MvPolynomial.monomial s (z s)
   have hc : ∀ s, A'.coeff s = z s := by
     intro s
@@ -317,7 +317,7 @@ private theorem exists_int_lift_of_height {A : MvPolynomial (Fin 2) ℚ} {H : �
     · have h0 : A.coeff s = 0 := MvPolynomial.notMem_support_iff.mp hs
       rw [hz s] at h0
       exact_mod_cast h0.symm
-  refine ⟨A', ?_, ?_, fun s => by rw [hc]; exact hHEval2 s⟩
+  refine ⟨A', ?_, ?_, fun s => by rw [hc]; exact hzSpec22 s⟩
   · ext s
     rw [MvPolynomial.coeff_map, hc, hz]
     simp
@@ -346,9 +346,9 @@ private theorem card_support_le3 {A : MvPolynomial (Fin 2) ℚ} {D : ℕ}
   simpa [sq] using h
 
 theorem resultant_elimination_bound : BoundedBivariateElimination := by
-  intro A B D H hH hAB hAD hBD hLogNonneg3 hBAux8
-  obtain ⟨A', hA', hAs, hCeilBound3⟩ := exists_int_lift_of_height hLogNonneg3
-  obtain ⟨B', hB', hBs, hBc⟩ := exists_int_lift_of_height hBAux8
+  intro A B D H hH hAB hAD hBD hAAux hBAux
+  obtain ⟨A', hA', hAs, hACoeff⟩ := exists_int_lift_of_height hAAux
+  obtain ⟨B', hB', hBs, hBc⟩ := exists_int_lift_of_height hBAux
   have hφ : Function.Injective (mapRingHom (Int.castRingHom ℚ)) :=
     Polynomial.map_injective _ Int.cast_injective
   have ha : toIterPoly ℚ A = (toIterPoly ℤ A').map (mapRingHom (Int.castRingHom ℚ)) := by
@@ -357,21 +357,21 @@ theorem resultant_elimination_bound : BoundedBivariateElimination := by
     rw [← hB', toIterPoly_map_intCast]
   have ham : (toIterPoly ℚ A).natDegree = (toIterPoly ℤ A').natDegree := by
     rw [ha, natDegree_map_eq_of_injective hφ]
-  have hSizeEq2 : (toIterPoly ℚ B).natDegree = (toIterPoly ℤ B').natDegree := by
+  have hNatDegEq : (toIterPoly ℚ B).natDegree = (toIterPoly ℤ B').natDegree := by
     rw [hb, natDegree_map_eq_of_injective hφ]
   have hres : resultant (toIterPoly ℚ A) (toIterPoly ℚ B) (toIterPoly ℤ A').natDegree
       (toIterPoly ℤ B').natDegree = mapRingHom (Int.castRingHom ℚ)
         (resultant (toIterPoly ℤ A') (toIterPoly ℤ B') (toIterPoly ℤ A').natDegree
           (toIterPoly ℤ B').natDegree) := by
     rw [ha, hb, resultant_map_map]
-  have haDegreeBound : (toIterPoly ℤ A').natDegree ≤ D := toIterPoly_natDegree_le ℤ A' D
+  have hADeg : (toIterPoly ℤ A').natDegree ≤ D := toIterPoly_natDegree_le ℤ A' D
     fun s hs => (MvPolynomial.monomial_le_degreeOf 1 (hAs hs)).trans (hAD 1)
-  have hbDegreeBound : (toIterPoly ℤ B').natDegree ≤ D := toIterPoly_natDegree_le ℤ B' D
+  have hBDeg : (toIterPoly ℤ B').natDegree ≤ D := toIterPoly_natDegree_le ℤ B' D
     fun s hs => (MvPolynomial.monomial_le_degreeOf 1 (hBs hs)).trans (hBD 1)
   have hHNonneg : 0 ≤ H := by linarith
-  have hwAux5 : coeffWeightSum l1Norm2 (toIterPoly ℤ A') ≤ ((D : ℝ) + 1) ^ 2 * H := by
+  have hAWeight : coeffWeightSum l1Norm2 (toIterPoly ℤ A') ≤ ((D : ℝ) + 1) ^ 2 * H := by
     refine (toIterPoly_coeffWeight_le A').trans ?_
-    refine (Finset.sum_le_card_nsmul _ _ H fun s _ => hCeilBound3 s).trans ?_
+    refine (Finset.sum_le_card_nsmul _ _ H fun s _ => hACoeff s).trans ?_
     rw [nsmul_eq_mul]
     have hcard : (A'.support.card : ℝ) ≤ ((D : ℝ) + 1) ^ 2 := by
       exact_mod_cast (card_le_card hAs).trans (card_support_le3 hAD)
@@ -392,7 +392,7 @@ theorem resultant_elimination_bound : BoundedBivariateElimination := by
         rw [← fromIterPoly_toIterPoly B, hB0, map_zero] at hAB
         exact isRelPrime_zero_right.mp hAB
       exact natDegree_eq_zero_of_isUnit (hu.map (toIterPoly ℚ))
-    · rw [ham, hSizeEq2, hres, h0, map_zero]
+    · rw [ham, hNatDegEq, hres, h0, map_zero]
   · change l1Norm2 _ ≤ _
     refine (resultant_l1Norm_le _ _ _ _).trans ?_
     have hD1 : (1 : ℝ) ≤ ((D : ℝ) + 1) ^ 2 := one_le_pow₀ (by linarith [D.cast_nonneg (α := ℝ)])
@@ -404,31 +404,31 @@ theorem resultant_elimination_bound : BoundedBivariateElimination := by
             (coeffWeightSum_nonneg l1Norm_nonneg _)) (by linarith) _
       _ ≤ (2 * ((D : ℝ) + 1) ^ 2 * H) ^ (2 * D) := pow_le_pow_right₀ h1 (by omega)
       _ ≤ (4 * ((D : ℝ) + 1) ^ 2 * H) ^ (2 * D) := pow_le_pow_left₀ (by linarith) (by nlinarith) _
-  · intro K _ _ x y hNonneg hB0
+  · intro K _ _ x y hA0 hB0
     rw [← Polynomial.aeval_map_algebraMap ℚ, algebraMap_int_eq, ← coe_mapRingHom, ← hres]
     by_cases hmn : (toIterPoly ℤ A').natDegree = 0 ∧ (toIterPoly ℤ B').natDegree = 0
     · exfalso
-      have hEqAux5 := eq_C_of_natDegree_eq_zero (ham.trans hmn.1)
-      have hRecovery := eq_C_of_natDegree_eq_zero (hSizeEq2.trans hmn.2)
+      have hAConst := eq_C_of_natDegree_eq_zero (ham.trans hmn.1)
+      have hBConst := eq_C_of_natDegree_eq_zero (hNatDegEq.trans hmn.2)
       have hcop : IsRelPrime ((toIterPoly ℚ A).coeff 0) ((toIterPoly ℚ B).coeff 0) := by
-        intro d hdBound hBBound2
+        intro d hdvdA hdvdB
         refine Polynomial.isUnit_C.mp (isUnit_of_dvd_toIterPoly_relPrime hAB ?_ ?_)
-        · rw [hEqAux5]; exact map_dvd Polynomial.C hdBound
-        · rw [hRecovery]; exact map_dvd Polynomial.C hBBound2
+        · rw [hAConst]; exact map_dvd Polynomial.C hdvdA
+        · rw [hBConst]; exact map_dvd Polynomial.C hdvdB
       obtain ⟨u, v, huv⟩ := hcop.isCoprime
       have hα : ((toIterPoly ℚ A).coeff 0).eval₂ (algebraMap ℚ K) x = 0 := by
-        rw [← hNonneg, ← toIterPoly_eval_eq_aeval, hEqAux5, eval₂_C, coeff_C_zero]
+        rw [← hA0, ← toIterPoly_eval_eq_aeval, hAConst, eval₂_C, coeff_C_zero]
         rfl
       have hβ : ((toIterPoly ℚ B).coeff 0).eval₂ (algebraMap ℚ K) x = 0 := by
-        rw [← hB0, ← toIterPoly_eval_eq_aeval, hRecovery, eval₂_C, coeff_C_zero]
+        rw [← hB0, ← toIterPoly_eval_eq_aeval, hBConst, eval₂_C, coeff_C_zero]
         rfl
       have h1 := congrArg (Polynomial.eval₂ (algebraMap ℚ K) x) huv
       rw [eval₂_add, eval₂_mul, eval₂_mul, hα, hβ, eval₂_one] at h1
       simp at h1
     · obtain ⟨p, q, -, -, hpq⟩ := exists_mul_add_mul_eq_C_resultant (toIterPoly ℚ A) (toIterPoly ℚ B)
-        ham.le hSizeEq2.le (by omega)
+        ham.le hNatDegEq.le (by omega)
       have h1 := congrArg (Polynomial.eval₂ (Polynomial.eval₂RingHom (algebraMap ℚ K) x) y) hpq
-      rw [eval₂_add, eval₂_mul, eval₂_mul, toIterPoly_eval_eq_aeval, toIterPoly_eval_eq_aeval, hNonneg, hB0, eval₂_C] at h1
+      rw [eval₂_add, eval₂_mul, eval₂_mul, toIterPoly_eval_eq_aeval, toIterPoly_eval_eq_aeval, hA0, hB0, eval₂_C] at h1
       simpa [Polynomial.aeval_def] using h1.symm
 
 end Main

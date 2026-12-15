@@ -55,13 +55,13 @@ private theorem isSection_linear_combination {𝒮 : ProductCompatibility k} {�
     rw [mul_left_comm, this, mul_left_comm]
 
 theorem exists_nonvanishing_section : FiniteFamilyNonvanishingReduction := by
-  intro hStep15 exists_section p _ k _ _ _ 𝒮 𝒜 D _ A _ _ x t f hreg hJac
-  obtain ⟨P, hSection, hnz⟩ := exists_section p k 𝒮 𝒜
-  obtain ⟨c, hc⟩ := hStep15 k 𝒮.FunctionDualIndex D A (fun j l => eval₂ (x j : 𝒮.Red →+* A j) (t j)
-    (P l (f j))) fun j hZeroTerm => by
+  intro hStep exists_section p _ k _ _ _ 𝒮 𝒜 D _ A _ _ x t f hreg hJac
+  obtain ⟨P, hPSpec, hnz⟩ := exists_section p k 𝒮 𝒜
+  obtain ⟨c, hc⟩ := hStep k 𝒮.FunctionDualIndex D A (fun j l => eval₂ (x j : 𝒮.Red →+* A j) (t j)
+    (P l (f j))) fun j hjAux => by
       obtain ⟨l, hl⟩ := hnz (A j) (x j) (t j) (f j) (hreg j) (hJac j)
-      exact hl (congrFun hZeroTerm l)
-  refine ⟨fun g => ∑ l, c l • P l g, isSection_linear_combination hSection c, fun j => ?_⟩
+      exact hl (congrFun hjAux l)
+  refine ⟨fun g => ∑ l, c l • P l g, isSection_linear_combination hPSpec c, fun j => ?_⟩
   convert hc j using 1
   simp [Algebra.smul_def]
 

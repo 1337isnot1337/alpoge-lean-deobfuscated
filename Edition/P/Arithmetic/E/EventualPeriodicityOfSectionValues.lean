@@ -63,15 +63,15 @@ theorem eval_mem_int_iff_add_denominator2 (p : ℚ[X]) (D : ℕ) (hD : ∀ i, (p
 
 theorem eventually_eval_nonneg_or_eventually_neg2 (p : ℚ[X]) :
     (∀ᶠ n : ℕ in atTop, 0 ≤ p.eval (n : ℚ)) ∨ ∀ᶠ n : ℕ in atTop, p.eval (n : ℚ) < 0 := by
-  by_cases hdeg : 0 < p.degree
+  by_cases hDegPos26 : 0 < p.degree
   · rcases le_or_gt 0 p.leadingCoeff with hc | hc
     · left
-      exact ((Polynomial.tendsto_atTop_of_leadingCoeff_nonneg p hdeg hc).comp
+      exact ((Polynomial.tendsto_atTop_of_leadingCoeff_nonneg p hDegPos26 hc).comp
         tendsto_natCast_atTop_atTop).eventually (eventually_ge_atTop 0)
     · right
-      exact ((Polynomial.tendsto_atBot_of_leadingCoeff_nonpos p hdeg hc.le).comp
+      exact ((Polynomial.tendsto_atBot_of_leadingCoeff_nonpos p hDegPos26 hc.le).comp
         tendsto_natCast_atTop_atTop).eventually (eventually_lt_atBot 0)
-  · rw [Polynomial.eq_C_of_degree_le_zero (not_lt.mp hdeg)]
+  · rw [Polynomial.eq_C_of_degree_le_zero (not_lt.mp hDegPos26)]
     simp only [Polynomial.eval_C]
     rcases le_or_gt 0 (p.coeff 0) with hc | hc
     · exact Or.inl (Eventually.of_forall fun _ => hc)
@@ -99,9 +99,9 @@ theorem section_covers_iff_exists_integral_eval2 {f : BinaryPolynomial2} {S : Se
       (l.1.eval x, l.2.eval x) ∈ S := by
   subst hx
   constructor
-  · rintro ⟨l, hl, z, hzLeS, -, hz⟩
+  · rintro ⟨l, hl, z, hzMem, -, hz⟩
     obtain ⟨h1, h2⟩ := Prod.mk.inj hz
-    exact ⟨l, hl, ⟨z.1, by simp [h1]⟩, ⟨z.2, by simp [h2]⟩, hz ▸ hzLeS⟩
+    exact ⟨l, hl, ⟨z.1, by simp [h1]⟩, ⟨z.2, by simp [h2]⟩, hz ▸ hzMem⟩
   · rintro ⟨l, hl, ⟨a, ha⟩, ⟨b, hb⟩, hS⟩
     simp only [eq_intCast] at ha hb
     refine ⟨l, hl, (a, b), by simpa [ha, hb] using hS, ?_, by simp [ha, hb]⟩
@@ -114,11 +114,11 @@ theorem section_coverage_eventually_periodic2 {f : BinaryPolynomial2} {S : Set (
     ∃ D n₁ : ℕ, 0 < D ∧ ∀ n, n₁ ≤ n → ∀ k : ℕ, (CoveredBySection f S L n ↔ CoveredBySection f S L (n + k * D)) := by
   let D := ∏ l ∈ L, (denominatorProduct2 l.1 * denominatorProduct2 l.2)
   have hD : 0 < D := Finset.prod_pos fun l _ => Nat.mul_pos (denominator_product_pos _) (denominator_product_pos _)
-  have hDenDvd : ∀ l ∈ L, ∀ i, (l.1.coeff i).den ∣ D := fun l hl i =>
+  have hDenFstDvd : ∀ l ∈ L, ∀ i, (l.1.coeff i).den ∣ D := fun l hl i =>
     (coeff_den_dvd_denominator_product l.1 i).trans ((Dvd.intro _ rfl).trans (Finset.dvd_prod_of_mem _ hl))
-  have hDvdAux : ∀ l ∈ L, ∀ i, (l.2.coeff i).den ∣ D := fun l hl i =>
+  have hDenSndDvd : ∀ l ∈ L, ∀ i, (l.2.coeff i).den ∣ D := fun l hl i =>
     (coeff_den_dvd_denominator_product l.2 i).trans ((Dvd.intro_left _ rfl).trans (Finset.dvd_prod_of_mem _ hl))
-  have hRealization : ∀ᶠ n : ℕ in atTop, ∀ l ∈ L, ((l.1.eval (n : ℚ), l.2.eval (n : ℚ)) ∈ S ↔
+  have hEventuallyIff : ∀ᶠ n : ℕ in atTop, ∀ l ∈ L, ((l.1.eval (n : ℚ), l.2.eval (n : ℚ)) ∈ S ↔
       (l.1.eval ((n : ℚ) + D), l.2.eval ((n : ℚ) + D)) ∈ S) := by
     rcases hS with rfl | rfl
     · rw [eventually_all_finset]
@@ -127,18 +127,17 @@ theorem section_coverage_eventually_periodic2 {f : BinaryPolynomial2} {S : Set (
       simp only [firstQuadrant, Set.mem_ofPred_eq]
       rw [h1, h2]
     · exact Eventually.of_forall fun n l _ => by simp
-  obtain ⟨n₁, hn₁⟩ := eventually_atTop.mp hRealization
+  obtain ⟨n₁, hn₁⟩ := eventually_atTop.mp hEventuallyIff
   refine ⟨D, n₁, hD, fun n hn k => ?_⟩
   induction k with
   | zero => simp
   | succ k ih =>
     rw [ih]
     have hnk : n₁ ≤ n + k * D := le_trans hn (Nat.le_add_right _ _)
-    rw [section_covers_iff_exists_integral_eval2 hL _ _ rfl, section_covers_iff_exists_integral_eval2 hL (((n +
-        k * D : ℕ) : ℚ) + D) (n + (k + 1) * D)
+    rw [section_covers_iff_exists_integral_eval2 hL _ _ rfl, section_covers_iff_exists_integral_eval2 hL (((n + k * D : ℕ) : ℚ) + D) (n + (k + 1) * D)
       (by push_cast; ring)]
     refine exists_congr fun l => and_congr_right fun hl => ?_
-    rw [eval_mem_int_iff_add_denominator2 l.1 D (hDenDvd l hl), eval_mem_int_iff_add_denominator2 l.2 D (hDvdAux l hl), hn₁ _ hnk l hl]
+    rw [eval_mem_int_iff_add_denominator2 l.1 D (hDenFstDvd l hl), eval_mem_int_iff_add_denominator2 l.2 D (hDenSndDvd l hl), hn₁ _ hnk l hl]
 
 end SectionPeriodicity
 

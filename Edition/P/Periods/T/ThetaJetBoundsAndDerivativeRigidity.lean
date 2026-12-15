@@ -46,7 +46,7 @@ private theorem ThetaPointLowerBound.norm_jet_le {R : ℕ} (hM : M ≠ 0) (hR : 
   obtain ⟨h1, h2⟩ := summable_exp_neg_l1_shift (point2 b).1
   rw [Fintype.card_fin] at h2
   refine (tsum_of_norm_bounded (h1.hasSum.mul_left (Real.exp ((g + 4) * R))) fun l => ?_).trans (by gcongr)
-  have hrZeroCond : (0 : ℝ) < R := by positivity
+  have hRPos : (0 : ℝ) < R := by positivity
   have k := h.le fun i => M * l i + (b.1 i : ℕ)
   have e1 (i) : ((M * l i + (b.1 i : ℕ) : ℤ) : ℝ) / M = l i + (point2 b).1 i := by
     simp only [point2]
@@ -63,12 +63,12 @@ private theorem ThetaPointLowerBound.norm_jet_le {R : ℕ} (hM : M ≠ 0) (hR : 
     rw [Finset.sum_div, Finset.mul_sum, Finset.mul_sum, show (g : ℝ) * R = ∑ _ : Fin g, (R : ℝ) by simp,
       ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun i _ => ?_
-    rw [← sq_abs, ← mul_div_assoc, ← sub_le_iff_le_add, le_div_iff₀ hrZeroCond]
+    rw [← sq_abs, ← mul_div_assoc, ← sub_le_iff_le_add, le_div_iff₀ hRPos]
     nlinarith [sq_nonneg (2 * |l i + (point2 b).1 i| - R)]
   have h4 : 0 ≤ (∑ i, (l i + (point2 b).1 i) ^ 2) / R := by positivity
   rw [← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
   nlinarith [mul_le_mul_of_nonneg_left k Real.pi_pos.le, mul_le_mul_of_nonneg_right Real.pi_gt_three.le h4,
-    mul_le_mul_of_nonneg_right Real.pi_lt_four.le hrZeroCond.le]
+    mul_le_mul_of_nonneg_right Real.pi_lt_four.le hRPos.le]
 
 theorem norm_thetaJetEntry_le (g : ℕ) (hM : M ≠ 0) {R : ℕ} (hR : R ≠ 0) : ∀ P : ThetaEvaluationPoint g, CellAssignment P.1 →
     ThetaPointLowerBound M R P → ∀ r t, ‖thetaJetEntry M P r t‖ ≤ (3 ^ ((g + 4) * R) * 4 ^ g : ℕ) := by
@@ -126,8 +126,8 @@ private theorem IsReducedThetaPoint.scaled_lattice_l1_le_quadratic (h : IsReduce
   have m : 16 * ((g + 2) * (g + 1).factorial : ℝ) ≤ M := by
     have : 2 ^ 4 ≤ 2 ^ (g + 4) := Nat.pow_le_pow_right two_pos (Nat.le_add_left 4 g)
     exact_mod_cast (Nat.mul_le_mul_right _ this).trans hM
-  have hStepAux5 : (0 : ℝ) ≤ g := g.cast_nonneg
-  have rho_inv_mul_rho : (2 : ℝ) ≤ M := by nlinarith
+  have hgNonneg : (0 : ℝ) ≤ g := g.cast_nonneg
+  have hMGeTwo : (2 : ℝ) ≤ M := by nlinarith
   have k := h.nonneg n
   have e (c : ℝ) : (shiftedImaginaryQuadraticForm P fun i => c * n i) =
       c ^ 2 * imaginaryQuadForm P.1 (fun i => n i) + 2 * (c * ∑ i, n i * (P.2 i).im) := by
@@ -141,55 +141,55 @@ private theorem IsReducedThetaPoint.scaled_lattice_l1_le_quadratic (h : IsReduce
   have s : 0 ≤ ∑ i, |(n i : ℝ)| := by positivity
   push_cast at a
   generalize imaginaryQuadForm P.1 (fun i => n i) = y at k a ⊢
-  have hyPos : 0 ≤ y := nonneg_of_mul_nonneg_right (s.trans (b.trans a)) (by positivity)
+  have hyNonneg : 0 ≤ y := nonneg_of_mul_nonneg_right (s.trans (b.trans a)) (by positivity)
   have hProd15 := mul_nonneg (sq_nonneg (M : ℝ)) k
   rw [mul_add, ← mul_assoc, ← mul_pow, mul_inv_cancel₀ (by positivity), one_pow, one_mul, mul_left_comm, sq,
     mul_assoc, mul_inv_cancel_left₀ (by positivity)] at hProd15
   have hMulLe68 := mul_le_mul_of_nonneg_left (b.trans a) (show (0 : ℝ) ≤ 2 * g + 2 by positivity)
-  have hFirstTerm : (2 * g + 2) * (2 * (g + 1).factorial) ≤ (M : ℝ) ^ 2 - 1 := by nlinarith
-  nlinarith [mul_le_mul_of_nonneg_right hFirstTerm hyPos]
+  have hFactorialBound : (2 * g + 2) * (2 * (g + 1).factorial) ≤ (M : ℝ) ^ 2 - 1 := by nlinarith
+  nlinarith [mul_le_mul_of_nonneg_right hFactorialBound hyNonneg]
 
 theorem IsReducedThetaPoint.exists_char_theta_norm_ge_half (h : IsReducedThetaPoint M P) (hM : reductionConstant g ≤ M) :
     ∃ b, 1 / 2 ≤ ‖thetaSeries M P.1 P.2 b‖ := by
   obtain ⟨Ω, z⟩ := P
   have hPos22 : CellAssignment Ω := h.reduced.siegelProof
-  have hMBound : M ≠ 0 := ((show 0 < reductionConstant g by unfold reductionConstant; positivity).trans_le hM).ne'
+  have hMNe : M ≠ 0 := ((show 0 < reductionConstant g by unfold reductionConstant; positivity).trans_le hM).ne'
   obtain ⟨E, hE⟩ := hPos22.exists_differential_equiv_rat
   obtain ⟨a, rfl⟩ : ∃ a, remaining_condition Ω a = z := hE ▸ E.surjective z
-  have := NeZero.mk hMBound
+  have := NeZero.mk hMNe
   obtain ⟨b, hb⟩ := Finite.exists_max fun b : LayeredIndex (Fin g) M => ‖thetaSeries M Ω (remaining_condition Ω a) b‖
   refine ⟨b, ?_⟩
-  obtain ⟨u, u1, hu⟩ := exists_coeffs_sum_weightedTheta_eq_latticeSum hMBound a 0
+  obtain ⟨u, u1, hu⟩ := exists_coeffs_sum_weightedTheta_eq_latticeSum hMNe a 0
   have one : IsExpBounded2 fun _ : Fin g → ℝ => 1 := exp_bound_option_coord none
   have e := hu Ω _ _ h.reduced.four_point_height_bound one
-  have hs := h.reduced.four_point_height_bound.summable_weighted_gaussian2 one hMBound a.2 a.1
+  have hs := h.reduced.four_point_height_bound.summable_weighted_gaussian2 one hMNe a.2 a.1
   simp only [latticeThetaSum, Pi.zero_apply, Int.cast_zero, zero_div, add_zero, one_mul] at e hs
   set G := Real.exp (-(Real.pi * imaginaryQuadForm Ω a.1)) with hG
-  have hG7 : 0 < G := Real.exp_pos _
+  have hGPos : 0 < G := Real.exp_pos _
   have up (c : LayeredIndex (Fin g) M) : ‖weightedThetaConstant Ω (a + point2 c) fun _ => 1‖ = G * ‖thetaSeries M Ω (remaining_condition Ω a) c‖ := by
     have k := congrArg norm (theta_jet_translate hPos22 a (point2 c) none)
     rw [jets_eq_weightedTheta, norm_mul, norm_ex_real_eq_one, one_mul] at k
     rw [thetaSeries_eq_phase_mul_jet (P := (Ω, remaining_condition Ω a)) hPos22, norm_mul, norm_phase_eq_one4, one_mul]
     refine k.trans ?_
     simp [norm_ex, hG, remaining_condition, imaginaryQuadForm, hcLe2, dotProduct, mulVec, im_sum]
-  have hLeMul3 : ‖∑' n : Fin g → ℤ, gaussianPhase Ω a.2 fun i => a.1 i + M * n i‖ ≤ G * ‖thetaSeries M Ω (remaining_condition Ω a) b‖ := by
+  have hTsumBound : ‖∑' n : Fin g → ℤ, gaussianPhase Ω a.2 fun i => a.1 i + M * n i‖ ≤ G * ‖thetaSeries M Ω (remaining_condition Ω a) b‖ := by
     rw [← e]
     refine (norm_sum_le_of_le _ fun c _ => (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left
-      ((up c).trans_le (mul_le_mul_of_nonneg_left (hb c) hG7.le)) (norm_nonneg _))).trans ?_
+      ((up c).trans_le (mul_le_mul_of_nonneg_left (hb c) hGPos.le)) (norm_nonneg _))).trans ?_
     rw [← Finset.sum_mul]
     exact mul_le_of_le_one_left (by positivity) u1
   obtain ⟨h1, h2⟩ := summable_exp_neg_l1_shift (0 : Fin g → ℝ)
   simp only [Pi.zero_apply, zero_add, Fintype.card_fin] at h1 h2
-  have hLeU := tsum_of_norm_bounded (h1.hasSum.mul_left (G * Real.exp (-(2 * g + 1))))
+  have hTsumLe := tsum_of_norm_bounded (h1.hasSum.mul_left (G * Real.exp (-(2 * g + 1))))
     (f := fun n => if n = 0 then 0 else gaussianPhase Ω a.2 fun i => a.1 i + M * n i) fun n => by
       split_ifs with hn
       · rw [norm_zero]
         positivity
       obtain ⟨i, hi⟩ := Function.ne_iff.1 hn
-      have k1_2 : 1 ≤ ∑ i, |(n i : ℝ)| := le_trans (by exact_mod_cast Int.one_le_abs hi)
+      have hAbsSumGeOne : 1 ≤ ∑ i, |(n i : ℝ)| := le_trans (by exact_mod_cast Int.one_le_abs hi)
         (Finset.single_le_sum (fun j _ => abs_nonneg (n j : ℝ)) (Finset.mem_univ i))
       have hProd15 := h.scaled_lattice_l1_le_quadratic hM n
-      have hMulLe68 := mul_le_mul_of_nonneg_left k1_2 (show (0 : ℝ) ≤ 2 * g + 1 by positivity)
+      have hMulLe68 := mul_le_mul_of_nonneg_left hAbsSumGeOne (show (0 : ℝ) ≤ 2 * g + 1 by positivity)
       rw [norm_theta_kernel, imaginaryQuadForm_add hPos22.1, hG, ← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
       nlinarith [mul_le_mul_of_nonneg_right (show 1 ≤ Real.pi by linarith [Real.pi_gt_three])
         (le_trans (by positivity) hProd15)]
@@ -200,12 +200,12 @@ theorem IsReducedThetaPoint.exists_char_theta_norm_ge_half (h : IsReducedThetaPo
     rw [Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _)]
     norm_num at k ⊢
     linarith
-  rw [hs.tsum_eq_add_tsum_ite 0] at hLeMul3
-  simp only [Pi.zero_apply, Int.cast_zero, mul_zero, add_zero] at hLeMul3
-  have hComparison := (norm_le_add_norm_add _ _).trans (add_le_add hLeMul3 (hLeU.trans
+  rw [hs.tsum_eq_add_tsum_ite 0] at hTsumBound
+  simp only [Pi.zero_apply, Int.cast_zero, mul_zero, add_zero] at hTsumBound
+  have hNormTriangle := (norm_le_add_norm_add _ _).trans (add_le_add hTsumBound (hTsumLe.trans
     (mul_le_mul_of_nonneg_left h2 (by positivity))))
-  rw [norm_theta_kernel, ← hG, mul_assoc] at hComparison
-  exact le_of_mul_le_mul_left (by linarith [mul_le_mul_of_nonneg_left u4 hG7.le]) hG7
+  rw [norm_theta_kernel, ← hG, mul_assoc] at hNormTriangle
+  exact le_of_mul_le_mul_left (by linarith [mul_le_mul_of_nonneg_left u4 hGPos.le]) hGPos
 
 theorem IsSiegelReduced3.eq_zero_of_proportional_derivatives (h : IsSiegelReduced3 P.1) (hM : reductionConstant g ≤ M) (hQ : Q.1.IsSymm) {c d : ℂ}
     (hc : ∀ b, HasDerivAt (fun t : ℂ => combinedThetaValue M (P + t • Q) (.inl b)) (c * combinedThetaValue M P (.inl b)) 0)
@@ -222,10 +222,10 @@ theorem IsSiegelReduced3.eq_zero_of_proportional_derivatives (h : IsSiegelReduce
     simpa only [mul_left_comm c, inv_mul_cancel_left₀ (phase b)] using k.const_mul (thetaCharacteristicPhase b)⁻¹
   obtain ⟨E, hE⟩ := hPos22.exists_differential_equiv_rat
   obtain ⟨a, rfl⟩ : ∃ a, remaining_condition Ω a = z := hE ▸ E.surjective z
-  obtain ⟨J, hIndexJ⟩ := h.jetDeterminant_lower_bound hM a
+  obtain ⟨J, hJSpec⟩ := h.jetDeterminant_lower_bound hM a
   have hW : (jetDeterminant Ω fun i => a + point2 (J i)) ≠ 0 := fun e => by
-    rw [e, norm_zero, mul_zero] at hIndexJ
-    exact hIndexJ.not_gt (Real.exp_pos _)
+    rw [e, norm_zero, mul_zero] at hJSpec
+    exact hJSpec.not_gt (Real.exp_pos _)
   have zero := eq_zero_of_mulVec_eq_zero hW (v := fun j => j.elim (-(d / (2 * Real.pi * I) + hcLe2 a.1 ⬝ᵥ w)) w)
     (funext fun i => mul_left_cancel₀ (ex_ne_zero2 (sym (point2 (J i)) a)) <| by
       have k := hd (J i)

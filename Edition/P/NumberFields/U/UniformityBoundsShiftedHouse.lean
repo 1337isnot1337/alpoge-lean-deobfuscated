@@ -46,7 +46,7 @@ private theorem val_zero2 (K : ValueContext A n) : K.val (0 : K.C → ℤ) = 0 :
   simp [ValueContext.val]
 
 private theorem val_single_empty (K : ValueContext A n) (m : ℤ) : K.val (Pi.single (∅ : K.C) m) = (m : A.CoordPolynomial) := by
-  simp [ValueContext.val, Pi.single_apply, K.unitSection]
+  simp [ValueContext.val, Pi.single_apply, K.monEmpty]
 
 private theorem shear_of_single_slot_update {ι : Type} [DecidableEq ι] (K : ValueContext A n) {dep : ι → ℕ} {l : ι}
     {b₀ : SignedDigitExpansion dep} (hb₀ : G.SignedDigitExpansion.slot b₀ = l) (huniq : ∀ β : SignedDigitExpansion dep, G.SignedDigitExpansion.slot β = l → β = b₀)
@@ -79,14 +79,14 @@ private theorem logHouse_val_le (house : LogNormAndHouseBounds) (K : ValueContex
     (hX : ∀ I, 0 ≤ X - K.agreeOff I) (hc : ∀ I, |(c I : ℝ)| ≤ Real.exp (X - K.agreeOff I)) :
     logHouse (K.val c) ≤ X + 2 * (K.J / K.Q) + 1 := by
   have hJDivNonneg : 0 ≤ K.J / K.Q := div_nonneg hN.j_pos.le hN.qpow_pos.le
-  have hXZero : 0 ≤ X := by linarith [hX ∅, (hN.coordinate_offset_bounds ∅).1]
+  have hXNonneg : 0 ≤ X := by linarith [hX ∅, (hN.coordinate_offset_bounds ∅).1]
   have hTermLe : ∀ I, logHouse ((c I : A.CoordPolynomial) * K.mon I) ≤ X + K.J / K.Q := fun I => by
     have h₁ := (house ((c I : ℤ) : A.CoordPolynomial) (K.mon I)).2.2.1
     have h₂ := (house (0 : A.CoordPolynomial) 0).2.2.2.2.2.2.1 (c I) (X - K.agreeOff I) (hX I) (hc I)
     have h₃ := hN.field.2.2 I
     linarith
   have hsum := ((house (0 : A.CoordPolynomial) 0).2.2.2.2.2.2.2.2 (fun I => (c I : A.CoordPolynomial) * K.mon I)
-    (X + K.J / K.Q) (add_nonneg hXZero hJDivNonneg) hTermLe).1
+    (X + K.J / K.Q) (add_nonneg hXNonneg hJDivNonneg) hTermLe).1
   have hcard : Real.log (Fintype.card K.C + 1) ≤ K.J / K.Q + 1 := by
     rw [Fintype.card_finset, Fintype.card_fin]
     have h2 : (2 : ℝ) ≤ Real.exp 1 := by have := Real.exp_one_gt_d9; linarith
@@ -103,7 +103,7 @@ private theorem logHouse_val_le (house : LogNormAndHouseBounds) (K : ValueContex
   linarith
 
 private theorem length_le_of_gram_product {K : ValueContext A n} (hN : K.Admissible6) {len G unitSize r : ℝ}
-    (hlen : len ≤ G * unitSize * r) (hGNonneg : 0 ≤ G) (hGLe16 : G ≤ K.Q * K.lam) (hLogNonneg39 : 0 ≤ unitSize)
+    (hlen : len ≤ G * unitSize * r) (hGNonneg : 0 ≤ G) (hGLe16 : G ≤ K.Q * K.lam) (hNonneg64 : 0 ≤ unitSize)
     (hlu : unitSize ≤ K.hXAux) (hr : r ≤ 1) : len ≤ 3 * K.invLogPow 2 * K.J := by
   have hJPos := hN.j_pos
   have hXLe : K.hXAux ≤ K.J / (K.Q : ℝ) ^ 60 := by linarith [hN.xs2.2.1, hN.xs2.2.2.1]
@@ -113,7 +113,7 @@ private theorem length_le_of_gram_product {K : ValueContext A n} (hN : K.Admissi
     field_simp
   have h₁ : G * unitSize * r ≤ G * K.hXAux := by
     have := mul_le_mul_of_nonneg_left hlu hGNonneg
-    have h0 : 0 ≤ G * unitSize := mul_nonneg hGNonneg hLogNonneg39
+    have h0 : 0 ≤ G * unitSize := mul_nonneg hGNonneg hNonneg64
     nlinarith
   have h₂ : G * K.hXAux ≤ K.Q * K.lam * (K.J / (K.Q : ℝ) ^ 60) :=
     mul_le_mul hGLe16 hXLe (by linarith [hN.xs2.1]) (mul_nonneg hN.qpow_pos.le hN.eventually_lam_pos.le)
@@ -124,7 +124,7 @@ private theorem length_le_of_gram_product {K : ValueContext A n} (hN : K.Admissi
 private theorem mid_bound_of_weighted_degree {K : ValueContext A n} (hN : K.Admissible6) {mid Lw highWeight2 sectionDefect hg sizeLogCost : ℝ}
     (hk : (1 : ℝ) ≤ K.k) (h0 : 0 ≤ mid) (hL : K.k * K.invLogPow 4 ≤ Lw)
     (hMidLe : Lw * mid ≤ K.k * highWeight2 - sectionDefect + sizeLogCost) (hHL : K.k * (hg - 3 * K.invLogPow 9 * K.lam * K.J) ≤ sectionDefect)
-    (hHighLe : highWeight2 ≤ hg + K.invLogPow 60 * K.lam * K.J) (hProductBound3 : sizeLogCost ≤ K.J) : mid ≤ 5 * K.invLogPow 5 * K.J := by
+    (hHighLe : highWeight2 ≤ hg + K.invLogPow 60 * K.lam * K.J) (hLeJ4 : sizeLogCost ≤ K.J) : mid ≤ 5 * K.invLogPow 5 * K.J := by
   have hkPos8 : (0 : ℝ) < K.k := one_pos.trans_le hk
   have hJPos := hN.j_pos
   have hInvLogMul : K.invLogPow 4 * K.invLogPow 5 = K.invLogPow 9 * K.lam := ValueContext.Admissible6.invLogPow_mul_invLogPow 4 5
@@ -248,11 +248,11 @@ theorem uniformity_bounds_holds : UniformityBoundsReduction := by
     intro X Y
     rw [← hEqn3]
     exact (hLenLe X Y huG).2
-  have hAdmissible25 : ∀ z' : ι → K.C → ℤ, a.IsAdmissibleExtension z' → HasScaledCoefficientBound K a.q a.SubmodulesInCoordinateSpan 2 z' := fun z' h l' I =>
+  have hBoundTwo : ∀ z' : ι → K.C → ℤ, a.IsAdmissibleExtension z' → HasScaledCoefficientBound K a.q a.SubmodulesInCoordinateSpan 2 z' := fun z' h l' I =>
     (h l' I).trans (by gcongr; norm_num)
-  have hLogNonneg39 : 0 ≤ logNorm2 u := (house u 0).1
+  have hNonneg64 : 0 ≤ logNorm2 u := (house u 0).1
   have hQNatCastPos : (0 : ℝ) < ((a.q : ℕ) : ℝ) := by exact_mod_cast a.q.2.pos
-  have hLogBound33 : 3 * K.x ≤ a.SubmodulesInCoordinateSpan l * Real.log ((a.q : ℕ) : ℝ) := by
+  have hThreeXLe : 3 * K.x ≤ a.SubmodulesInCoordinateSpan l * Real.log ((a.q : ℕ) : ℝ) := by
     by_contra hlt'
     have hlt := not_le.1 hlt'
     apply hWitness
@@ -263,8 +263,8 @@ theorem uniformity_bounds_holds : UniformityBoundsReduction := by
       exact hN.int_eq_zero_of_small_exp_bound hlt (by norm_num) h₁
     rw [h0]
     exact UniformityBounds.val_zero2 K
-  have hBalanceEq : K.width_params_exist (a.SubmodulesInCoordinateSpan l * Real.log ((a.q : ℕ) : ℝ)) ∅ = K.J / (K.Q : ℝ) ^ 12 := by
-    rw [ValueContext.width_params_exist, if_pos hLogBound33, ValueContext.agreeOff, if_pos rfl, sub_zero]
+  have hEvalEq : K.width_params_exist (a.SubmodulesInCoordinateSpan l * Real.log ((a.q : ℕ) : ℝ)) ∅ = K.J / (K.Q : ℝ) ^ 12 := by
+    rw [ValueContext.width_params_exist, if_pos hThreeXLe, ValueContext.agreeOff, if_pos rfl, sub_zero]
   let augmentedCoords : Fin K.k → ι → K.C → ℤ := fun v => z + Pi.single l (Pi.single ∅ ((v : ℤ) + 1))
   let weightedSections : Fin K.k → ℤ := fun v => (v : ℤ) + 1
   have hWeightNe : ∀ v, weightedSections v ≠ 0 := fun v => by simp only [weightedSections]; omega
@@ -283,7 +283,7 @@ theorem uniformity_bounds_holds : UniformityBoundsReduction := by
         linarith)
       rw [hValEq] at h₁ h₂
       linarith
-    exact UniformityBounds.length_le_of_gram_product hN (hRelBound _ _) (Nat.cast_nonneg G₀) hGLe16 hLogNonneg39 hLogNormLe
+    exact UniformityBounds.length_le_of_gram_product hN (hRelBound _ _) (Nat.cast_nonneg G₀) hGLe16 hNonneg64 hLogNormLe
       (UniformityBounds.rel_le_one _ _)
   simp only [not_exists] at hValInRange
   have hAugBound : ∀ v, HasScaledCoefficientBound K a.q a.SubmodulesInCoordinateSpan 2 (augmentedCoords v) := by
@@ -300,7 +300,7 @@ theorem uniformity_bounds_holds : UniformityBoundsReduction := by
       · subst hl'
         by_cases hI : I = ∅
         · subst hI
-          rw [hBalanceEq]
+          rw [hEvalEq]
           simp only [Pi.single_eq_same]
           push_cast
           rw [abs_of_nonneg (by positivity)]
@@ -361,13 +361,13 @@ theorem uniformity_bounds_holds : UniformityBoundsReduction := by
     have h' : ((weightedSections v : ℤ) : A.CoordPolynomial) = 0 := h.symm
     exact hWeightNe v (by exact_mod_cast h')
   have hLogNonneg : 0 ≤ Real.log ((a.q : ℕ) : ℝ) := Real.log_natCast_nonneg _
-  have hHouseLe3 : logHouse (K.val (z l)) ≤ 3 * K.J := by
+  have hValLe : logHouse (K.val (z l)) ≤ 3 * K.J := by
     have hX : ∀ I, 0 ≤ a.SubmodulesInCoordinateSpan l * Real.log ((a.q : ℕ) : ℝ) + K.J / (K.Q : ℝ) ^ 12 - K.agreeOff I :=
       fun I => by linarith [(hN.coordinate_offset_bounds I).2, hN.xs2.2.2.2.2.2, div_pos hJPos (hN.prime_pow_real_pos 12)]
     have hb := UniformityBounds.logHouse_val_le house K hN (z l) _ hX (fun I => by
       have h₁ := hz l I
       simp only [Nat.cast_one, one_mul] at h₁
-      rw [ValueContext.width_params_exist, if_pos hLogBound33] at h₁
+      rw [ValueContext.width_params_exist, if_pos hThreeXLe] at h₁
       rwa [add_sub_assoc, Real.exp_add, ← Real.log_pow, Real.exp_log (pow_pos hQNatCastPos _)])
     have h₁ := (a.hMax2 l).2
     have h₂ : K.J / K.Q ≤ K.J / 100 := div_le_div_of_nonneg_left hJPos.le (by norm_num) hN.hundred_le_Q
@@ -390,7 +390,7 @@ theorem uniformity_bounds_holds : UniformityBoundsReduction := by
       rw [Function.update_self, UniformityBounds.val_zero2, add_neg_cancel])
   have hlhs : logHouse (-K.val (z l)) ≤ 3 * K.J := by
     rw [(house (K.val (z l)) 0).2.2.2.2.1]
-    exact hHouseLe3
+    exact hValLe
   have hZeroCase := hCSpec 0 hZeroLe hZeroNe
   rw [hSelf] at hZeroCase
   have hNegCase := hCSpec (-K.val (z l)) hlhs hValInRange
@@ -412,7 +412,7 @@ theorem uniformity_bounds_holds : UniformityBoundsReduction := by
   have hNegFrame := (hframe dep (-z) z).2.2.2.1
   rw [add_neg_cancel, (hframe dep 0 0).1] at hNegFrame
   have hBack := rk.back (pairedCoordinateShear K dep z) (pairedCoordinateShear K dep (-z)) (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (a.mv z) _ _ _ 98 _ hloc
-    (a.hAdapted9 z (hAdmissible25 z hz)) ((hframe dep z z).2.2.1) hNegFrame hZeroCase
+    (a.hAdapted9 z (hBoundTwo z hz)) ((hframe dep z z).2.2.1) hNegFrame hZeroCase
   have hDoubleLeInvLogPowFifty : (K.k : ℝ) * (2 * K.invLogPow 60) ≤ K.k * K.invLogPow 50 := by
     have h₁ := hN.hundred_mul_invLogPow_le (i := 50) (j := 60) (by norm_num)
     have h₂ := hN.errorBound_pos 60
@@ -491,7 +491,7 @@ theorem uniformity_bounds_holds : UniformityBoundsReduction := by
     (by push_cast; exact mul_le_mul_of_nonneg_left hce.1 hkPos8.le) hMidLe hHL hHighLe
     hN.nodes.2.2.2.2.2.1
   have hCostLe : (G₀ : ℝ) * logNorm2 u ≤ K.Q * K.lam * (3 * K.J) :=
-    mul_le_mul hGLe16 hLogNormLeJ hLogNonneg39 (mul_nonneg hQPos.le hN.eventually_lam_pos.le)
+    mul_le_mul hGLe16 hLogNormLeJ hNonneg64 (mul_nonneg hQPos.le hN.eventually_lam_pos.le)
   have hd₁ := ValuedLattice.rel_le_dist4 (V.val ⟨z, s, 0, b⟩) ((C.eval2 0).step c)
   have hd₂ := ValuedLattice.rel_le_dist4 ((C.eval2 (-K.val (z l))).step ((c : ℝ) - G₀ * K.k))
     (V.val ⟨0, s, 0, b - g⟩)

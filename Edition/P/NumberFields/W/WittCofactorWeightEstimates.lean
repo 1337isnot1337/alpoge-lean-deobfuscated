@@ -9,10 +9,10 @@ import P.NumberFields.W.WittGraphMembershipCriteria
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm (omittedFactorProduct)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (BoundedWittInverseNumerator WittArithmeticWeightBounds LowWeightTaylorWeightBound lowWeightTaylorSum frobeniusRootMatrix)
+open ArithmeticCore.Poly3 (omittedFactorProduct)
+open ArithmeticCore.Poly3.MonicPolynomialData (BoundedWittInverseNumerator WittArithmeticWeightBounds LowWeightTaylorWeightBound lowWeightTaylorSum frobeniusRootMatrix)
 
-namespace RootTaylorWeightBounds
+namespace Auxiliary73
 
 section Degrees
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {r m : ℕ}
@@ -314,10 +314,10 @@ theorem root_taylor_input_weight_bounds (hW : WittArithmeticWeightBounds) (hτ :
         Y * w) ∧
     CoeffWeightBounded3 p K r m τ (((m + 1) * ((q : ℝ) - 1) + 1) * binaryWeightBound q r τ) (Z * w) := by
   have hχ : 0 ≤ binaryWeightBound q r τ := binary_weight_bound_nonneg hτ
-  have hqLower : (0 : ℝ) ≤ (q : ℝ) - 1 := by
+  have hqGe5 : (0 : ℝ) ≤ (q : ℝ) - 1 := by
     have : (1 : ℝ) ≤ q := by exact_mod_cast hq
     linarith
-  have h0 : 0 ≤ ((q : ℝ) - 1) * binaryWeightBound q r τ := mul_nonneg hqLower hχ
+  have h0 : 0 ≤ ((q : ℝ) - 1) * binaryWeightBound q r τ := mul_nonneg hqGe5 hχ
   have h1 : 0 ≤ (m + 1 : ℝ) * (((q : ℝ) - 1) * binaryWeightBound q r τ) := mul_nonneg (by positivity) h0
   have h2 : 0 ≤ (m : ℝ) * (((q : ℝ) - 1) * binaryWeightBound q r τ) := mul_nonneg (by positivity) h0
   have h3 : 0 ≤ (q : ℝ) * binaryWeightBound q r τ := mul_nonneg (Nat.cast_nonneg _) hχ
@@ -359,7 +359,7 @@ theorem scaled_root_taylor_sum_weight_bound (hW : WittArithmeticWeightBounds) (a
       weightAtMost p (auxVarDepth r m) K τ ((((q : ℝ) - 1) * ((m + 1) * D) + D) * binaryWeightBound q r τ) := by
   obtain ⟨hc, hL, hx1, hMulBound31⟩ := root_taylor_input_weight_bounds hW hτ hq θ hy hw hY hDataZ
   have hχ : 0 ≤ binaryWeightBound q r τ := binary_weight_bound_nonneg hτ
-  have hqLower : (0 : ℝ) ≤ (q : ℝ) - 1 := by
+  have hqGe5 : (0 : ℝ) ≤ (q : ℝ) - 1 := by
     have : (1 : ℝ) ≤ q := by exact_mod_cast hq
     linarith
   have hΛ : 0 ≤ ((m + 1) * ((q : ℝ) - 1) + 1) * binaryWeightBound q r τ := mul_nonneg (by nlinarith) hχ
@@ -389,5 +389,5 @@ theorem scaled_root_taylor_sum_weight_bound (hW : WittArithmeticWeightBounds) (a
 
 end Root
 
-end RootTaylorWeightBounds
+end Auxiliary73
 end ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData

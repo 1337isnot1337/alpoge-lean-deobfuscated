@@ -21,8 +21,8 @@ noncomputable def periodExponentialWeights (ψ X : Matrix (Fin 2) (Fin 2) (ZMod 
   (if traceAdjugatePairing X ψ = 0 then exp (-2 * π * m / √p) else 0) +
     (if ∃ k : ZMod p, X = k • ψ then exp (-2 * π * m / (p * √p)) else 0)
 
-noncomputable def orthogonalAndScalarWeight (liftO hMinpolyEval : ℕ → ℝ) (ψ X : Matrix (Fin 2) (Fin 2) (ZMod p)) (m : ℕ) : ℝ :=
-  (if traceAdjugatePairing X ψ = 0 then liftO m else 0) + (if ∃ k : ZMod p, X = k • ψ then hMinpolyEval m else 0)
+noncomputable def orthogonalAndScalarWeight (firstOrder hMinpolyEval : ℕ → ℝ) (ψ X : Matrix (Fin 2) (Fin 2) (ZMod p)) (m : ℕ) : ℝ :=
+  (if traceAdjugatePairing X ψ = 0 then firstOrder m else 0) + (if ∃ k : ZMod p, X = k • ψ then hMinpolyEval m else 0)
 
 noncomputable def slowExponentialWeights (ψ X : Matrix (Fin 2) (Fin 2) (ZMod p)) (m : ℕ) : ℝ :=
   (if traceAdjugatePairing X ψ = 0 then exp (-(m : ℝ) / √p) else 0) +
@@ -48,11 +48,11 @@ def IsAdmissibleData (t : ZMod p) (N₀ m₀ : ℕ)
       c ((u : Matrix (Fin 2) (Fin 2) (ZMod p)) * ψ * (u⁻¹ : GL (Fin 2) (ZMod p))) m
         ((u : Matrix (Fin 2) (Fin 2) (ZMod p)) * X * (u⁻¹ : GL (Fin 2) (ZMod p))) = c ψ m X
 
-def WeightedPrincipalPartBounds (liftO hMinpolyEval : ℕ → ℝ) (t : ZMod p) (N₀ m₀ : ℕ)
+def WeightedPrincipalPartBounds (firstOrder hMinpolyEval : ℕ → ℝ) (t : ZMod p) (N₀ m₀ : ℕ)
     (c : Matrix (Fin 2) (Fin 2) (ZMod p) → ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℤ) : Prop :=
   ∀ ψ, ψ.det = t → ∀ (m : ℕ) X, 0 < m → m ≤ m₀ → (m : ZMod p) = X.det →
-    9999 / 10000 * (N₀ * orthogonalAndScalarWeight liftO hMinpolyEval ψ X m) ≤ c ψ (-(m : ℤ)) X ∧
-      (c ψ (-(m : ℤ)) X : ℝ) ≤ 10001 / 10000 * (N₀ * orthogonalAndScalarWeight liftO hMinpolyEval ψ X m)
+    9999 / 10000 * (N₀ * orthogonalAndScalarWeight firstOrder hMinpolyEval ψ X m) ≤ c ψ (-(m : ℤ)) X ∧
+      (c ψ (-(m : ℤ)) X : ℝ) ≤ 10001 / 10000 * (N₀ * orthogonalAndScalarWeight firstOrder hMinpolyEval ψ X m)
 
 def AuxiliaryFunctionExists : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (t : ZMod p), 37 ≤ p → t ≠ 0 →

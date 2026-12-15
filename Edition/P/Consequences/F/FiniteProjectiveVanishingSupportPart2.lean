@@ -21,11 +21,11 @@ theorem finite_projective_vanishing_support {L : Type} [Field L] [NumberField L]
     simp [projectiveVanishingOrder]
   refine ((HeightOneSpectrum.Support.finite (𝓞 L) x).union
     (HeightOneSpectrum.Support.finite (𝓞 L) x⁻¹)).subset ?_
-  intro v hWitness
-  simp only [Set.mem_ofPred_eq] at hWitness
+  intro v hvMem
+  simp only [Set.mem_ofPred_eq] at hvMem
   have h1 : v.valuation L x ≠ 1 := by
     intro h
-    apply hWitness
+    apply hvMem
     simp [projectiveVanishingOrder, h]
   have h0 : v.valuation L x ≠ 0 := by simpa using hx
   rcases lt_or_gt_of_ne h1 with h | h

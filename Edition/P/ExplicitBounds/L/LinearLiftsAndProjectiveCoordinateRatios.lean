@@ -43,9 +43,9 @@ theorem exists_algebraic_matrix_lift {F : AlgebraicIntermediateField} {B : Abeli
   obtain ⟨C⟩ := exists_jacobian_chart_of_dimension A
   have : Algebra.IsAlgebraic ℚ RationalAlgebraicClosure := AlgebraicClosure.isAlgebraic ℚ
   let e₀ : RationalAlgebraicClosure →+* ℂ := (IsAlgClosed.lift : RationalAlgebraicClosure →ₐ[ℚ] ℂ).toRingHom
-  obtain ⟨u₀, hAux4⟩ := a.exp (e₀.comp (algebraMap K RationalAlgebraicClosure))
+  obtain ⟨u₀, hu0⟩ := a.exp (e₀.comp (algebraMap K RationalAlgebraicClosure))
   obtain ⟨v₀, hv₀⟩ := b.exp (e₀.comp (algebraMap F RationalAlgebraicClosure))
-  obtain ⟨c, hc⟩ := C.exists_section_derivative_matrix (C.zero_mem_iff_chart_origin_mem2.1 (u₀.map_zero ▸ hAux4.mem)) a.t
+  obtain ⟨c, hc⟩ := C.exists_section_derivative_matrix (C.zero_mem_iff_chart_origin_mem2.1 (u₀.map_zero ▸ hu0.mem)) a.t
   let j : Spec (.of (C.S ⊗[K] RationalAlgebraicClosure)) ⟶ geometricBaseChange A := pullback.lift
     (Affine.specMap5 (includeLeft (R := K) (S := K) (B := RationalAlgebraicClosure)).toRingHom ≫
       Complex.underlyingSchemeHom C.θ)
@@ -84,50 +84,50 @@ theorem exists_algebraic_matrix_lift {F : AlgebraicIntermediateField} {B : Abeli
       etale_differential_expansion (n := dimension2 A) C.o.toRingHom a 0) _ h0
         (b.t i)
   refine ⟨of c' * c⁻¹.map (algebraMap K RationalAlgebraicClosure), ?_⟩
-  rintro e _ _ rfl rfl u v hu hWitness z
-  obtain ⟨L, M, l1, routing_lower_bound, routing_index_count_le_two_pow_T⟩ := hc _ _ u (normalized_holomorphic_at_origin hu)
-  obtain rfl := hu.deriv.unique routing_lower_bound
-  obtain ⟨-, c2⟩ := det_unit_and_inverse_of_right_inverse routing_index_count_le_two_pow_T
-  obtain ⟨Z, z0, hOneLeZ2, topGram, three_term_ratio_bound⟩ := C.exists_differentiable_chart_lift_at_zero (normalized_holomorphic_at_origin hu)
-  obtain ⟨Y, one_le_y, y2⟩ : ∃ Y : _ → C.S ⊗[K] RationalAlgebraicClosure →+* ℂ, (∀ x r, Y x (r ⊗ₜ 1) = Z x r) ∧
+  rintro e _ _ rfl rfl u v hu hv2 z
+  obtain ⟨L, M, l1, hLProp, hMProp⟩ := hc _ _ u (normalized_holomorphic_at_origin hu)
+  obtain rfl := hu.deriv.unique hLProp
+  obtain ⟨-, c2⟩ := det_unit_and_inverse_of_right_inverse hMProp
+  obtain ⟨Z, z0, hZSpec, hz0Spec, hLiftSpec⟩ := C.exists_differentiable_chart_lift_at_zero (normalized_holomorphic_at_origin hu)
+  obtain ⟨Y, hYExt, y2⟩ : ∃ Y : _ → C.S ⊗[K] RationalAlgebraicClosure →+* ℂ, (∀ x r, Y x (r ⊗ₜ 1) = Z x r) ∧
       ∀ x q, Y x (1 ⊗ₜ q) = e q :=
     letI := (e.comp (algebraMap K RationalAlgebraicClosure)).toAlgebra
-    ⟨fun x => (productMap ⟨Z x, hOneLeZ2 x⟩ ⟨e, fun _ => rfl⟩).toRingHom, by simp, by simp⟩
-  have hCubeAux : ∀ x r q, Y x (r ⊗ₜ q) = Z x r * e q := fun x r q => by
-    rw [← one_le_y, ← y2 x, ← map_mul]
+    ⟨fun x => (productMap ⟨Z x, hZSpec x⟩ ⟨e, fun _ => rfl⟩).toRingHom, by simp, by simp⟩
+  have hYTensor : ∀ x r q, Y x (r ⊗ₜ q) = Z x r * e q := fun x r q => by
+    rw [← hYExt, ← y2 x, ← map_mul]
     simp
-  have hTripleLeQuadruple : ∀ a, DifferentiableAt ℂ (fun x => Y x a) 0 := fun a => by
+  have hDiff : ∀ a, DifferentiableAt ℂ (fun x => Y x a) 0 := fun a => by
     induction a using TensorProduct.induction_on with
     | zero => simp
-    | tmul a b => simpa only [hCubeAux] using (topGram a).mul_const _
+    | tmul a b => simpa only [hYTensor] using (hz0Spec a).mul_const _
     | add a b h k => simpa only [map_add] using h.fun_add k
-  have hyPos : Y 0 = e.comp (productMap ((Algebra.ofId K RationalAlgebraicClosure).comp C.o)
+  have hY0 : Y 0 = e.comp (productMap ((Algebra.ofId K RationalAlgebraicClosure).comp C.o)
     (AlgHom.id K RationalAlgebraicClosure)).toRingHom :=
     RingHom.ext fun a => by
       induction a using TensorProduct.induction_on with
       | zero => simp
-      | tmul a b => simp [hCubeAux, z0]
+      | tmul a b => simp [hYTensor, z0]
       | add a b h k => simp only [map_add, h, k]
-  have hAuxiliary : ∀ᶠ x in 𝓝 0, (((valuation_controlled_extension h e rfl rfl).comp u) x).toSchemeHom = Affine.specMap5
+  have hEventAffine : ∀ᶠ x in 𝓝 0, (((valuation_controlled_extension h e rfl rfl).comp u) x).toSchemeHom = Affine.specMap5
     (Y x) ≫ j ≫ representingMorphism h :=
-    three_term_ratio_bound.mono fun x hx => key e _ _ _ (one_le_y x) (y2 x) hx
+    hLiftSpec.mono fun x hx => key e _ _ _ (hYExt x) (y2 x) hx
   have hw : IsHolomorphicAtOrigin ((valuation_controlled_extension h e rfl rfl).comp u) := ⟨map_zero _, fun W s hs => by
-    obtain ⟨k1_2, k2⟩ := section_value_differentiableAt_zero _ hTripleLeQuadruple (hAuxiliary.self_of_nhds ▸ hs) s
-    exact ⟨(k1_2.and hAuxiliary).mono fun x hx => hx.2 ▸ hx.1,
-      k2.congr_of_eventuallyEq (hAuxiliary.mono fun x hx => congrArg (evalSection2 · W s) hx)⟩⟩
+    obtain ⟨hLeftPart, hRightPart⟩ := section_value_differentiableAt_zero _ hDiff (hEventAffine.self_of_nhds ▸ hs) s
+    exact ⟨(hLeftPart.and hEventAffine).mono fun x hx => hx.2 ▸ hx.1,
+      hRightPart.congr_of_eventuallyEq (hEventAffine.mono fun x hx => congrArg (evalSection2 · W s) hx)⟩⟩
   have d := hasFDerivAt_pi.2 fun i => (hw.hTranslate6 _ (b.t i) (by
-    rw [map_zero, ← v.map_zero]; exact hWitness.mem)).2.hasFDerivAt
-  refine ((normalized_uniformization_properties hWitness).2.2 _ _ _ hw d z).trans (congrArg v (funext fun i =>
+    rw [map_zero, ← v.map_zero]; exact hv2.mem)).2.hasFDerivAt
+  refine ((normalized_uniformization_properties hv2).2.2 _ _ _ hw d z).trans (congrArg v (funext fun i =>
     ?_))
   have k : ∀ l, fderiv ℂ (fun x => Z x (C.coordinate10 l)) 0 z = L z l := fun l => by
     rw [((hasFDerivAt_pi'.1 l1 l).congr_of_eventuallyEq
-      (three_term_ratio_bound.mono fun x hx => by simp only [hx, C.coordinate_section_value])).fderiv]
+      (hLiftSpec.mono fun x hx => by simp only [hx, C.coordinate_section_value])).fderiv]
     rfl
   rw [ContinuousLinearMap.pi_apply, EventuallyEq.fderiv_eq
-    (hAuxiliary.mono fun x hx => congrArg (evalSection2 · b.U (b.t i)) hx), hc' i e _ Y hyPos y2 hTripleLeQuadruple,
+    (hEventAffine.mono fun x hx => congrArg (evalSection2 · b.U (b.t i)) hx), hc' i e _ Y hY0 y2 hDiff,
       Matrix.map_mul,
     ← mulVec_mulVec, Matrix.map_map, ← RingHom.coe_comp, ← c2]
-  simp [mulVec, dotProduct, one_le_y, ← k, StandardEtaleChart.coordinate10]
+  simp [mulVec, dotProduct, hYExt, ← k, StandardEtaleChart.coordinate10]
 
 theorem linear_map_eq_zero_of_kills_torsion {I I' H H' : Type} [Fintype I] [Fintype I'] [AddCommGroup H]
     [AddCommGroup H']
@@ -190,8 +190,8 @@ theorem exists_local_section_quotient {I : Type} [Fintype I] {t : I → Γ(A.X.l
         rw [hDataZ z m]
         exact (section_value_comp_specMap h₁ _).2 s'
   refine ⟨r, hDivNe, fun b m v => ?_⟩
-  obtain ⟨f, g, hAtZero3, e⟩ := section_value_locally_fraction (S := R) θ (z₀ := Z b) (hDataZ b m ▸ v) s
-  refine ⟨(Z · g), (Z · f), fun z n => ⟨hAnalytic2 g z n, hAnalytic2 f z n, fun q => hAtZero3
+  obtain ⟨f, g, hfg, e⟩ := section_value_locally_fraction (S := R) θ (z₀ := Z b) (hDataZ b m ▸ v) s
+  refine ⟨(Z · g), (Z · f), fun z n => ⟨hAnalytic2 g z n, hAnalytic2 f z n, fun q => hfg
     ((hAnalytic2 f).eqOn_zero_of_preconnected_of_eventuallyEq_zero (convex_ball a r).isPreconnected n
       (q.mono fun w => not_not.1) m), fun q => ?_⟩⟩
   rw [hDataZ z n, (e ℂ _ q).2]
@@ -266,13 +266,13 @@ theorem exists_polynomial_relation_for_ratios (k : IsNormalizedComplexUniformiza
         MvPolynomial.eval (fun o => o.elim (f w i / f w j) fun r =>
           evalSection2 Q.toSchemeHom V (t r)) P = 0 := by
   classical
-  have complexDimension2 : Differentiable ℂ fun z : I → ℂ => M *ᵥ z :=
+  have hMulVecDiff : Differentiable ℂ fun z : I → ℂ => M *ᵥ z :=
     (LinearMap.toContinuousLinearMap (Matrix.mulVecLin M)).differentiable
-  have logDetDefect : ∀ i, Differentiable ℂ fun z : I → ℂ => f (M *ᵥ z) i := fun i =>
-    differentiable_pi.1 (e.diff.comp complexDimension2) i
+  have hCompDiff : ∀ i, Differentiable ℂ fun z : I → ℂ => f (M *ᵥ z) i := fun i =>
+    differentiable_pi.1 (e.diff.comp hMulVecDiff) i
   have hAnalytic2 : ∀ i a, AnalyticAt ℂ (fun z : I → ℂ => f (M *ᵥ z) i) a := fun i a =>
-    analytic_on_nhd_of_differentiable_on isOpen_univ (logDetDefect i).differentiableOn a trivial
-  obtain ⟨C, hC, remaining_condition⟩ := exists_compact_coset_representatives s
+    analytic_on_nhd_of_differentiable_on isOpen_univ (hCompDiff i).differentiableOn a trivial
+  obtain ⟨C, hC, hCBound⟩ := exists_compact_coset_representatives s
   have key : ∀ p : ι × ι, ∃ P : MvPolynomial (Option I) ℂ, P ≠ 0 ∧ ∀ z,
       ContinuousAt (fun (z : I → ℂ) (o : Option I) =>
         o.elim (f (M *ᵥ z) p.1 / f (M *ᵥ z) p.2) fun r =>
@@ -284,7 +284,7 @@ theorem exists_polynomial_relation_for_ratios (k : IsNormalizedComplexUniformiza
     · cases o with
       | none => exact CoordinateBoundParameters.AnalyticLifting.isLocallyMeromorphic_div (hAnalytic2 p.1) (hAnalytic2 p.2)
       | some r => exact section_value_meromorphic k (t r)
-    · obtain ⟨y, hy, m⟩ := remaining_condition z
+    · obtain ⟨y, hy, m⟩ := hCBound z
       refine ⟨y, m, fun w => ?_⟩
       have a : u (w + y) = u w := by rw [map_add, (u.mem_ker).1 hy, add_zero]
       have b := (e.inj (M *ᵥ (w + y)) (M *ᵥ w)).2 (by rw [← l, ← l, a])

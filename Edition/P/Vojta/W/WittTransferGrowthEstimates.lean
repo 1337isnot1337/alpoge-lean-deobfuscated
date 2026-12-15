@@ -49,11 +49,11 @@ private theorem combined_le_iterate_fourteen {G : ℕ → ℕ} (hG : Good G) {b 
     2 ^ l + 1 + (2 ^ l * s * (l + 4 * c) + 4 * c) + max (s * (l + 4 * c + 1))
       (max (27 * g * s ^ 2 * (4 * c) + 4 * (2 ^ l * s * (l + 4 * c) + 4 * c)) (2 * 2 ^ l)) ≤ G^[14] b := by
   have e : 2 ^ l ≤ G^[4] b := hG.two_pow_le_growth hl
-  have hEight2 : 4 * c ≤ G^[8] b := hG.val_prod_le_add (hG.up (le_iterate_three_of_le_const hG (by norm_num)) (by norm_num)) hc
+  have hFourCLe : 4 * c ≤ G^[8] b := hG.val_prod_le_add (hG.up (le_iterate_three_of_le_const hG (by norm_num)) (by norm_num)) hc
   have n : 2 ^ l + 1 ≤ G^[5] b := hG.val_add_le e (hG.up (le_iterate_three_of_le_const hG (by norm_num)) (by norm_num))
-  have lc : l + 4 * c ≤ G^[9] b := hG.val_add_le (hG.up hl (by norm_num)) hEight2
+  have lc : l + 4 * c ≤ G^[9] b := hG.val_add_le (hG.up hl (by norm_num)) hFourCLe
   have w : 2 ^ l * s * (l + 4 * c) + 4 * c ≤ G^[11] b :=
-    hG.val_add_le (hG.val_prod_le_add (hG.up (hG.val_prod_le_add e (hG.up hs (by norm_num))) (by norm_num)) lc) (hG.up hEight2 (by norm_num))
+    hG.val_add_le (hG.val_prod_le_add (hG.up (hG.val_prod_le_add e (hG.up hs (by norm_num))) (by norm_num)) lc) (hG.up hFourCLe (by norm_num))
   have k₁ : s * (l + 4 * c + 1) ≤ G^[11] b :=
     hG.val_prod_le_add (hG.up hs (by norm_num)) (hG.val_add_le lc (hG.up (le_iterate_three_of_le_const hG (by norm_num)) (by norm_num)))
   have k₂ : 27 * g * s ^ 2 * (4 * c) + 4 * (2 ^ l * s * (l + 4 * c) + 4 * c) ≤ G^[13] b :=
@@ -67,19 +67,19 @@ theorem witt_weight_transfer_of_universal : labelFamilyEffectiveStep := by
   intro hom loc G G' hL univ γ Φ B _ _ _ s 𝓜 g₀ hs hB
   classical
   have hG := hL.1
-  obtain ⟨g, ρ, hRhoBound19, hU⟩ := univ γ Φ B s 𝓜 g₀ hB
+  obtain ⟨g, ρ, hUnivBound, hU⟩ := univ γ Φ B s 𝓜 g₀ hB
   obtain ⟨c', hc'⟩ : ∃ c' : ℕ, c' = 100 * card B * ((ρ + 1) * g ^ s) * (2000 * g * s ^ 3) ^ s := ⟨_, rfl⟩
-  have hcBound3 : 100 * card B * ((ρ + 1) * g ^ s) * (2000 * g * s ^ 3) ^ s < 2 ^ c' := by
+  have hCountLt : 100 * card B * ((ρ + 1) * g ^ s) * (2000 * g * s ^ 3) ^ s < 2 ^ c' := by
     rw [hc']; exact Nat.lt_two_pow_self
   have hsB : s + card B ≤ g₀ := by have := hB.1; omega
   have atoms : ∀ b, g₀ ≤ b → g ≤ G^[3] b ∧ s ≤ G^[3] b ∧ c' ≤ G^[7] b := by
     intro b hb
-    have hCoeffBound2 : G^[1] g₀ ≤ G^[3] b := hG.iterate_growth_le_tower (by norm_num) hb
-    have hg : g ≤ G^[3] b := (le_trans (Nat.le_add_right _ _) hRhoBound19).trans hCoeffBound2
+    have hIterLe : G^[1] g₀ ≤ G^[3] b := hG.iterate_growth_le_tower (by norm_num) hb
+    have hg : g ≤ G^[3] b := (le_trans (Nat.le_add_right _ _) hUnivBound).trans hIterLe
     have hs' : s ≤ G^[3] b := (by omega : s ≤ b).trans (hG.le_growth_iterate 3 b)
     refine ⟨hg, hs', ?_⟩
     rw [hc']
-    exact product_le_iterate_seven hG hg ((le_trans (Nat.le_add_left _ _) hRhoBound19).trans hCoeffBound2) hs'
+    exact product_le_iterate_seven hG hg ((le_trans (Nat.le_add_left _ _) hUnivBound).trans hIterLe) hs'
       ((by omega : card B ≤ b).trans (hG.le_growth_iterate 3 b))
   refine ⟨27 * g * s ^ 2 * (4 * c'), 4 * c', ?_, fun l => ?_⟩
   · obtain ⟨hg, hs', hc⟩ := atoms g₀ le_rfl
@@ -92,23 +92,23 @@ theorem witt_weight_transfer_of_universal : labelFamilyEffectiveStep := by
     hL.le (combined_le_iterate_fourteen hG hg hs' hc ((Nat.le_add_left _ _).trans (hG.le_growth_iterate 3 _))) (by norm_num),
     Nat.succ_pos _, fun A I hI p _ hp c hc => ?_⟩
   have hk := lt_of_le_of_lt (le_max_left _ _) hp
-  have hAMem := lt_of_le_of_lt (le_max_right _ _) hp
+  have hpGt := lt_of_le_of_lt (le_max_right _ _) hp
   have hp2 : 2 * 2 ^ l ≤ p := ((le_max_right _ _).trans (le_max_right _ _)).trans hk.le
-  obtain ⟨𝒜, hAlgMem2, hAlgSpec, M, hM⟩ := hU I hI (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) c hc
-  obtain ⟨Q, hQNonneg, hQAux, hQ⟩ :=
-    loc p (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) 𝒜 Φ B s g ρ l c' M (RingHom.id _) hs hp2 hcBound3
+  obtain ⟨𝒜, hAlgebra, hSecond, M, hM⟩ := hU I hI (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) c hc
+  obtain ⟨Q, hQDegree, hQHeight, hQ⟩ :=
+    loc p (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) 𝒜 Φ B s g ρ l c' M (RingHom.id _) hs hp2 hCountLt
   have hR : ((27 * g * s ^ 2 * (4 * c') + 4 * (2 ^ l * s * (l + 4 * c') + 4 * c') : ℕ) : ℝ) ≤
       ((max (s * (l + 4 * c' + 1))
         (max (27 * g * s ^ 2 * (4 * c') + 4 * (2 ^ l * s * (l + 4 * c') + 4 * c')) (2 * 2 ^ l)) : ℕ) : ℝ) :=
     Nat.cast_le.2 ((le_max_left _ _).trans (le_max_right _ _))
-  refine ⟨Q, hQNonneg, mem_weight_at_most_mono6 hQAux (Nat.cast_le.2 (le_max_left _ _)), fun κ hκ => ?_⟩
+  refine ⟨Q, hQDegree, mem_weight_at_most_mono6 hQHeight (Nat.cast_le.2 (le_max_left _ _)), fun κ hκ => ?_⟩
   have form := hom γ Φ B s 𝓜 I hI p c hc 𝒜 g ρ M hM l (2 ^ l) (27 * g * s ^ 2 * (4 * c'))
     (4 * (2 ^ l * s * (l + 4 * c') + 4 * c')) Q κ
   obtain ⟨hA, ⟨he, hε, hN⟩ | ⟨he, hε, hN⟩ | ⟨hε, hN⟩⟩ := hκ
   · obtain ⟨R, hRSpec19, hF⟩ := form (by rw [he, hε, hN, zero_mul]; exact (hQ κ.frame).1)
     exact ⟨R, mem_weight_at_most_mono6 hRSpec19 hR, hF⟩
   · obtain ⟨i, hi⟩ := Function.ne_iff.1 he
-    have hpi : ¬ (p : ℤ) ∣ κ.e i := not_dvd_of_natAbs_lt hi (lt_of_le_of_lt (hA i) hAMem)
+    have hpi : ¬ (p : ℤ) ∣ κ.e i := not_dvd_of_natAbs_lt hi (lt_of_le_of_lt (hA i) hpGt)
     obtain ⟨R, hRSpec19, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.1 κ.e ⟨i, hpi⟩)
     exact ⟨R, mem_weight_at_most_mono6 hRSpec19 hR, hF⟩
   · obtain ⟨R, hRSpec19, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.2 κ.e)

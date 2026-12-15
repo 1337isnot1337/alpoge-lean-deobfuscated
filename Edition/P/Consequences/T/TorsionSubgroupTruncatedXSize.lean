@@ -59,12 +59,12 @@ private lemma fin2_zmod_collinear_or_span {p : ℕ} [Fact p.Prime] (u k : Fin 2 
     by_cases h0 : u 0 = 0
     · have h1 : u 1 ≠ 0 := by
         intro h1; apply hu; ext i; fin_cases i <;> simp [h0, h1]
-      have hkReal : k 0 = 0 := by
+      have hk0 : k 0 = 0 := by
         rw [h0, zero_mul, zero_sub, neg_eq_zero] at hδ
         exact (mul_eq_zero.mp hδ).resolve_left h1
       refine ⟨k 1 / u 1, ?_⟩
       ext i; fin_cases i
-      · simp [h0, hkReal]
+      · simp [h0, hk0]
       · simp [h1]
     · refine ⟨k 0 / u 0, ?_⟩
       ext i; fin_cases i
@@ -120,15 +120,15 @@ private lemma exists_nonzero_torsion_unit_size (hL : TruncatedXAdditionLaw) {K :
     lt_of_le_of_ne (truncatedXSize_le_one v W hb _) (hK a ha)
   obtain ⟨c, hc⟩ := exists_disjoint_line_fin2_zmod a
   obtain ⟨j, hj⟩ := Finite.exists_max (fun i : ZMod p => truncatedXSize v W (e (c + i • a)))
-  have htSpec : truncatedXSize v W (e (c + j • a)) ≤ truncatedXSize v W (e a) := hmax _ (hc j)
+  have hTruncLe : truncatedXSize v W (e (c + j • a)) ≤ truncatedXSize v W (e a) := hmax _ (hc j)
   have ht := truncatedXSize_pos v W hW.2.2.2.2 (e (c + j • a))
   have key := hL K v W hWitness hW (e (c + j • a)) (e a) _ _ rfl rfl
-  rw [min_eq_left htSpec, max_eq_right htSpec] at key
-  have hAdd2 : e (c + j • a) + e a = e (c + (j + 1) • a) := by
+  rw [min_eq_left hTruncLe, max_eq_right hTruncLe] at key
+  have hAddEq5 : e (c + j • a) + e a = e (c + (j + 1) • a) := by
     rw [← map_add, add_smul, one_smul, add_assoc]
   have hsub : e (c + j • a) - e a = e (c + (j - 1) • a) := by
     rw [← map_sub, sub_smul, one_smul, add_sub_assoc]
-  rw [hAdd2, hsub] at key
+  rw [hAddEq5, hsub] at key
   have hm : truncatedXSize v W (e (c + j • a)) / truncatedXSize v W (e a) ∈
       ({truncatedXSize v W (e (c + (j + 1) • a)), truncatedXSize v W (e (c + (j - 1) • a))} :
         Multiset ℝ) := by
@@ -146,38 +146,38 @@ private lemma exists_nonzero_torsion_unit_size (hL : TruncatedXAdditionLaw) {K :
 open Classical in
 theorem torsion_truncatedXSize_structure : TruncatedXDichotomyFromAddition := by
   intro hL K _ v W p _ e hWitness hW _ _
-  have hZeroTerm : truncatedXSize v W (e 0) = 1 := by
+  have hTruncZero : truncatedXSize v W (e 0) = 1 := by
     rw [map_zero]; exact truncatedXSize_zero v W hW.2.2.2.1.le
-  have hAdd2 : ∀ a c, truncatedXSize v W (e a) = 1 → truncatedXSize v W (e c) = 1 →
+  have hAddEq5 : ∀ a c, truncatedXSize v W (e a) = 1 → truncatedXSize v W (e c) = 1 →
       truncatedXSize v W (e (a + c)) = 1 := fun a c ha hc => by
     rw [map_add]; exact truncatedXSize_add_eq_one hL v W hWitness hW _ _ ha hc
   have hTruncatedSize : ∀ a, truncatedXSize v W (e a) = 1 → ∀ n : ℕ,
       truncatedXSize v W (e (n • a)) = 1 := by
     intro a ha n
     induction n with
-    | zero => rw [zero_nsmul]; exact hZeroTerm
-    | succ n ih => rw [succ_nsmul]; exact hAdd2 _ _ ih ha
-  have hSmulCompat : ∀ a, truncatedXSize v W (e a) = 1 → ∀ c : ZMod p,
+    | zero => rw [zero_nsmul]; exact hTruncZero
+    | succ n ih => rw [succ_nsmul]; exact hAddEq5 _ _ ih ha
+  have hShift : ∀ a, truncatedXSize v W (e a) = 1 → ∀ c : ZMod p,
       truncatedXSize v W (e (c • a)) = 1 := by
     intro a ha c
     rw [← ZMod.natCast_zmod_val c, Nat.cast_smul_eq_nsmul]
     exact hTruncatedSize a ha _
-  by_cases imported_bound_spec : ∀ a, truncatedXSize v W (e a) = 1
-  · exact Or.inl imported_bound_spec
+  by_cases hAllOne : ∀ a, truncatedXSize v W (e a) = 1
+  · exact Or.inl hAllOne
   right
-  push Not at imported_bound_spec
-  obtain ⟨a₀, ha₀⟩ := imported_bound_spec
+  push Not at hAllOne
+  obtain ⟨a₀, ha₀⟩ := hAllOne
   obtain ⟨u, hu, hKu⟩ := exists_nonzero_torsion_unit_size hL v W p e hWitness hW
-  have hSAux : ∀ k, truncatedXSize v W (e k) = 1 → ∃ c : ZMod p, k = c • u := by
+  have hSpan : ∀ k, truncatedXSize v W (e k) = 1 → ∃ c : ZMod p, k = c • u := by
     intro k hk
     rcases fin2_zmod_collinear_or_span u k hu with h | h
     · exact h
     · obtain ⟨c, d, hcd⟩ := h a₀
       rw [hcd] at ha₀
-      exact absurd (hAdd2 _ _ (hSmulCompat u hKu c) (hSmulCompat k hk d)) ha₀
-  refine ⟨u, hu, hSmulCompat u hKu, fun a b hab => ?_⟩
+      exact absurd (hAddEq5 _ _ (hShift u hKu c) (hShift k hk d)) ha₀
+  refine ⟨u, hu, hShift u hKu, fun a b hab => ?_⟩
   rcases truncatedXSize_add_or_sub_eq_one hL v W hWitness hW (e a) (e b) hab with h | h
-  · exact Or.inr (hSAux _ (by rwa [map_add]))
-  · exact Or.inl (hSAux _ (by rwa [map_sub]))
+  · exact Or.inr (hSpan _ (by rwa [map_add]))
+  · exact Or.inl (hSpan _ (by rwa [map_sub]))
 
 end ArithmeticResults

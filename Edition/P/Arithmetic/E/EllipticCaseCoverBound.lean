@@ -29,15 +29,15 @@ end EllipticCaseBound
 open EllipticCaseBound in
 theorem elliptic_case_bound_holds : EllipticCaseBound := by
   intro K₁ m N g X S hK hX hP
-  obtain ⟨a, b, φ, hd, ha, hb, hS, hFiberSum⟩ := hP
+  obtain ⟨a, b, φ, hd, ha, hb, hS, hPhiProp⟩ := hP
   have hX' : (1 : ℝ) ≤ X ^ N := one_le_pow₀ hX
   have hcard : S.card ≤ N * (S.image φ).card :=
-    Finset.card_le_mul_card_image S N fun w _ => hFiberSum w
+    Finset.card_le_mul_card_image S N fun w _ => hPhiProp w
   have hT := hK ((g + 1) * N) (X ^ N) hX' a b (S.image φ) hd ha hb (by
     intro z hz
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hz
     exact hS x hx)
-  have hPowBound8 := pow_rpow_le_rpow_reciprocal hX N g
+  have hIterBound := pow_rpow_le_rpow_reciprocal hX N g
   calc (S.card : ℝ) ≤ N * (S.image φ).card := by exact_mod_cast hcard
     _ ≤ N * (K₁ ((g + 1) * N) * (X ^ N) ^ (1 / (((g + 1) * N : ℕ) + 1 : ℝ))) := by gcongr
     _ ≤ N * (K₁ ((g + 1) * N) * X ^ (1 / (g + 1 : ℝ))) := by gcongr

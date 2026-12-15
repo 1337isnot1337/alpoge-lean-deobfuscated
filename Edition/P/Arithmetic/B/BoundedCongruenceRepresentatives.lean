@@ -41,13 +41,13 @@ theorem bounded_representatives_of_wt_rules (h0 : WeightedMulStatement) : bounde
   have hpp : p.Prime := Fact.out
   have hGNeOne : G ≠ 1 := by
     intro h; have h1 := hA.deg; rw [h, natDegree_one] at h1; have := hA.N2; omega
-  have hExpandEq : (Δ ^ p).natDegree = p * Δ.natDegree := natDegree_pow _ _
-  have hNonemptyAux : (Δ ^ p).natDegree ≠ 0 := by
+  have hNatDegPow : (Δ ^ p).natDegree = p * Δ.natDegree := natDegree_pow _ _
+  have hNatDegPowNe : (Δ ^ p).natDegree ≠ 0 := by
     have := hA.degree_lt_norm_natDegree
     have : 0 < p * Δ.natDegree := Nat.mul_pos hpp.pos (by omega)
     omega
-  have hDeltaPowNeZero : Δ ^ p ≠ 0 := fun h => hNonemptyAux (by rw [h, natDegree_zero])
-  rw [← hExpandEq] at hRepLeft hRepRight
+  have hDeltaPowNeZero : Δ ^ p ≠ 0 := fun h => hNatDegPowNe (by rw [h, natDegree_zero])
+  rw [← hNatDegPow] at hRepLeft hRepRight
   have hp' : (30 : ℤ) * a * N ^ 2 < p := by exact_mod_cast hp
   have hOneLeCastA : (1 : ℤ) ≤ a := by exact_mod_cast hA.a1
   have hN2 : (2 : ℤ) ≤ N := by exact_mod_cast hA.N2
@@ -55,8 +55,8 @@ theorem bounded_representatives_of_wt_rules (h0 : WeightedMulStatement) : bounde
   have key : (a : ℤ) * N < p := by
     nlinarith [mul_le_mul_of_nonneg_left (show (1 : ℤ) ≤ 30 * N by linarith) haN]
   have hPANNonneg : (0 : ℤ) ≤ p * a * N := by positivity
-  have hOneLeProd : (1 : ℤ) ≤ a * (N - 1) := by nlinarith
-  have hOmega2 : (0 : ℤ) ≤ pPlusCeilDivTwice p N := Nat.cast_nonneg _
+  have hOneLeMul : (1 : ℤ) ≤ a * (N - 1) := by nlinarith
+  have hValNonneg : (0 : ℤ) ≤ pPlusCeilDivTwice p N := Nat.cast_nonneg _
   have hLaurentOne : LaurentPoly a 0 (1 : K[X][X]) := by simpa using hMonomial 0 0
   have hLaurentPow : ∀ (k : ℕ) (n : ℤ) (x : K[X][X]), LaurentPoly a n x → LaurentPoly a (k * n) (x ^ k) := by
     intro k n x hx
@@ -76,7 +76,7 @@ theorem bounded_representatives_of_wt_rules (h0 : WeightedMulStatement) : bounde
     have hui : ((b ^ p * qs) %ₘ G).coeff i ≠ 0 := by
       intro h; apply hi; rw [hρ, h, EuclideanDomain.zero_mod]
     have h1 : (ρ.coeff i).natDegree < (Δ ^ p).natDegree := by
-      rw [hρ]; exact natDegree_mod_lt _ hNonemptyAux
+      rw [hρ]; exact natDegree_mod_lt _ hNatDegPowNe
     have h2 := le_natDegree_of_ne_zero hui
     have h3 := natDegree_modByMonic_lt (b ^ p * qs) hG hGNeOne
     rw [hA.deg] at h3
@@ -105,9 +105,9 @@ theorem bounded_representatives_of_wt_rules (h0 : WeightedMulStatement) : bounde
     refine eq_of_dvd_sub_of_degree_lt ?_ (hlt _) (degree_modByMonic_lt _ hG)
     rw [← AdjoinRoot.mk_eq_zero]; simp only [map_sub, map_mul, map_pow, map_add, hMkModMonic]
     linear_combination e2 + AdjoinRoot.mk G (coeffwiseDerivative2 G) ^ p * hMkEq
-  have hWeightEq : ∀ x : K[X][X], G ∣ x %ₘ G - x := fun x => AdjoinRoot.mk_eq_mk.1 (hMkModMonic x)
+  have hDvdModSub : ∀ x : K[X][X], G ∣ x %ₘ G - x := fun x => AdjoinRoot.mk_eq_mk.1 (hMkModMonic x)
   refine ⟨(q - c * m) %ₘ G, (qs - derivative G ^ p * m) %ₘ G, (hQAux - coeffwiseDerivative2 G ^ p * m) %ₘ G, ρ, And.intro ?_ ?_, ?_, ?_, ?_,
-    hmono _ _ _ (by rw [hExpandEq]; linarith) hLaurentRho, by rw [hq]; exact hWeightEq _, by rw [hs]; exact hWeightEq _, by rw [ht]; exact hWeightEq _⟩
+    hmono _ _ _ (by rw [hNatDegPow]; linarith) hLaurentRho, by rw [hq]; exact hDvdModSub _, by rw [hs]; exact hDvdModSub _, by rw [ht]; exact hDvdModSub _⟩
   · rw [← AdjoinRoot.mk_eq_zero]; simp only [map_sub, map_mul, map_pow, hMkModMonic]
     linear_combination e1 - AdjoinRoot.mk G c * AdjoinRoot.mk G m * hD
   · rw [← AdjoinRoot.mk_eq_zero]; simp only [map_sub, map_mul, map_pow, hMkModMonic]

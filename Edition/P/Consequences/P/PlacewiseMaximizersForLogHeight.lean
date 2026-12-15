@@ -21,13 +21,13 @@ theorem log_height_eq_sum_of_max_coordinates : HeightPlaceRealization := by
   intro L _ _ r β hβ
   choose c hc using fun w : AbsoluteValue L ℝ => exists_abs_value_eq_iSup β w
   refine ⟨fun w => c w.1, fun w => c w.1, ?_⟩
-  have hNonzero : β ≠ 0 := fun h => hβ 0 (congrFun h 0)
+  have hBetaNe : β ≠ 0 := fun h => hβ 0 (congrFun h 0)
   have hpos : ∀ w : AbsoluteValue L ℝ, 0 < w (β (c w)) := fun w => w.pos (hβ _)
   have e₁ : ∀ v : InfinitePlace L, (⨆ i, v (β i)) = v (β (c v.1)) := fun v => (hc v.1).symm
   have e₂ : ∀ v : FinitePlace L, (⨆ i, v (β i)) = v (β (c v.1)) := fun v => (hc v.1).symm
   have p₁ : ∀ v : InfinitePlace L, 0 < v (β (c v.1)) := fun v => hpos v.1
   have p₂ : ∀ v : FinitePlace L, 0 < v (β (c v.1)) := fun v => hpos v.1
-  rw [logHeight_eq_log_mulHeight, NumberField.mulHeight_eq hNonzero]
+  rw [logHeight_eq_log_mulHeight, NumberField.mulHeight_eq hBetaNe]
   simp only [e₁, e₂]
   rw [Real.log_mul (Finset.prod_pos fun v _ => pow_pos (p₁ v) _).ne'
       (finprod_induction (0 < ·) one_pos (fun _ _ => mul_pos) p₂).ne',

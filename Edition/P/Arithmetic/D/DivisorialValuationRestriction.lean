@@ -83,10 +83,10 @@ theorem comap_ne_top_of_isAlgebraic (O : ValuationSubring M) (hKM : Algebra.IsAl
   have hK : ∀ x : K, algebraMap K M x ∈ O := fun x =>
     ValuationSubring.mem_comap.mp (htop ▸ ValuationSubring.mem_top x)
   refine hO (top_unique fun y _ => ?_)
-  obtain ⟨p, hpPow, hpy⟩ := (hKM.isAlgebraic y).isIntegral
+  obtain ⟨p, hpMonic, hpy⟩ := (hKM.isAlgebraic y).isIntegral
   let g : K →+* O := (algebraMap K M).codRestrict O hK
   have hg : (algebraMap O M).comp g = algebraMap K M := RingHom.ext fun _ => rfl
-  have hint : IsIntegral O y := ⟨p.map g, hpPow.map g, by rw [eval₂_map, hg]; exact hpy⟩
+  have hint : IsIntegral O y := ⟨p.map g, hpMonic.map g, by rw [eval₂_map, hg]; exact hpy⟩
   obtain ⟨z, hz⟩ := IsIntegrallyClosed.isIntegral_iff.mp hint
   exact hz ▸ z.2
 
@@ -123,7 +123,7 @@ theorem exists_residue_annihilating_poly (O : ValuationSubring M) (hKM : Algebra
   · have h' := congrArg (fun r => r.coeff j) h
     simp only [coeff_map, hj₂, map_one, coeff_zero] at h'
     exact one_ne_zero h'
-  · have hZeroTerm : p₂.eval₂ (inclusion O) y = 0 := by
+  · have hEvalZero : p₂.eval₂ (inclusion O) y = 0 := by
       apply Subtype.ext
       have h1 := hom_eval₂ p₂ (inclusion (K := K) O) (algebraMap O M) y
       have h2 : (algebraMap O M).comp (inclusion (K := K) O) =
@@ -133,7 +133,7 @@ theorem exists_residue_annihilating_poly (O : ValuationSubring M) (hKM : Algebra
         rw [← aeval_def]; exact hpy
       rw [h3, mul_zero] at h1
       exact h1
-    rw [eval₂_map, ResidueField.map_comp_residue, ← hom_eval₂, hZeroTerm, map_zero]
+    rw [eval₂_map, ResidueField.map_comp_residue, ← hom_eval₂, hEvalZero, map_zero]
 
 end Comap
 
@@ -141,11 +141,11 @@ theorem exists_independent_of_algebraic_ext {E L : Type} [Field E] [Field L] [Ch
     [CharZero L] [Algebra E L] [Algebra.IsAlgebraic E L] {m : ℕ} (w : Fin m → L)
     (hw : AlgebraicIndependent ℚ w) : ∃ z : Fin m → E, AlgebraicIndependent ℚ z := by
   have : IsScalarTower ℚ E L := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
-  have hStepError : Algebra.trdeg ℚ E = Algebra.trdeg ℚ L := by
+  have hTrdegEq : Algebra.trdeg ℚ E = Algebra.trdeg ℚ L := by
     rw [← trdeg_add_eq ℚ E (A := L), trdeg_eq_zero (R := E) (A := L), add_zero]
   obtain ⟨s, hs⟩ := exists_isTranscendenceBasis ℚ E
   have hle : Cardinal.mk (Fin m) ≤ Cardinal.mk s := by
-    rw [hs.cardinalMk_eq_trdeg, hStepError]
+    rw [hs.cardinalMk_eq_trdeg, hTrdegEq]
     exact hw.cardinalMk_le_trdeg
   obtain ⟨e⟩ := Cardinal.le_def _ _ |>.mp hle
   exact ⟨fun i => (e i : E), hs.1.comp e e.injective⟩
@@ -157,7 +157,7 @@ namespace ArithmeticCore.Complete2.IdealSheafHeightBounds
 open IsLocalRing ArithmeticCore.V.SchemeSetting2 DivisorialComapOfAlgebraic
 
 theorem divisorial_comap_of_algebraic : DivisorialComapOfAlgebraic := by
-  intro K M _ _ _ _ _ n O hKM ⟨hQ, hO, w, hWMem3, hw⟩
+  intro K M _ _ _ _ _ n O hKM ⟨hQ, hO, w, hwSpec, hw⟩
   set O' := O.comap (algebraMap K M)
   have hQ' : ∀ a : ℚ, algebraMap ℚ K a ∈ O' := fun a => by
     rw [ValuationSubring.mem_comap, ← RingHom.comp_apply,
@@ -171,7 +171,7 @@ theorem divisorial_comap_of_algebraic : DivisorialComapOfAlgebraic := by
     ⟨fun y => by
       obtain ⟨p, hp, h⟩ := exists_residue_annihilating_poly O hKM y
       exact ⟨p, hp, by rw [Polynomial.aeval_def]; exact h⟩⟩
-  have hind := (aeval_val_eq_one_iff_residue_algIndep O hQ fun i => ⟨w i, hWMem3 i⟩).mp hw
+  have hind := (aeval_val_eq_one_iff_residue_algIndep O hQ fun i => ⟨w i, hwSpec i⟩).mp hw
   obtain ⟨z, hz⟩ := exists_independent_of_algebraic_ext (E := ResidueField O') _ hind
   choose z' hz' using fun i => residue_surjective (z i)
   refine ⟨hQ', comap_ne_top_of_isAlgebraic O hKM hO, fun i => ((z' i : O') : K), fun i => Subtype.property (z' i), ?_⟩

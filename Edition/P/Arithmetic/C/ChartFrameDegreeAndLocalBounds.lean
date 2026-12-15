@@ -27,19 +27,19 @@ private theorem Frame.bounded_aeval_of_bounded_one {F K : Type} [Field F] [Field
 private theorem is_integral_of_monic_integral_coeffs {K R : Type} [Field K] [CommRing R] [Algebra R K] {p : K[X]}
     (hp : p.Monic) (hc : ∀ i, IsIntegral R (p.coeff i)) {u : K} (hu : p.eval₂ (RingHom.id K) u = 0) :
     IsIntegral R u := by
-  obtain ⟨q, hq, -, mul_le_shifted_ack_pow⟩ := lifts_and_natDegree_eq_and_monic (f := algebraMap (integralClosure R K) K)
+  obtain ⟨q, hq, -, hqMonic⟩ := lifts_and_natDegree_eq_and_monic (f := algebraMap (integralClosure R K) K)
     ((lifts_iff_coeff_lifts p).2 fun n => ⟨⟨_, hc n⟩, rfl⟩) hp
   rw [← hq, eval₂_map, RingHom.id_comp] at hu
-  exact isIntegral_trans u ⟨q, mul_le_shifted_ack_pow, hu⟩
+  exact isIntegral_trans u ⟨q, hqMonic, hu⟩
 
 private theorem Frame.bounded_root_of_monic {F K : Type} [Field F] [Field K] [Algebra F K] {η : Frame F K}
     {D : ℕ} {u : K} {p : K[X]} (hp : p.Monic) (hu : p.eval u = 0)
     (hc : ∀ j, η.HasPoleBound2 ((p.natDegree - j) * D) (p.coeff j)) : η.HasPoleBound2 D u := by
   refine ⟨is_integral_of_monic_integral_coeffs hp (fun i => (hc i).1) hu, ?_⟩
-  have hRoot5 : (p.scaleRoots (η.T⁻¹ ^ D)).eval₂ (RingHom.id K) (η.T⁻¹ ^ D * u) = 0 :=
+  have hScaleRootsEval : (p.scaleRoots (η.T⁻¹ ^ D)).eval₂ (RingHom.id K) (η.T⁻¹ ^ D * u) = 0 :=
     scaleRoots_eval₂_eq_zero (RingHom.id K) hu
   rw [div_eq_inv_mul, ← inv_pow]
-  refine is_integral_of_monic_integral_coeffs ((monic_scaleRoots_iff _).2 hp) (fun i => ?_) hRoot5
+  refine is_integral_of_monic_integral_coeffs ((monic_scaleRoots_iff _).2 hp) (fun i => ?_) hScaleRootsEval
   rw [coeff_scaleRoots, ← pow_mul, inv_pow, ← div_eq_mul_inv, Nat.mul_comm D]
   exact (hc i).2
 
@@ -107,11 +107,11 @@ private theorem shifted_weierstrass_x_bounded (η : s.LineIndex) : (C.eventual_b
   have hlt : (Polynomial.C (algebraMap X.F X.K c * T + algebraMap X.F X.K a)).natDegree < (C.π.map (algebraMap X.F X.K)).natDegree := by
     rw [natDegree_C, hm.natDegree_map, hn]
     exact s.β.d_pos
-  have hdeg := natDegree_sub_eq_left_of_natDegree_lt hlt
+  have hNatDegSub := natDegree_sub_eq_left_of_natDegree_lt hlt
   refine Frame.bounded_root_of_monic (u := x) ((hm.map _).sub_of_left (degree_lt_degree hlt)) ?_ fun j => ?_
   · rw [eval_sub, eval_map, eval_C, ← aeval_def, hT, mul_div_cancel₀ _ hc]
     ring
-  · rw [hdeg, hm.natDegree_map, hn, mul_one, coeff_sub, coeff_map, coeff_C]
+  · rw [hNatDegSub, hm.natDegree_map, hn, mul_one, coeff_sub, coeff_map, coeff_C]
     split_ifs with hj
     · subst hj
       have h1 : (C.eventual_base_mem (.inr w)).HasPoleBound2 1 (aeval T (Polynomial.C (C.π.coeff 0 - a) - Polynomial.C c * Polynomial.X)) :=
@@ -127,14 +127,14 @@ private theorem shifted_weierstrass_x_bounded (η : s.LineIndex) : (C.eventual_b
 
 theorem weierstrass_y_bounded (η : s.LineIndex) : (C.eventual_base_mem η).HasPoleBound2 1 (C.chartY3 (s.lineChart η)) := by
   have hx := C.shifted_weierstrass_x_bounded η
-  have hLabelBound := (C.localCharts (s.lineChart η)).plane_model
+  have hCurveProp := (C.localCharts (s.lineChart η)).plane_model
   have hd := (C.localCharts (s.lineChart η)).total_degree_le s.σ.two_le
   have hn := (C.localCharts (s.lineChart η)).natDegree_eq3 s.σ.two_le
   refine Frame.bounded_root_of_monic
-    (p := (C.G (s.lineChart η)).map (aeval (C.chartX3 (s.lineChart η))).toRingHom) (hLabelBound.monic.map _) ?_ fun j => ?_
+    (p := (C.G (s.lineChart η)).map (aeval (C.chartX3 (s.lineChart η))).toRingHom) (hCurveProp.monic.map _) ?_ fun j => ?_
   · rw [← aeval_aeval_eq_eval_map4]
-    exact hLabelBound.aeval_eq_zero
-  · rw [hLabelBound.monic.natDegree_map, coeff_map, hn, mul_one]
+    exact hCurveProp.aeval_eq_zero
+  · rw [hCurveProp.monic.natDegree_map, coeff_map, hn, mul_one]
     exact Frame.bounded_aeval_of_bounded_one hx (hd.nat_degree_coeff_le_sub j)
 
 theorem line_multiplier_bounded (η : s.LineIndex) : (C.eventual_base_mem η).HasPoleBound2 s.degreeSquaredAddRank (C.lineMultiplier η) := by
@@ -176,7 +176,7 @@ theorem line_multiplier_infinite_place_bound {v : InfinitePlace X.F} {η : s.Lin
     (B : ℕ) : (C.eventual_base_mem η).matrixHeight v B (C.lineMultiplier η) ≤ (s.β.r + 2) ^ s.β.r := by
   obtain ⟨w, hw, rfl⟩ := hη
   obtain ⟨φ, hφ, he⟩ := (C.eventual_base_mem (.inr w)).exists_norm_eq_matrixHeight (v := v) (B := B) (C.lineMultiplier (.inr w))
-  obtain ⟨j, -, hφ1, hEvalCompat4⟩ := Set.mem_iUnion₂.mp hφ
+  obtain ⟨j, -, hφ1, hPhiEmb⟩ := Set.mem_iUnion₂.mp hφ
   have hc (c : X.F) : φ (algebraMap X.F X.K c) = v.embedding c := RingHom.congr_fun hφ1 c
   have hb (q : IndexQuadruple (Fin s.β.r)) (hq : q ∈ C.infinitePlaceQuadruples v) : v (Difference.differenceRatio C.a q) ≤ s.β.r + 1 := by
     have h := hq.2
@@ -190,11 +190,11 @@ theorem line_multiplier_infinite_place_bound {v : InfinitePlace X.F} {η : s.Lin
   have hn := norm_node_le_one j
   unfold Difference.chartFactor
   split_ifs with hm
-  · rw [map_sub, aeval_X, aeval_C, map_sub, hEvalCompat4, hc]
+  · rw [map_sub, aeval_X, aeval_C, map_sub, hPhiEmb, hc]
     refine (norm_sub_le _ _).trans ?_
     rw [InfinitePlace.norm_embedding_eq]
     linarith [hb _ (hw.2.2.2.1 m hm)]
-  · rw [map_sub, map_one, map_mul, aeval_X, aeval_C, map_sub, map_one, map_mul, hEvalCompat4, hc]
+  · rw [map_sub, map_one, map_mul, aeval_X, aeval_C, map_sub, map_one, map_mul, hPhiEmb, hc]
     refine (norm_sub_le _ _).trans ?_
     rw [norm_one, norm_mul, InfinitePlace.norm_embedding_eq]
     have := mul_le_mul (hb _ (hw.2.2.2.2 m hm)) hn (norm_nonneg _) (by positivity)
@@ -206,23 +206,23 @@ private theorem order_one_or_marked_polynomial_zero (w : MarkedBranchSet (Fin s.
         algebraMap X.closure2 X.L (P.ev (algebraMap X.K X.L (C.eventual_base_mem (.inr w)).T))) = 1 ∨
       aeval (P.ev (algebraMap X.K X.L (C.eventual_base_mem (.inr w)).T)) (markedSetPolynomial (Difference.differenceRatio C.a) w) = 0 := by
   set x := C.chartX3 s.σ.baseChart
-  set LiftConsistency := algebraMap X.K X.L (C.eventual_base_mem (.inr w)).T
+  set uParam := algebraMap X.K X.L (C.eventual_base_mem (.inr w)).T
   set t := algebraMap X.K X.L (aeval x C.π)
   set ι := algebraMap X.closure2 X.L
   set κ := algebraMap X.F X.closure2
   set i₀ := w.1.2.1
   set j₀ := w.1.2.2
-  have hFourK (z : X.F) : algebraMap X.K X.L (algebraMap X.F X.K z) = ι (κ z) := by
+  have hAlgMapComm (z : X.F) : algebraMap X.K X.L (algebraMap X.F X.K z) = ι (κ z) := by
     rw [← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply]
-  have hNonzero (i j : Fin s.β.r) (h : i ≠ j) : κ (C.a i - C.a j) ≠ 0 :=
+  have hDiffNe (i j : Fin s.β.r) (h : i ≠ j) : κ (C.a i - C.a j) ≠ 0 :=
     (_root_.map_ne_zero _).2 (sub_ne_zero.2 (C.injective.ne h))
-  have hc : ι (κ (C.a j₀ - C.a i₀)) ≠ 0 := (_root_.map_ne_zero _).2 (hNonzero _ _ (Ne.symm w.2.1))
-  have hT : LiftConsistency = (t - ι (κ (C.a i₀))) / ι (κ (C.a j₀ - C.a i₀)) := by
+  have hc : ι (κ (C.a j₀ - C.a i₀)) ≠ 0 := (_root_.map_ne_zero _).2 (hDiffNe _ _ (Ne.symm w.2.1))
+  have hT : uParam = (t - ι (κ (C.a i₀))) / ι (κ (C.a j₀ - C.a i₀)) := by
     change algebraMap X.K X.L ((aeval x C.π - algebraMap X.F X.K (C.a i₀)) /
       algebraMap X.F X.K (C.a j₀ - C.a i₀)) = _
-    rw [map_div₀, map_sub, hFourK, hFourK]
+    rw [map_div₀, map_sub, hAlgMapComm, hAlgMapComm]
   have hconst (z : X.closure2) : P.1 (ι z) ≤ 1 := (P.order_nonneg_iff_valuation_le_one2 _).1 (by rw [P.order_algebraMap])
-  have ht : t = ι (κ (C.a j₀ - C.a i₀)) * LiftConsistency + ι (κ (C.a i₀)) := by
+  have ht : t = ι (κ (C.a j₀ - C.a i₀)) * uParam + ι (κ (C.a i₀)) := by
     rw [hT, mul_div_cancel₀ _ hc]
     ring
   have htP : P.1 t ≤ 1 := by
@@ -240,36 +240,36 @@ private theorem order_one_or_marked_polynomial_zero (w : MarkedBranchSet (Fin s.
     rw [aeval_aeval_eq_eval_map4, Polynomial.map_sub, Polynomial.map_map, Polynomial.map_map, hr, Polynomial.map_C,
       eval_sub, eval_map, eval_C, ← aeval_def, aeval_algebraMap_apply]
     simp [t]
-  have hAux : LiftConsistency - ι ((P.ev t - κ (C.a i₀)) / κ (C.a j₀ - C.a i₀)) = ι (κ (C.a j₀ - C.a i₀))⁻¹ * (t - ι (P.ev t)) := by
+  have hSubEq : uParam - ι ((P.ev t - κ (C.a i₀)) / κ (C.a j₀ - C.a i₀)) = ι (κ (C.a j₀ - C.a i₀))⁻¹ * (t - ι (P.ev t)) := by
     simp only [hT, map_div₀, map_sub, map_inv₀]
     field_simp
     ring
-  have hRealization : P.ev LiftConsistency = (P.ev t - κ (C.a i₀)) / κ (C.a j₀ - C.a i₀) := by
+  have hEvEq : P.ev uParam = (P.ev t - κ (C.a i₀)) / κ (C.a j₀ - C.a i₀) := by
     refine P.ev_eq_of_residue ?_
-    rw [hAux, map_mul]
+    rw [hSubEq, map_mul]
     exact (mul_le_of_le_one_left' (hconst _)).trans_lt (P.valuation_sub_ev_lt_one htP)
   by_cases hb : ∃ i, P.ev t = κ (C.a i)
   · right
     obtain ⟨i, hi⟩ := hb
-    rw [hRealization, hi, markedSetPolynomial, Difference.factorProduct2, map_prod]
+    rw [hEvEq, hi, markedSetPolynomial, Difference.factorProduct2, map_prod]
     refine Finset.prod_eq_zero (Finset.mem_univ i) ?_
     unfold Difference.chartFactor Difference.differenceRatio
     split_ifs with hm
     · simp only [map_sub, aeval_X, aeval_C, map_div₀]
       rw [sub_self]
-    · have hii := hNonzero i i₀ (fun h => hm (by rw [h]; exact w.2.2.1))
-      have hJ3 := hNonzero _ _ (Ne.symm w.2.1)
-      simp only [map_sub, map_one, map_mul, aeval_X, aeval_C, map_div₀, κ, i₀, j₀] at hii hJ3 ⊢
+    · have hii := hDiffNe i i₀ (fun h => hm (by rw [h]; exact w.2.2.1))
+      have hPairNe := hDiffNe _ _ (Ne.symm w.2.1)
+      simp only [map_sub, map_one, map_mul, aeval_X, aeval_C, map_div₀, κ, i₀, j₀] at hii hPairNe ⊢
       field_simp
       ring
   · left
     push Not at hb
     have h1 := C.branch t rfl P hx hb
     change P.ord2 (t - ι (P.ev t)) = 1 at h1
-    have hPos12 : t - ι (P.ev t) ≠ 0 := fun h0 => by
+    have hTSubNe : t - ι (P.ev t) ≠ 0 := fun h0 => by
       rw [h0] at h1
       simp [Place2.ord2] at h1
-    rw [hRealization, hAux, P.order_mul3 (inv_ne_zero hc |> fun h => by rwa [map_inv₀]) hPos12, P.order_algebraMap, zero_add, h1]
+    rw [hEvEq, hSubEq, P.order_mul3 (inv_ne_zero hc |> fun h => by rwa [map_inv₀]) hTSubNe, P.order_algebraMap, zero_add, h1]
 
 private theorem trivialized_section_bounded (η : s.LineIndex) {k : ℕ} {f : X.K} (hf : f ∈ X.indexedComponent k) :
     (C.eventual_base_mem η).HasPoleBound2 (k * s.degreeSquaredAddRank) ((C.eventual_base_mem η).triv k f) := by
@@ -286,14 +286,14 @@ private theorem trivialized_section_bounded (η : s.LineIndex) {k : ℕ} {f : X.
     have hd : derivativeWrt X.F X.x (C.chartX3 c) * derivativeWrt X.F (C.chartX3 c) X.x = 1 := by
       rw [mul_comm]
       exact (C.line_differential_reciprocal (.inl c)).2
-    have trivialData2 : (C.eventual_base_mem (.inl c)).triv k f = aevalAeval (C.chartX3 c) (C.chartY3 c) N := by
+    have hTrivEq : (C.eventual_base_mem (.inl c)).triv k f = aevalAeval (C.chartX3 c) (C.chartY3 c) N := by
       change f * (C.chartDerivative2 c ^ s.σ.chartDegree2 * derivativeWrt X.F (C.chartX3 c) X.x) ^ k = _
       have he := hN.eq
       rw [mul_pow, ← pow_mul, mul_comm s.σ.chartDegree2 k, ← mul_assoc]
       change f * C.chartDerivative2 c ^ (k * (8 * s.σ.g - 8)) * _ = _
       rw [← he, mul_assoc, ← mul_pow]
       exact (congrArg (_ * · ^ k) hd).trans (by rw [one_pow, mul_one])
-    rw [trivialData2]
+    rw [hTrivEq]
     refine (Frame.degree_bound_aeval_aeval (C.weierstrass_y_bounded (.inl c)) hN.total_degree_le).mono ?_
     unfold WeightedBasisSetup.degreeSquaredAddRank RectangleRepresentation.chartDegree2
     exact Nat.mul_le_mul_left _ (Nat.le_add_right _ _)

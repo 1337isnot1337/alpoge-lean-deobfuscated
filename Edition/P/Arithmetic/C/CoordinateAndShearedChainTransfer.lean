@@ -10,7 +10,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 namespace coordinateTransferEstimate
@@ -22,11 +22,11 @@ def restrictCoordinates {N : ℕ} (E : SampleDomain → Fin (n + 1) → ZMod N) 
 
 theorem indep_of_complementary_coordinates {N : ℕ} [NeZero N] {Δ : Type} {E : SampleDomain → Fin (n + 1) → ZMod N} {Z : SampleDomain → Δ}
     (hE : Uniform2 E)
-    (hEZ : Indep E Z) {T : Finset (Fin (n + 1))} {b : Fin (n + 1)} (hb : b ∉ T) :
+    (hIndepEZ : Indep E Z) {T : Finset (Fin (n + 1))} {b : Fin (n + 1)} (hb : b ∉ T) :
     Indep (fun ω => E ω b) (pair2 (restrictCoordinates E T) Z) :=
   indep_pair_of_pair_indep (Uniform2.indep_of_avoiding_coordinate (E := fun α ω => E ω α) hE (i := fun t : T => t.1) fun t h =>
       hb (h ▸ t.2))
-    (hEZ.mono (fun _ _ e => congrArg (fun f : Fin (n + 1) → ZMod N => (f b, fun t : T => f t)) e)
+    (hIndepEZ.mono (fun _ _ e => congrArg (fun f : Fin (n + 1) → ZMod N => (f b, fun t : T => f t)) e)
         fun _ _ e => e)
 
 theorem nondegenerate_shear_and_truncate {N : ℕ} [NeZero N] {E : SampleDomain → Fin (n + 1) → ZMod N} (hE : Uniform2 E) (i : Fin n)
@@ -54,13 +54,13 @@ theorem scaled_level_up_fixed_by_stabilizer (L : OrderedLevels D η l) (growthLa
   have h := ((L.good j).up_properties growthLabelVertex hj).1
   ⟨(h.outputNode E hE).smul _, fixed_smul (h.eqv.perm_apply_eq_of_fixes_torsion hE) _⟩
 
-theorem split_common_generator_sum (hIndepSplit : IndependentSumSplit) (hCoordinateEstimate : InterpolationConstantSplit) (L : OrderedLevels D η l) {k : ℕ}
+theorem split_common_generator_sum (hSumSplit7 : IndependentSumSplit) (hInterpolationSplit : InterpolationConstantSplit) (L : OrderedLevels D η l) {k : ℕ}
     {c : Fin k → ℤ}
     {E : SampleDomain → Fin (n + 1) → ZMod (p ^ n)} {Δ : Type} {Z : SampleDomain → Δ} {y : Fin k → W.M.F}
     (J : Fin n → W.M.F)
     (hIndexJ : ∀ a, J a = lowerScaleNN η l • (L.G (n - a)).up n fun ω => E ω a.castSucc)
     (growthLabelVertex : PrimeCoordinates.Orthogonal2 p η l)
-    (hc : Function.Injective fun a => (c a : ZMod p)) (hE : Uniform2 E) (hEZ : Indep E Z)
+    (hc : Function.Injective fun a => (c a : ZMod p)) (hE : Uniform2 E) (hIndepEZ : Indep E Z)
     (hy : ∀ v, Invariant2 Z (y v))
     (T : Finset (Fin n)) : hDataZ p c (fun v => coneSum T J ⊞₂ y v) 0 =
         (k : ℝ≥0) • coneSum T J ⊞₂ hDataZ p c y 0 := by
@@ -77,7 +77,7 @@ theorem split_common_generator_sum (hIndepSplit : IndependentSumSplit) (hCoordin
   | empty => simp [coneSum]
   | insert a T ha ih =>
     have hi : Indep (fun ω => E ω a.castSucc) (pair2 (restrictCoordinates E (T.image Fin.castSucc)) Z) :=
-      indep_of_complementary_coordinates hE hEZ (by simpa [Fin.castSucc_inj] using ha)
+      indep_of_complementary_coordinates hE hIndepEZ (by simpa [Fin.castSucc_inj] using ha)
     have hT : Invariant2 (pair2 (restrictCoordinates E (T.image Fin.castSucc)) Z) (coneSum T J) :=
         (stabilizer_fixed_closed_subcone _).1.coneSum fun b hb =>
       (hPolarAndFixed b).2.mono fun _ _ e => congrFun (Prod.ext_iff.1 e).1
@@ -85,9 +85,9 @@ theorem split_common_generator_sum (hIndepSplit : IndependentSumSplit) (hCoordin
     have hy' : ∀ v, Invariant2 (pair2 (restrictCoordinates E (T.image Fin.castSucc)) Z) (y v) := fun v =>
       (hy v).mono fun _ _ e => (Prod.ext_iff.1 e).2
     have hH : Invariant2 (pair2 (restrictCoordinates E (T.image Fin.castSucc)) Z) (hDataZ p c y 0) := fixed_by_stabilizer_eval_int hc' hy' 0
-    rw [hIndepSplit hind (fun b => hPolarAndFixed b) (Finset.mem_insert_self a T), Finset.erase_insert ha]
+    rw [hSumSplit7 hind (fun b => hPolarAndFixed b) (Finset.mem_insert_self a T), Finset.erase_insert ha]
     simp only [fun v => (dist_box_and_assoc_of_indep hi (hPolarAndFixed a).1 (hPolarAndFixed a).2 hT (hy' v)).2.symm]
-    rw [hIndexJ a, hCoordinateEstimate L growthLabelVertex (Nat.sub_le n a) hc (hunif _) hi (fun v => fixed_box hT (hy' v)) _ 0,
+    rw [hIndexJ a, hInterpolationSplit L growthLabelVertex (Nat.sub_le n a) hc (hunif _) hi (fun v => fixed_box hT (hy' v)) _ 0,
         ih, smul_box,
       mul_smul, ← hIndexJ a]
     exact (dist_box_and_assoc_of_indep hi ((hPolarAndFixed a).1.smul k) (fixed_smul (hPolarAndFixed a).2 k) (fixed_smul hT k) hH).2
@@ -95,9 +95,9 @@ theorem split_common_generator_sum (hIndepSplit : IndependentSumSplit) (hCoordin
 end coordinateTransferEstimate
 
 open coordinateTransferEstimate in
-theorem coordinate_average (hIndepSplit : IndependentSumSplit) (hCoordinateEstimate : InterpolationConstantSplit) (hLineSplit : InterpolationLineSplit) :
+theorem coordinate_average (hSumSplit7 : IndependentSumSplit) (hInterpolationSplit : InterpolationConstantSplit) (hLineSplit : InterpolationLineSplit) :
     coordinateTransferEstimate := by
-  intro p _ _ W _ n k l t η Δ D L c E Z y i growthLabelVertex ht hη hk hlk hc hE hEZ hy
+  intro p _ _ W _ n k l t η Δ D L c E Z y i growthLabelVertex ht hη hk hlk hc hE hIndepEZ hy
   have hunif : ∀ b : Fin (n + 1), Uniform2 fun ω => E ω b :=
       fun b => Uniform2.one2 (E := fun α ω => E ω α) hE b
   have hiLt := i.isLt
@@ -113,12 +113,12 @@ theorem coordinate_average (hIndepSplit : IndependentSumSplit) (hCoordinateEstim
         ha.1 (Fin.castSucc_injective n e)⟩
   have h₁₂ : Indep (fun ω => E ω i.castSucc)
       (pair2 (fun ω => E ω i.succ) (pair2 (restrictCoordinates E (O.image Fin.castSucc)) Z)) :=
-    (indep_of_complementary_coordinates hE hEZ hcast).mono (fun _ _ e => e) fun _ _ e =>
+    (indep_of_complementary_coordinates hE hIndepEZ hcast).mono (fun _ _ e => e) fun _ _ e =>
       Prod.ext (congrFun (Prod.ext_iff.1 e).1 ⟨i.succ, Finset.mem_insert_self _ _⟩)
         (Prod.ext (funext fun b => congrFun (Prod.ext_iff.1 e).1 ⟨b, Finset.mem_insert_of_mem b.2⟩)
           (Prod.ext_iff.1 e).2)
   have hind : Indep (pair2 (fun ω => E ω i.castSucc) fun ω => E ω i.succ)
-      (pair2 (restrictCoordinates E (O.image Fin.castSucc)) Z) := (h₁₂.box_assoc2 (indep_of_complementary_coordinates hE hEZ hsucc)).1
+      (pair2 (restrictCoordinates E (O.image Fin.castSucc)) Z) := (h₁₂.box_assoc2 (indep_of_complementary_coordinates hE hIndepEZ hsucc)).1
   have hPair : Uniform2 (pair2 (fun ω => E ω i.castSucc) fun ω => E ω i.succ) :=
     nondegenerate_pair_iff.2 ⟨hunif _, hunif _, h₁₂.mono (fun _ _ e => e) fun _ _ e => (Prod.ext_iff.1 e).1⟩
   obtain ⟨x, hx⟩ : ∃ x : ℤ → W.M.F, ∀ s, x s = lowerScaleNN η l • (L.G (n - (i + 1) + 1)).up n
@@ -129,7 +129,7 @@ theorem coordinate_average (hIndepSplit : IndependentSumSplit) (hCoordinateEstim
     ⟨_, fun _ => rfl⟩
   have hPolarAndFixed : ∀ a, InFixedPolar (J a) ∧ Invariant2 (fun ω => E ω a.castSucc) (J a) := fun a => by
     rw [hIndexJ]; exact scaled_level_up_fixed_by_stabilizer L growthLabelVertex (Nat.sub_le n a) (hunif _)
-  have hPairMem : Invariant2 (pair2 (restrictCoordinates E (O.image Fin.castSucc)) Z) (coneSum O J) :=
+  have hPartitionFixed : Invariant2 (pair2 (restrictCoordinates E (O.image Fin.castSucc)) Z) (coneSum O J) :=
       (stabilizer_fixed_closed_subcone _).1.coneSum fun b hb =>
     (hPolarAndFixed b).2.mono fun _ _ e => congrFun (Prod.ext_iff.1 e).1
         ⟨b.castSucc, Finset.mem_image_of_mem _ hb⟩
@@ -146,24 +146,24 @@ theorem coordinate_average (hIndepSplit : IndependentSumSplit) (hCoordinateEstim
     rw [e.1, e.2]
   have hsplit : ∀ v : ℤ, InFixedPolar (x v) ∧ scaledLevelSum L n (shearAndTruncate E i v) = x v ⊞₂ coneSum O J := fun v => by
     obtain ⟨hS, hFix⟩ := (nondegenerate_family_iff (E := fun a ω => shearAndTruncate E i v ω a)).1 (nondegenerate_shear_and_truncate hE i v)
-    obtain ⟨terms, hPosVal⟩ : ∃ terms : Fin n → W.M.F, terms = fun a : Fin n =>
+    obtain ⟨selectedCoordinates, hSelectedCoordinatesEq⟩ : ∃ selectedCoordinates : Fin n → W.M.F, selectedCoordinates = fun a : Fin n =>
         lowerScaleNN η l • (L.G (n - a)).up n fun ω => shearAndTruncate E i v ω a :=
       ⟨_, rfl⟩
-    have hm : ∀ a, InFixedPolar (terms a) ∧ Invariant2 (fun ω => shearAndTruncate E i v ω a) (terms a) := fun a => by
-      rw [hPosVal]; exact scaled_level_up_fixed_by_stabilizer L growthLabelVertex (Nat.sub_le n a) (hS a)
+    have hm : ∀ a, InFixedPolar (selectedCoordinates a) ∧ Invariant2 (fun ω => shearAndTruncate E i v ω a) (selectedCoordinates a) := fun a => by
+      rw [hSelectedCoordinatesEq]; exact scaled_level_up_fixed_by_stabilizer L growthLabelVertex (Nat.sub_le n a) (hS a)
     obtain ⟨𝒦, hKFam, hmem, hN⟩ := exists_flatSubcone_of_indep hFix hm
-    have hTranslated : scaledLevelSum L n (shearAndTruncate E i v) = coneSum Finset.univ terms := by rw [hPosVal]; rfl
-    have hon : terms i = lowerScaleNN η l • (L.G (n - (i + 1) + 1)).up n
+    have hTranslated : scaledLevelSum L n (shearAndTruncate E i v) = coneSum Finset.univ selectedCoordinates := by rw [hSelectedCoordinatesEq]; rfl
+    have hon : selectedCoordinates i = lowerScaleNN η l • (L.G (n - (i + 1) + 1)).up n
         (linearCombo (fun ω => E ω i.castSucc) (fun ω => E ω i.succ) v) := by
-      rw [hPosVal]; dsimp only
+      rw [hSelectedCoordinatesEq]; dsimp only
       rw [hln, show n - (↑i + 1) + 1 = n - ↑i by omega]
-    have hBoxEq : coneSum O terms = coneSum O J := by
+    have hBoxEq : coneSum O selectedCoordinates = coneSum O J := by
       simp only [coneSum]
       congr 1
       refine List.map_congr_left fun a ha => ?_
-      rw [hPosVal, hIndexJ]
+      rw [hSelectedCoordinatesEq, hIndexJ]
       simp [shearAndTruncate, ((hO a).1 (Finset.mem_toList.1 ha)).1]
-    rw [hTranslated, hIndepSplit hFix hm (Finset.mem_univ i)]
+    rw [hTranslated, hSumSplit7 hFix hm (Finset.mem_univ i)]
     rcases Nat.lt_or_ge (i + 1) n with h | h
     · have hi' : (⟨i + 1, h⟩ : Fin n) ∈ Finset.univ.erase i :=
         Finset.mem_erase.2 ⟨by simp [Fin.ext_iff], Finset.mem_univ _⟩
@@ -171,41 +171,41 @@ theorem coordinate_average (hIndepSplit : IndependentSumSplit) (hCoordinateEstim
         ext a
         simp only [Finset.mem_erase, Finset.mem_univ, and_true, hO, ne_eq, Fin.ext_iff]
         tauto
-      have hWeightSucc : terms ⟨i + 1, h⟩ = lowerScaleNN η l • (L.G (n - (i + 1))).up n fun ω => E ω i.succ := by
-        rw [hPosVal]
+      have hWeightSucc : selectedCoordinates ⟨i + 1, h⟩ = lowerScaleNN η l • (L.G (n - (i + 1))).up n fun ω => E ω i.succ := by
+        rw [hSelectedCoordinatesEq]
         simp only [shearAndTruncate, show (⟨i + 1, h⟩ : Fin n) ≠ i by simp [Fin.ext_iff], ↓reduceIte]
         rfl
-      have hxv : x v = terms i ⊞₂ terms ⟨i + 1, h⟩ := by rw [hx, hon, hWeightSucc]
+      have hxv : x v = selectedCoordinates i ⊞₂ selectedCoordinates ⟨i + 1, h⟩ := by rw [hx, hon, hWeightSucc]
       refine ⟨hxv ▸ hN _ (hKFam.box _ (hmem i) _ (hmem _)), ?_⟩
-      rw [hIndepSplit hFix hm hi', ← FlatSubcone.box_assoc2 hKFam (hmem i) (hmem _)
+      rw [hSumSplit7 hFix hm hi', ← FlatSubcone.box_assoc2 hKFam (hmem i) (hmem _)
         (IsBoxCone.coneSum ⟨hKFam.zero, hKFam.smul, hKFam.box⟩ fun a _ => hmem a), hEraseEq, hBoxEq, hxv]
     · have hEraseEq : Finset.univ.erase i = O := by
         ext a
         simp only [Finset.mem_erase, Finset.mem_univ, and_true, hO]
         exact ⟨fun ha => ⟨ha, by have := a.isLt; omega⟩, And.left⟩
-      have hxv : x v = terms i := by
+      have hxv : x v = selectedCoordinates i := by
         rw [hx, ← hon, show n - (↑i + 1) = 0 by omega, L.zero]
         simp only [LevelFunction.up, MetricCone.smul_zero2, box_zero]
       exact ⟨hxv ▸ hN _ (hmem i), by rw [hEraseEq, hBoxEq, hxv]⟩
-  have hAux : ∀ (v : ℤ) (w : W.M.F), Invariant2 Z w → scaledLevelSum L n (shearAndTruncate E i v) ⊞₂ w =
+  have hTranslatedAddFixed : ∀ (v : ℤ) (w : W.M.F), Invariant2 Z w → scaledLevelSum L n (shearAndTruncate E i v) ⊞₂ w =
       x v ⊞₂ (coneSum O J ⊞₂ w) :=
     fun v w hw => by
       rw [(hsplit v).2]
-      exact (dist_box_and_assoc_of_indep hind (hsplit v).1 (hFixedX v) hPairMem
+      exact (dist_box_and_assoc_of_indep hind (hsplit v).1 (hFixedX v) hPartitionFixed
           (hw.mono fun _ _ e => (Prod.ext_iff.1 e).2)).2.symm
   have hc' : Function.Injective fun a => ((c a : ℤ) : AlgebraicClosure (ZMod p)) := fun a b h =>
     hc ((algebraMap (ZMod p) (AlgebraicClosure (ZMod p))).injective
         (by rw [map_intCast, map_intCast]; exact h))
   have hH : Invariant2 Z (hDataZ p c y 0) := fixed_by_stabilizer_eval_int hc' hy 0
   have hFixedY : ∀ v, Invariant2 (pair2 (restrictCoordinates E (O.image Fin.castSucc)) Z) (coneSum O J ⊞₂ y v) := fun v =>
-    fixed_box hPairMem ((hy v).mono fun _ _ e => (Prod.ext_iff.1 e).2)
+    fixed_box hPartitionFixed ((hy v).mono fun _ _ e => (Prod.ext_iff.1 e).2)
   have hMain := hLineSplit L growthLabelVertex (by omega) hk hc hPair hind hFixedY hx 0
   have hKNe : (k : ℝ≥0) ≠ 0 := by exact_mod_cast (show k ≠ 0 by omega)
   rw [show (fun v => scaledLevelSum L n (shearAndTruncate E i (c v)) ⊞₂ y v) = fun v =>
       x (c v) ⊞₂ (coneSum O J ⊞₂ y v) from
-      funext fun v => hAux _ _ (hy v), hMain.1,
-          split_common_generator_sum hIndepSplit hCoordinateEstimate L J hIndexJ growthLabelVertex hc hE hEZ hy O,
-    hAux 0 _ (fixed_smul hH _), smul_box, smul_box, smul_smul, inv_mul_cancel₀ hKNe, one_smul]
+      funext fun v => hTranslatedAddFixed _ _ (hy v), hMain.1,
+          split_common_generator_sum hSumSplit7 hInterpolationSplit L J hIndexJ growthLabelVertex hc hE hIndepEZ hy O,
+    hTranslatedAddFixed 0 _ (fixed_smul hH _), smul_box, smul_box, smul_smul, inv_mul_cancel₀ hKNe, one_smul]
   refine (dist_box_eq_of_compatible _ _ _ _).trans ?_
   rw [dist_self, add_zero,
     show x 0 = (k : ℝ≥0)⁻¹ • (k : ℝ≥0) • x 0 by
@@ -230,7 +230,7 @@ theorem coordinate_average (hIndepSplit : IndependentSumSplit) (hCoordinateEstim
         mul_le_mul_of_nonneg_left hDistInterp (by positivity)
     _ = 2 / t := by field_simp
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -240,7 +240,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 namespace ShearedChainTransferBound
@@ -473,7 +473,7 @@ theorem shifted_box_estimate : ShearedChainTransferBound := by
   exact ShearedChainTransferBound.scaled_level_dist_le_half L hP hN (Nat.sub_le _ _) (ShearedChainTransferBound.nondegenerate_coord3 hAU i)
     (ShearedChainTransferBound.nondegenerate_coord3 (hF'.rename2 g) i) hτ
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 

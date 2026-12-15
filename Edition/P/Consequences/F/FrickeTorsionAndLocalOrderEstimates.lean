@@ -27,24 +27,24 @@ namespace ArithmeticResults
 open StatementData IsDedekindDomain NumberField Real Module UpperHalfPlane Matrix
 open scoped MatrixGroups Classical
 
-section IntegratedDimension
+section Auxiliary66
 
 variable {p : ℕ} [Fact p.Prime]
 
 private lemma exists_torsion_action_matrix {F L : Type} [Field F] [Field L] [Algebra F L]
     {W : WeierstrassCurve F} (e : (Fin 2 → ZMod p) →+ (W.baseChange L).toAffine.Point)
-    (he : Function.Injective e) (heBound2 : ∀ T, p • T = 0 → T ∈ e.range) (σ : L ≃ₐ[F] L) :
+    (he : Function.Injective e) (hTorsionRange : ∀ T, p • T = 0 → T ∈ e.range) (σ : L ≃ₐ[F] L) :
     ∃ X : Matrix (Fin 2) (Fin 2) (ZMod p), RepresentsTorsionAction e σ X := by
   have hmem : ∀ v, ∃ u, e u =
       WeierstrassCurve.Affine.Point.map (W' := W) (σ : L →ₐ[F] L) (e v) := fun v => by
-    refine AddMonoidHom.mem_range.mp (heBound2 _ ?_)
+    refine AddMonoidHom.mem_range.mp (hTorsionRange _ ?_)
     have hWitness : p • v = 0 := by
       ext i
       simp [nsmul_eq_mul]
     rw [← map_nsmul, ← map_nsmul, hWitness, map_zero, map_zero]
   choose f hf using hmem
-  have hAdd2 : ∀ a b, f (a + b) = f a + f b := fun a b => he (by simp only [hf, map_add])
-  let g : (Fin 2 → ZMod p) →+ (Fin 2 → ZMod p) := AddMonoidHom.mk' f hAdd2
+  have hAdditive : ∀ a b, f (a + b) = f a + f b := fun a b => he (by simp only [hf, map_add])
+  let g : (Fin 2 → ZMod p) →+ (Fin 2 → ZMod p) := AddMonoidHom.mk' f hAdditive
   refine ⟨LinearMap.toMatrix' (g.toZModLinearMap p), fun v => ?_⟩
   rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
   exact (hf v).symm
@@ -77,9 +77,9 @@ private lemma one_or_two_ne_zero_mod_large_prime (hp : 37 ≤ p) {a : ZMod p} (h
   · exact one_ne_zero
   · exact h2
 
-end IntegratedDimension
+end Auxiliary66
 
-section OrderConditions
+section LocalLemmas5
 
 private lemma local_order_bound_mono {L : Type} [Field L] [NumberField L] {p A N : ℕ} {ρ j₁ j₂ : L}
     {w : HeightOneSpectrum (𝓞 L)} {g g' : ℝ} (h : WeightedJOrderBound p A N ρ j₁ j₂ w g) (hg : g' ≤ g) :
@@ -139,66 +139,63 @@ private lemma order_j_nonneg_of_sub_1728_pos {F : Type} [Field F] [NumberField F
     exact hneg
   omega
 
-end OrderConditions
+end LocalLemmas5
 
-theorem local_estimate_of_fricke_and_torsion (hAssume : PairedTorsionEvaluationData) (hProductBound27 :
-    LocalToGlobalHeightEstimate) (hMatrixAlternative : MatrixSubgroupTrichotomy)
-    (hTB : GeometricTorsionProductIdentity)
-    (hW8 : frickeInvariance) (hWBound : frickeIntegralExpansion) (hGAuxiliary2 : frickeGaloisAction) (hWAux4 : frickeRelations)
-    (hScale : wpDifferenceUnits) (hTranslate2 : orbitPolynomialIntegral) (hHoms : matrixAgreementRigidity) (hGen4 : jSurjectiveOrbits)
-    (hJsubO : jRamificationOrder) (hIndexJ : latticeJEqJ) (hExistsCoeff2 : frickeFirstCoeffDifference) (hSubset2 : puiseuxRootBound)
-    (hQLower : QExpansionPolynomialInJ) (hQProp : SymmetricFunctionsPolynomialInJ) (hQBound : TwoVariableQExpansionPolynomialInJ)
-    (hInputs : intertwinerCompatibleMultiples) (hHeights2 : twistedCommutatorCompatibleMultiples) :
-        AuxiliaryDataImpliesJPrimeSumBound := by
-  intro hLift2 F _ _ W σ p M hΔ hSigma16 hpp hPowerAux6 hM1 hMp hInvariant
+theorem local_estimate_of_fricke_and_torsion (hTorsionEval : PairedTorsionEvaluationData) (hLocalGlobal4 : LocalToGlobalHeightEstimate) (hTrichotomy : MatrixSubgroupTrichotomy)
+    (hTorsionProduct3 : GeometricTorsionProductIdentity)
+    (hFrickeInv : frickeInvariance) (hFrickeExp : frickeIntegralExpansion) (hFrickeAux : frickeGaloisAction) (hFricke3 : frickeRelations)
+    (hWpUnits : wpDifferenceUnits) (hOrbitPoly : orbitPolynomialIntegral) (hRigidity7 : matrixAgreementRigidity) (hSurjective7 : jSurjectiveOrbits)
+    (hJRamification : jRamificationOrder) (hIndexJ : latticeJEqJ) (hExistsC2 : frickeFirstCoeffDifference) (hPuiseux : puiseuxRootBound)
+    (hQExpPoly : QExpansionPolynomialInJ) (hSymmPoly : SymmetricFunctionsPolynomialInJ) (hTwoVarQExp : TwoVariableQExpansionPolynomialInJ)
+    (hIntertwiner3 : intertwinerCompatibleMultiples) (hTwisted3 : twistedCommutatorCompatibleMultiples) : AuxiliaryDataImpliesJPrimeSumBound := by
+  intro hReduction F _ _ W σ p M hΔ hDiscAux hpp hModP hM1 hMp hFinal
   have hp : 37 ≤ p := by omega
   have : Fact p.Prime := ⟨hpp⟩
-  obtain ⟨L, _, _, _, _, _, ι, ζ, CanRouteEqualities, e, τ, hWNeZero, -, hζ, hι, hdiag, hbasis, hM4, hcyc, hlift⟩ :=
-    hAssume F W W σ p hΔ hΔ hp
-  obtain ⟨hTauAux13, -⟩ := hdiag rfl
-  subst hWNeZero
-  let P : CompatibleTorsionBasis F L (CanRouteEqualities 0) p ι ζ :=
-    { e := e 0, embed_injective2 := (hbasis 0).1, torsionMemRange := (hbasis 0).2, τ := τ 0,
-      lattice := hM4 0, cyclotomic := fun g X hX => hcyc g 0 X hX }
-  have hG := galois_image_not_contains_SL2 hTB hΔ (by omega : 3 ≤ p) P.e P.embed_injective2 P.torsionMemRange hInvariant
-  obtain ⟨m, a, J, hmLower, hJBound3, hKey6⟩ := traceless_cover_of_not_contains_sl hMatrixAlternative (by omega)
-      (torsionGaloisImage P.e) hG
-  have hUpdate2 : ∀ X : Matrix (Fin 2) (Fin 2) ℤ, IsMobiusTransform X (τ 0) (τ 0) → ∃ k : ℤ, X = k • 1 := by
-    obtain ⟨Λ, hΛ, hLambdaSpec7, -⟩ := hM4 0
+  obtain ⟨L, _, _, _, _, _, ι, ζ, curveFamily, e, τ, indexMap, -, hζ, hι, hdiag, hbasis, hM, hcyc, hlift⟩ :=
+    hTorsionEval F W W σ p hΔ hΔ hp
+  obtain ⟨hIndexMapEq, -⟩ := hdiag rfl
+  subst indexMap
+  let P : CompatibleTorsionBasis F L (curveFamily 0) p ι ζ :=
+    { e := e 0, hInjective45 := (hbasis 0).1, torsionMemRange := (hbasis 0).2, τ := τ 0,
+      lattice := hM 0, cyclotomic := fun g X hX => hcyc g 0 X hX }
+  have hG := galois_image_not_contains_SL2 hTorsionProduct3 hΔ (by omega : 3 ≤ p) P.e P.hInjective45 P.torsionMemRange hFinal
+  obtain ⟨m, a, J, hMLower, hJBounds, hCover⟩ := traceless_cover_of_not_contains_sl hTrichotomy (by omega) (torsionGaloisImage P.e) hG
+  have hSelfRelationScalar : ∀ X : Matrix (Fin 2) (Fin 2) ℤ, IsMobiusTransform X (τ 0) (τ 0) → ∃ k : ℤ, X = k • 1 := by
+    obtain ⟨Λ, hΛ, hLatticeCondition, -⟩ := hM 0
     rw [hι] at hΛ
-    exact scalar_of_affine_compatible_self (CanRouteEqualities 0) σ hSigma16 Λ hΛ (τ 0) hLambdaSpec7
-  set S := exceptionalJPrimes M p (jInv2 (CanRouteEqualities 0)) with hS
-  have hMLeP2 : (M : ℤ) ≤ p := by exact_mod_cast le_trans (Nat.le_self_pow two_ne_zero M) hMp
-  have hInertia4 : ∀ w v, v ∈ S → LiesAbovePrime2 w v →
+    exact scalar_of_affine_compatible_self (curveFamily 0) σ hDiscAux Λ hΛ (τ 0) hLatticeCondition
+  set S := exceptionalJPrimes M p (jInv2 (curveFamily 0)) with hS
+  have hIntMLeP : (M : ℤ) ≤ p := by exact_mod_cast le_trans (Nat.le_self_pow two_ne_zero M) hMp
+  have hExistsLocalMatrix : ∀ w v, v ∈ S → LiesAbovePrime2 w v →
       ∃ (g : L ≃ₐ[F] L) (X : Matrix (Fin 2) (Fin 2) (ZMod p)), IsInertiaAt2 w g ∧
         RepresentsTorsionAction P.e g X ∧ ∀ s : ZMod p, X ≠ s • 1 := by
-    rintro w v ⟨hvSix, hUpperEstimate | hell⟩ hwv
-    · obtain ⟨g, X, hg, hX, hValEq⟩ := exists_inertia_action_order_eq_prime hW8 hWBound hGAuxiliary2 hWAux4 hScale hTranslate2
-        hHoms hGen4 hJsubO hIndexJ hExistsCoeff2 hSubset2 hQLower hQProp hQBound hΔ hp hζ P hwv hvSix ⟨hUpperEstimate.1, by omega⟩
-      exact ⟨g, X, hg, hX, order_p_matrix_not_scalar hValEq⟩
-    · exact exists_nonscalar_inertia_action hW8 hWBound hWAux4 hScale hTranslate2 hHoms hGen4 hIndexJ hΔ hp hζ P hwv
-        hvSix hell
+    rintro w v ⟨hOrdZero3, hCyclotomic2 | hell⟩ hwv
+    · obtain ⟨g, X, hg, hX, hMatrixRelation⟩ := exists_inertia_action_order_eq_prime hFrickeInv hFrickeExp hFrickeAux hFricke3 hWpUnits hOrbitPoly
+        hRigidity7 hSurjective7 hJRamification hIndexJ hExistsC2 hPuiseux hQExpPoly hSymmPoly hTwoVarQExp hΔ hp hζ P hwv hOrdZero3 ⟨hCyclotomic2.1, by omega⟩
+      exact ⟨g, X, hg, hX, order_p_matrix_not_scalar hMatrixRelation⟩
+    · exact exists_nonscalar_inertia_action hFrickeInv hFrickeExp hFricke3 hWpUnits hOrbitPoly hRigidity7 hSurjective7 hIndexJ hΔ hp hζ P hwv
+        hOrdZero3 hell
   let good : Fin m → HeightOneSpectrum (𝓞 L) → Prop := fun k w =>
     ∃ (g : L ≃ₐ[F] L) (X : Matrix (Fin 2) (Fin 2) (ZMod p)) (c : ZMod p), IsInertiaAt2 w g ∧
       RepresentsTorsionAction P.e g X ∧ (∀ s : ZMod p, X ≠ s • 1) ∧ X * J k = c • (J k * X)
   have hcover : ∀ w v, v ∈ S → LiesAbovePrime2 w v → ∃ k, good k w := by
     intro w v hWitness hwv
-    obtain ⟨g, X, hg, hX, hns⟩ := hInertia4 w v hWitness hwv
-    have hu := torsion_action_matrix_is_unit P.e P.embed_injective2 hX
+    obtain ⟨g, X, hg, hX, hns⟩ := hExistsLocalMatrix w v hWitness hwv
+    have hu := torsion_action_matrix_is_unit P.e P.hInjective45 hX
     have hmem : hu.unit ∈ torsionGaloisImage P.e :=
       Subgroup.subset_closure ⟨g, by rw [hu.unit_spec]; exact hX⟩
-    obtain ⟨k, c, hc⟩ := hKey6 hu.unit hmem (by rw [hu.unit_spec]; exact hns)
+    obtain ⟨k, c, hc⟩ := hCover hu.unit hmem (by rw [hu.unit_spec]; exact hns)
     rw [hu.unit_spec] at hc
     exact ⟨k, g, X, c, hg, hX, hns, hc⟩
   set γ : ℝ := (p : ℝ) ^ (1 / 4 : ℝ) / 18 with hGammaDef2
   have hγ : 0 ≤ γ := by positivity
-  have hApplication : ∀ k, (∑ᶠ w : HeightOneSpectrum (𝓞 L), (if good k w ∧ ∃ v ∈ S, LiesAbovePrime2 w v
+  have hGoodPrimeSum : ∀ k, (∑ᶠ w : HeightOneSpectrum (𝓞 L), (if good k w ∧ ∃ v ∈ S, LiesAbovePrime2 w v
       then γ * relativeRamificationIndex (F := F) w else 0) * log (Ideal.absNorm w.asIdeal)) / finrank ℚ L ≤
-      2 * 10 ^ 30 * (ht (jInv2 (CanRouteEqualities 0)) + ht (jInv2 (CanRouteEqualities 0)) + log p ^ 3) := by
+      2 * 10 ^ 30 * (ht (jInv2 (curveFamily 0)) + ht (jInv2 (curveFamily 0)) + log p ^ 3) := by
     intro k
-    obtain ⟨hJNonneg, hJTraceZero, ha, hdet'⟩ := hJBound3 k
+    obtain ⟨hJNeZero, hJTraceZero, ha, hdet'⟩ := hJBounds k
     obtain ⟨ψ, hPsiEq⟩ : ∃ ψ : Matrix (Fin 2) (Fin 2) (ZMod p), ψ = a k • 1 + J k := ⟨_, rfl⟩
-    have hDetAux4 : ψ.det ≠ 0 := hPsiEq ▸ hdet'
+    have hPsiDetNeZero : ψ.det ≠ 0 := hPsiEq ▸ hdet'
     have ha0 := one_or_two_ne_zero_mod_large_prime hp ha
     have h2 := one_or_two_ne_zero_mod_large_prime (p := p) hp (Or.inr rfl)
     have hPsiTrace : ψ.trace = a k * 2 := by
@@ -210,100 +207,95 @@ theorem local_estimate_of_fricke_and_torsion (hAssume : PairedTorsionEvaluationD
       have hJs : J k = (s - a k) • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) := by
         rw [sub_smul, ← hs]
         abel
-      have hScalarDiff : (s - a k) * 2 = 0 := by
+      have hSubMulTwoZero : (s - a k) * 2 = 0 := by
         have := congrArg Matrix.trace hJs
         rw [hJTraceZero, Matrix.trace_smul, Matrix.trace_one] at this
         simpa using this.symm
-      rcases mul_eq_zero.1 hScalarDiff with h | h
-      · exact hJNonneg (by rw [hJs, h, zero_smul])
+      rcases mul_eq_zero.1 hSubMulTwoZero with h | h
+      · exact hJNeZero (by rw [hJs, h, zero_smul])
       · exact h2 h
     have hcomp : ∀ (X : Matrix (Fin 2) (Fin 2) (ZMod p)) (c : ZMod p), X * J k = c • (J k * X) →
         IntertwinesOrScalesTracelessPart ψ X X := by
       intro X c hc
       refine Or.inr ⟨rfl, c, ?_⟩
-      have hDoubleJ : (2 : ZMod p) • ψ - ψ.trace • 1 = (2 : ZMod p) • J k := by
+      have hPsiTracelessPart : (2 : ZMod p) • ψ - ψ.trace • 1 = (2 : ZMod p) • J k := by
         rw [hPsiTrace, hPsiEq]
         module
-      rw [hDoubleJ, Matrix.mul_smul, hc, Matrix.smul_mul, smul_comm]
-    obtain ⟨N, A, r, b, β, n, mm, R, hR⟩ := hLift2 p ψ.det hp hDetAux4
+      rw [hPsiTracelessPart, Matrix.mul_smul, hc, Matrix.smul_mul, smul_comm]
+    obtain ⟨N, A, r, b, β, n, mm, R, hR⟩ := hReduction p ψ.det hp hPsiDetNeZero
     obtain ⟨ρ, hρ, hbase, hconj⟩ := hlift ψ.det N A r b β n mm R hR ψ rfl
-    rw [← hTauAux13] at hρ
-    have hRBound : R ψ (τ 0) (τ 0) ≠ 0 :=
-      good_approx_ne_zero_diagonal hR ψ rfl (by rw [hPsiTrace]; exact mul_ne_zero ha0 h2) hPsiNonscalar (τ 0) hUpdate2
+    rw [← hIndexMapEq] at hρ
+    have hRNeZero : R ψ (τ 0) (τ 0) ≠ 0 :=
+      good_approx_ne_zero_diagonal hR ψ rfl (by rw [hPsiTrace]; exact mul_ne_zero ha0 h2) hPsiNonscalar (τ 0) hSelfRelationScalar
     have hRhoNeZero : ρ ≠ 0 := by
       rintro rfl
       rw [map_zero] at hρ
-      exact hRBound hρ.symm
-    have hAux5 : ∀ w, good k w → ∀ v ∈ S, LiesAbovePrime2 w v →
-        WeightedJOrderBound p A N ρ (algebraMap F L (jInv2 (CanRouteEqualities 0))) (algebraMap F L (jInv2 (CanRouteEqualities 0))) w
+      exact hRNeZero hρ.symm
+    have hGoodPlaceCondition : ∀ w, good k w → ∀ v ∈ S, LiesAbovePrime2 w v →
+        WeightedJOrderBound p A N ρ (algebraMap F L (jInv2 (curveFamily 0))) (algebraMap F L (jInv2 (curveFamily 0))) w
           (γ * relativeRamificationIndex (F := F) w) := by
-      intro w hGood v hWitness hwv
-      obtain ⟨g, X, c, hg, hX, hns, hc⟩ := hGood
-      have hMapCompat : ∃ (g' : L ≃ₐ[F] L) (M₁ M₂ : Matrix (Fin 2) (Fin 2) (ZMod p)),
+      intro w hwSpec17 v hWitness hwv
+      obtain ⟨g, X, c, hg, hX, hns, hc⟩ := hwSpec17
+      have hExistsMatrixPair : ∃ (g' : L ≃ₐ[F] L) (M₁ M₂ : Matrix (Fin 2) (Fin 2) (ZMod p)),
           IsInertiaAt2 w g' ∧ RepresentsTorsionAction P.e g' M₁ ∧ RepresentsTorsionAction P.e g' M₂ ∧
           (∀ s : ZMod p, M₁ ≠ s • 1) ∧ IntertwinesOrScalesTracelessPart ψ M₁ M₂ :=
         ⟨g, X, X, hg, hX, hX, hns, hcomp X c hc⟩
-      obtain ⟨hvSix, hUpperEstimate | hell⟩ := hWitness
-      · refine local_order_bound_mono (order_bound_of_traceless_inertia_relation hW8 hWBound hGAuxiliary2
-          hWAux4 hScale hTranslate2 hHoms hGen4 hJsubO hIndexJ hSubset2
-          hQLower hQProp hQBound hΔ hΔ hp hζ P P hR ψ rfl hDetAux4 ρ hρ hRhoNeZero hwv hvSix M hMp hUpperEstimate
-              hUpperEstimate hMapCompat) ?_
+      obtain ⟨hOrdZero3, hCyclotomic2 | hell⟩ := hWitness
+      · refine local_order_bound_mono (order_bound_of_traceless_inertia_relation hFrickeInv hFrickeExp hFrickeAux hFricke3 hWpUnits hOrbitPoly hRigidity7 hSurjective7 hJRamification hIndexJ hPuiseux
+          hQExpPoly hSymmPoly hTwoVarQExp hΔ hΔ hp hζ P P hR ψ rfl hPsiDetNeZero ρ hρ hRhoNeZero hwv hOrdZero3 M hMp hCyclotomic2 hCyclotomic2 hExistsMatrixPair) ?_
         rw [mul_comm γ]
         exact mul_le_mul_of_nonneg_left (fourth_root_div_le_sqrt_threshold hp) (Nat.cast_nonneg _)
-      · have h₁ : 0 ≤ projectiveVanishingOrder v (jInv2 (CanRouteEqualities 0)) := by
+      · have h₁ : 0 ≤ projectiveVanishingOrder v (jInv2 (curveFamily 0)) := by
           rcases hell with h | h
           · exact h.1.le
           · exact order_j_nonneg_of_sub_1728_pos h.1
-        have hspec : IsExceptionalJOrder v (jInv2 (CanRouteEqualities 0)) := Or.inr hell
-        refine local_order_bound_mono (order_bound_of_intertwining_inertia hW8 hWBound hGAuxiliary2 hWAux4
-            hScale hTranslate2 hHoms hGen4 hJsubO hIndexJ hSubset2
-          hQLower hQProp hQBound hInputs hHeights2 hΔ hΔ hPowerAux6 hζ P P hR ψ rfl hDetAux4 ρ hρ hRhoNeZero hwv hvSix h₁ h₁
-          (Or.inl hspec) hMapCompat (Or.inl rfl)) ?_
+        have hspec : IsExceptionalJOrder v (jInv2 (curveFamily 0)) := Or.inr hell
+        refine local_order_bound_mono (order_bound_of_intertwining_inertia hFrickeInv hFrickeExp hFrickeAux hFricke3 hWpUnits hOrbitPoly hRigidity7 hSurjective7 hJRamification hIndexJ hPuiseux
+          hQExpPoly hSymmPoly hTwoVarQExp hIntertwiner3 hTwisted3 hΔ hΔ hModP hζ P P hR ψ rfl hPsiDetNeZero ρ hρ hRhoNeZero hwv hOrdZero3 h₁ h₁
+          (Or.inl hspec) hExistsMatrixPair (Or.inl rfl)) ?_
         rw [mul_comm γ]
-        exact mul_le_mul_of_nonneg_left (fourth_root_div_le_fourth_threshold hPowerAux6) (Nat.cast_nonneg _)
-    have hPAux2 := hProductBound27 L ρ (algebraMap F L (jInv2 (CanRouteEqualities 0))) (algebraMap F L (jInv2
-        (CanRouteEqualities 0))) p N A
+        exact mul_le_mul_of_nonneg_left (fourth_root_div_le_fourth_threshold hModP) (Nat.cast_nonneg _)
+    have hJInvPairEstimate := hLocalGlobal4 L ρ (algebraMap F L (jInv2 (curveFamily 0))) (algebraMap F L (jInv2 (curveFamily 0))) p N A
       (fun w => if good k w ∧ ∃ v ∈ S, LiesAbovePrime2 w v
         then γ * relativeRamificationIndex (F := F) w else 0)
       hpp hR.pos.1 hR.pole hRhoNeZero
       (fun w => by split_ifs <;> positivity)
       (fun w => by
         split_ifs with hw
-        · obtain ⟨hGood, v, hWitness, hwv⟩ := hw
-          exact hAux5 w hGood v hWitness hwv
+        · obtain ⟨hwSpec17, v, hWitness, hwv⟩ := hw
+          exact hGoodPlaceCondition w hwSpec17 v hWitness hwv
         · unfold WeightedJOrderBound
           rw [mul_zero, add_zero]
           exact hbase w)
       (fun σ' => by
-        obtain ⟨ψ', τ₁, τ₂, hψ', hj₁, hj₂, hSigmaRho⟩ := hconj σ'
+        obtain ⟨ψ', τ₁, τ₂, hψ', hj₁, hj₂, hConjEq⟩ := hconj σ'
         have hsize := hR.size ψ' τ₁ τ₂ hψ'
         rw [hj₁, hj₂] at hsize
-        rw [hSigmaRho]
+        rw [hConjEq]
         exact hsize)
-    rw [height_algebra_map_eq] at hPAux2
-    exact hPAux2
+    rw [height_algebra_map_eq] at hJInvPairEstimate
+    exact hJInvPairEstimate
   have hcov := ramification_weighted_sum_bound_of_cover (L := L) S (finite_exceptional_j_primes M p _) m γ
-    (2 * 10 ^ 30 * (ht (jInv2 (CanRouteEqualities 0)) + ht (jInv2 (CanRouteEqualities 0)) +
-        log p ^ 3)) hγ good hcover (fun k => by convert hApplication k)
+    (2 * 10 ^ 30 * (ht (jInv2 (curveFamily 0)) + ht (jInv2 (curveFamily 0)) + log p ^ 3)) hγ good hcover (fun k => by convert hGoodPrimeSum k)
   rw [← truncated_j_prime_sum_eq_log_norm_sum] at hcov
-  have hlog : 0 ≤ log (p : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ p))
-  have hl : 0 ≤ log (p : ℝ) ^ 3 := pow_nonneg hlog 3
-  have hh : 0 ≤ ht (jInv2 (CanRouteEqualities 0)) := by unfold ht; positivity
-  have hm : (m : ℝ) ≤ 60 := by exact_mod_cast hmLower
-  have hPowMono3 : (10 : ℝ) ^ 36 = 10 ^ 30 * 10 ^ 6 := by norm_num
+  have hLogPNonneg : 0 ≤ log (p : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ p))
+  have hl : 0 ≤ log (p : ℝ) ^ 3 := pow_nonneg hLogPNonneg 3
+  have hh : 0 ≤ ht (jInv2 (curveFamily 0)) := by unfold ht; positivity
+  have hm : (m : ℝ) ≤ 60 := by exact_mod_cast hMLower
+  have hTenPowSplit : (10 : ℝ) ^ 36 = 10 ^ 30 * 10 ^ 6 := by norm_num
   have hK : 0 < (10 : ℝ) ^ 30 := by positivity
-  rw [hPowMono3]
+  rw [hTenPowSplit]
   rw [hGammaDef2] at hcov
-  generalize truncatedJPrimeSum M p (jInv2 (CanRouteEqualities 0)) = Q at hcov ⊢
-  generalize ht (jInv2 (CanRouteEqualities 0)) = h at hcov hh ⊢
+  generalize truncatedJPrimeSum M p (jInv2 (curveFamily 0)) = Q at hcov ⊢
+  generalize ht (jInv2 (curveFamily 0)) = h at hcov hh ⊢
   generalize log (p : ℝ) ^ 3 = l at hcov hl ⊢
   generalize (p : ℝ) ^ (1 / 4 : ℝ) = y at hcov ⊢
   generalize (10 : ℝ) ^ 30 = K at hcov hK ⊢
   have hKX : 0 ≤ K * (h + h + l) := mul_nonneg hK.le (by linarith)
-  have hmAux2 : (m : ℝ) * (2 * K * (h + h + l)) ≤ 60 * (2 * K * (h + h + l)) :=
+  have hMulLeSixtyMul : (m : ℝ) * (2 * K * (h + h + l)) ≤ 60 * (2 * K * (h + h + l)) :=
     mul_le_mul_of_nonneg_right hm (by linarith)
-  have hKLeL : 0 ≤ K * l := mul_nonneg hK.le hl
-  have hMulBound3 : 0 ≤ K * h := mul_nonneg hK.le hh
+  have hKLNonneg : 0 ≤ K * l := mul_nonneg hK.le hl
+  have hKHNonneg : 0 ≤ K * h := mul_nonneg hK.le hh
   nlinarith
 
 end ArithmeticResults

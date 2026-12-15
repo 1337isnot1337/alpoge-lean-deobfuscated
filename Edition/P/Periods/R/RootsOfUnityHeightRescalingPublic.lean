@@ -40,7 +40,7 @@ theorem logHeight_mul_unit_map {L K ι : Type} [Field L] [NumberField L] [Field 
   rw [← normalized_log_height_map f, div_mul_cancel₀ _ h2]
   exact log_height_eq_of_abs_eq fun v b => by rw [v.map_mul, h, one_mul]
 
-theorem bound_computable :
+theorem computable_bound7 :
     Computable fun p : ℕ × ℕ => combinedSystemBound (combinedDimensionLevelBound p.1 p.2) 8 (4 * (p.1 + 1)) (4 ^ p.1) := by
   have h₁ : Computable factorialPowerBound := by
     unfold factorialPowerBound
@@ -60,9 +60,9 @@ theorem bound_computable :
 
 theorem theta_height_bound : ComputableHeightConstant := by
   refine ⟨fun g N => logHeightComparisonConstant (combinedSystemBound (combinedDimensionLevelBound g N) 8 (4 * (g + 1)) (4 ^ g)),
-    computable_log_height_comparison.comp bound_computable, fun g N hN h₄ => ?_⟩
+    computable_log_height_comparison.comp computable_bound7, fun g N hN h₄ => ?_⟩
   have hM : N ≠ 0 := (lt_of_lt_of_le (by unfold reductionConstant; positivity) hN).ne'
-  obtain ⟨S, _, X, r, t, hA, hr, decay, exists_cubic_dominant, s, n, hX⟩ :=
+  obtain ⟨S, _, X, r, t, hA, hr, decay, hBound, s, n, hX⟩ :=
     exists_theta_height_system hN (even_iff_two_dvd.2 (Dvd.dvd.trans (by norm_num) h₄))
   rintro L _ _ i Ω a y x w h ⟨α, -, hy⟩ ⟨β, -, hx⟩ ⟨γ, -, hw⟩
   obtain ⟨χ, hχ, ne⟩ := exists_nonvanishing_characteristics theta_first_jet_translation_law exists_nonzero_theta_level_two hM h₄ h
@@ -73,7 +73,7 @@ theorem theta_height_bound : ComputableHeightConstant := by
   have card : Fintype.card (BoundedCoordinatePair (Fin g) 2) + 7 * 4 ^ g = 8 * 4 ^ g := by
     simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, ← mul_pow, Nat.reduceMul]
     omega
-  have k := X.base_fibre_log_height_le_form hA (decay χ hχ) exists_cubic_dominant (by
+  have k := X.base_fibre_log_height_le_form hA (decay χ hχ) hBound (by
     exact_mod_cast hr) card K j (fun b => η b * f (y b)) (fun b => η b * f (x b))
     ((fun I => (∏ o, η (I o)) * f (w I)) ^ 4) s ξ hξ α (d * β) (n * (d ^ (g + 1) * γ) ^ 4)
     (e₁.trans (funext fun b => by
@@ -101,7 +101,7 @@ theorem theta_height_bound : ComputableHeightConstant := by
   generalize logHeightComparisonConstant (combinedSystemBound (combinedDimensionLevelBound g N) 8 (4 * (g + 1)) (4 ^ g)) = c at *
   have h4 : (1 : ℝ) ≤ 4 ^ g := one_le_pow₀ (by norm_num)
   have h5 : 0 ≤ logHeight y / finrank ℚ L := div_nonneg (logHeight_nonneg y) h1.le
-  have h6 : (0 : ℝ) ≤ c := Nat.cast_nonneg c
+  have hcNonneg : (0 : ℝ) ≤ c := Nat.cast_nonneg c
   rw [← div_le_div_iff_of_pos_right h1, add_div, add_div, mul_div_cancel_right₀ _ h1.ne',
     mul_div_assoc]
   push_cast at k
@@ -112,6 +112,6 @@ theorem theta_height_bound : ComputableHeightConstant := by
   have h7 : 7 * E * Y + 4 * (g + 1) * E * Z ≤ 4 * E * W + c :=
     le_of_mul_le_mul_right (by linarith) h2
   refine le_of_mul_le_mul_left ?_ (show 0 < 4 * E by linarith)
-  nlinarith [mul_nonneg h5 (zero_le_one.trans h4), mul_le_mul_of_nonneg_right h4 h6]
+  nlinarith [mul_nonneg h5 (zero_le_one.trans h4), mul_le_mul_of_nonneg_right h4 hcNonneg]
 
 end Reduction24

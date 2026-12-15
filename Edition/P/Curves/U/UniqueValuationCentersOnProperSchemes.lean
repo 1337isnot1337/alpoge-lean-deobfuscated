@@ -100,7 +100,7 @@ theorem exists_unique_center_of_proper : orthogonalCore := by
     refine (exists_unique_center_of_proper.generic_triangle_iff_stalk_map _ W _).mp ?_
     rw [Scheme.Spec_stalkClosedPointTo_fromSpecStalk]
     exact L.fac_left
-  · obtain ⟨ψ, hPsi12, hψ⟩ := exists_unique_center_of_proper.exists_local_stalk_map_of_dominates y W hy
+  · obtain ⟨ψ, hPsiLocal, hψ⟩ := exists_unique_center_of_proper.exists_local_stalk_map_of_dominates y W hy
     let l' := Spec.map (CommRingCat.ofHom ψ) ≫ X.fromSpecStalk y
     have h1 : Spec.map (CommRingCat.ofHom (algebraMap W X.functionField)) ≫ l' =
         X.fromSpecStalk (genericPoint X) := (exists_unique_center_of_proper.generic_triangle_iff_stalk_map y W (CommRingCat.ofHom ψ)).mpr hψ
@@ -117,12 +117,12 @@ theorem exists_unique_center_of_proper : orthogonalCore := by
       ext r
       exact congrArg (fun g => g.hom r) e'
     let L' : S.commSq.LiftStruct := ⟨l', h1, h2⟩
-    have hPairNondeg : L' = L := Subsingleton.elim _ _
-    have : IsLocalHom (CommRingCat.ofHom ψ).hom := hPsi12
+    have hLEq : L' = L := Subsingleton.elim _ _
+    have : IsLocalHom (CommRingCat.ofHom ψ).hom := hPsiLocal
     have hy' : l' (closedPoint _) = y := by
       change X.fromSpecStalk y (Spec.map (CommRingCat.ofHom ψ) (closedPoint _)) = y
       rw [Spec_closedPoint, Scheme.fromSpecStalk_closedPoint]
     rw [← hy']
-    exact congrArg (fun M : S.commSq.LiftStruct => M.l (closedPoint _)) hPairNondeg
+    exact congrArg (fun M : S.commSq.LiftStruct => M.l (closedPoint _)) hLEq
 
 end ArithmeticCore.SmoothCurveData

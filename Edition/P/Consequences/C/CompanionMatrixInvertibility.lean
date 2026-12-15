@@ -16,10 +16,10 @@ theorem exists_poly_constCoeff_ne_zero_preserving_mem {M : Type} [AddCommGroup M
     ∃ Ψ : Polynomial ℤ, 1 ≤ Ψ.natDegree ∧ Ψ.coeff 0 ≠ 0 ∧ ∀ t, Polynomial.aeval f Φ t ∈ H →
       Polynomial.aeval f Ψ t ∈ H := by
   classical
-  obtain ⟨Φ', hRootEq3, hNotDvd2⟩ := Φ.exists_eq_pow_rootMultiplicity_mul_and_not_dvd hΦ 0
-  simp only [map_zero, sub_zero] at hRootEq3 hNotDvd2
-  have h0 : Φ'.coeff 0 ≠ 0 := fun h => hNotDvd2 (Polynomial.X_dvd_iff.mpr h)
-  have hPowBound8 : ∀ (k : ℕ) (b : M), (f ^ k) b ∈ H → b ∈ H := by
+  obtain ⟨Φ', hPhiFactor, hNotDvd⟩ := Φ.exists_eq_pow_rootMultiplicity_mul_and_not_dvd hΦ 0
+  simp only [map_zero, sub_zero] at hPhiFactor hNotDvd
+  have h0 : Φ'.coeff 0 ≠ 0 := fun h => hNotDvd (Polynomial.X_dvd_iff.mpr h)
+  have hPowMemImp : ∀ (k : ℕ) (b : M), (f ^ k) b ∈ H → b ∈ H := by
     intro k
     induction k with
     | zero => intro b hb; simpa using hb
@@ -27,14 +27,14 @@ theorem exists_poly_constCoeff_ne_zero_preserving_mem {M : Type} [AddCommGroup M
       intro b hb
       rw [pow_succ', Module.End.mul_apply] at hb
       exact ih b ((hH _).mpr hb)
-  have hPhiAux : Φ' ≠ 0 := fun h => h0 (by simp [h])
+  have hPhiNeZero : Φ' ≠ 0 := fun h => h0 (by simp [h])
   refine ⟨(Polynomial.X + Polynomial.C 1) * Φ', ?_, ?_, ?_⟩
-  · rw [Polynomial.natDegree_mul (Polynomial.X_add_C_ne_zero 1) hPhiAux, Polynomial.natDegree_X_add_C]
+  · rw [Polynomial.natDegree_mul (Polynomial.X_add_C_ne_zero 1) hPhiNeZero, Polynomial.natDegree_X_add_C]
     omega
   · simpa [Polynomial.mul_coeff_zero] using h0
   · intro t ht
-    rw [hRootEq3, map_mul, map_pow, Polynomial.aeval_X, Module.End.mul_apply] at ht
-    have hw := hPowBound8 _ _ ht
+    rw [hPhiFactor, map_mul, map_pow, Polynomial.aeval_X, Module.End.mul_apply] at ht
+    have hw := hPowMemImp _ _ ht
     rw [map_mul, map_add, Polynomial.aeval_X, Polynomial.aeval_C, map_one, Module.End.mul_apply,
       LinearMap.add_apply, Module.End.one_apply]
     exact H.add_mem ((hH _).mp hw) hw
@@ -67,7 +67,7 @@ theorem companionMatrix_mulVec_apply {L : Type} [Field L] [CharZero L] (Ψ : Pol
 theorem isUnit_companionMatrix {Ψ : Polynomial ℤ} (p : ℕ) (h0 : Ψ.coeff 0 ≠ 0) : IsUnit (companionBlockMatrix Ψ p) := by
   classical
   rw [← Matrix.mulVec_injective_iff_isUnit]
-  have hMapEq12 : (companionBlockMatrix Ψ p).map (algebraMap ℚ ℚ) = companionBlockMatrix Ψ p := by
+  have hMapId : (companionBlockMatrix Ψ p).map (algebraMap ℚ ℚ) = companionBlockMatrix Ψ p := by
     ext i j
     simp
   have hl : (Ψ.leadingCoeff : ℚ) ≠ 0 := by
@@ -75,15 +75,15 @@ theorem isUnit_companionMatrix {Ψ : Polynomial ℤ} (p : ℕ) (h0 : Ψ.coeff 0 
     exact_mod_cast Polynomial.leadingCoeff_ne_zero.mpr hΨ
   have key : ∀ u, (companionBlockMatrix Ψ p).mulVec u = 0 → u = 0 := by
     intro u hu
-    have hAction4 : ∀ i : Fin Ψ.natDegree × Fin p,
+    have hShiftEq : ∀ i : Fin Ψ.natDegree × Fin p,
         (if h : (i.1 : ℕ) + 1 < Ψ.natDegree then u (⟨i.1 + 1, h⟩, i.2)
           else -(∑ i' : Fin Ψ.natDegree, (Ψ.coeff i' : ℚ) * u (i', i.2)) / (Ψ.leadingCoeff : ℚ)) = 0 := by
       intro i
-      rw [← companionMatrix_mulVec_apply (L := ℚ), hMapEq12, hu, Pi.zero_apply]
-    have hInd2 : ∀ (j : Fin Ψ.natDegree) (b : Fin p), 0 < (j : ℕ) → u (j, b) = 0 := by
+      rw [← companionMatrix_mulVec_apply (L := ℚ), hMapId, hu, Pi.zero_apply]
+    have hShiftZero : ∀ (j : Fin Ψ.natDegree) (b : Fin p), 0 < (j : ℕ) → u (j, b) = 0 := by
       intro j b hj
       have hlt : (j : ℕ) - 1 < Ψ.natDegree := by omega
-      have hr := hAction4 (⟨(j : ℕ) - 1, hlt⟩, b)
+      have hr := hShiftEq (⟨(j : ℕ) - 1, hlt⟩, b)
       split_ifs at hr with h'
       · have e : (⟨((⟨(j : ℕ) - 1, hlt⟩ : Fin Ψ.natDegree) : ℕ) + 1, h'⟩ : Fin Ψ.natDegree) = j :=
           Fin.ext (by show (j : ℕ) - 1 + 1 = j; omega)
@@ -95,7 +95,7 @@ theorem isUnit_companionMatrix {Ψ : Polynomial ℤ} (p : ℕ) (h0 : Ψ.coeff 0 
     show u (j, b) = 0
     by_cases hj : (j : ℕ) = 0
     · have hd : 0 < Ψ.natDegree := lt_of_le_of_lt (Nat.zero_le _) j.2
-      have hr := hAction4 (⟨Ψ.natDegree - 1, by omega⟩, b)
+      have hr := hShiftEq (⟨Ψ.natDegree - 1, by omega⟩, b)
       split_ifs at hr with h'
       · exact absurd h' (show ¬ (Ψ.natDegree - 1 + 1 < Ψ.natDegree) by omega)
       · rw [neg_div, neg_eq_zero, div_eq_zero_iff, or_iff_left hl,
@@ -106,9 +106,9 @@ theorem isUnit_companionMatrix {Ψ : Polynomial ℤ} (p : ℕ) (h0 : Ψ.coeff 0 
           · exact absurd (by exact_mod_cast h) h0
           · exact h
         · intro c _ hc
-          rw [hInd2 c b (Nat.pos_of_ne_zero fun e => hc (Fin.ext e)), mul_zero]
+          rw [hShiftZero c b (Nat.pos_of_ne_zero fun e => hc (Fin.ext e)), mul_zero]
         · simp
-    · exact hInd2 j b (Nat.pos_of_ne_zero hj)
+    · exact hShiftZero j b (Nat.pos_of_ne_zero hj)
   intro v w hvw
   have hz := key (v - w) (by rw [Matrix.mulVec_sub, hvw, sub_self])
   exact sub_eq_zero.mp hz

@@ -21,13 +21,13 @@ private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x :
   exact ⟨H, hH, bounded_mono85 hee hb, hz⟩
 
 private theorem self_le_growth {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b ≤ G b := by
-  have hPowBound8 : b + 2 < (b + 2) ^ (b + 2) := Nat.lt_pow_self (by omega)
-  have hGood := hG.2 b
+  have hLtSelfPow : b + 2 < (b + 2) ^ (b + 2) := Nat.lt_pow_self (by omega)
+  have hGrowthStep6 := hG.2 b
   omega
 
 private theorem twice_add_one_le_growth2 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : 2 * b + 1 ≤ G b := by
   have hsq : (b + 2) ^ 2 ≤ (b + 2) ^ (b + 2) := Nat.pow_le_pow_right (by omega) (by omega)
-  have hGood := hG.2 b
+  have hGrowthStep6 := hG.2 b
   nlinarith
 
 private theorem growth_twice_le_lift {G G' : ℕ → ℕ} (h : Lift G G') (b : ℕ) : G (G b) ≤ G' b := by
@@ -100,29 +100,29 @@ private theorem exists_independent_subset_and_algebraic {ι K : Type} [Fintype �
     exact hz (hS.comp (fun i => ⟨i, h i⟩) fun i j hij => congrArg Subtype.val hij)
   refine ⟨S, i₀, hi₀, hS, ?_⟩
   by_contra hStepError
-  have hInsert : AlgebraicIndepOn ℚ z (insert i₀ S : Finset ι) := by
+  have hIndepInsert : AlgebraicIndepOn ℚ z (insert i₀ S : Finset ι) := by
     rw [Finset.coe_insert, AlgebraicIndepOn.insert_iff (by simpa using hi₀)]
     exact ⟨hS, hStepError⟩
-  have := hmax _ hInsert
+  have := hmax _ hIndepInsert
   rw [Finset.card_insert_of_notMem hi₀] at this
   omega
 
 theorem transcendence_bound_reduction : TranscendenceBoundOfLift := by
-  intro G G' hL hMAux8 hC E g ι _ z hz hOneLe
+  intro G G' hL hMAux hC E g ι _ z hz hzBound
   classical
-  obtain ⟨S, i₀, hi₀, hS, halg⟩ := exists_independent_subset_and_algebraic z hOneLe
+  obtain ⟨S, i₀, hi₀, hS, halg⟩ := exists_independent_subset_and_algebraic z hzBound
   set M := AlgebraicIndependent.matroid ℚ E.K
   set I : Set E.K := z '' S
-  have hIProperty : M.Indep I := AlgebraicIndependent.matroid_indep_iff.2 hS.image
-  obtain ⟨J, hIndexJ, hIJ⟩ := hIProperty.subset_isBasis_of_subset (Set.subset_union_left (t := Set.range E.y))
+  have hIndepI : M.Indep I := AlgebraicIndependent.matroid_indep_iff.2 hS.image
+  obtain ⟨J, hJBasis, hIJ⟩ := hIndepI.subset_isBasis_of_subset (Set.subset_union_left (t := Set.range E.y))
   set Q : Set E.K := J \ I
-  have hQLe8 : ∀ q ∈ Q, q ∈ Set.range E.y := fun q hq =>
-    (hIndexJ.subset hq.1).resolve_left hq.2
-  have : Fintype Q := ((Set.finite_range E.y).subset hQLe8).fintype
-  have hYIndep3 : M.Indep (Set.range E.y) :=
+  have hQSubRange : ∀ q ∈ Q, q ∈ Set.range E.y := fun q hq =>
+    (hJBasis.subset hq.1).resolve_left hq.2
+  have : Fintype Q := ((Set.finite_range E.y).subset hQSubRange).fintype
+  have hIndepRange : M.Indep (Set.range E.y) :=
     AlgebraicIndependent.matroid_indep_iff.2 E.indep.to_subtype_range
-  have hJComparison : (Set.range E.y).encard ≤ J.encard :=
-    (hYIndep3.encard_le_eRk_of_subset (Set.subset_union_right.trans hIndexJ.subset_closure)).trans
+  have hEncardLe : (Set.range E.y).encard ≤ J.encard :=
+    (hIndepRange.encard_le_eRk_of_subset (Set.subset_union_right.trans hJBasis.subset_closure)).trans
       ((M.eRk_closure_eq J).le.trans (M.eRk_le_encard J))
   have hRangeCard2 : (Set.range E.y).encard = Fintype.card E.τ := by
     rw [← Set.image_univ, E.indep.injective.injOn.encard_image, Set.encard_univ, ENat.card_eq_coe_fintype_card]
@@ -140,17 +140,17 @@ theorem transcendence_bound_reduction : TranscendenceBoundOfLift := by
   have hcard : Fintype.card E.τ ≤ S.card + Fintype.card Q := by
     have h : (Fintype.card E.τ : ℕ∞) ≤ S.card + Fintype.card Q := by
       calc (Fintype.card E.τ : ℕ∞) = (Set.range E.y).encard := hRangeCard2.symm
-        _ ≤ J.encard := hJComparison
+        _ ≤ J.encard := hEncardLe
         _ ≤ I.encard + Q.encard := hJEncardLe
         _ ≤ S.card + Fintype.card Q := by rw [hQEncard]; exact add_le_add hICardLe le_rfl
     exact_mod_cast h
-  have hQCard : Fintype.card Q ≤ Fintype.card E.τ := by
+  have hCardLe : Fintype.card Q ≤ Fintype.card E.τ := by
     have h : (Fintype.card Q : ℕ∞) ≤ Fintype.card E.τ := by
       rw [← hQEncard, ← hRangeCard2]
-      exact Set.encard_le_encard hQLe8
+      exact Set.encard_le_encard hQSubRange
     exact_mod_cast h
-  have hIndep44 : AlgebraicIndepOn ℚ id J := AlgebraicIndependent.matroid_indep_iff.1 hIndexJ.indep
-  have hIQ2 : AlgebraicIndependent ℚ (Sum.elim (fun q : Q => (q : E.K)) fun i : I => (i : E.K)) := by
+  have hJIndep : AlgebraicIndepOn ℚ id J := AlgebraicIndependent.matroid_indep_iff.1 hJBasis.indep
+  have hSumIndep : AlgebraicIndependent ℚ (Sum.elim (fun q : Q => (q : E.K)) fun i : I => (i : E.K)) := by
     have hinj : Function.Injective
         (Sum.elim (fun q : Q => (⟨q, q.2.1⟩ : J)) fun i : I => (⟨i, hIJ i.2⟩ : J)) := by
       refine Function.Injective.sumElim ?_ ?_ ?_
@@ -163,42 +163,42 @@ theorem transcendence_bound_reduction : TranscendenceBoundOfLift := by
       · intro q i h
         have h' : (q : E.K) = i := congrArg Subtype.val h
         exact q.2.2 (h' ▸ i.2)
-    convert hIndep44.comp _ hinj using 1
+    convert hJIndep.comp _ hinj using 1
     funext x
     cases x <;> rfl
   set R₀ := Algebra.adjoin ℚ (Set.range fun i : I => (i : E.K))
-  set ua_mem_univ := Subalgebra.algebraicClosure R₀ E.K
-  have hQAlgIndep : AlgebraicIndependent ua_mem_univ (fun q : Q => (q : E.K)) :=
-    (AlgebraicIndependent.sumElim_iff.1 hIQ2).2.subalgebraAlgebraicClosure
+  set algClosure := Subalgebra.algebraicClosure R₀ E.K
+  have hQAlgIndep : AlgebraicIndependent algClosure (fun q : Q => (q : E.K)) :=
+    (AlgebraicIndependent.sumElim_iff.1 hSumIndep).2.subalgebraAlgebraicClosure
   set v : Option S → E.K := fun o => o.elim (z i₀) fun s => z s
   set w : Q ⊕ Option S → E.K := Sum.elim (fun q => (q : E.K)) v
-  have hYAlgOfSize : ∀ t, AlgOfSize2 (G g) E.y (E.y t) := (hMAux8 E g (z i₀) (z i₀) (hz.2.2 i₀) (hz.2.2 i₀)).2.2.2.2.1
-  have hgLe : g ≤ G g := self_le_growth hL.1 g
+  have hAlgOfSize : ∀ t, AlgOfSize2 (G g) E.y (E.y t) := (hMAux E g (z i₀) (z i₀) (hz.2.2 i₀) (hz.2.2 i₀)).2.2.2.2.1
+  have hgLeG : g ≤ G g := self_le_growth hL.1 g
   have hSc : S.card ≤ Fintype.card ι := Finset.card_le_univ S
-  have hCardBound6 : Fintype.card E.τ < Fintype.card (Q ⊕ Option S) := by
+  have hCardLt : Fintype.card E.τ < Fintype.card (Q ⊕ Option S) := by
     rw [Fintype.card_sum, Fintype.card_option, Fintype.card_coe]
     omega
-  have hCardLe46 : Fintype.card (Q ⊕ Option S) ≤ G g := by
+  have hCardLeG : Fintype.card (Q ⊕ Option S) ≤ G g := by
     rw [Fintype.card_sum, Fintype.card_option, Fintype.card_coe]
     have := twice_add_one_le_growth2 hL.1 g
     have := hz.1
     have := hz.2.1
     omega
-  have product_le_saturatedFamily : E.StructuralData (G g) w := by
-    refine ⟨hz.1.trans hgLe, hCardLe46, ?_⟩
+  have hPrecond : E.StructuralData (G g) w := by
+    refine ⟨hz.1.trans hgLeG, hCardLeG, ?_⟩
     rintro (q | _ | s)
-    · obtain ⟨t, ht⟩ := hQLe8 q q.2
+    · obtain ⟨t, ht⟩ := hQSubRange q q.2
       change AlgOfSize2 (G g) E.y (q : E.K)
       rw [← ht]
-      exact hYAlgOfSize t
-    · exact alg_of_size_mono2 hgLe (hz.2.2 i₀)
-    · exact alg_of_size_mono2 hgLe (hz.2.2 s)
-  obtain ⟨H, hHNonneg, hErrorBound, hEstimate11⟩ := hC E (G g) (Q ⊕ Option S) w product_le_saturatedFamily hCardBound6
-  have hHPrimeNonneg : sumAlgEquiv ℤ Q (Option S) H ≠ 0 :=
-    (map_ne_zero_iff _ (sumAlgEquiv ℤ Q (Option S)).injective).2 hHNonneg
-  obtain ⟨a, ha⟩ := ne_zero_iff.1 hHPrimeNonneg
-  have hcb : Bounded2 (G (G g)) ((sumAlgEquiv ℤ Q (Option S) H).coeff a) := bounded_coeff_sum_alg_equiv5 hErrorBound a
-  have hvBase : ∀ o, v o ∈ ua_mem_univ := by
+      exact hAlgOfSize t
+    · exact alg_of_size_mono2 hgLeG (hz.2.2 i₀)
+    · exact alg_of_size_mono2 hgLeG (hz.2.2 s)
+  obtain ⟨H, hHNeZero, hHSize, hHEval⟩ := hC E (G g) (Q ⊕ Option S) w hPrecond hCardLt
+  have hSumEquivNe : sumAlgEquiv ℤ Q (Option S) H ≠ 0 :=
+    (map_ne_zero_iff _ (sumAlgEquiv ℤ Q (Option S)).injective).2 hHNeZero
+  obtain ⟨a, ha⟩ := ne_zero_iff.1 hSumEquivNe
+  have hcb : Bounded2 (G (G g)) ((sumAlgEquiv ℤ Q (Option S) H).coeff a) := bounded_coeff_sum_alg_equiv5 hHSize a
+  have hvBase : ∀ o, v o ∈ algClosure := by
     rintro (_ | s)
     · refine (Subalgebra.mem_algebraicClosure _ _).2 ?_
       change IsAlgebraic (Algebra.adjoin ℚ (Set.range fun i : I => (i : E.K))) (z i₀)
@@ -206,7 +206,7 @@ theorem transcendence_bound_reduction : TranscendenceBoundOfLift := by
       exact halg
     · exact (Subalgebra.mem_algebraicClosure _ _).2
         (isAlgebraic_algebraMap (⟨z s, Algebra.subset_adjoin ⟨⟨z s, Set.mem_image_of_mem z s.2⟩, rfl⟩⟩ : R₀))
-  set φ : MvPolynomial (Option S) ℤ →ₐ[ℤ] ua_mem_univ := aeval fun o => ⟨v o, hvBase o⟩
+  set φ : MvPolynomial (Option S) ℤ →ₐ[ℤ] algClosure := aeval fun o => ⟨v o, hvBase o⟩
   have hφ : ∀ p, (φ p : E.K) = aeval v p := by
     intro p
     induction p using MvPolynomial.induction_on with
@@ -214,7 +214,7 @@ theorem transcendence_bound_reduction : TranscendenceBoundOfLift := by
     | add p q hp hq => simp [hp, hq]
     | mul_X p o hp => simp [hp, φ]
   have key : ∀ P : MvPolynomial (Q ⊕ Option S) ℤ,
-      aeval (fun q : Q => (q : E.K)) (map (φ : MvPolynomial (Option S) ℤ →+* ua_mem_univ) (sumAlgEquiv ℤ Q (Option S) P)) =
+      aeval (fun q : Q => (q : E.K)) (map (φ : MvPolynomial (Option S) ℤ →+* algClosure) (sumAlgEquiv ℤ Q (Option S) P)) =
         aeval w P := by
     intro P
     induction P using MvPolynomial.induction_on with
@@ -224,10 +224,10 @@ theorem transcendence_bound_reduction : TranscendenceBoundOfLift := by
       rcases i with q | o
       · simp [hp, w]
       · simp [hp, w, φ]
-  have hMapEq12 : map (φ : MvPolynomial (Option S) ℤ →+* ua_mem_univ) (sumAlgEquiv ℤ Q (Option S) H) = 0 :=
-    hQAlgIndep.eq_zero_of_aeval_eq_zero _ (by rw [key]; exact hEstimate11)
+  have hMapZero : map (φ : MvPolynomial (Option S) ℤ →+* algClosure) (sumAlgEquiv ℤ Q (Option S) H) = 0 :=
+    hQAlgIndep.eq_zero_of_aeval_eq_zero _ (by rw [key]; exact hHEval)
   have hvc : aeval v ((sumAlgEquiv ℤ Q (Option S) H).coeff a) = 0 := by
-    have h := congrArg (fun P : MvPolynomial Q ua_mem_univ => P.coeff a) hMapEq12
+    have h := congrArg (fun P : MvPolynomial Q algClosure => P.coeff a) hMapZero
     simp only [coeff_map] at h
     have h0 : φ ((sumAlgEquiv ℤ Q (Option S) H).coeff a) = 0 := by simpa using h
     rw [← hφ, h0, ZeroMemClass.coe_zero]

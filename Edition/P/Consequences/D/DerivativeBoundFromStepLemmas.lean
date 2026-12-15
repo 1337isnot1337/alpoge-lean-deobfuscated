@@ -12,10 +12,10 @@ public import P.Consequences.D.DerivativeLowerBoundStepStatements
 namespace ArithmeticResults.EllipticTorsionTheory.AuxiliaryLowerBoundProof
 
 theorem derivative_bound_from_steps (hBase37 : ShiftedTorsionNotInLattice) (hStep44 : DirectionalDerivFormulaStep)
-    (hESpec3 : PolynomialValueStep) (hEstimates : CoeffNatAbsSumProperties) (hSize2 : DerivPolynomialBoundStep)
-    (hAddStep : DerivPolynomialMatrixInvariant) (hAux35 : GaloisFixedImpliesMem) (hGammaExists : DerivValueInFieldStep)
-    (hSumMul : LogHeightBudgetInequality) (hMain21 : LowerBoundAssemblyStep) : DerivativeBoundFromPolynomialValues :=
-  fun hSizeG hReductionEstimates => hMain21 hSizeG hReductionEstimates (hESpec3 hBase37 (hStep44 hBase37)) (hSize2 hEstimates)
-    (hGammaExists hAux35 hAddStep) hSumMul
+    (hPolyValueStep : PolynomialValueStep) (hAdmissibleLength : CoeffNatAbsSumProperties) (hDerivBoundStep : DerivPolynomialBoundStep)
+    (hMatrixInvariant2 : DerivPolynomialMatrixInvariant) (hAux35 : GaloisFixedImpliesMem) (hValueInField : DerivValueInFieldStep)
+    (hLogHeightBudget : LogHeightBudgetInequality) (hMain21 : LowerBoundAssemblyStep) : DerivativeBoundFromPolynomialValues :=
+  fun hSizeG hReductionEst => hMain21 hSizeG hReductionEst (hPolyValueStep hBase37 (hStep44 hBase37)) (hDerivBoundStep hAdmissibleLength)
+    (hValueInField hAux35 hMatrixInvariant2) hLogHeightBudget
 
 end ArithmeticResults.EllipticTorsionTheory.AuxiliaryLowerBoundProof

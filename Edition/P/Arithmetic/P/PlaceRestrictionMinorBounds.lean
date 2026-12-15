@@ -45,14 +45,14 @@ theorem tangent_bound_base_change_holds : TangentBoundBaseChange := by
   have hFinrankKPos : (0 : ℝ) < finrank ℚ k := Nat.cast_pos.2 Module.finrank_pos
   have hFinrankLPos : (0 : ℝ) < finrank ℚ L := Nat.cast_pos.2 Module.finrank_pos
   have hLogBound28 := finite_support_log_finitePlace2 hM
-  obtain ⟨S, hS0, hSumAux5⟩ := sum_over_fibers_eq_finsum below t ht (fun W => β W + Real.log (W M))
+  obtain ⟨S, hS0, hSSpec⟩ := sum_over_fibers_eq_finsum below t ht (fun W => β W + Real.log (W M))
       ((hβ.union hLogBound28).subset
     (Function.support_add _ _))
   refine ⟨S, fun w => finrank ℚ k / finrank ℚ L * ∑ W ∈ t w, (β W + Real.log (W M)),
     fun w => finrank ℚ k / (finrank ℚ L * w.mult) * ∑ W : InfinitePlace L,
       if W.comap (algebraMap k L) = w then (W.mult : ℝ) * (β' W + Real.log (W M)) else 0,
-    fun w hw => by simp only [hS0 w hw, mul_zero], ?_, fun C hCNonneg =>
-                     ⟨fun w hM4 => ?_, fun w hw => ?_⟩⟩
+    fun w hw => by simp only [hS0 w hw, mul_zero], ?_, fun C hC2 =>
+                     ⟨fun w hw2 => ?_, fun w hw => ?_⟩⟩
   · have hMultEq : ∀ w : InfinitePlace k, (w.mult : ℝ) * (finrank ℚ k / (finrank ℚ L * w.mult)) =
         finrank ℚ k / finrank ℚ L := fun w => by
       field_simp [(Nat.cast_pos.2 w.mult_pos : (0 : ℝ) < w.mult).ne']
@@ -69,17 +69,17 @@ theorem tangent_bound_base_change_holds : TangentBoundBaseChange := by
             (W.mult : ℝ) * Real.log (W M) := by
       simp only [mul_add, Finset.sum_add_distrib]
     have h0 := hLP L M hM
-    rw [hSumEq, ← Finset.mul_sum, hSumAux5, finsum_add_distrib hβ hLogBound28, hsplit]
+    rw [hSumEq, ← Finset.mul_sum, hSSpec, finsum_add_distrib hβ hLogBound28, hsplit]
     calc (finrank ℚ k : ℝ) * G = finrank ℚ k / finrank ℚ L * (finrank ℚ L * G) := by field_simp
       _ ≤ finrank ℚ k / finrank ℚ L * (∑ᶠ W, β W + ∑ W : InfinitePlace L, (W.mult : ℝ) * β' W) :=
         mul_le_mul_of_nonneg_left hG (by positivity)
       _ = _ := by linear_combination (-((finrank ℚ k : ℝ) / finrank ℚ L)) * h0
-  · have hwc : 0 < w C.det := FinitePlace.pos_iff.2 hCNonneg
+  · have hwc : 0 < w C.det := FinitePlace.pos_iff.2 hC2
     have hloc : ∀ W ∈ t w, β W + Real.log (W M) ≤ -((m W : ℝ) * Real.log (w C.det)) := by
       intro W hW
       have hbw := (ht w W).1 hW
       have hU : NestedPowerBound (algebraMap k L) W w := ⟨m W, (hm W).1, fun z => hbw ▸ (hm W).2 z⟩
-      have h1 := (hC C hCNonneg).1 w W hU hM4
+      have h1 := (hC C hC2).1 w W hU hw2
       rw [map_mul, (hm W).2, hbw, Real.log_mul (pow_pos hwc _).ne' (FinitePlace.pos_iff.2 hM).ne',
         Real.log_pow] at h1
       linarith
@@ -92,7 +92,7 @@ theorem tangent_bound_base_change_holds : TangentBoundBaseChange := by
           mul_le_mul_of_nonneg_left hsum (by positivity)
       _ = _ := by
           rw [div_mul_eq_mul_div, mul_neg, ← mul_assoc, hd, neg_div, mul_div_cancel_left₀ _ hFinrankLPos.ne']
-  · have hwc : 0 < w C.det := InfinitePlace.pos_iff.2 hCNonneg
+  · have hwc : 0 < w C.det := InfinitePlace.pos_iff.2 hC2
     have hloc : ∀ W : InfinitePlace L, (if W.comap (algebraMap k L) =
         w then (W.mult : ℝ) * (β' W + Real.log (W M))
         else 0) ≤ -Real.log (w C.det) * (if W.comap (algebraMap k L) =
@@ -101,7 +101,7 @@ theorem tangent_bound_base_change_holds : TangentBoundBaseChange := by
       split_ifs with hW
       · have hap : ∀ z, W (algebraMap k L z) = w z := fun z => by
           rw [← InfinitePlace.comap_apply, hW]
-        have h1 := (hC C hCNonneg).2 W fun a l => by rw [hap]; exact hw a l
+        have h1 := (hC C hC2).2 W fun a l => by rw [hap]; exact hw a l
         rw [map_mul, hap, Real.log_mul hwc.ne' (InfinitePlace.pos_iff.2 hM).ne'] at h1
         have hMultPos : (0 : ℝ) < W.mult := Nat.cast_pos.2 W.mult_pos
         nlinarith
@@ -168,13 +168,13 @@ theorem finite_ramified_places (hR : RamificationDiscriminantBound) {k F : Type}
   obtain ⟨s, hs, hcard⟩ := Set.Infinite.exists_subset_card_eq hT
     (⌈(finrank ℚ F * logRootDiscriminant F) / Real.log 2⌉₊ + 1)
   have hsum := hR k F s e (fun P _ => he P)
-  have hPointwise : ∀ P ∈ s, Real.log 2 ≤ ((e P : ℝ) - 1) * Real.log
+  have hLogTwoLe : ∀ P ∈ s, Real.log 2 ≤ ((e P : ℝ) - 1) * Real.log
       (Ideal.absNorm P.maximalIdeal.asIdeal) := by
     intro P hP
     have h2 : (2 : ℝ) ≤ e P := by exact_mod_cast (hs hP : 2 ≤ e P)
     have hN := Real.log_le_log two_pos (two_le_place_absNorm P)
     nlinarith
-  have hle := Finset.card_nsmul_le_sum s _ _ hPointwise
+  have hle := Finset.card_nsmul_le_sum s _ _ hLogTwoLe
   rw [hcard, nsmul_eq_mul] at hle
   have hc := Nat.le_ceil ((finrank ℚ F * logRootDiscriminant F) / Real.log 2)
   rw [div_le_iff₀ hLogBound28] at hc
@@ -195,7 +195,7 @@ theorem ramification_cost_bound_holds : RamificationCostBound := by
   intro P hP
   simp only [Function.mem_support, placeCostExponent] at hP
   simp only [Set.mem_union, Set.mem_ofPred_eq]
-  split_ifs at hP with hBasicBound hc
+  split_ifs at hP with hCase26 hc
   · right
     have hNonzero : (e P : ℝ) ≠ 1 := by
       intro h
@@ -210,7 +210,7 @@ theorem ramification_cost_bound_holds : RamificationCostBound := by
     · exact Or.inr (fun h => hc ⟨hx, h⟩)
     · exact Or.inl (Or.inr hx)
   · left; left; left
-    exact hBasicBound
+    exact hCase26
 
 end ArithmeticCore.UniformExplicitBoundsForm
 
@@ -238,11 +238,11 @@ private lemma archimedean_conjugate_ratio_bound {k F L ι : Type} [Field k] [Num
     (hSB : ResidueRatioPlaceBound2) (hG : AdaptedTangentData k d s e x₀ v x V)
     (hW : ∀ a l, W (algebraMap k L ((C * V) a l / x l)) ≤ 1) (b a : Fin s) :
     W (ψ a (residueRatio x₀ ((C * v) b))) ≤ (4 * d * 4 ^ d) ^ d * min (W (ψ a x₀)) (W (1 - ψ a x₀)) := by
-  obtain ⟨hd, h0, h1, -, hCSpec2, hTranslate2⟩ := hG
+  obtain ⟨hd, h0, h1, -, hGenerator6, hEntries8⟩ := hG
   have hMulApply : (C * v) b = fun l => ∑ b', C b b' * v b' l := by
     ext l
     simp [Matrix.mul_apply]
-  obtain ⟨γ, hγ⟩ := hCSpec2 (C b)
+  obtain ⟨γ, hγ⟩ := hGenerator6 (C b)
   rw [← hMulApply] at hγ
   let w : AbsoluteValue F ℝ := W.1.comp (ψ a).toRingHom.injective
   have hw : ∀ z, w z = W (ψ a z) := fun z => rfl
@@ -255,7 +255,7 @@ private lemma archimedean_conjugate_ratio_bound {k F L ι : Type} [Field k] [Num
     intro f hf
     by_cases hz : MvPolynomial.aeval (lmulCharpolyCoeffs k d x₀) f = 0
     · simp [directionalLogDeriv2, hz]
-    obtain ⟨l, -, hV⟩ := hTranslate2 f hf hz
+    obtain ⟨l, -, hV⟩ := hEntries8 f hf hz
     have hsum : directionalLogDeriv2 (lmulCharpolyCoeffs k d x₀) ((C * v) b) f = (C * V) b l / x l := by
       rw [hMulApply, log_deriv_direction_linear_comb]
       simp only [← hV, Matrix.mul_apply, Finset.sum_div, mul_div_assoc]
@@ -272,9 +272,9 @@ end ArchimedeanMinorBound
 
 open ArchimedeanMinorBound in
 theorem archimedean_minor_bound_holds : ArchimedeanMinorBound := by
-  intro hSB hDet6 k F L ι _ _ _ _ _ _ _ _ d s e x₀ v x V ψ W C hG hW
+  intro hSB hDetUnit21 k F L ι _ _ _ _ _ _ _ _ d s e x₀ v x V ψ W C hG hW
   have hK : (0 : ℝ) ≤ (4 * d * 4 ^ d) ^ d := by positivity
-  have hApplied := hDet6 s ((W.embedding).mapMatrix (Matrix.of fun b a => ψ a (residueRatio x₀ ((C * v) b))))
+  have hApplied := hDetUnit21 s ((W.embedding).mapMatrix (Matrix.of fun b a => ψ a (residueRatio x₀ ((C * v) b))))
     ((4 * d * 4 ^ d) ^ d) (fun a => min (W (ψ a x₀)) (W (1 - ψ a x₀))) hK fun b a => by
       rw [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply,
           InfinitePlace.norm_embedding_eq]
@@ -335,25 +335,25 @@ end NonarchimedeanMinorBound
 
 open NonarchimedeanMinorBound in
 theorem nonarchimedean_minor_bound_holds : NonarchimedeanMinorBound := by
-  intro hDet6 hB k F L ι _ _ _ _ _ _ _ _ d s e x₀ v x V ψ hTransferCost W w P m C hG hVectorCard hW hψ hSubobject
-  obtain ⟨-, -, -, -, hCSpec2, hTranslate2⟩ := hG
+  intro hDetUnit21 hB k F L ι _ _ _ _ _ _ _ _ d s e x₀ v x V ψ hTransferCost W w P m C hG hVectorCard hW hψ hSubobject
+  obtain ⟨-, -, -, -, hGenerator6, hEntries8⟩ := hG
   have hentry : ∀ b a, P a (residueRatio x₀ ((C * v) b)) ≤
       Real.exp (hTransferCost (P a)) * min (P a x₀) (P a (1 - x₀)) := by
     intro b a
-    obtain ⟨c, hc, hClosed4⟩ := hSubobject b
+    obtain ⟨c, hc, hcAux⟩ := hSubobject b
     refine hVectorCard (P a) w ((C * v) b) c e (lies_over_of_composed_place hB (ψ a) W w (P a) (m a) hW (hψ a))
         (fun t => ?_) hc ?_
-    · obtain ⟨γ, hγ⟩ := hCSpec2 fun b' => t * C b b'
+    · obtain ⟨γ, hγ⟩ := hGenerator6 fun b' => t * C b b'
       exact ⟨γ, by rwa [smul_matrix_mul_row_eq_sum]⟩
     · intro f hf hFProp
-      obtain ⟨l, hxl, hVl⟩ := hTranslate2 f hf hFProp
+      obtain ⟨l, hxl, hVl⟩ := hEntries8 f hf hFProp
       have h1 : (C * V) b l / x l = directionalLogDeriv2 (lmulCharpolyCoeffs k d x₀) ((C * v) b) f := by
         rw [matrix_mul_entry_div_eq_sum, logDerivDirection_matrix_mul]
         simp only [hVl]
-      have h2 := hClosed4 l
+      have h2 := hcAux l
       rwa [h1, hxl] at h2
   have hna : IsNonarchimedean W.val := fun y z => W.add_le y z
-  refine hDet6 L W.val s (Matrix.of fun b a => ψ a (residueRatio x₀ ((C * v) b)))
+  refine hDetUnit21 L W.val s (Matrix.of fun b a => ψ a (residueRatio x₀ ((C * v) b)))
     (fun a => (Real.exp (hTransferCost (P a)) * min (P a x₀) (P a (1 - x₀))) ^ m a) hna fun b a => ?_
   change W (ψ a (residueRatio x₀ ((C * v) b))) ≤ _
   rw [hψ]

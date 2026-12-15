@@ -27,7 +27,7 @@ private theorem singleton_frame_of_exists_one {A : LocalExpansionData} {C : Type
 
 private theorem mul_exp_le_exp_sub {a ℓ k r x z J H T Y f h : ℝ}
     (ha : a * Real.exp (ℓ * k) ≤ Real.exp T * h + Real.exp H) (hh : h ≤ Real.exp (Y + f))
-    (hY : Y + z + f + T + (4 * r + 3) * x ≤ J) (hEstimate11 : H + z + (4 * r + 3) * x ≤ J) (hx : 1 ≤ x)
+    (hY : Y + z + f + T + (4 * r + 3) * x ≤ J) (hHeightLeJ2 : H + z + (4 * r + 3) * x ≤ J) (hx : 1 ≤ x)
     (hk : k ≤ r) :
     a * Real.exp (z + 2 * x) ≤ Real.exp (J - (ℓ + 4 * x) * k) := by
   have e1 : Real.exp T * Real.exp (Y + f) * Real.exp (z + 2 * x) ≤
@@ -157,16 +157,16 @@ private theorem swap_outer_orders (j : ℕ) :
 
 end Flag
 
-private theorem prime_selection_step2 (hLogHouse2 : LogNormAndHouseBounds) (hTate : DecrementOrderLift) {A : LocalExpansionData} {n : ℕ}
+private theorem prime_selection_step2 (hLogHouse2 : LogNormAndHouseBounds) (hBlockBound3 : DecrementOrderLift) {A : LocalExpansionData} {n : ℕ}
     (L : LiftParameters A n) (hU : L.ParameterConditions) {H T : ℝ} (G : WeightedIntegralPresentation A.F n (L.U ^ 13) H T)
     (hbase : L.Base (3 * L.x)) {m : ℕ} (Φ : WeightedPresentationData G.s m G.ℓ H T) {C : Type} [Fintype C]
     [DecidableEq C] (ω : C → A.CoordPolynomial) (z : C → ℝ) (D : ℝ) (c j : ℕ)
     (hcard : 2 ^ G.r + Fintype.card C + 2 ≤ L.N)
     (hEventually17 : ∀ l : Finset (Fin G.r) ⊕ C, L.x ≤ Sum.elim (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) z l)
-    (hValEq : ∀ I, flagRowOrder Φ I ≤ n) (hj : j + 1 ≤ n)
+    (hFlagRowLe : ∀ I, flagRowOrder Φ I ≤ n) (hj : j + 1 ≤ n)
     (hsum : j + ∑ I, flagRowOrder Φ I + (j + 1) + 2 * n ≤ L.U) (hc : c + 7 * j + 10 ≤ L.U)
-    (hIndexJ : 6 * ((L.U : ℝ) ^ 15 * L.x) ≤ L.J) (hx : 0 ≤ L.x) (hXLe4 : L.x ≤ (L.U : ℝ) ^ 15 * L.x)
-    (hD : 0 ≤ D - j * (L.J - 5 * L.x)) (hUProp : 4 * D ≤ L.U * L.J)
+    (hIndexJ : 6 * ((L.U : ℝ) ^ 15 * L.x) ≤ L.J) (hx : 0 ≤ L.x) (hXLeScaled : L.x ≤ (L.U : ℝ) ^ 15 * L.x)
+    (hD : 0 ≤ D - j * (L.J - 5 * L.x)) (hDegLe86 : 4 * D ≤ L.U * L.J)
     (h0 : L.AbcCriteria (Sum.elim (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) z)
       (blockDiagWeights (Sum.elim (fun _ : Unit => squarefreeMonomialDerivative G.s ∅) (flagCoefficient Φ)) fun _ : Unit => ω)
       (Sum.elim (Sum.elim (fun _ : Unit => j) (flagRowOrder Φ)) fun _ : Unit => j + 1) D c) :
@@ -178,7 +178,7 @@ private theorem prime_selection_step2 (hLogHouse2 : LogNormAndHouseBounds) (hTat
     have h1 := (hLogHouse2 (1 : A.CoordPolynomial) 1).2.2.2.2.2.2.1 1 0 le_rfl (by simp)
     simp only [Int.cast_one] at h1
     linarith
-  have hCardEq : Fintype.card (Finset (Fin G.r) ⊕ C) = 2 ^ G.r + Fintype.card C := by
+  have hCardSum8 : Fintype.card (Finset (Fin G.r) ⊕ C) = 2 ^ G.r + Fintype.card C := by
     simp [Fintype.card_sum, Fintype.card_finset]
   have hGapNonneg : 0 ≤ L.J - 5 * L.x := by linarith
   intro k
@@ -186,7 +186,7 @@ private theorem prime_selection_step2 (hLogHouse2 : LogNormAndHouseBounds) (hTat
   | zero =>
     intro _
     simpa using h0
-  | succ k hSizeOk =>
+  | succ k ih5 =>
     intro hk
     have hkSuccLe : (k : ℝ) + 1 ≤ j := by exact_mod_cast hk
     have hDiffNonneg : 0 ≤ D - k * (L.J - 5 * L.x) := by
@@ -195,23 +195,23 @@ private theorem prime_selection_step2 (hLogHouse2 : LogNormAndHouseBounds) (hTat
     have hDiffLe : D - k * (L.J - 5 * L.x) ≤ D := by
       have h1 : 0 ≤ (k : ℝ) * (L.J - 5 * L.x) := mul_nonneg (by positivity) hGapNonneg
       linarith
-    have h := hTate L hU hbase (Sum.elim (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) z)
+    have h := hBlockBound3 L hU hbase (Sum.elim (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) z)
       (blockDiagWeights (Sum.elim (fun _ : Unit => squarefreeMonomialDerivative G.s ∅) (flagCoefficient Φ)) fun _ : Unit => ω)
       (Sum.elim (Sum.elim (fun _ : Unit => j - k) (flagRowOrder Φ)) fun _ : Unit => j + 1)
       (.inl (.inl ())) 1 (L.J - 5 * L.x) (D - k * (L.J - 5 * L.x)) (c + 7 * k)
-      ⟨by rw [hCardEq]; omega, hEventually17, by
+      ⟨by rw [hCardSum8]; omega, hEventually17, by
         rintro ((⟨⟩ | I) | ⟨⟩)
         · simp only [Sum.elim_inl]
           omega
         · simp only [Sum.elim_inl, Sum.elim_inr]
-          exact hValEq I
+          exact hFlagRowLe I
         · simp only [Sum.elim_inr]
           omega,
         by simp [Fintype.sum_sum_type]; omega, by rw [abs_of_nonneg hDiffNonneg]; linarith, by omega⟩
-      (by rw [hCardEq]; omega) (by simp [Fintype.sum_sum_type]; omega) (by simp; omega)
+      (by rw [hCardSum8]; omega) (by simp [Fintype.sum_sum_type]; omega) (by simp; omega)
       one_ne_zero hHouseOne2 (by linarith) (by linarith) (fun N hN => ⟨Pi.single (.inl ∅) N,
-        fun l => ?_, fun β => ?_⟩) (hSizeOk (by omega))
-    · have hUpdate : Function.update
+        fun l => ?_, fun β => ?_⟩) (ih5 (by omega))
+    · have hUpdateEq : Function.update
           (Sum.elim (Sum.elim (fun _ : Unit => j - k) (flagRowOrder Φ)) fun _ : Unit => j + 1)
           (.inl (.inl ()))
           ((Sum.elim (Sum.elim (fun _ : Unit => j - k) (flagRowOrder Φ)) fun _ : Unit => j + 1)
@@ -223,7 +223,7 @@ private theorem prime_selection_step2 (hLogHouse2 : LogNormAndHouseBounds) (hTat
         · simp [Function.update] <;> omega
         · simp [Function.update]
         · simp [Function.update]
-      rw [hUpdate] at h
+      rw [hUpdateEq] at h
       convert h using 1
       push_cast
       ring
@@ -239,7 +239,7 @@ private theorem prime_selection_step2 (hLogHouse2 : LogNormAndHouseBounds) (hTat
       · simp [tripleForm, blockDiagWeights, Pi.single_apply, flag_row_empty_eq_zero]
       · simp [tripleForm, blockDiagWeights, Pi.single_apply]
 
-private theorem remove_zero_order_row_keep_flag (hMain6 : BasicOrderLiftProperties) {A : LocalExpansionData} {n : ℕ} (L : LiftParameters A n)
+private theorem remove_zero_order_row_keep_flag (hMainStep6 : BasicOrderLiftProperties) {A : LocalExpansionData} {n : ℕ} (L : LiftParameters A n)
     (hU : L.ParameterConditions) {H T : ℝ} (G : WeightedIntegralPresentation A.F n (L.U ^ 13) H T) {m : ℕ}
     (Φ : WeightedPresentationData G.s m G.ℓ H T) {C : Type} [Fintype C] [DecidableEq C] (ω : C → A.CoordPolynomial) (z : C → ℝ)
     (D : ℝ) (c j : ℕ)
@@ -248,7 +248,7 @@ private theorem remove_zero_order_row_keep_flag (hMain6 : BasicOrderLiftProperti
       (Sum.elim (Sum.elim (fun _ : Unit => j - j) (flagRowOrder Φ)) fun _ : Unit => j + 1) D c) :
     L.AbcCriteria (Sum.elim (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) z) (blockDiagWeights (flagCoefficient Φ) fun _ : Unit => ω)
       (Sum.elim (flagRowOrder Φ) fun _ : Unit => j + 1) D c := by
-  have h := ((hMain6 L hU _ _ _ _ _).2 h0).2.2.2.1 (τ := AboveCutIndex Φ ⊕ Unit)
+  have h := ((hMainStep6 L hU _ _ _ _ _).2 h0).2.2.2.1 (τ := AboveCutIndex Φ ⊕ Unit)
     (Sum.elim (Sum.inl ∘ Sum.inr) Sum.inr) ?_ ?_
   · convert h using 1
     · funext β l
@@ -292,21 +292,21 @@ private theorem final_lift_parameter_bounds {A : LocalExpansionData} {n : ℕ} (
 
 set_option maxHeartbeats 1000000 in
 theorem lift_final_step : chainPrimeSelectionReduction := by
-  intro hFlat10 hLogHouse2 hOrder2 move_blocks hAnalytic4 hTate hRelation24 flag_step_estimate hMain6 A n L hU H T G c₀ hSizeParams3 C _ _
+  intro hFlat hLogHouse2 hOrder hMoveBlocks hAnalytic hBlockBound3 hRelation flag_step_estimate hMainStep6 A n L hU H T G c₀ hSizeParams C _ _
     ω z z₀ hBase4 hω hxz hcard hzJ
   obtain ⟨hUGe, hn1, hUpperBound, hUx, hJx, hWitnessSpec⟩ := final_lift_parameter_bounds L hU
   have hx0 : 0 ≤ L.x := by linarith
   have hx1 : 1 ≤ L.x := by linarith
   have hUxNonneg : 0 ≤ (L.U : ℝ) ^ 15 * L.x := mul_nonneg (by positivity) hx0
-  have hXLe4 : L.x ≤ (L.U : ℝ) ^ 15 * L.x := by
+  have hXLeScaled : L.x ≤ (L.U : ℝ) ^ 15 * L.x := by
     have h1 := mul_le_mul_of_nonneg_right (show (1 : ℝ) ≤ L.U by linarith) hx0
     linarith
   have hJNonneg : 0 ≤ L.J := by linarith
   have hκ : L.S.κ ≤ 2 / 5 * (L.S.lam : ℝ) ^ 2 := hU.lam.2.2
-  have hFourHLeJ : 4 * H ≤ L.J := hSizeParams3.size.1
-  have hT0 : 0 ≤ T := hSizeParams3.size.2.1
-  have hTNegEight : 8 * T ≤ L.J := hSizeParams3.size.2.2
-  have hnNonneg : 0 < n := hU.sizes2.2.1
+  have hFourHLeJ : 4 * H ≤ L.J := hSizeParams.size.1
+  have hTNonneg : 0 ≤ T := hSizeParams.size.2.1
+  have hEightT : 8 * T ≤ L.J := hSizeParams.size.2.2
+  have hNPos : 0 < n := hU.sizes2.2.1
   have hHouseNonneg2 : ∀ b, 0 ≤ logHouse (ω b) := fun b => (hLogHouse2 (ω b) 1).1.trans (hLogHouse2 (ω b) 1).2.1
   obtain ⟨b₀, hb₀⟩ := hBase4
   have hz₀ : L.x ≤ z₀ := by linarith [(hxz b₀).1, (hxz b₀).2, hHouseNonneg2 b₀]
@@ -316,28 +316,28 @@ theorem lift_final_step : chainPrimeSelectionReduction := by
   have hNPLe : n * P ≤ M := by
     rw [← hM, mul_right_comm]
     exact Nat.le_mul_of_pos_right _ (by omega)
-  have hNLe15 : n ≤ n * P := Nat.le_mul_of_pos_right n hP1
-  have hPLe4 : P ≤ n * P := Nat.le_mul_of_pos_left P hnNonneg
-  have hMLeNM : M ≤ n * M := Nat.le_mul_of_pos_left M hnNonneg
+  have hNLeNP : n ≤ n * P := Nat.le_mul_of_pos_right n hP1
+  have hPLe4 : P ≤ n * P := Nat.le_mul_of_pos_left P hNPos
+  have hMLeNM : M ≤ n * M := Nat.le_mul_of_pos_left M hNPos
   have hMU : 100 * (n * M) ≤ L.U := by
     calc 100 * (n * M) = 100 * n ^ 2 * (c₀ + 1) * (G.r + 1) ^ n := by rw [← hM, ← hP]; ring
-      _ ≤ L.U := hSizeParams3.count.2
-  have hrAux2 : G.r + 1 ≤ P := by
+      _ ≤ L.U := hSizeParams.count.2
+  have hRLeP : G.r + 1 ≤ P := by
     rw [← hP]
     exact Nat.le_self_pow (by omega) _
-  have hFactorEq12 : 35 * n * (c₀ + 1) * (G.r + 1) ^ n = 35 * M := by rw [← hM, ← hP]; ring
-  have hBlockUpperRight : 12 * n * (c₀ + 1) * (G.r + 1) ^ n = 12 * M := by rw [← hM, ← hP]; ring
-  have hEntry2 : 10 * n * (G.r + 1) ^ n = 10 * (n * P) := by rw [← hP]; ring
-  have hInvPowForty : 40 * n ^ 2 * (c₀ + 1) * (G.r + 1) ^ n = 40 * (n * M) := by rw [← hM, ← hP]; ring
+  have h35M : 35 * n * (c₀ + 1) * (G.r + 1) ^ n = 35 * M := by rw [← hM, ← hP]; ring
+  have h12M : 12 * n * (c₀ + 1) * (G.r + 1) ^ n = 12 * M := by rw [← hM, ← hP]; ring
+  have h10NP : 10 * n * (G.r + 1) ^ n = 10 * (n * P) := by rw [← hP]; ring
+  have h40NM : 40 * n ^ 2 * (c₀ + 1) * (G.r + 1) ^ n = 40 * (n * M) := by rw [← hM, ← hP]; ring
   have hHundredNPLeU : 100 * ((n * P : ℕ) : ℝ) ≤ L.U := by exact_mod_cast (by omega : 100 * (n * P) ≤ L.U)
-  have hComparison29 : (n : ℝ) ≤ ((n * P : ℕ) : ℝ) := by exact_mod_cast hNLe15
+  have hNCast : (n : ℝ) ≤ ((n * P : ℕ) : ℝ) := by exact_mod_cast hNLeNP
   have hrx : (4 * (G.r : ℝ) + 3) * L.x ≤ (L.U : ℝ) ^ 15 * L.x := by
     have h1 : 4 * (G.r : ℝ) + 3 ≤ L.U := by exact_mod_cast (by omega : 4 * G.r + 3 ≤ L.U)
     have h2 := mul_le_mul_of_nonneg_right h1 hx0
     linarith
-  have hCorrectionNonneg : 0 ≤ (4 * (G.r : ℝ) + 3) * L.x := mul_nonneg (by positivity) hx0
-  have hSizeLower8 : 100 * ((G.r : ℝ) + 1) ≤ L.U := by exact_mod_cast (by omega : 100 * (G.r + 1) ≤ L.U)
-  have hCardEq : Fintype.card (Finset (Fin G.r) ⊕ C) = 2 ^ G.r + Fintype.card C := by
+  have hXTermNonneg : 0 ≤ (4 * (G.r : ℝ) + 3) * L.x := mul_nonneg (by positivity) hx0
+  have hULarge : 100 * ((G.r : ℝ) + 1) ≤ L.U := by exact_mod_cast (by omega : 100 * (G.r + 1) ≤ L.U)
+  have hCardSum8 : Fintype.card (Finset (Fin G.r) ⊕ C) = 2 ^ G.r + Fintype.card C := by
     simp [Fintype.card_sum, Fintype.card_finset]
   have hℓ : 0 ≤ G.ℓ ∧ G.ℓ * G.r ≤ H := G.weight
   have hCardLeR : ∀ I : Finset (Fin G.r), (I.card : ℝ) ≤ G.r := fun I => by
@@ -348,7 +348,7 @@ theorem lift_final_step : chainPrimeSelectionReduction := by
     have a2 := mul_le_mul_of_nonneg_left (hCardLeR I) hx0
     unfold blockOfSubmodules
     nlinarith
-  have hBlockLeJ : ∀ I : Finset (Fin G.r), blockOfSubmodules L.J (G.ℓ + 4 * L.x) I ≤ L.J := by
+  have hBlockLe : ∀ I : Finset (Fin G.r), blockOfSubmodules L.J (G.ℓ + 4 * L.x) I ≤ L.J := by
     intro I
     have a1 : 0 ≤ (G.ℓ + 4 * L.x) * I.card := mul_nonneg (by linarith) (by positivity)
     unfold blockOfSubmodules
@@ -356,36 +356,36 @@ theorem lift_final_step : chainPrimeSelectionReduction := by
   have hEventually17 : ∀ l : Finset (Fin G.r) ⊕ C, L.x ≤ Sum.elim (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) z l := by
     rintro (I | b)
     exacts [hXLeBlock I, (hxz b).1]
-  have hNegQuotNe : ∀ b, (L.J - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x) + z b + logHouse (ω b) + T + (4 * (G.r : ℝ)
+  have hBlockSum : ∀ b, (L.J - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x) + z b + logHouse (ω b) + T + (4 * (G.r : ℝ)
       + 3) * L.x ≤ L.J := by
     intro b
     linarith [(hxz b).2]
-  have hEstimate11 : ∀ b, H + z b + (4 * (G.r : ℝ) + 3) * L.x ≤ L.J := by
+  have hHeightLeJ2 : ∀ b, H + z b + (4 * (G.r : ℝ) + 3) * L.x ≤ L.J := by
     intro b
     linarith [(hxz b).2, hHouseNonneg2 b]
-  have hSlackLower : (L.U : ℝ) ^ 15 * L.x ≤ (L.J - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x) := by linarith
-  have hSlackUpper : (L.J - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x) ≤ 2 * L.J := by linarith
-  rw [hFactorEq12]
+  have hUXLe : (L.U : ℝ) ^ 15 * L.x ≤ (L.J - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x) := by linarith
+  have hGapLe : (L.J - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x) ≤ 2 * L.J := by linarith
+  rw [h35M]
   intro j
   induction j with
   | zero =>
     intro _
-    have h0 := (hMain6 L hU z (fun _ : Unit => ω) 0 0 0).1 (singleton_frame_of_exists_one ω ⟨b₀, hb₀⟩)
+    have h0 := (hMainStep6 L hU z (fun _ : Unit => ω) 0 0 0).1 (singleton_frame_of_exists_one ω ⟨b₀, hb₀⟩)
     simp only [Nat.cast_zero, zero_mul]
     exact h0
   | succ j ih =>
     intro hj
     have hj' : j < n := hj
-    have hjSuccLe : (j : ℝ) + 1 ≤ n := by exact_mod_cast hj
+    have hJLeN : (j : ℝ) + 1 ≤ n := by exact_mod_cast hj
     have hj0 : (0 : ℝ) ≤ j := by positivity
     have hY := ih (by omega)
-    have hX := hRelation24 L hU G c₀ hSizeParams3 j hj'
-    rw [hBlockUpperRight] at hX
+    have hX := hRelation L hU G c₀ hSizeParams j hj'
+    rw [h12M] at hX
     have hStepMulLe : j * (35 * M) + 35 * M ≤ 35 * (n * M) := by
       calc j * (35 * M) + 35 * M = (j + 1) * (35 * M) := by ring
         _ ≤ n * (35 * M) := Nat.mul_le_mul_right _ hj
         _ = 35 * (n * M) := by ring
-    have hTotalBound8 : ∑ I : AboveCutIndex (G.flag j hj'), flagRowOrder (G.flag j hj') I ≤ n * P := by
+    have hFlagSumLe : ∑ I : AboveCutIndex (G.flag j hj'), flagRowOrder (G.flag j hj') I ≤ n * P := by
       refine (sum_flag_orders_le (G.flag j hj')).trans ?_
       rw [← hP]
       exact Nat.mul_le_mul hj (Nat.pow_le_pow_right (by omega) hj)
@@ -394,30 +394,30 @@ theorem lift_final_step : chainPrimeSelectionReduction := by
         _ _ fun I => hx0.trans (hXLeBlock I)
     have hWeightLe7 : flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) ≤ ((n * P : ℕ) : ℝ) * L.J
         := by
-      refine (flag_weighted_sum_le _ _ hJNonneg hBlockLeJ).trans (mul_le_mul_of_nonneg_right ?_ hJNonneg)
+      refine (flag_weighted_sum_le _ _ hJNonneg hBlockLe).trans (mul_le_mul_of_nonneg_right ?_ hJNonneg)
       rw [← hP]
       exact_mod_cast Nat.mul_le_mul hj (Nat.pow_le_pow_right (by omega) hj)
-    have hTotalNonneg3 : 0 ≤ (((j : ℝ) + 1) * L.J + flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 * L.x))
+    have hCostNonneg : 0 ≤ (((j : ℝ) + 1) * L.J + flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 * L.x))
         + (j : ℝ) * (z₀ + T)) :=
       add_nonneg (add_nonneg (mul_nonneg (by linarith) hJNonneg) hWeightNonneg5) (mul_nonneg hj0 (by linarith))
-    have hBoundD : (((j : ℝ) + 1) * L.J + flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) + (j
+    have hCostBound2 : (((j : ℝ) + 1) * L.J + flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) + (j
         : ℝ) * (z₀ + T)) ≤ L.U * L.J / 25 := by
-      have a1 := mul_le_mul_of_nonneg_right hjSuccLe hJNonneg
+      have a1 := mul_le_mul_of_nonneg_right hJLeN hJNonneg
       have a2 : (j : ℝ) * (z₀ + T) ≤ n * L.J := by
         have h1 := mul_le_mul_of_nonneg_left (show z₀ + T ≤ L.J by linarith) hj0
         have h2 := mul_le_mul_of_nonneg_right (show (j : ℝ) ≤ n by linarith) hJNonneg
         linarith
-      have a3 := mul_le_mul_of_nonneg_right hComparison29 hJNonneg
-      have hMulLeftLe := mul_le_mul_of_nonneg_right hHundredNPLeU hJNonneg
+      have a3 := mul_le_mul_of_nonneg_right hNCast hJNonneg
+      have hMulLe := mul_le_mul_of_nonneg_right hHundredNPLeU hJNonneg
       linarith
     have hsum : L.AbcCriteria (Sum.elim (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) z) (blockDiagWeights (Sum.elim (fun _ :
         Unit => squarefreeMonomialDerivative G.s ∅) (flagCoefficient (G.flag j hj'))) fun _ : Unit => ω)
         (Sum.elim (Sum.elim (fun _ : Unit => j + 1) (flagRowOrder (G.flag j hj'))) fun _ : Unit => j)
         (((j : ℝ) + 1) * L.J + flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) + (j : ℝ) *
             (z₀ + T)) (12 * M + j * (35 * M) + 2) := by
-      refine ((hMain6 L hU _ _ _ _ _).2 hX).2.2.2.2.2 _ _ _ _ _ ?_ hY
-      refine ⟨by rw [hCardEq]; omega, hEventually17, ?_, ?_, by omega⟩
-      · refine ((hOrder2 L.S (Sum.elim (Sum.elim (fun _ : Unit => j + 1) (flagRowOrder (G.flag j hj')))
+      refine ((hMainStep6 L hU _ _ _ _ _).2 hX).2.2.2.2.2 _ _ _ _ _ ?_ hY
+      refine ⟨by rw [hCardSum8]; omega, hEventually17, ?_, ?_, by omega⟩
+      · refine ((hOrder L.S (Sum.elim (Sum.elim (fun _ : Unit => j + 1) (flagRowOrder (G.flag j hj')))
           fun _ : Unit => j) ?_).2.1).trans ?_
         · rintro ((⟨⟩ | I) | ⟨⟩)
           · simp only [Sum.elim_inl]
@@ -434,22 +434,22 @@ theorem lift_final_step : chainPrimeSelectionReduction := by
       · have hΛ : 0 ≤ (L.S.lam : ℝ) ^ 2 * L.J := by positivity
         have hcR : ((12 * M + j * (35 * M) + 1 : ℕ) : ℝ) ≤ L.U := by
           exact_mod_cast (by omega : 12 * M + j * (35 * M) + 1 ≤ L.U)
-        have hPosT : (0 : ℝ) < L.U := by linarith
+        have hUPos : (0 : ℝ) < L.U := by linarith
         have hl : ((12 * M + j * (35 * M) + 1 : ℕ) : ℝ) * L.transferCost ≤ (L.S.lam : ℝ) ^ 2 * L.J := by
           unfold LiftParameters.transferCost
           calc _ ≤ (L.U : ℝ) * ((L.S.lam : ℝ) ^ 2 * L.J / L.U) :=
-                mul_le_mul_of_nonneg_right hcR (div_nonneg hΛ hPosT.le)
+                mul_le_mul_of_nonneg_right hcR (div_nonneg hΛ hUPos.le)
             _ = _ := by field_simp
-        have hk := mul_le_mul_of_nonneg_right hκ hTotalNonneg3
-        have hk' := mul_le_mul_of_nonneg_left hBoundD (show 0 ≤ (L.S.lam : ℝ) ^ 2 by positivity)
-        have hStepLe2 := mul_le_mul_of_nonneg_right hUGe hΛ
+        have hk := mul_le_mul_of_nonneg_right hκ hCostNonneg
+        have hk' := mul_le_mul_of_nonneg_left hCostBound2 (show 0 ≤ (L.S.lam : ℝ) ^ 2 by positivity)
+        have hMulLeTop := mul_le_mul_of_nonneg_right hUGe hΛ
         unfold LiftParameters.top
         linarith
-    have hEBound3 : ((j : ℝ) + 1) * (z₀ + T) + (4 * (G.r : ℝ) + 3 + 5 * j) * L.x ≤ n * L.J := by
-      have a1 := mul_le_mul hjSuccLe (show z₀ + T ≤ L.J / 2 by linarith) (by linarith) (by linarith)
+    have hShiftLe : ((j : ℝ) + 1) * (z₀ + T) + (4 * (G.r : ℝ) + 3 + 5 * j) * L.x ≤ n * L.J := by
+      have a1 := mul_le_mul hJLeN (show z₀ + T ≤ L.J / 2 by linarith) (by linarith) (by linarith)
       have a2 : (4 * (G.r : ℝ) + 3 + 5 * j) * L.x ≤ L.J / 2 := by
         have h1 : 4 * (G.r : ℝ) + 3 + 5 * j ≤ L.U := by
-          have : 100 * ((G.r : ℝ) + 1) ≤ L.U := hSizeLower8
+          have : 100 * ((G.r : ℝ) + 1) ≤ L.U := hULarge
           linarith
         have := mul_le_mul_of_nonneg_right h1 hx0
         linarith
@@ -458,33 +458,33 @@ theorem lift_final_step : chainPrimeSelectionReduction := by
     have hBaseCostLe : 12 * M + j * (35 * M) + 2 + 1 + 7 * j ≤ 40 * (n * M) := by omega
     have hTotalCostLe : 12 * M + j * (35 * M) + 2 + 1 + 7 * j + 10 * (n * P) + 1 ≤
         j * (35 * M) + 35 * M := by omega
-    have hPowLe16 : (((j : ℝ) + 1) * L.J + flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) + (j
+    have hCostBound : (((j : ℝ) + 1) * L.J + flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) + (j
         : ℝ) * (z₀ + T)) - (L.J - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x) - j * (L.J - 5 * L.x) =
         flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) + (((j : ℝ) + 1) * (z₀ + T) + (4 *
             (G.r : ℝ) + 3 + 5 * j) * L.x) := by ring
-    have hENonneg : 0 ≤ ((j : ℝ) + 1) * (z₀ + T) + (4 * (G.r : ℝ) + 3 + 5 * j) * L.x :=
+    have hShiftNonneg : 0 ≤ ((j : ℝ) + 1) * (z₀ + T) + (4 * (G.r : ℝ) + 3 + 5 * j) * L.x :=
       add_nonneg (mul_nonneg (by linarith) (by linarith)) (mul_nonneg (by positivity) hx0)
     have hs1 : j + ∑ I, flagRowOrder (G.flag j hj') I + (j + 1) + 2 * n ≤ L.U := by omega
-    have hSqrtLe4 : 12 * M + j * (35 * M) + 2 + 1 + 7 * j + 10 ≤ L.U := by omega
-    have hSixBound : 6 * ((L.U : ℝ) ^ 15 * L.x) ≤ L.J := by linarith
-    have hDNonneg : 0 ≤ (((j : ℝ) + 1) * L.J + flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 * L.x))
+    have hULe : 12 * M + j * (35 * M) + 2 + 1 + 7 * j + 10 ≤ L.U := by omega
+    have hSixUXLe : 6 * ((L.U : ℝ) ^ 15 * L.x) ≤ L.J := by linarith
+    have hCostNonneg2 : 0 ≤ (((j : ℝ) + 1) * L.J + flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 * L.x))
         + (j : ℝ) * (z₀ + T)) - (L.J - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x) - j * (L.J - 5 * L.x)
         := by
-      rw [hPowLe16]
-      exact add_nonneg hWeightNonneg5 hENonneg
+      rw [hCostBound]
+      exact add_nonneg hWeightNonneg5 hShiftNonneg
     have hFourTotalLe : 4 * ((((j : ℝ) + 1) * L.J + flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 *
         L.x)) + (j : ℝ) * (z₀ + T)) - (L.J - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x)) ≤ L.U * L.J :=
-      four_mul_sub_le_of_le_div_twentyfive hBoundD (hUxNonneg.trans hSlackLower) (mul_nonneg (by positivity) hJNonneg)
-    have hR1 : Fintype.card (Finset (Fin G.r) ⊕ C) + 1 ≤ L.N := by rw [hCardEq]; omega
-    have hRAux3 : ∑ α, (Sum.elim (Sum.elim (fun _ : Unit => j + 1) (flagRowOrder (G.flag j hj')))
+      four_mul_sub_le_of_le_div_twentyfive hCostBound2 (hUxNonneg.trans hUXLe) (mul_nonneg (by positivity) hJNonneg)
+    have hR1 : Fintype.card (Finset (Fin G.r) ⊕ C) + 1 ≤ L.N := by rw [hCardSum8]; omega
+    have hWeightSum : ∑ α, (Sum.elim (Sum.elim (fun _ : Unit => j + 1) (flagRowOrder (G.flag j hj')))
         (fun _ : Unit => j) α) + n ≤ L.U := by
       simp [Fintype.sum_sum_type]
       omega
-    have hRFour : 4 * |(((j : ℝ) + 1) * L.J + flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 * L.x))
+    have hAbsBound : 4 * |(((j : ℝ) + 1) * L.J + flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 * L.x))
         + (j : ℝ) * (z₀ + T))| ≤ L.U * L.J :=
-      four_mul_abs_le_of_le_div_twentyfive hTotalNonneg3 hBoundD (mul_nonneg (by positivity) hJNonneg)
-    have hRFiveBound : 12 * M + j * (35 * M) + 2 - 5 + 10 ≤ L.U := by omega
-    have hRadiusPrime : ∀ α, (Sum.elim (Sum.elim (fun _ : Unit => j + 1) (flagRowOrder (G.flag j hj')))
+      four_mul_abs_le_of_le_div_twentyfive hCostNonneg hCostBound2 (mul_nonneg (by positivity) hJNonneg)
+    have hUBound : 12 * M + j * (35 * M) + 2 - 5 + 10 ≤ L.U := by omega
+    have hWeightEach : ∀ α, (Sum.elim (Sum.elim (fun _ : Unit => j + 1) (flagRowOrder (G.flag j hj')))
         (fun _ : Unit => j) α) ≤ n := by
       rintro ((⟨⟩ | I) | ⟨⟩)
       · simp only [Sum.elim_inl]
@@ -493,76 +493,76 @@ theorem lift_final_step : chainPrimeSelectionReduction := by
         exact hEachLeN I
       · simp only [Sum.elim_inr]
         omega
-    have hCardSum6 : Fintype.card (Finset (Fin G.r)) + Fintype.card C ≤ L.N := by
+    have hCardLeN : Fintype.card (Finset (Fin G.r)) + Fintype.card C ≤ L.N := by
       simp only [Fintype.card_finset, Fintype.card_fin]
       omega
-    have hMove := move_blocks L hU (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) z (Sum.elim (fun _ : Unit => squarefreeMonomialDerivative G.s
+    have hMoved := hMoveBlocks L hU (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) z (Sum.elim (fun _ : Unit => squarefreeMonomialDerivative G.s
         ∅) (flagCoefficient (G.flag j hj')))
       (fun _ : Unit => ω) (fun _ : Unit => (Sum.inl () : Unit ⊕ AboveCutIndex (G.flag j hj'))) (fun _ :
           Unit => ())
-      (L.J - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x) hCardSum6 (by
+      (L.J - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x) hCardLeN (by
         intro N hN b
         have hfl : HasConstantTaylorJet (j + 1) ((N : A.CoordPolynomial) * ω b) :=
-          (hFlat10 A.CoordPolynomial n).2.2 (j + 1) _ hj ((hFlat10 A.CoordPolynomial n).2.1 _ _ ((hFlat10 A.CoordPolynomial n).1 N) (hω b)).2.2
-        obtain ⟨c, hVal2, hInd2, hwt⟩ := (G.flag j hj').flat _ hfl
+          (hFlat A.CoordPolynomial n).2.2 (j + 1) _ hj ((hFlat A.CoordPolynomial n).2.1 _ _ ((hFlat A.CoordPolynomial n).1 N) (hω b)).2.2
+        obtain ⟨c, hcMem, hcFlat, hwt⟩ := (G.flag j hj').flat _ hfl
         refine ⟨c, fun I => ?_, fun α => ?_⟩
         · have hlh : logHouse ((N : A.CoordPolynomial) * ω b) ≤ (L.J - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x) + logHouse (ω b)
             := by
             have h1 := (hLogHouse2 (N : A.CoordPolynomial) (ω b)).2.2.1
-            have h2 := (hLogHouse2 (1 : A.CoordPolynomial) 1).2.2.2.2.2.2.1 N _ (hUxNonneg.trans hSlackLower) hN
+            have h2 := (hLogHouse2 (1 : A.CoordPolynomial) 1).2.2.2.2.2.2.1 N _ (hUxNonneg.trans hUXLe) hN
             exact h1.trans (add_le_add h2 le_rfl)
-          exact mul_exp_le_exp_sub (hwt I) ((house_le_exp_log_house _).trans (Real.exp_le_exp.mpr hlh)) (hNegQuotNe b)
-            (hEstimate11 b) hx1 (hCardLeR I)
+          exact mul_exp_le_exp_sub (hwt I) ((house_le_exp_log_house _).trans (Real.exp_le_exp.mpr hlh)) (hBlockSum b)
+            (hHeightLeJ2 b) hx1 (hCardLeR I)
         · rcases α with ⟨⟩ | I
           · have h1 : tripleForm (Sum.elim (fun _ : Unit => squarefreeMonomialDerivative G.s ∅) (flagCoefficient (G.flag j hj')))
               (.inl ()) c =
                 (N : A.CoordPolynomial) * ω b := by
-              rw [← hVal2]
+              rw [← hcMem]
               exact Finset.sum_congr rfl fun l _ => mul_comm _ _
             rw [h1]
             simp
           · have h1 : tripleForm (Sum.elim (fun _ : Unit => squarefreeMonomialDerivative G.s ∅) (flagCoefficient (G.flag j hj')))
               (.inr I) c = 0 := by
-              rw [← hInd2 I.1 I.2]
+              rw [← hcFlat I.1 I.2]
               exact flag_row_sum_eq_taylor_coeff _ I c
             rw [h1]
             simp)
-    have hBlockInv : (Sum.elim (Sum.elim (fun _ : Unit => j + 1) (flagRowOrder (G.flag j hj'))) fun _ :
+    have hWeightEq : (Sum.elim (Sum.elim (fun _ : Unit => j + 1) (flagRowOrder (G.flag j hj'))) fun _ :
         Unit => j) (Sum.inr ()) + 1 = (Sum.elim (Sum.elim (fun _ : Unit => j + 1) (flagRowOrder
         (G.flag j hj'))) fun _ : Unit => j) (Sum.inl (Sum.inl ())) := rfl
-    have hExchangeWeightedLe : L.HasLabelSymmetry (Sum.elim (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) z) (blockDiagWeights (Sum.elim (fun _ :
+    have hStepInv : L.HasLabelSymmetry (Sum.elim (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) z) (blockDiagWeights (Sum.elim (fun _ :
         Unit => squarefreeMonomialDerivative G.s ∅) (flagCoefficient (G.flag j hj'))) fun _ : Unit => ω)
         (fun _ : Unit => (Sum.inl (Sum.inl ()) : (Unit ⊕ AboveCutIndex (G.flag j hj')) ⊕ Unit))
         (fun _ : Unit => (Sum.inr () : (Unit ⊕ AboveCutIndex (G.flag j hj')) ⊕ Unit))
-        (L.J - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x) := hMove
-    have hAux5 := hAnalytic4 L hU (Sum.elim (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) z) (blockDiagWeights (Sum.elim (fun _
+        (L.J - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x) := hMoved
+    have hAnalyticStep := hAnalytic L hU (Sum.elim (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) z) (blockDiagWeights (Sum.elim (fun _
         : Unit => squarefreeMonomialDerivative G.s ∅) (flagCoefficient (G.flag j hj'))) fun _ : Unit => ω)
       (Sum.elim (Sum.elim (fun _ : Unit => j + 1) (flagRowOrder (G.flag j hj'))) fun _ : Unit => j)
       (.inl (.inl ())) (.inr ()) (L.J - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x) (((j : ℝ) + 1) * L.J +
           flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) + (j : ℝ) * (z₀ + T)) (12 * M +
           j * (35 * M) + 2)
-      ⟨hR1, hEventually17, hRadiusPrime, hRAux3, hRFour, hRFiveBound⟩
-      hBlockInv hExchangeWeightedLe hSlackLower hSlackUpper hsum
-    rw [swap_outer_orders (G.flag j hj') j] at hAux5
-    have hLow4 := prime_selection_step2 hLogHouse2 hTate L hU G hSizeParams3.base.1 (G.flag j hj') ω z ((((j : ℝ) + 1) *
+      ⟨hR1, hEventually17, hWeightEach, hWeightSum, hAbsBound, hUBound⟩
+      hWeightEq hStepInv hUXLe hGapLe hsum
+    rw [swap_outer_orders (G.flag j hj') j] at hAnalyticStep
+    have hFieldEst := prime_selection_step2 hLogHouse2 hBlockBound3 L hU G hSizeParams.base.1 (G.flag j hj') ω z ((((j : ℝ) + 1) *
         L.J + flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) + (j : ℝ) * (z₀ + T)) - (L.J
         - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x)) ((12 * M + j * (35 * M) + 2) + 1) j
-      hcard hEventually17 hEachLeN hj hs1 hSqrtLe4 hSixBound hx0 hXLe4 hDNonneg hFourTotalLe hAux5 j le_rfl
-    have hDrop := remove_zero_order_row_keep_flag hMain6 L hU G (G.flag j hj') ω z _ _ j hLow4
-    have hShift15 := flag_step_estimate L hU G c₀ hSizeParams3 j hj' ω z (j + 1) (12 * M + j * (35 * M) + 2 + 1 + 7 * j)
+      hcard hEventually17 hEachLeN hj hs1 hULe hSixUXLe hx0 hXLeScaled hCostNonneg2 hFourTotalLe hAnalyticStep j le_rfl
+    have hMainStep := remove_zero_order_row_keep_flag hMainStep6 L hU G (G.flag j hj') ω z _ _ j hFieldEst
+    have hFlagStep := flag_step_estimate L hU G c₀ hSizeParams j hj' ω z (j + 1) (12 * M + j * (35 * M) + 2 + 1 + 7 * j)
       (((j : ℝ) + 1) * (z₀ + T) + (4 * (G.r : ℝ) + 3 + 5 * j) * L.x) hcard (fun b => (hxz b).1) hj
-      (by rw [abs_of_nonneg hENonneg]; exact hEBound3) (by rw [hInvPowForty]; exact hBaseCostLe) (by
-        convert hDrop using 2
-        rw [hPowLe16]
+      (by rw [abs_of_nonneg hShiftNonneg]; exact hShiftLe) (by rw [h40NM]; exact hBaseCostLe) (by
+        convert hMainStep using 2
+        rw [hCostBound]
         ring)
-    clear hDrop hLow4 hAux5 hsum hMove hExchangeWeightedLe hX hY
-    rw [hEntry2] at hShift15
+    clear hMainStep hFieldEst hAnalyticStep hsum hMoved hStepInv hX hY
+    rw [h10NP] at hFlagStep
     have hWidthLeUPow : (4 * (G.r : ℝ) + 3 + 5 * j) * L.x ≤ (L.U : ℝ) ^ 30 * L.x := by
       have h1 : (L.U : ℝ) ≤ (L.U : ℝ) ^ 30 := le_self_pow₀ (by linarith) (by norm_num)
       have h2 : 4 * (G.r : ℝ) + 3 + 5 * j ≤ L.U := by linarith
       exact mul_le_mul_of_nonneg_right (h2.trans h1) hx0
-    have hsub := ((hMain6 L hU _ _ _ _ _).2 hShift15).2.1
-    refine ((hMain6 L hU _ _ _ _ _).2 hsub).1 _ _ ?_ ?_
+    have hsub := ((hMainStep6 L hU _ _ _ _ _).2 hFlagStep).2.1
+    refine ((hMainStep6 L hU _ _ _ _ _).2 hsub).1 _ _ ?_ ?_
     · push_cast
       linarith
     · rw [show (j + 1) * (35 * M) = j * (35 * M) + 35 * M by ring]

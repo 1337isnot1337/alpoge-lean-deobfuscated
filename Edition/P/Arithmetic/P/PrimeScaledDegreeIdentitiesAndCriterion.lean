@@ -66,7 +66,7 @@ theorem aux_witt_criterion_of_res_hom (h0 : WeightedMulStatement)
   generalize hΔ : dehomogenize2 (normInAdjoinRoot mappedPoly4 (derivative mappedPoly4)) = Δ at *
   generalize hD : wittDen p a N = D at *
   generalize hδ : a * N * (N - 1) = δ at *
-  generalize hDegEq15 : a * (N - 1) * (N - 1) = hIdentity5 at *
+  generalize hDegEq15 : a * (N - 1) * (N - 1) = expansionSize at *
   generalize hk : k1_2 p N = k at *
   have hANLeSubTwoP : a * N ≤ p * δ + D - 2 * p := by
     have : a * N ≤ p * δ := le_trans hANLeANMulPred (Nat.le_mul_of_pos_left δ hp1)
@@ -89,7 +89,7 @@ theorem aux_witt_criterion_of_res_hom (h0 : WeightedMulStatement)
     | succ m ih => rw [pow_succ, Nat.succ_mul]; exact hMul ih hu
   have hQsWeight : LaurentPoly a ((D - (a + 1) * p : ℕ) : ℤ) qs := hCastEq (by push_cast [Nat.cast_sub hDenLower]; ring) hqs
   have hQtWeight : LaurentPoly a ((D - 2 * p : ℕ) : ℤ) qt := hCastEq (by push_cast [Nat.cast_sub hTwoPLeDen]; ring) hqt
-  have hBWeight : LaurentPoly a (hIdentity5 : ℕ) b := hCastEq (by rw [← hDegEq15]; push_cast [Nat.cast_sub hN1]; ring) hwb
+  have hBWeight : LaurentPoly a (expansionSize : ℕ) b := hCastEq (by rw [← hDegEq15]; push_cast [Nat.cast_sub hN1]; ring) hwb
   have hCWeight : LaurentPoly a ((p * (a * N) : ℕ) : ℤ) c := hCastEq (by push_cast; ring) hwc
   have hGWeight : LaurentPoly a ((a * N : ℕ) : ℤ) G := hCastEq (by push_cast; ring) hwG
   have hDerivWeight : LaurentPoly a ((a * N - a : ℕ) : ℤ) (derivative G) :=
@@ -177,14 +177,14 @@ theorem aux_witt_criterion_of_res_hom (h0 : WeightedMulStatement)
     · rw [eval_lifted_weighted_form hHom ξ hx, hc]
     · rw [eval_lifted_binary_form hCompanionHomogeneous ξ hx, hΔ]
   have hResultantDiff : renameToZerothCoordinates K (MvPolynomial.rename ![(0 : Fin 3), 2] (normInAdjoinRoot mappedPoly4 (derivative mappedPoly4))) -
-      homogenizeBivariate a hIdentity5 b * renameToZerothCoordinates K (MvPolynomial.pderiv 1 (embedCurveThreeVars mappedPoly4)) = renameToZerothCoordinates K (embedCurveThreeVars mappedPoly4) * homogenizeBivariate a (δ - a * N) hb1 := by
+      homogenizeBivariate a expansionSize b * renameToZerothCoordinates K (MvPolynomial.pderiv 1 (embedCurveThreeVars mappedPoly4)) = renameToZerothCoordinates K (embedCurveThreeVars mappedPoly4) * homogenizeBivariate a (δ - a * N) hb1 := by
     apply eq_of_eval_eq_on_ne_zero ((0 : Fin 3), (0 : Fin 2))
     intro ξ hx
     obtain ⟨e0, hEvalFirst, -, -, hEval43⟩ := ev ξ hx
     have hEvalEq56 := congrArg (fun u => evalBivariate8 u (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^ a)) hQuotEq
     simp only [eval_bivariate_sub, eval_bivariate_mul, eval_bivariate_C] at hEvalEq56
     rw [map_sub, map_mul, map_mul, hEval43, hEvalFirst, e0, eval_homogenized_polynomial hBWeight ξ hx, eval_homogenized_polynomial hQuotWeight ξ hx]
-    have k1_2 : ξ (0, 0) ^ hIdentity5 * ξ (0, 0) ^ (a * N - a) = ξ (0, 0) ^ δ := by rw [← pow_add, hPartition]
+    have k1_2 : ξ (0, 0) ^ expansionSize * ξ (0, 0) ^ (a * N - a) = ξ (0, 0) ^ δ := by rw [← pow_add, hPartition]
     have k2 : ξ (0, 0) ^ (a * N) * ξ (0, 0) ^ (δ - a * N) = ξ (0, 0) ^ δ := by
       rw [← pow_add, Nat.add_sub_cancel' hANLeANMulPred]
     linear_combination ξ (0, 0) ^ δ * hEvalEq56 -
@@ -193,7 +193,7 @@ theorem aux_witt_criterion_of_res_hom (h0 : WeightedMulStatement)
       (evalBivariate8 G (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^ a) *
         evalBivariate8 hb1 (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^ a)) * k2
   have hB1 : renameToZerothCoordinates K (MvPolynomial.rename ![(0 : Fin 3), 2] (normInAdjoinRoot mappedPoly4 (derivative mappedPoly4))) ^ p * homogenizeBivariate a D q -
-      MvPolynomial.X ((0 : Fin 3), (0 : Fin 2)) ^ p * homogenizeBivariate a hIdentity5 b ^ p * homogenizeBivariate a (D - (a + 1) * p) qs * renameToZerothCoordinates K C0 -
+      MvPolynomial.X ((0 : Fin 3), (0 : Fin 2)) ^ p * homogenizeBivariate a expansionSize b ^ p * homogenizeBivariate a (D - (a + 1) * p) qs * renameToZerothCoordinates K C0 -
       homogenizeBivariate a (p * δ + D) R = renameToZerothCoordinates K (embedCurveThreeVars mappedPoly4) * homogenizeBivariate a (p * δ + D - a * N) h1 := by
     apply eq_of_eval_eq_on_ne_zero ((0 : Fin 3), (0 : Fin 2))
     intro ξ hx
@@ -205,7 +205,7 @@ theorem aux_witt_criterion_of_res_hom (h0 : WeightedMulStatement)
       eval_homogenized_polynomial hFirstQuotWeight ξ hx]
     have k1_2 : (ξ (0, 0) ^ δ) ^ p * ξ (0, 0) ^ D = ξ (0, 0) ^ (p * δ + D) := by
       rw [← pow_mul, ← pow_add, mul_comm δ p]
-    have k2 : ξ (0, 0) ^ p * (ξ (0, 0) ^ hIdentity5) ^ p * ξ (0, 0) ^ (D - (a + 1) * p) * ξ (0, 0) ^ (p * (a * N)) =
+    have k2 : ξ (0, 0) ^ p * (ξ (0, 0) ^ expansionSize) ^ p * ξ (0, 0) ^ (D - (a + 1) * p) * ξ (0, 0) ^ (p * (a * N)) =
         ξ (0, 0) ^ (p * δ + D) := by
       rw [← hAux]
       ring
@@ -221,7 +221,7 @@ theorem aux_witt_criterion_of_res_hom (h0 : WeightedMulStatement)
       (evalBivariate8 G (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^ a) *
         evalBivariate8 h1 (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^ a)) * hLower8
   have hCombination : renameToZerothCoordinates K (MvPolynomial.rename ![(0 : Fin 3), 2] (normInAdjoinRoot mappedPoly4 (derivative mappedPoly4))) ^ p * homogenizeBivariate a (D - 2 * p) qt -
-      homogenizeBivariate a hIdentity5 b ^ p * homogenizeBivariate a (D - (a + 1) * p) qs * renameToZerothCoordinates K (MvPolynomial.pderiv 2 (embedCurveThreeVars mappedPoly4)) ^ p -
+      homogenizeBivariate a expansionSize b ^ p * homogenizeBivariate a (D - (a + 1) * p) qs * renameToZerothCoordinates K (MvPolynomial.pderiv 2 (embedCurveThreeVars mappedPoly4)) ^ p -
       homogenizeBivariate a (p * δ + D - 2 * p) R' = renameToZerothCoordinates K (embedCurveThreeVars mappedPoly4) * homogenizeBivariate a (p * δ + D - 2 * p - a * N) h2 := by
     apply eq_of_eval_eq_on_ne_zero ((0 : Fin 3), (0 : Fin 2))
     intro ξ hx
@@ -236,7 +236,7 @@ theorem aux_witt_criterion_of_res_hom (h0 : WeightedMulStatement)
       congr 1
       have := Nat.mul_comm δ p
       omega
-    have k2 : (ξ (0, 0) ^ hIdentity5) ^ p * ξ (0, 0) ^ (D - (a + 1) * p) * (ξ (0, 0) ^ (a * N - 1)) ^ p =
+    have k2 : (ξ (0, 0) ^ expansionSize) ^ p * ξ (0, 0) ^ (D - (a + 1) * p) * (ξ (0, 0) ^ (a * N - 1)) ^ p =
         ξ (0, 0) ^ (p * δ + D - 2 * p) := by
       rw [← hSplit]
       ring
@@ -251,17 +251,17 @@ theorem aux_witt_criterion_of_res_hom (h0 : WeightedMulStatement)
         evalBivariate8 (coeffwiseDerivative2 G) (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^ a) ^ p) * k2 -
       (evalBivariate8 G (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^ a) *
         evalBivariate8 h2 (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^ a)) * hLower8
-  have hPowEq : renameToZerothCoordinates K (MvPolynomial.rename ![(0 : Fin 3), 2] (normInAdjoinRoot mappedPoly4 (derivative mappedPoly4))) ^ p = homogenizeBivariate a hIdentity5 b ^ p * renameToZerothCoordinates K (MvPolynomial.pderiv 1 (embedCurveThreeVars mappedPoly4)) ^ p + renameToZerothCoordinates K (embedCurveThreeVars mappedPoly4) ^ p * homogenizeBivariate a (δ - a * N) hb1 ^ p := by
-    rw [show renameToZerothCoordinates K (MvPolynomial.rename ![(0 : Fin 3), 2] (normInAdjoinRoot mappedPoly4 (derivative mappedPoly4))) = homogenizeBivariate a hIdentity5 b * renameToZerothCoordinates K (MvPolynomial.pderiv 1 (embedCurveThreeVars mappedPoly4)) + renameToZerothCoordinates K (embedCurveThreeVars mappedPoly4) * homogenizeBivariate a (δ - a * N) hb1 by linear_combination hResultantDiff, add_pow_char, mul_pow, mul_pow]
+  have hPowEq : renameToZerothCoordinates K (MvPolynomial.rename ![(0 : Fin 3), 2] (normInAdjoinRoot mappedPoly4 (derivative mappedPoly4))) ^ p = homogenizeBivariate a expansionSize b ^ p * renameToZerothCoordinates K (MvPolynomial.pderiv 1 (embedCurveThreeVars mappedPoly4)) ^ p + renameToZerothCoordinates K (embedCurveThreeVars mappedPoly4) ^ p * homogenizeBivariate a (δ - a * N) hb1 ^ p := by
+    rw [show renameToZerothCoordinates K (MvPolynomial.rename ![(0 : Fin 3), 2] (normInAdjoinRoot mappedPoly4 (derivative mappedPoly4))) = homogenizeBivariate a expansionSize b * renameToZerothCoordinates K (MvPolynomial.pderiv 1 (embedCurveThreeVars mappedPoly4)) + renameToZerothCoordinates K (embedCurveThreeVars mappedPoly4) * homogenizeBivariate a (δ - a * N) hb1 by linear_combination hResultantDiff, add_pow_char, mul_pow, mul_pow]
   have hCoeffDiff : MvPolynomial.X ((0 : Fin 3), (0 : Fin 2)) ^ p * (MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (twoCoordinateWittTriple p K) (embedCurveThreeVars latticeInputIndex)).coeff 1 - renameToZerothCoordinates K (MvPolynomial.pderiv 1 (embedCurveThreeVars mappedPoly4)) ^ p * liftRelationMiddle p a - renameToZerothCoordinates K (MvPolynomial.pderiv 2 (embedCurveThreeVars mappedPoly4)) ^ p * HeightSizeComparisons p - MvPolynomial.X ((0 : Fin 3), (0 : Fin 2)) ^ p * renameToZerothCoordinates K C0 =
       ((a * N : ℕ) : hInitialBound3 K) * MvPolynomial.X ((0 : Fin 3), (1 : Fin 2)) * renameToZerothCoordinates K (embedCurveThreeVars mappedPoly4) ^ p := by
     rw [hCoeffOne]
     exact weighted_homogeneous_frobenius_identity C0 hCF2
   have key : renameToZerothCoordinates K (MvPolynomial.rename ![(0 : Fin 3), 2] (normInAdjoinRoot mappedPoly4 (derivative mappedPoly4))) ^ p * (homogenizeBivariate a D q + homogenizeBivariate a (D - (a + 1) * p) qs * liftRelationMiddle p a + homogenizeBivariate a (D - 2 * p) qt * HeightSizeComparisons p) =
       homogenizeBivariate a (p * δ + D) R + homogenizeBivariate a (p * δ + D - 2 * p) R' * HeightSizeComparisons p + renameToZerothCoordinates K (embedCurveThreeVars mappedPoly4) * (homogenizeBivariate a (p * δ + D - a * N) h1 + homogenizeBivariate a (p * δ + D - 2 * p - a * N) h2 * HeightSizeComparisons p) +
-      renameToZerothCoordinates K (embedCurveThreeVars mappedPoly4) ^ p * (homogenizeBivariate a (δ - a * N) hb1 ^ p * homogenizeBivariate a (D - (a + 1) * p) qs * liftRelationMiddle p a - ((a * N : ℕ) : hInitialBound3 K) * MvPolynomial.X ((0 : Fin 3), (1 : Fin 2)) * homogenizeBivariate a hIdentity5 b ^ p * homogenizeBivariate a (D - (a + 1) * p) qs) +
-      (MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (twoCoordinateWittTriple p K) (embedCurveThreeVars latticeInputIndex)).coeff 1 * (MvPolynomial.X ((0 : Fin 3), (0 : Fin 2)) ^ p * homogenizeBivariate a hIdentity5 b ^ p * homogenizeBivariate a (D - (a + 1) * p) qs) := by
-    linear_combination hB1 + HeightSizeComparisons p * hCombination + (homogenizeBivariate a (D - (a + 1) * p) qs * liftRelationMiddle p a) * hPowEq - (homogenizeBivariate a hIdentity5 b ^ p * homogenizeBivariate a (D - (a + 1) * p) qs) * hCoeffDiff
+      renameToZerothCoordinates K (embedCurveThreeVars mappedPoly4) ^ p * (homogenizeBivariate a (δ - a * N) hb1 ^ p * homogenizeBivariate a (D - (a + 1) * p) qs * liftRelationMiddle p a - ((a * N : ℕ) : hInitialBound3 K) * MvPolynomial.X ((0 : Fin 3), (1 : Fin 2)) * homogenizeBivariate a expansionSize b ^ p * homogenizeBivariate a (D - (a + 1) * p) qs) +
+      (MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (twoCoordinateWittTriple p K) (embedCurveThreeVars latticeInputIndex)).coeff 1 * (MvPolynomial.X ((0 : Fin 3), (0 : Fin 2)) ^ p * homogenizeBivariate a expansionSize b ^ p * homogenizeBivariate a (D - (a + 1) * p) qs) := by
+    linear_combination hB1 + HeightSizeComparisons p * hCombination + (homogenizeBivariate a (D - (a + 1) * p) qs * liftRelationMiddle p a) * hPowEq - (homogenizeBivariate a expansionSize b ^ p * homogenizeBivariate a (D - (a + 1) * p) qs) * hCoeffDiff
   refine ⟨?_, ?_, ?_⟩
   ·
     have wt : ∀ {φ : hInitialBound3 K} {m n : ℕ}, m = n → φ.IsWeightedHomogeneous (hWidth a p) m →

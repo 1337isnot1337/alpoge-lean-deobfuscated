@@ -62,9 +62,9 @@ theorem deriv_value_in_field_holds : DerivValueInFieldStep := by
   obtain ⟨-, -, ⟨u, -, hu, -⟩, x, y, hxy, hσ⟩ := hL
   set P := derivativePolynomial Q S b a k
   have hmem : aeval (algebraicValueEval (u : AlgebraicNumbers2) x y) P ∈ L := by
-    refine hfix L _ fun σ hLAux5 => ?_
-    obtain ⟨g, hgA, hunit, hg⟩ := hσ σ hLAux5
-    have hu' : σ (u : AlgebraicNumbers2) = u := (IntermediateField.mem_fixingSubgroup_iff _ σ).mp hLAux5 u u.2
+    refine hfix L _ fun σ hSigmaMem => ?_
+    obtain ⟨g, hgA, hunit, hg⟩ := hσ σ hSigmaMem
+    have hu' : σ (u : AlgebraicNumbers2) = u := (IntermediateField.mem_fixingSubgroup_iff _ σ).mp hSigmaMem u u.2
     rw [galois_aeval_eq_rename_action σ _ x y g hu' hg,
       hshift p Q N S b a k g hunit fun i m => hS i m g hgA hunit]
   exact ⟨⟨_, hmem⟩, algebraicValueEval_coe_eq Λ _ x y hu hxy P⟩

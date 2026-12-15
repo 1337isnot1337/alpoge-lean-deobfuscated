@@ -29,10 +29,10 @@ private theorem squares_eq_quadratic_of_second_diff (x : ℕ → ℤ) (M : ℕ)
 
 private theorem monic_powerful_bound_of_primitive {G : ℕ → ℕ} (hG : PrimitivePowerfulValueObstruction G) :
     MonicPowerfulValueObstruction G := by
-  intro r hr f hfm hfd hFrameEstimate hPowBound8
+  intro r hr f hfm hfd hfAux hHeightPow
   refine hG r f 1 hfm.isPrimitive (hfd ▸ hr) hfd.le
-    ((monic_separable_iff_discr_ne_zero f hfm).mp hFrameEstimate) one_ne_zero (one_dvd _) fun i hi => ?_
-  exact Or.inr fun p hp hpPow _ => hPowBound8 i hi p hp hpPow
+    ((monic_separable_iff_discr_ne_zero f hfm).mp hfAux) one_ne_zero (one_dvd _) fun i hi => ?_
+  exact Or.inr fun p hp hpProp _ => hHeightPow i hi p hp hpProp
 
 private theorem square_rigidity_of_powerful_bound {G : ℕ → ℕ} (hG : MonicPowerfulValueObstruction G) :
     EventualConsecutiveSquares (G 2) := by
@@ -40,17 +40,17 @@ private theorem square_rigidity_of_powerful_bound {G : ℕ → ℕ} (hG : MonicP
   have hsq := squares_eq_quadratic_of_second_diff x M hx
   generalize x 1 ^ 2 - x 0 ^ 2 - 1 = a at hsq
   generalize x 0 ^ 2 = b at hsq
-  have hdeg : (X ^ 2 + C a * X + C b : ℤ[X]).degree = 2 := by compute_degree!
+  have hDegTwo : (X ^ 2 + C a * X + C b : ℤ[X]).degree = 2 := by compute_degree!
   have hmonic : (X ^ 2 + C a * X + C b : ℤ[X]).Monic := by monicity!
   have hdisc : (X ^ 2 + C a * X + C b : ℤ[X]).discr = 0 := by
     by_contra h
-    refine hG 2 one_le_two _ hmonic (natDegree_eq_of_degree_eq_some hdeg)
+    refine hG 2 one_le_two _ hmonic (natDegree_eq_of_degree_eq_some hDegTwo)
       ((monic_separable_iff_discr_ne_zero _ hmonic).2 h) fun i hi => ?_
     have := hsq i (by omega)
     simp only [eval_add, eval_pow, eval_X, eval_mul, eval_C]
     rw [show (i : ℤ) ^ 2 + a * i + b = x i ^ 2 by linear_combination -this]
     exact is_powerful_sq _
-  rw [discr_of_degree_eq_two hdeg] at hdisc
+  rw [discr_of_degree_eq_two hDegTwo] at hdisc
   simp only [coeff_add, coeff_X_pow, coeff_C_mul, coeff_X, coeff_C] at hdisc
   norm_num at hdisc
   obtain ⟨c, rfl⟩ : Even a :=

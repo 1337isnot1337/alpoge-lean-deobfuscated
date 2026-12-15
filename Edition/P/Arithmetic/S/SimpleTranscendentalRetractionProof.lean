@@ -113,9 +113,9 @@ theorem exists_dual_of_transcendental [CharZero k] (E : IntermediateField k L) (
   obtain ⟨φ, hφ⟩ : ∃ φ : Module.Dual F Ω[F⁄E], φ (D E F t') ≠ 0 := by
     by_contra! h
     exact hD ((Module.forall_dual_apply_eq_zero_iff F _).1 h)
-  set phiPrime : Module.Dual F Ω[F⁄E] := (φ (D E F t'))⁻¹ • φ
-  have hφ1 : phiPrime (D E F t') = 1 := by simp [phiPrime, hφ]
-  set g : L ⊗[F] Ω[F⁄E] →ₗ[L] L := phiPrime.baseChange L
+  set scaledForm : Module.Dual F Ω[F⁄E] := (φ (D E F t'))⁻¹ • φ
+  have hφ1 : scaledForm (D E F t') = 1 := by simp [scaledForm, hφ]
+  set g : L ⊗[F] Ω[F⁄E] →ₗ[L] L := scaledForm.baseChange L
   have hg : g (1 ⊗ₜ D E F t') = 1 := by simp [g, hφ1]
   set f := KaehlerDifferential.mapBaseChange E F L
   obtain ⟨f', hf'⟩ := f.exists_leftInverse_of_injective
@@ -158,7 +158,7 @@ theorem simple_transcendental_retraction : SimpleTranscendentalRetraction := by
   intro k L _ _ _ _ O l E _ t T hk hl ht hT
   classical
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap k L).injective
-  obtain ⟨π, hPiMem4, hPiTrans⟩ := exists_dual_of_transcendental E t ht
+  obtain ⟨π, hPiMem, hPiTrans⟩ := exists_dual_of_transcendental E t ht
   have hf : ∀ z : L, ∃ (c : E) (P Q : Multiset E), z ∈ T → z ≠ 0 → c ≠ 0 ∧
       z = algebraMap E L c * (P.map fun a => t - algebraMap E L a).prod /
         (Q.map fun a => t - algebraMap E L a).prod := by
@@ -180,57 +180,57 @@ theorem simple_transcendental_retraction : SimpleTranscendentalRetraction := by
     ht (by rw [sub_eq_zero.1 h]; exact isAlgebraic_algebraMap a)
   set s : L := t - algebraMap E L a0 with hs
   have hs0 : s ≠ 0 := hNonzero a0
-  have hPiEq4 : ∀ y ∈ E, π (logDifferential2 k y) = 0 := fun y hy => by simp [logDifferential2, hPiMem4 y hy]
-  have hPiSurj : π (logDifferential2 k s) = s⁻¹ := by
-    simp [logDifferential2, hs, hPiTrans, hPiMem4 _ a0.2]
+  have hPiZero : ∀ y ∈ E, π (logDifferential2 k y) = 0 := fun y hy => by simp [logDifferential2, hPiMem y hy]
+  have hPiS : π (logDifferential2 k s) = s⁻¹ := by
+    simp [logDifferential2, hs, hPiTrans, hPiMem _ a0.2]
   have hfix : ∀ y ∈ E, logPairCorrection k l π s (pair2 k l y) = pair2 k l y := fun y hy => by
-    simp [retract_map_apply, pair2, hPiEq4 y hy]
-  have hZeroCase3 : ∀ μ : L, logPairCorrection k l π s ((0 : Ω[L⁄k]), μ) = (0, μ) := fun μ => by
+    simp [retract_map_apply, pair2, hPiZero y hy]
+  have hFix : ∀ μ : L, logPairCorrection k l π s ((0 : Ω[L⁄k]), μ) = (0, μ) := fun μ => by
     simp [retract_map_apply]
-  have hVanish2 : logPairCorrection k l π s (pair2 k l s) = 0 := by
-    simp [retract_map_apply, pair2, hPiSurj, hs0]
+  have hPairZero : logPairCorrection k l π s (pair2 k l s) = 0 := by
+    simp [retract_map_apply, pair2, hPiS, hs0]
   have hfac : ∀ a ∈ A, logPairCorrection k l π s (pair2 k l (t - algebraMap E L a)) ∈ augmentedLogLattice k O l E := by
     intro a ha
     by_cases haLe : a = a0
-    · rw [haLe, ← hs, hVanish2]
+    · rw [haLe, ← hs, hPairZero]
       exact zero_mem _
     set u := t - algebraMap E L a
     set b : L := algebraMap E L a0 - algebraMap E L a
-    have hMul3 : b ∈ E := E.sub_mem a0.2 a.2
-    have hNonneg6 : b ≠ 0 := fun h => haLe (by
+    have hBMem : b ∈ E := E.sub_mem a0.2 a.2
+    have hBNe : b ≠ 0 := fun h => haLe (by
       have := sub_eq_zero.1 h
       exact ((algebraMap E L).injective this).symm)
     have hu : u = s + b := by simp only [u, s, b]; ring
-    rw [pair_add_decomp (hNonzero a) hs0 hNonneg6 hu, map_add, map_add, map_smul, map_smul, hVanish2, smul_zero,
-      zero_add, hfix b hMul3, hZeroCase3]
+    rw [pair_add_decomp (hNonzero a) hs0 hBNe hu, map_add, map_add, map_smul, map_smul, hPairZero, smul_zero,
+      zero_add, hfix b hBMem, hFix]
     have hsu := ha0 a ha
     have hbu : O.valuation (b / u) ≤ 1 := by
       have : b = u - s := by rw [hu]; ring
       rw [map_div₀, div_le_one₀ ((Valuation.pos_iff _).2 (hNonzero a)), this]
       exact (Valuation.map_sub _ _ _).trans (max_le le_rfl hsu)
-    refine add_mem ?_ (zero_fst_mem_augmented_log_lattice _ (val_add_char_error_lt_one hk hl (hNonzero a) hs0 hNonneg6 hu hsu))
+    refine add_mem ?_ (zero_fst_mem_augmented_log_lattice _ (val_add_char_error_lt_one hk hl (hNonzero a) hs0 hBNe hu hsu))
     exact Submodule.smul_mem _ (⟨b / u, (O.valuation_le_one_iff _).1 hbu⟩ : O)
-      (pair_mem_augmented_log_lattice E hMul3 hNonneg6)
-  refine ⟨logPairCorrection k l π s, fun y hy c => ?_, fun z hzBound3 hZero => ?_⟩
-  · simp [retract_map_apply, hPiMem4 y hy]
-  · obtain ⟨hc, hz⟩ := hPairConditions z hzBound3 hZero
+      (pair_mem_augmented_log_lattice E hBMem hBNe)
+  refine ⟨logPairCorrection k l π s, fun y hy c => ?_, fun z hZBound hZAux => ?_⟩
+  · simp [retract_map_apply, hPiMem y hy]
+  · obtain ⟨hc, hz⟩ := hPairConditions z hZBound hZAux
     show logPairCorrection k l π s (pair2 k l z) ∈ _
     have hmem : ∀ R : Multiset E, R ≤ A →
         logPairCorrection k l π s (pair2 k l (R.map fun a => t - algebraMap E L a).prod) ∈
           augmentedLogLattice k O l E := by
       intro R hR
-      have hRBound : ∀ x ∈ R.map fun a => t - algebraMap E L a, x ≠ 0 := by
+      have hNonzero2 : ∀ x ∈ R.map fun a => t - algebraMap E L a, x ≠ 0 := by
         intro x hx
         obtain ⟨a, -, rfl⟩ := Multiset.mem_map.1 hx
         exact hNonzero a
-      rw [pair_multiset_prod hl _ hRBound, map_multiset_sum, Multiset.map_map, Multiset.map_map]
+      rw [pair_multiset_prod hl _ hNonzero2, map_multiset_sum, Multiset.map_map, Multiset.map_map]
       exact multiset_sum_mem _ fun x hx => by
         obtain ⟨a, ha, rfl⟩ := Multiset.mem_map.1 hx
         exact hfac a (Multiset.mem_of_le hR ha)
-    have hAnalyticAux : P z + Q z ≤ A :=
-      Finset.single_le_sum (f := fun z => P z + Q z) (fun _ _ => by simp) hzBound3
-    have hA3 : P z ≤ A := (Multiset.le_add_right _ _).trans hAnalyticAux
-    have hQLeAux : Q z ≤ A := (Multiset.le_add_left _ _).trans hAnalyticAux
+    have hSumLe : P z + Q z ≤ A :=
+      Finset.single_le_sum (f := fun z => P z + Q z) (fun _ _ => by simp) hZBound
+    have hPLe : P z ≤ A := (Multiset.le_add_right _ _).trans hSumLe
+    have hQLe : Q z ≤ A := (Multiset.le_add_left _ _).trans hSumLe
     have hc0 : algebraMap E L (c z) ≠ 0 := (map_ne_zero _).2 hc
     have hn : ∀ R : Multiset E, (R.map fun a => t - algebraMap E L a).prod ≠ 0 := fun R =>
       Multiset.prod_ne_zero fun h => by
@@ -238,6 +238,6 @@ theorem simple_transcendental_retraction : SimpleTranscendentalRetraction := by
         exact hNonzero a ha
     rw [hz, pair_div hl (mul_ne_zero hc0 (hn _)) (hn _), pair_mul hl hc0 (hn _), map_sub, map_add,
       hfix (algebraMap E L (c z)) (c z).2]
-    exact sub_mem (add_mem (pair_mem_augmented_log_lattice E (c z).2 hc0) (hmem _ hA3)) (hmem _ hQLeAux)
+    exact sub_mem (add_mem (pair_mem_augmented_log_lattice E (c z).2 hc0) (hmem _ hPLe)) (hmem _ hQLe)
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck

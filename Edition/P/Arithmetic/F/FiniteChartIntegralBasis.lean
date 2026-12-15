@@ -15,7 +15,7 @@ public import Mathlib.RingTheory.Localization.Module
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial IntermediateField
 open scoped IntermediateField.algebraAdjoinAdjoin
 
@@ -87,4 +87,4 @@ theorem finite_integral_basis_exists : FiniteChartIntegralBasis := by
       refine Subalgebra.sum_mem C fun l _ ↦ Subalgebra.mul_mem C ?_ (b l).2
       exact (integralClosure A K).algebraMap_mem ⟨aeval t (p l), aeval_mem_adjoin_singleton k t⟩
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

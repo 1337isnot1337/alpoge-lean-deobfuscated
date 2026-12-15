@@ -26,7 +26,7 @@ theorem exists_subspace_of_nonpos_degrees {ν : NormalizedPlace L t → V → �
     (hε : 0 < ε) (ha : 0 ≤ a) (hW : ∀ W' ≤ W, avgLogCovolume ν W' ≤ 0) :
     ∃ U ≤ W, a * (finrank Ω W - finrank Ω U : ℝ) ≤ ε - avgLogCovolume ν W ∧ IsSlopeBounded ν U (a + ε) := by
   set S : Set ℝ := {x | ∃ U ≤ W, x = avgLogCovolume ν U + a * finrank Ω U}
-  have hNonzero : S.Nonempty := ⟨_, W, le_rfl, rfl⟩
+  have hSNonempty : S.Nonempty := ⟨_, W, le_rfl, rfl⟩
   have hbdd : BddAbove S := by
     refine ⟨a * finrank Ω W, ?_⟩
     rintro x ⟨U, hU, rfl⟩
@@ -35,7 +35,7 @@ theorem exists_subspace_of_nonpos_degrees {ν : NormalizedPlace L t → V → �
     nlinarith
   have hmax : ∀ U' ≤ W, avgLogCovolume ν U' + a * finrank Ω U' ≤ sSup S := fun U' hU' =>
     le_csSup hbdd ⟨U', hU', rfl⟩
-  obtain ⟨x, ⟨U, hU, rfl⟩, hx⟩ := exists_lt_of_lt_csSup hNonzero (sub_lt_self (sSup S) hε)
+  obtain ⟨x, ⟨U, hU, rfl⟩, hx⟩ := exists_lt_of_lt_csSup hSNonempty (sub_lt_self (sSup S) hε)
   refine ⟨U, hU, ?_, ?_⟩
   · have h1 := hmax W le_rfl
     have h2 := hW U hU
@@ -94,8 +94,8 @@ theorem degree_le_finrank_mul_of_pointwise_bound (hA : NormMeanDegreeAxioms) (hB
       exact_mod_cast Nat.pos_of_ne_zero fun h0 => hW (Submodule.finrank_eq_zero.mp h0)
     have key : ∀ ε : ℝ, 0 < ε → avgLogCovolume ν W / finrank Ω W ≤ a + ε := by
       intro ε hε
-      obtain ⟨v, hWitness, hNz2, hlv⟩ := hD.small ν W ε hν hW hε
-      linarith [h v hWitness hNz2]
+      obtain ⟨v, hWitness, hvSmall, hlv⟩ := hD.small ν W ε hν hW hε
+      linarith [h v hWitness hvSmall]
     have h2 : avgLogCovolume ν W / finrank Ω W ≤ a := le_of_forall_pos_le_add key
     rwa [div_le_iff₀ hpos, mul_comm] at h2
 

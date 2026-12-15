@@ -44,8 +44,8 @@ theorem ArithmeticFunction.sum_sigma_one_exp_neg_le {c : ℝ} (hc : 0 < c) (M : 
     intro n; rw [hxDef, ← Real.exp_nat_mul]; congr 1; ring
   have hz : ∀ n : ℕ, z ^ n = Real.exp (-((n : ℝ) / c) / 2) := by
     intro n; rw [hzDef, ← Real.exp_nat_mul]; congr 1; field_simp
-  have hZero : 0 < z := Real.exp_pos _
-  have hLt : z < 1 := by
+  have hzPos : 0 < z := Real.exp_pos _
+  have hzLtOne : z < 1 := by
     have : 0 < 1 / (2 * c) := by positivity
     exact Real.exp_lt_one_iff.2 (by linarith)
   have hswap : ∑ m ∈ range M, (ArithmeticFunction.sigma 1 m : ℝ) * Real.exp (-(m : ℝ) / c) =
@@ -66,7 +66,7 @@ theorem ArithmeticFunction.sum_sigma_one_exp_neg_le {c : ℝ} (hc : 0 < c) (M : 
   have hd : ∀ d ∈ Ico 1 M,
       ∑ m ∈ (range M).filter (fun m => d ∣ m ∧ m ≠ 0), (d : ℝ) * x ^ m ≤ c * z ^ d := by
     intro d hdmem
-    have hBasicBound : 1 ≤ d := (mem_Ico.1 hdmem).1
+    have hdGeOne : 1 ≤ d := (mem_Ico.1 hdmem).1
     set y := x ^ d with hyDef2
     have hsub : (range M).filter (fun m => d ∣ m ∧ m ≠ 0) ⊆
         (range M).image (fun k => d * (k + 1)) := by
@@ -75,7 +75,7 @@ theorem ArithmeticFunction.sum_sigma_one_exp_neg_le {c : ℝ} (hc : 0 < c) (M : 
       obtain ⟨hmM, ⟨j, rfl⟩, hm0⟩ := hm
       have hj : 1 ≤ j := Nat.pos_of_ne_zero (by rintro rfl; simp at hm0)
       refine mem_image.2 ⟨j - 1, mem_range.2 ?_, by rw [Nat.sub_add_cancel hj]⟩
-      have : j ≤ d * j := Nat.le_mul_of_pos_left j hBasicBound
+      have : j ≤ d * j := Nat.le_mul_of_pos_left j hdGeOne
       omega
     have hinj : Set.InjOn (fun k => d * (k + 1)) (range M : Set ℕ) := by
       intro a _ b _ hab
@@ -91,12 +91,12 @@ theorem ArithmeticFunction.sum_sigma_one_exp_neg_le {c : ℝ} (hc : 0 < c) (M : 
             refine Finset.sum_congr rfl fun k _ => ?_
             rw [hyDef2, ← pow_succ, ← pow_mul]
         _ = (∑ k ∈ range M, y ^ k) * y := by rw [Finset.sum_mul]
-    have hGeom : (1 - y) * ∑ k ∈ range M, y ^ k ≤ 1 := by
+    have hGeomSumLe2 : (1 - y) * ∑ k ∈ range M, y ^ k ≤ 1 := by
       rw [mul_neg_geom_sum]
       have : 0 ≤ y ^ M := by positivity
       linarith
-    have hLogSumNonneg6 : 0 ≤ ∑ k ∈ range M, y ^ k := by positivity
-    have hAux : (d : ℝ) * y ≤ c * z ^ d * (1 - y) := by
+    have hGeomSumNonneg : 0 ≤ ∑ k ∈ range M, y ^ k := by positivity
+    have hdyLe : (d : ℝ) * y ≤ c * z ^ d * (1 - y) := by
       rw [hyDef2, hx, hz]
       have h := mul_exp_neg_le_half_exp_gap (by positivity : (0 : ℝ) ≤ (d : ℝ) / c)
       calc (d : ℝ) * Real.exp (-((d : ℝ) / c)) = c * ((d / c) * Real.exp (-((d : ℝ) / c))) := by
@@ -111,16 +111,16 @@ theorem ArithmeticFunction.sum_sigma_one_exp_neg_le {c : ℝ} (hc : 0 < c) (M : 
         ≤ (d : ℝ) * ((∑ k ∈ range M, y ^ k) * y) :=
           mul_le_mul_of_nonneg_left hS (Nat.cast_nonneg d)
       _ ≤ c * z ^ d := by
-          nlinarith [mul_le_mul_of_nonneg_left hAux hLogSumNonneg6, mul_le_mul_of_nonneg_left hGeom hcz]
+          nlinarith [mul_le_mul_of_nonneg_left hdyLe hGeomSumNonneg, mul_le_mul_of_nonneg_left hGeomSumLe2 hcz]
   have hGeomSumLe : ∑ d ∈ Ico 1 M, z ^ d ≤ 2 * c := by
     have hle : ∑ d ∈ Ico 1 M, z ^ d ≤ ∑ d ∈ Ico 1 (M + 1), z ^ d :=
       Finset.sum_le_sum_of_subset_of_nonneg (Finset.Ico_subset_Ico_right (by omega))
         fun _ _ _ => by positivity
     have hg := geom_sum_Ico_mul_neg z (by omega : 1 ≤ M + 1)
-    have hzM : 0 ≤ z ^ (M + 1) := by positivity
+    have hzPowNonneg : 0 ≤ z ^ (M + 1) := by positivity
     have hnn : 0 ≤ ∑ d ∈ Ico 1 (M + 1), z ^ d := by positivity
-    have hInput5 := exp_neg_inv_le_mul_gap hc
-    rw [← hzDef] at hInput5
+    have hcBound := exp_neg_inv_le_mul_gap hc
+    rw [← hzDef] at hcBound
     have h1 : (∑ d ∈ Ico 1 (M + 1), z ^ d) * (1 - z) ≤ 2 * c * (1 - z) := by
       rw [hg, pow_one]; linarith
     have := le_of_mul_le_mul_right h1 (by linarith)

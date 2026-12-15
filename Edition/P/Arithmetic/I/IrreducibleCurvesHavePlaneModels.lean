@@ -37,20 +37,20 @@ theorem exists_plane_model_of_irreducible {G : k[X][Y]} (hm : G.Monic) (h : Irre
   have hX : ∀ p : k[X], aeval ξ p = algebraMap (RatFunc k) (AdjoinRoot f) (algebraMap k[X] (RatFunc k) p) := by
     intro p
     rw [aeval_algebraMap_apply, ← RatFunc.algebraMap_X, aeval_algebraMap_apply, aeval_X_left_apply]
-  have hRealization : ∀ u : k[X][Y], aevalAeval ξ υ u = aeval υ (u.map (algebraMap k[X] (RatFunc k))) := by
+  have hAevalEq : ∀ u : k[X][Y], aevalAeval ξ υ u = aeval υ (u.map (algebraMap k[X] (RatFunc k))) := by
     intro u
     induction u using Polynomial.induction_on' with
     | add p q hp hq => rw [map_add, Polynomial.map_add, map_add, hp, hq]
     | monomial n a =>
       rw [Polynomial.map_monomial, aeval_monomial, ← C_mul_X_pow_eq_monomial, map_mul, map_pow, aevalAeval_C,
         aevalAeval_Y, hX]
-  have h0 : aevalAeval ξ υ G = 0 := by rw [hRealization, AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]
+  have h0 : aevalAeval ξ υ G = 0 := by rw [hAevalEq, AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]
   have htop : adjoin k {ξ, υ} = ⊤ := by
     rw [eq_top_iff]
     rintro z -
     have hξ : ξ ∈ adjoin k {ξ, υ} := subset_adjoin _ _ (by simp)
-    have hUpsLe2 : υ ∈ adjoin k {ξ, υ} := subset_adjoin _ _ (by simp)
-    have mem_closure_int : ∀ p : k[X], algebraMap (RatFunc k) (AdjoinRoot f) (algebraMap k[X] (RatFunc k) p) ∈
+    have hUpsMem : υ ∈ adjoin k {ξ, υ} := subset_adjoin _ _ (by simp)
+    have hPolyMem : ∀ p : k[X], algebraMap (RatFunc k) (AdjoinRoot f) (algebraMap k[X] (RatFunc k) p) ∈
         adjoin k {ξ, υ} := by
       intro p
       rw [← hX]
@@ -59,10 +59,10 @@ theorem exists_plane_model_of_irreducible {G : k[X][Y]} (hm : G.Monic) (h : Irre
       | monomial n a =>
         rw [aeval_monomial]
         exact mul_mem (IntermediateField.algebraMap_mem _ a) (pow_mem hξ n)
-    have hwAux7 : ∀ r : RatFunc k, algebraMap (RatFunc k) (AdjoinRoot f) r ∈ adjoin k {ξ, υ} := by
+    have hRatMem : ∀ r : RatFunc k, algebraMap (RatFunc k) (AdjoinRoot f) r ∈ adjoin k {ξ, υ} := by
       intro r
       rw [← RatFunc.num_div_denom r, map_div₀]
-      exact div_mem (mem_closure_int _) (mem_closure_int _)
+      exact div_mem (hPolyMem _) (hPolyMem _)
     induction z using AdjoinRoot.induction_on with
     | ih p =>
       rw [← AdjoinRoot.aeval_eq]
@@ -70,24 +70,22 @@ theorem exists_plane_model_of_irreducible {G : k[X][Y]} (hm : G.Monic) (h : Irre
       | add p q hp hq => rw [map_add]; exact add_mem hp hq
       | monomial n a =>
         rw [aeval_monomial]
-        exact mul_mem (hwAux7 a) (pow_mem hUpsLe2 n)
+        exact mul_mem (hRatMem a) (pow_mem hUpsMem n)
   have hP : IsPlaneModel ξ υ G := plane_model_of_irreducible hT hm h0 htop hf
   exact ⟨AdjoinRoot f, inferInstance, inferInstance, ⟨⟨ξ, hT, hP.finite_dimensional⟩⟩, ξ, υ, hP⟩
 
-theorem RectangleRepresentation.Core.irreducible {σ : RectangleRepresentation} {x : σ.ChartParameterIndex →
-    k} (h : RectangleRepresentation.Core x) (hk : NonzeroNatCastsThrough k σ.chartDegree2)
+theorem RectangleRepresentation.Core.irreducible {σ : RectangleRepresentation} {x : σ.ChartParameterIndex → k} (h : RectangleRepresentation.Core x) (hk : NonzeroNatCastsThrough k σ.chartDegree2)
     (c : σ.Γ) : Irreducible (RectangleRepresentation.equation2 x c) := by
   have hn := eight_le_chartDegree σ
   refine irreducible_of_weighted_kernel (equation_monic x c) (natDegree_equation x c) (by omega)
     (fun j => ((totalDegreeLE_equation x c).nat_degree_coeff_le_sub j).trans (Nat.sub_le _ _)) hk ?_
-  intro u hY hNondeg2 hdvd
-  obtain ⟨a, rfl⟩ := exists_rectangular_monomial_expansion hY hNondeg2
+  intro u hY hNonzero hdvd
+  obtain ⟨a, rfl⟩ := exists_rectangular_monomial_expansion hY hNonzero
   rw [weightedCurveOperator_sum_smul] at hdvd
   rw [(h.irred c).coeff_eq_zero_of_dvd_sum_smul (equation_monic x c) hdvd]
   simp
 
-theorem RectangleRepresentation.Core.exists_specialized_equation_model {σ : RectangleRepresentation} {x :
-    σ.ChartParameterIndex → k} (h : RectangleRepresentation.Core x) (hk : NonzeroNatCastsThrough k σ.chartDegree2) :
+theorem RectangleRepresentation.Core.exists_specialized_equation_model {σ : RectangleRepresentation} {x : σ.ChartParameterIndex → k} (h : RectangleRepresentation.Core x) (hk : NonzeroNatCastsThrough k σ.chartDegree2) :
     ∃ (K : Type) (_ : Field K) (_ : Algebra k K) (_ : hasGraphSizeBound k K) (ξ υ : K),
       IsPlaneModel ξ υ (RectangleRepresentation.baseEquation x) :=
   exists_plane_model_of_irreducible (RectangleRepresentation.equation_monic x _) (h.irreducible hk _)

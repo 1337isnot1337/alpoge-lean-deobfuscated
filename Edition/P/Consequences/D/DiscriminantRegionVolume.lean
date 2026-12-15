@@ -22,26 +22,26 @@ private lemma volume_discRegion_scale (σ : ℤ) {X : ℝ} (hX : 0 < X) :
   set u := X ^ ((1 : ℝ) / 3) with hu
   set v := X ^ ((1 : ℝ) / 2) with hWitness
   have hu0 : 0 < u := Real.rpow_pos_of_pos hX _
-  have hNz2 : 0 < v := Real.rpow_pos_of_pos hX _
+  have hvPos : 0 < v := Real.rpow_pos_of_pos hX _
   have hu3 : u ^ 3 = X := by rw [hu, ← Real.rpow_natCast, ← Real.rpow_mul hX.le]; norm_num
-  have hVSpec3 : v ^ 2 = X := by rw [hWitness, ← Real.rpow_natCast, ← Real.rpow_mul hX.le]; norm_num
+  have hvSq : v ^ 2 = X := by rw [hWitness, ← Real.rpow_natCast, ← Real.rpow_mul hX.le]; norm_num
   let T : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ := LinearMap.prodMap (u⁻¹ • LinearMap.id) (v⁻¹ • LinearMap.id)
-  have hDetAux4 : LinearMap.det T = u⁻¹ * v⁻¹ := by
+  have hDetT : LinearMap.det T = u⁻¹ * v⁻¹ := by
     simp [T, LinearMap.det_prodMap]
   have hpre : T ⁻¹' signedDiscriminantRegion σ 1 = signedDiscriminantRegion σ X := by
     ext ⟨a, b⟩
     simp only [T, mem_preimage, signedDiscriminantRegion, mem_ofPred_eq, LinearMap.prodMap_apply,
       LinearMap.smul_apply, LinearMap.id_apply, smul_eq_mul]
     have h : 4 * (u⁻¹ * a) ^ 3 + 27 * (v⁻¹ * b) ^ 2 = (4 * a ^ 3 + 27 * b ^ 2) / X := by
-      rw [mul_pow, mul_pow, inv_pow, inv_pow, hu3, hVSpec3]; ring
+      rw [mul_pow, mul_pow, inv_pow, inv_pow, hu3, hvSq]; ring
     rw [h, mul_div_assoc', div_pos_iff_of_pos_right hX, div_le_one hX]
-  have hScale9 : |(u⁻¹ * v⁻¹)⁻¹| = X ^ ((5 : ℝ) / 6) := by
-    rw [abs_of_pos (inv_pos.2 (mul_pos (inv_pos.2 hu0) (inv_pos.2 hNz2))), mul_inv, inv_inv,
+  have hAbsDetInv : |(u⁻¹ * v⁻¹)⁻¹| = X ^ ((5 : ℝ) / 6) := by
+    rw [abs_of_pos (inv_pos.2 (mul_pos (inv_pos.2 hu0) (inv_pos.2 hvPos))), mul_inv, inv_inv,
       inv_inv, hu, hWitness, ← Real.rpow_add hX]
     norm_num
-  have hDetAux : LinearMap.det T ≠ 0 := by
-    rw [hDetAux4]; exact mul_ne_zero (inv_ne_zero hu0.ne') (inv_ne_zero hNz2.ne')
-  rw [← hpre, Measure.addHaar_preimage_linearMap _ hDetAux, hDetAux4, hScale9]
+  have hDetNeZero : LinearMap.det T ≠ 0 := by
+    rw [hDetT]; exact mul_ne_zero (inv_ne_zero hu0.ne') (inv_ne_zero hvPos.ne')
+  rw [← hpre, Measure.addHaar_preimage_linearMap _ hDetNeZero, hDetT, hAbsDetInv]
 
 private lemma volume_parabolic_band_le (L : ℝ) :
     volume {b : ℝ | L ≤ 27 * b ^ 2 ∧ 27 * b ^ 2 ≤ L + 1} ≤
@@ -88,13 +88,13 @@ private lemma sqrt_band_width_le_rpow {x L : ℝ} (hx : 1 < x) (hL : 3 * x ^ 3 �
   set α := √(L / 27)
   set β := √((L + 1) / 27)
   have hAlphaSq : α ^ 2 = L / 27 := Real.sq_sqrt (by linarith)
-  have hBetaSq2 : β ^ 2 = (L + 1) / 27 := Real.sq_sqrt (by linarith)
+  have hBetaSq : β ^ 2 = (L + 1) / 27 := Real.sq_sqrt (by linarith)
   have hαβ : α ≤ β := Real.sqrt_le_sqrt (by linarith)
-  have hAlphaBound7 : y / 3 ≤ α :=
+  have hYThirdLeAlpha : y / 3 ≤ α :=
     calc y / 3 = √((y / 3) ^ 2) := (Real.sqrt_sq (by positivity)).symm
       _ ≤ α := Real.sqrt_le_sqrt (by nlinarith)
-  have hProdBound : (β - α) * (β + α) = 1 / 27 := by
-    rw [show (β - α) * (β + α) = β ^ 2 - α ^ 2 by ring, hAlphaSq, hBetaSq2]; ring
+  have hDiffMulSum : (β - α) * (β + α) = 1 / 27 := by
+    rw [show (β - α) * (β + α) = β ^ 2 - α ^ 2 by ring, hAlphaSq, hBetaSq]; ring
   nlinarith [mul_le_mul_of_nonneg_left (by linarith : 2 * y / 3 ≤ β + α) (sub_nonneg.2 hαβ)]
 
 private noncomputable def fibreVolumeBound (a : ℝ) : ENNReal :=
@@ -105,7 +105,7 @@ private lemma volume_fibre_le_bound {a L : ℝ} (h1 : -4 * a ^ 3 - 1 ≤ L)
     (h2 : L ≤ -4 * a ^ 3) :
     volume {b : ℝ | L ≤ 27 * b ^ 2 ∧ 27 * b ^ 2 ≤ L + 1} ≤ fibreVolumeBound a := by
   rcases lt_or_ge (2 / 3) a with ha | ha
-  · have hIneq2 : (8 / 27 : ℝ) < a ^ 3 := by
+  · have hCubeGt : (8 / 27 : ℝ) < a ^ 3 := by
       have := pow_lt_pow_left₀ ha (by norm_num) (by norm_num : (3 : ℕ) ≠ 0)
       norm_num at this; linarith
     have hempty : {b : ℝ | L ≤ 27 * b ^ 2 ∧ 27 * b ^ 2 ≤ L + 1} = ∅ := by
@@ -173,25 +173,25 @@ private lemma volume_discRegion_one_pos {σ : ℤ} (hσ : σ = 1 ∨ σ = -1) :
       Ioo a₀ a₁ ×ˢ Ioo 0 b₁ ⊆ signedDiscriminantRegion σ 1 := by
     rcases hσ with rfl | rfl
     · refine ⟨0, 1 / 4, 1 / 10, by norm_num, by norm_num, ?_⟩
-      rintro ⟨a, b⟩ ⟨⟨ha0, hA7⟩, hNonneg6, hb1⟩
+      rintro ⟨a, b⟩ ⟨⟨ha0, haLt2⟩, hbPos13, hb1⟩
       simp only [signedDiscriminantRegion, mem_ofPred_eq, Int.cast_one, one_mul]
-      have h3 := pow_lt_pow_left₀ hA7 ha0.le (by norm_num : (3 : ℕ) ≠ 0)
-      have h2 := pow_lt_pow_left₀ hb1 hNonneg6.le (by norm_num : (2 : ℕ) ≠ 0)
-      constructor <;> nlinarith [pow_pos ha0 3, pow_pos hNonneg6 2]
+      have h3 := pow_lt_pow_left₀ haLt2 ha0.le (by norm_num : (3 : ℕ) ≠ 0)
+      have h2 := pow_lt_pow_left₀ hb1 hbPos13.le (by norm_num : (2 : ℕ) ≠ 0)
+      constructor <;> nlinarith [pow_pos ha0 3, pow_pos hbPos13 2]
     · refine ⟨-1 / 2, -1 / 3, 1 / 100, by norm_num, by norm_num, ?_⟩
-      rintro ⟨a, b⟩ ⟨⟨ha0, hA7⟩, hNonneg6, hb1⟩
+      rintro ⟨a, b⟩ ⟨⟨ha0, haLt2⟩, hbPos13, hb1⟩
       simp only [signedDiscriminantRegion, mem_ofPred_eq, Int.cast_neg, Int.cast_one, neg_mul, one_mul]
       have hlo := pow_lt_pow_left₀ (by linarith : (1 / 3 : ℝ) < -a) (by norm_num)
         (by norm_num : (3 : ℕ) ≠ 0)
       have hhi := pow_lt_pow_left₀ (by linarith : -a < 1 / 2) (by linarith)
         (by norm_num : (3 : ℕ) ≠ 0)
-      have h2 := pow_lt_pow_left₀ hb1 hNonneg6.le (by norm_num : (2 : ℕ) ≠ 0)
-      constructor <;> nlinarith [pow_pos hNonneg6 2]
-  have hProduct3 : 0 < volume (Ioo a₀ a₁ ×ˢ Ioo (0 : ℝ) b₁) := by
+      have h2 := pow_lt_pow_left₀ hb1 hbPos13.le (by norm_num : (2 : ℕ) ≠ 0)
+      constructor <;> nlinarith [pow_pos hbPos13 2]
+  have hVolPos : 0 < volume (Ioo a₀ a₁ ×ˢ Ioo (0 : ℝ) b₁) := by
     rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioo, Real.volume_Ioo]
     exact ENNReal.mul_pos (ENNReal.ofReal_pos.2 (sub_pos.2 hab)).ne'
       (ENNReal.ofReal_pos.2 (by linarith)).ne'
-  exact hProduct3.trans_le (measure_mono hsub)
+  exact hVolPos.trans_le (measure_mono hsub)
 
 theorem disc_region_volume_spec : DiscriminantVolumeScaling := by
   intro σ hσ

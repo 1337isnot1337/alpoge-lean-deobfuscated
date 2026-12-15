@@ -62,7 +62,7 @@ theorem finite_dimensional_adjoin_of_transcendental (c : CellDecomposition) (h :
   let v (x : Fin (E + 2) × s) : poleBoundedSubmodule3 A ((E + 1) * D + E) := ⟨p φ ^ x.1.1 * q φ ^ (E + 1 - x.1.1) * z x.2, by
     convert mul (mul (pow ha x.1) (pow hb (E + 1 - x.1))) (hE x.2) using 3
     rw [← add_mul, Nat.add_sub_cancel' (Nat.le_of_lt_succ x.1.2)]⟩
-  have hWitness : LinearIndependent k v := by
+  have hLinIndep : LinearIndependent k v := by
     refine .of_comp (LinearMap.mulLeft k (ι (q φ) ^ (E + 1) * ι (∏ y ∈ s, q y))⁻¹ ∘ₗ ι.toLinearMap ∘ₗ
       (poleBoundedSubmodule3 A _).subtype) ?_
     convert (linear_independent_pow_mul2 hφ hs).comp (fun x : Fin (E + 2) × s => (x.1.1, x.2))
@@ -74,7 +74,7 @@ theorem finite_dimensional_adjoin_of_transcendental (c : CellDecomposition) (h :
     simp only [v, Function.comp, LinearMap.comp_apply, LinearMap.mulLeft_apply, Submodule.subtype_apply,
       AlgHom.toLinearMap_apply, map_mul, map_pow, hz, ← hq, hm, Nat.add_sub_cancel_left, pow_add, mul_pow]
     field_simp
-  have := hWitness.fintype_card_le_finrank.trans hle
+  have := hLinIndep.fintype_card_le_finrank.trans hle
   simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_coe] at this
   nlinarith
 

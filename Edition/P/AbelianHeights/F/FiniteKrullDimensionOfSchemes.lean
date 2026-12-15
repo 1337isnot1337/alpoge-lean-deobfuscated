@@ -46,7 +46,7 @@ private theorem topologicalKrullDim_finite_of_finite_cover {X ι : Type*} [Topol
   let Z' : TopologicalSpace.IrreducibleCloseds (U i) :=
     ⟨Subtype.val ⁻¹' (Z : Set X), ⟨⟨⟨x, hxi⟩, hx⟩, Z.isIrreducible.isPreirreducible.preimage he⟩,
       Z.isClosed.preimage continuous_subtype_val⟩
-  have hDataZ : TopologicalSpace.IrreducibleCloseds.map Subtype.val he.continuous Z' = Z := by
+  have hMapEq : TopologicalSpace.IrreducibleCloseds.map Subtype.val he.continuous Z' = Z := by
     refine TopologicalSpace.IrreducibleCloseds.ext ?_
     rw [TopologicalSpace.IrreducibleCloseds.coe_map]
     change closure (Subtype.val '' (Subtype.val ⁻¹' (Z : Set X))) = Z
@@ -54,7 +54,7 @@ private theorem topologicalKrullDim_finite_of_finite_cover {X ι : Type*} [Topol
     refine subset_antisymm (closure_minimal Set.inter_subset_right Z.isClosed) ?_
     rw [Set.inter_comm]
     exact subset_closure_inter_of_isPreirreducible_of_isOpen Z.isIrreducible.isPreirreducible (hU i) ⟨x, hx, hxi⟩
-  calc (coheight Z : WithBot ℕ∞) = coheight Z' := by rw [← hDataZ, he.coheight_map]
+  calc (coheight Z : WithBot ℕ∞) = coheight Z' := by rw [← hMapEq, he.coheight_map]
     _ ≤ topologicalKrullDim (U i) := coheight_le_krullDim Z'
     _ ≤ t.sup fun i => topologicalKrullDim (U i) := Finset.le_sup (f := fun i => topologicalKrullDim (U i)) hi
 

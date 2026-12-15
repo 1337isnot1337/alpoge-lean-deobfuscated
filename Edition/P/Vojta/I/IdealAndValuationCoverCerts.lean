@@ -29,13 +29,13 @@ lemma rename_fin_val_supported {N : ℕ} (b : MvPolynomial (Fin N) ℤ) :
 
 lemma exists_list_zip_all_of_forall {α β : Type} (p : β → α → Bool) (l : List α)
     (h : ∀ x ∈ l, ∃ y, p y x = true) :
-    ∃ cutAtSix : List β, cutAtSix.length = l.length ∧ (cutAtSix.zip l).all (fun q => p q.1 q.2) = true := by
+    ∃ rest2 : List β, rest2.length = l.length ∧ (rest2.zip l).all (fun q => p q.1 q.2) = true := by
   induction l with
   | nil => exact ⟨[], rfl, rfl⟩
   | cons x l ih =>
     obtain ⟨y, hy⟩ := h x List.mem_cons_self
-    obtain ⟨cutAtSix, hlen, imported_bound_spec⟩ := ih fun x' hx' => h x' (List.mem_cons_of_mem _ hx')
-    exact ⟨y :: cutAtSix, by simp [hlen], by simp [hy, imported_bound_spec]⟩
+    obtain ⟨rest2, hlen, hTailSpec⟩ := ih fun x' hx' => h x' (List.mem_cons_of_mem _ hx')
+    exact ⟨y :: rest2, by simp [hlen], by simp [hy, hTailSpec]⟩
 
 variable (hL : SignedPolynomialCorrectness)
 include hL
@@ -82,34 +82,34 @@ lemma exists_ideal_membership_cert {K : Type} [Field K] (N : ℕ) (ζ : ℕ → 
     (fr : List (SearchProcedure2 × SearchProcedure2))
     (hD : ∀ d : Fin fr.length, toPolynomial4 fr[d].1 ∈ supported ℤ (Set.Iio N))
     (hp : ∀ d : Fin fr.length, toPolynomial4 fr[d].2 ∈ supported ℤ (Set.Iio (N + 1)))
-    (hDerivAlg : ∀ d : Fin fr.length, aeval ζ (toPolynomial4 fr[d].1) ≠ 0) (hWNeZero : aeval ζ (toPolynomial4 W) = 0)
+    (hFirstEvalNeZero : ∀ d : Fin fr.length, aeval ζ (toPolynomial4 fr[d].1) ≠ 0) (hWEvalZero5 : aeval ζ (toPolynomial4 W) = 0)
     (hζ : ∀ d : Fin fr.length,
       aeval ζ (toPolynomial4 fr[d].1) * ζ (N + 1 + d) = aeval ζ (toPolynomial4 fr[d].2))
     (hKernelEq : ∀ f ∈ supported ℤ (Set.Iio (N + 1)), aeval ζ f = 0 → toPolynomial4 W ∣ f)
     (q : SearchProcedure2) (hq : toPolynomial4 q ∈ supported ℤ (Set.Iio (N + 1 + fr.length)))
-    (hqPos2 : aeval ζ (toPolynomial4 q) = 0) :
+    (hEvalZero93 : aeval ζ (toPolynomial4 q) = 0) :
     ∃ cert : SearchProcedure2 × List SearchProcedure2, cert.1.isNonzeroBelow N = true ∧
       ((cert.1.mul q).sub2 (SearchProcedure2.dotProduct2 cert.2
         (FactorCertificate.equations (W, fr, [], [], []) N))).isZero2 = true := by
   classical
   obtain ⟨E, hE, hEmb3, hmem⟩ := exists_mul_mem_span_of_relations N fr.length ζ (toPolynomial4 W)
-    (fun d => toPolynomial4 fr[d].1) (fun d => toPolynomial4 fr[d].2) hD hp hDerivAlg hWNeZero hζ hKernelEq _ hq hqPos2
+    (fun d => toPolynomial4 fr[d].1) (fun d => toPolynomial4 fr[d].2) hD hp hFirstEvalNeZero hWEvalZero5 hζ hKernelEq _ hq hEvalZero93
   obtain ⟨c, hc⟩ := (Ideal.mem_span_range_iff_exists_fun).1 hmem
-  obtain ⟨hEvenRename, hEstimateAux2, hRenameSpec⟩ := exists_encode_vars_bounded hL E N [] (by
+  obtain ⟨encoding, hBounded, hRenameSpec⟩ := exists_encode_vars_bounded hL E N [] (by
     intro i hi
     left
     have := (mem_supported.1 hE) hi
     simpa using this)
   choose rc hrc using fun i => exists_representation_with_support hL (c i)
-  refine ⟨(hEvenRename, List.ofFn rc), ?_, ?_⟩
+  refine ⟨(encoding, List.ofFn rc), ?_, ?_⟩
   · simp only [SearchProcedure2.isNonzeroBelow, Bool.and_eq_true, Bool.not_eq_true']
     refine ⟨hRenameSpec, ?_⟩
-    have : ¬ hEvenRename.isZero2 = true := by
-      rw [is_zero_iff_polynomial_eq_zero2 hL, hEstimateAux2]
+    have : ¬ encoding.isZero2 = true := by
+      rw [is_zero_iff_polynomial_eq_zero2 hL, hBounded]
       rintro rfl
       simp at hEmb3
     simpa using this
-  · rw [is_zero_iff_polynomial_eq_zero2 hL, to_polynomial_sub hL, to_polynomial_mul hL, sub_eq_zero, hEstimateAux2, ← hc]
+  · rw [is_zero_iff_polynomial_eq_zero2 hL, to_polynomial_sub hL, to_polynomial_mul hL, sub_eq_zero, hBounded, ← hc]
     rw [poly_val_dot_product_of_fn_left hL rc _ (by simp [FactorCertificate.equations])]
     rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
     congr 1
@@ -122,14 +122,14 @@ lemma exists_ideal_membership_cert {K : Type} [Field K] (N : ℕ) (ζ : ℕ → 
       rw [heq, (hrc d.succ).1, Fin.cons_succ, to_polynomial_sub hL, to_polynomial_mul hL, hX]
 
 lemma exists_valuation_cover_cert {K : Type} [Field K] [CharZero K] (a B : ℕ) (ζ : ℕ → K)
-    (ch : List ℕ) (hch : ∀ i ∈ ch, a ≤ i ∧ i < B) (haLe2 : a ≤ B) (x : Fin ch.length → K)
+    (ch : List ℕ) (hch : ∀ i ∈ ch, a ≤ i ∧ i < B) (hALeB3 : a ≤ B) (x : Fin ch.length → K)
     (hxz : ∀ j, x j * ζ ch[j] = 1)
     (hcov : ∀ O : ValuationSubring K, (∀ c ∈ gen fun i : Fin a => ζ i, c ∈ O) → ∃ j, x j ∈ O) :
     ∃ e P : SearchProcedure2, e.isNonzeroBelow a = true ∧ P.usesAllowedVariables a ch = true ∧
       P.all (fun m => m.2.any (a ≤ ·)) = true ∧
       toPolynomial4 (e.sub2 P) ∈ supported ℤ (Set.Iio B) ∧ aeval ζ (toPolynomial4 (e.sub2 P)) = 0 := by
   classical
-  obtain ⟨e₀, he₀, g, hg, hControl4⟩ := exists_valuation_cover_relation (fun i : Fin a => ζ i) x
+  obtain ⟨e₀, he₀, g, hg, hgSpec⟩ := exists_valuation_cover_relation (fun i : Fin a => ζ i) x
     (fun j => ζ ch[j]) hxz hcov
   set ι : Fin a ⊕ Fin ch.length → ℕ := Sum.elim (fun i => (i : ℕ)) fun j => ch[j]
   have hι : ζ ∘ ι = Sum.elim (fun i : Fin a => ζ i) fun j => ζ ch[j] := by
@@ -141,17 +141,17 @@ lemma exists_valuation_cover_cert {K : Type} [Field K] [CharZero K] (a B : ℕ) 
     rcases k with k | k
     · exact Or.inl k.2
     · exact Or.inr (List.getElem_mem _)
-  obtain ⟨re, hTailBound, hReSpec⟩ := exists_encode_vars_bounded hL (rename (Fin.val : Fin a → ℕ) e₀) a [] (by
+  obtain ⟨re, hreSpec, hReSpec⟩ := exists_encode_vars_bounded hL (rename (Fin.val : Fin a → ℕ) e₀) a [] (by
     intro i hi
     obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 (vars_rename _ e₀ hi)
     exact Or.inl k.2)
-  obtain ⟨hLowerAux5, hrAux2, hRenameAux2⟩ := exists_representation_with_support hL (rename ι g)
+  obtain ⟨encoded, hEncodeBound, hRenameAux2⟩ := exists_representation_with_support hL (rename ι g)
   have hAevalRe : aeval ζ (toPolynomial4 re) = aeval (fun i : Fin a => ζ i) e₀ := by
-    rw [hTailBound, aeval_rename]
+    rw [hreSpec, aeval_rename]
     rfl
-  have hAevalAux : aeval ζ (toPolynomial4 hLowerAux5) = aeval (fun i : Fin a => ζ i) e₀ := by
-    rw [hrAux2, aeval_rename, hι, hControl4]
-  have hSpan : rename ι g ∈ Ideal.span (X '' Set.range fun j : Fin ch.length => ch[j]) := by
+  have hAevalAux : aeval ζ (toPolynomial4 encoded) = aeval (fun i : Fin a => ζ i) e₀ := by
+    rw [hEncodeBound, aeval_rename, hι, hgSpec]
+  have hRenameMem : rename ι g ∈ Ideal.span (X '' Set.range fun j : Fin ch.length => ch[j]) := by
     have := Ideal.mem_map_of_mem (rename ι : MvPolynomial _ ℤ →ₐ[ℤ] MvPolynomial ℕ ℤ) hg
     rw [Ideal.map_span] at this
     convert this using 2
@@ -162,7 +162,7 @@ lemma exists_valuation_cover_cert {K : Type} [Field K] [CharZero K] (a B : ℕ) 
       exact ⟨_, ⟨j, rfl⟩, rfl⟩
     · rintro ⟨_, ⟨j, rfl⟩, rfl⟩
       exact ⟨_, ⟨j, rfl⟩, rfl⟩
-  refine ⟨re, hLowerAux5, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨re, encoded, ?_, ?_, ?_, ?_, ?_⟩
   · simp only [SearchProcedure2.isNonzeroBelow, Bool.and_eq_true, Bool.not_eq_true']
     refine ⟨hReSpec, ?_⟩
     have : ¬ re.isZero2 = true := by
@@ -178,19 +178,19 @@ lemma exists_valuation_cover_cert {K : Type} [Field K] [CharZero K] (a B : ℕ) 
     simpa [Multiset.toFinsupp_support] using hi
   · simp only [List.all_eq_true, List.any_eq_true, decide_eq_true_eq]
     intro m hm
-    obtain ⟨i, hi, hmi⟩ := (mem_ideal_span_X_image.1 hSpan) _ (hRenameAux2 m hm)
+    obtain ⟨i, hi, hmi⟩ := (mem_ideal_span_X_image.1 hRenameMem) _ (hRenameAux2 m hm)
     obtain ⟨j, rfl⟩ := hi
     refine ⟨ch[j], ?_, (hch _ (List.getElem_mem _)).1⟩
     have : (m.2 : Multiset ℕ).count ch[j] ≠ 0 := by simpa [Multiset.toFinsupp_apply] using hmi
     simpa using Multiset.count_ne_zero.1 this
   · rw [to_polynomial_sub hL]
     refine Subalgebra.sub_mem _ ?_ ?_
-    · rw [hTailBound]
-      exact supported_mono (Set.Iio_subset_Iio haLe2) (rename_fin_val_supported e₀)
-    · rw [hrAux2, mem_supported]
+    · rw [hreSpec]
+      exact supported_mono (Set.Iio_subset_Iio hALeB3) (rename_fin_val_supported e₀)
+    · rw [hEncodeBound, mem_supported]
       intro i hi
       rcases hVarsSub i hi with h | h
-      · exact lt_of_lt_of_le h haLe2
+      · exact lt_of_lt_of_le h hALeB3
       · exact (hch i h).2
   · rw [to_polynomial_sub hL, map_sub, hAevalRe, hAevalAux, sub_self]
 

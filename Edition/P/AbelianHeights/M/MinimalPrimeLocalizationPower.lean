@@ -30,7 +30,7 @@ theorem minimal_prime_localization_power : MinimalPrimePowerMultiplier := by
   refine ⟨∏ Q ∈ hfin.toFinset.erase P, s Q, fun hmem ↦ ?_, fun f hf ↦ ?_⟩
   · obtain ⟨Q, hQ, h⟩ := Ideal.IsPrime.prod_mem_iff.1 hmem
     exact hsP Q hQ h
-  · have hMemRadical : (∏ Q ∈ hfin.toFinset.erase P, s Q) * f ∈ I.radical := by
+  · have hProdMemRadical : (∏ Q ∈ hfin.toFinset.erase P, s Q) * f ∈ I.radical := by
       rw [← Ideal.sInf_minimalPrimes]
       refine Submodule.mem_sInf.2 fun Q hQ ↦ ?_
       by_cases hQP : Q = P
@@ -42,6 +42,6 @@ theorem minimal_prime_localization_power : MinimalPrimePowerMultiplier := by
         obtain ⟨c, hc⟩ := Finset.dvd_prod_of_mem s hmem
         rw [hc, mul_assoc]
         exact Ideal.mul_mem_right _ Q (hsAux4 Q hmem)
-    exact Ideal.mem_radical_iff.1 hMemRadical
+    exact Ideal.mem_radical_iff.1 hProdMemRadical
 
 end ArithmeticCore.AbelianHeights2

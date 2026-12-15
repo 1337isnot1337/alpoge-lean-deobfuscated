@@ -81,9 +81,9 @@ def bezoutSlotCoordinateBounds : Prop := HouseAndLogNormLaws → ∀ (F : Type) 
 
 def extendedRelationDegreeHeightBounds : Prop := ∀ (F : Type) [Field F] [NumberField F] (ι κ : Type) (n s k : ℕ),
     0 < n → n ≤ k →
-  ∀ (heightScale Q' : ℕ) (J : ℝ) (ρ : κ → MvPolynomial ι (𝓞 F)) (u : ℕ → ι) (τ : ι → ℝ), 0 < J →
-      Q' + 1 ≤ heightScale →
-    (∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4) → (∀ i, hasDegreeAndHeightBound k heightScale J (ρ i)) →
+  ∀ (hDeg28 Q' : ℕ) (J : ℝ) (ρ : κ → MvPolynomial ι (𝓞 F)) (u : ℕ → ι) (τ : ι → ℝ), 0 < J →
+      Q' + 1 ≤ hDeg28 →
+    (∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4) → (∀ i, hasDegreeAndHeightBound k hDeg28 J (ρ i)) →
   ∀ i : RelationIndex κ Unit s, hasDegreeAndHeightBound (hSecondCoord k) Q' (weightDenominator k * J) (extendedRelationPolys n k τ (relationWeightSup n k τ ρ) ρ u i)
 
 def extendedRelationVanishing : Prop := ∀ (F : Type) [Field F] [NumberField F] (ι κ : Type) (n s k : ℕ)
@@ -137,9 +137,9 @@ theorem extended_setup_of_bounds (hH : HouseAndLogNormLaws) (hW : ScaleAndWeight
     hP hH F ι n s k hn hnk hs J z u g τ γ M hIndexJ hz hu hM hLeJ⟩
 
 theorem extended_relation_bounds_and_vanishing (hS : extendedRelationDegreeHeightBounds) (hV : extendedRelationVanishing) : ExtendedRelationBoundsAndVanishing := by
-  intro F _ _ ι κ _ _ n s k _ _ hn hnk _ heightScale Q' J z ρ u τ q c hIndexJ hQ hτ hρ hq
+  intro F _ _ ι κ _ _ n s k _ _ hn hnk _ hDeg28 Q' J z ρ u τ q c hIndexJ hQ hτ hρ hq
   obtain ⟨hVanishing, hLenBound⟩ := hV F ι κ n s k J z ρ u τ q c hq fun i => (hρ i).2
-  exact ⟨fun i => ⟨hS F ι κ n s k hn hnk heightScale Q' J ρ u τ hIndexJ hQ hτ (fun i => (hρ i).1) i, hVanishing i⟩, hLenBound⟩
+  exact ⟨fun i => ⟨hS F ι κ n s k hn hnk hDeg28 Q' J ρ u τ hIndexJ hQ hτ (fun i => (hρ i).1) i, hVanishing i⟩, hLenBound⟩
 
 theorem extended_relation_map_and_bounds (hM : weightedHomogenizeMapLaw) (hW : mappedRelationDegreeWeightBounds) : ExtendedRelationMapAndBounds := by
   intro F _ _ ι κ _ _ n s k τ ρ u R _ σ hτ hρ
@@ -158,7 +158,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous
 open NumberField
 
-namespace LogHouseArithmetic
+namespace HouseBounds5
 
 theorem integer_log_height_nonneg8 (a : ℤ) : 0 ≤ integerLogHeight a := Real.log_nonneg (le_max_left _ _)
 
@@ -188,9 +188,9 @@ theorem abs_int_norm_le_house_pow_finrank3 {F : Type} [Field F] [NumberField F] 
     _ = house (x : F) ^ Module.finrank ℚ F := by
         rw [← pow_succ', Nat.sub_add_cancel hd]
 
-end LogHouseArithmetic
+end HouseBounds5
 
-open LogHouseArithmetic in
+open HouseBounds5 in
 theorem house_and_log_norm_laws : HouseAndLogNormLaws := by
   intro F _ _ x y
   have hd : (0 : ℝ) < Module.finrank ℚ F := by exact_mod_cast Module.finrank_pos
@@ -221,7 +221,7 @@ namespace ArithmeticCore.NumberFields.PositivelyHomogeneous
 open MvPolynomial
 open ArithmeticCore.E.PositivelyHomogeneous (hQBound8 stageCount smallSlack ackermannBound2 weightDenominator baseWeight3 variableWeights weightedDegree2)
 
-namespace WeightedDegreeRuleProofs
+namespace WeightedDegree5
 
 theorem scaleConst_cast (n k : ℕ) : (stageCount n k : ℝ) = 4 * ((n : ℝ) + 1) * (k : ℝ) ^ 2 := by
   simp [stageCount]
@@ -298,9 +298,9 @@ theorem rounded_weight_mul_base_weight_le_quarter {ι : Type} (n k : ℕ) (hk : 
 theorem weighted_degree_X3 {ι : Type} (w : ι → ℕ) (i : ι) : weightedDegree2 w (X i : MvPolynomial ι ℤ) = w i := by
   simp [weightedDegree2, support_X, Finsupp.weight_apply, Finsupp.sum_single_index]
 
-end WeightedDegreeRuleProofs
+end WeightedDegree5
 
-open WeightedDegreeRuleProofs in
+open WeightedDegree5 in
 theorem weighted_degree_rules_holds : ScaleAndWeightBounds := by
   intro ι n s k τ u hn hnk hτ
   have hk : 1 ≤ k := by omega
@@ -333,7 +333,7 @@ open NumberField
 open ArithmeticCore.HeightElimination (logHouse)
 open ArithmeticCore.E.PositivelyHomogeneous (hSecondCoord weightDenominator levelWeight3)
 
-namespace SelectedProductBounds
+namespace SelectedProductLevel
 
 variable {F : Type} [Field F] [NumberField F]
 
@@ -351,9 +351,9 @@ theorem log_norm_mul_prod_le (hH : HouseAndLogNormLaws) (M : 𝓞 F) (f : ℕ �
     have := (hH F (M * ∏ i ∈ Finset.range t, f i) (f t)).2.2.2.2.2
     linarith
 
-end SelectedProductBounds
+end SelectedProductLevel
 
-open SelectedProductBounds in
+open SelectedProductLevel in
 theorem selected_product_and_level_bounds_holds : selectedProductAndLevelBounds := by
   intro hH F _ _ ι n s k hn hnk hsk J z u g τ γ M hIndexJ hz hg hM hLeJ
   have hkPos2 : 0 < k := lt_of_lt_of_le hn hnk

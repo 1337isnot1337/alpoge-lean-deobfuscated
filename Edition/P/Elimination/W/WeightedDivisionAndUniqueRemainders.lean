@@ -173,13 +173,13 @@ private lemma mem_span_division_basis (hG : HasWeightedPurePowerLeads u a g G) (
   have hmem : divisionBasisElement G e β ∈ Submodule.span B
       (Set.range fun p : DivisionBasisIndex a => divisionBasisElement G p.1.1 p.1.2) :=
     Submodule.subset_span ⟨⟨(e, β), hβ⟩, rfl⟩
-  have hLow4 : divisionBasisElement G e β - monomial γ 1 ∈
+  have hBasisDiff : divisionBasisElement G e β - monomial γ 1 ∈
       Submodule.span B (Set.range fun p : DivisionBasisIndex a => divisionBasisElement G p.1.1 p.1.2) := by
     refine mem_of_support_monomials_mem fun δ hδ => ?_
     have hTopAux := division_basis_has_monic_lead u hG e β δ (by rwa [htop])
     rw [htop, hGamma] at hTopAux
     exact ih _ hTopAux δ rfl
-  simpa using Submodule.sub_mem _ hmem hLow4
+  simpa using Submodule.sub_mem _ hmem hBasisDiff
 
 private lemma division_basis_linear_independent (hG : HasWeightedPurePowerLeads u a g G) :
     LinearIndependent B fun p : DivisionBasisIndex a => divisionBasisElement G p.1.1 p.1.2 := by
@@ -197,13 +197,13 @@ private lemma division_basis_linear_independent (hG : HasWeightedPurePowerLeads 
       weight u (divisionLeadIndex a i.1.1 i.1.2) ≤ weight u (divisionLeadIndex a j.1.1 j.1.2) →
       (divisionBasisElement G i.1.1 i.1.2).coeff (divisionLeadIndex a j.1.1 j.1.2) = if i = j then 1 else 0 := by
     intro i hi
-    have hLow4 : (divisionBasisElement G i.1.1 i.1.2 - monomial (divisionLeadIndex a i.1.1 i.1.2) 1).coeff
+    have hBasisDiff : (divisionBasisElement G i.1.1 i.1.2 - monomial (divisionLeadIndex a i.1.1 i.1.2) 1).coeff
         (divisionLeadIndex a j.1.1 j.1.2) = 0 := by
       by_contra h0
       exact absurd hi (not_le.mpr (division_basis_has_monic_lead u hG _ _ _
           (MvPolynomial.mem_support_iff.mpr h0)))
-    rw [MvPolynomial.coeff_sub, sub_eq_zero, MvPolynomial.coeff_monomial] at hLow4
-    rw [hLow4]
+    rw [MvPolynomial.coeff_sub, sub_eq_zero, MvPolynomial.coeff_monomial] at hBasisDiff
+    rw [hBasisDiff]
     by_cases hij : i = j
     · subst hij
       simp
@@ -239,7 +239,7 @@ theorem uniqueBoxRemainder : UniqueBoxRemainder := by
     intro F
     have := mem_span_division_basis u hG F
     rwa [← Set.image_univ, ← Set.union_compl_self s₀, Set.image_union, Submodule.span_union] at this
-  have hProduct3 : Submodule.span B (b '' s₀ᶜ) ≤ restrictSupport B {β | ∀ v, β v < a v} := by
+  have hSpanLe24 : Submodule.span B (b '' s₀ᶜ) ≤ restrictSupport B {β | ∀ v, β v < a v} := by
     refine Submodule.span_le.mpr ?_
     rintro _ ⟨p, hp, rfl⟩
     have h0 : p.1.1 = 0 := not_not.mp hp
@@ -279,7 +279,7 @@ theorem uniqueBoxRemainder : UniqueBoxRemainder := by
     | add y z _ _ hy hz => rw [add_mul]; exact Submodule.add_mem _ hy hz
     | smul r y _ hy => rw [smul_mul_assoc]; exact Submodule.smul_mem _ r hy
   obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.mp (hsup F)
-  refine ⟨z, ⟨fun β hβ => hProduct3 hz (Finset.mem_coe.mpr hβ), ?_⟩, ?_⟩
+  refine ⟨z, ⟨fun β hβ => hSpanLe24 hz (Finset.mem_coe.mpr hβ), ?_⟩, ?_⟩
   · rw [← hyz, add_sub_cancel_right]
     exact hle y hy
   · rintro R ⟨hR, hRRep2⟩
@@ -382,7 +382,7 @@ private lemma sum_has_weighted_remainder {ι : Type} (s : Finset ι)
   Finset.sum_induction _ _ (fun _ _ => HasWeightedRemainder.add) zero_has_weighted_remainder hF
 
 private lemma monomial_has_weighted_remainder {g : ℕ} (hG : HasWeightedPurePowerLeads u a g G)
-    (hgGrowth : ∀ v, HasCombinedWeightBound w u (G v) g)
+    (hLocal75 : ∀ v, HasCombinedWeightBound w u (G v) g)
     (n : ℕ) : ∀ (β : φ →₀ ℕ) (c : Polynomial (MvPolynomial σ K)), weight u β = n →
       (∀ i, ∀ m ∈ (c.coeff i).support, weight w m + weight u β ≤ y) →
           HasWeightedRemainder w u a G y (monomial β c) := by
@@ -390,13 +390,13 @@ private lemma monomial_has_weighted_remainder {g : ℕ} (hG : HasWeightedPurePow
   induction n using Nat.strong_induction_on with
   | _ n ih =>
   intro β c hBeta hc
-  by_cases hProduct3 : ∀ v, β v < a v
+  by_cases hSpanLe24 : ∀ v, β v < a v
   · refine ⟨monomial β c, fun γ hγ => ?_, by simp, combined_weight_bound_monomial hc⟩
     rw [Finset.mem_singleton.mp (support_monomial_subset hγ)]
-    exact hProduct3
-  push Not at hProduct3
-  obtain ⟨v, hWitness⟩ := hProduct3
-  obtain ⟨hav, hLow4⟩ := hG.2 v
+    exact hSpanLe24
+  push Not at hSpanLe24
+  obtain ⟨v, hWitness⟩ := hSpanLe24
+  obtain ⟨hav, hBasisDiff⟩ := hG.2 v
   set β' := β - Finsupp.single v (a v)
   have hβ : β = β' + Finsupp.single v (a v) :=
       (tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr hWitness)).symm
@@ -410,7 +410,7 @@ private lemma monomial_has_weighted_remainder {g : ℕ} (hG : HasWeightedPurePow
       ← hβ, sub_sub_cancel]
   have hsum : HasWeightedRemainder w u a G y (∑ γ ∈ H.support, monomial (β' + γ) (c * H.coeff γ)) := by
     refine sum_has_weighted_remainder _ _ fun γ hγ => ?_
-    have hGammaWeight := hLow4 γ hγ
+    have hGammaWeight := hBasisDiff γ hγ
     have hNonzero : Finsupp.single v (a v) ≠ γ := by
       rintro rfl
       rw [weight_single, smul_eq_mul, hav] at hGammaWeight
@@ -422,7 +422,7 @@ private lemma monomial_has_weighted_remainder {g : ℕ} (hG : HasWeightedPurePow
       omega
     obtain ⟨j, k, m₁, hm₁, m₂, hm₂, rfl⟩ := support_mul_coeff_decomposition hm
     have h₁ := hc j m₁ hm₁
-    have h₂ := hgGrowth v γ k m₂ (hCoeffEq ▸ hm₂)
+    have h₂ := hLocal75 v γ k m₂ (hCoeffEq ▸ hm₂)
     rw [map_add, map_add]
     omega
   rw [hsplit]
@@ -431,10 +431,10 @@ private lemma monomial_has_weighted_remainder {g : ℕ} (hG : HasWeightedPurePow
   exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨v, rfl⟩)
 
 theorem weightedRemainderBound : WeightedBoxRemainder := by
-  intro σ φ K _ _ w u a g y G F hG hgGrowth hF
+  intro σ φ K _ _ w u a g y G F hG hLocal75 hF
   classical
   rw [as_sum F]
-  exact sum_has_weighted_remainder _ _ fun β _ => monomial_has_weighted_remainder hG hgGrowth _ β _ rfl fun i m hm =>
+  exact sum_has_weighted_remainder _ _ fun β _ => monomial_has_weighted_remainder hG hLocal75 _ β _ rfl fun i m hm =>
       hF β i m hm
 
 end ArithmeticCore.PolynomialElimination

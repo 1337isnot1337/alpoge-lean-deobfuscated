@@ -87,9 +87,9 @@ theorem exists_chart_denominator_clearing {τ : Type} [Fintype τ] {N : ℕ} (S 
   classical
   set Γ : ℕ := ∏ s, ∏ α ∈ S s, (γ s α).den with hΓ
   set Δ : ℕ := ∏ n, (g n).den ^ d with hΔ
-  have hGammaPos2 : 0 < Γ := Finset.prod_pos fun s _ => Finset.prod_pos fun α _ => (γ s α).pos
-  have hValPos5 : 0 < Δ := Finset.prod_pos fun n _ => pow_pos (g n).pos d
-  have hUpper12 : (Γ : ℝ) ≤ Real.exp ((∑ s, (S s).card : ℕ) * B₁) := by
+  have hGammaPos : 0 < Γ := Finset.prod_pos fun s _ => Finset.prod_pos fun α _ => (γ s α).pos
+  have hDeltaPos : 0 < Δ := Finset.prod_pos fun n _ => pow_pos (g n).pos d
+  have hGammaLeExp : (Γ : ℝ) ≤ Real.exp ((∑ s, (S s).card : ℕ) * B₁) := by
     rw [Real.exp_nat_mul, hΓ]
     push_cast
     calc ∏ s, ∏ α ∈ S s, ((γ s α).den : ℝ) ≤ ∏ s, ∏ α ∈ S s, Real.exp B₁ := by
@@ -111,13 +111,13 @@ theorem exists_chart_denominator_clearing {τ : Type} [Fintype τ] {N : ℕ} (S 
       ring
     rw [hsplit]
     refine IsBoundedInteger.mul ?_ ?_
-    · obtain ⟨Γ', hGammaBound9⟩ : (γ s α).den ∣ Γ :=
+    · obtain ⟨Γ', hGammaEq⟩ : (γ s α).den ∣ Γ :=
         (Finset.dvd_prod_of_mem _ hα).trans
           (Finset.dvd_prod_of_mem (fun s => ∏ α ∈ S s, (γ s α).den) (Finset.mem_univ s))
-      have h1 : Γ' ≤ Γ := Nat.le_of_dvd hGammaPos2 ⟨(γ s α).den, by rw [hGammaBound9, mul_comm]⟩
-      have h2 : (Γ' : ℝ) ≤ Real.exp ((∑ s, (S s).card : ℕ) * B₁) := (by exact_mod_cast h1 : (Γ' : ℝ) ≤ Γ).trans hUpper12
+      have h1 : Γ' ≤ Γ := Nat.le_of_dvd hGammaPos ⟨(γ s α).den, by rw [hGammaEq, mul_comm]⟩
+      have h2 : (Γ' : ℝ) ≤ Real.exp ((∑ s, (S s).card : ℕ) * B₁) := (by exact_mod_cast h1 : (Γ' : ℝ) ≤ Γ).trans hGammaLeExp
       have h3 : (Γ : ℚ) * γ s α = (Γ' : ℚ) * (((γ s α).den : ℚ) * γ s α) := by
-        rw [hGammaBound9]; push_cast; ring
+        rw [hGammaEq]; push_cast; ring
       rw [h3, add_mul, one_mul, Real.exp_add]
       exact ((IsBoundedInteger.natCast Γ').mono h2).mul ((bounded_integer_den_mul _).mono (Real.exp_le_exp.2 (hγ s α hα)))
     · have h : Real.exp B₂ ^ (N * d) = ∏ n : Fin N, (Real.exp B₂ ^ (d - α n) * Real.exp B₂ ^ α n) := by
@@ -159,14 +159,14 @@ theorem exists_small_integer_kernel_vector {ρ β : Type} [Fintype ρ] [Fintype 
     by_cases hb : b = b₀
     · subst hb; simp
     · simp [hb]
-  · obtain ⟨t, hPos12, htBound, hnorm⟩ := Int.Matrix.exists_ne_zero_int_vec_norm_le M hcard hm
-    refine ⟨t, hPos12, htBound, fun b => le_trans ?_ (le_trans hnorm ?_)⟩
+  · obtain ⟨t, htNeZero, hMulVecZero, hnorm⟩ := Int.Matrix.exists_ne_zero_int_vec_norm_le M hcard hm
+    refine ⟨t, htNeZero, hMulVecZero, fun b => le_trans ?_ (le_trans hnorm ?_)⟩
     · have := norm_le_pi_norm t b
       rwa [Int.norm_eq_abs] at this
-    · have hMAux6 : max 1 ‖M‖ ≤ Real.exp B := max_le (Real.one_le_exp hB)
+    · have hMaxNormLeExp : max 1 ‖M‖ ≤ Real.exp B := max_le (Real.one_le_exp hB)
         ((Matrix.norm_le_iff (Real.exp_pos B).le).2 fun e b => by rw [Int.norm_eq_abs]; exact hM e b)
       calc _ ≤ ((Fintype.card β : ℝ) * Real.exp B) ^ ((Fintype.card ρ : ℝ) / ((Fintype.card β : ℝ) - Fintype.card ρ)) :=
-            Real.rpow_le_rpow (by positivity) (mul_le_mul_of_nonneg_left hMAux6 hpos.le) (by positivity)
+            Real.rpow_le_rpow (by positivity) (mul_le_mul_of_nonneg_left hMaxNormLeExp hpos.le) (by positivity)
         _ = Real.exp ((Real.log (Fintype.card β) + B) *
               ((Fintype.card ρ : ℝ) / ((Fintype.card β : ℝ) - Fintype.card ρ))) := by
             rw [Real.rpow_def_of_pos (by positivity), Real.log_mul hpos.ne' (Real.exp_pos B).ne', Real.log_exp]
@@ -208,7 +208,7 @@ theorem eventually_val_aeval_eq_sum_support (values : PlaceResidueProperties) {�
     (P : MvPolynomial (Fin N) X.κ) : ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i (X.ι (MvPolynomial.aeval G P)) =
       ∑ α ∈ P.support, 𝒮.𝔸.val i (X.ι (P.coeff α : X.K)) * ∏ n, 𝒮.𝔸.val i (X.ι (G n)) ^ α n := by
   classical
-  obtain ⟨-, -, -, -, -, -, hAeval, -⟩ := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
+  obtain ⟨-, -, -, -, -, -, hValues, -⟩ := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
   let w : Fin N ⊕ X.K → 𝒮.𝔸.L := Sum.elim (fun n => X.ι (G n)) X.ι
   let Φ : MvPolynomial (Fin N ⊕ X.K) ℤ :=
     ∑ α ∈ P.support, MvPolynomial.X (Sum.inr (P.coeff α : X.K)) * ∏ n, MvPolynomial.X (Sum.inl n) ^ α n
@@ -218,7 +218,7 @@ theorem eventually_val_aeval_eq_sum_support (values : PlaceResidueProperties) {�
   have h1 : MvPolynomial.aeval w Φ = X.ι (MvPolynomial.aeval G P) := by
     rw [h2]
     simp [Φ, w, map_sum, map_mul, map_prod, map_pow]
-  filter_upwards [hAeval _ w Φ] with i hi
+  filter_upwards [hValues _ w Φ] with i hi
   rw [← h1, hi]
   simp [Φ, w]
 
@@ -229,7 +229,7 @@ theorem nonempty_lift_int (values : PlaceResidueProperties) (𝒮 : ProductCompa
     ∃ y : β → 𝒮.𝔸.L, y ≠ 0 ∧ (∀ᶠ i in 𝒮.U, ∀ w b, placeNorm w (𝒮.𝔸.val i (y b)) ≤ bound 𝒮 (-k) i w) ∧
       ∀ e, ∑ b, y b * z e b = 0 := by
   classical
-  obtain ⟨hwAux7, -, -, -, hinj, hsum, -, -⟩ := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
+  obtain ⟨hValMap, -, -, -, hinj, hsum, -, -⟩ := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
   let P : ℕ → (β → ℤ) → Prop := fun i s => s ≠ 0 ∧ (∀ e, ∑ b, (s b : ℚ) * 𝒮.𝔸.val i (z e b) = 0) ∧
     ∀ b, |(s b : ℝ)| ≤ Real.exp (k * 𝒮.J i)
   let S : ℕ → β → ℤ := fun i => if hi : ∃ s, P i s then hi.choose else 0
@@ -237,18 +237,18 @@ theorem nonempty_lift_int (values : PlaceResidueProperties) (𝒮 : ProductCompa
     have hi : ∃ s, P i s := hi'
     rw [show S i = hi.choose from dite_eq_left hi]
     exact hi.choose_spec
-  have hIndexJ : ∀ᶠ i in 𝒮.U, 0 ≤ 𝒮.J i := 𝒮.tendsto.eventually_ge_atTop 0
+  have hJNonnegEv : ∀ᶠ i in 𝒮.U, 0 ≤ 𝒮.J i := 𝒮.tendsto.eventually_ge_atTop 0
   have hy : ∀ b, ∃ y : 𝒮.𝔸.L, ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i y = S i b := fun b =>
     𝒮.𝔸.complete (fun i => (S i b : ℚ)) k (by
-      filter_upwards [hS, hIndexJ] with i hi hJi
+      filter_upwards [hS, hJNonnegEv] with i hi hJi
       have := rat_ht_int_cast_le_log2 (Real.one_le_exp (mul_nonneg (Nat.cast_nonneg k) hJi)) (hi.2.2 b)
       rwa [Real.log_exp] at this)
   choose y hy using hy
   have hy' : ∀ᶠ i in 𝒮.U, ∀ b, 𝒮.𝔸.val i (y b) = S i b := eventually_all.2 hy
-  have hZeroTerm : ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i 0 = 0 := (hwAux7 0).mono fun i hi => by simpa using hi
+  have hValZeroEv : ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i 0 = 0 := (hValMap 0).mono fun i hi => by simpa using hi
   refine ⟨y, fun hy0 => ?_, ?_, fun e => ?_⟩
   · have : ∀ᶠ _ in (𝒮.U : Filter ℕ), False := by
-      filter_upwards [hS, hy', hZeroTerm] with i hi hyi h0
+      filter_upwards [hS, hy', hValZeroEv] with i hi hyi h0
       apply hi.1
       funext b
       have := hyi b
@@ -267,7 +267,7 @@ theorem nonempty_lift_int (values : PlaceResidueProperties) (𝒮 : ProductCompa
       simp only [placeNorm, bound, Option.elim]
       exact_mod_cast this
   · apply hinj
-    filter_upwards [hsum β Finset.univ (fun b => y b * z e b), hy', hS, hZeroTerm,
+    filter_upwards [hsum β Finset.univ (fun b => y b * z e b), hy', hS, hValZeroEv,
       eventually_all.2 fun b => 𝒮.𝔸.val_mul (y b) (z e b)] with i h1 h2 h3 h4 h5
     rw [h1.1, h4]
     simp_rw [h5, h2]
@@ -279,32 +279,32 @@ namespace ArithmeticCore.V.AbcCriteria.Main9
 open Module StatementData Filter ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.AbcCriteria.stages2 ArithmeticCore.V.AbcCriteria.Main9.sourceSiegel
 
 theorem lift_residue_condition : SiegelVanishingStep := by
-  intro values _ degree 𝒮 X r v t A hVanish hcomm
+  intro values _ degree 𝒮 X r v t A hA hcomm
   classical
-  obtain ⟨N, C, G, hG⟩ := degree 𝒮 X r (r + 1) v t hVanish
-  have hJNonneg : ∀ᶠ i in 𝒮.U, 0 ≤ 𝒮.J i := 𝒮.tendsto.eventually_ge_atTop 0
+  obtain ⟨N, C, G, hG⟩ := degree 𝒮 X r (r + 1) v t hA
+  have hJNonnegEv2 : ∀ᶠ i in 𝒮.U, 0 ≤ 𝒮.J i := 𝒮.tendsto.eventually_ge_atTop 0
   choose cG hMonoEq using fun n => 𝒮.𝔸.bounded (X.ι (G n))
-  set centeredStepLocalDistanceBound : ℝ := ∑ n, max 0 (cG n) with hLargeBound
-  have hSumNonneg22 : 0 ≤ centeredStepLocalDistanceBound := Finset.sum_nonneg fun n _ => le_max_left _ _
-  have hGPrime2 : ∀ᶠ i in 𝒮.U, ∀ n, ht (𝒮.𝔸.val i (X.ι (G n))) ≤ centeredStepLocalDistanceBound * 𝒮.J i := by
-    filter_upwards [eventually_all.2 hMonoEq, hJNonneg] with i hi hJi n
+  set cGSum : ℝ := ∑ n, max 0 (cG n) with hLargeBound
+  have hSumNonneg22 : 0 ≤ cGSum := Finset.sum_nonneg fun n _ => le_max_left _ _
+  have hHtGBoundEv : ∀ᶠ i in 𝒮.U, ∀ n, ht (𝒮.𝔸.val i (X.ι (G n))) ≤ cGSum * 𝒮.J i := by
+    filter_upwards [eventually_all.2 hMonoEq, hJNonnegEv2] with i hi hJi n
     refine (hi n).trans (mul_le_mul_of_nonneg_right ?_ hJi)
     exact (le_max_right 0 (cG n)).trans
       (Finset.single_le_sum (f := fun n => max 0 (cG n)) (fun n _ => le_max_left _ _) (Finset.mem_univ n))
   set D : ℕ := C * (1 + A) with hD
-  set C' : ℝ := 2 + N * centeredStepLocalDistanceBound * D with hC'
+  set C' : ℝ := 2 + N * cGSum * D with hC'
   have hCPrimeNonneg : 0 ≤ C' := by rw [hC']; positivity
   set c : ℕ := ⌈C' + 2⌉₊ with hc
-  have hConstBound2 : C' + 2 ≤ c := Nat.le_ceil _
+  have hCAddTwoLeC : C' + 2 ≤ c := Nat.le_ceil _
   set k : ℕ := A ^ r * c + 1 with hk
-  have hkBound5 : 1 ≤ k := Nat.le_add_left 1 _
-  have hCast : (1 : ℝ) ≤ k := by exact_mod_cast hkBound5
+  have hOneLeK : 1 ≤ k := Nat.le_add_left 1 _
+  have hOneLeKReal : (1 : ℝ) ≤ k := by exact_mod_cast hOneLeK
   have hlt : (A * k) ^ r < k ^ (r + 1) := by
-    have hcBound3 : 2 ≤ c := by
+    have hTwoLeC : 2 ≤ c := by
       have : (2 : ℝ) ≤ c := by linarith
       exact_mod_cast this
-    have hPowEstimate : A ^ r < k := by rw [hk]; nlinarith [Nat.zero_le (A ^ r)]
-    have hkBound : 0 < k ^ r := pow_pos (by omega) r
+    have hAPowLtK : A ^ r < k := by rw [hk]; nlinarith [Nat.zero_le (A ^ r)]
+    have hKPowPos : 0 < k ^ r := pow_pos (by omega) r
     rw [mul_pow, pow_succ]
     nlinarith
   let x : (Fin r → Fin (A * k)) → (Fin (r + 1) → Fin k) → X.K := fun e b =>
@@ -321,88 +321,88 @@ theorem lift_residue_condition : SiegelVanishingStep := by
   have hP : ∀ e b, ∃ P : MvPolynomial (Fin N) X.κ, P.totalDegree ≤ D * k ∧ MvPolynomial.aeval G P = x e b := by
     intro e b
     by_cases h : ∃ p : Σ m : Fin (A * k), (Fin m → Fin r), ∀ j, count2 p.2 j = e j
-    · obtain ⟨P, hNatDegEq, hPe⟩ := hG k h.choose.1 h.choose.2 b
-      refine ⟨P, hNatDegEq.trans ?_, by rw [hPe]; simp only [x, dite_eq_left h]⟩
+    · obtain ⟨P, hP2, hPe⟩ := hG k h.choose.1 h.choose.2 b
+      refine ⟨P, hP2.trans ?_, by rw [hPe]; simp only [x, dite_eq_left h]⟩
       have hm : (h.choose.1 : ℕ) < A * k := h.choose.1.2
       calc C * (k + h.choose.1) ≤ C * ((1 + A) * k) :=
             Nat.mul_le_mul_left C (by rw [add_mul, one_mul]; exact Nat.add_le_add_left hm.le k)
         _ = D * k := by rw [hD, mul_assoc]
     · exact ⟨0, by rw [MvPolynomial.totalDegree_zero]; exact Nat.zero_le _, by simp only [x, dite_eq_right h, map_zero]⟩
-  choose P hNatDegEq hPe using hP
+  choose P hP2 hPe using hP
   let T : ℕ := ∑ s : (Fin r → Fin (A * k)) × (Fin (r + 1) → Fin k), (P s.1 s.2).support.card
   let ε : ℝ := 1 / ((T : ℝ) + 1)
   have hEpsPos : 0 < ε := div_pos one_pos (Nat.cast_add_one_pos T)
-  have hCoeffBound : ∀ᶠ i in 𝒮.U, ∀ s : (Fin r → Fin (A * k)) × (Fin (r + 1) → Fin k), ∀ α ∈ (P s.1 s.2).support,
+  have hSupportEv : ∀ᶠ i in 𝒮.U, ∀ s : (Fin r → Fin (A * k)) × (Fin (r + 1) → Fin k), ∀ α ∈ (P s.1 s.2).support,
       ht (𝒮.𝔸.val i (X.ι ((P s.1 s.2).coeff α : X.K))) ≤ ε * 𝒮.J i :=
     eventually_all.2 fun s => (eventually_all_finset _).2 fun α _ =>
       (X.mem_iff _).1 ((P s.1 s.2).coeff α).2 ε hEpsPos
-  have hEventually21 : ∀ᶠ i in 𝒮.U, ∀ s : (Fin r → Fin (A * k)) × (Fin (r + 1) → Fin k),
+  have hAllSEv : ∀ᶠ i in 𝒮.U, ∀ s : (Fin r → Fin (A * k)) × (Fin (r + 1) → Fin k),
       𝒮.𝔸.val i (X.ι (x s.1 s.2)) = ∑ α ∈ (P s.1 s.2).support,
         𝒮.𝔸.val i (X.ι ((P s.1 s.2).coeff α : X.K)) * ∏ n, 𝒮.𝔸.val i (X.ι (G n)) ^ α n :=
     eventually_all.2 fun s => by rw [← hPe s.1 s.2]; exact eventually_val_aeval_eq_sum_support values X G _
-  have hLarge8 : ∀ᶠ i in 𝒮.U, (T : ℝ) + (r + 1) * Real.log k ≤ 𝒮.J i := 𝒮.tendsto.eventually_ge_atTop _
-  have hCardLeT : ∀ e b, (P e b).support.card ≤ T := fun e b =>
+  have hTLogLeJEv : ∀ᶠ i in 𝒮.U, (T : ℝ) + (r + 1) * Real.log k ≤ 𝒮.J i := 𝒮.tendsto.eventually_ge_atTop _
+  have hSuppCardLe : ∀ e b, (P e b).support.card ≤ T := fun e b =>
     Finset.single_le_sum (f := fun s : (Fin r → Fin (A * k)) × (Fin (r + 1) → Fin k) => (P s.1 s.2).support.card)
       (fun _ _ => Nat.zero_le _) (Finset.mem_univ (e, b))
-  have hSolution : ∀ᶠ i in 𝒮.U, ∃ s : (Fin (r + 1) → Fin k) → ℤ, s ≠ 0 ∧
+  have hExistsSEv : ∀ᶠ i in 𝒮.U, ∃ s : (Fin (r + 1) → Fin k) → ℤ, s ≠ 0 ∧
       (∀ e, ∑ b, (s b : ℚ) * 𝒮.𝔸.val i (X.ι (x e b)) = 0) ∧ ∀ b, |(s b : ℝ)| ≤ Real.exp (k * 𝒮.J i) := by
-    filter_upwards [hCoeffBound, hEventually21, hGPrime2, hJNonneg, hLarge8] with i hci hNormLe hgi hJi hbAux4
-    have hLogKNonneg : 0 ≤ ((r : ℝ) + 1) * Real.log k := mul_nonneg (by positivity) (Real.log_natCast_nonneg k)
-    have hTAux4 : (T : ℝ) ≤ 𝒮.J i := by linarith
-    obtain ⟨Q, hQ, hIntegral8⟩ := exists_chart_denominator_clearing (fun s : (Fin r → Fin (A * k)) × (Fin (r + 1) → Fin k) => (P s.1 s.2).support)
+    filter_upwards [hSupportEv, hAllSEv, hHtGBoundEv, hJNonnegEv2, hTLogLeJEv] with i hci hEqAt2 hgi hJi hbAux4
+    have hLogTermNonneg : 0 ≤ ((r : ℝ) + 1) * Real.log k := mul_nonneg (by positivity) (Real.log_natCast_nonneg k)
+    have hTLeJ : (T : ℝ) ≤ 𝒮.J i := by linarith
+    obtain ⟨Q, hQ, hQSpec⟩ := exists_chart_denominator_clearing (fun s : (Fin r → Fin (A * k)) × (Fin (r + 1) → Fin k) => (P s.1 s.2).support)
       (fun s α => 𝒮.𝔸.val i (X.ι ((P s.1 s.2).coeff α : X.K))) (fun n => 𝒮.𝔸.val i (X.ι (G n))) (D * k)
-      (ε * 𝒮.J i) (centeredStepLocalDistanceBound * 𝒮.J i)
+      (ε * 𝒮.J i) (cGSum * 𝒮.J i)
       (fun s α hα n => (MvPolynomial.monomial_le_degreeOf n hα).trans
-        ((MvPolynomial.degreeOf_le_totalDegree _ n).trans (hNatDegEq s.1 s.2))) hci hgi
+        ((MvPolynomial.degreeOf_le_totalDegree _ n).trans (hP2 s.1 s.2))) hci hgi
     have hbound : ∀ a T' : ℕ, a ≤ T' → (T' : ℝ) ≤ 𝒮.J i → ε = 1 / ((T' : ℝ) + 1) →
-        (a : ℝ) * (Real.exp (((T' : ℝ) + 1) * (ε * 𝒮.J i)) * Real.exp (centeredStepLocalDistanceBound * 𝒮.J i) ^ (N * (D * k))) ≤
+        (a : ℝ) * (Real.exp (((T' : ℝ) + 1) * (ε * 𝒮.J i)) * Real.exp (cGSum * 𝒮.J i) ^ (N * (D * k))) ≤
           Real.exp (C' * k * 𝒮.J i) := by
-      intro a T' haSpec hTPrimeAux2 hTAux14
-      have hT1 : (T' : ℝ) + 1 ≠ 0 := by positivity
-      have hEpsJBound : ((T' : ℝ) + 1) * (ε * 𝒮.J i) = 𝒮.J i := by rw [hTAux14]; field_simp
+      intro a T' haSpec hTPrimeAux hTAux
+      have hTPrimeSuccNeZero : (T' : ℝ) + 1 ≠ 0 := by positivity
+      have hTPrimeMulEpsJ : ((T' : ℝ) + 1) * (ε * 𝒮.J i) = 𝒮.J i := by rw [hTAux]; field_simp
       have hcard : (a : ℝ) ≤ Real.exp (𝒮.J i) := by
         have : (a : ℝ) ≤ T' := by exact_mod_cast haSpec
         linarith [Real.add_one_le_exp (𝒮.J i)]
-      rw [hEpsJBound, ← Real.exp_nat_mul]
-      calc (a : ℝ) * (Real.exp (𝒮.J i) * Real.exp (((N * (D * k) : ℕ) : ℝ) * (centeredStepLocalDistanceBound * 𝒮.J i)))
-          ≤ Real.exp (𝒮.J i) * (Real.exp (𝒮.J i) * Real.exp (((N * (D * k) : ℕ) : ℝ) * (centeredStepLocalDistanceBound * 𝒮.J i))) :=
+      rw [hTPrimeMulEpsJ, ← Real.exp_nat_mul]
+      calc (a : ℝ) * (Real.exp (𝒮.J i) * Real.exp (((N * (D * k) : ℕ) : ℝ) * (cGSum * 𝒮.J i)))
+          ≤ Real.exp (𝒮.J i) * (Real.exp (𝒮.J i) * Real.exp (((N * (D * k) : ℕ) : ℝ) * (cGSum * 𝒮.J i))) :=
             mul_le_mul_of_nonneg_right hcard (by positivity)
-        _ = Real.exp ((2 + N * D * k * centeredStepLocalDistanceBound) * 𝒮.J i) := by
+        _ = Real.exp ((2 + N * D * k * cGSum) * 𝒮.J i) := by
             rw [← Real.exp_add, ← Real.exp_add]; congr 1; push_cast; ring
         _ ≤ Real.exp (C' * k * 𝒮.J i) := by
             refine Real.exp_le_exp.2 ?_
             rw [hC']
-            nlinarith [mul_nonneg (sub_nonneg.2 hCast) hJi]
-    let M : Matrix (Fin r → Fin (A * k)) (Fin (r + 1) → Fin k) ℤ := fun e b => (hIntegral8 (e, b)).choose
-    have hScaleEq11 : ∀ e b, (M e b : ℚ) = Q * 𝒮.𝔸.val i (X.ι (x e b)) := fun e b =>
-      (hIntegral8 (e, b)).choose_spec.1.trans (congrArg (fun u => Q * u) (hNormLe (e, b)).symm)
+            nlinarith [mul_nonneg (sub_nonneg.2 hOneLeKReal) hJi]
+    let M : Matrix (Fin r → Fin (A * k)) (Fin (r + 1) → Fin k) ℤ := fun e b => (hQSpec (e, b)).choose
+    have hMEntryEq : ∀ e b, (M e b : ℚ) = Q * 𝒮.𝔸.val i (X.ι (x e b)) := fun e b =>
+      (hQSpec (e, b)).choose_spec.1.trans (congrArg (fun u => Q * u) (hEqAt2 (e, b)).symm)
     have hMb : ∀ e b, |(M e b : ℝ)| ≤ Real.exp (C' * k * 𝒮.J i) := fun e b =>
-      (hIntegral8 (e, b)).choose_spec.2.trans (hbound (P e b).support.card T (hCardLeT e b) hTAux4 rfl)
+      (hQSpec (e, b)).choose_spec.2.trans (hbound (P e b).support.card T (hSuppCardLe e b) hTLeJ rfl)
     have hsize : (((A * k) ^ r : ℕ) : ℝ) * (Real.log ((k ^ (r + 1) : ℕ) : ℝ) + C' * k * 𝒮.J i) ≤
         (((k ^ (r + 1) : ℕ) : ℝ) - ((A * k) ^ r : ℕ)) * (k * 𝒮.J i) := by
-      have hFactorBound : (k : ℝ) = (A : ℝ) ^ r * c + 1 := by rw [hk]; push_cast; ring
-      have hGapLe : ((k : ℝ) ^ (r + 1) - ((A : ℝ) * k) ^ r) - ((A : ℝ) * k) ^ r * (C' + 1) =
+      have hKCastEq : (k : ℝ) = (A : ℝ) ^ r * c + 1 := by rw [hk]; push_cast; ring
+      have hDiffEq : ((k : ℝ) ^ (r + 1) - ((A : ℝ) * k) ^ r) - ((A : ℝ) * k) ^ r * (C' + 1) =
           (k : ℝ) ^ r * ((A : ℝ) ^ r * (c - C' - 2) + 1) := by
-        linear_combination ((k : ℝ) ^ r) * hFactorBound
-      have hSection : 0 ≤ (k : ℝ) ^ r * ((A : ℝ) ^ r * (c - C' - 2) + 1) := by
+        linear_combination ((k : ℝ) ^ r) * hKCastEq
+      have hFactorNonneg : 0 ≤ (k : ℝ) ^ r * ((A : ℝ) ^ r * (c - C' - 2) + 1) := by
         have : 0 ≤ (c : ℝ) - C' - 2 := by linarith
         positivity
-      have hkNotMem : 0 ≤ (k : ℝ) * 𝒮.J i := mul_nonneg (Nat.cast_nonneg k) hJi
+      have hKMulJNonneg : 0 ≤ (k : ℝ) * 𝒮.J i := mul_nonneg (Nat.cast_nonneg k) hJi
       have hm0 : 0 ≤ ((A : ℝ) * k) ^ r := by positivity
-      have hLogNormBound2 : ((r : ℝ) + 1) * Real.log k ≤ k * 𝒮.J i := by nlinarith
+      have hLogLeKMulJ : ((r : ℝ) + 1) * Real.log k ≤ k * 𝒮.J i := by nlinarith
       have key : ((k : ℝ) ^ (r + 1) - ((A : ℝ) * k) ^ r) * (k * 𝒮.J i) =
           ((A : ℝ) * k) ^ r * (C' + 1) * (k * 𝒮.J i) + (k : ℝ) ^ r * ((A : ℝ) ^ r * (c - C' - 2) + 1) * (k * 𝒮.J i) := by
-        linear_combination ((k : ℝ) * 𝒮.J i) * hGapLe
+        linear_combination ((k : ℝ) * 𝒮.J i) * hDiffEq
       push_cast
       rw [Real.log_pow, key]
       push_cast
-      nlinarith [mul_nonneg hSection hkNotMem, mul_le_mul_of_nonneg_left hLogNormBound2 hm0]
-    have hCardFun : Fintype.card (Fin r → Fin (A * k)) = (A * k) ^ r := by simp
-    have hCardSource : Fintype.card (Fin (r + 1) → Fin k) = k ^ (r + 1) := by simp
-    obtain ⟨s, hs0, hMs, hsb⟩ := exists_small_integer_kernel_vector M (C' * k * 𝒮.J i) (k * 𝒮.J i)
+      nlinarith [mul_nonneg hFactorNonneg hKMulJNonneg, mul_le_mul_of_nonneg_left hLogLeKMulJ hm0]
+    have hCardAkPow : Fintype.card (Fin r → Fin (A * k)) = (A * k) ^ r := by simp
+    have hCardKPow : Fintype.card (Fin (r + 1) → Fin k) = k ^ (r + 1) := by simp
+    obtain ⟨s, hs0, hMs, hsBound⟩ := exists_small_integer_kernel_vector M (C' * k * 𝒮.J i) (k * 𝒮.J i)
       (mul_nonneg (mul_nonneg hCPrimeNonneg (Nat.cast_nonneg k)) hJi) hMb
-      (by rw [hCardFun, hCardSource]; exact hlt) (by rw [hCardFun, hCardSource]; exact hsize)
-    refine ⟨s, hs0, fun e => ?_, hsb⟩
+      (by rw [hCardAkPow, hCardKPow]; exact hlt) (by rw [hCardAkPow, hCardKPow]; exact hsize)
+    refine ⟨s, hs0, fun e => ?_, hsBound⟩
     have h := congrFun hMs e
     simp only [Matrix.mulVec, dotProduct, Pi.zero_apply] at h
     have h' : Q * ∑ b, (s b : ℚ) * 𝒮.𝔸.val i (X.ι (x e b)) = 0 := by
@@ -411,14 +411,14 @@ theorem lift_residue_condition : SiegelVanishingStep := by
       rw [← h0]
       refine Finset.sum_congr rfl fun b _ => ?_
       push_cast
-      rw [hScaleEq11]
+      rw [hMEntryEq]
       ring
     exact (mul_eq_zero.1 h').resolve_left hQ
-  obtain ⟨y, hy0, hBoundE2, hyComb⟩ := nonempty_lift_int values 𝒮 (fun e b => X.ι (x e b)) k hSolution
-  refine ⟨k, y, hy0, hBoundE2, fun m hm a => ?_⟩
+  obtain ⟨y, hy0, hyFirst, hySecond⟩ := nonempty_lift_int values 𝒮 (fun e b => X.ι (x e b)) k hExistsSEv
+  refine ⟨k, y, hy0, hyFirst, fun m hm a => ?_⟩
   obtain ⟨e, he⟩ := hx m hm a
   rw [show (∑ b, y b * X.ι (generated_app (v ∘ a) (power2 t b))) = ∑ b, y b * X.ι (x e b) from
     Finset.sum_congr rfl fun b _ => by rw [he b]]
-  exact hyComb e
+  exact hySecond e
 
 end ArithmeticCore.V.AbcCriteria.Main9

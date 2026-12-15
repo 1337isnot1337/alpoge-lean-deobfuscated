@@ -38,21 +38,21 @@ theorem nodal_family_intermediate_bound (hS : SectionEvaluationProperties) (hR :
   exact hg
 
 theorem nodal_height_bound_of_step_estimates : FunctionFieldUniquenessStep := by
-  intro _ hS hR hA hF Φ E _ _ φ P L _ _ t ρ ht hgen hStepError
+  intro _ hS hR hA hF Φ E _ _ φ P L _ _ t ρ ht hgen hGenAux
   have hU := nodal_family_intermediate_bound hS hR φ P L t ρ ht hgen.1
   obtain ⟨t₀, ρ₀, hr⟩ := (hF Φ E φ P).1 hU
-  obtain ⟨-, hCongr, hSection, huniv⟩ := (hF Φ E φ P).2 t₀ ρ₀ hr
+  obtain ⟨-, hRhoSpec, hTSpec, huniv⟩ := (hF Φ E φ P).2 t₀ ρ₀ hr
   obtain ⟨hV, -⟩ := ht 0
   obtain ⟨ψ, hψ⟩ := ((hS Φ.T P.V E).1 φ.t).1 hV
-  have hTMul : t₀ = t := RingHom.ext fun g =>
+  have htEq : t₀ = t := RingHom.ext fun g =>
     (((hψ g).1 _).1 (hr.2.1 g)).symm.trans (((hψ g).1 _).1 (ht g))
-  subst hTMul
+  subst htEq
   obtain ⟨μ, hμ⟩ := huniv L ρ hgen.1
-  have hA4 := hA E φ.C _ _ hCongr hSection
-  have := hA4.isDedekind
-  have := hA4.finiteType
-  have := hA4.fraction
-  have hKer : RingHom.ker μ = ⊥ := by
+  have hRes := hA E φ.C _ _ hRhoSpec hTSpec
+  have := hRes.isDedekind
+  have := hRes.finiteType
+  have := hRes.fraction
+  have hKerBot : RingHom.ker μ = ⊥ := by
     by_contra hNonzero
     have : (RingHom.ker μ).IsMaximal := (RingHom.ker_isPrime μ).isMaximal hNonzero
     let := Ideal.Quotient.field (RingHom.ker μ)
@@ -69,11 +69,11 @@ theorem nodal_height_bound_of_step_estimates : FunctionFieldUniquenessStep := by
       rintro _ ⟨a, rfl⟩
       rw [← hμ a]
       exact hint _
-    exact (Algebra.transcendental_iff_not_isAlgebraic.1 hStepError)
+    exact (Algebra.transcendental_iff_not_isAlgebraic.1 hGenAux)
       ((algebraicClosure.eq_top_iff E L).1 htop)
   have hinj : Function.Injective μ := (injective_iff_map_eq_zero μ).2 fun x hx => by
     have hx' : x ∈ RingHom.ker μ := hx
-    rw [hKer] at hx'
+    rw [hKerBot] at hx'
     exact hx'
   let f : φ.C.field →ₐ[E] L := IsFractionRing.liftAlgHom (K := φ.C.field) hinj
   have hsurj : Function.Surjective f := by

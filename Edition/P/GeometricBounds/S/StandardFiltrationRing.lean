@@ -106,8 +106,8 @@ theorem mem_ring_iff_eq_finsum_coeff_smul (hC : C.IsStandard) (y : R⸨X⸩) :
     fun l => Submodule.smul_mem _ _ (Submodule.subset_span ⟨l, rfl⟩)
 
 theorem is_monic_pole_f_of_two_mul_genus_le2 (hC : C.IsStandard) {j : ℕ} (hj : j ≥ 2 * g) : IsMonicPole j (C.f j) := by
-  have hNotMem3 := not_mem_gaps_of_two_genus_le hC hj
-  refine ⟨by rw [basis_coeff_neg_nongap hC hNotMem3, ite_eq_left rfl], fun n hn => ?_⟩
+  have hJ := not_mem_gaps_of_two_genus_le hC hj
+  refine ⟨by rw [basis_coeff_neg_nongap hC hJ, ite_eq_left rfl], fun n hn => ?_⟩
   obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = -(k : ℤ) := ⟨(-n).toNat, by omega⟩
   rw [basis_coeff_neg_nongap hC (not_mem_gaps_of_two_genus_le hC (by omega)), ite_eq_right (by omega)]
 
@@ -139,21 +139,21 @@ theorem is_monic_pole_mul5 {a b : ℕ} {x y : R⸨X⸩} (hx : IsMonicPole a x) (
   constructor
   · rw [HahnSeries.coeff_mul, Finset.sum_eq_single (-(a : ℤ), -(b : ℤ))]
     · rw [hx.1, hy.1, mul_one]
-    · intro ij hij hNonzero
+    · intro pairIdx11 hij hPair
       rw [Finset.mem_antidiagonal] at hij
-      rcases lt_trichotomy ij.1 (-(a : ℤ)) with h | h | h
+      rcases lt_trichotomy pairIdx11.1 (-(a : ℤ)) with h | h | h
       · rw [hx.2 _ h, zero_mul]
-      · exact absurd (Prod.ext h (by push_cast at hij; omega)) hNonzero
+      · exact absurd (Prod.ext h (by push_cast at hij; omega)) hPair
       · rw [hy.2 _ (by push_cast at hij; omega), mul_zero]
     · intro h
-      by_contra hNonzero
-      exact h (Finset.mem_antidiagonal.2 ⟨(HahnSeries.mem_support _ _).2 (left_ne_zero_of_mul hNonzero),
-        (HahnSeries.mem_support _ _).2 (right_ne_zero_of_mul hNonzero), by push_cast; ring⟩)
+      by_contra hPair
+      exact h (Finset.mem_antidiagonal.2 ⟨(HahnSeries.mem_support _ _).2 (left_ne_zero_of_mul hPair),
+        (HahnSeries.mem_support _ _).2 (right_ne_zero_of_mul hPair), by push_cast; ring⟩)
   · intro n hn
     rw [HahnSeries.coeff_mul]
-    refine Finset.sum_eq_zero fun ij hij => ?_
+    refine Finset.sum_eq_zero fun pairIdx11 hij => ?_
     rw [Finset.mem_antidiagonal] at hij
-    by_cases h : ij.1 < -(a : ℤ)
+    by_cases h : pairIdx11.1 < -(a : ℤ)
     · rw [hx.2 _ h, zero_mul]
     · rw [hy.2 _ (by push_cast at hn; omega), mul_zero]
 
@@ -167,21 +167,21 @@ theorem ring_eq_adjoin_initial_segment (hC : C.IsStandard) : C.ring = Algebra.ad
   · exact Algebra.subset_adjoin ⟨j, hj, rfl⟩
   obtain ⟨b, rfl⟩ : ∃ b, j = (2 * g + 1) + b := ⟨j - (2 * g + 1), by omega⟩
   set P := C.f (2 * g + 1) * C.f b
-  have hA3 : P ∈ A := A.mul_mem (ih _ (by omega)) (ih _ (by omega))
-  have hMon : IsMonicPole (2 * g + 1 + b) P := is_monic_pole_mul5 (is_monic_pole_f_of_two_mul_genus_le2 hC (by omega)) (is_monic_pole_f_of_two_mul_genus_le2 hC (by omega))
-  have hPBound : P ∈ C.ring := C.ring.mul_mem (Algebra.subset_adjoin ⟨_, rfl⟩) (Algebra.subset_adjoin ⟨_, rfl⟩)
-  have hsum := (mem_ring_iff_eq_finsum_coeff_smul hC P).1 hPBound
+  have hPMemA : P ∈ A := A.mul_mem (ih _ (by omega)) (ih _ (by omega))
+  have hPMemSpace : IsMonicPole (2 * g + 1 + b) P := is_monic_pole_mul5 (is_monic_pole_f_of_two_mul_genus_le2 hC (by omega)) (is_monic_pole_f_of_two_mul_genus_le2 hC (by omega))
+  have hPMemRing : P ∈ C.ring := C.ring.mul_mem (Algebra.subset_adjoin ⟨_, rfl⟩) (Algebra.subset_adjoin ⟨_, rfl⟩)
+  have hsum := (mem_ring_iff_eq_finsum_coeff_smul hC P).1 hPMemRing
   rw [finsum_eq_sum_of_support_subset _ (s := Finset.range (2 * g + 1 + b + 1)) ?_, Finset.sum_range_succ,
-    hMon.1, one_smul] at hsum
+    hPMemSpace.1, one_smul] at hsum
   · have : C.f (2 * g + 1 + b) = P - ∑ l ∈ Finset.range (2 * g + 1 + b), P.coeff (-(l : ℤ)) • C.f l := by
       rw [eq_sub_iff_add_eq, add_comm]; exact hsum.symm
     rw [this]
-    refine A.sub_mem hA3 (A.sum_mem fun l hl => ?_)
+    refine A.sub_mem hPMemA (A.sum_mem fun l hl => ?_)
     rw [Finset.mem_range] at hl
     exact smul_mem_laurent_subalgebra A _ (ih l hl)
   · intro l hl
     simp only [Function.mem_support, ne_eq, Finset.coe_range, Set.mem_Iio] at hl ⊢
     by_contra h
-    exact hl (by rw [hMon.2 _ (by omega), zero_smul])
+    exact hl (by rw [hPMemSpace.2 _ (by omega), zero_smul])
 
 end ArithmeticCore.MilnorWood2.Genus2.StandardFiltrationRing

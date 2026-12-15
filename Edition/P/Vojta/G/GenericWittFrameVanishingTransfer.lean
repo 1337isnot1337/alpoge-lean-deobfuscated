@@ -41,8 +41,8 @@ private theorem vanishes_on_ideal_comp3 {I : Ideal (MvPolynomial γ ℤ)} {c : �
   rw [e, h g hg, map_zero]
 
 private theorem is_point_map2 {Φ B : Type} {s : ℕ} (𝓜 : ImportedModel γ s Φ B) (φ : S →+* S') {c : γ → S}
-    {T : Fin s → S} {Θ : S} {v : Φ → S} (h : WittConstruction.IsPoint2 𝓜 c T Θ v) :
-    WittConstruction.IsPoint2 𝓜 (φ ∘ c) (φ ∘ T) (φ Θ) (φ ∘ v) := by
+    {T : Fin s → S} {Θ : S} {v : Φ → S} (h : Lifts3.IsPoint2 𝓜 c T Θ v) :
+    Lifts3.IsPoint2 𝓜 (φ ∘ c) (φ ∘ T) (φ Θ) (φ ∘ v) := by
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨by rw [← map_eval_params_vars3]; exact h1.map φ, by rw [← map_eval_coeff_poly, h2, map_zero], fun f => ?_⟩
   simp only [Function.comp_apply]
@@ -118,7 +118,7 @@ private theorem char_p_of_residue_closure_hom2 {A : Type} [CommRing A] [Nontrivi
 
 end Witt
 
-section RelativeHeightBounds
+section Fibre2
 variable {C : Type} [CommRing C] (g : Polynomial C)
 
 private def adjoinRootToFractionRing : AdjoinRoot g →+* AdjoinRoot (g.map (algebraMap C (FractionRing C))) :=
@@ -158,7 +158,7 @@ private theorem is_reduced_adjoin_root_of_separable {K : Type} [Field K] {h : Po
     exact hm.trans (one_dvd b)
   · exact (hs.squarefree.dvd_pow_iff_dvd hm0.ne').mp hm
 
-end RelativeHeightBounds
+end Fibre2
 
 section Universal
 variable {p : ℕ} [Fact p.Prime] {γ Φ B : Type} (η : Type) [Fintype η] {s : ℕ}
@@ -272,7 +272,7 @@ private theorem exists_generic_witt_point {I : Ideal (MvPolynomial γ ℤ)} (hM 
     (hc : VanishesOnIdeal I c) [Nontrivial (GenericRootRing η 𝓜 c)] :
     ∃ (Θ : WittVector p (GenericRootRing η 𝓜 c)) (v : Φ → WittVector p (GenericRootRing η 𝓜 c)),
       Θ.coeff 0 = AdjoinRoot.root (genericPolynomial4 η 𝓜 c) ∧
-      WittConstruction.IsPoint2 𝓜 (genericWittParams η 𝓜 c) (genericWittVariables η 𝓜 c) Θ v := by
+      Lifts3.IsPoint2 𝓜 (genericWittParams η 𝓜 c) (genericWittVariables η 𝓜 c) Θ v := by
   have : CharP (GenericRootRing η 𝓜 c) p := char_p_of_residue_closure_hom2 ((toGenericRootRing2 η 𝓜 c).comp C)
   have hEval10 : ∀ (a : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)) (θ : WittVector p (GenericRootRing η 𝓜 c)),
       (evalCoeffPoly (genericWittParams η 𝓜 c) (genericWittVariables η 𝓜 c) θ a).coeff 0 =
@@ -288,7 +288,7 @@ private theorem exists_generic_witt_point {I : Ideal (MvPolynomial γ ℤ)} (hM 
     have := map_eval_params_vars3 WittVector.constantCoeff (genericWittParams η 𝓜 c) (genericWittVariables η 𝓜 c) f
     rw [constant_coeff_generic_params, constant_coeff_generic_variables] at this
     exact this
-  obtain ⟨Θ, hΘ, hThetaSpec14⟩ := WittConstruction.WittHenselLemma.wittHensel_holds p (GenericRootRing η 𝓜 c) 1
+  obtain ⟨Θ, hΘ, hThetaSpec14⟩ := Lifts3.WittHenselLemma.wittHensel_holds p (GenericRootRing η 𝓜 c) 1
     (𝓜.W.map (evalParamsVars (genericWittParams η 𝓜 c) (genericWittVariables η 𝓜 c)))
     (WittVector.teichmuller p (AdjoinRoot.root (genericPolynomial4 η 𝓜 c))) one_pos
     (by
@@ -408,7 +408,7 @@ private theorem generic_point_eval_eq_zero {n : ℕ} (P : JetCoeffIndex (PrimeFi
       ev (PrimeFieldClosure p) _ (Sum.elim v (Sum.elim (fun j => u j)
         fun j => ((u j)⁻¹ : (WittVector p Ω)ˣ))) P = 0)
     {wittTheta : WittVector p (GenericRootRing η 𝓜 c)} {parameterSlot : Φ → WittVector p (GenericRootRing η 𝓜 c)}
-    (hU : WittConstruction.IsPoint2 𝓜 (genericWittParams η 𝓜 c) (genericWittVariables η 𝓜 c) wittTheta parameterSlot)
+    (hU : Lifts3.IsPoint2 𝓜 (genericWittParams η 𝓜 c) (genericWittVariables η 𝓜 c) wittTheta parameterSlot)
     (unitFamily : η → (WittVector p (GenericRootRing η 𝓜 c))ˣ) {F : Type} [Field F] (ψ : GenericRootRing η 𝓜 c →+* F)
     (hψ : Function.Injective (ψ.comp (toGenericRootRing2 η 𝓜 c))) :
     ψ (eval₂ ((toGenericRootRing2 η 𝓜 c).comp C) (fun w => (Sum.elim parameterSlot (Sum.elim
@@ -456,7 +456,7 @@ theorem generic_vanishing_transfer : genericVanishingTransfer := by
   · exact Subsingleton.elim _ _
   have : CharP S p := char_p_of_residue_closure_hom2 (algebraMap (PrimeFieldClosure p) S)
   set cS : γ → WittVector p S := fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)
-  have hModelSpec : WittConstruction.IsPoint2 𝓜 cS T Θ v := hInj19
+  have hModelSpec : Lifts3.IsPoint2 𝓜 cS T Θ v := hInj19
   let β₀ : GenericCoordinateRing p s η →+* S := eval₂Hom (algebraMap (PrimeFieldClosure p) S) fun varIndex =>
     (Sum.elim T (fun j => (u j : WittVector p S)) varIndex.1).coeff varIndex.2
   have hBetaCoeffEq : β₀ ∘ constantParams η (s := s) c = WittVector.constantCoeff ∘ cS := by

@@ -19,7 +19,7 @@ theorem distinct_preimages_le_tsum_fiber_card {M : ℕ} {a : ℕ → ℤ} {c : �
       (((((↑) : ℍ → ℂ) '' ModularGroup.fd) ∩
         (fun z : ℂ => (c : ℂ) * eichlerIntegral a ((σ.out)⁻¹ • ofComplex z)) ⁻¹' {w + l}).encard : ℝ≥0∞) := by
   classical
-  obtain ⟨τ, hTau8, hTauInjective⟩ := hk
+  obtain ⟨τ, hTauMem, hTauProp⟩ := hk
   choose γ hγ using fun i => ModularGroup.exists_smul_mem_fd (τ i)
   set σ : Fin k → SL(2, ℤ) ⧸ Gamma0 M := fun i => QuotientGroup.mk (γ i) with hσ
   set ρ : Fin k → ℍ := fun i => γ i • τ i with hρ
@@ -30,17 +30,17 @@ theorem distinct_preimages_le_tsum_fiber_card {M : ℕ} {a : ℕ → ℤ} {c : �
     rw [hσ, hρ]
     simp only
     rw [hg, ← mul_smul, mul_inv_rev, mul_assoc, inv_mul_cancel, mul_one]
-  choose g hgmem hgEq5 using hout
-  have hM4 : ∀ i, (c : ℂ) * eichlerIntegral a (((σ i).out)⁻¹ • ρ i) - w ∈ L.lattice := by
+  choose g hgmem hgSmulEq using hout
+  have hLatticeMem : ∀ i, (c : ℂ) * eichlerIntegral a (((σ i).out)⁻¹ • ρ i) - w ∈ L.lattice := by
     intro i
-    rw [hgEq5 i]
-    have := L.lattice.add_mem (hP _ (hgmem i) (τ i)) (hTau8 i)
+    rw [hgSmulEq i]
+    have := L.lattice.add_mem (hP _ (hgmem i) (τ i)) (hTauMem i)
     convert this using 1
     ring
   set S : L.lattice × (SL(2, ℤ) ⧸ Gamma0 M) → Set ℂ := fun q =>
     (((↑) : ℍ → ℂ) '' ModularGroup.fd) ∩
       (fun z : ℂ => (c : ℂ) * eichlerIntegral a ((q.2.out)⁻¹ • ofComplex z)) ⁻¹' {w + q.1} with hS
-  set p : Fin k → L.lattice × (SL(2, ℤ) ⧸ Gamma0 M) := fun i => (⟨_, hM4 i⟩, σ i) with hp
+  set p : Fin k → L.lattice × (SL(2, ℤ) ⧸ Gamma0 M) := fun i => (⟨_, hLatticeMem i⟩, σ i) with hp
   have hmaps : ∀ i, ((ρ i : ℍ) : ℂ) ∈ S (p i) := by
     intro i
     refine ⟨⟨ρ i, hγ i, rfl⟩, ?_⟩
@@ -49,11 +49,11 @@ theorem distinct_preimages_le_tsum_fiber_card {M : ℕ} {a : ℕ → ℤ} {c : �
   have hinj : ∀ i j, p i = p j → ((ρ i : ℍ) : ℂ) = ρ j → i = j := by
     intro i j hPairEq8 hCoeEq3
     have hs : σ i = σ j := congrArg Prod.snd hPairEq8
-    have hRhoBound2 : ρ i = ρ j := UpperHalfPlane.ext hCoeEq3
-    have e : g i • τ i = g j • τ j := by rw [← hgEq5, ← hgEq5, hs, hRhoBound2]
-    refine hTauInjective i j ((g j)⁻¹ * g i) (mul_mem (inv_mem (hgmem j)) (hgmem i)) ?_
+    have hRhoEq : ρ i = ρ j := UpperHalfPlane.ext hCoeEq3
+    have e : g i • τ i = g j • τ j := by rw [← hgSmulEq, ← hgSmulEq, hs, hRhoEq]
+    refine hTauProp i j ((g j)⁻¹ * g i) (mul_mem (inv_mem (hgmem j)) (hgmem i)) ?_
     rw [mul_smul, e, ← mul_smul, inv_mul_cancel, one_smul]
-  have hFiberSum : ∀ q, ((Finset.univ.filter fun i => p i = q).card : ℕ∞) ≤ (S q).encard := by
+  have hCardLe : ∀ q, ((Finset.univ.filter fun i => p i = q).card : ℕ∞) ≤ (S q).encard := by
     intro q
     set F := Finset.univ.filter fun i => p i = q with hF
     have hInjOn : Set.InjOn (fun i => ((ρ i : ℍ) : ℂ)) (F : Set (Fin k)) := by
@@ -72,7 +72,7 @@ theorem distinct_preimages_le_tsum_fiber_card {M : ℕ} {a : ℕ → ℤ} {c : �
     _ ≤ ∑ q ∈ Finset.univ.image p, (((S q).encard : ℕ∞) : ℝ≥0∞) := by
         refine Finset.sum_le_sum fun q _ => ?_
         rw [← ENat.toENNReal_coe, ENat.toENNReal_le]
-        exact hFiberSum q
+        exact hCardLe q
     _ ≤ ∑' q : L.lattice × (SL(2, ℤ) ⧸ Gamma0 M), (((S q).encard : ℕ∞) : ℝ≥0∞) :=
         ENNReal.sum_le_tsum _
     _ = _ := ENNReal.tsum_prod'

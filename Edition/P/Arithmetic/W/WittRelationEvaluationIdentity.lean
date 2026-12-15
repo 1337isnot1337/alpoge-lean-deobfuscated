@@ -41,9 +41,9 @@ theorem map_constraint_polynomial (K' : ℕ) (G : MvPolynomial (Fin 2) R) (s₀ 
 end WittRelationEvaluationIdentity
 
 theorem witt_relation_evaluation_identity : WittRelationEvaluationIdentity := by
-  intro F _ _ p _ K _ d q r m K' σ G s₀ n₀ M L hEvalEq6 hconst
+  intro F _ _ p _ K _ d q r m K' σ G s₀ n₀ M L hSetupBound hconst
   funext x
-  rw [wittRelationFamily3, WittSplittingData.differenceChartEquations, ← MvPolynomial.eval₂_map, WittRelationEvaluationIdentity.map_constraint_polynomial, hEvalEq6, hconst]
+  rw [wittRelationFamily3, WittSplittingData.differenceChartEquations, ← MvPolynomial.eval₂_map, WittRelationEvaluationIdentity.map_constraint_polynomial, hSetupBound, hconst]
   simp
 
 end ArithmeticCore.Gadget

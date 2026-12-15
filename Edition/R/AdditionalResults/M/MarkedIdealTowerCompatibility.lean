@@ -198,7 +198,7 @@ theorem remove_unit_ideals_append {X : Scheme.{u}} (A B : List X.IdealSheafData)
     removeUnitIdeals (A ++ B) = removeUnitIdeals A ++ removeUnitIdeals B := by
   simp [removeUnitIdeals, List.filter_append]
 
-theorem BoundaryEquiv.list_append2 {X : Scheme.{u}} {L₁ L₁' L₂ L₂' : List X.IdealSheafData}
+theorem BoundaryEquiv.append5 {X : Scheme.{u}} {L₁ L₁' L₂ L₂' : List X.IdealSheafData}
     (h₁ : BoundaryEquiv L₁ L₁') (h₂ : BoundaryEquiv L₂ L₂') :
     BoundaryEquiv (L₁ ++ L₂) (L₁' ++ L₂') := by
   have e₁ : removeUnitIdeals L₁ = removeUnitIdeals L₁' := h₁
@@ -223,13 +223,13 @@ private theorem remove_unit_ideals_map_filtered {X Y : Scheme.{u}}
   | nil => simp [removeUnitIdeals]
   | cons a L ih =>
     by_cases ha : a = ⊤
-    · have hfa2 : f a = ⊤ := by rw [ha]; exact hf
-      rw [hTopCase ha L, List.map_cons, hTopCase hfa2 (L.map f), ih]
-    · by_cases hfa2 : f a = ⊤
+    · have hfaTop : f a = ⊤ := by rw [ha]; exact hf
+      rw [hTopCase ha L, List.map_cons, hTopCase hfaTop (L.map f), ih]
+    · by_cases hfaTop : f a = ⊤
       · rw [hNeTopCase ha L, List.map_cons, List.map_cons,
-          hTopCase hfa2 ((removeUnitIdeals L).map f), hTopCase hfa2 (L.map f), ih]
+          hTopCase hfaTop ((removeUnitIdeals L).map f), hTopCase hfaTop (L.map f), ih]
       · rw [hNeTopCase ha L, List.map_cons, List.map_cons,
-          hNeTopCase hfa2 ((removeUnitIdeals L).map f), hNeTopCase hfa2 (L.map f), ih]
+          hNeTopCase hfaTop ((removeUnitIdeals L).map f), hNeTopCase hfaTop (L.map f), ih]
 
 theorem BoundaryEquiv.map {X Y : Scheme.{u}} (f : X.IdealSheafData → Y.IdealSheafData)
     (hf : f ⊤ = ⊤) {L L' : List X.IdealSheafData} (h : BoundaryEquiv L L') :
@@ -239,8 +239,8 @@ theorem BoundaryEquiv.map {X Y : Scheme.{u}} (f : X.IdealSheafData → Y.IdealSh
   rw [← remove_unit_ideals_map_filtered f hf L, ← remove_unit_ideals_map_filtered f hf L', e]
 
 def StandardUnderBoundaryEquiv : Prop :=
-  ∀ (T : ResolutionProblem.{u}) (E' : List T.scheme.IdealSheafData), T.IsStandard →
-    BoundaryEquiv T.boundary E' → (T.withBoundary E').IsStandard
+  ∀ (T : ResolutionProblem.{u}) (E' : List T.scheme.IdealSheafData), T.Valid3 →
+    BoundaryEquiv T.boundary E' → (T.withBoundary E').Valid3
 
 def OrderBoundedByMult (T : ResolutionProblem.{u}) : Prop :=
   ∀ x : ↥T.scheme, orderAt T.ideal x ≤ (T.mult : ℕ∞)
@@ -261,28 +261,28 @@ namespace MarkedBlowupSequence
 variable {k : Type u} [Field k] {X : Scheme.{u}} {p : X ⟶ Spec (CommRingCat.of k)}
   {I : X.IdealSheafData} {m : ℕ} {E : List X.IdealSheafData}
 
-def boundarySupport (s : MarkedBlowupSequence p I m E) (t : ℕ) : Set ↥(s.toBlowupSequence2.modelOver t) :=
-  ⋃ D ∈ s.boundary t, ((D.support : Set ↥(s.toBlowupSequence2.modelOver t)))
+def boundarySupport (s : MarkedBlowupSequence p I m E) (t : ℕ) : Set ↥(s.toBlowupSequence2.obj2 t) :=
+  ⋃ D ∈ s.boundary t, ((D.support : Set ↥(s.toBlowupSequence2.obj2 t)))
 
 theorem mem_boundary_support_iff (s : MarkedBlowupSequence p I m E) (t : ℕ)
-    (x : ↥(s.toBlowupSequence2.modelOver t)) :
+    (x : ↥(s.toBlowupSequence2.obj2 t)) :
     x ∈ s.boundarySupport t ↔
-      ∃ D ∈ s.boundary t, x ∈ ((D.support : Set ↥(s.toBlowupSequence2.modelOver t))) := by
+      ∃ D ∈ s.boundary t, x ∈ ((D.support : Set ↥(s.toBlowupSequence2.obj2 t))) := by
   constructor
   · intro hx
-    have hx' : x ∈ ⋃ D ∈ s.boundary t, ((D.support : Set ↥(s.toBlowupSequence2.modelOver t))) := hx
+    have hx' : x ∈ ⋃ D ∈ s.boundary t, ((D.support : Set ↥(s.toBlowupSequence2.obj2 t))) := hx
     obtain ⟨D, hD, hxD⟩ := Set.mem_iUnion₂.mp hx'
     exact ⟨D, hD, hxD⟩
   · rintro ⟨D, hD, hxD⟩
-    have hx' : x ∈ ⋃ D ∈ s.boundary t, ((D.support : Set ↥(s.toBlowupSequence2.modelOver t))) :=
+    have hx' : x ∈ ⋃ D ∈ s.boundary t, ((D.support : Set ↥(s.toBlowupSequence2.obj2 t))) :=
       Set.mem_iUnion₂.mpr ⟨D, hD, hxD⟩
     exact hx'
 
 theorem mem_boundary_support_iff_exists_index (s : MarkedBlowupSequence p I m E) (t : ℕ)
-    (x : ↥(s.toBlowupSequence2.modelOver t)) :
+    (x : ↥(s.toBlowupSequence2.obj2 t)) :
     x ∈ s.boundarySupport t ↔
       ∃ i : Fin (s.boundary t).length,
-        x ∈ (((s.boundary t).get i).support : Set ↥(s.toBlowupSequence2.modelOver t)) := by
+        x ∈ (((s.boundary t).get i).support : Set ↥(s.toBlowupSequence2.obj2 t)) := by
   rw [mem_boundary_support_iff]
   constructor
   · rintro ⟨D, hD, hx⟩
@@ -296,24 +296,24 @@ theorem mem_boundary_support_iff_exists_index (s : MarkedBlowupSequence p I m E)
     exact List.getElem_mem i.2
 
 def boundarySupportExcept (s : MarkedBlowupSequence p I m E) (j t : ℕ) :
-    Set ↥(s.toBlowupSequence2.modelOver t) :=
+    Set ↥(s.toBlowupSequence2.obj2 t) :=
   ⋃ (i : Fin (s.boundary t).length) (_ : (i : ℕ) ≠ j),
-    (((s.boundary t).get i).support : Set ↥(s.toBlowupSequence2.modelOver t))
+    (((s.boundary t).get i).support : Set ↥(s.toBlowupSequence2.obj2 t))
 
 theorem mem_boundary_support_except_iff (s : MarkedBlowupSequence p I m E) (j t : ℕ)
-    (x : ↥(s.toBlowupSequence2.modelOver t)) :
+    (x : ↥(s.toBlowupSequence2.obj2 t)) :
     x ∈ s.boundarySupportExcept j t ↔
       ∃ i : Fin (s.boundary t).length, (i : ℕ) ≠ j ∧
-        x ∈ (((s.boundary t).get i).support : Set ↥(s.toBlowupSequence2.modelOver t)) := by
+        x ∈ (((s.boundary t).get i).support : Set ↥(s.toBlowupSequence2.obj2 t)) := by
   constructor
   · intro hx
     have hx' : x ∈ ⋃ (i : Fin (s.boundary t).length) (_ : (i : ℕ) ≠ j),
-        (((s.boundary t).get i).support : Set ↥(s.toBlowupSequence2.modelOver t)) := hx
+        (((s.boundary t).get i).support : Set ↥(s.toBlowupSequence2.obj2 t)) := hx
     obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp hx'
     exact ⟨i, hi, hxi⟩
   · rintro ⟨i, hi, hxi⟩
     have hx' : x ∈ ⋃ (i : Fin (s.boundary t).length) (_ : (i : ℕ) ≠ j),
-        (((s.boundary t).get i).support : Set ↥(s.toBlowupSequence2.modelOver t)) :=
+        (((s.boundary t).get i).support : Set ↥(s.toBlowupSequence2.obj2 t)) :=
       Set.mem_iUnion₂.mpr ⟨i, hi, hxi⟩
     exact hx'
 
@@ -326,52 +326,52 @@ theorem boundary_support_except_subset (s : MarkedBlowupSequence p I m E) (j t :
 end MarkedBlowupSequence
 
 structure TowerCompatibility (P : ℕ → Prop) (A B : ResolutionAlgorithm.{u}) : Prop where
-  cert : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim →
+  cert : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim →
     ∀ i, i < (A T).toBlowupSequence2.length →
-      CenterCondition ((A T).toBlowupSequence2.modelOver i) ((A T).stageStructureMap i) ((A T).ideal i) T.mult
+      CenterCondition ((A T).toBlowupSequence2.obj2 i) ((A T).stageStructureMap i) ((A T).ideal i) T.mult
         ((A T).boundarySupport i) ((A T).toBlowupSequence2.center i)
-  valuationCompatibility : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim →
+  valuationCompatibility : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim →
     T.boundary = [] → T.OrderBoundedByMult →
     (A T).toBlowupSequence2.IsSequenceIso (B T).toBlowupSequence2
-  base_change : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim →
+  base_change : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim →
     ∀ (L : Type u) [Field L] [CharZero L] (f : T.base →+* L)
       (E' : List (T.baseChange2 L f).scheme.IdealSheafData),
       ResolutionProblem.BoundaryEquiv (T.baseChange2 L f).boundary E' →
-      ((T.baseChange2 L f).withBoundary E').IsStandard →
+      ((T.baseChange2 L f).withBoundary E').Valid3 →
       P ((T.baseChange2 L f).withBoundary E').dim →
       isPullbackAfterOmittingEmptyCenters (pullback.fst T.structureMap2 (fieldSpecMap T.base L f))
         (A ((T.baseChange2 L f).withBoundary E')).toBlowupSequence2 (A T).toBlowupSequence2
-  fieldExtension : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim →
+  fieldExtension : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim →
     ∀ (L : Type u) [Field L] [CharZero L] (f : T.base →+* L)
       (E' : List (T.baseChange2 L f).scheme.IdealSheafData),
       ResolutionProblem.BoundaryEquiv (T.baseChange2 L f).boundary E' →
-      ((T.baseChange2 L f).withBoundary E').IsStandard →
+      ((T.baseChange2 L f).withBoundary E').Valid3 →
       P ((T.baseChange2 L f).withBoundary E').dim →
       IsSequencePullback (pullback.fst T.structureMap2 (fieldSpecMap T.base L f))
         (A ((T.baseChange2 L f).withBoundary E')).toBlowupSequence2 (A T).toBlowupSequence2
-  center_nonempty : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim →
+  center_nonempty : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim →
     ∀ i, i < (A T).toBlowupSequence2.length →
-      (((A T).toBlowupSequence2.center i).support : Set ↥((A T).toBlowupSequence2.modelOver i)).Nonempty
-  output_satisfies_requirement : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim → (A T).isResolved
-  smoothPullback : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim →
+      (((A T).toBlowupSequence2.center i).support : Set ↥((A T).toBlowupSequence2.obj2 i)).Nonempty
+  output_satisfies_requirement : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim → (A T).isResolved
+  smoothPullback : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim →
     ∀ (Y : Scheme.{u}) (q : Y ⟶ Spec (CommRingCat.of T.base)) (h : Y ⟶ T.scheme)
       [AlgebraicGeometry.Smooth h], h ≫ T.structureMap2 = q →
     ∀ E' : List Y.IdealSheafData,
       ResolutionProblem.BoundaryEquiv (T.pullbackAlong Y q h).boundary E' →
-      ((T.pullbackAlong Y q h).withBoundary E').IsStandard →
+      ((T.pullbackAlong Y q h).withBoundary E').Valid3 →
       P ((T.pullbackAlong Y q h).withBoundary E').dim →
       isPullbackAfterOmittingEmptyCenters h (A ((T.pullbackAlong Y q h).withBoundary E')).toBlowupSequence2
         (A T).toBlowupSequence2
-  dimStep : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim →
+  dimStep : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim →
     ∀ (Y : Scheme.{u}) (q : Y ⟶ Spec (CommRingCat.of T.base)) (h : Y ⟶ T.scheme)
       [AlgebraicGeometry.Smooth h] [AlgebraicGeometry.Surjective h], h ≫ T.structureMap2 = q →
     ∀ E' : List Y.IdealSheafData,
       ResolutionProblem.BoundaryEquiv (T.pullbackAlong Y q h).boundary E' →
-      ((T.pullbackAlong Y q h).withBoundary E').IsStandard →
+      ((T.pullbackAlong Y q h).withBoundary E').Valid3 →
       P ((T.pullbackAlong Y q h).withBoundary E').dim →
       IsSequencePullback h (A ((T.pullbackAlong Y q h).withBoundary E')).toBlowupSequence2
         (A T).toBlowupSequence2
-  invariance : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim →
+  invariance : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim →
     orderLocus T.ideal T.mult = ∅ → (A T).toBlowupSequence2.length = 0
 
 theorem tower_compatibility_of_no_dimension (P : ℕ → Prop) (hP : ∀ n, ¬ P n)
@@ -402,27 +402,27 @@ theorem TowerCompatibility.mono {P : ℕ → Prop} {A B : ResolutionAlgorithm.{u
     exact hs.invariance T hV (hQP _ hQ)
 
 theorem TowerCompatibility.smooth_pullback {P : ℕ → Prop} {A B : ResolutionAlgorithm.{u}}
-    (hs : TowerCompatibility P A B) (T : ResolutionProblem.{u}) (hV : T.IsStandard) (hP : P T.dim)
+    (hs : TowerCompatibility P A B) (T : ResolutionProblem.{u}) (hV : T.Valid3) (hP : P T.dim)
     (Y : Scheme.{u}) (q : Y ⟶ Spec (CommRingCat.of T.base)) (h : Y ⟶ T.scheme)
     [AlgebraicGeometry.Smooth h] (hq : h ≫ T.structureMap2 = q)
-    (hV' : (T.pullbackAlong Y q h).IsStandard) (hP' : P (T.pullbackAlong Y q h).dim) :
+    (hV' : (T.pullbackAlong Y q h).Valid3) (hP' : P (T.pullbackAlong Y q h).dim) :
     isPullbackAfterOmittingEmptyCenters h (A (T.pullbackAlong Y q h)).toBlowupSequence2 (A T).toBlowupSequence2 :=
   hs.smoothPullback T hV hP Y q h hq (T.pullbackAlong Y q h).boundary
     (ResolutionProblem.BoundaryEquiv.refl2 _) hV' hP'
 
 theorem TowerCompatibility.surjective_smooth_pullback {P : ℕ → Prop} {A B : ResolutionAlgorithm.{u}}
-    (hs : TowerCompatibility P A B) (T : ResolutionProblem.{u}) (hV : T.IsStandard) (hP : P T.dim)
+    (hs : TowerCompatibility P A B) (T : ResolutionProblem.{u}) (hV : T.Valid3) (hP : P T.dim)
     (Y : Scheme.{u}) (q : Y ⟶ Spec (CommRingCat.of T.base)) (h : Y ⟶ T.scheme)
     [AlgebraicGeometry.Smooth h] [AlgebraicGeometry.Surjective h] (hq : h ≫ T.structureMap2 = q)
-    (hV' : (T.pullbackAlong Y q h).IsStandard) (hP' : P (T.pullbackAlong Y q h).dim) :
+    (hV' : (T.pullbackAlong Y q h).Valid3) (hP' : P (T.pullbackAlong Y q h).dim) :
     IsSequencePullback h (A (T.pullbackAlong Y q h)).toBlowupSequence2 (A T).toBlowupSequence2 := by
   exact hs.dimStep T hV hP Y q h hq (T.pullbackAlong Y q h).boundary
     (ResolutionProblem.BoundaryEquiv.refl2 _) hV' hP'
 
 theorem TowerCompatibility.field_extension_pullback {P : ℕ → Prop} {A B : ResolutionAlgorithm.{u}}
-    (hs : TowerCompatibility P A B) (T : ResolutionProblem.{u}) (hV : T.IsStandard) (hP : P T.dim)
+    (hs : TowerCompatibility P A B) (T : ResolutionProblem.{u}) (hV : T.Valid3) (hP : P T.dim)
     (L : Type u) [Field L] [CharZero L] (f : T.base →+* L)
-    (hV' : (T.baseChange2 L f).IsStandard) (hP' : P (T.baseChange2 L f).dim) :
+    (hV' : (T.baseChange2 L f).Valid3) (hP' : P (T.baseChange2 L f).dim) :
     isPullbackAfterOmittingEmptyCenters (pullback.fst T.structureMap2 (fieldSpecMap T.base L f))
       (A (T.baseChange2 L f)).toBlowupSequence2 (A T).toBlowupSequence2 := by
   exact hs.base_change T hV hP L f (T.baseChange2 L f).boundary
@@ -430,8 +430,8 @@ theorem TowerCompatibility.field_extension_pullback {P : ℕ → Prop} {A B : Re
 
 theorem TowerCompatibility.field_extension_stagewise_pullback {P : ℕ → Prop}
     {A B : ResolutionAlgorithm.{u}} (hs : TowerCompatibility P A B) (T : ResolutionProblem.{u})
-    (hV : T.IsStandard) (hP : P T.dim) (L : Type u) [Field L] [CharZero L] (f : T.base →+* L)
-    (hV' : (T.baseChange2 L f).IsStandard) (hP' : P (T.baseChange2 L f).dim) :
+    (hV : T.Valid3) (hP : P T.dim) (L : Type u) [Field L] [CharZero L] (f : T.base →+* L)
+    (hV' : (T.baseChange2 L f).Valid3) (hP' : P (T.baseChange2 L f).dim) :
     IsSequencePullback (pullback.fst T.structureMap2 (fieldSpecMap T.base L f))
       (A (T.baseChange2 L f)).toBlowupSequence2 (A T).toBlowupSequence2 := by
   exact hs.fieldExtension T hV hP L f (T.baseChange2 L f).boundary
@@ -439,16 +439,16 @@ theorem TowerCompatibility.field_extension_stagewise_pullback {P : ℕ → Prop}
 
 structure ResolutionTowerSpec (P : ℕ → Prop) (A B : ResolutionAlgorithm.{u}) : Prop
     extends TowerCompatibility P A B where
-  standardStep : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim →
+  standardStep : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim →
     orderLocus ((A T).ideal (A T).toBlowupSequence2.length) T.mult = ∅
-  standardCompat2 : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim →
+  standardCompat2 : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim →
     ∀ t, t < (A T).toBlowupSequence2.length →
-      ∃ J : ((A T).toBlowupSequence2.modelOver t).IdealSheafData,
+      ∃ J : ((A T).toBlowupSequence2.obj2 t).IdealSheafData,
         SupportContainsNoComponent J ∧
-        (∀ x : ↥((A T).toBlowupSequence2.modelOver t), x ∉ (A T).boundarySupport t →
-          ∃ V : ((A T).toBlowupSequence2.modelOver t).Opens, x ∈ V ∧
+        (∀ x : ↥((A T).toBlowupSequence2.obj2 t), x ∉ (A T).boundarySupport t →
+          ∃ V : ((A T).toBlowupSequence2.obj2 t).Opens, x ∈ V ∧
             J.comap V.ι = ((A T).ideal t).comap V.ι) ∧
-        CenterCondition ((A T).toBlowupSequence2.modelOver t) ((A T).stageStructureMap t) J T.mult
+        CenterCondition ((A T).toBlowupSequence2.obj2 t) ((A T).stageStructureMap t) J T.mult
           ((A T).boundarySupport t) ((A T).toBlowupSequence2.center t)
 
 theorem resolution_spec_of_no_dimension (P : ℕ → Prop) (hP : ∀ n, ¬ P n)
@@ -465,67 +465,67 @@ theorem ResolutionTowerSpec.mono {P : ℕ → Prop} {A B : ResolutionAlgorithm.{
     fun T hV hQ => hs.standardCompat2 T hV (hQP _ hQ)⟩
 
 structure BoundedOrderTowerCompatibility (P : ℕ → Prop) (A B : ResolutionAlgorithm.{u}) : Prop where
-  cert : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim → T.OrderBoundedByMult →
+  cert : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim → T.OrderBoundedByMult →
     ∀ i, i < (A T).toBlowupSequence2.length →
-      AuxiliaryCenterCondition ((A T).toBlowupSequence2.modelOver i) ((A T).stageStructureMap i) ((A T).ideal i) T.mult
+      AuxiliaryCenterCondition ((A T).toBlowupSequence2.obj2 i) ((A T).stageStructureMap i) ((A T).ideal i) T.mult
         ((A T).boundarySupport i) ((A T).toBlowupSequence2.center i)
-  base_change : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim → T.OrderBoundedByMult →
+  base_change : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim → T.OrderBoundedByMult →
     ∀ (L : Type u) [Field L] [CharZero L] (f : T.base →+* L)
       (E' : List (T.baseChange2 L f).scheme.IdealSheafData),
       ResolutionProblem.BoundaryEquiv (T.baseChange2 L f).boundary E' →
-      ((T.baseChange2 L f).withBoundary E').IsStandard →
+      ((T.baseChange2 L f).withBoundary E').Valid3 →
       P ((T.baseChange2 L f).withBoundary E').dim →
       ((T.baseChange2 L f).withBoundary E').OrderBoundedByMult →
       isPullbackAfterOmittingEmptyCenters (pullback.fst T.structureMap2 (fieldSpecMap T.base L f))
         (A ((T.baseChange2 L f).withBoundary E')).toBlowupSequence2 (A T).toBlowupSequence2
-  fieldExtension : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim → T.OrderBoundedByMult →
+  fieldExtension : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim → T.OrderBoundedByMult →
     ∀ (L : Type u) [Field L] [CharZero L] (f : T.base →+* L)
       (E' : List (T.baseChange2 L f).scheme.IdealSheafData),
       ResolutionProblem.BoundaryEquiv (T.baseChange2 L f).boundary E' →
-      ((T.baseChange2 L f).withBoundary E').IsStandard →
+      ((T.baseChange2 L f).withBoundary E').Valid3 →
       P ((T.baseChange2 L f).withBoundary E').dim →
       ((T.baseChange2 L f).withBoundary E').OrderBoundedByMult →
       IsSequencePullback (pullback.fst T.structureMap2 (fieldSpecMap T.base L f))
         (A ((T.baseChange2 L f).withBoundary E')).toBlowupSequence2 (A T).toBlowupSequence2
-  pushforward : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim → T.OrderBoundedByMult →
+  pushforward : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim → T.OrderBoundedByMult →
     T.boundary = [] → T.mult = 1 →
     ∀ (Y : Scheme.{u}) (q : Y ⟶ Spec (CommRingCat.of T.base)) (e : Y ⟶ T.scheme)
       [AlgebraicGeometry.IsClosedImmersion e], e ≫ T.structureMap2 = q →
       IsSmoothEffectiveCartierDivisor T.structureMap2 (Scheme.Hom.ker e) →
     ∀ J : Y.IdealSheafData,
-      (T.subst Y q J ([] : List Y.IdealSheafData)).IsStandard →
+      (T.subst Y q J ([] : List Y.IdealSheafData)).Valid3 →
       (T.subst Y q J ([] : List Y.IdealSheafData)).dim < T.dim →
       T.ideal = pushforwardIdeal e J →
       IsSequencePushforward e (B (T.subst Y q J ([] : List Y.IdealSheafData))).toBlowupSequence2
         (A T).toBlowupSequence2
-  order_le : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim → T.OrderBoundedByMult →
+  order_le : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim → T.OrderBoundedByMult →
     ∀ i, i ≤ (A T).toBlowupSequence2.length →
-      ∀ x : ↥((A T).toBlowupSequence2.modelOver i), orderAt ((A T).ideal i) x ≤ (T.mult : ℕ∞)
-  center_nonempty : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim → T.OrderBoundedByMult →
+      ∀ x : ↥((A T).toBlowupSequence2.obj2 i), orderAt ((A T).ideal i) x ≤ (T.mult : ℕ∞)
+  center_nonempty : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim → T.OrderBoundedByMult →
     ∀ i, i < (A T).toBlowupSequence2.length →
-      (((A T).toBlowupSequence2.center i).support : Set ↥((A T).toBlowupSequence2.modelOver i)).Nonempty
-  output_satisfies_requirement : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim → T.OrderBoundedByMult → (A T).isResolved
-  smoothPullback : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim → T.OrderBoundedByMult →
+      (((A T).toBlowupSequence2.center i).support : Set ↥((A T).toBlowupSequence2.obj2 i)).Nonempty
+  output_satisfies_requirement : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim → T.OrderBoundedByMult → (A T).isResolved
+  smoothPullback : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim → T.OrderBoundedByMult →
     ∀ (Y : Scheme.{u}) (q : Y ⟶ Spec (CommRingCat.of T.base)) (h : Y ⟶ T.scheme)
       [AlgebraicGeometry.Smooth h], h ≫ T.structureMap2 = q →
     ∀ E' : List Y.IdealSheafData,
       ResolutionProblem.BoundaryEquiv (T.pullbackAlong Y q h).boundary E' →
-      ((T.pullbackAlong Y q h).withBoundary E').IsStandard →
+      ((T.pullbackAlong Y q h).withBoundary E').Valid3 →
       P ((T.pullbackAlong Y q h).withBoundary E').dim →
       ((T.pullbackAlong Y q h).withBoundary E').OrderBoundedByMult →
       isPullbackAfterOmittingEmptyCenters h (A ((T.pullbackAlong Y q h).withBoundary E')).toBlowupSequence2
         (A T).toBlowupSequence2
-  dimStep : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim → T.OrderBoundedByMult →
+  dimStep : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim → T.OrderBoundedByMult →
     ∀ (Y : Scheme.{u}) (q : Y ⟶ Spec (CommRingCat.of T.base)) (h : Y ⟶ T.scheme)
       [AlgebraicGeometry.Smooth h] [AlgebraicGeometry.Surjective h], h ≫ T.structureMap2 = q →
     ∀ E' : List Y.IdealSheafData,
       ResolutionProblem.BoundaryEquiv (T.pullbackAlong Y q h).boundary E' →
-      ((T.pullbackAlong Y q h).withBoundary E').IsStandard →
+      ((T.pullbackAlong Y q h).withBoundary E').Valid3 →
       P ((T.pullbackAlong Y q h).withBoundary E').dim →
       ((T.pullbackAlong Y q h).withBoundary E').OrderBoundedByMult →
       IsSequencePullback h (A ((T.pullbackAlong Y q h).withBoundary E')).toBlowupSequence2
         (A T).toBlowupSequence2
-  invariance : ∀ T : ResolutionProblem.{u}, T.IsStandard → P T.dim → T.OrderBoundedByMult →
+  invariance : ∀ T : ResolutionProblem.{u}, T.Valid3 → P T.dim → T.OrderBoundedByMult →
     orderLocus T.ideal T.mult = ∅ → (A T).toBlowupSequence2.length = 0
 
 theorem bounded_order_compat_of_no_dimension (P : ℕ → Prop) (hP : ∀ n, ¬ P n)
@@ -542,8 +542,8 @@ theorem BoundedOrderTowerCompatibility.mono {P : ℕ → Prop} {A B : Resolution
     exact hs.base_change T hV (hQP _ hQ) hO L f E' hBoundaryEquiv hV' (hQP _ hQ') hOrderBound11
   · intro T hV hQ hO L _ _ f E' hBoundaryEquiv hV' hQ' hOrderBound11
     exact hs.fieldExtension T hV (hQP _ hQ) hO L f E' hBoundaryEquiv hV' (hQP _ hQ') hOrderBound11
-  · intro T hV hQ hO hb hm Y q e _ hq hs2 J hV' hdim hComapEq8
-    exact hs.pushforward T hV (hQP _ hQ) hO hb hm Y q e hq hs2 J hV' hdim hComapEq8
+  · intro T hV hQ hO hb hm Y q e _ hq hqSpec J hV' hdim hComapEq8
+    exact hs.pushforward T hV (hQP _ hQ) hO hb hm Y q e hq hqSpec J hV' hdim hComapEq8
   · intro T hV hQ hO
     exact hs.order_le T hV (hQP _ hQ) hO
   · intro T hV hQ hO
@@ -558,30 +558,30 @@ theorem BoundedOrderTowerCompatibility.mono {P : ℕ → Prop} {A B : Resolution
     exact hs.invariance T hV (hQP _ hQ) hO
 
 theorem BoundedOrderTowerCompatibility.smooth_pullback {P : ℕ → Prop} {A B : ResolutionAlgorithm.{u}}
-    (hs : BoundedOrderTowerCompatibility P A B) (T : ResolutionProblem.{u}) (hV : T.IsStandard) (hP : P T.dim)
+    (hs : BoundedOrderTowerCompatibility P A B) (T : ResolutionProblem.{u}) (hV : T.Valid3) (hP : P T.dim)
     (hO : T.OrderBoundedByMult) (Y : Scheme.{u}) (q : Y ⟶ Spec (CommRingCat.of T.base))
     (h : Y ⟶ T.scheme) [AlgebraicGeometry.Smooth h] (hq : h ≫ T.structureMap2 = q)
-    (hV' : (T.pullbackAlong Y q h).IsStandard) (hP' : P (T.pullbackAlong Y q h).dim)
+    (hV' : (T.pullbackAlong Y q h).Valid3) (hP' : P (T.pullbackAlong Y q h).dim)
     (hOrderBound11 : (T.pullbackAlong Y q h).OrderBoundedByMult) :
     isPullbackAfterOmittingEmptyCenters h (A (T.pullbackAlong Y q h)).toBlowupSequence2 (A T).toBlowupSequence2 := by
   exact hs.smoothPullback T hV hP hO Y q h hq (T.pullbackAlong Y q h).boundary
     (ResolutionProblem.BoundaryEquiv.refl2 _) hV' hP' hOrderBound11
 
 theorem BoundedOrderTowerCompatibility.surjective_smooth_pullback {P : ℕ → Prop} {A B : ResolutionAlgorithm.{u}}
-    (hs : BoundedOrderTowerCompatibility P A B) (T : ResolutionProblem.{u}) (hV : T.IsStandard) (hP : P T.dim)
+    (hs : BoundedOrderTowerCompatibility P A B) (T : ResolutionProblem.{u}) (hV : T.Valid3) (hP : P T.dim)
     (hO : T.OrderBoundedByMult) (Y : Scheme.{u}) (q : Y ⟶ Spec (CommRingCat.of T.base))
     (h : Y ⟶ T.scheme) [AlgebraicGeometry.Smooth h] [AlgebraicGeometry.Surjective h]
     (hq : h ≫ T.structureMap2 = q)
-    (hV' : (T.pullbackAlong Y q h).IsStandard) (hP' : P (T.pullbackAlong Y q h).dim)
+    (hV' : (T.pullbackAlong Y q h).Valid3) (hP' : P (T.pullbackAlong Y q h).dim)
     (hOrderBound11 : (T.pullbackAlong Y q h).OrderBoundedByMult) :
     IsSequencePullback h (A (T.pullbackAlong Y q h)).toBlowupSequence2 (A T).toBlowupSequence2 := by
   exact hs.dimStep T hV hP hO Y q h hq (T.pullbackAlong Y q h).boundary
     (ResolutionProblem.BoundaryEquiv.refl2 _) hV' hP' hOrderBound11
 
 theorem BoundedOrderTowerCompatibility.field_extension_pullback {P : ℕ → Prop} {A B : ResolutionAlgorithm.{u}}
-    (hs : BoundedOrderTowerCompatibility P A B) (T : ResolutionProblem.{u}) (hV : T.IsStandard) (hP : P T.dim)
+    (hs : BoundedOrderTowerCompatibility P A B) (T : ResolutionProblem.{u}) (hV : T.Valid3) (hP : P T.dim)
     (hO : T.OrderBoundedByMult) (L : Type u) [Field L] [CharZero L] (f : T.base →+* L)
-    (hV' : (T.baseChange2 L f).IsStandard) (hP' : P (T.baseChange2 L f).dim)
+    (hV' : (T.baseChange2 L f).Valid3) (hP' : P (T.baseChange2 L f).dim)
     (hOrderBound11 : (T.baseChange2 L f).OrderBoundedByMult) :
     isPullbackAfterOmittingEmptyCenters (pullback.fst T.structureMap2 (fieldSpecMap T.base L f))
       (A (T.baseChange2 L f)).toBlowupSequence2 (A T).toBlowupSequence2 := by
@@ -589,9 +589,9 @@ theorem BoundedOrderTowerCompatibility.field_extension_pullback {P : ℕ → Pro
     (ResolutionProblem.BoundaryEquiv.refl2 _) hV' hP' hOrderBound11
 
 theorem BoundedOrderTowerCompatibility.field_extension_stagewise_pullback {P : ℕ → Prop} {A B : ResolutionAlgorithm.{u}}
-    (hs : BoundedOrderTowerCompatibility P A B) (T : ResolutionProblem.{u}) (hV : T.IsStandard) (hP : P T.dim)
+    (hs : BoundedOrderTowerCompatibility P A B) (T : ResolutionProblem.{u}) (hV : T.Valid3) (hP : P T.dim)
     (hO : T.OrderBoundedByMult) (L : Type u) [Field L] [CharZero L] (f : T.base →+* L)
-    (hV' : (T.baseChange2 L f).IsStandard) (hP' : P (T.baseChange2 L f).dim)
+    (hV' : (T.baseChange2 L f).Valid3) (hP' : P (T.baseChange2 L f).dim)
     (hOrderBound11 : (T.baseChange2 L f).OrderBoundedByMult) :
     IsSequencePullback (pullback.fst T.structureMap2 (fieldSpecMap T.base L f))
       (A (T.baseChange2 L f)).toBlowupSequence2 (A T).toBlowupSequence2 := by
@@ -599,47 +599,47 @@ theorem BoundedOrderTowerCompatibility.field_extension_stagewise_pullback {P : �
     (ResolutionProblem.BoundaryEquiv.refl2 _) hV' hP' hOrderBound11
 
 structure BoundaryPrefixCompatibility (P : ℕ → Prop) (j : ℕ) (A B : ResolutionAlgorithm.{u}) : Prop where
-  base_change : ∀ (T : ResolutionProblem.{u}) (hV : T.IsStandard), P T.dim → T.OrderBoundedByMult →
+  base_change : ∀ (T : ResolutionProblem.{u}) (hV : T.Valid3), P T.dim → T.OrderBoundedByMult →
     T.DifferentialPowerCondition hV.locallyOfFiniteType → j < T.boundary.length →
     ∀ (L : Type u) [Field L] [CharZero L] (f : T.base →+* L)
       (E' : List (T.baseChange2 L f).scheme.IdealSheafData),
       ResolutionProblem.BoundaryEquiv (T.baseChange2 L f).boundary E' →
       E'.take (j + 1) = (T.baseChange2 L f).boundary.take (j + 1) →
-    ∀ hV' : ((T.baseChange2 L f).withBoundary E').IsStandard,
+    ∀ hV' : ((T.baseChange2 L f).withBoundary E').Valid3,
       P ((T.baseChange2 L f).withBoundary E').dim →
       ((T.baseChange2 L f).withBoundary E').OrderBoundedByMult →
       ((T.baseChange2 L f).withBoundary E').DifferentialPowerCondition hV'.locallyOfFiniteType →
       j < ((T.baseChange2 L f).withBoundary E').boundary.length →
       isPullbackAfterOmittingEmptyCenters (pullback.fst T.structureMap2 (fieldSpecMap T.base L f))
         (A ((T.baseChange2 L f).withBoundary E')).toBlowupSequence2 (A T).toBlowupSequence2
-  fieldExtension : ∀ (T : ResolutionProblem.{u}) (hV : T.IsStandard), P T.dim → T.OrderBoundedByMult →
+  fieldExtension : ∀ (T : ResolutionProblem.{u}) (hV : T.Valid3), P T.dim → T.OrderBoundedByMult →
     T.DifferentialPowerCondition hV.locallyOfFiniteType → j < T.boundary.length →
     ∀ (L : Type u) [Field L] [CharZero L] (f : T.base →+* L)
       (E' : List (T.baseChange2 L f).scheme.IdealSheafData),
       ResolutionProblem.BoundaryEquiv (T.baseChange2 L f).boundary E' →
       E'.take (j + 1) = (T.baseChange2 L f).boundary.take (j + 1) →
-    ∀ hV' : ((T.baseChange2 L f).withBoundary E').IsStandard,
+    ∀ hV' : ((T.baseChange2 L f).withBoundary E').Valid3,
       P ((T.baseChange2 L f).withBoundary E').dim →
       ((T.baseChange2 L f).withBoundary E').OrderBoundedByMult →
       ((T.baseChange2 L f).withBoundary E').DifferentialPowerCondition hV'.locallyOfFiniteType →
       j < ((T.baseChange2 L f).withBoundary E').boundary.length →
       IsSequencePullback (pullback.fst T.structureMap2 (fieldSpecMap T.base L f))
         (A ((T.baseChange2 L f).withBoundary E')).toBlowupSequence2 (A T).toBlowupSequence2
-  order_le : ∀ (T : ResolutionProblem.{u}) (hV : T.IsStandard), P T.dim → T.OrderBoundedByMult →
+  order_le : ∀ (T : ResolutionProblem.{u}) (hV : T.Valid3), P T.dim → T.OrderBoundedByMult →
     T.DifferentialPowerCondition hV.locallyOfFiniteType → j < T.boundary.length →
     ∀ i, i ≤ (A T).toBlowupSequence2.length →
-      ∀ x : ↥((A T).toBlowupSequence2.modelOver i), orderAt ((A T).ideal i) x ≤ (T.mult : ℕ∞)
-  center_nonempty : ∀ (T : ResolutionProblem.{u}) (hV : T.IsStandard), P T.dim → T.OrderBoundedByMult →
+      ∀ x : ↥((A T).toBlowupSequence2.obj2 i), orderAt ((A T).ideal i) x ≤ (T.mult : ℕ∞)
+  center_nonempty : ∀ (T : ResolutionProblem.{u}) (hV : T.Valid3), P T.dim → T.OrderBoundedByMult →
     T.DifferentialPowerCondition hV.locallyOfFiniteType → j < T.boundary.length →
     ∀ i, i < (A T).toBlowupSequence2.length →
-      (((A T).toBlowupSequence2.center i).support : Set ↥((A T).toBlowupSequence2.modelOver i)).Nonempty
-  pushforward : ∀ (T : ResolutionProblem.{u}) (hV : T.IsStandard), P T.dim → T.OrderBoundedByMult →
+      (((A T).toBlowupSequence2.center i).support : Set ↥((A T).toBlowupSequence2.obj2 i)).Nonempty
+  pushforward : ∀ (T : ResolutionProblem.{u}) (hV : T.Valid3), P T.dim → T.OrderBoundedByMult →
     T.DifferentialPowerCondition hV.locallyOfFiniteType → ∀ hj : j < T.boundary.length, T.mult = 1 →
     ∀ J : (T.boundary.get ⟨j, hj⟩).subscheme.IdealSheafData,
       (T.subst (T.boundary.get ⟨j, hj⟩).subscheme
           ((T.boundary.get ⟨j, hj⟩).subschemeι ≫ T.structureMap2) J
           ((T.boundary.eraseIdx j).map
-            (fun D => D.comap (T.boundary.get ⟨j, hj⟩).subschemeι))).IsStandard →
+            (fun D => D.comap (T.boundary.get ⟨j, hj⟩).subschemeι))).Valid3 →
       (T.subst (T.boundary.get ⟨j, hj⟩).subscheme
           ((T.boundary.get ⟨j, hj⟩).subschemeι ≫ T.structureMap2) J
           ((T.boundary.eraseIdx j).map
@@ -651,25 +651,25 @@ structure BoundaryPrefixCompatibility (P : ℕ → Prop) (j : ℕ) (A B : Resolu
             ((T.boundary.eraseIdx j).map
               (fun D => D.comap (T.boundary.get ⟨j, hj⟩).subschemeι)))).toBlowupSequence2
         (A T).toBlowupSequence2
-  shape : ∀ (T : ResolutionProblem.{u}) (hV : T.IsStandard), P T.dim → T.OrderBoundedByMult →
+  shape : ∀ (T : ResolutionProblem.{u}) (hV : T.Valid3), P T.dim → T.OrderBoundedByMult →
     T.DifferentialPowerCondition hV.locallyOfFiniteType → ∀ hj : j < T.boundary.length,
-    ∃ (D : ∀ t : ℕ, ((A T).toBlowupSequence2.modelOver t).IdealSheafData) (b : Bool),
+    ∃ (D : ∀ t : ℕ, ((A T).toBlowupSequence2.obj2 t).IdealSheafData) (b : Bool),
       (∀ t ≤ (A T).toBlowupSequence2.length, IsSmoothEffectiveCartierDivisor ((A T).stageStructureMap t) (D t)) ∧
       D 0 = (T.boundary.get ⟨j, hj⟩).comap (A T).toBlowupSequence2.isoZero.hom ∧
       (∀ t < (A T).toBlowupSequence2.length,
-        (((A T).toBlowupSequence2.center t).support : Set ↥((A T).toBlowupSequence2.modelOver t)) ⊆
-          (((D t).support : Set ↥((A T).toBlowupSequence2.modelOver t)))) ∧
+        (((A T).toBlowupSequence2.center t).support : Set ↥((A T).toBlowupSequence2.obj2 t)) ⊆
+          (((D t).support : Set ↥((A T).toBlowupSequence2.obj2 t)))) ∧
       (b = true →
         0 < (A T).toBlowupSequence2.length ∧
         IsOpen ((D 0).subschemeι.base ⁻¹'
-          ((((A T).toBlowupSequence2.center 0).support : Set ↥((A T).toBlowupSequence2.modelOver 0)))) ∧
+          ((((A T).toBlowupSequence2.center 0).support : Set ↥((A T).toBlowupSequence2.obj2 0)))) ∧
         D 1 = (D 0).comap ((A T).toBlowupSequence2.stepMap2 0)) ∧
       (∀ t < (A T).toBlowupSequence2.length, ¬ (b = true ∧ t = 0) →
         D (t + 1) = strictTransformIdeal ((A T).toBlowupSequence2.stepMap2 t)
           ((A T).toBlowupSequence2.center t) (D t)) ∧
       (orderLocus (A T).finalIdeal T.mult ∩
         (((D (A T).toBlowupSequence2.length).support :
-          Set ↥((A T).toBlowupSequence2.modelOver (A T).toBlowupSequence2.length)))) = ∅ ∧
+          Set ↥((A T).toBlowupSequence2.obj2 (A T).toBlowupSequence2.length)))) = ∅ ∧
       (∀ t < (A T).toBlowupSequence2.length, ¬ (b = true ∧ t = 0) →
         ∃ J : (D t).subscheme.IdealSheafData,
           SupportContainsNoComponent J ∧
@@ -680,35 +680,35 @@ structure BoundaryPrefixCompatibility (P : ℕ → Prop) (j : ℕ) (A B : Resolu
           CenterCondition (D t).subscheme ((D t).subschemeι ≫ (A T).stageStructureMap t) J T.mult
             ((D t).subschemeι.base ⁻¹' (A T).boundarySupportExcept j t)
             (((A T).toBlowupSequence2.center t).comap (D t).subschemeι))
-  smoothPullback : ∀ (T : ResolutionProblem.{u}) (hV : T.IsStandard), P T.dim → T.OrderBoundedByMult →
+  smoothPullback : ∀ (T : ResolutionProblem.{u}) (hV : T.Valid3), P T.dim → T.OrderBoundedByMult →
     T.DifferentialPowerCondition hV.locallyOfFiniteType → j < T.boundary.length →
     ∀ (Y : Scheme.{u}) (q : Y ⟶ Spec (CommRingCat.of T.base)) (h : Y ⟶ T.scheme)
       [AlgebraicGeometry.Smooth h], h ≫ T.structureMap2 = q →
     ∀ E' : List Y.IdealSheafData,
       ResolutionProblem.BoundaryEquiv (T.pullbackAlong Y q h).boundary E' →
       E'.take (j + 1) = (T.pullbackAlong Y q h).boundary.take (j + 1) →
-    ∀ hV' : ((T.pullbackAlong Y q h).withBoundary E').IsStandard,
+    ∀ hV' : ((T.pullbackAlong Y q h).withBoundary E').Valid3,
       P ((T.pullbackAlong Y q h).withBoundary E').dim →
       ((T.pullbackAlong Y q h).withBoundary E').OrderBoundedByMult →
       ((T.pullbackAlong Y q h).withBoundary E').DifferentialPowerCondition hV'.locallyOfFiniteType →
       j < ((T.pullbackAlong Y q h).withBoundary E').boundary.length →
       isPullbackAfterOmittingEmptyCenters h (A ((T.pullbackAlong Y q h).withBoundary E')).toBlowupSequence2
         (A T).toBlowupSequence2
-  dimStep : ∀ (T : ResolutionProblem.{u}) (hV : T.IsStandard), P T.dim → T.OrderBoundedByMult →
+  dimStep : ∀ (T : ResolutionProblem.{u}) (hV : T.Valid3), P T.dim → T.OrderBoundedByMult →
     T.DifferentialPowerCondition hV.locallyOfFiniteType → j < T.boundary.length →
     ∀ (Y : Scheme.{u}) (q : Y ⟶ Spec (CommRingCat.of T.base)) (h : Y ⟶ T.scheme)
       [AlgebraicGeometry.Smooth h] [AlgebraicGeometry.Surjective h], h ≫ T.structureMap2 = q →
     ∀ E' : List Y.IdealSheafData,
       ResolutionProblem.BoundaryEquiv (T.pullbackAlong Y q h).boundary E' →
       E'.take (j + 1) = (T.pullbackAlong Y q h).boundary.take (j + 1) →
-    ∀ hV' : ((T.pullbackAlong Y q h).withBoundary E').IsStandard,
+    ∀ hV' : ((T.pullbackAlong Y q h).withBoundary E').Valid3,
       P ((T.pullbackAlong Y q h).withBoundary E').dim →
       ((T.pullbackAlong Y q h).withBoundary E').OrderBoundedByMult →
       ((T.pullbackAlong Y q h).withBoundary E').DifferentialPowerCondition hV'.locallyOfFiniteType →
       j < ((T.pullbackAlong Y q h).withBoundary E').boundary.length →
       IsSequencePullback h (A ((T.pullbackAlong Y q h).withBoundary E')).toBlowupSequence2
         (A T).toBlowupSequence2
-  invariance : ∀ (T : ResolutionProblem.{u}) (hV : T.IsStandard), P T.dim →
+  invariance : ∀ (T : ResolutionProblem.{u}) (hV : T.Valid3), P T.dim →
     T.OrderBoundedByMult → T.DifferentialPowerCondition hV.locallyOfFiniteType → j < T.boundary.length →
     orderLocus T.ideal T.mult = ∅ → (A T).toBlowupSequence2.length = 0
 
@@ -744,11 +744,11 @@ theorem BoundaryPrefixCompatibility.mono {P : ℕ → Prop} {j : ℕ} {A B : Res
 
 theorem BoundaryPrefixCompatibility.smooth_pullback {P : ℕ → Prop} {j : ℕ}
     {A B : ResolutionAlgorithm.{u}} (hs : BoundaryPrefixCompatibility P j A B) (T : ResolutionProblem.{u})
-    (hV : T.IsStandard) (hP : P T.dim) (hO : T.OrderBoundedByMult)
+    (hV : T.Valid3) (hP : P T.dim) (hO : T.OrderBoundedByMult)
     (hD : T.DifferentialPowerCondition hV.locallyOfFiniteType) (hj : j < T.boundary.length)
     (Y : Scheme.{u}) (q : Y ⟶ Spec (CommRingCat.of T.base)) (h : Y ⟶ T.scheme)
     [AlgebraicGeometry.Smooth h] (hq : h ≫ T.structureMap2 = q)
-    (hV' : (T.pullbackAlong Y q h).IsStandard) (hP' : P (T.pullbackAlong Y q h).dim)
+    (hV' : (T.pullbackAlong Y q h).Valid3) (hP' : P (T.pullbackAlong Y q h).dim)
     (hOrderBound11 : (T.pullbackAlong Y q h).OrderBoundedByMult)
     (hD' : (T.pullbackAlong Y q h).DifferentialPowerCondition hV'.locallyOfFiniteType)
     (hj' : j < (T.pullbackAlong Y q h).boundary.length) :
@@ -758,11 +758,11 @@ theorem BoundaryPrefixCompatibility.smooth_pullback {P : ℕ → Prop} {j : ℕ}
 
 theorem BoundaryPrefixCompatibility.surjective_smooth_pullback {P : ℕ → Prop} {j : ℕ}
     {A B : ResolutionAlgorithm.{u}} (hs : BoundaryPrefixCompatibility P j A B) (T : ResolutionProblem.{u})
-    (hV : T.IsStandard) (hP : P T.dim) (hO : T.OrderBoundedByMult)
+    (hV : T.Valid3) (hP : P T.dim) (hO : T.OrderBoundedByMult)
     (hD : T.DifferentialPowerCondition hV.locallyOfFiniteType) (hj : j < T.boundary.length)
     (Y : Scheme.{u}) (q : Y ⟶ Spec (CommRingCat.of T.base)) (h : Y ⟶ T.scheme)
     [AlgebraicGeometry.Smooth h] [AlgebraicGeometry.Surjective h] (hq : h ≫ T.structureMap2 = q)
-    (hV' : (T.pullbackAlong Y q h).IsStandard) (hP' : P (T.pullbackAlong Y q h).dim)
+    (hV' : (T.pullbackAlong Y q h).Valid3) (hP' : P (T.pullbackAlong Y q h).dim)
     (hOrderBound11 : (T.pullbackAlong Y q h).OrderBoundedByMult)
     (hD' : (T.pullbackAlong Y q h).DifferentialPowerCondition hV'.locallyOfFiniteType)
     (hj' : j < (T.pullbackAlong Y q h).boundary.length) :
@@ -772,10 +772,10 @@ theorem BoundaryPrefixCompatibility.surjective_smooth_pullback {P : ℕ → Prop
 
 theorem BoundaryPrefixCompatibility.field_extension_pullback {P : ℕ → Prop} {j : ℕ}
     {A B : ResolutionAlgorithm.{u}} (hs : BoundaryPrefixCompatibility P j A B) (T : ResolutionProblem.{u})
-    (hV : T.IsStandard) (hP : P T.dim) (hO : T.OrderBoundedByMult)
+    (hV : T.Valid3) (hP : P T.dim) (hO : T.OrderBoundedByMult)
     (hD : T.DifferentialPowerCondition hV.locallyOfFiniteType) (hj : j < T.boundary.length)
     (L : Type u) [Field L] [CharZero L] (f : T.base →+* L)
-    (hV' : (T.baseChange2 L f).IsStandard) (hP' : P (T.baseChange2 L f).dim)
+    (hV' : (T.baseChange2 L f).Valid3) (hP' : P (T.baseChange2 L f).dim)
     (hOrderBound11 : (T.baseChange2 L f).OrderBoundedByMult)
     (hD' : (T.baseChange2 L f).DifferentialPowerCondition hV'.locallyOfFiniteType)
     (hj' : j < (T.baseChange2 L f).boundary.length) :
@@ -786,10 +786,10 @@ theorem BoundaryPrefixCompatibility.field_extension_pullback {P : ℕ → Prop} 
 
 theorem BoundaryPrefixCompatibility.field_extension_stagewise_pullback {P : ℕ → Prop} {j : ℕ}
     {A B : ResolutionAlgorithm.{u}} (hs : BoundaryPrefixCompatibility P j A B) (T : ResolutionProblem.{u})
-    (hV : T.IsStandard) (hP : P T.dim) (hO : T.OrderBoundedByMult)
+    (hV : T.Valid3) (hP : P T.dim) (hO : T.OrderBoundedByMult)
     (hD : T.DifferentialPowerCondition hV.locallyOfFiniteType) (hj : j < T.boundary.length)
     (L : Type u) [Field L] [CharZero L] (f : T.base →+* L)
-    (hV' : (T.baseChange2 L f).IsStandard) (hP' : P (T.baseChange2 L f).dim)
+    (hV' : (T.baseChange2 L f).Valid3) (hP' : P (T.baseChange2 L f).dim)
     (hOrderBound11 : (T.baseChange2 L f).OrderBoundedByMult)
     (hD' : (T.baseChange2 L f).DifferentialPowerCondition hV'.locallyOfFiniteType)
     (hj' : j < (T.baseChange2 L f).boundary.length) :
@@ -803,8 +803,8 @@ structure BoundaryIndexShiftCompatibility (P : ℕ → Prop) (A : ℕ → Resolu
     ∀ hft : AlgebraicGeometry.LocallyOfFiniteType T.structureMap2, T.DifferentialPowerCondition hft →
     ∀ (E₁ E₂ E₁' E₂' : List T.scheme.IdealSheafData) (D : T.scheme.IdealSheafData),
       ResolutionProblem.BoundaryEquiv E₁ E₁' → ResolutionProblem.BoundaryEquiv E₂ E₂' →
-      (T.withBoundary (E₁ ++ D :: E₂)).IsStandard →
-      (T.withBoundary (E₁' ++ D :: E₂')).IsStandard →
+      (T.withBoundary (E₁ ++ D :: E₂)).Valid3 →
+      (T.withBoundary (E₁' ++ D :: E₂')).Valid3 →
       ((A E₁.length) (T.withBoundary (E₁ ++ D :: E₂))).toBlowupSequence2.IsSequenceIso
         ((A E₁'.length) (T.withBoundary (E₁' ++ D :: E₂'))).toBlowupSequence2
 
@@ -817,8 +817,8 @@ theorem BoundaryIndexShiftCompatibility.mono {P : ℕ → Prop} {A : ℕ → Res
     (hs : BoundaryIndexShiftCompatibility P A) (Q : ℕ → Prop) (hQP : ∀ n, Q n → P n) :
     BoundaryIndexShiftCompatibility Q A := by
   refine ⟨?_⟩
-  intro T hQAux hO hft hD E₁ E₂ E₁' E₂' D hBoundaryCompat2 hValidAux3 hV hV'
-  exact hs.shift T (hQP _ hQAux) hO hft hD E₁ E₂ E₁' E₂' D hBoundaryCompat2 hValidAux3 hV hV'
+  intro T hQAux hO hft hD E₁ E₂ E₁' E₂' D hBoundaryCompat hValidAux hV hV'
+  exact hs.shift T (hQP _ hQAux) hO hft hD E₁ E₂ E₁' E₂' D hBoundaryCompat hValidAux hV hV'
 
 def HasCenterCertificateOver (k : Type u) [Field k] (W : Scheme.{u}) (I : W.IdealSheafData) (m : ℕ)
     (Mem : Set ↥W) (Z : W.IdealSheafData) : Prop :=
@@ -852,9 +852,9 @@ theorem center_cert_mono_memory {k : Type u} [Field k] {W : Scheme.{u}}
   exact ⟨q, center_condition_mono hsub hq⟩
 
 theorem TowerCompatibility.has_center_certificate_at_stage {P : ℕ → Prop} {A B : ResolutionAlgorithm.{u}}
-    (hs : TowerCompatibility P A B) (T : ResolutionProblem.{u}) (hV : T.IsStandard) (hP : P T.dim)
+    (hs : TowerCompatibility P A B) (T : ResolutionProblem.{u}) (hV : T.Valid3) (hP : P T.dim)
     (t : ℕ) (ht : t < (A T).toBlowupSequence2.length) :
-    HasCenterCertificateOver T.base ((A T).toBlowupSequence2.modelOver t) ((A T).ideal t) T.mult
+    HasCenterCertificateOver T.base ((A T).toBlowupSequence2.obj2 t) ((A T).ideal t) T.mult
       ((A T).boundarySupport t) ((A T).toBlowupSequence2.center t) :=
   ⟨(A T).stageStructureMap t, hs.cert T hV hP t ht⟩
 

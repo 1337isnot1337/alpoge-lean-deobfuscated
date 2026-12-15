@@ -25,13 +25,13 @@ theorem eq_constant_of_simple_root {σ F : Type} [Field F] (P : Polynomial F) (f
   obtain ⟨k, hk⟩ := (P.map (algebraMap F (MvPowerSeries σ F))).binomExpansion a (f - a)
   rw [add_sub_cancel, Polynomial.eval_map, ← Polynomial.aeval_def, hP, Polynomial.derivative_map,
     heval, heval] at hk
-  have hfa2 : MvPowerSeries.constantCoeff (f - a) = 0 := by rw [map_sub, hconst, hc, sub_self]
+  have hConstSubZero : MvPowerSeries.constantCoeff (f - a) = 0 := by rw [map_sub, hconst, hc, sub_self]
   have hPc : P.eval c = 0 := by
-    simpa [hfa2, hconst] using (congrArg MvPowerSeries.constantCoeff hk).symm
+    simpa [hConstSubZero, hconst] using (congrArg MvPowerSeries.constantCoeff hk).symm
   set Q : MvPowerSeries σ F :=
     algebraMap F (MvPowerSeries σ F) (P.derivative.eval c) + k * (f - a) with hQ
   have hQUnit : IsUnit Q := by
-    rw [MvPowerSeries.isUnit_iff_constantCoeff, hQ, map_add, map_mul, hfa2, mul_zero, add_zero,
+    rw [MvPowerSeries.isUnit_iff_constantCoeff, hQ, map_add, map_mul, hConstSubZero, mul_zero, add_zero,
       hconst]
     exact hd.isUnit
   have hmul : (f - a) * Q = 0 := by

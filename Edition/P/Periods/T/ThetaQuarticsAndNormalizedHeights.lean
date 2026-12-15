@@ -34,7 +34,7 @@ theorem is_of_fin_order_ex_int_mul_sym {a b : RealCoordinatePair (Fin g)} (ha : 
   generalize l.1 ⬝ᵥ l'.2 - l.2 ⬝ᵥ l'.1 = z at e
   have e' : (i : ℂ) * (j * symplecticPairing3 a b) = z := by exact_mod_cast e
   have i0 : (i : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h₁
-  have hInvJNonneg : (j : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h₃
+  have hJNeZero : (j : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h₃
   convert is_of_fin_order_ex_rat (k * z / (i * j)) using 2
   push_cast
   rw [← e']
@@ -77,7 +77,7 @@ theorem thetaNull_pow_four_eq_sum (h : IsPeriodMatrix Ω) (M₀ : M ≠ 0) (hM :
           theta7 Ω (rationalToRealPair (a i + boundedToRationalPair b)) :=
           (theta_satisfies_addition_law h two_ne_zero).hSixProd
   have e := hc ![boundedToRationalPair r + boundedToRationalPair r, 0, 0, 0]
-  have cellsFromWires : ((2 : ℕ) : ℚ)⁻¹ • (boundedToRationalPair r + boundedToRationalPair r) = boundedToRationalPair
+  have hHalfSum : ((2 : ℕ) : ℚ)⁻¹ • (boundedToRationalPair r + boundedToRationalPair r) = boundedToRationalPair
     r := by
     rw [← two_smul ℚ, Nat.cast_ofNat, inv_smul_smul₀ two_ne_zero]
   have even : theta7 Ω (rationalToRealPair (-boundedToRationalPair r)) = theta7 Ω
@@ -96,7 +96,7 @@ theorem thetaNull_pow_four_eq_sum (h : IsPeriodMatrix Ω) (M₀ : M ≠ 0) (hM :
   simp only [zero, twisted_translate, real_symplectic_zero_right, zero_add, Complex.ofReal_zero, mul_zero,
     exp_pi_i_zero, one_mul,
     thetaNull_eight_eq_phase_mul h] at k'
-  simp only [Fin.sum_univ_four, Fin.prod_univ_four, cons_val, add_zero, cellsFromWires, add_sub_cancel_right,
+  simp only [Fin.sum_univ_four, Fin.prod_univ_four, cons_val, add_zero, hHalfSum, add_sub_cancel_right,
     zero_sub, even,
     zero_add, real, sum, k', Fintype.card_fin] at e
   refine ⟨_, s, t, fun d =>
@@ -164,13 +164,13 @@ theorem logHeight_le_of_local_bounds4 [Nonempty δ] {x : α → K} {y : β → K
     Finite.le_ciSup_of_le (f := fun b => v (y b)) b le_rfl
   refine (logHeight_le_of_absValue_bound hy (N := Fintype.card δ) (Nat.one_le_cast.2 Fintype.card_pos)
     (fun v a => ?_)
-    fun v hWitness a => ?_).trans (by gcongr; exact Real.log_le_self (by positivity))
+    fun v hvMem a => ?_).trans (by gcongr; exact Real.log_le_self (by positivity))
   · obtain ⟨b, k⟩ := h v (Fintype.card δ) (fun u f B hu k => (v.sum_le _ _).trans (by
       simpa using Finset.sum_le_card_nsmul Finset.univ _ B fun d _ =>
         (one v (hu d)).trans_le (k d))) (by positivity) a
     exact k.trans (by gcongr; exact up v b)
   · obtain ⟨b, k⟩ := h v 1 (fun u f B hu k => Finset.sum_induction_nonempty _ (v · ≤ 1 * B)
-      (fun s t a b => (hWitness s t).trans (max_le a b)) Finset.univ_nonempty fun d _ =>
+      (fun s t a b => (hvMem s t).trans (max_le a b)) Finset.univ_nonempty fun d _ =>
         (one v (hu d)).trans_le ((k d).trans_eq (one_mul _).symm)) zero_le_one a
     exact (k.trans_eq (one_mul _)).trans (up v b)
 

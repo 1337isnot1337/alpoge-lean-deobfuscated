@@ -1,0 +1,17 @@
+/- Reading edition
+Combines auxiliary estimates to obtain a uniform exponent controlling a bound for scaled
+coordinate powers associated with two data sets of bounded dimension.
+-/
+
+import P.AdditionalResults.H.HeightDecreaseAssembly
+import P.AdditionalResults.F.FieldEnlargementAndRootPolynomials
+import P.AdditionalResults.V.ValuationBoundsUnderEmbeddings
+import P.AdditionalResults.A.AckermannBoundsForGrowthParameters
+set_option autoImplicit false
+
+open ValuationHeights3.AlgebraicDependenceBounds in
+theorem DynamicalHeightDescent.cellsFromWires : DynamicalHeightDescent.HeightDecreaseStatement := fun _ _ _ _ _ hBase o hEntrywise lo =>
+  DynamicalHeightDescent.Z.exists_invertible_active_keys_bound DynamicalHeightDescent.M.exists_iteration_level (DynamicalHeightDescent.P.dyadic_theta_dependence_of_components DynamicalHeightDescent.CompatibleReduction.matrix_height_statement curve_valuation_ratio_cases ValuationHeights3.Approx4.reg2 (ValuationHeights3.Specialize.nsmul_eq_zero_of_mem_kernel curve_valuation_ratio_cases ValuationHeights3.Approx4.denominator_mul_inv_height_pow_le)
+    (DynamicalHeightDescent.IntegralityBounds.ht curve_valuation_ratio_cases hPrimeCase (ValuationHeights3.Val.compare_of_coordinate_dependence curve_valuation_ratio_cases ValuationHeights3.CurveValuation.jacobian_frame_cover) ValuationHeights3.Presentation2.specialisation_preserves_relations DynamicalHeightDescent.Presentation2.evalRight DynamicalHeightDescent.Presentation2.linear_theta_comparison ValuationHeights3.CurveValuation.exists_dominant_place_bound))
+    (DynamicalHeightDescent.CompatibleReduction.realPeriodCoords ValuationHeights3.SymbolSet.det) (DynamicalHeightDescent.EndomorphismEquations.exists_fin_range_cover_of_encard_le DynamicalHeightDescent.Assembly5.bounded_integral_coefficient_space) o hEntrywise
+    ((Nat.le_mul_of_pos_left _ (Nat.succ_pos _)).trans (AckermannBounds2.Z.auxiliary_bound_le hBase)) lo

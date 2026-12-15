@@ -13,7 +13,7 @@ theorem InertiaFixed.conj {K Ω : Type} [Field K] [Field Ω] [Algebra K Ω] {T :
   simpa using this
 
 theorem normal_hull_of_valuation_fixed : InertiaLift → BoundedUnramifiedGaloisClosure := by
-  intro interleave2 K Ω _ _ _ _ _ T s h
+  intro hLemma K Ω _ _ _ _ _ T s h
   have u : ∀ y ∈ IntermediateField.adjoin K (⋃ y ∈ s, (minpoly K y).rootSet Ω), IsFixedByInertiaOver T y := fun y m O t σ i => InertiaFixed.fixes_adjoin_of_fixes_generators (fun z q => by
     obtain ⟨y, m, ρ, rfl⟩ := InertiaFixed.exists_conjugate_of_mem_minpoly_roots s q
     exact InertiaFixed.conj (h y m) ρ O t σ i) m
@@ -22,6 +22,6 @@ theorem normal_hull_of_valuation_fixed : InertiaLift → BoundedUnramifiedGalois
   intro O t σ i
   have := InertiaFixed.is_alg_closure_intermediate_field M
   have : CharZero M := charZero_of_injective_algebraMap (algebraMap K M).injective
-  obtain ⟨O', σ', rfl, i', e⟩ := interleave2 K M Ω O σ i
+  obtain ⟨O', σ', rfl, i', e⟩ := hLemma K M Ω O σ i
   exact AlgEquiv.ext fun x => Subtype.ext ((e x).symm.trans (u x x.2 O' t σ' i'))
 end SmoothHypersurfaces2

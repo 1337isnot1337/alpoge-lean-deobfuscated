@@ -41,41 +41,38 @@ theorem point_map_sign_automorphism (a b : ℤ) (ha : a * a = 1) (hb : b * b = 1
 
 theorem left_tail_mono {f : BinaryPolynomial2} {S S' : Set (ℚ × ℚ)} (hS : S ⊆ S') (h : SectorExceptionalCase f S) :
     SectorExceptionalCase f S' := by
-  rcases h with ⟨σ, c₀, h0, hd, hl⟩ | hThin | ⟨hq, hb⟩
+  rcases h with ⟨σ, c₀, h0, hd, hl⟩ | hAlt4 | ⟨hq, hb⟩
   · refine Or.inl ⟨σ, c₀, h0, hd, fun c hc => ?_⟩
     obtain ⟨t₀, ht⟩ := hl c hc
-    exact ⟨t₀, fun t hTMul => hS (ht t hTMul)⟩
-  · exact Or.inr (Or.inl hThin)
+    exact ⟨t₀, fun t htMem => hS (ht t htMem)⟩
+  · exact Or.inr (Or.inl hAlt4)
   · refine Or.inr (Or.inr ⟨hq, fun ⟨M, b, hM, hb'⟩ => hb ⟨M, b, hM, fun z hz => hb' z (hS hz)⟩⟩)
 
 theorem left_tail_of_first_degree_le_one {g : BinaryPolynomial2} (h : g.degreeOf 0 ≤ 1) : SectorExceptionalCase g Set.univ :=
   Or.inl ⟨AlgEquiv.refl, 0, by simp [automorphismPointMap, ev], h, fun _ _ => ⟨0, fun _ _ => trivial⟩⟩
 
-theorem left_tail_of_total_degree_le_two (hL : QuadraticCaseTrichotomy) {g : BinaryPolynomial2} (h :
-    g.totalDegree ≤ 2) : SectorExceptionalCase g Set.univ := by
+theorem left_tail_of_total_degree_le_two (hL : QuadraticCaseTrichotomy) {g : BinaryPolynomial2} (h : g.totalDegree ≤ 2) : SectorExceptionalCase g Set.univ := by
   rcases hL g Set.univ h fun _ => ⟨0, fun _ _ _ => trivial⟩ with hl | ht | hd
   · exact Or.inl hl
   · exact Or.inr (Or.inl ht)
   · exact left_tail_of_first_degree_le_one hd
 
-theorem hExpFormula (hT : CoordinateChangeTransport) (hL : QuadraticCaseTrichotomy) (hM : Quantitative2) (f :
-    BinaryPolynomial2) (a b : ℤ) (ha : a * a = 1)
-    (hb : b * b = 1) : SectorExceptionalCase f Set.univ ∨ HasPowerSavingCount f (automorphismPointMap
-        (signAutomorphism a b ha hb) '' firstQuadrant) := by
+theorem hExpFormula (hT : CoordinateChangeTransport) (hL : QuadraticCaseTrichotomy) (hM : Quantitative2) (f : BinaryPolynomial2) (a b : ℤ) (ha : a * a = 1)
+    (hb : b * b = 1) : SectorExceptionalCase f Set.univ ∨ HasPowerSavingCount f (automorphismPointMap (signAutomorphism a b ha hb) '' firstQuadrant) := by
   have ha' : (a : ℚ) * a = 1 := by exact_mod_cast ha
   have hb' : (b : ℚ) * b = 1 := by exact_mod_cast hb
   set σ := signAutomorphism a b ha hb
   have h0 : automorphismPointMap σ 0 = 0 := by simp [σ, point_map_sign_automorphism]
-  have hTransfer35 : SectorExceptionalCase (σ f) Set.univ → SectorExceptionalCase f Set.univ := fun h =>
+  have hTailTransfer : SectorExceptionalCase (σ f) Set.univ → SectorExceptionalCase f Set.univ := fun h =>
     (hT σ f Set.univ h0).2.2.2.2.2.1 (by simpa using h)
   rcases le_or_gt (σ f).totalDegree 2 with hd | hd
-  · exact Or.inl (hTransfer35 (left_tail_of_total_degree_le_two hL hd))
+  · exact Or.inl (hTailTransfer (left_tail_of_total_degree_le_two hL hd))
   rcases hM (σ f) hd with hs | hs
   · refine Or.inr ((hT σ f firstQuadrant h0).2.2.2.2.2.2 (fun z => ⟨(a * z.1, b * z.2), ?_⟩) hs)
     simp only [σ, point_map_sign_automorphism]
     push_cast
     rw [← mul_assoc, ← mul_assoc, ha', hb', one_mul, one_mul]
-  · exact Or.inl (hTransfer35 (left_tail_mono (Set.subset_univ _) hs))
+  · exact Or.inl (hTailTransfer (left_tail_mono (Set.subset_univ _) hs))
 
 theorem quadrant_subset_signed_image (a b : ℤ) (ha : a * a = 1) (hb : b * b = 1) :
     {z : ℚ × ℚ | 0 ≤ (a : ℚ) * z.1 ∧ 0 ≤ (b : ℚ) * z.2} ⊆ automorphismPointMap (signAutomorphism a b ha hb) '' firstQuadrant := by

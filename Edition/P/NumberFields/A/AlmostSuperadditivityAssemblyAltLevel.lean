@@ -61,11 +61,11 @@ structure SlopeAndTransferHypotheses : Prop where
   intervalModel2 : ModelExistenceFromWittCounts
 
 theorem main_of_inputs3 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImageDimension A) (extend : jetExtensionStatement)
-    (additionLawsExistIff : allDataBoxEstimates) (hCountingInput : WittHomCountBounds)
-    (number_field_house_bound : boundedIntegralBasisExistence) (growth_input2 : weightedPresentationStatement)
+    (additionLawsExistIff : allDataBoxEstimates) (hCountInput6 : WittHomCountBounds)
+    (number_field_house_bound : boundedIntegralBasisExistence) (hGenerator7 : weightedPresentationStatement)
     (level : frobeniusDataWithAuxiliaryEstimates) (bounded_slope_input : SlopeAndTransferHypotheses)
     (st : AuxiliaryParameterEstimates) : LatticeRealizationOfStageHypotheses := by
-  have inputAux : ForMostGoodPrimesLawsHold := bounded_slope_input.inputAux hCountingInput
+  have inputAux : ForMostGoodPrimesLawsHold := bounded_slope_input.inputAux hCountInput6
   have baseBound10 : LogNormAndHouseBounds := bounded_slope_input.baseBound10
   have transfer : HeightTransfer2 := bounded_slope_input.transfer inputAux
   have modelSetup : WeightedBoundEstimates := bounded_slope_input.modelSetup
@@ -85,11 +85,11 @@ theorem main_of_inputs3 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImag
   have slopeEstimate2 : localApproxSumStatement := bounded_slope_input.slopeEstimate2 modelPointGeometry frameApproximation2
   have baseInput12 : midpointContractionStatement := bounded_slope_input.baseInput12
   have preliminaryHeights : preliminaryHeightsStatement := bounded_slope_input.preliminaryHeights
-  have intervalModel2 : IntervalModelExistenceOverFrobenius := bounded_slope_input.intervalModel2 hCountingInput
+  have intervalModel2 : IntervalModelExistenceOverFrobenius := bounded_slope_input.intervalModel2 hCountInput6
   have finish : RepresentationTransfer := st.finish inputAux modelSetup modelPointGeometry frameApproximation2
   have slopeChain : BasicLiftProperties := st.slopeChain inputAux modelPointGeometry frameApproximation2 slopeBase finish
-  have hTransferFinish : ScaleAssembly := st.hTransferFinish inputAux transfer slopeBase slopeEstimate2 finish
-  have hPrelimFinish : AveragedLift := st.hPrelimFinish inputAux baseBound10 modelPointGeometry frameApproximation2 slopeBase genericFiberReduction
+  have hTransferStage : ScaleAssembly := st.hTransferStage inputAux transfer slopeBase slopeEstimate2 finish
+  have hSlopeFinish2 : AveragedLift := st.hSlopeFinish2 inputAux baseBound10 modelPointGeometry frameApproximation2 slopeBase genericFiberReduction
       baseInput12 finish
   have finalStep2 : LiftDistance := st.finalStep2 inputAux modelSetup modelPointGeometry frameApproximation2 slopeBase
       geometryStep finish
@@ -100,102 +100,102 @@ theorem main_of_inputs3 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImag
   have swapAt : UnitScaleAndSwapInvariance := st.swapAt modelPointGeometry stepLimit
   have tensorBound2 : ShearedFiltrationGeometryHolds := st.tensorBound2 modelPointGeometry stepLimit
   have stepAux : BoundedBlockShear := st.stepAux slopeBase
-  have hIntermediateOrder : ShiftedInterpolationLift := st.hIntermediateOrder inputAux intermediateOrder stepLimit
-  have hOrderTransfer : TransferBound := st.hOrderTransfer inputAux baseBound10 frameApproximation2 slopeBase localShift modelSetup
-      swapAt hIntermediateOrder
-  have hStageBase : AveragedHeightBound := st.hStageBase
+  have hStartStep : ShiftedInterpolationLift := st.hStartStep inputAux intermediateOrder stepLimit
+  have hSlopeChain : TransferBound := st.hSlopeChain inputAux baseBound10 frameApproximation2 slopeBase localShift modelSetup
+      swapAt hStartStep
+  have hInitialStage : AveragedHeightBound := st.hInitialStage
   have slopeTransferStep : CutParameterBounds := st.slopeTransferStep inputAux baseBound10 modelPointGeometry frameApproximation2 slopeBase
       localShift
-    modelSetup baseInput12 finish stepLimit tensorBound2 hIntermediateOrder hOrderTransfer hStageBase
+    modelSetup baseInput12 finish stepLimit tensorBound2 hStartStep hSlopeChain hInitialStage
   have slopePrelim : LiftParameterBounds := st.slopePrelim inputAux baseBound10 frameApproximation2 slopeBase localShift
       modelSetup finish
-    stepLimit swapAt hIntermediateOrder hOrderTransfer hStageBase
-  have hOrderFinish2 : BasicOrderLiftProperties := st.hOrderFinish2 inputAux frameApproximation2 slopeBase finish slopeChain hTransferFinish
+    stepLimit swapAt hStartStep hSlopeChain hInitialStage
+  have hFinishStage : BasicOrderLiftProperties := st.hFinishStage inputAux frameApproximation2 slopeBase finish slopeChain hTransferStage
       stepLimit exponentStep
   have chainStep3 : DecrementOrderLift := st.chainStep3 baseBound10 slopeChain finalStep2 stepLimit stepAux
-      slopePrelim hOrderFinish2
-  have finishStep : SingleCoordHalvingStep := st.finishStep slopeChain hTransferFinish hPrelimFinish finalStep2 stepFinish
+      slopePrelim hFinishStage
+  have finishStep : SingleCoordHalvingStep := st.finishStep slopeChain hTransferStage hSlopeFinish2 finalStep2 stepFinish
   have pairedProcess : IteratedSingleCoordLift := st.pairedProcess slopeChain finishStep
-  have pairStep2 : SubsetMonomialOrderLift := st.pairStep2 slopeChain stepLimit stepAux slopeTransferStep hOrderFinish2
-  have hOrderConclusion : MonomialRowOrderLift := st.hOrderConclusion pairStep2 chainStep3 hOrderFinish2
+  have pairStep2 : SubsetMonomialOrderLift := st.pairStep2 slopeChain stepLimit stepAux slopeTransferStep hFinishStage
+  have hCombinedStep4 : MonomialRowOrderLift := st.hCombinedStep4 pairStep2 chainStep3 hFinishStage
   have filtrationLaws : BoundedCoeffRowOrderLift := st.filtrationLaws baseBound10 stepLimit stepAux slopePrelim chainStep3
-      hOrderConclusion
-    hOrderFinish2
-  have bounded_filtration_laws : ValueContextBounds := st.bounded_filtration_laws transfer
-  have firstConsequence : ValueRepresentation := st.firstConsequence inputAux transfer modelPointGeometry frameApproximation2 transferStep4 bounded_filtration_laws
+      hCombinedStep4
+    hFinishStage
+  have hTransfer72 : ValueContextBounds := st.hTransfer72 transfer
+  have hStageTransfer2 : ValueRepresentation := st.hStageTransfer2 inputAux transfer modelPointGeometry frameApproximation2 transferStep4 hTransfer72
   have representationInput : ShearFrameLaws := st.representationInput
-  have pairedRep : PairedRepresentation := st.pairedRep inputAux modelPointGeometry firstConsequence representationInput
-  have stepConsequence : pairedWeightShearInvariance := st.stepConsequence firstConsequence representationInput
+  have pairedRep : PairedRepresentation := st.pairedRep inputAux modelPointGeometry hStageTransfer2 representationInput
+  have hReductionInput8 : pairedWeightShearInvariance := st.hReductionInput8 hStageTransfer2 representationInput
   have slopeControlStep : ProfileRenaming := st.slopeControlStep slopeBase
-  have secondConsequence : representationMetricEstimates := st.secondConsequence inputAux modelSetup frameApproximation2 localShift bounded_filtration_laws
-  have extraInput : singleStepContractionLaws := st.extraInput
+  have preAux : representationMetricEstimates := st.preAux inputAux modelSetup frameApproximation2 localShift hTransfer72
+  have hSetup34 : singleStepContractionLaws := st.hSetup34
   have expansionInput2 : hasBoundedWittRepresentatives := st.expansionInput2 inputAux modelPointGeometry frameApproximation2 geometryStep representationInput
   have slopeStep : ArithmeticShearEstimate := st.slopeStep inputAux baseBound10 frameApproximation2 intermediateOrder
-  have combinedConsequence : IntegralRepresentation := st.combinedConsequence inputAux baseBound10 firstConsequence representationInput slopeControlStep secondConsequence slopeStep
-  have filtrationStep2 : DisjointScaleTransfer := st.filtrationStep2 inputAux transfer frameApproximation2 slopeEstimate2 bounded_filtration_laws
-  have replicate2 : DisjointCopySystem := st.replicate2 bounded_filtration_laws firstConsequence slopeControlStep secondConsequence filtrationStep2
+  have hIntegralRep : IntegralRepresentation := st.hIntegralRep inputAux baseBound10 hStageTransfer2 representationInput slopeControlStep preAux slopeStep
+  have filtrationStep2 : DisjointScaleTransfer := st.filtrationStep2 inputAux transfer frameApproximation2 slopeEstimate2 hTransfer72
+  have replicate2 : DisjointCopySystem := st.replicate2 hTransfer72 hStageTransfer2 slopeControlStep preAux filtrationStep2
   have upperBound : upperLengthBound := st.upperBound
-  have towerBound5 : localLiouvilleInequality := st.towerBound5
-  have initialInput : layeredChainIndexLaws := st.initialInput
-  have initialAux : layeredChainShearLaws := st.initialAux initialInput
-  have hInitialConsequence : layeredWeightEstimates := st.hInitialConsequence modelSetup initialInput
-  have initialStep : supportedWeightExtensionBound := st.initialStep modelSetup initialInput hInitialConsequence
-  have initialFirstConsequence : boundedProductExpansionExistence := st.initialFirstConsequence initialInput expansionInput2 pairedRep replicate2
-  have uniform_integral_group_laws : PrimeSelectionExists := st.uniform_integral_group_laws inputAux transfer initialInput bounded_filtration_laws combinedConsequence
-  have initialExtraConsequence : LayeredContractionConclusion := st.initialExtraConsequence initialInput extraInput
-  have hLocalShift : ChainContractionConclusion := st.hLocalShift initialInput hInitialConsequence firstConsequence slopeControlStep secondConsequence
-      extraInput initialExtraConsequence
-  have stage_reduction : RenamedShearBound := st.stage_reduction inputAux initialInput initialAux slopeControlStep
-  have midpointBound : FrobeniusValueBound := st.midpointBound midpoint hInitialConsequence
-  have secondaryConsequence : TowerHeightBound2 := st.secondaryConsequence hLocalShift midpointBound
-  have hTop11 : TowerEstimate := st.hTop11 transferStep4 transferAux bounded_filtration_laws hLocalShift stage_reduction
-      secondaryConsequence
-  have combinedInitialStep : expansionWeightedLowerBound := st.combinedInitialStep initialInput hInitialConsequence initialStep pairedRep slopeControlStep secondConsequence
-  have secondarySideConsequence : smallShearDisplacementExistence := st.secondarySideConsequence initialInput initialAux slopeControlStep hLocalShift
-  have combinedInitialConsequence : towerPointComparisonBounds := st.combinedInitialConsequence initialInput hInitialConsequence firstConsequence slopeControlStep secondConsequence
-  have combinedStepConsequence : towerPointShearDisplacementBound := st.combinedStepConsequence initialInput firstConsequence representationInput slopeControlStep secondConsequence
-  have initialSideConsequence : exponentBoundsAndShearRenamings := st.initialSideConsequence initialInput initialAux slopeControlStep
-  have auxiliaryStep : reductionStabilizerLaws := st.auxiliaryStep modelPointGeometry representationInput
-  have hWeightedDegree2 : weightedDegreeLowerBound := st.hWeightedDegree2 transferStep4 initialInput hInitialConsequence bounded_filtration_laws firstConsequence
-      slopeControlStep secondConsequence
-  have firstStepConsequence : existsStepWithValueLowerBound := st.firstStepConsequence transferStep4 bounded_filtration_laws firstConsequence
-  have hFrameEvaluation : frameEvaluationExistence := st.hFrameEvaluation initialInput hInitialConsequence expansionInput2 firstConsequence slopeControlStep secondConsequence bounded_filtration_laws
-      firstStepConsequence
-  have linkedConsequence : scaledStepReductionEstimate := st.linkedConsequence inputAux modelPointGeometry frameApproximation2 bounded_filtration_laws
-  have jointInput : reductionApproximationLatticeLaws := st.jointInput inputAux
-  have initialJointConsequence : LocalApproximationLatticeLaws := st.initialJointConsequence inputAux initialInput slopeControlStep jointInput
-  have linkedStepConsequence : frameEvaluationReductionEstimates := st.linkedStepConsequence firstConsequence representationInput stepConsequence linkedConsequence jointInput
-  have jointConclusion : RenamingControl := st.jointConclusion inputAux auxiliaryStep initialJointConsequence linkedStepConsequence
-  have upperBoundConsequence : expressionValueGramUpperBound := st.upperBoundConsequence transferStep4 bounded_filtration_laws firstConsequence jointConclusion upperBound
-  have corner : RectangleThreshold := st.corner modelSetup initialInput firstConsequence representationInput slopeControlStep secondConsequence
-  have independentConsequence : BoundedExpressionReduction := st.independentConsequence transferStep4 bounded_filtration_laws representationInput jointConclusion
-  have jointStepConsequence : stageValueLowerBound := st.jointStepConsequence representationInput initialJointConsequence linkedStepConsequence
-  have congruence : UniformityBounds := st.congruence baseBound10 bounded_filtration_laws firstConsequence representationInput stepConsequence slopeStep
-      hWeightedDegree2
-    linkedConsequence initialJointConsequence linkedStepConsequence
-  have liouville : Liouville := st.liouville initialInput firstConsequence representationInput stepConsequence slopeControlStep secondConsequence
-      towerBound5
-    jointConclusion upperBoundConsequence corner
-  have reduction : FrobeniusPointReduction := st.reduction inputAux baseBound10 initialInput slopeControlStep initialJointConsequence
-      linkedStepConsequence
-  have first_ingredient : ExpressionAtomBound := st.first_ingredient
-  have second_ingredient : EvaluationInput := st.second_ingredient
-  have pairedConsequence : BoundedCoreSlope := st.pairedConsequence baseBound10 first_ingredient
-  have hPairedProcess : ScaledShearNondegeneracyAndTranslation := st.hPairedProcess representationInput
-  have hPrimeFrame : primeFrameExistenceAvoidingDivisors := combine_scaling_components initialInput initialFirstConsequence uniform_integral_group_laws hLocalShift
-      hTop11 combinedInitialStep
-    secondarySideConsequence combinedInitialConsequence combinedStepConsequence initialSideConsequence
-  have hCombinedIngredients : BoundedSlopeConclusion := st.hCombinedIngredients first_ingredient second_ingredient hPairedProcess hPrimeFrame
-      hFrameEvaluation
-    independentConsequence jointStepConsequence congruence liouville reduction pairedConsequence
+  have hPrelim5 : localLiouvilleInequality := st.hPrelim5
+  have hInitialBound8 : layeredChainIndexLaws := st.hInitialBound8
+  have hInputBound6 : layeredChainShearLaws := st.hInputBound6 hInitialBound8
+  have hAuxInput21 : layeredWeightEstimates := st.hAuxInput21 modelSetup hInitialBound8
+  have hLiftStage : supportedWeightExtensionBound := st.hLiftStage modelSetup hInitialBound8 hAuxInput21
+  have hBaseStep11 : boundedProductExpansionExistence := st.hBaseStep11 hInitialBound8 expansionInput2 pairedRep replicate2
+  have hRepresentation14 : PrimeSelectionExists := st.hRepresentation14 inputAux transfer hInitialBound8 hTransfer72 hIntegralRep
+  have hSetupBound2 : LayeredContractionConclusion := st.hSetupBound2 hInitialBound8 hSetup34
+  have hMainBound14 : ChainContractionConclusion := st.hMainBound14 hInitialBound8 hAuxInput21 hStageTransfer2 slopeControlStep preAux
+      hSetup34 hSetupBound2
+  have hMidStage : RenamedShearBound := st.hMidStage inputAux hInitialBound8 hInputBound6 slopeControlStep
+  have midpointBound : FrobeniusValueBound := st.midpointBound midpoint hAuxInput21
+  have hMidBound4 : TowerHeightBound2 := st.hMidBound4 hMainBound14 midpointBound
+  have hCornerStage : TowerEstimate := st.hCornerStage transferStep4 transferAux hTransfer72 hMainBound14 hMidStage
+      hMidBound4
+  have hLiftBound12 : expansionWeightedLowerBound := st.hLiftBound12 hInitialBound8 hAuxInput21 hLiftStage pairedRep slopeControlStep preAux
+  have hHeightBound72 : smallShearDisplacementExistence := st.hHeightBound72 hInitialBound8 hInputBound6 slopeControlStep hMainBound14
+  have hHeightStage2 : towerPointComparisonBounds := st.hHeightStage2 hInitialBound8 hAuxInput21 hStageTransfer2 slopeControlStep preAux
+  have hStageBound7 : towerPointShearDisplacementBound := st.hStageBound7 hInitialBound8 hStageTransfer2 representationInput slopeControlStep preAux
+  have hDegreeStage : exponentBoundsAndShearRenamings := st.hDegreeStage hInitialBound8 hInputBound6 slopeControlStep
+  have hSlopeBound3 : reductionStabilizerLaws := st.hSlopeBound3 modelPointGeometry representationInput
+  have hBaseLift2 : weightedDegreeLowerBound := st.hBaseLift2 transferStep4 hInitialBound8 hAuxInput21 hTransfer72 hStageTransfer2
+      slopeControlStep preAux
+  have hBaseBound15 : existsStepWithValueLowerBound := st.hBaseBound15 transferStep4 hTransfer72 hStageTransfer2
+  have hDescent16 : frameEvaluationExistence := st.hDescent16 hInitialBound8 hAuxInput21 expansionInput2 hStageTransfer2 slopeControlStep preAux hTransfer72
+      hBaseBound15
+  have hSlopeTransfer2 : scaledStepReductionEstimate := st.hSlopeTransfer2 inputAux modelPointGeometry frameApproximation2 hTransfer72
+  have hAuxStage : reductionApproximationLatticeLaws := st.hAuxStage inputAux
+  have hInputStage : LocalApproximationLatticeLaws := st.hInputStage inputAux hInitialBound8 slopeControlStep hAuxStage
+  have hCompareStage : frameEvaluationReductionEstimates := st.hCompareStage hStageTransfer2 representationInput hReductionInput8 hSlopeTransfer2 hAuxStage
+  have hUpperStep : RenamingControl := st.hUpperStep inputAux hSlopeBound3 hInputStage hCompareStage
+  have hUpperStage : expressionValueGramUpperBound := st.hUpperStage transferStep4 hTransfer72 hStageTransfer2 hUpperStep upperBound
+  have corner : RectangleThreshold := st.corner modelSetup hInitialBound8 hStageTransfer2 representationInput slopeControlStep preAux
+  have hUpperInput : BoundedExpressionReduction := st.hUpperInput transferStep4 hTransfer72 representationInput hUpperStep
+  have hCongruenceInput : stageValueLowerBound := st.hCongruenceInput representationInput hInputStage hCompareStage
+  have congruence : UniformityBounds := st.congruence baseBound10 hTransfer72 hStageTransfer2 representationInput hReductionInput8 slopeStep
+      hBaseLift2
+    hSlopeTransfer2 hInputStage hCompareStage
+  have liouville : Liouville := st.liouville hInitialBound8 hStageTransfer2 representationInput hReductionInput8 slopeControlStep preAux
+      hPrelim5
+    hUpperStep hUpperStage corner
+  have reduction : FrobeniusPointReduction := st.reduction inputAux baseBound10 hInitialBound8 slopeControlStep hInputStage
+      hCompareStage
+  have hOrderBase4 : ExpressionAtomBound := st.hOrderBase4
+  have hPrelimBound2 : EvaluationInput := st.hPrelimBound2
+  have pairedConsequence : BoundedCoreSlope := st.pairedConsequence baseBound10 hOrderBase4
+  have hStageCheck : ScaledShearNondegeneracyAndTranslation := st.hStageCheck representationInput
+  have hDerived : primeFrameExistenceAvoidingDivisors := combine_scaling_components hInitialBound8 hBaseStep11 hRepresentation14 hMainBound14
+      hCornerStage hLiftBound12
+    hHeightBound72 hHeightStage2 hStageBound7 hDegreeStage
+  have hFinalStep15 : BoundedSlopeConclusion := st.hFinalStep15 hOrderBase4 hPrelimBound2 hStageCheck hDerived
+      hDescent16
+    hUpperInput hCongruenceInput congruence liouville reduction pairedConsequence
   have chartBounds : AuxiliaryParameterExistence := st.chartBounds
   have chartSize : AuxiliarySizeBounds := st.chartSize preliminaryHeights
-  have stepOne : FrameReductionEstimates := st.stepOne
-  have presentation2 : LiftContextBounds := st.presentation2 stepOne
-  have auxSizes : BaseAtAuxiliarySizes := st.auxSizes hCountingInput chartSize stepOne
-  have liftCondition : PresentationLiftCondition := st.liftCondition stepOne presentation2 auxSizes pairedProcess
-  have hPullbackInput : FrameValueContextBounds := st.hPullbackInput baseBound10 stepOne
-  have hStepConclusion3 : FrameRepresentationConditions := st.hStepConclusion3 inputAux baseBound10 frameApproximation2 slopeChain filtrationLaws stepOne
+  have hCountBase : FrameReductionEstimates := st.hCountBase
+  have presentation2 : LiftContextBounds := st.presentation2 hCountBase
+  have auxSizes : BaseAtAuxiliarySizes := st.auxSizes hCountInput6 chartSize hCountBase
+  have liftCondition : PresentationLiftCondition := st.liftCondition hCountBase presentation2 auxSizes pairedProcess
+  have hOrderStep3 : FrameValueContextBounds := st.hOrderStep3 baseBound10 hCountBase
+  have hOrderStage : FrameRepresentationConditions := st.hOrderStage inputAux baseBound10 frameApproximation2 slopeChain filtrationLaws hCountBase
       presentation2
     auxSizes liftCondition
   intro F _ _ T s m J hyp one hPar
@@ -204,7 +204,7 @@ theorem main_of_inputs3 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImag
   obtain ⟨B, dg, hBExt⟩ := extend A₀ d₀ F frob
   obtain ⟨nm, n0, -, -⟩ := E.InfiniteDepthScaling.stageHypotheses_bounds hyp
   obtain ⟨tol, V, U, p, j₀, t, par⟩ := chartBounds F T.n m J n0 nm hPar
-  obtain ⟨G⟩ := growth_input2 F T.n (U ^ 13) n0
+  obtain ⟨G⟩ := hGenerator7 F T.n (U ^ 13) n0
   obtain ⟨Ω⟩ := stepEstimate3 F
   obtain ⟨s₁, s₂⟩ := chartSize F _ _ _ _ _ _ _ _ G par
   obtain ⟨S₀, num, hS0Spec, sizes, -, ξ, cont⟩ :=
@@ -214,7 +214,7 @@ theorem main_of_inputs3 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImag
   obtain ⟨S, hSSpec⟩ := intervalModel2 (A := A) S₀ ξ (additionLawsExistIff A) (S₀.kappa_nonneg3.trans num.ackermannBound2.2.1) cont
   have pre : FrameReduction (A := A) S₀ S _ _ (100 * m ^ 3) V U p j₀ J t G Ω :=
       ⟨par, num, hS0Spec, hSSpec, sizes, hBExt⟩
-  exact hCombinedIngredients (A := A) T (frameValueContext S (100 * m ^ 3) V U j₀ J t Ω) s m _
-    ⟨hPullbackInput pre, (hStepConclusion3 pre).1, (hStepConclusion3 pre).2⟩ hyp one rfl tol
+  exact hFinalStep15 (A := A) T (frameValueContext S (100 * m ^ 3) V U j₀ J t Ω) s m _
+    ⟨hOrderStep3 pre, (hOrderStage pre).1, (hOrderStage pre).2⟩ hyp one rfl tol
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

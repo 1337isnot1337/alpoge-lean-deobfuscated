@@ -126,10 +126,10 @@ theorem exists_complex_compatible_form (hr : r ≠ 0) (h₀ : (r : k) ≠ 0) {J 
     (β : J → RatCharSpace n) (h₁ : ∀ j, r ^ 2 • β j ∈ intLattice n) (h₂ : r • ∑ j, β j ∈ intLattice n) :
     ∃ (κ : LayeredIndex n r → k) (ι : LayeredIndex n r → J → LayeredIndex n (r ^ 2)), ∀ (A : J → RatCharSpace n) (B : RatCharSpace n),
       ∑ j, A j = r • B → ∏ j, T e θ (A j) (β j) = ∑ b, κ b * ∏ j, T e θ (A j - B) (hpq2 (ι b j)) := by
-  have hrZeroCond : (r : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hr
+  have hrNe : (r : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hr
   obtain ⟨c, hc⟩ := h.exists_torsion_shift_prod_norm_le
   obtain ⟨δ, hδ⟩ : ∃ δ, ∑ j, β j = r • δ := ⟨(r : ℚ)⁻¹ • ∑ j, β j, by
-    rw [← Nat.cast_smul_eq_nsmul ℚ, smul_inv_smul₀ hrZeroCond]⟩
+    rw [← Nat.cast_smul_eq_nsmul ℚ, smul_inv_smul₀ hrNe]⟩
   have : ∀ (b : LayeredIndex n r) j, ∃ i : LayeredIndex n (r ^ 2), ∃ u, ∀ A,
       T e θ A (β j - δ + hpq2 b) = u * T e θ A (hpq2 i) := fun b j => by
     obtain ⟨z, hz⟩ := mem_int_lattice_iff.1 (show r ^ 2 • (β j - δ + hpq2 b) ∈ intLattice n by
@@ -153,17 +153,17 @@ theorem exists_complex_compatible_form (hr : r ≠ 0) (h₀ : (r : k) ≠ 0) {J 
   rw [q.prod_comp fun j => θ (A j - B + (β j - δ) - (r : ℚ)⁻¹ • -(r • (B + δ)))] at e1
   simp only [fun b => q.prod_comp fun j => θ (A j - B + (β j - δ) + hpq2 (m := r) b)] at e1
   have e2 : ∀ j, A j - B + (β j - δ) - (r : ℚ)⁻¹ • -(r • (B + δ)) = A j + β j := fun j => by
-    rw [smul_neg, ← Nat.cast_smul_eq_nsmul ℚ, inv_smul_smul₀ hrZeroCond]
+    rw [smul_neg, ← Nat.cast_smul_eq_nsmul ℚ, inv_smul_smul₀ hrNe]
     abel
   simp only [e2] at e1
   simp only [T, Finset.prod_mul_distrib, prod_char_eq_char_sum h]
   rw [← (inv_mul_eq_iff_eq_mul₀ (pow_ne_zero _ h₀)).2 e1.symm, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun b _ => ?_
-  have e3 := Finset.prod_congr (rfl : (Finset.univ : Finset J) = _) fun j _ => hu b j (A j - B)
-  simp only [T, Finset.prod_mul_distrib, prod_char_eq_char_sum h, ← add_assoc] at e3
-  simp only [← add_assoc, add_sub_assoc'] at e3 ⊢
-  rw [mul_assoc _ (∏ j, u b j), ← e3]
-  have hEstimate12 : ∑ j, hyPolar (β j) (A j) + (c b + hyPolar (hpq2 b) (-(r • (B + δ)))) =
+  have hProd := Finset.prod_congr (rfl : (Finset.univ : Finset J) = _) fun j _ => hu b j (A j - B)
+  simp only [T, Finset.prod_mul_distrib, prod_char_eq_char_sum h, ← add_assoc] at hProd
+  simp only [← add_assoc, add_sub_assoc'] at hProd ⊢
+  rw [mul_assoc _ (∏ j, u b j), ← hProd]
+  have hSumEq : ∑ j, hyPolar (β j) (A j) + (c b + hyPolar (hpq2 b) (-(r • (B + δ)))) =
       c b - hyPolar (hpq2 b) (r • δ) + ∑ j, hyPolar (β j - δ + hpq2 b) (A j - B) := by
     simp only [rat_symp_eq_bilin, map_add, map_sub, LinearMap.add_apply, LinearMap.sub_apply,
       Finset.sum_add_distrib, Finset.sum_sub_distrib, ← map_sum, ← LinearMap.sum_apply, hA, hδ,
@@ -171,7 +171,7 @@ theorem exists_complex_compatible_form (hr : r ≠ 0) (h₀ : (r : k) ≠ 0) {J 
     simp only [nsmul_eq_mul]
     push_cast
     ring
-  rw [mul_left_comm, ← mul_assoc (e _), ← h.add, hEstimate12, h.add]
+  rw [mul_left_comm, ← mul_assoc (e _), ← h.add, hSumEq, h.add]
   ring
 
 end TwistedTheta

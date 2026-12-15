@@ -232,7 +232,7 @@ theorem exists_bounded_trace_dual_family (L : Type) [Field L] [NumberField L] :
   have one : (1 : ℝ) ≤ (finrank ℚ L + 1).factorial := by exact_mod_cast Nat.factorial_pos _
   generalize ((finrank ℚ L + 1).factorial : ℝ) = K at hK bound one
   have d0 : (0 : ℝ) ≤ finrank ℚ L := Nat.cast_nonneg _
-  have hDerivXi : 0 ≤ finrank ℚ L * K := by positivity
+  have hNonneg : 0 ≤ finrank ℚ L * K := by positivity
   set T : ℝ := finrank ℚ L * (finrank ℚ L * K) + 1 with hT
   have hTPos25 : 0 ≤ T := by positivity
   choose n hn using h.exists_int_combination_near_conj_pair hK (T * ((1 + I) / 2))

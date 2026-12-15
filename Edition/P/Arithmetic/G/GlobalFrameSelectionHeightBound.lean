@@ -10,45 +10,45 @@ namespace ArithmeticCore.WeightedCopyFamily.parametrizationPoles
 open Finset NumberField Height Module HeightFunctions V V.CenteredGaussianCombinations V.CenteredGaussianCombinations.LeadingSystemHeights
 
 theorem frame_height_bound_of_place_bounds : FrameHeightBoundFromPlaceBounds := by
-  intro infinite_place_bound hFinite24 S Λ lead hl
+  intro infinite_place_bound hHyp S Λ lead hl
   refine ⟨Fintype.card S.σ * Real.log (((Fintype.card S.σ : ℝ) + 1) * 3), ?_⟩
   intro F _ _ x v hΛ h hN
   classical
   set c0 : ℝ := Fintype.card S.σ * Real.log (((Fintype.card S.σ : ℝ) + 1) * 3) with hc0
   have hinf := fun w : InfinitePlace F => infinite_place_bound S Λ lead hl F x v h hN hΛ w
-  have hfin := fun w : FinitePlace F => hFinite24 S Λ lead hl F x v h hN hΛ w
+  have hfin := fun w : FinitePlace F => hHyp S Λ lead hl F x v h hN hΛ w
   choose a ha hab using hinf
   choose b hb hbu hImageEq9 using hfin
   refine ⟨a, b, ha, hb, ?_⟩
   set m : {p : (S.σ → S.σ ⊕ S.ν) × (S.σ → S.σ ⊕ S.ν) // S.β ∘ p.1 = S.β ∘ .inl ∧ S.β ∘ p.2 = S.β ∘ .inl} → F :=
     fun p => weightedMinor Λ x v p.1.1 p.1.2 with hm
-  have hDecomp3 : weightedMinorHeight2 S Λ x v = logHeight m := rfl
-  obtain ⟨T1, hT1⟩ := exists_finset_unit_places_outside x
-  obtain ⟨hMulLe17, hUpperBound⟩ := exists_finset_unit_places_outside m
+  have hHtEq : weightedMinorHeight2 S Λ x v = logHeight m := rfl
+  obtain ⟨T1, hFirst⟩ := exists_finset_unit_places_outside x
+  obtain ⟨placesM, hUpperBound⟩ := exists_finset_unit_places_outside m
   obtain ⟨jacobianPlaces, hJacobianUnitsOutside⟩ := exists_finset_unit_places_outside (fun k : S.Frame => S.frameLogJacobian lead x v k)
-  set T := T1 ∪ hMulLe17 ∪ jacobianPlaces with hT
+  set T := T1 ∪ placesM ∪ jacobianPlaces with hT
   have hOutsideXPlaces : ∀ w ∉ T, w ∉ T1 := fun w hw h1 => hw (by simp [hT, h1])
-  have hOutsideMinorPlaces : ∀ w ∉ T, w ∉ hMulLe17 := fun w hw h2 => hw (by simp [hT, h2])
+  have hOutsideMinorPlaces : ∀ w ∉ T, w ∉ placesM := fun w hw h2 => hw (by simp [hT, h2])
   have hOutsideJacobianPlaces : ∀ w ∉ T, w ∉ jacobianPlaces := fun w hw h3 => hw (by simp [hT, h3])
-  have auxiliaryBlockCompatibility : m ⟨(Sum.inl, Sum.inl), rfl, rfl⟩ = 1 := by
-    have hWitness := h.2.2.1
-    have hDetAux4 : (Matrix.of fun s t => v s (Sum.inl t)).det = 1 := by
+  have hEntryOne : m ⟨(Sum.inl, Sum.inl), rfl, rfl⟩ = 1 := by
+    have hv := h.2.2.1
+    have hDetOne : (Matrix.of fun s t => v s (Sum.inl t)).det = 1 := by
       convert Matrix.det_one (n := S.σ) (R := F)
       ext s t
-      simp [hWitness, Matrix.one_apply]
+      simp [hv, Matrix.one_apply]
     show weightedMinor Λ x v Sum.inl Sum.inl = 1
-    rw [weightedMinor, hDetAux4, one_mul]
+    rw [weightedMinor, hDetOne, one_mul]
     refine Finset.prod_eq_one fun t _ => ?_
     split_ifs with ht
     · exact div_self (hΛ _ ht)
     · rfl
   have hnone : ∀ w ∉ T, ¬ ∃ l ∈ Λ, ∃ l', S.β l' = S.β l ∧ w (x l) < w (x l') := by
     rintro w hw ⟨l, hlMem, l', -, hlt⟩
-    rw [hT1 w (hOutsideXPlaces w hw) l (hΛ l hlMem)] at hlt
+    rw [hFirst w (hOutsideXPlaces w hw) l (hΛ l hlMem)] at hlt
     by_cases h0 : x l' = 0
     · rw [h0, map_zero] at hlt
       exact absurd hlt (not_lt.2 zero_le_one)
-    · rw [hT1 w (hOutsideXPlaces w hw) l' h0] at hlt
+    · rw [hFirst w (hOutsideXPlaces w hw) l' h0] at hlt
       exact lt_irrefl _ hlt
   set P : InfinitePlace F → ℝ := fun w => Real.log (⨆ J, w (m J)) with hP
   set P' : FinitePlace F → ℝ := fun w => Real.log (⨆ J, w (m J)) with hP'
@@ -59,14 +59,14 @@ theorem frame_height_bound_of_place_bounds : FrameHeightBoundFromPlaceBounds := 
   set finiteLogJacobian : FinitePlace F → ℝ := fun w => Real.log (w (S.frameLogJacobian lead x v (b w))) with hJAux3
   set ind : FinitePlace F → ℝ := fun w => @ite _ (∃ t, w (S.frameRatio2 lead x (b w) t) ≠ 1) (Classical.propDecidable _)
     (Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)) 0 with hind
-  set left_independent_input_proof : FinitePlace F → ℝ := fun w => @ite _ (∃ l ∈ Λ, ∃ l', S.β l' = S.β l ∧ w (x l) < w (x l'))
+  set wIndicator : FinitePlace F → ℝ := fun w => @ite _ (∃ l ∈ Λ, ∃ l', S.β l' = S.β l ∧ w (x l) < w (x l'))
     (Classical.propDecidable _) (Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)) 0 with hCount2
   have hH : logHeight m = ∑ w : InfinitePlace F, (w.mult : ℝ) * P w + ∑ w ∈ T, P' w :=
-    log_height_eq_sum_over_places m ⟨(Sum.inl, Sum.inl), rfl, rfl⟩ auxiliaryBlockCompatibility T fun w hw i hi => hUpperBound w (hOutsideMinorPlaces w hw) i hi
+    log_height_eq_sum_over_places m ⟨(Sum.inl, Sum.inl), rfl, rfl⟩ hEntryOne T fun w hw i hi => hUpperBound w (hOutsideMinorPlaces w hw) i hi
   have hB : ∀ s, blockLogHeight S.β x (S.β (.inl s)) =
       ∑ w : InfinitePlace F, (w.mult : ℝ) * M s w + ∑ w ∈ T, M' s w := fun s =>
     log_height_eq_sum_over_places (fun l : {l // S.β l = S.β (.inl s)} => x l) ⟨.inl (lead (S.β (.inl s))), hl s⟩ (hN.2 s) T
-      fun w hw l hl' => hT1 w (hOutsideXPlaces w hw) l hl'
+      fun w hw l hl' => hFirst w (hOutsideXPlaces w hw) l hl'
   have hF : placeLogSum (S.frameLogJacobian lead x v) (S.frameRatio2 lead x) a b =
       ∑ w : InfinitePlace F, (w.mult : ℝ) * infiniteLogJacobian w + ∑ w ∈ T, (finiteLogJacobian w - ind w) := by
     rw [placeLogSum]
@@ -78,7 +78,7 @@ theorem frame_height_bound_of_place_bounds : FrameHeightBoundFromPlaceBounds := 
     have hu : ¬ ∃ t, w (S.frameRatio2 lead x (b w) t) ≠ 1 := fun hu => hnone w hPlace8 (hbu w hu)
     simp only [hu, ↓reduceIte, sub_zero]
     rw [hJacobianUnitsOutside w (hOutsideJacobianPlaces w hPlace8) (b w) (hb w).1, Real.log_one]
-  have hC : blockRadical S.β Λ x = ∑ w ∈ T, left_independent_input_proof w := by
+  have hC : blockRadical S.β Λ x = ∑ w ∈ T, wIndicator w := by
     rw [blockRadical]
     apply finsum_eq_sum_of_support_subset
     intro w hw
@@ -92,7 +92,7 @@ theorem frame_height_bound_of_place_bounds : FrameHeightBoundFromPlaceBounds := 
       lt_of_lt_of_le zero_lt_one (le_ciSup_of_le (Finite.bddAbove_range _)
         (⟨.inl (lead (S.β (.inl s))), hl s⟩ : {l // S.β l = S.β (.inl s)}) (by rw [hN.2 s, map_one]))
     have hSupPos2 : 0 < ⨆ J, w (m J) := lt_of_lt_of_le zero_lt_one
-      (le_ciSup_of_le (Finite.bddAbove_range _) ⟨(Sum.inl, Sum.inl), rfl, rfl⟩ (by rw [auxiliaryBlockCompatibility, map_one]))
+      (le_ciSup_of_le (Finite.bddAbove_range _) ⟨(Sum.inl, Sum.inl), rfl, rfl⟩ (by rw [hEntryOne, map_one]))
     have hK : 0 < ((Fintype.card S.σ : ℝ) + 1) ^ Fintype.card S.σ * 3 ^ Fintype.card S.σ := by positivity
     have hProductSqBound : 0 < ∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := Finset.prod_pos fun s _ => hSupPos3 s
     have hle : (⨆ J, w (m J)) ≤ (((Fintype.card S.σ : ℝ) + 1) ^ Fintype.card S.σ * 3 ^ Fintype.card S.σ) *
@@ -110,7 +110,7 @@ theorem frame_height_bound_of_place_bounds : FrameHeightBoundFromPlaceBounds := 
       lt_of_lt_of_le zero_lt_one (le_ciSup_of_le (Finite.bddAbove_range _)
         (⟨.inl (lead (S.β (.inl s))), hl s⟩ : {l // S.β l = S.β (.inl s)}) (by rw [hN.2 s, map_one]))
     have hSupPos2 : 0 < ⨆ J, w (m J) := lt_of_lt_of_le zero_lt_one
-      (le_ciSup_of_le (Finite.bddAbove_range _) ⟨(Sum.inl, Sum.inl), rfl, rfl⟩ (by rw [auxiliaryBlockCompatibility, map_one]))
+      (le_ciSup_of_le (Finite.bddAbove_range _) ⟨(Sum.inl, Sum.inl), rfl, rfl⟩ (by rw [hEntryOne, map_one]))
     have hProductSqBound : 0 < ∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := Finset.prod_pos fun s _ => hSupPos3 s
     have hle : (⨆ J, w (m J)) ≤
         (∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l)) * w (S.frameLogJacobian lead x v (b w)) :=
@@ -119,7 +119,7 @@ theorem frame_height_bound_of_place_bounds : FrameHeightBoundFromPlaceBounds := 
     rw [Real.log_mul hProductSqBound.ne' hAbsPos5.ne', Real.log_prod (fun s _ => (hSupPos3 s).ne')] at hLogBound28
     simp only [hP', hJAux3, hM']
     linarith
-  have hic : ∀ w, ind w ≤ left_independent_input_proof w := by
+  have hic : ∀ w, ind w ≤ wIndicator w := by
     intro w
     simp only [hind, hCount2]
     split_ifs with h1 h2 h2
@@ -139,15 +139,15 @@ theorem frame_height_bound_of_place_bounds : FrameHeightBoundFromPlaceBounds := 
       _ = _ := by
         rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_comm, ← Finset.sum_mul, hSumMultEqFinrank,
           mul_comm (finrank ℚ F : ℝ)]
-  have e2 : ∑ w ∈ T, P' w ≤ ∑ w ∈ T, (finiteLogJacobian w - ind w) + ∑ s, ∑ w ∈ T, M' s w + ∑ w ∈ T, left_independent_input_proof w := by
-    calc ∑ w ∈ T, P' w ≤ ∑ w ∈ T, ((finiteLogJacobian w - ind w) + ∑ s, M' s w + left_independent_input_proof w) :=
+  have e2 : ∑ w ∈ T, P' w ≤ ∑ w ∈ T, (finiteLogJacobian w - ind w) + ∑ s, ∑ w ∈ T, M' s w + ∑ w ∈ T, wIndicator w := by
+    calc ∑ w ∈ T, P' w ≤ ∑ w ∈ T, ((finiteLogJacobian w - ind w) + ∑ s, M' s w + wIndicator w) :=
         Finset.sum_le_sum fun w _ => by linarith [hwb w, hic w]
       _ = _ := by rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_comm]
   have hSumPlaceDecomposition : ∑ s, blockLogHeight S.β x (S.β (.inl s)) =
       ∑ s, ∑ w : InfinitePlace F, (w.mult : ℝ) * M s w + ∑ s, ∑ w ∈ T, M' s w := by
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun s _ => hB s
-  rw [hDecomp3, hH, hF, hSumPlaceDecomposition, hC]
+  rw [hHtEq, hH, hF, hSumPlaceDecomposition, hC]
   linarith
 
 end ArithmeticCore.WeightedCopyFamily.parametrizationPoles

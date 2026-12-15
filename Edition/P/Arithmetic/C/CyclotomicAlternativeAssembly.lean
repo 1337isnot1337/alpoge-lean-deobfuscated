@@ -8,7 +8,7 @@ public import P.Arithmetic.A.AveragedThetaValueStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open StatementData ArithmeticResults NumberField Real Module UpperHalfPlane
 open scoped MatrixGroups ModularForm Classical
@@ -41,10 +41,10 @@ end CyclotomicAlternativeAssembly
 
 open CyclotomicAlternativeAssembly in
 theorem cyclotomic_alternative_assembly : CyclotomicAlternativeAssembly := by
-  intro hMain20 hWeightStep hTruncatedSupport hSupportLimit hModControl hModAux hFiber hFiberBound4 hFiberEstimate5 hDiscr3 hThreshold6 hWeil hMod hInt hGaloisCompat hUniformization5
-    hGalois hWeight13 hSum2 hSumEstimate7 F _ _ W p hΔ hp hPhiAux2 hdeg hN
+  intro hMain hWeightStep hTruncatedSupport hSupportLimit hModControl hModAux hFiber hFiberBound hFiberEstimate hDiscr hThreshold hWeil hMod hInt hGaloisCompat hUniformization
+    hGalois hWeight13 hLevel33 hSumEstimate7 F _ _ W p hΔ hp hGoodRed5 hNotDvd34 hN
   have : Fact p.Prime := ⟨hp⟩
-  have hPow20 : 20 ≤ p := twenty_le_huge_prime_threshold.trans hPhiAux2
+  have hTwentyLeP : 20 ≤ p := twenty_le_huge_prime_threshold.trans hGoodRed5
   have hodd : p % 2 = 1 := by
     rcases Nat.even_or_odd p with he | ho
     · rcases hp.eq_one_or_self_of_dvd 2 (even_iff_two_dvd.mp he) with h' | h' <;> omega
@@ -52,30 +52,30 @@ theorem cyclotomic_alternative_assembly : CyclotomicAlternativeAssembly := by
   have h3 : p % 3 ≠ 0 := by
     intro h
     rcases hp.eq_one_or_self_of_dvd 3 (Nat.dvd_of_mod_eq_zero h) with h' | h' <;> omega
-  obtain ⟨n, hn, hEightLe3⟩ := exists_residue_class_n hodd
+  obtain ⟨n, hn, hnSpec⟩ := exists_residue_class_n hodd
   set k : ℕ := if p % 3 = 2 then 2 else 10 with hk
   set s : ℕ := if p % 3 = 2 then 1 else 17 with hs
   have hType : admissibleParams p n s k := by
-    refine ⟨hn, hEightLe3, ?_⟩
+    refine ⟨hn, hnSpec, ?_⟩
     by_cases h : p % 3 = 2
     · exact Or.inl ⟨h, by simp [hs, h], by simp [hk, h]⟩
     · exact Or.inr ⟨by omega, by simp [hs, h], by simp [hk, h]⟩
-  obtain ⟨κ, hκ⟩ := hThreshold6 n hn
+  obtain ⟨κ, hκ⟩ := hThreshold n hn
   obtain ⟨ρ, hρ⟩ := hWeil p (by omega)
-  rcases hMain20 hWeight13 hSum2 hSumEstimate7 hUniformization5 hMod F W p n s k κ ρ hΔ hPhiAux2 hdeg hN hType hκ hρ with
+  rcases hMain hWeight13 hLevel33 hSumEstimate7 hUniformization hMod F W p n s k κ ρ hΔ hGoodRed5 hNotDvd34 hN hType hκ hρ with
     hUpper | ⟨ι, τ, μ, -, hμ, hNonzero⟩
   · exact Or.inl hUpper
   right
-  obtain ⟨J, L, _, _, _, inclL, z, hcyc, hIndexJ, hMapCompat, hz⟩ :=
-    hWeightStep hGalois F W p n s k κ ρ ι τ μ hΔ hPow20 hType hκ hρ hμ hN
-  have hCoord : IsAveragedThetaRealization W p s k κ ρ J z := by
+  obtain ⟨J, L, _, _, _, inclL, z, hcyc, hTorusMulJ, hMapCompat, hz⟩ :=
+    hWeightStep hGalois F W p n s k κ ρ ι τ μ hΔ hTwentyLeP hType hκ hρ hμ hN
+  have hJzWitness : IsAveragedThetaRealization W p s k κ ρ J z := by
     refine ⟨inclL, τ, μ, ?_, hz⟩
     rw [hMapCompat, hMapCompat]
     exact hμ
   obtain ⟨x, hx⟩ : ∃ x, averageOverNormalizer ρ J (thetaComponent κ τ) x ≠ 0 := by
     by_contra h
     push Not at h
-    exact hNonzero J hIndexJ (funext h)
+    exact hNonzero J hTorusMulJ (funext h)
   have hzx : z x ≠ 0 := by
     intro h0
     have h1 := hz x
@@ -85,10 +85,10 @@ theorem cyclotomic_alternative_assembly : CyclotomicAlternativeAssembly := by
     rw [h2] at h1
     exact mul_ne_zero (pow_ne_zero _ hμ.1) (mul_ne_zero hx (pow_ne_zero _ (ModularForm.eta_ne_zero τ.2)))
       h1.symm
-  have truncatedSupportFiber := hTruncatedSupport hInt (hModControl hMod (hModAux hMod))
-  have supportFiberLimit := hSupportLimit hMod hGaloisCompat hUniformization5 (hModAux hMod) hFiber hFiberBound4 hFiberEstimate5 hDiscr3
+  have hTruncatedSupportBound := hTruncatedSupport hInt (hModControl hMod (hModAux hMod))
+  have hSupportBound := hSupportLimit hMod hGaloisCompat hUniformization (hModAux hMod) hFiber hFiberBound hFiberEstimate hDiscr
   exact ⟨L, inferInstance, inferInstance, inferInstance, z x, hcyc, hzx,
-    fun w => truncatedSupportFiber F W p n s k κ ρ J L z hΔ hPow20 hType hκ hρ hcyc hCoord w x,
-    fun σ => supportFiberLimit F W p n s k κ ρ J L z hΔ hPhiAux2 hType hκ hρ hCoord σ x⟩
+    fun w => hTruncatedSupportBound F W p n s k κ ρ J L z hΔ hTwentyLeP hType hκ hρ hcyc hJzWitness w x,
+    fun σ => hSupportBound F W p n s k κ ρ J L z hΔ hGoodRed5 hType hκ hρ hJzWitness σ x⟩
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

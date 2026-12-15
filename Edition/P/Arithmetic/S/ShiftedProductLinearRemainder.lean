@@ -56,14 +56,14 @@ private lemma shifted_prod_remainder_le_of_one_le (t : ℕ → ℤ) (y : ℤ) (h
     have hE := shift_cross_term_abs_le D t y s
     have hA : 0 ≤ |y| := abs_nonneg y
     have hT : 0 ≤ |t s| := abs_nonneg _
-    have hPowBound8 : 0 < |y| ^ D.card := pow_pos (by linarith) _
+    have hPowPos21 : 0 < |y| ^ D.card := pow_pos (by linarith) _
     have hsq : 0 ≤ y ^ 2 := sq_nonneg y
     have hG : 0 ≤ P - 1 - S := by
       by_contra hneg
-      have : (P - 1 - S) * |y| ^ D.card < 0 := mul_neg_of_neg_of_pos (by linarith) hPowBound8
+      have : (P - 1 - S) * |y| ^ D.card < 0 := mul_neg_of_neg_of_pos (by linarith) hPowPos21
       have : 0 ≤ y ^ 2 * |F| := mul_nonneg hsq (abs_nonneg _)
       linarith
-    have hDenom2 : |y + t s| ≤ |y| * (1 + |t s|) := by
+    have hAbsAddBound : |y + t s| ≤ |y| * (1 + |t s|) := by
       have := abs_add_le y (t s)
       nlinarith
     have hF : 0 ≤ |F| := abs_nonneg F
@@ -84,7 +84,7 @@ theorem shifted_prod_remainder_bound : ShiftedProductExpansionBound := by
     positivity
   · have h1 : 1 ≤ |y| := Int.one_le_abs hy
     have hS : 0 ≤ ∑ d ∈ D, |t d| := sum_nonneg fun d _ => abs_nonneg _
-    have hPowBound8 : 0 ≤ |y| ^ D.card := pow_nonneg (abs_nonneg _) _
+    have hPowPos21 : 0 ≤ |y| ^ D.card := pow_nonneg (abs_nonneg _) _
     calc _ ≤ (∏ d ∈ D, (1 + |t d|) - 1 - ∑ d ∈ D, |t d|) * |y| ^ D.card :=
           shifted_prod_remainder_le_of_one_le t y h1 D
       _ ≤ (∏ d ∈ D, (1 + |t d|)) * |y| ^ D.card := by gcongr; linarith

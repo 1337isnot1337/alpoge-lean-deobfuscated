@@ -88,57 +88,57 @@ end SmallOfKernelExpansion
 open SmallOfKernelExpansion in
 theorem kernel_small_reduction : KernelSmallReduction := by
   intro hP F ι Φ τ _ _ _ _ _ N E Λ x ℓ f m e hN hx hf hE hUpperEstimate hExp
-  obtain ⟨hBounded3, hloc⟩ := hUpperEstimate
-  obtain ⟨hMapPow, width3, hw, -⟩ := hP F
+  obtain ⟨hLocal, hloc⟩ := hUpperEstimate
+  obtain ⟨hMapPow, hNhdsWithin, hw, -⟩ := hP F
   refine ⟨fun v a l => ?_, fun q => ?_⟩
   · dsimp only
-    obtain ⟨γ, hγ, hGammaNorm⟩ := (hExp l).1 v
+    obtain ⟨γ, hγ, hGammaEq⟩ := (hExp l).1 v
     rw [scaled_kernel_sum_div_eq N (x l) (hx l) (ℓ l) m e γ hγ a]
-    have hPointwise : ∀ φ, v ((N : F) * γ φ * ((e *ᵥ m φ) a : ℚ)) ≤ N * N * Real.exp Λ := fun φ => by
+    have hValBound : ∀ φ, v ((N : F) * γ φ * ((e *ᵥ m φ) a : ℚ)) ≤ N * N * Real.exp Λ := fun φ => by
       rw [map_mul, map_mul, InfinitePlace.map_natCast, InfinitePlace.map_ratCast, ← Rat.norm_cast_real,
         Real.norm_eq_abs]
       gcongr
-      exacts [hGammaNorm φ, hBounded3 φ a]
+      exacts [hGammaEq φ, hLocal φ a]
     calc v (∑ φ, (N : F) * γ φ * ((e *ᵥ m φ) a : ℚ))
         ≤ ∑ φ, v ((N : F) * γ φ * ((e *ᵥ m φ) a : ℚ)) := v.1.sum_le _ _
-      _ ≤ ∑ _φ : Φ, (N : ℝ) * N * Real.exp Λ := Finset.sum_le_sum fun φ _ => hPointwise φ
+      _ ≤ ∑ _φ : Φ, (N : ℝ) * N * Real.exp Λ := Finset.sum_le_sum fun φ _ => hValBound φ
       _ = card Φ * (N * N * Real.exp Λ) := by simp
       _ ≤ Real.exp (card Φ) * (Real.exp N * Real.exp N * Real.exp Λ) := by
         gcongr <;> exact nat_cast_le_exp _
       _ = Real.exp (Λ + 2 * N + card Φ) := by
         rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add]; congr 1; ring
-  · obtain ⟨ρ, hRhoAux3, hMapSpec7, hRhoAux18⟩ := hloc q
-    refine ⟨ρ, hMapSpec7, fun w hwq l => ?_⟩
+  · obtain ⟨ρ, hRhoAux, hMapSpec, hRhoAux2⟩ := hloc q
+    refine ⟨ρ, hMapSpec, fun w hwq l => ?_⟩
     dsimp only
-    obtain ⟨γ, hγ, hFix4⟩ := (hExp l).2 w
+    obtain ⟨γ, hγ, hGammaEqW⟩ := (hExp l).2 w
     obtain ⟨hn, hwr, -, -⟩ := hw w
     have hqw := prime_eq_of_finite_place_lt_one hwr hwq
     subst hqw
-    have hwAux7 : ∀ r : ℚ, padicNorm (hMapPow w) r ≤ 1 → w (r : F) ≤ 1 := fun r hr => finite_place_le_one_of_padic_norm_le_one hwr hr
+    have hPadicLe : ∀ r : ℚ, padicNorm (hMapPow w) r ≤ 1 → w (r : F) ≤ 1 := fun r hr => finite_place_le_one_of_padic_norm_le_one hwr hr
     have hint : ∀ z : ℤ, w (z : F) ≤ 1 := fun z => by
-      simpa using hwAux7 z (padicNorm.of_int z)
-    by_cases hqAux6 : hMapPow w ∈ E
+      simpa using hPadicLe z (padicNorm.of_int z)
+    by_cases hNotDvd25 : hMapPow w ∈ E
     · refine ⟨0, by simp, fun _ => by simp, fun a => ?_⟩
-      rw [scaled_kernel_sum_div_eq N (x l) (hx l) (ℓ l) m e γ (fun b => (hγ b)) a, hRhoAux3 hqAux6]
+      rw [scaled_kernel_sum_div_eq N (x l) (hx l) (ℓ l) m e γ (fun b => (hγ b)) a, hRhoAux hNotDvd25]
       simp only [Pi.zero_apply, Rat.cast_zero, mul_zero, zero_mul, sub_zero]
       refine val_sum_le_log_card w _ _ zero_le_one fun φ _ => ?_
       rw [map_mul]
-      refine mul_le_one₀ (hFix4 φ).1 (by positivity) (hwAux7 _ ?_)
-      simpa [hRhoAux3 hqAux6] using hRhoAux18 φ a
+      refine mul_le_one₀ (hGammaEqW φ).1 (by positivity) (hPadicLe _ ?_)
+      simpa [hRhoAux hNotDvd25] using hRhoAux2 φ a
     · set c : F := ∑ φ, (N : F) * γ φ * (padicValRat (hMapPow w) (f φ) : F) with hc
       have hN1 : w (N : F) = 1 := by
         have h := hwr (N : ℚ)
         rw [Rat.cast_natCast] at h
         haveI := Fact.mk (hMapPow w).2
         have : padicNorm (hMapPow w : ℕ) (N : ℚ) = 1 :=
-          (padicNorm.nat_eq_one_iff N).2 fun hd => hqAux6 (hE (hMapPow w) hd)
+          (padicNorm.nat_eq_one_iff N).2 fun hd => hNotDvd25 (hE (hMapPow w) hd)
         rw [h, this]; simp
       refine ⟨c, ?_, fun hxl => ?_, fun a => ?_⟩
       · refine val_sum_le_log_card w _ _ zero_le_one fun φ _ => ?_
         rw [map_mul]
-        exact mul_le_one₀ (hFix4 φ).1 (by positivity) (hint _)
+        exact mul_le_one₀ (hGammaEqW φ).1 (by positivity) (hint _)
       · refine finite_place_sum_lt_one w _ _ fun φ _ => ?_
-        rcases (hFix4 φ).2 hN1 hxl with h1 | h1
+        rcases (hGammaEqW φ).2 hN1 hxl with h1 | h1
         · have h2 : padicNorm (hMapPow w) (f φ) = 1 := by
             have h3 := hwr (f φ)
             rw [h1] at h3
@@ -155,6 +155,6 @@ theorem kernel_small_reduction : KernelSmallReduction := by
             (ρ a : F) = (N : F) * γ φ * (((e *ᵥ m φ) a - padicValRat (hMapPow w) (f φ) * ρ a : ℚ) : F) := by
           push_cast; ring
         rw [h5, map_mul]
-        exact mul_le_one₀ (hFix4 φ).1 (by positivity) (hwAux7 _ (hRhoAux18 φ a))
+        exact mul_le_one₀ (hGammaEqW φ).1 (by positivity) (hPadicLe _ (hRhoAux2 φ a))
 
 end ArithmeticCore.TangentBounds

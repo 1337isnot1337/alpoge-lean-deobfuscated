@@ -12,7 +12,7 @@ namespace ArithmeticResults
 
 open StatementData PowerSeries WeierstrassCurve
 
-section AuxiliaryWittPolynomial2
+section AnalyticBounds4
 
 variable {A : Type} [CommRing A]
 
@@ -36,7 +36,7 @@ def IsFormalChordTriple (W : WeierstrassCurve A) (P Q S : A⟦X⟧ × A⟦X⟧) 
     C W.a₃ * n ^ 2 + C W.a₆ * n ^ 3 - n =
       -(1 + C W.a₂ * l + C W.a₄ * l ^ 2 + C W.a₆ * l ^ 3) * (P.1 * Q.1 * S.1)
 
-end AuxiliaryWittPolynomial2
+end AnalyticBounds4
 
 def FormalSecondCoordinateUnique : Prop :=
   ∀ (A : Type) [CommRing A] (W : WeierstrassCurve A) (t : A⟦X⟧), constantCoeff t = 0 →

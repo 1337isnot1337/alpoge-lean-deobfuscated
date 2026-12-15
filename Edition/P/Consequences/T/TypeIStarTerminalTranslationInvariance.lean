@@ -70,43 +70,43 @@ private lemma sq_dvd_translation_of_depth_one {W : WeierstrassCurve ℤ_[p]} {r 
     (h : HasStarOrders2 W 1) (h' : HasStarOrders2 ((⟨1, r, s, t⟩ : VariableChange ℤ_[p]) • W) 1) :
     (p : ℤ_[p]) ^ 2 ∣ r ∧ (p : ℤ_[p]) ^ 2 ∣ t := by
   obtain ⟨⟨h₁, h₂, h₃, h₄, h₆⟩, -⟩ := h
-  obtain ⟨⟨-, h₂', h₃', hIterLin, hSix3⟩, -⟩ := h'
+  obtain ⟨⟨-, h₂', h₃', hA4, hASixCond⟩, -⟩ := h'
   simp only [variableChange_a₂, variableChange_a₃, variableChange_a₄, variableChange_a₆, inv_one,
-    Units.val_one, one_pow, one_mul] at h₂' h₃' hIterLin hSix3
+    Units.val_one, one_pow, one_mul] at h₂' h₃' hA4 hASixCond
   set q : ℤ_[p] := (p : ℤ_[p])
   have hq : Prime q := PadicInt.prime_p
   have hq₁ : q ∣ W.a₁ := by simpa using h₁
   have hq₂ : q ∣ W.a₂ := by simpa using h₂
-  have hThirdAux : q ∣ W.a₃ := (dvd_pow_self q (by norm_num)).trans h₃
-  have haFourDvd : q ∣ W.a₄ := (dvd_pow_self q (by norm_num)).trans h₄
+  have hQDvdA3 : q ∣ W.a₃ := (dvd_pow_self q (by norm_num)).trans h₃
+  have hQDvdA4 : q ∣ W.a₄ := (dvd_pow_self q (by norm_num)).trans h₄
   have haSixDvd : q ∣ W.a₆ := (dvd_pow_self q (by norm_num)).trans h₆
   have haThreePrimeDvd := (dvd_pow_self q (by norm_num)).trans h₃'
-  have haFourPrimeDvd := (dvd_pow_self q (by norm_num)).trans hIterLin
-  have haSixPrimeDvd := (dvd_pow_self q (by norm_num)).trans hSix3
+  have haFourPrimeDvd := (dvd_pow_self q (by norm_num)).trans hA4
+  have haSixPrimeDvd := (dvd_pow_self q (by norm_num)).trans hASixCond
   have h2t : q ∣ 2 * t := by
     have e : 2 * t = (W.a₃ + r * W.a₁ + 2 * t) - W.a₃ - r * W.a₁ := by ring
     rw [e]
-    exact dvd_sub (dvd_sub haThreePrimeDvd hThirdAux) (hq₁.mul_left r)
-  have hThreeR : q ∣ 3 * r ^ 2 := by
+    exact dvd_sub (dvd_sub haThreePrimeDvd hQDvdA3) (hq₁.mul_left r)
+  have hQDvdR : q ∣ 3 * r ^ 2 := by
     have e : 3 * r ^ 2 = (W.a₄ - s * W.a₃ + 2 * r * W.a₂ - (t + r * s) * W.a₁ + 3 * r ^ 2 -
         2 * s * t) - W.a₄ - 2 * r * W.a₂ + t * W.a₁ + s * (W.a₃ + r * W.a₁ + 2 * t) := by ring
     rw [e]
-    exact dvd_add (dvd_add (dvd_sub (dvd_sub haFourPrimeDvd haFourDvd) (hq₂.mul_left _)) (hq₁.mul_left _))
+    exact dvd_add (dvd_add (dvd_sub (dvd_sub haFourPrimeDvd hQDvdA4) (hq₂.mul_left _)) (hq₁.mul_left _))
       (haThreePrimeDvd.mul_left _)
-  have hrNeTop : q ∣ r ^ 3 - t ^ 2 := by
+  have hQDvdDiff : q ∣ r ^ 3 - t ^ 2 := by
     have e : r ^ 3 - t ^ 2 = (W.a₆ + r * W.a₄ + r ^ 2 * W.a₂ + r ^ 3 - t * W.a₃ - t ^ 2 -
         r * t * W.a₁) - W.a₆ - r * W.a₄ - r ^ 2 * W.a₂ + t * W.a₃ + r * t * W.a₁ := by ring
     rw [e]
-    exact dvd_add (dvd_add (dvd_sub (dvd_sub (dvd_sub haSixPrimeDvd haSixDvd) (haFourDvd.mul_left _))
-      (hq₂.mul_left _)) (hThirdAux.mul_left _)) (hq₁.mul_left _)
+    exact dvd_add (dvd_add (dvd_sub (dvd_sub (dvd_sub haSixPrimeDvd haSixDvd) (hQDvdA4.mul_left _))
+      (hq₂.mul_left _)) (hQDvdA3.mul_left _)) (hq₁.mul_left _)
   have hr₁ : q ∣ r ∧ q ∣ t := by
     rcases hq.dvd_or_dvd h2t with h2 | ht
     · have h3 : ¬ q ∣ 3 := fun h3 ↦ hq.not_isUnit <| isUnit_of_dvd_one <| by
         rw [show (1 : ℤ_[p]) = 3 - 2 by norm_num]
         exact dvd_sub h3 h2
-      have hr := hq.dvd_of_dvd_pow ((hq.dvd_or_dvd hThreeR).resolve_left h3)
-      exact ⟨hr, hq.dvd_of_dvd_pow (by simpa using dvd_sub (dvd_pow hr three_ne_zero) hrNeTop)⟩
-    · exact ⟨hq.dvd_of_dvd_pow (by simpa using dvd_add hrNeTop (dvd_pow ht two_ne_zero)), ht⟩
+      have hr := hq.dvd_of_dvd_pow ((hq.dvd_or_dvd hQDvdR).resolve_left h3)
+      exact ⟨hr, hq.dvd_of_dvd_pow (by simpa using dvd_sub (dvd_pow hr three_ne_zero) hQDvdDiff)⟩
+    · exact ⟨hq.dvd_of_dvd_pow (by simpa using dvd_add hQDvdDiff (dvd_pow ht two_ne_zero)), ht⟩
   have hs : q ^ 1 ∣ s := by
     rw [pow_one]
     refine hq.dvd_of_dvd_pow (n := 2) ?_
@@ -127,19 +127,19 @@ private lemma sq_dvd_translation_of_depth_one {W : WeierstrassCurve ℤ_[p]} {r 
       (pow_dvd_of_exponent_le (pow_mul_dvd_pow hr 3) (by omega)))
       (pow_dvd_mul_of_le_add ht h₃ (by omega)))
       (pow_dvd_mul_of_le_add (pow_add_dvd_mul hr ht) h₁ (by omega)))
-      (pow_dvd_of_exponent_le (dvd_sub hSix3 h₆) (by omega))
+      (pow_dvd_of_exponent_le (dvd_sub hASixCond h₆) (by omega))
   have hA : q ^ 4 ∣ r ^ 2 * W.a₂ + r ^ 3 := by
     have e : r ^ 2 * W.a₂ + r ^ 3 = ((W.a₆ + r * W.a₄ + r ^ 2 * W.a₂ + r ^ 3 - t * W.a₃ - t ^ 2 -
         r * t * W.a₁) - W.a₆) - r * W.a₄ + t * W.a₃ + t ^ 2 + r * t * W.a₁ := by ring
     rw [e]
-    exact dvd_add (dvd_add (dvd_add (dvd_sub (dvd_sub hSix3 h₆) (pow_dvd_mul_of_le_add hr h₄ (by omega)))
+    exact dvd_add (dvd_add (dvd_add (dvd_sub (dvd_sub hASixCond h₆) (pow_dvd_mul_of_le_add hr h₄ (by omega)))
       (pow_dvd_mul_of_le_add ht₂ h₃ (by omega))) (pow_dvd_of_exponent_le (pow_mul_dvd_pow ht₂ 2) le_rfl))
       (pow_dvd_mul_of_le_add (pow_add_dvd_mul hr ht₂) h₁ (by omega))
   have hB : q ^ 3 ∣ 2 * r * W.a₂ + 3 * r ^ 2 := by
     have e : 2 * r * W.a₂ + 3 * r ^ 2 = ((W.a₄ - s * W.a₃ + 2 * r * W.a₂ - (t + r * s) * W.a₁ +
         3 * r ^ 2 - 2 * s * t) - W.a₄) + s * W.a₃ + (t + r * s) * W.a₁ + 2 * s * t := by ring
     rw [e]
-    exact dvd_add (dvd_add (dvd_add (pow_dvd_of_exponent_le (dvd_sub hIterLin h₄) (by omega))
+    exact dvd_add (dvd_add (dvd_add (pow_dvd_of_exponent_le (dvd_sub hA4 h₄) (by omega))
       (pow_dvd_mul_of_le_add hs h₃ (by omega)))
       (pow_dvd_mul_of_le_add (dvd_add ht₂ (pow_dvd_mul_of_le_add hr hs le_rfl)) h₁ (by omega)))
       (pow_dvd_mul_of_le_add (hs.mul_left 2) ht₂ (by omega))
@@ -173,9 +173,9 @@ private lemma translation_orders_of_star_depth {W : WeierstrassCurve ℤ_[p]} {r
   | succ n hn ih =>
     obtain ⟨hr, ht⟩ := ih (type_i_star_depth_of_succ h) (type_i_star_depth_of_succ h')
     obtain ⟨⟨h₁, h₂, h₃, h₄, h₆⟩, h₂₂⟩ := h
-    obtain ⟨-, -, -, -, hSix3⟩ := h'.1
-    simp only [variableChange_a₆, inv_one, Units.val_one, one_pow, one_mul] at hSix3
-    have hd := dvd_sub hSix3 h₆
+    obtain ⟨-, -, -, -, hASixCond⟩ := h'.1
+    simp only [variableChange_a₆, inv_one, Units.val_one, one_pow, one_mul] at hASixCond
+    have hd := dvd_sub hASixCond h₆
     rw [show W.a₆ + r * W.a₄ + r ^ 2 * W.a₂ + r ^ 3 - t * W.a₃ - t ^ 2 - r * t * W.a₁ - W.a₆ =
       r * W.a₄ + r ^ 2 * W.a₂ + r ^ 3 - t * W.a₃ - t ^ 2 - r * t * W.a₁ by ring] at hd
     rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
@@ -226,11 +226,11 @@ theorem type_i_star_terminal_of_translation : StarConditionPreservation := by
     obtain ⟨⟨h₁, h₂, h₃, h₄, -⟩, -⟩ := h
     have hb₂ : (p : ℤ_[p]) ^ 1 ∣ W.b₂ :=
       dvd_add (pow_dvd_of_exponent_le (pow_mul_dvd_pow h₁ 2) (by omega)) (h₂.mul_left 4)
-    have hB4 : (p : ℤ_[p]) ^ (k + 3) ∣ W.b₄ :=
+    have hbFourDvd : (p : ℤ_[p]) ^ (k + 3) ∣ W.b₄ :=
       dvd_add ((pow_dvd_of_exponent_le h₄ (by omega)).mul_left 2)
         (pow_dvd_mul_of_le_add h₁ h₃ (by omega))
     have hd : (p : ℤ_[p]) ^ (2 * k + 1 + 4) ∣ 2 * r * W.b₄ + r ^ 2 * W.b₂ + 4 * r ^ 3 :=
-      dvd_add (dvd_add (pow_dvd_mul_of_le_add (hr.mul_left 2) hB4 (by omega))
+      dvd_add (dvd_add (pow_dvd_mul_of_le_add (hr.mul_left 2) hbFourDvd (by omega))
         (pow_dvd_mul_of_le_add (pow_mul_dvd_pow hr 2) hb₂ (by omega)))
         ((pow_dvd_of_exponent_le (pow_mul_dvd_pow hr 3) (by omega)).mul_left 4)
     rwa [hb, dvd_add_left hd]
@@ -241,23 +241,23 @@ theorem type_i_star_terminal_of_translation : StarConditionPreservation := by
       simp only [inv_one, Units.val_one, one_pow, one_mul]
       ring
     have hE := even_star_quadratic_add_b8_dvd h
-    have hEPrime := even_star_quadratic_add_b8_dvd h'
+    have hInt := even_star_quadratic_add_b8_dvd h'
     obtain ⟨⟨h₁, h₂, h₃, h₄, h₆⟩, -⟩ := h
     have hb₂ : (p : ℤ_[p]) ^ 1 ∣ W.b₂ :=
       dvd_add (pow_dvd_of_exponent_le (pow_mul_dvd_pow h₁ 2) (by omega)) (h₂.mul_left 4)
-    have hB4 : (p : ℤ_[p]) ^ (k + 2) ∣ W.b₄ :=
+    have hbFourDvd : (p : ℤ_[p]) ^ (k + 2) ∣ W.b₄ :=
       dvd_add ((pow_dvd_of_exponent_le h₄ (by omega)).mul_left 2)
         (pow_dvd_mul_of_le_add h₁ h₃ (by omega))
-    have hB6_2 : (p : ℤ_[p]) ^ (k + k + 3) ∣ W.b₆ :=
+    have hDvdB6 : (p : ℤ_[p]) ^ (k + k + 3) ∣ W.b₆ :=
       dvd_add (pow_dvd_of_exponent_le (pow_mul_dvd_pow h₃ 2) (by omega)) (h₆.mul_left 4)
     have hd : (p : ℤ_[p]) ^ (k + k + 5) ∣
         3 * r * W.b₆ + 3 * r ^ 2 * W.b₄ + r ^ 3 * W.b₂ + 3 * r ^ 4 :=
-      dvd_add (dvd_add (dvd_add (pow_dvd_mul_of_le_add (hr.mul_left 3) hB6_2 (by omega))
-        (pow_dvd_mul_of_le_add ((pow_mul_dvd_pow hr 2).mul_left 3) hB4 (by omega)))
+      dvd_add (dvd_add (dvd_add (pow_dvd_mul_of_le_add (hr.mul_left 3) hDvdB6 (by omega))
+        (pow_dvd_mul_of_le_add ((pow_mul_dvd_pow hr 2).mul_left 3) hbFourDvd (by omega)))
         (pow_dvd_mul_of_le_add (pow_mul_dvd_pow hr 3) hb₂ (by omega)))
         ((pow_dvd_of_exponent_le (pow_mul_dvd_pow hr 4) (by omega)).mul_left 3)
     intro hD'
-    rw [hb, dvd_add_right hD', dvd_add_left hd] at hEPrime
-    exact hW ((dvd_add_left hEPrime).mp hE)
+    rw [hb, dvd_add_right hD', dvd_add_left hd] at hInt
+    exact hW ((dvd_add_left hInt).mp hE)
 
 end ArithmeticResults.ConductorCount2

@@ -22,19 +22,19 @@ private lemma sum_exponents_eq_degree2 (m : τ →₀ ℕ) : (m.sum fun _ e => e
 private lemma vars_pderiv_subset (G : MvPolynomial τ ℤ) (s : τ) : (pderiv s G).vars ⊆ G.vars := by
   intro i hi
   rw [mem_vars_iff_mem_support] at hi ⊢
-  obtain ⟨m, hm, hMapAux4⟩ := hi
+  obtain ⟨m, hm, hCoeff⟩ := hi
   refine ⟨m + Finsupp.single s 1, mem_support_iff.mpr (coeff_add_single_ne_zero_of_pderiv (mem_support_iff.mp hm)), ?_⟩
-  rw [Finsupp.mem_support_iff] at hMapAux4 ⊢
+  rw [Finsupp.mem_support_iff] at hCoeff ⊢
   rw [Finsupp.add_apply]
   omega
 
 private lemma pderiv_ne_zero_of_mem_vars3 {G : MvPolynomial τ ℤ} {s : τ} (hs : s ∈ G.vars) : pderiv s G ≠ 0 := by
   classical
   rw [mem_vars_iff_mem_support] at hs
-  obtain ⟨m, hm, hOff2⟩ := hs
+  obtain ⟨m, hm, hmCoeff⟩ := hs
   have hle : Finsupp.single s 1 ≤ m := by
     rw [Finsupp.single_le_iff]
-    exact Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hOff2)
+    exact Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hmCoeff)
   intro h
   have hc := congrArg (fun p => p.coeff (m - Finsupp.single s 1)) h
   simp only [coeff_pderiv, tsub_add_cancel_of_le hle] at hc
@@ -119,9 +119,9 @@ private lemma exists_bounded_relation_with_simple_zero {F : Type} [Field F] [Cha
         hx, h1, hbase⟩
 
 theorem simple_relation_exists : existsSimpleVanishingRelation := by
-  intro τ F _ _ _ _ β x e H hH hUpper hx
-  obtain ⟨⟨k, hk⟩, hdeg, hcoeff⟩ := hUpper
-  obtain ⟨H', s, k', hs, hWitness, hk', hd', hc', h0, h1, hb⟩ := exists_bounded_relation_with_simple_zero β x e e k H hH hk hdeg hcoeff hx
+  intro τ F _ _ _ _ β x e H hH hExistsK hx
+  obtain ⟨⟨k, hk⟩, hRelation, hcoeff⟩ := hExistsK
+  obtain ⟨H', s, k', hs, hWitness, hk', hd', hc', h0, h1, hb⟩ := exists_bounded_relation_with_simple_zero β x e e k H hH hk hRelation hcoeff hx
   have he : e ≤ (e + 1) ^ (e + 1) :=
     (Nat.le_succ e).trans (Nat.le_self_pow (Nat.succ_ne_zero e) (e + 1))
   refine ⟨H', s, hs, hWitness, ⟨⟨k', hk'⟩, hd'.trans he, fun α => (hc' α).trans ?_⟩, h0, h1, hb⟩

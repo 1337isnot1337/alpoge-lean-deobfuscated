@@ -173,9 +173,9 @@ theorem index_range_sq_of_adjoint_mul {B : M →+ M →+ ℤ} (hB : ∀ x, B x x
     have := hU x
     rw [hx, map_zero, eq_comm, ← natCast_zsmul, smul_eq_zero] at this
     exact this.resolve_left (Nat.cast_ne_zero.2 hm)
-  have h6 : (LinearMap.det U.toIntLinearMap).natAbs = U.range.index :=
+  have hDetIndex : (LinearMap.det U.toIntLinearMap).natAbs = U.range.index :=
     Submodule.natAbs_det_equiv U.range.toIntSubmodule (AddMonoidHom.ofInjective inj)
-  rw [← h6, ← Int.natAbs_pow, h5, Int.natAbs_pow, Int.natAbs_natCast]
+  rw [← hDetIndex, ← Int.natAbs_pow, h5, Int.natAbs_pow, Int.natAbs_natCast]
 
 theorem exists_mem_proj_eq_add_smul (hr : finrank ℤ M = 2 * finrank ℤ P) (hd : d ≠ 0) (hc : d.Coprime d')
     {H : AddSubgroup M}

@@ -17,7 +17,7 @@ public import P.Arithmetic.C.CartanPhaseSumNonvanishing
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults
 
@@ -29,4 +29,4 @@ theorem sl2_sum_nonvanishing_of_independence (h : SparseQuadraticCharacterIndepe
 theorem sum_nonvanishing_of_independence : SumNonvanishingOfIndependence :=
   fun h => quadratic_sum_nonvanishing_of_sl2_sums (sl2_sum_nonvanishing_of_independence h)
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

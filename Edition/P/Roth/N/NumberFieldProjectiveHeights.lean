@@ -9,7 +9,7 @@ import Mathlib
 section
 
 noncomputable section
-namespace ArithmeticCore.Roth2.Subspace2
+namespace ArithmeticCore.Geometry3.Minkowski
 open NumberField
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
@@ -33,4 +33,4 @@ def placesNormProduct (T : Finset (FinitePlace K)) : ℝ :=
 def subspaceHeightParameter {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K)) : ℝ :=
   1 + listHeight2 L + Real.log |(discr K : ℝ)| + Real.log (placesNormProduct T)
 
-end ArithmeticCore.Roth2.Subspace2
+end ArithmeticCore.Geometry3.Minkowski

@@ -32,7 +32,7 @@ theorem general_case_of_bounded_nonvanishing [CharZero E] {W : ι → Ω} {T : F
     (hind : AlgebraicIndependent E fun t : T => W t)
     (h : ∀ H : MvPolynomial ι ℤ, Bounded2 e H → aeval W H ≠ 0 → aeval w H ≠ 0) : ImportedGeneralCase e W T w := by
   refine ⟨hs, ?_⟩
-  rintro ⟨H, hHNeZero7, hHSpec18, hEstimate11⟩
+  rintro ⟨H, hHNeZero7, hHSpec18, hHSpec21⟩
   refine h (rename Subtype.val H) (hHSpec18.rename _) ?_ ?_
   · rw [aeval_rename]
     intro h0
@@ -41,7 +41,7 @@ theorem general_case_of_bounded_nonvanishing [CharZero E] {W : ι → Ω} {T : F
       rw [aeval_map_algebraMap]; exact h0
     have h2 := algebraicIndependent_iff.1 hind _ h1
     exact MvPolynomial.map_injective _ (RingHom.injective_int _) (by rw [h2, map_zero])
-  · rw [aeval_rename]; exact hEstimate11
+  · rw [aeval_rename]; exact hHSpec21
 
 theorem SpecializesPolynomialRelations.adjoin_inverse {W : ι → Ω} {w : ι → E} (hs : SpecializesPolynomialRelations E W w) (B : MvPolynomial ι E)
     (hB : aeval w B ≠ 0) :
@@ -53,13 +53,13 @@ theorem SpecializesPolynomialRelations.adjoin_inverse {W : ι → Ω} {w : ι �
   have key : ∀ {A : Type} [Field A] [Algebra E A] (v : ι → A), aeval v B ≠ 0 →
       aeval (fun o : Option ι => o.elim (aeval v B)⁻¹ v) Q * aeval v B ^ p.natDegree =
         aeval v (∑ i ∈ Finset.range (p.natDegree + 1), p.coeff i * B ^ (p.natDegree - i)) := by
-    intro A _ _ v hWitness
+    intro A _ _ v hValueEq
     rw [aeval_option_eq_eval_option_equiv_left2, ← hp, Polynomial.eval₂_eq_sum_range' _ (Nat.lt_succ_self _), Finset.sum_mul, map_sum]
     refine Finset.sum_congr rfl fun i hi => ?_
-    have upperScaleNN : i ≤ p.natDegree := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
+    have hiLeDeg : i ≤ p.natDegree := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
     rw [map_mul, map_pow]
     change aeval v (p.coeff i) * ((aeval v) B)⁻¹ ^ i * (aeval v) B ^ p.natDegree = _
-    rw [mul_assoc, inv_pow, pow_sub₀ _ hWitness upperScaleNN, mul_comm (_⁻¹)]
+    rw [mul_assoc, inv_pow, pow_sub₀ _ hValueEq hiLeDeg, mul_comm (_⁻¹)]
   have h1 := key W hB'
   rw [hQ, zero_mul] at h1
   have h2 := key w hB
@@ -70,19 +70,19 @@ theorem aeval_ne_zero_of_bounded_algebraicity [CharZero E] {W : ι → Ω} {w : 
     (hind : AlgebraicIndependent E (W ∘ j)) (hw : ¬ Exceptional2 e (w ∘ j)) (A : MvPolynomial ι E)
     (hA : AlgOfSize2 e (W ∘ j) (aeval W A)) (h0 : aeval W A ≠ 0) : aeval w A ≠ 0 := by
   classical
-  intro hUpper4
-  obtain ⟨H, hHNeZero7, hHSpec18, hEstimate11⟩ := hA
+  intro target
+  obtain ⟨H, hHNeZero7, hHSpec18, hHSpec21⟩ := hA
   obtain ⟨p, hp⟩ : ∃ p, p = optionEquivLeft ℤ τ H := ⟨_, rfl⟩
   have hp0 : p ≠ 0 := fun h => hHNeZero7 ((optionEquivLeft ℤ τ).injective (by rw [← hp, h, map_zero]))
   obtain ⟨m, hm⟩ : ∃ m, m = p.natTrailingDegree := ⟨_, rfl⟩
   obtain ⟨q, hq⟩ : Polynomial.X ^ m ∣ p :=
     Polynomial.X_pow_dvd_iff.2 fun _ hd => Polynomial.coeff_eq_zero_of_lt_natTrailingDegree (hm ▸ hd)
-  have hqPos2 : q.coeff 0 = p.trailingCoeff := by
+  have hCoeffZero : q.coeff 0 = p.trailingCoeff := by
     rw [Polynomial.trailingCoeff, ← hm, hq]
     simp [Polynomial.coeff_X_pow_mul']
   have hqa : q.eval₂ (aeval (W ∘ j)).toRingHom (aeval W A) = 0 := by
-    rw [aeval_option_eq_eval_option_equiv_left2, ← hp, hq, Polynomial.eval₂_mul, Polynomial.eval₂_X_pow] at hEstimate11
-    exact (mul_eq_zero.1 hEstimate11).resolve_left (pow_ne_zero _ h0)
+    rw [aeval_option_eq_eval_option_equiv_left2, ← hp, hq, Polynomial.eval₂_mul, Polynomial.eval₂_X_pow] at hHSpec21
+    exact (mul_eq_zero.1 hHSpec21).resolve_left (pow_ne_zero _ h0)
   have key : ∀ {B : Type} [CommRing B] [Algebra E B] (v : ι → B),
       aeval v ((q.map ((MvPolynomial.map (algebraMap ℤ E)).comp (rename j).toRingHom)).eval A) =
         q.eval₂ (aeval (v ∘ j)).toRingHom (aeval v A) := by
@@ -91,7 +91,7 @@ theorem aeval_ne_zero_of_bounded_algebraicity [CharZero E] {W : ι → Ω} {w : 
     congr 1
     exact MvPolynomial.ringHom_ext (fun r => by simp) fun i => by simp
   have h1 := hs _ ((key W).trans hqa)
-  rw [key, hUpper4, Polynomial.eval₂_at_zero, hqPos2] at h1
+  rw [key, target, Polynomial.eval₂_at_zero, hCoeffZero] at h1
   refine hw ⟨p.trailingCoeff, mt Polynomial.trailingCoeff_eq_zero.1 hp0, ?_, h1⟩
   rw [Polynomial.trailingCoeff, hp]
   exact hHSpec18.coeff_option_equiv_left _
@@ -101,17 +101,17 @@ theorem ImportedGeneralCase.aeval_numerator_ne_zero [CharZero E] {W : ι → Ω}
     (ha : a * aeval W B = aeval W A) (hsize : AlgOfSize2 e (fun t : T => W t) a) (h0 : a ≠ 0) :
     aeval w A ≠ 0 := by
   have hB' : aeval W B ≠ 0 := fun h0 => hB (h.1 B h0)
-  have hRealization : ∀ {F : Type} [Field F] [Algebra E F] (v : ι → F) (u : F),
+  have hEvalUniversal : ∀ {F : Type} [Field F] [Algebra E F] (v : ι → F) (u : F),
       aeval (fun o : Option ι => o.elim u v) (X none * rename some A) = u * aeval v A := by
     intro F _ _ v u
     rw [map_mul, aeval_X, aeval_rename]
     rfl
   have ha' : aeval (fun o : Option ι => o.elim (aeval W B)⁻¹ W) (X none * rename some A) = a := by
-    rw [hRealization, ← ha]
+    rw [hEvalUniversal, ← ha]
     field_simp
   have key := aeval_ne_zero_of_bounded_algebraicity (h.1.adjoin_inverse B hB) (fun t : T => some (t : ι)) hind h.2
     (X none * rename some A) (by rw [ha']; exact hsize) (by rw [ha']; exact h0)
-  exact fun hA => key (by rw [hRealization, hA, mul_zero])
+  exact fun hA => key (by rw [hEvalUniversal, hA, mul_zero])
 
 end ImportedGeneralCase
 
@@ -130,11 +130,11 @@ namespace ProductCompatibility
 
 theorem DataAndLawsOfSize.mono {S : ProductCompatibility} {g g' : ℕ} {θ : S.k} (h : S.DataAndLawsOfSize g θ) (hg : g ≤ g') : S.DataAndLawsOfSize g' θ := by
   obtain ⟨hι, hD, hL⟩ := h
-  obtain ⟨h1, ⟨μ, hμ, hb, hz⟩, h3, h4, h5, h6, h7, hAuxBound⟩ := hD
-  refine ⟨hι, ⟨h1, ⟨μ, hμ, hb.mono hg, hz⟩, h3.trans hg, h4.trans hg, h5.trans hg, h6.trans hg, fun i => ?_,
+  obtain ⟨h1, ⟨μ, hμ, hb, hz⟩, h3, h4, h5, hDAux, h7, hDLast⟩ := hD
+  refine ⟨hι, ⟨h1, ⟨μ, hμ, hb.mono hg, hz⟩, h3.trans hg, h4.trans hg, h5.trans hg, hDAux.trans hg, fun i => ?_,
     fun a b l => ?_⟩, fun j l => ?_⟩
   · obtain ⟨q, hq, e⟩ := h7 i; exact ⟨q, hq.mono hg, e⟩
-  · obtain ⟨q, hq, e⟩ := hAuxBound a b l; exact ⟨q, hq.mono hg, e⟩
+  · obtain ⟨q, hq, e⟩ := hDLast a b l; exact ⟨q, hq.mono hg, e⟩
   · obtain ⟨q, hq, e⟩ := hL j l; exact ⟨q, hq.mono hg, e⟩
 
 theorem PointOfSize.mono {S : ProductCompatibility} {g g' : ℕ} {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L]
@@ -143,8 +143,8 @@ theorem PointOfSize.mono {S : ProductCompatibility} {g g' : ℕ} {L : Type} [Fie
   ⟨h.1, h.2.1, h.2.2.1, fun l => (h.2.2.2 l).mono hg⟩
 
 theorem BoundedDataWithUniversalPoint.mono {S : ProductCompatibility} {g g' : ℕ} {θ : S.k} (h : S.BoundedDataWithUniversalPoint g θ) (hg : g ≤ g') : S.BoundedDataWithUniversalPoint g' θ := by
-  obtain ⟨hS, hΛ, K₀, one_le_I_two, alpha_add_three_le_two_pow_I_two, one_le_second_constant, scaled_second_constant_le_aux, Z, pt0, ζ, T₀, hDataZ, hloc⟩ := h
-  exact ⟨hS.mono hg, hΛ, K₀, one_le_I_two, alpha_add_three_le_two_pow_I_two, one_le_second_constant, scaled_second_constant_le_aux, Z, pt0, ζ, T₀, hDataZ.mono hg, hloc⟩
+  obtain ⟨hS, hΛ, K₀, hOneLeITwo, hAlphaAddThreeLe, hOneLeSecondConst, hScaledSecondLe, Z, basePoint, ζ, T₀, fibreInterp, hloc⟩ := h
+  exact ⟨hS.mono hg, hΛ, K₀, hOneLeITwo, hAlphaAddThreeLe, hOneLeSecondConst, hScaledSecondLe, Z, basePoint, ζ, T₀, fibreInterp.mono hg, hloc⟩
 
 def SpecialisationSubgroupData.mono {S : ProductCompatibility} {g g' : ℕ} {Ω : Type} [Field Ω] [Algebra S.k Ω] [Algebra S.E Ω]
     [IsScalarTower S.k S.E Ω] {P : S.G.RationalPoint2 Ω} {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) → Ω}
@@ -160,9 +160,9 @@ def SpecialisationSubgroupData.mono {S : ProductCompatibility} {g g' : ℕ} {Ω 
   basis := Ψ.basis
   has_transfer := ⟨Ψ.has_transfer.1, Ψ.has_transfer.2.1, fun l => (Ψ.has_transfer.2.2 l).mono hg⟩
   hHyp3 := Ψ.hHyp3
-  size_sub_le := by obtain ⟨o', b, T', h⟩ := Ψ.size_sub_le; exact ⟨o', b, T', h.mono hg⟩
+  chartExists := by obtain ⟨o', b, T', h⟩ := Ψ.chartExists; exact ⟨o', b, T', h.mono hg⟩
   le := Ψ.le
-  exists_semiabelian_pow_eq := Ψ.exists_semiabelian_pow_eq
+  generated4 := Ψ.generated4
   index := ⟨Ψ.index.1, Ψ.index.2.1.trans hg, Ψ.index.2.2⟩
   constants := ⟨Ψ.constants.1.mono hg, Ψ.constants.2.1.trans hg, Ψ.constants.2.2⟩
   frame := Ψ.frame

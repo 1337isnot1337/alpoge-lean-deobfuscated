@@ -21,7 +21,7 @@ def squarePlusOneDynamics : ProjectiveDynamics ℚ 2 where
     fin_cases e
     · exact (isHomogeneous_X_pow 0 2).add (isHomogeneous_X_pow 1 2)
     · exact isHomogeneous_X_pow 1 2
-  onlyTrivialZero := by
+  injective15 := by
     intro x h
     have h0 := h 0
     have h1 := h 1
@@ -48,7 +48,7 @@ theorem iterate_apply_over_closure_ne_zero (i : ℕ) {x : Fin 2 → AlgebraicClo
   | zero => exact hx
   | succ i ih =>
     rw [Function.iterate_succ_apply']
-    exact fun h => ih (f.onlyTrivialZero _ fun e => congrFun h e)
+    exact fun h => ih (f.injective15 _ fun e => congrFun h e)
 
 theorem iterate_forms_isHomogeneous (i : ℕ) (e : Fin 2) : (f.iterateForms i e).IsHomogeneous (d ^ i) := by
   induction i generalizing e with
@@ -82,7 +82,7 @@ namespace ProjectiveDynamics
 
 theorem apply_ne_zero {x : Fin 2 → F} (hx : x ≠ 0) : f.apply x ≠ 0 := by
   intro h
-  have h0 := f.onlyTrivialZero (algebraMap F (AlgebraicClosure F) ∘ x) fun e => by
+  have h0 := f.injective15 (algebraMap F (AlgebraicClosure F) ∘ x) fun e => by
     rw [MvPolynomial.aeval_algebraMap_apply]
     simpa [apply] using congrArg (algebraMap F (AlgebraicClosure F)) (congrFun h e)
   exact hx (funext fun e => (algebraMap F (AlgebraicClosure F)).injective (by
@@ -114,8 +114,8 @@ theorem isCoprime_preimage_denominator (β : F) (i : ℕ) :
   push Not at h
   obtain ⟨h0, h1⟩ := h
   rw [aeval_dehomogenize_one2] at h0 h1
-  have hNonzero : (![a, 1] : Fin 2 → AlgebraicClosure F) ≠ 0 := fun h => by simpa using congrFun h 1
-  apply iterate_apply_over_closure_ne_zero f i hNonzero
+  have hVecNe : (![a, 1] : Fin 2 → AlgebraicClosure F) ≠ 0 := fun h => by simpa using congrFun h 1
+  apply iterate_apply_over_closure_ne_zero f i hVecNe
   rw [← aeval_iterate_forms]
   funext e
   fin_cases e

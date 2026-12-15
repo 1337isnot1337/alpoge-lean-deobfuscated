@@ -29,22 +29,22 @@ theorem exists_induced_residue_derivation (hWitness : ∀ x, ∃ a : K, V.V.valu
     rw [V.reduce_eq_zero_iff2 hy, map_mul, hu, mul_one] at e
     rw [V.reduce_eq_zero_iff2 (hD _ hy), derivation_algebra_map_mul, map_mul]
     exact mul_lt_one_of_lt_of_le e ((V.V.valuation_le_one_iff _).2 (hD _ ((V.V.valuation_le_one_iff _).1 hu.le)))
-  choose l zero_add_shift_eq_mixed_add_zero hl using V.reduce_surjective5
+  choose l hMemV9 hl using V.reduce_surjective5
   have key : ∀ y ∈ V.V, V.reduce2 (D (l (V.reduce2 y))) = V.reduce2 (D y) := fun y hy => by
-    rw [← sub_eq_zero, ← V.reduce_sub5 (hD _ (zero_add_shift_eq_mixed_add_zero _)) (hD _ hy), ← map_sub]
-    exact z _ (sub_mem (zero_add_shift_eq_mixed_add_zero _) hy) (by rw [V.reduce_sub5 (zero_add_shift_eq_mixed_add_zero _) hy, hl, sub_self])
+    rw [← sub_eq_zero, ← V.reduce_sub5 (hD _ (hMemV9 _)) (hD _ hy), ← map_sub]
+    exact z _ (sub_mem (hMemV9 _) hy) (by rw [V.reduce_sub5 (hMemV9 _) hy, hl, sub_self])
   refine ⟨.mk' { toFun z := V.reduce2 (D (l z)), map_add' a b := ?_, map_smul' c a := ?_ } fun a b => ?_,
     fun y hy => (key y hy).symm⟩
-  · rw [← V.residue_add2 (hD _ (zero_add_shift_eq_mixed_add_zero _)) (hD _ (zero_add_shift_eq_mixed_add_zero _)), ← map_add, ← key _ (add_mem (zero_add_shift_eq_mixed_add_zero a) (zero_add_shift_eq_mixed_add_zero b)), V.residue_add2 (zero_add_shift_eq_mixed_add_zero a) (zero_add_shift_eq_mixed_add_zero b),
+  · rw [← V.residue_add2 (hD _ (hMemV9 _)) (hD _ (hMemV9 _)), ← map_add, ← key _ (add_mem (hMemV9 a) (hMemV9 b)), V.residue_add2 (hMemV9 a) (hMemV9 b),
       hl, hl]
   · obtain ⟨c, rfl⟩ := residue_surjective c
     have m := (V.above c).2 c.2
-    rw [RingHom.id_apply, Algebra.smul_def, Algebra.smul_def, ← V.reduce_algebraMap3, ← V.residue_mul2 m (hD _ (zero_add_shift_eq_mixed_add_zero _)), ← derivation_algebra_map_mul,
-      ← key _ (mul_mem m (zero_add_shift_eq_mixed_add_zero a)), V.residue_mul2 m (zero_add_shift_eq_mixed_add_zero a), hl]
-  · have := key _ (mul_mem (zero_add_shift_eq_mixed_add_zero a) (zero_add_shift_eq_mixed_add_zero b))
-    rw [V.residue_mul2 (zero_add_shift_eq_mixed_add_zero a) (zero_add_shift_eq_mixed_add_zero b), hl, hl, D.leibniz, smul_eq_mul, smul_eq_mul,
-      V.residue_add2 (mul_mem (zero_add_shift_eq_mixed_add_zero a) (hD _ (zero_add_shift_eq_mixed_add_zero b))) (mul_mem (zero_add_shift_eq_mixed_add_zero b) (hD _ (zero_add_shift_eq_mixed_add_zero a))), V.residue_mul2 (zero_add_shift_eq_mixed_add_zero a) (hD _ (zero_add_shift_eq_mixed_add_zero b)),
-      V.residue_mul2 (zero_add_shift_eq_mixed_add_zero b) (hD _ (zero_add_shift_eq_mixed_add_zero a)), hl, hl] at this
+    rw [RingHom.id_apply, Algebra.smul_def, Algebra.smul_def, ← V.reduce_algebraMap3, ← V.residue_mul2 m (hD _ (hMemV9 _)), ← derivation_algebra_map_mul,
+      ← key _ (mul_mem m (hMemV9 a)), V.residue_mul2 m (hMemV9 a), hl]
+  · have := key _ (mul_mem (hMemV9 a) (hMemV9 b))
+    rw [V.residue_mul2 (hMemV9 a) (hMemV9 b), hl, hl, D.leibniz, smul_eq_mul, smul_eq_mul,
+      V.residue_add2 (mul_mem (hMemV9 a) (hD _ (hMemV9 b))) (mul_mem (hMemV9 b) (hD _ (hMemV9 a))), V.residue_mul2 (hMemV9 a) (hD _ (hMemV9 b)),
+      V.residue_mul2 (hMemV9 b) (hD _ (hMemV9 a)), hl, hl] at this
     exact this
 
 theorem derivation_mem_of_unit_mul_mem {s y : L} (hs : V.V.valuation s = 1) (hy : y ∈ V.V) (h₁ : D s ∈ V.V) (h₂ : D (s * y) ∈ V.V) :
@@ -66,9 +66,9 @@ theorem derivation_mem_of_mem_adjoin_simple (hWitness : ∀ x, ∃ a : K, V.V.va
   rcases eq_or_ne (aeval x q) 0 with q0 | q0
   · simp [q0]
   obtain ⟨a, u, a0, hu, e⟩ := exists_scalar_mul_valuation_unit V hWitness q0
-  have hAlgNe : algebraMap K L a ≠ 0 := by simpa using a0
+  have hANe : algebraMap K L a ≠ 0 := by simpa using a0
   have mu := (V.V.valuation_le_one_iff _).1 hu.le
-  have e₁ : u = aeval x (C a⁻¹ * q) := by rw [map_mul, aeval_C, e, map_inv₀, inv_mul_cancel_left₀ hAlgNe]
+  have e₁ : u = aeval x (C a⁻¹ * q) := by rw [map_mul, aeval_C, e, map_inv₀, inv_mul_cancel_left₀ hANe]
   have e₂ : u * (aeval x p / aeval x q) = aeval x (C a⁻¹ * p) := by
     rw [e₁, map_mul, map_mul, mul_assoc, mul_div_cancel₀ _ q0]
   exact derivation_mem_of_unit_mul_mem V D hu m (e₁ ▸ poly _ (e₁ ▸ mu)) (e₂ ▸ poly _ (e₂ ▸ mul_mem mu m))
@@ -84,14 +84,14 @@ theorem exists_finite_derivation_test_set : ∃ s : Finset L, (∀ y ∈ s, y �
   obtain ⟨t, hp⟩ := hp x hx
   obtain ⟨-, -, -, -, cl, -, -, den, -⟩ := h.closure K L W hW x t
   obtain ⟨β, -, -, m, -, -, hβ⟩ := (h.frame K L W hW x t).2.2
-  have slotCell : ∀ a, β a ∈ V.V := fun a => ((cl _).1 (m a)).2 V hx
-  refine ⟨Finset.univ.image β, by simpa using slotCell, fun D hxBound3 hDistBound5 y hy => ?_⟩
+  have hBetaMem : ∀ a, β a ∈ V.V := fun a => ((cl _).1 (m a)).2 V hx
+  refine ⟨Finset.univ.image β, by simpa using hBetaMem, fun D hDMem hDNonzero y hy => ?_⟩
   have : ∀ z ∈ hScaleBound10 W.toSubring x, D z ∈ V.V := fun z hz => by
     rw [← β.sum_repr z, map_sum]
     refine sum_mem fun a _ => ?_
     have r := hβ z ((cl z).1 hz).2 a V hx
     rw [IntermediateField.smul_def, smul_eq_mul, D.leibniz, smul_eq_mul, smul_eq_mul]
-    exact add_mem (mul_mem r (hDistBound5 _ (by simp))) (mul_mem (slotCell a) (derivation_mem_of_mem_adjoin_simple V D hWitness hp hxBound3 (β.repr z a).2 r))
+    exact add_mem (mul_mem r (hDNonzero _ (by simp))) (mul_mem (hBetaMem a) (derivation_mem_of_mem_adjoin_simple V D hWitness hp hDMem (β.repr z a).2 r))
   obtain ⟨s, ms, hs, e⟩ := den V hx y hy
   exact derivation_mem_of_unit_mul_mem V D hs hy (this _ ms) (this _ e)
 
@@ -102,16 +102,16 @@ theorem derivation_preserves_ring_of_apply_eq_one (hD : D x = 1) : ∀ y ∈ V.V
   refine hs D (hD ▸ one_mem _) fun y hy => by_contra fun n => ?_
   obtain ⟨z, hz, top⟩ := s.exists_max_image (fun z => V.V.valuation (D z)) ⟨y, hy⟩
   rw [← V.V.valuation_le_one_iff, not_le] at n
-  have hundred_le_lam := n.trans_le (top y hy)
-  have pos := zero_lt_one.trans hundred_le_lam
+  have hLtTop := n.trans_le (top y hy)
+  have pos := zero_lt_one.trans hLtTop
   have z0 : D z ≠ 0 := by simpa using pos.ne'
   have e : ∀ w, ((D z)⁻¹ • D) w = (D z)⁻¹ * D w := fun _ => rfl
   have small : V.V.valuation (((D z)⁻¹ • D) x) < 1 := by rwa [e, hD, mul_one, map_inv₀, inv_lt_one₀ pos]
-  have hMax2 := (V.V.valuation_le_one_iff _).1 small.le
-  obtain ⟨δ, hδ⟩ := exists_induced_residue_derivation V ((D z)⁻¹ • D) hWitness (hs _ hMax2 fun w hw => by
+  have hValLeOne := (V.V.valuation_le_one_iff _).1 small.le
+  obtain ⟨δ, hδ⟩ := exists_induced_residue_derivation V ((D z)⁻¹ • D) hWitness (hs _ hValLeOne fun w hw => by
     rw [← V.V.valuation_le_one_iff, e, map_mul, map_inv₀, inv_mul_le_one₀ pos]; exact top w hw)
   have := finite_dimensional_over_parameter ((mv x).1 hx)
-  have d0 := derivation_eq_zero_of_parameter_zero inferInstance δ ((hδ x hx.1).symm.trans ((V.reduce_eq_zero_iff2 hMax2).2 small))
+  have d0 := derivation_eq_zero_of_parameter_zero inferInstance δ ((hδ x hx.1).symm.trans ((V.reduce_eq_zero_iff2 hValLeOne).2 small))
   have := hδ z (m z hz)
   rw [d0, e, inv_mul_cancel₀ z0, V.reduce_one4] at this
   exact one_ne_zero this

@@ -1,0 +1,35 @@
+/- Reading edition
+Combines many reduction lemmas with place facts, box estimates, normalization lifts and
+pole order bounds to obtain the bundled core bounds.
+-/
+
+import P.SurfaceInequalities.C.CoreBoundsFromReductionSteps
+import P.SurfaceInequalities.S.ScaledLineGradingSpreadAssembly
+import P.SurfaceInequalities.P.PatchedUniformConstantBound
+import P.SurfaceInequalities.P.PowerScaledValuationReduction
+import P.SurfaceInequalities.F.FixedElementClosureProperties
+import P.SurfaceInequalities.S.StrictValuationBoundsOnSpans
+import P.SurfaceInequalities.C.ChartDerivationAndOrderFacts
+import P.SurfaceInequalities.U.UnipotentChangePreservesMaxima
+import P.SurfaceInequalities.S.SpreadWeightReduction
+import P.SurfaceInequalities.E.ExtensionValuationFromBoxEstimates
+import P.SurfaceInequalities.V.ValuationBoundFromBoxEstimates
+import P.SurfaceInequalities.L.LocalRingEvaluation
+import P.SurfaceInequalities.F.FinitePlaceFrameReduction
+import P.SurfaceInequalities.A.ArchimedeanFrameReductionProof
+import P.SurfaceInequalities.P.PolynomialRootAvoidanceBound
+import P.SurfaceInequalities.S.SectorExponentSeparation
+import P.SurfaceInequalities.G.GaloisFixedCoefficientDescent
+import P.SurfaceInequalities.P.PermutedErasedProductsReduction
+import P.SurfaceInequalities.R.RestrictedStabilizerOfFixedPoint
+import P.SurfaceInequalities.W.WeightNormalizationStep
+import P.SurfaceInequalities.N.NewtonIdentityCoefficientBounds
+import P.SurfaceInequalities.W.WronskianCriterionProof
+
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.TangentFrame
+
+theorem core_bounds_from_inputs : ValuedFunctionFields.FunctionFieldInputs → PlaceProperties → Val.BoxEstimates → Val.TraceRecurrenceAndAnnihilation → LogMinorBounds → FrameFacts :=
+  core_bounds_of_reduction_steps galois_action_facts_holds restricted_stabilizer_holds reduction_from_root_bound chart_derivation_facts_holds weight_normalization_step newton_identity_bounds_holds point_newton_relation_holds root_avoidance_holds archimedean_reduction extension_valuation_bound_of_box_estimates
+    finite_place_reduction sector_bound_holds wronskian_criterion_holds valuation_bound_of_box_estimates level_parameter_reduction unipotent_change_preserves_holds weight_normalized_restriction_bound fixed_generator_facts_holds spread_assembly_holds spread_weight_reduction uniform_constant_from_patch
+
+end ArithmeticCore.BogomolovMiyaokaYauTheory.TangentFrame

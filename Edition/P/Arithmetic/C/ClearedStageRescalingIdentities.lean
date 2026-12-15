@@ -66,9 +66,9 @@ theorem stage_rescaling_identities : StageRescalingIdentities := by
   have key := eval_ratio_mul_prod_eq_eval hfe P 𝓛 g c x E hE
   refine ⟨by simp [clearedRepresentatives, size], fun f => ⟨fun l => ?_, ?_⟩⟩
   · have hl := (hP.1.2.2.2.1 f).1 l
-    have k1_2 := key (of_single (unitFactorIndex (P.shape f).real) ((P.shape f).e l).toNat)
+    have hKeySingle := key (of_single (unitFactorIndex (P.shape f).real) ((P.shape f).e l).toNat)
       (fun i => (indicatorExponent_le _ i _).trans (by omega)) (shiftedCoordPoly P 𝓛 f l)
-    have k2 := key (of_single (coordFactorIndex l) 1 + of_single (unitFactorIndex (P.shape f).real) (-(P.shape f).e l).toNat)
+    have hKeySum := key (of_single (coordFactorIndex l) 1 + of_single (unitFactorIndex (P.shape f).real) (-(P.shape f).e l).toNat)
       (fun i => (Nat.add_le_add (indicatorExponent_le _ i _) (indicatorExponent_le _ i _)).trans (by omega))
       (inverseUnitPoly P 𝓛 f l)
     have e1 : evaluationHom2 c x (shiftedCoordPoly P 𝓛 f l) = evaluationHom2 c x (coord2 l) *
@@ -78,26 +78,26 @@ theorem stage_rescaling_identities : StageRescalingIdentities := by
         evaluationHom2 c x (exists_uniform_multiplier_of_lifts (P.shape f).real) ^ (if (P.shape f).kind = 2 then 1 else 0) *
           evaluationHom2 c x (exists_uniform_multiplier_of_lifts (P.shape f).real) ^ ((P.shape f).e l).toNat := by
       rw [inverseUnitPoly, pow_add, map_mul, map_pow, map_pow]
-    rw [e1] at k1_2
-    rw [e2] at k2
+    rw [e1] at hKeySingle
+    rw [e2] at hKeySum
     simp only [Pi.add_apply, pow_add, Finset.prod_mul_distrib, prod_pow_indicator, stage_factor_unit_eq,
-      stage_factor_coord_eq, pow_one] at k1_2 k2
+      stage_factor_coord_eq, pow_one] at hKeySingle hKeySum
     have hu := (isUnit_eval_stage_factor P 𝓛 g c x E hE (unitFactorIndex (P.shape f).real)).pow
       ((P.shape f).e l).toNat
     rw [stage_factor_unit_eq] at hu
-    have hDecomp7 : evaluationHom2 c x (entryNumeratorPoly P 𝓛 g 0 f (.inl (.inl (.inl (some l))))) =
+    have hEvalSome : evaluationHom2 c x (entryNumeratorPoly P 𝓛 g 0 f (.inl (.inl (.inl (some l))))) =
       evaluationHom2 c x (scaledPoly P 𝓛 g (of_single (unitFactorIndex (P.shape f).real) ((P.shape f).e l).toNat)
         (shiftedCoordPoly P 𝓛 f l)) := rfl
-    have intervalProjection2 : evaluationHom2 c x (entryNumeratorPoly P 𝓛 g 0 f (.inl (.inl (.inr l)))) =
+    have hEvalInr : evaluationHom2 c x (entryNumeratorPoly P 𝓛 g 0 f (.inl (.inl (.inr l)))) =
       evaluationHom2 c x (scaledPoly P 𝓛 g (of_single (coordFactorIndex l) 1 +
         of_single (unitFactorIndex (P.shape f).real) (-(P.shape f).e l).toNat) (inverseUnitPoly P 𝓛 f l)) := rfl
     dsimp only [clearedRepresentatives]
-    rw [hDecomp7, intervalProjection2]
-    refine ⟨by rw [← k1_2]; ring, hu.mul_right_cancel ?_⟩
-    rw [mul_assoc, k1_2, k2]
-  · have hLower8 := key 0 (fun i => Nat.zero_le _) (leadingCoordPowerPoly P 𝓛 e t f)
-    simp only [Pi.zero_apply, pow_zero, Finset.prod_const_one, mul_one] at hLower8
-    have hIdentity5 : evaluationHom2 c x (betaNumeratorPoly P 𝓛 D W T e t g none f) =
+    rw [hEvalSome, hEvalInr]
+    refine ⟨by rw [← hKeySingle]; ring, hu.mul_right_cancel ?_⟩
+    rw [mul_assoc, hKeySingle, hKeySum]
+  · have hKeyZero := key 0 (fun i => Nat.zero_le _) (leadingCoordPowerPoly P 𝓛 e t f)
+    simp only [Pi.zero_apply, pow_zero, Finset.prod_const_one, mul_one] at hKeyZero
+    have hEvalNone : evaluationHom2 c x (betaNumeratorPoly P 𝓛 D W T e t g none f) =
       evaluationHom2 c x (scaledPoly P 𝓛 g 0 (leadingCoordPowerPoly P 𝓛 e t f)) := rfl
     dsimp only [clearedRepresentatives]
-    rw [hIdentity5, hLower8, leadingCoordPowerPoly, map_pow]
+    rw [hEvalNone, hKeyZero, leadingCoordPowerPoly, map_pow]

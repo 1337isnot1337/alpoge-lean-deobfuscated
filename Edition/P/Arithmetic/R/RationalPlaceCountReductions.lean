@@ -12,7 +12,7 @@ public import P.Arithmetic.H.HeightAndFinitenessInputs
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open NumberField Height Module
 
 def HasGaussianFiltrationModel : Prop := ∀ g : ℕ, 2 ≤ g → ∃ n : ℕ, ∀ (F : Type) [Field F] [CharZero F] (K : Type) [Field K]
@@ -44,11 +44,9 @@ def NearPlaceCountBound : Prop := ∀ (F K : Type) [Field F] [Field K] [Algebra 
 
 def NearPlaceCountOfSingle : Prop := NearPlaceCountSingle → NearPlaceCountBound
 
-def RationalPlaceBoundAssembly : Prop := HasGaussianFiltrationModel → DegreeBoundOfPlaneModel → SmallModelMono →
-    NearPlaceCountBound → ArithmeticCore.UniformDegreeBound2.BoundedHeightFiniteness2 →
+def RationalPlaceBoundAssembly : Prop := HasGaussianFiltrationModel → DegreeBoundOfPlaneModel → SmallModelMono → NearPlaceCountBound → ArithmeticCore.UniformDegreeBound2.BoundedHeightFiniteness2 →
   (∀ d : ℕ, FarPlacesFew {d}) → (∀ d : ℕ, ManyNearPlacesSmallModel {d}) → UniformPointBoundPerField
 
-def SmallModelAssembly : Prop := HasGaussianFiltrationModel → SmallModelMono → FarPlacesFew Set.univ →
-    ManyNearPlacesSmallModel Set.univ → ManyPointsSmallModel
+def SmallModelAssembly : Prop := HasGaussianFiltrationModel → SmallModelMono → FarPlacesFew Set.univ → ManyNearPlacesSmallModel Set.univ → ManyPointsSmallModel
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

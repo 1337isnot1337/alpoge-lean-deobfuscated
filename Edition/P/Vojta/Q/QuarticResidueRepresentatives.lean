@@ -12,8 +12,7 @@ import P.Vojta.A.ArithmeticConsequencesOfHouseBounds
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open NumberField Module ArithmeticCore.V.QuotientClosure ArithmeticCore.V.QuotientClosure.FiniteSIntegralMatrixCosets
-    ArithmeticCore.V.Vojta.TransferCertificate
+open NumberField Module ArithmeticCore.V.QuotientClosure ArithmeticCore.V.QuotientClosure.FiniteSIntegralMatrixCosets ArithmeticCore.V.Vojta.TransferCertificate
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 open Fintype (card)
 
@@ -21,12 +20,12 @@ private theorem exists_congruent_log_house_le (d : ℕ) (F : Type) [Field F] [Nu
     (hd : finrank ℚ F = d) (x : 𝓞 F) (m : ℤ) (hm : m ≠ 0) :
     ∃ y : 𝓞 F, (m : 𝓞 F) ∣ x - y ∧
       logHouse y ≤ integerLogHeight m + (2 * (d : ℝ) * (importedPrimitiveElementConstant d : ℝ) + d) * onePlusLogAbsDiscriminant F := by
-  have additionLawsExistIff := period_height_bounds
+  have hAux := period_height_bounds
   obtain ⟨θ, f, Δ, co, hT⟩ := exists_integral_generator_data F d hd
-  have hD : 1 ≤ onePlusLogAbsDiscriminant F := one_le_lD2 additionLawsExistIff
+  have hD : 1 ≤ onePlusLogAbsDiscriminant F := one_le_lD2 hAux
   have hK : logHouse θ ≤ (importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F := hT.hθ
   have hΔ : integerLogHeight Δ ≤ (importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F := hT.discHeight3
-  have hmAux4 : Δ * m ≠ 0 := mul_ne_zero hT.ne hm
+  have hDeltaMNe : Δ * m ≠ 0 := mul_ne_zero hT.ne hm
   set q : Fin d → ℤ := fun a => co x a / (Δ * m) with hq
   set y : 𝓞 F := x - (m : 𝓞 F) * ∑ a : Fin d, q a • θ ^ (a : ℕ) with hy
   refine ⟨y, ⟨∑ a : Fin d, q a • θ ^ (a : ℕ), by rw [hy]; ring⟩, ?_⟩
@@ -46,35 +45,35 @@ private theorem exists_congruent_log_house_le (d : ℕ) (F : Type) [Field F] [Nu
       ring
     rw [e1, ← hT.coord x, e2, hy]
     ring
-  have hDiscNeZero : (Δ : 𝓞 F) ≠ 0 := Int.cast_ne_zero.mpr hT.ne
-  have h1 := logHouse_le_mul_add_of_ne_zero additionLawsExistIff y hDiscNeZero
-  rw [hd, logHouse_intCast additionLawsExistIff] at h1
-  have hPointwise : ∀ a ∈ (Finset.univ : Finset (Fin d)),
+  have hDeltaNe : (Δ : 𝓞 F) ≠ 0 := Int.cast_ne_zero.mpr hT.ne
+  have h1 := logHouse_le_mul_add_of_ne_zero hAux y hDeltaNe
+  rw [hd, logHouse_intCast hAux] at h1
+  have hTermBound : ∀ a ∈ (Finset.univ : Finset (Fin d)),
       logHouse ((co x a % (Δ * m)) • θ ^ (a : ℕ)) ≤ integerLogHeight Δ + integerLogHeight m + d * logHouse θ := by
     intro a _
-    have r1 := log_house_zsmul_le additionLawsExistIff (co x a % (Δ * m)) (θ ^ (a : ℕ))
+    have r1 := log_house_zsmul_le hAux (co x a % (Δ * m)) (θ ^ (a : ℕ))
     have r2 : integerLogHeight (co x a % (Δ * m)) ≤ integerLogHeight (Δ * m) := by
       apply integer_log_height_mono
-      have hn := Int.emod_nonneg (co x a) hmAux4
-      have hl := Int.emod_lt (co x a) hmAux4
+      have hn := Int.emod_nonneg (co x a) hDeltaMNe
+      have hl := Int.emod_lt (co x a) hDeltaMNe
       have : |co x a % (Δ * m)| ≤ |Δ * m| := by
         rw [abs_of_nonneg hn, ← Int.natCast_natAbs]; exact hl.le
       exact_mod_cast this
-    have hImageEq2 := logHeight_mul_le2 Δ m
-    have evalFour := log_house_pow_le5 additionLawsExistIff θ a
-    have hRAux2 : (a : ℝ) * logHouse θ ≤ d * logHouse θ :=
-      mul_le_mul_of_nonneg_right (by exact_mod_cast a.isLt.le) (logHouse_nonneg2 additionLawsExistIff θ)
+    have hLogHeight := logHeight_mul_le2 Δ m
+    have hLogHouse := log_house_pow_le5 hAux θ a
+    have hMulLe : (a : ℝ) * logHouse θ ≤ d * logHouse θ :=
+      mul_le_mul_of_nonneg_right (by exact_mod_cast a.isLt.le) (logHouse_nonneg2 hAux θ)
     linarith
   have hB : 0 ≤ integerLogHeight Δ + integerLogHeight m + d * logHouse θ := by
     have := integerLogHeight_nonneg Δ; have := integerLogHeight_nonneg m
-    have := mul_nonneg (Nat.cast_nonneg d : (0 : ℝ) ≤ d) (logHouse_nonneg2 additionLawsExistIff θ)
+    have := mul_nonneg (Nat.cast_nonneg d : (0 : ℝ) ≤ d) (logHouse_nonneg2 hAux θ)
     linarith
-  have h2 := log_house_sum_le_add_card additionLawsExistIff Finset.univ _ hB hPointwise
+  have h2 := log_house_sum_le_add_card hAux Finset.univ _ hB hTermBound
   rw [← key, Finset.card_univ, Fintype.card_fin] at h2
-  have hBasicBound : ((d : ℝ) - 1) * integerLogHeight Δ ≤ d * integerLogHeight Δ := by nlinarith [integerLogHeight_nonneg Δ]
-  have hdAux2 : (d : ℝ) * integerLogHeight Δ ≤ d * ((importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F) :=
+  have hDLe : ((d : ℝ) - 1) * integerLogHeight Δ ≤ d * integerLogHeight Δ := by nlinarith [integerLogHeight_nonneg Δ]
+  have hDeltaBound : (d : ℝ) * integerLogHeight Δ ≤ d * ((importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F) :=
     mul_le_mul_of_nonneg_left hΔ (Nat.cast_nonneg d)
-  have hFinrank3 : (d : ℝ) * logHouse θ ≤ d * ((importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F) :=
+  have hThetaBound : (d : ℝ) * logHouse θ ≤ d * ((importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F) :=
     mul_le_mul_of_nonneg_left hK (Nat.cast_nonneg d)
   have hdLe : (d : ℝ) ≤ d * onePlusLogAbsDiscriminant F := le_mul_of_one_le_right (Nat.cast_nonneg d) hD
   nlinarith
@@ -129,8 +128,7 @@ theorem ArithmeticBoundInputs.unit_adjustment_bound_after_forward_step : holdsAf
     nlinarith [pow_nonneg hgNonneg 2, pow_nonneg hgNonneg 3, pow_nonneg hgNonneg 4]
   have hle : ∀ x : ℕ, x ≤ g → (x : ℝ) ≤ 81 * ((g : ℝ) + 1) ^ 4 := fun x hx =>
     (Nat.cast_le.mpr hx).trans hgLe
-  refine exists_bounded_norm_linear_combination period_height_bounds (hIndependent2 period_height_bounds
-      exists_ideal_element_place_upper_bound)
+  refine exists_bounded_norm_linear_combination period_height_bounds (hIndependent2 period_height_bounds exists_ideal_element_place_upper_bound)
     (small_height_existence_of_house_bounds period_height_bounds) d A _ C (81 * ((d : ℝ) + 1) ^ 4) (81 * ((g : ℝ) + 1) ^ 4)
     (exists_congruent_log_house_le_quartic d) ?_ (hle d (by omega)) (hle _ (by omega)) (hle _ (by omega))
     (hle A (by omega)) (hLast.trans hgLe) ?_ ?_

@@ -27,14 +27,14 @@ theorem exists_primitive_element_for_solutions (E : List SearchProcedure2) (x y 
     exact (halg i).isIntegral
   have : FiniteDimensional K (IntermediateField.adjoin K S) := IntermediateField.finiteDimensional_adjoin hint
   obtain ⟨α, hα⟩ := Field.exists_primitive_element K (IntermediateField.adjoin K S)
-  have hIntegrable21 : IsIntegral K α := IsIntegral.of_finite K α
-  have hθ : IsIntegral K (α : ℂ) := hIntegrable21.map (IntermediateField.val _)
+  have hAlphaInt : IsIntegral K α := IsIntegral.of_finite K α
+  have hθ : IsIntegral K (α : ℂ) := hAlphaInt.map (IntermediateField.val _)
   have hq : ∀ i, ∃ q : Polynomial K, i < variableIndexBound E → Polynomial.aeval (α : ℂ) q = y i := by
     intro i
     by_cases hi : i < variableIndexBound E
     · have hmem : (⟨y i, IntermediateField.subset_adjoin K S ⟨⟨i, hi⟩, rfl⟩⟩ : IntermediateField.adjoin K S) ∈
           (Algebra.adjoin K {α} : Subalgebra K (IntermediateField.adjoin K S)) := by
-        rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hIntegrable21.isAlgebraic, hα]
+        rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hAlphaInt.isAlgebraic, hα]
         exact Algebra.mem_top
       rw [Algebra.adjoin_singleton_eq_range_aeval] at hmem
       obtain ⟨q, hq⟩ := hmem
@@ -44,11 +44,11 @@ theorem exists_primitive_element_for_solutions (E : List SearchProcedure2) (x y 
       exact Polynomial.aeval_algHom_apply (IntermediateField.val (IntermediateField.adjoin K S)) α q
     · exact ⟨0, fun h => absurd h hi⟩
   choose q hq using hq
-  refine ⟨α, hθ, q, fun θ' hInt2 c hc => ?_⟩
+  refine ⟨α, hθ, q, fun θ' hThetaPrime c hc => ?_⟩
   let F := IntermediateField.adjoin K {(α : ℂ)}
   let g : F := IntermediateField.AdjoinSimple.gen K (α : ℂ)
   let v : ℕ → F := interleave4 (fun j => algebraMap K F (adjoinGenerator x j)) fun i => if i < variableIndexBound E then Polynomial.aeval g (q i) else 0
-  have hWitness : c.val v = 0 := by
+  have hcValZero : c.val v = 0 := by
     apply Subtype.ext
     have e := val_comp_ring_hom2 (IntermediateField.val F) v c
     simp only [IntermediateField.coe_val] at e
@@ -58,9 +58,9 @@ theorem exists_primitive_element_for_solutions (E : List SearchProcedure2) (x y 
       rw [← hq j hj]
       exact (Polynomial.aeval_algHom_apply (IntermediateField.val F) g (q j)).symm
   let σ : F →ₐ[K] ℂ := (IntermediateField.algHomAdjoinIntegralEquiv K hθ).symm
-    ⟨θ', (Polynomial.mem_aroots).mpr ⟨minpoly.ne_zero hθ, hInt2⟩⟩
+    ⟨θ', (Polynomial.mem_aroots).mpr ⟨minpoly.ne_zero hθ, hThetaPrime⟩⟩
   have hσ : σ g = θ' := IntermediateField.algHomAdjoinIntegralEquiv_symm_apply_gen K hθ _
-  have h1 := congrArg σ hWitness
+  have h1 := congrArg σ hcValZero
   rw [map_zero, ← val_comp_ring_hom2 σ, map_interleave] at h1
   rw [mix_rows_eq_interleave]
   refine Eq.trans ?_ h1

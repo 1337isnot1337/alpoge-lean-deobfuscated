@@ -57,15 +57,15 @@ theorem mem_bot_of_isAlgebraic {E R K σ : Type} [Field E] [Field R] [Algebra E 
   obtain ⟨r, s, h⟩ := (IntermediateField.mem_adjoin_range_iff E x α).1 (hx ▸ IntermediateField.mem_top)
   obtain ⟨k₁, hr⟩ := exists_homogeneous_representative2 x l hl r
   obtain ⟨k₂, hs⟩ := exists_homogeneous_representative2 x l hl s
-  obtain ⟨u, hu, hDecomp7⟩ := hr _ (le_max_left k₁ k₂)
+  obtain ⟨u, hu, huEval⟩ := hr _ (le_max_left k₁ k₂)
   obtain ⟨v, hWitness, ev⟩ := hs _ (le_max_right k₁ k₂)
-  rw [← hDecomp7, ← ev] at h
-  have hNz2 : aeval x v ≠ 0 := fun e => h0 (by rw [h, e, div_zero])
+  rw [← huEval, ← ev] at h
+  have hEvalVNeZero : aeval x v ≠ 0 := fun e => h0 (by rw [h, e, div_zero])
   obtain ⟨p, hp, f670928⟩ := hα
-  obtain ⟨F, hF, hDecomp8⟩ := exists_homogenized_polynomial hu hWitness p
+  obtain ⟨F, hF, hFEq⟩ := exists_homogenized_polynomial hu hWitness p
   have hFI : F ∈ I := by
     refine (hI F _ hF).2 ?_
-    have h3 := hDecomp8 R (aeval x : MvPolynomial σ E →ₐ[E] R) hNz2
+    have h3 := hFEq R (aeval x : MvPolynomial σ E →ₐ[E] R) hEvalVNeZero
     have h4 : ((aeval x : MvPolynomial σ E →ₐ[E] R) : MvPolynomial σ E →+* R).comp C = algebraMap E R := by
       ext c; simp
     rw [h4, RingHom.coe_coe, ← h, ← Polynomial.aeval_def, f670928, mul_zero] at h3
@@ -76,24 +76,24 @@ theorem mem_bot_of_isAlgebraic {E R K σ : Type} [Field E] [Field R] [Algebra E 
     rw [← Ideal.Quotient.eq_zero_iff_mem]
     exact map_eq_zero_iff _ (IsFractionRing.injective (MvPolynomial σ K ⧸ P) Ω)
   clear_value η
-  have hv1 : η (map (algebraMap E K) v) ≠ 0 := fun e => hNz2 ((hI v _ hWitness).1 ((h1 v).1 ((hη _).1 e)))
-  have h5 := hDecomp8 Ω (η.comp (map (algebraMap E K))) hv1
+  have hv1 : η (map (algebraMap E K) v) ≠ 0 := fun e => hEvalVNeZero ((hI v _ hWitness).1 ((h1 v).1 ((hη _).1 e)))
+  have h5 := hFEq Ω (η.comp (map (algebraMap E K))) hv1
   rw [RingHom.comp_apply, (hη _).2 ((h1 F).2 hFI)] at h5
-  have h6 := (mul_eq_zero.1 h5.symm).resolve_left (pow_ne_zero _ hv1)
+  have hFactorZero := (mul_eq_zero.1 h5.symm).resolve_left (pow_ne_zero _ hv1)
   have h7 : (η.comp (map (algebraMap E K))).comp C = (η.comp C).comp (algebraMap E K) := by
     ext c; simp
-  rw [h7, ← Polynomial.eval₂_map, ← Polynomial.eval_map] at h6
+  rw [h7, ← Polynomial.eval₂_map, ← Polynomial.eval_map] at hFactorZero
   have hp' : p.map (algebraMap E K) ≠ 0 := Polynomial.map_ne_zero hp
-  have hAuxBound := (Polynomial.mem_roots (Polynomial.map_ne_zero (f := η.comp C) hp')).2 h6
-  rw [(IsAlgClosed.splits _).roots_map] at hAuxBound
-  obtain ⟨β, -, hβ⟩ := Multiset.mem_map.1 hAuxBound
+  have hRootMem := (Polynomial.mem_roots (Polynomial.map_ne_zero (f := η.comp C) hp')).2 hFactorZero
+  rw [(IsAlgClosed.splits _).roots_map] at hRootMem
+  obtain ⟨β, -, hβ⟩ := Multiset.mem_map.1 hRootMem
   obtain ⟨c, hc⟩ := h2 u v β ((hη _).1 (by
     rw [map_sub, map_mul]
     rw [RingHom.comp_apply, RingHom.comp_apply, RingHom.comp_apply] at hβ
     rw [hβ, mul_div_cancel₀ _ hv1, sub_self]))
-  have hGrowth := (hI _ _ (hu.sub (by simpa using hWitness.mul (isHomogeneous_C σ c)))).1 hc
-  rw [map_sub, map_mul, aeval_C, sub_eq_zero] at hGrowth
-  rw [h, hGrowth, mul_div_cancel_left₀ _ hNz2]
+  have hcMem := (hI _ _ (hu.sub (by simpa using hWitness.mul (isHomogeneous_C σ c)))).1 hc
+  rw [map_sub, map_mul, aeval_C, sub_eq_zero] at hcMem
+  rw [h, hcMem, mul_div_cancel_left₀ _ hEvalVNeZero]
   exact IntermediateField.algebraMap_mem _ c
 
 theorem const {E K σ : Type} [Field E] [Field K] [Algebra E K] (π : K →ₗ[E] E) (β : K) (g : MvPolynomial σ E)

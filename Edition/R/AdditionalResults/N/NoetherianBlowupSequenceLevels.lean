@@ -44,7 +44,7 @@ theorem noetherian_of_blowup {X X' : Scheme.{u}} [AlgebraicGeometry.IsNoetherian
   have : AlgebraicGeometry.QuasiCompact π := inferInstance
   exact noetherian_of_finite_type π
 
-theorem isBlowup.isNoetherian_variety {X X' : Scheme.{u}} [AlgebraicGeometry.IsNoetherian X]
+theorem isBlowup.is_noetherian {X X' : Scheme.{u}} [AlgebraicGeometry.IsNoetherian X]
     {π : X' ⟶ X} {I : X.IdealSheafData} (h : isBlowup π I) :
     AlgebraicGeometry.IsNoetherian X' :=
   noetherian_of_blowup h
@@ -60,7 +60,7 @@ instance instNoetherianAffineSpaceOverField (k : Type u) [Field k] (n : Type u) 
 
 theorem noetherian_model_over {X : Scheme.{u}} (B : BlowupSequence2 X)
     [AlgebraicGeometry.IsNoetherian X] (i : ℕ) (hi : i ≤ B.length) :
-    AlgebraicGeometry.IsNoetherian (B.modelOver i) := by
+    AlgebraicGeometry.IsNoetherian (B.obj2 i) := by
   revert hi
   induction i with
   | zero =>
@@ -69,7 +69,7 @@ theorem noetherian_model_over {X : Scheme.{u}} (B : BlowupSequence2 X)
   | succ n ih =>
     intro hi
     have hn : n < B.length := hi
-    exact @noetherian_of_blowup (B.modelOver n) (B.modelOver (n + 1)) (ih (le_of_lt hn)) _ _
+    exact @noetherian_of_blowup (B.obj2 n) (B.obj2 (n + 1)) (ih (le_of_lt hn)) _ _
       (B.step_center_spec n hn)
 
 instance BlowupSequence2.instNoetherianTop {X : Scheme.{u}} (B : BlowupSequence2 X)
@@ -79,7 +79,7 @@ instance BlowupSequence2.instNoetherianTop {X : Scheme.{u}} (B : BlowupSequence2
 theorem affine_embedding_level_noetherian {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}}
     [AlgebraicGeometry.IsAffine Y] {hDimY : Y ⟶ Spec (CommRingCat.of k)}
     [AlgebraicGeometry.LocallyOfFiniteType hDimY] (S : AffineSpaceEmbedding k Y hDimY) (i : ℕ)
-    (hi : i ≤ S.residueCount) :
+    (hi : i ≤ S.length3) :
     AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound i) := by
   revert hi
   induction i with
@@ -90,7 +90,7 @@ theorem affine_embedding_level_noetherian {k : Type u} [Field k] [CharZero k] {Y
     exact noetherian_of_iso S.blowupSequence.isoZero.symm
   | succ n ih =>
     intro hi
-    have hn : n < S.residueCount := hi
+    have hn : n < S.length3 := hi
     exact @noetherian_of_blowup (S.importedProjectiveLevelBound n) (S.importedProjectiveLevelBound (n + 1)) (ih (le_of_lt hn)) _ _
       (S.blowupSequence.step_center_spec n hn)
 

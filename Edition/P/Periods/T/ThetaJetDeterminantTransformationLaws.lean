@@ -28,17 +28,17 @@ theorem ThetaTransformation2.HasTriangularJetRelation.value2 (h : s.HasTriangula
 theorem ThetaTransformation2.HasTriangularJetRelation.thetaJetDeterminant_pow_four_eq (h : s.HasTriangularJetRelation c d P Q) (f : ThetaColumnIndex g → ThetaRowIndex g M) :
     thetaJetDeterminant M f P ^ 4 = c ^ (4 * (Finset.univ.filter fun i => ¬ (f i).isRight).card + 8 * (g + 2)) *
       d ^ (4 * (Finset.univ.filter fun i => (f i).isRight).card) * (of fun i => s.importedIteratedJumpAckermannBound Q (f i)).det ^ 4 := by
-  obtain ⟨B, ⟨X, A, Y, Z, hB, hA, hDataZ⟩, h⟩ := h
+  obtain ⟨B, ⟨X, A, Y, Z, hB, hA, hZ⟩, h⟩ := h
   have e : (of fun i => thetaJetEntry M P (f i)) =
       of fun i j => (if (f i).isRight then d else c) * ((of fun i => s.importedIteratedJumpAckermannBound Q (f i)) * B) i j := by
     ext i j
     rw [of_apply, h (f i)]
     rfl
-  have hDetAux4 : B.det ^ 4 = c ^ (8 * (g + 2)) := by
-    rw [hB, det_fromBlocks_zero₂₁, det_fromBlocks_zero₂₁, det_one, one_mul, mul_pow, hA, hDataZ]
+  have hDetPow : B.det ^ 4 = c ^ (8 * (g + 2)) := by
+    rw [hB, det_fromBlocks_zero₂₁, det_fromBlocks_zero₂₁, det_one, one_mul, mul_pow, hA, hZ]
     ring
   rw [thetaJetDeterminant, e, det_mul_column, det_mul, Finset.prod_ite, Finset.prod_const, Finset.prod_const, mul_pow,
-    mul_pow, mul_pow, hDetAux4]
+    mul_pow, mul_pow, hDetPow]
   ring
 
 theorem ThetaTransformation2.HasTriangularJetRelation.stableLead (h : s.HasTriangularJetRelation c d P Q) (f : Option (Fin g) → LayeredIndex (Fin g) M) :

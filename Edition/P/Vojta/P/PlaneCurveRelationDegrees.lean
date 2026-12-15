@@ -78,10 +78,10 @@ theorem exists_irreducible_relation (hC : FunctionFieldInputs) (degreeAxioms : d
       exact hWitness c hc.symm
   obtain ⟨hLc, -⟩ := hC.auxB2 ℂ K L hL
   let C := sub2 u v hL hLc
-  obtain ⟨Q, hQNonneg, hQ, hQAux⟩ := hNormBound8 degreeAxioms u v
-  obtain ⟨Q', hQPrimePos, hQ', hPullMem2⟩ := hNormBound8 degreeAxioms v u
-  obtain ⟨G, hG, hQBound12, hGNonneg⟩ := hP.irreducible_factor2 C Q hQNonneg ((aeval_sub_eq_zero_iff u v hL hLc Q).2 hQ)
-  have hKer : ∀ q, aeval ![u, v] q = 0 ↔ G ∣ q := by
+  obtain ⟨Q, hQNonneg, hQ, hPullMem⟩ := hNormBound8 degreeAxioms u v
+  obtain ⟨Q', hQPrimePos, hQ', hPullMemPrime⟩ := hNormBound8 degreeAxioms v u
+  obtain ⟨G, hG, hQBound, hGNonneg⟩ := hP.irreducible_factor2 C Q hQNonneg ((aeval_sub_eq_zero_iff u v hL hLc Q).2 hQ)
+  have hKernelIff : ∀ q, aeval ![u, v] q = 0 ↔ G ∣ q := by
     intro q
     constructor
     · intro hq
@@ -98,14 +98,14 @@ theorem exists_irreducible_relation (hC : FunctionFieldInputs) (degreeAxioms : d
       exact Ideal.mem_span_singleton.1 hm
     · rintro ⟨r, rfl⟩
       rw [map_mul, (aeval_sub_eq_zero_iff u v hL hLc G).1 hGNonneg, zero_mul]
-  refine ⟨G, hG, hKer, ?_, ?_⟩
-  · exact (degree_of_le_of_dvd2 ((hKer Q).1 hQ) hQNonneg 1).trans hQAux
+  refine ⟨G, hG, hKernelIff, ?_, ?_⟩
+  · exact (degree_of_le_of_dvd2 ((hKernelIff Q).1 hQ) hQNonneg 1).trans hPullMem
   · have hr : aeval ![u, v] (rename swapVariables2 Q') = 0 := by rw [aeval_rename_swap]; exact hQ'
     have hr0 : rename swapVariables2 Q' ≠ 0 := fun h =>
       hQPrimePos (rename_injective _ (Equiv.injective swapVariables2) (by rw [h, map_zero]))
     have hd := degreeOf_rename_of_injective (Equiv.injective swapVariables2) (p := Q') 1
     rw [show swapVariables2 1 = 0 from rfl] at hd
-    refine (degree_of_le_of_dvd2 ((hKer _).1 hr) hr0 0).trans        ?_
-    rw [hd]; exact hPullMem2
+    refine (degree_of_le_of_dvd2 ((hKernelIff _).1 hr) hr0 0).trans        ?_
+    rw [hd]; exact hPullMemPrime
 
 end ArithmeticCore.Vojta.PlaneCurveDerivatives

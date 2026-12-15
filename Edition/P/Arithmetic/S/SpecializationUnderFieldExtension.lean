@@ -10,7 +10,7 @@ public import P.Arithmetic.R.RegularDifferentialSpecialization
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial ArithmeticCore.V ArithmeticResults.Curves2
 
 namespace CurveSpecializationFromCover
@@ -62,40 +62,40 @@ end CurveSpecializationFromCover
 
 open CurveSpecializationFromCover in
 theorem derive_curve_specialization : CurveSpecializationFromCover := by
-  intro hcover hStep17 k K _ _ _ _ G t y 𝓑 hK hG hBasis10 hOff2 Γ''
-  subst hBasis10
+  intro hcover hSplit k K _ _ _ _ G t y 𝓑 hK hG hBasis hHomog Γ''
+  subst hBasis
   classical
-  obtain ⟨Ξ, BlockCoords, S, N, hXiSpec, hcov⟩ := hcover k K 𝓑.D 𝓑.t hK 𝓑.hTrans4 𝓑.Index2 𝓑.s hOff2
-  let coeffSet2 : Finset K := Γ'' ∪ BlockCoords ∪ Ξ ∪ Ξ.image 𝓑.D ∪ (Finset.univ ×ˢ Ξ).image fun p => 𝓑.s p.1 / 𝓑.D p.2
-  obtain ⟨Γ₀, B, hB, -, hst⟩ := hStep17 k K G 𝓑.t y 𝓑.D hG coeffSet2
-  refine ⟨Γ₀ ∪ S, fun F _ _ z hz K' _ _ t' y' hCongr3 => ?_⟩
+  obtain ⟨Ξ, hXiProp, S, N, hNProp, hcov⟩ := hcover k K 𝓑.D 𝓑.t hK 𝓑.hTrans4 𝓑.Index2 𝓑.s hHomog
+  let coeffSet2 : Finset K := Γ'' ∪ hXiProp ∪ Ξ ∪ Ξ.image 𝓑.D ∪ (Finset.univ ×ˢ Ξ).image fun p => 𝓑.s p.1 / 𝓑.D p.2
+  obtain ⟨Γ₀, B, hB, -, hst⟩ := hSplit k K G 𝓑.t y 𝓑.D hG coeffSet2
+  refine ⟨Γ₀ ∪ S, fun F _ _ z hz K' _ _ t' y' hSpec => ?_⟩
   have hz₀ : HasFiniteFieldModel (extendPoint2 (K' := K') z) Γ₀ := ⟨fun g hg => hz.1 g (Finset.mem_union_left _ hg), hz.2⟩
-  have hRoot5 : (spec (extendPoint2 (K' := K') z) G).evalEval t' y' = 0 := by
+  have hSpecEval : (spec (extendPoint2 (K' := K') z) G).evalEval t' y' = 0 := by
     rw [eval_eval_spec_extend_point]
-    exact hCongr3.root
+    exact hSpec.root
   have hB' : (specializePolynomial (extendPoint2 (K' := K') z) B).eval t' ≠ 0 := by
     rw [specialize_polynomial_extend_point, eval_map_algebraMap]
-    exact fun h => hCongr3.transcendental ⟨_, specializePolynomial_ne_zero_of_monic z hB, h⟩
-  obtain ⟨w, hw, hOver, hwt, hwy, hchain⟩ := hst K' (extendPoint2 z) hz₀ t' y' hRoot5 hB'
+    exact fun h => hSpec.transcendental ⟨_, specializePolynomial_ne_zero_of_monic z hB, h⟩
+  obtain ⟨w, hw, hwMem, hwt, hwy, hchain⟩ := hst K' (extendPoint2 z) hz₀ t' y' hSpecEval hB'
   have hmem : ∀ g ∈ coeffSet2, g ∈ w.A := hw.1
   have hd : ∀ g ∈ coeffSet2, KaehlerDifferential.D F K' (w.val g) = w.val (𝓑.D g) • KaehlerDifferential.D F K' t' :=
     fun g hg => kaehler_D_eq_smul_of_derivations t' _ _ fun D' hD' =>
       hchain D' 𝓑.hTrans4 (fun c => by rw [val_extend_point]; exact hD' _) g hg
   refine ⟨w, ⟨fun g hg => hmem g (by simp [coeffSet2, hg]), hw.2⟩, fun c hc => ?_, hwt, hwy, fun a => ?_⟩
-  · obtain ⟨h₁, h₂⟩ := hOver c hc
+  · obtain ⟨h₁, h₂⟩ := hwMem c hc
     exact ⟨h₁, h₂.trans (val_extend_point z c)⟩
   · refine Submodule.mem_iInf _ |>.mpr fun O => Submodule.mem_iInf _ |>.mpr fun hO => ?_
     have hS : ∀ c ∈ S, w.val (algebraMap k K c) ∈ O := fun c hc => by
-      rw [(hOver c (hz.1 c (Finset.mem_union_right _ hc))).2, val_extend_point]
+      rw [(hwMem c (hz.1 c (Finset.mem_union_right _ hc))).2, val_extend_point]
       exact hO _
-    obtain ⟨u, hu, hVal2, hsu, -⟩ := (hcov K' w fun g hg => hmem g (by simp [coeffSet2, hg])).2 O hS
-    refine Submodule.subset_span ⟨w.val (𝓑.s a / 𝓑.D u), hsu a, w.val u, (O.valuation_le_one_iff _).mp hVal2.le, ?_⟩
+    obtain ⟨u, hu, huMem, huProp, -⟩ := (hcov K' w fun g hg => hmem g (by simp [coeffSet2, hg])).2 O hS
+    refine Submodule.subset_span ⟨w.val (𝓑.s a / 𝓑.D u), huProp a, w.val u, (O.valuation_le_one_iff _).mp huMem.le, ?_⟩
     have h₁ : 𝓑.s a / 𝓑.D u ∈ w.A := hmem _ (Finset.mem_union_right _
       (Finset.mem_image.mpr ⟨(a, u), Finset.mem_product.mpr ⟨Finset.mem_univ a, hu⟩, rfl⟩))
     have h₂ : 𝓑.D u ∈ w.A := hmem _ (Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hu)))
     have h₃ : w.val (𝓑.s a / 𝓑.D u) * w.val (𝓑.D u) = w.val (𝓑.s a) := by
-      rw [← mem_and_val_mul w h₁ h₂, div_mul_cancel₀ _ (hXiSpec u hu)]
+      rw [← mem_and_val_mul w h₁ h₂, div_mul_cancel₀ _ (hNProp u hu)]
     have h₄ := hd u (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _ hu)))
     rw [h₄, smul_smul, h₃]
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

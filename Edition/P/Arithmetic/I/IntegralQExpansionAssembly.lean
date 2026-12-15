@@ -9,7 +9,7 @@ public import P.Arithmetic.T.ThetaComponentTransformationStatements
 
 public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults PowerSeries Function.Periodic Real
 
@@ -27,8 +27,7 @@ theorem expands_X_pow (r : ℕ) (q : ℂ) : HasAbsolutelyConvergentQExpansion (X
   exact (hasSum_single (f := fun m => ‖((coeff m (X ^ r : PowerSeries ℤ) : ℤ) : ℂ) * q ^ m‖) r
     (fun m hm => by simp [coeff_X_pow, hm])).summable
 
-theorem HasAbsolutelyConvergentQExpansion.mul {P Q : PowerSeries ℤ} {q x y : ℂ} (hP :
-    HasAbsolutelyConvergentQExpansion P q x) (hQ : HasAbsolutelyConvergentQExpansion Q q y) :
+theorem HasAbsolutelyConvergentQExpansion.mul {P Q : PowerSeries ℤ} {q x y : ℂ} (hP : HasAbsolutelyConvergentQExpansion P q x) (hQ : HasAbsolutelyConvergentQExpansion Q q y) :
     HasAbsolutelyConvergentQExpansion (P * Q) q (x * y) := by
   have key : (fun m => ((coeff m (P * Q) : ℤ) : ℂ) * q ^ m) = fun m =>
       ∑ kl ∈ Finset.HasAntidiagonal.antidiagonal m, (((coeff kl.1 P : ℤ) : ℂ) * q ^ kl.1) * (((coeff kl.2 Q : ℤ) : ℂ) * q ^ kl.2) := by
@@ -63,24 +62,24 @@ theorem HasAbsolutelyConvergentQExpansion.dilate2 {P : PowerSeries ℤ} {p : ℕ
       fun k => ((coeff k P : ℤ) : ℂ) * (q ^ p) ^ k := by
     funext k
     simp [IntegralQExpansion.dilate, coeff_mk, hp.ne', pow_mul]
-  have hZeroTerm : ∀ m ∉ Set.range (fun k : ℕ => p * k),
+  have hTermZeroOffMultiples : ∀ m ∉ Set.range (fun k : ℕ => p * k),
       ((coeff m (dilate p P) : ℤ) : ℂ) * q ^ m = 0 := by
     intro m hm
     have : ¬ p ∣ m := fun ⟨k, hk⟩ => hm ⟨k, hk.symm⟩
     simp [IntegralQExpansion.dilate, coeff_mk, this]
   refine ⟨?_, ?_⟩
-  · rw [← hinj.summable_iff (fun m hm => by simp [hZeroTerm m hm])]
+  · rw [← hinj.summable_iff (fun m hm => by simp [hTermZeroOffMultiples m hm])]
     have : (fun m => ‖((coeff m (dilate p P) : ℤ) : ℂ) * q ^ m‖) ∘ (fun k : ℕ => p * k) =
         fun k => ‖((coeff k P : ℤ) : ℂ) * (q ^ p) ^ k‖ := by
       funext k
       exact congrArg norm (congrFun hcomp k)
     rw [this]
     exact hP.1
-  · rw [← hinj.hasSum_iff hZeroTerm, hcomp]
+  · rw [← hinj.hasSum_iff hTermZeroOffMultiples, hcomp]
     exact hP.2
 
 theorem twentyfour_dvd_add {p n s k : ℕ} (h : admissibleParams p n s k) : 24 ∣ n + s * p := by
-  rcases h with ⟨hn, hAuxBound, ⟨h3, rfl, -⟩ | ⟨h3, rfl, -⟩⟩ <;> omega
+  rcases h with ⟨hn, hIndexBound, ⟨h3, rfl, -⟩ | ⟨h3, rfl, -⟩⟩ <;> omega
 
 end IntegralQExpansion
 
@@ -88,12 +87,12 @@ open IntegralQExpansion in
 theorem integral_expansion_of_parts (hWitness : ThetaComponentQExpansion) (he : PentagonalExpansion) :
     SpanCoverAndThetaQExpansions := by
   intro p n s k _ κ hp ht hκ x
-  obtain ⟨b, hb, hNonneg6⟩ := hWitness p n κ hp ht.1 hκ x
+  obtain ⟨b, hb, hBSpec⟩ := hWitness p n κ hp ht.1 hκ x
   obtain ⟨c, -, hc⟩ := he
   obtain ⟨r, hr⟩ := twentyfour_dvd_add ht
   have hp0 : 0 < p := (Fact.out : p.Prime).pos
-  refine ⟨fun m => coeff m (X ^ r * PowerSeries.mk b * dilate p (PowerSeries.mk c ^ s)), b, fun τ => ⟨?_, (hb τ).2⟩, hNonneg6⟩
-  have hCp : (p : ℂ) ≠ 0 := by exact_mod_cast hp0.ne'
+  refine ⟨fun m => coeff m (X ^ r * PowerSeries.mk b * dilate p (PowerSeries.mk c ^ s)), b, fun τ => ⟨?_, (hb τ).2⟩, hBSpec⟩
+  have hPComplexNe : (p : ℂ) ≠ 0 := by exact_mod_cast hp0.ne'
   have h1 : qParam 1 (τ : ℂ) = qParam p (τ : ℂ) ^ p := by
     simp only [qParam, ← Complex.exp_nat_mul]
     congr 1
@@ -104,8 +103,8 @@ theorem integral_expansion_of_parts (hWitness : ThetaComponentQExpansion) (he : 
     simpa [HasAbsolutelyConvergentQExpansion, coeff_mk] using hc _ (norm_qParam_lt_one one_pos τ.im_pos)
   have hB : HasAbsolutelyConvergentQExpansion (PowerSeries.mk b) (qParam p (τ : ℂ)) (thetaComponent κ τ x / qParam (24 * p) τ ^ n) := by
     simpa [HasAbsolutelyConvergentQExpansion, coeff_mk] using hb τ
-  have imported_bound_spec := ((expands_X_pow r _).mul hB).mul ((hE.pow s).dilate2 hp0)
-  convert imported_bound_spec.2 using 1
+  have hProductSpec := ((expands_X_pow r _).mul hB).mul ((hE.pow s).dilate2 hp0)
+  convert hProductSpec.2 using 1
   have hq : qParam p (τ : ℂ) ^ r = qParam (24 * p) (τ : ℂ) ^ n * qParam 24 (τ : ℂ) ^ s := by
     simp only [qParam, ← Complex.exp_nat_mul, ← Complex.exp_add]
     congr 1
@@ -118,4 +117,4 @@ theorem integral_expansion_of_parts (hWitness : ThetaComponentQExpansion) (he : 
   field_simp
   ring
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

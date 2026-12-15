@@ -95,7 +95,7 @@ theorem TorsionCongruent.exists_unit_phase_mul_jets2 (hP : JetsQuasiperiodicity)
   · obtain ⟨l, rfl⟩ := reduces_to_zero_iff.1 hM
     rcases eq_or_ne M 0 with rfl | h0
     · simp
-    have hAtZero : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h0
+    have hMNeZero : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h0
     rw [expPiI, ← Complex.exp_nat_mul, ← Complex.exp_int_mul_two_pi_mul_I
       (l.1 ⬝ᵥ m.2 - l.2 ⬝ᵥ m.1 + M * (m.1 ⬝ᵥ m.2)), scaledLatticePoint, symplectic_smul_left,
         symplectic_lattice_pair]
@@ -264,15 +264,15 @@ theorem exists_bounded_finite_data (hP : JetsQuasiperiodicity) (hM : M ≠ 0) (h
     rintro (b | b)
     · exact torsion_reduces_to_zero_of_dvd hM dvd_rfl b
     · exact ((add_torsion_point_reduces_to2 a b).of_dvd3 hM hN).trans ha
-  let compatibleReduction (γ : ThetaTransformation3 (Fin g)) (κ : BoundedCoordinatePair (Fin g) M ⊕ BoundedCoordinatePair (Fin g) N →
+  let pairMap (γ : ThetaTransformation3 (Fin g)) (κ : BoundedCoordinatePair (Fin g) M ⊕ BoundedCoordinatePair (Fin g) N →
     BoundedCoordinatePair (Fin g) M × Fin (4 * M)) : Prop :=
     ∀ x Ω, IsPeriodMatrix Ω → ∀ j, γ.transformedJets2 Ω (p x) j = ζ ^ ((κ x).2 : ℕ) * jets2 Ω
       (boundedToRealPair (κ x).1) j
-  have hc (γ : ThetaTransformation3 (Fin g)) : ∃ κ, compatibleReduction γ κ := by
+  have hc (γ : ThetaTransformation3 (Fin g)) : ∃ κ, pairMap γ κ := by
     choose b η hη h using fun x => γ.exists_transformation_theta_formula hP hM h₂ (hp x)
     choose k hk hk' using fun x => hζ.eq_pow_of_pow_eq_one (hη x)
     exact ⟨fun x => (b x, ⟨k x, hk x⟩), fun x Ω hPeriod12 j => by rw [h x Ω hPeriod12, ← hk' x]⟩
-  refine ⟨{κ // ∃ γ : ThetaTransformation3 (Fin g), γ.IsBijectiveOnPeriods ∧ compatibleReduction γ κ}, inferInstance, fun s => s.2.choose, ?_,
+  refine ⟨{κ // ∃ γ : ThetaTransformation3 (Fin g), γ.IsBijectiveOnPeriods ∧ pairMap γ κ}, inferInstance, fun s => s.2.choose, ?_,
     fun s => s.2.choose_spec.1, fun γ hγ => ?_⟩
   · refine (Fintype.card_subtype_le _).trans ?_
     rw [Fintype.card_fun, Fintype.card_prod, Fintype.card_sum, card_bounded_coordinate_pair, card_bounded_coordinate_pair,
@@ -281,7 +281,7 @@ theorem exists_bounded_finite_data (hP : JetsQuasiperiodicity) (hM : M ≠ 0) (h
     have := Nat.pow_le_pow_left (Nat.le_of_dvd (Nat.pos_of_ne_zero hM) hN) (2 * g)
     omega
   · obtain ⟨κ, hκ⟩ := hc γ
-    have he : ∃ γ : ThetaTransformation3 (Fin g), γ.IsBijectiveOnPeriods ∧ compatibleReduction γ κ := ⟨γ, hγ, hκ⟩
+    have he : ∃ γ : ThetaTransformation3 (Fin g), γ.IsBijectiveOnPeriods ∧ pairMap γ κ := ⟨γ, hγ, hκ⟩
     have key (Ω) (hPeriod12 : IsPeriodMatrix Ω) (x) : γ.transformedJets2 Ω (p x) = he.choose.transformedJets2 Ω (p x) :=
       funext fun j => (hκ x Ω hPeriod12 j).trans (he.choose_spec.2 x Ω hPeriod12 j).symm
     exact ⟨⟨κ, he⟩, fun Ω hPeriod12 => stageSlot_congr (fun b => key Ω hPeriod12 (.inl b)) fun b =>

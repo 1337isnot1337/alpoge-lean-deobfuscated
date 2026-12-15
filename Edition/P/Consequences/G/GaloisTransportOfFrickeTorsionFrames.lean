@@ -88,9 +88,9 @@ variable {F : Type} [Field F] {W : WeierstrassCurve F} {p : ℕ} [Fact p.Prime] 
 
 theorem frame_torsion_map_eq_signed_action (f : Frame W p L) (hj : jInv2 W ≠ 0) (hj' : jInv2 W ≠ 1728)
     (hp : 1000 ≤ p) (s : L ≃ₐ[ℚ] L) (a : F →+* L) (τ : ℂ ≃+* ℂ) (hτ : ∀ x, τ (f.ι x) = f.ι (s x))
-    {Λ₁ Λ₂ : PeriodPair} {c₁ c₂ : ℂ} (hDeriv5 : IsCompatiblePeriodPair (W.map (f.ι.comp a)) Λ₁) (hc₁ : c₁ ≠ 0)
+    {Λ₁ Λ₂ : PeriodPair} {c₁ c₂ : ℂ} (hPeriodLeft : IsCompatiblePeriodPair (W.map (f.ι.comp a)) Λ₁) (hc₁ : c₁ ≠ 0)
     (hLatticeOneScale : ∀ z, z ∈ Λ₁.lattice ↔ ∃ ω ∈ (periodPairOf (f.τ a)).lattice, z = c₁ * ω)
-    (hBetaPowLeLambda : IsCompatiblePeriodPair (W.map (f.ι.comp ((s : L →+* L).comp a))) Λ₂) (hc₂ : c₂ ≠ 0)
+    (hPeriodRight : IsCompatiblePeriodPair (W.map (f.ι.comp ((s : L →+* L).comp a))) Λ₂) (hc₂ : c₂ ≠ 0)
     (hLatticeTwo : ∀ z, z ∈ Λ₂.lattice ↔ ∃ ω ∈ (periodPairOf (f.τ ((s : L →+* L).comp a))).lattice, z = c₂ * ω)
     (h : (W.map (f.ι.comp a)).map (τ : ℂ →+* ℂ) = W.map (f.ι.comp ((s : L →+* L).comp a))) :
     ∃ ε : ZMod p, (ε = 1 ∨ ε = -1) ∧ ∀ v,
@@ -98,39 +98,39 @@ theorem frame_torsion_map_eq_signed_action (f : Frame W p L) (hj : jInv2 W ≠ 0
         weierstrassPoint (W.map (f.ι.comp ((s : L →+* L).comp a))) Λ₂
           (c₂ * torsionPoint p ((ε • f.S s a) *ᵥ v) (f.τ ((s : L →+* L).comp a))) := by
   set b := (s : L →+* L).comp a
-  set mappedCurve := W.map (f.ι.comp a)
-  set ambient := W.map (f.ι.comp b) with hFrame
+  set curveA := W.map (f.ι.comp a)
+  set curveB := W.map (f.ι.comp b) with hFrame
   have hF := weierstrassP_surjective_and_fibers
-  obtain ⟨e₁, he₁, heOneSpec2⟩ := exists_scaled_torsion_parametrization (f.τ a) p hDeriv5 hc₁ hLatticeOneScale
-  obtain ⟨e₂, he₂, heTwoSpec⟩ := exists_scaled_torsion_parametrization (f.τ b) p hBetaPowLeLambda hc₂ hLatticeTwo
+  obtain ⟨e₁, he₁, heOneSpec2⟩ := exists_scaled_torsion_parametrization (f.τ a) p hPeriodLeft hc₁ hLatticeOneScale
+  obtain ⟨e₂, he₂, heTwoSpec⟩ := exists_scaled_torsion_parametrization (f.τ b) p hPeriodRight hc₂ hLatticeTwo
   have hΔ : W.Δ ≠ 0 := fun h₀ => hj (by simp [jInv2, h₀])
   have h₄ : W.c₄ ≠ 0 := fun h₀ => hj (by simp [jInv2, h₀])
   have h₆ : W.c₆ ≠ 0 := fun h₀ => hj' (by
     rw [jInv2, div_eq_iff hΔ]
     linear_combination (-1 : F) * W.c_relation + W.c₆ * h₀)
-  have hK : ambient.c₄ * ambient.c₆ / ambient.Δ ≠ 0 := by
+  have hK : curveB.c₄ * curveB.c₆ / curveB.Δ ≠ 0 := by
     rw [hFrame, WeierstrassCurve.map_c₄, WeierstrassCurve.map_c₆, WeierstrassCurve.map_Δ]
     exact div_ne_zero (mul_ne_zero ((map_ne_zero _).2 h₄) ((map_ne_zero _).2 h₆))
       ((map_ne_zero _).2 hΔ)
-  have hDetAux4 : (f.S s a).det ≠ 0 := by
+  have hSDetNe : (f.S s a).det ≠ 0 := by
     intro h₀
     have h₁ := f.det s a
     rw [h₀, ZMod.val_zero, pow_zero] at h₁
     exact f.root.ne_one (Fact.out : p.Prime).one_lt (s.injective (h₁.trans (map_one s).symm))
-  have hX : ∀ v, (τ : ℂ →+* ℂ) (uniformizationX mappedCurve Λ₁ (c₁ * torsionPoint p v (f.τ a))) =
-      uniformizationX ambient Λ₂ (c₂ * torsionPoint p (f.S s a *ᵥ v) (f.τ b)) := by
+  have hX : ∀ v, (τ : ℂ →+* ℂ) (uniformizationX curveA Λ₁ (c₁ * torsionPoint p v (f.τ a))) =
+      uniformizationX curveB Λ₂ (c₂ * torsionPoint p (f.S s a *ᵥ v) (f.τ b)) := by
     intro v
     have key : τ (frickeFunction 0 p v (f.τ a)) = frickeFunction 0 p (f.S s a *ᵥ v) (f.τ b) := by
-      rw [← f.compat12, hτ, f.xi_apply_galois, f.compat12]
-    rw [fricke_eq_scaled_uniformization_x p hDeriv5 hc₁ hLatticeOneScale v,
-      fricke_eq_scaled_uniformization_x p hBetaPowLeLambda hc₂ hLatticeTwo (f.S s a *ᵥ v)] at key
-    have hc₄ : τ mappedCurve.c₄ = ambient.c₄ := by rw [← h]; exact (WeierstrassCurve.map_c₄ mappedCurve (τ : ℂ →+* ℂ)).symm
-    have hC6 : τ mappedCurve.c₆ = ambient.c₆ := by rw [← h]; exact (WeierstrassCurve.map_c₆ mappedCurve (τ : ℂ →+* ℂ)).symm
-    have hd : τ mappedCurve.Δ = ambient.Δ := by rw [← h]; exact (WeierstrassCurve.map_Δ mappedCurve (τ : ℂ →+* ℂ)).symm
-    have hb₂ : τ mappedCurve.b₂ = ambient.b₂ := by rw [← h]; exact (WeierstrassCurve.map_b₂ mappedCurve (τ : ℂ →+* ℂ)).symm
-    simp only [map_mul, map_div₀, map_add, map_ofNat, hc₄, hC6, hd, hb₂] at key
+      rw [← f.compat12, hτ, f.galoisEquivariant, f.compat12]
+    rw [fricke_eq_scaled_uniformization_x p hPeriodLeft hc₁ hLatticeOneScale v,
+      fricke_eq_scaled_uniformization_x p hPeriodRight hc₂ hLatticeTwo (f.S s a *ᵥ v)] at key
+    have hc₄ : τ curveA.c₄ = curveB.c₄ := by rw [← h]; exact (WeierstrassCurve.map_c₄ curveA (τ : ℂ →+* ℂ)).symm
+    have hC6Eq : τ curveA.c₆ = curveB.c₆ := by rw [← h]; exact (WeierstrassCurve.map_c₆ curveA (τ : ℂ →+* ℂ)).symm
+    have hd : τ curveA.Δ = curveB.Δ := by rw [← h]; exact (WeierstrassCurve.map_Δ curveA (τ : ℂ →+* ℂ)).symm
+    have hb₂ : τ curveA.b₂ = curveB.b₂ := by rw [← h]; exact (WeierstrassCurve.map_b₂ curveA (τ : ℂ →+* ℂ)).symm
+    simp only [map_mul, map_div₀, map_add, map_ofNat, hc₄, hC6Eq, hd, hb₂] at key
     exact add_right_cancel (mul_left_cancel₀ hK key)
-  have hpPow : ∀ v, torsionHomMatrix e₁ e₂ (mapAffinePointTo (τ : ℂ →+* ℂ) h) *ᵥ v = f.S s a *ᵥ v ∨
+  have hMulVec : ∀ v, torsionHomMatrix e₁ e₂ (mapAffinePointTo (τ : ℂ →+* ℂ) h) *ᵥ v = f.S s a *ᵥ v ∨
       torsionHomMatrix e₁ e₂ (mapAffinePointTo (τ : ℂ →+* ℂ) h) *ᵥ v = -(f.S s a *ᵥ v) := by
     intro v
     by_cases hWitness : v = 0
@@ -139,15 +139,15 @@ theorem frame_torsion_map_eq_signed_action (f : Frame W p L) (hj : jInv2 W ≠ 0
     refine Or.imp (fun e => he₂.1 e) (fun e => he₂.1 e) ?_
     rw [torsion_matrix_apply2 he₂, map_neg, heOneSpec2, heTwoSpec]
     have hza : c₁ * torsionPoint p v (f.τ a) ∉ Λ₁.lattice := by
-      rw [← weierstrassPoint_eq_zero_iff hF hDeriv5, ← heOneSpec2]
+      rw [← weierstrassPoint_eq_zero_iff hF hPeriodLeft, ← heOneSpec2]
       exact fun h₀ => hWitness (he₁.1 (h₀.trans (map_zero e₁).symm))
     have hzb : c₂ * torsionPoint p (f.S s a *ᵥ v) (f.τ b) ∉ Λ₂.lattice := by
-      rw [← weierstrassPoint_eq_zero_iff hF hBetaPowLeLambda, ← heTwoSpec]
-      exact fun h₀ => hWitness (eq_zero_of_mulVec_eq_zero hDetAux4 (he₂.1 (h₀.trans (map_zero e₂).symm)))
-    obtain ⟨hna, hPa⟩ := weierstrassPoint_exists_some hF hDeriv5 hza
-    obtain ⟨hnb, hPb⟩ := weierstrassPoint_exists_some hF hBetaPowLeLambda hzb
-    obtain ⟨h', hMapEq12⟩ := map_affine_point_to_some (τ : ℂ →+* ℂ) h hna
-    rw [hPa, hPb, hMapEq12, Point.neg_some]
+      rw [← weierstrassPoint_eq_zero_iff hF hPeriodRight, ← heTwoSpec]
+      exact fun h₀ => hWitness (eq_zero_of_mulVec_eq_zero hSDetNe (he₂.1 (h₀.trans (map_zero e₂).symm)))
+    obtain ⟨hna, hPa⟩ := weierstrassPoint_exists_some hF hPeriodLeft hza
+    obtain ⟨hnb, hPb⟩ := weierstrassPoint_exists_some hF hPeriodRight hzb
+    obtain ⟨h', hProp⟩ := map_affine_point_to_some (τ : ℂ →+* ℂ) h hna
+    rw [hPa, hPb, hProp, Point.neg_some]
     rcases Y_eq_of_X_eq h'.1 hnb.1 (hX v) with hy | hy
     · left
       simp only [Point.some.injEq]
@@ -157,11 +157,11 @@ theorem frame_torsion_map_eq_signed_action (f : Frame W p L) (hj : jInv2 W ≠ 0
       exact ⟨hX v, hy⟩
   obtain ⟨U, hU, hMU⟩ := matrix_agreement_rigidity p {1, -1} (torsionHomMatrix e₁ e₂
       (mapAffinePointTo (τ : ℂ →+* ℂ) h)) (f.S s a) (by omega) (Finset.card_le_two.trans (by norm_num))
-    fun v => (hpPow v).elim (fun e => ⟨1, by simp, by simpa using e⟩)
+    fun v => (hMulVec v).elim (fun e => ⟨1, by simp, by simpa using e⟩)
       (fun e => ⟨-1, by simp, by simpa [neg_mulVec] using e⟩)
   have hε : ∀ ε : ZMod p, U = ε • 1 → ∀ v,
-      mapAffinePointTo (τ : ℂ →+* ℂ) h (weierstrassPoint mappedCurve Λ₁ (c₁ * torsionPoint p v (f.τ a))) =
-        weierstrassPoint ambient Λ₂ (c₂ * torsionPoint p ((ε • f.S s a) *ᵥ v) (f.τ b)) := by
+      mapAffinePointTo (τ : ℂ →+* ℂ) h (weierstrassPoint curveA Λ₁ (c₁ * torsionPoint p v (f.τ a))) =
+        weierstrassPoint curveB Λ₂ (c₂ * torsionPoint p ((ε • f.S s a) *ᵥ v) (f.τ b)) := by
     intro ε hεU v
     rw [← heOneSpec2, ← heTwoSpec, ← torsion_matrix_apply2 he₂, hMU, hεU, smul_mul_assoc, one_mul]
   rcases Finset.mem_insert.1 hU with hU | hU

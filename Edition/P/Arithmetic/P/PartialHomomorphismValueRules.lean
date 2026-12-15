@@ -20,19 +20,19 @@ theorem nat_valuation_lt_one_or_base_integral {k K : Type} [Field k] [NumberFiel
   · exact Or.inl h
   right
   push Not at h
-  have hEstimate20 : ∀ m : ℕ, 0 < m → O.valuation (m : K) = 1 := by
+  have hValNatOne : ∀ m : ℕ, 0 < m → O.valuation (m : K) = 1 := by
     intro m hm
     obtain _ | _ | n := m
     · omega
     · simp
     · exact le_antisymm ((O.valuation_le_one_iff _).mpr (natCast_mem O _)) (h n)
-  have hwAux7 : ∀ q : ℚ, algebraMap k K (algebraMap ℚ k q) ∈ O := by
+  have hRatMem : ∀ q : ℚ, algebraMap k K (algebraMap ℚ k q) ∈ O := by
     intro q
     rw [eq_ratCast, map_ratCast, Rat.cast_def, div_eq_mul_inv]
     refine mul_mem (intCast_mem O _) ((O.valuation_le_one_iff _).mp ?_)
-    rw [map_inv₀, hEstimate20 _ q.pos, inv_one]
+    rw [map_inv₀, hValNatOne _ q.pos, inv_one]
   intro a
-  let ψ : ℚ →+* O := ((algebraMap k K).comp (algebraMap ℚ k)).codRestrict O hwAux7
+  let ψ : ℚ →+* O := ((algebraMap k K).comp (algebraMap ℚ k)).codRestrict O hRatMem
   have hint : IsIntegral O (algebraMap k K a) :=
     IsIntegral.map_of_comp_eq ψ (algebraMap k K) (by ext q; rfl) (Algebra.IsIntegral.isIntegral a)
   obtain ⟨y, hy⟩ := (IsIntegrallyClosed.isIntegral_iff (K := K)).mp hint

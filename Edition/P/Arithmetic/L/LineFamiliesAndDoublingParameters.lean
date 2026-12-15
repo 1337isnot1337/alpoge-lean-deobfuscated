@@ -12,7 +12,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PrimeLifting
+namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 private theorem positive_index_cast_injective {p : ℕ} (K : Type*) [Ring K] [CharP K p] {k : ℕ} (hk : k ≤ p) :
@@ -93,11 +93,11 @@ private theorem line_norm_estimate_of_width_params (width_params_exist : Harmoni
   have hEProp := (nondegenerate_pair_iff.1 hE).2.1
   have hInvCeilMem : (1 / ⌈l⌉₊ : ℝ) ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨by positivity, (div_le_one hCeilPos).2 (by exact_mod_cast (show 1 ≤ ⌈l⌉₊ by omega))⟩
-  have hFactorMemIcc : (1 - 1 / ⌈l⌉₊ : ℝ) ∈ Set.Icc (0 : ℝ) 1 :=
+  have hOneSubInvCeilMem : (1 - 1 / ⌈l⌉₊ : ℝ) ∈ Set.Icc (0 : ℝ) 1 :=
       ⟨by linarith [hInvCeilMem.2], by linarith [hInvCeilMem.1]⟩
   have d₁ : dist (T.interpolated j (1 - 1 / ⌈l⌉₊) (linearCombo E₁ E₂ σ)) (T.interpolated j 1 (linearCombo E₁ E₂ σ)) =
       1 / ⌈l⌉₊ * √(dyadicScale η) := by
-    rw [LevelStepLifting.levelStep_one, LevelStepLifting.dist_levelStep_next T hj hFactorMemIcc hL, sub_sub_cancel]
+    rw [LevelStepLifting.levelStep_one, LevelStepLifting.dist_levelStep_next T hj hOneSubInvCeilMem hL, sub_sub_cancel]
   have step : dist (T.G (j + 1) E₂) (T.G j E₂) = √(dyadicScale η) := by
     have := LevelStepLifting.dist_levelStep_next T hj (α := 0) ⟨le_rfl, zero_le_one⟩ hEProp
     rwa [show T.interpolated j 0 E₂ = T.G j E₂ by simp [TowerConstants2.interpolated, geodesicPoint], sub_zero, one_mul, dist_comm] at this
@@ -154,7 +154,7 @@ theorem level_induction_of_width_params : lineFamilyEstimates := by
   rw [hg, ← S.pushforward_integer_family_operation (positive_index_cast_injective _ hCeilLeP), (S.pushforward_firstMoment_and_norm _).2, ← S.pushforward_smul, S.dist_pushforward]
   exact ⟨hundred_le_lam, controlled_approx_of_same_point⟩
 
-end ArithmeticCore.E.PrimeLifting
+end ArithmeticCore.E.Lifting6
 
 end
 
@@ -164,7 +164,7 @@ section
 
 open scoped NNReal
 noncomputable section
-namespace ArithmeticCore.E.PrimeLifting
+namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone AuxiliaryTheory.PrimeCoordinates.RowInterpolation
 
 namespace successiveLevelComparison
@@ -193,14 +193,14 @@ theorem adjacent_level_order : successiveLevelComparison := by
   · exact le_up_of_le (x := fun E => L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E)
       (y := fun E => L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E) hj' flat
 
-end ArithmeticCore.E.PrimeLifting
+end ArithmeticCore.E.Lifting6
 
 end
 
 end
 
 noncomputable section
-namespace ArithmeticCore.E.PrimeLifting
+namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates
 
 private theorem large_scale_mul_pow_thirty {u L : ℝ} (hu0 : 0 < u) (hu : u ≤ 1 / 1000)
@@ -341,8 +341,8 @@ private theorem combined_scaled_defect_bound {u L w ν e K D : ℝ} (hu0 : 0 < u
 private theorem variance_bounds_of_small_width {η : ℝ} (h0 : 0 < η) (h1 : η < 1 / 4) : 3 * η / 4 ≤
     dyadicScale η * (1 + η / 2) ∧ dyadicScale η ≤ η := by
   have a0 : 0 < 1 + η / 2 := by linarith
-  have prodB : 0 < 1 - η / 4 := by linarith
-  have q0 : 0 < (1 + η / 2) / (1 - η / 4) := div_pos a0 prodB
+  have hDenomPos5 : 0 < 1 - η / 4 := by linarith
+  have q0 : 0 < (1 + η / 2) / (1 - η / 4) := div_pos a0 hDenomPos5
   constructor
   · have h := Real.one_sub_inv_le_log_of_pos q0
     rw [inv_div] at h
@@ -350,19 +350,19 @@ private theorem variance_bounds_of_small_width {η : ℝ} (h0 : 0 < η) (h1 : η
     rw [split, div_le_iff₀ a0] at h
     exact h
   · have h := Real.log_le_sub_one_of_pos q0
-    have h2 : (1 + η / 2) / (1 - η / 4) ≤ 1 + η := by rw [div_le_iff₀ prodB]; nlinarith
+    have h2 : (1 + η / 2) / (1 - η / 4) ≤ 1 + η := by rw [div_le_iff₀ hDenomPos5]; nlinarith
     unfold dyadicScale
     linarith
 
 private theorem le_one_add_mul_sq_mul_dyadic_scale {η l : ℝ} (h0 : 0 < η) (h1 : η < 1 / 4) (hl : 0 ≤ l) :
     scaleGapProduct η l ≤ (1 + η) * (lo η l ^ 2 * dyadicScale η) := by
-  have prodB : 0 < 1 - η / 4 := by linarith
+  have hDenomPos5 : 0 < 1 - η / 4 := by linarith
   have hw := (variance_bounds_of_small_width h0 h1).1
-  refine le_of_mul_le_mul_right ?_ prodB
+  refine le_of_mul_le_mul_right ?_ hDenomPos5
   have hLNonneg7 : 0 ≤ lo η l := by unfold lo; positivity
   have h2 := mul_le_mul_of_nonneg_left hw (sq_nonneg (lo η l))
   have h3 : 0 ≤ lo η l ^ 2 * dyadicScale η * (η / 4 - η ^ 2 / 4) := by
-    have w0 : 0 ≤ dyadicScale η := by nlinarith
+    have hNonneg79 : 0 ≤ dyadicScale η := by nlinarith
     have : 0 ≤ η / 4 - η ^ 2 / 4 := by nlinarith
     positivity
   calc scaleGapProduct η l * (1 - η / 4) = lo η l ^ 2 * (3 * η / 4) := by unfold scaleGapProduct lo upperWindow; ring
@@ -399,14 +399,14 @@ theorem line_norm_bounds : LineNormBounds := by
     have e : scaleGapProduct η l = lo η l * (l * (3 * η / 4)) := by unfold scaleGapProduct lo upperWindow; ring
     rw [e]
     positivity
-  have w0 : 0 ≤ dyadicScale η := le_trans (by positivity) hw
+  have hNonneg79 : 0 ≤ dyadicScale η := le_trans (by positivity) hw
   have hJSuccLeT : (j : ℝ) + 1 ≤ t := by
     have : ((j + 1 : ℕ) : ℝ) ≤ n := by exact_mod_cast hj
     push_cast at this
     linarith [width_params_exist.order]
   have hSqrtLower : u ^ 2 / 2 ≤ √((2 * j + 1) * dyadicScale η) := by
     rw [Real.le_sqrt (by positivity) (by positivity)]
-    have : dyadicScale η ≤ (2 * j + 1) * dyadicScale η := le_mul_of_one_le_left w0 (by linarith)
+    have : dyadicScale η ≤ (2 * j + 1) * dyadicScale η := le_mul_of_one_le_left hNonneg79 (by linarith)
     nlinarith
   have hSqrtUpper : √((2 * j + 1) * dyadicScale η) ≤ 2 * u := by
     rw [Real.sqrt_le_left (by positivity)]
@@ -445,19 +445,19 @@ theorem line_norm_bounds : LineNormBounds := by
   rw [h3, mul_assoc]
   exact le_trans (mul_le_mul_of_nonneg_right (by linarith) hBoundNonneg) key.2.2
 
-end ArithmeticCore.E.PrimeLifting
+end ArithmeticCore.E.Lifting6
 
 end
 
 noncomputable section
-namespace ArithmeticCore.E.PrimeLifting
+namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates
 
 theorem parameters_at_each_prime : goodPrimeLineParameters := by
   intro K n s _ _ w p
   have ok := w.ok
-  have ht : (10 : ℝ) ^ 6 ≤ ArithmeticCore.Scales.encoding_of_combined_input s := (ArithmeticCore.Scales.le_T_of_le_million le_rfl).trans ok.1
-  have hLeLam : ArithmeticCore.Scales.encoding_of_combined_input s ≤ s.lam := by
+  have ht : (10 : ℝ) ^ 6 ≤ ArithmeticCore.Scale3.encoding_of_combined_input s := (ArithmeticCore.Scale3.le_T_of_le_million le_rfl).trans ok.1
+  have hLeLam : ArithmeticCore.Scale3.encoding_of_combined_input s ≤ s.lam := by
     simpa using ok.pow_le_lam (a := 1) (by have := w.exponent; omega)
   have hLamLeJ : s.lam ≤ s.J := by simpa using ok.lam_pow_le_J (a := 1) (by have := K.be_lower_bound; omega)
   have hTwoLeJ : 2 ≤ s.J := by linarith
@@ -465,13 +465,13 @@ theorem parameters_at_each_prime : goodPrimeLineParameters := by
     have : s.J ≤ s.J ^ 9 := le_self_pow₀ (by linarith) (by norm_num)
     nlinarith
   have hp : s.J ^ 10 ≤ ((p.1 : ℕ) : ℝ) := p.2.1
-  have h0 : 0 < ArithmeticCore.Scales.encoding_of_combined_input s := by linarith
-  refine ⟨⟨?_, by rw [ArithmeticCore.Scales.etaOfScale]; positivity, ?_, by linarith, by linarith⟩, rfl, ht,
-    (ArithmeticCore.Scales.le_T (n : ℝ)).trans ok.1, ok.pow_le_lam w.exponent⟩
+  have h0 : 0 < ArithmeticCore.Scale3.encoding_of_combined_input s := by linarith
+  refine ⟨⟨?_, by rw [ArithmeticCore.Scale3.etaOfScale]; positivity, ?_, by linarith, by linarith⟩, rfl, ht,
+    (ArithmeticCore.Scale3.le_T (n : ℝ)).trans ok.1, ok.pow_le_lam w.exponent⟩
   · exact_mod_cast (show (7 : ℝ) ≤ ((p.1 : ℕ) : ℝ) by linarith)
-  · rw [ArithmeticCore.Scales.etaOfScale, inv_pow, inv_lt_comm₀ (by positivity) (by norm_num)]
+  · rw [ArithmeticCore.Scale3.etaOfScale, inv_pow, inv_lt_comm₀ (by positivity) (by norm_num)]
     nlinarith
 
-end ArithmeticCore.E.PrimeLifting
+end ArithmeticCore.E.Lifting6
 
 end

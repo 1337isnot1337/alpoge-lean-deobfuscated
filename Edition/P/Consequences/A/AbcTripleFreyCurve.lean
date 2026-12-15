@@ -57,10 +57,10 @@ private lemma minimal_twist_factor (cFourBase Δ cFour3 Δ' : ℤ) (v : ℚ) (hW
     ∃ t : ℤ, (t = 1 ∨ t = 16) ∧ cFourBase = t * cFour3 ∧ Δ = t ^ 3 * Δ' := by
   have hvs : v * v.den = v.num := Rat.mul_den_eq_num v
   have hr0 : v.num ≠ 0 := Rat.num_ne_zero.mpr hWitness
-  have hReductionBound : v.num.natAbs.Coprime v.den := v.reduced
+  have hCoprime : v.num.natAbs.Coprime v.den := v.reduced
   have hcop : IsCoprime v.num (v.den : ℤ) := by
     rw [Int.isCoprime_iff_gcd_eq_one]
-    simpa [Int.gcd] using hReductionBound
+    simpa [Int.gcd] using hCoprime
   have h1 : cFour3 * (v.den : ℤ) ^ 4 = v.num ^ 4 * cFourBase := by
     have : (cFour3 : ℚ) * (v.den : ℚ) ^ 4 = (v.num : ℚ) ^ 4 * cFourBase := by
       rw [hc, ← hvs]
@@ -71,19 +71,19 @@ private lemma minimal_twist_factor (cFourBase Δ cFour3 Δ' : ℤ) (v : ℚ) (hW
       rw [hd, ← hvs]
       ring
     exact_mod_cast this
-  have hFourK : (v.den : ℤ) ^ 4 ∣ cFourBase :=
+  have hDenPowDvd : (v.den : ℤ) ^ 4 ∣ cFourBase :=
     (hcop.symm.pow (m := 4) (n := 4)).dvd_of_dvd_mul_left ⟨cFour3, by linear_combination -h1⟩
-  have hDenDvd4 : (v.den : ℤ) ^ 12 ∣ Δ :=
+  have hDenDvdDelta : (v.den : ℤ) ^ 12 ∣ Δ :=
     (hcop.symm.pow (m := 12) (n := 12)).dvd_of_dvd_mul_left ⟨Δ', by linear_combination -h2⟩
-  have hs2 : (v.den : ℤ) ^ 4 ∣ Δ := (pow_dvd_pow _ (by norm_num)).trans hDenDvd4
-  have hDenDvd7 : v.den ^ 4 ∣ 16 := by exact_mod_cast hg _ hFourK hs2
-  have hSqrtLe4 : v.den ≤ 2 := by
+  have hDenFourDvd : (v.den : ℤ) ^ 4 ∣ Δ := (pow_dvd_pow _ (by norm_num)).trans hDenDvdDelta
+  have hDenDvd7 : v.den ^ 4 ∣ 16 := by exact_mod_cast hg _ hDenPowDvd hDenFourDvd
+  have hDenLe : v.den ≤ 2 := by
     have h := Nat.le_of_dvd (by norm_num) hDenDvd7
     by_contra hlt
     push Not at hlt
     have : 3 ^ 4 ≤ v.den ^ 4 := Nat.pow_le_pow_left hlt 4
     omega
-  have hValPos5 : 0 < |Δ| := abs_pos.mpr hΔ
+  have hDeltaPos : 0 < |Δ| := abs_pos.mpr hΔ
   have habs : |Δ'| * (v.den : ℤ) ^ 12 = |v.num| ^ 12 * |Δ| := by
     have := congrArg abs h2
     simpa [abs_mul, abs_pow] using this
@@ -92,30 +92,30 @@ private lemma minimal_twist_factor (cFourBase Δ cFour3 Δ' : ℤ) (v : ℚ) (hW
     push Not at hlt
     have hp : ((v.den : ℤ)) ^ 12 < |v.num| ^ 12 :=
       pow_lt_pow_left₀ hlt (by positivity) (by norm_num)
-    nlinarith [mul_lt_mul_of_pos_right hp hValPos5,
+    nlinarith [mul_lt_mul_of_pos_right hp hDeltaPos,
       mul_le_mul_of_nonneg_right hle (by positivity : (0 : ℤ) ≤ (v.den : ℤ) ^ 12)]
   have hrn : v.num.natAbs ≤ v.den := by
     rw [Int.abs_eq_natAbs] at hrs
     exact_mod_cast hrs
   have hden := v.den_pos
   have hr1 : v.num.natAbs = 1 := by
-    have hnNonneg : v.num.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hr0
-    generalize v.num.natAbs = n at hnNonneg hrn hReductionBound
-    generalize v.den = s at hSqrtLe4 hrn hReductionBound hden
+    have hNumNe : v.num.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hr0
+    generalize v.num.natAbs = n at hNumNe hrn hCoprime
+    generalize v.den = s at hDenLe hrn hCoprime hden
     interval_cases s <;> interval_cases n <;> simp_all
-  have hrFourth : v.num ^ 4 = 1 := by
+  have hNumPowFour : v.num ^ 4 = 1 := by
     rcases Int.natAbs_eq_iff.mp hr1 with h | h <;> rw [h] <;> norm_num
-  have hrAux8 : v.num ^ 12 = 1 := by
+  have hNumPowTwelve : v.num ^ 12 = 1 := by
     rcases Int.natAbs_eq_iff.mp hr1 with h | h <;> rw [h] <;> norm_num
-  refine ⟨(v.den : ℤ) ^ 4, ?_, by linear_combination -h1 - cFourBase * hrFourth, ?_⟩
-  · generalize v.den = s at hSqrtLe4 hden
+  refine ⟨(v.den : ℤ) ^ 4, ?_, by linear_combination -h1 - cFourBase * hNumPowFour, ?_⟩
+  · generalize v.den = s at hDenLe hden
     interval_cases s <;> norm_num
-  · linear_combination -h2 - Δ * hrAux8
+  · linear_combination -h2 - Δ * hNumPowTwelve
 
 private lemma weightedRadical_le_four_radical (x k : ℤ) (n : ℕ) (hn : n ≠ 0)
     (h : ∀ p : ℕ, p.Prime → (p : ℤ) ∣ k → p ≠ 2 → p ∣ n ∧ ¬ (p : ℤ) ∣ x) :
     weightedRadical x k ≤ 4 * abcRadical n := by
-  have hMemRadical : 0 < abcRadical n := Finset.prod_pos fun p hp => (Nat.prime_of_mem_primeFactors hp).pos
+  have hRadPos : 0 < abcRadical n := Finset.prod_pos fun p hp => (Nat.prime_of_mem_primeFactors hp).pos
   refine Nat.le_of_dvd (by positivity) ?_
   unfold weightedRadical
   rw [← Finset.prod_filter_mul_prod_filter_not _ (fun p => p = 2)]
@@ -142,73 +142,73 @@ theorem abc_triple_minimal_curve_exists : AbcTripleMinimalCurveExists := by
   subst hc
   have hcop : IsCoprime (a : ℤ) (b : ℤ) := Nat.isCoprime_iff_coprime.mpr hab
   set E := freyCurve (a : ℤ) (b : ℤ)
-  have hComponent : E.c₄ = 16 * ((a : ℤ) ^ 2 + a * b + b ^ 2) := freyCurve_c4 _ _
-  have hDiff2 : E.Δ = 16 * ((a : ℤ) * b * (a + b)) ^ 2 := freyCurve_disc _ _
+  have hC4Eq : E.c₄ = 16 * ((a : ℤ) ^ 2 + a * b + b ^ 2) := freyCurve_c4 _ _
+  have hDeltaEq : E.Δ = 16 * ((a : ℤ) * b * (a + b)) ^ 2 := freyCurve_disc _ _
   have hm := isCoprime_quadratic_product (a : ℤ) b hcop
-  have hDiscNe2 : E.Δ ≠ 0 := by rw [hDiff2]; positivity
+  have hDeltaNe : E.Δ ≠ 0 := by rw [hDeltaEq]; positivity
   classical
   have hS : ∃ k : ℕ, ∃ (C : VariableChange ℚ) (W : WeierstrassCurve ℤ),
       W.baseChange ℚ = C • E.baseChange ℚ ∧ W.Δ.natAbs = k :=
     ⟨_, 1, E, (one_smul _ _).symm, rfl⟩
-  obtain ⟨C₀, W₀, hWZero, hk⟩ := Nat.find_spec hS
-  have hMin2 : ∀ (C : VariableChange ℚ) (W : WeierstrassCurve ℤ),
+  obtain ⟨C₀, W₀, hEqSmul, hk⟩ := Nat.find_spec hS
+  have hMin : ∀ (C : VariableChange ℚ) (W : WeierstrassCurve ℤ),
       W.baseChange ℚ = C • E.baseChange ℚ → W₀.Δ.natAbs ≤ W.Δ.natAbs := fun C W hW =>
     hk ▸ Nat.find_min' hS ⟨C, W, hW, rfl⟩
-  have hSubBound2 : |W₀.Δ| ≤ |E.Δ| := by
-    have := hMin2 1 E (one_smul _ _).symm
+  have hDeltaLe : |W₀.Δ| ≤ |E.Δ| := by
+    have := hMin 1 E (one_smul _ _).symm
     rw [Int.abs_eq_natAbs, Int.abs_eq_natAbs]
     exact_mod_cast this
   have hc₄ : (W₀.c₄ : ℚ) = ((C₀.u⁻¹ : ℚˣ) : ℚ) ^ 4 * (E.c₄ : ℚ) := by
-    have := congrArg WeierstrassCurve.c₄ hWZero
+    have := congrArg WeierstrassCurve.c₄ hEqSmul
     rw [variableChange_c₄] at this
     simpa [baseChange, map_c₄] using this
   have hΔ : (W₀.Δ : ℚ) = ((C₀.u⁻¹ : ℚˣ) : ℚ) ^ 12 * (E.Δ : ℚ) := by
-    have := congrArg WeierstrassCurve.Δ hWZero
+    have := congrArg WeierstrassCurve.Δ hEqSmul
     rw [variableChange_Δ] at this
     simpa [baseChange, map_Δ] using this
   obtain ⟨t, ht, htc, htd⟩ := minimal_twist_factor E.c₄ E.Δ W₀.c₄ W₀.Δ _ (Units.ne_zero _) hc₄ hΔ
-    hDiscNe2 hSubBound2 fun g h1 h2 => by
-      rw [hComponent] at h1
-      rw [hDiff2] at h2
+    hDeltaNe hDeltaLe fun g h1 h2 => by
+      rw [hC4Eq] at h1
+      rw [hDeltaEq] at h2
       exact dvd_sixteen_of_coprime hm h1 h2
-  have hW0Disc : W₀.Δ ≠ 0 := by
+  have hMinDeltaNe : W₀.Δ ≠ 0 := by
     rintro h
     rw [h, mul_zero] at htd
-    exact hDiscNe2 htd
-  refine ⟨W₀, hW0Disc, ?_, ?_, ?_⟩
+    exact hDeltaNe htd
+  refine ⟨W₀, hMinDeltaNe, ?_, ?_, ?_⟩
   · intro C W hW
-    have h' : W.baseChange ℚ = (C * C₀) • E.baseChange ℚ := by rw [hW, hWZero, mul_smul]
-    have := hMin2 _ _ h'
+    have h' : W.baseChange ℚ = (C * C₀) • E.baseChange ℚ := by rw [hW, hEqSmul, mul_smul]
+    have := hMin _ _ h'
     rw [Int.abs_eq_natAbs, Int.abs_eq_natAbs]
     exact_mod_cast this
   · have hq : 0 < (a : ℤ) ^ 2 + a * b + b ^ 2 := by positivity
-    have hcFour : (a : ℤ) ^ 2 + a * b + b ^ 2 ≤ |W₀.c₄| := by
+    have hC4Lower : (a : ℤ) ^ 2 + a * b + b ^ 2 ≤ |W₀.c₄| := by
       rcases ht with rfl | rfl
-      · rw [hComponent, one_mul] at htc
+      · rw [hC4Eq, one_mul] at htc
         rw [← htc, abs_of_pos (by positivity)]
         linarith
-      · rw [hComponent] at htc
+      · rw [hC4Eq] at htc
         have : W₀.c₄ = (a : ℤ) ^ 2 + a * b + b ^ 2 := by linarith
         rw [this, abs_of_pos hq]
     push_cast
     nlinarith [sq_nonneg ((a : ℤ) - b)]
   · refine weightedRadical_le_four_radical _ _ _ (by positivity) fun p hp hpd hp2 => ?_
     have hpz : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-    have hNotDvd16 : ¬ (p : ℤ) ∣ 16 := by
+    have hNotDvd : ¬ (p : ℤ) ∣ 16 := by
       intro hDenDvd7
       have h2 : (p : ℤ) ∣ 2 := hpz.dvd_of_dvd_pow (n := 4) (by norm_num at hDenDvd7 ⊢; exact hDenDvd7)
       have : p ∣ 2 := by exact_mod_cast h2
       exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp this)
-    have hEAuxBound : (p : ℤ) ∣ 16 * ((a : ℤ) * b * (a + b)) ^ 2 := by
-      rw [← hDiff2, htd]
+    have hpDvdDelta : (p : ℤ) ∣ 16 * ((a : ℤ) * b * (a + b)) ^ 2 := by
+      rw [← hDeltaEq, htd]
       exact dvd_mul_of_dvd_right hpd _
     have hpn : (p : ℤ) ∣ (a : ℤ) * b * (a + b) :=
-      hpz.dvd_of_dvd_pow ((hpz.dvd_or_dvd hEAuxBound).resolve_left hNotDvd16)
+      hpz.dvd_of_dvd_pow ((hpz.dvd_or_dvd hpDvdDelta).resolve_left hNotDvd)
     refine ⟨by exact_mod_cast hpn, fun hpx => ?_⟩
     have hpc : (p : ℤ) ∣ 16 * ((a : ℤ) ^ 2 + a * b + b ^ 2) := by
-      rw [← hComponent, htc]
+      rw [← hC4Eq, htc]
       exact dvd_mul_of_dvd_right hpx _
-    have hpPow := (hpz.dvd_or_dvd hpc).resolve_left hNotDvd16
-    exact hpz.not_isUnit (hm.isUnit_of_dvd' hpPow hpn)
+    have hpDvd := (hpz.dvd_or_dvd hpc).resolve_left hNotDvd
+    exact hpz.not_isUnit (hm.isUnit_of_dvd' hpDvd hpn)
 
 end ArithmeticResults

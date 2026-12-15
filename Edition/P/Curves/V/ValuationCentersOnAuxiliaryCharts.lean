@@ -26,9 +26,9 @@ theorem chart2 {X Y : Scheme.{0}} [IsIntegral X] {R : Type} [CommRing R]
     have hz : X.fromSpecStalk y z ⤳ y := by
       have : X.fromSpecStalk y z ∈ Set.range (X.fromSpecStalk y) := ⟨z, rfl⟩
       rwa [Scheme.range_fromSpecStalk] at this
-    have hImage11 : i (X.fromSpecStalk y z) ⤳ i y := hz.map i.continuous
+    have hSpecializes : i (X.fromSpecStalk y z) ⤳ i y := hz.map i.continuous
     rw [Scheme.Hom.comp_apply]
-    exact hImage11.mem_open a.isOpenEmbedding.isOpen_range ⟨p, hy.symm⟩
+    exact hSpecializes.mem_open a.isOpenEmbedding.isOpen_range ⟨p, hy.symm⟩
   obtain ⟨φ, hφ⟩ := Spec.map_surjective (IsOpenImmersion.lift a (X.fromSpecStalk y ≫ i) hr)
   have hl : Spec.map φ ≫ a = X.fromSpecStalk y ≫ i := by
     rw [hφ, IsOpenImmersion.lift_fac]
@@ -94,9 +94,9 @@ theorem closure_subset_valuation_subring {R K : Type} [CommRing R] [Field K] [Al
     ∀ f ∈ integralClosureAdjoin R t, f ∈ W := by
   intro f hf
   let A := Algebra.adjoin R {t}
-  let uniformAuxiliaryCoordinateData : Subalgebra R K := { W.toSubring with algebraMap_mem' := hR }
-  have hAAux4 : A ≤ uniformAuxiliaryCoordinateData := Algebra.adjoin_le (Set.singleton_subset_iff.2 ht)
-  have hA : ∀ x : A, (x : K) ∈ W := fun x => hAAux4 x.2
+  let ringSubalg : Subalgebra R K := { W.toSubring with algebraMap_mem' := hR }
+  have hAdjoinLe : A ≤ ringSubalg := Algebra.adjoin_le (Set.singleton_subset_iff.2 ht)
+  have hA : ∀ x : A, (x : K) ∈ W := fun x => hAdjoinLe x.2
   let g : A →+* W := (algebraMap A K).codRestrict W hA
   have hf' : IsIntegral A f := hf
   have hW : IsIntegral W f := by
@@ -110,8 +110,8 @@ theorem closure_subset_valuation_subring {R K : Type} [CommRing R] [Field K] [Al
 theorem sup_subset_valuation_subring {R K : Type} [CommRing R] [Field K] [Algebra R K] (W : ValuationSubring K)
     (hR : ∀ c : R, algebraMap R K c ∈ W) (A B : Subalgebra R K) (hA : ∀ f ∈ A, f ∈ W)
     (hB : ∀ f ∈ B, f ∈ W) : ∀ f ∈ A ⊔ B, f ∈ W := by
-  let uniformAuxiliaryCoordinateData : Subalgebra R K := { W.toSubring with algebraMap_mem' := hR }
-  exact fun f hf => (sup_le (show A ≤ uniformAuxiliaryCoordinateData from hA) (show B ≤ uniformAuxiliaryCoordinateData from hB)) hf
+  let ringSubalg : Subalgebra R K := { W.toSubring with algebraMap_mem' := hR }
+  exact fun f hf => (sup_le (show A ≤ ringSubalg from hA) (show B ≤ ringSubalg from hB)) hf
 
 theorem generic_chart_maps_eq {R K : Type} [CommRing R] [Field K] [Algebra R K] {φ : K} (G : Auxiliary3 R φ) :
     spec (integralClosureAdjoin R φ).val.toRingHom ≫ G.a = spec (integralClosureAdjoin R φ⁻¹).val.toRingHom ≫ G.b := by

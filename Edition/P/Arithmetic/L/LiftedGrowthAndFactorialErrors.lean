@@ -19,11 +19,11 @@ private theorem two_mul_mul_factorial_le_iterate (h : Good G) (g d : ℕ) : 2 * 
 
 private theorem log_factorial_bound_of_nat_bound (a d g n : ℕ) (hn : a + 2 * d * g.factorial ≤ n) :
     (a : ℝ) + 2 * d * Real.log (g.factorial : ℝ) ≤ n := by
-  have hlog : Real.log (g.factorial : ℝ) ≤ g.factorial := Real.log_le_self (by positivity)
+  have hLogFact : Real.log (g.factorial : ℝ) ≤ g.factorial := Real.log_le_self (by positivity)
   have hn' : ((a + 2 * d * g.factorial : ℕ) : ℝ) ≤ n := by exact_mod_cast hn
   push_cast at hn'
   have hd : (0 : ℝ) ≤ 2 * d := by positivity
-  nlinarith [mul_le_mul_of_nonneg_left hlog hd]
+  nlinarith [mul_le_mul_of_nonneg_left hLogFact hd]
 
 theorem lift_bounds_of_positive_degree (hL : Lift G G') (g d : ℕ) (hd : 1 ≤ d) :
     G (g + 1) ^ (g + 1) ≤ G^[2] (g + d) ∧ G (g + 1) ≤ G^[2] (g + d) ∧ d ≤ G^[2] (g + d) ∧

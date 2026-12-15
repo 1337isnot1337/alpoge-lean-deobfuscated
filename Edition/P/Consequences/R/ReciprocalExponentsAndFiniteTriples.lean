@@ -25,8 +25,8 @@ private lemma reciprocal_sum_lt_one_of_not_all_three {p q r : ℕ} (hp : 3 ≤ p
   · linarith [bound hp, bound hq, bound' h4]
 
 theorem finite_triples_of_unit_coefficients : HighPowerSumFiniteOfFermatCatalan := by
-  intro hFAuxiliary
-  refine ((hFAuxiliary 1 1 1 one_ne_zero one_ne_zero one_ne_zero).preimage
+  intro hForall
+  refine ((hForall 1 1 1 one_ne_zero one_ne_zero one_ne_zero).preimage
     (f := fun t : ℕ × ℕ × ℕ => ((t.1 : ℤ), (t.2.1 : ℤ), (t.2.2 : ℤ))) ?_).subset ?_
   · intro a _ b _ h
     simp_all [Prod.ext_iff]

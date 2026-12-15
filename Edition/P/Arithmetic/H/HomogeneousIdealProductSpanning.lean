@@ -31,14 +31,14 @@ theorem homogeneous_mem_pow_of_vars_mem (M : Submodule K (MvPolynomial (Fin n) K
     {q : MvPolynomial (Fin n) K} (hq : q.IsHomogeneous N) : q ∈ M ^ N := by
   rw [q.as_sum]
   refine Submodule.sum_mem _ fun μ hμ => ?_
-  have hdeg : Finsupp.degree μ = N := by
+  have hDegreeMu : Finsupp.degree μ = N := by
     rw [Finsupp.degree_eq_weight_one]
     exact hq (mem_support_iff.1 hμ)
-  have hMon : monomial μ (q.coeff μ) = q.coeff μ • monomial μ (1 : K) := by
+  have hMonomialEqSmul : monomial μ (q.coeff μ) = q.coeff μ • monomial μ (1 : K) := by
     rw [smul_monomial, smul_eq_mul, mul_one]
-  rw [hMon]
+  rw [hMonomialEqSmul]
   refine Submodule.smul_mem _ _ ?_
-  rw [monomial_eq, map_one, one_mul, Finsupp.prod, ← hdeg, Finsupp.degree_apply]
+  rw [monomial_eq, map_one, one_mul, Finsupp.prod, ← hDegreeMu, Finsupp.degree_apply]
   exact prod_mem_submodule_pow_sum M _ _ _ fun i _ => Submodule.pow_mem_pow M (hX i) _
 
 theorem homogeneous_of_mem_span_vars_pow (N : ℕ) {q : MvPolynomial (Fin n) K}
@@ -73,21 +73,21 @@ theorem mem_ideal_of_homogeneous_degree_le (I : Ideal (MvPolynomial (Fin n) K)) 
   exact hle hP
 
 theorem homogeneous_component_mul_homogeneous3 {m d : ℕ} (c w : MvPolynomial (Fin n) K) (hw : w.IsHomogeneous m)
-    (hMulLe : m ≤ d) : homogeneousComponent d (c * w) = homogeneousComponent (d - m) c * w := by
+    (hmLeD3 : m ≤ d) : homogeneousComponent d (c * w) = homogeneousComponent (d - m) c * w := by
   conv_lhs => rw [← sum_homogeneousComponent c, Finset.sum_mul, map_sum]
-  have hPointwise : ∀ k, homogeneousComponent d (homogeneousComponent k c * w) =
+  have hComponentProduct : ∀ k, homogeneousComponent d (homogeneousComponent k c * w) =
       if k = d - m then homogeneousComponent k c * w else 0 := fun k => by
     rw [homogeneousComponent_of_mem ((mem_homogeneousSubmodule _ _).2
       ((homogeneousComponent_isHomogeneous k c).mul hw))]
     exact if_congr (by omega) rfl rfl
-  simp_rw [hPointwise]
+  simp_rw [hComponentProduct]
   rw [Finset.sum_ite_eq']
   split_ifs with h
   · rfl
   · rw [homogeneousComponent_eq_zero _ _ (by simp at h; omega), zero_mul]
 
 theorem mem_span_mul_homogeneous_of_mem_ideal {α : Type} (ω : α → MvPolynomial (Fin n) K) {m d : ℕ}
-    (hω : ∀ e, (ω e).IsHomogeneous m) (hMulLe : m ≤ d) {q : MvPolynomial (Fin n) K} (hq : q.IsHomogeneous d)
+    (hω : ∀ e, (ω e).IsHomogeneous m) (hmLeD3 : m ≤ d) {q : MvPolynomial (Fin n) K} (hq : q.IsHomogeneous d)
     (hI : q ∈ Ideal.span (Set.range ω)) :
     q ∈ Submodule.span K (Set.range ω) * homogeneousSubmodule (Fin n) K (d - m) := by
   obtain ⟨c, hc⟩ := Finsupp.mem_span_range_iff_exists_finsupp.1 hI
@@ -95,7 +95,7 @@ theorem mem_span_mul_homogeneous_of_mem_ideal {α : Type} (ω : α → MvPolynom
     simp [homogeneousComponent_of_mem ((mem_homogeneousSubmodule _ _).2 hq)]
   rw [hq', ← hc, Finsupp.sum, map_sum]
   refine Submodule.sum_mem _ fun e _ => ?_
-  rw [smul_eq_mul, homogeneous_component_mul_homogeneous3 _ _ (hω e) hMulLe,
+  rw [smul_eq_mul, homogeneous_component_mul_homogeneous3 _ _ (hω e) hmLeD3,
     mul_comm (homogeneousComponent (d - m) (c e))]
   exact Submodule.mul_mem_mul (Submodule.subset_span ⟨e, rfl⟩)
     ((mem_homogeneousSubmodule _ _).2 (homogeneousComponent_isHomogeneous _ _))
@@ -132,9 +132,9 @@ theorem homogeneous_span_of_ideal_membership : HomogeneousFormProductSpanning :=
       Submodule.span K (Set.range fun AB : (Fin a → α) × (Fin N₀ → π) => formProduct ω l AB.1 AB.2) := by
     rw [Submodule.span_pow, Submodule.span_pow, Submodule.span_mul_span, Submodule.span_le]
     rintro x hx
-    obtain ⟨u, hu, v, hWitness, rfl⟩ := Set.mem_mul.1 hx
+    obtain ⟨u, hu, v, hVMem, rfl⟩ := Set.mem_mul.1 hx
     obtain ⟨A, rfl⟩ := exists_prod_eq_of_mem_range_pow ω hu
-    obtain ⟨B, rfl⟩ := exists_prod_eq_of_mem_range_pow l hWitness
+    obtain ⟨B, rfl⟩ := exists_prod_eq_of_mem_range_pow l hVMem
     exact Submodule.subset_span ⟨(A, B), rfl⟩
   exact hle (key a q hq)
 

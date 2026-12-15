@@ -73,18 +73,18 @@ theorem uniform_entropy_pair_membership (s t : Finset Ω) (htSpec : t ⊆ s) (Z 
   have hProbMemT : ((FiniteDistribution.uniform2 s).hProb2 fun ω => decide (ω ∈ t) = true) = #t / #s := by
     rw [DistributionIdentities.uniform_prob_eq_card_filter_div_card]
     simp only [decide_eq_true_eq]
-    have hComparison3 : (s.filter fun ω => ω ∈ t) = t := by
+    have hFilterEq5 : (s.filter fun ω => ω ∈ t) = t := by
       ext ω
       simp only [mem_filter]
       exact ⟨fun h => h.2, fun h => ⟨htSpec h, h⟩⟩
-    rw [hComparison3]
+    rw [hFilterEq5]
   have hProbNotMemT : ((FiniteDistribution.uniform2 s).hProb2 fun ω => decide (ω ∈ t) = false) = #(s \ t) / #s := by
     rw [DistributionIdentities.uniform_prob_eq_card_filter_div_card]
     simp only [decide_eq_false_iff_not]
-    have hComparison3 : (s.filter fun ω => ω ∉ t) = s \ t := by
+    have hFilterEq5 : (s.filter fun ω => ω ∉ t) = s \ t := by
       ext ω
       simp [mem_sdiff]
-    rw [hComparison3]
+    rw [hFilterEq5]
   have hNegMulLogSum : ∀ (u : Finset Ω), u ⊆ s → ∑ z ∈ S, negMulLog ((#u / #s : ℝ) * (FiniteDistribution.uniform2 u).hProb2 fun ω => Z ω = z) =
       (#u / #s : ℝ) * (FiniteDistribution.uniform2 u).partitionEntropy Z + negMulLog (#u / #s : ℝ) := by
     intro u hus

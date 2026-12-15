@@ -120,7 +120,7 @@ theorem is_blowup_strict_transform_map {X X₁ S : Scheme.{u}} (j : S ⟶ X)
   refine ⟨?_, ?_⟩
   · rw [hcomap]
     intro x
-    obtain ⟨V, t, hxV, -, hSpanIff⟩ := h.1 ((strictTransformIdeal π Z j.ker).subschemeι.base x)
+    obtain ⟨V, t, hxV, -, hVCond⟩ := h.1 ((strictTransformIdeal π Z j.ker).subschemeι.base x)
     refine ⟨⟨(strictTransformIdeal π Z j.ker).subschemeι ⁻¹ᵁ (V : X₁.Opens),
       V.2.preimage (strictTransformIdeal π Z j.ker).subschemeι⟩,
       ((strictTransformIdeal π Z j.ker).subschemeι.app (V : X₁.Opens)).hom t, hxV, ?_, ?_⟩
@@ -164,7 +164,7 @@ theorem is_blowup_strict_transform_map {X X₁ S : Scheme.{u}} (j : S ⟶ X)
         have h3 : z₀ * t ∈ (strictTransformIdeal π Z j.ker).ideal V :=
           (Ideal.Quotient.eq_zero_iff_mem).mp h2
         have h4 : z₀ ∈ (strictTransformIdeal π Z j.ker).ideal V :=
-          strict_transform_cancel_generator π Z j.ker V t hSpanIff z₀ (by rwa [mul_comm] at h3)
+          strict_transform_cancel_generator π Z j.ker V t hVCond z₀ (by rwa [mul_comm] at h3)
         have h5 : (((strictTransformIdeal π Z j.ker).subschemeObjIso V).hom.hom) z = 0 := by
           rw [← hz₀]
           exact (Ideal.Quotient.eq_zero_iff_mem).mpr h4
@@ -176,19 +176,19 @@ theorem is_blowup_strict_transform_map {X X₁ S : Scheme.{u}} (j : S ⟶ X)
           (strictTransformIdeal π Z j.ker).subschemeι V
           ⟨(strictTransformIdeal π Z j.ker).subschemeι ⁻¹ᵁ (V : X₁.Opens),
             V.2.preimage (strictTransformIdeal π Z j.ker).subschemeι⟩ le_rfl,
-        hSpanIff, Ideal.map_span, Scheme.Hom.appLE_eq_app, Set.image_singleton]
+        hVCond, Ideal.map_span, Scheme.Hom.appLE_eq_app, Set.image_singleton]
   · intro W g hg
     have hComapCondition : isEffectiveCartierIdeal (Z.comap (g ≫ j)) := by
       rw [Scheme.IdealSheafData.comap_comp]
       exact hg
     obtain ⟨a, haComp⟩ : ∃ a : W ⟶ X₁, a ≫ π = g ≫ j :=
-      ⟨h.lift (g ≫ j) hComapCondition, h.closed_immersion_lift_comp (g ≫ j) hComapCondition⟩
+      ⟨h.lift (g ≫ j) hComapCondition, h.lift_comp2 (g ≫ j) hComapCondition⟩
     have hComapEq6 : (Z.comap j).comap g = (Z.comap π).comap a := by
       rw [← Scheme.IdealSheafData.comap_comp, ← Scheme.IdealSheafData.comap_comp, haComp]
-    have hKerBound : (j.ker).comap π ≤ Scheme.Hom.ker a := by
+    have hComapLeKer : (j.ker).comap π ≤ Scheme.Hom.ker a := by
       rw [← Scheme.IdealSheafData.le_map_iff_comap_le, ← Scheme.Hom.ker_comp, haComp]
       apply Scheme.Hom.le_ker_comp
-    have hTransformKer : strictTransformIdeal π Z j.ker ≤ Scheme.Hom.ker a := by
+    have hStrictLeKer : strictTransformIdeal π Z j.ker ≤ Scheme.Hom.ker a := by
       have hKer : Scheme.Hom.ker a = Scheme.IdealSheafData.ofIdeals
           (fun U : X₁.affineOpens => RingHom.ker ((a.app (U : X₁.Opens)).hom)) := rfl
       rw [hKer, Scheme.IdealSheafData.le_ofIdeals_iff]
@@ -196,54 +196,54 @@ theorem is_blowup_strict_transform_map {X X₁ S : Scheme.{u}} (j : S ⟶ X)
       rw [RingHom.mem_ker]
       refine section_eq_zero_of_locally_zero (a ⁻¹ᵁ (V : X₁.Opens)) ((a.app (V : X₁.Opens)).hom s) ?_
       intro w hw
-      obtain ⟨V₀, t₀, hMemVZero, -, hVZeroAux⟩ := h.1 (a.base w)
-      obtain ⟨c, hcle, hMem37⟩ :=
+      obtain ⟨V₀, t₀, hMemVZero, -, hVZeroSpec⟩ := h.1 (a.base w)
+      obtain ⟨c, hcle, hMemBasic⟩ :=
         V.2.exists_basicOpen_le (⟨a.base w, hMemVZero⟩ : ↥(V₀ : X₁.Opens)) hw
       obtain ⟨P₀, u, hMemPZero, huAux9, huSpec7⟩ := hg w
-      have hwc : w ∈ a ⁻¹ᵁ (X₁.basicOpen c) := hMem37
-      obtain ⟨d, hdBound2, hdmem⟩ :=
+      have hwc : w ∈ a ⁻¹ᵁ (X₁.basicOpen c) := hMemBasic
+      obtain ⟨d, hBasicLe, hdmem⟩ :=
         P₀.2.exists_basicOpen_le (⟨w, hwc⟩ : ↥(a ⁻¹ᵁ (X₁.basicOpen c))) hMemPZero
       have hBasicOpenC : ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens)
           ≤ ((V₀ : X₁.affineOpens) : X₁.Opens) := hcle
       have hBasicOpenD : ((W.affineBasicOpen d : W.affineOpens) : W.Opens)
-          ≤ a ⁻¹ᵁ ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens) := hdBound2
-      have hRestrict5 : ((W.affineBasicOpen d : W.affineOpens) : W.Opens) ≤ a ⁻¹ᵁ (V : X₁.Opens) :=
-        fun z hz => X₁.basicOpen_le c (hdBound2 hz)
-      have hRestrict : ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens) ≤ (V : X₁.Opens) :=
+          ≤ a ⁻¹ᵁ ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens) := hBasicLe
+      have hBasicLePreimage : ((W.affineBasicOpen d : W.affineOpens) : W.Opens) ≤ a ⁻¹ᵁ (V : X₁.Opens) :=
+        fun z hz => X₁.basicOpen_le c (hBasicLe hz)
+      have hBasicLeV : ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens) ≤ (V : X₁.Opens) :=
         X₁.basicOpen_le c
       obtain ⟨t', ht'⟩ :=
-        principal_on_smaller_affine2 (Z.comap π) V₀ (X₁.affineBasicOpen c) hBasicOpenC t₀ hVZeroAux
-      have hs₁ : (X₁.presheaf.map (homOfLE hRestrict).op).hom s
+        principal_on_smaller_affine2 (Z.comap π) V₀ (X₁.affineBasicOpen c) hBasicOpenC t₀ hVZeroSpec
+      have hs₁ : (X₁.presheaf.map (homOfLE hBasicLeV).op).hom s
           ∈ (strictTransformIdeal π Z j.ker).ideal (X₁.affineBasicOpen c) := by
         rw [← Scheme.IdealSheafData.map_ideal_basicOpen]
         exact Ideal.mem_map_of_mem _ hs
       obtain ⟨n, hn⟩ := (mem_strict_transform_iff π Z j.ker (X₁.affineBasicOpen c) t' ht'
-        ((X₁.presheaf.map (homOfLE hRestrict).op).hom s)).mp hs₁
+        ((X₁.presheaf.map (homOfLE hBasicLeV).op).hom s)).mp hs₁
       have hAppBasic : (a.app ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens)).hom
-          (t' ^ n * (X₁.presheaf.map (homOfLE hRestrict).op).hom s) = 0 := by
-        have h1 := (Scheme.IdealSheafData.le_def.mp hKerBound) (X₁.affineBasicOpen c) hn
+          (t' ^ n * (X₁.presheaf.map (homOfLE hBasicLeV).op).hom s) = 0 := by
+        have h1 := (Scheme.IdealSheafData.le_def.mp hComapLeKer) (X₁.affineBasicOpen c) hn
         exact RingHom.mem_ker.mp (Scheme.Hom.ideal_ker_le a _ h1)
       have hφ : Scheme.Hom.appLE a ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens)
             ((W.affineBasicOpen d : W.affineOpens) : W.Opens) hBasicOpenD
           = a.app ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens)
             ≫ W.presheaf.map (homOfLE hBasicOpenD).op := rfl
-      have hAppLEBasic : (Scheme.Hom.appLE a ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens)
+      have hAppLE2 : (Scheme.Hom.appLE a ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens)
             ((W.affineBasicOpen d : W.affineOpens) : W.Opens) hBasicOpenD).hom
-          (t' ^ n * (X₁.presheaf.map (homOfLE hRestrict).op).hom s) = 0 := by
+          (t' ^ n * (X₁.presheaf.map (homOfLE hBasicLeV).op).hom s) = 0 := by
         rw [hφ, CommRingCat.hom_comp, RingHom.comp_apply, hAppBasic, map_zero]
       have hAppLEEq : ((Scheme.Hom.appLE a
               ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens)
               ((W.affineBasicOpen d : W.affineOpens) : W.Opens) hBasicOpenD).hom t') ^ n *
           (Scheme.Hom.appLE a ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens)
               ((W.affineBasicOpen d : W.affineOpens) : W.Opens) hBasicOpenD).hom
-            ((X₁.presheaf.map (homOfLE hRestrict).op).hom s) = 0 := by
+            ((X₁.presheaf.map (homOfLE hBasicLeV).op).hom s) = 0 := by
         rw [← map_pow, ← map_mul]
-        exact hAppLEBasic
-      have hCoeffMemSpan : ((Z.comap π).comap a).ideal (W.affineBasicOpen d)
+        exact hAppLE2
+      have hIdealBasic : ((Z.comap π).comap a).ideal (W.affineBasicOpen d)
           = Ideal.span {(W.presheaf.map (homOfLE (W.basicOpen_le d)).op).hom u} := by
         rw [← Scheme.IdealSheafData.map_ideal_basicOpen, ← hComapEq6, huSpec7, Ideal.map_span,
           Set.image_singleton]
-      have hComapIdeal2 : ((Z.comap π).comap a).ideal (W.affineBasicOpen d)
+      have hIdealBasic2 : ((Z.comap π).comap a).ideal (W.affineBasicOpen d)
           = Ideal.span {(Scheme.Hom.appLE a
               ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens)
               ((W.affineBasicOpen d : W.affineOpens) : W.Opens) hBasicOpenD).hom t'} := by
@@ -259,27 +259,27 @@ theorem is_blowup_strict_transform_map {X X₁ S : Scheme.{u}} (j : S ⟶ X)
             ∈ Ideal.span {(Scheme.Hom.appLE a
                 ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens)
                 ((W.affineBasicOpen d : W.affineOpens) : W.Opens) hBasicOpenD).hom t'} := by
-          rw [← hComapIdeal2, hCoeffMemSpan]
+          rw [← hIdealBasic2, hIdealBasic]
           exact Ideal.mem_span_singleton_self _
         exact Ideal.mem_span_singleton.mp hmem
       have hNonZeroDivisor := non_zero_divisor_of_dvd huRestrict hdvd
       have hPowNonZeroDivisor := Submonoid.pow_mem (nonZeroDivisors _) hNonZeroDivisor n
-      have hIneq : (Scheme.Hom.appLE a ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens)
+      have hAppLE : (Scheme.Hom.appLE a ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens)
             ((W.affineBasicOpen d : W.affineOpens) : W.Opens) hBasicOpenD).hom
-          ((X₁.presheaf.map (homOfLE hRestrict).op).hom s) = 0 :=
+          ((X₁.presheaf.map (homOfLE hBasicLeV).op).hom s) = 0 :=
         (mem_nonZeroDivisors_iff.mp hPowNonZeroDivisor).1 _ hAppLEEq
-      refine ⟨((W.affineBasicOpen d : W.affineOpens) : W.Opens), hRestrict5, hdmem, ?_⟩
-      have hsplit := Scheme.Hom.map_appLE a hBasicOpenD (homOfLE hRestrict).op
-      have h0 : ((X₁.presheaf.map (homOfLE hRestrict).op
+      refine ⟨((W.affineBasicOpen d : W.affineOpens) : W.Opens), hBasicLePreimage, hdmem, ?_⟩
+      have hsplit := Scheme.Hom.map_appLE a hBasicOpenD (homOfLE hBasicLeV).op
+      have h0 : ((X₁.presheaf.map (homOfLE hBasicLeV).op
             ≫ Scheme.Hom.appLE a ((X₁.affineBasicOpen c : X₁.affineOpens) : X₁.Opens)
                 ((W.affineBasicOpen d : W.affineOpens) : W.Opens) hBasicOpenD).hom) s = 0 := by
         rw [CommRingCat.hom_comp, RingHom.comp_apply]
-        exact hIneq
+        exact hAppLE
       rw [hsplit] at h0
-      have hExpandEq : (W.presheaf.map (homOfLE hRestrict5).op).hom ((a.app (V : X₁.Opens)).hom s)
+      have hMapApp : (W.presheaf.map (homOfLE hBasicLePreimage).op).hom ((a.app (V : X₁.Opens)).hom s)
           = (Scheme.Hom.appLE a (V : X₁.Opens)
-              ((W.affineBasicOpen d : W.affineOpens) : W.Opens) hRestrict5).hom s := rfl
-      rw [hExpandEq]
+              ((W.affineBasicOpen d : W.affineOpens) : W.Opens) hBasicLePreimage).hom s := rfl
+      rw [hMapApp]
       exact h0
     have hSubschemeKerEq : Scheme.Hom.ker (strictTransformIdeal π Z j.ker).subschemeι
         ≤ Scheme.Hom.ker a := by
@@ -302,7 +302,7 @@ theorem is_blowup_strict_transform_map {X X₁ S : Scheme.{u}} (j : S ⟶ X)
           (strictTransformIdeal π Z j.ker).subschemeι a hSubschemeKerEq)
           ≫ (strictTransformIdeal π Z j.ker).subschemeι) ≫ π = g ≫ j := by
         rw [hLiftComp, haComp]
-      have h3 := h.generic_point_ext hComapCondition h1 h2
+      have h3 := h.lift_unique3 hComapCondition h1 h2
       exact (cancel_mono (strictTransformIdeal π Z j.ker).subschemeι).mp h3
 
 theorem locally_noetherian_of_blowup {X X₁ : Scheme.{u}}
@@ -332,7 +332,7 @@ theorem is_blowup_of_strict_transform_kernel {X X₁ S T : Scheme.{u}} (j : S �
       (strictTransformIdeal π Z j.ker).subschemeι ι (le_of_eq hSubschemeKerEq)
       ≫ (strictTransformIdeal π Z j.ker).subschemeι = ι :=
     AlgebraicGeometry.IsClosedImmersion.lift_fac _ _ _
-  have hWitness : AlgebraicGeometry.IsClosedImmersion.lift ι
+  have hLiftComp2 : AlgebraicGeometry.IsClosedImmersion.lift ι
       (strictTransformIdeal π Z j.ker).subschemeι (le_of_eq hSubschemeKerEq.symm) ≫ ι
       = (strictTransformIdeal π Z j.ker).subschemeι :=
     AlgebraicGeometry.IsClosedImmersion.lift_fac _ _ _
@@ -341,9 +341,9 @@ theorem is_blowup_of_strict_transform_kernel {X X₁ S T : Scheme.{u}} (j : S �
     refine ⟨AlgebraicGeometry.IsClosedImmersion.lift ι
       (strictTransformIdeal π Z j.ker).subschemeι (le_of_eq hSubschemeKerEq.symm), ?_, ?_⟩
     · refine (cancel_mono ι).mp ?_
-      rw [Category.assoc, hWitness, hu, Category.id_comp]
+      rw [Category.assoc, hLiftComp2, hu, Category.id_comp]
     · refine (cancel_mono (strictTransformIdeal π Z j.ker).subschemeι).mp ?_
-      rw [Category.assoc, hu, hWitness, Category.id_comp]
+      rw [Category.assoc, hu, hLiftComp2, Category.id_comp]
   refine is_blowup_of_iso_factorization ψ (strictTransformMap j π Z)
     (AlgebraicGeometry.IsClosedImmersion.lift
       (strictTransformIdeal π Z j.ker).subschemeι ι (le_of_eq hSubschemeKerEq)) ?_ (Z.comap j)

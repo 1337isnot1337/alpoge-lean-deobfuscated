@@ -9,7 +9,7 @@ public import P.Arithmetic.D.DifferentialModelHeightReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields.ExplicitBoundsAndTwoVarietyInputs
+namespace ArithmeticCore.hData34.PlaneModels
 open NumberField Module Polynomial StatementData ArithmeticResults.Curves2
 
 def UniformPlaneModelPointBound : Prop := ∀ n, ∃ c : ℕ, ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K]
@@ -18,17 +18,14 @@ def UniformPlaneModelPointBound : Prop := ∀ n, ∃ c : ℕ, ∀ (k K : Type) [
       (G.IsPrimitive → {p : k × k | G.evalEval p.1 p.2 = 0}.encard ≤ (points2 k K).encard + c) ∧ genus2 k K ≤ c
 
 def CurveFixedFieldCorollaryReduction : Prop := UniformPlaneModelPointBound → NumberFieldHeightFacts → ∀ n, HasGaussianFiltrationModel n →
-  (∀ d, LargeHeightFirstCoordinateBound {d} fun C L => C * (1 + L)) → (∀ d, ModelAndPointHeightReduction n {d} fun C L =>
-      C * (1 + L)) → UniformPlaceCountBound
+  (∀ d, LargeHeightFirstCoordinateBound {d} fun C L => C * (1 + L)) → (∀ d, ModelAndPointHeightReduction n {d} fun C L => C * (1 + L)) → UniformPlaceCountBound
 
 def CurveDiscriminantModelReduction : Prop := UniformPlaneModelPointBound → ∀ n, HasGaussianFiltrationModel n →
-  (LargeHeightFirstCoordinateBound Set.univ fun C L => C * (1 + L)) → (ModelAndPointHeightReduction n Set.univ fun C L =>
-      C * (1 + L)) → SmallHeightModelExists
+  (LargeHeightFirstCoordinateBound Set.univ fun C L => C * (1 + L)) → (ModelAndPointHeightReduction n Set.univ fun C L => C * (1 + L)) → SmallHeightModelExists
 
 def CurveFixedDegreePointReduction : Prop := UniformPlaneModelPointBound → NumberFieldHeightFacts → ∀ n, HasGaussianFiltrationModel n →
-  (∀ d, LargeHeightFirstCoordinateBound {d} fun C L => L + C) → (∀ d, ModelAndPointHeightReduction n {d} fun C L =>
-      L + C) → DegreeUniformPlaceBound
+  (∀ d, LargeHeightFirstCoordinateBound {d} fun C L => L + C) → (∀ d, ModelAndPointHeightReduction n {d} fun C L => L + C) → DegreeUniformPlaceBound
 
 def CurvePlaneCorollaryReduction : Prop := UniformPlaneModelPointBound → DegreeUniformPlaceBound → PlaneModelZeroCountBound
 
-end ArithmeticCore.forAllCurveFunctionFields.ExplicitBoundsAndTwoVarietyInputs
+end ArithmeticCore.hData34.PlaneModels

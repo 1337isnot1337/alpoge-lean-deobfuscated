@@ -9,7 +9,7 @@ public import P.Arithmetic.L.LocalDifferentialIntegralityCriteria
 public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 namespace ValuationCoverReduction
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
@@ -55,15 +55,15 @@ theorem valuation_cover_reduction : ValuationCoverReduction := by
   intro k K U _ _ _ Y hY hcov
   by_contra hcon
   push Not at hcon
-  choose φ hRoot7 hPhiSpec5 using hcon
+  choose φ hRoot7 hNonunits using hcon
   have hW : ∀ Ξ : Finset U, ∃ V : ValuationSubring K,
       (∀ c : k, algebraMap k K c ∈ V) ∧ ∀ u : Ξ, φ Ξ u ∉ V := by
     intro Ξ
-    obtain ⟨V, hk, hn⟩ := exists_valuation_subring_nonunits (fun u : Ξ => (φ Ξ u)⁻¹) (hPhiSpec5 Ξ)
+    obtain ⟨V, hk, hn⟩ := exists_valuation_subring_nonunits (fun u : Ξ => (φ Ξ u)⁻¹) (hNonunits Ξ)
     exact ⟨V, hk, fun u => (V.inv_mem_nonunits_iff.1 (hn u)).resolve_left (hY _ _ (hRoot7 Ξ u))⟩
-  choose W hRadical hWAux3 using hW
+  choose W hWProp8 hWAux3 using hW
   let 𝒰 : Ultrafilter (Finset U) := Ultrafilter.of Filter.atTop
-  obtain ⟨u, hu⟩ := hcov (ultrafilterLimit 𝒰 W) fun c => Filter.Eventually.of_forall fun Ξ => hRadical Ξ c
+  obtain ⟨u, hu⟩ := hcov (ultrafilterLimit 𝒰 W) fun c => Filter.Eventually.of_forall fun Ξ => hWProp8 Ξ c
   have hY' : ∀ᶠ Ξ in (𝒰 : Filter (Finset U)), ∀ y ∈ Y u, y ∈ W Ξ :=
     (Filter.eventually_all_finset _).2 hu
   have hu' : ∀ᶠ Ξ in (𝒰 : Filter (Finset U)), u ∈ Ξ :=
@@ -72,4 +72,4 @@ theorem valuation_cover_reduction : ValuationCoverReduction := by
   obtain ⟨Ξ, hXiY, hXiU⟩ := (hY'.and hu').exists
   exact hWAux3 Ξ ⟨u, hXiU⟩ (hXiY _ (hRoot7 Ξ ⟨u, hXiU⟩))
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

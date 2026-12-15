@@ -18,11 +18,11 @@ private lemma two_mul_fib_add_two_sub_fib_succ (m : ℕ) :
   push_cast
   ring
 
-private lemma radical_lucas_fib_product_sq_le (hMemRadical : NaturalRadicalProperties) {L F : ℕ} (hL : 0 < L) :
+private lemma radical_lucas_fib_product_sq_le (hRadical17 : NaturalRadicalProperties) {L F : ℕ} (hL : 0 < L) :
     abcRadical ((L * F * 2) ^ 2 * 5) ≤ 10 * L * abcRadical F := by
-  obtain ⟨hmul, hPowBound8, hle, -⟩ := hMemRadical
+  obtain ⟨hmul, hRadProp, hle, -⟩ := hRadical17
   calc abcRadical ((L * F * 2) ^ 2 * 5) ≤ abcRadical ((L * F * 2) ^ 2) * abcRadical 5 := hmul _ _
-    _ = abcRadical (L * F * 2) * abcRadical 5 := by rw [hPowBound8 _ 2 two_pos]
+    _ = abcRadical (L * F * 2) * abcRadical 5 := by rw [hRadProp _ 2 two_pos]
     _ ≤ abcRadical L * abcRadical F * abcRadical 2 * abcRadical 5 := by
         gcongr
         exact (hmul _ _).trans (Nat.mul_le_mul_right _ (hmul _ _))
@@ -32,29 +32,29 @@ private lemma radical_lucas_fib_product_sq_le (hMemRadical : NaturalRadicalPrope
     _ = 10 * L * abcRadical F := by ring
 
 theorem fibonacci_bound_of_integer_abc : FibonacciBoundOfIntegerAbc := by
-  intro hMemRadical hSuccStep2 ε K hε hK n hn
+  intro hRadical17 hSuccStep2 ε K hε hK n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   set F := Nat.fib (m + 1)
   set L := Nat.fib (m + 1) + 2 * Nat.fib m
   have hF : 0 < F := Nat.fib_pos.2 (Nat.succ_pos m)
   have hL : 0 < L := by omega
-  have hCubeLower : L ≤ 3 * F := by
+  have hLLe : L ≤ 3 * F := by
     have := Nat.fib_le_fib_succ (n := m)
     omega
-  have auxiliaryBlockCompatibility : (L : ℤ) ^ 2 + -(5 * (F : ℤ) ^ 2) + -(4 * (-1) ^ (m + 1)) = 0 := by
+  have hLucasIdentity : (L : ℤ) ^ 2 + -(5 * (F : ℤ) ^ 2) + -(4 * (-1) ^ (m + 1)) = 0 := by
     have := hSuccStep2 (m + 1)
     rw [two_mul_fib_add_two_sub_fib_succ] at this
     linear_combination this
   have hb : -(5 * (F : ℤ) ^ 2) ≠ 0 := neg_ne_zero.2 (by positivity)
   have hc : -(4 * (-1 : ℤ) ^ (m + 1)) ≠ 0 := by simp
-  have hbound := hK _ _ _ auxiliaryBlockCompatibility (by positivity) hb hc
+  have hbound := hK _ _ _ hLucasIdentity (by positivity) hb hc
   set g := Int.gcd ((L : ℤ) ^ 2) (-(5 * (F : ℤ) ^ 2))
-  have hSign5 : (g : ℤ) ∣ -(4 * (-1) ^ (m + 1)) := by
+  have hgDvd : (g : ℤ) ∣ -(4 * (-1) ^ (m + 1)) := by
     have : -(4 * (-1 : ℤ) ^ (m + 1)) = -((L : ℤ) ^ 2 + -(5 * (F : ℤ) ^ 2)) := by linarith
     rw [this]
     exact (dvd_add (Int.gcd_dvd_left _ _) (Int.gcd_dvd_right _ _)).neg_right
-  have hIterBound2 : g ≤ 4 := by
-    have := Nat.le_of_dvd (by norm_num) (Int.natAbs_dvd_natAbs.2 hSign5)
+  have hgLe : g ≤ 4 := by
+    have := Nat.le_of_dvd (by norm_num) (Int.natAbs_dvd_natAbs.2 hgDvd)
     simpa [Int.natAbs_mul, Int.natAbs_pow] using this
   set q := (L : ℤ) ^ 2 / g * (-(5 * (F : ℤ) ^ 2) / g) * (-(4 * (-1) ^ (m + 1)) / g)
   have hrq : integerRadical q ≤ 30 * F * abcRadical F := by
@@ -62,15 +62,15 @@ theorem fibonacci_bound_of_integer_abc : FibonacciBoundOfIntegerAbc := by
       have ha : (g : ℤ) ∣ (L : ℤ) ^ 2 := Int.gcd_dvd_left _ _
       have hb' : (g : ℤ) ∣ -(5 * (F : ℤ) ^ 2) := Int.gcd_dvd_right _ _
       have h := mul_dvd_mul (mul_dvd_mul (Int.ediv_dvd_of_dvd ha) (Int.ediv_dvd_of_dvd hb'))
-        (Int.ediv_dvd_of_dvd hSign5)
+        (Int.ediv_dvd_of_dvd hgDvd)
       convert h using 1
       push_cast
       ring
-    have hqAux3 : q.natAbs ∣ (L * F * 2) ^ 2 * 5 := by
+    have hqDvd : q.natAbs ∣ (L * F * 2) ^ 2 * 5 := by
       simpa [Int.natAbs_mul, Int.natAbs_pow] using Int.natAbs_dvd_natAbs.2 hq
     calc integerRadical q = abcRadical q.natAbs := rfl
-      _ ≤ abcRadical ((L * F * 2) ^ 2 * 5) := hMemRadical.2.2.2 _ _ hqAux3 (by positivity)
-      _ ≤ 10 * L * abcRadical F := radical_lucas_fib_product_sq_le hMemRadical hL
+      _ ≤ abcRadical ((L * F * 2) ^ 2 * 5) := hRadical17.2.2.2 _ _ hqDvd (by positivity)
+      _ ≤ 10 * L * abcRadical F := radical_lucas_fib_product_sq_le hRadical17 hL
       _ ≤ 10 * (3 * F) * abcRadical F := by gcongr
       _ = 30 * F * abcRadical F := by ring
   have hmax : (((F : ℤ) ^ 2 : ℤ) : ℝ) ≤
@@ -89,7 +89,7 @@ theorem fibonacci_bound_of_integer_abc : FibonacciBoundOfIntegerAbc := by
     _ ≤ K * g * (integerRadical q : ℝ) ^ (1 + ε) := hmax.trans hbound
     _ ≤ K * 4 * ((30 * F * abcRadical F : ℕ) : ℝ) ^ (1 + ε) := by
         gcongr
-        exact_mod_cast hIterBound2
+        exact_mod_cast hgLe
     _ = 4 * K * (30 * (F : ℝ) * abcRadical F) ^ (1 + ε) := by push_cast; ring
 
 end ArithmeticResults

@@ -25,13 +25,13 @@ def LocalSelectionDeterminantBound : Prop :=
   ∀ (F : Type) [Field F] (r : ℕ) (ι : Type) (ρ : ι → MvPolynomial (Fin (r + 1)) F) (s : LogTangentForms ρ)
     (n N₀ a D : ℕ) (τ : Fin D → Fin n → ℤ), N₀ ≤ (s.m + 1) * a → ∃ Λ : ℝ, 1 ≤ Λ ∧ ∀ (v : AbsoluteValue F ℝ)
     (z : Fin (r + 1) → F) (y : Fin n → Fin (r + 1) → F) (b b₀ : Fin (r + 1))
-    (selectionMatrix : Fin D → (Fin a → Fin s.N) × (Fin N₀ → Fin (r + 1) × Fin (r + 1))),
+    (indexMap19 : Fin D → (Fin a → Fin s.N) × (Fin N₀ → Fin (r + 1) × Fin (r + 1))),
     (∀ j, IsTangentVectorAt3 ρ z (y j)) → z b ≠ 0 → (∀ l, v (z l) ≤ v (z b)) → (∀ j l, v (y j l) ≤ 1) →
-      v (evaluationMatrix2 τ fun k => formProduct (restrictedTangentForm s z y b₀) (tangentWedgeForm z y) (selectionMatrix k).1 (selectionMatrix k).2).det *
+      v (evaluationMatrix2 τ fun k => formProduct (restrictedTangentForm s z y b₀) (tangentWedgeForm z y) (indexMap19 k).1 (indexMap19 k).2).det *
           v (z b) ^ (((s.m + 1) * a - N₀) * D) ≤
         Λ * localCoefficientProduct2 s v ^ (a * D) * v (z b₀) ^ ((s.M + s.m + 1) * a * D) ∧
       (IsNonarchimedean v →
-        v (evaluationMatrix2 τ fun k => formProduct (restrictedTangentForm s z y b₀) (tangentWedgeForm z y) (selectionMatrix k).1 (selectionMatrix k).2).det *
+        v (evaluationMatrix2 τ fun k => formProduct (restrictedTangentForm s z y b₀) (tangentWedgeForm z y) (indexMap19 k).1 (indexMap19 k).2).det *
             v (z b) ^ (((s.m + 1) * a - N₀) * D) ≤
           localCoefficientProduct2 s v ^ (a * D) * v (z b₀) ^ ((s.M + s.m + 1) * a * D))
 

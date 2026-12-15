@@ -29,13 +29,13 @@ theorem deflatedFiber_mul_cast_eq {p : ℕ} [Fact p.Prime] (c₀ : ZMod p) {l : 
     ZMod.coe_mul_inv_eq_one l hcop, mul_one]
 
 theorem coprime_deflatedFiber_mul {p : ℕ} (hp : p.Prime) {c₀ : ZMod p} (hc₀ : c₀ ≠ 0) {l : ℕ}
-    (hl : l.Prime) (hLabelBound : p < l) : p.Coprime (liftedQuotient p c₀ l * l) := by
+    (hl : l.Prime) (hpLtl : p < l) : p.Coprime (liftedQuotient p c₀ l * l) := by
   have := Fact.mk hp
-  have hLowerBound : (l : ZMod p) ≠ 0 := by
+  have hlNe : (l : ZMod p) ≠ 0 := by
     rw [Ne, ZMod.natCast_eq_zero_iff]
     intro h
-    exact hLabelBound.ne ((Nat.prime_dvd_prime_iff_eq hp hl).1 h)
-  rw [hp.coprime_iff_not_dvd, ← ZMod.natCast_eq_zero_iff, deflatedFiber_mul_cast_eq c₀ hLowerBound]
+    exact hpLtl.ne ((Nat.prime_dvd_prime_iff_eq hp hl).1 h)
+  rw [hp.coprime_iff_not_dvd, ← ZMod.natCast_eq_zero_iff, deflatedFiber_mul_cast_eq c₀ hlNe]
   exact hc₀
 
 theorem deflatedFiber_mul_injOn {p : ℕ} [NeZero p] (c₀ : ZMod p) :

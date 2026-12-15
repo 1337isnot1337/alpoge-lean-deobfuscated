@@ -36,9 +36,9 @@ theorem FrobeniusPointReduction.local_conditions_self_or_swap {F K : Type} [Fiel
   · exact (h ⟨ht, ho.le, by rw [HahnSeries.coeff_eq_zero_of_lt_order ho]; exact zero_mem _⟩).elim
 
 theorem bounded_coordinates_of_models : ModelGivesBoundedCoords := by
-  intro c gridCorner_param_bounds fixingGroupOverT model F K _ _ _ _ g j hg hK ht
-  obtain ⟨h1, h2, -⟩ := gridCorner_param_bounds F K g j hK ht
-  obtain ⟨C, hC, -, e⟩ := (c.polynomial_action.hMinimalVectors F g _).1 h1.1 h1.2
+  intro c hModel fixingGroupOverT model F K _ _ _ _ g j hg hK ht
+  obtain ⟨h1, h2, -⟩ := hModel F K g j hK ht
+  obtain ⟨C, hC, -, e⟩ := (c.order_zero_constant_coeff.hMinimalVectors F g _).1 h1.1 h1.2
   refine ⟨h1, ⟨C, hC, fixingGroupOverT F g C hC (e ▸ h2), e⟩, fun w ⟨V, κ, L, _, _, _, ρ, φ, hV, ho, hc, hL, hφ⟩ => ?_⟩
   let O : Subring F :=
     { carrier := {a | w a ≤ 1}

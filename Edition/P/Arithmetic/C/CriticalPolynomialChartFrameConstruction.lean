@@ -51,9 +51,8 @@ theorem mv_polynomial_aeval_mem {ι : Type} (b : ι → ∀ o, F o) (hb : ∀ i,
 theorem pad_monic_coeff_mem (D : (heightControlledRing F H)[X]) (N i : ℕ) :
     (fun o => (padMonic N (D.map (value2 o))).coeff i) ∈ heightControlledRing F H := by
   refine mem_of_zero_or_finite_choice (α := Fin (D.natDegree + 1) × Fin (D.natDegree + 1))
-    (fun exists_fourth_roots => ⟨fun o => (D.coeff exists_fourth_roots.1).1 o * ((D.coeff exists_fourth_roots.2).1 o)⁻¹,
-      (heightControlledRing F H).mul_mem (D.coeff exists_fourth_roots.1).2 (inv_mem_regularSubalgebra
-          (D.coeff exists_fourth_roots.2).2)⟩) fun o => ?_
+    (fun indexPair => ⟨fun o => (D.coeff indexPair.1).1 o * ((D.coeff indexPair.2).1 o)⁻¹,
+      (heightControlledRing F H).mul_mem (D.coeff indexPair.1).2 (inv_mem_regularSubalgebra (D.coeff indexPair.2).2)⟩) fun o => ?_
   rw [padMonic, coeff_X_pow_mul', coeff_mul_C]
   split_ifs with h
   · by_cases hk : i - (N - (D.map (value2 o)).natDegree) ≤ D.natDegree
@@ -85,20 +84,20 @@ theorem exists_equality_pattern_representatives {N : ℕ} (p : Fin N → Fin N �
       Function.Injective (fun k => v (first k)) ∧ ∀ i, ∃ k, v (first k) = v i := by
   classical
   set T : Finset (Fin N) := Finset.univ.filter fun i => ∀ j, p j i → i ≤ j
-  refine ⟨T.card, fun k => (T.equivFin.symm k).1, fun K v hWitness => ⟨fun k k' hKLe => ?_, fun i => ?_⟩⟩
+  refine ⟨T.card, fun k => (T.equivFin.symm k).1, fun K v hvIff => ⟨fun k k' hkEq => ?_, fun i => ?_⟩⟩
   · have h1 := (Finset.mem_filter.1 (T.equivFin.symm k).2).2
     have h2 := (Finset.mem_filter.1 (T.equivFin.symm k').2).2
-    have hle := h2 _ ((hWitness _ _).2 hKLe)
-    have hControl4 := h1 _ ((hWitness _ _).2 hKLe.symm)
-    exact T.equivFin.symm.injective (Subtype.ext (le_antisymm hControl4 hle))
-  · have hNonzero : (Finset.univ.filter fun j => p j i).Nonempty := ⟨i, Finset.mem_filter.2 ⟨Finset.mem_univ _, (hWitness i i).2 rfl⟩⟩
-    set j := (Finset.univ.filter fun j => p j i).min' hNonzero
-    have hj : p j i := (Finset.mem_filter.1 (Finset.min'_mem _ hNonzero)).2
-    have hjT : j ∈ T := Finset.mem_filter.2 ⟨Finset.mem_univ _, fun j' hj' => Finset.min'_le (Finset.univ.filter fun j => p j i) j'
-      (Finset.mem_filter.2 ⟨Finset.mem_univ _, (hWitness _ _).2 (((hWitness _ _).1 hj').trans ((hWitness _ _).1 hj))⟩)⟩
-    refine ⟨T.equivFin ⟨j, hjT⟩, ?_⟩
+    have hle := h2 _ ((hvIff _ _).2 hkEq)
+    have hLe := h1 _ ((hvIff _ _).2 hkEq.symm)
+    exact T.equivFin.symm.injective (Subtype.ext (le_antisymm hLe hle))
+  · have hFilterNonempty : (Finset.univ.filter fun j => p j i).Nonempty := ⟨i, Finset.mem_filter.2 ⟨Finset.mem_univ _, (hvIff i i).2 rfl⟩⟩
+    set j := (Finset.univ.filter fun j => p j i).min' hFilterNonempty
+    have hj : p j i := (Finset.mem_filter.1 (Finset.min'_mem _ hFilterNonempty)).2
+    have hjMem : j ∈ T := Finset.mem_filter.2 ⟨Finset.mem_univ _, fun j' hj' => Finset.min'_le (Finset.univ.filter fun j => p j i) j'
+      (Finset.mem_filter.2 ⟨Finset.mem_univ _, (hvIff _ _).2 (((hvIff _ _).1 hj').trans ((hvIff _ _).1 hj))⟩)⟩
+    refine ⟨T.equivFin ⟨j, hjMem⟩, ?_⟩
     simp only [Equiv.symm_apply_apply]
-    exact (hWitness _ _).1 hj
+    exact (hvIff _ _).1 hj
 
 namespace Datum3
 
@@ -109,12 +108,10 @@ theorem IsFourCanonicalChart.padded_resultant_monic_nat_degree (hg : 2 ≤ g) (h
     (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) G)).Monic ∧
       (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) G)).natDegree = 2 * (8 * g - 8) ^ 2 := by
   have hc : IsSeparatingPlaneChart _ _ _ := h
-  obtain ⟨-, hBLe, hBAux, -⟩ := hc.importedPlaneHeightTheorem.iterated_critical_cover_properties (h.natDegree_eq3 hg)
-      (h.total_degree_le hg) rfl
-  exact ⟨hBLe, hBAux⟩
+  obtain ⟨-, hCoverProp, hCritical, -⟩ := hc.importedPlaneHeightTheorem.iterated_critical_cover_properties (h.natDegree_eq3 hg) (h.total_degree_le hg) rfl
+  exact ⟨hCoverProp, hCritical⟩
 
-theorem IsFourCanonicalChart.critical_polynomial_degree_and_order (hg : 2 ≤ g) (h : X.IsFourCanonicalChart e la G)
-    {ι : Type} {a : ι → X.F}
+theorem IsFourCanonicalChart.critical_polynomial_degree_and_order (hg : 2 ≤ g) (h : X.IsFourCanonicalChart e la G) {ι : Type} {a : ι → X.F}
     (ha : ∀ i, ∃ k, a k = iteratedCriticalValues (2 * (8 * g - 8) ^ 2)
       (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) G)) i) :
     MonicOfDegree (2 * (8 * g - 8) ^ 2).factorial
@@ -129,9 +126,9 @@ theorem IsFourCanonicalChart.critical_polynomial_degree_and_order (hg : 2 ≤ g)
       from (map_div₀ _ _ _).symm,
     show chartY (fun i => algebraMap X.K X.L (evalLinearTriple e la i)) = algebraMap X.K X.L (chartY (evalLinearTriple e la))
       from (map_div₀ _ _ _).symm] at hp
-  obtain ⟨-, -, -, hPm, hNatDegEq, hspec⟩ := hp.iterated_critical_cover_properties (h.natDegree_eq3 hg) (h.total_degree_le hg) rfl
-  refine ⟨monic_of_degree_of_natDegree_eq hPm hNatDegEq, fun t ht P hx ha' => ?_⟩
-  have hGStep : (G.map (mapRingHom (algebraMap X.F X.closure2))).natDegree = 8 * g - 8 := by
+  obtain ⟨-, -, -, hIterCover, hCoverSpec, hspec⟩ := hp.iterated_critical_cover_properties (h.natDegree_eq3 hg) (h.total_degree_le hg) rfl
+  refine ⟨monic_of_degree_of_natDegree_eq hIterCover hCoverSpec, fun t ht P hx ha' => ?_⟩
+  have hMapDegree : (G.map (mapRingHom (algebraMap X.F X.closure2))).natDegree = 8 * g - 8 := by
     rw [natDegree_map_eq_of_injective (map_injective _ (algebraMap X.F X.closure2).injective), h.natDegree_eq3 hg]
   have hae : aeval (algebraMap X.K X.L (chartX (evalLinearTriple e la)))
       ((iteratedCriticalPolynomial (2 * (8 * g - 8) ^ 2) (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) G))).map
@@ -139,7 +136,7 @@ theorem IsFourCanonicalChart.critical_polynomial_degree_and_order (hg : 2 ≤ g)
     rw [aeval_map_algebraMap, aeval_algebraMap_apply, ht]
   have key := hp.good_at_away_from_critical_values (a := fun i => algebraMap X.F X.closure2
     (iteratedCriticalValues (2 * (8 * g - 8) ^ 2) (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) G)) i))
-    (fun b hb => hspec b (by rwa [hGStep] at hb)) hx (fun i => by
+    (fun b hb => hspec b (by rwa [hMapDegree] at hb)) hx (fun i => by
       obtain ⟨k, hk⟩ := ha i
       rw [hae, ← hk]
       exact ha' k)
@@ -149,34 +146,33 @@ theorem IsFourCanonicalChart.critical_polynomial_degree_and_order (hg : 2 ≤ g)
 end Datum3
 
 theorem Datum3.exists_chart_frame_of_critical_values {s : WeightedBasisSetup} {d : ℕ} {X : Datum3 s.σ.g d}
-    {e : Fin (gridDimension s.σ.g d) → X.K} (γ : s.σ.Γ → ExtendedGridPoint s.σ.g d) (hRecover : ∀ c, ∃ G,
-        X.IsFourCanonicalChart e (γ c) G)
+    {e : Fin (gridDimension s.σ.g d) → X.K} (γ : s.σ.Γ → ExtendedGridPoint s.σ.g d) (hExists33 : ∀ c, ∃ G, X.IsFourCanonicalChart e (γ c) G)
     {G₀ G₁ : X.F[X][Y]} (h₀ : X.IsFourCanonicalChart e (γ s.σ.baseChart) G₀) (h₁ : X.IsFourCanonicalChart e (γ (s.σ.base 1)) G₁)
     (hcov : X.IsChartPairCover e (γ (s.σ.base 0)) (γ (s.σ.base 1)) G₀ G₁)
-    (hSimple : ∀ P : Place2 X.closure2 X.L,
+    (hValLe31 : ∀ P : Place2 X.closure2 X.L,
       P.ord2 (algebraMap X.K X.L (evalLinearTriple e (γ s.σ.baseChart) 0)) + X.fourCanonicalDivisor P ≤ 1)
     (hd : s.β.d = (2 * (8 * s.σ.g - 8) ^ 2).factorial) (hr : 2 ≤ s.β.r) {a : Fin s.β.r → X.F}
     (ha : Function.Injective a)
-    (hVal2 : ∀ i, ∃ k, a k = iteratedCriticalValues (2 * (8 * s.σ.g - 8) ^ 2)
+    (hCoeffs7 : ∀ i, ∃ k, a k = iteratedCriticalValues (2 * (8 * s.σ.g - 8) ^ 2)
       (padMonic (2 * (8 * s.σ.g - 8) ^ 2) (derivativeResultant2 (8 * s.σ.g - 8) G₀)) i)
-    (hAgreeUpper : ∀ l (hl : l ∉ X.S), ∃ c c' : s.σ.Γ, X.HasReducedChartPair e (X.place l hl) (γ c) (γ c')) :
+    (hLocal61 : ∀ l (hl : l ∉ X.S), ∃ c c' : s.σ.Γ, X.HasReducedChartPair e (X.place l hl) (γ c) (γ c')) :
     ∃ C : ChartFrameData γ X e, C.π = iteratedCriticalPolynomial (2 * (8 * s.σ.g - 8) ^ 2)
       (padMonic (2 * (8 * s.σ.g - 8) ^ 2) (derivativeResultant2 (8 * s.σ.g - 8) G₀)) ∧ C.a = a := by
   classical
-  choose G hG using hRecover
+  choose G hG using hExists33
   have hG₀ : G (s.σ.base 0) = G₀ := (hG _).plane_model.unique2 h₀.plane_model
   have hG₁ : G (s.σ.base 1) = G₁ := (hG _).plane_model.unique2 h₁.plane_model
-  obtain ⟨hMon, hSumBound⟩ := h₀.critical_polynomial_degree_and_order s.σ.two_le hVal2
+  obtain ⟨hMon, hDegEq⟩ := h₀.critical_polynomial_degree_and_order s.σ.two_le hCoeffs7
   refine ⟨⟨G, iteratedCriticalPolynomial (2 * (8 * s.σ.g - 8) ^ 2)
       (padMonic (2 * (8 * s.σ.g - 8) ^ 2) (derivativeResultant2 (8 * s.σ.g - 8) G₀)), a,
     fun l => if hl : l ∈ X.S then (s.σ.baseChart, s.σ.baseChart) else
-      ((hAgreeUpper l hl).choose, (hAgreeUpper l hl).choose_spec.choose), hG, ?_, hSimple, ?_, hr, ha, hSumBound, fun l hl => ?_⟩,
+      ((hLocal61 l hl).choose, (hLocal61 l hl).choose_spec.choose), hG, ?_, hValLe31, ?_, hr, ha, hDegEq, fun l hl => ?_⟩,
     rfl, rfl⟩
   · rw [hG₀, hG₁]
     exact hcov
   · rw [hd]
     exact hMon
   · simp only [hl, ↓reduceDIte]
-    exact (hAgreeUpper l hl).choose_spec.choose_spec
+    exact (hLocal61 l hl).choose_spec.choose_spec
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

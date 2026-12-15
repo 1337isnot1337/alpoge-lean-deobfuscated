@@ -12,7 +12,7 @@ public import Mathlib.LinearAlgebra.Matrix.Adjugate
 
 theorem Matrix.trace_mul_adjugate_eq_zero {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
     {A₁ A₂ Y ψ : Matrix (Fin 2) (Fin 2) F} (hψ : ψ.det ≠ 0) (hPsi9 : ψ * A₁ = A₂ * ψ)
-    (hValLe12 : Y * A₁ = (A₂.trace • 1 - A₂) * Y) (hB : (2 • A₂ - A₂.trace • 1).det ≠ 0) :
+    (hIntertwine9 : Y * A₁ = (A₂.trace • 1 - A₂) * Y) (hB : (2 • A₂ - A₂.trace • 1).det ≠ 0) :
     (Y * ψ.adjugate).trace = 0 := by
   set t := A₂.trace
   have hadj : ψ.adjugate * A₂ = A₁ * ψ.adjugate := by
@@ -27,7 +27,7 @@ theorem Matrix.trace_mul_adjugate_eq_zero {F : Type*} [Field F] (h2 : (2 : F) �
     exact smul_right_injective _ hψ key
   set M := Y * ψ.adjugate with hMDef
   have hM : M * A₂ = (t • 1 - A₂) * M := by
-    rw [hMDef, Matrix.mul_assoc, hadj, ← Matrix.mul_assoc, hValLe12, Matrix.mul_assoc]
+    rw [hMDef, Matrix.mul_assoc, hadj, ← Matrix.mul_assoc, hIntertwine9, Matrix.mul_assoc]
   have hM' : M * A₂ = t • M - A₂ * M := by
     rw [hM, Matrix.sub_mul, Matrix.smul_mul, Matrix.one_mul]
   refine Matrix.trace_eq_zero_of_anticommute h2 hB ?_

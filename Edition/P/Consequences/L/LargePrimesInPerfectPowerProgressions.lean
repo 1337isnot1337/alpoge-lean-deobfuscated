@@ -11,7 +11,7 @@ public import P.Consequences.A.ArithmeticProgressionPowerDefinitions
 namespace ArithmeticResults
 
 private theorem large_prime_cannot_divide_two_terms {n d k p a b : ℕ} (hp : p.Prime) (hkp : k ≤ p) (hpd : ¬ p ∣ d)
-    (hab : a < b) (hbAux3 : b < k) (ha : p ∣ n + a * d) (hb : p ∣ n + b * d) : False := by
+    (hab : a < b) (hbLtK : b < k) (ha : p ∣ n + a * d) (hb : p ∣ n + b * d) : False := by
   have hsplit : n + b * d = n + a * d + (b - a) * d := by
     rw [add_assoc, ← add_mul, Nat.add_sub_cancel' hab.le]
   rw [hsplit] at hb
@@ -22,7 +22,7 @@ private theorem large_prime_cannot_divide_two_terms {n d k p a b : ℕ} (hp : p.
 
 theorem large_prime_sq_dvd_progression_term {n d k y l p i : ℕ} (h : IsPerfectPowerProgression n d k y l) (hp : p.Prime) (hkp : k ≤ p)
     (hi : i < k) (hpi : p ∣ n + i * d) : p ^ 2 ∣ n + i * d := by
-  obtain ⟨-, -, hcop, hl, hProdBound⟩ := h
+  obtain ⟨-, -, hcop, hl, hRest⟩ := h
   have hpd : ¬ p ∣ d := fun hpd => by
     have hpn : p ∣ n := (Nat.dvd_add_left (dvd_mul_of_dvd_right hpd i)).mp hpi
     exact hp.ne_one (Nat.dvd_one.mp (hcop.gcd_eq_one ▸ Nat.dvd_gcd hpn hpd))
@@ -38,10 +38,10 @@ theorem large_prime_sq_dvd_progression_term {n d k y l p i : ℕ} (h : IsPerfect
     · exact large_prime_cannot_divide_two_terms hp hkp hpd hlt hjk hpi hpj
   have hpy : p ∣ y := by
     refine hp.dvd_of_dvd_pow (n := l) ?_
-    rw [← hProdBound]
+    rw [← hRest]
     exact hpi.trans (Finset.dvd_prod_of_mem _ hmem)
   have hsq : p ^ 2 ∣ progressionProduct n d k := by
-    rw [hProdBound]
+    rw [hRest]
     exact (pow_dvd_pow p hl).trans (pow_dvd_pow_of_dvd hpy l)
   rw [progressionProduct, ← Finset.mul_prod_erase _ _ hmem] at hsq
   exact hCoprimeProd.dvd_of_dvd_mul_right hsq

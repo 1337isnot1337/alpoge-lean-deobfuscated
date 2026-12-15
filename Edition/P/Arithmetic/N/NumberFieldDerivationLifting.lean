@@ -12,7 +12,7 @@ theorem derivation_map_eq_of_trans_basis {L K ι : Type} [Field L] [CharZero L] 
     (D : Derivation ℚ K K) (D' : Derivation ℚ L L) (x : ι → L) (hx : IsTranscendenceBasis ℚ x)
     (h : ∀ i, D (φ (x i)) = φ (D' (x i))) (y : L) : D (φ y) = φ (D' y) := by
   let δ : L → K := fun z => D (φ z) - φ (D' z)
-  have hAdd2 : ∀ a b, δ (a + b) = δ a + δ b := fun a b => by simp only [δ, map_add]; ring
+  have hAdd : ∀ a b, δ (a + b) = δ a + δ b := fun a b => by simp only [δ, map_add]; ring
   have hmul : ∀ a b, δ (a * b) = φ a * δ b + φ b * δ a := fun a b => by
     simp only [δ, map_mul, map_add, Derivation.leibniz, smul_eq_mul]; ring
   have hF : ∀ z ∈ IntermediateField.adjoin ℚ (Set.range x), δ z = 0 := by
@@ -25,15 +25,15 @@ theorem derivation_map_eq_of_trans_basis {L K ι : Type} [Field L] [CharZero L] 
       show D (φ (algebraMap ℚ L q)) - φ (D' (algebraMap ℚ L q)) = 0
       rw [D'.map_algebraMap, map_zero, sub_zero, eq_ratCast (algebraMap ℚ L), map_ratCast,
         ← eq_ratCast (algebraMap ℚ K), D.map_algebraMap]
-    | add a b _ _ ha hb => rw [hAdd2, ha, hb, add_zero]
+    | add a b _ _ ha hb => rw [hAdd, ha, hb, add_zero]
     | mul a b _ _ ha hb => rw [hmul, ha, hb, mul_zero, mul_zero, add_zero]
     | inv a _ ha =>
       rcases eq_or_ne a 0 with rfl | ha0
       · rw [inv_zero]; exact ha
       · have h1 := hmul a a⁻¹
         rw [mul_inv_cancel₀ ha0, ha, mul_zero, add_zero] at h1
-        have hFirst : δ 1 = 0 := by simp [δ]
-        rw [hFirst] at h1
+        have hOne : δ 1 = 0 := by simp [δ]
+        rw [hOne] at h1
         exact (mul_eq_zero.mp h1.symm).resolve_left (by simpa using ha0)
   set F := IntermediateField.adjoin ℚ (Set.range x)
   let _ : Algebra L K := φ.toAlgebra
@@ -41,7 +41,7 @@ theorem derivation_map_eq_of_trans_basis {L K ι : Type} [Field L] [CharZero L] 
   have : IsScalarTower F L K := IsScalarTower.of_algebraMap_eq fun _ => rfl
   let E : Derivation F L K :=
     { toFun := δ
-      map_add' := hAdd2
+      map_add' := hAdd
       map_smul' := fun c a => by
         show δ ((c : L) * a) = φ c * δ a
         rw [hmul, hF c c.2, mul_zero, add_zero]

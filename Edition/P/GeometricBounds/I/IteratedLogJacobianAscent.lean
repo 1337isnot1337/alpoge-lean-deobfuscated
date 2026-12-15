@@ -105,19 +105,19 @@ theorem exists_strict_factor_for_succ_pow {K : Type} [Field K] {O : ValuationSub
     rw [mul_zero, map_zero] at hk
     exact absurd hk (not_le.mpr zero_lt_one)
   set ρ := a / a' with hρ
-  have hScaledRhoLower : a = ρ * a' := by rw [hρ, div_mul_cancel₀ _ ha']
-  have hRhoPos : ρ ≠ 0 := div_ne_zero ha ha'
-  have hRhoIneq : O.valuation ρ < 1 := by
+  have haEq : a = ρ * a' := by rw [hρ, div_mul_cancel₀ _ ha']
+  have hRhoNe : ρ ≠ 0 := div_ne_zero ha ha'
+  have hRhoValLt : O.valuation ρ < 1 := by
     by_contra hc
     rw [not_lt] at hc
     apply (not_le.mpr hlt)
-    rw [hScaledRhoLower, map_mul]
+    rw [haEq, map_mul]
     calc O.valuation a' = 1 * O.valuation a' := (one_mul _).symm
       _ ≤ O.valuation ρ * O.valuation a' := by gcongr
-  rw [hScaledRhoLower, map_mul, map_mul, map_pow] at hk
+  rw [haEq, map_mul, map_mul, map_pow] at hk
   by_cases hc : k = 0 ∨ O.valuation π ≤ O.valuation ρ
-  · refine ⟨ρ, hRhoPos, hRhoIneq.le, hRhoIneq, ?_⟩
-    have hPowBound8 : O.valuation π ^ k ≤ O.valuation ρ ^ k := by
+  · refine ⟨ρ, hRhoNe, hRhoValLt.le, hRhoValLt, ?_⟩
+    have hPowValLe : O.valuation π ^ k ≤ O.valuation ρ ^ k := by
       rcases hc with rfl | hc
       · simp
       · exact pow_le_pow_left' hc k
@@ -136,11 +136,11 @@ end approx_unit_bound_of_iterated_step
 
 open approx_unit_bound_of_iterated_step in
 theorem approx_unit_bound_of_iterated_step : DeriveApproxUnitBoundOrSep := by
-  intro G G' hIndexJ hR s d L m X b O hy hL hLAux2 hms hb hO
-  have hG := hIndexJ.1
+  intro G G' hBound hR s d L m X b O hy hL hLm hms hb hO
+  have hG := hBound.1
   have hsG : ∀ k ≤ L, G^[k] s ≤ G' s := fun k hk =>
-    (hG.iterate_growth_le_tower hk le_rfl).trans ((hG.iterate_le_jump (hLAux2.trans (hG.le_growth_iterate 99 s))).trans
-      (by simpa using hIndexJ.2 s))
+    (hG.iterate_growth_le_tower hk le_rfl).trans ((hG.iterate_le_jump (hLm.trans (hG.le_growth_iterate 99 s))).trans
+      (by simpa using hBound.2 s))
   have key : ∀ k ≤ L, X.HasApproximateUnitBound O L m b ∨ X.HasBoundedValuationSeparation (G' s) b {f | X.IsForm2 m f} ∨
       ∃ u : Fin X.n → X.K, X.StructuralData (G^[k] s) u ∧ (∀ i, O.valuation (u i) = 1) ∧
         placeVolumeSum X.D u ≠ 0 ∧ ∃ π : X.K, π ≠ 0 ∧ O.valuation π ≤ 1 ∧ (0 < k → O.valuation π < 1) ∧
@@ -148,12 +148,12 @@ theorem approx_unit_bound_of_iterated_step : DeriveApproxUnitBoundOrSep := by
     intro k hk
     induction k with
     | zero =>
-      have hWitness := valuation_logJacDet_coords_eq_one X hO
+      have hOBound := valuation_logJacDet_coords_eq_one X hO
       refine Or.inr (Or.inr ⟨X.τ, bounded_family_coords X hy, valuation_coord_eq_one X hO, ?_, 1, one_ne_zero, by simp,
-        by simp, by rw [pow_zero, one_mul, hWitness]⟩)
+        by simp, by rw [pow_zero, one_mul, hOBound]⟩)
       intro h
-      rw [h, map_zero] at hWitness
-      exact zero_ne_one hWitness
+      rw [h, map_zero] at hOBound
+      exact zero_ne_one hOBound
     | succ k ih =>
       rcases ih (by omega) with h | h | ⟨u, hu, hu1, hu0, π, hPiNe19, hPiLe2, hPiLt, hπ⟩
       · exact Or.inl h
@@ -164,12 +164,12 @@ theorem approx_unit_bound_of_iterated_step : DeriveApproxUnitBoundOrSep := by
       · left
         unfold DifferentialFieldPresentation.HasApproximateUnitBound
         exact ⟨u, hu1, Or.inl hle⟩
-      · have hMeanZero : placeVolumeSum X.D u' ≠ 0 := by
+      · have hDNe : placeVolumeSum X.D u' ≠ 0 := by
           intro h
           rw [h, map_zero] at hlt
           exact (not_lt.mpr zero_le) hlt
-        obtain ⟨π', h0, h1, h2, h3⟩ := exists_strict_factor_for_succ_pow hPiNe19 hPiLe2 hPiLt hπ hMeanZero hlt
-        refine Or.inr (Or.inr ⟨u', ?_, hUnitLe, hMeanZero, π', h0, h1, fun _ => h2, h3⟩)
+        obtain ⟨π', h0, h1, h2, h3⟩ := exists_strict_factor_for_succ_pow hPiNe19 hPiLe2 hPiLt hπ hDNe hlt
+        refine Or.inr (Or.inr ⟨u', ?_, hUnitLe, hDNe, π', h0, h1, fun _ => h2, h3⟩)
         rw [Function.iterate_succ_apply']
         exact hu'
       · refine Or.inr (Or.inl (bounded_valuation_separation_mono X ?_ hsep))

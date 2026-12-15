@@ -43,12 +43,12 @@ theorem reduction_main (A : AbelianVariety3 F) : ∃ (g : ℕ) (e : OpenPartialH
   obtain ⟨S, _, _, n, _, _, _, θ, _, o, ho⟩ := exists_standard_etale_identity_chart A
   obtain ⟨t, e₀, a1, a2, a3, hMulLeftLe⟩ := exists_standard_etale_coordinates (n := n) o
   have prodB : e₀ o = 0 := funext fun l => by simp [a2]
-  have b1 : e₀.symm 0 = o := by rw [← prodB, e₀.left_inv a1]
-  obtain ⟨e, e1, e2, e3⟩ : ∃ e : OpenPartialHomeomorph (affineSpecOver F ℂ ⟶ A.X) (Fin n → ℂ), 1 ∈ e.source ∧
+  have hSymmZero : e₀.symm 0 = o := by rw [← prodB, e₀.left_inv a1]
+  obtain ⟨e, e1, e2, hChart⟩ : ∃ e : OpenPartialHomeomorph (affineSpecOver F ℂ ⟶ A.X) (Fin n → ℂ), 1 ∈ e.source ∧
       (∀ w, e (translateWitt w ≫ θ) = e₀ w) ∧ ∀ x, e.symm x = translateWitt (e₀.symm x) ≫ θ :=
     ⟨e₀.lift_openEmbedding (openEmbedding_affine_chart θ), ⟨o, a1, ho.symm⟩,
       fun _ => e₀.lift_openEmbedding_apply (openEmbedding_affine_chart θ), fun _ => rfl⟩
-  have hAnalytic2 : ∀ {V T : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] [CommRing T] [Algebra F T]
+  have hGeneral : ∀ {V T : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] [CommRing T] [Algebra F T]
       (h : affineSpecOver F T ⟶ A.X) (Z : V → T →ₐ[F] ℂ), (∀ s, AnalyticAt ℂ (fun x => Z x s) 0) →
       translateWitt (Z 0) ≫ h = 1 → AnalyticAt ℂ (fun x => e (translateWitt (Z x) ≫ h)) 0 := by
     intro V T _ _ _ _ h Z hDataZ h1
@@ -59,9 +59,9 @@ theorem reduction_main (A : AbelianVariety3 F) : ∃ (g : ℕ) (e : OpenPartialH
     obtain ⟨w, h3, h4⟩ := h2 _ hx
     rw [h3, e2, a2, h4]; rfl
   have hc : IsChart2 e := ⟨e1, by rw [ho, e2, prodB], by
-    simp only [e3, mul_affine_points]
-    refine hAnalytic2 _ (fun x : (Fin n → ℂ) × (Fin n → ℂ) => productMap (e₀.symm x.1) (e₀.symm x.2))
-      (fun s => ?_) (by rw [← mul_affine_points, Prod.fst_zero, Prod.snd_zero, b1, ← ho, _root_.mul_one])
+    simp only [hChart, mul_affine_points]
+    refine hGeneral _ (fun x : (Fin n → ℂ) × (Fin n → ℂ) => productMap (e₀.symm x.1) (e₀.symm x.2))
+      (fun s => ?_) (by rw [← mul_affine_points, Prod.fst_zero, Prod.snd_zero, hSymmZero, ← ho, _root_.mul_one])
     induction s using TensorProduct.induction_on with
     | zero => simpa using analyticAt_const
     | tmul a b =>
@@ -94,8 +94,8 @@ theorem reduction_main (A : AbelianVariety3 F) : ∃ (g : ℕ) (e : OpenPartialH
     refine ⟨Over.homMk Q ?_, (hφ _).symm.trans (Over.OverMorphism.ext hQ)⟩
     rw [← Over.w φ, ← Over.w P]
     exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ A.X.hom) hQ)
-  · simp only [e3, Category.assoc]
-    exact (hAnalytic2 _ _ a3 (by rw [b1, ← Category.assoc, ← ho, one_comp])).differentiableAt
+  · simp only [hChart, Category.assoc]
+    exact (hGeneral _ _ a3 (by rw [hSymmZero, ← Category.assoc, ← ho, one_comp])).differentiableAt
   · have h0 : ∀ P : affineSpecOver F ℂ ⟶ A.X, hasCompatibleGaloisLift P ≫ A.X.hom = specMapOfRingHom (algebraMap F ℂ) := fun P => Over.w P
     have h1 : specMapOfRingHom ((starRingEnd ℂ).comp (algebraMap F ℂ)) = specMapOfRingHom (algebraMap F ℂ) := by
       rw [specMap_comp3, ← h0 1, ← Category.assoc, hc, h0, h0]
@@ -110,7 +110,7 @@ theorem reduction_main (A : AbelianVariety3 F) : ∃ (g : ℕ) (e : OpenPartialH
     · refine differentiableAt_id.congr_of_eventuallyEq ?_
       filter_upwards [prodB ▸ e₀.eventually_right_inverse' a1] with x hx
       funext l
-      rw [e3, h2, ← Category.assoc, ← specOverMap_comp, e2, Pi.star_apply, a2, id, ← congrFun hx l, a2,
+      rw [hChart, h2, ← Category.assoc, ← specOverMap_comp, e2, Pi.star_apply, a2, id, ← congrFun hx l, a2,
         star_sub]
       exact congrArg₂ (· - ·) (star_star _) (DFunLike.congr_fun h3 _)
 

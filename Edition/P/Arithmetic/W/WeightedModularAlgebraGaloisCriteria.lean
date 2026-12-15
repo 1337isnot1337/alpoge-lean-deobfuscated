@@ -9,7 +9,7 @@ public import P.Consequences.T.ThetaSeriesAndCyclotomicHeightEstimates
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults StatementData UpperHalfPlane Matrix CongruenceSubgroup
 open scoped MatrixGroups ModularForm Classical
@@ -78,4 +78,4 @@ def GaloisRelationsTransfer : Prop := GaloisConjugateRelations → GaloisConjuga
 
 def GaloisPointRelation : Prop := CosetProductInvariance → AdjoinSlashStable → InvariantEisensteinGeneration → GaloisConjugateEvaluation → ModularValueGaloisCompatibility
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

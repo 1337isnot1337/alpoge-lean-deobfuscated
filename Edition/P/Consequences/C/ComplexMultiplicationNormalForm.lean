@@ -32,18 +32,18 @@ private lemma exists_homothety_to_tau_lattice (L : PeriodPair) : ∃ (τ₀ : �
   have h₁ : L.ω₁ ≠ 0 := fun h => by simpa using hind 1 0 (by simp [h])
   have h₂ : L.ω₂ ≠ 0 := fun h => by simpa using hind 0 1 (by simp [h])
   have hr : (L.ω₂ / L.ω₁).im ≠ 0 := by
-    intro hMapAux4
-    have hTailBound : ((L.ω₂ / L.ω₁).re : ℂ) = L.ω₂ / L.ω₁ := Complex.ext (by simp) (by simp [hMapAux4])
+    intro hImPos11
+    have hRe7 : ((L.ω₂ / L.ω₁).re : ℂ) = L.ω₂ / L.ω₁ := Complex.ext (by simp) (by simp [hImPos11])
     have := hind (L.ω₂ / L.ω₁).re (-1) (by
-      rw [Complex.real_smul, hTailBound]
+      rw [Complex.real_smul, hRe7]
       field_simp
       simp)
     norm_num at this
   rcases hr.lt_or_gt with hneg | hpos
-  · have hMapAux4 : 0 < (L.ω₁ / L.ω₂).im := by
+  · have hImPos11 : 0 < (L.ω₁ / L.ω₂).im := by
       rw [← inv_div, Complex.inv_im]
       exact div_pos (neg_pos.2 hneg) (Complex.normSq_pos.2 (div_ne_zero h₂ h₁))
-    refine ⟨UpperHalfPlane.mk _ hMapAux4, L.ω₂⁻¹, inv_ne_zero h₂, fun z => ?_⟩
+    refine ⟨UpperHalfPlane.mk _ hImPos11, L.ω₂⁻¹, inv_ne_zero h₂, fun z => ?_⟩
     rw [← span_iff_mem_normalized_lattice _ h₂ (coe_mk _ _), PeriodPair.mem_lattice]
     exact ⟨fun ⟨m, n, h⟩ => ⟨n, m, by rw [← h]; ring⟩,
       fun ⟨m, n, h⟩ => ⟨n, m, by rw [← h]; ring⟩⟩
@@ -77,18 +77,18 @@ theorem exists_nonsquare_det_matrix_of_mult {L : PeriodPair} {γ : ℂ} (hγ : �
     rintro rfl
     exact hGammaBound12 p (by rw [← hp]; simp)
   have hD : 0 < -(b - p) ^ 2 - 4 * a * q := by
-    have hComposite : (a : ℂ) + b * τ₀ = τ₀ * (p + q * τ₀) := by
+    have hFixEq : (a : ℂ) + b * τ₀ = τ₀ * (p + q * τ₀) := by
       rw [← mul_one (a : ℂ), hab, ← hp]; ring
-    have hTailBound := congrArg Complex.re hComposite
-    have hMapAux4 := congrArg Complex.im hComposite
+    have hRe7 := congrArg Complex.re hFixEq
+    have hImPos11 := congrArg Complex.im hFixEq
     simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.intCast_re,
-      Complex.intCast_im, coe_re, coe_im, zero_mul, sub_zero, add_zero, zero_add] at hTailBound hMapAux4
+      Complex.intCast_im, coe_re, coe_im, zero_mul, sub_zero, add_zero, zero_add] at hRe7 hImPos11
     have hy := τ₀.im_pos
     have hx : (b - p : ℝ) = 2 * q * τ₀.re := by
-      have : ((b - p : ℝ) - 2 * q * τ₀.re) * τ₀.im = 0 := by linear_combination hMapAux4
+      have : ((b - p : ℝ) - 2 * q * τ₀.re) * τ₀.im = 0 := by linear_combination hImPos11
       linarith [(mul_eq_zero.1 this).resolve_right hy.ne']
     have key : (-(b - p) ^ 2 - 4 * a * q : ℝ) = 4 * q ^ 2 * τ₀.im ^ 2 := by
-      linear_combination (-4 * q) * hTailBound - ((b - p : ℝ) - 2 * q * τ₀.re) * hx
+      linear_combination (-4 * q) * hRe7 - ((b - p : ℝ) - 2 * q * τ₀.re) * hx
     have hq' : (0 : ℝ) < (q : ℝ) ^ 2 := by positivity
     have : (0 : ℝ) < -(b - p) ^ 2 - 4 * a * q := by rw [key]; positivity
     exact_mod_cast this

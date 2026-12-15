@@ -75,17 +75,17 @@ private theorem squarefree_tail_univariateEmbed (f : ℤ[X]) (hf : UniformLargeS
   intro η hη δ hδ
   obtain ⟨z, X₀, hX⟩ := hf (η / 2) (by positivity) δ hδ
   refine ⟨z, max X₀ 2, fun X hX' a b hab => ?_⟩
-  obtain ⟨ha, hb, hValid2⟩ := hab 0
+  obtain ⟨ha, hb, hBound⟩ := hab 0
   have hX2 : 2 ≤ X := le_trans (le_max_right _ _) hX'
-  have hXPowNonneg6 : 0 ≤ X ^ η := Real.rpow_nonneg (by linarith) _
-  have hba : 0 ≤ b 0 - a 0 := by exact_mod_cast le_trans hXPowNonneg6 hValid2
+  have hXPowNonneg : 0 ≤ X ^ η := Real.rpow_nonneg (by linarith) _
+  have hba : 0 ≤ b 0 - a 0 := by exact_mod_cast le_trans hXPowNonneg hBound
   set H : ℕ := (b 0 - (a 0 - 1)).toNat with hH
-  have hHAux11 : (H : ℤ) = b 0 - (a 0 - 1) := Int.toNat_of_nonneg (by omega)
+  have hHEq : (H : ℤ) = b 0 - (a 0 - 1) := Int.toNat_of_nonneg (by omega)
   have hHCastReal : (H : ℝ) = (b 0 : ℝ) - a 0 + 1 := by
-    have := congrArg (Int.cast : ℤ → ℝ) hHAux11
+    have := congrArg (Int.cast : ℤ → ℝ) hHEq
     push_cast at this
     linarith
-  have hPowBound8 : (X + 1) ^ (η / 2) ≤ X ^ η := by
+  have hSuccPowLe : (X + 1) ^ (η / 2) ≤ X ^ η := by
     have hsq : (X ^ 2) ^ (η / 2) = X ^ η := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith)]
       congr 1
@@ -93,9 +93,9 @@ private theorem squarefree_tail_univariateEmbed (f : ℤ[X]) (hf : UniformLargeS
       ring
     rw [← hsq]
     exact Real.rpow_le_rpow (by linarith) (by nlinarith) (by positivity)
-  have hCount := hX (X + 1) (by linarith [le_max_left X₀ 2]) (a 0 - 1) H
+  have hXApplied := hX (X + 1) (by linarith [le_max_left X₀ 2]) (a 0 - 1) H
     (by push_cast; linarith) (by push_cast; rw [hHCastReal]; linarith)
-    (by push_cast at hValid2; rw [hHCastReal]; linarith)
+    (by push_cast at hBound; rw [hHCastReal]; linarith)
   have hs : ∀ m, m ∈ Ioc (a 0 - 1) (a 0 - 1 + H) ↔ a 0 ≤ m ∧ m ≤ b 0 := by
     intro m
     simp only [Finset.mem_Ioc]
@@ -106,7 +106,7 @@ private theorem squarefree_tail_univariateEmbed (f : ℤ[X]) (hf : UniformLargeS
   unfold largePrimeSquareCount
   rw [card_filter_Icc_fin_one a b _ hs _ (fun m => ∃ p : ℕ, p.Prime ∧ z < p ∧ (p : ℤ) ^ 2 ∣ f.eval m)
     (fun x => by rw [eval_univariateEmbed]), hcard]
-  exact hCount
+  exact hXApplied
 
 private theorem eventually_scale_bounds3 (η X₀ : ℝ) (hη : 0 < η) :
     ∀ᶠ N : ℕ in atTop, X₀ ≤ 2 * (N : ℝ) ∧ (2 : ℝ) ^ (η / 2) + 1 ≤ (N : ℝ) ^ (η / 2) :=
@@ -119,26 +119,26 @@ private theorem box_density_of_univariateEmbed (f : ℤ[X]) (k : ℕ)
   intro η hη δ hδ
   obtain ⟨X₀, hX⟩ := hF (η / 2) (by positivity) δ hδ
   obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.1 (eventually_scale_bounds3 η X₀ hη)
-  refine ⟨N₀, fun N H hN hIndexBound hHN => ?_⟩
+  refine ⟨N₀, fun N H hN hHPos hHN => ?_⟩
   obtain ⟨hTwoPowBound, hPowLe⟩ := hN₀ N hN
-  have hHLeNReal : (H : ℝ) ≤ N := by exact_mod_cast hHN
-  have hNBound : (0 : ℝ) ≤ N := N.cast_nonneg
-  have htLower : 1 ≤ (N : ℝ) ^ (η / 2) := by
+  have hHLeN : (H : ℝ) ≤ N := by exact_mod_cast hHN
+  have hNNonneg : (0 : ℝ) ≤ N := N.cast_nonneg
+  have hOneLeNPow : 1 ≤ (N : ℝ) ^ (η / 2) := by
     have : (0 : ℝ) < 2 ^ (η / 2) := by positivity
     linarith
   have hsq : (N : ℝ) ^ η = (N : ℝ) ^ (η / 2) * (N : ℝ) ^ (η / 2) := by
-    rw [← Real.rpow_add' hNBound (by positivity)]
+    rw [← Real.rpow_add' hNNonneg (by positivity)]
     ring_nf
   have hmul : (2 * (N : ℝ)) ^ (η / 2) = (2 : ℝ) ^ (η / 2) * (N : ℝ) ^ (η / 2) :=
-    Real.mul_rpow (by norm_num) hNBound
-  have hIntegralBound5 : AdmissibleBox (2 * (N : ℝ)) (η / 2) (fun _ : Fin 1 => (N : ℤ) + 1)
+    Real.mul_rpow (by norm_num) hNNonneg
+  have hCountBound : AdmissibleBox (2 * (N : ℝ)) (η / 2) (fun _ : Fin 1 => (N : ℤ) + 1)
       (fun _ : Fin 1 => (N : ℤ) + H) := by
     intro i
     refine ⟨by push_cast; linarith, by push_cast; linarith, ?_⟩
     push_cast
     rw [hmul]
     nlinarith [mul_le_mul_of_nonneg_right hPowLe (by linarith : (0 : ℝ) ≤ (N : ℝ) ^ (η / 2))]
-  have key := hX (2 * N) hTwoPowBound _ _ hIntegralBound5
+  have key := hX (2 * N) hTwoPowBound _ _ hCountBound
   have hs : ∀ m, m ∈ Ioc (N : ℤ) (N + H) ↔
       (fun _ : Fin 1 => (N : ℤ) + 1) 0 ≤ m ∧ m ≤ (fun _ : Fin 1 => (N : ℤ) + H) 0 := by
     intro m

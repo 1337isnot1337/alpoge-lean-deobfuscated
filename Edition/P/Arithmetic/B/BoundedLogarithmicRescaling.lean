@@ -19,9 +19,9 @@ theorem exists_bounded_rescaling_exponent : boundedIntegerRescaling := by
     exact hR
   have hfl := Int.floor_le y
   have hlt := Int.lt_floor_add_one y
-  have hPowBound8 : 0 < s ^ (-⌊y⌋) := zpow_pos hs _
-  have hlog : Real.log (x * s ^ (-⌊y⌋)) = Real.log x - ⌊y⌋ * Real.log s := by
-    rw [Real.log_mul hx.ne' hPowBound8.ne', Real.log_zpow]
+  have hPowPos : 0 < s ^ (-⌊y⌋) := zpow_pos hs _
+  have hLogEq : Real.log (x * s ^ (-⌊y⌋)) = Real.log x - ⌊y⌋ * Real.log s := by
+    rw [Real.log_mul hx.ne' hPowPos.ne', Real.log_zpow]
     push_cast
     ring
   have hxy : Real.log x = y * Real.log s := by
@@ -31,9 +31,9 @@ theorem exists_bounded_rescaling_exponent : boundedIntegerRescaling := by
     constructor
     · exact Int.le_floor.mpr (by push_cast; linarith)
     · exact_mod_cast hfl.trans hyR.2
-  · rw [← Real.log_le_log_iff hs (mul_pos hx hPowBound8), hlog, hxy]
+  · rw [← Real.log_le_log_iff hs (mul_pos hx hPowPos), hLogEq, hxy]
     nlinarith
-  · rw [← Real.log_nonpos_iff (mul_pos hx hPowBound8).le, hlog, hxy]
+  · rw [← Real.log_nonpos_iff (mul_pos hx hPowPos).le, hLogEq, hxy]
     nlinarith
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

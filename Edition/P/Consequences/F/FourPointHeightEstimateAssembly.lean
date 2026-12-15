@@ -22,22 +22,20 @@ def UniformIdealHeightEstimate (G : ℕ → ℕ) : Prop := SubsetPlaceVojtaBound
 def DistinctPointProductHeightBound (G : ℕ → ℕ) : Prop :=
   ∀ (g : ℕ) (L : Type) [Field L] [NumberField L] (N : ℕ) (e : Fin N → L) (A : Finset (Fin N)),
     N ≤ g → (∀ a, ht (e a) ≤ g) → Set.InjOn e A → ∀ x : L, (∀ a ∈ A, x ≠ e a) →
-      ((A.card : ℝ) - 1) * ht x ≤ QuadraticModelGenusFormula.normalizedLogHeight
-          (PairHeightReductions2.restrictedReciprocalDifferences A e x) + G g
+      ((A.card : ℝ) - 1) * ht x ≤ QuadraticModelGenusFormula.normalizedLogHeight (PairHeightReductions2.restrictedReciprocalDifferences A e x) + G g
 
 def PointProductHeightReduction : Prop := ∀ G G', Lift G G' → LogHeightLeSumCoordinateHeights2 → DistinctPointProductHeightBound G'
 
 def DualNumberProductReduction : Prop :=
-  ∀ G G', Lift G G' → LogHeightLeSumCoordinateHeights2 → BoundedNonunitPrimeSupport → BoundedIntegralMinpolyMultiple G →
-      DistinctPointProductHeightBound G →
+  ∀ G G', Lift G G' → LogHeightLeSumCoordinateHeights2 → BoundedNonunitPrimeSupport → BoundedIntegralMinpolyMultiple G → DistinctPointProductHeightBound G →
     UniformIdealHeightEstimate G → TwoVariableHeightBound G'
 
 def TwentyPointConfigurationExists : Prop := ∃ g S p, TwentyPointConfiguration g S p
 
 theorem exceptional_mono {e e' : ℕ} {σ F : Type} [CommRing F] {t : σ → F} (h : Exceptional2 e t)
     (he : e ≤ e') : Exceptional2 e' t := by
-  obtain ⟨H, h₀, hb, hWitness⟩ := h
-  exact ⟨H, h₀, ⟨hb.1.trans he, hb.2.trans (Nat.pow_le_pow_right (by norm_num) he)⟩, hWitness⟩
+  obtain ⟨H, h₀, hb, hBound⟩ := h
+  exact ⟨H, h₀, ⟨hb.1.trans he, hb.2.trans (Nat.pow_le_pow_right (by norm_num) he)⟩, hBound⟩
 
 theorem uniform_ideal_height_of_envelope {B : ℕ → ℕ} {C : ℕ → ℕ → ℕ} (h : SubsetPlaceVojtaBound B C)
     {G : ℕ → ℕ} (hG : ∀ b, uniformParameterBound (fun e _ d _ => B e + C e d) b ≤ G b) : UniformIdealHeightEstimate G := by

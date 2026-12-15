@@ -33,8 +33,8 @@ theorem isIntegrallyClosed_of_etale2 (R S : Type) [CommRing R] [IsDomain R] [IsI
   induction y with
   | add a b ha hb =>
     obtain ⟨u, hu⟩ := ha
-    obtain ⟨v, hWitness⟩ := hb
-    exact ⟨u + v, by rw [map_add, map_add, hu, hWitness]; rfl⟩
+    obtain ⟨v, hv⟩ := hb
+    exact ⟨u + v, by rw [map_add, map_add, hu, hv]; rfl⟩
   | tmul s a =>
     obtain ⟨r, hr⟩ := IsIntegrallyClosed.algebraMap_eq_of_integral a.2
     refine ⟨r • s, ?_⟩
@@ -45,10 +45,10 @@ theorem isIntegrallyClosed_of_smooth (k B : Type) [Field k] [CommRing B] [IsDoma
     IsIntegrallyClosed B := by
   obtain ⟨s, hs, h⟩ := Algebra.Smooth.exists_span_eq_top_isStandardSmooth k B
   refine IsIntegrallyClosed.of_localization_maximal fun p _ hp => ?_
-  obtain ⟨t, ht, htPos2⟩ : ∃ t ∈ s, t ∉ p := by
+  obtain ⟨t, ht, htNotMem⟩ : ∃ t ∈ s, t ∉ p := by
     by_contra! z
     exact hp.ne_top (top_unique (hs.ge.trans (Ideal.span_le.2 z)))
-  have le : Submonoid.powers t ≤ p.primeCompl := Submonoid.powers_le.2 htPos2
+  have le : Submonoid.powers t ≤ p.primeCompl := Submonoid.powers_le.2 htNotMem
   have le' := le.trans p.primeCompl_le_nonZeroDivisors
   have : IsDomain (Localization.Away t) := IsLocalization.isDomain_localization le'
   obtain ⟨n, g, -, hg⟩ := RingHom.IsStandardSmooth.exists_etale_mvPolynomial (RingHom.isStandardSmooth_algebraMap.2 (h t ht))

@@ -18,7 +18,7 @@ theorem exists_small_modular_fraction {p : ℕ} [Fact p.Prime] (k : ZMod p) :
   set r := Nat.sqrt p
   have hp1 : 1 < p := (Fact.out : p.Prime).one_lt
   have hrp : r < p := Nat.sqrt_lt_self hp1
-  have hR5 : (r : ℤ) ^ 2 ≤ p := by exact_mod_cast Nat.sqrt_le' p
+  have hRSq : (r : ℤ) ^ 2 ≤ p := by exact_mod_cast Nat.sqrt_le' p
   have key : ∃ u v : ℤ, v ≠ 0 ∧ |u| ≤ r ∧ |v| ≤ r ∧ (v : ZMod p) * k = u := by
     have hcard : (Finset.univ : Finset (ZMod p)).card <
         (Finset.range (r + 1) ×ˢ Finset.range (r + 1)).card := by
@@ -41,15 +41,15 @@ theorem exists_small_modular_fraction {p : ℕ} [Fact p.Prime] (k : ZMod p) :
   have hu2 : u ^ 2 ≤ p := by
     have := pow_le_pow_left₀ (abs_nonneg u) hu 2
     rw [sq_abs] at this
-    exact this.trans hR5
-  have hVSpec3 : v ^ 2 ≤ p := by
+    exact this.trans hRSq
+  have hVSq : v ^ 2 ≤ p := by
     have := pow_le_pow_left₀ (abs_nonneg v) hv' 2
     rw [sq_abs] at this
-    exact this.trans hR5
+    exact this.trans hRSq
   rcases hWitness.lt_or_gt with hneg | hpos
   · refine ⟨-u, -v, neg_pos.mpr hneg, by rwa [neg_sq], by rwa [neg_sq], ?_⟩
     push_cast
     rw [neg_mul, h]
-  · exact ⟨u, v, hpos, hu2, hVSpec3, h⟩
+  · exact ⟨u, v, hpos, hu2, hVSq, h⟩
 
 end ArithmeticResults.DegreeTheory

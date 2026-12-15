@@ -24,23 +24,23 @@ theorem specialization_bound_of_height_bound (P : Pair) (m k : ℕ) {N : ℕ} (f
           m * P.truncCount2 y + (k + ε) * (logHeight y / d) + err (Real.log |(discr F : ℝ)|)) →
       P.SpecializationHeightBound m k U d ε err := by
   classical
-  obtain ⟨U, hSizeEstimate, hU⟩ := exists_model_avoiding_exceptional P f T hT e hq
+  obtain ⟨U, hUSpec, hU⟩ := exists_model_avoiding_exceptional P f T hT e hq
   refine ⟨U, fun d ε err H F _ _ hd φ => ?_⟩
   let g : Fin (P.M + 1) → U.A := fun i => ⟨P.x i, U.mapped_mem_singleton_field i⟩
-  have hVal2 (r : MvPolynomial (Fin (P.M + 1)) ℤ) : ((aeval g r : U.A) : P.K) = aeval P.x r := by
+  have hAevalCoe (r : MvPolynomial (Fin (P.M + 1)) ℤ) : ((aeval g r : U.A) : P.K) = aeval P.x r := by
     simpa [g] using
       DFunLike.congr_fun (comp_aeval g (U.A.val : U.A →ₐ[ℚ] P.K).toRingHom.toIntAlgHom) r
   have hφ (r : MvPolynomial (Fin (P.M + 1)) ℤ) : aeval (fun i => φ (g i)) r = φ (aeval g r) := by
     simpa using (DFunLike.congr_fun (comp_aeval g (φ : U.A →+* F).toIntAlgHom) r).symm
-  have hSmulCompat : (fun i => aeval (fun j => φ (g j)) (p i)) =
-      φ ⟨aeval P.x q, hSizeEstimate⟩ • fun i => φ ⟨f i, U.adjoinMem i⟩ := by
+  have hEvalSmul : (fun i => aeval (fun j => φ (g j)) (p i)) =
+      φ ⟨aeval P.x q, hUSpec⟩ • fun i => φ ⟨f i, U.adjoinMem i⟩ := by
     funext i
     rw [hφ, Pi.smul_apply, smul_eq_mul, ← map_mul]
     congr 1
     apply Subtype.ext
-    rw [hVal2, ← hp]
+    rw [hAevalCoe, ← hp]
     rfl
   have hy := H F (fun j => φ (g j)) hd (specialises_of_model_hom P U φ) (hU F φ).2
-  rwa [hSmulCompat, logHeight_smul_eq_logHeight _ (hU F φ).1] at hy
+  rwa [hEvalSmul, logHeight_smul_eq_logHeight _ (hU F φ).1] at hy
 
 end ArithmeticCore.EffectiveHeights.HeightBoundSpecialization

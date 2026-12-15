@@ -7,7 +7,7 @@ import P.Arithmetic.S.SquarefreeFormStageWeightParameters
 
 section
 
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 
 namespace InstanceSizeBounds
 

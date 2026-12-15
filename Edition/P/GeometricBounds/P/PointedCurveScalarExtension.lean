@@ -86,25 +86,25 @@ private lemma smooth_of_laurent_scalar_extension (ext : LaurentSubalgebraBaseCha
     simp [LaurentSeries.algebraMap_apply]
     ext n
     by_cases h : n = 0 <;> simp [h])
-  let jScaled : A →ₐ[F] A' := { j with commutes' := hc }
-  let ψ : L ⊗[F] A →ₐ[L] A' := Algebra.TensorProduct.productLeftAlgHom (Algebra.ofId L A') jScaled
+  let jAlgHom : A →ₐ[F] A' := { j with commutes' := hc }
+  let ψ : L ⊗[F] A →ₐ[L] A' := Algebra.TensorProduct.productLeftAlgHom (Algebra.ofId L A') jAlgHom
   obtain ⟨φ', hφ'⟩ := ((ext F L A).2 A' j hj).2 (L ⊗[F] A) Algebra.TensorProduct.includeRight.toRingHom fun c => by
     simp [Algebra.TensorProduct.algebraMap_apply]
   have h₁ : ψ.comp φ' = AlgHom.id L A' := by
     apply AlgHom.toLinearMap_injective
     refine LinearMap.ext_on hj.2 ?_
     rintro _ ⟨a, rfl⟩
-    simp [hφ', ψ, jScaled]
+    simp [hφ', ψ, jAlgHom]
   have h₂ : φ'.comp ψ = AlgHom.id L (L ⊗[F] A) := by
     apply AlgHom.toLinearMap_injective
     apply TensorProduct.AlgebraTensorModule.curry_injective
     ext
-    simp [ψ, jScaled, hφ']
+    simp [ψ, jAlgHom, hφ']
   exact Algebra.Smooth.of_equiv (AlgEquiv.ofAlgHom ψ φ' h₁ h₂)
 
 theorem pointed_curve_base_change_from_cells : PointedCurveBaseChangeFromCells := by
   intro _ ext F L _ _ _ g A A' j hj hA
-  obtain ⟨hOff2, hValEq, hGapLe⟩ := hA
+  obtain ⟨hEvalSmul, hValEq, hGapLe⟩ := hA
   refine ⟨smooth_of_laurent_scalar_extension ext hj, fun f hf => ?_, ?_⟩
   · obtain ⟨a, ha, h⟩ := (exists_order_iff_scalar_extension hj f.order).1 ⟨f, hf, rfl⟩
     exact h ▸ hValEq a ha

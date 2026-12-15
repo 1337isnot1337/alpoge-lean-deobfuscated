@@ -17,19 +17,19 @@ open Polynomial
 theorem abs_factor_coeff_le {A B f : ℤ[X]} (hf : f ≠ 0) (hAB : A * B = f) {e H : ℕ} (he : f.natDegree ≤ e)
     (hH : ∀ i, |f.coeff i| ≤ (H : ℤ)) (i : ℕ) : |A.coeff i| ≤ ((2 ^ e * (e + 1) * H : ℕ) : ℤ) := by
   set v := Int.castRingHom ℂ
-  have hWitness : Function.Injective v := Int.cast_injective
+  have hvInj : Function.Injective v := Int.cast_injective
   have hA : A ≠ 0 := by rintro rfl; exact hf (by simp [← hAB])
   have hB : B ≠ 0 := by rintro rfl; exact hf (by simp [← hAB])
-  have hCardLeM : 1 ≤ (B.map v).mahlerMeasure := by
+  have hMahlerOne : 1 ≤ (B.map v).mahlerMeasure := by
     apply one_le_mahlerMeasure_of_one_le_norm_leadingCoeff
-    rw [leadingCoeff_map_of_injective hWitness]
+    rw [leadingCoeff_map_of_injective hvInj]
     have : (1 : ℤ) ≤ |B.leadingCoeff| := Int.one_le_abs (leadingCoeff_ne_zero.mpr hB)
     simpa [v, Complex.norm_intCast] using (show (1 : ℝ) ≤ |(B.leadingCoeff : ℝ)| by exact_mod_cast this)
-  have h1 := norm_coeff_le_choose_mul_mahlerMeasure_of_one_le_mahlerMeasure i (A.map v) (B.map v) hCardLeM
-  rw [← Polynomial.map_mul, hAB, natDegree_map_eq_of_injective hWitness, coeff_map] at h1
+  have h1 := norm_coeff_le_choose_mul_mahlerMeasure_of_one_le_mahlerMeasure i (A.map v) (B.map v) hMahlerOne
+  rw [← Polynomial.map_mul, hAB, natDegree_map_eq_of_injective hvInj, coeff_map] at h1
   have hM : (f.map v).mahlerMeasure ≤ ((e + 1) * H : ℕ) := by
     refine (mahlerMeasure_le_sum_norm_coeff _).trans ?_
-    rw [Polynomial.sum_def, support_map_of_injective _ hWitness]
+    rw [Polynomial.sum_def, support_map_of_injective _ hvInj]
     calc ∑ n ∈ f.support, ‖(f.map v).coeff n‖ ≤ ∑ _n ∈ f.support, (H : ℝ) := by
           refine Finset.sum_le_sum fun n _ => ?_
           rw [coeff_map]
@@ -40,12 +40,12 @@ theorem abs_factor_coeff_le {A B f : ℤ[X]} (hf : f ≠ 0) (hAB : A * B = f) {e
           push_cast
           gcongr
           exact_mod_cast this
-  have hdeg : A.natDegree ≤ e := by
+  have hADeg : A.natDegree ≤ e := by
     have := natDegree_mul hA hB
     rw [hAB] at this
     omega
   have hch : (A.natDegree.choose i : ℝ) ≤ 2 ^ e := by
-    exact_mod_cast (Nat.choose_le_two_pow _ _).trans (Nat.pow_le_pow_right (by norm_num) hdeg)
+    exact_mod_cast (Nat.choose_le_two_pow _ _).trans (Nat.pow_le_pow_right (by norm_num) hADeg)
   have h2 : ‖(v (A.coeff i))‖ ≤ 2 ^ e * (((e + 1) * H : ℕ) : ℝ) :=
     h1.trans (mul_le_mul hch hM (mahlerMeasure_nonneg _) (by positivity))
   have h3 : |(A.coeff i : ℝ)| ≤ ((2 ^ e * (e + 1) * H : ℕ) : ℝ) := by

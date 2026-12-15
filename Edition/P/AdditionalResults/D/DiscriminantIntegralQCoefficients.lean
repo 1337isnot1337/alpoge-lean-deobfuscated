@@ -33,9 +33,9 @@ private lemma partial_product_coeff_stable {R : Type*} [CommRing R] {n N : ℕ} 
     have h1 : X ^ (n + 1) ∣ (1 - X ^ (i + 1) : R[X]) - 1 := by
       rw [sub_sub_cancel_left, dvd_neg]
       exact pow_dvd_pow X (by simp at hi; omega)
-    have hTwentyFour := sub_dvd_pow_sub_pow (1 - X ^ (i + 1) : R[X]) 1 24
-    rw [one_pow] at hTwentyFour
-    exact h1.trans hTwentyFour
+    have hSubDvdPowSub := sub_dvd_pow_sub_pow (1 - X ^ (i + 1) : R[X]) 1 24
+    rw [one_pow] at hSubDvdPowSub
+    exact h1.trans hSubDvdPowSub
   have htail : X ^ (n + 1) ∣ (∏ i ∈ Finset.Ico n N, (1 - X ^ (i + 1) : R[X]) ^ 24) - 1 :=
     Finset.prod_induction _ (fun p ↦ X ^ (n + 1) ∣ p - 1)
       (fun _ _ ha hb ↦ pow_X_dvd_mul_sub_one ha hb) (by simp) hfac
@@ -65,12 +65,12 @@ private lemma iteratedDeriv_eval_zero_eq_coeff (p : ℂ[X]) (k : ℕ) :
 private lemma partial_products_tendsto_locally :
     TendstoLocallyUniformlyOn (fun N q ↦ (discriminantPartialProduct ℂ N).eval q)
       (fun q ↦ q * ∏' i, (1 - q ^ (i + 1)) ^ 24) atTop (Metric.ball 0 1) := by
-  have hProdBound : TendstoLocallyUniformlyOn (fun N q ↦ ∏ i ∈ Finset.range N, (1 - q ^ (i + 1)))
+  have hProductTendsto : TendstoLocallyUniformlyOn (fun N q ↦ ∏ i ∈ Finset.range N, (1 - q ^ (i + 1)))
       (fun q ↦ ∏' i, (1 - q ^ (i + 1))) atTop (Metric.ball (0 : ℂ) 1) :=
     multipliableLocallyUniformlyOn_one_sub_pow.hasProdLocallyUniformlyOn
       |>.tendstoLocallyUniformlyOn_finsetRange
   have hcont := differentiableOn_tprod_one_sub_pow.continuousOn
-  have hPowBound8 : ∀ k : ℕ, TendstoLocallyUniformlyOn
+  have hProductPowTendsto : ∀ k : ℕ, TendstoLocallyUniformlyOn
       (fun N q ↦ (∏ i ∈ Finset.range N, (1 - q ^ (i + 1))) ^ k)
       (fun q ↦ (∏' i, (1 - q ^ (i + 1))) ^ k) atTop (Metric.ball (0 : ℂ) 1) := by
     intro k
@@ -80,11 +80,11 @@ private lemma partial_products_tendsto_locally :
         .of_forall fun _ _ _ ↦ by simpa using refl_mem_uniformity hu⟩
     | succ k ih =>
       simp only [pow_succ]
-      exact ih.fun_mul₀ hProdBound (hcont.pow k) hcont
-  have auxiliaryBlockCompatibility : TendstoLocallyUniformlyOn (fun (_ : ℕ) (q : ℂ) ↦ q) (fun q ↦ q) atTop
+      exact ih.fun_mul₀ hProductTendsto (hcont.pow k) hcont
+  have hIdentityTendsto : TendstoLocallyUniformlyOn (fun (_ : ℕ) (q : ℂ) ↦ q) (fun q ↦ q) atTop
       (Metric.ball (0 : ℂ) 1) :=
     fun _ hu _ _ ↦ ⟨_, self_mem_nhdsWithin, .of_forall fun _ _ _ ↦ refl_mem_uniformity hu⟩
-  refine ((auxiliaryBlockCompatibility.fun_mul₀ (hPowBound8 24) continuousOn_id (hcont.pow 24)).congr fun N q _ ↦ ?_).congr_right
+  refine ((hIdentityTendsto.fun_mul₀ (hProductPowTendsto 24) continuousOn_id (hcont.pow 24)).congr fun N q _ ↦ ?_).congr_right
     fun q hq ↦ ?_
   · simp [discriminantPartialProduct, eval_prod, Finset.prod_pow]
   · simp only

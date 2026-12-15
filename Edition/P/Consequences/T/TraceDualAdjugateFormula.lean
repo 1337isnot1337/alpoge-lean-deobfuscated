@@ -28,7 +28,7 @@ private lemma trace_basis_eq (𝓑 : IntegralBasisData k K) (a : Fin (𝓑.m + 1
     rw [𝓑.atZero, ← map_one (algebraMap k⟮𝓑.t⟯ K), Algebra.trace_algebraMap,
       Module.finrank_eq_card_basis 𝓑.ω]
     simp
-  · exact 𝓑.trace_pow_eq a h
+  · exact 𝓑.traceZero a h
 
 private lemma trace_basis_mul_basis (𝓑 : IntegralBasisData k K) (l c : Fin (𝓑.m + 1)) :
     Algebra.trace k⟮𝓑.t⟯ K (𝓑.ω l * 𝓑.ω c) =
@@ -51,7 +51,7 @@ private def dualCoordinateMatrix (𝓑 : IntegralBasisData k K) : Matrix (Fin (�
 private lemma table_mul_scaled_dual_eq_one (𝓑 : IntegralBasisData k K) :
     evaluatedTableMatrix 𝓑 * (((𝓑.m : k⟮𝓑.t⟯) + 1) • dualCoordinateMatrix 𝓑) = 1 := by
   ext l l'
-  have h := 𝓑.trace_dualBasis_mul l l'
+  have h := 𝓑.deltaBound l l'
   rw [dual_eq_sum_repr 𝓑 l', Finset.mul_sum, map_sum] at h
   simp_rw [mul_left_comm (𝓑.ω l), ← Algebra.smul_def, map_smul, trace_basis_mul_basis,
     smul_eq_mul] at h
@@ -71,13 +71,13 @@ public theorem trace_dual_adjugate_formula : DualBasisAdjugateFormula := by
   set T : Matrix (Fin (𝓑.m + 1)) (Fin (𝓑.m + 1)) k[X] := Matrix.of fun l l' => 𝓑.table l l' 0
     with hT
   have hmul := table_mul_scaled_dual_eq_one 𝓑
-  have hDetEval : (evaluatedTableMatrix 𝓑).det = aeval (AdjoinSimple.gen k 𝓑.t) T.det := by
+  have hDetEq : (evaluatedTableMatrix 𝓑).det = aeval (AdjoinSimple.gen k 𝓑.t) T.det := by
     rw [AlgHom.map_det]; rfl
-  have hDetAux4 : (evaluatedTableMatrix 𝓑).det ≠ 0 := by
+  have hDetNeZero : (evaluatedTableMatrix 𝓑).det ≠ 0 := by
     have := congrArg Matrix.det hmul
     rw [Matrix.det_mul, Matrix.det_one] at this
     exact left_ne_zero_of_mul_eq_one this
-  refine ⟨fun h => hDetAux4 (by rw [hDetEval, h, map_zero]), fun l' => ?_⟩
+  refine ⟨fun h => hDetNeZero (by rw [hDetEq, h, map_zero]), fun l' => ?_⟩
   have hadj : (evaluatedTableMatrix 𝓑).adjugate =
       (evaluatedTableMatrix 𝓑).det • (((𝓑.m : k⟮𝓑.t⟯) + 1) • dualCoordinateMatrix 𝓑) := by
     calc (evaluatedTableMatrix 𝓑).adjugate
@@ -96,7 +96,7 @@ public theorem trace_dual_adjugate_formula : DualBasisAdjugateFormula := by
   rw [dual_eq_sum_repr, Finset.mul_sum]
   refine Finset.sum_congr rfl fun c _ => ?_
   rw [← mul_assoc, aeval_eq_map_aeval_gen, aeval_eq_map_aeval_gen, ← map_mul, map_mul (aeval _),
-    aeval_C, hentry, ← hDetEval]
+    aeval_C, hentry, ← hDetEq]
   congr 2
   rw [map_inv₀, map_add, map_natCast, map_one]
   field_simp

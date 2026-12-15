@@ -139,14 +139,14 @@ theorem box_closure_properties : TwoEmbeddingInterpolation.Resultant3.BoxPolynom
 theorem generic_fiber_properties : TwoEmbeddingInterpolation.Resultant3.CurveFiberRootFacts := by
   intro L _ m SampleDomain x hPointProp
   classical
-  have hNonzero : TwoEmbeddingInterpolation.eval2 SampleDomain x ≠ 0 := map_eval_ne_zero hPointProp x
-  refine ⟨hNonzero, ?_, ?_⟩
+  have hValNe : TwoEmbeddingInterpolation.eval2 SampleDomain x ≠ 0 := map_eval_ne_zero hPointProp x
+  refine ⟨hValNe, ?_, ?_⟩
   · unfold TwoEmbeddingInterpolation.periodPoints2
     exact (Multiset.toFinset_card_le _).trans ((card_roots' _).trans natDegree_map_le)
   · intro y
     unfold TwoEmbeddingInterpolation.periodPoints2
     simp only [Multiset.mem_toFinset]
-    rw [mem_roots hNonzero, IsRoot.def]
+    rw [mem_roots hValNe, IsRoot.def]
     exact eval_map_eq_eval_eval x y SampleDomain ▸ Iff.rfl
 
 theorem grid_interpolation_properties : TwoEmbeddingInterpolation.Resultant3.ProductGridVanishing := by

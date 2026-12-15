@@ -68,13 +68,13 @@ theorem exists_two_sided_gram_bound (hG : GramExistenceAndDeterminantChange) {n 
   have hK : (1 : ℝ) ≤ ((n + 1).factorial : ℝ) := by
     exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero _)
   have hz : partner_orientation_spec (c 0) y importedIteratedJumpAckermannBound = z := by rw [hc 0, hzProp, one_mul]
-  have hzAux2 : normSq2 (fun i => v i * z) = ‖z‖ ^ 2 * normSq2 v := by
+  have hNormSqSmul : normSq2 (fun i => v i * z) = ‖z‖ ^ 2 * normSq2 v := by
     simp only [normSq2, norm_mul, mul_pow, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ => mul_comm _ _
   have hS : normSq2 y * normSq2 (columnMinor importedIteratedJumpAckermannBound) = ((n + 1).factorial : ℝ) * (normSq2 y * blockMinGram importedIteratedJumpAckermannBound) := by
     rw [← hfac]; ring
   have hy := normSq_nonneg11 y
-  have hEstimate2 : 0 ≤ blockMinGram importedIteratedJumpAckermannBound := by
+  have hNonneg : 0 ≤ blockMinGram importedIteratedJumpAckermannBound := by
     by_contra hneg
     have := mul_neg_of_pos_of_neg (by positivity : (0 : ℝ) < ((n + 1).factorial : ℝ))
       (not_le.mp hneg)
@@ -87,10 +87,10 @@ theorem exists_two_sided_gram_bound (hG : GramExistenceAndDeterminantChange) {n 
         (∑ p : Fin (M + 1) × (Fin (n + 1) → Fin Q), |B p.1 p.2|) * (‖z‖ ^ 2 * normSq2 v) := by
       rw [sq_norm_mul_minor_sq_norm, Finset.sum_mul]
       refine Finset.sum_le_sum fun p _ => (hB p.1 p.2).trans ?_
-      rw [hzAux2]
+      rw [hNormSqSmul]
       exact mul_le_mul_of_nonneg_right (le_abs_self _) hX
     calc normSq2 y * blockMinGram importedIteratedJumpAckermannBound ≤ ((n + 1).factorial : ℝ) * (normSq2 y * blockMinGram importedIteratedJumpAckermannBound) :=
-          le_mul_of_one_le_left (mul_nonneg hy hEstimate2) hK
+          le_mul_of_one_le_left (mul_nonneg hy hNonneg) hK
       _ = normSq2 y * normSq2 (columnMinor importedIteratedJumpAckermannBound) := hS.symm
       _ ≤ _ := h1
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_left _ _) hX
@@ -98,13 +98,13 @@ theorem exists_two_sided_gram_bound (hG : GramExistenceAndDeterminantChange) {n 
     have h2 : ‖z‖ ^ 2 * normSq2 v ≤
         (∑ i, ∑ p : Fin (M + 1) × (Fin (n + 1) → Fin Q), ‖c i p.1 p.2‖ ^ 2) *
           (normSq2 y * normSq2 (columnMinor importedIteratedJumpAckermannBound)) := by
-      rw [← hzAux2, hsum, Finset.sum_mul]
+      rw [← hNormSqSmul, hsum, Finset.sum_mul]
       exact Finset.sum_le_sum fun i _ => norm_sq_weighted_minor_sum_le (c i) y importedIteratedJumpAckermannBound
     calc ‖z‖ ^ 2 * normSq2 v ≤ _ := h2
       _ = ((∑ i, ∑ p : Fin (M + 1) × (Fin (n + 1) → Fin Q), ‖c i p.1 p.2‖ ^ 2) *
             ((n + 1).factorial : ℝ)) * (normSq2 y * blockMinGram importedIteratedJumpAckermannBound) := by
           rw [hS]; ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (mul_nonneg hy hEstimate2)
+      _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (mul_nonneg hy hNonneg)
 
 theorem exists_coeffs_of_mem_row_span {N R : ℕ} (σ : Fin R → Fin N → MvPolynomial (Fin N) ℂ)
     (y : ComplexVec N) {ι : Type} (B : ι → ComplexVec N) (hB : ∀ a, ∃ c, evalFieldCombination σ y c = B a) {V : ComplexVec N}

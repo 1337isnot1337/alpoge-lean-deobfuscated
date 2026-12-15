@@ -47,7 +47,7 @@ theorem volume_zero_set_eq_zero {g : ℕ} {f : (Fin g → ℂ) → ℂ} (hf : Di
       exact hz
     have hm : MeasurableSet {p : ℂ × (Fin g → ℂ) | f (Fin.cons p.1 p.2) ≠ 0} :=
       (isOpen_ne_fun hF.continuous continuous_const).measurableSet
-    have hProdBound : ∀ᵐ p ∂(volume : Measure ℂ).prod (volume : Measure (Fin g → ℂ)),
+    have hAeProd : ∀ᵐ p ∂(volume : Measure ℂ).prod (volume : Measure (Fin g → ℂ)),
         f (Fin.cons p.1 p.2) ≠ 0 := by
       rw [Measure.ae_prod_iff_ae_ae hm,
         Measure.ae_ae_comm (p := fun x w => f (Fin.cons x w) ≠ 0) hm]
@@ -58,7 +58,7 @@ theorem volume_zero_set_eq_zero {g : ℕ} {f : (Fin g → ℂ) → ℂ} (hf : Di
       exact ae_ne_zero_of_differentiable (u := fun x => f (Fin.cons x w))
         (hF.comp (differentiable_id.prodMk (differentiable_const w))) hw
     have h2 := (volume_preserving_piFinSuccAbove (fun _ : Fin (g + 1) => ℂ)
-      0).quasiMeasurePreserving.ae hProdBound
+      0).quasiMeasurePreserving.ae hAeProd
     rw [ae_iff] at h2
     simpa [MeasurableEquiv.piFinSuccAbove_apply, Fin.cons_self_tail] using h2
 

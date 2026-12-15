@@ -34,7 +34,7 @@ theorem computable_list_foldl3 {α β σ : Type*} [Primcodable α] [Primcodable 
     induction k with
     | zero => rfl
     | succ k ih => rw [Function.iterate_succ_apply', ← ih]
-  have hRatioLe5 : ∀ (l : List β) (s : σ),
+  have hIterate : ∀ (l : List β) (s : σ),
       (step a)^[l.length] (l, s) = ([], l.foldl (fun s b => h a (s, b)) s) := by
     intro l
     induction l with
@@ -42,7 +42,7 @@ theorem computable_list_foldl3 {α β σ : Type*} [Primcodable α] [Primcodable 
     | cons b l ih => intro s; rw [List.length_cons, Function.iterate_succ_apply]; exact ih _
   change (Nat.rec (motive := fun _ => List β × σ) (f a, g a) (fun _ IH => step a IH)
     (f a).length).2 = _
-  rw [key, hRatioLe5]
+  rw [key, hIterate]
 
 theorem computable_list_all {α β : Type*} [Primcodable α] [Primcodable β]
     {f : α → List β} {p : α → β → Bool} (hf : Computable f) (hp : Computable₂ p) :
@@ -141,9 +141,9 @@ theorem computable_decide_nodup : Computable fun l : List ℕ => decide l.Nodup 
 theorem primrec_id_of_encode_eq {α : Type*} (P Q : Primcodable α)
     (h : ∀ a, @Encodable.encode α P.toEncodable a = @Encodable.encode α Q.toEncodable a) :
     @Primrec α α P Q id := by
-  have auxiliaryBlockCompatibility := @Primrec.id α P
-  unfold Primrec at auxiliaryBlockCompatibility ⊢
-  refine auxiliaryBlockCompatibility.of_eq fun n => ?_
+  have hId := @Primrec.id α P
+  unfold Primrec at hId ⊢
+  refine hId.of_eq fun n => ?_
   cases @Encodable.decode α P.toEncodable n with
   | none => rfl
   | some a => exact congrArg Nat.succ (h a)

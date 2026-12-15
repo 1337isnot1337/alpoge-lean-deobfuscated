@@ -106,7 +106,7 @@ namespace ArithmeticCore.ImportedLogarithmicSpecialAck
 open BadPlaceScaling
 
 theorem vanishing_assembly : ProjectiveHeightTransferStep := by
-  intro hap exists_generators k K _ _ _ _ Y Δ p m e τ f q c hFiberSum hq ε hε
+  intro hap hExistsGens k K _ _ _ _ Y Δ p m e τ f q c hCoeffs hq ε hε
   by_cases hc : c = 0
   · refine ⟨1, 0, isHomogeneous_one _ _, by simp, fun d => ⟨0, fun F _ _ _ _ y hy _ => ?_⟩⟩
     have h0 : (fun i => aeval y (q i)) = 0 :=
@@ -114,33 +114,33 @@ theorem vanishing_assembly : ProjectiveHeightTransferStep := by
     rw [h0, Height.logHeight_zero, zero_mul, add_zero]
     exact mul_nonneg (mul_nonneg (by linarith) (Nat.cast_nonneg _)) (badLogConductor_nonneg Δ y)
   classical
-  obtain ⟨G₀, hG₀⟩ := hap k K Y Δ p m τ f hFiberSum ε hε
-  obtain ⟨G, g, hGPrime2, hGNe, hG⟩ := exists_generators k K Y (G₀ ∪ {c, c⁻¹} ∪ Finset.univ.image f)
-  refine ⟨G, g, hGPrime2, hGNe, fun d => ?_⟩
+  obtain ⟨G₀, hG₀⟩ := hap k K Y Δ p m τ f hCoeffs ε hε
+  obtain ⟨G, g, hGFinite, hGSpec, hG⟩ := hExistsGens k K Y (G₀ ∪ {c, c⁻¹} ∪ Finset.univ.image f)
+  refine ⟨G, g, hGFinite, hGSpec, fun d => ?_⟩
   obtain ⟨C, hC⟩ := hG₀ d
-  refine ⟨C, fun F _ _ _ hd y hy hYAlgOfSize => ?_⟩
-  obtain ⟨z, hzBound3, hSizeBound18, hzx⟩ := hG F y hy hYAlgOfSize
-  have hMemA : c ∈ z.A := hzBound3 c (by simp)
-  have hInvMem15 : c⁻¹ ∈ z.A := hzBound3 _ (by simp)
-  have hfA : ∀ i, f i ∈ z.A := fun i => hzBound3 _ (by simp)
+  refine ⟨C, fun F _ _ _ hd y hy hyMem => ?_⟩
+  obtain ⟨z, hzBound, hzVal, hzx⟩ := hG F y hy hyMem
+  have hcMem : c ∈ z.A := hzBound c (by simp)
+  have hInvMem15 : c⁻¹ ∈ z.A := hzBound _ (by simp)
+  have hfA : ∀ i, f i ∈ z.A := fun i => hzBound _ (by simp)
   have hxA : ∀ i, Y.x i ∈ z.A := fun i => (hzx i).1
   set t := y 0
-  have hYY : y = t • fun i => z.val (Y.x i) := funext fun i => (hzx i).2
+  have hyEq : y = t • fun i => z.val (Y.x i) := funext fun i => (hzx i).2
   have hTNeZero : t ≠ 0 := by
     intro h0
     apply hy.1
-    rw [hYY, h0, zero_smul]
-  have hInput5 : z.val c ≠ 0 := by
+    rw [hyEq, h0, zero_smul]
+  have hzcNe : z.val c ≠ 0 := by
     intro h
-    have hWitness := mem_and_val_mul z hMemA hInvMem15
+    have hWitness := mem_and_val_mul z hcMem hInvMem15
     rw [mul_inv_cancel₀ hc, val_one2, h, zero_mul] at hWitness
     exact one_ne_zero hWitness
-  have hEvalY : (fun i => aeval y (q i)) = (t ^ e * z.val c) • fun i => z.val (f i) := by
+  have hEvalEq : (fun i => aeval y (q i)) = (t ^ e * z.val c) • fun i => z.val (f i) := by
     funext i
-    rw [hYY, aeval_smul_of_homogeneous8 (hq i).1, ← (mem_and_val_aeval2 z hSizeBound18 Y.x hxA (q i)).2, (hq i).2,
-      mem_and_val_mul z hMemA (hfA i), Pi.smul_apply, smul_eq_mul, mul_assoc]
-  rw [hEvalY, Height.logHeight_smul_eq_logHeight _ (mul_ne_zero (pow_ne_zero _ hTNeZero) hInput5), hYY,
+    rw [hyEq, aeval_smul_of_homogeneous8 (hq i).1, ← (mem_and_val_aeval2 z hzVal Y.x hxA (q i)).2, (hq i).2,
+      mem_and_val_mul z hcMem (hfA i), Pi.smul_apply, smul_eq_mul, mul_assoc]
+  rw [hEvalEq, Height.logHeight_smul_eq_logHeight _ (mul_ne_zero (pow_ne_zero _ hTNeZero) hzcNe), hyEq,
     badLogConductor_smul Δ _ hTNeZero]
-  exact hC F hd z (fun a ha => hzBound3 a (by simp [ha])) hSizeBound18
+  exact hC F hd z (fun a ha => hzBound a (by simp [ha])) hzVal
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck

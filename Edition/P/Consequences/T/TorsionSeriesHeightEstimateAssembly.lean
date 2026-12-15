@@ -13,9 +13,9 @@ namespace ArithmeticResults
 open PowerSeries
 
 theorem torsion_estimate_of_series_and_height : AdaptedExpansionOfSlopeAndLift := by
-  intro hPeriod5 hHeightBound15 hLocalInput9 K _ _ p j₀ a b l θ T x₁ xL hp hFifth hπ hT h₁ hₗ hMeasure
-  obtain ⟨φ, hφ⟩ := hPeriod5 K p j₀ a b l θ T x₁ xL hp hFifth hπ hT h₁ hₗ hMeasure
-  exact ⟨coeff 1 φ, φ, hHeightBound15 K p j₀ a b l θ T x₁ xL φ hp hFifth hπ hT h₁ hₗ hMeasure hφ,
-    hLocalInput9 K p j₀ a b l θ T x₁ xL φ hp hFifth hπ hT h₁ hₗ hMeasure hφ, hφ.2⟩
+  intro hPeriod hHeightBound hLocalInput9 K _ _ p j₀ a b l θ T x₁ xLower hp hFifth hπ hT h₁ hₗ hMeasure
+  obtain ⟨φ, hφ⟩ := hPeriod K p j₀ a b l θ T x₁ xLower hp hFifth hπ hT h₁ hₗ hMeasure
+  exact ⟨coeff 1 φ, φ, hHeightBound K p j₀ a b l θ T x₁ xLower φ hp hFifth hπ hT h₁ hₗ hMeasure hφ,
+    hLocalInput9 K p j₀ a b l θ T x₁ xLower φ hp hFifth hπ hT h₁ hₗ hMeasure hφ, hφ.2⟩
 
 end ArithmeticResults

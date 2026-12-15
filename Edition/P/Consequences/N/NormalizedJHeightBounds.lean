@@ -102,14 +102,14 @@ private lemma exists_model_not_div_at_succ (W : WeierstrassCurve F) (hΔ : W.Δ 
 
 private lemma disc_order_eq_min_add_twelve_mul {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) :
     projectiveVanishingOrder v W.Δ = minDiscOrd2 v W + 12 * localScaleOrder v W := by
-  obtain ⟨W', hW', hMin2⟩ : ∃ W', IsModelAt2 v W W' ∧ ¬ DivAt2 v W'.Δ (minDiscOrd2 v W + 1) :=
+  obtain ⟨W', hW', hNotDiv⟩ : ∃ W', IsModelAt2 v W W' ∧ ¬ DivAt2 v W'.Δ (minDiscOrd2 v W + 1) :=
     Nat.sInf_mem (exists_model_not_div_at_succ v W hΔ)
   obtain ⟨⟨C, rfl⟩, hint⟩ := hW'
   have hu : ((C.u⁻¹ : Fˣ) : F) ≠ 0 := Units.ne_zero _
   have hDeltaNe12 : (C • W).Δ ≠ 0 := by
     rw [WeierstrassCurve.variableChange_Δ]
     exact mul_ne_zero (pow_ne_zero _ hu) hΔ
-  have hDiscOrd : 0 ≤ projectiveVanishingOrder v (C • W).Δ := by
+  have hDiscNonneg : 0 ≤ projectiveVanishingOrder v (C • W).Δ := by
     refine vanishingOrder_nonneg_of_divAt_zero v hDeltaNe12 ?_
     obtain ⟨h₁, h₂, h₃, h₄, h₆⟩ := hint
     have hmem : ∀ y : F, DivAt2 v y 0 → y ∈ (v.valuation F).integer := fun y h => by
@@ -122,8 +122,8 @@ private lemma disc_order_eq_min_add_twelve_mul {W : WeierstrassCurve F} (hΔ : W
     rw [Valuation.mem_integer_iff] at this
     simpa [DivAt2, ← hW, WeierstrassCurve.map_Δ] using this
   have hle : projectiveVanishingOrder v (C • W).Δ ≤ minDiscOrd2 v W := by
-    rw [divAt_iff_le_vanishingOrder v hDeltaNe12] at hMin2
-    push_cast at hMin2
+    rw [divAt_iff_le_vanishingOrder v hDeltaNe12] at hNotDiv
+    push_cast at hNotDiv
     omega
   have hMinLe : (minDiscOrd2 v W : ℤ) ≤ projectiveVanishingOrder v (C • W).Δ := by
     have hmem : (projectiveVanishingOrder v (C • W).Δ).toNat ∈
@@ -179,15 +179,15 @@ private lemma local_invariant_order_bounds {W : WeierstrassCurve F} (hΔ : W.Δ 
   have u₁ := min_order_le_order_sub v (pow_ne_zero 3 hc₄) (pow_ne_zero 2 hC6Ne4) (e₁ ▸ hk)
   rw [← e₁, projective_vanishing_order_mul2 v h1728 hΔ, projective_vanishing_order_pow, projective_vanishing_order_pow] at u₁
   have e₂ : W.c₄ ^ 3 - 1728 * W.Δ = W.c₆ ^ 2 := by linear_combination -e₁
-  have secondVolume := min_order_le_order_sub v (pow_ne_zero 3 hc₄) hk (e₂ ▸ pow_ne_zero 2 hC6Ne4)
-  rw [e₂, projective_vanishing_order_mul2 v h1728 hΔ, projective_vanishing_order_pow, projective_vanishing_order_pow] at secondVolume
+  have hNonsingular := min_order_le_order_sub v (pow_ne_zero 3 hc₄) hk (e₂ ▸ pow_ne_zero 2 hC6Ne4)
+  rw [e₂, projective_vanishing_order_mul2 v h1728 hΔ, projective_vanishing_order_pow, projective_vanishing_order_pow] at hNonsingular
   have e₃ : W.c₆ ^ 2 - -(1728 * W.Δ) = W.c₄ ^ 3 := by linear_combination e₁
   have u₃ := min_order_le_order_sub v (pow_ne_zero 2 hC6Ne4) (neg_ne_zero.2 hk)
     (e₃ ▸ pow_ne_zero 3 hc₄)
   rw [e₃, projectiveVanishingOrder_neg, projective_vanishing_order_mul2 v h1728 hΔ, projective_vanishing_order_pow, projective_vanishing_order_pow] at u₃
   unfold localCommonOrder adjustedC4Order adjustedC6Order
   rw [hJOrder2, hJSubOrder]
-  push_cast at u₁ secondVolume u₃ ⊢
+  push_cast at u₁ hNonsingular u₃ ⊢
   omega
 
 private lemma log_abs_norm_nonneg3 : 0 ≤ log (Ideal.absNorm v.asIdeal : ℝ) :=
@@ -278,7 +278,7 @@ theorem invariant_bounds_of_normalized_j : GlobalInvariantHeightComparisons := b
   have hx0 : x ≠ 0 := by
     rw [hxDef, jInv2]
     exact div_ne_zero (div_ne_zero (pow_ne_zero _ hc₄) hΔ) h1728
-  have hXTen : x - 1 ≠ 0 := by
+  have hXSubNe : x - 1 ≠ 0 := by
     rw [hxDef, jInv2, sub_ne_zero]
     intro h
     rw [div_div, div_eq_one_iff_eq (mul_ne_zero hΔ h1728)] at h
@@ -301,10 +301,10 @@ theorem invariant_bounds_of_normalized_j : GlobalInvariantHeightComparisons := b
       localCommonOrder v W = 0 ∧ projectiveVanishingOrder v x = 0 ∧ projectiveVanishingOrder v (x - 1) = 0 := by
     intro v hWitness
     simp only [hS4, Set.mem_union, Set.mem_ofPred_eq, not_or, not_not] at hWitness
-    obtain ⟨⟨⟨⟨⟨⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩, h₆⟩, hValDelta⟩, hValAux5⟩, hValSpec2⟩, hVal1728⟩ := hWitness
+    obtain ⟨⟨⟨⟨⟨⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩, h₆⟩, hValDelta⟩, hValAux⟩, hValSpec⟩, hVal1728⟩ := hWitness
     rw [valuation_eq_one_iff_order_eq_zero v hΔ] at hValDelta
-    rw [valuation_eq_one_iff_order_eq_zero v hc₄] at hValAux5
-    rw [valuation_eq_one_iff_order_eq_zero v hC6Ne4] at hValSpec2
+    rw [valuation_eq_one_iff_order_eq_zero v hc₄] at hValAux
+    rw [valuation_eq_one_iff_order_eq_zero v hC6Ne4] at hValSpec
     rw [valuation_eq_one_iff_order_eq_zero v h1728] at hVal1728
     have hn : minDiscOrd2 v W = 0 := by
       refine Nat.le_zero.1 (Nat.sInf_le ⟨W, ⟨⟨1, (one_smul _ _).symm⟩, h₁, h₂, h₃, h₄, h₆⟩, ?_⟩)
@@ -314,9 +314,9 @@ theorem invariant_bounds_of_normalized_j : GlobalInvariantHeightComparisons := b
       simp [localScaleOrder, hn, hValDelta]
     obtain ⟨hJOrder2, hJSubOrder⟩ := normalized_j_order_identities v hΔ hc₄ hC6Ne4
     refine ⟨hn, ?_, ?_, ?_, ?_, ?_⟩
-    · simp [adjustedC4Order, hs, hValAux5]
-    · simp [adjustedC6Order, hs, hValSpec2]
-    · simp [localCommonOrder, adjustedC4Order, adjustedC6Order, hs, hValAux5, hValSpec2, hn, hVal1728]
+    · simp [adjustedC4Order, hs, hValAux]
+    · simp [adjustedC6Order, hs, hValSpec]
+    · simp [localCommonOrder, adjustedC4Order, adjustedC6Order, hs, hValAux, hValSpec, hn, hVal1728]
     · rw [hJOrder2]
       omega
     · rw [hJSubOrder]
@@ -347,7 +347,7 @@ theorem invariant_bounds_of_normalized_j : GlobalInvariantHeightComparisons := b
       (g := fun v => max 0 (projectiveVanishingOrder v (x - 1))) (h := fun v => localCommonOrder v W)
       (fun v hWitness => by simp [(out v hWitness).2.2.1]) (fun v hWitness => by simp [(out v hWitness).2.2.2.2.2])
       (fun v hWitness => (out v hWitness).2.2.2.1) (fun v => (local_invariant_order_bounds v hΔ hc₄ hC6Ne4).2.2)
-    have hz := weighted_zero_sum_le_logHeight (F := F) hXTen
+    have hz := weighted_zero_sum_le_logHeight (F := F) hXSubNe
     have hsub := Height.logHeight₁_sub_le x (1 : F)
     rw [Height.logHeight₁_one, NumberField.totalWeight_eq_finrank] at hsub
     simp only [Int.cast_mul, Int.cast_ofNat, mul_assoc] at key

@@ -73,7 +73,7 @@ theorem coupled_separation_large_fibre_bound {ε κ : ℝ} {R₀ : ℕ} {P : Fin
       fun x => x.1.1 - x.2.1 ∉ valuationSubgroup q k ∧ R₀ ≤ σ.hRep4 C x.1.1 x.1.2.2 := by
   have hμ := ResiduePredictionCopyBound.triple_law_is_probability2 hst.1.2.1 hB hC
   set ν := (σ.extendedGroupLaw B C).copyFiltration fun ω => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1) with hν
-  have hMapSpec8 := ResiduePredictionCopyBound.conditional_copy_weight_nonneg (σ.extendedGroupLaw B C) hμ fun ω => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1)
+  have hWeightNonneg := ResiduePredictionCopyBound.conditional_copy_weight_nonneg (σ.extendedGroupLaw B C) hμ fun ω => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1)
   let good : K → Prop := fun a => a ∈ σ.A' ∧ a ∉ σ.badLocus B C R₀
   have hg0 := ConditionalCopyFibreCounting.copy_prob_le_twice_of_half_density σ.A' B C (fun p : K × K => (p.1 + p.2, localBallFamily P σ.n p.1))
     (fun a (_ : K) a' (_ : K) => a - a' ∉ valuationSubgroup q k) (fun a c => R₀ ≤ σ.hRep4 C a c) good
@@ -83,14 +83,14 @@ theorem coupled_separation_large_fibre_bound {ε κ : ℝ} {R₀ : ℕ} {P : Fin
       ext; simp)
   have hg : ν.hProb2 (fun x => x.1.1 - x.2.1 ∉ valuationSubgroup q k ∧ good x.1.1) ≤
       2 * ν.hProb2 (fun x => x.1.1 - x.2.1 ∉ valuationSubgroup q k ∧ R₀ ≤ σ.hRep4 C x.1.1 x.1.2.2) := hg0
-  have hsplit := prob_le_inter_add_compl ν hMapSpec8 (fun x => x.1.1 - x.2.1 ∉ valuationSubgroup q k) (fun x => good x.1.1)
-  have hBadCard : ν.hProb2 (fun x => ¬ good x.1.1) ≤ #(σ.badLocus B C R₀) / #σ.A' := by
+  have hsplit := prob_le_inter_add_compl ν hWeightNonneg (fun x => x.1.1 - x.2.1 ∉ valuationSubgroup q k) (fun x => good x.1.1)
+  have hProbBad : ν.hProb2 (fun x => ¬ good x.1.1) ≤ #(σ.badLocus B C R₀) / #σ.A' := by
     rw [hν, DistributionIdentities.coupling_fst_prob (σ.extendedGroupLaw B C) _ hμ (fun ω => ¬ good ω.1)]
     rw [← uniform_triple_fst_mem_prob σ.A' B C (σ.badLocus B C R₀) (filter_subset _ _) hB hC]
     refine ResiduePredictionCopyBound.prob_mono_on_support2 _ hμ.1 fun ω hω h => ?_
-    have hOmega : ω.1 ∈ σ.A' := by simpa [SumProductState.extendedGroupLaw, FiniteDistribution.uniform2, mem_product] using (mem_product.1 hω).1
+    have hMemA : ω.1 ∈ σ.A' := by simpa [SumProductState.extendedGroupLaw, FiniteDistribution.uniform2, mem_product] using (mem_product.1 hω).1
     by_contra hb
-    exact h ⟨hOmega, hb⟩
+    exact h ⟨hMemA, hb⟩
   have hA : (0 : ℝ) < #σ.A' := by exact_mod_cast hst.1.2.1.card_pos
   have hlt : (#(σ.badLocus B C R₀) : ℝ) / #σ.A' < κ / 2 := by
     rw [div_lt_iff₀ hA]; exact hst.2.2.1

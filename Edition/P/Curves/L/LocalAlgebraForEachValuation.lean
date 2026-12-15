@@ -32,13 +32,13 @@ theorem one_le_order_of_valuation_lt_one2 (hPl : FieldProperties) {k L : Type} [
 end component_germ_exists
 
 theorem component_germ_exists : ReducedPoleDivisorOfDegreeTheory := by
-  intro hPl hGDivE _ hGAux2 hExpandEq hScoreEq M Γ ψ hψ
+  intro hPl hPlSecond _ hPlFourth hExpandEq hPlLast M Γ ψ hψ
   classical
   have hA : ∀ Q : ValuationSubring Γ.L, ∃ A : Subalgebra M.O M.K,
       Over M.residueField4 Q → IsComponentGerm Γ Q A := by
     intro Q
     by_cases h : Over M.residueField4 Q
-    · obtain ⟨A, hA⟩ := hGAux2 M Γ Q h
+    · obtain ⟨A, hA⟩ := hPlFourth M Γ Q h
       exact ⟨A, fun _ => hA⟩
     · exact ⟨⊥, fun h' => (h h').elim⟩
   choose A hA using hA
@@ -46,12 +46,12 @@ theorem component_germ_exists : ReducedPoleDivisorOfDegreeTheory := by
       GeneratesPoleIdeal ψ (A Q) t.1 ∧ Γ.V.valuation t.1 = 1 := by
     intro Q
     by_cases h : Over M.residueField4 Q
-    · obtain ⟨⟨t, hTMem⟩, imported_bound_spec⟩ := hExpandEq M Γ Q (A Q) ψ (hA Q h) hψ
-      have h1 := (imported_bound_spec t hTMem).1
-      exact ⟨⟨t, (Γ.V.valuation_le_one_iff t).1 h1.le⟩, fun _ => ⟨hTMem, h1⟩⟩
+    · obtain ⟨⟨t, htSpec⟩, hTSnd⟩ := hExpandEq M Γ Q (A Q) ψ (hA Q h) hψ
+      have h1 := (hTSnd t htSpec).1
+      exact ⟨⟨t, (Γ.V.valuation_le_one_iff t).1 h1.le⟩, fun _ => ⟨htSpec, h1⟩⟩
     · exact ⟨1, fun h' => (h h').elim⟩
   choose t ht using ht
-  have hNonzero : ∀ Q, Over M.residueField4 Q → Γ.ρ (t Q) ≠ 0 := by
+  have hRhoNe : ∀ Q, Over M.residueField4 Q → Γ.ρ (t Q) ≠ 0 := by
     intro Q hQ
     have hu : IsUnit (t Q) := (Γ.V.valuation_eq_one_iff (t Q)).2 (ht Q hQ).2
     exact (hu.map Γ.ρ).ne_zero
@@ -61,7 +61,7 @@ theorem component_germ_exists : ReducedPoleDivisorOfDegreeTheory := by
     have : Γ.ρ (t Q) ∈ Γ.ρ '' {f : Γ.V | f.1 ∈ A Q} := ⟨t Q, (ht Q hQ).1.1, rfl⟩
     rw [h] at this
     exact this
-  have h1 := (hGDivE M Γ).2.1
+  have h1 := (hPlSecond M Γ).2.1
   set T : Set (ValuationSubring Γ.L) :=
     {Q | Over M.residueField4 Q ∧ Q.valuation (Γ.ρ (t Q)) < 1} with hTDef
   have hbound : ∀ s : Finset (ValuationSubring Γ.L), (s : Set _) ⊆ T →
@@ -74,12 +74,12 @@ theorem component_germ_exists : ReducedPoleDivisorOfDegreeTheory := by
       rw [← (hA i.1 (hs i.2).1).image, ← (hA j.1 (hs j.2).1).image]
       simp only at hij
       rw [hij]
-    have hD := hScoreEq M s (fun _ => Γ) (fun i => i.1) (fun i => A i.1) ψ
+    have hD := hPlLast M s (fun _ => Γ) (fun i => i.1) (fun i => A i.1) ψ
       (fun i => hA i.1 (hs i.2).1) hinj hψ (fun i => t i.1) (fun i => (ht i.1 (hs i.2).1).1)
     refine le_trans ?_ hD
     calc s.card = ∑ _i : s, 1 := by simp
       _ ≤ _ := Finset.sum_le_sum fun i _ =>
-        component_germ_exists.one_le_order_of_valuation_lt_one2              hPl h1 i.1 (hs i.2).1 _ (hNonzero _ (hs i.2).1) (hs i.2).2
+        component_germ_exists.one_le_order_of_valuation_lt_one2              hPl h1 i.1 (hs i.2).1 _ (hRhoNe _ (hs i.2).1) (hs i.2).2
   have hfin : T.Finite := by
     by_contra hinf
     obtain ⟨s, hs, hcard⟩ := Set.Infinite.exists_subset_card_eq hinf
@@ -90,7 +90,7 @@ theorem component_germ_exists : ReducedPoleDivisorOfDegreeTheory := by
   · intro Q hQ
     exact ((Set.Finite.mem_toFinset hfin).1 hQ).1
   · intro Q hQ
-    refine ⟨hNonzero Q hQ, hmem Q hQ, ?_⟩
+    refine ⟨hRhoNe Q hQ, hmem Q hQ, ?_⟩
     rw [Set.Finite.mem_toFinset]
     exact ⟨fun h => ⟨hQ, h⟩, fun h => h.2⟩
 

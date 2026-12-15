@@ -36,7 +36,7 @@ theorem exists_finset_bounded_polynomials2 (σ : Type) [Fintype σ] (g : ℕ) : 
     simp only [F, coeff_sum, coeff_monomial]
     by_cases hm : ∃ e, mono e = m
     · obtain ⟨e, rfl⟩ := hm
-      rw [Finset.sum_eq_single e (fun e' _ heBound2 => ite_eq_right fun h => heBound2 (hmono h)) (fun h => absurd (Finset.mem_univ e) h),
+      rw [Finset.sum_eq_single e (fun e' _ hNeE => ite_eq_right fun h => hNeE (hmono h)) (fun h => absurd (Finset.mem_univ e) h),
         ite_eq_left rfl]
     · rw [Finset.sum_eq_zero fun e _ => ite_eq_right fun h => hm ⟨e, h⟩]
       by_contra h0

@@ -165,7 +165,7 @@ theorem MultiCone.exists_defining_polynomials (h : MultiCone U f) : ∃ S : Fins
     (fun (a : E × (J → ℂ)) (x : Σ j, ι j) => a.2 x.1 * f x.1 a.1 x.2) {a | a.1 ∈ U}
   refine ⟨S, fun P hP => ⟨fun hM => ?_, ?_⟩⟩
   · choose x hx using fun j => Function.ne_iff.1 (hP j)
-    have hWitness : (fun y : ∀ j, ι j => ∏ j, P j (y j)) ≠ 0 := fun h0 =>
+    have hProdNe : (fun y : ∀ j, ι j => ∏ j, P j (y j)) ≠ 0 := fun h0 =>
       Finset.prod_ne_zero_iff.2 (fun j _ => hx j) (congrFun h0 x)
     have key : ∀ (z : (Σ j, ι j) → ℂ) (Q : MvPolynomial (∀ j, ι j) ℂ),
         eval₂ (RingHom.id ℂ) z (bind₁ (fun y : ∀ j, ι j => ∏ j, X ⟨j, y j⟩) Q) =
@@ -173,7 +173,7 @@ theorem MultiCone.exists_defining_polynomials (h : MultiCone U f) : ∃ S : Fins
       have := eval₂Hom_bind₁ (RingHom.id ℂ) z (fun y : ∀ j, ι j => ∏ j, X ⟨j, y j⟩) Q
       simp only [map_prod, eval₂Hom_X'] at this
       exact this
-    obtain ⟨u, hu, c, hc⟩ := (productCone h).exists_defining_polynomials hWitness fun Q hQ => by
+    obtain ⟨u, hu, c, hc⟩ := (productCone h).exists_defining_polynomials hProdNe fun Q hQ => by
       have := (hS _).1 (hM fun _ => 1) (bind₁ (fun y : ∀ j, ι j => ∏ j, X ⟨j, y j⟩) Q)
         fun a ha => by
           rw [key, ← hQ a.1 ha (∏ j, a.2 j)]
@@ -259,7 +259,7 @@ theorem VanishesOnScalings.curve_valuation_ratio_cases (hAnalytic2 : ∀ j, Anal
   obtain ⟨S₀, hS⟩ := exists_finset_defining_closure e
     (fun (a : E × (J → ℂ)) (x : Σ j, ι j) => a.2 x.1 * f x.1 a.1 x.2) {a | a.1 ∈ U}
   choose N r hN hr using fun m : MvPolynomial (Σ j, ι j) AlgNumbers => exists_integral_multiple2 m
-  have hDataZ : ∀ P : ∀ j, ι j → ℂ, VanishesOnScalings (e.comp (algebraMap AlgebraicIntegers AlgNumbers)) (S₀.image r) P ↔ VanishesOnScalings e S₀ P := by
+  have hSetIff : ∀ P : ∀ j, ι j → ℂ, VanishesOnScalings (e.comp (algebraMap AlgebraicIntegers AlgNumbers)) (S₀.image r) P ↔ VanishesOnScalings e S₀ P := by
     intro P
     refine forall_congr' fun c => ?_
     rw [Finset.forall_mem_image]
@@ -267,7 +267,7 @@ theorem VanishesOnScalings.curve_valuation_ratio_cases (hAnalytic2 : ∀ j, Anal
     rw [← eval₂_map, hr, eval₂_mul, eval₂_C, map_intCast]
     simp [hN m]
   refine ⟨S₀.image r, fun P hP => ?_⟩
-  rw [hDataZ]
+  rw [hSetIff]
   constructor
   · intro hM
     refine (h P hP).1 fun c m hm => ?_

@@ -48,19 +48,18 @@ theorem vanishingOrder_natCast_of_dvd_pow {n m k : ℕ} (hn : (n : 𝓞 F) ∉ v
   rw [← map_natCast (algebraMap (𝓞 F) F) m, HeightOneSpectrum.valuation_of_algebraMap,
     HeightOneSpectrum.intValuation_eq_one_iff.2 hm', WithZero.log_one, neg_zero]
 
-theorem one_le_vanishingOrder_natCast {n : ℕ} (hnNonneg : n ≠ 0) (hn : (n : 𝓞 F) ∈ v.asIdeal) :
+theorem one_le_vanishingOrder_natCast {n : ℕ} (hnNe6 : n ≠ 0) (hn : (n : 𝓞 F) ∈ v.asIdeal) :
     1 ≤ projectiveVanishingOrder v (n : F) := by
-  have hZeroAux2 : (n : 𝓞 F) ≠ 0 := Nat.cast_ne_zero.2 hnNonneg
+  have hCastNNeZero : (n : 𝓞 F) ≠ 0 := Nat.cast_ne_zero.2 hnNe6
   have hlt : v.intValuation (n : 𝓞 F) < 1 := (v.intValuation_lt_one_iff_mem _).2 hn
-  have hNonzero : v.intValuation (n : 𝓞 F) ≠ 0 := v.intValuation_ne_zero _ hZeroAux2
-  have hlog : WithZero.log (v.intValuation (n : 𝓞 F)) < 0 :=
-    (WithZero.log_lt_iff_lt_exp hNonzero).2 (by rwa [WithZero.exp_zero])
+  have hValNNeZero : v.intValuation (n : 𝓞 F) ≠ 0 := v.intValuation_ne_zero _ hCastNNeZero
+  have hLogValNNeg : WithZero.log (v.intValuation (n : 𝓞 F)) < 0 :=
+    (WithZero.log_lt_iff_lt_exp hValNNeZero).2 (by rwa [WithZero.exp_zero])
   unfold projectiveVanishingOrder
   rw [← map_natCast (algebraMap (𝓞 F) F) n, HeightOneSpectrum.valuation_of_algebraMap]
   omega
 
-theorem vanishingOrder_sub_one_of_neg {x : F} (hx : projectiveVanishingOrder v x < 0) : projectiveVanishingOrder v (x -
-    1) = projectiveVanishingOrder v x := by
+theorem vanishingOrder_sub_one_of_neg {x : F} (hx : projectiveVanishingOrder v x < 0) : projectiveVanishingOrder v (x - 1) = projectiveVanishingOrder v x := by
   have hx0 : x ≠ 0 := by
     rintro rfl
     simp [projectiveVanishingOrder] at hx

@@ -40,7 +40,7 @@ lemma twice_y_orderAt_zero : meromorphicOrderAt (twiceUniformizedY W L) 0 = -3 :
     split_ifs <;> simp
   have hB : (0 : WithTop ℤ) ≤ meromorphicOrderAt (fun _ : ℂ ↦ W.a₁ * (W.b₂ / 12) - W.a₃) 0 :=
     analyticAt_const.meromorphicOrderAt_nonneg
-  have hRest : ((-3 : ℤ) : WithTop ℤ) < meromorphicOrderAt
+  have hOrderGt : ((-3 : ℤ) : WithTop ℤ) < meromorphicOrderAt
       ((fun _ : ℂ ↦ -W.a₁) • L.weierstrassP + fun _ : ℂ ↦ W.a₁ * (W.b₂ / 12) - W.a₃) 0 := by
     refine lt_of_lt_of_le ?_ (meromorphicOrderAt_add (by fun_prop) (by fun_prop))
     have h₃₂ : ((-3 : ℤ) : WithTop ℤ) < -2 := WithTop.coe_lt_coe.2 (by norm_num : (-3 : ℤ) < -2)
@@ -51,7 +51,7 @@ lemma twice_y_orderAt_zero : meromorphicOrderAt (twiceUniformizedY W L) 0 = -3 :
     ext z
     simp only [twiceUniformizedY, Pi.add_apply, Pi.mul_apply, smul_eq_mul]
     ring
-  rw [hsplit, meromorphicOrderAt_add_eq_left_of_lt (by fun_prop) (hP' ▸ hRest), hP']
+  rw [hsplit, meromorphicOrderAt_add_eq_left_of_lt (by fun_prop) (hP' ▸ hOrderGt), hP']
   rfl
 
 lemma neg_inv_y_eq_smul_inv_of_not_mem {z : ℂ} (hz : z ∉ L.lattice) :
@@ -89,7 +89,7 @@ lemma twice_y_orderAt_ne_top (x : ℂ) : meromorphicOrderAt (twiceUniformizedY W
 lemma countable_neg_inv_y_coincidences {l : ℂ} (hl : l ∉ L.lattice) :
     {z | uniformizedNegInverseY W L (z + l) = uniformizedNegInverseY W L z}.Countable := by
   have hf := neg_inv_y_meromorphic W L
-  have hMeromorphic : Meromorphic (uniformizedNegInverseY W L ∘ (· + l) - uniformizedNegInverseY W L) :=
+  have hDiffMero : Meromorphic (uniformizedNegInverseY W L ∘ (· + l) - uniformizedNegInverseY W L) :=
     (Meromorphic.meromorphic_comp_add_const_iff_meromorphic.2 hf).sub hf
   have h₀ : meromorphicOrderAt (uniformizedNegInverseY W L ∘ (· + l) - uniformizedNegInverseY W L) 0 ≠ ⊤ := by
     intro htop
@@ -109,16 +109,16 @@ lemma countable_neg_inv_y_coincidences {l : ℂ} (hl : l ∉ L.lattice) :
       norm_num
     have h₃ : (0 : ℤ) ≤ n := by exact_mod_cast hnn
     omega
-  have imported_bound_spec : ∀ u ∈ Set.univ, meromorphicOrderAt (uniformizedNegInverseY W L ∘ (· + l) - uniformizedNegInverseY W L) u ≠ ⊤ :=
+  have hOrderNeTop : ∀ u ∈ Set.univ, meromorphicOrderAt (uniformizedNegInverseY W L ∘ (· + l) - uniformizedNegInverseY W L) u ≠ ⊤ :=
     fun u _ ↦ MeromorphicOn.meromorphicOrderAt_ne_top_of_isPreconnected
-      (hMeromorphic.meromorphicOn (s := Set.univ)) isPreconnected_univ (Set.mem_univ 0) (Set.mem_univ u) h₀
-  have hKey17 := MeromorphicAt.MeromorphicOn.codiscreteWithin_setOfPred_ne_zero
-    (hMeromorphic.meromorphicOn (s := Set.univ)) imported_bound_spec
-  have hCount := (HereditarilyLindelofSpace.isLindelof _).countable_of_isDiscrete
+      (hDiffMero.meromorphicOn (s := Set.univ)) isPreconnected_univ (Set.mem_univ 0) (Set.mem_univ u) h₀
+  have hCodiscrete := MeromorphicAt.MeromorphicOn.codiscreteWithin_setOfPred_ne_zero
+    (hDiffMero.meromorphicOn (s := Set.univ)) hOrderNeTop
+  have hCountable := (HereditarilyLindelofSpace.isLindelof _).countable_of_isDiscrete
     (isDiscrete_of_codiscreteWithin
       (s := {z | (uniformizedNegInverseY W L ∘ (· + l) - uniformizedNegInverseY W L) z = 0}) (U := Set.univ)
-      hKey17)
-  simpa [sub_eq_zero] using hCount
+      hCodiscrete)
+  simpa [sub_eq_zero] using hCountable
 
 end ReciprocalYTranslationProperties
 

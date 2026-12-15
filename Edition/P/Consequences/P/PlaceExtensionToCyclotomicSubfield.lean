@@ -19,9 +19,9 @@ private lemma exists_place_extending_valuation {F K : Type} [Field F] [NumberFie
       (1 < w.valuation F a → 1 < Q.valuation K (algebraMap F K a)) ∧
       (w.valuation F a = 1 → Q.valuation K (algebraMap F K a) = 1) := by
   have := w.isMaximal
-  obtain ⟨Q, hQ2, hQ⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 K) w.asIdeal
+  obtain ⟨Q, hQMaximal, hQ⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 K) w.asIdeal
   let Q' : HeightOneSpectrum (𝓞 K) :=
-    ⟨Q, hQ2.isPrime, Ideal.ne_bot_of_liesOver_of_ne_bot w.ne_bot Q⟩
+    ⟨Q, hQMaximal.isPrime, Ideal.ne_bot_of_liesOver_of_ne_bot w.ne_bot Q⟩
   have : Q'.asIdeal.LiesOver w.asIdeal := hQ
   have : Q'.asIdeal.IsPrime := Q'.isPrime
   have he : w.asIdeal.ramificationIdx' Q'.asIdeal ≠ 0 :=

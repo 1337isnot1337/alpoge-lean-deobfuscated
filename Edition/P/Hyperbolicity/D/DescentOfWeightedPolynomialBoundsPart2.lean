@@ -25,7 +25,7 @@ theorem witness_of_independent_weighted_sum {M : ℕ} {x : Fin (M + 1) → K} {C
   obtain ⟨hDataZ, hX⟩ := hL
   choose X hEvalEq20 hXEq2 using hX
   intro b
-  have hDom := hPenultimate2 k K (Fin (n + 1)) (Fin m) n ξ t Δ Z c (fun a => F a * X b ^ E)
+  have hAux := hPenultimate2 k K (Fin (n + 1)) (Fin m) n ξ t Δ Z c (fun a => F a * X b ^ E)
     (fun l => Polynomial.C (Δ ^ E * augmentedVariables l ^ j)) (B * ((n : ℝ) + 1) ^ j) hDataZ hc ?_ a
   · refine dominates_cancel_common_factor (pow_ne_zero E (aeval_denominator_ne_zero hDataZ)) ?_
     have hg : (fun l => evalPolynomialAtParams ξ t (Polynomial.C (Δ ^ E * augmentedVariables l ^ j))) =
@@ -35,8 +35,8 @@ theorem witness_of_independent_weighted_sum {M : ℕ} {x : Fin (M + 1) → K} {C
     have hf : evalPolynomialAtParams ξ t (F a * X b ^ E) = evalPolynomialAtParams ξ t (F a) * x b ^ E * aeval ξ Δ ^ E := by
       rw [← residue_hom_eq_fraction_value, map_mul, map_pow, residue_hom_eq_fraction_value, residue_hom_eq_fraction_value, hXEq2 b]
       ring
-    rw [hg, hf] at hDom
-    exact hDom
+    rw [hg, hf] at hAux
+    exact hAux
   · intro p hp
     set D := eval p.1 Z.additional_joint_input_proof
     have hD : D ≠ 0 := hp.2
@@ -67,7 +67,7 @@ theorem witness_of_independent_weighted_sum {M : ℕ} {x : Fin (M + 1) → K} {C
       rw [norm_mul, norm_pow, norm_mul]
       ring
     rw [hn, hl]
-    have hTotalBound : ‖Y b‖ ^ 2 ≤ normSq2 Y :=
+    have hYbLe : ‖Y b‖ ^ 2 ≤ normSq2 Y :=
       Finset.single_le_sum (f := fun i => ‖Y i‖ ^ 2) (fun _ _ => by positivity) (Finset.mem_univ b)
     have hpos : 0 < (1 + normSq2 p.1) ^ j := by
       have : 0 ≤ normSq2 p.1 := Finset.sum_nonneg fun _ _ => by positivity
@@ -82,7 +82,7 @@ theorem witness_of_independent_weighted_sum {M : ℕ} {x : Fin (M + 1) → K} {C
     have h1 : ‖σ‖ ^ 2 * (‖Y b‖ ^ 2) ^ E ≤ B * (((n : ℝ) + 1) ^ j *
         ∑ l, (‖(Fin.cons 1 p.1 : Fin (n + 1) → ℂ) l‖ ^ 2) ^ j) :=
       calc ‖σ‖ ^ 2 * (‖Y b‖ ^ 2) ^ E ≤ ‖σ‖ ^ 2 * normSq2 Y ^ E :=
-            mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hTotalBound E) (by positivity)
+            mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hYbLe E) (by positivity)
         _ ≤ B * (1 + normSq2 p.1) ^ j := hb p hp
         _ ≤ _ := mul_le_mul_of_nonneg_left (one_add_sq_norm_pow_le_coord_sum p.1 j) hB
     calc ‖σ‖ ^ 2 * (‖Y b‖ ^ 2) ^ E * (‖D‖ ^ 2) ^ E
@@ -98,10 +98,10 @@ namespace ArithmeticCore.Hyperbolic2.Log2
 open WeightedBoundDescent in
 theorem weighted_bound_descent_step : TowerHeightBound := by
   intro hPenultimate2 k K _ _ _ _ n M x C ξ t Δ Z u E j r S hL hS hbound
-  obtain ⟨m, c, F, hc, hSAux5, hFc⟩ := exists_indep_scalar_decomposition k S
+  obtain ⟨m, c, F, hc, hFDeg, hFc⟩ := exists_indep_scalar_decomposition k S
   have hDataZ := hL.1
   set d := Z.eqn.natDegree
-  have hdeg : ∀ i a, F i a ∈ Polynomial.degreeLT (MvPolynomial (Fin n) k) d := by
+  have hFDegLT : ∀ i a, F i a ∈ Polynomial.degreeLT (MvPolynomial (Fin n) k) d := by
     intro i a
     rw [Polynomial.mem_degreeLT, Polynomial.degree_lt_iff_coeff_zero]
     intro N hN
@@ -113,14 +113,14 @@ theorem weighted_bound_descent_step : TowerHeightBound := by
     have hQ' : Q ∈ (Polynomial.degreeLT (MvPolynomial (Fin n) k) d).restrictScalars k := by
       refine Submodule.span_le.2 ?_ hQ
       rintro _ ⟨⟨i, a⟩, rfl⟩
-      exact hdeg i a
+      exact hFDegLT i a
     by_contra hNonzero
     have hlt : Q.natDegree < d :=
       (Polynomial.natDegree_lt_iff_degree_lt hNonzero).2 (Polynomial.mem_degreeLT.1 hQ')
     exact hNonzero (eq_zero_of_low_degree_eval_zero2 hDataZ hlt h0)
   have hSpan : ∀ i, S i ∈ Submodule.span ℂ (complexifyPolynomial '' A) := by
     intro i
-    rw [hSAux5 i]
+    rw [hFDeg i]
     refine Submodule.sum_mem _ fun a _ => ?_
     rw [nested_constant_mul_eq_smul]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨F i a, ⟨(i, a), rfl⟩, rfl⟩)
@@ -131,6 +131,6 @@ theorem weighted_bound_descent_step : TowerHeightBound := by
   obtain ⟨-, B, hB⟩ := hbound i
   refine witness_of_independent_weighted_sum hPenultimate2 hL c hc (F i) E j B (fun p hp => ?_) a'
   have := hB p hp
-  rwa [hSAux5 i, eval_complexified_linear_combination] at this
+  rwa [hFDeg i, eval_complexified_linear_combination] at this
 
 end ArithmeticCore.Hyperbolic2.Log2

@@ -46,15 +46,15 @@ theorem exists_filtered_monomial_trace (Ψ : RingBifiltration T[X]) (hn : n ≤ 
         Algebra.trace k⟮t⟯ K (∏ c, u c ^ β c) = aeval (AdjoinSimple.gen k t) (Q.map ev) := by
   classical
   let τ₀ : (κ → ℕ) → T[X] := fun β => if h : ∀ a, β a < N then τ (fun a => ⟨β a, h a⟩) else 0
-  obtain ⟨Q, hQ, hIdealEq2⟩ := exists_uniform_filtered_trace_poly Ψ hc (χ := fun a i => -(χ a).coeff i)
+  obtain ⟨Q, hQ, hQBound39⟩ := exists_uniform_filtered_trace_poly Ψ hc (χ := fun a i => -(χ a).coeff i)
     (fun a i hi => neg_mem (hχ a i hi)) (τ₀ := τ₀)
     (fun β _ => by
       simp only [τ₀]
       split_ifs
       exacts [hτ _, zero_mem _])
   refine ⟨Q β, hQ β, ?_⟩
-  intro k K _ _ _ ev t u hu hStepError
-  exact hIdealEq2 k⟮t⟯ ((aeval (AdjoinSimple.gen k t)).toRingHom.comp (mapRingHom ev))
+  intro k K _ _ _ ev t u hu hEv
+  exact hQBound39 k⟮t⟯ ((aeval (AdjoinSimple.gen k t)).toRingHom.comp (mapRingHom ev))
     (fun β => Algebra.trace k⟮t⟯ K (∏ a, u a ^ β a))
     (monomial_trace_recurrence (Algebra.trace k⟮t⟯ K)
       fun a => pow_eq_sum_of_monic_relation (χ a) (hχ₁ a) (hChiProp a) ev t (u a) (hu a))
@@ -62,7 +62,7 @@ theorem exists_filtered_monomial_trace (Ψ : RingBifiltration T[X]) (hn : n ≤ 
       have hN : ∀ a, β a < N := fun a => (hβ a).trans_le hn
       have h0 : τ₀ β = τ fun a => ⟨β a, hN a⟩ := by simp [τ₀, hN]
       rw [h0]
-      exact hStepError fun a => ⟨β a, hN a⟩) β
+      exact hEv fun a => ⟨β a, hN a⟩) β
 
 theorem exists_trace_with_filtered_coeffs (Φ : RingBifiltration T) (hn : n ≤ N)
     (hχ₁ : ∀ c, (χ c).coeff n = 1) (hChiProp : ∀ c, (χ c).natDegree ≤ n)
@@ -74,10 +74,10 @@ theorem exists_trace_with_filtered_coeffs (Φ : RingBifiltration T) (hn : n ≤ 
         (∀ γ : κ → Fin N, Algebra.trace k⟮t⟯ K (∏ c, u c ^ (γ c : ℕ)) =
           aeval (AdjoinSimple.gen k t) ((τ γ).map ev)) →
         Algebra.trace k⟮t⟯ K (∏ c, u c ^ β c) = aeval (AdjoinSimple.gen k t) (Q.map ev) := by
-  obtain ⟨Q, hQ, hIdealEq2⟩ := exists_filtered_monomial_trace (Φ.Estimates6 0) hn zero_le_one hχ₁ hChiProp
+  obtain ⟨Q, hQ, hQBound39⟩ := exists_filtered_monomial_trace (Φ.Estimates6 0) hn zero_le_one hχ₁ hChiProp
     (fun c i hi => Φ.mem_weightedPolynomial_iff.mpr fun e => by simpa using hχ c i hi e)
     (fun γ => Φ.mem_weightedPolynomial_iff.mpr fun e => by simpa using hτ γ e) β
-  refine ⟨Q, fun e => ?_, hIdealEq2⟩
+  refine ⟨Q, fun e => ?_, hQBound39⟩
   have h := Φ.mem_weightedPolynomial_iff.mp hQ e
   simpa [add_comm] using h
 

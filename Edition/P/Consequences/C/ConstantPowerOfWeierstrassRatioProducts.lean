@@ -13,7 +13,7 @@ public import P.Consequences.F.FrickeAndKroneckerPropertyStatements
 
 @[expose] public section
 
-namespace ArithmeticResults.recursiveStep
+namespace ArithmeticResults.Modular2
 
 open UpperHalfPlane Complex Real
 open scoped MatrixGroups Manifold
@@ -118,14 +118,14 @@ private lemma exists_constant_orbit_prod_of_nonvanishing {ι : Type} [Fintype ι
     · ext q <;> simp
     · ext i
       simp
-  have hPNonzero : ∀ z, P.eval z ≠ 0 := by
+  have hEvalNe : ∀ z, P.eval z ≠ 0 := by
     intro z
     obtain ⟨τ, rfl⟩ := hIndexJ z
     rw [← hP τ, Finset.prod_neg]
     exact mul_ne_zero (pow_ne_zero _ (by norm_num))
       (Finset.prod_ne_zero_iff.2 fun e _ => hNonzero (e y) τ)
   refine ⟨(-1) ^ E.card * P.coeff 0, fun τ => ?_⟩
-  rw [← eval_eq_coeff_zero_of_forall_ne_zero P hPNonzero (modularJ τ), ← hP τ, Finset.prod_neg, ← mul_assoc, ← mul_pow]
+  rw [← eval_eq_coeff_zero_of_forall_ne_zero P hEvalNe (modularJ τ), ← hP τ, Finset.prod_neg, ← mul_assoc, ← mul_pow]
   simp
 
 private lemma prod_pow_card_eq_prod_of_perm_prod_eq {ι : Type} [Fintype ι] (f : ι → ℍ → ℂ) (E : Finset (Equiv.Perm ι))
@@ -149,17 +149,17 @@ theorem exists_scaled_wp_ratio_prod_pow_constant (hS : orbitPolynomialIntegral) 
       ∀ τ, (∏ x ∈ s, (p : ℂ) ^ 24 * wpDifferenceRatio p x.1 x.2 τ) ^ k = c := by
   have hp : 0 < p := (level_bounds_of_one_lt p).pos
   let f : AdmissibleModVectorPair p → ℍ → ℂ := fun x τ => (p : ℂ) ^ 24 * wpDifferenceRatio p x.1.1 x.1.2 τ
-  have hExp : ∀ x : AdmissibleModVectorPair p, ∃ β : ℕ → ℂ, (∀ n, β n ∈ cyclotomicIntegers p) ∧
+  have hExistsBeta : ∀ x : AdmissibleModVectorPair p, ∃ β : ℕ → ℂ, (∀ n, β n ∈ cyclotomicIntegers p) ∧
       HasShiftedQExpansion p (2 * p) (f x) β := by
     intro x
     obtain ⟨h₁, h₂, h₃, h₄⟩ := x.2
-    obtain ⟨β, -, -, -, hβ, hSeriesSpec, -⟩ := scaled_wp_ratio_integral_expansion p x.1.1 x.1.2 h₁ h₂ h₃ h₄
-    exact ⟨fun n => PowerSeries.coeff n β, hβ, hSeriesSpec.mdifferentiable2 hp, hSeriesSpec⟩
-  have hDistEq : ∀ (g : SL(2, ℤ)) x τ, f (g • x) (g • τ) = f x τ := fun g x τ => by
+    obtain ⟨β, -, -, -, hβ, hBeta, -⟩ := scaled_wp_ratio_integral_expansion p x.1.1 x.1.2 h₁ h₂ h₃ h₄
+    exact ⟨fun n => PowerSeries.coeff n β, hβ, hBeta.mdifferentiable2 hp, hBeta⟩
+  have hInvariant : ∀ (g : SL(2, ℤ)) x τ, f (g • x) (g • τ) = f x τ := fun g x τ => by
     simp only [f, smul_admissible_pair_val, wp_difference_ratio_smul]
-  obtain ⟨H, hH⟩ := hS (cyclotomicIntegers p) (AdmissibleModVectorPair p) p (2 * p) f hp hExp hDistEq
+  obtain ⟨H, hH⟩ := hS (cyclotomicIntegers p) (AdmissibleModVectorPair p) p (2 * p) f hp hExistsBeta hInvariant
   choose c hc using exists_constant_orbit_prod_of_nonvanishing _ f _ H hH hIndexJ.1 (fun y τ => scaled_wp_difference_ratio_ne_zero2 p y τ)
-  obtain ⟨k, hFactorBound, hk⟩ : ∃ k, (∀ τ, (∏ y, f y τ) ^ k = ∏ y, c y) ∧ 0 < k :=
+  obtain ⟨k, hPowProd, hk⟩ : ∃ k, (∀ τ, (∏ y, f y τ) ^ k = ∏ y, c y) ∧ 0 < k :=
     ⟨_, prod_pow_card_eq_prod_of_perm_prod_eq f _ c hc, Finset.card_pos.2 ⟨1, one_mem_action_perms (ι := AdmissibleModVectorPair p)⟩⟩
   refine ⟨(Finset.univ : Finset (AdmissibleModVectorPair p)).map (Function.Embedding.subtype _), k, ∏ y, c y,
     Finset.mem_map.2 ⟨⟨(a, b), ha, hb, hab, hab'⟩, Finset.mem_univ _, rfl⟩, hk, ?_, fun τ => ?_⟩
@@ -167,6 +167,6 @@ theorem exists_scaled_wp_ratio_prod_pow_constant (hS : orbitPolynomialIntegral) 
     obtain ⟨y, -, rfl⟩ := Finset.mem_map.1 hx
     exact y.2
   · rw [Finset.prod_map]
-    exact hFactorBound τ
+    exact hPowProd τ
 
-end ArithmeticResults.recursiveStep
+end ArithmeticResults.Modular2

@@ -18,10 +18,10 @@ omit [NumberField F] in
 private theorem finite_primes_above2 (v : HeightOneSpectrum (𝓞 F)) :
     {w : HeightOneSpectrum (𝓞 L) |
       w.asIdeal.comap (algebraMap (𝓞 F) (𝓞 L)) = v.asIdeal}.Finite := by
-  have hMapEq12 : v.asIdeal.map (algebraMap (𝓞 F) (𝓞 L)) ≠ ⊥ := by
+  have hIdealNeBot : v.asIdeal.map (algebraMap (𝓞 F) (𝓞 L)) ≠ ⊥ := by
     rw [Ne, Ideal.map_eq_bot_iff_of_injective (FaithfulSMul.algebraMap_injective _ _)]
     exact v.ne_bot
-  refine (Ideal.finite_factors hMapEq12).subset fun w hw => ?_
+  refine (Ideal.finite_factors hIdealNeBot).subset fun w hw => ?_
   simp only [Set.mem_ofPred_eq] at hw ⊢
   rw [Ideal.dvd_iff_le, Ideal.map_le_iff_le_comap, hw]
 

@@ -21,20 +21,20 @@ theorem computable_mvpoly_family_closure : PolyClosureStep := by
       by fun_prop, fun a => by
         rw [val_append]
         obtain ⟨n, h | h⟩ := Int.eq_nat_or_neg (f a) <;> simp [SearchProcedure2.val, List.sum_replicate, h]⟩
-    add := fun ⟨c, hc, hcSpec⟩ ⟨d, hd, hWeightEq⟩ => ⟨fun a => c a ++ d a, by fun_prop, fun a => by
-      rw [ev_append hC, hcSpec, hWeightEq]⟩
-    sub := fun ⟨c, hc, hcSpec⟩ ⟨d, hd, hWeightEq⟩ => ⟨fun a => SearchProcedure2.sub2 (c a) (d a), by fun_prop, fun a => by
-      rw [val_X_sub hC, hcSpec, hWeightEq]⟩
-    mul := fun ⟨c, hc, hcSpec⟩ ⟨d, hd, hWeightEq⟩ => ⟨fun a => SearchProcedure2.mul (c a) (d a), by fun_prop, fun a => by
-      rw [val_X_mul hC, hcSpec, hWeightEq]⟩
-    ite := fun {_ _ _ _ b _} hb ⟨c, hc, hcSpec⟩ ⟨d, hd, hWeightEq⟩ => ⟨fun a => if b a then c a else d a,
-      Computable2.tailComplementSum.ite_guard hb hc hd, fun a => by dsimp only; split_ifs <;> simp [hcSpec, hWeightEq]⟩
+    add := fun ⟨c, hc, hcSpec⟩ ⟨d, hd, hdSpec3⟩ => ⟨fun a => c a ++ d a, by fun_prop, fun a => by
+      rw [ev_append hC, hcSpec, hdSpec3]⟩
+    sub := fun ⟨c, hc, hcSpec⟩ ⟨d, hd, hdSpec3⟩ => ⟨fun a => SearchProcedure2.sub2 (c a) (d a), by fun_prop, fun a => by
+      rw [val_X_sub hC, hcSpec, hdSpec3]⟩
+    mul := fun ⟨c, hc, hcSpec⟩ ⟨d, hd, hdSpec3⟩ => ⟨fun a => SearchProcedure2.mul (c a) (d a), by fun_prop, fun a => by
+      rw [val_X_mul hC, hcSpec, hdSpec3]⟩
+    ite := fun {_ _ _ _ b _} hb ⟨c, hc, hcSpec⟩ ⟨d, hd, hdSpec3⟩ => ⟨fun a => if b a then c a else d a,
+      Computable2.tailComplementSum.ite_guard hb hc hd, fun a => by dsimp only; split_ifs <;> simp [hcSpec, hdSpec3]⟩
     sum := fun {_ _ n _} hn ⟨c, hc, hcSpec⟩ => ⟨fun a => (List.range (n a)).flatMap fun i => c (a, i), by fun_prop,
       fun a => by rw [val_flatMap, range_map_sum_eq_finset_sum]; simp only [hcSpec]⟩
     prod := fun {_ _ n _} hn ⟨c, hc, hcSpec⟩ => ⟨fun a => listProd (List.range (n a)) fun i => c (a, i), by fun_prop,
       fun a => by rw [ev_list_prod hC, range_map_prod_eq_finset_prod]; simp only [hcSpec]⟩
-    subst := fun ⟨c, hc, hcSpec⟩ ⟨d, hd, hWeightEq⟩ => ⟨fun a => substitute (c a) fun i => d (a, i), by fun_prop,
-      fun a => by rw [ev_substitute hC]; simp only [hWeightEq]; rw [val_eq_aeval_val_X hC, hcSpec]; rfl⟩
+    subst := fun ⟨c, hc, hcSpec⟩ ⟨d, hd, hdSpec3⟩ => ⟨fun a => substitute (c a) fun i => d (a, i), by fun_prop,
+      fun a => by rw [ev_substitute hC]; simp only [hdSpec3]; rw [val_eq_aeval_val_X hC, hcSpec]; rfl⟩
     det := fun {_ _ n _} hn ⟨c, hc, hcSpec⟩ => ⟨fun a => substitute (detCode (n a))
       (fun k => c (a, (Nat.unpair k).1, (Nat.unpair k).2)), by fun_prop, fun a => by
         rw [ev_substitute hC]

@@ -70,22 +70,22 @@ theorem abs_eval_le {ι : Type} [Fintype ι] (F : MvPolynomial ι ℤ) (z : ι �
 theorem height_eval_bound2 : HeightEvalBound := by
   intro ι _ F z k A B hF hA hB hc hz
   have hE := abs_eval_le F z k A B hF hB hc hz
-  have hkReal : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  have hKNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have hcard : (F.support.card : ℝ) ≤ ((k : ℝ) + 1) ^ Fintype.card ι := by
     exact_mod_cast card_support_le6 hF
-  have hkBound5 : (1 : ℝ) ≤ ((k : ℝ) + 1) ^ Fintype.card ι := one_le_pow₀ (by linarith)
-  have hAB : 0 ≤ A + k * B := by have := mul_nonneg hkReal hB; linarith
-  have hOneLeExp : (1 : ℝ) ≤ Real.exp (A + k * B) := Real.one_le_exp hAB
+  have hOneLePow : (1 : ℝ) ≤ ((k : ℝ) + 1) ^ Fintype.card ι := one_le_pow₀ (by linarith)
+  have hAB : 0 ≤ A + k * B := by have := mul_nonneg hKNonneg hB; linarith
+  have hExpGeOne : (1 : ℝ) ≤ Real.exp (A + k * B) := Real.one_le_exp hAB
   have hM : max 1 |(eval z F : ℝ)| ≤ ((k : ℝ) + 1) ^ Fintype.card ι * Real.exp (A + k * B) := by
     apply max_le
     · nlinarith
     · exact hE.trans (mul_le_mul_of_nonneg_right hcard (Real.exp_pos _).le)
   have hpos : (0 : ℝ) < ((k : ℝ) + 1) ^ Fintype.card ι := by positivity
-  have hlog : Real.log ((k : ℝ) + 1) ≤ k := by
+  have hLogLe : Real.log ((k : ℝ) + 1) ≤ k := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < (k : ℝ) + 1 by positivity)
     linarith
   have hN : (Fintype.card ι : ℝ) * Real.log ((k : ℝ) + 1) ≤ Fintype.card ι * k :=
-    mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg _)
+    mul_le_mul_of_nonneg_left hLogLe (Nat.cast_nonneg _)
   unfold integerLogHeight
   calc Real.log (max 1 |(eval z F : ℝ)|)
       ≤ Real.log (((k : ℝ) + 1) ^ Fintype.card ι * Real.exp (A + k * B)) :=

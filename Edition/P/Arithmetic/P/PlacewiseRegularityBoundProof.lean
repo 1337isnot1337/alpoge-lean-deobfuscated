@@ -34,8 +34,8 @@ theorem exists_valuationSubring_of_place {s : ℕ} {N : ℕ+} {E : ℝ} {P : Pai
     rw [hw, one_mul] at hb1
     exact absurd hb.2 (not_lt.mpr hb1)
   push_neg at key
-  obtain ⟨O, hMemSpec2, hProp4⟩ := key
-  exact ⟨O, hMemSpec2.1, fun x hx => ⟨fun h => hMemSpec2.2 ⟨x, hx, h⟩, fun h => hProp4 x ⟨hx, h⟩⟩⟩
+  obtain ⟨O, hMemSpec, hProp⟩ := key
+  exact ⟨O, hMemSpec.1, fun x hx => ⟨fun h => hMemSpec.2 ⟨x, hx, h⟩, fun h => hProp x ⟨hx, h⟩⟩⟩
 
 theorem mem_valuationSubring_iff_place (hG : ShiftChainCondition a G) {s h : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)} (hT : IsBoundedCoordinateBasis a P T)
     {F : Type} [Field F] [NumberField F] {z : RationalPoint2 P.K F} (hz : ContainsAlgebraicElementsOfSize s (P.x ∘ T) z) (w : FinitePlace F)
@@ -48,13 +48,13 @@ theorem mem_valuationSubring_iff_place (hG : ShiftChainCondition a G) {s h : ℕ
   have hxi : AlgOfSize2 s (P.x ∘ T) x⁻¹ :=
     alg_of_size_mono2 hs (hG.independence3 ⟨P.K, Fin P.n, P.x ∘ T, hT.1.1⟩ h x x hx hx).2.2.2.1
   have hxA : x ∈ z.A := hz x hxs
-  have hXInvMem : x⁻¹ ∈ z.A := hz _ hxi
+  have hInvMem : x⁻¹ ∈ z.A := hz _ hxi
   have hinv : x ≠ 0 → w (z.val x⁻¹) = (w (z.val x))⁻¹ := by
     intro h0
-    have h1 : z.val x * z.val x⁻¹ = 1 := by rw [← mem_and_val_mul z hxA hXInvMem, mul_inv_cancel₀ h0, PlacewiseReduction.val_one2]
+    have h1 : z.val x * z.val x⁻¹ = 1 := by rw [← mem_and_val_mul z hxA hInvMem, mul_inv_cancel₀ h0, PlacewiseReduction.val_one2]
     rw [eq_inv_of_mul_eq_one_right h1, map_inv₀]
   have hValZero : w (z.val 0) = 0 := by rw [PlacewiseReduction.val_zero2, map_zero]
-  refine ⟨⟨fun hXIntegral => ?_, (hO x hxs).1⟩, ⟨fun hWitness => ?_, (hO x hxs).2⟩⟩
+  refine ⟨⟨fun hMem => ?_, (hO x hxs).1⟩, ⟨fun hWitness => ?_, (hO x hxs).2⟩⟩
   · by_contra hgt
     push_neg at hgt
     have h0 : x ≠ 0 := by
@@ -64,7 +64,7 @@ theorem mem_valuationSubring_iff_place (hG : ShiftChainCondition a G) {s h : ℕ
     have hlt : w (z.val x⁻¹) < 1 := by
       rw [hinv h0]
       exact inv_lt_one_of_one_lt₀ hgt
-    exact PlacewiseReduction.false_of_valuation_inv_lt O h0 ((O.valuation_le_one_iff x).mpr hXIntegral) ((hO _ hxi).2 hlt)
+    exact PlacewiseReduction.false_of_valuation_inv_lt O h0 ((O.valuation_le_one_iff x).mpr hMem) ((hO _ hxi).2 hlt)
   · by_contra hNegOne2
     push_neg at hNegOne2
     have h0 : x ≠ 0 := by
@@ -99,32 +99,32 @@ theorem regularity_or_unit_improvement (hG : ShiftChainCondition a G) (descentSt
     1 ≤ w (z.val b) * w (z.val (P.logJacobian2 v)) ^ e ∨ ∃ v', IsFrame2 (G k) P T v' ∧
       (∀ l, w (z.val (v' l)) = 1) ∧
         exp (IndexSet.logNorm2 (.inr w)) * w (z.val (P.logJacobian2 v)) ≤ w (z.val (P.logJacobian2 v')) := by
-  have hInd2 : ∀ i, i ≤ 8 → G^[i] k ≤ s := fun i hi => (hG.iterate_mono_in_count hi le_rfl).trans hs
-  have hFormula : ∀ i, i ≤ 7 → G (G^[i] k) ≤ s := fun i hi => by
+  have hIterLe : ∀ i, i ≤ 8 → G^[i] k ≤ s := fun i hi => (hG.iterate_mono_in_count hi le_rfl).trans hs
+  have hGIterLe : ∀ i, i ≤ 7 → G (G^[i] k) ≤ s := fun i hi => by
     rw [← Function.iterate_succ_apply' G i k]
-    exact hInd2 (i + 1) (by omega)
+    exact hIterLe (i + 1) (by omega)
   have hA : ∀ i, i ≤ 8 → ∀ x, AlgOfSize2 (G^[i] k) (P.x ∘ T) x → x ∈ z.A :=
-    fun i hi x hx => hz x (alg_of_size_mono2 (hInd2 i hi) hx)
+    fun i hi x hx => hz x (alg_of_size_mono2 (hIterLe i hi) hx)
   have hiff : ∀ i, i ≤ 7 → ∀ x, AlgOfSize2 (G^[i] k) (P.x ∘ T) x →
       (x ∈ O ↔ w (z.val x) ≤ 1) ∧ (O.valuation x < 1 ↔ w (z.val x) < 1) :=
-    fun i hi x hx => mem_valuationSubring_iff_place hG hT hz w hO (hFormula i hi) hx
+    fun i hi x hx => mem_valuationSubring_iff_place hG hT hz w hO (hGIterLe i hi) hx
   have hunit : ∀ i, i ≤ 7 → ∀ x, AlgOfSize2 (G^[i] k) (P.x ∘ T) x → (O.valuation x = 1 ↔ w (z.val x) = 1) :=
-    fun i hi x hx => valuation_eq_one_iff_place hG hT hz w hO (hFormula i hi) hx
+    fun i hi x hx => valuation_eq_one_iff_place hG hT hz w hO (hGIterLe i hi) hx
   have hD : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T := hreg.2.1
   have hb : AlgOfSize2 k (P.x ∘ T) b := hreg.2.2.2.2.2.1
   have ht' : ∀ j, AlgOfSize2 k (P.x ∘ T) (t j) := hreg.2.2.2.2.1
-  have hTMem8 : ContainsCoords O t := ⟨hRatMem5, fun j => ((hiff 0 (by norm_num) _ (ht' j)).1).mpr (ht j)⟩
-  have hValuation7 : ∀ l, O.valuation (v l) = 1 := fun l => (hunit 0 (by norm_num) _ (hWitness.1 l)).mpr (hv1 l)
-  have hIndexJ : AlgOfSize2 (G^[4] k) (P.x ∘ T) (P.logJacobian2 v) := hG.alg_of_size_log_jacobian5 hT hD hWitness.1
-  rcases descentStep2 k P T e r t b O v hT hreg hTMem8 hWitness hValuation7 with hPowLe | ⟨v', hv', hValSpec5, hlt⟩
+  have hIsIntegral : ContainsCoords O t := ⟨hRatMem5, fun j => ((hiff 0 (by norm_num) _ (ht' j)).1).mpr (ht j)⟩
+  have hValOne : ∀ l, O.valuation (v l) = 1 := fun l => (hunit 0 (by norm_num) _ (hWitness.1 l)).mpr (hv1 l)
+  have hAlgSize : AlgOfSize2 (G^[4] k) (P.x ∘ T) (P.logJacobian2 v) := hG.alg_of_size_log_jacobian5 hT hD hWitness.1
+  rcases descentStep2 k P T e r t b O v hT hreg hIsIntegral hWitness hValOne with hCase | ⟨v', hv', hValSpec5, hlt⟩
   · left
     have hc : AlgOfSize2 (G^[5] k) (P.x ∘ T) (b * P.logJacobian2 v ^ e) := by
       have hw' : ∀ l, AlgOfSize2 (G^[4] k) (P.x ∘ T) (![b, P.logJacobian2 v] l) := by
         intro l
         fin_cases l
         · exact alg_of_size_mono2 (hG.le_growth_iterate 4 k) hb
-        · exact hIndexJ
-      have hMon : (X 0 * X 1 ^ e : MvPolynomial (Fin 2) ℤ) =
+        · exact hAlgSize
+      have hMonomialEq : (X 0 * X 1 ^ e : MvPolynomial (Fin 2) ℤ) =
           monomial (Finsupp.single 0 1 + Finsupp.single 1 e) 1 := by
         rw [X_pow_eq_monomial, X, monomial_mul, one_mul]
       have hq : aeval ![b, P.logJacobian2 v] (1 : MvPolynomial (Fin 2) ℤ) * (b * P.logJacobian2 v ^ e) =
@@ -135,7 +135,7 @@ theorem regularity_or_unit_improvement (hG : ShiftChainCondition a G) (descentSt
         exact le_trans (by norm_num) (Nat.pow_le_pow_left (show 2 ≤ a + 2 by omega) 2)
       rw [Function.iterate_succ_apply']
       refine (hG.field P.K P.n (P.x ∘ T) hT.1 hT.2.1).quot _ (Fin 2) _ _ hcard hw'
-        ⟨X 0 * X 1 ^ e, 1, UnitHeightStep.monomial_bounded _ hMon ?_,
+        ⟨X 0 * X 1 ^ e, 1, UnitHeightStep.monomial_bounded _ hMonomialEq ?_,
           UnitHeightStep.monomial_bounded 0 (by rw [← C_1, C_apply]) (by simp), by simp, hq⟩
       refine (totalDegree_mul _ _).trans ?_
       rw [totalDegree_X, totalDegree_X_pow]
@@ -143,42 +143,42 @@ theorem regularity_or_unit_improvement (hG : ShiftChainCondition a G) (descentSt
       have := hreg.2.2.2.1
       omega
     have h1 : 1 ≤ w (z.val (b * P.logJacobian2 v ^ e)) :=
-      not_lt.mp fun hUpper => not_lt.mpr hPowLe (((hiff 5 (by norm_num) _ hc).2).mpr hUpper)
-    have hScaleEq := hA 0 (by norm_num) b hb
-    have hExists5 := hA 4 (by norm_num) _ hIndexJ
-    rwa [mem_and_val_mul z hScaleEq (z.A.pow_mem hExists5 e), UnitHeightStep.val_pow2 z hExists5, map_mul, map_pow] at h1
+      not_lt.mp fun hLt => not_lt.mpr hCase (((hiff 5 (by norm_num) _ hc).2).mpr hLt)
+    have hAZero := hA 0 (by norm_num) b hb
+    have hAFour := hA 4 (by norm_num) _ hAlgSize
+    rwa [mem_and_val_mul z hAZero (z.A.pow_mem hAFour e), UnitHeightStep.val_pow2 z hAFour, map_mul, map_pow] at h1
   · right
     have hJ' : AlgOfSize2 (G^[5] k) (P.x ∘ T) (P.logJacobian2 v') := by
       rw [Function.iterate_succ_apply]
       exact hG.alg_of_size_log_jacobian5 hT hD hv'.1
-    have hRegular11 : P.logJacobian2 v' ≠ 0 := hv'.2
+    have hLogJacNe : P.logJacobian2 v' ≠ 0 := hv'.2
     have am := hG.independence3 ⟨P.K, Fin P.n, P.x ∘ T, hT.1.1⟩
     set q := P.logJacobian2 v / P.logJacobian2 v' with hq
     have hqAlg : AlgOfSize2 (G^[7] k) (P.x ∘ T) q := by
       have hinv : AlgOfSize2 (G^[6] k) (P.x ∘ T) (P.logJacobian2 v')⁻¹ := by
         rw [Function.iterate_succ_apply']
         exact (am _ _ _ hJ' hJ').2.2.2.1
-      have hSixBound : AlgOfSize2 (G^[6] k) (P.x ∘ T) (P.logJacobian2 v) :=
-        alg_of_size_mono2 (hG.iterate_mono_in_count (by norm_num) le_rfl) hIndexJ
+      have hLogJacAlg : AlgOfSize2 (G^[6] k) (P.x ∘ T) (P.logJacobian2 v) :=
+        alg_of_size_mono2 (hG.iterate_mono_in_count (by norm_num) le_rfl) hAlgSize
       rw [hq, div_eq_mul_inv, Function.iterate_succ_apply']
-      exact (am _ _ _ hSixBound hinv).2.1
-    have hvAux : O.valuation q < 1 := by
+      exact (am _ _ _ hLogJacAlg hinv).2.1
+    have hqValLt : O.valuation q < 1 := by
       by_contra hNegOne2
       push_neg at hNegOne2
       have h2 : O.valuation (P.logJacobian2 v') ≤ O.valuation q * O.valuation (P.logJacobian2 v') :=
         le_mul_of_one_le_left' hNegOne2
-      rw [← map_mul, hq, div_mul_cancel₀ _ hRegular11] at h2
+      rw [← map_mul, hq, div_mul_cancel₀ _ hLogJacNe] at h2
       exact not_lt.mpr h2 hlt
-    have hwq : w (z.val q) < 1 := ((hiff 7 le_rfl _ hqAlg).2).mp hvAux
-    have hVal2 : z.val (P.logJacobian2 v) = z.val q * z.val (P.logJacobian2 v') := by
-      rw [← mem_and_val_mul z (hA 7 (by norm_num) _ hqAlg) (hA 5 (by norm_num) _ hJ'), hq, div_mul_cancel₀ _ hRegular11]
+    have hwq : w (z.val q) < 1 := ((hiff 7 le_rfl _ hqAlg).2).mp hqValLt
+    have hValMul : z.val (P.logJacobian2 v) = z.val q * z.val (P.logJacobian2 v') := by
+      rw [← mem_and_val_mul z (hA 7 (by norm_num) _ hqAlg) (hA 5 (by norm_num) _ hJ'), hq, div_mul_cancel₀ _ hLogJacNe]
     refine ⟨v', hv', fun l => (hunit 1 (by norm_num) _ (hv'.1 l)).mp (hValSpec5 l), ?_⟩
     have hN := UnitHeightStep.abs_norm_mul_le_one w hwq
     have hpos : (0 : ℝ) < (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := by
       have := NumberField.HeightOneSpectrum.one_lt_absNorm w.maximalIdeal
       exact_mod_cast Nat.zero_lt_one.trans this
     rw [show IndexSet.logNorm2 (Sum.inr w : IndexSet F) = Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) from rfl,
-      Real.exp_log hpos, hVal2, map_mul, ← mul_assoc]
+      Real.exp_log hpos, hValMul, map_mul, ← mul_assoc]
     exact mul_le_of_le_one_left (apply_nonneg w _) hN
 
 end PlacewiseRegularityBound
@@ -200,14 +200,14 @@ theorem placewise_regularity_bound : EffectiveTranscendence.PlacewiseRegularityB
       have hmono : G^[j] g ≤ G^[j + 1] g := hG.iterate_mono_in_count (by omega) le_rfl
       rcases hAlternative with hstop | hLeStep
       · exact ⟨v, ArithmeticCore.ProofSteps.PlacewiseRegularityBound.small_unit_mono hmono hWitness, hv1, Or.inl hstop⟩
-      · have hGammaPow : G (G^[j] g) = G^[j + 1] g := (Function.iterate_succ_apply' G j g).symm
-        have hAuxBound : G^[8] (G^[j] g) ≤ s := by
+      · have hIterSucc : G (G^[j] g) = G^[j + 1] g := (Function.iterate_succ_apply' G j g).symm
+        have hIterEight : G^[8] (G^[j] g) ≤ s := by
           rw [← Function.iterate_add_apply]
           exact (hS.iterate_growth_le_tower (by omega : 8 + j ≤ 99 * L) g).trans hs
         rcases regularity_or_unit_improvement hG descentStep2 hT (ArithmeticCore.ProofSteps.PlacewiseRegularityBound.regular_data_mono (hG.le_growth_iterate j g) hreg) hz.generic2
-          w hRatMem5 hO hAuxBound ht hWitness hv1 with hstop | ⟨v', hv', hValSpec5, hvPrimeAux⟩
+          w hRatMem5 hO hIterEight ht hWitness hv1 with hstop | ⟨v', hv', hValSpec5, hvPrimeAux⟩
         · exact ⟨v, ArithmeticCore.ProofSteps.PlacewiseRegularityBound.small_unit_mono hmono hWitness, hv1, Or.inl hstop⟩
-        · refine ⟨v', hGammaPow ▸ hv', hValSpec5, Or.inr ?_⟩
+        · refine ⟨v', hIterSucc ▸ hv', hValSpec5, Or.inr ?_⟩
           calc exp (((j + 1 : ℕ) : ℝ) * IndexSet.logNorm2 (.inr w)) * w (z.val (P.logJacobian2 u))
               = exp (IndexSet.logNorm2 (.inr w)) *
                   (exp ((j : ℝ) * IndexSet.logNorm2 (.inr w)) * w (z.val (P.logJacobian2 u))) := by
@@ -218,8 +218,8 @@ theorem placewise_regularity_bound : EffectiveTranscendence.PlacewiseRegularityB
             _ ≤ exp (IndexSet.logNorm2 (.inr w)) * w (z.val (P.logJacobian2 v)) :=
                 mul_le_mul_of_nonneg_left hLeStep (exp_pos _).le
             _ ≤ w (z.val (P.logJacobian2 v')) := hvPrimeAux
-  obtain ⟨u', hu', hUnitAlg, hAlternative⟩ := key L le_rfl
+  obtain ⟨u', hu', huProp, hAlternative⟩ := key L le_rfl
   exact ⟨u', ArithmeticCore.ProofSteps.PlacewiseRegularityBound.small_unit_mono ((hS.iterate_growth_le_tower (by omega : L ≤ 99 * L) g).trans hs) hu',
-    hUnitAlg, hAlternative⟩
+    huProp, hAlternative⟩
 
 end ArithmeticCore.EffectiveTranscendence

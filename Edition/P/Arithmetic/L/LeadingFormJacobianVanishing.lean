@@ -207,35 +207,35 @@ private lemma exists_coeff_vanishing_at_origin [Fintype ν] [DecidableEq ν] (f 
     (hIndexJ : (Matrix.of fun i j => (f i).coeff (Finsupp.single j 1)).det ≠ 0)
     (hR : eval₂ (Polynomial.aeval g).toRingHom f P = 0) :
     ∃ α, P.coeff α ≠ 0 ∧ (P.coeff α).eval (eval 0 g) = 0 := by
-  obtain ⟨α₀, hα₀, hMin2⟩ := P.support.exists_min_image (fun α => Finsupp.degree α) (support_nonempty.2 hP)
+  obtain ⟨α₀, hα₀, hMinDeg⟩ := P.support.exists_min_image (fun α => Finsupp.degree α) (support_nonempty.2 hP)
   by_contra hNonzero
   push Not at hNonzero
   set k := Finsupp.degree α₀ with hk
-  have hPointwise : ∀ α ∈ P.support, hasLeadingForm (Finsupp.degree α)
+  have hDegProp : ∀ α ∈ P.support, hasLeadingForm (Finsupp.degree α)
       (Polynomial.aeval g (P.coeff α) * ∏ i ∈ α.support, f i ^ α i)
       (C ((P.coeff α).eval (eval 0 g)) * ∏ i ∈ α.support, linearPart (f i) ^ α i) := by
     intro α _
     have h := (hasLeadingForm_aeval_const g (P.coeff α)).mul (hasLeadingForm_prod α.support (fun i => f i ^ α i)
       (fun i => linearPart (f i) ^ α i) (fun i => α i * 1) fun i _ => (hasLeadingForm_linearPart (hf i)).pow (α i))
-    have hdeg : Finsupp.degree α = ∑ i ∈ α.support, α i := rfl
+    have hDegEq : Finsupp.degree α = ∑ i ∈ α.support, α i := rfl
     simp only [mul_one, zero_add] at h
-    rw [hdeg]
+    rw [hDegEq]
     exact h
   set S := ∑ α ∈ P.support, if Finsupp.degree α = k then
     C ((P.coeff α).eval (eval 0 g)) * ∏ i ∈ α.support, linearPart (f i) ^ α i else 0 with hS4
   have hSHomogeneous : S.IsHomogeneous k := IsHomogeneous.sum _ _ _ fun α hα => by
     split_ifs with h
-    · exact h ▸ (hPointwise α hα).1
+    · exact h ▸ (hDegProp α hα).1
     · exact isHomogeneous_zero _ _ _
   have hSubS : orderAtLeast (k + 1) (0 - S) := by
     rw [← hR, eval₂_eq, ← Finset.sum_sub_distrib]
     refine orderAtLeast.sum2 _ _ _ fun α hα => ?_
     split_ifs with h
-    · have h2 := (hPointwise α hα).2
+    · have h2 := (hDegProp α hα).2
       rw [h] at h2
       simpa using h2
     · rw [sub_zero]
-      exact (hPointwise α hα).toOrderAtLeast.mono (by have := hMin2 α hα; omega)
+      exact (hDegProp α hα).toOrderAtLeast.mono (by have := hMinDeg α hα; omega)
   have hS : S = 0 := eq_zero_of_homogeneous_order_succ hSHomogeneous (by simpa using hSubS.neg2)
   set Q : MvPolynomial ν F := ∑ α ∈ P.support, if Finsupp.degree α = k then
     monomial α ((P.coeff α).eval (eval 0 g)) else 0 with hQDef
@@ -245,7 +245,7 @@ private lemma exists_coeff_vanishing_at_origin [Fintype ν] [DecidableEq ν] (f 
     split_ifs
     · rw [aeval_monomial, algebraMap_eq, Finsupp.prod]
     · simp
-  have hQNonneg : Q = 0 := aeval_injective_of_det_ne_zero f hIndexJ (by rw [hQ, hS, map_zero])
+  have hQZero : Q = 0 := aeval_injective_of_det_ne_zero f hIndexJ (by rw [hQ, hS, map_zero])
   have hcoeff : Q.coeff α₀ = (P.coeff α₀).eval (eval 0 g) := by
     rw [hQDef, coeff_sum, Finset.sum_eq_single α₀]
     · simp [hk]
@@ -253,7 +253,7 @@ private lemma exists_coeff_vanishing_at_origin [Fintype ν] [DecidableEq ν] (f 
       split_ifs <;> simp [coeff_monomial, hβ]
     · intro h
       exact absurd hα₀ h
-  exact hNonzero α₀ (mem_support_iff.1 hα₀) (by rw [← hcoeff, hQNonneg]; simp)
+  exact hNonzero α₀ (mem_support_iff.1 hα₀) (by rw [← hcoeff, hQZero]; simp)
 
 private def shift (x : ν → F) : MvPolynomial ν F →ₐ[F] MvPolynomial ν F :=
   aeval fun i => X i + C (x i)

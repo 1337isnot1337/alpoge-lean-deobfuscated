@@ -84,8 +84,8 @@ lemma lift (hL : CurveValuationProperties) {F : Type} [Field F] (C C' : SmoothCu
         l = fieldPoint C C' e ∧ l ≫ C'.hom = C.X.fromSpecStalk x ≫ C.hom := by
   have hU : UniversallyClosed C'.hom := inferInstance
   rw [UniversallyClosed.eq_valuativeCriterion] at hU
-  obtain ⟨⟨l, hLamBound2, hLogTwo3⟩⟩ := (hU.1 (valuativeSquareOfFieldEmbedding hL C C' e x)).exists_lift
-  exact ⟨l, hLamBound2, hLogTwo3⟩
+  obtain ⟨⟨l, hLiftFac, hLiftSpec24⟩⟩ := (hU.1 (valuativeSquareOfFieldEmbedding hL C C' e x)).exists_lift
+  exact ⟨l, hLiftFac, hLiftSpec24⟩
 
 end exists_morphism_of_field_embedding
 
@@ -101,16 +101,16 @@ theorem exists_morphism_of_field_embedding : TensorExtensionOfCurveValuations :=
     Scheme.RationalMap.fromFunctionField_ofFunctionField _ _ _ _
   have hdom : φ.domain = ⊤ := by
     refine top_unique fun x _ => ?_
-    obtain ⟨l, hLamBound2, hLogTwo3⟩ := lift hL C C' e x
-    let P := Scheme.PartialMap.ofFromSpecStalk C.hom C'.hom l hLogTwo3
+    obtain ⟨l, hLiftFac, hLiftSpec24⟩ := lift hL C C' e x
+    let P := Scheme.PartialMap.ofFromSpecStalk C.hom C'.hom l hLiftSpec24
     have hx : x ∈ P.domain := Scheme.PartialMap.mem_domain_ofFromSpecStalk _ _ _ _
     refine Scheme.RationalMap.mem_domain.mpr ⟨P, hx, ?_⟩
     refine Scheme.RationalMap.eq_of_fromFunctionField_eq _ _ ?_
     rw [hφ, Scheme.RationalMap.fromFunctionField_toRationalMap]
-    have hl := Scheme.PartialMap.fromSpecStalkOfMem_ofFromSpecStalk C.hom C'.hom l hLogTwo3
+    have hl := Scheme.PartialMap.fromSpecStalkOfMem_ofFromSpecStalk C.hom C'.hom l hLiftSpec24
     dsimp only [Scheme.PartialMap.fromFunctionField, Scheme.PartialMap.fromSpecStalkOfMem] at hl ⊢
     rw [generic_stalk_factors_on_open _ hx, Category.assoc, hl]
-    exact hLamBound2
+    exact hLiftFac
   let Q := φ.toPartialMap
   have hQ : Q.domain = ⊤ := hdom
   have : IsIso Q.domain.ι := by

@@ -17,10 +17,10 @@ theorem numeral {N δ d c : ℕ} (h : d ≤ N) (e : (δ + 2) ^ 2 ^ (N + 16) = c)
   clear e
   have b : (c + 2) ^ N ≤ c ^ (2 * N) := pow_mul c 2 N ▸ Nat.pow_le_pow_left (by nlinarith) N
   have p : 0 < c * c ^ (2 * N) := Nat.mul_pos (by omega) (Nat.pow_pos (by omega))
-  have b1 := Nat.mul_le_mul (show N + 1 ≤ c by omega) b
-  have b2 := Nat.mul_le_mul (show d + 1 + 1 ≤ c by omega) ((Nat.pow_le_pow_left (show c + 1 ≤ c + 2 by omega) N).trans b)
-  have first_index_card_le_two_pow_T : 2 * ((N + 1) * (c + 2) ^ N) + 4 ≤ c * (c * c ^ (2 * N)) := le_trans (by omega) (Nat.mul_le_mul_right _ (show 6 ≤ c by omega))
-  refine Nat.pow_le_pow_right two_pos ((Nat.mul_le_mul first_index_card_le_two_pow_T b2).trans ((show _ = c ^ (4 * N + 3) by ring).trans_le (Nat.pow_le_pow_right (by omega) ?_)))
+  have hMulLe := Nat.mul_le_mul (show N + 1 ≤ c by omega) b
+  have hMulLeC := Nat.mul_le_mul (show d + 1 + 1 ≤ c by omega) ((Nat.pow_le_pow_left (show c + 1 ≤ c + 2 by omega) N).trans b)
+  have hFinalBound : 2 * ((N + 1) * (c + 2) ^ N) + 4 ≤ c * (c * c ^ (2 * N)) := le_trans (by omega) (Nat.mul_le_mul_right _ (show 6 ≤ c by omega))
+  refine Nat.pow_le_pow_right two_pos ((Nat.mul_le_mul hFinalBound hMulLeC).trans ((show _ = c ^ (4 * N + 3) by ring).trans_le (Nat.pow_le_pow_right (by omega) ?_)))
   have := Nat.lt_two_pow_self (n := N)
   rw [pow_add]
   omega
@@ -112,7 +112,7 @@ theorem one2 [CharZero k] [DecidableEq σ] [Finite (W →ₐ[k] L)] (β : ρ →
     {q : Option (Option σ) × ρ → k} (m : q ∈ Z) (n : ev q (blockLinearForm β none) ≠ 0) (D : σ → Derivation k L L) (d : ∀ s t, D s (ev q (blockLinearForm β (some (some t))) / ev q (blockLinearForm β none)) = if s = t then 1 else 0) :
     ∃ g : W →ₐ[k] L, ∀ p ∈ Z, ∀ o, ev p (blockLinearForm β (some o)) = g (w o) * ev p (blockLinearForm β none) := by
   have := Fintype.ofFinite (W →ₐ[k] L)
-  obtain ⟨J, hIndexJ⟩ : ∃ J : MvPolynomial (Option (Option σ) × ρ) L, ∀ p : _ → k, ev p (blockLinearForm β none) ≠ 0 →
+  obtain ⟨J, hJProp⟩ : ∃ J : MvPolynomial (Option (Option σ) × ρ) L, ∀ p : _ → k, ev p (blockLinearForm β none) ≠ 0 →
       ev p J = (Matrix.of fun s t => ev p (blockLinearForm β none) ^ 2 * D s (ev p (blockLinearForm β (some (some t))) / ev p (blockLinearForm β none))).det :=
     ⟨(Matrix.of fun s t => blockLinearForm β none * blockLinearForm (D s ∘ β) (some (some t)) - blockLinearForm β (some (some t)) * blockLinearForm (D s ∘ β) none).det, fun p n => by
       rw [RingHom.map_det]
@@ -123,12 +123,12 @@ theorem one2 [CharZero k] [DecidableEq σ] [Finite (W →ₐ[k] L)] (β : ρ →
     by_cases y : ev p (blockLinearForm β none * J) = 0
     · exact ⟨none, fun _ => y⟩
     rw [map_mul] at y
-    obtain ⟨g, e⟩ := c p x (left_ne_zero_of_mul y) (algebraicIndependent_of_derivation_det D (hIndexJ p (left_ne_zero_of_mul y) ▸ right_ne_zero_of_mul y))
+    obtain ⟨g, e⟩ := c p x (left_ne_zero_of_mul y) (algebraicIndependent_of_derivation_det D (hJProp p (left_ne_zero_of_mul y) ▸ right_ne_zero_of_mul y))
     exact ⟨some g, fun o => by rw [Option.elim_some, map_sub, map_mul, eval_C, e, div_mul_cancel₀ _ (left_ne_zero_of_mul y), sub_self]⟩
   · have := hg q m none
     have e : (Matrix.of fun s t => ev q (blockLinearForm β none) ^ 2 * D s (ev q (blockLinearForm β (some (some t))) / ev q (blockLinearForm β none))) = ev q (blockLinearForm β none) ^ 2 • (1 : Matrix σ σ L) := Matrix.ext fun s t => by
       rw [Matrix.of_apply, d, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
-    rw [Option.elim_none, map_mul, hIndexJ q n, e, Matrix.det_smul, Matrix.det_one, mul_one] at this
+    rw [Option.elim_none, map_mul, hJProp q n, e, Matrix.det_smul, Matrix.det_one, mul_one] at this
     exact absurd this (mul_ne_zero n (pow_ne_zero _ (pow_ne_zero _ n)))
   · exact ⟨g, fun p x o => by simpa only [Option.elim_some, map_sub, map_mul, eval_C, sub_eq_zero] using hg p x o⟩
 end UniformPoints2.ValuationBoundAssembly.S

@@ -104,8 +104,8 @@ theorem prime_multiplicity_mul2 (v : HeightOneSpectrum (𝓞 F)) {x y : 𝓞 F} 
 
 theorem valuation_order_one13 (v : HeightOneSpectrum (𝓞 F)) : primeMultiplicity2 v (1 : 𝓞 F) = 0 := by
   unfold primeMultiplicity2; rw [Ideal.span_singleton_one]
-  have hUnit : ¬IsUnit v.asIdeal := by rw [Ideal.isUnit_iff]; exact v.isPrime.ne_top
-  exact (multiplicity_eq_zero (FiniteMultiplicity.of_not_isUnit hUnit (by rw [Ideal.zero_eq_bot]; exact top_ne_bot))).2
+  have hNotUnitIdeal : ¬IsUnit v.asIdeal := by rw [Ideal.isUnit_iff]; exact v.isPrime.ne_top
+  exact (multiplicity_eq_zero (FiniteMultiplicity.of_not_isUnit hNotUnitIdeal (by rw [Ideal.zero_eq_bot]; exact top_ne_bot))).2
     fun h => v.isPrime.ne_top (top_le_iff.1 (Ideal.le_of_dvd h))
 
 theorem prime_multiplicity_pow (v : HeightOneSpectrum (𝓞 F)) {x : 𝓞 F} (hx : x ≠ 0) (n : ℕ) : primeMultiplicity2 v (x ^ n) = n * primeMultiplicity2 v x := by
@@ -138,11 +138,11 @@ theorem pow_mul_exp_le_of_log_bounds {scale35 growth11 lv θ R G weight18 : ℝ}
     (h1 : R * Real.log scale35 ≤ (R - 1) * θ + Real.log lv) (h2 : (R + 1) * θ - 2 * R ≤ Real.log growth11) (n k : ℕ)
     (hn : (n : ℝ) = G) (hk : (k : ℝ) = weight18) :
     scale35 ^ n * Real.exp (G * (θ - Real.log lv) / R - 2 * R * weight18 + weight18 * (R + 1) * θ) ≤ growth11 ^ k * Real.exp (G * θ) := by
-  have hGDivSub : G * Real.log scale35 ≤ G * (((R - 1) * θ + Real.log lv) / R) :=
+  have hLogLe : G * Real.log scale35 ≤ G * (((R - 1) * θ + Real.log lv) / R) :=
     mul_le_mul_of_nonneg_left ((le_div_iff₀ hR).2 (by linarith)) hG
-  have hRatioLe5 : G * (((R - 1) * θ + Real.log lv) / R) + G * (θ - Real.log lv) / R = G * θ := by
+  have hSumEq : G * (((R - 1) * θ + Real.log lv) / R) + G * (θ - Real.log lv) / R = G * θ := by
     field_simp; ring
-  have hThetaAux : weight18 * ((R + 1) * θ - 2 * R) ≤ weight18 * Real.log growth11 := mul_le_mul_of_nonneg_left h2 hWeightNonneg18
+  have hMulLe : weight18 * ((R + 1) * θ - 2 * R) ≤ weight18 * Real.log growth11 := mul_le_mul_of_nonneg_left h2 hWeightNonneg18
   have e1 : scale35 ^ n = Real.exp (n * Real.log scale35) := by rw [Real.exp_nat_mul, Real.exp_log projectiveDenominator]
   have e2 : growth11 ^ k = Real.exp (k * Real.log growth11) := by rw [Real.exp_nat_mul, Real.exp_log hGrowthPos2]
   rw [e1, e2, ← Real.exp_add, ← Real.exp_add, hn, hk]
@@ -162,17 +162,17 @@ theorem lift_mem_C {t : ℕ} (hCE : RootConstraintExpansion) (hAuxExists2 : auxi
           Submodule.span (PrimeFieldClosure p) {P | c.admitsExpansions p P} * weightAtMost p _ (PrimeFieldClosure p) 1 (certificateWeightBound t) := by
   intro p _ hp
   have hr1 : 1 ≤ (clippedFloor t) := by unfold clippedFloor exponentR2; omega
-  obtain ⟨hn1, -, hn3, hnLarge2, hFifthPowerBound⟩ := ConstraintFormBounds.DegreeEstimates3 t
+  obtain ⟨hn1, -, hn3, hOrderBound, hDegBound⟩ := ConstraintFormBounds.DegreeEstimates3 t
   have hcd : certificateSizeBound 3 (certificateLevel t) ≤ certificateWeightBound t := Nat.le_add_left _ _
   have hsq := ConstraintFormBounds.twenty_mul_clipped_sq_le_degree t
-  have hSqBound6 : (clippedFloor t) ^ 2 < p := by omega
-  have hParamBound9 : certificateSizeBound 3 (certificateLevel t) < p := by omega
-  have hHeightSum : ((auxiliaryDegreeAllowance (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) : ℕ) : ℝ) ≤ certificateWeightBound t := by
+  have hSqLtP : (clippedFloor t) ^ 2 < p := by omega
+  have hNodeLtP : certificateSizeBound 3 (certificateLevel t) < p := by omega
+  have hDegLe : ((auxiliaryDegreeAllowance (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) : ℕ) : ℝ) ≤ certificateWeightBound t := by
     exact_mod_cast hn3.trans (ConstraintFormBounds.depth_scaled_weight_le_degree t)
   have hk : 4 * ((clippedFloor t) ^ 2 + 2) * depthScaledWeightBound (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) + 1 ≤ certificateWeightBound t := by
-    generalize depthScaledWeightBound (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) = C at hnLarge2 hFifthPowerBound ⊢
-    generalize clippedFloor t ^ 2 = hVolumeBound at hn1 hFifthPowerBound ⊢
-    generalize certificateWeightBound t = k at hFifthPowerBound ⊢
+    generalize depthScaledWeightBound (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) = C at hOrderBound hDegBound ⊢
+    generalize clippedFloor t ^ 2 = hVolumeBound at hn1 hDegBound ⊢
+    generalize certificateWeightBound t = k at hDegBound ⊢
     nlinarith
   have hinj : Function.Injective (fun v : Fin 3 => ((exists_root_of_pow_eq v : ResidueClosureWittVectors p)).coeff 0) := by
     have hp3 : 3 ≤ p := by omega
@@ -187,18 +187,18 @@ theorem lift_mem_C {t : ℕ} (hCE : RootConstraintExpansion) (hAuxExists2 : auxi
     simp only [hc] at hij
     fin_cases i <;> fin_cases j <;> simp [exists_root_of_pow_eq] at hij ⊢ <;>
       first | (apply h2; linear_combination hij) | (apply h2; linear_combination -hij)
-  obtain ⟨h, δ, hhNonneg2, hhom, hδ, hmem⟩ := hAuxExists2 (certificateLevel t) p (PrimeFieldClosure p) (fun j => (exists_root_of_pow_eq j : ResidueClosureWittVectors p)) ((clippedFloor t) ^ 2) hinj hSqBound6 hParamBound9
-  refine ⟨h, δ, hhNonneg2, hhom, hδ.trans hcd, ?_⟩
+  obtain ⟨h, δ, hhNonzero, hhom, hδ, hmem⟩ := hAuxExists2 (certificateLevel t) p (PrimeFieldClosure p) (fun j => (exists_root_of_pow_eq j : ResidueClosureWittVectors p)) ((clippedFloor t) ^ 2) hinj hSqLtP hNodeLtP
+  refine ⟨h, δ, hhNonzero, hhom, hδ.trans hcd, ?_⟩
   have hCoordinateDependence : ∀ k : Fin 2, constantDepth 2 ((certificateDepth 3 (certificateLevel t)) + 1) k = (fun _ : Constraint (clippedFloor t) => (certificateDepth 3 (certificateLevel t)) + 1) (Sum.inl k) := fun _ => rfl
-  have hMapR : ev (PrimeFieldClosure p) (constantDepth 2 ((certificateDepth 3 (certificateLevel t)) + 1)) (fun i => wittVariables p (fun _ : Constraint (clippedFloor t) => (certificateDepth 3 (certificateLevel t)) + 1) (PrimeFieldClosure p) (.inl i)) =
+  have hEvalEq : ev (PrimeFieldClosure p) (constantDepth 2 ((certificateDepth 3 (certificateLevel t)) + 1)) (fun i => wittVariables p (fun _ : Constraint (clippedFloor t) => (certificateDepth 3 (certificateLevel t)) + 1) (PrimeFieldClosure p) (.inl i)) =
       rename (AuxiliaryTheory.CoordinateModels.WittPolynomials.SevenSlotEmbedding.mapCoordIndex Sum.inl hCoordinateDependence) :=
     AuxiliaryTheory.CoordinateModels.WittPolynomials.SevenSlotEmbedding.ev_genericWitt_eq_rename (p := p) (K := PrimeFieldClosure p) (dep := fun _ : Constraint (clippedFloor t) => (certificateDepth 3 (certificateLevel t)) + 1)
       (depPrime := constantDepth 2 ((certificateDepth 3 (certificateLevel t)) + 1)) (φ := Sum.inl) hCoordinateDependence
   have ho : order t = certificateDepth 3 (certificateLevel t) + 1 := rfl
-  have hFrob : wittFrobeniusSubstitution p (fun _ : Constraint (clippedFloor t) => order t) (PrimeFieldClosure p) (rename .inl h) =
+  have hRenameEq : wittFrobeniusSubstitution p (fun _ : Constraint (clippedFloor t) => order t) (PrimeFieldClosure p) (rename .inl h) =
       rename (AuxiliaryTheory.CoordinateModels.WittPolynomials.SevenSlotEmbedding.mapCoordIndex Sum.inl hCoordinateDependence) (wittFrobeniusSubstitution p (constantDepth 2 ((certificateDepth 3 (certificateLevel t)) + 1)) (PrimeFieldClosure p) h) :=
     (rename_inl_frobenius_lift (ι := RelationIndex3 (clippedFloor t) × Fin 3) p (certificateDepth 3 (certificateLevel t)) hCoordinateDependence h).symm
-  rw [hFrob]
+  rw [hRenameEq]
   refine Submodule.span_induction (p := fun x _ => rename (AuxiliaryTheory.CoordinateModels.WittPolynomials.SevenSlotEmbedding.mapCoordIndex Sum.inl hCoordinateDependence) x ∈ _)
     ?_ ?_ ?_ ?_ hmem
   · rintro _ ⟨P, hP, A, hA, rfl⟩
@@ -212,9 +212,9 @@ theorem lift_mem_C {t : ℕ} (hCE : RootConstraintExpansion) (hAuxExists2 : auxi
         have h2 : (2 * ((baseMultiplicity (certificateDepth 3 (certificateLevel t)) : ℝ) * ((certificateLevel t : ℝ) + (rootAuxiliaryOffset 3 : ℝ)))) =
             ((auxiliaryDegreeAllowance (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) : ℕ) : ℝ) := by
           push_cast [auxiliaryDegreeAllowance]; ring
-        exact h1.trans (h2.le.trans hHeightSum)
+        exact h1.trans (h2.le.trans hDegLe)
       · have := hCE p (clippedFloor t) (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) (certificateWeightBound t) f P hr1 hk hP
-        rw [hMapR] at this
+        rw [hEvalEq] at this
         rw [hρ, hw, hΛ, hLamLowerBound, hμ, hMuEq6, hUseUniv, hE]
         exact this
     · refine AuxiliaryTheory.CoordinateModels.WittPolynomials.SevenSlotEmbedding.rename_mem_weightedSubmodule (p := p) (K := PrimeFieldClosure p)
@@ -229,66 +229,66 @@ theorem lift_mem_C {t : ℕ} (hCE : RootConstraintExpansion) (hAuxExists2 : auxi
 end PeriodCoverReduction
 
 theorem period_cover_reduction : PeriodCoverReduction := by
-  intro hFE hBase2 truncatedSupportFiber supportFiberLimit hValuationAux9 hCE hAuxExists2 F _ _ x t hx0 hx1 hsize hMemRadical
+  intro hFE hBase hTruncFiber hFiberLimit hValuationAux hCE hAuxExists2 F _ _ x t hx0 hx1 hsize hMemRadical
   set r := clippedFloor t with hrDef
   set l := certificateLevel t with hlEq2
   set m := certificateDepth 3 (certificateLevel t) with hValMul
   set s := rootAuxiliaryOffset 3 with hsDef2
   set C := depthScaledWeightBound s l m with hCDef
-  have hR5 : 2 ≤ r := by simp only [hrDef, clippedFloor, exponentR2]; omega
-  obtain ⟨Δ, hDiscNeZero, hDeltaMul4, hDeltaSize, hJetLarge⟩ := hFE F (order t) (by simp [order])
+  have hrGeTwo : 2 ≤ r := by simp only [hrDef, clippedFloor, exponentR2]; omega
+  obtain ⟨Δ, hDeltaNe, hDeltaNorm, hDeltaDiv, hJetLarge⟩ := hFE F (order t) (by simp [order])
   set ν := taylorJetHeightBound (order t) F with hNuDef2
-  have hAuxBound : 8 * ν ≤ StatementData.ht x := PeriodCoverReduction.eight_mul_scale_le_height hsize hJetLarge
-  obtain ⟨a, b, hB, hN⟩ := hBase2 F x Δ ν hx0 hx1 hDiscNeZero hDeltaSize hAuxBound
+  have hHtLower : 8 * ν ≤ StatementData.ht x := PeriodCoverReduction.eight_mul_scale_le_height hsize hJetLarge
+  obtain ⟨a, b, hB, hN⟩ := hBase F x Δ ν hx0 hx1 hDeltaNe hDeltaDiv hHtLower
   set θ := StatementData.ht x + ν with hwDef2
-  have hFourMulLe2 : 4 * (r : ℝ) ≤ θ := PeriodCoverReduction.four_mul_r_le_height_add_jet_bound hsize hJetLarge
-  obtain ⟨S0, j, j', hGOne, hGSq, hIndexBound11, hPointAux6⟩ := hValuationAux9 F x Δ θ a b hB
+  have hThetaLower : 4 * (r : ℝ) ≤ θ := PeriodCoverReduction.four_mul_r_le_height_add_jet_bound hsize hJetLarge
+  obtain ⟨S0, j, j', hS0Spec, hjSpec, hIndexBound11, hjBound⟩ := hValuationAux F x Δ θ a b hB
   set o : HeightOneSpectrum (𝓞 F) → ℕ := fun v => primeMultiplicity2 v (joinedRays (j v) a b) with hoDef
   set S := S0.filter (fun v => PeriodCoverReduction.IsFiberStable r (o v) (primeMultiplicity2 v Δ)) with hSDef
   set cls : HeightOneSpectrum (𝓞 F) → RelationIndex3 r := fun v => PeriodCoverReduction.finiteRelationIndex r (by omega) (j v) (o v) with hClsDef
   set y : HeightOneSpectrum (𝓞 F) → ℕ := fun v => PeriodCoverReduction.selectedMultiplicity r (o v) with hyDef
-  have hSizeBound26 : ∀ f : RelationIndex3 r, ∃ coeffTriple : Fin 3 → 𝓞 F, AdmissibleTriple f Δ θ a b coeffTriple ∧
+  have hRelExists : ∀ f : RelationIndex3 r, ∃ coeffTriple : Fin 3 → 𝓞 F, AdmissibleTriple f Δ θ a b coeffTriple ∧
       (∀ v ∈ S, cls v = f → primeMultiplicity2 v (coeffTriple 0) = y v ∧ primeMultiplicity2 v (coeffTriple 2) = primeMultiplicity2 v Δ) ∧
       (f.2 = none → ∀ v : InfinitePlace F, r * Real.log (v (coeffTriple 0)) ≤ (r - 1) * θ +
         Real.log (v ((joinedRays f.1 a b : 𝓞 F) : F)) ∧ (r + 1) * θ - 2 * r ≤ Real.log (v (coeffTriple 2))) := by
     intro f
-    obtain ⟨hInvJNonneg, i⟩ := f
+    obtain ⟨baseIndex, i⟩ := f
     cases i with
     | none =>
-      obtain ⟨coeffTriple, hF, hWitness⟩ := supportFiberLimit F x Δ θ a b r hInvJNonneg hR5 hFourMulLe2 hB
+      obtain ⟨coeffTriple, hF, hWitness⟩ := hFiberLimit F x Δ θ a b r baseIndex hrGeTwo hThetaLower hB
       exact ⟨coeffTriple, hF, fun v _ hc => absurd (congrArg Prod.snd hc) (by simp [cls, PeriodCoverReduction.finiteRelationIndex]), fun _ => hWitness⟩
     | some i =>
-      obtain ⟨coeffTriple, hF, hWitness⟩ := truncatedSupportFiber F x Δ θ a b r (hInvJNonneg, some i) (S.filter (fun v => cls v = (hInvJNonneg, some i))) y hB rfl
+      obtain ⟨coeffTriple, hF, hWitness⟩ := hTruncFiber F x Δ θ a b r (baseIndex, some i) (S.filter (fun v => cls v = (baseIndex, some i))) y hB rfl
         (fun v hWitness => by
           obtain ⟨hMemFilter7, hc⟩ := Finset.mem_filter.1 hWitness
           obtain ⟨_, hk⟩ := Finset.mem_filter.1 hMemFilter7
-          have hj : j v = hInvJNonneg := congrArg Prod.fst hc
-          have he : RelationIndex3.e ((hInvJNonneg, some i) : RelationIndex3 r) = PeriodCoverReduction.selectedExponent r (o v) := by
-            rw [← hc]; exact PeriodCoverReduction.finite_relation_exponent_eq r hR5 _ hk.1
-          obtain ⟨h1, h2, h3⟩ := PeriodCoverReduction.selected_multiplicity_bounds hR5 hk
+          have hj : j v = baseIndex := congrArg Prod.fst hc
+          have he : RelationIndex3.e ((baseIndex, some i) : RelationIndex3 r) = PeriodCoverReduction.selectedExponent r (o v) := by
+            rw [← hc]; exact PeriodCoverReduction.finite_relation_exponent_eq r hrGeTwo _ hk.1
+          obtain ⟨h1, h2, h3⟩ := PeriodCoverReduction.selected_multiplicity_bounds hrGeTwo hk
           refine ⟨h1, h2, ?_⟩
           rw [he, ← hj]; exact h3)
       exact ⟨coeffTriple, hF, fun v hMemFilter7 hc => hWitness v (Finset.mem_filter.2 ⟨hMemFilter7, hc⟩), fun h => by simp at h⟩
-  choose tt hF hfin hinf using hSizeBound26
+  choose tt hF hfin hinf using hRelExists
   set z : Constraint r → 𝓞 F := Sum.elim ![a, b] fun q => tt q.1 q.2 with hzDef2
   set g : RelationIndex3 r → ℕ := fun f => f.auxiliary_structure_of_components s l m with hgDef2
-  set hSumZero : InfinitePlace F → ℝ := fun v => θ - Real.log (v ((joinedRays (j' v) a b : 𝓞 F) : F)) with hEvalDef4
-  set V : InfinitePlace F → ℝ := fun v => g ((j' v, none) : RelationIndex3 r) * hSumZero v / r - 2 * r * C with hVDef2
-  have hSignBound : 0 ≤ ν := by linarith
+  set placeGap : InfinitePlace F → ℝ := fun v => θ - Real.log (v ((joinedRays (j' v) a b : 𝓞 F) : F)) with hEvalDef4
+  set V : InfinitePlace F → ℝ := fun v => g ((j' v, none) : RelationIndex3 r) * placeGap v / r - 2 * r * C with hVDef2
+  have hNuNonneg : 0 ≤ ν := by linarith
   have hHtNonneg : 0 ≤ StatementData.ht x := by linarith
-  have hTheta : 0 ≤ θ := by linarith
-  have hFlat3 : ∀ w : 𝓞 F, Δ ∣ w → HasConstantTaylorJet (order t) w := by
-    rintro w ⟨c, rfl⟩; exact hDeltaMul4 c
-  have hAtomCount2 : taylorJetHeightBound (order t) F ≤ θ ∧ auxiliaryDegreeAllowance s l m ≤ certificateWeightBound t ∧ ∀ q, 0 < lossWeight r q ∧ lossWeight r q ≤ certificateWeightBound t ∧
+  have hThetaNonneg : 0 ≤ θ := by linarith
+  have hDeltaDvdOrder : ∀ w : 𝓞 F, Δ ∣ w → HasConstantTaylorJet (order t) w := by
+    rintro w ⟨c, rfl⟩; exact hDeltaNorm c
+  have hParams : taylorJetHeightBound (order t) F ≤ θ ∧ auxiliaryDegreeAllowance s l m ≤ certificateWeightBound t ∧ ∀ q, 0 < lossWeight r q ∧ lossWeight r q ≤ certificateWeightBound t ∧
       HasConstantTaylorJet (order t) (z q) ∧ logHouse (z q) ≤ lossWeight r q * θ := by
     refine ⟨by linarith, (ConstraintFormBounds.DegreeEstimates3 t).2.2.1.trans (ConstraintFormBounds.depth_scaled_weight_le_degree t), fun q => ?_⟩
     obtain ⟨hw1, hWeightTwo2⟩ := ConstraintFormBounds.loss_weight_pos_le_certificate_weight_bound t q
     refine ⟨hw1, hWeightTwo2, ?_, ?_⟩
     · rcases q with i | ⟨f, i⟩
       · fin_cases i
-        · exact hFlat3 _ hB.mem.1
-        · exact hFlat3 _ hB.mem.2.1
-      · exact hFlat3 _ ((hF f).1 i).2.1
+        · exact hDeltaDvdOrder _ hB.mem.1
+        · exact hDeltaDvdOrder _ hB.mem.2.1
+      · exact hDeltaDvdOrder _ ((hF f).1 i).2.1
     · rcases q with i | ⟨f, i⟩
       · fin_cases i
         · show logHouse a ≤ ((1 : ℕ) : ℝ) * θ
@@ -315,7 +315,7 @@ theorem period_cover_reduction : PeriodCoverReduction := by
       push_cast
       calc (C : ℝ) * logHouse (z (.inr (f, 2))) ≤ C * (f.lossWeight 2 * θ) := mul_le_mul_of_nonneg_left h (Nat.cast_nonneg _)
         _ = C * f.lossWeight 2 * θ := by ring
-  have hPointwise : ∀ f : RelationIndex3 r, ∀ ψ ∈ (Finset.univ : Finset Unit),
+  have hRelHolds : ∀ f : RelationIndex3 r, ∀ ψ ∈ (Finset.univ : Finset Unit),
       BoundedWeightedHomogeneous (certificateWeightBound t) (lossWeight r) (X (.inr (f, 0)) ^ g f) (g f * f.lossWeight 0) ∧
       logHouse (aeval z (X (.inr (f, 0)) ^ g f : MvPolynomial (Constraint r) ℤ)) ≤ ((g f * f.lossWeight 0 : ℕ) : ℝ) * θ := fun f _ _ => by
     refine ⟨ConstraintFormBounds.is_form_variable_pow t _ (ConstraintFormBounds.exponent_le_certificate_weight_bound t f), ?_⟩
@@ -342,24 +342,24 @@ theorem period_cover_reduction : PeriodCoverReduction := by
         Real.exp (((g (j' v, none) * RelationIndex3.lossWeight ((j' v, none) : RelationIndex3 r) 0 : ℕ) : ℝ) * θ) := by
     intro v _ _
     obtain ⟨h1, h2⟩ := hinf ((j' v, none) : RelationIndex3 r) rfl v
-    have hYNonneg : z (.inr (((j' v, none) : RelationIndex3 r), 0)) ≠ 0 := ((hF _).1 0).1
-    have hnNonneg : z (.inr (((j' v, none) : RelationIndex3 r), 2)) ≠ 0 := ((hF _).1 2).1
-    have hOrth3 := PeriodCoverReduction.place_pos_of_ne_zero hYNonneg v
-    have hGrowthPos2 := PeriodCoverReduction.place_pos_of_ne_zero hnNonneg v
+    have hzZeroNe : z (.inr (((j' v, none) : RelationIndex3 r), 0)) ≠ 0 := ((hF _).1 0).1
+    have hzTwoNe : z (.inr (((j' v, none) : RelationIndex3 r), 2)) ≠ 0 := ((hF _).1 2).1
+    have hPlaceBound := PeriodCoverReduction.place_pos_of_ne_zero hzZeroNe v
+    have hGrowthPos2 := PeriodCoverReduction.place_pos_of_ne_zero hzTwoNe v
     have hR : (0 : ℝ) < r := by exact_mod_cast (show 0 < r by omega)
     have hWeightTwo2 : RelationIndex3.lossWeight ((j' v, none) : RelationIndex3 r) 2 = r + 1 := rfl
     have hw0 : RelationIndex3.lossWeight ((j' v, none) : RelationIndex3 r) 0 = 1 := rfl
-    have hb := PeriodCoverReduction.pow_mul_exp_le_of_log_bounds hOrth3 hGrowthPos2 hR (Nat.cast_nonneg _) (Nat.cast_nonneg _) h1 h2 (g (j' v, none)) C rfl rfl
+    have hb := PeriodCoverReduction.pow_mul_exp_le_of_log_bounds hPlaceBound hGrowthPos2 hR (Nat.cast_nonneg _) (Nat.cast_nonneg _) h1 h2 (g (j' v, none)) C rfl rfl
     rw [hWeightTwo2, hw0, map_pow, aeval_X, map_pow, aeval_X]
     push_cast
     rw [map_pow, map_pow]
     convert hb using 3
     all_goals (try simp only [hVDef2, hEvalDef4])
     all_goals ring
-  have hCases2 : ∀ v ∈ S, (cls v).e = o v ∧ y v = 1 ∨ (cls v).e = clippedFloor t ∧ y v = o v / clippedFloor t ∧ clippedFloor t ^ 2 ≤ o v := by
+  have hClsCases : ∀ v ∈ S, (cls v).e = o v ∧ y v = 1 ∨ (cls v).e = clippedFloor t ∧ y v = o v / clippedFloor t ∧ clippedFloor t ^ 2 ≤ o v := by
     intro v hWitness
     have hk := (Finset.mem_filter.1 hWitness).2
-    have he := PeriodCoverReduction.finite_relation_exponent_eq r hR5 (j v) hk.1
+    have he := PeriodCoverReduction.finite_relation_exponent_eq r hrGeTwo (j v) hk.1
     simp only [PeriodCoverReduction.selectedExponent] at he
     by_cases ho : o v < r ^ 2
     · left; rw [if_pos ho] at he; exact ⟨he, by simp [y, PeriodCoverReduction.selectedMultiplicity, ho]⟩
@@ -383,33 +383,33 @@ theorem period_cover_reduction : PeriodCoverReduction := by
     have h3 : 0 ≤ Real.log (3 * idealApproximationConstant F) := Real.log_nonneg (by linarith)
     linarith
   have hd : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := by exact_mod_cast InfinitePlace.sum_mult_eq
-  have hMain7 : ∀ v, 0 ≤ hSumZero v := fun v => by
+  have hGapNonneg : ∀ v, 0 ≤ placeGap v := fun v => by
     have h1 := PeriodCoverReduction.log_place_le_log_house2 (hB.eq.2 (j' v)) v
     have h2 := hB.le.2 (j' v)
     show 0 ≤ θ - _
     linarith
   obtain ⟨hb', hg'⟩ := LocalContributionBounds.weighted_place_contribution_bounds t (Finset.filter_subset _ S0) o (fun v => primeMultiplicity2 v Δ) y cls mass2 j'
-    (fun v => (v.mult : ℝ)) hSumZero (fun v => PeriodCoverReduction.total_nonneg v) (fun v => Nat.cast_nonneg _) hd hMain7 hCases2
-    hOrderOffS hGOne hGSq hIndexBound11 hPointAux6 hL (LocalContributionBounds.clipped_floor_le_taylor_jet_height t F) hsize hMemRadical
+    (fun v => (v.mult : ℝ)) placeGap (fun v => PeriodCoverReduction.total_nonneg v) (fun v => Nat.cast_nonneg _) hd hGapNonneg hClsCases
+    hOrderOffS hS0Spec hjSpec hIndexBound11 hjBound hL (LocalContributionBounds.clipped_floor_le_taylor_jet_height t F) hsize hMemRadical
   have hbounded : ∑ v ∈ S, ((g (cls v) * y v : ℕ) : ℝ) * mass2 v + ∑ v : InfinitePlace F, (v.mult : ℝ) * |V v| ≤
       finrank ℚ F * ((certificateWeightBound t : ℝ) ^ 3 * θ) := hb'
-  have hEvalOrder : ∀ v ∈ S, primeMultiplicity2 v (aeval z (X (.inr (cls v, 2)) ^ C : MvPolynomial (Constraint r) ℤ)) = C * primeMultiplicity2 v Δ := by
+  have hOrderPow : ∀ v ∈ S, primeMultiplicity2 v (aeval z (X (.inr (cls v, 2)) ^ C : MvPolynomial (Constraint r) ℤ)) = C * primeMultiplicity2 v Δ := by
     intro v hWitness
     have h0 : z (.inr (cls v, 2)) ≠ 0 := ((hF (cls v)).1 2).1
     rw [map_pow, aeval_X, PeriodCoverReduction.prime_multiplicity_pow v h0]
     show C * primeMultiplicity2 v (tt (cls v) 2) = _
     rw [(hfin (cls v) v hWitness rfl).2]
-  have hGapLe : (finrank ℚ F : ℝ) * (((auxiliaryDegreeAllowance s l m : ℕ) + 4) * θ) ≤
+  have hDegTheta : (finrank ℚ F : ℝ) * (((auxiliaryDegreeAllowance s l m : ℕ) + 4) * θ) ≤
       ∑ v ∈ S, (((g (cls v) * y v : ℕ) : ℝ) - primeMultiplicity2 v (aeval z (X (.inr (cls v, 2)) ^ C : MvPolynomial (Constraint r) ℤ))) *
         mass2 v + ∑ v : InfinitePlace F, (v.mult : ℝ) * V v := by
     refine hg'.trans_eq ?_
     congr 1
     refine Finset.sum_congr rfl fun v hWitness => ?_
-    rw [hEvalOrder v hWitness]
+    rw [hOrderPow v hWitness]
   refine ⟨WeightedPolynomialPlaceData.mk θ (lossWeight r) z RelationIndex3.constraintPolynomial (fun f => X (.inr (f, 2)) ^ C) (fun f => C * f.lossWeight 2)
       (fun f _ => X (.inr (f, 0)) ^ g f) (fun f _ => g f * f.lossWeight 0) (fun _ => Finset.univ) S cls
       (fun v => g (cls v) * y v) (fun v => (j' v, none)) V (auxiliaryDegreeAllowance s l m)
-      hAtomCount2 hrel hlead hPointwise hfinite hInfinitePlace hbounded hGapLe, ?_, ?_, ?_⟩
+      hParams hrel hlead hRelHolds hfinite hInfinitePlace hbounded hDegTheta, ?_, ?_, ?_⟩
   · show StatementData.ht x ≤ θ
     linarith
   · refine ⟨fun _ => rfl, ?_, fun v => hB.ge v, ?_⟩

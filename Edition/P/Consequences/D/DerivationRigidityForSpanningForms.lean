@@ -30,13 +30,13 @@ theorem exists_derivation_decomposition [CharZero E] {σ : Type} [Finite σ] {ξ
   obtain ⟨n, y, hy⟩ := FieldDerivations.exists_finite_transcendence_basis (C := C) hξ
   choose u' hu' using fun i => FieldDerivations.exists_derivation_of_independent (K := C) hy.1 fun j => if i = j then (1 : C) else 0
   refine ⟨n, fun i => u (algebraMap C K (y i)), u', fun ũ huTilde c => ?_⟩
-  have hD2 : ∀ s ∈ Set.range y, ((u - ∑ i, u (algebraMap C K (y i)) • ũ i).compAlgebraMap C) s = 0 := by
+  have hVanishRange : ∀ s ∈ Set.range y, ((u - ∑ i, u (algebraMap C K (y i)) • ũ i).compAlgebraMap C) s = 0 := by
     rintro _ ⟨j, rfl⟩
     rw [Derivation.compAlgebraMap_apply, Derivation.sub_apply, sum_derivation_apply3]
     simp only [Derivation.smul_apply, huTilde, hu', smul_eq_mul, apply_ite (algebraMap C K), map_one, map_zero,
       mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true, sub_self]
   haveI := hy.isAlgebraic_field
-  have := FieldDerivations.derivation_zero_of_algebraic_adjoin _ hD2 (Algebra.IsAlgebraic.isAlgebraic c)
+  have := FieldDerivations.derivation_zero_of_algebraic_adjoin _ hVanishRange (Algebra.IsAlgebraic.isAlgebraic c)
   rwa [Derivation.compAlgebraMap_apply] at this
 
 end Combination
@@ -98,8 +98,8 @@ theorem derivation_eq_zero_of_eval_zero (hSp : ω.Spanning2) (h : ω.InChart2 o 
     have := hrel D D' hD i
     rw [hw, Pi.zero_apply, map_zero] at this
     exact (smul_eq_zero.1 this.symm).resolve_left (Nat.pos_iff_ne_zero.1 hn)
-  obtain ⟨D_one_pos, hD0, hEvalEq36⟩ := hLamLowerBound _ h0
-  have : D_one_pos = D := form_eval_injective_of_spanning hSp h hξ (hEvalEq36.trans rfl)
+  obtain ⟨derivD, hD0, hEvalEq36⟩ := hLamLowerBound _ h0
+  have : derivD = D := form_eval_injective_of_spanning hSp h hξ (hEvalEq36.trans rfl)
   subst this
   exact stability_of_derivation_extension hN hD hD0
 
@@ -109,10 +109,10 @@ theorem derivation_eq_zero_of_stability (hSp : ω.Spanning2) (hC : ω.Closed2) (
   haveI : CharZero K := charZero_of_injective_algebraMap (algebraMap E K).injective
   obtain ⟨D, hD⟩ := FieldDerivations.exists_derivation_extension (K := K) D'
   refine stability_of_derivation_extension hN hD fun u => ?_
-  obtain ⟨m, f, u', hDecomp⟩ := exists_derivation_decomposition (C := C) hξ u
+  obtain ⟨m, f, u', huDecomp⟩ := exists_derivation_decomposition (C := C) hξ u
   choose ũ huTilde using fun i => FieldDerivations.exists_derivation_extension (K := K) (u' i)
-  have hν := hDecomp ũ huTilde
-  have hNuLe3 : PreservesFormImage (logFormLinearMap (E := E) ω o ξ) (u - ∑ i, f i • ũ i) :=
+  have hν := huDecomp ũ huTilde
+  have hRemainder : PreservesFormImage (logFormLinearMap (E := E) ω o ξ) (u - ∑ i, f i • ũ i) :=
     (hN _).2 fun x hx => hν ⟨x, hx⟩
   have hs : ∀ i, ∃ s : Derivation E K K, (fun a => D (logFormLinearMap ω o ξ (ũ i) a)) = logFormLinearMap ω o ξ s := by
     intro i
@@ -134,13 +134,13 @@ theorem derivation_eq_zero_of_stability (hSp : ω.Spanning2) (hC : ω.Closed2) (
     rw [map_add, Pi.add_apply, hde, log_form_linear_map_apply, log_form_linear_map_apply]
     ring
   choose s hs using hs
-  obtain ⟨hSize10, hsNeNu⟩ := (preserves_range_iff_value_derivatives hC h).1 hNuLe3 D
+  obtain ⟨hSize10, hDEq⟩ := (preserves_range_iff_value_derivatives hC h).1 hRemainder D
   have hu : u = ∑ i, f i • ũ i + (u - ∑ i, f i • ũ i) := (add_sub_cancel _ _).symm
   refine ⟨∑ i, D (f i) • ũ i + ∑ i, f i • s i + hSize10, funext fun a => ?_⟩
   have ha : ∀ i, D (logFormLinearMap ω o ξ (ũ i) a) = logFormLinearMap ω o ξ (s i) a := fun i => congrFun (hs i) a
-  have hCongr2 := congrFun hsNeNu a
+  have hEvalA := congrFun hDEq a
   conv_lhs => rw [hu]
-  exact derivation_form_eval_linear_combination D f ũ _ s hSize10 a ha hCongr2
+  exact derivation_form_eval_linear_combination D f ũ _ s hSize10 a ha hEvalA
 
 end Descent
 

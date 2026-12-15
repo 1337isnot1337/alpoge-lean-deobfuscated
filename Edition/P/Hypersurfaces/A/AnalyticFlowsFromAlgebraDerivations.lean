@@ -25,10 +25,10 @@ theorem eq_zero_of_derivative_closed_family {U : Set ℂ} (o : IsOpen U) (c : Is
       exact ih g q
   intro f p
   obtain ⟨g, -, d⟩ := (h f p).2
-  have logDetDefect : DifferentiableOn ℂ f U := fun t u => (d t u).differentiableAt.differentiableWithinAt
-  obtain ⟨r, hrZeroCond, hr⟩ := Metric.isOpen_iff.1 o s m
-  refine (logDetDefect.analyticOnNhd o).eqOn_zero_of_preconnected_of_eventuallyEq_zero c m (eventuallyEq_of_mem (ball_mem_nhds s hrZeroCond) fun t u => ?_)
-  rw [← Complex.taylorSeries_eq_on_ball' u (logDetDefect.mono hr)]
+  have hDiffOn : DifferentiableOn ℂ f U := fun t u => (d t u).differentiableAt.differentiableWithinAt
+  obtain ⟨r, hrPos, hr⟩ := Metric.isOpen_iff.1 o s m
+  refine (hDiffOn.analyticOnNhd o).eqOn_zero_of_preconnected_of_eventuallyEq_zero c m (eventuallyEq_of_mem (ball_mem_nhds s hrPos) fun t u => ?_)
+  rw [← Complex.taylorSeries_eq_on_ball' u (hDiffOn.mono hr)]
   simp [a _ f p]
 
 variable (k : Type) {A ι : Type} [Field k] [Algebra k ℂ] [CommRing A] [Algebra k A] (y : ι → A)
@@ -106,7 +106,7 @@ theorem HasDegreeAndCoeffBound.summable_norm_iterated_derivation (hBNonneg14 : 0
     | succ n ih =>
       rw [pow_succ', Finset.prod_range_succ, ← mul_assoc, Nat.succ_mul, ← add_assoc]
       exact ih.shiftDerivation hBNonneg14.le d
-  have hRNonneg3 := one_pos.trans_le r
+  have hRPos := one_pos.trans_le r
   refine .of_nonneg_of_le (fun n => by positivity) (fun n => mul_le_mul_of_nonneg_left ((it n).val ψ r l) (by positivity))
     (summable_of_ratio_norm_eventually_le one_half_lt_one ((eventually_ge_atTop e).mono fun n hn => ?_))
   have p := (it n).o153732
@@ -122,51 +122,51 @@ theorem exists_flow_of_summable_derivatives {ρ : ℝ} (hRhoPos21 : 0 < ρ) (ψ 
     ∀ s ∈ ball (0 : ℂ) ρ, (∀ a, HasDerivAt (fun t => Φ t a) (Φ s (D a)) s) ∧ ∀ e u, D e = e * u → ψ e ≠ 0 → Φ s e ≠ 0 := by
   have pc := (convex_ball (0 : ℂ) ρ).isPreconnected
   have m0 : (0 : ℂ) ∈ ball 0 ρ := mem_ball_self hRhoPos21
-  have rowSchedule : ∀ a n, ∀ s ∈ ball (0 : ℂ) ρ, ‖s ^ n / n ! * ψ ((D.toLinearMap ^ n) a)‖ ≤ ρ ^ n / n ! * ‖ψ ((D.toLinearMap ^ n) a)‖ := fun a n s m => by
+  have hTermBound : ∀ a n, ∀ s ∈ ball (0 : ℂ) ρ, ‖s ^ n / n ! * ψ ((D.toLinearMap ^ n) a)‖ ≤ ρ ^ n / n ! * ‖ψ ((D.toLinearMap ^ n) a)‖ := fun a n s m => by
     rw [norm_mul, norm_div, norm_pow, Complex.norm_natCast]
     gcongr
     exact (mem_ball_zero_iff.1 m).le
-  have scaleChain := fun a s m => Summable.of_norm_bounded (h a) fun n => rowSchedule a n s m
+  have hSummable := fun a s m => Summable.of_norm_bounded (h a) fun n => hTermBound a n s m
   obtain ⟨F, hF⟩ : ∃ F : ℂ → A → ℂ, ∀ s a, F s a = ∑' n, s ^ n / n ! * ψ ((D.toLinearMap ^ n) a) := ⟨_, fun _ _ => rfl⟩
   have sh : ∀ a, ∀ s ∈ ball (0 : ℂ) ρ, F s a = ψ a + ∑' n, s ^ (n + 1) / (n + 1) ! * ψ ((D.toLinearMap ^ n) (D a)) := fun a s m => by
-    rw [hF, (scaleChain a s m).tsum_eq_zero_add]
+    rw [hF, (hSummable a s m).tsum_eq_zero_add]
     simp [pow_succ]
-  have hAtZero3 : ∀ a, F 0 a = ψ a := fun a => by simp [sh a 0 m0]
+  have hFZero : ∀ a, F 0 a = ψ a := fun a => by simp [sh a 0 m0]
   have ad : ∀ a b, ∀ s ∈ ball (0 : ℂ) ρ, F s (a + b) = F s a + F s b := fun a b s m => by
-    simp only [hF, map_add, mul_add, (scaleChain a s m).tsum_add (scaleChain b s m)]
+    simp only [hF, map_add, mul_add, (hSummable a s m).tsum_add (hSummable b s m)]
   have cs : ∀ c, ∀ s ∈ ball (0 : ℂ) ρ, F s (algebraMap k A c) = algebraMap k ℂ c := fun c s m => by simp [sh _ s m]
-  have relativeDimensionGain : ∀ a, ∀ s ∈ ball (0 : ℂ) ρ, HasDerivAt (F · a) (F s (D a)) s := fun a s m => by
+  have hDeriv : ∀ a, ∀ s ∈ ball (0 : ℂ) ρ, HasDerivAt (F · a) (F s (D a)) s := fun a s m => by
     rw [hF]
-    refine ((hasDerivAt_tsum_of_isPreconnected (h (D a)) isOpen_ball pc (fun n t _ => ?_) (rowSchedule (D a)) m0 (by simp) m).const_add (ψ a)).congr_of_eventuallyEq
+    refine ((hasDerivAt_tsum_of_isPreconnected (h (D a)) isOpen_ball pc (fun n t _ => ?_) (hTermBound (D a)) m0 (by simp) m).const_add (ψ a)).congr_of_eventuallyEq
       (eventuallyEq_of_mem (isOpen_ball.mem_nhds m) (sh a))
     refine (((hasDerivAt_pow (n + 1) t).div_const _).mul_const _).congr_deriv ?_
     rw [Nat.factorial_succ, Nat.cast_mul, Nat.add_sub_cancel, mul_div_mul_left _ _ (Nat.cast_ne_zero.2 n.succ_ne_zero)]
-  have zero_add_shift_eq_mixed_add_zero : ∀ a b, ∀ s ∈ ball (0 : ℂ) ρ, F s (a * b) = F s a * F s b := fun a b s m => sub_eq_zero.1 (eq_zero_of_derivative_closed_family isOpen_ball pc m0
+  have hMul : ∀ a b, ∀ s ∈ ball (0 : ℂ) ρ, F s (a * b) = F s a * F s b := fun a b s m => sub_eq_zero.1 (eq_zero_of_derivative_closed_family isOpen_ball pc m0
     (S := AddSubmonoid.closure (Set.range fun (p : A × A) t => F t (p.1 * p.2) - F t p.1 * F t p.2)) (fun f p => by
       induction p using AddSubmonoid.closure_induction with
       | mem _ p =>
         obtain ⟨⟨a, b⟩, rfl⟩ := p
-        refine ⟨by simp [hAtZero3], _, add_mem (AddSubmonoid.subset_closure ⟨(a, D b), rfl⟩) (AddSubmonoid.subset_closure ⟨(b, D a), rfl⟩), fun t u =>
-          ((relativeDimensionGain (a * b) t u).sub ((relativeDimensionGain a t u).mul (relativeDimensionGain b t u))).congr_deriv ?_⟩
+        refine ⟨by simp [hFZero], _, add_mem (AddSubmonoid.subset_closure ⟨(a, D b), rfl⟩) (AddSubmonoid.subset_closure ⟨(b, D a), rfl⟩), fun t u =>
+          ((hDeriv (a * b) t u).sub ((hDeriv a t u).mul (hDeriv b t u))).congr_deriv ?_⟩
         rw [D.leibniz, ad _ _ t u, smul_eq_mul, smul_eq_mul, Pi.add_apply]
         ring
       | zero => exact ⟨rfl, 0, zero_mem _, fun t _ => hasDerivAt_const t 0⟩
       | add f g _ _ p q =>
         obtain ⟨p, f', p1, p2⟩ := p
-        obtain ⟨q, g', hFirstProduct, hSecondProduct⟩ := q
-        exact ⟨by rw [Pi.add_apply, p, q, add_zero], _, add_mem p1 hFirstProduct, fun t u => (p2 t u).add (hSecondProduct t u)⟩) _ (AddSubmonoid.subset_closure ⟨(a, b), rfl⟩) s m)
+        obtain ⟨q, g', hGMem, hIsFormula⟩ := q
+        exact ⟨by rw [Pi.add_apply, p, q, add_zero], _, add_mem p1 hGMem, fun t u => (p2 t u).add (hIsFormula t u)⟩) _ (AddSubmonoid.subset_closure ⟨(a, b), rfl⟩) s m)
   have : ∀ s, ∃ Ψ : A →ₐ[k] ℂ, s ∈ ball (0 : ℂ) ρ → ∀ a, Ψ a = F s a := fun s => by
     by_cases m : s ∈ ball (0 : ℂ) ρ
-    · exact ⟨⟨⟨⟨⟨F s, by simpa using cs 1 s m⟩, fun a b => zero_add_shift_eq_mixed_add_zero a b s m⟩, by simpa using cs 0 s m, fun a b => ad a b s m⟩, fun c => cs c s m⟩, fun _ _ => rfl⟩
+    · exact ⟨⟨⟨⟨⟨F s, by simpa using cs 1 s m⟩, fun a b => hMul a b s m⟩, by simpa using cs 0 s m, fun a b => ad a b s m⟩, fun c => cs c s m⟩, fun _ _ => rfl⟩
     · exact ⟨ψ, fun u => (m u).elim⟩
   choose Φ hΦ using this
-  refine ⟨Φ, AlgHom.ext fun a => (hΦ 0 m0 a).trans (hAtZero3 a), fun s m => ⟨fun a => ?_, fun e u p n z => n ?_⟩⟩
+  refine ⟨Φ, AlgHom.ext fun a => (hΦ 0 m0 a).trans (hFZero a), fun s m => ⟨fun a => ?_, fun e u p n z => n ?_⟩⟩
   · rw [hΦ s m]
-    exact (relativeDimensionGain a s m).congr_of_eventuallyEq (eventuallyEq_of_mem (isOpen_ball.mem_nhds m) fun t v => hΦ t v a)
-  · rw [← hAtZero3, ← mul_one e]
+    exact (hDeriv a s m).congr_of_eventuallyEq (eventuallyEq_of_mem (isOpen_ball.mem_nhds m) fun t v => hΦ t v a)
+  · rw [← hFZero, ← mul_one e]
     refine eq_zero_of_derivative_closed_family isOpen_ball pc m (S := Set.range fun w t => F t (e * w)) ?_ _ ⟨1, rfl⟩ 0 m0
     rintro _ ⟨w, rfl⟩
-    refine ⟨(zero_add_shift_eq_mixed_add_zero e w s m).trans (mul_eq_zero_of_left ((hΦ s m e).symm.trans z) _), _, ⟨D w + w * u, rfl⟩, fun t v => (relativeDimensionGain (e * w) t v).congr_deriv (congrArg (F t) ?_)⟩
+    refine ⟨(hMul e w s m).trans (mul_eq_zero_of_left ((hΦ s m e).symm.trans z) _), _, ⟨D w + w * u, rfl⟩, fun t v => (hDeriv (e * w) t v).congr_deriv (congrArg (F t) ?_)⟩
     rw [D.leibniz, p, smul_eq_mul, smul_eq_mul]
     ring
 

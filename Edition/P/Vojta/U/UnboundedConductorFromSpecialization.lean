@@ -25,7 +25,7 @@ private theorem finite_set_of_bounded (σ : Type) [Finite σ] (e : ℕ) :
     {H : MvPolynomial σ ℤ | Bounded2 e H}.Finite := by
   classical
   let mon : (σ → Fin (e + 1)) → σ →₀ ℕ := fun v => Finsupp.equivFunOnFinite.symm fun i => v i
-  have hMon : ∀ H : MvPolynomial σ ℤ, Bounded2 e H → ∀ a ∈ H.support, ∃ v, mon v = a :=
+  have hMonomial : ∀ H : MvPolynomial σ ℤ, Bounded2 e H → ∀ a ∈ H.support, ∃ v, mon v = a :=
     fun H hH a ha => ⟨fun i => ⟨a i, Nat.lt_succ_of_le
       ((Finsupp.le_degree i a).trans ((le_totalDegree ha).trans hH.1))⟩,
       Finsupp.ext fun i => by simp [mon]⟩
@@ -36,15 +36,15 @@ private theorem finite_set_of_bounded (σ : Type) [Finite σ] (e : ℕ) :
     · simp [notMem_support_iff.1 ha]
   refine Set.Finite.of_injOn (f := fun H v => H.coeff (mon v))
     (t := Set.univ.pi fun _ => Set.Icc (-(2 ^ e : ℤ)) (2 ^ e)) (fun H hH v _ => ?_)
-    (fun H hH H' hHReal h => ?_) (Set.Finite.pi fun _ => Set.finite_Icc _ _)
+    (fun H hH H' hEq h => ?_) (Set.Finite.pi fun _ => Set.finite_Icc _ _)
   · have := hcoeff H hH (mon v)
     exact abs_le.1 (by rw [Int.abs_eq_natAbs]; exact_mod_cast this)
   · ext a
     by_cases ha : a ∈ H.support
-    · obtain ⟨v, rfl⟩ := hMon H hH a ha
+    · obtain ⟨v, rfl⟩ := hMonomial H hH a ha
       exact congrFun h v
     by_cases ha' : a ∈ H'.support
-    · obtain ⟨v, rfl⟩ := hMon H' hHReal a ha'
+    · obtain ⟨v, rfl⟩ := hMonomial H' hEq a ha'
       exact congrFun h v
     rw [notMem_support_iff.1 ha, notMem_support_iff.1 ha']
 
@@ -57,12 +57,12 @@ private theorem exists_int_quotient_of_adjoin_eq_top {K ι : Type} [Field K] [Ch
     IntermediateField.adjoin_le_iff.2 Subfield.subset_closure
   obtain ⟨r, hr, s, hs, rfl⟩ :=
     Subfield.mem_closure_iff.1 (hle (hx ▸ IntermediateField.mem_top (x := y)))
-  have hPolyBound4 : ∀ w ∈ Subring.closure (Set.range x), ∃ a : MvPolynomial ι ℤ, aeval x a = w :=
+  have hSubringAeval : ∀ w ∈ Subring.closure (Set.range x), ∃ a : MvPolynomial ι ℤ, aeval x a = w :=
     fun w hw => by
     have : w ∈ Algebra.adjoin ℤ (Set.range x) := by rw [Algebra.adjoin_int]; exact hw
     rwa [Algebra.adjoin_range_eq_range_aeval] at this
-  obtain ⟨a, rfl⟩ := hPolyBound4 r hr
-  obtain ⟨b, rfl⟩ := hPolyBound4 s hs
+  obtain ⟨a, rfl⟩ := hSubringAeval r hr
+  obtain ⟨b, rfl⟩ := hSubringAeval s hs
   by_cases hb : aeval x b = 0
   · exact ⟨0, 1, by simp, by simp [hb]⟩
   · exact ⟨a, b, hb, mul_div_cancel₀ _ hb⟩
@@ -125,15 +125,15 @@ private theorem exists_coordinate_transcendence_basis (P : Pair) :
       ∀ y : P.K, IsAlgebraic (Algebra.adjoin ℚ (Set.range (P.x ∘ T))) y := by
   classical
   have := is_algebraic_of_field_adjoin_eq_top P.auxProof
-  obtain ⟨t, htSpec, hT⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (Set.range P.x)
-  have : Finite t := ((Set.finite_range P.x).subset htSpec).to_subtype
+  obtain ⟨t, htSubset, hT⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (Set.range P.x)
+  have : Finite t := ((Set.finite_range P.x).subset htSubset).to_subtype
   have := Fintype.ofFinite t
   have hcard : Nat.card t = P.n := by
     refine le_antisymm (not_lt.1 fun h => ?_) ?_
     · let emb : Fin (P.n + 1) → t := fun i => (Finite.equivFin t).symm (Fin.castLE h i)
-      have hEmbedding : Function.Injective emb := fun i j hij =>
+      have hEmbInj : Function.Injective emb := fun i j hij =>
         Fin.castLE_injective h ((Finite.equivFin t).symm.injective hij)
-      exact Northcott3.not_alg_indep_of_derivation_basis P.shiftDerivation _ (hT.1.comp emb hEmbedding)
+      exact Northcott3.not_alg_indep_of_derivation_basis P.shiftDerivation _ (hT.1.comp emb hEmbInj)
     · let ev : Derivation ℚ P.K P.K →ₗ[P.K] t → P.K :=
         { toFun := fun D u => D u, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
       have hinj : Function.Injective ev := by
@@ -146,17 +146,17 @@ private theorem exists_coordinate_transcendence_basis (P : Pair) :
       have := LinearMap.finrank_le_finrank_of_injective hinj
       rwa [Module.finrank_eq_card_basis P.shiftDerivation, Fintype.card_fin, Module.finrank_fintype_fun_eq_card,
         ← Nat.card_eq_fintype_card] at this
-  choose idx hidx using fun u : t => htSpec u.2
+  choose idx hidx using fun u : t => htSubset u.2
   let e := (Finite.equivFinOfCardEq hcard).symm
-  have hxScale : P.x ∘ (idx ∘ e) = Subtype.val ∘ e := funext fun i => hidx (e i)
+  have hPxIdxComp : P.x ∘ (idx ∘ e) = Subtype.val ∘ e := funext fun i => hidx (e i)
   refine ⟨idx ∘ e, ?_, fun y => ?_⟩
-  · rw [hxScale]
+  · rw [hPxIdxComp]
     exact hT.1.comp e e.injective
-  · rw [hxScale, e.surjective.range_comp]
+  · rw [hPxIdxComp, e.surjective.range_comp]
     exact hT.isAlgebraic.isAlgebraic y
 
 theorem unbounded_conductor_of_height_bound : UnboundedConductorFromHeight := by
-  intro e constantLift hL P m f hn hf hind F _ _ B
+  intro e he hL P m f hn hf hind F _ _ B
   classical
   obtain ⟨T, hT, halg⟩ := exists_coordinate_transcendence_basis P
   let 𝒞 := (importedCharts.exists_period_representation P m 0 (P.n + 1) f hf).some
@@ -165,9 +165,9 @@ theorem unbounded_conductor_of_height_bound : UnboundedConductorFromHeight := by
     exact ((eventually_bounded4 a).and (eventually_bounded4 a')).mono
       fun g h => ⟨a, a', h.1, h.2, ha', ha⟩
   have hrel : ∀ l, ∀ᶠ g in atTop, AlgOfSize2 g (P.x ∘ T) (P.x l) := fun l => by
-    obtain ⟨H, hHNonneg, hH⟩ := exists_int_relation_of_is_algebraic2 (halg (P.x l))
-    exact (eventually_bounded4 H).mono fun g h => ⟨H, hHNonneg, h, hH⟩
-  obtain ⟨g, ⟨hM, hrel, hgPower⟩, ⟨hC, hsr, hc, hu⟩, hfq⟩ : ∃ g, (P.M + P.r ≤ g ∧
+    obtain ⟨H, hHSpec, hH⟩ := exists_int_relation_of_is_algebraic2 (halg (P.x l))
+    exact (eventually_bounded4 H).mono fun g h => ⟨H, hHSpec, h, hH⟩
+  obtain ⟨g, ⟨hM, hrel, hgSpec⟩, ⟨hC, hsr, hc, hu⟩, hfq⟩ : ∃ g, (P.M + P.r ≤ g ∧
       (∀ l, AlgOfSize2 g (P.x ∘ T) (P.x l)) ∧ ∀ j, Bounded2 g (P.g j)) ∧
       (m + 0 + (P.n + 1) + 𝒞.hPair6 + 𝒞.pairing_radical_bound + 𝒞.den ≤ g ∧
         (∀ t, Bounded2 g (𝒞.s t) ∧ Bounded2 g (𝒞.r t)) ∧ (∀ t i a, Bounded2 g (𝒞.c t i a)) ∧
@@ -179,13 +179,13 @@ theorem unbounded_conductor_of_height_bound : UnboundedConductorFromHeight := by
         eventually_bounded4 _).and
       (eventually_all.2 fun t => eventually_all.2 fun a => eventually_all.2 fun l =>
         eventually_all.2 fun i => hquot _)))).and (eventually_all.2 fun i => hquot _))).exists
-  set H₀ : ℝ := finrank ℚ F * (e g * B + constantLift g (finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|))
+  set H₀ : ℝ := finrank ℚ F * (e g * B + he g (finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|))
   have hfin := Northcott.finite_le (h := (logHeight₁ : F → ℝ)) H₀
   set j₀ : Fin P.n := ⟨0, hn⟩
-  have hStepError : Transcendental ℚ (P.x (T j₀)) := hT.transcendental j₀
+  have hTranscendental : Transcendental ℚ (P.x (T j₀)) := hT.transcendental j₀
   set q : P.K := ∏ a ∈ hfin.toFinset, Polynomial.aeval (P.x (T j₀)) (minpoly ℚ a)
   have hq : q ≠ 0 := Finset.prod_ne_zero_iff.2 fun a _ h =>
-    hStepError ⟨minpoly ℚ a, minpoly.ne_zero (Algebra.IsIntegral.isIntegral (R := ℚ) a), h⟩
+    hTranscendental ⟨minpoly ℚ a, minpoly.ne_zero (Algebra.IsIntegral.isIntegral (R := ℚ) a), h⟩
   have hS := finite_set_of_bounded (Fin P.n) (e g)
   let gen : Set P.K := Set.range P.x ∪ Set.range f ∪
     insert q⁻¹ ((fun H => (aeval P.x (rename T H))⁻¹) '' {H | Bounded2 (e g) H})
@@ -196,7 +196,7 @@ theorem unbounded_conductor_of_height_bound : UnboundedConductorFromHeight := by
   refine ⟨U, fun φ => not_le.1 fun hB => ?_⟩
   let z : Fin (P.M + 1) → U.A := fun i => ⟨P.x i, U.mapped_mem_singleton_field i⟩
   let y : Fin (P.M + 1) → F := fun i => φ (z i)
-  have hVal2 : ∀ Q : MvPolynomial (Fin (P.M + 1)) ℤ, ((aeval z Q : U.A) : P.K) = aeval P.x Q :=
+  have hAevalCoe : ∀ Q : MvPolynomial (Fin (P.M + 1)) ℤ, ((aeval z Q : U.A) : P.K) = aeval P.x Q :=
     fun Q => comp_aeval_apply (f := z) (U.A.val.restrictScalars ℤ) Q
   have hφ : ∀ Q : MvPolynomial (Fin (P.M + 1)) ℤ, φ (aeval z Q) = aeval y Q :=
     fun Q => comp_aeval_apply (f := z) (φ.restrictScalars ℤ) Q
@@ -206,27 +206,27 @@ theorem unbounded_conductor_of_height_bound : UnboundedConductorFromHeight := by
     rw [map_mul, h, mul_zero, map_one] at h2
     exact zero_ne_one h2
   have hspec : Specialises2 P.x y := fun Q hQ => by
-    rw [← hφ, show aeval z Q = 0 from Subtype.ext (by rw [hVal2, hQ]; rfl), map_zero]
-  rcases hL g P T m f 𝒞 ⟨hM, hT, hrel, hgPower⟩ ⟨hC, hsr, hc, hu⟩ hind hfq F y hspec with
-    ⟨H, hHNonneg, hEvalBound7, hH⟩ | hineq
+    rw [← hφ, show aeval z Q = 0 from Subtype.ext (by rw [hAevalCoe, hQ]; rfl), map_zero]
+  rcases hL g P T m f 𝒞 ⟨hM, hT, hrel, hgSpec⟩ ⟨hC, hsr, hc, hu⟩ hind hfq F y hspec with
+    ⟨H, hHSpec, hEvalBound7, hH⟩ | hineq
   · refine hunit (aeval z (rename T H)) ?_ ?_ (by rw [hφ, aeval_rename]; exact hH)
-    · rw [hVal2, aeval_rename]
+    · rw [hAevalCoe, aeval_rename]
       have hDataZ := hT.restrictScalars (algebraMap ℤ ℚ).injective_int
-      exact fun h => hHNonneg (hDataZ.eq_zero_of_aeval_eq_zero H h)
-    · rw [hVal2]
+      exact fun h => hHSpec (hDataZ.eq_zero_of_aeval_eq_zero H h)
+    · rw [hAevalCoe]
       exact Algebra.subset_adjoin (Or.inr (Or.inr ⟨H, hEvalBound7, rfl⟩))
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   rw [div_le_iff₀ hd] at hineq
   have hy : logHeight y ≤ H₀ := by
     calc logHeight y ≤ _ := hineq
-      _ ≤ ((e g : ℝ) * B + constantLift g (finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)) * finrank ℚ F := by
+      _ ≤ ((e g : ℝ) * B + he g (finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)) * finrank ℚ F := by
         gcongr
       _ = H₀ := mul_comm _ _
   have hy₀ : y 0 = 1 := by
     simp only [y, z, P.x_zero]
     exact map_one φ
   obtain ⟨j, hj⟩ := (Fin.exists_succ_eq (x := T j₀)).2 fun h =>
-    hStepError (by rw [h, P.x_zero]; exact isAlgebraic_one)
+    hTranscendental (by rw [h, P.x_zero]; exact isAlgebraic_one)
   have hcons : (Fin.cons 1 (Fin.tail y) : Fin (P.M + 1) → F) = y := by
     rw [← hy₀]
     exact Fin.cons_self_tail y
@@ -235,15 +235,15 @@ theorem unbounded_conductor_of_height_bound : UnboundedConductorFromHeight := by
     rw [hcons] at h
     rw [Set.Finite.mem_toFinset, ← hj]
     exact h.trans hy
-  set rationalSubspaceConstant : U.A := ∏ a ∈ hfin.toFinset, Polynomial.aeval (z (T j₀)) (minpoly ℚ a)
-  have hProduct : (rationalSubspaceConstant : P.K) = q := by
-    change U.A.val rationalSubspaceConstant = q
+  set minpolyProd : U.A := ∏ a ∈ hfin.toFinset, Polynomial.aeval (z (T j₀)) (minpoly ℚ a)
+  have hValEq : (minpolyProd : P.K) = q := by
+    change U.A.val minpolyProd = q
     rw [map_prod]
     refine Finset.prod_congr rfl fun a _ => ?_
     rw [← Polynomial.aeval_algHom_apply]
     rfl
-  refine hunit rationalSubspaceConstant (by rw [hProduct]; exact hq)
-    (by rw [hProduct]; exact Algebra.subset_adjoin (Or.inr (Set.mem_insert _ _))) ?_
+  refine hunit minpolyProd (by rw [hValEq]; exact hq)
+    (by rw [hValEq]; exact Algebra.subset_adjoin (Or.inr (Set.mem_insert _ _))) ?_
   rw [map_prod]
   refine Finset.prod_eq_zero hmem ?_
   rw [← Polynomial.aeval_algHom_apply]

@@ -35,7 +35,7 @@ private theorem prime_not_mem_sq_of_unramified (P : Nat.Primes) {q : Ideal (𝓞
   have hS0 : (Ideal.span {((P : ℕ) : ℤ)}).map (algebraMap ℤ (𝓞 𝔽)) ≠ ⊥ := by
     rw [hS]
     simp [P.2.ne_zero]
-  have hqPos2 : q ≠ ⊥ := by
+  have hqNe35 : q ≠ ⊥ := by
     rintro rfl
     simp [P.2.ne_zero] at hP
   intro hsq
@@ -44,7 +44,7 @@ private theorem prime_not_mem_sq_of_unramified (P : Nat.Primes) {q : Ideal (𝓞
     exact hsq
   have h2 := le_emultiplicity_of_pow_dvd hdvd
   rw [UniqueFactorizationMonoid.emultiplicity_eq_count_normalizedFactors
-      (Ideal.prime_of_isPrime hqPos2 hpr).irreducible hS0,
+      (Ideal.prime_of_isPrime hqNe35 hpr).irreducible hS0,
     normalize_eq, ← Ideal.IsDedekindDomain.ramificationIdx_eq_normalizedFactors_count _ q hS0,
         he] at h2
   norm_num at h2
@@ -58,10 +58,10 @@ private theorem exists_witt_lifts_card_inertiaDeg (lift : WittLiftOfUnramifiedRe
   have : Fact (P : ℕ).Prime := ⟨P.2⟩
   have hsq := prime_not_mem_sq_of_unramified P hq he
   obtain ⟨hpr, hlo, hP⟩ := prime_over_properties P hq
-  have hqPos2 : q ≠ ⊥ := by
+  have hqNe35 : q ≠ ⊥ := by
     rintro rfl
     simp [P.2.ne_zero] at hP
-  have : q.IsMaximal := hpr.isMaximal hqPos2
+  have : q.IsMaximal := hpr.isMaximal hqNe35
   let : Field (𝓞 𝔽 ⧸ q) := Ideal.Quotient.field q
   have : CharP (𝓞 𝔽 ⧸ q) P := by
     refine (CharP.charP_iff_prime_eq_zero P.2).mpr ?_

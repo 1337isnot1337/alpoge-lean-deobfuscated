@@ -48,7 +48,7 @@ private theorem augmented_det_ne_zero_iff_even_kernel (hH : ∀ Z, H (-Z) = H Z)
   rw [Ne, ← Matrix.exists_mulVec_eq_zero_iff]
   simp only [augmented_mul_vec_iff_even_solution (v := 0) hH fun _ => rfl, Pi.zero_apply]
   push Not
-  exact ⟨fun h w h1 h2 => by_contra fun h0 => (h w h0 h1).elim fun Z hDataZ => hDataZ (h2 Z),
+  exact ⟨fun h w h1 h2 => by_contra fun h0 => (h w h0 h1).elim fun Z hZNot => hZNot (h2 Z),
     fun h w h0 h1 => by_contra fun hn => h0 (h w h1 (by simpa using hn))⟩
 
 private theorem augmented_inv_mul_vec_iff_even (hH : ∀ Z, H (-Z) = H Z) (hWitness : ∀ Z, v (-Z) = v Z)
@@ -61,17 +61,17 @@ private theorem augmented_inv_mul_vec_iff_even (hH : ∀ Z, H (-Z) = H Z) (hWitn
   · rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hu, Matrix.one_mulVec]
   · rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hu, Matrix.one_mulVec]
 
-private theorem augmented_det_ne_zero_of_factor (hH : ∀ Z, H (-Z) = H Z) (hHReal : ∀ Z, H' (-Z) = H' Z)
+private theorem augmented_det_ne_zero_of_factor (hH : ∀ Z, H (-Z) = H Z) (hEven6 : ∀ Z, H' (-Z) = H' Z)
     (L : (ι → ℂ) → ι → ℂ) (hL : ∀ w Z, ∑ X, H' Z X * w X = ∑ X, H Z X * L w X)
     (heven : ∀ w, (∀ X, w (-X) = w X) → ∀ X, L w (-X) = L w X) (hinj : ∀ w, L w = 0 → w = 0)
     (hD : (Matrix.of fun Z X => H Z X + oddDelta Z X).det ≠ 0) :
     (Matrix.of fun Z X => H' Z X + oddDelta Z X).det ≠ 0 :=
-  (augmented_det_ne_zero_iff_even_kernel hHReal).mpr fun w hw h0 =>
+  (augmented_det_ne_zero_iff_even_kernel hEven6).mpr fun w hw h0 =>
     hinj w ((augmented_det_ne_zero_iff_even_kernel hH).mp hD _ (heven w hw) fun Z => (hL w Z).symm.trans (h0 Z))
 
 end Linear
 
-section HolomorphicDivision
+section ModularTransforms
 
 open scoped Manifold
 
@@ -106,7 +106,7 @@ private theorem mdifferentiable_at_inv_mul_vec (hM : ∀ i k, MDiff (M i k)) (hV
   split_ifs
   exacts [hV i, hM i l]
 
-end HolomorphicDivision
+end ModularTransforms
 
 section Series
 
@@ -273,7 +273,7 @@ private theorem shifted_convolution_of_deriv_coeffs {F : Matrix (Fin 2) (Fin 2) 
     {c : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} (hc : HasMatrixLaurentExpansion F A c)
     (hg : ∀ (m : ℕ) X, (m : ZMod p) ≠ X.det → g m X = 0) {P : Polynomial ℂ} {b : ℕ → ℂ}
     (hb : HasShiftedQExpansion2 1 d (fun τ => P.eval (modularJ τ)) b)
-    (hNondeg : ∀ n : ℤ, matrixPairingCoefficient A c g n = if 0 ≤ n + d then n * b (n + d).toNat else 0)
+    (hPaired3 : ∀ n : ℤ, matrixPairingCoefficient A c g n = if 0 ≤ n + d then n * b (n + d).toNat else 0)
     (hK : A + d ≤ K) : HasShiftedConvolution p (p * K) g F (normalizedJPolynomialDerivative P) := by
   have hp : 0 < p := (Fact.out : p.Prime).pos
   have hAK : A ≤ p * K := (le_of_add_le_left hK).trans (Nat.le_mul_of_pos_left K hp)
@@ -284,14 +284,14 @@ private theorem shifted_convolution_of_deriv_coeffs {F : Matrix (Fin 2) (Fin 2) 
   · refine has_sum_insert_zeros hp (u := fun k => matrixPairingCoefficient A c g ((k : ℤ) - K)) ?_
     rw [pow_mul, ← qParam_one_eq_pow2]
     refine has_sum_of_increased_shift (A := d) (fun m hm => ?_) (le_of_add_le_right hK) ?_
-    · rw [hNondeg, ite_eq_right (by omega)]
-    · simpa [hNondeg] using hasSum_normalized_j_poly_deriv hb τ
+    · rw [hPaired3, ite_eq_right (by omega)]
+    · simpa [hPaired3] using hasSum_normalized_j_poly_deriv hb τ
   · beta_reduce
     split_ifs with hn
     · obtain ⟨s, rfl⟩ := hn
       rw [Nat.mul_div_cancel_left s hp, matrixPairingCoefficient]
       refine Finset.sum_congr rfl fun X _ => ?_
-      have hLeK3 : (A : ℤ) ≤ p * K := by exact_mod_cast hAK
+      have hALeK : (A : ℤ) ≤ p * K := by exact_mod_cast hAK
       have hs : (0 : ℤ) ≤ p * s := by positivity
       have e : ((s : ℤ) - K) * p = p * s - p * K := by ring
       rw [e]
@@ -315,69 +315,69 @@ private theorem shifted_convolution_of_deriv_coeffs {F : Matrix (Fin 2) (Fin 2) 
 
 private structure ModularConvolutionPair (g : ℕ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ)
     (f : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ) (Ψ : ℍ → ℂ) : Prop where
-  hFDiff : ∀ X, MDiff (f X)
-  hPsiDiff4 : MDiff Ψ
-  hFTransformS : ∀ X τ, f X (ModularGroup.S • τ) = matrixFourierTransform (fun Y => f Y τ) X
-  hFTransformT : ∀ X τ, f X (ModularGroup.T • τ) = ZMod.stdAddChar (-X.det) * f X τ
-  hPsiTransformS : ∀ τ, Ψ (ModularGroup.S • τ) = (τ : ℂ) ^ 2 * Ψ τ
-  hPsiTransformT : ∀ τ, Ψ (ModularGroup.T • τ) = Ψ τ
-  hStage : ∀ᶠ K in atTop, HasShiftedConvolution p (p * K) g f Ψ
+  fMDiff : ∀ X, MDiff (f X)
+  psiMDiff : MDiff Ψ
+  transformS : ∀ X τ, f X (ModularGroup.S • τ) = matrixFourierTransform (fun Y => f Y τ) X
+  transformT : ∀ X τ, f X (ModularGroup.T • τ) = ZMod.stdAddChar (-X.det) * f X τ
+  psiS : ∀ τ, Ψ (ModularGroup.S • τ) = (τ : ℂ) ^ 2 * Ψ τ
+  psiT : ∀ τ, Ψ (ModularGroup.T • τ) = Ψ τ
+  eventuallyShifted : ∀ᶠ K in atTop, HasShiftedConvolution p (p * K) g f Ψ
 
 private theorem ModularConvolutionPair.sum_smul2 {κ : Type*} [Fintype κ]
     {f : κ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} {Ψ : κ → ℍ → ℂ}
     (h : ∀ i, ModularConvolutionPair g (f i) (Ψ i)) (a : κ → ℂ) :
     ModularConvolutionPair g (fun X τ => ∑ i, a i * f i X τ) fun τ => ∑ i, a i * Ψ i τ where
-  hFDiff X := by
+  fMDiff X := by
     convert MDifferentiable.sum fun i (_ : i ∈ Finset.univ) =>
-      (mdifferentiable_const (c := a i)).mul ((h i).hFDiff X) using 1
+      (mdifferentiable_const (c := a i)).mul ((h i).fMDiff X) using 1
     funext τ
     simp
-  hPsiDiff4 := by
+  psiMDiff := by
     convert MDifferentiable.sum fun i (_ : i ∈ Finset.univ) =>
-      (mdifferentiable_const (c := a i)).mul (h i).hPsiDiff4 using 1
+      (mdifferentiable_const (c := a i)).mul (h i).psiMDiff using 1
     funext τ
     simp
-  hFTransformS X τ := by
-    simp only [(h _).hFTransformS, matrixFourierTransform, Finset.mul_sum]
+  transformS X τ := by
+    simp only [(h _).transformS, matrixFourierTransform, Finset.mul_sum]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun Y _ => Finset.sum_congr rfl fun i _ => by ring
-  hFTransformT X τ := by simp only [(h _).hFTransformT, Finset.mul_sum, mul_left_comm (a _)]
-  hPsiTransformS τ := by simp only [(h _).hPsiTransformS, Finset.mul_sum, mul_left_comm (a _)]
-  hPsiTransformT τ := by simp only [(h _).hPsiTransformT]
-  hStage := (eventually_all.mpr fun i => (h i).hStage).mono fun _ hK => HasShiftedConvolution.sum_smul2 hK a
+  transformT X τ := by simp only [(h _).transformT, Finset.mul_sum, mul_left_comm (a _)]
+  psiS τ := by simp only [(h _).psiS, Finset.mul_sum, mul_left_comm (a _)]
+  psiT τ := by simp only [(h _).psiT]
+  eventuallyShifted := (eventually_all.mpr fun i => (h i).eventuallyShifted).mono fun _ hK => HasShiftedConvolution.sum_smul2 hK a
 
 variable {lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ}
 
-private theorem functional_entries_even_det_supported (hLamBound : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) :
+private theorem functional_entries_even_det_supported (hVanishOnSpan : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) :
     (∀ m X, functionalBasisCoefficient lam m (-X) = functionalBasisCoefficient lam m X) ∧
       ∀ (m : ℕ) X, (m : ZMod p) ≠ X.det → functionalBasisCoefficient lam m X = 0 := by
   refine ⟨fun m X => ?_, fun m X hm => ?_⟩
-  · have := hLamBound _ (Submodule.mem_sup_right (Submodule.subset_span (Or.inr ⟨m, X, rfl⟩)))
+  · have := hVanishOnSpan _ (Submodule.mem_sup_right (Submodule.subset_span (Or.inr ⟨m, X, rfl⟩)))
     rw [map_sub, sub_eq_zero] at this
     rw [functionalBasisCoefficient, functionalBasisCoefficient, this]
-  · rw [functionalBasisCoefficient, hLamBound _ (Submodule.mem_sup_right
+  · rw [functionalBasisCoefficient, hVanishOnSpan _ (Submodule.mem_sup_right
       (Submodule.subset_span (Or.inl ⟨m, X, hm, rfl⟩))), Rat.cast_zero]
 
-private theorem IsBoundedDenominatorMatrixForm.exists_modular_convolution_pair (hL : MatrixFourierIdentities) (hGen4 : jSurjectiveOrbits) {a : ℕ → ℤ}
+private theorem IsBoundedDenominatorMatrixForm.exists_modular_convolution_pair (hL : MatrixFourierIdentities) (hSurjective6 : jSurjectiveOrbits) {a : ℕ → ℤ}
     (ha : HasShiftedQExpansion2 1 1 modularJ fun k => (a k : ℂ)) (ha0 : a 0 = 1)
-    (hLamBound : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0)
+    (hVanishOnSpan : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0)
     {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} (hF : IsBoundedDenominatorMatrixForm F) :
     ∃ P : Polynomial ℂ, ModularConvolutionPair (functionalBasisCoefficient lam) F (normalizedJPolynomialDerivative P) := by
   obtain ⟨A, c, hc⟩ := hF.1.1
-  obtain ⟨P, b, hb, hNondeg⟩ := exists_polynomial_j_deriv_coeffs hGen4 ha ha0 lam hLamBound hF hc
+  obtain ⟨P, b, hb, hPaired3⟩ := exists_polynomial_j_deriv_coeffs hSurjective6 ha ha0 lam hVanishOnSpan hF hc
   exact ⟨P, fun X => (hc X).1.1, mdiff_normalized_j_poly_deriv hb.1, hF.1.2, hc.modular_T_transform,
-    normalized_j_poly_deriv_S hGen4 hb.1, normalized_j_poly_deriv_T hGen4, (eventually_ge_atTop _).mono fun K hK =>
-      shifted_convolution_of_deriv_coeffs hc (functional_entries_even_det_supported hLamBound).2 hb hNondeg hK⟩
+    normalized_j_poly_deriv_S hSurjective6 hb.1, normalized_j_poly_deriv_T hSurjective6, (eventually_ge_atTop _).mono fun K hK =>
+      shifted_convolution_of_deriv_coeffs hc (functional_entries_even_det_supported hVanishOnSpan).2 hb hPaired3 hK⟩
 
 private theorem exists_even_system_nonsingular_at (hL : MatrixFourierIdentities) (hW : frickeInvariance)
     (hE : frickeIntegralExpansion) (hG : frickeGaloisAction) (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ)
-    (hGen4 : jSurjectiveOrbits) {a : ℕ → ℤ} (ha : HasShiftedQExpansion2 1 1 modularJ fun k => (a k : ℂ)) (ha0 : a 0 = 1)
-    (hLamBound : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) :
+    (hSurjective6 : jSurjectiveOrbits) {a : ℕ → ℤ} (ha : HasShiftedQExpansion2 1 1 modularJ fun k => (a k : ℂ)) (ha0 : a 0 = 1)
+    (hVanishOnSpan : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) :
     ∃ (H : Matrix (Fin 2) (Fin 2) (ZMod p) → Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ)
       (V : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ), (∀ Z, ModularConvolutionPair (functionalBasisCoefficient lam) (H Z) (V Z)) ∧
       (∀ Z, H (-Z) = H Z) ∧ (∀ Z, V (-Z) = V Z) ∧
       ∃ τ, (Matrix.of fun Z X => H Z X τ + oddDelta Z X).det ≠ 0 := by
-  obtain ⟨τ₁, hτ₁⟩ := hGen4.1 1
+  obtain ⟨τ₁, hτ₁⟩ := hSurjective6.1 1
   have key : ∀ v : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ,
       ∃ (f : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ) (Ψ : ℍ → ℂ),
         (∀ X, v (-X) = v X) → ModularConvolutionPair (functionalBasisCoefficient lam) f Ψ ∧ ∀ X, f X τ₁ = v X := by
@@ -385,7 +385,7 @@ private theorem exists_even_system_nonsingular_at (hL : MatrixFourierIdentities)
     by_cases hWitness : ∀ X, v (-X) = v X
     · obtain ⟨n, F, s, hF, hs⟩ := even_matrix_function_fricke_span hW hE hG hS hIndexJ
         (τ₁ := τ₁) (by rw [hτ₁]; norm_num) (by rw [hτ₁]; norm_num) v hWitness
-      choose P hP using fun i => (hF i).exists_modular_convolution_pair hL hGen4 ha ha0 hLamBound
+      choose P hP using fun i => (hF i).exists_modular_convolution_pair hL hSurjective6 ha ha0 hVanishOnSpan
       exact ⟨_, _, fun _ => ⟨ModularConvolutionPair.sum_smul2 hP s, hs⟩⟩
     · exact ⟨0, 0, fun h => absurd h hWitness⟩
   choose f Ψ hf using key
@@ -408,7 +408,7 @@ end Estimates26
 
 open scoped Manifold in
 theorem exists_holomorphic_realization (hL : MatrixFourierIdentities) (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG : frickeGaloisAction) (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ)
-    (hGen4 : jSurjectiveOrbits) {a : ℕ → ℤ} (ha : HasShiftedQExpansion2 1 1 modularJ (fun k => (a k : ℂ))) (ha0 : a 0 = 1) (lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ) (hLamBound : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) :
+    (hSurjective6 : jSurjectiveOrbits) {a : ℕ → ℤ} (ha : HasShiftedQExpansion2 1 1 modularJ (fun k => (a k : ℂ))) (ha0 : a 0 = 1) (lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ) (hVanishOnSpan : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) :
     ∃ (D : ℍ → ℂ) (G : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ), MDiff D ∧ (∃ τ, D τ ≠ 0) ∧
       (∀ X τ, D τ ≠ 0 → MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) (G X) τ) ∧
       (∀ τ, D τ ≠ 0 ↔ D (ModularGroup.S • τ) ≠ 0) ∧ (∀ τ, D τ ≠ 0 ↔ D (ModularGroup.T • τ) ≠ 0) ∧
@@ -419,68 +419,68 @@ theorem exists_holomorphic_realization (hL : MatrixFourierIdentities) (hW : fric
         ∑ X, F X τ * G X τ = normalizedJPolynomialDerivative P τ) ∧
       ∃ y₀ : ℝ, ∀ τ : ℍ, y₀ < τ.im → D τ ≠ 0 ∧
         ∀ X, HasSum (fun m => functionalBasisCoefficient lam m X * Function.Periodic.qParam p τ ^ m) (G X τ) := by
-  obtain ⟨H, V, hEntropyBound3, hH, hV, τ₀, hTauHalf⟩ :=
-    exists_even_system_nonsingular_at hL hW hE hG hS hIndexJ hGen4 ha ha0 hLamBound
+  obtain ⟨H, V, hSystem, hH, hV, τ₀, hTauHalf⟩ :=
+    exists_even_system_nonsingular_at hL hW hE hG hS hIndexJ hSurjective6 ha ha0 hVanishOnSpan
   have hp : 0 < p := (Fact.out : p.Prime).pos
-  have hHReal : ∀ τ Z, (fun X => H (-Z) X τ) = fun X => H Z X τ := fun τ Z => by rw [hH]
-  have hSolution : ∀ τ w, (Matrix.of fun Z X => H Z X τ + oddDelta Z X).det ≠ 0 →
+  have hEven6 : ∀ τ Z, (fun X => H (-Z) X τ) = fun X => H Z X τ := fun τ Z => by rw [hH]
+  have hDetImp : ∀ τ w, (Matrix.of fun Z X => H Z X τ + oddDelta Z X).det ≠ 0 →
       ((Matrix.of fun Z X => H Z X τ + oddDelta Z X)⁻¹ *ᵥ (fun Z => V Z τ) = w ↔
         (∀ X, w (-X) = w X) ∧ ∀ Z, ∑ X, H Z X τ * w X = V Z τ) :=
-    fun τ w => augmented_inv_mul_vec_iff_even (hHReal τ) fun Z => congrFun (hV Z) τ
+    fun τ w => augmented_inv_mul_vec_iff_even (hEven6 τ) fun Z => congrFun (hV Z) τ
   have hM : ∀ Z X, MDiff fun τ => H Z X τ + oddDelta Z X := fun Z X =>
-    ((hEntropyBound3 Z).hFDiff X).add mdifferentiable_const
-  obtain ⟨K, hK⟩ := (Filter.eventually_all.mpr fun Z => (hEntropyBound3 Z).hStage).exists
-  choose μ ν hμ hν hg using fun Z => (hK Z).add_odd_delta (functional_entries_even_det_supported hLamBound).1 Z
-  have hSumTransformS : ∀ τ w Z, ∑ X, H Z X (ModularGroup.S • τ) * w X = ∑ X, H Z X τ * matrixFourierTransform w X :=
-    fun τ w Z => by simp only [(hEntropyBound3 Z).hFTransformS, matrix_fourier_sum_swap]
-  have hSumTransformT : ∀ (τ : ℍ) (w : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ) Z,
+    ((hSystem Z).fMDiff X).add mdifferentiable_const
+  obtain ⟨K, hK⟩ := (Filter.eventually_all.mpr fun Z => (hSystem Z).eventuallyShifted).exists
+  choose μ ν hμ hν hg using fun Z => (hK Z).add_odd_delta (functional_entries_even_det_supported hVanishOnSpan).1 Z
+  have hSAction : ∀ τ w Z, ∑ X, H Z X (ModularGroup.S • τ) * w X = ∑ X, H Z X τ * matrixFourierTransform w X :=
+    fun τ w Z => by simp only [(hSystem Z).transformS, matrix_fourier_sum_swap]
+  have hTransform : ∀ (τ : ℍ) (w : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ) Z,
       ∑ X, H Z X (ModularGroup.T • τ) * (ZMod.stdAddChar X.det * w X) = ∑ X, H Z X τ * w X :=
     fun τ w Z => Finset.sum_congr rfl fun X _ => by
-      rw [(hEntropyBound3 Z).hFTransformT]
+      rw [(hSystem Z).transformT]
       linear_combination H Z X τ * w X * std_add_char_mul_neg X.det
-  have hNonzero : ∀ b : ZMod p, ZMod.stdAddChar b ≠ 0 := fun b =>
+  have hCharNeZero : ∀ b : ZMod p, ZMod.stdAddChar b ≠ 0 := fun b =>
     left_ne_zero_of_mul_eq_one (std_add_char_mul_neg b)
-  have hDLe2 : ∀ τ, (Matrix.of fun Z X => H Z X τ + oddDelta Z X).det ≠ 0 →
+  have hDetCond : ∀ τ, (Matrix.of fun Z X => H Z X τ + oddDelta Z X).det ≠ 0 →
       (Matrix.of fun Z X => H Z X (ModularGroup.S • τ) + oddDelta Z X).det ≠ 0 := fun τ =>
-    augmented_det_ne_zero_of_factor (hHReal τ) (hHReal _) matrixFourierTransform (hSumTransformS τ) (fun _ => matrix_fourier_even)
+    augmented_det_ne_zero_of_factor (hEven6 τ) (hEven6 _) matrixFourierTransform (hSAction τ) (fun _ => matrix_fourier_even)
       fun w hw => funext fun X => by
         have := matrix_fourier_twice hL w (-X)
         rw [hw, neg_neg] at this
         simpa [matrixFourierTransform] using this.symm
-  have hDT : ∀ τ, (Matrix.of fun Z X => H Z X τ + oddDelta Z X).det ≠ 0 ↔
+  have hDetIff : ∀ τ, (Matrix.of fun Z X => H Z X τ + oddDelta Z X).det ≠ 0 ↔
       (Matrix.of fun Z X => H Z X (ModularGroup.T • τ) + oddDelta Z X).det ≠ 0 := fun τ =>
-    ⟨augmented_det_ne_zero_of_factor (hHReal τ) (hHReal _) (fun w X => ZMod.stdAddChar (-X.det) * w X)
-      (fun w Z => Finset.sum_congr rfl fun X _ => by rw [(hEntropyBound3 Z).hFTransformT]; ring)
+    ⟨augmented_det_ne_zero_of_factor (hEven6 τ) (hEven6 _) (fun w X => ZMod.stdAddChar (-X.det) * w X)
+      (fun w Z => Finset.sum_congr rfl fun X _ => by rw [(hSystem Z).transformT]; ring)
       (fun w hw X => by rw [hw, det_neg_fin_two2])
-      fun w hw => funext fun X => (mul_eq_zero.mp (congrFun hw X)).resolve_left (hNonzero _),
-    augmented_det_ne_zero_of_factor (hHReal _) (hHReal τ) (fun w X => ZMod.stdAddChar X.det * w X)
-      (fun w Z => (hSumTransformT τ w Z).symm) (fun w hw X => by rw [hw, det_neg_fin_two2])
-      fun w hw => funext fun X => (mul_eq_zero.mp (congrFun hw X)).resolve_left (hNonzero _)⟩
+      fun w hw => funext fun X => (mul_eq_zero.mp (congrFun hw X)).resolve_left (hCharNeZero _),
+    augmented_det_ne_zero_of_factor (hEven6 _) (hEven6 τ) (fun w X => ZMod.stdAddChar X.det * w X)
+      (fun w Z => (hTransform τ w Z).symm) (fun w hw X => by rw [hw, det_neg_fin_two2])
+      fun w hw => funext fun X => (mul_eq_zero.mp (congrFun hw X)).resolve_left (hCharNeZero _)⟩
   refine ⟨fun τ => (Matrix.of fun Z X => H Z X τ + oddDelta Z X).det,
     fun X τ => ((Matrix.of fun Z X => H Z X τ + oddDelta Z X)⁻¹ *ᵥ fun Z => V Z τ) X,
     mdiff_det_of_entries hM, ⟨τ₀, hTauHalf⟩,
-    fun X τ hτ => mdifferentiable_at_inv_mul_vec hM (fun Z => (hEntropyBound3 Z).hPsiDiff4) X hτ,
-    fun τ => ⟨hDLe2 τ, fun h => by simpa only [modular_S_smul_twice] using hDLe2 _ h⟩, hDT,
+    fun X τ hτ => mdifferentiable_at_inv_mul_vec hM (fun Z => (hSystem Z).psiMDiff) X hτ,
+    fun τ => ⟨hDetCond τ, fun h => by simpa only [modular_S_smul_twice] using hDetCond _ h⟩, hDetIff,
     fun X τ hτ => ?_, fun X τ hτ => ?_, fun F hF => ?_, eventually_hasSum_inv_mulVec hp hμ hν hg hTauHalf⟩
-  · obtain ⟨heven, hNondeg⟩ := (hSolution τ _ hτ).mp rfl
+  · obtain ⟨heven, hPaired3⟩ := (hDetImp τ _ hτ).mp rfl
     beta_reduce
     generalize (Matrix.of fun Z X => H Z X τ + oddDelta Z X)⁻¹ *ᵥ (fun Z => V Z τ) = w at *
-    have := (hSolution _ (fun X => (τ : ℂ) ^ 2 * matrixFourierTransform w X) (hDLe2 τ hτ)).mpr
+    have := (hDetImp _ (fun X => (τ : ℂ) ^ 2 * matrixFourierTransform w X) (hDetCond τ hτ)).mpr
       ⟨fun X => by rw [matrix_fourier_even heven], fun Z => by
         simp only [mul_left_comm _ ((τ : ℂ) ^ 2), ← Finset.mul_sum]
-        rw [hSumTransformS, (hEntropyBound3 Z).hPsiTransformS, ← hNondeg]
+        rw [hSAction, (hSystem Z).psiS, ← hPaired3]
         simp only [matrix_fourier_twice hL, heven]⟩
     rw [this]
     beta_reduce
     rw [← matrix_fourier_even heven, matrixFourierTransform]
     simp only [trace_adjugate_pairing_neg_left]
-  · obtain ⟨heven, hNondeg⟩ := (hSolution τ _ hτ).mp rfl
+  · obtain ⟨heven, hPaired3⟩ := (hDetImp τ _ hτ).mp rfl
     beta_reduce
     generalize (Matrix.of fun Z X => H Z X τ + oddDelta Z X)⁻¹ *ᵥ (fun Z => V Z τ) = w at *
-    exact congrFun ((hSolution _ (fun X => ZMod.stdAddChar X.det * w X) ((hDT τ).mp hτ)).mpr
-      ⟨fun X => by rw [heven, det_neg_fin_two2], fun Z => by rw [hSumTransformT, hNondeg, (hEntropyBound3 Z).hPsiTransformT]⟩) X
-  · obtain ⟨P, hP⟩ := hF.exists_modular_convolution_pair hL hGen4 ha ha0 hLamBound
-    obtain ⟨K', φ, ψ, hφ, hψ, hfg⟩ := hP.hStage.exists
+    exact congrFun ((hDetImp _ (fun X => ZMod.stdAddChar X.det * w X) ((hDetIff τ).mp hτ)).mpr
+      ⟨fun X => by rw [heven, det_neg_fin_two2], fun Z => by rw [hTransform, hPaired3, (hSystem Z).psiT]⟩) X
+  · obtain ⟨P, hP⟩ := hF.exists_modular_convolution_pair hL hSurjective6 ha ha0 hVanishOnSpan
+    obtain ⟨K', φ, ψ, hφ, hψ, hfg⟩ := hP.eventuallyShifted.exists
     exact ⟨P, fun τ hτ => dot_inv_mulVec_eq_of_convolution hp hμ hν hg hφ hψ hfg hτ⟩
 
 end ArithmeticResults

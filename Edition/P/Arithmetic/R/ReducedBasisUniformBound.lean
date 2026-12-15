@@ -51,40 +51,40 @@ private theorem iterate_sq_le_jump {G : ℕ → ℕ} (hG : Good G) {b m : ℕ} (
   have h2 : (c₀ + 1) ^ 2 ≤ G^[18 * m + 2] b := by
     have := hG.le_iterate_add_of_nested (j := 1) (i := 18 * m + 1) (b := b) h1
     rwa [show 1 + (18 * m + 1) = 18 * m + 2 by ring] at this
-  have hPow18 : 18 ≤ G^[2] b := hG.le_iterate_add_two_of_le_thousand2 (i := 0) (by norm_num)
-  have hHalfBound : m ≤ G^[2] b := hG.of_le2 2 hm
-  have h3 : 18 * m ≤ G^[3] b := hG.val_prod_le_add hPow18 hHalfBound
+  have hEighteenLe : 18 ≤ G^[2] b := hG.le_iterate_add_two_of_le_thousand2 (i := 0) (by norm_num)
+  have hmLeIter : m ≤ G^[2] b := hG.of_le2 2 hm
+  have h3 : 18 * m ≤ G^[3] b := hG.val_prod_le_add hEighteenLe hmLeIter
   have h4 : 18 * m + 2 ≤ G^[4] b := hG.val_add_le (hG.up h3 (by omega)) (hG.le_iterate_add_two_of_le_thousand2 (i := 1) (by norm_num))
   have h5 : G^[18 * m + 2] b ≤ jump2 G b := hG.iterate_le_jump (hG.up h4 (by omega))
   nlinarith
 theorem reduced_basis_jump_bound {G : ℕ → ℕ} (hG : Good G) {b : ℕ} {K : Type} [Field K] [NumberField K] {E : Type}
     [AddCommGroup E] [Module K E] [FiniteDimensional K E] [Module (𝓞 K) E] [IsScalarTower (𝓞 K) K E]
     (hd : finrank ℚ K ≤ b) (hm : finrank K E ≤ b) (N : PlaceNorm K E) {M : Submodule (𝓞 K) E} (hM : M.FG)
-    (hSpan : Submodule.span K (M : Set E) = ⊤) :
+    (hSpanTop22 : Submodule.span K (M : Set E) = ⊤) :
     ∃ (u : Basis (Fin (finrank K E)) K E) (lam : Fin (finrank K E) → ℝ) (N₀ : ℕ) (C : ℝ),
       (∀ a, u a ∈ M) ∧ 0 < N₀ ∧ (∀ s ∈ M, ∀ a, IsIntegral ℤ ((N₀ : K) * u.repr s a)) ∧
       (∀ a w, N.toFun w (u a) ≤ lam a) ∧ (∀ a w s, w (u.repr s a) * lam a ≤ C * N.toFun w s) ∧
       (N₀ : ℝ) ≤ (jump2 G b : ℕ) * ((discr K).natAbs : ℝ) ^ jump2 G b ∧
       C ≤ (jump2 G b : ℕ) * ((discr K).natAbs : ℝ) ^ jump2 G b := by
   have hD := one_le_abs_discr2 K
-  obtain ⟨ι, hι, v, lam, N₀, C, hReductionBound, hOneLe2, hN₀, hC⟩ :=
-    reduced_basis_of_rank_le hG hd (finrank K E) hm K rfl E rfl N M hM hSpan
-  obtain ⟨hvAux5, hLamBound, hOneLe16, hint, hBounded3, hDual⟩ := hReductionBound
+  obtain ⟨ι, hι, v, lam, N₀, C, hReductionBound, hAuxBound, hN₀, hC⟩ :=
+    reduced_basis_of_rank_le hG hd (finrank K E) hm K rfl E rfl N M hM hSpanTop22
+  obtain ⟨hvAux, hLamBound, hOneLe, hint, hBounded, hDual⟩ := hReductionBound
   have hcard : Fintype.card ι = finrank K E := (Module.finrank_eq_card_basis v).symm
   let e : ι ≃ Fin (finrank K E) := Fintype.equivFinOfCardEq hcard
   set c₀ := G^[18 * finrank K E + 1] b
   set D : ℝ := ((discr K).natAbs : ℝ)
-  have hIndexJ := iterate_sq_le_jump hG hm
-  have hPowLe : ((c₀ ^ 2 + 2 * c₀ : ℕ) : ℝ) * D ^ (c₀ ^ 2 + 2 * c₀) ≤ (jump2 G b : ℕ) * D ^ jump2 G b :=
-    mul_pow_mono_of_one_le hD hIndexJ
-  have hUpper : (c₀ : ℝ) * D ^ c₀ ≤ ((c₀ ^ 2 + 2 * c₀ : ℕ) : ℝ) * D ^ (c₀ ^ 2 + 2 * c₀) :=
+  have hStepBound := iterate_sq_le_jump hG hm
+  have hQuadPowLeJump : ((c₀ ^ 2 + 2 * c₀ : ℕ) : ℝ) * D ^ (c₀ ^ 2 + 2 * c₀) ≤ (jump2 G b : ℕ) * D ^ jump2 G b :=
+    mul_pow_mono_of_one_le hD hStepBound
+  have hPowLeQuad : (c₀ : ℝ) * D ^ c₀ ≤ ((c₀ ^ 2 + 2 * c₀ : ℕ) : ℝ) * D ^ (c₀ ^ 2 + 2 * c₀) :=
     mul_pow_mono_of_one_le hD (by nlinarith)
   have hCNonneg : (0 : ℝ) ≤ C := by linarith
   refine ⟨v.reindex e, fun a => C * lam (e.symm a), N₀, C ^ 2, fun a => ?_, by omega, fun s hs a => ?_,
-    fun a w => ?_, fun a w s => ?_, le_trans hN₀ (hUpper.trans hPowLe), ?_⟩
-  · rw [Basis.reindex_apply]; exact hvAux5 _
+    fun a w => ?_, fun a w s => ?_, le_trans hN₀ (hPowLeQuad.trans hQuadPowLeJump), ?_⟩
+  · rw [Basis.reindex_apply]; exact hvAux _
   · rw [Basis.repr_reindex_apply]; exact hint s hs _
-  · rw [Basis.reindex_apply]; exact (hBounded3 _ w).2
+  · rw [Basis.reindex_apply]; exact (hBounded _ w).2
   · rw [Basis.repr_reindex_apply]
     have h := hDual (e.symm a) w s
     rw [le_div_iff₀ (hLamBound (e.symm a))] at h
@@ -98,6 +98,6 @@ theorem reduced_basis_jump_bound {G : ℕ → ℕ} (hG : Good G) {b : ℕ} {K : 
       have h3 : (c₀ : ℝ) ^ 2 ≤ ((c₀ ^ 2 + 2 * c₀ : ℕ) : ℝ) := by push_cast; nlinarith
       have h4 : D ^ (c₀ * 2) ≤ D ^ (c₀ ^ 2 + 2 * c₀) := pow_le_pow_right₀ hD (by nlinarith)
       exact mul_le_mul h3 h4 (by positivity) (by positivity)
-    exact h1.trans (h2.trans hPowLe)
+    exact h1.trans (h2.trans hQuadPowLeJump)
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.ReducedBasisEstimates

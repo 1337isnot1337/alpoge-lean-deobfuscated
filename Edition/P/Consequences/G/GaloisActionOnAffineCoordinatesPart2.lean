@@ -49,21 +49,21 @@ private theorem x_rep_zero_eq_affine_x {K : Type} [Field K] {W : WeierstrassCurv
 theorem galois_transfer_of_periods_and_fibers (hU : CompatiblePeriodPairExists) (hF : WeierstrassPFiberDescription) :
     IsogenyOfBaseFieldLatticeMap := by
   classical
-  intro F _ _ W₁ W₂ hΔ₁ hDisc ⟨σ, L₁, L₂, α, hL₁, hL₂, hα, hmul⟩
-  obtain ⟨φ, S, hS, hGalois2, hx⟩ :=
+  intro F _ _ W₁ W₂ hΔ₁ hDiscTwo ⟨σ, L₁, L₂, α, hL₁, hL₂, hα, hmul⟩
+  obtain ⟨φ, S, hS, hPhiSpec, hx⟩ :=
     exists_velu_isogeny_of_lattice_mul hU hF W₁ W₂ hΔ₁ σ hL₁ hL₂ hα hmul
   have himage : ∀ g, S.image (galoisAction W₁ g) = S := fun g ↦ by
     refine Finset.eq_of_subset_of_card_le (fun T hT ↦ ?_)
       (Finset.card_image_of_injective S (galois_action_injective W₁ g)).ge
     obtain ⟨T', hT', rfl⟩ := Finset.mem_image.mp hT
     obtain ⟨hNonzero, hφ⟩ := (hS T').mp hT'
-    refine (hS _).mpr ⟨fun h ↦ hNonzero ?_, by rw [hGalois2, hφ, map_zero]⟩
+    refine (hS _).mpr ⟨fun h ↦ hNonzero ?_, by rw [hPhiSpec, hφ, map_zero]⟩
     exact galois_action_injective W₁ g (h.trans (map_zero _).symm)
-  have hKey : ∀ g : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F,
+  have hGalInvariant : ∀ g : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F,
       (translationSumDenominator S).map (g : AlgebraicClosure F →+* AlgebraicClosure F) = translationSumDenominator S := fun g ↦ by
     rw [← translation_denominator_image _ (galoisAction W₁ g) (galois_action_injective W₁ g) (affine_x_galois_action W₁ g),
       himage]
-  have hNLe3 : ∀ g : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F,
+  have hGalInvariant2 : ∀ g : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F,
       (translationSumNumerator S).map (g : AlgebraicClosure F →+* AlgebraicClosure F) = translationSumNumerator S := fun g ↦ by
     have hW : (W₁.baseChange (AlgebraicClosure F)).map
         (g : AlgebraicClosure F →+* AlgebraicClosure F) = W₁.baseChange (AlgebraicClosure F) :=
@@ -80,19 +80,19 @@ theorem galois_transfer_of_periods_and_fibers (hU : CompatiblePeriodPairExists) 
     C (algebraMap F _ (α⁻¹ ^ 2)) * ((X + C (algebraMap F _ (W₁.b₂ / 12)) - C (∑ T ∈ S, pointX T)) *
       translationSumDenominator S + C (algebraMap F _ (1 / 2)) * translationSumNumerator S) -
       C (algebraMap F _ (W₂.b₂ / 12)) * translationSumDenominator S
-  have hDivCancel : ∀ g : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F,
+  have hGalInvariant3 : ∀ g : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F,
       Q.map (g : AlgebraicClosure F →+* AlgebraicClosure F) = Q := fun g ↦ by
-    simp only [Q, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_add, map_X, map_C, hKey,
-      hNLe3, RingHom.coe_coe, AlgEquiv.commutes, hcg]
-  obtain ⟨g₀, hg₀⟩ := polynomial_descends_of_galois_fixed hKey
-  obtain ⟨f₀, hf₀⟩ := polynomial_descends_of_galois_fixed hDivCancel
-  refine ⟨φ, f₀, g₀, ?_, hGalois2, fun P hP ↦ ?_⟩
+    simp only [Q, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_add, map_X, map_C, hGalInvariant,
+      hGalInvariant2, RingHom.coe_coe, AlgEquiv.commutes, hcg]
+  obtain ⟨g₀, hg₀⟩ := polynomial_descends_of_galois_fixed hGalInvariant
+  obtain ⟨f₀, hf₀⟩ := polynomial_descends_of_galois_fixed hGalInvariant3
+  refine ⟨φ, f₀, g₀, ?_, hPhiSpec, fun P hP ↦ ?_⟩
   · refine Set.Finite.to_subtype ((S.finite_toSet.union (Set.finite_singleton 0)).subset
       fun T hT ↦ ?_)
     by_cases h0 : T = 0
     · exact Or.inr h0
     · exact Or.inl ((hS T).mpr ⟨h0, AddMonoidHom.mem_ker.mp hT⟩)
-  obtain ⟨hu, hEvalEq6⟩ := hx P hP
+  obtain ⟨hu, hVSpec⟩ := hx P hP
   rcases P with _ | ⟨u, v, h⟩
   · exact (hP (map_zero φ)).elim
   have h0 : (0 : GeometricPoints W₁) ∉ S := fun h ↦ ((hS 0).mp h).1 rfl
@@ -103,7 +103,7 @@ theorem galois_transfer_of_periods_and_fibers (hU : CompatiblePeriodPairExists) 
   rw [x_rep_zero_eq_affine_x hP, Point.xRep_some, Matrix.cons_val_zero, ← eval_map_algebraMap,
     ← eval_map_algebraMap, hg₀, hf₀]
   refine ⟨translation_denominator_eval_ne_zero S hu, ?_⟩
-  rw [hEvalEq6]
+  rw [hVSpec]
   have hpx : pointX (Point.some u v h : GeometricPoints W₁) = u := rfl
   simp only [Q, hpx, eval_sub, eval_mul, eval_add, eval_pow, eval_X, eval_C, Finset.sum_sub_distrib,
     map_pow, map_inv₀, map_div₀, map_ofNat, map_one]

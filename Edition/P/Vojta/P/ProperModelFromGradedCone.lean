@@ -22,10 +22,10 @@ namespace ArithmeticCore.V.SchemeSetting2
 
 private theorem proj_isIntegral_of_degree_one (A : Type) [CommRing A] [IsDomain A] {σ : Type}
     [SetLike σ A] [AddSubgroupClass σ A] (𝒜 : ℕ → σ) [GradedRing 𝒜] (t : A) (ht : t ∈ 𝒜 1)
-    (hPos12 : t ≠ 0) : IsIntegral (Proj 𝒜) := by
+    (htNe21 : t ≠ 0) : IsIntegral (Proj 𝒜) := by
   have hrel : ¬ HomogeneousIdeal.irrelevant 𝒜 ≤ (⊥ : HomogeneousIdeal 𝒜) := by
     intro h
-    apply hPos12
+    apply htNe21
     have : t ∈ HomogeneousIdeal.irrelevant 𝒜 := by
       rw [HomogeneousIdeal.mem_irrelevant_iff, GradedRing.proj_apply,
         DirectSum.decompose_of_mem_ne 𝒜 ht one_ne_zero]
@@ -61,19 +61,19 @@ private noncomputable def evalAtOne {k A K : Type} [Field k] [CommRing A] [Algeb
 
 private theorem map_eq_monomial_evalAtOne {k A K : Type} [Field k] [CommRing A] [Algebra k A]
     [Field K] [Algebra k K] (𝒜 : ℕ → Submodule k A) (φ : A →ₐ[k] Polynomial K)
-    (hdeg : ∀ d, ∀ a ∈ 𝒜 d, ∃ c : K, φ a = Polynomial.monomial d c) {d : ℕ} {a : A}
+    (hMonomial5 : ∀ d, ∀ a ∈ 𝒜 d, ∃ c : K, φ a = Polynomial.monomial d c) {d : ℕ} {a : A}
     (ha : a ∈ 𝒜 d) : φ a = Polynomial.monomial d (evalAtOne φ a) := by
-  obtain ⟨c, hc⟩ := hdeg d a ha
+  obtain ⟨c, hc⟩ := hMonomial5 d a ha
   simp [evalAtOne, hc]
 
 private theorem evalAtOne_ne_zero {k A K : Type} [Field k] [CommRing A] [Algebra k A]
     [Field K] [Algebra k K] (𝒜 : ℕ → Submodule k A) (φ : A →ₐ[k] Polynomial K)
-    (hφ : Function.Injective φ) (hdeg : ∀ d, ∀ a ∈ 𝒜 d, ∃ c : K, φ a = Polynomial.monomial d c)
+    (hφ : Function.Injective φ) (hMonomial5 : ∀ d, ∀ a ∈ 𝒜 d, ∃ c : K, φ a = Polynomial.monomial d c)
     {d : ℕ} {a : A} (ha : a ∈ 𝒜 d) (ha0 : a ≠ 0) : evalAtOne φ a ≠ 0 := by
   intro h
   apply ha0
   apply hφ
-  rw [map_eq_monomial_evalAtOne 𝒜 φ hdeg ha, h, map_zero, map_zero]
+  rw [map_eq_monomial_evalAtOne 𝒜 φ hMonomial5 ha, h, map_zero, map_zero]
 
 private noncomputable def awayToField {k A K : Type} [Field k] [CommRing A] [Algebra k A]
     [Field K] [Algebra k K] (𝒜 : ℕ → Submodule k A) [GradedAlgebra 𝒜] (φ : A →ₐ[k] Polynomial K)
@@ -95,7 +95,7 @@ private theorem awayToField_mk {k A K : Type} [Field k] [CommRing A] [Algebra k 
 
 private theorem awayToField_injective {k A K : Type} [Field k] [CommRing A] [Algebra k A]
     [Field K] [Algebra k K] (𝒜 : ℕ → Submodule k A) [GradedAlgebra 𝒜] (φ : A →ₐ[k] Polynomial K)
-    (hφ : Function.Injective φ) (hdeg : ∀ d, ∀ a ∈ 𝒜 d, ∃ c : K, φ a = Polynomial.monomial d c)
+    (hφ : Function.Injective φ) (hMonomial5 : ∀ d, ∀ a ∈ 𝒜 d, ∃ c : K, φ a = Polynomial.monomial d c)
     (s : A) (hs : IsUnit (evalAtOne φ s)) : Function.Injective (awayToField 𝒜 φ s hs) := by
   rw [injective_iff_map_eq_zero]
   intro z hz
@@ -107,7 +107,7 @@ private theorem awayToField_injective {k A K : Type} [Field k] [CommRing A] [Alg
     exact pow_ne_zero _ hs.ne_zero
   have hnum : (c.num : A) = 0 := by
     apply hφ
-    rw [map_eq_monomial_evalAtOne 𝒜 φ hdeg c.num.2, hz.resolve_right hden, map_zero, map_zero]
+    rw [map_eq_monomial_evalAtOne 𝒜 φ hMonomial5 c.num.2, hz.resolve_right hden, map_zero, map_zero]
   apply HomogeneousLocalization.val_injective
   rw [HomogeneousLocalization.val_mk, hnum, Localization.mk_zero, HomogeneousLocalization.val_zero]
 
@@ -138,9 +138,9 @@ private theorem map_toSpecZero_eq_awayToSection (A : Type) [CommRing A] {σ : Ty
     rfl
   have key := h2 ((Proj.toSpecZero 𝒜).appTop ((Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv a))
   rw [h1, h3] at key
-  have hRatioLe5 := congrArg (Proj.basicOpen 𝒜 s).topIso.hom key
-  rw [Iso.inv_hom_id_apply] at hRatioLe5
-  rw [hRatioLe5]
+  have hIsoEq := congrArg (Proj.basicOpen 𝒜 s).topIso.hom key
+  rw [Iso.inv_hom_id_apply] at hIsoEq
+  rw [hIsoEq]
   change _ = ((Proj 𝒜).presheaf.map
     (homOfLE (x := (Proj.basicOpen 𝒜 s).ι ''ᵁ ⊤) le_top).op ≫
       (Proj 𝒜).presheaf.map (eqToHom (Proj.basicOpen 𝒜 s).ι_image_top.symm).op) _
@@ -150,7 +150,7 @@ private theorem map_toSpecZero_eq_awayToSection (A : Type) [CommRing A] {σ : Ty
 private theorem proj_functionField_iso (k A K : Type) [Field k] [CommRing A]
     [IsDomain A] [Algebra k A] [Field K] [Algebra k K] (𝒜 : ℕ → Submodule k A) [GradedAlgebra 𝒜]
     [IsIntegral (Proj 𝒜)] (φ : A →ₐ[k] Polynomial K) (hφ : Function.Injective φ)
-    (hdeg : ∀ d, ∀ a ∈ 𝒜 d, ∃ c : K, φ a = Polynomial.monomial d c)
+    (hMonomial5 : ∀ d, ∀ a ∈ 𝒜 d, ∃ c : K, φ a = Polynomial.monomial d c)
     (hgen : ∀ y : K, ∃ d, ∃ a ∈ 𝒜 d, ∃ s ∈ 𝒜 d, (φ s).coeff d ≠ 0 ∧
       y = (φ a).coeff d / (φ s).coeff d) :
     let := functionFieldAlgebra
@@ -172,68 +172,68 @@ private theorem proj_functionField_iso (k A K : Type) [Field k] [CommRing A]
     rw [hsDef2, GradedRing.proj_apply]
     exact SetLike.coe_mem _
   have hs0 : s ≠ 0 := fun h => hi (h ▸ zero_mem _)
-  have hsu : IsUnit (evalAtOne φ s) := (evalAtOne_ne_zero 𝒜 φ hφ hdeg hSmooth31 hs0).isUnit
+  have hEvalUnit : IsUnit (evalAtOne φ s) := (evalAtOne_ne_zero 𝒜 φ hφ hMonomial5 hSmooth31 hs0).isUnit
   have hxU : x ∈ Proj.basicOpen 𝒜 s := hi
   have : Nonempty (Proj.basicOpen 𝒜 s) := ⟨⟨x, hxU⟩⟩
   have := functionField_isFractionRing_of_isAffineOpen (Proj 𝒜) (Proj.basicOpen 𝒜 s)
     (Proj.isAffineOpen_basicOpen 𝒜 s hSmooth31 (Nat.succ_pos j))
-  let coordValue := Proj.basicOpenIsoAway 𝒜 s hSmooth31 (Nat.succ_pos j)
-  let ψ := awayToField 𝒜 φ s hsu
-  let g : Γ(Proj 𝒜, Proj.basicOpen 𝒜 s) →+* K := ψ.comp coordValue.inv.hom
+  let awayIso := Proj.basicOpenIsoAway 𝒜 s hSmooth31 (Nat.succ_pos j)
+  let ψ := awayToField 𝒜 φ s hEvalUnit
+  let g : Γ(Proj 𝒜, Proj.basicOpen 𝒜 s) →+* K := ψ.comp awayIso.inv.hom
   have hg : Function.Injective g :=
-    (awayToField_injective 𝒜 φ hφ hdeg s hsu).comp
-      coordValue.commRingCatIsoToRingEquiv.symm.injective
-  have hMapPsi2 : ∀ z, g (coordValue.hom z) = ψ z := fun z => by
+    (awayToField_injective 𝒜 φ hφ hMonomial5 s hEvalUnit).comp
+      awayIso.commRingCatIsoToRingEquiv.symm.injective
+  have hCompEq : ∀ z, g (awayIso.hom z) = ψ z := fun z => by
     simp [g]
   let Φ : (Proj 𝒜).functionField →+* K := IsFractionRing.lift hg
   have hsurj : Function.Surjective Φ := by
     intro y
-    obtain ⟨d, a', ha', s', hs', hNonzero, rfl⟩ := hgen y
-    have hCoeffEq36 : (φ a').coeff d = evalAtOne φ a' := by
-      rw [map_eq_monomial_evalAtOne 𝒜 φ hdeg ha', Polynomial.coeff_monomial_same]
-    have eval_coordinate_section : (φ s').coeff d = evalAtOne φ s' := by
-      rw [map_eq_monomial_evalAtOne 𝒜 φ hdeg hs', Polynomial.coeff_monomial_same]
-    have hDerivAux5 : evalAtOne φ s' ≠ 0 := eval_coordinate_section ▸ hNonzero
-    have hMem17 : a' * s' ^ j ∈ 𝒜 (d • (j + 1)) := by
+    obtain ⟨d, a', ha', s', hs', hYEq, rfl⟩ := hgen y
+    have hCoeffA : (φ a').coeff d = evalAtOne φ a' := by
+      rw [map_eq_monomial_evalAtOne 𝒜 φ hMonomial5 ha', Polynomial.coeff_monomial_same]
+    have hCoeffS : (φ s').coeff d = evalAtOne φ s' := by
+      rw [map_eq_monomial_evalAtOne 𝒜 φ hMonomial5 hs', Polynomial.coeff_monomial_same]
+    have hEvalSNeZero : evalAtOne φ s' ≠ 0 := hCoeffS ▸ hYEq
+    have hNumMem : a' * s' ^ j ∈ 𝒜 (d • (j + 1)) := by
       have := SetLike.mul_mem_graded ha' (SetLike.pow_mem_graded j hs')
       convert this using 2
       simp only [smul_eq_mul]
       ring
-    have hMembership2 : s' ^ (j + 1) ∈ 𝒜 (d • (j + 1)) := by
+    have hDenMem : s' ^ (j + 1) ∈ 𝒜 (d • (j + 1)) := by
       have := SetLike.pow_mem_graded (j + 1) hs'
       convert this using 2
       simp only [smul_eq_mul]
       ring
     have hden : s ^ d ∈ 𝒜 (d • (j + 1)) := SetLike.pow_mem_graded d hSmooth31
-    let hOneLeZ2 : HomogeneousLocalization.Away 𝒜 s :=
-      HomogeneousLocalization.mk ⟨d • (j + 1), ⟨_, hMem17⟩, ⟨_, hden⟩, ⟨d, rfl⟩⟩
-    let topGram : HomogeneousLocalization.Away 𝒜 s :=
-      HomogeneousLocalization.mk ⟨d • (j + 1), ⟨_, hMembership2⟩, ⟨_, hden⟩, ⟨d, rfl⟩⟩
-    refine ⟨algebraMap _ _ (coordValue.hom hOneLeZ2) / algebraMap _ _ (coordValue.hom topGram), ?_⟩
-    rw [map_div₀, IsFractionRing.lift_algebraMap, IsFractionRing.lift_algebraMap, hMapPsi2, hMapPsi2]
-    simp only [ψ, hOneLeZ2, topGram, awayToField_mk, map_mul, map_pow]
-    rw [hCoeffEq36, eval_coordinate_section]
-    have := hsu.ne_zero
+    let numElem : HomogeneousLocalization.Away 𝒜 s :=
+      HomogeneousLocalization.mk ⟨d • (j + 1), ⟨_, hNumMem⟩, ⟨_, hden⟩, ⟨d, rfl⟩⟩
+    let fracElem : HomogeneousLocalization.Away 𝒜 s :=
+      HomogeneousLocalization.mk ⟨d • (j + 1), ⟨_, hDenMem⟩, ⟨_, hden⟩, ⟨d, rfl⟩⟩
+    refine ⟨algebraMap _ _ (awayIso.hom numElem) / algebraMap _ _ (awayIso.hom fracElem), ?_⟩
+    rw [map_div₀, IsFractionRing.lift_algebraMap, IsFractionRing.lift_algebraMap, hCompEq, hCompEq]
+    simp only [ψ, numElem, fracElem, awayToField_mk, map_mul, map_pow]
+    rw [hCoeffA, hCoeffS]
+    have := hEvalUnit.ne_zero
     field_simp
     ring
   have hcomm : ∀ r : k, Φ (algebraMap k (Proj 𝒜).functionField r) = algebraMap k K r := by
     intro r
     have h1 : algebraMap k (Proj 𝒜).functionField r =
         algebraMap Γ(Proj 𝒜, Proj.basicOpen 𝒜 s) _
-          (coordValue.hom (HomogeneousLocalization.fromZeroRingHom 𝒜 _ (algebraMap k (𝒜 0) r))) := by
+          (awayIso.hom (HomogeneousLocalization.fromZeroRingHom 𝒜 _ (algebraMap k (𝒜 0) r))) := by
       rw [Proj.basicOpenIsoAway_hom, ← map_toSpecZero_eq_awayToSection A 𝒜 s hSmooth31 (Nat.succ_pos j)]
       have : Nonempty (⊤ : (Proj 𝒜).Opens) := ⟨⟨x, trivial⟩⟩
       change (Proj 𝒜).germToFunctionField ⊤
           ((Proj.toSpecZero 𝒜 ≫ Spec.map (CommRingCat.ofHom (algebraMap k (𝒜 0)))).appTop
             ((Scheme.ΓSpecIso (CommRingCat.of k)).inv r)) = _
-      have hEstimate20 : (Spec.map (CommRingCat.ofHom (algebraMap k (𝒜 0)))).appTop
+      have hAppTopEq : (Spec.map (CommRingCat.ofHom (algebraMap k (𝒜 0)))).appTop
           ((Scheme.ΓSpecIso (CommRingCat.of k)).inv r) =
             (Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv (algebraMap k (𝒜 0) r) := by
         rw [← CommRingCat.comp_apply, ← Scheme.ΓSpecIso_inv_naturality]
         rfl
-      rw [Scheme.Hom.comp_appTop, CommRingCat.comp_apply, hEstimate20]
+      rw [Scheme.Hom.comp_appTop, CommRingCat.comp_apply, hAppTopEq]
       exact ((Proj 𝒜).presheaf.germ_res_apply _ _ _ _).symm
-    rw [h1, IsFractionRing.lift_algebraMap, hMapPsi2]
+    rw [h1, IsFractionRing.lift_algebraMap, hCompEq]
     have hz : HomogeneousLocalization.fromZeroRingHom 𝒜 (Submonoid.powers s)
         (algebraMap k (𝒜 0) r) =
           HomogeneousLocalization.mk ⟨0, algebraMap k (𝒜 0) r, 1, one_mem _⟩ := rfl
@@ -251,7 +251,7 @@ private noncomputable def coneGrading {k K : Type} [Field k] [Field K] [Algebra 
   Submodule.comap (coneAlgebra Y).val.toLinearMap
     (LinearMap.range ((Polynomial.monomial d : K →ₗ[K] Polynomial K).restrictScalars k))
 
-section Internal3
+section PointArithmetic
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K] (Y : ImportedModel k K)
 
@@ -355,13 +355,13 @@ private theorem coneGrading_iSupIndep : iSupIndep (coneGrading Y) := by
   intro n
   rw [Submodule.disjoint_def]
   intro p hp hp'
-  have hKer : (⨆ (j : ℕ) (_ : j ≠ n), coneGrading Y j) ≤
+  have hSupLeKer : (⨆ (j : ℕ) (_ : j ≠ n), coneGrading Y j) ≤
       LinearMap.ker ((Polynomial.lcoeff K n).restrictScalars k ∘ₗ (coneAlgebra Y).val.toLinearMap) := by
     refine iSup_le fun j => iSup_le fun hj => ?_
     intro x hx
     simpa [LinearMap.mem_ker] using coeff_eq_zero_of_mem_coneGrading Y hx (Ne.symm hj)
   have hpn : (p : Polynomial K).coeff n = 0 := by
-    simpa [LinearMap.mem_ker] using hKer hp'
+    simpa [LinearMap.mem_ker] using hSupLeKer hp'
   have hp0 : (p : Polynomial K) = 0 := by
     ext i
     rcases eq_or_ne i n with rfl | hi
@@ -390,7 +390,7 @@ private noncomputable instance coneGradedAlgebra : GradedAlgebra (coneGrading Y)
   left_inv := (Equiv.ofBijective _ (coneGrading_isInternal Y)).apply_symm_apply
   right_inv := (Equiv.ofBijective _ (coneGrading_isInternal Y)).symm_apply_apply
 
-end Internal3
+end PointArithmetic
 
 private theorem exists_graded_cone_model (k K : Type) [Field k] [Field K] [Algebra k K]
     (Y : ImportedModel k K) :
@@ -408,7 +408,7 @@ private theorem exists_graded_cone_model (k K : Type) [Field k] [Field K] [Algeb
     rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]
     rfl⟩
   have hft : Algebra.FiniteType k (coneAlgebra Y) := (Subalgebra.fg_iff_finiteType _).mp hfg
-  have hFinrank2 : IsScalarTower k (coneGrading Y 0) (coneAlgebra Y) :=
+  have scalarTower : IsScalarTower k (coneGrading Y 0) (coneAlgebra Y) :=
     IsScalarTower.of_algebraMap_eq fun c => rfl
   have hX1 : (⟨Polynomial.X, X_mem_coneAlgebra Y⟩ : coneAlgebra Y) ∈ coneGrading Y 1 :=
     ⟨1, by simp [Polynomial.monomial_one_one_eq_X]⟩
@@ -456,15 +456,15 @@ theorem exists_proper_integral_model (k K : Type) [Field k] [Field K] [Algebra k
     (Y : ImportedModel k K) :
     ∃ (X : Scheme.{0}) (f : X ⟶ Spec (CommRingCat.of k)) (_ : IsIntegral X), IsProper f ∧
       letI := functionFieldAlgebra f; Nonempty (X.functionField ≃ₐ[k] K) := by
-  obtain ⟨A, _, _, _, 𝒜, _, hft, h0, ⟨t, ht, hPos12⟩, φ, hφ, hdeg, hgen⟩ :=
+  obtain ⟨A, _, _, _, 𝒜, _, hft, h0, ⟨t, ht, htNe21⟩, φ, hφ, hMonomial5, hgen⟩ :=
     exists_graded_cone_model k K Y
-  have := proj_isIntegral_of_degree_one A 𝒜 t ht hPos12
+  have := proj_isIntegral_of_degree_one A 𝒜 t ht htNe21
   let e : k ≃+* 𝒜 0 := RingEquiv.ofBijective (algebraMap k (𝒜 0)) h0
   have : IsIso (Spec.map (CommRingCat.ofHom (algebraMap k (𝒜 0)))) := by
     have : CommRingCat.ofHom (algebraMap k (𝒜 0)) = e.toCommRingCatIso.hom := rfl
     rw [this]
     infer_instance
   exact ⟨Proj 𝒜, Proj.toSpecZero 𝒜 ≫ Spec.map (CommRingCat.ofHom (algebraMap k (𝒜 0))),
-    inferInstance, inferInstance, proj_functionField_iso k A K 𝒜 φ hφ hdeg hgen⟩
+    inferInstance, inferInstance, proj_functionField_iso k A K 𝒜 φ hφ hMonomial5 hgen⟩
 
 end ArithmeticCore.V.SchemeSetting2

@@ -27,7 +27,7 @@ private lemma rpow_le_sq_gap_of_lt {x y : ℕ} {c δ : ℝ} (hc₁ : c ≤ 1) (h
   have hxy : x < y := lt_of_pow_lt_pow_left₀ 2 (Nat.zero_le y) h
   have hy : (1 : ℝ) ≤ ((y ^ 2 : ℕ) : ℝ) := by
     exact_mod_cast Nat.one_le_pow _ _ (by omega)
-  have hRoot5 : ((y ^ 2 : ℕ) : ℝ) ^ ((1 : ℝ) / 2) = y := by
+  have hSqrtEq : ((y ^ 2 : ℕ) : ℝ) ^ ((1 : ℝ) / 2) = y := by
     rw [← Real.sqrt_eq_rpow]
     push_cast
     exact Real.sqrt_sq (Nat.cast_nonneg y)
@@ -35,7 +35,7 @@ private lemma rpow_le_sq_gap_of_lt {x y : ℕ} {c δ : ℝ} (hc₁ : c ≤ 1) (h
   calc c * ((y ^ 2 : ℕ) : ℝ) ^ ((1 : ℝ) / 6 - δ) ≤ 1 * ((y ^ 2 : ℕ) : ℝ) ^ ((1 : ℝ) / 2) := by
         gcongr
         linarith
-    _ = y := by rw [one_mul, hRoot5]
+    _ = y := by rw [one_mul, hSqrtEq]
     _ ≤ ((y ^ 2 : ℕ) : ℝ) - (x ^ 2 : ℕ) := by
         push_cast
         nlinarith [Nat.cast_nonneg (α := ℝ) x]
@@ -65,7 +65,7 @@ theorem perfect_power_gap_of_weighted_power_gap : PerfectPowerGapOfWeightedPower
     Nat.cast_one, one_mul, abs_pow, Nat.abs_cast, one_div] at key
   have hxy : (x : ℝ) ^ m < (y : ℝ) ^ n := by exact_mod_cast huv
   rw [max_eq_left hxy.le, abs_of_pos (sub_pos.2 hxy)] at key
-  have hWitness : 1 ≤ (y : ℝ) ^ n := by exact_mod_cast Nat.one_le_pow _ _ (Nat.pos_of_ne_zero hy)
+  have hOneLePow : 1 ≤ (y : ℝ) ^ n := by exact_mod_cast Nat.one_le_pow _ _ (Nat.pos_of_ne_zero hy)
   have hδ₁ : 0 < 1 + δ := by linarith
   push_cast
   rw [← Real.rpow_le_rpow_iff (by positivity) (sub_pos.2 hxy).le hδ₁,
@@ -75,7 +75,7 @@ theorem perfect_power_gap_of_weighted_power_gap : PerfectPowerGapOfWeightedPower
   simp only [one_div] at hs
   calc ((y : ℝ) ^ n) ^ ((1 / 6 - δ) * (1 + δ))
       ≤ ((y : ℝ) ^ n) ^ (1 - (1 + δ) * ((n : ℝ)⁻¹ + (m : ℝ)⁻¹)) :=
-        Real.rpow_le_rpow_of_exponent_le hWitness
+        Real.rpow_le_rpow_of_exponent_le hOneLePow
           (by nlinarith [mul_le_mul_of_nonneg_left hs hδ₁.le, sq_nonneg δ])
     _ ≤ K * ((y : ℝ) ^ n - (x : ℝ) ^ m) ^ (1 + δ) := key
     _ ≤ max K 1 * ((y : ℝ) ^ n - (x : ℝ) ^ m) ^ (1 + δ) := by gcongr; exact le_max_left _ _

@@ -19,7 +19,7 @@ private theorem exists_max_valuation_lt_one {K : Type} [Field K]
     intro y hy
     obtain ⟨a, ha⟩ := WithZero.ne_zero_iff_exists.1 ((Valuation.ne_zero_iff v).2 hy)
     exact ⟨Multiplicative.toAdd a, ha.symm⟩
-  obtain ⟨m, ⟨w, hw0, hw1, hw2⟩, hmax⟩ := Int.exists_greatest_of_bdd
+  obtain ⟨m, ⟨w, hw0, hw1, hwSpec2⟩, hmax⟩ := Int.exists_greatest_of_bdd
     (P := fun n : ℤ => ∃ x : K, x ≠ 0 ∧ v x < 1 ∧
       v x = ((Multiplicative.ofAdd n : Multiplicative ℤ) : WithZero (Multiplicative ℤ)))
     ⟨0, fun z ⟨x, _, hx1, hxz⟩ => by
@@ -32,7 +32,7 @@ private theorem exists_max_valuation_lt_one {K : Type} [Field K]
       exact ⟨n, x, hx0, hx1, hn⟩)
   refine ⟨w, hw0, hw1, fun y hy0 hy1 => ?_⟩
   obtain ⟨n, hn⟩ := hP y hy0
-  rw [hn, hw2, WithZero.coe_le_coe, Multiplicative.ofAdd_le]
+  rw [hn, hwSpec2, WithZero.coe_le_coe, Multiplicative.ofAdd_le]
   exact hmax n ⟨y, hy0, hy1, hn⟩
 
 theorem exists_bounded_deriv_log_gt_one {K : Type} [Field K] [CharZero K]
@@ -44,14 +44,14 @@ theorem exists_bounded_deriv_log_gt_one {K : Type} [Field K] [CharZero K]
   swap
   · push Not at h
     exact ⟨0, fun b _ => by simp, fun x hx0 hx1 => absurd hx1 (not_lt.2 (h x hx0))⟩
-  obtain ⟨w, hw0, hw1, hUpperBound15⟩ := exists_max_valuation_lt_one v h
+  obtain ⟨w, hw0, hw1, hwSpec⟩ := exists_max_valuation_lt_one v h
   have hvw : 0 < v w := zero_lt_iff.2 ((Valuation.ne_zero_iff v).2 hw0)
   refine ⟨(q / w) • d, fun b hb => ?_, fun x hx0 hx1 => ?_⟩
   · have e : ((q / w) • d) b = q * d b / w := by rw [Derivation.smul_apply, smul_eq_mul]; ring
     rw [e, map_div₀, div_le_one₀ hvw]
     by_cases hq : q * d b = 0
     · simp [hq]
-    · exact hUpperBound15 _ hq (hB b hb)
+    · exact hwSpec _ hq (hB b hb)
   · have e : ((q / w) • d) x / x = q * (d x / x) / w := by
       rw [Derivation.smul_apply, smul_eq_mul]; ring
     rw [e, map_div₀, hx x hx0 hx1, one_div, one_lt_inv₀ hvw]

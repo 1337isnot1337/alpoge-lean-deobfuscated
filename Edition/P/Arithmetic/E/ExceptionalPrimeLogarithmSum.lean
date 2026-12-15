@@ -18,10 +18,10 @@ theorem sum_factorization_mul_log_le_log (n : ℕ) (S : Finset ℕ) :
   calc ∑ q ∈ S, (n.factorization q : ℝ) * Real.log q
       = ∑ q ∈ S ∩ n.factorization.support, (n.factorization q : ℝ) * Real.log q := by
         refine (Finset.sum_subset Finset.inter_subset_left ?_).symm
-        intro q hq2 hq
+        intro q hqPrime hq
         have hz : n.factorization q = 0 := by
           by_contra h
-          exact hq (Finset.mem_inter.mpr ⟨hq2, Finsupp.mem_support_iff.mpr h⟩)
+          exact hq (Finset.mem_inter.mpr ⟨hqPrime, Finsupp.mem_support_iff.mpr h⟩)
         simp [hz]
     _ ≤ ∑ q ∈ n.factorization.support, (n.factorization q : ℝ) * Real.log q :=
         Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right (fun q _ _ => h0 q)

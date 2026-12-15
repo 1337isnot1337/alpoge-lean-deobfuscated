@@ -46,12 +46,12 @@ theorem aemeasurable_indicator_weight {m : ℕ} {Ω : Set (ComplexVec m)} (hOmeg
       ((ENNReal.continuous_ofReal.comp_continuousOn hK).aemeasurable hOmegaOpen5.measurableSet)
   · refine (LowerSemicontinuous.measurable fun x => ?_).aemeasurable
     by_cases hx : x ∈ Ω
-    · have huSpec : UpperSemicontinuousAt u x := fun y hy => by
+    · have huUSC : UpperSemicontinuousAt u x := fun y hy => by
         simpa [nhdsWithin_eq_nhds.2 (hOmegaOpen5.mem_nhds hx)] using hu x hx y hy
       have hG : LowerSemicontinuousAt (fun q => ENNReal.ofReal (Real.exp (-u q))) x :=
         ContinuousAt.comp_upperSemicontinuousAt_antitone
           (g := fun a : ℝ => ENNReal.ofReal (Real.exp (-a)))
-          (ENNReal.continuous_ofReal.comp (Real.continuous_exp.comp continuous_neg)).continuousAt huSpec
+          (ENNReal.continuous_ofReal.comp (Real.continuous_exp.comp continuous_neg)).continuousAt huUSC
           (fun a b hab => ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (neg_le_neg hab)))
       intro y hy
       rw [indicator_of_mem hx] at hy

@@ -57,7 +57,7 @@ theorem exists_pow_eval_lower_bound (hρ : Homogeneous2 ρ) (hT : ∀ j, T.degre
       ∑ l, aeval ((x b')⁻¹ • x) (c a b' l) * ((y l * x b' - x l * y b') / x b' ^ 2) := by
   obtain ⟨-, hxySpec⟩ := hxy
   let Z : Fin (r + 1) → DualNumber L := fun l => inl (x l) + inr (y l)
-  have hDataZ : ∀ i, aeval Z (ρ i) = 0 := fun i => by
+  have hZVanish : ∀ i, aeval Z (ρ i) = 0 := fun i => by
     rw [aeval_dual_number_eq_sum, (hxySpec i).1, (hxySpec i).2]
     simp
   let s : Fin (r + 1) → DualNumber L := fun j => inl (x j)⁻¹ + inr (-y j / x j ^ 2)
@@ -68,7 +68,7 @@ theorem exists_pow_eval_lower_bound (hρ : Homogeneous2 ρ) (hT : ∀ j, T.degre
         snd_one]
       field_simp
       ring
-  have hSizeRelation : ∀ j, x j ≠ 0 →
+  have hSmulZ : ∀ j, x j ≠ 0 →
       s j • Z = fun l => inl (((x j)⁻¹ • x) l) + inr ((y l * x j - x l * y j) / x j ^ 2) := fun j hj => by
     funext l
     ext
@@ -77,20 +77,20 @@ theorem exists_pow_eval_lower_bound (hρ : Homogeneous2 ρ) (hT : ∀ j, T.degre
         op_smul_eq_mul, snd_inl, snd_inr]
       field_simp
       ring
-  have hRhoAux5 : ∀ j i, aeval (s j • Z) (ρ i) = 0 := fun j i => by
+  have hSmulZVanish : ∀ j i, aeval (s j • Z) (ρ i) = 0 := fun j i => by
     obtain ⟨d, hd⟩ := hρ i
-    rw [aeval_smul_of_homogeneous hd, hDataZ, mul_zero]
-  obtain ⟨P, hP⟩ := T.exists_point_of_chart_solution (x := s b • Z) (hT b) (by simpa using hs b hb) (hRhoAux5 b)
+    rw [aeval_smul_of_homogeneous hd, hZVanish, mul_zero]
+  obtain ⟨P, hP⟩ := T.exists_point_of_chart_solution (x := s b • Z) (hT b) (by simpa using hs b hb) (hSmulZVanish b)
   have hw : (s b' * Z b) * (s b • Z) b' = 1 := by
     calc (s b' * Z b) * (s b • Z) b' = (s b * Z b) * (s b' * Z b') := by simp only [Pi.smul_apply, smul_eq_mul]; ring
       _ = 1 := by rw [hs b hb, hs b' hb', one_mul]
   have hP' : T.FieldInequalityAt P b' (s b' • Z) := by
     have h := T.smul (hT b') hP hw
-    have hwEq : (s b' * Z b) • s b • Z = s b' • Z := by
+    have hSmulZScale : (s b' * Z b) • s b • Z = s b' • Z := by
       funext l
       simp only [Pi.smul_apply, smul_eq_mul]
       linear_combination (s b' * Z l) * hs b hb
-    rwa [hwEq] at h
+    rwa [hSmulZScale] at h
   have hu : ∀ i, aeval ((x b)⁻¹ • x) (ρ i) = 0 := fun i => by
     obtain ⟨d, hd⟩ := hρ i
     rw [aeval_smul_of_homogeneous hd, (hxySpec i).1, mul_zero]
@@ -98,9 +98,9 @@ theorem exists_pow_eval_lower_bound (hρ : Homogeneous2 ρ) (hT : ∀ j, T.degre
   have hQx : T.Has2 Q x := by simpa [smul_smul, hb] using has_const_smul T (has_of_chart_coordinates T hQ) hb
   have hQ' := PolynomialSubtractionLawExistence.chart_rep_of_normalize T hQx (hT b') hb'
   have e1 := hContained L b ((x b)⁻¹ • x) (fun l => (y l * x b - x l * y b) / x b ^ 2) P (T.map (inlAlgHom k L L) Q)
-    (by rw [← hSizeRelation b hb]; exact hP) (T.mapsTo3 _ hQ)
+    (by rw [← hSmulZ b hb]; exact hP) (T.mapsTo3 _ hQ)
   have e2 := hContained L b' ((x b')⁻¹ • x) (fun l => (y l * x b' - x l * y b') / x b' ^ 2) P (T.map (inlAlgHom k L L) Q)
-    (by rw [← hSizeRelation b' hb']; exact hP') (T.mapsTo3 _ hQ')
+    (by rw [← hSmulZ b' hb']; exact hP') (T.mapsTo3 _ hQ')
   simpa using congrArg TrivSqZeroExt.snd (congrFun (chart_coords_unique T e1 e2) a)
 
 theorem normalized_sum_eq_logValue {M : ℕ} {coeffs23 : Fin (r + 1) → MvPolynomial (Fin (r + 1)) k}

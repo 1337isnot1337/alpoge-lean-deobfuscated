@@ -32,9 +32,9 @@ private lemma iterate_rec_step_succ_of_last_zero (N : ℕ) (c u0 : Fin (N + 1) �
   | zero => rfl
   | succ k ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-    have hFun : (reverseStateRecurrenceStep N (fun i => c i.castSucc))^[k] (fun i => u0 i.succ) =
+    have hIterEq : (reverseStateRecurrenceStep N (fun i => c i.castSucc))^[k] (fun i => u0 i.succ) =
         fun i => (reverseStateRecurrenceStep (N + 1) c)^[k] u0 i.succ := funext fun i => (ih i).symm
-    rw [hFun]
+    rw [hIterEq]
     exact rec_step_succ_of_last_coeff_zero N c _ hc j
 
 theorem rec_seq_succ_of_last_coeff_zero : RecSeqTrailingZeroShiftSpec := by
@@ -45,9 +45,9 @@ theorem rec_seq_succ_of_last_coeff_zero : RecSeqTrailingZeroShiftSpec := by
     simp [reverseStateRecurrenceTerm, Function.iterate_succ_apply', reverseStateRecurrenceStep, h0]
   | succ n =>
     have hpos : 0 < n + 1 + 1 := by omega
-    have hPos4 : 0 < n + 1 := by omega
-    rw [reverseStateRecurrenceTerm, reverseStateRecurrenceTerm, dite_eq_left hpos, dite_eq_left hPos4, Function.iterate_succ_apply',
-      ← iterate_rec_step_succ_of_last_zero (n + 1) c u0 hc k ⟨0, hPos4⟩]
+    have hSuccPos : 0 < n + 1 := by omega
+    rw [reverseStateRecurrenceTerm, reverseStateRecurrenceTerm, dite_eq_left hpos, dite_eq_left hSuccPos, Function.iterate_succ_apply',
+      ← iterate_rec_step_succ_of_last_zero (n + 1) c u0 hc k ⟨0, hSuccPos⟩]
     unfold reverseStateRecurrenceStep
     split_ifs with h
     · rfl

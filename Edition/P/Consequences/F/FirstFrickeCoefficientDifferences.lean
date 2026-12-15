@@ -17,7 +17,7 @@ public import P.Consequences.T.TorsionWeierstrassPSeriesExpansion
 @[expose] public section
 
 
-namespace ArithmeticResults.recursiveStep
+namespace ArithmeticResults.Modular2
 
 open UpperHalfPlane Complex Real
 open scoped MatrixGroups Manifold
@@ -34,7 +34,7 @@ private lemma q_param_pow_eq_exp (p : ℕ) (hp : 0 < p) (τ : ℍ) :
   push_cast
   field_simp
 
-private lemma eisenstein_divisor_series_expansion {k : ℕ} (hk : 3 ≤ k) (hkBound6 : Even k) (c : ℤ)
+private lemma eisenstein_divisor_series_expansion {k : ℕ} (hk : 3 ≤ k) (hEven7 : Even k) (c : ℤ)
     (hc : -(2 * k / bernoulli k : ℂ) = c) (p : ℕ) (hp : 0 < p) :
     hasShiftedQExpansion p 0 (fun τ => ModularForm.E hk τ)
       (PowerSeries.map (Int.castRingHom ℂ) (dilatedDivisorSumSeries k p c)) := by
@@ -42,9 +42,9 @@ private lemma eisenstein_divisor_series_expansion {k : ℕ} (hk : 3 ≤ k) (hkBo
   set T := Function.Periodic.qParam p τ
   set q := cexp (2 * π * Complex.I * τ)
   have hs := EisensteinSeries.summable_sigma_mul_cexp_pow (by omega : 1 ≤ k) τ
-  have hVal2 : ModularForm.E hk τ =
+  have hEisensteinExpansion : ModularForm.E hk τ =
       1 + c * ∑' n : ℕ, (ArithmeticFunction.sigma (k - 1) n : ℂ) * q ^ n := by
-    rw [EisensteinSeries.q_expansion_bernoulli hk hkBound6 τ]
+    rw [EisensteinSeries.q_expansion_bernoulli hk hEven7 τ]
     simp_rw [zpow_natCast]
     rw [tsum_pnat_eq_tsum_succ (f := fun n => (ArithmeticFunction.sigma (k - 1) n : ℂ) * q ^ n),
       hs.tsum_eq_zero_add, ← hc]
@@ -52,7 +52,7 @@ private lemma eisenstein_divisor_series_expansion {k : ℕ} (hk : 3 ≤ k) (hkBo
     ring
   have hsum : HasSum (fun n : ℕ => (if n = 0 then (1 : ℂ) else 0) +
       c * ((ArithmeticFunction.sigma (k - 1) n : ℂ) * q ^ n)) (ModularForm.E hk τ) := by
-    rw [hVal2]
+    rw [hEisensteinExpansion]
     exact (hasSum_ite_eq 0 (1 : ℂ)).add (hs.hasSum.mul_left _)
   have hinj : Function.Injective (fun n : ℕ => p * n) := fun a b h => by
     simpa [hp.ne'] using h
@@ -86,20 +86,20 @@ private lemma exists_inv_delta_e4_e6_series (p : ℕ) (hp : 0 < p) :
     ∃ A : PowerSeries ℂ, PowerSeries.constantCoeff A = 1 ∧
       hasShiftedQExpansion p p (fun τ => (ModularForm.discriminant τ)⁻¹ * ModularForm.E₄ τ *
         ModularForm.E₆ τ) A := by
-  have hB4 : bernoulli 4 = -1 / 30 := by decide +kernel
-  have hB6_2 : bernoulli 6 = 1 / 42 := by decide +kernel
+  have hBernoulliFour : bernoulli 4 = -1 / 30 := by decide +kernel
+  have hBernoulliSix : bernoulli 6 = 1 / 42 := by decide +kernel
   have h₄ : hasShiftedQExpansion p 0 (fun τ => ModularForm.E₄ τ)
       (PowerSeries.map (Int.castRingHom ℂ) (dilatedDivisorSumSeries 4 p 240)) :=
-    eisenstein_divisor_series_expansion (by norm_num) ⟨2, rfl⟩ 240 (by rw [hB4]; norm_num) p hp
+    eisenstein_divisor_series_expansion (by norm_num) ⟨2, rfl⟩ 240 (by rw [hBernoulliFour]; norm_num) p hp
   have h₆ : hasShiftedQExpansion p 0 (fun τ => ModularForm.E₆ τ)
       (PowerSeries.map (Int.castRingHom ℂ) (dilatedDivisorSumSeries 6 p (-504))) :=
-    eisenstein_divisor_series_expansion (by norm_num) ⟨3, rfl⟩ (-504) (by rw [hB6_2]; norm_num) p hp
-  obtain ⟨d, hdNonneg, hd⟩ := inv_discriminant_integral_qSeries p hp
+    eisenstein_divisor_series_expansion (by norm_num) ⟨3, rfl⟩ (-504) (by rw [hBernoulliSix]; norm_num) p hp
+  obtain ⟨d, hdProp, hd⟩ := inv_discriminant_integral_qSeries p hp
   refine ⟨_, ?_, (hd.mul hp h₄).mul hp h₆⟩
   rw [map_mul, map_mul, ← PowerSeries.coeff_zero_eq_constantCoeff_apply,
     ← PowerSeries.coeff_zero_eq_constantCoeff_apply,
     ← PowerSeries.coeff_zero_eq_constantCoeff_apply]
-  simp only [PowerSeries.coeff_map, PowerSeries.coeff_zero_eq_constantCoeff_apply, hdNonneg,
+  simp only [PowerSeries.coeff_map, PowerSeries.coeff_zero_eq_constantCoeff_apply, hdProp,
     divisor_series_constant_coeff, map_one, mul_one]
 
 private lemma neg_one_val_add_one (p : ℕ) [Fact (1 < p)] : (-1 : ZMod p).val + 1 = p := by
@@ -136,9 +136,9 @@ private lemma scaled_fricke_zero_series (p : ℕ) [Fact (1 < p)] (v : Fin 2 → 
       (-(PowerSeries.C (12 * (p : ℂ)) * (A * torsionVectorSeries p v))) := by
   have hp : 0 < p := (level_bounds_of_one_lt p).pos
   have hπ : -(4 * (π : ℂ) ^ 2) ≠ 0 := by simp [pi_ne_zero]
-  have hDataZ := (torsionWeierstrassP_series_expansion p v hWitness).const_mul2 (-(12 * (p : ℂ) * (-(4 * (π : ℂ) ^ 2))⁻¹))
-  rw [← mul_assoc, ← map_mul, neg_mul, inv_mul_cancel_right₀ hπ, map_neg, neg_mul] at hDataZ
-  have h := hA.mul hp hDataZ
+  have hSmulEq := (torsionWeierstrassP_series_expansion p v hWitness).const_mul2 (-(12 * (p : ℂ) * (-(4 * (π : ℂ) ^ 2))⁻¹))
+  rw [← mul_assoc, ← map_mul, neg_mul, inv_mul_cancel_right₀ hπ, map_neg, neg_mul] at hSmulEq
+  have h := hA.mul hp hSmulEq
   rw [add_zero, mul_neg, mul_left_comm] at h
   intro τ
   convert h τ using 2
@@ -152,7 +152,7 @@ private lemma scaled_fricke_zero_series (p : ℕ) [Fact (1 < p)] (v : Fin 2 → 
 theorem fricke_first_coeff_difference : frickeFirstCoeffDifference := by
   intro p _ hp3
   have hp : 0 < p := (level_bounds_of_one_lt p).pos
-  obtain ⟨A, hNonneg, hA⟩ := exists_inv_delta_e4_e6_series p hp
+  obtain ⟨A, hASpec, hA⟩ := exists_inv_delta_e4_e6_series p hp
   have hWitness : ∀ t : ZMod p, (![t, -1] : Fin 2 → ZMod p) ≠ 0 := fun t h => by
     have := congrFun h 1
     simp at this
@@ -165,25 +165,25 @@ theorem fricke_first_coeff_difference : frickeFirstCoeffDifference := by
     have e := hasShiftedQExpansion.unique2 hp hq (scaled_fricke_zero_series p _ (hWitness t) A hA)
     have c₀ := congrArg (PowerSeries.coeff 0) e
     have c₁ := congrArg (PowerSeries.coeff 1) e
-    have hCoeffAux16 : PowerSeries.coeff 0 A = 1 := by
-      rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, hNonneg]
+    have hACoeffZero : PowerSeries.coeff 0 A = 1 := by
+      rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, hASpec]
     simp only [PowerSeries.coeff_mk, map_neg, PowerSeries.coeff_C_mul] at c₀ c₁
     rw [PowerSeries.coeff_mul, Finset.Nat.antidiagonal_zero, Finset.sum_singleton] at c₀
     rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_succ (n := 0),
       Finset.Nat.antidiagonal_zero, Finset.sum_singleton] at c₁
     constructor
-    · rw [c₀, hCoeffAux16, wp_series_neg_one_coeff_zero]
+    · rw [c₀, hACoeffZero, wp_series_neg_one_coeff_zero]
       ring
     · rw [c₁]
-      simp only [zero_add, hCoeffAux16, wp_series_neg_one_coeff_zero, wp_series_neg_one_coeff_one p hp3]
+      simp only [zero_add, hACoeffZero, wp_series_neg_one_coeff_zero, wp_series_neg_one_coeff_one p hp3]
       ring
   refine ⟨-12 * p, by have := (level_bounds_of_one_lt p).ne_zero; omega, ⟨-1, by ring⟩, ?_⟩
   intro s s' β β' hβ hβ'
   obtain ⟨h0, h1⟩ := key s β hβ
-  obtain ⟨hAtZero, hFirst⟩ := key s' β' hβ'
+  obtain ⟨hAtZero, hAtSucc⟩ := key s' β' hβ'
   refine ⟨h0.trans hAtZero.symm, ?_⟩
-  rw [h1, hFirst]
+  rw [h1, hAtSucc]
   push_cast
   ring
 
-end ArithmeticResults.recursiveStep
+end ArithmeticResults.Modular2

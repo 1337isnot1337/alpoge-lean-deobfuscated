@@ -49,45 +49,45 @@ theorem monic_sub_const_and_nat_degree_eq (f : BivariateRatPolynomial) (c : ℚ)
 
 theorem cube_ne_ratio_of_smooth_fiber (f : BivariateRatPolynomial) (a b : ℚ) (hm : f.Monic) (hd : 1 ≤ f.natDegree) (hab : a ≠ b)
     (hs : IsSmoothPlaneCurve (f - C (C a))) (v : E) : v ^ 3 ≠ ι (f - C (C a)) / ι (f - C (C b)) := by
-  intro hWitness
+  intro hInput
   obtain ⟨ha, hda⟩ := monic_sub_const_and_nat_degree_eq f a hm hd
   obtain ⟨hb, -⟩ := monic_sub_const_and_nat_degree_eq f b hm hd
-  set interpolated := f - C (C a)
-  set frobeniusPower := f - C (C b)
-  have hAux7 : interpolated ≠ 0 := ha.ne_zero
-  have hCoeffBound2 : frobeniusPower ≠ 0 := hb.ne_zero
-  have hua : ¬ IsUnit interpolated := fun hu => by
+  set fSubA := f - C (C a)
+  set fSubB := f - C (C b)
+  have hfaNe : fSubA ≠ 0 := ha.ne_zero
+  have hfbNe : fSubB ≠ 0 := hb.ne_zero
+  have hua : ¬ IsUnit fSubA := fun hu => by
     have := natDegree_eq_zero_of_isUnit hu
     omega
-  obtain ⟨h, hi, hh⟩ := WfDvdMonoid.exists_irreducible_factor hua hAux7
+  obtain ⟨h, hi, hh⟩ := WfDvdMonoid.exists_irreducible_factor hua hfaNe
   have hp : Prime h := UniqueFactorizationMonoid.irreducible_iff_prime.1 hi
-  have hnb : ¬ h ∣ frobeniusPower := fun hb' => by
+  have hnb : ¬ h ∣ fSubB := fun hb' => by
     have hc : h ∣ C (C (b - a)) := by
       have := dvd_sub hh hb'
-      simpa [interpolated, frobeniusPower, map_sub] using this
+      simpa [fSubA, fSubB, map_sub] using this
     exact hi.not_isUnit (isUnit_of_dvd_unit hc
       (isUnit_C.2 (isUnit_C.2 (sub_ne_zero.2 hab.symm).isUnit)))
-  have hsq : ¬ h ^ 2 ∣ interpolated := fun h2 =>
+  have hsq : ¬ h ^ 2 ∣ fSubA := fun h2 =>
     hi.not_isUnit (is_unit_of_sq_dvd_of_smooth hs (by simpa [sq] using h2))
   obtain ⟨m, n, hn, rfl⟩ := IsFractionRing.div_surjective (A := BivariateRatPolynomial) v
-  have hnNonneg : n ≠ 0 := nonZeroDivisors.ne_zero hn
-  have hIotaNe3 : ι n ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective BivariateRatPolynomial E)).2 hnNonneg
-  have hIotaCoeffNe : ι frobeniusPower ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective BivariateRatPolynomial E)).2 hCoeffBound2
-  have key : m ^ 3 * frobeniusPower = interpolated * n ^ 3 := by
+  have hnNe : n ≠ 0 := nonZeroDivisors.ne_zero hn
+  have hImageNe : ι n ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective BivariateRatPolynomial E)).2 hnNe
+  have hImageFbNe : ι fSubB ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective BivariateRatPolynomial E)).2 hfbNe
+  have key : m ^ 3 * fSubB = fSubA * n ^ 3 := by
     apply IsFractionRing.injective BivariateRatPolynomial E
-    have e : (algebraMap BivariateRatPolynomial E m / algebraMap BivariateRatPolynomial E n) ^ 3 * ι frobeniusPower = ι interpolated := by
-      rw [hWitness, div_mul_cancel₀ _ hIotaCoeffNe]
-    simp only [ι] at e hIotaNe3
-    rw [div_pow, div_mul_eq_mul_div, div_eq_iff (pow_ne_zero _ hIotaNe3)] at e
+    have e : (algebraMap BivariateRatPolynomial E m / algebraMap BivariateRatPolynomial E n) ^ 3 * ι fSubB = ι fSubA := by
+      rw [hInput, div_mul_cancel₀ _ hImageFbNe]
+    simp only [ι] at e hImageNe
+    rw [div_pow, div_mul_eq_mul_div, div_eq_iff (pow_ne_zero _ hImageNe)] at e
     simpa [map_mul, map_pow] using e
   have hm0 : m ≠ 0 := by
     rintro rfl
-    simp [hAux7, hnNonneg] at key
+    simp [hfaNe, hnNe] at key
   have e := congrArg (emultiplicity h) key
   rw [emultiplicity_mul hp, emultiplicity_mul hp, emultiplicity_pow hp, emultiplicity_pow hp,
     emultiplicity_eq_zero.2 hnb, (emultiplicity_eq_coe (n := 1)).2 ⟨by simpa using hh, hsq⟩,
     (FiniteMultiplicity.of_prime_left hp hm0).emultiplicity_eq_multiplicity,
-    (FiniteMultiplicity.of_prime_left hp hnNonneg).emultiplicity_eq_multiplicity] at e
+    (FiniteMultiplicity.of_prime_left hp hnNe).emultiplicity_eq_multiplicity] at e
   rw [add_zero, ← Nat.cast_mul, ← Nat.cast_mul, ← Nat.cast_add, ENat.natCast_inj] at e
   omega
 

@@ -27,7 +27,7 @@ private lemma two_floor_add_one_le {x : ℝ} (hx : 1 ≤ x) : (2 * ⌊x⌋₊ + 
   linarith
 
 theorem naive_height_count_le : SmallCoefficientHeightCount := by
-  intro Z hDataZ S hS
+  intro Z hOneLeZ S hS
   have hsub : S ⊆ Finset.Icc (-(⌊Z ^ (3⁻¹ : ℝ)⌋₊ : ℤ)) ⌊Z ^ (3⁻¹ : ℝ)⌋₊ ×ˢ
       Finset.Icc (-(⌊Z ^ (2⁻¹ : ℝ)⌋₊ : ℤ)) ⌊Z ^ (2⁻¹ : ℝ)⌋₊ := by
     intro q hq
@@ -38,14 +38,14 @@ theorem naive_height_count_le : SmallCoefficientHeightCount := by
     push_cast at hA hB
     simp only [Finset.mem_product, Finset.mem_Icc]
     omega
-  have hZPos : 0 < Z := zero_lt_one.trans_le hDataZ
+  have hZPos : 0 < Z := zero_lt_one.trans_le hOneLeZ
   have hcard : (S.card : ℝ) ≤ (2 * ⌊Z ^ (3⁻¹ : ℝ)⌋₊ + 1) * (2 * ⌊Z ^ (2⁻¹ : ℝ)⌋₊ + 1) := by
     have := Finset.card_le_card hsub
     rw [Finset.card_product, card_Icc_symm, card_Icc_symm] at this
     exact_mod_cast this
   calc (S.card : ℝ) ≤ (3 * Z ^ (3⁻¹ : ℝ)) * (3 * Z ^ (2⁻¹ : ℝ)) :=
-        hcard.trans (mul_le_mul (two_floor_add_one_le (Real.one_le_rpow hDataZ (by norm_num)))
-          (two_floor_add_one_le (Real.one_le_rpow hDataZ (by norm_num))) (by positivity)
+        hcard.trans (mul_le_mul (two_floor_add_one_le (Real.one_le_rpow hOneLeZ (by norm_num)))
+          (two_floor_add_one_le (Real.one_le_rpow hOneLeZ (by norm_num))) (by positivity)
           (by positivity))
     _ = 9 * Z ^ ((5 : ℝ) / 6) := by
       rw [show (5 : ℝ) / 6 = 3⁻¹ + 2⁻¹ by norm_num, Real.rpow_add hZPos]

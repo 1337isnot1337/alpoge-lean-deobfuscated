@@ -78,7 +78,7 @@ theorem isAlgebraic_adjoin_of_simpleRootBound (hC : SignedPolynomialCorrectness)
 theorem finite_roots_of_poly_relation (hC : SignedPolynomialCorrectness) (q : SearchProcedure2) (u : ℕ → ℂ) :
     {a | IsSimpleRootRelation q a u}.Finite := by
   let P : Polynomial ℂ := aeval (prepend Polynomial.X fun l => Polynomial.C (u l)) (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) q)
-  have hWitness : ∀ a, q.val (prepend a u) = P.eval a := fun a => by rw [val_eq_aeval_val_x hC, eval_aeval_prepend_X]
+  have hqEval : ∀ a, q.val (prepend a u) = P.eval a := fun a => by rw [val_eq_aeval_val_x hC, eval_aeval_prepend_X]
   have hd : ∀ a, (q.partialDerivative 0).val (prepend a u) = (Polynomial.derivative P).eval a := fun a => by
     rw [val_eq_aeval_val_x hC, derivative_val_x_eq_pderiv hC, derivative_aeval_prepend_X, eval_aeval_prepend_X]
   by_cases hP : P = 0
@@ -87,6 +87,6 @@ theorem finite_roots_of_poly_relation (hC : SignedPolynomialCorrectness) (q : Se
     rw [hd, hP]
     simp
   · exact (Polynomial.finite_setOfPred_isRoot hP).subset fun a ha => by
-      simpa [Polynomial.IsRoot, hWitness] using ha.1
+      simpa [Polynomial.IsRoot, hqEval] using ha.1
 
 end ArithmeticCore.SearchHeights2.FiniteSpecialisationClassesStep

@@ -18,7 +18,7 @@ import P.Arithmetic.W.WittSubstitutionFiltrationLemmas
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open NumberField Module ArithmeticCore.FixedDegree2.StageChainConstructionAssembly.KernelLocalData
+open NumberField Module ArithmeticCore.FixedDegree2.StageChainConstructionAssembly.NumberFieldBounds7
 open StatementData (ht)
 
 private theorem infinite_place_bounds_of_sign {F ι : Type} [Field F] [NumberField F] [Fintype ι] [DecidableEq ι]
@@ -117,20 +117,20 @@ theorem tangent_height_le_of_single_row {F ι : Type} [Field F] [NumberField F] 
   obtain ⟨S, o, o', -, hsum, hC⟩ := hG
   set N : ℕ := ⌈Real.exp X⌉₊ with hNSpec
   have hOneLeExp : 1 ≤ Real.exp X := Real.one_le_exp hX
-  have hLeCeil3 : Real.exp X ≤ N := Nat.le_ceil _
-  have hN1 : (1 : ℝ) ≤ N := hOneLeExp.trans hLeCeil3
-  have hNormLt : (N : ℝ) < Real.exp X + 1 := Nat.ceil_lt_add_one (by positivity)
-  have hFinite : ∀ w ∈ S, o w ≤ 0 := by
+  have hExpLeN : Real.exp X ≤ N := Nat.le_ceil _
+  have hN1 : (1 : ℝ) ≤ N := hOneLeExp.trans hExpLeN
+  have hNLtExp : (N : ℝ) < Real.exp X + 1 := Nat.ceil_lt_add_one (by positivity)
+  have hoNonpos : ∀ w ∈ S, o w ≤ 0 := by
     intro w _
     have := (hC 1 (by simp)).1 w (fun a => by rw [Fin.eq_zero a, Matrix.one_mul]; exact hfin w)
     simpa using this
   have hNF : (N : F) ≠ 0 := by exact_mod_cast
                                  (show N ≠ 0 by exact_mod_cast (show (0 : ℝ) < N by linarith).ne')
-  have hArchBound : ∀ w : InfinitePlace F, o' w ≤ Real.log N := by
+  have hoLeLog : ∀ w : InfinitePlace F, o' w ≤ Real.log N := by
     intro w
-    have hDetAux4 : (Matrix.of fun _ _ => (N : F)⁻¹ : Matrix (Fin 1) (Fin 1) F).det = (N : F)⁻¹ := by
+    have hDetInv : (Matrix.of fun _ _ => (N : F)⁻¹ : Matrix (Fin 1) (Fin 1) F).det = (N : F)⁻¹ := by
       rw [Matrix.det_unique]; rfl
-    have key := (hC (Matrix.of fun _ _ => (N : F)⁻¹) (by rw [hDetAux4]; exact inv_ne_zero hNF)).2 w
+    have key := (hC (Matrix.of fun _ _ => (N : F)⁻¹) (by rw [hDetInv]; exact inv_ne_zero hNF)).2 w
         (fun a l => by
       rw [Fin.eq_zero a, Matrix.mul_apply, Fin.sum_univ_one, Matrix.of_apply, mul_div_assoc,
           map_mul, map_inv₀,
@@ -138,18 +138,18 @@ theorem tangent_height_le_of_single_row {F ι : Type} [Field F] [NumberField F] 
       calc (N : ℝ)⁻¹ * w (V 0 l / x l) ≤ (N : ℝ)⁻¹ * Real.exp X := by gcongr; exact hinf w l
         _ ≤ (N : ℝ)⁻¹ * N := by gcongr
         _ = 1 := inv_mul_cancel₀ (by linarith))
-    rwa [hDetAux4, map_inv₀, InfinitePlace.map_natCast, Real.log_inv, neg_neg] at key
+    rwa [hDetInv, map_inv₀, InfinitePlace.map_natCast, Real.log_inv, neg_neg] at key
   have hpos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hsum' : (finrank ℚ F : ℝ) * G ≤ finrank ℚ F * Real.log N := by
     calc (finrank ℚ F : ℝ) * G ≤ ∑ w ∈ S, o w + ∑ w : InfinitePlace F, w.mult * o' w := hsum
       _ ≤ 0 + ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log N := by
           gcongr with w
-          · exact Finset.sum_nonpos hFinite
-          · exact hArchBound w
+          · exact Finset.sum_nonpos hoNonpos
+          · exact hoLeLog w
       _ = finrank ℚ F * Real.log N := by
           rw [zero_add, ← Finset.sum_mul]; congr 1; exact_mod_cast InfinitePlace.sum_mult_eq
-  have hGN : G ≤ Real.log N := le_of_mul_le_mul_left hsum' hpos
-  have hlog : Real.log N ≤ X + 1 := by
+  have hGLeLog : G ≤ Real.log N := le_of_mul_le_mul_left hsum' hpos
+  have hLogLe : Real.log N ≤ X + 1 := by
     rw [Real.log_le_iff_le_exp (by linarith), Real.exp_add]
     have he : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
     nlinarith
@@ -177,7 +177,7 @@ theorem factorial_bound_le_double_exp (d L : ℕ) : factorialBound d ≤ 2 ^ 2 ^
       _ ≤ (2 ^ (d + 3)) ^ (d + 3) := Nat.pow_le_pow_left hx.le _
       _ = _ := by rw [← pow_mul]
   have h2 : 6 * ((d + 3) * (d + 3)) ≤ 2 ^ (L + 4 * (d + 3)) := by
-    have hAuxBound : 8 ≤ 2 ^ (2 * (d + 3)) := by
+    have hEightLePow : 8 ≤ 2 ^ (2 * (d + 3)) := by
       calc 8 = 2 ^ 3 := by norm_num
         _ ≤ _ := Nat.pow_le_pow_right (by norm_num) (by omega)
     have hsq : (d + 3) * (d + 3) ≤ 2 ^ (2 * (d + 3)) := by
@@ -227,18 +227,18 @@ theorem twice_le_cube {S : ℕ} (hS : 4 ≤ S) : 2 * S ≤ S ^ 3 := by
     _ = S ^ 3 := by ring
 
 theorem sum_le_cube_mul_height2 {ι : Type} [Fintype ι] (h : ι → ℝ) {S d : ℕ} {H : ℝ} (hH : 1 ≤ H)
-    (hSFour : 4 * (d ^ 2 + 1) ≤ S)
+    (hFourDSq : 4 * (d ^ 2 + 1) ≤ S)
     (hcard : Fintype.card ι ≤ 2 * S) (hl : ∀ l, h l ≤ S * d ^ 2 * (H + 1) + S) : ∑ l, h l ≤
         ((S ^ 3 : ℕ) : ℝ) * H := by
-  have hS : (4 : ℝ) * ((d : ℝ) ^ 2 + 1) ≤ S := by exact_mod_cast hSFour
+  have hS : (4 : ℝ) * ((d : ℝ) ^ 2 + 1) ≤ S := by exact_mod_cast hFourDSq
   have hc : (Fintype.card ι : ℝ) ≤ 2 * S := by exact_mod_cast hcard
   have hS0 : (0 : ℝ) ≤ S := Nat.cast_nonneg _
-  have hdNonneg : (0 : ℝ) ≤ (d : ℝ) ^ 2 := by positivity
+  have hDSqNonneg : (0 : ℝ) ≤ (d : ℝ) ^ 2 := by positivity
   have hHNonneg : 0 ≤ H := by linarith
   have h1 : (S : ℝ) * d ^ 2 ≤ S * d ^ 2 * H := le_mul_of_one_le_right (by positivity) hH
   have h2 : (S : ℝ) ≤ S * H := le_mul_of_one_le_right hS0 hH
   have hT : (S : ℝ) * d ^ 2 * (H + 1) + S ≤ 2 * S * ((d : ℝ) ^ 2 + 1) * H := by linarith
-  have hT0 : (0 : ℝ) ≤ 2 * S * ((d : ℝ) ^ 2 + 1) * H := by positivity
+  have hProdNonneg : (0 : ℝ) ≤ 2 * S * ((d : ℝ) ^ 2 + 1) * H := by positivity
   calc ∑ l, h l ≤ ∑ _l : ι, ((S : ℝ) * d ^ 2 * (H + 1) + S) := Finset.sum_le_sum fun l _ => hl l
     _ = (Fintype.card ι : ℝ) * ((S : ℝ) * d ^ 2 * (H + 1) + S) := by
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
@@ -254,7 +254,7 @@ theorem contradiction_of_height_gap {H E : ℝ} {n S M : ℕ} (hE : H / (n + 2) 
   have hM' : (2 * ((n : ℝ) + 2)) * ((S : ℝ) + 1) ≤ M := by exact_mod_cast hM
   have hn : (0 : ℝ) < (n : ℝ) + 2 := by positivity
   push_cast at hg
-  have hHalf2 : H / (n + 2) = 2 * (H / (2 * (n + 2))) := by field_simp
+  have hHalfEq : H / (n + 2) = 2 * (H / (2 * (n + 2))) := by field_simp
   have hle : H / (2 * (n + 2)) ≤ S + 1 := by linarith
   rw [div_le_iff₀ (by positivity)] at hle
   nlinarith
@@ -263,94 +263,94 @@ end HeightIterationStep
 
 open HeightIterationStep in
 theorem height_estimate_of_lifting_data : HeightIterationStep := by
-  intro hSL hFoundation hTB hA4 hSBasic hCAux4 hTranslate2 hSAux3 k F _ _ _ _ _ d n L x₀ 𝓛 c hd hx0 hx1 hsize hCoeffCondition2 hs hL
+  intro hSL hFoundation hTB hA3 hSBasic hCAux hTranslate hSAux k F _ _ _ _ _ d n L x₀ 𝓛 c hd hx0 hx1 hsize hCoeffCondition hs hL
       hErrorBound3 M g hEventually17
   have hM : M = mainScaleExponent (factorialBound d ^ 3) (2 * (n + 2)) (L + 8 * (d + 3)) d := rfl
   have hg : g = importedProjectiveLevelBound d 3 (2 ^ 2 ^ (L + 8 * (d + 3))) := rfl
   clear_value M g
-  obtain ⟨hSFour, hSd⟩ := factorial_bound_lower_estimates d
+  obtain ⟨hFourDSq, hSd⟩ := factorial_bound_lower_estimates d
   have hg1 : 1 ≤ g := hg ▸
     Nat.one_le_two_pow.trans (((hFoundation d).2.2 (baseGrowth d) (hFoundation d).1).1 0 (9 ^ 3) _ _
         (Nat.zero_le _) le_rfl)
-  have hLower : 1 ≤ parameterHeight c := one_le_height2 c
+  have hOneLe : 1 ≤ parameterHeight c := one_le_height2 c
   by_cases hz : ∃ i, lmulCharpolyCoeffs k d x₀ (𝓛.e i) = 0
   · obtain ⟨i, hi⟩ := hz
     exact relation_of_zero_coordinate2 (lmulCharpolyCoeffs k d x₀ ∘ 𝓛.e) i hi hg1
         (mul_nonneg (Nat.cast_nonneg _) (by linarith))
   push Not at hz
-  have hFourthLe : 2 ^ 2 ^ L ≤ 2 ^ 2 ^ (L + 4 * (d + 3)) :=
+  have hPowMono : 2 ^ 2 ^ L ≤ 2 ^ 2 ^ (L + 4 * (d + 3)) :=
     Nat.pow_le_pow_right (by norm_num) (Nat.pow_le_pow_right (by norm_num) (by omega))
-  have hLarge2 : 2 ^ 2 ^ (L + 4 * (d + 3)) ≤ 2 ^ 2 ^ (L + 8 * (d + 3)) :=
+  have hPowLeWide : 2 ^ 2 ^ (L + 4 * (d + 3)) ≤ 2 ^ 2 ^ (L + 8 * (d + 3)) :=
     Nat.pow_le_pow_right (by norm_num) (Nat.pow_le_pow_right (by norm_num) (by omega))
-  obtain ⟨v, hWitness⟩ := hTB k d 𝓛 c (lmulCharpolyCoeffs k d x₀) hCoeffCondition2
-  obtain ⟨N, ξ, hN, hξ, hAux5⟩ := hTranslate2 d
-  have hSumBound2 := factorial_bound_le_double_exp d L
+  obtain ⟨v, hWitness⟩ := hTB k d 𝓛 c (lmulCharpolyCoeffs k d x₀) hCoeffCondition
+  obtain ⟨N, ξ, hN, hξ, hXiSpec⟩ := hTranslate d
+  have hFactBound := factorial_bound_le_double_exp d L
   generalize factorialBound d = S at *
-  rcases hA4 d k d (2 ^ 2 ^ (L + 8 * (d + 3))) N 𝓛 c (lmulCharpolyCoeffs k d x₀) v ξ le_rfl
-    (size_mono28 (hFourthLe.trans hLarge2) hsize) hCoeffCondition2 hWitness
-    (fun i => polynomial_bound_mono (hSumBound2.trans hLarge2) (hξ i)) with hrel | hLocal9
+  rcases hA3 d k d (2 ^ 2 ^ (L + 8 * (d + 3))) N 𝓛 c (lmulCharpolyCoeffs k d x₀) v ξ le_rfl
+    (size_mono28 (hPowMono.trans hPowLeWide) hsize) hCoeffCondition hWitness
+    (fun i => polynomial_bound_mono (hFactBound.trans hPowLeWide) (hξ i)) with hrel | hSingle5
   · rw [hg]; exact hrel
   exfalso
-  obtain ⟨r, extendedSystem, c', x, V, A, f, hr, hsr, -, hsize', hc', hApprox, -, hf, hP⟩ :=
-    hSBasic k d (2 ^ 2 ^ (L + 4 * (d + 3))) S N 𝓛 c (lmulCharpolyCoeffs k d x₀) v ξ (by omega) hSumBound2
-      (size_mono28 hFourthLe hsize) hCoeffCondition2 hWitness hξ hz
-  have hs2 : 𝓛.s ≤ d := by simpa using Fintype.card_le_of_embedding 𝓛.e
-  have hMSq : mainScaleExponent (S ^ 3) (2 * (n + 2)) (L + 8 * (d + 3)) 𝓛.s ≤ M :=
-      hM ▸ iteration_bound_mono_size _ _ _ hs2
-  have hGeomLe : ((2 ^ 2 ^ mainScaleExponent (S ^ 3) (2 * (n + 2)) (L + 8 * (d + 3)) 𝓛.s : ℕ) : ℝ) *
+  obtain ⟨r, extendedSystem, c', x, V, A, f, hr, hsr, -, hsize', hc', hExtInput, -, hf, hP⟩ :=
+    hSBasic k d (2 ^ 2 ^ (L + 4 * (d + 3))) S N 𝓛 c (lmulCharpolyCoeffs k d x₀) v ξ (by omega) hFactBound
+      (size_mono28 hPowMono hsize) hCoeffCondition hWitness hξ hz
+  have hSLeD : 𝓛.s ≤ d := by simpa using Fintype.card_le_of_embedding 𝓛.e
+  have hSizeLeM : mainScaleExponent (S ^ 3) (2 * (n + 2)) (L + 8 * (d + 3)) 𝓛.s ≤ M :=
+      hM ▸ iteration_bound_mono_size _ _ _ hSLeD
+  have hScaledBound : ((2 ^ 2 ^ mainScaleExponent (S ^ 3) (2 * (n + 2)) (L + 8 * (d + 3)) 𝓛.s : ℕ) : ℝ) *
       (parameterHeight c' + logDegreeDiscScale (2 ^ mainScaleExponent (S ^ 3) (2 * (n + 2)) (L + 8 * (d + 3)) 𝓛.s) k) ≤
           ht x₀ := by
     rw [hc']
     refine le_trans ?_ hEventually17
     have h1 := ((hSL k).2 (2 ^ mainScaleExponent (S ^ 3) (2 * (n + 2)) (L + 8 * (d + 3)) 𝓛.s)).1
-    have hPowBound8 : 2 ^ 2 ^ mainScaleExponent (S ^ 3) (2 * (n + 2)) (L + 8 * (d + 3)) 𝓛.s ≤ 2 ^ 2 ^ M :=
-      Nat.pow_le_pow_right (by norm_num) (Nat.pow_le_pow_right (by norm_num) hMSq)
-    have hFourK := ((hSL k).2 _).2.2 _ (Nat.pow_le_pow_right (show 0 < 2 by norm_num) hMSq)
-    exact mul_le_mul (by exact_mod_cast hPowBound8) (by linarith) (by linarith) (Nat.cast_nonneg _)
-  have hIndexJ : (M : ℝ) + 1 ≤ ht x₀ := by
-    have hPowBound18 := ((hSL k).2 (2 ^ M)).1
-    have hMaxLtN : M + 1 ≤ 2 ^ 2 ^ M :=
+    have hPowLeM : 2 ^ 2 ^ mainScaleExponent (S ^ 3) (2 * (n + 2)) (L + 8 * (d + 3)) 𝓛.s ≤ 2 ^ 2 ^ M :=
+      Nat.pow_le_pow_right (by norm_num) (Nat.pow_le_pow_right (by norm_num) hSizeLeM)
+    have hHeightLe := ((hSL k).2 _).2.2 _ (Nat.pow_le_pow_right (show 0 < 2 by norm_num) hSizeLeM)
+    exact mul_le_mul (by exact_mod_cast hPowLeM) (by linarith) (by linarith) (Nat.cast_nonneg _)
+  have hMLtHt : (M : ℝ) + 1 ≤ ht x₀ := by
+    have hHtBound := ((hSL k).2 (2 ^ M)).1
+    have hMLePow : M + 1 ≤ 2 ^ 2 ^ M :=
       (Nat.lt_two_pow_self).trans_le (Nat.pow_le_pow_right (by norm_num) Nat.lt_two_pow_self.le)
-    have hc1 : ((M + 1 : ℕ) : ℝ) ≤ ((2 ^ 2 ^ M : ℕ) : ℝ) := by exact_mod_cast hMaxLtN
+    have hc1 : ((M + 1 : ℕ) : ℝ) ≤ ((2 ^ 2 ^ M : ℕ) : ℝ) := by exact_mod_cast hMLePow
     push_cast at hc1
     have : ((2 ^ 2 ^ M : ℕ) : ℝ) * 1 ≤ ((2 ^ 2 ^ M : ℕ) : ℝ) *
         (parameterHeight c + logDegreeDiscScale (2 ^ M) k) := by
       gcongr; linarith
     push_cast at this hEventually17
     linarith
-  have hSizeAux10 : 𝓛.s + r ≤ 2 * S := by omega
-  have hSizeLeCube : 𝓛.s + r ≤ S ^ 3 := hSizeAux10.trans (twice_le_cube (by omega))
+  have hSumLeTwoS : 𝓛.s + r ≤ 2 * S := by omega
+  have hSumLeCube : 𝓛.s + r ≤ S ^ 3 := hSumLeTwoS.trans (twice_le_cube (by omega))
   have hsum : ∑ l, ht (x l) ≤ ((S ^ 3 : ℕ) : ℝ) * ht x₀ := by
-    refine sum_le_cube_mul_height2 _ (by have := (M.cast_nonneg : (0 : ℝ) ≤ M); linarith) hSFour
-        (by simpa using hSizeAux10) fun l => ?_
+    refine sum_le_cube_mul_height2 _ (by have := (M.cast_nonneg : (0 : ℝ) ≤ M); linarith) hFourDSq
+        (by simpa using hSumLeTwoS) fun l => ?_
     obtain ⟨P, hPb, hPx⟩ := hP l
     rw [hPx]
-    exact (hCAux4 k F d x₀ hd).2 _ P hPb
-  have hkBound6 : 2 * (n + 2) ≤ 2 ^ (L + 8 * (d + 3)) := by
+    exact (hCAux k F d x₀ hd).2 _ P hPb
+  have hTwoNLe : 2 * (n + 2) ≤ 2 ^ (L + 8 * (d + 3)) := by
     have h1 : L < 2 ^ L := Nat.lt_two_pow_self
     have h2 : 2 ^ (L + 1) ≤ 2 ^ (L + 8 * (d + 3)) := Nat.pow_le_pow_right (by norm_num) (by omega)
     rw [pow_succ] at h2
     omega
-  obtain ⟨u, hu0, huSystem, huBound3⟩ := hSAux3 k (S ^ 3) (2 * (n + 2)) (L + 8 * (d + 3)) 𝓛.s r extendedSystem c' x V A
-    (ht x₀) (by omega) hkBound6 hs hr hSizeLeCube (size_mono28 (twice_double_exp_add_one_le d L) hsize') hApprox hGeomLe hsum
+  obtain ⟨u, hu0, hUSpec, hUBound⟩ := hSAux k (S ^ 3) (2 * (n + 2)) (L + 8 * (d + 3)) 𝓛.s r extendedSystem c' x V A
+    (ht x₀) (by omega) hTwoNLe hs hr hSumLeCube (size_mono28 (twice_double_exp_add_one_le d L) hsize') hExtInput hScaledBound hsum
   set v₁ : Matrix (Fin 1) (Fin d) k := Matrix.of fun _ l => ∑ j, u j * v j l with hv₁
   have hli : LinearIndependent k v₁.row := by
     rw [linearIndependent_unique_iff]
-    obtain ⟨j₀, hjZero⟩ : ∃ j, u j ≠ 0 := by
+    obtain ⟨j₀, hUj⟩ : ∃ j, u j ≠ 0 := by
       by_contra h
       push Not at h
       exact hu0 (funext h)
     intro h0
     have h1 := congrFun h0 (𝓛.e j₀)
     simp [v₁, Matrix.row, hWitness.1] at h1
-    exact hjZero h1
-  have hvOne : IsHeightRelation ξ (lmulCharpolyCoeffs k d x₀) v₁ := by
+    exact hUj h1
+  have hVanish : IsHeightRelation ξ (lmulCharpolyCoeffs k d x₀) v₁ := by
     intro c₀
-    obtain ⟨γ, hγ, hGammaProp⟩ := hLocal9 (fun j => c₀ 0 * u j)
-    refine ⟨γ, fun l => ⟨(hγ l).1, ?_⟩, hGammaProp⟩
+    obtain ⟨γ, hγ, hGammaSpec⟩ := hSingle5 (fun j => c₀ 0 * u j)
+    refine ⟨γ, fun l => ⟨(hγ l).1, ?_⟩, hGammaSpec⟩
     rw [(hγ l).2, Fin.sum_univ_one]
     simp only [v₁, Matrix.of_apply, Finset.mul_sum, mul_assoc]
-  have hAction4 : ∀ i, Matrix.vecMul u V (f i) = ∑ l,
+  have hVecMul : ∀ i, Matrix.vecMul u V (f i) = ∑ l,
       aeval (lmulCharpolyCoeffs k d x₀) (pderiv l (ξ i)) * v₁ 0 l := by
     intro i
     simp only [Matrix.vecMul, dotProduct, (hf i).2, v₁, Matrix.of_apply, Finset.mul_sum]
@@ -359,17 +359,17 @@ theorem height_estimate_of_lifting_data : HeightIterationStep := by
   have hX : 0 ≤ ht x₀ / ((2 * (n + 2) : ℕ) : ℝ) := by
     have := (M.cast_nonneg : (0 : ℝ) ≤ M)
     exact div_nonneg (by linarith) (Nat.cast_nonneg _)
-  have hMatrixAux5 := tangent_height_le_of_single_row _ _ hX (hAux5 k F x₀ 1 v₁ hd hx0 hx1 hli hvOne) (fun w => by
-    obtain ⟨c₀, hc₀, hl⟩ := huSystem w
+  have hMainBound := tangent_height_le_of_single_row _ _ hX (hXiSpec k F x₀ 1 v₁ hd hx0 hx1 hli hVanish) (fun w => by
+    obtain ⟨c₀, hc₀, hl⟩ := hUSpec w
     refine ⟨c₀, hc₀, fun i => ?_⟩
     have h := hl (f i)
-    rw [(hf i).1, hAction4 i] at h
+    rw [(hf i).1, hVecMul i] at h
     exact h) (fun w i => by
-    have h := huBound3 w (f i)
-    rw [(hf i).1, hAction4 i] at h
+    have h := hUBound w (f i)
+    rw [(hf i).1, hVecMul i] at h
     exact h)
-  have hkM : 2 * (n + 2) * (S + 1) ≤ M := hM ▸ linear_le_iteration_bound_cube S (2 * (n + 2)) _ d
-  exact contradiction_of_height_gap hErrorBound3 hMatrixAux5 hkM hIndexJ
+  have hProdLeM : 2 * (n + 2) * (S + 1) ≤ M := hM ▸ linear_le_iteration_bound_cube S (2 * (n + 2)) _ d
+  exact contradiction_of_height_gap hErrorBound3 hMainBound hProdLeM hMLtHt
 
 end ArithmeticCore.FixedDegree2
 
@@ -404,7 +404,7 @@ private theorem log_abs_discriminant_nonneg (F : Type) [Field F] [NumberField F]
   Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero F))
 
 theorem radical_discriminant_estimate : ExcessOfHeightInequalityFailure := by
-  intro F _ _ n x₀ Y hYNonneg hWitness
+  intro F _ _ n x₀ Y hYProp hWitness
   have hS : 0 ≤ logarithmicRadical2 x₀ + Real.log |(discr F : ℝ)| / finrank ℚ F :=
     add_nonneg (logarithmic_radical_nonneg x₀) (div_nonneg (log_abs_discriminant_nonneg F) (Nat.cast_nonneg _))
   have hP : 0 ≤ (1 + 1 / ((n : ℝ) + 1)) * (logarithmicRadical2 x₀ + Real.log |(discr F : ℝ)| / finrank ℚ F) := by

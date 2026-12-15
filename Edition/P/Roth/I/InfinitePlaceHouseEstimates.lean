@@ -15,7 +15,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField ArithmeticCore
 
-namespace HouseBounds
+namespace ProofAssembly2
 
 variable {F : Type} [Field F] [NumberField F]
 
@@ -199,7 +199,7 @@ theorem exists_scaled_pair_with_bezout_bounds (d : ℕ) (hd : Module.finrank ℚ
     unfold finiteNorm2
     rw [← hY]
   rw [hFinprodEq] at hProdFormula
-  have hP0 : 0 ≤ P := finprod_nonneg fun v => MinkowskiScaling.finite_norm_nonneg v _
+  have hP0 : 0 ≤ P := finprod_nonneg fun v => Discriminant3.finite_norm_nonneg v _
   have hNNeZero : N ≠ 0 := by
     intro h
     rw [h] at hProdFormula
@@ -234,8 +234,8 @@ theorem exists_scaled_pair_with_bezout_bounds (d : ℕ) (hd : Module.finrank ℚ
     rfl
   have hMaxPos : ∀ w : InfinitePlace F, 0 < max (w (a : F)) (w (a' : F)) := fun w => by
     rw [← hm]
-    exact MinkowskiScaling.infinite_norm_pos3 w _ hSmulNeZero
-  have hHeightScale : relativeMultiplicativeHeight (μ • X) = (∏ w : InfinitePlace F, (max (w (a : F)) (w (a' : F))) ^ w.mult) * P := by
+    exact Discriminant3.infinite_norm_pos3 w _ hSmulNeZero
+  have hScaledEq : relativeMultiplicativeHeight (μ • X) = (∏ w : InfinitePlace F, (max (w (a : F)) (w (a' : F))) ^ w.mult) * P := by
     unfold relativeMultiplicativeHeight
     rw [hPEq]
     congr 1
@@ -245,17 +245,17 @@ theorem exists_scaled_pair_with_bezout_bounds (d : ℕ) (hd : Module.finrank ℚ
     Finset.prod_pos fun w _ => pow_pos (hMaxPos w) _
   have hsplit : Real.log (relativeMultiplicativeHeight (μ • X)) =
       (∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (max (w (a : F)) (w (a' : F)))) + Real.log P := by
-    rw [hHeightScale, Real.log_mul hProdPos2.ne' hPPos.ne',
+    rw [hScaledEq, Real.log_mul hProdPos2.ne' hPPos.ne',
       Real.log_prod (fun w _ => (pow_pos (hMaxPos w) _).ne')]
     congr 1
     exact Finset.sum_congr rfl fun w _ => by rw [Real.log_pow]
   have hLogPNonpos : Real.log P ≤ 0 := Real.log_nonpos hP0 hP1
   linarith
 
-end HouseBounds
+end ProofAssembly2
 
 set_option maxHeartbeats 1000000 in
-open HouseBounds in
+open ProofAssembly2 in
 theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
   intro d F _ _ hd ξ₁ ξ₂ hξ
   obtain ⟨μ, a, a', c₀, c₁, N, hμ, ha, ha', hc, hN1, hLogNLe, hHeightBound28, hScaleBound30, hsum⟩ :=
@@ -263,7 +263,7 @@ theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
   set h := absoluteLogProjectiveHeight (![(ξ₁ : F), (ξ₂ : F)] : Fin 2 → F) with hDef2
   set s0 := 1 + Real.log |(discr F : ℝ)| with hs0
   have hSGeOne : 1 ≤ s0 := by
-    have := Real.log_nonneg (MinkowskiScaling.one_le_abs_discr (K := F))
+    have := Real.log_nonneg (Discriminant3.one_le_abs_discr (K := F))
     linarith
   have hDGeOne : (1 : ℝ) ≤ d := by rw [← hd]; exact_mod_cast Module.finrank_pos
   have hS : discriminantHeightBound F d = 16 * ((d : ℝ) + 1) ^ 2 * s0 := by
@@ -300,10 +300,10 @@ theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
   set cc : 𝓞 F := a' + (shiftCoeff2 : 𝓞 F) * a with hCcDef
   have hCCEq : (cc : F) = a' + (shiftCoeff2 : F) * a := by rw [hCcDef]; push_cast; ring
   have hCCLower : ∀ w : InfinitePlace F, M w / C ≤ w (cc : F) := fun w => by rw [hCCEq]; exact hGood w
-  have hPlacePos : ∀ w : InfinitePlace F, 0 < w (cc : F) := fun w => lt_of_lt_of_le (div_pos (hMPos w) hCPos) (hCCLower w)
+  have hCcPos : ∀ w : InfinitePlace F, 0 < w (cc : F) := fun w => lt_of_lt_of_le (div_pos (hMPos w) hCPos) (hCCLower w)
   have hCCNeZero : (cc : F) ≠ 0 := by
     obtain ⟨w⟩ : Nonempty (InfinitePlace F) := inferInstance
-    exact w.pos_iff.1 (hPlacePos w)
+    exact w.pos_iff.1 (hCcPos w)
   have hCCNeZeroInt : cc ≠ 0 := fun h => hCCNeZero (by rw [h]; simp)
   have hJLeD : (shiftCoeff2 : ℝ) ≤ d := by exact_mod_cast hJ
   have hCCUpper : ∀ w : InfinitePlace F, w (cc : F) ≤ ((d : ℝ) + 1) * M w := by
@@ -382,7 +382,7 @@ theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
           _ = Real.exp (h + (K + C) * s0) := by rw [← Real.exp_add]; ring_nf
           _ ≤ E := Real.exp_le_exp.2 (by linarith)
       have hNDivLe : w ((N : F) / cc) ≤ E := by
-        rw [map_div₀, infinite_place_nat_cast6, div_le_iff₀ (hPlacePos w)]
+        rw [map_div₀, infinite_place_nat_cast6, div_le_iff₀ (hCcPos w)]
         have hCLeExp : C ≤ Real.exp (2 * d + 1) := by
           have := Real.add_one_le_exp (2 * (d : ℝ) + 1)
           rw [hSum14]; linarith
@@ -406,8 +406,7 @@ theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
         _ ≤ Real.exp 1 * E := by nlinarith [Real.add_one_le_exp (1 : ℝ), Real.exp_pos (h + (K + C) * s0 + (2 * d + 1))]
         _ = Real.exp (h + ((K + C) * s0 + (2 * d + 2))) := by rw [hE, ← Real.exp_add]; ring_nf
         _ ≤ Real.exp (h + discriminantHeightBound F d) := Real.exp_le_exp.2 (by linarith)
-  have hgBound : HeightElimination.logHouse g ≤ max (HeightElimination.logHouse ξ₁) (HeightElimination.logHouse ξ₂) +
-      discriminantHeightBound F d := by
+  have hgBound : HeightElimination.logHouse g ≤ max (HeightElimination.logHouse ξ₁) (HeightElimination.logHouse ξ₂) + discriminantHeightBound F d := by
     set L := max (HeightElimination.logHouse ξ₁) (HeightElimination.logHouse ξ₂) with hL
     have hLNonneg : 0 ≤ L := le_trans (log_house_nonneg6 ξ₁) (le_max_left _ _)
     refine log_house_le_of_forall_place_le_exp _ (by linarith) fun w => ?_
@@ -436,7 +435,7 @@ theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
       rw [InfinitePlace.prod_eq_abs_norm, ← Algebra.coe_norm_int]
       push_cast
       rfl
-    rw [← hProdEqAbsNorm, Real.log_prod (fun w _ => (pow_pos (hPlacePos w) _).ne')]
+    rw [← hProdEqAbsNorm, Real.log_prod (fun w _ => (pow_pos (hCcPos w) _).ne')]
     simp_rw [Real.log_pow]
     have hlc : ∀ w : InfinitePlace F, Real.log (M w) - Real.log C ≤ Real.log (w (cc : F)) := by
       intro w

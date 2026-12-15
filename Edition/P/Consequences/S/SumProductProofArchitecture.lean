@@ -250,7 +250,7 @@ structure CoreInputs : Prop where
   hSpread2 : SpreadFromBasics
   event_bound_of_cond_entropy : GuessingFromBasics
   complex_dyadic_counting_bound : ArchimedeanScaleBound
-  archimedean_from_scales : ArchimedeanFromScales
+  dyadicCountingStep : ArchimedeanFromScales
   sum_product_state_decomposition : DecompositionLemma
   count : TransferCostCountingContradiction
   exists_stable_state_of_small_growth : ExistsStuckState
@@ -258,28 +258,28 @@ structure CoreInputs : Prop where
   hNearPairMass : NearPairMassBound
   local_concentration_of_stuck : ConcentrationOfStuck
   hStuckAssembly : StuckAssembly
-  core_assembly : CoreAssembly
+  entropyAssembly : CoreAssembly
   log_height_div_le_of_valuation_eq : HeightOfRatioBound
-  polynomial_companion_statement : NorthcottFinite
-  exceptional_tuple_density : ExceptionalTupleDensity
+  reductionStep3 : NorthcottFinite
+  exceptionalDensity : ExceptionalTupleDensity
   group_estimate_of_polynomial_bound : UnitBoundFromFrame
-  reducedDiscriminantSize : DiscriminantHeightBound2
+  baseCase4 : DiscriminantHeightBound2
   descend : HeightAndValuationDescent
   exists_generating_tuple_embedding : DescendToGeneratedField
   hUniformBound20 : UniformBoundFromParts
-  one_var_elimination_bound : NoConcentrationFromParts
+  mainAssembly2 : NoConcentrationFromParts
   hSumProduct : SumProductImpliesManyFold
 
 theorem CoreInputs.core4 (s : CoreInputs) : Core :=
-  s.core_assembly s.finite_entropy_laws (s.hInput22 (s.small_entropy_summand_recovery s.finite_entropy_laws) (s.cond_entropy_bound_of_sq_sum s.finite_entropy_laws))
-    (s.hSpread2 s.finite_entropy_laws) (s.event_bound_of_cond_entropy s.finite_entropy_laws) (s.archimedean_from_scales s.finite_entropy_laws s.complex_dyadic_counting_bound) s.exists_stable_state_of_small_growth
+  s.entropyAssembly s.finite_entropy_laws (s.hInput22 (s.small_entropy_summand_recovery s.finite_entropy_laws) (s.cond_entropy_bound_of_sq_sum s.finite_entropy_laws))
+    (s.hSpread2 s.finite_entropy_laws) (s.event_bound_of_cond_entropy s.finite_entropy_laws) (s.dyadicCountingStep s.finite_entropy_laws s.complex_dyadic_counting_bound) s.exists_stable_state_of_small_growth
     s.sum_product_state_decomposition s.count
     (s.hStuckAssembly s.finite_entropy_laws (s.hSpread2 s.finite_entropy_laws) (s.event_bound_of_cond_entropy s.finite_entropy_laws) s.hSpreadBad s.hNearPairMass s.local_concentration_of_stuck)
 
 theorem CoreInputs.no_concentration_of_ingredients (s : CoreInputs) (sizes : PolynomialBoundProperties) {G : ℕ → ℕ} (frame : ArithmeticResults.TorusEigenfunctions.ExceptionalOrLocalPairBound G) :
     NoConcentration :=
-  s.one_var_elimination_bound s.log_height_div_le_of_valuation_eq s.polynomial_companion_statement s.exceptional_tuple_density
-    (s.hUniformBound20 sizes s.reducedDiscriminantSize s.descend s.exists_generating_tuple_embedding G (s.group_estimate_of_polynomial_bound sizes G frame))
+  s.mainAssembly2 s.log_height_div_le_of_valuation_eq s.reductionStep3 s.exceptionalDensity
+    (s.hUniformBound20 sizes s.baseCase4 s.descend s.exists_generating_tuple_embedding G (s.group_estimate_of_polynomial_bound sizes G frame))
 
 theorem CoreInputs.effective_height_results (s : CoreInputs) (sizes : PolynomialBoundProperties) {G : ℕ → ℕ} (frame : ArithmeticResults.TorusEigenfunctions.ExceptionalOrLocalPairBound G) :
     SumProduct2 ∧ IteratedSumProduct := by
@@ -288,10 +288,10 @@ theorem CoreInputs.effective_height_results (s : CoreInputs) (sizes : Polynomial
     obtain ⟨κ, K₁, hκ, hK₁, core⟩ := s.core4 η hη
     obtain ⟨R₀, -, hR₀⟩ := s.no_concentration_of_ingredients sizes frame d κ K₁ hκ hK₁
     obtain ⟨N₀, hN₀⟩ := core d R₀
-    refine ⟨N₀, fun F _ _ hF A B C N hA hB hC hU0Lt hZero7 hAN hBN hScaled hN => ?_⟩
+    refine ⟨N₀, fun F _ _ hF A B C N hA hB hC hU0Lt hZero hAN hBN hScaled hN => ?_⟩
     by_contra h
     push_neg at h
-    exact hR₀ F hF (hN₀ F hF A B C N hA hB hC hU0Lt hZero7 hAN hBN hScaled hN h.1 h.2)
+    exact hR₀ F hF (hN₀ F hF A B C N hA hB hC hU0Lt hZero hAN hBN hScaled hN h.1 h.2)
   exact ⟨sp, s.hSumProduct sp⟩
 
 end ArithmeticResults.SumProduct2

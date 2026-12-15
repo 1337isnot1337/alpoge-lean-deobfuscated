@@ -172,23 +172,23 @@ theorem integral_change_of_pointwise_data : IntegralChangeOfPointwiseData := by
       refine tsum_congr fun n => tsum_congr fun z => ?_
       simp only [map_mul, map_pow, (key n z).1, (key n z).2.2.1, (key n z).2.2.2, enorm_mul,
         enorm_pow, ENNReal.mul_rpow_of_nonneg _ _ hr, integral_change_of_pointwise_data.pow_rpow_two_div_eq_sq _ hm]
-    have mulHeight_le_exp : ∀ n, Measurable fun z : M n => ‖h n z‖ₑ ^ (2 / m : ℝ) := fun n =>
+    have hMeasH : ∀ n, Measurable fun z : M n => ‖h n z‖ₑ ^ (2 / m : ℝ) := fun n =>
       (ENNReal.continuous_rpow_const.comp
         (continuous_enorm.comp (hMAux6 n).2.2.1.domRestrict)).measurable
-    have nf : ∀ n, Measurable fun z : M n => ‖f' n z‖ₑ ^ 2 := fun n =>
+    have hMeasF : ∀ n, Measurable fun z : M n => ‖f' n z‖ₑ ^ 2 := fun n =>
       (continuous_enorm.comp (hMAux6 n).2.2.2.1.domRestrict).measurable.pow_const 2
-    have errorRate : ∀ n, AEMeasurable (fun U => ∑' z : M n,
+    have hAEMeasH : ∀ n, AEMeasurable (fun U => ∑' z : M n,
         (if f n z = U then ‖h n z‖ₑ ^ (2 / m : ℝ) else 0)) MeasureTheory.volume := fun n =>
       integral_change_of_pointwise_data.aemeasurable_fiber_tsum (hMAux6 n).1 (hMAux6 n).2.1 (hMAux6 n).2.2.2.2
-        (fun z => ‖h n z‖ₑ ^ (2 / m : ℝ)) (mulHeight_le_exp n)
-    have gainRatio : ∀ n, AEMeasurable (fun T => ∑' z : M n,
+        (fun z => ‖h n z‖ₑ ^ (2 / m : ℝ)) (hMeasH n)
+    have hAEMeasProd : ∀ n, AEMeasurable (fun T => ∑' z : M n,
         (if (z : ℂ) = T then ‖h n z‖ₑ ^ (2 / m : ℝ) * ‖f' n z‖ₑ ^ 2 else 0))
         MeasureTheory.volume := fun n =>
       integral_change_of_pointwise_data.aemeasurable_fiber_tsum (f := fun z => z) (f' := fun _ => 1) (hMAux6 n).1
         (fun _ _ _ _ h => h) (fun z _ => hasDerivAt_id' z)
-        (fun z => ‖h n z‖ₑ ^ (2 / m : ℝ) * ‖f' n z‖ₑ ^ 2) ((mulHeight_le_exp n).mul (nf n))
+        (fun z => ‖h n z‖ₑ ^ (2 / m : ℝ) * ‖f' n z‖ₑ ^ 2) ((hMeasH n).mul (hMeasF n))
     rw [MeasureTheory.lintegral_congr hL, MeasureTheory.lintegral_congr hR,
-      MeasureTheory.lintegral_tsum errorRate, MeasureTheory.lintegral_tsum gainRatio]
+      MeasureTheory.lintegral_tsum hAEMeasH, MeasureTheory.lintegral_tsum hAEMeasProd]
     exact tsum_congr fun n =>
       integral_change_of_pointwise_data.lintegral_fiber_tsum_change_variables (hMAux6 n).1 (fun z => ‖h n z‖ₑ ^ (2 / m : ℝ)) (hMAux6 n).2.1
         (hMAux6 n).2.2.2.2

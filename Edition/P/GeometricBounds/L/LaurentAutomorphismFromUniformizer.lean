@@ -113,7 +113,7 @@ private theorem map_single_eq_of_map_X_eq {Φ Ψ : R⸨X⸩ →ₐ[R] R⸨X⸩}
       _ = (Φ (single (-1) 1) * Φ (single 1 1)) * Ψ (single (-1) 1) := by
           rw [h, mul_comm (Ψ (single (-1) 1)), mul_assoc]
       _ = Ψ (single (-1) 1) := by rw [a, one_mul]
-  have hBase4 : ∀ n : ℤ, Φ (single n 1) = Ψ (single n 1) := by
+  have hSingleEq : ∀ n : ℤ, Φ (single n 1) = Ψ (single n 1) := by
     intro n
     induction n using Int.induction_on with
     | zero => simp
@@ -127,7 +127,7 @@ private theorem map_single_eq_of_map_X_eq {Φ Ψ : R⸨X⸩ →ₐ[R] R⸨X⸩}
       rw [hk, map_mul, map_mul, ih, hinv]
   have hc : single n c = algebraMap R R⸨X⸩ c * single n 1 := by
     rw [algebraMap_eq_single_zero, HahnSeries.single_mul_single, zero_add, mul_one]
-  rw [hc, map_mul, map_mul, AlgHom.commutes, AlgHom.commutes, hBase4]
+  rw [hc, map_mul, map_mul, AlgHom.commutes, AlgHom.commutes, hSingleEq]
 
 private theorem alg_hom_eq_of_map_X_eq {μ : Rˣ} (Φ Ψ : R⸨X⸩ →ₐ[R] R⸨X⸩)
     (hΦ : ScalesLeadingCoefficients μ Φ) (hΨ : ScalesLeadingCoefficients μ Ψ) (h : Φ (single 1 1) = Ψ (single 1 1)) :
@@ -179,10 +179,10 @@ private theorem exists_scaling_hom_of_uniformizer (μ : Rˣ) (u : R⸨X⸩) (h1 
     ∃ Φ : R⸨X⸩ →ₐ[R] R⸨X⸩, ScalesLeadingCoefficients μ Φ ∧ Φ (single 1 1) = u := by
   set v : PowerSeries R := PowerSeries.mk fun k => u.coeff (1 + k) with hWitness
   have hu : u = single 1 1 * HahnSeries.ofPowerSeries ℤ R v := eq_single_mul_of_power_series_of_coeff_zero2 h0
-  have hNz2 : PowerSeries.constantCoeff v = μ := by
+  have hConstCoeff : PowerSeries.constantCoeff v = μ := by
     rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, hWitness, PowerSeries.coeff_mk]
     simpa using h1
-  have hvu : IsUnit v := PowerSeries.isUnit_iff_constantCoeff.2 (hNz2 ▸ μ.isUnit)
+  have hvu : IsUnit v := PowerSeries.isUnit_iff_constantCoeff.2 (hConstCoeff ▸ μ.isUnit)
   set a : PowerSeries R := PowerSeries.X * v with haDef4
   have ha0 : PowerSeries.constantCoeff a = 0 := by simp [haDef4]
   have ha : PowerSeries.HasSubst a := PowerSeries.HasSubst.of_constantCoeff_zero' ha0
@@ -190,52 +190,52 @@ private theorem exists_scaling_hom_of_uniformizer (μ : Rˣ) (u : R⸨X⸩) (h1 
     (PowerSeries.substAlgHom (R := R) (S := R) ha : PowerSeries R →ₐ[R] PowerSeries R).toRingHom
   have hg : ∀ f, g f = HahnSeries.ofPowerSeries ℤ R (PowerSeries.subst a f) := fun f => by
     simp [g, PowerSeries.coe_substAlgHom]
-  have hXAction : g PowerSeries.X = u := by
+  have hgX : g PowerSeries.X = u := by
     rw [hg, PowerSeries.subst_X ha, haDef4, map_mul, HahnSeries.ofPowerSeries_X, ← hu]
   have hunit : IsUnit u := by
     rw [hu]
     exact laurentXUnit.isUnit.mul (hvu.map _)
   have hgu : ∀ y : Submonoid.powers (PowerSeries.X : PowerSeries R), IsUnit (g y) := by
     rintro ⟨_, k, rfl⟩
-    simpa [map_pow, hXAction] using hunit.pow k
-  let liftHom3 : R⸨X⸩ →+* R⸨X⸩ := IsLocalization.lift (M := Submonoid.powers PowerSeries.X) hgu
-  have hPhiAux7 : ∀ f, liftHom3 (HahnSeries.ofPowerSeries ℤ R f) = g f := fun f =>
+    simpa [map_pow, hgX] using hunit.pow k
+  let laurentLift : R⸨X⸩ →+* R⸨X⸩ := IsLocalization.lift (M := Submonoid.powers PowerSeries.X) hgu
+  have hLiftOfPS : ∀ f, laurentLift (HahnSeries.ofPowerSeries ℤ R f) = g f := fun f =>
     IsLocalization.lift_eq (M := Submonoid.powers PowerSeries.X) (S := R⸨X⸩) hgu f
   let Φ : R⸨X⸩ →ₐ[R] R⸨X⸩ :=
-    { liftHom3 with
+    { laurentLift with
       commutes' := fun r => by
         have hC : algebraMap R R⸨X⸩ r = HahnSeries.ofPowerSeries ℤ R (PowerSeries.C r) := by
           rw [algebraMap_eq_single_zero, HahnSeries.ofPowerSeries_C, HahnSeries.C_apply]
-        change liftHom3 (algebraMap R R⸨X⸩ r) = algebraMap R R⸨X⸩ r
-        rw [hC, hPhiAux7, hg, PowerSeries.subst_C]
+        change laurentLift (algebraMap R R⸨X⸩ r) = algebraMap R R⸨X⸩ r
+        rw [hC, hLiftOfPS, hg, PowerSeries.subst_C]
         rfl }
-  have hΦ : ∀ f, Φ (HahnSeries.ofPowerSeries ℤ R f) = g f := hPhiAux7
-  have hPhiX2 : Φ (single 1 1) = u := by rw [← HahnSeries.ofPowerSeries_X, hΦ, hXAction]
+  have hΦ : ∀ f, Φ (HahnSeries.ofPowerSeries ℤ R f) = g f := hLiftOfPS
+  have hPhiX : Φ (single 1 1) = u := by rw [← HahnSeries.ofPowerSeries_X, hΦ, hgX]
   set V : (PowerSeries R)ˣ := hvu.unit
-  have hMapEq39 : Units.map (Φ : R⸨X⸩ →* R⸨X⸩) laurentXUnit =
+  have hUnitsMap : Units.map (Φ : R⸨X⸩ →* R⸨X⸩) laurentXUnit =
       laurentXUnit * Units.map (HahnSeries.ofPowerSeries ℤ R : PowerSeries R →* R⸨X⸩) V := by
     ext
-    simp [laurentXUnit, V, hPhiX2, ← hu]
-  have hPhiSpec18 : ∀ n : ℤ, Φ (single n 1) =
+    simp [laurentXUnit, V, hPhiX, ← hu]
+  have hPhiSingle : ∀ n : ℤ, Φ (single n 1) =
       single n 1 * HahnSeries.ofPowerSeries ℤ R ((V ^ n : (PowerSeries R)ˣ) : PowerSeries R) := by
     intro n
-    have := congrArg Units.val (congrArg (· ^ n) hMapEq39)
+    have := congrArg Units.val (congrArg (· ^ n) hUnitsMap)
     simp only [← map_zpow, mul_zpow, Units.val_mul, Units.coe_map, laurent_X_unit_zpow] at this
     simpa using this
   have hV : ∀ n : ℤ, PowerSeries.constantCoeff ((V ^ n : (PowerSeries R)ˣ) : PowerSeries R) =
       ((μ ^ n : Rˣ) : R) := by
     intro n
-    have hMapEq12 : Units.map ((PowerSeries.constantCoeff (R := R) : PowerSeries R →+* R) : PowerSeries R →* R) V = μ := by
+    have hUnitsConstCoeff : Units.map ((PowerSeries.constantCoeff (R := R) : PowerSeries R →+* R) : PowerSeries R →* R) V = μ := by
       ext
-      simp [V, hNz2]
-    have := congrArg Units.val (congrArg (· ^ n) hMapEq12)
+      simp [V, hConstCoeff]
+    have := congrArg Units.val (congrArg (· ^ n) hUnitsConstCoeff)
     simpa [← map_zpow] using this
-  refine ⟨Φ, fun n y hy => ?_, hPhiX2⟩
+  refine ⟨Φ, fun n y hy => ?_, hPhiX⟩
   set f : PowerSeries R := PowerSeries.mk fun k => y.coeff (n + k)
   have hy' : y = single n 1 * HahnSeries.ofPowerSeries ℤ R f := eq_single_mul_of_power_series_of_coeff_zero2 hy
-  have hImageY : Φ y = single n 1 * HahnSeries.ofPowerSeries ℤ R
+  have hPhiY : Φ y = single n 1 * HahnSeries.ofPowerSeries ℤ R
       (((V ^ n : (PowerSeries R)ˣ) : PowerSeries R) * PowerSeries.subst a f) := by
-    rw [hy', map_mul, hPhiSpec18, hΦ, hg, map_mul, mul_assoc]
+    rw [hy', map_mul, hPhiSingle, hΦ, hg, map_mul, mul_assoc]
   have hc : PowerSeries.constantCoeff (PowerSeries.subst a f) = y.coeff n := by
     have := PowerSeries.constantCoeff_subst_of_constantCoeff_zero ha0 f
     simp only [Algebra.algebraMap_self, RingHom.id_apply] at this
@@ -244,9 +244,9 @@ private theorem exists_scaling_hom_of_uniformizer (μ : Rˣ) (u : R⸨X⸩) (h1 
       ← PowerSeries.coeff_zero_eq_constantCoeff_apply]
     simp [f]
   refine ⟨fun m hm => ?_, ?_⟩
-  · rw [hImageY, coeff_single_mul_of_power_series]
+  · rw [hPhiY, coeff_single_mul_of_power_series]
     simp [hm]
-  · rw [hImageY, coeff_single_mul_of_power_series]
+  · rw [hPhiY, coeff_single_mul_of_power_series]
     simp only [lt_self_iff_false, ↓reduceIte, sub_self, Int.natAbs_zero]
     rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, map_mul, hV, hc]
 
@@ -255,8 +255,8 @@ theorem unique_auto_from_uniformizer : UniqueAutoFromUniformizer := by
   obtain ⟨Φ, hΦ, hX⟩ := exists_scaling_hom_of_uniformizer μ u h1 h0
   have hb := bijective_of_scales_leading_coeffs Φ.toRingHom.toAddMonoidHom hΦ
   refine ⟨AlgEquiv.ofBijective Φ hb, ⟨hΦ, hX⟩, ?_⟩
-  rintro Ψ ⟨hΨ, hPsiVar⟩
-  have := alg_hom_eq_of_map_X_eq (Ψ : R⸨X⸩ →ₐ[R] R⸨X⸩) Φ hΨ hΦ (by simpa [hX] using hPsiVar)
+  rintro Ψ ⟨hΨ, hPsiX⟩
+  have := alg_hom_eq_of_map_X_eq (Ψ : R⸨X⸩ →ₐ[R] R⸨X⸩) Φ hΨ hΦ (by simpa [hX] using hPsiX)
   refine AlgEquiv.ext fun y => ?_
   simpa using congrArg (fun F : R⸨X⸩ →ₐ[R] R⸨X⸩ => F y) this
 

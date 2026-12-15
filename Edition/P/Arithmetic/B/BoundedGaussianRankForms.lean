@@ -27,7 +27,7 @@ theorem exists_bounded_forms_with_gaussian_rank (P : Pair) (m k N : ℕ) (f : Fi
     fun q => if q.2.2 then 1 + P.x q.1 / P.x q.2.1 else P.x q.1 / P.x q.2.1
   let e := Fintype.equivFin ι
   let u := v ∘ e.symm
-  have hPartitionAux : IsGaussianWitness P m k u f := representation_of_covering_family 𝒞 u
+  have hProp : IsGaussianWitness P m k u f := representation_of_covering_family 𝒞 u
     (fun p a l i => ⟨e (.inl (p, a, l, i)), by simp [u, v]⟩)
     fun i b => ⟨⟨e (.inr (i, b, false)), by simp [u, v]⟩, ⟨e (.inr (i, b, true)), by simp [u, v]⟩⟩
   obtain ⟨g₁, hg₁⟩ := exists_uniform_rational_bound P u
@@ -38,13 +38,13 @@ theorem exists_bounded_forms_with_gaussian_rank (P : Pair) (m k N : ℕ) (f : Fi
     Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ b)
   have h₄ : ∀ j, g₄ j ≤ ∑ j, g₄ j := fun j =>
     Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
-  obtain ⟨G, hM, hN, ht, hG₁, hG₂, hOneLeG, hDegLe3⟩ : ∃ G, P.M + P.r ≤ G ∧ m + k + N ≤ G ∧
+  obtain ⟨G, hM, hN, ht, hG₁, hG₂, hGExtra, hDegLe3⟩ : ∃ G, P.M + P.r ≤ G ∧ m + k + N ≤ G ∧
       Fintype.card ι ≤ G ∧ g₁ ≤ G ∧ g₂ ≤ G ∧ (∀ b, g₃ b ≤ G) ∧ ∀ j, g₄ j ≤ G :=
     ⟨P.M + P.r + (m + k + N) + Fintype.card ι + g₁ + g₂ + ∑ b, g₃ b + ∑ j, g₄ j,
       by omega, by omega, by omega, by omega, by omega,
       fun b => by have := h₃ b; omega, fun j => by have := h₄ j; omega⟩
-  refine ⟨G, T, ⟨⟨hM, hT.1, fun b => alg_of_size_mono2 (hOneLeG b) (hg₃ b),
+  refine ⟨G, T, ⟨⟨hM, hT.1, fun b => alg_of_size_mono2 (hGExtra b) (hg₃ b),
     fun j => bounded_mono157 (hDegLe3 j) (hg₄ j)⟩, hN, fun i => quot_of_size_mono hG₂ (hg₂ i)⟩, _, ht, u,
-    fun l => quot_of_size_mono hG₁ (hg₁ l), hPartitionAux⟩
+    fun l => quot_of_size_mono hG₁ (hg₁ l), hProp⟩
 
 end ArithmeticCore.EffectiveHeights.LogFormBoundedPresentation

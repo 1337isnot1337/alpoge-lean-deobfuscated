@@ -68,30 +68,30 @@ private theorem exp_sum_zero_of_partition (a : Fin r → K) (β : Fin r → Fin 
     (hI : ∀ I ∈ P, ∑ j ∈ I, a j * (unitMonomial2 (β j) n : K) = 0) : exponentialSum a β n = 0 := by
   unfold exponentialSum
   rw [← Finset.sum_subset (Finset.subset_univ (P.biUnion fun I => I)) ?_]
-  · rw [Finset.sum_biUnion fun I hI J hIndexJ hNonzero => hP.1 I hI J hIndexJ hNonzero]
+  · rw [Finset.sum_biUnion fun I hI J hJ hIJNe => hP.1 I hI J hJ hIJNe]
     exact Finset.sum_eq_zero fun I hIP => hI I hIP
   · intro j _ hj
-    by_contra hNonzero
-    have ha : a j ≠ 0 := fun h => hNonzero (by simp [h])
-    obtain ⟨I, hIP, hIntegralQ⟩ := hP.2 j ha
-    exact hj (Finset.mem_biUnion.2 ⟨I, hIP, hIntegralQ⟩)
+    by_contra hIJNe
+    have ha : a j ≠ 0 := fun h => hIJNe (by simp [h])
+    obtain ⟨I, hIP, hjI⟩ := hP.2 j ha
+    exact hj (Finset.mem_biUnion.2 ⟨I, hIP, hjI⟩)
 
-private theorem minimal_ratio_set_finite [NumberField K] (hBReal : MinimalSumRatioFiniteness)
+private theorem minimal_ratio_set_finite [NumberField K] (hMinimalRatio : MinimalSumRatioFiniteness)
     (a : Fin r → K) (β : Fin r → Fin k → Kˣ) (j₀ : Finset (Fin r) → Fin r)
-    (hjZero : ∀ I : Finset (Fin r), I.Nonempty → j₀ I ∈ I) (I : Finset (Fin r)) :
+    (hjMem22 : ∀ I : Finset (Fin r), I.Nonempty → j₀ I ∈ I) (I : Finset (Fin r)) :
     (minimalRatioSet a β j₀ I).Finite := by
   by_cases hI : I.Nonempty
-  · exact hBReal K r k a β I (j₀ I) (hjZero I hI)
+  · exact hMinimalRatio K r k a β I (j₀ I) (hjMem22 I hI)
   · refine Set.finite_empty.subset ?_
-    rintro ρ ⟨n, hMapEq, -⟩
+    rintro ρ ⟨n, hnMem2, -⟩
     rw [Finset.not_nonempty_iff_eq_empty] at hI
-    have hcard := hMapEq.1
+    have hcard := hnMem2.1
     simp [hI] at hcard
 
 private theorem empty_finite_union_cosets : IsFiniteUnionOfCosets (∅ : Set (Fin k → ℤ)) :=
   ⟨0, Fin.elim0, Fin.elim0, by ext x; simp⟩
 
-private theorem ratio_fiber_finite_union_cosets (hLocalEstimate4 : CosetEquationAndClosureLaws) (a : Fin r → K)
+private theorem ratio_fiber_finite_union_cosets (hCosetLaws : CosetEquationAndClosureLaws) (a : Fin r → K)
     (β : Fin r → Fin k → Kˣ) (j₀ : Finset (Fin r) → Fin r) (P : Finset (Finset (Fin r)))
     (ρ : ∀ I : P, minimalRatioSet a β j₀ I) :
     IsFiniteUnionOfCosets {n | IsSupportPartition a P ∧
@@ -101,7 +101,7 @@ private theorem ratio_fiber_finite_union_cosets (hLocalEstimate4 : CosetEquation
         IsMinimalVanishingSubsum (fun j => a j * (unitMonomial2 (β j) n : K)) I ∧
           (ρ I : Fin r → K) = normalizedCharacterRatios β I (j₀ I) n := fun I => (ρ I).2
     choose n' hn' using hmem
-    have hLevelSet : {n | IsSupportPartition a P ∧
+    have hZeroSetEq : {n | IsSupportPartition a P ∧
         ∀ I : P, normalizedCharacterRatios β I (j₀ I) n = (ρ I : Fin r → K)} =
         ⋂ I : P, ⋂ j : (I : Finset (Fin r)), {n : Fin k → ℤ | ∀ _l : Fin 1,
           ∏ i, (β j i / β (j₀ I) i) ^ n i =
@@ -117,48 +117,48 @@ private theorem ratio_fiber_finite_union_cosets (hLocalEstimate4 : CosetEquation
       · intro h j hj
         have hj' := h ⟨j, hj⟩ 0
         rwa [← unit_pow_div_eq_prod] at hj'
-    rw [hLevelSet]
-    exact hLocalEstimate4.2.2 k _ _ fun I => hLocalEstimate4.2.2 k _ _ fun j =>
-      hLocalEstimate4.1 Kˣ k 1 (fun _ i => β j i / β (j₀ I) i)
+    rw [hZeroSetEq]
+    exact hCosetLaws.2.2 k _ _ fun I => hCosetLaws.2.2 k _ _ fun j =>
+      hCosetLaws.1 Kˣ k 1 (fun _ i => β j i / β (j₀ I) i)
         (fun _ => unitMonomial2 (β j) (n' I) / unitMonomial2 (β (j₀ I)) (n' I))
   · convert (empty_finite_union_cosets : IsFiniteUnionOfCosets (∅ : Set (Fin k → ℤ)))
     ext n
     simp [hP]
 
-private theorem zero_set_exp_sum_aux [NumberField K] (hProdNe : MinimalZeroSumDecomposition)
-    (hBReal : MinimalSumRatioFiniteness) (hLocalEstimate4 : CosetEquationAndClosureLaws) (a : Fin r → K) (β : Fin r → Fin k → Kˣ)
-    (j₀ : Finset (Fin r) → Fin r) (hjZero : ∀ I : Finset (Fin r), I.Nonempty → j₀ I ∈ I) :
+private theorem zero_set_exp_sum_aux [NumberField K] (hBaseInput20 : MinimalZeroSumDecomposition)
+    (hMinimalRatio : MinimalSumRatioFiniteness) (hCosetLaws : CosetEquationAndClosureLaws) (a : Fin r → K) (β : Fin r → Fin k → Kˣ)
+    (j₀ : Finset (Fin r) → Fin r) (hjMem22 : ∀ I : Finset (Fin r), I.Nonempty → j₀ I ∈ I) :
     IsFiniteUnionOfCosets {n | exponentialSum a β n = 0} := by
   have : ∀ I, Finite (minimalRatioSet a β j₀ I) := fun I =>
-    (minimal_ratio_set_finite hBReal a β j₀ hjZero I).to_subtype
-  have hLevelSet : {n | exponentialSum a β n = 0} =
+    (minimal_ratio_set_finite hMinimalRatio a β j₀ hjMem22 I).to_subtype
+  have hZeroSetEq : {n | exponentialSum a β n = 0} =
       ⋃ x : Σ P : Finset (Finset (Fin r)), ∀ I : P, minimalRatioSet a β j₀ I,
         {n | IsSupportPartition a x.1 ∧ ∀ I : x.1, normalizedCharacterRatios β I (j₀ I) n = (x.2 I : Fin r → K)} := by
     ext n
     simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
     constructor
     · intro hn
-      obtain ⟨P, hMin2, hdisj, hcov⟩ :=
-        hProdNe K (Fin r) (fun j => a j * (unitMonomial2 (β j) n : K)) hn
-      exact ⟨⟨P, fun I => ⟨normalizedCharacterRatios β I (j₀ I) n, n, hMin2 I I.2, rfl⟩⟩,
+      obtain ⟨P, hPMem, hdisj, hcov⟩ :=
+        hBaseInput20 K (Fin r) (fun j => a j * (unitMonomial2 (β j) n : K)) hn
+      exact ⟨⟨P, fun I => ⟨normalizedCharacterRatios β I (j₀ I) n, n, hPMem I I.2, rfl⟩⟩,
         ⟨hdisj, fun j hj => hcov j (mul_ne_zero hj (Units.ne_zero _))⟩, fun I => rfl⟩
     · rintro ⟨⟨P, ρ⟩, hP, hρ⟩
       refine exp_sum_zero_of_partition a β P n hP fun I hI => ?_
-      obtain ⟨n', hMapEq, hn'⟩ := (ρ ⟨I, hI⟩).2
-      exact vanishing_of_equal_ratios a β I (j₀ I) n n' ((hρ ⟨I, hI⟩).trans hn') hMapEq.2.2.1
-  rw [hLevelSet]
-  exact hLocalEstimate4.2.1 k _ _ fun x => ratio_fiber_finite_union_cosets hLocalEstimate4 a β j₀ x.1 x.2
+      obtain ⟨n', hnMem2, hn'⟩ := (ρ ⟨I, hI⟩).2
+      exact vanishing_of_equal_ratios a β I (j₀ I) n n' ((hρ ⟨I, hI⟩).trans hn') hnMem2.2.2.1
+  rw [hZeroSetEq]
+  exact hCosetLaws.2.1 k _ _ fun x => ratio_fiber_finite_union_cosets hCosetLaws a β j₀ x.1 x.2
 
 theorem exp_sum_zero_set_coset_union : ExponentialZerosOfFiniteRatios := by
-  intro hProdNe hBReal hLocalEstimate4 K _ _ r k a β
+  intro hBaseInput20 hMinimalRatio hCosetLaws K _ _ r k a β
   rcases isEmpty_or_nonempty (Fin r) with hr | hr
-  · have hLevelSet : {n : Fin k → ℤ | exponentialSum a β n = 0} = Set.univ := by
+  · have hZeroSetEq : {n : Fin k → ℤ | exponentialSum a β n = 0} = Set.univ := by
       ext n
       simp [exponentialSum]
-    rw [hLevelSet]
+    rw [hZeroSetEq]
     exact ⟨1, fun _ => 0, fun _ => ⊤, by ext; simp⟩
   · classical
-    exact zero_set_exp_sum_aux hProdNe hBReal hLocalEstimate4 a β
+    exact zero_set_exp_sum_aux hBaseInput20 hMinimalRatio hCosetLaws a β
       (fun I => if h : I.Nonempty then I.min' h else Classical.arbitrary _)
       fun I hI => by simp only [hI, ↓reduceDIte]; exact Finset.min'_mem _ _
 

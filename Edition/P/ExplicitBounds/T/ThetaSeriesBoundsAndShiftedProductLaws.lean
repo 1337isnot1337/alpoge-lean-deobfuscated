@@ -139,7 +139,7 @@ theorem theta_series_add_period (h : Ω.IsSymm) (z : n → ℂ) (l : (n → ℤ)
   have e2 : (fun i => (m i : ℂ)) ⬝ᵥ complexifyVector (integerToRealPair l).2 = ((m ⬝ᵥ l.2 : ℤ) : ℂ) := by
     simp [complexifyVector, integerToRealPair, dotProduct]
   rw [e1]
-  have e3 : (fun i => (m i : ℂ)) ⬝ᵥ (Ω *ᵥ (fun i =>
+  have hApplied9 : (fun i => (m i : ℂ)) ⬝ᵥ (Ω *ᵥ (fun i =>
     (m i : ℂ)) + 2 • (z + periodMap Ω (integerToRealPair l))) =
       (-(complexifyVector (integerToRealPair l).1 ⬝ᵥ (Ω *ᵥ complexifyVector (integerToRealPair l).1 + 2 • z)) +
       ((fun i => (m i : ℂ)) + complexifyVector (integerToRealPair l).1) ⬝ᵥ
@@ -149,7 +149,7 @@ theorem theta_series_add_period (h : Ω.IsSymm) (z : n → ℂ) (l : (n → ℤ)
     simp only [periodMap, two_smul, mulVec_add, dotProduct_add, add_dotProduct]
     rw [dot_product_mul_vec_comm_of_symm h (complexifyVector (integerToRealPair l).1) (fun i => (m i : ℂ))]
     ring
-  rw [e3, exp_pi_i_add, exp_pi_i_two_mul_int, mul_one]
+  rw [hApplied9, exp_pi_i_add, exp_pi_i_two_mul_int, mul_one]
 
 omit [DecidableEq n] in
 theorem theta_series_neg (z : n → ℂ) : thetaSeries3 Ω (-z) = thetaSeries3 Ω z := by
@@ -451,12 +451,12 @@ theorem exists_shifted_theta_prod_expansion (hr : r ≠ 0) (h₀ : (r : k) ≠ 0
   simp only [shiftedTheta, Finset.prod_mul_distrib, prod_character_eq_character_sum h]
   rw [← (inv_mul_eq_iff_eq_mul₀ (pow_ne_zero _ h₀)).2 e1.symm, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun b _ => ?_
-  have e3 := Finset.prod_congr (rfl : (Finset.univ : Finset J) = _) fun j _ => hu b j (A j - B)
+  have hApplied9 := Finset.prod_congr (rfl : (Finset.univ : Finset J) = _) fun j _ => hu b j (A j - B)
   simp only [shiftedTheta, Finset.prod_mul_distrib, prod_character_eq_character_sum h,
-    ← add_assoc] at e3
-  simp only [add_sub_assoc'] at e3 ⊢
-  rw [mul_assoc _ (∏ j, u b j), ← e3]
-  have hEstimate12 : ∑ j, rationalSymplecticPairing (β j) (A j) + (c b + rationalSymplecticPairing (boundedToRationalPair b)
+    ← add_assoc] at hApplied9
+  simp only [add_sub_assoc'] at hApplied9 ⊢
+  rw [mul_assoc _ (∏ j, u b j), ← hApplied9]
+  have hPairingSum : ∑ j, rationalSymplecticPairing (β j) (A j) + (c b + rationalSymplecticPairing (boundedToRationalPair b)
     (-(r • (B + δ)))) =
       c b - rationalSymplecticPairing (boundedToRationalPair b) (r • δ) + ∑ j,
         rationalSymplecticPairing (β j - δ + boundedToRationalPair b) (A j - B) := by
@@ -467,7 +467,7 @@ theorem exists_shifted_theta_prod_expansion (hr : r ≠ 0) (h₀ : (r : k) ≠ 0
     simp only [nsmul_eq_mul]
     push_cast
     ring
-  rw [mul_left_comm, ← mul_assoc (e _), ← h.add, hEstimate12, h.add]
+  rw [mul_left_comm, ← mul_assoc (e _), ← h.add, hPairingSum, h.add]
   ring
 
 end

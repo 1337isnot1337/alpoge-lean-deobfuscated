@@ -26,14 +26,14 @@ theorem mem_ideal_pow_of_mul_integral {v : HeightOneSpectrum (𝓞 F)} {t : F} (
     (hy : v.valuation F (t * y) ≤ 1) : y ∈ v.asIdeal ^ denominatorExponent5 v t := by
   rw [← HeightOneSpectrum.intValuation_le_pow_iff_mem, ← HeightOneSpectrum.valuation_of_algebraMap (K := F)]
   have h0 : v.valuation F t ≠ 0 := (Valuation.ne_zero_iff _).2 ht
-  have hExp : v.valuation F t = WithZero.exp (WithZero.log (v.valuation F t)) := (WithZero.exp_log h0).symm
-  rw [map_mul, hExp] at hy
+  have hValExpLog : v.valuation F t = WithZero.exp (WithZero.log (v.valuation F t)) := (WithZero.exp_log h0).symm
+  rw [map_mul, hValExpLog] at hy
   unfold denominatorExponent5
   generalize WithZero.log (v.valuation F t) = k at hy
-  rcases le_or_gt k 0 with hkReal | hkReal
-  · rw [Int.toNat_of_nonpos hkReal]
+  rcases le_or_gt k 0 with hkCase | hkCase
+  · rw [Int.toNat_of_nonpos hkCase]
     simpa using HeightOneSpectrum.valuation_le_one (K := F) v y
-  · rw [Int.toNat_of_nonneg hkReal.le]
+  · rw [Int.toNat_of_nonneg hkCase.le]
     calc v.valuation F (y : F) = WithZero.exp (-k) * (WithZero.exp k * v.valuation F (y : F)) := by
           rw [← mul_assoc, ← WithZero.exp_add, neg_add_cancel, WithZero.exp_zero, one_mul]
       _ ≤ WithZero.exp (-k) * 1 := mul_le_mul' le_rfl hy
@@ -51,8 +51,8 @@ theorem exists_mul_pow_integral {S : Finset (HeightOneSpectrum (𝓞 F))} {t : F
             v.asIdeal ^ ((denominatorExponent5 v t + m - 1) / m) :=
           Ideal.prod_le_inf.trans (Finset.inf_le (f := fun v => v.asIdeal ^ ((denominatorExponent5 v t + m - 1) / m)) hWitness)
         have hyv : y ∈ v.asIdeal ^ ((denominatorExponent5 v t + m - 1) / m) := hle hy
-        have hVal2 := (HeightOneSpectrum.intValuation_le_pow_iff_mem v y _).2 hyv
-        rw [← HeightOneSpectrum.valuation_of_algebraMap (K := F)] at hVal2
+        have hyValLe := (HeightOneSpectrum.intValuation_le_pow_iff_mem v y _).2 hyv
+        rw [← HeightOneSpectrum.valuation_of_algebraMap (K := F)] at hyValLe
         have hq := Nat.div_add_mod (denominatorExponent5 v t + m - 1) m
         have hr := Nat.mod_lt (denominatorExponent5 v t + m - 1) (by omega : 0 < m)
         have hle : (denominatorExponent5 v t : ℤ) ≤ (m : ℤ) * (((denominatorExponent5 v t + m - 1) / m : ℕ) : ℤ) := by
@@ -61,7 +61,7 @@ theorem exists_mul_pow_integral {S : Finset (HeightOneSpectrum (𝓞 F))} {t : F
         calc v.valuation F t * v.valuation F (y : F) ^ m
             ≤ WithZero.exp ((denominatorExponent5 v t : ℕ) : ℤ) *
                 WithZero.exp (-(((denominatorExponent5 v t + m - 1) / m : ℕ) : ℤ)) ^ m :=
-              mul_le_mul' (valuation_le_exp_denominatorExponent v t) (pow_le_pow_left' hVal2 m)
+              mul_le_mul' (valuation_le_exp_denominatorExponent v t) (pow_le_pow_left' hyValLe m)
           _ = WithZero.exp ((denominatorExponent5 v t : ℤ) - m * (((denominatorExponent5 v t + m - 1) / m : ℕ) : ℤ)) := by
               rw [← WithZero.exp_nsmul, ← WithZero.exp_add, nsmul_eq_mul]; congr 1; ring
           _ ≤ 1 := by rw [WithZero.exp_le_one_iff]; linarith
@@ -73,11 +73,11 @@ theorem exists_mul_pow_integral {S : Finset (HeightOneSpectrum (𝓞 F))} {t : F
 theorem denominator_norm_prod_le_exp_height (S : Finset (HeightOneSpectrum (𝓞 F))) {t : F} (ht : t ≠ 0) :
     ((∏ v ∈ S, Ideal.absNorm v.asIdeal ^ denominatorExponent5 v t : ℕ) : ℝ) ≤
       Real.exp (finrank ℚ F * StatementData.ht t - ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (max 1 (w t))) := by
-  obtain ⟨a', c', hDenomMem, hDivEq2⟩ := IsFractionRing.div_surjective (A := 𝓞 F) t
-  have hc0 : c' ≠ 0 := nonZeroDivisors.ne_zero hDenomMem
-  have hUnitRelation : (a' : F) / (c' : F) = t := hDivEq2
-  have hcPrimeNeZero : (c' : F) ≠ 0 := by exact_mod_cast hc0
-  have hPowAux4 : (a' : F) = t * c' := by rw [← hUnitRelation]; field_simp
+  obtain ⟨a', c', hcMem, hDivEq⟩ := IsFractionRing.div_surjective (A := 𝓞 F) t
+  have hc0 : c' ≠ 0 := nonZeroDivisors.ne_zero hcMem
+  have hDivEq3 : (a' : F) / (c' : F) = t := hDivEq
+  have hcNe0 : (c' : F) ≠ 0 := by exact_mod_cast hc0
+  have haEq : (a' : F) = t * c' := by rw [← hDivEq3]; field_simp
   have hle : Ideal.span {c'} ≤ Ideal.span {a', c'} := Ideal.span_mono (by simp)
   obtain ⟨J, hSpanEq⟩ := (Ideal.dvd_iff_le).2 hle
   have hSpanNeBot : Ideal.span {c'} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
@@ -85,7 +85,7 @@ theorem denominator_norm_prod_le_exp_height (S : Finset (HeightOneSpectrum (𝓞
   have hPairNeBot : Ideal.span {a', c'} ≠ ⊥ := by intro h; rw [h, Ideal.bot_mul] at hSpanEq; exact hSpanNeBot hSpanEq
   have key : (S.inf fun v => v.asIdeal ^ denominatorExponent5 v t) = ∏ v ∈ S, v.asIdeal ^ denominatorExponent5 v t :=
     HeightOneSpectrum.inf_pow_eq_prod S (fun v => denominatorExponent5 v t) (fun v => v) (fun _ _ _ _ h => h)
-  have hUpper6 : J ≤ ∏ v ∈ S, v.asIdeal ^ denominatorExponent5 v t := by
+  have hJLeProd : J ≤ ∏ v ∈ S, v.asIdeal ^ denominatorExponent5 v t := by
     rw [← key]
     refine Finset.le_inf fun v _ y hy => mem_ideal_pow_of_mul_integral ht ?_
     have hmem : a' * y ∈ Ideal.span {c'} := by
@@ -93,16 +93,16 @@ theorem denominator_norm_prod_le_exp_height (S : Finset (HeightOneSpectrum (𝓞
     obtain ⟨z, hz⟩ := Ideal.mem_span_singleton'.1 hmem
     have hz' : (z : F) * c' = a' * y := by exact_mod_cast congrArg (fun r : 𝓞 F => (r : F)) hz
     have hzt : t * (y : F) = z := by
-      apply mul_right_cancel₀ hcPrimeNeZero; rw [hz', hPowAux4]; ring
+      apply mul_right_cancel₀ hcNe0; rw [hz', haEq]; ring
     rw [hzt]; exact HeightOneSpectrum.valuation_le_one (K := F) v z
   have hJNormNe : Ideal.absNorm J ≠ 0 := fun h => hJNe (Ideal.absNorm_eq_zero_iff.1 h)
-  have hdvd := Ideal.absNorm_dvd_absNorm_of_le hUpper6
+  have hdvd := Ideal.absNorm_dvd_absNorm_of_le hJLeProd
   rw [map_prod] at hdvd
   simp only [map_pow] at hdvd
   have hle' : ((∏ v ∈ S, Ideal.absNorm v.asIdeal ^ denominatorExponent5 v t : ℕ) : ℝ) ≤ Ideal.absNorm J := by
     exact_mod_cast Nat.le_of_dvd (Nat.pos_of_ne_zero hJNormNe) hdvd
   refine hle'.trans (le_of_eq ?_)
-  have hJNormPos : (0 : ℝ) < (Ideal.absNorm J : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hJNormNe
+  have hNormPos : (0 : ℝ) < (Ideal.absNorm J : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hJNormNe
   have hNormPairPos : (0 : ℝ) < (Ideal.absNorm (Ideal.span {a', c'}) : ℝ) := by
     have : Ideal.absNorm (Ideal.span {a', c'}) ≠ 0 := fun h => hPairNeBot (Ideal.absNorm_eq_zero_iff.1 h)
     exact_mod_cast Nat.pos_of_ne_zero this
@@ -113,11 +113,11 @@ theorem denominator_norm_prod_le_exp_height (S : Finset (HeightOneSpectrum (𝓞
       rw [hSpanEq, map_mul, Nat.cast_mul]
     rw [Ideal.absNorm_span_singleton] at h1
     unfold ArithmeticCore.F.logNorm2
-    rw [← Real.log_mul hNormPairPos.ne' hJNormPos.ne', ← h1]
+    rw [← Real.log_mul hNormPairPos.ne' hNormPos.ne', ← h1]
     simp [Nat.cast_natAbs, Int.cast_abs]
-  have hOneLeF := ArithmeticCore.F.height_norm_formula F a' c' hc0
-  rw [hUnitRelation, hnorm] at hOneLeF
-  rw [← Real.exp_log hJNormPos]; congr 1; linarith
+  have hNormFact := ArithmeticCore.F.height_norm_formula F a' c' hc0
+  rw [hDivEq3, hnorm] at hNormFact
+  rw [← Real.exp_log hNormPos]; congr 1; linarith
 
 theorem rounded_ideal_norm_pow_le (S : Finset (HeightOneSpectrum (𝓞 F))) (t : F) (m : ℕ) :
     Ideal.absNorm (∏ v ∈ S, v.asIdeal ^ ((denominatorExponent5 v t + m - 1) / m)) ^ m ≤
@@ -131,21 +131,21 @@ theorem rounded_ideal_norm_pow_le (S : Finset (HeightOneSpectrum (𝓞 F))) (t :
 
 theorem log_norm_eq_sum_infinite_places {y : 𝓞 F} (hy : y ≠ 0) :
     ArithmeticCore.F.logNorm2 y = ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w (y : F)) := by
-  have point_count_hypotheses_is_formula : (y : F) ≠ 0 := by exact_mod_cast hy
+  have hyNe0 : (y : F) ≠ 0 := by exact_mod_cast hy
   unfold ArithmeticCore.F.logNorm2
   have h1 := InfinitePlace.prod_eq_abs_norm (y : F)
   have h2 : ((Algebra.norm ℤ y : ℤ) : ℚ) = Algebra.norm ℚ (y : F) := Algebra.coe_norm_int y
   have h3 : |((Algebra.norm ℤ y : ℤ) : ℝ)| = ∏ w : InfinitePlace F, w (y : F) ^ w.mult := by
     rw [h1, ← h2]; push_cast; rfl
-  rw [h3, Real.log_prod (fun w _ => (pow_pos (InfinitePlace.pos_iff.2 point_count_hypotheses_is_formula) _).ne')]
+  rw [h3, Real.log_prod (fun w _ => (pow_pos (InfinitePlace.pos_iff.2 hyNe0) _).ne')]
   exact Finset.sum_congr rfl fun w _ => Real.log_pow _ _
 
 theorem factorization_terms_le_cube {d m : ℝ} (hd : 1 ≤ d) (hm : 1 ≤ m) :
     2 * m * d ≤ (10 * m * d) ^ 3 ∧ 2 * m * ((d + 2) ^ 2 + 2 * d + 4) ≤ (10 * m * d) ^ 3 ∧
       2 * m * ((d + 2) ^ 2 + 1) ≤ (10 * m * d) ^ 3 := by
-  have hCubeLe : m ≤ m ^ 3 := by simpa using pow_le_pow_right₀ hm (show 1 ≤ 3 by norm_num)
+  have hmLeCube : m ≤ m ^ 3 := by simpa using pow_le_pow_right₀ hm (show 1 ≤ 3 by norm_num)
   have hDSqLeCube : d ^ 2 ≤ d ^ 3 := pow_le_pow_right₀ hd (by norm_num)
-  have hMulLe : m * d ^ 2 ≤ m ^ 3 * d ^ 3 := mul_le_mul hCubeLe hDSqLeCube (by positivity) (by positivity)
+  have hmdLe : m * d ^ 2 ≤ m ^ 3 * d ^ 3 := mul_le_mul hmLeCube hDSqLeCube (by positivity) (by positivity)
   have h1 : (d + 2) ^ 2 + 2 * d + 4 ≤ 15 * d ^ 2 := by nlinarith
   have h2 : 2 * m * ((d + 2) ^ 2 + 2 * d + 4) ≤ 30 * (m * d ^ 2) := by nlinarith
   have h3 : (10 * m * d) ^ 3 = 1000 * (m ^ 3 * d ^ 3) := by ring
@@ -164,40 +164,40 @@ theorem exists_point_of_bounded {S : Finset (HeightOneSpectrum (𝓞 F))} {t : F
   have hmPos : (0 : ℝ) < m := by linarith
   have hm0 : (m : ℝ) ≠ 0 := hmPos.ne'
   have hD : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
-  have hSigma : 0 ≤ ∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal : ℝ) :=
+  have hLogSumNonneg10 : 0 ≤ ∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal : ℝ) :=
     Finset.sum_nonneg fun v _ => Real.log_natCast_nonneg _
-  obtain ⟨σ, hSigmaDef⟩ : ∃ σ, ∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal : ℝ) = σ := ⟨_, rfl⟩
-  rw [hSigmaDef] at hSigma hY
-  have hLD : ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F = 1 + Real.log |(discr F : ℝ)| := rfl
-  have hOff2 : ∀ a : ℝ, ∑ w : InfinitePlace F, (w.mult : ℝ) * a = (finrank ℚ F : ℝ) * a := fun a => by
+  obtain ⟨σ, hSigmaEq⟩ : ∃ σ, ∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal : ℝ) = σ := ⟨_, rfl⟩
+  rw [hSigmaEq] at hLogSumNonneg10 hY
+  have hLDEq : ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F = 1 + Real.log |(discr F : ℝ)| := rfl
+  have hSumMult8 : ∀ a : ℝ, ∑ w : InfinitePlace F, (w.mult : ℝ) * a = (finrank ℚ F : ℝ) * a := fun a => by
     rw [← Finset.sum_mul, ← Nat.cast_sum, InfinitePlace.sum_mult_eq]
   have hfin := denominator_norm_prod_le_exp_height S hScalarCondition
   obtain ⟨Λ, hΛ⟩ : ∃ Λ, ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (max 1 (w t)) = Λ := ⟨_, rfl⟩
   rw [hΛ] at hfin
   obtain ⟨L, hL⟩ : ∃ L, StatementData.ht t + 2 * m * Y = L := ⟨_, rfl⟩
-  have hAbsNLe : ∀ v : HeightOneSpectrum (𝓞 F), Ideal.absNorm v.asIdeal ≠ 0 := fun v h0 =>
+  have hAbsNormNe : ∀ v : HeightOneSpectrum (𝓞 F), Ideal.absNorm v.asIdeal ≠ 0 := fun v h0 =>
     v.ne_bot (Ideal.absNorm_eq_zero_iff.1 h0)
   obtain ⟨b, hbDef⟩ : ∃ b : Ideal (𝓞 F), ∏ v ∈ S, v.asIdeal ^ ((denominatorExponent5 v t + m - 1) / m) = b := ⟨_, rfl⟩
-  have hSizeEq2 := rounded_ideal_norm_pow_le S t m
-  rw [hbDef] at hSizeEq2
-  have hNormAux8 : Ideal.absNorm b ≠ 0 := by
+  have hNormProd := rounded_ideal_norm_pow_le S t m
+  rw [hbDef] at hNormProd
+  have hAbsNormB : Ideal.absNorm b ≠ 0 := by
     rw [← hbDef, map_prod]
-    exact Finset.prod_ne_zero_iff.2 fun v _ => by rw [map_pow]; exact pow_ne_zero _ (hAbsNLe v)
-  have hb : b ≠ ⊥ := fun h0 => hNormAux8 (Ideal.absNorm_eq_zero_iff.2 h0)
+    exact Finset.prod_ne_zero_iff.2 fun v _ => by rw [map_pow]; exact pow_ne_zero _ (hAbsNormNe v)
+  have hb : b ≠ ⊥ := fun h0 => hAbsNormB (Ideal.absNorm_eq_zero_iff.2 h0)
   have hQ : ((∏ v ∈ S, Ideal.absNorm v.asIdeal : ℕ) : ℝ) = Real.exp σ := by
-    rw [← hSigmaDef, Real.exp_sum, Nat.cast_prod]
+    rw [← hSigmaEq, Real.exp_sum, Nat.cast_prod]
     exact Finset.prod_congr rfl fun v _ =>
-      (Real.exp_log (by exact_mod_cast Nat.pos_of_ne_zero (hAbsNLe v))).symm
+      (Real.exp_log (by exact_mod_cast Nat.pos_of_ne_zero (hAbsNormNe v))).symm
   have hNormPowLe : (Ideal.absNorm b : ℝ) ^ m ≤ Real.exp ((finrank ℚ F : ℝ) * StatementData.ht t - Λ + m * σ) := by
     have h1 : ((Ideal.absNorm b ^ m : ℕ) : ℝ) ≤
         ((∏ v ∈ S, Ideal.absNorm v.asIdeal ^ denominatorExponent5 v t : ℕ) : ℝ) *
           ((∏ v ∈ S, Ideal.absNorm v.asIdeal : ℕ) : ℝ) ^ m := by
-      exact_mod_cast hSizeEq2
+      exact_mod_cast hNormProd
     rw [Nat.cast_pow, hQ, ← Real.exp_nat_mul] at h1
     calc (Ideal.absNorm b : ℝ) ^ m ≤ _ := h1
       _ ≤ Real.exp ((finrank ℚ F : ℝ) * StatementData.ht t - Λ) * Real.exp (m * σ) := by gcongr
       _ = _ := by rw [← Real.exp_add]
-  have hNormLe19 : (Ideal.absNorm b : ℝ) ≤ Real.exp (((finrank ℚ F : ℝ) * StatementData.ht t - Λ) / m + σ) := by
+  have hNormLe : (Ideal.absNorm b : ℝ) ≤ Real.exp (((finrank ℚ F : ℝ) * StatementData.ht t - Λ) / m + σ) := by
     have e1 : Real.exp (((finrank ℚ F : ℝ) * StatementData.ht t - Λ) / m + σ) ^ m =
         Real.exp ((finrank ℚ F : ℝ) * StatementData.ht t - Λ + m * σ) := by
       rw [← Real.exp_nat_mul, mul_add, mul_div_cancel₀ _ hm0]
@@ -205,7 +205,7 @@ theorem exists_point_of_bounded {S : Finset (HeightOneSpectrum (𝓞 F))} {t : F
     rw [e1]; exact hNormPowLe
   obtain ⟨T, hT⟩ : ∃ T : InfinitePlace F → ℝ,
       T = fun w => Real.exp (-ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + (L - Real.log (max 1 (w t))) / m) := ⟨_, rfl⟩
-  have hCompare : (Ideal.absNorm b : ℝ) ≤ ∏ w, T w ^ w.mult := by
+  have hNormLeProd : (Ideal.absNorm b : ℝ) ≤ ∏ w, T w ^ w.mult := by
     have e2 : ∏ w, T w ^ w.mult =
         Real.exp (-((finrank ℚ F : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) + ((finrank ℚ F : ℝ) * L - Λ) / m) := by
       rw [hT]
@@ -215,22 +215,22 @@ theorem exists_point_of_bounded {S : Finset (HeightOneSpectrum (𝓞 F))} {t : F
       have : ∀ w : InfinitePlace F, (w.mult : ℝ) * (-ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + (L - Real.log (max 1 (w t))) / m) =
           (w.mult : ℝ) * (-ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + L / m) - (w.mult : ℝ) * Real.log (max 1 (w t)) / m :=
         fun w => by ring
-      rw [Finset.sum_congr rfl fun w _ => this w, Finset.sum_sub_distrib, hOff2, ← Finset.sum_div, hΛ]
+      rw [Finset.sum_congr rfl fun w _ => this w, Finset.sum_sub_distrib, hSumMult8, ← Finset.sum_div, hΛ]
       ring
     rw [e2]
-    refine hNormLe19.trans (Real.exp_le_exp.2 ?_)
-    have e3 : ((finrank ℚ F : ℝ) * L - Λ) / m - ((finrank ℚ F : ℝ) * StatementData.ht t - Λ) / m =
+    refine hNormLe.trans (Real.exp_le_exp.2 ?_)
+    have hDiffEq : ((finrank ℚ F : ℝ) * L - Λ) / m - ((finrank ℚ F : ℝ) * StatementData.ht t - Λ) / m =
         2 * (finrank ℚ F : ℝ) * Y := by
       rw [← hL]; field_simp; ring
-    have k1_2 : σ ≤ (finrank ℚ F : ℝ) * σ := le_mul_of_one_le_left hSigma hTranslatedDist
-    have k2 : (finrank ℚ F : ℝ) * (ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + σ) ≤ (finrank ℚ F : ℝ) * Y :=
-      mul_le_mul_of_nonneg_left (by rw [hLD]; linarith) (by linarith)
-    have hLower8 : 0 ≤ (finrank ℚ F : ℝ) * Y := mul_nonneg (by linarith) (by linarith [Real.log_nonneg hD])
+    have hSigmaLe : σ ≤ (finrank ℚ F : ℝ) * σ := le_mul_of_one_le_left hLogSumNonneg10 hTranslatedDist
+    have hScaledLe : (finrank ℚ F : ℝ) * (ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + σ) ≤ (finrank ℚ F : ℝ) * Y :=
+      mul_le_mul_of_nonneg_left (by rw [hLDEq]; linarith) (by linarith)
+    have hScaledNonneg : 0 ≤ (finrank ℚ F : ℝ) * Y := mul_nonneg (by linarith) (by linarith [Real.log_nonneg hD])
     linarith
-  obtain ⟨u, hUpperBound7, hu0, huw⟩ :=
-    ArithmeticCore.F.minkowski_small_ideal_element F b hb T (fun w => by rw [hT]; exact Real.exp_pos _) hCompare
-  rw [← hbDef] at hUpperBound7
-  obtain ⟨x, hx⟩ := exists_mul_pow_integral hm hS hUpperBound7
+  obtain ⟨u, huMem, hu0, huw⟩ :=
+    ArithmeticCore.F.minkowski_small_ideal_element F b hb T (fun w => by rw [hT]; exact Real.exp_pos _) hNormLeProd
+  rw [← hbDef] at huMem
+  obtain ⟨x, hx⟩ := exists_mul_pow_integral hm hS huMem
   refine ⟨x, u, hu0, hx, fun w => ?_⟩
   have hw := huw w
   rw [hT] at hw
@@ -241,12 +241,12 @@ theorem exists_point_of_bounded {S : Finset (HeightOneSpectrum (𝓞 F))} {t : F
         pow_le_pow_left₀ (w.1.nonneg _) hw m
     _ = Real.exp (L - Real.log (max 1 (w t))) := by rw [← Real.exp_nat_mul, mul_div_cancel₀ _ hm0]
 
-theorem span_norm_and_logNorm_bounds {t : F} {m : ℕ} {L : ℝ} (hSq : ∀ w : InfinitePlace F, 1 / 2 ≤ w t) (hScalarCondition : t ≠ 0)
+theorem span_norm_and_logNorm_bounds {t : F} {m : ℕ} {L : ℝ} (hHalfLe4 : ∀ w : InfinitePlace F, 1 / 2 ≤ w t) (hScalarCondition : t ≠ 0)
     {x u : 𝓞 F} (hu0 : u ≠ 0) (hx : (x : F) = t * (u : F) ^ m)
     (hPlaceBound9 : ∀ w : InfinitePlace F, w ((u : F) ^ m) ≤ Real.exp (L - Real.log (max 1 (w t)))) :
     Real.log (Ideal.absNorm (Ideal.span {x, u ^ m}) : ℝ) ≤ finrank ℚ F * (L - StatementData.ht t) ∧
       (finrank ℚ F : ℝ) * StatementData.ht t - finrank ℚ F ≤ ArithmeticCore.F.logNorm2 x := by
-  have hOff2 : ∀ a : ℝ, ∑ w : InfinitePlace F, (w.mult : ℝ) * a = (finrank ℚ F : ℝ) * a := fun a => by
+  have hSumMult8 : ∀ a : ℝ, ∑ w : InfinitePlace F, (w.mult : ℝ) * a = (finrank ℚ F : ℝ) * a := fun a => by
     rw [← Finset.sum_mul, ← Nat.cast_sum, InfinitePlace.sum_mult_eq]
   have huF : (u : F) ≠ 0 := by exact_mod_cast hu0
   have hxF : (x : F) ≠ 0 := by rw [hx]; exact mul_ne_zero hScalarCondition (pow_ne_zero _ huF)
@@ -258,18 +258,18 @@ theorem span_norm_and_logNorm_bounds {t : F} {m : ℕ} {L : ℝ} (hSq : ∀ w : 
   have hxt : (x : F) / ((u ^ m : 𝓞 F) : F) = t := by rw [hum, hx]; field_simp
   rw [hxt, hΛ] at hfr
   have hUPowBound : ArithmeticCore.F.logNorm2 (u ^ m) ≤ (finrank ℚ F : ℝ) * L - Λ := by
-    rw [log_norm_eq_sum_infinite_places hUPowNe, ← hΛ, ← hOff2 L, ← Finset.sum_sub_distrib]
+    rw [log_norm_eq_sum_infinite_places hUPowNe, ← hΛ, ← hSumMult8 L, ← Finset.sum_sub_distrib]
     refine Finset.sum_le_sum fun w _ => ?_
     rw [← mul_sub]
     refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
     rw [hum, Real.log_le_iff_le_exp (InfinitePlace.pos_iff.2 (pow_ne_zero _ huF))]
     exact hPlaceBound9 w
-  have hNonneg : Ideal.span {x, u ^ m} ≠ ⊥ := by
+  have hSpanNe3 : Ideal.span {x, u ^ m} ≠ ⊥ := by
     intro h0
     have : x ∈ Ideal.span {x, u ^ m} := Ideal.subset_span (by simp)
     rw [h0, Ideal.mem_bot] at this; exact hx0 this
   have hLogNormNonneg4 : 0 ≤ Real.log (Ideal.absNorm (Ideal.span {x, u ^ m}) : ℝ) := Real.log_natCast_nonneg _
-  have hLogUpper5 : ArithmeticCore.F.logNorm2 x =
+  have hLogNormEq : ArithmeticCore.F.logNorm2 x =
       ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w t) + ArithmeticCore.F.logNorm2 (u ^ m) := by
     rw [log_norm_eq_sum_infinite_places hx0, log_norm_eq_sum_infinite_places hUPowNe, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun w _ => ?_
@@ -283,12 +283,12 @@ theorem span_norm_and_logNorm_bounds {t : F} {m : ℕ} {L : ℝ} (hSq : ∀ w : 
     rcases le_total 1 (w t) with h1 | h1
     · rw [max_eq_right h1]; linarith
     · rw [max_eq_left h1, Real.log_one, sub_zero]
-      have h4 := Real.log_le_log (by norm_num) (hSq w)
+      have h4 := Real.log_le_log (by norm_num) (hHalfLe4 w)
       have h2 : Real.log (1 / 2 : ℝ) = -Real.log 2 := by rw [one_div, Real.log_inv]
       have h3 : Real.log 2 ≤ 1 := by
         have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num); linarith
       linarith
-  rw [hOff2, Finset.sum_sub_distrib, hΛ] at hs
+  rw [hSumMult8, Finset.sum_sub_distrib, hΛ] at hs
   constructor
   · rw [mul_sub]; linarith
   · linarith
@@ -297,30 +297,30 @@ end Construction3
 
 open Construction3 in
 theorem factorization_data_exists : Construction3 := by
-  intro d m F _ _ S t Y hd hm hSq hS hY
+  intro d m F _ _ S t Y hd hm hHalfLe4 hS hY
   subst hd
   have hTranslatedDist : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast (Module.finrank_pos : 0 < finrank ℚ F)
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hmPos : (0 : ℝ) < m := by linarith
   have hm0 : (m : ℝ) ≠ 0 := hmPos.ne'
-  have hPlaceLower : ∀ w : InfinitePlace F, 1 / 2 ≤ w t := fun w => by
-    have := hSq w.embedding; rwa [w.norm_embedding_eq] at this
+  have hHalfLe : ∀ w : InfinitePlace F, 1 / 2 ≤ w t := fun w => by
+    have := hHalfLe4 w.embedding; rwa [w.norm_embedding_eq] at this
   have hScalarCondition : t ≠ 0 := by
     intro h0
-    have := hPlaceLower (inferInstance : Nonempty (InfinitePlace F)).some
+    have := hHalfLe (inferInstance : Nonempty (InfinitePlace F)).some
     rw [h0, map_zero] at this; norm_num at this
   have hD : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
   have hl : 0 ≤ Real.log |(discr F : ℝ)| := Real.log_nonneg hD
-  have hSigma : 0 ≤ ∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal : ℝ) :=
+  have hLogSumNonneg10 : 0 ≤ ∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal : ℝ) :=
     Finset.sum_nonneg fun v _ => Real.log_natCast_nonneg _
-  have hYBound : 1 + Real.log |(discr F : ℝ)| ≤ Y := by linarith
-  have hCCondition : 0 ≤ Y := by linarith
+  have hLogDiscLe : 1 + Real.log |(discr F : ℝ)| ≤ Y := by linarith
+  have hYNonneg : 0 ≤ Y := by linarith
   have hh : 0 ≤ StatementData.ht t := div_nonneg (Height.zero_le_logHeight₁ t) (Nat.cast_nonneg _)
   obtain ⟨x, u, hu0, hx, hPlaceBound9⟩ := exists_point_of_bounded hScalarCondition hm hS hY
-  obtain ⟨hLogNonneg44, hGramLower2⟩ := span_norm_and_logNorm_bounds hPlaceLower hScalarCondition hu0 hx hPlaceBound9
+  obtain ⟨hSpanNorm, hLogNormBound⟩ := span_norm_and_logNorm_bounds hHalfLe hScalarCondition hu0 hx hPlaceBound9
   obtain ⟨L, hL⟩ : ∃ L, StatementData.ht t + 2 * m * Y = L := ⟨_, rfl⟩
-  rw [hL] at hPlaceBound9 hLogNonneg44
-  have hLBound : 0 ≤ L := by rw [← hL]; positivity
+  rw [hL] at hPlaceBound9 hSpanNorm
+  have hLNonneg : 0 ≤ L := by rw [← hL]; positivity
   have huF : (u : F) ≠ 0 := by exact_mod_cast hu0
   have hxF : (x : F) ≠ 0 := by rw [hx]; exact mul_ne_zero hScalarCondition (pow_ne_zero _ huF)
   have hx0 : x ≠ 0 := fun h0 => hxF (by rw [h0]; rfl)
@@ -331,79 +331,79 @@ theorem factorization_data_exists : Construction3 := by
     calc w t * w ((u : F) ^ m) ≤ Real.exp (Real.log (max 1 (w t))) * Real.exp (L - Real.log (max 1 (w t))) :=
           mul_le_mul hwt (hPlaceBound9 w) (w.1.nonneg _) (Real.exp_pos _).le
       _ = Real.exp L := by rw [← Real.exp_add]; congr 1; ring
-  have hXLogHouse : ArithmeticCore.HeightElimination.logHouse x ≤ L := ArithmeticCore.F.logHouse_le_of_places_le x L hLBound hwx
+  have hHouseX : ArithmeticCore.HeightElimination.logHouse x ≤ L := ArithmeticCore.F.logHouse_le_of_places_le x L hLNonneg hwx
   have hwu : ∀ w : InfinitePlace F, w (u : F) ≤ Real.exp (L / m) := fun w => by
     have h1 : w (u : F) ^ m ≤ Real.exp (L / m) ^ m := by
       rw [← map_pow, ← Real.exp_nat_mul, mul_div_cancel₀ _ hm0]
       refine (hPlaceBound9 w).trans (Real.exp_le_exp.2 ?_)
       linarith [Real.log_nonneg (le_max_left 1 (w t))]
     exact (pow_le_pow_iff_left₀ (w.1.nonneg _) (Real.exp_pos _).le (by omega : m ≠ 0)).1 h1
-  have hHeightUpper2 : ArithmeticCore.HeightElimination.logHouse u ≤ L / m := ArithmeticCore.F.logHouse_le_of_places_le u _ (div_nonneg hLBound hmPos.le) hwu
+  have hHouseU : ArithmeticCore.HeightElimination.logHouse u ≤ L / m := ArithmeticCore.F.logHouse_le_of_places_le u _ (div_nonneg hLNonneg hmPos.le) hwu
   have hULogHouse : (m : ℝ) * ArithmeticCore.HeightElimination.logHouse u ≤ L := by
-    have := mul_le_mul_of_nonneg_left hHeightUpper2 hmPos.le
+    have := mul_le_mul_of_nonneg_left hHouseU hmPos.le
     rwa [mul_div_cancel₀ _ hm0] at this
-  obtain ⟨hEstimate14, hNonneg⟩ : ∃ hEstimate14 : Ideal (𝓞 F), Ideal.span {x, u ^ m} = hEstimate14 := ⟨_, rfl⟩
-  rw [hNonneg] at hLogNonneg44
-  have hIdealNe : hEstimate14 ≠ ⊥ := by
+  obtain ⟨spanIdeal, hSpanNe3⟩ : ∃ spanIdeal : Ideal (𝓞 F), Ideal.span {x, u ^ m} = spanIdeal := ⟨_, rfl⟩
+  rw [hSpanNe3] at hSpanNorm
+  have hIdealNe : spanIdeal ≠ ⊥ := by
     intro h0
-    have : x ∈ hEstimate14 := hNonneg ▸ Ideal.subset_span (by simp)
+    have : x ∈ spanIdeal := hSpanNe3 ▸ Ideal.subset_span (by simp)
     rw [h0, Ideal.mem_bot] at this; exact hx0 this
-  have hIdealNormNe : Ideal.absNorm hEstimate14 ≠ 0 := fun h0 => hIdealNe (Ideal.absNorm_eq_zero_iff.1 h0)
-  have hIdealNormPos2 : (0 : ℝ) < Ideal.absNorm hEstimate14 := by exact_mod_cast Nat.pos_of_ne_zero hIdealNormNe
-  have hLogIdealNorm : Real.log (Ideal.absNorm hEstimate14 : ℝ) ≤ 2 * m * (finrank ℚ F : ℝ) * Y := by
+  have hIdealNormNe : Ideal.absNorm spanIdeal ≠ 0 := fun h0 => hIdealNe (Ideal.absNorm_eq_zero_iff.1 h0)
+  have hIdealNormPos2 : (0 : ℝ) < Ideal.absNorm spanIdeal := by exact_mod_cast Nat.pos_of_ne_zero hIdealNormNe
+  have hLogIdealNorm : Real.log (Ideal.absNorm spanIdeal : ℝ) ≤ 2 * m * (finrank ℚ F : ℝ) * Y := by
     have e : (finrank ℚ F : ℝ) * (L - StatementData.ht t) = 2 * m * (finrank ℚ F : ℝ) * Y := by rw [← hL]; ring
     linarith
-  have hNormCastEq : (((Ideal.absNorm hEstimate14 : ℕ) : 𝓞 F) : F) = ((Ideal.absNorm hEstimate14 : ℤ) : F) := by push_cast; rfl
-  have hHouseNorm2 : house ((((Ideal.absNorm hEstimate14 : ℕ) : 𝓞 F)) : F) = Ideal.absNorm hEstimate14 := by
+  have hNormCastEq : (((Ideal.absNorm spanIdeal : ℕ) : 𝓞 F) : F) = ((Ideal.absNorm spanIdeal : ℤ) : F) := by push_cast; rfl
+  have hHouseNorm2 : house ((((Ideal.absNorm spanIdeal : ℕ) : 𝓞 F)) : F) = Ideal.absNorm spanIdeal := by
     rw [hNormCastEq, house_intCast]; simp
-  have hmem : ((Ideal.absNorm hEstimate14 : ℕ) : 𝓞 F) ∈ Ideal.span {u, x} := by
-    have h1 : hEstimate14 ≤ Ideal.span {u, x} := by
-      rw [← hNonneg, Ideal.span_le]
+  have hmem : ((Ideal.absNorm spanIdeal : ℕ) : 𝓞 F) ∈ Ideal.span {u, x} := by
+    have h1 : spanIdeal ≤ Ideal.span {u, x} := by
+      rw [← hSpanNe3, Ideal.span_le]
       intro z hz
       rcases hz with rfl | hz
       · exact Ideal.subset_span (by simp)
       · rw [Set.mem_singleton_iff] at hz; rw [hz]
         exact Ideal.pow_mem_of_mem _ (Ideal.subset_span (by simp)) m (by omega)
-    exact h1 (Ideal.absNorm_mem hEstimate14)
-  have hApproachValue : Y ≤ m * Y := le_mul_of_one_le_left hCCondition hm1
-  have hYAux : 1 + Real.log |(discr F : ℝ)| ≤ 2 * m * Y := by linarith
+    exact h1 (Ideal.absNorm_mem spanIdeal)
+  have hYLe : Y ≤ m * Y := le_mul_of_one_le_left hYNonneg hm1
+  have hDiscLeTwoMY : 1 + Real.log |(discr F : ℝ)| ≤ 2 * m * Y := by linarith
   have hxh : house (x : F) ≤ Real.exp (StatementData.ht t + 2 * m * Y) :=
     (ArithmeticCore.D.IntegralRootLifting.house_le_exp_log_house x).trans (Real.exp_le_exp.2 (by linarith))
-  have hEvalZero5 : house (u : F) ≤ Real.exp (StatementData.ht t + 2 * (2 * m * Y)) := by
+  have hHouseUExp : house (u : F) ≤ Real.exp (StatementData.ht t + 2 * (2 * m * Y)) := by
     refine (ArithmeticCore.D.IntegralRootLifting.house_le_exp_log_house u).trans (Real.exp_le_exp.2 ?_)
-    have hEstimate12 : L / m = StatementData.ht t / m + 2 * Y := by rw [← hL]; field_simp
-    have hRelBound : StatementData.ht t / m ≤ StatementData.ht t := div_le_self hh hm1
+    have hLDivEq : L / m = StatementData.ht t / m + 2 * Y := by rw [← hL]; field_simp
+    have hHtDivLe : StatementData.ht t / m ≤ StatementData.ht t := div_le_self hh hm1
     linarith
-  have hDecomp3 : house (((Ideal.absNorm hEstimate14 : ℕ) : 𝓞 F) : F) ≤ Real.exp (finrank ℚ F * (2 * m * Y)) := by
+  have hHouseNorm : house (((Ideal.absNorm spanIdeal : ℕ) : 𝓞 F) : F) ≤ Real.exp (finrank ℚ F * (2 * m * Y)) := by
     rw [hHouseNorm2, ← Real.exp_log hIdealNormPos2]
     refine Real.exp_le_exp.2 ?_
     have e : (finrank ℚ F : ℝ) * (2 * m * Y) = 2 * m * (finrank ℚ F : ℝ) * Y := by ring
     linarith
-  have hAlgNormPos : (0 : ℝ) < |((Algebra.norm ℤ x : ℤ) : ℝ)| :=
+  have hNormAbsPos : (0 : ℝ) < |((Algebra.norm ℤ x : ℤ) : ℝ)| :=
     abs_pos.2 (by exact_mod_cast Algebra.norm_ne_zero_iff.2 hx0)
-  have hMulX : Real.exp (finrank ℚ F * StatementData.ht t - finrank ℚ F) ≤ |((Algebra.norm ℤ x : ℤ) : ℝ)| := by
-    rw [← Real.exp_log hAlgNormPos]; exact Real.exp_le_exp.2 (by unfold ArithmeticCore.F.logNorm2 at hGramLower2; linarith)
-  have hLogHeight2 : ArithmeticCore.F.logNorm2 x ≤ ArithmeticCore.integerLogHeight (Algebra.norm ℤ x) := by
-    unfold ArithmeticCore.F.logNorm2 ArithmeticCore.integerLogHeight; exact Real.log_le_log hAlgNormPos (le_max_right _ _)
-  obtain ⟨u₁, secondVolume, hrel, hu₂, hu₁⟩ :=
-    ArithmeticCore.D.IntegralRootLifting.exists_bounded_ideal_representation x u _ hx0 hh hYAux hxh hEvalZero5 hDecomp3 hMulX hmem
-  obtain ⟨c1, c2, finiteness_branch_of_auxiliary_results⟩ := factorization_terms_le_cube hTranslatedDist hm1
-  have hLogNormAux : ArithmeticCore.HeightElimination.logHouse ((Ideal.absNorm hEstimate14 : ℕ) : 𝓞 F) = Real.log (Ideal.absNorm hEstimate14 : ℝ) := by
+  have hNormLower : Real.exp (finrank ℚ F * StatementData.ht t - finrank ℚ F) ≤ |((Algebra.norm ℤ x : ℤ) : ℝ)| := by
+    rw [← Real.exp_log hNormAbsPos]; exact Real.exp_le_exp.2 (by unfold ArithmeticCore.F.logNorm2 at hLogNormBound; linarith)
+  have hLogNormLe : ArithmeticCore.F.logNorm2 x ≤ ArithmeticCore.integerLogHeight (Algebra.norm ℤ x) := by
+    unfold ArithmeticCore.F.logNorm2 ArithmeticCore.integerLogHeight; exact Real.log_le_log hNormAbsPos (le_max_right _ _)
+  obtain ⟨u₁, hu1Mem, hrel, hu₂, hu₁⟩ :=
+    ArithmeticCore.D.IntegralRootLifting.exists_bounded_ideal_representation x u _ hx0 hh hDiscLeTwoMY hxh hHouseUExp hHouseNorm hNormLower hmem
+  obtain ⟨c1, c2, hConsts⟩ := factorization_terms_le_cube hTranslatedDist hm1
+  have hHouseNormEq : ArithmeticCore.HeightElimination.logHouse ((Ideal.absNorm spanIdeal : ℕ) : 𝓞 F) = Real.log (Ideal.absNorm spanIdeal : ℝ) := by
     unfold ArithmeticCore.HeightElimination.logHouse
     rw [hHouseNorm2, max_eq_right (by exact_mod_cast Nat.one_le_iff_ne_zero.2 hIdealNormNe)]
   have hb1 : 2 * m * Y ≤ (10 * m * (finrank ℚ F : ℝ)) ^ 3 * Y := by
     have : 2 * (m : ℝ) ≤ 2 * m * finrank ℚ F := le_mul_of_one_le_right (by positivity) hTranslatedDist
-    exact mul_le_mul_of_nonneg_right (this.trans c1) hCCondition
+    exact mul_le_mul_of_nonneg_right (this.trans c1) hYNonneg
   have hb2 : (((finrank ℚ F : ℝ) + 2) ^ 2 + 2 * finrank ℚ F + 4) * (2 * m * Y) ≤
       (10 * m * (finrank ℚ F : ℝ)) ^ 3 * Y := by
-    have := mul_le_mul_of_nonneg_right c2 hCCondition; linarith
-  have hBBound : (((finrank ℚ F : ℝ) + 2) ^ 2 + 1) * (2 * m * Y) ≤ (10 * m * (finrank ℚ F : ℝ)) ^ 3 * Y := by
-    have := mul_le_mul_of_nonneg_right finiteness_branch_of_auxiliary_results hCCondition; linarith
-  have hProductEstimate : 2 * m * (finrank ℚ F : ℝ) * Y ≤ (10 * m * (finrank ℚ F : ℝ)) ^ 3 * Y :=
-    mul_le_mul_of_nonneg_right c1 hCCondition
-  have hkBound6 : 0 ≤ (((finrank ℚ F : ℝ) + 2) ^ 2 + 2 * finrank ℚ F + 4) * (2 * m * Y) := by positivity
-  have hKCube : 0 ≤ (((finrank ℚ F : ℝ) + 2) ^ 2 + 1) * (2 * m * Y) := by positivity
-  refine ⟨x, u, u₁, secondVolume, ((Ideal.absNorm hEstimate14 : ℕ) : 𝓞 F), hx, hx0, hu0, ?_, hrel.symm, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    have := mul_le_mul_of_nonneg_right c2 hYNonneg; linarith
+  have hCoeffLe : (((finrank ℚ F : ℝ) + 2) ^ 2 + 1) * (2 * m * Y) ≤ (10 * m * (finrank ℚ F : ℝ)) ^ 3 * Y := by
+    have := mul_le_mul_of_nonneg_right hConsts hYNonneg; linarith
+  have hLinLe : 2 * m * (finrank ℚ F : ℝ) * Y ≤ (10 * m * (finrank ℚ F : ℝ)) ^ 3 * Y :=
+    mul_le_mul_of_nonneg_right c1 hYNonneg
+  have hBigNonneg : 0 ≤ (((finrank ℚ F : ℝ) + 2) ^ 2 + 2 * finrank ℚ F + 4) * (2 * m * Y) := by positivity
+  have hSmallNonneg : 0 ≤ (((finrank ℚ F : ℝ) + 2) ^ 2 + 1) * (2 * m * Y) := by positivity
+  refine ⟨x, u, u₁, hu1Mem, ((Ideal.absNorm spanIdeal : ℕ) : 𝓞 F), hx, hx0, hu0, ?_, hrel.symm, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro h0
     have := congrArg (fun r : 𝓞 F => (r : F)) h0
     simp only [hNormCastEq, map_zero] at this
@@ -411,8 +411,8 @@ theorem factorization_data_exists : Construction3 := by
   · linarith
   · linarith
   · have := ArithmeticCore.D.IntegralRootLifting.log_house_le_of_house_le_exp3 u₁ (by linarith) hu₁; linarith
-  · have := ArithmeticCore.D.IntegralRootLifting.log_house_le_of_house_le_exp3 secondVolume (by linarith) hu₂; linarith
-  · rw [hLogNormAux]; linarith
+  · have := ArithmeticCore.D.IntegralRootLifting.log_house_le_of_house_le_exp3 hu1Mem (by linarith) hu₂; linarith
+  · rw [hHouseNormEq]; linarith
   · linarith
 
 end ArithmeticCore.EffectiveDiophantineBounds

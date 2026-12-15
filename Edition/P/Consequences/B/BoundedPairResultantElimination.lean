@@ -147,28 +147,28 @@ theorem pair_elimination_of_mul_bound : PairEliminationFromProductBound := by
     rcases hAB with h | h
     · exact one_le_height_of_size_bound h hA
     · exact one_le_height_of_size_bound h hB
-  have hVanish : ∀ P : MvPolynomial (Fin (n + 1)) ℤ, (φ P).natDegree = 0 →
+  have hConstCase : ∀ P : MvPolynomial (Fin (n + 1)) ℤ, (φ P).natDegree = 0 →
       P = MvPolynomial.rename Fin.succ ((φ P).coeff 0) := fun P hP => by
     apply φ.injective
     rw [hφ, finSuccEquiv_rename_succ2, ← hφ]
     exact Polynomial.eq_C_of_natDegree_eq_zero hP
-  have hSize12 : ∀ P : MvPolynomial (Fin (n + 1)) ℤ, DegreeHeightBound e H P →
+  have hDegBound : ∀ P : MvPolynomial (Fin (n + 1)) ℤ, DegreeHeightBound e H P →
       DegreeHeightBound (pairEliminationDegree e) (pairEliminationHeight n e H) ((φ P).coeff 0) := fun P hP =>
     degree_height_bound_mono (by unfold pairEliminationDegree; omega) le_resultant_height_bound
       (degree_height_bound_fin_succ_equiv_coeff2 hP 0)
-  have hNeZero : ∀ P : MvPolynomial (Fin (n + 1)) ℤ, (φ P).natDegree = 0 → P ≠ 0 →
-      (φ P).coeff 0 ≠ 0 := fun P hP hP0 h0 => hP0 (by rw [hVanish P hP, h0, map_zero])
-  by_cases hNonneg : (φ A).natDegree = 0 ∧ A ≠ 0
-  · refine ⟨1, 0, (φ A).coeff 0, hNeZero A hNonneg.1 hNonneg.2, ?_, hSize12 A hA⟩
-    rw [one_mul, zero_mul, add_zero, ← hVanish A hNonneg.1]
+  have hConstNonzero : ∀ P : MvPolynomial (Fin (n + 1)) ℤ, (φ P).natDegree = 0 → P ≠ 0 →
+      (φ P).coeff 0 ≠ 0 := fun P hP hP0 h0 => hP0 (by rw [hConstCase P hP, h0, map_zero])
+  by_cases hDegZero7 : (φ A).natDegree = 0 ∧ A ≠ 0
+  · refine ⟨1, 0, (φ A).coeff 0, hConstNonzero A hDegZero7.1 hDegZero7.2, ?_, hDegBound A hA⟩
+    rw [one_mul, zero_mul, add_zero, ← hConstCase A hDegZero7.1]
   by_cases hB0 : (φ B).natDegree = 0 ∧ B ≠ 0
-  · refine ⟨0, 1, (φ B).coeff 0, hNeZero B hB0.1 hB0.2, ?_, hSize12 B hB⟩
-    rw [one_mul, zero_mul, zero_add, ← hVanish B hB0.1]
+  · refine ⟨0, 1, (φ B).coeff 0, hConstNonzero B hB0.1 hB0.2, ?_, hDegBound B hB⟩
+    rw [one_mul, zero_mul, zero_add, ← hConstCase B hB0.1]
   have hmn : (φ A).natDegree ≠ 0 ∨ (φ B).natDegree ≠ 0 := by
     by_contra h
     rw [not_or, not_not, not_not] at h
     rcases hAB with h' | h'
-    · exact hNonneg ⟨h.1, h'⟩
+    · exact hDegZero7 ⟨h.1, h'⟩
     · exact hB0 ⟨h.2, h'⟩
   obtain ⟨p, q, -, -, hpq⟩ :=
     Polynomial.exists_mul_add_mul_eq_C_resultant (φ A) (φ B) le_rfl le_rfl hmn
@@ -197,12 +197,12 @@ theorem pair_elimination_of_mul_bound : PairEliminationFromProductBound := by
     rw [map_add, map_mul, map_mul, AlgEquiv.apply_symm_apply, AlgEquiv.apply_symm_apply, hφ,
       finSuccEquiv_rename_succ2, ← hφ, ← hpq]
     ring
-  · have hdeg : ∀ P : MvPolynomial (Fin (n + 1)) ℤ, DegreeHeightBound e H P → (φ P).natDegree ≤ e :=
+  · have hDegLeE : ∀ P : MvPolynomial (Fin (n + 1)) ℤ, DegreeHeightBound e H P → (φ P).natDegree ≤ e :=
       fun P hP => by
         rw [hφ, MvPolynomial.natDegree_finSuccEquiv]
         exact (MvPolynomial.degreeOf_le_totalDegree P 0).trans hP.1
-    have ha := hdeg A hA
-    have hb := hdeg B hB
+    have ha := hDegLeE A hA
+    have hb := hDegLeE B hB
     refine degree_height_bound_mono ?_ (det_bound_le_resultant_height_bound (by omega) hH)
       (size_bound_resultant hProductSqBound (degree_height_bound_fin_succ_equiv_coeff2 hA) (degree_height_bound_fin_succ_equiv_coeff2 hB)
         (φ A).natDegree (φ B).natDegree)

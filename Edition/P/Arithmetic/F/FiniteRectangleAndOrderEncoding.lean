@@ -24,7 +24,7 @@ private theorem exists_sign_vectors_with_rep_and_schedule {s r W : ℕ} (κ : Re
     omega
   refine ⟨(κ.kind, κ.real, fun l => ⟨(κ.e l + W).toNat, hlt l⟩, κ.i₀,
     fun j => (τ j).trans finSumFinEquiv), ?_, ?_⟩
-  · have hExp : Packing.RectangleCode.weight13
+  · have hEntryMem : Packing.RectangleCode.weight13
         ((κ.kind, κ.real, fun l => ⟨(κ.e l + W).toNat, hlt l⟩, κ.i₀,
           fun j => (τ j).trans finSumFinEquiv) : Packing.RectangleCode s r W) = κ.e := by
       funext l
@@ -36,7 +36,7 @@ private theorem exists_sign_vectors_with_rep_and_schedule {s r W : ℕ} (κ : Re
         show (((κ.e l + W).toNat : ℕ) : ℤ) - W = κ.e l
         omega
     obtain ⟨k, b, e, i⟩ := κ
-    simp only [Packing.RectangleCode.rectangleParameter, Packing.RectangleCode.kind, hExp]
+    simp only [Packing.RectangleCode.rectangleParameter, Packing.RectangleCode.kind, hEntryMem]
     congr 1
     simp only at h1 ⊢
     split_ifs with h

@@ -22,23 +22,23 @@ theorem exists_valuation_of_homogeneous_prime {σ K R : Type} [Field K] [Field R
         f.IsHomogeneous m ∧ g.IsHomogeneous m ∧ f ∉ P ∧ g ∉ P ∧ w = algebraMap K R c * (ev f / ev g) := by
   obtain ⟨S, hS⟩ := fr
   have o : (1 : MvPolynomial σ O) ∉ P := (Ideal.ne_top_iff_one _).1 pr.ne_top
-  have binaryEquiv : ∀ w : R, ∃ (c : K) (f g : MvPolynomial σ O) (m : ℕ), f.IsHomogeneous m ∧ g.IsHomogeneous m ∧ f ∉ P ∧ g ∉ P ∧
+  have hFracHom : ∀ w : R, ∃ (c : K) (f g : MvPolynomial σ O) (m : ℕ), f.IsHomogeneous m ∧ g.IsHomogeneous m ∧ f ∉ P ∧ g ∉ P ∧
       w = algebraMap K R c * (ev f / ev g) := fun w => by
     obtain ⟨f, g, m, a, b, hGMem20, rfl⟩ := al w
-    obtain ⟨c', G, b1, b2, first_index_card_le_two_pow_T⟩ := cn g m b hGMem20
+    obtain ⟨c', G, hScaledLe, hTagCapacity, hGSpec⟩ := cn g m b hGMem20
     by_cases hFMem13 : ev f = 0
-    · exact ⟨0, G, G, _, b1, b1, b2, b2, by rw [hFMem13, zero_div, map_zero, zero_mul]⟩
+    · exact ⟨0, G, G, _, hScaledLe, hScaledLe, hTagCapacity, hTagCapacity, by rw [hFMem13, zero_div, map_zero, zero_mul]⟩
     obtain ⟨c, F, a1, a2, a3⟩ := cn f m a hFMem13
-    exact ⟨c / c', F, G, _, a1, b1, a2, b2, by rw [map_div₀, div_mul_div_comm, ← a3, ← first_index_card_le_two_pow_T, mul_div_mul_left _ _ u0]⟩
+    exact ⟨c / c', F, G, _, a1, hScaledLe, a2, hTagCapacity, by rw [map_div₀, div_mul_div_comm, ← a3, ← hGSpec, mul_div_mul_left _ _ u0]⟩
   obtain ⟨V, hV⟩ : ∃ V : ValuationSubring R, ∀ w, w ∈ V ↔ w ∈ S := ⟨⟨S, fun w => by
-    obtain ⟨c, f, g, m, a, b, hFMem13, hGMem20, rfl⟩ := binaryEquiv w
+    obtain ⟨c, f, g, m, a, b, hFMem13, hGMem20, rfl⟩ := hFracHom w
     refine (O.mem_or_inv_mem c).imp (fun h => (hS _).2 ⟨_, g, m, a.C_mul ⟨c, h⟩, b, hGMem20, ?_⟩)
       fun h => (hS _).2 ⟨_, f, m, b.C_mul ⟨_, h⟩, a, hFMem13, ?_⟩
     · rw [map_mul, hEvalC5, mul_div_assoc]
     · rw [map_mul, hEvalC5, mul_div_assoc, mul_inv, inv_div, map_inv₀]⟩, fun _ => Iff.rfl⟩
   simp only [← hV] at hS
   have lt : ∀ w, V.valuation w < 1 ↔ w = 0 ∨ w⁻¹ ∉ V := fun w => V.mem_nonunits_iff.symm.trans V.mem_nonunits_iff_or
-  have evalCoeffs : ∀ f g m, f.IsHomogeneous m → g.IsHomogeneous m → g ∉ P →
+  have hHomogRatio : ∀ f g m, f.IsHomogeneous m → g.IsHomogeneous m → g ∉ P →
       ev f / ev g ∈ V ∧ (V.valuation (ev f / ev g) < 1 ↔ f ∈ P) := fun f g m a b c => by
     refine ⟨(hS _).2 ⟨f, g, m, a, b, c, rfl⟩, (lt _).trans ⟨fun h => by_contra fun n => h.elim
       (div_ne_zero (mt (h0 f m a) n) (mt (h0 g m b) c)) fun h => h ((hS _).2 ⟨g, f, m, b, a, n, inv_div _ _⟩),
@@ -49,11 +49,11 @@ theorem exists_valuation_of_homogeneous_prime {σ K R : Type} [Field K] [Field R
       (P.mul_mem_right f' h)
     rw [sub_add_cancel] at this
     exact (pr.mem_or_mem this).elim c c'
-  have flattenMatrix : ∀ c : O, algebraMap K R c ∈ V ∧ (V.valuation (algebraMap K R c) < 1 ↔ C c ∈ P) := fun c => by
-    simpa only [hEvalC5, map_one, div_one] using evalCoeffs _ _ 0 (isHomogeneous_C _ c) (isHomogeneous_one _ _) o
-  refine ⟨V, le_antisymm (fun c h => by_contra fun n => ?_) fun c h => (flattenMatrix ⟨c, h⟩).1, evalCoeffs, binaryEquiv⟩
+  have hConstMem : ∀ c : O, algebraMap K R c ∈ V ∧ (V.valuation (algebraMap K R c) < 1 ↔ C c ∈ P) := fun c => by
+    simpa only [hEvalC5, map_one, div_one] using hHomogRatio _ _ 0 (isHomogeneous_C _ c) (isHomogeneous_one _ _) o
+  refine ⟨V, le_antisymm (fun c h => by_contra fun n => ?_) fun c h => (hConstMem ⟨c, h⟩).1, hHomogRatio, hFracHom⟩
   have i := (O.mem_or_inv_mem c).resolve_left n
-  rcases (lt _).1 ((flattenMatrix ⟨_, i⟩).2.2 (hMaxIdeal3 _ ((O.valuation_lt_one_iff _).2 (O.mem_nonunits_iff.1
+  rcases (lt _).1 ((hConstMem ⟨_, i⟩).2.2 (hMaxIdeal3 _ ((O.valuation_lt_one_iff _).2 (O.mem_nonunits_iff.1
     (O.mem_nonunits_iff_or.2 (.inr (by rwa [inv_inv]))))))) with z | z
   · exact n (inv_eq_zero.1 ((map_eq_zero _).1 z) ▸ O.zero_mem)
   · exact z (by rwa [map_inv₀, inv_inv])

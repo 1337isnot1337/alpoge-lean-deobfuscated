@@ -80,7 +80,7 @@ theorem IsPrincipalPolarization.exists_intertwiner_embedding (h : IsPrincipalPol
       ∀ a b, ⟪ι a, ι b⟫ = (E⁻¹ * b.1ᵀ * E' * a.1).trace := by
   obtain ⟨_, ⟨U, rfl⟩, hU⟩ :=
     CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.1 h.positive.isStrictlyPositive
-  obtain ⟨W, hValAux, hW⟩ :=
+  obtain ⟨W, hWUnit, hW⟩ :=
     CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.1 h'.positive.isStrictlyPositive
   rw [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] at hU hW
   let f (a : integralIntertwiners j j') := W * a.1.map ((↑) : ℤ → ℝ) * (U⁻¹).val
@@ -91,7 +91,7 @@ theorem IsPrincipalPolarization.exists_intertwiner_embedding (h : IsPrincipalPol
   · have e' : f a = f b := Matrix.ext fun x y => congrFun (congrArg WithLp.ofLp e) (y, x)
     have := congrArg (W⁻¹ * · * U.val) e'
     simp only [f, Matrix.mul_assoc, Units.inv_mul, Matrix.mul_one,
-      nonsing_inv_mul_cancel_left _ _ ((isUnit_iff_isUnit_det _).1 hValAux)] at this
+      nonsing_inv_mul_cancel_left _ _ ((isUnit_iff_isUnit_det _).1 hWUnit)] at this
     exact Subtype.ext (map_injective Int.cast_injective this)
   · have e := h.polarized_adjoint_pairing_identity b.2 E'
     rw [hU, hW] at e
@@ -210,12 +210,12 @@ theorem IsPrincipalPolarization.posDef_of_trivial_common_kernel (hE : IsPrincipa
       ← map_intCast_mul7]
     rfl
   rw [e]
-  have hNormZero (i) := hPolar8.positive.posSemidef.conjTranspose_mul_mul_same ((a i).map ((↑) : ℤ → ℝ))
+  have hPosSemidef (i) := hPolar8.positive.posSemidef.conjTranspose_mul_mul_same ((a i).map ((↑) : ℤ → ℝ))
   refine .of_dotProduct_mulVec_pos (Matrix.posSemidef_sum _ fun i _ =>
-    hNormZero i).isHermitian fun x x₀ => ?_
+    hPosSemidef i).isHermitian fun x x₀ => ?_
   obtain ⟨i, hi⟩ := not_forall.1 (mt (free x) x₀)
   rw [sum_mulVec, dotProduct_sum]
-  refine Finset.sum_pos' (fun i _ => (hNormZero i).dotProduct_mulVec_nonneg x) ⟨i, Finset.mem_univ i, ?_⟩
+  refine Finset.sum_pos' (fun i _ => (hPosSemidef i).dotProduct_mulVec_nonneg x) ⟨i, Finset.mem_univ i, ?_⟩
   simpa only [star_mulVec, dotProduct_mulVec,
     vecMul_vecMul] using hPolar8.positive.dotProduct_mulVec_pos hi
 
@@ -274,12 +274,12 @@ theorem exists_bounded_kernel_fixed_field (hK : finrank ℚ K ≤ n) (hG : Finty
         simp [mul_assoc]) }
   have one (s : absoluteFixingGroup2 K) (e : ρ s = 1) (y : G → ZMod 2) : w s y = y :=
     funext fun x => congrArg y (by simp [e])
-  obtain ⟨Z, hDataZ⟩ := h
+  obtain ⟨Z, hZ⟩ := h
   obtain ⟨L, _, -, d, k⟩ :=
     TorsionTower.exists_torsion_field_of_bounded_degree (K := K) w (N := 0) (c := 2 ^ n) (Set.toFinite _)
     ((Set.ncard_le_card _).trans (by
       rw [Nat.card_eq_fintype_card, Fintype.card_fun, ZMod.card]
-      exact Nat.pow_le_pow_right two_pos hG)) ⟨Z, fun s e y _ => one s (hDataZ s e) y⟩
+      exact Nat.pow_le_pow_right two_pos hG)) ⟨Z, fun s e y _ => one s (hZ s e) y⟩
   refine ⟨L, inferInstance, d.trans (Nat.mul_le_mul_left _ hK), fun s => (k s).trans
     ⟨fun e => by_contra fun o => ?_, fun e y _ => one s e y⟩⟩
   have : (Pi.single 1 1 : G → ZMod 2) (1 * ρ s) = (Pi.single 1 1 : G → ZMod 2) 1 :=
@@ -372,10 +372,10 @@ theorem exists_bounded_period_representatives (M₀ : M ≠ 0) (hBound104 : 8 �
         div_mul_cancel₀ _ hb]
   refine ⟨S, hS.trans (by simpa [thetaHeightPigeonholeBound] using Nat.pow_le_pow_left c _), fun L _ _ z hd hy => ?_⟩
   obtain ⟨Ω, mem, s, c, q⟩ := rep z.Ω _ (Fintype.mem_piFinset.2 fun b => by
-    obtain ⟨κ, kappa, e⟩ := z.hMatches
+    obtain ⟨κ, hKappa, e⟩ := z.hMatches
     obtain ⟨l, a, o, r⟩ := exists_bounded_annihilating_list z.i hd ((mul_height_ratio_le z.y b.1 b.2).trans hy)
     refine m _ l a o ?_
-    simpa only [e, map_div₀, Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ kappa,
+    simpa only [e, map_div₀, Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ hKappa,
       Function.comp_apply] using r)
     ⟨z.isPeriodMatrix, rfl⟩
   exact ⟨Ω, mem, exists_symplectic_of_theta_proportional z M₀ level s q⟩
@@ -440,12 +440,12 @@ theorem EncodesPolarizedStructure.unique2 (k₀ : k ≠ 0) {x y : Matrix (symple
   obtain ⟨N', C', D', -, p', f', d', r'⟩ := hy
   obtain ⟨a, ha⟩ := factor_of_eq_matrixImageMod (mul_eq_smul_one_of_reverse_mul k₀ d') (r.trans r'.symm)
   obtain ⟨b, hb⟩ := factor_of_eq_matrixImageMod (mul_eq_smul_one_of_reverse_mul k₀ d) (r'.trans r.symm)
-  have exists_fourth_roots : a * b = 1 := by
+  have hInverse : a * b = 1 := by
     have : D' * C' = D' * C' * (a * b) := by
       rw [Matrix.mul_assoc, ← Matrix.mul_assoc C', ← ha, ← hb]
     rw [d', Matrix.smul_mul, Matrix.one_mul, ← natCast_zsmul, ← natCast_zsmul] at this
     exact (smul_right_injective _ (Nat.cast_ne_zero.2 k₀) this).symm
-  refine ⟨a, .of_mul_eq_one b exists_fourth_roots, p.intertwines_of_period_matrix_map p' (A := N' * N⁻¹) ?_, ?_⟩
+  refine ⟨a, .of_mul_eq_one b hInverse, p.intertwines_of_period_matrix_map p' (A := N' * N⁻¹) ?_, ?_⟩
   · rw [Matrix.mul_assoc N' N⁻¹, nonsing_inv_mul_cancel_left _ _ u, ha, Matrix.mul_assoc,
       Matrix.mul_assoc]
     congr 2

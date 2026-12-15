@@ -17,7 +17,7 @@ open scoped MatrixGroups
 
 
 
-theorem fourth_root_bound_or_prime_one_mod_12 (hG3 : SmallSplitPrimeOutsideSet) {K : Type} [Field K] [NumberField K]
+theorem fourth_root_bound_or_prime_one_mod_12 (hSmallSplit : SmallSplitPrimeOutsideSet) {K : Type} [Field K] [NumberField K]
     (x : Fin 4 → K) (hx : ∀ k, x k ≠ 0) (h : ℝ) (hh : 0 ≤ h)
     (hsum : ∑ k, ht (x k) ≤ 4 * h + 4 * Real.log 3456) (p : ℕ) (hp : p.Prime) :
     (p : ℝ) ^ (1 / 4 : ℝ) ≤ 10 ^ 40 * finrank ℚ K * heightDiscriminantFactor (finrank ℚ K) |(discr K : ℝ)| h *
@@ -31,26 +31,26 @@ theorem fourth_root_bound_or_prime_one_mod_12 (hG3 : SmallSplitPrimeOutsideSet) 
     rw [Nat.cast_natAbs, Int.cast_abs]
   rw [← hcast]
   have hp2 := hp.two_le
-  by_cases hpThreshold : p < 1000
-  · exact Or.inl (quarter_power_bound_of_lt_thousand _ _ h p hd hD hh hp2 hpThreshold)
-  replace hpThreshold := not_lt.mp hpThreshold
+  by_cases hpLt3 : p < 1000
+  · exact Or.inl (quarter_power_bound_of_lt_thousand _ _ h p hd hD hh hp2 hpLt3)
+  replace hpLt3 := not_lt.mp hpLt3
   have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast hp.one_lt.le
   have hpp : (p : ℝ) ^ (1 / 4 : ℝ) ≤ p := by
     calc (p : ℝ) ^ (1 / 4 : ℝ) ≤ (p : ℝ) ^ (1 : ℝ) :=
           Real.rpow_le_rpow_of_exponent_le hp1 (by norm_num)
       _ = p := Real.rpow_one _
-  rcases small_prime_avoiding_four_elements hG3 x hx h hh hsum p with
-    hMonic | ⟨l, q, hl, hLogBound10, hLogHeight2, hLt12, hMuAux2, hBranchBound, hunit⟩
+  rcases small_prime_avoiding_four_elements hSmallSplit x hx h hh hsum p with
+    hMonic | ⟨l, q, hl, hlGe, hlSmall, hLt12, hlLe4, hBranchBound, hunit⟩
   · rw [← hcast] at hMonic
     left
     apply quarter_power_bound_of_factor_bound _ _ h p hd hD hh hp2
     linarith
-  · rw [← hcast] at hMuAux2
+  · rw [← hcast] at hlLe4
     by_cases h3 : (p : ℝ) ^ (1 / 4 : ℝ) ≤ 3 * l
     · left
       apply quarter_power_bound_of_factor_bound _ _ h p hd hD hh hp2
       linarith
     · replace h3 := not_le.mp h3
-      exact Or.inr ⟨hpThreshold, l, q, hl, hLogBound10, hLogHeight2, hLt12, hMuAux2, h3, hBranchBound, hunit⟩
+      exact Or.inr ⟨hpLt3, l, q, hl, hlGe, hlSmall, hLt12, hlLe4, h3, hBranchBound, hunit⟩
 
 end ArithmeticResults

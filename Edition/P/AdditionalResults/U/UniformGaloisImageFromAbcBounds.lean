@@ -22,10 +22,10 @@ def ArithBounds (A E : ℕ) : Prop :=
 
 variable {F : Type} [Field F]
 
-abbrev PointBounds2 (W : WeierstrassCurve F) := (W.baseChange (AlgebraicClosure F)).toAffine.Point
+abbrev AlgClosurePoints (W : WeierstrassCurve F) := (W.baseChange (AlgebraicClosure F)).toAffine.Point
 
 noncomputable def act2 (W : WeierstrassCurve F) (σ : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F) :
-    PointBounds2 W →+ PointBounds2 W :=
+    AlgClosurePoints W →+ AlgClosurePoints W :=
   Affine.Point.map (W' := W) (σ : AlgebraicClosure F →ₐ[F] AlgebraicClosure F)
 
 def WithoutComplexMultiplication2 (W : WeierstrassCurve F) : Prop :=
@@ -33,25 +33,25 @@ def WithoutComplexMultiplication2 (W : WeierstrassCurve F) : Prop :=
     (∀ ω ∈ L.lattice, α * ω ∈ L.lattice) → ∃ n : ℤ, α = n
 
 def ContainsSpecialLinear2 (W : WeierstrassCurve F) (p : ℕ) : Prop :=
-  ∃ e : (Fin 2 → ZMod p) →+ PointBounds2 W, Function.Injective e ∧ (∀ T, p • T = 0 → T ∈ e.range) ∧
+  ∃ e : (Fin 2 → ZMod p) →+ AlgClosurePoints W, Function.Injective e ∧ (∀ T, p • T = 0 → T ∈ e.range) ∧
     ∀ g : SL(2, ZMod p), ∃ σ, ∀ v, act2 W σ (e v) = e (g.1 *ᵥ v)
 
 def Full2 (W : WeierstrassCurve F) (p : ℕ) : Prop :=
-  ∃ e : (Fin 2 → ZMod p) →+ PointBounds2 W, Function.Injective e ∧ (∀ T, p • T = 0 → T ∈ e.range) ∧
+  ∃ e : (Fin 2 → ZMod p) →+ AlgClosurePoints W, Function.Injective e ∧ (∀ T, p • T = 0 → T ∈ e.range) ∧
     ∀ g : GL (Fin 2) (ZMod p), ∃ σ, ∀ v, act2 W σ (e v) = e (g.1 *ᵥ v)
 
-def RationalPlaces (W : WeierstrassCurve F) (p : ℕ) : Prop :=
-  ∃ (e : (Fin 2 → ZMod p) →+ PointBounds2 W) (φ : Matrix (Fin 2) (Fin 2) (ZMod p)), Function.Injective e ∧
+def HasNormalizerImage (W : WeierstrassCurve F) (p : ℕ) : Prop :=
+  ∃ (e : (Fin 2 → ZMod p) →+ AlgClosurePoints W) (φ : Matrix (Fin 2) (Fin 2) (ZMod p)), Function.Injective e ∧
     φ.trace = 0 ∧ φ.det ≠ 0 ∧ ∀ σ, ∃ M, (∀ v, act2 W σ (e v) = e (M *ᵥ v)) ∧ (M * φ = φ * M ∨ M * φ = -(φ * M))
 
 def hasStableCyclicSubgroup (W : WeierstrassCurve F) (p : ℕ) : Prop :=
-  ∃ T : PointBounds2 W, addOrderOf T = p ∧ ∀ σ, act2 W σ T ∈ AddSubgroup.zmultiples T
+  ∃ T : AlgClosurePoints W, addOrderOf T = p ∧ ∀ σ, act2 W σ T ∈ AddSubgroup.zmultiples T
 
 def Uniform3 (c : ℕ) : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (W : WeierstrassCurve F) [W.IsElliptic], WithoutComplexMultiplication2 W → ∀ p : ℕ, p.Prime →
     (c * finrank ℚ F ^ 4 < p → ContainsSpecialLinear2 W p ∧ (¬(p : ℤ) ∣ discr F → Full2 W p)) ∧
-      (c * finrank ℚ F ^ 2 < p → (ContainsSpecialLinear2 W p ∨ hasStableCyclicSubgroup W p) ∧ ¬RationalPlaces W p)
+      (c * finrank ℚ F ^ 2 < p → (ContainsSpecialLinear2 W p ∨ hasStableCyclicSubgroup W p) ∧ ¬HasNormalizerImage W p)
 
-def WittLiftWithBasis : Prop := ∀ A E : ℕ, ArithBounds A E → Uniform3 ((A + E + 10 ^ 80) ^ (10 ^ 10 * (E + 4)))
+def UniformBoundStatement5 : Prop := ∀ A E : ℕ, ArithBounds A E → Uniform3 ((A + E + 10 ^ 80) ^ (10 ^ 10 * (E + 4)))
 
 end GaloisImages2

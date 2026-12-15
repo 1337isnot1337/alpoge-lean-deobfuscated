@@ -80,40 +80,40 @@ private theorem exists_leading_scaled_auto_one_base_change (hc : ScaledAutoGroup
   exact ⟨Φ', by simpa using h1, h2⟩
 
 theorem basis_change_polynomial_criterion : PolynomialCriterionFromChanges := by
-  intro hs hsAux7 R _ g C S hg hOff2 hC
+  intro hs hTransfer R _ g C S hg hgSpec hC
   classical
   have hB := hs.hReduce
   by_cases hS : IsGapSet g S
   swap
   · refine ⟨0, 0, fun R' _ _ ρ b => ⟨fun ⟨C', hC'⟩ => absurd ?_ hS, fun h => absurd h.1 (by simp)⟩⟩
-    obtain ⟨-, hWitness, hFix, -⟩ := hC'.1
-    rw [← hFix]
-    exact ⟨hWitness.card, hWitness.range⟩
-  have hMon : ∀ {T : Type} [CommRing T] (D : SaturatedFiltration T g), D.IsStandard → IsMonicPole (2 * g) (D.f (2 * g)) :=
+    obtain ⟨-, hEq2, hEq, -⟩ := hC'.1
+    rw [← hEq]
+    exact ⟨hEq2.card, hEq2.range⟩
+  have hStdProp : ∀ {T : Type} [CommRing T] (D : SaturatedFiltration T g), D.IsStandard → IsMonicPole (2 * g) (D.f (2 * g)) :=
     fun D hD => (hB _ g D hD).2.1 _ le_rfl
   let A := MvPolynomial (Fin (2 * g)) R
   let ι : R →+* A := MvPolynomial.C
   let CA := C.map ι
   have hCA : CA.IsStandard := ((hB R g C hC).2.2.2.2.2.1 A ι).1
   let b' : Fin (2 * g) → A := fun h => if h.1 ∈ C.order_nonpos_and_gap_encard_eq then 0 else MvPolynomial.X h
-  obtain ⟨Φ, ⟨hPhiCont, hImageY⟩, -⟩ := hs.root A (2 * g) (CA.subst_computed_inputs b') (by omega)
-    (is_unit_two_mul_genus_of_small2 hg (is_unit_small_map hOff2 ι)) (is_monic_pole_subst_computed_inputs3 CA hCA (hMon CA hCA) b')
+  obtain ⟨Φ, ⟨hPhiCont, hPhiRoot⟩, -⟩ := hs.root A (2 * g) (CA.subst_computed_inputs b') (by omega)
+    (is_unit_two_mul_genus_of_small2 hg (is_unit_small_map hgSpec ι)) (is_monic_pole_subst_computed_inputs3 CA hCA (hStdProp CA hCA) b')
   let m0 := CA.gapMinorDet Φ S
   let L := Localization.Away m0
   let κ : A →+* L := algebraMap A L
-  let uniformThetaSelfBound := CA.map κ
-  have hCMul : uniformThetaSelfBound.IsStandard := ((hB A g CA hCA).2.2.2.2.2.1 L κ).1
-  obtain ⟨mappedRoot, hFrame21, hRootSpec5⟩ := exists_leading_scaled_auto_one_base_change hs.base2 hPhiCont κ
-  have hLogQLe : IsUnit (uniformThetaSelfBound.gapMinorDet mappedRoot S) := by
-    rw [gap_minor_det_map2 CA Φ mappedRoot κ S hRootSpec5]
+  let mappedCurve := CA.map κ
+  have hStd : mappedCurve.IsStandard := ((hB A g CA hCA).2.2.2.2.2.1 L κ).1
+  obtain ⟨mappedRoot, hFrame21, hRootSpec2⟩ := exists_leading_scaled_auto_one_base_change hs.base2 hPhiCont κ
+  have hIsUnit : IsUnit (mappedCurve.gapMinorDet mappedRoot S) := by
+    rw [gap_minor_det_map2 CA Φ mappedRoot κ S hRootSpec2]
     exact IsLocalization.Away.algebraMap_isUnit m0
-  obtain ⟨C', hMoveAux, hMoveSpec, hMoveBound2⟩ := (hs.move L g uniformThetaSelfBound 1 mappedRoot S hCMul hFrame21 hS).1 hLogQLe
-  have hMove5 : uniformThetaSelfBound.IsNormalizedBasisChange S (κ ∘ b') C' := by
-    refine ⟨fun h hh => ?_, hMoveAux, hMoveSpec, mappedRoot, hMoveBound2, ?_⟩
+  obtain ⟨C', hMoveAux, hMoveSpec, hMoveBound⟩ := (hs.move L g mappedCurve 1 mappedRoot S hStd hFrame21 hS).1 hIsUnit
+  have hCompat : mappedCurve.IsNormalizedBasisChange S (κ ∘ b') C' := by
+    refine ⟨fun h hh => ?_, hMoveAux, hMoveSpec, mappedRoot, hMoveBound, ?_⟩
     · have hh' : h.1 ∈ C.order_nonpos_and_gap_encard_eq := hh
       simp [b', hh']
-    · rw [subst_computed_inputs_map2 CA b' κ, hRootSpec5, hImageY, map_single_one3]
-  have hSL := (hsAux7 L g uniformThetaSelfBound hg (is_unit_small_map hOff2 (κ.comp ι)) hCMul).1 S _ C' hMove5
+    · rw [subst_computed_inputs_map2 CA b' κ, hRootSpec2, hPhiRoot, map_single_one3]
+  have hTransferRes := (hTransfer L g mappedCurve hg (is_unit_small_map hgSpec (κ.comp ι)) hStd).1 S _ C' hCompat
   let num : L → A := fun z => (IsLocalization.surj (Submonoid.powers m0) z).choose.1
   let den : L → A := fun z => (IsLocalization.surj (Submonoid.powers m0) z).choose.2
   have hnum : ∀ z, z * κ (den z) = κ (num z) := fun z =>
@@ -125,15 +125,15 @@ theorem basis_change_polynomial_criterion : PolynomialCriterionFromChanges := by
   let Q : ℕ → A := fun n => if hn : n < 2 * g then (if n ∈ C.order_nonpos_and_gap_encard_eq then MvPolynomial.X ⟨n, hn⟩ else 0)
     else if n - 2 * g ∉ S then num (C'.residualTerm (n - 2 * g)) else 0
   refine ⟨fun i => Q i.1, m0 * num C'.base_scale_input, fun R' _ _ ρ b => ?_⟩
-  let chart_reciprocal_coord : A →+* R' := MvPolynomial.eval₂Hom ρ b
-  have hMappedForm2 : C.map ρ = CA.map chart_reciprocal_coord := by
+  let evalHom : A →+* R' := MvPolynomial.eval₂Hom ρ b
+  have hMapEq : C.map ρ = CA.map evalHom := by
     rw [map_map8, MvPolynomial.eval₂Hom_comp_C]
-  have hRealization : ∀ p : A, p.eval₂ ρ b = chart_reciprocal_coord p := fun p => rfl
-  have hX : ∀ h, chart_reciprocal_coord (MvPolynomial.X h) = b h := fun h => MvPolynomial.eval₂_X ρ b h
-  simp only [hRealization]
-  have hP : (∀ i : Fin (4 * g), chart_reciprocal_coord (Q i.1) = 0) ↔ (∀ h : Fin (2 * g), h.1 ∈ C.order_nonpos_and_gap_encard_eq → b h = 0) ∧
-      ∀ h < 2 * g, h ∉ S → chart_reciprocal_coord (num (C'.residualTerm h)) = 0 := by
-    rw [forall_fin_four_genus_iff (g := g) (fun n => chart_reciprocal_coord (Q n) = 0)]
+  have hEvalEq : ∀ p : A, p.eval₂ ρ b = evalHom p := fun p => rfl
+  have hX : ∀ h, evalHom (MvPolynomial.X h) = b h := fun h => MvPolynomial.eval₂_X ρ b h
+  simp only [hEvalEq]
+  have hP : (∀ i : Fin (4 * g), evalHom (Q i.1) = 0) ↔ (∀ h : Fin (2 * g), h.1 ∈ C.order_nonpos_and_gap_encard_eq → b h = 0) ∧
+      ∀ h < 2 * g, h ∉ S → evalHom (num (C'.residualTerm h)) = 0 := by
+    rw [forall_fin_four_genus_iff (g := g) (fun n => evalHom (Q n) = 0)]
     refine and_congr ⟨fun H h hh => ?_, fun H h hh => ?_⟩ (forall₂_congr fun h hh => ?_)
     · simpa [Q, hX, h.2, hh] using H h.1 h.2
     · by_cases hg' : h ∈ C.order_nonpos_and_gap_encard_eq
@@ -141,57 +141,57 @@ theorem basis_change_polynomial_criterion : PolynomialCriterionFromChanges := by
       · simp [Q, hh, hg']
     · have hn : ¬ (h + 2 * g < 2 * g) := by omega
       by_cases hh' : h ∈ S <;> simp [Q, hn, hh']
-  have hb' : (∀ h : Fin (2 * g), h.1 ∈ C.order_nonpos_and_gap_encard_eq → b h = 0) → chart_reciprocal_coord ∘ b' = b := fun H => funext fun h => by
+  have hb' : (∀ h : Fin (2 * g), h.1 ∈ C.order_nonpos_and_gap_encard_eq → b h = 0) → evalHom ∘ b' = b := fun H => funext fun h => by
     by_cases hh : h.1 ∈ C.order_nonpos_and_gap_encard_eq <;> simp [b', hX, hh, H]
-  have key : ∀ ψ : L →+* R', ψ.comp κ = chart_reciprocal_coord → (∀ h : Fin (2 * g), h.1 ∈ C.order_nonpos_and_gap_encard_eq → b h = 0) →
+  have key : ∀ ψ : L →+* R', ψ.comp κ = evalHom → (∀ h : Fin (2 * g), h.1 ∈ C.order_nonpos_and_gap_encard_eq → b h = 0) →
       (C.map ρ).IsNormalizedBasisChange S b (C'.map ψ) := by
     intro ψ hψ H
-    have h1 := hSL.2.2 R' ψ
-    have e1 : uniformThetaSelfBound.map ψ = C.map ρ := by
-      rw [hMappedForm2, ← hψ]
+    have h1 := hTransferRes.2.2 R' ψ
+    have e1 : mappedCurve.map ψ = C.map ρ := by
+      rw [hMapEq, ← hψ]
       exact map_map8 CA κ ψ
     have e2 : ψ ∘ (κ ∘ b') = b := by
       rw [← Function.comp_assoc, ← RingHom.coe_comp, hψ, hb' H]
     rwa [e1, e2] at h1
-  have lift : IsUnit (chart_reciprocal_coord m0) → ∃ ψ : L →+* R', ψ.comp κ = chart_reciprocal_coord := fun hu =>
+  have lift : IsUnit (evalHom m0) → ∃ ψ : L →+* R', ψ.comp κ = evalHom := fun hu =>
     ⟨IsLocalization.Away.lift (S := L) m0 hu, IsLocalization.Away.lift_comp m0 hu⟩
-  have hClearDen2 : ∀ ψ : L →+* R', ψ.comp κ = chart_reciprocal_coord → ∀ z, ψ z * chart_reciprocal_coord (den z) = chart_reciprocal_coord (num z) := by
+  have hClearDen2 : ∀ ψ : L →+* R', ψ.comp κ = evalHom → ∀ z, ψ z * evalHom (den z) = evalHom (num z) := by
     intro ψ hψ z
     have := congrArg ψ (hnum z)
     rwa [map_mul, ← RingHom.comp_apply, ← RingHom.comp_apply, hψ] at this
-  have hDenUnit : IsUnit (chart_reciprocal_coord m0) → ∀ z, IsUnit (chart_reciprocal_coord (den z)) := fun hu z => by
+  have hDenUnit : IsUnit (evalHom m0) → ∀ z, IsUnit (evalHom (den z)) := fun hu z => by
     obtain ⟨k, hk⟩ := hden z
     rw [hk, map_pow]
     exact hu.pow k
-  have hJac : ∀ ψ : L →+* R', (C'.map ψ).base_scale_input = ψ C'.base_scale_input := fun ψ =>
+  have hValueMap : ∀ ψ : L →+* R', (C'.map ψ).base_scale_input = ψ C'.base_scale_input := fun ψ =>
     ((hB L g C' hMoveAux).2.2.2.2.2.1 R' ψ).2.1
-  have hData3 : ∀ (ψ : L →+* R') (h : ℕ), h ∉ (C'.map ψ).order_nonpos_and_gap_encard_eq ↔ h ∉ S := fun ψ h => by
+  have hNotMemIff : ∀ (ψ : L →+* R') (h : ℕ), h ∉ (C'.map ψ).order_nonpos_and_gap_encard_eq ↔ h ∉ S := fun ψ h => by
     change h ∉ C'.order_nonpos_and_gap_encard_eq ↔ _
     rw [hMoveSpec]
   rw [map_mul, IsUnit.mul_iff, hP]
   constructor
-  · rintro ⟨C'', hSolution⟩
-    have H : ∀ h : Fin (2 * g), h.1 ∈ C.order_nonpos_and_gap_encard_eq → b h = 0 := hSolution.1.1
-    obtain ⟨-, hv'', hS'', rootElt, hi'', hTransformed⟩ := hSolution.1
-    obtain ⟨frameZero, hFrameZero2, hPhi⟩ := exists_leading_scaled_auto_one_base_change hs.base2 hPhiCont chart_reciprocal_coord
-    have hermitian_pairing_neg_left : (C.map ρ).subst_computed_inputs b = (CA.subst_computed_inputs b').map chart_reciprocal_coord := by
-      rw [← subst_computed_inputs_map2, hb' H, ← hMappedForm2]
+  · rintro ⟨C'', hCSpec⟩
+    have H : ∀ h : Fin (2 * g), h.1 ∈ C.order_nonpos_and_gap_encard_eq → b h = 0 := hCSpec.1.1
+    obtain ⟨-, hv'', hS'', hFourth, hi'', hLast⟩ := hCSpec.1
+    obtain ⟨mappedRoot2, hFrameZero2, hRootSpec⟩ := exists_leading_scaled_auto_one_base_change hs.base2 hPhiCont evalHom
+    have hSubstMap : (C.map ρ).subst_computed_inputs b = (CA.subst_computed_inputs b').map evalHom := by
+      rw [← subst_computed_inputs_map2, hb' H, ← hMapEq]
     have hMapStandard2 : (C.map ρ).IsStandard := ((hB R g C hC).2.2.2.2.2.1 R' ρ).1
-    have heq : frameZero = rootElt := (hs.root R' (2 * g) ((C.map ρ).subst_computed_inputs b) (by omega)
-      (is_unit_two_mul_genus_of_small2 hg (is_unit_small_map hOff2 ρ)) (is_monic_pole_subst_computed_inputs3 _ hMapStandard2 (hMon _ hMapStandard2) b)).unique
-      ⟨hFrameZero2, by rw [hermitian_pairing_neg_left, hPhi, hImageY, map_single_one3]⟩ ⟨hi''.1, hTransformed⟩
-    have hu : IsUnit (chart_reciprocal_coord m0) := by
-      rw [← gap_minor_det_map2 CA Φ frameZero chart_reciprocal_coord S hPhi, ← hMappedForm2, heq]
-      exact (hs.move R' g (C.map ρ) 1 rootElt S hMapStandard2 hi''.1 hS).2 ⟨C'', hv'', hS'', hi''⟩
+    have heq : mappedRoot2 = hFourth := (hs.root R' (2 * g) ((C.map ρ).subst_computed_inputs b) (by omega)
+      (is_unit_two_mul_genus_of_small2 hg (is_unit_small_map hgSpec ρ)) (is_monic_pole_subst_computed_inputs3 _ hMapStandard2 (hStdProp _ hMapStandard2) b)).unique
+      ⟨hFrameZero2, by rw [hSubstMap, hRootSpec, hPhiRoot, map_single_one3]⟩ ⟨hi''.1, hLast⟩
+    have hu : IsUnit (evalHom m0) := by
+      rw [← gap_minor_det_map2 CA Φ mappedRoot2 evalHom S hRootSpec, ← hMapEq, heq]
+      exact (hs.move R' g (C.map ρ) 1 hFourth S hMapStandard2 hi''.1 hS).2 ⟨C'', hv'', hS'', hi''⟩
     obtain ⟨ψ, hψ⟩ := lift hu
     have hC'' : C'' = C'.map ψ :=
-      ((hsAux7 R' g (C.map ρ) hg (is_unit_small_map hOff2 ρ) hMapStandard2).1 S b _ (key ψ hψ H)).2.1 C'' hSolution.1
+      ((hTransfer R' g (C.map ρ) hg (is_unit_small_map hgSpec ρ) hMapStandard2).1 S b _ (key ψ hψ H)).2.1 C'' hCSpec.1
     subst hC''
-    obtain ⟨-, hN, hIndexJ⟩ := hSolution
+    obtain ⟨-, hN, hIndexJ⟩ := hCSpec
     refine ⟨⟨hu, ?_⟩, H, fun h hh hS' => ?_⟩
-    · rw [← hClearDen2 ψ hψ, ← hJac]
+    · rw [← hClearDen2 ψ hψ, ← hValueMap]
       exact hIndexJ.mul (hDenUnit hu _)
-    · have := hN.2 h hh ((hData3 ψ h).2 hS')
+    · have := hN.2 h hh ((hNotMemIff ψ h).2 hS')
       change (C'.map ψ).residualTerm h = 0 at this
       rw [map_top_coeff] at this
       rw [← hClearDen2 ψ hψ, this, zero_mul]
@@ -199,13 +199,13 @@ theorem basis_change_polynomial_criterion : PolynomialCriterionFromChanges := by
     obtain ⟨ψ, hψ⟩ := lift hu
     refine ⟨C'.map ψ, key ψ hψ H, ⟨?_, fun h hh hS' => ?_⟩, ?_⟩
     · change (C'.f (2 * g)).map ψ = _
-      rw [hSL.1, map_single_one3]
+      rw [hTransferRes.1, map_single_one3]
     · change (C'.map ψ).residualTerm h = 0
       rw [map_top_coeff]
-      have := hE h hh ((hData3 ψ h).1 hS')
+      have := hE h hh ((hNotMemIff ψ h).1 hS')
       rw [← hClearDen2 ψ hψ] at this
       exact (hDenUnit hu _).mul_left_eq_zero.mp this
-    · rw [hJac]
+    · rw [hValueMap]
       rw [← hClearDen2 ψ hψ] at hIndexJ
       exact isUnit_of_mul_isUnit_left hIndexJ
 

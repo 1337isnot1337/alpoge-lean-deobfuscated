@@ -11,7 +11,7 @@ import P.CoordinateModels.R.ReindexingAndWeightFiltrations
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+namespace ArithmeticCore.Poly3.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace TaylorStepMembership2
@@ -48,7 +48,7 @@ theorem mul_mem_submodule_mul_weight_at_most4 {ι : Type} {dep : ι → ℕ} {ω
 
 end TaylorStepMembership2
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Poly3.MonicPolynomialData
 
 end
 
@@ -57,7 +57,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+namespace ArithmeticCore.Poly3.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace BoundedWittInverseNumerator
@@ -112,7 +112,7 @@ theorem bounded_witt_inverse_numerator : BoundedWittInverseNumerator := by
     exact ArithmeticCore.UniformSelection.IsSplitGadget.inverse_numerator_degree_bound (Φ := BoundedWittInverseNumerator.variableExclusionFiltration K dep u) (m + 1) (D := y)
         (fun i hi => hu i hi) j hj
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Poly3.MonicPolynomialData
 
 end
 
@@ -121,8 +121,8 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Poly3
 
 namespace StageDegreeEstimates
 
@@ -183,12 +183,12 @@ theorem combined_degree_le_stage_bound {q s l m κ r : ℕ} (hq : 1 ≤ q) (hr :
   have hC : 2 * (baseMultiplicity m * l) ≤ depthScaledWeightBound s l m := by
     unfold depthScaledWeightBound auxiliaryDegreeAllowance
     nlinarith [Nat.zero_le (baseMultiplicity m * s)]
-  have hrFourth : r ≤ r ^ 4 := Nat.le_self_pow (by norm_num) r
+  have hRLePow : r ≤ r ^ 4 := Nat.le_self_pow (by norm_num) r
   have hOneLePow : 1 ≤ r ^ 4 := Nat.one_le_pow _ _ (by omega)
   have hΨ : (r ^ 2 + 1) * r ^ 2 ≤ 2 * r ^ 4 := by nlinarith [Nat.one_le_pow 2 r (by omega)]
   have h1 : 2 * betaWeightDiscount r s l m ≤ r ^ 4 * depthScaledWeightBound s l m := by
     calc 2 * betaWeightDiscount r s l m ≤ r * (2 * (baseMultiplicity m * l)) := by nlinarith
-      _ ≤ r ^ 4 * depthScaledWeightBound s l m := Nat.mul_le_mul hrFourth hC
+      _ ≤ r ^ 4 * depthScaledWeightBound s l m := Nat.mul_le_mul hRLePow hC
   have h2 : initialVanishingOrder s l m * ((r ^ 2 + 1) * r ^ 2) ≤ r ^ 4 * depthScaledWeightBound s l m := by
     calc initialVanishingOrder s l m * ((r ^ 2 + 1) * r ^ 2) ≤ baseMultiplicity m * l * (2 * r ^ 4) := Nat.mul_le_mul hG hΨ
       _ = r ^ 4 * (2 * (baseMultiplicity m * l)) := by ring
@@ -213,7 +213,7 @@ theorem combined_degree_le_stage_bound {q s l m κ r : ℕ} (hq : 1 ≤ q) (hr :
 
 end StageDegreeEstimates
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Poly3.MonicPolynomialData
 
 end
 
@@ -222,12 +222,12 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Poly3
 
-namespace FirstStageImplication
+namespace Lemmas10
 
-section importedLogarithmicGeneralBound
+section WeightedFiltration4
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K] {ω : ι → ℝ}
 
 theorem mem_weight_at_most_of_le23 {x y : ℝ} {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtMost p dep K ω x) (h : x ≤ y) :
@@ -241,7 +241,7 @@ theorem mem_submodule_mul_of_le5 {M M' N N' : Submodule K (CoordPolynomial K dep
 theorem mem_weight_le_of_le {x y : ℝ} (h : x ≤ y) : weightAtMost p dep K ω x ≤ weightAtMost p dep K ω y :=
   fun _ hQ => mem_weight_at_most_of_le23 hQ h
 
-end importedLogarithmicGeneralBound
+end WeightedFiltration4
 
 section replicate2
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
@@ -296,8 +296,8 @@ theorem degree_parameter_bounds2 {q s l m κ d r : ℕ} (hd : 1 ≤ d) (hq : 1 �
         _ ≤ (m + 1) * (2 * baseMultiplicity m * (l + s)) := Nat.le_mul_of_pos_left _ (by omega)
     exact h1.trans (Nat.mul_le_mul_left _ h2)
   set X₁ := numeratorPower q m + depthScaledWeightBound s l m + initialNumeratorDegree q s l m + stageVanishingOrder 1 q s l m κ (1 + 1) with hX₁
-  have hrFourth : r ≤ r ^ 4 := Nat.le_self_pow (by norm_num) r
-  have hDiscountLeFourthMul : betaWeightDiscount r s l m ≤ r ^ 4 * X₁ := hDiscountLeMul.trans (Nat.mul_le_mul hrFourth (by omega))
+  have hRLePow : r ≤ r ^ 4 := Nat.le_self_pow (by norm_num) r
+  have hDiscountLeFourthMul : betaWeightDiscount r s l m ≤ r ^ 4 * X₁ := hDiscountLeMul.trans (Nat.mul_le_mul hRLePow (by omega))
   have hXLeFourthMul : X₁ ≤ r ^ 4 * X₁ := Nat.le_mul_of_pos_left _ (by positivity)
   have hFourthMulLeQMul : r ^ 4 * X₁ ≤ q * (r ^ 4 * X₁) := Nat.le_mul_of_pos_left _ (by omega)
   have hS1 : annihilatingPolynomialDegreeBound 1 q r s l m κ = 100 * (q * (r ^ 4 * X₁)) := by
@@ -313,9 +313,9 @@ theorem degree_parameter_bounds2 {q s l m κ d r : ℕ} (hd : 1 ≤ d) (hq : 1 �
   · unfold stageDegreeBound; rw [hS1]; omega
   · unfold stageDegreeBound; rw [hS1]; omega
 
-end FirstStageImplication
+end Lemmas10
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Poly3.MonicPolynomialData
 
 end
 

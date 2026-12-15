@@ -22,12 +22,12 @@ namespace exists_uniformizer_of_chart_valuation
 variable {K : Type} [Field K] (O : ValuationSubring K)
 
 lemma exists_equal_values_of_sum_zero {ι : Type} [DecidableEq ι] (s : Finset ι) (t : ι → K) (hs : ∑ i ∈ s, t i = 0)
-    (hInvJNonneg : ι) (hj0 : hInvJNonneg ∈ s) (ht : t hInvJNonneg ≠ 0) :
+    (pivotIndex7 : ι) (hj0 : pivotIndex7 ∈ s) (ht : t pivotIndex7 ≠ 0) :
     ∃ i ∈ s, ∃ j ∈ s, i ≠ j ∧ t j ≠ 0 ∧ O.valuation (t i) = O.valuation (t j) := by
-  obtain ⟨j, hj, hmax⟩ := Finset.exists_max_image s (fun i => O.valuation (t i)) ⟨hInvJNonneg, hj0⟩
+  obtain ⟨j, hj, hmax⟩ := Finset.exists_max_image s (fun i => O.valuation (t i)) ⟨pivotIndex7, hj0⟩
   have hj' : O.valuation (t j) ≠ 0 := by
     intro h
-    have h0 : O.valuation (t hInvJNonneg) = 0 := le_antisymm (h ▸ hmax hInvJNonneg hj0) zero_le
+    have h0 : O.valuation (t pivotIndex7) = 0 := le_antisymm (h ▸ hmax pivotIndex7 hj0) zero_le
     exact ht ((Valuation.zero_iff _).1 h0)
   by_contra hno
   push_neg at hno
@@ -51,12 +51,12 @@ lemma exists_equal_term_values_of_root {L : Type} [Field L] [Algebra L K] (p : P
   have hlead : t p.natDegree ≠ 0 := by
     simp only [ht, Algebra.smul_def]
     exact mul_ne_zero ((map_ne_zero _).2 (Polynomial.leadingCoeff_ne_zero.2 hp)) (pow_ne_zero _ hx)
-  obtain ⟨i, hi, j, hj, hij, derivation_kernel_bound, hWitness⟩ :=
+  obtain ⟨i, hi, j, hj, hij, hCoeffNe, hWitness⟩ :=
     exists_equal_values_of_sum_zero O _ t hRoot5 _ (Finset.self_mem_range_succ _) hlead
   have hti : t i ≠ 0 := by
     intro h
     rw [h, map_zero] at hWitness
-    exact derivation_kernel_bound ((Valuation.zero_iff _).1 hWitness.symm)
+    exact hCoeffNe ((Valuation.zero_iff _).1 hWitness.symm)
   have hc : ∀ k, t k ≠ 0 → p.coeff k ≠ 0 := by
     intro k hk h
     apply hk
@@ -67,8 +67,8 @@ lemma exists_equal_term_values_of_root {L : Type} [Field L] [Algebra L K] (p : P
     simp [ht, Algebra.smul_def, map_mul, map_pow]
   rw [Finset.mem_range, Nat.lt_succ_iff] at hi hj
   rcases lt_or_gt_of_ne hij with h | h
-  · exact ⟨i, j, h, hj, hc i hti, hc j derivation_kernel_bound, by rw [← hv', ← hv', hWitness]⟩
-  · exact ⟨j, i, h, hi, hc j derivation_kernel_bound, hc i hti, by rw [← hv', ← hv', hWitness]⟩
+  · exact ⟨i, j, h, hj, hc i hti, hc j hCoeffNe, by rw [← hv', ← hv', hWitness]⟩
+  · exact ⟨j, i, h, hi, hc j hCoeffNe, hc i hti, by rw [← hv', ← hv', hWitness]⟩
 
 variable [CharZero K]
 
@@ -89,7 +89,7 @@ lemma valuation_aeval_eq_pow3 {m : ℕ} (z : Fin m → K)
     rw [this]
     rfl
   set Q := optionEquivLeft ℚ (Fin m) P with hQ
-  have hQNonneg : Q ≠ 0 := by
+  have hQNeZero : Q ≠ 0 := by
     rw [hQ]
     intro h
     exact hP ((optionEquivLeft ℚ (Fin m)).injective (by rw [h, map_zero]))
@@ -100,7 +100,7 @@ lemma valuation_aeval_eq_pow3 {m : ℕ} (z : Fin m → K)
     rw [Finset.mem_range, Nat.lt_succ_iff]
     exact Polynomial.natTrailingDegree_le_natDegree (p := Q)
   have htc : Q.coeff Q.natTrailingDegree ≠ 0 :=
-    (Polynomial.trailingCoeff_nonzero_iff_nonzero (p := Q)).2 hQNonneg
+    (Polynomial.trailingCoeff_nonzero_iff_nonzero (p := Q)).2 hQNeZero
   rw [Valuation.map_sum_eq_of_lt _ hk]
   · rw [map_mul, map_pow]
     erw [hz _ htc]
@@ -123,12 +123,12 @@ lemma valuation_adjoin_eq_zpow {m : ℕ} (z : Fin m → K)
     (hz : ∀ P : MvPolynomial (Fin m) ℚ, P ≠ 0 → O.valuation (aeval z P) = 1)
     (π₀ : K) (h0 : π₀ ≠ 0) (h1 : O.valuation π₀ < 1) (l : K)
     (hl : l ∈ IntermediateField.adjoin ℚ (Set.range (fun o : Option (Fin m) => o.elim π₀ z)))
-    (hLowerBound : l ≠ 0) : ∃ k : ℤ, O.valuation l = O.valuation π₀ ^ k := by
+    (hlNeZero4 : l ≠ 0) : ∃ k : ℤ, O.valuation l = O.valuation π₀ ^ k := by
   obtain ⟨r, hr, s, hs, rfl⟩ := IntermediateField.mem_adjoin_iff_div.1 hl
   rw [Algebra.adjoin_range_eq_range_aeval] at hr hs
   obtain ⟨P, rfl⟩ := hr
   obtain ⟨R, rfl⟩ := hs
-  obtain ⟨hP, hR⟩ := div_ne_zero_iff.1 hLowerBound
+  obtain ⟨hP, hR⟩ := div_ne_zero_iff.1 hlNeZero4
   obtain ⟨a, ha⟩ := valuation_aeval_eq_pow3 O z hz π₀ h0 h1 P (by rintro rfl; exact hP (map_zero _))
   obtain ⟨b, hb⟩ := valuation_aeval_eq_pow3 O z hz π₀ h0 h1 R (by rintro rfl; exact hR (map_zero _))
   refine ⟨(a : ℤ) - b, ?_⟩
@@ -141,11 +141,11 @@ end exists_uniformizer_of_chart_valuation
 open exists_uniformizer_of_chart_valuation in
 theorem exists_uniformizer_of_chart_valuation : ramifiedPlaceUniformizerBound := by
   intro n X O hO
-  obtain ⟨-, hNonzero, z, -, hz⟩ := hO
+  obtain ⟨-, hNonzeroVal, z, -, hz⟩ := hO
   obtain ⟨x0, hx0⟩ : ∃ x, x ∉ O := by
     by_contra h
     push_neg at h
-    exact hNonzero (eq_top_iff.2 fun x _ => h x)
+    exact hNonzeroVal (eq_top_iff.2 fun x _ => h x)
   have hx0Ne : x0 ≠ 0 := fun h => hx0 (h ▸ O.zero_mem)
   set π₀ := x0⁻¹ with hπ₀
   have h0 : π₀ ≠ 0 := inv_ne_zero hx0Ne
@@ -182,12 +182,12 @@ theorem exists_uniformizer_of_chart_valuation : ramifiedPlaceUniformizerBound :=
   have key : ∀ x : X.K, x ≠ 0 → ∃ m : ℤ, O.valuation x ^ N = O.valuation π₀ ^ m := by
     intro x hx
     have hp := minpoly.ne_zero (Algebra.IsIntegral.isIntegral (R := L) x)
-    obtain ⟨i, j, hij, hjBound2, hci, hcj, hWitness⟩ :=
+    obtain ⟨i, j, hij, hCiNe, hci, hcj, hWitness⟩ :=
       exists_equal_term_values_of_root O (minpoly L x) hp x hx (minpoly.aeval L x)
-    have hVal2 : ∀ c : L, c ≠ 0 → ∃ m : ℤ, O.valuation (algebraMap L X.K c) = O.valuation π₀ ^ m :=
+    have hValPow : ∀ c : L, c ≠ 0 → ∃ m : ℤ, O.valuation (algebraMap L X.K c) = O.valuation π₀ ^ m :=
       fun c hc => valuation_adjoin_eq_zpow O z hz π₀ h0 h1 (c : X.K) c.2 (by simpa using hc)
-    obtain ⟨a, ha⟩ := hVal2 _ hci
-    obtain ⟨b, hb'⟩ := hVal2 _ hcj
+    obtain ⟨a, ha⟩ := hValPow _ hci
+    obtain ⟨b, hb'⟩ := hValPow _ hcj
     have hx' : O.valuation x ≠ 0 := (Valuation.ne_zero_iff _).2 hx
     have hπ' : O.valuation π₀ ≠ 0 := hπ.ne'
     rw [ha, hb', show j = i + (j - i) by omega, pow_add] at hWitness
@@ -198,20 +198,20 @@ theorem exists_uniformizer_of_chart_valuation : ramifiedPlaceUniformizerBound :=
       rw [zpow_sub₀ hπ', hab, mul_div_cancel_left₀ _ (zpow_ne_zero _ hπ')]
     have hdvd : (j - i) ∣ N :=
       Nat.dvd_factorial (by omega)
-        (le_trans (Nat.sub_le _ _) (hjBound2.trans (minpoly.natDegree_le x)))
+        (le_trans (Nat.sub_le _ _) (hCiNe.trans (minpoly.natDegree_le x)))
     obtain ⟨q, hq⟩ := hdvd
     exact ⟨(a - b) * q, by rw [hq, pow_mul, hd, ← zpow_natCast, ← zpow_mul]⟩
   classical
   have hex : ∃ k : ℕ, ∃ x : X.K, x ≠ 0 ∧ O.valuation x < 1 ∧
       O.valuation x ^ N = O.valuation π₀ ^ (k : ℤ) :=
     ⟨N, π₀, h0, h1, by rw [zpow_natCast]⟩
-  obtain ⟨π, hPiNeZero, hPiValue, hPiSpec6⟩ := Nat.find_spec hex
+  obtain ⟨π, hPiNeZero, hPiValue, hPiSpec⟩ := Nat.find_spec hex
   refine ⟨π, hPiNeZero, hPiValue, fun y hy => ?_⟩
   by_cases hy0 : y = 0
   · rw [hy0, zero_div]
     exact O.zero_mem
   obtain ⟨m, hm⟩ := key y hy0
-  have hmPos : 0 ≤ m := by
+  have hmNonneg : 0 ≤ m := by
     by_contra hle
     push_neg at hle
     have h2 : 1 ≤ O.valuation π₀ ^ m := one_le_zpow_of_nonpos₀ hπ h1.le hle.le
@@ -219,9 +219,9 @@ theorem exists_uniformizer_of_chart_valuation : ramifiedPlaceUniformizerBound :=
     rw [hm] at h3
     exact absurd h3 (not_lt.2 h2)
   have hle : Nat.find hex ≤ m.toNat :=
-    Nat.find_min' hex ⟨y, hy0, hy, by rw [Int.toNat_of_nonneg hmPos]; exact hm⟩
+    Nat.find_min' hex ⟨y, hy0, hy, by rw [Int.toNat_of_nonneg hmNonneg]; exact hm⟩
   have hValPowLe : O.valuation y ^ N ≤ O.valuation π ^ N := by
-    rw [hm, hPiSpec6]
+    rw [hm, hPiSpec]
     exact zpow_le_zpow_right_of_le_one₀ hπ h1.le (by omega)
   have hle' : O.valuation y ≤ O.valuation π :=
     le_of_pow_le_pow_left₀ hNPos.ne' zero_le hValPowLe

@@ -9,7 +9,7 @@ public import P.Arithmetic.W.WeightedHeightInequalityStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy
+namespace ArithmeticCore.hData34.heightBound29
 
 namespace WeightedZeroSumLowerBound
 
@@ -30,10 +30,10 @@ theorem weighted_zero_sum_lower_bound : WeightedZeroSumLowerBound := by
   intro W _ wt h μ ν r n η hn hwt hh hle
   have key := WeightedZeroSumLowerBound.weighted_sum_le_of_pointwise_le wt h μ ν r n η hwt hle
   rw [hh] at key
-  have hDivEq2 : -(η * ∑ w, wt w * ν w) - (∑ w, wt w * r w) / n =
+  have hWeightedSumEq : -(η * ∑ w, wt w * ν w) - (∑ w, wt w * r w) / n =
       (-(η * n * ∑ w, wt w * ν w) - ∑ w, wt w * r w) / n := by
     field_simp
-  rw [hDivEq2, div_le_iff₀ hn]
+  rw [hWeightedSumEq, div_le_iff₀ hn]
   linarith
 
-end ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy
+end ArithmeticCore.hData34.heightBound29

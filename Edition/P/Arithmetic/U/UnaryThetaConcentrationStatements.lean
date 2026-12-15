@@ -9,7 +9,7 @@ public import P.Consequences.T.ThetaSeriesAndCyclotomicHeightEstimates
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open Real UpperHalfPlane ArithmeticResults
 open scoped Classical
@@ -59,9 +59,8 @@ def AmbiguityDichotomy : Prop :=
         ∃ a' b' : ℤ, a = 48 * a' ∧ 2 * b = b' ∧ |(a' : ℝ)| ≤ log p * √(p / τ.im) ∧
           |(b' : ℝ)| ≤ 100 * log p * √(p * τ.im)
 
-def AmbiguityDichotomyAssembly : Prop := UnaryThetaCorrelationFormula → TwistedGaussianSumBound →
-    UnaryThetaL2LowerBound → AmbiguityDichotomy
+def AmbiguityDichotomyAssembly : Prop := UnaryThetaCorrelationFormula → TwistedGaussianSumBound → UnaryThetaL2LowerBound → AmbiguityDichotomy
 
 def ConcentrationAssembly : Prop := UnaryThetaL1L2Comparison → AmbiguityDichotomy → ArithmeticResults.UnaryThetaConcentrationBounds
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

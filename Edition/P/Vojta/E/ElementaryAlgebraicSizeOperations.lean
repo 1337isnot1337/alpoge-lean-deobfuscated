@@ -127,39 +127,39 @@ theorem degree_le_of_mem_support_of_bounded {σ : Type} {g : ℕ} {H : MvPolynom
   (le_totalDegree hs).trans hH.1
 
 theorem one_le_of_alg_of_size {τ K : Type} [Field K] {y : τ → K} {g : ℕ} {a : K} (h : AlgOfSize2 g y a) : 1 ≤ g := by
-  obtain ⟨H, hHNonneg, hH, hHLocal⟩ := h
+  obtain ⟨H, hHNeZero15, hH, hHProp4⟩ := h
   by_contra hg
-  have hdeg : H.totalDegree = 0 := by have := hH.1; omega
-  rw [totalDegree_eq_zero_iff_eq_C] at hdeg
+  have hTotalDegZero : H.totalDegree = 0 := by have := hH.1; omega
+  rw [totalDegree_eq_zero_iff_eq_C] at hTotalDegZero
   set c := H.coeff 0
-  have hc0 : c ≠ 0 := fun hc => hHNonneg (by rw [hdeg, hc, map_zero])
+  have hc0 : c ≠ 0 := fun hc => hHNeZero15 (by rw [hTotalDegZero, hc, map_zero])
   have hnorm : c.natAbs ≤ 1 := by
     have := hH.2
-    rw [show (∑ u ∈ H.support, (H.coeff u).natAbs) = coeffAbsSum H from rfl, hdeg, C_apply,
+    rw [show (∑ u ∈ H.support, (H.coeff u).natAbs) = coeffAbsSum H from rfl, hTotalDegZero, C_apply,
       coeff_abs_sum_monomial6] at this
     simpa [show g = 0 by omega] using this
   have h1 : c.natAbs = 1 := by have := Int.natAbs_ne_zero.mpr hc0; omega
-  have hCastC : (c : K) = 0 := by rw [hdeg, aeval_C] at hHLocal; simpa using hHLocal
-  rcases Int.natAbs_eq c with hc | hc <;> rw [hc, h1] at hCastC <;> simp at hCastC
+  have hCZero : (c : K) = 0 := by rw [hTotalDegZero, aeval_C] at hHProp4; simpa using hHProp4
+  rcases Int.natAbs_eq c with hc | hc <;> rw [hc, h1] at hCZero <;> simp at hCZero
 
 theorem alg_of_size_neg {τ K : Type} [Field K] (y : τ → K) (g : ℕ) (a : K) (h : AlgOfSize2 g y a) :
     AlgOfSize2 g y (-a) := by
   classical
-  obtain ⟨H, hHNonneg, hH, hHLocal⟩ := h
+  obtain ⟨H, hHNeZero15, hH, hHProp4⟩ := h
   have hc : ∀ s, ((-1) ^ s none * H.coeff s).natAbs = (H.coeff s).natAbs := fun s => by
     simp [Int.natAbs_mul, Int.natAbs_pow]
   refine ⟨∑ s ∈ H.support, monomial (id s) ((-1) ^ s none * H.coeff s),
-    sum_monomial_ne_zero_of_inj_on_support id _ hHNonneg hc (Set.injOn_id _),
+    sum_monomial_ne_zero_of_inj_on_support id _ hHNeZero15 hc (Set.injOn_id _),
     bounded_monomial_sum_of_reindex id _ hH le_rfl hc fun s hs => degree_le_of_mem_support_of_bounded hH hs, ?_⟩
-  refine Eq.trans ?_ hHLocal
+  refine Eq.trans ?_ hHProp4
   rw [aeval_eq_sum_coeff_mul_prod_pow _ H]
   simp only [map_sum, aeval_monomial, algebraMap_int_eq, eq_intCast, id]
   refine Finset.sum_congr rfl fun s _ => ?_
   rw [prod_pow_eq_erase_none_mul (fun o : Option τ => o.elim (-a) y) s, prod_pow_eq_erase_none_mul (fun o : Option τ => o.elim a y) s,
     prod_pow_erase_none_congr (fun o : Option τ => o.elim (-a) y) (fun o : Option τ => o.elim a y) (fun _ => rfl) s]
   simp only [Option.elim_none, neg_pow a, Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one]
-  have hSign : (-1 : K) ^ s none * (-1) ^ s none = 1 := by rw [← mul_pow]; norm_num
-  linear_combination ((H.coeff s : K) * ((s.erase none).prod fun i n => Option.elim i a y ^ n) * a ^ s none) * hSign
+  have hNegOneSq : (-1 : K) ^ s none * (-1) ^ s none = 1 := by rw [← mul_pow]; norm_num
+  linear_combination ((H.coeff s : K) * ((s.erase none).prod fun i n => Option.elim i a y ^ n) * a ^ s none) * hNegOneSq
 
 theorem alg_of_size_inv {τ K : Type} [Field K] (y : τ → K) (g : ℕ) (a : K) (h : AlgOfSize2 g y a) :
     AlgOfSize2 (2 * g) y a⁻¹ := by
@@ -171,7 +171,7 @@ theorem alg_of_size_inv {τ K : Type} [Field K] (y : τ → K) (g : ℕ) (a : K)
     rw [show (∑ u ∈ (X none : MvPolynomial (Option τ) ℤ).support, ((X none : MvPolynomial (Option τ) ℤ).coeff u).natAbs)
       = coeffAbsSum (monomial (Finsupp.single none 1) (1 : ℤ)) from rfl, coeff_abs_sum_monomial6]
     exact Nat.one_le_two_pow
-  obtain ⟨H, hHNonneg, hH, hHLocal⟩ := h
+  obtain ⟨H, hHNeZero15, hH, hHProp4⟩ := h
   have hnone : ∀ s ∈ H.support, Finsupp.degree (s.erase none) + s none ≤ g := fun s hs => by
     rw [← degree_eq_erase_none_add]; exact degree_le_of_mem_support_of_bounded hH hs
   have hinj : Set.InjOn (reverseNoneExponent g) (H.support : Set (Option τ →₀ ℕ)) := by
@@ -179,7 +179,7 @@ theorem alg_of_size_inv {τ K : Type} [Field K] (y : τ → K) (g : ℕ) (a : K)
     rw [← reverse_none_exponent_twice (by have := hnone s (Finset.mem_coe.mp hs); omega : s none ≤ g),
       ← reverse_none_exponent_twice (by have := hnone t (Finset.mem_coe.mp ht); omega : t none ≤ g), hst]
   have hc : ∀ s, (H.coeff s).natAbs = (H.coeff s).natAbs := fun _ => rfl
-  refine ⟨∑ s ∈ H.support, monomial (reverseNoneExponent g s) (H.coeff s), sum_monomial_ne_zero_of_inj_on_support _ _ hHNonneg hc hinj,
+  refine ⟨∑ s ∈ H.support, monomial (reverseNoneExponent g s) (H.coeff s), sum_monomial_ne_zero_of_inj_on_support _ _ hHNeZero15 hc hinj,
     bounded_monomial_sum_of_reindex _ _ hH (by omega) hc fun s hs => ?_, ?_⟩
   · have := hnone s hs
     rw [reverseNoneExponent, map_add, Finsupp.degree_single]
@@ -192,13 +192,13 @@ theorem alg_of_size_inv {τ K : Type} [Field K] (y : τ → K) (g : ℕ) (a : K)
     have hk : s none ≤ g := by have := hnone s hs; omega
     rw [reverseNoneExponent, prod_pow_add_single_none, prod_pow_eq_erase_none_mul (fun o : Option τ => o.elim a y) s,
       prod_pow_erase_none_congr (fun o : Option τ => o.elim a⁻¹ y) (fun o : Option τ => o.elim a y) (fun _ => rfl) s]
-    have hPowBound8 : a ^ g = a ^ (g - s none) * a ^ s none := by rw [← pow_add, Nat.sub_add_cancel hk]
-    have hBoxEq : (a ^ (g - s none))⁻¹ * a ^ (g - s none) = 1 := inv_mul_cancel₀ (pow_ne_zero _ ha)
+    have hPowSplit : a ^ g = a ^ (g - s none) * a ^ s none := by rw [← pow_add, Nat.sub_add_cancel hk]
+    have hInvMulCancel : (a ^ (g - s none))⁻¹ * a ^ (g - s none) = 1 := inv_mul_cancel₀ (pow_ne_zero _ ha)
     simp only [Option.elim_none]
-    rw [hPowBound8, inv_pow]
+    rw [hPowSplit, inv_pow]
     linear_combination ((H.coeff s : K) * ((s.erase none).prod fun i n => (fun o : Option τ => o.elim a y) i ^ n) *
-      a ^ s none) * hBoxEq
-  rw [hHLocal] at key
+      a ^ s none) * hInvMulCancel
+  rw [hHProp4] at key
   exact (mul_eq_zero.mp key).resolve_right (pow_ne_zero _ ha)
 
 theorem alg_of_size_parameter2 {τ K : Type} [Field K] (y : τ → K) (i : τ) : AlgOfSize2 1 y (y i) := by

@@ -60,10 +60,10 @@ end ScalarLocalIndexFormula
 
 open ScalarLocalIndexFormula in
 theorem scalar_local_index_formula : ScalarLocalIndexFormula := by
-  intro F _ _ w d hd hVariance
+  intro F _ _ w d hd hDIntegral
   set v := w.maximalIdeal
-  have hMulAux : v.valuation F d ≤ 1 := (finite_place_le_one_iff_valuation_le_one w d).1 hVariance
-  obtain ⟨n, ⟨s, hs⟩, hns⟩ := v.exists_primeCompl_mul_eq_of_integer d hMulAux
+  have hValLeOne : v.valuation F d ≤ 1 := (finite_place_le_one_iff_valuation_le_one w d).1 hDIntegral
+  obtain ⟨n, ⟨s, hs⟩, hns⟩ := v.exists_primeCompl_mul_eq_of_integer d hValLeOne
   have hs1 : w (s : F) = 1 := by
     have h := (valuation_eq_one_iff_notMem (K := F) (v := v)).2 hs
     exact le_antisymm (finite_place_integer_le_one9 w s) ((one_le_finite_place_iff_valuation w _).2 h.ge)
@@ -96,13 +96,13 @@ theorem scalar_local_index_formula : ScalarLocalIndexFormula := by
     rw [QuotientAddGroup.eq, AddSubgroup.mem_addSubgroupOf, mem_local_integral_vectors_one_iff]
     have hlt : w ((x : F) - d * (a : Fin 1 → F) 0) < w d :=
       (finite_place_lt_iff_valuation_lt5 w _ _).2 (by simpa using hx)
-    have hdPos : 0 < w d := FinitePlace.pos_iff.2 hd
+    have hWPos : 0 < w d := FinitePlace.pos_iff.2 hd
     have heq : -((x : F) / d) + (a : Fin 1 → F) 0 = (d * (a : Fin 1 → F) 0 - x) / d := by
       field_simp; ring
     change w (-((x : F) / d) + (a : Fin 1 → F) 0) ≤ 1
-    rw [heq, map_div₀, div_le_one hdPos, map_sub_rev]
+    rw [heq, map_div₀, div_le_one hWPos, map_sub_rev]
     exact hlt.le
-  have hKer : Φ.ker = (v.asIdeal ^ multiplicity v.asIdeal (Ideal.span {n})).toAddSubgroup := by
+  have hKerEq : Φ.ker = (v.asIdeal ^ multiplicity v.asIdeal (Ideal.span {n})).toAddSubgroup := by
     ext x
     rw [AddMonoidHom.mem_ker, Submodule.mem_toAddSubgroup, ← finite_place_le_iff_mem_prime_pow w x n hnNeZero, hwn]
     change (QuotientAddGroup.mk (g x) : localIntegralPreimage w !![d] ⧸ H) = 0 ↔ _
@@ -112,7 +112,7 @@ theorem scalar_local_index_formula : ScalarLocalIndexFormula := by
   have hidx : localPreimageIndex w !![d] =
       Ideal.absNorm (v.asIdeal ^ multiplicity v.asIdeal (Ideal.span {n})) := by
     rw [localPreimageIndex, AddSubgroup.index_eq_card,
-      ← Nat.card_congr (QuotientAddGroup.quotientKerEquivOfSurjective Φ hsurj).toEquiv, hKer,
+      ← Nat.card_congr (QuotientAddGroup.quotientKerEquivOfSurjective Φ hsurj).toEquiv, hKerEq,
       Ideal.absNorm_apply, Submodule.cardQuot_apply]
     rfl
   rw [hidx, map_pow, Nat.cast_pow, ← hwn]

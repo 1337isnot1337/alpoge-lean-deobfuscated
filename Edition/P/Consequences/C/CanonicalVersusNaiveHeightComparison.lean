@@ -45,9 +45,9 @@ private theorem canonical_height_eq_transport (hL : CanonicalHeightConvergence) 
   have hlim := hL A B hD (e P)
   have hdiff : Tendsto (fun m : ℕ ↦ ((2 ^ m) • e P).naiveHeight / 4 ^ m -
       ((2 ^ m) • P).naiveHeight / 4 ^ m) atTop (𝓝 0) := by
-    have hGeom : Tendsto (fun m : ℕ ↦ C / (4 : ℝ) ^ m) atTop (𝓝 0) :=
+    have hTendstoZero : Tendsto (fun m : ℕ ↦ C / (4 : ℝ) ^ m) atTop (𝓝 0) :=
       tendsto_const_nhds.div_atTop (tendsto_pow_atTop_atTop_of_one_lt (by norm_num))
-    refine squeeze_zero_norm (fun m ↦ ?_) hGeom
+    refine squeeze_zero_norm (fun m ↦ ?_) hTendstoZero
     rw [Real.norm_eq_abs, ← sub_div, abs_div, abs_of_pos (by positivity : (0 : ℝ) < 4 ^ m)]
     gcongr
     have h := hC ((2 ^ m) • P)
@@ -61,7 +61,7 @@ private theorem log_disc_le {A B : ℤ} (hD : shortDiscriminantFactor A B ≠ 0)
     Real.log |(shortDiscriminantFactor A B : ℝ)| ≤ Real.log 31 + shortCurveHeight A B := by
   have hpos : (0 : ℝ) < |(shortDiscriminantFactor A B : ℝ)| := abs_pos.mpr (by exact_mod_cast hD)
   set M : ℝ := max (max ((|A| : ℝ) ^ 3) ((B : ℝ) ^ 2)) 2
-  have hMBound : (0 : ℝ) < M := lt_of_lt_of_le (by norm_num) (le_max_right _ _)
+  have hMPos : (0 : ℝ) < M := lt_of_lt_of_le (by norm_num) (le_max_right _ _)
   have h1 : (|A| : ℝ) ^ 3 ≤ M := (le_max_left _ _).trans (le_max_left _ _)
   have h2 : (B : ℝ) ^ 2 ≤ M := (le_max_right _ _).trans (le_max_left _ _)
   have hbound : |(shortDiscriminantFactor A B : ℝ)| ≤ 31 * M := by
@@ -74,14 +74,14 @@ private theorem log_disc_le {A B : ℤ} (hD : shortDiscriminantFactor A B ≠ 0)
       _ ≤ 31 * M := by linarith
   calc Real.log |(shortDiscriminantFactor A B : ℝ)| ≤ Real.log (31 * M) := Real.log_le_log hpos hbound
     _ = Real.log 31 + shortCurveHeight A B := by
-        rw [Real.log_mul (by norm_num) hMBound.ne']
+        rw [Real.log_mul (by norm_num) hMPos.ne']
         rfl
 
 private theorem log_two_le_height_bound (A B : ℤ) : Real.log 2 ≤ shortCurveHeight A B :=
   Real.log_le_log (by norm_num) (le_max_right _ _)
 
 theorem canonical_naive_height_diff_bound2 : CanonicalHeightBoundTransfer := by
-  intro hHeightLower hMinimal hIndepAux11 hCover3
+  intro hHeightLower hMinimal hIndepAux hCover
   obtain ⟨c, hc, hLc⟩ := hHeightLower
   obtain ⟨C₀, hC₀⟩ := hMinimal
   set K : ℝ := Real.log 31 + max C₀ 0
@@ -89,27 +89,27 @@ theorem canonical_naive_height_diff_bound2 : CanonicalHeightBoundTransfer := by
   have hK0 : 0 ≤ K := add_nonneg (Real.log_nonneg (by norm_num)) (le_max_right _ _)
   set D : ℝ := 1 + K / Real.log 2 with hD
   have hD0 : 0 < D := by positivity
-  refine ⟨c / D, div_pos hc hD0, fun W hΔ hMin2 P hP ↦ ?_⟩
-  obtain ⟨A, B, hdisc, hReductionBound, hValBound13, e, a, b, ha, he⟩ := hC₀ W hΔ hMin2
-  rw [canonical_height_eq_transport hIndepAux11.1 hCover3 hdisc e ha he P]
+  refine ⟨c / D, div_pos hc hD0, fun W hΔ hMinimalW P hP ↦ ?_⟩
+  obtain ⟨A, B, hdisc, hReductionBound, hSizeBound, e, a, b, ha, he⟩ := hC₀ W hΔ hMinimalW
+  rw [canonical_height_eq_transport hIndepAux.1 hCover hdisc e ha he P]
   have hnt : ¬ IsOfFinAddOrder (e P) := by
     intro h
     apply hP
     simpa using e.symm.toAddMonoidHom.isOfFinAddOrder h
-  have hLow4 := hLc A B hdisc hReductionBound (e P) hnt
-  have hIndexJ := log_two_le_height_bound A B
-  have hJNonneg : 0 < shortCurveHeight A B := hLogTwo.trans_le hIndexJ
-  have hDiscLe2 : Real.log |(W.Δ : ℝ)| ≤ D * shortCurveHeight A B := by
+  have hLowerBound := hLc A B hdisc hReductionBound (e P) hnt
+  have hLogTwoLeHeight := log_two_le_height_bound A B
+  have hHeightPos : 0 < shortCurveHeight A B := hLogTwo.trans_le hLogTwoLeHeight
+  have hLogDiscLe : Real.log |(W.Δ : ℝ)| ≤ D * shortCurveHeight A B := by
     have h1 := log_disc_le hdisc
     have h2 : K ≤ K / Real.log 2 * shortCurveHeight A B := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hLogTwo]
-      exact mul_le_mul_of_nonneg_left hIndexJ hK0
+      exact mul_le_mul_of_nonneg_left hLogTwoLeHeight hK0
     have h3 : C₀ ≤ max C₀ 0 := le_max_left _ _
     rw [hD]
     nlinarith
   calc c / D * Real.log |(W.Δ : ℝ)| ≤ c / D * (D * shortCurveHeight A B) :=
-        mul_le_mul_of_nonneg_left hDiscLe2 (div_pos hc hD0).le
+        mul_le_mul_of_nonneg_left hLogDiscLe (div_pos hc hD0).le
     _ = c * shortCurveHeight A B := by field_simp
-    _ ≤ canonicalHeight4 (e P) := hLow4
+    _ ≤ canonicalHeight4 (e P) := hLowerBound
 
 end ArithmeticResults

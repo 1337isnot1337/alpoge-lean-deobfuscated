@@ -22,27 +22,27 @@ theorem discriminant_bound_arith (d J : ℝ) (hd : 1 ≤ d) (hIndexJ : 0 ≤ J) 
     2 * (d - 1) * (d + 1) * (d ^ 2 + d ^ 4 + d) * J + d ^ 2 * log 2 * J ≤
       (2 * d ^ 2 * (d ^ 4 + d ^ 2 + d) + d ^ 2) * J := by
   have hX : 0 ≤ (d ^ 2 + d ^ 4 + d) * J := mul_nonneg (by positivity) hIndexJ
-  have hLogTwo : log 2 ≤ 1 := by have := Real.log_two_lt_d9; linarith
+  have hLogTwoLe : log 2 ≤ 1 := by have := Real.log_two_lt_d9; linarith
   have h1 : 2 * (d - 1) * (d + 1) * ((d ^ 2 + d ^ 4 + d) * J) ≤ 2 * d ^ 2 * ((d ^ 2 + d ^ 4 + d) * J) :=
     mul_le_mul_of_nonneg_right (by nlinarith) hX
   have h2 : d ^ 2 * J * log 2 ≤ d ^ 2 * J * 1 :=
-    mul_le_mul_of_nonneg_left hLogTwo (mul_nonneg (by positivity) hIndexJ)
+    mul_le_mul_of_nonneg_left hLogTwoLe (mul_nonneg (by positivity) hIndexJ)
   nlinarith
 
 end DiscriminantBoundReduction
 
 open DiscriminantBoundReduction in
 theorem discr_bound_of_generator_estimates : DiscriminantBoundReduction := by
-  intro hFG hTrans hDL hDBound3 d F _ _ hd S J hIndexJ hS hgen
-  obtain ⟨T, hTS, hTcard, hGen5⟩ := hFG F S hgen
-  obtain ⟨c, hc, hThetaTop⟩ := hTrans F T hGen5
-  obtain ⟨n, hn, hnle, hScaledIntegral⟩ := exists_nat_le_mulHeight₁ (∑ t ∈ T, (c t : F) * t)
+  intro hFG hSecond hDL hBound d F _ _ hd S J hIndexJ hS hgen
+  obtain ⟨T, hTS, hTcard, hTGen⟩ := hFG F S hgen
+  obtain ⟨c, hc, hcHeight⟩ := hSecond F T hTGen
+  obtain ⟨n, hn, hnle, hnHeight⟩ := exists_nat_le_mulHeight₁ (∑ t ∈ T, (c t : F) * t)
   have hθ := log_height_weighted_sum_le F T c J hIndexJ (fun t ht => hS t (hTS ht)) hc hTcard
   have hα := log_height_nat_mul_le F _ n hn hnle
-  have h1 := hDL F _ hScaledIntegral (adjoin_nat_mul_eq_top F _ n hn hThetaTop)
-  have h2 := hDBound3 F ((n : F) * ∑ t ∈ T, (c t : F) * t)
+  have h1 := hDL F _ hnHeight (adjoin_nat_mul_eq_top F _ n hn hcHeight)
+  have h2 := hBound F ((n : F) * ∑ t ∈ T, (c t : F) * t)
   have hdisc : 0 < |(discr F : ℝ)| := abs_pos.2 (Int.cast_ne_zero.2 (discr_ne_zero F))
-  have hlog := (log_le_log hdisc h1).trans h2
+  have hLogBound := (log_le_log hdisc h1).trans h2
   subst hd
   have hOneLeFinrank : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hJNonneg : (0 : ℝ) ≤ J := zero_le_one.trans hIndexJ

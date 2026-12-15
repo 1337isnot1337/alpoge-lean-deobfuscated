@@ -50,10 +50,10 @@ private theorem exchange_parent_rank_and_coordinates (X : DerivationFrame) (hs :
     simp only [Nat.sub_add_cancel (Nat.pos_of_ne_zero hk), hNonzero i hi]
 
 theorem exchange_tree_of_column_exchange : ExchangeTreeOfColumnExchange := by
-  intro auxiliary X hs B _ ξ hξ
+  intro hFamily X hs B _ ξ hξ
   have hT : logJacobianDet X.D X.T ≠ 0 := fun h => by
     simpa [h] using logDerivDet_basis_mul_prod_eq_one X
-  choose π hπ using fun b => auxiliary X.K X.s (Matrix.of fun a j => X.D a (ξ b j) / ξ b j)
+  choose π hπ using fun b => hFamily X.K X.s (Matrix.of fun a j => X.D a (ξ b j) / ξ b j)
     (Matrix.of fun a j => X.D a (X.T j) / X.T j) (hξ b) hT
   have hη : ∀ o, logJacobianDet X.D (exchangeTreeFrame X ξ π o) ≠ 0 := by
     rintro (_ | ⟨b, k⟩)

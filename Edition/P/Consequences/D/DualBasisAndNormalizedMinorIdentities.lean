@@ -15,10 +15,10 @@ open Module
 
 private lemma det_one_updateRow_eq {K : Type} [Field K] {n : ℕ} (p : Fin n) (r : Fin n → K) :
     ((1 : Matrix (Fin n) (Fin n) K).updateRow p r).det = r p := by
-  have hAction4 : (1 : Matrix (Fin n) (Fin n) K).updateRow p r =
+  have hMatrixEq6 : (1 : Matrix (Fin n) (Fin n) K).updateRow p r =
       ((1 : Matrix (Fin n) (Fin n) K).updateCol p r).transpose := by
     rw [← Matrix.updateRow_transpose, Matrix.transpose_one]
-  rw [hAction4, Matrix.det_transpose, ← Matrix.cramer_apply, Matrix.cramer_one]
+  rw [hMatrixEq6, Matrix.det_transpose, ← Matrix.cramer_apply, Matrix.cramer_one]
   rfl
 
 theorem exists_dual_derivation_basis2 {K V : Type} [Field K] [AddCommGroup V] [Module K V] {n g : ℕ}
@@ -45,19 +45,19 @@ theorem exists_dual_derivation_basis2 {K V : Type} [Field K] [AddCommGroup V] [M
     intro I
     ext i p
     simp only [Matrix.of_apply, Matrix.mul_apply, hδ]
-  have hCoord : ∀ i p, W (I₀ i) (δ p) = if i = p then 1 else 0 := by
+  have hWDelta : ∀ i p, W (I₀ i) (δ p) = if i = p then 1 else 0 := by
     intro i p
     have hip := congrFun (congrFun (hM I₀) i) p
     rw [← hA, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr h)] at hip
     simpa [Matrix.one_apply] using hip
-  refine ⟨δ, hCoord, fun I => ?_, fun a p => ?_⟩
+  refine ⟨δ, hWDelta, fun I => ?_, fun a p => ?_⟩
   · rw [hM, Matrix.det_mul, Matrix.det_nonsing_inv, Ring.inverse_eq_inv', div_eq_mul_inv]
-  · have hAction4 : (Matrix.of fun i q => W (Function.update I₀ p a i) (δ q)) =
+  · have hMatrixEq6 : (Matrix.of fun i q => W (Function.update I₀ p a i) (δ q)) =
         (1 : Matrix (Fin n) (Fin n) K).updateRow p (fun q => W a (δ q)) := by
       ext i q
       rcases eq_or_ne i p with rfl | hi
       · simp
-      · simp [Matrix.updateRow_ne hi, Function.update_of_ne hi, hCoord, Matrix.one_apply]
-    rw [hAction4, det_one_updateRow_eq]
+      · simp [Matrix.updateRow_ne hi, Function.update_of_ne hi, hWDelta, Matrix.one_apply]
+    rw [hMatrixEq6, det_one_updateRow_eq]
 
 end ArithmeticResults.GeneratedCotangent2

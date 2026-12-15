@@ -84,12 +84,12 @@ theorem normalize_with_positions [DecidableEq ι] {S : Finset ι} {β : ι → �
   have cl : Subring.closure (range β) ≤ A.toSubring := Subring.closure_le.2 (range_subset_iff.2 m)
   by_cases w0 : w = 0
   · rw [w0, div_zero]; exact zero_mem _
-  have hZero5 : ∀ x : Algebra.adjoin ℤ (range fun t : S => β t), ∃ P : MvPolynomial S ℤ, aeval (fun t : S => β t) P = x := fun x =>
+  have hAdjoinSurj : ∀ x : Algebra.adjoin ℤ (range fun t : S => β t), ∃ P : MvPolynomial S ℤ, aeval (fun t : S => β t) P = x := fun x =>
     (Algebra.adjoin_range_eq_range_aeval ℤ _).le x.2
   obtain ⟨t, mt, x, x0, e⟩ := (al w).exists_nonzero_eq_adjoin_mul (mem_nonZeroDivisors_of_ne_zero w0)
-  replace mt : t ∈ A := Subring.closure_le (t := A.toSubring).2 (union_subset (range_subset_iff.2 fun x => let ⟨P, e⟩ := hZero5 x
+  replace mt : t ∈ A := Subring.closure_le (t := A.toSubring).2 (union_subset (range_subset_iff.2 fun x => let ⟨P, e⟩ := hAdjoinSurj x
     show x.1 ∈ A from e ▸ aeval_mem_subalgebra4 (fun t => m _) P) (singleton_subset_iff.2 (cl hMem130))) (Algebra.mem_adjoin_iff.1 mt)
-  obtain ⟨P, hP⟩ := hZero5 x
+  obtain ⟨P, hP⟩ := hAdjoinSurj x
   obtain ⟨c, c0, j⟩ := exists_const_of_pderiv_closed (J := fun P => u / w * aeval (fun t : S => β t) P ∈ A) (fun P s j => by
     have := st s _ j
     rw [Derivation.leibniz, derivation_eq_zero_of_isAlgebraic9 _ h, smul_zero, add_zero, derivation_aeval_eq_sum_pderiv42] at this

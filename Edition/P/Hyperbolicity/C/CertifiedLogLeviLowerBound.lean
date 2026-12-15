@@ -26,7 +26,7 @@ theorem exists_log_levi_lower_bound (hGram10 : GramExistenceAndDeterminantChange
   set K : Set (ComplexVec N) := {y ∈ C.periodPoints2 | normSq2 y = 1} with hKDef
   have hK : IsCompact K := (hIdempotence2 N n C.toCone).1
   have h0 : (0 : ComplexVec N) ∉ K := fun h => h.1.1 rfl
-  have hPD : ∀ y ∈ K, (Matrix.of ((fun y : ComplexVec N => fun i j => normalizedWeightMatrix h y i j) y)).PosDef := by
+  have hPosDef : ∀ y ∈ K, (Matrix.of ((fun y : ComplexVec N => fun i j => normalizedWeightMatrix h y i j) y)).PosDef := by
     intro y hy
     have hy' := (hc y hy.1 hy.2).1
     have he : Matrix.of ((fun y : ComplexVec N => fun i j => normalizedWeightMatrix h y i j) y) =
@@ -35,18 +35,18 @@ theorem exists_log_levi_lower_bound (hGram10 : GramExistenceAndDeterminantChange
       rfl
     rw [he]
     exact hy'
-  have hScale9 : ∀ (a : ℂ) (y : ComplexVec N), a ≠ 0 →
+  have hScaleInv : ∀ (a : ℂ) (y : ComplexVec N), a ≠ 0 →
       (fun y : ComplexVec N => fun i j => normalizedWeightMatrix h y i j) (a • y) = (fun y : ComplexVec N => fun i j => normalizedWeightMatrix h y i j) y := by
     intro a y ha
     simp only [weight_matrix_smul h ha y]
-  obtain ⟨b, hb, hB⟩ := hInitialBase N C.R (fun y => fun i j => normalizedWeightMatrix h y i j) K (contDiffOn_weight_matrix h) hScale9 hK h0 hPD
-  refine ⟨⌈b⌉₊ + 1, le_add_self, fun X η z hX hη hEta10 hXNe => ?_⟩
+  obtain ⟨b, hb, hB⟩ := hInitialBase N C.R (fun y => fun i j => normalizedWeightMatrix h y i j) K (contDiffOn_weight_matrix h) hScaleInv hK h0 hPosDef
+  refine ⟨⌈b⌉₊ + 1, le_add_self, fun X η z hX hη hzOne hzTwo => ?_⟩
   refine le_trans (b := -b * projectiveMetricSq (X z) (deriv X z)) ?_ ?_
-  · have hf : 0 ≤ projectiveMetricSq (X z) (deriv X z) := (((hGram10 N 0).2 (X z) hXNe.1).2 (deriv X z)).2.1
+  · have hf : 0 ≤ projectiveMetricSq (X z) (deriv X z) := (((hGram10 N 0).2 (X z) hzTwo.1).2 (deriv X z)).2.1
     have : b ≤ ((⌈b⌉₊ + 1 : ℕ) : ℝ) := by push_cast; linarith [Nat.le_ceil b]
     nlinarith
   have hpos : 0 < normSq2 (X z) := by
-    obtain ⟨i, hi⟩ := Function.ne_iff.mp hXNe.1
+    obtain ⟨i, hi⟩ := Function.ne_iff.mp hzTwo.1
     exact lt_of_lt_of_le (pow_pos (norm_pos_iff.mpr hi) 2)
       (Finset.single_le_sum (f := fun j => ‖X z j‖ ^ 2) (fun j _ => sq_nonneg _) (Finset.mem_univ i))
   set a : ℂ := (((Real.sqrt (normSq2 (X z)))⁻¹ : ℝ) : ℂ) with ha
@@ -54,11 +54,11 @@ theorem exists_log_levi_lower_bound (hGram10 : GramExistenceAndDeterminantChange
     rw [ha]
     exact_mod_cast (inv_pos.mpr (Real.sqrt_pos.mpr hpos)).ne'
   have hmem : a • X z ∈ K := by
-    refine ⟨((hIdempotence2 N n C.toCone).2.2 (X z) hXNe).1 a ha0 |>.1, ?_⟩
+    refine ⟨((hIdempotence2 N n C.toCone).2.2 (X z) hzTwo).1 a ha0 |>.1, ?_⟩
     simp only [normSq2, Pi.smul_apply, smul_eq_mul, norm_mul, mul_pow]
     rw [← Finset.mul_sum, ha, Complex.norm_real, Real.norm_eq_abs, sq_abs, inv_pow,
       Real.sq_sqrt hpos.le]
     exact inv_mul_cancel₀ hpos.ne'
-  exact hB X η z hX hη hEta10 ⟨a, hmem⟩
+  exact hB X η z hX hη hzOne ⟨a, hmem⟩
 
 end ArithmeticCore.Hyperbolic2.Log2.CertifiedLogLeviLowerBound

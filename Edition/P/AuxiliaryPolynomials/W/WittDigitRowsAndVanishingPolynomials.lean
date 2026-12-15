@@ -42,8 +42,7 @@ theorem eq_mkExponent_digitRow (b : WittMultiIndex (constantDepth 2 (m + 1))) :
   · exact (Fin.cons_self_tail (digitRow b 0)).symm
   · exact (Fin.cons_self_tail (digitRow b 1)).symm
 
-theorem weight_eq_sum_coordinates {M : Type*} [AddCommMonoid M] (w : CoordIndex (constantDepth 2 (m + 1)) →
-    M) (b : WittMultiIndex (constantDepth 2 (m + 1))) :
+theorem weight_eq_sum_coordinates {M : Type*} [AddCommMonoid M] (w : CoordIndex (constantDepth 2 (m + 1)) → M) (b : WittMultiIndex (constantDepth 2 (m + 1))) :
     Finsupp.weight w b = ∑ l : Fin 2, ∑ j : Fin (m + 1), digitRow b l j • w (coord2 l j) := by
   rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp), ← Fintype.sum_prod_type']
   refine Fintype.sum_equiv
@@ -63,13 +62,11 @@ theorem slotDegree_eq_head_add (p : ℕ) (b : WittMultiIndex (constantDepth 2 (m
   simp [Fin.tail, mul_comm]
 
 theorem slotDegree_mkExponent (p : ℕ) (c : ℕ) (α : Fin m → ℕ) (c' : ℕ) (α' : Fin m → ℕ) :
-    slotDegree p (mkExponent c α c' α') 0 = c + tailSlotDegree p α ∧ slotDegree p (mkExponent c α c' α') 1 =
-        c' + tailSlotDegree p α' := by
+    slotDegree p (mkExponent c α c' α') 0 = c + tailSlotDegree p α ∧ slotDegree p (mkExponent c α c' α') 1 = c' + tailSlotDegree p α' := by
   refine ⟨?_, ?_⟩ <;> simp only [slotDegree_eq_head_add, digitRow_mkExponent_zero, digitRow_mkExponent_one, Fin.cons_zero, Fin.tail_cons]
 
 theorem levelWeightedDegree_eq_tail_sum (p : ℕ) (b : WittMultiIndex (constantDepth 2 (m + 1))) :
-    levelWeightedDegree p m b = tailLevelWeightedDegree p (Fin.tail (digitRow b 0)) + tailLevelWeightedDegree p
-        (Fin.tail (digitRow b 1)) := by
+    levelWeightedDegree p m b = tailLevelWeightedDegree p (Fin.tail (digitRow b 0)) + tailLevelWeightedDegree p (Fin.tail (digitRow b 1)) := by
   rw [levelWeightedDegree, weight_eq_sum_coordinates, Fin.sum_univ_two, Fin.sum_univ_succ, Fin.sum_univ_succ]
   simp [tailLevelWeightedDegree, Fin.tail, coord2, mul_comm]
 
@@ -90,8 +87,7 @@ theorem compatible_pairing_sum_formula (p : ℕ) (hp : p ≠ 0) (ω : Fin 2 → 
 theorem digitRow_zero_zero (b : WittMultiIndex (constantDepth 2 (m + 1))) : digitRow b 0 0 = b ⟨(0, 0), Nat.succ_pos m⟩ := by
   simp [digitRow, coord2]
 
-theorem mkExponent_digitRow_eq (b : WittMultiIndex (constantDepth 2 (m + 1))) {c c' : ℕ} (hc : c =
-    digitRow b 0 0) (hc' : c' = digitRow b 1 0) :
+theorem mkExponent_digitRow_eq (b : WittMultiIndex (constantDepth 2 (m + 1))) {c c' : ℕ} (hc : c = digitRow b 0 0) (hc' : c' = digitRow b 1 0) :
     mkExponent c (Fin.tail (digitRow b 0)) c' (Fin.tail (digitRow b 1)) = b := by
   subst hc hc'
   exact (eq_mkExponent_digitRow b).symm
@@ -106,8 +102,7 @@ theorem lt_of_weighted_ineq {baseDim pairing2 c s u e0 : ℕ} (hcs : c = baseDim
 section Linear
 variable {K : Type} [Field K] {ι : Type} {dep : ι → ℕ}
 
-theorem coeff_linear_sum_monomial {A : Type*} (f : CoordPolynomial K dep →ₗ[K] CoordPolynomial K dep) (u :
-    A →₀ K) (g : A → WittMultiIndex dep) (b : WittMultiIndex dep) :
+theorem coeff_linear_sum_monomial {A : Type*} (f : CoordPolynomial K dep →ₗ[K] CoordPolynomial K dep) (u : A →₀ K) (g : A → WittMultiIndex dep) (b : WittMultiIndex dep) :
     (f (u.sum fun a t => monomial (g a) t)).coeff b = u.sum fun a t => t * (f (monomial (g a) 1)).coeff b := by
   simp only [Finsupp.sum, map_sum, coeff_sum]
   refine Finset.sum_congr rfl fun a _ => ?_
@@ -115,8 +110,7 @@ theorem coeff_linear_sum_monomial {A : Type*} (f : CoordPolynomial K dep →ₗ[
     rw [smul_monomial, smul_eq_mul, mul_one]
   rw [h, map_smul, coeff_smul, smul_eq_mul]
 
-theorem exists_up_of_mem_map_support (f : CoordPolynomial K dep →ₗ[K] CoordPolynomial K dep) (Q :
-    CoordPolynomial K dep) {b : WittMultiIndex dep}
+theorem exists_up_of_mem_map_support (f : CoordPolynomial K dep →ₗ[K] CoordPolynomial K dep) (Q : CoordPolynomial K dep) {b : WittMultiIndex dep}
     (hb : b ∈ (f Q).support) : ∃ a ∈ Q.support, b ∈ (f (monomial a 1)).support := by
   have hQ : f Q = ∑ a ∈ Q.support, Q.coeff a • f (monomial a 1) := by
     conv_lhs => rw [Q.as_sum]
@@ -135,7 +129,7 @@ end existsVanishingPolynomial
 open existsVanishingPolynomial
 
 theorem existsPolynomialWithSupport : vanishingPolynomialReduction := by
-  intro count frame substitutionSupport p _ K _ _ m q D i N T B' hq hT hm hi width_params_exist
+  intro count frame substitutionSupport p _ K _ _ m q D i N T B' hq hT hm hi hBound
   classical
   have hp : p.Prime := Fact.out
   have hp0 : p ≠ 0 := hp.ne_zero
@@ -153,16 +147,13 @@ theorem existsPolynomialWithSupport : vanishingPolynomialReduction := by
         (mkExponent (D * p ^ m + i * p ^ m + x.1.1.2) x.1.2.1
           (N * p ^ m - (D * p ^ m + i * p ^ m + x.1.1.2) - tailSlotDegree p x.1.2.2) x.1.2.2)) c.2
   let level : Fin q × (LowSlotExponents p m D i ⊕ ChartExponents p m D i) → ℕ := fun c =>
-    Sum.elim (fun x => tailLevelWeightedDegree p x.1.2.1 + tailLevelWeightedDegree p x.1.2.2) (fun x =>
-        tailLevelWeightedDegree p x.1.2.1 + tailLevelWeightedDegree p x.1.2.2) c.2
-  have hCount : ∑' c, geometricRatio p m T ^ level c <
-      ∑' a : CandidateExponents p m N, geometricRatio p m T ^ (tailLevelWeightedDegree p a.1.2.1 +
-          tailLevelWeightedDegree p a.1.2.2) := by
-    refine lt_of_eq_of_lt ?_ (count q p m D i N T hq hp.two_le hT hm hi width_params_exist)
+    Sum.elim (fun x => tailLevelWeightedDegree p x.1.2.1 + tailLevelWeightedDegree p x.1.2.2) (fun x => tailLevelWeightedDegree p x.1.2.1 + tailLevelWeightedDegree p x.1.2.2) c.2
+  have hSumLt : ∑' c, geometricRatio p m T ^ level c <
+      ∑' a : CandidateExponents p m N, geometricRatio p m T ^ (tailLevelWeightedDegree p a.1.2.1 + tailLevelWeightedDegree p a.1.2.2) := by
+    refine lt_of_eq_of_lt ?_ (count q p m D i N T hq hp.two_le hT hm hi hBound)
     have hs : ∀ v : Fin q, ∑' s : LowSlotExponents p m D i ⊕ ChartExponents p m D i, geometricRatio p m T ^ level (v, s) =
         ∑' x : LowSlotExponents p m D i, geometricRatio p m T ^ (tailLevelWeightedDegree p x.1.2.1 + tailLevelWeightedDegree p x.1.2.2) +
-          ∑' x : ChartExponents p m D i, geometricRatio p m T ^ (tailLevelWeightedDegree p x.1.2.1 +
-              tailLevelWeightedDegree p x.1.2.2) := fun _ =>
+          ∑' x : ChartExponents p m D i, geometricRatio p m T ^ (tailLevelWeightedDegree p x.1.2.1 + tailLevelWeightedDegree p x.1.2.2) := fun _ =>
       Summable.tsum_sum ENNReal.summable ENNReal.summable
     rw [ENNReal.tsum_prod', tsum_congr hs, tsum_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul]
@@ -178,18 +169,17 @@ theorem existsPolynomialWithSupport : vanishingPolynomialReduction := by
       have h2 := (frame p K m (B' v) (indexEmbed2 a) b' hb').2
       show tailLevelWeightedDegree p x.1.2.1 + tailLevelWeightedDegree p x.1.2.2 ≤ _
       simpa only [indexEmbed2, levelWeightedDegree_mkExponent] using h1.trans h2
-  obtain ⟨u, hu0, hu⟩ := WittAuxiliary.exists_nonzero_solution_of_mass_lt (k := K) (fun a : CandidateExponents p m N =>
-      tailLevelWeightedDegree p a.1.2.1 + tailLevelWeightedDegree p a.1.2.2)
-    level hy0 hy1 hCount M hM
+  obtain ⟨u, hu0, hu⟩ := WittAuxiliary.exists_nonzero_solution_of_mass_lt (k := K) (fun a : CandidateExponents p m N => tailLevelWeightedDegree p a.1.2.1 + tailLevelWeightedDegree p a.1.2.2)
+    level hy0 hy1 hSumLt M hM
   set P : CoordPolynomial K (constantDepth 2 (m + 1)) := u.sum fun a t => monomial (indexEmbed2 a) t with hP
   have hcoeff : ∀ (f : CoordPolynomial K (constantDepth 2 (m + 1)) →ₗ[K] CoordPolynomial K (constantDepth 2 (m + 1))) b,
       (f P).coeff b = u.sum fun a t => t * (f (monomial (indexEmbed2 a) 1)).coeff b :=
     fun f b => coeff_linear_sum_monomial f u indexEmbed2 b
-  have hLow4 : ∀ v (x : LowSlotExponents p m D i),
+  have hCoeffEq : ∀ v (x : LowSlotExponents p m D i),
       (wittMatrixSubstitution p K m (B' v) P).coeff
         (mkExponent x.1.1 x.1.2.1 (N * p ^ m - x.1.1 - tailSlotDegree p x.1.2.1 - tailSlotDegree p x.1.2.2) x.1.2.2) = 0 := fun v x =>
     (hcoeff (wittMatrixSubstitution p K m (B' v)).toLinearMap _).trans (hu (v, .inl x))
-  have hUpperEstimate : ∀ v (x : ChartExponents p m D i),
+  have hShiftCoeff : ∀ v (x : ChartExponents p m D i),
       (chart2 p K m (x.1.1.1 + 2) (wittMatrixSubstitution p K m (B' v) P)).coeff
         (mkExponent (D * p ^ m + i * p ^ m + x.1.1.2) x.1.2.1
           (N * p ^ m - (D * p ^ m + i * p ^ m + x.1.1.2) - tailSlotDegree p x.1.2.2) x.1.2.2) = 0 := fun v x =>
@@ -200,7 +190,7 @@ theorem existsPolynomialWithSupport : vanishingPolynomialReduction := by
     have h1 := congrArg (fun b => digitRow b 1) h
     simp only [indexEmbed2, digitRow_mkExponent_zero, digitRow_mkExponent_one, Fin.cons_inj] at h0 h1
     exact Subtype.ext (Prod.ext h0.1 (Prod.ext h0.2 h1.2))
-  have hSupport11 : ∀ b ∈ P.support, ∃ a, b = indexEmbed2 a := by
+  have hSupportForm : ∀ b ∈ P.support, ∃ a, b = indexEmbed2 a := by
     intro b hb
     rw [mem_support_iff, show P.coeff b = _ from hcoeff LinearMap.id b, Finsupp.sum] at hb
     obtain ⟨a, -, ha⟩ := Finset.exists_ne_zero_of_sum_ne_zero hb
@@ -223,9 +213,8 @@ theorem existsPolynomialWithSupport : vanishingPolynomialReduction := by
       simp [Finsupp.notMem_support_iff.1 h']
   have hiso : ∀ b ∈ P.support, slotDegree p b 0 + slotDegree p b 1 = N * p ^ m := by
     intro b hb
-    obtain ⟨a, rfl⟩ := hSupport11 b hb
-    obtain ⟨h0, h1⟩ := slotDegree_mkExponent p a.1.1 a.1.2.1 (N * p ^ m - a.1.1 - tailSlotDegree p a.1.2.1 -
-        tailSlotDegree p a.1.2.2) a.1.2.2
+    obtain ⟨a, rfl⟩ := hSupportForm b hb
+    obtain ⟨h0, h1⟩ := slotDegree_mkExponent p a.1.1 a.1.2.1 (N * p ^ m - a.1.1 - tailSlotDegree p a.1.2.1 - tailSlotDegree p a.1.2.2) a.1.2.2
     simp only [indexEmbed2]
     rw [h0, h1]
     have := a.2
@@ -241,9 +230,8 @@ theorem existsPolynomialWithSupport : vanishingPolynomialReduction := by
     push Not at hlt
     have hbt := hDegreeSum v b hb
     rw [slotDegree_eq_head_add] at hlt
-    have h0 := hLow4 v ⟨(digitRow b 0 0, Fin.tail (digitRow b 0), Fin.tail (digitRow b 1)), hlt⟩
-    have hc' : N * p ^ m - digitRow b 0 0 - tailSlotDegree p (Fin.tail (digitRow b 0)) - tailSlotDegree p
-        (Fin.tail (digitRow b 1)) = digitRow b 1 0 := by
+    have h0 := hCoeffEq v ⟨(digitRow b 0 0, Fin.tail (digitRow b 0), Fin.tail (digitRow b 1)), hlt⟩
+    have hc' : N * p ^ m - digitRow b 0 0 - tailSlotDegree p (Fin.tail (digitRow b 0)) - tailSlotDegree p (Fin.tail (digitRow b 1)) = digitRow b 1 0 := by
       rw [slotDegree_eq_head_add, slotDegree_eq_head_add] at hbt
       omega
     rw [mkExponent_digitRow_eq b rfl hc'] at h0
@@ -281,8 +269,8 @@ theorem existsPolynomialWithSupport : vanishingPolynomialReduction := by
       by_contra hlt
       push Not at hlt
       rw [slotDegree_eq_head_add p b 0] at hlt
-      have hLabelBound := lt_of_weighted_ineq hs hlt
-      have h0 := hUpperEstimate v ⟨((e0, s), Fin.tail (digitRow b 0), Fin.tail (digitRow b 1)), hLabelBound⟩
+      have hMem := lt_of_weighted_ineq hs hlt
+      have h0 := hShiftCoeff v ⟨((e0, s), Fin.tail (digitRow b 0), Fin.tail (digitRow b 1)), hMem⟩
       dsimp only at h0
       have hb1 := slotDegree_eq_head_add p b 1
       have hc' : N * p ^ m - (D * p ^ m + i * p ^ m + s) - tailSlotDegree p (Fin.tail (digitRow b 1)) = digitRow b 1 0 := by

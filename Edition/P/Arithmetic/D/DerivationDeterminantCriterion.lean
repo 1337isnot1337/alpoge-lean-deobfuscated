@@ -45,20 +45,20 @@ theorem derivation_aeval_sum (δ : Derivation ℚ K K) (u : Fin n → K) (P : Mv
       rw [Finset.sum_eq_single j (fun i _ hij => by rw [pderiv_X_of_ne (Ne.symm hij)]; simp)
         (by simp)]
       simp
-    have hPointwise : ∀ i, aeval u (pderiv i (p * X j)) * δ (u i) =
+    have hDerivProd : ∀ i, aeval u (pderiv i (p * X j)) * δ (u i) =
         u j * (aeval u (pderiv i p) * δ (u i)) +
           aeval u p * aeval u (pderiv i (X j : MvPolynomial (Fin n) ℚ)) * δ (u i) := by
       intro i
       rw [pderiv_mul, map_add, map_mul, map_mul, aeval_X]
       ring
     rw [map_mul, aeval_X, Derivation.leibniz, hp, smul_eq_mul, smul_eq_mul,
-      Finset.sum_congr rfl fun i _ => hPointwise i, Finset.sum_add_distrib, hX, Finset.mul_sum]
+      Finset.sum_congr rfl fun i _ => hDerivProd i, Finset.sum_add_distrib, hX, Finset.mul_sum]
     ring
 
 theorem independent_of_det_ne_zero {d : Fin n → Derivation ℚ K K} {u : Fin n → K} (h : jacobianDet4 d u ≠ 0) :
     AlgebraicIndependent ℚ u := by
   classical
-  have hVanish27 : ∀ P : MvPolynomial (Fin n) ℚ, aeval u P = 0 → ∀ i, aeval u (pderiv i P) = 0 := by
+  have hDerivVanish : ∀ P : MvPolynomial (Fin n) ℚ, aeval u P = 0 → ∀ i, aeval u (pderiv i P) = 0 := by
     intro P hP
     by_contra hNonzero
     push_neg at hNonzero
@@ -77,14 +77,14 @@ theorem independent_of_det_ne_zero {d : Fin n → Derivation ℚ K K} {u : Fin n
   · rw [h0, totalDegree_eq_zero_iff_eq_C] at hm
     rw [hm, aeval_C, map_eq_zero_iff _ (algebraMap ℚ K).injective] at hP
     exact hP0 (by rw [hm, hP, map_zero])
-  · obtain ⟨s, hs, hDegreeEq8⟩ := Finset.exists_mem_eq_sup P.support
+  · obtain ⟨s, hs, hsSup⟩ := Finset.exists_mem_eq_sup P.support
       (Finset.nonempty_of_ne_empty (mt support_eq_empty.mp hP0)) fun s => s.sum fun _ e => e
-    have hOff2 : (s.sum fun _ e => e) = m := by rw [← hDegreeEq8]; exact hm
+    have hDegSum : (s.sum fun _ e => e) = m := by rw [← hsSup]; exact hm
     obtain ⟨i, hi⟩ : ∃ i, s i ≠ 0 := by
       by_contra imported_bound_spec
       push_neg at imported_bound_spec
       have : s = 0 := Finsupp.ext imported_bound_spec
-      rw [this, Finsupp.sum_zero_index] at hOff2
+      rw [this, Finsupp.sum_zero_index] at hDegSum
       omega
     have hle : Finsupp.single i 1 ≤ s := Finsupp.single_le_iff.mpr (Nat.one_le_iff_ne_zero.mpr hi)
     have hcoeff : (pderiv i P).coeff (s - Finsupp.single i 1) ≠ 0 := by
@@ -101,7 +101,7 @@ theorem independent_of_det_ne_zero {d : Fin n → Derivation ℚ K K} {u : Fin n
       rw [Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl), Finsupp.sum_single_index rfl,
         hm] at this
       omega
-    exact hcoeff (by rw [ih _ hlt (pderiv i P) (hVanish27 P hP i) rfl]; simp)
+    exact hcoeff (by rw [ih _ hlt (pderiv i P) (hDerivVanish P hP i) rfl]; simp)
 
 theorem exists_dual_derivations {d : Fin n → Derivation ℚ K K} {u : Fin n → K} (h : jacobianDet4 d u ≠ 0) :
     ∃ D : Fin n → Derivation ℚ K K, isDualDerivationBasis D u ∧ ∀ u', jacobianDet4 d u' = jacobianDet4 D u' * jacobianDet4 d u := by
@@ -117,12 +117,12 @@ theorem exists_dual_derivations {d : Fin n → Derivation ℚ K K} {u : Fin n �
     rw [Matrix.mul_apply, Matrix.one_apply] at this
     rw [hD, eq_comm]
     simpa [M, eq_comm] using this.symm
-  · have hProdBound : (Matrix.of fun a b => D b (u' a)) = (Matrix.of fun a b => d b (u' a)) * M⁻¹ := by
+  · have hMatrixEq : (Matrix.of fun a b => D b (u' a)) = (Matrix.of fun a b => d b (u' a)) * M⁻¹ := by
       ext a b
       simp [hD, Matrix.mul_apply]
     show (Matrix.of fun a b => d b (u' a)).det = (Matrix.of fun a b => D b (u' a)).det * M.det
     have hinv := Matrix.det_nonsing_inv_mul_det M hU
-    rw [hProdBound, Matrix.det_mul]
+    rw [hMatrixEq, Matrix.det_mul]
     linear_combination (-(Matrix.of fun a b => d b (u' a)).det) * hinv
 
 end DerivationDetCriterion

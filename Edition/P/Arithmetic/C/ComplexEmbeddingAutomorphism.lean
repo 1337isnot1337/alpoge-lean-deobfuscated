@@ -10,7 +10,7 @@ public import Mathlib.RingTheory.Algebraic.Cardinality
 public import Mathlib.Analysis.Complex.Cardinality
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open Cardinal
 
@@ -48,4 +48,4 @@ public theorem embeddings_differ_by_automorphism : EmbeddingsDifferByAutomorphis
   have hC : ℵ₀ < #ℂ := by rw [Cardinal.mk_complex]; exact Cardinal.aleph0_lt_continuum
   exact exists_ring_equiv_over_countable_field σ₁ σ₂ hL hC rfl
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

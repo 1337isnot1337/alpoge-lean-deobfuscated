@@ -70,13 +70,13 @@ theorem mem_range_eval_of_supported_on_comp (hIndexJ : LargeDegreeDimensionAndAp
     v ∈ LinearMap.range (evalAtBranchesMap c N hN) := by
   let totalVGram : Finset (Place2 (ResidueField W) V.residueField4) := N.preimage (fun P => (⟨V, P⟩ : GoodReductionData L W))
     (fun _ _ _ _ e => eq_of_heq (Sigma.mk.inj_iff.1 e).2)
-  have hEvalMem : ∀ P, P ∈ totalVGram ↔ (⟨V, P⟩ : GoodReductionData L W) ∈ N := fun P => Finset.mem_preimage
+  have hMemIff : ∀ P, P ∈ totalVGram ↔ (⟨V, P⟩ : GoodReductionData L W) ∈ N := fun P => Finset.mem_preimage
   let a : Place2 (ResidueField W) V.residueField4 → ResidueField W := fun P =>
-    if hP : P ∈ totalVGram then v ⟨⟨V, P⟩, (hEvalMem P).1 hP⟩ else 0
+    if hP : P ∈ totalVGram then v ⟨⟨V, P⟩, (hMemIff P).1 hP⟩ else 0
   let tt : Place2 (ResidueField W) V.residueField4 → V.residueField4 := fun P => V.reduce2 (c.t (GoodReductionData.compare_of_coordinate_dependence ⟨V, P⟩ f))
   let α : Place2 (ResidueField W) V.residueField4 → V.residueField4 := fun P => if P ∈ totalVGram then algebraMap _ _ (a P) * tt P else 0
   let E' : Divisor3 (ResidueField W) V.residueField4 := c.E V - ∑ P ∈ totalVGram, point2 P
-  have hPoint4 : ∀ P ∈ totalVGram, c.E V P - 1 ≥ E' P := by
+  have hELower : ∀ P ∈ totalVGram, c.E V P - 1 ≥ E' P := by
     intro P hP
     have : (point2 P) P ≤ (∑ P' ∈ totalVGram, point2 P') P := by
       rw [Finsupp.finsetSum_apply]
@@ -85,31 +85,31 @@ theorem mem_range_eval_of_supported_on_comp (hIndexJ : LargeDegreeDimensionAndAp
     rw [Finsupp.single_eq_same] at this
     simp only [E', Finsupp.sub_apply]
     omega
-  have hEPrimeLe2 : E' ≤ c.E V := sub_le_self _ (Finset.sum_nonneg fun P _ => Finsupp.single_nonneg.2 zero_le_one)
+  have hELe : E' ≤ c.E V := sub_le_self _ (Finset.sum_nonneg fun P _ => Finsupp.single_nonneg.2 zero_le_one)
   have hcard : totalVGram.card ≤ (N.filter fun b => b.1 = V).card :=
     Finset.card_le_card_of_injOn (fun P => (⟨V, P⟩ : GoodReductionData L W))
-      (fun P hP => Finset.mem_filter.2 ⟨(hEvalMem P).1 hP, rfl⟩) (fun _ _ _ _ e => eq_of_heq (Sigma.mk.inj_iff.1 e).2)
-  have hdeg : 2 * (genus2 (ResidueField W) V.residueField4 : ℤ) - 1 ≤ E'.degree := by
+      (fun P hP => Finset.mem_filter.2 ⟨(hMemIff P).1 hP, rfl⟩) (fun _ _ _ _ e => eq_of_heq (Sigma.mk.inj_iff.1 e).2)
+  have hDegLower : 2 * (genus2 (ResidueField W) V.residueField4 : ℤ) - 1 ≤ E'.degree := by
     simp only [E', map_sub, map_sum, Finsupp.degree_single, Finset.sum_const, nsmul_eq_mul, mul_one]
     have : V.g = genus2 (ResidueField W) V.residueField4 := rfl
     omega
-  have hPos12 : ∀ P, tt P ≠ 0 := fun P => V.reduce_ne_zero_iff.2 (c.unit ⟨V, P⟩ hV)
-  have hClosed4 : ∀ P, c.E V P = -P.ord2 (tt P) := fun P => c.closed ⟨V, P⟩ hV
+  have hTtNeZero : ∀ P, tt P ≠ 0 := fun P => V.reduce_ne_zero_iff.2 (c.unit ⟨V, P⟩ hV)
+  have hEEq : ∀ P, c.E V P = -P.ord2 (tt P) := fun P => c.closed ⟨V, P⟩ hV
   have hα : α ∈ boundedAdeleSpace (c.E V) := by
     intro P
     by_cases hP : P ∈ totalVGram
     · simp only [α, hP, ite_true]
-      rw [hClosed4 P, Place2.ord2, neg_neg, WithZero.exp_log ((map_ne_zero _).2 (hPos12 P)), map_mul]
+      rw [hEEq P, Place2.ord2, neg_neg, WithZero.exp_log ((map_ne_zero _).2 (hTtNeZero P)), map_mul]
       exact mul_le_of_le_one_left' (valuation_constant_le_one P _)
     · simp only [α, hP, ite_false, map_zero]
       exact zero_le
-  obtain ⟨x, hx, hxE⟩ := (hIndexJ (ResidueField W) V.residueField4).2 (c.E V) E' hEPrimeLe2 hdeg α hα
+  obtain ⟨x, hx, hxE⟩ := (hIndexJ (ResidueField W) V.residueField4).2 (c.E V) E' hELe hDegLower α hα
   refine ⟨Pi.single ⟨V, hV⟩ ⟨x, hx⟩, funext ?_⟩
-  rintro ⟨prodB, hb⟩
+  rintro ⟨hMemFst, hb⟩
   rw [eval_at_branches_map_apply]
-  by_cases e : prodB.1 = V
-  · obtain ⟨P, rfl⟩ := branch_eq_mk_of_fst_eq prodB e
-    have hP : P ∈ totalVGram := (hEvalMem P).2 hb
+  by_cases e : hMemFst.1 = V
+  · obtain ⟨P, rfl⟩ := branch_eq_mk_of_fst_eq hMemFst e
+    have hP : P ∈ totalVGram := (hMemIff P).2 hb
     change P.ev (((Pi.single (M := fun V : ↥(residualTranscendenceLocus W f) => ↥(combinedStageValue (c.E V.1))) ⟨V, hV⟩ ⟨x, hx⟩ ⟨V, hV⟩ :
       ↥(combinedStageValue (c.E V))) : V.residueField4) / tt P) = v ⟨⟨V, P⟩, hb⟩
     rw [Pi.single_eq_same]
@@ -122,19 +122,19 @@ theorem mem_range_eval_of_supported_on_comp (hIndexJ : LargeDegreeDimensionAndAp
     set z := algebraMap (ResidueField W) V.residueField4 (a P) * tt P - x with hz
     have e2 : x / tt P - algebraMap (ResidueField W) V.residueField4 (a P) = -(z / tt P) := by
       rw [hz]
-      field_simp [hPos12 P]
+      field_simp [hTtNeZero P]
       ring
     rw [e2, Valuation.map_neg]
     by_cases z0 : z = 0
     · rw [z0, zero_div, map_zero]
       exact zero_lt_one
     · rw [P.v_eq_sum_V z0, WithZero.exp_le_exp] at h1
-      have h2 := hPoint4 P hP
-      rw [hClosed4 P] at h2
-      rw [← Place2.order_pos_iff_valuation_lt_one _ (div_ne_zero z0 (hPos12 P)), div_eq_mul_inv, Place2.order_mul3 _ z0 (inv_ne_zero (hPos12 P)),
+      have h2 := hELower P hP
+      rw [hEEq P] at h2
+      rw [← Place2.order_pos_iff_valuation_lt_one _ (div_ne_zero z0 (hTtNeZero P)), div_eq_mul_inv, Place2.order_mul3 _ z0 (inv_ne_zero (hTtNeZero P)),
         ← zpow_neg_one, Place2.order_zpow2]
       linarith
-  · rw [hWitness ⟨prodB, hb⟩ e, Pi.single_eq_of_ne (fun h => e (congrArg Subtype.val h))]
+  · rw [hWitness ⟨hMemFst, hb⟩ e, Pi.single_eq_of_ne (fun h => e (congrArg Subtype.val h))]
     simp only [ZeroMemClass.coe_zero, zero_div]
     exact ev_zero5 _
 
@@ -147,8 +147,8 @@ theorem mem_range_eval_of_supported_on_set (hIndexJ : LargeDegreeDimensionAndApp
     funext b
     rw [Finset.sum_apply, Finset.sum_eq_single (⟨b.1.1, hN _ b.2⟩ : ↥(residualTranscendenceLocus W f))]
     · simp
-    · intro V _ hNonzero
-      have : ¬ b.1.1 = V.1 := fun e => hNonzero (Subtype.ext e.symm)
+    · intro V _ hVNe
+      have : ¬ b.1.1 = V.1 := fun e => hVNe (Subtype.ext e.symm)
       simp [this]
     · intro h
       exact absurd (Finset.mem_univ _) h

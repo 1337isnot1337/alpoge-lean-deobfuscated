@@ -8,7 +8,7 @@ public import P.Consequences.P.PolynomialSquareRunReductions
 
 public section
 
-namespace ArithmeticResults.DiscriminantIdealSquareCriterion
+namespace ArithmeticResults.PolynomialGrowth3
 
 open NumberField IsDedekindDomain Module Polynomial
 
@@ -30,11 +30,11 @@ private lemma finsum_union_biUnion_le {α ι : Type*} {f : α → ℝ} (hf : ∀
   | insert j s hj ih =>
     have hs : (A ∪ ⋃ i ∈ s, B i).Finite :=
       hA.union (s.finite_toSet.biUnion fun i hi => hB i (Finset.mem_insert_of_mem hi))
-    have hEqv := hB j (Finset.mem_insert_self j s)
+    have hBj := hB j (Finset.mem_insert_self j s)
     have hU : A ∪ ⋃ i ∈ insert j s, B i = (A ∪ ⋃ i ∈ s, B i) ∪ B j := by
       rw [Finset.set_biUnion_insert, Set.union_left_comm, Set.union_comm (B j)]
-    have hsum := finsum_mem_union_inter (f := f) hs hEqv
-    have hSumNonneg2 : 0 ≤ ∑ᶠ a ∈ (A ∪ ⋃ i ∈ s, B i) ∩ B j, f a :=
+    have hsum := finsum_mem_union_inter (f := f) hs hBj
+    have hInterNonneg : 0 ≤ ∑ᶠ a ∈ (A ∪ ⋃ i ∈ s, B i) ∩ B j, f a :=
       finsum_nonneg fun a => finsum_nonneg fun _ => hf a
     have := ih fun i hi => hB i (Finset.mem_insert_of_mem hi)
     rw [hU, Finset.sum_insert hj]
@@ -87,21 +87,21 @@ private lemma valuation_root_le_one_of_unit_lc {g : ℤ[X]} {x : F} (hx : aeval 
 
 private lemma trunc_support_subset_square_union {g : ℤ[X]} {x : F} {J : ℕ} {D : ℤ}
     (hD : g.leadingCoeff * g.discr ∣ D) (hx : aeval x g = 0)
-    (hApplication : ∀ i : ℕ, i < J → g.eval (i : ℤ) ≠ 0 ∧ IsPowerfulAwayFrom D (g.eval (i : ℤ)))
-    (hLoc : PowerfulRootLocalBound) :
+    (hEvalConditions : ∀ i : ℕ, i < J → g.eval (i : ℤ) ≠ 0 ∧ IsPowerfulAwayFrom D (g.eval (i : ℤ)))
+    (hPowerfulRootLocalBound : PowerfulRootLocalBound) :
     {v : HeightOneSpectrum (𝓞 F) |
         1 < v.valuation F x ∨ v.valuation F (aeval x (initialSegmentPolynomial J)) < 1} ⊆
       {v | v.valuation F (D : F) < 1} ∪
         ⋃ i ∈ Finset.range J, {v | v.valuation F (x - (i : F)) ≤ WithZero.exp (-2)} := by
   intro v hWitness
   simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_iUnion, exists_prop]
-  by_cases hDSpec : v.valuation F (D : F) = 1
+  by_cases hValDOne : v.valuation F (D : F) = 1
   swap
-  · exact Or.inl ((valuation_intCast_le_one5 v D).lt_of_ne hDSpec)
+  · exact Or.inl ((valuation_intCast_le_one5 v D).lt_of_ne hValDOne)
   have hlc : v.valuation F (g.leadingCoeff : F) = 1 := by
     obtain ⟨m, rfl⟩ := (dvd_mul_right _ _).trans hD
     refine le_antisymm (valuation_intCast_le_one5 v _) ?_
-    rw [← hDSpec, Int.cast_mul, map_mul]
+    rw [← hValDOne, Int.cast_mul, map_mul]
     exact mul_le_of_le_one_right' (valuation_intCast_le_one5 v _)
   have hxv := valuation_root_le_one_of_unit_lc hx v hlc
   have hle (i : ℕ) : v.valuation F (x - (i : F)) ≤ 1 :=
@@ -109,20 +109,20 @@ private lemma trunc_support_subset_square_union {g : ℤ[X]} {x : F} {J : ℕ} {
   rcases hWitness with hWitness | hWitness
   · exact absurd hxv hWitness.not_ge
   simp only [initialSegmentPolynomial, map_prod, map_sub, aeval_X, map_natCast] at hWitness
-  obtain ⟨i, hi, hNormLe⟩ : ∃ i ∈ Finset.range J, v.valuation F (x - (i : F)) ≠ 1 := by
+  obtain ⟨i, hi, hValNe⟩ : ∃ i ∈ Finset.range J, v.valuation F (x - (i : F)) ≠ 1 := by
     by_contra! h
     exact hWitness.ne (Finset.prod_eq_one h)
-  obtain ⟨hNonzero, hPowBound8⟩ := hApplication i (Finset.mem_range.1 hi)
+  obtain ⟨hNonzero, hAppSpec⟩ := hEvalConditions i (Finset.mem_range.1 hi)
   refine Or.inr ⟨i, hi, ?_⟩
-  exact_mod_cast hLoc F g x i D v hx hD hNonzero hPowBound8 (by exact_mod_cast (hle i).lt_of_ne hNormLe) hDSpec
+  exact_mod_cast hPowerfulRootLocalBound F g x i D v hx hD hNonzero hAppSpec (by exact_mod_cast (hle i).lt_of_ne hValNe) hValDOne
 
 theorem powerful_trunc_count_of_support_bounds : SupportBoundsToPowerfulTruncCount := by
-  intro hFiltration4 hInt hLoc F _ _ g x J D hD0 hD hx hApplication
+  intro hSetup hInt hPowerfulRootLocalBound F _ _ g x J D hD0 hD hx hEvalConditions
   have hNonzero (i : ℕ) (hi : i ∈ Finset.range J) : x - (i : F) ≠ 0 := by
-    simpa using root_sub_int_ne_zero hx (hApplication i (Finset.mem_range.1 hi)).1
-  have hlog (v : HeightOneSpectrum (𝓞 F)) : 0 ≤ Real.log (Ideal.absNorm v.asIdeal) :=
+    simpa using root_sub_int_ne_zero hx (hEvalConditions i (Finset.mem_range.1 hi)).1
+  have hLogNormNonneg (v : HeightOneSpectrum (𝓞 F)) : 0 ≤ Real.log (Ideal.absNorm v.asIdeal) :=
     Real.log_natCast_nonneg _
-  have hsub := trunc_support_subset_square_union hD hx hApplication hLoc
+  have hsub := trunc_support_subset_square_union hD hx hEvalConditions hPowerfulRootLocalBound
   have hA := finite_setOf_valuation_lt_one (F := F) (Int.cast_ne_zero.2 hD0)
   have hB (i : ℕ) (hi : i ∈ Finset.range J) := finite_valuation_le_exp_neg_two (hNonzero i hi)
   calc truncCount2 (initialSegmentPolynomial J) x
@@ -133,11 +133,11 @@ theorem powerful_trunc_count_of_support_bounds : SupportBoundsToPowerfulTruncCou
               Real.log (Ideal.absNorm v.asIdeal)) / finrank ℚ F := by
         unfold truncCount2
         gcongr
-        exact (finsum_mem_le_finsum_mem_of_subset hlog (hA.union ((Finset.range J).finite_toSet.biUnion hB))
-          hsub).trans (finsum_union_biUnion_le hlog _ hA hB)
+        exact (finsum_mem_le_finsum_mem_of_subset hLogNormNonneg (hA.union ((Finset.range J).finite_toSet.biUnion hB))
+          hsub).trans (finsum_union_biUnion_le hLogNormNonneg _ hA hB)
     _ = logNumeratorSupport (D : F) + ∑ i ∈ Finset.range J, logSquareDivisorSupport (x - (i : F)) := by
         rw [add_div, Finset.sum_div]
         rfl
-    _ ≤ _ := add_le_add (hInt F _ hD0) (Finset.sum_le_sum fun i hi => hFiltration4 F _ (hNonzero i hi))
+    _ ≤ _ := add_le_add (hInt F _ hD0) (Finset.sum_le_sum fun i hi => hSetup F _ (hNonzero i hi))
 
-end ArithmeticResults.DiscriminantIdealSquareCriterion
+end ArithmeticResults.PolynomialGrowth3

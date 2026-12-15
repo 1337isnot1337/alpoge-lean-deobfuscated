@@ -171,17 +171,17 @@ theorem specialization_height_bound_of_lift : liftedSpecializationHeightBound :=
   refine ⟨fun R _ c => (totalDegree_specialize_le c f).trans (hf.1.trans (by omega)), ?_⟩
   intro F _ _ c L hL hc
   have hB : 1 ≤ Real.exp L := Real.one_le_exp (by linarith)
-  have hB3 : ∀ j, house (c j : F) ≤ Real.exp L := fun j => house_le_exp_of_log_house_le2 _ (hc j)
+  have hHouseLe : ∀ j, house (c j : F) ≤ Real.exp L := fun j => house_le_exp_of_log_house_le2 _ (hc j)
   refine ⟨fun a => logHouse_le_of_house_le_two_pow_mul2 _ hL hN ?_, fun x hx => logHouse_le_of_house_le_two_pow_mul2 _ hL hN ?_⟩
   · conv_lhs => rw [f.as_sum]
     unfold ArithmeticCore.V.QuotientClosure.specialize
     rw [map_sum, coeff_sum]
     push_cast
     refine (house_sum_le_sum_house _ _).trans ((Finset.sum_le_sum fun m _ => ?_).trans (weighted_coeff_sum_le_of_bounded hf hB))
-    exact house_coeff_specialize_monomial_le3 c hB hB3 _ m a
+    exact house_coeff_specialize_monomial_le3 c hB hHouseLe _ m a
   · have hcx : ∀ i, house ((Sum.elim c x i : 𝓞 F) : F) ≤ Real.exp L := by
       rintro (j | l)
-      · exact hB3 j
+      · exact hHouseLe j
       · exact house_le_exp_of_log_house_le2 _ (hx l)
     conv_lhs => rw [f.as_sum]
     rw [map_sum]

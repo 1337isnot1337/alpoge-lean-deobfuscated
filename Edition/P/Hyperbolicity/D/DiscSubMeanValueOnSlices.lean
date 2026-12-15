@@ -28,7 +28,7 @@ theorem sq_norm_center_le_disc_integral (hHL : holomorphicMeanValueAndMontel) {�
     · simpa using differentiable_apply (𝕜 := ℂ) (0 : Fin 1)
     · simp
   set Ω₁ : Set (ComplexVec 1) := {s | (Fin.cons (s 0) ξ : ComplexVec (n + 1)) ∈ Ω} with hOmegaOneDef
-  have hOmegaOne : IsOpen Ω₁ := hOmegaOpen5.preimage hd.continuous
+  have hOpen : IsOpen Ω₁ := hOmegaOpen5.preimage hd.continuous
   have hH₁ : DifferentiableOn ℂ (fun s : ComplexVec 1 => H (Fin.cons (s 0) ξ)) Ω₁ :=
     hH.comp hd.differentiableOn (fun s hs => hs)
   have hball : ball (fun _ => c : ComplexVec 1) ρ = e ⁻¹' ball c ρ := by
@@ -40,7 +40,7 @@ theorem sq_norm_center_le_disc_integral (hHL : holomorphicMeanValueAndMontel) {�
     rw [hball]
     intro s hs
     exact hsub _ hs
-  have key := ((hHL 1 Ω₁ hOmegaOne).1 _ hH₁).2 (fun _ => c) ρ hρ hsub₁
+  have key := ((hHL 1 Ω₁ hOpen).1 _ hH₁).2 (fun _ => c) ρ hρ hsub₁
   have hint : ∫⁻ z in e ⁻¹' ball c ρ, ENNReal.ofReal (‖H (Fin.cons (z 0) ξ)‖ ^ 2) =
       ∫⁻ s in ball c ρ, ENNReal.ofReal (‖H (Fin.cons s ξ)‖ ^ 2) :=
     hep.setLIntegral_comp_preimage_emb e.measurableEmbedding

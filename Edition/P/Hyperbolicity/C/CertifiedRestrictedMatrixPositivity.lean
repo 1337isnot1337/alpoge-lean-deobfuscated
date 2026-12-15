@@ -43,20 +43,20 @@ theorem certified_fields_tangent {C : MetricCone3 N n} {δ : ℝ} {φ : ComplexV
   have hr0 : ((r⁻¹ : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (inv_pos.mpr hr).ne'
   have hu : ((r⁻¹ : ℝ) : ℂ) • y ∈ C.periodPoints2 := (((hIdempotence N n C.toCone).2.2 y hy).1 _ hr0).1
   have htu := (hc.2 _ hu hBall6).1 i
-  have hrSq : ((r : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
-  have hScaledY := (((hIdempotence N n C.toCone).2.2 _ hu).1 _ hrSq).2 _ htu
-  have hY2 : ((r : ℝ) : ℂ) • ((r⁻¹ : ℝ) : ℂ) • y = y := by
+  have hrNe : ((r : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
+  have hConeMem := (((hIdempotence N n C.toCone).2.2 _ hu).1 _ hrNe).2 _ htu
+  have hSmulCancel : ((r : ℝ) : ℂ) • ((r⁻¹ : ℝ) : ℂ) • y = y := by
     rw [smul_smul, ← Complex.ofReal_mul, mul_inv_cancel₀ hr.ne', Complex.ofReal_one, one_smul]
-  rw [hY2] at hScaledY
+  rw [hSmulCancel] at hConeMem
   intro j
-  have h := hScaledY j
+  have h := hConeMem j
   simp only [RestrictedFrameNonvanishing.eval_smul_of_isHomogeneous (hc.1 i _)] at h
-  have hPowBound8 : (((r⁻¹ : ℝ) : ℂ)) ^ e ≠ 0 := pow_ne_zero _ hr0
+  have hInvPowNe : (((r⁻¹ : ℝ) : ℂ)) ^ e ≠ 0 := pow_ne_zero _ hr0
   have h' : ((r⁻¹ : ℝ) : ℂ) ^ e * (evalGradient (C.eqn j) y ⬝ᵥ fun l => MvPolynomial.eval y (σ i l)) = 0 := by
     rw [← h]
     simp only [dotProduct, Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _ => by ring
-  exact (mul_eq_zero.mp h').resolve_left hPowBound8
+  exact (mul_eq_zero.mp h').resolve_left hInvPowNe
 
 theorem restricted_weight_matrix_posDef (hIdempotence : ConeGeometry3) {C : MetricCone3 N n} {δ : ℝ} {φ : ComplexVec N → ℝ} {e : ℕ}
     {σ : Fin R → Fin N → MvPolynomial (Fin N) ℂ} {c : Fin R → Fin R → MvPolynomial (Fin N × Fin N) ℂ}
@@ -68,7 +68,7 @@ theorem restricted_weight_matrix_posDef (hIdempotence : ConeGeometry3) {C : Metr
   have hr0 : ((r⁻¹ : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (inv_pos.mpr hr).ne'
   have hu : ((r⁻¹ : ℝ) : ℂ) • X z ∈ C.periodPoints2 := (((hIdempotence N n C.toCone).2.2 _ hy).1 _ hr0).1
   have hpos := (hc.2 _ hu hBall6).2.2.1
-  have hMemA : normalizedWeightMatrix c (X z) = Matrix.of fun i j =>
+  have hMatrixEq : normalizedWeightMatrix c (X z) = Matrix.of fun i j =>
       MvPolynomial.eval (fun p => (((r⁻¹ : ℝ) : ℂ) • X z) p.1 * star ((((r⁻¹ : ℝ) : ℂ) • X z) p.2)) (c i j) := by
     rw [← PolynomialWeightRegularity.weight_matrix_smul c hr0 (X z), PolynomialWeightRegularity.weight_matrix_of_sq_norm_eq_one c hBall6]
   have hinj : Function.Injective (evalPairingMatrix σ L X z).mulVec := by
@@ -76,7 +76,7 @@ theorem restricted_weight_matrix_posDef (hIdempotence : ConeGeometry3) {C : Metr
     by_contra hNonzero
     exact RestrictedFrameNonvanishing.restrict_coordinates_mul_vec_ne_zero hIdempotence hc hX hz (sub_ne_zero.mpr hNonzero)
       (by rw [Matrix.mulVec_sub, h, sub_self])
-  have hP := Matrix.PosDef.conjTranspose_mul_mul_same (hMemA ▸ hpos) hinj
+  have hP := Matrix.PosDef.conjTranspose_mul_mul_same (hMatrixEq ▸ hpos) hinj
   convert hP using 1
   ext a b
   rfl

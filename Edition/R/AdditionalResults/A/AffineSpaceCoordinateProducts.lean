@@ -93,7 +93,7 @@ theorem is_pullback_affine_sum_equiv {n₁ n₂ n : Type u} (e : n₁ ⊕ n₂ �
       (AffineSpace.reindex (S := S) (fun a : n₁ => e (Sum.inl a)))
       (AffineSpace.reindex (S := S) (fun b : n₂ => e (Sum.inr b)))
       (AffineSpace n₁ S ↘ S) (AffineSpace n₂ S ↘ S) := ⟨by simp⟩
-  have hCompare : Limits.pullback.fst (AffineSpace n₁ S ↘ S) (AffineSpace n₂ S ↘ S) ≫
+  have hFstComp : Limits.pullback.fst (AffineSpace n₁ S ↘ S) (AffineSpace n₂ S ↘ S) ≫
       (AffineSpace n₁ S ↘ S) =
       Limits.pullback.snd (AffineSpace n₁ S ↘ S) (AffineSpace n₂ S ↘ S) ≫
       (AffineSpace n₂ S ↘ S) := Limits.pullback.condition
@@ -108,8 +108,8 @@ theorem is_pullback_affine_sum_equiv {n₁ n₂ n : Type u} (e : n₁ ⊕ n₂ �
       (Limits.pullback.snd (AffineSpace n₁ S ↘ S) (AffineSpace n₂ S ↘ S)) ≫
       AffineSpace.reindex (S := S) (fun b : n₂ => e (Sum.inr b)) =
       Limits.pullback.snd (AffineSpace n₁ S ↘ S) (AffineSpace n₂ S ↘ S) :=
-    pair_affine_maps_reindex_right e S _ _ hCompare
-  have auxiliaryBlockCompatibility : (𝟙 (AffineSpace n S)) = pairAffineMaps e S
+    pair_affine_maps_reindex_right e S _ _ hFstComp
+  have hIdEq : (𝟙 (AffineSpace n S)) = pairAffineMaps e S
       (AffineSpace.reindex (S := S) (fun a : n₁ => e (Sum.inl a)))
       (AffineSpace.reindex (S := S) (fun b : n₂ => e (Sum.inr b))) :=
     pair_affine_maps_unique e S _ _ _ (Category.id_comp _) (Category.id_comp _)
@@ -121,7 +121,7 @@ theorem is_pullback_affine_sum_equiv {n₁ n₂ n : Type u} (e : n₁ ⊕ n₂ �
       hom_inv_id := ?_
       inv_hom_id := ?_ }
     (Limits.pullback.lift_fst _ _ _) (Limits.pullback.lift_snd _ _ _)
-  · rw [auxiliaryBlockCompatibility]
+  · rw [hIdEq]
     refine pair_affine_maps_unique e S _ _ _ ?_ ?_
     · rw [Category.assoc, hA]
       exact Limits.pullback.lift_fst _ _ _
@@ -216,12 +216,12 @@ theorem smooth_affine_sum_right_projection (hs : AffineSpaceProjectionSmooth.{u}
 
 theorem smooth_affine_sum_left_projection (hs : AffineSpaceProjectionSmooth.{u}) (k : Type u) [Field k] (n m : ℕ) :
     AlgebraicGeometry.Smooth (affineSumLeftProjection k n m) := by
-  have hOff2 : AlgebraicGeometry.Smooth (affineSpaceProjection k (ULift.{u} (Fin m))) := hs k m
+  have hProjSmooth : AlgebraicGeometry.Smooth (affineSpaceProjection k (ULift.{u} (Fin m))) := hs k m
   have hpb : IsPullback (affineSumLeftProjection k n m) (affineSumRightProjection k n m)
       (affineSpaceProjection k (ULift.{u} (Fin n)))
       (affineSpaceProjection k (ULift.{u} (Fin m))) :=
     is_pullback_affine_sum_equiv (uliftFinSumEquiv.{u} n m) (Spec (CommRingCat.of k))
-  exact MorphismProperty.IsStableUnderBaseChange.of_isPullback hpb.flip hOff2
+  exact MorphismProperty.IsStableUnderBaseChange.of_isPullback hpb.flip hProjSmooth
 
 theorem smooth_affine_sum_structure_map (hs : AffineSpaceProjectionSmooth.{u}) (k : Type u) [Field k]
     (n m : ℕ) :
@@ -308,17 +308,17 @@ theorem is_pullback_extend_by_right (k : Type u) [Field k] (n m c : ℕ)
     IsPullback (extendByRightCoordinates k n m c U φ)
       (AlgebraicGeometry.morphismRestrict (affineSumLeftProjection k n m) U)
       (affineSumLeftProjection k c m) φ := by
-  have hSqrtLe2 : IsPullback (AlgebraicGeometry.morphismRestrict (affineSumLeftProjection k n m) U)
+  have hRestrictPb2 : IsPullback (AlgebraicGeometry.morphismRestrict (affineSumLeftProjection k n m) U)
       (affineSumLeftProjection k n m ⁻¹ᵁ U).ι U.ι (affineSumLeftProjection k n m) :=
     AlgebraicGeometry.isPullback_morphismRestrict (affineSumLeftProjection k n m) U
-  have hStarEq := hSqrtLe2.paste_vert (is_pullback_affine_sum_projections k n m)
-  have hRestrict11 : IsPullback (AlgebraicGeometry.morphismRestrict (affineSumLeftProjection k n m) U)
+  have hPasted := hRestrictPb2.paste_vert (is_pullback_affine_sum_projections k n m)
+  have hRestrictPb : IsPullback (AlgebraicGeometry.morphismRestrict (affineSumLeftProjection k n m) U)
       (extendByRightCoordinates k n m c U φ ≫ affineSumRightProjection k c m)
       (φ ≫ affineSpaceProjection k (ULift.{u} (Fin c)))
       (affineSpaceProjection k (ULift.{u} (Fin m))) := by
     rw [extend_by_right_comp_right_projection, hφ]
-    exact hStarEq
-  exact (hRestrict11.of_bot (restrict_left_comp_eq_extend_left k n m c U φ hφ)
+    exact hPasted
+  exact (hRestrictPb.of_bot (restrict_left_comp_eq_extend_left k n m c U φ hφ)
     (is_pullback_affine_sum_projections k c m)).flip
 
 theorem smooth_extend_by_right (_hs : AffineSpaceProjectionSmooth.{u}) (k : Type u) [Field k] (n m c : ℕ)

@@ -60,7 +60,7 @@ private theorem line_generator_order_and_stable {F : Type} [Field F]
     rw [hc', ← ZMod.natCast_zmod_val c', Nat.cast_smul_eq_nsmul, map_nsmul]
     exact (AddSubgroup.zmultiples _).nsmul_mem (AddSubgroup.mem_zmultiples _) _
 open Classical in
-theorem exists_torsion_products_order_sum (hTB : GeometricTorsionProductIdentity) {F : Type} [Field F] [NumberField F]
+theorem exists_torsion_products_order_sum (hTorsionProduct5 : GeometricTorsionProductIdentity) {F : Type} [Field F] [NumberField F]
     (W : WeierstrassCurve F) (p : ℕ) [Fact p.Prime] (hΔ : W.Δ ≠ 0) (hp : 3 ≤ p)
     (e : (Fin 2 → ZMod p) →+ GeometricPoints W) (he : IsTorsionBasis W p e)
     (hs : ∀ σ, ∃ c : ZMod p, ∀ a, galoisAction W σ (e a) = e (c • a)) :
@@ -68,31 +68,30 @@ theorem exists_torsion_products_order_sum (hTB : GeometricTorsionProductIdentity
       normalizedTorsionProduct (W.baseChange (AlgebraicClosure F)) p (e (projectiveLineRep p c))) ∧
       ∀ v : HeightOneSpectrum (𝓞 F), ∑ c, projectiveVanishingOrder v (ρ c) = -12 * projectiveVanishingOrder v (p : F) := by
   have hpp : p.Prime := Fact.out
-  choose ρ hρ using fun c => torsion_reduction_of_galois_stability point_op_comm_baseChange_map
-      cyclic_quantity_eq_of_generator_change F W p
+  choose ρ hρ using fun c => torsion_reduction_of_galois_stability point_op_comm_baseChange_map cyclic_quantity_eq_of_generator_change F W p
     _ hpp (line_generator_order_and_stable W p e he hs c).1 (line_generator_order_and_stable W p e he hs c).2
   refine ⟨ρ, hρ, fun v => ?_⟩
-  have hProdBound := torsion_product_line_identity hTB W p hΔ hp e he
-  simp only [← hρ] at hProdBound
+  have hRhoSpec := torsion_product_line_identity hTorsionProduct5 W p hΔ hp e he
+  simp only [← hρ] at hRhoSpec
   have hF : (p : F) ^ (12 * (p - 1)) * ∏ c, ρ c ^ (p - 1) = 1 := by
     apply (algebraMap F (AlgebraicClosure F)).injective
     rw [map_mul, map_pow, map_natCast, map_prod, map_one]
-    simpa only [map_pow] using hProdBound
+    simpa only [map_pow] using hRhoSpec
   have hp0 : (p : F) ≠ 0 := Nat.cast_ne_zero.mpr hpp.ne_zero
   have hP : ∏ c, ρ c ^ (p - 1) ≠ 0 := by
     intro h
     rw [h, mul_zero] at hF
     exact zero_ne_one hF
-  have hNonzero : ∀ c, ρ c ^ (p - 1) ≠ 0 := fun c => Finset.prod_ne_zero_iff.mp hP c (Finset.mem_univ _)
-  have hValEq := congrArg (projectiveVanishingOrder v) hF
+  have hRhoPowNe : ∀ c, ρ c ^ (p - 1) ≠ 0 := fun c => Finset.prod_ne_zero_iff.mp hP c (Finset.mem_univ _)
+  have hOrderEq := congrArg (projectiveVanishingOrder v) hF
   rw [projectiveVanishingOrder_mul2 v (pow_ne_zero _ hp0) hP, projectiveVanishingOrder_pow2,
-    vanishingOrder_prod v _ _ fun c _ => hNonzero c] at hValEq
-  simp only [projectiveVanishingOrder_pow2, ← Finset.mul_sum] at hValEq
+    vanishingOrder_prod v _ _ fun c _ => hRhoPowNe c] at hOrderEq
+  simp only [projectiveVanishingOrder_pow2, ← Finset.mul_sum] at hOrderEq
   have h1 : ((p - 1 : ℕ) : ℤ) ≠ 0 := by have := hpp.two_le; omega
   have h2 : ((p - 1 : ℕ) : ℤ) * (12 * projectiveVanishingOrder v (p : F) + ∑ c, projectiveVanishingOrder v (ρ c)) = 0 := by
     have h3 : projectiveVanishingOrder v (1 : F) = 0 := by simp [projectiveVanishingOrder]
-    rw [h3] at hValEq
-    rw [← hValEq]
+    rw [h3] at hOrderEq
+    rw [← hOrderEq]
     push_cast
     ring
   have h4 := (mul_eq_zero.mp h2).resolve_left h1

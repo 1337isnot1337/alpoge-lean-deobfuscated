@@ -103,11 +103,11 @@ private lemma abs_lt_of_logistic_between {w s ε : ℝ} (hw : 0 < w) (hε : 0 < 
   have hp : (0 : ℝ) < 1 + e := by positivity
   rw [lt_div_iff₀ hp] at h₁
   rw [div_lt_iff₀ hp] at h₂
-  have hLeOne : ε < 1 / 2 := by nlinarith
-  have hInd2 : e < 1 / ε := by rw [lt_div_iff₀ hε]; nlinarith
+  have hEpsLtHalf : ε < 1 / 2 := by nlinarith
+  have hELtInv : e < 1 / ε := by rw [lt_div_iff₀ hε]; nlinarith
   have hlo : ε < e := by nlinarith
   have hs : s = w * Real.log e := by rw [he, Real.log_exp, mul_div_cancel₀ s hw.ne']
-  have hLBound2 : Real.log e < Real.log (1 / ε) := Real.log_lt_log he0 hInd2
+  have hLogLt : Real.log e < Real.log (1 / ε) := Real.log_lt_log he0 hELtInv
   have hL2 : -Real.log (1 / ε) < Real.log e := by
     rw [one_div, Real.log_inv, neg_neg]; exact Real.log_lt_log hε hlo
   rw [hs, abs_lt]
@@ -166,9 +166,9 @@ private lemma exists_nonzero_complex_diff_of_span {E : Type} [NormedAddCommGroup
   set D := fderiv ℝ t y with hD
   have hd : fderiv ℝ (fun z => (t z : ℂ)) y = ofRealCLM.comp D :=
     (ofRealCLM.hasFDerivAt.comp y ht.hasFDerivAt).fderiv
-  have hDerivAux4 : ∀ v, exists_conjugating (fun z => (t z : ℂ)) y v = ((D v : ℂ) - I * (D (I • v) : ℂ)) / 2 := by
+  have hWirtinger : ∀ v, exists_conjugating (fun z => (t z : ℂ)) y v = ((D v : ℂ) - I * (D (I • v) : ℂ)) / 2 := by
     intro v; simp only [exists_conjugating, hd, ContinuousLinearMap.comp_apply, ofRealCLM_apply]
-  have hSmulCompat : ∀ (c : ℂ) (v : E), c • v = c.re • v + c.im • (I • v) := by
+  have hSmulDecomp : ∀ (c : ℂ) (v : E), c • v = c.re • v + c.im • (I • v) := by
     intro c v
     conv_lhs => rw [← Complex.re_add_im c]
     rw [add_smul, mul_smul, Complex.coe_smul, Complex.coe_smul]
@@ -178,40 +178,40 @@ private lemma exists_nonzero_complex_diff_of_span {E : Type} [NormedAddCommGroup
         simp only [mem_ofPred_eq, map_add, smul_add, ha.1, hb.1, ha.2, hb.2, add_zero, and_self]
       zero_mem' := by simp
       smul_mem' := fun c v hWitness => by
-        have hConeMeasurable : I • I • v = -v := by rw [smul_smul, I_mul_I, neg_one_smul]
+        have hIISmul : I • I • v = -v := by rw [smul_smul, I_mul_I, neg_one_smul]
         refine ⟨?_, ?_⟩
         · show D (c • v) = 0
-          rw [hSmulCompat, map_add, map_smul D c.re v, map_smul D c.im (I • v), hWitness.1, hWitness.2]; simp
+          rw [hSmulDecomp, map_add, map_smul D c.re v, map_smul D c.im (I • v), hWitness.1, hWitness.2]; simp
         · show D (I • c • v) = 0
-          rw [show I • c • v = c • I • v from smul_comm I c v, hSmulCompat c (I • v), map_add, map_smul D c.re (I • v),
-            map_smul D c.im (I • I • v), hConeMeasurable, map_neg, hWitness.1, hWitness.2]; simp }
+          rw [show I • c • v = c • I • v from smul_comm I c v, hSmulDecomp c (I • v), map_add, map_smul D c.re (I • v),
+            map_smul D c.im (I • I • v), hIISmul, map_neg, hWitness.1, hWitness.2]; simp }
   by_contra h
   push Not at h
-  have hsAux3 : s ⊆ W := fun v hWitness => by
+  have hSSubW : s ⊆ W := fun v hWitness => by
     have h0 := h v hWitness
-    rw [hDerivAux4] at h0
+    rw [hWirtinger] at h0
     have h1 : (D v : ℂ) - I * (D (I • v) : ℂ) = 0 := by
       rcases div_eq_zero_iff.mp h0 with h | h
       · exact h
       · norm_num at h
-    have hTailBound := congrArg Complex.re h1
-    have hMapAux4 := congrArg Complex.im h1
-    simp at hTailBound hMapAux4
-    exact ⟨hTailBound, hMapAux4⟩
-  exact hNonzero (Submodule.span_le.mpr hsAux3 hV).1
+    have hRe := congrArg Complex.re h1
+    have hIm := congrArg Complex.im h1
+    simp at hRe hIm
+    exact ⟨hRe, hIm⟩
+  exact hNonzero (Submodule.span_le.mpr hSSubW hV).1
 
 private lemma uniform_pos_near_zero_set {X : Type} [TopologicalSpace X] {S : Set X} (hS : IsCompact S)
     {t P : X → ℝ} (ht : ContinuousOn t S) (hP : ContinuousOn P S) (hP0 : ∀ y ∈ S, 0 ≤ P y)
     (hpos : ∀ y ∈ S, t y = 0 → 0 < P y) : ∃ τ > 0, ∃ m > 0, ∀ y ∈ S, |t y| < τ → m ≤ P y := by
   rcases S.eq_empty_or_nonempty with rfl | hNonzero
   · exact ⟨1, one_pos, 1, one_pos, fun y hy => absurd hy (notMem_empty y)⟩
-  obtain ⟨x, hx, hMin2⟩ := hS.exists_isMinOn hNonzero (ht.abs.add hP)
+  obtain ⟨x, hx, hMinOn⟩ := hS.exists_isMinOn hNonzero (ht.abs.add hP)
   have hx0 : 0 < |t x| + P x := by
     rcases eq_or_ne (t x) 0 with h | h
     · rw [h, abs_zero, zero_add]; exact hpos x hx h
     · have := abs_pos.mpr h; linarith [hP0 x hx]
   refine ⟨(|t x| + P x) / 2, by positivity, (|t x| + P x) / 2, by positivity, fun y hy hNormLt9 => ?_⟩
-  have := isMinOn_iff.mp hMin2 y hy
+  have := isMinOn_iff.mp hMinOn y hy
   simp only [Pi.add_apply] at this
   linarith [abs_nonneg (t y)]
 
@@ -242,47 +242,47 @@ private lemma smooth_invariant_sub {N : ℕ} {f h : ComplexVec N → ℝ} (hf : 
   ⟨hf.1.sub hh.1, fun c y hc => by simp only [Pi.sub_apply, hf.2 c y hc, hh.2 c y hc]⟩
 
 theorem softplus_smoothing_step : ConsequenceOfInitialIdempotenceAndForms := by
-  intro hAnalytic13 hInitial4 hIdem3 hAddStep formHeight2 hLocalEstimates N n C δ φ ψ η hn hη hφ hψ hEvalNeZero8
-  obtain ⟨hPhiMem3, hPhi4⟩ := hφ
-  have hConeData := hIdem3 N n C.toCone
+  intro hAnalytic hInitial hIdem hAddStep hFormHeight hLocalEstimates N n C δ φ ψ η hn hη hφ hψ hEvalNeZero
+  obtain ⟨hPhiMem, hPhiPos⟩ := hφ
+  have hConeData := hIdem N n C.toCone
   have hNeZero : ∀ y ∈ C.periodPoints2, y ≠ 0 := fun y hy => hy.1
   have hopen : IsOpen ({0}ᶜ : Set (ComplexVec N)) := isOpen_compl_singleton
   have h2 : (2 : WithTop ℕ∞) ≤ ∞ := WithTop.coe_le_coe.mpr le_top
-  have hSmoothOffZero : ∀ {f : ComplexVec N → ℝ}, isScaleInvariantSmooth f → ∀ {y : ComplexVec N}, y ≠ 0 → ContDiffAt ℝ 2 f y :=
+  have hSmoothAt : ∀ {f : ComplexVec N → ℝ}, isScaleInvariantSmooth f → ∀ {y : ComplexVec N}, y ≠ 0 → ContDiffAt ℝ 2 f y :=
     fun hf y hy => (hf.1.contDiffAt (hopen.mem_nhds hy)).of_le h2
   set S : Set (ComplexVec N) := {y ∈ C.periodPoints2 | normSq2 y = 1} with hS4
   have hCompactS : IsCompact S := hConeData.1
-  have hSubsetPeriodPoints : S ⊆ C.periodPoints2 := fun y hy => hy.1
+  have hSSubPeriod : S ⊆ C.periodPoints2 := fun y hy => hy.1
   have hS0 : S ⊆ {0}ᶜ := fun y hy => hNeZero y hy.1
-  obtain ⟨ε₁, hε₁, hLinearAux⟩ := (hLocalEstimates N n C δ hn).2.2.2 φ hPhiMem3 S hSubsetPeriodPoints hCompactS (fun y hy => hPhi4 y hy.1)
-  have hOnS := hLinearAux.self_of_nhdsSet
+  obtain ⟨ε₁, hε₁, hEps1Spec⟩ := (hLocalEstimates N n C δ hn).2.2.2 φ hPhiMem S hSSubPeriod hCompactS (fun y hy => hPhiPos y hy.1)
+  have hNhds := hEps1Spec.self_of_nhdsSet
   have hdc : ContinuousOn (fun y => ψ y - φ y) S :=
-    (hψ.1.continuousOn.mono hS0).sub (hPhiMem3.1.continuousOn.mono hS0)
+    (hψ.1.continuousOn.mono hS0).sub (hPhiMem.1.continuousOn.mono hS0)
   set K : Set (ComplexVec N) := S ∩ (fun y => ψ y - φ y) ⁻¹' Iic (η / 2) with hKDef
   have hCompactK : IsCompact K :=
     hCompactS.of_isClosed_subset (hdc.preimage_isClosed_of_isClosed hCompactS.isClosed isClosed_Iic) inter_subset_left
-  have hKSub2 : K ⊆ C.periodPoints2 := fun y hy => hy.1.1
-  obtain ⟨ε₂, hε₂, hSmul6⟩ := (hLocalEstimates N n C δ hn).2.2.2 ψ hψ K hKSub2 hCompactK (fun y hy => hEvalNeZero8 y hy.1.1 (by
+  have hKSubPeriod : K ⊆ C.periodPoints2 := fun y hy => hy.1.1
+  obtain ⟨ε₂, hε₂, hEps2Spec⟩ := (hLocalEstimates N n C δ hn).2.2.2 ψ hψ K hKSubPeriod hCompactK (fun y hy => hEvalNeZero y hy.1.1 (by
     have := hy.2
     simp only [mem_preimage, mem_Iic] at this
     linarith))
-  have hOnK := hSmul6.self_of_nhdsSet
+  have hEps2Self := hEps2Spec.self_of_nhdsSet
   set η₁ := min (ε₂ / 2) (η / 4) with hEtaOneDef
   have hη₁ : 0 < η₁ := lt_min (by positivity) (by positivity)
-  have hEtaLeHalf : η₁ ≤ ε₂ / 2 := min_le_left _ _
-  have hEtaLeQuarter : η₁ ≤ η / 4 := min_le_right _ _
-  obtain ⟨g, hInv2, hApproxOnCone, hApproxBound10⟩ := hAddStep N n C.toCone (ψ - φ) (smooth_invariant_sub hψ hPhiMem3) η₁ hη₁
+  have hEta1LeEps : η₁ ≤ ε₂ / 2 := min_le_left _ _
+  have hEta1LeEta : η₁ ≤ η / 4 := min_le_right _ _
+  obtain ⟨g, hInv, hApproxOnCone, hApproxBound⟩ := hAddStep N n C.toCone (ψ - φ) (smooth_invariant_sub hψ hPhiMem) η₁ hη₁
   set ψ₁ := ψ + g with hPsiOneDef2
-  have hPsiOneSmooth : isScaleInvariantSmooth ψ₁ := smooth_invariant_add hψ hInv2
+  have hPsi1Smooth : isScaleInvariantSmooth ψ₁ := smooth_invariant_add hψ hInv
   set t := φ - ψ₁ with htDef2
-  have hInvPow2 : isScaleInvariantSmooth t := smooth_invariant_sub hPhiMem3 hPsiOneSmooth
+  have htSmooth : isScaleInvariantSmooth t := smooth_invariant_sub hPhiMem hPsi1Smooth
   have htv : ∀ z, t z = φ z - ψ z - g z := fun z => by
     simp only [htDef2, hPsiOneDef2, Pi.sub_apply, Pi.add_apply]; ring
-  obtain ⟨b₁, hb₁⟩ := (formHeight2 N n C δ φ hPhiMem3).2.1
-  obtain ⟨b₂, hb₂⟩ := (formHeight2 N n C δ ψ₁ hPsiOneSmooth).2.1
+  obtain ⟨b₁, hb₁⟩ := (hFormHeight N n C δ φ hPhiMem).2.1
+  obtain ⟨b₂, hb₂⟩ := (hFormHeight N n C δ ψ₁ hPsi1Smooth).2.1
   set B := |b₁| + |b₂| with hBDef
   have hB : 0 ≤ B := by positivity
-  have hFormNonneg : ∀ y ∈ C.periodPoints2, ∀ V, 0 ≤ projectiveMetricSq y V := fun y hy V => (((hInitial4 N 0).2 y (hNeZero y hy)).2 V).2.1
+  have hFormNonneg : ∀ y ∈ C.periodPoints2, ∀ V, 0 ≤ projectiveMetricSq y V := fun y hy V => (((hInitial N 0).2 y (hNeZero y hy)).2 V).2.1
   have hlt : ∀ y ∈ C.periodPoints2, ∀ V, |leviForm2 φ y V - leviForm2 ψ₁ y V| ≤ B * projectiveMetricSq y V := by
     intro y hy V
     have h1 := (hb₁ y hy).2 V
@@ -295,18 +295,18 @@ theorem softplus_smoothing_step : ConsequenceOfInitialIdempotenceAndForms := by
             (mul_le_mul_of_nonneg_right (le_abs_self _) hf)
       _ = B * projectiveMetricSq y V := by rw [hBDef]; ring
   obtain ⟨R, e, σ, -, hσ⟩ := hConeData.2.1
-  set extensionCandidates : Fin R → ComplexVec N → ComplexVec N := fun i y l => MvPolynomial.eval y (σ i l) with hcAux3
-  have hCandidatesAdmissible : ∀ y ∈ C.periodPoints2, ∀ i, C.IsTangent2 y (extensionCandidates i y) :=
+  set polyMaps : Fin R → ComplexVec N → ComplexVec N := fun i y l => MvPolynomial.eval y (σ i l) with hcAux3
+  have hPolyMem : ∀ y ∈ C.periodPoints2, ∀ i, C.IsTangent2 y (polyMaps i y) :=
     fun y hy i => (hσ y hy _).2 (Submodule.subset_span ⟨i, rfl⟩)
-  have hCandidatesContinuous : ∀ i, Continuous (extensionCandidates i) := fun i => continuous_pi fun l => MvPolynomial.continuous_eval _
-  set P : ComplexVec N → ℝ := fun y => ∑ i, ‖exists_conjugating (fun z => (t z : ℂ)) y (extensionCandidates i y)‖ ^ 2 with hPEq
+  have hPolyCont : ∀ i, Continuous (polyMaps i) := fun i => continuous_pi fun l => MvPolynomial.continuous_eval _
+  set P : ComplexVec N → ℝ := fun y => ∑ i, ‖exists_conjugating (fun z => (t z : ℂ)) y (polyMaps i y)‖ ^ 2 with hPEq
   have hPc : ContinuousOn P S :=
-    (continuousOn_finsetSum _ fun i _ => continuousOn_complex_diff_norm_sq hInvPow2.1 (hCandidatesContinuous i)).mono hS0
+    (continuousOn_finsetSum _ fun i _ => continuousOn_complex_diff_norm_sq htSmooth.1 (hPolyCont i)).mono hS0
   have hP0 : ∀ y, 0 ≤ P y := fun y => Finset.sum_nonneg fun i _ => by positivity
-  have hProdPos : ∀ y ∈ S, t y = 0 → 0 < P y := by
+  have hPPos : ∀ y ∈ S, t y = 0 → 0 < P y := by
     intro y hy hNormLt9
     have hy0 := hNeZero y hy.1
-    obtain ⟨V, hWeightEq3, hV⟩ := hApproxBound10 y hy.1 (by
+    obtain ⟨V, hVSpec, hV⟩ := hApproxBound y hy.1 (by
       simp only [Pi.sub_apply]
       linarith [htv y])
     have hfg : (ψ - φ) + g = fun z => -t z := by
@@ -314,27 +314,27 @@ theorem softplus_smoothing_step : ConsequenceOfInitialIdempotenceAndForms := by
     rw [hfg, show (fun z => -t z) = -t from rfl, fderiv_neg] at hV
     have hV' : fderiv ℝ t y V ≠ 0 := by
       intro h0; apply hV; simp [h0]
-    have hdiff : DifferentiableAt ℝ t y := (hSmoothOffZero hInvPow2 hy0).differentiableAt (by norm_num)
-    obtain ⟨v, ⟨i, rfl⟩, hWitness⟩ := exists_nonzero_complex_diff_of_span hdiff ((hσ y hy.1 V).1 hWeightEq3) hV'
+    have hdiff : DifferentiableAt ℝ t y := (hSmoothAt htSmooth hy0).differentiableAt (by norm_num)
+    obtain ⟨v, ⟨i, rfl⟩, hWitness⟩ := exists_nonzero_complex_diff_of_span hdiff ((hσ y hy.1 V).1 hVSpec) hV'
     exact Finset.sum_pos' (fun j _ => by positivity) ⟨i, Finset.mem_univ _, pow_pos (norm_pos_iff.mpr hWitness) 2⟩
-  obtain ⟨τ₀, hTauHalf, m, hm, hPm⟩ := uniform_pos_near_zero_set hCompactS (hInvPow2.1.continuousOn.mono hS0) hPc
-    (fun y _ => hP0 y) hProdPos
-  obtain ⟨F, hF⟩ : ∃ F, ∀ y ∈ S, ∑ i, projectiveMetricSq y (extensionCandidates i y) ≤ F := by
-    obtain ⟨F, hF⟩ := hCompactS.exists_bound_of_continuousOn (f := fun y => ∑ i, normSq2 (extensionCandidates i y))
-      (continuous_finsetSum _ fun i _ => continuous_sq_norm.comp (hCandidatesContinuous i)).continuousOn
+  obtain ⟨τ₀, hTau0Pos, m, hm, hTauSpec⟩ := uniform_pos_near_zero_set hCompactS (htSmooth.1.continuousOn.mono hS0) hPc
+    (fun y _ => hP0 y) hPPos
+  obtain ⟨F, hF⟩ : ∃ F, ∀ y ∈ S, ∑ i, projectiveMetricSq y (polyMaps i y) ≤ F := by
+    obtain ⟨F, hF⟩ := hCompactS.exists_bound_of_continuousOn (f := fun y => ∑ i, normSq2 (polyMaps i y))
+      (continuous_finsetSum _ fun i _ => continuous_sq_norm.comp (hPolyCont i)).continuousOn
     refine ⟨F, fun y hy => ?_⟩
-    calc ∑ i, projectiveMetricSq y (extensionCandidates i y) ≤ ∑ i, normSq2 (extensionCandidates i y) := Finset.sum_le_sum fun i _ => by
-          have := (((hInitial4 N 0).2 y (hNeZero y hy.1)).2 (extensionCandidates i y)).2.2.1
+    calc ∑ i, projectiveMetricSq y (polyMaps i y) ≤ ∑ i, normSq2 (polyMaps i y) := Finset.sum_le_sum fun i _ => by
+          have := (((hInitial N 0).2 y (hNeZero y hy.1)).2 (polyMaps i y)).2.2.1
           rwa [hy.2, div_one] at this
       _ ≤ F := le_trans (le_abs_self _) (by simpa [Real.norm_eq_abs] using hF y hy)
   set ε₃ := min ε₁ ε₂ with hEpsThreeDef
-  have hEpsLe : 0 < ε₃ := lt_min hε₁ hε₂
-  have hEpsThreeLeOne : ε₃ ≤ ε₁ := min_le_left _ _
-  have hEpsThreeLeTwo : ε₃ ≤ ε₂ := min_le_right _ _
+  have hEps3Pos : 0 < ε₃ := lt_min hε₁ hε₂
+  have hEps3LeEps1 : ε₃ ≤ ε₁ := min_le_left _ _
+  have hEps3LeEps2 : ε₃ ≤ ε₂ := min_le_right _ _
   set ε := min (1 / 4) (ε₃ / (2 * (B + 1))) with hEpsDef
   have hε : 0 < ε := lt_min (by norm_num) (by positivity)
   have hEpsLeQuarter : ε ≤ 1 / 4 := min_le_left _ _
-  have hEpsBound15 : ε * B ≤ ε₃ / 2 := by
+  have hEpsBLe : ε * B ≤ ε₃ / 2 := by
     have h : ε ≤ ε₃ / (2 * (B + 1)) := min_le_right _ _
     have h' : ε₃ / (2 * (B + 1)) * B ≤ ε₃ / 2 := by
       rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]
@@ -346,134 +346,134 @@ theorem softplus_smoothing_step : ConsequenceOfInitialIdempotenceAndForms := by
   have hF' : 0 ≤ F' := le_max_right _ _
   set w := min (min (ε₃ / 4) (τ₀ / (2 * (L + 1)))) (ε * m / (4 * (B * F' + 1))) with hwDef
   have hw : 0 < w := lt_min (lt_min (by positivity) (by positivity)) (by positivity)
-  have hwSpec2 : w ≤ ε₃ / 4 := le_trans (min_le_left _ _) (min_le_left _ _)
-  have hTauEq3 : w * L < τ₀ := by
+  have hwLe : w ≤ ε₃ / 4 := le_trans (min_le_left _ _) (min_le_left _ _)
+  have hwLLt : w * L < τ₀ := by
     have h : w ≤ τ₀ / (2 * (L + 1)) := le_trans (min_le_left _ _) (min_le_right _ _)
     have h' : w * (2 * (L + 1)) ≤ τ₀ := by rwa [le_div_iff₀ (by positivity)] at h
     linarith [mul_nonneg hw.le hL]
-  have hw2 : B * F' < ε / (2 * w) * m := by
+  have hBFLt : B * F' < ε / (2 * w) * m := by
     have h : w ≤ ε * m / (4 * (B * F' + 1)) := min_le_right _ _
     have h' : w * (4 * (B * F' + 1)) ≤ ε * m := by rwa [le_div_iff₀ (by positivity)] at h
     rw [div_mul_eq_mul_div, lt_div_iff₀ (by positivity)]
     linarith [mul_nonneg (mul_nonneg hB hF') hw.le]
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by have := Real.log_two_lt_d9; linarith
-  have hMulLogTwoLe2 : w * Real.log 2 ≤ w := by simpa using mul_le_mul_of_nonneg_left hLogTwoLeOne hw.le
+  have hwLogLe : w * Real.log 2 ≤ w := by simpa using mul_le_mul_of_nonneg_left hLogTwoLeOne hw.le
   have hκ : ContDiff ℝ ∞ (softplus w) := contDiff_softplus w
   set χ : ComplexVec N → ℝ := φ - softplus w ∘ t with hChiDef
-  have hFormula6 : ∀ z, χ z = φ z - softplus w (t z) := fun z => rfl
-  have hChi3 : isScaleInvariantSmooth χ := ⟨hPhiMem3.1.sub (hκ.comp_contDiffOn hInvPow2.1), fun c y hc => by
-    rw [hFormula6, hFormula6, hPhiMem3.2 c y hc, hInvPow2.2 c y hc]⟩
-  have hLevi : ∀ y, y ≠ 0 → ∀ V, leviForm2 χ y V = leviForm2 φ y V - logistic w (t y) * (leviForm2 φ y V - leviForm2 ψ₁ y V) -
+  have hChiEq : ∀ z, χ z = φ z - softplus w (t z) := fun z => rfl
+  have hChiSmooth : isScaleInvariantSmooth χ := ⟨hPhiMem.1.sub (hκ.comp_contDiffOn htSmooth.1), fun c y hc => by
+    rw [hChiEq, hChiEq, hPhiMem.2 c y hc, htSmooth.2 c y hc]⟩
+  have hLeviChi : ∀ y, y ≠ 0 → ∀ V, leviForm2 χ y V = leviForm2 φ y V - logistic w (t y) * (leviForm2 φ y V - leviForm2 ψ₁ y V) -
       logistic w (t y) * (1 - logistic w (t y)) / w * ‖exists_conjugating (fun z => (t z : ℂ)) y V‖ ^ 2 := by
     intro y hy V
-    have hCeilBound : ContDiffAt ℝ 2 (softplus w) (t y) := hκ.contDiffAt.of_le h2
+    have hKappaDiff : ContDiffAt ℝ 2 (softplus w) (t y) := hκ.contDiffAt.of_le h2
     have h1 : leviForm2 χ y V = leviForm2 φ y V - leviForm2 (softplus w ∘ t) y V :=
-      levi_form_sub (hSmoothOffZero hPhiMem3 hy) (hCeilBound.comp y (hSmoothOffZero hInvPow2 hy)) V
-    have h2' := hAnalytic13.2.2.1 (ComplexVec N) (softplus w) t y V (hSmoothOffZero hInvPow2 hy) hCeilBound
-    have h3 : leviForm2 t y V = leviForm2 φ y V - leviForm2 ψ₁ y V := levi_form_sub (hSmoothOffZero hPhiMem3 hy) (hSmoothOffZero hPsiOneSmooth hy) V
+      levi_form_sub (hSmoothAt hPhiMem hy) (hKappaDiff.comp y (hSmoothAt htSmooth hy)) V
+    have h2' := hAnalytic.2.2.1 (ComplexVec N) (softplus w) t y V (hSmoothAt htSmooth hy) hKappaDiff
+    have h3 : leviForm2 t y V = leviForm2 φ y V - leviForm2 ψ₁ y V := levi_form_sub (hSmoothAt hPhiMem hy) (hSmoothAt hPsi1Smooth hy) V
     rw [deriv_softplus hw.ne', deriv_logistic hw.ne', h3] at h2'
     rw [h1, h2']
     ring
-  have hEvalEq6 : ∀ y, y ≠ 0 → ∀ V, C.tripleForm δ χ y V = (1 - logistic w (t y)) * C.tripleForm δ φ y V +
+  have hFormChi : ∀ y, y ≠ 0 → ∀ V, C.tripleForm δ χ y V = (1 - logistic w (t y)) * C.tripleForm δ φ y V +
       logistic w (t y) * C.tripleForm δ ψ₁ y V -
       logistic w (t y) * (1 - logistic w (t y)) / w * ‖exists_conjugating (fun z => (t z : ℂ)) y V‖ ^ 2 := by
     intro y hy V
     simp only [MetricCone3.tripleForm]
-    rw [hLevi y hy V]
+    rw [hLeviChi y hy V]
     ring
-  have hChiOnS : ∀ y ∈ S, C.IsGoodPoint3 δ χ y := by
+  have hChiCond : ∀ y ∈ S, C.IsGoodPoint3 δ χ y := by
     intro y hy
     have hy0 := hNeZero y hy.1
-    have hLamNonneg := logistic_pos w (t y)
-    have hOneLeLam := logistic_lt_one w (t y)
+    have hKappaProp1 := logistic_pos w (t y)
+    have hKappaProp2 := logistic_lt_one w (t y)
     set lam := logistic w (t y) with hLamBound
-    have hk : 0 ≤ lam * (1 - lam) / w := div_nonneg (mul_nonneg hLamNonneg.le (by linarith)) hw.le
+    have hk : 0 ≤ lam * (1 - lam) / w := div_nonneg (mul_nonneg hKappaProp1.le (by linarith)) hw.le
     rcases le_or_gt lam ε with hA | hA
-    · refine hOnS y hy hy.1 χ ?_ ?_
+    · refine hNhds y hy hy.1 χ ?_ ?_
       · have := softplus_le_of_logistic_le_half hw (s := t y) (by linarith)
-        rw [hFormula6]
+        rw [hChiEq]
         linarith
       · intro V _
-        rw [hLevi y hy0 V]
+        rw [hLeviChi y hy0 V]
         have hf := hFormNonneg y hy.1 V
         have hd := (abs_le.mp (hlt y hy.1 V)).1
         have hq : 0 ≤ lam * (1 - lam) / w * ‖exists_conjugating (fun z => (t z : ℂ)) y V‖ ^ 2 := by positivity
         have h1 : lam * (B * projectiveMetricSq y V) ≤ ε₁ * projectiveMetricSq y V := by
           calc lam * (B * projectiveMetricSq y V) ≤ ε * (B * projectiveMetricSq y V) := mul_le_mul_of_nonneg_right hA (by positivity)
             _ = (ε * B) * projectiveMetricSq y V := by ring
-            _ ≤ (ε₃ / 2) * projectiveMetricSq y V := mul_le_mul_of_nonneg_right hEpsBound15 hf
+            _ ≤ (ε₃ / 2) * projectiveMetricSq y V := mul_le_mul_of_nonneg_right hEpsBLe hf
             _ ≤ ε₁ * projectiveMetricSq y V := mul_le_mul_of_nonneg_right (by linarith) hf
-        linarith [mul_le_mul_of_nonneg_left hd hLamNonneg.le]
+        linarith [mul_le_mul_of_nonneg_left hd hKappaProp1.le]
     rcases le_or_gt (1 - ε) lam with hB' | hB'
-    · have hPos12 : 0 ≤ t y := nonneg_of_half_le_logistic hw (by linarith)
+    · have htNonneg : 0 ≤ t y := nonneg_of_half_le_logistic hw (by linarith)
       have hg := abs_le.mp (hApproxOnCone y hy0).1
-      have hyAux : y ∈ K := ⟨hy, by
+      have hyK : y ∈ K := ⟨hy, by
         simp only [mem_preimage, mem_Iic]
         linarith [htv y]⟩
-      refine hOnK y hyAux hy.1 χ ?_ ?_
+      refine hEps2Self y hyK hy.1 χ ?_ ?_
       · have := sub_softplus_ge_neg_log_two hw (s := t y) (by linarith)
-        rw [hFormula6]
+        rw [hChiEq]
         linarith [htv y]
       · intro V _
-        rw [hLevi y hy0 V]
+        rw [hLeviChi y hy0 V]
         have hf := hFormNonneg y hy.1 V
         have hd := (abs_le.mp (hlt y hy.1 V)).2
         have hq : 0 ≤ lam * (1 - lam) / w * ‖exists_conjugating (fun z => (t z : ℂ)) y V‖ ^ 2 := by positivity
-        have hFormAdd : leviForm2 ψ₁ y V = leviForm2 ψ y V + leviForm2 g y V := levi_add (hSmoothOffZero hψ hy0) (hSmoothOffZero hInv2 hy0) V
+        have hLeviAdd : leviForm2 ψ₁ y V = leviForm2 ψ y V + leviForm2 g y V := levi_add (hSmoothAt hψ hy0) (hSmoothAt hInv hy0) V
         have hgl := (abs_le.mp ((hApproxOnCone y hy0).2 V)).2
         have h1 : (1 - lam) * (B * projectiveMetricSq y V) ≤ (ε₂ / 2) * projectiveMetricSq y V := by
           calc (1 - lam) * (B * projectiveMetricSq y V) ≤ ε * (B * projectiveMetricSq y V) :=
                 mul_le_mul_of_nonneg_right (by linarith) (by positivity)
             _ = (ε * B) * projectiveMetricSq y V := by ring
-            _ ≤ (ε₃ / 2) * projectiveMetricSq y V := mul_le_mul_of_nonneg_right hEpsBound15 hf
+            _ ≤ (ε₃ / 2) * projectiveMetricSq y V := mul_le_mul_of_nonneg_right hEpsBLe hf
             _ ≤ (ε₂ / 2) * projectiveMetricSq y V := mul_le_mul_of_nonneg_right (by linarith) hf
-        have h3 : η₁ * projectiveMetricSq y V ≤ (ε₂ / 2) * projectiveMetricSq y V := mul_le_mul_of_nonneg_right hEtaLeHalf hf
+        have h3 : η₁ * projectiveMetricSq y V ≤ (ε₂ / 2) * projectiveMetricSq y V := mul_le_mul_of_nonneg_right hEta1LeEps hf
         linarith [mul_le_mul_of_nonneg_left hd (by linarith : (0 : ℝ) ≤ 1 - lam)]
     have habs : |t y| < w * L := abs_lt_of_logistic_between hw hε hA hB'
-    have hPy : m ≤ P y := hPm y hy (by linarith)
-    have hScale21 : ε / (2 * w) ≤ lam * (1 - lam) / w := by
+    have hMinLe : m ≤ P y := hTauSpec y hy (by linarith)
+    have hEpsLe2 : ε / (2 * w) ≤ lam * (1 - lam) / w := by
       rw [div_le_div_iff₀ (by positivity) hw]
       have : ε / 2 ≤ lam * (1 - lam) := by nlinarith
       linarith [mul_le_mul_of_nonneg_right this hw.le]
-    have hSumEstimate4 : ∀ i, C.tripleForm δ χ y (extensionCandidates i y) ≤
-        B * projectiveMetricSq y (extensionCandidates i y) - lam * (1 - lam) / w * ‖exists_conjugating (fun z => (t z : ℂ)) y (extensionCandidates i y)‖ ^ 2 := by
+    have hTripleBound : ∀ i, C.tripleForm δ χ y (polyMaps i y) ≤
+        B * projectiveMetricSq y (polyMaps i y) - lam * (1 - lam) / w * ‖exists_conjugating (fun z => (t z : ℂ)) y (polyMaps i y)‖ ^ 2 := by
       intro i
-      rw [hEvalEq6 y hy0]
-      have hf := hFormNonneg y hy.1 (extensionCandidates i y)
-      have h1 := (abs_le.mp ((hb₁ y hy.1).2 (extensionCandidates i y)).1).2
-      have h2 := (abs_le.mp ((hb₂ y hy.1).2 (extensionCandidates i y)).1).2
-      have hFirst : b₁ * projectiveMetricSq y (extensionCandidates i y) ≤ |b₁| * projectiveMetricSq y (extensionCandidates i y) :=
+      rw [hFormChi y hy0]
+      have hf := hFormNonneg y hy.1 (polyMaps i y)
+      have h1 := (abs_le.mp ((hb₁ y hy.1).2 (polyMaps i y)).1).2
+      have h2 := (abs_le.mp ((hb₂ y hy.1).2 (polyMaps i y)).1).2
+      have hAbsMulLe : b₁ * projectiveMetricSq y (polyMaps i y) ≤ |b₁| * projectiveMetricSq y (polyMaps i y) :=
         mul_le_mul_of_nonneg_right (le_abs_self _) hf
-      have h2' : b₂ * projectiveMetricSq y (extensionCandidates i y) ≤ |b₂| * projectiveMetricSq y (extensionCandidates i y) :=
+      have h2' : b₂ * projectiveMetricSq y (polyMaps i y) ≤ |b₂| * projectiveMetricSq y (polyMaps i y) :=
         mul_le_mul_of_nonneg_right (le_abs_self _) hf
-      have hb1 : 0 ≤ |b₁| * projectiveMetricSq y (extensionCandidates i y) := by positivity
-      have hb2 : 0 ≤ |b₂| * projectiveMetricSq y (extensionCandidates i y) := by positivity
-      linarith [mul_le_mul_of_nonneg_left (h1.trans hFirst) (by linarith : (0 : ℝ) ≤ 1 - lam),
-        mul_le_mul_of_nonneg_left (h2.trans h2') hLamNonneg.le, mul_nonneg hLamNonneg.le hb1,
-        mul_le_mul_of_nonneg_right hOneLeLam.le hb2]
-    have hsum : ∑ i, C.tripleForm δ χ y (extensionCandidates i y) < ∑ _i : Fin R, (0 : ℝ) := by
+      have hb1 : 0 ≤ |b₁| * projectiveMetricSq y (polyMaps i y) := by positivity
+      have hb2 : 0 ≤ |b₂| * projectiveMetricSq y (polyMaps i y) := by positivity
+      linarith [mul_le_mul_of_nonneg_left (h1.trans hAbsMulLe) (by linarith : (0 : ℝ) ≤ 1 - lam),
+        mul_le_mul_of_nonneg_left (h2.trans h2') hKappaProp1.le, mul_nonneg hKappaProp1.le hb1,
+        mul_le_mul_of_nonneg_right hKappaProp2.le hb2]
+    have hsum : ∑ i, C.tripleForm δ χ y (polyMaps i y) < ∑ _i : Fin R, (0 : ℝ) := by
       rw [Finset.sum_const_zero]
-      calc ∑ i, C.tripleForm δ χ y (extensionCandidates i y)
-          ≤ ∑ i, (B * projectiveMetricSq y (extensionCandidates i y) -
-              lam * (1 - lam) / w * ‖exists_conjugating (fun z => (t z : ℂ)) y (extensionCandidates i y)‖ ^ 2) :=
-            Finset.sum_le_sum fun i _ => hSumEstimate4 i
-        _ = B * ∑ i, projectiveMetricSq y (extensionCandidates i y) - lam * (1 - lam) / w * P y := by
+      calc ∑ i, C.tripleForm δ χ y (polyMaps i y)
+          ≤ ∑ i, (B * projectiveMetricSq y (polyMaps i y) -
+              lam * (1 - lam) / w * ‖exists_conjugating (fun z => (t z : ℂ)) y (polyMaps i y)‖ ^ 2) :=
+            Finset.sum_le_sum fun i _ => hTripleBound i
+        _ = B * ∑ i, projectiveMetricSq y (polyMaps i y) - lam * (1 - lam) / w * P y := by
             rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
         _ ≤ B * F' - ε / (2 * w) * m := by
-            have hOneLeF : ∑ i, projectiveMetricSq y (extensionCandidates i y) ≤ F' := (hF y hy).trans (le_max_left _ _)
-            have := mul_le_mul hScale21 hPy hm.le hk
-            linarith [mul_le_mul_of_nonneg_left hOneLeF hB]
+            have hMassSumLe : ∑ i, projectiveMetricSq y (polyMaps i y) ≤ F' := (hF y hy).trans (le_max_left _ _)
+            have := mul_le_mul hEpsLe2 hMinLe hm.le hk
+            linarith [mul_le_mul_of_nonneg_left hMassSumLe hB]
         _ < 0 := by linarith
     obtain ⟨i, -, hi⟩ := Finset.exists_lt_of_sum_lt hsum
-    exact ((hLocalEstimates N n C δ hn).2.2.1 χ hChi3 y hy.1).2.2 (extensionCandidates i y) (hCandidatesAdmissible y hy.1 i) hi
-  have hChiCondition : C.isAdmissibleWeight2 δ χ := by
-    refine ⟨hChi3, fun y hy => ?_⟩
+    exact ((hLocalEstimates N n C δ hn).2.2.1 χ hChiSmooth y hy.1).2.2 (polyMaps i y) (hPolyMem y hy.1 i) hi
+  have hFormCond : C.isAdmissibleWeight2 δ χ := by
+    refine ⟨hChiSmooth, fun y hy => ?_⟩
     obtain ⟨c, hc, y', hy', rfl⟩ := exists_unit_cone_representative C.toCone (fun z hz c hc => ((hConeData.2.2 z hz).1 c hc).1) hy
-    exact ((hLocalEstimates N n C δ hn).2.2.1 χ hChi3 y' hy'.1).1 c hc (hChiOnS y' hy')
-  refine ⟨χ, hChiCondition, fun y hy => ⟨?_, ?_⟩⟩
-  · rw [hFormula6]
+    exact ((hLocalEstimates N n C δ hn).2.2.1 χ hChiSmooth y' hy'.1).1 c hc (hChiCond y' hy')
+  refine ⟨χ, hFormCond, fun y hy => ⟨?_, ?_⟩⟩
+  · rw [hChiEq]
     linarith [softplus_nonneg hw.le (t y)]
-  · rw [hFormula6]
+  · rw [hChiEq]
     have h1 := sub_softplus_nonpos hw (t y)
     have hg := abs_le.mp (hApproxOnCone y (hNeZero y hy)).1
     linarith [htv y]

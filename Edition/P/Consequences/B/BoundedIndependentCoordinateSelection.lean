@@ -26,7 +26,7 @@ theorem exists_bounded_independent_subfamily {G : ℕ → ℕ} (hL : Size2.BoxEs
       exact algebraicIndependent_empty_type⟩
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hT₀ hmax
   refine ⟨T₀, hT₀, fun i => ?_⟩
-  have hFrameCond : IndependentParameterField.StructuralData (⟨C, Fin a, u, hu⟩ : IndependentParameterField) m
+  have hGraded : IndependentParameterField.StructuralData (⟨C, Fin a, u, hu⟩ : IndependentParameterField) m
       (fun o : Option T₀ => o.elim (W i) fun t => W t) := by
     refine ⟨?_, ?_, ?_⟩
     · show Fintype.card (Fin a) ≤ m
@@ -34,7 +34,7 @@ theorem exists_bounded_independent_subfamily {G : ℕ → ℕ} (hL : Size2.BoxEs
     · rw [Fintype.card_option, Fintype.card_coe]
       have := Finset.card_le_univ T₀; omega
     · rintro (_ | t) <;> exact hW _
-  have hOneLe : ¬ AlgebraicIndependent ℚ (fun o : Option T₀ => o.elim (W i) fun t => W t) := by
+  have hNotIndep : ¬ AlgebraicIndependent ℚ (fun o : Option T₀ => o.elim (W i) fun t => W t) := by
     intro h
     by_cases hi : i ∈ T₀
     · have : (none : Option T₀) = some ⟨i, hi⟩ := h.injective (by rfl)
@@ -65,6 +65,6 @@ theorem exists_bounded_independent_subfamily {G : ℕ → ℕ} (hL : Size2.BoxEs
       have h1 := hmax _ h'
       have h2 : T₀.card < S.card := Finset.card_lt_card (Finset.ssubset_insert hi)
       omega
-  exact hL.2.2.1 (⟨C, Fin a, u, hu⟩ : IndependentParameterField) m (Option T₀) _ hFrameCond hOneLe
+  exact hL.2.2.1 (⟨C, Fin a, u, hu⟩ : IndependentParameterField) m (Option T₀) _ hGraded hNotIndep
 
 end ArithmeticResults.LogCotangent2.CoordinateHeightReduction

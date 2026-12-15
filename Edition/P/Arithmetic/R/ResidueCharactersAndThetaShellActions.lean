@@ -11,7 +11,7 @@ import P.Consequences.H.HeightAndPrimeBoundsFromRadicalAlternative
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults Matrix
 open scoped MatrixGroups
@@ -162,20 +162,20 @@ theorem exists_unit_lift_scaled_phase {L : Subfield ℂ} (v : AbsoluteValue L �
     (hζ : (ZMod.stdAddChar (1 : ZMod p) : ℂ) ∈ L) (t : ZMod p) :
     ∃ a : L, (a : ℂ) = scaledAddChar t ∧ v a = 1 := by
   set ζ : L := ⟨_, hζ⟩ with hZetaDef2
-  have hPowBound8 : ζ ^ p = 1 := by
+  have hZetaPowP : ζ ^ p = 1 := by
     apply Subtype.ext
     simp only [hZetaDef2, SubmonoidClass.coe_pow, OneMemClass.coe_one]
     rw [← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, mul_one, ZMod.natCast_self, AddChar.map_zero_eq_one]
   have hv1 : v ζ = 1 := by
-    have h : v ζ ^ p = 1 := by rw [← map_pow, hPowBound8, map_one]
+    have h : v ζ ^ p = 1 := by rw [← map_pow, hZetaPowP, map_one]
     exact (pow_eq_one_iff_of_nonneg (v.nonneg _) (Fact.out : p.Prime).ne_zero).1 h
   refine ⟨ζ ^ ((48 : ZMod p)⁻¹ * t).val, ?_, by rw [map_pow, hv1, one_pow]⟩
   simp only [hZetaDef2, SubmonoidClass.coe_pow, scaledAddChar]
   rw [← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, mul_one, ZMod.natCast_zmod_val]
 
-theorem sum_scaled_add_char_eq_zero (hLarge2 : (48 : ZMod p) ≠ 0) : ∑ t : ZMod p, scaledAddChar t = 0 := by
+theorem sum_scaled_add_char_eq_zero (hFortyEightNe2 : (48 : ZMod p) ≠ 0) : ∑ t : ZMod p, scaledAddChar t = 0 := by
   have hNonzero : (ZMod.stdAddChar (N := p)).mulShift (48 : ZMod p)⁻¹ ≠ 1 :=
-    ZMod.isPrimitive_stdAddChar p (inv_ne_zero hLarge2)
+    ZMod.isPrimitive_stdAddChar p (inv_ne_zero hFortyEightNe2)
   simpa [AddChar.mulShift_apply, scaledAddChar] using AddChar.sum_eq_zero_of_ne_one hNonzero
 
 end PeriodTransforms
@@ -193,10 +193,10 @@ theorem mem_theta_shell_iff {n : ℕ} {w : Fin 3 → ℤ} : w ∈ thetaShell n �
   simp [thetaShell, Fintype.mem_piFinset]
 
 theorem mem_theta_shell_of_dot_and_dvd_sum {n : ℕ} (hn : n ≤ 19) {w : Fin 3 → ℤ} (hw : w ⬝ᵥ w = 2 * n)
-    (h6 : (6 : ℤ) ∣ ∑ i, w i) : w ∈ thetaShell n := by
-  simp only [dotProduct, Fin.sum_univ_three] at hw h6
+    (hSumDvd : (6 : ℤ) ∣ ∑ i, w i) : w ∈ thetaShell n := by
+  simp only [dotProduct, Fin.sum_univ_three] at hw hSumDvd
   have hn' : (n : ℤ) ≤ 19 := by exact_mod_cast hn
-  refine mem_theta_shell_iff.2 ⟨fun i => ?_, hw, h6⟩
+  refine mem_theta_shell_iff.2 ⟨fun i => ?_, hw, hSumDvd⟩
   fin_cases i <;> simp <;> constructor <;>
     nlinarith [mul_self_nonneg (w 0), mul_self_nonneg (w 1), mul_self_nonneg (w 2)]
 
@@ -215,10 +215,10 @@ theorem eq_of_zmod_eq_on_theta_shell {p : ℕ} (hp : 13 ≤ p) {n : ℕ} {w w' :
 
 theorem kernel_eq_one_or_neg_one_on_shell {n : ℕ} {κ : (Fin 3 → ℤ) → ℤ} (hκ : IsTernaryThetaKernel n κ) {w : Fin 3 → ℤ}
     (hw : w ∈ thetaShell n) : κ w = 1 ∨ κ w = -1 := by
-  obtain ⟨-, hsq, h6⟩ := mem_theta_shell_iff.1 hw
+  obtain ⟨-, hsq, hSumDvd⟩ := mem_theta_shell_iff.1 hw
   have h := hκ.1 w
   have hc : (6 : ℤ) ∣ ∑ i, w i ∧ w ⬝ᵥ w ≡ 2 * n [ZMOD 48] := by
-    refine ⟨by simpa [Fin.sum_univ_three] using h6, ?_⟩
+    refine ⟨by simpa [Fin.sum_univ_three] using hSumDvd, ?_⟩
     simp only [dotProduct, Fin.sum_univ_three]
     rw [hsq]
   simp only [hc, and_self, ite_true] at h
@@ -232,9 +232,9 @@ theorem theta_coeff_eq_sum_vectors_of_norm {p : ℕ} [Fact p.Prime] {n : ℕ} (h
     thetaShellSum n κ x = ∑ w ∈ thetaShell n, if (fun i => (w i : ZMod p)) = x then (κ w : ℂ) else 0 := by
   classical
   unfold thetaShellSum
-  have hBounds2 : ∀ w : Fin 3 → ℤ, (∑ᶠ (_ : w ⬝ᵥ w = 2 * n ∧ (fun i => (w i : ZMod p)) = x), (κ w : ℂ)) =
+  have hFinsumEq : ∀ w : Fin 3 → ℤ, (∑ᶠ (_ : w ⬝ᵥ w = 2 * n ∧ (fun i => (w i : ZMod p)) = x), (κ w : ℂ)) =
       if w ⬝ᵥ w = 2 * n ∧ (fun i => (w i : ZMod p)) = x then (κ w : ℂ) else 0 := fun w => finsum_eq_if
-  simp_rw [hBounds2]
+  simp_rw [hFinsumEq]
   rw [finsum_eq_sum_of_support_subset (s := thetaShell n)]
   · refine Finset.sum_congr rfl fun w hw => ?_
     have hsq : w ⬝ᵥ w = 2 * n := by
@@ -243,13 +243,13 @@ theorem theta_coeff_eq_sum_vectors_of_norm {p : ℕ} [Fact p.Prime] {n : ℕ} (h
     simp [hsq]
   · intro w hw
     rw [Function.mem_support, ne_eq, ite_eq_right_iff, not_forall] at hw
-    obtain ⟨⟨hsq, -⟩, hWeightMul3⟩ := hw
+    obtain ⟨⟨hsq, -⟩, hWeightNeZero⟩ := hw
     refine mem_theta_shell_of_dot_and_dvd_sum hn hsq ?_
     have h := hκ.1 w
-    have hNonzero : κ w ^ 2 ≠ 0 := pow_ne_zero 2 (by exact_mod_cast hWeightMul3)
+    have hNonzero : κ w ^ 2 ≠ 0 := pow_ne_zero 2 (by exact_mod_cast hWeightNeZero)
     rw [h] at hNonzero
-    by_contra h6
-    exact hNonzero (ite_eq_right_iff.2 fun hc => absurd hc.1 h6)
+    by_contra hSumDvd
+    exact hNonzero (ite_eq_right_iff.2 fun hc => absurd hc.1 hSumDvd)
 
 section Cube
 
@@ -261,11 +261,11 @@ theorem tensor_action_eq_sum_on_shell (hρ : IsWeilRepresentation ρ) {g : SL(2,
     tensorAction ρ g φ x = ∑ y ∈ V, (ρ g 0 0 ^ 3 * scaledAddChar (g 1 1 * ν / g 1 0) * φ y) *
       scaledAddChar ((g 0 0 * (x ⬝ᵥ x) - 2 * (x ⬝ᵥ y)) / g 1 0) := by
   obtain ⟨C, hC⟩ := hρ.2.2.1 g hg
-  have hCNonneg : ρ g 0 0 = C := by rw [hC]; simp [scaled_add_char_zero2]
+  have hEntry19 : ρ g 0 0 = C := by rw [hC]; simp [scaled_add_char_zero2]
   unfold tensorAction
   rw [← Finset.sum_subset (Finset.subset_univ V) fun y _ hy => by rw [hφ y hy, mul_zero]]
   refine Finset.sum_congr rfl fun y hy => ?_
-  rw [hCNonneg]
+  rw [hEntry19]
   simp only [hC, Fin.prod_univ_three]
   have key : scaledAddChar ((g 0 0 * x 0 ^ 2 - 2 * x 0 * y 0 + g 1 1 * y 0 ^ 2) / g 1 0) *
       scaledAddChar ((g 0 0 * x 1 ^ 2 - 2 * x 1 * y 1 + g 1 1 * y 1 ^ 2) / g 1 0) *
@@ -310,17 +310,17 @@ theorem tensor_action_one3 (φ : (Fin 3 → ZMod p) → ℂ) : tensorAction ρ 1
 theorem weil_entry_zero_zero_ne_zero (hρ : IsWeilRepresentation ρ) {g : SL(2, ZMod p)} (hg : g 1 0 ≠ 0) : ρ g 0 0 ≠ 0 := by
   obtain ⟨C, hC⟩ := hρ.2.2.1 g hg
   intro h0
-  have hCNonneg : C = 0 := by rw [← h0, hC]; simp [scaled_add_char_zero2]
+  have hEntry19 : C = 0 := by rw [← h0, hC]; simp [scaled_add_char_zero2]
   have hz : ρ g = 0 := by
     ext x y
-    rw [hC, hCNonneg, zero_mul, Matrix.zero_apply]
+    rw [hC, hEntry19, zero_mul, Matrix.zero_apply]
   have h1 := hρ.1 g
   rw [hz, zero_mul] at h1
   exact zero_ne_one h1
 
 end Cube
 
-section NormalizerCounting
+section ThetaBounds
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -328,12 +328,12 @@ theorem nat_cast_ne_zero_of_pos_of_lt_modulus {m : ℕ} (h0 : 0 < m) (hm : m < p
   rw [Ne, ZMod.natCast_eq_zero_iff]
   exact fun h => absurd (Nat.le_of_dvd h0 h) (by omega)
 
-theorem exists_normalizer_lower_left_ne_zero (hp : 5 ≤ p) {J : Matrix (Fin 2) (Fin 2) (ZMod p)} (hStepError : J.trace = 0)
-    (hAux2 : J 1 0 ≠ 0) : ∃ g ∈ cartanNormalizer J, g 1 0 ≠ 0 := by
+theorem exists_normalizer_lower_left_ne_zero (hp : 5 ≤ p) {J : Matrix (Fin 2) (Fin 2) (ZMod p)} (hTraceZero18 : J.trace = 0)
+    (hEntryBottomLeft : J 1 0 ≠ 0) : ∃ g ∈ cartanNormalizer J, g 1 0 ≠ 0 := by
   classical
-  have hEleven : J 1 1 = -J 0 0 := by
-    rw [Matrix.trace_fin_two] at hStepError
-    linear_combination hStepError
+  have hJ11 : J 1 1 = -J 0 0 := by
+    rw [Matrix.trace_fin_two] at hTraceZero18
+    linear_combination hTraceZero18
   set d : ZMod p := -J 0 0 ^ 2 - J 0 1 * J 1 0 with hd
   have h2 : (2 : ZMod p) ≠ 0 := by exact_mod_cast nat_cast_ne_zero_of_pos_of_lt_modulus (p := p) (m := 2) (by omega) (by omega)
   have h3 : (3 : ZMod p) ≠ 0 := by exact_mod_cast nat_cast_ne_zero_of_pos_of_lt_modulus (p := p) (m := 3) (by omega) (by omega)
@@ -356,21 +356,21 @@ theorem exists_normalizer_lower_left_ne_zero (hp : 5 ≤ p) {J : Matrix (Fin 2) 
     show M * J = J * M
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [M, Matrix.mul_apply, Fin.sum_univ_two, hEleven] <;> ring
+      simp [M, Matrix.mul_apply, Fin.sum_univ_two, hJ11] <;> ring
   · show N⁻¹ * (2 * a * J 1 0) ≠ 0
-    exact mul_ne_zero (inv_ne_zero hN) (mul_ne_zero (mul_ne_zero h2 ha) hAux2)
+    exact mul_ne_zero (inv_ne_zero hN) (mul_ne_zero (mul_ne_zero h2 ha) hEntryBottomLeft)
 
-theorem card_upper_triangular_normalizer_le_four (hp : p ≠ 2) {J : Matrix (Fin 2) (Fin 2) (ZMod p)} (hStepError : J.trace = 0)
-    (hDetAux4 : J.det ≠ 0) (hAux2 : J 1 0 ≠ 0) {R : Finset SL(2, ZMod p)} (hR : R ⊆ cartanNormalizer J) :
+theorem card_upper_triangular_normalizer_le_four (hp : p ≠ 2) {J : Matrix (Fin 2) (Fin 2) (ZMod p)} (hTraceZero18 : J.trace = 0)
+    (hDetNe76 : J.det ≠ 0) (hEntryBottomLeft : J 1 0 ≠ 0) {R : Finset SL(2, ZMod p)} (hR : R ⊆ cartanNormalizer J) :
     (R.filter fun g => g 1 0 = 0).card ≤ 4 := by
   classical
   refine le_trans (Finset.card_le_card ?_)
-    (cartan_normalizer_line_fiber_bound p hp J hStepError hDetAux4 hAux2 0 0 1 (by simp))
+    (cartan_normalizer_line_fiber_bound p hp J hTraceZero18 hDetNe76 hEntryBottomLeft 0 0 1 (by simp))
   intro g hg
   rw [Finset.mem_filter] at hg ⊢
   exact ⟨hR hg.1, by simp [hg.2]⟩
 
-end NormalizerCounting
+end ThetaBounds
 
 section Character
 
@@ -397,45 +397,45 @@ end ThetaShellNormalizerReduction
 
 open ThetaShellNormalizerReduction in
 theorem theta_shell_reduction_of_inputs : ThetaShellNormalizerReduction := by
-  intro hFinalInput2 hLocalCover3 p n s k _ κ ρ J R h L v hFamilyInput4 hθ hκ hρ hStepError hDetAux4 hAux2 hR hWitness hζ hvAux6
+  intro hFinalInput hLocalCover p n s k _ κ ρ J R h L v hFamilyInput4 hθ hκ hρ hTraceZero18 hDetNe76 hEntryBottomLeft hR hWitness hζ hvAux
   classical
   have hp : 100 ≤ p := by
     have h1 := ArithmeticResults.ConsequencesOfRadicalAlternative.two_pow_two_hundred_le_of_huge hFamilyInput4
     have h2 : (100 : ℝ) ≤ 2 ^ 200 := by norm_num
     exact_mod_cast h2.trans h1
   have hn : n = 1 ∨ n = 7 ∨ n = 13 ∨ n = 19 := hθ.1
-  have hnLeNineteen : n ≤ 19 := by omega
-  have hLarge2 : (48 : ZMod p) ≠ 0 := by
+  have hNLe19 : n ≤ 19 := by omega
+  have hFortyEightNe2 : (48 : ZMod p) ≠ 0 := by
     exact_mod_cast nat_cast_ne_zero_of_pos_of_lt_modulus (p := p) (m := 48) (by omega) (by omega)
   have hE : ∀ g x y, ρ g x y ∈ complexValuationRing v hWitness := fun g x y => by
-    obtain ⟨a, ha, hle, -⟩ := hLocalCover3 p ρ L v (by omega) hρ hWitness hζ hvAux6 g x y
+    obtain ⟨a, ha, hle, -⟩ := hLocalCover p ρ L v (by omega) hρ hWitness hζ hvAux g x y
     exact (mem_complex_valuation_ring_iff v hWitness).2 ⟨a, hle, ha⟩
-  have hCharAux3 : ∀ t : ZMod p, scaledAddChar t ∈ complexValuationRing v hWitness := scaled_add_char_mem_complex_valuation_ring v hWitness hζ
-  have hIneq2 : ∀ g (φ : (Fin 3 → ZMod p) → ℂ), (∀ y, φ y ∈ complexValuationRing v hWitness) →
+  have hCharMem : ∀ t : ZMod p, scaledAddChar t ∈ complexValuationRing v hWitness := scaled_add_char_mem_complex_valuation_ring v hWitness hζ
+  have hActionMem : ∀ g (φ : (Fin 3 → ZMod p) → ℂ), (∀ y, φ y ∈ complexValuationRing v hWitness) →
       ∀ x, tensorAction ρ g φ x ∈ complexValuationRing v hWitness :=
     fun g φ hφ x => sum_mem fun y _ => mul_mem (prod_mem fun i _ => hE g _ _) (hφ y)
   set e : (Fin 3 → ZMod p) → ℂ := thetaShellSum (p := p) n κ with he
   set V : Finset (Fin 3 → ZMod p) := (thetaShell n).image fun w i => (w i : ZMod p)
-  have heMem3 : ∀ x, e x ∈ complexValuationRing v hWitness := fun x => by
-    rw [he, theta_coeff_eq_sum_vectors_of_norm hnLeNineteen hκ x]
+  have hEMem : ∀ x, e x ∈ complexValuationRing v hWitness := fun x => by
+    rw [he, theta_coeff_eq_sum_vectors_of_norm hNLe19 hκ x]
     exact sum_mem fun w _ => by split_ifs; exacts [intCast_mem _ _, zero_mem _]
-  have heOffV : ∀ x ∉ V, e x = 0 := fun x hx => by
-    rw [he, theta_coeff_eq_sum_vectors_of_norm hnLeNineteen hκ x]
+  have hEZeroOutside : ∀ x ∉ V, e x = 0 := fun x hx => by
+    rw [he, theta_coeff_eq_sum_vectors_of_norm hNLe19 hκ x]
     exact Finset.sum_eq_zero fun w hw =>
       ite_eq_right_iff.2 fun hwx => absurd (Finset.mem_image.2 ⟨w, hw, hwx⟩) hx
-  have heOnV : ∀ x ∈ V, ∃ a : L, (a : ℂ) = e x ∧ v a = 1 := fun x hx => by
+  have hEUnitRep : ∀ x ∈ V, ∃ a : L, (a : ℂ) = e x ∧ v a = 1 := fun x hx => by
     obtain ⟨w, hw, rfl⟩ := Finset.mem_image.1 hx
-    rw [he, theta_coeff_eq_sum_vectors_of_norm hnLeNineteen hκ, Finset.sum_eq_single w]
+    rw [he, theta_coeff_eq_sum_vectors_of_norm hNLe19 hκ, Finset.sum_eq_single w]
     · refine ⟨(κ w : L), by simp, ?_⟩
       rcases kernel_eq_one_or_neg_one_on_shell hκ hw with h1 | h1 <;> simp [h1]
     · intro w' hw' hNonzero
       exact ite_eq_right_iff.2 fun hc => absurd (eq_of_zmod_eq_on_theta_shell (by omega) hw' hw hc) hNonzero
     · intro hw'
       exact absurd hw hw'
-  have hVBound8 : V.card ≤ 36 := Finset.card_image_le.trans (theta_shell_card_bounds hn).1
-  have hVNontrivial : V.Nonempty := (Finset.card_pos.1 (theta_shell_card_bounds hn).2).image _
+  have hVCardLe : V.card ≤ 36 := Finset.card_image_le.trans (theta_shell_card_bounds hn).1
+  have hVNonempty : V.Nonempty := (Finset.card_pos.1 (theta_shell_card_bounds hn).2).image _
   set ν : ZMod p := 2 * n
-  have hVNorm : ∀ y ∈ V, y ⬝ᵥ y = ν := fun y hy => by
+  have hNormOnV : ∀ y ∈ V, y ⬝ᵥ y = ν := fun y hy => by
     obtain ⟨w, hw, rfl⟩ := Finset.mem_image.1 hy
     have h1 := congrArg (Int.cast : ℤ → ZMod p) (mem_theta_shell_iff.1 hw).2.1
     push_cast at h1
@@ -448,28 +448,28 @@ theorem theta_shell_reduction_of_inputs : ThetaShellNormalizerReduction := by
   set ψ := reducedScaledAddChar v hWitness hζ with hPsiEq
   have hψ : ψ ≠ 1 := by
     intro h1
-    have imported_bound_spec : ∀ t, reduce v hWitness (scaledAddChar t) = 1 := fun t => by
+    have hReduceChar : ∀ t, reduce v hWitness (scaledAddChar t) = 1 := fun t => by
       rw [← residue_char_apply v hWitness hζ, ← hPsiEq, h1, AddChar.one_apply]
-    have hsum := congrArg (reduce v hWitness) (sum_scaled_add_char_eq_zero hLarge2)
-    rw [reduce_sum v hWitness _ _ fun t _ => hCharAux3 t, reduce_zero] at hsum
-    simp only [imported_bound_spec, Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul, mul_one] at hsum
-    have hp0 := reduce_ne_zero_of_abs_eq_one v hWitness (hvAux6 (p : L) (by simp))
+    have hsum := congrArg (reduce v hWitness) (sum_scaled_add_char_eq_zero hFortyEightNe2)
+    rw [reduce_sum v hWitness _ _ fun t _ => hCharMem t, reduce_zero] at hsum
+    simp only [hReduceChar, Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul, mul_one] at hsum
+    have hp0 := reduce_ne_zero_of_abs_eq_one v hWitness (hvAux (p : L) (by simp))
     rw [show (((p : L)) : ℂ) = (p : ℂ) by simp, reduce_natCast2] at hp0
     exact hp0 hsum
   set s' := R.filter fun g => g 1 0 ≠ 0 with hsDef
   set Z := ((R.filter fun g => g 1 0 = 0) ×ˢ V).image fun q => (q.1 0 0)⁻¹ • q.2
-  have hDataZ : Z.card ≤ 200 := by
+  have hZCardLe : Z.card ≤ 200 := by
     refine Finset.card_image_le.trans ?_
     rw [Finset.card_product]
-    have h4 := card_upper_triangular_normalizer_le_four (by omega) hStepError hDetAux4 hAux2 hR.1
+    have h4 := card_upper_triangular_normalizer_le_four (by omega) hTraceZero18 hDetNe76 hEntryBottomLeft hR.1
     nlinarith
-  have hSPrimeNonempty : s'.Nonempty := by
-    obtain ⟨g, hg, hg10⟩ := exists_normalizer_lower_left_ne_zero (by omega) hStepError hAux2
-    rcases hR.2.1 g hg with hgAux | hgAux
-    · exact ⟨g, Finset.mem_filter.2 ⟨hgAux, hg10⟩⟩
-    · refine ⟨-g, Finset.mem_filter.2 ⟨hgAux, ?_⟩⟩
+  have hSNonempty : s'.Nonempty := by
+    obtain ⟨g, hg, hg10⟩ := exists_normalizer_lower_left_ne_zero (by omega) hTraceZero18 hEntryBottomLeft
+    rcases hR.2.1 g hg with hGCase | hGCase
+    · exact ⟨g, Finset.mem_filter.2 ⟨hGCase, hg10⟩⟩
+    · refine ⟨-g, Finset.mem_filter.2 ⟨hGCase, ?_⟩⟩
       simpa [Matrix.SpecialLinearGroup.coe_neg] using hg10
-  have hSPrimeProps : ∀ g ∈ s', g 1 0 ≠ 0 ∧ -g ∉ s' := fun g hg => by
+  have hSProperties : ∀ g ∈ s', g 1 0 ≠ 0 ∧ -g ∉ s' := fun g hg => by
     rw [Finset.mem_filter] at hg
     exact ⟨hg.2, fun hng => hR.2.2 g hg.1 (Finset.mem_filter.1 hng).1⟩
   set c : SL(2, ZMod p) → (Fin 3 → ZMod p) → ResidueField3 v hWitness :=
@@ -477,68 +477,68 @@ theorem theta_shell_reduction_of_inputs : ThetaShellNormalizerReduction := by
   have hc : ∀ g ∈ s', ∀ y ∈ V, c g y ≠ 0 := fun g hg y hy => by
     have hg10 := (Finset.mem_filter.1 hg).2
     obtain ⟨a₁, ha₁, hv₁⟩ : ∃ a : L, (a : ℂ) = ρ g 0 0 ∧ v a = 1 := by
-      obtain ⟨a, ha, -, h1⟩ := hLocalCover3 p ρ L v (by omega) hρ hWitness hζ hvAux6 g 0 0
+      obtain ⟨a, ha, -, h1⟩ := hLocalCover p ρ L v (by omega) hρ hWitness hζ hvAux g 0 0
       exact ⟨a, ha, h1 (weil_entry_zero_zero_ne_zero hρ hg10)⟩
     obtain ⟨a₂, ha₂, hv₂⟩ := exists_unit_lift_scaled_phase v hζ (g 1 1 * ν / g 1 0)
-    obtain ⟨a₃, ha₃, hgThreeValLe⟩ := heOnV y hy
+    obtain ⟨a₃, ha₃, hAThreeVal⟩ := hEUnitRep y hy
     have hmul : ((a₁ ^ 3 * a₂ * a₃ : L) : ℂ) = ρ g 0 0 ^ 3 * scaledAddChar (g 1 1 * ν / g 1 0) * e y := by
       simp [ha₁, ha₂, ha₃]
     have hvm : v (a₁ ^ 3 * a₂ * a₃) = 1 := by
-      rw [map_mul, map_mul, map_pow, hv₁, hv₂, hgThreeValLe]
+      rw [map_mul, map_mul, map_pow, hv₁, hv₂, hAThreeVal]
       norm_num
     have := reduce_ne_zero_of_abs_eq_one v hWitness hvm
     rwa [hmul] at this
-  obtain ⟨x, hXBound4, hx⟩ := hFinalInput2 p (ResidueField3 v hWitness) ψ J s' V Z ν c hψ hFamilyInput4 hStepError hDetAux4 hAux2
-    ((Finset.filter_subset _ _).trans hR.1) hSPrimeNonempty hSPrimeProps hVNontrivial hVBound8 hν hVNorm hDataZ hc
+  obtain ⟨x, hXMem, hx⟩ := hFinalInput p (ResidueField3 v hWitness) ψ J s' V Z ν c hψ hFamilyInput4 hTraceZero18 hDetNe76 hEntryBottomLeft
+    ((Finset.filter_subset _ _).trans hR.1) hSNonempty hSProperties hVNonempty hVCardLe hν hNormOnV hZCardLe hc
   set u := sumOverRepresentatives ρ R e with huEq
-  have huMem4 : ∀ y, u y ∈ complexValuationRing v hWitness := fun y => by
+  have hUMem : ∀ y, u y ∈ complexValuationRing v hWitness := fun y => by
     rw [huEq, sumOverRepresentatives, Finset.sum_apply]
-    exact sum_mem fun g _ => hIneq2 g e heMem3 y
-  have huSpec : reduce v hWitness (u x) ≠ 0 := by
+    exact sum_mem fun g _ => hActionMem g e hEMem y
+  have hReduceUNe : reduce v hWitness (u x) ≠ 0 := by
     have hsplit : u x = ∑ g ∈ s', tensorAction ρ g e x := by
       rw [huEq, sumOverRepresentatives, Finset.sum_apply, hsDef, Finset.sum_filter_of_ne]
       intro g hg hNonzero hg10
       apply hNonzero
-      refine tensor_action_eq_zero_of_upper_triangular hρ hg10 e x (heOffV _ fun hmem => hXBound4 ?_)
-      have hgDet2 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
+      refine tensor_action_eq_zero_of_upper_triangular hρ hg10 e x (hEZeroOutside _ fun hmem => hXMem ?_)
+      have hDetOne : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
         have h1 := g.2
         rwa [Matrix.det_fin_two] at h1
-      have hZeroAux : g 0 0 ≠ 0 := by
+      have hEntryNe : g 0 0 ≠ 0 := by
         intro h0
-        rw [h0, hg10] at hgDet2
-        simp at hgDet2
+        rw [h0, hg10] at hDetOne
+        simp at hDetOne
       refine Finset.mem_image.2 ⟨(g, fun i => g 0 0 * x i),
         Finset.mem_product.2 ⟨Finset.mem_filter.2 ⟨hg, hg10⟩, hmem⟩, ?_⟩
       funext i
-      simp [← mul_assoc, inv_mul_cancel₀ hZeroAux]
+      simp [← mul_assoc, inv_mul_cancel₀ hEntryNe]
     have hA : ∀ g y, ρ g 0 0 ^ 3 * scaledAddChar (g 1 1 * ν / g 1 0) * e y ∈ complexValuationRing v hWitness :=
-      fun g y => mul_mem (mul_mem (pow_mem (hE g 0 0) 3) (hCharAux3 _)) (heMem3 y)
+      fun g y => mul_mem (mul_mem (pow_mem (hE g 0 0) 3) (hCharMem _)) (hEMem y)
     rw [hsplit, Finset.sum_congr rfl fun g hg =>
-      tensor_action_eq_sum_on_shell hρ (Finset.mem_filter.1 hg).2 V ν e heOffV hVNorm x,
-      reduce_sum v hWitness _ _ fun g _ => sum_mem fun y _ => mul_mem (hA g y) (hCharAux3 _)]
+      tensor_action_eq_sum_on_shell hρ (Finset.mem_filter.1 hg).2 V ν e hEZeroOutside hNormOnV x,
+      reduce_sum v hWitness _ _ fun g _ => sum_mem fun y _ => mul_mem (hA g y) (hCharMem _)]
     convert hx using 1
     refine Finset.sum_congr rfl fun g _ => ?_
-    rw [reduce_sum v hWitness _ _ fun y _ => mul_mem (hA g y) (hCharAux3 _)]
+    rw [reduce_sum v hWitness _ _ fun y _ => mul_mem (hA g y) (hCharMem _)]
     refine Finset.sum_congr rfl fun y _ => ?_
-    rw [reduce_mul2 v hWitness (hA g y) (hCharAux3 _)]
+    rw [reduce_mul2 v hWitness (hA g y) (hCharMem _)]
     rfl
-  have hActionMem4 : ∀ y, tensorAction ρ h u y ∈ complexValuationRing v hWitness := hIneq2 h u huMem4
+  have hActionMem4 : ∀ y, tensorAction ρ h u y ∈ complexValuationRing v hWitness := hActionMem h u hUMem
   refine ⟨fun y => ?_, ?_⟩
   · obtain ⟨a, ha, h1⟩ := (mem_complex_valuation_ring_iff v hWitness).1 (hActionMem4 y)
     exact ⟨a, h1, ha⟩
   · by_contra hno
     push Not at hno
-    have hZeroTerm : ∀ y, reduce v hWitness (tensorAction ρ h u y) = 0 := fun y => by
+    have hReduceActionZero : ∀ y, reduce v hWitness (tensorAction ρ h u y) = 0 := fun y => by
       by_contra hy
       obtain ⟨a, ha, h1⟩ := exists_unit_lift_of_reduce_ne_zero v hWitness (hActionMem4 y) hy
       exact hno y a ha h1
-    have hInvSmul : u x = tensorAction ρ h⁻¹ (tensorAction ρ h u) x := by
+    have hUActionInv : u x = tensorAction ρ h⁻¹ (tensorAction ρ h u) x := by
       rw [← tensorAction_mul, inv_mul_cancel, tensor_action_one3]
-    apply huSpec
-    rw [hInvSmul]
+    apply hReduceUNe
+    rw [hUActionInv]
     show reduce v hWitness (∑ y, (∏ i, ρ h⁻¹ (x i) (y i)) * tensorAction ρ h u y) = 0
     rw [reduce_sum v hWitness _ _ fun y _ => mul_mem (prod_mem fun i _ => hE _ _ _) (hActionMem4 y)]
     refine Finset.sum_eq_zero fun y _ => ?_
-    rw [reduce_mul2 v hWitness (prod_mem fun i _ => hE _ _ _) (hActionMem4 y), hZeroTerm y, mul_zero]
+    rw [reduce_mul2 v hWitness (prod_mem fun i _ => hE _ _ _) (hActionMem4 y), hReduceActionZero y, mul_zero]
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

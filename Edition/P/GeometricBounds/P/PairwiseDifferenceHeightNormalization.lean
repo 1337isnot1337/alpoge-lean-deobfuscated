@@ -86,8 +86,8 @@ theorem normalize_tuple_with_height_bound : NormalizedTupleExists := by
     simp only [diffHeight2, h0, logHeight_zero]
   · right
     obtain ⟨d', rfl⟩ : ∃ d', d = d' + 2 := ⟨d - 2, by omega⟩
-    have hAux2 : (1 : Fin (d' + 2)) ≠ 0 := by simp
-    have hc : y 1 - y 0 ≠ 0 := sub_ne_zero.mpr fun h => hAux2 (hy h)
+    have hOneNeZero : (1 : Fin (d' + 2)) ≠ 0 := by simp
+    have hc : y 1 - y 0 ≠ 0 := sub_ne_zero.mpr fun h => hOneNeZero (hy h)
     set c := y 1 - y 0 with hcDef
     have hdiff : ∀ i j, (y i - y 0) / c - (y j - y 0) / c = c⁻¹ * (y i - y j) := by
       intro i j; field_simp; ring

@@ -42,14 +42,14 @@ theorem log_height_algebra_map_le_of_bounded_root {G : ℕ → ℕ} (hT : Quanti
     (hμ : ∃ μ : MvPolynomial Unit ℤ, μ ≠ 0 ∧ Bounded2 g μ ∧ aeval (fun _ => θ) μ = 0)
     (F : Type) [Field F] [NumberField F] [Algebra k F] :
     logHeight₁ (algebraMap k F θ) ≤ finrank ℚ F * G g := by
-  obtain ⟨μ, hμ0, hSpan5, hRelBound4⟩ := hμ
-  obtain ⟨-, -, -, -, -, -, hRoot5, -⟩ := hT
+  obtain ⟨μ, hμ0, hMuSpan, hMuRelBound⟩ := hμ
+  obtain ⟨-, -, -, -, -, -, hRoot, -⟩ := hT
   obtain ⟨p, hp⟩ : ∃ p : Polynomial ℤ, uniqueAlgEquiv ℤ Unit μ = p := ⟨_, rfl⟩
   have hpb : ∀ n, (p.coeff n).natAbs ≤ 2 ^ g := fun n => by
     rw [← hp, coeff_uniqueAlgEquiv]
-    exact (natAbs_coeff_le_sum_support2 μ _).trans hSpan5.2
+    exact (natAbs_coeff_le_sum_support2 μ _).trans hMuSpan.2
   have hR : UnivariateCoefficientBound g (p.map (C : ℤ →+* MvPolynomial (Fin 0) ℤ)) :=
-    ⟨Polynomial.natDegree_map_le.trans (hp ▸ (natDegree_uniqueAlgEquiv_le_totalDegree μ).trans hSpan5.1),
+    ⟨Polynomial.natDegree_map_le.trans (hp ▸ (natDegree_uniqueAlgEquiv_le_totalDegree μ).trans hMuSpan.1),
       fun n => by rw [Polynomial.coeff_map]; exact bounded_const_of_nat_abs_le3 _ (hpb n)⟩
   have hp0 : p ≠ 0 := by
     rw [← hp]
@@ -58,19 +58,19 @@ theorem log_height_algebra_map_le_of_bounded_root {G : ℕ → ℕ} (hT : Quanti
     by_contra h
     push_neg at h
     exact hp0 (Polynomial.ext fun n => by simpa using h n)
-  have hNonzero : ∃ n, aeval (finZeroElim : Fin 0 → F) ((p.map (C : ℤ →+* MvPolynomial (Fin 0) ℤ)).coeff n) ≠ 0 :=
+  have hCoeffNeZero : ∃ n, aeval (finZeroElim : Fin 0 → F) ((p.map (C : ℤ →+* MvPolynomial (Fin 0) ℤ)).coeff n) ≠ 0 :=
     ⟨n, by simpa [Polynomial.coeff_map] using hn⟩
-  have hZeroTerm : (p.map (C : ℤ →+* MvPolynomial (Fin 0) ℤ)).eval₂ (aeval (finZeroElim : Fin 0 → F)).toRingHom
+  have hEvalEq : (p.map (C : ℤ →+* MvPolynomial (Fin 0) ℤ)).eval₂ (aeval (finZeroElim : Fin 0 → F)).toRingHom
       (algebraMap k F θ) = 0 := by
     rw [Polynomial.eval₂_map, RingHom.ext_int ((aeval (finZeroElim : Fin 0 → F)).toRingHom.comp C)
       (algebraMap ℤ F)]
     have h1 := eval₂_uniqueAlgEquiv (f := μ) (φ := algebraMap ℤ F) (a := fun _ : Unit => algebraMap k F θ)
     rw [hp] at h1
     have h2 := MvPolynomial.hom_eval₂ μ (algebraMap ℤ k) (algebraMap k F) (fun _ => θ)
-    have hθ : MvPolynomial.eval₂ (algebraMap ℤ k) (fun _ => θ) μ = 0 := hRelBound4
+    have hθ : MvPolynomial.eval₂ (algebraMap ℤ k) (fun _ => θ) μ = 0 := hMuRelBound
     rw [hθ, map_zero, RingHom.ext_int ((algebraMap k F).comp (algebraMap ℤ k)) (algebraMap ℤ F)] at h2
     exact h1.trans h2.symm
-  have h := hRoot5 g F (Fin 0) finZeroElim (algebraMap k F θ) _ hR hNonzero hZeroTerm
+  have h := hRoot g F (Fin 0) finZeroElim (algebraMap k F θ) _ hR hCoeffNeZero hEvalEq
   simp only [Finset.univ_eq_empty, Finset.sum_empty, add_zero, mul_one, StatementData.ht] at h
   have hpos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   rw [div_le_iff₀ hpos] at h

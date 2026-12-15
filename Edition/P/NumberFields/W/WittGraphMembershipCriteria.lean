@@ -73,8 +73,8 @@ end
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm (movingDerivativeSupportSpace)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (lowWeightTaylorSum frobeniusRootMatrix wittDegreeWeight)
+open ArithmeticCore.Poly3 (movingDerivativeSupportSpace)
+open ArithmeticCore.Poly3.MonicPolynomialData (lowWeightTaylorSum frobeniusRootMatrix wittDegreeWeight)
 
 def MovingDerivativeDivisibility : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ) (θ : WittVector p K) (e : ℕ) (g : ℝ)
@@ -181,9 +181,9 @@ end
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm (rootConstraintSpace rootAuxiliaryProductSpace initialNumeratorDegree betaWeightDiscount initialVanishingOrder numeratorPower auxiliaryDegreeAllowance annihilatingPolynomialDegreeBound)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (BoundedWittInverseNumerator WittArithmeticWeightBounds LowWeightTaylorWeightBound RootConstraintClosedUnderWeightedComponents wittDegreeWeight stageDegreeBound)
-open ArithmeticCore.SquarefreeHomogeneousForm (HomogeneousFactorDecomposition)
+open ArithmeticCore.Poly3 (rootConstraintSpace rootAuxiliaryProductSpace initialNumeratorDegree betaWeightDiscount initialVanishingOrder numeratorPower auxiliaryDegreeAllowance annihilatingPolynomialDegreeBound)
+open ArithmeticCore.Poly3.MonicPolynomialData (BoundedWittInverseNumerator WittArithmeticWeightBounds LowWeightTaylorWeightBound RootConstraintClosedUnderWeightedComponents wittDegreeWeight stageDegreeBound)
+open ArithmeticCore.Poly3 (HomogeneousFactorDecomposition)
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
 def reducedExponentProduct (K : Type) [CommRing K] (r : ℕ) : MvPolynomial (Constraint r) K :=
@@ -256,8 +256,8 @@ end
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm (rootAuxiliaryProductSpace initialNumeratorDegree numeratorPower annihilatingPolynomialDegreeBound stageWeightBound)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (RootConstraintClosedUnderWeightedComponents)
+open ArithmeticCore.Poly3 (rootAuxiliaryProductSpace initialNumeratorDegree numeratorPower annihilatingPolynomialDegreeBound stageWeightBound)
+open ArithmeticCore.Poly3.MonicPolynomialData (RootConstraintClosedUnderWeightedComponents)
 
 def stageSubmodule3 (p : ℕ) [Fact p.Prime] (q s l m κ r k : ℕ) {n : ℕ} (g₀ : ResidueClosureWittVectors p) (θ : Fin n → ResidueClosureWittVectors p)
     (s₀ n₀ M : ResidueClosureWittVectors p)
@@ -322,11 +322,11 @@ end
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm (initialNumeratorDegree numeratorPower annihilatingPolynomialDegreeBound stageVanishingOrder successorOrderBase depthScaledWeightBound stageWeightBound)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (RootConstraintClosedUnderWeightedComponents)
+open ArithmeticCore.Poly3 (initialNumeratorDegree numeratorPower annihilatingPolynomialDegreeBound stageVanishingOrder successorOrderBase depthScaledWeightBound stageWeightBound)
+open ArithmeticCore.Poly3.MonicPolynomialData (RootConstraintClosedUnderWeightedComponents)
 
-theorem second_stage_membership_of_inputs (hSat2 : RootConstraintClosedUnderWeightedComponents) (hSecondInput : BetaDiscountedApproximation) (hEvalEq13 : ReducedProductMembership) (hLiftAux22 : frobeniusRelationsMembership)
-    (hAux10 : LeadPowerDecomposition) (hFirstStage4 : MainMembershipStatement2) (hBoundedMono : BoundedMonomialDecomposition) (hNumPowMem : NumeratorPowerMembership)
+theorem second_stage_membership_of_inputs (rootComponentExists : RootConstraintClosedUnderWeightedComponents) (betaApprox2 : BetaDiscountedApproximation) (reducedProductMem : ReducedProductMembership) (frobeniusMembership : frobeniusRelationsMembership)
+    (leadPowerDecomp : LeadPowerDecomposition) (firstStage2 : MainMembershipStatement2) (hBoundedMono : BoundedMonomialDecomposition) (hNumPowMem : NumeratorPowerMembership)
     (hNumWeight : NumeratorPowerWeightBounds) : FrobeniusPowerInWittNullSpace := by
   intro q s l m κ r k hC hq hr hl hk p _ hp g₀ θ s₀ n₀ M hg hθ hs hn hM τ hτ
   have hX : 0 < 100 * 1 * q * r ^ 4 :=
@@ -353,10 +353,10 @@ theorem second_stage_membership_of_inputs (hSat2 : RootConstraintClosedUnderWeig
   obtain ⟨h, δ, hHPoly, hhom, hδ, hmem⟩ := hC p (PrimeCoordinates.PrimeFieldClosure p) θ (r ^ 2) hθ hSqLtP hκ
   refine ⟨initialNumeratorDegree q s l m + δ, ?_⟩
   have hHalfLe : 2 * (annihilatingPolynomialDegreeBound 1 q r s l m κ / 2) ≤ k := by omega
-  have h0 := hFirstStage4 hSat2 hSecondInput hEvalEq13 hLiftAux22 hAux10 q s l m κ r k hq hr hl hk p hp g₀ θ s₀ n₀ M hg hθ hs
+  have h0 := firstStage2 rootComponentExists betaApprox2 reducedProductMem frobeniusMembership leadPowerDecomp q s l m κ r k hq hr hl hk p hp g₀ θ s₀ n₀ M hg hθ hs
       hn hM h δ hhom hδ
     hmem τ hτ
-  have h1 := hNumPowMem hLiftAux22 hBoundedMono q s l m κ r k hq hr hk p hp g₀ θ s₀ n₀ M hM h δ hHPoly hhom hδ
+  have h1 := hNumPowMem frobeniusMembership hBoundedMono q s l m κ r k hq hr hk p hp g₀ θ s₀ n₀ M hM h δ hHPoly hhom hδ
   obtain ⟨h2, h3⟩ := hNumWeight q s l m κ r hq hr p (PrimeCoordinates.PrimeFieldClosure p) δ hδ τ hτ
   have key := ArithmeticCore.A.mem_null_of_iterated_decompositions (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (n := m + 1) (k := k) (φ := Unit)
     (rr := fun i => eval₂ (WittVector.map C) (wittVariables p (fun _ : Constraint r => m + 1) (PrimeCoordinates.PrimeFieldClosure p))

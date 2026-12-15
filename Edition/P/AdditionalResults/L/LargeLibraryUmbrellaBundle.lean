@@ -1,0 +1,29 @@
+/- Reading edition
+Collects twenty-four internal library modules into a single top-level import-only umbrella
+file without introducing any local declarations, definitions, or proofs.
+-/
+
+import P.AdditionalResults.A.AlgebraicPointMapPredicates
+import P.AdditionalResults.C.CombinationTensorBaseChange
+import P.AdditionalResults.C.CountableFieldEmbeddingLemmas
+import P.AdditionalResults.C.CountableAlgClosedAmalgamation
+import P.AdditionalResults.E.ExponentialTransferStatement
+import P.AdditionalResults.E.ExponentialTransferProof
+import P.AdditionalResults.B.BaseChangeMorphismTransport
+import P.AdditionalResults.N.NonzeroScalarProportionality
+import P.AdditionalResults.P.ProjectiveEmbeddingAndDiscreteKernel
+import P.AdditionalResults.B.BaseChangeAndAlgebraicMatrices
+import P.AdditionalResults.S.SpecPointsAndTranslationMaps
+import P.AdditionalResults.L.LocalInverseOfProjectiveCoordinates
+import P.AdditionalResults.L.LocalAnalyticQuotientPredicate
+import P.AdditionalResults.A.AnalyticQuotientDenominatorBounds
+import P.AdditionalResults.P.PeriodicAnalyticQuotientDependence
+import P.AdditionalResults.S.SectionQuotientsAndCompactRepresentatives
+import P.AdditionalResults.L.LinesFromRescaledSubgroupLimits
+import P.AdditionalResults.L.LinearSectionsAndComplexLinearity
+import P.AdditionalResults.C.ComplexLinearLiftsFromRatioRelations
+import P.AdditionalResults.P.ProportionalVectorsAndLinearLifts
+import P.AdditionalResults.G.GaloisEquivarianceOfAnalyticMaps
+import P.AdditionalResults.L.LiftRationalMapsToMorphisms
+import P.AdditionalResults.U.UniformizationScalarDescent
+import P.AdditionalResults.G.GaloisDescentForPointMorphisms

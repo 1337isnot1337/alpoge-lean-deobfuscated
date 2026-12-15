@@ -17,8 +17,8 @@ theorem HomogeneousSelfMap.isRelPrime_pull (f : HomogeneousSelfMap k N) {A B : A
 theorem HomogeneousSelfMap.dvd_jacobian_of_sq_dvd_pull (f : HomogeneousSelfMap k N) {ρ Q : ArithmeticCompatibleForms k N} (hρ : Squarefree ρ) (hQ : Prime Q)
     (h : Q ^ 2 ∣ f.pull ρ) : Q ∣ f.base_scale_input := by
   by_contra hIndexJ
-  obtain ⟨p, hp, hPSpec19, hQp⟩ := exists_prime_factor_dvd_map f.pull.toRingHom hQ hρ.ne_zero ((dvd_pow_self Q two_ne_zero).trans h)
-  obtain ⟨c, hc⟩ := exists_pderiv_not_dvd_of_squarefree hp hρ hPSpec19
+  obtain ⟨p, hp, hpDvd, hQp⟩ := exists_prime_factor_dvd_map f.pull.toRingHom hQ hρ.ne_zero ((dvd_pow_self Q two_ne_zero).trans h)
+  obtain ⟨c, hc⟩ := exists_pderiv_not_dvd_of_squarefree hp hρ hpDvd
   refine hQ.not_unit (f.isRelPrime_pull (hp.irreducible.isRelPrime_iff_not_dvd.2 hc) hQp ?_)
   set M : Matrix (Fin (N + 1)) (Fin (N + 1)) (ArithmeticCompatibleForms k N) := Matrix.of fun i j => pderiv j (f.F i)
   have h1 : ∀ j, Q ∣ ((fun i => f.pull (pderiv i ρ)) ᵥ* M) j := fun j => by
@@ -55,12 +55,12 @@ theorem Over.sq_dvd_pull_of_dvd_jacobian {f : HomogeneousSelfMap k 2} {P' P : Co
   refine prime_sq_dvd_of_dvd_pderivs P'.curveEq_prime o.curveEq_dvd_pull fun c => (P'.homogeneous_aeval_eq_zero_iff hβ.pderiv).1 ?_
   set D := shiftDerivation k P'.Φ
   set M : Matrix (Fin 3) (Fin 3) P'.Φ := Matrix.of fun i j => aeval P'.y (pderiv j (f.F i)) with hM
-  have hDetAux4 : M.det = 0 := by
+  have hDetZero : M.det = 0 := by
     rw [← (P'.homogeneous_aeval_eq_zero_iff f.jacobian_det_is_homogeneous).2 h, HomogeneousSelfMap.base_scale_input, AlgHom.map_det]; rfl
-  obtain ⟨κ, hκ, hMEstimate3⟩ := exists_mulVec_eq_zero_iff.2 hDetAux4
+  obtain ⟨κ, hκ, hKappaMul⟩ := exists_mulVec_eq_zero_iff.2 hDetZero
   have h0 : aeval P'.y (f.pull P.H) = 0 := (P'.homogeneous_aeval_eq_zero_iff hβ).2 o.curveEq_dvd_pull
   set w : Fin 3 → P'.Φ := fun j => aeval P'.y (pderiv j (f.pull P.H)) with hw
-  have hMAux5 : w = (fun i => aeval P'.y (f.pull (pderiv i P.H))) ᵥ* M := funext fun j => by
+  have hWVecMul : w = (fun i => aeval P'.y (f.pull (pderiv i P.H))) ᵥ* M := funext fun j => by
     simp only [hw, f.pderiv_pull, map_sum, map_mul]; rfl
   by_contra hc
   have hB : (Matrix.of ![P'.y, fun j => D (P'.y j), κ]) *ᵥ w = 0 := funext fun i => by
@@ -68,14 +68,14 @@ theorem Over.sq_dvd_pull_of_dvd_jacobian {f : HomogeneousSelfMap k 2} {P' P : Co
     · exact (dotProduct_comm _ _).trans ((sum_pderiv_mul_eq_degree_mul P'.y hβ).trans (by rw [h0, mul_zero]; rfl))
     · exact (dotProduct_comm _ _).trans ((derivation_aeval_eq_sum_pderiv2 D P'.y _).symm.trans (by rw [h0, map_zero]; rfl))
     · refine (dotProduct_comm _ _).trans ?_
-      rw [hMAux5, ← dotProduct_mulVec]
-      exact (congrArg _ hMEstimate3).trans (dotProduct_zero _)
-  obtain ⟨v, hWitness, hBMem⟩ := exists_vecMul_eq_zero_iff.2 (exists_mulVec_eq_zero_iff.1 ⟨w, fun e => hc (congrFun e c), hB⟩)
+      rw [hWVecMul, ← dotProduct_mulVec]
+      exact (congrArg _ hKappaMul).trans (dotProduct_zero _)
+  obtain ⟨v, hvNeZero, hvVecMul⟩ := exists_vecMul_eq_zero_iff.2 (exists_mulVec_eq_zero_iff.1 ⟨w, fun e => hc (congrFun e c), hB⟩)
   have h1 : v 0 • P'.y + v 1 • (fun j => D (P'.y j)) + v 2 • κ = 0 := funext fun j => by
-    simpa [vecMul, dotProduct, Fin.sum_univ_three] using congrFun hBMem j
+    simpa [vecMul, dotProduct, Fin.sum_univ_three] using congrFun hvVecMul j
   have h2 : ∀ i, v 0 * (f.d * f.map_mem2 P'.y i) + v 1 * D (f.map_mem2 P'.y i) = 0 := fun i => by
     have := congrFun (congrArg (M *ᵥ ·) h1) i
-    simp only [mulVec_add, mulVec_smul, hMEstimate3, smul_zero, add_zero, mulVec_zero, Pi.add_apply, Pi.smul_apply,
+    simp only [mulVec_add, mulVec_smul, hKappaMul, smul_zero, add_zero, mulVec_zero, Pi.add_apply, Pi.smul_apply,
       smul_eq_mul, Pi.zero_apply] at this
     have e1 : (M *ᵥ P'.y) i = f.d * f.map_mem2 P'.y i := sum_pderiv_mul_eq_degree_mul P'.y (f.hom i)
     have e2 : (M *ᵥ fun j => D (P'.y j)) i = D (f.map_mem2 P'.y i) := (derivation_aeval_eq_sum_pderiv2 D P'.y _).symm
@@ -94,14 +94,14 @@ theorem Over.sq_dvd_pull_of_dvd_jacobian {f : HomogeneousSelfMap k 2} {P' P : Co
         (o.c * v 0 * f.d * f.map_mem2 P'.y i - v 1 * f.map_mem2 P'.y i * D o.c) * hb
     obtain ⟨t, ht⟩ := (derivation_eq_zero_iff_const shift_derivation_ne_zero _).1 this
     exact transcendental_iff_ne_algebra_map.1 hi t (o.φ.injective (ht.trans (o.φ.commutes t).symm))
-  have hNz2 : v 0 = 0 := by
+  have hVZeroEq : v 0 = 0 := by
     haveI : CharZero P'.Φ := charZero_of_injective_algebraMap (algebraMap k P'.Φ).injective
     have := h2 P.b
     rw [hv1, zero_mul, add_zero] at this
     exact (mul_eq_zero.1 this).resolve_right
       (mul_ne_zero (Nat.cast_ne_zero.2 f.d_pos.ne') (right_ne_zero_of_mul_eq_one hb))
-  rw [hNz2, hv1, zero_smul, zero_smul, zero_add, zero_add, smul_eq_zero] at h1
-  exact hWitness (funext fun i => by fin_cases i; exacts [hNz2, hv1, h1.resolve_right hκ])
+  rw [hVZeroEq, hv1, zero_smul, zero_smul, zero_add, zero_add, smul_eq_zero] at h1
+  exact hvNeZero (funext fun i => by fin_cases i; exacts [hVZeroEq, hv1, h1.resolve_right hκ])
 
 theorem exists_auxiliary_form_bounding_preimages (g₁ : HomogeneousSelfMap k 2) : ∃ u : ℕ, ∀ (g₂ : HomogeneousSelfMap k 2) (β : ArithmeticCompatibleForms k 2) (n : ℕ), CoordDual β →
     g₁.d * g₂.d * g₁.base_scale_input.totalDegree < (n + 1) * β.totalDegree →
@@ -110,13 +110,13 @@ theorem exists_auxiliary_form_bounding_preimages (g₁ : HomogeneousSelfMap k 2)
         ∃ z ∈ Z, ∃ c : k, g₁.map_mem2 x = c • z := by
   classical
   have hIndexJ : CoordDual g₁.base_scale_input := (CoordDual.of_homogeneous_ne_zero g₁.jacobian_det_is_homogeneous g₁.jacobian_det_ne_zero2).1
-  obtain ⟨U, hU, hJAux⟩ := g₁.exists_coord_dual_dvd_pull hIndexJ
+  obtain ⟨U, hU, hUSpec⟩ := g₁.exists_coord_dual_dvd_pull hIndexJ
   obtain ⟨q, hq⟩ : ∃ q : Fin 3 → k, eval q (U * X 2) ≠ 0 := by
     by_contra hcon
     push Not at hcon
     exact mul_ne_zero hU.1 (X_ne_zero 2) (MvPolynomial.funext fun x => by rw [hcon x, map_zero])
   rw [map_mul, eval_X] at hq
-  have hTwoLe7 : q 2 ≠ 0 := right_ne_zero_of_mul hq
+  have hQTwoNeZero : q 2 ≠ 0 := right_ne_zero_of_mul hq
   choose Z hDataZ hZ' using line_meets_curve_finitely hU (left_ne_zero_of_mul hq)
   refine ⟨U.totalDegree + 1, fun g₂ β n hβ hn => ?_⟩
   set b := β.totalDegree
@@ -135,42 +135,42 @@ theorem exists_auxiliary_form_bounding_preimages (g₁ : HomogeneousSelfMap k 2)
         _ < (g₁.d * g₂.d * g₁.base_scale_input.totalDegree).succ * m := by rw [Nat.succ_mul]; omega
         _ ≤ _ := by rwa [← mul_assoc]
   set γ : Fin (n + 1) → ArithmeticCompatibleForms k 2 := fun i => ∑ j, c (i, j) • B j with hγ
-  have hGamma12 : ∀ i, (γ i).IsHomogeneous (m + b) := fun i =>
+  have hGammaHomog : ∀ i, (γ i).IsHomogeneous (m + b) := fun i =>
     IsHomogeneous.sum _ _ _ fun j _ => by rw [smul_eq_C_mul]; exact (hB j).C_mul _
   obtain ⟨⟨i₀, j₀⟩, hij⟩ := Function.ne_iff.1 hc
   have hnd : ¬ β ∣ γ i₀ := fun h => hij (congrFun (hind _ h) j₀)
-  refine ⟨γ i₀, (CoordDual.of_homogeneous_ne_zero (hGamma12 i₀) fun e => hnd (e ▸ dvd_zero β)).1, hnd, fun p hp => ?_⟩
-  obtain ⟨Dir, hDir, hRoot5⟩ := binary_form_roots_finite (fun i => eval p (γ i)) fun e => hp (congrFun e i₀)
+  refine ⟨γ i₀, (CoordDual.of_homogeneous_ne_zero (hGammaHomog i₀) fun e => hnd (e ▸ dvd_zero β)).1, hnd, fun p hp => ?_⟩
+  obtain ⟨Dir, hDirNonzero, hDirRoot⟩ := binary_form_roots_finite (fun i => eval p (γ i)) fun e => hp (congrFun e i₀)
   refine ⟨Dir.biUnion fun δ => Z ![δ.1, δ.2, 0], (Finset.card_biUnion_le_card_mul _ _ _ fun δ _ => hDataZ _).trans
-    (Nat.mul_le_mul_right _ hDir), fun x hx hxJ ⟨t, ht⟩ => ?_⟩
+    (Nat.mul_le_mul_right _ hDirNonzero), fun x hx hxJ ⟨t, ht⟩ => ?_⟩
   set z := g₁.map_mem2 x with hz
   have hzNeZero2 : z ≠ 0 := g₁.eval_ne_zero hx
-  have hPos12 : t ≠ 0 := fun e => g₂.eval_ne_zero hzNeZero2 (by rw [ht, e, zero_smul])
-  have hEvalZero : ∀ A, g₁.base_scale_input ∣ A → aeval x A = 0 := by
+  have hTNeZero : t ≠ 0 := fun e => g₂.eval_ne_zero hzNeZero2 (by rw [ht, e, zero_smul])
+  have hDvdEvalZero : ∀ A, g₁.base_scale_input ∣ A → aeval x A = 0 := by
     rintro _ ⟨A, rfl⟩
     rw [map_mul, aeval_eq_eval, hxJ, zero_mul]
-  have hEvalZ : aeval z U = 0 := (g₁.aeval_pull x U).symm.trans (hEvalZero _ hJAux)
-  have hRealization : ∀ i, aeval z (ℓ i) = q 2 * z i - q i * z 2 := fun i => by simp [ℓ]
-  have hSAux : ∀ (δ : k × k) (s : k), (aeval z (ℓ 0), aeval z (ℓ 1)) = s • δ →
+  have hUEvalZero : aeval z U = 0 := (g₁.aeval_pull x U).symm.trans (hDvdEvalZero _ hUSpec)
+  have hEllEval : ∀ i, aeval z (ℓ i) = q 2 * z i - q i * z 2 := fun i => by simp [ℓ]
+  have hLineProp : ∀ (δ : k × k) (s : k), (aeval z (ℓ 0), aeval z (ℓ 1)) = s • δ →
       z = (z 2 / q 2) • q + (s / q 2) • ![δ.1, δ.2, 0] := fun δ s h => funext fun i => by
-    have e0 : q 2 * z 0 - q 0 * z 2 = s * δ.1 := (hRealization 0).symm.trans (congrArg Prod.fst h)
-    have e1 : q 2 * z 1 - q 1 * z 2 = s * δ.2 := (hRealization 1).symm.trans (congrArg Prod.snd h)
+    have e0 : q 2 * z 0 - q 0 * z 2 = s * δ.1 := (hEllEval 0).symm.trans (congrArg Prod.fst h)
+    have e1 : q 2 * z 1 - q 1 * z 2 = s * δ.2 := (hEllEval 1).symm.trans (congrArg Prod.snd h)
     fin_cases i <;> simp <;> field_simp
     · linear_combination e0
     · linear_combination e1
-  obtain ⟨δ, hδ, s, hs⟩ := hRoot5 (aeval z (ℓ 0), aeval z (ℓ 1)) (fun e => by
-      have h1 := hSAux 0 0 (by rw [e, zero_smul])
+  obtain ⟨δ, hδ, s, hs⟩ := hDirRoot (aeval z (ℓ 0), aeval z (ℓ 1)) (fun e => by
+      have h1 := hLineProp 0 0 (by rw [e, zero_smul])
       rw [zero_div, zero_smul, add_zero] at h1
       have h2 : z 2 / q 2 ≠ 0 := fun e => hzNeZero2 (by rw [h1, e, zero_smul])
-      rw [h1, aeval_smul_of_is_homogeneous hU.2] at hEvalZ
-      exact mul_ne_zero (pow_ne_zero _ h2) (left_ne_zero_of_mul hq) hEvalZ) <| by
-    refine mul_left_cancel₀ (pow_ne_zero (m + b) hPos12) ?_
-    rw [mul_zero, ← hEvalZero _ hd, Finset.mul_sum, map_sum, Fintype.sum_prod_type]
+      rw [h1, aeval_smul_of_is_homogeneous hU.2] at hUEvalZero
+      exact mul_ne_zero (pow_ne_zero _ h2) (left_ne_zero_of_mul hq) hUEvalZero) <| by
+    refine mul_left_cancel₀ (pow_ne_zero (m + b) hTNeZero) ?_
+    rw [mul_zero, ← hDvdEvalZero _ hd, Finset.mul_sum, map_sum, Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← mul_assoc, ← aeval_eq_eval, ← aeval_smul_of_is_homogeneous (hGamma12 i), ← ht]
+    rw [← mul_assoc, ← aeval_eq_eval, ← aeval_smul_of_is_homogeneous (hGammaHomog i), ← ht]
     simp only [hγ, map_sum, map_smul, HomogeneousSelfMap.aeval_pull, map_mul, map_pow, Finset.sum_mul, smul_mul_assoc, ← hz]
-  have h1 := hSAux δ s hs
-  obtain ⟨y, hy, c', hc'⟩ := hZ' ![δ.1, δ.2, 0] _ _ (by rw [← h1]; exact hEvalZ)
+  have h1 := hLineProp δ s hs
+  obtain ⟨y, hy, c', hc'⟩ := hZ' ![δ.1, δ.2, 0] _ _ (by rw [← h1]; exact hUEvalZero)
   exact ⟨y, Finset.mem_biUnion.2 ⟨δ, hδ, hy⟩, c', h1.trans hc'⟩
 
 theorem Over.growth_rate_le_card_of_fiber_cover {g : HomogeneousSelfMap k N} {P' P : CoordinateFamily k N} (o : Over g P' P) (s : IndexSet k P.Φ)
@@ -182,8 +182,8 @@ theorem Over.growth_rate_le_card_of_fiber_cover {g : HomogeneousSelfMap k N} {P'
   let Ω := AlgebraicClosure P'.Φ
   let ι : P.Φ →ₐ[k] Ω := (IsScalarTower.toAlgHom k P'.Φ Ω).comp o.φ
   obtain ⟨V, hV, hloc⟩ := IsLocalRing.exists_factor_valuationRing (ι.toRingHom.comp s.val.valuationSubring.subtype)
-  have hBounds2 : ∀ u, s.OrderGE u 0 → ι u ∈ V := fun u hu => hV ⟨u, s.ordGe_zero_iff.1 hu⟩
-  have hk : ∀ c : k, algebraMap k Ω c ∈ V := fun c => ι.commutes c ▸ hBounds2 _ (s.ordGe_zero_algebraMap c)
+  have hSubsetV : ∀ u, s.OrderGE u 0 → ι u ∈ V := fun u hu => hV ⟨u, s.ordGe_zero_iff.1 hu⟩
+  have hk : ∀ c : k, algebraMap k Ω c ∈ V := fun c => ι.commutes c ▸ hSubsetV _ (s.ordGe_zero_algebraMap c)
   have hout : ι s.exists_uniform_multiplier_of_lifts⁻¹ ∉ V := fun hu => by
     have h1 : s.exists_uniform_multiplier_of_lifts ∈ s.val.valuationSubring := s.ordGe_zero_iff.1 ((s.ordGe_iff_le_ord s.uniformizer_ne_zero3).2 (by simp))
     obtain ⟨t, ht⟩ := (hloc.map_nonunit ⟨_, h1⟩ (IsUnit.of_mul_eq_one ⟨_, hu⟩ (Subtype.ext (by
@@ -193,15 +193,15 @@ theorem Over.growth_rate_le_card_of_fiber_cover {g : HomogeneousSelfMap k N} {P'
     rw [show s.exists_uniform_multiplier_of_lifts * t = 1 from congrArg Subtype.val ht, s.ordGe_iff_le_ord one_ne_zero] at h2
     simp at h2
   have hfix : ∀ (σ : P'.Φ →ₐ[o.φ.fieldRange] Ω) u, σ (o.φ u) = ι u := fun σ u => σ.commutes ⟨_, u, rfl⟩
-  have hSigma8 : ∀ (σ : P'.Φ →ₐ[o.φ.fieldRange] Ω) (c : k), σ (algebraMap k _ c) = algebraMap k Ω c := fun σ c =>
+  have hSigmaAlgebraMap : ∀ (σ : P'.Φ →ₐ[o.φ.fieldRange] Ω) (c : k), σ (algebraMap k _ c) = algebraMap k Ω c := fun σ c =>
     (σ.restrictScalars k).commutes c
   have key : ∀ σ : P'.Φ →ₐ[o.φ.fieldRange] Ω, ∃ z ∈ Z, z ≠ 0 ∧ eval z g.base_scale_input ≠ 0 ∧ ∀ b, z b ≠ 0 → P'.y b ≠ 0 ∧
       ∀ i, σ (P'.y i / P'.y b) - algebraMap k Ω (z i / z b) ∈ V.nonunits := fun σ => by
     obtain ⟨w, hw⟩ := exists_place (k := k) (V.comap σ.toRingHom) (fun c => by
-      change σ _ ∈ V; rw [hSigma8]; exact hk c) fun e => hout (by
+      change σ _ ∈ V; rw [hSigmaAlgebraMap]; exact hk c) fun e => hout (by
         rw [← hfix σ]; change o.φ _ ∈ V.comap σ.toRingHom; rw [e]; exact ValuationSubring.mem_top _)
     have hres : s = upper_companion o.φ w := IndexSet.eq_of_regular_imp_regular fun u hu => (ordGe_map_iff o.φ w u 0).1 (by
-      rw [mul_zero, ← hw]; change σ _ ∈ V; rw [hfix]; exact hBounds2 u hu)
+      rw [mul_zero, ← hw]; change σ _ ∈ V; rw [hfix]; exact hSubsetV u hu)
     obtain ⟨z, hz, ⟨hzNeZero2, c, hc⟩, hIndexJ⟩ := h w hres.symm
     refine ⟨z, hz, hzNeZero2, hIndexJ, fun b hb => ?_⟩
     have hnb : ¬ w.OrderGE (c * P'.y b) 1 := fun e => hb (w.ordGe_one_algebraMap_iff.1 (by simpa using e.sub2 (hc b)))
@@ -216,7 +216,7 @@ theorem Over.growth_rate_le_card_of_fiber_cover {g : HomogeneousSelfMap k N} {P'
       rw [Algebra.smul_def, map_div₀]
       field_simp
       ring
-    rw [← hSigma8 σ, ← map_sub, ValuationSubring.mem_nonunits_iff_or, map_eq_zero, or_iff_not_imp_left, ← map_inv₀]
+    rw [← hSigmaAlgebraMap σ, ← map_sub, ValuationSubring.mem_nonunits_iff_or, map_eq_zero, or_iff_not_imp_left, ← map_inv₀]
     intro h0 hm
     have h2 := (hw _).1 hm
     rw [w.ordGe_iff_le_ord (inv_ne_zero h0), IndexSet.order_inv2] at h2
@@ -250,14 +250,14 @@ theorem Over.growth_rate_le_card_of_fiber_cover {g : HomogeneousSelfMap k N} {P'
       congr 1
       exact (comp_aeval_apply (fun i => P'.y i / P'.y b) (τ.restrictScalars k) (g.F i)).trans
         (comp_aeval_apply (fun i => (⟨_, hm i⟩ : V)) val (g.F i)).symm
-  obtain ⟨a, ha, har, hab, t, ht⟩ := lift σ h1
-  obtain ⟨a', ha', hCoordEq9, hab', t', ht'⟩ := lift σ' h2
+  obtain ⟨a, ha, haProp, hab, t, ht⟩ := lift σ h1
+  obtain ⟨a', ha', haPrimeProp, hab', t', ht'⟩ := lift σ' h2
   have one := (ht P.b).symm
   have one' := (ht' P.b).symm
   rw [P.one, map_one] at one one'
-  have heq : a' = a := g.eq_of_map_proportional_jacobian_unit r a a' (fun i => (hCoordEq9 i).trans (har i).symm) hab hab' (p := g.map_mem2 a P.b)
+  have heq : a' = a := g.eq_of_map_proportional_jacobian_unit r a a' (fun i => (haPrimeProp i).trans (haProp i).symm) hab hab' (p := g.map_mem2 a P.b)
     (q := g.map_mem2 a' P.b) (by
-      rw [comp_aeval_apply, funext har]
+      rw [comp_aeval_apply, funext haProp]
       refine (aeval_algebraMap_apply _ (fun i => ζ σ i / ζ σ b) g.base_scale_input).trans_ne ((map_ne_zero _).2 ?_)
       have e1 : (fun i => ζ σ i / ζ σ b) = (ζ σ b)⁻¹ • ζ σ := funext fun i => by simp [div_eq_inv_mul]
       rw [e1, aeval_smul_of_is_homogeneous g.jacobian_det_is_homogeneous]
@@ -276,7 +276,7 @@ theorem Over.growth_rate_le_card_of_fiber_cover {g : HomogeneousSelfMap k N} {P'
   have hu : u ∈ IntermediateField.adjoin k (Set.range P'.y) := P'.gen ▸ IntermediateField.mem_top
   induction hu using IntermediateField.adjoin_induction with
   | mem x hx => obtain ⟨i, rfl⟩ := hx; exact h4 i
-  | algebraMap c => rw [hSigma8, hSigma8]
+  | algebraMap c => rw [hSigmaAlgebraMap, hSigmaAlgebraMap]
   | add x y _ _ hx hy => rw [map_add, map_add, hx, hy]
   | inv x _ hx => rw [map_inv₀, map_inv₀, hx]
   | mul x y _ _ hx hy => rw [map_mul, map_mul, hx, hy]

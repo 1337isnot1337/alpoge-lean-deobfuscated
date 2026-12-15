@@ -31,8 +31,8 @@ private theorem count_factor_le_pow_mul {n Q V a b : ℕ} (hn : 0 < n) (hnLeQ2 :
 theorem parameter_assembly_step : parameterAssemblyStep := by
   intro hExtendedSetup hSetupAux hSetupInt hInt A n S₀ S b C Q V U p j₀ J t G Ω h
   obtain ⟨-, -, -, ⟨hSetupFst, hSetupSnd, -⟩, -⟩ := hExtendedSetup h
-  obtain ⟨⟨hQ, hn, hnLeQ2, hV, htU⟩, ⟨-, hpU, -⟩, hCount, -, ⟨hH, -, -, -, hJX⟩, ⟨-, htJ, -⟩⟩ := h.par
-  have hc := hCount G.r G.r_le
+  obtain ⟨⟨hQ, hn, hnLeQ2, hV, htU⟩, ⟨-, hpU, -⟩, hParam, -, ⟨hH, -, -, -, hJX⟩, ⟨-, htJ, -⟩⟩ := h.par
+  have hc := hParam G.r G.r_le
   have hUBound : 100 * n ^ 2 * (6 * n * (p + 1) ^ n + 1) * (G.r + 1) ^ n ≤ U :=
     (count_factor_le_pow_mul hn hnLeQ2 hQ (by omega) (Nat.one_le_pow _ _ (Nat.succ_pos p))).trans hc
   have hc₀ : 6 * n * (p + 1) ^ n ≤ U := by

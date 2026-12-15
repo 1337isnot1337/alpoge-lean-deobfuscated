@@ -27,18 +27,18 @@ private lemma powerFreeIntervalCount_le_card_of_finite {f : ℤ[X]} {k : ℕ}
   simpa using hm.2
 
 theorem infinite_powerFree_of_positive_density : InfinitePowerFreeOfPositiveDensity := by
-  intro hLatticeNorm hpos f hf k hk hloc
+  intro hLoc hpos f hf k hk hloc
   have hc : 0 < univariatePowerFreeDensity f k := (hpos f hf k hk).2 hloc
   by_contra hinf
   have hfin : {m : ℤ | IsPowerFree k (f.eval m)}.Finite := Set.not_infinite.mp hinf
-  obtain ⟨N₀, hN₀⟩ := hLatticeNorm f hf k hk 1 one_pos (univariatePowerFreeDensity f k / 2) (half_pos hc)
+  obtain ⟨N₀, hN₀⟩ := hLoc f hf k hk 1 one_pos (univariatePowerFreeDensity f k / 2) (half_pos hc)
   obtain ⟨M, hM⟩ := exists_nat_gt (2 * (hfin.toFinset.card : ℝ) / univariatePowerFreeDensity f k)
   set N := max N₀ M with hN
   have hbound := hN₀ N N (le_max_left _ _) (by rw [Real.rpow_one]) le_rfl
-  have hCount : (powerFreeIntervalCount f k N N : ℝ) ≤ hfin.toFinset.card := by
+  have hCardLe : (powerFreeIntervalCount f k N N : ℝ) ≤ hfin.toFinset.card := by
     exact_mod_cast powerFreeIntervalCount_le_card_of_finite hfin N N
   have hMN : (M : ℝ) ≤ N := by exact_mod_cast le_max_right N₀ M
-  have hLow4 := (abs_le.mp hbound).1
+  have hLower := (abs_le.mp hbound).1
   rw [div_lt_iff₀ hc] at hM
   nlinarith
 

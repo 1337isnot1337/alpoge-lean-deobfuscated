@@ -18,9 +18,9 @@ theorem class_forms_and_positivity :
     ClassFormExists2 ∧ ClassMultiplicityBound ∧ ComputableSignAgreementThreshold ∧ PositivityStableOrOscillating2 ∧
       DominantDegreeZeroDecisions ∧ PositivityTame2 ∧ NonnegativityUpToOrderFive :=
   have hClassFormBounds : ClassFormCanonical := transfer_class_form_bounds exp_poly_coefficients_unique class_form_decomposition_exists
-  have hThreshold6 : ComputableSignAgreementThreshold := sign_threshold_effective hClassFormBounds algebraic_data_bound_effective
-  have hSignAux2 : OscillatingWindowEffective := oscillating_window_effective exp_poly_coefficients_unique hClassFormBounds algebraic_data_bound_effective hThreshold6
-  classification_of_effective_inputs hThreshold6 stable_threshold_effective hSignAux2 (mult_six_negative_witness_computable hThreshold6 hSignAux2 critical_class_parameters_computable)
+  have hThreshold : ComputableSignAgreementThreshold := sign_threshold_effective hClassFormBounds algebraic_data_bound_effective
+  have hWindow : OscillatingWindowEffective := oscillating_window_effective exp_poly_coefficients_unique hClassFormBounds algebraic_data_bound_effective hThreshold
+  classification_of_effective_inputs hThreshold stable_threshold_effective hWindow (mult_six_negative_witness_computable hThreshold hWindow critical_class_parameters_computable)
 
 theorem classFormExistenceProof : ClassFormExists2 := class_forms_and_positivity.1
 

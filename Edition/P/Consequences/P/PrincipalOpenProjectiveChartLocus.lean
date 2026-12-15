@@ -78,21 +78,21 @@ theorem ProjectiveGroupFunctor.exists_ideal_unit_chart_evaluation (T : Projectiv
     (P : T.CoordinateFamily R) (b : Fin (r + 1)) (q : MvPolynomial (Fin (r + 1)) k) :
     ∃ I : Ideal R, ∀ (S : Type) [CommRing S] [Algebra k S] (f : R →ₐ[k] S),
       (∃ x, T.FieldInequalityAt (T.map f P) b x ∧ IsUnit (aeval x q)) ↔ I.map f = ⊤ := by
-  obtain ⟨box2, hINeBot⟩ := T.isOpen P b
+  obtain ⟨box, hBoxSpec⟩ := T.isOpen P b
   refine ⟨Ideal.span {a | ∀ (S : Type) [CommRing S] [Algebra k S] (f : R →ₐ[k] S), IsUnit (f a) →
     T.HasUnitChartEvaluation P b q f}, fun S _ _ f => ⟨?_, fun h => ?_⟩⟩
   · rintro ⟨x, hx, hxq⟩
     by_contra hNonzero
     obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hNonzero
-    have hMapTop : box2.map f = ⊤ := (hINeBot S f).1 ⟨x, hx⟩
-    obtain ⟨a₀, ha₀, hAZeroProp⟩ : ∃ a₀ ∈ box2, f a₀ ∉ m := by
+    have hMapTop : box.map f = ⊤ := (hBoxSpec S f).1 ⟨x, hx⟩
+    obtain ⟨a₀, ha₀, hfNotMem⟩ : ∃ a₀ ∈ box, f a₀ ∉ m := by
       by_contra! H
-      have hMapLe4 : box2.map f ≤ m := Ideal.map_le_iff_le_comap.2 fun a ha => H a ha
+      have hMapLe4 : box.map f ≤ m := Ideal.map_le_iff_le_comap.2 fun a ha => H a ha
       rw [hMapTop, top_le_iff] at hMapLe4
       exact hm.ne_top hMapLe4
     have hf₀ : IsUnit (IsScalarTower.toAlgHom k R (Localization.Away a₀) a₀) :=
       IsLocalization.Away.algebraMap_isUnit a₀
-    obtain ⟨x₀, hx₀⟩ := (hINeBot _ (IsScalarTower.toAlgHom k R (Localization.Away a₀))).2
+    obtain ⟨x₀, hx₀⟩ := (hBoxSpec _ (IsScalarTower.toAlgHom k R (Localization.Away a₀))).2
       (Ideal.eq_top_of_isUnit_mem _ (Ideal.mem_map_of_mem _ ha₀) hf₀)
     obtain ⟨⟨r₀, d, hd⟩, hz⟩ := IsLocalization.surj (Submonoid.powers a₀) (aeval x₀ q)
     have key : ∀ (S' : Type) [CommRing S'] [Algebra k S'] (f' : R →ₐ[k] S')
@@ -104,7 +104,7 @@ theorem ProjectiveGroupFunctor.exists_ideal_unit_chart_evaluation (T : Projectiv
       refine ⟨T.chart_coords_map_comp _ h hx₀, ?_⟩
       rw [← comp_aeval_apply]
       exact isUnit_image_iff_numerator hd hz h
-    have hGood : a₀ * r₀ ∈ {a | ∀ (S : Type) [CommRing S] [Algebra k S] (f : R →ₐ[k] S), IsUnit (f a) →
+    have hProdMem : a₀ * r₀ ∈ {a | ∀ (S : Type) [CommRing S] [Algebra k S] (f : R →ₐ[k] S), IsUnit (f a) →
         T.HasUnitChartEvaluation P b q f} := by
       intro S' _ _ f' hu
       rw [map_mul, IsUnit.mul_iff] at hu
@@ -112,13 +112,13 @@ theorem ProjectiveGroupFunctor.exists_ideal_unit_chart_evaluation (T : Projectiv
       exact ⟨_, (key S' f' h hh).1, (key S' f' h hh).2.2 hu.2⟩
     haveI := hm
     obtain ⟨h, hh⟩ := exists_away_lift_of_isUnit a₀ ((IsScalarTower.toAlgHom k S (Localization.AtPrime m)).comp f)
-      ((isUnit_atPrime_iff_notMem (k := k) m _).2 hAZeroProp)
+      ((isUnit_atPrime_iff_notMem (k := k) m _).2 hfNotMem)
     obtain ⟨hat, hiff⟩ := key _ _ h hh
-    have hRewrite5 := T.chart_coords_unique2 hat (T.chart_coords_map_comp f _ hx)
-    have hr₀ := hiff.1 (by rw [hRewrite5, ← comp_aeval_apply]; exact hxq.map _)
-    have hmem : f (a₀ * r₀) ∈ m := hle (Ideal.mem_map_of_mem f (Ideal.subset_span hGood))
+    have hChartEq := T.chart_coords_unique2 hat (T.chart_coords_map_comp f _ hx)
+    have hr₀ := hiff.1 (by rw [hChartEq, ← comp_aeval_apply]; exact hxq.map _)
+    have hmem : f (a₀ * r₀) ∈ m := hle (Ideal.mem_map_of_mem f (Ideal.subset_span hProdMem))
     rw [map_mul] at hmem
-    exact (hm.isPrime.mem_or_mem hmem).elim hAZeroProp ((isUnit_atPrime_iff_notMem (k := k) m _).1 hr₀)
+    exact (hm.isPrime.mem_or_mem hmem).elim hfNotMem ((isUnit_atPrime_iff_notMem (k := k) m _).1 hr₀)
   · have loc : ∀ (m : Ideal S) [m.IsMaximal],
         T.HasUnitChartEvaluation P b q ((IsScalarTower.toAlgHom k S (Localization.AtPrime m)).comp f) := by
       intro m hm
@@ -132,16 +132,16 @@ theorem ProjectiveGroupFunctor.exists_ideal_unit_chart_evaluation (T : Projectiv
         exact hm.ne_top hle
       exact ha _ _ ((isUnit_atPrime_iff_notMem (k := k) m _).2 ham)
     obtain ⟨x, hx⟩ : ∃ x, T.FieldInequalityAt (T.map f P) b x := by
-      refine (hINeBot S f).2 (by_contra fun hNonzero => ?_)
+      refine (hBoxSpec S f).2 (by_contra fun hNonzero => ?_)
       obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hNonzero
       haveI := hm
       obtain ⟨y, hy, -⟩ := loc m
-      exact map_atPrime_ne_top_of_mapsTo m f box2 (fun a ha => hle (Ideal.mem_map_of_mem f ha)) ((hINeBot _ _).1 ⟨y, hy⟩)
-    refine ⟨x, hx, by_contra fun hUnit => ?_⟩
-    obtain ⟨m, hm, hqm⟩ := exists_max_ideal_of_mem_nonunits hUnit
+      exact map_atPrime_ne_top_of_mapsTo m f box (fun a ha => hle (Ideal.mem_map_of_mem f ha)) ((hBoxSpec _ _).1 ⟨y, hy⟩)
+    refine ⟨x, hx, by_contra fun hNotUnit => ?_⟩
+    obtain ⟨m, hm, hqm⟩ := exists_max_ideal_of_mem_nonunits hNotUnit
     haveI := hm
-    obtain ⟨y, hy, hBnd⟩ := loc m
-    rw [T.chart_coords_unique2 hy (T.chart_coords_map_comp f _ hx), ← comp_aeval_apply] at hBnd
-    exact (isUnit_atPrime_iff_notMem (k := k) m _).1 hBnd hqm
+    obtain ⟨y, hy, hyEq⟩ := loc m
+    rw [T.chart_coords_unique2 hy (T.chart_coords_map_comp f _ hx), ← comp_aeval_apply] at hyEq
+    exact (isUnit_atPrime_iff_notMem (k := k) m _).1 hyEq hqm
 
 end ArithmeticResults.LogCotangent2

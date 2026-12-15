@@ -14,7 +14,7 @@ namespace ArithmeticCore.Gadget.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 namespace DiscountedWeightBound
-open RootTaylorWeightBounds
+open ReducedProductProof
 
 section Misc
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {r m : ℕ}
@@ -195,7 +195,7 @@ end Auxiliary10
 
 end DiscountedWeightBound
 
-open DiscountedWeightBound RootTaylorWeightBounds in
+open DiscountedWeightBound ReducedProductProof in
 theorem stage_weight_bounds : DiscountedWeightBound := by
   intro hInv hW hRoot hRootAux hWeightInput hDegreeInput hPolynomialInput q s l m κ r k hq hr hl hk p _ K _ _ g₀ θ s₀ n₀ M hg₀ hθ hs₀ hn₀ hM P N₀
     hP hhom
@@ -230,7 +230,7 @@ theorem stage_weight_bounds : DiscountedWeightBound := by
       rw [← map_pow, ← map_mul, hc', map_one]
     rw [eval_beta_relation, hY]
     linear_combination (-evalAuxiliaryBinaryForm p K r m (C g₀ * ∏ u, (X 1 - C (θ u) * X 0))) * h1
-  choose w hw1 hWeightAux4 hwSpec9 using fun v => exists_stage_representative_of_log (r := r) (m := m) hInv (rootCofactor p K r m g₀ θ v)
+  choose w hw1 hWeight31 hwSpec9 using fun v => exists_stage_representative_of_log (r := r) (m := m) hInv (rootCofactor p K r m g₀ θ v)
   have hVectorMem : ∀ v, rootCofactor p K r m g₀ θ v ∈ betaCoordFreeSubring p K r m := fun v =>
     Subring.mul_mem _ (map_C_mem_beta_free_subring g₀) (Subring.prod_mem _ fun u _ => Subring.sub_mem _
       (witt_variable_mem_beta_free_of_ne (by simp)) (Subring.mul_mem _ (map_C_mem_beta_free_subring _) (witt_variable_mem_beta_free_of_ne (by simp))))
@@ -266,7 +266,7 @@ theorem stage_weight_bounds : DiscountedWeightBound := by
     intro τ hτ v
     have hy := omitted_factor_product_weight_bound (m := m) hW hτ hq g₀ θ v
     have hIndexWeightEq := perturbed_eval_mem_weight_at_most hW hWeightInput hτ hq (θ v) hy
-      (hWeightAux4 v τ _ (mul_nonneg hqGe (weight_bound_nonneg hτ)) hτ hy)
+      (hWeight31 v τ _ (mul_nonneg hqGe (weight_bound_nonneg hτ)) hτ hy)
       (hNonnegWeightEstimate τ hτ) (scaled_beta_relation_weight_bound hW hτ hq (numeratorPower q m) c' g₀ θ s₀ n₀ M)
       P N₀ (auxiliaryDegreeAllowance s l m) hHomogeneousAux hN
     refine hDegreeInput p K r m Constraint.beta (betaWeightDiscount r s l m) _ _ τ _ ?_ hIndexWeightEq
@@ -307,7 +307,7 @@ theorem stage_weight_bounds : DiscountedWeightBound := by
     refine Submodule.sum_mem _ fun v _ => ?_
     have hτ1 : ∀ l : Constraint r, (0 : ℝ) ≤ (1 : Constraint r → ℝ) l := fun _ => zero_le_one
     have hy := omitted_factor_product_weight_bound (m := m) hW hτ1 hq g₀ θ v
-    have hw := hWeightAux4 v 1 _ (mul_nonneg hqGe (weight_bound_nonneg hτ1)) hτ1 hy
+    have hw := hWeight31 v 1 _ (mul_nonneg hqGe (weight_bound_nonneg hτ1)) hτ1 hy
     obtain ⟨-, hL, hx1, -⟩ := perturbed_coordinate_weight_bounds hW hτ1 hq (θ v) hy hw (hNonnegWeightEstimate 1 hτ1)
       (scaled_beta_relation_weight_bound hW hτ1 hq (numeratorPower q m) c' g₀ θ s₀ n₀ M)
     have h1 := hRoot p K r m k q g₀ θ v (wittRelationPolys p K r (numeratorPower q m) g₀ θ s₀ n₀ M) 0 c' Y (w v) P N₀

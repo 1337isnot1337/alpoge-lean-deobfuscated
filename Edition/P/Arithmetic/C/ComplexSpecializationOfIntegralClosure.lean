@@ -53,10 +53,10 @@ theorem ArithmeticCore.UniformSelection.PolyNorms.specialization_exists : Arithm
     (Ideal.quotientMap Q (algebraMap (IntegerPolynomialRing s) (IntegralFunctionRing s)) le_rfl).toAlgebra
   haveI : Algebra.IsIntegral (IntegerPolynomialRing s ⧸ Q.comap (algebraMap (IntegerPolynomialRing s) (IntegralFunctionRing s))) (IntegralFunctionRing s ⧸ Q) := ⟨fun z => by
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective z
-    obtain ⟨q, hqm, hqBound2⟩ := integralClosure.isIntegral x
+    obtain ⟨q, hqm, hEvalZero⟩ := integralClosure.isIntegral x
     refine ⟨q.map (Ideal.Quotient.mk _), hqm.map _, ?_⟩
     rw [Polynomial.eval₂_map, RingHom.algebraMap_toAlgebra, Ideal.quotientMap_comp_mk, ← Polynomial.hom_eval₂,
-      hqBound2, map_zero]⟩
+      hEvalZero, map_zero]⟩
   haveI : Module.IsTorsionFree (IntegerPolynomialRing s ⧸ Q.comap (algebraMap (IntegerPolynomialRing s) (IntegralFunctionRing s))) (IntegralFunctionRing s ⧸ Q) :=
     torsion_free_of_injective_algebra_map Ideal.quotientMap_injective
   haveI : Algebra.IsAlgebraic (IntegerPolynomialRing s ⧸ Q.comap (algebraMap (IntegerPolynomialRing s) (IntegralFunctionRing s))) (IntegralFunctionRing s ⧸ Q) :=

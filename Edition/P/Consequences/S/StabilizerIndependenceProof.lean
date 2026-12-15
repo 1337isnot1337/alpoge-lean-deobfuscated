@@ -51,7 +51,7 @@ end StabilizerIndependence
 
 open StabilizerIndependence in
 theorem stabilizer_independence_holds : StabilizerIndependenceStep := by
-  intro hC hF hD p _ Λ ν hp hΛ hν hLatticeNorm
+  intro hC hF hD p _ Λ ν hp hΛ hν hOff
   have hp3 : 3 ≤ p := le_trans (by norm_num) hp
   have hoff : ∀ t : ZMod p, basisVecFirst p ≠ t • ν := by
     intro t ht
@@ -59,7 +59,7 @@ theorem stabilizer_independence_holds : StabilizerIndependenceStep := by
       rintro rfl
       have h0 := congrFun ht 0
       simp [basisVecFirst] at h0
-    have hμ := hLatticeNorm ![1, 0] (by
+    have hμ := hOff ![1, 0] (by
         rw [cast_e1_eq_basisVec]
         intro h
         have h0 := congrFun h 0
@@ -67,9 +67,9 @@ theorem stabilizer_independence_holds : StabilizerIndependenceStep := by
       (by rw [cast_e1_eq_basisVec, ht, line_invariant_smul_of_ne_zero2 t hTNeZero])
     simp at hμ
     omega
-  obtain ⟨S, x, hcard, h0, hAdd2, hmul, hdisj, hdiag⟩ := hF p ν hp3 hν hoff
-  have hδ := hD p Λ ν hp hΛ hν hLatticeNorm
-  refine hC p Λ (rowLineStabilizer ν) (ZMod p)ˣ S x (torsionSecondDerivativeSum Λ (affineLine (basisVecFirst p) ν)) hΛ h0 hAdd2 hmul
+  obtain ⟨S, x, hcard, h0, hBound, hmul, hdisj, hdiag⟩ := hF p ν hp3 hν hoff
+  have hδ := hD p Λ ν hp hΛ hν hOff
+  refine hC p Λ (rowLineStabilizer ν) (ZMod p)ˣ S x (torsionSecondDerivativeSum Λ (affineLine (basisVecFirst p) ν)) hΛ h0 hBound hmul
     hdisj (fun i => by rw [hdiag i]) ?_
   rw [hcard, ZMod.card_units]
   have hp1 : 1 ≤ p := le_trans (by norm_num) hp3

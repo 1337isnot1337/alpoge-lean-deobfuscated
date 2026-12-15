@@ -142,8 +142,8 @@ theorem sectionMassDefect : Specialization3 :=
   padic_to_char_zero_degree_reduction (padic_degree_bound_of_auxiliary_bounds (ValuationComplexes.combined_consequences_of_approx_logs ValuationComplexes.exists_padic_approximate_logarithm) ratfunc_square_basis_existence four_point_hypotheses_hold)
 end DiophantineExamples
 
-section ExistsOcticWithUniqueSingularRoot
-open ArithmeticCore.ExistsOcticWithUniqueSingularRoot
+section OcticBounds
+open ArithmeticCore.OcticBounds
 
 theorem combined_stage_bounds : UniformGraphDichotomy ∧ SubmoduleIterationData :=
   have r := dyadic_octic_approximation_bounds
@@ -153,16 +153,16 @@ theorem combined_stage_bounds : UniformGraphDichotomy ∧ SubmoduleIterationData
   ⟨block_propagation_reduction c t boundary_valuation_nonneg box_integrality equivalent_valuations_agree e (main_frame_reduction r c t) (frame_reduction_full_to_flat r c t)
       (frame_reduction_non_full_dichotomy r c t) (cross_pair_approximation_bound r c t),
     flat_block_iteration_reduction c boundary_valuation_nonneg box_integrality equivalent_valuations_agree e (flat_approximation_frame_reduction r c t) has_pair_gadget (contracted_flat_frame_reduction r c t)⟩
-end ExistsOcticWithUniqueSingularRoot
+end OcticBounds
 
 open ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm in
 theorem assembled_condition_holds : LowGenusFermatClassification :=
-  have c := ExistsOcticWithUniqueSingularRoot.translation_gives_choice ExistsOcticWithUniqueSingularRoot.dyadic_octic_approximation_bounds
+  have c := OcticBounds.translation_gives_choice OcticBounds.dyadic_octic_approximation_bounds
   cone_classification integral_basis_criterion
     (two_adic_structures_of_cubic_atlases ValuationComplexes.exists_padic_approximate_logarithm (imported_model_of_transfer_hypothesis exists_cubic_parameter_for_j) derivation_flow_from_smooth_cubic small_alpha_local_case large_alpha_local_case
       (complex_existence_reduction fourPointObstruction_holds RadiusTransitions DiophantineExamples.exists_bounded_quadratic_decomposition))
-    ExistsOcticWithUniqueSingularRoot.wronskian_criterion2 ExistsOcticWithUniqueSingularRoot.rational_field_derivation_exists
-    (paired_quadratics_of_local_inputs ExistsOcticWithUniqueSingularRoot.dyadic_octic_approximation_bounds c (ExistsOcticWithUniqueSingularRoot.translation_selection ExistsOcticWithUniqueSingularRoot.dyadic_octic_approximation_bounds c) ExistsOcticWithUniqueSingularRoot.wronskian_criterion2 combined_stage_bounds.1
+    OcticBounds.wronskian_criterion2 OcticBounds.rational_field_derivation_exists
+    (paired_quadratics_of_local_inputs OcticBounds.dyadic_octic_approximation_bounds c (OcticBounds.translation_selection OcticBounds.dyadic_octic_approximation_bounds c) OcticBounds.wronskian_criterion2 combined_stage_bounds.1
       combined_stage_bounds.2 fourPointObstruction_holds intervalDimensionModel_of_wideScale archimedeanFromScales_holds unitStep_holds cross_pair_approximation_bound coordinate_bounds_of_cross_pair reductionChain_holds
       exists_strictly_smaller_approx_radius controlled_approx_upgrade_of_lt_half permutationEdgeExpansion_holds octic_representation_reduction)
 

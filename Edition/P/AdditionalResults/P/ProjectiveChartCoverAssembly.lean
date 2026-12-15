@@ -102,12 +102,12 @@ theorem hasCoords_iff_importedCoordinates (P : T.CoordinateFamily Algebraic2) (y
     rw [inv_mul_cancel₀ hy, _root_.one_mul] at e
     change y i = y j * value2 _ _ (ratio_const_of_sq_eq hψ hj i)
     rw [← e, ← _root_.mul_assoc, mul_inv_cancel₀ hy, _root_.one_mul]
-  · rintro ⟨⟨j, hj⟩, h, hy, hWitness⟩
+  · rintro ⟨⟨j, hj⟩, h, hy, hyProp⟩
     refine ⟨j, hy, ?_⟩
     convert chart_coords_eval_spec hψ hj P h using 1
     funext i
     simp only [Pi.smul_apply, smul_eq_mul]
-    rw [hWitness i, ← _root_.mul_assoc, inv_mul_cancel₀ hy, _root_.one_mul]
+    rw [hyProp i, ← _root_.mul_assoc, inv_mul_cancel₀ hy, _root_.one_mul]
     rfl
 
 end ProjectiveChartRealization

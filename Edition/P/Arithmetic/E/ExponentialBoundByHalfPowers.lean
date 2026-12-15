@@ -26,24 +26,24 @@ open HalfExponentPowerBound in
 theorem half_exponent_power_bound : HalfExponentPowerBound := by
   intro A B n hA hB hn
   set h := n / 2 with hh
-  have hTwoLe : 1 ≤ B ^ 2 := Nat.one_le_pow _ _ hB
-  have hc : 1 ≤ A * B ^ 2 := Nat.mul_le_mul hA hTwoLe
+  have hOneLeBSq : 1 ≤ B ^ 2 := Nat.one_le_pow _ _ hB
+  have hc : 1 ≤ A * B ^ 2 := Nat.mul_le_mul hA hOneLeBSq
   have hn' : 4 * (A * B ^ 2) ≤ n := by rw [← mul_assoc]; exact hn
   clear hn
   have hOneLeProdPow : 1 ≤ A * B ^ n := Nat.mul_le_mul hA (Nat.one_le_pow _ _ hB)
-  have hLower : 2 * A * B ^ 2 ≤ h + 1 := by
+  have hTwoABLe : 2 * A * B ^ 2 ≤ h + 1 := by
     have e2 : 2 * A * B ^ 2 = 2 * (A * B ^ 2) := by ring
     rw [e2]
     omega
   have hk : 1 ≤ n - h := by omega
-  have hkBound6 : n ≤ 2 * (n - h) := by omega
+  have hNLeTwice : n ≤ 2 * (n - h) := by omega
   have hsum : h + (n - h) = n := by omega
   have hfac : h.factorial * (h + 1) ^ (n - h) ≤ n.factorial := by
     have key : h.factorial * (h + 1) ^ (n - h) ≤ (h + (n - h)).factorial :=
       Nat.factorial_mul_pow_le_factorial
     rwa [hsum] at key
-  have hPowBound8 : (2 * A * B ^ 2) ^ (n - h) ≤ (h + 1) ^ (n - h) := Nat.pow_le_pow_left hLower _
-  have hMainBound := mul_pow_le_mul_sq_pow_of_le_twice A B (n - h) n hA hB hk hkBound6
+  have hPowLe : (2 * A * B ^ 2) ^ (n - h) ≤ (h + 1) ^ (n - h) := Nat.pow_le_pow_left hTwoABLe _
+  have hBound := mul_pow_le_mul_sq_pow_of_le_twice A B (n - h) n hA hB hk hNLeTwice
   have hf1 : (h + 1) ^ (n - h) ≤ h.factorial * (h + 1) ^ (n - h) :=
     Nat.le_mul_of_pos_left _ (Nat.factorial_pos h)
   have : 2 * A * B ^ n = 2 * (A * B ^ n) := by ring

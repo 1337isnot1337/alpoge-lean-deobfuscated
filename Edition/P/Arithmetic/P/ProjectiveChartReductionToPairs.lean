@@ -306,34 +306,34 @@ private def appendedCoordinatePair (P : Pair) (z : Fin (P.n + 2) → P.K) (t : P
 
 theorem chart_bounds_of_divisorial_bounds : ChartBoundsFromDivisorialForms := by
   unfold ChartBoundsFromDivisorialForms HypersurfaceHeightBound2
-  intro prime model residue exists_bounded_dvd explicit_inequalities_proved A e err lang g k _ _ θ n N Φ Ψ hadj hTheta hθ hΦ hn hnN hhom hOff2
+  intro prime model residue exists_bounded_dvd hBoundAux A e err lang g k _ _ θ n N Φ Ψ hadj hTheta hθ hΦ hn hnN hhom hSpec
     F _ _ _ x hx hx0
   have hΨ : Ψ = aeval (fun o : Option (Fin (n + 2)) => o.elim (C θ) X) Φ := rfl
   clear_value Ψ
   beta_reduce
   haveI : Infinite k := Infinite.of_injective (Nat.cast : ℕ → k) Nat.cast_injective
-  have hGSmall : g + 2 ≤ (g + 2) ^ 6 := Nat.le_self_pow (by norm_num) _
+  have hLePowSix : g + 2 ≤ (g + 2) ^ 6 := Nat.le_self_pow (by norm_num) _
   have hTwoGMulLePow : 2 * g ≤ (g + 2) ^ 6 :=
     calc 2 * g ≤ (g + 2) ^ 2 := by nlinarith
       _ ≤ (g + 2) ^ 6 := Nat.pow_le_pow_right (by omega) (by norm_num)
-  have hAtZero2 : Ψ ≠ 0 := by
+  have hPsiNe : Ψ ≠ 0 := by
     rintro rfl
-    have := hOff2 (fun _ => 1) fun i => by simp
+    have := hSpec (fun _ => 1) fun i => by simp
     exact one_ne_zero (congrFun this 0)
   have hN2 : 2 ≤ N := by omega
-  have hNLe3 : N ≤ g := by
-    rw [← hhom.totalDegree hAtZero2, hΨ]
+  have hNLeG : N ≤ g := by
+    rw [← hhom.totalDegree hPsiNe, hΨ]
     refine (totalDegree_aeval_le_of_linear3 Φ _ fun o => ?_).trans hΦ.1
     cases o with
     | none => simp
     | some i => exact (totalDegree_X _).le
-  have hprime : Prime Ψ := prime k (n + 2) N Ψ (by omega) (by omega) hhom hOff2
-  have hlast : pderiv (Fin.last _) Ψ ≠ 0 := importedCharts.pderiv_ne_zero_of_smooth hhom hN2 hOff2 _
+  have hprime : Prime Ψ := prime k (n + 2) N Ψ (by omega) (by omega) hhom hSpec
+  have hlast : pderiv (Fin.last _) Ψ ≠ 0 := importedCharts.pderiv_ne_zero_of_smooth hhom hN2 hSpec _
   obtain ⟨P, h, ⟨W⟩⟩ := model k n N Ψ hN2 hhom hprime hlast
   subst h
-  have hRename : ∀ h : P.n + 2 = P.n + 2, rename (Fin.cast h) Ψ = Ψ := fun h => by
+  have hRenameCast : ∀ h : P.n + 2 = P.n + 2, rename (Fin.cast h) Ψ = Ψ := fun h => by
     rw [Fin.cast_refl]; exact rename_id_apply Ψ
-  rw [hRename] at W
+  rw [hRenameCast] at W
   have hPsiEvalZero : eval₂ W.ι W.z Ψ = 0 := (W.generic2 N Ψ hhom).2 dvd_rfl
   have hD0 : eval₂ W.ι W.z (pderiv (Fin.last _) Ψ) ≠ 0 := by
     intro h0
@@ -348,8 +348,8 @@ theorem chart_bounds_of_divisorial_bounds : ChartBoundsFromDivisorialForms := by
     have := P.x_ne b
     rw [W.hXOneOrVar, hb] at this
     exact right_ne_zero_of_mul this
-  have hIota8 : W.ι θ ≠ 0 := (map_ne_zero W.ι).2 hTheta
-  have hAdjoinEq3 : IntermediateField.adjoin ℚ (Set.range (Fin.snoc (α := fun _ => P.K) W.z (W.ι θ))) = ⊤ := by
+  have hIotaThetaNe : W.ι θ ≠ 0 := (map_ne_zero W.ι).2 hTheta
+  have hAdjoinTop : IntermediateField.adjoin ℚ (Set.range (Fin.snoc (α := fun _ => P.K) W.z (W.ι θ))) = ⊤ := by
     rw [eq_top_iff, ← P.auxProof, IntermediateField.adjoin_le_iff]
     rintro _ ⟨b, rfl⟩
     rw [W.hXOneOrVar b]
@@ -364,41 +364,41 @@ theorem chart_bounds_of_divisorial_bounds : ChartBoundsFromDivisorialForms := by
   set D := eval₂ W.ι W.z (pderiv (Fin.last _) Ψ) with hD
   obtain ⟨f, hf⟩ : ∃ f : Fin (P.n + 1) → P.K, ∀ i, f i = W.z i.castSucc / D := ⟨_, fun _ => rfl⟩
   have hDivisorial : ∀ i, IsDivisorialForm2 P 1 0 (f i) := fun i => by
-    rw [hf]; exact explicit_inequalities_proved P _ (residue k P N Ψ W hnN hhom hOff2 (Fin.castSucc i))
-  set P' := appendedCoordinatePair P W.z (W.ι θ) W.z_zero hz hIota8 hAdjoinEq3
+    rw [hf]; exact hBoundAux P _ (residue k P N Ψ W hnN hhom hSpec (Fin.castSucc i))
+  set P' := appendedCoordinatePair P W.z (W.ι θ) W.z_zero hz hIotaThetaNe hAdjoinTop
   obtain ⟨T, hT⟩ : ∃ T : Fin P.n → Fin (P.n + 2 + 1), ∀ l, T l = l.succ.castSucc.castSucc :=
     ⟨_, fun _ => rfl⟩
   have hxc : ∀ i, P'.x i.castSucc = W.z i := fun i => Fin.snoc_castSucc (α := fun _ => P.K) _ _ i
-  have hxAux6 : ∀ i : Fin P'.M, P'.x i.castSucc = W.z i := fun i => Fin.snoc_castSucc (α := fun _ => P.K) _ _ i
+  have hxCastSucc : ∀ i : Fin P'.M, P'.x i.castSucc = W.z i := fun i => Fin.snoc_castSucc (α := fun _ => P.K) _ _ i
   have hxl : P'.x (Fin.last _) = W.ι θ := Fin.snoc_last (α := fun _ => P.K) _ _
-  have hxScale : P'.x ∘ T = fun l => W.z l.succ.castSucc := by funext l; show P'.x (T l) = _; rw [hT, hxc]
+  have hxCompT : P'.x ∘ T = fun l => W.z l.succ.castSucc := by funext l; show P'.x (T l) = _; rw [hT, hxc]
   have hv1 : ∀ (O : ValuationSubring P.K) (b : Fin (P.M + 1)),
       ∃ j, O.valuation (aeval (fun i => P.x i / P.x b) (P.g j)) = 1 := fun O b => by
     obtain ⟨j, -⟩ := P.proper; exact ⟨j, by rw [W.empty j, map_one, Valuation.map_one]⟩
-  have hDivEq2 : ∀ i, IsDivisorialForm2 P' 1 0 (f i) := by
+  have hfSpec : ∀ i, IsDivisorialForm2 P' 1 0 (f i) := by
     intro i O b' hO _
     obtain ⟨b, hb⟩ := exists_valuation_denominator O P.x P.x_ne
     obtain ⟨u, hu0, hfu, hunit⟩ := hDivisorial i O b hO hb
     refine ⟨u, hu0, ?_, fun _ => hunit (hv1 O b)⟩
     rw [pow_zero, one_mul, pow_one] at hfu ⊢
     exact hfu
-  have hAlgIndep14 : AlgebraicIndependent ℚ (fun l : Fin P.n => W.z l.succ.castSucc) :=
+  have hAlgIndep : AlgebraicIndependent ℚ (fun l : Fin P.n => W.z l.succ.castSucc) :=
     importedCharts.algebraicIndependent_of_dual_derivs _ (fun j => P.shiftDerivation j) fun i j => W.dual i j
   have hind : AlgebraicIndependent ℚ (fun i : Fin P.n => f i.succ / f 0) := by
     have : (fun i : Fin P.n => f i.succ / f 0) = fun i => W.z i.succ.castSucc := by
       funext i
       rw [hf, hf, Fin.castSucc_zero, W.z_zero, div_div_div_cancel_right₀ hD0, div_one]
-    rw [this]; exact hAlgIndep14
-  have hPhiAux : Bounded2 g (aeval (chartSubstitution P.n) Φ) := bounded_aeval_linear hΦ _ (chartSubstitution_bounds P.n)
-  have hEvalNeZero23 : aeval (fun o : Option (Option (Fin P.n)) => o.elim (C θ) X) (aeval (chartSubstitution P.n) Φ) ≠ 0 := by
+    rw [this]; exact hAlgIndep
+  have hPhiBounded : Bounded2 g (aeval (chartSubstitution P.n) Φ) := bounded_aeval_linear hΦ _ (chartSubstitution_bounds P.n)
+  have hEvalNe : aeval (fun o : Option (Option (Fin P.n)) => o.elim (C θ) X) (aeval (chartSubstitution P.n) Φ) ≠ 0 := by
     intro h0
-    apply hAtZero2
+    apply hPsiNe
     refine homogeneous_eq_zero_of_chart_vanish hhom fun u hu => ?_
     have := eval_chartSubstitution θ Φ (RingHom.id k) (fun o => o.elim (u (Fin.last _)) fun j => u j.succ.castSucc)
     rw [h0, eval₂_zero, projectiveCoordinate_reconstruct u hu, ← hΨ] at this
     exact this.symm
-  obtain ⟨H, hHNonneg, hErrorBound, hdvd⟩ := exists_bounded_dvd g k (Option (Fin P.n)) θ _ hθ hPhiAux hEvalNeZero23
-  have hEstimate11 : aeval (fun o : Option (Fin P.n) => o.elim (W.z (Fin.last _)) fun j => W.z j.succ.castSucc) H = 0 := by
+  obtain ⟨H, hHNe18, hBounded43, hdvd⟩ := exists_bounded_dvd g k (Option (Fin P.n)) θ _ hθ hPhiBounded hEvalNe
+  have hHEvalZero : aeval (fun o : Option (Fin P.n) => o.elim (W.z (Fin.last _)) fun j => W.z j.succ.castSucc) H = 0 := by
     obtain ⟨r, hr⟩ := hdvd
     have h1 := congrArg
       (eval₂ W.ι (fun o : Option (Fin P.n) => o.elim (W.z (Fin.last _)) fun j => W.z j.succ.castSucc)) hr
@@ -406,19 +406,19 @@ theorem chart_bounds_of_divisorial_bounds : ChartBoundsFromDivisorialForms := by
     rw [aeval_def, show algebraMap ℤ P.K = W.ι.comp (Int.castRingHom k) from Subsingleton.elim _ _]
     exact h1
   have hrel : ∀ b, AlgOfSize2 ((g + 2) ^ 6) (P'.x ∘ T) (P'.x b) := by
-    rw [hxScale]
+    rw [hxCompT]
     intro b
     refine Fin.lastCases ?_ (fun i => ?_) b
     · rw [hxl]
-      obtain ⟨H, hHNonneg, hErrorBound, hHRelation⟩ := hθ
+      obtain ⟨H, hHNe18, hBounded43, hHVanish⟩ := hθ
       unfold AlgOfSize2 Exceptional2
-      refine ⟨rename (fun _ => none) H, fun h0 => hHNonneg (rename_injective _ (fun a b _ => Subsingleton.elim a b)
-        (by rw [h0, map_zero])), bounded_mono (bounded_rename5 hErrorBound _) (by omega), ?_⟩
+      refine ⟨rename (fun _ => none) H, fun h0 => hHNe18 (rename_injective _ (fun a b _ => Subsingleton.elim a b)
+        (by rw [h0, map_zero])), bounded_mono (bounded_rename5 hBounded43 _) (by omega), ?_⟩
       rw [aeval_rename]
       have h1 := aeval_map_ringHom W.ι (fun _ => θ) H
-      rw [hHRelation, map_zero] at h1
+      rw [hHVanish, map_zero] at h1
       exact h1
-    · rw [hxAux6]
+    · rw [hxCastSucc]
       refine fin_cases_zero_last_middle (p := fun i => AlgOfSize2 ((g + 2) ^ 6) (fun l : Fin P.n => W.z l.succ.castSucc) (W.z i))
         ?_ ?_ (fun j => ?_) i
       · rw [W.z_zero]
@@ -426,24 +426,24 @@ theorem chart_bounds_of_divisorial_bounds : ChartBoundsFromDivisorialForms := by
         exact ⟨X none - 1, fun h0 => by simpa using congrArg (eval fun _ => (0 : ℤ)) h0,
           bounded_mono (bounded_X_sub none (bounded_one3 1)) (by omega), by simp⟩
       · unfold AlgOfSize2 Exceptional2
-        exact ⟨H, hHNonneg, bounded_mono hErrorBound le_rfl, hEstimate11⟩
+        exact ⟨H, hHNe18, bounded_mono hBounded43 le_rfl, hHEvalZero⟩
       · unfold AlgOfSize2 Exceptional2
         exact ⟨X none - X (some j), fun h0 => by simpa using congrArg (eval fun o => o.elim (1 : ℤ) fun _ => 0) h0,
           bounded_mono (bounded_X_sub none (bounded_X3 (some j))) (by omega), by simp⟩
-  have hJNonneg : P.logJacobian2 (fun l => W.z l.succ.castSucc) = ∏ l : Fin P.n, (W.z l.succ.castSucc)⁻¹ := by
+  have hWeightEq : P.logJacobian2 (fun l => W.z l.succ.castSucc) = ∏ l : Fin P.n, (W.z l.succ.castSucc)⁻¹ := by
     show (Matrix.of fun a b => P.shiftDerivation b (W.z a.succ.castSucc) / W.z a.succ.castSucc).det = _
     rw [← Matrix.det_diagonal]
     congr 1
     ext a b
     rw [Matrix.of_apply, W.dual, Matrix.diagonal_apply]
     split_ifs <;> simp
-  have hIndexJ : P'.logJacobian2 (P'.x ∘ T) = ∏ l : Fin P.n, (W.z l.succ.castSucc)⁻¹ :=
-    (congrArg P.logJacobian2 hxScale).trans hJNonneg
-  obtain ⟨bp, hDistSwap⟩ : ∃ bp : MvPolynomial (Fin (P.n + 2 + 1)) ℤ, bp = rename
+  have hWeightEqT : P'.logJacobian2 (P'.x ∘ T) = ∏ l : Fin P.n, (W.z l.succ.castSucc)⁻¹ :=
+    (congrArg P.logJacobian2 hxCompT).trans hWeightEq
+  obtain ⟨bp, hbpDef⟩ : ∃ bp : MvPolynomial (Fin (P.n + 2 + 1)) ℤ, bp = rename
       (fun o : Option (Fin (P.n + 2)) => o.elim (Fin.last (P.n + 2)) Fin.castSucc) (pderiv (some (Fin.last _)) Φ) :=
     ⟨_, rfl⟩
   have hb : aeval P'.x bp = D := by
-    rw [hDistSwap]
+    rw [hbpDef]
     show aeval (Fin.snoc (α := fun _ => P.K) W.z (W.ι θ)) (rename
       (fun o : Option (Fin (P.n + 2)) => o.elim (Fin.last (P.n + 2)) Fin.castSucc) (pderiv (some (Fin.last _)) Φ)) = D
     have hpd : pderiv (Fin.last _) Ψ =
@@ -454,18 +454,18 @@ theorem chart_bounds_of_divisorial_bounds : ChartBoundsFromDivisorialForms := by
     cases o with
     | none => simp
     | some j => simp
-  have hPartitionAux : FormsBounded2 ((g + 2) ^ 6) P' T 1 0 f := by
+  have hCert : FormsBounded2 ((g + 2) ^ 6) P' T 1 0 f := by
     unfold FormsBounded2 PairBounded2
     refine ⟨⟨?_, ?_, hrel, fun _ => bounded_one3 _⟩, ?_, fun i => ?_⟩
     · show P.n + 2 + 1 ≤ _; omega
-    · have h := hAlgIndep14; rw [← hxScale] at h; exact h
+    · have h := hAlgIndep; rw [← hxCompT] at h; exact h
     · show 1 + 0 + (P.n + 1) ≤ _; omega
     · unfold QuotOfSize2
       refine ⟨X (Fin.castSucc (n := P.n + 2) i.castSucc) * ∏ l, X (T l), bp,
         bounded_mono (bounded_mul7 (bounded_X3 _) (bounded_prod_X T)) (by omega),
-        by rw [hDistSwap]; exact bounded_mono (bounded_rename5 (bounded_pderiv2 hΦ _) _) hTwoGMulLePow, by rw [hb]; exact hD0, ?_⟩
+        by rw [hbpDef]; exact bounded_mono (bounded_rename5 (bounded_pderiv2 hΦ _) _) hTwoGMulLePow, by rw [hb]; exact hD0, ?_⟩
       rw [hb, pow_one, hf]
-      erw [hIndexJ]
+      erw [hWeightEqT]
       show D * (W.z i.castSucc / D / ∏ l : Fin P.n, (W.z l.succ.castSucc)⁻¹) =
         aeval (Fin.snoc (α := fun _ => P.K) W.z (W.ι θ))
           (X (Fin.castSucc (n := P.n + 2) i.castSucc) * ∏ l, X (T l) : MvPolynomial (Fin (P.n + 2 + 1)) ℤ)
@@ -475,14 +475,14 @@ theorem chart_bounds_of_divisorial_bounds : ChartBoundsFromDivisorialForms := by
         simp only [map_mul, map_prod, aeval_X, hT, Fin.snoc_castSucc]
       refine Eq.trans ?_ hA.symm
       rw [Finset.prod_inv_distrib]
-      have hProdBound : ∏ l : Fin P.n, W.z l.succ.castSucc ≠ 0 := Finset.prod_ne_zero_iff.2 fun l _ => hz _
+      have hProdNe : ∏ l : Fin P.n, W.z l.succ.castSucc ≠ 0 := Finset.prod_ne_zero_iff.2 fun l _ => hz _
       field_simp
   set y : Fin (P.n + 2 + 1) → F := Fin.snoc (α := fun _ => F) (fun i => x i / x 0) (algebraMap k F θ) with hy
   have hspec : Specialises2 P'.x y := by
     show ∀ p : MvPolynomial (Fin (P.n + 2 + 1)) ℤ, aeval (Fin.snoc (α := fun _ => P.K) W.z (W.ι θ)) p = 0 →
       aeval y p = 0
     intro p hp
-    obtain ⟨Dg, H, hH, hHAux3⟩ := exists_homogeneous_chart_extension2
+    obtain ⟨Dg, H, hH, hHSpec⟩ := exists_homogeneous_chart_extension2
       (aeval (Fin.snoc (α := fun _ => MvPolynomial (Fin (P.n + 2)) k) X (C θ)) p)
     have hq : ∀ (L : Type) [CommRing L] (ρ : k →+* L) (v : Fin (P.n + 2) → L),
         eval₂ ρ v (aeval (Fin.snoc (α := fun _ => MvPolynomial (Fin (P.n + 2)) k) X (C θ)) p) =
@@ -491,16 +491,16 @@ theorem chart_bounds_of_divisorial_bounds : ChartBoundsFromDivisorialForms := by
       rw [eval2_aeval]
       refine congrArg (fun w => aeval w p) (funext fun j => ?_)
       refine Fin.lastCases ?_ (fun j => ?_) j <;> simp
-    have hHEval2 : eval₂ W.ι W.z H = 0 := by
-      rw [hHAux3 _ W.ι W.z W.z_zero, hq]
+    have hEvalH : eval₂ W.ι W.z H = 0 := by
+      rw [hHSpec _ W.ι W.z W.z_zero, hq]
       exact hp
-    obtain ⟨r, hr⟩ := (W.generic2 Dg H hH).1 hHEval2
+    obtain ⟨r, hr⟩ := (W.generic2 Dg H hH).1 hEvalH
     have hxH : aeval x H = 0 := by rw [hr, map_mul, hx, zero_mul]
     have hu0 : (fun i => x i / x 0) 0 = 1 := div_self hx0
     have hxu : (x 0 • fun i => x i / x 0) = x := by
       funext i; simp only [Pi.smul_apply, smul_eq_mul]; field_simp
     have h2 := importedCharts.eval2_smul_of_homogeneous4 hH (algebraMap k F) (x 0) fun i => x i / x 0
-    rw [hxu, ← aeval_def, hxH, hHAux3 F (algebraMap k F) (fun i => x i / x 0) hu0,
+    rw [hxu, ← aeval_def, hxH, hHSpec F (algebraMap k F) (fun i => x i / x 0) hu0,
       hq F (algebraMap k F) (fun i => x i / x 0)] at h2
     exact (mul_eq_zero.1 h2.symm).resolve_left (pow_ne_zero _ hx0)
   have hyT : y ∘ T = fun l => x l.succ.castSucc / x 0 := by
@@ -510,8 +510,8 @@ theorem chart_bounds_of_divisorial_bounds : ChartBoundsFromDivisorialForms := by
     rw [finsum_eq_zero_of_forall_eq_zero, zero_div]
     intro v
     simp only [finsum_eq_if, ite_eq_right_iff]
-    intro hWitness
-    obtain ⟨b, hb⟩ := hWitness ⟨0, Nat.one_pos⟩
+    intro hAll
+    obtain ⟨b, hb⟩ := hAll ⟨0, Nat.one_pos⟩
     rw [show P'.g ⟨0, Nat.one_pos⟩ = 1 from rfl, show P'.deg ⟨0, Nat.one_pos⟩ = 0 from rfl, map_one, map_one,
       pow_zero] at hb
     exact absurd hb (lt_irrefl _)
@@ -523,7 +523,7 @@ theorem chart_bounds_of_divisorial_bounds : ChartBoundsFromDivisorialForms := by
           conv_lhs => rw [h1]
           exact Height.logHeight_smul_eq_logHeight _ hx0
       _ ≤ Height.logHeight y := Height.logHeight_comp_le _ _
-  rcases lang ((g + 2) ^ 6) P' T 1 f hPartitionAux hDivEq2 hind F y hspec with hex | hle
+  rcases lang ((g + 2) ^ 6) P' T 1 f hCert hfSpec hind F y hspec with hex | hle
   · left
     exact (congrArg (fun w : Fin P.n → F => Exceptional2 (e ((g + 2) ^ 6) (Module.finrank ℚ F)) w) hyT).mp hex
   · right

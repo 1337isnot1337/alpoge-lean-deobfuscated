@@ -86,13 +86,13 @@ theorem exists_generically_separable_coord_relations {ι τ : Type} [Fintype ι]
     fun {G H} h => by rw [mem, mem]; exact prime G H ((mem _).1 h)⟩
   let : Algebra (MvPolynomial τ ℂ) (MvPolynomial ι ℂ ⧸ I) :=
     ((Ideal.Quotient.mk I).comp ψ).toAlgebra
-  have haLe4 : ∀ q, algebraMap (MvPolynomial τ ℂ) (MvPolynomial ι ℂ ⧸ I) q = Ideal.Quotient.mk I
+  have hAlgMap : ∀ q, algebraMap (MvPolynomial τ ℂ) (MvPolynomial ι ℂ ⧸ I) q = Ideal.Quotient.mk I
     (ψ q) :=
     fun _ => rfl
   have inj : Function.Injective (algebraMap (MvPolynomial τ ℂ) (MvPolynomial ι ℂ ⧸ I)) := by
     rw [injective_iff_map_eq_zero]
     intro q hq
-    rw [haLe4, Ideal.Quotient.eq_zero_iff_mem, mem] at hq
+    rw [hAlgMap, Ideal.Quotient.eq_zero_iff_mem, mem] at hq
     exact free q fun p hp => by rw [← hψ', hq p hp]
   have hae : ∀ i (Q : Polynomial (MvPolynomial τ ℂ)),
       Polynomial.aeval (Ideal.Quotient.mk I (X i)) Q = Ideal.Quotient.mk I (Q.eval₂ ψ (X i)) :=
@@ -103,7 +103,7 @@ theorem exists_generically_separable_coord_relations {ι τ : Type} [Fintype ι]
       ∀ p ∈ closure T, eval (w p) q ≠ 0 → eval p G ≠ 0 := by
     rintro G q ⟨H, hH⟩ p hp hq hG
     obtain ⟨H, rfl⟩ := Ideal.Quotient.mk_surjective H
-    rw [haLe4, ← map_mul, Ideal.Quotient.eq, mem] at hH
+    rw [hAlgMap, ← map_mul, Ideal.Quotient.eq, mem] at hH
     have h : closure T ⊆ {p | eval p (ψ q - G * H) = 0} :=
       closure_minimal hH (isClosed_eq (MvPolynomial.continuous_eval _) continuous_const)
     have h' : eval p (ψ q - G * H) = 0 := h hp
@@ -232,21 +232,21 @@ theorem exists_injective_projection_with_norm_bound {κ τ E : Type} [Fintype κ
       obtain ⟨ι⟩ : Nonempty (Option τ ↪ Fin (n + 1)) :=
         Function.Embedding.nonempty_of_card_le (by simpa using hn)
       obtain ⟨P, P0, h, z⟩ := dep (LinearMap.funLeft ℂ ℂ ι ∘ₗ L)
-      obtain ⟨π, D, D_one_pos, k, hD⟩ :=
+      obtain ⟨π, D, hDNe9, k, hD⟩ :=
         exists_projection_on_zero_locus _ (LinearMap.funLeft_surjective_of_injective ℂ ℂ ι ι.injective)
         P0 h (S := LinearMap.range (L ∘ₗ A)) fun o => by
           have := LinearMap.finrank_range_le (L ∘ₗ A)
           rw [o, finrank_top, finrank_fin_fun] at this
           omega
-      refine ih (π ∘ₗ L) (C * D) (mul_nonneg C0 D_one_pos) ((injective_iff_map_eq_zero _).2 fun x o =>
+      refine ih (π ∘ₗ L) (C * D) (mul_nonneg C0 hDNe9) ((injective_iff_map_eq_zero _).2 fun x o =>
         ?_) fun p m => ?_
       · exact (map_eq_zero_iff _ i).1 (k _ ⟨x, rfl⟩ o)
       · rw [mul_assoc, LinearMap.comp_apply]
         exact (b p m).trans (mul_le_mul_of_nonneg_left (hD (L p) (z p m)) C0)
   have e : (κ → ℂ) ≃ₗ[ℂ] (Fin (Fintype.card κ) → ℂ) := .ofFinrankEq _ _ (by simp)
-  obtain ⟨D, D_one_pos, hD⟩ := norm_le_of_trivial_kernel_on_cone e.toLinearMap isClosed_univ (fun _ _ _ => trivial)
+  obtain ⟨D, hDNe9, hD⟩ := norm_le_of_trivial_kernel_on_cone e.toLinearMap isClosed_univ (fun _ _ _ => trivial)
     fun x _ => e.map_eq_zero_iff.1
-  exact key _ (by simpa [hτ] using LinearMap.finrank_le_finrank_of_injective hA) e.toLinearMap D D_one_pos
+  exact key _ (by simpa [hτ] using LinearMap.finrank_le_finrank_of_injective hA) e.toLinearMap D hDNe9
     (by rw [LinearMap.coe_comp]; exact e.injective.comp hA) fun p _ => hD p trivial
 
 end BoundedFourierSystems
@@ -393,7 +393,7 @@ theorem cone_relation_of_closed_on_coord {κ τ E : Type} [Fintype κ] [Fintype 
     [FiniteDimensional ℂ E] (hτ : Fintype.card τ = finrank ℂ E) {T : Set (Option κ → ℂ)} {r : ℕ}
       {C : ℝ}
     (cone : ∀ p ∈ T, ∀ c : ℂ, c ≠ 0 → c • p ∈ T)
-    (chart2 : ∀ p ∈ T, ∃ (φ : E → Option κ → ℂ) (e : E), AnalyticAt ℂ φ e ∧ φ e = p ∧
+    (hLocalChart2 : ∀ p ∈ T, ∃ (φ : E → Option κ → ℂ) (e : E), AnalyticAt ℂ φ e ∧ φ e = p ∧
       (∀ᶠ x in 𝓝 e, φ x ∈ T) ∧
       ∀ v, fderiv ℂ φ e v ∘ some = 0 → v = 0)
     {o : Option κ} (hf : ∃ p ∈ T, p o ≠ 0)
@@ -408,7 +408,7 @@ theorem cone_relation_of_closed_on_coord {κ τ E : Type} [Fintype κ] [Fintype 
   classical
   let π : (Option κ → ℂ) →ₗ[ℂ] (κ → ℂ) := LinearMap.funLeft ℂ ℂ some
   obtain ⟨p₀, hp₀, -⟩ := id hf
-  obtain ⟨φ₀, e₀, hChartAnalytic2, -, mem₀, hThetaTangentZero⟩ := chart2 p₀ hp₀
+  obtain ⟨φ₀, e₀, hChartAnalytic2, -, mem₀, hThetaTangentZero⟩ := hLocalChart2 p₀ hp₀
   obtain ⟨u, C', inj, prop⟩ :=
     exists_injective_projection_with_norm_bound (T := π '' T) (A := π ∘ₗ (fderiv ℂ φ₀ e₀).toLinearMap) hτ
     ((injective_iff_map_eq_zero _).2 hThetaTangentZero) (r := r) fun L => by
@@ -424,7 +424,7 @@ theorem cone_relation_of_closed_on_coord {κ τ E : Type} [Fintype κ] [Fintype 
       isPreconnected_univ (z₀ := w (φ₀ e₀)) trivial ?_ trivial
     filter_upwards [h₃, h₄] with z a b
     simpa [a] using hq _ b
-  obtain ⟨D, P, D_one_pos, deg, root, simple⟩ := exists_generically_separable_coord_relations w (fun G H h => by
+  obtain ⟨D, P, hDNe9, deg, root, simple⟩ := exists_generically_separable_coord_relations w (fun G H h => by
     refine or_iff_not_imp_left.2 fun hG => ?_
     push Not at hG
     obtain ⟨p, hp, hG⟩ := hG
@@ -436,7 +436,7 @@ theorem cone_relation_of_closed_on_coord {κ τ E : Type} [Fintype κ] [Fintype 
   obtain ⟨p₁, hp₁, hD⟩ : ∃ p ∈ T, eval (w p) D ≠ 0 := by
     by_contra h
     push Not at h
-    exact D_one_pos (free D h)
+    exact hDNe9 (free D h)
   let Ψ : (Option κ → ℂ) → (τ → ℂ) × ℂ := fun p => (w p, p none)
   have hPsiContinuous : Continuous Ψ := hWContinuous.prodMk (continuous_apply none)
   have b₁ : ∀ p ∈ T, ‖p ∘ some‖ ≤ |C'| * ‖w p‖ := fun p hp =>
@@ -447,7 +447,7 @@ theorem cone_relation_of_closed_on_coord {κ τ E : Type} [Fintype κ] [Fintype 
     (by rintro _ ⟨p, hp, rfl⟩ h; exact (simple p (subset_closure hp) h).2 none)
     (by
       rintro _ ⟨p, hp, rfl⟩ h
-      obtain ⟨φ, e, hChartAnalytic, rfl, mem, hThetaTangentZero2⟩ := chart2 p hp
+      obtain ⟨φ, e, hChartAnalytic, rfl, mem, hThetaTangentZero2⟩ := hLocalChart2 p hp
       obtain ⟨s, h₁, h₂, h₃⟩ := exists_differentiable_local_right_inverse w hτ hChartAnalytic fun v hWitness => hThetaTangentZero2 v (funext fun i =>
         fderiv_coord_eq_zero_of_simple_root w hChartAnalytic (mem.mono fun x hx => root _ hx (some i))
           ((simple _ (subset_closure hp) h).2 _) hWitness)
@@ -501,7 +501,7 @@ theorem cone_relation_of_closed_on_none {κ τ E : Type} [Fintype κ] [Fintype �
     [FiniteDimensional ℂ E] (hτ : Fintype.card τ = finrank ℂ E) {T : Set (Option κ → ℂ)} {r : ℕ}
       {C : ℝ}
     (cone : ∀ p ∈ T, ∀ c : ℂ, c ≠ 0 → c • p ∈ T)
-    (chart2 : ∀ p ∈ T, ∃ (φ : E → Option κ → ℂ) (e : E), AnalyticAt ℂ φ e ∧ φ e = p ∧
+    (hLocalChart2 : ∀ p ∈ T, ∃ (φ : E → Option κ → ℂ) (e : E), AnalyticAt ℂ φ e ∧ φ e = p ∧
       (∀ᶠ x in 𝓝 e, φ x ∈ T) ∧
       ∀ v, fderiv ℂ φ e v ∘ some = 0 → v = 0)
     (closed : ∀ p ∈ closure T, p none ≠ 0 → p ∈ T) (bound : ∀ p ∈ T, ‖p none‖ ≤ C * ‖p ∘ some‖)
@@ -523,6 +523,6 @@ theorem cone_relation_of_closed_on_none {κ τ E : Type} [Fintype κ] [Fintype �
       simpa using P0
     · exact ⟨X none ^ r, isHomogeneous_X_pow _ _, by
         simp [coeff_X_pow], fun p hp => by simp [hf p hp, hr.ne']⟩
-  exact cone_relation_of_closed_on_coord hτ cone chart2 hf closed bound identity dep
+  exact cone_relation_of_closed_on_coord hτ cone hLocalChart2 hf closed bound identity dep
 
 end BoundedFourierSystems

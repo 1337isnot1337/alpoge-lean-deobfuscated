@@ -35,11 +35,11 @@ theorem dimension_le_one_of_finite_quotients
   exact Ideal.Quotient.maximal_of_isField p hf
 
 theorem exists_point_ker_eq_maximal_ideal [IsAlgClosed L]
-    (hfin : ∀ x : A, x ≠ 0 → Module.Finite L (A ⧸ Ideal.span {x})) (hParamBound2 : ¬ IsField A)
+    (hfin : ∀ x : A, x ≠ 0 → Module.Finite L (A ⧸ Ideal.span {x})) (hNotField2 : ¬ IsField A)
     (m : Ideal A) [m.IsMaximal] : ∃ χ : A →ₐ[L] L, RingHom.ker χ = m := by
   have hm0 : m ≠ ⊥ := by
     rintro rfl
-    exact hParamBound2 (Ring.isField_iff_maximal_bot.2 inferInstance)
+    exact hNotField2 (Ring.isField_iff_maximal_bot.2 inferInstance)
   have hprime : m.IsPrime := Ideal.IsMaximal.isPrime inferInstance
   have := (dimension_le_one_of_finite_quotients hfin)
   obtain ⟨x, hxm, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hm0
@@ -57,26 +57,26 @@ theorem exists_point_ker_eq_maximal_ideal [IsAlgClosed L]
   change e.symm (Ideal.Quotient.mk m a) = 0 ↔ a ∈ m
   rw [map_eq_zero_iff _ e.symm.injective, Ideal.Quotient.eq_zero_iff_mem]
 
-theorem point_ker_not_le_sq [IsNoetherianRing A] (hParamBound2 : ¬ IsField A) (χ : A →ₐ[L] L) :
+theorem point_ker_not_le_sq [IsNoetherianRing A] (hNotField2 : ¬ IsField A) (χ : A →ₐ[L] L) :
     ¬ RingHom.ker χ ≤ RingHom.ker χ ^ 2 := by
   intro h
-  have auxiliaryBlockCompatibility : IsIdempotentElem (RingHom.ker χ) := by
+  have hKerIdem : IsIdempotentElem (RingHom.ker χ) := by
     show RingHom.ker χ * RingHom.ker χ = RingHom.ker χ
     rw [← pow_two]
     exact le_antisymm (Ideal.pow_le_self two_ne_zero) h
-  obtain ⟨e, he, hKer⟩ := (Ideal.isIdempotentElem_iff_of_fg _ (IsNoetherian.noetherian _)).1 auxiliaryBlockCompatibility
+  obtain ⟨e, he, hSpanEq⟩ := (Ideal.isIdempotentElem_iff_of_fg _ (IsNoetherian.noetherian _)).1 hKerIdem
   rcases IsIdempotentElem.iff_eq_zero_or_one.1 he with rfl | rfl
-  · refine hParamBound2 (is_field_of_point_ker_eq_bot χ ?_)
-    rw [hKer]
+  · refine hNotField2 (is_field_of_point_ker_eq_bot χ ?_)
+    rw [hSpanEq]
     exact Ideal.span_singleton_eq_bot.2 rfl
   · have h1 : (1 : A) ∈ RingHom.ker χ := by
-      rw [hKer]
+      rw [hSpanEq]
       exact Submodule.mem_span_singleton_self 1
     rw [RingHom.mem_ker, map_one] at h1
     exact one_ne_zero h1
 
 theorem integrally_closed_iff_ker_cyclic_mod_sq [IsAlgClosed L] [IsNoetherianRing A]
-    (hfin : ∀ x : A, x ≠ 0 → Module.Finite L (A ⧸ Ideal.span {x})) (hParamBound2 : ¬ IsField A) :
+    (hfin : ∀ x : A, x ≠ 0 → Module.Finite L (A ⧸ Ideal.span {x})) (hNotField2 : ¬ IsField A) :
     IsIntegrallyClosed A ↔ ∀ χ : A →ₐ[L] L, ∃ y ∈ RingHom.ker χ,
       RingHom.ker χ ≤ Ideal.span {y} ⊔ RingHom.ker χ ^ 2 := by
   have := dimension_le_one_of_finite_quotients hfin
@@ -85,27 +85,27 @@ theorem integrally_closed_iff_ker_cyclic_mod_sq [IsAlgClosed L] [IsNoetherianRin
     have : IsDedekindDomain A :=
       (isDedekindDomain_iff A (FractionRing A)).2 ⟨inferInstance, inferInstance, inferInstance,
         fun hx => (isIntegrallyClosed_iff (FractionRing A)).1 hic hx⟩
-    have hm0 : RingHom.ker χ ≠ ⊥ := fun h => hParamBound2 (is_field_of_point_ker_eq_bot χ h)
+    have hm0 : RingHom.ker χ ≠ ⊥ := fun h => hNotField2 (is_field_of_point_ker_eq_bot χ h)
     have hmp : (RingHom.ker χ).IsPrime := RingHom.ker_isPrime _
-    obtain ⟨y, hMean, hy2⟩ := SetLike.not_le_iff_exists.1 (point_ker_not_le_sq hParamBound2 χ)
-    refine ⟨y, hMean, ?_⟩
+    obtain ⟨y, hyMem2, hy2⟩ := SetLike.not_le_iff_exists.1 (point_ker_not_le_sq hNotField2 χ)
+    refine ⟨y, hyMem2, ?_⟩
     have hdvd : Ideal.span {y} ⊔ RingHom.ker χ ^ 2 ∣ RingHom.ker χ ^ 2 := Ideal.dvd_iff_le.2 le_sup_right
-    obtain ⟨i, hi, hRes2⟩ := (dvd_prime_pow (Ideal.prime_of_isPrime hm0 hmp) 2).1 hdvd
-    rw [associated_iff_eq] at hRes2
+    obtain ⟨i, hi, hAssoc⟩ := (dvd_prime_pow (Ideal.prime_of_isPrime hm0 hmp) 2).1 hdvd
+    rw [associated_iff_eq] at hAssoc
     have hle : Ideal.span {y} ⊔ RingHom.ker χ ^ 2 ≤ RingHom.ker χ :=
-      sup_le ((Ideal.span_singleton_le_iff_mem _).2 hMean) (Ideal.pow_le_self two_ne_zero)
+      sup_le ((Ideal.span_singleton_le_iff_mem _).2 hyMem2) (Ideal.pow_le_self two_ne_zero)
     interval_cases i
-    · rw [hRes2, pow_zero, Ideal.one_eq_top, top_le_iff] at hle
+    · rw [hAssoc, pow_zero, Ideal.one_eq_top, top_le_iff] at hle
       exact absurd hle hmp.ne_top
-    · rw [hRes2, pow_one]
-    · exact absurd (hRes2 ▸ Ideal.mem_sup_left (Ideal.mem_span_singleton_self y)) hy2
+    · rw [hAssoc, pow_one]
+    · exact absurd (hAssoc ▸ Ideal.mem_sup_left (Ideal.mem_span_singleton_self y)) hy2
   · intro h
     have : IsDedekindDomain A := by
       refine isDedekindDomain_iff_isDiscreteValuationRing_atPrime.2 ⟨inferInstance, fun P hP0 hP => ?_⟩
       have : P.IsMaximal := Ring.DimensionLEOne.maximalOfPrime hP0 hP
-      obtain ⟨χ, hχ⟩ := exists_point_ker_eq_maximal_ideal hfin hParamBound2 P
-      obtain ⟨y, hyAux2, hle⟩ := h χ
-      rw [hχ] at hyAux2 hle
+      obtain ⟨χ, hχ⟩ := exists_point_ker_eq_maximal_ideal hfin hNotField2 P
+      obtain ⟨y, hyMem, hle⟩ := h χ
+      rw [hχ] at hyMem hle
       have hinj : Function.Injective (algebraMap A (Localization.AtPrime P)) :=
         IsLocalization.injective (Localization.AtPrime P) (Ideal.primeCompl_le_nonZeroDivisors P)
       have hM : P.map (algebraMap A (Localization.AtPrime P)) =
@@ -123,23 +123,23 @@ theorem integrally_closed_iff_ker_cyclic_mod_sq [IsAlgClosed L] [IsNoetherianRin
             ≤ (Ideal.span {y} ⊔ P ^ 2).map (algebraMap A (Localization.AtPrime P)) := Ideal.map_mono hle
           _ = _ := by rw [Ideal.map_sup, Ideal.map_span, Set.image_singleton]
       · rw [Submodule.span_le, Set.singleton_subset_iff, ← hM]
-        exact Ideal.mem_map_of_mem _ hyAux2
+        exact Ideal.mem_map_of_mem _ hyMem
     infer_instance
 
 omit [IsDomain A] in
 theorem encard_vanishing_characters_le (x : A) (a : ℕ) [Module.Finite L (A ⧸ Ideal.span {x})]
     (h : Module.finrank L (A ⧸ Ideal.span {x}) ≤ a) : {χ : A →ₐ[L] L | χ x = 0}.encard ≤ a := by
-  have hEvalZero : ∀ χ : A →ₐ[L] L, χ x = 0 → ∀ b ∈ Ideal.span {x}, χ b = 0 := by
+  have hSpanVanish : ∀ χ : A →ₐ[L] L, χ x = 0 → ∀ b ∈ Ideal.span {x}, χ b = 0 := by
     intro χ hχ b hb
     obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.1 hb
     rw [map_mul, hχ, mul_zero]
   let F : {χ : A →ₐ[L] L | χ x = 0} → (A ⧸ Ideal.span {x} →ₐ[L] L) :=
-    fun χ => Ideal.Quotient.liftₐ _ χ.1 (hEvalZero χ.1 χ.2)
+    fun χ => Ideal.Quotient.liftₐ _ χ.1 (hSpanVanish χ.1 χ.2)
   have hF : Function.Injective F := by
-    intro χ ψ hChi4
+    intro χ ψ hEq
     apply Subtype.ext
     ext b
-    have := congrArg (fun φ : A ⧸ Ideal.span {x} →ₐ[L] L => φ (Ideal.Quotient.mk _ b)) hChi4
+    have := congrArg (fun φ : A ⧸ Ideal.span {x} →ₐ[L] L => φ (Ideal.Quotient.mk _ b)) hEq
     exact this
   have hli := (linearIndependent_algHom_toLinearMap L (A ⧸ Ideal.span {x}) L).comp F hF
   have : Finite {χ : A →ₐ[L] L | χ x = 0} := hli.finite_of_isNoetherian

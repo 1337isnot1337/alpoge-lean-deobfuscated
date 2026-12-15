@@ -52,13 +52,13 @@ end TransportedGradingCancellation
 
 open TransportedGradingCancellation in
 theorem tagged_grading_cancels_combination : TransportedGradingCancellation := by
-  intro p _ _ W _ D S U lam m _ _ ok R A _ _ Z h g l _ _ _ hRename a
+  intro p _ _ W _ D S U lam m _ _ ok R A _ _ Z h g l _ _ _ hLam5 a
   refine cancels_on_steps_finset_box_sum _ _ _ fun k _ => cancels_on_steps_finset_box_sum _ _ _ fun j _ =>
       (transportedCoordGrading R h g (positiveIndex A l)).of_equiv2.compatible_smul ?_ _
   have hj : (j : ℕ) + 1 ≤ m + 1 := Nat.succ_le_succ (Nat.lt_succ_iff.1 j.2)
   have e : S.G (indicatorWeight U) (m + 1) ((j : ℕ) + 1) (Z k) = FiniteRankModel.mapFiltration _ ((R.hφ.comp (W.hActDim h)) Unit)
       (R.X.act.toFiltration3 g (R.X.ζ (linearCombo (basisVector (positiveIndex A k)) ((j : ℕ) + 1)))) := by
-    rw [← hRename k, ← smul_extended_rep_linear_combo4 S ok _ h (basis_isPrimitive g _) hj, ← R.val _ (.inl (linePoint_fg _ _)),
+    rw [← hLam5 k, ← smul_extended_rep_linear_combo4 S ok _ h (basis_isPrimitive g _) hj, ← R.val _ (.inl (linePoint_fg _ _)),
       R.X.hEquivariant g _ (.inl (linePoint_fg _ _)), act_linePoint]
     rfl
   rw [e]
@@ -342,9 +342,9 @@ open UpdatedCoordinateGradingExistence in
 theorem weighted_basis_line_grading : UpdatedCoordinateGradingExistence := by
   intro hInitial move hPairingCancels hFirst hz _ p _ _ W _ D S U lam m hU hI ok R ι A _ _ i l c hc
   set v : LevelVector p m := ∑ k, c k • basisVector (i k) with hVDef3
-  set v' : LevelVector p m := ∑ k, c k • basisVector (positiveIndex A k) with hActionRewrite
+  set v' : LevelVector p m := ∑ k, c k • basisVector (positiveIndex A k) with hVdef
   have hVAtIL : v (i l) = 1 := by rw [hVDef3, sum_smul_basisVector_apply_embedding, hc]
-  have hv' : v' (positiveIndex A l) = 1 := by rw [hActionRewrite, sum_smul_basisVector_apply_embedding, hc]
+  have hv' : v' (positiveIndex A l) = 1 := by rw [hVdef, sum_smul_basisVector_apply_embedding, hc]
   have extend_apply : ∀ k, Function.extend (positiveIndex A) (fun k => ι (i k)) id (positiveIndex A k) =
       ι (i k) :=
     fun k => (positiveIndex A).injective.extend_apply _ _ k
@@ -358,47 +358,47 @@ theorem weighted_basis_line_grading : UpdatedCoordinateGradingExistence := by
     simp only [PrimeCoordinates.digitIndex, extend_apply] at e2
     rw [i.injective (ι.injective e2)]
   obtain ⟨σ, T, hσ1, hSigmaExtends, hCardSigma⟩ := ConfigRenaming.exists_finite_perm_extending_inj _ _ inj fun _ _ => rfl
-  have hSigmaDigitIndex : ∀ k, σ (PrimeCoordinates.digitIndex (p ^ (m + 1)) (positiveIndex A k)) =
+  have hSigmaEq : ∀ k, σ (PrimeCoordinates.digitIndex (p ^ (m + 1)) (positiveIndex A k)) =
       PrimeCoordinates.digitIndex (p ^ (m + 1)) (ι (i k)) := fun k => by
     rw [hSigmaExtends _ (Finset.mem_image_of_mem _ (Finset.mem_univ k))]
     exact Prod.ext rfl (extend_apply k)
-  obtain ⟨h₀, hRename, happ, hRenamingSupport⟩ := exists_renaming_of_index_perm σ
+  obtain ⟨h₀, hLam5, happ, hRenamingSupport⟩ := exists_renaming_of_index_perm σ
     (fun n => show (σ n).1 + 2 = n.1 + 2 by rw [hσ1]) T hCardSigma
-  let h : PrimeCoordinates.RenamingGroup := ⟨h₀, ⟨T, hRename⟩⟩
-  have hMap : ∀ k, PrimeCoordinates.rename2 h (coordForm (Function.Embedding.refl ℕ) (basisVector (positiveIndex A k) : LevelVector p m)) =
+  let h : PrimeCoordinates.RenamingGroup := ⟨h₀, ⟨T, hLam5⟩⟩
+  have hRenameCoordEq : ∀ k, PrimeCoordinates.rename2 h (coordForm (Function.Embedding.refl ℕ) (basisVector (positiveIndex A k) : LevelVector p m)) =
       coordForm ι (basisVector (i k)) := by
     intro k
     funext ω
     simp only [coordForm, basisVector, PrimeCoordinates.linear_form_single_one, PrimeCoordinates.rename2, Function.comp_apply, PrimeCoordinates.coord2,
       Function.Embedding.refl_apply]
-    rw [← hSigmaDigitIndex k, ← happ (h₀.symm ω)]
+    rw [← hSigmaEq k, ← happ (h₀.symm ω)]
     simp
   have hRenameVCoord : PrimeCoordinates.rename2 h (coordForm (Function.Embedding.refl ℕ) v') = coordForm ι v := by
-    rw [hActionRewrite, hVDef3, coordForm_sum_smul, coordForm_sum_smul]
+    rw [hVdef, hVDef3, coordForm_sum_smul, coordForm_sum_smul]
     funext ω
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [← hMap k]
+    rw [← hRenameCoordEq k]
     rfl
   set g : LinearGroup p m := transvectionElem (positiveIndex A l) v'
   have hg0 : g.1 (basisVector 0) = basisVector 0 := transvection_basisVector_of_ne v' (positive_index_ne_zero l).symm
   have hg1 : modularAction g (hyp 1 0) = hyp 1 0 :=
-      transvection_fixes_hyp_zero (positive_index_ne_zero l) (by rw [hActionRewrite]; exact sum_smul_tagged_basis_zero c)
+      transvection_fixes_hyp_zero (positive_index_ne_zero l) (by rw [hVdef]; exact sum_smul_tagged_basis_zero c)
   have hDataZ : ∀ k, PrimeCoordinates.rename2 h (coordForm (Function.Embedding.refl ℕ) (g.1 (basisVector (positiveIndex A k)))) =
       Function.update (fun k => coordForm ι (basisVector (i k) : LevelVector p m)) l (coordForm ι v) k := by
     intro k
     by_cases hk : k = l
     · subst hk
       rw [transvection_basisVector_of_coord_one hv', Function.update_self, hRenameVCoord]
-    · rw [transvection_basisVector_of_ne v' ((positiveIndex A).injective.ne hk), Function.update_of_ne hk, hMap k]
-  have hZNondeg : PrimeCoordinates.Uniform2 (fun ω α => Function.update (fun k => coordForm ι (basisVector (i k) : LevelVector p m)) l
+    · rw [transvection_basisVector_of_ne v' ((positiveIndex A).injective.ne hk), Function.update_of_ne hk, hRenameCoordEq k]
+  have hUpdateNondegenerate : PrimeCoordinates.Uniform2 (fun ω α => Function.update (fun k => coordForm ι (basisVector (i k) : LevelVector p m)) l
       (coordForm ι v) α ω) := by
     have := (PrimeCoordinates.ShearSymmetry.nondegenerate_coord_forms_of_embedding (Function.Embedding.refl ℕ) g (positiveIndex A)).rename2 h
     convert this using 1
     funext ω α
     rw [← hDataZ α]
     rfl
-  refine ⟨transportedCoordGrading R h g (positiveIndex A l), ⟨hPairingCancels p W D S U lam m hU hI ok R _ h g l hZNondeg hg0 hg1 hDataZ,
-    hFirst hInitial move p W D S U lam m hU hI ok R _ h g l hZNondeg hg0 hg1 hDataZ⟩, ?_, ?_⟩
+  refine ⟨transportedCoordGrading R h g (positiveIndex A l), ⟨hPairingCancels p W D S U lam m hU hI ok R _ h g l hUpdateNondegenerate hg0 hg1 hDataZ,
+    hFirst hInitial move p W D S U lam m hU hI ok R _ h g l hUpdateNondegenerate hg0 hg1 hDataZ⟩, ?_, ?_⟩
   · change h • mapFilt R.hφ (R.X.a g • (R.X.coordGrading (positiveIndex A l)).up) = _
     rw [TorusOrbits.coordGrading_up, R.X.action_smul_zeta g (.inl (Submodule.fg_span_singleton _)), toFamily2, act_span,
         Set.image_singleton,
@@ -414,13 +414,13 @@ theorem weighted_basis_line_grading : UpdatedCoordinateGradingExistence := by
         (B' := PrimeCoordinates.SignedDigitExpansion.copySupport {pairIndex p m ι (i l)}) (by
           show CoordIndex.move h₀ (agreeOff _) = CoordIndex.move (1 : Equiv.Perm SampleDomain) (agreeOff _)
           rw [(hRenamingSupport _).2, Finset.image_singleton, CoordIndex.move_one]
-          exact congrArg (fun n => agreeOff ({n} : Finset CoordSlot)) (hSigmaDigitIndex l))
+          exact congrArg (fun n => agreeOff ({n} : Finset CoordSlot)) (hSigmaEq l))
       simpa [PrimeCoordinates.SignedDigitExpansion.neg2, PrimeCoordinates.SignedDigitExpansion.copySupport] using e
     rw [TorusOrbits.coordGrading_down, R.X.action_smul_zeta g (.inr (cofinite_hyp 1 _)), transvection_fixes_hyp,
         R.val _ (.inr (cofinite_hyp 1 _)),
       (hz p W D S U lam m (Function.Embedding.refl ℕ) (positiveIndex A l) hU hI ok).1,
       (hz p W D S U lam m ι (i l) hU hI ok).1, PrimeCoordinates.smul_box2, smul_comm h lam,
-      (S.co_symmetric ok.pf lam (m + 1)).eqv h _ (nondegenerate_of_primitive basisVector_is_basis_image), hMap l, hneg]
+      (S.co_symmetric ok.pf lam (m + 1)).eqv h _ (nondegenerate_of_primitive basisVector_is_basis_image), hRenameCoordEq l, hneg]
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates
 

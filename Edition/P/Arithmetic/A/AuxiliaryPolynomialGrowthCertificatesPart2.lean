@@ -1,0 +1,21 @@
+/- Reading edition
+Combines weighted mass estimates, matrix constructions and Frobenius elimination to
+certify explicit growth parameters and obtain computable bounds for auxiliary polynomial
+existence.
+-/
+
+import P.Arithmetic.C.ComputableGrowthCertificateAssemblyPart2
+import P.Arithmetic.U.UniformPowerFourMassEstimatePart2
+import P.Arithmetic.W.WittMatrixAuxiliarySpecializationPart2
+import P.Arithmetic.W.WittDepthDescentAndFrobeniusLiftsPart2
+import P.Arithmetic.C.ConditionalEffectiveAbcConstructionPart2
+
+namespace ArithmeticCore.E.LocalCertificateExistence
+
+theorem explicit_growth_certificate_family : ArithmeticCore.E.growthCertificateFamily :=
+  growth_certificate_family Induction2.uniform_power_four_mass_gap Induction2.matrix_auxiliary_of_mass_gap Induction2.size_bounded_of_matrix_auxiliary Induction2.iterated_quadratic_frobenius_lift_bound Induction2.auxiliary_of_size_bound_and_lift
+
+theorem exists_computable_auxiliary_bounds : ComputableAuxiliaryCertificates :=
+  exists_computable_growth_certificate Induction2.uniform_power_four_mass_gap Induction2.matrix_auxiliary_of_mass_gap Induction2.size_bounded_of_matrix_auxiliary Induction2.iterated_quadratic_frobenius_lift_bound Induction2.auxiliary_of_size_bound_and_lift
+
+end ArithmeticCore.E.LocalCertificateExistence

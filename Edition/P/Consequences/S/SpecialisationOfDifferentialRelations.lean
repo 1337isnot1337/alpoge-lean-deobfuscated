@@ -75,12 +75,10 @@ private theorem algebraic_independent_of_restricted_eval {w : n → K} {B : Fins
   rw [AlgebraicIndependent, injective_iff_map_eq_zero]
   intro P hP
   have h1 : rename (Subtype.val : B → n) P = 0 :=
-    h _ (fun j hj => pderiv_rename_eq_zero_of_not_mem_range2 _ (fun (i : B) (hi : (i : n) = j) =>
-        hj (hi ▸ i.2)) P) (by rw [aeval_rename]; exact hP)
+    h _ (fun j hj => pderiv_rename_eq_zero_of_not_mem_range2 _ (fun (i : B) (hi : (i : n) = j) => hj (hi ▸ i.2)) P) (by rw [aeval_rename]; exact hP)
   exact rename_injective _ Subtype.val_injective (h1.trans (map_zero _).symm)
 
-private theorem exists_differential_relation_of_maximal [DecidableEq n] {w : n → K} {B : Finset n} (hB :
-    IndependentOnByPartialDerivatives E w B)
+private theorem exists_differential_relation_of_maximal [DecidableEq n] {w : n → K} {B : Finset n} (hB : IndependentOnByPartialDerivatives E w B)
     (hmax : ∀ m ∉ B, ¬ IndependentOnByPartialDerivatives E w (insert m B)) (m : n) :
     ∃ (h Q : MvPolynomial n E) (g : n → MvPolynomial n E), aeval w h ≠ 0 ∧ aeval w Q = 0 ∧
       ∀ (F : Type) [Field F] [Algebra E F] (D : Derivation E F F) (x : n → F), aeval x Q = 0 →
@@ -97,7 +95,7 @@ private theorem exists_differential_relation_of_maximal [DecidableEq n] {w : n �
     obtain ⟨Q, hQ, h0, hNonzero⟩ := this
     exact ⟨_, Q, ⟨fun j hj hjm => hQ j (by simp [hj, hjm]), h0, hNonzero⟩, rfl⟩
   obtain ⟨Q, ⟨hQ, h0, hNonzero⟩, hd⟩ := Nat.find_spec hex
-  have hDerivative : aeval w (pderiv m Q) ≠ 0 := by
+  have hPderivNe : aeval w (pderiv m Q) ≠ 0 := by
     intro hz
     by_cases hp : pderiv m Q = 0
     · exact hNonzero (hB Q (fun j hj => if hjm : j = m then hjm ▸ hp else hQ j hj hjm) h0)
@@ -109,7 +107,7 @@ private theorem exists_differential_relation_of_maximal [DecidableEq n] {w : n �
         omega
       exact Nat.find_min hex hlt
         ⟨_, ⟨fun j hj hjm => by rw [pderiv_comm5, hQ j hj hjm, map_zero], hz, hp⟩, rfl⟩
-  refine ⟨pderiv m Q, Q, fun b => -pderiv b Q, hDerivative, h0, fun F _ _ D x hx => ?_⟩
+  refine ⟨pderiv m Q, Q, fun b => -pderiv b Q, hPderivNe, h0, fun F _ _ D x hx => ?_⟩
   have hc := FieldDerivations.map_aeval_of_intertwining D x Q
   rw [hx, map_zero, ← Finset.sum_subset (Finset.subset_univ (insert m B)) ?_, Finset.sum_insert hm] at hc
   · simp only [smul_eq_mul] at hc
@@ -127,9 +125,9 @@ theorem exists_denominators_for_deriv_relations {E K : Type} [Field E] [CharZero
       ∀ (L : Type) [Field L] [Algebra E L] (ψ : S →ₐ[E] L) (D : Derivation E L L),
         ∑ m, ψ (a m) * D (ψ ⟨w m, hw m⟩) = 0 := by
   classical
-  obtain ⟨B, hMemCriterion2, hBmax⟩ := Finset.exists_max_image (Finset.univ.filter (IndependentOnByPartialDerivatives E w)) Finset.card
+  obtain ⟨B, hBMem, hBmax⟩ := Finset.exists_max_image (Finset.univ.filter (IndependentOnByPartialDerivatives E w)) Finset.card
     ⟨∅, by simp [restricted_eval_injective_empty]⟩
-  have hB : IndependentOnByPartialDerivatives E w B := (Finset.mem_filter.mp hMemCriterion2).2
+  have hB : IndependentOnByPartialDerivatives E w B := (Finset.mem_filter.mp hBMem).2
   have hmax : ∀ m ∉ B, ¬ IndependentOnByPartialDerivatives E w (insert m B) := fun m hm hi => by
     have := hBmax _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩)
     rw [Finset.card_insert_of_notMem hm] at this
@@ -158,18 +156,18 @@ theorem exists_denominators_for_deriv_relations {E K : Type} [Field E] [CharZero
     simp only [hc, map_sum, map_mul, Finset.mul_sum, Finset.sum_mul]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun m _ => by ring
-  have hZeroTerm : ∀ b ∈ B, c b = 0 := by
-    intro prodB hNonneg6
+  have hCZero : ∀ b ∈ B, c b = 0 := by
+    intro elem hbMem
     obtain ⟨D, hD⟩ := FieldDerivations.exists_derivation_of_independent (C := K) (K := K)
-      (algebraic_independent_of_restricted_eval hB) (fun b : B => if (b : n) = prodB then (1 : K) else 0)
+      (algebraic_independent_of_restricted_eval hB) (fun b : B => if (b : n) = elem then (1 : K) else 0)
     have := gen K S.val D
     simp only [Subalgebra.coe_val, hw'] at this
-    rw [ha D, Finset.sum_eq_single_of_mem prodB hNonneg6 (fun b hb hNonzero => by
+    rw [ha D, Finset.sum_eq_single_of_mem elem hbMem (fun b hb hNonzero => by
       rw [show D (w b) = 0 from (hD ⟨b, hb⟩).trans (if_neg hNonzero), mul_zero])] at this
-    rw [show D (w prodB) = 1 from (hD ⟨prodB, hNonneg6⟩).trans (if_pos rfl), mul_one] at this
+    rw [show D (w elem) = 1 from (hD ⟨elem, hbMem⟩).trans (if_pos rfl), mul_one] at this
     simpa using this.symm
   have hfin := gen L ψ D
-  rw [Finset.sum_eq_zero (s := B) (fun b hb => by rw [hZeroTerm b hb, map_zero, zero_mul])] at hfin
+  rw [Finset.sum_eq_zero (s := B) (fun b hb => by rw [hCZero b hb, map_zero, zero_mul])] at hfin
   have hw'' : ∀ m, (⟨w m, hw m⟩ : S) = w' m := fun m => Subtype.ext (hw' m).symm
   simp only [hw'']
   exact hfin

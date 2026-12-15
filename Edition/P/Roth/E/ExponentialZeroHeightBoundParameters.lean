@@ -22,9 +22,9 @@ def VanishingSumRatioHeightBound (A : ℕ → ℕ → ℕ → ℕ) : Prop :=
           2 * ((m : ℝ) ^ 2 + 2) * ∑ l, (formHeight2 ![c l] + formHeight2 ![β l]) +
             maxConstantUpTo A m d * (1 + Real.log |(discr K : ℝ)|)
 
-def NonTorsionHeightLowerBound (c1_2 : ℕ → ℕ) : Prop :=
+def NonTorsionHeightLowerBound (discBound2 : ℕ → ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (d : ℕ), Module.finrank ℚ K = d → ∀ γ : K, γ ≠ 0 →
-    (∀ m : ℕ, 0 < m → γ ^ m ≠ 1) → 1 ≤ (c1_2 d : ℝ) * formHeight2 ![γ]
+    (∀ m : ℕ, 0 < m → γ ^ m ≠ 1) → 1 ≤ (discBound2 d : ℝ) * formHeight2 ![γ]
 
 def IntegerEvalHeightBound : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (e : ℕ) (P : Polynomial K), P.natDegree ≤ e → ∀ k : ℤ,
@@ -37,7 +37,7 @@ def CoordinateFormHeightBound : Prop :=
 def LogarithmicInequalityBound : Prop :=
   ∀ u a b : ℝ, 0 ≤ u → 0 ≤ b → u ≤ a + b * Real.log (u + 1) → u ≤ 2 * a + b ^ 2
 
-def exponentialZeroBoundConstant (A : ℕ → ℕ → ℕ → ℕ) (c1_2 : ℕ → ℕ) (n e d : ℕ) : ℕ :=
-  2 * c1_2 d * (2 * (n ^ 2 + 2) * (n + 1 + n * e) + maxConstantUpTo A n d) + (c1_2 d * (2 * (n ^ 2 + 2) * n * e)) ^ 2
+def exponentialZeroBoundConstant (A : ℕ → ℕ → ℕ → ℕ) (discBound2 : ℕ → ℕ) (n e d : ℕ) : ℕ :=
+  2 * discBound2 d * (2 * (n ^ 2 + 2) * (n + 1 + n * e) + maxConstantUpTo A n d) + (discBound2 d * (2 * (n ^ 2 + 2) * n * e)) ^ 2
 
 end ArithmeticCore.Roth2.Subspace2

@@ -17,10 +17,10 @@ theorem aeval_mul_of_is_homogeneous12 {σ R L : Type*} [CommSemiring R] [CommSem
     aeval (fun i => c * v i) φ = c ^ d * aeval v φ := by
   rw [aeval_def, aeval_def, eval₂_eq, eval₂_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun α hα => ?_
-  have hdeg : ∑ i ∈ α.support, α i = d := by
+  have hDegSum : ∑ i ∈ α.support, α i = d := by
     have := hφ (mem_support_iff.mp hα)
     simpa [Finsupp.weight_apply, Finsupp.sum] using this
-  simp_rw [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp_rw [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 variable {k : Type} [Field k]

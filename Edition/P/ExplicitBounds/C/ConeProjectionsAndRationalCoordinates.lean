@@ -92,14 +92,14 @@ theorem exists_dimension_reducing_projection (h : AnalyticConeFamily U g) (A : E
   obtain ⟨η, hη⟩ : ∃ η, η ∉ LinearMap.range (L.comp A) := by
     by_contra! k
     exact ne (Submodule.eq_top_iff'.2 k)
-  obtain ⟨w, hWidthBound, hNotMemRange⟩ := ((frequently_eval_ne_zero2 P0 η).and_eventually
+  obtain ⟨w, hwNear, hNotMemRange⟩ := ((frequently_eval_ne_zero2 P0 η).and_eventually
     ((LinearMap.range (L.comp A)).closed_of_finiteDimensional.isOpen_compl.mem_nhds hη)).exists
   have hNotMemRange : w ∉ LinearMap.range (L.comp A) := hNotMemRange
-  have w0 : w ≠ 0 := fun k => hNotMemRange (k ▸ zero_mem _)
+  have hwNeZero : w ≠ 0 := fun k => hNotMemRange (k ▸ zero_mem _)
   have rk : Module.finrank ℂ ((Fin (m + 1) → ℂ) ⧸ Submodule.span ℂ {w}) =
       Module.finrank ℂ (Fin m → ℂ) := by
     have := (Submodule.span ℂ {w}).finrank_quotient_add_finrank
-    rw [finrank_span_singleton w0] at this
+    rw [finrank_span_singleton hwNeZero] at this
     simp only [Module.finrank_fin_fun] at this ⊢
     omega
   let π := (LinearEquiv.ofFinrankEq _ _ rk).toLinearMap.comp (Submodule.span ℂ {w}).mkQ
@@ -110,7 +110,7 @@ theorem exists_dimension_reducing_projection (h : AnalyticConeFamily U g) (A : E
     have c0 : c ≠ 0 := by
       rintro rfl
       exact h₁ u hu (by rw [← hc, zero_smul])
-    apply hWidthBound
+    apply hwNear
     rw [← hP u hu c⁻¹, map_smul, ← hc, inv_smul_smul₀ c0]
   · obtain ⟨c, hc⟩ := hπ _ k
     by_cases c0 : c = 0
@@ -155,7 +155,7 @@ theorem exists_integral_tangent_projection (h : AnalyticConeFamily U g) {u₀ : 
     { toFun := fun v => Fin.cons (v i) (L v)
       map_add' := fun a b => funext fun j => Fin.cases (by simp) (fun j => by simp) j
       map_smul' := fun c a => funext fun j => Fin.cases (by simp) (fun j => by simp) j }
-  have ten_pow_eight_le_T : ∀ u ∈ U, T (g u) ≠ 0 := fun u hu k =>
+  have hTgNeZero : ∀ u ∈ U, T (g u) ≠ 0 := fun u hu k =>
     h₁ u hu (funext fun j => congrFun k j.succ)
   have cones : AnalyticConeFamilies (J := Unit) (ι := fun _ => ι) U fun _ => g :=
     ⟨h.isOpen, h.conn, fun _ => h.hAnalytic2, fun u hu _ => h.ne u hu, by
@@ -165,7 +165,7 @@ theorem exists_integral_tangent_projection (h : AnalyticConeFamily U g) {u₀ : 
   obtain ⟨S, hS⟩ := cones.exists_defining_set_with_auxiliary (J := Unit)
     (ι := fun _ => Fin (Module.finrank ℂ E + 1 + 1)) (f := fun _ u => T (g u))
     (fun _ u hu => (T.toContinuousLinearMap.analyticAt _).comp (h.hAnalytic2 u hu))
-    (fun u hu _ => ten_pow_eight_le_T u hu) (by
+    (fun u hu _ => hTgNeZero u hu) (by
       obtain ⟨K, a, b, c⟩ := h.exists_compact
       refine ⟨K, a, b, fun u hu => ?_⟩
       obtain ⟨k, hk, d, hd⟩ := c u hu
@@ -181,11 +181,11 @@ theorem exists_integral_tangent_projection (h : AnalyticConeFamily U g) {u₀ : 
     · exact h₁ u hu k
   simp only [vanishesUnderScaling, not_forall] at no
   obtain ⟨c, p, hp, no⟩ := no
-  obtain ⟨Q, hPowLe14, IsGoodPlace2⟩ := exists_monic_of_axis_nonvanishing (rename (fun x => x.2) p) (c := c ()) (by
+  obtain ⟨Q, hQSpec, hQRest⟩ := exists_monic_of_axis_nonvanishing (rename (fun x => x.2) p) (c := c ()) (by
     rw [eval_rename]
     exact no)
-  refine ⟨Q, hPowLe14, fun u hu d => IsGoodPlace2 _ _ fun c' => ?_⟩
-  have := (hS (fun _ => T (g u)) fun _ => ten_pow_eight_le_T u hu).2 ⟨u, hu, fun _ => ⟨1, (one_smul _ _).symm⟩⟩
+  refine ⟨Q, hQSpec, fun u hu d => hQRest _ _ fun c' => ?_⟩
+  have := (hS (fun _ => T (g u)) fun _ => hTgNeZero u hu).2 ⟨u, hu, fun _ => ⟨1, (one_smul _ _).symm⟩⟩
     (fun _ => c' * d) p hp
   rw [eval_rename, ← this]
   change eval _ p = eval _ p
@@ -240,8 +240,8 @@ theorem intermediate_field_top_of_fractions {p : R} (hp : ∀ x : R, ∃ (D : A)
     algebraMap A R D * x = aeval p G) (M : IntermediateField K L) (hM : algebraMap R L p ∈ M) :
     M = ⊤ := by
   have k : ∀ x : R, algebraMap R L x ∈ M := fun x => by
-    obtain ⟨D, G, D_one_pos, e⟩ := hp x
-    have d1 : algebraMap A K D ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective A K)).2 D_one_pos
+    obtain ⟨D, G, hDNe, e⟩ := hp x
+    have d1 : algebraMap A K D ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective A K)).2 hDNe
     have e' := congrArg (algebraMap R L) e
     rw [map_mul, ← aeval_algebraMap_apply, ← IsScalarTower.algebraMap_apply,
       IsScalarTower.algebraMap_apply A K L, ← Algebra.smul_def, ← eq_inv_smul_iff₀ d1,
@@ -259,17 +259,17 @@ theorem minpoly_deriv_clears_denominator [CharZero K] [FiniteDimensional K L]
     (e : (Q.scaleRoots b).eval a = 0) :
     ∃ G : A[X], aeval h (minpoly A h).derivative * a = aeval h G * b := by
   have inj := IsFractionRing.injective R L
-  have b1 : algebraMap R L b ≠ 0 := (map_ne_zero_iff _ inj).2 hPairing14
+  have hbNe : algebraMap R L b ≠ 0 := (map_ne_zero_iff _ inj).2 hPairing14
   have hi : IsIntegral A h := Algebra.IsIntegral.isIntegral h
   have hi' : IsIntegral A (algebraMap R L h) := hi.map (IsScalarTower.toAlgHom A R L)
-  have relIndex_ne_zero3 : IsIntegral A (algebraMap R L a / algebraMap R L b) := isIntegral_trans (A := R) _
+  have hIntegral : IsIntegral A (algebraMap R L a / algebraMap R L b) := isIntegral_trans (A := R) _
     ⟨Q, hQ, by
       have := scaleRoots_eval₂_mul (p := Q) (algebraMap R L) (algebraMap R L a / algebraMap R L b) b
-      rw [mul_div_cancel₀ _ b1, eval₂_at_apply, e, map_zero] at this
-      exact (mul_eq_zero.1 this.symm).resolve_left (pow_ne_zero _ b1)⟩
+      rw [mul_div_cancel₀ _ hbNe, eval₂_at_apply, e, map_zero] at this
+      exact (mul_eq_zero.1 this.symm).resolve_left (pow_ne_zero _ hbNe)⟩
   have m : algebraMap R L a / algebraMap R L b ∈ (Algebra.traceForm K L).dualSubmodule
       (Subalgebra.toSubmodule (Algebra.adjoin A {algebraMap R L h})) := fun y hy =>
-    Submodule.mem_one.2 (IsIntegrallyClosed.isIntegral_iff.1 (Algebra.isIntegral_trace (relIndex_ne_zero3.mul
+    Submodule.mem_one.2 (IsIntegrallyClosed.isIntegral_iff.1 (Algebra.isIntegral_trace (hIntegral.mul
       (adjoin_le_integralClosure hi' hy))))
   rw [traceForm_dualSubmodule_adjoin A K c hi', Submodule.mem_smul_pointwise_iff_exists] at m
   obtain ⟨y, hy, e⟩ := m
@@ -278,7 +278,7 @@ theorem minpoly_deriv_clears_denominator [CharZero K] [FiniteDimensional K L]
   have n := (Algebra.IsSeparable.isSeparable K (algebraMap R L h)).aeval_derivative_ne_zero
     (minpoly.aeval K (algebraMap R L h))
   rw [inv_smul_eq_iff₀ n, minpoly.isIntegrallyClosed_eq_field_fractions K L hi, derivative_map,
-    aeval_map_algebraMap, smul_eq_mul, ← mul_div_assoc, eq_div_iff b1] at e
+    aeval_map_algebraMap, smul_eq_mul, ← mul_div_assoc, eq_div_iff hbNe] at e
   refine ⟨G, inj ?_⟩
   rw [map_mul, map_mul, ← aeval_algebraMap_apply, ← aeval_algebraMap_apply]
   exact e.symm
@@ -419,7 +419,7 @@ theorem exists_fraction_of_unique_fibers [Finite κ] [Finite I] {Ω : Type} [Fie
       fun _ => by simp [ψ, θ]) fun _ => by simp [ψ, θ]
     have e2 : ψ.comp (θ .inr) = s.toRingHom.comp φ := ringHom_ext' (ringHom_ext
       (fun _ => by simp [ψ, θ, hs']) fun _ => by simp [ψ, θ, hs']) fun _ => by simp [ψ, θ]
-    have e3 : ∀ (z : I ⊕ κ ⊕ κ → ℂ) u, (eval z).comp (θ u) =
+    have hEvalComp : ∀ (z : I ⊕ κ ⊕ κ → ℂ) u, (eval z).comp (θ u) =
         eval₂Hom (eval fun i => z (.inl i)) fun l => z (.inr (u l)) := fun z u =>
       ringHom_ext' (ringHom_ext (fun _ => by simp [θ]) fun _ => by simp [θ]) fun _ => by simp [θ]
     have := mem_radical_of_vanishes_on_zeros2 (A := RingHom.ker ψ)
@@ -428,9 +428,9 @@ theorem exists_fraction_of_unique_fibers [Finite κ] [Finite I] {Ω : Type} [Fie
         · simp [a]
         have := h (fun i => z (.inl i)) (fun l => z (.inr (.inl l))) (fun l => z (.inr (.inr l)))
           (fun e => a (congrFun e i₀))
-          (fun j hj => (RingHom.congr_fun (e3 z .inl) j).symm.trans
+          (fun j hj => (RingHom.congr_fun (hEvalComp z .inl) j).symm.trans
             (hz _ ((RingHom.congr_fun e1 j).trans hj)))
-          fun j hj => (RingHom.congr_fun (e3 z .inr) j).symm.trans
+          fun j hj => (RingHom.congr_fun (hEvalComp z .inr) j).symm.trans
             (hz _ ((RingHom.congr_fun e2 j).trans (by simp [hj])))
         simp [congrFun this k]
     rw [(RingHom.ker_isPrime ψ).radical, RingHom.mem_ker] at this

@@ -66,21 +66,21 @@ lemma exists_pos_mul_enorm_le_of_homogeneous (f : (Fin n → ℂ) → ℝ≥0∞
         simp [norm_smul, h]
       rw [he] at this; exact this
     simp [hc0]
-  · obtain ⟨u, hu, hMin2⟩ := (isCompact_sphere (0 : Fin n → ℂ) 1).exists_isMinOn hNonzero hc.continuousOn
+  · obtain ⟨u, hu, hMinOn⟩ := (isCompact_sphere (0 : Fin n → ℂ) 1).exists_isMinOn hNonzero hc.continuousOn
     have hu0 : u ≠ 0 := by
       intro h; simp [h] at hu
     refine ⟨f u, hpos u hu0, fun c => ?_⟩
     by_cases hc0 : c = 0
     · simp [hc0]
-    have hComparison5 : (‖c‖ : ℂ) ≠ 0 := by simpa using hc0
+    have hNormNe : (‖c‖ : ℂ) ≠ 0 := by simpa using hc0
     have hmem : ((‖c‖ : ℂ)⁻¹) • c ∈ Metric.sphere (0 : Fin n → ℂ) 1 := by
       simp [norm_smul, hc0]
-    have h1 : f u ≤ f (((‖c‖ : ℂ)⁻¹) • c) := hMin2 hmem
+    have h1 : f u ≤ f (((‖c‖ : ℂ)⁻¹) • c) := hMinOn hmem
     have hnorm : ‖(‖c‖ : ℂ)‖ₑ = ‖c‖ₑ := by
       rw [← ofReal_norm, ← ofReal_norm]
       congr 1
       simp
-    have e : c = (‖c‖ : ℂ) • (((‖c‖ : ℂ)⁻¹) • c) := by rw [smul_smul, mul_inv_cancel₀ hComparison5, one_smul]
+    have e : c = (‖c‖ : ℂ) • (((‖c‖ : ℂ)⁻¹) • c) := by rw [smul_smul, mul_inv_cancel₀ hNormNe, one_smul]
     have h2 : f c = ‖c‖ₑ * f (((‖c‖ : ℂ)⁻¹) • c) := by
       rw [← hnorm, ← hHomog23]; exact congrArg f e
     rw [h2, mul_comm]
@@ -90,7 +90,7 @@ lemma dense_range_of_exists_sqrt_neg_one {L : Type} [Field L] (τ : L →+* ℂ)
     Dense (Set.range τ) := by
   obtain ⟨i, hi⟩ := hi
   have hτ : τ i ^ 2 = -1 := by rw [← map_pow, hi, map_neg, map_one]
-  obtain ⟨J, hIndexJ⟩ : ∃ J : L, τ J = Complex.I := by
+  obtain ⟨J, hJSq⟩ : ∃ J : L, τ J = Complex.I := by
     have h0 : (τ i - Complex.I) * (τ i + Complex.I) = 0 := by
       linear_combination hτ - Complex.I_sq
     rcases mul_eq_zero.1 h0 with h | h
@@ -107,7 +107,7 @@ lemma dense_range_of_exists_sqrt_neg_one {L : Type} [Field L] (τ : L →+* ℂ)
     apply Complex.ext <;> simp
   refine Dense.mono ?_ hd
   rintro _ ⟨p, rfl⟩
-  exact ⟨(p.1 : L) + (p.2 : L) * J, by simp [hIndexJ]⟩
+  exact ⟨(p.1 : L) + (p.2 : L) * J, by simp [hJSq]⟩
 
 lemma dense_matrices_with_entries_in_range {L : Type} [Field L] (τ : L →+* ℂ) (hi : ∃ i : L, i ^ 2 = -1) :
     Dense {x : Fin n → Fin n → ℂ | ∀ k j, x k j ∈ Set.range τ} := by

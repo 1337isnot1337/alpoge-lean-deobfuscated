@@ -26,32 +26,32 @@ theorem prime_pow_dvd_of_ideal_pow_dvd {q : Ideal (𝓞 K)} [q.IsMaximal] {l : �
     exact hePos.ne' (multiplicity_eq_zero_of_not_finiteMultiplicity h)
   rcases eq_or_ne m 0 with rfl | hm0
   · exact dvd_zero _
-  have hFinite30 : FiniteMultiplicity (l : ℤ) m :=
+  have hFiniteMult : FiniteMultiplicity (l : ℤ) m :=
     Int.finiteMultiplicity_iff.mpr ⟨by simpa using hl.ne_one, hm0⟩
-  obtain ⟨u, hmAux, hu⟩ := hFinite30.exists_eq_pow_mul_and_not_dvd
-  generalize multiplicity (l : ℤ) m = c at hmAux
-  subst hmAux
-  have hLowerBound : (l : 𝓞 K) ≠ 0 := Nat.cast_ne_zero.mpr hl.ne_zero
-  have hqNeBot : q ≠ ⊥ := fun h ↦ hLowerBound (by simpa [h] using hlq)
+  obtain ⟨u, hNotDvd, hu⟩ := hFiniteMult.exists_eq_pow_mul_and_not_dvd
+  generalize multiplicity (l : ℤ) m = c at hNotDvd
+  subst hNotDvd
+  have hLevelNeZero : (l : 𝓞 K) ≠ 0 := Nat.cast_ne_zero.mpr hl.ne_zero
+  have hqNeBot : q ≠ ⊥ := fun h ↦ hLevelNeZero (by simpa [h] using hlq)
   have hqp : Prime q := Ideal.prime_of_isPrime hqNeBot inferInstance
   have hcop : IsCoprime (l : ℤ) u :=
     (Int.prime_iff_natAbs_prime.mpr (by simpa using hl)).coprime_iff_not_dvd.mpr hu
-  have huPrime : (u : 𝓞 K) ∉ q := by
-    intro huPrime
+  have hUnitMem10 : (u : 𝓞 K) ∉ q := by
+    intro hUnitMem10
     obtain ⟨a, b, hab⟩ := hcop
     apply Ideal.IsMaximal.ne_top ‹q.IsMaximal›
     rw [Ideal.eq_top_iff_one]
     have h1 : ((a * l + b * u : ℤ) : 𝓞 K) = 1 := by rw [hab]; simp
     rw [← h1]
     push_cast
-    exact q.add_mem (q.mul_mem_left _ hlq) (q.mul_mem_left _ huPrime)
-  have hSpan : Ideal.span {((l ^ c * u : ℤ) : 𝓞 K)} =
+    exact q.add_mem (q.mul_mem_left _ hlq) (q.mul_mem_left _ hUnitMem10)
+  have hSpanMul : Ideal.span {((l ^ c * u : ℤ) : 𝓞 K)} =
       Ideal.span {(l : 𝓞 K)} ^ c * Ideal.span {(u : 𝓞 K)} := by
     rw [Ideal.span_singleton_pow, Ideal.span_singleton_mul_span_singleton]
     push_cast
     rfl
   have hmul : emultiplicity q (Ideal.span {((l ^ c * u : ℤ) : 𝓞 K)}) = c * e := by
-    rw [hSpan, emultiplicity_mul hqp, emultiplicity_pow hqp, hfin.emultiplicity_eq_multiplicity,
+    rw [hSpanMul, emultiplicity_mul hqp, emultiplicity_pow hqp, hfin.emultiplicity_eq_multiplicity,
       emultiplicity_eq_zero.mpr (by rwa [Ideal.dvd_span_singleton]), add_zero]
   have hj : j ≤ c * e := by
     have h := pow_dvd_iff_le_emultiplicity.mp hm

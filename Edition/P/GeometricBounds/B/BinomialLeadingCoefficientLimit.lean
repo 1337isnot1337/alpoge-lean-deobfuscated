@@ -15,27 +15,27 @@ theorem half_le_of_binomial_bounds {n : ℕ} {a d K : ℝ}
     d / 2 ≤ a := by
   have hinv : Tendsto (fun M : ℕ => 1 / (M : ℝ)) atTop (𝓝 0) :=
     tendsto_one_div_atTop_nhds_zero_nat
-  have hRealization : ∀ᶠ M : ℕ in atTop, n ≤ M ∧ 1 ≤ M :=
+  have hEventuallyM : ∀ᶠ M : ℕ in atTop, n ≤ M ∧ 1 ≤ M :=
     eventually_atTop.2 ⟨max n 1, fun M hM => ⟨le_of_max_le_left hM, le_of_max_le_right hM⟩⟩
-  have hInd2 : Tendsto (fun M : ℕ => (((M : ℝ) + 1) / M) ^ n) atTop (𝓝 1) := by
-    have hLin2 : Tendsto (fun M : ℕ => 1 + 1 / (M : ℝ)) atTop (𝓝 1) := by
+  have hTendstoAddOneDivPow : Tendsto (fun M : ℕ => (((M : ℝ) + 1) / M) ^ n) atTop (𝓝 1) := by
+    have hTendsto25 : Tendsto (fun M : ℕ => 1 + 1 / (M : ℝ)) atTop (𝓝 1) := by
       simpa using (tendsto_const_nhds (x := (1 : ℝ))).add hinv
-    have hPowBound8 := hLin2.pow n
-    rw [one_pow] at hPowBound8
-    refine hPowBound8.congr' ?_
-    filter_upwards [hRealization] with M hM
-    have hMBound : (M : ℝ) ≠ 0 := by
+    have hTendstoPow := hTendsto25.pow n
+    rw [one_pow] at hTendstoPow
+    refine hTendstoPow.congr' ?_
+    filter_upwards [hEventuallyM] with M hM
+    have hMNeZero : (M : ℝ) ≠ 0 := by
       have : (1 : ℝ) ≤ M := by exact_mod_cast hM.2
       positivity
     congr 1
     field_simp
-  have hLow4 : Tendsto (fun M : ℕ => (1 + (1 - (n : ℝ)) * (1 / (M : ℝ))) ^ n) atTop (𝓝 1) := by
-    have hLin2 : Tendsto (fun M : ℕ => 1 + (1 - (n : ℝ)) * (1 / (M : ℝ))) atTop (𝓝 1) := by
+  have hTendstoLinearPow : Tendsto (fun M : ℕ => (1 + (1 - (n : ℝ)) * (1 / (M : ℝ))) ^ n) atTop (𝓝 1) := by
+    have hTendsto25 : Tendsto (fun M : ℕ => 1 + (1 - (n : ℝ)) * (1 / (M : ℝ))) atTop (𝓝 1) := by
       simpa using (tendsto_const_nhds (x := (1 : ℝ))).add (hinv.const_mul (1 - (n : ℝ)))
-    simpa using hLin2.pow n
-  have hChoose2 : Tendsto (fun M : ℕ => (n.factorial : ℝ) * M.choose n / (M : ℝ) ^ n) atTop (𝓝 1) := by
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hLow4 tendsto_const_nhds ?_ ?_
-    · filter_upwards [hRealization] with M hM
+    simpa using hTendsto25.pow n
+  have hTendstoChoose : Tendsto (fun M : ℕ => (n.factorial : ℝ) * M.choose n / (M : ℝ) ^ n) atTop (𝓝 1) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hTendstoLinearPow tendsto_const_nhds ?_ ?_
+    · filter_upwards [hEventuallyM] with M hM
       have hMPos : (0 : ℝ) < M := by exact_mod_cast hM.2
       have hfac : (0 : ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
       have key := Nat.pow_le_choose (α := ℝ) n M
@@ -50,7 +50,7 @@ theorem half_le_of_binomial_bounds {n : ℕ} {a d K : ℝ}
       rw [hbase, div_pow, le_div_iff₀ (by positivity)]
       rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
       nlinarith [pow_pos hMPos n]
-    · filter_upwards [hRealization] with M hM
+    · filter_upwards [hEventuallyM] with M hM
       have hMPos : (0 : ℝ) < M := by exact_mod_cast hM.2
       have hfac : (0 : ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
       have key := Nat.choose_le_pow_div (α := ℝ) n M
@@ -59,16 +59,16 @@ theorem half_le_of_binomial_bounds {n : ℕ} {a d K : ℝ}
       linarith
   have hsum : Tendsto (fun M : ℕ => (∑ j ∈ Finset.range n, (M.choose j : ℝ)) / (M : ℝ) ^ n)
       atTop (𝓝 0) := by
-    have hZeroTerm : Tendsto (fun M : ℕ => (n : ℝ) * (1 / (M : ℝ))) atTop (𝓝 0) := by
+    have hTendstoDivZero : Tendsto (fun M : ℕ => (n : ℝ) * (1 / (M : ℝ))) atTop (𝓝 0) := by
       simpa using hinv.const_mul (n : ℝ)
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hZeroTerm ?_ ?_
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hTendstoDivZero ?_ ?_
     · filter_upwards with M
       positivity
-    · filter_upwards [hRealization] with M hM
+    · filter_upwards [hEventuallyM] with M hM
       have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM.2
       have hMPos : (0 : ℝ) < M := by linarith
       rw [div_le_iff₀ (by positivity)]
-      have hPointwise : ∀ j ∈ Finset.range n, (M.choose j : ℝ) ≤ (M : ℝ) ^ n / M := by
+      have hChooseLePowDiv : ∀ j ∈ Finset.range n, (M.choose j : ℝ) ≤ (M : ℝ) ^ n / M := by
         intro j hj
         have hj' : j + 1 ≤ n := Finset.mem_range.1 hj
         have h1 : (M.choose j : ℝ) ≤ (M : ℝ) ^ j := by
@@ -82,21 +82,21 @@ theorem half_le_of_binomial_bounds {n : ℕ} {a d K : ℝ}
         rw [le_div_iff₀ hMPos]
         nlinarith
       calc ∑ j ∈ Finset.range n, (M.choose j : ℝ) ≤ ∑ _j ∈ Finset.range n, (M : ℝ) ^ n / M :=
-            Finset.sum_le_sum hPointwise
+            Finset.sum_le_sum hChooseLePowDiv
         _ = (n : ℝ) * (1 / (M : ℝ)) * (M : ℝ) ^ n := by
             rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
             ring
   have hlim : Tendsto (fun M : ℕ => (((M : ℝ) + 1) / M) ^ n * a -
       (n.factorial : ℝ) * M.choose n / (M : ℝ) ^ n * (d / 2) +
       K * ((∑ j ∈ Finset.range n, (M.choose j : ℝ)) / (M : ℝ) ^ n)) atTop (𝓝 (a - d / 2)) := by
-    have := ((hInd2.mul_const a).sub (hChoose2.mul_const (d / 2))).add (hsum.const_mul K)
+    have := ((hTendstoAddOneDivPow.mul_const a).sub (hTendstoChoose.mul_const (d / 2))).add (hsum.const_mul K)
     simpa using this
-  have hTermNonneg3 : ∀ᶠ M : ℕ in atTop, 0 ≤ (((M : ℝ) + 1) / M) ^ n * a -
+  have hEventuallyNonneg : ∀ᶠ M : ℕ in atTop, 0 ≤ (((M : ℝ) + 1) / M) ^ n * a -
       (n.factorial : ℝ) * M.choose n / (M : ℝ) ^ n * (d / 2) +
       K * ((∑ j ∈ Finset.range n, (M.choose j : ℝ)) / (M : ℝ) ^ n) := by
-    filter_upwards [hRealization] with M hM
+    filter_upwards [hEventuallyM] with M hM
     have hMPos : (0 : ℝ) < M := by exact_mod_cast hM.2
-    have hMAux6 : (0 : ℝ) < (M : ℝ) ^ n := by positivity
+    have hMPowPos : (0 : ℝ) < (M : ℝ) ^ n := by positivity
     have hM := h M hM.1
     have heq : (((M : ℝ) + 1) / M) ^ n * a -
         (n.factorial : ℝ) * M.choose n / (M : ℝ) ^ n * (d / 2) +
@@ -107,8 +107,8 @@ theorem half_le_of_binomial_bounds {n : ℕ} {a d K : ℝ}
       field_simp
       ring
     rw [heq]
-    exact div_nonneg (by linarith) hMAux6.le
-  have := ge_of_tendsto hlim hTermNonneg3
+    exact div_nonneg (by linarith) hMPowPos.le
+  have := ge_of_tendsto hlim hEventuallyNonneg
   linarith
 
 end ArithmeticCore.MilnorWood2.Normalization2.BinomialLimit

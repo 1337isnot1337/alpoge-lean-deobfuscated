@@ -62,25 +62,25 @@ theorem inverse_pair_log_norm_bounds {L : Type} [Field L] (τ : L →+* ℂ) {H 
     0 < ‖τ x‖ ∧ ‖τ y‖ = ‖τ x‖⁻¹ ∧ Real.log ‖τ x‖ ≤ H ∧ -Real.log ‖τ x‖ ≤ H := by
   have hx0 : x ≠ 0 := left_ne_zero_of_mul_eq_one hxy
   have hpos : 0 < ‖τ x‖ := norm_pos_iff.mpr ((map_ne_zero τ).mpr hx0)
-  have hProdBound : ‖τ x‖ * ‖τ y‖ = 1 := by rw [← norm_mul, ← map_mul, hxy, map_one, norm_one]
-  have hinv : ‖τ y‖ = ‖τ x‖⁻¹ := eq_inv_of_mul_eq_one_right hProdBound
+  have hNormMulOne : ‖τ x‖ * ‖τ y‖ = 1 := by rw [← norm_mul, ← map_mul, hxy, map_one, norm_one]
+  have hinv : ‖τ y‖ = ‖τ x‖⁻¹ := eq_inv_of_mul_eq_one_right hNormMulOne
   refine ⟨hpos, hinv, (Real.log_le_iff_le_exp hpos).mpr hx, ?_⟩
   rw [← Real.log_inv, ← hinv]
   exact (Real.log_le_iff_le_exp (by rw [hinv]; positivity)).mpr hy
 
 theorem archimedean_scaling_of_rounding : ArchimedeanScalingReduction := by
   intro hR Φ s W D₀ l L _ _ x inv ξ φ τ H hW hH hx
-  obtain ⟨hN1, hExpUpper, hNAux15⟩ := exp_ceiling_bounds hH
+  obtain ⟨hN1, hNLt, hNSize⟩ := exp_ceiling_bounds hH
   obtain ⟨hM2, hMaxLtN, hSizeBound⟩ := exp_step_successor_bounds hH hW
   have hNPos : (0 : ℝ) < expCeiling H := by exact_mod_cast (by omega : 0 < expCeiling H)
-  have hMPos : (0 : ℝ) < expStepSuccessor H W := by exact_mod_cast (by omega : 0 < expStepSuccessor H W)
+  have hStepPos : (0 : ℝ) < expStepSuccessor H W := by exact_mod_cast (by omega : 0 < expStepSuccessor H W)
   have hWr : (0 : ℝ) < W := by exact_mod_cast hW
-  have hLamBound : H < W * Real.log (expStepSuccessor H W) := by
+  have hHLtLog : H < W * Real.log (expStepSuccessor H W) := by
     have := (div_lt_iff₀ hWr).mp hMaxLtN; linarith
-  have hHMem2 : H / W ≤ H := div_le_self hH (by exact_mod_cast hW)
+  have hDivLe : H / W ≤ H := div_le_self hH (by exact_mod_cast hW)
   have hb := fun a => inverse_pair_log_norm_bounds τ (hx a).1 (hx a).2 (hx (inv a)).2
   choose e he using fun i => hR (-Real.log ‖τ (x (ξ i))‖) (Real.log (expStepSuccessor H W)) H W hW
-    (abs_le.mpr ⟨by linarith [(hb (ξ i)).2.2.1], by linarith [(hb (ξ i)).2.2.2]⟩) hLamBound
+    (abs_le.mpr ⟨by linarith [(hb (ξ i)).2.2.1], by linarith [(hb (ξ i)).2.2.2]⟩) hHLtLog
   have key : ∀ (k : ℤ) (z : L), ‖τ ((((expStepSuccessor H W : ℚ)⁻¹ : ℚ) : L) ^ k * z)‖ =
       ((expStepSuccessor H W : ℝ)⁻¹) ^ k * ‖τ z‖ := by
     intro k z; rw [map_mul, map_zpow₀, norm_mul, norm_zpow, norm_map_inv_nat_cast]
@@ -94,7 +94,7 @@ theorem archimedean_scaling_of_rounding : ArchimedeanScalingReduction := by
   · rw [log_height_inv_nat_cast hN1]; linarith
   · intro a
     rw [map_mul, norm_mul, norm_map_inv_nat_cast, inv_mul_le_iff₀ hNPos, mul_one]
-    exact (hx a).2.trans hExpUpper
+    exact (hx a).2.trans hNLt
   · rw [norm_map_inv_nat_cast]; exact inv_le_one_of_one_le₀ (by exact_mod_cast hN1)
   · rw [norm_map_inv_nat_cast]; exact inv_le_one_of_one_le₀ (by exact_mod_cast (by omega : 1 ≤ expStepSuccessor H W))
   · intro i
@@ -115,7 +115,7 @@ theorem archimedean_scaling_of_rounding : ArchimedeanScalingReduction := by
       Real.log_div (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
       Real.log_pow, Real.log_pow, Real.log_pow, Real.log_inv, Real.log_inv]
     have h1 : (D₀ : ℝ) * Real.log (expCeiling H) ≤ D₀ * (H + 1) :=
-      mul_le_mul_of_nonneg_left hNAux15 (Nat.cast_nonneg _)
+      mul_le_mul_of_nonneg_left hNSize (Nat.cast_nonneg _)
     have h2 : (W : ℝ) * Real.log (expStepSuccessor H W) ≤ H + W := by
       have := mul_le_mul_of_nonneg_left hSizeBound hWr.le
       rwa [mul_add, mul_div_cancel₀ _ hWr.ne', mul_one] at this

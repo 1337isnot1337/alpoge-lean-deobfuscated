@@ -6,7 +6,7 @@ bounds, Bézout estimates, and valuation loss properties for homogeneous binary 
 import P.Arithmetic.B.BinaryFormShearSubstitution
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open MvPolynomial NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.F
 
 def ProjectiveHeightFormula : Prop := ∀ (F : Type) [Field F] [NumberField F] (x y : 𝓞 F), y ≠ 0 →
@@ -51,9 +51,9 @@ def SeparableBezoutHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F
     (B' : ℝ),
   1 ≤ q → f.natDegree = q → (f.map (algebraMap (𝓞 F) F)).Separable → 0 ≤ B' →
       (∀ i, logHouse (f.coeff i) ≤ B') →
-    ∃ (Target2 : 𝓞 F) (u w : Polynomial (𝓞 F)), Target2 ≠ 0 ∧ u * f + w * Polynomial.derivative f =
-        Polynomial.C Target2 ∧
-      logHouse Target2 ≤ 8 * q ^ 2 * (B' + 1)
+    ∃ (disc2 : 𝓞 F) (u w : Polynomial (𝓞 F)), disc2 ≠ 0 ∧ u * f + w * Polynomial.derivative f =
+        Polynomial.C disc2 ∧
+      logHouse disc2 ≤ 8 * q ^ 2 * (B' + 1)
 
 def EvaluationRadicalBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (q : ℕ)
     (G : MvPolynomial (Fin 2) (𝓞 F))
@@ -80,4 +80,4 @@ def ProjectiveHeightFromQuotientFormula : Prop := HeightNormFormula → Projecti
 def SquarefreeShearFromIdentities : Prop := ShearIdentities → ShearPreservesSquarefree
 def ShearLossFromIdentities : Prop := ShearIdentities → ShearLossInvariance
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3

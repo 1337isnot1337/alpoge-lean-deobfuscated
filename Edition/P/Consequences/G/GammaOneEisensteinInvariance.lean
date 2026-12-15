@@ -158,13 +158,13 @@ theorem eq_smul_bottomRow_of_vecMul_zero (σ : SL(2, ℤ)) (v : Fin 2 → ℤ)
     (h : (v ᵥ* (σ : Matrix (Fin 2) (Fin 2) ℤ)) 0 = 0) :
     v = (v ᵥ* (σ : Matrix (Fin 2) (Fin 2) ℤ)) 1 • bottomRowVector σ := by
   simp only [Matrix.vecMul, dotProduct, Fin.sum_univ_two] at h ⊢
-  have hDetAux4 := sl2_det_eq_one σ
+  have hCongr9 := sl2_det_eq_one σ
   ext i
   fin_cases i
   · simp [bottomRowVector]
-    linear_combination σ 1 1 * h - v 0 * hDetAux4
+    linear_combination σ 1 1 * h - v 0 * hCongr9
   · simp [bottomRowVector]
-    linear_combination -(σ 0 1) * h - v 1 * hDetAux4
+    linear_combination -(σ 0 1) * h - v 1 * hCongr9
 
 theorem two_le_cuspLimit_of_modEq (M : ℕ) (σ : SL(2, ℤ)) (h : σ 1 0 ≡ 1 [ZMOD M] ∨ σ 1 0 ≡ -1 [ZMOD M]) :
     2 ≤ transformedLimitSum M σ := by
@@ -179,10 +179,10 @@ theorem two_le_cuspLimit_of_modEq (M : ℕ) (σ : SL(2, ℤ)) (h : σ 1 0 ≡ 1 
     have h0 := congrArg (fun x : PlusMinusOneVectors M => x.1 0) hpq
     have h1 := congrArg (fun x : PlusMinusOneVectors M => x.1 1) hpq
     simp only [bottomRowVector, Pi.neg_apply, Matrix.cons_val_zero, Matrix.cons_val_one] at h0 h1
-    have hAux2 : σ 1 0 = 0 := by omega
-    have hZeroAux : σ 0 0 = 0 := by omega
+    have hSigma10 : σ 1 0 = 0 := by omega
+    have hSigma00 : σ 0 0 = 0 := by omega
     have := sl2_det_eq_one σ
-    rw [hAux2, hZeroAux] at this
+    rw [hSigma10, hSigma00] at this
     simp at this
   have hsum := (summable_limitSummand M σ).sum_le_tsum {⟨bottomRowVector σ, hu⟩, ⟨-bottomRowVector σ, hWitness⟩}
     (fun _ _ => limitSummand_nonneg _)
@@ -208,7 +208,7 @@ theorem hasSum_inv_int_pow_four :
     funext n
     push_cast
     ring
-  have hNegEq : (fun n : ℕ => (((-((n : ℤ) + 1) : ℤ) : ℝ) ^ 4)⁻¹) =
+  have hFunEq : (fun n : ℕ => (((-((n : ℤ) + 1) : ℤ) : ℝ) ^ 4)⁻¹) =
       fun n : ℕ => (((n : ℝ) + 1) ^ 4)⁻¹ := by
     funext n
     push_cast
@@ -218,7 +218,7 @@ theorem hasSum_inv_int_pow_four :
     rw [heAux16]
     exact h'
   have hneg : HasSum (fun n : ℕ => (((-((n : ℤ) + 1) : ℤ) : ℝ) ^ 4)⁻¹) (π ^ 4 / 90) := by
-    rw [hNegEq]
+    rw [hFunEq]
     exact h'
   convert HasSum.of_add_one_of_neg_add_one (f := fun t : ℤ => ((t : ℝ) ^ 4)⁻¹) hpos hneg using 1
   simp
@@ -252,43 +252,43 @@ theorem cuspLimit_lt_two_of_not_modEq (M : ℕ) (σ : SL(2, ℤ))
     · exact absurd rfl hWitness
   have h2 : ∑' v, F v = ∑' t : ℤ, F (t • bottomRowVector σ) := (hinj.tsum_eq hsupp).symm
   set k : ℤ → ℝ := fun t => ((t : ℝ) ^ 4)⁻¹ with hk
-  have hEqOn : Summable k := hasSum_inv_int_pow_four.summable
-  set k1_2 : ℤ → ℝ := fun t => if t = 1 then 0 else k t with hkBound5
-  set k2 : ℤ → ℝ := fun t => if t = -1 then 0 else k1_2 t with hkBound6
-  have hSummableAux2 : Summable k1_2 := hEqOn.of_nonneg_of_le (fun t => by simp only [hkBound5, hk]; split_ifs <;> positivity)
-    (fun t => by simp only [hkBound5, hk]; split_ifs <;> first | positivity | exact le_rfl)
-  have hSummableShift2 : Summable k2 := hSummableAux2.of_nonneg_of_le
-    (fun t => by simp only [hkBound6, hkBound5, hk]; split_ifs <;> positivity)
-    (fun t => by simp only [hkBound6, hkBound5, hk]; split_ifs <;> first | positivity | exact le_rfl)
-  have hPointwise : ∀ t : ℤ, F (t • bottomRowVector σ) ≤ k2 t := by
+  have hkSummable : Summable k := hasSum_inv_int_pow_four.summable
+  set kDropOne : ℤ → ℝ := fun t => if t = 1 then 0 else k t with hfDef6
+  set kDropBoth : ℤ → ℝ := fun t => if t = -1 then 0 else kDropOne t with hgDef8
+  have hSummableAux2 : Summable kDropOne := hkSummable.of_nonneg_of_le (fun t => by simp only [hfDef6, hk]; split_ifs <;> positivity)
+    (fun t => by simp only [hfDef6, hk]; split_ifs <;> first | positivity | exact le_rfl)
+  have hSummableShift2 : Summable kDropBoth := hSummableAux2.of_nonneg_of_le
+    (fun t => by simp only [hgDef8, hfDef6, hk]; split_ifs <;> positivity)
+    (fun t => by simp only [hgDef8, hfDef6, hk]; split_ifs <;> first | positivity | exact le_rfl)
+  have hFBound : ∀ t : ℤ, F (t • bottomRowVector σ) ≤ kDropBoth t := by
     intro t
     rw [hF, Set.indicator_apply]
     split_ifs with hmem
     · rw [smul_bottomRow_vecMul, limitSummand_zero_left]
       simp only [Set.mem_ofPred_eq, Pi.smul_apply, bottomRowVector, Matrix.cons_val_zero,
         smul_eq_mul] at hmem
-      simp only [hkBound6, hkBound5, hk]
-      split_ifs with htLower hSq
-      · subst htLower
+      simp only [hgDef8, hfDef6, hk]
+      split_ifs with hSignEq2 hSq
+      · subst hSignEq2
         rw [neg_one_mul, neg_neg] at hmem
         exact absurd hmem h
       · subst hSq
         rw [one_mul, neg_modEq_one_or_neg_iff] at hmem
         exact absurd hmem h
       · exact le_rfl
-    · simp only [hkBound6, hkBound5, hk]
+    · simp only [hgDef8, hfDef6, hk]
       split_ifs <;> positivity
   have hFs : Summable fun t : ℤ => F (t • bottomRowVector σ) := hSummableShift2.of_nonneg_of_le
-    (fun t => Set.indicator_nonneg (fun _ _ => limitSummand_nonneg _) _) hPointwise
-  have hle : transformedLimitSum M σ ≤ ∑' t, k2 t := by
+    (fun t => Set.indicator_nonneg (fun _ _ => limitSummand_nonneg _) _) hFBound
+  have hle : transformedLimitSum M σ ≤ ∑' t, kDropBoth t := by
     rw [h1, h2]
-    exact hFs.tsum_le_tsum hPointwise hSummableShift2
-  have e1 := hEqOn.tsum_eq_add_tsum_ite 1
+    exact hFs.tsum_le_tsum hFBound hSummableShift2
+  have e1 := hkSummable.tsum_eq_add_tsum_ite 1
   have e2 := hSummableAux2.tsum_eq_add_tsum_ite (-1)
   have hkOne : k 1 = 1 := by simp [hk]
-  have hAuxNegOne : k1_2 (-1) = 1 := by norm_num [hkBound5, hk]
-  have hAuxEq8 : (fun n => if n = (1 : ℤ) then 0 else k n) = k1_2 := rfl
-  have hShiftEq9 : (fun n => if n = (-1 : ℤ) then 0 else k1_2 n) = k2 := rfl
+  have hAuxNegOne : kDropOne (-1) = 1 := by norm_num [hfDef6, hk]
+  have hAuxEq8 : (fun n => if n = (1 : ℤ) then 0 else k n) = kDropOne := rfl
+  have hShiftEq9 : (fun n => if n = (-1 : ℤ) then 0 else kDropOne n) = kDropBoth := rfl
   rw [hAuxEq8] at e1
   rw [hShiftEq9] at e2
   rw [hasSum_inv_int_pow_four.tsum_eq, hkOne] at e1
@@ -345,28 +345,28 @@ theorem gamma1_iff_eisenstein_invariant : GammaOneEisensteinCharacterization := 
       have h1 := tendsto_slash_cusp M (γ * σ)
       rw [SlashAction.slash_mul, hγ] at h1
       exact_mod_cast tendsto_nhds_unique h1 (tendsto_slash_cusp M σ)
-    have hAction4 : ∀ d : ℤ,
+    have hResidue : ∀ d : ℤ,
         γ 1 0 * d + γ 1 1 ≡ 1 [ZMOD M] ∨ γ 1 0 * d + γ 1 1 ≡ -1 [ZMOD M] := by
       intro d
       let σ : SL(2, ℤ) := ⟨!![d, -1; 1, 0], by simp [Matrix.det_fin_two]⟩
       have hσ : σ 1 0 = 1 := by simp [σ]
       have h2 : 2 ≤ transformedLimitSum M σ := two_le_cuspLimit_of_modEq M σ (Or.inl (by rw [hσ]))
-      have hEntryEq2 : (γ * σ) 1 0 = γ 1 0 * d + γ 1 1 := by
+      have hMulEntry : (γ * σ) 1 0 = γ 1 0 * d + γ 1 1 := by
         rw [Matrix.SpecialLinearGroup.coe_mul]
         simp [σ, Matrix.mul_apply, Fin.sum_univ_two]
       by_contra hNonzero
-      rw [← hEntryEq2] at hNonzero
+      rw [← hMulEntry] at hNonzero
       have := cuspLimit_lt_two_of_not_modEq M (γ * σ) hNonzero
       rw [key] at this
       linarith
-    have hA := hAction4 0
-    have hB := hAction4 1
-    have hC := hAction4 2
+    have hA := hResidue 0
+    have hB := hResidue 1
+    have hC := hResidue 2
     rw [modEq_one_or_neg_iff_zmod] at hA hB hC
     push_cast at hA hB hC
     simp only [mul_zero, zero_add, mul_one] at hA hB
-    have hDetAux4 := congrArg (Int.cast : ℤ → ZMod M) (sl2_det_eq_one γ)
-    push_cast at hDetAux4
+    have hCongr9 := congrArg (Int.cast : ℤ → ZMod M) (sl2_det_eq_one γ)
+    push_cast at hCongr9
     have h2 : (2 : ZMod M) ≠ 0 := by
       have : ((2 : ℕ) : ZMod M) ≠ 0 := by
         rw [Ne, ZMod.natCast_eq_zero_iff]
@@ -392,9 +392,9 @@ theorem gamma1_iff_eisenstein_invariant : GammaOneEisensteinCharacterization := 
       | skip
     all_goals
       have hc : (γ 1 0 : ZMod M) = 0 := by linear_combination hB - hA
-    · exact Or.inl ⟨by linear_combination hDetAux4 - (γ 0 0 : ZMod M) * hA + (γ 0 1 : ZMod M) * hc,
+    · exact Or.inl ⟨by linear_combination hCongr9 - (γ 0 0 : ZMod M) * hA + (γ 0 1 : ZMod M) * hc,
         hA, hc⟩
-    · exact Or.inr ⟨by linear_combination hDetAux4 - (γ 0 0 : ZMod M) * hA + (γ 0 1 : ZMod M) * hc,
+    · exact Or.inr ⟨by linear_combination hCongr9 - (γ 0 0 : ZMod M) * hA + (γ 0 1 : ZMod M) * hc,
         by linear_combination -hA, by linear_combination -hc⟩
   · intro hγ
     funext τ

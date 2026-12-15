@@ -103,17 +103,17 @@ theorem abs_derivation_combination_le_sq [Fintype J] {v : AbsoluteValue L ℝ} (
     | zero => simp
     | add x y _ _ p q => rw [dotProduct_add, p, q, add_zero]
     | smul g x h p => rw [dotProduct_smul, p, smul_zero]
-  have ten_pow_eight_le_T : 0 < v (algebraMap E L t) := v.pos ((map_ne_zero _).2 t0)
-  have h6 := h5 _ (change_of_derivations_mem_wordSpan θ ζ c h1 _ (algebraMap E L t)⁻¹ m I)
-  rw [dotProduct_sub, sub_eq_zero, dotProduct_sum] at h6
-  simp only [dotProduct_smul, h3, smul_eq_mul, mul_assoc, ← Finset.mul_sum] at h6
-  have h7 := congrArg v h6
-  rw [v.map_mul, map_inv₀, eq_inv_mul_iff_mul_eq₀ ten_pow_eight_le_T.ne'] at h7
+  have hValPos : 0 < v (algebraMap E L t) := v.pos ((map_ne_zero _).2 t0)
+  have hBound := h5 _ (change_of_derivations_mem_wordSpan θ ζ c h1 _ (algebraMap E L t)⁻¹ m I)
+  rw [dotProduct_sub, sub_eq_zero, dotProduct_sum] at hBound
+  simp only [dotProduct_smul, h3, smul_eq_mul, mul_assoc, ← Finset.mul_sum] at hBound
+  have h7 := congrArg v hBound
+  rw [v.map_mul, map_inv₀, eq_inv_mul_iff_mul_eq₀ hValPos.ne'] at h7
   rw [← h7, sq]
-  refine mul_le_mul_of_nonneg_left (abs_sum_le_of_nonarch hNonarch3 ten_pow_eight_le_T.le fun j => ?_) ten_pow_eight_le_T.le
+  refine mul_le_mul_of_nonneg_left (abs_sum_le_of_nonarch hNonarch3 hValPos.le fun j => ?_) hValPos.le
   rw [v.map_mul]
   refine (mul_le_of_le_one_right (v.nonneg _) (h4 _ _ (F.mul_mem (F.inv_mem (sub t)) (sub (b j))) ?_).2).trans (ha j)
-  rw [v.map_mul, map_inv₀, inv_mul_le_iff₀ ten_pow_eight_le_T, mul_one]
+  rw [v.map_mul, map_inv₀, inv_mul_le_iff₀ hValPos, mul_one]
   exact hb j
 
 omit [Algebra k L] in
@@ -143,11 +143,11 @@ theorem abs_derivation_combination_le_sup_pow [Fintype J] {v : AbsoluteValue L �
       ((⨆ i, v (algebraMap E L (y i))) ^ N) ^ 2 := by
   obtain ⟨i, e⟩ := exists_eq_ciSup_of_finite (f := fun i => v (algebraMap E L (y i)))
   have le := fun i => le_ciSup (f := fun i => v (algebraMap E L (y i))) (Set.finite_range _).bddAbove i
-  have prodB := zero_le_one.trans h1
+  have hOneNonneg := zero_le_one.trans h1
   have e' : v (algebraMap E L (y i ^ N)) = (⨆ i, v (algebraMap E L (y i))) ^ N := by rw [map_pow, map_pow, ← e]
   rw [← e']
-  refine abs_derivation_combination_le_sq hNonarch3 F ξ sub keep η c hc hCoeffExist a b _ (pow_ne_zero _ fun q => ?_) (fun j => (scale2 hNonarch3 hk _ prodB le (hab j).1).trans_eq e'.symm)
-    (fun j => (scale2 hNonarch3 hk _ prodB le (hab j).2).trans_eq e'.symm) m hFoldZero2 I
+  refine abs_derivation_combination_le_sq hNonarch3 F ξ sub keep η c hc hCoeffExist a b _ (pow_ne_zero _ fun q => ?_) (fun j => (scale2 hNonarch3 hk _ hOneNonneg le (hab j).1).trans_eq e'.symm)
+    (fun j => (scale2 hNonarch3 hk _ hOneNonneg le (hab j).2).trans_eq e'.symm) m hFoldZero2 I
   have := h1.trans_eq e.symm
   rw [q, map_zero, map_zero] at this
   exact absurd this (by norm_num)

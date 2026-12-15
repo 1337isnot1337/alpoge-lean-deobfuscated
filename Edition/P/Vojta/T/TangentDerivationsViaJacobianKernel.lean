@@ -34,7 +34,7 @@ theorem sum_derivation_mul_aeval_pderiv_eq_zero {σ ν K : Type} [Fintype σ] [D
 
 theorem deriv_inr_eq_zero_of_inl_eq_zero {σ ν K : Type} [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] [Field K]
     [CharZero K] {ρ : ν → MvPolynomial (σ ⊕ ν) ℤ} {x : σ ⊕ ν → K} (hρ : ∀ i, aeval x (ρ i) = 0)
-    (hDetAux4 : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).det ≠ 0) (D : Derivation ℚ K K)
+    (hDetNe72 : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).det ≠ 0) (D : Derivation ℚ K K)
     (hD : ∀ t, D (x (.inl t)) = 0) (j : ν) : D (x (.inr j)) = 0 := by
   have hWitness : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).mulVec (fun j => D (x (.inr j))) = 0 := by
     funext i
@@ -42,15 +42,15 @@ theorem deriv_inr_eq_zero_of_inl_eq_zero {σ ν K : Type} [Fintype σ] [Decidabl
     rw [Fintype.sum_sum_type] at h
     simp only [hD, zero_mul, Finset.sum_const_zero, zero_add] at h
     simpa [Matrix.mulVec, dotProduct, mul_comm] using h
-  exact congrFun (Matrix.eq_zero_of_mulVec_eq_zero hDetAux4 hWitness) j
+  exact congrFun (Matrix.eq_zero_of_mulVec_eq_zero hDetNe72 hWitness) j
 
 theorem is_transcendence_basis_over_bot {K ι : Type} [Field K] [CharZero K] {v : ι → K}
     (hWitness : IsTranscendenceBasis ℚ v) : IsTranscendenceBasis (⊥ : IntermediateField ℚ K) v :=
   (Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ (⊥ : IntermediateField ℚ K)).mp hWitness
 
-theorem transcendence_basis_of_jacobian_ne (hDual3 : DualDerivationsExist) {σ ν K : Type} [Fintype σ] [DecidableEq σ] [Fintype ν]
+theorem transcendence_basis_of_jacobian_ne (hDerivExists : DualDerivationsExist) {σ ν K : Type} [Fintype σ] [DecidableEq σ] [Fintype ν]
     [DecidableEq ν] [Field K] [CharZero K] {ρ : ν → MvPolynomial (σ ⊕ ν) ℤ} {x : σ ⊕ ν → K} (hgen : gen x = ⊤)
-    (hρ : ∀ i, aeval x (ρ i) = 0) (hDetAux4 : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).det ≠ 0)
+    (hρ : ∀ i, aeval x (ρ i) = 0) (hDetNe72 : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).det ≠ 0)
     (hind : AlgebraicIndependent ℚ (x ∘ .inl)) : IsTranscendenceBasis ℚ (x ∘ .inl) := by
   have halg : Algebra.IsAlgebraic (Algebra.adjoin ℚ (Set.range x)) K := by
     refine IntermediateField.isAlgebraic_adjoin_iff_top.mp ⟨fun z => ?_⟩
@@ -58,19 +58,19 @@ theorem transcendence_basis_of_jacobian_ne (hDual3 : DualDerivationsExist) {σ �
       rw [show IntermediateField.adjoin ℚ (Set.range x) = ⊤ from hgen]
       exact IntermediateField.mem_top
     exact isAlgebraic_algebraMap (⟨z, hz⟩ : IntermediateField.adjoin ℚ (Set.range x))
-  obtain ⟨u, hsu, hut, hu⟩ := exists_isTranscendenceBasis_between (R := ℚ) (Set.range (x ∘ .inl))
+  obtain ⟨u, huSub, hut, hu⟩ := exists_isTranscendenceBasis_between (R := ℚ) (Set.range (x ∘ .inl))
     (Set.range x) (Set.range_comp_subset_range _ _) hind.to_subtype_range
   have : Fintype u := ((Set.finite_range x).subset hut).fintype
   let e := (Fintype.equivFin u).symm
-  obtain ⟨D, -, hDT⟩ := hDual3 K ⊥ _ _ (is_transcendence_basis_over_bot (hu.comp_equiv e))
+  obtain ⟨D, -, hDerivSpec9⟩ := hDerivExists K ⊥ _ _ (is_transcendence_basis_over_bot (hu.comp_equiv e))
   have hus : u ⊆ Set.range (x ∘ .inl) := by
     intro z hz
     by_contra hzs
     set i := e.symm ⟨z, hz⟩
     have h0 : ∀ t, D i (x (.inl t)) = 0 := by
       intro t
-      have hm : x (.inl t) ∈ u := hsu ⟨t, rfl⟩
-      have h := hDT i (e.symm ⟨_, hm⟩)
+      have hm : x (.inl t) ∈ u := huSub ⟨t, rfl⟩
+      have h := hDerivSpec9 i (e.symm ⟨_, hm⟩)
       simp only [Function.comp_apply, Equiv.apply_symm_apply] at h
       rw [h, ite_eq_right_iff]
       intro hij
@@ -79,42 +79,42 @@ theorem transcendence_basis_of_jacobian_ne (hDual3 : DualDerivationsExist) {σ �
     have hl : D i (x l) = 0 := by
       cases l with
       | inl t => exact h0 t
-      | inr j => exact deriv_inr_eq_zero_of_inl_eq_zero hρ hDetAux4 (D i) h0 j
-    have h1 := hDT i i
+      | inr j => exact deriv_inr_eq_zero_of_inl_eq_zero hρ hDetNe72 (D i) h0 j
+    have h1 := hDerivSpec9 i i
     simp only [Function.comp_apply, i, Equiv.apply_symm_apply, ite_true] at h1
     exact zero_ne_one (hl.symm.trans h1)
   have hb := hu.isAlgebraic
-  rw [Subtype.range_coe, Set.Subset.antisymm hus hsu] at hb
+  rw [Subtype.range_coe, Set.Subset.antisymm hus huSub] at hb
   exact isTranscendenceBasis_iff_algebraicIndependent_isAlgebraic.mpr ⟨hind, hb⟩
 
 end TangentBasisOfDualDerivations
 
 open TangentBasisOfDualDerivations in
 theorem tangent_basis_of_dual_derivations : TangentBasisOfDualDerivations := by
-  intro hDual3 hFiber σ ν K _ _ _ _ _ _ ρ x hgen hρ hDetAux4 hind
-  have htBound5 := is_transcendence_basis_over_bot (transcendence_basis_of_jacobian_ne hDual3 hgen hρ hDetAux4 hind)
+  intro hDerivExists sizeParam σ ν K _ _ _ _ _ _ ρ x hgen hρ hDetNe72 hind
+  have hMain := is_transcendence_basis_over_bot (transcendence_basis_of_jacobian_ne hDerivExists hgen hρ hDetNe72 hind)
   let e := (Fintype.equivFin σ).symm
-  obtain ⟨D, -, hDT⟩ := hDual3 K ⊥ _ _ (htBound5.comp_equiv e)
+  obtain ⟨D, -, hDerivSpec9⟩ := hDerivExists K ⊥ _ _ (hMain.comp_equiv e)
   let φ : Derivation ℚ K K →ₗ[K] σ → K :=
     { toFun := fun d t => d (x (.inl t))
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   have hinj : Function.Injective φ := by
-    refine (injective_iff_map_eq_zero φ).mpr fun d hd => hFiber K ⊥ K _ _ htBound5 d ?_ fun t => congrFun hd t
+    refine (injective_iff_map_eq_zero φ).mpr fun d hd => sizeParam K ⊥ K _ _ hMain d ?_ fun t => congrFun hd t
     intro z hz
     obtain ⟨q, rfl⟩ := IntermediateField.mem_bot.mp hz
     exact d.map_algebraMap q
   have hsurj : Function.Surjective φ := by
     intro f
     refine ⟨∑ t, f t • D (e.symm t), funext fun s => ?_⟩
-    have h := fun t => hDT (e.symm t) (e.symm s)
+    have h := fun t => hDerivSpec9 (e.symm t) (e.symm s)
     simp only [Function.comp_apply, Equiv.apply_symm_apply, e.symm.injective.eq_iff] at h
     simp [φ, h]
   let b := Basis.ofEquivFun (LinearEquiv.ofBijective φ ⟨hinj, hsurj⟩)
   have hb : ∀ s, φ (b s) = Pi.single s 1 := fun s => by
     simp only [b, Basis.coe_ofEquivFun]
     exact (LinearEquiv.ofBijective φ ⟨hinj, hsurj⟩).apply_symm_apply _
-  refine ⟨b, hρ, hDetAux4, fun s t => ?_, fun s i => sum_derivation_mul_aeval_pderiv_eq_zero hρ (b s) i⟩
+  refine ⟨b, hρ, hDetNe72, fun s t => ?_, fun s i => sum_derivation_mul_aeval_pderiv_eq_zero hρ (b s) i⟩
   have h := congrFun (hb s) t
   simp only [φ, LinearMap.coe_mk, AddHom.coe_mk, Pi.single_apply] at h
   simpa only [eq_comm] using h

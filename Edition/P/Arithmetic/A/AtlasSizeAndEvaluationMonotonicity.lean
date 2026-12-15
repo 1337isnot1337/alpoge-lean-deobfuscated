@@ -53,13 +53,13 @@ theorem val_inv_of_alg_of_size_ne_zero {G : ℕ → ℕ} (hG : Good G) (hS : Siz
     c ∈ z.A ∧ c⁻¹ ∈ z.A ∧ z.val c⁻¹ = (z.val c)⁻¹ ∧ z.val c ≠ 0 := by
   have hci : AlgOfSize2 (G g) y c⁻¹ :=
     ((hS.1 ⟨K, Fin n, y, hy⟩ g c c hc hc).2.2.2.1 :)
-  have hExpFactor : c ∈ z.A := hz c (alg_of_size_mono2 ((Nat.le_succ g).trans (succ_le_growth4 hG g)) hc)
-  have hcAux13 : c⁻¹ ∈ z.A := hz _ hci
+  have hCMem : c ∈ z.A := hz c (alg_of_size_mono2 ((Nat.le_succ g).trans (succ_le_growth4 hG g)) hc)
+  have hInvMem : c⁻¹ ∈ z.A := hz _ hci
   have h1 : z.val c * z.val c⁻¹ = 1 := by
-    rw [← mem_and_val_mul z hExpFactor hcAux13, mul_inv_cancel₀ h0]
+    rw [← mem_and_val_mul z hCMem hInvMem, mul_inv_cancel₀ h0]
     rw [val_eq_of_mem8 z (one_mem _)]
     exact map_one z.φ
-  exact ⟨hExpFactor, hcAux13, (inv_eq_of_mul_eq_one_right h1).symm, left_ne_zero_of_mul_eq_one h1⟩
+  exact ⟨hCMem, hInvMem, (inv_eq_of_mul_eq_one_right h1).symm, left_ne_zero_of_mul_eq_one h1⟩
 
 theorem alg_of_size_div_and_mul {G : ℕ → ℕ} (hG : Good G) (hS : Size2.BoxEstimates G) {n : ℕ} {K : Type} [Field K] [CharZero K]
     {y : Fin n → K} (hy : AlgebraicIndependent ℚ y) {g : ℕ} {κ φ h : K} (hκ : AlgOfSize2 g y κ)
@@ -67,11 +67,11 @@ theorem alg_of_size_div_and_mul {G : ℕ → ℕ} (hG : Good G) (hS : Size2.BoxE
     AlgOfSize2 (G (G g)) y (κ / φ) ∧ AlgOfSize2 (G (G (G g))) y (κ / φ * h) := by
   let E : IndependentParameterField := ⟨K, Fin n, y, hy⟩
   have hg : g ≤ G g := (Nat.le_succ g).trans (succ_le_growth4 hG g)
-  have hgGrowth : G g ≤ G (G g) := (Nat.le_succ _).trans (succ_le_growth4 hG _)
-  have hVanish4 : AlgOfSize2 (G g) y φ⁻¹ := ((hS.1 E g φ φ hφ hφ).2.2.2.1 :)
-  have hDivEq2 : AlgOfSize2 (G (G g)) y (κ / φ) := by
+  have hGLeGG : G g ≤ G (G g) := (Nat.le_succ _).trans (succ_le_growth4 hG _)
+  have hInvAlg : AlgOfSize2 (G g) y φ⁻¹ := ((hS.1 E g φ φ hφ hφ).2.2.2.1 :)
+  have hDivAlg : AlgOfSize2 (G (G g)) y (κ / φ) := by
     rw [div_eq_mul_inv]
-    exact ((hS.1 E (G g) κ φ⁻¹ (alg_of_size_mono2 hg hκ) hVanish4).2.1 :)
-  exact ⟨hDivEq2, ((hS.1 E (G (G g)) (κ / φ) h hDivEq2 (alg_of_size_mono2 (hg.trans hgGrowth) hh)).2.1 :)⟩
+    exact ((hS.1 E (G g) κ φ⁻¹ (alg_of_size_mono2 hg hκ) hInvAlg).2.1 :)
+  exact ⟨hDivAlg, ((hS.1 E (G (G g)) (κ / φ) h hDivAlg (alg_of_size_mono2 (hg.trans hGLeGG) hh)).2.1 :)⟩
 
 end ArithmeticCore.Complete2.AtlasInequalityTransfer

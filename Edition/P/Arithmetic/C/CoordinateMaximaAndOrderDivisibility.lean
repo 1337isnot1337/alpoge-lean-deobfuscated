@@ -64,7 +64,7 @@ theorem SquareStepGraph.dvd_order_of_not_mem_reduction_defect {B : Set F} {T : (
     (k : ℤ) (P : (Σ x, (C.S x).Dir) → Prop)
     (keep : ∀ e e', C.Edge e e' → C.height e'.1 < C.height e.1 → P e → ∀ d, P ⟨e'.1, d⟩)
     (local_block_bounds_and_orders : ∀ e, P e → (∃ e', C.Edge e e') ∨ k ∣ secondaryOrder ((C.S e.1).w e.2 g)) (x : C.V) :
-    ∀ d, d ∉ C.reductionDefect x → P ⟨x, d⟩ → k ∣ secondaryOrder ((C.S x).w d g) := by
+    ∀ d, d ∉ C.excludedDirs x → P ⟨x, d⟩ → k ∣ secondaryOrder ((C.S x).w d g) := by
   induction' hn : C.height x using Nat.strong_induction_on with n ih generalizing x
   intro d hd hp
   refine (local_block_bounds_and_orders _ hp).elim (fun ⟨⟨y, d'⟩, he⟩ => ?_) id
@@ -77,7 +77,7 @@ theorem SquareStepGraph.dvd_order_of_not_mem_reduction_defect {B : Set F} {T : (
     by_cases c : a = d' <;> simp_all), Finset.sum_insert (by simp), o, neg_add_eq_zero] at sum
   rw [sum]
   refine Finset.dvd_sum fun a ha => ih _ (hn ▸ lt) y rfl a ?_ (keep _ _ he lt hp a)
-  rw [show C.reductionDefect y = {d'} from ex]
+  rw [show C.excludedDirs y = {d'} from ex]
   exact (Finset.mem_erase.1 ha).1
 
 end ArithmeticCore.DiophantineExamples

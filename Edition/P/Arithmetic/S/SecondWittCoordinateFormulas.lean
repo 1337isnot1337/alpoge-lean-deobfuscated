@@ -76,10 +76,10 @@ theorem add_coeff_one_eq_add_carry {S : Type} [CommRing S] (x y : WittVector p S
     (x + y).coeff 1 = x.coeff 1 + y.coeff 1 + aeval ![x.coeff 0, y.coeff 0] (wittAddCarryInt p) := by
   rw [WittVector.add_coeff, wittAdd_one_eq_add_carry]
   simp only [WittVector.peval, map_add, aeval_X, aeval_rename]
-  have hWitness : (Function.uncurry ![x.coeff, y.coeff] ∘ fun i : Fin 2 => (i, 0)) = ![x.coeff 0, y.coeff 0] := by
+  have hCoeffZero : (Function.uncurry ![x.coeff, y.coeff] ∘ fun i : Fin 2 => (i, 0)) = ![x.coeff 0, y.coeff 0] := by
     funext i
     fin_cases i <;> rfl
-  rw [hWitness]
+  rw [hCoeffZero]
   rfl
 
 theorem mul_coeff_one_eq {S : Type} [CommRing S] (x y : WittVector p S) :

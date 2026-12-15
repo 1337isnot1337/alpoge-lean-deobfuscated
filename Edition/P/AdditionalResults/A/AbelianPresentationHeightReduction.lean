@@ -15,7 +15,7 @@ open CategoryTheory AlgebraicGeometry MonObj NumberField Height Module MvPolynom
 namespace PresentationBounds
 
 theorem absorb_presentation_height_terms {G G' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G') {g r d : ℕ} (hr : r ≤ g) {h boxCol BoxRow Sc L : ℝ}
-    (hSigmaAux14 : 0 ≤ boxCol) (hSl : 0 ≤ BoxRow) (hL : 1 ≤ L)
+    (hRowNonneg2 : 0 ≤ boxCol) (hColNonneg : 0 ≤ BoxRow) (hL : 1 ≤ L)
     (hSc : Sc ≤ ((r + 1 : ℕ) : ℝ) * (((r + 1 : ℕ) : ℝ) * (((r + 1 : ℕ) : ℝ) * ((G g : ℝ) * (boxCol + BoxRow + d)))))
     (hh : h ≤ (G (G g + 3 * g + 1) : ℝ) * (0 + boxCol + Sc) + (G (G g + 3 * g + 1 + d) : ℝ) * L) :
     h ≤ (G' g : ℝ) * (boxCol + BoxRow) + (G' (g + d) : ℝ) * L := by
@@ -35,34 +35,34 @@ theorem absorb_presentation_height_terms {G G' : ℕ → ℕ} (hIndexJ : Iterate
       simpa [add_assoc] using this
     have hA' : A ≤ G^[4] b := hG.growth_le_step hg'
     have hr1 : r + 1 ≤ G^[1] b := by omega
-    have hR5 : (r + 1) * (r + 1) ≤ G^[2] b := hG.val_prod_le_add hr1 hr1
-    have hCube : (r + 1) * ((r + 1) * (r + 1)) ≤ G^[3] b := hG.val_prod_le_add (hG.up hr1 (by norm_num)) hR5
+    have hSqLe : (r + 1) * (r + 1) ≤ G^[2] b := hG.val_prod_le_add hr1 hr1
+    have hCubeLe : (r + 1) * ((r + 1) * (r + 1)) ≤ G^[3] b := hG.val_prod_le_add (hG.up hr1 (by norm_num)) hSqLe
     have hM' : M ≤ G^[4] b := by
-      have := hG.val_prod_le_add hCube (hG.up h1 (by norm_num : 1 ≤ 3))
+      have := hG.val_prod_le_add hCubeLe (hG.up h1 (by norm_num : 1 ≤ 3))
       rw [hM]
       calc (r + 1) * ((r + 1) * ((r + 1) * G g)) = (r + 1) * ((r + 1) * (r + 1)) * G g := by ring
         _ ≤ _ := this
     exact ⟨hG.val_prod_le_add hA' hM', hg'⟩
   obtain ⟨h5, -⟩ := hsize g le_rfl
   have hc1 : A + A * M ≤ G' g := by
-    have hProductBound5 : A ≤ G^[5] g := hG.up (hG.growth_le_step (hsize g le_rfl).2) (by norm_num)
-    exact hlift.le (hG.val_add_le hProductBound5 h5) (by norm_num)
-  have hcBound3 : A * M * d + G (G g + 3 * g + 1 + d) ≤ G' (g + d) := by
-    obtain ⟨hFiveBound, hg3⟩ := hsize (g + d) (by omega)
+    have hALe : A ≤ G^[5] g := hG.up (hG.growth_le_step (hsize g le_rfl).2) (by norm_num)
+    exact hlift.le (hG.val_add_le hALe h5) (by norm_num)
+  have hSumLe : A * M * d + G (G g + 3 * g + 1 + d) ≤ G' (g + d) := by
+    obtain ⟨hgSizeA, hg3⟩ := hsize (g + d) (by omega)
     have hd : d ≤ G^[5] (g + d) := (Nat.le_add_left d g).trans (hG.le_growth_iterate 5 _)
     have hB : G (G g + 3 * g + 1 + d) ≤ G^[6] (g + d) := by
-      have hCubeLe2 : d ≤ G^[3] (g + d) := (Nat.le_add_left d g).trans (hG.le_growth_iterate 3 _)
-      exact hG.up (hG.growth_le_step (hG.val_add_le hg3 hCubeLe2)) (by norm_num)
-    exact hlift.le (hG.val_add_le (hG.val_prod_le_add hFiveBound hd) hB) (by norm_num)
-  have hCLe2 : (A : ℝ) + A * M ≤ G' g := by exact_mod_cast hc1
-  have hcBound2 : (A : ℝ) * M * d + G (G g + 3 * g + 1 + d) ≤ G' (g + d) := by exact_mod_cast hcBound3
-  have hMCast : (M : ℝ) = ((r + 1 : ℕ) : ℝ) * (((r + 1 : ℕ) : ℝ) * (((r + 1 : ℕ) : ℝ) * (G g : ℝ))) := by
+      have hDLe : d ≤ G^[3] (g + d) := (Nat.le_add_left d g).trans (hG.le_growth_iterate 3 _)
+      exact hG.up (hG.growth_le_step (hG.val_add_le hg3 hDLe)) (by norm_num)
+    exact hlift.le (hG.val_add_le (hG.val_prod_le_add hgSizeA hd) hB) (by norm_num)
+  have hARealLe : (A : ℝ) + A * M ≤ G' g := by exact_mod_cast hc1
+  have hSumRealLe : (A : ℝ) * M * d + G (G g + 3 * g + 1 + d) ≤ G' (g + d) := by exact_mod_cast hSumLe
+  have hMEq : (M : ℝ) = ((r + 1 : ℕ) : ℝ) * (((r + 1 : ℕ) : ℝ) * (((r + 1 : ℕ) : ℝ) * (G g : ℝ))) := by
     rw [hM]; push_cast; ring
   have hScLe : Sc ≤ (M : ℝ) * (boxCol + BoxRow + d) := by
-    rw [hMCast]; nlinarith [hSc]
-  have hNonneg : (0 : ℝ) ≤ A := Nat.cast_nonneg _
+    rw [hMEq]; nlinarith [hSc]
+  have hANonneg : (0 : ℝ) ≤ A := Nat.cast_nonneg _
   have hMNonneg : (0 : ℝ) ≤ M := Nat.cast_nonneg _
-  have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg _
+  have hDNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg _
   have hB0 : (0 : ℝ) ≤ G (G g + 3 * g + 1 + d) := Nat.cast_nonneg _
   calc h ≤ (A : ℝ) * (0 + boxCol + Sc) + (G (G g + 3 * g + 1 + d) : ℝ) * L := hh
     _ ≤ (A : ℝ) * (boxCol + M * (boxCol + BoxRow + d)) + (G (G g + 3 * g + 1 + d) : ℝ) * L := by
@@ -70,7 +70,7 @@ theorem absorb_presentation_height_terms {G G' : ℕ → ℕ} (hIndexJ : Iterate
         linarith
     _ ≤ ((A : ℝ) + A * M) * (boxCol + BoxRow) + ((A : ℝ) * M * d + G (G g + 3 * g + 1 + d)) * L := by
         have h1 : (A : ℝ) * M * d ≤ A * M * d * L := le_mul_of_one_le_right (by positivity) hL
-        nlinarith [mul_nonneg hNonneg hSl, mul_nonneg (mul_nonneg hNonneg hMNonneg) hSl]
+        nlinarith [mul_nonneg hANonneg hColNonneg, mul_nonneg (mul_nonneg hANonneg hMNonneg) hColNonneg]
     _ ≤ (G' g : ℝ) * (boxCol + BoxRow) + (G' (g + d) : ℝ) * L := by
         gcongr
 
@@ -88,11 +88,11 @@ end PresentationBounds
 
 open AbelianHeightBoundTransfer PresentationBounds in
 theorem height_bound_of_presentation : PresentationBounds := by
-  intro projModel presentation G G' hIndexJ hEstimates hModular g F _ A r c X m n σ law hσ hX hDistEq hsize hSigmaEq hAlgebraic14 P z hz hP
-  obtain ⟨n₀, ρ, ω, GroundRelation, f, hρ, span, closed, hΛ, hf⟩ := exists_projective_group_model projModel presentation c
+  intro projModel presentation G G' hIndexJ hEstimates hModular g F _ A r c X m n σ law hσ hX hSumBound hsize hSigmaEq hAlgebraic14 P z hz hP
+  obtain ⟨n₀, ρ, ω, formG, f, hρ, span, closed, hΛ, hf⟩ := exists_projective_group_model projModel presentation c
   haveI : IsAlgClosure F Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) F⟩
-  let S : ProductCompatibility := ProductCompatibility.mk F r (Fin n₀) ρ hρ ω GroundRelation span closed Algebraic2
-  have hEstimate : ∀ Q y, c.RepresentsPoint Q y → (Set.range Q.left ⊆ X ↔ ∀ i, aeval y (σ i) = 0) := by
+  let S : ProductCompatibility := ProductCompatibility.mk F r (Fin n₀) ρ hρ ω formG span closed Algebraic2
+  have hRangeIff : ∀ Q y, c.RepresentsPoint Q y → (Set.range Q.left ⊆ X ↔ ∀ i, aeval y (σ i) = 0) := by
     intro Q y hQ
     have hy0 : y ≠ 0 := ((hf Q y).2 hQ).ne_zero_of_ne_zero
     refine ⟨fun h => (hX y hy0).2 ⟨Q, hQ, h⟩, fun h => ?_⟩
@@ -100,7 +100,7 @@ theorem height_bound_of_presentation : PresentationBounds := by
     have e : f (.ofMul Q') = f (.ofMul Q) := importedLogForms.RationalPoint2.Has2.ext ((hf Q' y).2 hQ') ((hf Q y).2 hQ)
     have e' : Q' = Q := by simpa using f.injective e
     exact e' ▸ hX'
-  have hFixed36 := isOn_iff_of_chart_coordinates hf hEstimate
+  have hFixed36 := isOn_iff_of_chart_coordinates hf hRangeIff
   obtain ⟨cc, hexpr, hcc⟩ := hEstimates S g m n σ law hΛ hσ
     (fun y hy0 hy => by
       obtain ⟨Q, hQ, -⟩ := (hX y hy0).1 hy
@@ -108,7 +108,7 @@ theorem height_bound_of_presentation : PresentationBounds := by
     (fun P₁ Q₁ x y hP₁ hQ₁ hx hy => by
       obtain ⟨P', rfl⟩ : ∃ P', f (.ofMul P') = P₁ := ⟨(f.symm P₁).toMul, by simp⟩
       obtain ⟨Q', rfl⟩ : ∃ Q', f (.ofMul Q') = Q₁ := ⟨(f.symm Q₁).toMul, by simp⟩
-      have h := hDistEq P' Q' x y ((hFixed36 P').1 hP₁) ((hFixed36 Q').1 hQ₁) ((hf P' x).1 hx) ((hf Q' y).1 hy)
+      have h := hSumBound P' Q' x y ((hFixed36 P').1 hP₁) ((hFixed36 Q').1 hQ₁) ((hf P' x).1 hx) ((hf Q' y).1 hy)
       refine ⟨h.1, fun j l hjl => ?_⟩
       have := (hf (P' * Q'⁻¹) _).2 (h.2 j l hjl)
       rwa [ofMul_mul, ofMul_inv, map_add, map_neg, ← sub_eq_add_neg] at this)
@@ -135,7 +135,7 @@ theorem height_bound_of_presentation : PresentationBounds := by
 
 theorem height_estimate_of_cut_and_presentation : AdditionLawsFromProjectiveModel := by
   intro projModel cut presentation F _ A r c X hX
-  obtain ⟨n', σ, hSigmaHalf, hσ⟩ := cut F A r c X hX
+  obtain ⟨n', σ, hSigmaSpec, hσ⟩ := cut F A r c X hX
   obtain ⟨n, ρ, ω, G, f, hρ, -, -, hΛ, hf⟩ := AbelianHeightBoundTransfer.exists_projective_group_model projModel presentation c
   have hsplit : ∀ y : Fin (r + 1) → Algebraic2, (∀ i, aeval y (Fin.append ρ σ i) = 0) ↔
       (∀ i, aeval y (ρ i) = 0) ∧ ∀ i, aeval y (σ i) = 0 := fun y =>
@@ -147,18 +147,18 @@ theorem height_estimate_of_cut_and_presentation : AdditionLawsFromProjectiveMode
   refine ⟨n + n', G.n, Fin.append ρ σ, G.law, fun i => ?_, fun y hy0 => ?_, ?_⟩
   · induction i using Fin.addCases with
     | left i => simpa using hρ i
-    | right i => simpa using hSigmaHalf i
+    | right i => simpa using hSigmaSpec i
   · rw [hsplit]
     constructor
-    · rintro ⟨hyAux12, hSigmaY3⟩
+    · rintro ⟨hyLeft, hyRight⟩
       obtain ⟨o, ho⟩ := Function.ne_iff.1 hy0
       obtain ⟨Q, hQ⟩ : ∃ Q : G.RationalPoint2 Algebraic2, Q.Has2 y :=
-        importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hyAux12 ⟨o, hΛ o, ho⟩
+        importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hyLeft ⟨o, hΛ o, ho⟩
       have hc : c.RepresentsPoint (f.symm Q).toMul y := (hf _ y).1 (by simpa using hQ)
-      exact ⟨_, hc, (hσ _ y hc).2 hSigmaY3⟩
-    · rintro ⟨Q, hQ, hQLe6⟩
+      exact ⟨_, hc, (hσ _ y hc).2 hyRight⟩
+    · rintro ⟨Q, hQ, hQSpec⟩
       have hQ' := (hf Q y).2 hQ
-      exact ⟨fun i => hQ'.satisfies_equations hρ i, (hσ Q y hQ).1 hQLe6⟩
+      exact ⟨fun i => hQ'.satisfies_equations hρ i, (hσ Q y hQ).1 hQSpec⟩
   · intro P Q x y _ _ hx hy
     have hx' := (hf P x).2 hx
     have hy' := (hf Q y).2 hy

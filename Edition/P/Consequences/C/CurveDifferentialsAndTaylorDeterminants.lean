@@ -23,12 +23,12 @@ structure IntegralBasisData (k K : Type) [Field k] [Field K] [Algebra k K] where
   atZero : ω 0 = 1
   d_zero : d 0 = 0
   d_pos : ∀ l, l ≠ 0 → 0 < d l
-  trace_pow_eq : ∀ l, l ≠ 0 → Algebra.trace k⟮t⟯ K (ω l) = 0
+  traceZero : ∀ l, l ≠ 0 → Algebra.trace k⟮t⟯ K (ω l) = 0
   table : Fin (m + 1) → Fin (m + 1) → Fin (m + 1) → k[X]
   mul_eq : ∀ l l', ω l * ω l' = ∑ a, aeval t (table l l' a) * ω a
-  tableBound : ∀ l l' a, table l l' a ≠ 0 → (table l l' a).natDegree + d a ≤ d l + d l'
+  tableIntegral : ∀ l l' a, table l l' a ≠ 0 → (table l l' a).natDegree + d a ≤ d l + d l'
   dual : Fin (m + 1) → K
-  trace_dualBasis_mul : ∀ l l', Algebra.trace k⟮t⟯ K (ω l * dual l') = if l = l' then 1 else 0
+  deltaBound : ∀ l l', Algebra.trace k⟮t⟯ K (ω l * dual l') = if l = l' then 1 else 0
   D : Derivation k K K
   hTrans4 : D t = 1
 
@@ -53,7 +53,7 @@ structure IndependentCurveCopies (D : Derivation k K K) (ι : Type) [DecidableEq
     LinearIndependent (adjoin k (⋃ j ∈ ({i}ᶜ : Set ι), Set.range (x j))) (x i ∘ f)
   adjoin_eq : adjoin k (⋃ j, Set.range (x j)) = ⊤
   pd : ι → Derivation k L L
-  pd_apply_x : ∀ i j f, pd i (x j f) = if i = j then x i (D f) else 0
+  pdOnVars : ∀ i j f, pd i (x j f) = if i = j then x i (D f) else 0
 
 attribute [instance] IndependentCurveCopies.field IndependentCurveCopies.charZero IndependentCurveCopies.algebra
 
@@ -81,8 +81,8 @@ def restrictedTaylorSeries {M : Type} [Fintype M] (p : M → ι) (f : P.L) : Pow
   PowerSeries.mk fun m => segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) (taylorCoeff P f m)
 
 structure AdmissibleCurveFiltration {M : Type} [DecidableEq M] (p : M → ι) (Γ : Finset P.L) (S : WeightedFiltration P.L M) : Prop where
-  endpointCutWeight : ∀ g ∈ Γ, g ∈ S.V 0 1
-  logDerivVector : ∀ i, ∀ f ∈ P.sub2 (insert (.inr (p i)) (Set.range Sum.inl)), P.pd (.inr (p i)) f / f ∈ S.V (Pi.single i 1) 0
+  hGammaMem16 : ∀ g ∈ Γ, g ∈ S.V 0 1
+  hDerivMem29 : ∀ i, ∀ f ∈ P.sub2 (insert (.inr (p i)) (Set.range Sum.inl)), P.pd (.inr (p i)) f / f ∈ S.V (Pi.single i 1) 0
   diff : ∀ i l, (P.x (.inr (p i)) 𝓑.t - P.x (.inr (p l)) 𝓑.t)⁻¹ ∈ S.V (Pi.single i 1) 0
 end Defs
 

@@ -18,7 +18,7 @@ theorem cube_square_gap_of_weighted_power_gap : CubeSquareGapOfWeightedPowerGap 
   set ε : ℝ := min (δ / 3) (1 / 5)
   have hε : 0 < ε := lt_min (by positivity) (by norm_num)
   have hεδ : ε ≤ δ / 3 := min_le_left _ _
-  have hEpsSmall : ε ≤ 1 / 5 := min_le_right _ _
+  have hEpsLe : ε ≤ 1 / 5 := min_le_right _ _
   obtain ⟨K, hK⟩ := hB ε hε
   have hM : 0 < max K 1 := lt_max_of_lt_right one_pos
   set c : ℝ := (max K 1)⁻¹
@@ -26,14 +26,14 @@ theorem cube_square_gap_of_weighted_power_gap : CubeSquareGapOfWeightedPowerGap 
   have hc1 : c ≤ 1 := inv_le_one_of_one_le₀ (le_max_right _ _)
   refine ⟨c, hc0, fun x y hxy => ?_⟩
   have hk : x ^ 3 - y ^ 2 ≠ 0 := sub_ne_zero.mpr hxy
-  have hkBound5 : (1 : ℝ) ≤ |((x ^ 3 - y ^ 2 : ℤ) : ℝ)| := by
+  have hDiffAbsGe : (1 : ℝ) ≤ |((x ^ 3 - y ^ 2 : ℤ) : ℝ)| := by
     rw [← Int.cast_abs]
     exact_mod_cast Int.one_le_abs hk
   rcases eq_or_ne x 0 with rfl | hx
   · calc c * |((0 : ℤ) : ℝ)| ^ ((1 : ℝ) / 2 - δ) ≤ 1 * 1 := by
           gcongr
           simpa using Real.zero_rpow_le_one ((1 : ℝ) / 2 - δ)
-      _ ≤ _ := by simpa using hkBound5
+      _ ≤ _ := by simpa using hDiffAbsGe
   have hx1 : (1 : ℝ) ≤ |(x : ℝ)| := by
     rw [← Int.cast_abs]
     exact_mod_cast Int.one_le_abs hx
@@ -47,23 +47,23 @@ theorem cube_square_gap_of_weighted_power_gap : CubeSquareGapOfWeightedPowerGap 
           simp [abs_pow]
   have h := hK 1 1 x y 3 2 one_ne_zero one_ne_zero hx hy (by norm_num) (by norm_num)
     (by simpa using hk)
-  have hMemRadical : integerRadical 1 = 1 := by simp [integerRadical, abcRadical]
-  simp only [Int.cast_one, one_mul, hMemRadical, Nat.cast_one] at h
+  have hRadOne : integerRadical 1 = 1 := by simp [integerRadical, abcRadical]
+  simp only [Int.cast_one, one_mul, hRadOne, Nat.cast_one] at h
   set t : ℝ := |((x ^ 3 - y ^ 2 : ℤ) : ℝ)|
   set a : ℝ := |(x : ℝ)|
   have ha0 : 0 ≤ a := abs_nonneg _
   set e : ℝ := 1 - (1 + ε) * ((1 : ℝ) / ((3 : ℕ) : ℝ) + 1 / ((2 : ℕ) : ℝ)) with heDef2
   have he : e = 1 / 6 - 5 / 6 * ε := by rw [heDef2]; push_cast; ring
   have he0 : 0 ≤ e := by rw [he]; linarith
-  have hxM : a ^ (3 * e) ≤ K * t ^ (1 + ε) := by
+  have hPowLe : a ^ (3 * e) ≤ K * t ^ (1 + ε) := by
     refine le_trans ?_ h
     rw [Real.rpow_mul ha0, show a ^ (3 : ℝ) = |(x : ℝ)| ^ 3 by
       rw [show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]]
     exact Real.rpow_le_rpow (by positivity) (by rw [abs_pow]; exact le_max_left _ _) he0
-  have hExp : ((1 : ℝ) / 2 - δ) * (1 + ε) ≤ 3 * e := by
+  have hExpLe : ((1 : ℝ) / 2 - δ) * (1 + ε) ≤ 3 * e := by
     rw [he]; nlinarith [mul_pos hδ hε]
-  have hPos12 : 0 ≤ t := abs_nonneg _
-  rw [← Real.rpow_le_rpow_iff (by positivity) hPos12 (by linarith : (0 : ℝ) < 1 + ε),
+  have htNonneg : 0 ≤ t := abs_nonneg _
+  rw [← Real.rpow_le_rpow_iff (by positivity) htNonneg (by linarith : (0 : ℝ) < 1 + ε),
     Real.mul_rpow hc0.le (by positivity), ← Real.rpow_mul ha0]
   calc c ^ (1 + ε) * a ^ (((1 : ℝ) / 2 - δ) * (1 + ε)) ≤ c * a ^ (3 * e) := by
         gcongr

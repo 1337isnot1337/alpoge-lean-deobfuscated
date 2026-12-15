@@ -53,7 +53,7 @@ theorem finrank_le_of_bivariate_relation {x y : K} (hxc : ∀ c : k, x ≠ algeb
     Module.finrank k⟮x⟯ K ≤ n := by
   by_contra hlt
   push_neg at hlt
-  obtain ⟨d, hdNonneg⟩ : G.support.Nonempty :=
+  obtain ⟨d, hdSupport⟩ : G.support.Nonempty :=
     Finset.nonempty_of_ne_empty (by rwa [Ne, MvPolynomial.support_eq_empty])
   let e : (Fin 2 →₀ ℕ) → ℕ × ℕ := fun d => (d 0, d 1)
   have he : Set.InjOn e ↑G.support := by
@@ -72,9 +72,9 @@ theorem finrank_le_of_bivariate_relation {x y : K} (hxc : ∀ c : k, x ≠ algeb
     have := MvPolynomial.le_totalDegree hd'
     rw [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two] at this
     simp only [e]; omega
-  have := coeff_eq_zero_of_sum_monomials_eq_zero L hxc htop _ g hs hsum (e d) (Finset.mem_image_of_mem e hdNonneg)
+  have := coeff_eq_zero_of_sum_monomials_eq_zero L hxc htop _ g hs hsum (e d) (Finset.mem_image_of_mem e hdSupport)
   simp only [g, e] at this
   rw [← finsupp_fin_two_eq_sum_single d] at this
-  exact (MvPolynomial.mem_support_iff.mp hdNonneg) this
+  exact (MvPolynomial.mem_support_iff.mp hdSupport) this
 
 end ArithmeticCore.Vojta.DivisorWeightGenus

@@ -78,9 +78,9 @@ theorem pderiv_ne_zero {P : MvPolynomial σ ℤ} {i : σ} {m : σ →₀ ℕ} (h
 
 theorem vars_pderiv_subset [DecidableEq σ] (P : MvPolynomial σ ℤ) (i : σ) : (pderiv i P).vars ⊆ P.vars := by
   intro j hj
-  obtain ⟨d, hd, hjBound2⟩ := (mem_vars_iff_mem_support j).mp hj
+  obtain ⟨d, hd, hdj⟩ := (mem_vars_iff_mem_support j).mp hj
   refine (mem_vars_iff_mem_support j).mpr ⟨_, mem_support_of_pderiv hd, ?_⟩
-  rw [Finsupp.mem_support_iff] at hjBound2 ⊢
+  rw [Finsupp.mem_support_iff] at hdj ⊢
   simp only [Finsupp.add_apply]
   omega
 
@@ -143,7 +143,7 @@ theorem exists_derivative_unit_drop [CharZero K] {O : ValuationSubring K} {n : �
   · exact ⟨q, i, hN, le_rfl, hiS, hWitness, hu⟩
   have hlt : O.valuation (aeval z (pderiv i q)) < 1 :=
     lt_of_le_of_ne ((O.valuation_le_one_iff _).mpr (aeval_mem_of_contains_coords2 hz _)) hu
-  have hdeg := pderiv_total_degree_lt hNonzero
+  have hPairingRes := pderiv_total_degree_lt hNonzero
   obtain ⟨k, hk⟩ : ∃ k, q.totalDegree = k + 1 := ⟨q.totalDegree - 1, by omega⟩
   have hN' : coeffAbsSum (pderiv i q) * (pderiv i q).totalDegree.factorial ≤ N := by
     refine le_trans ?_ hN
@@ -151,19 +151,19 @@ theorem exists_derivative_unit_drop [CharZero K] {O : ValuationSubring K} {n : �
         ≤ (coeffAbsSum q * q.totalDegree) * k.factorial :=
           Nat.mul_le_mul (coeff_abs_sum_pderiv_le q i) (Nat.factorial_le (by omega))
       _ = coeffAbsSum q * q.totalDegree.factorial := by rw [hk, Nat.factorial_succ, Nat.mul_assoc]
-  obtain ⟨p, j, hp1, hp2, hp3, hFourBound, hFifth⟩ :=
+  obtain ⟨p, j, hp1, hp2, hp3, hpProp3, hpEval⟩ :=
     ih _ (by omega) (pderiv i q) rfl hNonzero hN' ((vars_pderiv_subset q i).trans hS) hlt
-  exact ⟨p, j, hp1, hp2.trans hdeg.le, hp3, hFourBound, hFifth⟩
+  exact ⟨p, j, hp1, hp2.trans hPairingRes.le, hp3, hpProp3, hpEval⟩
 
 end DerivativeUnitDrop
 
 open DerivativeUnitDrop in
 theorem derivative_unit_drop : DerivativeUnitDrop := by
   intro K _ _ O n h z c hz hc hb hWitness
-  obtain ⟨p, i, hp1, hp2, hp3, hFourBound, hFifth⟩ :=
+  obtain ⟨p, i, hp1, hp2, hp3, hpProp3, hpEval⟩ :=
     exists_derivative_unit_drop hz (2 ^ h * h.factorial) c.vars c.totalDegree c rfl hc
       (Nat.mul_le_mul hb.2 (Nat.factorial_le hb.1)) subset_rfl hWitness
-  refine ⟨p, i, ⟨(hp2.trans hb.1).trans (Nat.le_add_left h (h * h)), ?_⟩, hp3, hFourBound, hFifth⟩
+  refine ⟨p, i, ⟨(hp2.trans hb.1).trans (Nat.le_add_left h (h * h)), ?_⟩, hp3, hpProp3, hpEval⟩
   calc ∑ a ∈ p.support, (p.coeff a).natAbs = coeffAbsSum p := rfl
     _ ≤ coeffAbsSum p * p.totalDegree.factorial := Nat.le_mul_of_pos_right _ (Nat.factorial_pos _)
     _ ≤ 2 ^ h * h.factorial := hp1

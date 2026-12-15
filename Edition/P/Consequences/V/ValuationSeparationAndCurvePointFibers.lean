@@ -18,19 +18,19 @@ variable {K : Type} [Field K]
 
 private theorem exists_separator_of_incomparable {A B : ValuationSubring K} (hAB : ¬ A ≤ B) (hBA : ¬ B ≤ A) :
     ∃ w : K, A.valuation w < 1 ∧ 1 < B.valuation w := by
-  obtain ⟨p, hpAux2, hMonic⟩ := Set.not_subset.1 hAB
-  obtain ⟨q, hQLe, hProduct⟩ := Set.not_subset.1 hBA
-  have hValLeOneA : A.valuation p ≤ 1 := (A.valuation_le_one_iff p).2 hpAux2
-  have hValGtOneB : 1 < B.valuation p := lt_of_not_ge fun h => hMonic ((B.valuation_le_one_iff p).1 h)
-  have hValGtOneA : 1 < A.valuation q := lt_of_not_ge fun h => hProduct ((A.valuation_le_one_iff q).1 h)
-  have hValLeOneB : B.valuation q ≤ 1 := (B.valuation_le_one_iff q).2 hQLe
-  have hqPos2 : q ≠ 0 := by rintro rfl; exact hProduct A.zero_mem
+  obtain ⟨p, hpA, hpNotB⟩ := Set.not_subset.1 hAB
+  obtain ⟨q, hqB, hqNotA⟩ := Set.not_subset.1 hBA
+  have hValPLeOneA : A.valuation p ≤ 1 := (A.valuation_le_one_iff p).2 hpA
+  have hValPGtOneB : 1 < B.valuation p := lt_of_not_ge fun h => hpNotB ((B.valuation_le_one_iff p).1 h)
+  have hValQGtOneA : 1 < A.valuation q := lt_of_not_ge fun h => hqNotA ((A.valuation_le_one_iff q).1 h)
+  have hValQLeOneB : B.valuation q ≤ 1 := (B.valuation_le_one_iff q).2 hqB
+  have hqNe : q ≠ 0 := by rintro rfl; exact hqNotA A.zero_mem
   refine ⟨p * q⁻¹, ?_, ?_⟩
   · rw [map_mul, map_inv₀]
-    exact lt_of_le_of_lt (mul_le_of_le_one_left' hValLeOneA) (inv_lt_one_of_one_lt₀ hValGtOneA)
+    exact lt_of_le_of_lt (mul_le_of_le_one_left' hValPLeOneA) (inv_lt_one_of_one_lt₀ hValQGtOneA)
   · rw [map_mul, map_inv₀]
-    have hqPos : B.valuation q ≠ 0 := (Valuation.ne_zero_iff _).2 hqPos2
-    exact lt_of_lt_of_le hValGtOneB (le_mul_of_one_le_right' (one_le_inv₀ (zero_lt_iff.2 hqPos) |>.2 hValLeOneB))
+    have hValQNe : B.valuation q ≠ 0 := (Valuation.ne_zero_iff _).2 hqNe
+    exact lt_of_lt_of_le hValPGtOneB (le_mul_of_one_le_right' (one_le_inv₀ (zero_lt_iff.2 hValQNe) |>.2 hValQLeOneB))
 
 private theorem exponent_unique_of_valuation_le_one {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
     {v : Valuation K Γ₀} {z w : K} (h : 1 < v z ∨ 1 < v w) {m n : ℕ} (hm : v (z + w ^ m) ≤ 1)
@@ -74,20 +74,20 @@ private theorem exists_separator_for_finset {r : ℕ} (O : Fin r → ValuationSu
       Valuation.map_add_lt _ hzi (by rw [map_pow]; exact pow_lt_one₀ zero_le hwi (by omega))
     by_contra hNonzero
     push Not at hNonzero
-    have hBadCard : ∀ m : Fin (r + 1), ∃ j : Fin r,
+    have hExistsJ : ∀ m : Fin (r + 1), ∃ j : Fin r,
         j ∈ insert k s ∧ j ≠ i ∧ (O j).valuation (z + w ^ (m.val + 1)) ≤ 1 := fun m => by
       obtain ⟨j, hj, hji, hle⟩ := hNonzero _ (hsum m.val)
       exact ⟨j, hj, hji, hle⟩
-    choose f hf using hBadCard
+    choose f hf using hExistsJ
     obtain ⟨a, b, hab, hfab⟩ := Fintype.exists_ne_map_eq_of_card_lt f (by simp)
     have ha := hf a
     have hb := hf b
     rw [hfab] at ha
-    have hOrderCond : 1 < (O (f b)).valuation z ∨ 1 < (O (f b)).valuation w := by
+    have hValGtOne : 1 < (O (f b)).valuation z ∨ 1 < (O (f b)).valuation w := by
       rcases Finset.mem_insert.1 hb.1 with h | h
       · exact Or.inr (h ▸ hwk)
       · exact Or.inl (hz _ h hb.2.1)
-    have := exponent_unique_of_valuation_le_one hOrderCond ha.2.2 hb.2.2
+    have := exponent_unique_of_valuation_le_one hValGtOne ha.2.2 hb.2.2
     exact hab (Fin.ext (by omega))
 
 private theorem exists_residue_indicator {r : ℕ} (O : Fin r → ValuationSubring K)
@@ -101,11 +101,11 @@ private theorem exists_residue_indicator {r : ℕ} (O : Fin r → ValuationSubri
   · have : (1 + y)⁻¹ - 1 = -y * (1 + y)⁻¹ := by field_simp; ring
     rw [this, map_mul, map_inv₀, h1, inv_one, mul_one, Valuation.map_neg]
     exact hyi
-  · have hyAux6 := hy j (Finset.mem_univ j) hj
+  · have hyJ := hy j (Finset.mem_univ j) hj
     have h2 : (O j).valuation (1 + y) = (O j).valuation y :=
-      Valuation.map_add_eq_of_lt_right _ (by rw [map_one]; exact hyAux6)
+      Valuation.map_add_eq_of_lt_right _ (by rw [map_one]; exact hyJ)
     rw [map_inv₀, h2]
-    exact inv_lt_one_of_one_lt₀ hyAux6
+    exact inv_lt_one_of_one_lt₀ hyJ
 
 end Separation
 
@@ -156,11 +156,11 @@ private theorem eval_eq_zero_of_indicator_relation (hO : ∀ i, ∀ c : F, algeb
   by_contra hNonzero
   set c := algebraMap F K ((Q i).eval a)
   have hc : (O i).valuation c ≤ 1 := (O i).valuation_le_one ⟨_, hO i _⟩
-  have hPointwise : ∀ j, (O i).valuation (aeval t (Q j) * x j - if j = i then c else 0) < 1 := by
+  have hValLtOne : ∀ j, (O i).valuation (aeval t (Q j) * x j - if j = i then c else 0) < 1 := by
     intro j
     by_cases hj : j = i
     · subst hj
-      have hxLe : (O j).valuation (x j) ≤ 1 := by
+      have hValXLe : (O j).valuation (x j) ≤ 1 := by
         have := Valuation.map_add ((O j).valuation) (x j - 1) 1
         rw [sub_add_cancel, map_one] at this
         exact this.trans (max_le (hx1 j).le le_rfl)
@@ -169,7 +169,7 @@ private theorem eval_eq_zero_of_indicator_relation (hO : ∀ i, ∀ c : F, algeb
       refine Valuation.map_add_lt _ ?_ ?_
       · rw [map_mul]
         exact mul_lt_one_of_lt_of_le
-          (valuation_aeval_sub_eval_lt_one (hO j) (ht j) (hPowAux4 j) _) hxLe
+          (valuation_aeval_sub_eval_lt_one (hO j) (ht j) (hPowAux4 j) _) hValXLe
       · rw [map_mul, mul_comm]
         exact mul_lt_one_of_lt_of_le (hx1 j) hc
     · simp only [hj, ↓reduceIte, sub_zero]
@@ -179,11 +179,11 @@ private theorem eval_eq_zero_of_indicator_relation (hO : ∀ i, ∀ c : F, algeb
   have hsum : ∑ j, (aeval t (Q j) * x j - if j = i then c else 0) = -c := by
     rw [Finset.sum_sub_distrib, hQ, Finset.sum_ite_eq']
     simp
-  have := Valuation.map_sum_lt (O i).valuation one_ne_zero (fun j (_ : j ∈ Finset.univ) => hPointwise j)
+  have := Valuation.map_sum_lt (O i).valuation one_ne_zero (fun j (_ : j ∈ Finset.univ) => hValLtOne j)
   rw [hsum, Valuation.map_neg, valuation_algebra_map_eq_one_of_ne_zero2 (hO i) hNonzero] at this
   exact lt_irrefl _ this
 
-private theorem linear_pow_dvd_relation_coeff (hStepError : Transcendental F t)
+private theorem linear_pow_dvd_relation_coeff (hTrans16 : Transcendental F t)
     (hO : ∀ i, ∀ c : F, algebraMap F K c ∈ O i) (ht : ∀ i, t ∈ O i)
     (hPowAux4 : ∀ i, (O i).valuation (t - algebraMap F K a) < 1)
     (hx1 : ∀ i, (O i).valuation (x i - 1) < 1) (hx0 : ∀ i j, j ≠ i → (O j).valuation (x i) < 1)
@@ -194,7 +194,7 @@ private theorem linear_pow_dvd_relation_coeff (hStepError : Transcendental F t)
   | succ k ih =>
     choose Q hQ using ih
     have hNonzero : t - algebraMap F K a ≠ 0 :=
-      sub_ne_zero.2 (fun h => hStepError (h ▸ isAlgebraic_algebraMap a))
+      sub_ne_zero.2 (fun h => hTrans16 (h ▸ isAlgebraic_algebraMap a))
     have hsum : ∑ i, aeval t (Q i) * x i = 0 := by
       have : ∑ i, aeval t (P i) * x i = (t - algebraMap F K a) ^ k * ∑ i, aeval t (Q i) * x i := by
         rw [Finset.mul_sum]
@@ -207,20 +207,20 @@ private theorem linear_pow_dvd_relation_coeff (hStepError : Transcendental F t)
     exact mul_dvd_mul_left _
       (dvd_iff_isRoot.2 (eval_eq_zero_of_indicator_relation hO ht hPowAux4 hx1 hx0 hsum i))
 
-private theorem residue_indicators_linearIndependent (hStepError : Transcendental F t)
+private theorem residue_indicators_linearIndependent (hTrans16 : Transcendental F t)
     (hO : ∀ i, ∀ c : F, algebraMap F K c ∈ O i) (ht : ∀ i, t ∈ O i)
     (hPowAux4 : ∀ i, (O i).valuation (t - algebraMap F K a) < 1)
     (hx1 : ∀ i, (O i).valuation (x i - 1) < 1) (hx0 : ∀ i j, j ≠ i → (O j).valuation (x i) < 1) :
     LinearIndependent F⟮t⟯ x := by
-  have hZeroTerm : ∀ {P : Fin r → F[X]}, ∑ i, aeval t (P i) * x i = 0 → ∀ i, P i = 0 := fun {P} hP i =>
+  have hLinIndep : ∀ {P : Fin r → F[X]}, ∑ i, aeval t (P i) * x i = 0 → ∀ i, P i = 0 := fun {P} hP i =>
     eq_zero_of_dvd_of_natDegree_lt
-      (linear_pow_dvd_relation_coeff hStepError hO ht hPowAux4 hx1 hx0 hP ((P i).natDegree + 1) i) (by simp)
+      (linear_pow_dvd_relation_coeff hTrans16 hO ht hPowAux4 hx1 hx0 hP ((P i).natDegree + 1) i) (by simp)
   rw [Fintype.linearIndependent_iff]
   intro g hg
   choose p q hq hpq using fun i => exists_aeval_div_of_mem_adjoin (g i).2
   set D := ∏ j, aeval t (q j)
   have hD : D ≠ 0 := Finset.prod_ne_zero_iff.2 fun j _ => hq j
-  have hEq3 : ∀ i, aeval t (p i * ∏ j ∈ Finset.univ.erase i, q j) = (g i : K) * D := by
+  have hAevalProd : ∀ i, aeval t (p i * ∏ j ∈ Finset.univ.erase i, q j) = (g i : K) * D := by
     intro i
     rw [map_mul, map_prod, hpq i,
       show D = aeval t (q i) * ∏ j ∈ Finset.univ.erase i, aeval t (q j) from
@@ -228,11 +228,11 @@ private theorem residue_indicators_linearIndependent (hStepError : Transcendenta
   have hP : ∑ i, aeval t (p i * ∏ j ∈ Finset.univ.erase i, q j) * x i = 0 := by
     have : ∑ i, (g i : K) * x i = 0 := by
       simpa [Algebra.smul_def] using congrArg (fun z : K => z) hg
-    simp_rw [hEq3, mul_right_comm _ D, ← Finset.sum_mul]
+    simp_rw [hAevalProd, mul_right_comm _ D, ← Finset.sum_mul]
     rw [this, zero_mul]
   intro i
-  have h0 := congrArg (aeval t) (hZeroTerm hP i)
-  rw [hEq3, map_zero] at h0
+  have h0 := congrArg (aeval t) (hLinIndep hP i)
+  rw [hAevalProd, map_zero] at h0
   exact Subtype.ext ((mul_eq_zero.1 h0).resolve_right hD)
 
 end Family
@@ -242,9 +242,9 @@ section Values
 variable {F K : Type} [Field F] [Field K] [Algebra F K]
 
 private theorem point_eq_of_le {O O' : ValuationSubring K} (hO : O ∈ points2 F K)
-    (hOAux : O' ∈ points2 F K) (hle : O ≤ O') : O = O' := by
+    (hOMem8 : O' ∈ points2 F K) (hle : O ≤ O') : O = O' := by
   refine le_antisymm hle fun f hf => ?_
-  obtain ⟨c, hc⟩ := hOAux.2 f hf
+  obtain ⟨c, hc⟩ := hOMem8.2 f hf
   have hnon : f - algebraMap F K c ∈ O.nonunits :=
     (ValuationSubring.nonunits_le_nonunits.mpr hle) (O'.mem_nonunits_iff.mpr hc)
   have hmem : f - algebraMap F K c ∈ O :=
@@ -308,24 +308,24 @@ private theorem inv_mem_of_value_ne_zero (O : points2 F K) {f : K} (hf : residue
   refine (O.1.valuation_le_one_iff _).1 ?_
   rw [map_inv₀, hWitness, inv_one]
 
-private theorem regular_fiber_encard_le_finrank {t : K} (hStepError : Transcendental F t) (hfin : FiniteDimensional F⟮t⟯ K)
+private theorem regular_fiber_encard_le_finrank {t : K} (hTrans16 : Transcendental F t) (hfin : FiniteDimensional F⟮t⟯ K)
     (a : F) : {O : points2 F K | t ∈ O.1 ∧ O.1.valuation (t - algebraMap F K a) < 1}.encard ≤
       finrank F⟮t⟯ K := by
   set S := {O : points2 F K | t ∈ O.1 ∧ O.1.valuation (t - algebraMap F K a) < 1}
   by_contra hlt
   rw [not_le] at hlt
   obtain ⟨T, hTS, hT⟩ := Set.exists_subset_encard_eq (Order.add_one_le_of_lt hlt)
-  have hAuxEstimate5 : T.Finite := Set.finite_of_encard_eq_coe hT
-  have := hAuxEstimate5.fintype
+  have hTFinite : T.Finite := Set.finite_of_encard_eq_coe hT
+  have := hTFinite.fintype
   rw [Set.encard_eq_coe_toFinset_card, Set.toFinset_card] at hT
   set e := Fintype.equivFin T
   set O : Fin (Fintype.card T) → ValuationSubring K := fun i => (e.symm i).1.1
   have hmem : ∀ i, (e.symm i).1 ∈ S := fun i => hTS (e.symm i).2
-  have hPush : ∀ i j, i ≠ j → ¬ O i ≤ O j := fun i j hij hle =>
+  have hIncomp : ∀ i j, i ≠ j → ¬ O i ≤ O j := fun i j hij hle =>
     hij (e.symm.injective (Subtype.ext (Subtype.ext
       (point_eq_of_le (e.symm i).1.2 (e.symm j).1.2 hle))))
-  choose x hx1 hx0 using exists_residue_indicator O hPush
-  have hli := residue_indicators_linearIndependent hStepError (fun i => (e.symm i).1.2.1) (fun i => (hmem i).1)
+  choose x hx1 hx0 using exists_residue_indicator O hIncomp
+  have hli := residue_indicators_linearIndependent hTrans16 (fun i => (e.symm i).1.2.1) (fun i => (hmem i).1)
     (fun i => (hmem i).2) hx1 hx0
   have hle := hli.fintype_card_le_finrank
   rw [Fintype.card_fin] at hle
@@ -342,25 +342,25 @@ theorem point_evaluation_and_fiber_bounds : PlaceResidueProperties := by
                       map_zero' := by simpa using value_algebra_map O 0
                       map_add' := fun f g => value_add4 O f.2 g.2 },
       fun f => rfl, value_algebra_map O, fun f hf => inv_mem_of_value_ne_zero O hf⟩, ?_⟩
-  intro t hStepError hfin c
-  have hPos12 : t ≠ 0 := fun h => hStepError (h ▸ isAlgebraic_zero)
+  intro t hTrans16 hfin c
+  have htNe : t ≠ 0 := fun h => hTrans16 (h ▸ isAlgebraic_zero)
   have hinv : F⟮t⁻¹⟯ = F⟮t⟯ := le_antisymm
     (adjoin_simple_le_iff.2 (inv_mem (mem_adjoin_simple_self F t)))
     (adjoin_simple_le_iff.2 (by simpa using inv_mem (mem_adjoin_simple_self F t⁻¹)))
-  have hGeneric : Transcendental F t⁻¹ := fun h => hStepError (IsAlgebraic.inv_iff.1 h)
-  have hFinite : FiniteDimensional F⟮t⁻¹⟯ K := by rw [hinv]; exact hfin
+  have hInvTransc : Transcendental F t⁻¹ := fun h => hTrans16 (IsAlgebraic.inv_iff.1 h)
+  have hFinDim : FiniteDimensional F⟮t⁻¹⟯ K := by rw [hinv]; exact hfin
   have hsub : {O : points2 F K | residueValue O t = c} ⊆
       {O : points2 F K | t ∈ O.1 ∧ O.1.valuation (t - algebraMap F K c) < 1} ∪
         {O : points2 F K | t⁻¹ ∈ O.1 ∧ O.1.valuation (t⁻¹ - algebraMap F K 0) < 1} := by
     intro O hO
     have hO : residueValue O t = c := hO
-    by_cases htMemO : t ∈ O.1
+    by_cases htMem22 : t ∈ O.1
     · left
-      refine ⟨htMemO, ?_⟩
+      refine ⟨htMem22, ?_⟩
       rw [← hO]
-      exact valuation_sub_algebra_map_value_lt_one O htMemO
+      exact valuation_sub_algebra_map_value_lt_one O htMem22
     · right
-      have hWitness : 1 < O.1.valuation t := lt_of_not_ge fun h => htMemO ((O.1.valuation_le_one_iff t).1 h)
+      have hWitness : 1 < O.1.valuation t := lt_of_not_ge fun h => htMem22 ((O.1.valuation_le_one_iff t).1 h)
       have hlt : O.1.valuation t⁻¹ < 1 := by
         rw [map_inv₀]; exact inv_lt_one_of_one_lt₀ hWitness
       refine ⟨(O.1.valuation_le_one_iff _).1 hlt.le, ?_⟩
@@ -368,8 +368,8 @@ theorem point_evaluation_and_fiber_bounds : PlaceResidueProperties := by
   calc {O : points2 F K | residueValue O t = c}.encard
       ≤ _ := Set.encard_mono hsub
     _ ≤ _ := Set.encard_union_le _ _
-    _ ≤ finrank F⟮t⟯ K + finrank F⟮t⁻¹⟯ K := add_le_add (regular_fiber_encard_le_finrank hStepError hfin c)
-        (regular_fiber_encard_le_finrank hGeneric hFinite 0)
+    _ ≤ finrank F⟮t⟯ K + finrank F⟮t⁻¹⟯ K := add_le_add (regular_fiber_encard_le_finrank hTrans16 hfin c)
+        (regular_fiber_encard_le_finrank hInvTransc hFinDim 0)
     _ = (2 * finrank F⟮t⟯ K : ℕ) := by rw [hinv]; push_cast; ring
 
 end ArithmeticResults.Curves2

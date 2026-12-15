@@ -39,13 +39,13 @@ theorem linearIndependent_monomial_basis {x y : K} (hxc : ∀ c : k, x ≠ algeb
       (fun p : ℕ × Fin (Module.finrank k⟮x⟯ K) => x ^ p.1 * y ^ (p.2 : ℕ)) := by
   haveI hfin : FiniteDimensional k⟮x⟯ K := (L.poleDegree k K x hxc).1
   have hy : IsIntegral k⟮x⟯ y := IsIntegral.of_finite k⟮x⟯ y
-  have hWeightSpan : (k⟮x⟯)⟮y⟯ = ⊤ := by
+  have hAdjoinTop : (k⟮x⟯)⟮y⟯ = ⊤ := by
     apply IntermediateField.restrictScalars_injective k
     rw [IntermediateField.adjoin_adjoin_left, IntermediateField.restrictScalars_top,
       Set.singleton_union]
     exact htop
   have hN : Module.finrank k⟮x⟯ K = (minpoly k⟮x⟯ y).natDegree := by
-    rw [← IntermediateField.adjoin.finrank hy, hWeightSpan, IntermediateField.finrank_top']
+    rw [← IntermediateField.adjoin.finrank hy, hAdjoinTop, IntermediateField.finrank_top']
   have hc : LinearIndependent k⟮x⟯
       (fun b : Fin (Module.finrank k⟮x⟯ K) => y ^ (b : ℕ)) := by
     have := linearIndependent_pow (K := k⟮x⟯) y

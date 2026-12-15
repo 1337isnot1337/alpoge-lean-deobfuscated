@@ -51,14 +51,14 @@ private lemma sum_wp_deriv_over_sq_eq_zero (hs : NonzeroLatticeCosetRepresentati
     exact (exists_neg_coset_representative hs ht).choose_spec.1
   · intro t ht
     have hu := (exists_neg_coset_representative hs ht).choose_spec
-    have hWitness := (exists_neg_coset_representative hs hu.1).choose_spec
-    refine hs.2.2.1 _ hWitness.1 t ht ?_
+    have hChooseSpec := (exists_neg_coset_representative hs hu.1).choose_spec
+    refine hs.2.2.1 _ hChooseSpec.1 t ht ?_
     have e : (exists_neg_coset_representative hs hu.1).choose - t =
         (-(exists_neg_coset_representative hs ht).choose - t) -
           (-(exists_neg_coset_representative hs ht).choose - (exists_neg_coset_representative hs hu.1).choose) := by
       ring
     rw [e]
-    refine L.lattice.sub_mem ?_ hWitness.2
+    refine L.lattice.sub_mem ?_ hChooseSpec.2
     convert hu.2 using 1
     ring
 
@@ -67,7 +67,7 @@ theorem superlattice_wp_eq_partial_fraction (hs : NonzeroLatticeCosetRepresentat
     L'.weierstrassP z = partialFractionMap L.weierstrassP
       (fun t ↦ (4 * L.weierstrassP t ^ 3 - L.g₂ * L.weierstrassP t - L.g₃) / 2)
       (fun t ↦ (12 * L.weierstrassP t ^ 2 - L.g₂) / 4) s (L.weierstrassP z) := by
-  have hPointwise : ∀ t ∈ s, L.weierstrassP (z - t) - L.weierstrassP t =
+  have hWeierDiff : ∀ t ∈ s, L.weierstrassP (z - t) - L.weierstrassP t =
       ((4 * L.weierstrassP t ^ 3 - L.g₂ * L.weierstrassP t - L.g₃) / 2 /
           (L.weierstrassP z - L.weierstrassP t) ^ 2 +
         (12 * L.weierstrassP t ^ 2 - L.g₂) / 4 / (L.weierstrassP z - L.weierstrassP t)) +
@@ -77,7 +77,7 @@ theorem superlattice_wp_eq_partial_fraction (hs : NonzeroLatticeCosetRepresentat
     have h := sub_ne_zero.mpr (hNonzero t ht)
     rw [weierstrass_p_sub_difference_formula L hz (hs.2.1 t ht).2 (hNonzero t ht)]
     field_simp
-  rw [wp_eq_add_sum_coset_translates hs, partialFractionMap, Finset.sum_congr rfl hPointwise, Finset.sum_add_distrib,
+  rw [wp_eq_add_sum_coset_translates hs, partialFractionMap, Finset.sum_congr rfl hWeierDiff, Finset.sum_add_distrib,
     ← Finset.mul_sum, sum_wp_deriv_over_sq_eq_zero hs, mul_zero, add_zero]
 
 end ArithmeticResults.DegreeTheory

@@ -16,11 +16,11 @@ open scoped MatrixGroups
 
 private lemma exists_root_eisenstein_mod_prime (l : ℕ) [Fact l.Prime] (h3 : l % 3 = 1) :
     ∃ a : ZMod l, a ^ 2 - a + 1 = 0 := by
-  have hThree2 : 3 ∣ Fintype.card (ZMod l)ˣ := by
+  have hThreeDvd : 3 ∣ Fintype.card (ZMod l)ˣ := by
     rw [ZMod.card_units]
     omega
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card 3 hThree2
+  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card 3 hThreeDvd
   have hu3 : (u : ZMod l) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, ← hu, pow_orderOf_eq_one, Units.val_one]
   have hu1 : (u : ZMod l) ≠ 1 := by
@@ -48,11 +48,11 @@ private lemma exists_eisenstein_norm_eq_prime (l : ℕ) (hl : l.Prime) (h3 : l %
     · exact absurd (show (m ^ 2).Prime by rw [sq, h]; exact hl) (Nat.Prime.not_prime_pow le_rfl)
   let f : Fin (m + 1) × Fin (m + 1) → ZMod l := fun z =>
     ((z.1 : ℕ) : ZMod l) - a * ((z.2 : ℕ) : ZMod l)
-  obtain ⟨z, z', hNonzero, hf⟩ := Fintype.exists_ne_map_eq_of_card_lt f
+  obtain ⟨z, z', hZNe, hf⟩ := Fintype.exists_ne_map_eq_of_card_lt f
     (by simp only [ZMod.card, Fintype.card_prod, Fintype.card_fin]; exact hlt)
   have h1 := z.1.isLt
   have h2 := z.2.isLt
-  have hFirst := z'.1.isLt
+  have hZLt := z'.1.isLt
   have h2' := z'.2.isLt
   set x : ℤ := ((z.1 : ℕ) : ℤ) - ((z'.1 : ℕ) : ℤ) with hx
   set y : ℤ := ((z.2 : ℕ) : ℤ) - ((z'.2 : ℕ) : ℤ) with hy
@@ -69,25 +69,25 @@ private lemma exists_eisenstein_norm_eq_prime (l : ℕ) (hl : l.Prime) (h3 : l %
   have hx0 : x ≠ 0 ∨ y ≠ 0 := by
     by_contra h
     push Not at h
-    exact hNonzero (Prod.ext (Fin.ext (by omega)) (Fin.ext (by omega)))
+    exact hZNe (Prod.ext (Fin.ext (by omega)) (Fin.ext (by omega)))
   have hxm : x ≤ m := by omega
-  have hxLower5 : -(m : ℤ) ≤ x := by omega
-  have hMean : y ≤ m := by omega
-  have hyLower3 : -(m : ℤ) ≤ y := by omega
+  have hXGe : -(m : ℤ) ≤ x := by omega
+  have hYLe : y ≤ m := by omega
+  have hYGe : -(m : ℤ) ≤ y := by omega
   have hmm : (m : ℤ) * m < l := by exact_mod_cast hle
-  have hNBound : 0 < x ^ 2 - x * y + y ^ 2 := by
+  have hFormPos : 0 < x ^ 2 - x * y + y ^ 2 := by
     rcases hx0 with h | h
     · nlinarith [sq_nonneg (2 * y - x), pow_pos (abs_pos.2 h) 2, sq_abs x]
     · nlinarith [sq_nonneg (2 * x - y), pow_pos (abs_pos.2 h) 2, sq_abs y]
-  have hNCubeLe : x ^ 2 - x * y + y ^ 2 < 3 * l := by
-    nlinarith [mul_nonneg (sub_nonneg.2 hxm) (sub_nonneg.2 hMean),
-      mul_nonneg (neg_le_iff_add_nonneg.1 hxLower5) (neg_le_iff_add_nonneg.1 hyLower3),
-      mul_nonneg (sub_nonneg.2 hxm) (neg_le_iff_add_nonneg.1 hxLower5),
-      mul_nonneg (sub_nonneg.2 hMean) (neg_le_iff_add_nonneg.1 hyLower3)]
+  have hFormLt : x ^ 2 - x * y + y ^ 2 < 3 * l := by
+    nlinarith [mul_nonneg (sub_nonneg.2 hxm) (sub_nonneg.2 hYLe),
+      mul_nonneg (neg_le_iff_add_nonneg.1 hXGe) (neg_le_iff_add_nonneg.1 hYGe),
+      mul_nonneg (sub_nonneg.2 hxm) (neg_le_iff_add_nonneg.1 hXGe),
+      mul_nonneg (sub_nonneg.2 hYLe) (neg_le_iff_add_nonneg.1 hYGe)]
   obtain ⟨k, hk⟩ := hdvd
-  have hLowerBound : (0 : ℤ) < l := by exact_mod_cast hl.pos
-  have hkReal : 0 < k := by nlinarith
-  have hKCube : k < 3 := by nlinarith
+  have hLPos : (0 : ℤ) < l := by exact_mod_cast hl.pos
+  have hKPos : 0 < k := by nlinarith
+  have hKLtThree : k < 3 := by nlinarith
   interval_cases k
   · exact ⟨x, y, by rw [hk, mul_one]⟩
   · exfalso
@@ -100,15 +100,15 @@ private lemma exists_eisenstein_norm_eq_prime (l : ℕ) (hl : l.Prime) (h3 : l %
     obtain ⟨y', hy'⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd y 2).1 hy2
     rw [hx', hy'] at hk
     have h4 : (2 : ℤ) * l = 2 * (2 * (x' ^ 2 - x' * y' + y' ^ 2)) := by linear_combination (-1 : ℤ) * hk
-    have hlAux3 : (2 : ℤ) ∣ l := ⟨_, mul_left_cancel₀ two_ne_zero h4⟩
-    have hdl : 2 ∣ l := by exact_mod_cast hlAux3
+    have hTwoDvdL : (2 : ℤ) ∣ l := ⟨_, mul_left_cancel₀ two_ne_zero h4⟩
+    have hdl : 2 ∣ l := by exact_mod_cast hTwoDvdL
     have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hl).1 hdl
     omega
 
 theorem exists_compatible_matrix_prime_det (c l : ℕ) (hl : l.Prime)
-    (hClosed4 : (c = 0 ∧ l % 3 = 1) ∨ (c ≠ 0 ∧ l % 4 = 1)) :
+    (hCong3 : (c = 0 ∧ l % 3 = 1) ∨ (c ≠ 0 ∧ l % 4 = 1)) :
     ∃ A : Matrix (Fin 2) (Fin 2) ℤ, A.det = l ∧ IsMobiusTransform A (ellipticReferencePoint c) (ellipticReferencePoint c) := by
-  rcases hClosed4 with ⟨rfl, h3⟩ | ⟨hc, h4⟩
+  rcases hCong3 with ⟨rfl, h3⟩ | ⟨hc, h4⟩
   · obtain ⟨x, y, hxy⟩ := exists_eisenstein_norm_eq_prime l hl h3
     refine ⟨!![x - y, -y; y, x], ?_, ?_, ?_⟩
     · rw [Matrix.det_fin_two_of, ← hxy]

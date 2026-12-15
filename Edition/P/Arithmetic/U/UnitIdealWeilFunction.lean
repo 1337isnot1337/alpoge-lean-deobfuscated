@@ -48,24 +48,24 @@ theorem zero_is_weil_function_top (hPL : ProductFormulaProperties) (hCE : Affine
   obtain ⟨U, hxU⟩ := exists_affineOpen_mem3 x
   obtain ⟨s, t, ht⟩ := hCE k V U ⟨x, hxU⟩
   refine ⟨U, 1, fun _ => 1, s, t, hxU, one_generates_top_ideal U, ht, fun N => ⟨N, fun F _ _ _ P w _ _ _ => ?_⟩⟩
-  have hWitness : P.value2 1 = 1 := by
+  have hValueOne : P.value2 1 = 1 := by
     rw [← map_one (algebraMap (V.X.presheaf.stalk P.pt) V.K), P.value_algebraMap_stalk, map_one]
   have hn : w.norm 1 = 1 := by
     have hm := ((hPL F).1 w 1 1).1
     have h0 : w.norm 1 ≠ 0 := fun h => one_ne_zero (((hPL F).1 w 1 1).2.2.2.1.1 h)
     rw [mul_one] at hm
     exact (mul_left_cancel₀ h0 (by rw [mul_one, ← hm])).symm
-  simp only [zeroLocalHeight, Pi.zero_apply, hWitness, hn, ciSup_const, Real.log_one, add_zero, abs_zero]
+  simp only [zeroLocalHeight, Pi.zero_apply, hValueOne, hn, ciSup_const, Real.log_one, add_zero, abs_zero]
   exact Real.log_nonneg ((hPL F).2.1 w N N).1
 
 end RemoveAuxiliaryIdeal
 
 open RemoveAuxiliaryIdeal in
 theorem remove_auxiliary_ideal : RemoveAuxiliaryIdeal := by
-  intro hPL hCE hVAux10 k _ _ V K A p Y c hK hA hY r ε hε
-  obtain ⟨Z, hDataZ, hMainBound⟩ := hVAux10 k V K A p Y (fun _ => ⊤) c hK hA hY r ε hε
-  refine ⟨Z, hDataZ, fun lK2 lA2 hYAux2 hLMem2 hlAux hYBound2 => ?_⟩
-  obtain ⟨C, hC⟩ := hMainBound lK2 lA2 hYAux2 (fun _ => zeroLocalHeight) hLMem2 hlAux hYBound2 fun _ => zero_is_weil_function_top hPL hCE
+  intro hPL hCE hVAux k _ _ V K A p Y c hK hA hY r ε hε
+  obtain ⟨Z, fibreInterpInt, hMainBound⟩ := hVAux k V K A p Y (fun _ => ⊤) c hK hA hY r ε hε
+  refine ⟨Z, fibreInterpInt, fun lK lA hYAux hLMem hlAux hYBound => ?_⟩
+  obtain ⟨C, hC⟩ := hMainBound lK lA hYAux (fun _ => zeroLocalHeight) hLMem hlAux hYBound fun _ => zero_is_weil_function_top hPL hCE
   refine ⟨C, fun F _ _ _ hr P hP T j => ?_⟩
   simpa [zeroLocalHeight] using hC F hr P hP T j
 

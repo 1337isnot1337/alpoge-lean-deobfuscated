@@ -79,12 +79,12 @@ theorem order_aevalAeval_eq_zero {x₀ y₀ : ℚ} {s : PowerSeries ℚ} (hs : P
   refine PowerSeries.order_zero_of_isUnit (PowerSeries.isUnit_iff_constantCoeff.mpr (isUnit_iff_ne_zero.mpr ?_))
   rwa [constantCoeff_aevalAeval, hs]
 
-section Reductions
-variable {K : Type} [Field K] [Algebra ℚ K] {P HasBoundedProjectiveCoords polyRight : ℚ[X][X]} {x₀ y₀ : ℚ} {s : PowerSeries ℚ} {x y : K}
+section Deflation
+variable {K : Type} [Field K] [Algebra ℚ K] {P auxNum polyRight : ℚ[X][X]} {x₀ y₀ : ℚ} {s : PowerSeries ℚ} {x y : K}
 
 theorem exists_triangular_factorization (hs : PowerSeries.constantCoeff s = y₀)
     (hsP : aevalAeval (PowerSeries.C x₀ + PowerSeries.X) s P = 0) (hP : aevalAeval x y P = 0)
-    (hAB : P = C (X - C x₀) * HasBoundedProjectiveCoords + (X - C (C y₀)) * polyRight) (hB : polyRight.evalEval x₀ y₀ ≠ 0) :
+    (hAB : P = C (X - C x₀) * auxNum + (X - C (C y₀)) * polyRight) (hB : polyRight.evalEval x₀ y₀ ≠ 0) :
     ∀ (N : ℕ) (F : ℚ[X][X]), (aevalAeval (PowerSeries.C x₀ + PowerSeries.X) s F).order = N →
       ∃ (k : ℕ) (G H : ℚ[X][X]), G.evalEval x₀ y₀ ≠ 0 ∧ H.evalEval x₀ y₀ ≠ 0 ∧
         aevalAeval x y F * aevalAeval x y H = (x - algebraMap ℚ K x₀) ^ k * aevalAeval x y G := by
@@ -102,7 +102,7 @@ theorem exists_triangular_factorization (hs : PowerSeries.constantCoeff s = y₀
     push Not at hF0
     obtain ⟨A, B, hAB'⟩ := exists_taylor_split x₀ y₀ F
     rw [hF0, map_zero, map_zero, zero_add] at hAB'
-    obtain ⟨F', hF'⟩ : ∃ F', F' = A * polyRight - HasBoundedProjectiveCoords * B := ⟨_, rfl⟩
+    obtain ⟨F', hF'⟩ : ∃ F', F' = A * polyRight - auxNum * B := ⟨_, rfl⟩
     have key : F * polyRight = C (X - C x₀) * F' + P * B := by
       rw [hF']
       linear_combination polyRight * hAB' - B * hAB
@@ -119,14 +119,14 @@ theorem exists_triangular_factorization (hs : PowerSeries.constantCoeff s = y₀
         rw [h] at ho
         norm_cast at ho ⊢
         omega)
-    have hRealization := congrArg (aevalAeval x y) key
-    simp only [map_add, map_mul, hP, zero_mul, add_zero, aevalAeval_C, map_sub, aeval_X, aeval_C] at hRealization
+    have hEvalKey := congrArg (aevalAeval x y) key
+    simp only [map_add, map_mul, hP, zero_mul, add_zero, aevalAeval_C, map_sub, aeval_X, aeval_C] at hEvalKey
     refine ⟨k + 1, G, polyRight * H, hG, ?_, ?_⟩
     · rw [evalEval_mul]
       exact mul_ne_zero hB hH
     · rw [map_mul]
-      linear_combination aevalAeval x y H * hRealization + (x - algebraMap ℚ K x₀) * hk
-end Reductions
+      linear_combination aevalAeval x y H * hEvalKey + (x - algebraMap ℚ K x₀) * hk
+end Deflation
 
 section Expansion
 variable {K : Type} [Field K] [Algebra ℚ K]
@@ -288,17 +288,17 @@ theorem aevalAeval_mem_subring (O : ValuationSubring K) (hO : ∀ c : ℚ, algeb
 theorem valuation_aevalAeval_eq_one (O : ValuationSubring K) (hO : ∀ c : ℚ, algebraMap ℚ K c ∈ O) {x y : K} {x₀ y₀ : ℚ}
     (hx : O.valuation (x - algebraMap ℚ K x₀) < 1) (hy : O.valuation (y - algebraMap ℚ K y₀) < 1) {F : ℚ[X][X]}
     (hF : F.evalEval x₀ y₀ ≠ 0) : O.valuation (aevalAeval x y F) = 1 := by
-  have hXIntegral : x ∈ O := by
+  have hxValLt : x ∈ O := by
     have := add_mem ((O.valuation_le_one_iff _).mp hx.le) (hO x₀)
     rwa [sub_add_cancel] at this
-  have hY5 : y ∈ O := by
+  have hyValLt2 : y ∈ O := by
     have := add_mem ((O.valuation_le_one_iff _).mp hy.le) (hO y₀)
     rwa [sub_add_cancel] at this
   obtain ⟨A, B, hAB⟩ := exists_taylor_split x₀ y₀ F
   have e := congrArg (aevalAeval x y) hAB
   simp only [map_add, map_mul, aevalAeval_C, aeval_C, map_sub, aeval_X, aevalAeval_Y] at e
-  have hA := (O.valuation_le_one_iff _).mpr (aevalAeval_mem_subring O hO hXIntegral hY5 A)
-  have hB := (O.valuation_le_one_iff _).mpr (aevalAeval_mem_subring O hO hXIntegral hY5 B)
+  have hA := (O.valuation_le_one_iff _).mpr (aevalAeval_mem_subring O hO hxValLt hyValLt2 A)
+  have hB := (O.valuation_le_one_iff _).mpr (aevalAeval_mem_subring O hO hxValLt hyValLt2 B)
   have hc : O.valuation (algebraMap ℚ K (F.evalEval x₀ y₀)) = 1 := by
     have hu : IsUnit (⟨_, hO (F.evalEval x₀ y₀)⟩ : O) := IsUnit.of_mul_eq_one (b := ⟨_, hO (F.evalEval x₀ y₀)⁻¹⟩)
       (Subtype.ext (by rw [MulMemClass.coe_mul, ← map_mul, mul_inv_cancel₀ hF, map_one]; rfl))
@@ -334,14 +334,14 @@ theorem embedding_shift_y
   rw [map_sub, e]
   simp [PowerSeries.algebraMap_eq]
 
-theorem mem_subsystem_iff {HasBoundedProjectiveCoords polyRight : ℚ[X][X]} (hxy : ℚ⟮x, y⟯ = ⊤) (hx : Transcendental ℚ x)
+theorem mem_subsystem_iff {auxNum polyRight : ℚ[X][X]} (hxy : ℚ⟮x, y⟯ = ⊤) (hx : Transcendental ℚ x)
     (hs : PowerSeries.constantCoeff s = y₀)
     (hsP : aevalAeval (PowerSeries.C x₀ + PowerSeries.X) s P = 0) (hP : aevalAeval x y P = 0)
-    (hAB : P = C (X - C x₀) * HasBoundedProjectiveCoords + (X - C (C y₀)) * polyRight) (hB : polyRight.evalEval x₀ y₀ ≠ 0)
+    (hAB : P = C (X - C x₀) * auxNum + (X - C (C y₀)) * polyRight) (hB : polyRight.evalEval x₀ y₀ ≠ 0)
     (hι : ∀ F : ℚ[X][X], ι (aevalAeval x y F) =
       HahnSeries.ofPowerSeries ℤ ℚ (aevalAeval (PowerSeries.C x₀ + PowerSeries.X) s F))
     (O : ValuationSubring K) (hO : ∀ c : ℚ, algebraMap ℚ K c ∈ O)
-    (hXIntegral : O.valuation (x - algebraMap ℚ K x₀) < 1) (hY5 : O.valuation (y - algebraMap ℚ K y₀) < 1) (u : K) :
+    (hxValLt : O.valuation (x - algebraMap ℚ K x₀) < 1) (hyValLt2 : O.valuation (y - algebraMap ℚ K y₀) < 1) (u : K) :
     u ∈ O ↔ 0 ≤ (ι u).order := by
   by_cases hu : u = 0
   · simp [hu]
@@ -367,20 +367,20 @@ theorem mem_subsystem_iff {HasBoundedProjectiveCoords polyRight : ℚ[X][X]} (hx
     rw [map_mul, map_mul]
     linear_combination (-v * aevalAeval x y H₁) * e₂ + aevalAeval x y H₂ * e₁ +
       aevalAeval x y H₁ * aevalAeval x y H₂ * hv'
-  have hWithin : (G₁ * H₂).evalEval x₀ y₀ ≠ 0 := by rw [evalEval_mul]; exact mul_ne_zero hG₁ hH₂
-  have hESecond : (G₂ * H₁).evalEval x₀ y₀ ≠ 0 := by rw [evalEval_mul]; exact mul_ne_zero hG₂ hH₁
+  have hProd1NeZero : (G₁ * H₂).evalEval x₀ y₀ ≠ 0 := by rw [evalEval_mul]; exact mul_ne_zero hG₁ hH₂
+  have hProd2NeZero : (G₂ * H₁).evalEval x₀ y₀ ≠ 0 := by rw [evalEval_mul]; exact mul_ne_zero hG₂ hH₁
   have ht : x - algebraMap ℚ K x₀ ≠ 0 := fun h0 => hx (by rw [sub_eq_zero.mp h0]; exact isAlgebraic_algebraMap x₀)
-  have hPos12 : 0 < O.valuation (x - algebraMap ℚ K x₀) := zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr ht)
-  have hVal2 := congrArg O.valuation key
+  have hValuationPos : 0 < O.valuation (x - algebraMap ℚ K x₀) := zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr ht)
+  have hValKey := congrArg O.valuation key
   rw [map_mul O.valuation, map_mul O.valuation, map_mul O.valuation, map_pow O.valuation, map_pow O.valuation,
-    valuation_aevalAeval_eq_one O hO hXIntegral hY5 hWithin,
-    valuation_aevalAeval_eq_one O hO hXIntegral hY5 hESecond, mul_one, mul_one] at hVal2
+    valuation_aevalAeval_eq_one O hO hxValLt hyValLt2 hProd1NeZero,
+    valuation_aevalAeval_eq_one O hO hxValLt hyValLt2 hProd2NeZero, mul_one, mul_one] at hValKey
   have hmem : v ∈ O ↔ k₂ ≤ k₁ := by
-    rw [← O.valuation_le_one_iff, ← pow_le_pow_iff_right_of_lt_one₀ hPos12 hXIntegral, ← hVal2]
-    exact (mul_le_iff_le_one_left (pow_pos hPos12 _)).symm
-  have hIotaEq6 := congrArg ι key
-  rw [map_mul ι, map_mul ι, map_mul ι, map_pow ι, map_pow ι, embedding_shift_x hι, hι, hι] at hIotaEq6
-  have ho := congrArg HahnSeries.orderTop hIotaEq6
+    rw [← O.valuation_le_one_iff, ← pow_le_pow_iff_right_of_lt_one₀ hValuationPos hxValLt, ← hValKey]
+    exact (mul_le_iff_le_one_left (pow_pos hValuationPos _)).symm
+  have hEmbedKey := congrArg ι key
+  rw [map_mul ι, map_mul ι, map_mul ι, map_pow ι, map_pow ι, embedding_shift_x hι, hι, hι] at hEmbedKey
+  have ho := congrArg HahnSeries.orderTop hEmbedKey
   simp only [HahnSeries.orderTop_mul, HahnSeries.single_pow, one_pow] at ho
   rw [HahnSeries.orderTop_single one_ne_zero, HahnSeries.orderTop_single one_ne_zero,
     ofPowerSeries_orderTop_eq_zero (by rwa [constantCoeff_aevalAeval, hs]), ofPowerSeries_orderTop_eq_zero (by rwa [constantCoeff_aevalAeval, hs]),
@@ -397,10 +397,10 @@ theorem smooth_point_branch_exists : LaurentBranchExistence := by
   intro K _ _ P x y x₀ y₀ hP h h0 h1
   obtain ⟨s, hs, hsP⟩ := exists_powerSeries_branch hP h0 h1
   obtain ⟨ι, hι⟩ := exists_laurent_embedding h hsP
-  obtain ⟨HasBoundedProjectiveCoords, polyRight, hAB, hB⟩ := exists_split_with_unit h0 h1
+  obtain ⟨auxNum, polyRight, hAB, hB⟩ := exists_split_with_unit h0 h1
   have hAevalAevalZero : aevalAeval x y P = 0 := by rw [← eval2_eq_aevalAeval]; exact h.root
   refine ⟨⟨⟨x, h.transcendental, CurveModel.finite_dimensional_over_parameter2 h⟩, fun u hu => ?_⟩, ι, embedding_shift_x hι,
-    ?_, fun O hO hXIntegral hY5 => mem_subsystem_iff h.adjoin_eq h.transcendental hs hsP hAevalAevalZero hAB hB hι O hO hXIntegral hY5⟩
+    ?_, fun O hO hxValLt hyValLt2 => mem_subsystem_iff h.adjoin_eq h.transcendental hs hsP hAevalAevalZero hAB hB hι O hO hxValLt hyValLt2⟩
   · obtain ⟨c, hc⟩ := integral_laurent_is_const (hu.algHom ι).isIntegral
     exact ⟨c, RingHom.injective ι.toRingHom (by simp [hc])⟩
   · rw [embedding_shift_y hι]

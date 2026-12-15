@@ -43,14 +43,14 @@ theorem different_count_lt_count (hloc : AbelianHeights2.notDvdDifferentOfNotMem
   set w := P.under (𝓞 F)
   have hw : w ≠ ⊥ := mt Ideal.eq_bot_of_under_eq_bot hPNe2
   have hinj : Function.Injective f := FaithfulSMul.algebraMap_injective _ _
-  have hnNonneg : ((n : ℕ) : 𝓞 F) ≠ 0 := Nat.cast_ne_zero.mpr finrank_pos.ne'
+  have hNCastNe : ((n : ℕ) : 𝓞 F) ≠ 0 := Nat.cast_ne_zero.mpr finrank_pos.ne'
   set N : Ideal (𝓞 F) := Ideal.span {((n : ℕ) : 𝓞 F)}
-  have hN : N ≠ ⊥ := (Ideal.span_singleton_eq_bot).not.mpr hnNonneg
-  have hIrreducible5 : Irreducible w := (Ideal.prime_of_isPrime hw inferInstance).irreducible
+  have hN : N ≠ ⊥ := (Ideal.span_singleton_eq_bot).not.mpr hNCastNe
+  have hwIrred : Irreducible w := (Ideal.prime_of_isPrime hw inferInstance).irreducible
   set c := (normalizedFactors N).count w
-  have hc : w ^ c ∣ N := (pow_dvd_iff_le_count hIrreducible5 hN c).mpr le_rfl
+  have hc : w ^ c ∣ N := (pow_dvd_iff_le_count hwIrred hN c).mpr le_rfl
   have hc1 : ¬ w ^ (c + 1) ∣ N := by
-    rw [pow_dvd_iff_le_count hIrreducible5 hN]
+    rw [pow_dvd_iff_le_count hwIrred hN]
     omega
   have hnj : ((n : ℕ) : 𝓞 F) ∉ w ^ (c + 1) := fun h ↦
     hc1 (Ideal.dvd_iff_le.mpr ((Ideal.span_singleton_le_iff_mem _).mpr h))
@@ -59,19 +59,19 @@ theorem different_count_lt_count (hloc : AbelianHeights2.notDvdDifferentOfNotMem
     (Ideal.map_eq_bot_iff_of_injective hinj).not.mpr (pow_ne_zero _ hw)
   set m := (normalizedFactors Y).count P
   have hm1 : P ^ m ∣ Y := (pow_dvd_iff_le_count hPirr hY m).mpr le_rfl
-  have hHalfBound : ¬ P ^ (m + 1) ∣ Y := by
+  have hNotDvd : ¬ P ^ (m + 1) ∣ Y := by
     rw [pow_dvd_iff_le_count hPirr hY]
     omega
-  have hnd := hloc F L P hPNe2 (c + 1) m hnj hm1 hHalfBound
+  have hnd := hloc F L P hPNe2 (c + 1) m hnj hm1 hNotDvd
   rw [pow_dvd_iff_le_count hPirr hDiffNe6] at hnd
-  have hSpan : Ideal.span {((n : ℕ) : 𝓞 L)} = N.map f := by
+  have hSpanEq : Ideal.span {((n : ℕ) : 𝓞 L)} = N.map f := by
     rw [Ideal.map_span, Set.image_singleton, map_natCast]
   have hYX : Y ∣ X := by
     have hsplit : Y = (w ^ c).map f * w.map f := by
       simp only [Y, pow_succ, Ideal.map_mul]
-    rw [hsplit, hLiftEq, hSpan]
+    rw [hsplit, hLiftEq, hSpanEq]
     exact mul_dvd_mul (map_dvd_map2 f hc) (map_dvd_map2 f (Finset.dvd_prod_of_mem _ hUnderMem2))
-  have hIff := (pow_dvd_iff_le_count hPirr hX m).mp (hm1.trans hYX)
+  have hCountLe := (pow_dvd_iff_le_count hPirr hX m).mp (hm1.trans hYX)
   omega
 
 theorem different_mul_prod_dvd_degree_mul_map_prod (hloc : AbelianHeights2.notDvdDifferentOfNotMem) (F L : Type) [Field F] [NumberField F]
@@ -88,17 +88,17 @@ theorem different_mul_prod_dvd_degree_mul_map_prod (hloc : AbelianHeights2.notDv
   · rw [hX, ← Ideal.zero_eq_bot]
     exact dvd_zero _
   have hDiffNe6 : differentIdeal (𝓞 F) (𝓞 L) ≠ ⊥ := differentIdeal_ne_bot
-  have hPrimeRange : ∀ P ∈ T.val, Prime P := fun P hP ↦
+  have hPrime : ∀ P ∈ T.val, Prime P := fun P hP ↦
     Ideal.prime_of_isPrime (hT P hP).2.1 (hT P hP).1
   have hPi : ∏ P ∈ T, P = T.val.prod := (Finset.prod_val T).symm
   have hPrimeProdNe : ∏ P ∈ T, P ≠ 0 := by
     rw [hPi]
-    exact Multiset.prod_ne_zero_of_prime _ hPrimeRange
-  have hParamBound2 : normalizedFactors (∏ P ∈ T, P) = T.val := by
+    exact Multiset.prod_ne_zero_of_prime _ hPrime
+  have hFactors : normalizedFactors (∏ P ∈ T, P) = T.val := by
     rw [hPi]
-    exact normalizedFactors_prod_of_prime hPrimeRange
+    exact normalizedFactors_prod_of_prime hPrime
   rw [dvd_iff_normalizedFactors_le_normalizedFactors (mul_ne_zero hDiffNe6 hPrimeProdNe) hX,
-    normalizedFactors_mul hDiffNe6 hPrimeProdNe, hParamBound2, Multiset.le_iff_count]
+    normalizedFactors_mul hDiffNe6 hPrimeProdNe, hFactors, Multiset.le_iff_count]
   intro P
   rw [Multiset.count_add]
   by_cases hP : P ∈ normalizedFactors (differentIdeal (𝓞 F) (𝓞 L)) ∨ P ∈ T
@@ -137,85 +137,85 @@ theorem abs_norm_degree_mul_map_prod (F L : Type) [Field F] [NumberField F] [Fie
 end discriminant_ramification_bound
 
 theorem discriminant_ramification_bound : DiscBoundReduction := by
-  intro hloc sums2 F L _ _ _ _ _ _ S hSFinite hRam
+  intro hloc hSums F L _ _ _ _ _ _ S hSFinite hRam
   classical
-  have hSuppFinite : (four_point_height_bound L S).Finite := (sums2.2.2.1 F L).2.1 S hSFinite
+  have hBoundFinite : (four_point_height_bound L S).Finite := (hSums.2.2.1 F L).2.1 S hSFinite
   set S' : Finset (Ideal (𝓞 F)) := hSFinite.toFinset.image (fun w ↦ w.maximalIdeal.asIdeal)
     with hS'
-  set T : Finset (Ideal (𝓞 L)) := hSuppFinite.toFinset.image (fun v ↦ v.maximalIdeal.asIdeal)
+  set T : Finset (Ideal (𝓞 L)) := hBoundFinite.toFinset.image (fun v ↦ v.maximalIdeal.asIdeal)
     with hT
   have hunr : ∀ w : Ideal (𝓞 F), w.IsPrime → w ≠ ⊥ → w ∉ S' →
       Algebra.IsUnramifiedIn (𝓞 L) w := by
-    intro w hw hNonzero hnot
-    let v : IsDedekindDomain.HeightOneSpectrum (𝓞 F) := ⟨w, hw, hNonzero⟩
+    intro w hw hwNeBot hnot
+    let v : IsDedekindDomain.HeightOneSpectrum (𝓞 F) := ⟨w, hw, hwNeBot⟩
     have hWitness : (FinitePlace.mk v).maximalIdeal = v := FinitePlace.maximalIdeal_mk v
     have hmem : FinitePlace.mk v ∉ S := fun h ↦
       hnot (Finset.mem_image.mpr ⟨_, hSFinite.mem_toFinset.mpr h, by rw [hWitness]⟩)
     have := hRam _ hmem
     rwa [hWitness] at this
-  have hTPow5 : ∀ P ∈ T, P.IsPrime ∧ P ≠ ⊥ ∧ P.under (𝓞 F) ∈ S' := by
+  have hTSpec : ∀ P ∈ T, P.IsPrime ∧ P ≠ ⊥ ∧ P.under (𝓞 F) ∈ S' := by
     intro P hP
     obtain ⟨v, hWitness, rfl⟩ := Finset.mem_image.mp hP
-    obtain ⟨w, hw, hvw⟩ := hSuppFinite.mem_toFinset.mp hWitness
+    obtain ⟨w, hw, hvw⟩ := hBoundFinite.mem_toFinset.mp hWitness
     refine ⟨v.maximalIdeal.isPrime, v.maximalIdeal.ne_bot, ?_⟩
     rw [hvw]
     exact Finset.mem_image.mpr ⟨w, hSFinite.mem_toFinset.mpr hw, rfl⟩
-  have hAlgebraMapInjective : ∀ x ∈ hSFinite.toFinset, ∀ y ∈ hSFinite.toFinset,
+  have hPairS : ∀ x ∈ hSFinite.toFinset, ∀ y ∈ hSFinite.toFinset,
       (fun w : FinitePlace F ↦ w.maximalIdeal.asIdeal) x =
         (fun w : FinitePlace F ↦ w.maximalIdeal.asIdeal) y → x = y := fun x _ y _ h ↦
     FinitePlace.maximalIdeal_injective (IsDedekindDomain.HeightOneSpectrum.asIdeal_injective h)
-  have hInjective11 : ∀ x ∈ hSuppFinite.toFinset, ∀ y ∈ hSuppFinite.toFinset,
+  have hPairSupp : ∀ x ∈ hBoundFinite.toFinset, ∀ y ∈ hBoundFinite.toFinset,
       (fun w : FinitePlace L ↦ w.maximalIdeal.asIdeal) x =
         (fun w : FinitePlace L ↦ w.maximalIdeal.asIdeal) y → x = y := fun x _ y _ h ↦
     FinitePlace.maximalIdeal_injective (IsDedekindDomain.HeightOneSpectrum.asIdeal_injective h)
   have hpS : primeSum2 S = ∑ w ∈ S', Real.log (Ideal.absNorm w) := by
-    rw [primeSum2, finsum_mem_eq_finite_toFinset_sum _ hSFinite, hS', Finset.sum_image hAlgebraMapInjective]
-  have hpAux2 : primeSum2 (four_point_height_bound L S) = ∑ P ∈ T, Real.log (Ideal.absNorm P) := by
-    rw [primeSum2, finsum_mem_eq_finite_toFinset_sum _ hSuppFinite, hT, Finset.sum_image hInjective11]
-  have hwPos : ∀ w ∈ S', (0 : ℝ) < Ideal.absNorm w := by
+    rw [primeSum2, finsum_mem_eq_finite_toFinset_sum _ hSFinite, hS', Finset.sum_image hPairS]
+  have hLogSum : primeSum2 (four_point_height_bound L S) = ∑ P ∈ T, Real.log (Ideal.absNorm P) := by
+    rw [primeSum2, finsum_mem_eq_finite_toFinset_sum _ hBoundFinite, hT, Finset.sum_image hPairSupp]
+  have hNormPosS : ∀ w ∈ S', (0 : ℝ) < Ideal.absNorm w := by
     intro w hw
     obtain ⟨v, -, rfl⟩ := Finset.mem_image.mp hw
     exact_mod_cast Nat.pos_of_ne_zero (Ideal.absNorm_eq_zero_iff.not.mpr v.maximalIdeal.ne_bot)
-  have hProdPos : ∀ P ∈ T, (0 : ℝ) < Ideal.absNorm P := by
+  have hNormPosT : ∀ P ∈ T, (0 : ℝ) < Ideal.absNorm P := by
     intro P hP
     obtain ⟨v, -, rfl⟩ := Finset.mem_image.mp hP
     exact_mod_cast Nat.pos_of_ne_zero (Ideal.absNorm_eq_zero_iff.not.mpr v.maximalIdeal.ne_bot)
-  have hdvd := discriminant_ramification_bound.different_mul_prod_dvd_degree_mul_map_prod hloc F L S' T hunr hTPow5
-  have hDivEq2 := map_dvd Ideal.absNorm hdvd
-  rw [map_mul, discriminant_ramification_bound.abs_norm_degree_mul_map_prod, map_prod] at hDivEq2
+  have hdvd := discriminant_ramification_bound.different_mul_prod_dvd_degree_mul_map_prod hloc F L S' T hunr hTSpec
+  have hNormDvd := map_dvd Ideal.absNorm hdvd
+  rw [map_mul, discriminant_ramification_bound.abs_norm_degree_mul_map_prod, map_prod] at hNormDvd
   have hn : 0 < finrank F L := finrank_pos
   have hn' : (0 : ℝ) < finrank F L := by exact_mod_cast hn
   have hD : (0 : ℝ) < Ideal.absNorm (differentIdeal (𝓞 F) (𝓞 L)) := by
     have := Ideal.absNorm_eq_zero_iff.not.mpr (differentIdeal_ne_bot (A := 𝓞 F) (B := 𝓞 L))
     exact_mod_cast Nat.pos_of_ne_zero this
-  have hProdAux9 : (0 : ℝ) < ∏ w ∈ S', (Ideal.absNorm w : ℝ) := Finset.prod_pos hwPos
-  have hProdAux7 : (0 : ℝ) < ∏ P ∈ T, (Ideal.absNorm P : ℝ) := Finset.prod_pos hProdPos
+  have hProdPosS : (0 : ℝ) < ∏ w ∈ S', (Ideal.absNorm w : ℝ) := Finset.prod_pos hNormPosS
+  have hProdPosT : (0 : ℝ) < ∏ P ∈ T, (Ideal.absNorm P : ℝ) := Finset.prod_pos hNormPosT
   have hpos : (0 : ℝ) < (finrank F L : ℝ) ^ finrank ℚ L *
       (∏ w ∈ S', (Ideal.absNorm w : ℝ)) ^ finrank F L :=
-    mul_pos (pow_pos hn' _) (pow_pos hProdAux9 _)
+    mul_pos (pow_pos hn' _) (pow_pos hProdPosS _)
   have hle : (Ideal.absNorm (differentIdeal (𝓞 F) (𝓞 L)) : ℝ) *
       ∏ P ∈ T, (Ideal.absNorm P : ℝ) ≤
       (finrank F L : ℝ) ^ finrank ℚ L * (∏ w ∈ S', (Ideal.absNorm w : ℝ)) ^ finrank F L := by
-    have := Nat.le_of_dvd (by exact_mod_cast hpos) hDivEq2
+    have := Nat.le_of_dvd (by exact_mod_cast hpos) hNormDvd
     exact_mod_cast this
-  have key := Real.log_le_log (mul_pos hD hProdAux7) hle
-  rw [Real.log_mul hD.ne' hProdAux7.ne', Real.log_prod (fun P hP ↦ (hProdPos P hP).ne'),
-    Real.log_mul (pow_pos hn' _).ne' (pow_pos hProdAux9 _).ne', Real.log_pow, Real.log_pow,
-    Real.log_prod (fun w hw ↦ (hwPos w hw).ne')] at key
-  have hFinrank2 :=
+  have key := Real.log_le_log (mul_pos hD hProdPosT) hle
+  rw [Real.log_mul hD.ne' hProdPosT.ne', Real.log_prod (fun P hP ↦ (hNormPosT P hP).ne'),
+    Real.log_mul (pow_pos hn' _).ne' (pow_pos hProdPosS _).ne', Real.log_pow, Real.log_pow,
+    Real.log_prod (fun w hw ↦ (hNormPosS w hw).ne')] at key
+  have hDiscr :=
     NumberField.natAbs_discr_eq_absNorm_differentIdeal_mul_natAbs_discr_pow F (𝓞 F) L (𝓞 L)
   have hDF : 0 < |(NumberField.discr F : ℝ)| := abs_pos.mpr (by exact_mod_cast discr_ne_zero F)
-  have hDiscrTower : |(NumberField.discr L : ℝ)| =
+  have hDiscrEq : |(NumberField.discr L : ℝ)| =
       (Ideal.absNorm (differentIdeal (𝓞 F) (𝓞 L)) : ℝ) *
         |(NumberField.discr F : ℝ)| ^ finrank F L := by
-    rw [← Int.cast_abs, ← Int.cast_abs, Int.abs_eq_natAbs, Int.abs_eq_natAbs, hFinrank2]
+    rw [← Int.cast_abs, ← Int.cast_abs, Int.abs_eq_natAbs, Int.abs_eq_natAbs, hDiscr]
     push_cast
     ring
-  have hLogL : Real.log |(NumberField.discr L : ℝ)| =
+  have hLogDiscr : Real.log |(NumberField.discr L : ℝ)| =
       Real.log (Ideal.absNorm (differentIdeal (𝓞 F) (𝓞 L))) +
         finrank F L * Real.log |(NumberField.discr F : ℝ)| := by
-    rw [hDiscrTower, Real.log_mul hD.ne' (pow_pos hDF _).ne', Real.log_pow]
-  rw [hLogL, hpS, hpAux2]
+    rw [hDiscrEq, Real.log_mul hD.ne' (pow_pos hDF _).ne', Real.log_pow]
+  rw [hLogDiscr, hpS, hLogSum]
   linarith
 
 end ArithmeticCore.MilnorWood2.ArithmeticModel

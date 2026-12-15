@@ -199,23 +199,23 @@ private lemma weighted_derivative_density_zero {n : ℕ} (φ : ComplexVec n → 
   simp [weightedDerivativeDensity]
 
 theorem weak_weighted_estimate_by_mollifying : BaseWithAuxiliaryInputStep := by
-  intro _ hRestriction3 n φ α β γ R hφ hα hβ hγ hsupp hAuxEstimate14
-  have hLeftConstraint2 : ∀ j, LocallyIntegrable (α j) volume := fun j => (hα j).locallyIntegrable (by norm_num)
-  have hBetaAux4 : LocallyIntegrable β volume := hβ.locallyIntegrable (by norm_num)
-  have hCoordNe4 : ∀ j l, LocallyIntegrable (γ j l) volume := fun j l => (hγ j l).locallyIntegrable (by norm_num)
-  have hVanish7 : ∀ x : ComplexVec n, R < ‖x‖ → β x = 0 := fun x hx => (hsupp x hx).1
-  have hRewriteAux : ∀ j, ∀ x : ComplexVec n, R < ‖x‖ → α j x = 0 := fun j x hx => ((hsupp x hx).2 j).1
-  have hGammaZ : ∀ j l, ∀ x : ComplexVec n, R < ‖x‖ → γ j l x = 0 := fun j l x hx => ((hsupp x hx).2 j).2 l
+  intro _ hRegular n φ α β γ R hφ hα hβ hγ hsupp hIntegralBound
+  have hAlphaLocInt : ∀ j, LocallyIntegrable (α j) volume := fun j => (hα j).locallyIntegrable (by norm_num)
+  have hBetaLocInt : LocallyIntegrable β volume := hβ.locallyIntegrable (by norm_num)
+  have hGammaLocInt : ∀ j l, LocallyIntegrable (γ j l) volume := fun j l => (hγ j l).locallyIntegrable (by norm_num)
+  have hBetaSupp : ∀ x : ComplexVec n, R < ‖x‖ → β x = 0 := fun x hx => (hsupp x hx).1
+  have hAlphaSupp : ∀ j, ∀ x : ComplexVec n, R < ‖x‖ → α j x = 0 := fun j x hx => ((hsupp x hx).2 j).1
+  have hGammaSupp : ∀ j l, ∀ x : ComplexVec n, R < ‖x‖ → γ j l x = 0 := fun j l x hx => ((hsupp x hx).2 j).2 l
   set u : ℕ → ComplexVec n → ComponentIndex n → ℂ := fun k =>
     componentVector (fun j => mollify3 k (α j)) (mollify3 k β) (fun j l => mollify3 k (γ j l))
   set v : ComplexVec n → ComponentIndex n → ℂ := componentVector α β γ
   have hk : ∀ k, ∫ y, weightedLeviDensity φ y (u k y) ≤ ∫ y, weightedDerivativeDensity φ y (u k y) := by
     intro k
-    have h := hRestriction3 n φ (fun j => mollify3 k (α j)) hφ (fun j => mollify_is_test_function (hRewriteAux j) (hLeftConstraint2 j) k)
+    have h := hRegular n φ (fun j => mollify3 k (α j)) hφ (fun j => mollify_is_test_function (hAlphaSupp j) (hAlphaLocInt j) k)
     have hd : ∀ j l y, wirtingerDbar (mollify3 k (α l)) y (restrictToVar j) - wirtingerDbar (mollify3 k (α j)) y (restrictToVar l) =
-        mollify3 k (γ j l) y := fun j l y => mollify_weak_dbar_difference hLeftConstraint2 (fun θ hθ => (hAuxEstimate14 θ hθ).2 j l) k y
+        mollify3 k (γ j l) y := fun j l y => mollify_weak_dbar_difference hAlphaLocInt (fun θ hθ => (hIntegralBound θ hθ).2 j l) k y
     have hs : ∀ y, ∑ j, exists_conjugating (mollify3 k (α j)) y (restrictToVar j) = mollify3 k β y :=
-      mollify_weak_complex_divergence hLeftConstraint2 (fun θ hθ => (hAuxEstimate14 θ hθ).1) k
+      mollify_weak_complex_divergence hAlphaLocInt (fun θ hθ => (hIntegralBound θ hθ).1) k
     simp only [Finset.sum_sub_distrib, hs, hd] at h
     exact h
   have hφ2 : Continuous (fderiv ℝ (fderiv ℝ φ)) :=
@@ -226,33 +226,33 @@ theorem weak_weighted_estimate_by_mollifying : BaseWithAuxiliaryInputStep := by
     unfold exists_conjugating; fun_prop
   set K : Set (ComplexVec n) := closedBall 0 (R + 1)
   have hKc : IsCompact K := isCompact_closedBall 0 (R + 1)
-  have hPhiNonneg := hφ.continuous
+  have hPhiCont := hφ.continuous
   obtain ⟨M, hM⟩ := hKc.exists_bound_of_continuousOn
     (f := fun y => ‖fderiv ℝ (fderiv ℝ φ) y‖ * Real.exp (-φ y)) (by fun_prop)
   obtain ⟨N, hN⟩ := hKc.exists_bound_of_continuousOn
     (f := fun y => ((1 + ∑ j, ‖exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar j)‖) ^ 2 + (n : ℝ) * n / 2) *
       Real.exp (-φ y)) (by fun_prop)
-  have hAdjoinAux : ∀ k, ∀ y ∉ K, u k y = 0 := fun k y hy => by
+  have huSupp : ∀ k, ∀ y ∉ K, u k y = 0 := fun k y hy => by
     have hy' : R + 1 < ‖y‖ := by simpa [K] using hy
     funext i
     rcases i with j | ⟨⟩ | ⟨j, l⟩
-    · exact mollify_zero_outside_enlarged_ball (hRewriteAux j) k y hy'
-    · exact mollify_zero_outside_enlarged_ball hVanish7 k y hy'
-    · exact mollify_zero_outside_enlarged_ball (hGammaZ j l) k y hy'
-  have hVControl : ∀ y ∉ K, v y = 0 := fun y hy => by
+    · exact mollify_zero_outside_enlarged_ball (hAlphaSupp j) k y hy'
+    · exact mollify_zero_outside_enlarged_ball hBetaSupp k y hy'
+    · exact mollify_zero_outside_enlarged_ball (hGammaSupp j l) k y hy'
+  have hvSupp : ∀ y ∉ K, v y = 0 := fun y hy => by
     have hy' : R < ‖y‖ := by have : R + 1 < ‖y‖ := by simpa [K] using hy
                              linarith
     funext i
     rcases i with j | ⟨⟩ | ⟨j, l⟩
-    · exact hRewriteAux j y hy'
-    · exact hVanish7 y hy'
-    · exact hGammaZ j l y hy'
+    · exact hAlphaSupp j y hy'
+    · exact hBetaSupp y hy'
+    · exact hGammaSupp j l y hy'
   have hu : ∀ k i, MemLp (fun y => u k y i) 2 := fun k i => by
     rcases i with j | ⟨⟩ | ⟨j, l⟩
     · exact L2MollifierConvergence.memLp_bump_conv _ (hα j)
     · exact L2MollifierConvergence.memLp_bump_conv _ hβ
     · exact L2MollifierConvergence.memLp_bump_conv _ (hγ j l)
-  have hWitness : ∀ i, MemLp (fun y => v y i) 2 := fun i => by
+  have hvMemLp : ∀ i, MemLp (fun y => v y i) 2 := fun i => by
     rcases i with j | ⟨⟩ | ⟨j, l⟩
     · exact hα j
     · exact hβ
@@ -265,7 +265,7 @@ theorem weak_weighted_estimate_by_mollifying : BaseWithAuxiliaryInputStep := by
     · exact mollify_tendsto_L2 (hγ j l)
   have hL : Tendsto (fun k => ∫ y, weightedLeviDensity φ y (u k y)) atTop (𝓝 (∫ y, weightedLeviDensity φ y (v y))) := by
     refine QuadraticFunctionalContinuity.tendsto_integral_of_L2_convergence _ ?_ K (M / 2) (fun y hy a b => ?_)
-      (weighted_levi_density_zero φ) hu hWitness hAdjoinAux hVControl hlim
+      (weighted_levi_density_zero φ) hu hvMemLp huSupp hvSupp hlim
     · unfold weightedLeviDensity leviForm2; fun_prop
     · have hB := hM y hy
       rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)] at hB
@@ -284,7 +284,7 @@ theorem weak_weighted_estimate_by_mollifying : BaseWithAuxiliaryInputStep := by
         _ ≤ M / 2 * (‖a - b‖ * (‖a‖ + ‖b‖)) := by gcongr
   have hR : Tendsto (fun k => ∫ y, weightedDerivativeDensity φ y (u k y)) atTop (𝓝 (∫ y, weightedDerivativeDensity φ y (v y))) := by
     refine QuadraticFunctionalContinuity.tendsto_integral_of_L2_convergence _ ?_ K N (fun y hy a b => ?_)
-      (weighted_derivative_density_zero φ) hu hWitness hAdjoinAux hVControl hlim
+      (weighted_derivative_density_zero φ) hu hvMemLp huSupp hvSupp hlim
     · have := hdc; unfold weightedDerivativeDensity; fun_prop
     · refine (weighted_derivative_density_sub_le φ y a b).trans ?_
       have hB := hN y hy

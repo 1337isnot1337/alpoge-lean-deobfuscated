@@ -117,10 +117,10 @@ private lemma minpoly_eq_monic_expansion {F : Type} [Field F] [NumberField F] {�
       Polynomial.C ((minpoly ℚ θ).coeff k) * Polynomial.X ^ (k : ℕ) := by
   have hIndexWeightEq : (minpoly ℚ θ).natDegree = finrank ℚ F :=
     (Field.primitive_element_iff_minpoly_natDegree_eq ℚ θ).mp hθ
-  have hMon : (minpoly ℚ θ).Monic := minpoly.monic (IsIntegral.of_finite ℚ θ)
+  have hMinpolyMonic : (minpoly ℚ θ).Monic := minpoly.monic (IsIntegral.of_finite ℚ θ)
   rw [Fin.sum_univ_eq_sum_range (fun i => Polynomial.C ((minpoly ℚ θ).coeff i) * Polynomial.X ^ i),
     ← hIndexWeightEq]
-  exact hMon.as_sum
+  exact hMinpolyMonic.as_sum
 
 private lemma minpoly_coeff_bounds {F : Type} [Field F] [NumberField F] {θ : F}
     (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) {C₂ C₃ CompatibleReduction T J : ℝ} (hIndexJ : 0 ≤ J) (hT : 0 ≤ T)
@@ -220,89 +220,89 @@ private lemma power_expansion_of_ratios {K : Type} [Field K] {m : ℕ} {θ α : 
   exact Finset.sum_congr rfl fun k _ => by rw [hN k]
 
 theorem archimedean_encoding_from_coordinates : ArchimedeanEncodingFromCoordinates := by
-  intro hBC hCAux4 𝒞 g d K C₀ a₀ α
+  intro hBC hC3Source 𝒞 g d K C₀ a₀ α
   obtain ⟨C₂, hC₂⟩ := hBC d C₀
-  obtain ⟨C₃, hC3⟩ := hCAux4 d
+  obtain ⟨C₃, hC3⟩ := hC3Source d
   obtain ⟨E, hE⟩ : ∃ E : ℝ, E = max C₀ 0 := ⟨_, rfl⟩
   have hENonneg : 0 ≤ E := hE ▸ le_max_right _ _
-  have hChartInv : C₀ ≤ E := hE ▸ le_max_left _ _
-  obtain ⟨PolynomialBoundFromBaseBall, hWMem⟩ : ∃ PolynomialBoundFromBaseBall : ℝ, PolynomialBoundFromBaseBall = ∑ f, weightedCoeffNorm2 (𝒞.W f) E := ⟨_, rfl⟩
-  have hSumNonneg12 : 0 ≤ PolynomialBoundFromBaseBall := hWMem ▸ Finset.sum_nonneg fun f _ => weightedCoeffNorm_nonneg _ _
-  have hLogNonneg : 0 ≤ Real.log (PolynomialBoundFromBaseBall + 1) := Real.log_nonneg (by linarith)
-  have hFinrankPos : 0 ≤ (d : ℝ) * E := mul_nonneg (Nat.cast_nonneg _) hENonneg
-  obtain ⟨CompatibleReduction, hBLe⟩ : ∃ CompatibleReduction : ℝ, CompatibleReduction = d * E + Real.log (PolynomialBoundFromBaseBall + 1) + E := ⟨_, rfl⟩
-  have hRadNonneg2 : 0 ≤ CompatibleReduction := by rw [hBLe]; linarith
+  have hC0LeE : C₀ ≤ E := hE ▸ le_max_left _ _
+  obtain ⟨coeffNormSum, hCoeffSumDef⟩ : ∃ coeffNormSum : ℝ, coeffNormSum = ∑ f, weightedCoeffNorm2 (𝒞.W f) E := ⟨_, rfl⟩
+  have hCoeffSumNonneg : 0 ≤ coeffNormSum := hCoeffSumDef ▸ Finset.sum_nonneg fun f _ => weightedCoeffNorm_nonneg _ _
+  have hLogSumNonneg : 0 ≤ Real.log (coeffNormSum + 1) := Real.log_nonneg (by linarith)
+  have hDENonneg : 0 ≤ (d : ℝ) * E := mul_nonneg (Nat.cast_nonneg _) hENonneg
+  obtain ⟨CompatibleReduction, hBDef⟩ : ∃ CompatibleReduction : ℝ, CompatibleReduction = d * E + Real.log (coeffNormSum + 1) + E := ⟨_, rfl⟩
+  have hBNonneg : 0 ≤ CompatibleReduction := by rw [hBDef]; linarith
   obtain ⟨T, hT⟩ : ∃ T : ℝ, T = d * E := ⟨_, rfl⟩
-  have hT0 : 0 ≤ T := hT ▸ hFinrankPos
-  obtain ⟨Hc, hHEstimate⟩ : ∃ Hc : ℝ, Hc = max C₃ 0 * (2 * T + 1) := ⟨_, rfl⟩
-  have hHeightNonneg16 : 0 ≤ Hc := hHEstimate ▸ mul_nonneg (le_max_right _ _) (by linarith)
-  obtain ⟨Cb, hC2⟩ : ∃ Cb : ℝ, Cb = CompatibleReduction + max C₂ 0 := ⟨_, rfl⟩
-  have hCbNonneg : 0 ≤ Cb := by rw [hC2]; linarith [le_max_right C₂ 0]
+  have hTNonneg : 0 ≤ T := hT ▸ hDENonneg
+  obtain ⟨Hc, hHcDef⟩ : ∃ Hc : ℝ, Hc = max C₃ 0 * (2 * T + 1) := ⟨_, rfl⟩
+  have hHcNonneg : 0 ≤ Hc := hHcDef ▸ mul_nonneg (le_max_right _ _) (by linarith)
+  obtain ⟨Cb, hCbDef⟩ : ∃ Cb : ℝ, Cb = CompatibleReduction + max C₂ 0 := ⟨_, rfl⟩
+  have hCbNonneg : 0 ≤ Cb := by rw [hCbDef]; linarith [le_max_right C₂ 0]
   obtain ⟨M, hM⟩ : ∃ M : ℕ,
       M = 1 + (4 + Fintype.card 𝒞.θ + Fintype.card 𝒞.η + Fintype.card 𝒞.Φ) * d := ⟨_, rfl⟩
   refine ⟨M * Hc + Cb, ?_⟩
-  intro L L' _ _ _ _ _ t y D hGood hvalid hbdd hProdAux2 hProd hPoint4 hG hA
+  intro L L' _ _ _ _ _ t y D hGood hvalid hbdd hProdAux hProd hPoint hG hA
   obtain ⟨hd', -, -, -, -, -, -⟩ := hGood
-  obtain ⟨hInt2, hθ, -, hGNonneg, -⟩ := hvalid
-  obtain ⟨hBddFirst, mem_of_ev_invariant, hRootBound3, sep, mappedPoint, log_deriv_le_uniformizer_neg_pow, lower_bound_ack_iterate⟩ := hbdd
+  obtain ⟨hInt, hθ, -, hValidAux, -⟩ := hvalid
+  obtain ⟨hBddFirst, hEvInvariant, hRootBound, sep, hMappedPoint, hLogDerivLe, hAckIterate⟩ := hbdd
   have hIndexJ : 0 ≤ normalizedLogHeight3 t := div_nonneg (logHeight_nonneg _) (Nat.cast_nonneg _)
   have : FiniteDimensional L L' := Module.Finite.of_restrictScalars_finite ℚ L L'
-  have hDegreeBound : finrank ℚ L ≤ d := le_trans (by
+  have hFinrankLe : finrank ℚ L ≤ d := le_trans (by
     rw [← Module.finrank_mul_finrank ℚ L L']
     exact Nat.le_mul_of_pos_right _ Module.finrank_pos) hd'
-  have hB' := (hC₂ L' hd').1 D.scalar5 hInt2 hBddFirst mem_of_ev_invariant
-  have hB := (hC₂ L hDegreeBound).1 D.primElt hθ hRootBound3 sep
-  obtain ⟨hPrim, hHReal⟩ := hC3 L' hd' D.scalar5 hInt2
-  obtain ⟨hMinpolyHeight, hH⟩ := hC3 L hDegreeBound D.primElt hθ
+  have hB' := (hC₂ L' hd').1 D.scalar5 hInt hBddFirst hEvInvariant
+  have hB := (hC₂ L hFinrankLe).1 D.primElt hθ hRootBound sep
+  obtain ⟨hBL, hHReal⟩ := hC3 L' hd' D.scalar5 hInt
+  obtain ⟨hMinpolyHeight, hH⟩ := hC3 L hFinrankLe D.primElt hθ
   have hL' : ∀ x : L', logHeight ![(1 : L'), x] / finrank ℚ L' ≤ C₀ * (normalizedLogHeight3 t + 1) →
       logHeight ![(1 : L'), x] ≤ T * (normalizedLogHeight3 t + 1) := fun x hx => by
     rw [hT, hE]; exact le_of_div_le_linear Module.finrank_pos hd' hIndexJ hx
   have hL : ∀ x : L, logHeight ![(1 : L), x] / finrank ℚ L ≤ C₀ * (normalizedLogHeight3 t + 1) →
       logHeight ![(1 : L), x] ≤ T * (normalizedLogHeight3 t + 1) := fun x hx => by
-    rw [hT, hE]; exact le_of_div_le_linear Module.finrank_pos hDegreeBound hIndexJ hx
-  have hExpLe9 : Real.exp C₀ ≤ Real.exp CompatibleReduction := Real.exp_le_exp.mpr (by rw [hBLe]; linarith)
-  have hExpBound9 : Real.exp (d * max C₀ 0) ≤ Real.exp CompatibleReduction :=
-    Real.exp_le_exp.mpr (by rw [hBLe, ← hE]; linarith)
-  have hCoeffBound2 : ∀ φ : L' →+* ℂ, ‖φ D.G‖ ≤ Real.exp CompatibleReduction := by
+    rw [hT, hE]; exact le_of_div_le_linear Module.finrank_pos hFinrankLe hIndexJ hx
+  have hExpC0Le : Real.exp C₀ ≤ Real.exp CompatibleReduction := Real.exp_le_exp.mpr (by rw [hBDef]; linarith)
+  have hExpDELe : Real.exp (d * max C₀ 0) ≤ Real.exp CompatibleReduction :=
+    Real.exp_le_exp.mpr (by rw [hBDef, ← hE]; linarith)
+  have hGNormBound : ∀ φ : L' →+* ℂ, ‖φ D.G‖ ≤ Real.exp CompatibleReduction := by
     intro φ
-    obtain ⟨f, hf⟩ := (log_deriv_le_uniformizer_neg_pow φ).1
-    have hW : ‖φ (aeval (D.trivialAbelianVariety t y) (𝒞.W f))‖ ≤ PolynomialBoundFromBaseBall + 1 := by
+    obtain ⟨f, hf⟩ := (hLogDerivLe φ).1
+    have hW : ‖φ (aeval (D.trivialAbelianVariety t y) (𝒞.W f))‖ ≤ coeffNormSum + 1 := by
       have h1 := norm_map_aeval_le_of_norm_le_exp (𝒞.W f) (D.trivialAbelianVariety t y) φ E
-        (fun v => ((mappedPoint φ).2 v).trans (Real.exp_le_exp.mpr hChartInv))
-      have h2 : weightedCoeffNorm2 (𝒞.W f) E ≤ PolynomialBoundFromBaseBall := hWMem ▸
+        (fun v => ((hMappedPoint φ).2 v).trans (Real.exp_le_exp.mpr hC0LeE))
+      have h2 : weightedCoeffNorm2 (𝒞.W f) E ≤ coeffNormSum := hCoeffSumDef ▸
         Finset.single_le_sum (fun f _ => weightedCoeffNorm_nonneg (𝒞.W f) E) (Finset.mem_univ f)
       linarith
-    have hom : D.omega t y f * D.G = aeval (D.trivialAbelianVariety t y) (𝒞.W f) := div_mul_cancel₀ _ hGNonneg
-    have hProdBound : ‖φ D.G‖ * Real.exp (-C₀) ≤ PolynomialBoundFromBaseBall + 1 := by
+    have hom : D.omega t y f * D.G = aeval (D.trivialAbelianVariety t y) (𝒞.W f) := div_mul_cancel₀ _ hValidAux
+    have hGScaledBound : ‖φ D.G‖ * Real.exp (-C₀) ≤ coeffNormSum + 1 := by
       calc ‖φ D.G‖ * Real.exp (-C₀) ≤ ‖φ D.G‖ * ‖φ (D.omega t y f)‖ :=
             mul_le_mul_of_nonneg_left hf (norm_nonneg _)
         _ = ‖φ (aeval (D.trivialAbelianVariety t y) (𝒞.W f))‖ := by rw [← hom, map_mul, norm_mul, mul_comm]
-        _ ≤ PolynomialBoundFromBaseBall + 1 := hW
+        _ ≤ coeffNormSum + 1 := hW
     calc ‖φ D.G‖ = ‖φ D.G‖ * Real.exp (-C₀) * Real.exp C₀ := by
           rw [mul_assoc, ← Real.exp_add]; simp
-      _ ≤ (PolynomialBoundFromBaseBall + 1) * Real.exp C₀ := mul_le_mul_of_nonneg_right hProdBound (Real.exp_pos _).le
-      _ = Real.exp (Real.log (PolynomialBoundFromBaseBall + 1) + C₀) := by
+      _ ≤ (coeffNormSum + 1) * Real.exp C₀ := mul_le_mul_of_nonneg_right hGScaledBound (Real.exp_pos _).le
+      _ = Real.exp (Real.log (coeffNormSum + 1) + C₀) := by
           rw [Real.exp_add, Real.exp_log (by linarith)]
-      _ ≤ Real.exp CompatibleReduction := Real.exp_le_exp.mpr (by rw [hBLe]; linarith)
-  have hm' := minpoly_coeff_bounds hInt2 hIndexJ hT0 hB' hPrim (hL' _ hProdAux2)
-    (fun φ => (norm_pow_le_exp hd' (hBddFirst φ)).trans hExpBound9)
-  have hm := minpoly_coeff_bounds hθ hIndexJ hT0 hB hMinpolyHeight (hL _ hProd)
-    (fun φ => (norm_pow_le_exp hDegreeBound (hRootBound3 φ)).trans hExpBound9)
-  obtain ⟨prim, hprim, hPrimBound, hPrimitiveResult⟩ := power_basis_coords_linear_bounds hInt2 hIndexJ hB' hHReal (hL' _ hProdAux2)
-    (algebraMap L L' D.primElt) (fun φ => (hRootBound3 (φ.comp (algebraMap L L'))).trans hExpLe9)
+      _ ≤ Real.exp CompatibleReduction := Real.exp_le_exp.mpr (by rw [hBDef]; linarith)
+  have hm' := minpoly_coeff_bounds hInt hIndexJ hTNonneg hB' hBL (hL' _ hProdAux)
+    (fun φ => (norm_pow_le_exp hd' (hBddFirst φ)).trans hExpDELe)
+  have hm := minpoly_coeff_bounds hθ hIndexJ hTNonneg hB hMinpolyHeight (hL _ hProd)
+    (fun φ => (norm_pow_le_exp hFinrankLe (hRootBound φ)).trans hExpDELe)
+  obtain ⟨prim, hprim, hPrimCoord, hPrimHeight⟩ := power_basis_coords_linear_bounds hInt hIndexJ hB' hHReal (hL' _ hProdAux)
+    (algebraMap L L' D.primElt) (fun φ => (hRootBound (φ.comp (algebraMap L L'))).trans hExpC0Le)
     (hL' _ (by rw [normalized_height_invariant]; exact hProd))
-  have hLow4 := fun a => power_basis_coords_linear_bounds hθ hIndexJ hB hH (hL _ hProd) (D.s * t a)
-    (norm_le_of_extension_bound fun φ => ((mappedPoint φ).2 (Sum.inl a)).trans hExpLe9)
-    (hL _ (by rw [← normalized_height_invariant (M := L')]; exact hPoint4 (Sum.inl a)))
-  choose low hPowerEstimate3 hPermAux2 hCoeffVanish4 using hLow4
-  have hHigh := fun j => power_basis_coords_linear_bounds hInt2 hIndexJ hB' hHReal (hL' _ hProdAux2) (D.trivialAbelianVariety t y (Sum.inr j))
-    (fun φ => ((mappedPoint φ).2 (Sum.inr j)).trans hExpLe9) (hL' _ (hPoint4 (Sum.inr j)))
-  choose high hDenJ hAbsJ hHeightJ using hHigh
-  obtain ⟨scale, hScaleEq17, hScalePos6, hScaleBound23⟩ :=
-    power_basis_coords_linear_bounds hInt2 hIndexJ hB' hHReal (hL' _ hProdAux2) D.G hCoeffBound2 (hL' _ hG)
-  have hBezout := fun f => power_basis_coords_linear_bounds hInt2 hIndexJ hB' hHReal (hL' _ hProdAux2) (D.A f)
-    (fun φ => (lower_bound_ack_iterate φ f).trans hExpLe9) (hL' _ (hA f))
-  choose coeffScale hDenF hAbsF hHeightF using hBezout
+  have hCoordsT := fun a => power_basis_coords_linear_bounds hθ hIndexJ hB hH (hL _ hProd) (D.s * t a)
+    (norm_le_of_extension_bound fun φ => ((hMappedPoint φ).2 (Sum.inl a)).trans hExpC0Le)
+    (hL _ (by rw [← normalized_height_invariant (M := L')]; exact hPoint (Sum.inl a)))
+  choose low hPowerEstimate3 hPermAux2 hCoeffVanish4 using hCoordsT
+  have hCoordsSum := fun j => power_basis_coords_linear_bounds hInt hIndexJ hB' hHReal (hL' _ hProdAux) (D.trivialAbelianVariety t y (Sum.inr j))
+    (fun φ => ((hMappedPoint φ).2 (Sum.inr j)).trans hExpC0Le) (hL' _ (hPoint (Sum.inr j)))
+  choose high hDenJ hAbsJ hHeightJ using hCoordsSum
+  obtain ⟨scale, hScaleEq, hScalePos, hScaleBound⟩ :=
+    power_basis_coords_linear_bounds hInt hIndexJ hB' hHReal (hL' _ hProdAux) D.G hGNormBound (hL' _ hG)
+  have hCoordsA := fun f => power_basis_coords_linear_bounds hInt hIndexJ hB' hHReal (hL' _ hProdAux) (D.A f)
+    (fun φ => (hAckIterate φ f).trans hExpC0Le) (hL' _ (hA f))
+  choose coeffScale hDenF hAbsF hHeightF using hCoordsA
   obtain ⟨r, hr⟩ : ∃ r : CopyCoord 𝒞 (finrank ℚ L) (finrank ℚ L') → ℚ, r =
       (Sum.elim (fun _ => (1 : ℚ)) (Sum.elim (fun k => (minpoly ℚ D.primElt).coeff k)
         (Sum.elim (fun k => (minpoly ℚ D.scalar5).coeff k) (Sum.elim prim
@@ -310,8 +310,8 @@ theorem archimedean_encoding_from_coordinates : ArchimedeanEncodingFromCoordinat
             (Sum.elim (fun p : 𝒞.η × Fin (finrank ℚ L') => high p.1 p.2)
             (Sum.elim scale fun p : 𝒞.Φ × Fin (finrank ℚ L') => coeffScale p.1 p.2)))))) :
         CopyCoord 𝒞 (finrank ℚ L) (finrank ℚ L') → ℚ) := ⟨_, rfl⟩
-  have hCoeffHeight2 : ∀ l, |(r l : ℝ)| ≤ Real.exp Cb ∧ logHeight₁ (r l) ≤ Hc * (normalizedLogHeight3 t + 1) := by
-    subst hC2 hHEstimate
+  have hRBound : ∀ l, |(r l : ℝ)| ≤ Real.exp Cb ∧ logHeight₁ (r l) ≤ Hc * (normalizedLogHeight3 t + 1) := by
+    subst hCbDef hHcDef
     intro l
     rcases l with u | k | k | k | ⟨a, k⟩ | ⟨j, k⟩ | k | ⟨f, k⟩ <;>
       simp only [hr, Sum.elim_inl, Sum.elim_inr] <;> rw [← logHeight_pair_rat_eq]
@@ -321,13 +321,13 @@ theorem archimedean_encoding_from_coordinates : ArchimedeanEncodingFromCoordinat
         exact mul_nonneg (mul_nonneg (le_max_right _ _) (by linarith)) (by linarith)
     · exact hm k
     · exact hm' k
-    · exact ⟨hPrimBound k, hPrimitiveResult k⟩
+    · exact ⟨hPrimCoord k, hPrimHeight k⟩
     · exact ⟨hPermAux2 a k, hCoeffVanish4 a k⟩
     · exact ⟨hAbsJ j k, hHeightJ j k⟩
-    · exact ⟨hScalePos6 k, hScaleBound23 k⟩
+    · exact ⟨hScalePos k, hScaleBound k⟩
     · exact ⟨hAbsF f k, hHeightF f k⟩
   obtain ⟨n, hn⟩ : ∃ n : ℤ, n = ∏ l, ((r l).den : ℤ) := ⟨_, rfl⟩
-  have hnNonneg : 0 < n := hn ▸ Finset.prod_pos fun l _ => by exact_mod_cast (r l).den_pos
+  have hNPos : 0 < n := hn ▸ Finset.prod_pos fun l _ => by exact_mod_cast (r l).den_pos
   have hint : ∀ l, ∃ z : ℤ, (z : ℚ) = r l * n := by
     intro l
     obtain ⟨m, hm⟩ : ((r l).den : ℤ) ∣ n := hn ▸ Finset.dvd_prod_of_mem _ (Finset.mem_univ l)
@@ -344,34 +344,34 @@ theorem archimedean_encoding_from_coordinates : ArchimedeanEncodingFromCoordinat
     simp only [Sum.elim_inl, one_mul] at h
     exact_mod_cast h
   have hK : ∀ (K : Type) [Field K] [CharZero K] (l : CopyCoord 𝒞 (finrank ℚ L) (finrank ℚ L')),
-      (ζ (Sum.inl (true, l)) : K) / n = (r l : K) := fun K _ _ l => intCast_div_eq_of_eq_mul hnNonneg.ne' (hζ l)
+      (ζ (Sum.inl (true, l)) : K) / n = (r l : K) := fun K _ _ l => intCast_div_eq_of_eq_mul hNPos.ne' (hζ l)
   refine ⟨ζ, ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
-  · rw [hden]; exact hnNonneg
+  · rw [hden]; exact hNPos
   · rw [hden]
-    exact minpoly_eq_of_int_ratios hInt2 n _ fun k => (hK ℚ _).trans (by simp [hr])
+    exact minpoly_eq_of_int_ratios hInt n _ fun k => (hK ℚ _).trans (by simp [hr])
   · rw [hden]
     exact minpoly_eq_of_int_ratios hθ n _ fun k => (hK ℚ _).trans (by simp [hr])
   · rw [hden]; exact power_expansion_of_ratios hprim fun k => (hK L' _).trans (by simp [hr])
   · intro a; rw [hden]; exact power_expansion_of_ratios (hPowerEstimate3 a) fun k => (hK L _).trans (by simp [hr])
   · intro j; rw [hden]; exact power_expansion_of_ratios (hDenJ j) fun k => (hK L' _).trans (by simp [hr])
-  · rw [hden]; exact power_expansion_of_ratios hScaleEq17 fun k => (hK L' _).trans (by simp [hr])
+  · rw [hden]; exact power_expansion_of_ratios hScaleEq fun k => (hK L' _).trans (by simp [hr])
   · intro f; rw [hden]; exact power_expansion_of_ratios (hDenF f) fun k => (hK L' _).trans (by simp [hr])
   · rw [hden, hn]
     push_cast
     rw [Real.log_prod fun l _ => by exact_mod_cast (r l).den_pos.ne']
     have hcard : (Fintype.card (CopyCoord 𝒞 (finrank ℚ L) (finrank ℚ L')) : ℝ) ≤ M := by
-      rw [hM]; exact_mod_cast card_assembly_index_le 𝒞 hDegreeBound hd'
-    have hHAux5 : 0 ≤ Hc * (normalizedLogHeight3 t + 1) := mul_nonneg hHeightNonneg16 (by linarith)
+      rw [hM]; exact_mod_cast card_assembly_index_le 𝒞 hFinrankLe hd'
+    have hHeightBoundNonneg : 0 ≤ Hc * (normalizedLogHeight3 t + 1) := mul_nonneg hHcNonneg (by linarith)
     calc ∑ l, Real.log ((r l).den : ℝ) ≤ ∑ _l : CopyCoord 𝒞 (finrank ℚ L) (finrank ℚ L'),
           Hc * (normalizedLogHeight3 t + 1) := Finset.sum_le_sum fun l _ => by
-            refine le_trans ?_ (hCoeffHeight2 l).2
+            refine le_trans ?_ (hRBound l).2
             rw [Rat.logHeight₁_eq_log_max]
             exact Real.log_le_log (by exact_mod_cast (r l).den_pos)
               (by exact_mod_cast le_max_right _ _)
       _ = Fintype.card (CopyCoord 𝒞 (finrank ℚ L) (finrank ℚ L')) *
           (Hc * (normalizedLogHeight3 t + 1)) := by
             rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-      _ ≤ M * (Hc * (normalizedLogHeight3 t + 1)) := mul_le_mul_of_nonneg_right hcard hHAux5
+      _ ≤ M * (Hc * (normalizedLogHeight3 t + 1)) := mul_le_mul_of_nonneg_right hcard hHeightBoundNonneg
       _ ≤ (M * Hc + Cb) * (normalizedLogHeight3 t + 1) := by nlinarith
   · intro l hl
     rcases l with ⟨c, l⟩ | l
@@ -381,11 +381,11 @@ theorem archimedean_encoding_from_coordinates : ArchimedeanEncodingFromCoordinat
         have := congrArg (fun x : ℚ => (x : ℝ)) (hζ l)
         push_cast at this
         exact this
-      have hnR : (0 : ℝ) < n := by exact_mod_cast hnNonneg
-      have hMBound8 : 0 ≤ (M : ℝ) * Hc := mul_nonneg (Nat.cast_nonneg _) hHeightNonneg16
+      have hnR : (0 : ℝ) < n := by exact_mod_cast hNPos
+      have hMHcNonneg : 0 ≤ (M : ℝ) * Hc := mul_nonneg (Nat.cast_nonneg _) hHcNonneg
       rw [h1, hden, abs_mul, abs_of_pos hnR, mul_comm]
       exact mul_le_mul_of_nonneg_left
-        ((hCoeffHeight2 l).1.trans (Real.exp_le_exp.mpr (by linarith))) hnR.le
+        ((hRBound l).1.trans (Real.exp_le_exp.mpr (by linarith))) hnR.le
     · exact (hl : False).elim
 
 end ArithmeticCore.AbelianHeights2

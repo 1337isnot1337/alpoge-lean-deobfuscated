@@ -30,9 +30,9 @@ private theorem coord_dual_of_reduce_monic_form {F : Type} [Field F] [NumberFiel
 
 theorem assemble_nondegenerate_reduction : nondegenerateReductionAssembly := by
   intro ci cg hi hg a N F _ _ G α β lam Λ hD
-  obtain ⟨E₁, hWithin, hl₁, h₁⟩ := hi a N F G α β lam Λ hD
-  obtain ⟨E₂, hESecond, hl₂, h₂⟩ := hg a N F G α β lam Λ hD
-  refine ⟨E₁ * E₂, mul_ne_zero hWithin hESecond, ?_, fun p _ σ hu hp => ?_⟩
+  obtain ⟨E₁, hEBound, hl₁, h₁⟩ := hi a N F G α β lam Λ hD
+  obtain ⟨E₂, hEBound2, hl₂, h₂⟩ := hg a N F G α β lam Λ hD
+  refine ⟨E₁ * E₂, mul_ne_zero hEBound hEBound2, ?_, fun p _ σ hu hp => ?_⟩
   · have := log_house_mul_le13 E₁ E₂
     push_cast
     linarith [add_mul (ci a N : ℝ) (cg a N) (1 + Λ)]

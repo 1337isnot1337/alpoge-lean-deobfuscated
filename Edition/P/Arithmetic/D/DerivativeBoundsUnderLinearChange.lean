@@ -133,7 +133,7 @@ theorem iterate_pderiv_linear_forms_bound (f : BinaryPolynomial2) (F : MvPolynom
   obtain ⟨β, hβ⟩ : ∃ β : ℝ, β = 1 / (a' - a) := ⟨_, rfl⟩
   have h0 : α - β * a = 1 := by rw [hα, hβ]; field_simp
   have h1 : α - β * a' = 0 := by rw [hα, hβ]; field_simp; ring
-  have hPoint4 : (![(z.1 : ℝ) - a * z.2 - b, (z.1 : ℝ) - a' * z.2 - b'] : Fin 2 → ℝ) =
+  have hVecEq : (![(z.1 : ℝ) - a * z.2 - b, (z.1 : ℝ) - a' * z.2 - b'] : Fin 2 → ℝ) =
       fun i => eval ![(z.1 : ℝ), (z.2 : ℝ)]
         ((![(X 0 : MvPolynomial (Fin 2) ℝ) - MvPolynomial.C a * X 1 - MvPolynomial.C b,
           X 0 - MvPolynomial.C a' * X 1 - MvPolynomial.C b']) i) := by
@@ -142,7 +142,7 @@ theorem iterate_pderiv_linear_forms_bound (f : BinaryPolynomial2) (F : MvPolynom
   have key : eval ![(z.1 : ℝ) - a * z.2 - b, (z.1 : ℝ) - a' * z.2 - b'] ((pderiv 0)^[m] F) =
       ∑ i ∈ Finset.range (m + 1), (α ^ i * β ^ (m - i) * (m.choose i : ℝ)) *
         (val ((pderiv 0)^[i] ((pderiv 1)^[m - i] f)) z : ℝ) := by
-    rw [hPoint4, ← eval_aeval_comp,
+    rw [hVecEq, ← eval_aeval_comp,
       aeval_iterate_pderiv _ α β (aeval_pderiv_linear_forms a b a' b' α β h0 h1) m F, ← hF,
       directional_pow_expand, map_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -155,16 +155,16 @@ theorem iterate_pderiv_linear_forms_bound (f : BinaryPolynomial2) (F : MvPolynom
       |(val ((pderiv 0)^[i] ((pderiv 1)^[m - i] f)) z : ℝ)| ≤
         (C * budget z ^ ε) ^ m * budget z ^ m * |(val f z : ℝ)| := by
     intro i hi
-    have hMapAux4 : i ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+    have hILe : i ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
     have e : budget z ^ i * budget z ^ (m - i) = budget z ^ m := by
-      rw [← pow_add, Nat.add_sub_cancel' hMapAux4]
+      rw [← pow_add, Nat.add_sub_cancel' hILe]
     calc _ ≤ (C * budget z ^ ε) ^ (i + (m - i)) * (1 + |(z.2 : ℝ)|) ^ i *
           (1 + |(z.1 : ℝ)|) ^ (m - i) * |(val f z : ℝ)| := hz i (m - i)
       _ ≤ (C * budget z ^ ε) ^ (i + (m - i)) * budget z ^ i * budget z ^ (m - i) * |(val f z : ℝ)| := by
           have := pow_nonneg hK (i + (m - i))
           gcongr
       _ = (C * budget z ^ ε) ^ m * budget z ^ m * |(val f z : ℝ)| := by
-          rw [Nat.add_sub_cancel' hMapAux4, ← e]
+          rw [Nat.add_sub_cancel' hILe, ← e]
           ring
   have hs : |α| + |β| = (|a'| + 1) / |a' - a| := by
     rw [hα, hβ, abs_div, abs_div, abs_one, add_div]

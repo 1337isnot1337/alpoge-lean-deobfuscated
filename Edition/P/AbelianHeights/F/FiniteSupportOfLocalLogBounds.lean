@@ -33,8 +33,8 @@ private theorem normalizedLogAbs_eq_zero_of_val_one {L : Type} [Field L] [Number
   simp [normalizedLogAbs2, placeOrder2, h]
 
 theorem finite_support_of_log_bounds : finiteSupportOfFinLogNormBounds (g := g) := by
-  intro L K _ _ _ _ m ⟨c, hc, hbound⟩ hKappaBound
-  refine ((finite_set_of_valuation_ne_one2 hc).union (Filter.eventually_cofinite.1 hKappaBound)).subset ?_
+  intro L K _ _ _ _ m ⟨c, hc, hbound⟩ hCofinite
+  refine ((finite_set_of_valuation_ne_one2 hc).union (Filter.eventually_cofinite.1 hCofinite)).subset ?_
   intro w hw
   by_contra h
   simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_not] at h

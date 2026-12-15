@@ -72,15 +72,15 @@ end Deriv
 section Root
 variable {K : Type} [Field K] [CharZero K] (D : Derivation ℚ K K)
 
-theorem integral_log_deriv_of_simple_root (hUpperEstimate : IntegralLogDerivCriterion fun _ _ _ _ => True) {R : Subalgebra ℚ K} (hfg : R.FG)
+theorem integral_log_deriv_of_simple_root (hMain37 : IntegralLogDerivCriterion fun _ _ _ _ => True) {R : Subalgebra ℚ K} (hfg : R.FG)
     (hR : ∀ r ∈ R, IsIntegral R (D r)) {p q : Polynomial K} (hp : p.Monic) (hq : q.Monic)
     (hA : ∀ a, a ∈ p.coeffs ∨ a ∈ q.coeffs → (a ∈ R ∨ a⁻¹ ∈ R) ∧ IsIntegral R (D a / a)) {x : K} (hx : x ≠ 0)
-    (hpx : p.eval x = 0) (hd : p.derivative.eval x ≠ 0) (hEvalQ2 : q.eval (x * p.derivative.eval x)⁻¹ = 0) :
+    (hpx : p.eval x = 0) (hd : p.derivative.eval x ≠ 0) (hqEval4 : q.eval (x * p.derivative.eval x)⁻¹ = 0) :
     IsIntegral R (D x / x) := by
   classical
   set A := p.coeffs ∪ q.coeffs
   replace hA : ∀ a ∈ A, (a ∈ R ∨ a⁻¹ ∈ R) ∧ IsIntegral R (D a / a) := fun a ha => hA a (Finset.mem_union.1 ha)
-  have hNonneg : ∀ a ∈ A, a ≠ 0 := by
+  have hANonzero : ∀ a ∈ A, a ≠ 0 := by
     intro a ha
     rcases Finset.mem_union.1 ha with h | h <;>
     · obtain ⟨n, hn, rfl⟩ := Polynomial.mem_coeffs_iff.1 h
@@ -88,39 +88,39 @@ theorem integral_log_deriv_of_simple_root (hUpperEstimate : IntegralLogDerivCrit
   set h : K → K := fun a => if a ∈ R then 1 else a⁻¹
   have hh : ∀ a ∈ A, h a ∈ R ∧ h a ≠ 0 ∧ IsIntegral R (D (h a) / h a) ∧ h a * a ∈ R := by
     intro a ha
-    by_cases haReal : a ∈ R
-    · rw [show h a = 1 by simp [h, haReal], D.map_one_eq_zero, zero_div, one_mul]
-      exact ⟨one_mem R, one_ne_zero, isIntegral_zero, haReal⟩
-    · rw [show h a = a⁻¹ by simp [h, haReal]]
-      refine ⟨(hA a ha).1.resolve_left haReal, inv_ne_zero (hNonneg a ha), ?_, ?_⟩
-      · rw [logDeriv_inv2 D (hNonneg a ha)]
+    by_cases haMem28 : a ∈ R
+    · rw [show h a = 1 by simp [h, haMem28], D.map_one_eq_zero, zero_div, one_mul]
+      exact ⟨one_mem R, one_ne_zero, isIntegral_zero, haMem28⟩
+    · rw [show h a = a⁻¹ by simp [h, haMem28]]
+      refine ⟨(hA a ha).1.resolve_left haMem28, inv_ne_zero (hANonzero a ha), ?_, ?_⟩
+      · rw [logDeriv_inv2 D (hANonzero a ha)]
         exact (hA a ha).2.neg
-      · rw [inv_mul_cancel₀ (hNonneg a ha)]
+      · rw [inv_mul_cancel₀ (hANonzero a ha)]
         exact one_mem R
   set H := ∏ a ∈ A, h a
-  have hEntropyBound2 : H ∈ R := prod_mem fun a ha => (hh a ha).1
-  have hHNonneg : H ≠ 0 := Finset.prod_ne_zero_iff.2 fun a ha => (hh a ha).2.1
-  have hDProp : IsIntegral R (D H / H) :=
+  have hHMem : H ∈ R := prod_mem fun a ha => (hh a ha).1
+  have hHNe : H ≠ 0 := Finset.prod_ne_zero_iff.2 fun a ha => (hh a ha).2.1
+  have hDHIntegral : IsIntegral R (D H / H) :=
     (Finset.prod_induction h (fun u => u ≠ 0 ∧ IsIntegral R (D u / u))
       (fun u v hu hWitness => ⟨mul_ne_zero hu.1 hWitness.1, by rw [logDeriv_mul6 D hu.1 hWitness.1]; exact hu.2.add hWitness.2⟩)
       ⟨one_ne_zero, by rw [D.map_one_eq_zero, zero_div]; exact isIntegral_zero⟩
       fun a ha => ⟨(hh a ha).2.1, (hh a ha).2.2.1⟩).2
-  have hHLocal : ∀ a ∈ A, H * a ∈ R := fun a ha => by
+  have hHMulMem : ∀ a ∈ A, H * a ∈ R := fun a ha => by
     rw [show H = ∏ b ∈ A, h b from rfl, ← Finset.mul_prod_erase A h ha, mul_right_comm]
     exact mul_mem (hh a ha).2.2.2 (prod_mem fun b hb => (hh b (Finset.mem_of_mem_erase hb)).1)
-  have hCoeffBound : ∀ r : Polynomial K, r.coeffs ⊆ A → ∀ n, H * r.coeff n ∈ R ∧ IsIntegral R (H * D (r.coeff n)) := by
+  have hCoeffIntegral : ∀ r : Polynomial K, r.coeffs ⊆ A → ∀ n, H * r.coeff n ∈ R ∧ IsIntegral R (H * D (r.coeff n)) := by
     intro r hr n
     by_cases h0 : r.coeff n = 0
     · rw [h0, mul_zero, map_zero, mul_zero]
       exact ⟨zero_mem R, isIntegral_zero⟩
     · have ha := hr (Polynomial.coeff_mem_coeffs h0)
-      refine ⟨hHLocal _ ha, ?_⟩
+      refine ⟨hHMulMem _ ha, ?_⟩
       rw [show H * D (r.coeff n) = H * r.coeff n * (D (r.coeff n) / r.coeff n) by field_simp]
-      exact (isIntegral_of_mem5 (hHLocal _ ha)).mul (hA _ ha).2
-  have hp' := hCoeffBound p Finset.subset_union_left
-  have hHx : IsIntegral R (H * x) := integral_mul_root_of_scaled_coeffs hp hEntropyBound2 (fun n => (hp' n).1) hpx
-  have hErrorBound : IsIntegral R (H * (x * p.derivative.eval x)⁻¹) :=
-    integral_mul_root_of_scaled_coeffs hq hEntropyBound2 (fun n => (hCoeffBound q Finset.subset_union_right n).1) hEvalQ2
+      exact (isIntegral_of_mem5 (hHMulMem _ ha)).mul (hA _ ha).2
+  have hp' := hCoeffIntegral p Finset.subset_union_left
+  have hHxIntegral : IsIntegral R (H * x) := integral_mul_root_of_scaled_coeffs hp hHMem (fun n => (hp' n).1) hpx
+  have hInvIntegral : IsIntegral R (H * (x * p.derivative.eval x)⁻¹) :=
+    integral_mul_root_of_scaled_coeffs hq hHMem (fun n => (hCoeffIntegral q Finset.subset_union_right n).1) hqEval4
   have hsum := derivation_eval D p x
   rw [hpx, map_zero] at hsum
   set d := p.natDegree
@@ -139,10 +139,10 @@ theorem integral_log_deriv_of_simple_root (hUpperEstimate : IntegralLogDerivCrit
   have hint : IsIntegral R (H ^ (d + 2) * (D x / x)) := by
     rw [key]
     exact (IsIntegral.sum _ fun n _ =>
-      ((((hp' n).2.mul (hHx.pow n)).mul hErrorBound).mul ((isIntegral_of_mem5 hEntropyBound2).pow _))).neg
-  have halg : IsAlgebraic R x := IsAlgebraic.of_mul (mem_nonZeroDivisors_of_ne_zero hHNonneg)
-    (by exact isAlgebraic_algebraMap (⟨H, hEntropyBound2⟩ : R)) hHx.isAlgebraic
-  exact hUpperEstimate K R D H x (d + 2) trivial hfg hR hEntropyBound2 hHNonneg hDProp halg hint
+      ((((hp' n).2.mul (hHxIntegral.pow n)).mul hInvIntegral).mul ((isIntegral_of_mem5 hHMem).pow _))).neg
+  have halg : IsAlgebraic R x := IsAlgebraic.of_mul (mem_nonZeroDivisors_of_ne_zero hHNe)
+    (by exact isAlgebraic_algebraMap (⟨H, hHMem⟩ : R)) hHxIntegral.isAlgebraic
+  exact hMain37 K R D H x (d + 2) trivial hfg hR hHMem hHNe hDHIntegral halg hint
 
 end Root
 

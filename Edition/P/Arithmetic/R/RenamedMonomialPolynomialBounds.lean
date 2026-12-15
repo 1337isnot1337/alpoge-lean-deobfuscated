@@ -18,14 +18,13 @@ private theorem logHeight_nonneg_aux (x : ℤ) : 0 ≤ ArithmeticCore.integerLog
 private theorem integerLogHeight_zero2 : ArithmeticCore.integerLogHeight 0 = 0 := by
   simp [ArithmeticCore.integerLogHeight]
 
-private theorem integerLogHeight_sub_le (x y : ℤ) : ArithmeticCore.integerLogHeight (x - y) ≤
-    ArithmeticCore.integerLogHeight x + ArithmeticCore.integerLogHeight y + Real.log 2 := by
+private theorem integerLogHeight_sub_le (x y : ℤ) : ArithmeticCore.integerLogHeight (x - y) ≤ ArithmeticCore.integerLogHeight x + ArithmeticCore.integerLogHeight y + Real.log 2 := by
   unfold ArithmeticCore.integerLogHeight
   have hu : (1 : ℝ) ≤ max 1 |(x : ℝ)| := le_max_left _ _
-  have hWitness : (1 : ℝ) ≤ max 1 |(y : ℝ)| := le_max_left _ _
+  have hMaxOne : (1 : ℝ) ≤ max 1 |(y : ℝ)| := le_max_left _ _
   have hxu : |(x : ℝ)| ≤ max 1 |(x : ℝ)| := le_max_right _ _
   have hyv : |(y : ℝ)| ≤ max 1 |(y : ℝ)| := le_max_right _ _
-  have hTriangle : |((x - y : ℤ) : ℝ)| ≤ |(x : ℝ)| + |(y : ℝ)| := by
+  have hAbsSub : |((x - y : ℤ) : ℝ)| ≤ |(x : ℝ)| + |(y : ℝ)| := by
     have h := abs_add_le (x : ℝ) (-(y : ℝ))
     rw [abs_neg, ← sub_eq_add_neg] at h
     push_cast
@@ -59,34 +58,34 @@ theorem totalDegree_monomial_le2 {ι : Type} (b : ι →₀ ℕ) :
 
 theorem polynomialBound_rename_mul_monomial : PolynomialBoundRenameMonomial := by
   unfold PolynomialBoundRenameMonomial
-  intro ι ι' e k k' Q J F a a' he hQJLe hF ha ha'
+  intro ι ι' e k k' Q J F a a' he hkLe hF ha ha'
   unfold ArithmeticCore.SmallHeight at hF ⊢
-  obtain ⟨hdeg, hcoeff⟩ := hF
+  obtain ⟨hDegree, hcoeff⟩ := hF
   have hQNonneg : (0 : ℝ) ≤ Q := Nat.cast_nonneg Q
-  have hIndexJ : 0 ≤ J := by linarith
-  have hUpper : ∀ c : ℤ, (c = 0 ∨ ∃ d, c = F.coeff d) → 3 * (Q : ℝ) * ArithmeticCore.integerLogHeight c ≤ J := by
+  have hJNonneg : 0 ≤ J := by linarith
+  have hCoeffHeight : ∀ c : ℤ, (c = 0 ∨ ∃ d, c = F.coeff d) → 3 * (Q : ℝ) * ArithmeticCore.integerLogHeight c ≤ J := by
     rintro c (rfl | ⟨d, rfl⟩)
     · rw [integerLogHeight_zero2, mul_zero]
-      exact hIndexJ
+      exact hJNonneg
     · have h := hcoeff d
       push_cast at h
       exact h
-  have hDegBound : ∀ b : ι' →₀ ℕ, k + b.degree ≤ k' → (rename e F * monomial b 1).totalDegree ≤ k' := by
+  have hTotalDeg : ∀ b : ι' →₀ ℕ, k + b.degree ≤ k' → (rename e F * monomial b 1).totalDegree ≤ k' := by
     intro b hb
     calc (rename e F * monomial b 1).totalDegree
         ≤ (rename e F).totalDegree + (monomial b (1 : ℤ)).totalDegree := totalDegree_mul _ _
       _ ≤ F.totalDegree + b.degree :=
           Nat.add_le_add (totalDegree_rename_le _ _) (totalDegree_monomial_le2 b)
       _ ≤ k' := by omega
-  refine ⟨⟨hDegBound a ha, fun m => ?_⟩, ⟨?_, fun m => ?_⟩⟩
-  · have h1 := hUpper _ (coeff_rename_mul_monomial_cases he F a m)
+  refine ⟨⟨hTotalDeg a ha, fun m => ?_⟩, ⟨?_, fun m => ?_⟩⟩
+  · have h1 := hCoeffHeight _ (coeff_rename_mul_monomial_cases he F a m)
     have h2 := mul_nonneg hQNonneg (logHeight_nonneg_aux ((rename e F * monomial a 1).coeff m))
     nlinarith
   · rw [mul_sub]
-    exact (totalDegree_sub _ _).trans (max_le (hDegBound a ha) (hDegBound a' ha'))
+    exact (totalDegree_sub _ _).trans (max_le (hTotalDeg a ha) (hTotalDeg a' ha'))
   · rw [mul_sub, coeff_sub]
-    have h1 := hUpper _ (coeff_rename_mul_monomial_cases he F a m)
-    have h2 := hUpper _ (coeff_rename_mul_monomial_cases he F a' m)
+    have h1 := hCoeffHeight _ (coeff_rename_mul_monomial_cases he F a m)
+    have h2 := hCoeffHeight _ (coeff_rename_mul_monomial_cases he F a' m)
     have hLogTwoLeOne : Real.log 2 ≤ 1 := by
       have := Real.log_two_lt_d9
       linarith

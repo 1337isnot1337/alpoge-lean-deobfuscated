@@ -25,8 +25,8 @@ private theorem half_lt_six_div_pi_sq : (1 : ℝ) / 2 < 6 / π ^ 2 := by
   nlinarith
 
 theorem positive_density_from_bounds : SquarefreeExistenceFromCount := by
-  intro hCount K hK a N L hN hNLe hLocalData8
-  have hbound := hCount K hK a 1 N L hN hNLe hLocalData8
+  intro hCount K hK a N L hN hNLe hLocalData
+  have hbound := hCount K hK a 1 N L hN hNLe hLocalData
   have hN1 : 1 ≤ N := le_trans (one_le_fourthConst K a 1) hN
   have hL : 0 < L := by
     rcases Nat.eq_zero_or_pos L with h0 | h0

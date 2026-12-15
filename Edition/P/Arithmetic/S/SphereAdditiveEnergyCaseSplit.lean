@@ -10,7 +10,7 @@ public import P.Arithmetic.S.SphereLatticePointQuadrupleSums
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+namespace ArithmeticCore.IntegralPointCounting2.MainBound
 
 def orthogonalPairCountBound (C : ℝ → ℝ) : Prop := ∀ ε > (0 : ℝ), ∀ (B : ℕ) (e z : Fin 4 → ℤ), 1 ≤ B → content2 e = 1 →
   normSq4 e ≤ B → normSq4 z ≤ B →
@@ -32,10 +32,10 @@ def PrimitivePartFacts : Prop := ∀ (d : ℕ) (x y : Fin d → ℤ),
 
 def QuadrupleSumBoundOfFiberBounds : Prop := ∀ (d n : ℕ) (R : (Fin d → ℤ) → (Fin d → ℤ) → (Fin d → ℤ) → (Fin d → ℤ) → Prop) (K : ℝ)
   (a : (Fin d → ℤ) → ℂ),
-  (∀ p ∈ spherePoints d n, ∀ q ∈ spherePoints d n, ({project2 : (Fin d → ℤ) × (Fin d → ℤ) |
-    project2.1 ∈ spherePoints d n ∧ project2.2 ∈ spherePoints d n ∧ R p q project2.1 project2.2}.ncard : ℝ) ≤ K) →
-  (∀ r ∈ spherePoints d n, ∀ s ∈ spherePoints d n, ({hpq2 : (Fin d → ℤ) × (Fin d → ℤ) |
-    hpq2.1 ∈ spherePoints d n ∧ hpq2.2 ∈ spherePoints d n ∧ R hpq2.1 hpq2.2 r s}.ncard : ℝ) ≤ K) →
+  (∀ p ∈ spherePoints d n, ∀ q ∈ spherePoints d n, ({pair28 : (Fin d → ℤ) × (Fin d → ℤ) |
+    pair28.1 ∈ spherePoints d n ∧ pair28.2 ∈ spherePoints d n ∧ R p q pair28.1 pair28.2}.ncard : ℝ) ≤ K) →
+  (∀ r ∈ spherePoints d n, ∀ s ∈ spherePoints d n, ({pair29 : (Fin d → ℤ) × (Fin d → ℤ) |
+    pair29.1 ∈ spherePoints d n ∧ pair29.2 ∈ spherePoints d n ∧ R pair29.1 pair29.2 r s}.ncard : ℝ) ≤ K) →
   quadrupleSum d n R a ≤ K * sphereL2NormSq d n a ^ 2
 
 def quadrupleSumMonotoneFacts : Prop := ∀ (d n : ℕ) (R S : (Fin d → ℤ) → (Fin d → ℤ) → (Fin d → ℤ) → (Fin d → ℤ) → Prop)
@@ -64,4 +64,4 @@ def thirdDominantCaseBound : Prop := ∀ C : ℝ → ℝ, orthogonalPairCountBou
   1 ≤ n → quadrupleSum 4 n (fun x₁ x₂ x₃ x₄ => x₁ + x₂ = x₃ + x₄ ∧ dominatesPrimitive (x₁ - x₄) (x₁ + x₂) (x₁ - x₃)) a ≤
     C ε * 4 ^ ε * (n : ℝ) ^ ε * sphereL2NormSq 4 n a ^ 2
 
-end ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+end ArithmeticCore.IntegralPointCounting2.MainBound

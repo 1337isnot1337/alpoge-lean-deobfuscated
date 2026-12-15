@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticResults.Curves2
 open NumberField Module Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
 
-section requiredDegreeBounds
+section NumberFieldHeights5
 variable {F : Type} [Field F] [NumberField F]
 
 private theorem log_two_le_one : Real.log 2 ≤ 1 := by
@@ -213,9 +213,9 @@ private theorem PolynomialSizeBound.ht_eval_le {H : ℝ} (hH : 0 ≤ H) {p : F[X
   calc _ ≤ ∑ i ∈ Finset.range (s + 1), ((2 * s + 1 : ℝ) * (1 + H)) := Finset.sum_le_sum hValLe7
     _ = _ := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; push_cast; ring
 
-end requiredDegreeBounds
+end NumberFieldHeights5
 
-section SumProduct4
+section NumberFieldBounds6
 variable {F : Type} [Field F] [NumberField F]
 
 private def derivativeSizeBound (A n s₀ : ℕ) : ℕ → ℕ
@@ -264,12 +264,12 @@ private theorem derivative_size_bound_le_pow (A n s₀ K W : ℕ) (hn : n ≤ A)
     generalize derivativeSizeBound A n s₀ k = s at hs'
     have e1 : 2 * s + A + 1 ≤ 8 * X := by omega
     have e2 : k + 1 + s + 1 ≤ 8 * X := by omega
-    have e3 : 2 * A ≤ 8 * X := by omega
-    have hEstimate12 : n ≤ 8 * X := by omega
-    have hRelBound : s + A + 1 ≤ 8 * X := by omega
-    have hSix2 : 1 ≤ 8 * X := by omega
+    have hTwoALe : 2 * A ≤ 8 * X := by omega
+    have hNLe : n ≤ 8 * X := by omega
+    have hSumSuccLe : s + A + 1 ≤ 8 * X := by omega
+    have hOneLe : 1 ≤ 8 * X := by omega
     have hU : 32768 ≤ 8 * X := by omega
-    generalize hUAux3 : 8 * X = U at e1 e2 e3 hEstimate12 hRelBound hSix2 hU
+    generalize hUDef9 : 8 * X = U at e1 e2 hTwoALe hNLe hSumSuccLe hOneLe hU
     have step : ((2 * s + A + 1) ^ 2 + ((k + 1 + s + 1) ^ 2 + 2 * A + 1) ^ 2 + 1) +
         n * ((s + A + 1) ^ 2 + 1) + 1 ≤
           (U ^ 2 + (U ^ 2 + U + U) ^ 2 + 1) + U * (U ^ 2 + 1) + 1 := by
@@ -277,7 +277,7 @@ private theorem derivative_size_bound_le_pow (A n s₀ K W : ℕ) (hn : n ≤ A)
     have a1 : U ≤ U ^ 2 := Nat.le_self_pow (by norm_num) U
     have a2 : U ^ 2 ≤ U ^ 3 := Nat.pow_le_pow_right (by omega) (by norm_num)
     have a3 : U ^ 3 ≤ U ^ 4 := Nat.pow_le_pow_right (by omega) (by norm_num)
-    have hMulLeftLe : 32 * U ^ 4 ≤ U ^ 5 := by
+    have hScaledFourthLe : 32 * U ^ 4 ≤ U ^ 5 := by
       calc 32 * U ^ 4 ≤ U * U ^ 4 := Nat.mul_le_mul_right _ (by omega)
         _ = U ^ 5 := by ring
     have p1 : (U ^ 2 + U + U) ^ 2 ≤ 4 * U ^ 4 := by
@@ -289,17 +289,17 @@ private theorem derivative_size_bound_le_pow (A n s₀ K W : ℕ) (hn : n ≤ A)
       calc (U ^ 2 + U + U) ^ 2 ≤ (2 * U ^ 2) ^ 2 := Nat.pow_le_pow_left h 2
         _ = 4 * U ^ 4 := by ring
     have p2 : U * (U ^ 2 + 1) = U ^ 3 + U := by ring
-    have hPolyBound4 : (U ^ 2 + (U ^ 2 + U + U) ^ 2 + 1) + U * (U ^ 2 + 1) + 1 ≤ U ^ 5 := by
+    have hPolyLeFifth : (U ^ 2 + (U ^ 2 + U + U) ^ 2 + 1) + U * (U ^ 2 + 1) + 1 ≤ U ^ 5 := by
       rw [p2]
       have : 1 ≤ U ^ 4 := le_trans (by omega) (a1.trans (a2.trans a3))
       linarith
     have hfin : U ^ 5 ≤ X ^ 6 := by
-      rw [← hUAux3]
+      rw [← hUDef9]
       have : 8 ^ 5 * X ^ 5 ≤ X * X ^ 5 := Nat.mul_le_mul_right _ (by norm_num; omega)
       calc (8 * X) ^ 5 = 8 ^ 5 * X ^ 5 := by ring
         _ ≤ X * X ^ 5 := this
         _ = X ^ 6 := by ring
-    exact le_trans step (le_trans hPolyBound4 hfin)
+    exact le_trans step (le_trans hPolyLeFifth hfin)
 
 private theorem growth_iterate_le_succ {G : ℕ → ℕ} (hG : Good G) (i b : ℕ) : G^[i] b ≤ G^[i + 1] b := by
   rw [Function.iterate_succ_apply']
@@ -368,7 +368,7 @@ private theorem small_const_le_growth_iterate_two {G : ℕ → ℕ} (hG : Good G
     _ ≤ (G^[1] b + 2) ^ 6 := Nat.pow_le_pow_left (by omega) _
     _ ≤ (G^[1] b + 2) ^ (G^[1] b + 2) := Nat.pow_le_pow_right (by omega) (by omega)
 
-end SumProduct4
+end NumberFieldBounds6
 
 section NumberField4
 variable {F : Type} [Field F] [NumberField F]
@@ -383,22 +383,22 @@ theorem ht_normalized_derivative_eval_le {G : ℕ → ℕ} (hG : Good G) (m : �
   classical
   have hH : 0 ≤ H := (ht_nonneg c).trans hc
   have hg1 : 1 ≤ g := by omega
-  have hgAux : (1 : ℝ) ≤ g := by exact_mod_cast hg1
+  have hOneLeG : (1 : ℝ) ≤ g := by exact_mod_cast hg1
   have hTs : ∀ l l' a, PolynomialSizeBound H (T l l' a) (2 * g) := fun l l' a =>
     ⟨(hd l l' a), fun j => (hT l l' a j).trans (by push_cast; nlinarith)⟩
-  have hTLower : ∀ i j, PolynomialSizeBound H (traceTableMatrix m T i j) (2 * g) := fun i j => hTs i j 0
+  have hTableZeroBound : ∀ i j, PolynomialSizeBound H (traceTableMatrix m T i j) (2 * g) := fun i j => hTs i j 0
   have hΔ : PolynomialSizeBound H (traceTableDet m T) ((m + 1).factorial * ((2 * g + 4) ^ (3 ^ (m + 1)) + 1)) :=
-    PolynomialSizeBound.det hH _ hTLower
+    PolynomialSizeBound.det hH _ hTableZeroBound
   have hadj : ∀ i j, PolynomialSizeBound H ((traceTableMatrix m T).adjugate i j)
-      ((m + 1).factorial * ((2 * g + 4) ^ (3 ^ (m + 1)) + 1)) := PolynomialSizeBound.adjugate_entry hH _ hTLower
-  generalize hDNe : (m + 1).factorial * ((2 * g + 4) ^ (3 ^ (m + 1)) + 1) = Datum2 at hΔ hadj
+      ((m + 1).factorial * ((2 * g + 4) ^ (3 ^ (m + 1)) + 1)) := PolynomialSizeBound.adjugate_entry hH _ hTableZeroBound
+  generalize hSizeDef3 : (m + 1).factorial * ((2 * g + 4) ^ (3 ^ (m + 1)) + 1) = Datum2 at hΔ hadj
   have hc0 : PolynomialSizeBound H (Polynomial.C ((m + 1 : F)⁻¹)) g := PolynomialSizeBound.C (by
     rw [ht_inv]
     have h1 := ht_natCast_le2 (F := F) (m + 1)
     push_cast at h1
     have h2 : ((m : ℝ) + 1) ≤ g := by exact_mod_cast hm
     nlinarith)
-  have hDual : ∀ a, PolynomialSizeBound H (dualBasisPolyMatrix m T l a) ((g + Datum2 + 1) ^ 2) := fun a => by
+  have hPolySizeBound : ∀ a, PolynomialSizeBound H (dualBasisPolyMatrix m T l a) ((g + Datum2 + 1) ^ 2) := fun a => by
     simp only [dualBasisPolyMatrix, Matrix.transpose_apply, Matrix.smul_apply, smul_eq_mul]
     exact hc0.mul hH (hadj a l)
   have hN : ∀ l j, PolynomialSizeBound H (∑ a, ∑ b, Polynomial.derivative (T l a b) * T j b a)
@@ -409,9 +409,9 @@ theorem ht_normalized_derivative_eval_le {G : ℕ → ℕ} (hG : Good G) (m : �
           (fun b _ => ((hTs l a b).derivative2 hH).mul hH (hTs j b a))
         rwa [Finset.card_univ, Fintype.card_fin] at h')
     rwa [Finset.card_univ, Fintype.card_fin] at h
-  generalize hSn : (m + 1) * ((m + 1) * ((2 * (2 * g) + 2 * g + 1) ^ 2 + 1) + 1) = DerivativeStableCoordinates at hN
+  generalize hSn : (m + 1) * ((m + 1) * ((2 * (2 * g) + 2 * g + 1) ^ 2 + 1) + 1) = sizeBound20 at hN
   have hQ : ∀ b a, PolynomialSizeBound H (basisDerivPolyMatrix m T b a)
-      ((g + (m + 1) * ((DerivativeStableCoordinates + Datum2 + 1) ^ 2 + 1) + 1) ^ 2) :=
+      ((g + (m + 1) * ((sizeBound20 + Datum2 + 1) ^ 2 + 1) + 1) ^ 2) :=
     fun b a => by
       simp only [basisDerivPolyMatrix, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Matrix.of_apply]
       refine hc0.mul hH ?_
@@ -419,20 +419,20 @@ theorem ht_normalized_derivative_eval_le {G : ℕ → ℕ} (hG : Good G) (m : �
         Polynomial.derivative (T b a' b') * T j b' a') * (traceTableMatrix m T).adjugate j a)
         (fun j _ => (hN b j).mul hH (hadj j a))
       rwa [Finset.card_univ, Fintype.card_fin] at h
-  generalize hSBound2 : (g + (m + 1) * ((DerivativeStableCoordinates + Datum2 + 1) ^ 2 + 1) + 1) ^ 2 = SubmoduleSequence at hQ
-  have hIterate := derivative_numerator_size_bound hH m T (Datum2 + SubmoduleSequence + (m + 1) + 16) ((g + Datum2 + 1) ^ 2) l
-    (hΔ.mono hH (by omega)) (fun b a => (hQ b a).mono hH (by omega)) hDual k
-  have hsAux3 := derivative_size_bound_le_pow (Datum2 + SubmoduleSequence + (m + 1) + 16) (m + 1) ((g + Datum2 + 1) ^ 2) k
+  generalize hDataDef : (g + (m + 1) * ((sizeBound20 + Datum2 + 1) ^ 2 + 1) + 1) ^ 2 = SubmoduleSequence at hQ
+  have hTableEstimate := derivative_numerator_size_bound hH m T (Datum2 + SubmoduleSequence + (m + 1) + 16) ((g + Datum2 + 1) ^ 2) l
+    (hΔ.mono hH (by omega)) (fun b a => (hQ b a).mono hH (by omega)) hPolySizeBound k
+  have hIterateEstimate := derivative_size_bound_le_pow (Datum2 + SubmoduleSequence + (m + 1) + 16) (m + 1) ((g + Datum2 + 1) ^ 2) k
     ((Datum2 + SubmoduleSequence + (m + 1) + 16) + (g + Datum2 + 1) ^ 2 + k + 32768) (by omega) (by omega) (by omega)
     (by omega) k le_rfl
-  generalize derivativeSizeBound (Datum2 + SubmoduleSequence + (m + 1) + 16) (m + 1) ((g + Datum2 + 1) ^ 2) k = s at hIterate hsAux3
+  generalize derivativeSizeBound (Datum2 + SubmoduleSequence + (m + 1) + 16) (m + 1) ((g + Datum2 + 1) ^ 2) k = s at hTableEstimate hIterateEstimate
   have hnum : ht (∑ a, (dualDerivPolyCoeff m T l k a).eval c * w a) ≤
       (((m + 1) * ((s + 1) * (2 * s + 1) + 2) : ℕ) : ℝ) * (1 + H) := by
     refine (ht_sum_le_sum_add_log_two _ _).trans ?_
     calc _ ≤ ∑ _a : Fin (m + 1), ((((s + 1) * (2 * s + 1) + 2 : ℕ) : ℝ) * (1 + H)) :=
           Finset.sum_le_sum fun a _ => by
             have h1 := ht_mul_le ((dualDerivPolyCoeff m T l k a).eval c) (w a)
-            have h2 := (hIterate a).ht_eval_le hH hc
+            have h2 := (hTableEstimate a).ht_eval_le hH hc
             have h3 := hw a
             have h4 := log_two_le_one
             push_cast at h2 ⊢
@@ -465,33 +465,33 @@ theorem ht_normalized_derivative_eval_le {G : ℕ → ℕ} (hG : Good G) (m : �
   refine hsum.trans (mul_le_mul_of_nonneg_right ?_ (by linarith))
   have hb : ∀ x, x ≤ g + k → x ≤ G^[0] (g + k) := fun x hx => by
     rw [Function.iterate_zero_apply]; exact hx
-  have hnNonneg := hb (m + 1) (by omega)
+  have hMSuccBound := hb (m + 1) (by omega)
   have hg0 := hb g (by omega)
-  have hkReal := hb k (by omega)
+  have hKBound := hb k (by omega)
   have c1 := small_const_le_growth_iterate_two hG (c := 1) (by norm_num) (g + k)
   have c2 := small_const_le_growth_iterate_two hG (c := 2) (by norm_num) (g + k)
-  have finiteness_branch_of_auxiliary_results := small_const_le_growth_iterate_two hG (c := 3) (by norm_num) (g + k)
-  have slotLabels := small_const_le_growth_iterate_two hG (c := 4) (by norm_num) (g + k)
-  have hPowerLower2 := small_const_le_growth_iterate_two hG (c := 6) (by norm_num) (g + k)
-  have hSmallConst := small_const_le_growth_iterate_two hG (c := 16) (by norm_num) (g + k)
+  have hThreeLeGrowth := small_const_le_growth_iterate_two hG (c := 3) (by norm_num) (g + k)
+  have hFourLeGrowth := small_const_le_growth_iterate_two hG (c := 4) (by norm_num) (g + k)
+  have hSixLeGrowth := small_const_le_growth_iterate_two hG (c := 6) (by norm_num) (g + k)
+  have hSixteenLeGrowth := small_const_le_growth_iterate_two hG (c := 16) (by norm_num) (g + k)
   have hLargeConst := small_const_le_growth_iterate_two hG (c := 32768) (by norm_num) (g + k)
-  have hFactor2 := (Nat.factorial_le_pow (m + 1)).trans (pow_le_growth_iterate hG hnNonneg hnNonneg)
-  have hProductGrowth : Datum2 ≤ _ := hDNe ▸ mul_le_growth_iterate hG hFactor2
-    (add_le_growth_iterate hG (pow_le_growth_iterate hG (add_le_growth_iterate hG (mul_le_growth_iterate hG c2 hg0) slotLabels) (pow_le_growth_iterate hG finiteness_branch_of_auxiliary_results hnNonneg)) c1)
-  have hSnBound : DerivativeStableCoordinates ≤ _ := hSn ▸ mul_le_growth_iterate hG hnNonneg (add_le_growth_iterate hG (mul_le_growth_iterate hG hnNonneg (add_le_growth_iterate hG
+  have hFactorialLeGrowth := (Nat.factorial_le_pow (m + 1)).trans (pow_le_growth_iterate hG hMSuccBound hMSuccBound)
+  have hProductGrowth : Datum2 ≤ _ := hSizeDef3 ▸ mul_le_growth_iterate hG hFactorialLeGrowth
+    (add_le_growth_iterate hG (pow_le_growth_iterate hG (add_le_growth_iterate hG (mul_le_growth_iterate hG c2 hg0) hFourLeGrowth) (pow_le_growth_iterate hG hThreeLeGrowth hMSuccBound)) c1)
+  have hSnBound : sizeBound20 ≤ _ := hSn ▸ mul_le_growth_iterate hG hMSuccBound (add_le_growth_iterate hG (mul_le_growth_iterate hG hMSuccBound (add_le_growth_iterate hG
     (pow_le_growth_iterate hG (add_le_growth_iterate hG (add_le_growth_iterate hG (mul_le_growth_iterate hG c2 (mul_le_growth_iterate hG c2 hg0)) (mul_le_growth_iterate hG c2 hg0)) c1)
       c2) c1)) c1)
-  have hPowerGrowth2 : SubmoduleSequence ≤ _ := hSBound2 ▸ pow_le_growth_iterate hG (add_le_growth_iterate hG (add_le_growth_iterate hG hg0 (mul_le_growth_iterate hG hnNonneg (add_le_growth_iterate hG
+  have hPowerGrowth2 : SubmoduleSequence ≤ _ := hDataDef ▸ pow_le_growth_iterate hG (add_le_growth_iterate hG (add_le_growth_iterate hG hg0 (mul_le_growth_iterate hG hMSuccBound (add_le_growth_iterate hG
     (pow_le_growth_iterate hG (add_le_growth_iterate hG (add_le_growth_iterate hG hSnBound hProductGrowth) c1) c2) c1))) c1) c2
-  have hlBound := add_le_growth_iterate hG (add_le_growth_iterate hG (add_le_growth_iterate hG hProductGrowth hPowerGrowth2) hnNonneg) hSmallConst
+  have hSumLeGrowth := add_le_growth_iterate hG (add_le_growth_iterate hG (add_le_growth_iterate hG hProductGrowth hPowerGrowth2) hMSuccBound) hSixteenLeGrowth
   have hPowStep2 := pow_le_growth_iterate hG (add_le_growth_iterate hG (add_le_growth_iterate hG hg0 hProductGrowth) c1) c2
-  have hWl := add_le_growth_iterate hG (add_le_growth_iterate hG (add_le_growth_iterate hG hlBound hPowStep2) hkReal) hLargeConst
-  have hsAux7 := hsAux3.trans (pow_le_growth_iterate hG hWl (pow_le_growth_iterate hG hPowerLower2 hkReal))
-  have hELocal := add_le_growth_iterate hG (add_le_growth_iterate hG (mul_le_growth_iterate hG hnNonneg (add_le_growth_iterate hG (mul_le_growth_iterate hG (add_le_growth_iterate hG hsAux7 c1)
-    (add_le_growth_iterate hG (mul_le_growth_iterate hG c2 hsAux7) c1)) c2)) (mul_le_growth_iterate hG (add_le_growth_iterate hG hkReal c1)
+  have hWl := add_le_growth_iterate hG (add_le_growth_iterate hG (add_le_growth_iterate hG hSumLeGrowth hPowStep2) hKBound) hLargeConst
+  have hPowerLeGrowth := hIterateEstimate.trans (pow_le_growth_iterate hG hWl (pow_le_growth_iterate hG hSixLeGrowth hKBound))
+  have hExpressionLeGrowth := add_le_growth_iterate hG (add_le_growth_iterate hG (mul_le_growth_iterate hG hMSuccBound (add_le_growth_iterate hG (mul_le_growth_iterate hG (add_le_growth_iterate hG hPowerLeGrowth c1)
+    (add_le_growth_iterate hG (mul_le_growth_iterate hG c2 hPowerLeGrowth) c1)) c2)) (mul_le_growth_iterate hG (add_le_growth_iterate hG hKBound c1)
       (mul_le_growth_iterate hG (add_le_growth_iterate hG hProductGrowth c1) (add_le_growth_iterate hG (mul_le_growth_iterate hG c2 hProductGrowth) c1))))
-    ((Nat.factorial_le_pow k).trans (pow_le_growth_iterate hG hkReal hkReal))
-  exact_mod_cast le_growth_iterate_of_le2 hG hELocal (by norm_num)
+    ((Nat.factorial_le_pow k).trans (pow_le_growth_iterate hG hKBound hKBound))
+  exact_mod_cast le_growth_iterate_of_le2 hG hExpressionLeGrowth (by norm_num)
 
 end NumberField4
 

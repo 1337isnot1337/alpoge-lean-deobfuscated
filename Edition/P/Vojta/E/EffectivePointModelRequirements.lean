@@ -12,7 +12,7 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open MvPolynomial NumberField StatementData ArithmeticCore.V.Vojta ArithmeticCore.V.WittConstruction ArithmeticCore.V.FrameSpecialization
+open MvPolynomial NumberField StatementData ArithmeticCore.V.Vojta ArithmeticCore.V.Lifts3 ArithmeticCore.V.FrameSpecialization
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst RegularSystemExtension)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open Fintype (card)
@@ -89,7 +89,7 @@ def boundedHeightSpecialization : Prop := ∀ (g s : ℕ) (F γ ι Ψ : Type) [F
           ∀ h, Bounded2 g h → evalParamsVars c x h = 0 → evalParamsVars (c'' ∘ j) (v' ∘ co) h = 0
 
 def algebraicRelationFromLinearSolutions : Prop := ∀ a G G', ForwardStep a G G' → boundedLinearSolution G → boundedAlgebraicRelation a G'
-def divisorHeightFromRootHeight : Prop := ∀ a G G', ForwardStep a G G' → Lang2.ImplicitDerivativeHeightBound G → QuotientHeightBound G →
+def divisorHeightFromRootHeight : Prop := ∀ a G G', ForwardStep a G G' → Implicit.ImplicitDerivativeHeightBound G → QuotientHeightBound G →
     divisorHeightBound a G'
 def EffectiveMonicRelation : Prop := ∀ a G G', ForwardStep a G G' → QuotientHeightBound G → boundedAlgebraicRelation a G →
     divisorHeightBound a G → EffectiveMonicGeneratorExists a G'

@@ -31,10 +31,10 @@ private theorem lattice_le_of_invariants_eq {L L' : PeriodPair} (h₂ : L.g₂ =
     (h₃ : L.g₃ = L'.g₃) : L'.lattice ≤ L.lattice := by
   intro ω hω
   by_contra hL
-  have hValEq : meromorphicOrderAt L.weierstrassP ω = meromorphicOrderAt L'.weierstrassP ω :=
+  have hOrderEq : meromorphicOrderAt L.weierstrassP ω = meromorphicOrderAt L'.weierstrassP ω :=
     meromorphicOrderAt_congr (wp_eventually_eq_of_invariants_eq h₂ h₃ ω)
   have hnn := (L.analyticOnNhd_weierstrassP ω hL).meromorphicOrderAt_nonneg
-  rw [hValEq, L'.order_weierstrassP ω hω] at hnn
+  rw [hOrderEq, L'.order_weierstrassP ω hω] at hnn
   exact absurd hnn (by decide)
 
 theorem lattice_eq_of_invariants_eq {L L' : PeriodPair} (h₂ : L.g₂ = L'.g₂) (h₃ : L.g₃ = L'.g₃) :

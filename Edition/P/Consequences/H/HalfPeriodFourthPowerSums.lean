@@ -21,12 +21,12 @@ variable (L : PeriodPair)
 theorem deriv_derivWeierstrassP_eq3 (x : ℂ) (hx : x ∉ L.lattice) :
     deriv L.derivWeierstrassP x = 6 * L.sumInvPow x 4 := by
   obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp L.isClosed_lattice.isOpen_compl x hx
-  have hSeriesSpec : HasFPowerSeriesAt L.weierstrassP (L.weierstrassPSeries x) x :=
+  have hPSeries : HasFPowerSeriesAt L.weierstrassP (L.weierstrassPSeries x) x :=
     (L.hasFPowerSeriesOnBall_weierstrassP x (ε / 2).toNNReal (by simpa using half_pos hε)
       ((Metric.closedBall_subset_ball (by rw [Real.coe_toNNReal _ (half_pos hε).le]; linarith)).trans
         hball)).hasFPowerSeriesAt
   have h := congr($((L.analyticOnNhd_weierstrassP x hx).hasFPowerSeriesAt.eq_formalMultilinearSeries
-    hSeriesSpec).coeff 2)
+    hPSeries).coeff 2)
   simp [weierstrassPSeries, iteratedDeriv_succ, Nat.factorial] at h
   linear_combination 2 * h
 
@@ -52,22 +52,22 @@ theorem norm_cube_weighted_geometric_le (q : ℂ) (hq : ‖q‖ ≤ 1 / 20) :
   refine (tsum_of_norm_bounded hg fun r => ?_).trans ?_
   · rcases Nat.eq_zero_or_pos r with rfl | hr
     · simp
-    · have hAuxBound : ((r : ℝ) ^ 3 * 8) ≤ 8 ^ r := by exact_mod_cast cube_mul_eight_le_eight_pow r hr
+    · have hCubeBound : ((r : ℝ) ^ 3 * 8) ≤ 8 ^ r := by exact_mod_cast cube_mul_eight_le_eight_pow r hr
       have hyr : 0 ≤ y ^ r := pow_nonneg hy0 r
       simp only [hr.ne', ↓reduceIte, sub_zero]
       rw [norm_mul, norm_pow, norm_pow, ← hy, Complex.norm_natCast, mul_pow]
       nlinarith
   · have hpos : 0 < 1 - 8 * y := by linarith
     have hz : (1 - 8 * y)⁻¹ * (1 - 8 * y) = 1 := inv_mul_cancel₀ hpos.ne'
-    have hZero : 0 ≤ (1 - 8 * y)⁻¹ := inv_nonneg.mpr hpos.le
+    have hInvNonneg : 0 ≤ (1 - 8 * y)⁻¹ := inv_nonneg.mpr hpos.le
     nlinarith
 
 theorem norm_int_shift_inv_fourth_sum_le (w : ℂ) (hw : 0 < w.im) (hs : Real.exp (-(2 * Real.pi * w.im)) ≤ 1 / 20) :
     ‖∑' m : ℤ, (((m : ℂ) + w) ^ 4)⁻¹‖ ≤ 40 / 9 * Real.pi ^ 4 * Real.exp (-(2 * Real.pi * w.im)) := by
-  have auxiliaryBlockCompatibility := EisensteinSeries.qExpansion_identity (k := 3) (by norm_num) ⟨w, hw⟩
+  have hQExpansion := EisensteinSeries.qExpansion_identity (k := 3) (by norm_num) ⟨w, hw⟩
   have hcoe : ((⟨w, hw⟩ : UpperHalfPlane) : ℂ) = w := rfl
-  rw [hcoe] at auxiliaryBlockCompatibility
-  have hAction4 : ∑' m : ℤ, (((m : ℂ) + w) ^ 4)⁻¹ = ∑' n : ℤ, 1 / (w + n) ^ (3 + 1) := by
+  rw [hcoe] at hQExpansion
+  have hSumEq62 : ∑' m : ℤ, (((m : ℂ) + w) ^ 4)⁻¹ = ∑' n : ℤ, 1 / (w + n) ^ (3 + 1) := by
     congr 1
     funext m
     rw [one_div, add_comm]
@@ -75,7 +75,7 @@ theorem norm_int_shift_inv_fourth_sum_le (w : ℂ) (hw : 0 < w.im) (hs : Real.ex
     rw [Complex.norm_exp]
     congr 1
     simp [Complex.mul_re, Complex.mul_im]
-  rw [hAction4, auxiliaryBlockCompatibility, norm_mul]
+  rw [hSumEq62, hQExpansion, norm_mul]
   have hc : ‖(-2 * (Real.pi : ℂ) * I) ^ (3 + 1) / ((3 : ℕ).factorial : ℂ)‖ = 8 / 3 * Real.pi ^ 4 := by
     rw [norm_div, norm_pow]
     simp [Nat.factorial, abs_of_pos Real.pi_pos]
@@ -92,16 +92,16 @@ theorem norm_int_shift_inv_fourth_sum_le (w : ℂ) (hw : 0 < w.im) (hs : Real.ex
 theorem norm_int_shift_inv_fourth_sum_le_abs (w : ℂ) (hw : w.im ≠ 0) (hs : Real.exp (-(2 * Real.pi * |w.im|)) ≤ 1 / 20) :
     ‖∑' m : ℤ, (((m : ℂ) + w) ^ 4)⁻¹‖ ≤ 40 / 9 * Real.pi ^ 4 * Real.exp (-(2 * Real.pi * |w.im|)) := by
   rcases hw.lt_or_gt with hneg | hpos
-  · have hSymmetry : ∑' m : ℤ, (((m : ℂ) + w) ^ 4)⁻¹ = ∑' m : ℤ, (((m : ℂ) + -w) ^ 4)⁻¹ := by
+  · have hSumEven : ∑' m : ℤ, (((m : ℂ) + w) ^ 4)⁻¹ = ∑' m : ℤ, (((m : ℂ) + -w) ^ 4)⁻¹ := by
       rw [← (Equiv.neg ℤ).tsum_eq]
       congr 1
       funext m
       simp only [Equiv.neg_apply, Int.cast_neg]
       ring
-    rw [hSymmetry]
-    have hMapAux4 : (-w).im = |w.im| := by rw [Complex.neg_im, abs_of_neg hneg]
-    rw [← hMapAux4] at hs ⊢
-    exact norm_int_shift_inv_fourth_sum_le (-w) (by rw [hMapAux4]; exact abs_pos.mpr hneg.ne) hs
+    rw [hSumEven]
+    have hImEq11 : (-w).im = |w.im| := by rw [Complex.neg_im, abs_of_neg hneg]
+    rw [← hImEq11] at hs ⊢
+    exact norm_int_shift_inv_fourth_sum_le (-w) (by rw [hImEq11]; exact abs_pos.mpr hneg.ne) hs
   · rw [abs_of_pos hpos] at hs ⊢
     exact norm_int_shift_inv_fourth_sum_le w hpos hs
 
@@ -123,8 +123,8 @@ theorem hasSum_exp_half_int_shift (t : ℝ) (ht : 0 < t) :
   have hr0 : 0 ≤ Real.exp (-(2 * Real.pi * t)) := (Real.exp_pos _).le
   have hr1 : Real.exp (-(2 * Real.pi * t)) < 1 := by
     rw [← Real.exp_zero]; exact Real.exp_lt_exp.mpr (by nlinarith [Real.pi_pos])
-  have hGeom2 := (hasSum_geometric_of_lt_one hr0 hr1).mul_left (Real.exp (-(Real.pi * t)))
-  have hPointwise : ∀ n : ℕ, Real.exp (-(Real.pi * t)) * Real.exp (-(2 * Real.pi * t)) ^ n =
+  have hGeomSum := (hasSum_geometric_of_lt_one hr0 hr1).mul_left (Real.exp (-(Real.pi * t)))
+  have hExpTerm : ∀ n : ℕ, Real.exp (-(Real.pi * t)) * Real.exp (-(2 * Real.pi * t)) ^ n =
       Real.exp (-(2 * Real.pi * (((n : ℝ) + 1 / 2) * t))) := by
     intro n
     rw [← Real.exp_nat_mul, ← Real.exp_add]
@@ -135,16 +135,16 @@ theorem hasSum_exp_half_int_shift (t : ℝ) (ht : 0 < t) :
   set f := (fun n : ℤ => Real.exp (-(2 * Real.pi * (|(n : ℝ) - 1 / 2| * t)))) ∘ (Equiv.addRight (1 : ℤ))
   rw [show 2 * S = S + S by ring]
   refine HasSum.of_nat_of_neg_add_one (f := f) ?_ ?_
-  · convert hGeom2 using 1
+  · convert hGeomSum using 1
     funext n
-    rw [hPointwise]
+    rw [hExpTerm]
     simp only [f, Function.comp_apply, Equiv.coe_addRight, Int.cast_add, Int.cast_natCast, Int.cast_one]
     congr 3
     rw [abs_of_nonneg (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])]
     ring
-  · convert hGeom2 using 1
+  · convert hGeomSum using 1
     funext n
-    rw [hPointwise]
+    rw [hExpTerm]
     simp only [f, Function.comp_apply, Equiv.coe_addRight, Int.cast_add, Int.cast_neg, Int.cast_natCast,
       Int.cast_one]
     congr 3
@@ -175,7 +175,7 @@ theorem norm_sumInvPow_halfPeriod_le (ht : 1 ≤ |(L.ω₂ / L.ω₁).im|) :
     convert this using 2 with p
     simp only [Function.comp_apply, e, Equiv.trans_apply, Equiv.prodComm_apply, Prod.fst_swap,
       Prod.snd_swap, LinearEquiv.coe_toEquiv, latticeEquiv_symm_apply]
-  have hAction4 : ∀ n : ℤ, ∑' m : ℤ, ((((m : ℂ) * L.ω₁ + n * L.ω₂) - x) ^ 4)⁻¹ =
+  have hSumEq62 : ∀ n : ℤ, ∑' m : ℤ, ((((m : ℂ) * L.ω₁ + n * L.ω₂) - x) ^ 4)⁻¹ =
       (L.ω₁ ^ 4)⁻¹ * ∑' m : ℤ, (((m : ℂ) + ((n : ℂ) - 1 / 2) * τ) ^ 4)⁻¹ := by
     intro n
     rw [← tsum_mul_left]
@@ -193,23 +193,23 @@ theorem norm_sumInvPow_halfPeriod_le (ht : 1 ≤ |(L.ω₂ / L.ω₁).im|) :
   rw [← hsum.tsum_eq]
   refine tsum_of_norm_bounded ((hasSum_exp_half_int_shift t htPos).mul_left ((‖L.ω₁‖ ^ 4)⁻¹ * (40 / 9 * Real.pi ^ 4)))
     fun n => ?_
-  rw [hAction4 n, norm_mul, norm_inv, norm_pow, mul_assoc]
+  rw [hSumEq62 n, norm_mul, norm_inv, norm_pow, mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  have hMapAux4 : (((n : ℂ) - 1 / 2) * τ).im = ((n : ℝ) - 1 / 2) * τ.im := by
+  have hImEq11 : (((n : ℂ) - 1 / 2) * τ).im = ((n : ℝ) - 1 / 2) * τ.im := by
     simp [Complex.mul_im]
-  have habs : |(((n : ℂ) - 1 / 2) * τ).im| = |(n : ℝ) - 1 / 2| * t := by rw [hMapAux4, abs_mul]
-  have hControl4 := half_le_abs_int_sub_half n
-  have hNonzero : (((n : ℂ) - 1 / 2) * τ).im ≠ 0 := by
+  have habs : |(((n : ℂ) - 1 / 2) * τ).im| = |(n : ℝ) - 1 / 2| * t := by rw [hImEq11, abs_mul]
+  have hHalfDist := half_le_abs_int_sub_half n
+  have hImNeZero : (((n : ℂ) - 1 / 2) * τ).im ≠ 0 := by
     intro h0
     rw [h0, abs_zero] at habs
     nlinarith
   have hs : Real.exp (-(2 * Real.pi * |(((n : ℂ) - 1 / 2) * τ).im|)) ≤ 1 / 20 := by
     refine le_trans (Real.exp_le_exp.mpr ?_) exp_neg_pi_le_one_twentieth
     rw [habs]
-    have hProdBound : 1 / 2 ≤ |(n : ℝ) - 1 / 2| * t := by nlinarith
-    have := mul_le_mul_of_nonneg_left hProdBound Real.pi_pos.le
+    have hHalfLe : 1 / 2 ≤ |(n : ℝ) - 1 / 2| * t := by nlinarith
+    have := mul_le_mul_of_nonneg_left hHalfLe Real.pi_pos.le
     linarith
-  have := norm_int_shift_inv_fourth_sum_le_abs _ hNonzero hs
+  have := norm_int_shift_inv_fourth_sum_le_abs _ hImNeZero hs
   rwa [habs] at this
 
 end ArithmeticResults.EllipticTorsionTheory.HalfPeriodFourthPowerSums

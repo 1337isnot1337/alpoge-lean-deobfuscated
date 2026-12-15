@@ -33,9 +33,9 @@ theorem volume_image_add_le (hN : NormScalingInvarianceAll) {Ω V V' : Type} [Fi
   obtain ⟨hq, hex⟩ := (hN Ω V V' b).quotient2 ν f W hW
   have key : ∀ y ∈ W.map f, φ⁻¹ * ν' y ≤ quotientNorm2 ν f W y := by
     intro y hy
-    obtain ⟨v, hWitness, rfl, hvAux⟩ := hex y hy
-    rw [← hvAux, inv_mul_le_iff₀ hφ]
-    exact hle v hWitness
+    obtain ⟨v, hVProp, rfl, hVEq⟩ := hex y hy
+    rw [← hVEq, inv_mul_le_iff₀ hφ]
+    exact hle v hVProp
   have h := (hN Ω V' V' b).comparison10 (quotientNorm2 ν f W) ν' (W.map f) ⊥ φ⁻¹ hq hW' bot_le (inv_pos.mpr hφ) key
   rw [drop_bot, finrank_bot, neg_log_inv] at h
   simp only [drop] at h
@@ -46,37 +46,37 @@ end VolumeDrop
 
 open VolumeDrop in
 theorem volume_drop_of_linear_bound : ImageBoundStep := by
-  intro hN hM _ hB hQ L Ω _ _ _ t hb V V' V'' _ _ _ _ _ _ ν ν' f W φ hν hν' hφ hPhiSpec hle
+  intro hN hM _ hB hQ L Ω _ _ _ t hb V V' V'' _ _ _ _ _ _ ν ν' f W φ hν hν' hφ hPhi hle
   have hML := hM L Ω t hb
-  obtain ⟨hμ, hValueEq⟩ := hQ L Ω t hb V V' V'' ν f W hν
+  obtain ⟨hμ, hQSpec⟩ := hQ L Ω t hb V V' V'' ν f W hν
   have hfin : FiniteDimensional Ω (W.map f) := by
     obtain ⟨-, N, r, e, hs, -, -⟩ := hν'
     rw [← hs]
     exact FiniteDimensional.span_of_finite Ω (Set.finite_range e)
-  obtain ⟨hi, homogeneous_eq_span_variable_pow⟩ := linearIndependent_and_span_base (W.map f)
-  have hSpan5 : HasGaloisOrthonormalBasis (fun b => quotientNorm2 (ν b) f W) (Submodule.span Ω (Set.range (base_proof (W.map f)))) := by
-    rw [homogeneous_eq_span_variable_pow]; exact hμ
+  obtain ⟨hi, hBasis⟩ := linearIndependent_and_span_base (W.map f)
+  have hOrthoBasis : HasGaloisOrthonormalBasis (fun b => quotientNorm2 (ν b) f W) (Submodule.span Ω (Set.range (base_proof (W.map f)))) := by
+    rw [hBasis]; exact hμ
   have hSpanProperty : HasGaloisOrthonormalBasis ν' (Submodule.span Ω (Set.range (base_proof (W.map f)))) := by
-    rw [homogeneous_eq_span_variable_pow]; exact hν'
-  have h1 := (hB L Ω t hb V' V' V'' (fun b => quotientNorm2 (ν b) f W) _ _ hSpan5 hi).1
+    rw [hBasis]; exact hν'
+  have h1 := (hB L Ω t hb V' V' V'' (fun b => quotientNorm2 (ν b) f W) _ _ hOrthoBasis hi).1
   have h2 := (hB L Ω t hb V' V' V'' ν' _ _ hSpanProperty hi).1
-  have hLogBound : IsAdmissiblePlaceFunction fun b : NormalizedPlace L t => (finrank Ω (W.map f) : ℝ) * size2 (φ b) :=
-    IsAdmissiblePlaceFunction.map₂ hML.both (fun x _ => (finrank Ω (W.map f) : ℝ) * x) (by simp) hPhiSpec hPhiSpec
+  have hDimMul : IsAdmissiblePlaceFunction fun b : NormalizedPlace L t => (finrank Ω (W.map f) : ℝ) * size2 (φ b) :=
+    IsAdmissiblePlaceFunction.map₂ hML.both (fun x _ => (finrank Ω (W.map f) : ℝ) * x) (by simp) hPhi hPhi
   have hsum : IsAdmissiblePlaceFunction fun b : NormalizedPlace L t =>
       size2 (determinantNorm Ω (quotientNorm2 (ν b) f W) (base_proof (W.map f))) + (finrank Ω (W.map f) : ℝ) * size2 (φ b) :=
-    IsAdmissiblePlaceFunction.map₂ hML.both (fun x y => x + y) (by simp) h1 hLogBound
+    IsAdmissiblePlaceFunction.map₂ hML.both (fun x y => x + y) (by simp) h1 hDimMul
   have hmono := hML.linear2.mono hML.both hsum h2 fun b =>
     volume_image_add_le hN b.1 (ν b) (ν' b) f W (φ b) (hν.1 b) (hν'.1 b) (hφ b) (hle b)
-  have hAdd2 := hML.linear2.add _ _ h1 hLogBound
-  have hOff2 := hML.linear2.smul (finrank Ω (W.map f) : ℝ) _ hPhiSpec
-  rw [← hValueEq]
+  have hAdd := hML.linear2.add _ _ h1 hDimMul
+  have hSmul := hML.linear2.smul (finrank Ω (W.map f) : ℝ) _ hPhi
+  rw [← hQSpec]
   unfold avgLogCovolume
   have e1 : (mean2 fun b : NormalizedPlace L t =>
       size2 (determinantNorm Ω (quotientNorm2 (ν b) f W) (base_proof (W.map f))) + (finrank Ω (W.map f) : ℝ) * size2 (φ b)) =
       mean2 (fun b : NormalizedPlace L t => size2 (determinantNorm Ω (quotientNorm2 (ν b) f W) (base_proof (W.map f)))) +
         (finrank Ω (W.map f) : ℝ) * mean2 (fun b : NormalizedPlace L t => size2 (φ b)) := by
-    rw [← hOff2]
-    exact hAdd2
+    rw [← hSmul]
+    exact hAdd
   linarith
 
 end ArithmeticCore.ValuedFunctionFields

@@ -51,18 +51,18 @@ private theorem character_aeval_pair_eq_eval2 {L T : Type} [Field L] [CommRing T
   rfl
 
 theorem discriminant_from_point_criteria : DiscriminantFromPointCriteria := by
-  intro hS hSR hCAux7 R _ _ g C hg hUpper hC
+  intro hS hSR hRAux R _ _ g C hg hSizeBound hC
   set N := (4 * g + 2) ^ 4 with hNSpec
   have hunit : ∀ k : ℕ, 0 < k → k ≤ N → IsUnit (k : R) := by
-    intro k hk hkLe
-    obtain ⟨c, hc⟩ := Nat.dvd_factorial hk hkLe
-    have h : IsUnit ((small g : ℕ) : R) := hUpper
+    intro k hk hkPos
+    obtain ⟨c, hc⟩ := Nat.dvd_factorial hk hkPos
+    have h : IsUnit ((small g : ℕ) : R) := hSizeBound
     rw [small, hc, Nat.cast_mul] at h
     exact isUnit_of_mul_isUnit_left h
-  have hgEq2 : 4 * g + 1 ≤ N := by
+  have hNBound : 4 * g + 1 ≤ N := by
     have : 4 * g + 2 ≤ (4 * g + 2) ^ 4 := Nat.le_self_pow (by norm_num) _
     omega
-  have hu : IsUnit ((4 * g + 1 : ℕ) : R) := hunit _ (by omega) hgEq2
+  have hu : IsUnit ((4 * g + 1 : ℕ) : R) := hunit _ (by omega) hNBound
   have hcop : (4 * g + 1).Coprime (4 * g) := by
     rw [Nat.coprime_comm, Nat.coprime_self_add_right]
     exact Nat.coprime_one_right _
@@ -80,7 +80,7 @@ theorem discriminant_from_point_criteria : DiscriminantFromPointCriteria := by
   obtain ⟨r, δ, hδ⟩ := PolynomialElimination.exists_unit_ideal_witnesses hC D hD (0, 0) hm
   refine ⟨r, δ, fun L _ _ ρ => ?_⟩
   have hC' := BaseChange.isStandard_map2 ρ hC
-  have hNLe : ∀ i j : Fin (N + 1), ((i : ℕ) : L) = ((j : ℕ) : L) → i = j := by
+  have hCastInj : ∀ i j : Fin (N + 1), ((i : ℕ) : L) = ((j : ℕ) : L) → i = j := by
     have key : ∀ i j : Fin (N + 1), (i : ℕ) < j → ((i : ℕ) : L) ≠ ((j : ℕ) : L) := by
       intro i j hij heq
       have h2 : IsUnit (ρ ((j - i : ℕ) : R)) := (hunit _ (by omega) (by omega)).map ρ
@@ -99,9 +99,9 @@ theorem discriminant_from_point_criteria : DiscriminantFromPointCriteria := by
     rw [← map_perturbedPoleOdd, ← map_perturbedPoleEven]
     exact is_monic_pair_relation_map ρ (hF t u)
   rw [hδ L ρ, UnitIdealCharacterCriterion.ideal_span_eq_top_iff_forall_algHom (L := L),
-    IntegralClosureDerivativeCriterion.isIntegrallyClosed_iff_pderiv_ne_zero hSR hCAux7 hC' hg hNLe hgEq2 _ hF']
+    IntegralClosureDerivativeCriterion.isIntegrallyClosed_iff_pderiv_ne_zero hSR hRAux hC' hg hCastInj hNBound _ hF']
   refine forall_congr' fun χ => ?_
-  have hMapDerivative : ∀ l, (D l).map ρ = ρ (↑hu.unit⁻¹ : R) • MvPolynomial.aeval
+  have hMapEq : ∀ l, (D l).map ρ = ρ (↑hu.unit⁻¹ : R) • MvPolynomial.aeval
       ![perturbedPoleOdd (C.map ρ) l.1, perturbedPoleEven (C.map ρ) l.2] (MvPolynomial.pderiv 1 (MvPolynomial.map ρ (F l.1 l.2))) := by
     intro l
     rw [hDDef, BaseChange.map_smul7, map_aeval_bivariate, map_perturbedPoleOdd, map_perturbedPoleEven, MvPolynomial.pderiv_map]
@@ -115,11 +115,11 @@ theorem discriminant_from_point_criteria : DiscriminantFromPointCriteria := by
         algebraMap L (C.map ρ).ring (ρ (↑hu.unit⁻¹ : R)) * ⟨_, hmem⟩ := by
       apply Subtype.ext
       change (D l).map ρ = (algebraMap L (C.map ρ).ring (ρ (↑hu.unit⁻¹ : R)) * ⟨_, hmem⟩ : (C.map ρ).ring).1
-      rw [hMapDerivative l, smul_eq_algebraMap_mul]
+      rw [hMapEq l, smul_eq_algebraMap_mul]
       rfl
     rw [h1, map_mul, AlgHom.commutes, character_aeval_pair_eq_eval2]
     rfl
-  have hNonzero : ρ (↑hu.unit⁻¹ : R) ≠ 0 := ((Units.isUnit _).map ρ).ne_zero
-  simp only [key, ne_eq, mul_eq_zero, hNonzero, false_or, Prod.exists]
+  have hInvNe : ρ (↑hu.unit⁻¹ : R) ≠ 0 := ((Units.isUnit _).map ρ).ne_zero
+  simp only [key, ne_eq, mul_eq_zero, hInvNe, false_or, Prod.exists]
 
 end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations

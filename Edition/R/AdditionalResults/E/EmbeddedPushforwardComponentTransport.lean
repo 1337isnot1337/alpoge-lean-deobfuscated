@@ -79,7 +79,7 @@ private theorem mem_components_iff_image_mem {α β : Type*} [TopologicalSpace �
       have hxEq : x' = x := hinj hxx
       rwa [← hxEq]
 
-theorem mem_componentsInCenter_iff_image (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.residueCount)
+theorem mem_componentsInCenter_iff_image (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.length3)
     (C : Set ↥(S.strictSubscheme i)) :
     C ∈ S.componentsInCenter i ↔
       ⇑((P.strictSubschemeIso i hi.le).hom) '' C ∈ S'.componentsInCenter i := by
@@ -134,7 +134,7 @@ private theorem sUnion_eq_image_of_surjective {α β : Type u} (f : α → β)
     obtain ⟨C, hC, hyC⟩ := hy
     exact ⟨f '' C, (h C).mp hC, ⟨y, hyC, rfl⟩⟩
 
-theorem componentsInCenterUnion_eq_image (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.residueCount) :
+theorem componentsInCenterUnion_eq_image (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.length3) :
     S'.componentsInCenterUnion i = ⇑((P.strictSubschemeIso i hi.le).hom) '' S.componentsInCenterUnion i := by
   have hsurj : Function.Surjective ⇑((P.strictSubschemeIso i hi.le).hom) :=
     (Scheme.homeoOfIso (P.strictSubschemeIso i hi.le)).surjective
@@ -151,17 +151,17 @@ private theorem iso_image_eq_inv_preimage {X Z : Scheme.{u}} (e : X ≅ Z) (A : 
   · intro z hz
     exact ⟨⇑(e.inv) z, hz, Scheme.inv_hom_apply e z⟩
 
-theorem center_union_eq_inv_preimage (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.residueCount) :
+theorem center_union_eq_inv_preimage (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.length3) :
     S'.componentsInCenterUnion i = ⇑((P.strictSubschemeIso i hi.le).inv) ⁻¹' S.componentsInCenterUnion i :=
   (P.componentsInCenterUnion_eq_image i hi).trans
     (iso_image_eq_inv_preimage (P.strictSubschemeIso i hi.le) (S.componentsInCenterUnion i))
 
-theorem preimage_componentsInCenterUnion (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.residueCount) :
+theorem preimage_componentsInCenterUnion (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.length3) :
     ⇑((P.strictSubschemeIso i hi.le).hom) ⁻¹' S'.componentsInCenterUnion i = S.componentsInCenterUnion i := by
   rw [P.componentsInCenterUnion_eq_image i hi]
   exact Set.preimage_image_eq _ (Scheme.homeoOfIso (P.strictSubschemeIso i hi.le)).injective
 
-theorem droppedClosed_eq_image (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.residueCount) :
+theorem droppedClosed_eq_image (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.length3) :
     (↑(S'.droppedClosed i) : Set ↥(S'.strictSubscheme i)) =
       ⇑((P.strictSubschemeIso i hi.le).hom) '' (↑(S.droppedClosed i) : Set ↥(S.strictSubscheme i)) := by
   have h1 : (↑(S'.droppedClosed i) : Set ↥(S'.strictSubscheme i)) = closure (S'.componentsInCenterUnion i) := rfl
@@ -169,14 +169,14 @@ theorem droppedClosed_eq_image (P : EmbeddedSequencePushforward S S') (i : ℕ) 
   rw [h1, h2, P.componentsInCenterUnion_eq_image i hi]
   exact ((Scheme.homeoOfIso (P.strictSubschemeIso i hi.le)).image_closure (S.componentsInCenterUnion i)).symm
 
-theorem preimage_droppedClosed (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.residueCount) :
+theorem preimage_droppedClosed (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.length3) :
     ⇑((P.strictSubschemeIso i hi.le).hom) ⁻¹' (↑(S'.droppedClosed i) : Set ↥(S'.strictSubscheme i)) =
       (↑(S.droppedClosed i) : Set ↥(S.strictSubscheme i)) := by
   rw [P.droppedClosed_eq_image i hi]
   exact Set.preimage_image_eq _ (Scheme.homeoOfIso (P.strictSubschemeIso i hi.le)).injective
 
 theorem comap_droppedIdeal (P : EmbeddedSequencePushforward S S') [AlgebraicGeometry.IsReduced Y] (i : ℕ)
-    (hi : i < S'.residueCount) :
+    (hi : i < S'.length3) :
     (S'.droppedIdeal i).comap (P.strictSubschemeIso i hi.le).hom = S.droppedIdeal i := by
   have hn' : TopologicalSpace.NoetherianSpace ↥(S'.strictSubscheme i) :=
     S'.strict_subscheme_noetherian_space3 i hi.le
@@ -223,23 +223,23 @@ private theorem exists_subscheme_iso_of_comap_eq {X Z : Scheme.{u}} (e : X ≅ Z
       Category.comp_id, Category.id_comp]
 
 theorem exists_dropped_subscheme_iso (P : EmbeddedSequencePushforward S S') [AlgebraicGeometry.IsReduced Y] (i : ℕ)
-    (hi : i < S'.residueCount) :
+    (hi : i < S'.length3) :
     ∃ e : S.droppedSubscheme i ≅ S'.droppedSubscheme i,
       e.hom ≫ S'.droppedInclusion i = S.droppedInclusion i ≫ (P.strictSubschemeIso i hi.le).hom := by
   exact exists_subscheme_iso_of_comap_eq (P.strictSubschemeIso i hi.le) (S.droppedIdeal i)
     (S'.droppedIdeal i) (P.comap_droppedIdeal i hi)
 
 def droppedSubschemeIso (P : EmbeddedSequencePushforward S S') [AlgebraicGeometry.IsReduced Y] (i : ℕ)
-    (hi : i < S'.residueCount) : S.droppedSubscheme i ≅ S'.droppedSubscheme i :=
+    (hi : i < S'.length3) : S.droppedSubscheme i ≅ S'.droppedSubscheme i :=
   (P.exists_dropped_subscheme_iso i hi).choose
 
 @[reassoc]
 theorem droppedSubschemeIso_hom_inclusion (P : EmbeddedSequencePushforward S S') [AlgebraicGeometry.IsReduced Y] (i : ℕ)
-    (hi : i < S'.residueCount) :
+    (hi : i < S'.length3) :
     (P.droppedSubschemeIso i hi).hom ≫ S'.droppedInclusion i = S.droppedInclusion i ≫ (P.strictSubschemeIso i hi.le).hom :=
   (P.exists_dropped_subscheme_iso i hi).choose_spec
 
-theorem preimage_keptOpen (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.residueCount) :
+theorem preimage_keptOpen (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.length3) :
     (P.strictSubschemeIso i hi.le).hom ⁻¹ᵁ (S'.keptOpen i) = S.keptOpen i := by
   have h : ⇑((P.strictSubschemeIso i hi.le).hom) ⁻¹' (↑(S'.droppedClosed i) : Set ↥(S'.strictSubscheme i)) =
       (↑(S.droppedClosed i) : Set ↥(S.strictSubscheme i)) := P.preimage_droppedClosed i hi
@@ -249,7 +249,7 @@ theorem preimage_keptOpen (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi :
     rw [Set.preimage_compl, h]
   exact TopologicalSpace.Opens.ext h2
 
-theorem keptOpen_eq_image (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.residueCount) :
+theorem keptOpen_eq_image (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.length3) :
     (↑(S'.keptOpen i) : Set ↥(S'.strictSubscheme i)) =
       ⇑((P.strictSubschemeIso i hi.le).hom) '' (↑(S.keptOpen i) : Set ↥(S.strictSubscheme i)) := by
   have key : (↑(S'.droppedClosed i) : Set ↥(S'.strictSubscheme i)) =
@@ -262,7 +262,7 @@ theorem keptOpen_eq_image (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi :
       ((↑(S.droppedClosed i) : Set ↥(S.strictSubscheme i))ᶜ),
     Set.preimage_compl]
 
-theorem comap_centerOnStrict (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.residueCount) :
+theorem comap_centerOnStrict (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.length3) :
     (S'.centerOnStrict i).comap (P.strictSubschemeIso i hi.le).hom = S.centerOnStrict i := by
   have hMapEq : S'.centerAt2 i = (S.centerAt2 i).map (P.stageMap i hi.le) := by
     rw [P.componentEq i hi, map_eq_pushforwardIdeal]
@@ -305,7 +305,7 @@ private theorem exists_open_iso_of_preimage_eq2 {X Z : Scheme.{u}} (e : X ≅ Z)
         Category.id_comp]
   · rw [IsOpenImmersion.lift_fac]
 
-theorem comap_closureCenterIdeal (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.residueCount) :
+theorem comap_closureCenterIdeal (P : EmbeddedSequencePushforward S S') (i : ℕ) (hi : i < S'.length3) :
     (S'.closureCenterIdeal i).comap (P.strictSubschemeIso i hi.le).hom = S.closureCenterIdeal i := by
   have hNoetherian : TopologicalSpace.NoetherianSpace ↥(S'.strictSubscheme i) :=
     S'.strict_subscheme_noetherian_space3 i hi.le

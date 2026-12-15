@@ -292,7 +292,7 @@ private theorem total_error_le_quarter (l : ℕ) (X d g : ℝ) (hl : 2 ≤ l) (h
   have hTwoPowSuccLeExp2 : (2 : ℝ) ^ (l + 1) ≤ Real.exp (L + 1) := by
     have := h2p (l + 1); push_cast at this; exact this
   have hExpEqScaledQ : Real.exp (10 * L * (4 * (16 * L * X))) = Real.exp (640 * Q) := by congr 1; ring
-  have hBounds2 : 1 + (d * (2 * ((2 * g) ^ l * g)) + 2 ^ (3 * l) *
+  have hGrowthSum : 1 + (d * (2 * ((2 * g) ^ l * g)) + 2 ^ (3 * l) *
       (2 ^ l * (Real.exp (4 * (16 * L * X)) + 2)) *
       Real.exp (200 * L * X) ^ (l + 1 + 1 + 3 * l + (l + 1))) ≤ Real.exp (2 + 2000 * Q) := by
     have hE : Real.exp (1335 * Q + 2) ≤ Real.exp (2000 * Q) := Real.exp_le_exp.2 (by linarith)
@@ -389,7 +389,7 @@ theorem parameter_choice_assembly2 : boundedPresentationReduction := by
     (Real.exp_pos _) hLambdaBase
   let S : Set F := {h | hasIntegralTracePairings (fun i => value2 sc (c i)) h ∧
     nearTraceDual (fun i => value2 sc (c i)) ((s' : F) * h) epsScaled}
-  have hEpsAuxPos : 0 < epsScaled := by positivity
+  have hAuxPos : 0 < epsScaled := by positivity
   obtain ⟨a, ha0, hHouseBound, haS⟩ := hCD F S D epsQuarter
       (by linarith [Real.log_nonneg (show (1 : ℝ) ≤ 2 * d * G by
       nlinarith [show (1 : ℝ) ≤ d by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)])])
@@ -402,11 +402,11 @@ theorem parameter_choice_assembly2 : boundedPresentationReduction := by
     exact mul_le_mul_of_nonneg_left hcard (Real.exp_pos _).le)
   have hHouseLeExp : house ((a : 𝓞 F) : F) ≤ Real.exp A := hHouseBound.trans (Real.exp_le_exp.2 (by linarith))
   obtain ⟨truncatedFiber, htf, hTruncatedFiberSpec⟩ := hTruncatedSupportFiber F a A ha0 hHouseLeExp
-  have hAX : logApproximationScale F + Real.log (2 * G) ≤ A := hLogSumLeA
-  obtain ⟨invLambdaPow, hti, hTAux15⟩ := hSupportFiberLimit F (fun i => value2 sc (c i)) G a A hOneLeG
-      ⟨basisData, b', hb, hb'⟩ ha0 hHouseLeExp hAX
+  have hLogTwoGLe : logApproximationScale F + Real.log (2 * G) ≤ A := hLogSumLeA
+  obtain ⟨fiberIndex, hti, hFiberLimit⟩ := hSupportFiberLimit F (fun i => value2 sc (c i)) G a A hOneLeG
+      ⟨basisData, b', hb, hb'⟩ ha0 hHouseLeExp hLogTwoGLe
   let s : Fin (l + 1 + 1 + 3 * l + (l + 1)) → 𝓞 F :=
-    Fin.append (Fin.append (Fin.append sc (fun _ : Fin 1 => s')) truncatedFiber) invLambdaPow
+    Fin.append (Fin.append (Fin.append sc (fun _ : Fin 1 => s')) truncatedFiber) fiberIndex
   let e₁ : Fin (l + 1) ↪ Fin (l + 1 + 1 + 3 * l + (l + 1)) :=
     ((Fin.castAddEmb 1).trans (Fin.castAddEmb (3 * l))).trans (Fin.castAddEmb (l + 1))
   let k₂ : Fin (l + 1 + 1 + 3 * l + (l + 1)) :=
@@ -417,7 +417,7 @@ theorem parameter_choice_assembly2 : boundedPresentationReduction := by
   have hScaleRestrict : ∀ j, s (e₁ j) = sc j := fun j => by simp [s, e₁]
   have hsk : s k₂ = s' := by simp [s, k₂]
   have hTruncatedFiberRestrict : ∀ j, s (e₃ j) = truncatedFiber j := fun j => by simp [s, e₃]
-  have hLimitFiberRestrict : ∀ j, s (e₄ j) = invLambdaPow j := fun j => by simp [s, e₄]
+  have hLimitFiberRestrict : ∀ j, s (e₄ j) = fiberIndex j := fun j => by simp [s, e₄]
   have hk₂ : ∀ j, e₁ j ≠ k₂ := fun j h => by
     have := congrArg Fin.val h; simp [e₁, k₂] at this; omega
   have hdisj : ∀ i j, e₁ i ≠ e₄ j := fun i j h => by
@@ -477,12 +477,12 @@ theorem parameter_choice_assembly2 : boundedPresentationReduction := by
                 ((abs_sub_comm _ _).le.trans h2)
       _ = η * (1 + C * housePower) := by ring
   refine ⟨h, dual_of_near_integral_trace h fun x => ?_, hTraceAux⟩
-  obtain ⟨m, hm⟩ := near_integral_trace_of_bounds s sc e₁ hScaleRestrict truncatedFiber e₃ hTruncatedFiberRestrict invLambdaPow e₄ hLimitFiberRestrict hdisj c G hGPos hc b'
+  obtain ⟨m, hm⟩ := near_integral_trace_of_bounds s sc e₁ hScaleRestrict truncatedFiber e₃ hTruncatedFiberRestrict fiberIndex e₄ hLimitFiberRestrict hdisj c G hGPos hc b'
     hb basisData h hBoundAux ξ (η * (1 + C * housePower)) hTraceError a epsQuarter hδ (2 ^ l * (Real.exp A + 2)) housePower
     (Real.exp (10 * l * A)) hTruncatedFiberSpec (fun J =>
         (house_monomial_le_pow truncatedFiber houseBound hOneLeHouseBound (fun j => hTruncatedFiberRestrict j ▸ hHouseUniform (e₃ j)) J).trans
       (pow_le_pow_right₀ hOneLeHouseBound (by omega)))
-    hTAux15 x
+    hFiberLimit x
   refine ⟨m, hm.trans (le_trans ?_ hScaleEstimate)⟩
   have hEtaMulLe : η * (1 + C * housePower) ≤ epsHalf * (1 + C * housePower) :=
     mul_le_mul_of_nonneg_right hEtaBound (by positivity)

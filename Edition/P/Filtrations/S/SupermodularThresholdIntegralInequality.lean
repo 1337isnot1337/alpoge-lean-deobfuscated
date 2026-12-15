@@ -103,13 +103,13 @@ theorem centered_threshold_sum_eq_signed_tails (m f : ι → ℝ) :
 omit [DecidableEq ι] in
 theorem integrable_centered_threshold_sum (m f : ι → ℝ) : Integrable (centeredThreshold (fun D => ∑ i ∈ D, m i) f) := by
   rw [centered_threshold_sum_eq_signed_tails]
-  exact integrable_finsetSum _ fun i _ => (integrable_pos_part_sub (f i)).const_mul (m i)
+  exact integrable_finsetSum _ fun i _ => (integrable_cutoff (f i)).const_mul (m i)
 
 omit [DecidableEq ι] in
 theorem integral_centered_threshold_sum (m f : ι → ℝ) :
     ∫ a, centeredThreshold (fun D => ∑ i ∈ D, m i) f a = ∑ i, m i * f i := by
   simp only [centered_threshold_sum_eq_signed_tails]
-  rw [integral_finsetSum _ fun i _ => (integrable_pos_part_sub (f i)).const_mul (m i)]
+  rw [integral_finsetSum _ fun i _ => (integrable_cutoff (f i)).const_mul (m i)]
   exact Finset.sum_congr rfl fun i _ => by rw [integral_const_mul, integral_signedStep3]
 
 omit [DecidableEq ι] in

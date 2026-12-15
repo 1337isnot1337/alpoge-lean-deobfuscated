@@ -267,13 +267,13 @@ private theorem frameCombination_level_dist_sq (hρ : WittFrameCombinationLaws �
 private theorem single_row_combination_extend_zero (hρ : WittFrameCombinationLaws ζ ρ κ) {A B : Type} [Fintype A] [DecidableEq A]
     [Fintype B]
     [DecidableEq B] (Z : A → SampleDomain → ZMod (p ^ n)) (E : A ⊕ B → SampleDomain → ZMod (p ^ n))
-        (hEZ : ∀ l, E (.inl l) = Z l)
+        (hEInl : ∀ l, E (.inl l) = Z l)
     (hDataZ : Uniform2 fun ω α => Z α ω) (hE : Uniform2 fun ω α => E α ω) (v : A → ResidueClosureWittVectors p)
     (hWitness : IsFrame2 (Matrix.of fun _ : Unit => v)) (q : Unit × Fin n → ℝ≥0) :
     ρ Z (Matrix.of fun _ : Unit => v) q = ρ E (Matrix.of fun _ : Unit => Sum.elim v 0) q := by
   let L : Matrix A (A ⊕ B) ℤ := Matrix.of fun α β => if β = .inl α then 1 else 0
   have hLinComb : ∀ α ω, ∑ β, (L α β : ZMod (p ^ n)) * E β ω = Z α ω := fun α ω => by
-    simp [L, hEZ]
+    simp [L, hEInl]
   have hZ' : Uniform2 fun ω α => ∑ β, (L α β : ZMod (p ^ n)) * E β ω := by simpa only [hLinComb] using hDataZ
   have h := hρ.pull E L (Matrix.of fun _ : Unit => v) q hE hZ' hWitness
   simp only [hLinComb] at h
@@ -369,7 +369,7 @@ private theorem rho_averaged_block_weights (hρ : WittFrameCombinationLaws ζ ρ
     simp [averagedBlockWeights, blockWeights, Finset.sum_apply]
 
 private theorem averaged_frame_dist_sq (hρ : WittFrameCombinationLaws ζ ρ κ) (Z : A → SampleDomain → ZMod (p ^ n))
-    (E : A ⊕ (Fin (N + 1) × J) → SampleDomain → ZMod (p ^ n)) (hEZ : ∀ l, E (.inl l) = Z l)
+    (E : A ⊕ (Fin (N + 1) × J) → SampleDomain → ZMod (p ^ n)) (hEInl : ∀ l, E (.inl l) = Z l)
     (hDataZ : Uniform2 fun ω α => Z α ω)
     (hE : Uniform2 fun ω α => E α ω) (hka : ∀ j, k j = a → s j = 0) (j₀ : Fin n) :
     dist (ρ Z (Matrix.of fun _ : Unit => normalizedWittRow a k s) (Pi.single ((), j₀) 1))
@@ -377,7 +377,7 @@ private theorem averaged_frame_dist_sq (hρ : WittFrameCombinationLaws ζ ρ κ)
       ((j₀ : ℕ) + 1) * κ * (Fintype.card J / (N + 1)) := by
   have hWitness : IsFrame2 (Matrix.of fun _ : Unit => normalizedWittRow a k s) :=
       isFrame_single_of_coeff_zero_ne _ a (by simp [normalizedWittRow_pivot hka])
-  rw [single_row_combination_extend_zero hρ Z E hEZ hDataZ hE _ hWitness,
+  rw [single_row_combination_extend_zero hρ Z E hEInl hDataZ hE _ hWitness,
     show (Matrix.of fun _ : Unit => Sum.elim (normalizedWittRow a k s) (0 : Fin (N + 1) × J → ResidueClosureWittVectors p)) =
       Matrix.of fun _ : Unit => expandedWittFrame a k s none from rfl,
     ← frameCombination_single_row hρ E _ hE (expandedWittFrame_isFrame hka) none j₀,

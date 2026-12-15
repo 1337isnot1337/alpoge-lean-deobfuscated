@@ -59,8 +59,7 @@ theorem inf_ker_le_ker_augmented_sub_incl (A : LocalExpansionData) [DecidableEq 
 end MatrixMapDegreeBound
 
 open MatrixMapDegreeBound in
-theorem volume_degree_bound_of_matrix_bounds (mul : VolumeAxioms.VolumeMul) (commutant_bound_of_pow_sub :
-    VolumeAxioms.VolumeBoundOfLeftInv) (proj : VolumeAxioms.VolumeProjBound)
+theorem volume_degree_bound_of_matrix_bounds (mul : VolumeAxioms.VolumeMul) (commutant_bound_of_pow_sub : VolumeAxioms.VolumeBoundOfLeftInv) (proj : VolumeAxioms.VolumeProjBound)
     (smul : VolumeAxioms.VolumeSmulIncl) (congr : VolumeAxioms.VolumeCongr) : MatrixMapDegreeBound := by
   intro A ι κ _ _ _ _ t S q hS hq ht
   change VolumeAxioms.mapDegreeDefect3 A S t ≤ _
@@ -72,7 +71,7 @@ theorem volume_degree_bound_of_matrix_bounds (mul : VolumeAxioms.VolumeMul) (com
   rw [proj_left_mul_from_rows_smul_one, congr A g ((q : ℤ) • inclRight κ ι) _ (inf_ker_le_ker_augmented_sub_incl A t _ S),
       smul A _ _ hInfProperty hq',
     Int.cast_natCast, Nat.abs_cast] at hmul
-  have hCompat := commutant_bound_of_pow_sub A g (fromCols 0 1) (q : ℤ) q S hS hq' (proj_right_mul_from_rows_smul_one t _)
+  have hFromColsAux := commutant_bound_of_pow_sub A g (fromCols 0 1) (q : ℤ) q S hS hq' (proj_right_mul_from_rows_smul_one t _)
       (nat_abs_from_rows_smul_one_le ht)
   have hMappedProjection := proj A (S.map (intMatrixCast A.F g)) (SubmoduleModel.Generated.map _ hS)
   have hrows := MatrixAndDegreeTheory.rowLogCost_le_sizeLogCost (g := g) fun _ =>
@@ -80,7 +79,7 @@ theorem volume_degree_bound_of_matrix_bounds (mul : VolumeAxioms.VolumeMul) (com
   have h₁ := MatrixAndDegreeTheory.mul_log_le_size_log_cost (m := Fintype.card (κ ⊕ ι)) (x := 1 + Fintype.card ι) (by positivity)
     (by simp [Fintype.card_sum])
   have h₂ := MatrixAndDegreeTheory.mul_log_two_le_size_log_cost (Fintype.card (κ ⊕ ι))
-  rw [FiniteRankModel.dim_eq_map_add_ker (intMatrixCast A.F t) S, add_mul] at hCompat
+  rw [FiniteRankModel.dim_eq_map_add_ker (intMatrixCast A.F t) S, add_mul] at hFromColsAux
   rw [add_comm (Fintype.card ι), ← Fintype.card_sum]
   linarith
 
@@ -109,8 +108,7 @@ theorem log_two_mul_height_radius_nonneg (H R : ℕ) (hR : 1 ≤ R) : 0 ≤ Real
 
 end SectionDegreeLowerBound
 
-theorem section_degree_bound_of_empty_primes (indicatorWeight :
-    GenericFiberDegreeEstimates.SectionDegreeWithDefectsLowerBound) : SectionDegreeLowerBound := by
+theorem section_degree_bound_of_empty_primes (indicatorWeight : GenericFiberDegreeEstimates.SectionDegreeWithDefectsLowerBound) : SectionDegreeLowerBound := by
   intro A k E e he hR
   have h := indicatorWeight A E e ∅ hR he
   rw [Finset.sum_empty] at h

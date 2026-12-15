@@ -41,11 +41,11 @@ theorem coeff_mul_of_order_nonneg_of_order_zero {g w : F⸨X⸩} (hw0 : w.order 
   by_cases hg0 : g = 0
   · subst hg0
     simp
-  have hValEq : (g * w).order = g.order := by rw [HahnSeries.order_mul hg0 hw, hw0, add_zero]
-  refine ⟨fun n hn => HahnSeries.coeff_eq_zero_of_lt_order (by rw [hValEq]; omega), ?_⟩
+  have hOrderEq21 : (g * w).order = g.order := by rw [HahnSeries.order_mul hg0 hw, hw0, add_zero]
+  refine ⟨fun n hn => HahnSeries.coeff_eq_zero_of_lt_order (by rw [hOrderEq21]; omega), ?_⟩
   rcases hg.lt_or_eq with hlt | heq
   · rw [HahnSeries.coeff_eq_zero_of_lt_order (x := g) hlt,
-      HahnSeries.coeff_eq_zero_of_lt_order (x := g * w) (by rw [hValEq]; exact hlt), zero_mul]
+      HahnSeries.coeff_eq_zero_of_lt_order (x := g * w) (by rw [hOrderEq21]; exact hlt), zero_mul]
   · have := HahnSeries.coeff_mul_order_add_order g w
     rw [HahnSeries.leadingCoeff_eq, HahnSeries.leadingCoeff_eq, ← heq, hw0, add_zero] at this
     exact this
@@ -55,9 +55,9 @@ theorem order_nonneg_of_mul_unit {g w : F⸨X⸩} (hw0 : w.order = 0) (hw : w �
   have hg0 : g ≠ 0 := by
     rintro rfl
     simp at h0
-  have hValEq : (g * w).order = g.order := by rw [HahnSeries.order_mul hg0 hw, hw0, add_zero]
+  have hOrderEq21 : (g * w).order = g.order := by rw [HahnSeries.order_mul hg0 hw, hw0, add_zero]
   by_contra hlt
-  exact coeff_order_ne_zero (mul_ne_zero hg0 hw) (by rw [hValEq]; exact hneg _ (not_le.1 hlt))
+  exact coeff_order_ne_zero (mul_ne_zero hg0 hw) (by rw [hOrderEq21]; exact hneg _ (not_le.1 hlt))
 
 theorem derivative_pow_order_one {f : F⸨X⸩} (hf : f.order = 1) (m : ℕ) :
     (derivative F f ^ m).order = 0 ∧ derivative F f ^ m ≠ 0 ∧
@@ -70,17 +70,17 @@ theorem derivative_pow_order_one {f : F⸨X⸩} (hf : f.order = 1) (m : ℕ) :
     rwa [hf] at this
   have hneg : ∀ n < 0, (derivative F f).coeff n = 0 := fun n hn => by
     rw [derivative_coeff, HahnSeries.coeff_eq_zero_of_lt_order (by rw [hf]; omega), mul_zero]
-  have hdNonneg : (derivative F f).coeff 0 = f.coeff 1 := by
+  have hDerivCoeff : (derivative F f).coeff 0 = f.coeff 1 := by
     rw [derivative_coeff]
     simp
-  have hu0 : (derivative F f).order = 0 := order_eq_zero_of_coeff hneg (by rw [hdNonneg]; exact hc)
-  have hu : derivative F f ≠ 0 := fun h => hc (by rw [← hdNonneg, h]; simp)
+  have hu0 : (derivative F f).order = 0 := order_eq_zero_of_coeff hneg (by rw [hDerivCoeff]; exact hc)
+  have hu : derivative F f ≠ 0 := fun h => hc (by rw [← hDerivCoeff, h]; simp)
   refine ⟨by rw [HahnSeries.order_pow, hu0, smul_zero], pow_ne_zero _ hu, ?_, hc⟩
   induction m with
   | zero => simp
   | succ k ih =>
     have hk : 0 ≤ (derivative F f ^ k).order := by rw [HahnSeries.order_pow, hu0, smul_zero]
-    rw [pow_succ, (coeff_mul_of_order_nonneg_of_order_zero hu0 hu hk).2, ih, hdNonneg, pow_succ]
+    rw [pow_succ, (coeff_mul_of_order_nonneg_of_order_zero hu0 hu hk).2, ih, hDerivCoeff, pow_succ]
 
 end Series
 
@@ -150,14 +150,14 @@ theorem sum_log_places_mul_pow_eq {c : F} (hc : c ≠ 0) (m : ℕ) (a : Infinite
     intro h1
     rw [h1, Real.log_one] at hWitness
     exact hWitness rfl
-  have hSqrtLe4 : Function.HasFiniteSupport fun v : FinitePlace F => (m : ℝ) * Real.log (v c) := by
+  have hFinite61 : Function.HasFiniteSupport fun v : FinitePlace F => (m : ℝ) * Real.log (v c) := by
     refine (FinitePlace.hasFiniteMulSupport hc).subset fun v hWitness => ?_
     simp only [Function.mem_support] at hWitness
     simp only [Function.mem_mulSupport]
     intro h1
     rw [h1, Real.log_one, mul_zero] at hWitness
     exact hWitness rfl
-  rw [finsum_add_distrib hs1 hSqrtLe4, ← mul_finsum]
+  rw [finsum_add_distrib hs1 hFinite61, ← mul_finsum]
   have hI : ∑ v : InfinitePlace F, (v.mult : ℝ) * (Real.log (v (a v)) + m * Real.log (v c)) =
       ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (a v)) +
         m * ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v c) := by
@@ -177,7 +177,7 @@ theorem mem_pluriforms_iff (e : C.X ≃ {W : ValuationSubring C.field // Over F 
     ∀ ω, ω ∈ C.pluriforms2 (Set.range y) m ↔
       ∀ W ∉ Set.range fun i => (e (y i)).1, Over F W → ω ∈ pluriformsOn2 F m (W : Set C.field) := by
   intro ω
-  have hLevelSet : ∀ x, (((e x).1 : ValuationSubring C.field) : Set C.field) =
+  have hValSubring : ∀ x, (((e x).1 : ValuationSubring C.field) : Set C.field) =
       ((localRing2 x : Subring C.field) : Set C.field) := fun x => by
     rw [← he x]
     rfl
@@ -188,13 +188,13 @@ theorem mem_pluriforms_iff (e : C.X ≃ {W : ValuationSubring C.field // Over F 
       rintro ⟨i, hi⟩
       exact hW ⟨i, by simp only [hi, Equiv.apply_symm_apply]⟩
     have := h _ hx
-    rwa [← hLevelSet, Equiv.apply_symm_apply] at this
+    rwa [← hValSubring, Equiv.apply_symm_apply] at this
   · intro h x hx
     have hW : (e x).1 ∉ Set.range fun i => (e (y i)).1 := by
       rintro ⟨i, hi⟩
       exact hx ⟨i, e.injective (Subtype.ext hi)⟩
     have := h _ hW (e x).2
-    rwa [hLevelSet] at this
+    rwa [hValSubring] at this
 
 theorem valuation_lt_one_of_vanishesAt (e : C.X ≃ {W : ValuationSubring C.field // Over F W})
     (he : ∀ x, (e x).1.toSubring = localRing2 x) (x : C.X) {g : C.field}
@@ -221,17 +221,17 @@ theorem valuation_lt_one_of_vanishesAt (e : C.X ≃ {W : ValuationSubring C.fiel
 
 end SaturatedFiltration
 
-theorem height_identity (G : ArithmeticPrerequisites) (hAux8 : CurveMassEqEmbeddingMass) (hMReal : UnitMassIffEmbeddingMassLeOne) (hLogLeS : IntegralFormIffLogarithmic)
-    (hPIn : PolarFormIffRegularAway) (hReductionInput6 : ExpansionParameterAndValueCriteria) : SectionHeightIffPolarForms := by
+theorem height_identity (G : ArithmeticPrerequisites) (hMassEq2 : CurveMassEqEmbeddingMass) (hUnitMass2 : UnitMassIffEmbeddingMassLeOne) (hIntegralForm : IntegralFormIffLogarithmic)
+    (hPolarForm : PolarFormIffRegularAway) (hCriteria : ExpansionParameterAndValueCriteria) : SectionHeightIffPolarForms := by
   intro F _ _ C x j n m y χ h hx hm hχ
   have : PerfectField F := PerfectField.ofCharZero
-  have hF3 : IsFunctionField2 F C.field := (G.words' F C).1
-  obtain ⟨-, e, heBound2⟩ := G.hKernelInput F C
-  have he : ∀ x, (e x).1.toSubring = localRing2 x := fun x => (heBound2 x).1
-  have hPx := hReductionInput6 F C x j hx
-  have hStepError : ∀ t : C.field, (j t).order = 1 → Transcendental F t := by
+  have hWords : IsFunctionField2 F C.field := (G.words' F C).1
+  obtain ⟨-, e, hKernelSpec⟩ := G.hKernelInput F C
+  have he : ∀ x, (e x).1.toSubring = localRing2 x := fun x => (hKernelSpec x).1
+  have hPx := hCriteria F C x j hx
+  have hTranscendental : ∀ t : C.field, (j t).order = 1 → Transcendental F t := by
     intro t ht halg
-    obtain ⟨c, rfl⟩ := hF3.2 t halg
+    obtain ⟨c, rfl⟩ := hWords.2 t halg
     rw [AlgHom.commutes] at ht
     apply (derivative_pow_order_one ht 0).2.2.2
     rw [HahnSeries.algebraMap_apply']
@@ -240,17 +240,17 @@ theorem height_identity (G : ArithmeticPrerequisites) (hAux8 : CurveMassEqEmbedd
   have hPc : ∀ i, Over F (P i) ∧ ∀ f (c : regularOff2 j), j f = c.1 →
       (P i).valuation (f - algebraMap F C.field (χ i c)) < 1 := fun i =>
     ⟨(e (y i).centre2).2, fun f c hf => valuation_lt_one_of_vanishesAt e he _ (hχ i f c hf)⟩
-  have hLabelBound := mem_pluriforms_iff e he (fun i => (y i).centre2) m
+  have hKey := mem_pluriforms_iff e he (fun i => (y i).centre2) m
   constructor
   · intro hC η θ hη hθ hfin
     obtain ⟨t, ht⟩ := hx.1
     obtain ⟨hw0, hw, hwc, hc⟩ := derivative_pow_order_one (F := F) ht m
-    have hTMul := hStepError t ht
-    have hPolyMem2 := hPIn F C.field hF3 j t m ⟨t, ht⟩ hTMul hm n χ P hPc
-    have hFieldAux16 := hMReal F C.field hF3 j t m ⟨t, ht⟩ hTMul hm
-    have hLogBound35 := hLogLeS F C.field hF3 j t m ⟨t, ht⟩ hTMul hm
-    choose s hs1 hSqrtLe4 using fun v => (hPolyMem2 (η v)).1 (hη v).1
-    choose s' hSupport7 hSecondBound11 using fun v => (hPolyMem2 (θ v)).1 (hθ v).1
+    have hTranscendental13 := hTranscendental t ht
+    have hPolyMem2 := hPolarForm F C.field hWords j t m ⟨t, ht⟩ hTranscendental13 hm n χ P hPc
+    have hFieldAux16 := hUnitMass2 F C.field hWords j t m ⟨t, ht⟩ hTranscendental13 hm
+    have hLogBound35 := hIntegralForm F C.field hWords j t m ⟨t, ht⟩ hTranscendental13 hm
+    choose s hs1 hFinite61 using fun v => (hPolyMem2 (η v)).1 (hη v).1
+    choose s' hEq106 hMem201 using fun v => (hPolyMem2 (θ v)).1 (hθ v).1
     have key : ∀ (g : C.field) (ζ : F⸨X⸩), ζ = j g * derivative F (j t) ^ m →
         (∀ k < 0, ζ.coeff k = 0) → ζ.coeff 0 ≠ 0 →
           0 ≤ (j g).order ∧ ζ.coeff 0 = (j g).coeff 0 * (j t).coeff 1 ^ m ∧ (j g).coeff 0 ≠ 0 := by
@@ -260,29 +260,29 @@ theorem height_identity (G : ArithmeticPrerequisites) (hAux8 : CurveMassEqEmbedd
       have h3 := (coeff_mul_of_order_nonneg_of_order_zero hw0 hw hg).2
       rw [hwc] at h3
       refine ⟨hg, h3, fun h0 => h2 (by rw [h3, h0, zero_mul])⟩
-    have hHalf := fun v => key (s v) (η v) (hs1 v) (hη v).1.1 (hη v).2.1
-    have hInt2 := fun v => key (s' v) (θ v) (hSupport7 v) (hθ v).1.1 (hθ v).2.1
+    have hKeyEta := fun v => key (s v) (η v) (hs1 v) (hη v).1.1 (hη v).2.1
+    have hKeyTheta := fun v => key (s' v) (θ v) (hEq106 v) (hθ v).1.1 (hθ v).2.1
     have hFinite : {v : FinitePlace F | v ((j (s' v)).coeff 0) ≠ 1}.Finite := by
       refine (finite_support_mul_pow_iff hc m _).1 ?_
-      simpa only [(hInt2 _).2.1] using hfin
+      simpa only [(hKeyTheta _).2.1] using hfin
     have hle := hC t s (fun v => (j (s v)).coeff 0) s' (fun v => (j (s' v)).coeff 0)
       ((hPx.1 t).2 ht)
-      (fun v => ⟨⟨(hLabelBound _).2 (hSqrtLe4 v), (hPx.2 _ _).2 ⟨(hHalf v).1, rfl⟩, (hHalf v).2.2⟩,
+      (fun v => ⟨⟨(hKey _).2 (hFinite61 v), (hPx.2 _ _).2 ⟨(hKeyEta v).1, rfl⟩, (hKeyEta v).2.2⟩,
         fun σ hσ => by
-          rw [hAux8]
+          rw [hMassEq2]
           exact (hFieldAux16 σ (s v)).1 (by rw [← hs1 v]; exact (hη v).2.2 σ hσ)⟩)
-      (fun v => ⟨⟨(hLabelBound _).2 (hSecondBound11 v), (hPx.2 _ _).2 ⟨(hInt2 v).1, rfl⟩, (hInt2 v).2.2⟩,
-        (hLogBound35 v.1 (s' v)).1 (by rw [← hSupport7 v]; exact (hθ v).2.2)⟩) hFinite
-    simp only [(hHalf _).2.1, (hInt2 _).2.1]
-    rw [sum_log_places_mul_pow_eq hc m _ _ (fun v => (hHalf v).2.2) (fun v => (hInt2 v).2.2) hFinite]
+      (fun v => ⟨⟨(hKey _).2 (hMem201 v), (hPx.2 _ _).2 ⟨(hKeyTheta v).1, rfl⟩, (hKeyTheta v).2.2⟩,
+        (hLogBound35 v.1 (s' v)).1 (by rw [← hEq106 v]; exact (hθ v).2.2)⟩) hFinite
+    simp only [(hKeyEta _).2.1, (hKeyTheta _).2.1]
+    rw [sum_log_places_mul_pow_eq hc m _ _ (fun v => (hKeyEta v).2.2) (fun v => (hKeyTheta v).2.2) hFinite]
     exact hle
   · intro hP t s a s' a' ht hs hs' hfin
-    have htLower := (hPx.1 t).1 ht
-    obtain ⟨hw0, hw, hwc, hc⟩ := derivative_pow_order_one (F := F) htLower m
-    have hTMul := hStepError t htLower
-    have hPolyMem2 := hPIn F C.field hF3 j t m ⟨t, htLower⟩ hTMul hm n χ P hPc
-    have hFieldAux16 := hMReal F C.field hF3 j t m ⟨t, htLower⟩ hTMul hm
-    have hLogBound35 := hLogLeS F C.field hF3 j t m ⟨t, htLower⟩ hTMul hm
+    have htMem := (hPx.1 t).1 ht
+    obtain ⟨hw0, hw, hwc, hc⟩ := derivative_pow_order_one (F := F) htMem m
+    have hTranscendental13 := hTranscendental t htMem
+    have hPolyMem2 := hPolarForm F C.field hWords j t m ⟨t, htMem⟩ hTranscendental13 hm n χ P hPc
+    have hFieldAux16 := hUnitMass2 F C.field hWords j t m ⟨t, htMem⟩ hTranscendental13 hm
+    have hLogBound35 := hIntegralForm F C.field hWords j t m ⟨t, htMem⟩ hTranscendental13 hm
     have key : ∀ (g : C.field) (b : F), VanishesAt2 x.centre2 (g - algebraMap F _ b) →
         (j g * derivative F (j t) ^ m).coeff 0 = b * (j t).coeff 1 ^ m := by
       intro g b hWitness
@@ -294,10 +294,10 @@ theorem height_identity (G : ArithmeticPrerequisites) (hAux8 : CurveMassEqEmbedd
       exact (finite_support_mul_pow_iff hc m a').2 hfin
     have hle := hP (fun v => j (s v) * derivative F (j t) ^ m)
       (fun v => j (s' v) * derivative F (j t) ^ m)
-      (fun v => ⟨(hPolyMem2 _).2 ⟨s v, rfl, (hLabelBound _).1 (hs v).1.1⟩,
+      (fun v => ⟨(hPolyMem2 _).2 ⟨s v, rfl, (hKey _).1 (hs v).1.1⟩,
         by rw [key _ _ (hs v).1.2.1]; exact mul_ne_zero (hs v).1.2.2 (pow_ne_zero _ hc),
-        fun σ hσ => (hFieldAux16 σ (s v)).2 (by rw [← hAux8]; exact (hs v).2 σ hσ)⟩)
-      (fun v => ⟨(hPolyMem2 _).2 ⟨s' v, rfl, (hLabelBound _).1 (hs' v).1.1⟩,
+        fun σ hσ => (hFieldAux16 σ (s v)).2 (by rw [← hMassEq2]; exact (hs v).2 σ hσ)⟩)
+      (fun v => ⟨(hPolyMem2 _).2 ⟨s' v, rfl, (hKey _).1 (hs' v).1.1⟩,
         by rw [key _ _ (hs' v).1.2.1]; exact mul_ne_zero (hs' v).1.2.2 (pow_ne_zero _ hc),
         (hLogBound35 v.1 (s' v)).2 (hs' v).2⟩) hFinite
     simp only [key _ _ (hs _).1.2.1, key _ _ (hs' _).1.2.1] at hle
@@ -306,7 +306,7 @@ theorem height_identity (G : ArithmeticPrerequisites) (hAux8 : CurveMassEqEmbedd
 end height_identity_proof
 
 theorem height_identity_proof : SectionHeightOfPolarExpansion := by
-  intro G hAux8 _ hMReal hLogLeS hPIn hReductionInput6
-  exact height_identity_proof.height_identity G hAux8 hMReal hLogLeS hPIn hReductionInput6
+  intro G hMassEq2 _ hUnitMass2 hIntegralForm hPolarForm hCriteria
+  exact height_identity_proof.height_identity G hMassEq2 hUnitMass2 hIntegralForm hPolarForm hCriteria
 
 end ArithmeticCore.SmoothCurveData

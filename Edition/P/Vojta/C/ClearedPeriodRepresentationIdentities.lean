@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.V.PeriodRepresentation
 open AuxiliaryTheory ArithmeticCore.V Polynomial
 
-namespace DenominatorClearing2
+namespace Construction25
 
 section Algebra
 variable {S : Type} [CommRing S]
@@ -190,25 +190,25 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
     have hw := (isUnit_pow_iff (by unfold to_exp_poly; omega : to_exp_poly 𝒜 M ≠ 0)).mp
         (isUnit_of_mul_isUnit_right hLeftUnit)
     obtain ⟨u, hu⟩ := hw.exists_left_inv
-    have hRealization : ∀ a, (a.map (evalParamsVars c (x ∘ Sum.map id some))).eval (x (.inr none)) =
+    have hMapEvalEq : ∀ a, (a.map (evalParamsVars c (x ∘ Sum.map id some))).eval (x (.inr none)) =
         evalParamsVars c x (flattenPolynomial a) :=
       fun a => (eval_flattenPolynomial c x a).symm
     have hχ : ∀ q, evalParamsVars c (x ∘ Sum.map id some) q = evalParamsVars c x (genericFiberProjection γ σ ν q) :=
       fun q => (RingHom.congr_fun (eval_comp_variable_inclusion c x) q).symm
     refine ⟨u, ?_, ?_, fun f => ?_⟩
-    · rw [derivative_map, hRealization]
+    · rw [derivative_map, hMapEvalEq]
       exact hu
     · rw [hχ]
       exact hd
     have hbf : IsUnit (evalParamsVars c x (flattenPolynomial (𝒜.β f))) :=
       isUnit_of_dvd_unit (map_dvd _ (Finset.dvd_prod_of_mem (fun g => flattenPolynomial (𝒜.β g))
           (Finset.mem_univ f))) hb
-    refine ⟨by rw [hRealization]; exact hbf, fun β hβ => ?_, fun Z hZ => ?_⟩
+    refine ⟨by rw [hMapEvalEq]; exact hbf, fun β hβ => ?_, fun Z hZ => ?_⟩
     · have h : evalParamsVars c x (reductionDenominator 𝒜 M τ) * β =
           evalCoeffPoly c x 0 (C (flattenedDerivative 𝒜 ^ to_exp_poly 𝒜 M * flattenedBetaProduct 𝒜 * clearedSubstitution2 𝒜 τ * flattenPolynomial (𝒜.β f))) := hβ
       rw [eval_coeff_poly_zero_const] at h
       simp only [reductionDenominator, map_mul, map_pow] at h
-      rw [hχ, hRealization]
+      rw [hχ, hMapEvalEq]
       exact cancel_common_unit_factors hD' h
     have h : ∀ w, evalParamsVars c x (reductionDenominator 𝒜 M τ) * Z w = evalParamsVars c x (discriminant_estimates_le_bound 𝒜 M τ f w) := fun w => by
       have h' : evalParamsVars c x (reductionDenominator 𝒜 M τ) * Z w = evalCoeffPoly c x 0 (C (discriminant_estimates_le_bound 𝒜 M τ f w)) := hZ w
@@ -222,12 +222,12 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
     refine ⟨fun j => ?_, fun i j => ?_, fun j => ?_, ?_⟩
     · have hjLt8 := j.isLt
       rw [hY j]
-      simp only [hasseDeriv_map, hRealization, signedHasseNumerator, map_mul, map_pow, map_neg, map_one]
+      simp only [hasseDeriv_map, hMapEvalEq, signedHasseNumerator, map_mul, map_pow, map_neg, map_one]
       exact factor_positive_power_product (by omega)
     · have hjLt7 := j.isLt
       have hj := h (.inr (.inl (some i, j)))
       simp only [discriminant_estimates_le_bound, reductionDenominator, map_mul, map_pow, map_neg] at hj
-      simp only [hasseDeriv_map, hRealization, hχ]
+      simp only [hasseDeriv_map, hMapEvalEq, hχ]
       rw [← neg_mul, mul_pow, ← mul_assoc]
       exact cancel_to_scaled_inverse_power (by unfold to_exp_poly; omega) hD' hu hj
     · have hjLt7 := j.isLt
@@ -242,7 +242,7 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
       rw [hsplit] at hj
       have hDeriv := hD'
       rw [hsplit] at hDeriv
-      simp only [hasseDeriv_map, hRealization]
+      simp only [hasseDeriv_map, hMapEvalEq]
       rw [← neg_mul, mul_pow, ← mul_assoc]
       exact cancel_to_factor_inverse_power (by unfold to_exp_poly; omega) hDeriv hu hj
     · have hj := h (.inr (.inr ()))
@@ -306,6 +306,6 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
     simp only [reductionDenominator, map_mul, map_pow]
     exact mul_ne_zero (mul_ne_zero (mul_ne_zero hd (pow_ne_zero _ hw)) hb) ht
 
-end DenominatorClearing2
+end Construction25
 
 end ArithmeticCore.V.PeriodRepresentation

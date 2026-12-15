@@ -92,10 +92,10 @@ theorem is_form_relation_poly (t : ℕ) (f : RelationIndex3 (clippedFloor t)) :
     simp only [RelationIndex3.constraintPolynomial, joinedRays, monomial_single_add, ← C_mul_X_pow_eq_monomial, map_neg, map_one, eq_intCast,
       Int.cast_one]
     ring
-  have hRoot5 : |-exists_root_of_pow_eq f.1| ≤ 1 := by
+  have hAbsLeOne : |-exists_root_of_pow_eq f.1| ≤ 1 := by
     generalize f.1 = j
     fin_cases j <;> simp [exists_root_of_pow_eq]
-  have hdeg : ∀ (x y : Constraint (clippedFloor t)) (i : ℕ) (c : ℤ), i + 1 ≤ certificateWeightBound t →
+  have hStep : ∀ (x y : Constraint (clippedFloor t)) (i : ℕ) (c : ℤ), i + 1 ≤ certificateWeightBound t →
       (monomial (Finsupp.single x i + Finsupp.single y 1) c).totalDegree ≤ certificateWeightBound t := fun x y i c h =>
     (totalDegree_monomial_le _ _).trans (by
       rw [Finsupp.sum_add_index' (fun _ => rfl) fun _ _ _ => rfl, Finsupp.sum_single_index rfl,
@@ -107,12 +107,12 @@ theorem is_form_relation_poly (t : ℕ) (f : RelationIndex3 (clippedFloor t)) :
       rw [map_add, Finsupp.weight_single, Finsupp.weight_single, smul_eq_mul, one_smul, h])
   rw [hrel]
   refine ⟨(totalDegree_add _ _).trans (max_le ((totalDegree_add _ _).trans
-      (max_le (hdeg _ _ _ _ (by omega)) (hdeg _ _ _ _ (by omega)))) (hdeg _ _ _ _ (by omega))), fun a => ?_,
+      (max_le (hStep _ _ _ _ (by omega)) (hStep _ _ _ _ (by omega)))) (hStep _ _ _ _ (by omega))), fun a => ?_,
     ((hhom _ _ _ _ (by rw [one_mul]; rfl)).add (hhom _ _ _ _ (by rw [one_mul]; rfl))).add (hhom _ _ _ _ hw),
     le_trans (by omega) (Nat.le_self_pow two_ne_zero _)⟩
   rw [AddMonoidAlgebra.coeff_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, Finsupp.add_apply]
   refine (abs_add_three _ _ _).trans ((add_le_add (add_le_add (abs_coeff_monomial_le_one _ a (by simp))
-    (abs_coeff_monomial_le_one _ a hRoot5)) (abs_coeff_monomial_le_one _ a (by simp))).trans ?_)
+    (abs_coeff_monomial_le_one _ a hAbsLeOne)) (abs_coeff_monomial_le_one _ a (by simp))).trans ?_)
   exact le_trans (by norm_num) (pow_le_pow_right₀ one_le_two (show 2 ≤ certificateWeightBound t by omega))
 
 end ArithmeticCore.Flat.One.ConstraintFormBounds

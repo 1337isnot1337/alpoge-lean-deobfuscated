@@ -268,7 +268,7 @@ theorem perturbed_transfer_mem_filtration (hn : 0 < n) (N : ℝ) (ρ : Coordinat
     pow_mem_filtration_zero4 Ψ (by simpa using hg 0 (Nat.zero_le _)) _
   have hz : ∀ i, WittAuxiliary.HasWittDegreeBound Ψ 1 (n - 1) (liftedTowerVars p n i * κ.expTower 𝓜 (perturbedUnits p n ρ) 1 i) :=
     fun i => ((hGraded i).mul (tower_has_witt_degree_bound 𝓜 κ hw i)).of_eq2 (by ring)
-  have hRealization : ev K _ (liftedTowerVars p n * κ.expTower 𝓜 (perturbedUnits p n ρ) 1) R ∈
+  have hEvMem : ev K _ (liftedTowerVars p n * κ.expTower 𝓜 (perturbedUnits p n ρ) 1) R ∈
       Ψ.F ((k : ℤ) * (p : ℤ) ^ (n - 1)) := by
     refine WittAuxiliary.Filtration2.aeval_mem_of_weight_le Ψ monotone_perturbed_filtration algebra_map_mem_filtration_zero2 (fun v => (p : ℤ) ^ v.1.2) _ _ R
       (fun v _ => ?_) fun a ha => ?_
@@ -279,7 +279,7 @@ theorem perturbed_transfer_mem_filtration (hn : 0 < n) (N : ℝ) (ρ : Coordinat
       change intWeight p a ≤ _
       exact_mod_cast this
   unfold perturbedTransferPoly
-  simpa only [zero_add] using Ψ.mul hCoeffMem hRealization
+  simpa only [zero_add] using Ψ.mul hCoeffMem hEvMem
 end Universal
 
 section Clear

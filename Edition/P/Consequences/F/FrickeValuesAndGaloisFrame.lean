@@ -41,7 +41,7 @@ structure Frame3 {F : Type} [Field F] (W : WeierstrassCurve F) (p : ℕ) [Fact p
   τ : (F →+* L) → ℍ
   ξ : (F →+* L) → Fin 3 → (Fin 2 → ZMod p) → L
   S : (L ≃ₐ[ℚ] L) → (F →+* L) → Matrix (Fin 2) (Fin 2) (ZMod p)
-  twoVarietyResultProof : IsGalois ℚ L
+  witness22 : IsGalois ℚ L
   embeds : Nonempty (F →+* L)
   root : ι ζ = rootOfUnity p
   invariant : ∀ a, ι (a (W.c₄ ^ 3 / W.Δ)) = modularJ (τ a)

@@ -85,7 +85,7 @@ theorem prime_eq_of_mem_as_ideal {P : pairConsistencyIndicator F} {q r : ℕ} (h
 
 theorem finite_valuation_ne_one8 {y : F} (hy : y ≠ 0) : {v : pairConsistencyIndicator F | v.valuation F y ≠ 1}.Finite := by
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := 𝓞 F) y
-  have hNonneg6 : b ≠ 0 := nonZeroDivisors.ne_zero hb
+  have hBNeZero : b ≠ 0 := nonZeroDivisors.ne_zero hb
   have ha0 : a ≠ 0 := by
     rintro rfl
     simp at hy
@@ -152,12 +152,12 @@ theorem local_ramification_weight_mul_ord (x : F) (q : ℕ) (P : pairConsistency
     localRamificationWeight x q P * (ord2 P (q : F) : ℝ) =
       (((ord2 P (q : F)).toNat - 1 : ℕ) : ℝ) +
         if P.valuation F x ≠ 1 ∨ P.valuation F (x - 1) ≠ 1 then 1 else 0 := by
-  have hEstimate20 := Int.toNat_of_nonneg (show 0 ≤ ord2 P (q : F) by omega)
+  have hToNatEq := Int.toNat_of_nonneg (show 0 ≤ ord2 P (q : F) by omega)
   have hcast : (((ord2 P (q : F)).toNat - 1 : ℕ) : ℝ) = (ord2 P (q : F) : ℝ) - 1 := by
     have h1 : 1 ≤ (ord2 P (q : F)).toNat := by omega
     rw [Nat.cast_sub h1, Nat.cast_one]
     congr 1
-    exact_mod_cast hEstimate20
+    exact_mod_cast hToNatEq
   have hNonzero : (ord2 P (q : F) : ℝ) ≠ 0 := by exact_mod_cast (show ord2 P (q : F) ≠ 0 by omega)
   rw [hcast, localRamificationWeight]
   by_cases h : P.valuation F x = 1 ∧ P.valuation F (x - 1) = 1
@@ -241,7 +241,7 @@ theorem ramified_prime_sum_bound : RadicalDiscriminantBoundOfPrimeCount := by
       _ ≤ _ := by
           rw [Finset.sum_add_distrib]
           exact add_le_add hA hB
-  have imported_bound_spec : (∑ q ∈ S, ∑ᶠ g : L ≃ₐ[ℚ] L, localRamificationWeight x (q : ℕ) (P q g) * Real.log ((q : ℕ) : ℝ)) *
+  have hWeightedSum : (∑ q ∈ S, ∑ᶠ g : L ≃ₐ[ℚ] L, localRamificationWeight x (q : ℕ) (P q g) * Real.log ((q : ℕ) : ℝ)) *
         Module.finrank ℚ F =
       Nat.card (L ≃ₐ[ℚ] L) * ∑ q ∈ S, ∑ b ∈ Finset.univ.image (P q),
         localRamificationWeight x (q : ℕ) b * (ord2 b ((q : ℕ) : F) : ℝ) * Real.log (Ideal.absNorm b.asIdeal) := by
@@ -249,7 +249,7 @@ theorem ramified_prime_sum_bound : RadicalDiscriminantBoundOfPrimeCount := by
     exact Finset.sum_congr rfl fun q _ => step q
   show (∑ q ∈ S, ∑ᶠ g : L ≃ₐ[ℚ] L, localRamificationWeight x (q : ℕ) (P q g) * Real.log ((q : ℕ) : ℝ)) /
       (Nat.card (L ≃ₐ[ℚ] L) : ℝ) ≤ StatementData.logarithmicRadical2 x + Real.log |(discr F : ℝ)| / Module.finrank ℚ F
-  rw [StatementData.logarithmicRadical2, ← add_div, div_le_div_iff₀ hN hn, imported_bound_spec, mul_comm]
+  rw [StatementData.logarithmicRadical2, ← add_div, div_le_div_iff₀ hN hn, hWeightedSum, mul_comm]
   exact mul_le_mul_of_nonneg_right (by linarith) hN.le
 
 end ArithmeticCore.UniformSelection.PolyNorms

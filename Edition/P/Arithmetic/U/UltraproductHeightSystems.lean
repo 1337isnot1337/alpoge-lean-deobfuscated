@@ -49,7 +49,7 @@ structure System extends InfiniteDepthScaling where
   prime : I.IsPrime
   normal : IsIntegrallyClosed (MvPolynomial (Fin (M + 1)) 𝔸.L ⧸ I)
   noLinear : ∀ g ∈ I, g.IsHomogeneous 1 → g = 0
-  isUnit_ratio : ∀ a, X a ^ β ∈ I ⊔ Ideal.span (Set.range f)
+  powMem : ∀ a, X a ^ β ∈ I ⊔ Ideal.span (Set.range f)
 
 namespace System
 variable (𝒯 : System)

@@ -32,29 +32,29 @@ theorem exists_quadratic_conjugation (a : ℝ) (ha : (minpoly ℚ a).natDegree =
     by_contra h
     rw [minpoly.eq_zero h] at ha
     simp at ha
-  have hMon : (minpoly ℚ a).Monic := minpoly.monic hint
+  have hMinpolyMonic : (minpoly ℚ a).Monic := minpoly.monic hint
   set p := minpoly ℚ a with hPEq9
   let pb := IntermediateField.adjoin.powerBasis hint
   set α : IntermediateField.adjoin ℚ {a} := IntermediateField.AdjoinSimple.gen ℚ a with hAlpha
   have hgen : pb.gen = α := IntermediateField.adjoin.powerBasis_gen hint
-  have hMin2 : minpoly ℚ pb.gen = p := by rw [hgen]; exact IntermediateField.minpoly_gen ℚ a
+  have hMinpolyGen : minpoly ℚ pb.gen = p := by rw [hgen]; exact IntermediateField.minpoly_gen ℚ a
   set β : IntermediateField.adjoin ℚ {a} := algebraMap ℚ _ (p.coeff 1) with hβ
   set γ : IntermediateField.adjoin ℚ {a} := algebraMap ℚ _ (p.coeff 0) with hγ
-  have hRoot5 : α ^ 2 + β * α + γ = 0 := by
+  have hQuadRoot : α ^ 2 + β * α + γ = 0 := by
     have := IntermediateField.aeval_gen_minpoly ℚ a
-    rwa [← hPEq9, aeval_monic_quadratic p hMon ha] at this
+    rwa [← hPEq9, aeval_monic_quadratic p hMinpolyMonic ha] at this
   set α' : IntermediateField.adjoin ℚ {a} := -β - α with hα'
   have hMinpolyRoot2 : Polynomial.aeval α' (minpoly ℚ pb.gen) = 0 := by
-    rw [hMin2, aeval_monic_quadratic p hMon ha, hα']
-    linear_combination hRoot5
+    rw [hMinpolyGen, aeval_monic_quadratic p hMinpolyMonic ha, hα']
+    linear_combination hQuadRoot
   let σ := pb.lift α' hMinpolyRoot2
   have hSigmaAlpha : σ α = α' := by rw [← hgen]; exact pb.lift_gen α' hMinpolyRoot2
-  have hSigmaBeta2 : σ β = β := σ.commutes _
-  have hInvol4 : σ.comp σ = AlgHom.id ℚ _ := by
+  have hSigmaBeta : σ β = β := σ.commutes _
+  have hSigmaInvol : σ.comp σ = AlgHom.id ℚ _ := by
     apply pb.algHom_ext
-    rw [AlgHom.comp_apply, hgen, hSigmaAlpha, hα', map_sub, map_neg, hSigmaBeta2, hSigmaAlpha, AlgHom.id_apply, hα']
+    rw [AlgHom.comp_apply, hgen, hSigmaAlpha, hα', map_sub, map_neg, hSigmaBeta, hSigmaAlpha, AlgHom.id_apply, hα']
     ring
-  have hNonzero : α ≠ α' := by
+  have hAlphaNe : α ≠ α' := by
     intro h
     have h1 : α = algebraMap ℚ (IntermediateField.adjoin ℚ {a}) (-(p.coeff 1) / 2) := by
       rw [map_div₀, map_neg (algebraMap ℚ _) (p.coeff 1), ← hβ, map_ofNat (algebraMap ℚ _) 2]
@@ -65,10 +65,10 @@ theorem exists_quadratic_conjugation (a : ℝ) (ha : (minpoly ℚ a).natDegree =
         ← IsScalarTower.algebraMap_apply]
     rw [hPEq9, h2, minpoly.eq_X_sub_C, Polynomial.natDegree_X_sub_C] at ha
     norm_num at ha
-  refine ⟨IntermediateField.adjoin ℚ {a}, σ.toRingHom, α, α', ?_, hNonzero, hSigmaAlpha, ?_, ?_, ?_, ?_⟩
+  refine ⟨IntermediateField.adjoin ℚ {a}, σ.toRingHom, α, α', ?_, hAlphaNe, hSigmaAlpha, ?_, ?_, ?_, ?_⟩
   · exact IntermediateField.AdjoinSimple.algebraMap_gen ℚ a
   · intro x
-    exact congrArg (fun f => f x) hInvol4
+    exact congrArg (fun f => f x) hSigmaInvol
   · intro x hx
     obtain ⟨f, hf, rfl⟩ := pb.exists_eq_aeval x
     have hdim : pb.dim = 2 := by rw [IntermediateField.adjoin.powerBasis_dim]; exact ha
@@ -84,9 +84,9 @@ theorem exists_quadratic_conjugation (a : ℝ) (ha : (minpoly ℚ a).natDegree =
     · refine ⟨f.coeff 0, ?_⟩
       rw [hfx]
       simp [h]
-    · exact absurd (sub_eq_zero.mp h) hNonzero
+    · exact absurd (sub_eq_zero.mp h) hAlphaNe
   · rw [hα']; ring
-  · rw [hα']; linear_combination -hRoot5
+  · rw [hα']; linear_combination -hQuadRoot
 
 end ConjugateFactorReduction
 end ArithmeticCore.Deduction2.BinaryValues2

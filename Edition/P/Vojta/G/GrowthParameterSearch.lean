@@ -26,27 +26,27 @@ variable {α : Type} [Primcodable α]
 theorem growth_params_rePred (T : AuxiliaryInputs) {E : α → List SearchProcedure2} (hE : Computable E) :
     REPred fun b : α × AtlasCode => Good E b.1 b.2 := by
   have hB := (T.empty _ _ (diophantine_witnessCondition T hE)).1
-  have hSSpec : IsDiophantineRel fun (a : α) x => HasAuxiliarySolution (E a) x := ⟨E, hE, fun a x => Iff.rfl⟩
-  have hProp4 : IsDiophantineRel fun (q : α × LocallyClosedCode) x => SatisfiesLocallyClosedCode q.2 x ∧ HasAuxiliarySolution (E q.1) x :=
+  have hDiophE : IsDiophantineRel fun (a : α) x => HasAuxiliarySolution (E a) x := ⟨E, hE, fun a x => Iff.rfl⟩
+  have hDiophSupp : IsDiophantineRel fun (q : α × LocallyClosedCode) x => SatisfiesLocallyClosedCode q.2 x ∧ HasAuxiliarySolution (E q.1) x :=
     T.exElim.and (T.exElim.comp (decidableDiophantine_openSystem T).1 Computable.snd Computable.snd)
-      (T.exElim.comp hSSpec Computable.fst Computable.snd)
-  have hO := (T.empty _ _ hProp4).1
-  have hAbsNormPos : IsDiophantineRel fun (q : (α × AtlasCode) × FiberChartCode) x => ¬SatisfiesLocallyClosedCode (q.2.1, q.2.2.2.2.1) x :=
+      (T.exElim.comp hDiophE Computable.fst Computable.snd)
+  have hO := (T.empty _ _ hDiophSupp).1
+  have hDiophNot : IsDiophantineRel fun (q : (α × AtlasCode) × FiberChartCode) x => ¬SatisfiesLocallyClosedCode (q.2.1, q.2.2.2.2.1) x :=
     T.exElim.comp (decidableDiophantine_openSystem T).2 ((computable_equations.comp Computable.snd).pair (computable_leadingCoeff.comp Computable.snd))
       Computable.snd
   have hNO : IsDiophantineRel fun (q : (α × AtlasCode) × LocallyClosedCode) x => ¬SatisfiesLocallyClosedCode q.2 x :=
     T.exElim.comp (decidableDiophantine_openSystem T).2 Computable.snd Computable.snd
-  have hCoverData2 : IsDiophantineRel fun (b : α × AtlasCode) x =>
+  have hDiophAll : IsDiophantineRel fun (b : α × AtlasCode) x =>
       (∀ p ∈ b.2.1, ¬SatisfiesLocallyClosedCode (p.1, p.2.2.2.1) x) ∧ ∀ o ∈ b.2.2, ¬SatisfiesLocallyClosedCode o x :=
-    T.exElim.and (T.exElim.all hAbsNormPos (Computable.fst.comp Computable.snd))
+    T.exElim.and (T.exElim.all hDiophNot (Computable.fst.comp Computable.snd))
       (T.exElim.all hNO (Computable.snd.comp Computable.snd))
-  have hC := (T.empty _ _ hCoverData2).1
+  have hC := (T.empty _ _ hDiophAll).1
   refine (T.enum.and
     (T.enum.all (P := fun bp : (α × AtlasCode) × FiberChartCode => ∀ z, ¬IsChartCounterexample E (bp.1.1, bp.2) z)
       (T.enum.comp hB ((Computable.fst.comp Computable.fst).pair Computable.snd))
       (Computable.fst.comp Computable.snd))
     (T.enum.and
-      (T.enum.all (P := fun hRescale2 : (α × AtlasCode) × LocallyClosedCode => ∀ x, ¬(SatisfiesLocallyClosedCode hRescale2.2 x ∧ HasAuxiliarySolution (E hRescale2.1.1) x))
+      (T.enum.all (P := fun entry : (α × AtlasCode) × LocallyClosedCode => ∀ x, ¬(SatisfiesLocallyClosedCode entry.2 x ∧ HasAuxiliarySolution (E entry.1.1) x))
         (T.enum.comp hO ((Computable.fst.comp Computable.fst).pair Computable.snd))
         (Computable.snd.comp Computable.snd)) hC)).of_eq fun b => Iff.rfl
 
@@ -58,18 +58,18 @@ theorem exists_growth_params (T : AuxiliaryInputs) (hK : Compactness2) (localCov
   have hcov : ∀ x, ∃ s, HasNoCounterexample E a s ∧ SatisfiesLocallyClosedCode (baseCondition5 s) x := by
     intro x
     by_cases hx : HasAuxiliarySolution (E a) x
-    · obtain ⟨A, w', r, d, n, hA, hd, hSection⟩ := hCover6 (E a) x hx
+    · obtain ⟨A, w', r, d, n, hA, hd, hxRepr⟩ := hCover6 (E a) x hx
       refine ⟨Sum.inl (A, w', r, d, n), ?_, And.intro hA hd⟩
-      rintro z ⟨⟨hA', hd'⟩, hRoot5, c, hc, hNonzero⟩
-      apply hNonzero
-      have := hSection (fun i => z (i + 1)) hA' hd' (z 0) hRoot5 c hc
+      rintro z ⟨⟨hA', hd'⟩, hzProp, c, hc, hContra⟩
+      apply hContra
+      have := hxRepr (fun i => z (i + 1)) hA' hd' (z 0) hzProp c hc
       rwa [prepend_head_tail] at this
     · obtain ⟨A, d, hA, hd, hout⟩ := localCover (E a) x hx
       exact ⟨Sum.inr (A, d), fun x' h => hout x' h.1.1 h.1.2 h.2, And.intro hA hd⟩
   let E' : ℕ → List SearchProcedure2 := fun i =>
     (decode (α := FiberChartCode ⊕ LocallyClosedCode) i).elim [] fun s => if HasNoCounterexample E a s then G (baseCondition5 s) else []
   have triv : ∀ x, HasAuxiliarySolution [] x := fun x => ⟨x, by simp⟩
-  have hEncodeEq : ∀ s, HasNoCounterexample E a s → E' (encode s) = G (baseCondition5 s) := fun s hs => by
+  have hEncode : ∀ s, HasNoCounterexample E a s → E' (encode s) = G (baseCondition5 s) := fun s hs => by
     show Option.elim (decode (α := FiberChartCode ⊕ LocallyClosedCode) (encode s)) [] _ = _
     rw [encodek]
     exact ite_eq_left hs
@@ -103,7 +103,7 @@ theorem exists_growth_params (T : AuxiliaryInputs) (hK : Compactness2) (localCov
     obtain ⟨x, hx⟩ := hK E' h
     obtain ⟨s, hs, hxs⟩ := hcov x
     have := hx (encode s)
-    rw [hEncodeEq s hs] at this
+    rw [hEncode s hs] at this
     exact (hG _ x).2 this hxs
   obtain ⟨N, hN⟩ := hfin
   let L : List (FiberChartCode ⊕ LocallyClosedCode) :=
@@ -121,12 +121,12 @@ theorem exists_growth_params (T : AuxiliaryInputs) (hK : Compactness2) (localCov
     | inl p => cases hs
     | inr o' => cases hs; exact hL _ hsL
   · rintro x ⟨h1, h2⟩
-    obtain ⟨i, hi, hFormula⟩ := hN x
-    obtain ⟨s, hd, hs, hBounds2⟩ := hDecodeSpec i x hFormula
+    obtain ⟨i, hi, hiMem⟩ := hN x
+    obtain ⟨s, hd, hs, hsProp⟩ := hDecodeSpec i x hiMem
     have hsL : s ∈ L := List.mem_filter.2
       ⟨List.mem_filterMap.2 ⟨i, List.mem_range.2 (Nat.lt_succ_of_le hi), hd⟩, decide_eq_true hs⟩
     cases s with
-    | inl p => exact h1 p (List.mem_filterMap.2 ⟨_, hsL, rfl⟩) hBounds2
-    | inr o => exact h2 o (List.mem_filterMap.2 ⟨_, hsL, rfl⟩) hBounds2
+    | inl p => exact h1 p (List.mem_filterMap.2 ⟨_, hsL, rfl⟩) hsProp
+    | inr o => exact h2 o (List.mem_filterMap.2 ⟨_, hsL, rfl⟩) hsProp
 
 end ArithmeticCore.Vojta.NegationClosureReduction

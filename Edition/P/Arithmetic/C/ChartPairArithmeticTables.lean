@@ -116,7 +116,7 @@ structure Valid2 : Prop where
   base : t.base.Valid2
   classes : t.classes.Valid2 c.toLineSelection t.base
   pair : ∀ f, (t.pair f).Valid2 t.base (c.first f) (c.second f) c.power
-  reduce_unit_pivot_row : ∀ f, t.classes.scale f (.inl c.pivotIndex2) = t.base.q ^ (8 * (8 * s.σ.g - 8) * c.ε f)
+  scaleEq : ∀ f, t.classes.scale f (.inl c.pivotIndex2) = t.base.q ^ (8 * (8 * s.σ.g - 8) * c.ε f)
   weightRange : ∀ f (i : WeightedBasisIndex s.σ.g), 4 * (8 * s.σ.g - 8) < i.1.1 →
     t.classes.scale f (.inl i) = t.base.scale33 ^ (c.A * c.ε f)
   part : ∀ f i j, i ≠ j → (t.base.value2 j - t.base.value2 i) * t.small c f ^ c.raise f i j =

@@ -22,30 +22,30 @@ theorem exists_generic_point_of_divisible (closed_subgroup_structure : ClosedSub
   have : IsAlgClosure K Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) K⟩
   let S : ProductCompatibility := ⟨K, r, Fin n, ρ, hρ, ω, H, span, closed, Algebraic2⟩
   obtain ⟨H₀, hc⟩ := closed_subgroup_structure S ⊤ fun _ _ => trivial
-  obtain ⟨N, hN, hIdealMem8⟩ := ProductCompatibility.isGenericDivisibleSubgroup.exists_smul_mem_of_finiteIndex S hc
-  obtain ⟨-, -, -, K₀, _, _, _, _, Z, ⟨o, ξ, hBounds2, hDataZ, -⟩, hloc⟩ := hc
-  have imported_bound_spec : ∀ p : S.G.RationalPoint2 S.E, Z.Specialises2 S.E p := fun p => by
+  obtain ⟨N, hN, hNProp⟩ := ProductCompatibility.isGenericDivisibleSubgroup.exists_smul_mem_of_finiteIndex S hc
+  obtain ⟨-, -, -, K₀, _, _, _, _, Z, ⟨o, ξ, hOProp, hXiProp, -⟩, hloc⟩ := hc
+  have hZPoint : ∀ p : S.G.RationalPoint2 S.E, Z.Specialises2 S.E p := fun p => by
     obtain ⟨q, rfl⟩ := hDivisible4 N hN p
     change N • q ∈ S.specialisations Z
     rw [hloc]
-    exact hIdealMem8 q trivial
+    exact hNProp q trivial
   let L := IntermediateField.adjoin K (Set.range ξ)
   let ζ : Fin (r + 1) → L := fun l => ⟨ξ l, IntermediateField.subset_adjoin _ _ ⟨l, rfl⟩⟩
-  have hVal2 : ∀ q : MvPolynomial (Fin (r + 1)) K, aeval ξ q = L.val (aeval ζ q) := fun q =>
+  have hAevalVal : ∀ q : MvPolynomial (Fin (r + 1)) K, aeval ξ q = L.val (aeval ζ q) := fun q =>
     GenericFrameExistenceReduction.aeval_comp_alg_hom L.val ζ q
-  refine ⟨L, inferInstance, inferInstance, o, ζ, ⟨hBounds2.1, Subtype.ext hBounds2.2.1, fun i => ?_⟩, ?_, ?_⟩
-  · exact L.val.injective (show L.val (aeval ζ (ρ i)) = L.val 0 by rw [map_zero, ← hVal2]; exact hBounds2.2.2 i)
+  refine ⟨L, inferInstance, inferInstance, o, ζ, ⟨hOProp.1, Subtype.ext hOProp.2.1, fun i => ?_⟩, ?_, ?_⟩
+  · exact L.val.injective (show L.val (aeval ζ (ρ i)) = L.val 0 by rw [map_zero, ← hAevalVal]; exact hOProp.2.2 i)
   · apply IntermediateField.lift_injective
     rw [IntermediateField.lift_adjoin, IntermediateField.lift_top, ← Set.range_comp]
     rfl
   intro L' _ _ P q m hq h0
-  have hAeval2 : aeval ξ q = 0 := by rw [hVal2, h0, map_zero]
+  have hAevalZero : aeval ξ q = 0 := by rw [hAevalVal, h0, map_zero]
   have hE : ∀ p : S.G.RationalPoint2 S.E, aeval p.1.rep q = 0 := by
     intro p
-    have hqAux6 := imported_bound_spec p (q.map (algebraMap K Algebraic2)) m (hq.map _) (by
-      obtain ⟨u, -, hu⟩ := importedLogForms.RationalPoint2.Has2.exists_finite_approx_smul hDataZ (importedLogForms.RationalPoint2.has_rep Z)
-      rw [hu, GenericFrameExistenceReduction.aeval_smul_of_is_homogeneous4 (hq.map _), aeval_map_algebraMap, hAeval2, mul_zero])
-    rwa [aeval_map_algebraMap] at hqAux6
+    have hImported := hZPoint p (q.map (algebraMap K Algebraic2)) m (hq.map _) (by
+      obtain ⟨u, -, hu⟩ := importedLogForms.RationalPoint2.Has2.exists_finite_approx_smul hXiProp (importedLogForms.RationalPoint2.has_rep Z)
+      rw [hu, GenericFrameExistenceReduction.aeval_smul_of_is_homogeneous4 (hq.map _), aeval_map_algebraMap, hAevalZero, mul_zero])
+    rwa [aeval_map_algebraMap] at hImported
   obtain ⟨o', x, hx, hPx⟩ := importedLogForms.RationalPoint2.exists_normalized_rep hρ P
   have hxq : aeval x q = 0 := by
     refine HomogeneousGenericPoints.aeval_eq_zero_of_vanishes_on_algClosed_zeros (E := Algebraic2) (Set.range ρ ∪ {X o' - 1}) x ?_ q fun y hy => ?_

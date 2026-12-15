@@ -101,7 +101,7 @@ theorem prime_sq_dvd_of_dvd_pderivs_aux [CharZero k] {Q : MvPolynomial σ k} (hQ
     have h3 := totalDegree_le_of_dvd_of_isDomain ((hQ.dvd_or_dvd h2).resolve_right hD) h0
     obtain ⟨m, hm, h4⟩ := Finset.exists_mem_eq_sup _ (support_nonempty.2 h0)
       fun s : σ →₀ ℕ => s.sum fun _ e => e
-    have hFour2 : (pderiv c Q).totalDegree = m.sum fun _ e => e := h4
+    have hDegree : (pderiv c Q).totalDegree = m.sum fun _ e => e := h4
     have h5 := mem_support_iff.1 hm
     rw [coeff_pderiv] at h5
     have hBLe14 := le_totalDegree (mem_support_iff.2 (left_ne_zero_of_mul h5))

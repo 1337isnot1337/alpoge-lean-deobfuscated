@@ -91,7 +91,7 @@ private lemma ae_const_of_algebraic (hS : AnalyticThetaCone i τ ρ)
   classical
   obtain ⟨p, hp0, hpk⟩ := hk
   obtain ⟨P, Q, hQ, hPQ⟩ := exists_fraction_repr2 k
-  have hRoot5 : ∀ᶠ z in conullOpenFilter g, realizeSubfieldElement i τ k z ∈ (p.map i).roots.toFinset := by
+  have hRootsEventually : ∀ᶠ z in conullOpenFilter g, realizeSubfieldElement i τ k z ∈ (p.map i).roots.toFinset := by
     filter_upwards [eventually_eval_aeval_poly hS k p, eventually_realize_algebraMap (hM := hM) hS 0] with z h1 h2
     rw [hpk] at h1
     rw [map_zero, map_zero] at h2
@@ -100,11 +100,11 @@ private lemma ae_const_of_algebraic (hS : AnalyticThetaCone i τ ρ)
   let f : ℂ → (Fin g → ℂ) → ℂ := fun w z => thetaPolynomialEval2 i τ P z - w * thetaPolynomialEval2 i τ Q z
   have hf : ∀ w, AnalyticOnNhd ℂ (f w) Set.univ := fun w =>
     (analytic_eval_theta_poly hθ P).sub (analyticOnNhd_const.mul (analytic_eval_theta_poly hθ Q))
-  have hDivEq2 := eventually_realize_eq_div hS hQ hPQ
+  have hRoots := eventually_realize_eq_div hS hQ hPQ
   by_cases hex : ∃ w ∈ (p.map i).roots.toFinset, ∀ z, f w z = 0
   · obtain ⟨w, -, hw⟩ := hex
     refine ⟨w, ae_of_eventually_conullOpen ?_⟩
-    filter_upwards [hDivEq2] with z hz
+    filter_upwards [hRoots] with z hz
     have e : realizeSubfieldElement i τ k z = thetaPolynomialEval2 i τ P z / thetaPolynomialEval2 i τ Q z := hz.2
     rw [e, div_eq_iff hz.1]
     exact sub_eq_zero.1 (hw z)
@@ -113,10 +113,10 @@ private lemma ae_const_of_algebraic (hS : AnalyticThetaCone i τ ρ)
       rw [ae_iff]
       simp only [ne_eq, not_not]
       exact hNull g (f w) (hf w) (hex w hw)
-    have imported_bound_spec := (eventually_all_finset _).2 hae
-    obtain ⟨z, hLt, hz2, hz3⟩ :=
-      (imported_bound_spec.and ((ae_of_eventually_conullOpen hRoot5).and (ae_of_eventually_conullOpen hDivEq2))).exists
-    refine absurd ?_ (hLt _ hz2)
+    have hAllEventually := (eventually_all_finset _).2 hae
+    obtain ⟨z, hzSpec, hz2, hz3⟩ :=
+      (hAllEventually.and ((ae_of_eventually_conullOpen hRootsEventually).and (ae_of_eventually_conullOpen hRoots))).exists
+    refine absurd ?_ (hzSpec _ hz2)
     have e : realizeSubfieldElement i τ k z = thetaPolynomialEval2 i τ P z / thetaPolynomialEval2 i τ Q z := hz3.2
     simp only [f]
     rw [e, div_mul_cancel₀ _ hz3.1, sub_self]
@@ -197,10 +197,10 @@ private lemma exists_maximal_complex_point (hS : AnalyticThetaCone i τ ρ)
         ∀ᵐ z, realizeSubfieldElement i τ (k : thetaFunctionField hM ρ) z = φ k) ∧
       ∀ t, φ t = 0 ↔ t ∈ 𝔪 := by
   classical
-  have hConstMap : ∀ c : integralClosure L (chartRing hM ρ b),
+  have hIsAlgebraic : ∀ c : integralClosure L (chartRing hM ρ b),
       IsAlgebraic L ((c : chartRing hM ρ b) : thetaFunctionField hM ρ) := fun c =>
     (IsIntegral.map (chartRing hM ρ b).val c.2).isAlgebraic
-  have hMem18 : ∀ k : chartRing hM ρ b, IsAlgebraic L (k : thetaFunctionField hM ρ) →
+  have hAlgImpl : ∀ k : chartRing hM ρ b, IsAlgebraic L (k : thetaFunctionField hM ρ) →
       IsIntegral L k :=
     fun k hk => (isIntegral_algHom_iff (chartRing hM ρ b).val Subtype.val_injective).1
       (isAlgebraic_iff_isIntegral.1 hk)
@@ -209,28 +209,28 @@ private lemma exists_maximal_complex_point (hS : AnalyticThetaCone i τ ρ)
     have hc' : ((c : chartRing hM ρ b) : thetaFunctionField hM ρ) ≠ 0 := fun h =>
       hc (Subtype.ext (Subtype.ext h))
     have halg : IsAlgebraic L ((c : chartRing hM ρ b) : thetaFunctionField hM ρ)⁻¹ :=
-      IsAlgebraic.inv_iff.2 (hConstMap c)
+      IsAlgebraic.inv_iff.2 (hIsAlgebraic c)
     let d₀ : chartRing hM ρ b := ⟨_, Algebra.subset_adjoin (Or.inl halg)⟩
-    refine ⟨⟨d₀, hMem18 d₀ halg⟩, ?_⟩
+    refine ⟨⟨d₀, hAlgImpl d₀ halg⟩, ?_⟩
     apply Subtype.ext
     apply Subtype.ext
     exact mul_inv_cancel₀ hc'
   have hconst : ∀ c : integralClosure L (chartRing hM ρ b), ∃ w : ℂ,
       ∀ᵐ z, realizeSubfieldElement i τ ((c : chartRing hM ρ b) : thetaFunctionField hM ρ) z = w :=
-    fun c => ae_const_of_algebraic hS hθ hNull (hConstMap c)
+    fun c => ae_const_of_algebraic hS hθ hNull (hIsAlgebraic c)
   choose σf hAeEq3 using hconst
-  have hLAux5 : ∀ a : L, σf (algebraMap L (integralClosure L (chartRing hM ρ b)) a) = i a :=
+  have hSigmaAlgMap : ∀ a : L, σf (algebraMap L (integralClosure L (chartRing hM ρ b)) a) = i a :=
     fun a => ae_const_unique (hAeEq3 _) (ae_of_eventually_conullOpen (eventually_realize_algebraMap (hM := hM) hS a))
   let σ : integralClosure L (chartRing hM ρ b) →+* ℂ :=
     { toFun := σf
-      map_one' := by simpa using hLAux5 1
+      map_one' := by simpa using hSigmaAlgMap 1
       map_mul' := fun x y => ae_const_unique (hAeEq3 (x * y)) (by
         filter_upwards [hAeEq3 x, hAeEq3 y, ae_of_eventually_conullOpen (eventually_realize_mul hS
           ((x : chartRing hM ρ b) : thetaFunctionField hM ρ)
           ((y : chartRing hM ρ b) : thetaFunctionField hM ρ))] with z h1 h2 h3
         rw [← h1, ← h2, ← h3]
         rfl)
-      map_zero' := by simpa using hLAux5 0
+      map_zero' := by simpa using hSigmaAlgMap 0
       map_add' := fun x y => ae_const_unique (hAeEq3 (x + y)) (by
         filter_upwards [hAeEq3 x, hAeEq3 y, ae_of_eventually_conullOpen (eventually_realize_add hS
           ((x : chartRing hM ρ b) : thetaFunctionField hM ρ)
@@ -241,18 +241,18 @@ private lemma exists_maximal_complex_point (hS : AnalyticThetaCone i τ ρ)
     isJacobsonRing_of_isIntegral (R := L)
   have : Algebra.FiniteType (integralClosure L (chartRing hM ρ b)) (chartRing hM ρ b) :=
     finiteType_over_integralClosure b
-  obtain ⟨φ, hPhiC, hKerEq12⟩ := exists_complex_extension_with_maximal_kernel hinv σ 𝔪 hMaximal14
+  obtain ⟨φ, hPhiSpec, hKerEq12⟩ := exists_complex_extension_with_maximal_kernel hinv σ 𝔪 hMaximal14
   refine ⟨φ, fun a => ?_, fun k hk => ?_, hKerEq12⟩
   · rw [IsScalarTower.algebraMap_apply L (integralClosure L (chartRing hM ρ b))
       (chartRing hM ρ b) a]
-    exact (hPhiC _).trans (hLAux5 a)
-  · filter_upwards [hAeEq3 ⟨k, hMem18 k hk⟩] with z hz
-    exact hz.trans (hPhiC ⟨k, hMem18 k hk⟩).symm
+    exact (hPhiSpec _).trans (hSigmaAlgMap a)
+  · filter_upwards [hAeEq3 ⟨k, hAlgImpl k hk⟩] with z hz
+    exact hz.trans (hPhiSpec ⟨k, hAlgImpl k hk⟩).symm
 
 theorem algebraic_theta_specialization : analyticMemChart_of_inputs := by
-  intro hAn hNull hIndep9 hPointBounds2 hLoc g
-  obtain ⟨M₁, hM₁, hP⟩ := hPointBounds2 g
-  obtain ⟨M₂, hM₂, hL⟩ := hLoc g
+  intro hAn hNull hIndep hPointBounds hAux g
+  obtain ⟨M₁, hM₁, hP⟩ := hPointBounds g
+  obtain ⟨M₂, hM₂, hL⟩ := hAux g
   refine ⟨M₁ * M₂, Nat.mul_pos hM₁ hM₂, ?_⟩
   intro M hM hdvd τ hτ L _ _ i y hy F _ _ ρ hρ b r ⟨H, hH, hHSpec7⟩
   have hd₁ : M₁ ∣ M := (Nat.dvd_mul_right M₁ M₂).trans hdvd
@@ -260,13 +260,13 @@ theorem algebraic_theta_specialization : analyticMemChart_of_inputs := by
   have hθ : ∀ c : ThetaCharacteristic g M, AnalyticOnNhd ℂ (fun z => thetaSeries M τ z c) Set.univ :=
     hAn g M τ hτ
   have hS : AnalyticThetaCone i τ ρ :=
-    ⟨hρ, fun c => differentiableOn_univ.1 (hθ c).differentiableOn, hIndep9 g M τ hτ L i⟩
+    ⟨hρ, fun c => differentiableOn_univ.1 (hθ c).differentiableOn, hIndep g M τ hτ L i⟩
   refine mem_of_local_multipliers (chartRing hM ρ b) (r : thetaFunctionField hM ρ) fun 𝔪 hMaximal14 => ?_
-  obtain ⟨φ, hInjective5, hPhiBound9, hKerEq12⟩ := exists_maximal_complex_point hS hθ hNull b 𝔪 hMaximal14
-  obtain ⟨z₀, hz₀, hMapCoeffZ⟩ := hP M hM hd₁ τ hτ L i y hy F ρ hρ b φ hInjective5 hPhiBound9
+  obtain ⟨φ, hPhiInj, hPhiBound9, hKerEq12⟩ := exists_maximal_complex_point hS hθ hNull b 𝔪 hMaximal14
+  obtain ⟨z₀, hz₀, hz0Spec⟩ := hP M hM hd₁ τ hτ L i y hy F ρ hρ b φ hPhiInj hPhiBound9
   have hU : IsOpen {z : Fin g → ℂ | thetaSeries M τ z b ≠ 0} :=
     isOpen_ne_fun (continuousOn_univ.1 (hθ b).continuousOn) continuous_const
-  obtain ⟨s, t, hφt, hTMem17⟩ := hL M hM hd₂ τ hτ L i y hy F ρ hρ b φ z₀ hInjective5 hPhiBound9 hz₀ hMapCoeffZ r
+  obtain ⟨s, t, hφt, hTMem17⟩ := hL M hM hd₂ τ hτ L i y hy F ρ hρ b φ z₀ hPhiInj hPhiBound9 hz₀ hz0Spec r
     ⟨H, _, hU, hz₀, hH, ae_restrict_of_ae hHSpec7⟩
   refine ⟨t, fun ht => hφt ((hKerEq12 t).2 ht), ?_⟩
   rw [hTMem17]

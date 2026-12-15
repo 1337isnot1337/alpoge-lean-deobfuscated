@@ -69,14 +69,14 @@ private lemma second_fderiv_nonneg_of_is_local_min {f : E → ℝ} {y : E} (hf :
   rw [not_le] at hneg
   set L := fderiv ℝ (fderiv ℝ f) y
   set g : ℝ → ℝ := fun t => fderiv ℝ f (y + t • u) u with hg
-  have hSAux : ∀ x : ℝ, HasDerivAt (fun t : ℝ => y + t • u) u x := fun x => by
+  have hLineDeriv : ∀ x : ℝ, HasDerivAt (fun t : ℝ => y + t • u) u x := fun x => by
     simpa using ((hasDerivAt_id x).smul_const u).const_add y
   have hL : HasFDerivAt (fderiv ℝ f) L y := (differentiable_at_fderiv_of_cont_diff_at hf).hasFDerivAt
   have hg0 : g 0 = 0 := by simp [hg, hm.fderiv_eq_zero]
   have hgd : HasDerivAt g (L u u) 0 := by
     have h1 : HasDerivAt (fun t : ℝ => fderiv ℝ f (y + t • u)) (L u) 0 := by
       have hL' : HasFDerivAt (fderiv ℝ f) L (y + (0 : ℝ) • u) := by simpa using hL
-      exact hL'.comp_hasDerivAt (0 : ℝ) (hSAux 0)
+      exact hL'.comp_hasDerivAt (0 : ℝ) (hLineDeriv 0)
     have := h1.clm_apply (hasDerivAt_const (0 : ℝ) u)
     simpa [hg] using this
   have hEventuallyNeg : ∀ᶠ t in 𝓝[>] (0 : ℝ), g t < 0 := by
@@ -95,22 +95,22 @@ private lemma second_fderiv_nonneg_of_is_local_min {f : E → ℝ} {y : E} (hf :
   obtain ⟨b, hb, hB⟩ := (mem_nhdsGT_iff_exists_Ioo_subset.mp hEventuallyNeg)
   set t := min (a / 2) (b / 2) with ht
   have htPos : 0 < t := lt_min (half_pos ha) (by have := hb; simp at this; linarith)
-  have htBound5 : t < b := by
+  have hTLtB : t < b := by
     have : (0 : ℝ) < b := by simpa using hb
     exact lt_of_le_of_lt (min_le_right _ _) (by linarith)
-  have hPowAux4 : ∀ s ∈ Icc 0 t, s ∈ ball (0 : ℝ) a := fun s hs => by
+  have hIccBall : ∀ s ∈ Icc 0 t, s ∈ ball (0 : ℝ) a := fun s hs => by
     rw [mem_ball, Real.dist_eq, sub_zero, abs_of_nonneg hs.1]
     exact lt_of_le_of_lt hs.2 (lt_of_le_of_lt (min_le_left _ _) (half_lt_self ha))
   obtain ⟨c, hc, hcs⟩ := exists_hasDerivAt_eq_slope (fun s : ℝ => f (y + s • u)) g htPos
-    (fun s hs => ((hA s (hPowAux4 s hs)).1.hasFDerivAt.comp_hasDerivAt s (hSAux s)).continuousAt.continuousWithinAt)
+    (fun s hs => ((hA s (hIccBall s hs)).1.hasFDerivAt.comp_hasDerivAt s (hLineDeriv s)).continuousAt.continuousWithinAt)
     (fun s hs => by
-      exact (hA s (hPowAux4 s (Ioo_subset_Icc_self hs))).1.hasFDerivAt.comp_hasDerivAt s (hSAux s))
-  have hSign5 : g c < 0 := hB ⟨hc.1, lt_trans hc.2 htBound5⟩
-  have hft := (hA t (hPowAux4 t ⟨htPos.le, le_rfl⟩)).2
-  rw [hcs] at hSign5
-  simp only [zero_smul, add_zero, sub_zero] at hSign5
+      exact (hA s (hIccBall s (Ioo_subset_Icc_self hs))).1.hasFDerivAt.comp_hasDerivAt s (hLineDeriv s))
+  have hGNeg : g c < 0 := hB ⟨hc.1, lt_trans hc.2 hTLtB⟩
+  have hft := (hA t (hIccBall t ⟨htPos.le, le_rfl⟩)).2
+  rw [hcs] at hGNeg
+  simp only [zero_smul, add_zero, sub_zero] at hGNeg
   have : f (y + t • u) - f y < 0 := by
-    have := div_neg_iff.mp hSign5
+    have := div_neg_iff.mp hGNeg
     rcases this with h | h
     · exact absurd h.2 (not_lt.mpr htPos.le)
     · exact h.1
@@ -163,10 +163,10 @@ private lemma dbar_smul (g : ComplexVec n → ℂ) (y w : ComplexVec n) (c : ℂ
 
 private lemma dbar_eq_sum_conj_mul_basis (g : ComplexVec n → ℂ) (y v : ComplexVec n) :
     wirtingerDbar g y v = ∑ j, (starRingEnd ℂ) (v j) * wirtingerDbar g y (restrictToVar j) := by
-  have hWitness : v = ∑ j, v j • restrictToVar j := by
+  have hVExpand : v = ∑ j, v j • restrictToVar j := by
     ext i
     simp [restrictToVar, Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [hWitness]
+  conv_lhs => rw [hVExpand]
   have : ∀ s : Finset (Fin n), wirtingerDbar g y (∑ j ∈ s, v j • restrictToVar j) = ∑ j ∈ s, (starRingEnd ℂ) (v j) * wirtingerDbar g y (restrictToVar j) := by
     intro s
     induction s using Finset.induction_on with

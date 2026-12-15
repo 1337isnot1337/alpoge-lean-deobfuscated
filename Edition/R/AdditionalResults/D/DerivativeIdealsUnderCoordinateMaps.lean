@@ -42,11 +42,11 @@ private theorem derivation_mem_of_coord_deriv_mem {k : Type*} [CommRing k] {ι :
         have hc : (c • a) y = c * a y := rfl
         rw [hc]
         exact Ideal.mul_mem_left K _ (ha y hy) }
-  have hSpan : (⊤ : Submodule S (Derivation k S S)) ≤ N := by
+  have hTopLe : (⊤ : Submodule S (Derivation k S S)) ≤ N := by
     rw [← span_partial_derivations_eq_top k ι S, Submodule.span_le]
     rintro _ ⟨i, rfl⟩
     exact h i
-  have hDN : D ∈ N := hSpan Submodule.mem_top
+  have hDN : D ∈ N := hTopLe Submodule.mem_top
   exact hDN x hx
 
 section
@@ -63,35 +63,35 @@ theorem coord_deriv_map (φ : S →ₐ[k] S')
     (hφ : ∀ i : ι, φ (coord2 k ι S i) = coord2 L ι S' i) (i : ι) (f : S) :
     partialDerivation2 L ι S' i (φ f) = φ (partialDerivation2 k ι S i f) := by
   let _ : Algebra S S' := φ.toRingHom.toAlgebra
-  have hFinrankTower : IsScalarTower k S S' := IsScalarTower.of_algebraMap_eq fun c => (φ.commutes c).symm
-  have hSmulCompat : ∀ (s : S) (x : S'), s • x = φ s * x := fun _ _ => rfl
+  have hScalarTower : IsScalarTower k S S' := IsScalarTower.of_algebraMap_eq fun c => (φ.commutes c).symm
+  have hSmulDef : ∀ (s : S) (x : S'), s • x = φ s * x := fun _ _ => rfl
   have hPhiSmul2 : ∀ (c : k) (x : S), φ (c • x) = c • φ x := by
     intro c x
     rw [Algebra.smul_def, Algebra.smul_def, map_mul, φ.commutes]
   have hcomp : ∀ (c : k) (y : S'), c • y = (algebraMap k L c) • y := by
     intro c y
     rw [Algebra.smul_def, Algebra.smul_def, IsScalarTower.algebraMap_apply k L S']
-  have hUnitBound4 : ∀ x y : S', partialDerivation2 L ι S' i (x + y)
+  have hAddL : ∀ x y : S', partialDerivation2 L ι S' i (x + y)
       = partialDerivation2 L ι S' i x + partialDerivation2 L ι S' i y :=
     fun x y => (partialDerivation2 L ι S' i).toLinearMap.map_add x y
-  have hAddEq3 : ∀ x y : S, partialDerivation2 k ι S i (x + y)
+  have hAddK : ∀ x y : S, partialDerivation2 k ι S i (x + y)
       = partialDerivation2 k ι S i x + partialDerivation2 k ι S i y :=
     fun x y => (partialDerivation2 k ι S i).toLinearMap.map_add x y
-  have hLiftSmulL : ∀ (c : L) (y : S'), partialDerivation2 L ι S' i (c • y) = c • partialDerivation2 L ι S' i y :=
+  have hSmulL : ∀ (c : L) (y : S'), partialDerivation2 L ι S' i (c • y) = c • partialDerivation2 L ι S' i y :=
     fun c y => (partialDerivation2 L ι S' i).toLinearMap.map_smul c y
-  have hMapProperty : ∀ (c : k) (x : S), partialDerivation2 k ι S i (c • x) = c • partialDerivation2 k ι S i x :=
+  have hSmulK : ∀ (c : k) (x : S), partialDerivation2 k ι S i (c • x) = c • partialDerivation2 k ι S i x :=
     fun c x => (partialDerivation2 k ι S i).toLinearMap.map_smul c x
   have hLiftSmulK : ∀ (c : k) (y : S'),
       partialDerivation2 L ι S' i (c • y) = c • partialDerivation2 L ι S' i y := by
     intro c y
-    rw [hcomp c y, hLiftSmulL, ← hcomp]
+    rw [hcomp c y, hSmulL, ← hcomp]
   let F₁ : S →ₗ[k] S' :=
     { toFun := fun s => partialDerivation2 L ι S' i (φ s)
       map_add' := by
         intro x y
         show partialDerivation2 L ι S' i (φ (x + y))
             = partialDerivation2 L ι S' i (φ x) + partialDerivation2 L ι S' i (φ y)
-        rw [map_add, hUnitBound4]
+        rw [map_add, hAddL]
       map_smul' := by
         intro c x
         show partialDerivation2 L ι S' i (φ (c • x)) = c • partialDerivation2 L ι S' i (φ x)
@@ -102,34 +102,34 @@ theorem coord_deriv_map (φ : S →ₐ[k] S')
         intro x y
         show φ (partialDerivation2 k ι S i (x + y))
             = φ (partialDerivation2 k ι S i x) + φ (partialDerivation2 k ι S i y)
-        rw [hAddEq3, map_add]
+        rw [hAddK, map_add]
       map_smul' := by
         intro c x
         show φ (partialDerivation2 k ι S i (c • x)) = c • φ (partialDerivation2 k ι S i x)
-        rw [hMapProperty, hPhiSmul2] }
+        rw [hSmulK, hPhiSmul2] }
   let D₁ : Derivation k S S' := Derivation.mk' F₁ (by
     intro a b
     show partialDerivation2 L ι S' i (φ (a * b))
         = a • partialDerivation2 L ι S' i (φ b) + b • partialDerivation2 L ι S' i (φ a)
     rw [map_mul, (partialDerivation2 L ι S' i).leibniz]
-    simp only [hSmulCompat, smul_eq_mul])
+    simp only [hSmulDef, smul_eq_mul])
   let D₂ : Derivation k S S' := Derivation.mk' F₂ (by
     intro a b
     show φ (partialDerivation2 k ι S i (a * b))
         = a • φ (partialDerivation2 k ι S i b) + b • φ (partialDerivation2 k ι S i a)
     rw [(partialDerivation2 k ι S i).leibniz]
-    simp only [hSmulCompat, smul_eq_mul, map_add, map_mul])
-  have hCoordAux2 : ∀ j : ι, D₁ (coord2 k ι S j) = D₂ (coord2 k ι S j) := by
+    simp only [hSmulDef, smul_eq_mul, map_add, map_mul])
+  have hAgreeCoord : ∀ j : ι, D₁ (coord2 k ι S j) = D₂ (coord2 k ι S j) := by
     intro j
     show partialDerivation2 L ι S' i (φ (coord2 k ι S j)) = φ (partialDerivation2 k ι S i (coord2 k ι S j))
     rw [hφ j, partial_derivation_coord, partial_derivation_coord]
     split_ifs with hij
     · exact (map_one φ).symm
     · exact (map_zero φ).symm
-  have hD : D₁ = D₂ := derivation_ext_on_coords k ι S S' D₁ D₂ hCoordAux2
+  have hD : D₁ = D₂ := derivation_ext_on_coords k ι S S' D₁ D₂ hAgreeCoord
   exact DFunLike.congr_fun hD f
 
-theorem map_derivIdeal_le [Fintype ι] (φ : S →ₐ[k] S')
+theorem map_deriv_ideal_le [Fintype ι] (φ : S →ₐ[k] S')
     (hφ : ∀ i : ι, φ (coord2 k ι S i) = coord2 L ι S' i) (J : Ideal S) :
     Ideal.map φ (derivIdeal k J) ≤ derivIdeal L (Ideal.map φ J) := by
   rw [Ideal.map_le_iff_le_comap, derivIdeal_le_iff]
@@ -157,7 +157,7 @@ theorem coord_deriv_mem_map_derivIdeal (φ : S →ₐ[k] S')
     intro y hy
     rw [Ideal.mem_comap]
     exact Ideal.subset_span ⟨y, hy, rfl⟩
-  have hG4 : Ideal.span (⇑φ '' (J : Set S)) ≤ Ideal.map φ (derivIdeal k J) := by
+  have hSpanLe : Ideal.span (⇑φ '' (J : Set S)) ≤ Ideal.map φ (derivIdeal k J) := by
     rw [Ideal.span_le]
     rintro _ ⟨y, hy, rfl⟩
     exact Ideal.mem_map_of_mem φ (le_derivIdeal k J (show y ∈ J from hy))
@@ -167,9 +167,9 @@ theorem coord_deriv_mem_map_derivIdeal (φ : S →ₐ[k] S')
     rw [coord_deriv_map (k := k) (L := L) (ι := ι) (S := S) (S' := S') φ hφ i y]
     exact Ideal.mem_map_of_mem φ
       (deriv_mem_derivIdeal k J (partialDerivation2 k ι S i) (show y ∈ J from hy))
-  exact deriv_mem_of_mem_span (partialDerivation2 L ι S' i) hG4 hD (hle hg)
+  exact deriv_mem_of_mem_span (partialDerivation2 L ι S' i) hSpanLe hD (hle hg)
 
-theorem derivIdeal_map_le [Fintype ι] (φ : S →ₐ[k] S')
+theorem deriv_ideal_map_le [Fintype ι] (φ : S →ₐ[k] S')
     (hφ : ∀ i : ι, φ (coord2 k ι S i) = coord2 L ι S' i) (J : Ideal S) :
     derivIdeal L (Ideal.map φ J) ≤ Ideal.map φ (derivIdeal k J) := by
   rw [derivIdeal_le_iff]
@@ -188,8 +188,8 @@ theorem map_deriv_ideal [Fintype ι] (φ : S →ₐ[k] S')
     (hφ : ∀ i : ι, φ (coord2 k ι S i) = coord2 L ι S' i) (J : Ideal S) :
     Ideal.map φ (derivIdeal k J) = derivIdeal L (Ideal.map φ J) :=
   le_antisymm
-    (map_derivIdeal_le (k := k) (L := L) (ι := ι) (S := S) (S' := S') φ hφ J)
-    (derivIdeal_map_le (k := k) (L := L) (ι := ι) (S := S) (S' := S') φ hφ J)
+    (map_deriv_ideal_le (k := k) (L := L) (ι := ι) (S := S) (S' := S') φ hφ J)
+    (deriv_ideal_map_le (k := k) (L := L) (ι := ι) (S := S) (S' := S') φ hφ J)
 
 theorem map_iterated_deriv_ideal [Fintype ι] (φ : S →ₐ[k] S')
     (hφ : ∀ i : ι, φ (coord2 k ι S i) = coord2 L ι S' i) (r : ℕ) (J : Ideal S) :

@@ -16,7 +16,7 @@ noncomputable section
 variable {O : ValuationSubring ℂ} {N : ℕ} [Fact (1 < N)]
 
 theorem natCast_ne_zero3 : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (zero_lt_one.trans Fact.out).ne'
-theorem cyclotomic_mem_valuation_subring {z : ℂ} (h : z ∈ recursiveStep.cyclotomicIntegers N) : z ∈ O := by
+theorem cyclotomic_mem_valuation_subring {z : ℂ} (h : z ∈ Modular2.cyclotomicIntegers N) : z ∈ O := by
   refine (Subring.closure_le (t := O.toSubring)).2 ?_ h
   rintro _ rfl
   refine mem_of_pow_mem3 (n := N) (zero_lt_one.trans Fact.out).ne' ?_
@@ -31,8 +31,8 @@ theorem inverses_mem_of_six_level_inv_mem (h : (6 * N : ℂ)⁻¹ ∈ O) : (2 : 
 theorem hom_torsion_x (h : (6 * N : ℂ)⁻¹ ∈ O) {a : Fin 2 → ZMod N} (ha : a ≠ 0) : Hom O N 1 (·.x N a) := by
   have := natCast_ne_zero3 (N := N)
   have : (π : ℂ) ≠ 0 := by simp
-  refine ⟨_, mem_of_integral_shifted_expansion ((recursiveStep.torsionWeierstrassP_series_expansion N a ha).const_mul2 ((2 * π) ^ 2)⁻¹) fun n => ?_, funext fun P => ?_⟩
-  · convert neg_mem (mul_mem (mul_mem (inverses_mem_of_six_level_inv_mem h).1 h) (cyclotomic_mem_valuation_subring (recursiveStep.twelve_p_mul_coeff_mem N a ha n))) using 1
+  refine ⟨_, mem_of_integral_shifted_expansion ((Modular2.torsionWeierstrassP_series_expansion N a ha).const_mul2 ((2 * π) ^ 2)⁻¹) fun n => ?_, funext fun P => ?_⟩
+  · convert neg_mem (mul_mem (mul_mem (inverses_mem_of_six_level_inv_mem h).1 h) (cyclotomic_mem_valuation_subring (Modular2.twelve_p_mul_coeff_mem N a ha n))) using 1
     simp only [PowerSeries.coeff_C_mul]; field_simp; ring
   · simp only [SixthRootPoint.x, Pi.mul_apply, pow_one, periodScale]; field_simp
 
@@ -69,15 +69,15 @@ theorem thetaVar2 (h : (6 * N : ℂ)⁻¹ ∈ O) {P : SixthRootPoint} (c : P.c�
   exact mem_of_pow_mem3 (by norm_num) this
 theorem torsion_x_sub_not_mem_nonunits (h : (6 * N : ℂ)⁻¹ ∈ O) {P : SixthRootPoint} (c : P.c₄ ∈ O) {a b : Fin 2 → ZMod N} (ha : a ≠ 0) (hb : b ≠ 0)
     (h1 : a ≠ b) (h2 : a ≠ -b) : P.x N a - P.x N b ∉ O.nonunits := by
-  have W := recursiveStep.wp_difference_units_of_orbits modular_function_polynomial_in_j j_invariant_core_facts.1 N
+  have W := Modular2.wp_difference_units_of_orbits modular_function_polynomial_in_j j_invariant_core_facts.1 N
   have := modular_orbit_value_mem (N := N) (fun g P => (P.x N (inverseTorsionAction g a) - P.x N (inverseTorsionAction g b))⁻¹ ^ 12) (fun g g' e => by rw [e])
     (fun g k P => by rw [x_modular_action, x_modular_action, inverse_torsion_action_mul, inverse_torsion_action_mul]) (fun g => by
-      obtain ⟨-, m, A, β, β', b1, -, b2⟩ := W _ _ (inverse_torsion_action_ne_zero g ha) (inverse_torsion_action_ne_zero g hb) ((inverse_torsion_action_injective g).ne h1)
+      obtain ⟨-, m, A, β, β', hScaledBound, -, hTagCapacity⟩ := W _ _ (inverse_torsion_action_ne_zero g ha) (inverse_torsion_action_ne_zero g hb) ((inverse_torsion_action_injective g).ne h1)
         fun e => h2 (inverse_torsion_action_injective g (e.trans (mulVec_neg _ _).symm))
-      convert mul_mem (constant_mem_expansion_ring (pow_mem (inverses_mem_of_six_level_inv_mem h).2.2 m)) (mem_of_integral_fourier_expansion b2 fun n => cyclotomic_mem_valuation_subring (b1 n).2) using 1
+      convert mul_mem (constant_mem_expansion_ring (pow_mem (inverses_mem_of_six_level_inv_mem h).2.2 m)) (mem_of_integral_fourier_expansion hTagCapacity fun n => cyclotomic_mem_valuation_subring (hScaledBound n).2) using 1
       funext P
       have := natCast_ne_zero3 (N := N)
-      simp only [Pi.mul_apply, wpDifferenceRatio, SixthRootPoint.x, ← P.additional_joint_input_proof, ← sub_div, inv_div, div_pow, inv_pow, div_div_eq_mul_div]
+      simp only [Pi.mul_apply, wpDifferenceRatio, SixthRootPoint.x, ← P.u_pow_six, ← sub_div, inv_div, div_pow, inv_pow, div_div_eq_mul_div]
       rw [← mul_div_assoc, inv_mul_cancel_left₀ (pow_ne_zero _ this), ← pow_mul]) c
   simp only [inverse_torsion_action_one] at this
   rw [O.mem_nonunits_iff_or, not_or, not_not]
@@ -106,16 +106,16 @@ theorem invariant_hom_eq_base_ring_element {k : ℕ} {F : SixthRootPoint → ℂ
   obtain ⟨H, hH⟩ := invariant_eq_integral_poly_in_j (Hom.mem_qExpansionRing (e ▸ (h.mul (hom_c4.pow (a + 1))).mul (hom_c6.pow (b + 1))))
     fun g P => by simp only [Pi.mul_apply, Pi.pow_apply, inv, c4_modular_action, c6_modular_action]
   simp only [Pi.mul_apply, Pi.pow_apply] at hH
-  have mem_roots_map_of_eval_eq_zero : ∀ (H : O[X]) (r : O), aeval (r : ℂ) H = 0 → X - C r ∣ H := fun H r e => dvd_iff_isRoot.2
+  have hRootDvd : ∀ (H : O[X]) (r : O), aeval (r : ℂ) H = 0 → X - C r ∣ H := fun H r e => dvd_iff_isRoot.2
     (Subtype.ext ((aeval_algebraMap_apply_eq_algebraMap_eval (A := ℂ) r H).symm.trans e))
   have pt : ∀ z, ∃ P : SixthRootPoint, modularJ P.τ = z := fun z =>
     let ⟨τ, h⟩ := j_invariant_core_facts.1.1 z; let ⟨P, e⟩ := exists_frame_over τ; ⟨P, e ▸ h⟩
-  obtain ⟨H, rfl⟩ := mem_roots_map_of_eval_eq_zero H 0 (by
+  obtain ⟨H, rfl⟩ := hRootDvd H 0 (by
     obtain ⟨P, e⟩ := pt 0
     have := hH P
     rw [e, pow_eq_zero_iff (n := 3) (by norm_num) |>.1 ((j_eq_c4_cube P).symm.trans e)] at this
     simpa using this.symm)
-  obtain ⟨H, rfl⟩ := mem_roots_map_of_eval_eq_zero H 1728 (by
+  obtain ⟨H, rfl⟩ := hRootDvd H 1728 (by
     obtain ⟨P, e⟩ := pt 1728
     have := hH P
     rw [e, pow_eq_zero_iff (n := 2) (by norm_num) |>.1 ((j_sub_1728_eq_c6_sq P).symm.trans (sub_eq_zero.2 e))] at this

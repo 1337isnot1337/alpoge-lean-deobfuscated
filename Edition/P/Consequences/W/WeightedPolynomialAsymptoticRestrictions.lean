@@ -95,8 +95,7 @@ private theorem restricted_C {α : M → ℤ} {ρ : ℝ} {l : ℕ} {c : R} (hc :
   rw [C_apply]
   exact RestrictedPolynomial.term α ρ l 0 c (by rwa [monomialWeight_zero, add_zero])
 
-private def polynomialRestriction (S : LeveledWeightedFiltration R M L) (wt : J → M →
-    ℤ) : LeveledWeightedFiltration (MvPolynomial J R) M L where
+private def polynomialRestriction (S : LeveledWeightedFiltration R M L) (wt : J → M → ℤ) : LeveledWeightedFiltration (MvPolynomial J R) M L where
   V α ρ l := {a | RestrictedPolynomial S wt α ρ l a}
   mono α ρ ρ' l l' hρ hl a ha := RestrictedPolynomial.mono α ρ ρ' l l' a hρ hl ha
   zero_mem α ρ l := restricted_zero α ρ l
@@ -115,7 +114,7 @@ private theorem mem_polynomialRestriction_iff {S : LeveledWeightedFiltration R M
   Iff.rfl
 
 theorem exists_weighted_polynomial_restriction : PolynomialExtensionOfClosure := by
-  intro hSumSpec3 R M _ _ L S n J wt
+  intro hAux R M _ _ L S n J wt
   refine ⟨polynomialRestriction S wt, fun α ρ l a ha => restricted_C ha, fun j => ?_, ?_,
     fun α ρ l H hH β => coeff_mem_of_restricted hH β⟩
   · refine RestrictedPolynomial.term _ _ _ _ _ ?_
@@ -125,7 +124,7 @@ theorem exists_weighted_polynomial_restriction : PolynomialExtensionOfClosure :=
     exact S.one_mem
   · intro α ρ l H hH hcard
     classical
-    have hsum := (hSumSpec3 (MvPolynomial J R) M L (polynomialRestriction S wt)).1 (J →₀ ℕ) H.support
+    have hsum := (hAux (MvPolynomial J R) M L (polynomialRestriction S wt)).1 (J →₀ ℕ) H.support
       (fun β => monomial β (H.coeff β)) α ρ l n hcard
       (fun β _ => mem_polynomialRestriction_iff.2 (RestrictedPolynomial.term α ρ l β _ (hH β)))
     rwa [← H.as_sum] at hsum

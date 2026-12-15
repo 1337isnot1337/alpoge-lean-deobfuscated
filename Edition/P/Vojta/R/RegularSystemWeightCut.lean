@@ -9,7 +9,7 @@ import P.Vojta.I.ImportedModelAndStateSizeBounds
 section
 
 noncomputable section
-namespace ArithmeticCore.V.Vojta.QuantitativeMatrixDescent
+namespace ArithmeticCore.V.Vojta.Growth5
 open StatementData NumberField MvPolynomial Module
 
 def CutOutInWeight2 : Prop := ∀ (ι R F : Type) [Fintype ι] [DecidableEq ι] [CommRing R] [Field F] [CharZero F]
@@ -20,4 +20,4 @@ def CutOutInWeight2 : Prop := ∀ (ι R F : Type) [Fintype ι] [DecidableEq ι] 
     IsRegularSystemAt (T.erase j) (Function.update ρ j
         (rename Subtype.val (ℓ.foldr (fun i P => pderiv i P) μ))) x
 
-end ArithmeticCore.V.Vojta.QuantitativeMatrixDescent
+end ArithmeticCore.V.Vojta.Growth5

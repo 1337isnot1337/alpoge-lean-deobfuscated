@@ -108,10 +108,10 @@ theorem IsGoodReductionOver.exists_integral_section_basis (h : R.IsGoodReduction
   have hzt := hz.transcendental_of_map F
   have hw : derivativeWrt F x z ^ n ≠ 0 := pow_ne_zero _ (hz.differential_x_functional_ne_zero hx)
   have := regularFunctions_finiteDimensional k L hzt n
-  obtain ⟨e', heBound2⟩ := h.exists_basis_independent_reduction (descendedPluricanonicalSpace F k L z n)
+  obtain ⟨e', hEquivSpec⟩ := h.exists_basis_independent_reduction (descendedPluricanonicalSpace F k L z n)
   let φ : K ≃ₗ[F] K := (LinearEquiv.smulOfNeZero K K _ hw).restrictScalars F
   have hφ : ∀ g, φ g = derivativeWrt F x z ^ n * g := fun g => rfl
-  have hMapEq12 : (descendedPluricanonicalSpace F k L z n).map (φ : K →ₗ[F] K) = descendedPluricanonicalSpace F k L x n := by
+  have hMapEq : (descendedPluricanonicalSpace F k L z n).map (φ : K →ₗ[F] K) = descendedPluricanonicalSpace F k L x n := by
     ext g
     simp only [Submodule.mem_map, LinearEquiv.coe_coe, hφ]
     constructor
@@ -120,14 +120,14 @@ theorem IsGoodReductionOver.exists_integral_section_basis (h : R.IsGoodReduction
       exact hg'
     · intro hg
       exact ⟨g / derivativeWrt F x z ^ n, (div_deriv_pow_mem_sections_iff hx hzt).2 hg, mul_div_cancel₀ _ hw⟩
-  let ψ := φ.ofSubmodules _ _ hMapEq12
+  let ψ := φ.ofSubmodules _ _ hMapEq
   have hr : finrank F (descendedPluricanonicalSpace F k L z n) = finrank F (descendedPluricanonicalSpace F k L x n) := ψ.finrank_eq
   let e := (e'.map ψ).reindex (finCongr hr)
   have he : ∀ a, (e a : K) / derivativeWrt F x z ^ n = e' ((finCongr hr).symm a) := fun a => by
     simp only [e, Basis.reindex_apply, Basis.map_apply, ψ, LinearEquiv.ofSubmodules_apply, hφ]
     exact mul_div_cancel_left₀ _ hw
   have ho : R.HasIndependentReductions fun a => algebraMap K L ((e a : K) / derivativeWrt F x z ^ n) := by
-    convert heBound2.comp (finCongr hr).symm.injective using 2 with a
+    convert hEquivSpec.comp (finCongr hr).symm.injective using 2 with a
     simp only [Function.comp_apply, he]
   exact ⟨e, ho, fun c => HasIndependentReductions.integral_sum_iff_coeff_mem (fun a => (e a).2) ho c⟩
 
@@ -138,16 +138,16 @@ theorem IsGoodReductionOver.span_reduced_integral_generators (h : R.IsGoodReduct
       ∃ c : ι → F, (∀ i, algebraMap F L (c i) ∈ R.W) ∧ f = ∑ i, c i • e i) :
     Submodule.span residueField6 (Set.range fun a => R.residueMap8 (algebraMap K L (e a / derivativeWrt F x z ^ n))) =
       pluricanonicalSpace residueField6 (R.residueMap8 (algebraMap K L z)) n := by
-  obtain ⟨sp, homogeneous_eq_span_variable_pow⟩ := h.is_good_reduction.exists_preserving_specialization
+  obtain ⟨sp, hSpSpec⟩ := h.is_good_reduction.exists_preserving_specialization
   have hzt := hz.transcendental_of_map F
   have hw : derivativeWrt F x z ^ n ≠ 0 := pow_ne_zero _ (hz.differential_x_functional_ne_zero hx)
-  rw [homogeneous_eq_span_variable_pow.residue_pluricanonical_eq_stage h.is_good_reduction hz n]
-  refine homogeneous_eq_span_variable_pow.reduced_span_eq_of_integral_generators h (D := (n : ℤ) • differentialDivisor k (algebraMap K L z))
+  rw [hSpSpec.residue_pluricanonical_eq_stage h.is_good_reduction hz n]
+  refine hSpSpec.reduced_span_eq_of_integral_generators h (D := (n : ℤ) • differentialDivisor k (algebraMap K L z))
     (E := descendedPluricanonicalSpace F k L z n) ?_ (span_regularFunctions_eq_pluricanonical k L hzt n) (fun i => ?_) (fun i => (he i).mem) ?_
   · have := two_genus_le_pluricanonical_degree hz.isSeparating hn hg
     omega
   · exact (div_deriv_pow_mem_sections_iff hx hzt).2 (he i).mem_sections
-  · intro f hf hResult3
+  · intro f hf hfCond
     have hf' : f * derivativeWrt F x z ^ n ∈ descendedPluricanonicalSpace F k L x n := by
       rw [← div_deriv_pow_mem_sections_iff hx hzt, mul_div_cancel_right₀ _ hw]
       exact hf

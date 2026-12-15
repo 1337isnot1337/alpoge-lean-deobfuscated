@@ -24,9 +24,9 @@ structure ShortGoodReductionModel {K : Type} [Field K] (val : Valuation K (WithZ
   a₃_eq : W.a₃ = 0
   valA4Le : val W.a₄ ≤ 1
   valA6Le : val W.a₆ ≤ 1
-  deltaEq : val W.Δ = 1
-  discr_quadratic_eq_roots : val (2 : K) = 1
-  residue_eq_upper_add_lower : val (3 : K) = 1
+  valDisc : val W.Δ = 1
+  valTwo : val (2 : K) = 1
+  hValThree3 : val (3 : K) = 1
 
 def reducesToInfinity {K : Type} [Field K] (val : Valuation K (WithZero (Multiplicative ℤ)))
     {W : WeierstrassCurve K} (T : W.toAffine.Point) : Prop :=

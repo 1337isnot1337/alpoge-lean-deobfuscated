@@ -57,9 +57,9 @@ def principalization2 : ControlledBlowupSequence S.ambientStructureMap (Scheme.H
 
 def blowupSequence : BlowupSequence2 S.ambient2 := S.principalization2.toBlowupSequence2
 
-abbrev residueCount : ℕ := S.blowupSequence.length
+abbrev length3 : ℕ := S.blowupSequence.length
 
-abbrev importedProjectiveLevelBound (i : ℕ) : Scheme.{u} := S.blowupSequence.modelOver i
+abbrev importedProjectiveLevelBound (i : ℕ) : Scheme.{u} := S.blowupSequence.obj2 i
 
 abbrev stepMap3 (i : ℕ) : S.importedProjectiveLevelBound (i + 1) ⟶ S.importedProjectiveLevelBound i := S.blowupSequence.stepMap2 i
 
@@ -228,7 +228,7 @@ private theorem exists_iso_kerSubscheme_of_closedImmersion {W V : Scheme.{u}} (f
       (le_of_eq hk.symm) ≫ f = (Scheme.Hom.ker f).subschemeι :=
     AlgebraicGeometry.IsClosedImmersion.lift_fac _ _ _
   have hm1 : CategoryTheory.Mono f := inferInstance
-  have hHalfBound : CategoryTheory.Mono (Scheme.Hom.ker f).subschemeι := inferInstance
+  have hMono : CategoryTheory.Mono (Scheme.Hom.ker f).subschemeι := inferInstance
   refine ⟨⟨AlgebraicGeometry.IsClosedImmersion.lift (Scheme.Hom.ker f).subschemeι f (le_of_eq hk),
       AlgebraicGeometry.IsClosedImmersion.lift f (Scheme.Hom.ker f).subschemeι (le_of_eq hk.symm),
       ?_, ?_⟩, hα⟩
@@ -266,16 +266,16 @@ theorem totalTower_map_succ (i : ℕ) :
   rfl
 
 def totalStepsAreBlowups : Prop :=
-  ∀ i, i < S.residueCount → isBlowup (S.totalTower.map (homOfLE (Nat.le_succ i)).op) (S.totalCenter i)
+  ∀ i, i < S.length3 → isBlowup (S.totalTower.map (homOfLE (Nat.le_succ i)).op) (S.totalCenter i)
 
 def inducedSequence (h : S.totalStepsAreBlowups) : BlowupSequence2 Y where
-  length := S.residueCount
+  length := S.length3
   expTower := S.totalTower
   isoZero := S.totalStageZeroIso
   center := S.totalCenter
   stepSpec := h
 
-@[simp] theorem inducedSequence_length (h : S.totalStepsAreBlowups) : (S.inducedSequence h).length = S.residueCount := rfl
+@[simp] theorem inducedSequence_length (h : S.totalStepsAreBlowups) : (S.inducedSequence h).length = S.length3 := rfl
 
 @[simp] theorem inducedSequence_tower (h : S.totalStepsAreBlowups) : (S.inducedSequence h).expTower = S.totalTower := rfl
 

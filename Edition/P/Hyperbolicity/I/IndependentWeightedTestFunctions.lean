@@ -45,12 +45,12 @@ private lemma contDiff_log_one_add_sq_norm : ContDiff ℝ ∞ (fun ξ : ComplexV
 private lemma levi_form_const_mul2 {f : ComplexVec n → ℝ} (hf : ContDiff ℝ ∞ f) (c : ℝ) (y v : ComplexVec n) :
     leviForm2 (fun x => c * f x) y v = c * leviForm2 f y v := by
   have hd : Differentiable ℝ f := hf.differentiable (by simp)
-  have hDegreeLe : Differentiable ℝ (fderiv ℝ f) :=
+  have hDiffFderiv : Differentiable ℝ (fderiv ℝ f) :=
     (hf.fderiv_right (m := 1) (by simp)).differentiable (by simp)
   have h1 : fderiv ℝ (fun x => c * f x) = fun x => c • fderiv ℝ f x :=
     funext fun x => fderiv_const_smul (hd x) c
   have h2 : fderiv ℝ (fun x => c • fderiv ℝ f x) y = c • fderiv ℝ (fderiv ℝ f) y :=
-    fderiv_const_smul (hDegreeLe y) c
+    fderiv_const_smul (hDiffFderiv y) c
   unfold leviForm2
   rw [h1, h2]
   simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
@@ -69,14 +69,14 @@ private lemma graph_weight_condition_pos_mul {Z : PeriodRepresentation n} {w : C
     exact ⟨m * b, hb.mono fun z hz => mul_le_mul_of_nonneg_left hz hm.le⟩
   · obtain ⟨r, hr, c, hc, hT⟩ := hLocalBound29 y hy
     have hψ' : ContDiff ℝ ∞ (fun x => m⁻¹ * ψ x) := contDiff_const.mul hψ
-    have hMaximal : IsLocalMax ((fun ξ => w (ξ, t ξ)) - fun x => m⁻¹ * ψ x) y := by
+    have hLocalMax : IsLocalMax ((fun ξ => w (ξ, t ξ)) - fun x => m⁻¹ * ψ x) y := by
       filter_upwards [hmax] with z hz
       simp only [Pi.sub_apply] at hz ⊢
       have e : ∀ x, w (x, t x) - m⁻¹ * ψ x = m⁻¹ * (m * w (x, t x) - ψ x) := fun x => by
         field_simp
       rw [e, e]
       exact mul_le_mul_of_nonneg_left hz (inv_nonneg.mpr hm.le)
-    have hD := hT y (mem_ball_self hr) _ hψ' hMaximal
+    have hD := hT y (mem_ball_self hr) _ hψ' hLocalMax
     have h2 : ContDiffAt ℝ 2 (fun x => m⁻¹ * ψ x) y := (hψ'.of_le (by simp)).contDiffAt
     have h0 := ((hL n _ y c hc h2 hD).1 v).1
     rw [levi_form_const_mul2 hψ] at h0
@@ -89,19 +89,19 @@ private lemma exists_ball_with_graph_weight_bounds {Z : PeriodRepresentation n} 
   obtain ⟨hW, hLocalBound29⟩ := hw U t hU
   obtain ⟨r₁, hr₁, c, hc, hT⟩ := hLocalBound29 y hy
   obtain ⟨b, hb⟩ := hW.2 y hy
-  have hInd2 : ∀ᶠ z in 𝓝 y, w (z, t z) < w (y, t y) + 1 := by
+  have hEventuallyLt : ∀ᶠ z in 𝓝 y, w (z, t z) < w (y, t y) + 1 := by
     have := hW.1 y hy (w (y, t y) + 1) (by linarith)
     rwa [nhdsWithin_eq_nhds.mpr (hU.1.mem_nhds hy)] at this
-  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp (hb.and (hInd2.and (hU.1.mem_nhds hy)))
+  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp (hb.and (hEventuallyLt.and (hU.1.mem_nhds hy)))
   set r := min ε r₁ / 2 with hr
   have hr0 : 0 < r := by positivity
   have hrε : r < ε := by have := min_le_left ε r₁; linarith
-  have hRLe12 : r ≤ r₁ := by have := min_le_right ε r₁; linarith
+  have hrLe : r ≤ r₁ := by have := min_le_right ε r₁; linarith
   have hsub : closedBall y r ⊆ ball y ε := closedBall_subset_ball hrε
-  have hBasicOpenLe : ball y r ⊆ U := fun z hz => (hball (hsub (ball_subset_closedBall hz))).2.2
+  have hBallSub : ball y r ⊆ U := fun z hz => (hball (hsub (ball_subset_closedBall hz))).2.2
   refine ⟨r, hr0, max |b| (|w (y, t y)| + 1), c, hc, fun z hz => (hball (hsub hz)).2.2,
-    ⟨hW.1.mono hBasicOpenLe, fun z hz => hW.2 z (hBasicOpenLe hz)⟩, fun ξ hξ => ?_,
-    fun z hz ψ hψ hmax => hT z (ball_subset_ball hRLe12 hz) ψ hψ hmax⟩
+    ⟨hW.1.mono hBallSub, fun z hz => hW.2 z (hBallSub hz)⟩, fun ξ hξ => ?_,
+    fun z hz ψ hψ hmax => hT z (ball_subset_ball hrLe hz) ψ hψ hmax⟩
   obtain ⟨h1, h2, -⟩ := hball (hsub (ball_subset_closedBall hξ))
   refine abs_le.mpr ⟨?_, ?_⟩
   · have := neg_abs_le b
@@ -128,10 +128,10 @@ private lemma exists_independent_of_escape_span {V : Type*} [AddCommGroup V] [Mo
     (S : Set V) (k : ℕ)
     (h : ∀ d < k, ∀ b : Fin d → V, (∀ j, b j ∈ S) → ∃ s ∈ S, s ∉ Submodule.span ℂ (range b)) :
     ∃ v : Fin k → V, (∀ i, v i ∈ S) ∧ LinearIndependent ℂ v := by
-  obtain ⟨b, hUniform, hSpan, hli⟩ := exists_linearIndependent ℂ S
+  obtain ⟨b, hbSub, hSpan, hli⟩ := exists_linearIndependent ℂ S
   suffices he : Nonempty (Fin k ↪ b) by
     obtain ⟨e⟩ := he
-    exact ⟨fun i => (e i : V), fun i => hUniform (e i).2, hli.comp e e.injective⟩
+    exact ⟨fun i => (e i : V), fun i => hbSub (e i).2, hli.comp e e.injective⟩
   by_contra hNonzero
   have hfin : b.Finite := by
     by_contra hinf
@@ -141,7 +141,7 @@ private lemma exists_independent_of_escape_span {V : Type*} [AddCommGroup V] [Mo
   have hlt : Fintype.card b < k := by
     by_contra hle
     exact hNonzero ⟨(Fin.castLEEmb (not_lt.mp hle)).trans (Fintype.equivFin b).symm.toEmbedding⟩
-  obtain ⟨s, hs, hns⟩ := h _ hlt (fun j => ((Fintype.equivFin b).symm j : V)) (fun j => hUniform (Subtype.prop _))
+  obtain ⟨s, hs, hns⟩ := h _ hlt (fun j => ((Fintype.equivFin b).symm j : V)) (fun j => hbSub (Subtype.prop _))
   apply hns
   have hr : range (fun j => ((Fintype.equivFin b).symm j : V)) = b := by
     ext x
@@ -159,8 +159,8 @@ private lemma exists_nonzero_left_kernel_of_lt {d k : ℕ} (hdk : d < k) (A : Fi
     { toFun := fun c j => ∑ i, c i * A i j
       map_add' := fun c c' => by ext j; simp [add_mul, Finset.sum_add_distrib]
       map_smul' := fun a c => by ext j; simp [Finset.mul_sum, mul_assoc] }
-  have hKer : LinearMap.ker f ≠ ⊥ := LinearMap.ker_ne_bot_of_finrank_lt (by simpa using hdk)
-  obtain ⟨c, hc, hc0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hKer
+  have hKerNeBot : LinearMap.ker f ≠ ⊥ := LinearMap.ker_ne_bot_of_finrank_lt (by simpa using hdk)
+  obtain ⟨c, hc, hc0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hKerNeBot
   exact ⟨c, hc0, fun j => congrFun (LinearMap.mem_ker.mp hc) j⟩
 
 private lemma lintegral_sq_le_sub_of_orthogonal {X : Type*} [MeasurableSpace X] {μ : Measure X}
@@ -169,7 +169,7 @@ private lemma lintegral_sq_le_sub_of_orthogonal {X : Type*} [MeasurableSpace X] 
     (h0 : ∫ x, g x * starRingEnd ℂ (r x) ∂μ = 0) :
     ∫⁻ x, ENNReal.ofReal (‖g x‖ ^ 2) ∂μ ≤ ∫⁻ x, ENNReal.ofReal (‖g x - r x‖ ^ 2) ∂μ := by
   have hK : ∀ᵐ x ∂μ, ‖g x‖ ≤ K ∧ ‖r x‖ ≤ K := hGBound12.and hrBound
-  have isSet_image : Integrable (fun x => ‖g x‖ ^ 2) μ :=
+  have hgSqInt : Integrable (fun x => ‖g x‖ ^ 2) μ :=
     Integrable.of_bound (hg.norm.pow 2) (K ^ 2) (hGBound12.mono fun x hx => by
       rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
       exact pow_le_pow_left₀ (norm_nonneg _) hx 2)
@@ -177,7 +177,7 @@ private lemma lintegral_sq_le_sub_of_orthogonal {X : Type*} [MeasurableSpace X] 
     Integrable.of_bound (hr.norm.pow 2) (K ^ 2) (hrBound.mono fun x hx => by
       rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
       exact pow_le_pow_left₀ (norm_nonneg _) hx 2)
-  have hIntMul2 : Integrable (fun x => g x * starRingEnd ℂ (r x)) μ :=
+  have hProdInt : Integrable (fun x => g x * starRingEnd ℂ (r x)) μ :=
     Integrable.of_bound (hg.mul hr.star) (K * K) (hK.mono fun x hx => by
       rw [norm_mul, RCLike.norm_conj]
       exact mul_le_mul hx.1 hx.2 (norm_nonneg _) ((norm_nonneg _).trans hx.1))
@@ -185,19 +185,19 @@ private lemma lintegral_sq_le_sub_of_orthogonal {X : Type*} [MeasurableSpace X] 
     intro x
     rw [← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq,
       Complex.normSq_sub]
-  have hIntRe : Integrable (fun x => (g x * starRingEnd ℂ (r x)).re) μ := hIntMul2.re
-  have hTailBound : ∫ x, (g x * starRingEnd ℂ (r x)).re ∂μ = 0 := by
-    exact (integral_re hIntMul2).trans (by rw [h0]; simp)
-  have hIntSqDiff : Integrable (fun x => ‖g x - r x‖ ^ 2) μ := by
+  have hReInt : Integrable (fun x => (g x * starRingEnd ℂ (r x)).re) μ := hProdInt.re
+  have hReIntZero : ∫ x, (g x * starRingEnd ℂ (r x)).re ∂μ = 0 := by
+    exact (integral_re hProdInt).trans (by rw [h0]; simp)
+  have hDiffSqInt : Integrable (fun x => ‖g x - r x‖ ^ 2) μ := by
     simp_rw [hExpand22]
-    exact (isSet_image.add ir).sub (hIntRe.const_mul 2)
+    exact (hgSqInt.add ir).sub (hReInt.const_mul 2)
   have hint : ∫ x, ‖g x - r x‖ ^ 2 ∂μ = ∫ x, ‖g x‖ ^ 2 ∂μ + ∫ x, ‖r x‖ ^ 2 ∂μ := by
-    have hIntSqSum : Integrable (fun x => ‖g x‖ ^ 2 + ‖r x‖ ^ 2) μ := isSet_image.add ir
+    have hSumSqInt : Integrable (fun x => ‖g x‖ ^ 2 + ‖r x‖ ^ 2) μ := hgSqInt.add ir
     simp_rw [hExpand22]
-    rw [integral_sub hIntSqSum (hIntRe.const_mul 2), integral_add isSet_image ir, integral_const_mul, hTailBound]
+    rw [integral_sub hSumSqInt (hReInt.const_mul 2), integral_add hgSqInt ir, integral_const_mul, hReIntZero]
     ring
-  rw [← ofReal_integral_eq_lintegral_ofReal isSet_image (Eventually.of_forall fun x => by positivity),
-    ← ofReal_integral_eq_lintegral_ofReal hIntSqDiff (Eventually.of_forall fun x => by positivity), hint]
+  rw [← ofReal_integral_eq_lintegral_ofReal hgSqInt (Eventually.of_forall fun x => by positivity),
+    ← ofReal_integral_eq_lintegral_ofReal hDiffSqInt (Eventually.of_forall fun x => by positivity), hint]
   exact ENNReal.ofReal_le_ofReal (le_add_of_nonneg_right (integral_nonneg fun x => by positivity))
 
 private lemma mass_eq_lintegral_withDensity {B : Set (ComplexVec n)} {φ f : ComplexVec n → ℝ}
@@ -268,7 +268,7 @@ private lemma disjoint_test_sum_mass_identities {B : Set (ComplexVec n)} {k : �
     exact Set.disjoint_left.mp (hd hij) hc.1 hc.2
   have hdiff : ∀ i ξ, DifferentiableAt ℝ (g i) ξ := fun i ξ =>
     ((hg i).1.differentiable (by simp)) ξ
-  have hLinear6 : ∀ ξ v, wirtingerDbar (fun z => ∑ i, c i * g i z) ξ v = ∑ i, c i * wirtingerDbar (g i) ξ v := by
+  have hDbarLinear : ∀ ξ v, wirtingerDbar (fun z => ∑ i, c i * g i z) ξ v = ∑ i, c i * wirtingerDbar (g i) ξ v := by
     intro ξ v
     have hf : fderiv ℝ (fun z => ∑ i, c i * g i z) ξ = ∑ i, c i • fderiv ℝ (g i) ξ := by
       rw [fderiv_fun_sum fun i _ => (hdiff i ξ).const_mul (c i)]
@@ -277,11 +277,11 @@ private lemma disjoint_test_sum_mass_identities {B : Set (ComplexVec n)} {k : �
       Pi.smul_apply, smul_eq_mul, Finset.mul_sum, Finset.sum_div, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
     ring
-  have hSupportZero2 : ∀ i ξ v, ξ ∉ tsupport (g i) → wirtingerDbar (g i) ξ v = 0 := by
+  have hDbarOutside : ∀ i ξ v, ξ ∉ tsupport (g i) → wirtingerDbar (g i) ξ v = 0 := by
     intro i ξ v hξ
     simp [wirtingerDbar, fderiv_of_notMem_tsupport ℝ hξ]
   have hcont : ∀ i, Continuous (g i) := fun i => (hg i).1.continuous
-  have hCont : ∀ i v, Continuous fun ξ => wirtingerDbar (g i) ξ v := by
+  have hDbarCont : ∀ i v, Continuous fun ξ => wirtingerDbar (g i) ξ v := by
     intro i v
     have h1 : Continuous (fderiv ℝ (g i)) := (hg i).1.continuous_fderiv (by simp)
     unfold wirtingerDbar
@@ -307,169 +307,169 @@ private lemma disjoint_test_sum_mass_identities {B : Set (ComplexVec n)} {k : �
   · have hFunEq8 : (fun ξ => normSq2 fun j => wirtingerDbar (fun z => ∑ i, c i * g i z) ξ (restrictToVar j)) =
         fun ξ => ∑ i, ‖c i‖ ^ 2 * normSq2 fun j => wirtingerDbar (g i) ξ (restrictToVar j) := by
       funext ξ
-      simp only [normSq2, hLinear6, Finset.mul_sum]
+      simp only [normSq2, hDbarLinear, Finset.mul_sum]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [norm_sum_sq_of_pairwise_zero]
       · simp [mul_pow]
       · intro i i' hii
         rcases hout ξ i i' hii with h | h
-        · exact Or.inl (by simp [hSupportZero2 i ξ _ h])
-        · exact Or.inr (by simp [hSupportZero2 i' ξ _ h])
-    have hComparison5 : ∀ i, Continuous fun ξ => normSq2 fun j => wirtingerDbar (g i) ξ (restrictToVar j) := fun i => by
+        · exact Or.inl (by simp [hDbarOutside i ξ _ h])
+        · exact Or.inr (by simp [hDbarOutside i' ξ _ h])
+    have hNormCont : ∀ i, Continuous fun ξ => normSq2 fun j => wirtingerDbar (g i) ξ (restrictToVar j) := fun i => by
       unfold normSq2
-      exact continuous_finsetSum _ fun j _ => (hCont i _).norm.pow 2
-    have hnNonneg : ∀ i ξ, 0 ≤ normSq2 fun j => wirtingerDbar (g i) ξ (restrictToVar j) := fun i ξ => by
+      exact continuous_finsetSum _ fun j _ => (hDbarCont i _).norm.pow 2
+    have hNormNonneg : ∀ i ξ, 0 ≤ normSq2 fun j => wirtingerDbar (g i) ξ (restrictToVar j) := fun i ξ => by
       unfold normSq2
       positivity
     rw [hFunEq8, mass_sum_nonneg_mul (fun i ξ => normSq2 fun j => wirtingerDbar (g i) ξ (restrictToVar j)) (fun i => ‖c i‖ ^ 2) hφ
-      (fun i => sq_nonneg _) hnNonneg hComparison5]
+      (fun i => sq_nonneg _) hNormNonneg hNormCont]
 
 theorem weighted_independence_step : JointComparisonStep := by
-  intro hL hAux8 hTop2 hS hCAux4 n Z w hn hw
-  obtain ⟨a, ha⟩ := hCAux4 n Z
+  intro hL hAux hWeightExists hS hConstExists n Z w hn hw
+  obtain ⟨a, ha⟩ := hConstExists n Z
   refine ⟨a, fun C => ?_⟩
   obtain ⟨U, t, y, hU, hy⟩ := exists_nonempty_period_chart hS Z
-  obtain ⟨r, hr, b, c, hc, hUAux2, hwr, hSumBound, hdr⟩ := exists_ball_with_graph_weight_bounds hw hU hy
-  obtain ⟨BoundedFrobeniusPrime, hL2Estimate⟩ := ha U t y r hU hUAux2
-  obtain ⟨τ, hτ, hEventually46⟩ := hTop2 n y r (fun ξ => w (ξ, t ξ)) (fun ξ => Real.log (1 + normSq2 ξ))
-    contDiff_log_one_add_sq_norm (hAux8 n y r b c _ hn hr hc hwr hSumBound hdr) (C + 2 * BoundedFrobeniusPrime)
+  obtain ⟨r, hr, b, c, hc, hBallInU, hwr, hWeightBound, hdr⟩ := exists_ball_with_graph_weight_bounds hw hU hy
+  obtain ⟨hExistence, hL2Estimate⟩ := ha U t y r hU hBallInU
+  obtain ⟨τ, hτ, hEventually46⟩ := hWeightExists n y r (fun ξ => w (ξ, t ξ)) (fun ξ => Real.log (1 + normSq2 ξ))
+    contDiff_log_one_add_sq_norm (hAux n y r b c _ hn hr hc hwr hWeightBound hdr) (C + 2 * hExistence)
   refine ⟨τ, hτ, ?_⟩
   filter_upwards [hEventually46, eventually_ge_atTop 1] with m hExistsData hm1
   obtain ⟨k, g, hk, hgt, hgd, hgm⟩ := hExistsData
   have hm : (0 : ℝ) < m := by exact_mod_cast hm1
-  have hTau3 : 0 < τ * m := mul_pos hτ.1 hm
+  have hTauMPos : 0 < τ * m := mul_pos hτ.1 hm
   set φ : ComplexVec n → ℝ := fun ξ => m * w (ξ, t ξ) + τ * m * Real.log (1 + normSq2 ξ) with hφ
-  have hPhiEq13 : (m : ℝ) • ((fun ξ => w (ξ, t ξ)) + τ • fun ξ => Real.log (1 + normSq2 ξ)) = φ := by
+  have hPhiEq : (m : ℝ) • ((fun ξ => w (ξ, t ξ)) + τ • fun ξ => Real.log (1 + normSq2 ξ)) = φ := by
     funext ξ; simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, hφ]; ring
-  simp only [hPhiEq13] at hgm
-  have hPhiAux5 : AEMeasurable φ (volume.restrict (ball y r)) :=
+  simp only [hPhiEq] at hgm
+  have hPhiMeas : AEMeasurable φ (volume.restrict (ball y r)) :=
     ((aemeasurable_of_upperSemicontinuousOn isOpen_ball hwr.1).const_mul _).add
       (contDiff_log_one_add_sq_norm.continuous.aemeasurable.const_mul _)
-  have hPhiBasis : ∀ ξ ∈ ball y r, -(m * b) ≤ φ ξ := by
+  have hPhiLower : ∀ ξ ∈ ball y r, -(m * b) ≤ φ ξ := by
     intro ξ hξ
-    have h1 := (abs_le.mp (hSumBound ξ hξ)).1
+    have h1 := (abs_le.mp (hWeightBound ξ hξ)).1
     have h0 : 0 ≤ normSq2 ξ := Finset.sum_nonneg fun i _ => by positivity
-    have h2 : 0 ≤ τ * m * Real.log (1 + normSq2 ξ) := mul_nonneg hTau3.le (Real.log_nonneg (by linarith))
+    have h2 : 0 ≤ τ * m * Real.log (1 + normSq2 ξ) := mul_nonneg hTauMPos.le (Real.log_nonneg (by linarith))
     simp only [hφ]; nlinarith
   set μ := (volume.restrict (ball y r)).withDensity fun ξ => ENNReal.ofReal (Real.exp (-φ ξ)) with hμ
-  have : IsFiniteMeasure μ := finite_weighted_ball_of_lower_bound hPhiBasis
+  have : IsFiniteMeasure μ := finite_weighted_ball_of_lower_bound hPhiLower
   have hac : μ ≪ volume.restrict (ball y r) := withDensity_absolutelyContinuous _ _
   have hint : ∀ f : ComplexVec n → ℂ, ContinuousOn f (ball y r) → (∃ K, ∀ ξ ∈ ball y r, ‖f ξ‖ ≤ K) →
       Integrable f μ := by
     rintro f hf ⟨K, hK⟩
     exact Integrable.of_bound ((hf.aestronglyMeasurable measurableSet_ball).mono_ac hac) K
       (hac.ae_le (ae_restrict_of_forall_mem measurableSet_ball hK))
-  have hball : ball y r ⊆ U := ball_subset_closedBall.trans hUAux2
-  have hMinBound : ∀ h, Z.isHolomorphicOnBranches h → ContinuousOn (fun ξ => h (ξ, t ξ)) (ball y r) ∧
+  have hball : ball y r ⊆ U := ball_subset_closedBall.trans hBallInU
+  have hRestrict : ∀ h, Z.isHolomorphicOnBranches h → ContinuousOn (fun ξ => h (ξ, t ξ)) (ball y r) ∧
       ∃ K, ∀ ξ ∈ ball y r, ‖h (ξ, t ξ)‖ ≤ K := by
     intro h hh
-    obtain ⟨K, hK⟩ := (isCompact_closedBall y r).exists_bound_of_continuousOn ((hh U t hU).continuousOn.mono hUAux2)
+    obtain ⟨K, hK⟩ := (isCompact_closedBall y r).exists_bound_of_continuousOn ((hh U t hU).continuousOn.mono hBallInU)
     exact ⟨(hh U t hU).continuousOn.mono hball, K, fun ξ hξ => hK ξ (ball_subset_closedBall hξ)⟩
-  have hSign5 : ∀ i, Continuous (g i) := fun i => (hgt i).1.1.continuous
-  have hgb : ∀ i, ∃ K, ∀ ξ, ‖g i ξ‖ ≤ K := fun i => (hSign5 i).bounded_above_of_compact_support (hgt i).1.2.1
+  have hgCont : ∀ i, Continuous (g i) := fun i => (hgt i).1.1.continuous
+  have hgb : ∀ i, ∃ K, ∀ ξ, ‖g i ξ‖ ≤ K := fun i => (hgCont i).bounded_above_of_compact_support (hgt i).1.2.1
   set P : (ComplexVec n × ℂ → ℂ) → Prop := fun h => Z.isHolomorphicOnBranches h ∧
     Z.hasUniformWeightedMassBound a (fun p => m * w p + τ * m * Real.log (1 + normSq2 p.1)) h with hP
   let res : (ComplexVec n × ℂ → ℂ) → (Z.periodPoints2 → ℂ) := fun h p => h p
   have key : ∀ d < k, ∀ v : Fin d → (Z.periodPoints2 → ℂ), (∀ j, v j ∈ res '' {h | P h}) →
       ∃ s ∈ res '' {h | P h}, s ∉ Submodule.span ℂ (range v) := by
-    intro d hdk v hWitness
-    choose h' hh' hv' using hWitness
-    have hProdBound : ∀ i j, Integrable (fun ξ => g i ξ * starRingEnd ℂ (h' j (ξ, t ξ))) μ := by
+    intro d hdk v hExistsH
+    choose h' hh' hv' using hExistsH
+    have hPairInt : ∀ i j, Integrable (fun ξ => g i ξ * starRingEnd ℂ (h' j (ξ, t ξ))) μ := by
       intro i j
       obtain ⟨K1, hK1⟩ := hgb i
-      obtain ⟨hcj, K2, hK2⟩ := hMinBound (h' j) (hh' j).1
-      refine hint _ ((hSign5 i).continuousOn.mul (Complex.continuous_conj.comp_continuousOn hcj)) ⟨K1 * K2, ?_⟩
+      obtain ⟨hcj, K2, hK2⟩ := hRestrict (h' j) (hh' j).1
+      refine hint _ ((hgCont i).continuousOn.mul (Complex.continuous_conj.comp_continuousOn hcj)) ⟨K1 * K2, ?_⟩
       intro ξ hξ
       rw [norm_mul, Complex.norm_conj]
       exact mul_le_mul (hK1 ξ) (hK2 ξ hξ) (norm_nonneg _) ((norm_nonneg _).trans (hK1 ξ))
-    obtain ⟨cf, hBoundAux7, hcf⟩ := exists_nonzero_left_kernel_of_lt hdk
+    obtain ⟨cf, hcfNe, hcf⟩ := exists_nonzero_left_kernel_of_lt hdk
       (fun i j => ∫ ξ, g i ξ * starRingEnd ℂ (h' j (ξ, t ξ)) ∂μ)
-    obtain ⟨hGAux4, hGAux2, hG2⟩ := disjoint_test_sum_mass_identities hPhiAux5 (fun i => (hgt i).1) hgd cf
+    obtain ⟨hGProps, hGOrth, hGNe⟩ := disjoint_test_sum_mass_identities hPhiMeas (fun i => (hgt i).1) hgd cf
     set G : ComplexVec n → ℂ := fun ξ => ∑ i, cf i * g i ξ with hG
-    obtain ⟨h0, hhNonneg2, hErrNonneg, hest⟩ := hL2Estimate (fun p => (m : ℝ) * w p) (τ * m) G
-      (graph_weight_condition_pos_mul hL hw hm) hTau3 hGAux4
-    refine ⟨res h0, ⟨h0, ⟨hhNonneg2, hErrNonneg⟩, rfl⟩, fun hmem => ?_⟩
+    obtain ⟨h0, hh0Mem, hh0L2, hest⟩ := hL2Estimate (fun p => (m : ℝ) * w p) (τ * m) G
+      (graph_weight_condition_pos_mul hL hw hm) hTauMPos hGProps
+    refine ⟨res h0, ⟨h0, ⟨hh0Mem, hh0L2⟩, rfl⟩, fun hmem => ?_⟩
     obtain ⟨e, he⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp hmem
     simp only [← hv'] at he
-    have hComposite : ∀ ξ ∈ ball y r, h0 (ξ, t ξ) = ∑ j, e j * h' j (ξ, t ξ) := by
+    have hh0Expand : ∀ ξ ∈ ball y r, h0 (ξ, t ξ) = ∑ j, e j * h' j (ξ, t ξ) := by
       intro ξ hξ
       have hp : (ξ, t ξ) ∈ Z.periodPoints2 := hU.2.2 ξ (hball hξ)
       have := congrFun he ⟨_, hp⟩
       simpa [res] using this.symm
-    have hPairing : ∫ ξ, G ξ * starRingEnd ℂ (h0 (ξ, t ξ)) ∂μ = 0 := by
+    have hOrthogonal : ∫ ξ, G ξ * starRingEnd ℂ (h0 (ξ, t ξ)) ∂μ = 0 := by
       have hae : (fun ξ => G ξ * starRingEnd ℂ (h0 (ξ, t ξ))) =ᵐ[μ]
           fun ξ => ∑ j, starRingEnd ℂ (e j) * ∑ i, cf i * (g i ξ * starRingEnd ℂ (h' j (ξ, t ξ))) := by
         refine hac.ae_le (ae_restrict_of_forall_mem measurableSet_ball fun ξ hξ => ?_)
-        simp only [hG, hComposite ξ hξ, map_sum, map_mul, Finset.sum_mul, Finset.mul_sum]
+        simp only [hG, hh0Expand ξ hξ, map_sum, map_mul, Finset.sum_mul, Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro j _
         apply Finset.sum_congr rfl
         intro i _
         ring
       rw [integral_congr_ae hae, integral_finsetSum _ fun j _ =>
-        (integrable_finsetSum _ fun i _ => (hProdBound i j).const_mul _).const_mul _]
+        (integrable_finsetSum _ fun i _ => (hPairInt i j).const_mul _).const_mul _]
       refine Finset.sum_eq_zero fun j _ => ?_
-      rw [integral_const_mul, integral_finsetSum _ fun i _ => (hProdBound i j).const_mul _]
+      rw [integral_const_mul, integral_finsetSum _ fun i _ => (hPairInt i j).const_mul _]
       simp only [integral_const_mul]
       rw [hcf j, mul_zero]
-    obtain ⟨hZeroBound5, K0, hK0⟩ := hMinBound h0 hhNonneg2
-    obtain ⟨GenericFilterBasicFacts, hKG⟩ := hGAux4.1.continuous.bounded_above_of_compact_support hGAux4.2.1
-    have hMain14 := lintegral_sq_le_sub_of_orthogonal (μ := μ) (K := max GenericFilterBasicFacts K0)
-      hGAux4.1.continuous.aestronglyMeasurable ((hZeroBound5.aestronglyMeasurable measurableSet_ball).mono_ac hac)
+    obtain ⟨hh0Bdd, K0, hK0⟩ := hRestrict h0 hh0Mem
+    obtain ⟨boundG, hKG⟩ := hGProps.1.continuous.bounded_above_of_compact_support hGProps.2.1
+    have hMassBound := lintegral_sq_le_sub_of_orthogonal (μ := μ) (K := max boundG K0)
+      hGProps.1.continuous.aestronglyMeasurable ((hh0Bdd.aestronglyMeasurable measurableSet_ball).mono_ac hac)
       (Eventually.of_forall fun ξ => (hKG ξ).trans (le_max_left _ _))
       (hac.ae_le (ae_restrict_of_forall_mem measurableSet_ball fun ξ hξ =>
-        (hK0 ξ hξ).trans (le_max_right _ _))) hPairing
-    have hAEMeasurable : AEMeasurable (fun ξ => ‖G ξ‖ ^ 2) (volume.restrict (ball y r)) :=
-      (hGAux4.1.continuous.norm.pow 2).aemeasurable
-    have hMassLe3 : mass2 (ball y r) (fun ξ => ‖G ξ‖ ^ 2) φ ≤
+        (hK0 ξ hξ).trans (le_max_right _ _))) hOrthogonal
+    have hNormSqMeas : AEMeasurable (fun ξ => ‖G ξ‖ ^ 2) (volume.restrict (ball y r)) :=
+      (hGProps.1.continuous.norm.pow 2).aemeasurable
+    have hMassLe : mass2 (ball y r) (fun ξ => ‖G ξ‖ ^ 2) φ ≤
         mass2 (ball y r) (fun ξ => ‖G ξ - h0 (ξ, t ξ)‖ ^ 2) φ := by
-      rw [mass_eq_lintegral_withDensity hPhiAux5 hAEMeasurable (fun _ => by positivity),
-        mass_eq_lintegral_withDensity hPhiAux5 (f := fun ξ => ‖G ξ - h0 (ξ, t ξ)‖ ^ 2)
-          (((hGAux4.1.continuous.continuousOn.sub hZeroBound5).norm.pow 2).aestronglyMeasurable
+      rw [mass_eq_lintegral_withDensity hPhiMeas hNormSqMeas (fun _ => by positivity),
+        mass_eq_lintegral_withDensity hPhiMeas (f := fun ξ => ‖G ξ - h0 (ξ, t ξ)‖ ^ 2)
+          (((hGProps.1.continuous.continuousOn.sub hh0Bdd).norm.pow 2).aestronglyMeasurable
             measurableSet_ball).aemeasurable (fun _ => by positivity)]
-      exact hMain14
-    have hMassBound4 : ENNReal.ofReal (τ * m) * mass2 (ball y r) (fun ξ => ‖G ξ - h0 (ξ, t ξ)‖ ^ 2) φ ≤
-        BoundedFrobeniusPrime * mass2 (ball y r) (fun ξ => normSq2 fun j => wirtingerDbar G ξ (restrictToVar j)) φ := hest
-    have hpk : ((C + 2 * BoundedFrobeniusPrime : NNReal) : ENNReal) * mass2 (ball y r) (fun ξ => normSq2 fun j => wirtingerDbar G ξ (restrictToVar j)) φ ≤
+      exact hMassBound
+    have hWeightedLe : ENNReal.ofReal (τ * m) * mass2 (ball y r) (fun ξ => ‖G ξ - h0 (ξ, t ξ)‖ ^ 2) φ ≤
+        hExistence * mass2 (ball y r) (fun ξ => normSq2 fun j => wirtingerDbar G ξ (restrictToVar j)) φ := hest
+    have hpk : ((C + 2 * hExistence : NNReal) : ENNReal) * mass2 (ball y r) (fun ξ => normSq2 fun j => wirtingerDbar G ξ (restrictToVar j)) φ ≤
         ENNReal.ofReal (τ * m) * mass2 (ball y r) (fun ξ => ‖G ξ‖ ^ 2) φ := by
-      rw [hG2, hGAux2, Finset.mul_sum, Finset.mul_sum]
+      rw [hGNe, hGOrth, Finset.mul_sum, Finset.mul_sum]
       refine Finset.sum_le_sum fun i _ => ?_
       rw [mul_left_comm, mul_left_comm (ENNReal.ofReal (τ * m))]
       exact mul_le_mul_of_nonneg_left (hgm i).le (by positivity)
-    obtain ⟨i0, hiBound3⟩ := Function.ne_iff.mp hBoundAux7
-    have hMassNe : mass2 (ball y r) (fun ξ => ‖G ξ‖ ^ 2) φ ≠ 0 := by
-      rw [hGAux2]
+    obtain ⟨i0, hi0Ne⟩ := Function.ne_iff.mp hcfNe
+    have hMassNeZero : mass2 (ball y r) (fun ξ => ‖G ξ‖ ^ 2) φ ≠ 0 := by
+      rw [hGOrth]
       refine ne_of_gt (lt_of_lt_of_le ?_ (Finset.single_le_sum (fun _ _ => by positivity) (Finset.mem_univ i0)))
-      refine ENNReal.mul_pos (by simpa using hiBound3) fun h => ?_
+      refine ENNReal.mul_pos (by simpa using hi0Ne) fun h => ?_
       have := (hgm i0)
       rw [h, mul_zero] at this
       exact (ENNReal.not_lt_zero this)
     have hMassNeTop : mass2 (ball y r) (fun ξ => ‖G ξ‖ ^ 2) φ ≠ ⊤ := by
-      rw [mass_eq_lintegral_withDensity hPhiAux5 hAEMeasurable (fun _ => by positivity)]
+      rw [mass_eq_lintegral_withDensity hPhiMeas hNormSqMeas (fun _ => by positivity)]
       refine ne_of_lt (lt_of_le_of_lt (lintegral_mono fun ξ => ENNReal.ofReal_le_ofReal
         (pow_le_pow_left₀ (norm_nonneg _) (hKG ξ) 2)) ?_)
       rw [lintegral_const]
       exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top μ univ)
     set x := ENNReal.ofReal (τ * m) * mass2 (ball y r) (fun ξ => ‖G ξ‖ ^ 2) φ with hx
-    have hx0 : x ≠ 0 := mul_ne_zero (by simpa using hTau3) hMassNe
-    have hAdjoinTop6 : x ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top hMassNeTop
+    have hx0 : x ≠ 0 := mul_ne_zero (by simpa using hTauMPos) hMassNeZero
+    have hxNeTop : x ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top hMassNeTop
     have hchain : 2 * x ≤ x := by
       calc 2 * x ≤ 2 * (ENNReal.ofReal (τ * m) * mass2 (ball y r) (fun ξ => ‖G ξ - h0 (ξ, t ξ)‖ ^ 2) φ) := by
-            gcongr; exact mul_le_mul_of_nonneg_left hMassLe3 (by positivity)
-        _ ≤ 2 * (BoundedFrobeniusPrime * mass2 (ball y r) (fun ξ => normSq2 fun j => wirtingerDbar G ξ (restrictToVar j)) φ) := by gcongr
-        _ ≤ ((C + 2 * BoundedFrobeniusPrime : NNReal) : ENNReal) * mass2 (ball y r) (fun ξ => normSq2 fun j => wirtingerDbar G ξ (restrictToVar j)) φ := by
+            gcongr; exact mul_le_mul_of_nonneg_left hMassLe (by positivity)
+        _ ≤ 2 * (hExistence * mass2 (ball y r) (fun ξ => normSq2 fun j => wirtingerDbar G ξ (restrictToVar j)) φ) := by gcongr
+        _ ≤ ((C + 2 * hExistence : NNReal) : ENNReal) * mass2 (ball y r) (fun ξ => normSq2 fun j => wirtingerDbar G ξ (restrictToVar j)) φ := by
             rw [← mul_assoc]; gcongr; push_cast; exact le_add_self
         _ ≤ x := hpk
     rw [two_mul] at hchain
-    exact (not_le.mpr (ENNReal.lt_add_right hAdjoinTop6 hx0)) hchain
-  obtain ⟨v, hMem, hvAux10⟩ := exists_independent_of_escape_span (res '' {h | P h}) k key
-  choose h hh hres using hMem
+    exact (not_le.mpr (ENNReal.lt_add_right hxNeTop hx0)) hchain
+  obtain ⟨v, hvMem, hvIndep⟩ := exists_independent_of_escape_span (res '' {h | P h}) k key
+  choose h hh hres using hvMem
   refine ⟨k, h, le_trans ?_ hk, fun i => hh i, fun cc hcc => ?_⟩
   · have : (0 : ℝ) ≤ τ * m ^ n := by have := hτ.1; positivity
     rw [mul_assoc, mul_assoc]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast le_self_add) this
-  · have := Fintype.linearIndependent_iff.mp hvAux10 cc (by
+  · have := Fintype.linearIndependent_iff.mp hvIndep cc (by
       funext p
       simp only [← hres, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
       exact hcc p p.2)

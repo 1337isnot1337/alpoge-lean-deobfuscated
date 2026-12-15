@@ -41,18 +41,18 @@ theorem split (t : DerivationHeights.Val.Top O a) (H : Finset L) (hH : ∀ h ∈
     obtain ⟨μ, u, v⟩ := (t.top_of_pow_valuation_le (p j).1 (by rw [← q, map_prod]; exact pow_card_le_prod _ _ _ l)).exists_power_normalization h0
     obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = h / e j ^ μ := ⟨_, rfl⟩
     have z0 := zpow_ne_zero μ (p j).1
-    have hRhoPositive : ρ ≠ 0 := hρ ▸ div_ne_zero h0 z0
+    have hRhoNe : ρ ≠ 0 := hρ ▸ div_ne_zero h0 z0
     rw [← hρ] at u v
-    have p' : ∀ o : Option ι, o.elim ρ (update e j (e j / ρ)) ≠ 0 ∧ o.elim ρ (update e j (e j / ρ)) ∈ O := Option.forall.2 ⟨⟨hRhoPositive, u⟩,
-      (forall_update_iff e fun _ x => x ≠ 0 ∧ x ∈ O).2 ⟨⟨div_ne_zero (p j).1 hRhoPositive, v⟩, fun i _ => p i⟩⟩
+    have p' : ∀ o : Option ι, o.elim ρ (update e j (e j / ρ)) ≠ 0 ∧ o.elim ρ (update e j (e j / ρ)) ∈ O := Option.forall.2 ⟨⟨hRhoNe, u⟩,
+      (forall_update_iff e fun _ x => x ≠ 0 ∧ x ∈ O).2 ⟨⟨div_ne_zero (p j).1 hRhoNe, v⟩, fun i _ => p i⟩⟩
     have n := fun o => (p' o).1
     have g := IsMonomialProduct.gen (e := fun o : Option ι => o.elim ρ (update e j (e j / ρ)))
     refine ⟨Option ι, inferInstance, _, p', ?_, ?_⟩
     · simp only [Fintype.prod_option, Option.elim]
-      rw [prod_update_of_mem (mem_univ j), ← mul_assoc, mul_div_cancel₀ _ hRhoPositive, ← q, prod_eq_mul_prod_sdiff_singleton_of_mem (mem_univ j)]
+      rw [prod_update_of_mem (mem_univ j), ← mul_assoc, mul_div_cancel₀ _ hRhoNe, ← q, prod_eq_mul_prod_sdiff_singleton_of_mem (mem_univ j)]
     have g' : ∀ i, IsMonomialProduct (fun o : Option ι => o.elim ρ (update e j (e j / ρ))) (e i) := fun i => by
       by_cases c : i = j
-      · have e1 : ρ * update e j (e j / ρ) j = e i := by rw [update_self, mul_div_cancel₀ _ hRhoPositive, c]
+      · have e1 : ρ * update e j (e j / ρ) j = e i := by rw [update_self, mul_div_cancel₀ _ hRhoNe, c]
         exact e1 ▸ IsMonomialProduct.mul n (g none) (g (some j))
       · exact update_of_ne c (e j / ρ) e ▸ g (some i)
     refine (forall_mem_insert _ _ _).2 ⟨?_, fun h m => (r h m).translateWitt n g'⟩
@@ -89,14 +89,14 @@ theorem rel [CharZero k] (tb : IsTranscendenceBasis k z) (o : ∀ c, algebraMap 
     simp at this
   have ind : AlgebraicIndependent k u := algebraicIndependent_iff.2 fun Q q => z0 Q (show O.valuation _ < 1 by rw [q, map_zero]; exact zero_lt_one)
   obtain ⟨y, -, hy⟩ := SetLike.exists_of_lt (lt_top_iff_ne_top.2 ne)
-  have hyPos : y⁻¹ ≠ 0 := inv_ne_zero fun e => hy (e ▸ zero_mem _)
-  obtain ⟨q, q0, e⟩ := ((ind.isTranscendenceBasis_of_trdeg_le_of_finite tb.cardinalMk_eq_trdeg.ge).isAlgebraic.isAlgebraic y⁻¹).exists_nonzero_coeff_and_aeval_eq_zero (mem_nonZeroDivisors_of_ne_zero hyPos)
+  have hInvNe : y⁻¹ ≠ 0 := inv_ne_zero fun e => hy (e ▸ zero_mem _)
+  obtain ⟨q, q0, e⟩ := ((ind.isTranscendenceBasis_of_trdeg_le_of_finite tb.cardinalMk_eq_trdeg.ge).isAlgebraic.isAlgebraic y⁻¹).exists_nonzero_coeff_and_aeval_eq_zero (mem_nonZeroDivisors_of_ne_zero hInvNe)
   obtain ⟨Q, hQ⟩ := (Algebra.adjoin_range_eq_range_aeval k u).le (q.coeff 0).2
-  have isType_option := (O.mem_or_inv_mem y).resolve_left hy
+  have hInvMem := (O.mem_or_inv_mem y).resolve_left hy
   rw [← q.X_mul_divX_add, map_add, map_mul, Polynomial.aeval_X, Polynomial.aeval_C, add_eq_zero_iff_neg_eq] at e
   have r : Polynomial.aeval y⁻¹ q.divX ∈ O := by
     rw [Polynomial.aeval_eq_sum_range]
-    exact sum_mem fun i _ => mul_mem (ad _ (q.divX.coeff i).2) (pow_mem isType_option i)
+    exact sum_mem fun i _ => mul_mem (ad _ (q.divX.coeff i).2) (pow_mem hInvMem i)
   have hQ' : aeval u Q = -(y⁻¹ * Polynomial.aeval y⁻¹ q.divX) := hQ.trans e.symm
   refine q0 (Subtype.ext (hQ.symm.trans ?_))
   rw [z0 Q (show O.valuation _ < 1 by
@@ -111,23 +111,23 @@ theorem normalize_with_positions [CharZero k] (tb : IsTranscendenceBasis k z) (d
     obtain ⟨ι, _, e, h, p, q, r, s, t⟩ := this
     have g : ∀ i, IsMonomialProduct (e ∘ (Fintype.equivFin ι).symm) (e i) := fun i => by simpa using IsMonomialProduct.gen (e := e ∘ (Fintype.equivFin ι).symm) (Fintype.equivFin ι i)
     exact ⟨_, e ∘ (Fintype.equivFin ι).symm, h, fun j => p _, q.translateWitt (fun j => (p _).1) g, fun i => (r i).translateWitt (fun j => (p _).1) g, s, ((Fintype.equivFin ι).symm.prod_comp e).symm ▸ t⟩
-  have matrix_point_norm_two_sided : map_log_jacobian_det D z ≠ 0 := ((congrArg Matrix.det (Matrix.ext du)).trans Matrix.det_one).trans_ne one_ne_zero
+  have hDetNe : map_log_jacobian_det D z ≠ 0 := ((congrArg Matrix.det (Matrix.ext du)).trans Matrix.det_one).trans_ne one_ne_zero
   by_cases ne : O = ⊤
   · subst ne
-    exact ⟨Option σ, inferInstance, fun o => o.elim a z, z, Option.forall.2 ⟨⟨a0, trivial⟩, fun i => ⟨derivation_det_ne_zero matrix_point_norm_two_sided i, trivial⟩⟩, IsMonomialProduct.gen (e := fun o : Option σ => o.elim a z) none,
-      fun i => IsMonomialProduct.gen (e := fun o : Option σ => o.elim a z) (some i), matrix_point_norm_two_sided, trivial⟩
+    exact ⟨Option σ, inferInstance, fun o => o.elim a z, z, Option.forall.2 ⟨⟨a0, trivial⟩, fun i => ⟨derivation_det_ne_zero hDetNe i, trivial⟩⟩, IsMonomialProduct.gen (e := fun o : Option σ => o.elim a z) none,
+      fun i => IsMonomialProduct.gen (e := fun o : Option σ => o.elim a z) (some i), hDetNe, trivial⟩
   obtain ⟨x, t⟩ := exists_top (tb.comp_equiv (Fintype.equivFin σ).symm) o ne
   obtain ⟨h, b, j, t, w⟩ : ∃ (h : σ → L) (b : L), map_log_jacobian_det D h ≠ 0 ∧ DerivationHeights.Val.Top O b ∧ map_log_jacobian_det D u / (b * map_log_jacobian_det D h / ∏ i, h i) ∈ O := by
     by_cases ju : map_log_jacobian_det D u = 0
-    · exact ⟨z, x, matrix_point_norm_two_sided, t, by rw [ju, zero_div]; exact zero_mem _⟩
+    · exact ⟨z, x, hDetNe, t, by rw [ju, zero_div]; exact zero_mem _⟩
     obtain ⟨O₁, le, n1, c⟩ := t.exists_coarsening_top
-    obtain ⟨Q, i, hFirstProduct, hSecondProduct⟩ := rel tb (fun c => le (o c)) n1 fun i => le (m i)
-    have d0 : aeval u (pderiv i Q) ≠ 0 := O₁.valuation.ne_zero_iff.1 (hSecondProduct.trans_ne one_ne_zero)
+    obtain ⟨Q, i, hQSpec, hRel⟩ := rel tb (fun c => le (o c)) n1 fun i => le (m i)
+    have d0 : aeval u (pderiv i Q) ≠ 0 := O₁.valuation.ne_zero_iff.1 (hRel.trans_ne one_ne_zero)
     have j := (jacobian_update_aeval (D := D) (u := u) Q i).trans_ne (mul_ne_zero d0 ju)
     have p0 := prod_ne_zero_iff.2 fun i (_ : i ∈ univ) => derivation_det_ne_zero j i
     refine ⟨_, _, j, c _ (div_ne_zero p0 d0) ?_, ?_⟩
-    · rw [map_div₀, hSecondProduct, div_one, prod_update_of_mem (mem_univ i), map_mul]
-      exact (mul_le_of_le_one_right' ((O₁.valuation_le_one_iff _).2 (prod_mem fun i _ => le (m i)))).trans_lt hFirstProduct
+    · rw [map_div₀, hRel, div_one, prod_update_of_mem (mem_univ i), map_mul]
+      exact (mul_le_of_le_one_right' ((O₁.valuation_le_one_iff _).2 (prod_mem fun i _ => le (m i)))).trans_lt hQSpec
     · rw [jacobian_update_aeval, ← mul_assoc, div_mul_cancel₀ _ d0, mul_div_cancel_left₀ _ p0, div_self ju]
       exact one_mem _
   obtain ⟨ι, _, e, p, rfl, r⟩ := split t (insert a (univ.image h)) ((forall_mem_insert _ _ _).2 ⟨a0, forall_mem_image.2 fun i _ => derivation_det_ne_zero j i⟩)

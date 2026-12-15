@@ -72,7 +72,7 @@ theorem reduction_of_residue_bounds : IdealRepresentationFromResidues := by
   have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg _
   have hCNonneg : 0 ≤ max C 0 := le_max_right _ _
   have hcard : (0 : ℝ) ≤ Fintype.card φ := Nat.cast_nonneg _
-  have hLogHeight2 : integerLogHeight (Algebra.norm ℤ L₀) ≤ d * H := by
+  have hNormHeightLe : integerLogHeight (Algebra.norm ℤ L₀) ≤ d * H := by
     have := ((additionLawsExistIff F).2 L₀ 0).2.2.2.2.2.2.1
     rw [hd] at this
     exact this.trans (mul_le_mul_of_nonneg_left hDep3 hdNonneg)
@@ -88,22 +88,22 @@ theorem reduction_of_residue_bounds : IdealRepresentationFromResidues := by
   have hμ : μ * L₀ = x + -∑ f, r f * L f := by
     rw [heq]
     ring
-  have hPointwise : ∀ f ∈ Finset.univ, logHouse (r f * L f) ≤ (d + max C 0 + 1) * H := fun f _ => by
+  have hHouseLe : ∀ f ∈ Finset.univ, logHouse (r f * L f) ≤ (d + max C 0 + 1) * H := fun f _ => by
     have := ((additionLawsExistIff F).2 (r f) (L f)).1
     have := hr' f
     have := hDepK f
     nlinarith
-  have hS := logHouse_sum_le2 additionLawsExistIff Finset.univ (fun f => r f * L f) (by nlinarith) hPointwise
+  have hS := logHouse_sum_le2 additionLawsExistIff Finset.univ (fun f => r f * L f) (by nlinarith) hHouseLe
   rw [Finset.card_univ] at hS
   have hneg := ((additionLawsExistIff F).2 (∑ f, r f * L f) 0).2.2.1
   have hAddRelation := ((additionLawsExistIff F).2 x (-∑ f, r f * L f)).2.1
-  have hDivEq2 := ((additionLawsExistIff F).2 μ L₀).2.2.2.2.1 hLogEstimate
-  have hLZeroAux := ((additionLawsExistIff F).2 L₀ 0).2.2.2.1
-  rw [hd] at hDivEq2
-  rw [hμ] at hDivEq2
+  have hAddLaw := ((additionLawsExistIff F).2 μ L₀).2.2.2.2.1 hLogEstimate
+  have hAddLawZero := ((additionLawsExistIff F).2 L₀ 0).2.2.2.1
+  rw [hd] at hAddLaw
+  rw [hμ] at hAddLaw
   have hmax : max (logHouse x) (logHouse (-∑ f, r f * L f)) ≤ (d + max C 0 + 1) * H + Fintype.card φ :=
     max_le_iff.2 ⟨by nlinarith, by linarith⟩
-  have hDegreeBound : ((d : ℝ) - 1) * logHouse L₀ ≤ d * H := by nlinarith
+  have hScaledLe : ((d : ℝ) - 1) * logHouse L₀ ≤ d * H := by nlinarith
   nlinarith
 
 end ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution

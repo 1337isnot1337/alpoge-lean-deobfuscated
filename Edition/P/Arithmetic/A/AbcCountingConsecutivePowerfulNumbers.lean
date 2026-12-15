@@ -27,19 +27,19 @@ theorem count_pairs_le_cube_base_count_mul_log (hP : CubicCoeffPellCountBound) (
     (fun p => (A p).image (fun a => a ^ 2 * p.1 ^ 3))
   have hST : S ⊆ (T : Set ℕ) := by
     intro n hn
-    obtain ⟨a, b, c, d, rfl, hc, hA7, hax, hb1, hbAux, hBasicBound, hDLe3⟩ := hS n hn
+    obtain ⟨a, b, c, d, rfl, hc, hdSpec, hax, hb1, hbLeN, hdBound, hdLeN⟩ := hS n hn
     simp only [T, A, Finset.coe_biUnion, Finset.mem_coe, Set.mem_iUnion, Finset.mem_product,
       Finset.mem_Icc, Finset.mem_image, Finset.mem_filter, exists_prop]
-    exact ⟨(b, d), ⟨⟨hb1, hbAux⟩, hBasicBound, hDLe3⟩, a, ⟨⟨hA7, hax⟩, c, hc⟩, rfl⟩
+    exact ⟨(b, d), ⟨⟨hb1, hbLeN⟩, hdBound, hdLeN⟩, a, ⟨⟨hdSpec, hax⟩, c, hc⟩, rfl⟩
   have hA : ∀ p ∈ Finset.Icc 1 N ×ˢ Finset.Icc 1 N, (A p).card ≤ Nat.log 2 x + 1 := by
     intro p hp
     simp only [Finset.mem_product, Finset.mem_Icc] at hp
     have h := hP p.1 p.2 x (by omega) (by omega)
-    have hLevelSet : ((A p : Finset ℕ) : Set ℕ) =
+    have hASet : ((A p : Finset ℕ) : Set ℕ) =
         {a : ℕ | 1 ≤ a ∧ a ≤ x ∧ ∃ c : ℕ, p.2 ^ 3 * c ^ 2 = p.1 ^ 3 * a ^ 2 + 1} := by
       ext a
       simp [A, and_assoc]
-    rw [← hLevelSet, Set.ncard_coe_finset] at h
+    rw [← hASet, Set.ncard_coe_finset] at h
     exact h
   calc S.ncard ≤ (T : Set ℕ).ncard := Set.ncard_le_ncard hST (Finset.finite_toSet T)
     _ = T.card := Set.ncard_coe_finset T
@@ -52,11 +52,11 @@ theorem count_pairs_le_cube_base_count_mul_log (hP : CubicCoeffPellCountBound) (
 theorem nat_log_two_add_one_le_rpow (δ : ℝ) (hδ : 0 < δ) (x : ℕ) (hx : 1 ≤ x) :
     ((Nat.log 2 x : ℕ) : ℝ) + 1 ≤ (1 / (δ * Real.log 2) + 1) * (x : ℝ) ^ δ := by
   have hx0 : (1 : ℝ) ≤ x := by exact_mod_cast hx
-  have hLogTwo3 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hPowBound8 : ((2 ^ Nat.log 2 x : ℕ) : ℝ) ≤ x := by
+  have hLog2Pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hPowLogLe : ((2 ^ Nat.log 2 x : ℕ) : ℝ) ≤ x := by
     exact_mod_cast Nat.pow_log_le_self 2 (by omega)
-  have hlog : (Nat.log 2 x : ℝ) * Real.log 2 ≤ Real.log x := by
-    have := Real.log_le_log (by positivity) hPowBound8
+  have hLogBound59 : (Nat.log 2 x : ℝ) * Real.log 2 ≤ Real.log x := by
+    have := Real.log_le_log (by positivity) hPowLogLe
     rwa [Nat.cast_pow, Real.log_pow, Nat.cast_ofNat] at this
   have hle : Real.log x ≤ (x : ℝ) ^ δ / δ := Real.log_le_rpow_div (by positivity) hδ
   have h1 : (1 : ℝ) ≤ (x : ℝ) ^ δ := Real.one_le_rpow hx0 hδ.le
@@ -81,28 +81,28 @@ end AbcToConsecutivePowerfulCount
 
 open AbcToConsecutivePowerfulCount in
 theorem consecutive_powerful_count_of_abc : AbcToConsecutivePowerfulCount := by
-  intro hSBound2 hP hPrelim4 habc ε hε
+  intro hBound hP hCount2 habc ε hε
   set δ : ℝ := ε / 5 with hDeltaDef
   have hδ : 0 < δ := by positivity
   obtain ⟨K, hK⟩ := habc δ hδ
   refine ⟨K ^ 4 * (2 ^ δ) ^ 4 * (1 / (δ * Real.log 2) + 1), fun x hx => ?_⟩
   set M : ℝ := (K * ((2 : ℝ) * x) ^ δ) ^ 2 with hM
-  have hMBound : 0 ≤ M := sq_nonneg _
+  have hMNonneg : 0 ≤ M := sq_nonneg _
   set N : ℕ := ⌊M⌋₊
-  have hNM : (N : ℝ) ≤ M := Nat.floor_le hMBound
-  have hCount := count_pairs_le_cube_base_count_mul_log hP x N
+  have hNM : (N : ℝ) ≤ M := Nat.floor_le hMNonneg
+  have hCountBound := count_pairs_le_cube_base_count_mul_log hP x N
     {n : ℕ | 1 ≤ n ∧ n ≤ x ∧ IsPowerful2 n ∧ IsPowerful2 (n + 1)} (by
-      rintro n ⟨hn1, hnx, hpn, hTwoPowBound2⟩
-      obtain ⟨a, b, rfl⟩ := hSBound2 _ hpn
-      obtain ⟨c, d, hcd⟩ := hSBound2 _ hTwoPowBound2
+      rintro n ⟨hn1, hnx, hpn, hPowSucc⟩
+      obtain ⟨a, b, rfl⟩ := hBound _ hpn
+      obtain ⟨c, d, hcd⟩ := hBound _ hPowSucc
       have ha : a ≠ 0 := by rintro rfl; simp at hn1
       have hb : b ≠ 0 := by rintro rfl; simp at hn1
       have hd : d ≠ 0 := by rintro rfl; simp at hcd
-      have hab := hPrelim4 δ K hδ hK (a ^ 2 * b ^ 3) a b c d (by omega) rfl hcd
+      have hab := hCount2 δ K hδ hK (a ^ 2 * b ^ 3) a b c d (by omega) rfl hcd
       have hn2 : ((a ^ 2 * b ^ 3 + 1 : ℕ) : ℝ) ≤ 2 * x := by
         have : a ^ 2 * b ^ 3 + 1 ≤ 2 * x := by omega
         exact_mod_cast this
-      have hOneLeCast : (1 : ℝ) ≤ ((b * d : ℕ) : ℝ) := by
+      have hOneLeBD : (1 : ℝ) ≤ ((b * d : ℕ) : ℝ) := by
         have : 1 ≤ b * d := Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero hb hd)
         exact_mod_cast this
       have hpos : 0 < ((a ^ 2 * b ^ 3 + 1 : ℕ) : ℝ) ^ δ := Real.rpow_pos_of_pos (by positivity) δ
@@ -114,40 +114,40 @@ theorem consecutive_powerful_count_of_abc : AbcToConsecutivePowerfulCount := by
       have hB : ((b * d : ℕ) : ℝ) ^ ((1 + δ) / 2) ≤ K * ((2 : ℝ) * x) ^ δ :=
         hab.trans (mul_le_mul_of_nonneg_left
           (Real.rpow_le_rpow (by positivity) hn2 hδ.le) hK0)
-      have hProductEstimate7 : ((b * d : ℕ) : ℝ) ≤ M := le_sq_of_half_add_rpow_le δ _ _ hδ.le hOneLeCast hB
-      have hbAux : b ≤ N := by
+      have hBDLe : ((b * d : ℕ) : ℝ) ≤ M := le_sq_of_half_add_rpow_le δ _ _ hδ.le hOneLeBD hB
+      have hbLeN : b ≤ N := by
         apply Nat.le_floor
         have : b ≤ b * d := Nat.le_mul_of_pos_right b (Nat.pos_of_ne_zero hd)
-        exact (Nat.cast_le.mpr this).trans hProductEstimate7
-      have hDLe3 : d ≤ N := by
+        exact (Nat.cast_le.mpr this).trans hBDLe
+      have hdLeN : d ≤ N := by
         apply Nat.le_floor
         have : d ≤ b * d := Nat.le_mul_of_pos_left d (Nat.pos_of_ne_zero hb)
-        exact (Nat.cast_le.mpr this).trans hProductEstimate7
+        exact (Nat.cast_le.mpr this).trans hBDLe
       have hax : a ≤ x := by
         have h1 : a ≤ a ^ 2 := by nlinarith [Nat.pos_of_ne_zero ha]
         have h2 : a ^ 2 ≤ a ^ 2 * b ^ 3 := Nat.le_mul_of_pos_right _ (by positivity)
         omega
       exact ⟨a, b, c, d, rfl, by rw [mul_comm (d ^ 3), ← hcd]; ring, Nat.pos_of_ne_zero ha, hax,
-        Nat.pos_of_ne_zero hb, hbAux, Nat.pos_of_ne_zero hd, hDLe3⟩)
-  have hCardBound3 : (({n : ℕ | 1 ≤ n ∧ n ≤ x ∧ IsPowerful2 n ∧ IsPowerful2 (n + 1)}.ncard : ℕ) : ℝ) ≤
-      (N : ℝ) * N * ((Nat.log 2 x : ℕ) + 1) := by exact_mod_cast hCount
-  have hlog := nat_log_two_add_one_le_rpow δ hδ x hx
-  have hPowerEstimate6 : ((x : ℝ) ^ δ) ^ 5 = (x : ℝ) ^ ε := by
+        Nat.pos_of_ne_zero hb, hbLeN, Nat.pos_of_ne_zero hd, hdLeN⟩)
+  have hNcardLe : (({n : ℕ | 1 ≤ n ∧ n ≤ x ∧ IsPowerful2 n ∧ IsPowerful2 (n + 1)}.ncard : ℕ) : ℝ) ≤
+      (N : ℝ) * N * ((Nat.log 2 x : ℕ) + 1) := by exact_mod_cast hCountBound
+  have hLogBound59 := nat_log_two_add_one_le_rpow δ hδ x hx
+  have hPowFive : ((x : ℝ) ^ δ) ^ 5 = (x : ℝ) ^ ε := by
     rw [← Real.rpow_mul_natCast (by positivity)]
     congr 1
     rw [hDeltaDef]
     push_cast
     ring
-  have hScaleEq11 : M = K ^ 2 * (2 ^ δ) ^ 2 * ((x : ℝ) ^ δ) ^ 2 := by
+  have hMEq : M = K ^ 2 * (2 ^ δ) ^ 2 * ((x : ℝ) ^ δ) ^ 2 := by
     rw [hM, Real.mul_rpow (by norm_num) (by positivity)]
     ring
-  have hNBound : (0 : ℝ) ≤ N := Nat.cast_nonneg N
-  have hLBound : (0 : ℝ) ≤ (Nat.log 2 x : ℕ) + 1 := by positivity
-  calc _ ≤ (N : ℝ) * N * ((Nat.log 2 x : ℕ) + 1) := hCardBound3
+  have hNNonneg : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+  have hLogNonneg : (0 : ℝ) ≤ (Nat.log 2 x : ℕ) + 1 := by positivity
+  calc _ ≤ (N : ℝ) * N * ((Nat.log 2 x : ℕ) + 1) := hNcardLe
     _ ≤ M * M * ((1 / (δ * Real.log 2) + 1) * (x : ℝ) ^ δ) := by
-      apply mul_le_mul (mul_le_mul hNM hNM hNBound hMBound) hlog hLBound (mul_nonneg hMBound hMBound)
+      apply mul_le_mul (mul_le_mul hNM hNM hNNonneg hMNonneg) hLogBound59 hLogNonneg (mul_nonneg hMNonneg hMNonneg)
     _ = K ^ 4 * (2 ^ δ) ^ 4 * (1 / (δ * Real.log 2) + 1) * ((x : ℝ) ^ δ) ^ 5 := by
-      rw [hScaleEq11]; ring
-    _ = K ^ 4 * (2 ^ δ) ^ 4 * (1 / (δ * Real.log 2) + 1) * (x : ℝ) ^ ε := by rw [hPowerEstimate6]
+      rw [hMEq]; ring
+    _ = K ^ 4 * (2 ^ δ) ^ 4 * (1 / (δ * Real.log 2) + 1) * (x : ℝ) ^ ε := by rw [hPowFive]
 
 end ArithmeticCore.ExplicitTowerInstances

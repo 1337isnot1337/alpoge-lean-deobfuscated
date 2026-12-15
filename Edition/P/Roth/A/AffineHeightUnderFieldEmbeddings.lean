@@ -8,14 +8,14 @@ import P.Roth.N.NumberFieldProjectiveHeights
 section
 
 noncomputable section
-namespace ArithmeticCore.Roth2.Subspace2
+namespace ArithmeticCore.Geometry3.Minkowski
 open NumberField Matrix
 
 def AffineHeightEmbeddingInvariant : Prop :=
   ∀ (F M : Type) [Field F] [NumberField F] [Field M] [NumberField M] (ι : F →+* M) (n : ℕ)
     (x : Fin n → F), absoluteLogProjectiveHeight (fun i => ι (x i)) = absoluteLogProjectiveHeight x
 
-end ArithmeticCore.Roth2.Subspace2
+end ArithmeticCore.Geometry3.Minkowski
 
 end
 
@@ -24,7 +24,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.Roth2.Subspace2
+namespace ArithmeticCore.Geometry3.Minkowski
 open NumberField Height
 
 theorem prod_infinite_places_eq_prod_embeddings3 {K : Type} [Field K] [NumberField K]
@@ -157,8 +157,7 @@ theorem affine_height_algebra_map {n : ℕ} (x : Fin n → F) :
     absoluteLogProjectiveHeight (fun i => algebraMap F M (x i)) = absoluteLogProjectiveHeight x := by
   have _ : FiniteDimensional F M := Module.Finite.of_restrictScalars_finite ℚ F M
   have hk : (0 : ℝ) < Module.finrank F M := Nat.cast_pos.mpr Module.finrank_pos
-  rw [absoluteLogProjectiveHeight, absoluteLogProjectiveHeight, relative_log_height_algebra_map, Real.log_pow,
-      ← Module.finrank_mul_finrank ℚ F M]
+  rw [absoluteLogProjectiveHeight, absoluteLogProjectiveHeight, relative_log_height_algebra_map, Real.log_pow, ← Module.finrank_mul_finrank ℚ F M]
   push_cast
   rw [mul_comm (Module.finrank ℚ F : ℝ)]
   exact mul_div_mul_left _ _ hk.ne'
@@ -170,7 +169,7 @@ theorem affine_height_embedding_invariant2 : AffineHeightEmbeddingInvariant := b
   let _ : Algebra F M := ι.toAlgebra
   exact affine_height_algebra_map (M := M) x
 
-end ArithmeticCore.Roth2.Subspace2
+end ArithmeticCore.Geometry3.Minkowski
 
 end
 

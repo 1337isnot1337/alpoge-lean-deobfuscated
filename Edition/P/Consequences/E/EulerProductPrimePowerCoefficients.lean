@@ -19,9 +19,9 @@ private lemma mul_prime_pow_of_eq_one {p : ℕ} (hp : p.Prime) (H K : Arithmetic
   rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal (fun a b ↦ H a * K b),
     Finset.sum_eq_single 1]
   · rw [h1, Nat.div_one, one_mul]
-  · intro d hd hBasicBound
+  · intro d hd hdMem
     obtain ⟨a, -, rfl⟩ := (Nat.dvd_prime_pow hp).mp (Nat.dvd_of_mem_divisors hd)
-    rw [hH a, ArithmeticFunction.one_apply_ne hBasicBound, zero_mul]
+    rw [hH a, ArithmeticFunction.one_apply_ne hdMem, zero_mul]
   · intro h
     exact absurd (Nat.one_mem_divisors.mpr (pow_ne_zero k hp.ne_zero)) h
 
@@ -69,8 +69,8 @@ private lemma euler_product_prime_pow_eq_coeff {ι : Type*} (q : ι → ℕ) [No
     mul_prime_pow_of_eq_one (hq i₀) _ _
       (prod_other_primes_eq_one_on_powers q hq f hf (hq i₀) _ ?_),
     ArithmeticFunction.ofPowerSeries_apply_pow (hq i₀).one_lt]
-  intro i hi hq5
-  exact Finset.notMem_erase i₀ _ (hinj i hq5 ▸ hi)
+  intro i hi hiMem
+  exact Finset.notMem_erase i₀ _ (hinj i hiMem ▸ hi)
 
 private lemma inv_quadratic_coeff_recurrence (t a : ℤ) :
     let c := fun k ↦ PowerSeries.coeff k
@@ -122,7 +122,7 @@ theorem quadratic_euler_product_prime_powers {ι : Type*} (e : ι ≃ Nat.Primes
   have hmul : g.IsMultiplicative := hg ▸ ArithmeticFunction.isMultiplicative_eulerProduct _
     fun i ↦ ArithmeticFunction.isMultiplicative_ofPowerSeries_of_isPrimePow _ (hqp i).isPrimePow _
       (hf1 i)
-  have hPowBound8 : ∀ p (hp : p.Prime) k, g (p ^ k) = PowerSeries.coeff k (PowerSeries.invOfUnit
+  have hPrimePow : ∀ p (hp : p.Prime) k, g (p ^ k) = PowerSeries.coeff k (PowerSeries.invOfUnit
       ((1 - C (t p) * X + C (ε p * p) * X ^ 2 : ℤ[X]) : PowerSeries ℤ) 1) := by
     intro p hp k
     obtain ⟨i₀, hi₀⟩ := e.surjective ⟨p, hp⟩
@@ -142,16 +142,16 @@ theorem quadratic_euler_product_prime_powers {ι : Type*} (e : ι ≃ Nat.Primes
   dsimp only at hc
   obtain ⟨h0, h1, hrec⟩ := hc
   rw [← mul_assoc, ← pow_succ', hmul.map_mul_of_coprime (hcop _),
-    hmul.map_mul_of_coprime (hcop _), hPowBound8 p hp, hPowBound8 p hp]
+    hmul.map_mul_of_coprime (hcop _), hPrimePow p hp, hPrimePow p hp]
   rcases k with _ | k
-  · have hNotDvd2 : ¬p ∣ p ^ 0 * m := by simpa using hm
-    simp only [hNotDvd2, ↓reduceIte, zero_add, h0, h1]
+  · have hNotDvd : ¬p ∣ p ^ 0 * m := by simpa using hm
+    simp only [hNotDvd, ↓reduceIte, zero_add, h0, h1]
     ring
   · have hdvd : p ∣ p ^ (k + 1) * m := dvd_mul_of_dvd_left (dvd_pow_self p k.succ_ne_zero) m
-    have hDivEq2 : p ^ (k + 1) * m / p = p ^ k * m := by
+    have hDivEq : p ^ (k + 1) * m / p = p ^ k * m := by
       rw [pow_succ', mul_assoc, Nat.mul_div_cancel_left _ hp.pos]
     simp only [hdvd, ↓reduceIte]
-    rw [hDivEq2, hmul.map_mul_of_coprime (hcop _), hPowBound8 p hp, hrec k]
+    rw [hDivEq, hmul.map_mul_of_coprime (hcop _), hPrimePow p hp, hrec k]
     ring
 
 end ArithmeticResults.WeierstrassLFunction

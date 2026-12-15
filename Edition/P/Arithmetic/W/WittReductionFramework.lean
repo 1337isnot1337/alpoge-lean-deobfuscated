@@ -36,8 +36,8 @@ structure ChartTree (Λ 𝒜 : Type) [CommRing Λ] [CommRing 𝒜] [Algebra Λ �
     gen (u' β) * aeval (fun o : Option (Fin s) => gen (o.elim (fr (par β) (pos β)) (fr β)))
         (pderiv (some (pos β)) (P β)) = 1
   jac : B → 𝒜
-  hJacRoot : jac root = 1
-  jacStep : ∀ β ≠ root, jac β * gen (u' β) = -(jac (par β) * gen (u β))
+  jac_root : jac root = 1
+  jac_step : ∀ β ≠ root, jac β * gen (u' β) = -(jac (par β) * gen (u β))
   δ : MvPolynomial (Fin s) Λ
   ω : Fin (ρ + 1) → 𝒜
   hOmegaZero : ω 0 = 1
@@ -81,7 +81,7 @@ variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p]
 def HasWittReduction {R : Type} [CommRing R] [Algebra K R] {s m : ℕ} (V : Submodule K R) (κ : ℕ)
     (q : ChartPolynomial R s m)
     (e : Fin s → ℤ) (ε N : ℕ) : Prop :=
-  ∃ liftedSum : MvPolynomial (WittReductionVar s m) R, (∀ a, liftedSum.coeff a ∈ V) ∧ WeightedDegeneration (wittReductionWeight p) κ liftedSum ∧
+  ∃ coeffPoly6 : MvPolynomial (WittReductionVar s m) R, (∀ a, coeffPoly6.coeff a ∈ V) ∧ WeightedDegeneration (wittReductionWeight p) κ coeffPoly6 ∧
     ∀ (A : Type) [CommRing A] [Algebra K A] (f : R →ₐ[K] A) (x u' : Fin s → WittVector p A)
         (u : WittVector p A)
       (x' t : Fin s → A), (∀ i, (x i).coeff 0 * x' i = 1) → IsUnit (u.coeff 0) →
@@ -89,7 +89,7 @@ def HasWittReduction {R : Type} [CommRing R] [Algebra K R] {s m : ℕ} (V : Subm
       (∀ i, ∀ j ≤ m, (x i * u ^ (-e i).toNat).coeff j = (u ^ (e i).toNat * u' i).coeff j) →
       u.coeff 0 ^ N * eval₂ f.toRingHom (fun v =>
           (x v.1).coeff (v.2 + 1) * x' v.1 ^ p ^ (v.2 + 1 : ℕ)) q =
-        eval₂ f.toRingHom (wittVarEval p u u' t) liftedSum
+        eval₂ f.toRingHom (wittVarEval p u u' t) coeffPoly6
 
 def ZeroExponentWittReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R)
     (q : ChartPolynomial R s m),

@@ -57,14 +57,14 @@ theorem exists_independent_parameter_sets {τ γ K : Type} [Field K] [CharZero K
       AlgebraicIndependent ℚ (Subtype.val : J → K) ∧
       ∀ x : K, IsAlgebraic (Algebra.adjoin ℚ (Set.range y)) x →
         IsAlgebraic (Algebra.adjoin ℚ J) x := by
-  obtain ⟨Y₂, hPos29⟩ := (AlgebraicIndependent.matroid (gen c) K).exists_isBasis (Set.range y)
-  obtain ⟨J, hIndexJ⟩ := (AlgebraicIndependent.matroid ℚ K).exists_isBasis (Set.range c ∪ Y₂)
-  have hAlgBasis := AlgebraicIndependent.matroid_isBasis_iff.mp hPos29
-  have hJ' := AlgebraicIndependent.matroid_isBasis_iff.mp hIndexJ
+  obtain ⟨Y₂, hYBasis⟩ := (AlgebraicIndependent.matroid (gen c) K).exists_isBasis (Set.range y)
+  obtain ⟨J, hJBasis⟩ := (AlgebraicIndependent.matroid ℚ K).exists_isBasis (Set.range c ∪ Y₂)
+  have hAlgBasis := AlgebraicIndependent.matroid_isBasis_iff.mp hYBasis
+  have hJ' := AlgebraicIndependent.matroid_isBasis_iff.mp hJBasis
   refine ⟨Y₂, J, hAlgBasis.2.1, hJ'.2.1, hAlgBasis.1, hJ'.1, fun x hx =>
     IsAlgebraic.adjoin_of_forall_isAlgebraic (R := ℚ) (S := K) (t := J) ?_ hx⟩
   rintro _ ⟨⟨i, rfl⟩, -⟩
-  rw [AlgebraicIndependent.isAlgebraic_adjoin_iff_of_matroid_isBasis hIndexJ]
+  rw [AlgebraicIndependent.isAlgebraic_adjoin_iff_of_matroid_isBasis hJBasis]
   have h1 : IsAlgebraic (IntermediateField.adjoin (gen c) Y₂) (y i) :=
     IntermediateField.isAlgebraic_adjoin_iff.mpr (hAlgBasis.2.2 _ ⟨i, rfl⟩)
   have h2 : IsAlgebraic ((IntermediateField.adjoin (gen c) Y₂).restrictScalars ℚ) (y i) := h1
@@ -90,31 +90,31 @@ theorem exists_bounded_generated_solution (hG : Good G) (hIndepSections : Quotie
       ∀ b, aeval (Sum.elim y₂ c) (R none b) =
         ∑ j, a' j * aeval (Sum.elim y₂ c) (R (some j) b) := by
   classical
-  let c1_2 : γ → gen c := fun i => ⟨c i, IntermediateField.subset_adjoin ℚ _ ⟨i, rfl⟩⟩
-  let ψ : MvPolynomial γ ℤ →+* gen c := aeval (R := ℤ) c1_2
+  let genCoords : γ → gen c := fun i => ⟨c i, IntermediateField.subset_adjoin ℚ _ ⟨i, rfl⟩⟩
+  let ψ : MvPolynomial γ ℤ →+* gen c := aeval (R := ℤ) genCoords
   let f : MvPolynomial (Y ⊕ γ) ℤ → (Y →₀ ℕ) → E.K := fun P m =>
     (ψ ((sumAlgEquiv ℤ Y γ P).coeff m) : E.K)
   have hf : ∀ P m, f P m = aeval c ((sumAlgEquiv ℤ Y γ P).coeff m) := fun P m => by
-    change algebraMap (gen c) E.K (aeval c1_2 _) = _
+    change algebraMap (gen c) E.K (aeval genCoords _) = _
     rw [← aeval_algebraMap_apply]
     rfl
-  have hRealization : ∀ P, aeval y₂ (map ψ (sumAlgEquiv ℤ Y γ P)) = aeval (Sum.elim y₂ c) P := fun P => by
+  have hAevalEq : ∀ P, aeval y₂ (map ψ (sumAlgEquiv ℤ Y γ P)) = aeval (Sum.elim y₂ c) P := fun P => by
     rw [aeval_sumAlgEquiv_map]
     rfl
   have key : ∀ a : ι → E.K, (∀ j, a j ∈ gen c) → ∀ b,
       (aeval (Sum.elim y₂ c) (R none b) = ∑ j, a j * aeval (Sum.elim y₂ c) (R (some j) b) ↔
         ∀ m, f (R none b) m = ∑ j, a j * f (R (some j) b) m) := by
     intro a ha b
-    let errorRate : ι → gen c := fun j => ⟨a j, ha j⟩
+    let genA : ι → gen c := fun j => ⟨a j, ha j⟩
     let Φ := map ψ (sumAlgEquiv ℤ Y γ (R none b)) -
-      ∑ j, C (errorRate j) * map ψ (sumAlgEquiv ℤ Y γ (R (some j) b))
+      ∑ j, C (genA j) * map ψ (sumAlgEquiv ℤ Y γ (R (some j) b))
     have h1 : aeval y₂ Φ = aeval (Sum.elim y₂ c) (R none b) -
         ∑ j, a j * aeval (Sum.elim y₂ c) (R (some j) b) := by
-      simp [Φ, hRealization, errorRate]
+      simp [Φ, hAevalEq, genA]
     have h2 : ∀ m, ((Φ.coeff m : gen c) : E.K) =
         f (R none b) m - ∑ j, a j * f (R (some j) b) m := by
       intro m
-      simp [Φ, f, errorRate, coeff_map]
+      simp [Φ, f, genA, coeff_map]
     rw [← sub_eq_zero, ← h1]
     constructor
     · intro h m
@@ -132,12 +132,12 @@ theorem exists_bounded_generated_solution (hG : Good G) (hIndepSections : Quotie
     ⟨SetLike.coe_mem _, (hIndepSections E e γ).1 c _ (fun l => alg_of_size_mono2 hgLeE (hc l))
       ⟨_, 1, bounded_coeff_sum_alg_equiv6 (hR k b) m, bounded_mono91 (Nat.zero_le _) bounded_one,
         by simp, by rw [hf]; simp⟩⟩
-  obtain ⟨a', ha', hMatched3⟩ := hLinearSolve E (G e) (gen c) (B × (Y →₀ ℕ)) ι
+  obtain ⟨a', ha', hRel⟩ := hLinearSolve E (G e) (gen c) (B × (Y →₀ ℕ)) ι
     (fun p j => f (R (some j) p.1) p.2) (fun p => f (R none p.1) p.2)
     (hι.trans (self_le_growth hG e)) (fun p => ⟨hentry _ _ _, fun j => hentry _ _ _⟩)
     ⟨a, fun p => by rw [(key a ha p.1).mp (hRelation44 p.1) p.2]; simp [mul_comm]⟩
   refine ⟨a', ha', fun b => (key a' (fun j => (ha' j).1) b).mpr fun m => ?_⟩
-  rw [← hMatched3 (b, m)]
+  rw [← hRel (b, m)]
   simp [mul_comm]
 
 end ArithmeticCore.V.Vojta.Size2.SpanBounds

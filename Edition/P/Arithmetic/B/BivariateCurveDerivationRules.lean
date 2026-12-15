@@ -102,21 +102,19 @@ private def SatisfiesBivariateChainRule [Algebra R S] (d : Derivation R S S) (x 
 
 theorem derivation_aevalAeval [Algebra R S] (d : Derivation R S S) (x y : S) (u : R[X][Y]) :
     d (aevalAeval x y u) = aevalAeval x y (partialX2 u) * d x + aevalAeval x y (derivative u) * d y := by
-  have hmul : ∀ p q : R[X][Y], SatisfiesBivariateChainRule d x y p → SatisfiesBivariateChainRule d x y q →
-      SatisfiesBivariateChainRule d x y (p * q) := by
+  have hmul : ∀ p q : R[X][Y], SatisfiesBivariateChainRule d x y p → SatisfiesBivariateChainRule d x y q → SatisfiesBivariateChainRule d x y (p * q) := by
     intro p q hp hq
     simp only [SatisfiesBivariateChainRule] at hp hq ⊢
     rw [map_mul, Derivation.leibniz, smul_eq_mul, smul_eq_mul, hp, hq, partialX_mul, derivative_mul]
     simp only [map_add, map_mul]
     ring
-  have hAdd2 : ∀ p q : R[X][Y], SatisfiesBivariateChainRule d x y p → SatisfiesBivariateChainRule d x y q →
-      SatisfiesBivariateChainRule d x y (p + q) := by
+  have hAdd : ∀ p q : R[X][Y], SatisfiesBivariateChainRule d x y p → SatisfiesBivariateChainRule d x y q → SatisfiesBivariateChainRule d x y (p + q) := by
     intro p q hp hq
     simp only [SatisfiesBivariateChainRule] at hp hq ⊢
     rw [map_add, map_add, hp, hq, partialX_add, derivative_add]
     simp only [map_add]
     ring
-  have hCReal : ∀ r : R, SatisfiesBivariateChainRule d x y (C (C r)) := by
+  have hConst : ∀ r : R, SatisfiesBivariateChainRule d x y (C (C r)) := by
     intro r
     simp [SatisfiesBivariateChainRule, partialX_C]
   have hX : SatisfiesBivariateChainRule d x y (C X) := by
@@ -126,13 +124,13 @@ theorem derivation_aevalAeval [Algebra R S] (d : Derivation R S S) (x y : S) (u 
   have hC : ∀ a : R[X], SatisfiesBivariateChainRule d x y (C a) := by
     intro a
     induction a using Polynomial.induction_on with
-    | C r => exact hCReal r
-    | add p q hp hq => rw [C_add]; exact hAdd2 _ _ hp hq
+    | C r => exact hConst r
+    | add p q hp hq => rw [C_add]; exact hAdd _ _ hp hq
     | monomial n r h => rw [pow_succ, ← mul_assoc, C_mul]; exact hmul _ _ h hX
   have : SatisfiesBivariateChainRule d x y u := by
     induction u using Polynomial.induction_on with
     | C a => exact hC a
-    | add p q hp hq => exact hAdd2 _ _ hp hq
+    | add p q hp hq => exact hAdd _ _ hp hq
     | monomial n a h => rw [pow_succ, ← mul_assoc]; exact hmul _ _ h hY
   exact this
 

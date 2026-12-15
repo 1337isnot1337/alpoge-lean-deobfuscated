@@ -10,12 +10,11 @@ public import P.Arithmetic.P.PlaneModelHeightAndPointReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields.ExplicitBoundsAndTwoVarietyInputs
-open ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34.PlaneModels
+open ArithmeticCore.hData34
 
-def PrimitiveDifferentialModelReduction : Prop := RegularDualBasisExistence → DifferentialBasisProperties →
-    ∀ n, Constructions3 n → HasGaussianFiltrationModel n
+def PrimitiveDifferentialModelReduction : Prop := RegularDualBasisExistence → DifferentialBasisProperties → ∀ n, Constructions3 n → HasGaussianFiltrationModel n
 
 def HeightReductionOfDifferentialModel : Prop := ∀ n, Constructions3 n → HeightReductionOfMonotoneErrorInput n
 
-end ArithmeticCore.forAllCurveFunctionFields.ExplicitBoundsAndTwoVarietyInputs
+end ArithmeticCore.hData34.PlaneModels

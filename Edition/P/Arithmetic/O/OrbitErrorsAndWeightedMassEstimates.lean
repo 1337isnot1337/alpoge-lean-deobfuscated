@@ -110,18 +110,18 @@ theorem weighted_mass_eq_coordinate_sum {n : ℕ} {σ : Type} [Fintype σ] (κ :
 
 set_option maxHeartbeats 1600000 in
 theorem mass_estimate_of_limit_and_transfer (hW : limitEstimateLaws) (hR : DegreeTransferLaws) : WittMassEstimate := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, hNLe2⟩ := hW
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, hWLast⟩ := hW
   obtain ⟨-, -, -, -, -, -, -, -, hERestrict, -, hRComponent, -⟩ := hR
   intro A d n S σ _ _ b C J t Z z π a hN hB hz hπ hcard ha
-  obtain ⟨-, hNLeLeft, hNLeRight⟩ := hNLe2 S b C J t hN hB
+  obtain ⟨-, hNLeLeft, hNLeRight⟩ := hWLast S b C J t hN hB
   have hNCastNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hLowerBoundPart := hB.t_lower_bound.2.1
   have hTwentyLeT : 20 ≤ t := by linarith
   have hTGeOne : 1 ≤ t := by linarith
   have hScalarCondition : 0 ≤ t := by linarith
   have hnt : (n : ℝ) ≤ t := by linarith
-  have hb20 : 20 ≤ b := hB.hTwentyLeB
-  have hTPowLeJ : t ^ (10 * (b + 30)) ≤ J := hB.hTPowLargeLeJ
+  have hb20 : 20 ≤ b := hB.twentyLeB
+  have hTPowLeJ : t ^ (10 * (b + 30)) ≤ J := hB.powLeJ
   have htJ : t ^ 2 ≤ J := (pow_le_pow_right₀ hTGeOne (by omega)).trans hTPowLeJ
   have hFourHundredLeJ : 400 ≤ J := by nlinarith
   have hJNonneg : 0 < J := by linarith
@@ -148,20 +148,20 @@ theorem mass_estimate_of_limit_and_transfer (hW : limitEstimateLaws) (hR : Degre
   have hRadiusLeTwice : S.scale25 + max π 0 + J ^ (-1 / 3 : ℝ) ≤ 2 * J ^ (-1 / 3 : ℝ) := by
     have := hN.scale25.2; linarith
   have hRadiusLeHalf : S.scale25 + max π 0 + J ^ (-1 / 3 : ℝ) ≤ 1 / 2 := by linarith
-  have hρ := hN.rhoLeft
-  have hr : ∀ x, ⌈(a x : ℝ) * S.rhoLeft⌉₊ + 1 ≤ ⌈t ^ 3 * (S.rhoLeft : ℝ)⌉₊ + 1 := fun x =>
+  have hρ := hN.floorLe
+  have hr : ∀ x, ⌈(a x : ℝ) * S.floorLe⌉₊ + 1 ≤ ⌈t ^ 3 * (S.floorLe : ℝ)⌉₊ + 1 := fun x =>
     Nat.add_le_add_right (Nat.ceil_mono (mul_le_mul_of_nonneg_right (hax x) (Nat.cast_nonneg _))) 1
-  have hrR : ((⌈t ^ 3 * (S.rhoLeft : ℝ)⌉₊ + 1 : ℕ) : ℝ) ≤ t ^ (b + 8) + 2 := by
-    have h1 := Nat.ceil_lt_add_one (mul_nonneg (pow_nonneg hScalarCondition 3) (Nat.cast_nonneg S.rhoLeft))
-    have h2 : t ^ 3 * (S.rhoLeft : ℝ) ≤ t ^ (b + 8) := by
-      calc t ^ 3 * (S.rhoLeft : ℝ) ≤ t ^ 3 * t ^ (b + 5) := mul_le_mul_of_nonneg_left hρ (by positivity)
+  have hrR : ((⌈t ^ 3 * (S.floorLe : ℝ)⌉₊ + 1 : ℕ) : ℝ) ≤ t ^ (b + 8) + 2 := by
+    have h1 := Nat.ceil_lt_add_one (mul_nonneg (pow_nonneg hScalarCondition 3) (Nat.cast_nonneg S.floorLe))
+    have h2 : t ^ 3 * (S.floorLe : ℝ) ≤ t ^ (b + 8) := by
+      calc t ^ 3 * (S.floorLe : ℝ) ≤ t ^ 3 * t ^ (b + 5) := mul_le_mul_of_nonneg_left hρ (by positivity)
         _ = t ^ (b + 8) := by ring
     push_cast
     linarith
-  have hKr : (((Fintype.card (σ × Fin n)) * (⌈t ^ 3 * (S.rhoLeft : ℝ)⌉₊ + 1) : ℕ) : ℝ) ≤
+  have hKr : (((Fintype.card (σ × Fin n)) * (⌈t ^ 3 * (S.floorLe : ℝ)⌉₊ + 1) : ℕ) : ℝ) ≤
       t ^ (b + 16) := by
     rw [Nat.cast_mul]
-    have h1 : (Fintype.card (σ × Fin n) : ℝ) * ((⌈t ^ 3 * (S.rhoLeft : ℝ)⌉₊ + 1 : ℕ) : ℝ) ≤
+    have h1 : (Fintype.card (σ × Fin n) : ℝ) * ((⌈t ^ 3 * (S.floorLe : ℝ)⌉₊ + 1 : ℕ) : ℝ) ≤
         t ^ 7 * (t ^ (b + 8) + 2) :=
       mul_le_mul hK hrR (Nat.cast_nonneg _) (by positivity)
     have e1 : t ^ 7 * (t ^ (b + 8) + 2) = t ^ (b + 15) + 2 * t ^ 7 := by ring
@@ -178,7 +178,7 @@ theorem mass_estimate_of_limit_and_transfer (hW : limitEstimateLaws) (hR : Degre
           (Real.pow_rpow_inv_natCast (by positivity) (by norm_num)).symm
       _ ≤ J ^ ((4 : ℕ) : ℝ)⁻¹ := Real.rpow_le_rpow (by positivity) h4 (by positivity)
       _ = J ^ (1 / 4 : ℝ) := by norm_num
-  have hCardMulLeResidual : Fintype.card (σ × Fin n) * (⌈t ^ 3 * (S.rhoLeft : ℝ)⌉₊ + 1) ≤ S.depth5 := by
+  have hCardMulLeResidual : Fintype.card (σ × Fin n) * (⌈t ^ 3 * (S.floorLe : ℝ)⌉₊ + 1) ≤ S.depth5 := by
     rw [hN.depth5]; exact Nat.le_floor (hKr.trans hTPowLeJQuarter)
   have hResidualSqLeJ : (S.depth5 : ℝ) ^ 2 ≤ J := by
     have h1 : (S.depth5 : ℝ) ≤ J ^ (1 / 4 : ℝ) := by
@@ -299,7 +299,7 @@ theorem mass_estimate_of_limit_and_transfer (hW : limitEstimateLaws) (hR : Degre
     ·
       have hf := hNLeRight _ hRadiusNonneg hRadiusLeTwice
       have hEL := hN.eL
-      have hAux33 : S.translateWitt ≤ 3 := by
+      have hSystemTermLeThree : S.translateWitt ≤ 3 := by
         have : J ^ (-7 / 8 : ℝ) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos (by linarith)
             (by norm_num)
         linarith
@@ -324,15 +324,15 @@ theorem mass_estimate_of_limit_and_transfer (hW : limitEstimateLaws) (hR : Degre
         have : 0 ≤ t ^ 11 := by positivity
         have := mul_le_mul_of_nonneg_right hTwentyLeT this
         linarith
-      set haMem : ℝ := ∑ x, (a x : ℝ) with hSBound3
-      calc haMem * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + max π 0 + J ^ (-1 / 3 : ℝ))) +
+      set sumA : ℝ := ∑ x, (a x : ℝ) with hSBound3
+      calc sumA * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + max π 0 + J ^ (-1 / 3 : ℝ))) +
             (Fintype.card (σ × Fin n) : ℝ) * (2 + S.translateWitt)
-          ≤ haMem * (L * (4 / t ^ 3 + 1 / t ^ 5) + L / t ^ 6) + 5 * t ^ 7 :=
+          ≤ sumA * (L * (4 / t ^ 3 + 1 / t ^ 5) + L / t ^ 6) + 5 * t ^ 7 :=
             add_le_add (mul_le_mul_of_nonneg_left (add_le_add hEL hf) ha0) hCardMulLe
-        _ = 4 * haMem * L / t ^ 3 + haMem * L * (1 / t ^ 5 + 1 / t ^ 6) + 5 * t ^ 7 := by ring
-        _ ≤ 4 * haMem * L / t ^ 3 + haMem * L * (1 / t ^ 4) + L / t ^ 4 :=
+        _ = 4 * sumA * L / t ^ 3 + sumA * L * (1 / t ^ 5 + 1 / t ^ 6) + 5 * t ^ 7 := by ring
+        _ ≤ 4 * sumA * L / t ^ 3 + sumA * L * (1 / t ^ 4) + L / t ^ 4 :=
             add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left h1 (mul_nonneg ha0 hLamNonneg))) h2
-        _ = L * (4 * ∑ x, (a x : ℝ) / t ^ 3 + (1 + haMem) / t ^ 4) := by
+        _ = L * (4 * ∑ x, (a x : ℝ) / t ^ 3 + (1 + sumA) / t ^ 4) := by
             rw [← Finset.sum_div, ← hSBound3]; ring
     ·
       rw [hN.η, div_eq_mul_inv, inv_pow, inv_inv]

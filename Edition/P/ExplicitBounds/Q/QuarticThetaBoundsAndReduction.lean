@@ -145,12 +145,12 @@ theorem exists_common_lattice_denominator (a : RationalCoordinatePair n) :
     ∃ N : ℕ, N ≠ 0 ∧ N • a ∈ integerLattice2 n := by
   obtain ⟨N, e⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ)
     (Sum.elim a.1 a.2)
-  have hPos13 : (N : ℤ) ≠ 0 := nonZeroDivisors.coe_ne_zero N
+  have hNNeZero : (N : ℤ) ≠ 0 := nonZeroDivisors.coe_ne_zero N
   choose z e using e
   have : (N : ℤ) • a ∈ integerLattice2 n :=
     mem_lattice_iff_integer_image.2 ⟨(fun i => z (.inl i), fun i => z (.inr i)),
     Prod.ext (funext fun i => (e (.inl i)).symm) (funext fun i => (e (.inr i)).symm)⟩
-  refine ⟨(N : ℤ).natAbs, Int.natAbs_ne_zero.2 hPos13, ?_⟩
+  refine ⟨(N : ℤ).natAbs, Int.natAbs_ne_zero.2 hNNeZero, ?_⟩
   rw [← natCast_zsmul]
   rcases Int.natAbs_eq (N : ℤ) with q | q
   · rwa [← q]
@@ -195,16 +195,16 @@ theorem QuarticThetaLaws.dyadic_nonvanishing_of_support (h : QuarticThetaLaws E 
       HasDyadicNonvanishing θ := by
   let P : RationalCoordinatePair n → Prop := fun a => ∃ b, 2 • b ∈ integerLattice2 n ∧ θ (a + b) ≠ 0
   have p0 : ∀ {a}, θ a ≠ 0 → P a := fun o => ⟨0, by simp, by rwa [add_zero]⟩
-  have hbStep : ∀ {c e}, P c → P e → P (e - c) := by
-    rintro c e ⟨x, x1, hMemT14⟩ ⟨y, one_le_y, y2⟩
-    obtain ⟨b, b1, b2⟩ :=
+  have hSubClosed : ∀ {c e}, P c → P e → P (e - c) := by
+    rintro c e ⟨x, x1, hMemT14⟩ ⟨y, hyFirst, y2⟩
+    obtain ⟨b, hScaledLe, hCapacityLe⟩ :=
       exists_nonzero_shift_of_four_nonzero h t ![c + x, c + x, e + y, -(e + y)] (fun i => by
       fin_cases i
       exacts [hMemT14, hMemT14, y2, (h.hThetaRel2.even _).trans_ne y2]) 2
     refine ⟨y - x + b, ?_, ?_⟩
     · rw [smul_add, smul_sub]
-      exact add_mem (sub_mem one_le_y x1) b1
-    · convert b2 using 2
+      exact add_mem (sub_mem hyFirst x1) hScaledLe
+    · convert hCapacityLe using 2
       simp only [Fin.sum_univ_four, Matrix.cons_val]
       module
   have s' : ∀ a, 8 • a ∈ integerLattice2 n → ∃ b, 4 • b ∈ integerLattice2 n ∧ θ (a + b) ≠ 0 :=
@@ -216,20 +216,20 @@ theorem QuarticThetaLaws.dyadic_nonvanishing_of_support (h : QuarticThetaLaws E 
     module
   obtain ⟨f, f1, f2⟩ : P 0 := by
     obtain ⟨b, -, o⟩ := s' 0 (by simp)
-    exact sub_self (0 + b) ▸ hbStep (p0 o) (p0 o)
+    exact sub_self (0 + b) ▸ hSubClosed (p0 o) (p0 o)
   rw [zero_add] at f2
   have p2 : ∀ {b}, 2 • b ∈ integerLattice2 n → P b := fun {b} l =>
     ⟨f - b, smul_sub 2 f b ▸ sub_mem f1 l, by rwa [add_sub_cancel]⟩
-  have hSucc : ∀ {b}, 4 • b ∈ integerLattice2 n → P b := fun {b} l => by
+  have hLatticeImp : ∀ {b}, 4 • b ∈ integerLattice2 n → P b := fun {b} l => by
     obtain ⟨x, x1, hMemT14⟩ := s' ((2 : ℚ)⁻¹ • b) (by convert l using 1; module)
-    convert hbStep (hbStep (p0 hMemT14) (p2 (b := 2 • x) (by convert x1 using 1; module))) (p0 hMemT14) using 1
+    convert hSubClosed (hSubClosed (p0 hMemT14) (p2 (b := 2 • x) (by convert x1 using 1; module))) (p0 hMemT14) using 1
     module
   have hf : ∀ {a}, P (2 • a) → P a := by
     rintro a ⟨x, x1, hMemT14⟩
     have := exists_nonzero_shift_of_four_nonzero h t ![2 • a + x, f, -f, f] (fun i => by
       fin_cases i
       exacts [hMemT14, f2, (h.hThetaRel2.even _).trans_ne f2, f2]) 0
-    convert hbStep (hSucc (b := (2 : ℚ)⁻¹ • (x - f)) (by
+    convert hSubClosed (hLatticeImp (b := (2 : ℚ)⁻¹ • (x - f)) (by
       convert sub_mem x1 f1 using 1; module)) this using 1
     simp only [Fin.sum_univ_four, Matrix.cons_val]
     module
@@ -464,16 +464,16 @@ theorem exists_unit_norm_four_torsion_shift [NormedField k] [IsUltrametricDist k
     (IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg (by positivity) fun b _ => by
       have b₁ := four_smul_mem_of_two_smul_mem2 (nsmul_bounded_pair_mem_lattice two_ne_zero b)
       have x₃ := four_smul_mem_of_two_smul_mem2 x₁
-      have hFailure (γ) (o : 4 • γ ∈ integerLattice2 n) :
+      have hThetaBound (γ) (o : 4 • γ ∈ integerLattice2 n) :
         ‖θ (-(B + γ) + boundedToRationalPair b)‖ ≤ ‖θ (B + boundedToRationalPair (ν B))‖ := by
         rw [← h.hThetaRel2.even, show -(-(B + γ) + boundedToRationalPair b) = B + (γ - boundedToRationalPair b) by
           abel]
         exact hMaxLe6 _ _ (smul_sub 4 γ _ ▸ sub_mem o b₁)
       have a₁ := hMaxLe6 B (β - δ - x + boundedToRationalPair b) (by
         simpa only [smul_add, smul_sub] using add_mem (sub_mem (sub_mem m₁ y₁) x₃) b₁)
-      have a₂ := hFailure (β - δ + x) (by
+      have a₂ := hThetaBound (β - δ + x) (by
         simpa only [smul_add, smul_sub] using add_mem (sub_mem m₁ y₁) x₃)
-      have a₃ := hFailure δ y₁
+      have a₃ := hThetaBound δ y₁
       simp only [norm_mul, u, one_mul, add_assoc B, pow_succ, pow_zero]
       gcongr)
   by_contra! o

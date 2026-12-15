@@ -43,10 +43,10 @@ private lemma mulVec_reduction_ne_zero {p : ℕ} (g : SL(2, ℤ)) {b : Fin 2 →
     (g.1.map ((↑) : ℤ → ZMod p)).mulVec b ≠ 0 := fun h =>
   hb (by rw [← mulVec_reduction_inv_left g b, h, Matrix.mulVec_zero])
 
-private lemma frickeFunction_smul (hW8 : frickeInvariance) (k : Fin 3) {p : ℕ} [Fact p.Prime] (γ : SL(2, ℤ))
+private lemma frickeFunction_smul (hFrickeInv : frickeInvariance) (k : Fin 3) {p : ℕ} [Fact p.Prime] (γ : SL(2, ℤ))
     (a : Fin 2 → ZMod p) (z : ℍ) :
     frickeFunction k p a (γ • z) = frickeFunction k p ((γ⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec a) z := by
-  have h := hW8 k p γ ((γ⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec a) z
+  have h := hFrickeInv k p γ ((γ⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec a) z
   rwa [mulVec_reduction_inv_right] at h
 
 private lemma valuation_natCast_le_one11 {K : Type} [Field K] (v : Valuation K ℝ≥0) (n : ℕ) :
@@ -127,29 +127,29 @@ private lemma hasCoeffsInQExpansion_prod {p : ℕ} {A : Subring ℂ} {ι : Type}
     simpa only [Finset.prod_insert hi] using (hf i (Finset.mem_insert_self i s)).mul
       (ih fun j hj => hf j (Finset.mem_insert_of_mem hj))
 
-private lemma hasCoeffsInQExpansion_fricke_sub (hWBound : frickeIntegralExpansion) (k : Fin 3) {p : ℕ}
+private lemma hasCoeffsInQExpansion_fricke_sub (hFrickeExp : frickeIntegralExpansion) (k : Fin 3) {p : ℕ}
     [Fact p.Prime] (A : Subring ℂ) (hA : (cyclotomicIntegers p : Set ℂ) ⊆ A)
     (hM : ((frickeScale k p : ℂ))⁻¹ ∈ A) {v : Fin 2 → ZMod p} (hWitness : v ≠ 0) {c : ℂ}
     (hc : c ∈ A) : HasCoeffsInQExpansion p A fun z => frickeFunction k p v z - c := by
-  obtain ⟨β, hβ, hExp⟩ := hWBound k p v hWitness
-  have hMBound : (frickeScale k p : ℂ) ≠ 0 :=
+  obtain ⟨β, hβ, hExpSubLe⟩ := hFrickeExp k p v hWitness
+  have hCastNe8 : (frickeScale k p : ℂ) ≠ 0 :=
     Nat.cast_ne_zero.2 (pow_ne_zero _ (Nat.mul_ne_zero (by norm_num) (Fact.out : p.Prime).ne_zero))
   refine ⟨p, fun n => ((frickeScale k p : ℂ))⁻¹ *
     (β n - if n = p then (frickeScale k p : ℂ) * c else 0), fun n => ?_, ?_⟩
   · refine A.mul_mem hM (A.sub_mem (hA (hβ n)) ?_)
     split_ifs
     exacts [A.mul_mem (natCast_mem A _) hc, A.zero_mem]
-  · convert HasShiftedQExpansion2.const_mul7 (HasShiftedQExpansion2.sub_const2 hExp ((frickeScale k p : ℂ) * c))
+  · convert HasShiftedQExpansion2.const_mul7 (HasShiftedQExpansion2.sub_const2 hExpSubLe ((frickeScale k p : ℂ) * c))
       ((frickeScale k p : ℂ))⁻¹ using 1
     funext τ
     field_simp
 
-private lemma frickeFunction_mdifferentiable (hWBound : frickeIntegralExpansion) (k : Fin 3) {p : ℕ} [Fact p.Prime]
+private lemma frickeFunction_mdifferentiable (hFrickeExp : frickeIntegralExpansion) (k : Fin 3) {p : ℕ} [Fact p.Prime]
     {b : Fin 2 → ZMod p} (hb : b ≠ 0) : MDiff (frickeFunction k p b) := by
-  obtain ⟨β, -, hExp⟩ := hWBound k p b hb
-  have hMBound : (frickeScale k p : ℂ) ≠ 0 :=
+  obtain ⟨β, -, hExpSubLe⟩ := hFrickeExp k p b hb
+  have hCastNe8 : (frickeScale k p : ℂ) ≠ 0 :=
     Nat.cast_ne_zero.2 (pow_ne_zero _ (Nat.mul_ne_zero (by norm_num) (Fact.out : p.Prime).ne_zero))
-  have h := (HasShiftedQExpansion2.const_mul7 hExp ((frickeScale k p : ℂ))⁻¹).1
+  have h := (HasShiftedQExpansion2.const_mul7 hExpSubLe ((frickeScale k p : ℂ))⁻¹).1
   convert h using 1
   funext τ
   field_simp
@@ -164,13 +164,13 @@ private lemma locally_lipschitz_of_mdifferentiable {f : ℍ → ℂ} (hf : MDiff
     lt_min one_pos (by positivity), fun z hz => ?_⟩
   have hLt : dist z z₀ ≤ 1 := (hz.trans_le (min_le_left _ _)).le
   have hz2 : dist z z₀ < ε / (4 * z₀.im) := hz.trans_le (min_le_right _ _)
-  have hdNonneg : 0 ≤ dist z z₀ := dist_nonneg
-  have hExp : Real.exp (dist z z₀) - 1 ≤ 2 * dist z z₀ := by
-    have h := Real.abs_exp_sub_one_le (x := dist z z₀) (by rw [abs_of_nonneg hdNonneg]; exact hLt)
-    rw [abs_of_nonneg hdNonneg] at h
+  have hDistNonneg3 : 0 ≤ dist z z₀ := dist_nonneg
+  have hExpSubLe : Real.exp (dist z z₀) - 1 ≤ 2 * dist z z₀ := by
+    have h := Real.abs_exp_sub_one_le (x := dist z z₀) (by rw [abs_of_nonneg hDistNonneg3]; exact hLt)
+    rw [abs_of_nonneg hDistNonneg3] at h
     exact (le_abs_self _).trans h
   have hcoe : dist (z : ℂ) z₀ ≤ z₀.im * (2 * dist z z₀) :=
-    (dist_coe_le z z₀).trans (mul_le_mul_of_nonneg_left hExp hMapAux4.le)
+    (dist_coe_le z z₀).trans (mul_le_mul_of_nonneg_left hExpSubLe hMapAux4.le)
   have hlt : dist (z : ℂ) z₀ < ε := by
     refine hcoe.trans_lt ?_
     have : z₀.im * (2 * dist z z₀) < z₀.im * (2 * (ε / (4 * z₀.im))) := by gcongr
@@ -189,13 +189,13 @@ end Helpers
 variable {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L]
 
 theorem frickeProduct_vanishing_and_unit
-    (hW8 : frickeInvariance) (hWBound : frickeIntegralExpansion) (hScale : wpDifferenceUnits) (hHoms : matrixAgreementRigidity)
-    (hIndexJ : latticeJEqJ) (hQProp : SymmetricFunctionsPolynomialInJ) {p : ℕ} [Fact p.Prime] (hp : 1000 ≤ p)
+    (hFrickeInv : frickeInvariance) (hFrickeExp : frickeIntegralExpansion) (hWpUnits : wpDifferenceUnits) (hRigidity5 : matrixAgreementRigidity)
+    (hIndexJ : latticeJEqJ) (hSymmPoly : SymmetricFunctionsPolynomialInJ) {p : ℕ} [Fact p.Prime] (hp : 1000 ≤ p)
     {ι : L →+* ℂ} {ζ : L} (hζ : IsPrimitiveRoot ζ p) {w : HeightOneSpectrum (𝓞 L)}
-    {v : HeightOneSpectrum (𝓞 F)} (hwv : LiesAbovePrime2 w v) (hvSix : projectiveVanishingOrder v (6 * p : F) = 0)
+    {v : HeightOneSpectrum (𝓞 F)} (hwv : LiesAbovePrime2 w v) (hOrdZero3 : projectiveVanishingOrder v (6 * p : F) = 0)
     {c : ℕ} (hc : c = 0 ∨ c = 1728) {τ : ℍ} {g : SL(2, ℤ)} (K : Subfield ℂ)
-    (hK : ∀ x : L, ι x ∈ K) (v' : Valuation K ℝ≥0) (hLimit4 : ValuationExtendsPrimeOrder ι w K hK v')
-    (hSpecialJSpec : ContainsEllipticModularValues K p c)
+    (hK : ∀ x : L, ι x ∈ K) (v' : Valuation K ℝ≥0) (hExtends4 : ValuationExtendsPrimeOrder ι w K hK v')
+    (hModular6 : ContainsEllipticModularValues K p c)
     (hm : FrickeValuesCongruentAtTranslate ι w p (ellipticFrickeIndex c) τ (ellipticReferencePoint c) g K v') (μ₀ : ℕ) :
     ∃ T : ℍ → ℂ,
       (∀ γ : SL(2, ℤ), γ.1.map ((↑) : ℤ → ZMod p) = 1 → ∀ z, T (γ • z) = T z) ∧
@@ -224,7 +224,7 @@ theorem frickeProduct_vanishing_and_unit
       rw [map_natCast]
       rfl
     have e' : ((6 * p : ℕ) : L) = algebraMap F L (6 * p : F) := by simp [map_ofNat]
-    rw [e, hLimit4 _ h0, e', vanishing_order_algebraMap_eq_mul_ramification hwv, hvSix]
+    rw [e, hExtends4 _ h0, e', vanishing_order_algebraMap_eq_mul_ramification hwv, hOrdZero3]
     simp
   have hVSpec3 : v' (2 : K) = 1 := by
     have e : ((6 * p : ℕ) : K) = 2 * ((3 * p : ℕ) : K) := by
@@ -246,10 +246,10 @@ theorem frickeProduct_vanishing_and_unit
     · rw [Valuation.mem_integer_iff, map_inv₀, hvAux5, inv_one]
     · simp
   have hcyc : (cyclotomicIntegers p : Set ℂ) ⊆ A := by
-    have hFAux6 : (ZMod.stdAddChar (1 : ZMod p) : ℂ) ^ p = 1 := by
+    have hCharPow : (ZMod.stdAddChar (1 : ZMod p) : ℂ) ^ p = 1 := by
       rw [← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, mul_one, ZMod.natCast_self,
         AddChar.map_zero_eq_one]
-    obtain ⟨i, -, hi⟩ := (hζ.map_of_injective ι.injective).eq_pow_of_pow_eq_one hFAux6
+    obtain ⟨i, -, hi⟩ := (hζ.map_of_injective ι.injective).eq_pow_of_pow_eq_one hCharPow
     have hAlgebraic : (ZMod.stdAddChar (1 : ZMod p) : ℂ) ∈ K := by
       rw [← hi, ← map_pow]
       exact hK _
@@ -258,7 +258,7 @@ theorem frickeProduct_vanishing_and_unit
       have h1 := one_lt_pow₀ hlt hp0
       have e : (⟨_, hAlgebraic⟩ : K) ^ p = 1 := by
         ext
-        simpa using hFAux6
+        simpa using hCharPow
       rw [← map_pow, e, map_one] at h1
       exact lt_irrefl _ h1
     have hle : cyclotomicIntegers p ≤ A := by
@@ -296,11 +296,11 @@ theorem frickeProduct_vanishing_and_unit
     have hb' := mulVec_reduction_ne_zero g⁻¹ hNonneg6
     obtain ⟨hNonzero, m, hint⟩ :=
       elliptic_fricke_orbit_separation exists_polynomial_in_j ha' hb' hab
-    rw [← frickeFunction_smul hW8, ← frickeFunction_smul hW8] at hNonzero hint
+    rw [← frickeFunction_smul hFrickeInv, ← frickeFunction_smul hFrickeInv] at hNonzero hint
     set d : K := ⟨_, hb⟩ - ⟨_, ha⟩ with hd
     have hdc : (d : ℂ) = frickeFunction (ellipticFrickeIndex c) p b (g • ellipticReferencePoint c) -
         frickeFunction (ellipticFrickeIndex c) p a (g • ellipticReferencePoint c) := rfl
-    have hdNonneg : d ≠ 0 := fun h => hNonzero (sub_eq_zero.1 (by rw [← hdc, h]; rfl))
+    have hDistNonneg3 : d ≠ 0 := fun h => hNonzero (sub_eq_zero.1 (by rw [← hdc, h]; rfl))
     set y : K := ((6 * p : ℕ) : K) ^ m / d with hy
     have hyc : (y : ℂ) = ((6 * p : ℕ) : ℂ) ^ m / (frickeFunction (ellipticFrickeIndex c) p b (g • ellipticReferencePoint c) -
         frickeFunction (ellipticFrickeIndex c) p a (g • ellipticReferencePoint c)) := by
@@ -308,7 +308,7 @@ theorem frickeProduct_vanishing_and_unit
       rfl
     have hy1 : v' y ≤ 1 := hIntegral17 y.2 (by rw [hyc]; push_cast; exact hint)
     have hdy : d * y = ((6 * p : ℕ) : K) ^ m := by
-      rw [hy, mul_div_cancel₀ _ hdNonneg]
+      rw [hy, mul_div_cancel₀ _ hDistNonneg3]
     have hControl4 : 1 ≤ v' d := by
       refine not_lt.1 fun hlt => ?_
       have h := congrArg v' hdy
@@ -319,38 +319,38 @@ theorem frickeProduct_vanishing_and_unit
     have hle : v' d ≤ 1 := (v'.map_sub _ _).trans (max_le hValFirstLe hle₂)
     rw [Valuation.map_sub_swap, ← hd]
     exact le_antisymm hle hControl4
-  obtain ⟨P, hP⟩ : ∃ P : Finset ((Fin 2 → ZMod p) × (Fin 2 → ZMod p)), ∀ exists_fourth_roots, exists_fourth_roots ∈ P ↔
-      exists_fourth_roots.1 ≠ 0 ∧ exists_fourth_roots.2 ≠ 0 ∧ ∀ U ∈ ellipticStabilizer c,
-        (g⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec exists_fourth_roots.2 ≠
-          (U.1.map ((↑) : ℤ → ZMod p)).mulVec ((g⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec exists_fourth_roots.1) :=
-    ⟨Finset.univ.filter fun exists_fourth_roots => exists_fourth_roots.1 ≠ 0 ∧ exists_fourth_roots.2 ≠ 0 ∧ ∀ U ∈ ellipticStabilizer c,
-        (g⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec exists_fourth_roots.2 ≠
-          (U.1.map ((↑) : ℤ → ZMod p)).mulVec ((g⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec exists_fourth_roots.1),
-      fun exists_fourth_roots => by simp only [Finset.mem_filter, Finset.mem_univ, true_and]⟩
-  obtain ⟨T, hT⟩ : ∃ T : ℍ → ℂ, ∀ z, T z = ∏ exists_fourth_roots ∈ P, (frickeFunction (ellipticFrickeIndex c) p exists_fourth_roots.1 z -
-      frickeFunction (ellipticFrickeIndex c) p exists_fourth_roots.2 (g • ellipticReferencePoint c)) ^ μ₀ := ⟨_, fun _ => rfl⟩
+  obtain ⟨P, hP⟩ : ∃ P : Finset ((Fin 2 → ZMod p) × (Fin 2 → ZMod p)), ∀ vecPair, vecPair ∈ P ↔
+      vecPair.1 ≠ 0 ∧ vecPair.2 ≠ 0 ∧ ∀ U ∈ ellipticStabilizer c,
+        (g⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec vecPair.2 ≠
+          (U.1.map ((↑) : ℤ → ZMod p)).mulVec ((g⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec vecPair.1) :=
+    ⟨Finset.univ.filter fun vecPair => vecPair.1 ≠ 0 ∧ vecPair.2 ≠ 0 ∧ ∀ U ∈ ellipticStabilizer c,
+        (g⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec vecPair.2 ≠
+          (U.1.map ((↑) : ℤ → ZMod p)).mulVec ((g⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec vecPair.1),
+      fun vecPair => by simp only [Finset.mem_filter, Finset.mem_univ, true_and]⟩
+  obtain ⟨T, hT⟩ : ∃ T : ℍ → ℂ, ∀ z, T z = ∏ vecPair ∈ P, (frickeFunction (ellipticFrickeIndex c) p vecPair.1 z -
+      frickeFunction (ellipticFrickeIndex c) p vecPair.2 (g • ellipticReferencePoint c)) ^ μ₀ := ⟨_, fun _ => rfl⟩
   have hFrickeMDiff : ∀ b : Fin 2 → ZMod p, b ≠ 0 → MDiff (frickeFunction (ellipticFrickeIndex c) p b) :=
-    fun b hb => frickeFunction_mdifferentiable hWBound _ hb
+    fun b hb => frickeFunction_mdifferentiable hFrickeExp _ hb
   refine ⟨T, ?_, ?_, ?_, ?_⟩
   · intro δ hδ z
     rw [hT, hT]
-    refine Finset.prod_congr rfl fun exists_fourth_roots _ => ?_
-    have h := hW8 (ellipticFrickeIndex c) p δ exists_fourth_roots.1 z
+    refine Finset.prod_congr rfl fun vecPair _ => ?_
+    have h := hFrickeInv (ellipticFrickeIndex c) p δ vecPair.1 z
     rw [hδ, Matrix.one_mulVec] at h
     rw [h]
   · intro γ
-    have hFun : (fun z => T (γ • z)) = fun z => ∏ exists_fourth_roots ∈ P,
-        (frickeFunction (ellipticFrickeIndex c) p ((γ⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec exists_fourth_roots.1) z -
-          frickeFunction (ellipticFrickeIndex c) p exists_fourth_roots.2 (g • ellipticReferencePoint c)) ^ μ₀ := by
+    have hFun : (fun z => T (γ • z)) = fun z => ∏ vecPair ∈ P,
+        (frickeFunction (ellipticFrickeIndex c) p ((γ⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec vecPair.1) z -
+          frickeFunction (ellipticFrickeIndex c) p vecPair.2 (g • ellipticReferencePoint c)) ^ μ₀ := by
       funext z
       rw [hT]
-      exact Finset.prod_congr rfl fun exists_fourth_roots _ => by rw [frickeFunction_smul hW8 _ γ]
-    obtain ⟨B, φ, hφ, hExp⟩ := hasCoeffsInQExpansion_prod P _ fun exists_fourth_roots hab => by
-      obtain ⟨ha, hb, -⟩ := (hP exists_fourth_roots).1 hab
-      obtain ⟨-, h₂, hle, -⟩ := hm exists_fourth_roots.2 hb
-      exact (hasCoeffsInQExpansion_fricke_sub hWBound _ A hcyc hAddBound2 (mulVec_reduction_ne_zero γ⁻¹ ha)
+      exact Finset.prod_congr rfl fun vecPair _ => by rw [frickeFunction_smul hFrickeInv _ γ]
+    obtain ⟨B, φ, hφ, hExpSubLe⟩ := hasCoeffsInQExpansion_prod P _ fun vecPair hab => by
+      obtain ⟨ha, hb, -⟩ := (hP vecPair).1 hab
+      obtain ⟨-, h₂, hle, -⟩ := hm vecPair.2 hb
+      exact (hasCoeffsInQExpansion_fricke_sub hFrickeExp _ A hcyc hAddBound2 (mulVec_reduction_ne_zero γ⁻¹ ha)
         (hMemFamily h₂ hle)).pow μ₀
-    exact ⟨B, φ, hFun ▸ hExp, fun n => ofA (hφ n)⟩
+    exact ⟨B, φ, hFun ▸ hExpSubLe, fun n => ofA (hφ n)⟩
   · intro γ hγ
     obtain ⟨a, ha, hmem⟩ : ∃ a : Fin 2 → ZMod p, a ≠ 0 ∧
         (a, (γ⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec a) ∈ P := by
@@ -368,35 +368,35 @@ theorem frickeProduct_vanishing_and_unit
           have hnot := hno _ ha0
           rw [hP] at hnot
           simp only [not_and, not_forall, not_not] at hnot
-          obtain ⟨U, hU, hPowEq3⟩ := hnot ha0 (mulVec_reduction_ne_zero _ ha0)
+          obtain ⟨U, hU, hUSpec22⟩ := hnot ha0 (mulVec_reduction_ne_zero _ ha0)
           refine ⟨_, Finset.mem_image_of_mem _ hU, ?_⟩
-          rw [mulVec_reduction_mul, mulVec_reduction_mul, hPowEq3, mulVec_reduction_inv_left]
-      obtain ⟨U, hU, hPowEq3⟩ := hHoms p _ _ 1 (by omega)
+          rw [mulVec_reduction_mul, mulVec_reduction_mul, hUSpec22, mulVec_reduction_inv_left]
+      obtain ⟨U, hU, hUSpec22⟩ := hRigidity5 p _ _ 1 (by omega)
         (Finset.card_image_le.trans (elliptic_stabilizer_card_le_six c)) imported_bound_spec
       obtain ⟨U₀, hU₀, rfl⟩ := Finset.mem_image.1 hU
-      rw [mul_one] at hPowEq3
+      rw [mul_one] at hUSpec22
       let red := Matrix.SpecialLinearGroup.map (n := Fin 2) (Int.castRingHom (ZMod p))
-      have hReductionBound : red (g⁻¹ * γ⁻¹ * g) = red U₀ := Subtype.ext hPowEq3
+      have hReductionBound : red (g⁻¹ * γ⁻¹ * g) = red U₀ := Subtype.ext hUSpec22
       have hδ : red (γ * g * U₀ * g⁻¹) = 1 := by
         rw [map_mul, map_mul, map_mul, ← hReductionBound]
         simp only [map_mul, map_inv]
         group
       refine hγ (γ * g * U₀ * g⁻¹) (congrArg Subtype.val hδ) ?_
       rw [mul_smul, mul_smul, mul_smul, inv_smul_smul, (fixes_reference_iff_mem_stabilizer c U₀).2 hU₀]
-    obtain ⟨R, hR⟩ : ∃ R : ℍ → ℂ, ∀ z, R z = ∏ exists_fourth_roots ∈ P.erase (a, (γ⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec a),
-        (frickeFunction (ellipticFrickeIndex c) p exists_fourth_roots.1 z -
-          frickeFunction (ellipticFrickeIndex c) p exists_fourth_roots.2 (g • ellipticReferencePoint c)) ^ μ₀ := ⟨_, fun _ => rfl⟩
+    obtain ⟨R, hR⟩ : ∃ R : ℍ → ℂ, ∀ z, R z = ∏ vecPair ∈ P.erase (a, (γ⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec a),
+        (frickeFunction (ellipticFrickeIndex c) p vecPair.1 z -
+          frickeFunction (ellipticFrickeIndex c) p vecPair.2 (g • ellipticReferencePoint c)) ^ μ₀ := ⟨_, fun _ => rfl⟩
     have hTR : ∀ z, T z = (frickeFunction (ellipticFrickeIndex c) p a z -
         frickeFunction (ellipticFrickeIndex c) p a (γ • g • ellipticReferencePoint c)) ^ μ₀ * R z := by
       intro z
-      rw [hT, hR, ← Finset.mul_prod_erase P _ hmem, frickeFunction_smul hW8 _ γ a]
+      rw [hT, hR, ← Finset.mul_prod_erase P _ hmem, frickeFunction_smul hFrickeInv _ γ a]
     have hWeighted2 : Continuous R := by
-      have : R = fun z => ∏ exists_fourth_roots ∈ P.erase (a, (γ⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec a),
-          (frickeFunction (ellipticFrickeIndex c) p exists_fourth_roots.1 z -
-            frickeFunction (ellipticFrickeIndex c) p exists_fourth_roots.2 (g • ellipticReferencePoint c)) ^ μ₀ := funext hR
+      have : R = fun z => ∏ vecPair ∈ P.erase (a, (γ⁻¹.1.map ((↑) : ℤ → ZMod p)).mulVec a),
+          (frickeFunction (ellipticFrickeIndex c) p vecPair.1 z -
+            frickeFunction (ellipticFrickeIndex c) p vecPair.2 (g • ellipticReferencePoint c)) ^ μ₀ := funext hR
       rw [this]
-      refine continuous_finsetProd _ fun exists_fourth_roots hab => ?_
-      have hSumNe := ((hP exists_fourth_roots).1 (Finset.mem_of_mem_erase hab)).1
+      refine continuous_finsetProd _ fun vecPair hab => ?_
+      have hSumNe := ((hP vecPair).1 (Finset.mem_of_mem_erase hab)).1
       exact ((hFrickeMDiff _ hSumNe).continuous.sub continuous_const).pow μ₀
     set z₀ := γ • g • ellipticReferencePoint c with hz₀
     obtain ⟨C₁, ε₁, hC₁, hε₁, hlip⟩ := locally_lipschitz_of_mdifferentiable (hFrickeMDiff a ha) z₀
@@ -417,33 +417,33 @@ theorem frickeProduct_vanishing_and_unit
           mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) hfz _) hFiltration (norm_nonneg _)
             (pow_nonneg (mul_nonneg hC₁ (dist_nonneg.trans hzr)) _)
       _ = C₁ ^ μ₀ * (‖R z₀‖ + 1) * r ^ μ₀ := by ring
-  · have hfac : ∀ exists_fourth_roots ∈ P, ∃ h : frickeFunction (ellipticFrickeIndex c) p exists_fourth_roots.1 τ -
-        frickeFunction (ellipticFrickeIndex c) p exists_fourth_roots.2 (g • ellipticReferencePoint c) ∈ K, v' ⟨_, h⟩ = 1 := by
-      intro exists_fourth_roots hab
-      obtain ⟨ha, hb, hab'⟩ := (hP exists_fourth_roots).1 hab
-      obtain ⟨h₁, h₂, -, hlt⟩ := hm exists_fourth_roots.1 ha
-      obtain ⟨-, h₂', -, -⟩ := hm exists_fourth_roots.2 hb
+  · have hfac : ∀ vecPair ∈ P, ∃ h : frickeFunction (ellipticFrickeIndex c) p vecPair.1 τ -
+        frickeFunction (ellipticFrickeIndex c) p vecPair.2 (g • ellipticReferencePoint c) ∈ K, v' ⟨_, h⟩ = 1 := by
+      intro vecPair hab
+      obtain ⟨ha, hb, hab'⟩ := (hP vecPair).1 hab
+      obtain ⟨h₁, h₂, -, hlt⟩ := hm vecPair.1 ha
+      obtain ⟨-, h₂', -, -⟩ := hm vecPair.2 hb
       refine ⟨K.sub_mem h₁ h₂', ?_⟩
       have e : (⟨_, K.sub_mem h₁ h₂'⟩ : K) = (⟨_, h₁⟩ - ⟨_, h₂⟩) + (⟨_, h₂⟩ - ⟨_, h₂'⟩) := by
         ext
         simp
-      have hu := hsep exists_fourth_roots.1 exists_fourth_roots.2 ha hb hab' h₂ h₂'
+      have hu := hsep vecPair.1 vecPair.2 ha hb hab' h₂ h₂'
       have hlt' : v' (⟨_, h₁⟩ - ⟨_, h₂⟩) < v' (⟨_, h₂⟩ - ⟨_, h₂'⟩) := by
         rw [hu]
         exact hlt
       rw [e, v'.map_add_eq_of_lt_right hlt', hu]
     have hTK : T τ ∈ K := by
       rw [hT]
-      exact K.prod_mem fun exists_fourth_roots hab => K.pow_mem (hfac exists_fourth_roots hab).1 _
+      exact K.prod_mem fun vecPair hab => K.pow_mem (hfac vecPair hab).1 _
     refine ⟨hTK, ?_⟩
-    have e : (⟨T τ, hTK⟩ : K) = ∏ exists_fourth_roots ∈ P.attach, (⟨_, (hfac exists_fourth_roots.1 exists_fourth_roots.2).1⟩ : K) ^ μ₀ := by
+    have e : (⟨T τ, hTK⟩ : K) = ∏ vecPair ∈ P.attach, (⟨_, (hfac vecPair.1 vecPair.2).1⟩ : K) ^ μ₀ := by
       apply Subtype.ext
       change T τ = K.subtype _
       rw [map_prod, hT]
       simp only [map_pow]
-      exact (Finset.prod_attach P (fun exists_fourth_roots => (frickeFunction (ellipticFrickeIndex c) p exists_fourth_roots.1 τ -
-        frickeFunction (ellipticFrickeIndex c) p exists_fourth_roots.2 (g • ellipticReferencePoint c)) ^ μ₀)).symm
+      exact (Finset.prod_attach P (fun vecPair => (frickeFunction (ellipticFrickeIndex c) p vecPair.1 τ -
+        frickeFunction (ellipticFrickeIndex c) p vecPair.2 (g • ellipticReferencePoint c)) ^ μ₀)).symm
     rw [e, map_prod]
-    exact Finset.prod_eq_one fun exists_fourth_roots _ => by rw [map_pow, (hfac exists_fourth_roots.1 exists_fourth_roots.2).2, one_pow]
+    exact Finset.prod_eq_one fun vecPair _ => by rw [map_pow, (hfac vecPair.1 vecPair.2).2, one_pow]
 
 end ArithmeticResults

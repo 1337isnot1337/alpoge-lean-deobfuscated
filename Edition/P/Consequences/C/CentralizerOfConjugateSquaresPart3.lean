@@ -25,10 +25,10 @@ private lemma scalar_of_commute_unipotents {R : Type*} [CommRing R]
     (hL : A * !![1, 0; 1, 1] = !![1, 0; 1, 1] * A) : ∃ c : R, A = c • 1 := by
   rw [Matrix.eta_fin_two A] at hU hL ⊢
   simp only [Matrix.mul_fin_two] at hU hL
-  have hUUpperLeft := congrFun (congrFun hU 0) 0
-  have hUUpperRight := congrFun (congrFun hU 0) 1
+  have hUTopLeft := congrFun (congrFun hU 0) 0
+  have hUTopRight := congrFun (congrFun hU 0) 1
   have hLUpperLeft := congrFun (congrFun hL 0) 0
-  simp at hUUpperLeft hUUpperRight hLUpperLeft
+  simp at hUTopLeft hUTopRight hLUpperLeft
   refine ⟨A 0 0, ?_⟩
   ext i j
   fin_cases i <;> fin_cases j <;> simp <;> grind
@@ -64,13 +64,13 @@ theorem scalar_of_commute_conj_squares {p : ℕ} [Fact p.Prime] (hp : p ≠ 2)
   let L : SL(2, ZMod p) := ⟨!![1, 0; 2⁻¹, 1], by simp [Matrix.det_fin_two]⟩
   have hU := key U
   have hL := key L
-  have coordValue : (U : Matrix (Fin 2) (Fin 2) (ZMod p)) * U =
+  have hUSq : (U : Matrix (Fin 2) (Fin 2) (ZMod p)) * U =
       (!![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) (ZMod p)) := by
     simp [U, h2]
   have eL : (L : Matrix (Fin 2) (Fin 2) (ZMod p)) * L =
       (!![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) (ZMod p)) := by
     simp [L, h2]
-  rw [coordValue] at hU
+  rw [hUSq] at hU
   rw [eL] at hL
   obtain ⟨c, hc⟩ := scalar_of_commute_unipotents hU hL
   refine ⟨c, ?_⟩

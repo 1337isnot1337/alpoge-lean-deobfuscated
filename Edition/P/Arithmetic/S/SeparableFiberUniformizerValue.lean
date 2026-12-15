@@ -140,16 +140,16 @@ theorem valuation_sub_eq_exp_neg_one_of_separable {Ω : Type} [Field Ω] [Algebr
     rw [hp] at hEvalValLtOne
     exact lt_irrefl _ hEvalValLtOne
   set w := y - algebraMap AlgNumbers Ω y₀ with hyEq9
-  set isChartPlace := algebraMap AlgNumbers Ω specializedPoly.leadingCoeff * ((specializedPoly.roots.erase y₀).map fun r => y - algebraMap AlgNumbers Ω r).prod
+  set cofactor := algebraMap AlgNumbers Ω specializedPoly.leadingCoeff * ((specializedPoly.roots.erase y₀).map fun r => y - algebraMap AlgNumbers Ω r).prod
     with hNatDegEq
-  have hAevalEq2 : aeval y specializedPoly = w * isChartPlace := by
+  have hAevalFactor : aeval y specializedPoly = w * cofactor := by
     rw [aeval_eq_leading_coeff_mul_prod_roots, ← Multiset.cons_erase hy₀, Multiset.map_cons, Multiset.prod_cons, hNatDegEq, hyEq9]
     ring
-  have hCofactorMem : isChartPlace ∈ A := by
+  have hCofactorMem : cofactor ∈ A := by
     refine A.mul_mem (hConstantsMem _) (Subalgebra.multiset_prod_mem _ fun a ha => ?_)
     obtain ⟨r, _, rfl⟩ := Multiset.mem_map.mp ha
     exact A.sub_mem hyA (hConstantsMem r)
-  have hCofactorValOne : v.1 isChartPlace = 1 := by
+  have hCofactorValOne : v.1 cofactor = 1 := by
     rw [hNatDegEq, v.1.map_mul, hvc _ hLeadingCoeffNeZero, one_mul, map_multiset_prod, Multiset.map_map]
     refine Multiset.prod_eq_one fun a ha => ?_
     obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp ha
@@ -158,8 +158,8 @@ theorem valuation_sub_eq_exp_neg_one_of_separable {Ω : Type} [Field Ω] [Algebr
     simp only [Function.comp_apply]
     rw [hyr, Valuation.map_add_eq_of_lt_left, hvc _ (sub_ne_zero.mpr hRNeRoot.symm)]
     rwa [hvc _ (sub_ne_zero.mpr hRNeRoot.symm)]
-  have hCofactorNeZero : isChartPlace ≠ 0 := by intro h0; rw [h0, map_zero] at hCofactorValOne; exact zero_ne_one hCofactorValOne
-  have hMulCofactorEq : w * isChartPlace = -(u * h) := hAevalEq2.symm.trans hEvalNegMul
+  have hCofactorNeZero : cofactor ≠ 0 := by intro h0; rw [h0, map_zero] at hCofactorValOne; exact zero_ne_one hCofactorValOne
+  have hMulCofactorEq : w * cofactor = -(u * h) := hAevalFactor.symm.trans hEvalNegMul
 
   have hDecompose : ∀ z ∈ A, ∃ c : AlgNumbers, ∃ a ∈ A, ∃ b ∈ A, z = algebraMap AlgNumbers Ω c + u * a + w * b := by
     intro z hz
@@ -175,37 +175,37 @@ theorem valuation_sub_eq_exp_neg_one_of_separable {Ω : Type} [Field Ω] [Algebr
       exact ⟨c + c', a + a', A.add_mem ha ha', b + b', A.add_mem hb hb', by rw [map_add]; ring⟩
     | mul z z' _ hz' ih ih' =>
       obtain ⟨c, a, ha, b, hb, rfl⟩ := ih
-      obtain ⟨c', a', ha', b', hb', hDecompPrime⟩ := ih'
+      obtain ⟨c', a', ha', b', hb', hIhEq⟩ := ih'
       refine ⟨c * c', algebraMap AlgNumbers Ω c * a' + a * z', A.add_mem (A.mul_mem (hConstantsMem c) ha') (A.mul_mem ha hz'),
         algebraMap AlgNumbers Ω c * b' + b * z', A.add_mem (A.mul_mem (hConstantsMem c) hb') (A.mul_mem hb hz'), ?_⟩
-      rw [hDecompPrime, map_mul]; ring
+      rw [hIhEq, map_mul]; ring
   have hFractionStep : ∀ a ∈ A, ∀ s ∈ A, v.1 s = 1 → ∃ c : AlgNumbers, ∃ a' ∈ A, ∃ s' ∈ A, v.1 s' = 1 ∧
       a / s = algebraMap AlgNumbers Ω c + u * (a' / s') := by
     intro a ha s hs hvs
     obtain ⟨c, a₁, ha₁, b₁, hb₁, hADecomp⟩ := hDecompose a ha
     obtain ⟨d, a₂, ha₂, b₂, hb₂, hseq⟩ := hDecompose s hs
-    have hα : a * isChartPlace = algebraMap AlgNumbers Ω c * isChartPlace + u * (a₁ * isChartPlace - h * b₁) := by
+    have hα : a * cofactor = algebraMap AlgNumbers Ω c * cofactor + u * (a₁ * cofactor - h * b₁) := by
       rw [hADecomp]; linear_combination b₁ * hMulCofactorEq
-    have hσ : s * isChartPlace = algebraMap AlgNumbers Ω d * isChartPlace + u * (a₂ * isChartPlace - h * b₂) := by
+    have hσ : s * cofactor = algebraMap AlgNumbers Ω d * cofactor + u * (a₂ * cofactor - h * b₂) := by
       rw [hseq]; linear_combination b₂ * hMulCofactorEq
-    have hDenomTermMem : a₂ * isChartPlace - h * b₂ ∈ A := A.sub_mem (A.mul_mem ha₂ hCofactorMem) (A.mul_mem hHMem hb₂)
-    have hNumerTermMem : a₁ * isChartPlace - h * b₁ ∈ A := A.sub_mem (A.mul_mem ha₁ hCofactorMem) (A.mul_mem hHMem hb₁)
+    have hDenomTermMem : a₂ * cofactor - h * b₂ ∈ A := A.sub_mem (A.mul_mem ha₂ hCofactorMem) (A.mul_mem hHMem hb₂)
+    have hNumerTermMem : a₁ * cofactor - h * b₁ ∈ A := A.sub_mem (A.mul_mem ha₁ hCofactorMem) (A.mul_mem hHMem hb₁)
     have hs0 : s ≠ 0 := by intro h0; rw [h0, map_zero] at hvs; exact zero_ne_one hvs
     have hd : d ≠ 0 := by
       rintro rfl
       rw [map_zero, zero_mul, zero_add] at hσ
       have := congrArg v.1 hσ
-      rw [Valuation.map_mul v.1 s isChartPlace, hvs, hCofactorValOne, one_mul, Valuation.map_mul] at this
+      rw [Valuation.map_mul v.1 s cofactor, hvs, hCofactorValOne, one_mul, Valuation.map_mul] at this
       exact absurd this (ne_of_gt ((mul_le_of_le_one_right' (hValLeOneOnA _ hDenomTermMem)).trans_lt hWitness))
     have hD0 : algebraMap AlgNumbers Ω d ≠ 0 := (_root_.map_ne_zero _).mpr hd
-    refine ⟨c / d, algebraMap AlgNumbers Ω d * (a₁ * isChartPlace - h * b₁) - algebraMap AlgNumbers Ω c * (a₂ * isChartPlace - h * b₂),
-      A.sub_mem (A.mul_mem (hConstantsMem d) hNumerTermMem) (A.mul_mem (hConstantsMem c) hDenomTermMem), algebraMap AlgNumbers Ω d * isChartPlace * s,
+    refine ⟨c / d, algebraMap AlgNumbers Ω d * (a₁ * cofactor - h * b₁) - algebraMap AlgNumbers Ω c * (a₂ * cofactor - h * b₂),
+      A.sub_mem (A.mul_mem (hConstantsMem d) hNumerTermMem) (A.mul_mem (hConstantsMem c) hDenomTermMem), algebraMap AlgNumbers Ω d * cofactor * s,
       A.mul_mem (A.mul_mem (hConstantsMem d) hCofactorMem) hs, by rw [v.1.map_mul, v.1.map_mul, hvc d hd, hCofactorValOne, hvs, one_mul, one_mul], ?_⟩
     rw [map_div₀]
     field_simp
     linear_combination (algebraMap AlgNumbers Ω d) * hα - (algebraMap AlgNumbers Ω c) * hσ
 
-  have hPowBound8 : ∀ n : ℕ, ∀ a ∈ A, ∀ s ∈ A, v.1 s = 1 → a / s ≠ 0 → v.1 (a / s) = WithZero.exp (-(n : ℤ)) →
+  have hValExp : ∀ n : ℕ, ∀ a ∈ A, ∀ s ∈ A, v.1 s = 1 → a / s ≠ 0 → v.1 (a / s) = WithZero.exp (-(n : ℤ)) →
       ∃ k : ℕ, v.1 (a / s) = v.1 u ^ k := by
     intro n
     induction n using Nat.strong_induction_on with
@@ -232,7 +232,7 @@ theorem valuation_sub_eq_exp_neg_one_of_separable {Ω : Type} [Field Ω] [Algebr
   have hValPow : ∀ g ∈ A, g ≠ 0 → ∃ k : ℕ, v.1 g = v.1 u ^ k := by
     intro g hg hg0
     obtain ⟨n, hn⟩ := exists_eq_exp_neg_nat_of_le_one ((Valuation.ne_zero_iff _).mpr hg0) (hValLeOneOnA g hg)
-    simpa using hPowBound8 n g hg 1 A.one_mem (by simp) (by simpa using hg0) (by simpa using hn)
+    simpa using hValExp n g hg 1 A.one_mem (by simp) (by simpa using hg0) (by simpa using hn)
   obtain ⟨π, hπ⟩ := v.2.1 (WithZero.exp (-1 : ℤ))
   have hPiMem : π ∈ AlgNumbers⟮x, y⟯ := hgen ▸ IntermediateField.mem_top
   obtain ⟨g, hg, t, ht, rfl⟩ := IntermediateField.mem_adjoin_iff_div.mp hPiMem

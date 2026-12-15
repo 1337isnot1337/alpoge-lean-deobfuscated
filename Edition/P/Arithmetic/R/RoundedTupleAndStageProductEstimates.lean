@@ -17,7 +17,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 
 variable [Size2]
 
-namespace HeightEstimates4
+namespace Comparison8
 
 theorem integer_log_height_zero3 : integerLogHeight 0 = 0 := by simp [integerLogHeight]
 
@@ -79,10 +79,10 @@ theorem shiftedCentralBlock {a L Q R J e : ℝ} (hQ : 0 ≤ Q) (ha : a ≤ L) (h
 theorem ad_period_on_grade_two {a L Q Q' R J e : ℝ} (hQ : 0 ≤ Q) (ha : a ≤ J / Q' + L) (hQ' : (Q + 1) * R ≤ Q')
     (hR : 24 ≤ R)
     (hL : L + 2 ≤ e * R) (he : e ≤ 1 / 12) (hIndexJ : (Q + 1) * R ≤ J) : Q * a ≤ J := by
-  have hPos2 : 0 < R := by linarith
+  have hRPos35 : 0 < R := by linarith
   have hJNonneg : 0 ≤ J := by nlinarith
   have hQPrimePos : 0 < Q' := by nlinarith
-  have h1 : Q / Q' ≤ 1 / R := by rw [div_le_div_iff₀ hQPrimePos hPos2]; nlinarith
+  have h1 : Q / Q' ≤ 1 / R := by rw [div_le_div_iff₀ hQPrimePos hRPos35]; nlinarith
   have hQMulDivLe : Q * (J / Q') ≤ J / R := by
     have := mul_le_mul_of_nonneg_right h1 hJNonneg
     calc Q * (J / Q') = Q / Q' * J := by ring
@@ -95,7 +95,7 @@ theorem ad_period_on_grade_two {a L Q Q' R J e : ℝ} (hQ : 0 ≤ Q) (ha : a ≤
   have hQMulRLeJ : Q * R ≤ J := by nlinarith
   nlinarith
 
-end HeightEstimates4
+end Comparison8
 
 end ArithmeticCore.ConstantTuple2.CoordinateVanishing
 
@@ -125,9 +125,9 @@ private theorem sz_cast_pos (k : ℕ) : (0 : ℝ) < Size2.sz k := by
 theorem three_mul_div_sz_le_inverse_twelve_square {k : ℕ} (hk : 0 < k) : (3 * k : ℝ) / Size2.sz k ≤ hEvalAux7 k := by
   have hR : (36 * (k : ℝ) ^ 3) ≤ Size2.sz k := by exact_mod_cast thirty_six_mul_cube_le_sz k
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
-  have hPos2 := sz_cast_pos k
+  have hRPos35 := sz_cast_pos k
   have hTwelveKSqPos : (0 : ℝ) < 12 * (k : ℝ) ^ 2 := by positivity
-  rw [hEvalAux7, div_le_div_iff₀ hPos2 hTwelveKSqPos]
+  rw [hEvalAux7, div_le_div_iff₀ hRPos35 hTwelveKSqPos]
   nlinarith
 
 theorem complex_equality_pos {k : ℕ} (s : ℕ) (hk : 0 < k) : 0 < errorThreshold2 k s := by
@@ -424,7 +424,7 @@ theorem le_sum_weighted_offset_gaps {φ : Type} [Fintype φ] (A : Finset φ) (K 
   have hsplit : ∑ f ∈ A, (G f : ℝ) * d f + ∑ f ∈ Aᶜ, (G f : ℝ) * d f = ∑ f, (G f : ℝ) * d f :=
     Finset.sum_add_sum_compl A _
   have hWeightedGLower : γ + 1 / K - K ^ 2 * (1 / R) ≤ ∑ f ∈ A, (G f : ℝ) * d f := by linarith
-  have hLow4 : ∑ f ∈ A, d f * ((G f : ℝ) * a - 4 * θ) ≤ ∑ f ∈ A,
+  have hWeightedSumLe : ∑ f ∈ A, d f * ((G f : ℝ) * a - 4 * θ) ≤ ∑ f ∈ A,
       d f * max 0 ((G f : ℝ) * a - 4 * θ) :=
     Finset.sum_le_sum (fun f _ => mul_le_mul_of_nonneg_left (le_max_right _ _) (hd f).1)
   have hWeightedSumEq : ∑ f ∈ A, d f * ((G f : ℝ) * a - 4 * θ) =

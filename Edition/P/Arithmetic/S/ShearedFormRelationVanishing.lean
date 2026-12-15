@@ -45,17 +45,17 @@ end ShearedConstraintVanishing
 open ShearedConstraintVanishing in
 theorem sheared_constraint_vanishing : ShearedConstraintVanishing := by
   intro F _ _ q r K' G B a b R hR i
-  have hWitness := eval_sheared_form R G K'
+  have hAux := eval_sheared_form R G K'
   have hp := eval_weighted_factor_product R G K'
   have hg := eval_reduced_factor_product R G K'
   match i with
   | 0 =>
-    simp only [constraintPolynomial, Matrix.cons_val_zero, map_sub, map_mul, map_pow, eval_C, eval_X, hWitness]
+    simp only [constraintPolynomial, Matrix.cons_val_zero, map_sub, map_mul, map_pow, eval_C, eval_X, hAux]
     simp only [ShearedFormData.constraintValues, Sum.elim_inl, Matrix.cons_val]
     rw [← hR.controlled_approx_of_same_point]
     ring
   | 1 =>
-    simp only [constraintPolynomial, Matrix.cons_val_one, Matrix.cons_val_zero, map_sub, map_mul, eval_C, eval_X, hWitness, hp]
+    simp only [constraintPolynomial, Matrix.cons_val_one, Matrix.cons_val_zero, map_sub, map_mul, eval_C, eval_X, hAux, hp]
     simp only [ShearedFormData.constraintValues, Sum.elim_inl, Matrix.cons_val]
     linear_combination hR.split
   | 2 =>

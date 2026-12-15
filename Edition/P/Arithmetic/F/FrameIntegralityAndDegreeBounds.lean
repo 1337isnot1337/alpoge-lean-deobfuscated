@@ -31,10 +31,10 @@ private theorem is_integral_of_mem_subalgebra4 {S : Subalgebra F K} {x : K} (hx 
 private theorem is_integral_of_monic_integral_coeffs_root {R : Type*} [CommRing R] [Algebra R K] {p : K[X]} (hp : p.Monic)
     (hc : ∀ i, IsIntegral R (p.coeff i)) {v : K} (hWitness : p.eval₂ (RingHom.id K) v = 0) :
     IsIntegral R v := by
-  obtain ⟨q, hq, -, mul_le_shifted_ack_pow⟩ := lifts_and_natDegree_eq_and_monic (f := algebraMap (integralClosure R K) K)
+  obtain ⟨q, hq, -, hqMonic5⟩ := lifts_and_natDegree_eq_and_monic (f := algebraMap (integralClosure R K) K)
     ((lifts_iff_coeff_lifts p).2 fun n => ⟨⟨_, hc n⟩, rfl⟩) hp
   rw [← hq, eval₂_map, RingHom.id_comp] at hWitness
-  exact isIntegral_trans v ⟨q, mul_le_shifted_ack_pow, hWitness⟩
+  exact isIntegral_trans v ⟨q, hqMonic5, hWitness⟩
 
 theorem integral_iff_exists_monic_equation {u : K} : η.IsIntegralOverParameter u ↔ ∃ P : F[X][Y], P.Monic ∧ aevalAeval η.T u P = 0 := by
   let φ : F[X] →+* Algebra.adjoin F {η.T} :=
@@ -49,9 +49,9 @@ theorem integral_iff_exists_monic_equation {u : K} : η.IsIntegralOverParameter 
       rw [Algebra.adjoin_singleton_eq_range_aeval] at ha
       obtain ⟨q, rfl⟩ := ha
       exact ⟨q, Subtype.ext (by simp [φ, aeval_subalgebra_coe])⟩
-    obtain ⟨q, hq, -, mul_le_shifted_ack_pow⟩ := lifts_and_natDegree_eq_and_monic
+    obtain ⟨q, hq, -, hqMonic5⟩ := lifts_and_natDegree_eq_and_monic
       ((lifts_iff_coeff_lifts p).2 fun n => hφ _) pm
-    exact ⟨q, mul_le_shifted_ack_pow, by rw [← e, ← eval₂_map, hq]; exact hp⟩
+    exact ⟨q, hqMonic5, by rw [← e, ← eval₂_map, hq]; exact hp⟩
   · rintro ⟨P, hP, hu⟩
     exact ⟨P.map φ, hP.map φ, by rw [eval₂_map, e]; exact hu⟩
 
@@ -120,11 +120,11 @@ theorem degree_bound_of_monic_equation {D : ℕ} {u : K} {P : F[X][Y]} (hP : P.M
     (hD : ∀ j, (P.coeff j).natDegree ≤ (P.natDegree - j) * D) : η.HasPoleBound2 D u := by
   refine ⟨integral_iff_exists_monic_equation.2 ⟨P, hP, hu⟩, ?_⟩
   rw [aeval_aeval_eq_eval_two2] at hu
-  have hRoot5 : ((P.map (aeval η.T).toRingHom).scaleRoots (η.T⁻¹ ^ D)).eval₂ (RingHom.id K)
+  have hScaleEval : ((P.map (aeval η.T).toRingHom).scaleRoots (η.T⁻¹ ^ D)).eval₂ (RingHom.id K)
       (η.T⁻¹ ^ D * u) = 0 :=
     scaleRoots_eval₂_eq_zero (RingHom.id K) (by rw [eval₂_map, RingHom.id_comp]; exact hu)
   rw [div_eq_inv_mul, ← inv_pow]
-  refine is_integral_of_monic_integral_coeffs_root ((monic_scaleRoots_iff _).2 (hP.map _)) (fun i => ?_) hRoot5
+  refine is_integral_of_monic_integral_coeffs_root ((monic_scaleRoots_iff _).2 (hP.map _)) (fun i => ?_) hScaleEval
   rw [coeff_scaleRoots, hP.natDegree_map, coeff_map, ← pow_mul, inv_pow, ← div_eq_mul_inv,
     Nat.mul_comm D]
   exact (degree_bound_aeval (hD i)).2

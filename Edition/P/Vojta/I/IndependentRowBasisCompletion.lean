@@ -18,7 +18,7 @@ theorem exists_strict_preserving_rel {F σ : Type} [Field F] [Fintype σ] [Decid
   have hs : LinearIndepOn F v (Set.range Sum.inl) := by
     rw [linearIndepOn_range_iff Sum.inl_injective]
     exact hP
-  obtain ⟨b, -, hsb, hBasisIndep2, hb⟩ := exists_linearIndepOn_extension hs (Set.subset_univ _)
+  obtain ⟨b, -, hSubset, hSpanLe, hb⟩ := exists_linearIndepOn_extension hs (Set.subset_univ _)
   let κ : Type := {c : Fin r // Sum.inr c ∈ b}
   let f : Fin s ⊕ κ → Fin s ⊕ Fin r := Sum.map id Subtype.val
   have hf : Function.Injective f :=
@@ -27,7 +27,7 @@ theorem exists_strict_preserving_rel {F σ : Type} [Field F] [Fintype σ] [Decid
     ext x
     constructor
     · rintro ⟨a | c, rfl⟩
-      · exact hsb ⟨a, rfl⟩
+      · exact hSubset ⟨a, rfl⟩
       · exact c.2
     · intro hx
       rcases x with a | c
@@ -40,15 +40,15 @@ theorem exists_strict_preserving_rel {F σ : Type} [Field F] [Fintype σ] [Decid
   have hli : LinearIndependent F w := by
     rw [hwv, ← linearIndepOn_range_iff hf, hrange]
     exact hb
-  rw [← hrange, ← Set.range_comp, ← hwv] at hBasisIndep2
+  rw [← hrange, ← Set.range_comp, ← hwv] at hSpanLe
   have htop : ⊤ ≤ Submodule.span F (Set.range w) := by
     intro z _
     obtain ⟨y, y', rfl⟩ := hSpanSum2 z
     rw [vecMul_eq_sum, vecMul_eq_sum]
     refine add_mem (Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ ?_)
       (Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ ?_)
-    · exact hBasisIndep2 ⟨Sum.inl i, Set.mem_univ _, rfl⟩
-    · exact hBasisIndep2 ⟨Sum.inr i, Set.mem_univ _, rfl⟩
+    · exact hSpanLe ⟨Sum.inl i, Set.mem_univ _, rfl⟩
+    · exact hSpanLe ⟨Sum.inr i, Set.mem_univ _, rfl⟩
   have hcard : Fintype.card σ = Fintype.card (Fin s ⊕ κ) := by
     rw [← Module.finrank_fintype_fun_eq_card F, Module.finrank_eq_card_basis (Module.Basis.mk hli htop)]
   refine ⟨κ, inferInstance, inferInstance, Subtype.val, Fintype.equivOfCardEq hcard, ?_⟩

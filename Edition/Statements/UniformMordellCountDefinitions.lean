@@ -35,7 +35,7 @@ theorem inverse {F : Type} [Field F] :
 
 theorem points (G : ℕ → ℕ) :
     UniformMordellCount.Arithmetic.SmoothCurve.UniformPoints G ↔ _root_.ArithmeticCore.SmoothCurveData.RationalPointBoundByGenusAndDegree G :=
-  ⟨fun h F one_le_I_two alpha_add_three_le_two_pow_I_two C => @h F one_le_I_two alpha_add_three_le_two_pow_I_two (toStatementSmoothCurve C), fun h F one_le_I_two alpha_add_three_le_two_pow_I_two C => @h F one_le_I_two alpha_add_three_le_two_pow_I_two (toProofSmoothCurve C)⟩
+  ⟨fun h F instField12 instNumField C => @h F instField12 instNumField (toStatementSmoothCurve C), fun h F instField12 instNumField C => @h F instField12 instNumField (toProofSmoothCurve C)⟩
 
 end PointData2
 

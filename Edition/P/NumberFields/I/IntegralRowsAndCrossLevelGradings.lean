@@ -330,16 +330,16 @@ theorem cross_level_gradings_of_renaming : CrossLevelGradingReduction := by
     convert this using 1
     funext ω
     simp [shearedPair]
-  obtain ⟨I, hI1, hIAux7⟩ := hDepthPos
-  obtain ⟨h, hRename, hh⟩ := PrimeCoordinates.conj (Z := coordForm ι (basisVector 0 : LevelVector p m)) (Z' := targetVar)
+  obtain ⟨I, hI1, hISpec⟩ := hDepthPos
+  obtain ⟨h, hConjCoordZero, hh⟩ := PrimeCoordinates.conj (Z := coordForm ι (basisVector 0 : LevelVector p m)) (Z' := targetVar)
       (I := insert (pairIndex p m ι 0) I)
     (basis_form_dependsOn_of_mem (Finset.mem_insert_self _ _))
-        (hIAux7.mono (Finset.coe_subset.2 (Finset.subset_insert _ _)))
+        (hISpec.mono (Finset.coe_subset.2 (Finset.subset_insert _ _)))
     (PrimeCoordinates.Locality.same_law_of_nondegenerate (nondegenerate_of_primitive basisVector_is_basis_image) hIndepTarget)
   have hDisjoint : Disjoint ({pairIndex p m ι 1} : Finset CoordSlot) (insert (pairIndex p m ι 0) I) := by
     simp [hI1, hShiftNe]
   have hX : PrimeCoordinates.rename2 h X = X :=
-    PrimeCoordinates.Renaming.rename_eq_of_disjoint hRename hDisjoint.symm (basis_form_dependsOn_of_mem (Finset.mem_singleton_self _))
+    PrimeCoordinates.Renaming.rename_eq_of_disjoint hConjCoordZero hDisjoint.symm (basis_form_dependsOn_of_mem (Finset.mem_singleton_self _))
   obtain ⟨N, hN, hNDist, hdn⟩ := hξ.1.2 ι boolCoordEmbedding true (fun k => if k = true then 1 else 0) (by simp)
   rw [update_basis_coord_form_eq_pair_zero] at hN
   have hM := hOrderBound p W (m + 1) (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ _ true N h (nondegenerate_basis_coord_form_pair ι)
@@ -359,12 +359,12 @@ theorem cross_level_gradings_of_renaming : CrossLevelGradingReduction := by
     exact congrArg _ hX
   · change h • N.down2 = _
     rw [hdn]
-    exact (hz p W D S U lam m ι 1 hU hI ok).2 h _ hRename hDisjoint
+    exact (hz p W D S U lam m ι 1 hU hI ok).2 h _ hConjCoordZero hDisjoint
   have hIndepLift : PrimeCoordinates.Uniform2 fun ω => PrimeCoordinates.reduce2 p (o + 1) (X ω) := by
     have := (PrimeCoordinates.nondegenerate_family_iff.1 (nondegenerate_coord_reduction hunif
         (k := fun _ => o + 1) fun _ => by omega)).1 true
     simpa [shearedPair] using this
-  obtain ⟨h', hRenamePrime, hh'⟩ := PrimeCoordinates.conj (Z := coordForm ι (basisVector 1 : LevelVector p o))
+  obtain ⟨h', hConjCoordOne, hh'⟩ := PrimeCoordinates.conj (Z := coordForm ι (basisVector 1 : LevelVector p o))
       (Z' := fun ω => PrimeCoordinates.reduce2 p (o + 1) (X ω))
     (I := {pairIndex p o ι 1, pairIndex p m ι 1}) (basis_form_dependsOn_of_mem (by simp))
     (fun x y hxy => congrArg (PrimeCoordinates.reduce2 p (o + 1))
@@ -373,8 +373,8 @@ theorem cross_level_gradings_of_renaming : CrossLevelGradingReduction := by
   have hDisjointPair : Disjoint ({pairIndex p o ι 0} : Finset CoordSlot) {pairIndex p o ι 1, pairIndex p m ι 1} := by
     simp [fun a b => (hShiftNe a b).symm]
   have hFixBaseCoord : PrimeCoordinates.rename2 h' (coordForm ι (basisVector 0 : LevelVector p o)) = coordForm ι (basisVector 0 : LevelVector p o) :=
-    PrimeCoordinates.Renaming.rename_eq_of_disjoint hRenamePrime hDisjointPair.symm (basis_form_dependsOn_of_mem (Finset.mem_singleton_self _))
-  obtain ⟨N', hN', hFix2, hDistBound12⟩ := hXiNonzero.1.2 ι boolCoordEmbedding false (fun k => if k = false then 1 else 0)
+    PrimeCoordinates.Renaming.rename_eq_of_disjoint hConjCoordOne hDisjointPair.symm (basis_form_dependsOn_of_mem (Finset.mem_singleton_self _))
+  obtain ⟨N', hN', hNAux, hNSpec⟩ := hXiNonzero.1.2 ι boolCoordEmbedding false (fun k => if k = false then 1 else 0)
       (by simp)
   rw [update_basis_coord_form_eq_pair_zero] at hN'
   have hM' := hOrderBound p W (o + 1) (S.trivial_of_quartic_vanish (indicatorWeight U) (o + 1)) compositeMap _ false N' h' (nondegenerate_basis_coord_form_pair ι)
@@ -390,11 +390,11 @@ theorem cross_level_gradings_of_renaming : CrossLevelGradingReduction := by
   rw [heq'] at hM'
   refine ⟨GradingRep.map (W.hActDim h') N', hM', ?_, ?_⟩
   · change h' • N'.up = _
-    rw [hFix2, partition_sum_eq_of_others_top, boolCoordEmbedding_false, extendedRep_primitive_line_eq_G S ok.pf lam ι basisVector_is_basis_image,
+    rw [hNAux, partition_sum_eq_of_others_top, boolCoordEmbedding_false, extendedRep_primitive_line_eq_G S ok.pf lam ι basisVector_is_basis_image,
       (S.up_symmetric ok.pf le_rfl).eqv h' _ (nondegenerate_of_primitive basisVector_is_basis_image), hFixBaseCoord]
   · change h' • N'.down2 = _
-    rw [hDistBound12]
-    exact (hz p W D S U lam o ι 0 hU hI ok).2 h' _ hRenamePrime hDisjointPair
+    rw [hNSpec]
+    exact (hz p W D S U lam o ι 0 hU hI ok).2 h' _ hConjCoordOne hDisjointPair
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates
 

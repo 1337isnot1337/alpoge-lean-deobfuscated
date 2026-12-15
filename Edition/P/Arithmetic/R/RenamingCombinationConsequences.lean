@@ -12,12 +12,12 @@ noncomputable section
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.RenamingCombinationConsequences
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
-theorem of_combination_bounds_and_renaming (hV : wittCoordinateLaws) (hZAux9 : PrimePowerCombinationBounds) : RenamingCombinationConsequences := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hLift9, -, -, -, incidentLineFiber, hMove, -, -, -, -, -, -, -,
+theorem of_combination_bounds_and_renaming (hV : wittCoordinateLaws) (hApprox76 : PrimePowerCombinationBounds) : RenamingCombinationConsequences := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hComponent, -, -, -, hAdditionalComponent, hNextComponent, -, -, -, -, -, -, -,
       hComp, -, -, -⟩ := hV
   intro A d n S σ _ _ Z z π p α j ξ hz hPiSpec hp
-  have hzNonneg : 0 ≤ z α := S.sqLe _ hz
-  obtain ⟨g, hg⟩ := hLift9 (Z α) (z α) π hPiSpec hzNonneg
+  have hzNonneg : 0 ≤ z α := S.hNonnegSq _ hz
+  obtain ⟨g, hg⟩ := hComponent (Z α) (z α) π hPiSpec hzNonneg
   obtain ⟨fL, lL, hfL, hL⟩ := S.lift_spec3 (z α) hz j
   obtain ⟨y, hyMem, hApprox, ny, ly⟩ := FiltrationApproximation.exists_finite_approx_smul d (fL.modularAction g) ξ
   refine ⟨y, hyMem, ly _ (FiltrationApproximation.isIntegerStep_modularAction lL g), ?_, ?_⟩
@@ -27,18 +27,18 @@ theorem of_combination_bounds_and_renaming (hV : wittCoordinateLaws) (hZAux9 : P
   have hPAux := S.scheme_tensor_admissible P hP
   obtain ⟨standardEnv, hENonneg, hLocalBound⟩ := hL P hP
   have loc : Loc (PrimeCoordinates.centeredCoord (z α) 0) := ⟨_, PrimeCoordinates.centeredCoord_dependsOn_singleton (z α) 0⟩
-  have h1 := hMove _ _ _ _ hENonneg (fun _ => loc) g
+  have h1 := hNextComponent _ _ _ _ hENonneg (fun _ => loc) g
   have hoff : IsAdapted (renameFamily2 g fun _ : Unit => PrimeCoordinates.centeredCoord (z α) 0) (fun _ : Unit => Z α) π := by
     unfold IsAdapted renameFamily2
     simpa using hg
-  have hOffComp := incidentLineFiber _ _ _ _ _ _ h1 hoff
+  have hOffComp := hAdditionalComponent _ _ _ _ _ _ h1 hoff
   have h2 := hComp _ _ _ _ hE (TaggedLimits.only α)
-  have controlled_approx_of_same_point := hZAux9 S (fun _ : Unit => Z α) P (fun u => rename2 g (standardEnv u)) (E ∘ TaggedLimits.only α)
+  have hUnitRename := hApprox76 S (fun _ : Unit => Z α) P (fun u => rename2 g (standardEnv u)) (E ∘ TaggedLimits.only α)
       (S.scale25 + π) p
     (Pi.single ((), j) 1) hP hOffComp h2 (by linarith)
   have hs : (∑ x, ((Pi.single ((), j) (1 : ℝ≥0) : Unit × Fin n → ℝ≥0) x : ℝ)) = 1 := by
     rw [← NNReal.coe_sum]; simp
-  rw [hs, one_mul] at controlled_approx_of_same_point
+  rw [hs, one_mul] at hUnitRename
   have hSmulZeta : g • S.ζ P standardEnv (Pi.single ((), j) 1) =
       S.ζ P (fun u => rename2 g (standardEnv u)) (Pi.single ((), j) 1) :=
     hPAux.hEquivariant standardEnv _ g hENonneg.1
@@ -68,7 +68,7 @@ theorem of_combination_bounds_and_renaming (hV : wittCoordinateLaws) (hZAux9 : P
               (S.ζ P (E ∘ TaggedLimits.only α) (Pi.single ((), j) 1)) :=
           dist_triangle _ _ _
       _ ≤ S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p) := by
-          exact add_le_add iso (by rw [hSmulZeta]; exact controlled_approx_of_same_point)
+          exact add_le_add iso (by rw [hSmulZeta]; exact hUnitRename)
   calc dist (A.restrictValue P y) (S.ζ P E (Pi.single (α, j) ξ))
       ≤ dist (A.restrictValue P y) (A.restrictValue P (ξ • A.toEquivariantModel.modularAction g (S.lift (z α) j))) +
         dist (A.restrictValue P (ξ • A.toEquivariantModel.modularAction g (S.lift (z α) j))) (S.ζ P E (Pi.single (α, j) ξ)) :=
@@ -79,6 +79,6 @@ theorem of_combination_bounds_and_renaming (hV : wittCoordinateLaws) (hZAux9 : P
         exact mul_le_mul_of_nonneg_left t2 ξ.coe_nonneg
     _ = ξ * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p)) + 2 := by ring
 
-theorem renaming_consequence_of_bounds : SingleWeightTransferReduction := fun hV _ hZAux9 _ => of_combination_bounds_and_renaming hV hZAux9
+theorem renaming_consequence_of_bounds : SingleWeightTransferReduction := fun hV _ hApprox76 _ => of_combination_bounds_and_renaming hV hApprox76
 
 end ArithmeticCore.E.DegreeCompatible.isWindowWeight.RenamingCombinationConsequences

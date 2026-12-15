@@ -27,11 +27,11 @@ theorem rational_height_error_bound_mono {e e' H H' : ℕ} (he : e ≤ e') (hH :
 theorem primrec_rational_height_error_bound : Primrec₂ rationalHeightErrorBound := by
   have hPowPrimrec : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.1 Nat.Primrec.pow
   have hE : Primrec fun p : ℕ × ℕ => p.1 + 1 := Primrec.nat_add.comp Primrec.fst (Primrec.const 1)
-  have hIterAux3 : Primrec fun p : ℕ × ℕ => p.2 * p.2 := Primrec.nat_mul.comp Primrec.snd Primrec.snd
+  have hSqPrim : Primrec fun p : ℕ × ℕ => p.2 * p.2 := Primrec.nat_mul.comp Primrec.snd Primrec.snd
   have hb : Primrec fun p : ℕ × ℕ => polynomialCountBound p.1 (p.2 * p.2) :=
-    primrec_bezout_constant.comp Primrec.fst hIterAux3
+    primrec_bezout_constant.comp Primrec.fst hSqPrim
   have ha : Primrec fun p : ℕ × ℕ => (2 * (p.1 + 1)) ^ 2 * (p.2 * p.2) :=
-    Primrec.nat_mul.comp (hPowPrimrec.comp (Primrec.nat_mul.comp (Primrec.const 2) hE) (Primrec.const 2)) hIterAux3
+    Primrec.nat_mul.comp (hPowPrimrec.comp (Primrec.nat_mul.comp (Primrec.const 2) hE) (Primrec.const 2)) hSqPrim
   have hc : Primrec fun p : ℕ × ℕ => (4 * (p.1 + 1)) ^ 2 * (polynomialCountBound p.1 (p.2 * p.2) * 2) ^ 4 :=
     Primrec.nat_mul.comp (hPowPrimrec.comp (Primrec.nat_mul.comp (Primrec.const 4) hE) (Primrec.const 2))
       (hPowPrimrec.comp (Primrec.nat_mul.comp hb (Primrec.const 2)) (Primrec.const 4))
@@ -88,15 +88,15 @@ private lemma homogenization_scaled_coeff_bound {f : ℚ[X]} {D Hc : ℕ}
 
 private lemma exists_bounded_int_scaled_coeff {c : ℚ[X]} {m k D B K Hc : ℕ}
     (hc : ∀ i, ∃ z : ℤ, |z| ≤ (B : ℤ) ∧ (z : ℚ) = (Polynomial.C (m : ℚ) * c).coeff i) (hk : k ≤ K)
-    (hPreliminary : K * B ≤ Hc) (hD : D = k * m) (i : ℕ) :
+    (hProductLeBound : K * B ≤ Hc) (hD : D = k * m) (i : ℕ) :
     ∃ z : ℤ, |z| ≤ (Hc : ℤ) ∧ (z : ℚ) = D * c.coeff i := by
-  obtain ⟨z, hz, hInput5⟩ := hc i
+  obtain ⟨z, hz, hzCastEq⟩ := hc i
   refine ⟨k * z, ?_, ?_⟩
   · rw [abs_mul, Nat.abs_cast]
     calc (k : ℤ) * |z| ≤ K * B := mul_le_mul (by exact_mod_cast hk) hz (abs_nonneg _) (by positivity)
-      _ ≤ Hc := by exact_mod_cast hPreliminary
+      _ ≤ Hc := by exact_mod_cast hProductLeBound
   · push_cast
-    rw [hInput5, coeff_C_mul, hD]
+    rw [hzCastEq, coeff_C_mul, hD]
     push_cast
     ring
 
@@ -112,7 +112,7 @@ private lemma eval_homogenized_pair_at_one {F : Type} [Field F] [CharZero F] {p 
   funext j
   fin_cases j <;> simp [eval_homogenization_at_one hp, eval_homogenization_at_one hq]
 
-private lemma abs_normalized_sub_le_max {H h d K L N : ℝ} (hd : 0 < d) (hInd2 : H ≤ K * d + N * h)
+private lemma abs_normalized_sub_le_max {H h d K L N : ℝ} (hd : 0 < d) (hHUpper2 : H ≤ K * d + N * h)
     (hlo : N * h - L * d ≤ H) : |H / d - N * (h / d)| ≤ max K L := by
   have e : H / d - N * (h / d) = (H - N * h) / d := by field_simp
   rw [e, abs_div, abs_of_pos hd, div_le_iff₀ hd, abs_le]
@@ -171,7 +171,7 @@ private lemma height_error_of_integral_pair {P Q : ℚ[X]} {e H₀ : ℕ} (hpq :
   obtain ⟨a, ha⟩ : ∃ a, (2 * (e + 1)) ^ 2 * H₀ = a := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b, (4 * (e + 1)) ^ 2 * B ^ 4 = b := ⟨_, rfl⟩
   rw [hB, ha, hb]
-  have hCoeffBound : ∀ j s, ∃ z : ℤ, |z| ≤ (H₀ : ℤ) ∧
+  have hCoeffInt : ∀ j s, ∃ z : ℤ, |z| ≤ (H₀ : ℤ) ∧
       (z : ℚ) = ((1 : ℕ) : ℚ) * (![homogenize3 N P, homogenize3 N Q] j).coeff s := by
     intro j s
     fin_cases j
@@ -180,37 +180,33 @@ private lemma height_error_of_integral_pair {P Q : ℚ[X]} {e H₀ : ℕ} (hpq :
   have hsupp : ∀ j, (![homogenize3 N P, homogenize3 N Q] j).support.card ≤ e + 1 := by
     intro j
     fin_cases j <;> exact (homogenization_support_card_le2 N _).trans (by simp; omega)
-  have hK₁ := log_height_bound_of_support_coeffs ![homogenize3 N P, homogenize3 N Q] one_pos hCoeffBound hsupp F
+  have hK₁ := log_height_bound_of_support_coeffs ![homogenize3 N P, homogenize3 N Q] one_pos hCoeffInt hsupp F
   rw [Fintype.card_fin, ha] at hK₁
-  obtain ⟨L, hLUpper, hL⟩ : ∃ L : ℝ, L ≤ b + 1 ∧
+  obtain ⟨L, hLLe, hL⟩ : ∃ L : ℝ, L ≤ b + 1 ∧
       (N : ℝ) * Height.logHeight ![x, 1] - L * finrank ℚ F ≤ Height.logHeight ![aeval x P, aeval x Q] := by
-    rcases Nat.eq_zero_or_pos N with hNBound | hNPos
+    rcases Nat.eq_zero_or_pos N with hNZero | hBezoutHyp
     · refine ⟨0, by positivity, ?_⟩
-      rw [hNBound]
+      rw [hNZero]
       simpa using Height.logHeight_nonneg _
     obtain ⟨c₀, e₀, hc₀, he₀, h₀, ⟨m₀, hm₀, hmZeroSpec, hs₀⟩, ⟨m₁, hm₁, hmOneSpec2, hs₁⟩⟩ :=
-      exists_bounded_bezout_representation hpq hP hQ hNPos (integral_size_X_pow le_rfl)
-    obtain ⟨c₁, e₁, hc₁, he₁, h₁, ⟨m₂, hm₂, hmTwoSpec2, hs₂⟩, ⟨m₃, hmThreeBound, hmThreeSpec, hs₃⟩⟩ :=
-      exists_bounded_bezout_representation hpq hP hQ hNPos (f := X ^ 0) (integral_size_X_pow (Nat.zero_le _))
-    have hBLe2 : polynomialCountBound e H₀ * (1 + 1) = B := hB
-    rw [hBLe2] at hmZeroSpec hs₀ hmOneSpec2 hs₁ hmTwoSpec2 hs₂ hmThreeSpec hs₃
-    have hPreliminary : B ^ 3 * B ≤ B ^ 4 := le_of_eq (by ring)
+      exists_bounded_bezout_representation hpq hP hQ hBezoutHyp (integral_size_X_pow le_rfl)
+    obtain ⟨c₁, e₁, hc₁, he₁, h₁, ⟨m₂, hm₂, hmTwoSpec2, hs₂⟩, ⟨m₃, hmThree, hmThreeSpec, hs₃⟩⟩ :=
+      exists_bounded_bezout_representation hpq hP hQ hBezoutHyp (f := X ^ 0) (integral_size_X_pow (Nat.zero_le _))
+    have hBEq : polynomialCountBound e H₀ * (1 + 1) = B := hB
+    rw [hBEq] at hmZeroSpec hs₀ hmOneSpec2 hs₁ hmTwoSpec2 hs₂ hmThreeSpec hs₃
+    have hProductLeBound : B ^ 3 * B ≤ B ^ 4 := le_of_eq (by ring)
     let A : Fin 2 × Fin 2 → MvPolynomial (Fin 2) ℚ :=
       fun a => homogenize3 (N - 1) (![![c₀, e₀], ![c₁, e₁]] a.1 a.2)
     have hExistsBoundedInt : ∀ j s, ∃ z : ℤ, |z| ≤ ((B ^ 4 : ℕ) : ℤ) ∧
         (z : ℚ) = ((m₀ * m₁ * m₂ * m₃ : ℕ) : ℚ) * (A j).coeff s := by
       rintro ⟨i, j⟩ s
       fin_cases i <;> fin_cases j
-      · exact homogenization_scaled_coeff_bound (exists_bounded_int_scaled_coeff hs₀.2
-          (triple_product_le_cube hmOneSpec2 hmTwoSpec2 hmThreeSpec) hPreliminary (by ring)) _ s
-      · exact homogenization_scaled_coeff_bound (exists_bounded_int_scaled_coeff hs₁.2
-          (triple_product_le_cube hmZeroSpec hmTwoSpec2 hmThreeSpec) hPreliminary (by ring)) _ s
-      · exact homogenization_scaled_coeff_bound (exists_bounded_int_scaled_coeff hs₂.2
-          (triple_product_le_cube hmZeroSpec hmOneSpec2 hmThreeSpec) hPreliminary (by ring)) _ s
-      · exact homogenization_scaled_coeff_bound (exists_bounded_int_scaled_coeff hs₃.2
-          (triple_product_le_cube hmZeroSpec hmOneSpec2 hmTwoSpec2) hPreliminary (by ring)) _ s
-    have hSupportBound10 : ∀ j, (A j).support.card ≤ e + 1 := fun j => (homogenization_support_card_le2 _ _).trans (by omega)
-    have hK₂ := log_height_bound_of_support_coeffs A (by positivity) hExistsBoundedInt hSupportBound10 F
+      · exact homogenization_scaled_coeff_bound (exists_bounded_int_scaled_coeff hs₀.2 (triple_product_le_cube hmOneSpec2 hmTwoSpec2 hmThreeSpec) hProductLeBound (by ring)) _ s
+      · exact homogenization_scaled_coeff_bound (exists_bounded_int_scaled_coeff hs₁.2 (triple_product_le_cube hmZeroSpec hmTwoSpec2 hmThreeSpec) hProductLeBound (by ring)) _ s
+      · exact homogenization_scaled_coeff_bound (exists_bounded_int_scaled_coeff hs₂.2 (triple_product_le_cube hmZeroSpec hmOneSpec2 hmThreeSpec) hProductLeBound (by ring)) _ s
+      · exact homogenization_scaled_coeff_bound (exists_bounded_int_scaled_coeff hs₃.2 (triple_product_le_cube hmZeroSpec hmOneSpec2 hmTwoSpec2) hProductLeBound (by ring)) _ s
+    have hSuppCard : ∀ j, (A j).support.card ≤ e + 1 := fun j => (homogenization_support_card_le2 _ _).trans (by omega)
+    have hK₂ := log_height_bound_of_support_coeffs A (by positivity) hExistsBoundedInt hSuppCard F
     rw [show Fintype.card (Fin 2 × Fin 2) = 4 by simp, hb] at hK₂
     refine ⟨log 2 + log ((b : ℝ) + 1), ?_,
       le_log_height_aeval_pair hp hq (M := N - 1) (A := A) (fun a => homogenization_isHomogeneous _ _) hK₂ ?_⟩
@@ -246,22 +242,22 @@ theorem rational_function_height_error {p q : ℚ[X]} {e H : ℕ} (hpq : IsCopri
     (hq : RationalPolynomialSize q e H) (F : Type) [Field F] [NumberField F] (x : F) :
     |ht (aeval x p / aeval x q) - ((max p.natDegree q.natDegree : ℕ) : ℝ) * ht x| ≤
       rationalHeightErrorBound e H := by
-  obtain ⟨mp, hmp, hmpSpec, hZAux⟩ := hp
-  obtain ⟨hqMem3, hRatioBound5, hmqSpec, hDivMul⟩ := hq
-  have hc0 : ((mp * hqMem3 : ℕ) : ℚ) ≠ 0 := by positivity
+  obtain ⟨mp, hmp, hmpSpec, hpDivMul⟩ := hp
+  obtain ⟨mq, hmq, hmqSpec, hqDivMul⟩ := hq
+  have hc0 : ((mp * mq : ℕ) : ℚ) ≠ 0 := by positivity
   have hpd : (C ((mp : ℕ) : ℚ) * p).natDegree = p.natDegree := natDegree_C_mul (by positivity)
-  have hqBound : (C ((hqMem3 : ℕ) : ℚ) * q).natDegree = q.natDegree := natDegree_C_mul (by positivity)
-  have hPCast : IntegralPolynomialSize (C ((mp * hqMem3 : ℕ) : ℚ) * p) e (H * H) := by
-    refine ⟨(natDegree_C_mul hc0).trans_le (hpd ▸ hZAux.1), fun i => ?_⟩
-    obtain ⟨z, hz, hInput5⟩ := exists_bounded_int_scaled_coeff (D := mp * hqMem3) hZAux.2 hmqSpec le_rfl (by ring) i
-    exact ⟨z, hz, by rw [coeff_C_mul]; exact hInput5⟩
-  have hQMem2 : IntegralPolynomialSize (C ((mp * hqMem3 : ℕ) : ℚ) * q) e (H * H) := by
-    refine ⟨(natDegree_C_mul hc0).trans_le (hqBound ▸ hDivMul.1), fun i => ?_⟩
-    obtain ⟨z, hz, hInput5⟩ := exists_bounded_int_scaled_coeff (D := mp * hqMem3) hDivMul.2 hmpSpec le_rfl rfl i
-    exact ⟨z, hz, by rw [coeff_C_mul]; exact hInput5⟩
-  have hu : IsUnit (C ((mp * hqMem3 : ℕ) : ℚ)) := isUnit_C.mpr (isUnit_iff_ne_zero.mpr hc0)
-  have hcF : algebraMap ℚ F ((mp * hqMem3 : ℕ) : ℚ) ≠ 0 := (_root_.map_ne_zero _).mpr hc0
-  have h := height_error_of_integral_pair ((isCoprime_mul_unit_left hu p q).mpr hpq) hPCast hQMem2 F x
+  have hDegScale : (C ((mq : ℕ) : ℚ) * q).natDegree = q.natDegree := natDegree_C_mul (by positivity)
+  have hpSize : IntegralPolynomialSize (C ((mp * mq : ℕ) : ℚ) * p) e (H * H) := by
+    refine ⟨(natDegree_C_mul hc0).trans_le (hpd ▸ hpDivMul.1), fun i => ?_⟩
+    obtain ⟨z, hz, hzCastEq⟩ := exists_bounded_int_scaled_coeff (D := mp * mq) hpDivMul.2 hmqSpec le_rfl (by ring) i
+    exact ⟨z, hz, by rw [coeff_C_mul]; exact hzCastEq⟩
+  have hqSize : IntegralPolynomialSize (C ((mp * mq : ℕ) : ℚ) * q) e (H * H) := by
+    refine ⟨(natDegree_C_mul hc0).trans_le (hDegScale ▸ hqDivMul.1), fun i => ?_⟩
+    obtain ⟨z, hz, hzCastEq⟩ := exists_bounded_int_scaled_coeff (D := mp * mq) hqDivMul.2 hmpSpec le_rfl rfl i
+    exact ⟨z, hz, by rw [coeff_C_mul]; exact hzCastEq⟩
+  have hu : IsUnit (C ((mp * mq : ℕ) : ℚ)) := isUnit_C.mpr (isUnit_iff_ne_zero.mpr hc0)
+  have hcF : algebraMap ℚ F ((mp * mq : ℕ) : ℚ) ≠ 0 := (_root_.map_ne_zero _).mpr hc0
+  have h := height_error_of_integral_pair ((isCoprime_mul_unit_left hu p q).mpr hpq) hpSize hqSize F x
   simp only [map_mul, aeval_C] at h
   rw [mul_div_mul_left _ _ hcF, natDegree_C_mul hc0, natDegree_C_mul hc0] at h
   exact h

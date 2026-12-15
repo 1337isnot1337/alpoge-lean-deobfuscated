@@ -24,13 +24,13 @@ theorem etale_coordinate_derivation : EtaleCoordinateDerivation := by
     (KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale R (Polynomial R) B).symm ≪≫ₗ
       (LinearEquiv.baseChange (Polynomial R) B _ _ (KaehlerDifferential.polynomialEquiv R)) ≪≫ₗ
       TensorProduct.AlgebraTensorModule.rid (Polynomial R) B B
-  have hEvalOne : e (KaehlerDifferential.D R B z) = 1 := by
+  have heDerivEqOne : e (KaehlerDifferential.D R B z) = 1 := by
     simp only [e, LinearEquiv.trans_apply]
     rw [← hX, KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale_symm_D_algebraMap,
       LinearEquiv.baseChange_tmul, KaehlerDifferential.polynomialEquiv_D,
       Polynomial.derivative_X, TensorProduct.AlgebraTensorModule.rid_tmul, one_smul]
-  refine ⟨e.toLinearMap.compDer (KaehlerDifferential.D R B), hEvalOne, fun b => ?_⟩
+  refine ⟨e.toLinearMap.compDer (KaehlerDifferential.D R B), heDerivEqOne, fun b => ?_⟩
   apply e.injective
-  simp [hEvalOne]
+  simp [heDerivEqOne]
 
 end ArithmeticCore.SmoothCurveData

@@ -35,26 +35,26 @@ theorem definable_pred_of_primrec_pred (dl : DiophantineRelationClosure) {P : α
     IsDecidableDiophantine fun a (_ : ℕ → ℂ) => P a :=
   ⟨dl.pure (computable_pred_of_primrec_pred h), dl.pure (computable_pred_of_primrec_pred h.not)⟩
 
-theorem definable_fun_comp_primrec (hTLeL : DefinableFunctionClosure) {φ : β → (ℕ → ℂ) → ℂ} {f : α → β} (h : HasDefinableGraph φ) (hf : Primrec f) :
+theorem definable_fun_comp_primrec (hDefClosure : DefinableFunctionClosure) {φ : β → (ℕ → ℂ) → ℂ} {f : α → β} (h : HasDefinableGraph φ) (hf : Primrec f) :
     HasDefinableGraph fun a x => φ (f a) x :=
-  hTLeL.comp h hf.to_comp Computable.snd
+  hDefClosure.comp h hf.to_comp Computable.snd
 
-theorem interp_natCast (hTLeL : DefinableFunctionClosure) {n : α → ℕ} (hn : Primrec n) : HasDefinableGraph fun a (_ : ℕ → ℂ) => (n a : ℂ) := by
-  have := hTLeL.sum (φ := fun (_ : α × ℕ) (_ : ℕ → ℂ) => ((1 : ℤ) : ℂ)) (hTLeL.int (Computable.const 1))
+theorem interp_natCast (hDefClosure : DefinableFunctionClosure) {n : α → ℕ} (hn : Primrec n) : HasDefinableGraph fun a (_ : ℕ → ℂ) => (n a : ℂ) := by
+  have := hDefClosure.sum (φ := fun (_ : α × ℕ) (_ : ℕ → ℂ) => ((1 : ℤ) : ℂ)) (hDefClosure.int (Computable.const 1))
     (Primrec.list_range.comp hn).to_comp
   exact interp_congr this fun a x => by simp
 
-theorem interp_representativeOrZero (hTLeL : DefinableFunctionClosure) {T : α → List ℕ} (hT : Primrec T) :
+theorem interp_representativeOrZero (hDefClosure : DefinableFunctionClosure) {T : α → List ℕ} (hT : Primrec T) :
     HasDefinableGraph fun (p : α × ℕ) x => selectCoordinates (T p.1) x p.2 :=
-  hTLeL.pick hT.to_comp (hTLeL.var Computable.snd)
+  hDefClosure.pick hT.to_comp (hDefClosure.var Computable.snd)
 
-theorem definable_search_relation (cl : PolyFamilyClosure) (hTLeL : DefinableFunctionClosure) {Q : α → SearchProcedure2} (hQ : Primrec Q)
+theorem definable_search_relation (cl : PolyFamilyClosure) (hDefClosure : DefinableFunctionClosure) {Q : α → SearchProcedure2} (hQ : Primrec Q)
     {φ : α → (ℕ → ℂ) → ℂ} {ψ : α × ℕ → (ℕ → ℂ) → ℂ} (hφ : HasDefinableGraph φ) (hψ : HasDefinableGraph ψ) :
     IsDecidableDiophantine fun a x => IsSimpleRootRelation (Q a) (φ a x) fun i => ψ (a, i) x := by
-  have hc := hTLeL.cons hφ hψ
-  have h1 := hTLeL.eq (hTLeL.val hQ.to_comp hc) (hTLeL.int (Computable.const 0))
-  have h2 := hTLeL.not (hTLeL.eq (hTLeL.val (cl.deriv.comp (Computable.const 0) hQ.to_comp) hc)
-    (hTLeL.int (Computable.const 0)))
-  exact definable_pred_congr (hTLeL.and h1 h2) fun a x => by simp [IsSimpleRootRelation]
+  have hc := hDefClosure.cons hφ hψ
+  have h1 := hDefClosure.eq (hDefClosure.val hQ.to_comp hc) (hDefClosure.int (Computable.const 0))
+  have h2 := hDefClosure.not (hDefClosure.eq (hDefClosure.val (cl.deriv.comp (Computable.const 0) hQ.to_comp) hc)
+    (hDefClosure.int (Computable.const 0)))
+  exact definable_pred_congr (hDefClosure.and h1 h2) fun a x => by simp [IsSimpleRootRelation]
 
 end ArithmeticCore.SearchHeights2.CertificateDefinabilityStep

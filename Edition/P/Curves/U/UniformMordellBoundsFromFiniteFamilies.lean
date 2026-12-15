@@ -41,14 +41,12 @@ theorem uniform_comparison_of_complete_family (all : Complete2) (cmp : Comparabl
     exact ⟨c + c', fun F _ _ P v gen hWitness => (abs_sub_le _ _ _).trans
       (add_le_add (hc F P gen (deg Ψ F P v hWitness)) (hc' F P v gen hWitness))⟩
 
-theorem combined_bound_of_complete_family {G : ℕ → ℕ} (all : Complete2) (exists_linear_descent_of_rank_le :
-    WeilOfDiscs2) (additional_joint_input_proof : DiscMordell2 G) :
+theorem combined_bound_of_complete_family {G : ℕ → ℕ} (all : Complete2) (weilDiscs2 : WeilOfDiscs2) (additional_joint_input_proof : DiscMordell2 G) :
     EffectiveHeightConductorBound G := by
   intro γ n hn hyp h H
   obtain ⟨N, Φ, hΦ⟩ := all γ (n - 1) (by omega)
   choose c hc using fun j => H (Φ j)
-  choose c' hc' using fun j => exists_linear_descent_of_rank_le γ (n - 1) (by omega) (Φ j).toPointedFamily2 _ _ _ _ _
-      (Φ j).isAmple (Φ j).pos
+  choose c' hc' using fun j => weilDiscs2 γ (n - 1) (by omega) (Φ j).toPointedFamily2 _ _ _ _ _ (Φ j).isAmple (Φ j).pos
     (Φ j).presentation
   obtain ⟨b, hb⟩ := exists_upper_bound_fin c
   obtain ⟨b', hb'⟩ := exists_upper_bound_fin c'
@@ -76,15 +74,15 @@ theorem epsilon_bound_of_combined_bound {G : ℕ → ℕ} (H : EffectiveHeightCo
   nlinarith [P.arithmetic_term_nonneg]
 
 theorem presentation_transfer_of_comparable (cmp : Comparable2) (split : SplittingProperties2) : PsiOfOne2 := by
-  rintro γ n hn hyp h ⟨Φ, ν, ν', s, r, k, c, isAmple, -, pos, exists_decomp2, all⟩ Ψ
-  obtain ⟨c₁, h₁⟩ := cmp ⟨Φ, ν, ν', s, r, k, isAmple, pos, exists_decomp2⟩ Ψ γ (n - 1) (by omega)
-  obtain ⟨c₂, h₂⟩ := cmp Ψ ⟨Φ, ν, ν', s, r, k, isAmple, pos, exists_decomp2⟩ γ (n - 1) (by omega)
+  rintro γ n hn hyp h ⟨Φ, ν, ν', s, r, k, c, isAmple, -, pos, hSpec, all⟩ Ψ
+  obtain ⟨c₁, h₁⟩ := cmp ⟨Φ, ν, ν', s, r, k, isAmple, pos, hSpec⟩ Ψ γ (n - 1) (by omega)
+  obtain ⟨c₂, h₂⟩ := cmp Ψ ⟨Φ, ν, ν', s, r, k, isAmple, pos, hSpec⟩ γ (n - 1) (by omega)
   refine ⟨c + max c₁ c₂, fun F _ _ P v gen hWitness => ?_⟩
   have e : P.degree3 = n - 1 := by
     obtain ⟨E, _, _, _, σ, -⟩ := hWitness
     exact ((split F P E).1 _ σ).symm
-  obtain ⟨w, hw, controlled_approx_of_same_point⟩ := all F P gen e
-  have := abs_le.1 controlled_approx_of_same_point
+  obtain ⟨w, hw, hwAbs⟩ := all F P gen e
+  have := abs_le.1 hwAbs
   exact abs_le.2 ⟨by linarith [h₂ F P v w gen hWitness hw, le_max_right c₁ c₂],
     by linarith [h₁ F P w v gen hw hWitness, le_max_left c₁ c₂]⟩
 

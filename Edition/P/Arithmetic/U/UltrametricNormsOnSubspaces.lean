@@ -59,8 +59,8 @@ theorem IsUltrametricNorm2.add_eq_max_of_dist_min (h : IsUltrametricNorm2 v μ W
 
 theorem exists_best_approximation (hS : LocalNormProperties Ω V V v) (hW : HasOrthogonalBasis v μ W) {U : Submodule Ω V} (hU : U ≤ W) {y : V}
     (hy : y ∈ W) : ∃ u ∈ U, ∀ u' ∈ U, μ (y - u) ≤ μ (y - u') := by
-  obtain ⟨r, s, e, e', hPowEq3, hWEq8, hNear⟩ := hS.sub μ W U hW hU
-  rw [← hWEq8] at hy
+  obtain ⟨r, s, e, e', hSubFirst, hSubSecond, hSubThird⟩ := hS.sub μ W U hW hU
+  rw [← hSubSecond] at hy
   obtain ⟨a, rfl⟩ := IsOrthonormal2.mem_span_of y hy
   have key : ∀ d : Fin r → Ω, ∑ l, a l • Fin.append e e' l - ∑ i, d i • e i =
       ∑ l, (Fin.append (fun i => a (Fin.castAdd s i) - d i) fun i => a (Fin.natAdd r i)) l •
@@ -69,13 +69,13 @@ theorem exists_best_approximation (hS : LocalNormProperties Ω V V v) (hW : HasO
     simp only [Fin.sum_univ_add, Fin.append_left, Fin.append_right, sub_smul, Finset.sum_sub_distrib]
     abel
   refine ⟨∑ i, a (Fin.castAdd s i) • e i, ?_, fun u' hu' => ?_⟩
-  · rw [← hPowEq3]
+  · rw [← hSubFirst]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-  rw [← hPowEq3] at hu'
+  rw [← hSubFirst] at hu'
   obtain ⟨c, rfl⟩ := IsOrthonormal2.mem_span_of u' hu'
-  have k1_2 := key fun i => a (Fin.castAdd s i)
-  beta_reduce at k1_2
-  rw [k1_2, key c, hNear, hNear]
+  have hKey := key fun i => a (Fin.castAdd s i)
+  beta_reduce at hKey
+  rw [hKey, key c, hSubThird, hSubThird]
   apply Finset.sup_le
   intro l _
   refine Fin.addCases (fun i => ?_) (fun i => ?_) l

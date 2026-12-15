@@ -49,12 +49,12 @@ private def derivativeSmallIdeal : Ideal (derivativeIntegralSubring O D) where
     · simpa using O.valuation.map_add_lt hDy3 hDz
   zero_mem' := by simp
   smul_mem' := by
-    rintro ⟨c, hc, hDAux2⟩ ⟨y, hy, hDy⟩ ⟨hy', hDy3⟩
+    rintro ⟨c, hc, hcEq⟩ ⟨y, hy, hyEq⟩ ⟨hy', hDy3⟩
     refine ⟨valuation_mul_lt_one_of_mem_of_lt_one O hc hy', ?_⟩
     change O.valuation (D (c * y)) < 1
     rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]
     exact O.valuation.map_add_lt (valuation_mul_lt_one_of_mem_of_lt_one O hc hDy3)
-      (by rw [mul_comm]; exact valuation_mul_lt_one_of_mem_of_lt_one O hDAux2 hy')
+      (by rw [mul_comm]; exact valuation_mul_lt_one_of_mem_of_lt_one O hcEq hy')
 
 private lemma deriv_div_eq_mul_log_deriv_sub (y z : Ω) (hz : z ≠ 0) : D (y / z) = y / z * (D y / y - D z / z) := by
   rcases eq_or_ne y 0 with rfl | hy
@@ -93,7 +93,7 @@ private lemma root_product_error_mem_ideal {n m : ℕ} {a ρ : Ω} {x : Fin n �
       ∑ k ∈ U, (x l - x k) / ρ := by
   have hlt : ∀ k ∈ Uᶜ, O.valuation ρ < O.valuation (x l - x k) := fun k hk =>
     lt_of_not_ge fun h => Finset.mem_compl.mp hk ((hU k).mpr h)
-  have hNonzero : ∀ k ∈ Uᶜ, x l - x k ≠ 0 := by
+  have hDiffNe : ∀ k ∈ Uᶜ, x l - x k ≠ 0 := by
     intro k hk h
     have h' := hlt k hk
     rw [h, map_zero] at h'
@@ -103,10 +103,10 @@ private lemma root_product_error_mem_ideal {n m : ℕ} {a ρ : Ω} {x : Fin n �
   have hw : ∀ k ∈ Uᶜ, O.valuation (ρ / (x l - x k)) < 1 ∧
       O.valuation (D (ρ / (x l - x k))) < 1 := fun k hk =>
     div_and_deriv_valuation_lt_one O D (hlt k hk) hLogDerivRho (hLogDerivDiff k)
-  have hW6 : ∀ k ∈ Uᶜ, ρ / (x l - x k) ∈ derivativeIntegralSubring O D := fun k hk =>
+  have hRatioMem : ∀ k ∈ Uᶜ, ρ / (x l - x k) ∈ derivativeIntegralSubring O D := fun k hk =>
     ⟨(O.valuation_le_one_iff _).mp (hw k hk).1.le, (O.valuation_le_one_iff _).mp (hw k hk).2.le⟩
   let A : (derivativeIntegralSubring O D)[X] := ∏ k ∈ U.attach, (X + C ⟨_, hu k k.2⟩)
-  let B : (derivativeIntegralSubring O D)[X] := ∏ k ∈ Uᶜ.attach, (1 + C ⟨_, hW6 k k.2⟩ * X)
+  let B : (derivativeIntegralSubring O D)[X] := ∏ k ∈ Uᶜ.attach, (1 + C ⟨_, hRatioMem k k.2⟩ * X)
   have hB : B - 1 ∈ Ideal.map (C : derivativeIntegralSubring O D →+* (derivativeIntegralSubring O D)[X])
       (derivativeSmallIdeal O D) := by
     rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_one, sub_eq_zero]
@@ -114,31 +114,31 @@ private lemma root_product_error_mem_ideal {n m : ℕ} {a ρ : Ω} {x : Fin n �
     refine Finset.prod_eq_one fun k _ => ?_
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr ?_, add_zero]
     exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _
-      (show (⟨_, hW6 k k.2⟩ : derivativeIntegralSubring O D) ∈ derivativeSmallIdeal O D from hw k k.2))
+      (show (⟨_, hRatioMem k k.2⟩ : derivativeIntegralSubring O D) ∈ derivativeSmallIdeal O D from hw k k.2))
   have hcoeff : (A * (B - 1)).coeff m ∈ derivativeSmallIdeal O D :=
     Ideal.mem_map_C_iff.mp (Ideal.mul_mem_left _ A hB) m
   refine ⟨_, hcoeff, ?_⟩
-  set geomProduct : Polynomial Ω := ∏ k ∈ U, (X + C ((x l - x k) / ρ)) with hA3
+  set shiftedProd : Polynomial Ω := ∏ k ∈ U, (X + C ((x l - x k) / ρ)) with hA3
   set PB : Polynomial Ω := ∏ k ∈ Uᶜ, (1 + C (ρ / (x l - x k)) * X) with hBControl
-  have hMapEq21 : A.map (derivativeIntegralSubring O D).subtype = geomProduct := by
+  have hAMap : A.map (derivativeIntegralSubring O D).subtype = shiftedProd := by
     simp only [A, Polynomial.map_prod, Polynomial.map_add, map_X, map_C]
     exact Finset.prod_attach U (fun k => X + C ((x l - x k) / ρ))
-  have hMapEq37 : B.map (derivativeIntegralSubring O D).subtype = PB := by
+  have hBMap : B.map (derivativeIntegralSubring O D).subtype = PB := by
     simp only [B, Polynomial.map_prod, Polynomial.map_add, Polynomial.map_mul, map_X, map_C,
       Polynomial.map_one]
     exact Finset.prod_attach Uᶜ (fun k => 1 + C (ρ / (x l - x k)) * X)
-  have hMapEq12 : ((A * (B - 1)).coeff m : Ω) = (geomProduct * PB).coeff m - geomProduct.coeff m := by
+  have hCoeffEq : ((A * (B - 1)).coeff m : Ω) = (shiftedProd * PB).coeff m - shiftedProd.coeff m := by
     have h := Polynomial.coeff_map (derivativeIntegralSubring O D).subtype (p := A * (B - 1)) m
-    rw [Polynomial.map_mul, Polynomial.map_sub, Polynomial.map_one, hMapEq21, hMapEq37, mul_sub,
+    rw [Polynomial.map_mul, Polynomial.map_sub, Polynomial.map_one, hAMap, hBMap, mul_sub,
       mul_one, coeff_sub] at h
     exact h.symm
-  have hA : geomProduct.coeff m = ∑ k ∈ U, (x l - x k) / ρ := by
+  have hA : shiftedProd.coeff m = ∑ k ∈ U, (x l - x k) / ρ := by
     rw [hA3, Finset.prod_X_add_C_coeff _ _ (by rw [hcard]; omega), hcard,
       Nat.add_sub_cancel_left, Finset.powersetCard_one, Finset.sum_map]
     simp
-  have hProdBound : ∏ k ∈ Uᶜ, (x l - x k) ≠ 0 := Finset.prod_ne_zero_iff.mpr hNonzero
+  have hProdNe : ∏ k ∈ Uᶜ, (x l - x k) ≠ 0 := Finset.prod_ne_zero_iff.mpr hDiffNe
   have hQ : ((splitPoly a x).comp (X + C (x l))).comp (C ρ * X) =
-      C (a * ρ ^ (m + 1) * ∏ k ∈ Uᶜ, (x l - x k)) * (geomProduct * PB) := by
+      C (a * ρ ^ (m + 1) * ∏ k ∈ Uᶜ, (x l - x k)) * (shiftedProd * PB) := by
     have h1 : ((splitPoly a x).comp (X + C (x l))).comp (C ρ * X) =
         C a * ∏ k, (C ρ * X + C (x l - x k)) := by
       simp only [splitPoly, mul_comp, prod_comp, sub_comp, add_comp, X_comp, C_comp]
@@ -146,26 +146,26 @@ private lemma root_product_error_mem_ideal {n m : ℕ} {a ρ : Ω} {x : Fin n �
       refine Finset.prod_congr rfl fun k _ => ?_
       rw [C_sub]
       ring
-    have h2 : ∏ k ∈ U, (C ρ * X + C (x l - x k)) = C (ρ ^ (m + 1)) * geomProduct := by
+    have h2 : ∏ k ∈ U, (C ρ * X + C (x l - x k)) = C (ρ ^ (m + 1)) * shiftedProd := by
       rw [hA3, C_pow, ← hcard, ← Finset.prod_const, ← Finset.prod_mul_distrib]
       refine Finset.prod_congr rfl fun k _ => ?_
       rw [mul_add, ← C_mul, mul_div_cancel₀ _ hρ]
     have h3 : ∏ k ∈ Uᶜ, (C ρ * X + C (x l - x k)) = C (∏ k ∈ Uᶜ, (x l - x k)) * PB := by
       rw [hBControl, map_prod, ← Finset.prod_mul_distrib]
       refine Finset.prod_congr rfl fun k hk => ?_
-      rw [mul_add, mul_one, ← mul_assoc, ← C_mul, mul_div_cancel₀ _ (hNonzero k hk)]
+      rw [mul_add, mul_one, ← mul_assoc, ← C_mul, mul_div_cancel₀ _ (hDiffNe k hk)]
       ring
     rw [h1, ← Finset.prod_mul_prod_compl U, h2, h3, C_mul, C_mul]
     ring
-  have hP : (geomProduct * PB).coeff m = splitPolyHasseDerivEval a x m l / (a * ρ * ∏ k ∈ Uᶜ, (x l - x k)) := by
+  have hP : (shiftedProd * PB).coeff m = splitPolyHasseDerivEval a x m l / (a * ρ * ∏ k ∈ Uᶜ, (x l - x k)) := by
     have h := congrArg (fun p => p.coeff m) hQ
     simp only [comp_C_mul_X_coeff, coeff_C_mul] at h
     rw [← taylor_apply, taylor_coeff] at h
-    rw [eq_div_iff (mul_ne_zero (mul_ne_zero ha hρ) hProdBound)]
+    rw [eq_div_iff (mul_ne_zero (mul_ne_zero ha hρ) hProdNe)]
     apply mul_right_cancel₀ (pow_ne_zero m hρ)
     rw [splitPolyHasseDerivEval, h]
     ring
-  rw [hMapEq12, hP, hA]
+  rw [hCoeffEq, hP, hA]
 
 end RootProductDifferentialCongruence
 

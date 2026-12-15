@@ -141,8 +141,8 @@ theorem rank_kaehler_model_eq {F : Type} [Field F] (C : SmoothCurveData F) (O : 
 end kaehler_rank_of_model
 
 theorem kaehler_rank_of_model : SchemeInputConsequence := by
-  intro hMFBound F _ C O _ 𝒳 t i ht hpb
-  obtain ⟨-, hCurve, e, he⟩ := hMFBound F C O 𝒳 t i ht hpb
+  intro hChart F _ C O _ 𝒳 t i ht hpb
+  obtain ⟨-, hCover, e, he⟩ := hChart F C O 𝒳 t i ht hpb
   have hr := _root_.ArithmeticCore.SmoothCurveData.kaehler_rank_of_model.rank_kaehler_model_eq C O 𝒳 t e he
   have : AlgebraicGeometry.Smooth t := ht
   constructor

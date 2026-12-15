@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2.AdditionLawIdentities
 open MvPolynomial
 
-section PolynomialDecomposition
+section FieldLemmas3
 variable {k : Type} [Field k] {r : ℕ}
 
 private theorem weight_left_add_right (α : Fin (r + 1) ⊕ Fin (r + 1) →₀ ℕ) :
@@ -127,8 +127,7 @@ theorem cotangentPairing_smul {lam : Fin (r + 1) → MvPolynomial (Fin (r + 1) �
     simp [cotangentPairing, crossDerivTerm, h0, diagonal2]
   · have hP : ∀ j m, aeval (t • x) (diagonal2 (pderiv (Sum.inl m) (lam j))) =
         t ^ (d - 1 + e) * aeval x (diagonal2 (pderiv (Sum.inl m) (lam j))) := fun j m =>
-      aeval_smul_diagonal ⟨(hLamLowerBound j).1.pderiv (by simp [leftWeight]; omega),
-          (hLamLowerBound j).2.pderiv (by simp [rightVariableWeight])⟩ t x
+      aeval_smul_diagonal ⟨(hLamLowerBound j).1.pderiv (by simp [leftWeight]; omega), (hLamLowerBound j).2.pderiv (by simp [rightVariableWeight])⟩ t x
     have hQ : ∀ j, aeval (t • x) (diagonal2 (lam j)) = t ^ (d + e) * aeval x (diagonal2 (lam j)) := fun j =>
       aeval_smul_diagonal (hLamLowerBound j) t x
     have hD : ∀ m, D ((t • x) m) = t * D (x m) + x m * D t := fun m => by
@@ -149,18 +148,18 @@ theorem cotangentPairing_smul {lam : Fin (r + 1) → MvPolynomial (Fin (r + 1) �
     set u := t ^ (d - 1 + e)
     have ht : t ^ (2 * (d + e)) = u * t ^ (d + e) * t := by
       rw [show 2 * (d + e) = (d - 1 + e) + (d + e) + 1 by omega, pow_add, pow_add, pow_one]
-    have hPointwise : ∀ m, aeval (t • x) (crossDerivTerm lam o i m) * D ((t • x) m) =
+    have hScaleDeriv : ∀ m, aeval (t • x) (crossDerivTerm lam o i m) * D ((t • x) m) =
         t ^ (2 * (d + e)) * (aeval x (crossDerivTerm lam o i m) * D (x m)) +
           u * t ^ (d + e) * D t * (aeval x (crossDerivTerm lam o i m) * x m) := fun m => by
       simp only [crossDerivTerm, map_sub, map_mul, hP, hQ, hD]
       rw [ht]
       ring
-    have hZeroTerm : ∑ m, u * t ^ (d + e) * D t * (aeval x (crossDerivTerm lam o i m) * x m) = 0 := by
+    have hSumZero : ∑ m, u * t ^ (d + e) * D t * (aeval x (crossDerivTerm lam o i m) * x m) = 0 := by
       rw [← Finset.mul_sum, hsum, mul_zero]
     unfold cotangentPairing
-    rw [Finset.sum_congr rfl fun m _ => hPointwise m, Finset.sum_add_distrib, hZeroTerm, add_zero, Finset.mul_sum]
+    rw [Finset.sum_congr rfl fun m _ => hScaleDeriv m, Finset.sum_add_distrib, hSumZero, add_zero, Finset.mul_sum]
 
-end PolynomialDecomposition
+end FieldLemmas3
 
 private theorem coeffs_eq_zero_of_vanishing {E : Type} [Field E] [Infinite E] {g : ℕ} (a : ℕ → E)
     (h : ∀ t : E, t ≠ 0 → ∑ d ∈ Finset.range (g + 1), t ^ d * a d = 0) : ∀ d ≤ g, a d = 0 := by
@@ -171,10 +170,10 @@ private theorem coeffs_eq_zero_of_vanishing {E : Type} [Field E] [Infinite E] {g
     apply Polynomial.eq_zero_of_infinite_isRoot
     refine Set.Infinite.mono ?_ (Set.infinite_univ.diff (Set.finite_singleton (0 : E)))
     intro t ht
-    have hPos12 : t ≠ 0 := fun h0 => ht.2 h0
+    have htNe : t ≠ 0 := fun h0 => ht.2 h0
     simp only [Set.mem_setOf_eq, Polynomial.IsRoot, p, Polynomial.eval_finset_sum, Polynomial.eval_mul,
       Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
-    rw [← h t hPos12]
+    rw [← h t htNe]
     exact Finset.sum_congr rfl fun d _ => mul_comm _ _
   have hc := congrArg (fun q : Polynomial E => q.coeff d) hp
   simp only [p, Polynomial.finset_sum_coeff, Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_zero] at hc
@@ -189,53 +188,53 @@ theorem lawRepresents_bihomComponents (S : ProductCompatibility) {m n g : ℕ} {
   have : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
   have : Infinite S.E := Infinite.of_injective (Nat.cast : ℕ → S.E) Nat.cast_injective
   intro P Q x y hP hQ hx hy
-  obtain ⟨⟨hInvJNonneg, relativeMass, h0⟩, hs⟩ := hL P Q x y hP hQ hx hy
+  obtain ⟨⟨hLawP, hLawQ, h0⟩, hs⟩ := hL P Q x y hP hQ hx hy
   have hDecomp : ∀ j l, ∑ d ∈ Finset.range (g + 1), ∑ e ∈ Finset.range (g + 1), bihomComponent d e (law j l) = law j l :=
     fun j l => sum_bihomComponents_eq (hIndexWeightEq j l)
   refine ⟨?_, ?_⟩
   · by_contra hc
     push Not at hc
     apply h0
-    rw [← hDecomp hInvJNonneg relativeMass, map_sum]
+    rw [← hDecomp hLawP hLawQ, map_sum]
     refine Finset.sum_eq_zero fun d hd => ?_
     rw [map_sum]
     refine Finset.sum_eq_zero fun e he => ?_
-    simpa using hc (hInvJNonneg, ⟨d, Finset.mem_range.mp hd⟩, ⟨e, Finset.mem_range.mp he⟩) relativeMass
-  · rintro ⟨j, d, e⟩ l hIndexJ
-    simp only at hIndexJ ⊢
-    have hw : (P - Q).Has2 fun l => aeval (Sum.elim x y) (law hInvJNonneg l) := hs hInvJNonneg relativeMass h0
-    set w : Fin (S.r + 1) → S.E := fun l => aeval (Sum.elim x y) (law hInvJNonneg l) with hwInv
+    simpa using hc (hLawP, ⟨d, Finset.mem_range.mp hd⟩, ⟨e, Finset.mem_range.mp he⟩) hLawQ
+  · rintro ⟨j, d, e⟩ l hMem
+    simp only at hMem ⊢
+    have hw : (P - Q).Has2 fun l => aeval (Sum.elim x y) (law hLawP l) := hs hLawP hLawQ h0
+    set w : Fin (S.r + 1) → S.E := fun l => aeval (Sum.elim x y) (law hLawP l) with hwInv
     set c : Fin (S.r + 1) → S.E := fun l => aeval (Sum.elim x y) (bihomComponent d e (law j l)) with hcDef
-    have hMin2 : ∀ t s : S.E, t ≠ 0 → s ≠ 0 → ∀ a b, w a * aeval (Sum.elim (t • x) (s • y)) (law j b) =
+    have hHomog : ∀ t s : S.E, t ≠ 0 → s ≠ 0 → ∀ a b, w a * aeval (Sum.elim (t • x) (s • y)) (law j b) =
         w b * aeval (Sum.elim (t • x) (s • y)) (law j a) := by
       intro t s ht hs0 a b
       obtain ⟨-, hs'⟩ := hL P Q (t • x) (s • y) hP hQ (hx.smul ht) (hy.smul hs0)
       by_cases hz : ∀ l, aeval (Sum.elim (t • x) (s • y)) (law j l) = 0
       · rw [hz a, hz b, mul_zero, mul_zero]
       · push Not at hz
-        obtain ⟨l1, hLamBound2⟩ := hz
-        obtain ⟨u, -, hu⟩ := importedLogForms.RationalPoint2.Has2.exists_finite_approx_smul hw (hs' j l1 hLamBound2)
+        obtain ⟨l1, hlMem⟩ := hz
+        obtain ⟨u, -, hu⟩ := importedLogForms.RationalPoint2.Has2.exists_finite_approx_smul hw (hs' j l1 hlMem)
         have ha := congrFun hu a
         have hb := congrFun hu b
         simp only [Pi.smul_apply, smul_eq_mul] at ha hb
         rw [ha, hb]
         ring
-    have hExp : ∀ t s : S.E, ∀ b, aeval (Sum.elim (t • x) (s • y)) (law j b) =
+    have hAevalScale : ∀ t s : S.E, ∀ b, aeval (Sum.elim (t • x) (s • y)) (law j b) =
         ∑ d' ∈ Finset.range (g + 1), t ^ d' * ∑ e' ∈ Finset.range (g + 1),
           s ^ e' * aeval (Sum.elim x y) (bihomComponent d' e' (law j b)) := by
       intro t s b
       conv_lhs => rw [← hDecomp j b]
       simp only [map_sum, aeval_smul_bihomogeneous (bihomComponent_isBihomogeneous _ _ _), Finset.mul_sum]
       exact Finset.sum_congr rfl fun d' _ => Finset.sum_congr rfl fun e' _ => by ring
-    have hCoeffBound : ∀ a b, w a * c b = w b * c a := by
+    have hCross : ∀ a b, w a * c b = w b * c a := by
       intro a b
       let F : ℕ → ℕ → S.E := fun d' e' => w a * aeval (Sum.elim x y) (bihomComponent d' e' (law j b)) -
         w b * aeval (Sum.elim x y) (bihomComponent d' e' (law j a))
       have hF : ∀ t s : S.E, t ≠ 0 → s ≠ 0 →
           ∑ d' ∈ Finset.range (g + 1), t ^ d' * ∑ e' ∈ Finset.range (g + 1), s ^ e' * F d' e' = 0 := by
         intro t s ht hs0
-        have := hMin2 t s ht hs0 a b
-        rw [hExp, hExp, ← sub_eq_zero] at this
+        have := hHomog t s ht hs0 a b
+        rw [hAevalScale, hAevalScale, ← sub_eq_zero] at this
         rw [← this, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
         refine Finset.sum_congr rfl fun d' _ => ?_
         rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
@@ -251,17 +250,17 @@ theorem lawRepresents_bihomComponents (S : ProductCompatibility) {m n g : ℕ} {
       exact hw.ne_zero_of_ne_zero (funext h)
     have hc0 : c a0 ≠ 0 := by
       intro h
-      apply hIndexJ
-      have := hCoeffBound a0 l
+      apply hMem
+      have := hCross a0 l
       rw [h, mul_zero] at this
       exact (mul_eq_zero.mp this).resolve_left ha0
-    have hWeightLeFour : c = (c a0 / w a0) • w := funext fun b => by
+    have hCProp : c = (c a0 / w a0) • w := funext fun b => by
       simp only [Pi.smul_apply, smul_eq_mul]
-      have := hCoeffBound a0 b
+      have := hCross a0 b
       field_simp
       linear_combination this
     change (P - Q).Has2 c
-    rw [hWeightLeFour]
+    rw [hCProp]
     exact hw.smul (div_ne_zero hc0 ha0)
 
 end ArithmeticResults.LogCotangent2.AdditionLawIdentities

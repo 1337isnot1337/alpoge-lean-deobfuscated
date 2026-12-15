@@ -98,7 +98,7 @@ theorem encard_rational_torsion_eq_of_fixed {K : ComplexSubfield} (A : AbelianVa
 theorem exists_full_rational_torsion : ExistsFullRationalTorsion := by
   intro g n n₀
   obtain ⟨K, _, A, -, -, -, -, -, -, rfl, -⟩ := exists_period_lattice_realization g
-  obtain ⟨Z, hDataZ⟩ := Hypotheses.GeometricPointStabilizers.exists_common_finite_support (X := ⟨A.X, A.grp, A.proper, A.integral⟩)
+  obtain ⟨Z, hZ⟩ := Hypotheses.GeometricPointStabilizers.exists_common_finite_support (X := ⟨A.X, A.grp, A.proper, A.integral⟩)
     (Set.finite_of_encard_eq_coe (encard_torsion_eq A n₀))
   have : FiniteDimensional ℚ (adjoin ℚ (Z : Set AlgNumbers)) :=
     finiteDimensional_adjoin fun x _ => ((AlgebraicClosure.isAlgebraic ℚ).isAlgebraic x).isIntegral
@@ -107,15 +107,15 @@ theorem exists_full_rational_torsion : ExistsFullRationalTorsion := by
   let j : K →+* L := (inclusion (le_sup_left : K ≤ L)).toRingHom
   obtain ⟨u, hu⟩ : ∃ u : GeometricPoint2 A ≃+ GeometricPoint2 (baseChange8 j A), _ := exists_points_baseChange_equiv j A (algebraMap L AlgNumbers)
   have zero {m : ℕ} {P} : m • u P = 0 ↔ m • P = 0 := by rw [← map_nsmul, u.map_eq_zero_iff]
-  have target_matches : dim (baseChange8 j A) = dim A := by
+  have hDimEq : dim (baseChange8 j A) = dim A := by
     have e := encard_torsion_eq (baseChange8 j A) two_ne_zero
     rw [← u.surjective.image_preimage {P | 2 • P = 0}, u.injective.encard_image,
       show u ⁻¹' {P | 2 • P = 0} = {P | 2 • P = 0} from Set.ext fun _ => zero, encard_torsion_eq A two_ne_zero,
       Nat.cast_inj, Nat.pow_right_inj one_lt_two] at e
     omega
-  refine ⟨L, {}, baseChange8 j A, target_matches, target_matches ▸ encard_rational_torsion_eq_of_fixed _ n₀ (u.surjective.forall.2 fun P hP s => ?_)⟩
+  refine ⟨L, {}, baseChange8 j A, hDimEq, hDimEq ▸ encard_rational_torsion_eq_of_fixed _ n₀ (u.surjective.forall.2 fun P hP s => ?_)⟩
   have fix : specMap2 (s.1 : AlgNumbers →+* AlgNumbers) ≫ P.exists_morphism_of_point_map = P.exists_morphism_of_point_map := congrArg Hypotheses.CoordinateFamily.exists_morphism_of_point_map
-    (hDataZ ⟨s.1, fun z hz => s.2 z ((le_sup_left : K ≤ L) hz)⟩
+    (hZ ⟨s.1, fun z hz => s.2 z ((le_sup_left : K ≤ L) hz)⟩
       (fun z hz => s.2 z ((le_sup_right : _ ≤ L) (subset_adjoin _ _ hz))) P (zero.1 hP))
   refine CoordinateFamily.ext (pullback.hom_ext ?_ ((Over.w (CoordinateFamily.hom _)).trans (Over.w (CoordinateFamily.hom _)).symm))
   exact ((Category.assoc (specMap2 (s.1 : AlgNumbers →+* AlgNumbers)) _ _).trans

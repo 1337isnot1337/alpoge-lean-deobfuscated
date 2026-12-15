@@ -64,18 +64,18 @@ def specializationHom2 (hxy : Specialises2 x y) : specializationSubring x y hxy 
     simpa using h
   map_mul' := by
     rintro ⟨_, p, q, hq, rfl⟩ ⟨_, p', q', hq', rfl⟩
-    have hqScale : aeval y (q * q') ≠ 0 := by rw [map_mul]; exact mul_ne_zero hq hq'
+    have hProdNe14 : aeval y (q * q') ≠ 0 := by rw [map_mul]; exact mul_ne_zero hq hq'
     change value2 x y (aeval x p / aeval x q * (aeval x p' / aeval x q')) =
       value2 x y (aeval x p / aeval x q) * value2 x y (aeval x p' / aeval x q')
-    rw [← mul_div_mul_comm, ← map_mul, ← map_mul, value_div_aeval hxy hqScale, value_div_aeval hxy hq, value_div_aeval hxy hq',
+    rw [← mul_div_mul_comm, ← map_mul, ← map_mul, value_div_aeval hxy hProdNe14, value_div_aeval hxy hq, value_div_aeval hxy hq',
       map_mul, map_mul, mul_div_mul_comm]
   map_add' := by
     rintro ⟨_, p, q, hq, rfl⟩ ⟨_, p', q', hq', rfl⟩
-    have hqScale : aeval y (q * q') ≠ 0 := by rw [map_mul]; exact mul_ne_zero hq hq'
+    have hProdNe14 : aeval y (q * q') ≠ 0 := by rw [map_mul]; exact mul_ne_zero hq hq'
     change value2 x y (aeval x p / aeval x q + aeval x p' / aeval x q') =
       value2 x y (aeval x p / aeval x q) + value2 x y (aeval x p' / aeval x q')
     rw [div_add_div _ _ (aeval_ne_zero_of_specialises2 hxy hq) (aeval_ne_zero_of_specialises2 hxy hq'), ← map_mul, ← map_mul, ← map_mul,
-      ← map_add, value_div_aeval hxy hqScale, value_div_aeval hxy hq, value_div_aeval hxy hq', div_add_div _ _ hq hq', map_add,
+      ← map_add, value_div_aeval hxy hProdNe14, value_div_aeval hxy hq, value_div_aeval hxy hq', div_add_div _ _ hq hq', map_add,
       map_mul, map_mul, map_mul]
 
 def trivialAbelianVariety (hxy : Specialises2 x y) : RationalPoint2 K F := ⟨specializationSubring x y hxy, specializationHom2 x y hxy⟩
@@ -108,9 +108,9 @@ theorem specialisation_point_exists : SpecialisationPointExists := by
   · funext b
     have h := val_aeval_div_eq (p := X b) (q := 1) hxy (by simp)
     simpa using h
-  · rintro _ ⟨p, q, hq, rfl⟩ hWitness
-    rw [val_aeval_div_eq hxy hq] at hWitness
-    have hp : aeval y p ≠ 0 := fun h => hWitness (by rw [h, zero_div])
+  · rintro _ ⟨p, q, hq, rfl⟩ hMem
+    rw [val_aeval_div_eq hxy hq] at hMem
+    have hp : aeval y p ≠ 0 := fun h => hMem (by rw [h, zero_div])
     exact ⟨q, p, hp, by rw [inv_div]⟩
 
 end ArithmeticCore.EffectiveTranscendence

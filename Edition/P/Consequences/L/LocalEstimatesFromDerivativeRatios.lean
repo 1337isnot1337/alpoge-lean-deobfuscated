@@ -23,18 +23,18 @@ private lemma place_iterate_derivative_le {F K : Type} [Field F] [NumberField F]
     (hr : ∀ m < L, D^[m] f ≠ 0 →
       residueValue O (D^[m] f) ≠ 0 ∧ w (residueValue O (D^[m + 1] f) / residueValue O (D^[m] f)) ≤ μ) :
     ∀ j ≤ L, w (residueValue O (D^[j] f)) ≤ μ ^ j * ν := by
-  have hZeroTerm : residueValue O (0 : K) = 0 := by
+  have hValueZero : residueValue O (0 : K) = 0 := by
     simpa using ((hV F K).1 O).choose_spec.2.1 0
   intro j hj
   induction j with
   | zero => simpa using h0
   | succ m ih =>
     have hm : m < L := hj
-    have hStep41 := ih hm.le
+    have hInduction := ih hm.le
     by_cases hf : D^[m] f = 0
     · have : D^[m + 1] f = 0 := by
         rw [Function.iterate_succ_apply', hf, map_zero]
-      rw [this, hZeroTerm, map_zero]
+      rw [this, hValueZero, map_zero]
       positivity
     · obtain ⟨hNonzero, hle⟩ := hr m hm hf
       have hw : w (residueValue O (D^[m] f)) ≠ 0 := by simpa using hNonzero

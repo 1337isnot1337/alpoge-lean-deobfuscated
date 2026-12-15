@@ -32,8 +32,8 @@ theorem extend_by_zero_single (j : Fin (s + 1)) (k : Fin j) :
   funext i
   by_cases h : i.val < j.val
   · simp [extendByZero9, h, Pi.single_apply, Fin.ext_iff]
-  · have hNonzero : i ≠ Fin.castLE j.is_le k := fun e => h (e ▸ k.is_lt)
-    simp [extendByZero9, h, hNonzero]
+  · have hINe : i ≠ Fin.castLE j.is_le k := fun e => h (e ▸ k.is_lt)
+    simp [extendByZero9, h, hINe]
 
 theorem initial_submatrix_mulVec (M : Matrix ι (Fin s) F) (j : Fin (s + 1)) (a : Fin j → F) :
     M.submatrix id (Fin.castLE j.is_le) *ᵥ a = M *ᵥ extendByZero9 j a := by
@@ -115,14 +115,14 @@ theorem initial_columns_realize_minima : InitialColumnsRealizeMinima := by
   intro F ι _ _ _ _ s V Φ S hV C hC j
   have hinj : Function.Injective fun a => C *ᵥ extendByZero9 j a :=
     (mulVec_injective_of_det_ne_zero hC.1).comp (extend_by_zero_injective j)
-  refine ⟨⟨fun a b h => ?_, hV.2⟩, fun k => ⟨?_, fun a ha hSpan => ?_⟩, fun k => ?_⟩
+  refine ⟨⟨fun a b h => ?_, hV.2⟩, fun k => ⟨?_, fun a ha hRel => ?_⟩, fun k => ?_⟩
   · rw [initial_column_matrix_mulVec, initial_column_matrix_mulVec] at h
     exact hinj (hV.1 h)
   · rw [mem_initial_admissible_vectors_iff, mulVec_extend_by_zero_single]
     exact (hC.2 _).1
   · rw [mem_initial_admissible_vectors_iff] at ha
     rw [initial_column_archimedean_size, initial_column_archimedean_size, mulVec_extend_by_zero_single]
-    refine (hC.2 _).2 _ ha fun hmem => hSpan ?_
+    refine (hC.2 _).2 _ ha fun hmem => hRel ?_
     have h' := Submodule.span_mono (R := F) (earlier_columns_subset_basis_image C j k) hmem
     rw [← coe_initial_column_linear_map (C := C), Submodule.span_image] at h'
     obtain ⟨b, hb, hba⟩ := h'

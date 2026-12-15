@@ -39,10 +39,10 @@ private theorem isIntegral_iff_mem_valuation_subrings {t x : K} :
     exact aeval_mem_valuation_subring8 hc ht p
   · intro h
     by_contra hx
-    obtain ⟨O, hProdMem2, hXIntegral⟩ := ArithmeticCore.V.LogJacobianBounds.IntegralNormalization2.exists_valuationSubring_excluding
+    obtain ⟨O, hOMem, hOExcl⟩ := ArithmeticCore.V.LogJacobianBounds.IntegralNormalization2.exists_valuationSubring_excluding
       (P := (Algebra.adjoin F {t}).toSubring) (x := x) (fun h' => hx h')
-    exact hXIntegral (h O (fun c => hProdMem2 (Subalgebra.algebraMap_mem _ c))
-      (hProdMem2 (Algebra.subset_adjoin rfl)))
+    exact hOExcl (h O (fun c => hOMem (Subalgebra.algebraMap_mem _ c))
+      (hOMem (Algebra.subset_adjoin rfl)))
 
 private theorem valuation_eq_one_of_mem_inv_mem {O : ValuationSubring K} {x : K} (hx : x ∈ O)
     (hx' : x⁻¹ ∈ O) (h0 : x ≠ 0) : O.valuation x = 1 := by
@@ -116,8 +116,8 @@ private theorem valuation_differential_step [CharZero F] {D : Derivation F K K} 
     {O : ValuationSubring K} (hc : ∀ c : F, algebraMap F K c ∈ O) (ht : t ∈ O)
     (hr : Squarefree r) (hlt : O.valuation (aeval t r) < 1) {e₀ : ℕ} {π : K} (he₀ : 0 < e₀)
     (hPiNeZero : π ≠ 0) (hπ : O.valuation π < 1)
-    (hValEq : ∀ f : K, f ≠ 0 → ∃ m : ℤ, O.valuation f = O.valuation π ^ m)
-    (hDominates3 : ∀ (f : K) (m : ℤ), f ≠ 0 → O.valuation f = O.valuation π ^ m →
+    (hValPow9 : ∀ f : K, f ≠ 0 → ∃ m : ℤ, O.valuation f = O.valuation π ^ m)
+    (hDerivVal7 : ∀ (f : K) (m : ℤ), f ≠ 0 → O.valuation f = O.valuation π ^ m →
       O.valuation (aeval t r * D f - (m : K) / e₀ * (aeval t (derivative r) * f)) <
         O.valuation f)
     {e i : ℕ} (hi : 0 < i) {f : K} (hf : f ∈ O) :
@@ -125,12 +125,12 @@ private theorem valuation_differential_step [CharZero F] {D : Derivation F K K} 
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap F K).injective
   rcases eq_or_ne f 0 with rfl | h0
   · simp [weightedDerivative]
-  obtain ⟨m, hm⟩ := hValEq f h0
+  obtain ⟨m, hm⟩ := hValPow9 f h0
   have hm0 : 0 ≤ m := by
     have h1 : O.valuation π ^ m ≤ 1 := hm ▸ (O.valuation_le_one_iff f).2 hf
-    have hPiPos2 : 0 < O.valuation π := zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hPiNeZero)
-    exact (zpow_le_one_iff_right_of_lt_one₀ hPiPos2 hπ).1 h1
-  have hu := hDominates3 f m h0 hm
+    have hValPiPos : 0 < O.valuation π := zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hPiNeZero)
+    exact (zpow_le_one_iff_right_of_lt_one₀ hValPiPos hπ).1 h1
+  have hu := hDerivVal7 f m h0 hm
   obtain ⟨m', rfl⟩ := Int.eq_ofNat_of_zero_le hm0
   have hc0 : ((e : F) * m' / e₀ + i) ≠ 0 := by
     have he0 : (e₀ : F) ≠ 0 := by exact_mod_cast he₀.ne'
@@ -142,7 +142,7 @@ private theorem valuation_differential_step [CharZero F] {D : Derivation F K K} 
     refine div_ne_zero ?_ he0
     have : 0 < e * m' + i * e₀ := by positivity
     exact_mod_cast this.ne'
-  have hAux : weightedDerivative D t r e i f = (e : K) * (aeval t r * D f -
+  have hTermEq : weightedDerivative D t r e i f = (e : K) * (aeval t r * D f -
       ((m' : ℤ) : K) / e₀ * (aeval t (derivative r) * f)) +
       algebraMap F K ((e : F) * m' / e₀ + i) * (aeval t (derivative r) * f) := by
     simp only [weightedDerivative, map_add, map_div₀, map_mul, map_natCast]
@@ -152,7 +152,7 @@ private theorem valuation_differential_step [CharZero F] {D : Derivation F K K} 
       (aeval t (derivative r) * f)) = O.valuation f := by
     rw [map_mul, map_mul, valuation_algebra_map_eq_one6 hc hc0, valuation_derivative_eq_one_of_squarefree hc ht hr hlt,
       one_mul, one_mul]
-  rw [hAux, Valuation.map_add_eq_of_lt_right, hWitness]
+  rw [hTermEq, Valuation.map_add_eq_of_lt_right, hWitness]
   rw [hWitness, map_mul]
   calc O.valuation (e : K) * O.valuation (aeval t r * D f -
         ((m' : ℤ) : K) / e₀ * (aeval t (derivative r) * f))
@@ -165,8 +165,8 @@ private theorem valuation_iterated_operator [CharZero F] {D : Derivation F K K} 
     {O : ValuationSubring K} (hc : ∀ c : F, algebraMap F K c ∈ O) (ht : t ∈ O)
     (hr : Squarefree r) (hlt : O.valuation (aeval t r) < 1) {e₀ : ℕ} {π : K} (he₀ : 0 < e₀)
     (hPiNeZero : π ≠ 0) (hπ : O.valuation π < 1)
-    (hValEq : ∀ f : K, f ≠ 0 → ∃ m : ℤ, O.valuation f = O.valuation π ^ m)
-    (hDominates3 : ∀ (f : K) (m : ℤ), f ≠ 0 → O.valuation f = O.valuation π ^ m →
+    (hValPow9 : ∀ f : K, f ≠ 0 → ∃ m : ℤ, O.valuation f = O.valuation π ^ m)
+    (hDerivVal7 : ∀ (f : K) (m : ℤ), f ≠ 0 → O.valuation f = O.valuation π ^ m →
       O.valuation (aeval t r * D f - (m : K) / e₀ * (aeval t (derivative r) * f)) <
         O.valuation f)
     (n M : ℕ) {f : K} (hf : f ∈ O) :
@@ -182,7 +182,7 @@ private theorem valuation_iterated_operator [CharZero F] {D : Derivation F K K} 
       have hmem : iteratedWeightedDerivative2 D t r i m g ∈ O :=
         (O.valuation_le_one_iff _).1 (h ▸ (O.valuation_le_one_iff _).2 hg)
       simp only [iteratedWeightedDerivative2, Function.comp_apply]
-      rw [valuation_differential_step hc ht hr hlt he₀ hPiNeZero hπ hValEq hDominates3 hi hmem, h]
+      rw [valuation_differential_step hc ht hr hlt he₀ hPiNeZero hπ hValPow9 hDerivVal7 hi hmem, h]
   induction M generalizing f with
   | zero => rfl
   | succ M ih =>
@@ -198,16 +198,16 @@ private theorem operator_mem_and_discr_div_iff [CharZero F] (hL : LocalDerivativ
     {O : ValuationSubring K} (hc : ∀ c : F, algebraMap F K c ∈ O) (ht : t ∈ O) {f : K}
     (hf : f ∈ O) : poleClearingOperator D t r n M f ∈ O ∧
       (poleClearingOperator D t r n M f / aeval t P.discr ∈ O ↔ f / aeval t P.discr ∈ O) := by
-  obtain ⟨hGood, hBadCard⟩ := hL F K P t y r D k O hC hP hm hD hr hk hc ht
+  obtain ⟨hGood, hRest⟩ := hL F K P t y r D k O hC hP hm hD hr hk hc ht
   rcases eq_or_lt_of_le ((O.valuation_le_one_iff _).2 (aeval_mem_valuation_subring8 hc ht r)) with h1 | hlt
-  · have hAuxEstimate5 := pole_clearing_operator_mem (r := r) hc ht (hGood h1) n M hf
+  · have hBound := pole_clearing_operator_mem (r := r) hc ht (hGood h1) n M hf
     have hΔ := valuation_aeval_eq_one_of_dvd_pow hc ht hk h1
-    have hDivEq2 : ∀ g ∈ O, g / aeval t P.discr ∈ O := fun g hg => by
+    have hDivDiscr : ∀ g ∈ O, g / aeval t P.discr ∈ O := fun g hg => by
       rw [← O.valuation_le_one_iff, map_div₀, hΔ, div_one, O.valuation_le_one_iff]
       exact hg
-    exact ⟨hAuxEstimate5, ⟨fun _ => hDivEq2 f hf, fun _ => hDivEq2 _ hAuxEstimate5⟩⟩
-  · obtain ⟨e₀, π, he₀, -, hPiNeZero, hπ, hValEq, -, hDominates3⟩ := hBadCard hlt
-    have hWitness := valuation_iterated_operator hc ht hr hlt he₀ hPiNeZero hπ hValEq hDominates3 n M hf
+    exact ⟨hBound, ⟨fun _ => hDivDiscr f hf, fun _ => hDivDiscr _ hBound⟩⟩
+  · obtain ⟨e₀, π, he₀, -, hPiNeZero, hπ, hValPow9, -, hDerivVal7⟩ := hRest hlt
+    have hWitness := valuation_iterated_operator hc ht hr hlt he₀ hPiNeZero hπ hValPow9 hDerivVal7 n M hf
     refine ⟨(O.valuation_le_one_iff _).1 (hWitness ▸ (O.valuation_le_one_iff _).2 hf), ?_⟩
     rw [← O.valuation_le_one_iff, ← O.valuation_le_one_iff, map_div₀, map_div₀, hWitness]
 

@@ -1,0 +1,71 @@
+/- Reading edition
+Collects the component estimates for the cone argument into a single proof of the
+auxiliary parameter requirements.
+-/
+
+import P.GeometricBounds.E.EstimateFromGeneratorsAndDerivations
+import P.GeometricBounds.L.LocalUnitHeightEstimate
+import P.GeometricBounds.S.SharpPairInequalityEstimate
+import P.GeometricBounds.B.BoundedGeneratingCoordinateFrames
+import P.GeometricBounds.D.DualDerivationsAndChartEmbeddings
+import P.GeometricBounds.V.VolumeFactsFromRationalEstimates
+import P.GeometricBounds.V.ValuationBoundsByDominatingCoordinates
+import P.GeometricBounds.I.IntegralBoundsFromWeightEstimates
+import P.GeometricBounds.B.BoundedPolynomialCommonDenominator
+import P.GeometricBounds.M.MonicGeneratorExpansionDescent
+import P.GeometricBounds.B.BotFieldTransferAndPoleBounds
+import P.GeometricBounds.S.SeparationFromBoundedWitnesses
+import P.GeometricBounds.L.LogarithmicDeterminantValuations
+import P.GeometricBounds.I.IteratedUnitFrameImprovement
+import P.GeometricBounds.H.HeightIterationViaValuationSeparation
+import P.GeometricBounds.N.NonzeroReductionByDimensionDrop
+import P.GeometricBounds.N.NonzeroSectionFromReduction
+import P.GeometricBounds.R.RationalFunctionConeExtension
+import P.GeometricBounds.T.TranscendentalValuationExtension
+import P.GeometricBounds.U.UniformizersFromValuationPowerRelations
+import P.GeometricBounds.D.DivisorialFramesFromUniformizers
+import P.GeometricBounds.L.LocalPairBoundsByDerivationChange
+import P.GeometricBounds.C.ConeLogJacobianIntegrality
+import P.GeometricBounds.V.ValuativePolynomialAndDegreeCriteria
+import P.GeometricBounds.S.SystemScalingAndSplitFibers
+import P.GeometricBounds.C.ConeFormBoundsViaScaling
+import P.GeometricBounds.N.NormalizedPointBoundsByConeDescent
+import P.GeometricBounds.F.FinitePlaceUniformizersAndRestriction
+import P.GeometricBounds.S.SimpleRootValuesOverSubfields
+import P.GeometricBounds.B.BranchTotalsAndRamifiedPlaces
+import P.GeometricBounds.P.PointEvaluationAndFiberBounds
+import P.GeometricBounds.L.LocalMajorantsFromPolynomialBounds
+import P.GeometricBounds.F.FinitePlaceFrameImprovementByDerivatives
+import P.GeometricBounds.B.BaseValuesViaSimpleRootReduction
+import P.GeometricBounds.S.ScaledPointRestrictionAndFrameBounds
+import P.GeometricBounds.F.FieldFrameBoundsByImprovement
+import P.GeometricBounds.C.CoordinateHeightSumFromGenerators
+import P.GeometricBounds.H.HeightBoundAssemblyAcrossPlaces
+import P.GeometricBounds.F.FinitePlaceLiftingAndValueTransfer
+import P.GeometricBounds.H.HeightDescentAlongNumberFieldExtensions
+import P.GeometricBounds.I.IndependentTupleSpecializationPlace
+import P.GeometricBounds.I.IndependentSubtupleAtJumpScale
+import P.GeometricBounds.I.IntermediateFieldRestrictionOfPoints
+import P.GeometricBounds.R.RegularSystemsFromSimpleRoots
+import P.GeometricBounds.S.SpecializationOfSystemPointsAndCounts
+import P.GeometricBounds.B.BoundedModelFromDifferentialModel
+import P.GeometricBounds.W.WeightedRootSelection
+import P.GeometricBounds.B.BoundedConeSectionConstruction
+import P.GeometricBounds.S.SpecializationOfWeightedRescalings
+import P.GeometricBounds.G.GlobalSectionBoundsByProductFormula
+import P.GeometricBounds.G.GrowthTransferForNumberFieldSystems
+
+namespace ArithmeticCore.MilnorWood2.Cone
+
+theorem slope_one_ingredients : AuxiliaryParameterEstimates :=
+  ⟨bounded_generating_coordinates, embedding_facts_of_dual_derivations, volume_facts_from_rational_estimates, valuation_bounds_of_coordinate_bounds, integral_bounds_from_weight_estimates, common_denominators_of_lift,
+    expansion_descent_from_monic_generator, section_span_from_pole_bounds, separation_from_bounded_witnesses, frame_improvement_from_tensor_bounds, unit_alternative_of_frame_improvement, height_iteration_estimate,
+    nonzero_reduction_from_dimension_drop, nonzero_section_from_reduction, cone_extension_of_dual_derivations, exists_valuation_extension_transcendental, exists_uniformizer_of_chart_valuation, divisorial_frames_from_uniformizers,
+    local_pair_bound_from_frames2, cone_volume_integral_over_base, valuative_polynomial_degree_criterion, system_scaling_properties, cone_form_bound_from_scaling, normalized_bound_from_cone_descent,
+    uniformizer_and_restriction_facts, simple_root_of_uniformizer_facts, branch_totals_from_ramification, residueBounds_holds, local_majorants_from_denominators, frame_improvement_of_cut_estimates,
+    base_values_from_simple_roots, generator_frame_bound_from_local_bounds, field_frame_bound_from_improvement, coordinate_sum_from_generator_sum, height_bound_assembly3, place_transfer_of_scaling_simple_root,
+    height_descent_from_place_facts, exists_place_specializing_independent, independent_specialization_at_jump, point_specialization_bound, regular_system_from_simple_roots,
+    system_point_count_bound, bounded_model_of_differential_model2, bounded_weighted_roots, cone_section_from_bounded_section, specialization_bound_of_scaling,
+    section_sum_bound_of_global_log_bound, system_bound_of_growth_transfer, estimate_from_generators_derivations, estimate_from_local_unit_heights, estimate_from_sharp_pair⟩
+
+end ArithmeticCore.MilnorWood2.Cone

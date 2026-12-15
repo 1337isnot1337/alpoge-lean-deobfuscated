@@ -36,14 +36,14 @@ theorem valuation_natCast_eq_one_of_not_dvd2 {w : pairConsistencyIndicator L} {q
 
 theorem valuation_natCast_eq_pow_padicValNat2 {w : pairConsistencyIndicator L} {q : ℕ} (hw : Over w q) {n : ℕ} (hn : n ≠ 0) :
     w.valuation L (n : L) = w.valuation L (q : L) ^ padicValNat q n := by
-  have hDecomp6 : q ^ padicValNat q n * (n / q ^ padicValNat q n) = n := by
+  have hFactorDecomp : q ^ padicValNat q n * (n / q ^ padicValNat q n) = n := by
     rw [← Nat.factorization_def n hw.1]
     exact Nat.ordProj_mul_ordCompl_eq_self n q
   have hcop : Nat.Coprime q (n / q ^ padicValNat q n) := by
     rw [← Nat.factorization_def n hw.1]
     exact Nat.coprime_ordCompl hw.1 hn
   have hm := valuation_natCast_eq_one_of_not_dvd2 (L := L) hw (hw.1.coprime_iff_not_dvd.mp hcop)
-  conv_lhs => rw [← hDecomp6]
+  conv_lhs => rw [← hFactorDecomp]
   rw [Nat.cast_mul, Nat.cast_pow, map_mul, map_pow, hm, mul_one]
 
 theorem valuation_intCast_eq_pow_padicValInt2 {w : pairConsistencyIndicator L} {q : ℕ} (hw : Over w q) {z : ℤ} (hz : z ≠ 0) :
@@ -117,17 +117,17 @@ theorem valuation_coeff_basisDivisor_le (w : pairConsistencyIndicator L) {x y : 
 end
 
 theorem interpolant_coeff_valuation_bound : interpolantCoeffValuationBound := by
-  intro L _ _ ι _ Φ w q B a hw hB hdeg hint k hk
+  intro L _ _ ι _ Φ w q B a hw hB hADegree hint k hk
   classical
-  have hqPos2 : w.valuation L (q : L) ≠ 0 :=
+  have hValQNeZero : w.valuation L (q : L) ≠ 0 :=
     (Valuation.ne_zero_iff _).mpr (Nat.cast_ne_zero.mpr hw.1.ne_zero)
-  have hqLower : w.valuation L (q : L) ≤ 1 := by
+  have hValQLeOne : w.valuation L (q : L) ≤ 1 := by
     have : w.valuation L (algebraMap (𝓞 L) L (q : 𝓞 L)) ≤ 1 := w.valuation_le_one _
     rwa [map_natCast] at this
   have hpos : 0 < w.valuation L (q : L) ^ B :=
-    lt_of_le_of_ne (by simp) (Ne.symm (pow_ne_zero _ hqPos2))
-  have hM1 : 1 ≤ (w.valuation L (q : L) ^ B)⁻¹ := (one_le_inv₀ hpos).mpr (pow_le_one₀ (by simp) hqLower)
-  obtain ⟨hB1, hTwoLe⟩ := hB
+    lt_of_le_of_ne (by simp) (Ne.symm (pow_ne_zero _ hValQNeZero))
+  have hM1 : 1 ≤ (w.valuation L (q : L) ^ B)⁻¹ := (one_le_inv₀ hpos).mpr (pow_le_one₀ (by simp) hValQLeOne)
+  obtain ⟨hB1, hCoeffBound⟩ := hB
   have hρ : ∀ i, w.valuation L (Φ.ρ i) ≤ (w.valuation L (q : L) ^ B)⁻¹ := by
     intro i
     have := hB1 i
@@ -135,7 +135,7 @@ theorem interpolant_coeff_valuation_bound : interpolantCoeffValuationBound := by
     rwa [map_zpow₀, zpow_neg, zpow_natCast] at this
   have hdiff : ∀ i j, i ≠ j → w.valuation L ((Φ.ρ i - Φ.ρ j)⁻¹) ≤ (w.valuation L (q : L) ^ B)⁻¹ := by
     intro i j hij
-    have := hTwoLe i j hij
+    have := hCoeffBound i j hij
     rw [map_pow] at this
     rw [map_inv₀]
     exact inv_anti₀ hpos this
@@ -144,20 +144,20 @@ theorem interpolant_coeff_valuation_bound : interpolantCoeffValuationBound := by
     have := hint i
     unfold ValuationAtMostPow at this
     rwa [zpow_zero, map_one] at this
-  have hExp : ((w.valuation L (q : L) ^ B)⁻¹ * (w.valuation L (q : L) ^ B)⁻¹) ^ Fintype.card ι =
+  have hPowCardEq : ((w.valuation L (q : L) ^ B)⁻¹ * (w.valuation L (q : L) ^ B)⁻¹) ^ Fintype.card ι =
       w.valuation L (q : L) ^ (-(2 * Fintype.card ι * B : ℤ)) := by
-    rw [← zpow_natCast (w.valuation L (q : L)) B, ← zpow_neg, ← zpow_add₀ hqPos2,
+    rw [← zpow_natCast (w.valuation L (q : L)) B, ← zpow_neg, ← zpow_add₀ hValQNeZero,
       ← zpow_natCast _ (Fintype.card ι), ← zpow_mul]
     congr 1
     ring
-  generalize hM : (w.valuation L (q : L) ^ B)⁻¹ = M at hM1 hρ hdiff hExp
+  generalize hM : (w.valuation L (q : L) ^ B)⁻¹ = M at hM1 hρ hdiff hPowCardEq
   have hinj : Set.InjOn Φ.ρ (Finset.univ : Finset ι) := fun x _ y _ h => Φ.inj h
-  have hDegBound : (a.map (algebraMap ℚ L)).degree < (Finset.univ : Finset ι).card := by
+  have hDegLtCard : (a.map (algebraMap ℚ L)).degree < (Finset.univ : Finset ι).card := by
     rw [degree_map, Finset.card_univ]
-    exact hdeg
-  have heq := Lagrange.eq_interpolate hinj hDegBound
+    exact hADegree
+  have heq := Lagrange.eq_interpolate hinj hDegLtCard
   rw [Lagrange.interpolate_apply] at heq
-  have hMSq : 1 ≤ M * M := (one_mul (1 : WithZero (Multiplicative ℤ))).symm.le.trans (mul_le_mul' hM1 hM1)
+  have hOneLeMSq : 1 ≤ M * M := (one_mul (1 : WithZero (Multiplicative ℤ))).symm.le.trans (mul_le_mul' hM1 hM1)
   have hbound : w.valuation L ((a.map (algebraMap ℚ L)).coeff k) ≤ (M * M) ^ Fintype.card ι := by
     rw [heq, finset_sum_coeff]
     refine Valuation.map_sum_le _ fun i _ => ?_
@@ -169,8 +169,8 @@ theorem interpolant_coeff_valuation_bound : interpolantCoeffValuationBound := by
           ∏ j ∈ Finset.univ.erase i, Lagrange.basisDivisor (Φ.ρ i) (Φ.ρ j) from rfl]
       refine (valuation_coeff_prod_le w _ _ (fun j hj => valuation_coeff_basisDivisor_le w hM1
         (hρ j) (hdiff i j (Finset.ne_of_mem_erase hj).symm)) k).trans ?_
-      exact pow_le_pow_right₀ hMSq ((Finset.card_erase_le).trans_eq Finset.card_univ)
+      exact pow_le_pow_right₀ hOneLeMSq ((Finset.card_erase_le).trans_eq Finset.card_univ)
   rw [coeff_map, eq_ratCast] at hbound
-  exact le_padicValRat_of_valuation_le_pow hw hk (hbound.trans hExp.le)
+  exact le_padicValRat_of_valuation_le_pow hw hk (hbound.trans hPowCardEq.le)
 
 end ArithmeticCore.UniformSelection.Loc

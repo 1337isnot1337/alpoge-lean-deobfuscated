@@ -21,7 +21,7 @@ theorem eventually_bounded5 {σ : Type} (H : MvPolynomial σ ℤ) : ∀ᶠ g in 
 theorem finite_bounded_mv_polynomials (σ : Type) [Finite σ] (e : ℕ) : {H : MvPolynomial σ ℤ | Bounded2 e H}.Finite := by
   classical
   let mon : (σ → Fin (e + 1)) → σ →₀ ℕ := fun v => Finsupp.equivFunOnFinite.symm fun i => v i
-  have hMon : ∀ H : MvPolynomial σ ℤ, Bounded2 e H → ∀ a ∈ H.support, ∃ v, mon v = a :=
+  have hMonomial : ∀ H : MvPolynomial σ ℤ, Bounded2 e H → ∀ a ∈ H.support, ∃ v, mon v = a :=
     fun H hH a ha => ⟨fun i => ⟨a i, Nat.lt_succ_of_le
       ((Finsupp.le_degree i a).trans ((le_totalDegree ha).trans hH.1))⟩,
       Finsupp.ext fun i => by simp [mon]⟩
@@ -36,10 +36,10 @@ theorem finite_bounded_mv_polynomials (σ : Type) [Finite σ] (e : ℕ) : {H : M
     exact abs_le.1 (by rw [Int.abs_eq_natAbs]; exact_mod_cast this)
   · ext a
     by_cases ha : a ∈ H.support
-    · obtain ⟨v, rfl⟩ := hMon H hH a ha
+    · obtain ⟨v, rfl⟩ := hMonomial H hH a ha
       exact congrFun h v
     by_cases ha' : a ∈ H'.support
-    · obtain ⟨v, rfl⟩ := hMon H' hOneLeH3 a ha'
+    · obtain ⟨v, rfl⟩ := hMonomial H' hOneLeH3 a ha'
       exact congrFun h v
     rw [notMem_support_iff.1 ha, notMem_support_iff.1 ha']
 
@@ -52,11 +52,11 @@ theorem exists_bounded_quotient_grading {K ι : Type} [Field K] [CharZero K] {x 
     IntermediateField.adjoin_le_iff.2 Subfield.subset_closure
   obtain ⟨r, hr, s, hs, rfl⟩ :=
     Subfield.mem_closure_iff.1 (hle (hx ▸ IntermediateField.mem_top (x := y)))
-  have hPolyBound4 : ∀ w ∈ Subring.closure (Set.range x), ∃ a : MvPolynomial ι ℤ, aeval x a = w := fun w hw => by
+  have hClosureAeval : ∀ w ∈ Subring.closure (Set.range x), ∃ a : MvPolynomial ι ℤ, aeval x a = w := fun w hw => by
     have : w ∈ Algebra.adjoin ℤ (Set.range x) := by rw [Algebra.adjoin_int]; exact hw
     rwa [Algebra.adjoin_range_eq_range_aeval] at this
-  obtain ⟨a, rfl⟩ := hPolyBound4 r hr
-  obtain ⟨b, rfl⟩ := hPolyBound4 s hs
+  obtain ⟨a, rfl⟩ := hClosureAeval r hr
+  obtain ⟨b, rfl⟩ := hClosureAeval s hs
   by_cases hb : aeval x b = 0
   · exact ⟨0, 1, by simp, by simp [hb]⟩
   · exact ⟨a, b, hb, mul_div_cancel₀ _ hb⟩
@@ -66,9 +66,9 @@ theorem exists_int_relation_of_is_algebraic3 {K ι : Type} [Field K] [CharZero K
     ∃ H : MvPolynomial (Option ι) ℤ, H ≠ 0 ∧ aeval (fun o : Option ι => o.elim y z) H = 0 := by
   have : Algebra.IsAlgebraic ℤ ℚ := IsLocalization.isAlgebraic ℚ (nonZeroDivisors ℤ)
   by_contra hNonzero
-  have hDataZ : AlgebraicIndependent ℤ fun o : Option ι => o.elim y z :=
+  have hAlgIndep : AlgebraicIndependent ℤ fun o : Option ι => o.elim y z :=
     algebraicIndependent_iff.2 fun H hH => by_contra fun h0 => hNonzero ⟨H, h0, hH⟩
-  exact (AlgebraicIndependent.option_iff.1 (hDataZ.extendScalars ℚ)).2 hy
+  exact (AlgebraicIndependent.option_iff.1 (hAlgIndep.extendScalars ℚ)).2 hy
 
 theorem map_aeval_int_mv_polynomial {A B ι : Type} [CommRing A] [CommRing B] (ψ : A →+* B) (u : ι → A)
     (H : MvPolynomial ι ℤ) : ψ (aeval u H) = aeval (fun i => ψ (u i)) H :=
@@ -118,22 +118,22 @@ theorem eventually_quot_of_size_of_map_adjoin {L K ι : Type} [Field L] [Field K
     (htop : IntermediateField.adjoin ℚ (Set.range fun o => e (w o)) = ⊤) (z : L) :
     ∀ᶠ g in atTop, QuotOfSize2 g w z := by
   obtain ⟨A, B, hB, hAB⟩ := exists_bounded_quotient_grading htop (e z)
-  have hMapEq12 : ∀ C : MvPolynomial ι ℤ, e (aeval w C) = aeval (fun o => e (w o)) C :=
+  have hMapAeval : ∀ C : MvPolynomial ι ℤ, e (aeval w C) = aeval (fun o => e (w o)) C :=
     fun C => map_aeval_int_mv_polynomial (e : L →+* K) w C
-  have hB' : aeval w B ≠ 0 := fun h => hB (by rw [← hMapEq12, h, map_zero])
-  have hAB' : aeval w B * z = aeval w A := e.injective (by rw [map_mul, hMapEq12, hMapEq12]; exact hAB)
+  have hB' : aeval w B ≠ 0 := fun h => hB (by rw [← hMapAeval, h, map_zero])
+  have hAB' : aeval w B * z = aeval w A := e.injective (by rw [map_mul, hMapAeval, hMapAeval]; exact hAB)
   exact ((eventually_bounded5 A).and (eventually_bounded5 B)).mono fun g h => ⟨A, B, h.1, h.2, hB', hAB'⟩
 
 theorem eventually_alg_of_size_of_map_alg {L K ι : Type} [Field L] [Field K] [CharZero K] (e : L ≃+* K) (t : ι → L) (c : L)
     (hc : IsAlgebraic (Algebra.adjoin ℚ (Set.range fun i => e (t i))) (e c)) : ∀ᶠ g in atTop, AlgOfSize2 g t c := by
-  obtain ⟨H, hHNonneg, hH⟩ := exists_int_relation_of_is_algebraic3 hc
+  obtain ⟨H, hHMem, hH⟩ := exists_int_relation_of_is_algebraic3 hc
   have hOneLeH3 : aeval (fun o : Option ι => o.elim c t) H = 0 := e.injective (by
     rw [show e (aeval (fun o : Option ι => o.elim c t) H) = aeval (fun o : Option ι => e (o.elim c t)) H from
       map_aeval_int_mv_polynomial (e : L →+* K) _ H, map_zero]
     convert hH using 3
     funext o
     cases o <;> rfl)
-  exact (eventually_bounded5 H).mono fun g h => ⟨H, hHNonneg, h, hOneLeH3⟩
+  exact (eventually_bounded5 H).mono fun g h => ⟨H, hHMem, h, hOneLeH3⟩
 
 theorem valuation_eq_one_iff_mem_and_inv3 {L : Type} [Field L] (O : ValuationSubring L) (z : L) :
     O.valuation z = 1 ↔ z ≠ 0 ∧ z ∈ O ∧ z⁻¹ ∈ O := by

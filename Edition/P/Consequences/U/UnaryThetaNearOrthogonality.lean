@@ -47,7 +47,7 @@ private lemma bilateral_geometric_sum_le {b : ℝ} (hb : 0 < b) :
     (1 - rexp (-b))⁻¹ + rexp (-b) * (1 - rexp (-b))⁻¹ ≤ 2 + 2 / b := by
   set r := rexp (-b) with hr
   have hr1 : r < 1 := (exp_lt_exp.2 (by linarith : -b < 0)).trans_eq exp_zero
-  have computable_bound_principle : r * (1 + b) ≤ 1 := by
+  have hRadiusBound : r * (1 + b) ≤ 1 := by
     calc r * (1 + b) ≤ r * rexp b := by
           gcongr; linarith [add_one_le_exp b]
       _ = 1 := by rw [hr, ← exp_add]; simp
@@ -141,13 +141,13 @@ private lemma unary_theta_main_term_lower_bound (p : ℕ) [Fact p.Prime] (hp : 9
       ‖unaryThetaComponent c τ (((c.val : ℤ)) : ZMod p)‖ := by
   have hp0 : 0 < p := by omega
   set c0 : ℤ := (c.val : ℤ) with hc0
-  have hcZeroLt : c0 < 48 := by have := ZMod.val_lt c; omega
+  have hC0Lt : c0 < 48 := by have := ZMod.val_lt c; omega
   have hcZeroNonneg : 0 ≤ c0 := by positivity
   have hcast : (c0 : ZMod 48) = c := by simp [hc0]
   set T : ℤ → ℂ := fun m => Complex.exp (2 * π * Complex.I * τ * m ^ 2 / (48 * p)) with hT
   obtain ⟨hsum, -⟩ := summable_theta_tail_and_norm_bound p hp0 τ
     (fun m : ℤ => (m : ZMod 48) = c ∧ (m : ZMod p) = (c0 : ZMod p)) 0 (fun m _ => by positivity)
-  obtain ⟨-, hRest⟩ := summable_theta_tail_and_norm_bound p hp0 τ
+  obtain ⟨-, hTailBound⟩ := summable_theta_tail_and_norm_bound p hp0 τ
     (fun m : ℤ => m ≠ c0 ∧ (m : ZMod 48) = c ∧ (m : ZMod p) = (c0 : ZMod p)) ((p : ℝ) ^ 2 / 4)
     (fun m hm => sq_ge_quarter_of_congruent_small hp hm.2.2 hm.1 (by rw [abs_of_nonneg hcZeroNonneg]; omega))
   have hsplit : unaryThetaComponent c τ (c0 : ZMod p) = T c0 + ∑' m : ℤ, if m ≠ c0 ∧ (m : ZMod 48) = c ∧
@@ -160,9 +160,9 @@ private lemma unary_theta_main_term_lower_bound (p : ℕ) [Fact p.Prime] (hp : 9
       intro m
       by_cases hm : m = c0 <;> simp [hm, hT]
   rw [hsplit]
-  have hT0 : ‖T c0‖ = rexp (-(π * τ.im / (24 * p) * (c0 : ℝ) ^ 2)) := norm_exp_quadratic_eq p τ c0
-  have hT1 : rexp (-(π * τ.im / (24 * p) * 2209)) ≤ ‖T c0‖ := by
-    rw [hT0]
+  have hNormTerm : ‖T c0‖ = rexp (-(π * τ.im / (24 * p) * (c0 : ℝ) ^ 2)) := norm_exp_quadratic_eq p τ c0
+  have hNormTermLower : rexp (-(π * τ.im / (24 * p) * 2209)) ≤ ‖T c0‖ := by
+    rw [hNormTerm]
     apply exp_le_exp.2
     have ha : 0 ≤ π * τ.im / (24 * p) := by have := τ.im_pos; positivity
     have hc : (c0 : ℝ) ^ 2 ≤ 2209 := by
@@ -170,10 +170,10 @@ private lemma unary_theta_main_term_lower_bound (p : ℕ) [Fact p.Prime] (hp : 9
       have h2 : (0 : ℝ) ≤ c0 := by exact_mod_cast hcZeroNonneg
       nlinarith
     nlinarith
-  have hTriangle := norm_sub_le (T c0 + ∑' m : ℤ, if m ≠ c0 ∧ (m : ZMod 48) = c ∧
+  have hNormSubLe := norm_sub_le (T c0 + ∑' m : ℤ, if m ≠ c0 ∧ (m : ZMod 48) = c ∧
       (m : ZMod p) = (c0 : ZMod p) then T m else 0) (∑' m : ℤ, if m ≠ c0 ∧
       (m : ZMod 48) = c ∧ (m : ZMod p) = (c0 : ZMod p) then T m else 0)
-  rw [add_sub_cancel_right] at hTriangle
+  rw [add_sub_cancel_right] at hNormSubLe
   linarith
 
 private lemma norm_unaryThetaComponent_le (p : ℕ) (hp : 0 < p) (c : ZMod 48) (τ : ℍ) (x : ZMod p) (K : ℝ)
@@ -200,29 +200,29 @@ private lemma gaussian_tail_bounds_of_large_p {p a : ℝ} (hp : 2 ^ 64 ≤ p) (h
     have h1 : 4418 * 16 ≤ p ^ 2 := by nlinarith
     have h2 : p / 8 ≤ a * p ^ 2 := by nlinarith
     nlinarith
-  have hPowLe : 4624 * p ^ 4 ≤ rexp (p / 128) := by
+  have hPrimeSizeBound : 4624 * p ^ 4 ≤ rexp (p / 128) := by
     have h := pow_div_factorial_le_exp (x := p / 128) (by positivity) 5
     have h5 : (p / 128) ^ 5 / (Nat.factorial 5 : ℝ) = p ^ 4 * (p / (120 * 128 ^ 5)) := by
       norm_num [Nat.factorial]; ring
-    have h6 : 4624 ≤ p / (120 * 128 ^ 5) := by
+    have hRatioLower : 4624 ≤ p / (120 * 128 ^ 5) := by
       rw [le_div_iff₀ (by norm_num)]; norm_num at hp ⊢; linarith
     have h7 : 4624 * p ^ 4 ≤ p ^ 4 * (p / (120 * 128 ^ 5)) := by
-      rw [mul_comm]; exact mul_le_mul_of_nonneg_left h6 (by positivity)
+      rw [mul_comm]; exact mul_le_mul_of_nonneg_left hRatioLower (by positivity)
     linarith
   have hinv : rexp (p / 128) * rexp (-(p / 128)) = 1 := by rw [← exp_add]; simp
   have hsq : rexp (-(a * 2209)) ^ 2 = rexp (-(a * 4418)) := by
     rw [sq, ← exp_add]; ring_nf
   have hmono : rexp (-(a * 4418)) ≤ rexp (-(a * 2209)) := exp_le_exp.2 (by nlinarith)
-  have hqPos2 : 0 < rexp (-(p / 128)) := exp_pos _
+  have hExpPosP : 0 < rexp (-(p / 128)) := exp_pos _
   have hr0 : 0 < rexp (-(a * 4418)) := exp_pos _
   constructor
-  · have hDigitMono2 : 68 * p ≤ rexp (p / 128) := by
+  · have hExpDominates : 68 * p ≤ rexp (p / 128) := by
       have h3 : 1 ≤ p ^ 3 := one_le_pow₀ (by linarith)
       have : 68 * p ≤ 4624 * p ^ 4 := by nlinarith
       linarith
     have h1 : 68 * p * rexp (-(p / 128)) ≤ 1 := by
       calc 68 * p * rexp (-(p / 128)) ≤ rexp (p / 128) * rexp (-(p / 128)) :=
-            mul_le_mul_of_nonneg_right hDigitMono2 hqPos2.le
+            mul_le_mul_of_nonneg_right hExpDominates hExpPosP.le
         _ = 1 := hinv
     calc rexp (-(a / 2 * (p ^ 2 / 4))) * (2 + 4 / a)
         ≤ rexp (-(p / 128)) * rexp (-(a * 4418)) * (34 * p) :=
@@ -231,12 +231,12 @@ private lemma gaussian_tail_bounds_of_large_p {p a : ℝ} (hp : 2 ^ 64 ≤ p) (h
       _ ≤ 1 * rexp (-(a * 4418)) / 2 := by gcongr
       _ ≤ rexp (-(a * 2209)) / 2 := by linarith
   · rw [hsq]
-    have hBLe2 : (2 + 4 / a) * (2 + 4 / a) ≤ (34 * p) * (34 * p) :=
+    have hSquareBound : (2 + 4 / a) * (2 + 4 / a) ≤ (34 * p) * (34 * p) :=
       mul_le_mul hB hB hB0 (by positivity)
     have h1 : 4 * p ^ 2 * ((34 * p) * (34 * p)) * rexp (-(p / 128)) ≤ 1 := by
       calc 4 * p ^ 2 * ((34 * p) * (34 * p)) * rexp (-(p / 128))
           = 4624 * p ^ 4 * rexp (-(p / 128)) := by ring
-        _ ≤ rexp (p / 128) * rexp (-(p / 128)) := mul_le_mul_of_nonneg_right hPowLe hqPos2.le
+        _ ≤ rexp (p / 128) * rexp (-(p / 128)) := mul_le_mul_of_nonneg_right hPrimeSizeBound hExpPosP.le
         _ = 1 := hinv
     calc 4 * p ^ 2 * (rexp (-(a / 2 * (p ^ 2 / 4))) * (2 + 4 / a) * (2 + 4 / a))
         = 4 * p ^ 2 * ((2 + 4 / a) * (2 + 4 / a)) * rexp (-(a / 2 * (p ^ 2 / 4))) := by ring
@@ -256,11 +256,11 @@ private lemma distinct_theta_component_product_le (p : ℕ) [Fact p.Prime] (τ :
     intro c
     have := norm_unaryThetaComponent_le p hp c τ x 0 (fun m _ => by positivity)
     simpa using this
-  have hENonneg : 0 ≤ rexp (-(π * τ.im / (24 * p) / 2 * ((p : ℝ) ^ 2 / 4))) *
+  have hProductNonneg : 0 ≤ rexp (-(π * τ.im / (24 * p) / 2 * ((p : ℝ) ^ 2 / 4))) *
       (2 + 4 / (π * τ.im / (24 * p))) := by
     have := τ.im_pos; positivity
   by_cases h : ∀ m : ℤ, (m : ZMod 48) = c ∧ (m : ZMod p) = x → (p : ℝ) ^ 2 / 4 ≤ (m : ℝ) ^ 2
-  · exact mul_le_mul (norm_unaryThetaComponent_le p hp c τ x _ h) (hB c') (norm_nonneg _) hENonneg
+  · exact mul_le_mul (norm_unaryThetaComponent_le p hp c τ x _ h) (hB c') (norm_nonneg _) hProductNonneg
   · obtain ⟨m, hm'⟩ := not_forall.1 h
     obtain ⟨hm, hlt⟩ := not_imp.1 hm'
     have hlt' : (m : ℝ) ^ 2 < (p : ℝ) ^ 2 / 4 := not_le.1 hlt
@@ -298,20 +298,20 @@ private lemma two_pow_le_hugePrimeThreshold : 2 ^ 64 ≤ hugePrimeThreshold :=
 
 theorem unary_theta_near_orthogonality : UnaryThetaNearOrthogonality := by
   intro p _ τ hp _ hτ
-  have hPowLe : (2 : ℝ) ^ 64 ≤ p := by
+  have hPrimeSizeBound : (2 : ℝ) ^ 64 ≤ p := by
     exact_mod_cast two_pow_le_hugePrimeThreshold.trans hp
   have hpGeNinetyFour : 94 ≤ p := by
-    have : (94 : ℝ) ≤ p := le_trans (by norm_num) hPowLe
+    have : (94 : ℝ) ≤ p := le_trans (by norm_num) hPrimeSizeBound
     exact_mod_cast this
   have hp0 : (0 : ℝ) < p := by linarith [show (0 : ℝ) < 2 ^ 64 by norm_num]
-  have hlog : 1 ≤ log p := by
+  have hLogPOneLe : 1 ≤ log p := by
     rw [Real.le_log_iff_exp_le hp0]; linarith [exp_one_lt_d9]
-  have ht : 1 ≤ τ.im := le_trans (one_le_pow₀ hlog) hτ
+  have ht : 1 ≤ τ.im := le_trans (one_le_pow₀ hLogPOneLe) hτ
   have ha : 1 / (8 * (p : ℝ)) ≤ π * τ.im / (24 * p) := by
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
     have h3 : 3 ≤ π * τ.im := by nlinarith [pi_gt_three]
     nlinarith [mul_nonneg (sub_nonneg.2 h3) hp0.le]
-  obtain ⟨h1, h2⟩ := gaussian_tail_bounds_of_large_p hPowLe ha
+  obtain ⟨h1, h2⟩ := gaussian_tail_bounds_of_large_p hPrimeSizeBound ha
   have hnorm : ∀ c : ZMod 48, rexp (-(π * τ.im / (24 * p) * 2209)) / 2 ≤
       √(∑ x : ZMod p, ‖unaryThetaComponent c τ x‖ ^ 2) := by
     intro c

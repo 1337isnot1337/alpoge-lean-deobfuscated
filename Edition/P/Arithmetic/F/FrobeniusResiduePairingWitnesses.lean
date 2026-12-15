@@ -25,8 +25,8 @@ def RepresentsResiduePairings (x : F) {ι : Type} (f : ι → F) (δ : ι → k)
 theorem exists_frobenius_weight_split {n p : ℕ} (hn : 2 ≤ n) (hp : 3 ≤ p) :
     ∃ m j : ℕ, n * m + j + p = p * n + 1 ∧ n + 2 ≤ j ∧ j ≤ 2 * n + 1 ∧ m + 2 ≤ p := by
   have h1 : p + n + 1 ≤ p * n := by nlinarith
-  have hCongr3 := Nat.mod_lt (p * n - p - n - 1) (by omega : 0 < n)
-  have hDivEq2 := Nat.div_add_mod (p * n - p - n - 1) n
+  have hModLt := Nat.mod_lt (p * n - p - n - 1) (by omega : 0 < n)
+  have hDivMod := Nat.div_add_mod (p * n - p - n - 1) n
   refine ⟨(p * n - p - n - 1) / n, (p * n - p - n - 1) % n + n + 2, by omega, by omega,
     by omega, ?_⟩
   by_contra hc
@@ -60,7 +60,7 @@ theorem RepresentsResiduePairings.exists_nonzero_product_pairing (hg : 2 ≤ gen
   by_contra hcon
   push Not at hcon
   obtain ⟨φ, hφ⟩ := exists_functional_residueSum hx (adeles_pow_mem hα.1 p)
-  have hZeroTerm : ∀ g ∈ pluricanonicalSpace k x (n * m + j), residueSum k x (g • α ^ p) = 0 := by
+  have hEvalZero : ∀ g ∈ pluricanonicalSpace k x (n * m + j), residueSum k x (g • α ^ p) = 0 := by
     intro g hg'
     have heq : Set.EqOn φ (0 : F →ₗ[k] k)
         (Set.range fun q : (Fin m → ι) × κ => (∏ s, f (q.1 s)) * η q.2) := by
@@ -71,6 +71,6 @@ theorem RepresentsResiduePairings.exists_nonzero_product_pairing (hg : 2 ≤ gen
     exact LinearMap.eqOn_span heq (pluricanonical_le_span_products hx hg hn hj hf hη m hg')
   apply hδ
   rw [← hα.2 b]
-  exact residue_sum_eq_zero_of_pow hx hM hg hn hα.1 hZeroTerm (f b) hb
+  exact residue_sum_eq_zero_of_pow hx hM hg hn hα.1 hEvalZero (f b) hb
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

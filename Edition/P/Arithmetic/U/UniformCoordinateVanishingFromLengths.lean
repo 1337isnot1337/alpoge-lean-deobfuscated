@@ -70,9 +70,9 @@ theorem stage_length_bound_of_grid_span2 (span : hTwoLeC) (hι : Fintype.card ι
   have three : 3 * e ≤ errorThreshold2 k s :=
     le_trans (mul_le_mul_of_nonneg_right (by linarith [Nat.cast_nonneg (α := ℝ) s]) he) importedHeightGapProof
   let i' : Fin s := ⟨i, hi⟩
-  have derivation_triangular_induction := final_assembly_holds translated_monotone_statement_holds weighted_rule_statement_holds copied_substitution_weight_bounds substitution_statement_holds frobenius_power_statement_holds constant_tuple_expression_membership ι κ φ n s k hι hκ hφ hn hnk hL z ρ u g τ γ x p N y' hConstantCase2
+  have hMain := final_assembly_holds translated_monotone_statement_holds weighted_rule_statement_holds copied_substitution_weight_bounds substitution_statement_holds frobenius_power_statement_holds constant_tuple_expression_membership ι κ φ n s k hι hκ hφ hn hnk hL z ρ u g τ γ x p N y' hConstantCase2
     (fun c => (hρ c).1) hu hp hN hCubeLe15 hy i' (fun _ => G) (fun _ => hG)
-  have hRealization : ev (PrimeFieldClosure p) (coordinateDepth ι κ φ n s) (integerWittPoint p (PrimeFieldClosure p) (y' (.inr (.inl i'))))
+  have hEvY : ev (PrimeFieldClosure p) (coordinateDepth ι κ φ n s) (integerWittPoint p (PrimeFieldClosure p) (y' (.inr (.inl i'))))
       (∏ _a : Fin (hInCone k s (i' + 1) N), copyIndex (κ := κ) (φ := φ) (s := s) p n G) ≠ 0 := by
     rw [map_prod]
     simp only [eval_copy_index_of_mod_eq p (y' (.inr (.inl i'))) z (fun m => hy (.inr (.inl i')) (.inl m)) G]
@@ -81,7 +81,7 @@ theorem stage_length_bound_of_grid_span2 (span : hTwoLeC) (hι : Fintype.card ι
   obtain ⟨-, ok, short, -⟩ := LiftedConstraints.isWindowWeight.rule_component_bounds_of_wellFormed _ ((tuple_rule_systems_well_formed ι κ φ n s k hι hκ hφ hn hnk hL).2 x) _ le_rfl _
     (List.mem_map.2 ⟨i', List.mem_finRange i', rfl⟩)
   have low := additionLawsExistIff.lower (.inr (.inl i')) (stageSlots2 κ i') _ (leftConstraintExpr κ n x i') _ ⟨_, StageExpressionBounds.unit_mem_cover i'⟩
-    (stage_vertex_error_bounds (ι := ι) (B := b_le_T2 ι n s k) he i').1 ok short hRealization fun R hR => derivation_triangular_induction R
+    (stage_vertex_error_bounds (ι := ι) (B := b_le_T2 ι n s k) he i').1 ok short hEvY fun R hR => hMain R
       (mem_indicator_and_unit_weight_of_below3 p _ (stageSlots2 (ι := ι) (φ := φ) κ i') hNPos.le (three.trans (complex_equality_le_stage_error hL.pos _)) hR).1
       (mem_indicator_and_unit_weight_of_below3 p _ (stageSlots2 (ι := ι) (φ := φ) κ i') hNPos.le (three.trans (complex_equality_le_tail_offset_bound k s _)) hR).2
   exact low.not_gt (stage_vanishing_of_near_integer span hL hk hn hρ hu hp hNPos hy he importedHeightGapProof attachUnit additionLawsExistIff hDimPos hGap2 hR i')
@@ -107,18 +107,18 @@ theorem coordinate_vanishing_of_good_prime_length (span : hTwoLeC) {Q : ℕ} (h�
   have hQLeJ : (Q : ℝ) ≤ J := by
     refine le_trans ?_ hBoundLeJ
     exact_mod_cast (show Q ≤ (Q + 1) * Size2.sz k from le_trans (Nat.le_succ _) (Nat.le_mul_of_pos_right _ hOneLeSize))
-  obtain ⟨q, hq, hMBound3, hTwoLe7, imported_bound_spec⟩ := hF x (hwf x) (tuple_weights_at_most_one ι κ φ n s k x hOneLeK) (tuple_vertex_weights_admissible hOneLeK he importedHeightGapProof x) J hQLeJ M hM hM'
-  refine ⟨q, hq, hMBound3, hTwoLe7, ?_⟩
+  obtain ⟨q, hq, hqProp, hqBound, hqRel⟩ := hF x (hwf x) (tuple_weights_at_most_one ι κ φ n s k x hOneLeK) (tuple_vertex_weights_admissible hOneLeK he importedHeightGapProof x) J hQLeJ M hM hM'
+  refine ⟨q, hq, hqProp, hqBound, ?_⟩
   intro y ex ρ hy2 hρ hRhoSpec
-  obtain ⟨p, hp, N, hNotDvdProduct, hkp, hkLe, hCubeLe15, hPrimeSpec⟩ := imported_bound_spec _ _
+  obtain ⟨p, hp, N, hNotDvdProduct, hkp, hkLe, hCubeLe15, hPrimeSpec⟩ := hqRel _ _
     (combined_height_bound2 integer_polynomial_eval_height_bound ι κ φ n s k hι hκ hφ hn hnk hL Q J pl w g τ γ M q y ex ρ x hBoundLeJ hτ
-      (fun j hj => ⟨(hGammaSpec j hj).1, (hGammaSpec j hj).2.1⟩) hMBound3 hy2 (fun i => (hρ i).1) hRhoSpec hA)
+      (fun j hj => ⟨(hGammaSpec j hj).1, (hGammaSpec j hj).2.1⟩) hqProp hy2 (fun i => (hρ i).1) hRhoSpec hA)
   refine ⟨p, hp, hNotDvdProduct, lt_trans hk hkp, ?_⟩
   intro z hz
   have hpq : ¬ (p : ℤ) ∣ q := fun h => hNotDvdProduct (Dvd.dvd.mul_right h M)
-  obtain ⟨hrep, hDivEq2⟩ := relations_pow_dvd_eval ι κ φ n s k pl w y ex ρ q p z hp.out hpq (fun i => (hρ i).2) hRhoSpec hz
+  obtain ⟨hrep, hzRel⟩ := relations_pow_dvd_eval ι κ φ n s k pl w y ex ρ q p z hp.out hpq (fun i => (hρ i).2) hRhoSpec hz
   obtain ⟨len, additionLawsExistIff, rules⟩ := hPrimeSpec _ hrep
-  exact stage_length_bound_of_grid_span2 span hι hκ hφ hn hnk hL (fun c => ⟨(hρ c).1.1, hDivEq2 c⟩)
+  exact stage_length_bound_of_grid_span2 span hι hκ hφ hn hnk hL (fun c => ⟨(hρ c).1.1, hzRel c⟩)
     (fun j _ f => by rw [totalDegree_X]; exact hOneLeK) hkp hkLe hCubeLe15 (fun _ _ => Int.ModEq.refl _) he importedHeightGapProof attachUnit additionLawsExistIff
     (dq := fun i f => integerLogHeight (w i f) / J) (fun _ _ => rfl) hG rules hA
 
@@ -173,11 +173,11 @@ theorem lengthToSelectionReduction_holds : lengthToSelectionReduction := by
   intro hS F hF ι κ φ _ _ _ n s a k hι hκ hφ ha hak hn hnk hs
   letI := AbcCriteria.amplifiedSize2 a s n
   have hk : 1 ≤ k := hn.trans_le hnk
-  have exists_cubic_dominant : ScaleBounds3 ι κ φ n s k :=
+  have hConfig : ScaleBounds3 ι κ φ n s k :=
     AbcCriteria.scale_bounds_of_power_size hι hκ hφ ha hak hn hnk hs (E := (4 * s + 14) * ((2 * s + 3) * a * n) + 10 * (s + 2)) rfl
       le_rfl (min_le_left (PolynomialElimination.gridBound (Fintype.card ι) n (depthScaleCeiling k s)) (dimensionDepthBound (Fintype.card ι) n (depthScaleCeiling k s)))
   have four : 4 ≤ inputScale s k := le_trans (by omega) (Nat.le_self_pow (by omega) (2 * k + 2))
-  refine coordinate_vanishing_of_good_prime_length (AbcCriteria.amplified_grid_extension a s n hS) (hι.trans hak) (hκ.trans hak) (hφ.trans hak) hn hnk exists_cubic_dominant
+  refine coordinate_vanishing_of_good_prime_length (AbcCriteria.amplified_grid_extension a s n hS) (hι.trans hak) (hκ.trans hak) (hφ.trans hak) hn hnk hConfig
     (by positivity) (mul_inv_le_of_le hk hs) (combined_error_le_geometric hk a s n)
     fun x wf hτ sp => hF _ _ ((2 * s + 3) * a) (inputScale s k) wf hτ ?_ four sp
   show Fintype.card (AuxiliaryBounds ι κ φ s) ≤ _

@@ -32,7 +32,7 @@ private theorem value_eq_of_valuation_sub_lt_one2 {F K : Type} [Field F] [Field 
   have hlt : O.1.valuation (algebraMap F K (residueValue O f - c)) < 1 := by
     rw [e]
     exact lt_of_le_of_lt (Valuation.map_sub _ _ _) (max_lt h (valuation_sub_value_lt_one O hf))
-  rw [ArithmeticCore.forAllCurveFunctionFields.ValuationFiberBoundReduction.valuation_algebra_map_eq_one14 O.2.1 (sub_ne_zero.2 hNonzero)]
+  rw [ArithmeticCore.hData34.ValuationFiberBoundReduction.valuation_algebra_map_eq_one14 O.2.1 (sub_ne_zero.2 hNonzero)]
     at hlt
   exact lt_irrefl _ hlt
 
@@ -94,9 +94,9 @@ private theorem is_model_primPart {k K : Type} [Field k] [DecidableEq k] [Field 
   have hc : P.content ≠ 0 := fun h => hP0 (content_eq_zero_iff.1 h)
   have hIndexWeightEq : P.primPart.natDegree = P.natDegree := natDegree_primPart P
   refine ⟨hM.transcendental, hM.adjoin_eq, ?_, hIndexWeightEq ▸ hM.natDegree_pos, hIndexWeightEq ▸ hM.natDegree_eq⟩
-  have hRoot5 := hM.root
-  rw [eq_C_content_mul_primPart P, eval₂_mul, eval₂_C] at hRoot5
-  refine (mul_eq_zero.1 hRoot5).resolve_left fun h => hM.transcendental ⟨P.content, hc, ?_⟩
+  have hRoot := hM.root
+  rw [eq_C_content_mul_primPart P, eval₂_mul, eval₂_C] at hRoot
+  refine (mul_eq_zero.1 hRoot).resolve_left fun h => hM.transcendental ⟨P.content, hc, ?_⟩
   simpa using h
 
 private theorem degree_le_primPart {k : Type} [Field k] [DecidableEq k] {P : k[X][X]} {g : ℕ}
@@ -113,7 +113,7 @@ private theorem degree_le_primPart {k : Type} [Field k] [DecidableEq k] {P : k[X
 
 theorem assemble_model_fiber_bounds : NumberFieldDescentAssembly := by
   classical
-  intro hVal2 hSign5 hgen hSwap G G' hlift F₀ F K _ _ _ _ _ _ _ P t y g hC hIndexWeightEq hM
+  intro hSpecialization hDescent hgen hComparison G G' hlift F₀ F K _ _ _ _ _ _ _ P t y g hC hIndexWeightEq hM
   set ι := algebraMap F₀ F with hι
   let z : RationalPoint2 F₀ F := ⟨⊤, ι.comp (⊤ : Subring F₀).subtype⟩
   have hz : ∀ c, z.val c = ι c := fun c => by
@@ -121,38 +121,38 @@ theorem assemble_model_fiber_bounds : NumberFieldDescentAssembly := by
     split_ifs with h
     · rfl
     · exact absurd (Subring.mem_top c) h
-  have hExpansion : ∀ Γ, HasFiniteFieldModel z Γ := fun Γ =>
+  have hAllGamma : ∀ Γ, HasFiniteFieldModel z Γ := fun Γ =>
     ⟨fun _ _ => Subring.mem_top _, fun _ => Subring.mem_top _⟩
   have hspec : spec z P = P.map (mapRingHom ι) := spec_eq_map_of_val_eq z ι hz P
-  have hMz : importedIsModel (spec z P) t y := hspec ▸ hM
-  obtain ⟨K₀, _, _, t₀, y₀, hC₀, hM5⟩ :
+  have hSpecModel : importedIsModel (spec z P) t y := hspec ▸ hM
+  obtain ⟨K₀, _, _, t₀, y₀, hC₀, hBaseModel⟩ :
       ∃ (K₀ : Type) (_ : Field K₀) (_ : Algebra F₀ K₀) (t₀ y₀ : K₀),
         IsCurveFunctionField F₀ K₀ ∧ importedIsModel P t₀ y₀ := by
-    rcases hSign5 F₀ P with h | ⟨Γ, hΓ⟩
+    rcases hDescent F₀ P with h | ⟨Γ, hΓ⟩
     · exact h
-    · exact absurd hMz (hΓ F z (hExpansion Γ) K t y hC)
-  have hGenusAux : genus2 F K = genus2 F₀ K₀ := by
-    obtain ⟨Γ, hΓ⟩ := hgen F₀ K₀ P t₀ y₀ hC₀ hM5
-    exact hΓ F z (hExpansion Γ) K t y hMz
-  have hP0 : P ≠ 0 := fun h => by simpa [h] using hM5.natDegree_pos
+    · exact absurd hSpecModel (hΓ F z (hAllGamma Γ) K t y hC)
+  have hInvariantEq : genus2 F K = genus2 F₀ K₀ := by
+    obtain ⟨Γ, hΓ⟩ := hgen F₀ K₀ P t₀ y₀ hC₀ hBaseModel
+    exact hΓ F z (hAllGamma Γ) K t y hSpecModel
+  have hP0 : P ≠ 0 := fun h => by simpa [h] using hBaseModel.natDegree_pos
   set Q := P.primPart with hQ
-  have hMQT : importedIsModel Q t₀ y₀ := is_model_primPart hM5
-  have hDvd2 : DegreeLe2 Q g := degree_le_primPart hP0 hIndexWeightEq
+  have hQModel : importedIsModel Q t₀ y₀ := is_model_primPart hBaseModel
+  have hQDegree : DegreeLe2 Q g := degree_le_primPart hP0 hIndexWeightEq
   set singularLocus := {p : F₀ × F₀ | Q.evalEval p.1 p.2 = 0 ∧ (derivative Q).evalEval p.1 p.2 = 0}
     with hUnique6
   have hBadCard5 : singularLocus.encard ≤ (g ^ 2 * (2 * g - 1) : ℕ) := by
-    have := ArithmeticCore.forAllCurveFunctionFields.singular_fibres_bounded F₀ K₀ Q t₀ y₀ g hMQT hDvd2 (isPrimitive_primPart P)
+    have := ArithmeticCore.hData34.singular_fibres_bounded F₀ K₀ Q t₀ y₀ g hQModel hQDegree (isPrimitive_primPart P)
     exact_mod_cast this
-  have hCoeffAux2 : P.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hP0
+  have hLeadingCoeffNe : P.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hP0
   set S : Set F₀ := {0} ∪ {a | P.leadingCoeff.eval a = 0} ∪ Prod.fst '' singularLocus with hS
   have hroots : {a | P.leadingCoeff.eval a = 0}.encard ≤ g := by
     have e : {a | P.leadingCoeff.eval a = 0} = (P.leadingCoeff.roots.toFinset : Set F₀) := by
-      ext a; simp [mem_roots hCoeffAux2]
+      ext a; simp [mem_roots hLeadingCoeffNe]
     rw [e, Set.encard_coe_eq_coe_finsetCard]
     have h1 := (Multiset.toFinset_card_le P.leadingCoeff.roots).trans (card_roots' _)
     have h2 : P.leadingCoeff.natDegree ≤ g := hIndexWeightEq.2 _
     exact_mod_cast h1.trans h2
-  have hSBound7 : S.encard ≤ (1 + g + g ^ 2 * (2 * g - 1) : ℕ) := by
+  have hSEncard : S.encard ≤ (1 + g + g ^ 2 * (2 * g - 1) : ℕ) := by
     calc S.encard ≤ ({0} ∪ {a | P.leadingCoeff.eval a = 0} : Set F₀).encard +
           (Prod.fst '' singularLocus).encard :=
           Set.encard_union_le _ _
@@ -161,46 +161,46 @@ theorem assemble_model_fiber_bounds : NumberFieldDescentAssembly := by
           · exact (Set.encard_union_le _ _).trans (by rw [Set.encard_singleton]; gcongr)
           · exact Set.encard_image_le _ _ |>.trans hBadCard5
       _ = (1 + g + g ^ 2 * (2 * g - 1) : ℕ) := by push_cast; ring
-  have hSFinite : S.Finite := Set.finite_of_encard_le_coe hSBound7
-  have hEstimate20 : (P.map (mapRingHom ι)).natDegree = P.natDegree :=
+  have hSFinite : S.Finite := Set.finite_of_encard_le_coe hSEncard
+  have hMapDegreeEq : (P.map (mapRingHom ι)).natDegree = P.natDegree :=
     natDegree_map_eq_of_injective (Polynomial.map_injective ι ι.injective) P
-  have hfr : finrank F⟮t⟯ K = P.natDegree := by rw [← hM.natDegree_eq, hEstimate20]
+  have hfr : finrank F⟮t⟯ K = P.natDegree := by rw [← hM.natDegree_eq, hMapDegreeEq]
   have hfin : FiniteDimensional F⟮t⟯ K :=
-    Module.finite_of_finrank_pos (by rw [hfr, ← hEstimate20]; exact hM.natDegree_pos)
-  have hFiberCard3 : ∀ c : F,
+    Module.finite_of_finrank_pos (by rw [hfr, ← hMapDegreeEq]; exact hM.natDegree_pos)
+  have hFiberEncard : ∀ c : F,
       ((fun O : points2 F K => residueValue O t) ⁻¹' {c}).encard ≤ ((2 * g : ℕ) : ℕ∞) := by
     intro c
-    refine ((hVal2 F K).2 t hM.transcendental hfin c).trans ?_
+    refine ((hSpecialization F K).2 t hM.transcendental hfin c).trans ?_
     have : finrank F⟮t⟯ K ≤ g := hfr ▸ hIndexWeightEq.1
     exact_mod_cast Nat.mul_le_mul_left 2 this
   set B : Set (points2 F K) := (fun O : points2 F K => residueValue O t) ⁻¹' (ι '' S) with hB
-  have hBUpper : B.encard ≤ G' g := by
-    have hFinite : (ι '' S).Finite := hSFinite.image ι
-    have e : ι '' S = (hFinite.toFinset : Set F) := (Set.Finite.coe_toFinset hFinite).symm
-    have h1 := encard_preimage_finset_le (fun O : points2 F K => residueValue O t) hFinite.toFinset hFiberCard3
+  have hBEncard : B.encard ≤ G' g := by
+    have hImageFinite : (ι '' S).Finite := hSFinite.image ι
+    have e : ι '' S = (hImageFinite.toFinset : Set F) := (Set.Finite.coe_toFinset hImageFinite).symm
+    have h1 := encard_preimage_finset_le (fun O : points2 F K => residueValue O t) hImageFinite.toFinset hFiberEncard
     rw [← e] at h1
-    have h2 : (hFinite.toFinset.card : ℕ∞) ≤ (1 + g + g ^ 2 * (2 * g - 1) : ℕ) := by
+    have h2 : (hImageFinite.toFinset.card : ℕ∞) ≤ (1 + g + g ^ 2 * (2 * g - 1) : ℕ) := by
       rw [← Set.encard_coe_eq_coe_finsetCard, ← e]
-      exact (Set.encard_image_le _ _).trans hSBound7
+      exact (Set.encard_image_le _ _).trans hSEncard
     have h3 : 2 * g * (1 + g + g ^ 2 * (2 * g - 1)) ≤ G' g :=
       (two_mul_poly_le_pow_self g).trans ((hlift.1.2 g).trans ((self_le_iterate2 hlift.1 98 (G g)).trans
         (by rw [← Function.iterate_succ_apply]; exact hlift.2 g)))
-    calc B.encard ≤ (hFinite.toFinset.card : ℕ∞) * ((2 * g : ℕ) : ℕ∞) := h1
+    calc B.encard ≤ (hImageFinite.toFinset.card : ℕ∞) * ((2 * g : ℕ) : ℕ∞) := h1
       _ ≤ ((1 + g + g ^ 2 * (2 * g - 1) : ℕ) : ℕ∞) * ((2 * g : ℕ) : ℕ∞) := by gcongr
       _ = ((2 * g * (1 + g + g ^ 2 * (2 * g - 1)) : ℕ) : ℕ∞) := by push_cast; ring
       _ ≤ G' g := by exact_mod_cast h3
-  refine ⟨K₀, inferInstance, inferInstance, t₀, y₀, B, hC₀, hM5, hGenusAux.symm, hBUpper, ?_, ?_⟩
+  refine ⟨K₀, inferInstance, inferInstance, t₀, y₀, B, hC₀, hBaseModel, hInvariantEq.symm, hBEncard, ?_, ?_⟩
   · intro P' t' y' hM'
-    obtain ⟨Γ, hΓ⟩ := hSwap F₀ P P' ⟨K₀, inferInstance, inferInstance, t₀, y₀, t', y', hM5, hM'⟩
-    obtain ⟨t'', y'', h⟩ := hΓ F z (hExpansion Γ) K t y hMz
+    obtain ⟨Γ, hΓ⟩ := hComparison F₀ P P' ⟨K₀, inferInstance, inferInstance, t₀, y₀, t', y', hBaseModel, hM'⟩
+    obtain ⟨t'', y'', h⟩ := hΓ F z (hAllGamma Γ) K t y hSpecModel
     exact ⟨t'', y'', spec_eq_map_of_val_eq z ι hz P' ▸ h⟩
   · intro O hO a b ha hb
-    have hPreserved2 : ∀ c ∈ S, residueValue O t = ι c → False := fun c hc he => hO ⟨c, hc, he.symm⟩
+    have hValueAvoidsS : ∀ c ∈ S, residueValue O t = ι c → False := fun c hc he => hO ⟨c, hc, he.symm⟩
     have ht : t ∈ O.1 := by
       by_contra h
-      exact hPreserved2 0 (by simp [hS]) (by rw [value_eq_zero_of_not_mem2 O h, map_zero])
-    have hlc : P.leadingCoeff.eval a ≠ 0 := fun h => hPreserved2 a (by simp [hS, h]) ha.symm
-    have hPowAux4 : O.1.valuation (t - algebraMap F K (ι a)) < 1 := by
+      exact hValueAvoidsS 0 (by simp [hS]) (by rw [value_eq_zero_of_not_mem2 O h, map_zero])
+    have hlc : P.leadingCoeff.eval a ≠ 0 := fun h => hValueAvoidsS a (by simp [hS, h]) ha.symm
+    have hValSubLtOne : O.1.valuation (t - algebraMap F K (ι a)) < 1 := by
       rw [ha]; exact valuation_sub_value_lt_one O ht
     have hLeadingCoeffEval : ∀ c : F₀,
         (P.map (mapRingHom ι)).leadingCoeff.eval (ι c) = ι (P.leadingCoeff.eval c) := by
@@ -209,26 +209,26 @@ theorem assemble_model_fiber_bounds : NumberFieldDescentAssembly := by
         eval_map, eval₂_at_apply]
     have hy : y ∈ O.1 := by
       by_contra h
-      have := ArithmeticCore.forAllCurveFunctionFields.ExplicitBoundsAndTwoVarietyInputs.UniformPlaneModelPointBound.leading_coeff_eval_zero_of_pole O.2 hM.root ht h hPowAux4
+      have := ArithmeticCore.hData34.PlaneModels.UniformPlaneModelPointBound.leading_coeff_eval_zero_of_pole O.2 hM.root ht h hValSubLtOne
       rw [hLeadingCoeffEval, map_eq_zero] at this
       exact hlc this
     have hyb : O.1.valuation (y - algebraMap F K (ι b)) < 1 := by
       rw [hb]; exact valuation_sub_value_lt_one O hy
-    have hEvalP : P.evalEval a b = 0 := by
-      have := ArithmeticCore.forAllCurveFunctionFields.ExplicitBoundsAndTwoVarietyInputs.UniformPlaneModelPointBound.eval_eval_eq_zero_of_residue_coordinates O.2 hM.root ht hy hPowAux4 hyb
+    have hPEvalZero : P.evalEval a b = 0 := by
+      have := ArithmeticCore.hData34.PlaneModels.UniformPlaneModelPointBound.eval_eval_eq_zero_of_residue_coordinates O.2 hM.root ht hy hValSubLtOne hyb
       rwa [map_mapRingHom_evalEval, map_eq_zero] at this
     have hcont : P.content.eval a ≠ 0 := by
       intro h
       apply hlc
       rw [eq_C_content_mul_primPart P, leadingCoeff_mul, leadingCoeff_C, eval_mul, h, zero_mul]
-    have hQSpec26 : Q.evalEval a b = 0 := by
-      rw [eq_C_content_mul_primPart P, evalEval_mul, evalEval_C] at hEvalP
-      exact (mul_eq_zero.1 hEvalP).resolve_left hcont
+    have hQEvalZero : Q.evalEval a b = 0 := by
+      rw [eq_C_content_mul_primPart P, evalEval_mul, evalEval_C] at hPEvalZero
+      exact (mul_eq_zero.1 hPEvalZero).resolve_left hcont
     have hDerivEvalNe3 : (derivative Q).evalEval a b ≠ 0 := fun h =>
-      hPreserved2 a (Or.inr ⟨(a, b), ⟨hQSpec26, h⟩, rfl⟩) ha.symm
-    obtain ⟨valSub, hComapOver, ht₀, hy₀, hTValue, hYValue⟩ := ArithmeticCore.forAllCurveFunctionFields.smooth_point_gives_place
-      F₀ K₀ Q t₀ y₀ hC₀ hMQT (isPrimitive_primPart P) a b hQSpec26 hDerivEvalNe3
-    exact ⟨⟨valSub, hComapOver⟩, value_eq_of_valuation_sub_lt_one2 _ ht₀ hTValue,
+      hValueAvoidsS a (Or.inr ⟨(a, b), ⟨hQEvalZero, h⟩, rfl⟩) ha.symm
+    obtain ⟨basePoint, hBasePoint, ht₀, hy₀, hTValue, hYValue⟩ := ArithmeticCore.hData34.smooth_point_gives_place
+      F₀ K₀ Q t₀ y₀ hC₀ hQModel (isPrimitive_primPart P) a b hQEvalZero hDerivEvalNe3
+    exact ⟨⟨basePoint, hBasePoint⟩, value_eq_of_valuation_sub_lt_one2 _ ht₀ hTValue,
       value_eq_of_valuation_sub_lt_one2 _ hy₀ hYValue⟩
 
 end ArithmeticResults.Curves2

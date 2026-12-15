@@ -9,15 +9,13 @@ import P.Arithmetic.P.PairHeightTransferPreliminaries
 
 noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
-open StatementData NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly
-    ArithmeticCore.EffectiveHeights ArithmeticCore.ProofSteps
+open StatementData NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly ArithmeticCore.EffectiveHeights ArithmeticCore.ProofSteps
 open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2)
 
 private theorem ht_nonneg {E : Type} [Field E] [NumberField E] (x : E) : 0 ≤ ht x :=
   div_nonneg (Height.zero_le_logHeight₁ x) (Nat.cast_nonneg _)
 
-private theorem arithmeticSizeBounds_mono {G G' : ℕ → ℕ} (h : ∀ g, G g ≤ G' g) (hG : Size2.ArithmeticSizeBounds G) :
-    Size2.ArithmeticSizeBounds G' := by
+private theorem arithmeticSizeBounds_mono {G G' : ℕ → ℕ} (h : ∀ g, G g ≤ G' g) (hG : Size2.ArithmeticSizeBounds G) : Size2.ArithmeticSizeBounds G' := by
   intro E g x y hx hy
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hG E g x y hx hy
   exact ⟨alg_of_size_mono2 (h g) h1, alg_of_size_mono2 (h g) h2, alg_of_size_mono2 (h g) h3, alg_of_size_mono2 (h g) h4,
@@ -63,8 +61,7 @@ private theorem two_pow_le_of_linear_bound (a : ℕ) {m : ℕ} (hm : m ≤ 100 *
 private theorem le_growth30 (a b : ℕ) : b ≤ card_weightLevel_sqrt_growth a b :=
   (Nat.le_add_right b 2).trans (by simpa using pow_le_growth5 a b (k := 1) Nat.one_le_two_pow)
 
-private theorem growth_le_iterate2 (a : ℕ) {i : ℕ} (hi : 0 < i) (b : ℕ) : card_weightLevel_sqrt_growth a b ≤
-    (card_weightLevel_sqrt_growth a)^[i] b := by
+private theorem growth_le_iterate2 (a : ℕ) {i : ℕ} (hi : 0 < i) (b : ℕ) : card_weightLevel_sqrt_growth a b ≤ (card_weightLevel_sqrt_growth a)^[i] b := by
   obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
   rw [Function.iterate_succ_apply]
   exact Function.id_le_iterate_of_id_le (fun x => le_growth30 a x) j (card_weightLevel_sqrt_growth a b)
@@ -75,19 +72,18 @@ private theorem pow_four_le_growth (a b : ℕ) : (a + b + 2) ^ 4 ≤ card_weight
   have e2 : 2 ^ a * (b + 2) ≤ (b + 2) ^ (a + 1) := by
     rw [pow_succ]
     exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (by omega) a)
-  have e3 : (a + 1) * 4 ≤ 2 ^ (10 ^ 5 * (a + 1)) := by
+  have hPowBound : (a + 1) * 4 ≤ 2 ^ (10 ^ 5 * (a + 1)) := by
     have f1 : (a + 1) * 4 ≤ 2 ^ (a + 1) * 4 := Nat.mul_le_mul_right _ Nat.lt_two_pow_self.le
     have f2 : 2 ^ (a + 1) * 4 = 2 ^ (a + 3) := by ring
     exact f1.trans (f2.le.trans (two_pow_le_of_linear_bound a (by omega)))
   calc (a + b + 2) ^ 4 ≤ ((b + 2) ^ (a + 1)) ^ 4 := Nat.pow_le_pow_left (e0.trans (e1.trans e2)) 4
     _ = (b + 2) ^ ((a + 1) * 4) := by rw [← pow_mul]
-    _ ≤ card_weightLevel_sqrt_growth a b := pow_le_growth5 a b e3
+    _ ≤ card_weightLevel_sqrt_growth a b := pow_le_growth5 a b hPowBound
 
 private theorem pow_two_hundred_le_growth (a b : ℕ) : (b + 2) ^ 200 ≤ card_weightLevel_sqrt_growth a b :=
   pow_le_growth5 a b ((by norm_num : 200 ≤ 2 ^ 8).trans (two_pow_le_of_linear_bound a (by omega)))
 
-private theorem baseGrowth_iterate_le_growth (hF : FourPointHypotheses.GrowthIterationProperties) (a b : ℕ) :
-    (FourPointHypotheses.baseGrowth 0)^[9] b ≤ card_weightLevel_sqrt_growth a b := by
+private theorem baseGrowth_iterate_le_growth (hF : FourPointHypotheses.GrowthIterationProperties) (a b : ℕ) : (FourPointHypotheses.baseGrowth 0)^[9] b ≤ card_weightLevel_sqrt_growth a b := by
   have h := (hF 0).2.1 9 b
   rw [Nat.zero_add, Nat.zero_add] at h
   refine h.trans (pow_le_growth5 a b ?_)
@@ -96,10 +92,10 @@ private theorem baseGrowth_iterate_le_growth (hF : FourPointHypotheses.GrowthIte
     _ ≤ 2 ^ (10 ^ 5 * (a + 1)) := two_pow_le_of_linear_bound a (by omega)
 
 theorem growth_satisfies_hypotheses : EffectiveTranscendence.ShiftChainConditionReduction2 := by
-  intro hF hMAux8 hGEstimate hR hQ a i hi
+  intro hF hEstimate hGEstimate hR hQ a i hi
   have hle := growth_le_iterate2 a hi
   refine ⟨(growth_monotone a).iterate i, fun b => (pow_four_le_growth a b).trans (hle b),
-    arithmeticSizeBounds_mono (fun g => (pow_two_hundred_le_growth a g).trans (hle g)) hMAux8, ?_,
+    arithmeticSizeBounds_mono (fun g => (pow_two_hundred_le_growth a g).trans (hle g)) hEstimate, ?_,
     implicitDerivativeHeightBound_mono (fun g => (baseGrowth_iterate_le_growth hF a g).trans (hle g)) hR,
     quotientHeightBound_mono (fun g => (baseGrowth_iterate_le_growth hF a g).trans (hle g)) hQ⟩
   intro K _ _ n z hz hn

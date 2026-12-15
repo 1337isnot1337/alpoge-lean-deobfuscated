@@ -275,7 +275,7 @@ theorem exists_stage_step_decomposition (a cc s₀ t₀ : ι) {h : Fin d → MvP
       C (M ^ G (j + 2)) * renamedStageProduct a cc h δ G (j + 1) = renamedStageProduct a cc h δ G j * A +
         (∏ i, X (cc, i)) ^ G (j + 2) * B +
         (X (s₀, ⟨j, hj⟩) * X (a, ⟨j, hj⟩) + X (t₀, ⟨j, hj⟩) * X (cc, ⟨j, hj⟩) - C M) * hBMem4 := by
-  obtain ⟨hF, hOneLeF⟩ := stageProduct_succ_factorization h δ G hj
+  obtain ⟨hF, hProdMem15⟩ := stageProduct_succ_factorization h δ G hj
   set i0 : Fin d := ⟨j, hj⟩ with hiBound3
   obtain ⟨Q₁, Q₂, Q₃, d1, d2, d3, hE⟩ := exists_binary_form_power_decomposition (h i0) (hh i0).1 (hh i0).2.1
     (a, i0) (cc, i0) (s₀, i0) (t₀, i0) M (G (j + 2))
@@ -291,7 +291,7 @@ theorem exists_stage_step_decomposition (a cc s₀ t₀ : ι) {h : Fin d → MvP
       (∏ i, X (cc, i)) ^ G (j + 2) * (rename (binaryVariableMap a cc) R * Q₂) +
       (X (s₀, i0) * X (a, i0) + X (t₀, i0) * X (cc, i0) - C M) * (rename (binaryVariableMap a cc) R * C' * Q₃) := by
     unfold renamedStageProduct
-    rw [hOneLeF, hF, map_mul, map_mul, hM, rename_binaryFormAt]
+    rw [hProdMem15, hF, map_mul, map_mul, hM, rename_binaryFormAt]
     linear_combination (rename (binaryVariableMap a cc) R * C') * hE + (rename (binaryVariableMap a cc) R * Q₂) * hProdPow
   have hRDegreeBound : R.totalDegree ≤ accumulatedLevelDegree d integerShift G (j + 1) :=
     ((totalDegree_finsetProd _ _).trans ((Finset.sum_le_sum fun i _ =>
@@ -316,19 +316,19 @@ theorem exists_stage_step_decomposition (a cc s₀ t₀ : ι) {h : Fin d → MvP
 end forms2
 
 theorem exists_mul_frobeniusLift_mem_productNullSpace {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι κ : Type} [Fintype ι] [Fintype κ]
-    [DecidableEq ι] {d m k levelStepCount integerShift kY : ℕ} {r : CoordinateFamily p (κ × Fin d) (CoordPolynomial K fun _ : ι × Fin d => m + 1)}
+    [DecidableEq ι] {d m k weightBound10 integerShift kY : ℕ} {r : CoordinateFamily p (κ × Fin d) (CoordPolynomial K fun _ : ι × Fin d => m + 1)}
     {sum_product_of_injective_placement : ℕ → ι} {τ : ι → ℝ} {γ : ℕ → ℝ} {g G : ℕ → ℕ} {a cc s₀ t₀ : ι} {M₀ : K}
-    {Y : CoordPolynomial K fun _ : ι × Fin d => m + 1} {epsilon2 : ℝ} {h : Fin d → MvPolynomial (Fin 2) K} {δ : Fin d → ℕ}
+    {Y : CoordPolynomial K fun _ : ι × Fin d => m + 1} {weightLevel : ℝ} {h : Fin d → MvPolynomial (Fin 2) K} {δ : Fin d → ℕ}
     (hd : 1 ≤ d) (hM : M₀ ≠ 0) (hτ : ∀ x, 0 ≤ τ x)
     (hst : ∀ j, 1 ≤ j → j ≤ d → sum_product_of_injective_placement j = cc ∧ g j = G (j + 1) ∧
-      epsilon2 + max (τ a) (τ cc) * accumulatedLevelDegree d integerShift G (j + 1) ≤ γ j)
-    (hKLe : kY + 4 * (accumulatedLevelDegree d integerShift G (d + 1) + G (d + 1) + integerShift + 2) ≤ levelStepCount) (hk : 2 * levelStepCount ≤ k)
+      weightLevel + max (τ a) (τ cc) * accumulatedLevelDegree d integerShift G (j + 1) ≤ γ j)
+    (hkYBound2 : kY + 4 * (accumulatedLevelDegree d integerShift G (d + 1) + G (d + 1) + integerShift + 2) ≤ weightBound10) (hk : 2 * weightBound10 ≤ k)
     (hrel : ∀ i, wittFrobeniusSubstitution p _ K (X (s₀, i) * X (a, i) + X (t₀, i) * X (cc, i) - C M₀) ∈ relationSpace p K (m + 1) k r)
     (hh : ∀ i, h i ≠ 0 ∧ (h i).IsHomogeneous (δ i) ∧ δ i ≤ integerShift)
     (hYMem10 : Y ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 kY)
-    (hMapY : Y ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K (fun x => τ x.1) epsilon2)
-    (hOneLeF : Y * wittFrobeniusSubstitution p _ K (∏ i, aeval ![X (a, i), X (cc, i)] (h i)) ∈
-      (frobeniusProductNull p K d m k r sum_product_of_injective_placement τ γ g 1 ⊔ relationSpace p K (m + 1) k r) * weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 levelStepCount) :
+    (hYMem38 : Y ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K (fun x => τ x.1) weightLevel)
+    (hProdMem15 : Y * wittFrobeniusSubstitution p _ K (∏ i, aeval ![X (a, i), X (cc, i)] (h i)) ∈
+      (frobeniusProductNull p K d m k r sum_product_of_injective_placement τ γ g 1 ⊔ relationSpace p K (m + 1) k r) * weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 weightBound10) :
     ∃ e : Fin d → ℕ, Y * wittFrobeniusSubstitution p _ K (∏ i, X (cc, i) ^ e i) ∈ frobeniusProductNull p K d m k r sum_product_of_injective_placement τ γ g (d + 1) := by
   obtain ⟨e, he⟩ := exists_renamedStageProduct_eq_prod_X_pow (K := K) a cc h δ G
   refine ⟨e, ?_⟩
@@ -352,15 +352,15 @@ theorem exists_mul_frobeniusLift_mem_productNullSpace {p : ℕ} [Fact p.Prime] {
       refine mem_weightAtMost_of_le (mul_mem_weightAtMost hYMem10 hb) ?_
       exact_mod_cast (show kY + accumulatedLevelDegree d integerShift G (d + 1) ≤ k by omega)
     · have hb := frobeniusLift_rename_mem_weightAtMost (p := p) (m := m) (ω := fun x : ι × Fin d => τ x.1) hMaxTauNonneg (binaryVariableMap a cc) hTauLeMax (stageProduct h δ G n)
-      refine mem_weightAtMost_of_le (mul_mem_weightAtMost hMapY hb) (le_trans ?_ hγ)
+      refine mem_weightAtMost_of_le (mul_mem_weightAtMost hYMem38 hb) (le_trans ?_ hγ)
       have hc : ((stageProduct h δ G n).totalDegree : ℝ) ≤ accumulatedLevelDegree d integerShift G (n + 1) := by exact_mod_cast hdn
       linarith [mul_le_mul_of_nonneg_left hc hMaxTauNonneg]
   refine mem_null_succ_of_stage_induction (rr := r) (τ := fun x : ι × Fin d => τ x.1) (γ := γ)
     (U := fun j (_ : Unit) => (∏ i, wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K (X (sum_product_of_injective_placement j, i))) ^ g j)
-    (levelStepCount := levelStepCount) (fun n => Y * wittFrobeniusSubstitution p _ K (renamedStageProduct a cc h δ G n)) hd hk ?_ ?_ hFrobeniusWeight
+    (weightBound10 := weightBound10) (fun n => Y * wittFrobeniusSubstitution p _ K (renamedStageProduct a cc h δ G n)) hd hk ?_ ?_ hFrobeniusWeight
   · show Y * wittFrobeniusSubstitution p _ K (renamedStageProduct a cc h δ G 0) ∈ _
     rw [renamedStageProduct_zero]
-    exact hOneLeF
+    exact hProdMem15
   · intro j hj _
     obtain ⟨hWeightAtSucc, hg, -⟩ := hst (j + 1) (by omega) (by omega)
     obtain ⟨A, B, hBMem4, dA, hBDegree, hBlockAux, hRecursion2⟩ := exists_stage_step_decomposition a cc s₀ t₀ G M₀ hh hj
@@ -378,16 +378,16 @@ theorem exists_mul_frobeniusLift_mem_productNullSpace {p : ℕ} [Fact p.Prime] {
         omega
       · have : G (j + 2) ≤ (d - 1) * G (j + 2) := Nat.le_mul_of_pos_left _ (by omega)
         omega
-    have hb : ∀ f : MvPolynomial (ι × Fin d) K, ∀ N : ℕ, f.totalDegree ≤ N → N ≤ levelStepCount →
-        wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K f ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 (levelStepCount : ℝ) :=
+    have hb : ∀ f : MvPolynomial (ι × Fin d) K, ∀ N : ℕ, f.totalDegree ≤ N → N ≤ weightBound10 →
+        wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K f ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 (weightBound10 : ℝ) :=
       fun f N hf hN => frobeniusLift_mem_weight_one_of_degree_le f (hf.trans hN)
-    have hDegreeToWeight : ∀ f : MvPolynomial (ι × Fin d) K, ∀ N : ℕ, f.totalDegree ≤ N → kY + N ≤ levelStepCount →
-        Y * wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K f ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 (levelStepCount : ℝ) :=
+    have hDegreeToWeight : ∀ f : MvPolynomial (ι × Fin d) K, ∀ N : ℕ, f.totalDegree ≤ N → kY + N ≤ weightBound10 →
+        Y * wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K f ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 (weightBound10 : ℝ) :=
       fun f N hf hN => mem_weightAtMost_of_le (mul_mem_weightAtMost hYMem10 (frobeniusLift_mem_weight_one_of_degree_le f hf)) (by exact_mod_cast hN)
     have hc : M₀ ^ G (j + 2) ≠ 0 := pow_ne_zero _ hM
     show Y * wittFrobeniusSubstitution p _ K (renamedStageProduct a cc h δ G (j + 1)) ∈ (Submodule.span K
         {(∏ i, wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K (X (sum_product_of_injective_placement (j + 1), i))) ^ g (j + 1)} ⊔ relationSpace p K (m + 1) k r ⊔
-        Submodule.span K {Y * wittFrobeniusSubstitution p _ K (renamedStageProduct a cc h δ G j)}) * weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 (levelStepCount : ℝ)
+        Submodule.span K {Y * wittFrobeniusSubstitution p _ K (renamedStageProduct a cc h δ G j)}) * weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 (weightBound10 : ℝ)
     rw [hWeightAtSucc, hg']
     refine (Submodule.smul_mem_iff _ hc).1 ?_
     have hFrobeniusCompatibility := congrArg (wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K) hRecursion2
@@ -415,10 +415,10 @@ namespace ArithmeticCore.Roth2.Subspace2
 open AuxiliaryTheory
 
 theorem product_null_space_closure : FrobeniusMonomialNullMembership := by
-  intro p _ ι κ _ _ _ d m k levelStepCount integerShift kY r sum_product_of_injective_placement τ γ g G a cc s₀ t₀ M₀ Y epsilon2 h δ hd _ hM hτ hst hKLe hk hrel hh hYMem10 hMapY hOneLeF
+  intro p _ ι κ _ _ _ d m k weightBound10 integerShift kY r sum_product_of_injective_placement τ γ g G a cc s₀ t₀ M₀ Y weightLevel h δ hd _ hM hτ hst hkYBound2 hk hrel hh hYMem10 hYMem38 hProdMem15
   haveI : CharP (PrimeCoordinates.PrimeFieldClosure p) p :=
     charP_of_injective_algebraMap (algebraMap (ZMod p) (PrimeCoordinates.PrimeFieldClosure p)).injective p
   have hM' : ((M₀ : ℤ) : PrimeCoordinates.PrimeFieldClosure p) ≠ 0 := fun e => hM ((CharP.intCast_eq_zero_iff (PrimeCoordinates.PrimeFieldClosure p) p M₀).1 e)
-  exact ProductNullSpace.exists_mul_frobeniusLift_mem_productNullSpace hd hM' hτ hst hKLe hk hrel hh hYMem10 hMapY hOneLeF
+  exact ProductNullSpace.exists_mul_frobeniusLift_mem_productNullSpace hd hM' hτ hst hkYBound2 hk hrel hh hYMem10 hYMem38 hProdMem15
 
 end ArithmeticCore.Roth2.Subspace2

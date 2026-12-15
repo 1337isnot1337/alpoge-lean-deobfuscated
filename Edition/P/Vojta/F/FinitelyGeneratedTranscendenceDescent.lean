@@ -40,7 +40,7 @@ theorem exists_fg_transcendence_descent : FiniteConstantFieldDescent := by
     exact ha
   choose q hq using hq
   let S₀ : Set K := ⋃ i, ⋃ n ∈ (p i).support, Subtype.val '' ((q ((p i).coeff n)).coeffs : Set κ)
-  have hSZero : S₀.Finite := Set.finite_iUnion fun i =>
+  have hS0Finite : S₀.Finite := Set.finite_iUnion fun i =>
     (p i).support.finite_toSet.biUnion fun n _ => (q _).coeffs.finite_toSet.image _
   have hSubset29 : S₀ ⊆ κ := by
     intro x hx
@@ -48,48 +48,48 @@ theorem exists_fg_transcendence_descent : FiniteConstantFieldDescent := by
     obtain ⟨i, n, _, a, _, rfl⟩ := hx
     exact a.2
   let G : Set K := S₀ ∪ Set.range T ∪ Set.range y
-  have hFinite2 : G.Finite := (hSZero.union (Set.finite_range T)).union (Set.finite_range y)
+  have hGFinite : G.Finite := (hS0Finite.union (Set.finite_range T)).union (Set.finite_range y)
   let E := IntermediateField.adjoin ℚ G
   have hG : ∀ g ∈ G, g ∈ E := fun g hg => IntermediateField.subset_adjoin ℚ G hg
   let j : E →+* K := algebraMap E K
   have hj : Function.Injective j := j.injective
-  let kappa : IntermediateField ℚ E := IntermediateField.adjoin ℚ (Subtype.val ⁻¹' S₀)
+  let baseField : IntermediateField ℚ E := IntermediateField.adjoin ℚ (Subtype.val ⁻¹' S₀)
   let T₀ : Fin s → E := fun k => ⟨T k, hG _ (Or.inl (Or.inr ⟨k, rfl⟩))⟩
   let y₀ : τ → E := fun i => ⟨y i, hG _ (Or.inr ⟨i, rfl⟩)⟩
-  have hKappa3 : kappa ≤ κ.comap E.val := IntermediateField.adjoin_le_iff.mpr fun z hz => hSubset29 hz
-  have hImageMem21 : ∀ x ∈ kappa, j x ∈ κ := fun x hx => hKappa3 hx
-  let φ : kappa →+* κ := (j.comp (algebraMap kappa E)).codRestrict κ fun x => hImageMem21 _ x.2
-  have hφ : (algebraMap κ K).comp φ = j.comp (algebraMap kappa E) := RingHom.ext fun _ => rfl
-  have hRealization : ∀ r : MvPolynomial (Fin s) kappa,
+  have hBaseLe : baseField ≤ κ.comap E.val := IntermediateField.adjoin_le_iff.mpr fun z hz => hSubset29 hz
+  have hMapMem : ∀ x ∈ baseField, j x ∈ κ := fun x hx => hBaseLe hx
+  let φ : baseField →+* κ := (j.comp (algebraMap baseField E)).codRestrict κ fun x => hMapMem _ x.2
+  have hφ : (algebraMap κ K).comp φ = j.comp (algebraMap baseField E) := RingHom.ext fun _ => rfl
+  have hAevalComm : ∀ r : MvPolynomial (Fin s) baseField,
       j (MvPolynomial.aeval T₀ r) = MvPolynomial.aeval T (MvPolynomial.map φ r) := fun r => by
     rw [MvPolynomial.aeval_def, MvPolynomial.aeval_def, MvPolynomial.eval₂_map, hφ,
       MvPolynomial.eval₂_comp_left]
     rfl
   have htop := adjoin_preimage_val_eq_top G
-  refine ⟨E, inferInstance, inferInstance, j, kappa, T₀, y₀,
-    IntermediateField.fg_def.mpr ⟨_, hSZero.preimage Subtype.val_injective.injOn, rfl⟩, ?_, ?_, rfl, rfl, hImageMem21⟩
-  · refine IntermediateField.fg_def.mpr ⟨Subtype.val ⁻¹' G, hFinite2.preimage Subtype.val_injective.injOn, ?_⟩
+  refine ⟨E, inferInstance, inferInstance, j, baseField, T₀, y₀,
+    IntermediateField.fg_def.mpr ⟨_, hS0Finite.preimage Subtype.val_injective.injOn, rfl⟩, ?_, ?_, rfl, rfl, hMapMem⟩
+  · refine IntermediateField.fg_def.mpr ⟨Subtype.val ⁻¹' G, hGFinite.preimage Subtype.val_injective.injOn, ?_⟩
     rw [eq_top_iff]
     intro x _
     have hle : IntermediateField.adjoin ℚ (Subtype.val ⁻¹' G : Set E) ≤
-        (IntermediateField.adjoin kappa (Subtype.val ⁻¹' G : Set E)).restrictScalars ℚ :=
-      IntermediateField.adjoin_le_iff.mpr fun z hz => IntermediateField.subset_adjoin kappa _ hz
+        (IntermediateField.adjoin baseField (Subtype.val ⁻¹' G : Set E)).restrictScalars ℚ :=
+      IntermediateField.adjoin_le_iff.mpr fun z hz => IntermediateField.subset_adjoin baseField _ hz
     exact hle (htop ▸ IntermediateField.mem_top)
   · rw [isTranscendenceBasis_iff_algebraicIndependent_isAlgebraic]
     refine ⟨AlgebraicIndependent.of_ringHom_of_comp_eq φ j (by exact hT.1) φ.injective hφ, ?_⟩
-    set B := Algebra.adjoin kappa (Set.range T₀) with hB
+    set B := Algebra.adjoin baseField (Set.range T₀) with hB
     have hBA : ∀ b : B, j b ∈ A := fun b => by
-      have hb : (b : E) ∈ (MvPolynomial.aeval (R := kappa) T₀).range := by
+      have hb : (b : E) ∈ (MvPolynomial.aeval (R := baseField) T₀).range := by
         rw [← Algebra.adjoin_range_eq_range_aeval]
         exact b.2
       obtain ⟨r, hr⟩ := hb
       rw [← hr]
       change j (MvPolynomial.aeval T₀ r) ∈ A
-      rw [hRealization, hA, Algebra.adjoin_range_eq_range_aeval]
+      rw [hAevalComm, hA, Algebra.adjoin_range_eq_range_aeval]
       exact ⟨_, rfl⟩
     let ψ : B →+* A := (j.comp (algebraMap B E)).codRestrict A hBA
     have hψ : (algebraMap A K).comp ψ = j.comp (algebraMap B E) := RingHom.ext fun _ => rfl
-    have hAlgebraic20 : ∀ i, IsAlgebraic B (y₀ i) := fun i => by
+    have hAlg : ∀ i, IsAlgebraic B (y₀ i) := fun i => by
       have hlift : p i ∈ Polynomial.lifts ψ := by
         rw [Polynomial.lifts_iff_coeff_lifts]
         intro n
@@ -98,16 +98,16 @@ theorem exists_fg_transcendence_descent : FiniteConstantFieldDescent := by
             intro a ha
             have haS : (a : K) ∈ S₀ :=
               Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion₂.mpr ⟨n, hn, a, ha, rfl⟩⟩
-            have hmem : (⟨a, hG _ (Or.inl (Or.inl haS))⟩ : E) ∈ kappa :=
+            have hmem : (⟨a, hG _ (Or.inl (Or.inl haS))⟩ : E) ∈ baseField :=
               IntermediateField.subset_adjoin ℚ _ haS
             exact ⟨⟨_, hmem⟩, Subtype.ext rfl⟩
           obtain ⟨r, hr⟩ := MvPolynomial.mem_range_map_iff_coeffs_subset.mpr hsub
-          have hRatio7 : MvPolynomial.aeval T₀ r ∈ B := by
+          have hAevalMem : MvPolynomial.aeval T₀ r ∈ B := by
             rw [hB, Algebra.adjoin_range_eq_range_aeval]
             exact ⟨r, rfl⟩
-          refine ⟨⟨_, hRatio7⟩, Subtype.ext ?_⟩
+          refine ⟨⟨_, hAevalMem⟩, Subtype.ext ?_⟩
           change j (MvPolynomial.aeval T₀ r) = _
-          rw [hRealization, hr, hq]
+          rw [hAevalComm, hr, hq]
         · rw [Polynomial.notMem_support_iff.mp hn]
           exact ⟨0, map_zero ψ⟩
       obtain ⟨p₀, hp₀⟩ := Polynomial.mem_lifts _ |>.mp hlift
@@ -130,14 +130,14 @@ theorem exists_fg_transcendence_descent : FiniteConstantFieldDescent := by
       rw [IntermediateField.adjoin_le_iff]
       intro g hg
       rcases hg with (h | ⟨k, hk⟩) | ⟨i, hi⟩
-      · have hmem : g ∈ kappa := IntermediateField.subset_adjoin ℚ _ h
-        exact isAlgebraic_algebraMap (R := B) (A := E) (algebraMap kappa B ⟨g, hmem⟩)
+      · have hmem : g ∈ baseField := IntermediateField.subset_adjoin ℚ _ h
+        exact isAlgebraic_algebraMap (R := B) (A := E) (algebraMap baseField B ⟨g, hmem⟩)
       · have hg : g = T₀ k := Subtype.ext hk.symm
         rw [hg]
         exact isAlgebraic_algebraMap (R := B) (A := E) ⟨T₀ k, Algebra.subset_adjoin ⟨k, rfl⟩⟩
       · have hg : g = y₀ i := Subtype.ext hi.symm
         rw [hg]
-        exact hAlgebraic20 i
+        exact hAlg i
     exact ⟨fun x => hle (htop ▸ IntermediateField.mem_top)⟩
 
 end ArithmeticCore.V.AbcCriteria.Assumptions2

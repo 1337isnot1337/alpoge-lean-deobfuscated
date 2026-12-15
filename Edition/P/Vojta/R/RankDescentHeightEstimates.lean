@@ -91,10 +91,10 @@ theorem eight_succ_sq_le_two_pow_size {n : ℕ} (hn : 2 ≤ n) : 8 * (n + 1) ^ 2
     _ ≤ 2 ^ 2 ^ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (h5.trans h4)
 
 theorem add_cut_weight_le_mul {a L : ℕ} (hL : 0 < L) : L + endpointCutWeight a 2 ≤ endpointCutWeight a 9 * L := by
-  have hPow27 : endpointCutWeight a 9 = endpointCutWeight a 2 * endpointCutWeight a 7 := CutWeightBasics.endpoint_cut_weight_add a 2 7
+  have hCutMul : endpointCutWeight a 9 = endpointCutWeight a 2 * endpointCutWeight a 7 := CutWeightBasics.endpoint_cut_weight_add a 2 7
   have h7 : 7 ≤ endpointCutWeight a 7 := CutWeightBasics.le_endpointCutWeight a 7
   have h2 : 1 ≤ endpointCutWeight a 2 := CutWeightBasics.one_le_endpoint_cut_weight a 2
-  rw [hPow27]
+  rw [hCutMul]
   generalize endpointCutWeight a 2 = c2 at h2 ⊢
   generalize endpointCutWeight a 7 = hLowerBound6 at h7 ⊢
   nlinarith [Nat.mul_le_mul_right L (Nat.mul_le_mul_left c2 h7), Nat.mul_le_mul_left c2 hL,
@@ -117,60 +117,60 @@ theorem not_gap_of_rank_descent (hTransfer13 : TransferCertificate) (hAdditivity
     (hD : 𝒢.StronglyAdmissible a X L (endpointCutWeight a 9 * L) J) (hF : 𝒢.RankDescentHypotheses a X L J f v u) (hG : 0 ≤ G)
     (hQ : 𝒢.HasVolumeExcess f v u G) : ¬ DeterminantDecayBound (𝒢.z.val ∘ f) (emptyRowMatrix ι) (𝒢.importedIteratedJumpAckermannBound v f) (2 * J) := by
   classical
-  intro hAux5
-  obtain ⟨rescaledSupportFiber, hFiberSpec, hTorsionProd, -⟩ := hF
+  intro hDef
+  obtain ⟨rescaledFiber, hFiberSpec, hTorsionProd, -⟩ := hF
   obtain ⟨hs, hLimitEq, hLBound, hX, -⟩ := id hD
   have hsr : r + card β = 𝒢.s := by simpa using hTorsionProd.2
-  have hReady := (hGermBasic3 ℚ 𝒢 a X L).2.2.2.2.2.2 (endpointCutWeight a 9 * L) J hD
+  have hCutSpec := (hGermBasic3 ℚ 𝒢 a X L).2.2.2.2.2.2 (endpointCutWeight a 9 * L) J hD
   have hL' : L ≤ endpointCutWeight a 9 * L := Nat.le_mul_of_pos_left L (CutWeightBasics.endpoint_cut_weight_pos2 a 9)
-  have hGrowth : 9 ≤ endpointCutWeight a 9 := CutWeightBasics.le_endpointCutWeight a 9
+  have hNineLeCut : 9 ≤ endpointCutWeight a 9 := CutWeightBasics.le_endpointCutWeight a 9
   have hL2 : 2 ≤ endpointCutWeight a 9 * L := by nlinarith
-  have hPowLe : (4 : ℝ) * ((𝒢.s : ℝ) + 1) ^ 2 ≤ J := by
+  have hJLower : (4 : ℝ) * ((𝒢.s : ℝ) + 1) ^ 2 ≤ J := by
     have hN : 8 * (𝒢.s + 1) ^ 2 ≤ 2 ^ size (endpointCutWeight a 9 * L) :=
       (Nat.mul_le_mul_left 8 (Nat.pow_le_pow_left (by omega) 2)).trans (eight_succ_sq_le_two_pow_size hL2)
-    have hNReal : (8 : ℝ) * ((𝒢.s : ℝ) + 1) ^ 2 ≤ ((2 ^ size (endpointCutWeight a 9 * L) : ℕ) : ℝ) := by exact_mod_cast hN
-    have hlog : (1 / 2 : ℝ) < Real.log X := by
+    have hPowBound : (8 : ℝ) * ((𝒢.s : ℝ) + 1) ^ 2 ≤ ((2 ^ size (endpointCutWeight a 9 * L) : ℕ) : ℝ) := by exact_mod_cast hN
+    have hLogXGt : (1 / 2 : ℝ) < Real.log X := by
       have h2 : Real.log 2 ≤ Real.log X := Real.log_le_log (by norm_num) (by exact_mod_cast hX)
       have := Real.log_two_gt_d9
       linarith
     have hpos : (0 : ℝ) ≤ ((2 ^ size (endpointCutWeight a 9 * L) : ℕ) : ℝ) := by positivity
     calc (4 : ℝ) * ((𝒢.s : ℝ) + 1) ^ 2 ≤ ((2 ^ size (endpointCutWeight a 9 * L) : ℕ) : ℝ) * (1 / 2) := by linarith
-      _ ≤ ((2 ^ size (endpointCutWeight a 9 * L) : ℕ) : ℝ) * Real.log X := mul_le_mul_of_nonneg_left hlog.le hpos
-      _ ≤ J := hReady.1
-  have hIndexJ : 0 ≤ J := le_trans (by positivity) hPowLe
+      _ ≤ ((2 ^ size (endpointCutWeight a 9 * L) : ℕ) : ℝ) * Real.log X := mul_le_mul_of_nonneg_left hLogXGt.le hpos
+      _ ≤ J := hCutSpec.1
+  have hIndexJ : 0 ≤ J := le_trans (by positivity) hJLower
   have hk : L + endpointCutWeight a 2 ≤ endpointCutWeight a 9 * L := add_cut_weight_le_mul hLBound
-  have hSqBound : 𝒢.Admissible4 a X L 2 := (hReady.2 a L 0 hs hLimitEq hLBound).2.1 2 hk
+  have hLevelTwo : 𝒢.Admissible4 a X L 2 := (hCutSpec.2 a L 0 hs hLimitEq hLBound).2.1 2 hk
   have hcard : card (Fin 𝒢.s) = card (Fin r ⊕ β) := by rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_fin, hsr]
   let e : Fin 𝒢.s ≃ Fin r ⊕ β := Fintype.equivOfCardEq hcard
   have hw : 𝒢.GridBoundary X L fun c => Sum.elim v u (e c) := CutWeightBasics.grid_boundary_comp_injective hTorsionProd.1 e e.injective
-  have hrows := derivation_matrix_eq_val_mul_basis_matrix hGermBasic3 (by omega) hSqBound (fun l => (rescaledSupportFiber.1.2 l).1) hw.2
-  have hunit := tangent_matrix_det_isUnit hGermBasic3 hChainRule3 hSqBound hw
-  set hDivLe := (Matrix.of fun c i => Sum.elim v u (e c) (𝒢.T i)).map 𝒢.z.val with hAbsNLe
-  have hwSpec4 : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound (fun c => Sum.elim v u (e c)) f).row := by
+  have hrows := derivation_matrix_eq_val_mul_basis_matrix hGermBasic3 (by omega) hLevelTwo (fun l => (rescaledFiber.1.2 l).1) hw.2
+  have hunit := tangent_matrix_det_isUnit hGermBasic3 hChainRule3 hLevelTwo hw
+  set evalMatrix := (Matrix.of fun c i => Sum.elim v u (e c) (𝒢.T i)).map 𝒢.z.val with hAbsNLe
+  have hRowsIndep2 : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound (fun c => Sum.elim v u (e c)) f).row := by
     rw [hrows, ← Matrix.vecMul_injective_iff]
     rw [← Matrix.vecMul_injective_iff] at hFiberSpec
-    have hInj11 : Function.Injective hDivLe.vecMul :=
+    have hVecMulInj : Function.Injective evalMatrix.vecMul :=
       Matrix.vecMul_injective_iff.2 (Matrix.linearIndependent_rows_of_isUnit ((Matrix.isUnit_iff_isUnit_det _).2 hunit))
     intro y y' h
     simp only [← Matrix.vecMul_vecMul] at h
-    exact hInj11 (hFiberSpec h)
+    exact hVecMulInj (hFiberSpec h)
   have hsub : (Matrix.fromRows (𝒢.importedIteratedJumpAckermannBound v f) (𝒢.importedIteratedJumpAckermannBound u f)).submatrix e id =
       𝒢.importedIteratedJumpAckermannBound (fun c => Sum.elim v u (e c)) f := by
     ext c l
     rcases h : e c with b | b <;> simp [Germ.importedIteratedJumpAckermannBound, h]
-  have hx : ∀ l, (𝒢.z.val ∘ f) l ≠ 0 := fun l => (rescaledSupportFiber.1.2 l).2
+  have hx : ∀ l, (𝒢.z.val ∘ f) l ≠ 0 := fun l => (rescaledFiber.1.2 l).2
   let σ : (Empty ⊕ Fin r) ⊕ β ≃ Fin 𝒢.s :=
     (Equiv.sumCongr (Equiv.emptySum Empty (Fin r)) (Equiv.refl β)).trans e.symm
   have hRowsIndep : LinearIndependent ℚ (Matrix.fromRows (Matrix.fromRows (emptyRowMatrix ι) (𝒢.importedIteratedJumpAckermannBound v f)) (𝒢.importedIteratedJumpAckermannBound u f)).row := by
-    convert hwSpec4.comp σ σ.injective using 1
+    convert hRowsIndep2.comp σ σ.injective using 1
     funext k l
     rcases k with (k | k) | k
     · exact k.elim
     · simp [σ, Germ.importedIteratedJumpAckermannBound]
     · simp [σ, Germ.importedIteratedJumpAckermannBound]
-  have hAdd2 := hAdditivity ι Empty (Fin r) β (𝒢.z.val ∘ f) (emptyRowMatrix ι) (𝒢.importedIteratedJumpAckermannBound v f) (𝒢.importedIteratedJumpAckermannBound u f) G (2 * J) hx hRowsIndep
-    (gap_prepend_empty_rows hTangentTransfer hQ) hAux5
-  have hbBound2 : 𝒢.CompleteDerivationFrame X L (Empty.elim : Empty → Derivation ℚ 𝒢.K 𝒢.K) 𝒢.D := by
+  have hAuxBound := hAdditivity ι Empty (Fin r) β (𝒢.z.val ∘ f) (emptyRowMatrix ι) (𝒢.importedIteratedJumpAckermannBound v f) (𝒢.importedIteratedJumpAckermannBound u f) G (2 * J) hx hRowsIndep
+    (gap_prepend_empty_rows hTangentTransfer hQ) hDef
+  have hDerivCond : 𝒢.CompleteDerivationFrame X L (Empty.elim : Empty → Derivation ℚ 𝒢.K 𝒢.K) 𝒢.D := by
     refine ⟨?_, by simp⟩
     have heq : (Sum.elim (Empty.elim : Empty → Derivation ℚ 𝒢.K 𝒢.K) 𝒢.D) = 𝒢.D ∘ Equiv.emptySum Empty (Fin 𝒢.s) := by
       funext k
@@ -179,12 +179,12 @@ theorem not_gap_of_rank_descent (hTransfer13 : TransferCertificate) (hAdditivity
       · rfl
     rw [heq]
     exact CutWeightBasics.grid_boundary_comp_injective (CutWeightBasics.basis_derivations_bounded hGermBasic3 𝒢 (by omega)) _ (Equiv.injective _)
-  refine hTransfer13 𝒢 a X L J ι Empty (Fin 𝒢.s) f Empty.elim 𝒢.D ha hD rescaledSupportFiber hbBound2 (fun i => i.elim) hFiberSpec ?_
+  refine hTransfer13 𝒢 a X L J ι Empty (Fin 𝒢.s) f Empty.elim 𝒢.D ha hD rescaledFiber hDerivCond (fun i => i.elim) hFiberSpec ?_
   refine hTangentTransfer.1 ι ι Empty Empty (Fin r ⊕ β) (Fin 𝒢.s) (𝒢.z.val ∘ f) id (emptyRowMatrix ι)
-    (Matrix.fromRows (𝒢.importedIteratedJumpAckermannBound v f) (𝒢.importedIteratedJumpAckermannBound u f)) (emptyRowMatrix ι) (𝒢.importedIteratedJumpAckermannBound 𝒢.D f) 0 0 hDivLe⁻¹ e _ _ ?_
-    (Subsingleton.elim _ _) ?_ (Matrix.isUnit_nonsing_inv_det hDivLe hunit).ne_zero hAdd2
+    (Matrix.fromRows (𝒢.importedIteratedJumpAckermannBound v f) (𝒢.importedIteratedJumpAckermannBound u f)) (emptyRowMatrix ι) (𝒢.importedIteratedJumpAckermannBound 𝒢.D f) 0 0 evalMatrix⁻¹ e _ _ ?_
+    (Subsingleton.elim _ _) ?_ (Matrix.isUnit_nonsing_inv_det evalMatrix hunit).ne_zero hAuxBound
   · have hc : (card Empty + card (Fin r) + card β + 1 : ℕ) = 𝒢.s + 1 := by simp; omega
-    have hDivEq2 : J / a ≤ J := div_le_self hIndexJ (by exact_mod_cast ha)
+    have hJDivLe : J / a ≤ J := div_le_self hIndexJ (by exact_mod_cast ha)
     rw [hc]
     push_cast
     linarith

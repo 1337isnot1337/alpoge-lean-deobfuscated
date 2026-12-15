@@ -25,16 +25,15 @@ theorem exceptional_mono {e e' : ℕ} (h : e ≤ e') {σ F : Type} [CommRing F] 
 
 theorem quot_of_size_mono {g g' : ℕ} (h : g ≤ g') {τ K : Type} [CommRing K] {w : τ → K} {x : K}
     (hx : QuotOfSize2 g w x) : QuotOfSize2 g' w x := by
-  obtain ⟨a, b, ha, hb, hNonzero, heq⟩ := hx
-  exact ⟨a, b, bounded_mono127 h ha, bounded_mono127 h hb, hNonzero, heq⟩
+  obtain ⟨a, b, ha, hb, hNe, heq⟩ := hx
+  exact ⟨a, b, bounded_mono127 h ha, bounded_mono127 h hb, hNe, heq⟩
 
 theorem pairBounded_mono {g g' : ℕ} (h : g ≤ g') {P : Pair} {T : Fin P.n → Fin (P.M + 1)}
     (hP : PairBounded2 g P T) : PairBounded2 g' P T :=
   ⟨hP.1.trans h, hP.2.1, fun b => exceptional_mono h (hP.2.2.1 b), fun j => bounded_mono127 h (hP.2.2.2 j)⟩
 
 theorem period_representation_sized_mono2 {g g' : ℕ} (h : g ≤ g') {P : Pair} {m k N : ℕ} {f : Fin N → P.K}
-    {𝒞 : ArithmeticCore.V.importedCharts.PeriodRepresentation P m k f} (h𝒞 : PeriodRepresentationSized g 𝒞) :
-        PeriodRepresentationSized g' 𝒞 :=
+    {𝒞 : ArithmeticCore.V.importedCharts.PeriodRepresentation P m k f} (h𝒞 : PeriodRepresentationSized g 𝒞) : PeriodRepresentationSized g' 𝒞 :=
   ⟨h𝒞.1.trans h, fun t => ⟨bounded_mono127 h (h𝒞.2.1 t).1, bounded_mono127 h (h𝒞.2.1 t).2⟩,
     fun t i a => bounded_mono127 h (h𝒞.2.2.1 t i a), fun t a l i => quot_of_size_mono h (h𝒞.2.2.2 t a l i)⟩
 
@@ -70,17 +69,17 @@ theorem lang_bound_of_height_estimates : LangHeightBoundReduction := by
   set d := finrank ℚ F
   set c := g + d
   obtain ⟨p, q, hpq, hyS⟩ := hS g P T f hP hind hq
-  have hMonoEq : c ≤ G c := hG.le_growth_iterate 1 c
-  have hSign5 : G g ≤ G c := hG.1 (by omega)
-  have hGOne : G g ≤ G^[1] c := hSign5
-  have hDoubleBound4 : 2 * G c ≤ G^[2] c := hG.val_prod_le_add (i := 1) (by have := hG.add_two_le_growth c; simp; omega) le_rfl
-  have hGrowthBound5 : G (2 * G c) ≤ G^[3] c := hG.growth_le_step hDoubleBound4
+  have hCLeGc : c ≤ G c := hG.le_growth_iterate 1 c
+  have hGgLeGc : G g ≤ G c := hG.1 (by omega)
+  have hGgLeIterOne : G g ≤ G^[1] c := hGgLeGc
+  have hTwoGcLeIter : 2 * G c ≤ G^[2] c := hG.val_prod_le_add (i := 1) (by have := hG.add_two_le_growth c; simp; omega) le_rfl
+  have hGTwoGcLe : G (2 * G c) ≤ G^[3] c := hG.growth_le_step hTwoGcLeIter
   rcases hyS F y hy with hE | hS1
-  · exact Or.inl (exceptional_mono (hL.le hGOne (by norm_num)) hE)
+  · exact Or.inl (exceptional_mono (hL.le hGgLeIterOne (by norm_num)) hE)
   rcases hV (2 * G c) P T m 0 (P.n + 1) f 𝒞 p q (pairBounded_mono (by omega) hP)
       (period_representation_sized_mono2 (by omega) h𝒞) (fun i => bounded_mono127 (by omega) (hpq i).1) (fun i => (hpq i).2)
       F (by omega) y hy with hE | hV1
-  · exact Or.inl (exceptional_mono (hL.le hGrowthBound5 (by norm_num)) hE)
+  · exact Or.inl (exceptional_mono (hL.le hGTwoGcLe (by norm_num)) hE)
   right
   have hd : (0 : ℝ) < d := by exact_mod_cast Module.finrank_pos
   have hA : (0 : ℝ) < G g := by have := hG.add_two_le_growth g; exact_mod_cast (show 0 < G g by omega)
@@ -88,7 +87,7 @@ theorem lang_bound_of_height_estimates : LangHeightBoundReduction := by
   refine le_linear_of_coupled_bounds hA (by have := truncCount_nonneg P y; have := log_abs_discr_nonneg28 F; positivity)
     ?_ (Nat.cast_nonneg _) (Nat.cast_nonneg _) ?_ hV1 ?_ ?_
   · rw [mul_one_div, div_le_one (by positivity)]
-    have : (G g : ℝ) ≤ G c := by exact_mod_cast hSign5
+    have : (G g : ℝ) ≤ G c := by exact_mod_cast hGgLeGc
     push_cast
     linarith
   · rw [div_le_iff₀ hd]
@@ -97,15 +96,14 @@ theorem lang_bound_of_height_estimates : LangHeightBoundReduction := by
         field_simp
   · have hm : m ≤ g := by have := h𝒞.1; omega
     have h2 : 2 * G g ≤ G^[2] g := hG.val_prod_le_add (i := 1) (by have := hG.add_two_le_growth g; simp; omega) le_rfl
-    have hHalfBound : m ≤ G^[2] g := by have := hG.le_growth_iterate 2 g; omega
-    have h3 : 2 * G g * m ≤ G' g := hL.le (hG.val_prod_le_add h2 hHalfBound) (by norm_num)
+    have hMLeIterTwo : m ≤ G^[2] g := by have := hG.le_growth_iterate 2 g; omega
+    have h3 : 2 * G g * m ≤ G' g := hL.le (hG.val_prod_le_add h2 hMLeIterTwo) (by norm_num)
     exact_mod_cast h3
   · have h4 : 1 + G (2 * G c) ≤ G^[4] c := hG.val_add_le (hG.up (show 1 ≤ G^[3] c by
-      have := hG.le_growth_iterate 3 c; have := hG.add_two_le_growth c; have := hG.iterate_growth_le_tower (i :=
-          1) (j := 3) (b := c) (by norm_num) le_rfl; simp at *; omega) le_rfl) hGrowthBound5
+      have := hG.le_growth_iterate 3 c; have := hG.add_two_le_growth c; have := hG.iterate_growth_le_tower (i := 1) (j := 3) (b := c) (by norm_num) le_rfl; simp at *; omega) le_rfl) hGTwoGcLe
     have h5 : 2 * G g ≤ G^[5] c := hG.val_prod_le_add (hG.up (show 2 ≤ G^[1] c by have := hG.add_two_le_growth c; simp; omega)
-      (by norm_num)) (hG.up hGOne (by norm_num))
-    have h6 : 2 * G g * (1 + G (2 * G c)) ≤ G' c := hL.le (hG.val_prod_le_add h5 (hG.up h4 (by norm_num))) (by norm_num)
-    exact_mod_cast h6
+      (by norm_num)) (hG.up hGgLeIterOne (by norm_num))
+    have hBoundGPrime : 2 * G g * (1 + G (2 * G c)) ≤ G' c := hL.le (hG.val_prod_le_add h5 (hG.up h4 (by norm_num))) (by norm_num)
+    exact_mod_cast hBoundGPrime
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds

@@ -45,11 +45,11 @@ theorem two_le_genus_of_finite_specialisations [CharZero k] (L : Type) [Field L]
   obtain ⟨G, -, deg, root⟩ := exists_bivariate_relation_of_minpoly_degree hx int
   have hG : importedIsModel G (x i₀) u := ⟨hx, by rw [← adjoin_simple_adjoin_simple, hu, restrictScalars_top], root,
     deg ▸ minpoly.natDegree_pos int, by rw [deg, ← adjoin.finrank int, hu, finrank_top']⟩
-  obtain ⟨E, _, _, _, _, emb, hE, adj, lin, shiftDerivation⟩ := curve_base_change_with_derivations k K L h
-  obtain ⟨D, D₁, D₂⟩ := shiftDerivation 0 𝓑.D
+  obtain ⟨E, _, _, _, _, emb, hE, adj, lin, hLast⟩ := curve_base_change_with_derivations k K L h
+  obtain ⟨D, D₁, D₂⟩ := hLast 0 𝓑.D
   have hGE := CurveBaseChangeProperties.curveModel_map_of_base_change emb lin hE adj D (fun c => by rw [D₁]; simp) 𝓑.D D₂ (hB ▸ 𝓑.hTrans4) hG
-  obtain ⟨Γ, hΓ⟩ := forAllCurveFunctionFields.genus_specialization_reduction (integral_basis_to_regular_dual_basis exists_two_chart_integral_basis trace_dual_denominator_bounds) (differential_basis_of_trace_duality trace_dual_denominator_bounds) embedInterval
-    forAllCurveFunctionFields.exists_power_series_correction k K G _ u h hG
+  obtain ⟨Γ, hΓ⟩ := hData34.genus_specialization_reduction (integral_basis_to_regular_dual_basis exists_two_chart_integral_basis trace_dual_denominator_bounds) (differential_basis_of_trace_duality trace_dual_denominator_bounds) embedInterval
+    hData34.exists_power_series_correction k K G _ u h hG
   let z : RationalPoint2 k L := ⟨⊤, (algebraMap k L).comp (⊤ : Subring k).subtype⟩
   have eq : genus2 L E = genus2 k K := hΓ L z ⟨fun _ _ => Subring.mem_top _, fun _ => Subring.mem_top _⟩ E _ _
     (by rw [CurveBaseChangeProperties.spec_eq_map_of_val_const z fun c => by simp [RationalPoint2.val, z]]; exact hGE)

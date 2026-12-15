@@ -41,12 +41,12 @@ lemma primitive_lower_unipotent_invariant (hE : EichlerPeriodStatement) {M N : �
   have hg : lowerUnipotent3 N ∈ Gamma0 M := gamma1_mem_gamma0_of_dvd hMN (lower_unipotent_mem_gamma1 N)
   obtain ⟨l, hl⟩ := hlim ModularGroup.S
   have hT : Filter.Tendsto (fun τ' : ℍ => ModularGroup.T ^ (-(N : ℤ)) • τ') atImInfty atImInfty := by
-    have hMapAux4 : (UpperHalfPlane.im ∘ fun τ' : ℍ => ModularGroup.T ^ (-(N : ℤ)) • τ') =
+    have hImComp : (UpperHalfPlane.im ∘ fun τ' : ℍ => ModularGroup.T ^ (-(N : ℤ)) • τ') =
         UpperHalfPlane.im := by
       funext τ'
       rw [Function.comp_apply, modular_T_zpow_smul]
       simp
-    rw [atImInfty, Filter.tendsto_comap_iff, hMapAux4]
+    rw [atImInfty, Filter.tendsto_comap_iff, hImComp]
     exact Filter.tendsto_comap
   have hcomp : (fun τ' : ℍ => eichlerIntegral a (lowerUnipotent3 N • ModularGroup.S • τ')) =
       (fun τ' : ℍ => eichlerIntegral a (ModularGroup.S • τ')) ∘
@@ -70,13 +70,13 @@ lemma q_param_mem_unit_ball (τ : ℍ) : Function.Periodic.qParam 1 (τ : ℂ) �
 lemma primitive_disk_fibre_countable (hE : EichlerPeriodStatement) {M : ℕ} {f : CuspForm (Gamma0 M) 2}
     {a : ℕ → ℤ} (hM : 1 ≤ M) (hf : hasIntegralQCoefficients f a) (ha : a 1 = 1) (c : ℂ) :
     ({q | eichlerQSeries a q = c} ∩ Metric.ball 0 1).Countable := by
-  obtain ⟨han, hDerivative, -, -⟩ := hE M f a hM hf
+  obtain ⟨han, hFProp, -, -⟩ := hE M f a hM hf
   rcases han.eqOn_or_eventually_ne_of_preconnected analyticOnNhd_const
     (convex_ball (0 : ℂ) 1).isPreconnected with h | h
   · exfalso
-    have hZeroTerm : (f : ℍ → ℂ) = 0 := by
+    have hfZero : (f : ℍ → ℂ) = 0 := by
       funext τ
-      have hd := hDerivative 1 τ
+      have hd := hFProp 1 τ
       have hc : (fun z : ℂ => eichlerIntegral a ((1 : SL(2, ℤ)) • ofComplex z)) = fun _ => c := by
         funext z
         exact h (q_param_mem_unit_ball _)
@@ -84,7 +84,7 @@ lemma primitive_disk_fibre_countable (hE : EichlerPeriodStatement) {M : ℕ} {f 
       have h0 := hd.unique (hasDerivAt_const _ c)
       simpa [Real.pi_ne_zero, Complex.I_ne_zero] using h0
     have h1 := hf 1
-    rw [hZeroTerm, qExpansion_zero] at h1
+    rw [hfZero, qExpansion_zero] at h1
     simp [ha] at h1
   · exact (HereditarilyLindelofSpace.isLindelof _).countable_of_isDiscrete
       (isDiscrete_of_codiscreteWithin (s := {q | eichlerQSeries a q = c}) h)
@@ -131,10 +131,10 @@ lemma reciprocal_y_coincidence_countable (hE : EichlerPeriodStatement) (hY : Rec
 lemma reciprocal_y_primitive_admissible (hE : EichlerPeriodStatement) (hY : ReciprocalYTranslationProperties) (hH : eichlerNegInverseYIntegralExpansion)
     {W : WeierstrassCurve ℤ} {L : PeriodPair} {M : ℕ} {f : CuspForm (Gamma0 M) 2} {a : ℕ → ℤ}
     (hΔ : W.Δ ≠ 0) (hL : IsCompatiblePeriodPair (W.map (Int.castRingHom ℂ)) L) (hM : 1 ≤ M)
-    (hf : hasIntegralQCoefficients f a) (hCoeffRel : satisfiesWeierstrassRecurrence W a) :
+    (hf : hasIntegralQCoefficients f a) (hCurveCoeffs : satisfiesWeierstrassRecurrence W a) :
     hasIntegralMeromorphicQExpansion fun τ => uniformizedNegInverseY (W.map (Int.castRingHom ℂ)) L (eichlerIntegral a τ) := by
   obtain ⟨han, -, -, -⟩ := hE M f a hM hf
-  obtain ⟨b, hb⟩ := hH W L a hΔ hL hCoeffRel
+  obtain ⟨b, hb⟩ := hH W L a hΔ hL hCurveCoeffs
   exact ⟨uniformizedNegInverseY (W.map (Int.castRingHom ℂ)) L ∘ eichlerQSeries a, b,
     (hY _ L).1.comp_analyticOnNhd han, fun τ => rfl, hb⟩
 
@@ -142,33 +142,33 @@ end PeriodClassCountOfTranslateBounds
 
 open PeriodClassCountOfTranslateBounds in
 theorem period_class_count_of_translate_bounds : PeriodClassCountOfTranslateBounds := by
-  intro hPairing2 hLevel4 hErrorCard hY hH hE
-  obtain ⟨C, hC⟩ := hPairing2
+  intro hPairingBound hLevelBound hErrorCard hY hH hE
+  obtain ⟨C, hC⟩ := hPairingBound
   refine ⟨16 * |C|, ?_⟩
-  intro W L M N f a hΔ hL hN hMN hCoeffRel hf t δ hδ hinj
+  intro W L M N f a hΔ hL hN hMN hCurveCoeffs hf t δ hδ hinj
   have hM : 1 ≤ M := Nat.pos_of_dvd_of_pos hMN hN
-  have ha : a 1 = 1 := hCoeffRel.2.1
-  have hDeltaNonneg : ∀ i, δ i ∈ Gamma0 M := fun i => gamma1_mem_gamma0_of_dvd hMN (hδ i)
-  have hAdmissible32 := reciprocal_y_primitive_admissible hE hY hH hΔ hL hM hf hCoeffRel
-  have hPeriodInvariant : ∀ τ : ℍ, uniformizedNegInverseY (W.map (Int.castRingHom ℂ)) L (eichlerIntegral a (lowerUnipotent3 N • τ)) =
+  have ha : a 1 = 1 := hCurveCoeffs.2.1
+  have hDeltaMem : ∀ i, δ i ∈ Gamma0 M := fun i => gamma1_mem_gamma0_of_dvd hMN (hδ i)
+  have hLatticeAux := reciprocal_y_primitive_admissible hE hY hH hΔ hL hM hf hCurveCoeffs
+  have hUniform : ∀ τ : ℍ, uniformizedNegInverseY (W.map (Int.castRingHom ℂ)) L (eichlerIntegral a (lowerUnipotent3 N • τ)) =
       uniformizedNegInverseY (W.map (Int.castRingHom ℂ)) L (eichlerIntegral a τ) := fun τ => by
     rw [primitive_lower_unipotent_invariant hE hM hMN hf τ]
-  have hCoincidenceSet : ∀ i j, i ≠ j → ∀ ρ : SL(2, ℤ),
+  have hFinite : ∀ i j, i ≠ j → ∀ ρ : SL(2, ℤ),
       {τ : ℍ | uniformizedNegInverseY (W.map (Int.castRingHom ℂ)) L (eichlerIntegral a ((δ i * ρ) • τ)) =
         uniformizedNegInverseY (W.map (Int.castRingHom ℂ)) L (eichlerIntegral a ((δ j * ρ) • τ))}.Countable :=
-    fun i j hij ρ => reciprocal_y_coincidence_countable hE hY hM hf ha (hDeltaNonneg i) (hDeltaNonneg j)
+    fun i j hij ρ => reciprocal_y_coincidence_countable hE hY hM hf ha (hDeltaMem i) (hDeltaMem j)
       (fun h => hij (hinj i j h)) ρ
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hLogTwoNNonneg : 0 ≤ Real.log (2 * N) := Real.log_nonneg (by linarith)
-  have hAbsBound10 : C * (N : ℝ) ^ 2 * Real.log (2 * N) ≤ |C| * (N : ℝ) ^ 2 * Real.log (2 * N) := by
+  have hCLeAbs : C * (N : ℝ) ^ 2 * Real.log (2 * N) ≤ |C| * (N : ℝ) ^ 2 * Real.log (2 * N) := by
     have hpos : 0 ≤ (N : ℝ) ^ 2 * Real.log (2 * N) := by positivity
     have := mul_le_mul_of_nonneg_right (le_abs_self C) hpos
     linarith
-  by_cases hPowerBound2 : 5 ≤ N
-  · obtain ⟨w, hIntegral11, hwInvMem, hwSpec6⟩ := hLevel4 N hPowerBound2
-    obtain ⟨s, hs, hsError⟩ := hErrorCard N hN
-    have hbound := hC N w _ hN hIntegral11 hAdmissible32 (fun τ => hwInvMem _ (lower_unipotent_mem_gamma1 N) τ)
-      hPeriodInvariant (Fin t × s) (fun p => δ p.1 * p.2) ?_
+  by_cases hFiveLeN2 : 5 ≤ N
+  · obtain ⟨w, hIntegral, hwInvMem, hwSpec⟩ := hLevelBound N hFiveLeN2
+    obtain ⟨s, hs, hsSpec⟩ := hErrorCard N hN
+    have hbound := hC N w _ hN hIntegral hLatticeAux (fun τ => hwInvMem _ (lower_unipotent_mem_gamma1 N) τ)
+      hUniform (Fin t × s) (fun p => δ p.1 * p.2) ?_
     · simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_coe, Nat.cast_mul] at hbound
       have hs' : (N : ℝ) ^ 2 ≤ 8 * s.card := by exact_mod_cast hs
       have e1 : (t : ℝ) * N ^ 2 ≤ 8 * ((t : ℝ) * s.card) := by
@@ -178,28 +178,28 @@ theorem period_class_count_of_translate_bounds : PeriodClassCountOfTranslateBoun
       have ht := le_of_mul_le_mul_right key (by positivity)
       have := mul_nonneg (abs_nonneg C) hLogTwoNNonneg
       linarith
-    · rintro ⟨i, σ⟩ ⟨j, σ'⟩ hNonzero
+    · rintro ⟨i, σ⟩ ⟨j, σ'⟩ hNe
       by_cases hσ : σ = σ'
       · subst hσ
-        have hij : i ≠ j := fun h => hNonzero (by rw [h])
-        exact (hCoincidenceSet i j hij σ).mono fun τ hτ => hτ.2
+        have hij : i ≠ j := fun h => hNe (by rw [h])
+        exact (hFinite i j hij σ).mono fun τ hτ => hτ.2
       · have hρ : σ.1 * (σ'.1)⁻¹ ∉ Gamma1 N ∧ -(σ.1 * (σ'.1)⁻¹) ∉ Gamma1 N := by
           constructor
-          · exact fun h => hσ (Subtype.ext (hsError _ σ.2 _ σ'.2 (Or.inl h)))
-          · exact fun h => hσ (Subtype.ext (hsError _ σ.2 _ σ'.2 (Or.inr h)))
-        refine ((hwSpec6 _ hρ.1 hρ.2).preimage (MulAction.injective σ'.1)).mono fun τ hτ => ?_
+          · exact fun h => hσ (Subtype.ext (hsSpec _ σ.2 _ σ'.2 (Or.inl h)))
+          · exact fun h => hσ (Subtype.ext (hsSpec _ σ.2 _ σ'.2 (Or.inr h)))
+        refine ((hwSpec _ hρ.1 hρ.2).preimage (MulAction.injective σ'.1)).mono fun τ hτ => ?_
         have h1 := hτ.1
         simp only [mul_smul, hwInvMem _ (hδ i), hwInvMem _ (hδ j)] at h1
         simp only [Set.mem_preimage, Set.mem_ofPred_eq]
         rw [mul_smul, inv_smul_smul]
         exact h1
-  · have hNFourth : (N : ℝ) ≤ 4 := by exact_mod_cast (by omega : N ≤ 4)
-    have hbound := hC N _ _ hN hAdmissible32 hAdmissible32 hPeriodInvariant hPeriodInvariant (Fin t) δ ?_
+  · have hNLeFour : (N : ℝ) ≤ 4 := by exact_mod_cast (by omega : N ≤ 4)
+    have hbound := hC N _ _ hN hLatticeAux hLatticeAux hUniform hUniform (Fin t) δ ?_
     · rw [Fintype.card_fin] at hbound
       have hsq : (N : ℝ) ^ 2 ≤ 16     := by nlinarith
       have := mul_le_mul_of_nonneg_right hsq (mul_nonneg (abs_nonneg C) hLogTwoNNonneg)
       linarith
     · intro i j hij
-      exact (hCoincidenceSet i j hij 1).mono  fun τ hτ => by simpa using hτ.1
+      exact (hFinite i j hij 1).mono  fun τ hτ => by simpa using hτ.1
 
 end ArithmeticResults

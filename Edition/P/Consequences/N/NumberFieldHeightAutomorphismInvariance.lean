@@ -41,9 +41,9 @@ private lemma mul_height_alg_equiv_of_integral {ι : Type} [Finite ι] (τ : F �
   have hσ : σ ∘ y ≠ 0 :=
     fun h ↦ hy (funext fun i ↦ σ.injective (by simpa using congrFun h i))
   have h₁ : (fun i ↦ τ (y i : F)) = fun i ↦ ((σ ∘ y) i : F) := rfl
-  have hNonzero {z : ι → 𝓞 F} (hz : z ≠ 0) : (fun i ↦ (z i : F)) ≠ 0 := fun h ↦
+  have hCoeNe {z : ι → 𝓞 F} (hz : z ≠ 0) : (fun i ↦ (z i : F)) ≠ 0 := fun h ↦
     hz (funext fun i ↦ RingOfIntegers.coe_injective (by simpa using congrFun h i))
-  rw [h₁, NumberField.mulHeight_eq (hNonzero hσ), NumberField.mulHeight_eq (hNonzero hy),
+  rw [h₁, NumberField.mulHeight_eq (hCoeNe hσ), NumberField.mulHeight_eq (hCoeNe hy),
     finprod_finite_eq_inv_infinite hσ, finprod_finite_eq_inv_infinite hy, Set.range_comp, ← map_span,
     abs_norm_map_ring_equiv]
   congr 1

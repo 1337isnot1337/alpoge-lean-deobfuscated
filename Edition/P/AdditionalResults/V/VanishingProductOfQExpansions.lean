@@ -21,7 +21,7 @@ theorem HasQExpansionWithPole.exists_eq_zero_of_prod_eq_zero {ι : Type*} {s : F
   classical
   obtain ⟨Φ, hPhiDef⟩ : ∃ Φ : ι → PowerSeries ℂ,
       ∀ i, Φ i = PowerSeries.mk fun n ↦ algebraMap A ℂ (c i n) := ⟨_, fun _ ↦ rfl⟩
-  have hProdBound : ∀ τ : ℍ, HasSum (fun n ↦ PowerSeries.coeff n (∏ i ∈ s, Φ i) * qParam N τ ^ n)
+  have hProdHasSum : ∀ τ : ℍ, HasSum (fun n ↦ PowerSeries.coeff n (∏ i ∈ s, Φ i) * qParam N τ ^ n)
       (∏ i ∈ s, qParam N τ ^ β * F i τ) := by
     intro τ
     have key : ∀ t ⊆ s, HasSum (fun n ↦ PowerSeries.coeff n (∏ i ∈ t, Φ i) * qParam N τ ^ n)
@@ -37,27 +37,27 @@ theorem HasQExpansionWithPole.exists_eq_zero_of_prod_eq_zero {ι : Type*} {s : F
         have hΦ : HasSum (fun n ↦ PowerSeries.coeff n (Φ j) * qParam N τ ^ n)
             (qParam N τ ^ β * F j τ) := by
           simpa [hPhiDef] using hF j hjs τ
-        have hFun : (fun n ↦ PowerSeries.coeff n (Φ j * ∏ i ∈ t, Φ i) * qParam N τ ^ n) =
+        have hCoeffEq : (fun n ↦ PowerSeries.coeff n (Φ j * ∏ i ∈ t, Φ i) * qParam N τ ^ n) =
             fun n ↦ (∑ kl ∈ Finset.antidiagonal n, PowerSeries.coeff kl.1 (Φ j) *
               PowerSeries.coeff kl.2 (∏ i ∈ t, Φ i)) * qParam N τ ^ n := by
           funext n
           rw [PowerSeries.coeff_mul]
-        rw [hFun]
+        rw [hCoeffEq]
         exact hasSum_cauchy_product_pow (x := fun n ↦ PowerSeries.coeff n (Φ j))
           (y := fun n ↦ PowerSeries.coeff n (∏ i ∈ t, Φ i)) hΦ
           (ih fun x hx ↦ ht (Finset.mem_insert_of_mem hx))
     exact key s subset_rfl
-  have hZeroTerm : ∏ i ∈ s, Φ i = 0 := by
+  have hProdZero : ∏ i ∈ s, Φ i = 0 := by
     ext n
     simpa using q_coeff_zero_of_hasSum_zero hN
       (d := fun n ↦ PowerSeries.coeff n (∏ i ∈ s, Φ i))
-      (fun τ ↦ by simpa [Finset.prod_mul_distrib, h τ] using hProdBound τ) n
-  obtain ⟨i, hi, hΦ⟩ := Finset.prod_eq_zero_iff.mp hZeroTerm
+      (fun τ ↦ by simpa [Finset.prod_mul_distrib, h τ] using hProdHasSum τ) n
+  obtain ⟨i, hi, hΦ⟩ := Finset.prod_eq_zero_iff.mp hProdZero
   refine ⟨i, hi, funext fun τ ↦ ?_⟩
   have hc : ∀ n, algebraMap A ℂ (c i n) = 0 := fun n ↦ by
     simpa [hPhiDef] using congrArg (PowerSeries.coeff n) hΦ
   have hsum : HasSum (fun n ↦ algebraMap A ℂ (c i n) * qParam N τ ^ n) 0 := by simp [hc]
-  have hVal2 := (hF i hi τ).unique hsum
-  simpa [qParam_ne_zero] using hVal2
+  have hUnique := (hF i hi τ).unique hsum
+  simpa [qParam_ne_zero] using hUnique
 
 end ModularForm

@@ -12,21 +12,21 @@ public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial
 
 namespace LogDerivativeIntegrality2
 
-section PolynomialDecomposition
+section ValuationSubringLemmas
 variable {Ω L : Type} [Field Ω] [Field L] [Algebra Ω L] (O : ValuationSubring L)
 
 theorem valuation_algebra_map_eq_one13 (hPos22 : ∀ c : Ω, algebraMap Ω L c ∈ O) {c : Ω} (hc : c ≠ 0) :
     O.valuation (algebraMap Ω L c) = 1 := by
   have h1 : O.valuation (algebraMap Ω L c) ≤ 1 := (O.valuation_le_one_iff _).mpr (hPos22 c)
   have h2 : O.valuation (algebraMap Ω L c⁻¹) ≤ 1 := (O.valuation_le_one_iff _).mpr (hPos22 c⁻¹)
-  have hNonzero : algebraMap Ω L c ≠ 0 := (_root_.map_ne_zero _).mpr hc
+  have hcNe : algebraMap Ω L c ≠ 0 := (_root_.map_ne_zero _).mpr hc
   have hpos : 0 < O.valuation (algebraMap Ω L c) := by
-    rw [zero_lt_iff]; exact (Valuation.ne_zero_iff _).mpr hNonzero
+    rw [zero_lt_iff]; exact (Valuation.ne_zero_iff _).mpr hcNe
   rw [map_inv₀, map_inv₀, inv_le_one₀ hpos] at h2
   exact le_antisymm h1 h2
 
@@ -53,12 +53,12 @@ theorem valuation_aeval_eq_pow_nat_degree2 (hPos22 : ∀ c : Ω, algebraMap Ω L
   · conv_lhs => rw [← eraseLead_add_C_mul_X_pow p]
     have hlead : O.valuation (aeval t (C p.leadingCoeff * X ^ p.natDegree)) = O.valuation t ^ p.natDegree := by
       rw [map_mul, aeval_C, map_pow, aeval_X, map_mul, map_pow, hc, one_mul]
-    have hRest : O.valuation (aeval t p.eraseLead) < O.valuation (aeval t (C p.leadingCoeff * X ^ p.natDegree)) := by
+    have hValLt : O.valuation (aeval t p.eraseLead) < O.valuation (aeval t (C p.leadingCoeff * X ^ p.natDegree)) := by
       rw [hlead]
       calc O.valuation (aeval t p.eraseLead) ≤ O.valuation t ^ (p.natDegree - 1) :=
             valuation_aeval_le_pow O hPos22 ht.le (eraseLead_natDegree_le p)
         _ < O.valuation t ^ p.natDegree := pow_lt_pow_right₀ ht (Nat.sub_lt hpos Nat.one_pos)
-    rw [map_add, Valuation.map_add_eq_of_lt_right _ hRest, hlead]
+    rw [map_add, Valuation.map_add_eq_of_lt_right _ hValLt, hlead]
 
 theorem aeval_ne_zero_of_one_lt_valuation (hPos22 : ∀ c : Ω, algebraMap Ω L c ∈ O) {t : L} (ht : 1 < O.valuation t) {p : Polynomial Ω}
     (hp : p ≠ 0) : aeval t p ≠ 0 := by
@@ -81,10 +81,10 @@ theorem log_derivative_mem_at_pole (hPos22 : ∀ c : Ω, algebraMap Ω L c ∈ O
       _ = O.valuation t ^ p.natDegree := by
           rw [← pow_succ', Nat.sub_add_cancel hn]
 
-end PolynomialDecomposition
+end ValuationSubringLemmas
 
 
-section Differentials2
+section RatFuncExtension
 variable {Ω L : Type} [Field Ω] [Field L] [Algebra Ω L] [Algebra (RatFunc Ω) L] [IsScalarTower Ω (RatFunc Ω) L]
 
 theorem algebraMap_ratFunc_polynomial (p : Polynomial Ω) :
@@ -112,7 +112,7 @@ theorem log_derivative_ratFunc_mem (O : ValuationSubring L) (hPos22 : ∀ c : Ω
   rw [hsplit, heq]
   exact O.sub_mem (log_derivative_mem_at_pole O hPos22 δ hδ ht hnum) (log_derivative_mem_at_pole O hPos22 δ hδ ht r.denom_ne_zero)
 
-end Differentials2
+end RatFuncExtension
 
 section Extension
 variable {L M : Type} [Field L] [Field M] (ι : L →+* M) (O : ValuationSubring L) (A : ValuationSubring M)
@@ -126,9 +126,9 @@ theorem valuation_lt_one_of_comap (hA : ∀ x ∈ O, ι x ∈ A) {x : L} (hx : A
   have hinv : O.valuation x⁻¹ ≤ 1 := by rw [map_inv₀, inv_le_one₀ hpos]; exact h
   have hmem := hA _ ((O.valuation_le_one_iff _).mp hinv)
   rw [← A.valuation_le_one_iff, map_inv₀, map_inv₀] at hmem
-  have hPos4 : 0 < A.valuation (ι x) := by
+  have hValPos : 0 < A.valuation (ι x) := by
     rw [zero_lt_iff]; exact (Valuation.ne_zero_iff _).mpr ((_root_.map_ne_zero ι).mpr hx0)
-  rw [inv_le_one₀ hPos4] at hmem
+  rw [inv_le_one₀ hValPos] at hmem
   exact (not_lt.mpr hmem) hx
 
 end Extension
@@ -137,28 +137,28 @@ end LogDerivativeIntegrality2
 
 open LogDerivativeIntegrality2 in
 theorem log_derivative_integrality : LogDerivativeIntegrality2 := by
-  intro hAlg hLift2 Ω L _ _ _ _ _ _ _ δ hδ O hPos22 hinv f hf
+  intro hAlg hField Ω L _ _ _ _ _ _ _ δ hδ O hPos22 hinv f hf
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap Ω L).injective
   have : CharZero (RatFunc Ω) := charZero_of_injective_algebraMap (algebraMap Ω (RatFunc Ω)).injective
   have : CharZero (AlgebraicClosure L) :=
     charZero_of_injective_algebraMap (algebraMap L (AlgebraicClosure L)).injective
   set t := algebraMap (RatFunc Ω) L RatFunc.X with htDef
   set ι := algebraMap L (AlgebraicClosure L) with hIotaDef
-  have hPos12 : t ≠ 0 := (_root_.map_ne_zero _).mpr RatFunc.X_ne_zero
+  have htNe : t ≠ 0 := (_root_.map_ne_zero _).mpr RatFunc.X_ne_zero
   have ht : 1 < O.valuation t := by
-    have hpos : 0 < O.valuation t := by rw [zero_lt_iff]; exact (Valuation.ne_zero_iff _).mpr hPos12
+    have hpos : 0 < O.valuation t := by rw [zero_lt_iff]; exact (Valuation.ne_zero_iff _).mpr htNe
     rwa [map_inv₀, inv_lt_one₀ hpos] at hinv
   obtain ⟨A, hA', hloc⟩ := IsLocalRing.exists_factor_valuationRing (ι.comp O.subtype)
   have hA : ∀ x ∈ O, ι x ∈ A := fun x hx => hA' ⟨x, hx⟩
-  have hInvPow2 : A.valuation (ι t⁻¹) < 1 := by
+  have hValInvLt : A.valuation (ι t⁻¹) < 1 := by
     have hmem : t⁻¹ ∈ O := (O.valuation_le_one_iff _).mp hinv.le
     refine lt_of_le_of_ne ((A.valuation_le_one_iff _).mpr (hA _ hmem)) fun h1 => ?_
     have hu : IsUnit ((ι.comp O.subtype).codRestrict A.toSubring hA' ⟨t⁻¹, hmem⟩) :=
       (A.valuation_eq_one_iff _).mpr h1
     have hu' : IsUnit (⟨t⁻¹, hmem⟩ : O) := hloc.map_nonunit _ hu
     exact (ne_of_lt hinv) ((O.valuation_eq_one_iff _).mp hu')
-  obtain ⟨D, hD⟩ := hLift2 L ((t • δ).restrictScalars ℚ)
-  have hIotaAction : ∀ g : L, D (ι g) = ι (t * δ g) := fun g => hD g
+  obtain ⟨D, hD⟩ := hField L ((t • δ).restrictScalars ℚ)
+  have hDComm : ∀ g : L, D (ι g) = ι (t * δ g) := fun g => hD g
   let φ : RatFunc Ω →ₐ[ℚ] AlgebraicClosure L := (ι.comp (algebraMap (RatFunc Ω) L)).toRatAlgHom
   have hq : ∀ q : ℚ, (q : AlgebraicClosure L) ∈ A := fun q => by
     have : (q : AlgebraicClosure L) = ι (algebraMap Ω L q) := by simp
@@ -179,19 +179,19 @@ theorem log_derivative_integrality : LogDerivativeIntegrality2 := by
     refine ⟨?_, fun h => h.elim⟩
     obtain ⟨r, rfl⟩ := AlgHom.mem_fieldRange.mp (hXiAux13 g hg)
     have hφ : φ r = ι (algebraMap (RatFunc Ω) L r) := rfl
-    rw [hφ, hIotaAction, ← map_div₀, A.valuation_le_one_iff]
+    rw [hφ, hDComm, ← map_div₀, A.valuation_le_one_iff]
     exact hA _ (log_derivative_ratFunc_mem O hPos22 δ hδ ht r)
   have hf' : A.valuation (D (ι f) / ι f) ≤ 1 := (hXiSpec False D hbound).1
   rcases eq_or_ne f 0 with rfl | hfNeZero2
   · simp
   have hsplit : ι (δ f) = ι t⁻¹ * (D (ι f) / ι f) * ι f := by
-    rw [hIotaAction, ← map_div₀, ← map_mul, ← map_mul]
+    rw [hDComm, ← map_div₀, ← map_mul, ← map_mul]
     congr 1
     field_simp
   apply valuation_lt_one_of_comap ι O A hA
   rw [hsplit, map_mul, map_mul]
   calc A.valuation (ι t⁻¹) * A.valuation (D (ι f) / ι f) * A.valuation (ι f) ≤ A.valuation (ι t⁻¹) * 1 * 1 :=
         mul_le_mul' (mul_le_mul' le_rfl hf') ((A.valuation_le_one_iff _).mpr (hA _ hf))
-    _ < 1 := by rw [mul_one, mul_one]; exact hInvPow2
+    _ < 1 := by rw [mul_one, mul_one]; exact hValInvLt
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

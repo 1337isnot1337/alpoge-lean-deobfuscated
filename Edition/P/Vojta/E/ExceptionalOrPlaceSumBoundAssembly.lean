@@ -186,7 +186,7 @@ theorem exceptional_or_place_sum_bound : ExceptionalDichotomyAssembly := by
     have hXLeGlobal : X ≤ xBound := (Nat.le_self_pow (by positivity) X).trans hPowLeGlobal
     have hy : ∀ i, 𝒢'.weightedSimplex xBound L₃ ((ξ ∘ Sum.inl ∘ e) i) := fun i =>
       𝒢'.weightedSimplex_mono2 hX1 hXLeGlobal (by omega) (hU.2 _).1
-    have hSigma9 : s ≤ card σ := by simpa using Fintype.card_le_of_embedding e
+    have hsLeCard : s ≤ card σ := by simpa using Fintype.card_le_of_embedding e
     have hf := (hR F 𝒢' A xBound L₃).2.2.2.1 (Fin s) (ξ ∘ Sum.inl ∘ e) H hR1.1 (by omega) (by omega)
       (by rw [Fintype.card_fin]; exact le_two_pow_of_le2 (by omega)) hy (small_mono10 hXPowPos hPowLeGlobal le_rfl hHs)
     have hGoodAt : 𝒢'.Admissible4 A xBound (L₃ + endpointCutWeight A 1) 0 :=

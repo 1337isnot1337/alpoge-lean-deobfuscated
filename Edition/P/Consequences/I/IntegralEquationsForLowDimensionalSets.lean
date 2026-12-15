@@ -41,13 +41,12 @@ private lemma not_independent_pair_of_dim_le_one {k B : Type} [Field k] [CommRin
     rw [MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite, ringKrullDim_eq_zero_of_field, Nat.card_fin,
       zero_add] at h1
     exact h1.trans hB
-  have hStepError : Algebra.trdeg k B = s := by
-    rw [← trdeg_add_eq k (MvPolynomial (Fin s) k), trdeg_eq_zero (R := MvPolynomial (Fin s) k) (A :=
-        B), add_zero, MvPolynomial.trdeg_of_isDomain]
+  have hTrdegEqS : Algebra.trdeg k B = s := by
+    rw [← trdeg_add_eq k (MvPolynomial (Fin s) k), trdeg_eq_zero (R := MvPolynomial (Fin s) k) (A := B), add_zero, MvPolynomial.trdeg_of_isDomain]
     simp
   have h2 := hx.cardinalMk_le_trdeg
-  rw [hStepError, Cardinal.mk_fin] at h2
-  have hSqrtLe4 : 2 ≤ s := by exact_mod_cast h2
+  rw [hTrdegEqS, Cardinal.mk_fin] at h2
+  have hTwoLeS : 2 ≤ s := by exact_mod_cast h2
   have hs1 : s ≤ 1 := by exact_mod_cast hdim
   omega
 
@@ -81,17 +80,17 @@ private lemma aeval_eq_zero_of_mem_span {σ Ω : Type} [CommRing Ω] [Algebra �
 
 private lemma adjoin_pair_dependent_of_dim_le_one {m : ℕ} {I : Set (MvPolynomial (Fin m) ℚ)}
     (hdim : ringKrullDim (MvPolynomial (Fin m) ℚ ⧸ Ideal.span I) ≤ 1) {Ω : Type} [Field Ω] [CharZero Ω]
-    (u : Fin m → Ω) (hZeroTerm : ∀ F ∈ I, aeval u F = 0) {a b : Ω} (ha : a ∈ Algebra.adjoin ℚ (Set.range u))
+    (u : Fin m → Ω) (hVanish84 : ∀ F ∈ I, aeval u F = 0) {a b : Ω} (ha : a ∈ Algebra.adjoin ℚ (Set.range u))
     (hb : b ∈ Algebra.adjoin ℚ (Set.range u)) : ¬ AlgebraicIndependent ℚ ![a, b] := by
   intro hab
   rw [Algebra.adjoin_range_eq_range_aeval] at ha hb
   set φ := (aeval u : MvPolynomial (Fin m) ℚ →ₐ[ℚ] Ω)
-  have hKer : ∀ F ∈ Ideal.span I, φ.rangeRestrict.toRingHom F = 0 := by
+  have hSpanVanish : ∀ F ∈ Ideal.span I, φ.rangeRestrict.toRingHom F = 0 := by
     refine fun F hF => (Ideal.span_le (I := RingHom.ker φ.rangeRestrict.toRingHom)).mpr ?_ hF
     intro G hG
-    exact (RingHom.mem_ker).mpr (Subtype.ext (hZeroTerm G hG))
+    exact (RingHom.mem_ker).mpr (Subtype.ext (hVanish84 G hG))
   have hB : ringKrullDim φ.range ≤ 1 :=
-    (ringKrullDim_le_of_surjective _ (Ideal.Quotient.lift_surjective_of_surjective _ hKer
+    (ringKrullDim_le_of_surjective _ (Ideal.Quotient.lift_surjective_of_surjective _ hSpanVanish
       φ.rangeRestrict_surjective)).trans hdim
   have : Algebra.FiniteType ℚ φ.range := Algebra.FiniteType.of_surjective _ φ.rangeRestrict_surjective
   refine not_independent_pair_of_dim_le_one hB ![⟨a, ha⟩, ⟨b, hb⟩] (AlgebraicIndependent.of_comp φ.range.val ?_)
@@ -100,24 +99,24 @@ private lemma adjoin_pair_dependent_of_dim_le_one {m : ℕ} {I : Set (MvPolynomi
   fin_cases i <;> rfl
 
 theorem integral_system_of_dim_le_one : BoundedIntegralReduction := by
-  intro n m I hdeg hdim
+  intro n m I hI hdim
   classical
   have hle : Submodule.span ℚ I ≤ restrictTotalDegree (Fin m) ℚ n :=
-    Submodule.span_le.mpr fun F hF => (mem_restrictTotalDegree _ _ _).mpr (hdeg F hF)
+    Submodule.span_le.mpr fun F hF => (mem_restrictTotalDegree _ _ _).mpr (hI F hF)
   obtain ⟨S, hS⟩ := Submodule.FG.of_le_of_isNoetherian hle
   choose g d hd hg using fun f : MvPolynomial (Fin m) ℚ => exists_integral_multiple3 f
   have hSI : ∀ F ∈ S, F ∈ Submodule.span ℚ I := fun F hF => hS ▸ Submodule.subset_span hF
   set total : ℝ := ∑ F ∈ S, ∑ a ∈ (g F).support, |((g F).coeff a : ℝ)|
-  have hDegree : 0 ≤ total := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hTotalNonneg : 0 ≤ total := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
   refine ⟨↑(S.image g), Real.log (1 + total), Real.log_nonneg (by linarith), ?_, ?_, ?_⟩
   · intro f hf
     rw [Finset.coe_image] at hf
     obtain ⟨F, hF, rfl⟩ := hf
     refine ⟨?_, ?_⟩
-    · have hMapEq12 : (g F).totalDegree = (map (algebraMap ℤ ℚ) (g F)).totalDegree := by
+    · have hTotalDegreeMapEq : (g F).totalDegree = (map (algebraMap ℤ ℚ) (g F)).totalDegree := by
         unfold totalDegree
         rw [support_map_of_injective _ (RingHom.injective_int _)]
-      rw [hMapEq12, hg F]
+      rw [hTotalDegreeMapEq, hg F]
       exact (totalDegree_smul_le _ _).trans ((mem_restrictTotalDegree _ _ _).mp (hle (hSI F hF)))
     · rw [Real.exp_log (by linarith)]
       have := Finset.single_le_sum (f := fun F => ∑ a ∈ (g F).support, |((g F).coeff a : ℝ)|)

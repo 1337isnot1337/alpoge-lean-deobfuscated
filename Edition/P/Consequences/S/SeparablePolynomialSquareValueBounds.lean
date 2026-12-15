@@ -29,22 +29,22 @@ private theorem separable_comp_affine {K : Type*} [Field K] {g : K[X]} (hg : g.S
   have hu : IsUnit (derivative (C a + C b * X)) := by simpa using hb
   exact ((isCoprime_mul_unit_left_left hu _ _).2 h.symm).symm
 
-private theorem separable_square_bound_of_lift {G G' : ℕ → ℕ} (hG : Lift G G') (hApplication : PrimitivePowerfulValueObstruction G) :
+private theorem separable_square_bound_of_lift {G G' : ℕ → ℕ} (hG : Lift G G') (hGBound17 : PrimitivePowerfulValueObstruction G) :
     SeparableSquareValueObstruction G' := by
-  intro r hr f hFrameEstimate hfd hsq
-  have hGLePow : G r ≤ G' r := hG.le (i := 1) (by simp) (by norm_num)
-  have hrLe3 : r < G' r := (hG.1.lowerTail r).trans_le hGLePow
+  intro r hr f hF hfd hsq
+  have hGLe : G r ≤ G' r := hG.le (i := 1) (by simp) (by norm_num)
+  have hRLtG : r < G' r := (hG.1.lowerTail r).trans_le hGLe
   have hfNe : f ≠ 0 := by
     rintro rfl
     rw [natDegree_zero] at hfd
     omega
-  obtain ⟨c, s, g, hc, hs, hg, rfl⟩ := DiscriminantIdealSquareCriterion.exists_primitive_squarefree_scaling f hfNe
+  obtain ⟨c, s, g, hc, hs, hg, rfl⟩ := PolynomialGrowth3.exists_primitive_squarefree_scaling f hfNe
   have hc0 : c ≠ 0 := hc.ne_zero
   have hu : (c : ℚ) * s ^ 2 ≠ 0 := mul_ne_zero (by exact_mod_cast hc0) (pow_ne_zero _ hs)
   have hgd : g.natDegree = r := by
     rwa [natDegree_C_mul hu, natDegree_map_eq_of_injective (RingHom.injective_int _)] at hfd
-  have hgs : (g.map (Int.castRingHom ℚ)).Separable := hFrameEstimate.of_mul_right
-  have hSquare5 (n : ℕ) (hn : n < G' r) : IsSquare (c * g.eval (n : ℤ)) := by
+  have hgs : (g.map (Int.castRingHom ℚ)).Separable := hF.of_mul_right
+  have hSquareVal (n : ℕ) (hn : n < G' r) : IsSquare (c * g.eval (n : ℤ)) := by
     obtain ⟨y, hy⟩ := hsq n hn
     rw [← Rat.isSquare_intCast_iff]
     refine ⟨y / s, ?_⟩
@@ -52,21 +52,21 @@ private theorem separable_square_bound_of_lift {G G' : ℕ → ℕ} (hG : Lift G
     push_cast
     field_simp
     linear_combination hy
-  have hUpper2 : c ∣ (r.factorial : ℤ) :=
-    DiscriminantIdealSquareCriterion.squarefree_multiplier_dvd_factorial r (G' r) c g hc hg hgd.le hrLe3 hSquare5
-  refine hApplication r g c hg (by omega) hgd.le
-    (DiscriminantIdealSquareCriterion.discr_ne_zero_of_separable_map_rat g (by omega) hgs) hc0 hUpper2 fun i hi => ?_
+  have hCDvd : c ∣ (r.factorial : ℤ) :=
+    PolynomialGrowth3.squarefree_multiplier_dvd_factorial r (G' r) c g hc hg hgd.le hRLtG hSquareVal
+  refine hGBound17 r g c hg (by omega) hgd.le
+    (PolynomialGrowth3.discr_ne_zero_of_separable_map_rat g (by omega) hgs) hc0 hCDvd fun i hi => ?_
   by_cases hgi : g.eval (i : ℤ) = 0
   · exact Or.inl hgi
   · exact Or.inr (squareful_away_mul_mul
-      (DiscriminantIdealSquareCriterion.powerful_away_of_square_product c _ hgi (hSquare5 i (by omega))))
+      (PolynomialGrowth3.powerful_away_of_square_product c _ hgi (hSquareVal i (by omega))))
 
 theorem derive_square_and_cubic_bounds : SquareValueObstructionReduction := by
-  intro G G' hG hApplication
-  have hsq := separable_square_bound_of_lift hG hApplication
-  refine ⟨hsq, fun g hg hdeg a b hb hVal2 => hsq 3 (by norm_num) _ (separable_comp_affine hg a hb)
-    ?_ fun i hi => by simpa [eval_comp] using hVal2 i hi⟩
-  rw [natDegree_comp, hdeg, mul_eq_left₀ (by norm_num)]
+  intro G G' hG hGBound17
+  have hsq := separable_square_bound_of_lift hG hGBound17
+  refine ⟨hsq, fun g hg hDeg a b hb hAffine => hsq 3 (by norm_num) _ (separable_comp_affine hg a hb)
+    ?_ fun i hi => by simpa [eval_comp] using hAffine i hi⟩
+  rw [natDegree_comp, hDeg, mul_eq_left₀ (by norm_num)]
   compute_degree!
 
 end ArithmeticResults.HomogeneousMap

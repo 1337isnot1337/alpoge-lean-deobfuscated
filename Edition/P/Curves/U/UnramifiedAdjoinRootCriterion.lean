@@ -58,7 +58,7 @@ theorem formally_unramified_of_unit_derivative (g : O[X]) (h : IsUnit (AdjoinRoo
     have := congrArg (fun φ => φ (AdjoinRoot.root g)) e
     simp only [AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk] at this
     exact Ideal.Quotient.eq.mp this.symm
-  have hDistLe5 : (f₂ (AdjoinRoot.root g) - f₁ (AdjoinRoot.root g)) ^ 2 = 0 := by
+  have hDiffSqZero : (f₂ (AdjoinRoot.root g) - f₁ (AdjoinRoot.root g)) ^ 2 = 0 := by
     have := Ideal.pow_mem_pow hd 2
     rw [hI] at this
     exact Ideal.mem_bot.mp this
@@ -70,41 +70,41 @@ theorem formally_unramified_of_unit_derivative (g : O[X]) (h : IsUnit (AdjoinRoo
   have key : aeval (f₁ (AdjoinRoot.root g) +
       (f₂ (AdjoinRoot.root g) - f₁ (AdjoinRoot.root g))) g = 0 := by
     rw [add_sub_cancel, aeval_algHom_apply, AdjoinRoot.aeval_eq, AdjoinRoot.mk_self, map_zero]
-  rw [aeval_add_of_sq_eq_zero _ _ _ hDistLe5, hga, zero_add] at key
+  rw [aeval_add_of_sq_eq_zero _ _ _ hDiffSqZero, hga, zero_add] at key
   exact (sub_eq_zero.mp (hu.mul_right_eq_zero.mp key)).symm
 
 theorem unit_derivative_of_formally_unramified (g : O[X]) (H : Algebra.FormallyUnramified O (AdjoinRoot g)) :
     IsUnit (AdjoinRoot.mk g (derivative g)) := by
   let J : Ideal (AdjoinRoot g) := Ideal.span {AdjoinRoot.mk g (derivative g)}
-  let stageCost : AdjoinRoot g ⧸ J := Ideal.Quotient.mk J (AdjoinRoot.root g)
-  have hRealization : ∀ p : O[X], aeval stageCost p = Ideal.Quotient.mk J (AdjoinRoot.mk g p) := by
+  let rootClass : AdjoinRoot g ⧸ J := Ideal.Quotient.mk J (AdjoinRoot.root g)
+  have hAevalMk : ∀ p : O[X], aeval rootClass p = Ideal.Quotient.mk J (AdjoinRoot.mk g p) := by
     intro p
-    rw [show stageCost = Ideal.Quotient.mkₐ O J (AdjoinRoot.root g) from rfl, aeval_algHom_apply,
+    rw [show rootClass = Ideal.Quotient.mkₐ O J (AdjoinRoot.root g) from rfl, aeval_algHom_apply,
       AdjoinRoot.aeval_eq]
     rfl
   have hε : (DualNumber.eps : DualNumber (AdjoinRoot g ⧸ J)) ^ 2 = 0 := by
     rw [pow_two, DualNumber.eps_mul_eps]
-  have hg0 : aeval stageCost g = 0 := by rw [hRealization, AdjoinRoot.mk_self, map_zero]
-  have hg1 : aeval stageCost (derivative g) = 0 := by
-    rw [hRealization]
+  have hg0 : aeval rootClass g = 0 := by rw [hAevalMk, AdjoinRoot.mk_self, map_zero]
+  have hg1 : aeval rootClass (derivative g) = 0 := by
+    rw [hAevalMk]
     exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span rfl)
-  have h1 : aeval (algebraMap _ (DualNumber (AdjoinRoot g ⧸ J)) stageCost) g = 0 := by
+  have h1 : aeval (algebraMap _ (DualNumber (AdjoinRoot g ⧸ J)) rootClass) g = 0 := by
     rw [aeval_algebraMap_apply, hg0, map_zero]
-  have h2 : aeval (algebraMap _ (DualNumber (AdjoinRoot g ⧸ J)) stageCost + DualNumber.eps) g = 0 := by
+  have h2 : aeval (algebraMap _ (DualNumber (AdjoinRoot g ⧸ J)) rootClass + DualNumber.eps) g = 0 := by
     rw [aeval_add_of_sq_eq_zero _ _ _ hε, h1, aeval_algebraMap_apply, hg1, map_zero,
       zero_mul, add_zero]
   let I : Ideal (DualNumber (AdjoinRoot g ⧸ J)) := Ideal.span {DualNumber.eps}
   have hI : I ^ 2 = ⊥ := by
     rw [Ideal.span_singleton_pow, hε, Ideal.span_singleton_eq_bot]
-  have hFirst : eval₂ (Algebra.ofId O (DualNumber (AdjoinRoot g ⧸ J)) : O →+* _)
-      (algebraMap _ (DualNumber (AdjoinRoot g ⧸ J)) stageCost) g = 0 := by
+  have hEvalTwoEq : eval₂ (Algebra.ofId O (DualNumber (AdjoinRoot g ⧸ J)) : O →+* _)
+      (algebraMap _ (DualNumber (AdjoinRoot g ⧸ J)) rootClass) g = 0 := by
     rw [Algebra.toRingHom_ofId, ← aeval_def]
     exact h1
   have h2' : eval₂ (Algebra.ofId O (DualNumber (AdjoinRoot g ⧸ J)) : O →+* _)
-      (algebraMap _ (DualNumber (AdjoinRoot g ⧸ J)) stageCost + DualNumber.eps) g = 0 := by
+      (algebraMap _ (DualNumber (AdjoinRoot g ⧸ J)) rootClass + DualNumber.eps) g = 0 := by
     rw [Algebra.toRingHom_ofId, ← aeval_def]
     exact h2
-  have heq : AdjoinRoot.liftAlgHom g (Algebra.ofId O _) _ hFirst =
+  have heq : AdjoinRoot.liftAlgHom g (Algebra.ofId O _) _ hEvalTwoEq =
       AdjoinRoot.liftAlgHom g (Algebra.ofId O _) _ h2' := by
     apply Algebra.FormallyUnramified.comp_injective I hI
     apply AdjoinRoot.algHom_ext
@@ -114,14 +114,14 @@ theorem unit_derivative_of_formally_unramified (g : O[X]) (H : Algebra.FormallyU
   have hε0 : (DualNumber.eps : DualNumber (AdjoinRoot g ⧸ J)) = 0 := by
     have := congrArg (fun φ => φ (AdjoinRoot.root g)) heq
     simpa [AdjoinRoot.liftAlgHom_root] using this
-  have hAux2 : (1 : AdjoinRoot g ⧸ J) = 0 := by
+  have hOneEqZero : (1 : AdjoinRoot g ⧸ J) = 0 := by
     have := congrArg TrivSqZeroExt.snd hε0
     rwa [DualNumber.snd_eps, TrivSqZeroExt.snd_zero] at this
-  have hIndexJ : (1 : AdjoinRoot g) ∈ J := by
+  have hOneMemJ : (1 : AdjoinRoot g) ∈ J := by
     apply Ideal.Quotient.eq_zero_iff_mem.mp
     rw [map_one]
-    exact hAux2
-  exact Ideal.span_singleton_eq_top.mp (J.eq_top_of_isUnit_mem hIndexJ isUnit_one)
+    exact hOneEqZero
+  exact Ideal.span_singleton_eq_top.mp (J.eq_top_of_isUnit_mem hOneMemJ isUnit_one)
 
 end unramified_adjoin_root_iff_unit_discr
 

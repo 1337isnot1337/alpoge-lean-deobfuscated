@@ -25,8 +25,7 @@ private theorem card_support_le_sq_of_total_degree_le {K : Type} [CommRing K] (G
   have hle : ∀ toExponent2 ∈ G.support, ∀ k, toExponent2 k ≤ δ := fun toExponent2 hmo k =>
     ((Finsupp.le_degree k toExponent2).trans (MvPolynomial.le_totalDegree hmo)).trans hδ
   calc G.support.card ≤ (Finset.range (δ + 1) ×ˢ Finset.range (δ + 1)).card := by
-        refine Finset.card_le_card_of_injOn (fun toExponent2 => (toExponent2 0, toExponent2 1)) (fun toExponent2 hmo =>
-            ?_) (fun a _ b _ hab => ?_)
+        refine Finset.card_le_card_of_injOn (fun toExponent2 => (toExponent2 0, toExponent2 1)) (fun toExponent2 hmo => ?_) (fun a _ b _ hab => ?_)
         · simp only [Finset.coe_product, Finset.coe_range, Set.mem_prod, Set.mem_Iio]
           exact ⟨Nat.lt_succ_of_le (hle toExponent2 hmo 0), Nat.lt_succ_of_le (hle toExponent2 hmo 1)⟩
         · simp only [Prod.mk.injEq] at hab
@@ -51,8 +50,7 @@ theorem exists_plane_model_with_height_bounds : planeModelHeightTransfer := by
   have hHNonneg : 0 ≤ H := (ht_nonneg4 _).trans (hH 0)
   have hfE := one_le_field_constant3 K
   have hS : ∑ toExponent2 ∈ G.support, StatementData.ht (G.coeff toExponent2) ≤ (δ + 1) ^ 2 * H := by
-    calc ∑ toExponent2 ∈ G.support, StatementData.ht (G.coeff toExponent2) ≤ ∑ monomialIdx ∈ G.support, H :=
-        Finset.sum_le_sum fun toExponent2 _ => hH toExponent2
+    calc ∑ toExponent2 ∈ G.support, StatementData.ht (G.coeff toExponent2) ≤ ∑ monomialIdx ∈ G.support, H := Finset.sum_le_sum fun toExponent2 _ => hH toExponent2
       _ = G.support.card * H := by rw [Finset.sum_const, nsmul_eq_mul]
       _ ≤ (δ + 1) ^ 2 * H := by
         gcongr
@@ -63,7 +61,7 @@ theorem exists_plane_model_with_height_bounds : planeModelHeightTransfer := by
   have hcoeff : ∀ toExponent2, G₀.coeff toExponent2 = if toExponent2 ∈ G.support then y toExponent2 else 0 := fun toExponent2 => by
     simp only [G₀, MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial]
     rw [Finset.sum_ite_eq']
-  have hMapEq12 : G₀.map (algebraMap (𝓞 K) K) = (m : K) • G := by
+  have hMapEq : G₀.map (algebraMap (𝓞 K) K) = (m : K) • G := by
     ext toExponent2
     rw [MvPolynomial.coeff_map, hcoeff, MvPolynomial.coeff_smul, smul_eq_mul]
     split_ifs with hmo
@@ -75,13 +73,13 @@ theorem exists_plane_model_with_height_bounds : planeModelHeightTransfer := by
     · exact (hy toExponent2 hmo).2
     · simpa [NumberField.house] using hL
   have hm : (m : K) ≠ 0 := by exact_mod_cast hm0
-  obtain ⟨M, Ω, _, _, C, y', g, hgen, hPrincipalSpec, hg, hGenusAux, hPeriod⟩ :=
-    PlaneModel2.exists_model_with_coordinate_height_bound δ K i G H hδ hG hH G₀ m hm hMapEq12 L hL hCoeffLog
+  obtain ⟨M, Ω, _, _, C, y', g, hgen, hPrincipal, hg, hGenus, hPeriod⟩ :=
+    PlaneModel2.exists_model_with_coordinate_height_bound δ K i G H hδ hG hH G₀ m hm hMapEq L hL hCoeffLog
   have hsize : 5 * ((δ + 2 : ℕ) : ℝ) ^ 9 * (L + 1) ≤ ((δ + 2 : ℕ) : ℝ) ^ 16 * (H + fieldConstant2 K) := by
     have hDeltaNonneg : (0 : ℝ) ≤ δ := Nat.cast_nonneg δ
     have hq : (1 : ℝ) ≤ ((δ : ℝ) + 1) ^ 2 := by nlinarith
     have hX : 0 ≤ H + fieldConstant2 K := by linarith
-    have hLBound2 : L + 1 ≤ 3 * ((δ : ℝ) + 1) ^ 2 * (H + fieldConstant2 K) := by
+    have hLBound : L + 1 ≤ 3 * ((δ : ℝ) + 1) ^ 2 * (H + fieldConstant2 K) := by
       have h1 : ((δ : ℝ) + 1) ^ 2 * H ≤ 3 * ((δ : ℝ) + 1) ^ 2 * H := by nlinarith
       have h2 : 3 * fieldConstant2 K ≤ 3 * ((δ : ℝ) + 1) ^ 2 * fieldConstant2 K := by nlinarith
       rw [hLDef]
@@ -107,7 +105,7 @@ theorem exists_plane_model_with_height_bounds : planeModelHeightTransfer := by
       _ ≤ ((δ : ℝ) + 2) ^ 9 * ((δ : ℝ) + 2) ^ 7 * (H + fieldConstant2 K) := by gcongr
       _ = ((δ : ℝ) + 2) ^ 16 * (H + fieldConstant2 K) := by ring
   push_cast at hsize
-  have hGenAux2 : (weakenImportedModelBound hsize M).ForGenericSequence i C y' := hgen
-  exact ⟨weakenImportedModelBound hsize M, Ω, ‹_›, ‹_›, C, y', g, hGenAux2, hPrincipalSpec, hg, hGenusAux, hPeriod⟩
+  have hGen : (weakenImportedModelBound hsize M).ForGenericSequence i C y' := hgen
+  exact ⟨weakenImportedModelBound hsize M, Ω, ‹_›, ‹_›, C, y', g, hGen, hPrincipal, hg, hGenus, hPeriod⟩
 
 end ArithmeticCore.NumberFields

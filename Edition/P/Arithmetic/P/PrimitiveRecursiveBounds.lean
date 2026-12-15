@@ -50,17 +50,17 @@ theorem iterate_factorialStep (n : ℕ) : factorialStep^[n] (0, 1) = (n, n.facto
   | succ n ih => rw [Function.iterate_succ_apply', ih, factorialStep, Nat.factorial_succ]
 
 theorem primrec_factorial12 : Primrec Nat.factorial := by
-  have hStep17 : Primrec factorialStep :=
+  have hPrim2 : Primrec factorialStep :=
     Primrec.pair (Primrec.succ.comp Primrec.fst) (Primrec.nat_mul.comp (Primrec.succ.comp Primrec.fst) Primrec.snd)
   have h : Primrec fun n : ℕ => (factorialStep^[n] (0, 1)).2 :=
-    Primrec.snd.comp (Primrec.nat_iterate Primrec.id (Primrec.const (0, 1)) (hStep17.comp Primrec.snd).to₂)
+    Primrec.snd.comp (Primrec.nat_iterate Primrec.id (Primrec.const (0, 1)) (hPrim2.comp Primrec.snd).to₂)
   exact h.of_eq fun n => by rw [iterate_factorialStep]
 
 theorem computable_polynomial_bounds : ComputablePolynomialBounds := by
   refine ⟨?_, ?_, ?_⟩
-  · have hStep17 : Primrec squareStep := Primrec.nat_mul.comp Primrec.succ Primrec.id
+  · have hPrim2 : Primrec squareStep := Primrec.nat_mul.comp Primrec.succ Primrec.id
     have h : Primrec fun p : ℕ × ℕ => squareStep^[p.1] p.2 :=
-      Primrec.nat_iterate Primrec.fst Primrec.snd (hStep17.comp Primrec.snd).to₂
+      Primrec.nat_iterate Primrec.fst Primrec.snd (hPrim2.comp Primrec.snd).to₂
     exact (h.of_eq fun p => (iteratedBound_eq_iterate p.1 p.2).symm).to₂.to_comp
   · have h : Primrec fun p : ℕ × ℕ => factorCoeffBound p.1 p.2 :=
       Primrec.nat_mul.comp

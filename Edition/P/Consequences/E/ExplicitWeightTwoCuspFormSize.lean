@@ -25,7 +25,7 @@ private lemma tsum_exp_neg_mul_le {s : ℝ} (hs : 0 < s) :
   set r := exp (-s) with hr
   have hr0 : 0 ≤ r := (exp_pos _).le
   have hr1 : r < 1 := Real.exp_lt_one_iff.mpr (by linarith)
-  have hPointwise : (fun m : ℕ => ENNReal.ofReal (exp (-(s * ((m : ℝ) + 1))))) =
+  have hFunEq15 : (fun m : ℕ => ENNReal.ofReal (exp (-(s * ((m : ℝ) + 1))))) =
       fun m : ℕ => ENNReal.ofReal (r * r ^ m) := by
     funext m
     rw [hr, ← exp_nat_mul, ← exp_add]
@@ -33,25 +33,25 @@ private lemma tsum_exp_neg_mul_le {s : ℝ} (hs : 0 < s) :
     ring
   have hsum : Summable fun m : ℕ => r * r ^ m :=
     (summable_geometric_of_lt_one hr0 hr1).mul_left r
-  rw [hPointwise, ← ENNReal.ofReal_tsum_of_nonneg (fun m => by positivity) hsum]
+  rw [hFunEq15, ← ENNReal.ofReal_tsum_of_nonneg (fun m => by positivity) hsum]
   apply ENNReal.ofReal_le_ofReal
   rw [tsum_mul_left, tsum_geometric_of_lt_one hr0 hr1]
   set u := exp (-(s / 2)) with hu
   have hu0 : 0 < u := exp_pos _
-  have hRelation5 : r = u ^ 2 := by
+  have hrEq : r = u ^ 2 := by
     rw [hr, hu, ← exp_nat_mul]
     congr 1
     push_cast
     ring
-  have hSinhLower : s ≤ exp (s / 2) - u := by
+  have hsLe : s ≤ exp (s / 2) - u := by
     have h := Real.self_le_sinh_iff.2 (by linarith : (0 : ℝ) ≤ s / 2)
     rw [Real.sinh_eq] at h
     rw [hu]
     linarith
   have hinv : exp (s / 2) * u = 1 := by rw [hu, ← exp_add]; simp
   have h1 : u * s ≤ 1 - u ^ 2 := by
-    nlinarith [mul_le_mul_of_nonneg_left hSinhLower hu0.le]
-  rw [← div_eq_mul_inv, div_le_div_iff₀ (by linarith) hs, hRelation5]
+    nlinarith [mul_le_mul_of_nonneg_left hsLe hu0.le]
+  rw [← div_eq_mul_inv, div_le_div_iff₀ (by linarith) hs, hrEq]
   nlinarith [mul_le_mul_of_nonneg_left h1 hu0.le]
 
 private lemma tsum_exp_div_succ_le_log {u : ℝ} (hu : 0 < u) :
@@ -61,14 +61,14 @@ private lemma tsum_exp_div_succ_le_log {u : ℝ} (hu : 0 < u) :
   have hx0 : 0 ≤ x := (exp_pos _).le
   have hx1 : x < 1 := Real.exp_lt_one_iff.mpr (by linarith)
   have h := Real.hasSum_pow_div_log_of_abs_lt_one (show |x| < 1 by rwa [abs_of_nonneg hx0])
-  have hPointwise : (fun a : ℕ => ENNReal.ofReal (exp (-(u * ((a : ℝ) + 1))) / ((a : ℝ) + 1))) =
+  have hFunEq15 : (fun a : ℕ => ENNReal.ofReal (exp (-(u * ((a : ℝ) + 1))) / ((a : ℝ) + 1))) =
       fun a : ℕ => ENNReal.ofReal (x ^ (a + 1) / ((a : ℝ) + 1)) := by
     funext a
     rw [hx, ← exp_nat_mul]
     congr 3
     push_cast
     ring
-  rw [hPointwise, ← ENNReal.ofReal_tsum_of_nonneg (fun a => by positivity) h.summable, h.tsum_eq]
+  rw [hFunEq15, ← ENNReal.ofReal_tsum_of_nonneg (fun a => by positivity) h.summable, h.tsum_eq]
   apply ENNReal.ofReal_le_ofReal
   rw [← Real.log_inv]
   apply Real.log_le_log (inv_pos.mpr (by linarith))
@@ -104,28 +104,28 @@ private lemma divisor_sq_le_triple_divisor_sum (t : ℝ) (n : ℕ) :
       Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _), Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)⟩
   have hmem : ∀ q ∈ s, n ≠ 0 ∧ ((φ q).1 + 1) * ((φ q).2.1 + 1) * ((φ q).2.2 + 1) ∣ n := by
     intro q hq
-    obtain ⟨k1_2, k2, hLower8, hFirstTerm, -⟩ := key q hq
+    obtain ⟨kOne, hSizeLow, remainder6, hKProd, -⟩ := key q hq
     have hq' := hq
     rw [hs, Finset.mem_product, Nat.mem_divisors, Nat.mem_divisors] at hq'
     refine ⟨hn, ?_⟩
     simp only [hφ]
-    rw [Nat.sub_add_cancel k1_2, Nat.sub_add_cancel k2, Nat.sub_add_cancel hLower8, hFirstTerm]
+    rw [Nat.sub_add_cancel kOne, Nat.sub_add_cancel hSizeLow, Nat.sub_add_cancel remainder6, hKProd]
     have hl : q.1 * (q.2 / Nat.gcd q.1 q.2) = Nat.lcm q.1 q.2 := by
       rw [Nat.lcm, Nat.mul_div_assoc _ (Nat.gcd_dvd_right _ _)]
     rw [hl]
     exact Nat.lcm_dvd hq'.1.1 hq'.2.1
   have hinj : Set.InjOn φ s := by
     intro q hq q' hq' h
-    obtain ⟨k1_2, k2, hLower8, hFirstTerm, hMulLe18⟩ := key q hq
-    obtain ⟨k1', hSizeLower2, remainderTerm2, hKProdBound, hMulLe6⟩ := key q' hq'
+    obtain ⟨kOne, hSizeLow, remainder6, hKProd, hMulLe2⟩ := key q hq
+    obtain ⟨k1', hIntertwine, hRemainder, hKProdBound, hMulLe⟩ := key q' hq'
     simp only [hφ, Prod.mk.injEq] at h
-    obtain ⟨e1, e2, e3⟩ := h
+    obtain ⟨e1, e2, hSumEq⟩ := h
     have g1 : Nat.gcd q.1 q.2 = Nat.gcd q'.1 q'.2 := by omega
     have g2 : q.1 / Nat.gcd q.1 q.2 = q'.1 / Nat.gcd q'.1 q'.2 := by omega
-    have hComp10 : q.2 / Nat.gcd q.1 q.2 = q'.2 / Nat.gcd q'.1 q'.2 := by omega
+    have hDivEq : q.2 / Nat.gcd q.1 q.2 = q'.2 / Nat.gcd q'.1 q'.2 := by omega
     refine Prod.ext ?_ ?_
-    · rw [← hFirstTerm, ← hKProdBound, g2, g1]
-    · rw [← hMulLe18, ← hMulLe6, hComp10, g1]
+    · rw [← hKProd, ← hKProdBound, g2, g1]
+    · rw [← hMulLe2, ← hMulLe, hDivEq, g1]
   calc ENNReal.ofReal ((n.divisors.card : ℝ) ^ 2 * exp (-(t * n)))
       = ∑ q ∈ s, ENNReal.ofReal (exp (-(t * n))) := by
         rw [Finset.sum_const, hs, Finset.card_product, nsmul_eq_mul,
@@ -158,22 +158,22 @@ private lemma tsum_exp_multiples_triple_le {t : ℝ} (ht : 0 < t) (p : ℕ × �
           (ENNReal.ofReal (exp (-(t / 6 * ((p.2.1 : ℝ) + 1))) / ((p.2.1 : ℝ) + 1)) *
             ENNReal.ofReal (exp (-(t / 6 * ((p.2.2 : ℝ) + 1))) / ((p.2.2 : ℝ) + 1)))) := by
   set q := (p.1 + 1) * (p.2.1 + 1) * (p.2.2 + 1) with hq
-  have hqPos2 : 0 < q := by positivity
+  have hqPos : 0 < q := by positivity
   set F : ℕ → ℝ≥0∞ := fun n => if n ≠ 0 ∧ q ∣ n then ENNReal.ofReal (exp (-(t * n))) else 0
     with hF
   have hinj : Function.Injective fun m : ℕ => q * (m + 1) := by
     intro m m' h
-    have := Nat.eq_of_mul_eq_mul_left hqPos2 h
+    have := Nat.eq_of_mul_eq_mul_left hqPos h
     omega
   have hsupp : Function.support F ⊆ Set.range fun m : ℕ => q * (m + 1) := by
     intro n hn
     rw [Function.mem_support, hF] at hn
     by_cases h : n ≠ 0 ∧ q ∣ n
     · obtain ⟨k, hk⟩ := h.2
-      have hkReal : k ≠ 0 := by rintro rfl; exact h.1 (by simpa using hk)
+      have hkPos22 : k ≠ 0 := by rintro rfl; exact h.1 (by simpa using hk)
       refine ⟨k - 1, ?_⟩
       change q * (k - 1 + 1) = n
-      rw [hk, Nat.sub_add_cancel (Nat.pos_of_ne_zero hkReal)]
+      rw [hk, Nat.sub_add_cancel (Nat.pos_of_ne_zero hkPos22)]
     · simp [h] at hn
   have hA : (0 : ℝ) < (p.1 : ℝ) + 1 := by positivity
   have hB : (0 : ℝ) < (p.2.1 : ℝ) + 1 := by positivity
@@ -181,7 +181,7 @@ private lemma tsum_exp_multiples_triple_le {t : ℝ} (ht : 0 < t) (p : ℕ × �
   set A : ℝ := (p.1 : ℝ) + 1
   set B : ℝ := (p.2.1 : ℝ) + 1
   set C : ℝ := (p.2.2 : ℝ) + 1
-  have hQPos3 : (q : ℝ) = A * B * C := by rw [hq]; push_cast; ring
+  have hqEq : (q : ℝ) = A * B * C := by rw [hq]; push_cast; ring
   have hs : 0 < t * (A * B * C) := by positivity
   calc ∑' n : ℕ, F n = ∑' m : ℕ, F (q * (m + 1)) := (hinj.tsum_eq hsupp).symm
     _ = ∑' m : ℕ, ENNReal.ofReal (exp (-(t * (A * B * C) * ((m : ℝ) + 1)))) := by
@@ -192,7 +192,7 @@ private lemma tsum_exp_multiples_triple_le {t : ℝ} (ht : 0 < t) (p : ℕ × �
         split_ifs
         congr 3
         push_cast
-        rw [hQPos3]
+        rw [hqEq]
         ring
     _ ≤ ENNReal.ofReal (exp (-(t * (A * B * C) / 2)) / (t * (A * B * C))) := tsum_exp_neg_mul_le hs
     _ ≤ ENNReal.ofReal (1 / t * (exp (-(t / 6 * A)) / A *
@@ -208,7 +208,7 @@ private lemma tsum_exp_multiples_triple_le {t : ℝ} (ht : 0 < t) (p : ℕ × �
         apply exp_le_exp.2
         have hA1 : 1 ≤ A := by simp only [A]; linarith [(p.1.cast_nonneg : (0 : ℝ) ≤ p.1)]
         have hB1 : 1 ≤ B := by simp only [B]; linarith [(p.2.1.cast_nonneg : (0 : ℝ) ≤ p.2.1)]
-        have hOneLe2 : 1 ≤ C := by simp only [C]; linarith [(p.2.2.cast_nonneg : (0 : ℝ) ≤ p.2.2)]
+        have hCGeOne : 1 ≤ C := by simp only [C]; linarith [(p.2.2.cast_nonneg : (0 : ℝ) ≤ p.2.2)]
         have hBC : 1 ≤ B * C := by nlinarith
         have hAC : 1 ≤ A * C := by nlinarith
         have hAB : 1 ≤ A * B := by nlinarith
@@ -228,7 +228,7 @@ private lemma tsum_divisor_sq_exp_le {t : ℝ} (ht : 0 < t) :
   have hL : ∑' a, g a ≤ ENNReal.ofReal (log (1 + 6 / t)) := by
     have h := tsum_exp_div_succ_le_log (u := t / 6) (by positivity)
     rwa [show 1 / (t / 6) = 6 / t by field_simp] at h
-  have hlog : 0 ≤ log (1 + 6 / t) := Real.log_nonneg (by linarith [show 0 < 6 / t by positivity])
+  have hLogNonneg2 : 0 ≤ log (1 + 6 / t) := Real.log_nonneg (by linarith [show 0 < 6 / t by positivity])
   calc ∑' n : ℕ, ENNReal.ofReal ((n.divisors.card : ℝ) ^ 2 * exp (-(t * n)))
       ≤ ∑' n : ℕ, ∑' p : ℕ × ℕ × ℕ,
           (if n ≠ 0 ∧ (p.1 + 1) * (p.2.1 + 1) * (p.2.2 + 1) ∣ n then
@@ -246,7 +246,7 @@ private lemma tsum_divisor_sq_exp_le {t : ℝ} (ht : 0 < t) :
           (ENNReal.ofReal (log (1 + 6 / t)) * ENNReal.ofReal (log (1 + 6 / t)))) := by
         gcongr
     _ = ENNReal.ofReal (log (1 + 6 / t) ^ 3 / t) := by
-        rw [← ENNReal.ofReal_mul hlog, ← ENNReal.ofReal_mul hlog,
+        rw [← ENNReal.ofReal_mul hLogNonneg2, ← ENNReal.ofReal_mul hLogNonneg2,
           ← ENNReal.ofReal_mul (by positivity)]
         congr 1
         ring
@@ -330,13 +330,13 @@ private lemma fourier_term_le_divisor_sq_exp {Y : ℝ} {k : ℕ} {a : ℤ}
       1 / (4 * π) * ((k.divisors.card : ℝ) ^ 2 * exp (-(4 * π * Y * k))) := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · simp
-  have hkReal : (0 : ℝ) < k := by exact_mod_cast hk
+  have hkPos22 : (0 : ℝ) < k := by exact_mod_cast hk
   have ha : ‖(a : ℂ)‖ ^ 2 ≤ (k.divisors.card : ℝ) ^ 2 * k := by
     have hnorm : ‖(a : ℂ)‖ = |(a : ℝ)| := by simp
     rw [hnorm]
     calc |(a : ℝ)| ^ 2 ≤ ((k.divisors.card : ℝ) * √k) ^ 2 :=
           pow_le_pow_left₀ (abs_nonneg _) hR 2
-      _ = (k.divisors.card : ℝ) ^ 2 * k := by rw [mul_pow, sq_sqrt hkReal.le]
+      _ = (k.divisors.card : ℝ) ^ 2 * k := by rw [mul_pow, sq_sqrt hkPos22.le]
   have he : exp (-4 * π * k * Y / 1) = exp (-(4 * π * Y * k)) := by congr 1; ring
   rw [he, one_pow, one_mul, div_le_iff₀ (by positivity)]
   have hE : 0 ≤ exp (-(4 * π * Y * k)) := (exp_pos _).le
@@ -355,7 +355,7 @@ private lemma cusp_form_strip_integral_le {M : ℕ} {f : CuspForm (Gamma0 M) 2} 
     · exact AddSubgroup.mem_zmultiples 1
     · rw [Gamma0_mem]
       simp [ModularGroup.T]
-  have hNonneg6 : ((a 0 : ℤ) : ℂ) = 0 := by
+  have hA0Zero : ((a 0 : ℤ) : ℂ) = 0 := by
     rw [← hf 0]
     exact CuspFormClass.qExpansion_coeff_zero f one_pos hΓ
   have : Fact (IsCusp OnePoint.infty (Gamma0 M : Subgroup (GL (Fin 2) ℝ))) :=
@@ -365,8 +365,8 @@ private lemma cusp_form_strip_integral_le {M : ℕ} {f : CuspForm (Gamma0 M) 2} 
     intro τ
     convert ModularForm.hasSum_qExpansion f one_pos hΓ τ using 3 with k
     exact (hf k).symm
-  obtain ⟨hMass, -⟩ := qexp_strip_integral_eq_tsum f 1 Y (fun k => (a k : ℂ)) one_pos hY hNonneg6 hsum
-  rw [hMass]
+  obtain ⟨hIntegralEq, -⟩ := qexp_strip_integral_eq_tsum f 1 Y (fun k => (a k : ℂ)) one_pos hY hA0Zero hsum
+  rw [hIntegralEq]
   have ht : 0 < 4 * π * Y := by positivity
   calc ∑' k : ℕ, ENNReal.ofReal ((1 : ℝ) ^ 2 * ‖((a k : ℤ) : ℂ)‖ ^ 2 *
         exp (-4 * π * k * Y / 1) / (4 * π * k))
@@ -389,36 +389,36 @@ private lemma strip_bound_le_inv_succ_sq {M : ℕ} (hM : 1 ≤ M) (k : ℕ) :
       (4 * π * (((k : ℝ) + 1) ^ 2 / (8 * (M : ℝ) ^ 3))))
       ≤ 27 * (M : ℝ) ^ 3 * (1 + log M) ^ 3 / (2 * π ^ 2) * (1 / ((k : ℝ) + 1) ^ 2) := by
   have hMr : (1 : ℝ) ≤ M := by exact_mod_cast hM
-  have hMBound : (0 : ℝ) < M := by linarith
+  have hMPos20 : (0 : ℝ) < M := by linarith
   have hpi := pi_gt_three
   set u : ℝ := ((k : ℝ) + 1) ^ 2 with hu
   have hu1 : 1 ≤ u := one_le_pow₀ (by linarith [k.cast_nonneg (α := ℝ)])
   set t : ℝ := 4 * π * (u / (8 * (M : ℝ) ^ 3)) with ht
-  have hPos12 : 0 < t := by positivity
+  have htPos : 0 < t := by positivity
   have hM3 : (1 : ℝ) ≤ (M : ℝ) ^ 3 := one_le_pow₀ hMr
-  have h6 : 6 / t ≤ 4 * (M : ℝ) ^ 3 := by
-    rw [div_le_iff₀ hPos12, ht]
+  have hSixDivLe : 6 / t ≤ 4 * (M : ℝ) ^ 3 := by
+    rw [div_le_iff₀ htPos, ht]
     have : 3 ≤ π * u := by nlinarith
     have e : 4 * (M : ℝ) ^ 3 * (4 * π * (u / (8 * (M : ℝ) ^ 3))) = 2 * (π * u) := by
       field_simp
       ring
     rw [e]
     linarith
-  have hScaleSixty : 0 < 6 / t := div_pos (by norm_num) hPos12
-  have hLBound : 0 ≤ log (1 + 6 / t) := log_nonneg (by linarith)
+  have hSixDivPos : 0 < 6 / t := div_pos (by norm_num) htPos
+  have hLogNonneg : 0 ≤ log (1 + 6 / t) := log_nonneg (by linarith)
   have hL : log (1 + 6 / t) ≤ 3 * (1 + log M) := by
     calc log (1 + 6 / t) ≤ log (1 + 4 * (M : ℝ) ^ 3) := log_le_log (by linarith) (by linarith)
       _ ≤ 3 * (1 + log M) := by
           rw [log_le_iff_le_exp (by positivity),
             show (3 : ℝ) * (1 + log M) = ((3 : ℕ) : ℝ) * (1 + log M) by norm_num,
-            Real.exp_nat_mul, Real.exp_add, Real.exp_log hMBound]
+            Real.exp_nat_mul, Real.exp_add, Real.exp_log hMPos20]
           have he : 5 ≤ exp 1 ^ 3 :=
             calc (5 : ℝ) ≤ 2.7182818283 ^ 3 := by norm_num
               _ ≤ exp 1 ^ 3 := pow_le_pow_left₀ (by norm_num) Real.exp_one_gt_d9.le 3
           have e : (exp 1 * (M : ℝ)) ^ 3 = exp 1 ^ 3 * (M : ℝ) ^ 3 := by ring
           rw [e]
           nlinarith
-  have hCubeLower : log (1 + 6 / t) ^ 3 ≤ (3 * (1 + log M)) ^ 3 := pow_le_pow_left₀ hLBound hL 3
+  have hLogCubeLe : log (1 + 6 / t) ^ 3 ≤ (3 * (1 + log M)) ^ 3 := pow_le_pow_left₀ hLogNonneg hL 3
   have hinv : 1 / (4 * π) * (1 / t) = (M : ℝ) ^ 3 / (2 * π ^ 2) * (1 / u) := by
     rw [ht]
     field_simp
@@ -431,15 +431,15 @@ private lemma strip_bound_le_inv_succ_sq {M : ℕ} (hM : 1 ≤ M) (k : ℕ) :
 theorem cusp_form_size_bound : CuspFormSizeBound := by
   intro M f a hM hf hR
   have hMr : (1 : ℝ) ≤ M := by exact_mod_cast hM
-  have hMBound : (0 : ℝ) < M := by linarith
+  have hMPos20 : (0 : ℝ) < M := by linarith
   have hpi := pi_gt_three
-  have hLogM2 : 0 ≤ log M := log_nonneg hMr
+  have hLogMNonneg : 0 ≤ log M := log_nonneg hMr
   set c : ℝ := 27 * (M : ℝ) ^ 3 * (1 + log M) ^ 3 / (2 * π ^ 2) with hc
   have hc0 : 0 ≤ c := by positivity
   set Z : ℝ := ∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 2 with hDataZ
   have hZ2 : Z ≤ 2 := tsum_inv_succ_sq_le_two
   set T := ∑' k : ℕ, squareNormIntegral f (truncatedVerticalStrip 1 (((k : ℝ) + 1) ^ 2 / (8 * (M : ℝ) ^ 3))) with hT
-  have hTLe3 : T ≤ ENNReal.ofReal (c * 2) := by
+  have hTLe : T ≤ ENNReal.ofReal (c * 2) := by
     calc T ≤ ∑' k : ℕ, ENNReal.ofReal (c * (1 / ((k : ℝ) + 1) ^ 2)) := by
           refine ENNReal.tsum_le_tsum fun k => ?_
           refine (cusp_form_strip_integral_le hf hR (by positivity)).trans (ENNReal.ofReal_le_ofReal ?_)
@@ -451,8 +451,8 @@ theorem cusp_form_size_bound : CuspFormSizeBound := by
   set p := peterssonNormSquared f with hp
   rcases le_or_gt p 0 with hp0 | hp0
   · exact hp0.trans (by positivity)
-  have hTailContraction := (integral_bound_of_error_absorption qexp_strip_integral_eq_tsum weight_two_slash_integral_image M f hM).2
-  have hUnfoldBound := fundamental_domain_unfolding exists_many_short_congruent_vectors (strip_integral_comparison weight_two_slash_integral_image) M f hM
+  have hUnfold := (integral_bound_of_error_absorption qexp_strip_integral_eq_tsum weight_two_slash_integral_image M f hM).2
+  have hFundDomain := fundamental_domain_unfolding exists_many_short_congruent_vectors (strip_integral_comparison weight_two_slash_integral_image) M f hM
   have h3 : ((M.totient * (2 * M) : ℕ) : ℝ≥0∞) * ENNReal.ofReal p ≤
       4 * ENNReal.ofReal (c * 2) := by
     calc ((M.totient * (2 * M) : ℕ) : ℝ≥0∞) * ENNReal.ofReal p
@@ -477,23 +477,23 @@ theorem cusp_form_size_bound : CuspFormSizeBound := by
     rw [e, e2] at h3
     exact le_of_mul_le_mul_left h3 (by positivity)
   have hLogTwo := Real.log_two_gt_d9
-  have hLogTwo3 : 0 < log 2 := by linarith
+  have hLog2Pos : 0 < log 2 := by linarith
   have hq : 1 + log M / log 2 ≤ (1 + log M) * (1443 / 1000) := by
     have : log M / log 2 ≤ log M * (1443 / 1000) := by
-      rw [div_le_iff₀ hLogTwo3]; nlinarith
+      rw [div_le_iff₀ hLog2Pos]; nlinarith
     nlinarith
-  have hUpperBound := le_totient_mul_log_bound hM
+  have hPBound := le_totient_mul_log_bound hM
   have key : (M : ℝ) * p ≤ (M : ℝ) * (10 * M * (1 + log M) ^ 4) := by
     calc (M : ℝ) * p ≤ (M.totient * (1 + log M / log 2)) * p :=
-          mul_le_mul_of_nonneg_right hUpperBound hp0.le
+          mul_le_mul_of_nonneg_right hPBound hp0.le
       _ = (1 + log M / log 2) * ((M.totient : ℝ) * p) := by ring
       _ ≤ ((1 + log M) * (1443 / 1000)) * (54 * (M : ℝ) ^ 2 * (1 + log M) ^ 3 / π ^ 2) := by
           gcongr
       _ ≤ (M : ℝ) * (10 * M * (1 + log M) ^ 4) := by
           rw [mul_div_assoc', div_le_iff₀ (by positivity)]
           have h1 : 0 ≤ (M : ℝ) ^ 2 * (1 + log M) ^ 4 := by positivity
-          have hPiSq2 : 9 ≤ π ^ 2 := by nlinarith
-          nlinarith [mul_le_mul_of_nonneg_left hPiSq2 h1]
-  exact le_of_mul_le_mul_left key hMBound
+          have hPiSqGe : 9 ≤ π ^ 2 := by nlinarith
+          nlinarith [mul_le_mul_of_nonneg_left hPiSqGe h1]
+  exact le_of_mul_le_mul_left key hMPos20
 
 end ArithmeticResults

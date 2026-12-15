@@ -13,7 +13,7 @@ public import Mathlib.RingTheory.Localization.AsSubring
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 namespace LocalTraceDualCriterion
 open Polynomial IntermediateField
 
@@ -43,10 +43,10 @@ theorem valuation_eq_one_of_unit (hP : Irreducible P) (O : ValuationSubring K) (
       ((O.valuation_le_one_iff _).mpr (aeval_mem k t O hO.1 hO.2.1 u))) hO.2.2
   have h2 : O.valuation (aeval t v * aeval t b) = 1 := by
     rw [h1, Valuation.map_one_sub_of_lt _ hlt]
-  have hWitness := (O.valuation_le_one_iff _).mpr (aeval_mem k t O hO.1 hO.2.1 v)
+  have hValLeOne := (O.valuation_le_one_iff _).mpr (aeval_mem k t O hO.1 hO.2.1 v)
   have hb' := (O.valuation_le_one_iff _).mpr (aeval_mem k t O hO.1 hO.2.1 b)
   rw [map_mul] at h2
-  exact le_antisymm hb' (h2 ▸ mul_le_of_le_one_left' hWitness)
+  exact le_antisymm hb' (h2 ▸ mul_le_of_le_one_left' hValLeOne)
 
 theorem mem_of_isIntegral4 (R : Type*) [CommRing R] [Algebra R K] (O : ValuationSubring K)
     (hR : ∀ r, algebraMap R K r ∈ O) {x : K} (hx : IsIntegral R x) : x ∈ O := by
@@ -129,9 +129,9 @@ theorem local_ring_mem_valuation_subring (O : ValuationSubring K) (hO : TowerMat
 
 theorem lies_over_of_local_ring_and_lt_one (V : ValuationSubring K) (hA : ∀ a : localRing2 k t P, ((a : k⟮t⟯) : K) ∈ V)
     (hlt : V.valuation (aeval t P) < 1) : TowerMatchesFrame k K t P V := by
-  have hPolyBound4 : ∀ a : k[X], aeval t a ∈ V := fun a => by
+  have hAevalMem11 : ∀ a : k[X], aeval t a ∈ V := fun a => by
     simpa [coe_polynomial_algebra_map] using hA (algebraMap k[X] _ a)
-  exact ⟨fun c => by simpa using hPolyBound4 (C c), by simpa using hPolyBound4 X, hlt⟩
+  exact ⟨fun c => by simpa using hAevalMem11 (C c), by simpa using hAevalMem11 X, hlt⟩
 
 
 variable [FiniteDimensional k⟮t⟯ K]
@@ -140,17 +140,17 @@ theorem mem_prime_lattice_iff_integral (x : K) : x ∈ zeroLocusIntegralRing k K
   refine ⟨fun hx => ?_, fun hint O hO => mem_of_isIntegral4 _ O (local_ring_mem_valuation_subring k t P O hO) hint⟩
   by_contra hint
   have hxB : x ∉ (integralClosure (localRing2 k t P) K).toSubring := hint
-  obtain ⟨V, hBRel2, hxV⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn hxB
+  obtain ⟨V, hIntClosureLe, hxV⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn hxB
   have hA : ∀ a : localRing2 k t P, ((a : k⟮t⟯) : K) ∈ V := fun a =>
-    hBRel2 ((integralClosure (localRing2 k t P) K).algebraMap_mem a)
-  have hPolyBound4 : ∀ a : k[X], aeval t a ∈ V := fun a => by
+    hIntClosureLe ((integralClosure (localRing2 k t P) K).algebraMap_mem a)
+  have hAevalMem11 : ∀ a : k[X], aeval t a ∈ V := fun a => by
     simpa [coe_polynomial_algebra_map] using hA (algebraMap k[X] _ a)
-  have hk : ContainsConstants k K V := fun c => by simpa using hPolyBound4 (C c)
-  have htV : t ∈ V := by simpa using hPolyBound4 X
+  have hk : ContainsConstants k K V := fun c => by simpa using hAevalMem11 (C c)
+  have htV : t ∈ V := by simpa using hAevalMem11 X
   refine hxV (hx V ⟨hk, htV, ?_⟩)
   by_contra hlt
   have h1 : V.valuation (aeval t P) = 1 :=
-    le_antisymm ((V.valuation_le_one_iff _).mpr (hPolyBound4 P)) (not_lt.mp hlt)
+    le_antisymm ((V.valuation_le_one_iff _).mpr (hAevalMem11 P)) (not_lt.mp hlt)
   refine hxV (mem_of_isIntegral4 k⟮t⟯ V (fun e => ?_) (IsIntegral.of_finite k⟮t⟯ x))
   obtain ⟨r, s, hrs⟩ := (mem_adjoin_simple_iff (F := k) (α := t) (e : K)).mp e.2
   change (e : K) ∈ V
@@ -193,9 +193,9 @@ namespace LocalTraceDualCriterion
 open UniqueFactorizationMonoid
 variable {R : Type*} [CommRing R] [IsDedekindDomain R] [DecidableEq (Ideal R)]
 
-theorem prime_pow_dvd_iff_le_factor_count {Q I : Ideal R} [hQ : Q.IsPrime] (hQNonneg : Q ≠ ⊥) (hI : I ≠ ⊥) (n : ℕ) :
+theorem prime_pow_dvd_iff_le_factor_count {Q I : Ideal R} [hQ : Q.IsPrime] (hQNeBot7 : Q ≠ ⊥) (hI : I ≠ ⊥) (n : ℕ) :
     Q ^ n ∣ I ↔ n ≤ Multiset.count Q (normalizedFactors I) := by
-  have hirr : Irreducible Q := (Ideal.prime_of_isPrime hQNonneg hQ).irreducible
+  have hirr : Irreducible Q := (Ideal.prime_of_isPrime hQNeBot7 hQ).irreducible
   rw [pow_dvd_iff_le_emultiplicity, emultiplicity_eq_count_normalizedFactors hirr hI, normalize_eq,
     Nat.cast_le]
 
@@ -214,11 +214,11 @@ theorem ideal_eq_of_prime_factor_counts {I J : Ideal R} (hI : I ≠ ⊥) (hIndex
     (hf ▸ prod_normalizedFactors hIndexJ))
 
 omit [DecidableEq (Ideal R)] in
-theorem prime_sq_not_dvd_radical {Q I : Ideal R} [hQ : Q.IsPrime] (hQNonneg : Q ≠ ⊥) (hI : I ≠ ⊥) :
+theorem prime_sq_not_dvd_radical {Q I : Ideal R} [hQ : Q.IsPrime] (hQNeBot7 : Q ≠ ⊥) (hI : I ≠ ⊥) :
     ¬ Q ^ 2 ∣ I.radical := by
   rintro ⟨C, hC⟩
   have hR : I.radical ≠ ⊥ := fun h => hI (le_bot_iff.mp (h ▸ Ideal.le_radical))
-  have hCNonneg : C ≠ ⊥ := by rintro rfl; exact hR (by rw [hC, Ideal.mul_bot])
+  have hCNeBot : C ≠ ⊥ := by rintro rfl; exact hR (by rw [hC, Ideal.mul_bot])
   have hle : Q * C ≤ I.radical := by
     intro x hx
     have hx2 : x ^ 2 ∈ I.radical := by
@@ -229,9 +229,9 @@ theorem prime_sq_not_dvd_radical {Q I : Ideal R} [hQ : Q.IsPrime] (hQNonneg : Q 
     have hx' : x ∈ I.radical.radical := ⟨2, hx2⟩
     rwa [Ideal.radical_idem] at hx'
   rw [hC, ← Ideal.dvd_iff_le, pow_two, mul_assoc] at hle
-  have hQCAux : Q * C ≠ 0 := mul_ne_zero (by simpa using hQNonneg) (by simpa using hCNonneg)
+  have hQCNeZero : Q * C ≠ 0 := mul_ne_zero (by simpa using hQNeBot7) (by simpa using hCNeBot)
   have h1 : Q * (Q * C) ∣ 1 * (Q * C) := by rwa [one_mul]
-  exact hQ.ne_top (Ideal.isUnit_iff.mp (isUnit_of_dvd_one ((mul_dvd_mul_iff_right hQCAux).mp h1)))
+  exact hQ.ne_top (Ideal.isUnit_iff.mp (isUnit_of_dvd_one ((mul_dvd_mul_iff_right hQCNeZero).mp h1)))
 
 end LocalTraceDualCriterion
 end Dedekind
@@ -267,10 +267,10 @@ theorem map_maximal_ideal_eq_span_prime :
 theorem map_maximal_ideal_le_nonzero_prime (Q : Ideal (integralClosure (localRing2 k t P) K)) [Q.IsPrime] (hQ : Q ≠ ⊥) :
     (maximalIdeal (localRing2 k t P)).map (algebraMap (localRing2 k t P) _) ≤ Q := by
   rw [Ideal.map_le_iff_le_comap]
-  have hNonzero : Q.comap (algebraMap (localRing2 k t P) (integralClosure (localRing2 k t P) K)) ≠ ⊥ :=
+  have hComapNeBot : Q.comap (algebraMap (localRing2 k t P) (integralClosure (localRing2 k t P) K)) ≠ ⊥ :=
     Ideal.IsIntegral.under_ne_bot (localRing2 k t P) hQ
   have : (Q.comap (algebraMap (localRing2 k t P) (integralClosure (localRing2 k t P) K))).IsMaximal :=
-    Ideal.IsPrime.isMaximal inferInstance hNonzero
+    Ideal.IsPrime.isMaximal inferInstance hComapNeBot
   exact (IsLocalRing.eq_maximalIdeal this).ge
 
 variable [FiniteDimensional k⟮t⟯ K] [CharZero k]
@@ -299,29 +299,29 @@ theorem different_mul_radical_eq_map (hT : DifferentExponentLtRamification) :
     exact prime_in_integral_closure_ne_zero k t P
   have hD : D ≠ ⊥ := different_ideal_ne_bot k t P
   have hR : I.radical ≠ ⊥ := fun h => hI (le_bot_iff.mp (h ▸ Ideal.le_radical))
-  have hDAux8 : D * I.radical ≠ ⊥ := by
+  have hDRadNeBot : D * I.radical ≠ ⊥ := by
     rw [Ne, Ideal.mul_eq_bot]
     tauto
-  refine ideal_eq_of_prime_factor_counts hDAux8 hI fun Q hQ hQNonneg => ?_
+  refine ideal_eq_of_prime_factor_counts hDRadNeBot hI fun Q hQ hQNeBot7 => ?_
   rw [normalizedFactors_mul hD hR, Multiset.count_add]
-  have hIQ2 : I ≤ Q := map_maximal_ideal_le_nonzero_prime k t P Q hQNonneg
+  have hILeQ : I ≤ Q := map_maximal_ideal_le_nonzero_prime k t P Q hQNeBot7
   set e := Multiset.count Q (normalizedFactors I)
-  have he1 : 1 ≤ e := (prime_pow_dvd_iff_le_factor_count hQNonneg hI 1).mp (by rw [pow_one]; exact Ideal.dvd_iff_le.mpr hIQ2)
-  have hdvd : Q ^ e ∣ I := (prime_pow_dvd_iff_le_factor_count hQNonneg hI e).mpr le_rfl
-  have hNotDvd2 : ¬ Q ^ (e + 1) ∣ I := fun h => by
-    have := (prime_pow_dvd_iff_le_factor_count hQNonneg hI _).mp h
+  have he1 : 1 ≤ e := (prime_pow_dvd_iff_le_factor_count hQNeBot7 hI 1).mp (by rw [pow_one]; exact Ideal.dvd_iff_le.mpr hILeQ)
+  have hdvd : Q ^ e ∣ I := (prime_pow_dvd_iff_le_factor_count hQNeBot7 hI e).mpr le_rfl
+  have hNotDvd : ¬ Q ^ (e + 1) ∣ I := fun h => by
+    have := (prime_pow_dvd_iff_le_factor_count hQNeBot7 hI _).mp h
     omega
   have hD1 : e - 1 ≤ Multiset.count Q (normalizedFactors D) :=
-    (prime_pow_dvd_iff_le_factor_count hQNonneg hD _).mp (pow_sub_one_dvd_differentIdeal_aux (localRing2 k t P) k⟮t⟯ K Q
+    (prime_pow_dvd_iff_le_factor_count hQNeBot7 hD _).mp (pow_sub_one_dvd_differentIdeal_aux (localRing2 k t P) k⟮t⟯ K Q
       (by omega) hp hdvd)
-  have hBoundD : Multiset.count Q (normalizedFactors D) < e := by
+  have hCountD : Multiset.count Q (normalizedFactors D) < e := by
     by_contra h
-    exact hT _ _ _ Q e hp (by omega) hdvd hNotDvd2 ((prime_pow_dvd_iff_le_factor_count hQNonneg hD e).mpr (by omega))
+    exact hT _ _ _ Q e hp (by omega) hdvd hNotDvd ((prime_pow_dvd_iff_le_factor_count hQNeBot7 hD e).mpr (by omega))
   have hR1 : 1 ≤ Multiset.count Q (normalizedFactors I.radical) :=
-    (prime_pow_dvd_iff_le_factor_count hQNonneg hR 1).mp (by rw [pow_one, Ideal.dvd_iff_le]; exact hQ.radical_le_iff.mpr hIQ2)
-  have hSqBound : Multiset.count Q (normalizedFactors I.radical) < 2 := by
+    (prime_pow_dvd_iff_le_factor_count hQNeBot7 hR 1).mp (by rw [pow_one, Ideal.dvd_iff_le]; exact hQ.radical_le_iff.mpr hILeQ)
+  have hCountRad : Multiset.count Q (normalizedFactors I.radical) < 2 := by
     by_contra h
-    exact prime_sq_not_dvd_radical hQNonneg hI ((prime_pow_dvd_iff_le_factor_count hQNonneg hR 2).mpr (by omega))
+    exact prime_sq_not_dvd_radical hQNeBot7 hI ((prime_pow_dvd_iff_le_factor_count hQNeBot7 hR 2).mpr (by omega))
   omega
 
 
@@ -334,41 +334,41 @@ theorem mem_radical_iff_valuation_lt_one (y : K) :
   constructor
   · rintro ⟨r, ⟨n, hn⟩, rfl⟩ O hO
     obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp hn
-    have hIntegral15 : (r : K) ∈ O := (mem_prime_lattice_iff_integral k t P _).mpr r.2 O hO
-    have hCAux8 : (c : K) ∈ O := (mem_prime_lattice_iff_integral k t P _).mpr c.2 O hO
-    refine ⟨hIntegral15, lt_of_not_ge fun hControl4 => ?_⟩
-    have h1 : O.valuation r = 1 := le_antisymm ((O.valuation_le_one_iff _).mpr hIntegral15) hControl4
+    have hrMem : (r : K) ∈ O := (mem_prime_lattice_iff_integral k t P _).mpr r.2 O hO
+    have hcMem : (c : K) ∈ O := (mem_prime_lattice_iff_integral k t P _).mpr c.2 O hO
+    refine ⟨hrMem, lt_of_not_ge fun hOneLeVal => ?_⟩
+    have h1 : O.valuation r = 1 := le_antisymm ((O.valuation_le_one_iff _).mpr hrMem) hOneLeVal
     have h2 := congrArg (fun x : integralClosure (localRing2 k t P) K => O.valuation (x : K)) hc
     simp only [MulMemClass.coe_mul, SubmonoidClass.coe_pow, coe_prime_in_integral_closure, map_mul, map_pow, h1,
       one_pow] at h2
     have h3 : O.valuation (c : K) * O.valuation (aeval t P) < 1 :=
-      lt_of_le_of_lt (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).mpr hCAux8)) hO.2.2
+      lt_of_le_of_lt (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).mpr hcMem)) hO.2.2
     exact h3.ne h2
   · intro h
-    have hyMem : IsIntegral (localRing2 k t P) y := (mem_prime_lattice_iff_integral k t P y).mp fun O hO => (h O hO).1
-    refine ⟨⟨y, hyMem⟩, ?_, rfl⟩
+    have hyIntegral : IsIntegral (localRing2 k t P) y := (mem_prime_lattice_iff_integral k t P y).mp fun O hO => (h O hO).1
+    refine ⟨⟨y, hyIntegral⟩, ?_, rfl⟩
     rw [Ideal.radical_eq_sInf, Ideal.mem_sInf]
     rintro Q ⟨hIQ, hQ⟩
     by_contra hQAux24
-    let ExpansionTermIndex := (integralClosure (localRing2 k t P) K).toSubring
-    let Q' : Ideal ExpansionTermIndex := Q
+    let intClosureRing := (integralClosure (localRing2 k t P) K).toSubring
+    let Q' : Ideal intClosureRing := Q
     have : Q'.IsPrime := hQ
-    obtain ⟨V, hV⟩ := LocalSubring.exists_le_valuationSubring (LocalSubring.ofPrime ExpansionTermIndex Q')
+    obtain ⟨V, hV⟩ := LocalSubring.exists_le_valuationSubring (LocalSubring.ofPrime intClosureRing Q')
     obtain ⟨hsub, hloc⟩ := LocalSubring.le_def.mp hV
-    have hBRel2 : ∀ x ∈ integralClosure (localRing2 k t P) K, x ∈ V := fun x hx =>
-      hsub (LocalSubring.le_ofPrime ExpansionTermIndex Q' (show x ∈ ExpansionTermIndex from hx))
+    have hIntClosureLe : ∀ x ∈ integralClosure (localRing2 k t P) K, x ∈ V := fun x hx =>
+      hsub (LocalSubring.le_ofPrime intClosureRing Q' (show x ∈ intClosureRing from hx))
     have hPQ : primeInIntegralClosure k t P ∈ Q := hIQ (Ideal.mem_span_singleton_self _)
     have hmax := (IsLocalization.AtPrime.to_map_mem_maximal_iff
-      (LocalSubring.ofPrime ExpansionTermIndex Q').toSubring Q' (primeInIntegralClosure k t P : ExpansionTermIndex)).mpr hPQ
-    have hProdNe : V.valuation (aeval t P) < 1 := by
+      (LocalSubring.ofPrime intClosureRing Q').toSubring Q' (primeInIntegralClosure k t P : intClosureRing)).mpr hPQ
+    have hValLtOne : V.valuation (aeval t P) < 1 := by
       rw [← coe_prime_in_integral_closure]
-      refine (V.valuation_lt_one_iff ⟨_, hBRel2 _ (primeInIntegralClosure k t P).2⟩).mp fun hu => ?_
+      refine (V.valuation_lt_one_iff ⟨_, hIntClosureLe _ (primeInIntegralClosure k t P).2⟩).mp fun hu => ?_
       exact hmax (hloc.map_nonunit _ hu)
-    have hO := lies_over_of_local_ring_and_lt_one k t P V (fun a => hBRel2 _ ((integralClosure _ K).algebraMap_mem a)) hProdNe
-    have hunit := IsLocalization.map_units (LocalSubring.ofPrime ExpansionTermIndex Q').toSubring
-      (⟨(⟨y, hyMem⟩ : ExpansionTermIndex), hQAux24⟩ : Q'.primeCompl)
-    have hNondegV : IsUnit (⟨y, hBRel2 _ hyMem⟩ : V) := hunit.map (Subring.inclusion hsub)
-    exact ((V.valuation_eq_one_iff _).mp hNondegV).not_lt (h V hO).2
+    have hO := lies_over_of_local_ring_and_lt_one k t P V (fun a => hIntClosureLe _ ((integralClosure _ K).algebraMap_mem a)) hValLtOne
+    have hunit := IsLocalization.map_units (LocalSubring.ofPrime intClosureRing Q').toSubring
+      (⟨(⟨y, hyIntegral⟩ : intClosureRing), hQAux24⟩ : Q'.primeCompl)
+    have hyUnit : IsUnit (⟨y, hIntClosureLe _ hyIntegral⟩ : V) := hunit.map (Subring.inclusion hsub)
+    exact ((V.valuation_eq_one_iff _).mp hyUnit).not_lt (h V hO).2
 
 
 theorem mem_trace_dual_iff_mul_mem_radical (hT : DifferentExponentLtRamification) (s : K) :
@@ -381,7 +381,7 @@ theorem mem_trace_dual_iff_mul_mem_radical (hT : DifferentExponentLtRamification
     (algebraMap (localRing2 k t P) (integralClosure (localRing2 k t P) K))).radical
   set D := differentIdeal (localRing2 k t P) (integralClosure (localRing2 k t P) K)
   have hP0 : aeval t P ≠ 0 := by rw [← coe_prime_in_integral_closure]; exact_mod_cast prime_in_integral_closure_ne_zero k t P
-  have hDual : FractionalIdeal.dual (localRing2 k t P) k⟮t⟯
+  have hDualEq : FractionalIdeal.dual (localRing2 k t P) k⟮t⟯
       (1 : FractionalIdeal (integralClosure (localRing2 k t P) K)⁰ K) = (D : FractionalIdeal _ K)⁻¹ := by
     rw [coeIdeal_differentIdeal (localRing2 k t P) k⟮t⟯ K, inv_inv]
   have hmul : (D : FractionalIdeal (integralClosure (localRing2 k t P) K)⁰ K) * (R : FractionalIdeal _ K) =
@@ -394,7 +394,7 @@ theorem mem_trace_dual_iff_mul_mem_radical (hT : DifferentExponentLtRamification
     refine inv_eq_of_mul_eq_one_right ?_
     rw [mul_left_comm, hmul, FractionalIdeal.spanSingleton_mul_spanSingleton, inv_mul_cancel₀ hP0,
       FractionalIdeal.spanSingleton_one]
-  rw [hDual, hinv, FractionalIdeal.mem_singleton_mul]
+  rw [hDualEq, hinv, FractionalIdeal.mem_singleton_mul]
   constructor
   · rintro ⟨z, hz, rfl⟩
     obtain ⟨r, hr, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).mp hz
@@ -432,15 +432,15 @@ theorem establish_local_trace_dual_criterion : LocalTraceDualCriterion := by
   · obtain ⟨z, hz, hyz⟩ := (hπ.2.2 _ hy).mp hlt
     rwa [hyz, mul_div_cancel_left₀ _ hπ.2.1]
   · have hP0 : aeval t P ≠ 0 := fun h0 => hP.ne_zero ((transcendental_iff.mp ht) _ h0)
-    have hout : (aeval t P)⁻¹ ∉ O := fun hBounds2 => by
+    have hout : (aeval t P)⁻¹ ∉ O := fun hInvMem => by
       have h1 := mul_le_of_le_one_left' (b := O.valuation (aeval t P)⁻¹)
-        (a := O.valuation (aeval t P)) ((O.valuation_le_one_iff _).mpr hBounds2)
+        (a := O.valuation (aeval t P)) ((O.valuation_le_one_iff _).mpr hInvMem)
       rw [← map_mul, inv_mul_cancel₀ hP0, map_one] at h1
       exact (lt_of_le_of_lt h1 hO.2.2).false
     obtain ⟨π, hπ⟩ := hU k K t ht hfd O hO.1 ⟨_, hout⟩
     have h1 := h π hπ
     have hy : s * aeval t P = π * (s * aeval t P / π) := (mul_div_cancel₀ _ hπ.2.1).symm
-    have hY5 : s * aeval t P ∈ O := hy ▸ mul_mem hπ.1 h1
-    exact ⟨hY5, (hπ.2.2 _ hY5).mpr ⟨_, h1, hy⟩⟩
+    have hMemO : s * aeval t P ∈ O := hy ▸ mul_mem hπ.1 h1
+    exact ⟨hMemO, (hπ.2.2 _ hMemO).mpr ⟨_, h1, hy⟩⟩
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

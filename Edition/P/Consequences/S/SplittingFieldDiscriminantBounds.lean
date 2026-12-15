@@ -78,33 +78,33 @@ theorem valuation_eval_eq_of_simple_root (v : HeightOneSpectrum (𝓞 L)) {p : L
   set q := taylor e p with hq
   set R := divX (divX q)
   set t := x - e
-  have hqLower : divX q = R * X + C (q.coeff 1) := by
+  have hDivXEq : divX q = R * X + C (q.coeff 1) := by
     rw [← divX_mul_X_add (divX q), coeff_divX]
-  have hqBound2 : q = (R * X + C (q.coeff 1)) * X + C (q.coeff 0) := by
-    rw [← hqLower, divX_mul_X_add]
-  have hEstimate20 : ∀ m : ℕ, IsIntegral ℤ (m : L) := fun m => by
+  have hQDecomp : q = (R * X + C (q.coeff 1)) * X + C (q.coeff 0) := by
+    rw [← hDivXEq, divX_mul_X_add]
+  have hNatIntegral : ∀ m : ℕ, IsIntegral ℤ (m : L) := fun m => by
     simpa using isIntegral_algebraMap (R := ℤ) (A := L) (x := (m : ℤ))
   have hcoeff : ∀ n, IsIntegral ℤ (q.coeff n) := fun n => by
     rw [hq, taylor_coeff]
     refine isIntegral_eval_of_integral_coeffs (fun i => ?_) he
     rw [hasseDeriv_coeff]
-    exact (hEstimate20 _).mul (hp _)
+    exact (hNatIntegral _).mul (hp _)
   have hR : ∀ n, v.valuation L (R.coeff n) ≤ 1 := fun n => by
     simp only [R, coeff_divX]
     exact valuation_le_one_of_is_integral8 v (hcoeff _)
   have hx : p.eval x = (R.eval t * t + p.derivative.eval e) * t := by
     have h1 : q.eval t = p.eval x := by rw [hq, taylor_eval, sub_add_cancel]
     have h2 : q.eval t = (R.eval t * t + q.coeff 1) * t + q.coeff 0 := by
-      conv_lhs => rw [hqBound2]
+      conv_lhs => rw [hQDecomp]
       simp
     rw [← h1, h2, hq, taylor_coeff_zero, taylor_coeff_one, hr, add_zero]
-  have hGSq2 : v.valuation L (R.eval t * t) < v.valuation L (p.derivative.eval e) := by
+  have hValLt : v.valuation L (R.eval t * t) < v.valuation L (p.derivative.eval e) := by
     rw [hd, map_mul]
     calc v.valuation L (R.eval t) * v.valuation L t ≤ 1 * v.valuation L t := by
           gcongr
           exact valuation_eval_le_one v hR hlt.le
       _ < 1 := by rw [one_mul]; exact hlt
-  rw [hx, map_mul, Valuation.map_add_eq_of_lt_right _ hGSq2, hd, one_mul]
+  rw [hx, map_mul, Valuation.map_add_eq_of_lt_right _ hValLt, hd, one_mul]
 
 end Taylor
 
@@ -119,7 +119,7 @@ theorem log_discr_simple_extension_le (hD : SimpleExtensionDiscriminantBound) {K
   have hK' : (finrank ℚ K : ℝ) ≤ D := by exact_mod_cast hK
   have hm' : (finrank K L : ℝ) ≤ k := by exact_mod_cast hm
   have h0 := log_abs_discr_nonneg17 K
-  have hRhoPos : 0 ≤ ht ρ := ht_nonneg ρ
+  have hHtRhoNonneg : 0 ≤ ht ρ := ht_nonneg ρ
   have h1 : (finrank K L : ℝ) * Real.log |(discr K : ℝ)| ≤ k * (α * Q) :=
     mul_le_mul hm' hdisc h0 (Nat.cast_nonneg k)
   have h2 : 2 * (finrank ℚ K : ℝ) * (finrank K L : ℝ) ^ 2 *
@@ -146,7 +146,7 @@ theorem exists_three_root_field_discr_bound (hD : SimpleExtensionDiscriminantBou
       Real.log |(discr L : ℝ)| ≤ towerConst2 (finrank ℚ F) f.natDegree * Q := by
   set k := f.natDegree with hkDef2
   set d := finrank ℚ F
-  obtain ⟨L₁, _, _, _, e₁, he₁, hGenusB, hDegreeAux⟩ := exists_root_extension_degree_le (f := f) (by omega)
+  obtain ⟨L₁, _, _, _, e₁, he₁, hGenE1, hDegE1Le⟩ := exists_root_extension_degree_le (f := f) (by omega)
   set f₁ := f.map (algebraMap F L₁) with hProductDef
   have hr₁ : IsRoot f₁ e₁ := by
     rw [IsRoot, hProductDef, eval_map, ← aeval_def]; exact he₁
@@ -154,7 +154,7 @@ theorem exists_three_root_field_discr_bound (hD : SimpleExtensionDiscriminantBou
   have hf₁ : f₁ = (X - C e₁) * g₁ := (mul_divByMonic_eq_iff_isRoot.2 hr₁).symm
   have hg₁ : g₁.natDegree = k - 1 := by
     rw [natDegree_divByMonic _ (monic_X_sub_C e₁), hProductDef, natDegree_map, natDegree_X_sub_C]
-  obtain ⟨L₂, _, _, _, e₂, he₂, hGenE2, hTotalDegLe2⟩ := exists_root_extension_degree_le (f := g₁) (by omega)
+  obtain ⟨L₂, _, _, _, e₂, he₂, hGenE2, hTotalDegLe⟩ := exists_root_extension_degree_le (f := g₁) (by omega)
   let _ : Algebra F L₂ := ((algebraMap L₁ L₂).comp (algebraMap F L₁)).toAlgebra
   set f₂ := g₁.map (algebraMap L₁ L₂) with hf2Def
   have hr₂ : IsRoot f₂ e₂ := by
@@ -164,7 +164,7 @@ theorem exists_three_root_field_discr_bound (hD : SimpleExtensionDiscriminantBou
   have hg₂ : g₂.natDegree = k - 2 := by
     rw [natDegree_divByMonic _ (monic_X_sub_C e₂), hf2Def, natDegree_map, natDegree_X_sub_C, hg₁]
     omega
-  obtain ⟨L₃, _, _, _, e₃, heThreeEq, hGenE3, hDegreeThree3⟩ := exists_root_extension_degree_le (f := g₂) (by omega)
+  obtain ⟨L₃, _, _, _, e₃, heThreeEq, hGenE3, hDegreeThree⟩ := exists_root_extension_degree_le (f := g₂) (by omega)
   let _ : Algebra F L₃ := ((algebraMap L₂ L₃).comp (algebraMap F L₂)).toAlgebra
   set f₃ := g₂.map (algebraMap L₂ L₃) with hf3Def
   have hr₃ : IsRoot f₃ e₃ := by
@@ -176,7 +176,7 @@ theorem exists_three_root_field_discr_bound (hD : SimpleExtensionDiscriminantBou
       rw [hProductDef, map_map]; rfl
     rw [this, hf₁, Polynomial.map_mul, ← hf2Def, hf₂]
     simp
-  have hGraded2 : f.map (algebraMap F L₃) = (X - C (algebraMap L₂ L₃ (algebraMap L₁ L₂ e₁))) *
+  have hFactorization : f.map (algebraMap F L₃) = (X - C (algebraMap L₂ L₃ (algebraMap L₁ L₂ e₁))) *
       ((X - C (algebraMap L₂ L₃ e₂)) * ((X - C e₃) * g₃)) := by
     have : f.map (algebraMap F L₃) = (f.map (algebraMap F L₂)).map (algebraMap L₂ L₃) := by
       rw [map_map]; rfl
@@ -186,24 +186,24 @@ theorem exists_three_root_field_discr_bound (hD : SimpleExtensionDiscriminantBou
     rw [aeval_def, ← eval_map, hF₂]
     simp
   have hRootE3 : aeval e₃ f = 0 := by
-    rw [aeval_def, ← eval_map, hGraded2]
+    rw [aeval_def, ← eval_map, hFactorization]
     simp
   have hd₁ : finrank ℚ L₁ ≤ d * k := by
     rw [← Module.finrank_mul_finrank ℚ F L₁]
-    exact Nat.mul_le_mul_left _ hDegreeAux
+    exact Nat.mul_le_mul_left _ hDegE1Le
   have hd₂ : finrank ℚ L₂ ≤ d * k * k := by
     rw [← Module.finrank_mul_finrank ℚ L₁ L₂]
-    exact Nat.mul_le_mul hd₁ (hTotalDegLe2.trans (by omega))
+    exact Nat.mul_le_mul hd₁ (hTotalDegLe.trans (by omega))
   have hd₃ : finrank ℚ L₃ ≤ d * k * k * k := by
     rw [← Module.finrank_mul_finrank ℚ L₂ L₃]
-    exact Nat.mul_le_mul hd₂ (hDegreeThree3.trans (by omega))
-  have hΔ₁ := log_discr_simple_extension_le hD e₁ hGenusB (D := d) (k := k) le_rfl hDegreeAux hQ (α := 1)
+    exact Nat.mul_le_mul hd₂ (hDegreeThree.trans (by omega))
+  have hΔ₁ := log_discr_simple_extension_le hD e₁ hGenE1 (D := d) (k := k) le_rfl hDegE1Le hQ (α := 1)
     (by rw [one_mul]; exact hDF) ((height_root_le_poly_height_add_log_two hfm he₁).trans hH)
-  have hDisc := log_discr_simple_extension_le hD e₂ hGenE2 (D := d * k) (k := k) hd₁ (hTotalDegLe2.trans (by omega)) hQ
+  have hDiscr2 := log_discr_simple_extension_le hD e₂ hGenE2 (D := d * k) (k := k) hd₁ (hTotalDegLe.trans (by omega)) hQ
     hΔ₁ ((height_root_le_poly_height_add_log_two hfm hRootE2).trans hH)
-  have hThirdDelta := log_discr_simple_extension_le hD e₃ hGenE3 (D := d * k * k) (k := k) hd₂ (hDegreeThree3.trans (by omega)) hQ
-    hDisc ((height_root_le_poly_height_add_log_two hfm hRootE3).trans hH)
-  exact ⟨L₃, inferInstance, inferInstance, inferInstance, _, _, _, g₃, hGraded2, hd₃, hThirdDelta⟩
+  have hDiscr3 := log_discr_simple_extension_le hD e₃ hGenE3 (D := d * k * k) (k := k) hd₂ (hDegreeThree.trans (by omega)) hQ
+    hDiscr2 ((height_root_le_poly_height_add_log_two hfm hRootE3).trans hH)
+  exact ⟨L₃, inferInstance, inferInstance, inferInstance, _, _, _, g₃, hFactorization, hd₃, hDiscr3⟩
 
 end Tower
 
@@ -227,30 +227,30 @@ theorem cubic_power_valuations_outside {p : L[X]} (hp : ∀ i, IsIntegral ℤ (p
       rw [coeff_derivative]
       exact (hp _).mul (by simpa using isIntegral_algebraMap (R := ℤ) (A := L) (x := ((i : ℤ) + 1))))
       he
-  have hValOne := hδ v hWitness
+  have hDeltaV := hδ v hWitness
   have hA := hI ((h₁.sub h₂).mul (h₁.sub h₃) |>.mul (h₂.sub h₃))
   have hd₃ := hI (hd h₃)
   have hd₂ := hI (hd h₂)
   have hd₁ := hI (hd h₁)
-  rw [map_mul, map_mul, map_mul] at hValOne
+  rw [map_mul, map_mul, map_mul] at hDeltaV
   have hValDerivProd : V (p.derivative.eval e₁) * V (p.derivative.eval e₂) * V (p.derivative.eval e₃) = 1 :=
-    eq_one_of_mul_eq_one_of_le_one (mul_le_one' (mul_le_one' hd₁ hd₂) hd₃) hA hValOne
-  have hFixed8 : V ((e₁ - e₂) * (e₁ - e₃) * (e₂ - e₃)) = 1 := by
-    rw [mul_comm] at hValOne
-    exact eq_one_of_mul_eq_one_of_le_one hA (mul_le_one' (mul_le_one' hd₁ hd₂) hd₃) hValOne
+    eq_one_of_mul_eq_one_of_le_one (mul_le_one' (mul_le_one' hd₁ hd₂) hd₃) hA hDeltaV
+  have hValDiffProd : V ((e₁ - e₂) * (e₁ - e₃) * (e₂ - e₃)) = 1 := by
+    rw [mul_comm] at hDeltaV
+    exact eq_one_of_mul_eq_one_of_le_one hA (mul_le_one' (mul_le_one' hd₁ hd₂) hd₃) hDeltaV
   have u₁₂ := eq_one_of_mul_eq_one_of_le_one (mul_le_one' hd₁ hd₂) hd₃ hValDerivProd
   have u₃ : V (p.derivative.eval e₃) = 1 := by
     rw [mul_comm] at hValDerivProd; exact eq_one_of_mul_eq_one_of_le_one hd₃ (mul_le_one' hd₁ hd₂) hValDerivProd
   have u₁ := eq_one_of_mul_eq_one_of_le_one hd₁ hd₂ u₁₂
-  have secondVolume : V (p.derivative.eval e₂) = 1 := by
+  have hValDeriv : V (p.derivative.eval e₂) = 1 := by
     rw [mul_comm] at u₁₂; exact eq_one_of_mul_eq_one_of_le_one hd₂ hd₁ u₁₂
-  rw [map_mul, map_mul] at hFixed8
+  rw [map_mul, map_mul] at hValDiffProd
   have h12 := hI (h₁.sub h₂)
   have h13 := hI (h₁.sub h₃)
   have h23 := hI (h₂.sub h₃)
-  have hProdLe12 := eq_one_of_mul_eq_one_of_le_one (mul_le_one' h12 h13) h23 hFixed8
+  have hProdLe12 := eq_one_of_mul_eq_one_of_le_one (mul_le_one' h12 h13) h23 hValDiffProd
   have v₂₃ : V (e₂ - e₃) = 1 := by
-    rw [mul_comm] at hFixed8; exact eq_one_of_mul_eq_one_of_le_one h23 (mul_le_one' h12 h13) hFixed8
+    rw [mul_comm] at hValDiffProd; exact eq_one_of_mul_eq_one_of_le_one h23 (mul_le_one' h12 h13) hValDiffProd
   have v₁₂ := eq_one_of_mul_eq_one_of_le_one h12 h13 hProdLe12
   have v₁₃ : V (e₁ - e₃) = 1 := by
     rw [mul_comm] at hProdLe12; exact eq_one_of_mul_eq_one_of_le_one h13 h12 hProdLe12
@@ -263,17 +263,17 @@ theorem cubic_power_valuations_outside {p : L[X]} (hp : ∀ i, IsIntegral ℤ (p
   have hNonzero : ∀ {e : L}, p.eval e = 0 → V (x - e) ≠ 0 := fun he h0 => by
     rw [map_eq_zero, sub_eq_zero] at h0
     exact hy0 (h0 ▸ he)
-  have hValNeZero : y ≠ 0 := by
+  have hyNeZero : y ≠ 0 := by
     rintro rfl; exact hy0 (by rw [← hy]; ring)
   have close : ∀ {e : L}, p.eval e = 0 → V ((x - e₁) * (x - e₂) * (x - e₃)) = V (x - e) →
       V (p.eval x) = V (x - e) → ∃ w : L, w ≠ 0 ∧ V ((x - e₁) * (x - e₂) * (x - e₃) / w ^ 2) = 1 :=
-    fun he hP hpx => ⟨y, hValNeZero, by rw [map_div₀, hy2, hP, hpx, div_self (hNonzero he)]⟩
+    fun he hP hpx => ⟨y, hyNeZero, by rw [map_div₀, hy2, hP, hpx, div_self (hNonzero he)]⟩
   by_cases c₁ : V (x - e₁) < 1
   · refine close hr₁ ?_ (valuation_eval_eq_of_simple_root v hp h₁ hr₁ u₁ c₁)
     rw [map_mul, map_mul, other _ _ v₁₂ c₁, other _ _ v₁₃ c₁, mul_one, mul_one]
   by_cases c₂ : V (x - e₂) < 1
   · have v₂₁ : V (e₂ - e₁) = 1 := by rw [Valuation.map_sub_swap]; exact v₁₂
-    refine close hr₂ ?_ (valuation_eval_eq_of_simple_root      v hp h₂ hr₂ secondVolume c₂)
+    refine close hr₂ ?_ (valuation_eval_eq_of_simple_root      v hp h₂ hr₂ hValDeriv c₂)
     rw [map_mul, map_mul, other _ _ v₂₁ c₂, other _ _ v₂₃ c₂, one_mul, mul_one]
   by_cases c₃ : V (x - e₃) < 1
   · have v₃₁ : V (e₃ - e₁) = 1 := by rw [Valuation.map_sub_swap]; exact v₁₃
@@ -320,16 +320,16 @@ theorem height_eval_le_sum (p : L[X]) {n : ℕ} (hn : p.natDegree < n) (z : L) :
   linarith
 
 theorem height_derivative_eval_le2 {F : Type} [Field F] [NumberField F] [Algebra F L] {f : F[X]}
-    {k : ℕ} (hk : f.natDegree = k) (hkBound5 : 1 ≤ k) {e : L} {B : ℝ} (he : ht e ≤ B) :
+    {k : ℕ} (hk : f.natDegree = k) (hOneLeK21 : 1 ≤ k) {e : L} {B : ℝ} (he : ht e ≤ B) :
     ht ((f.map (algebraMap F L)).derivative.eval e) ≤ coefficientHeightSum f + k * (k + k * B + 1) := by
-  have hdeg : (f.map (algebraMap F L)).derivative.natDegree < k := by
+  have hDerivDegLt : (f.map (algebraMap F L)).derivative.natDegree < k := by
     rw [← hk, ← natDegree_map (algebraMap F L) (p := f)]
     exact natDegree_derivative_lt (by rw [natDegree_map]; omega)
-  refine (height_eval_le_sum _ hdeg e).trans ?_
-  have hLogTwo3 : Real.log 2 ≤ 1 := by
+  refine (height_eval_le_sum _ hDerivDegLt e).trans ?_
+  have hLogTwoLe : Real.log 2 ≤ 1 := by
     have := Real.log_le_sub_one_of_pos (x := 2) two_pos; linarith
   have he0 : 0 ≤ ht e := ht_nonneg e
-  have hPointwise : ∀ i ∈ Finset.range k, ht ((f.map (algebraMap F L)).derivative.coeff i) + i * ht e +
+  have hCoeffHeight : ∀ i ∈ Finset.range k, ht ((f.map (algebraMap F L)).derivative.coeff i) + i * ht e +
       Real.log 2 ≤ ht (f.coeff (i + 1)) + (k + k * B + 1) := fun i hi => by
     have hik : (i : ℝ) + 1 ≤ k := by
       have := Finset.mem_range.1 hi; exact_mod_cast this
@@ -341,7 +341,7 @@ theorem height_derivative_eval_le2 {F : Type} [Field F] [NumberField F] [Algebra
       have : (i : ℝ) ≤ k := by linarith
       exact mul_le_mul this he he0 (Nat.cast_nonneg k)
     linarith
-  refine (Finset.sum_le_sum hPointwise).trans ?_
+  refine (Finset.sum_le_sum hCoeffHeight).trans ?_
   rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   have : ∑ i ∈ Finset.range k, ht (f.coeff (i + 1)) ≤ coefficientHeightSum f := by
     rw [coefficientHeightSum, hk, Finset.sum_range_succ']

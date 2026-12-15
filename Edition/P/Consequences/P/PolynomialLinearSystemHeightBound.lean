@@ -159,7 +159,7 @@ private lemma finiteMulSupport_coordinate_sup {ι : Type} [Finite ι] {y : ι �
 
 private lemma mulHeight_le_of_local_bounds {ι κ : Type} [Finite ι] [Fintype κ] (y : ι → K)
     (z : κ → K) {C : ℝ} (hC : 1 ≤ C) (D : ℕ)
-    (hSup4 : ∀ v : AbsoluteValue K ℝ, ∀ j, v (y j) ≤ C * ∏ c, max (v (z c)) 1 ^ D)
+    (hyBound15 : ∀ v : AbsoluteValue K ℝ, ∀ j, v (y j) ≤ C * ∏ c, max (v (z c)) 1 ^ D)
     (hnon : ∀ v : AbsoluteValue K ℝ, IsNonarchimedean v → ∀ j,
       v (y j) ≤ ∏ c, max (v (z c)) 1 ^ D) :
     mulHeight y ≤ C ^ totalWeight K * ∏ c, mulHeight₁ (z c) ^ D := by
@@ -189,7 +189,7 @@ private lemma mulHeight_le_of_local_bounds {ι κ : Type} [Finite ι] [Fintype �
         refine mul_le_mul ?_ ?_ ?_ ?_
         · exact Multiset.prod_map_le_prod_map₀ _ _
             (fun v _ => Real.iSup_nonneg_of_nonnegHomClass v _)
-            fun v _ => ciSup_le (hSup4 v)
+            fun v _ => ciSup_le (hyBound15 v)
         · exact finprod_le_finprod₀ (finiteMulSupport_coordinate_sup hy)
             (fun v => Real.iSup_nonneg_of_nonnegHomClass v.val _) hProdFiniteSupport
             fun v => ciSup_le (hnon v.val (isNonarchimedean _ v.prop))
@@ -236,7 +236,7 @@ theorem polynomial_linear_system_height_bound : PolynomialLinearSystemHeightBoun
     rw [← Finset.prod_pow]
     simp_rw [← pow_mul]
     rfl
-  have hSup4 : ∀ v : AbsoluteValue F ℝ, ∀ j, v (y j) ≤ C * ∏ c, max (v (z c)) 1 ^ D := by
+  have hyBound15 : ∀ v : AbsoluteValue F ℝ, ∀ j, v (y j) ≤ C * ∏ c, max (v (z c)) 1 ^ D := by
     intro v j
     have hB : 1 ≤ 2 ^ b * ∏ c, max (v (z c)) 1 ^ b :=
       one_le_mul_of_one_le_of_one_le (one_le_pow₀ one_le_two) (hMb v)
@@ -262,7 +262,7 @@ theorem polynomial_linear_system_height_bound : PolynomialLinearSystemHeightBoun
     | succ i =>
       simpa [y] using nonarch_det_le_pow hWitness _
         (abs_updateCol_entry_le v M i e (hAbsLeOne v) (hMb v) hEntryBound)
-  have hHeightLemma := mulHeight_le_of_local_bounds y z hC D hSup4 hnon
+  have hHeightLemma := mulHeight_le_of_local_bounds y z hC D hyBound15 hnon
   have hLogHeightBound : logHeight y ≤ totalWeight F * log C + D * ∑ c, logHeight₁ (z c) := by
     rw [logHeight_eq_log_mulHeight]
     calc log (mulHeight y) ≤ log (C ^ totalWeight F * ∏ c, mulHeight₁ (z c) ^ D) :=

@@ -19,17 +19,17 @@ theorem x_add_sub_sum_and_product {K : Type} [Field K] (W : WeierstrassCurve K) 
         xSumNumerator W (P.xRep 0) (Q.xRep 0) ∧
       (P + Q).xRep 0 * (P - Q).xRep 0 * (P.xRep 0 - Q.xRep 0) ^ 2 =
         xProductNumerator W (P.xRep 0) (Q.xRep 0) := by
-  rcases P with _ | ⟨poly_X2, lift6, hP'⟩
+  rcases P with _ | ⟨xP3, yP2, hP'⟩
   · exact (hP rfl).elim
   rcases Q with _ | ⟨xQ, yQ, hQ'⟩
   · exact (hQ rfl).elim
   simp only [Affine.Point.xRep_some, Matrix.cons_val_zero] at hx ⊢
-  have h₁ : (Affine.Point.some poly_X2 lift6 hP' + .some xQ yQ hQ').xRep 1 = 1 := by
+  have h₁ : (Affine.Point.some xP3 yP2 hP' + .some xQ yQ hQ').xRep 1 = 1 := by
     rw [Affine.Point.xRep_add_of_X_ne hP' hQ' hx]; rfl
-  have h₂ : (Affine.Point.some poly_X2 lift6 hP' - .some xQ yQ hQ').xRep 1 = 1 := by
+  have h₂ : (Affine.Point.some xP3 yP2 hP' - .some xQ yQ hQ').xRep 1 = 1 := by
     rw [Affine.Point.xRep_sub_of_X_ne hP' hQ' hx]; rfl
   obtain ⟨c, -, h⟩ :=
-    Affine.Point.sym2x_add_sub_eq_addSubMap_sym2x (.some poly_X2 lift6 hP') (.some xQ yQ hQ')
+    Affine.Point.sym2x_add_sub_eq_addSubMap_sym2x (.some xP3 yP2 hP') (.some xQ yQ hQ')
   rw [Affine.Point.addSubMap_sym2x_some_some, Affine.Point.sym2x_eq, h₁, h₂] at h
   have e₀ := congrFun h 0
   have e₁ := congrFun h 1

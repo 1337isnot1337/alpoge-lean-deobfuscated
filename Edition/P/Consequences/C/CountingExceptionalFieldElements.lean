@@ -32,13 +32,13 @@ private theorem constraint_coeffs_inj_on_bounded (N : ℕ) : Set.InjOn (coeffVec
       ∃ v : Fin (N + 1), Finsupp.single () (v : ℕ) = a := fun P hP a ha =>
     ⟨⟨a (), Nat.lt_succ_of_le ((Finsupp.le_degree () a).trans ((le_totalDegree ha).trans hP.1))⟩,
       (Finsupp.unique_single a).symm⟩
-  intro H hH H' hHReal h
+  intro H hH H' hSubgroupMem h
   ext a
   by_cases ha : a ∈ H.support
   · obtain ⟨v, rfl⟩ := key H hH a ha
     exact congrFun h v
   by_cases ha' : a ∈ H'.support
-  · obtain ⟨v, rfl⟩ := key H' hHReal a ha'
+  · obtain ⟨v, rfl⟩ := key H' hSubgroupMem a ha'
     exact congrFun h v
   rw [notMem_support_iff.1 ha, notMem_support_iff.1 ha']
 
@@ -96,7 +96,7 @@ theorem exists_exceptional_finset_card_le {G : ℕ → ℕ} (hG : Good G) (N : �
       (constraint_coeffs_inj_on_bounded N) (box N).finite_toSet
   have hcard : hfin.toFinset.card ≤ (2 ^ (N + 1) + 1) ^ (N + 1) := card_box2 N ▸
     Finset.card_le_card_of_injOn (coeffVector N) (fun _ hH => constraint_coeffs_mem_box (hfin.mem_toFinset.1 hH))
-      fun _ hH _ hHReal h => constraint_coeffs_inj_on_bounded N (hfin.mem_toFinset.1 hH) (hfin.mem_toFinset.1 hHReal) h
+      fun _ hH _ hSubgroupMem h => constraint_coeffs_inj_on_bounded N (hfin.mem_toFinset.1 hH) (hfin.mem_toFinset.1 hSubgroupMem) h
   refine ⟨hfin.toFinset.biUnion fun H => (univariateOver E H).roots.toFinset, ?_, fun t => ?_⟩
   · calc _ ≤ ∑ H ∈ hfin.toFinset, (univariateOver E H).roots.toFinset.card := Finset.card_biUnion_le
       _ ≤ ∑ _H ∈ hfin.toFinset, N := Finset.sum_le_sum fun H hH =>

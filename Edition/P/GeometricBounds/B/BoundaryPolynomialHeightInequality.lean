@@ -77,15 +77,15 @@ private theorem exceptional_or_height_le_collision_sum (count : importedCharts.T
       Exceptional2 (e (G^[5] g) (finrank ℚ F)) (y ∘ X.T) ∨ (1 - 2 / (g + 1)) * (logHeight y / finrank ℚ F) ≤
         primeSum2 (collisionPlaces y) / finrank ℚ F + err (G^[5] g) m (finrank ℚ F) (Real.log |(discr F : ℝ)|) / m := by
   classical
-  obtain ⟨m, j, f, hm, hMJ, hgm, hf, hsize, hEvalEq6⟩ := small g d X hy
+  obtain ⟨m, j, f, hm, hjSpec, hgm, hf, hsize, hRest⟩ := small g d X hy
   refine ⟨m, hm, fun F _ _ y hinj hspec => ?_⟩
   set P := X.toPair2 boundary_poly_is_homogeneous (aeval_boundary_poly_ne_zero X) with hPEq
   have hd : d + 2 ≤ G^[0] g := hy.1
   have hP : ∀ i, 2 ≤ i → PairBounded2 (G^[i] g) P X.index := fun i hi => X.pair_bounded_of_graded_family _ _
     ⟨hG.up hd (Nat.zero_le i), fun a => alg_of_size_mono2 (hG.le_growth_iterate i g) (hy.2 a)⟩ (polynomial_bound_mono
       (hG.up (hG.val_prod_le_add (hG.val_prod_le_add hd hd) (hG.up (le_trans (by omega) hd) (Nat.zero_le 1))) hi) boundary_poly_bounded)
-  have hm₁ : m + j ≤ G^[1] g := hMJ
-  have bounded_X7 := fun {σ : Type} (i : σ) => (polynomial_bound_properties2 σ Unit 1 1 0 0).2.2.1 i
+  have hm₁ : m + j ≤ G^[1] g := hjSpec
+  have hProj := fun {σ : Type} (i : σ) => (polynomial_bound_properties2 σ Unit 1 1 0 0).2.2.1 i
   have bounded_pow5 := fun {σ : Type} {s : ℕ} {p : MvPolynomial σ ℤ} => (polynomial_bound_properties2 σ Unit s s p 0).2.2.2.2.2.2.2.1
   have bounded_mul49 := fun {σ : Type} {s t : ℕ} {p q : MvPolynomial σ ℤ} => (polynomial_bound_properties2 σ Unit s t p q).2.2.2.2.2.2.1
   let E : IndependentParameterField := ⟨X.K, Fin X.n, P.x ∘ X.index, (hP 2 le_rfl).2.1⟩
@@ -100,19 +100,19 @@ private theorem exceptional_or_height_le_collision_sum (count : importedCharts.T
           rw [X.succ_comp_index_eq_basis]
           exact alg_of_size_mono2 (hG.up (i := 1) le_rfl (by norm_num)) hsize
         · exact (hP 3 (by norm_num)).2.2.1 b
-      · refine polynomial_bound_mono ?_ (bounded_mul49 (bounded_mul49 (bounded_pow5 (bounded_X7 _) j) (bounded_X7 _)) (bounded_pow5
-          ((polynomial_bound_properties2 _ _ 1 1 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1 _ _ fun c _ => bounded_X7 _).2 m))
+      · refine polynomial_bound_mono ?_ (bounded_mul49 (bounded_mul49 (bounded_pow5 (hProj _) j) (hProj _)) (bounded_pow5
+          ((polynomial_bound_properties2 _ _ 1 1 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1 _ _ fun c _ => hProj _).2 m))
         refine hG.val_add_le (hG.up (le_trans (by omega) hm₁) (by norm_num)) (hG.val_prod_le_add (le_trans (by omega) hm₁) ?_)
         simpa using hG.up (hn.trans hd) (Nat.zero_le 1)
-      · exact polynomial_bound_mono (Nat.zero_le _) (by simpa using bounded_pow5 (bounded_X7 none) 0)
+      · exact polynomial_bound_mono (Nat.zero_le _) (by simpa using bounded_pow5 (hProj none) 0)
       · simp [log_jacobian_coords_eq_prod_inv (X.to_pair_dual_to_coordinates _ (aeval_boundary_poly_ne_zero X)), P]
     rw [Function.iterate_succ_apply' G 4]
     rw [← Function.iterate_succ_apply' G 3] at h₄
     exact additionLawsExistIff.2.2.2.2.1 E _ _ P.x _ ⟨by simpa [E] using (pairBounded_n_le_and_M_lt (hP 4 (by norm_num))).1,
       by simpa using (pairBounded_n_le_and_M_lt (hP 4 (by norm_num))).2, (hP 4 (by norm_num)).2.2.1⟩ h₄ (P.auxProof.ge trivial)
-  have hDivEq2 : ∀ i, ProofSteps.IsDivisorialForm2 P m 0 (P.x i ^ j * f) := fun i O b hO hx => by
-    obtain ⟨u, hu, hle⟩ := hEvalEq6 i.succ O hO
-    have hNonzero : placeVolumeSum X.D u ≠ 0 := fun h => by
+  have hSmall : ∀ i, ProofSteps.IsDivisorialForm2 P m 0 (P.x i ^ j * f) := fun i O b hO hx => by
+    obtain ⟨u, hu, hle⟩ := hRest i.succ O hO
+    have hWronskNe : placeVolumeSum X.D u ≠ 0 := fun h => by
       simp [DifferentialFieldPresentation.Le, h, hm.ne', hf, X.succ_coordinate_ne_zero] at hle
     refine ⟨u, by rwa [X.to_pair_log_jacobian_eq2], ?_, fun ⟨_, h⟩ => hu (good_of_boundary_valuation_one X O hO.1 _ hx h)⟩
     rw [X.to_pair_log_jacobian_eq2, pow_zero, one_mul, ← O.valuation_le_one_iff, map_div₀, map_pow]
@@ -123,8 +123,8 @@ private theorem exceptional_or_height_le_collision_sum (count : importedCharts.T
     rwa [map_sub, aeval_X, map_one, sub_eq_zero] at h
   refine (periodBounds_simplify (G^[5] g) P X.index m 0 (d + 1) _ (fun i => MvPolynomial.X i ^ j) f⁻¹
     ⟨hP 5 (by norm_num), hG.up (hG.val_add_le (i := 1) (by omega) (hG.up (le_trans (by omega) hd) (by norm_num)))
-      (by norm_num), hquot⟩ hDivEq2
-    (fun i => polynomial_bound_mono (hG.up (le_trans (by omega) hm₁) (by norm_num)) (bounded_pow5 (bounded_X7 i) j))
+      (by norm_num), hquot⟩ hSmall
+    (fun i => polynomial_bound_mono (hG.up (le_trans (by omega) hm₁) (by norm_num)) (bounded_pow5 (hProj i) j))
     (fun i => by simp [mul_comm, hf]) F (y ∘ Fin.succ)
     (fun p hp => by simpa [aeval_rename] using hspec (rename Fin.succ p) (by rwa [aeval_rename]))).imp
     (by rw [X.succ_comp_index_eq_basis]; exact id) fun h => ?_
@@ -132,20 +132,20 @@ private theorem exceptional_or_height_le_collision_sum (count : importedCharts.T
     rw [← logHeight_cons_zero]
     congr 1
     exact funext (Fin.cases h₀.symm fun _ => rfl)
-  have hPowBound8 : logHeight (fun i => aeval (y ∘ Fin.succ) (MvPolynomial.X i ^ j : MvPolynomial (Fin (d + 1)) ℤ)) =
+  have hHeightEq : logHeight (fun i => aeval (y ∘ Fin.succ) (MvPolynomial.X i ^ j : MvPolynomial (Fin (d + 1)) ℤ)) =
       j * logHeight y := by
     rw [← htail, ← logHeight_pow]
     congr 1
     ext i
     simp
   have hr : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 finrank_pos
-  have hCount : P.truncCount2 (y ∘ Fin.succ) ≤ primeSum2 (collisionPlaces y) / finrank ℚ F := by
+  have hHeightLe : P.truncCount2 (y ∘ Fin.succ) ≤ primeSum2 (collisionPlaces y) / finrank ℚ F := by
     rw [(count P F _).1]
     refine div_le_div_of_nonneg_right ((hFacts.1 F {w | importedCharts.IsBadFinitePlace P (y ∘ Fin.succ) w} _).2
       (hFacts.2.1 F _ y hinj) fun w hw => ?_) hr.le
     obtain ⟨b, hb⟩ := hw 0
     exact mem_collision_places_of_lt h₀ h₁ w b _ hb
-  rw [hPowBound8, htail, mul_div_assoc] at h
+  rw [hHeightEq, htail, mul_div_assoc] at h
   have ht : 0 ≤ logHeight y / finrank ℚ F := div_nonneg (logHeight_nonneg y) hr.le
   generalize logHeight y / finrank ℚ F = t at h ht
   have hm' : (1 : ℝ) ≤ m := Nat.one_le_cast.2 hm
@@ -160,7 +160,7 @@ private theorem exceptional_or_height_le_collision_sum (count : importedCharts.T
   rw [← sub_le_iff_le_add', le_div_iff₀ (by positivity), show (2 / (g + 1) : ℝ) = 2 * (1 / (g + 1)) by ring]
   have a₁ := mul_le_mul_of_nonneg_right hj ht
   have a₂ := mul_le_mul_of_nonneg_right hε ht
-  have a₃ := mul_le_mul_of_nonneg_left hCount (zero_le_one.trans hm')
+  have a₃ := mul_le_mul_of_nonneg_left hHeightLe (zero_le_one.trans hm')
   push_cast at h
   nlinarith
 
@@ -177,7 +177,7 @@ theorem derive_truncated_height_bounds : AuxiliaryFormPeriodReduction := by
     exact add_le_add le_rfl ((div_le_self (by positivity) hm').trans (Nat.cast_le.2 hb))
   · have hb : G₀ (G^[5] g) ≤ G' g := (le _).trans (hL.le (hG.growth_le_step le_rfl) (by norm_num))
     refine (h F y hinj hspec).imp (exceptional_mono hb) fun h => h.trans (add_le_add le_rfl ?_)
-    have hLogEstimate := log_abs_discr_nonneg36 F
+    have hDiscNonneg := log_abs_discr_nonneg36 F
     have hr : (1 : ℝ) ≤ 1 + Real.log (finrank ℚ F) := le_add_of_nonneg_right (Real.log_natCast_nonneg _)
     refine (div_le_self (by positivity) hm').trans ?_
     exact mul_le_mul (Nat.cast_le.2 hb) (add_le_add le_rfl (pow_le_pow_right₀ hr hb)) (by positivity) (by positivity)

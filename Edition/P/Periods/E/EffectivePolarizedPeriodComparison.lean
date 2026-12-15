@@ -52,11 +52,11 @@ theorem IsPrincipalPolarization.posDef_of_trivial_common_kernel (hE : IsPrincipa
       ← map_intCast_mul5]
     rfl
   rw [e]
-  have hNormZero (i) := hPolarization.positive.posSemidef.conjTranspose_mul_mul_same ((a i).map ((↑) : ℤ → ℝ))
-  refine .of_dotProduct_mulVec_pos (Matrix.posSemidef_sum _ fun i _ => hNormZero i).isHermitian fun x x₀ => ?_
+  have hPosSemidef (i) := hPolarization.positive.posSemidef.conjTranspose_mul_mul_same ((a i).map ((↑) : ℤ → ℝ))
+  refine .of_dotProduct_mulVec_pos (Matrix.posSemidef_sum _ fun i _ => hPosSemidef i).isHermitian fun x x₀ => ?_
   obtain ⟨i, hi⟩ := not_forall.1 (mt (free x) x₀)
   rw [sum_mulVec, dotProduct_sum]
-  refine Finset.sum_pos' (fun i _ => (hNormZero i).dotProduct_mulVec_nonneg x) ⟨i, Finset.mem_univ i, ?_⟩
+  refine Finset.sum_pos' (fun i _ => (hPosSemidef i).dotProduct_mulVec_nonneg x) ⟨i, Finset.mem_univ i, ?_⟩
   simpa only [star_mulVec, dotProduct_mulVec, vecMul_vecMul] using hPolarization.positive.dotProduct_mulVec_pos hi
 
 omit [DecidableEq κ'] in
@@ -88,39 +88,39 @@ theorem computable_auxiliary_coordinate_bound : Computable squaredProductBound :
   fun_prop
 
 theorem effective_polarized_period_comparison : EffectivePeriodComparison := by
-  obtain ⟨H, hH, norm_dist_estimates⟩ := exists_bounded_matrix_square_identity
+  obtain ⟨H, hH, hHProp⟩ := exists_bounded_matrix_square_identity
   have := computable_auxiliary_coordinate_bound
   refine ⟨fun t => H (squaredProductBound t) + t * t, by fun_prop, ?_⟩
-  rintro g h t Λ W j' Ω ht ⟨hW, M, Q, specialize2, hQ, hM⟩ p' span ⟨hOmegaPos, N, N₀, h₁, h₂⟩
-  obtain ⟨j, p, pr⟩ := exists_polarized_complex_structure hOmegaPos
-  obtain ⟨j'', p'', hNonzeroLift⟩ := exists_polarized_complex_structure hW
+  rintro g h t Λ W j' Ω ht ⟨hW, M, Q, hMQ, hQ, hM⟩ p' span ⟨hPolar, N, N₀, h₁, h₂⟩
+  obtain ⟨j, p, pr⟩ := exists_polarized_complex_structure hPolar
+  obtain ⟨j'', p'', hPr⟩ := exists_polarized_complex_structure hW
   obtain rfl : j' = j'' := p'.real_matrix_eq_of_mul_eq (p'.1.trans p''.1.symm)
-  have le : g ≤ h := by simpa [specialize2] using (rank_mul_le_left Q M).trans (rank_le_width Q)
+  have le : g ≤ h := by simpa [hMQ] using (rank_mul_le_left Q M).trans (rank_le_width Q)
   have card : Fintype.card (Fin g ⊕ Fin g) ≤ t := by simp only [Fintype.card_sum, Fintype.card_fin]; omega
   have card' : Fintype.card (Fin h ⊕ Fin h) ≤ t := by simp only [Fintype.card_sum, Fintype.card_fin]; omega
   have u : IsUnit N.det := isUnit_iff_ne_zero.2 N₀
-  obtain ⟨A, hA, lA2⟩ := IsComplexStructure.exists_period_matrix p' p (T := N⁻¹ * Q) fun m => mem_periodLattice_iff5.1 (h₁ _ (by
+  obtain ⟨A, hA, hAEq⟩ := IsComplexStructure.exists_period_matrix p' p (T := N⁻¹ * Q) fun m => mem_periodLattice_iff5.1 (h₁ _ (by
     rw [mulVec_mulVec, mul_nonsing_inv_cancel_left _ _ u]
     exact hQ _ (mem_periodLattice_iff5.2 ⟨m, rfl⟩)))
-  obtain ⟨B, hB, hBoundAux2⟩ := IsComplexStructure.exists_period_matrix p p' (T := M * (t.factorial • N)) fun m => mem_periodLattice_iff5.1 (by
+  obtain ⟨B, hB, hBEq⟩ := IsComplexStructure.exists_period_matrix p p' (T := M * (t.factorial • N)) fun m => mem_periodLattice_iff5.1 (by
     rw [← mulVec_mulVec, smul_mulVec]
     exact (hM _).1 (h₂ _ (mem_periodLattice_iff5.2 ⟨m, rfl⟩)))
-  obtain ⟨r, hr, a, ha, short, free⟩ := pr.exists_bounded_witness hNonzeroLift (IsPrincipalPolarization.rank_generation hNonzeroLift card' span)
-    (Nat.factorial_ne_zero _) t.factorial_ne_zero (Nat.mul_le_mul card card') lA2 hBoundAux2 (IsComplexStructure.cancel_period_mul_intCast p (by
+  obtain ⟨r, hr, a, ha, short, free⟩ := pr.exists_bounded_witness hPr (IsPrincipalPolarization.rank_generation hPr card' span)
+    (Nat.factorial_ne_zero _) t.factorial_ne_zero (Nat.mul_le_mul card card') hAEq hBEq (IsComplexStructure.cancel_period_mul_intCast p (by
       have c : (t.factorial • (1 : Matrix (symplecticIndex g) (symplecticIndex g) ℤ)).map ((↑) : ℤ → ℂ) = t.factorial • 1 :=
         (map_nsmul (Int.castRingHom ℂ).mapMatrix _ 1).trans (by rw [map_one])
       rw [map_intCast_mul5, ← Matrix.mul_assoc, hA, Matrix.mul_assoc, hB, c, ← Matrix.mul_assoc, Matrix.mul_assoc N⁻¹,
-        ← Matrix.mul_assoc Q, specialize2, Matrix.one_mul, Matrix.mul_smul, nonsing_inv_mul _ u, Matrix.smul_mul,
+        ← Matrix.mul_assoc Q, hMQ, Matrix.one_mul, Matrix.mul_smul, nonsing_inv_mul _ u, Matrix.smul_mul,
         Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one]))
-  obtain ⟨r', q, hr', hq⟩ := norm_dist_estimates _ _ _ (squaredProductBound t) (card.trans le_add_self) pr.positive
-    (pr.posDef_of_trivial_common_kernel hNonzeroLift ha free) (by
+  obtain ⟨r', q, hr', hq⟩ := hHProp _ _ _ (squaredProductBound t) (card.trans le_add_self) pr.positive
+    (pr.posDef_of_trivial_common_kernel hPr ha free) (by
       rw [trace_sum, squaredProductBound]
       refine (Finset.sum_le_card_nsmul _ _ _ fun i _ => short i).trans ?_
       rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       exact_mod_cast le_add_right (Nat.mul_le_mul_right _ hr))
   have mem : ∑ i, (-J (Fin g) ℤ)⁻¹ * (a i)ᵀ * -J (Fin h) ℤ * a i ∈ endomorphismRing j := mem_self_intertwiners_iff_centralizer.1
-    (sum_mem fun i _ => mul_mem_integralIntertwiners (pr.mem_of_adjoint_relation hNonzeroLift (ha i)) (ha i))
-  have pull := pr.sum_polynomial_pullback_forms hNonzeroLift.alternating a rfl
+    (sum_mem fun i _ => mul_mem_integralIntertwiners (pr.mem_of_adjoint_relation hPr (ha i)) (ha i))
+  have pull := pr.sum_polynomial_pullback_forms hPr.alternating a rfl
   generalize ∑ i, (-J (Fin g) ℤ)⁻¹ * (a i)ᵀ * -J (Fin h) ℤ * a i = s at hq mem pull
   obtain ⟨c, hc⟩ := Nat.factorial_dvd_factorial (le_self_add (a := H (squaredProductBound t)) (b := t * t))
   let Φ (x : Fin r' × Fin r) := c • (a x.2 * aeval s (q x.1))

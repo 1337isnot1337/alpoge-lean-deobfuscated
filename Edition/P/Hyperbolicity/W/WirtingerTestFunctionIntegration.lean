@@ -61,20 +61,20 @@ private lemma integrable_fderiv_and_parts {Ω : Set (ComplexVec n)} (hOpen28 : I
     Integrable (fun y => g y * fderiv ℝ θ y w) ∧ Integrable (fun y => fderiv ℝ g y w * θ y) ∧
     ∫ y, g y * fderiv ℝ θ y w = -∫ y, fderiv ℝ g y w * θ y := by
   obtain ⟨h1, h2, h3⟩ := hθ
-  have hSign5 : ContinuousOn g Ω := hg.continuousOn
-  have third_joint_of_generation_and_bounds : ContinuousOn (fun y => fderiv ℝ g y w) Ω :=
+  have hgCont : ContinuousOn g Ω := hg.continuousOn
+  have hFderivCont : ContinuousOn (fun y => fderiv ℝ g y w) Ω :=
     ((hg.continuousOn_fderiv_of_isOpen hOpen28 le_rfl).clm_apply continuousOn_const)
-  have hThetaLe : Continuous fun y => fderiv ℝ θ y w :=
+  have hThetaCont : Continuous fun y => fderiv ℝ θ y w :=
     (h1.continuous_fderiv (by simp)).clm_apply continuous_const
   have hs1 : tsupport (fun y => fderiv ℝ θ y w) ⊆ Ω := (tsupport_fderiv_apply_subset ℝ w).trans h3
   have hIntegrableRight : Integrable (fun y => g y * fderiv ℝ θ y w) :=
-    (continuous_mul_of_tsupport_subset hOpen28 hSign5 hThetaLe hs1).integrable_of_hasCompactSupport
+    (continuous_mul_of_tsupport_subset hOpen28 hgCont hThetaCont hs1).integrable_of_hasCompactSupport
       ((h2.fderiv_apply (𝕜 := ℝ) w).mul_left)
   have hIntegrableLeft : Integrable (fun y => fderiv ℝ g y w * θ y) :=
-    (continuous_mul_of_tsupport_subset hOpen28 third_joint_of_generation_and_bounds h1.continuous h3).integrable_of_hasCompactSupport h2.mul_left
-  have one_le_second_constant : Integrable (fun y => g y * θ y) :=
-    (continuous_mul_of_tsupport_subset hOpen28 hSign5 h1.continuous h3).integrable_of_hasCompactSupport h2.mul_left
-  refine ⟨hIntegrableRight, hIntegrableLeft, integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable hIntegrableLeft hIntegrableRight one_le_second_constant ?_ ?_⟩
+    (continuous_mul_of_tsupport_subset hOpen28 hFderivCont h1.continuous h3).integrable_of_hasCompactSupport h2.mul_left
+  have hIntegrable : Integrable (fun y => g y * θ y) :=
+    (continuous_mul_of_tsupport_subset hOpen28 hgCont h1.continuous h3).integrable_of_hasCompactSupport h2.mul_left
+  refine ⟨hIntegrableRight, hIntegrableLeft, integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable hIntegrableLeft hIntegrableRight hIntegrable ?_ ?_⟩
   · intro x hx
     exact (hg.differentiableOn one_ne_zero).differentiableAt (hOpen28.mem_nhds (h3 hx))
   · intro x _
@@ -125,14 +125,14 @@ private lemma wirtinger_dbar_comm {Ω : Set (ComplexVec n)} (hOpen28 : IsOpen Ω
     wirtingerDbar (fun z => wirtingerDbar g z c) y a = wirtingerDbar (fun z => wirtingerDbar g z a) y c := by
   have hgy : ContDiffAt ℝ ∞ g y := hg.contDiffAt (hOpen28.mem_nhds hy)
   have hsymm := hgy.isSymmSndFDerivAt (by simp)
-  have hDegreeLe : DifferentiableAt ℝ (fderiv ℝ g) y :=
+  have hDiffAt : DifferentiableAt ℝ (fderiv ℝ g) y :=
     (hgy.fderiv_right (m := 1) (by simp)).differentiableAt one_ne_zero
   have key : ∀ u w : ComplexVec n, fderiv ℝ (fun z => fderiv ℝ g z u) y w = fderiv ℝ (fderiv ℝ g) y w u := by
     intro u w
-    rw [fderiv_clm_apply hDegreeLe (differentiableAt_const u)]
+    rw [fderiv_clm_apply hDiffAt (differentiableAt_const u)]
     simp
   have hdu : ∀ u : ComplexVec n, DifferentiableAt ℝ (fun z => fderiv ℝ g z u) y :=
-    fun u => hDegreeLe.clm_apply (differentiableAt_const u)
+    fun u => hDiffAt.clm_apply (differentiableAt_const u)
   have hf : ∀ u w : ComplexVec n,
       fderiv ℝ (fun z => (fderiv ℝ g z u + I * fderiv ℝ g z (I • u)) / 2) y w =
         (fderiv ℝ (fderiv ℝ g) y w u + I * fderiv ℝ (fderiv ℝ g) y w (I • u)) / 2 := by

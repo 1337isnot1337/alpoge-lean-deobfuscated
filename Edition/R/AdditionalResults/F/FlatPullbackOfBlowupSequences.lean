@@ -26,7 +26,7 @@ variable {X : Scheme.{u}}
 
 @[simp]
 theorem transition_refl2 (s : BlowupSequence2 X) {i : ℕ} (h : i ≤ i) :
-    s.dropUnit h = 𝟙 (s.modelOver i) := by
+    s.dropUnit h = 𝟙 (s.obj2 i) := by
   rw [s.transition_eq_tower_map, show ((homOfLE h).op : op i ⟶ op i) = 𝟙 (op i) from rfl, s.expTower.map_id]
 
 theorem iso_zero_inv_comp_structure_map (s : BlowupSequence2 X) :
@@ -34,7 +34,7 @@ theorem iso_zero_inv_comp_structure_map (s : BlowupSequence2 X) :
   rw [s.stage_map_zero, s.isoZero.inv_hom_id]
 
 theorem structure_map_comp_iso_zero_inv (s : BlowupSequence2 X) :
-    s.structureMap2 0 ≫ s.isoZero.inv = 𝟙 (s.modelOver 0) := by
+    s.structureMap2 0 ≫ s.isoZero.inv = 𝟙 (s.obj2 0) := by
   rw [s.stage_map_zero, s.isoZero.hom_inv_id]
 
 instance instIsIsoStructureMapZero (s : BlowupSequence2 X) : IsIso (s.structureMap2 0) := by
@@ -149,7 +149,7 @@ theorem flat_pullback_length (s : BlowupSequence2 X) {X' : Scheme.{u}} (φ : X' 
 @[simp]
 theorem flat_pullback_model (s : BlowupSequence2 X) {X' : Scheme.{u}} (φ : X' ⟶ X)
     [AlgebraicGeometry.Flat φ] (i : ℕ) :
-    (s.flatPullback φ).modelOver i = pullback φ (s.structureMap2 i) := rfl
+    (s.flatPullback φ).obj2 i = pullback φ (s.structureMap2 i) := rfl
 
 @[simp]
 theorem flat_pullback_step (s : BlowupSequence2 X) {X' : Scheme.{u}} (φ : X' ⟶ X)

@@ -42,7 +42,7 @@ end GaloisLogDescent
 
 open GaloisLogDescent IntermediateField in
 theorem algebraic_log_descent_of_galois : AlgebraicLogDifferentialSpanReduction := by
-  intro hDecomp hinv k L _ _ _ _ _ O E y hk hy
+  intro hAlgClosed hinv k L _ _ _ _ _ O E y hk hy
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap k L).injective
   have : CharZero E := charZero_of_injective_algebraMap (algebraMap k E).injective
   set p := minpoly E y
@@ -51,15 +51,15 @@ theorem algebraic_log_descent_of_galois : AlgebraicLogDifferentialSpanReduction 
   have : FiniteDimensional E F := Polynomial.IsSplittingField.finiteDimensional F p
   have : IsGalois E F :=
     IsGalois.of_separable_splitting_field (p := p) (minpoly.irreducible hy.isIntegral).separable
-  have point_count_hypotheses_is_formula : y ∈ F := subset_adjoin _ _
+  have hyMemF : y ∈ F := subset_adjoin _ _
     (Polynomial.mem_rootSet.2 ⟨minpoly.ne_zero hy.isIntegral, minpoly.aeval E y⟩)
   have : IsScalarTower k F L := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  set Ocomap := O.comap (algebraMap F L)
-  have hAlgK : ∀ a : k, algebraMap k F a ∈ Ocomap := fun a => by
+  set valSubF := O.comap (algebraMap F L)
+  have hAlgMem : ∀ a : k, algebraMap k F a ∈ valSubF := fun a => by
     rw [ValuationSubring.mem_comap, ← IsScalarTower.algebraMap_apply]
     exact hk a
   let D : Subgroup (F ≃ₐ[E] F) :=
-    { carrier := {σ | ∀ x, σ x ∈ Ocomap ↔ x ∈ Ocomap}
+    { carrier := {σ | ∀ x, σ x ∈ valSubF ↔ x ∈ valSubF}
       mul_mem' := fun {σ τ} hσ hτ x => (hσ (τ x)).trans (hτ x)
       one_mem' := fun _ => Iff.rfl
       inv_mem' := fun {σ} hσ x => by
@@ -67,16 +67,16 @@ theorem algebraic_log_descent_of_galois : AlgebraicLogDifferentialSpanReduction 
         simp }
   set Z : IntermediateField E F := fixedField D
   have : IsScalarTower k Z F := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have hpres : ∀ (σ : F ≃ₐ[Z] F) x, σ x ∈ Ocomap ↔ x ∈ Ocomap := by
+  have hpres : ∀ (σ : F ≃ₐ[Z] F) x, σ x ∈ valSubF ↔ x ∈ valSubF := by
     intro σ
     have hmem : σ.restrictScalars E ∈ Z.fixingSubgroup :=
       (mem_fixingSubgroup_iff _ _).2 fun z hz => σ.commutes ⟨z, hz⟩
     rw [fixingSubgroup_fixedField] at hmem
     exact hmem
-  have h1 := hinv k Z F Ocomap hAlgK hpres ⟨y, point_count_hypotheses_is_formula⟩
-  have h2 := mem_log_lattice_of_generators_mem Ocomap h1 (T := Set.range (algebraMap E F)) (by
+  have h1 := hinv k Z F valSubF hAlgMem hpres ⟨y, hyMemF⟩
+  have h2 := mem_log_lattice_of_generators_mem valSubF h1 (T := Set.range (algebraMap E F)) (by
     rintro _ ⟨z, rfl⟩
-    exact hDecomp k E F Ocomap hAlgK _ fun σ hσ => (mem_fixedField_iff D _).1 z.2 σ hσ)
+    exact hAlgClosed k E F valSubF hAlgMem _ fun σ hσ => (mem_fixedField_iff D _).1 z.2 σ hσ)
   have h3 := map_mem_log_lattice_image O _ h2
   rw [map_log_deriv_vector] at h3
   refine Submodule.span_mono (Set.image_mono ?_) h3

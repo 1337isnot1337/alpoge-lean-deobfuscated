@@ -9,7 +9,7 @@ public import P.Arithmetic.T.ThetaComponentTransformationStatements
 
 public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults Real Matrix UpperHalfPlane
 
@@ -76,8 +76,8 @@ theorem theta_component_decomposition : ThetaComponentAsUnaryProduct := by
           fun i => (v i : ZMod p) := by
         funext i
         simp
-      have hVal2 : κ (fun i => ((v i : ZMod (24 * p)).val : ℤ)) = κ v := by
-        have hWitness : v = (fun i => ((v i : ZMod (24 * p)).val : ℤ)) +
+      have hKappaRed : κ (fun i => ((v i : ZMod (24 * p)).val : ℤ)) = κ v := by
+        have hvDecomp : v = (fun i => ((v i : ZMod (24 * p)).val : ℤ)) +
             24 • (fun i => (p : ℤ) * (v i / (24 * p : ℕ))) := by
           funext i
           simp only [Pi.add_apply, Pi.smul_apply, ZMod.val_intCast]
@@ -86,9 +86,9 @@ theorem theta_component_decomposition : ThetaComponentAsUnaryProduct := by
           rw [nsmul_eq_mul]
           push_cast
           linarith
-        conv_rhs => rw [hWitness]
+        conv_rhs => rw [hvDecomp]
         exact (hκ _ _).symm
-      have hProdBound : ∏ i, (if (v i : ZMod (24 * p)) = (v i : ZMod (24 * p)) then
+      have hProdIf : ∏ i, (if (v i : ZMod (24 * p)) = (v i : ZMod (24 * p)) then
           Complex.exp (π * Complex.I * τ * (v i : ℂ) ^ 2 / ((24 * p : ℕ) : ℂ)) else 0) =
           Complex.exp (2 * π * Complex.I * τ * (v ⬝ᵥ v : ℤ) / (48 * p)) := by
         simp only [ite_true, ← Complex.exp_sum]
@@ -97,7 +97,7 @@ theorem theta_component_decomposition : ThetaComponentAsUnaryProduct := by
         push_cast
         field_simp
         ring
-      rw [hcast, hVal2, hProdBound]
+      rw [hcast, hKappaRed, hProdIf]
     · intro c _ hc
       obtain ⟨i, hi⟩ : ∃ i, c i ≠ (v i : ZMod (24 * p)) := by
         by_contra hNonzero
@@ -117,4 +117,4 @@ theorem theta_component_decomposition : ThetaComponentAsUnaryProduct := by
     · exact ((summable_prod_and_tsum_prod 3 _ fun i => hs (c i)).1.of_norm).mul_left _
     · exact summable_zero
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

@@ -107,12 +107,12 @@ def LocalPolynomialData.SplittingData.transportSplitting (h : 𝒞.SchemeMapAgre
 
 theorem LocalPolynomialData.SplittingData.generalPosition_transportSplitting (h : 𝒞.SchemeMapAgreement χ 𝒞' χ') (S : 𝒞'.SplittingData χ' A E) {k₂ : ℕ}
     (hS : S.GeneralPosition2 k₂) : (S.transportSplitting h).GeneralPosition2 k₂ := by
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hS
+  obtain ⟨h1, h2, h3, h4, h5, hLastCondition⟩ := hS
   refine ⟨by rw [h.D]; exact h1, by rw [h.vp]; exact h2, by rw [h.β]; exact h3,
     fun i x y hxy => h4 i ?_, fun i σ => ?_, ?_⟩
   · simp only [eval2_eq_of_map_eq (h.θ i)] at hxy; exact hxy
   · rw [eval2_eq_of_map_eq (h.e' i)]; exact h5 i σ
-  · simp only [eval2_eq_of_map_eq h.e]; exact h6
+  · simp only [eval2_eq_of_map_eq h.e]; exact hLastCondition
 
 theorem LocalPolynomialData.SplittingData.admissible_of_transportSplitting (h : 𝒞.SchemeMapAgreement χ 𝒞' χ') (S : 𝒞'.SplittingData χ' A E) {T : LocalFrame R η ζ A E}
     (hT : (S.transportSplitting h).AdmissibleScale T) : S.AdmissibleScale T := by
@@ -132,64 +132,64 @@ def finitePlaceFrameAssignment {ζ : Type} (δ : ℕ) (θ e' : ζ → ℚ[X]) (e
   | .inr (.inr j) => ![vp, β] j
 
 theorem finite_place_frame_reduction : finitePlaceFrameReduction := by
-  intro hApproximation11 exists_uniform_constant2 hConstruction8 hConstructionAux3 γ σ ν η ζ φ _ _ _ _ _ 𝒜 δ k k₁ k₂ M N g D' b hk₂ hExistsHom
-  obtain ⟨hEqS, hS⟩ := hApproximation11 γ σ ν η ζ φ 𝒜 δ k g
+  intro hApproximation exists_uniform_constant2 hConstruction8 hConstructionAux3 γ σ ν η ζ φ _ _ _ _ _ 𝒜 δ k k₁ k₂ M N g D' b hk₂ hParameterBound
+  obtain ⟨approximationSet, hS⟩ := hApproximation γ σ ν η ζ φ 𝒜 δ k g
   obtain ⟨cN, hN⟩ := exists_uniform_constant2 δ k₁ k₂ hk₂
-  refine ⟨cN * (1 + hEqS + k), fun J c t L _ _ _ ϑ Ps w hPoint4 hProdEq hPs => ?_⟩
-  obtain ⟨A, E, _, _, _, S, a₀, V, hΘ, hA, hE, hV0, hVJBound, hfin, -⟩ := hS J c t L ϑ hPoint4
+  refine ⟨cN * (1 + approximationSet + k), fun J c t L _ _ _ ϑ Ps w hPoint hWeightCondition hPs => ?_⟩
+  obtain ⟨A, E, _, _, _, S, a₀, V, hΘ, hA, hE, hV0, hRootSpec, hfin, -⟩ := hS J c t L ϑ hPoint
   obtain ⟨w', hw'⟩ : ∃ w' : ℕ → pairConsistencyIndicator L, ∀ p : Nat.Primes, w' p = w p :=
     ⟨fun n => if h : n.Prime then w ⟨n, h⟩ else w ⟨2, Nat.prime_two⟩, fun p => dite_eq_left p.2⟩
   have hx : ∀ i, S.ρ i (S.s i a₀) = 𝒜.evaluatedRoot c t ϑ g i := fun i => by
     rw [← S.exceptionRateNNReal i a₀, hΘ]; exact eval_map_eval_parameters c t (𝒜.exceptionRateNNReal g i) ϑ
-  obtain ⟨θ, e', e, vp, β, hS3, hRepr2, hq⟩ := hN L η ζ A E (specializeLocalPolynomialData 𝒜 g c t) S a₀ (𝒜.isActive2 g)
-    (Ps.image fun p : Nat.Primes => (p : ℕ)) w' (fun q => padicValNat q V) hPoint4.field.1 hA hE
-    hPoint4.published_result.2.1 (by
+  obtain ⟨θ, e', e, vp, β, hFrameSpec, hConstructionBound, hq⟩ := hN L η ζ A E (specializeLocalPolynomialData 𝒜 g c t) S a₀ (𝒜.isActive2 g)
+    (Ps.image fun p : Nat.Primes => (p : ℕ)) w' (fun q => padicValNat q V) hPoint.field.1 hA hE
+    hPoint.published_result.2.1 (by
       intro q hq
       obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
-      obtain ⟨hValuationCriterion, hyv, hValNe, hUpper2⟩ := hPs p hp
+      obtain ⟨hValuationCriterion, hyv, hValNe, hUpper⟩ := hPs p hp
       obtain ⟨h1, h2, h3, h4, h5⟩ := hfin (w p) p hValuationCriterion
       rw [hw' p]
-      refine ⟨hValuationCriterion, h1, h2, h3, h4, fun j => ?_, fun i => ?_, h5, fun hc => ⟨(hUpper2 hc).1, fun i => ?_⟩⟩
+      refine ⟨hValuationCriterion, h1, h2, h3, h4, fun j => ?_, fun i => ?_, h5, fun hc => ⟨(hUpper hc).1, fun i => ?_⟩⟩
       · show (w p).valuation L (aeval (S.Θ a₀) ((𝒜.y g j).map (evalParameters c t)) / ((evalParameters c t 𝒜.D : ℚ) : L)) ≤
           (w p).valuation L (((p : ℕ) : L) ^ (0 : ℤ))
         rw [hΘ, aeval_map_div_parameterEval, zpow_zero, map_one]; exact hyv j
       · show (w p).valuation L (aeval (S.ρ i (S.s i a₀)) ((𝒜.extraSets g i).map (evalParameters c t)) /
           ((evalParameters c t 𝒜.D : ℚ) : L)) ≤ (w p).valuation L (((p : ℕ) : L) ^ (0 : ℤ))
         rw [hx i, aeval_map_div_parameterEval, zpow_zero, map_one]; exact hValNe i
-      · rw [hx i]; exact (hUpper2 hc).2 i)
+      · rw [hx i]; exact (hUpper hc).2 i)
   have hH : (cN : ℝ) * (1 + ∑ q ∈ Ps.image (fun p : Nat.Primes => (p : ℕ)),
-      ((padicValNat q V : ℝ) + 1) * Real.log q) ≤ ((cN * (1 + hEqS + k) : ℕ) : ℝ) * J := by
-    have hLogLeS := hConstruction8 V (Ps.image fun p : Nat.Primes => (p : ℕ)) hV0 fun q hq => by
+      ((padicValNat q V : ℝ) + 1) * Real.log q) ≤ ((cN * (1 + approximationSet + k) : ℕ) : ℝ) * J := by
+    have hVApprox := hConstruction8 V (Ps.image fun p : Nat.Primes => (p : ℕ)) hV0 fun q hq => by
       obtain ⟨p, -, rfl⟩ := Finset.mem_image.mp hq; exact p.2
     have hsum : ∑ q ∈ Ps.image (fun p : Nat.Primes => (p : ℕ)), Real.log q ≤ k * J := by
-      rw [Finset.sum_image (g := fun p : Nat.Primes => (p : ℕ)) fun a _ b _ h => Subtype.ext h]; exact hProdEq
+      rw [Finset.sum_image (g := fun p : Nat.Primes => (p : ℕ)) fun a _ b _ h => Subtype.ext h]; exact hWeightCondition
     rw [← sub_nonneg]
-    have hIndexJ := hPoint4.size.1
-    have hLeading : (0 : ℝ) ≤ cN := Nat.cast_nonneg _
+    have hPointSize := hPoint.size.1
+    have hCNNonneg : (0 : ℝ) ≤ cN := Nat.cast_nonneg _
     have hsplit : ∑ q ∈ Ps.image (fun p : Nat.Primes => (p : ℕ)), ((padicValNat q V : ℝ) + 1) * Real.log q =
         ∑ q ∈ Ps.image (fun p : Nat.Primes => (p : ℕ)), (padicValNat q V : ℝ) * Real.log q +
           ∑ q ∈ Ps.image (fun p : Nat.Primes => (p : ℕ)), Real.log q := by
       rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun q _ => by ring
     rw [hsplit]; push_cast
-    nlinarith [mul_le_mul_of_nonneg_left (add_le_add (hLogLeS.trans hVJBound) hsum) hLeading,
-      mul_le_mul_of_nonneg_left hIndexJ hLeading]
+    nlinarith [mul_le_mul_of_nonneg_left (add_le_add (hVApprox.trans hRootSpec) hsum) hCNNonneg,
+      mul_le_mul_of_nonneg_left hPointSize hCNNonneg]
   refine ⟨finitePlaceFrameAssignment δ θ e' e vp β, fun v => ?_,
-    fun h0 => hRepr2.2.2.1 (by show algebraMap ℚ L β = 0; rw [show β = 0 from h0, map_zero]),
+    fun h0 => hConstructionBound.2.2.1 (by show algebraMap ℚ L β = 0; rw [show β = 0 from h0, map_zero]),
     fun p hp => ?_, fun t' ht hY => ?_⟩
   · rcases v with ⟨i, j, k⟩ | k | j
     · fin_cases j
-      · exact ((hS3.1 (θ i) (by simp)).2 k).trans hH
-      · exact ((hS3.1 (e' i) (by simp)).2 k).trans hH
-    · exact ((hS3.1 e (by simp)).2 k).trans hH
+      · exact ((hFrameSpec.1 (θ i) (by simp)).2 k).trans hH
+      · exact ((hFrameSpec.1 (e' i) (by simp)).2 k).trans hH
+    · exact ((hFrameSpec.1 e (by simp)).2 k).trans hH
     · fin_cases j
-      · exact hS3.2.1.trans hH
-      · exact hS3.2.2.trans hH
+      · exact hFrameSpec.2.1.trans hH
+      · exact hFrameSpec.2.2.trans hH
   · have hbv : aeval (S.Θ a₀) ((𝒜.be g).map (evalParameters c t)) / ((evalParameters c t 𝒜.D : ℚ) : L) = 𝒜.normalizedBe c t ϑ g := by
       rw [hΘ]; exact aeval_map_div_parameterEval c t (𝒜.be g) 𝒜.D ϑ
-    have hOBound := (hq p (Finset.mem_image_of_mem _ hp)).2
-    rw [hw' p] at hOBound
-    rw [← hbv]; exact hOBound
-  · have hdeg : ∀ a ∈ Set.range θ ∪ Set.range e' ∪ {e}, a.degree < δ := fun a ha => (hS3.1 a ha).1
+    have hPadicSpec := (hq p (Finset.mem_image_of_mem _ hp)).2
+    rw [hw' p] at hPadicSpec
+    rw [← hbv]; exact hPadicSpec
+  · have hDegreesLtDelta : ∀ a ∈ Set.range θ ∪ Set.range e' ∪ {e}, a.degree < δ := fun a ha => (hFrameSpec.1 a ha).1
     have hSI : (universalFrameScheme 𝒜 δ (some g)).SchemeMapAgreement (evalParameters c fun l => (t' l : L))
         ((specializeLocalPolynomialData 𝒜 g c t).fillSegmentVertices θ e' e vp β) (algebraMap ℚ L) :=
       { D := RingHom.congr_fun (eval_parameters_comp_rename_primary c t t' ht) 𝒜.D
@@ -198,36 +198,36 @@ theorem finite_place_frame_reduction : finitePlaceFrameReduction := by
         W := map_rename_primary_parameterEval c t t' ht 𝒜.W
         be := map_rename_primary_parameterEval c t t' ht (𝒜.be g)
         e := map_sum_coeff_mul_pow_eq_map _ _ (fun k => MvPolynomial.X (Sum.inr (auxiliaryVariable (σ := σ) (some g) (.inr (.inl k)))))
-          e (hdeg e (by simp)) fun k => (parameterEval_frame_variable c t' (some g) (.inr (.inl k))).trans (by rw [hY]; rfl)
+          e (hDegreesLtDelta e (by simp)) fun k => (parameterEval_frame_variable c t' (some g) (.inr (.inl k))).trans (by rw [hY]; rfl)
         y := fun j => map_rename_primary_parameterEval c t t' ht (𝒜.y g j)
         exceptionRateNNReal := fun i => map_rename_primary_parameterEval c t t' ht (𝒜.exceptionRateNNReal g i)
         secondaryRate := fun i => map_rename_primary_parameterEval c t t' ht (𝒜.secondaryRate g i)
         extraSets := fun i => map_rename_primary_parameterEval c t t' ht (𝒜.extraSets g i)
         θ := fun i => map_sum_coeff_mul_pow_eq_map _ _
-          (fun k => MvPolynomial.X (Sum.inr (auxiliaryVariable (σ := σ) (some g) (.inl (i, 0, k))))) (θ i) (hdeg _ (by simp))
+          (fun k => MvPolynomial.X (Sum.inr (auxiliaryVariable (σ := σ) (some g) (.inl (i, 0, k))))) (θ i) (hDegreesLtDelta _ (by simp))
           fun k => (parameterEval_frame_variable c t' (some g) (.inl (i, 0, k))).trans (by rw [hY]; rfl)
         e' := fun i => map_sum_coeff_mul_pow_eq_map _ _
-          (fun k => MvPolynomial.X (Sum.inr (auxiliaryVariable (σ := σ) (some g) (.inl (i, 1, k))))) (e' i) (hdeg _ (by simp))
+          (fun k => MvPolynomial.X (Sum.inr (auxiliaryVariable (σ := σ) (some g) (.inl (i, 1, k))))) (e' i) (hDegreesLtDelta _ (by simp))
           fun k => (parameterEval_frame_variable c t' (some g) (.inl (i, 1, k))).trans (by rw [hY]; rfl) }
-    obtain ⟨-, hC⟩ := hExistsHom L (evalParameters c fun l => (t' l : L))
+    obtain ⟨-, hC⟩ := hParameterBound L (evalParameters c fun l => (t' l : L))
     obtain ⟨hgen, hunit⟩ := hC A E ((S.fillSegmentVertices θ e' e vp β).transportSplitting hSI)
-    have hMapAux18 := hgen (LocalPolynomialData.SplittingData.generalPosition_transportSplitting hSI _ hRepr2)
+    have hGen := hgen (LocalPolynomialData.SplittingData.generalPosition_transportSplitting hSI _ hConstructionBound)
     have hχ : ∀ P, evalParameters c (fun l => (t' l : L)) P = ((evalParameters c t' P : ℚ) : L) := fun P => by
       rw [← algebraMap_parameterEval, eq_ratCast]
-    have hDAuxiliary : evalParameters c t' D' ≠ 0 := fun h => hMapAux18 (by rw [hχ, h, Rat.cast_zero])
-    obtain ⟨T, r, hSizeP, hWithin2, hr, hrange⟩ := hunit (isUnit_iff_ne_zero.mpr hMapAux18)
-    refine ⟨hDAuxiliary, fun p hp a => ?_⟩
-    have hGDivE := (hq p (Finset.mem_image_of_mem _ hp)).1 T (LocalPolynomialData.SplittingData.admissible_of_transportSplitting hSI _ hSizeP) hWithin2 (r a)
+    have hEvalNe : evalParameters c t' D' ≠ 0 := fun h => hGen (by rw [hχ, h, Rat.cast_zero])
+    obtain ⟨T, r, hSizeP, hWithin, hr, hrange⟩ := hunit (isUnit_iff_ne_zero.mpr hGen)
+    refine ⟨hEvalNe, fun p hp a => ?_⟩
+    have hRaBound := (hq p (Finset.mem_image_of_mem _ hp)).1 T (LocalPolynomialData.SplittingData.admissible_of_transportSplitting hSI _ hSizeP) hWithin (r a)
       (by rw [← hrange]; exact Set.mem_range_self a)
-    rw [hw' p] at hGDivE
+    rw [hw' p] at hRaBound
     have hra : r a = ((evalParameters c t' (b a) / evalParameters c t' D' ^ N : ℚ) : L) := by
       have h1 := hr a
       rw [hχ, hχ] at h1
-      rw [Rat.cast_div, Rat.cast_pow, eq_div_iff (pow_ne_zero _ (by exact_mod_cast hDAuxiliary)), mul_comm]
+      rw [Rat.cast_div, Rat.cast_pow, eq_div_iff (pow_ne_zero _ (by exact_mod_cast hEvalNe)), mul_comm]
       exact h1
-    rw [hra] at hGDivE
+    rw [hra] at hRaBound
     by_cases hx0 : evalParameters c t' (b a) / evalParameters c t' D' ^ N = 0
     · simp [hx0]
-    · exact (hConstructionAux3 L (w p) p 0 _ (hPs p hp).1 hx0).mp hGDivE
+    · exact (hConstructionAux3 L (w p) p 0 _ (hPs p hp).1 hx0).mp hRaBound
 
 end ArithmeticCore.UniformSelection.Loc

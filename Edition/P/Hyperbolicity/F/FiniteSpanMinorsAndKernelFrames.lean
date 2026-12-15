@@ -29,8 +29,8 @@ theorem exists_spanning_family_of_finrank {c P : ℕ} (W : Submodule ℂ (Comple
 theorem exists_nonzero_minor_of_span_finrank {c R P : ℕ} (V : Fin R → ComplexVec P)
     (hV : Module.finrank ℂ (Submodule.span ℂ (Set.range V)) = c + 1) :
     ∃ p : (Fin (c + 1) → Fin R) × (Fin (c + 1) → Fin P), (Matrix.of fun a b => V (p.1 a) (p.2 b)).det ≠ 0 := by
-  obtain ⟨s, hli, hsAux3, -⟩ := exists_independent_spanning_family3 _ hV
-  choose lam hLamBound using fun a => (Submodule.mem_span_range_iff_exists_fun ℂ).1 (hsAux3 a)
+  obtain ⟨s, hli, hSpanMem, -⟩ := exists_independent_spanning_family3 _ hV
+  choose lam hLamBound using fun a => (Submodule.mem_span_range_iff_exists_fun ℂ).1 (hSpanMem a)
   obtain ⟨β, hβ⟩ := exists_minor_ne_zero_of_linear_independent s hli
   by_contra hDetZero3
   simp only [not_exists, not_not] at hDetZero3

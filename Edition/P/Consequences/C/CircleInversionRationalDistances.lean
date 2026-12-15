@@ -58,26 +58,26 @@ private lemma mem_sphere_iff_inversion_mem_line {O c z : ℂ} (hz : z ≠ O) :
     linear_combination -h
 
 private lemma rational_dist_inversion_of_rational {a b c : ℕ} {O z w : ℂ} (hzw : BoundedRationalDistance a z w)
-    (hz : BoundedRationalDistance b z O) (hw : BoundedRationalDistance c w O) (hEvalMem3 : z ≠ O) (hWMem3 : w ≠ O) :
+    (hz : BoundedRationalDistance b z O) (hw : BoundedRationalDistance c w O) (hzNeO2 : z ≠ O) (hwNeO : w ≠ O) :
     BoundedRationalDistance (a * (b * c)) (circleInversion O z) (circleInversion O w) := by
   obtain ⟨t, ht, hzw⟩ := hzw
   obtain ⟨s, hs, hz⟩ := hz
   obtain ⟨s', hs', hw⟩ := hw
   refine ⟨t / (s * s'), ht.div3 (hs.mul hs'), ?_⟩
-  rw [dist_circleInversion hEvalMem3 hWMem3, hzw, hz, hw]
+  rw [dist_circleInversion hzNeO2 hwNeO, hzw, hz, hw]
   push_cast
   rfl
 
 private lemma rational_dist_of_inversion_rational {a b c : ℕ} {O z w : ℂ}
     (hzw : BoundedRationalDistance a (circleInversion O z) (circleInversion O w)) (hz : BoundedRationalDistance b z O)
-    (hw : BoundedRationalDistance c w O) (hEvalMem3 : z ≠ O) (hWMem3 : w ≠ O) : BoundedRationalDistance (a * b * c) z w := by
+    (hw : BoundedRationalDistance c w O) (hzNeO2 : z ≠ O) (hwNeO : w ≠ O) : BoundedRationalDistance (a * b * c) z w := by
   obtain ⟨t, ht, hzw⟩ := hzw
   obtain ⟨s, hs, hz⟩ := hz
   obtain ⟨s', hs', hw⟩ := hw
   refine ⟨t * s * s', (ht.mul hs).mul hs', ?_⟩
-  have hz₀ : dist z O ≠ 0 := dist_ne_zero.mpr hEvalMem3
-  have hw₀ : dist w O ≠ 0 := dist_ne_zero.mpr hWMem3
-  rw [dist_circleInversion hEvalMem3 hWMem3] at hzw
+  have hz₀ : dist z O ≠ 0 := dist_ne_zero.mpr hzNeO2
+  have hw₀ : dist w O ≠ 0 := dist_ne_zero.mpr hwNeO
+  rw [dist_circleInversion hzNeO2 hwNeO] at hzw
   push_cast
   rw [← hzw, ← hz, ← hw]
   field_simp
@@ -88,74 +88,74 @@ private lemma rational_dist_center_inversion {a : ℕ} {O z : ℂ} (h : BoundedR
   exact ⟨t⁻¹, ht.inv2, by rw [dist_circleInversion_center, h, Rat.cast_inv]⟩
 
 theorem circle_case_via_inversion : CircleBoundFromLine := by
-  intro G G' hGG' hT hL g S hS c r hr u w hu hw hwAux4 hwu z ⟨hzLeS, hInput5⟩ i
+  intro G G' hGG' hT hL g S hS c r hr u w hu hw hwMem24 hwu z ⟨hzMem50, hzSecond⟩ i
   have hG := hGG'.1
   set O := u 2
-  have hValuationAux9 : O ∈ S := (hu.2.1 2).1
-  have hSphere : O ∈ Metric.sphere c r := (hu.2.1 2).2
-  obtain rfl : r = ‖O - c‖ := by rw [Metric.mem_sphere, Complex.dist_eq] at hSphere; exact hSphere.symm
-  have hgLe : g ≤ G' g := hGG'.le (hG.le_growth_iterate 0 g) (by norm_num)
-  by_cases hEvalMem3 : z = O
-  · rw [hEvalMem3]
-    exact (hu.2.2 2 i).mono hgLe
-  have hWitness : c - O ≠ 0 := fun h => by
+  have hOMemS : O ∈ S := (hu.2.1 2).1
+  have hOSphere : O ∈ Metric.sphere c r := (hu.2.1 2).2
+  obtain rfl : r = ‖O - c‖ := by rw [Metric.mem_sphere, Complex.dist_eq] at hOSphere; exact hOSphere.symm
+  have hgLeG : g ≤ G' g := hGG'.le (hG.le_growth_iterate 0 g) (by norm_num)
+  by_cases hzNeO2 : z = O
+  · rw [hzNeO2]
+    exact (hu.2.2 2 i).mono hgLeG
+  have hCSubO : c - O ≠ 0 := fun h => by
     rw [sub_eq_zero] at h
     rw [h, sub_self, norm_zero] at hr
     exact lt_irrefl 0 hr
   have hab : 2 * (c - O).re ≠ 0 ∨ 2 * (c - O).im ≠ 0 := by
     by_contra h
     push Not at h
-    exact hWitness (Complex.ext (by simpa using h.1) (by simpa using h.2))
+    exact hCSubO (Complex.ext (by simpa using h.1) (by simpa using h.2))
   have hS' : HasRationalComplexDistances (circleInversion O '' (S \ {O})) := by
-    rintro _ ⟨z, ⟨hzLeS, hEvalMem3⟩, rfl⟩ _ ⟨w, ⟨hwAux4, hWMem3⟩, rfl⟩
-    obtain ⟨q, hq⟩ := hS z hzLeS w hwAux4
-    obtain ⟨q₁, hq₁⟩ := hS z hzLeS O hValuationAux9
-    obtain ⟨q₂, hq₂⟩ := hS w hwAux4 O hValuationAux9
+    rintro _ ⟨z, ⟨hzMem50, hzNeO2⟩, rfl⟩ _ ⟨w, ⟨hwMem24, hwNeO⟩, rfl⟩
+    obtain ⟨q, hq⟩ := hS z hzMem50 w hwMem24
+    obtain ⟨q₁, hq₁⟩ := hS z hzMem50 O hOMemS
+    obtain ⟨q₂, hq₂⟩ := hS w hwMem24 O hOMemS
     refine ⟨q / (q₁ * q₂), ?_⟩
-    rw [← Complex.dist_eq, dist_circleInversion hEvalMem3 hWMem3, Complex.dist_eq, Complex.dist_eq,
+    rw [← Complex.dist_eq, dist_circleInversion hzNeO2 hwNeO, Complex.dist_eq, Complex.dist_eq,
       Complex.dist_eq, hq, hq₁, hq₂]
     push_cast
     rfl
-  have hNonzero (j : Fin 2) : u j.castSucc ≠ O := fun h => Fin.castSucc_ne_last j (hu.1 h)
-  have hWMem3 (j : Fin 5) : w j ≠ O := fun h => (hwAux4 j).2 (h ▸ hSphere)
+  have huNeO (j : Fin 2) : u j.castSucc ≠ O := fun h => Fin.castSucc_ne_last j (hu.1 h)
+  have hwNeO (j : Fin 5) : w j ≠ O := fun h => (hwMem24 j).2 (h ▸ hOSphere)
   set k := g * (g * g)
   set u' : Fin 2 → ℂ := fun j => circleInversion O (u j.castSucc)
   have hbase : BoundedPointConfiguration k (circleInversion O '' (S \ {O}) ∩ complexLine (2 * (c - O).re)
       (2 * (c - O).im) (1 + 2 * ((c - O).re * O.re + (c - O).im * O.im))) u' := by
     refine ⟨(circleInversion_injective O).comp (hu.1.comp (Fin.castSucc_injective 2)), fun j =>
-      ⟨⟨_, ⟨(hu.2.1 _).1, hNonzero j⟩, rfl⟩,
-        (mem_sphere_iff_inversion_mem_line (hNonzero j)).1 (hu.2.1 _).2⟩, fun j j' => ?_⟩
-    exact rational_dist_inversion_of_rational (hu.2.2 _ _) (hu.2.2 _ 2) (hu.2.2 _ 2) (hNonzero j) (hNonzero j')
+      ⟨⟨_, ⟨(hu.2.1 _).1, huNeO j⟩, rfl⟩,
+        (mem_sphere_iff_inversion_mem_line (huNeO j)).1 (hu.2.1 _).2⟩, fun j j' => ?_⟩
+    exact rational_dist_inversion_of_rational (hu.2.2 _ _) (hu.2.2 _ 2) (hu.2.2 _ 2) (huNeO j) (huNeO j')
   have hb := hL k _ hS' _ _ _ hab u' (circleInversion O ∘ w) hbase
     ((circleInversion_injective O).comp hw)
-    (fun j => ⟨⟨w j, ⟨(hwAux4 j).1, hWMem3 j⟩, rfl⟩,
-      fun h => (hwAux4 j).2 ((mem_sphere_iff_inversion_mem_line (hWMem3 j)).2 h)⟩)
+    (fun j => ⟨⟨w j, ⟨(hwMem24 j).1, hwNeO j⟩, rfl⟩,
+      fun h => (hwMem24 j).2 ((mem_sphere_iff_inversion_mem_line (hwNeO j)).2 h)⟩)
     (by
       rintro _ ⟨j, rfl⟩ j'
-      exact rational_dist_inversion_of_rational (hwu _ ⟨j, rfl⟩ _) (hwu _ ⟨j, rfl⟩ 2) (hu.2.2 _ 2) (hWMem3 j)
-        (hNonzero j'))
+      exact rational_dist_inversion_of_rational (hwu _ ⟨j, rfl⟩ _) (hwu _ ⟨j, rfl⟩ 2) (hu.2.2 _ 2) (hwNeO j)
+        (huNeO j'))
   have hzb := hb (circleInversion O z)
-    ⟨⟨z, ⟨hzLeS, hEvalMem3⟩, rfl⟩, (mem_sphere_iff_inversion_mem_line hEvalMem3).1 hInput5⟩
+    ⟨⟨z, ⟨hzMem50, hzNeO2⟩, rfl⟩, (mem_sphere_iff_inversion_mem_line hzNeO2).1 hzSecond⟩
   set m := G k + k + g
-  have hCenterAux3 (j : Fin 2) : BoundedRationalDistance m O (u' j) :=
+  have hBoundedDist (j : Fin 2) : BoundedRationalDistance m O (u' j) :=
     (rational_dist_center_inversion (hu.2.2 _ 2)).symm.mono (by omega)
-  obtain ⟨q, hq⟩ := hS z hzLeS O hValuationAux9
-  have hZMem6 : BoundedRationalDistance (G m) z O := by
+  obtain ⟨q, hq⟩ := hS z hzMem50 O hOMemS
+  have hzODist : BoundedRationalDistance (G m) z O := by
     have := hT m (u' 0) (u' 1) (circleInversion O z) O ((hbase.1.ne (by decide)))
       ((hbase.2.2 0 1).mono (by omega)) ((hzb 0).mono (by omega)) ((hzb 1).mono (by omega))
-      (hCenterAux3 0) (hCenterAux3 1)
+      (hBoundedDist 0) (hBoundedDist 1)
       ⟨q⁻¹, by rw [dist_circleInversion_center, Complex.dist_eq, hq, Rat.cast_inv]⟩
     simpa only [circleInversion_involutive] using rational_dist_center_inversion this
   have hk : k ≤ G^[2] g := hG.val_prod_le_add (hG.le_growth_iterate 1 g)
     (hG.val_prod_le_add (hG.le_growth_iterate 0 g) (hG.le_growth_iterate 0 g))
-  have hbAux3 : G k ≤ G^[3] g := hG.growth_le_step hk
+  have hGkLe : G k ≤ G^[3] g := hG.growth_le_step hk
   have hm : m ≤ G^[5] g :=
-    hG.val_add_le (hG.val_add_le hbAux3 (hG.up hk (by norm_num))) (hG.le_growth_iterate 4 g)
-  have hGAux2 : G m ≤ G^[6] g := hG.growth_le_step hm
+    hG.val_add_le (hG.val_add_le hGkLe (hG.up hk (by norm_num))) (hG.le_growth_iterate 4 g)
+  have hGmLe : G m ≤ G^[6] g := hG.growth_le_step hm
   refine Fin.lastCases ?_ (fun j => ?_) i
-  · exact hZMem6.mono (hGG'.le hGAux2 (by norm_num))
-  · refine (rational_dist_of_inversion_rational (hzb j) hZMem6 (hu.2.2 _ 2) hEvalMem3 (hNonzero j)).mono
+  · exact hzODist.mono (hGG'.le hGmLe (by norm_num))
+  · refine (rational_dist_of_inversion_rational (hzb j) hzODist (hu.2.2 _ 2) hzNeO2 (huNeO j)).mono
       (hGG'.le (i := 8) ?_ (by norm_num))
-    exact hG.val_prod_le_add (hG.val_prod_le_add (hG.up hbAux3 (by norm_num)) hGAux2) (hG.le_growth_iterate 7 g)
+    exact hG.val_prod_le_add (hG.val_prod_le_add (hG.up hGkLe (by norm_num)) hGmLe) (hG.le_growth_iterate 7 g)
 
 end ArithmeticResults.HomogeneousMap

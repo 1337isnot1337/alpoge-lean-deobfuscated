@@ -28,9 +28,9 @@ def poleBoundedFunctions (j : K →ₐ[k] k⸨X⸩) (d : ℕ) : Submodule k K wh
 theorem poleBoundedFunctions_dimension_monic (c : CellDecomposition) (j : K →ₐ[k] k⸨X⸩) (hP : ∀ y, y ∈ regularOff2 j ↔ ∃ f, IsRegularAwayFromCenter j f ∧ j f = y)
     (hg : IsGenusGapAlgebra g (regularOff2 j)) {d : ℕ} (hd : 2 * g ≤ d) : FiniteDimensional k (poleBoundedFunctions j d) ∧
       finrank k (poleBoundedFunctions j d) + g = d + 1 ∧ ∃ f ∈ poleBoundedFunctions j d, IsMonicPole d (j f) := by
-  obtain ⟨C, hC, -, hr⟩ := (c.polynomial_action.hMinimalVectors k g _).1 hg.1 hg.2
+  obtain ⟨C, hC, -, hr⟩ := (c.order_zero_constant_coeff.hMinimalVectors k g _).1 hg.1 hg.2
   have hm : ∀ i ≥ 2 * g, C.f i ∈ regularOff2 j ∧ IsMonicPole i (C.f i) := fun i hi =>
-    ⟨hr ▸ Algebra.subset_adjoin ⟨i, rfl⟩, (c.polynomial_action.hReduce k g C hC).2.1 i hi⟩
+    ⟨hr ▸ Algebra.subset_adjoin ⟨i, rfl⟩, (c.order_zero_constant_coeff.hReduce k g C hC).2.1 i hi⟩
   set G := {n : ℕ | ∀ f ∈ regularOff2 j, f.order ≠ -n}
   have hG : G ⊆ Set.Iic d := fun i hi => Set.mem_Iic.2 <| not_lt.1 fun hl => by
     obtain ⟨h1, h2, h3⟩ := hm i (hd.trans hl.le)
@@ -40,10 +40,10 @@ theorem poleBoundedFunctions_dimension_monic (c : CellDecomposition) (j : K →�
   have ho : {n : ℤ | ∃ v ∈ poleBoundedFunctions j d, v ≠ 0 ∧ (j v).order = n} = (fun i : ℕ => -(i : ℤ)) '' (Set.Iic d \ G) := by
     ext n
     constructor
-    · rintro ⟨v, hWitness, h0, rfl⟩
-      have h1 := hg.1 _ ((hP _).2 ⟨v, hWitness.1, rfl⟩)
-      have h2 := (HahnSeries.le_order_iff_forall ((map_ne_zero j).2 h0)).2 hWitness.2
-      exact ⟨(-(j v).order).toNat, ⟨Set.mem_Iic.2 (by omega), fun H => H _ ((hP _).2 ⟨v, hWitness.1, rfl⟩) (by omega)⟩,
+    · rintro ⟨v, hMemV, h0, rfl⟩
+      have h1 := hg.1 _ ((hP _).2 ⟨v, hMemV.1, rfl⟩)
+      have h2 := (HahnSeries.le_order_iff_forall ((map_ne_zero j).2 h0)).2 hMemV.2
+      exact ⟨(-(j v).order).toNat, ⟨Set.mem_Iic.2 (by omega), fun H => H _ ((hP _).2 ⟨v, hMemV.1, rfl⟩) (by omega)⟩,
         by simp only; omega⟩
     · rintro ⟨i, ⟨hi, H⟩, rfl⟩
       obtain ⟨y, hy, h0, hn⟩ : ∃ y ∈ regularOff2 j, y ≠ 0 ∧ y.order = -i := by

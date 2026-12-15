@@ -68,15 +68,15 @@ private lemma duplication_map_ne_zero (hC : DuplicationGcdDivisibility) {A B : �
     fin_cases k <;> simp [ha, hb]
   intro h0
   rw [hwe, duplication_map_mul_common_factor] at h0
-  have hIterBound2 : (g : ℤ) ^ 4 ≠ 0 := pow_ne_zero _ (by exact_mod_cast hg0.ne')
+  have hPowNe : (g : ℤ) ^ 4 ≠ 0 := pow_ne_zero _ (by exact_mod_cast hg0.ne')
   have h1 : duplicationForms A B ![a, b] = 0 := by
     funext k
     have h := congrFun h0 k
     simp only [Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at h ⊢
-    exact (mul_eq_zero.mp h).resolve_left hIterBound2
-  have hDivEq2 := hC A B hD a b (Int.isCoprime_iff_gcd_eq_one.mpr hab)
-  rw [h1] at hDivEq2
-  have h4 : (4 : ℤ) * shortDiscriminantFactor A B = 0 := by simpa using hDivEq2
+    exact (mul_eq_zero.mp h).resolve_left hPowNe
+  have hCApplied := hC A B hD a b (Int.isCoprime_iff_gcd_eq_one.mpr hab)
+  rw [h1] at hCApplied
+  have h4 : (4 : ℤ) * shortDiscriminantFactor A B = 0 := by simpa using hCApplied
   exact hD (by linarith)
 
 private lemma duplication_iterate_ne_zero (hC : DuplicationGcdDivisibility) {A B : ℤ} (hD : shortDiscriminantFactor A B ≠ 0)
@@ -122,19 +122,19 @@ private lemma iterate_four_mul_le_add {L : ℕ → ℝ} {c : ℝ} (h : ∀ i, 4 
       _ = L (i + (d + 1)) + c * (4 ^ (d + 1) - 1) / 3 := by ring
 
 private lemma three_mul_le_scaled_terminal_add {L : ℕ → ℝ} {c : ℝ} (hc : 0 ≤ c)
-    (h : ∀ i, 4 * L i ≤ L (i + 1) + c) {i m : ℕ} (hMapAux4 : i ≤ m) :
+    (h : ∀ i, 4 * L i ≤ L (i + 1) + c) {i m : ℕ} (hiLe8 : i ≤ m) :
     3 * L i ≤ 3 * 4 ^ i / 4 ^ m * L m + c := by
   have key := iterate_four_mul_le_add h (m - i) i
-  rw [Nat.add_sub_of_le hMapAux4] at key
-  have hm : (4 : ℝ) ^ m = 4 ^ i * 4 ^ (m - i) := by rw [← pow_add, Nat.add_sub_of_le hMapAux4]
-  have hiBound3 : (0 : ℝ) < 4 ^ i := by positivity
-  have hqPos2 : (0 : ℝ) < 4 ^ (m - i) := by positivity
+  rw [Nat.add_sub_of_le hiLe8] at key
+  have hm : (4 : ℝ) ^ m = 4 ^ i * 4 ^ (m - i) := by rw [← pow_add, Nat.add_sub_of_le hiLe8]
+  have hFourPowPos : (0 : ℝ) < 4 ^ i := by positivity
+  have hFourPowSubPos : (0 : ℝ) < 4 ^ (m - i) := by positivity
   set q : ℝ := 4 ^ (m - i)
   have e : 3 * 4 ^ i / 4 ^ m * L m = 3 * L m / q := by
     rw [hm]
     field_simp
   have h2 : 3 * L i * q ≤ 3 * L m + c * q := by nlinarith
-  rw [e, div_add' _ _ _ hqPos2.ne', le_div_iff₀ hqPos2]
+  rw [e, div_add' _ _ _ hFourPowSubPos.ne', le_div_iff₀ hFourPowSubPos]
   exact h2
 
 private lemma sum_three_mul_four_pow (j : ℕ) :
@@ -159,12 +159,12 @@ private lemma abs_entry_le_prod_norm_iterate_pow (A B : ℤ) (j : ℕ) (v : (Fin
     (a b : Fin j → Fin 4) :
     |((duplicationEvaluationMatrix A B j v a b : ℤ) : ℝ)| ≤
       ∏ i : Fin j, ‖(duplicationForms A B)^[(i : ℕ)] (fun k ↦ (v b k : ℝ))‖ ^ 3 := by
-  have hEntryBound : ((duplicationEvaluationMatrix A B j v a b : ℤ) : ℝ) = ∏ i : Fin j,
+  have hMatrixEntry : ((duplicationEvaluationMatrix A B j v a b : ℤ) : ℝ) = ∏ i : Fin j,
       (duplicationForms A B)^[(i : ℕ)] (fun k ↦ (v b k : ℝ)) 0 ^ (a i : ℕ) *
       (duplicationForms A B)^[(i : ℕ)] (fun k ↦ (v b k : ℝ)) 1 ^ (3 - (a i : ℕ)) := by
     simp only [duplicationEvaluationMatrix, Matrix.of_apply, duplicationMonomialProduct, map_prod, map_mul, map_pow,
       Int.cast_prod, Int.cast_mul, Int.cast_pow, eval_duplication_iterate_apply, cast_duplication_iterate_real_apply]
-  rw [hEntryBound, Finset.abs_prod]
+  rw [hMatrixEntry, Finset.abs_prod]
   refine Finset.prod_le_prod₀ (fun i _ ↦ abs_nonneg _) fun i _ ↦ ?_
   set x := (duplicationForms A B)^[(i : ℕ)] (fun k ↦ (v b k : ℝ))
   have h0 : |x 0| ≤ ‖x‖ := (Real.norm_eq_abs _).symm.le.trans (norm_le_pi_norm x 0)
@@ -193,57 +193,57 @@ private lemma abs_det_le_factorial_mul_prod {n : Type*} [Fintype n] [DecidableEq
         simp [Fintype.card_perm]
 
 theorem duplication_determinant_bound : DuplicationDetUpperBoundReduction := by
-  rintro ⟨C0, hCNonneg⟩ hC
-  refine ⟨max C0 0, fun A B hD j m v hjm hWitness ↦ ?_⟩
-  have hIndexJ : 0 ≤ shortCurveHeight A B := Real.log_nonneg (le_max_of_le_right (by norm_num))
-  have hc : 0 ≤ max C0 0 * shortCurveHeight A B := mul_nonneg (le_max_right _ _) hIndexJ
-  have hStep17 : ∀ u : Fin 2 → ℝ, u ≠ 0 →
+  rintro ⟨C0, hC0⟩ hC
+  refine ⟨max C0 0, fun A B hD j m v hjm hvNonzero ↦ ?_⟩
+  have hHeightNonneg : 0 ≤ shortCurveHeight A B := Real.log_nonneg (le_max_of_le_right (by norm_num))
+  have hc : 0 ≤ max C0 0 * shortCurveHeight A B := mul_nonneg (le_max_right _ _) hHeightNonneg
+  have hLogNormBound : ∀ u : Fin 2 → ℝ, u ≠ 0 →
       4 * Real.log ‖u‖ ≤ Real.log ‖duplicationForms A B u‖ + max C0 0 * shortCurveHeight A B := by
     intro u hu
-    have h1 := (abs_le.mp (hCNonneg A B hD u hu)).1
+    have h1 := (abs_le.mp (hC0 A B hD u hu)).1
     have h2 : C0 * shortCurveHeight A B ≤ max C0 0 * shortCurveHeight A B :=
-      mul_le_mul_of_nonneg_right (le_max_left _ _) hIndexJ
+      mul_le_mul_of_nonneg_right (le_max_left _ _) hHeightNonneg
     linarith
   obtain ⟨x, hxe⟩ : ∃ x : (Fin j → Fin 4) → ℕ → Fin 2 → ℝ,
       ∀ b i, x b i = (duplicationForms A B)^[i] (fun k ↦ (v b k : ℝ)) := ⟨_, fun _ _ ↦ rfl⟩
   have hx1 : ∀ b i, 1 ≤ ‖x b i‖ := by
     intro b i
-    have h := one_le_norm_cast_of_ne_zero (duplication_iterate_ne_zero hC hD (hWitness b) i)
+    have h := one_le_norm_cast_of_ne_zero (duplication_iterate_ne_zero hC hD (hvNonzero b) i)
     rwa [cast_duplication_iterate_real, ← hxe] at h
   have hL : ∀ b i, 4 * Real.log ‖x b i‖ ≤
       Real.log ‖x b (i + 1)‖ + max C0 0 * shortCurveHeight A B := by
     intro b i
-    have hNonzero : x b i ≠ 0 := fun h ↦ by
+    have hXNe : x b i ≠ 0 := fun h ↦ by
       have h' := hx1 b i
       rw [h, norm_zero] at h'
       norm_num at h'
-    have h := hStep17 _ hNonzero
+    have h := hLogNormBound _ hXNe
     rwa [hxe b (i + 1), Function.iterate_succ_apply', ← hxe]
   have hR1 : ∀ b, 1 ≤ ∏ i : Fin j, ‖x b i‖ ^ 3 := fun b ↦ by
     calc (1 : ℝ) = ∏ _i : Fin j, (1 : ℝ) := by simp
       _ ≤ ∏ i : Fin j, ‖x b i‖ ^ 3 :=
         Finset.prod_le_prod₀ (fun _ _ ↦ zero_le_one) fun i _ ↦ one_le_pow₀ (hx1 b i)
-  have hPos2 : ∀ b, 0 < ∏ i : Fin j, ‖x b i‖ ^ 3 := fun b ↦ one_pos.trans_le (hR1 b)
+  have hProdPos : ∀ b, 0 < ∏ i : Fin j, ‖x b i‖ ^ 3 := fun b ↦ one_pos.trans_le (hR1 b)
   have hcard : Fintype.card (Fin j → Fin 4) = 4 ^ j := by simp
-  have hDetAux4 : |((duplicationEvaluationMatrix A B j v).det : ℝ)| ≤
+  have hDetBound : |((duplicationEvaluationMatrix A B j v).det : ℝ)| ≤
       ((4 ^ j).factorial : ℝ) * ∏ b, ∏ i : Fin j, ‖x b i‖ ^ 3 := by
     rw [Int.cast_det, ← hcard]
     refine abs_det_le_factorial_mul_prod _ (fun b ↦ ∏ i : Fin j, ‖x b i‖ ^ 3) fun a b ↦ ?_
     simp only [Matrix.map_apply, hxe]
     exact abs_entry_le_prod_norm_iterate_pow A B j v a b
   have hk : (1 : ℝ) ≤ ((4 ^ j).factorial : ℝ) := by exact_mod_cast Nat.factorial_pos _
-  have hProdBound : (1 : ℝ) ≤ ∏ b, ∏ i : Fin j, ‖x b i‖ ^ 3 := by
+  have hOneLeProd : (1 : ℝ) ≤ ∏ b, ∏ i : Fin j, ‖x b i‖ ^ 3 := by
     calc (1 : ℝ) = ∏ _b : Fin j → Fin 4, (1 : ℝ) := by simp
       _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ ↦ zero_le_one) fun b _ ↦ hR1 b
-  have hlog : Real.log |((duplicationEvaluationMatrix A B j v).det : ℝ)| ≤
+  have hLogDetBound : Real.log |((duplicationEvaluationMatrix A B j v).det : ℝ)| ≤
       Real.log (((4 ^ j).factorial : ℝ) * ∏ b, ∏ i : Fin j, ‖x b i‖ ^ 3) := by
     rcases eq_or_ne ((duplicationEvaluationMatrix A B j v).det : ℝ) 0 with h0 | h0
     · rw [h0, abs_zero, Real.log_zero]
-      exact Real.log_nonneg (one_le_mul_of_one_le_of_one_le hk hProdBound)
-    · exact Real.log_le_log (abs_pos.mpr h0) hDetAux4
+      exact Real.log_nonneg (one_le_mul_of_one_le_of_one_le hk hOneLeProd)
+    · exact Real.log_le_log (abs_pos.mpr h0) hDetBound
   rw [Real.log_mul (by positivity) (by positivity),
-    Real.log_prod (fun b _ ↦ (hPos2 b).ne')] at hlog
-  refine hlog.trans (add_le_add le_rfl (Finset.sum_le_sum fun b _ ↦ ?_))
+    Real.log_prod (fun b _ ↦ (hProdPos b).ne')] at hLogDetBound
+  refine hLogDetBound.trans (add_le_add le_rfl (Finset.sum_le_sum fun b _ ↦ ?_))
   rw [Real.log_prod (fun (i : Fin j) _ ↦ pow_ne_zero _ (one_pos.trans_le (hx1 b i)).ne')]
   simp only [Real.log_pow]
   have hs : ∑ i : Fin j, 3 * Real.log ‖x b i‖ ≤

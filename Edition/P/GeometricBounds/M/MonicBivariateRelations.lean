@@ -18,16 +18,16 @@ private theorem exists_monic_relation_of_pid {B A : Type} [CommRing B] [IsDomain
       ∑ j ∈ Finset.range (Module.finrank B A), algebraMap B A (c j) * z ^ j = 0 := by
   set p := (LinearMap.mulLeft B z).charpoly with hp
   have hmonic : p.Monic := LinearMap.charpoly_monic _
-  have hdeg : p.natDegree = Module.finrank B A := by rw [hp, LinearMap.charpoly_natDegree]
-  have hRoot5 : Polynomial.aeval z p = 0 := by
+  have hDegEq : p.natDegree = Module.finrank B A := by rw [hp, LinearMap.charpoly_natDegree]
+  have hAevalZero : Polynomial.aeval z p = 0 := by
     have h1 := LinearMap.aeval_self_charpoly (LinearMap.mulLeft B z)
     have h2 : Polynomial.aeval (LinearMap.mulLeft B z) p = Algebra.lmul B A (Polynomial.aeval z p) := by
       rw [← Polynomial.aeval_algHom_apply]; rfl
     have h3 := congrArg (fun f : Module.End B A => f 1) (h2.symm.trans h1)
     simpa using h3
   refine ⟨p.coeff, ?_⟩
-  rw [hmonic.as_sum, hdeg] at hRoot5
-  simpa [Polynomial.aeval_X_pow, map_sum, Algebra.smul_def] using hRoot5
+  rw [hmonic.as_sum, hDegEq] at hAevalZero
+  simpa [Polynomial.aeval_X_pow, map_sum, Algebra.smul_def] using hAevalZero
 
 private theorem aeval_bivariate_monomial2 {K S : Type} [Field K] [CommRing S] [Algebra K S] (y z : S) (i j : ℕ)
     (c : K) : aeval ![y, z] (monomial (Finsupp.single 0 i + Finsupp.single 1 j) c) =
@@ -79,8 +79,8 @@ theorem exists_laurent_bivariate_relation {K : Type} [Field K] (A : Subalgebra K
       aeval ![(y : K⸨X⸩), (z : K⸨X⸩)] (X 1 ^ a + L) = 0 := by
   obtain ⟨L, hL, h⟩ := exists_monic_bivariate_relation y z a hfin hrank
   refine ⟨L, hL, ?_⟩
-  have hWitness : (![(y : K⸨X⸩), (z : K⸨X⸩)] : Fin 2 → K⸨X⸩) = fun i => A.val (![y, z] i) := by
+  have hVecEq : (![(y : K⸨X⸩), (z : K⸨X⸩)] : Fin 2 → K⸨X⸩) = fun i => A.val (![y, z] i) := by
     funext i; fin_cases i <;> rfl
-  rw [hWitness, ← comp_aeval_apply, h, map_zero]
+  rw [hVecEq, ← comp_aeval_apply, h, map_zero]
 
 end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations.MonicBivariateRelations

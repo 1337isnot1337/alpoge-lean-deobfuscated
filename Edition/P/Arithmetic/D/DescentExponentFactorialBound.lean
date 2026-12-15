@@ -61,7 +61,7 @@ theorem descent_exponent_factorial_bound : DescentExponentFactorialBound := by
   have hf : 24 ≤ (d + 3).factorial := by
     have : (3 + 1).factorial ≤ (d + 3).factorial := Nat.factorial_le (by omega)
     simpa [Nat.factorial] using this
-  have hCubeLe2 : d + 3 ≤ (d + 3).factorial := Nat.self_le_factorial _
+  have hLeFactorial : d + 3 ≤ (d + 3).factorial := Nat.self_le_factorial _
   have hB : 2 ^ d * (d + 2).factorial ≤ (d + 3).factorial ^ 2 := by
     rw [sq]
     exact Nat.mul_le_mul ((two_pow_le_factorial_succ d).trans (Nat.factorial_le (by omega)))
@@ -69,6 +69,6 @@ theorem descent_exponent_factorial_bound : DescentExponentFactorialBound := by
   have hC : d + n + 2 + (d + 1) * (8 * (d + 3) + 1460 * (d + 11)) + 8 * (d + 3) + 1 ≤
       (n + 2) * (6010 * (d + 3).factorial ^ 2) :=
     (discr_degree_bound d n).trans (by gcongr)
-  exact constant_product_le_factorial_pow d n _ _ _ _ hf hCubeLe2 (cube_pow_succ_pow_seven_le _ (by omega)) hB hC
+  exact constant_product_le_factorial_pow d n _ _ _ _ hf hLeFactorial (cube_pow_succ_pow_seven_le _ (by omega)) hB hC
 
 end ArithmeticCore.FixedDegree2

@@ -343,7 +343,7 @@ private theorem exists_symplectic_factor_of_idempotent (hPeriod12 : IsPeriodMatr
       periodMatrix Ω * U.map ((↑) : ℝ → ℂ) = A * periodMatrix W ∧
         Uᵀ * -J (Fin g) ℝ * U = -J (Fin c) ℝ ∧
       (∀ x (m : _ → ℤ), U *ᵥ x = (↑) ∘ m → ∃ m' : _ → ℤ, x = (↑) ∘ m') ∧ E * U = U ∧ U * S = E := by
-  obtain ⟨c, hc, W, A, U, S, hW, hA, form, US, boundedAbelianFrameLift, int⟩ :=
+  obtain ⟨c, hc, W, A, U, S, hW, hA, form, US, hFormSpec, int⟩ :=
     exists_symplectic_basis_of_idempotent Complex.ofRealHom hPeriod12
     (Int.natCast_ne_zero.2 δ₀) (e := F) (N := L)
     (Matrix.map_injective (Int.cast_injective (α := ℝ)) (by
@@ -359,7 +359,7 @@ private theorem exists_symplectic_factor_of_idempotent (hPeriod12 : IsPeriodMatr
   replace US : U * S = E := smul_right_injective _ (Nat.cast_ne_zero.2 δ₀ : (δ : ℝ) ≠ 0) (by
     simpa using US.trans hF)
   exact ⟨c, hc, W, A, U, S, hW, hA, form, int, by
-    rw [← US, Matrix.mul_assoc, boundedAbelianFrameLift, Matrix.mul_one], US⟩
+    rw [← US, Matrix.mul_assoc, hFormSpec, Matrix.mul_one], US⟩
 
 private theorem period_map_eq_matrix_mul_vec {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (a : RealCoordinatePair (Fin n)) :
     periodMap W a = periodMatrix W *ᵥ fun i => (Sum.elim a.1 a.2 i : ℝ) := by
@@ -377,31 +377,31 @@ theorem IsSymplecticProjection.exists_integral_embedding_same_range (hPeriod12 :
         LinearMap.range T = LinearMap.range e := by
   let s (n : ℕ) := LinearEquiv.sumArrowLequivProdArrow (Fin n) (Fin n) ℝ ℝ
   have elim {n} (x) : Sum.elim (s n x).1 (s n x).2 = x := Sum.elim_comp_inl_inr x
-  have hMatrixEval2 {n} (W) (x) : periodMap W (s n x) = periodMatrix W *ᵥ fun i => (x i : ℝ) := by
+  have hApplyMatrix {n} (W) (x) : periodMap W (s n x) = periodMatrix W *ᵥ fun i => (x i : ℝ) := by
     rw [period_map_eq_matrix_mul_vec, elim]
-  have hSymEval {n} (x y) : symplecticPairing3 (s n x) (s n y) = x ⬝ᵥ -J (Fin n) ℝ *ᵥ y := by
+  have hPairingJ {n} (x y) : symplecticPairing3 (s n x) (s n y) = x ⬝ᵥ -J (Fin n) ℝ *ᵥ y := by
     rw [symp_eq_dot_neg_j_mul_vec, elim, elim]
-  have hShiftOfCast {n} (m : Fin n ⊕ Fin n → ℤ) : s n ((↑) ∘ m) = integerToRealPair (m ∘ .inl, m ∘ .inr) := rfl
-  have hShiftEq8 {n} (l) : integerToRealPair l = s n ((↑) ∘ Sum.elim l.1 l.2) := rfl
+  have hSCastSplit {n} (m : Fin n ⊕ Fin n → ℤ) : s n ((↑) ∘ m) = integerToRealPair (m ∘ .inl, m ∘ .inr) := rfl
+  have hPairEqS {n} (l) : integerToRealPair l = s n ((↑) ∘ Sum.elim l.1 l.2) := rfl
   let E := LinearMap.toMatrix' ((s g).symm.toLinearMap ∘ₗ e ∘ₗ (s g).toLinearMap)
   have hE (x) : e (s g x) = s g (E *ᵥ x) := by
     rw [LinearMap.toMatrix'_mulVec]
     exact ((s g).apply_symm_apply _).symm
   choose f hf using fun i : Fin g ⊕ Fin g => hLattice15 (Pi.single i 1 ∘ .inl, Pi.single i 1 ∘ .inr)
   obtain ⟨L, hL⟩ := h.linear
-  obtain ⟨c, hc, W, A, U, S, hW, hA, form, int, weightedDegree2, US⟩ :=
+  obtain ⟨c, hc, W, A, U, S, hW, hA, form, int, hIntSpec, US⟩ :=
     exists_symplectic_factor_of_idempotent hPeriod12 δ₀ (E := E) (L := L)
     (F := of fun k i => Sum.elim (f i).1 (f i).2 k)
     (by
       ext k i
       have := hf i
-      rw [← hShiftOfCast, hE, hShiftEq8, ← map_nsmul] at this
+      rw [← hSCastSplit, hE, hPairEqS, ← map_nsmul] at this
       simpa [mulVec, dotProduct, Pi.single_apply] using (congrFun ((s g).injective this) k).symm)
     (ext_iff_mulVec.2 fun x => (s g).injective (by rw [← mulVec_mulVec, ← hE, ← hE, h.idempotent]))
     (by
       ext k i
       have := hL (s g (Pi.single i 1))
-      rw [hE, hMatrixEval2, hMatrixEval2, ← complex_cast_mul_vec, mulVec_mulVec, mulVec_mulVec] at this
+      rw [hE, hApplyMatrix, hApplyMatrix, ← complex_cast_mul_vec, mulVec_mulVec, mulVec_mulVec] at this
       simpa [mulVec, dotProduct, Pi.single_apply, apply_ite ((↑) : ℝ → ℂ)] using congrFun this k)
   have hT (x) :
     ((s g).toLinearMap ∘ₗ toLin' U ∘ₗ (s c).symm.toLinearMap) (s c x) = s g (U *ᵥ x) := by simp
@@ -409,15 +409,15 @@ theorem IsSymplecticProjection.exists_integral_embedding_same_range (hPeriod12 :
   refine ⟨c, hc, W, T, ⟨hW, ⟨A, (s c).surjective.forall.2 fun x => ?_⟩,
     (s c).surjective.forall₂.2 fun x y => ?_,
     (s c).surjective.forall.2 fun x l k => ?_⟩, le_antisymm ?_ ?_⟩
-  · rw [hT, hMatrixEval2, hMatrixEval2, ← complex_cast_mul_vec, mulVec_mulVec, mulVec_mulVec, hA]
-  · rw [hT, hT, hSymEval, hSymEval, ← vecMul_transpose U, ← dotProduct_mulVec, mulVec_mulVec,
+  · rw [hT, hApplyMatrix, hApplyMatrix, ← complex_cast_mul_vec, mulVec_mulVec, mulVec_mulVec, hA]
+  · rw [hT, hT, hPairingJ, hPairingJ, ← vecMul_transpose U, ← dotProduct_mulVec, mulVec_mulVec,
       mulVec_mulVec, form]
-  · rw [hT, hShiftEq8] at k
+  · rw [hT, hPairEqS] at k
     obtain ⟨m, rfl⟩ := int x _ ((s g).injective k)
-    exact ⟨_, hShiftOfCast m⟩
+    exact ⟨_, hSCastSplit m⟩
   · rintro _ ⟨a, rfl⟩
     obtain ⟨x, rfl⟩ := (s c).surjective a
-    exact ⟨s g (U *ᵥ x), by rw [hE, hT, mulVec_mulVec, weightedDegree2]⟩
+    exact ⟨s g (U *ᵥ x), by rw [hE, hT, mulVec_mulVec, hIntSpec]⟩
   · rintro _ ⟨a, rfl⟩
     obtain ⟨x, rfl⟩ := (s g).surjective a
     exact ⟨s c (S *ᵥ x), by rw [hE, hT, mulVec_mulVec, US]⟩

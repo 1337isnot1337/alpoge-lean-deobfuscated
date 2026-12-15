@@ -86,26 +86,26 @@ theorem IsBranchedProjectionData.section_ne_zero_mem_pluricanonical (h : IsBranc
   have hTrans12 : Transcendental k t := (transcendental_aeval_and_finrank hξ.1 hπ).1
   have hdt : derivativeWrt k ξ t = aeval ξ (derivative π) := by
     rw [htDef, Derivation.map_aeval, derivative_self hξ, smul_eq_mul, mul_one]
-  have htSpec : IsSeparatingElement k t := (isSeparating_iff_derivative_ne_zero hξ).2 (hdt ▸ h.aeval_derivative_ne_zero2)
+  have hTPoint : IsSeparatingElement k t := (isSeparating_iff_derivative_ne_zero hξ).2 (hdt ▸ h.aeval_derivative_ne_zero2)
   have hsub : ∀ c : k, t - algebraMap k K c ≠ 0 := fun c e =>
     transcendental_iff_not_constant.1 hTrans12 ⟨c, (sub_eq_zero.1 e).symm⟩
-  have hProdBound : ∏ i, (t - algebraMap k K (a i)) ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => hsub _
+  have hProdNe : ∏ i, (t - algebraMap k K (a i)) ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => hsub _
   have hEtaNeZero : η ≠ 0 := by
     rintro rfl
     rw [zero_mul] at hη
-    exact mul_ne_zero hProdBound (pow_ne_zero _ h.ne_zero) hη.symm
+    exact mul_ne_zero hProdNe (pow_ne_zero _ h.ne_zero) hη.symm
   have key : ∀ P : Place2 k K, P.ord2 η + w * differentialDivisor k ξ P =
       ∑ i, P.ord2 (t - algebraMap k K (a i)) + m * max (-P.ord2 ξ) 0 - differentialOrder k t P := by
     intro P
     have e1 := congrArg P.ord2 hη
-    rw [P.order_mul3 hEtaNeZero h.aeval_derivative_ne_zero2, P.order_mul3 hProdBound (pow_ne_zero _ h.ne_zero),
+    rw [P.order_mul3 hEtaNeZero h.aeval_derivative_ne_zero2, P.order_mul3 hProdNe (pow_ne_zero _ h.ne_zero),
       valuation_prod_eq_sum P _ _ fun i _ => hsub _, ← zpow_natCast, P.order_zpow2] at e1
-    have e2 := congrArg (fun D : Divisor3 k K => D P) (differentialDivisor_change hξ htSpec)
-    simp only [Finsupp.add_apply, principal_divisor_apply, differentialDivisor_apply htSpec, hdt] at e2
-    have e3 := congrArg (fun D : Divisor3 k K => D P) h.chart_x_pole_divisor_eq
-    simp only [negPart_divisor_apply, Finsupp.add_apply, Finsupp.smul_apply, principal_divisor_apply, smul_eq_mul] at e3
+    have e2 := congrArg (fun D : Divisor3 k K => D P) (differentialDivisor_change hξ hTPoint)
+    simp only [Finsupp.add_apply, principal_divisor_apply, differentialDivisor_apply hTPoint, hdt] at e2
+    have hDerivEq := congrArg (fun D : Divisor3 k K => D P) h.chart_x_pole_divisor_eq
+    simp only [negPart_divisor_apply, Finsupp.add_apply, Finsupp.smul_apply, principal_divisor_apply, smul_eq_mul] at hDerivEq
     have hw' : (w : ℤ) + 1 = 4 * m := by exact_mod_cast hw
-    linear_combination e1 + e2 - (m : ℤ) * e3 + differentialDivisor k ξ P * hw'
+    linear_combination e1 + e2 - (m : ℤ) * hDerivEq + differentialDivisor k ξ P * hw'
   have main : ∀ P : Place2 k K, 0 ≤ P.ord2 η + w * differentialDivisor k ξ P ∧
       ∀ i, P.1 (t - algebraMap k K (a i)) < 1 → P.ord2 η + w * differentialDivisor k ξ P = 1 := by
     intro P
@@ -114,27 +114,27 @@ theorem IsBranchedProjectionData.section_ne_zero_mem_pluricanonical (h : IsBranc
     · have hN : max (-P.ord2 ξ) 0 = 0 := by
         have := (P.order_nonneg_iff_valuation_le_one2 ξ).2 hx1
         omega
-      have htLower : P.1 t ≤ 1 := valuation_aeval_le_one4 P hx1 π
+      have hPtLeOne : P.1 t ≤ 1 := valuation_aeval_le_one4 P hx1 π
       set c := P.ev t with hcDef
-      have hc := P.valuation_sub_ev_lt_one htLower
+      have hc := P.valuation_sub_ev_lt_one hPtLeOne
       have he := (P.order_pos_iff_valuation_lt_one (hsub c)).2 hc
       have hD : differentialOrder k t P = P.ord2 (t - algebraMap k K c) - 1 := by
         have := (valuation_derivative_eq_sub_one P (hsub c) (by exact_mod_cast he.ne')).2
         rwa [map_sub, Derivation.map_algebraMap, sub_zero] at this
       have hreg : ∀ i, 0 ≤ P.ord2 (t - algebraMap k K (a i)) := fun i =>
-        (P.order_nonneg_iff_valuation_le_one2 _).2 ((P.1.map_sub _ _).trans (max_le htLower (valuation_constant_le_one P _)))
+        (P.order_nonneg_iff_valuation_le_one2 _).2 ((P.1.map_sub _ _).trans (max_le hPtLeOne (valuation_constant_le_one P _)))
       have hat : ∀ j, c = a j →
           ∑ i, P.ord2 (t - algebraMap k K (a i)) = P.ord2 (t - algebraMap k K c) := by
         intro j hj
         rw [Finset.sum_eq_single j, hj]
         · intro i _ hij
-          have hNonzero : a j - a i ≠ 0 := sub_ne_zero.2 fun e => hij (h.injective e).symm
+          have hSubNeZero : a j - a i ≠ 0 := sub_ne_zero.2 fun e => hij (h.injective e).symm
           have e : t - algebraMap k K (a i) = algebraMap k K (a j - a i) + (t - algebraMap k K c) := by
             rw [hj, map_sub]
             ring
-          have hWitness : P.1 (t - algebraMap k K (a i)) = 1 := by
-            rw [e, P.1.map_add_eq_of_lt_left (by rw [P.2.2 _ hNonzero]; exact hc), P.2.2 _ hNonzero]
-          simp [Place2.ord2, hWitness]
+          have hValSubEqOne : P.1 (t - algebraMap k K (a i)) = 1 := by
+            rw [e, P.1.map_add_eq_of_lt_left (by rw [P.2.2 _ hSubNeZero]; exact hc), P.2.2 _ hSubNeZero]
+          simp [Place2.ord2, hValSubEqOne]
         · simp
       refine ⟨?_, fun i hi => ?_⟩
       · by_cases hc' : ∃ j, c = a j
@@ -155,10 +155,10 @@ theorem IsBranchedProjectionData.section_ne_zero_mem_pluricanonical (h : IsBranc
       have hp : ∀ b : k, P.ord2 (t - algebraMap k K b) = -d := fun b => by
         rw [valuation_aeval_sub_of_pole hπ P hxe b, h.natDegree_eq]
       have hD : differentialOrder k t P = -d - 1 := by
-        have hPos12 : t ≠ 0 := by simpa using hsub 0
-        have hCoeffZero2 : P.ord2 t = -d := by simpa using hp 0
-        have := (valuation_derivative_eq_sub_one P hPos12 (by rw [hCoeffZero2]; push_cast; exact neg_ne_zero.2 (Nat.cast_ne_zero.2 h.pos.ne'))).2
-        rw [differentialOrder, this, hCoeffZero2]
+        have htNeZero : t ≠ 0 := by simpa using hsub 0
+        have hValTEqNegD : P.ord2 t = -d := by simpa using hp 0
+        have := (valuation_derivative_eq_sub_one P htNeZero (by rw [hValTEqNegD]; push_cast; exact neg_ne_zero.2 (Nat.cast_ne_zero.2 h.pos.ne'))).2
+        rw [differentialOrder, this, hValTEqNegD]
       have hm' : (r : ℤ) * d ≤ m := by exact_mod_cast hm
       simp only [hp, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hD, hxe]
       refine ⟨by norm_num; nlinarith, fun i hi => ?_⟩
@@ -183,8 +183,8 @@ theorem IsBranchedProjectionData.fibre_degree_and_order_bounds (h : IsBranchedPr
   have hπ : 0 < π.natDegree := h.natDegree_eq ▸ h.pos
   obtain ⟨hTrans12, hfin⟩ := transcendental_aeval_and_finrank hξ.1 hπ
   have hs := transcendental_sub_algebraMap3 hTrans12 b
-  have hfNeZero2 : aeval ξ π - algebraMap k K b ≠ 0 := fun e => hs (e ▸ isAlgebraic_zero)
-  have hdeg : (finrank k⟮ξ⟯ K : ℤ) = 8 * genus2 k K - 8 := by
+  have hEvalSubNeZero : aeval ξ π - algebraMap k K b ≠ 0 := fun e => hs (e ▸ isAlgebraic_zero)
+  have hFinrankEq : (finrank k⟮ξ⟯ K : ℤ) = 8 * genus2 k K - 8 := by
     rw [← degree_pole_divisor_eq_finrank hξ.1, h.chart_x_pole_divisor_eq, map_add, degree_principal_divisor, zero_add, map_zsmul, (degree_and_dimension_differentialDivisor hξ).1, smul_eq_mul]
     push_cast
     ring
@@ -200,7 +200,7 @@ theorem IsBranchedProjectionData.fibre_degree_and_order_bounds (h : IsBranchedPr
   have hsupp : {P : Place2 k K | P.1 f < 1} ⊆ ((principalDivisorOfFunction k f)⁺.support : Set (Place2 k K)) := by
     intro P hP
     rw [Finset.mem_coe, Finsupp.mem_support_iff, posPart_divisor_apply]
-    have := (P.order_pos_iff_valuation_lt_one hfNeZero2).2 hP
+    have := (P.order_pos_iff_valuation_lt_one hEvalSubNeZero).2 hP
     omega
   have hcard : ((principalDivisorOfFunction k f)⁺.support.card : ℤ) ≤ (principalDivisorOfFunction k f)⁺.degree := by
     rw [Finsupp.degree_apply, Finset.card_eq_sum_ones, Nat.cast_sum]
@@ -209,7 +209,7 @@ theorem IsBranchedProjectionData.fibre_degree_and_order_bounds (h : IsBranchedPr
     rw [posPart_divisor_apply] at this ⊢
     push_cast
     omega
-  refine ⟨hfNeZero2, by rw [degree_zero_divisor_eq_finrank hs, hFinrank7], fun P => hrank ▸ order_sub_const_le_finrank hTrans12 P b,
+  refine ⟨hEvalSubNeZero, by rw [degree_zero_divisor_eq_finrank hs, hFinrank7], fun P => hrank ▸ order_sub_const_le_finrank hTrans12 P b,
     ((principalDivisorOfFunction k f)⁺.support.finite_toSet.subset hsupp).to_subtype, ?_⟩
   have hmono : Nat.card {P : Place2 k K // P.1 f < 1} ≤ (principalDivisorOfFunction k f)⁺.support.card := by
     have := Nat.card_mono (principalDivisorOfFunction k f)⁺.support.finite_toSet hsupp

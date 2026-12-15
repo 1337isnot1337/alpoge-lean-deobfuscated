@@ -34,13 +34,13 @@ theorem specialize_augmented_graph_equations {R : Type} [CommRing R] (den : MvPo
     fun v => by simp [specialize]
   have hsub : ∀ P Q : MvPolynomial (γ ⊕ ((α ⊕ β) ⊕ Bool)) ℤ, specialize c (P - Q) = specialize c P - specialize c Q :=
     fun P Q => map_sub _ P Q
-  have hAdd2 : ∀ P Q : MvPolynomial (γ ⊕ ((α ⊕ β) ⊕ Bool)) ℤ, specialize c (P + Q) = specialize c P + specialize c Q :=
+  have hSpecAdd : ∀ P Q : MvPolynomial (γ ⊕ ((α ⊕ β) ⊕ Bool)) ℤ, specialize c (P + Q) = specialize c P + specialize c Q :=
     fun P Q => map_add _ P Q
   have hmul : ∀ P Q : MvPolynomial (γ ⊕ ((α ⊕ β) ⊕ Bool)) ℤ, specialize c (P * Q) = specialize c P * specialize c Q :=
     fun P Q => map_mul _ P Q
-  have hBase4 : specialize c (1 : MvPolynomial (γ ⊕ ((α ⊕ β) ⊕ Bool)) ℤ) = 1 := map_one _
+  have hSpecOne : specialize c (1 : MvPolynomial (γ ⊕ ((α ⊕ β) ⊕ Bool)) ℤ) = 1 := map_one _
   rcases i with _ | l | i
-  · simp only [parametricAugmentedGraphEquations, augmentedGraphEquations, hsub, hAdd2, hmul, hBase4, hX, specialize_rename]
+  · simp only [parametricAugmentedGraphEquations, augmentedGraphEquations, hsub, hSpecAdd, hmul, hSpecOne, hX, specialize_rename]
   · simp only [parametricAugmentedGraphEquations, augmentedGraphEquations, hsub, hmul, hX, specialize_rename]
   · simp only [parametricAugmentedGraphEquations, augmentedGraphEquations, specialize_rename]
 

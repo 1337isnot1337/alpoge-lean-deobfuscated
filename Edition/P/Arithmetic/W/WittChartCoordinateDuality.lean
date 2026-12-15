@@ -54,9 +54,9 @@ theorem totalDegree_coeff_modByMonic_le {σ : Type} {W : Polynomial (MvPolynomia
     have coeff : ∀ j, (F - W * (Polynomial.C (F.coeff n) * Polynomial.X ^ (n - W.natDegree))).coeff j = F.coeff j -
         if n - W.natDegree ≤ j then W.coeff (j - (n - W.natDegree)) * F.coeff n else 0 := fun j => by
       rw [Polynomial.coeff_sub, ← mul_assoc, Polynomial.coeff_mul_X_pow', Polynomial.coeff_mul_C]
-    have target_matches : F %ₘ W = (F - W * (Polynomial.C (F.coeff n) * Polynomial.X ^ (n - W.natDegree))) %ₘ W := by
+    have hModEq : F %ₘ W = (F - W * (Polynomial.C (F.coeff n) * Polynomial.X ^ (n - W.natDegree))) %ₘ W := by
       rw [Polynomial.sub_modByMonic, Polynomial.self_mul_modByMonic hW, sub_zero]
-    rw [target_matches]
+    rw [hModEq]
     refine (ih _ (d + b) (fun j hj => ?_) (fun j => ?_) k).trans (le_of_eq (by ring))
     · rw [coeff, if_pos (by omega)]
       rcases hj.eq_or_lt with rfl | hj
@@ -74,17 +74,17 @@ variable {γ Φ B : Type} [Fintype Φ] [Fintype B] {s : ℕ}
 
 theorem chart_degree_le_uniform_bound {𝓜 : ImportedModel γ s Φ B} {b : ℕ} (h : BoundedModel b 𝓜) :
     chartDegreeBound 𝓜 ≤ uniformChartDegreeBound b := by
-  obtain ⟨hdl, hW, heAux, -, hP⟩ := h
+  obtain ⟨hdl, hW, hRel, -, hP⟩ := h
   refine Nat.add_le_add (Nat.add_le_add (Nat.add_le_add_left (Finset.sup_le fun β _ => (hP β).1) 1) hdl.1)
     (Finset.sup_le fun t _ => totalDegree_coeff_modByMonic_le 𝓜.monic.1 (fun k => (hW.2 k).1) _ _ _
       (fun k hk => ?_) (fun k => ?_) _)
   · have ha := t.2.1.2
-    have hd := (heAux t.1).1
+    have hd := (hRel t.1).1
     have hρ := hW.1
     rw [Polynomial.coeff_mul_X_pow', if_pos (by omega), Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]
   · rw [Polynomial.coeff_mul_X_pow']
     split_ifs
-    · exact ((heAux t.1).2 _).1
+    · exact ((hRel t.1).2 _).1
     · simp
 
 theorem exists_witt_chart_representation (𝓜 : ImportedModel γ s Φ B) {g : ℕ} (hg : chartDegreeBound 𝓜 ≤ g) (c : γ → ℤ) (hc : 𝓜.IsGradeExposed c) :
@@ -95,13 +95,13 @@ theorem exists_witt_chart_representation (𝓜 : ImportedModel γ s Φ B) {g : �
         ∃ χ : 𝒜 →+* TruncatedWittVector p n S, (∀ i, χ (M.gen (𝓜.fr 𝓜.root i)) = T i) ∧
           ∀ f, evalParameters c T 𝓜.dl * χ (M.gen f) = evalConstraintExpr c T Θ (𝓜.el f) := by
   classical
-  obtain ⟨-, hinv, hRoot5, hRootAux13, hStep17⟩ := hc (UniversalChartRing 𝓜 c) (chartCoordinate2 𝓜 c) (AdjoinRoot.root _) (chartGenerator 𝓜 c)
+  obtain ⟨-, hinv, hRoot5, hRootEval, hCompat⟩ := hc (UniversalChartRing 𝓜 c) (chartCoordinate2 𝓜 c) (AdjoinRoot.root _) (chartGenerator 𝓜 c)
     (is_unit_chart_denominator 𝓜 c) (chart_root_satisfies_equation 𝓜 c) (denominator_mul_chart_generator 𝓜 c)
   have hT : (fun i => chartGenerator 𝓜 c (𝓜.fr 𝓜.root i)) = chartCoordinate2 𝓜 c := funext hRoot5
   have hArgEq : ∀ β, 𝓜.arg (chartGenerator 𝓜 c) β =
       fun o : Option (Fin s) => chartGenerator 𝓜 c (o.elim (𝓜.fr (𝓜.par β) (𝓜.pos β)) (𝓜.fr β)) :=
     fun β => funext fun o => by cases o <;> rfl
-  have hBounded3 : Finset.univ.sup (fun β => (𝓜.P β).totalDegree) + 𝓜.dl.totalDegree +
+  have hDegSum : Finset.univ.sup (fun β => (𝓜.P β).totalDegree) + 𝓜.dl.totalDegree +
       Finset.univ.sup (fun t : Φ × Fin (𝓜.W.natDegree + 1) × Fin (𝓜.W.natDegree + 1) =>
         (((𝓜.el t.1 * Polynomial.X ^ (t.2.1 : ℕ)) %ₘ 𝓜.W).coeff (t.2.2 : ℕ)).totalDegree) < chartDegreeBound 𝓜 := by
     unfold chartDegreeBound; omega
@@ -124,7 +124,7 @@ theorem exists_witt_chart_representation (𝓜 : ImportedModel γ s Φ B) {g : �
       deg := fun β => lt_of_le_of_lt (total_degree_specialized_poly_le c _)
         (lt_of_le_of_lt (Finset.le_sup (f := fun β => (𝓜.P β).totalDegree) (Finset.mem_univ β)) (by omega))
       rel := fun β hβ => by
-        obtain ⟨h1, h2, h3, -⟩ := hStep17 β hβ
+        obtain ⟨h1, h2, h3, -⟩ := hCompat β hβ
         rw [hArgEq] at h1 h2 h3
         refine ⟨?_, ?_, ?_⟩
         · rw [aeval_specialized_poly]; exact h1
@@ -133,10 +133,10 @@ theorem exists_witt_chart_representation (𝓜 : ImportedModel γ s Φ B) {g : �
       jac := fun β => chartGenerator 𝓜 c (𝓜.twistedBlock β) * ∏ i, chartGenerator 𝓜 c (𝓜.inv (𝓜.fr β i))
       hJacRoot := by
         show chartGenerator 𝓜 c (𝓜.twistedBlock 𝓜.root) * ∏ i, chartGenerator 𝓜 c (𝓜.inv (𝓜.fr 𝓜.root i)) = 1
-        rw [hRootAux13, ← Finset.prod_mul_distrib]
+        rw [hRootEval, ← Finset.prod_mul_distrib]
         exact Finset.prod_eq_one fun i _ => by rw [← hRoot5 i]; exact (hinv _).1
       jacStep := fun β hβ => by
-        obtain ⟨-, -, -, hph⟩ := hStep17 β hβ
+        obtain ⟨-, -, -, hph⟩ := hCompat β hβ
         have hE : ∏ i ∈ Finset.univ.erase (𝓜.pos β), chartGenerator 𝓜 c (𝓜.inv (𝓜.fr (𝓜.par β) i)) =
             ∏ i ∈ Finset.univ.erase (𝓜.pos β), chartGenerator 𝓜 c (𝓜.inv (𝓜.fr β i)) :=
           Finset.prod_congr rfl fun i hi => by rw [(𝓜.step β hβ).2 i (Finset.ne_of_mem_erase hi)]
@@ -157,7 +157,7 @@ theorem exists_witt_chart_representation (𝓜 : ImportedModel γ s Φ B) {g : �
             (((𝓜.el t.1 * Polynomial.X ^ (t.2.1 : ℕ)) %ₘ 𝓜.W).coeff (t.2.2 : ℕ)).totalDegree)
           (Finset.mem_univ (x, a, b))).trans (by omega)),
         by rw [hT]; simp only [specializedDl2, aeval_specialized_poly]; exact chart_generator_root_pow_expansion 𝓜 c 𝓜.monic.1 x a⟩ },
-    fun β i => rfl, rfl, fun β => ?_, fun p _ n S _ T Θ hdl hWNeZero => ?_⟩
+    fun β i => rfl, rfl, fun β => ?_, fun p _ n S _ T Θ hdl hRels => ?_⟩
   · show (chartGenerator 𝓜 c (𝓜.twistedBlock β) * ∏ i, chartGenerator 𝓜 c (𝓜.inv (𝓜.fr β i))) * ∏ i, chartGenerator 𝓜 c (𝓜.fr β i) =
       chartGenerator 𝓜 c (𝓜.twistedBlock β)
     rw [mul_assoc, ← Finset.prod_mul_distrib,
@@ -168,44 +168,44 @@ theorem exists_witt_chart_representation (𝓜 : ImportedModel γ s Φ B) {g : �
       (map_specialized_eval2 (eval₂Hom (Int.castRingHom (TruncatedWittVector p n S)) T) c X P).trans (congrArg (fun y => evalParameters c y P) e)
     have hu : IsUnit (eval₂Hom (Int.castRingHom (TruncatedWittVector p n S)) T (specializedDl2 𝓜 c)) := by
       rw [specializedDl2, hφ]; exact hdl
-    obtain ⟨phiPrime, hφ1⟩ : ∃ phiPrime : Localization.Away (specializedDl2 𝓜 c) →+* TruncatedWittVector p n S,
-        ∀ P, phiPrime (algebraMap _ _ P) = eval₂Hom (Int.castRingHom _) T P :=
+    obtain ⟨localHom, hφ1⟩ : ∃ localHom : Localization.Away (specializedDl2 𝓜 c) →+* TruncatedWittVector p n S,
+        ∀ P, localHom (algebraMap _ _ P) = eval₂Hom (Int.castRingHom _) T P :=
       ⟨IsLocalization.Away.lift (S := Localization.Away (specializedDl2 𝓜 c)) (specializedDl2 𝓜 c) hu,
         fun P => IsLocalization.Away.lift_eq (specializedDl2 𝓜 c) hu P⟩
-    have hRootAux : (𝓜.W.map ((algebraMap (MvPolynomial (Fin s) ℤ) (Localization.Away (specializedDl2 𝓜 c))).comp
-        (evalParameters c X))).eval₂ phiPrime Θ = 0 := by
+    have hWMap : (𝓜.W.map ((algebraMap (MvPolynomial (Fin s) ℤ) (Localization.Away (specializedDl2 𝓜 c))).comp
+        (evalParameters c X))).eval₂ localHom Θ = 0 := by
       rw [Polynomial.eval₂_map,
-        show phiPrime.comp ((algebraMap (MvPolynomial (Fin s) ℤ) (Localization.Away (specializedDl2 𝓜 c))).comp (evalParameters c X)) =
+        show localHom.comp ((algebraMap (MvPolynomial (Fin s) ℤ) (Localization.Away (specializedDl2 𝓜 c))).comp (evalParameters c X)) =
           evalParameters c T from RingHom.ext fun P => by simp only [RingHom.comp_apply, hφ1, hφ]]
-      exact hWNeZero
-    obtain ⟨χ, hχ, hChiMap⟩ : ∃ χ : UniversalChartRing 𝓜 c →+* TruncatedWittVector p n S,
-        (∀ a, χ (AdjoinRoot.of _ a) = phiPrime a) ∧ χ (AdjoinRoot.root _) = Θ :=
-      ⟨AdjoinRoot.lift phiPrime Θ hRootAux, fun a => AdjoinRoot.lift_of _, AdjoinRoot.lift_root _⟩
-    have hChi10 : χ ∘ chartCoordinate2 𝓜 c = T := funext fun i => by
+      exact hRels
+    obtain ⟨χ, hχ, hChiComp⟩ : ∃ χ : UniversalChartRing 𝓜 c →+* TruncatedWittVector p n S,
+        (∀ a, χ (AdjoinRoot.of _ a) = localHom a) ∧ χ (AdjoinRoot.root _) = Θ :=
+      ⟨AdjoinRoot.lift localHom Θ hWMap, fun a => AdjoinRoot.lift_of _, AdjoinRoot.lift_root _⟩
+    have hChiCoord : χ ∘ chartCoordinate2 𝓜 c = T := funext fun i => by
       simp only [Function.comp_apply, chartCoordinate2, hχ, hφ1, eval₂Hom_X']
     refine ⟨χ, fun i => ?_, fun f => ?_⟩
     · show χ (chartGenerator 𝓜 c (𝓜.fr 𝓜.root i)) = T i
-      rw [hRoot5 i]; exact congrFun hChi10 i
+      rw [hRoot5 i]; exact congrFun hChiCoord i
     · show evalParameters c T 𝓜.dl * χ (chartGenerator 𝓜 c f) = evalConstraintExpr c T Θ (𝓜.el f)
-      rw [← hChi10, ← hChiMap, ← map_specialized_eval2, ← map_eval_constraint_expr, ← map_mul, denominator_mul_chart_generator]
+      rw [← hChiCoord, ← hChiComp, ← map_specialized_eval2, ← map_eval_constraint_expr, ← map_mul, denominator_mul_chart_generator]
 
-theorem exists_weighted_coordinate_duals (hLAuxiliary2 : ∀ (p : ℕ) [Fact p.Prime], ChartTreeReductionBound p (PrimeCoordinates.PrimeFieldClosure p)) (𝓜 : ImportedModel γ s Φ B) (hs : 0 < s)
+theorem exists_weighted_coordinate_duals (hReduce27 : ∀ (p : ℕ) [Fact p.Prime], ChartTreeReductionBound p (PrimeCoordinates.PrimeFieldClosure p)) (𝓜 : ImportedModel γ s Φ B) (hs : 0 < s)
     {g c' : ℕ} (hg : chartDegreeBound 𝓜 ≤ g) (hc' : 1 ≤ c')
-    (hCount : 100 * Fintype.card B * ((𝓜.W.natDegree + 1) * g ^ s) * (2000 * g * s ^ 3) ^ s < 2 ^ c') {l A : ℕ}
+    (hLarge16 : 100 * Fintype.card B * ((𝓜.W.natDegree + 1) * g ^ s) * (2000 * g * s ^ 3) ^ s < 2 ^ c') {l A : ℕ}
     (𝒜 : AuxiliaryModel γ Φ B s A)
     (hA : IsAuxiliaryModel 𝓜 l (4 * c') (2 ^ l * s * (l + 4 * c') + 4 * c') (27 * g * s ^ 2 * (4 * c')) 𝒜) (κ : γ → ℤ)
-    (hκ : 𝓜.IsGradeExposed κ) (p : ℕ) [Fact p.Prime] (hp : 2 * 2 ^ l ≤ p) (hAMem : A < p) :
+    (hκ : 𝓜.IsGradeExposed κ) (p : ℕ) [Fact p.Prime] (hp : 2 * 2 ^ l ≤ p) (hALt4 : A < p) :
     ∃ (Q₀ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin s => 2 ^ l + 1)
       (R : PrimeClassIndex B s A → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : (Φ ⊕ Unit ⊕ Fin s) ⊕ Option (Fin s) => 2 ^ l + 1),
       Q₀ ≠ 0 ∧ Q₀ ∈ weightAtMost p _ _ 1 (4 * (2 ^ l * s * (l + 4 * c') + 4 * c') : ℕ) ∧
       ∀ f, R f ∈ weightAtMost p _ _ 1 (27 * g * s ^ 2 * (4 * c') + 4 * (2 ^ l * s * (l + 4 * c') + 4 * c') : ℕ) ∧
         R f ∈ weightAtMost p _ _ (Sum.elim 0 1) (4 * (2 ^ l * s * (l + 4 * c') + 4 * c') : ℕ) ∧
         𝒜.CoordDual κ p (2 ^ l + 1) f Q₀ (R f) := by
-  obtain ⟨𝒜', _, M, hfr, hRoot5, hNormMul, hχ⟩ := exists_witt_chart_representation 𝓜 hg κ hκ
+  obtain ⟨𝒜', _, M, hfr, hRoot5, hMSpec, hχ⟩ := exists_witt_chart_representation 𝓜 hg κ hκ
   have : DecidableEq B := Classical.decEq B
-  obtain ⟨Q, hQNonneg, hDegBound2, hQSpec22⟩ := hLAuxiliary2 p ℤ 𝒜' Φ B s g 𝓜.W.natDegree l c' M (Int.castRingHom _) hs hp
-    hCount
-  have hpPow : (0 : ℝ) < (p : ℝ) ^ 2 ^ l := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) _
+  obtain ⟨Q, hQNonneg, hDegBound, hQSpec⟩ := hReduce27 p ℤ 𝒜' Φ B s g 𝓜.W.natDegree l c' M (Int.castRingHom _) hs hp
+    hLarge16
+  have hPPowPos : (0 : ℝ) < (p : ℝ) ^ 2 ^ l := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) _
   have key : ∀ f : PrimeClassIndex B s A, ∃ R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : (Φ ⊕ Unit ⊕ Fin s) ⊕ Option (Fin s) => 2 ^ l + 1,
       R ∈ weightAtMost p _ _ 1 (27 * g * s ^ 2 * (4 * c') + 4 * (2 ^ l * s * (l + 4 * c') + 4 * c') : ℕ) ∧
       R ∈ weightAtMost p _ _ (Sum.elim 0 1) (4 * (2 ^ l * s * (l + 4 * c') + 4 * c') : ℕ) ∧
@@ -220,16 +220,16 @@ theorem exists_weighted_coordinate_duals (hLAuxiliary2 : ∀ (p : ℕ) [Fact p.P
         · have hN : f.scalingExponent l (4 * c')    (2 ^ l * s * (l + 4 * c') + 4 * c') = 0 := by
             simp [PrimeClassIndex.scalingExponent, hk,      he]
           rw [hConstEq, hN, zero_mul, he]
-          exact (hQSpec22 f.1).1
+          exact (hQSpec f.1).1
         · have hN : f.scalingExponent l (4 * c')    (2 ^ l * s * (l + 4 * c') + 4 * c') =
               min (l + 4 * c' + ∑ i,        (f.exponent17 i).natAbs) (2 ^ l * s * (l + 4 * c') + 4 * c') := by
             simp [PrimeClassIndex.scalingExponent, hk,      he]
           rw [hConstEq, hN]
-          refine (hQSpec22 f.1).2.1 f.exponent17 ?_
+          refine (hQSpec f.1).2.1 f.exponent17 ?_
           obtain ⟨i, hi⟩ := Function.ne_iff.1 he
           refine ⟨i, fun hdvd => hi (Int.eq_zero_of_abs_lt_dvd hdvd ?_)⟩
           have hb := (f.2.2 i).2
-          have hA' : (A : ℤ) < p := by      exact_mod_cast hAMem
+          have hA' : (A : ℤ) < p := by      exact_mod_cast hALt4
           rw [abs_lt]
           simp only [PrimeClassIndex.exponent17]
           constructor <;> linarith [hb.1,   hb.2]
@@ -237,20 +237,20 @@ theorem exists_weighted_coordinate_duals (hLAuxiliary2 : ∀ (p : ℕ) [Fact p.P
         have hN : f.scalingExponent l (4 * c') (2   ^ l * s * (l + 4 * c') + 4 * c') = 2 ^ l * s * (l + 4 * c') + 4 * c' := by
           simp [PrimeClassIndex.scalingExponent, hk]
         rw [hConstEq, hN]
-        exact (hQSpec22 f.1).2.2 f.exponent17
-    obtain ⟨R, h1, h2, h3⟩ := transfer_chart_witt_polynomial 𝓜 𝒜 hA κ hκ p M hfr hRoot5 hNormMul (hχ p (2 ^ l + 1)) Q f _ hlocal
+        exact (hQSpec f.1).2.2 f.exponent17
+    obtain ⟨R, h1, h2, h3⟩ := transfer_chart_witt_polynomial 𝓜 𝒜 hA κ hκ p M hfr hRoot5 hMSpec (hχ p (2 ^ l + 1)) Q f _ hlocal
     refine ⟨R, ?_, ?_, h3⟩
     · convert h1 using 2
-      rw [eq_div_iff hpPow.ne']
+      rw [eq_div_iff hPPowPos.ne']
       push_cast
       ring
     · convert h2 using 2
-      rw [eq_div_iff hpPow.ne']
+      rw [eq_div_iff hPPowPos.ne']
       push_cast
       ring
   choose R hR using key
   refine ⟨Q, R, hQNonneg, ?_, hR⟩
-  refine mem_weightAtMost_iff.2 fun e he => (mem_weightAtMost_iff.1 hDegBound2 e he).trans (Nat.cast_le.2 ?_)
+  refine mem_weightAtMost_iff.2 fun e he => (mem_weightAtMost_iff.1 hDegBound e he).trans (Nat.cast_le.2 ?_)
   have h1 : s * (l + 4 * c' + 1) ≤ 2 * (s * (l + 4 * c')) := by nlinarith
   have h2 : s * (l + 4 * c') ≤ 2 ^ l * s * (l + 4 * c') := by
     rw [mul_assoc]

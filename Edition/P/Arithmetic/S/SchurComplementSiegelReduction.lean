@@ -22,7 +22,7 @@ private lemma transpose_mul_diagonal_mul_apply {n : ℕ} (N : Matrix (Fin n) (Fi
   rw [mul_apply]
   simp [mul_diagonal]
 
-theorem PosDef2.schurComplementZero {Y : Matrix (Fin (g + 1)) (Fin (g + 1)) ℝ} (hY : Y.PosDef) : (schurComplementZero Y).PosDef := by
+theorem PosDefSchur.schurComplementZero {Y : Matrix (Fin (g + 1)) (Fin (g + 1)) ℝ} (hY : Y.PosDef) : (schurComplementZero Y).PosDef := by
   have hsym : ∀ i j, Y j i = Y i j := fun i j => by simpa using hY.isHermitian.apply i j
   have h0 : Y 0 0 ≠ 0 := hY.diag_pos.ne'
   set L : Matrix (Fin (g + 1)) (Fin g) ℝ := of fun k j =>
@@ -47,9 +47,9 @@ theorem IsTriangularReduced.of_schurComplement {Y : Matrix (Fin (g + 1)) (Fin (g
     (hS : IsTriangularReduced (schurComplementZero Y)) (hr : ∀ j : Fin g, |Y 0 j.succ| ≤ Y 0 0 / 2)
     (hl : ∀ hg : 0 < g, Y 0 0 ≤ 2 * schurComplementZero Y ⟨0, hg⟩ ⟨0, hg⟩) : IsTriangularReduced Y := by
   have hsym : ∀ i j, Y j i = Y i j := hY.apply
-  have hAtZero : Y 0 0 ≠ 0 := h0.ne'
+  have hY00Ne : Y 0 0 ≠ 0 := h0.ne'
   obtain ⟨N', d', h1, h2, h3, h4, h5, hS'⟩ := hS
-  have hEntryEq : ∀ i j, schurComplementZero Y i j = ∑ k, N' k i * d' k * N' k j := fun i j => by
+  have hDecomp : ∀ i j, schurComplementZero Y i j = ∑ k, N' k i * d' k * N' k j := fun i j => by
     rw [hS', transpose_mul_diagonal_mul_apply]
   refine ⟨of (Fin.cons (Fin.cons 1 fun j => Y 0 j.succ / Y 0 0) fun i => Fin.cons 0 (N' i) :
     Fin (g + 1) → Fin (g + 1) → ℝ), Fin.cons (Y 0 0) d', ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -87,7 +87,7 @@ theorem IsTriangularReduced.of_schurComplement {Y : Matrix (Fin (g + 1)) (Fin (g
         have hj : j = ⟨0, hg⟩ := Fin.ext (by simpa using hij.symm)
         subst hj
         have hd : schurComplementZero Y ⟨0, hg⟩ ⟨0, hg⟩ = d' ⟨0, hg⟩ := by
-          rw [hEntryEq, Finset.sum_eq_single ⟨0, hg⟩]
+          rw [hDecomp, Finset.sum_eq_single ⟨0, hg⟩]
           · simp [h1]
           · intro k _ hk
             have hk' : (⟨0, hg⟩ : Fin g) < k := by
@@ -115,7 +115,7 @@ theorem IsTriangularReduced.of_schurComplement {Y : Matrix (Fin (g + 1)) (Fin (g
         rw [hsym]
         field_simp
       | succ j =>
-        simp only [of_apply, Fin.cons_zero, Fin.cons_succ, ← hEntryEq, schurComplementZero]
+        simp only [of_apply, Fin.cons_zero, Fin.cons_succ, ← hDecomp, schurComplementZero]
         rw [hsym i.succ 0]
         field_simp
         ring

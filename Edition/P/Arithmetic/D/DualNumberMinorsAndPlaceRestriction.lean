@@ -93,7 +93,7 @@ theorem linear_independent_log_factors (hA : RootSeriesFactorization2) {k F L : 
     intro i
     have := congrArg (σ i) hg
     simpa [map_sum, map_smul, Algebra.smul_def] using this
-  have hAction4 : ∑ b, g b • v.row b = 0 := by
+  have hRowSum4 : ∑ b, g b • v.row b = 0 := by
     funext l
     have hl : algebraMap k L (∑ b, g b * v b l) = 0 := by
       simp_rw [map_sum, map_mul, hMapVEqNegSum]
@@ -108,7 +108,7 @@ theorem linear_independent_log_factors (hA : RootSeriesFactorization2) {k F L : 
         _ = 0 := by simp [hσ]
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
     exact (map_eq_zero_iff (algebraMap k L) (algebraMap k L).injective).mp hl
-  exact Fintype.linearIndependent_iff.mp hWitness g hAction4
+  exact Fintype.linearIndependent_iff.mp hWitness g hRowSum4
 
 theorem basis_embedding_rows_independent {k F L : Type} [Field k] [Field F] [Algebra k F] [Field L]
     [Algebra k L]
@@ -199,12 +199,12 @@ theorem log_factor_matrix_mul {k F L : Type} [Field k] [NumberField k] [Field F]
     (Matrix.of fun b a => ψ a (residueRatio x₀ ((C * v) b))) =
       C.map (algebraMap k L) * Matrix.of fun b a => ψ a (residueRatio x₀ (v b)) := by
   ext b a
-  have hAction4 : (C * v) b = ∑ b', C b b' • v b' := by
+  have hRowSum4 : (C * v) b = ∑ b', C b b' • v b' := by
     funext l
     simp [Matrix.mul_apply, Finset.sum_apply]
   rw [Matrix.mul_apply]
   simp only [Matrix.of_apply, Matrix.map_apply]
-  rw [hAction4, log_factor_sum_smul x₀ (fun b' => C b b') (fun b' => v b'), map_sum]
+  rw [hRowSum4, log_factor_sum_smul x₀ (fun b' => C b b') (fun b' => v b'), map_sum]
   exact Finset.sum_congr rfl fun b' _ => by rw [map_mul, AlgHom.commutes]
 
 end LogFactorMinor

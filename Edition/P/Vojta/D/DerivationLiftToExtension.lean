@@ -18,15 +18,15 @@ private theorem derivation_sum_smul_apply4 {K : Type} [Field K] [CharZero K] {ι
     (d : ι → Derivation ℚ K K) (x : K) : (∑ i, c i • d i) x = ∑ i, c i * d i x := by
   simp
 
-private theorem derivation_eq_zero_of_vanishes (hExp : DerivationBasisExpansion) (Y : GaussianRayAgreement) (d : Derivation ℚ Y.K Y.K)
+private theorem derivation_eq_zero_of_vanishes (hDerivExpansion2 : DerivationBasisExpansion) (Y : GaussianRayAgreement) (d : Derivation ℚ Y.K Y.K)
     (hκ : ∀ x ∈ Y.κ, d x = 0) (hT : ∀ i, d (Y.T i) = 0) : d = 0 := by
-  rw [hExp Y.K Y.κ Y.s Y.T Y.D Y.basis ⟨Y.vertical, Y.dual⟩ d hκ]
+  rw [hDerivExpansion2 Y.K Y.κ Y.s Y.T Y.D Y.basis ⟨Y.vertical, Y.dual⟩ d hκ]
   simp [hT]
 
 private theorem alg_of_size_succ {τ K : Type} [CommRing K] {y : τ → K} {g : ℕ} {x : K}
     (h : AlgOfSize2 g y x) : AlgOfSize2 (g + 1) y x := by
-  obtain ⟨H, hH, ⟨hdeg, hsum⟩, hx⟩ := h
-  exact ⟨H, hH, ⟨hdeg.trans (Nat.le_succ g),
+  obtain ⟨H, hH, ⟨hLeG, hsum⟩, hx⟩ := h
+  exact ⟨H, hH, ⟨hLeG.trans (Nat.le_succ g),
     hsum.trans (Nat.pow_le_pow_right (by norm_num) (Nat.le_succ g))⟩, hx⟩
 
 private theorem algOfSize_zero7 {τ K : Type} [CommRing K] (y : τ → K) (g : ℕ) :
@@ -39,7 +39,7 @@ private theorem algOfSize_zero7 {τ K : Type} [CommRing K] (y : τ → K) (g : �
 open Classical in
 private theorem algOfSize_one3 {τ K : Type} [CommRing K] (y : τ → K) (g : ℕ) :
     AlgOfSize2 (g + 1) y (1 : K) := by
-  have hNonzero : (Finsupp.single (none : Option τ) 1) ≠ 0 := by simp
+  have hSingleNeZero : (Finsupp.single (none : Option τ) 1) ≠ 0 := by simp
   have hsupp : (X none - 1 : MvPolynomial (Option τ) ℤ).support ⊆
       ({Finsupp.single none 1, 0} : Finset (Option τ →₀ ℕ)) := by
     intro m hm
@@ -57,8 +57,8 @@ private theorem algOfSize_one3 {τ K : Type} [CommRing K] (y : τ → K) (g : �
   · refine (Finset.sum_le_sum_of_subset hsupp).trans ?_
     have h2 : 1 + 1 ≤ 2 ^ (g + 1) :=
       (Nat.pow_le_pow_right (by norm_num) (by omega) : 2 ^ 1 ≤ 2 ^ (g + 1))
-    rw [Finset.sum_pair hNonzero]
-    simpa [coeff_sub, coeff_X, coeff_one, hNonzero, hNonzero.symm] using h2
+    rw [Finset.sum_pair hSingleNeZero]
+    simpa [coeff_sub, coeff_X, coeff_one, hSingleNeZero, hSingleNeZero.symm] using h2
 
 private theorem exists_right_inverse_of_linearIndependent {K : Type} [Field K] {r s : ℕ} (M : Matrix (Fin r) (Fin s) K)
     (hM : LinearIndependent K M) : ∃ N : Matrix (Fin s) (Fin r) K, M * N = 1 := by
@@ -92,13 +92,13 @@ private theorem eq_zero_of_linearIndependent_map {K L : Type} [Field K] [Field L
   calc α = Matrix.vecMul α (M.map j * N.map j) := by rw [h1, Matrix.vecMul_one]
     _ = 0 := by rw [← Matrix.vecMul_vecMul, h0, Matrix.zero_vecMul]
 
-private theorem linearIndependent_values_on_T (hExp : DerivationBasisExpansion) (X : GaussianRayAgreement) {r : ℕ}
+private theorem linearIndependent_values_on_T (hDerivExpansion2 : DerivationBasisExpansion) (X : GaussianRayAgreement) {r : ℕ}
     (v : Fin r → Derivation ℚ X.K X.K) (hκ : ∀ a, ∀ x ∈ X.κ, v a x = 0) (hWitness : LinearIndependent X.K v) :
     LinearIndependent X.K (fun a i => v a (X.T i)) := by
   rw [Fintype.linearIndependent_iff] at hWitness ⊢
   intro β hβ
   apply hWitness β
-  apply derivation_eq_zero_of_vanishes hExp X
+  apply derivation_eq_zero_of_vanishes hDerivExpansion2 X
   · intro x hx
     simp [hκ _ x hx]
   · intro i
@@ -129,15 +129,15 @@ private theorem lift_eq_of_coords {X X' : GaussianRayAgreement} (ε : GaussianRa
       ε.j x * (u (ε.j y) - ∑ a, c a * ε.j (v a y)) + ε.j y * (u (ε.j x) - ∑ a, c a * ε.j (v a x))
     rw [map_mul, Derivation.leibniz, smul_eq_mul, smul_eq_mul, hδ]
     ring
-  have hDerivZero : ∀ x ∈ X.κ, d x = 0 := by
+  have hdKappa : ∀ x ∈ X.κ, d x = 0 := by
     intro x hx
     show u (ε.j x) - ∑ a, c a * ε.j (v a x) = 0
     simp [hu _ (ε.const x hx), hκ _ x hx]
-  have hCardLe : ∀ i, d (X.T i) = 0 := by
+  have hdTEqZero : ∀ i, d (X.T i) = 0 := by
     intro i
     show u (ε.j (X.T i)) - ∑ a, c a * ε.j (v a (X.T i)) = 0
     rw [hT, sub_self]
-  exact sub_eq_zero.mp (ArithmeticCore.V.AbcCriteria.stages2.DerivationFrameExtension.eq_zero_of_vanishes_on_transcendence_basis ε.j X.κ X.T X.basis hd hDerivZero hCardLe x)
+  exact sub_eq_zero.mp (ArithmeticCore.V.AbcCriteria.stages2.DerivationFrameExtension.eq_zero_of_vanishes_on_transcendence_basis ε.j X.κ X.T X.basis hd hdKappa hdTEqZero x)
 
 private abbrev NewCoordinateIndex {X X' : GaussianRayAgreement} (ε : GaussianRayAgreement.Extension3 X X') : Type :=
   {k : Fin X'.s // ∀ i, ε.e i ≠ k}
@@ -191,11 +191,11 @@ private theorem lift_inr_map (hκ : ∀ a, ∀ x ∈ X.κ, v a x = 0) (k : NewCo
       simp) x
   simpa using h
 
-private theorem lift_linearIndependent (hExp : DerivationBasisExpansion) (hκ : ∀ a, ∀ x ∈ X.κ, v a x = 0)
+private theorem lift_linearIndependent (hDerivExpansion2 : DerivationBasisExpansion) (hκ : ∀ a, ∀ x ∈ X.κ, v a x = 0)
     (hWitness : LinearIndependent X.K v) : LinearIndependent X'.K (lift ε v) := by
   rw [Fintype.linearIndependent_iff]
   intro β hβ
-  have hVal2 : ∀ l, ∑ a, β (.inl a) * lift ε v (.inl a) (X'.T l) +
+  have hLinComb : ∀ l, ∑ a, β (.inl a) * lift ε v (.inl a) (X'.T l) +
       ∑ k : NewCoordinateIndex ε, β (.inr k) * lift ε v (.inr k) (X'.T l) = 0 := by
     intro l
     have h := congrArg (fun d : Derivation ℚ X'.K X'.K => d (X'.T l)) hβ
@@ -203,24 +203,24 @@ private theorem lift_linearIndependent (hExp : DerivationBasisExpansion) (hκ : 
     simpa using h
   have hnew : ∀ k : NewCoordinateIndex ε, β (.inr k) = 0 := by
     intro k
-    have h := hVal2 k.1
+    have h := hLinComb k.1
     simp only [lift_inl_coord_new, mul_zero, Finset.sum_const_zero, zero_add, lift_inr_coord] at h
     rwa [Finset.sum_eq_single k (fun k' _ hk' => by
       rw [ite_eq_right (fun h' => hk' (Subtype.ext h')), mul_zero]) (by simp), ite_eq_left rfl, mul_one] at h
-  have fiberSumTensor : (fun a => β (.inl a)) = 0 := by
-    refine eq_zero_of_linearIndependent_map ε.j _ (linearIndependent_values_on_T hExp X v hκ hWitness) _ fun i => ?_
-    have h := hVal2 (ε.e i)
+  have hBetaInlZero : (fun a => β (.inl a)) = 0 := by
+    refine eq_zero_of_linearIndependent_map ε.j _ (linearIndependent_values_on_T hDerivExpansion2 X v hκ hWitness) _ fun i => ?_
+    have h := hLinComb (ε.e i)
     simpa only [lift_inl_coord_image, lift_inr_coord_image, mul_zero, Finset.sum_const_zero, add_zero] using h
   rintro (a | k)
-  · exact congrFun fiberSumTensor a
+  · exact congrFun hBetaInlZero a
   · exact hnew k
 
-private theorem sum_lift_eq (hExp : DerivationBasisExpansion) (u : Derivation ℚ X'.K X'.K)
+private theorem sum_lift_eq (hDerivExpansion2 : DerivationBasisExpansion) (u : Derivation ℚ X'.K X'.K)
     (hu : ∀ x ∈ X'.κ, u x = 0) (c : Fin r → X'.K)
     (hc : ∀ x, u (ε.j x) = ∑ a, c a * ε.j (v a x)) :
     ∑ b : Fin r ⊕ NewCoordinateIndex ε, Sum.elim c (fun k : NewCoordinateIndex ε => u (X'.T k.1)) b • lift ε v b = u := by
   rw [← sub_eq_zero]
-  apply derivation_eq_zero_of_vanishes hExp X'
+  apply derivation_eq_zero_of_vanishes hDerivExpansion2 X'
   · intro y hy
     rw [Derivation.sub_apply, derivation_sum_smul_apply4]
     simp [lift_vanish_base ε v _ y hy, hu y hy]
@@ -239,7 +239,7 @@ private theorem sum_lift_eq (hExp : DerivationBasisExpansion) (u : Derivation �
         rw [ite_eq_right (fun h' => hk' (Subtype.ext h')), mul_zero]) (by simp), ite_eq_left rfl, mul_one]
       exact sub_self _
 
-private theorem lift_span_characterization (hExp : DerivationBasisExpansion) (hκ : ∀ a, ∀ x ∈ X.κ, v a x = 0) {r' : ℕ}
+private theorem lift_span_characterization (hDerivExpansion2 : DerivationBasisExpansion) (hκ : ∀ a, ∀ x ∈ X.κ, v a x = 0) {r' : ℕ}
     (σ : Fin r' ≃ Fin r ⊕ NewCoordinateIndex ε) : DerivationExtensionCompatible ε v (lift ε v ∘ σ) := by
   intro u
   rw [σ.surjective.range_comp, Submodule.mem_span_range_iff_exists_fun]
@@ -251,14 +251,14 @@ private theorem lift_span_characterization (hExp : DerivationBasisExpansion) (h�
     · rw [derivation_sum_smul_apply4, Fintype.sum_sum_type]
       simp [lift_inl_map ε v hκ, lift_inr_map ε v hκ]
   · rintro ⟨hu, c, hc⟩
-    exact ⟨_, sum_lift_eq ε v hExp u hu c hc⟩
+    exact ⟨_, sum_lift_eq ε v hDerivExpansion2 u hu c hc⟩
 
 private theorem bracket_preserves_extension_condition (hWitness : ∀ a b, ⁅v a, v b⁆ ∈ Submodule.span X.K (Set.range v))
     (u h : Derivation ℚ X'.K X'.K)
     (hu' : (∀ x ∈ X'.κ, u x = 0) ∧ ∃ c : Fin r → X'.K, ∀ x, u (ε.j x) = ∑ a, c a * ε.j (v a x))
     (hh' : (∀ x ∈ X'.κ, h x = 0) ∧ ∃ c : Fin r → X'.K, ∀ x, h (ε.j x) = ∑ a, c a * ε.j (v a x)) :
     (∀ x ∈ X'.κ, ⁅u, h⁆ x = 0) ∧ ∃ c : Fin r → X'.K, ∀ x, ⁅u, h⁆ (ε.j x) = ∑ a, c a * ε.j (v a x) := by
-  obtain ⟨hu, hAdmissible4, hcu⟩ := hu'
+  obtain ⟨hu, cu, hcu⟩ := hu'
   obtain ⟨hh, ch, hch⟩ := hh'
   have hK : ∀ a b, ∃ k : Fin r → X.K, ∀ x, ⁅v a, v b⁆ x = ∑ e, k e * v e x := by
     intro a b
@@ -268,32 +268,32 @@ private theorem bracket_preserves_extension_condition (hWitness : ∀ a b, ⁅v 
     simp
   choose K hK using hK
   refine ⟨fun x hx => by simp [Derivation.commutator_apply, hu x hx, hh x hx],
-    fun e => u (ch e) - h (hAdmissible4 e) + ∑ a, ∑ b, ch a * hAdmissible4 b * ε.j (K b a e), fun x => ?_⟩
+    fun e => u (ch e) - h (cu e) + ∑ a, ∑ b, ch a * cu b * ε.j (K b a e), fun x => ?_⟩
   have hQ : ∀ a b, ε.j (v b (v a x)) - ε.j (v a (v b x)) = ∑ e, ε.j (K b a e) * ε.j (v e x) := by
     intro a b
     rw [← map_sub, ← Derivation.commutator_apply, hK b a x, map_sum]
     simp only [map_mul]
-  have hU : u (h (ε.j x)) = ∑ a, ch a * ∑ b, hAdmissible4 b * ε.j (v b (v a x)) + ∑ a, ε.j (v a x) * u (ch a) := by
+  have hU : u (h (ε.j x)) = ∑ a, ch a * ∑ b, cu b * ε.j (v b (v a x)) + ∑ a, ε.j (v a x) * u (ch a) := by
     rw [hch x, map_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, hcu]
-  have hH : h (u (ε.j x)) = ∑ a, hAdmissible4 a * ∑ b, ch b * ε.j (v b (v a x)) + ∑ a, ε.j (v a x) * h (hAdmissible4 a) := by
+  have hH : h (u (ε.j x)) = ∑ a, cu a * ∑ b, ch b * ε.j (v b (v a x)) + ∑ a, ε.j (v a x) * h (cu a) := by
     rw [hcu x, map_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, hch]
-  have hAbsBound : ∑ e, (u (ch e) - h (hAdmissible4 e)) * ε.j (v e x) =
-      ∑ a, ε.j (v a x) * u (ch a) - ∑ a, ε.j (v a x) * h (hAdmissible4 a) := by
+  have hSumSubEq : ∑ e, (u (ch e) - h (cu e)) * ε.j (v e x) =
+      ∑ a, ε.j (v a x) * u (ch a) - ∑ a, ε.j (v a x) * h (cu a) := by
     rw [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun a _ => by ring
-  have hLogLe : ∑ e, (∑ a, ∑ b, ch a * hAdmissible4 b * ε.j (K b a e)) * ε.j (v e x) =
-      ∑ a, ∑ b, ch a * hAdmissible4 b * (ε.j (v b (v a x)) - ε.j (v a (v b x))) := by
+  have hTripleSumEq : ∑ e, (∑ a, ∑ b, ch a * cu b * ε.j (K b a e)) * ε.j (v e x) =
+      ∑ a, ∑ b, ch a * cu b * (ε.j (v b (v a x)) - ε.j (v a (v b x))) := by
     simp_rw [hQ, Finset.sum_mul, Finset.mul_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun e _ => by ring
-  have hsplit : ∑ a, ∑ b, ch a * hAdmissible4 b * (ε.j (v b (v a x)) - ε.j (v a (v b x))) =
-      ∑ a, ch a * ∑ b, hAdmissible4 b * ε.j (v b (v a x)) - ∑ a, hAdmissible4 a * ∑ b, ch b * ε.j (v b (v a x)) := by
+  have hsplit : ∑ a, ∑ b, ch a * cu b * (ε.j (v b (v a x)) - ε.j (v a (v b x))) =
+      ∑ a, ch a * ∑ b, cu b * ε.j (v b (v a x)) - ∑ a, cu a * ∑ b, ch b * ε.j (v b (v a x)) := by
     simp_rw [mul_sub, Finset.sum_sub_distrib, Finset.mul_sum]
     congr 1
     · exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
@@ -301,17 +301,17 @@ private theorem bracket_preserves_extension_condition (hWitness : ∀ a b, ⁅v 
       exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
   rw [Derivation.commutator_apply, hU, hH]
   simp only [add_mul, Finset.sum_add_distrib]
-  rw [hAbsBound, hLogLe, hsplit]
+  rw [hSumSubEq, hTripleSumEq, hsplit]
   ring
 
 end Lift
 
 theorem derivation_extension_holds : DerivationFrameExtensionReduction := by
-  intro hExp _ X X' ε r g v hWitness
+  intro hDerivExpansion2 _ X X' ε r g v hWitness
   let σ := (Fintype.equivFin (Fin r ⊕ NewCoordinateIndex ε)).symm
-  have hP := lift_span_characterization ε v hExp hWitness.1 σ
+  have hP := lift_span_characterization ε v hDerivExpansion2 hWitness.1 σ
   refine ⟨_, lift ε v ∘ σ, ⟨fun b y hy => lift_vanish_base ε v _ y hy,
-    (lift_linearIndependent ε v hExp hWitness.1 hWitness.2.1).comp σ σ.injective, fun b l => ?_⟩, hP, fun c => ?_,
+    (lift_linearIndependent ε v hDerivExpansion2 hWitness.1 hWitness.2.1).comp σ σ.injective, fun b l => ?_⟩, hP, fun c => ?_,
     fun hinv u hu h hh => ?_⟩
   · change AlgOfSize2 (g + 1) X'.y (lift ε v (σ b) (X'.T l))
     generalize σ b = c

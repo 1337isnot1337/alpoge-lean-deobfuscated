@@ -52,19 +52,19 @@ theorem squarefree_count_of_interval_bounds : EstimatesToSquarefreeCount := by
     have : powerFreeExistenceThreshold K f.natDegree H 2 = powerFreeIntervalThreshold K f.natDegree H 2 0
         (4 * 4 ^ (2 * densityPrimeCutoff f.natDegree H)) := rfl
     omega
-  have hCount := hI f hf H hH 2 le_rfl 0 _ (N / 2) (N / 2) hG (by simp) le_rfl
+  have hIApplied := hI f hf H hH 2 le_rfl 0 _ (N / 2) (N / 2) hG (by simp) le_rfl
   have hc := hD f hf H hH 2 le_rfl hfix
   have hle := squarefree_interval_count_le_initial f (M := N / 2) (N := N) (by omega)
   have h4 : (N : ℝ) ≤ 4 * ((N / 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : N ≤ 4 * (N / 2))
   unfold powerFreeDensityLowerBound at hc
   unfold squarefreeDensityDenominator
-  generalize N / 2 = M at hCount hle h4
-  generalize densityPrimeCutoff f.natDegree H = B at hCount hc ⊢
+  generalize N / 2 = M at hIApplied hle h4
+  generalize densityPrimeCutoff f.natDegree H = B at hIApplied hc ⊢
   have hle' : (powerFreeIntervalCount f 2 M M : ℝ) ≤
       (((Finset.Icc 1 N).filter fun n : ℕ => IsPowerFree 2 (f.eval (n : ℤ))).card : ℝ) := by
     exact_mod_cast hle
-  push_cast at hCount ⊢
-  have hx := (abs_le.mp hCount).1
+  push_cast at hIApplied ⊢
+  have hx := (abs_le.mp hIApplied).1
   refine le_trans (lower_bound_of_interval_estimate (t := (4 : ℝ) ^ (2 * B)) (M := (M : ℝ))
     (by positivity) (by positivity) hc h4 ?_) hle'
   linarith

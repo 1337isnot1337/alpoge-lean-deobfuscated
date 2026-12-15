@@ -47,10 +47,10 @@ private theorem linearIndependent_cons_of_det_ne_zero {y : ComplexVec N} {B : Fi
   have h := hB (Fin.cons (g 0) fun a => ∑ j, g j.succ * U j a)
     (by rw [Fin.sum_univ_succ]; simpa only [Fin.cons_zero, Fin.cons_succ] using hg)
   have h0 : g 0 = 0 := by simpa using h 0
-  have hWitness : (fun j => g j.succ) ᵥ* U = 0 := by
+  have hMulZero : (fun j => g j.succ) ᵥ* U = 0 := by
     ext a
     simpa [Matrix.vecMul, dotProduct] using h a.succ
-  have hz := Matrix.eq_zero_of_vecMul_eq_zero hU hWitness
+  have hz := Matrix.eq_zero_of_vecMul_eq_zero hU hMulZero
   intro i
   refine Fin.cases h0 (fun j => ?_) i
   exact congrFun hz j
@@ -64,32 +64,32 @@ theorem frameReduction_preserves_boundary_bounds (coneProps : ConeGeometry3) {C 
     (∀ z ∈ closedBall (0 : ℂ) 1, C.IsFrame2 (X z) (Fin.cons (X z) (transformedFrame U B z))) ∧
       ∀ z ∈ sphere (0 : ℂ) 1, ∑ j, C.tripleForm δ φ (X z) (transformedFrame U B z j) ≤ n ∧
         Real.exp (-φ (X z)) ≤ blockMinGram (Fin.cons (X z) (transformedFrame U B z) : Fin (n + 1) → ComplexVec N) := by
-  intro h1 _ hDetAux4 hHeightLe
+  intro h1 _ hUSpec hBSpec
   have hframe : ∀ z ∈ closedBall (0 : ℂ) 1, C.IsFrame2 (X z) (Fin.cons (X z) (transformedFrame U B z)) := by
     intro z hz
     obtain ⟨⟨hInCone2, htan, hind⟩, _⟩ := hX.1 z hz
-    refine ⟨hInCone2, fun a => ?_, linearIndependent_cons_of_det_ne_zero hind (hDetAux4 z hz)⟩
+    refine ⟨hInCone2, fun a => ?_, linearIndependent_cons_of_det_ne_zero hind (hUSpec z hz)⟩
     refine Fin.cases ?_ (fun j => ?_) a
     · simpa using htan 0
     · simp only [Fin.cons_succ, transformedFrame]
       exact asymptotic_cone_map_sum_smul _ fun b => by simpa using htan b.succ
   refine ⟨hframe, fun z hz => ?_⟩
   have hzClosed : z ∈ closedBall (0 : ℂ) 1 := sphere_subset_closedBall hz
-  obtain ⟨⟨hInCone2, htan, hind⟩, hDual⟩ := hX.1 z hzClosed
-  obtain ⟨hPeriodic6, -, -, hSmooth⟩ := hc.2 (X z) hInCone2 (h1 z hz)
-  apply hSmooth _ (hframe z hzClosed)
+  obtain ⟨⟨hInCone2, htan, hind⟩, hXSpec⟩ := hX.1 z hzClosed
+  obtain ⟨hPeriodic6, -, -, hcSpec⟩ := hc.2 (X z) hInCone2 (h1 z hz)
+  apply hcSpec _ (hframe z hzClosed)
   intro ξ hξ
-  have hSpan := ((coneProps N n C.toCone).2.2 (X z) hInCone2).2.2.1 _ ⟨hInCone2, htan, hind⟩
+  have hConeSpec := ((coneProps N n C.toCone).2.2 (X z) hInCone2).2.2.1 _ ⟨hInCone2, htan, hind⟩
   have hσ : ∀ i, (ξ ⬝ᵥ fun l => MvPolynomial.eval (X z) (σ i l)) =
       (evalPairingMatrix σ L X z *ᵥ fun a => ξ ⬝ᵥ B z a) i := by
     intro i
-    obtain ⟨g, hg⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 (hSpan _ (hPeriodic6 i))
-    have hgSpec : ∀ a, (L z a ⬝ᵥ fun l => MvPolynomial.eval (X z) (σ i l)) = g a := by
+    obtain ⟨g, hg⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 (hConeSpec _ (hPeriodic6 i))
+    have hDotEq : ∀ a, (L z a ⬝ᵥ fun l => MvPolynomial.eval (X z) (σ i l)) = g a := by
       intro a
       rw [← hg, dotProduct_sum]
-      simp only [dotProduct_smul, hDual, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
+      simp only [dotProduct_smul, hXSpec, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
         Finset.mem_univ, ite_true]
-    simp only [Matrix.mulVec, evalPairingMatrix, Matrix.of_apply, hgSpec]
+    simp only [Matrix.mulVec, evalPairingMatrix, Matrix.of_apply, hDotEq]
     rw [← hg, dotProduct_sum, Fin.sum_univ_succ]
     simp only [dotProduct_smul, Fin.cons_zero, Fin.cons_succ, hξ, smul_eq_mul, mul_zero, zero_add]
     rfl
@@ -115,7 +115,7 @@ theorem frameReduction_preserves_boundary_bounds (coneProps : ConeGeometry3) {C 
       star (s *ᵥ v) ⬝ᵥ (M *ᵥ (s *ᵥ v)) = star v ⬝ᵥ (sᴴ * M * s) *ᵥ v := by
     intro s M v
     rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc]
-  rw [hw, hMatrixEq, key, realQuadraticForm, ← re_star_dot_self_eq_normSq, e1, e2, hHeightLe z hz, hH]
+  rw [hw, hMatrixEq, key, realQuadraticForm, ← re_star_dot_self_eq_normSq, e1, e2, hBSpec z hz, hH]
 
 
 end ArithmeticCore.Hyperbolic2.FrameReductionOnCircle

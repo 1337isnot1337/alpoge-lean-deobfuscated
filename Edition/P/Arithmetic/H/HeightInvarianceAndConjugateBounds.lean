@@ -53,11 +53,11 @@ open Height in
 private theorem mulHeight_algebraMap3 (z : F) :
     mulHeight₁ (algebraMap F K z) = mulHeight₁ z ^ finrank F K := by
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := 𝓞 F) z
-  have prodB : b ≠ 0 := nonZeroDivisors.ne_zero hb
+  have hbNe : b ≠ 0 := nonZeroDivisors.ne_zero hb
   let x : Fin 2 → 𝓞 F := ![a, b]
-  have hx : x ≠ 0 := fun h => prodB (congrFun h 1)
+  have hx : x ≠ 0 := fun h => hbNe (congrFun h 1)
   let y : Fin 2 → 𝓞 K := fun i => algebraMap (𝓞 F) (𝓞 K) (x i)
-  have hy : y ≠ 0 := fun h => prodB (FaithfulSMul.algebraMap_injective (𝓞 F) (𝓞 K)
+  have hy : y ≠ 0 := fun h => hbNe (FaithfulSMul.algebraMap_injective (𝓞 F) (𝓞 K)
     ((congrFun h 1).trans (map_zero _).symm))
   have h1 := mulHeight_mul_absNorm_span_eq hx
   have h2 := mulHeight_mul_absNorm_span_eq hy
@@ -68,7 +68,7 @@ private theorem mulHeight_algebraMap3 (z : F) :
   have h3 := prod_comp_algebra_map_eq_pow (K := K) fun ψ : F →+* ℂ => ⨆ i, ‖ψ (x i)‖
   have n0 : ((Ideal.span (Set.range x)).absNorm : ℝ) ≠ 0 := by
     rw [Nat.cast_ne_zero, Ne, Ideal.absNorm_eq_zero_iff, Ideal.span_eq_bot]
-    exact fun h => prodB (h _ ⟨1, rfl⟩)
+    exact fun h => hbNe (h _ ⟨1, rfl⟩)
   rw [map_div₀, mulHeight₁_div_eq_mulHeight, mulHeight₁_div_eq_mulHeight]
   have ex : ![algebraMap (𝓞 F) F a, algebraMap (𝓞 F) F b] = fun i => (x i : F) := by
     ext i; fin_cases i <;> rfl

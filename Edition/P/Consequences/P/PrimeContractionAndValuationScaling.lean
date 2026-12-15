@@ -60,7 +60,7 @@ theorem sum_ramification_inertia_le_finrank (p : HeightOneSpectrum (𝓞 K'))
     refine ⟨q.isPrime, ⟨?_⟩⟩
     rw [← hT q hq]
     rfl
-  have hDegree : ∑ I ∈ (p.asIdeal.primesOver (𝓞 K)).toFinset, g I = finrank K' K := by
+  have hSumFinrank : ∑ I ∈ (p.asIdeal.primesOver (𝓞 K)).toFinset, g I = finrank K' K := by
     rw [IsFractionRing.finrank_eq (𝓞 K') K' (𝓞 K) K,
       ← Ideal.sum_ramification_inertia_eq_finrank p.asIdeal (𝓞 K)]
     exact Finset.sum_subtype _ (fun _ => Set.mem_toFinset) g
@@ -68,7 +68,7 @@ theorem sum_ramification_inertia_le_finrank (p : HeightOneSpectrum (𝓞 K'))
       = ∑ I ∈ T.image (fun q => q.asIdeal), g I := (Finset.sum_image (f := g) hinj).symm
     _ ≤ ∑ I ∈ (p.asIdeal.primesOver (𝓞 K)).toFinset, g I :=
         Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => Nat.zero_le _
-    _ = finrank K' K := hDegree
+    _ = finrank K' K := hSumFinrank
 
 theorem exists_prime_contraction_data : ∃ (u : HeightOneSpectrum (𝓞 K) → HeightOneSpectrum (𝓞 K'))
     (e f : HeightOneSpectrum (𝓞 K) → ℕ), (∀ q, 0 < e q) ∧ (∀ q, 0 < f q) ∧
@@ -78,7 +78,6 @@ theorem exists_prime_contraction_data : ∃ (u : HeightOneSpectrum (𝓞 K) → 
       ∑ q ∈ T, e q * f q ≤ finrank K' K :=
   ⟨contractPrime K' K, fun q => q.asIdeal.ramificationIdx (𝓞 K'), fun q => q.asIdeal.inertiaDeg (𝓞 K'),
     fun q => Ideal.ramificationIdx_pos q.asIdeal (𝓞 K'), fun q => Ideal.inertiaDeg_pos q.asIdeal (𝓞 K'),
-    valuation_order_algebraMap K' K, logNorm_eq_inertiaDeg_mul K' K, prime_contraction_surjective K' K,
-        sum_ramification_inertia_le_finrank K' K⟩
+    valuation_order_algebraMap K' K, logNorm_eq_inertiaDeg_mul K' K, prime_contraction_surjective K' K, sum_ramification_inertia_le_finrank K' K⟩
 
 end ArithmeticResults.SumProduct2.HeightAndValuationDescent.PrimeContraction

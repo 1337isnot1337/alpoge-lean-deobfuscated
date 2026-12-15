@@ -200,8 +200,8 @@ theorem exists_theta_height_system (hN : 2 * reductionConstant g ≤ N) (h₂ : 
   obtain ⟨fin, card⟩ := finite_card_le_transformations (g := g) hM ThetaJetTransformation.IsBijectiveOnPeriods
   let := Fintype.ofFinite {s : ThetaJetTransformation g N // s.IsBijectiveOnPeriods}
   obtain ⟨o, o₁, o₂⟩ := ThetaJetTransformation.exists_identity_change (g := g) (M := N)
-  obtain ⟨hRNonneg3, hR⟩ := uniform_lower_bound_of_reduced g
-  have hC := norm_theta_jet_entry_le_nat g hM (mul_ne_zero two_ne_zero hRNonneg3)
+  obtain ⟨hNe, hR⟩ := uniform_lower_bound_of_reduced g
+  have hC := norm_theta_jet_entry_le_nat g hM (mul_ne_zero two_ne_zero hNe)
   obtain ⟨n, hn⟩ : ∃ n, n = N ^ (8 * Fintype.card (Option (Fin g))) := ⟨_, rfl⟩
   let W (s : ThetaJetTransformation g N) (P : ThetaEvaluationPoint g) (f : Option (Fin g) →
     BoundedCoordinatePair (Fin g) N) : ℂ :=
@@ -229,7 +229,7 @@ theorem exists_theta_height_system (hN : 2 * reductionConstant g ≤ N) (h₂ : 
       (∀ r t, ‖s.importedIteratedJumpAckermannBound (thetaPointOfCoords N ξ) r t‖ ≤ combinedDimensionLevelBound g N) ∧
         ∀ f, ‖n * W s (thetaPointOfCoords N ξ) f ^ 4‖ ≤ combinedDimensionLevelBound g N := fun s ξ hξ => by
     have k := fun r t =>
-      (norm_iteratedJump_eq_theta hM s _ r t).trans_le (hC _ (ThetaPointLowerBound.isPeriodMatrix2 (mul_ne_zero two_ne_zero hRNonneg3) hξ) hξ _ _)
+      (norm_iteratedJump_eq_theta hM s _ r t).trans_le (hC _ (ThetaPointLowerBound.isPeriodMatrix2 (mul_ne_zero two_ne_zero hNe) hξ) hξ _ _)
     have le : n * ((g + 1).factorial * (3 ^ ((g + 4) * (2 * factorialPowerBound g)) * 4 ^ g) ^ (g +
       1)) ^ 4 ≤ combinedDimensionLevelBound g N := by
       rw [hn, Fintype.card_option, Fintype.card_fin]
@@ -278,9 +278,9 @@ theorem exists_theta_height_system (hN : 2 * reductionConstant g ≤ N) (h₂ : 
       isPreconnected := is_preconnected_siegel_coords
       hSiegel4 := fun ξ hξ => (IsReducedThetaPoint.reduced hξ).isPeriodMatrix
       stageCompat := fun ξ hξ t ht => siegel_add_const_of_im_nonneg hξ ht
-      baseBound4 := fun s a => ⟨_, by simpa using s.1.hasBoundedFourierExpansion_jet hM (.inl a) false⟩
-      unitBound2 := fun s b => ⟨_, by simpa using s.1.hasBoundedFourierExpansion_jet hM (.inr b) true⟩
-      bounded_fourier_scaled_frame_form := fun s f => ⟨_, ex s.1 f⟩
+      hBaseExp := fun s a => ⟨_, by simpa using s.1.hasBoundedFourierExpansion_jet hM (.inl a) false⟩
+      hFibreExp := fun s b => ⟨_, by simpa using s.1.hasBoundedFourierExpansion_jet hM (.inr b) true⟩
+      hFormExp := fun s f => ⟨_, ex s.1 f⟩
       conjugate := fun s s' ξ hξ => by
         obtain ⟨P, h₁, h₃⟩ := s.2.2 _ hξ
         obtain ⟨Q, k₁, k₃⟩ := s'.2.1 P h₁
@@ -293,9 +293,9 @@ theorem exists_theta_height_system (hN : 2 * reductionConstant g ≤ N) (h₂ : 
         exact ⟨⟨t, k₁⟩, hsMem20, k₂, both h₃ k₃⟩
       upper := ⟨N ^ 2 * (4 * g + 8) * factorialPowerBound g, combinedDimensionLevelBound g N,
         {ξ | ThetaPointLowerBound N (2 * factorialPowerBound g) (thetaPointOfCoords N ξ)}, fun ξ hξ =>
-          (hR N hM _ hξ).double_radius hRNonneg3,
-        fun ξ hξ => ThetaPointLowerBound.isPeriodMatrix2 (mul_ne_zero two_ne_zero hRNonneg3) hξ, fun ξ hξ B hB t ht =>
-          (hR N hM _ hξ).shift hRNonneg3 hB ht,
+          (hR N hM _ hξ).double_radius hNe,
+        fun ξ hξ => ThetaPointLowerBound.isPeriodMatrix2 (mul_ne_zero two_ne_zero hNe) hξ, fun ξ hξ B hB t ht =>
+          (hR N hM _ hξ).shift hNe hB ht,
         fun s ξ hξ => ⟨fun _ => (up s.1 ξ hξ).1 _ _, fun _ => (up s.1 ξ hξ).1 _ _, (up s.1 ξ hξ).2⟩⟩
       lower := fun s ξ hξ => by
         obtain ⟨a, ha⟩ := (IsReducedThetaPoint.reduced hξ).exists_theta_norm_ge_half hL
@@ -308,7 +308,7 @@ theorem exists_theta_height_system (hN : 2 * reductionConstant g ≤ N) (h₂ : 
         obtain ⟨K, k₁, k₂, k₃⟩ := exists_compact_of_reduced_and_bounded (g := g) hM t
         exact ⟨_, is_compact_theta_point_preimage hM k₁, fun ξ hξ => k₂ _ hξ, fun ξ hξ h =>
           k₃ _ hξ h⟩
-      coordBound := fun s ξ hξ c d v hc hd => by
+      hDerivEq29 := fun s ξ hξ c d v hc hd => by
         have h4 : 4 * N ^ 2 ≠ 0 := by positivity
         simp only [theta_point_of_coords_add_smul] at hc hd
         refine coords_eq_zero_of_theta_point_zero hM
@@ -334,8 +334,8 @@ theorem exists_theta_height_system (hN : 2 * reductionConstant g ≤ N) (h₂ : 
         simpa using (s.1.hasBoundedFourierExpansion_jet hM (.inr b) true).mono (B := combinedDimensionLevelBound g N) (by omega)
       form := fun s f => ex s.1 f
       upper := fun ξ hξ B hB t ht => by
-        have k := (hR N hM _ hξ).shift hRNonneg3 (le_trans (by unfold combinedDimensionLevelBound; omega) hB) ht
-        exact ⟨ThetaPointLowerBound.isPeriodMatrix2 (mul_ne_zero two_ne_zero hRNonneg3) k, fun s =>
+        have k := (hR N hM _ hξ).shift hNe (le_trans (by unfold combinedDimensionLevelBound; omega) hB) ht
+        exact ⟨ThetaPointLowerBound.isPeriodMatrix2 (mul_ne_zero two_ne_zero hNe) k, fun s =>
           ⟨fun _ => (up s.1 _ k).1 _ _, fun _ => (up s.1 _ k).1 _ _, (up s.1 _ k).2⟩⟩ }
   refine ⟨_, _, X, r, _, sized, hr, fun χ hχ => ⟨12 ^ (2 * (g + 1).factorial * g), fun s ξ hξ =>
     ?_⟩,

@@ -109,7 +109,7 @@ theorem IsFrame2.minpoly_coeff_mem [hasGraphSizeBound k L] (h : R.IsFrame2 x y) 
     have : c j • y j = (⟨c j, ValuationSubring.mem_comap.mpr (hc j)⟩ : O) • y j := rfl
     rw [this]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
-  have hSubschemeNoetherian : ∀ g ∈ N, g ∈ R.W := by
+  have hNSubW : ∀ g ∈ N, g ∈ R.W := by
     intro g hg
     induction hg using Submodule.span_induction with
     | mem g hg =>
@@ -126,7 +126,7 @@ theorem IsFrame2.minpoly_coeff_mem [hasGraphSizeBound k L] (h : R.IsFrame2 x y) 
       have h1 := hN 1 R.W.one_mem
       rw [hb, Submodule.mem_bot] at h1
       exact one_ne_zero h1
-    · exact hN _ (mul_mem hf (hSubschemeNoetherian g hg))
+    · exact hN _ (mul_mem hf (hNSubW g hg))
   rw [minpoly.isIntegrallyClosed_eq_field_fractions' k⟮x⟯ hint, coeff_map]
   exact ValuationSubring.mem_comap.mp ((minpoly O f).coeff i).2
 

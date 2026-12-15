@@ -71,14 +71,14 @@ private theorem generic_balanced_width_pairs (hn : 0 < R.n) : R.ForGenericSequen
   have hGeneric8 := generic_for_countable_widths count (Q := fun _ Z z P => ∀ α γ, α ≠ γ → ScaledLimitSetup.DegreeBalance R (z α) (z γ) →
       S.exists_geometric_base_change.shearInvariant (.fin P) (constantLift P) Z α γ)
     fun _ _ _ hDataZ => .all fun _ => .all fun _ => .imp_of_const fun hNonzero => .imp_of_const fun importedHeightGapProof => ScaledLimitSetup.generic_finite_shear_of_balance hn hDataZ hNonzero importedHeightGapProof
-  refine (hGeneric8.and2 GrowthScale.eventually_mem_prime_range).mono fun P ⟨h, joinShiftedUnit⟩ w hw w' hw' importedHeightGapProof σ _ _ Z z α γ a hNonzero hDataZ hα hγ combined_hypotheses ha => ?_
+  refine (hGeneric8.and2 GrowthScale.eventually_mem_prime_range).mono fun P ⟨h, joinShiftedUnit⟩ w hw w' hw' importedHeightGapProof σ _ _ Z z α γ a hNonzero hDataZ hα hγ hCond ha => ?_
   subst hα hγ
   have hz : ∀ δ, z δ ∈ 𝔖 := fun δ => by
     by_cases h₁ : δ = α
     · rwa [h₁]
     by_cases h₂ : δ = γ
     · rwa [h₂]
-    exact combined_hypotheses δ h₁ h₂
+    exact hCond δ h₁ h₂
   obtain ⟨m, e, Z₀, hZMem11, hDependsRight, step⟩ := exists_reindexed_jointBoxLaw h hDataZ hz
   have size := Exists.intro _ (importedHeightGapProof.coordinate2 hDependsRight hNonzero joinShiftedUnit)
   exact S.exists_geometric_base_change.shearInvariant_of_same_level (GrowthScale.withinBounds_of_mem_prime_range joinShiftedUnit) hDependsRight hDataZ hNonzero size (S.exists_geometric_base_change.shearInvariant_comp_equiv (.of_joint_box_law hZMem11) e hNonzero

@@ -75,12 +75,12 @@ theorem exists_fg_field_of_definition {n p : ℕ} {k L J : Type} [Field k] [Fiel
   have hM : ∀ j, (M j).map (algebraMap _ L) = (h j).val := fun j => by
     ext i i'
     rfl
-  have hDetAux4 : ∀ j, (M j).det ≠ 0 := fun j h0 => by
+  have hDetNe : ∀ j, (M j).det ≠ 0 := fun j h0 => by
     have := RingHom.map_det (algebraMap _ L) (M j)
     rw [h0, map_zero, RingHom.mapMatrix_apply, hM] at this
     exact (Matrix.isUnits_det_units (h j)).ne_zero this.symm
   refine ⟨IntermediateField.adjoin k S, fun a => ⟨τ a, sub (Or.inl (Or.inl ⟨a, rfl⟩))⟩,
-    ∑ α ∈ F.support, monomial α ⟨F.coeff α, m1 α⟩, fun j => Matrix.GeneralLinearGroup.mkOfDetNeZero (M j) (hDetAux4 j),
+    ∑ α ∈ F.support, monomial α ⟨F.coeff α, m1 α⟩, fun j => Matrix.GeneralLinearGroup.mkOfDetNeZero (M j) (hDetNe j),
     fun _ => rfl, ?_, hM, ?_, fun D h1 h2 h3 y => derivation_eq_zero_on_adjoin S D ?_ y y.2⟩
   · rw [map_sum]
     conv_rhs => rw [F.as_sum]

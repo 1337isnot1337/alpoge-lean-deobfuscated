@@ -106,7 +106,7 @@ theorem projection_appTop_eq_inlRename (k : Type u) [Field k] (M n : ℕ)
   exact RingHom.congr_fun key p
 
 theorem polynomialSectionEquiv_symm_comp_subst (k : Type u) [Field k] (M n : ℕ) :
-    ((polynomialSectionEquiv k (ULift.{u} (Fin M ⊕ Fin n))).symm.toRingHom).comp (substRingHom k M n) =
+    ((polynomialSectionEquiv k (ULift.{u} (Fin M ⊕ Fin n))).symm.toRingHom).comp (affineSumPolynomialMap k M n) =
       MvPolynomial.eval₂Hom
         ((inlRenameHom k M n).comp ((polynomialSectionEquiv k (ULift.{u} (Fin M))).symm.toRingHom))
         (fun i : Fin n =>
@@ -122,7 +122,7 @@ theorem polynomialSectionEquiv_symm_comp_subst (k : Type u) [Field k] (M n : ℕ
 
 theorem polynomialSectionEquiv_symm_subst (k : Type u) [Field k] (M n : ℕ)
     (p : MvPolynomial (Fin n) Γ(affineSpaceOverField k (ULift.{u} (Fin M)), ⊤)) :
-    (polynomialSectionEquiv k (ULift.{u} (Fin M ⊕ Fin n))).symm (substRingHom k M n p) =
+    (polynomialSectionEquiv k (ULift.{u} (Fin M ⊕ Fin n))).symm (affineSumPolynomialMap k M n p) =
       MvPolynomial.eval₂
         ((inlRenameHom k M n).comp ((polynomialSectionEquiv k (ULift.{u} (Fin M))).symm.toRingHom))
         (fun i : Fin n =>
@@ -167,9 +167,9 @@ private theorem pderiv_inr_eval2 (k : Type u) [Field k] (M n : ℕ)
 theorem pderiv_inr_subst_comm (k : Type u) [Field k] (M n : ℕ) (i : Fin n)
     (p : MvPolynomial (Fin n) Γ(affineSpaceOverField k (ULift.{u} (Fin M)), ⊤)) :
     MvPolynomial.pderiv (ULift.up (Sum.inr i) : ULift.{u} (Fin M ⊕ Fin n))
-        ((polynomialSectionEquiv k (ULift.{u} (Fin M ⊕ Fin n))).symm (substRingHom k M n p)) =
+        ((polynomialSectionEquiv k (ULift.{u} (Fin M ⊕ Fin n))).symm (affineSumPolynomialMap k M n p)) =
       (polynomialSectionEquiv k (ULift.{u} (Fin M ⊕ Fin n))).symm
-        (substRingHom k M n (MvPolynomial.pderiv i p)) := by
+        (affineSumPolynomialMap k M n (MvPolynomial.pderiv i p)) := by
   rw [polynomialSectionEquiv_symm_subst, polynomialSectionEquiv_symm_subst]
   refine pderiv_inr_eval2 k M n
     ((inlRenameHom k M n).comp ((polynomialSectionEquiv k (ULift.{u} (Fin M))).symm.toRingHom)) i ?_ p

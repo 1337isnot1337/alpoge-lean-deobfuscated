@@ -32,13 +32,13 @@ private lemma torusIntegrable_cauchy_kernel_mul {n : ℕ} {f : (Fin n → ℂ) �
   unfold TorusIntegrable
   apply ContinuousOn.integrableOn_compact isCompact_Icc
   apply Continuous.continuousOn
-  have hMapEq12 : Continuous (torusMap y fun _ => R) := by
+  have hTorusCont : Continuous (torusMap y fun _ => R) := by
     unfold torusMap; fun_prop
   refine Continuous.mul ?_ ?_
   · refine continuous_finsetProd _ fun j _ => ?_
     refine Continuous.inv₀ ?_ fun θ => torus_coord_sub_ne_zero hR hz θ j
-    exact ((continuous_apply j).comp hMapEq12).sub continuous_const
-  · exact hf.comp_continuous hMapEq12 fun θ => torus_map_mem_closed_ball y hR.le θ
+    exact ((continuous_apply j).comp hTorusCont).sub continuous_const
+  · exact hf.comp_continuous hTorusCont fun θ => torus_map_mem_closed_ball y hR.le θ
 
 theorem eq_cauchy_torus_integral {n : ℕ} {f : (Fin n → ℂ) → ℂ} {y : Fin n → ℂ} {R : ℝ} (hR : 0 < R)
     (hf : DifferentiableOn ℂ f (closedBall y R)) {z : Fin n → ℂ} (hz : z ∈ ball y R) :

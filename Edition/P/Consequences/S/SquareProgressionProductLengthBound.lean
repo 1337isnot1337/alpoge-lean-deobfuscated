@@ -82,14 +82,14 @@ theorem bounded_length_of_square_product : ∃ K : ℕ, ∀ n d k y : ℕ, 0 < n
         2 ^ (Nat.factorial (m + 1)).factorization 2 := by
       rw [Nat.prime_two.primeFactors, Finset.prod_singleton]
     rw [h2] at hU
-    have hLow4 := pow_mul_factorial_le_progProd 2 (m + 1) hn
-    rw [Nat.add_sub_cancel] at hLow4
+    have hStep80 := pow_mul_factorial_le_progProd 2 (m + 1) hn
+    rw [Nat.add_sub_cancel] at hStep80
     have htwo := two_pow_le_two_adic_factorial (m + 1)
     generalize (Nat.factorial (m + 1)).factorization 2 = f at hU htwo
     have h5 : 2 ^ m * Nat.factorial m * 2 ^ f ≤
         (m + 1) * Nat.factorial m * ((m + 1 + 1) * 2 ^ (m + 1)) * T := by
-      rw [← hfac]; exact le_trans (Nat.mul_le_mul_right _ hLow4) hU
-    have h6 : 2 ^ m * 2 ^ f ≤ (m + 1) * ((m + 1 + 1) * 2 ^ (m + 1)) * T := by
+      rw [← hfac]; exact le_trans (Nat.mul_le_mul_right _ hStep80) hU
+    have hPowLe : 2 ^ m * 2 ^ f ≤ (m + 1) * ((m + 1 + 1) * 2 ^ (m + 1)) * T := by
       refine le_of_mul_le_mul_left ?_ hm
       calc Nat.factorial m * (2 ^ m * 2 ^ f) = 2 ^ m * Nat.factorial m * 2 ^ f := by ring
         _ ≤ _ := h5
@@ -98,20 +98,20 @@ theorem bounded_length_of_square_product : ∃ K : ℕ, ∀ n d k y : ℕ, 0 < n
       calc 2 ^ (m + 1) * 2 ^ (m + 1) ≤ 2 ^ (m + 1) * (2 * (m + 1 + 1) * 2 ^ f) :=
             Nat.mul_le_mul_left _ htwo
         _ = 4 * (m + 1 + 1) * (2 ^ m * 2 ^ f) := by ring
-        _ ≤ 4 * (m + 1 + 1) * ((m + 1) * ((m + 1 + 1) * 2 ^ (m + 1)) * T) := Nat.mul_le_mul_left _ h6
+        _ ≤ 4 * (m + 1 + 1) * ((m + 1) * ((m + 1 + 1) * 2 ^ (m + 1)) * T) := Nat.mul_le_mul_left _ hPowLe
         _ = 2 ^ (m + 1) * ((4 * (m + 1) * (m + 1 + 1) ^ 2) * T) := by ring
         _ ≤ 2 ^ (m + 1) * (64 * (m + 1 + 1) ^ 4 * 1 ^ (m + 1) * T) := by
           rw [one_pow, mul_one]
           exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (by nlinarith))
-    have hAuxBound := le_of_mul_le_mul_left h7 (by positivity)
-    exact absurd (lt_of_le_of_lt hAuxBound l₂) (lt_irrefl _)
-  · have hLow4 := pow_mul_factorial_le_progProd d (m + 1) hn
-    rw [Nat.add_sub_cancel] at hLow4
+    have hLe := le_of_mul_le_mul_left h7 (by positivity)
+    exact absurd (lt_of_le_of_lt hLe l₂) (lt_irrefl _)
+  · have hStep80 := pow_mul_factorial_le_progProd d (m + 1) hn
+    rw [Nat.add_sub_cancel] at hStep80
     have h3 : 3 ^ m * Nat.factorial m ≤ (m + 1) * Nat.factorial m * ((m + 1 + 1) * 2 ^ (m + 1)) * T := by
       rw [← hfac]
       calc 3 ^ m * Nat.factorial m ≤ d ^ m * Nat.factorial m :=
             Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hd₃ m)
-        _ ≤ progressionProduct n d (m + 1) := hLow4
+        _ ≤ progressionProduct n d (m + 1) := hStep80
         _ ≤ _ := le_trans (Nat.le_mul_of_pos_right _ hD) hU
     have h4 : 3 ^ m ≤ (m + 1) * ((m + 1 + 1) * 2 ^ (m + 1)) * T := by
       refine le_of_mul_le_mul_left ?_ hm

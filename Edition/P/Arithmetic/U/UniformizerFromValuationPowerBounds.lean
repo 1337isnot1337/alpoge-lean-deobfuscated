@@ -96,13 +96,13 @@ theorem valuation_mem_field_pair_eq_zpow (hz : HasTranscendentalResidue2 O z) (h
 
 omit [CharZero K] in
 theorem exists_bounded_pow_valuation_eq_zpow (hPiNeZero : π ≠ 0) {w : K} (hw0 : w ≠ 0) {p : K[X]} (hp : p.Monic)
-    (hAux3 : p.eval w = 0)
+    (hEvalZero97 : p.eval w = 0)
     (hc : ∀ i ∈ p.support, ∃ m : ℤ, O.valuation (p.coeff i) = O.valuation π ^ m) :
     ∃ k, 0 < k ∧ k ≤ p.natDegree ∧ ∃ m : ℤ, O.valuation w ^ k = O.valuation π ^ m := by
   classical
   have hγ : O.valuation π ≠ 0 := (Valuation.ne_zero_iff _).2 hPiNeZero
   have hW : O.valuation w ≠ 0 := (Valuation.ne_zero_iff _).2 hw0
-  have hWitness : ∀ i ∈ p.support, O.valuation (p.coeff i * w ^ i) ≠ 0 := fun i hi => by
+  have hValNe : ∀ i ∈ p.support, O.valuation (p.coeff i * w ^ i) ≠ 0 := fun i hi => by
     rw [map_mul, map_pow]
     exact mul_ne_zero ((Valuation.ne_zero_iff _).2 (mem_support_iff.1 hi)) (pow_ne_zero _ hW)
   obtain ⟨j, hj, hmax⟩ := p.support.exists_max_image (fun i => O.valuation (p.coeff i * w ^ i))
@@ -112,8 +112,8 @@ theorem exists_bounded_pow_valuation_eq_zpow (hPiNeZero : π ≠ 0) {w : K} (hw0
     by_contra! H
     have h0 := Valuation.map_sum_eq_of_lt O.valuation hj H
     have hsum : p.eval w = ∑ i ∈ p.support, p.coeff i * w ^ i := by rw [eval_eq_sum, sum_def]
-    rw [← hsum, hAux3, map_zero] at h0
-    exact hWitness j hj h0.symm
+    rw [← hsum, hEvalZero97, map_zero] at h0
+    exact hValNe j hj h0.symm
   rw [Finset.mem_sdiff, Finset.mem_singleton] at hi
   have heq := le_antisymm (hmax i hi.1) hle
   obtain ⟨a, ha⟩ := hc i hi.1
@@ -181,14 +181,14 @@ theorem exists_uniformizer_with_algebraic_generation : UniformizerWithAlgebraicG
   have key : ∀ w : K, w ≠ 0 → ∃ m : ℤ, v w ^ n.factorial = v a⁻¹ ^ m := by
     intro w hw0
     have hint : IsIntegral ℚ⟮a⁻¹, z⟯ w := (Algebra.IsAlgebraic.isAlgebraic w).isIntegral
-    obtain ⟨k, hkReal, hUpper13, m, hm⟩ := exists_bounded_pow_valuation_eq_zpow hInvANeZero hw0
+    obtain ⟨k, hkPos, hUpper, m, hm⟩ := exists_bounded_pow_valuation_eq_zpow hInvANeZero hw0
       (p := (minpoly ℚ⟮a⁻¹, z⟯ w).map (algebraMap ℚ⟮a⁻¹, z⟯ K)) ((minpoly.monic hint).map _)
       (by rw [eval_map_algebraMap, minpoly.aeval]) (fun i hi => by
         rw [mem_support_iff] at hi
         rw [coeff_map] at hi ⊢
         exact valuation_mem_field_pair_eq_zpow hz hInvANeZero hπ₀ ((minpoly ℚ⟮a⁻¹, z⟯ w).coeff i).2 hi)
-    rw [natDegree_map] at hUpper13
-    obtain ⟨q, hq⟩ := Nat.dvd_factorial hkReal (hUpper13.trans (minpoly.natDegree_le w))
+    rw [natDegree_map] at hUpper
+    obtain ⟨q, hq⟩ := Nat.dvd_factorial hkPos (hUpper.trans (minpoly.natDegree_le w))
     refine ⟨m * q, ?_⟩
     rw [hq, pow_mul, hm, zpow_mul, zpow_natCast]
   have hN : 0 < n.factorial := Nat.factorial_pos n
@@ -207,21 +207,21 @@ theorem exists_uniformizer_with_algebraic_generation : UniformizerWithAlgebraicG
   · rw [zero_div]
     exact O.zero_mem
   obtain ⟨m, hm⟩ := key w hw0
-  have hNSetAux : v w ^ n.factorial < 1 := pow_lt_one₀ zero_le hw hN.ne'
+  have hPowLt : v w ^ n.factorial < 1 := pow_lt_one₀ zero_le hw hN.ne'
   have hm0 : 0 < m := by
     by_contra! h
     have h1 : (1 : O.ValueGroup) ≤ v a⁻¹ ^ m := by
       rw [← zpow_zero (v a⁻¹)]
       exact zpow_le_zpow_right_of_le_one₀ (zero_lt_iff.2 hγ) hπ₀.le h
-    exact (hm ▸ hNSetAux).not_ge h1
-  have hMin2 : Nat.find hex ≤ m.toNat :=
+    exact (hm ▸ hPowLt).not_ge h1
+  have hFindLe : Nat.find hex ≤ m.toNat :=
     Nat.find_min' hex ⟨by omega, w, hw0, by rw [hm, Int.toNat_of_nonneg hm0.le]⟩
   have hle : v w ^ n.factorial ≤ v π ^ n.factorial := by
     rw [hm, hPiSpec]
     exact zpow_le_zpow_right_of_le_one₀ (zero_lt_iff.2 hγ) hπ₀.le (by omega)
-  have hPiValBound : v w ≤ v π := le_of_pow_le_pow_left₀ hN.ne' zero_le hle
+  have hvLe : v w ≤ v π := le_of_pow_le_pow_left₀ hN.ne' zero_le hle
   apply O.mem_of_valuation_le_one
   rw [map_div₀]
-  exact div_le_one_of_le₀ hPiValBound zero_le
+  exact div_le_one_of_le₀ hvLe zero_le
 
 end ArithmeticCore.Deduction2.RationalValues2

@@ -37,16 +37,16 @@ theorem exists_valuation_subring_comap_eq3 (O : ValuationSubring K) :
   obtain ⟨A, hA, hloc⟩ := IsLocalRing.exists_factor_valuationRing
     ((algebraMap K (AlgebraicClosure K)).comp O.subtype)
   refine ⟨A, le_antisymm (fun x hx => ?_) fun x hx => hA ⟨x, hx⟩⟩
-  by_contra hXIntegral
-  have hx0 : x ≠ 0 := fun h => hXIntegral (h ▸ O.zero_mem)
-  have hinv : x⁻¹ ∈ O := (O.mem_or_inv_mem x).resolve_left hXIntegral
-  obtain ⟨v, hWitness⟩ := (hloc.map_nonunit (⟨x⁻¹, hinv⟩ : O) (IsUnit.of_mul_eq_one
+  by_contra hxNotMem10
+  have hx0 : x ≠ 0 := fun h => hxNotMem10 (h ▸ O.zero_mem)
+  have hinv : x⁻¹ ∈ O := (O.mem_or_inv_mem x).resolve_left hxNotMem10
+  obtain ⟨v, hvSpec⟩ := (hloc.map_nonunit (⟨x⁻¹, hinv⟩ : O) (IsUnit.of_mul_eq_one
     (⟨algebraMap K _ x, hx⟩ : A) (Subtype.ext (by simp [hx0])))).exists_right_inv
   have hv' : v.1 = x := by
-    have := congrArg Subtype.val hWitness
+    have := congrArg Subtype.val hvSpec
     simp only [MulMemClass.coe_mul, OneMemClass.coe_one] at this
     exact ((inv_mul_eq_one₀ hx0).1 this).symm
-  exact hXIntegral (hv' ▸ v.2)
+  exact hxNotMem10 (hv' ▸ v.2)
 
 theorem is_algebraic_over_adjoin_mapped_coords (P : TwoVariableDifferentialCoordinates K) (z : AlgebraicClosure K) :
     IsAlgebraic ℚ⟮algebraMap K (AlgebraicClosure K) P.x,
@@ -84,7 +84,7 @@ end Lift
 open Lift in
 theorem lift : Lift := by
   intro K _ _ P O
-  obtain ⟨O', hOAux⟩ := exists_valuation_subring_comap_eq3 O
-  exact ⟨liftPlaneCurveData P, O', rfl, rfl, hOAux, fun z => ⟨lift_derivation_algebra_map _ z, lift_derivation_algebra_map _ z⟩⟩
+  obtain ⟨O', hOSpec⟩ := exists_valuation_subring_comap_eq3 O
+  exact ⟨liftPlaneCurveData P, O', rfl, rfl, hOSpec, fun z => ⟨lift_derivation_algebra_map _ z, lift_derivation_algebra_map _ z⟩⟩
 
 end ArithmeticCore.Deduction2.RationalValues2

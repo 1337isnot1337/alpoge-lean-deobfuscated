@@ -66,11 +66,11 @@ theorem scaled_mul_vec_place_le_one {ι : Type} [Fintype ι] [DecidableEq ι] {s
     {a : Fin s → F} (ha : a ∈ integralLattice2 V Φ) (w : FinitePlace F) (l : ι) :
     w ((N : F) * (V *ᵥ a) l) ≤ 1 := by
   have ha' : ∀ (w : FinitePlace F) l, w (((Φ w * V) *ᵥ a) l) ≤ 1 := ha
-  obtain ⟨hDetAux4, -, hS⟩ := hst.2 w
+  obtain ⟨hW, -, hS⟩ := hst.2 w
   by_cases hw : w ∈ S
   · have e : V *ᵥ a = (Φ w)⁻¹ *ᵥ ((Φ w * V) *ᵥ a) := by
       rw [Matrix.mulVec_mulVec, ← Matrix.mul_assoc,
-        Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.2 hDetAux4), Matrix.one_mul]
+        Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.2 hW), Matrix.one_mul]
     have hb : ∀ j, w (((Φ w * V) *ᵥ a) j) ≤ 1 := ha' w
     rw [e]
     generalize (Φ w * V) *ᵥ a = b at hb ⊢
@@ -91,15 +91,15 @@ theorem local_lattice_denominator_bound : LocalLatticeDenominatorBound := by
   intro F ι _ _ _ _ s V Φ S hst
   classical
   obtain ⟨U, hU⟩ := exists_left_inverse_matrix V hst.1
-  obtain ⟨N, hNBound, hN⟩ := exists_common_integral_multiplier2
+  obtain ⟨N, hNPos, hN⟩ := exists_common_integral_multiplier2
     (Finset.univ.image (fun p : Fin s × ι => U p.1 p.2) ∪
       S.biUnion fun w => Finset.univ.image fun p : ι × ι => (Φ w)⁻¹ p.1 p.2)
-  refine ⟨N * N, Nat.mul_pos hNBound hNBound, fun a ha k => ?_⟩
-  have extended_coordinate_height_bounds : ∀ l, IsIntegral ℤ ((N : F) * (V *ᵥ a) l) := fun l =>
+  refine ⟨N * N, Nat.mul_pos hNPos hNPos, fun a ha k => ?_⟩
+  have hIntegralVa : ∀ l, IsIntegral ℤ ((N : F) * (V *ᵥ a) l) := fun l =>
     is_integral_of_finite_places_le_one2 fun w => scaled_mul_vec_place_le_one hst
       (fun w hw i j => hN _ (Finset.mem_union_right _ (Finset.mem_biUnion.2
         ⟨w, hw, Finset.mem_image.2 ⟨(i, j), Finset.mem_univ _, rfl⟩⟩))) ha w l
-  have hNondegX2 : ∀ l, IsIntegral ℤ ((N : F) * U k l) := fun l =>
+  have hIntegralU : ∀ l, IsIntegral ℤ ((N : F) * U k l) := fun l =>
     hN _ (Finset.mem_union_left _ (Finset.mem_image.2 ⟨(k, l), Finset.mem_univ _, rfl⟩))
   have e : ((N * N : ℕ) : F) * a k = ∑ l, ((N : F) * U k l) * ((N : F) * (V *ᵥ a) l) := by
     conv_lhs => rw [← hU a]
@@ -107,6 +107,6 @@ theorem local_lattice_denominator_bound : LocalLatticeDenominatorBound := by
     simp only [Matrix.mulVec, dotProduct, Finset.mul_sum, Nat.cast_mul]
     exact Finset.sum_congr rfl fun l _ => by ring
   rw [e]
-  exact IsIntegral.sum _ fun l _ => (hNondegX2 l).mul (extended_coordinate_height_bounds l)
+  exact IsIntegral.sum _ fun l _ => (hIntegralU l).mul (hIntegralVa l)
 
 end ArithmeticCore.FixedDegree2

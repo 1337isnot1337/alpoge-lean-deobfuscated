@@ -22,7 +22,7 @@ theorem assemble_independent_renaming_laws (hV : wittCoordinateLaws) (hW : limit
     (hPostInputOf : NearFixedSmulReduction)
     (hMidInputOf : NearFixedOfDistReduction)
     (hLateInputOf : NearFixedMonoReduction)
-    (near_fixed_comp_of_laws : NearFixedCompReduction) : IndependentRenamingLaws := by
+    (hStep87 : NearFixedCompReduction) : IndependentRenamingLaws := by
   have hBaseInput : IndepRename := hBaseInputOf hV hW
   have hLeftInput : IndepDisplacement := hLeftInputOf hV hW
   have hRightInput : DisjointMove := hRightInputOf hV hW
@@ -36,9 +36,9 @@ theorem assemble_independent_renaming_laws (hV : wittCoordinateLaws) (hW : limit
   have hPairProperty : NearFixedOfApproxSmul := hPostInputOf hV hW
   have hPairRequirement : NearFixedOfApproxDist := hMidInputOf hV hW
   have hPairConclusion : NearFixedOfApproxMono := hLateInputOf hV hW
-  have hNearFixedComp : NearFixedOfApproxLipschitzComp := near_fixed_comp_of_laws hV hW
+  have hCombined : NearFixedOfApproxLipschitzComp := hStep87 hV hW
   exact ⟨hBaseInput, hLeftInput, hRightInput, hCombinedInput, hCombinedConsequence, hPairInput2, hPairAux,
       hPairCondition, hTripleInput,
-    hTripleAux, hPairProperty, hPairRequirement, hPairConclusion, hNearFixedComp⟩
+    hTripleAux, hPairProperty, hPairRequirement, hPairConclusion, hCombined⟩
 
 end ArithmeticCore.E.HasBoundedFibers

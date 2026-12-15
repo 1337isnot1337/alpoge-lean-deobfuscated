@@ -54,24 +54,24 @@ private theorem frame_coeff_eq_zero [Fact p.Prime] [CharP K' p] (𝒟 : Differen
   simp [hX]
 
 theorem coordinate_change_transport_holds : FrameTwistReduction := by
-  intro hTE p _ g n n' ι B S R K B' S' R' K' I _ _ _ _ _ _ _ _ _ _ _ _ _ _ 𝒟 TargetDatum φ ε δ ϖ ε' δ'
+  intro hChar p _ g n n' ι B S R K B' S' R' K' I _ _ _ _ _ _ _ _ _ _ _ _ _ _ 𝒟 TargetDatum φ ε δ ϖ ε' δ'
     basePoint10 t w hϖ hφ hε hδ a
   choose derivAt2 hlift hLiftEq29 using hϖ
-  obtain ⟨η, hη, hEtaEstimate2, hEtaAux9, hEtaSpec5⟩ := hφ
+  obtain ⟨η, hη, hRed, hEtaAux9, hEtaSpec5⟩ := hφ
   let h : S → K' := fun v =>
     algebraMap R' K' w * η v - ∑ i, algebraMap R' K' (t i) * φ.onFun (derivAt2 i v)
-  have hInitial : IsPDerivation p (φ.onFun.comp 𝒟.red) 0 h := by
+  have hZero : IsPDerivation p (φ.onFun.comp 𝒟.red) 0 h := by
     have := (hη.const_mul2 (algebraMap R' K' w)).sub2 (IsPDerivation.sum2 Finset.univ
       (fun i => algebraMap R' K' (t i)) _ _ fun i _ => (hlift i).isLift.map φ.onFun)
     convert this using 1
     simp only [φ.mapAlgebraMap, ← map_mul, ← map_sum, hε, sub_self]
   have hB : ∀ b, h (algebraMap B S b) = 0 := fun b => by
-    simp only [h, hEtaEstimate2, (hlift _).map_algebraMap, φ.mapAlgebraMap, ← map_mul, ← map_sum,
+    simp only [h, hRed, (hlift _).map_algebraMap, φ.mapAlgebraMap, ← map_mul, ← map_sum,
       hδ, sub_self]
-  obtain ⟨γ, hExp, hCoeffBound⟩ := hTE p g n n' ι B S R K K' 𝒟 (φ.onFun.comp 𝒟.red) h hInitial hB
+  obtain ⟨γ, hExp, hLift⟩ := hChar p g n n' ι B S R K K' 𝒟 (φ.onFun.comp 𝒟.red) h hZero hB
   have hγ : γ a ∈ TargetDatum.poleBoundedSubmodule2 n := fun c => by
     obtain ⟨m, u, v, huv, hd⟩ := 𝒟.dual c a
-    rw [hCoeffBound a m u v hd, Finset.mul_sum]
+    rw [hLift a m u v hd, Finset.mul_sum]
     refine Subalgebra.sum_mem _ fun i _ => ?_
     rw [mul_left_comm]
     refine mul_mem (pow_mem (φ.mapMem2 c _ (𝒟.good_of_mem c _ (huv i).1)) p) ?_
@@ -99,7 +99,7 @@ theorem coordinate_change_transport_holds : FrameTwistReduction := by
         ∑ a', φ.onFun (𝒟.field a' (𝒟.red v)) ^ p * TargetDatum.field b (γ a') := by
       rw [hExp v, map_sum]
       simp only [deriv_pow_char_mul, hx]
-    have e3 : ∀ i, TargetDatum.field b (φ.onFun (derivAt2 i v)) + algebraMap R' K' (φ.onBase2 (ε i)) *
+    have hField : ∀ i, TargetDatum.field b (φ.onFun (derivAt2 i v)) + algebraMap R' K' (φ.onBase2 (ε i)) *
         φ.onFun (𝒟.red v) ^ (p - 1) * TargetDatum.field b (φ.onFun (𝒟.red v)) =
         ∑ a', φ.onFun (𝒟.field a' (𝒟.red v)) ^ p *
           ∑ d, algebraMap R' K' (φ.matrix b d) * φ.onFun ((ϖ i a' : Fin g → K) d) := by
@@ -112,27 +112,27 @@ theorem coordinate_change_transport_holds : FrameTwistReduction := by
       simp only [map_add, map_mul, map_pow, map_sum, φ.mapAlgebraMap] at this
       simp only [mul_left_comm _ (algebraMap R' K' (φ.matrix b d)), ← Finset.mul_sum]
       linear_combination algebraMap R' K' (φ.matrix b d) * this
-    have hArithmeticEq : ∑ i, algebraMap R' K' (t i) * TargetDatum.field b (φ.onFun (derivAt2 i v)) =
+    have hSum : ∑ i, algebraMap R' K' (t i) * TargetDatum.field b (φ.onFun (derivAt2 i v)) =
         ∑ i, algebraMap R' K' (t i) * ∑ a', φ.onFun (𝒟.field a' (𝒟.red v)) ^ p *
           ∑ d, algebraMap R' K' (φ.matrix b d) * φ.onFun ((ϖ i a' : Fin g → K) d) -
         (∑ i, algebraMap R' K' (t i) * algebraMap R' K' (φ.onBase2 (ε i))) *
           (φ.onFun (𝒟.red v) ^ (p - 1) * TargetDatum.field b (φ.onFun (𝒟.red v))) := by
       rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun i _ => by rw [← e3 i]; ring
-    have hEstimate12 : ∑ c, TargetDatum.field c (φ.onFun (𝒟.red v)) ^ p * (basePoint10 c : Fin g → K') b =
+      exact Finset.sum_congr rfl fun i _ => by rw [← hField i]; ring
+    have hPow : ∑ c, TargetDatum.field c (φ.onFun (𝒟.red v)) ^ p * (basePoint10 c : Fin g → K') b =
         ∑ a', φ.onFun (𝒟.field a' (𝒟.red v)) ^ p *
           ∑ c, algebraMap R' K' (φ.matrix c a') ^ p * (basePoint10 c : Fin g → K') b := by
       simp only [field_pow_char_transform, Finset.sum_mul, Finset.mul_sum]
       rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-    have hRelBound := sum_mul_sum_comm (fun i => algebraMap R' K' (t i))
+    have hLin := sum_mul_sum_comm (fun i => algebraMap R' K' (t i))
       (fun a' => φ.onFun (𝒟.field a' (𝒟.red v)) ^ p)
       fun i a' => ∑ d, algebraMap R' K' (φ.matrix b d) * φ.onFun ((ϖ i a' : Fin g → K) d)
     simp only [mul_sub, Finset.sum_sub_distrib, mul_left_comm _ (algebraMap R' K' w),
       ← Finset.mul_sum]
-    linear_combination hRelBound + e2 - e1 + hArithmeticEq - (φ.onFun (𝒟.red v) ^ (p - 1) *
+    linear_combination hLin + e2 - e1 + hSum - (φ.onFun (𝒟.red v) ^ (p - 1) *
       TargetDatum.field b (φ.onFun (𝒟.red v))) * hε' - algebraMap R' K' w * hEtaSpec5 v b -
-      algebraMap R' K' w * hEstimate12
+      algebraMap R' K' w * hPow
   refine ⟨⟨γ a, hγ⟩, ?_⟩
   ext b
   have hX := frame_coeff_eq_zero 𝒟 _ _ (key · b) a

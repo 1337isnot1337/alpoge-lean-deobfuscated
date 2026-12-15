@@ -60,7 +60,7 @@ theorem finite_roots_and_ncard_le_encode (S : CodeSizeBounds) (p : SearchProcedu
     rintro hP
     obtain ⟨t, ht⟩ := h
     exact ht (by rw [← heval, hP, Polynomial.eval_zero])
-  have hdeg : P.natDegree ≤ encode p := nat_degree_val_le_of_linear p _ (fun i => by
+  have hDegLe : P.natDegree ≤ encode p := nat_degree_val_le_of_linear p _ (fun i => by
       cases i
       · exact Polynomial.natDegree_X_le
       · simp [prepend_succ2]) _ fun m hm => ((S.code p).2 m hm).1
@@ -69,15 +69,13 @@ theorem finite_roots_and_ncard_le_encode (S : CodeSizeBounds) (p : SearchProcedu
     simp [Polynomial.mem_roots hP, heval, ht]
   refine ⟨(Finset.finite_toSet _).subset hsub, (Set.ncard_le_ncard hsub (Finset.finite_toSet _)).trans ?_⟩
   rw [Set.ncard_coe_finset]
-  exact (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' P).trans hdeg)
+  exact (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' P).trans hDegLe)
 
-theorem satisfaction_iff_of_eq_below_encode2 (S : CodeSizeBounds) {E : List SearchProcedure2} {x x' : ℕ →
-    ℂ} (h : ∀ i < encode E, x i = x' i) :
+theorem satisfaction_iff_of_eq_below_encode2 (S : CodeSizeBounds) {E : List SearchProcedure2} {x x' : ℕ → ℂ} (h : ∀ i < encode E, x i = x' i) :
     HasAuxiliarySolution E x ↔ HasAuxiliarySolution E x' :=
   ⟨S.controlled_approx_of_same_point E x x' h, S.controlled_approx_of_same_point E x' x fun i hi => (h i hi).symm⟩
 
-theorem IsBoundedDiophantine.mono' {V : Type} {b b' : ℕ} {R : (V → ℂ) → Prop} (h : IsBoundedDiophantine b R)
-    (hb : b ≤ b') : IsBoundedDiophantine b' R :=
+theorem IsBoundedDiophantine.mono' {V : Type} {b b' : ℕ} {R : (V → ℂ) → Prop} (h : IsBoundedDiophantine b R) (hb : b ≤ b') : IsBoundedDiophantine b' R :=
   let ⟨E, v, hE, hR⟩ := h; ⟨E, v, hE.trans hb, hR⟩
 
 theorem IsBoundedDiophantine.congr' {V : Type} {b : ℕ} {R S : (V → ℂ) → Prop} (h : IsBoundedDiophantine b R) (e : ∀ y, S y ↔ R y) :
@@ -90,14 +88,13 @@ theorem val_diffCode {R : Type} [CommRing R] (f : ℕ → R) : SearchProcedure2.
   simp [SearchProcedure2.val, diffCode]
   ring
 
-theorem definable_eq_coords (S : CodeSizeBounds) {G : ℕ → ℕ} (DominatesAckIterates : DefinabilityClosure G) {U : Type} (i j : U) :
+theorem definable_eq_coords (S : CodeSizeBounds) {G : ℕ → ℕ} (hGGrowth : DefinabilityClosure G) {U : Type} (i j : U) :
     IsBoundedDiophantine (G (2 * encode diffCode)) fun z : U → ℂ => z i = z j := by
-  let lowerUnit : ℕ → Option U := fun n => if n = 0 then some i else if n = 1 then some j else none
-  refine IsBoundedDiophantine.congr' (DominatesAckIterates.zero U (SearchProcedure2.val (fun n =>
-      (lowerUnit n).elim 0 (MvPolynomial.X : U → MvPolynomial U ℤ)) diffCode)
-    (2 * encode diffCode) (S.polynomialSize3 U diffCode lowerUnit)) fun z => ?_
+  let pairSeq : ℕ → Option U := fun n => if n = 0 then some i else if n = 1 then some j else none
+  refine IsBoundedDiophantine.congr' (hGGrowth.zero U (SearchProcedure2.val (fun n => (pairSeq n).elim 0 (MvPolynomial.X : U → MvPolynomial U ℤ)) diffCode)
+    (2 * encode diffCode) (S.polynomialSize3 U diffCode pairSeq)) fun z => ?_
   rw [val_diffCode]
-  simp [lowerUnit, sub_eq_zero]
+  simp [pairSeq, sub_eq_zero]
 
 end EqualityDefinability
 end ArithmeticCore.Vojta

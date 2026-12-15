@@ -113,9 +113,9 @@ theorem aeval_derivative_minpoly_eq_frac_version (Θ : IntegralFunctionRing s) :
   simp only [Subalgebra.coe_val, IntermediateField.coe_val] at e1 e2
   have m1 : minpoly (IntegerPolynomialRing s) Θ = minpoly (IntegerPolynomialRing s) (doubleLowerThreshold Θ) :=
     (minpoly.algHom_eq (IntegralFunctionRing s).val Subtype.val_injective Θ).symm
-  have rho_inv_mul_rho : minpoly (RationalFunctionField4 s) (AdjoinSimple.gen (RationalFunctionField4 s) (doubleLowerThreshold Θ)) = minpoly (RationalFunctionField4 s) (doubleLowerThreshold Θ) :=
+  have hMinpolyEq : minpoly (RationalFunctionField4 s) (AdjoinSimple.gen (RationalFunctionField4 s) (doubleLowerThreshold Θ)) = minpoly (RationalFunctionField4 s) (doubleLowerThreshold Θ) :=
     (minpoly.algHom_eq ((RationalFunctionField4 s)⟮doubleLowerThreshold Θ⟯).val Subtype.val_injective _).symm
-  rw [← e1, ← e2, m1, rho_inv_mul_rho, minpoly.isIntegrallyClosed_eq_field_fractions' (RationalFunctionField4 s) Θ.2,
+  rw [← e1, ← e2, m1, hMinpolyEq, minpoly.isIntegrallyClosed_eq_field_fractions' (RationalFunctionField4 s) Θ.2,
     Polynomial.derivative_map, Polynomial.aeval_map_algebraMap]
   rfl
 
@@ -212,12 +212,12 @@ theorem primitive_rep_of_bound (hH : ComplexGrowthBoundProperties) (hC : Polynom
     rw [h0] at h
     exact (Algebra.IsSeparable.isSeparable (RationalFunctionField4 s) (AdjoinSimple.gen (RationalFunctionField4 s) (doubleLowerThreshold Θ))).aeval_derivative_ne_zero
       (minpoly.aeval _ _) (Subtype.ext h.symm)
-  obtain ⟨ν, y', hy', hν, hSignBound, hSize10, hSymForm⟩ := (hM X _ b s _ _ mem hX rank deriv).2.2.2
+  obtain ⟨ν, y', hy', hν, hSignBound, hSize, hSymForm⟩ := (hM X _ b s _ _ mem hX rank deriv).2.2.2
   have expand : ∀ (x : IntegralFunctionRing s) (h : ℕ), (x : FunctionFieldAlgebraicClosure s) ∈ (RationalFunctionField4 s)⟮doubleLowerThreshold Θ⟯ → HasComplexGrowthBound X h x →
       ∃ e : Polynomial (IntegerPolynomialRing s), SmallUnivariate X ((b + 1) * (h + traceSizeBound b + numeratorSizeBound b + b)) e ∧
-        integralClosureInclusion ν * x = Polynomial.aeval Θ e := fun x h hx hStab2 => by
+        integralClosureInclusion ν * x = Polynomial.aeval Θ e := fun x h hx hxEq => by
     choose P hP coordElem2 using fun i =>
-      (hM X _ b s _ _ (mul_minpoly_div_coeff_mul_mem_adjoin hx hy' i) hX rank (mul (mul hStab2 (quot i)) hSymForm)).2.2.1
+      (hM X _ b s _ _ (mul_minpoly_div_coeff_mul_mem_adjoin hx hy' i) hX rank (mul (mul hxEq (quot i)) hSymForm)).2.2.1
     have coeff : ∀ k, (∑ i ∈ Finset.range (minpoly (IntegerPolynomialRing s) Θ).natDegree,
         Polynomial.C (P i) * Polynomial.X ^ i).coeff k = if k < (minpoly (IntegerPolynomialRing s) Θ).natDegree then P k else 0 :=
       fun k => by
@@ -235,7 +235,7 @@ theorem primitive_rep_of_bound (hH : ComplexGrowthBoundProperties) (hC : Polynom
       · exact ⟨by simp, by simp [coeffNatAbsSum5]⟩
     · rw [hν, derivative_mul_eq_sum_intPoly hx hy' hP]
       simp only [map_sum, map_mul, map_pow, Polynomial.aeval_C, Polynomial.aeval_X]
-  refine ⟨ν, hSignBound ne, small_mono25 hX (hC X _ s ν hX hSize10).2.2 (le_trans ?_ (hG b)), ?_, fun y hy hyPolar => ?_⟩
+  refine ⟨ν, hSignBound ne, small_mono25 hX (hC X _ s ν hX hSize).2.2 (le_trans ?_ (hG b)), ?_, fun y hy hyProp => ?_⟩
   · change numeratorSizeBound b + s * numeratorSizeBound b ≤ _
     rw [primitiveRepBound, ← one_add_mul]
     exact Nat.mul_le_mul (by omega) (by omega)
@@ -243,8 +243,8 @@ theorem primitive_rep_of_bound (hH : ComplexGrowthBoundProperties) (hC : Polynom
     refine ⟨e, ?_⟩
     rw [← he, map_pow]
     linear_combination (-integralClosureInclusion ν) * hν
-  · obtain ⟨e, isFormula_set_eq, he⟩ := expand y b hy hyPolar
-    exact ⟨e, ⟨isFormula_set_eq.1.trans (hG b), fun k => small_mono25 hX (isFormula_set_eq.2 k) (hG b)⟩, he⟩
+  · obtain ⟨e, heSpec, he⟩ := expand y b hy hyProp
+    exact ⟨e, ⟨heSpec.1.trans (hG b), fun k => small_mono25 hX (heSpec.2 k) (hG b)⟩, he⟩
 
 end PrimitiveRep
 

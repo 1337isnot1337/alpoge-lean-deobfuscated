@@ -15,16 +15,16 @@ public import P.Arithmetic.C.CartanTorsionAndDiscriminantOrders
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults
 
 theorem local_bounds_of_torsion_realization : LocalBoundsOfTorsionRealization :=
-  fun hlocal hbasis hRefl2 hSymm8 hSign hIntegral51 hPairing5 =>
+  fun hlocal hbasis hLocalAux hSymm8 hNorm hIntegral51 hPairing5 =>
     local_j_bound_and_discriminant_div
       (torsion_valuation_transfer_of_inputs hlocal hbasis (torsion_coordinates_of_basis hbasis) eq_one_of_normalizes_of_pow_p)
       local_height_le_of_pole_divisibility
-      (cartan_discriminant_order_dvd_three (discriminant_order_dvd_three_of_inputs hbasis hRefl2)
-        (torsion_coordinates_of_basis hbasis) eq_one_of_cube_eq_one_of_commutes hSymm8 hSign hIntegral51 hPairing5)
+      (cartan_discriminant_order_dvd_three (discriminant_order_dvd_three_of_inputs hbasis hLocalAux)
+        (torsion_coordinates_of_basis hbasis) eq_one_of_cube_eq_one_of_commutes hSymm8 hNorm hIntegral51 hPairing5)
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

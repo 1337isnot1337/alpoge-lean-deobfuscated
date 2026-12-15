@@ -27,11 +27,11 @@ theorem requiredDegree : R.α ^ r * (R.U * R.a₁) = (R.M₁ : 𝓞 F) * R.a := 
     ((R.toRatSubalgebra : 𝓞 F) ^ r * (R.hbStep : 𝓞 F) ^ r * R.nb * R.hNormHeight2) * hARelation
 
 theorem hB10 : R.β ^ r * (R.V * R.b₁) = (R.M₁ : 𝓞 F) * (R.c - R.a) := by
-  have hIdentity5 : (R.nb : 𝓞 F) * (R.c - R.a) = R.V * R.b₂ := R.hIdentity5
+  have expansionSize : (R.nb : 𝓞 F) * (R.c - R.a) = R.V * R.b₂ := R.expansionSize
   have hx : R.ξ ^ r * R.β ^ r = (R.hbStep : 𝓞 F) ^ r := by rw [← mul_pow, R.eβ]
   rw [cast_m_one_eq_product]; simp only [b₁]
   linear_combination (R.V * (R.toRatSubalgebra : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2 * R.b₂) * hx -
-    ((R.toRatSubalgebra : 𝓞 F) ^ r * (R.hbStep : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2) * hIdentity5
+    ((R.toRatSubalgebra : 𝓞 F) ^ r * (R.hbStep : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2) * expansionSize
 
 theorem mul_c_one_eq_scaled_c : R.W * R.c₁ = (R.M₁ : 𝓞 F) * R.c := by
   have hCRelation : (R.hNormHeight2 : 𝓞 F) * R.c = R.W * R.c₂ := R.hCRelation

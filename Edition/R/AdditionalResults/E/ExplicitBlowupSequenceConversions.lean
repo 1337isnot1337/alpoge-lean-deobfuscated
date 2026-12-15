@@ -48,7 +48,7 @@ private def iteratedMap (d : BlowupSequenceData X) (i : ℕ) : ∀ k : ℕ, d.ob
   | 0 => 𝟙 (d.obj i)
   | (k + 1) => d.map (i + k) ≫ iteratedMap d i k
 
-private def singleCoordHom (d : BlowupSequenceData X) {i j : ℕ} (h : i ≤ j) : d.obj j ⟶ d.obj i :=
+private def transitionMap2 (d : BlowupSequenceData X) {i j : ℕ} (h : i ≤ j) : d.obj j ⟶ d.obj i :=
   eqToHom (congrArg d.obj (Nat.add_sub_cancel' h).symm) ≫ iteratedMap d i (j - i)
 
 private theorem eqToHom_iteratedMap_of_zero (d : BlowupSequenceData X) (i k : ℕ)
@@ -61,7 +61,7 @@ private theorem eqToHom_iteratedMap_of_zero (d : BlowupSequenceData X) (i k : �
   exact Category.id_comp (𝟙 (d.obj i))
 
 private theorem transitionMap_refl (d : BlowupSequenceData X) (i : ℕ) :
-    singleCoordHom d (le_refl i) = 𝟙 (d.obj i) :=
+    transitionMap2 d (le_refl i) = 𝟙 (d.obj i) :=
   eqToHom_iteratedMap_of_zero d i (i - i)
     (congrArg d.obj (Nat.add_sub_cancel' (le_refl i)).symm) (Nat.sub_self i)
 
@@ -106,14 +106,14 @@ private theorem iteratedMap_comp (d : BlowupSequenceData X) (i a b : ℕ) :
 
 private theorem transitionMap_eq_iteratedMap (d : BlowupSequenceData X) {i j : ℕ} (h : i ≤ j) (k : ℕ)
     (hk : j = i + k) :
-    singleCoordHom d h = eqToHom (congrArg d.obj hk) ≫ iteratedMap d i k := by
+    transitionMap2 d h = eqToHom (congrArg d.obj hk) ≫ iteratedMap d i k := by
   subst hk
-  unfold singleCoordHom
+  unfold transitionMap2
   rw [iteratedMap_congr_length d i (show i + k - i = k by omega)]
   simp
 
 private theorem transitionMap_comp (d : BlowupSequenceData X) {i j l : ℕ} (hij : i ≤ j) (hjl : j ≤ l) :
-    singleCoordHom d hjl ≫ singleCoordHom d hij = singleCoordHom d (hij.trans hjl) := by
+    transitionMap2 d hjl ≫ transitionMap2 d hij = transitionMap2 d (hij.trans hjl) := by
   rw [transitionMap_eq_iteratedMap d hjl (l - j) (by omega), transitionMap_eq_iteratedMap d hij (j - i) (by omega),
     transitionMap_eq_iteratedMap d (hij.trans hjl) ((j - i) + (l - j)) (by omega),
     iteratedMap_congr_start d (show j = i + (j - i) by omega) (l - j)]
@@ -123,7 +123,7 @@ private theorem transitionMap_comp (d : BlowupSequenceData X) {i j l : ℕ} (hij
 
 def expTower (d : BlowupSequenceData X) : ℕᵒᵖ ⥤ Scheme.{u} where
   obj n := d.obj n.unop
-  map f := singleCoordHom d (leOfHom f.unop)
+  map f := transitionMap2 d (leOfHom f.unop)
   map_id n := transitionMap_refl d n.unop
   map_comp f g := (transitionMap_comp d (leOfHom g.unop) (leOfHom f.unop)).symm
 
@@ -142,11 +142,11 @@ private theorem eqToHom_comp_iteratedMap (d : BlowupSequenceData X) (i : ℕ) {k
   simp
 
 private theorem transitionMap_succ (d : BlowupSequenceData X) (i : ℕ) (h : i ≤ i + 1) :
-    singleCoordHom d h = d.map i := by
+    transitionMap2 d h = d.map i := by
   have h1 : i + 1 - i = 1 := by omega
   have h2 := eqToHom_comp_iteratedMap d i h1
     (show d.obj (i + (i + 1 - i)) = d.obj (i + 1) by rw [h1])
-  unfold singleCoordHom
+  unfold transitionMap2
   rw [← h2, ← Category.assoc, eqToHom_trans, eqToHom_refl, Category.id_comp]
   exact iteratedMap_one d i
 
@@ -174,7 +174,7 @@ theorem toBlowupSequence_length (d : BlowupSequenceData X) : d.toBlowupSequence.
 @[simp]
 theorem toBlowupSequence_tower (d : BlowupSequenceData X) : d.toBlowupSequence.expTower = d.expTower := rfl
 
-theorem toBlowupSequence_modelOver (d : BlowupSequenceData X) (i : ℕ) : d.toBlowupSequence.modelOver i = d.obj i := rfl
+theorem toBlowupSequence_modelOver (d : BlowupSequenceData X) (i : ℕ) : d.toBlowupSequence.obj2 i = d.obj i := rfl
 
 @[simp]
 theorem toBlowupSequence_center (d : BlowupSequenceData X) (i : ℕ) : d.toBlowupSequence.center i = d.center i := rfl
@@ -190,7 +190,7 @@ theorem toBlowupSequence_stepMap (d : BlowupSequenceData X) (i : ℕ) : d.toBlow
 theorem toBlowupSequence_proj (d : BlowupSequenceData X) (i : ℕ) : d.toBlowupSequence.structureMap2 i = proj d i := by
   induction i with
   | zero =>
-      have h0 : d.toBlowupSequence.dropUnit (Nat.zero_le 0) = 𝟙 (d.toBlowupSequence.modelOver 0) :=
+      have h0 : d.toBlowupSequence.dropUnit (Nat.zero_le 0) = 𝟙 (d.toBlowupSequence.obj2 0) :=
         d.toBlowupSequence.expTower.map_id (op 0)
       have h1 : d.toBlowupSequence.structureMap2 0 = d.toBlowupSequence.dropUnit (Nat.zero_le 0) ≫ d.toBlowupSequence.isoZero.hom :=
         BlowupSequence2.stage_map_eq_transition_comp_iso d.toBlowupSequence 0
@@ -211,7 +211,7 @@ theorem toBlowupSequence_proj (d : BlowupSequenceData X) (i : ℕ) : d.toBlowupS
 
 def ofBlowupSequence (s : BlowupSequence2 X) : BlowupSequenceData X where
   length := s.length
-  obj := s.modelOver
+  obj := s.obj2
   map := s.stepMap2
   isoZero := s.isoZero
   center := s.center
@@ -221,7 +221,7 @@ def ofBlowupSequence (s : BlowupSequence2 X) : BlowupSequenceData X where
 theorem ofBlowupSequence_length (s : BlowupSequence2 X) : (ofBlowupSequence s).length = s.length := rfl
 
 @[simp]
-theorem ofBlowupSequence_obj (s : BlowupSequence2 X) (i : ℕ) : (ofBlowupSequence s).obj i = s.modelOver i := rfl
+theorem ofBlowupSequence_obj (s : BlowupSequence2 X) (i : ℕ) : (ofBlowupSequence s).obj i = s.obj2 i := rfl
 
 @[simp]
 theorem ofBlowupSequence_map (s : BlowupSequence2 X) (i : ℕ) : (ofBlowupSequence s).map i = s.stepMap2 i := rfl
@@ -339,9 +339,9 @@ private theorem center_normal_crossings_over_sequence (d : MarkedBlowupSequenceD
 private theorem sequence_ideal_step (d : MarkedBlowupSequenceData p I m E) (i : ℕ)
     (hi : i < d.toBlowupSequenceData.length) :
     exceptionalIdeal (d.toBlowupSequenceData.toBlowupSequence.stepMap2 i)
-          (show (d.toBlowupSequenceData.toBlowupSequence.modelOver i).IdealSheafData from d.toBlowupSequenceData.center i) ^ m *
-        (show (d.toBlowupSequenceData.toBlowupSequence.modelOver (i + 1)).IdealSheafData from d.ideal (i + 1)) =
-      (show (d.toBlowupSequenceData.toBlowupSequence.modelOver i).IdealSheafData from d.ideal i).comap
+          (show (d.toBlowupSequenceData.toBlowupSequence.obj2 i).IdealSheafData from d.toBlowupSequenceData.center i) ^ m *
+        (show (d.toBlowupSequenceData.toBlowupSequence.obj2 (i + 1)).IdealSheafData from d.ideal (i + 1)) =
+      (show (d.toBlowupSequenceData.toBlowupSequence.obj2 i).IdealSheafData from d.ideal i).comap
         (d.toBlowupSequenceData.toBlowupSequence.stepMap2 i) := by
   have key := d.idealStep i hi
   have h : d.toBlowupSequenceData.toBlowupSequence.stepMap2 i = d.toBlowupSequenceData.map i :=
@@ -382,7 +382,7 @@ theorem toPrincipalization_length (d : MarkedBlowupSequenceData p I m E) :
     d.toPrincipalization2.toBlowupSequence2.length = d.toBlowupSequenceData.length := rfl
 
 theorem toPrincipalization_modelOver (d : MarkedBlowupSequenceData p I m E) (i : ℕ) :
-    d.toPrincipalization2.toBlowupSequence2.modelOver i = d.toBlowupSequenceData.obj i := rfl
+    d.toPrincipalization2.toBlowupSequence2.obj2 i = d.toBlowupSequenceData.obj i := rfl
 
 @[simp]
 theorem toPrincipalization_ideal (d : MarkedBlowupSequenceData p I m E) (i : ℕ) :

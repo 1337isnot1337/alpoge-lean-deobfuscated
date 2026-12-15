@@ -20,8 +20,8 @@ variable {F : Type} [Field F] [NumberField F]
 def PolynomialBound3 (p : F[X]) (D : ℕ) (c : ℝ) : Prop :=
   p.natDegree ≤ D ∧ ∀ j, ht (p.coeff j) ≤ c
 
-def BivariatePolynomialBound2 (A : F[X][X]) (hYBound8 Datum2 : ℕ) (c : ℝ) : Prop :=
-  A.natDegree ≤ hYBound8 ∧ ∀ i, PolynomialBound3 (A.coeff i) Datum2 c
+def BivariatePolynomialBound2 (A : F[X][X]) (degBound12 Datum2 : ℕ) (c : ℝ) : Prop :=
+  A.natDegree ≤ degBound12 ∧ ∀ i, PolynomialBound3 (A.coeff i) Datum2 c
 
 theorem polynomial_bound_nonneg {p : F[X]} {D : ℕ} {c : ℝ} (h : PolynomialBound3 p D c) : 0 ≤ c :=
   (ht_nonneg _).trans (h.2 0)
@@ -180,35 +180,35 @@ theorem polynomial_bound_adjugate_entry {k : ℕ} (M : Matrix (Fin k) (Fin k) F[
       exact polynomial_bound_zero2 hc
   · exact h a b
 
-theorem bivariate_bound_mul {A B : F[X][X]} {hYBound8 Datum2 inverseExponentialWeight EtaleIdentityChart : ℕ} {c c' : ℝ} (hA : BivariatePolynomialBound2 A hYBound8 Datum2 c)
-    (hB : BivariatePolynomialBound2 B inverseExponentialWeight EtaleIdentityChart c') :
-    BivariatePolynomialBound2 (A * B) (hYBound8 + inverseExponentialWeight) (Datum2 + EtaleIdentityChart) ((hYBound8 + inverseExponentialWeight + 1) * ((EtaleIdentityChart + 1) * (c + c' + 1) + 1)) := by
+theorem bivariate_bound_mul {A B : F[X][X]} {degBound12 Datum2 degB offsetB : ℕ} {c c' : ℝ} (hA : BivariatePolynomialBound2 A degBound12 Datum2 c)
+    (hB : BivariatePolynomialBound2 B degB offsetB c') :
+    BivariatePolynomialBound2 (A * B) (degBound12 + degB) (Datum2 + offsetB) ((degBound12 + degB + 1) * ((offsetB + 1) * (c + c' + 1) + 1)) := by
   have hc := polynomial_bound_nonneg (hA.2 0)
   have hc' := polynomial_bound_nonneg (hB.2 0)
-  have hIndexWeightEq : (A * B).natDegree ≤ hYBound8 + inverseExponentialWeight :=
+  have hIndexWeightEq : (A * B).natDegree ≤ degBound12 + degB :=
     natDegree_mul_le.trans (add_le_add hA.1 hB.1)
   refine ⟨hIndexWeightEq, fun i => ?_⟩
-  have hx : 0 ≤ (EtaleIdentityChart + 1 : ℝ) * (c + c' + 1) := by positivity
-  rcases le_or_gt i (hYBound8 + inverseExponentialWeight) with hi | hi
+  have hx : 0 ≤ (offsetB + 1 : ℝ) * (c + c' + 1) := by positivity
+  rcases le_or_gt i (degBound12 + degB) with hi | hi
   · rw [coeff_mul]
     refine polynomial_bound_mono4 (polynomial_bound_sum _ _ fun (x : ℕ × ℕ) _ => polynomial_bound_mul3 (hA.2 x.1) (hB.2 x.2))
       le_rfl ?_
     rw [Finset.Nat.card_antidiagonal]
-    have : ((i + 1 : ℕ) : ℝ) ≤ (hYBound8 + inverseExponentialWeight + 1 : ℝ) := by exact_mod_cast Nat.succ_le_succ hi
+    have : ((i + 1 : ℕ) : ℝ) ≤ (degBound12 + degB + 1 : ℝ) := by exact_mod_cast Nat.succ_le_succ hi
     push_cast at this ⊢
     exact mul_le_mul_of_nonneg_right this (by positivity)
   · rw [coeff_eq_zero_of_natDegree_lt (hIndexWeightEq.trans_lt hi)]
     exact polynomial_bound_zero2 (by positivity)
 
-theorem bivariate_bound_C_mul {p : F[X]} {A : F[X][X]} {D hYBound8 Datum2 : ℕ} {c c' : ℝ}
-    (hp : PolynomialBound3 p D c) (hA : BivariatePolynomialBound2 A hYBound8 Datum2 c') :
-    BivariatePolynomialBound2 (C p * A) hYBound8 (D + Datum2) ((Datum2 + 1) * (c + c' + 1)) :=
+theorem bivariate_bound_C_mul {p : F[X]} {A : F[X][X]} {D degBound12 Datum2 : ℕ} {c c' : ℝ}
+    (hp : PolynomialBound3 p D c) (hA : BivariatePolynomialBound2 A degBound12 Datum2 c') :
+    BivariatePolynomialBound2 (C p * A) degBound12 (D + Datum2) ((Datum2 + 1) * (c + c' + 1)) :=
   ⟨(natDegree_C_mul_le p A).trans hA.1, fun i => by
     rw [coeff_C_mul]; exact polynomial_bound_mul3 hp (hA.2 i)⟩
 
-theorem bivariate_bound_sum {ι : Type} (s : Finset ι) (f : ι → F[X][X]) {hYBound8 Datum2 : ℕ} {c : ℝ}
-    (h : ∀ i ∈ s, BivariatePolynomialBound2 (f i) hYBound8 Datum2 c) :
-    BivariatePolynomialBound2 (∑ i ∈ s, f i) hYBound8 Datum2 (s.card * (c + 1)) :=
+theorem bivariate_bound_sum {ι : Type} (s : Finset ι) (f : ι → F[X][X]) {degBound12 Datum2 : ℕ} {c : ℝ}
+    (h : ∀ i ∈ s, BivariatePolynomialBound2 (f i) degBound12 Datum2 c) :
+    BivariatePolynomialBound2 (∑ i ∈ s, f i) degBound12 Datum2 (s.card * (c + 1)) :=
   ⟨natDegree_sum_le_of_forall_le _ _ fun i hi => (h i hi).1, fun j => by
     rw [finsetSum_coeff]; exact polynomial_bound_sum s _ fun i hi => (h i hi).2 j⟩
 
@@ -245,7 +245,7 @@ theorem trace_eval_eq_aeval_trace_polynomial {K : Type} [Field K] [Algebra F K] 
   set pb := PowerBasis.ofAdjoinSimpleEqTop hy hE
   have hdim : pb.dim = P.natDegree := by rw [hM.natDegree_eq, pb.finrank]
   have hgen : pb.gen = y := PowerBasis.ofAdjoinSimpleEqTop_gen hy hE
-  have hDecomp2 : ∀ (R : F[X][X]), R.natDegree < P.natDegree → ∀ i : Fin pb.dim,
+  have hReprDeg : ∀ (R : F[X][X]), R.natDegree < P.natDegree → ∀ i : Fin pb.dim,
       pb.basis.repr (R.eval₂ φ y) i = ψ (R.coeff i) := by
     intro R hR i
     have hsum : R.eval₂ φ y = ∑ j : Fin pb.dim, ψ (R.coeff j) • pb.basis j := by
@@ -256,7 +256,7 @@ theorem trace_eval_eq_aeval_trace_polynomial {K : Type} [Field K] [Algebra F K] 
       rw [← hψφ]
       rfl
     rw [hsum, pb.basis.repr_sum_self]
-  have hRoot5 : P.eval₂ φ y = 0 := hM.root
+  have hEvalRoot : P.eval₂ φ y = 0 := hM.root
   have hP1 : P ≠ 1 := by
     rintro rfl
     simpa using hM.natDegree_pos
@@ -264,23 +264,23 @@ theorem trace_eval_eq_aeval_trace_polynomial {K : Type} [Field K] [Algebra F K] 
     intro i
     have h := modByMonic_add_div (X ^ i * A) P
     conv_lhs => rw [← eval₂_X_pow (f := φ) (x := y) (n := i), mul_comm, ← eval₂_mul, ← h]
-    rw [eval₂_add, eval₂_mul, hRoot5, zero_mul, add_zero]
+    rw [eval₂_add, eval₂_mul, hEvalRoot, zero_mul, add_zero]
   rw [Algebra.trace_eq_matrix_trace pb.basis, Matrix.trace]
   simp only [Matrix.diag, Algebra.leftMulMatrix_eq_repr_mul]
-  have hPointwise : ∀ i : Fin pb.dim, pb.basis.repr (A.eval₂ φ y * pb.basis i) i =
+  have hReprMul : ∀ i : Fin pb.dim, pb.basis.repr (A.eval₂ φ y * pb.basis i) i =
       ψ (((X ^ (i : ℕ) * A) %ₘ P).coeff i) := by
     intro i
     rw [PowerBasis.coe_basis, hgen]
     simp only
-    rw [hmul, hDecomp2 _ (natDegree_modByMonic_lt _ hm hP1)]
-  simp only [hPointwise]
+    rw [hmul, hReprDeg _ (natDegree_modByMonic_lt _ hm hP1)]
+  simp only [hReprMul]
   rw [tracePolynomial, map_sum, IntermediateField.coe_sum, ← hdim,
     ← Fin.sum_univ_eq_sum_range (fun i => aeval t (((X ^ i * A) %ₘ P).coeff i))]
   exact Finset.sum_congr rfl fun i _ => hψφ _
 
 end Trace
 
-section WeightedEstimates
+section NumberFieldSection3
 variable {F : Type} [Field F] [NumberField F]
 
 theorem X_pow_succ_mod_monic {R : Type} [CommRing R] [Nontrivial R] {P : R[X]} (hm : P.Monic)
@@ -299,11 +299,11 @@ theorem X_pow_succ_mod_monic {R : Type} [CommRing R] [Nontrivial R] {P : R[X]} (
       rw [← h, hm.coeff_natDegree, hk', mul_one, sub_self]
     · rw [coeff_eq_zero_of_natDegree_lt h, coeff_eq_zero_of_degree_lt
         (hIndexWeightEq.trans_le (by exact_mod_cast (by omega : P.natDegree ≤ k))), mul_zero, sub_zero]
-  have hDivEq2 := modByMonic_add_div (X ^ m) P
+  have hModDiv := modByMonic_add_div (X ^ m) P
   rw [modByMonic_eq_of_dvd_sub hm (p₂ := X * (X ^ m %ₘ P) -
     C ((X ^ m %ₘ P).coeff (P.natDegree - 1)) * P), (modByMonic_eq_self_iff hm).2 hlt]
   exact ⟨X * (X ^ m /ₘ P) + C ((X ^ m %ₘ P).coeff (P.natDegree - 1)),
-    by linear_combination (-X) * hDivEq2⟩
+    by linear_combination (-X) * hModDiv⟩
 
 theorem polynomial_bound_X_pow_mod_monic_coeff {P : F[X][X]} {g : ℕ} {H : ℝ} (hm : P.Monic) (hn : 0 < P.natDegree)
     (hIndexWeightEq : DegreeLe2 P g) (hH : ∀ i j, ht ((P.coeff i).coeff j) ≤ H) (hHNonneg : 0 ≤ H)
@@ -327,15 +327,15 @@ theorem polynomial_bound_X_pow_mod_monic_coeff {P : F[X][X]} {g : ℕ} {H : ℝ}
     rw [X_pow_succ_mod_monic hm hn m, coeff_sub, coeff_C_mul]
     have hc := ih (P.natDegree - 1)
     have hPi : PolynomialBound3 (P.coeff i) g H := ⟨hIndexWeightEq.2 i, hH i⟩
-    have hProdBound := polynomial_bound_mul3 hc hPi
+    have hFactorBound11 := polynomial_bound_mul3 hc hPi
     have hb : (1 : ℝ) ≤ (2 * g + 6) ^ m := one_le_pow₀ (by linarith)
     have hX : PolynomialBound3 ((X * (X ^ m %ₘ P)).coeff i) (m * g) ((2 * g + 6) ^ m * (1 + H)) := by
       cases i with
       | zero => rw [coeff_X_mul_zero]; exact polynomial_bound_zero2 (hpos m)
       | succ i => rw [coeff_X_mul]; exact ih i
-    have hProductBound3 : m * g ≤ (m + 1) * g := Nat.mul_le_mul_right _ (Nat.le_succ m)
-    have hGLe13 : m * g + g ≤ (m + 1) * g := by rw [add_mul, one_mul]
-    have hs := polynomial_bound_sub (polynomial_bound_mono4 hX hProductBound3 le_rfl) (polynomial_bound_mono4 hProdBound hGLe13 le_rfl)
+    have hMulLe : m * g ≤ (m + 1) * g := Nat.mul_le_mul_right _ (Nat.le_succ m)
+    have hSuccMul : m * g + g ≤ (m + 1) * g := by rw [add_mul, one_mul]
+    have hs := polynomial_bound_sub (polynomial_bound_mono4 hX hMulLe le_rfl) (polynomial_bound_mono4 hFactorBound11 hSuccMul le_rfl)
     refine polynomial_bound_mono4 hs le_rfl ?_
     set X' := (2 * (g : ℝ) + 6) ^ m * (1 + H) with hX'
     have hu : 1 + H ≤ X' := by nlinarith
@@ -344,11 +344,11 @@ theorem polynomial_bound_X_pow_mod_monic_coeff {P : F[X][X]} {g : ℕ} {H : ℝ}
     nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ g + 1)
       (by linarith : (0 : ℝ) ≤ X' - (1 + H))]
 
-theorem coeff_X_pow_mul_mod_monic_eq_sum {R : Type} [CommRing R] {P A : R[X]} {hYBound8 : ℕ}
-    (hA : A.natDegree ≤ hYBound8) (i k : ℕ) :
+theorem coeff_X_pow_mul_mod_monic_eq_sum {R : Type} [CommRing R] {P A : R[X]} {degBound12 : ℕ}
+    (hA : A.natDegree ≤ degBound12) (i k : ℕ) :
     ((X ^ i * A) %ₘ P).coeff k =
-      ∑ j ∈ Finset.range (hYBound8 + 1), A.coeff j * (X ^ (i + j) %ₘ P).coeff k := by
-  have hsum : X ^ i * A = ∑ j ∈ Finset.range (hYBound8 + 1), A.coeff j • X ^ (i + j) := by
+      ∑ j ∈ Finset.range (degBound12 + 1), A.coeff j * (X ^ (i + j) %ₘ P).coeff k := by
+  have hsum : X ^ i * A = ∑ j ∈ Finset.range (degBound12 + 1), A.coeff j • X ^ (i + j) := by
     conv_lhs => rw [A.as_sum_range_C_mul_X_pow' (Nat.lt_succ_of_le hA)]
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
@@ -357,37 +357,37 @@ theorem coeff_X_pow_mul_mod_monic_eq_sum {R : Type} [CommRing R] {P A : R[X]} {h
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [map_smul, modByMonicHom_apply, coeff_smul, smul_eq_mul]
 
-theorem polynomial_bound_trace_polynomial {P A : F[X][X]} {g hYBound8 Datum2 : ℕ} {H c : ℝ} (hm : P.Monic)
+theorem polynomial_bound_trace_polynomial {P A : F[X][X]} {g degBound12 Datum2 : ℕ} {H c : ℝ} (hm : P.Monic)
     (hn : 0 < P.natDegree) (hIndexWeightEq : DegreeLe2 P g) (hH : ∀ i j, ht ((P.coeff i).coeff j) ≤ H)
-    (hHNonneg : 0 ≤ H) (hA : BivariatePolynomialBound2 A hYBound8 Datum2 c) :
-    PolynomialBound3 (tracePolynomial P A) (Datum2 + (P.natDegree + hYBound8) * g)
-      ((P.natDegree + 1) * (hYBound8 + 2) * ((P.natDegree + hYBound8) * g + 2) *
-        (2 * g + 6) ^ (P.natDegree + hYBound8) * (c + H + 2)) := by
+    (hHNonneg : 0 ≤ H) (hA : BivariatePolynomialBound2 A degBound12 Datum2 c) :
+    PolynomialBound3 (tracePolynomial P A) (Datum2 + (P.natDegree + degBound12) * g)
+      ((P.natDegree + 1) * (degBound12 + 2) * ((P.natDegree + degBound12) * g + 2) *
+        (2 * g + 6) ^ (P.natDegree + degBound12) * (c + H + 2)) := by
   have hc : 0 ≤ c := polynomial_bound_nonneg (hA.2 0)
   set n := P.natDegree with hn'
-  set b : ℝ := (2 * g + 6) ^ (n + hYBound8) with hb'
+  set b : ℝ := (2 * g + 6) ^ (n + degBound12) with hb'
   have hb : 1 ≤ b := one_le_pow₀ (by linarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)])
-  have hDiff3 : ∀ i ∈ Finset.range n, ∀ j ∈ Finset.range (hYBound8 + 1),
-      PolynomialBound3 ((X ^ (i + j) %ₘ P).coeff i) ((n + hYBound8) * g) (b * (1 + H)) := by
+  have hInner : ∀ i ∈ Finset.range n, ∀ j ∈ Finset.range (degBound12 + 1),
+      PolynomialBound3 ((X ^ (i + j) %ₘ P).coeff i) ((n + degBound12) * g) (b * (1 + H)) := by
     intro i hi j hj
     rw [Finset.mem_range] at hi hj
     refine polynomial_bound_mono4 (polynomial_bound_X_pow_mod_monic_coeff hm hn hIndexWeightEq hH hHNonneg (i + j) i)
       (Nat.mul_le_mul_right _ (by omega)) ?_
     have hg : (1 : ℝ) ≤ 2 * g + 6 := by linarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)]
     exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hg (by omega)) (by linarith)
-  have hinner : ∀ i ∈ Finset.range n, PolynomialBound3 (((X ^ i * A) %ₘ P).coeff i) (Datum2 + (n + hYBound8) * g)
-      ((hYBound8 + 1) * ((((n + hYBound8) * g : ℕ) + 1) * (c + b * (1 + H) + 1) + 1)) := by
+  have hinner : ∀ i ∈ Finset.range n, PolynomialBound3 (((X ^ i * A) %ₘ P).coeff i) (Datum2 + (n + degBound12) * g)
+      ((degBound12 + 1) * ((((n + degBound12) * g : ℕ) + 1) * (c + b * (1 + H) + 1) + 1)) := by
     intro i hi
     rw [coeff_X_pow_mul_mod_monic_eq_sum hA.1]
-    have h := polynomial_bound_sum (Finset.range (hYBound8 + 1)) _
-      (fun j hj => polynomial_bound_mul3 (hA.2 j) (hDiff3 i hi j hj))
+    have h := polynomial_bound_sum (Finset.range (degBound12 + 1)) _
+      (fun j hj => polynomial_bound_mul3 (hA.2 j) (hInner i hi j hj))
     rwa [Finset.card_range, Nat.cast_add, Nat.cast_one] at h
-  have hDegree := polynomial_bound_sum (Finset.range n) _ hinner
-  rw [Finset.card_range] at hDegree
+  have hCardBound := polynomial_bound_sum (Finset.range n) _ hinner
+  rw [Finset.card_range] at hCardBound
   unfold tracePolynomial
-  refine polynomial_bound_mono4 hDegree le_rfl ?_
+  refine polynomial_bound_mono4 hCardBound le_rfl ?_
   push_cast
-  set Q : ℝ := ((n : ℝ) + hYBound8) * g with hQ
+  set Q : ℝ := ((n : ℝ) + degBound12) * g with hQ
   have hQNonneg : 0 ≤ Q := by positivity
   set Z : ℝ := (Q + 2) * b * (c + H + 2) with hDataZ
   have h1 : c + b * (1 + H) + 1 ≤ b * (c + H + 2) := by nlinarith
@@ -397,12 +397,12 @@ theorem polynomial_bound_trace_polynomial {P A : F[X][X]} {g hYBound8 Datum2 : �
   have hOneLeZ : 1 ≤ Z := by
     have : 2 ≤ Q + 2 := by linarith
     rw [hDataZ, mul_assoc]; nlinarith
-  have hS : ((hYBound8 : ℝ) + 1) * ((Q + 1) * (c + b * (1 + H) + 1) + 1) + 1 ≤ (hYBound8 + 2) * Z := by
-    nlinarith [(Nat.cast_nonneg hYBound8 : (0 : ℝ) ≤ hYBound8)]
+  have hS : ((degBound12 : ℝ) + 1) * ((Q + 1) * (c + b * (1 + H) + 1) + 1) + 1 ≤ (degBound12 + 2) * Z := by
+    nlinarith [(Nat.cast_nonneg degBound12 : (0 : ℝ) ≤ degBound12)]
   have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  calc (n : ℝ) * (((hYBound8 : ℝ) + 1) * ((Q + 1) * (c + b * (1 + H) + 1) + 1) + 1)
-      ≤ n * ((hYBound8 + 2) * Z) := mul_le_mul_of_nonneg_left hS hnNonneg
-    _ ≤ (n + 1) * ((hYBound8 + 2) * Z) := by nlinarith [(Nat.cast_nonneg hYBound8 : (0 : ℝ) ≤ hYBound8)]
+  calc (n : ℝ) * (((degBound12 : ℝ) + 1) * ((Q + 1) * (c + b * (1 + H) + 1) + 1) + 1)
+      ≤ n * ((degBound12 + 2) * Z) := mul_le_mul_of_nonneg_left hS hnNonneg
+    _ ≤ (n + 1) * ((degBound12 + 2) * Z) := by nlinarith [(Nat.cast_nonneg degBound12 : (0 : ℝ) ≤ degBound12)]
     _ = _ := by rw [hDataZ]; ring
 
 theorem ht_sum_le_sum_add_log_two8 {ι : Type} (s : Finset ι) (f : ι → F) :
@@ -445,14 +445,14 @@ theorem sum_reverse_pow_two (j : ℕ) :
 
 theorem polynomial_bound_exact_quotient {D N Q : F[X]} {e : ℕ} {c c' : ℝ} (hD0 : D ≠ 0)
     (hD : ∀ j, ht (D.coeff j) ≤ c) (hN : ∀ j, ht (N.coeff j) ≤ c') (hQ : Q.natDegree ≤ e)
-    (hDAux7 : D * Q = N) : PolynomialBound3 Q e (2 ^ e * (c' + (e + 1) * (c + 1) + 1)) := by
+    (hMulEq24 : D * Q = N) : PolynomialBound3 Q e (2 ^ e * (c' + (e + 1) * (c + 1) + 1)) := by
   set v := D.natTrailingDegree with hWitness
   have hd : D.coeff v ≠ 0 := mt trailingCoeff_eq_zero.mp hD0
   have hc : 0 ≤ c := (ht_nonneg _).trans (hD 0)
   have hc' : 0 ≤ c' := (ht_nonneg _).trans (hN 0)
   set K := c' + (e + 1) * (c + 1) + 1 with hK
   have hK0 : 0 ≤ K := by positivity
-  have hLogNonneg : 0 ≤ Real.log 2 := Real.log_nonneg one_le_two
+  have hLogTwoNonneg : 0 ≤ Real.log 2 := Real.log_nonneg one_le_two
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by
     have := Real.log_two_lt_d9
     norm_num at this
@@ -462,26 +462,26 @@ theorem polynomial_bound_exact_quotient {D N Q : F[X]} {e : ℕ} {c c' : ℝ} (h
     induction j using Nat.strong_induction_on with
     | _ j ih =>
     intro hj
-    have auxiliaryBlockCompatibility := coeff_mul_add_trailing_degree D Q j
-    rw [hDAux7, Finset.sum_range_succ', Nat.add_zero, Nat.sub_zero] at auxiliaryBlockCompatibility
+    have hCoeffEq := coeff_mul_add_trailing_degree D Q j
+    rw [hMulEq24, Finset.sum_range_succ', Nat.add_zero, Nat.sub_zero] at hCoeffEq
     set S := ∑ i ∈ Finset.range j, D.coeff (v + (i + 1)) * Q.coeff (j - (i + 1)) with hS
-    have hjAux3 : Q.coeff j = (N.coeff (j + v) - S) / D.coeff v := by
-      rw [eq_div_iff hd, auxiliaryBlockCompatibility]
+    have hCoeffQ : Q.coeff j = (N.coeff (j + v) - S) / D.coeff v := by
+      rw [eq_div_iff hd, hCoeffEq]
       ring
-    have hSumBound2 : ht S ≤ ∑ i ∈ Finset.range j, (c + 2 ^ (j - (i + 1)) * K + Real.log 2) := by
+    have hHeightS : ht S ≤ ∑ i ∈ Finset.range j, (c + 2 ^ (j - (i + 1)) * K + Real.log 2) := by
       refine (ht_sum_le_sum_add_log_two8 _ _).trans (Finset.sum_le_sum fun i hi => ?_)
       have hi' := Finset.mem_range.mp hi
       have h1 := ht_mul_le (D.coeff (v + (i + 1))) (Q.coeff (j - (i + 1)))
       have h2 := ih (j - (i + 1)) (by omega) (by omega)
       linarith [hD (v + (i + 1))]
     rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.sum_mul, sum_reverse_pow_two,
-      Finset.sum_const, Finset.sum_const, Finset.card_range, nsmul_eq_mul, nsmul_eq_mul] at hSumBound2
+      Finset.sum_const, Finset.sum_const, Finset.card_range, nsmul_eq_mul, nsmul_eq_mul] at hHeightS
     have h1 := ht_div_le (N.coeff (j + v) - S) (D.coeff v)
     have h2 := ht_sub_le (N.coeff (j + v)) S
-    have hjProp : (j : ℝ) + 1 ≤ e + 1 := by exact_mod_cast (by omega : j + 1 ≤ e + 1)
-    have hProdBound : ((j : ℝ) + 1) * (c + Real.log 2) ≤ (e + 1) * (c + 1) :=
-      mul_le_mul hjProp (by linarith) (by positivity) (by positivity)
-    rw [hjAux3]
+    have hjLe : (j : ℝ) + 1 ≤ e + 1 := by exact_mod_cast (by omega : j + 1 ≤ e + 1)
+    have hFactorBound11 : ((j : ℝ) + 1) * (c + Real.log 2) ≤ (e + 1) * (c + 1) :=
+      mul_le_mul hjLe (by linarith) (by positivity) (by positivity)
+    rw [hCoeffQ]
     nlinarith [hN (j + v), hD v]
   refine ⟨hQ, fun j => ?_⟩
   by_cases hj : j ≤ e
@@ -490,6 +490,6 @@ theorem polynomial_bound_exact_quotient {D N Q : F[X]} {e : ℕ} {c c' : ℝ} (h
   · rw [coeff_eq_zero_of_natDegree_lt (by omega), ht_zero]
     positivity
 
-end WeightedEstimates
+end NumberFieldSection3
 
 end ArithmeticResults.Curves2.PolynomialGrowthBounds

@@ -28,8 +28,8 @@ theorem vanishing_of_good_prime_length (span : hTwoLeC) {J₀ Q : ℕ} (hι : Fi
     (hF : ∀ x : RuleParameters ι φ s k, (ruleSystem ι κ φ n s k x).WellFormed → (∀ l, (ruleSystem ι κ φ n s k x).τ l ≤ 1) →
       rulesWeightAdmissible (ruleSystem ι κ φ n s k x) (vertexError e) e → goodPrimeLength (ruleSystem ι κ φ n s k x) (vertexError e) e J₀ Q) :
     coordinateVanishingCriterion ι κ φ n s k (max J₀ ((Q + 1) * Size2.sz k)) ((Q + 1) * Size2.sz k) := by
-  intro J pl w g τ γ M hJ' hτ hLabelBound hM hLeJ
-  have hJNonneg : (J₀ : ℝ) ≤ J := (Nat.cast_le.2 (le_max_left _ _)).trans hJ'
+  intro J pl w g τ γ M hJ' hτ hGamma hM hLeJ
+  have hJZeroLe : (J₀ : ℝ) ≤ J := (Nat.cast_le.2 (le_max_left _ _)).trans hJ'
   have hIndexJ : (((Q + 1) * Size2.sz k : ℕ) : ℝ) ≤ J := (Nat.cast_le.2 (le_max_right _ _)).trans hJ'
   have hs := hL.le
   have hOneLeK : 1 ≤ k := le_trans hn hnk
@@ -38,22 +38,22 @@ theorem vanishing_of_good_prime_length (span : hTwoLeC) {J₀ Q : ℕ} (hι : Fi
   have hJPos : (0 : ℝ) < J :=
     lt_of_lt_of_le (by exact_mod_cast Nat.mul_pos (Nat.succ_pos _) hOneLeSize) hIndexJ
   obtain ⟨x, hA, hG, -⟩ := weight_selection_statement_holds ι φ s k hι hφ hOneLeK hs g τ γ (fun j f => integerLogHeight (w j f) / J) hτ
-    (fun j hj => ⟨fun f => ⟨((hLabelBound j hj).1 f).1, div_nonneg (Real.log_nonneg (le_max_left _ _)) hJPos.le, by
-      rw [div_le_iff₀ hJPos]; linarith [((hLabelBound j hj).1 f).2.2.2]⟩, (hLabelBound j hj).2.2.1, (hLabelBound j hj).2.2.2⟩)
+    (fun j hj => ⟨fun f => ⟨((hGamma j hj).1 f).1, div_nonneg (Real.log_nonneg (le_max_left _ _)) hJPos.le, by
+      rw [div_le_iff₀ hJPos]; linarith [((hGamma j hj).1 f).2.2.2]⟩, (hGamma j hj).2.2.1, (hGamma j hj).2.2.2⟩)
   have hM' : integerLogHeight M ≤ ((ruleSystem ι κ φ n s k x).k : ℝ) * J :=
     hLeJ.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hk.le) hJPos.le)
-  obtain ⟨q, hq, hqBound12, hTwoLeQ2, imported_bound_spec⟩ := hF x (hwf x) (tuple_weights_at_most_one ι κ φ n s k x hOneLeK) (tuple_vertex_weights_admissible hOneLeK he importedHeightGapProof x) J hJNonneg M hM hM'
+  obtain ⟨q, hq, hqBound12, hTwoLeQ2, hqRel⟩ := hF x (hwf x) (tuple_weights_at_most_one ι κ φ n s k x hOneLeK) (tuple_vertex_weights_admissible hOneLeK he importedHeightGapProof x) J hJZeroLe M hM hM'
   refine ⟨q, hq, hqBound12, hTwoLeQ2, ?_⟩
   intro y ex ρ hy2 hρ hRhoSpec
-  obtain ⟨p, hp, N, hNotDvdProduct, hkp, hkLe, hNSpec, hPrimeSpec⟩ := imported_bound_spec _ _
+  obtain ⟨p, hp, N, hNotDvdProduct, hkp, hkLe, hNSpec, hPrimeSpec⟩ := hqRel _ _
     (combined_height_bound2 integer_polynomial_eval_height_bound ι κ φ n s k hι hκ hφ hn hnk hL Q J pl w g τ γ M q y ex ρ x hIndexJ hτ
-      (fun j hj => ⟨(hLabelBound j hj).1, (hLabelBound j hj).2.1⟩) hqBound12 hy2 (fun i => (hρ i).1) hRhoSpec hA)
+      (fun j hj => ⟨(hGamma j hj).1, (hGamma j hj).2.1⟩) hqBound12 hy2 (fun i => (hρ i).1) hRhoSpec hA)
   refine ⟨p, hp, hNotDvdProduct, lt_trans hk hkp, ?_⟩
   intro z hz
   have hpq : ¬ (p : ℤ) ∣ q := fun h => hNotDvdProduct (Dvd.dvd.mul_right h M)
-  obtain ⟨hrep, hDivEq2⟩ := relations_pow_dvd_eval ι κ φ n s k pl w y ex ρ q p z hp.out hpq (fun i => (hρ i).2) hRhoSpec hz
+  obtain ⟨hrep, hzRel⟩ := relations_pow_dvd_eval ι κ φ n s k pl w y ex ρ q p z hp.out hpq (fun i => (hρ i).2) hRhoSpec hz
   obtain ⟨len, additionLawsExistIff, rules⟩ := hPrimeSpec _ hrep
-  exact stage_length_bound_of_grid_span2 span hι hκ hφ hn hnk hL (fun c => ⟨(hρ c).1.1, hDivEq2 c⟩)
+  exact stage_length_bound_of_grid_span2 span hι hκ hφ hn hnk hL (fun c => ⟨(hρ c).1.1, hzRel c⟩)
     (fun j _ f => by rw [totalDegree_X]; exact hOneLeK) hkp hkLe hNSpec (fun _ _ => Int.ModEq.refl _) he importedHeightGapProof attachUnit additionLawsExistIff
     (dq := fun i f => integerLogHeight (w i f) / J) (fun _ _ => rfl) hG rules hA
 
@@ -71,27 +71,27 @@ theorem good_prime_lift_of_explicit_growth (T : RuleSystem) (grading_rep : T.V �
   obtain ⟨witness⟩ := G.bounded_plane_model_exists2
   obtain ⟨A⟩ := cone_input_of_imported_model witness
   obtain ⟨d⟩ := degreeTheory_nonempty A
-  obtain ⟨-, n0, hQ, hNormEq2⟩ := stageHypotheses_bounds hyp
-  have ResidueVector : 10 ^ 6 * (hWMeasurable 2000 T.n + 1) ^ 3 ≤ (100 * m ^ 3) ^ 200 := by
-    generalize 100 * m ^ 3 = Q at hQ hNormEq2
+  obtain ⟨-, n0, hQ, hSpec⟩ := stageHypotheses_bounds hyp
+  have hConstLe : 10 ^ 6 * (hWMeasurable 2000 T.n + 1) ^ 3 ≤ (100 * m ^ 3) ^ 200 := by
+    generalize 100 * m ^ 3 = Q at hQ hSpec
     have h₁ : hWMeasurable 2000 T.n + 1 ≤ Q * Q := le_trans (by unfold hWMeasurable; omega) (Nat.mul_le_mul_right Q hQ)
     calc 10 ^ 6 * (hWMeasurable 2000 T.n + 1) ^ 3 ≤ Q ^ 3 * (Q * Q) ^ 3 :=
           Nat.mul_le_mul (le_trans (by norm_num) (Nat.pow_le_pow_left hQ 3)) (Nat.pow_le_pow_left h₁ 3)
       _ = Q ^ 9 := by ring
       _ ≤ Q ^ 200 := Nat.pow_le_pow_right (by omega) (by norm_num)
-  obtain ⟨t, hQLe2, hK, depth⟩ := choose_scale T.n (((100 * m ^ 3 : ℕ) : ℝ) ^ 200) J n0
+  obtain ⟨t, ht, hK, depth⟩ := choose_scale T.n (((100 * m ^ 3 : ℕ) : ℝ) ^ 200) J n0
     (one_le_pow₀ (by exact_mod_cast le_trans (by norm_num) hQ)) (le_of_eq_of_le (by
       simp only [explicitGrowth, Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat]) hIndexJ)
   have hT : 10 ^ 6 * ((hWMeasurable 2000 T.n : ℝ) + 1) ^ 3 ≤ t := by
-    refine le_trans ?_ hQLe2
+    refine le_trans ?_ ht
     rw [← Nat.cast_pow (100 * m ^ 3)]
-    refine le_trans (le_of_eq ?_) (Nat.cast_le.2 ResidueVector)
+    refine le_trans (le_of_eq ?_) (Nat.cast_le.2 hConstLe)
     push_cast
     norm_num
-  obtain ⟨s₁, s₂⟩ := slope_one_ingredients.chartSize infinite_depth_scaling_laws T.n _ _ _ _ J t (containsSpecialLinear_of_bounds hT hK (log_le_of_sqrt_bound n0 hT hK depth)) hQ hNormEq2 hQLe2
-  obtain ⟨S, num, hundred_le_lam, sizes⟩ :=
+  obtain ⟨s₁, s₂⟩ := slope_one_ingredients.chartSize infinite_depth_scaling_laws T.n _ _ _ _ J t (containsSpecialLinear_of_bounds hT hK (log_le_of_sqrt_bound n0 hT hK depth)) hQ hSpec ht
+  obtain ⟨S, num, hS, sizes⟩ :=
     realize_sizes_of_lifts @provide_lifts d (DegreeConstants.degree_estimates_two_thousand d) T.n J t _ n0 hT hK depth s₁ s₂
-  exact goodPrimeLift_of_frameReduction ⟨num, hundred_le_lam, hQ, n0, hNormEq2, hQLe2, sizes⟩ hyp hl ((Nat.cast_nonneg _).trans hIndexJ) le_rfl
+  exact goodPrimeLift_of_frameReduction ⟨num, hS, hQ, n0, hSpec, ht, sizes⟩ hyp hl ((Nat.cast_nonneg _).trans hIndexJ) le_rfl
 end
 
 section
@@ -153,12 +153,12 @@ theorem explicit_coordinate_vanishing (ι κ φ : Type) [Fintype ι] [Fintype κ
       (combinedScale a s n k) := by
   letI := AbcCriteria.amplifiedSize2 a s n
   have hk : 1 ≤ k := hn.trans_le hnk
-  have exists_cubic_dominant : ScaleBounds3 ι κ φ n s k :=
+  have hConfig : ScaleBounds3 ι κ φ n s k :=
     AbcCriteria.scale_bounds_of_power_size hι hκ hφ ha hak hn hnk hs (E := (4 * s + 14) * ((2 * s + 3) * a * n) + 10 * (s + 2)) rfl
       le_rfl (min_le_left (PolynomialElimination.gridBound (Fintype.card ι) n (depthScaleCeiling k s)) (dimensionDepthBound (Fintype.card ι) n (depthScaleCeiling k s)))
   have four : 4 ≤ inputScale s k := le_trans (by omega) (Nat.le_self_pow (by omega) (2 * k + 2))
   refine vanishing_of_good_prime_length (AbcCriteria.amplified_grid_extension a s n PolynomialElimination.extend_from_bounded_grid) (hι.trans hak)
-    (hκ.trans hak) (hφ.trans hak) hn hnk exists_cubic_dominant
+    (hκ.trans hak) (hφ.trans hak) hn hnk hConfig
     (by positivity) (mul_inv_le_of_le hk hs) (combined_error_le_geometric hk a s n)
     fun x wf hτ sp => explicit_good_prime_length _ _ ((2 * s + 3) * a) (inputScale s k) wf hτ ?_ four sp
   show Fintype.card (AuxiliaryBounds ι κ φ s) ≤ _

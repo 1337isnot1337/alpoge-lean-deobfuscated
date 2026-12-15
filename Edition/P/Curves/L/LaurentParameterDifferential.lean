@@ -49,10 +49,10 @@ end parameter_differential_step
 theorem parameter_differential_step : ParameterDifferentialStep := by
   intro g F _ _ C x τ hτ
   obtain ⟨j, hj⟩ := (g.hSectionAux3 F C).1 x
-  have hValEq : (j τ).order = 1 := ((g.pointAbove F C x j hj).1 τ).1 hτ
+  have hOrderTau : (j τ).order = 1 := ((g.pointAbove F C x j hj).1 τ).1 hτ
   have hff := (g.words' F C).1
   have hmem : ∀ f, f ∈ localRing2 x.centre2 ↔ 0 ≤ (j f).order := fun f => (hj.2 f).symm
-  have hStepError : Transcendental F τ := by
+  have hTransTau : Transcendental F τ := by
     intro halg
     obtain ⟨c, hc⟩ := hff.2 τ halg
     have h0 : (j τ).order = 0 := by
@@ -60,24 +60,24 @@ theorem parameter_differential_step : ParameterDifferentialStep := by
         Algebra.algebraMap_self, RingHom.id_apply, HahnSeries.ofPowerSeries_C]
       exact HahnSeries.order_C
     omega
-  refine ⟨hStepError, (hmem τ).2 (by rw [hValEq]; norm_num), fun f hf => ?_⟩
+  refine ⟨hTransTau, (hmem τ).2 (by rw [hOrderTau]; norm_num), fun f hf => ?_⟩
   obtain ⟨s, hs⟩ :=
-    ((g.parameter_and_mass_invariance F C 1).2 τ hStepError).1.2 (power2 F 1 (KaehlerDifferential.D F C.field f))
+    ((g.parameter_and_mass_invariance F C 1).2 τ hTransTau).1.2 (power2 F 1 (KaehlerDifferential.D F C.field f))
   have hD :
       KaehlerDifferential.D F C.field f = s • KaehlerDifferential.D F C.field τ := by
     have h := congrArg
       (PiTensorProduct.subsingletonEquiv (R := C.field) (s := fun _ : Fin 1 => Ω[C.field⁄F]) 0) hs
     simpa [power2] using h.symm
   refine ⟨s, ?_, hD⟩
-  have hch := g.chain F C.field hff j τ 1 ⟨τ, hValEq⟩ hStepError one_pos
+  have hch := g.chain F C.field hff j τ 1 ⟨τ, hOrderTau⟩ hTransTau one_pos
   have hds := (hch.2 f s).1 hD
-  obtain ⟨hdNonneg, hDistO⟩ := parameter_differential_step.laurent_derivative_ne_zero_of_order_one (j τ) hValEq
+  obtain ⟨tauMap, hTauMap⟩ := parameter_differential_step.laurent_derivative_ne_zero_of_order_one (j τ) hOrderTau
   rw [hmem]
   by_cases hjs : j s = 0
   · rw [hjs]
     simp
   have hfd := parameter_differential_step.laurent_derivative_order_nonneg (j f) ((hmem f).1 hf)
-  rw [hds, HahnSeries.order_mul hjs hdNonneg, hDistO, add_zero] at hfd
+  rw [hds, HahnSeries.order_mul hjs tauMap, hTauMap, add_zero] at hfd
   exact hfd
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

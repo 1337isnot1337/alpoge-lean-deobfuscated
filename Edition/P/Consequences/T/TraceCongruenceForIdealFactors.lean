@@ -82,15 +82,15 @@ theorem trace_modEq_of_ideal_factorization {F : Type*} [Field F] [NumberField F]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp [Int.modEq_one]
   classical
-  have hHalfBound : 2 ≤ l ^ n := Nat.one_lt_pow hn.ne' hl.one_lt
-  have : Fact (1 < l ^ n) := ⟨hHalfBound⟩
+  have hTwoLe : 2 ≤ l ^ n := Nat.one_lt_pow hn.ne' hl.one_lt
+  have : Fact (1 < l ^ n) := ⟨hTwoLe⟩
   have := is_local_ring_zmod_prime_pow hl hn.ne'
   let b := Module.Free.chooseBasis ℤ (𝓞 F)
   let φ : 𝓞 F →+ (Module.Free.ChooseBasisIndex ℤ (𝓞 F) → ZMod (l ^ n)) :=
     { toFun := fun o i => ((b.repr o i : ℤ) : ZMod (l ^ n))
       map_zero' := by ext; simp
       map_add' := by intros; ext; simp }
-  have hKer : ∀ o, φ o = 0 ↔ o ∈ Ideal.span {((l ^ n : ℕ) : 𝓞 F)} := fun o => by
+  have hPhiZeroIff : ∀ o, φ o = 0 ↔ o ∈ Ideal.span {((l ^ n : ℕ) : 𝓞 F)} := fun o => by
     rw [mem_span_nat_iff_basis_coords_mod_zero b, funext_iff]
     rfl
   have hφ : Function.Surjective φ := by
@@ -111,15 +111,15 @@ theorem trace_modEq_of_ideal_factorization {F : Type*} [Field F] [NumberField F]
   have hsq : x * (x - 1) ∈ Ideal.span {((l ^ n : ℕ) : 𝓞 F)} := by
     rw [← hIJ, mul_comm I J]
     exact Ideal.mul_mem_mul hxJ hxI
-  have hIdempotent : IsIdempotentElem e := by
+  have hIdem : IsIdempotentElem e := by
     refine LinearMap.ext fun v => ?_
     obtain ⟨o, rfl⟩ := hφ v
-    rw [Module.End.mul_apply, he, he, ← sub_eq_zero, ← map_sub, hKer]
+    rw [Module.End.mul_apply, he, he, ← sub_eq_zero, ← map_sub, hPhiZeroIff]
     have h : x * (x * o) - x * o = x * (x - 1) * o := by ring
     rw [h]
     exact Ideal.mul_mem_right _ _ hsq
   have hKerIff4 : ∀ o, φ (x * o) = 0 ↔ o ∈ I := fun o => by
-    rw [hKer]
+    rw [hPhiZeroIff]
     constructor
     · intro h
       have h' : x * o ∈ I * J := by rwa [hIJ]
@@ -146,15 +146,15 @@ theorem trace_modEq_of_ideal_factorization {F : Type*} [Field F] [NumberField F]
         exact ⟨o, rfl⟩
     rw [hr']
     rfl
-  have := projective_range_of_idempotent hIdempotent
-  have := projective_ker_of_idempotent hIdempotent
+  have := projective_range_of_idempotent hIdem
+  have := projective_ker_of_idempotent hIdem
   have : Module.Free (ZMod (l ^ n)) (LinearMap.range e) := Module.free_of_flat_of_isLocalRing
   have : Module.Free (ZMod (l ^ n)) (LinearMap.ker e) := Module.free_of_flat_of_isLocalRing
-  have hStepError : LinearMap.trace (ZMod (l ^ n)) _ e =
+  have hTraceRank : LinearMap.trace (ZMod (l ^ n)) _ e =
       (Module.finrank (ZMod (l ^ n)) (LinearMap.range e) : ZMod (l ^ n)) :=
-    (LinearMap.IsIdempotentElem.isProj_range e hIdempotent).trace
+    (LinearMap.IsIdempotentElem.isProj_range e hIdem).trace
   have hfin : Module.finrank (ZMod (l ^ n)) (LinearMap.range e) = r := by
-    apply Nat.pow_right_injective hHalfBound
+    apply Nat.pow_right_injective hTwoLe
     let c := Module.Free.chooseBasis (ZMod (l ^ n)) (LinearMap.range e)
     simp only
     rw [← hcard, Nat.card_congr c.equivFun.toEquiv, Nat.card_fun, Nat.card_zmod,
@@ -162,7 +162,7 @@ theorem trace_modEq_of_ideal_factorization {F : Type*} [Field F] [NumberField F]
   have hA : ((Matrix.trace (Algebra.leftMulMatrix b x) : ℤ) : ZMod (l ^ n)) = Matrix.trace A :=
     AddMonoidHom.map_trace (Int.castRingHom (ZMod (l ^ n))) _
   rw [← ZMod.intCast_eq_intCast_iff, Algebra.trace_eq_matrix_trace b x, hA,
-    ← Matrix.trace_toLin'_eq, hStepError, hfin]
+    ← Matrix.trace_toLin'_eq, hTraceRank, hfin]
   simp
 
 end ArithmeticResults.DegreeTheory

@@ -25,18 +25,18 @@ theorem legendre_sym_five_eq_ite (p : ℕ) (hp : p % 5 ≠ 0) :
 end FiveEulerCriterionModFive
 
 public theorem five_pow_half_eq_one_iff_mod_five : FiveEulerCriterionModFive := by
-  intro p hp hp2 hFifth
+  intro p hp hp2 hpFive
   have := Fact.mk hp
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have : Fact (2 < p) := ⟨lt_of_le_of_ne hp.two_le (Ne.symm hp2)⟩
-  have hPowBound8 : ((legendreSym p 5 : ℤ) : ZMod p) = (5 : ZMod p) ^ (p / 2) := by
+  have hLegendre : ((legendreSym p 5 : ℤ) : ZMod p) = (5 : ZMod p) ^ (p / 2) := by
     simpa using legendreSym.eq_pow p 5
   have hrec : legendreSym p 5 = legendreSym 5 p := by
     simpa using legendreSym.quadratic_reciprocity_one_mod_four (p := 5) (q := p) (by norm_num) hp2
-  have hCongr3 : p % 5 ≠ 0 := by
+  have hpModFive : p % 5 ≠ 0 := by
     intro h
-    exact hFifth ((Nat.prime_dvd_prime_iff_eq (by norm_num) hp).1 (Nat.dvd_of_mod_eq_zero h)).symm
-  rw [← hPowBound8, hrec, FiveEulerCriterionModFive.legendre_sym_five_eq_ite p hCongr3]
+    exact hpFive ((Nat.prime_dvd_prime_iff_eq (by norm_num) hp).1 (Nat.dvd_of_mod_eq_zero h)).symm
+  rw [← hLegendre, hrec, FiveEulerCriterionModFive.legendre_sym_five_eq_ite p hpModFive]
   split_ifs with h
   · simp [h]
   · simp only [h, iff_false]

@@ -15,7 +15,7 @@ namespace ArithmeticResults.Curves2
 namespace SpecializationArithmetic
 open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
 
-section EvaluationTupleBounds
+section SpecializationSection
 variable {L F : Type} [Field L] [Field F] (z : RationalPoint2 L F)
 
 lemma val_eq_apply {a : L} (h : a ∈ z.A) : z.val a = z.φ ⟨a, h⟩ := by
@@ -67,9 +67,9 @@ lemma val_pow4 {a : L} (ha : a ∈ z.A) (n : ℕ) : z.val (a ^ n) = z.val a ^ n 
   induction n with
   | zero => simp [val_one5]
   | succ n ih => rw [pow_succ, val_mul2 z (pow_mem ha n) ha, ih, pow_succ]
-end EvaluationTupleBounds
+end SpecializationSection
 
-section CurveValueSqrtCount
+section PlaceSection
 variable {F K : Type} [Field F] [Field K] [Algebra F K] {O : points2 F K}
   {φ : O.1 →+* F} (hφ : ∀ f : O.1, φ f = residueValue O f)
 include hφ
@@ -153,7 +153,7 @@ lemma value_pow2 {a : K} (ha : a ∈ O.1) (n : ℕ) : residueValue O (a ^ n) = r
   induction n with
   | zero => simp [value_one2 hφ]
   | succ n ih => rw [pow_succ, value_mul2 hφ (pow_mem ha n) ha, ih, pow_succ]
-end CurveValueSqrtCount
+end PlaceSection
 
 end SpecializationArithmetic
 end ArithmeticResults.Curves2

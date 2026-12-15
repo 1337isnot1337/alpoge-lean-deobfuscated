@@ -142,11 +142,11 @@ theorem padic_log_tangent_iff_matrix_bound (x : ι → ℚ) (q : Nat.Primes) (u 
   split_ifs with h
   · set k := h.choose
     have hk : padicNorm q (padicValRat q (x k) : ℚ) = 1 := (padicNorm.int_eq_one_iff _).mpr h.choose_spec
-    have hkReal : (padicValRat q (x k) : ℚ) ≠ 0 := fun h0 => by simp [h0] at hk
+    have hValNeZero : (padicValRat q (x k) : ℚ) ≠ 0 := fun h0 => by simp [h0] at hk
     have hpq : padicNorm q (q : ℚ) ≤ 1 := by
       rw [padicNorm.padicNorm_p_of_prime]
       exact inv_le_one_of_one_le₀ (by exact_mod_cast q.2.one_lt.le)
-    have hDivBound (l : ι) : padicNorm q ((padicValRat q (x l) : ℚ) / padicValRat q (x k)) ≤ 1 := by
+    have hNormLeOne (l : ι) : padicNorm q ((padicValRat q (x l) : ℚ) / padicValRat q (x k)) ≤ 1 := by
       rw [padicNorm.div, hk, div_one]
       exact padicNorm.of_int _
     simp_rw [vecMul_pivot_log_matrix_apply]
@@ -163,7 +163,7 @@ theorem padic_log_tangent_iff_matrix_bound (x : ι → ℚ) (q : Nat.Primes) (u 
           field_simp
           ring
         rw [e]
-        exact norm_sub_le_one2 (hl l) (padic_norm_mul_le_one2 (hDivBound l) (hl k))
+        exact norm_sub_le_one2 (hl l) (padic_norm_mul_le_one2 (hNormLeOne l) (hl k))
     · intro H
       refine ⟨u k / x k / padicValRat q (x k), ?_, fun l => ?_⟩
       · have := H k
@@ -171,7 +171,7 @@ theorem padic_log_tangent_iff_matrix_bound (x : ι → ℚ) (q : Nat.Primes) (u 
         rw [← mul_div_assoc, padicNorm.div, hk, div_one]
         exact this
       · by_cases hlk : l = k
-        · rw [hlk, div_mul_cancel₀ _ hkReal, sub_self]
+        · rw [hlk, div_mul_cancel₀ _ hValNeZero, sub_self]
           simp
         · have := H l
           simp only [hlk, ↓reduceIte] at this
@@ -196,9 +196,9 @@ theorem padic_log_tangent_coord_bounds {x : ι → ℚ} (hx : ∀ l, x l ≠ 0) 
     (l : ι) : (padicNorm q (x l) ≤ 1 → padicNorm q (u l) ≤ 1) ∧ padicNorm q (u l / x l) ≤ q := by
   have := Fact.mk q.2
   obtain ⟨c, hc, hl⟩ := (padic_log_tangent_iff_scaled_coeff x u).mp hu
-  have hqLower : (1 : ℚ) ≤ q := by exact_mod_cast q.2.one_lt.le
+  have hOneLeQ : (1 : ℚ) ≤ q := by exact_mod_cast q.2.one_lt.le
   refine ⟨fun hxl => ?_, ?_⟩
-  · have hqPos2 : (q : ℚ) ≠ 0 := by exact_mod_cast q.2.ne_zero
+  · have hQNeZero : (q : ℚ) ≠ 0 := by exact_mod_cast q.2.ne_zero
     have e : u l = (u l / x l - c     * padicValRat q (x l)) * x l +
         q * c * padicValRat q (x l)   * (x l / q) := by
       field_simp [hx l]
@@ -209,11 +209,11 @@ theorem padic_log_tangent_coord_bounds {x : ι → ℚ} (hx : ∀ l, x l ≠ 0) 
     · simp [hWitness]
     · refine padic_norm_mul_le_one2 (padic_norm_mul_le_one2         hc (padicNorm.of_int _)) ?_
       have h0 := (padic_val_nonneg_iff_norm_le_one             (x l)).mpr hxl
-      rw [← padic_val_nonneg_iff_norm_le_one,                  padicValRat.div (hx l) hqPos2, padicValRat.self q.2.one_lt]
+      rw [← padic_val_nonneg_iff_norm_le_one,                  padicValRat.div (hx l) hQNeZero, padicValRat.self q.2.one_lt]
       omega
   · have e : u l / x l = (u l / x l - c * padicValRat q (x l)) + c * padicValRat q (x l) := by ring
     rw [e]
-    refine padicNorm.nonarchimedean.trans (max_le ((hl l).trans hqLower) ?_)
+    refine padicNorm.nonarchimedean.trans (max_le ((hl l).trans hOneLeQ) ?_)
     rw [padicNorm.mul]
     calc padicNorm q c * padicNorm q (padicValRat q (x l) : ℚ) ≤ q * 1 :=
           mul_le_mul (padic_norm_le_prime_of_mul_le_one hc) (padicNorm.of_int _) (padicNorm.nonneg _) (by                 positivity)

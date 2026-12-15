@@ -131,11 +131,11 @@ theorem scale_parameter_eq_of_comparable (N : FiniteIntermediateField L t) {b b'
 
 theorem scaleParameter_eq_one_of_bot (hB : FunctionFieldBase L t) (hM : MeanValueAxioms L t) (N : FiniteIntermediateField L t) (hN : N.1 = ⊥)
     (b : NormalizedPlace L t) : b.positiveOrderInf N = 1 := by
-  obtain ⟨hpos, ⟨w, hw, hLogAux⟩, -⟩ := hM.exists_local_uniformizer_pow_factorization N b
+  obtain ⟨hpos, ⟨w, hw, hwSpec⟩, -⟩ := hM.exists_local_uniformizer_pow_factorization N b
   obtain ⟨n, hn⟩ := exists_int_negLog_of_mem hB b (mem_of_mem_bot (hN ▸ hw))
-  have hnNonneg : (0 : ℝ) < n := by rw [← hn, hLogAux]; exact hpos
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (show (0 : ℤ) < n by exact_mod_cast hnNonneg)
-  exact le_antisymm (scaleParameter_le_one N b) (by rw [← hLogAux, hn]; exact hn1)
+  have hnPos : (0 : ℝ) < n := by rw [← hn, hwSpec]; exact hpos
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (show (0 : ℤ) < n by exact_mod_cast hnPos)
+  exact le_antisymm (scaleParameter_le_one N b) (by rw [← hwSpec, hn]; exact hn1)
 
 theorem isTorsionFree_closure : Module.IsTorsionFree L⟮t⟯ Ω :=
   Module.IsTorsionFree.of_smul_eq_zero fun r m h => by
@@ -178,17 +178,17 @@ theorem twistScale_of_not_invariant (N : FiniteIntermediateField L t) (σ : Ω �
 
 theorem eventually_twistScale_zero (hM : MeanValueAxioms L t) (N : FiniteIntermediateField L t) (σ : Ω ≃ₐ[L⟮t⟯] Ω)
     (hσ : ∃ c ∈ N.1, σ c ≠ c) : AlmostEverywhereOnPlaces fun b => symmetricScale N σ b = 0 := by
-  obtain ⟨c, hc, hNonzero⟩ := hσ
-  have hc0 : c ≠ 0 := by rintro rfl; exact hNonzero (map_zero σ)
+  obtain ⟨c, hc, hSigmaNe⟩ := hσ
+  have hc0 : c ≠ 0 := by rintro rfl; exact hSigmaNe (map_zero σ)
   obtain ⟨a, ha, hp⟩ := hM.both (fun b => b.1 c ≤ 1) (fun b => b.1 (σ c - c) = 1)
-    ⟨c, hc0, fun b hb => hb.le⟩ ⟨σ c - c, sub_ne_zero.mpr hNonzero, fun b hb => hb⟩
+    ⟨c, hc0, fun b hb => hb.le⟩ ⟨σ c - c, sub_ne_zero.mpr hSigmaNe, fun b hb => hb⟩
   refine ⟨a, ha, fun b hb => ?_⟩
   obtain ⟨h1, h2⟩ := hp b hb
-  refine twistScale_of_not_invariant N σ fun imported_bound_spec => ?_
+  refine twistScale_of_not_invariant N σ fun hContra => ?_
   obtain ⟨l, hl⟩ := hM.residue b c h1
   have hlt : algebraMap L Ω l ∈ L⟮t⟯ := IntermediateField.algebraMap_mem _ l
   have h3 : b.1 (σ c - algebraMap L Ω l) < 1 := by
-    rw [← alg_equiv_eq_self_of_mem_adjoin σ hlt, ← map_sub, imported_bound_spec _ (sub_mem hc (mem_intermediate_field_of_mem_adjoin N hlt))]
+    rw [← alg_equiv_eq_self_of_mem_adjoin σ hlt, ← map_sub, hContra _ (sub_mem hc (mem_intermediate_field_of_mem_adjoin N hlt))]
     exact hl
   have e : σ c - c = (σ c - algebraMap L Ω l) - (c - algebraMap L Ω l) := by ring
   have h4 : b.1 (σ c - c) < 1 := by

@@ -87,29 +87,29 @@ theorem eq_zero_of_sum_aeval_mul_pow_eq_zero2 {g : ℕ} (hg : 0 < g) {y z : E⸨
   set S := Finset.univ.filter fun i => p i ≠ 0 with hS4
   have hS : S.Nonempty := ⟨i₁, by simp [S, hi₁]⟩
   let w : Fin (2 * g) → ℕ := fun i => 2 * g * (p i).natDegree + (2 * g + 1) * i
-  have hPointwise : ∀ i, p i ≠ 0 → (aeval y (p i) * z ^ (i : ℕ)).coeff (-(w i : ℤ)) = (p i).leadingCoeff ∧
+  have hLeadCoeff : ∀ i, p i ≠ 0 → (aeval y (p i) * z ^ (i : ℕ)).coeff (-(w i : ℤ)) = (p i).leadingCoeff ∧
       ∀ n < -(w i : ℤ), (aeval y (p i) * z ^ (i : ℕ)).coeff n = 0 := by
     intro i hi
     have ha := aeval_isMonicPole_leading (by omega) hy (p := p i)
-    have hFAux6 := isMonicPole_pow2 hz i
+    have hCoeffI := isMonicPole_pow2 hz i
     have hm := coeff_mul_leading (by rw [ha.1]; exact leadingCoeff_ne_zero.mpr hi) ha.2
-      (by rw [hFAux6.1]; exact one_ne_zero) hFAux6.2
+      (by rw [hCoeffI.1]; exact one_ne_zero) hCoeffI.2
     have he : -((2 * g * (p i).natDegree : ℕ) : ℤ) + -(((2 * g + 1) * (i : ℕ) : ℕ) : ℤ) = -(w i : ℤ) := by
       simp only [w]; push_cast; ring
-    rw [he, ha.1, hFAux6.1, mul_one] at hm
+    rw [he, ha.1, hCoeffI.1, mul_one] at hm
     exact hm
-  obtain ⟨i₀, hI0Mem2, hMin2⟩ := S.exists_max_image w hS
-  have hi₀ : p i₀ ≠ 0 := (Finset.mem_filter.mp hI0Mem2).2
+  obtain ⟨i₀, hi0Mem, hi0Max⟩ := S.exists_max_image w hS
+  have hi₀ : p i₀ ≠ 0 := (Finset.mem_filter.mp hi0Mem).2
   have key : (∑ i, aeval y (p i) * z ^ (i : ℕ)).coeff (-(w i₀ : ℤ)) ≠ 0 := by
     rw [HahnSeries.coeff_sum, Finset.sum_eq_single i₀]
-    · rw [(hPointwise i₀ hi₀).1]
+    · rw [(hLeadCoeff i₀ hi₀).1]
       exact leadingCoeff_ne_zero.mpr hi₀
     · intro i _ hNonzero
       by_cases hpi : p i = 0
       · simp [hpi]
-      · have hle : w i ≤ w i₀ := hMin2 i (by simp [S, hpi])
+      · have hle : w i ≤ w i₀ := hi0Max i (by simp [S, hpi])
         have hne' : w i ≠ w i₀ := fun heq => hNonzero (Fin.ext (eq_of_mul_add_mul_eq_of_lt i.2 i₀.2 heq))
-        exact (hPointwise i hpi).2 _ (by omega)
+        exact (hLeadCoeff i hpi).2 _ (by omega)
     · simp
   rw [h] at key
   exact key (by simp)
@@ -124,7 +124,7 @@ theorem adjoin_integral_and_birational (hMinimalVectors : FieldStructure) {E : T
   set Z : A := ⟨z, hz⟩
   obtain ⟨-, -, hfin⟩ := (hMinimalVectors E g A).2 C hC hCA
   obtain ⟨hF, hrank⟩ := hfin (2 * g) Y hyPole (by omega)
-  have hMapEq12 : ∀ r : A, r ∈ Algebra.adjoin E {Y} → (r : E⸨X⸩) ∈ Algebra.adjoin E {y} := by
+  have hAdjoinMap : ∀ r : A, r ∈ Algebra.adjoin E {Y} → (r : E⸨X⸩) ∈ Algebra.adjoin E {y} := by
     intro r hr
     have hle : Algebra.adjoin E {Y} ≤ (Algebra.adjoin E {y}).comap A.val :=
       Algebra.adjoin_le (by
@@ -133,46 +133,46 @@ theorem adjoin_integral_and_birational (hMinimalVectors : FieldStructure) {E : T
     exact hle hr
   refine ⟨?_, ?_⟩
   · let φ : Algebra.adjoin E {Y} →ₐ[E] Algebra.adjoin E {y} :=
-      (A.val.comp (Algebra.adjoin E {Y}).val).codRestrict _ (fun r => hMapEq12 r.1 r.2)
+      (A.val.comp (Algebra.adjoin E {Y}).val).codRestrict _ (fun r => hAdjoinMap r.1 r.2)
     have hint : IsIntegral (Algebra.adjoin E {Y}) (⟨a, ha⟩ : A) := Algebra.IsIntegral.isIntegral _
     exact IsIntegral.map_of_comp_eq (φ : Algebra.adjoin E {Y} →+* Algebra.adjoin E {y})
       (A.val : A →+* E⸨X⸩) (by ext r; rfl) hint
   · let v : Option (Fin (2 * g)) → A := fun o => o.elim ⟨a, ha⟩ fun i => Z ^ (i : ℕ)
-    have hOneLe : ¬ LinearIndependent (Algebra.adjoin E {Y}) v := by
+    have hNotLinIndep : ¬ LinearIndependent (Algebra.adjoin E {Y}) v := by
       intro hli
       have := hli.fintype_card_le_finrank
       rw [hrank] at this
       simp at this
-    rw [Fintype.linearIndependent_iff] at hOneLe
-    push Not at hOneLe
-    obtain ⟨c, hsum, i, hi⟩ := hOneLe
+    rw [Fintype.linearIndependent_iff] at hNotLinIndep
+    push Not at hNotLinIndep
+    obtain ⟨c, hsum, i, hi⟩ := hNotLinIndep
     rw [Fintype.sum_option] at hsum
-    have hVal2 : ((c none : A) : E⸨X⸩) * a + ∑ j, ((c (some j) : A) : E⸨X⸩) * z ^ (j : ℕ) = 0 := by
+    have hRelation : ((c none : A) : E⸨X⸩) * a + ∑ j, ((c (some j) : A) : E⸨X⸩) * z ^ (j : ℕ) = 0 := by
       have h' := congrArg (fun w : A => (w : E⸨X⸩)) hsum
       simp only [v, Option.elim, Subalgebra.coe_add, Subalgebra.coe_zero, AddSubmonoidClass.coe_finsetSum,
         Subalgebra.smul_def, smul_eq_mul, Subalgebra.coe_mul, SubmonoidClass.coe_pow] at h'
       exact h'
-    have hCoeffBound : ∀ j, ∃ q : E[X], aeval y q = ((c (some j) : A) : E⸨X⸩) := by
+    have hCoeffPoly : ∀ j, ∃ q : E[X], aeval y q = ((c (some j) : A) : E⸨X⸩) := by
       intro j
-      have hm := hMapEq12 _ (c (some j)).2
+      have hm := hAdjoinMap _ (c (some j)).2
       rw [Algebra.adjoin_singleton_eq_range_aeval] at hm
       obtain ⟨q, hq⟩ := hm
       exact ⟨q, hq⟩
-    choose q hq using hCoeffBound
+    choose q hq using hCoeffPoly
     have hc0 : ((c none : A) : E⸨X⸩) ≠ 0 := by
       intro h0
-      rw [h0, zero_mul, zero_add] at hVal2
-      have hZero := eq_zero_of_sum_aeval_mul_pow_eq_zero2 hg hyPole hzPole2 q (by simpa only [hq] using hVal2)
+      rw [h0, zero_mul, zero_add] at hRelation
+      have hQSpec := eq_zero_of_sum_aeval_mul_pow_eq_zero2 hg hyPole hzPole2 q (by simpa only [hq] using hRelation)
       apply hi
       cases i with
       | none => exact Subtype.ext (Subtype.ext h0)
-      | some j => exact Subtype.ext (Subtype.ext (by rw [← hq j, hZero j, map_zero]; rfl))
-    refine ⟨_, hMapEq12 _ (c none).2, hc0, ?_⟩
+      | some j => exact Subtype.ext (Subtype.ext (by rw [← hq j, hQSpec j, map_zero]; rfl))
+    refine ⟨_, hAdjoinMap _ (c none).2, hc0, ?_⟩
     have heq : ((c none : A) : E⸨X⸩) * a = -∑ j, ((c (some j) : A) : E⸨X⸩) * z ^ (j : ℕ) :=
-      eq_neg_of_add_eq_zero_left hVal2
+      eq_neg_of_add_eq_zero_left hRelation
     rw [heq]
     refine neg_mem (Subalgebra.sum_mem _ fun j _ => Subalgebra.mul_mem _ ?_ (Subalgebra.pow_mem _ ?_ _))
-    · exact Algebra.adjoin_mono (Set.singleton_subset_iff.mpr (Set.mem_insert y {z})) (hMapEq12 _ (c (some j)).2)
+    · exact Algebra.adjoin_mono (Set.singleton_subset_iff.mpr (Set.mem_insert y {z})) (hAdjoinMap _ (c (some j)).2)
     · exact Algebra.subset_adjoin (Set.mem_insert_of_mem y rfl)
 
 end ArithmeticCore.MilnorWood2.Approximation3.AuxiliaryBounds3.Birational2

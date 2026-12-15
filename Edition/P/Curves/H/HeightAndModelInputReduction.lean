@@ -12,13 +12,13 @@ namespace ArithmeticCore.SmoothCurveData
 open MilnorWood2
 
 theorem reduce_height_and_model_inputs : ReductionOfHeightAndModelInputs := by
-  intro hBase34 hDensity F K _ _ _ _ hK
+  intro hPrior hSecondInput F K _ _ _ _ hK
   obtain ⟨t, ht, -⟩ := hK.1
   have hTNeZero : t ≠ 0 := by
     rintro rfl
     exact ht isAlgebraic_zero
-  obtain ⟨G⟩ := hBase34 F K t hTNeZero
-  obtain ⟨C, -, -, hC, -⟩ := hDensity F K t G hK ht
+  obtain ⟨G⟩ := hPrior F K t hTNeZero
+  obtain ⟨C, -, -, hC, -⟩ := hSecondInput F K t G hK ht
   exact ⟨C, hC⟩
 
 end ArithmeticCore.SmoothCurveData

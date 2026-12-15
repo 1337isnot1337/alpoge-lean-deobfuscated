@@ -101,13 +101,13 @@ theorem exists_independent_annihilator_tuple [IsScalarTower k K L] [Normal K L] 
       (minpoly.aeval K _)
     by_cases h0 : (minpoly K (G α)).coeff i = 0
     · rw [h0, map_zero, map_zero]
-    obtain ⟨q, hq, hqPos2⟩ := h3 ((minpoly K (G α)).coeff i)
+    obtain ⟨q, hq, hqEq⟩ := h3 ((minpoly K (G α)).coeff i)
       (Set.mem_biUnion hα (Finset.mem_coe.2 (mem_coeffs_iff.2 ⟨i, mem_support_iff.2 h0, rfl⟩)))
     refine derivation_eq_zero_of_root_of_constants D (hDerivAlg5 D) (q.map (algebraMap _ K)) ((Polynomial.map_ne_zero_iff Subtype.val_injective).2 hq)
       (fun j => ?_) _ ?_
     · rw [coeff_map]
       exact derivation_eq_zero_of_mem_adjoin D _ (by rintro _ ⟨a, rfl⟩; exact h a) _ (q.coeff j).2
-    · rw [aeval_algebraMap_apply, aeval_map_algebraMap, hqPos2, map_zero]
+    · rw [aeval_algebraMap_apply, aeval_map_algebraMap, hqEq, map_zero]
   · obtain ⟨α, hα, ha⟩ := Set.mem_iUnion₂.1 (h2 a)
     obtain ⟨i, -, hi⟩ := mem_coeffs_iff.1 (Finset.mem_coe.1 ha)
     rw [hi]

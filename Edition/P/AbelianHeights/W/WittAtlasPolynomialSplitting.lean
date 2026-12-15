@@ -119,9 +119,9 @@ private lemma exists_aeval_homogenize_eq_mul (x : CoordinateFamily p (AtlasAssem
       simp only [h, h₁, h₂, dehomogenizedPoint, ↓reduceIte]
     · simp only [h, ↓reduceIte]
   have u₁ : IsUnit (g₁ (den false)) := v₁ ▸ hf
-  have secondVolume : IsUnit (g₂ sharedDen) := v₂ ▸ hc
+  have hUnit : IsUnit (g₂ sharedDen) := v₂ ▸ hc
   rw [MvPolynomial.aeval_def, algebraMap_int_eq, homogenizeAll, eval_homogenize_eq_pow_mul _ _ _ x g₁ ht e₁,
-    eval_homogenize_eq_pow_mul _ _ _ g₁ g₂ u₁ e₂, eval_homogenize_eq_pow_mul _ _ _ g₂ (dehomogenizedPoint x) secondVolume e₃,
+    eval_homogenize_eq_pow_mul _ _ _ g₁ g₂ u₁ e₂, eval_homogenize_eq_pow_mul _ _ _ g₂ (dehomogenizedPoint x) hUnit e₃,
     ← mul_assoc, ← mul_assoc]
   exact ⟨_, rfl⟩
 
@@ -174,17 +174,17 @@ private lemma separable_of_derivative_norm_ne_zero {K : Type*} [Field K] [IsAlgC
   obtain ⟨r, hr⟩ := hns
   rw [count_roots] at hr
   obtain ⟨hr₀, hr₁⟩ := (one_lt_rootMultiplicity_iff_isRoot hc.ne_zero).mp hr
-  have hcAux : (X - C r) * (c /ₘ (X - C r)) = c := mul_divByMonic_eq_iff_isRoot.mpr hr₀
+  have hFactor : (X - C r) * (c /ₘ (X - C r)) = c := mul_divByMonic_eq_iff_isRoot.mpr hr₀
   have hq : c /ₘ (X - C r) ≠ 0 := by
     intro h0
-    rw [h0, mul_zero] at hcAux
-    exact hc.ne_zero hcAux.symm
+    rw [h0, mul_zero] at hFactor
+    exact hc.ne_zero hFactor.symm
   obtain ⟨s, hs⟩ := dvd_iff_isRoot.mpr hr₁
   refine h (quotientNorm_eq_zero_of_annihilator hc hq ?_ ⟨s, ?_⟩)
-  · conv_rhs => rw [← hcAux]
+  · conv_rhs => rw [← hFactor]
     rw [natDegree_mul (X_sub_C_ne_zero r) hq, natDegree_X_sub_C]
     omega
-  · conv_rhs => rw [← hcAux]
+  · conv_rhs => rw [← hFactor]
     rw [hs]
     ring
 
@@ -198,10 +198,10 @@ private lemma monic_eq_prod_of_distinct_roots {R : Type*} [CommRing R] [IsDomain
     exact (mem_roots hc.ne_zero).mpr (hRoots16 σ)
   have heq : Finset.univ.val.map ρ = c.roots :=
     Multiset.eq_of_le_of_card_le hsub (by simpa [hd] using card_roots' c)
-  have hProdBound := C_leadingCoeff_mul_prod_multiset_X_sub_C
+  have hSplit := C_leadingCoeff_mul_prod_multiset_X_sub_C
     (p := c) (by rw [← heq]; simp [hd])
-  rw [hc.leadingCoeff, C_1, one_mul, ← heq, Multiset.map_map] at hProdBound
-  rw [← hProdBound]
+  rw [hc.leadingCoeff, C_1, one_mul, ← heq, Multiset.map_map] at hSplit
+  rw [← hSplit]
   rfl
 
 private lemma monic_side_polynomial (c : Bool) :
@@ -223,8 +223,8 @@ theorem atlas_splitting_of_root_hypothesis : splittingRootsReduction := by
   obtain ⟨hunit, -⟩ := isUnit_coeff_zero_of_mul hunit
   obtain ⟨hunit, -⟩ := isUnit_coeff_zero_of_mul hunit
   obtain ⟨hden, hnorm⟩ := isUnit_coeff_zero_of_mul hunit
-  obtain ⟨hden, hIdem⟩ := isUnit_coeff_zero_of_mul hden
-  obtain ⟨hTrue, hfalse⟩ := isUnit_coeff_zero_of_mul hden
+  obtain ⟨hden, hDenAux⟩ := isUnit_coeff_zero_of_mul hden
+  obtain ⟨hNonzero, hfalse⟩ := isUnit_coeff_zero_of_mul hden
   obtain ⟨hnt, hTail22⟩ := isUnit_coeff_zero_of_mul hnorm
   obtain ⟨hnt, -⟩ := isUnit_coeff_zero_of_mul hnt
   obtain ⟨hnt, -⟩ := isUnit_coeff_zero_of_mul hnt
@@ -235,23 +235,23 @@ theorem atlas_splitting_of_root_hypothesis : splittingRootsReduction := by
     cases c
     exacts [hTail22, hnt]
   obtain ⟨k, hk⟩ := exists_aeval_homogenize_eq_mul x
-    (WittVector.isUnit_of_coeff_zero_ne_zero _ hTrue.ne_zero)
+    (WittVector.isUnit_of_coeff_zero_ne_zero _ hNonzero.ne_zero)
     (WittVector.isUnit_of_coeff_zero_ne_zero _ hfalse.ne_zero)
-    (WittVector.isUnit_of_coeff_zero_ne_zero _ hIdem.ne_zero)
+    (WittVector.isUnit_of_coeff_zero_ne_zero _ hDenAux.ne_zero)
     (resultantDet (extMinpoly c) d' (derivative (extMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c)))
   rw [hk] at hdisc
-  have hVal2 := (isUnit_coeff_zero_of_mul hdisc).2
-  have hMon := (monic_side_polynomial (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c).map (evalAtPoint3 x)
-  have hdeg :
+  have hDiscAux := (isUnit_coeff_zero_of_mul hdisc).2
+  have hMapEval := (monic_side_polynomial (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c).map (evalAtPoint3 x)
+  have hNatDegreeEq :
       ((extMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c).map (evalAtPoint3 x)).natDegree = d' := by
     rw [(monic_side_polynomial c).natDegree_map, atlas_polynomial_natDegree]
-  rw [map_remainder_coeff _ (monic_side_polynomial c), ← derivative_map] at hVal2
-  change IsUnit (WittVector.constantCoeff _) at hVal2
-  rw [map_remainder_coeff _ hMon, ← derivative_map] at hVal2
-  have hsep := separable_of_derivative_norm_ne_zero (hMon.map _)
-    (by rw [hMon.natDegree_map WittVector.constantCoeff, hdeg]; exact hVal2.ne_zero)
-  obtain ⟨ρ, hRoots16, hinj, hRootData⟩ := hroots p S d' _ hMon hdeg hsep
-  refine ⟨ρ, monic_eq_prod_of_distinct_roots hMon hdeg ρ ?_ hRoots16, hinj, hRootData⟩
+  rw [map_remainder_coeff _ (monic_side_polynomial c), ← derivative_map] at hDiscAux
+  change IsUnit (WittVector.constantCoeff _) at hDiscAux
+  rw [map_remainder_coeff _ hMapEval, ← derivative_map] at hDiscAux
+  have hsep := separable_of_derivative_norm_ne_zero (hMapEval.map _)
+    (by rw [hMapEval.natDegree_map WittVector.constantCoeff, hNatDegreeEq]; exact hDiscAux.ne_zero)
+  obtain ⟨ρ, hRoots16, hinj, hRootData⟩ := hroots p S d' _ hMapEval hNatDegreeEq hsep
+  refine ⟨ρ, monic_eq_prod_of_distinct_roots hMapEval hNatDegreeEq ρ ?_ hRoots16, hinj, hRootData⟩
   intro σ τ hστ
   exact hinj (congr_arg (fun w : WittVector p S => w.coeff 0) hστ)
 

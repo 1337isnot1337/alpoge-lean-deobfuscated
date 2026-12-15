@@ -11,7 +11,7 @@ import Mathlib.RingTheory.Ideal.GoingDown
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
+namespace ArithmeticCore.ExtendedVars.Variant.RegularSystemPrimeLifting
 open MvPolynomial
 
 namespace JacobianPrimeDescent
@@ -141,4 +141,4 @@ theorem exists_prime_below_of_jacobian_not_mem : JacobianPrimeDescent := by
       exact hf
     rwa [hQUnderBot, Ideal.mem_bot] at h2
 
-end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
+end ArithmeticCore.ExtendedVars.Variant.RegularSystemPrimeLifting

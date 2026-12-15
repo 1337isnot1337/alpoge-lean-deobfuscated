@@ -45,17 +45,17 @@ theorem periodPoints2 [∀ a, Fintype (J a)] (y : IsPrimrecBoundedIndex Γ J) (h
   have m1 := computable_comp3 K m m₁
   refine hActive K (hOrth3 K m1 v) (Φ := fun b i => (∀ j, eval (fun l => p (σ₁ b) (i, l)) (G (σ (σ₁ b)) j) = 0) ∧
     ∀ j, (∑ l, p (σ₁ b) (i, l) * p' b (l, j) = if i = j then 1 else 0) ∧ R (σ (σ₁ b)) (p (σ₁ b) (i, j)) ∧ R (σ (σ₁ b)) (p' b (i, j))) fun Δ₂ σ₂ m₂ i hi => ?_
-  have rho_inv_mul_rho := computable_comp3 K m1 m₂
+  have liftedPair := computable_comp3 K m1 m₂
   have row := is_vector_fixed_row K (isVector_pullback K (computable_comp3 K m₁ m₂) hp) hi
-  have a := hActive K (hOrth3 K rho_inv_mul_rho y) (Φ := fun b j => eval (fun l => p (σ₁ (σ₂ b)) (i b, l)) (G (σ (σ₁ (σ₂ b))) j) = 0) fun thirdGenerator σ₃ m₃ j hj =>
-    eq K (definable_eval K (hOrth3 K (computable_comp3 K rho_inv_mul_rho m₃) v) (hPointwise6 K G (computable_comp3 K rho_inv_mul_rho m₃) hG hj) (isVector_pullback K m₃ row)) (definable_zero2 K _)
-  refine isFormula_and2 K a (hActive K (hOrth3 K rho_inv_mul_rho v) (Φ := fun b j => (∑ l, p (σ₁ (σ₂ b)) (i b, l) * p' (σ₂ b) (l, j) = if i b = j then 1 else 0) ∧
+  have a := hActive K (hOrth3 K liftedPair y) (Φ := fun b j => eval (fun l => p (σ₁ (σ₂ b)) (i b, l)) (G (σ (σ₁ (σ₂ b))) j) = 0) fun thirdGenerator σ₃ m₃ j hj =>
+    eq K (definable_eval K (hOrth3 K (computable_comp3 K liftedPair m₃) v) (hPointwise6 K G (computable_comp3 K liftedPair m₃) hG hj) (isVector_pullback K m₃ row)) (definable_zero2 K _)
+  refine isFormula_and2 K a (hActive K (hOrth3 K liftedPair v) (Φ := fun b j => (∑ l, p (σ₁ (σ₂ b)) (i b, l) * p' (σ₂ b) (l, j) = if i b = j then 1 else 0) ∧
     R (σ (σ₁ (σ₂ b))) (p (σ₁ (σ₂ b)) (i b, j)) ∧ R (σ (σ₁ (σ₂ b))) (p' (σ₂ b) (i b, j))) fun thirdGenerator σ₃ m₃ j hj => ?_)
-  have hBound2_2 := computable_comp3 K rho_inv_mul_rho m₃
+  have liftedTriple := computable_comp3 K liftedPair m₃
   have w := index_projection_morphism K thirdGenerator fun b => Fin (N (σ (σ₁ (σ₂ (σ₃ b)))))
-  have b := scaleChain K (hOrth3 K hBound2_2 v) (F := fun z => p (σ₁ (σ₂ (σ₃ z.1))) (i (σ₃ z.1), z.2) * p' (σ₂ (σ₃ z.1)) (z.2, j z.1))
+  have b := scaleChain K (hOrth3 K liftedTriple v) (F := fun z => p (σ₁ (σ₂ (σ₃ z.1))) (i (σ₃ z.1), z.2) * p' (σ₂ (σ₃ z.1)) (z.2, j z.1))
     (segmentProfile K (isVector_pullback K m₃ row) (definable_comp_apply2 K (computable_comp3 K (computable_comp3 K m₂ m₃) w) hp' (hCofWeight K (isIndex_snd K thirdGenerator _) (hSizeBound17 K w hj))))
-  have one_le_second_constant := hSizeBound17 K m₃ hi
-  have c := (K.termClosure_of_core.1 thirdGenerator _ _ (definable_one2 K thirdGenerator) (definable_zero2 K thirdGenerator)).2.2.2.2.2 (fun b => i (σ₃ b) = j b) (isFormula_index_eq3 K one_le_second_constant hj)
-  exact isFormula_and2 K (eq K b c) (isFormula_and2 K (hR _ _ hBound2_2 _ (definable_comp_apply2 K m₃ row hj)) (hR _ _ hBound2_2 _ (definable_comp_apply2 K (computable_comp3 K m₂ m₃) hp' (hCofWeight K one_le_second_constant hj))))
+  have hRow := hSizeBound17 K m₃ hi
+  have c := (K.termClosure_of_core.1 thirdGenerator _ _ (definable_one2 K thirdGenerator) (definable_zero2 K thirdGenerator)).2.2.2.2.2 (fun b => i (σ₃ b) = j b) (isFormula_index_eq3 K hRow hj)
+  exact isFormula_and2 K (eq K b c) (isFormula_and2 K (hR _ _ liftedTriple _ (definable_comp_apply2 K m₃ row hj)) (hR _ _ liftedTriple _ (definable_comp_apply2 K (computable_comp3 K m₂ m₃) hp' (hCofWeight K hRow hj))))
 end ProjectiveVarieties2.E.DiagonalCoefficientSums

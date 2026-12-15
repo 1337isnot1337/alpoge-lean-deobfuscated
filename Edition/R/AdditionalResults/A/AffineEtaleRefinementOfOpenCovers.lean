@@ -40,9 +40,9 @@ private theorem quasiCompact_of_compactSpace2 {k : Type u} [Field k] {V : Scheme
   refine ⟨fun W hW hW' => ?_⟩
   rcases Set.eq_empty_or_nonempty W with rfl | ⟨z, hz⟩
   · simp
-  · have hMulLe2 : W = Set.univ := Set.eq_univ_of_forall fun w => by
+  · have hWUniv : W = Set.univ := Set.eq_univ_of_forall fun w => by
       rw [Subsingleton.elim w z]; exact hz
-    rw [hMulLe2]
+    rw [hWUniv]
     simpa using isCompact_univ
 
 private theorem quasiCompact_of_affine_finite_type {k : Type u} [Field k] {W' : Scheme.{u}}
@@ -65,8 +65,8 @@ private theorem quasiCompact_of_affine_finite_type {k : Type u} [Field k] {W' : 
     inferInstanceAs (TopologicalSpace.NoetherianSpace (PrimeSpectrum ↥Γ(W', ⊤)))
   have e : ↥W' ≃ₜ ↥(Spec Γ(W', ⊤)) :=
     TopCat.homeoOfIso (Scheme.forgetToTop.mapIso W'.isoSpec)
-  refine ⟨fun hasSectionGrowth hVo hVc => ?_⟩
-  have he : IsCompact (e '' (⇑g ⁻¹' hasSectionGrowth)) := TopologicalSpace.NoetherianSpace.isCompact _
+  refine ⟨fun clopenSet hVo hVc => ?_⟩
+  have he : IsCompact (e '' (⇑g ⁻¹' clopenSet)) := TopologicalSpace.NoetherianSpace.isCompact _
   rwa [Homeomorph.isCompact_image] at he
 
 theorem isReduced_pullback_coproduct (Y : Scheme.{u}) {ι : Type u} (U : ι → Y.Opens)
@@ -76,7 +76,7 @@ theorem isReduced_pullback_coproduct (Y : Scheme.{u}) {ι : Type u} (U : ι → 
     (fun i => pullback.fst (pullback.snd g' (openCoproductMap Y U))
       (Sigma.ι (fun j => (U j).toScheme) i)) (fun i => inferInstance) ?_ ?_
   · intro i
-    have hOpenImmersion : IsOpenImmersion
+    have hSigmaOpenImm : IsOpenImmersion
         (Sigma.ι (fun j => (U j).toScheme) i ≫ openCoproductMap Y U) := by
       rw [sigma_iota_coproduct]
       infer_instance
@@ -91,11 +91,11 @@ theorem isReduced_pullback_coproduct (Y : Scheme.{u}) {ι : Type u} (U : ι → 
     obtain ⟨i, y, hy⟩ :=
       exists_sigma_preimage (fun j => (U j).toScheme)
         ((pullback.snd g' (openCoproductMap Y U)).base x)
-    obtain ⟨z, hLt, _⟩ :=
+    obtain ⟨z, hzPullbackFst, _⟩ :=
       Scheme.Pullback.exists_preimage_pullback
         (f := pullback.snd g' (openCoproductMap Y U))
         (g := Sigma.ι (fun j => (U j).toScheme) i) x y hy.symm
-    exact ⟨i, z, hLt⟩
+    exact ⟨i, z, hzPullbackFst⟩
 
 theorem compactSpace_pullback_coproduct (Y : Scheme.{u}) {ι : Type u} [Finite ι]
     (U : ι → Y.Opens) (hU : ∀ i, IsAffineOpen (U i))
@@ -129,10 +129,10 @@ theorem exists_affine_etale_refinement {k : Type u} [Field k]
   have : LocallyOfFiniteType (pullback.fst g' (openCoproductMap Y U) ≫ q) := inferInstance
   have : QuasiCompact (pullback.fst g' (openCoproductMap Y U) ≫ q) :=
     quasiCompact_of_compactSpace2 _
-  obtain ⟨V, s, r, h1, h2, h3, h4, h5, h6, h7⟩ :=
+  obtain ⟨V, s, r, h1, h2, h3, h4, h5, hPullbackProp, h7⟩ :=
     exists_reduced_affine_etale_cover (pullback g' (openCoproductMap Y U))
       (pullback.fst g' (openCoproductMap Y U) ≫ q)
-  exact ⟨V, s, r, h1, h2, h3, h4, h5, h6, h7⟩
+  exact ⟨V, s, r, h1, h2, h3, h4, h5, hPullbackProp, h7⟩
 
 theorem etale_comp_pullback_fst (Y : Scheme.{u}) {ι : Type u} (U : ι → Y.Opens)
     (W' : Scheme.{u}) (g' : W' ⟶ Y) (V : Scheme.{u})

@@ -47,17 +47,17 @@ private theorem taylor_remainder_mem_span_sq {σ L B : Type} [Fintype σ] [CommR
 
 theorem isIntegrallyClosed_smooth_chart {L K : Type} [Field L] [IsAlgClosed L] [Field K] [Algebra L K]
     (ψ : Fin 3 → K) (k : Fin 3) (G : MvPolynomial (Fin 3) L) (hk : ψ k = 1) (hG : aeval ψ G = 0)
-    (hOff2 : ∀ x : Fin 3 → L, x k = 1 → eval x G = 0 → ∃ j ≠ k, eval x (pderiv j G) ≠ 0) :
+    (hSmooth47 : ∀ x : Fin 3 → L, x k = 1 → eval x G = 0 → ∃ j ≠ k, eval x (pderiv j G) ≠ 0) :
     IsIntegrallyClosed (Algebra.adjoin L (Set.range ψ)) := by
   set B := Algebra.adjoin L (Set.range ψ)
   let ψ' : Fin 3 → B := fun i => ⟨ψ i, Algebra.subset_adjoin ⟨i, rfl⟩⟩
-  have hVal2 : ∀ h, ((aeval ψ' h : B) : K) = aeval ψ h := fun h => by
+  have hAevalCoe : ∀ h, ((aeval ψ' h : B) : K) = aeval ψ h := fun h => by
     rw [← Subalgebra.val_apply, MvPolynomial.comp_aeval_apply]; rfl
   have hsurj : Function.Surjective (aeval ψ' : MvPolynomial (Fin 3) L →ₐ[L] B) := by
     intro b
     have hb : (b : K) ∈ (aeval (R := L) ψ).range := by rw [← Algebra.adjoin_range_eq_range_aeval]; exact b.2
     obtain ⟨h, hh⟩ := hb
-    exact ⟨h, Subtype.ext (by rw [hVal2]; exact hh)⟩
+    exact ⟨h, Subtype.ext (by rw [hAevalCoe]; exact hh)⟩
   have : IsNoetherianRing B := isNoetherianRing_of_surjective _ _ (aeval ψ').toRingHom hsurj
   refine IsIntegrallyClosed.of_localization_maximal fun m hm0 hm => ?_
   obtain ⟨x, hx⟩ := MvPolynomial.isMaximal_iff_eq_vanishingIdeal_singleton.1
@@ -67,16 +67,16 @@ theorem isIntegrallyClosed_smooth_chart {L K : Type} [Field L] [IsAlgClosed L] [
   set d : Fin 3 → B := fun i => ψ' i - algebraMap L B (x i)
   have hd : ∀ i, d i = aeval ψ' (MvPolynomial.X i - C (x i)) := fun i => by simp [d]
   have hdm : ∀ i, d i ∈ m := fun i => by rw [hd, hmem]; simp
-  have hBaseMap4 : ψ' k = 1 := Subtype.ext hk
+  have hPsiK : ψ' k = 1 := Subtype.ext hk
   have hxk : x k = 1 := by
-    have := (hmem (MvPolynomial.X k - C 1)).1 (by simp [hBaseMap4])
+    have := (hmem (MvPolynomial.X k - C 1)).1 (by simp [hPsiK])
     simpa [sub_eq_zero] using this
-  have hGAtX : eval x G = 0 := (hmem G).1 (by
-    have : aeval ψ' G = 0 := Subtype.ext (by rw [hVal2, hG]; rfl)
+  have hEvalG : eval x G = 0 := (hmem G).1 (by
+    have : aeval ψ' G = 0 := Subtype.ext (by rw [hAevalCoe, hG]; rfl)
     rw [this]; exact zero_mem _)
-  have hdk : d k = 0 := by simp [d, hBaseMap4, hxk]
+  have hdk : d k = 0 := by simp [d, hPsiK, hxk]
   set I := Ideal.span (Set.range d)
-  have hIntegralAux : m = I := by
+  have hmEq : m = I := by
     refine le_antisymm (fun b hb => ?_) (Ideal.span_le.2 (Set.range_subset_iff.2 hdm))
     obtain ⟨h, rfl⟩ := hsurj b
     have hT := taylor_remainder_mem_span_sq ψ' x h
@@ -86,24 +86,24 @@ theorem isIntegrallyClosed_smooth_chart {L K : Type} [Field L] [IsAlgClosed L] [
     have h2 : ∑ i, algebraMap L B (eval x (pderiv i h)) * d i ∈ I :=
       sum_mem fun i _ => Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨i, rfl⟩)
     simpa using add_mem h1 h2
-  obtain ⟨j, hjk, hj⟩ := hOff2 x hxk hGAtX
-  have hCases9 : ∀ j k : Fin 3, j ≠ k → ∃ l, l ≠ j ∧ l ≠ k ∧ ∀ i, i = j ∨ i = k ∨ i = l := by decide
-  obtain ⟨l, hlj, hlk, imported_bound_spec⟩ := hCases9 j k hjk
+  obtain ⟨j, hjk, hj⟩ := hSmooth47 x hxk hEvalG
+  have hFinThree : ∀ j k : Fin 3, j ≠ k → ∃ l, l ≠ j ∧ l ≠ k ∧ ∀ i, i = j ∨ i = k ∨ i = l := by decide
+  obtain ⟨l, hlj, hlk, hiCases⟩ := hFinThree j k hjk
   set c : Fin 3 → B := fun i => algebraMap L B (eval x (pderiv i G))
   have hS : ∑ i, c i * d i ∈ I ^ 2 := by
     have hT := taylor_remainder_mem_span_sq ψ' x G
-    have h0 : aeval ψ' G = 0 := Subtype.ext (by rw [hVal2, hG]; rfl)
-    rw [h0, hGAtX, map_zero, sub_zero, zero_sub] at hT
+    have h0 : aeval ψ' G = 0 := Subtype.ext (by rw [hAevalCoe, hG]; rfl)
+    rw [h0, hEvalG, map_zero, sub_zero, zero_sub] at hT
     simpa using neg_mem hT
-  have hOther : ∀ i, i ≠ j → d i ∈ Ideal.span {d l} := fun i hi => by
-    rcases imported_bound_spec i with h | h | h
+  have hdSpan : ∀ i, i ≠ j → d i ∈ Ideal.span {d l} := fun i hi => by
+    rcases hiCases i with h | h | h
     · exact absurd h hi
     · rw [h, hdk]; exact zero_mem _
     · rw [h]; exact Ideal.mem_span_singleton_self _
   have hsplit : ∑ i, c i * d i = c j * d j + ∑ i ∈ Finset.univ.erase j, c i * d i :=
     (Finset.add_sum_erase _ _ (Finset.mem_univ j)).symm
-  have hRest : ∑ i ∈ Finset.univ.erase j, c i * d i ∈ Ideal.span {d l} :=
-    sum_mem fun i hi => Ideal.mul_mem_left _ _ (hOther i (Finset.ne_of_mem_erase hi))
+  have hSumSpan : ∑ i ∈ Finset.univ.erase j, c i * d i ∈ Ideal.span {d l} :=
+    sum_mem fun i hi => Ideal.mul_mem_left _ _ (hdSpan i (Finset.ne_of_mem_erase hi))
   have hcj : IsUnit (c j) := (isUnit_iff_ne_zero.2 hj).map (algebraMap L B)
   have hdj : d j ∈ Ideal.span {d l} ⊔ I ^ 2 := by
     obtain ⟨u, hu⟩ := hcj
@@ -111,13 +111,13 @@ theorem isIntegrallyClosed_smooth_chart {L K : Type} [Field L] [IsAlgClosed L] [
       rw [hsplit, ← hu, mul_add, add_sub_cancel_right, ← mul_assoc, Units.inv_mul, one_mul]
     rw [this]
     exact sub_mem (Ideal.mem_sup_right (Ideal.mul_mem_left _ _ hS))
-      (Ideal.mem_sup_left (Ideal.mul_mem_left _ _ hRest))
+      (Ideal.mem_sup_left (Ideal.mul_mem_left _ _ hSumSpan))
   have hle : m ≤ Ideal.span {d l} ⊔ m ^ 2 := by
-    rw [hIntegralAux]
+    rw [hmEq]
     refine Ideal.span_le.2 (Set.range_subset_iff.2 fun i => ?_)
     by_cases hi : i = j
     · rw [hi]; exact hdj
-    · exact Ideal.mem_sup_left (hOther i hi)
+    · exact Ideal.mem_sup_left (hdSpan i hi)
   set f := algebraMap B (Localization.AtPrime m)
   have hM : IsLocalRing.maximalIdeal (Localization.AtPrime m) ≤
       Ideal.span {f (d l)} ⊔ IsLocalRing.maximalIdeal (Localization.AtPrime m) ^ 2 := by
@@ -134,17 +134,17 @@ theorem isIntegrallyClosed_smooth_chart {L K : Type} [Field L] [IsAlgClosed L] [
     refine ⟨⟨f (d l), le_antisymm hM' ?_⟩⟩
     rw [Ideal.submodule_span_eq, Ideal.span_le, Set.singleton_subset_iff, ← Localization.AtPrime.map_eq_maximalIdeal]
     exact Ideal.mem_map_of_mem _ (hdm l)
-  have hParamBound2 : ¬ IsField (Localization.AtPrime m) := by
+  have hNotField : ¬ IsField (Localization.AtPrime m) := by
     rw [IsLocalRing.isField_iff_maximalIdeal_eq]
     intro hbot
-    obtain ⟨b, hb, hNonneg6⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hm0
+    obtain ⟨b, hb, hbNe⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hm0
     have : f b = 0 := by
       have : f b ∈ IsLocalRing.maximalIdeal (Localization.AtPrime m) := by
         rw [← Localization.AtPrime.map_eq_maximalIdeal]; exact Ideal.mem_map_of_mem _ hb
       rwa [hbot, Ideal.mem_bot] at this
-    exact hNonneg6 (IsLocalization.injective (Localization.AtPrime m) m.primeCompl_le_nonZeroDivisors
+    exact hbNe (IsLocalization.injective (Localization.AtPrime m) m.primeCompl_le_nonZeroDivisors
       (this.trans (map_zero f).symm))
-  have hDvrIff := (IsDiscreteValuationRing.TFAE (Localization.AtPrime m) hParamBound2).out 5 4
+  have hDvrIff := (IsDiscreteValuationRing.TFAE (Localization.AtPrime m) hNotField).out 5 4
   exact (hDvrIff.1 hprinc).1
 
 end ArithmeticCore.MilnorWood2.PlaneCurveHeights.PlaneCurveChart

@@ -11,7 +11,7 @@ public import P.Vojta.P.PairHeightConjectureReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open NumberField Height Module
 
 def importedIsModel (F K : Type) [Field F] [Field K] [Algebra F K] (n : ℕ) (t y : K) (c : Fin (n + 1) × Fin (n + 1) → F) :
@@ -23,8 +23,7 @@ def HasSmallHeightModel (F K : Type) [Field F] [NumberField F] [Field K] [Algebr
   ∃ (t y : K) (c : Fin (n + 1) × Fin (n + 1) → F), importedIsModel F K n t y c ∧ logHeight c ≤ h
 
 def UniformPointBoundPerField : Prop := ∀ g : ℕ, 2 ≤ g → ∀ (F : Type) [Field F] [NumberField F], ∃ B : ℕ,
-  ∀ (K : Type) [Field K] [Algebra F K], IsOneVarFunctionField F K → genus2 F K = g →
-      (positive_genus_bound_after_three_jumps F K).encard ≤ B
+  ∀ (K : Type) [Field K] [Algebra F K], IsOneVarFunctionField F K → genus2 F K = g → (positive_genus_bound_after_three_jumps F K).encard ≤ B
 
 def ManyPointsSmallModel : Prop := ∀ g : ℕ, 2 ≤ g → ∃ N n : ℕ, ∀ d : ℕ, ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F],
   finrank ℚ F = d → ∀ (K : Type) [Field K] [Algebra F K], IsOneVarFunctionField F K → genus2 F K = g →
@@ -38,4 +37,4 @@ def LogDiscriminantBound (𝒟 : Set ℕ) : Prop := ArithmeticCore.V.LogJacobian
 
 def AbcCriteria : Prop := ∀ d : ℕ, ArithmeticCore.V.LogJacobianHeightBound3 {d} fun C L => L + C
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

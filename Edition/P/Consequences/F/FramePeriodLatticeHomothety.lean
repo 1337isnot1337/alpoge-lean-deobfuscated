@@ -74,31 +74,31 @@ variable {F : Type} [Field F] {W : WeierstrassCurve F} {p : ℕ} [Fact p.Prime] 
 theorem exists_compatible_scaled_period_pair (f : Frame W p L) (hΔ : W.Δ ≠ 0) (a : F →+* L) :
     ∃ (Λ : PeriodPair) (c : ℂ), IsCompatiblePeriodPair (W.map (f.ι.comp a)) Λ ∧ c ≠ 0 ∧
       ∀ z, z ∈ Λ.lattice ↔ ∃ ω ∈ (periodPairOf (f.τ a)).lattice, z = c * ω := by
-  have hMapDeltaNe : (W.map (f.ι.comp a)).Δ ≠ 0 := by
+  have hDeltaNeZero : (W.map (f.ι.comp a)).Δ ≠ 0 := by
     rw [WeierstrassCurve.map_Δ]
     exact (map_ne_zero _).2 hΔ
   have hj : modularJ (f.τ a) = (W.map (f.ι.comp a)).c₄ ^ 3 / (W.map (f.ι.comp a)).Δ := by
     rw [← f.invariant a, WeierstrassCurve.map_c₄, WeierstrassCurve.map_Δ]
     simp [map_div₀, map_pow]
-  have hDBound : latticeC4 (f.τ a) ^ 3 - latticeC6 (f.τ a) ^ 2 ≠ 0 := by
+  have hEisDiffNe : latticeC4 (f.τ a) ^ 3 - latticeC6 (f.τ a) ^ 2 ≠ 0 := by
     intro h0
     apply latticeDisc_ne_zero (f.τ a)
     rw [latticeDiscriminant, h0, zero_div]
-  have hNondeg3 : (W.map (f.ι.comp a)).c₄ ^ 3 - (W.map (f.ι.comp a)).c₆ ^ 2 ≠ 0 := by
+  have hC4C6Ne : (W.map (f.ι.comp a)).c₄ ^ 3 - (W.map (f.ι.comp a)).c₆ ^ 2 ≠ 0 := by
     rw [← (W.map (f.ι.comp a)).c_relation]
-    exact mul_ne_zero (by norm_num) hMapDeltaNe
+    exact mul_ne_zero (by norm_num) hDeltaNeZero
   have key : latticeC4 (f.τ a) ^ 3 * (W.map (f.ι.comp a)).c₆ ^ 2 =
       (W.map (f.ι.comp a)).c₄ ^ 3 * latticeC6 (f.τ a) ^ 2 := by
     have h := hj
-    rw [← lattice_j_eq_modular_j (f.τ a), latticeJ, div_eq_div_iff (latticeDisc_ne_zero _) hMapDeltaNe,
+    rw [← lattice_j_eq_modular_j (f.τ a), latticeJ, div_eq_div_iff (latticeDisc_ne_zero _) hDeltaNeZero,
       latticeDiscriminant] at h
     linear_combination -1728 * h + latticeC4 (f.τ a) ^ 3 * (W.map (f.ι.comp a)).c_relation
-  obtain ⟨μ, hμ, h4, h6⟩ := exists_scaling_of_cross_mul_eq hDBound hNondeg3 key
+  obtain ⟨μ, hμ, h4, hMuSpec⟩ := exists_scaling_of_cross_mul_eq hEisDiffNe hC4C6Ne key
   obtain ⟨Λ, hmem, hg₂, hg₃, -⟩ := exists_rescaled_period_pair (periodPairOf (f.τ a)) hμ
   refine ⟨Λ, μ⁻¹, ⟨?_, ?_⟩, inv_ne_zero hμ, fun z => ?_⟩
   · rw [hg₂, h4, latticeC4]
     ring
-  · rw [hg₃, h6, latticeC6]
+  · rw [hg₃, hMuSpec, latticeC6]
     ring
   · rw [hmem]
     constructor
@@ -107,11 +107,11 @@ theorem exists_compatible_scaled_period_pair (f : Frame W p L) (hΔ : W.Δ ≠ 0
     · rintro ⟨ω, hω, rfl⟩
       rwa [mul_inv_cancel_left₀ hμ]
 
-theorem frame_lattice_multiplier_is_integer (f : Frame W p L) (hΔ : W.Δ ≠ 0) (hExpFactor : NoComplexMultiplication W) (a : F →+* L)
+theorem frame_lattice_multiplier_is_integer (f : Frame W p L) (hΔ : W.Δ ≠ 0) (hNoCM2 : NoComplexMultiplication W) (a : F →+* L)
     {α : ℂ} (hα : ∀ ω ∈ (periodPairOf (f.τ a)).lattice, α * ω ∈ (periodPairOf (f.τ a)).lattice) :
     ∃ n : ℤ, α = n := by
   obtain ⟨Λ, c, hΛ, -, hmem⟩ := exists_compatible_scaled_period_pair f hΔ a
-  refine hExpFactor (f.ι.comp a) Λ hΛ α fun z hz => ?_
+  refine hNoCM2 (f.ι.comp a) Λ hΛ α fun z hz => ?_
   obtain ⟨ω, hω, rfl⟩ := (hmem z).1 hz
   exact (hmem _).2 ⟨α * ω, hα ω hω, by ring⟩
 

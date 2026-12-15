@@ -84,10 +84,10 @@ theorem exists_proportional_theta_vectors (M₀ : M ≠ 0) (hNormOne10 : 8 ∣ M
     (f := fun i (b : LayeredIndex (Fin g) M × LayeredIndex (Fin g) M) => thetaNullValue M (z i).Ω b.1 / thetaNullValue M (z i).Ω b.2)
     (by simpa [Nat.lt_succ_iff] using (Nat.pow_le_pow_left c _).trans hn) fun i _ => by
       refine Finset.mem_coe.2 (Fintype.mem_piFinset.2 fun b => ?_)
-      obtain ⟨κ, kappa, e⟩ := (z i).hMatchesClass
+      obtain ⟨κ, hKappa, e⟩ := (z i).hMatchesClass
       obtain ⟨l, a, o, r⟩ := exists_bounded_annihilating_list (z i).i (hd i) ((mul_height_ratio_le (z i).y b.1 b.2).trans (hy i))
       refine m _ l a o ?_
-      simpa only [e, map_div₀, Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ kappa, Function.comp_apply] using r
+      simpa only [e, map_div₀, Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ hKappa, Function.comp_apply] using r
   obtain ⟨r, hr⟩ := Function.ne_iff.1 (trivialAbelianVariety_ne_zero (z b).siegelProof (even_iff_two_dvd.2 (.trans (by decide) hNormOne10)) M₀ 0)
   replace hr : thetaNullValue M (z b).Ω r ≠ 0 := fun q => hr (by
     rw [theta_const_eq_translate (z b).siegelProof, translateWitt, zero_add, show thetaChar _ _ = 0 from q, mul_zero, Pi.zero_apply])
@@ -137,8 +137,8 @@ theorem effective_bound_of_theta_height_data {M : ℕ → ℕ} {C : ℕ → ℕ 
   obtain ⟨Ω, f, k⟩ := p n _ M₀ hNormOne10 K A σ U t u hK hA good x
   refine ⟨Ω, f, fun j q => q.power2.polarization_bound_of_theta_heights M₀ hNormOne10 (level _) ((r (n, _)).ge.trans
     (le_sum_map_range (fun g => R (n, g)) (by gcongr))) fun V s => ?_⟩
-  obtain ⟨L, _, z, rfl, deg, additional_joint_input_proof⟩ := k V s
-  rw [← e] at deg additional_joint_input_proof
+  obtain ⟨L, _, z, rfl, deg, hz⟩ := k V s
+  rw [← e] at deg hz
   have : 0 ≤ Real.log |(discr L : ℝ)| := (Real.log_intCast_nonneg _).trans_eq (Real.log_abs _).symm
   refine ⟨L, ‹_›, z, rfl, (deg.trans (by nlinarith)).trans (Nat.lt_pow_self (by decide)).le,
     mul_height_le_three_pow_of_log_height ((θ L z).trans ?_)⟩

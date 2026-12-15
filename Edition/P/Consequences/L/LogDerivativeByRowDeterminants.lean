@@ -46,17 +46,17 @@ theorem log_deriv_mem_of_det_ratios {K : Type} [Field K] [CharZero K] {n g : ℕ
     (hDetUpdate3 : ∀ J : Fin n → Fin g,
       (Matrix.of (Fin.cons (fun i => D i s / s) fun i => w (J i) :
         Fin (n + 1) → Fin (n + 1) → K)).det / f ∈ A)
-    (O : ValuationSubring K) (hInO : ∀ a ∈ A, a ∈ O) (δ : Derivation ℚ K K)
+    (O : ValuationSubring K) (hAMem21 : ∀ a ∈ A, a ∈ O) (δ : Derivation ℚ K K)
     (hδ : ∀ a ∈ A, δ a ∈ O) (I : Fin (n + 1) → Fin g)
     (hI : (Matrix.of fun i => w (I i)).det / f ≠ 0)
-    (hValuationAux11 : ((Matrix.of fun i => w (I i)).det / f)⁻¹ ∈ O) : δ s / s ∈ O := by
+    (hDetInvMem : ((Matrix.of fun i => w (I i)).det / f)⁻¹ ∈ O) : δ s / s ∈ O := by
   set M : Matrix (Fin (n + 1)) (Fin (n + 1)) K := Matrix.of fun i => w (I i)
-  have hDetAux4 : M.det ≠ 0 := fun h => hI (by rw [h, zero_div])
+  have hDetNeZero : M.det ≠ 0 := fun h => hI (by rw [h, zero_div])
   have hf : f ≠ 0 := fun h => hI (by rw [h, div_zero])
   set σ : Fin (n + 1) → K := fun i => D i s / s
   have hc : ∀ j, (M.updateRow j σ).det / M.det ∈ O := by
     intro j
-    have hIndexJ := hInO _ (hDetUpdate3 fun k => I (j.succAbove k))
+    have hMinorAux := hAMem21 _ (hDetUpdate3 fun k => I (j.succAbove k))
     rw [det_update_row_eq_signed_cons]
     have key : ((Equiv.Perm.sign j.cycleRange : ℤ) : K) *
         (Matrix.of (Fin.cons σ fun k => M (j.succAbove k) :
@@ -68,9 +68,9 @@ theorem log_deriv_mem_of_det_ratios {K : Type} [Field K] [CharZero K] {n g : ℕ
       field_simp
       rfl
     rw [key]
-    exact mul_mem (mul_mem (intCast_mem O _) hIndexJ) hValuationAux11
+    exact mul_mem (mul_mem (intCast_mem O _) hMinorAux) hDetInvMem
   set r := D.repr δ
-  have hDeltaLe2 : ∀ u, δ u = ∑ i, r i * D i u := by
+  have hDerivCombo : ∀ u, δ u = ∑ i, r i * D i u := by
     intro u
     have h := congrFun (congrArg Derivation.coeFnAddMonoidHom (D.sum_repr δ)) u
     rw [map_sum, Derivation.coeFnAddMonoidHom_apply, Finset.sum_apply] at h
@@ -83,17 +83,17 @@ theorem log_deriv_mem_of_det_ratios {K : Type} [Field K] [CharZero K] {n g : ℕ
     induction hz using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨u, hu, rfl⟩ := hx
-      rw [hφ, ← hDeltaLe2]
+      rw [hφ, ← hDerivCombo]
       exact hδ u hu
     | zero => simp
     | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
     | smul a x _ hx =>
       rw [show a • x = (a : K) • x from rfl, map_smul, smul_eq_mul]
-      exact mul_mem (hInO _ a.2) hx
+      exact mul_mem (hAMem21 _ a.2) hx
   have hs : δ s / s = φ σ := by
-    rw [hφ, hDeltaLe2, Finset.sum_div]
+    rw [hφ, hDerivCombo, Finset.sum_div]
     simp [σ, mul_div_assoc]
-  rw [hs, eq_sum_det_update_row_smul M hDetAux4 σ, map_sum]
+  rw [hs, eq_sum_det_update_row_smul M hDetNeZero σ, map_sum]
   refine sum_mem fun j _ => ?_
   rw [map_smul, smul_eq_mul]
   exact mul_mem (hc j) (hφw _ (hw (I j)))

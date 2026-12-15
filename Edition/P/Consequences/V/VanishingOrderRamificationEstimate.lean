@@ -53,10 +53,10 @@ theorem relative_ramification_bound {L M M' : Type} [Field L] [NumberField L] [F
     [Algebra M M'] (ι : L →+* ℂ) {p : ℕ} [Fact p.Prime] (hp : 10 ^ 40 ≤ p) (τ : Fin 2 → ℍ) (j : Fin 2 → L) (ξ : Fin 2 → Fin 3 → (Fin 2 → ZMod p) → L)
     (hτ : ∀ i, ι (j i) = modularJ (τ i) ∧ j i ≠ 0 ∧ j i ≠ 1728 ∧ ∀ k v, ι (ξ i k v) = frickeFunction k p v (τ i))
     {κ : M →+* ℂ} {ζ : M} (hζ : IsPrimitiveRoot ζ p)
-    (hKappaComp : κ.comp (algebraMap L M) = ι) {W : WeierstrassCurve L} (hΔ : W.Δ ≠ 0)
-    (P : CompatibleTorsionBasis L M W p κ ζ) (hJInv : jInv2 W = j 0) (γ₀ : SL(2, ℤ)) (hTauHalf : P.τ = γ₀ • τ 0)
+    (hComp41 : κ.comp (algebraMap L M) = ι) {W : WeierstrassCurve L} (hΔ : W.Δ ≠ 0)
+    (P : CompatibleTorsionBasis L M W p κ ζ) (hJEq11 : jInv2 W = j 0) (γ₀ : SL(2, ℤ)) (hDetNe65 : P.τ = γ₀ • τ 0)
     (κ' : M' →+* ℂ) (hκ' : κ'.comp (algebraMap M M') = κ)
-    (hSpecialJSpec : ∀ c : ℕ, c = 0 ∨ c = 1728 → ContainsEllipticModularValues κ'.fieldRange p c)
+    (hModular6 : ∀ c : ℕ, c = 0 ∨ c = 1728 → ContainsEllipticModularValues κ'.fieldRange p c)
     {t : ZMod p} {N A r : ℕ}
     {b : Fin r → ℍ → ℂ} {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}
     {m : Matrix (Fin 2) (Fin 2) (ZMod p) → Fin r → Fin r → cyclotomicIntegers p}
@@ -65,9 +65,9 @@ theorem relative_ramification_bound {L M M' : Type} [Field L] [NumberField L] [F
       AnalyticAt ℂ (fun z => R ψ' (τ 0) (ofComplex z)) (τ 1) ∧
         (e : ℕ∞) ≤ analyticOrderAt (fun z => R ψ' (τ 0) (ofComplex z)) (τ 1))
     (H : ℂ → ℂ) (hH : AnalyticAt ℂ H (τ 1))
-    (hBalance : ∀ᶠ z in nhds ((τ 1 : ℍ) : ℂ),
+    (hLocalForm2 : ∀ᶠ z in nhds ((τ 1 : ℍ) : ℂ),
       R ψ (τ 0) (ofComplex z) = (modularJ (ofComplex z) - modularJ (τ 1)) ^ e * H z)
-    (ρ : M') (hρ : κ' ρ = H (τ 1)) (hRhoPos : ρ ≠ 0) (w : HeightOneSpectrum (𝓞 L)) (w'' : HeightOneSpectrum (𝓞 M))
+    (ρ : M') (hρ : κ' ρ = H (τ 1)) (hRhoNonneg22 : ρ ≠ 0) (w : HeightOneSpectrum (𝓞 L)) (w'' : HeightOneSpectrum (𝓞 M))
     (w' : HeightOneSpectrum (𝓞 M')) (h₁ : LiesAbovePrime2 w' w'') (h₂ : LiesAbovePrime2 w'' w) (g : ℝ)
     (hw : projectiveVanishingOrder w (6 * p : L) = 0 ∧ 0 ≤ projectiveVanishingOrder w (j 0) ∧ 0 < g ∧ g ≤ projectiveVanishingOrder w (j 0 - j 1) ∧
       (∀ c : L, c = 0 ∨ c = 1728 → 0 < projectiveVanishingOrder w (j 0 - c) → g ≤ projectiveVanishingOrder w (j 0 - c)) ∧
@@ -75,15 +75,15 @@ theorem relative_ramification_bound {L M M' : Type} [Field L] [NumberField L] [F
         ∀ k v, v ≠ 0 → w.valuation L (ξ 1 k (S.mulVec v) - ξ 0 k v) < 1) :
     ((relativeRamificationIndex (F := M) w' * relativeRamificationIndex (F := L) w'' : ℕ) : ℝ) * ⌈g⌉₊ *
       ((N * ⌊(p : ℝ) ^ (1 / 4 : ℝ)⌋₊ : ℝ) / 3 - e) ≤ projectiveVanishingOrder w' ρ := by
-  obtain ⟨hOrderWSixP, hOrderJNonneg, hg, hGMul, hSign5, S, hS, hStepError, hXi9⟩ := hw
+  obtain ⟨hOrderWSixP, hOrderJNonneg, hg, hGMul, hBotMem, S, hS, hTraceHeight, hXi⟩ := hw
   subst hκ'
-  subst hKappaComp
+  subst hComp41
   set K := κ'.fieldRange with hKDef
-  obtain ⟨v', hLimit4, hv'⟩ := exists_normalized_extension_valuation κ' w'' w' h₁
+  obtain ⟨v', hvSpec, hv'⟩ := exists_normalized_extension_valuation κ' w'' w' h₁
   let f : L →+* K := κ'.rangeRestrictField.comp ((algebraMap M M').comp (algebraMap L M))
   have hfe : ∀ (x : L) (y : ℂ) (hy : y ∈ K), (κ'.comp (algebraMap M M')).comp (algebraMap L M) x = y →
       (⟨y, hy⟩ : K) = f x := fun x y hy h => Subtype.ext h.symm
-  have hImage14 : ∀ y : ℂ, ∀ x : L, (κ'.comp (algebraMap M M')).comp (algebraMap L M) x = y → y ∈ K :=
+  have hMemK : ∀ y : ℂ, ∀ x : L, (κ'.comp (algebraMap M M')).comp (algebraMap L M) x = y → y ∈ K :=
     fun y x h => h ▸ ⟨algebraMap M M' (algebraMap L M x), rfl⟩
   set e₂ := relativeRamificationIndex (F := L) w'' with heTwoDef
   set e₁ := relativeRamificationIndex (F := M) w' with heOneDef
@@ -91,7 +91,7 @@ theorem relative_ramification_bound {L M M' : Type} [Field L] [NumberField L] [F
   have he₁ : 0 < e₁ := w'.asIdeal.ramificationIdx_pos (𝓞 M)
   have hvf : ∀ x : L, x ≠ 0 → v' (f x) = (2 : ℝ≥0) ^ (-((e₂ : ℝ) * projectiveVanishingOrder w x)) := by
     intro x hx
-    have h := hLimit4 (algebraMap L M x) ((_root_.map_ne_zero _).2 hx)
+    have h := hvSpec (algebraMap L M x) ((_root_.map_ne_zero _).2 hx)
     rw [vanishing_order_algebraMap_eq_mul_ramification h₂] at h
     refine h.trans ?_
     rw [← NNReal.rpow_intCast]
@@ -122,15 +122,15 @@ theorem relative_ramification_bound {L M M' : Type} [Field L] [NumberField L] [F
     exact Int.lt_add_one_iff.1 (by exact_mod_cast h2)
   set ε : ℝ≥0 := (2 : ℝ≥0) ^ (-((e₂ : ℝ) * ⌈g⌉₊)) with hEpsDef
   have hε : 0 < ε := NNReal.rpow_pos two_pos
-  have hLeOne : ε ≤ 1 := by
+  have hEpsLe : ε ≤ 1 := by
     rw [hEpsDef, ← NNReal.rpow_zero 2]
     apply NNReal.rpow_le_rpow_of_exponent_le one_le_two
     have : (0 : ℝ) ≤ (e₂ : ℝ) * ⌈g⌉₊ := by positivity
     linarith
-  have hjZero : modularJ (τ 0) ∈ K := hImage14 _ _ (hτ 0).1
-  have hj₁ : modularJ (τ 1) ∈ K := hImage14 _ _ (hτ 1).1
-  have hGen2 : ∀ k a, frickeFunction k p a (τ 0) ∈ K := fun k a => hImage14 _ _ ((hτ 0).2.2.2 k a)
-  have hMemTarget2 : ∀ k a, frickeFunction k p a (τ 1) ∈ K := fun k a => hImage14 _ _ ((hτ 1).2.2.2 k a)
+  have hj0Mem : modularJ (τ 0) ∈ K := hMemK _ _ (hτ 0).1
+  have hj₁ : modularJ (τ 1) ∈ K := hMemK _ _ (hτ 1).1
+  have hFricke0Mem : ∀ k a, frickeFunction k p a (τ 0) ∈ K := fun k a => hMemK _ _ ((hτ 0).2.2.2 k a)
+  have hFricke1Mem : ∀ k a, frickeFunction k p a (τ 1) ∈ K := fun k a => hMemK _ _ ((hτ 1).2.2.2 k a)
   have hHK : H (τ 1) ∈ K := hρ ▸ ⟨ρ, rfl⟩
   have hinj := ((κ'.comp (algebraMap M M')).comp (algebraMap L M)).injective
   have h0 : modularJ (τ 1) ≠ 0 := by
@@ -142,11 +142,11 @@ theorem relative_ramification_bound {L M M' : Type} [Field L] [NumberField L] [F
     apply (hτ 1).2.2.1
     apply hinj
     rw [h, map_ofNat]
-  have hMatch : ∀ k a, a ≠ 0 → v' (⟨_, hMemTarget2 k (S.mulVec a)⟩ - ⟨_, hGen2 k a⟩) < 1 := by
+  have hFrickeClose : ∀ k a, a ≠ 0 → v' (⟨_, hFricke1Mem k (S.mulVec a)⟩ - ⟨_, hFricke0Mem k a⟩) < 1 := by
     intro k a ha
     rw [hfe _ _ _ ((hτ 1).2.2.2 k _), hfe _ _ _ ((hτ 0).2.2.2 k a), ← map_sub]
-    exact hMapLtOne _ (hXi9 k a ha)
-  have hApprox2 : v' (⟨_, hj₁⟩ - ⟨_, hjZero⟩) ≤ ε := by
+    exact hMapLtOne _ (hXi k a ha)
+  have hJClose : v' (⟨_, hj₁⟩ - ⟨_, hj0Mem⟩) ≤ ε := by
     rw [hfe _ _ _ (hτ 1).1, hfe _ _ _ (hτ 0).1, ← map_sub]
     apply hOrderLeMap
     rw [← neg_sub, projective_vanishing_order_neg]
@@ -155,79 +155,79 @@ theorem relative_ramification_bound {L M M' : Type} [Field L] [NumberField L] [F
     have hell : ∀ c : ℕ, (c = 0 ∨ c = 1728) → 0 < projectiveVanishingOrder w (j 0 - c) →
         v' ⟨H (τ 1), hHK⟩ ≤ ε ^ ((N * ⌊(p : ℝ) ^ (1 / 4 : ℝ)⌋₊ : ℝ) / 3 - e) := by
       intro c hc hpos
-      have hcLarge : (c : L) = 0 ∨ (c : L) = 1728 := by
+      have hCCases : (c : L) = 0 ∨ (c : L) = 1728 := by
         rcases hc with rfl | rfl
         · simp
         · right; norm_num
       have hjc : w.valuation L (jInv2 W - c) < 1 := by
-        rw [hJInv]
+        rw [hJEq11]
         exact valuation_lt_one_of_order_pos hpos
-      have hjZeroClose : v' (⟨_, hjZero⟩ - (c : K)) ≤ ε := by
+      have hjZeroClose : v' (⟨_, hj0Mem⟩ - (c : K)) ≤ ε := by
         rw [hfe _ _ _ (hτ 0).1, ← map_natCast f c, ← map_sub]
-        exact hOrderLeMap _ _ (hceil _ (hSign5 _ hcLarge hpos))
+        exact hOrderLeMap _ _ (hceil _ (hBotMem _ hCCases hpos))
       have hjOneClose : v' (⟨_, hj₁⟩ - (c : K)) ≤ ε := by
-        have : (⟨_, hj₁⟩ - (c : K) : K) = (⟨_, hj₁⟩ - ⟨_, hjZero⟩) + (⟨_, hjZero⟩ - (c : K)) := by ring
+        have : (⟨_, hj₁⟩ - (c : K) : K) = (⟨_, hj₁⟩ - ⟨_, hj0Mem⟩) + (⟨_, hj0Mem⟩ - (c : K)) := by ring
         rw [this]
-        exact v'.map_add_le hApprox2 hjZeroClose
+        exact v'.map_add_le hJClose hjZeroClose
       exact special_j_normalized_valuation_le hp hζ hΔ P h₂ hOrderWSixP hc hjc K
-        (fun x => ⟨algebraMap M M' x, rfl⟩) v' hLimit4 (hSpecialJSpec c hc) hR ψ S hψ hS hStepError (τ 0) (τ 1) γ₀
-        hTauHalf hjZero hj₁ h0 h1728 hGen2 hMemTarget2 hMatch ε hε hLeOne hjZeroClose hjOneClose e hle H hH.continuousAt hBalance hHK
+        (fun x => ⟨algebraMap M M' x, rfl⟩) v' hvSpec (hModular6 c hc) hR ψ S hψ hS hTraceHeight (τ 0) (τ 1) γ₀
+        hDetNe65 hj0Mem hj₁ h0 h1728 hFricke0Mem hFricke1Mem hFrickeClose ε hε hEpsLe hjZeroClose hjOneClose e hle H hH.continuousAt hLocalForm2 hHK
     by_cases hc0 : 0 < projectiveVanishingOrder w (j 0 - ((0 : ℕ) : L))
     · exact hell 0 (Or.inl rfl) hc0
     by_cases hc1 : 0 < projectiveVanishingOrder w (j 0 - ((1728 : ℕ) : L))
     · exact hell 1728 (Or.inr rfl) hc1
     simp only [Nat.cast_zero, sub_zero, not_lt] at hc0
-    have hVanish28 : projectiveVanishingOrder w (j 0) = 0 := le_antisymm hc0 hOrderJNonneg
-    have hu : v' ⟨_, hjZero⟩ = 1 := by
-      rw [hfe _ _ _ (hτ 0).1, hvf _ (hτ 0).2.1, hVanish28]
+    have hOrderJZero : projectiveVanishingOrder w (j 0) = 0 := le_antisymm hc0 hOrderJNonneg
+    have hu : v' ⟨_, hj0Mem⟩ = 1 := by
+      rw [hfe _ _ _ (hτ 0).1, hvf _ (hτ 0).2.1, hOrderJZero]
       simp
-    have hu' : v' (⟨_, hjZero⟩ - 1728) = 1 := by
-      have hNonzero : j 0 - 1728 ≠ 0 := sub_ne_zero.2 (hτ 0).2.2.1
-      have hf : (⟨_, hjZero⟩ - 1728 : K) = f (j 0 - 1728) := by
+    have hu' : v' (⟨_, hj0Mem⟩ - 1728) = 1 := by
+      have hJSubNe : j 0 - 1728 ≠ 0 := sub_ne_zero.2 (hτ 0).2.2.1
+      have hf : (⟨_, hj0Mem⟩ - 1728 : K) = f (j 0 - 1728) := by
         rw [hfe _ _ _ (hτ 0).1, map_sub, map_ofNat]
       apply le_antisymm
       · rw [sub_eq_add_neg]
         apply v'.map_add_le (le_of_eq hu)
         rw [Valuation.map_neg]
         exact_mod_cast valuation_nat_cast_le_one v' 1728
-      · rw [hf, hvf _ hNonzero, ← NNReal.rpow_zero 2]
+      · rw [hf, hvf _ hJSubNe, ← NNReal.rpow_zero 2]
         apply NNReal.rpow_le_rpow_of_exponent_le one_le_two
         have : (projectiveVanishingOrder w (j 0 - 1728) : ℝ) ≤ 0 := by exact_mod_cast (not_lt.1 (by exact_mod_cast hc1))
         have : (0 : ℝ) ≤ e₂ := Nat.cast_nonneg _
         nlinarith
-    have hSixP : v' ((6 * p : ℕ) : K) = 1 := by
-      have h6 : (6 * p : L) ≠ 0 := by
+    have hValSixP : v' ((6 * p : ℕ) : K) = 1 := by
+      have hSixPNe : (6 * p : L) ≠ 0 := by
         have : ((6 * p : ℕ) : L) ≠ 0 := Nat.cast_ne_zero.2 (by have := (Fact.out : p.Prime).pos; omega)
         exact_mod_cast this
       have : ((6 * p : ℕ) : K) = f (6 * p : L) := by rw [← map_natCast f]; push_cast; rfl
-      rw [this, hvf _ h6, hOrderWSixP]
+      rw [this, hvf _ hSixPNe, hOrderWSixP]
       simp
     have hcyc : ∀ x ∈ cyclotomicIntegers p, x ∈ K := by
       have hle : cyclotomicIntegers p ≤ K.toSubring := by
         rw [cyclotomicIntegers, Subring.closure_le, Set.singleton_subset_iff]
         have hprim : IsPrimitiveRoot ((κ'.comp (algebraMap M M')) ζ) p :=
           hζ.map_of_injective (κ'.comp (algebraMap M M')).injective
-        have hPowBound8 : ((ZMod.stdAddChar (1 : ZMod p) : ℂ)) ^ p = 1 := by
+        have hCharPow : ((ZMod.stdAddChar (1 : ZMod p) : ℂ)) ^ p = 1 := by
           rw [← AddChar.map_nsmul_eq_pow]
           simp
-        obtain ⟨i, -, hi⟩ := hprim.eq_pow_of_pow_eq_one hPowBound8
+        obtain ⟨i, -, hi⟩ := hprim.eq_pow_of_pow_eq_one hCharPow
         rw [← hi]
         exact pow_mem (⟨algebraMap M M' ζ, rfl⟩ : (κ'.comp (algebraMap M M')) ζ ∈ K) i
       exact fun x hx => hle hx
-    have hgen := valuation_leading_factor_le hp K v' hcyc hSixP hR ψ S hψ hS hStepError (τ 0) (τ 1)
-      hjZero hj₁ h0 h1728 hu hu' hGen2 hMemTarget2 (hMatch 0) ε hε hLeOne hApprox2 e hle H hH.continuousAt hBalance hHK
-    refine hgen.trans (NNReal.rpow_le_rpow_of_exponent_ge hε hLeOne ?_)
+    have hgen := valuation_leading_factor_le hp K v' hcyc hValSixP hR ψ S hψ hS hTraceHeight (τ 0) (τ 1)
+      hj0Mem hj₁ h0 h1728 hu hu' hFricke0Mem hFricke1Mem (hFrickeClose 0) ε hε hEpsLe hJClose e hle H hH.continuousAt hLocalForm2 hHK
+    refine hgen.trans (NNReal.rpow_le_rpow_of_exponent_ge hε hEpsLe ?_)
     have : (0 : ℝ) ≤ (N * ⌊(p : ℝ) ^ (1 / 4 : ℝ)⌋₊ : ℝ) := by positivity
     linarith
-  have hCompactSupport : (⟨H (τ 1), hHK⟩ : K) = ⟨κ' ρ, ρ, rfl⟩ := Subtype.ext hρ.symm
-  rw [hCompactSupport, hv' ρ hRhoPos, hEpsDef, ← NNReal.rpow_mul] at hbound
+  have hHEq : (⟨H (τ 1), hHK⟩ : K) = ⟨κ' ρ, ρ, rfl⟩ := Subtype.ext hρ.symm
+  rw [hHEq, hv' ρ hRhoNonneg22, hEpsDef, ← NNReal.rpow_mul] at hbound
   set x : ℝ := (N * ⌊(p : ℝ) ^ (1 / 4 : ℝ)⌋₊ : ℝ) / 3 - e
   have heOnePos : (0 : ℝ) < e₁ := by exact_mod_cast he₁
-  have hExp : -(projectiveVanishingOrder w' ρ : ℝ) / e₁ ≤ -((e₂ : ℝ) * ⌈g⌉₊) * x := by
+  have hOrderLe : -(projectiveVanishingOrder w' ρ : ℝ) / e₁ ≤ -((e₂ : ℝ) * ⌈g⌉₊) * x := by
     by_contra hlt
     push Not at hlt
     exact absurd hbound (not_le.2 (NNReal.rpow_lt_rpow_of_exponent_lt one_lt_two hlt))
-  rw [div_le_iff₀ heOnePos] at hExp
+  rw [div_le_iff₀ heOnePos] at hOrderLe
   push_cast
   nlinarith
 

@@ -35,10 +35,10 @@ private theorem span_mul_eq_inf_of_prime {R : Type*} [CommRing R] {a b : R}
     exact Ideal.mem_span_singleton.mpr ⟨a, mul_comm a b⟩
   · intro z hz
     rw [Submodule.mem_inf] at hz
-    obtain ⟨hLt, hz2⟩ := hz
+    obtain ⟨hzMemLeft, hz2⟩ := hz
     obtain ⟨v, rfl⟩ := Ideal.mem_span_singleton.mp hz2
-    have hWitness : v ∈ Ideal.span ({a} : Set R) := (hpa.mem_or_mem hLt).resolve_left hb
-    obtain ⟨w, rfl⟩ := Ideal.mem_span_singleton.mp hWitness
+    have hvMemSpan : v ∈ Ideal.span ({a} : Set R) := (hpa.mem_or_mem hzMemLeft).resolve_left hb
+    obtain ⟨w, rfl⟩ := Ideal.mem_span_singleton.mp hvMemSpan
     exact Ideal.mem_span_singleton.mpr ⟨w, by ring⟩
 
 theorem span_prod_eq_infi_spans {R : Type*} [CommRing R] {ι : Type*} [DecidableEq ι]
@@ -94,12 +94,12 @@ theorem map_eq_of_localization_map_eq {R S T : Type*} [CommRing R] [CommRing S]
     RingHom.ext fun r => by
       show (IsLocalization.algEquiv M S T) (algebraMap R S r) = algebraMap R T r
       exact (IsLocalization.algEquiv M S T).commutes r
-  have hMapEq12 : ∀ K : Ideal R, Ideal.map (algebraMap R T) K =
+  have hMapIdeal : ∀ K : Ideal R, Ideal.map (algebraMap R T) K =
       Ideal.map ((IsLocalization.algEquiv M S T).toAlgHom.toRingHom)
         (Ideal.map (algebraMap R S) K) := by
     intro K
     rw [Ideal.map_map, he]
-  rw [hMapEq12, hMapEq12, h]
+  rw [hMapIdeal, hMapIdeal, h]
 
 end IsLocalization
 
@@ -132,17 +132,17 @@ theorem residue_tmul_d_mul_of_mem_maximal (k : Type*) [CommRing k] (A : Type*) [
     (1 : IsLocalRing.ResidueField A) ⊗ₜ[A] KaehlerDifferential.D k A (x * c) =
       IsLocalRing.residue A c •
         ((1 : IsLocalRing.ResidueField A) ⊗ₜ[A] KaehlerDifferential.D k A x) := by
-  have hOff2 : ∀ a : A, a • (1 : IsLocalRing.ResidueField A) = IsLocalRing.residue A a := by
+  have hSmulOne : ∀ a : A, a • (1 : IsLocalRing.ResidueField A) = IsLocalRing.residue A a := by
     intro a
     rw [Algebra.smul_def, mul_one, IsLocalRing.ResidueField.algebraMap_eq]
   have hx0 : IsLocalRing.residue A x = 0 := by
     rw [IsLocalRing.residue_eq_zero_iff]
     exact hx
-  have hStep17 : IsLocalRing.residue A c •
+  have hResidueSmul : IsLocalRing.residue A c •
         ((1 : IsLocalRing.ResidueField A) ⊗ₜ[A] KaehlerDifferential.D k A x)
       = (IsLocalRing.residue A c * 1) ⊗ₜ[A] KaehlerDifferential.D k A x := rfl
   rw [Derivation.leibniz, TensorProduct.tmul_add, ← TensorProduct.smul_tmul,
-    ← TensorProduct.smul_tmul, hOff2, hOff2, hx0, TensorProduct.zero_tmul, zero_add, hStep17,
+    ← TensorProduct.smul_tmul, hSmulOne, hSmulOne, hx0, TensorProduct.zero_tmul, zero_add, hResidueSmul,
     mul_one]
 
 end KaehlerDifferential

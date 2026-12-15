@@ -8,7 +8,7 @@ import P.Vojta.W.WittHenselLiftAndHomogeneousClearing
 section
 
 noncomputable section
-namespace ArithmeticCore.V.AuxiliaryTower
+namespace ArithmeticCore.V.Finite2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module StatementData
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 
@@ -18,7 +18,7 @@ def StageSizeCondition {γ Φ B : Type} {s : ℕ} (𝓜 : ImportedModel γ s Φ 
     ∃ Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin s => n, Q ≠ 0 ∧ Q ∈ weightAtMost p _ _ 1 k ∧
       ∀ κ ∈ 𝒞, ∃ R, R ∈ weightAtMost p _ _ 1 k ∧ κ.CoordDual 𝓜 l D p n c Q R
 
-end ArithmeticCore.V.AuxiliaryTower
+end ArithmeticCore.V.Finite2
 
 end
 
@@ -27,7 +27,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.V.AuxiliaryTower
+namespace ArithmeticCore.V.Finite2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module StatementData Height
 
 theorem finite_support_selected_finite_place_log {F φ : Type} [Field F] [NumberField F] [Finite φ] (x : φ → F)
@@ -46,7 +46,7 @@ theorem negative_local_log_sum_pow_mul_pow {F φ : Type} [Field F] [NumberField 
     negLogPlaceSum (fun f => x f ^ m * y f ^ k) a b = m * negLogPlaceSum x a b + k * negLogPlaceSum y a b := by
   have key : ∀ r t : ℝ, r ≠ 0 → t ≠ 0 → Real.log (r ^ m * t ^ k) =
       m * Real.log r + k * Real.log t :=
-    fun r t hr hPos12 => by rw [Real.log_mul (pow_ne_zero _ hr) (pow_ne_zero _ hPos12), Real.log_pow,
+    fun r t hr htNeZero => by rw [Real.log_mul (pow_ne_zero _ hr) (pow_ne_zero _ htNeZero), Real.log_pow,
                                Real.log_pow]
   have e1 : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (x (a v) ^ m * y (a v) ^ k)) =
       m * ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (x (a v))) +
@@ -85,7 +85,7 @@ theorem selected_local_log_sum_le_sum_log_height (sizes : selectedPlaceHeightBou
   · exact Finset.sum_le_sum fun w _ => mul_le_mul_of_nonneg_left (hLogLe _) (Nat.cast_nonneg _)
   · exact finsum_le_finsum (finite_support_selected_finite_place_log v hWitness b) hfin fun w => hLogLe _
 
-end ArithmeticCore.V.AuxiliaryTower
+end ArithmeticCore.V.Finite2
 
 end
 

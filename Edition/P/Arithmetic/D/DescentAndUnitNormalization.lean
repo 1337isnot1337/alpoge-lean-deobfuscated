@@ -42,10 +42,10 @@ private theorem projection_aeval_mul {π : k →ₗ[F] F} {ρ : L →ₗ[K] K}
     (hρ : ∀ c : k, ρ (algebraMap k L c) = algebraMap F K (π c)) (p : k[X]) (q : F[X])
     (hq : ∀ i, q.coeff i = π (p.coeff i)) (x u : K) :
     ρ (aeval (algebraMap K L x) p * algebraMap K L u) = aeval x q * u := by
-  have hdeg : q.natDegree < p.natDegree + 1 := by
+  have hDegLt : q.natDegree < p.natDegree + 1 := by
     refine Nat.lt_succ_of_le (natDegree_le_iff_coeff_eq_zero.mpr fun N hN => ?_)
     rw [hq, coeff_eq_zero_of_natDegree_lt hN, map_zero]
-  rw [aeval_eq_sum_range' (Nat.lt_succ_self _), aeval_eq_sum_range' hdeg, Finset.sum_mul, Finset.sum_mul,
+  rw [aeval_eq_sum_range' (Nat.lt_succ_self _), aeval_eq_sum_range' hDegLt, Finset.sum_mul, Finset.sum_mul,
     map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [hq, Algebra.smul_def, Algebra.smul_def, mul_assoc, mul_assoc, ← map_pow, ← map_mul, mul_comm,
@@ -55,21 +55,21 @@ variable (F) in
 theorem IsFrame2.exists_denominator_mul_eq_sum [hasGraphSizeBound k L] (h : R.IsFrame2 (algebraMap K L x) fun j => algebraMap K L (y j))
     (f : K) : ∃ (B : F[X]) (c : ι → F[X]), B ≠ 0 ∧ aeval x B * f = ∑ j, aeval x (c j) * y j := by
   classical
-  set hxPowPos := algebraMap K L x
-  have hmem : algebraMap K L f ∈ Submodule.span k⟮hxPowPos⟯ (Set.range fun j => algebraMap K L (y j)) := by
+  set xL := algebraMap K L x
+  have hmem : algebraMap K L f ∈ Submodule.span k⟮xL⟯ (Set.range fun j => algebraMap K L (y j)) := by
     rw [h.span_eq_top3]
     trivial
   obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp hmem
-  have hRatioBound : ∀ j, ∃ r s : k[X], s ≠ 0 ∧ aeval hxPowPos s * (a j : L) = aeval hxPowPos r := by
+  have hRatRep : ∀ j, ∃ r s : k[X], s ≠ 0 ∧ aeval xL s * (a j : L) = aeval xL r := by
     intro j
     obtain ⟨r, s, hrs⟩ := (mem_adjoin_simple_iff k _).mp (a j).2
-    by_cases hs : aeval hxPowPos s = 0
+    by_cases hs : aeval xL s = 0
     · exact ⟨0, 1, one_ne_zero, by simp [hrs, hs]⟩
     · exact ⟨r, s, fun h0 => hs (by rw [h0, map_zero]), by rw [hrs, mul_div_cancel₀ _ hs]⟩
-  choose r s hs hrs using hRatioBound
+  choose r s hs hrs using hRatRep
   have hB0 : (∏ j, s j) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun j _ => hs j
-  have e0 : aeval hxPowPos (∏ j, s j) * algebraMap K L f =
-      ∑ j, aeval hxPowPos (r j * ∏ i ∈ Finset.univ.erase j, s i) * algebraMap K L (y j) := by
+  have e0 : aeval xL (∏ j, s j) * algebraMap K L f =
+      ∑ j, aeval xL (r j * ∏ i ∈ Finset.univ.erase j, s i) * algebraMap K L (y j) := by
     rw [← ha, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Algebra.smul_def, IntermediateField.algebraMap_apply, ← Finset.mul_prod_erase _ s (Finset.mem_univ j),
@@ -77,17 +77,17 @@ theorem IsFrame2.exists_denominator_mul_eq_sum [hasGraphSizeBound k L] (h : R.Is
     ring
   set b := (∏ j, s j).leadingCoeff
   have hb : b ≠ 0 := leadingCoeff_ne_zero.mpr hB0
-  have e1 : aeval hxPowPos (C b⁻¹ * ∏ j, s j) * algebraMap K L f =
-      ∑ j, aeval hxPowPos (C b⁻¹ * (r j * ∏ i ∈ Finset.univ.erase j, s i)) * algebraMap K L (y j) := by
-    simp only [map_mul (aeval hxPowPos) (C b⁻¹), aeval_C, mul_assoc, e0, Finset.mul_sum]
+  have e1 : aeval xL (C b⁻¹ * ∏ j, s j) * algebraMap K L f =
+      ∑ j, aeval xL (C b⁻¹ * (r j * ∏ i ∈ Finset.univ.erase j, s i)) * algebraMap K L (y j) := by
+    simp only [map_mul (aeval xL) (C b⁻¹), aeval_C, mul_assoc, e0, Finset.mul_sum]
   have h1 : (C b⁻¹ * ∏ j, s j).coeff (∏ j, s j).natDegree = 1 := by
     rw [coeff_C_mul, ← leadingCoeff, inv_mul_cancel₀ hb]
-  obtain ⟨π, ρ, hPiValue, hρ⟩ := exists_compatible_linear_retractions F K k L
+  obtain ⟨π, ρ, hPi, hρ⟩ := exists_compatible_linear_retractions F K k L
   obtain ⟨B, hB⟩ := exists_poly_coeff_eq_linear_map π (C b⁻¹ * ∏ j, s j)
   choose c hc using fun j => exists_poly_coeff_eq_linear_map π (C b⁻¹ * (r j * ∏ i ∈ Finset.univ.erase j, s i))
   refine ⟨B, c, fun h0 => ?_, ?_⟩
   · have := hB (∏ j, s j).natDegree
-    rw [h0, coeff_zero, h1, hPiValue] at this
+    rw [h0, coeff_zero, h1, hPi] at this
     exact zero_ne_one this
   · have e2 := congrArg ρ e1
     rw [projection_aeval_mul hρ _ B hB x f, map_sum] at e2
@@ -127,21 +127,21 @@ theorem IsFrame2.exists_scalar_unit_valuation [hasGraphSizeBound k L]
     ∃ c : F, R.valuation4 (algebraMap K L (c • f)) = 1 := by
   classical
   obtain ⟨B, c, hB, e⟩ := h.exists_denominator_mul_eq_sum F f
-  have hStepError : Transcendental k (algebraMap K L x) := transcendental_of_residue_transcendental h.regular4.transcendental
+  have hTrans : Transcendental k (algebraMap K L x) := transcendental_of_residue_transcendental h.regular4.transcendental
   have e' : aeval (algebraMap K L x) (B.map (algebraMap F k)) * algebraMap K L f =
       ∑ j, aeval (algebraMap K L x) ((c j).map (algebraMap F k)) * algebraMap K L (y j) := by
     simpa only [aeval_map_algebraMap, aeval_algebraMap_apply, map_mul, map_sum] using
       congrArg (algebraMap K L) e
   have hB' : B.map (algebraMap F k) ≠ 0 := (Polynomial.map_ne_zero_iff (algebraMap F k).injective).mpr hB
-  have hBEstimate : aeval (algebraMap K L x) (B.map (algebraMap F k)) ≠ 0 :=
-    fun h0 => hB' (transcendental_iff.mp hStepError _ h0)
-  have hfAux2 : algebraMap K L f ≠ 0 := (_root_.map_ne_zero _).mpr hf
-  have hProdBound := mul_ne_zero hBEstimate hfAux2
-  have hNonzero : Nonempty ι := by
+  have hBNe : aeval (algebraMap K L x) (B.map (algebraMap F k)) ≠ 0 :=
+    fun h0 => hB' (transcendental_iff.mp hTrans _ h0)
+  have hfNe : algebraMap K L f ≠ 0 := (_root_.map_ne_zero _).mpr hf
+  have hProdNe := mul_ne_zero hBNe hfNe
+  have hNonempty : Nonempty ι := by
     by_contra hι
     rw [not_nonempty_iff] at hι
     rw [Finset.univ_eq_empty, Finset.sum_empty] at e'
-    exact hProdBound e'
+    exact hProdNe e'
   obtain ⟨-, i, hi⟩ := valuation_aeval_eq_max_coeff h.regular4.transcendental (B.map (algebraMap F k))
   obtain ⟨j, i', hj⟩ := h.exists_coeff_valuation_eq_sum fun j => (c j).map (algebraMap F k)
   have hj' : R.valuation4 (aeval (algebraMap K L x) (B.map (algebraMap F k)) * algebraMap K L f) =
@@ -154,7 +154,7 @@ theorem IsFrame2.exists_scalar_unit_valuation [hasGraphSizeBound k L]
     rw [← hi, ← map_mul, hj']
   have hd : R.valuation4 (algebraMap F L ((c j).coeff i')) ≠ 0 := by
     rw [← hj']
-    exact (Valuation.ne_zero_iff _).mpr hProdBound
+    exact (Valuation.ne_zero_iff _).mpr hProdNe
   refine ⟨B.coeff i / (c j).coeff i', ?_⟩
   rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, map_div₀, map_mul, map_div₀,
     div_mul_eq_mul_div, h1, div_self hd]

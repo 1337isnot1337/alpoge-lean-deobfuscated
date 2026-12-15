@@ -89,12 +89,12 @@ theorem bounded_polynomial_count_of_lift : finiteCountFromLift := by
     fun _ hq => Finset.mem_coe.mpr (coeff_table_mem_pi_finset hq)
   have hfin := Set.Finite.of_injOn hmaps (inj_on_bounded_coeff_table g) (Finset.finite_toSet _)
   refine ⟨hfin.toFinset, ?_, fun q hq => hfin.mem_toFinset.mpr hq⟩
-  have auxiliaryBlockCompatibility : id ≤ G := fun b => (Nat.le_self_pow (by omega) b).trans
+  have hIdLe : id ≤ G := fun b => (Nat.le_self_pow (by omega) b).trans
     ((Nat.pow_le_pow_left (by omega) _).trans (hGG'.1.2 b))
   rw [← Set.ncard_eq_toFinset_card _ hfin]
   calc _ ≤ _ := Set.ncard_le_ncard_of_injOn _ hmaps (inj_on_bounded_coeff_table g)
     _ = _ := by rw [Set.ncard_coe_finset, card_coeff_table_space]
     _ ≤ G (G g) := pow_succ_pow_le_growth_twice hGG'.1 hc
-    _ ≤ G' g := (Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 97 (G (G g))).trans (hGG'.2 g)
+    _ ≤ G' g := (Function.id_le_iterate_of_id_le hIdLe 97 (G (G g))).trans (hGG'.2 g)
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.Vojta

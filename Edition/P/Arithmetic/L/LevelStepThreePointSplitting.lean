@@ -13,7 +13,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 namespace PrependDigitLevelComparison
@@ -123,19 +123,19 @@ theorem split (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η 
       (((O.lift_up_zero h hG).symmetric2.outputNode _ hE2).smul _)
   have key := weight_cut_box_defect_le hE hi (fixed_by_stabilizer_eval_int (injective_cast_zero_two_three hp) fx 6) (fixed_by_stabilizer_eval_int (injective_cast_zero_two_three hp) hc 6) (upperLevel η l) hFixedU hFixedCut
   rw [hCutEq] at key
-  have hlog := succ_mul_log_le_sq (by omega) hj hn
-  have hSplit : ∀ {y : LevelFunction W (j + 1)}, EquivariantPolarFamily y → Le y (partitionValue W) → ∀ E, Uniform2 E → norm2 (y E) ≤ t :=
+  have hStageApplied := succ_mul_log_le_sq (by omega) hj hn
+  have hNormLeT : ∀ {y : LevelFunction W (j + 1)}, EquivariantPolarFamily y → Le y (partitionValue W) → ∀ E, Uniform2 E → norm2 (y E) ≤ t :=
       fun hy hle E hRenamed =>
     (norm_le_sqrt_log_card hy hle hRenamed).trans (by
       rw [ZMod.card, Nat.cast_pow, Real.log_pow]
       push_cast
-      exact (Real.sqrt_le_sqrt hlog).trans (Real.sqrt_sq ht).le)
+      exact (Real.sqrt_le_sqrt hStageApplied).trans (Real.sqrt_sq ht).le)
   have hNormBound : ∀ v, norm2 (x v) ≤ 2 * l * t := fun v => by
     refine (EquivariantPartitions.norm_box_le_add _ _).trans ?_
     rw [normOf_smul, normOf_smul, Real.coe_toNNReal _ hl]
-    have a := hSplit (O.lift_successor_one h hG).symmetric2 (by simpa using (O.lift_successor_one h hG).le) _
+    have a := hNormLeT (O.lift_successor_one h hG).symmetric2 (by simpa using (O.lift_successor_one h hG).le) _
         (nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hE (sampleDegrees v))).1
-    have b := hSplit (O.lift_up_zero h hG).symmetric2 (by simpa using (O.lift_up_zero h hG).le) _ hE2
+    have b := hNormLeT (O.lift_up_zero h hG).symmetric2 (by simpa using (O.lift_up_zero h hG).le) _ hE2
     nlinarith
   have hu₁ : norm2 u₁ ≤ 6 * l * t := (norm_eval_int_le_sum p (injective_cast_zero_two_three hp) x 6).trans (by
     rw [Fin.sum_univ_three]
@@ -169,7 +169,7 @@ theorem single_pre_step : PrependDigitLevelComparison := by
     A₁ A₂ Z c hE hi hc
   simpa only [PrependDigitLevelComparison.to_classWord, hl] using e
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -179,7 +179,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 namespace ProjectedCutExistence
@@ -224,7 +224,7 @@ theorem choose_fourth_term : ProjectedCutExistence := by
   have g₂ : rename2 g A₂ = E₂ := congrArg (fun Z ω => (Z ω).2) hg
   rw [← g₁, orbit_extension_apply_smul (fixed_proj _ _), smul_stabilizer_proj, smul_threePointCut2 hp θ hy hy' hA, g₂]
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -234,7 +234,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 namespace ShiftLevelApproximation
@@ -249,7 +249,7 @@ theorem dist_partition_le_one_of_close {n Q : ℕ} [NeZero Q] {l θ R : ℝ≥0}
     rw [inv_pow]
     have h4 : (4 : ℝ) ≤ J ^ 3 := le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) hIndexJ 3)
     exact inv_le_of_inv_le₀ (by norm_num) (by rw [one_div, inv_inv]; exact h4)
-  have hTauNonneg : 0 ≤ 2 * J⁻¹ ^ 3 := by positivity
+  have hCubeNonneg : 0 ≤ 2 * J⁻¹ ^ 3 := by positivity
   have h := dist_le_entropy_of_approx_le (x := fun E : SampleDomain → ZMod Q => l • partitionValue W E) (eqv_smul partitionElement_equivariant l)
       (app_le_app_iff.1 (partition_element_le_self.smul l)) hA hB hAB (by linarith)
   rw [ZMod.card] at h
@@ -263,23 +263,23 @@ end ShiftLevelApproximation
 
 open ShiftLevelApproximation in
 theorem evaluate_independent_input (hIndepExt : IndependentExtension) : ShiftLevelApproximation := by
-  intro p _ _ W _ n j Q _ Δ l θ R t J m d Z x a Y hN _ hS hY hP V hVRange hV E hENondegenerate2 hat
-  obtain ⟨g, hRangeStable, hTerm2⟩ := hIndepExt hVRange hENondegenerate2.1
-  have hNondegEPrime : Uniform2 (rename2 g E) := hENondegenerate2.rename2 g
+  intro p _ _ W _ n j Q _ Δ l θ R t J m d Z x a Y hN _ hS hY hP V hVRange hV E hNondegE8 hat
+  obtain ⟨g, hRenameEq5, hIndepPairZ2⟩ := hIndepExt hVRange hNondegE8.1
+  have hRename4 : Uniform2 (rename2 g E) := hNondegE8.rename2 g
   have hRenameMismatchLe : prob (fun ω => rename2 g E ω ≠ project2 _ V ω) ≤ J⁻¹ ^ 4 := by
-    have loc : Loc fun ω => E ω ≠ project2 (p ^ j) V ω := (hENondegenerate2.1.pair2 hVRange.1).of_determined (by prove_determined_by)
-    rw [← hRangeStable]
+    have loc : Loc fun ω => E ω ≠ project2 (p ^ j) V ω := (hNondegE8.1.pair2 hVRange.1).of_determined (by prove_determined_by)
+    rw [← hRenameEq5]
     exact (prob_rename g loc).trans_le hat
   have red : dist (projectedShift2 Z x a l V) (Y E) = dist (projectedShift2 Z x a l V) (Y (rename2 g E)) := by
-    have hSmulFixed : g • projectedShift2 Z x a l V = projectedShift2 Z x a l V := fixed_proj V _ g hRangeStable
-    rw [← hY.1 g E hENondegenerate2, ← _root_.dist_smul g, hSmulFixed]
-  rw [red, hY.2 _ hNondegEPrime (TowerApproximation.indep_of_determined_left hTerm2 (TowerApproximation.fst_factors_through_pair _ _))]
+    have hSmulFixed : g • projectedShift2 Z x a l V = projectedShift2 Z x a l V := fixed_proj V _ g hRenameEq5
+    rw [← hY.1 g E hNondegE8, ← _root_.dist_smul g, hSmulFixed]
+  rw [red, hY.2 _ hRename4 (TowerApproximation.indep_of_determined_left hIndepPairZ2 (TowerApproximation.fst_factors_through_pair _ _))]
   clear red hat
-  generalize rename2 g E = E' at hNondegEPrime hRenameMismatchLe hTerm2
+  generalize rename2 g E = E' at hRename4 hRenameMismatchLe hIndepPairZ2
   let S : ZMod (p ^ j) × ℤ → ℤ := fun e => if e.1 =
       (e.2 : ZMod (p ^ j)) then e.2 - ((e.1.val : ℕ) : ℤ) else 0
   have hS' : ∀ ω, E' ω = project2 _ V ω → S (pair2 E' V ω) = V ω - lift2 E' ω := fun ω e => ite_eq_left e
-  obtain ⟨h, ⟨hT, hTransform⟩, ha⟩ := hP (pair2 E' V) S hTerm2 fun ω => by
+  obtain ⟨h, ⟨hT, hTransform⟩, ha⟩ := hP (pair2 E' V) S hIndepPairZ2 fun ω => by
     have hm := hS.size.1
     have hWitness := abs_le.1 (show |(V ω : ℝ)| ≤ m / 2 by linarith [hV ω])
     have h₁ : ((E' ω).val : ℝ) ≤ (p : ℝ) ^ j := by exact_mod_cast (ZMod.val_lt (E' ω)).le
@@ -298,7 +298,7 @@ theorem evaluate_independent_input (hIndepExt : IndependentExtension) : ShiftLev
       exact ⟨by rw [Int.cast_zero, abs_zero]; linarith
                   [pow_nonneg (Nat.cast_nonneg p : (0 : ℝ) ≤ p) j], dvd_zero _⟩
   have hRenamed : rename2 h E' = E' := rename_eq_of_factors_through hT (TowerApproximation.fst_factors_through_pair _ _)
-  have iX : Indep (x ∘ Z) (pair2 E' V) := TowerApproximation.indep_of_determined_left hTerm2.symm fun _ _ e => congrArg x e
+  have iX : Indep (x ∘ Z) (pair2 E' V) := TowerApproximation.indep_of_determined_left hIndepPairZ2.symm fun _ _ e => congrArg x e
   obtain ⟨hLiftShiftNondeg, -⟩ := TowerApproximation.nondegenerate_indep_integer_shift (V := lift2 E') hS.exists_uniform_multiplier_of_lifts iX (by prove_determined_by)
   obtain ⟨hVShiftNondeg, -⟩ := TowerApproximation.nondegenerate_indep_integer_shift (V := V) hS.exists_uniform_multiplier_of_lifts iX (by prove_determined_by)
   have hRenameShift : rename2 h (shift2 (x ∘ Z) (lift2 E')) = shift2 (rename2 h (x ∘ Z)) (lift2 E') := by
@@ -306,7 +306,7 @@ theorem evaluate_independent_input (hIndepExt : IndependentExtension) : ShiftLev
     rfl
   have hShiftMismatchLe : prob (fun ω => shift2 (rename2 h (x ∘ Z)) (lift2 E') ω ≠ shift2 (x ∘ Z) V ω) ≤ 2 * J⁻¹ ^ 3 := by
     have hIndexJ : 1 ≤ J := by nlinarith [hN.partitionEntropy.2.1, hN.partitionEntropy.2.2]
-    have hFourthPower : J⁻¹ ^ 4 ≤ J⁻¹ ^ 3 := pow_le_pow_of_le_one (by positivity) (inv_le_one_of_one_le₀ hIndexJ)
+    have hQuarticLePow : J⁻¹ ^ 4 ≤ J⁻¹ ^ 3 := pow_le_pow_of_le_one (by positivity) (inv_le_one_of_one_le₀ hIndexJ)
         (by norm_num)
     refine (TowerApproximation.event_measure_le_add_of_imp_or hTransform hRenameMismatchLe fun ω h₁ h₂ => ?_).trans (by linarith)
     push Not at h₁ h₂ ⊢
@@ -327,16 +327,16 @@ theorem evaluate_independent_input (hIndepExt : IndependentExtension) : ShiftLev
   have f₂ : Invariant2 (pair2 Z V) (a ⊞₂ l • partitionValue W (shift2 (x ∘ Z) V)) :=
     fixed_box (hS.fix.mono (TowerApproximation.fst_factors_through_pair _ _))
         (fixed_smul ((partitionElement_equivariant.perm_apply_eq_of_fixes_torsion hVShiftNondeg).mono (by prove_determined_by)) l)
-  have p₁ := proj_eq_of_indep_factor hTerm2.symm (TowerApproximation.fst_factors_through_pair _ _) f₁
+  have p₁ := proj_eq_of_indep_factor hIndepPairZ2.symm (TowerApproximation.fst_factors_through_pair _ _) f₁
   rw [stabilizer_proj_eq_of_mutual_dep (TowerApproximation.determined_by_integer_lift E') (by prove_determined_by)] at p₁
-  have p₂ := proj_eq_of_indep_factor hTerm2.symm (TowerApproximation.snd_factors_through_pair _ _) f₂
+  have p₂ := proj_eq_of_indep_factor hIndepPairZ2.symm (TowerApproximation.snd_factors_through_pair _ _) f₂
   have p₃ := smul_stabilizer_proj h (pair2 E' V) (a ⊞₂ l • partitionValue W (shift2 (x ∘ Z) (lift2 E')))
   rw [hT, fixed_proj _ _ h hT] at p₃
   unfold projectedShift2
   rw [← p₁, ← p₂, p₃, dist_comm]
   exact (dist_proj_le2 _ _ _).trans hu
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -346,7 +346,7 @@ section
 
 open scoped NNReal
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions AuxiliaryTheory.PrimeCoordinates.TowerApproximation MetricCone
 
 namespace ShiftLevelPartitionBound
@@ -370,13 +370,13 @@ theorem smul_partition_add_level_eq_proj {j : ℕ} {Z : SampleDomain → Δ} {x 
     (hu : Uniform2 (pair2 D E))
     (hi : Indep (pair2 D E) Z) :
     l • partitionValue W D ⊞₂ Y E = stabilizerProj (pair2 D E) (a ⊞₂ l • partitionValue W (pair2 D (shift2 (x ∘ Z) (lift2 E)))) := by
-  obtain ⟨-, hENondegenerate2, hIndepDE⟩ := nondegenerate_pair_iff.1 hu
+  obtain ⟨-, hNondegE8, hIndepDE⟩ := nondegenerate_pair_iff.1 hu
   have hIndepDPair2 : Indep D (pair2 Z E) := indep_of_determined_right (indep_pair_of_pair_indep hIndepDE hi)
       (pair_determinedBy_restrict_union (snd_factors_through_pair _ _) (fst_factors_through_pair _ _))
   have hDetermined3 : determinedBy (shift2 (x ∘ Z) (lift2 E)) (pair2 Z E) := by prove_determined_by
   have hFixedPair : PrimeCoordinates.Invariant2 (pair2 Z E) (a ⊞₂ l • partitionValue W (shift2 (x ∘ Z) (lift2 E))) :=
     fixed_box (ha.mono (fst_factors_through_pair _ _)) (fixed_smul (partitionElement_fixedByStabilizer ((hIndepDPair2.2.1).of_determined hDetermined3)) l |>.mono hDetermined3)
-  rw [hY.2 E hENondegenerate2 (indep_of_determined_left hi (snd_factors_through_pair _ _)), projectedShift2, stabilizer_proj_eq_of_mutual_dep (by prove_determined_by) (determined_by_integer_lift E),
+  rw [hY.2 E hNondegE8 (indep_of_determined_left hi (snd_factors_through_pair _ _)), projectedShift2, stabilizer_proj_eq_of_mutual_dep (by prove_determined_by) (determined_by_integer_lift E),
     ← pair_proj_box_of_indep hIndepDPair2 (snd_factors_through_pair _ _) ((polar_partitionElement (W := W) hIndepDPair2.1).smul l)
         (fixed_smul (partitionElement_fixedByStabilizer hIndepDPair2.1) l) hFixedPair,
     smul_partition_add_pair_eq hIndepDPair2 hDetermined3 (ha.mono (fst_factors_through_pair _ _))]
@@ -417,20 +417,20 @@ end ShiftLevelPartitionBound
 open ShiftLevelPartitionBound in
 theorem compare_model_to_reference : ShiftLevelPartitionBound := by
   intro p _ _ W _ n j Q _ Δ l θ R t J m d Z x a Y hN hj hs hY hP
-  obtain ⟨E, hENondegenerate2, hEProp⟩ := exists_nondegenerate_indep (ZMod (p ^ j)) hs.loc
-  obtain ⟨D, uD, hIndepDPair2⟩ := exists_nondegenerate_indep (ZMod (p ^ j)) (hENondegenerate2.1.pair2 hs.loc)
+  obtain ⟨E, hNondegE8, hEProp⟩ := exists_nondegenerate_indep (ZMod (p ^ j)) hs.loc
+  obtain ⟨D, uD, hIndepDPair2⟩ := exists_nondegenerate_indep (ZMod (p ^ j)) (hNondegE8.1.pair2 hs.loc)
   have hIndepDE : Indep D E := indep_of_determined_right hIndepDPair2 (fst_factors_through_pair _ _)
-  have hTerm2 : Indep (pair2 D E) Z := (indep_pair_rotate hIndepDPair2 hEProp).symm
+  have hIndepPairZ2 : Indep (pair2 D E) Z := (indep_pair_rotate hIndepDPair2 hEProp).symm
   set E' : SampleDomain → ZMod (p ^ j) := fun ω => E ω + D ω with hRenamed
   have hPair : determinedBy E' (pair2 D E) := by rw [hRenamed]; prove_determined_by
-  obtain ⟨hNondegEPrime, hShift⟩ := shift hENondegenerate2 hIndepDE.symm (factors_through_self D)
+  obtain ⟨hRename4, hShift⟩ := shift hNondegE8 hIndepDE.symm (factors_through_self D)
   have part : determinedBy (pair2 D E) (pair2 D E') := fun ω ω' e => by
     simp only [pair2, Prod.mk.injEq, hRenamed] at e ⊢
     exact ⟨e.1, by simpa [e.1] using e.2⟩
-  have hIndepPairZ : Indep (pair2 D E') Z := indep_of_determined_left hTerm2 (pair_determinedBy_restrict_union (fst_factors_through_pair _ _) hPair)
-  refine approx_le_of_one_uniform_pair hY.1 (eqv_smul partitionElement_equivariant l) (nondegenerate_pair_linear_forms hENondegenerate2 uD hIndepDE.symm) ?_
-  rw [box_comm (Y _), box_comm (Y E), smul_partition_add_level_eq_proj hY hs.fix (nondegenerate_pair_linear_forms uD hNondegEPrime hShift.symm) hIndepPairZ,
-    smul_partition_add_level_eq_proj hY hs.fix (nondegenerate_pair_linear_forms uD hENondegenerate2 hIndepDE) hTerm2, stabilizer_proj_eq_of_mutual_dep (pair_determinedBy_restrict_union (fst_factors_through_pair _ _) hPair) part]
+  have hIndepPairZ : Indep (pair2 D E') Z := indep_of_determined_left hIndepPairZ2 (pair_determinedBy_restrict_union (fst_factors_through_pair _ _) hPair)
+  refine approx_le_of_one_uniform_pair hY.1 (eqv_smul partitionElement_equivariant l) (nondegenerate_pair_linear_forms hNondegE8 uD hIndepDE.symm) ?_
+  rw [box_comm (Y _), box_comm (Y E), smul_partition_add_level_eq_proj hY hs.fix (nondegenerate_pair_linear_forms uD hRename4 hShift.symm) hIndepPairZ,
+    smul_partition_add_level_eq_proj hY hs.fix (nondegenerate_pair_linear_forms uD hNondegE8 hIndepDE) hIndepPairZ2, stabilizer_proj_eq_of_mutual_dep (pair_determinedBy_restrict_union (fst_factors_through_pair _ _) hPair) part]
   set S : ZMod (p ^ j) × ZMod (p ^ j) → ℤ :=
       fun c => (c.1.val : ℤ) + c.2.val - ((c.2 + c.1).val : ℤ) with hS
   have size : ∀ ω, |(S (pair2 D E ω) : ℝ)| ≤ m ∧ (p : ℤ) ^ j ∣ S (pair2 D E ω) := fun ω => by
@@ -450,29 +450,29 @@ theorem compare_model_to_reference : ShiftLevelPartitionBound := by
       push_cast
       simp
       abel
-  obtain ⟨g, ⟨hgFactors, hgBound⟩, ga⟩ := hP (pair2 D E) S hTerm2 size
+  obtain ⟨g, ⟨hgFactors, hgBound⟩, ga⟩ := hP (pair2 D E) S hIndepPairZ2 size
   have hRenameD : rename2 g D = D := rename_eq_of_factors_through hgFactors (fst_factors_through_pair _ _)
   have hRenameE : rename2 g E' = E' := rename_eq_of_factors_through hgFactors hPair
   set V := pair2 D (shift2 (x ∘ Z) (lift2 E')) with hV
   have hDetermined3 : determinedBy V (pair2 Z (pair2 D E)) := by rw [hV, hRenamed]; prove_determined_by
-  have hLocV : Loc V := (hs.loc.pair2 hTerm2.1).of_determined hDetermined3
+  have hLocV : Loc V := (hs.loc.pair2 hIndepPairZ2.1).of_determined hDetermined3
   rw [← fixed_proj (pair2 D E) _ g hgFactors, smul_stabilizer_proj, hgFactors]
   refine (dist_proj_le2 _ _ _).trans ?_
-  have hRangeStable : rename2 g V = pair2 D (shift2 (rename2 g (x ∘ Z)) (lift2 E')) := by
+  have hRenameEq5 : rename2 g V = pair2 D (shift2 (rename2 g (x ∘ Z)) (lift2 E')) := by
     show pair2 (rename2 g D) (shift2 (rename2 g (x ∘ Z)) (lift2 (rename2 g E'))) = _
     rw [hRenameD, hRenameE]
-  rw [smul_box2, smul_comm, smul_partitionElement g hLocV, hRangeStable]
+  rw [smul_box2, smul_comm, smul_partitionElement g hLocV, hRenameEq5]
   refine (dist_box_eq_of_compatible _ _ _ _).trans ?_
-  have iX : Indep (x ∘ Z) (pair2 D E) := indep_of_determined_left hTerm2.symm fun ω ω' e => by
+  have iX : Indep (x ∘ Z) (pair2 D E) := indep_of_determined_left hIndepPairZ2.symm fun ω ω' e => by
     simp only [Function.comp, e]
   obtain ⟨u₁, i₁⟩ := nondegenerate_indep_integer_shift (V := lift2 E') hs.exists_uniform_multiplier_of_lifts iX (by rw [hRenamed]; prove_determined_by)
   obtain ⟨secondVolume, i₂⟩ := nondegenerate_indep_integer_shift (V := lift2 E) hs.exists_uniform_multiplier_of_lifts iX (by prove_determined_by)
   obtain ⟨u₃, i₃⟩ := nondegenerate_indep_integer_shift (V := lift2 D) secondVolume i₂ (by prove_determined_by)
   have hNondegV : Uniform2 V := nondegenerate_pair_linear_forms uD u₁ (indep_of_determined_right i₁ (fst_factors_through_pair _ _)).symm
   have hRenamed2 := hNondegV.rename2 g
-  rw [hRangeStable] at hRenamed2
+  rw [hRenameEq5] at hRenamed2
   have hNondegThree := nondegenerate_pair_linear_forms uD u₃ (indep_of_determined_right i₃ (fst_factors_through_pair _ _)).symm
-  have target_matches : partitionValue W (pair2 D (shift2 (x ∘ Z) (lift2 E))) =
+  have hPartitionEval : partitionValue W (pair2 D (shift2 (x ∘ Z) (lift2 E))) =
       partitionValue W (pair2 D (shift2 (shift2 (x ∘ Z) (lift2 E)) (lift2 D))) := by
     refine partitionElement_eq_of_refines (fun ω ω' e => ?_) fun ω ω' e =>
         ?_ <;> simp only [pair2, shift2, lift2, Prod.mk.injEq] at e ⊢ <;>
@@ -491,13 +491,13 @@ theorem compare_model_to_reference : ShiftLevelPartitionBound := by
     simp only [shift2, hS, lift2, hRenamed, pair2, Function.comp]
     push_cast
     ring
-  obtain ⟨cellsFromWires, endpointCutWeight⟩ := inv_cube_and_entropy_bound hN hj hs.size.2.2
+  obtain ⟨hCellsData, hCellsSpec⟩ := inv_cube_and_entropy_bound hN hj hs.size.2.2
   have hControlledApprox := dist_le_entropy_of_approx_le (eqv_smul (partitionElement_equivariant (W := W)) l)
-      (app_le_app_iff.1 ((partition_element_le_self (W := W)).smul l)) hRenamed2 hNondegThree hpr cellsFromWires
-  rw [target_matches]
+      (app_le_app_iff.1 ((partition_element_le_self (W := W)).smul l)) hRenamed2 hNondegThree hpr hCellsData
+  rw [hPartitionEval]
   linarith
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 

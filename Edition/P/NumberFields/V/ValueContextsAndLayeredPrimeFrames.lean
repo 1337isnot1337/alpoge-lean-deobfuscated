@@ -19,7 +19,7 @@ structure ValueContext (A : LocalExpansionData) (n : ℕ) where
   S : IntervalDimensionModel A n
   r : ℕ
   mon : Finset (Fin r) → A.CoordPolynomial
-  unitSection : mon ∅ = 1
+  monEmpty : mon ∅ = 1
   x : ℝ
   J : ℝ
   Q : ℕ

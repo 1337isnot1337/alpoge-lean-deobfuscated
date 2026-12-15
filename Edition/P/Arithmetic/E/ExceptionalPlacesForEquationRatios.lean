@@ -48,12 +48,12 @@ theorem exceptional_places_finite (y : Fin (Y.M + 1) → F) (hy : ∀ i, y i ≠
   refine hS.subset fun w hw => ?_
   by_contra hwAux4
   simp only [Set.mem_union, Set.mem_iUnion, Function.mem_mulSupport, not_or, not_exists, not_not] at hwAux4
-  obtain ⟨hyw, hwEq⟩ := hwAux4
+  obtain ⟨hyw, hW⟩ := hwAux4
   obtain ⟨j, hlt, -⟩ := hw
   have h1 : (⨆ b, w (y b)) = 1 := by simp [hyw]
   rw [h1, one_pow, div_one] at hlt
   have h2 : 1 ≤ ⨆ l, w (aeval y (Δ.eqn j l)) :=
-    (hwEq j).symm.le.trans (le_ciSup (f := fun l => w (aeval y (Δ.eqn j l))) (Set.finite_range _).bddAbove (e j))
+    (hW j).symm.le.trans (le_ciSup (f := fun l => w (aeval y (Δ.eqn j l))) (Set.finite_range _).bddAbove (e j))
   exact absurd hlt (not_lt.mpr h2)
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck.FinitePlaceCertificateBound

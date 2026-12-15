@@ -16,7 +16,7 @@ theorem bounded_nondivisible_pair_of_rank (hS1 : CurveDifferentialRankLowerBound
   have hp0 : 0 < p := (Fact.out : p.Prime).pos
   have ha := hA.a1
   have hN := hA.N2
-  have hNBound : N ≠ 0 := by omega
+  have hNNeZero : N ≠ 0 := by omega
   have hδ : 0 < Δ.natDegree := by have := hA.degree_lt_norm_natDegree; omega
   have hDeltaNeZero : Δ ≠ 0 := by
     intro h
@@ -66,7 +66,7 @@ theorem bounded_nondivisible_pair_of_rank (hS1 : CurveDifferentialRankLowerBound
       rw [assemblePolynomial_eq_sum, coeffRemainder]
       exact Fin.sum_univ_eq_sum_range (fun i => monomial i (coeffModLinear G E i x)) N
     rw [LinearMap.comp_apply, h1, linearQuotient_apply, Ideal.Quotient.eq, ← map_sub]
-    have hx := mod_monic_eval_eq hA.monic hA.deg hNBound E x
+    have hx := mod_monic_eval_eq hA.monic hA.deg hNNeZero E x
     have h2 : coeffRemainder G E N x - x = -(C E * coeffQuotient G E N x) - G * (x /ₘ G) := by linear_combination -hx
     rw [h2, map_sub, map_neg, map_mul (AdjoinRoot.mk G) G, AdjoinRoot.mk_self, zero_mul, sub_zero]
     exact neg_mem (hCE _)
@@ -79,18 +79,18 @@ theorem bounded_nondivisible_pair_of_rank (hS1 : CurveDifferentialRankLowerBound
   have hcard : Fintype.card ((Σ i : Fin N, Fin (k + a * i)) ⊕ (Σ i : Fin N, Fin (k + pPlusCeilDivTwice p N + a * i))) <
       p * (N + 1) := by
     rw [card_sigma_sum]
-    have hkBound5 : k1_2 p N * (8 * N) + 1 ≤ p + 8 * N := by
+    have hDivMulLe : k1_2 p N * (8 * N) + 1 ≤ p + 8 * N := by
       have h := Nat.div_mul_le_self (p + 8 * N - 1) (8 * N)
       change (p + 8 * N - 1) / (8 * N) * (8 * N) + 1 ≤ p + 8 * N
       generalize (p + 8 * N - 1) / (8 * N) * (8 * N) = Z at h ⊢
       omega
     have hT : a * (N * (N - 1)) ≤ a * (N * N) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (Nat.sub_le _ _))
-    have hNBound6 : 2 * N ≤ a * (N * N) := by nlinarith
+    have hTwoNLe : 2 * N ≤ a * (N * N) := by nlinarith
     have hp' : 30 * (a * (N * N)) < p := by nlinarith [hp]
-    have hω := twice_mul_p_plus_ceil_div_le p N hNBound
+    have hω := twice_mul_p_plus_ceil_div_le p N hNNeZero
     subst hk
     nlinarith
-  obtain ⟨v, hWitness, hφ⟩ := exists_common_kernel_vector
+  obtain ⟨v, hvSpec, hφ⟩ := exists_common_kernel_vector
     (Sum.elim
       (fun j : Σ i : Fin N, Fin (k + a * i) => (lcoeff K (E.natDegree - 1 - j.2)).comp
         ((coeffModLinear G E j.1).comp ((LinearMap.mulLeft K (-(b ^ p * c))).comp (assemblePolynomial N E.natDegree))))
@@ -105,17 +105,17 @@ theorem bounded_nondivisible_pair_of_rank (hS1 : CurveDifferentialRankLowerBound
   have hCoeffVanish : ∀ i (hi : i < N), ∀ m < k + a * i,
       (coeffModLinear G E i (-(b ^ p * c) * qs)).coeff (E.natDegree - 1 - m) = 0 := by
     intro i hi m hm
-    have h := hWitness (Sum.inl ⟨⟨i, hi⟩, ⟨m, hm⟩⟩)
+    have h := hvSpec (Sum.inl ⟨⟨i, hi⟩, ⟨m, hm⟩⟩)
     simp only [Sum.elim_inl, LinearMap.comp_apply, lcoeff_apply, LinearMap.mulLeft_apply, ← hqs] at h
     exact h
-  have hPullbackAux : ∀ i (hi : i < N), ∀ m < k + pPlusCeilDivTwice p N + a * i,
+  have hLowCoeff : ∀ i (hi : i < N), ∀ m < k + pPlusCeilDivTwice p N + a * i,
       (coeffModLinear G E i (-(b ^ p * coeffwiseDerivative2 G ^ p) * qs)).coeff (E.natDegree - 1 - m) = 0 := by
     intro i hi m hm
-    have h := hWitness (Sum.inr ⟨⟨i, hi⟩, ⟨m, hm⟩⟩)
+    have h := hvSpec (Sum.inr ⟨⟨i, hi⟩, ⟨m, hm⟩⟩)
     simp only [Sum.elim_inr, LinearMap.comp_apply, lcoeff_apply, LinearMap.mulLeft_apply, ← hqs] at h
     exact h
-  have hx1 := mod_monic_eval_eq hA.monic hA.deg hNBound E (-(b ^ p * c) * qs)
-  have hx2 := mod_monic_eval_eq hA.monic hA.deg hNBound E (-(b ^ p * coeffwiseDerivative2 G ^ p) * qs)
+  have hx1 := mod_monic_eval_eq hA.monic hA.deg hNNeZero E (-(b ^ p * c) * qs)
+  have hx2 := mod_monic_eval_eq hA.monic hA.deg hNNeZero E (-(b ^ p * coeffwiseDerivative2 G ^ p) * qs)
   have hCE2 : C E = C (Δ ^ p) * C (C w) := by rw [hESpec, map_mul]
   rw [hCE2] at hx1 hx2
   obtain ⟨qt, hqt⟩ : ∃ qt, qt = -(C (C w) * coeffQuotient G E N (-(b ^ p * coeffwiseDerivative2 G ^ p) * qs)) := ⟨_, rfl⟩
@@ -138,7 +138,7 @@ theorem bounded_nondivisible_pair_of_rank (hS1 : CurveDifferentialRankLowerBound
     rw [hR', coeff_polynomial_expansion] at hi
     rw [hR', coeff_polynomial_expansion]
     split_ifs at hi ⊢ with hILt2
-    · have h := natDegree_add_le_of_coeff_zero (hlt _ _) (hPullbackAux i hILt2) hi
+    · have h := natDegree_add_le_of_coeff_zero (hlt _ _) (hLowCoeff i hILt2) hi
       rw [hM, hk] at h
       have h' : (((coeffModLinear G E i (-(b ^ p * coeffwiseDerivative2 G ^ p) * qs)).natDegree + (k1_2 p N + 2 * a * N + pPlusCeilDivTwice p N + a * i) :
           ℕ) : ℤ) ≤ ((p * Δ.natDegree : ℕ) : ℤ) := by exact_mod_cast h

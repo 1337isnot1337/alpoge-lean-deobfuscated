@@ -77,10 +77,10 @@ private theorem pow_le_of_step_growth {n δ : ℝ} (hn : 0 < n) (f : ℕ → ℝ
   induction j, hj using Nat.le_induction with
   | base => intro _; simpa using h1
   | succ j hj ih =>
-    intro hScaledRankLe
-    have hExp : ((j + 1 : ℕ) : ℝ) - δ * (((j + 1 : ℕ) : ℝ) - 1) = (1 - δ) + ((j : ℝ) - δ * ((j : ℝ) - 1)) := by
+    intro hIndex12
+    have hRearrange2 : ((j + 1 : ℕ) : ℝ) - δ * (((j + 1 : ℕ) : ℝ) - 1) = (1 - δ) + ((j : ℝ) - δ * ((j : ℝ) - 1)) := by
       push_cast; ring
-    rw [hExp, Real.rpow_add hn]
+    rw [hRearrange2, Real.rpow_add hn]
     exact (mul_le_mul_of_nonneg_left (ih (by omega)) (Real.rpow_nonneg hn.le _)).trans
       (hStepDistLe j hj (by omega)).le
 
@@ -91,11 +91,11 @@ private theorem exists_slow_growth_step {n ε : ℝ} (hn : 1 ≤ n) (hε : 0 ≤
   push Not at hcon
   have hfh := pow_le_of_step_growth (δ := ε / h) (by linarith) f h1 hcon h hh le_rfl
   have hhPos : (0 : ℝ) < h := by exact_mod_cast hh
-  have hExp : (h : ℝ) - ε ≤ (h : ℝ) - ε / h * ((h : ℝ) - 1) := by
+  have hRearrange2 : (h : ℝ) - ε ≤ (h : ℝ) - ε / h * ((h : ℝ) - 1) := by
     have : ε / h * ((h : ℝ) - 1) = ε - ε / h := by field_simp
     rw [this]
     linarith [div_nonneg hε hhPos.le]
-  exact absurd (hlt.trans_le ((Real.rpow_le_rpow_of_exponent_le hn hExp).trans hfh)) (lt_irrefl _)
+  exact absurd (hlt.trans_le ((Real.rpow_le_rpow_of_exponent_le hn hRearrange2).trans hfh)) (lt_irrefl _)
 
 private theorem many_term_growth_of_three_sets {h d N₀ : ℕ} {ε : ℝ} (hh : 2 ≤ h) (hε : 0 < ε)
     (hN₀ : ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F ≤ d →
@@ -107,24 +107,24 @@ private theorem many_term_growth_of_three_sets {h d N₀ : ℕ} {ε : ℝ} (hh :
     (h0 : (0 : F) ∉ A) (hN : N₀ ≤ #A) :
     (#A : ℝ) ^ ((h : ℝ) - ε) ≤ max (#(sums2 h A) : ℝ) (#(productSet h A) : ℝ) := by
   have hn1 : (1 : ℝ) ≤ #A := by exact_mod_cast hA.card_pos
-  have hnNonneg : (0 : ℝ) < #A := by linarith
+  have hCardPos : (0 : ℝ) < #A := by linarith
   by_contra hlt
   obtain ⟨hs, hp⟩ := max_lt_iff.mp (not_le.mp hlt)
-  obtain ⟨j, hj1, hScaledRankLe, hjs⟩ := exists_slow_growth_step hn1 hε.le (fun j => (#(sums2 j A) : ℝ))
+  obtain ⟨j, hj1, hIndex12, hjs⟩ := exists_slow_growth_step hn1 hε.le (fun j => (#(sums2 j A) : ℝ))
     (by exact_mod_cast card_le_card (subset_sums_one A)) (by omega) hs
-  obtain ⟨k, hkBound5, hKH, hkp⟩ := exists_slow_growth_step hn1 hε.le (fun j => (#(productSet j A) : ℝ))
+  obtain ⟨k, hkRange, hkProp, hkp⟩ := exists_slow_growth_step hn1 hε.le (fun j => (#(productSet j A) : ℝ))
     (by exact_mod_cast card_le_card (subset_prods_one A)) (by omega) hp
-  have hPowBound8 : #A ≤ #A ^ h := Nat.le_self_pow (by omega) _
+  have hCardLePow : #A ≤ #A ^ h := Nat.le_self_pow (by omega) _
   have key := hN₀ F hd A (sums2 j A) (productSet k A) (#A ^ h) hA (sums_nonempty hA j) (prods_nonempty hA k) h0
-    (zero_not_mem_prods h0 k) hPowBound8 ((card_sums_le_pow A j).trans (Nat.pow_le_pow_right hA.card_pos hScaledRankLe.le))
-    ((card_prods_le_pow A k).trans (Nat.pow_le_pow_right hA.card_pos hKH.le)) (hN.trans hPowBound8)
+    (zero_not_mem_prods h0 k) hCardLePow ((card_sums_le_pow A j).trans (Nat.pow_le_pow_right hA.card_pos hIndex12.le))
+    ((card_prods_le_pow A k).trans (Nat.pow_le_pow_right hA.card_pos hkProp.le)) (hN.trans hCardLePow)
   have hN : ((#A ^ h : ℕ) : ℝ) ^ (-(ε / h / h)) = (#A : ℝ) ^ (-(ε / h)) := by
-    have hhNonneg2 : (h : ℝ) ≠ 0 := by exact_mod_cast (by omega : h ≠ 0)
-    rw [Nat.cast_pow, ← Real.rpow_natCast_mul hnNonneg.le]
+    have hhNe4 : (h : ℝ) ≠ 0 := by exact_mod_cast (by omega : h ≠ 0)
+    rw [Nat.cast_pow, ← Real.rpow_natCast_mul hCardPos.le]
     congr 1
     field_simp
   have hStepDistLe : (#A : ℝ) ^ (1 - ε / h) = #A * (#A : ℝ) ^ (-(ε / h)) := by
-    rw [sub_eq_add_neg, Real.rpow_add hnNonneg, Real.rpow_one]
+    rw [sub_eq_add_neg, Real.rpow_add hCardPos, Real.rpow_one]
   rw [hN] at key
   rcases key with key | key
   · have hsub : (#(A + sums2 j A) : ℝ) ≤ #(sums2 (j + 1) A) := by
@@ -141,18 +141,18 @@ private theorem many_term_growth_of_three_sets {h d N₀ : ℕ} {ε : ℝ} (hh :
     linarith
 
 theorem many_terms_of_three_set_bound : SumProductTelescoping := by
-  intro N₀ hOneLe16 hSP h d n hh F _ _ hd A hA
+  intro N₀ hN0 hSP h d n hh F _ _ hd A hA
   set ε : ℝ := 1 / ((n : ℝ) + 1) with hEpsEq3
   obtain ⟨ε', hEpsPrimeDef⟩ : ∃ ε', ε' = ε := ⟨_, rfl⟩
   have hε' : 0 < ε' := by rw [hEpsPrimeDef, hEpsEq3]; positivity
-  have hEpsPrimeLeOne : ε' ≤ 1 := by
+  have hEpsLe : ε' ≤ 1 := by
     rw [hEpsPrimeDef, hEpsEq3, div_le_one (by positivity)]; linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
   have hEpsPrimeLe : ε' ≤ ε := hEpsPrimeDef.le
   set n' := h ^ 2 * (n + 1) - 1 with hn'
-  have hnPrimeSpec : n' + 1 = h ^ 2 * (n + 1) := Nat.sub_add_cancel (Nat.mul_pos (pow_pos (by omega) 2) (Nat.succ_pos n))
+  have hnSucc : n' + 1 = h ^ 2 * (n + 1) := Nat.sub_add_cancel (Nat.mul_pos (pow_pos (by omega) 2) (Nat.succ_pos n))
   have hη : ε' / h / h = 1 / ((n' : ℝ) + 1) := by
-    have hc : ((n' : ℝ) + 1) = (h : ℝ) ^ 2 * ((n : ℝ) + 1) := by exact_mod_cast hnPrimeSpec
-    have hhNonneg2 : (h : ℝ) ≠ 0 := by exact_mod_cast (by omega : h ≠ 0)
+    have hc : ((n' : ℝ) + 1) = (h : ℝ) ^ 2 * ((n : ℝ) + 1) := by exact_mod_cast hnSucc
+    have hhNe4 : (h : ℝ) ≠ 0 := by exact_mod_cast (by omega : h ≠ 0)
     rw [hc, hEpsPrimeDef, hEpsEq3]; field_simp
   set M : ℕ := N₀ d n' with hMDef
   have hN₀ : ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F ≤ d →
@@ -161,29 +161,29 @@ theorem many_terms_of_three_set_bound : SumProductTelescoping := by
         (#A * #B : ℝ) * (N : ℝ) ^ (-(ε' / h / h)) < #(A + B) ∨
           (#A * #C : ℝ) * (N : ℝ) ^ (-(ε' / h / h)) < #(A * C) := by
     rw [hη]; exact hSP d n'
-  have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hOneLe16 d n'
-  have hMBound : (M : ℝ) ≠ 0 := by linarith
+  have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hN0 d n'
+  have hMNe : (M : ℝ) ≠ 0 := by linarith
   have key : 1 / (2 ^ h * (M : ℝ) ^ h) * (#A : ℝ) ^ ((h : ℝ) - ε) ≤ max (#(sums2 h A) : ℝ) (#(productSet h A) : ℝ) := by
     have hA1 : (1 : ℝ) ≤ #A := by exact_mod_cast hA.card_pos
-    have hhBound2 : (2 : ℝ) ≤ h := by exact_mod_cast hh
+    have hTwoLe : (2 : ℝ) ≤ h := by exact_mod_cast hh
     have hcard : #A ≤ #(A.erase 0) + 1 := by
       have := pred_card_le_card_erase (s := A) (a := (0 : F))
       omega
     have hmax : (1 : ℝ) ≤ max (#(sums2 h A) : ℝ) (#(productSet h A) : ℝ) :=
       le_max_of_le_left (by exact_mod_cast (sums_nonempty hA h).card_pos)
-    rcases lt_or_ge #(A.erase 0) M with hUpper | hEstimate4
-    · have hMAux8 : (#A : ℝ) ≤ M := by exact_mod_cast (by omega : #A ≤ M)
+    rcases lt_or_ge #(A.erase 0) M with hLt28 | hEstimate4
+    · have hCardLeM : (#A : ℝ) ≤ M := by exact_mod_cast (by omega : #A ≤ M)
       have hrp : (#A : ℝ) ^ ((h : ℝ)     - ε) ≤ (M : ℝ) ^ h := by
         refine (Real.rpow_le_rpow_of_exponent_le hA1 (by linarith : (h : ℝ) - ε ≤ h)).trans ?_
         rw [Real.rpow_natCast]
-        exact pow_le_pow_left₀ (by positivity) hMAux8 h
+        exact pow_le_pow_left₀ (by positivity) hCardLeM h
       calc 1 / (2 ^ h * (M : ℝ) ^ h)     * (#A : ℝ) ^ ((h : ℝ) - ε)
           ≤ 1 / (2 ^ h * (M : ℝ) ^ h)    * (M : ℝ) ^ h := by gcongr
         _ = 1 / 2 ^ h := by field_simp
         _ ≤ 1 := by rw [div_le_one (by   positivity)]; exact one_le_pow₀ (by norm_num)
         _ ≤ _ := hmax
-    · have hOneLeA5 : 1 ≤ #(A.erase 0) := (hOneLe16 d n').trans hEstimate4
-      have hA' : (A.erase 0).Nonempty := card_pos.mp hOneLeA5
+    · have hEraseCard : 1 ≤ #(A.erase 0) := (hN0 d n').trans hEstimate4
+      have hA' : (A.erase 0).Nonempty := card_pos.mp hEraseCard
       have key := many_term_growth_of_three_sets hh hε' hN₀ F hd (A.erase 0) hA' (notMem_erase 0 A)
         hEstimate4
       have hmono : max (#(sums2 h (A.erase 0)) : ℝ) (#(productSet h (A.erase 0)) : ℝ) ≤
@@ -191,9 +191,9 @@ theorem many_terms_of_three_set_bound : SumProductTelescoping := by
         max_le_max (by exact_mod_cast card_le_card (sums_mono (erase_subset 0 A) h))
           (by exact_mod_cast card_le_card (prods_mono (erase_subset 0 A) h))
       have h2 : (#A : ℝ) ≤ 2 * #(A.erase 0) := by exact_mod_cast (by omega : #A ≤ 2 * #(A.erase 0))
-      have hExp : 0 ≤ (h : ℝ) - ε' := by linarith
+      have hRearrange2 : 0 ≤ (h : ℝ) - ε' := by linarith
       have hA2 : (#A : ℝ) ^ ((h : ℝ) - ε') ≤ 2 ^ h * (#(A.erase 0) : ℝ) ^ ((h : ℝ) - ε') := by
-        refine (Real.rpow_le_rpow (by positivity) h2 hExp).trans ?_
+        refine (Real.rpow_le_rpow (by positivity) h2 hRearrange2).trans ?_
         rw [Real.mul_rpow (by norm_num) (by positivity)]
         gcongr
         calc (2 : ℝ) ^ ((h : ℝ) - ε') ≤ 2 ^ (h : ℝ) :=

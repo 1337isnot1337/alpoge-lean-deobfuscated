@@ -52,8 +52,8 @@ theorem norm_sq_integral_union_le (g : ℍ → ℂ) (s t : Set ℍ) :
 theorem fd_above_subset_strip_union_inv_shift (Y : ℝ) :
     ModularGroup.fd ∩ {τ | Y ≤ τ.im} ⊆
       truncatedVerticalStrip 1 Y ∪ (fun τ ↦ ModularGroup.T⁻¹ • τ) '' truncatedVerticalStrip 1 Y := by
-  rintro τ ⟨⟨-, hTailBound⟩, (hY : Y ≤ τ.im)⟩
-  rw [abs_le] at hTailBound
+  rintro τ ⟨⟨-, hReAbs⟩, (hY : Y ≤ τ.im)⟩
+  rw [abs_le] at hReAbs
   rcases le_or_gt 0 τ.re with h0 | h0
   · exact Or.inl ⟨h0, by linarith, hY⟩
   · refine Or.inr ⟨ModularGroup.T • τ, ?_, ?_⟩
@@ -68,9 +68,8 @@ theorem fd_subset_im_ge_half : ModularGroup.fd ⊆ {τ | 1 / 2 ≤ τ.im} := by
   show 1 / 2 ≤ τ.im
   nlinarith
 
-theorem unit_strip_subset_fd_union_shift : truncatedVerticalStrip 1 1 ⊆ ModularGroup.fd ∪ (fun τ ↦ ModularGroup.T •
-    τ) '' ModularGroup.fd := by
-  rintro τ ⟨h0, h1, hMapAux4⟩
+theorem unit_strip_subset_fd_union_shift : truncatedVerticalStrip 1 1 ⊆ ModularGroup.fd ∪ (fun τ ↦ ModularGroup.T • τ) '' ModularGroup.fd := by
+  rintro τ ⟨h0, h1, hImGe⟩
   rcases le_or_gt τ.re (1 / 2) with hh | hh
   · refine Or.inl ⟨?_, ?_⟩
     · rw [Complex.normSq_apply, UpperHalfPlane.coe_re, UpperHalfPlane.coe_im]

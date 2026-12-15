@@ -1,0 +1,25 @@
+/- Reading edition
+Combines analytic covering, graph complexity, and small point counting results to
+establish parametrization bounds and a counting estimate on lifted images.
+-/
+
+import P.SpecialPoints.A.AlgebraicAnalyticCoordinateCalculus
+import P.SpecialPoints.M.MonomialComparisonForAnalyticUnits
+import P.SpecialPoints.S.SmallDiameterPuncturedPolydiscCover
+import P.SpecialPoints.M.MonomialChartsForExponentOrdering
+import P.SpecialPoints.P.PolynomialFiberTestsAndGrowthBounds
+import P.SpecialPoints.A.AnalyticRootEnumerationAfterPowerMap
+import P.SpecialPoints.M.MonomialRefinementAndGraphAvoidance
+import P.SpecialPoints.U.UniformPolynomialVanishingCharts
+import P.SpecialPoints.B.BoxBasisDegreeBoundAssembly
+import P.SpecialPoints.E.ExponentialWeightsForIntegrality
+import P.SpecialPoints.I.IntegralityPolynomialConsequence
+import P.SpecialPoints.Q.QuadraticMatrixConstraintEncoding
+import P.AdditionalResults.S.SmallPointCountAssembly
+
+set_option autoImplicit false
+namespace PureShimuraBounds2.HeightSizeComparisons.everyAtom
+theorem leadingCoefficientSpace : UnitDetCoveringMatrices := ThetaGraphInputTransfer.leadingCoefficientSpace (ThetaGraphInputTransfer.exists_power_series_correction AlgebraicCoordinateCalculus.composeLeft MonomialChartRefinement.small_diameter_chart_cover MonomialChartRefinement.ord2 PolynomialFiberBounds.proj IndexBound.exists_bounded_base_rep (GraphAvoidanceCharts.graph_avoidance_charts AlgebraicCoordinateCalculus.composeLeft AnalyticUnitComparison.scaleParameter AnalyticUnitComparison.exists_lipschitz_bound MonomialChartRefinement.small_diameter_chart_cover MonomialChartRefinement.ord2))
+theorem frame_graph_parametrization : FrameGraphParametrization := NormalizedModelCoordinates.frame_graph_parametrization (FrameGraph.pow_bound_le_counting_bound BoxBasisDegreeBounds.one2 BoxBasisDegreeBounds.auxiliary_bound_of_function_estimate)
+theorem counting_bound_on_lift_image : CountingBoundOnLiftImage := CountingBranch.counting_bound_on_lift_image GrowthBounds.RegularZeroBounds.complex_degree_closure_rules GrowthBounds.C.small_point_count_proof
+end PureShimuraBounds2.HeightSizeComparisons.everyAtom

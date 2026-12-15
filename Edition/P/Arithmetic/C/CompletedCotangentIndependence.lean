@@ -69,7 +69,7 @@ namespace ArithmeticCore.Complete2
 open ArithmeticCore.Complete2.CompletedCotangentIndependence
 
 theorem completed_generators_independent : CompletedCotangentIndependence := by
-  intro A _ _ h n y J hdim hy hRes2
+  intro A _ _ h n y J hdim hy hyRadical
   have hmem : ∀ i, y i ∈ maximalIdeal (AdicCompletion (maximalIdeal A) A) :=
     fun i => hy ▸ Ideal.subset_span ⟨i, rfl⟩
   have hn : (maximalIdeal (AdicCompletion (maximalIdeal A) A)).spanFinrank = n := by
@@ -83,10 +83,10 @@ theorem completed_generators_independent : CompletedCotangentIndependence := by
   refine ⟨A, inferInstance, inferInstance, inferInstance, Algebra.id A, Module.Flat.self,
     inferInstance, by simp, J.card, y ∘ f,
     is_cotangent_independent_of_linear _ (fun i => hmem (f i)) (hli.comp f hf), ?_⟩
-  have hProdBound : ∏ i, (y ∘ f) i = ∏ i ∈ J, y i := by
+  have hProdEq : ∏ i, (y ∘ f) i = ∏ i ∈ J, y i := by
     simp only [Function.comp_apply, f]
     rw [e.prod_comp (fun j : J => y j), Finset.prod_coe_sort]
-  rw [hProdBound]
-  exact hRes2
+  rw [hProdEq]
+  exact hyRadical
 
 end ArithmeticCore.Complete2

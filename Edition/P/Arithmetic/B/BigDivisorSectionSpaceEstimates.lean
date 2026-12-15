@@ -76,8 +76,8 @@ private theorem valuatively_bounded_of_is_section (hC : ValuativeCenterExists) {
   obtain ⟨x, hx⟩ := hC k V O hO
   obtain ⟨i, hi⟩ := covers x
   have hu := ha i x hi
-  have hAux4 : a i / A.eqn x ≠ 0 := hu.1
-  have ha₀ : a i ≠ 0 := left_ne_zero_of_mul (by simpa [div_eq_mul_inv] using hAux4)
+  have hRatioNe : a i / A.eqn x ≠ 0 := hu.1
+  have ha₀ : a i ≠ 0 := left_ne_zero_of_mul (by simpa [div_eq_mul_inv] using hRatioNe)
   have he₀ : A.eqn x ≠ 0 := Divisor2.eqn_ne_zero A x
   have h₁ : O.valuation (f * A.eqn x ^ e) ≤ 1 := O.valuation_le_one ⟨_, hx _ (hf x)⟩
   have h₂ : O.valuation (a i / A.eqn x) ≤ 1 := O.valuation_le_one ⟨_, hx _ hu.2.1⟩
@@ -94,14 +94,14 @@ private theorem valuatively_bounded_of_is_section (hC : ValuativeCenterExists) {
 private theorem finite_dimensional_span_of_card_bound {K : Type} [Field K] [Algebra k K] (S : Set K)
     (M : ℕ) (hM : ∀ (N : ℕ) (f : Fin N → K), LinearIndependent k f → (∀ j, f j ∈ S) → N ≤ M) :
     FiniteDimensional k (Submodule.span k S) := by
-  obtain ⟨b, hUniform, hSpan, hli⟩ := exists_linearIndependent k S
+  obtain ⟨b, hbSub, hbSpan, hli⟩ := exists_linearIndependent k S
   have hfin : b.Finite := by
     by_contra hinf
     let emb := Set.Infinite.natEmbedding b hinf
     have := hM (M + 1) (fun j => (emb j : K)) (hli.comp _ (emb.injective.comp Fin.val_injective))
-      (fun j => hUniform (emb j).2)
+      (fun j => hbSub (emb j).2)
     omega
-  rw [← hSpan]
+  rw [← hbSpan]
   exact FiniteDimensional.span_of_finite k hfin
 
 end ArithmeticCore.Complete2.BigDivisorSectionEstimates
@@ -110,7 +110,7 @@ namespace ArithmeticCore.Complete2
 open Module Variety2 Filter BigDivisorSectionEstimates
 
 public theorem derive_big_divisor_section_estimates : BigDivisorSectionEstimates := by
-  intro hSum2 hAtlas _ hOrthogonalCore k _ _ V A m σ hPowLe
+  intro hSum hAtlas _ hOrthogonalCore k _ _ V A m σ hPowLe
   obtain ⟨hm, h₀, hσ, hind⟩ := hPowLe
   obtain ⟨q, s, 𝒜, -, heq⟩ := hAtlas k V Unit (fun _ => A)
   choose a ha using heq ()
@@ -129,13 +129,13 @@ public theorem derive_big_divisor_section_estimates : BigDivisorSectionEstimates
     exact hle hy
   have : Algebra.EssFiniteType k V.K := IntermediateField.fg_top_iff.mp hfg
   obtain ⟨T, hT⟩ := exists_finset_isTranscendenceBasis k V.K
-  obtain ⟨C, hC⟩ := hSum2 k V.K (Fin (q + 1)) T.card (Subtype.val ∘ T.equivFin.symm)
+  obtain ⟨C, hC⟩ := hSum k V.K (Fin (q + 1)) T.card (Subtype.val ∘ T.equivFin.symm)
     (fun i => (a i)⁻¹) (hT.comp_equiv T.equivFin.symm) hfg
   have hfd : ∀ e, FiniteDimensional k (Submodule.span k {f | A.PoleOrderAtMost e f}) := fun e =>
     finite_dimensional_span_of_card_bound _ (C * (e + 1) ^ T.card) fun N f hf hS =>
       hC e N f hf fun j =>
         valuatively_bounded_of_is_section hOrthogonalCore 𝒜.U 𝒜.covers A a ha e (f j) (hS j)
-  have hLow4 : ∀ b : ℕ, (b + 1) ^ V.dim ≤
+  have hDimGrowth : ∀ b : ℕ, (b + 1) ^ V.dim ≤
       finrank k (Submodule.span k {f | A.PoleOrderAtMost ((V.dim + 1) * b * m) f}) := by
     intro b
     let g : (Fin V.dim → Fin (b + 1)) → V.K :=
@@ -171,6 +171,6 @@ public theorem derive_big_divisor_section_estimates : BigDivisorSectionEstimates
           rw [hcast, mul_pow, one_div, inv_mul_cancel_left₀ (pow_ne_zero _ hX.ne')]
       _ ≤ ((N + 1 : ℕ) : ℝ) ^ V.dim := by gcongr; linarith
       _ = (((N + 1) ^ V.dim : ℕ) : ℝ) := by push_cast; ring
-      _ ≤ _ := by exact_mod_cast hLow4 N
+      _ ≤ _ := by exact_mod_cast hDimGrowth N
 
 end ArithmeticCore.Complete2

@@ -49,7 +49,7 @@ theorem weight_matrix_of_sq_norm_eq_one (c : Fin R → Fin R → MvPolynomial (F
 
 theorem contDiffOn_weight_matrix (c : Fin R → Fin R → MvPolynomial (Fin N × Fin N) ℂ) :
     ContDiffOn ℝ ∞ (fun y : ComplexVec N => fun i j => normalizedWeightMatrix c y i j) {0}ᶜ := by
-  have hPoint4 : ∀ p : Fin N × Fin N,
+  have hSmoothEntry : ∀ p : Fin N × Fin N,
       ContDiffOn ℝ ∞ (fun y : ComplexVec N => y p.1 * star (y p.2) / (normSq2 y : ℂ)) {0}ᶜ := by
     intro p
     have h2 : ContDiff ℝ ∞ (fun y : ComplexVec N => y p.2) := contDiff_apply ℝ ℂ p.2
@@ -61,13 +61,13 @@ theorem contDiffOn_weight_matrix (c : Fin R → Fin R → MvPolynomial (Fin N ×
       hn.contDiffOn.inv fun y hy => (norm_sq_pos3 hy).ne'
     refine (hinv.smul h1.contDiffOn).congr fun y _ => ?_
     simp [div_eq_mul_inv, Complex.real_smul, mul_comm]
-  have hRealization : ∀ P : MvPolynomial (Fin N × Fin N) ℂ, ContDiffOn ℝ ∞
+  have hSmoothPoly : ∀ P : MvPolynomial (Fin N × Fin N) ℂ, ContDiffOn ℝ ∞
       (fun y : ComplexVec N => MvPolynomial.eval (fun p => y p.1 * star (y p.2) / (normSq2 y : ℂ)) P) {0}ᶜ := by
     intro P
     induction P using MvPolynomial.induction_on with
     | C a => simpa using contDiffOn_const
     | add P Q hP hQ => simpa using hP.add hQ
-    | mul_X P p hP => simpa using hP.mul (hPoint4 p)
-  exact contDiffOn_pi.mpr fun i => contDiffOn_pi.mpr fun j => hRealization (c i j)
+    | mul_X P p hP => simpa using hP.mul (hSmoothEntry p)
+  exact contDiffOn_pi.mpr fun i => contDiffOn_pi.mpr fun j => hSmoothPoly (c i j)
 
 end ArithmeticCore.Hyperbolic2.PolynomialWeightRegularity

@@ -57,20 +57,20 @@ theorem exceptional_of_alg_of_size_constant {E K τ : Type} [Field E] [Field K] 
     (hWitness : AlgebraicIndependent E v) {c : E} {m : ℕ} (h : AlgOfSize2 m v (algebraMap E K c)) :
     Exceptional2 m fun _ : Unit => c := by
   classical
-  obtain ⟨H, hHNonneg, hErrorBound, hVecAux⟩ := h
+  obtain ⟨H, hHMem, hHDeg, hHEval⟩ := h
   let e : Option τ ≃ τ ⊕ Unit := Equiv.optionEquivSumPUnit τ
   set P := sumAlgEquiv ℤ τ Unit (rename e H) with hP
   have hP0 : P ≠ 0 := by
     rw [hP, map_ne_zero_iff _ (sumAlgEquiv ℤ τ Unit).injective]
-    exact (map_ne_zero_iff _ (rename_injective e e.injective)).2 hHNonneg
+    exact (map_ne_zero_iff _ (rename_injective e e.injective)).2 hHMem
   obtain ⟨d, hd⟩ := ne_zero_iff.1 hP0
-  refine ⟨P.coeff d, hd, BoundedSpecialisation.bounded_coeff_sum_alg_equiv6 (bounded_rename_of_injective2 e.injective hErrorBound) d, ?_⟩
-  have hVal2 : aeval v (map ((aeval fun _ : Unit => c : MvPolynomial Unit ℤ →ₐ[ℤ] E) : MvPolynomial Unit ℤ →+* E) P) = 0 := by
+  refine ⟨P.coeff d, hd, BoundedSpecialisation.bounded_coeff_sum_alg_equiv6 (bounded_rename_of_injective2 e.injective hHDeg) d, ?_⟩
+  have hAevalZero : aeval v (map ((aeval fun _ : Unit => c : MvPolynomial Unit ℤ →ₐ[ℤ] E) : MvPolynomial Unit ℤ →+* E) P) = 0 := by
     rw [hP, aeval_sumAlgEquiv_map, aeval_rename]
-    convert hVecAux using 3
+    convert hHEval using 3
     funext o
     cases o <;> rfl
-  have h0 := congrArg (fun q => q.coeff d) (hWitness.eq_zero_of_aeval_eq_zero _ hVal2)
+  have h0 := congrArg (fun q => q.coeff d) (hWitness.eq_zero_of_aeval_eq_zero _ hAevalZero)
   rw [MvPolynomial.coeff_map] at h0
   simpa using h0
 

@@ -110,11 +110,11 @@ theorem is_open_connected_component (T : Type v) [TopologicalSpace T]
         mem_irreducibleComponent
     · intro z hz
       simp only [Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop] at hz
-      obtain ⟨Z, ⟨hDataZ, hZ'⟩, hPointSupport⟩ := hz
-      intro hInput5
+      obtain ⟨Z, ⟨hDataZ, hZ'⟩, hzMemZ⟩ := hz
+      intro hHyp
       have h1 : Z ⊆ connectedComponent z :=
-        hDataZ.1.2.isPreconnected.subset_connectedComponent hPointSupport
-      rw [← connectedComponent_eq hInput5] at h1
+        hDataZ.1.2.isPreconnected.subset_connectedComponent hzMemZ
+      rw [← connectedComponent_eq hHyp] at h1
       exact hZ' h1
   rw [← isClosed_compl_iff, heq]
   exact hfin.isClosed_biUnion (fun Z hDataZ => isClosed_of_mem_irreducibleComponents _ hDataZ.1)

@@ -25,20 +25,20 @@ private lemma exists_cofactor_of_proper_divisor {n d : ℕ} (hn : 0 < n) (h : d 
 private lemma triangle_case_n_values {n b c m : ℕ} (hb : b * 3 = n) (hc : c * m = n)
     (hm : 3 ≤ m) (h : 2 * b + 2 * c = n + 4) :
     (n = 12 ∨ n = 24 ∨ n = 60) ∧ n ≤ 5 * b ∧ n ≤ 5 * c := by
-  have hMulBound10 : m ≤ 5 := by nlinarith
+  have hmLeFive : m ≤ 5 := by nlinarith
   interval_cases m <;> omega
 
 private lemma two_divisor_case_split {n b c l m : ℕ} (hb : b * l = n) (hc : c * m = n) (hl : 2 ≤ l)
     (hm : 2 ≤ m) (h : 2 * b + 2 * c = n + 4) :
     b = 2 ∨ c = 2 ∨ ((n = 12 ∨ n = 24 ∨ n = 60) ∧ n ≤ 5 * b ∧ n ≤ 5 * c) := by
-  rcases Nat.eq_or_lt_of_le hl with rfl | hLogBound9
+  rcases Nat.eq_or_lt_of_le hl with rfl | hLeSecond
   · right; left; omega
-  rcases Nat.eq_or_lt_of_le hm with rfl | hCubeLe
+  rcases Nat.eq_or_lt_of_le hm with rfl | hLeFirst
   · left; omega
-  rcases Nat.eq_or_lt_of_le hLogBound9 with rfl | hLogBound4
-  · exact Or.inr (Or.inr (triangle_case_n_values hb hc hCubeLe h))
-  rcases Nat.eq_or_lt_of_le hCubeLe with rfl | hmFour
-  · have := triangle_case_n_values hc hb hLogBound9 (by omega)
+  rcases Nat.eq_or_lt_of_le hLeSecond with rfl | hLogBound4
+  · exact Or.inr (Or.inr (triangle_case_n_values hb hc hLeFirst h))
+  rcases Nat.eq_or_lt_of_le hLeFirst with rfl | hmFour
+  · have := triangle_case_n_values hc hb hLeSecond (by omega)
     exact Or.inr (Or.inr ⟨this.1, this.2.2, this.2.1⟩)
   exfalso
   nlinarith
@@ -56,7 +56,7 @@ theorem branch_divisor_classification {n : ℕ} {s : Multiset ℕ} (hn : 0 < n) 
   · obtain ⟨-, -, -, ha⟩ := hs' a (by simp)
     simp at hsum
     omega
-  · obtain ⟨-, -, -, hA7, ha⟩ := hs' a (by simp)
+  · obtain ⟨-, -, -, ha1, ha⟩ := hs' a (by simp)
     obtain ⟨-, -, -, hb1, hb⟩ := hs' b (by simp)
     simp at hsum
     right; left
@@ -64,7 +64,7 @@ theorem branch_divisor_classification {n : ℕ} {s : Multiset ℕ} (hn : 0 < n) 
     rfl
   · obtain ⟨k, hk, hak, -, ha⟩ := hs' a (by simp)
     obtain ⟨l, hl, hbl, -, hb⟩ := hs' b (by simp)
-    obtain ⟨m, hm, hExpFactor, -, hc⟩ := hs' c (by simp)
+    obtain ⟨m, hm, hmBound, -, hc⟩ := hs' c (by simp)
     have habc : a + b + c = n + 2 := by
       simp at hsum
       omega
@@ -79,8 +79,8 @@ theorem branch_divisor_classification {n : ℕ} {s : Multiset ℕ} (hn : 0 < n) 
         have : 3 * c ≤ n := by nlinarith [Nat.lt_of_le_of_ne hm (Ne.symm h2.2.2)]
         omega
       rcases h2 with rfl | rfl | rfl
-      · rcases two_divisor_case_split hbl hExpFactor hl hm (by omega) with h | h | h <;> omega
-      · rcases two_divisor_case_split hak hExpFactor hk hm (by omega) with h | h | h <;> omega
+      · rcases two_divisor_case_split hbl hmBound hl hm (by omega) with h | h | h <;> omega
+      · rcases two_divisor_case_split hak hmBound hk hm (by omega) with h | h | h <;> omega
       · rcases two_divisor_case_split hak hbl hk hl (by omega) with h | h | h <;> omega
     simp
     omega

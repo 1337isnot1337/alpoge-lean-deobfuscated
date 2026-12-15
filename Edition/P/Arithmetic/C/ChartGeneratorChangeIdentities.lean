@@ -44,12 +44,12 @@ theorem branch_ratio_eq_of_ne (h : BranchSetup.BranchParameterConditions b.branc
 
 theorem branch_ratio_polynomial_eq (h : BranchSetup.BranchParameterConditions b.branch b.core) (v : MarkedBranchSet (Fin s.β.r)) :
     markedSetPolynomial b.ratio_const_of_sq_eq v = markedSetPolynomial (Difference.differenceRatio b.value2) v := by
-  obtain ⟨⟨T, i, j⟩, hij, hiAux2, hjT⟩ := v
+  obtain ⟨⟨T, i, j⟩, hij, hTMem, hTEq⟩ := v
   simp only [markedSetPolynomial, Difference.factorProduct2, Difference.chartFactor]
   refine Finset.prod_congr rfl fun l _ => ?_
   split_ifs with hl
   · rw [branch_ratio_eq_of_ne h (Ne.symm hij)]
-  · rw [branch_ratio_eq_of_ne h (q := (j, i, l, i)) fun e => hl (by rw [show l = i from e]; exact hiAux2)]
+  · rw [branch_ratio_eq_of_ne h (q := (j, i, l, i)) fun e => hl (by rw [show l = i from e]; exact hTMem)]
 
 theorem aeval_branch_substitution_eq_ratio (h : BranchSetup.BranchParameterConditions b.branch b.core) (v : MarkedBranchSet (Fin s.β.r)) (x : K) :
     aeval x (b.coordPoly3 (.inr v)) = (aeval x (BranchSetup.branchPolynomial b.branch) - algebraMap k K (b.value2 v.1.2.1)) /
@@ -116,14 +116,14 @@ theorem Valid2.derivation_substitution_ne_zero {D : Derivation k K K} (hD : D x 
     D (aeval x (b.coordPoly3 η)) ≠ 0 := by
   have hunit : b.lineScale η * b.inverseOffset η = 1 := (line_data_generator_change_conditions hb.branch (fun _ => 0) η).unit
   have hρ : b.lineScale η ≠ 0 := left_ne_zero_of_mul_eq_one hunit
-  have hRhoIntegrable : b.inverseOffset η ≠ 0 := right_ne_zero_of_mul_eq_one hunit
+  have hDenomNe : b.inverseOffset η ≠ 0 := right_ne_zero_of_mul_eq_one hunit
   have hr : aevalAeval x y (b.numer3 η) * (aevalAeval x y (derivative (b.equation2 (s.lineChart η))) ^
       s.σ.chartDegree2 * aeval x (derivative (b.linePolynomial2 η))) ≠ 0 := by
     rw [hb.deflated_fiber_derivative_identity hxy]
     exact mul_ne_zero (mul_ne_zero ((_root_.map_ne_zero _).2 hρ) (hb.aeval_auxiliary_numerator_ne_zero hxy hG))
       (hb.aeval_denom_ne_zero hxy)
   rw [derivation_coordinate_substitution]
-  exact mul_ne_zero (mul_ne_zero ((_root_.map_ne_zero _).2 hRhoIntegrable) (right_ne_zero_of_mul (right_ne_zero_of_mul hr))) hD
+  exact mul_ne_zero (mul_ne_zero ((_root_.map_ne_zero _).2 hDenomNe) (right_ne_zero_of_mul (right_ne_zero_of_mul hr))) hD
 
 theorem Valid2.weighted_generator_derivation_eq (D : Derivation k K K) (i : WeightedBasisIndex s.σ.g) {h : K}
     (hh : aevalAeval x y (b.chartNumerator (s.lineChart η) (s.basis i)) * D x ^ i.1.1 =
@@ -131,29 +131,29 @@ theorem Valid2.weighted_generator_derivation_eq (D : Derivation k K K) (i : Weig
     (b.eventual_base_mem sc η).value2 x y (.inl i) * D (aeval x (b.coordPoly3 η)) ^ i.1.1 =
       algebraMap k K (sc (.inl i)) * h * aevalAeval x y (b.auxiliaryNumerator2 η) ^ i.1.1 := by
   have hunit : b.lineScale η * b.inverseOffset η = 1 := (line_data_generator_change_conditions hb.branch (fun _ => 0) η).unit
-  have hDStep := hb.aeval_denom_ne_zero hxy (η := η)
+  have hbProp := hb.aeval_denom_ne_zero hxy (η := η)
   have he := hb.deflated_fiber_derivative_identity hxy
-  set DomainSizeBound := aeval (aeval x (b.coordPoly3 η)) (b.denom η)
-  set degreeFactor3 := aevalAeval x y (derivative (b.equation2 (s.lineChart η)))
+  set denomVal := aeval (aeval x (b.coordPoly3 η)) (b.denom η)
+  set derivVal := aevalAeval x y (derivative (b.equation2 (s.lineChart η)))
   set cof := aevalAeval x y (b.numer3 η)
   set P := aeval x (derivative (b.linePolynomial2 η))
   set μ := aevalAeval x y (b.auxiliaryNumerator2 η)
-  have key : degreeFactor3 ^ s.σ.chartDegree2 * (cof * algebraMap k K (b.inverseOffset η) * P / DomainSizeBound) = μ := by
-    rw [← mul_div_assoc, div_eq_iff hDStep]
-    calc degreeFactor3 ^ s.σ.chartDegree2 * (cof * algebraMap k K (b.inverseOffset η) * P)
-        = algebraMap k K (b.inverseOffset η) * (cof * (degreeFactor3 ^ s.σ.chartDegree2 * P)) := by ring
-      _ = algebraMap k K (b.lineScale η * b.inverseOffset η) * μ * DomainSizeBound := by rw [he, map_mul]; ring
-      _ = μ * DomainSizeBound := by rw [hunit, map_one, one_mul]
-  have hWitness : (b.eventual_base_mem sc η).value2 x y (.inl i) =
+  have key : derivVal ^ s.σ.chartDegree2 * (cof * algebraMap k K (b.inverseOffset η) * P / denomVal) = μ := by
+    rw [← mul_div_assoc, div_eq_iff hbProp]
+    calc derivVal ^ s.σ.chartDegree2 * (cof * algebraMap k K (b.inverseOffset η) * P)
+        = algebraMap k K (b.inverseOffset η) * (cof * (derivVal ^ s.σ.chartDegree2 * P)) := by ring
+      _ = algebraMap k K (b.lineScale η * b.inverseOffset η) * μ * denomVal := by rw [he, map_mul]; ring
+      _ = μ * denomVal := by rw [hunit, map_one, one_mul]
+  have hValueInl : (b.eventual_base_mem sc η).value2 x y (.inl i) =
       algebraMap k K (sc (.inl i)) * aevalAeval x y (b.chartNumerator (s.lineChart η) (s.basis i)) * cof ^ i.1.1 /
-        DomainSizeBound ^ i.1.1 := by
+        denomVal ^ i.1.1 := by
     rw [PlaneCoordinateData.value2, coord_eq_aeval_coord_poly]
-    simp [eventual_base_mem, WeightedBasisSetup.generatorWeight, DomainSizeBound, cof, mul_assoc]
-  rw [hWitness, derivation_coordinate_substitution, ← key]
+    simp [eventual_base_mem, WeightedBasisSetup.generatorWeight, denomVal, cof, mul_assoc]
+  rw [hValueInl, derivation_coordinate_substitution, ← key]
   calc algebraMap k K (sc (.inl i)) * aevalAeval x y (b.chartNumerator (s.lineChart η) (s.basis i)) * cof ^ i.1.1 /
-        DomainSizeBound ^ i.1.1 * (algebraMap k K (b.inverseOffset η) * P * D x) ^ i.1.1
+        denomVal ^ i.1.1 * (algebraMap k K (b.inverseOffset η) * P * D x) ^ i.1.1
       = algebraMap k K (sc (.inl i)) * (aevalAeval x y (b.chartNumerator (s.lineChart η) (s.basis i)) * D x ^ i.1.1) *
-          (cof * algebraMap k K (b.inverseOffset η) * P / DomainSizeBound) ^ i.1.1 := by ring
+          (cof * algebraMap k K (b.inverseOffset η) * P / denomVal) ^ i.1.1 := by ring
     _ = _ := by rw [hh, mul_comm (i.1.1 : ℕ), pow_mul]; ring
 
 end ChartBranchData

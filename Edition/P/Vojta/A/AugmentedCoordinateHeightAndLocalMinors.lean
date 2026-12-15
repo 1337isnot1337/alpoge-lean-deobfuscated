@@ -259,9 +259,9 @@ private theorem twice_linear_add_growth_sq_le_lift {G G' : ℕ → ℕ} (hL : Li
     (Nat.pow_le_pow_right (by omega) (by omega)).trans (hG.2 (g + d))
   have hb1 : (g + 2) ^ 2 + d ≤ G (g + d) := le_trans (by nlinarith) hsq
   have hb2 : G ((g + 2) ^ 2 + d) ≤ G (G (g + d)) := hG.1 hb1
-  have hBBound : d * (n + 1) ≤ G (G (g + d)) :=
+  have hDNLe : d * (n + 1) ≤ G (G (g + d)) :=
     le_trans (by nlinarith) (hsq.trans (le_growth14 hG _))
-  have hProductEstimate : 4 * G (G (g + d)) ≤ G (G (G (g + d))) := by
+  have hFourLe : 4 * G (G (g + d)) ≤ G (G (G (g + d))) := by
     set c := G (G (g + d))
     have : (c + 2) ^ 2 ≤ (c + 2) ^ (c + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     exact le_trans (by nlinarith) (this.trans (hG.2 c))
@@ -281,7 +281,7 @@ private theorem log_height_one_le_log_height_cons_one {F : Type} [Field F] [Numb
 theorem tuple_height_of_quotient_jacobian : TupleHeightOfQuotientJacobian := by
   intro G G' hL hQ g n hn F _ _ x
   have hG := hL.1
-  have hgLe : g + 2 ≤ G' g := by
+  have hGPrimeGe : g + 2 ≤ G' g := by
     have h1 : g + 2 ≤ G g := (Nat.le_self_pow (by omega) _).trans (hG.2 g)
     exact h1.trans ((growth_iterate_mono_index4 hG (by norm_num : 1 ≤ 99) g).trans (hL.2 g))
   by_cases hz : ∃ k, augmentedCoordinates3 x k = 0
@@ -314,7 +314,7 @@ theorem tuple_height_of_quotient_jacobian : TupleHeightOfQuotientJacobian := by
     obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hE
     exact ⟨H, hHNonneg, bounded_mono114 hErrorBound (growth_add_two_sq_le_lift hL g), hHx⟩
   right
-  obtain ⟨a, b, ha, hb, hLow4⟩ := exists_minors_bounding_place_log_norm_sum x hz
+  obtain ⟨a, b, ha, hb, hDecomp⟩ := exists_minors_bounding_place_log_norm_sum x hz
   have hSumEq := imported_bound_spec a b ha hb
   simp only [Fintype.sum_sum_type, Sum.elim_inl, Finset.univ_eq_empty, Finset.sum_empty, add_zero] at hSumEq
   set Y := logHeight (Fin.cons 1 x : Fin (n + 1) → F)
@@ -323,7 +323,7 @@ theorem tuple_height_of_quotient_jacobian : TupleHeightOfQuotientJacobian := by
   set L := Real.log |(discr F : ℝ)|
   have hY : 0 ≤ Y := logHeight_nonneg _
   have hN : 0 ≤ N := finsum_nonneg fun w => finsum_nonneg fun _ => finite_place_log_norm_nonneg w
-  have hLBound : 0 ≤ L := Real.log_nonneg (by
+  have hLNonneg : 0 ≤ L := Real.log_nonneg (by
     have := discr_ne_zero F
     exact_mod_cast Int.one_le_abs this)
   have hS1 : ∑ i, logHeight₁ (x i) ≤ n * Y := by
@@ -355,11 +355,11 @@ theorem tuple_height_of_quotient_jacobian : TupleHeightOfQuotientJacobian := by
       ring
     rw [hYEq]
     exact mul_le_mul_of_nonneg_left hYSub (by positivity)
-  have hdAux2 : (d : ℝ) * Real.log (n + 1) ≤ d * (n + 1) * (1 + L) := by
+  have hLogLe : (d : ℝ) * Real.log (n + 1) ≤ d * (n + 1) * (1 + L) := by
     rw [mul_assoc]
     refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg d)
     nlinarith
-  have hCAux2 : 2 * ((d : ℝ) * (n + 1) + C0) ≤ (G' (g + d) : ℝ) := by
+  have hTwoLe : 2 * ((d : ℝ) * (n + 1) + C0) ≤ (G' (g + d) : ℝ) := by
     have := hC
     rw [hCNonneg] ; exact_mod_cast this
   have h2 : (1 + 1 / (g + 1 : ℝ)) * K ≤ G' (g + d) * (1 + L) := by
@@ -370,7 +370,7 @@ theorem tuple_height_of_quotient_jacobian : TupleHeightOfQuotientJacobian := by
       _ ≤ 2 * (((d : ℝ) * (n + 1) + C0) * (1 + L)) := by rw [hKEq]; nlinarith
       _ ≤ G' (g + d) * (1 + L) := by
         rw [← mul_assoc]
-        exact mul_le_mul_of_nonneg_right hCAux2 (by linarith)
+        exact mul_le_mul_of_nonneg_right hTwoLe (by linarith)
   show Y ≤ (1 + 1 / (g + 1 : ℝ)) * N + (growthValue G' g d : ℕ) * (1 + L)
   rw [growthValue]
   nlinarith

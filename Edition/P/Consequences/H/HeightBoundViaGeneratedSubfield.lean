@@ -42,7 +42,7 @@ theorem bound_of_generated_subfield_bound : FermatFromGenerated := by
   rcases hC d K hK 1 1 x' y' hgen one_ne_zero one_ne_zero n hn' heq with h | h
   · left
     simpa [x', y'] using congrArg (fun z : K => (z : F)) h
-  · have hVal2 : Function.Injective (K.val : K →+* F).toMonoidHom := K.val.injective
-    exact Or.inr ⟨hVal2.isOfFinOrder_iff.mpr h.1, hVal2.isOfFinOrder_iff.mpr h.2⟩
+  · have hInj : Function.Injective (K.val : K →+* F).toMonoidHom := K.val.injective
+    exact Or.inr ⟨hInj.isOfFinOrder_iff.mpr h.1, hInj.isOfFinOrder_iff.mpr h.2⟩
 
 end ArithmeticResults

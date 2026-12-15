@@ -33,15 +33,15 @@ private lemma measurable_polarCoord_symm : Measurable Complex.polarCoord.symm :=
   exact Continuous.measurable (by fun_prop)
 
 private lemma circle_mean_square_lower_bound {f : ℂ → ℂ} {r t : ℝ}
-    (hf : DifferentiableOn ℂ f (Metric.ball 0 r)) (ht : 0 < t) (hStepError : t < r) :
+    (hf : DifferentiableOn ℂ f (Metric.ball 0 r)) (ht : 0 < t) (hTLtR : t < r) :
     ENNReal.ofReal (2 * π * ‖f 0‖ ^ 2) ≤
       ∫⁻ θ in Ioo (-π) π, ENNReal.ofReal (‖f (circleMap 0 t θ)‖ ^ 2) := by
-  have hsub : Metric.closedBall (0 : ℂ) t ⊆ Metric.ball 0 r := Metric.closedBall_subset_ball hStepError
+  have hsub : Metric.closedBall (0 : ℂ) t ⊆ Metric.ball 0 r := Metric.closedBall_subset_ball hTLtR
   have hdc : DiffContOnCl ℂ (fun z => f z ^ 2) (Metric.ball 0 |t|) := by
     apply DifferentiableOn.diffContOnCl
     rw [abs_of_pos ht, closure_ball _ ht.ne']
     exact (hf.pow 2).mono hsub
-  have hMapEq : circleAverage (fun z => f z ^ 2) 0 t = f 0 ^ 2 := hdc.circleAverage
+  have hCircleAvg : circleAverage (fun z => f z ^ 2) 0 t = f 0 ^ 2 := hdc.circleAverage
   have hcont : Continuous fun θ => ‖f (circleMap 0 t θ)‖ ^ 2 := by
     have : Continuous fun θ => f (circleMap 0 t θ) :=
       hf.continuousOn.comp_continuous (continuous_circleMap 0 t) fun θ => hsub (by
@@ -56,7 +56,7 @@ private lemma circle_mean_square_lower_bound {f : ℂ → ℂ} {r t : ℝ}
   have hle : 2 * π * ‖f 0‖ ^ 2 ≤ ∫ θ in (-π)..π, ‖f (circleMap 0 t θ)‖ ^ 2 := by
     rw [← hper]
     have h1 : ‖f 0‖ ^ 2 = ‖(2 * π)⁻¹ • ∫ θ in (0 : ℝ)..2 * π, f (circleMap 0 t θ) ^ 2‖ := by
-      rw [← norm_pow, ← hMapEq, circleAverage_def]
+      rw [← norm_pow, ← hCircleAvg, circleAverage_def]
     have h2 : ‖∫ θ in (0 : ℝ)..2 * π, f (circleMap 0 t θ) ^ 2‖ ≤
         ∫ θ in (0 : ℝ)..2 * π, ‖f (circleMap 0 t θ) ^ 2‖ :=
       intervalIntegral.norm_integral_le_integral_norm (by positivity)
@@ -96,7 +96,7 @@ theorem disk_mean_square_lower_bound {f : ℂ → ℂ} {r : ℝ} (hr : 0 < r)
     have hm : circleMap 0 t θ ∈ Metric.ball (0 : ℂ) r := by
       simp [Metric.mem_ball, abs_of_pos ht.1, ht.2]
     simp only [polarCoord_symm_eq_circleMap, hg, Set.indicator_of_mem hm]
-  have hLin2 : ∫⁻ t in Ioo 0 r, ENNReal.ofReal t = ENNReal.ofReal (r ^ 2 / 2) := by
+  have hLintegral : ∫⁻ t in Ioo 0 r, ENNReal.ofReal t = ENNReal.ofReal (r ^ 2 / 2) := by
     rw [← ofReal_integral_eq_lintegral_ofReal, ← integral_Ioc_eq_integral_Ioo,
       ← intervalIntegral.integral_of_le hr.le, integral_id]
     · congr 1; ring
@@ -104,7 +104,7 @@ theorem disk_mean_square_lower_bound {f : ℂ → ℂ} {r : ℝ} (hr : 0 < r)
     · exact (ae_restrict_iff' measurableSet_Ioo).2 (Filter.Eventually.of_forall fun t ht => ht.1.le)
   calc ENNReal.ofReal (Real.pi * r ^ 2 * ‖f 0‖ ^ 2)
       = ∫⁻ t in Ioo 0 r, ENNReal.ofReal t * ENNReal.ofReal (2 * π * ‖f 0‖ ^ 2) := by
-        rw [lintegral_mul_const _ ENNReal.measurable_ofReal, hLin2, ← ENNReal.ofReal_mul (by positivity)]
+        rw [lintegral_mul_const _ ENNReal.measurable_ofReal, hLintegral, ← ENNReal.ofReal_mul (by positivity)]
         congr 1; ring
     _ ≤ ∫⁻ t in Ioo 0 r, ∫⁻ θ in Ioo (-π) π,
           ENNReal.ofReal (t, θ).1 • g (Complex.polarCoord.symm (t, θ)) :=

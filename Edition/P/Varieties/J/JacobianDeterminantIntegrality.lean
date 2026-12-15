@@ -77,8 +77,8 @@ theorem delta {k Ω σ γ : Type} [CommRing k] [Field Ω] [Algebra k Ω] [Fintyp
     · obtain ⟨m, rfl⟩ := hi
       exact sub_eq_zero.1 (congrFun h3 m)
     · exact h i hi
-  · obtain ⟨m, m', e, hNonzero⟩ := Function.not_injective_iff.1 hκ
-    exact Matrix.det_zero_of_column_eq hNonzero fun j => by simp [e]
+  · obtain ⟨m, m', e, hEq⟩ := Function.not_injective_iff.1 hκ
+    exact Matrix.det_zero_of_column_eq hEq fun j => by simp [e]
 
 theorem exists_trace_formula_mem {k A K L Ω σ : Type} [Field k] [CommRing A] [IsDomain A] [IsIntegrallyClosed A] [Field K] [Field L]
     [Field Ω] [IsAlgClosed Ω] [Algebra A K] [IsFractionRing A K] [Algebra K L] [Algebra A L] [IsScalarTower A K L]

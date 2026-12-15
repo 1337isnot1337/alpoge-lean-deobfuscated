@@ -21,22 +21,22 @@ private lemma second_fderiv_nonneg_of_is_local_min2 {E : Type} [NormedAddCommGro
   have hneg : fderiv ℝ (fderiv ℝ f) y u u < 0 := lt_of_not_ge hNegDeriv
   set D := fderiv ℝ (fderiv ℝ f) y
   have hγ : Continuous fun t : ℝ => y + t • u := by fun_prop
-  have hGamma : (fun t : ℝ => y + t • u) 0 = y := by simp
+  have hPathZero : (fun t : ℝ => y + t • u) 0 = y := by simp
   have hdiff : DifferentiableAt ℝ (fderiv ℝ f) y :=
     (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
   have hg : HasDerivAt (fun t : ℝ => fderiv ℝ f (y + t • u) u) (D u u) 0 := by
     have h1 : HasDerivAt (fun t : ℝ => y + t • u) u 0 := by
       simpa using ((hasDerivAt_id (0 : ℝ)).smul_const u).const_add y
     have h2 : HasFDerivAt (fderiv ℝ f) D ((fun t : ℝ => y + t • u) 0) := by
-      rw [hGamma]; exact hdiff.hasFDerivAt
+      rw [hPathZero]; exact hdiff.hasFDerivAt
     have h3 := h2.comp_hasDerivAt (0 : ℝ) h1
     have h4 := (ContinuousLinearMap.apply ℝ ℝ u).hasFDerivAt.comp_hasDerivAt (0 : ℝ) h3
     exact h4
   have hg0 : fderiv ℝ f (y + (0 : ℝ) • u) u = 0 := by
     simp [hLocalMin5.fderiv_eq_zero]
-  have hFactor := hasDerivAt_iff_tendsto_slope.1 hg
+  have hSlope := hasDerivAt_iff_tendsto_slope.1 hg
   have hNegDeriv : ∀ᶠ t in 𝓝[>] (0 : ℝ), fderiv ℝ f (y + t • u) u < 0 := by
-    have h := (hFactor.mono_left (nhdsWithin_mono _ (fun t (ht : t ∈ Ioi (0 : ℝ)) =>
+    have h := (hSlope.mono_left (nhdsWithin_mono _ (fun t (ht : t ∈ Ioi (0 : ℝ)) =>
       (ne_of_gt ht : t ≠ 0)))).eventually (gt_mem_nhds hneg)
     filter_upwards [h, self_mem_nhdsWithin] with t ht htPos
     rw [slope_def_field, hg0, sub_zero, sub_zero] at ht
@@ -45,15 +45,15 @@ private lemma second_fderiv_nonneg_of_is_local_min2 {E : Type} [NormedAddCommGro
     have := hγ.tendsto 0
     simp only [zero_smul, add_zero] at this
     exact this.eventually (hf.eventually (by simp))
-  have hMinAlong : ∀ᶠ t in 𝓝 (0 : ℝ), f y ≤ f (y + t • u) := by
+  have hLocalMin : ∀ᶠ t in 𝓝 (0 : ℝ), f y ≤ f (y + t • u) := by
     have := hγ.tendsto 0
     simp only [zero_smul, add_zero] at this
     exact this.eventually hLocalMin5
-  have imported_bound_spec : ∀ᶠ t in 𝓝[>] (0 : ℝ), fderiv ℝ f (y + t • u) u < 0 ∧
+  have hEventualNeg : ∀ᶠ t in 𝓝[>] (0 : ℝ), fderiv ℝ f (y + t • u) u < 0 ∧
       ContDiffAt ℝ 2 f (y + t • u) ∧ f y ≤ f (y + t • u) := by
-    filter_upwards [hNegDeriv, nhdsWithin_le_nhds hEventually53, nhdsWithin_le_nhds hMinAlong] with t h1 h2 h3
+    filter_upwards [hNegDeriv, nhdsWithin_le_nhds hEventually53, nhdsWithin_le_nhds hLocalMin] with t h1 h2 h3
     exact ⟨h1, h2, h3⟩
-  obtain ⟨ε, hε', hScale28⟩ := (mem_nhdsGT_iff_exists_Ioo_subset).1 imported_bound_spec
+  obtain ⟨ε, hε', hIooSub⟩ := (mem_nhdsGT_iff_exists_Ioo_subset).1 hEventualNeg
   have hε : 0 < ε := hε'
   have hφ : ∀ t, ContDiffAt ℝ 2 f (y + t • u) →
       HasDerivAt (fun s : ℝ => f (y + s • u)) (fderiv ℝ f (y + t • u) u) t := by
@@ -62,34 +62,34 @@ private lemma second_fderiv_nonneg_of_is_local_min2 {E : Type} [NormedAddCommGro
       simpa using ((hasDerivAt_id t).smul_const u).const_add y
     exact (ht.differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt t h1
   set t := ε / 2
-  have hPos12 : 0 < t := by positivity
-  have htEps : t ∈ Ioo 0 ε := ⟨hPos12, by simp [t]; linarith⟩
-  obtain ⟨ξ, hξ, hXiClosure⟩ := exists_hasDerivAt_eq_slope (fun s : ℝ => f (y + s • u))
-    (fun s => fderiv ℝ f (y + s • u) u) hPos12
+  have htPos2 : 0 < t := by positivity
+  have htMem : t ∈ Ioo 0 ε := ⟨htPos2, by simp [t]; linarith⟩
+  obtain ⟨ξ, hξ, hXiSlope⟩ := exists_hasDerivAt_eq_slope (fun s : ℝ => f (y + s • u))
+    (fun s => fderiv ℝ f (y + s • u) u) htPos2
     (by
       intro s hs
       rcases eq_or_lt_of_le hs.1 with h | h
       · subst h
         have : ContDiffAt ℝ 2 f (y + (0 : ℝ) • u) := by simpa using hf
         exact (hφ 0 this).continuousAt.continuousWithinAt
-      · exact (hφ s (hScale28 ⟨h, lt_of_le_of_lt hs.2 htEps.2⟩).2.1).continuousAt.continuousWithinAt)
-    (fun s hs => hφ s (hScale28 ⟨hs.1, lt_trans hs.2 htEps.2⟩).2.1)
-  have hXiAux6 := (hScale28 ⟨hξ.1, lt_trans hξ.2 htEps.2⟩).1
-  have hle := (hScale28 htEps).2.2
-  rw [hXiClosure] at hXiAux6
-  simp only [zero_smul, add_zero, sub_zero] at hXiAux6
+      · exact (hφ s (hIooSub ⟨h, lt_of_le_of_lt hs.2 htMem.2⟩).2.1).continuousAt.continuousWithinAt)
+    (fun s hs => hφ s (hIooSub ⟨hs.1, lt_trans hs.2 htMem.2⟩).2.1)
+  have hDerivNeg := (hIooSub ⟨hξ.1, lt_trans hξ.2 htMem.2⟩).1
+  have hle := (hIooSub htMem).2.2
+  rw [hXiSlope] at hDerivNeg
+  simp only [zero_smul, add_zero, sub_zero] at hDerivNeg
   have : f (y + t • u) - f y < 0 := by
-    have := (div_neg_iff.1 hXiAux6)
+    have := (div_neg_iff.1 hDerivNeg)
     rcases this with h | h
-    · exact absurd h.2 (not_lt.2 hPos12.le)
+    · exact absurd h.2 (not_lt.2 htPos2.le)
     · exact h.1
   linarith
 
 private lemma levi_le_of_localMax_sub {n : ℕ} {Q ψ : ComplexVec n → ℝ} {y : ComplexVec n}
     (hQ : ContDiffAt ℝ 2 Q y) (hψ : ContDiff ℝ ∞ ψ) (hmax : IsLocalMax (Q - ψ) y) (v : ComplexVec n) :
     leviForm2 Q y v ≤ leviForm2 ψ y v := by
-  have hPsiContDiff : ContDiffAt ℝ 2 ψ y := hψ.contDiffAt.of_le (WithTop.coe_le_coe.2 le_top)
-  have hf : ContDiffAt ℝ 2 (ψ - Q) y := hPsiContDiff.sub hQ
+  have hPsiC2 : ContDiffAt ℝ 2 ψ y := hψ.contDiffAt.of_le (WithTop.coe_le_coe.2 le_top)
+  have hf : ContDiffAt ℝ 2 (ψ - Q) y := hPsiC2.sub hQ
   have hLocalMin5 : IsLocalMin (ψ - Q) y := by
     unfold IsLocalMax IsMaxFilter at hmax
     unfold IsLocalMin IsMinFilter
@@ -101,7 +101,7 @@ private lemma levi_le_of_localMax_sub {n : ℕ} {Q ψ : ComplexVec n → ℝ} {y
     exact fderiv_sub (hψ.contDiffAt.differentiableAt (by simp)) (hz.differentiableAt (by norm_num))
   have hd : fderiv ℝ (fderiv ℝ (ψ - Q)) y = fderiv ℝ (fderiv ℝ ψ) y - fderiv ℝ (fderiv ℝ Q) y := by
     rw [hEventually53.fderiv_eq]
-    exact fderiv_sub ((hPsiContDiff.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num))
+    exact fderiv_sub ((hPsiC2.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num))
       ((hQ.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num))
   have h1 := second_fderiv_nonneg_of_is_local_min2 hf hLocalMin5 v
   have h2 := second_fderiv_nonneg_of_is_local_min2 hf hLocalMin5 (I • v)
@@ -135,18 +135,18 @@ private lemma circleIntegrable_of_disk_submean {n : ℕ} {Ω : Set (ComplexVec n
     {y v : ComplexVec n} (hdisc : ∀ ζ ∈ closedBall (0 : ℂ) 1, y + ζ • v ∈ Ω) :
     CircleIntegrable (fun ζ => W (y + ζ • v)) 0 1 := by
   set γ : ℝ → ComplexVec n := fun θ => y + circleMap 0 1 θ • v
-  have hGamma4 : Continuous γ := by
+  have hGammaCont : Continuous γ := by
     have := continuous_circleMap (0 : ℂ) 1
     fun_prop
-  have hFamily9 : ∀ θ, γ θ ∈ Ω := fun θ => hdisc _ (by simp)
+  have hGammaMem : ∀ θ, γ θ ∈ Ω := fun θ => hdisc _ (by simp)
   have hT : ∀ θ, Tendsto γ (𝓝 θ) (𝓝[Ω] (γ θ)) := fun θ =>
-    tendsto_nhdsWithin_iff.2 ⟨hGamma4.tendsto θ, Eventually.of_forall hFamily9⟩
-  have hUSC : UpperSemicontinuous (W ∘ γ) := fun θ c hc => (hT θ).eventually (hW.1.1 (γ θ) (hFamily9 θ) c hc)
+    tendsto_nhdsWithin_iff.2 ⟨hGammaCont.tendsto θ, Eventually.of_forall hGammaMem⟩
+  have hUpperSemicont : UpperSemicontinuous (W ∘ γ) := fun θ c hc => (hT θ).eventually (hW.1.1 (γ θ) (hGammaMem θ) c hc)
   have hloc : ∀ θ, ∃ B, ∀ᶠ x in 𝓝 θ, |(W ∘ γ) x| ≤ B := by
     intro θ
-    obtain ⟨b, hb⟩ := hW.1.2 (γ θ) (hFamily9 θ)
+    obtain ⟨b, hb⟩ := hW.1.2 (γ θ) (hGammaMem θ)
     refine ⟨|b| + |(W ∘ γ) θ| + 1, ?_⟩
-    filter_upwards [(hGamma4.tendsto θ).eventually hb, hUSC θ ((W ∘ γ) θ + 1) (by linarith)] with x h1 h2
+    filter_upwards [(hGammaCont.tendsto θ).eventually hb, hUpperSemicont θ ((W ∘ γ) θ + 1) (by linarith)] with x h1 h2
     simp only [Function.comp_apply] at h1 h2 ⊢
     have := neg_abs_le b
     have := abs_nonneg (W (γ θ))
@@ -158,7 +158,7 @@ private lemma circleIntegrable_of_disk_submean {n : ℕ} {Ω : Set (ComplexVec n
   unfold CircleIntegrable
   rw [intervalIntegrable_iff]
   refine Measure.integrableOn_of_bounded (M := B)
-    (by rw [uIoc_of_le (by positivity)]; exact measure_Ioc_lt_top.ne) hUSC.measurable.aestronglyMeasurable ?_
+    (by rw [uIoc_of_le (by positivity)]; exact measure_Ioc_lt_top.ne) hUpperSemicont.measurable.aestronglyMeasurable ?_
   rw [ae_restrict_iff' measurableSet_uIoc]
   refine Eventually.of_forall fun x hx => ?_
   have hx' : x ∈ Icc 0 (2 * Real.pi) := by
@@ -176,12 +176,12 @@ theorem disk_submean_add_of_levi_nonneg (hP : viscosityPshEquivalence) {n : ℕ}
   · obtain ⟨b, hb⟩ := hW.1.2 z hz
     obtain ⟨b', hb'⟩ := hQp.1.2 z hz
     exact ⟨b + b', by filter_upwards [hb, hb'] with x h1 h2; simp only [Pi.add_apply]; linarith⟩
-  · have hDenPos : CircleIntegrable (fun ζ => Q (y + ζ • v)) 0 1 := by
+  · have hCircleInt : CircleIntegrable (fun ζ => Q (y + ζ • v)) 0 1 := by
       refine ContinuousOn.circleIntegrable zero_le_one fun ζ hζ => ?_
       have hz : y + ζ • v ∈ Ω := hdisc ζ (sphere_subset_closedBall hζ)
       exact ContinuousAt.continuousWithinAt (ContinuousAt.comp (x := ζ) (g := Q) (hQ _ hz).1.continuousAt
         (by fun_prop))
-    have h := Real.circleAverage_add (circleIntegrable_of_disk_submean hW hdisc) hDenPos
+    have h := Real.circleAverage_add (circleIntegrable_of_disk_submean hW hdisc) hCircleInt
     have e : (fun ζ : ℂ => (W + Q) (y + ζ • v)) = (fun ζ => W (y + ζ • v)) + (fun ζ => Q (y + ζ • v)) := rfl
     rw [e, h]
     simp only [Pi.add_apply]

@@ -22,9 +22,9 @@ theorem Frame.residue_structure {D : Derivation K F F} {t : F} (Φ : Frame D t) 
   haveI : Nonempty Φ.V := ⟨Φ.root⟩
   choose c hc using fun x => (Φ.S x).scale g
   obtain ⟨x, hx⟩ := Finite.exists_max fun x => ‖c x‖
-  refine ⟨c x, fun w hw => ?_, _, Φ.coneMetricMatrix x, hc x⟩
-  obtain ⟨y, hy⟩ := Φ.jet_block_map_eq_top w hw
-  exact (hy _ _).1 ((hc y).le.trans (((Φ.coneMetricMatrix y).1 _ _).2 (hx y)))⟩
+  refine ⟨c x, fun w hw => ?_, _, Φ.ultrametric2 x, hc x⟩
+  obtain ⟨y, hy⟩ := Φ.compat17 w hw
+  exact (hy _ _).1 ((hc y).le.trans (((Φ.ultrametric2 y).1 _ _).2 (hx y)))⟩
 
 variable (t : F) [h : HasAttainedConstantBound K t]
 def nu2 (g : F) : ℝ := ‖(h.ex g).choose‖
@@ -103,7 +103,7 @@ theorem Le.nu_le_max_of_le [IsAlgClosed K] (h2 : ‖(2 : K)‖ = 1 / 2) {g : F} 
   by_contra b
   obtain ⟨c, e⟩ := nu_eq_norm_const (K := K) (t := t) g
   rw [e, not_le, max_lt_iff] at b
-  obtain ⟨u, u1, hLeMul3⟩ := exists_norm_ge_lt_one h2 ((div_lt_one b.2).2 b.1)
+  obtain ⟨u, u1, hUSpec⟩ := exists_norm_ge_lt_one h2 ((div_lt_one b.2).2 b.1)
   have := nu_le_norm_iff.2 fun w hw => a w hw (u * c) (by rw [norm_mul]; exact (div_le_iff₀ b.2).1 u1)
   rw [e, norm_mul] at this; nlinarith [b.2]
 theorem StrictLe.nu2 [IsAlgClosed K] (h2 : ‖(2 : K)‖ = 1 / 2) {g : F} {r : ℝ} (hr : 0 < r) (a : StrictLe K t g r) :

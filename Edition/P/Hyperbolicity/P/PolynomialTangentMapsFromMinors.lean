@@ -24,14 +24,14 @@ theorem exists_dual_dot_family {m N : ℕ} (F : Fin m → ComplexVec N) (hF : Li
     exact funext this
   obtain ⟨ψ, hψ⟩ := φ.exists_leftInverse_of_injective hKer
   refine ⟨fun a i => ψ (Pi.single i 1) a, fun a b => ?_⟩
-  have hDot : ∀ v : ComplexVec N, (fun i => ψ (Pi.single i 1) a) ⬝ᵥ v = ψ v a := by
+  have hDotBasis : ∀ v : ComplexVec N, (fun i => ψ (Pi.single i 1) a) ⬝ᵥ v = ψ v a := by
     intro v
     conv_rhs => rw [pi_eq_sum_univ v]
     simp only [dotProduct, map_sum, map_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [mul_comm, show (fun j => if i = j then (1 : ℂ) else 0) = Pi.single i 1 from by
       ext j; simp [Pi.single_apply, eq_comm]]
-  rw [hDot]
+  rw [hDotBasis]
   have : ψ (φ (Pi.single b 1)) = Pi.single b 1 := by
     rw [← LinearMap.comp_apply, hψ, LinearMap.id_apply]
   have hφ : φ (Pi.single b 1) = F b := by simp [φ, Fintype.linearCombination_apply, Pi.single_apply]

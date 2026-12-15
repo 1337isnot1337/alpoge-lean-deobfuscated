@@ -233,7 +233,7 @@ theorem finite_pairs [IsDedekindDomain A] [IsFractionRing A K] (f : K) :
     {W : ValuationSubring K | (A : Set K) ⊆ W ∧ f ∉ W}.Finite := by
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective A f
   have hbNe10 : b ≠ 0 := nonZeroDivisors.ne_zero hb
-  have hKAux : (b : K) ≠ 0 := fun e => hbNe10 (Subtype.ext e)
+  have hbNe : (b : K) ≠ 0 := fun e => hbNe10 (Subtype.ext e)
   let g : ValuationSubring K → Set A := fun W => {x : A | W.valuation (x : K) < 1}
   refine Set.Finite.of_finite_image (f := g) ?_ ?_
   · refine ((Ideal.finite_factors (I := Ideal.span {b}) ?_).image
@@ -283,20 +283,20 @@ theorem mem_of_forall_valuationSubring [IsDedekindDomain A] [IsFractionRing A K]
   · have : (1 : C) ∈ J := hIndexJ ▸ Submodule.mem_top
     change ((1 : C) : K) * f ∈ C at this
     simpa using this
-  obtain ⟨m, hm, hJ4⟩ := Ideal.exists_le_maximal J hIndexJ
+  obtain ⟨m, hm, hJLeM⟩ := Ideal.exists_le_maximal J hIndexJ
   have := hm.isPrime
   let p : Ideal A := m.comap (Subring.inclusion hAC)
   have hsub : (C : Set K) ⊆ localizationValuationSubring p := by
     intro c hc
     exact exists_denominator_outside_prime2 p (· ∈ C) (fun x => ∃ hx : x ∈ C, (⟨x, hx⟩ : C) ∈ m)
       (fun a => ⟨fun ha => ⟨hAC a.2, ha⟩, fun ⟨_, ha⟩ => ha⟩)
-      (fun y c ⟨hy, hMean⟩ hc => ⟨C.mul_mem hy hc, m.mul_mem_right ⟨c, hc⟩ hMean⟩) c hc
+      (fun y c ⟨hy, hyMem⟩ hc => ⟨C.mul_mem hy hc, m.mul_mem_right ⟨c, hc⟩ hyMem⟩) c hc
   have hfv : f ∈ localizationValuationSubring p := hf _ hsub
   obtain ⟨s, hs, e⟩ := hfv
   exfalso
   apply hs
   change Subring.inclusion hAC s ∈ m
-  apply hJ4
+  apply hJLeM
   change (s : K) * f ∈ C
   exact hAC e
 

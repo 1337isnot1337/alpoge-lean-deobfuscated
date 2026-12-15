@@ -59,31 +59,31 @@ theorem algOfSize_derivation_apply {G : ℕ → ℕ} (hG : Good G) (hL : Size2.B
     (hT : IsTranscendenceBasis ℚ (fun t : T => ξ t)) (hm : g ≤ m) (hξ : ∀ l, AlgOfSize2 m (fun t : T => ξ t) (ξ l))
     (i : Fin Φ.n) (l : Fin (r + 1)) : AlgOfSize2 (G^[10] m) (fun t : T => ξ t) (Φ.D i (ξ l)) := by
   classical
-  obtain ⟨hMAux8, hResult2, -, -, -, -, -, hDerivationAux, -⟩ := hL
+  obtain ⟨hMAux, hResult, -, -, -, -, -, hDerivationAux, -⟩ := hL
   set y : T → K := fun t => ξ t with hy
   let E : IndependentParameterField := { K := K, τ := T, y := y, indep := hT.1 }
-  have hInd2 : ∀ {i j : ℕ} {x : K}, i ≤ j → AlgOfSize2 (G^[i] m) y x → AlgOfSize2 (G^[j] m) y x :=
+  have hAlgMono : ∀ {i j : ℕ} {x : K}, i ≤ j → AlgOfSize2 (G^[i] m) y x → AlgOfSize2 (G^[j] m) y x :=
     fun hij h => h.mono (iterate_mono_of_isGrowthFunction hG hij m)
-  have hStep17 : ∀ {i : ℕ} {x : K}, AlgOfSize2 (G (G^[i] m)) y x → AlgOfSize2 (G^[i + 1] m) y x := fun h => by
+  have hAlgIterSucc : ∀ {i : ℕ} {x : K}, AlgOfSize2 (G (G^[i] m)) y x → AlgOfSize2 (G^[i + 1] m) y x := fun h => by
     rwa [Function.iterate_succ_apply']
-  have hLogEq : r + 1 ≤ g := hD.2.2.2.1
-  have hCardLeT : Fintype.card T ≤ m := by
+  have hRankLt : r + 1 ≤ g := hD.2.2.2.1
+  have hCardLe : Fintype.card T ≤ m := by
     have := Finset.card_le_univ T
     simp only [Fintype.card_fin] at this
     rw [Fintype.card_coe]
     omega
-  have hMG : ∀ i, m ≤ G^[i] m := fun i => Function.id_le_iterate_of_id_le (self_le_of_isGrowthFunction hG) i m
+  have hIterGe : ∀ i, m ≤ G^[i] m := fun i => Function.id_le_iterate_of_id_le (self_le_of_isGrowthFunction hG) i m
   have h2 : 2 ≤ G m := le_trans (by omega) (two_mul_add_two_le_of_isGrowthFunction hG m)
   have hθ : AlgOfSize2 g y (algebraMap k K θ) := by
-    obtain ⟨μ, hμ0, hSpan5, hRelBound4⟩ := hD.2.1
-    refine ⟨rename (fun _ => none) μ, fun h0 => hμ0 ?_, hSpan5.rename _, ?_⟩
+    obtain ⟨μ, hμ0, hSpan, hMuSpec⟩ := hD.2.1
+    refine ⟨rename (fun _ => none) μ, fun h0 => hμ0 ?_, hSpan.rename _, ?_⟩
     · exact rename_injective _ (fun _ _ _ => rfl) (h0.trans (map_zero _).symm)
     · rw [aeval_rename]
       have h := comp_aeval_apply (f := fun _ : Unit => θ) (algebraMap k K).toIntAlgHom μ
-      rw [hRelBound4, map_zero] at h
+      rw [hMuSpec, map_zero] at h
       exact h.symm
   obtain ⟨b, hb⟩ := FieldDerivations.exists_dual_derivation_basis2 (E := ℚ) (C := K) (K := K) hT
-  have hExp : ∀ (D : Derivation ℚ K K) x, D x = ∑ t, D (y t) * b t x := by
+  have hDerivExpand : ∀ (D : Derivation ℚ K K) x, D x = ∑ t, D (y t) * b t x := by
     intro D x
     have hr : ∀ s, b.repr D s = D (y s) := by
       intro s
@@ -93,10 +93,10 @@ theorem algOfSize_derivation_apply {G : ℕ → ℕ} (hG : Good G) (hL : Size2.B
       exact h
     conv_lhs => rw [← b.sum_repr D]
     simp only [derivation_finset_sum_apply4, Derivation.smul_apply, smul_eq_mul, hr]
-  have hbSize : ∀ t l, AlgOfSize2 (G^[2] m) y (b t (ξ l)) := by
+  have hBasisAlg : ∀ t l, AlgOfSize2 (G^[2] m) y (b t (ξ l)) := by
     intro t l
-    refine hStep17 (hDerivationAux E (G m) (b t) (ξ l) ⟨(hCardLeT.trans (hMG 1)), (hCardLeT.trans (hMG 1)), fun s => ?_⟩
-      ((hξ l).mono (hMG 1)))
+    refine hAlgIterSucc (hDerivationAux E (G m) (b t) (ξ l) ⟨(hCardLe.trans (hIterGe 1)), (hCardLe.trans (hIterGe 1)), fun s => ?_⟩
+      ((hξ l).mono (hIterGe 1)))
     change AlgOfSize2 (G m) y (b t (y s))
     rw [hb]
     split_ifs
@@ -106,11 +106,11 @@ theorem algOfSize_derivation_apply {G : ℕ → ℕ} (hG : Good G) (hL : Size2.B
   have hM : ∀ j t, AlgOfSize2 (G^[3] m) y (M j t) := by
     intro j t
     choose q hq hqc using fun l => hD.2.2.2.2.2.2.2 (a j) o l
-    let extendedXi : Option (Fin (r + 1)) → K := fun o' => o'.elim (algebraMap k K θ) ξ
-    have hc : ∀ l, aeval ξ (ω.c (a j) o l) = aeval extendedXi (q l) := fun l => by
-      rw [GeneratedCotangent2.aeval_eq_aeval_specialise θ (q l) extendedXi rfl, hqc l]
+    let extendedCoords : Option (Fin (r + 1)) → K := fun o' => o'.elim (algebraMap k K θ) ξ
+    have hc : ∀ l, aeval ξ (ω.c (a j) o l) = aeval extendedCoords (q l) := fun l => by
+      rw [GeneratedCotangent2.aeval_eq_aeval_specialise θ (q l) extendedCoords rfl, hqc l]
       rfl
-    let w : Option (Fin (r + 1)) ⊕ Fin (r + 1) → K := Sum.elim extendedXi fun l => b t (ξ l)
+    let w : Option (Fin (r + 1)) ⊕ Fin (r + 1) → K := Sum.elim extendedCoords fun l => b t (ξ l)
     let P : MvPolynomial (Option (Fin (r + 1)) ⊕ Fin (r + 1)) ℤ := ∑ l, rename Sum.inl (q l) * X (Sum.inr l)
     have hP : Bounded2 (G^[2] m) P := by
       have h := Bounded2.sum2 Finset.univ (fun l => rename Sum.inl (q l) *
@@ -118,7 +118,7 @@ theorem algOfSize_derivation_apply {G : ℕ → ℕ} (hG : Good G) (hL : Size2.B
         (fun l _ => ((hq l).rename Sum.inl).mul (bounded_X _))
       refine h.mono ?_
       rw [Finset.card_univ, Fintype.card_fin]
-      have hGOne : G m ≤ G^[2] m := by simpa using iterate_mono_of_isGrowthFunction hG (by omega : 1 ≤ 2) m
+      have hGLeIterTwo : G m ≤ G^[2] m := by simpa using iterate_mono_of_isGrowthFunction hG (by omega : 1 ≤ 2) m
       have := two_mul_add_two_le_of_isGrowthFunction hG m
       omega
     have hx : M j t = aeval w P := by
@@ -126,16 +126,16 @@ theorem algOfSize_derivation_apply {G : ℕ → ℕ} (hG : Good G) (hL : Size2.B
       refine Finset.sum_congr rfl fun l _ => ?_
       rw [hc l]
       rfl
-    refine hStep17 ((hResult2 E (G^[2] m) _).1 w (M j t) (fun v => ?_)
+    refine hAlgIterSucc ((hResult E (G^[2] m) _).1 w (M j t) (fun v => ?_)
       ⟨P, 1, hP, bounded_one _, by simp, by rw [map_one, one_mul, hx]⟩)
     rcases v with (_ | l) | l
-    · exact hθ.mono (hm.trans (hMG 2))
-    · exact (hξ l).mono (hMG 2)
-    · exact hbSize t l
+    · exact hθ.mono (hm.trans (hIterGe 2))
+    · exact (hξ l).mono (hIterGe 2)
+    · exact hBasisAlg t l
   let N : Matrix T (Fin Φ.n) K := fun t i => Φ.D i (ξ t)
-  have hVal2 : ∀ (D : Derivation k K K) j, ω.value2 (a j) o ξ D = ∑ t, M j t * D (y t) := by
+  have hValueExpand : ∀ (D : Derivation k K K) j, ω.value2 (a j) o ξ D = ∑ t, M j t * D (y t) := by
     intro D j
-    have hx : ∀ x, D x = ∑ t, D (y t) * b t x := fun x => hExp (D.restrictScalars ℚ) x
+    have hx : ∀ x, D x = ∑ t, D (y t) * b t x := fun x => hDerivExpand (D.restrictScalars ℚ) x
     calc ω.value2 (a j) o ξ D = ∑ l', aeval ξ (ω.c (a j) o l') * ∑ t, D (y t) * b t (ξ l') :=
           Finset.sum_congr rfl fun l' _ => by rw [hx (ξ l')]
       _ = ∑ t, M j t * D (y t) := by
@@ -145,7 +145,7 @@ theorem algOfSize_derivation_apply {G : ℕ → ℕ} (hG : Good G) (hL : Size2.B
   have hMN : M * N = 1 := by
     ext j i'
     rw [Matrix.mul_apply, Matrix.one_apply]
-    have h := hVal2 (Φ.D i') j
+    have h := hValueExpand (Φ.D i') j
     rw [Φ.coeffEq, ha] at h
     rw [← h]
     by_cases hij : i' = j
@@ -155,9 +155,9 @@ theorem algOfSize_derivation_apply {G : ℕ → ℕ} (hG : Good G) (hL : Size2.B
   have hNM : N * M = 1 := by
     ext s t
     rw [Matrix.mul_apply, Matrix.one_apply]
-    obtain ⟨v, hWitness⟩ := FieldDerivations.exists_derivation_over_of_vanishes (E := ℚ) (C := k) (K := K) (b t) fun f =>
+    obtain ⟨v, hvSpec⟩ := FieldDerivations.exists_derivation_over_of_vanishes (E := ℚ) (C := k) (K := K) (b t) fun f =>
       FieldDerivations.derivation_eq_zero_of_isAlgebraic (b t) (Algebra.IsAlgebraic.isAlgebraic (R := ℚ) f).algebraMap
-    have hvb : (⇑v : K → K) = ⇑(b t) := funext hWitness
+    have hvb : (⇑v : K → K) = ⇑(b t) := funext hvSpec
     have hrep : ∀ j, Φ.D.repr v j = M j t := by
       intro j
       have h := value_eq_sum_repr_mul Φ v (a j)
@@ -169,7 +169,7 @@ theorem algOfSize_derivation_apply {G : ℕ → ℕ} (hG : Good G) (hL : Size2.B
     have hvx : v (ξ s) = ∑ j, M j t * Φ.D j (ξ s) := by
       conv_lhs => rw [← Φ.D.sum_repr v]
       simp only [derivation_finset_sum_apply4, Derivation.smul_apply, smul_eq_mul, hrep]
-    rw [hWitness] at hvx
+    rw [hvSpec] at hvx
     change b t (y s) = _ at hvx
     rw [hb] at hvx
     simp only [N]
@@ -185,27 +185,27 @@ theorem algOfSize_derivation_apply {G : ℕ → ℕ} (hG : Good G) (hL : Size2.B
     simpa using f.finrank_eq
   let e : Fin Φ.n ≃ T := (Fintype.equivFinOfCardEq hcard).symm
   let M' : Matrix (Fin Φ.n) (Fin Φ.n) K := M.submatrix id e
-  have hMNAux : M' * N.submatrix e id = 1 := by
+  have hRightInv : M' * N.submatrix e id = 1 := by
     rw [Matrix.submatrix_mul_equiv, hMN, Matrix.submatrix_id_id]
-  have hDetAux4 : M'.det ≠ 0 := Matrix.det_ne_zero_of_right_inverse hMNAux
+  have hDetNeZero : M'.det ≠ 0 := Matrix.det_ne_zero_of_right_inverse hRightInv
   have hN : ∀ t, N t i = (M'.det)⁻¹ * (M'.updateRow i (Pi.single (e.symm t) 1)).det := by
     intro t
     have h1 : N t i = (N.submatrix e id) (e.symm t) i := by simp
-    rw [h1, ← Matrix.inv_eq_right_inv hMNAux, Matrix.inv_def, Matrix.smul_apply, Matrix.adjugate_apply,
+    rw [h1, ← Matrix.inv_eq_right_inv hRightInv, Matrix.inv_def, Matrix.smul_apply, Matrix.adjugate_apply,
       Ring.inverse_eq_inv, smul_eq_mul]
-  have hCardLe44 : Fintype.card (Fin Φ.n) ≤ G^[3] m := by
+  have hCardFinLe : Fintype.card (Fin Φ.n) ≤ G^[3] m := by
     rw [Fintype.card_fin, ← hcard]
-    exact hCardLeT.trans (hMG 3)
+    exact hCardLe.trans (hIterGe 3)
   have h3 : 2 ≤ G^[3] m := h2.trans (by simpa using iterate_mono_of_isGrowthFunction hG (by omega : 1 ≤ 3) m)
   have hM' : ∀ (A : Matrix (Fin Φ.n) (Fin Φ.n) K), (∀ j j', A j j' = M' j j' ∨ A j j' = 0 ∨ A j j' = 1) →
       AlgOfSize2 (G^[4] m) y A.det := by
     intro A hA
-    refine hStep17 ((hResult2 E (G^[3] m) (Fin Φ.n)).2 A hCardLe44 fun j j' => ?_)
+    refine hAlgIterSucc ((hResult E (G^[3] m) (Fin Φ.n)).2 A hCardFinLe fun j j' => ?_)
     rcases hA j j' with h | h | h <;> rw [h]
     · exact hM j (e j')
     · exact (algOfSize_one_zero y).mono (by omega)
     · exact (algOfSize_two_one y).mono h3
-  have hAlgSize4 : ∀ t, AlgOfSize2 (G^[6] m) y (N t i) := by
+  have hEntryAlg : ∀ t, AlgOfSize2 (G^[6] m) y (N t i) := by
     intro t
     rw [hN t]
     have hd := hM' M' fun j j' => Or.inl rfl
@@ -217,10 +217,10 @@ theorem algOfSize_derivation_apply {G : ℕ → ℕ} (hG : Good G) (hL : Size2.B
         · exact Or.inr (Or.inr rfl)
         · exact Or.inr (Or.inl rfl)
       · exact Or.inl rfl
-    have hinv := hStep17 (hMAux8 E (G^[4] m) _ _ hd hd).2.2.2.1
-    exact hStep17 (hMAux8 E (G^[5] m) _ _ hinv (hInd2 (by omega) hu)).2.1
-  refine hInd2 (by omega : 7 ≤ 10) (hStep17 (hDerivationAux E (G^[6] m) ((Φ.D i).restrictScalars ℚ) (ξ l)
-    ⟨hCardLeT.trans (hMG 6), hCardLeT.trans (hMG 6), fun s => hAlgSize4 s⟩ ((hξ l).mono (hMG 6))))
+    have hinv := hAlgIterSucc (hMAux E (G^[4] m) _ _ hd hd).2.2.2.1
+    exact hAlgIterSucc (hMAux E (G^[5] m) _ _ hinv (hAlgMono (by omega) hu)).2.1
+  refine hAlgMono (by omega : 7 ≤ 10) (hAlgIterSucc (hDerivationAux E (G^[6] m) ((Φ.D i).restrictScalars ℚ) (ξ l)
+    ⟨hCardLe.trans (hIterGe 6), hCardLe.trans (hIterGe 6), fun s => hEntryAlg s⟩ ((hξ l).mono (hIterGe 6))))
 
 end DeriveBoundedFrameExistence
 end ArithmeticResults.LogCotangent2

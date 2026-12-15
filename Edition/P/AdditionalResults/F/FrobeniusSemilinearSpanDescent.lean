@@ -13,7 +13,7 @@ theorem pow_mul_pow_combine (T v w : Submodule k R) (q m a j r e : ℕ) : (T ^ (
 theorem semilinear_mem_of_pbasis_span [Fintype τ] [DecidableEq τ] (p : ℕ) (C : R →+ R) (lin : ∀ a b, C (a ^ p * b) = a * C b) (t : τ → Ω) (gen : ∀ c : Ω, ∃ h : (τ → Fin p) → Ω, c = ∑ α, h α ^ p * ∏ i, t i ^ (α i).1)
     (v w : Set R) (V : Submodule Ω R) (n : ℕ) (h : ∀ g ∈ span k (insert 1 (range (algebraMap Ω R ∘ t))) ^ (Fintype.card τ * p) * (span k v ^ n * span k w), C g ∈ V) :
     ∀ g ∈ span Ω v ^ n * span Ω w, C g ∈ V := by
-  have normExponent : ∀ (α : τ → Fin p) (s : Finset τ), ∏ i ∈ s, algebraMap Ω R (t i) ^ (α i).1 ∈ span k (insert 1 (range (algebraMap Ω R ∘ t))) ^ (s.card * p) := fun α s => by
+  have hProdMemPow : ∀ (α : τ → Fin p) (s : Finset τ), ∏ i ∈ s, algebraMap Ω R (t i) ^ (α i).1 ∈ span k (insert 1 (range (algebraMap Ω R ∘ t))) ^ (s.card * p) := fun α s => by
     induction s using Finset.cons_induction with
     | empty => rw [Finset.prod_empty, Finset.card_empty, zero_mul, pow_zero]; exact one_le.1 le_rfl
     | cons i s hi ih =>
@@ -34,7 +34,7 @@ theorem semilinear_mem_of_pbasis_span [Fintype τ] [DecidableEq τ] (p : ℕ) (C
     refine sum_mem fun α _ => ?_
     rw [Algebra.smul_def, map_mul (algebraMap Ω R), map_pow (algebraMap Ω R), map_prod (algebraMap Ω R), mul_assoc, lin, ← Algebra.smul_def]
     simp only [map_pow]
-    exact V.smul_mem _ (h _ (Submodule.mul_mem_mul (normExponent α Finset.univ) (subset_span hg)))
+    exact V.smul_mem _ (h _ (Submodule.mul_mem_mul (hProdMemPow α Finset.univ) (subset_span hg)))
   | zero => intro c; rw [smul_zero, map_zero]; exact zero_mem _
   | add x y _ _ a b => intro c; rw [smul_add, map_add]; exact add_mem (a c) (b c)
   | smul d x _ a => intro c; rw [smul_smul]; exact a _

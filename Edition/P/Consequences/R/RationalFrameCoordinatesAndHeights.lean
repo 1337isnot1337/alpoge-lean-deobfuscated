@@ -139,9 +139,9 @@ theorem log_height_le_of_place_bounds2 {F : Type} [Field F] [NumberField F] {R :
     [Nonempty ι] (g : ι → F) (hfin : ∀ (w : FinitePlace F) i, w ((R : F) * g i) ≤ 1)
     (hinf : ∀ (v : InfinitePlace F) i, v (g i) ≤ R) :
     logHeight g ≤ 2 * finrank ℚ F * Real.log R := by
-  have hRBound : (R : F) ≠ 0 := Nat.cast_ne_zero.2 hR.ne'
-  have hlog : 0 ≤ Real.log R := Real.log_nonneg (by exact_mod_cast hR)
-  rw [← logHeight_smul_eq_logHeight g hRBound, logHeight_eq_log_mulHeight]
+  have hRNe : (R : F) ≠ 0 := Nat.cast_ne_zero.2 hR.ne'
+  have hLogRNonneg : 0 ≤ Real.log R := Real.log_nonneg (by exact_mod_cast hR)
+  rw [← logHeight_smul_eq_logHeight g hRNe, logHeight_eq_log_mulHeight]
   by_cases hg : (R : F) • g = 0
   · rw [hg, mulHeight_zero, Real.log_one]
     positivity

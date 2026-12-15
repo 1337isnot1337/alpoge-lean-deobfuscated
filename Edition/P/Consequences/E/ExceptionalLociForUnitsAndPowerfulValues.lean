@@ -10,7 +10,7 @@ public import P.Consequences.P.PolynomialAbcReductionsAndConsequences
 
 @[expose] public section
 
-namespace ArithmeticResults.DiscriminantIdealSquareCriterion
+namespace ArithmeticResults.PolynomialGrowth3
 
 open StatementData MvPolynomial
 
@@ -33,4 +33,4 @@ def RadicalToUnitNonmultiple : Prop := SmoothFormRadicalBound → PrimitiveUnitL
 
 def RadicalToPowerfulNonmultiple : Prop := SmoothFormRadicalBound → PrimitivePowerfulLocusNonmultiple
 
-end ArithmeticResults.DiscriminantIdealSquareCriterion
+end ArithmeticResults.PolynomialGrowth3

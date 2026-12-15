@@ -98,13 +98,13 @@ private theorem gram_det_pos_iff_linear_independent2 {N k : ℕ} (B : Fin k → 
   have hDetEq15 : G.det = (blockMinGram B : ℂ) := by
     have h1 := factorial_mul_complex_gram_det B
     rw [← factorial_mul_gram_det_eq_sq_norm B] at h1
-    have hNonzero : (k.factorial : ℂ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos k).ne'
-    apply mul_left_cancel₀ hNonzero
+    have hFactNe : (k.factorial : ℂ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos k).ne'
+    apply mul_left_cancel₀ hFactNe
     rw [h1]; push_cast; ring
-  have hEstimate2 : Matrix.gram ℂ (fun a => (WithLp.toLp 2 (B a) : EuclideanSpace ℂ (Fin N))) = G := by
+  have hGram : Matrix.gram ℂ (fun a => (WithLp.toLp 2 (B a) : EuclideanSpace ℂ (Fin N))) = G := by
     ext a b
     simp [hG, PiLp.inner_apply, dotProduct, mul_comm]
-  rw [hnn.lt_iff_ne', ← Complex.ofReal_ne_zero, ← hDetEq15, ← hEstimate2,
+  rw [hnn.lt_iff_ne', ← Complex.ofReal_ne_zero, ← hDetEq15, ← hGram,
     Matrix.det_gram_ne_zero_iff_linearIndependent]
   constructor
   · intro h
@@ -114,7 +114,7 @@ private theorem gram_det_pos_iff_linear_independent2 {N k : ℕ} (B : Fin k → 
 
 private theorem gram_det_change_basis {N k : ℕ} (B : Fin k → ComplexVec N) (M : Matrix (Fin k) (Fin k) ℂ) :
     blockMinGram (fun a => ∑ b, M a b • B b) = ‖M.det‖ ^ 2 * blockMinGram B := by
-  have hMapEq2 : (of fun a b => star (∑ c, M a c • B c) ⬝ᵥ ∑ d, M b d • B d : Matrix (Fin k) (Fin k) ℂ) =
+  have hGramMul : (of fun a b => star (∑ c, M a c • B c) ⬝ᵥ ∑ d, M b d • B d : Matrix (Fin k) (Fin k) ℂ) =
       M.map (starRingEnd ℂ) * (of fun a b => star (B a) ⬝ᵥ B b) * Mᵀ := by
     ext a b
     simp only [of_apply, star_sum, star_smul, sum_dotProduct, dotProduct_sum, smul_dotProduct,
@@ -123,7 +123,7 @@ private theorem gram_det_change_basis {N k : ℕ} (B : Fin k → ComplexVec N) (
     simp only [Complex.star_def]
     ring
   unfold blockMinGram
-  rw [hMapEq2, det_mul, det_mul, det_transpose, ← RingHom.mapMatrix_apply, ← RingHom.map_det,
+  rw [hGramMul, det_mul, det_mul, det_transpose, ← RingHom.mapMatrix_apply, ← RingHom.map_det,
     mul_comm _ M.det, ← mul_assoc, mul_comm M.det, Complex.conj_mul', ← Complex.ofReal_pow,
     Complex.re_ofReal_mul]
 
@@ -146,7 +146,7 @@ private theorem gram_det_cons_eq_projected_gram {N k : ℕ} (y : ComplexVec N) (
       have hj : j ≠ 0 := by rintro rfl; exact absurd hij (Fin.not_lt_zero _)
       have hij' : i < j := OrderDual.toDual_lt_toDual.mp hij
       simp [hM, hj, ne_of_lt hij']
-  have hDetProd : (fun a => ∑ b, M a b • (Fin.cons y V : Fin (k + 1) → ComplexVec N) b) = Fin.cons y W := by
+  have hCombEq : (fun a => ∑ b, M a b • (Fin.cons y V : Fin (k + 1) → ComplexVec N) b) = Fin.cons y W := by
     funext a
     refine Fin.cases ?_ (fun j => ?_) a
     · rw [Fin.sum_univ_succ]
@@ -157,7 +157,7 @@ private theorem gram_det_cons_eq_projected_gram {N k : ℕ} (y : ComplexVec N) (
         Fin.succ_inj, sub_zero, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq, Finset.mem_univ, hW]
       simp [sub_eq_add_neg, add_comm]
   have h1 := gram_det_change_basis (Fin.cons y V : Fin (k + 1) → ComplexVec N) M
-  rw [hDetProd, hMdet, norm_one, one_pow, one_mul] at h1
+  rw [hCombEq, hMdet, norm_one, one_pow, one_mul] at h1
   rw [← h1]
   unfold blockMinGram
   rw [det_succ_row_zero, Fin.sum_univ_succ]
@@ -189,17 +189,17 @@ private theorem gram_det_le_mean_sq_norm_pow {N k : ℕ} (W : Fin k → ComplexV
   have hG' : G = Matrix.gram ℂ (fun a => WithLp.toLp 2 (W a) : Fin k → EuclideanSpace ℂ (Fin N)) := by
     ext a b
     simp [hG, Matrix.gram_apply, EuclideanSpace.inner_toLp_toLp, dotProduct_comm]
-  have hPosSemidef : G.PosSemidef := hG' ▸ Matrix.posSemidef_gram ℂ _
+  have hGPsd : G.PosSemidef := hG' ▸ Matrix.posSemidef_gram ℂ _
   have h2 : G.trace = ∑ j, (normSq2 (W j) : ℂ) := by simp [Matrix.trace, hG, norm_sq_eq_star_dot_product]
-  have hStepError : ∑ j, normSq2 (W j) = ∑ i, hPosSemidef.isHermitian.eigenvalues i := by
-    have := congrArg Complex.re (h2.symm.trans hPosSemidef.isHermitian.trace_eq_sum_eigenvalues)
+  have hTraceEq : ∑ j, normSq2 (W j) = ∑ i, hGPsd.isHermitian.eigenvalues i := by
+    have := congrArg Complex.re (h2.symm.trans hGPsd.isHermitian.trace_eq_sum_eigenvalues)
     simpa using this
-  have hDetEq15 : blockMinGram W = ∏ i, hPosSemidef.isHermitian.eigenvalues i := by
+  have hDetEq15 : blockMinGram W = ∏ i, hGPsd.isHermitian.eigenvalues i := by
     show G.det.re = _
-    rw [hPosSemidef.isHermitian.det_eq_prod_eigenvalues, ← RCLike.ofReal_prod]
+    rw [hGPsd.isHermitian.det_eq_prod_eigenvalues, ← RCLike.ofReal_prod]
     exact Complex.ofReal_re _
-  rw [hDetEq15, hStepError]
-  exact prod_le_arith_mean_pow _ hPosSemidef.eigenvalues_nonneg
+  rw [hDetEq15, hTraceEq]
+  exact prod_le_arith_mean_pow _ hGPsd.eigenvalues_nonneg
 
 private theorem sq_norm_orthogonal_component {N : ℕ} (y : ComplexVec N) (hy : y ≠ 0) (V : ComplexVec N) :
     normSq2 (V - (star y ⬝ᵥ V / (normSq2 y : ℂ)) • y) = normSq2 y * projectiveMetricSq y V := by
@@ -219,12 +219,12 @@ private theorem sq_norm_orthogonal_component {N : ℕ} (y : ComplexVec N) (hy : 
 private theorem levi_log_sq_norm_eq_projective_form (hL : leviFormCalculus) {N : ℕ} (y : ComplexVec N) (hy : y ≠ 0) (V : ComplexVec N) :
     leviForm2 (fun z => Real.log (normSq2 z)) y V = projectiveMetricSq y V := by
   have hpos := norm_sq_pos hy
-  have hSqAux : ContDiffAt ℝ 2 (normSq2 : ComplexVec N → ℝ) y := by
+  have hNormSqSmooth : ContDiffAt ℝ 2 (normSq2 : ComplexVec N → ℝ) y := by
     have : ContDiff ℝ 2 (normSq2 : ComplexVec N → ℝ) :=
       ContDiff.sum fun i _ => (contDiff_norm_sq ℝ).comp (contDiff_apply ℝ ℂ i)
     exact this.contDiffAt
-  have hlog : ContDiffAt ℝ 2 Real.log (normSq2 y) := Real.contDiffAt_log.mpr hpos.ne'
-  have h := hL.2.2.1 (ComplexVec N) Real.log normSq2 y V hSqAux hlog
+  have hLogSmooth : ContDiffAt ℝ 2 Real.log (normSq2 y) := Real.contDiffAt_log.mpr hpos.ne'
+  have h := hL.2.2.1 (ComplexVec N) Real.log normSq2 y V hNormSqSmooth hLogSmooth
   have hd : deriv (deriv Real.log) (normSq2 y) = -(normSq2 y ^ 2)⁻¹ := by
     rw [Real.deriv_log', deriv_inv]
   change leviForm2 (Real.log ∘ normSq2) y V = _

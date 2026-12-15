@@ -20,21 +20,21 @@ private lemma hasSum_inv_pow_coset {L L' : PeriodPair} (hle : L.lattice ≤ L'.l
     intro a b hab
     have h : (a : ℂ) + t = b + t := congrArg Subtype.val hab
     exact Subtype.ext (add_right_cancel h)
-  have hZeroTerm : ∀ z ∉ Set.range φ,
+  have hOutsideZero : ∀ z ∉ Set.range φ,
       (if (z : ℂ) - t ∈ L.lattice then ((z : ℂ) ^ r)⁻¹ else 0) = 0 := by
     intro z hz
     rw [ite_eq_right_iff]
     intro hmem
     exfalso
     exact hz ⟨⟨_, hmem⟩, Subtype.ext (by simp [φ])⟩
-  rw [← hφ.hasSum_iff hZeroTerm]
+  rw [← hφ.hasSum_iff hOutsideZero]
   convert L.hasSum_sumInvPow (-t) hr using 1
   funext l
   simp [φ]
 
 theorem eisensteinG_superlattice_decomposition {L L' : PeriodPair} {s : Finset ℂ} (hs : NonzeroLatticeCosetRepresentatives L L' s)
     {r : ℕ} (hr : 3 ≤ r) : L'.G r = L.G r + ∑ t ∈ s, L.sumInvPow (-t) r := by
-  obtain ⟨hle, hsL, hsInj, hcov⟩ := hs
+  obtain ⟨hle, hsL, hsSpec, hcov⟩ := hs
   have hr' : 2 < r := by omega
   have h0 := hasSum_inv_pow_coset hle L'.lattice.zero_mem hr'
   rw [neg_zero, congrFun L.sumInvPow_zero r] at h0
@@ -56,12 +56,12 @@ theorem eisensteinG_superlattice_decomposition {L L' : PeriodPair} {s : Finset �
     · exact absurd hz' hz
     rw [Finset.sum_eq_single_of_mem t ht]
     · simp only [sub_zero, hz, hzt, ↓reduceIte, zero_add]
-    intro t' ht' hNonzero
+    intro t' ht' hTPrimeNe
     rw [ite_eq_right_iff]
-    intro hztAux
+    intro hContradiction
     exfalso
-    apply hNonzero
-    refine hsInj t' ht' t ht ?_
-    simpa using L.lattice.sub_mem hzt hztAux
+    apply hTPrimeNe
+    refine hsSpec t' ht' t ht ?_
+    simpa using L.lattice.sub_mem hzt hContradiction
 
 end ArithmeticResults

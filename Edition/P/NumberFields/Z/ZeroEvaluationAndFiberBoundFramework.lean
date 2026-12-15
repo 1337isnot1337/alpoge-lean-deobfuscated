@@ -282,10 +282,10 @@ theorem sum_range_step_eq_sum_Ioc (y : A.M.F) (R : ℕ) :
 end TotalZeroEvalDefectBound
 
 open TotalZeroEvalDefectBound in
-theorem torsionSum (hEnergy : ZeroEvalStepDefectBound) (hSections : SectionDegreeLowerBound) (hSumAux : DegreeIndexWeightSum) :
+theorem torsionSum (hBase90 : ZeroEvalStepDefectBound) (hSectionDegree : SectionDegreeLowerBound) (hZeroDefect : DegreeIndexWeightSum) :
     TotalZeroEvalDefectBound := by
   intro A k E h₀ s
-  have hD := hSumAux A _ E.degree2 (finite_basic_data_fiber E h₀) (supportFiltration_eval_boundedBy E h₀)
+  have hD := hZeroDefect A _ E.degree2 (finite_basic_data_fiber E h₀) (supportFiltration_eval_boundedBy E h₀)
   have lhs : ∑ ℓ ∈ s, totalZeroEvalDefect A E ℓ * Real.log ℓ = ∑ e ∈ Finset.range (2 * E.degree2),
       ∑ ℓ ∈ s, (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1))).toReal * Real.log ℓ := by
     simp only [totalZeroEvalDefect, Finset.sum_mul]
@@ -304,7 +304,7 @@ theorem torsionSum (hEnergy : ZeroEvalStepDefectBound) (hSections : SectionDegre
           (A.dg.deg (E.product_le_sections e) - A.dg.deg (E.product_le_sections (e + 1))) + A.indexWeight
               ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - e)) +
             4 * sizeLogCost (4 * E.degree2) := fun e he => by
-      have step := hEnergy A E h₀ s e
+      have step := hBase90 A E h₀ s e
       have exponent_le_vanishing_bound : sizeLogCost (2 * e + 2) ≤ sizeLogCost (4 * E.degree2) :=
           sizeLogCost_mono (by have := Finset.mem_range.1 he; omega)
       linarith
@@ -318,7 +318,7 @@ theorem torsionSum (hEnergy : ZeroEvalStepDefectBound) (hSections : SectionDegre
         Finset.card_range,
       nsmul_eq_mul] at sum
     push_cast at sum
-    have hDegreeSumBound := hSections A E (2 * E.degree2) (by omega) hR
+    have hDegreeSumBound := hSectionDegree A E (2 * E.degree2) (by omega) hR
     rw [Finset.sum_neg_distrib] at hDegreeSumBound
     have top := A.dg.nonpos _ (tower_section_generated E 0)
     have hH := one_le_height_of_totalRadius_pos E hR

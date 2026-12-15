@@ -23,14 +23,14 @@ private theorem cubic_double_root_of_disc_zero {F : Type*} [Field F] (h2 : (2 : 
       linear_combination hD
     · field_simp
       linear_combination hq
-  · have hBoundD : 2 * (3 * b - a ^ 2) ≠ 0 := mul_ne_zero h2 hD
+  · have hDNe : 2 * (3 * b - a ^ 2) ≠ 0 := mul_ne_zero h2 hD
     obtain ⟨x, hx⟩ : ∃ x, x * (2 * (3 * b - a ^ 2)) = a * b - 9 * c :=
-      ⟨_, div_mul_cancel₀ _ hBoundD⟩
+      ⟨_, div_mul_cancel₀ _ hDNe⟩
     refine ⟨x, ?_, ?_⟩
-    · refine (mul_eq_zero.mp ?_).resolve_left (pow_ne_zero 2 hBoundD)
+    · refine (mul_eq_zero.mp ?_).resolve_left (pow_ne_zero 2 hDNe)
       linear_combination (3 * (x * (2 * (3 * b - a ^ 2)) + (a * b - 9 * c)) +
         4 * a * (3 * b - a ^ 2)) * hx - 9 * h
-    · refine (mul_eq_zero.mp ?_).resolve_left (pow_ne_zero 3 hBoundD)
+    · refine (mul_eq_zero.mp ?_).resolve_left (pow_ne_zero 3 hDNe)
       linear_combination ((x * (2 * (3 * b - a ^ 2))) ^ 2 +
         x * (2 * (3 * b - a ^ 2)) * (a * b - 9 * c) + (a * b - 9 * c) ^ 2 +
         2 * a * (3 * b - a ^ 2) * (x * (2 * (3 * b - a ^ 2)) + (a * b - 9 * c)) +

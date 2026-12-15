@@ -79,15 +79,15 @@ private theorem coprime_fin_succ_coeff_family {n s d : ℕ} (G : Fin s → MvPol
 
 open scoped Classical in
 theorem sieve_dimension_step : EliminationImpliesSieveStep := by
-  intro hExists6 hPrimeDivisors n hIAux3 s G hG η hη
-  obtain ⟨u, R, hR, hsum⟩ := hExists6 n s G hG
+  intro hExists hPrimeDivisors n hnBound s G hG η hη
+  obtain ⟨u, R, hR, hsum⟩ := hExists n s G hG
   set d := univ.sup fun i => (MvPolynomial.finSuccEquiv ℤ n (G i)).natDegree
   have hd : ∀ i, (MvPolynomial.finSuccEquiv ℤ n (G i)).natDegree ≤ d := fun i =>
     le_sup (f := fun i => (MvPolynomial.finSuccEquiv ℤ n (G i)).natDegree) (mem_univ i)
   set c : Fin (s * (d + 1)) → MvPolynomial (Fin n) ℤ := fun k =>
     (MvPolynomial.finSuccEquiv ℤ n (G (finProdFinEquiv.symm k).1)).coeff
       (finProdFinEquiv.symm k).2
-  obtain ⟨C₁, hC₁⟩ := hIAux3 _ c (coprime_fin_succ_coeff_family G hG hd) η hη
+  obtain ⟨C₁, hC₁⟩ := hnBound _ c (coprime_fin_succ_coeff_family G hG hd) η hη
   choose C₂ hC₂ using fun i => hPrimeDivisors n R (G i) hR η hη
   refine ⟨C₁ + ∑ i, C₂ i, fun z hz => ?_⟩
   obtain ⟨X₁, hX₁⟩ := hC₁ z hz
@@ -109,21 +109,21 @@ theorem sieve_dimension_step : EliminationImpliesSieveStep := by
       ∀ i, (p : ℤ) ∣ MvPolynomial.eval x (G i)} ⊆ A ∪ univ.biUnion B := by
     intro x hx
     rw [mem_filter] at hx
-    obtain ⟨hxB, p, hp, hFAux6, hDivEq2⟩ := hx
-    by_cases imported_bound_spec : ∀ k, (p : ℤ) ∣ MvPolynomial.eval (Fin.tail x) (c k)
-    · exact mem_union_left _ (mem_filter.2 ⟨hxB, p, hp, hFAux6, imported_bound_spec⟩)
-    · obtain ⟨k, hk⟩ := not_forall.1 imported_bound_spec
-      have hRescale : MvPolynomial.eval x (MvPolynomial.rename Fin.succ R) =
+    obtain ⟨hxB, p, hp, hPDvd, hPAux⟩ := hx
+    by_cases hAllDvd : ∀ k, (p : ℤ) ∣ MvPolynomial.eval (Fin.tail x) (c k)
+    · exact mem_union_left _ (mem_filter.2 ⟨hxB, p, hp, hPDvd, hAllDvd⟩)
+    · obtain ⟨k, hk⟩ := not_forall.1 hAllDvd
+      have hEvalRename : MvPolynomial.eval x (MvPolynomial.rename Fin.succ R) =
           MvPolynomial.eval (Fin.tail x) R := by
         rw [MvPolynomial.eval_rename]
         rfl
-      have hDvdEval2 : (p : ℤ) ∣ MvPolynomial.eval (Fin.tail x) R := by
-        rw [← hRescale, ← hsum, map_sum]
+      have hPDvdR : (p : ℤ) ∣ MvPolynomial.eval (Fin.tail x) R := by
+        rw [← hEvalRename, ← hsum, map_sum]
         exact dvd_sum fun i _ => by
           rw [map_mul]
-          exact dvd_mul_of_dvd_right (hDivEq2 i) _
+          exact dvd_mul_of_dvd_right (hPAux i) _
       refine mem_union_right _ (mem_biUnion.2 ⟨(finProdFinEquiv.symm k).1, mem_univ _, ?_⟩)
-      exact mem_filter.2 ⟨hxB, p, hp, hFAux6, hDvdEval2, ⟨_, hk⟩, hDivEq2 _⟩
+      exact mem_filter.2 ⟨hxB, p, hp, hPDvd, hPDvdR, ⟨_, hk⟩, hPAux _⟩
   have hA : (#A : ℝ) ≤ #(Icc (a 0) (b 0)) * (C₁ / z * #(Icc (Fin.tail a) (Fin.tail b))) := by
     have h1 := card_filter_tail_le_mul2 a b (fun y : Fin n → ℤ => ∃ p : ℕ, p.Prime ∧ z < p ∧
       ∀ k, (p : ℤ) ∣ MvPolynomial.eval y (c k))
@@ -140,7 +140,7 @@ theorem sieve_dimension_step : EliminationImpliesSieveStep := by
     have := (card_le_card hcover).trans ((card_union_le _ _).trans
       (Nat.add_le_add_left card_biUnion_le _))
     exact_mod_cast this
-  have hProduct3 : (#(Icc a b) : ℝ) =
+  have hCardIcc : (#(Icc a b) : ℝ) =
       #(Icc (a 0) (b 0)) * #(Icc (Fin.tail a) (Fin.tail b)) := by
     rw [card_box_eq_mul_tail2]
     push_cast
@@ -148,7 +148,7 @@ theorem sieve_dimension_step : EliminationImpliesSieveStep := by
   calc _ ≤ (#A : ℝ) + ∑ i, (#(B i) : ℝ) := hcard
     _ ≤ C₁ / z * #(Icc a b) + ∑ i, C₂ i / z * #(Icc a b) := by
         refine add_le_add (hA.trans (le_of_eq ?_)) (sum_le_sum fun i _ => hB i)
-        rw [hProduct3]
+        rw [hCardIcc]
         ring
     _ = (C₁ + ∑ i, C₂ i) / z * #(Icc a b) := by
         rw [add_div, add_mul, sum_div, sum_mul]

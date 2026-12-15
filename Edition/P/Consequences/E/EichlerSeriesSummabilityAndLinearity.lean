@@ -36,14 +36,14 @@ theorem summable_mul_index_q_series {a : ℕ → ℤ}
     (ha : ∀ q : ℂ, ‖q‖ < 1 → Summable fun n : ℕ => (a n : ℂ) * q ^ n) {h : ℕ} (hh : 0 < h) {q : ℂ}
     (hq : ‖q‖ < 1) : Summable fun n : ℕ => (a (h * n) : ℂ) * q ^ n := by
   set r : ℝ := ‖q‖ ^ ((h : ℝ)⁻¹)
-  have hrZeroCond : 0 ≤ r := Real.rpow_nonneg (norm_nonneg q) _
+  have hRNonneg : 0 ≤ r := Real.rpow_nonneg (norm_nonneg q) _
   have r1 : r < 1 := Real.rpow_lt_one (norm_nonneg q) hq (by positivity)
-  have hRingAux : r ^ h = ‖q‖ := Real.rpow_inv_natCast_pow (norm_nonneg q) hh.ne'
+  have hRPow : r ^ h = ‖q‖ := Real.rpow_inv_natCast_pow (norm_nonneg q) hh.ne'
   have hs : Summable fun n : ℕ => ‖(a n : ℂ) * (r : ℂ) ^ n‖ :=
-    summable_norm_iff.mpr (ha r (by simpa [abs_of_nonneg hrZeroCond] using r1))
+    summable_norm_iff.mpr (ha r (by simpa [abs_of_nonneg hRNonneg] using r1))
   have hs' := hs.comp_injective (mul_right_injective₀ hh.ne')
   refine Summable.of_norm (hs'.congr fun n => ?_)
-  simp [norm_pow, pow_mul, hRingAux, abs_of_nonneg hrZeroCond]
+  simp [norm_pow, pow_mul, hRPow, abs_of_nonneg hRNonneg]
 
 theorem eichler_integral_linear_combination {b e : ℕ → ℤ}
     (hb : ∀ q : ℂ, ‖q‖ < 1 → Summable fun n : ℕ => (b n : ℂ) * q ^ n)
@@ -51,10 +51,10 @@ theorem eichler_integral_linear_combination {b e : ℕ → ℤ}
     eichlerIntegral (fun n => c * b n - d * e n) τ = c * eichlerIntegral b τ - d * eichlerIntegral e τ := by
   have hq : ‖Function.Periodic.qParam 1 τ‖ < 1 :=
     Function.Periodic.norm_qParam_lt_one one_pos τ.im_pos
-  have hbStep := (summable_div_index_q_series (hb _ hq)).mul_left (c : ℂ)
-  have isFormula_set_eq := (summable_div_index_q_series (he _ hq)).mul_left (d : ℂ)
+  have hSumB := (summable_div_index_q_series (hb _ hq)).mul_left (c : ℂ)
+  have hSumE := (summable_div_index_q_series (he _ hq)).mul_left (d : ℂ)
   simp only [eichlerIntegral, eichlerQSeries]
-  rw [← tsum_mul_left, ← tsum_mul_left, ← hbStep.tsum_sub isFormula_set_eq]
+  rw [← tsum_mul_left, ← tsum_mul_left, ← hSumB.tsum_sub hSumE]
   congr 1
   ext n
   push_cast

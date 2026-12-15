@@ -28,7 +28,7 @@ private lemma valuation_int_cast_eq_one_iff_not_mem (v : HeightOneSpectrum (𝓞
   exact HeightOneSpectrum.valuation_eq_one_iff_notMem (R := 𝓞 ℚ) (K := ℚ) (v := v)
 
 private lemma not_mem_of_prime_factors_subset (v : HeightOneSpectrum (𝓞 ℚ)) (S : Finset ℕ)
-    {u : ℤ} (hu : u ≠ 0) (hScaleBound7 : ∀ p ∈ u.natAbs.primeFactors, p ∈ S)
+    {u : ℤ} (hu : u ≠ 0) (hFactors6 : ∀ p ∈ u.natAbs.primeFactors, p ∈ S)
     (hP : (((∏ p ∈ S, p : ℕ) : ℤ) : 𝓞 ℚ) ∉ v.asIdeal) : (u : 𝓞 ℚ) ∉ v.asIdeal := by
   intro hmem
   have habs : ((u.natAbs : ℕ) : 𝓞 ℚ) ∈ v.asIdeal := by
@@ -36,11 +36,11 @@ private lemma not_mem_of_prime_factors_subset (v : HeightOneSpectrum (𝓞 ℚ))
     · rw [h, Int.cast_natCast] at hmem; exact hmem
     · rw [h, Int.cast_neg, neg_mem_iff, Int.cast_natCast] at hmem; exact hmem
   rw [Nat.prod_primeFactors_pow_factorization (Int.natAbs_ne_zero.2 hu), Nat.cast_prod] at habs
-  obtain ⟨p, hp, hvAux6⟩ := Ideal.IsPrime.prod_mem_iff.1 habs
-  rw [Nat.cast_pow] at hvAux6
-  have hp' : ((p : ℕ) : 𝓞 ℚ) ∈ v.asIdeal := v.isPrime.mem_of_pow_mem _ hvAux6
+  obtain ⟨p, hp, hpMem⟩ := Ideal.IsPrime.prod_mem_iff.1 habs
+  rw [Nat.cast_pow] at hpMem
+  have hp' : ((p : ℕ) : 𝓞 ℚ) ∈ v.asIdeal := v.isPrime.mem_of_pow_mem _ hpMem
   apply hP
-  obtain ⟨k, hk⟩ := Finset.dvd_prod_of_mem (fun q : ℕ => q) (hScaleBound7 p hp)
+  obtain ⟨k, hk⟩ := Finset.dvd_prod_of_mem (fun q : ℕ => q) (hFactors6 p hp)
   rw [Int.cast_natCast, hk, Nat.cast_mul]
   exact Ideal.mul_mem_right _ _ hp'
 
@@ -72,12 +72,12 @@ private lemma ht_rat_div_of_is_coprime {x y : ℤ} (hy : y ≠ 0) (hxy : IsCopri
 private lemma projective_root_count_alg_closure_eq_complex2 (n : ℕ) (f : ℤ[X]) :
     projectiveRootCount (AlgebraicClosure ℚ) n (f.map (algebraMap ℤ ℚ)) = projectiveRootCount ℂ n f := by
   unfold projectiveRootCount
-  have hdeg : (f.map (algebraMap ℤ ℚ)).natDegree = f.natDegree :=
+  have hDegMap : (f.map (algebraMap ℤ ℚ)).natDegree = f.natDegree :=
     natDegree_map_eq_of_injective (algebraMap ℤ ℚ).injective_int f
-  have hCompat := (IsAlgClosed.splits ((f.map (algebraMap ℤ ℚ)).map
+  have hSplits := (IsAlgClosed.splits ((f.map (algebraMap ℤ ℚ)).map
     (algebraMap ℚ (AlgebraicClosure ℚ)))).image_rootSet
     (IsAlgClosed.lift (M := ℂ) (R := ℚ) (S := AlgebraicClosure ℚ))
-  rw [hdeg, ← rootSet_map (T := ℚ) (R := ℂ) f, ← hCompat]
+  rw [hDegMap, ← rootSet_map (T := ℚ) (R := ℂ) f, ← hSplits]
   congr 1
   exact (Set.ncard_image_of_injective _
     (RingHom.injective
@@ -87,12 +87,12 @@ private lemma coefficient_height_sum_map_int_le {n : ℕ} {f : ℤ[X]} (hf : f.n
     (hH : ∀ i, |(f.coeff i : ℝ)| ≤ H) :
     coefficientHeightSum (f.map (algebraMap ℤ ℚ)) ≤
       (n + 1) * Real.log (max (max H |(m : ℝ)|) 2) := by
-  have hdeg : (f.map (algebraMap ℤ ℚ)).natDegree = f.natDegree :=
+  have hDegMap : (f.map (algebraMap ℤ ℚ)).natDegree = f.natDegree :=
     natDegree_map_eq_of_injective (algebraMap ℤ ℚ).injective_int f
   have hL : 0 ≤ Real.log (max (max H |(m : ℝ)|) 2) :=
     Real.log_nonneg (by linarith [le_max_right (max H |(m : ℝ)|) 2])
   unfold coefficientHeightSum
-  rw [hdeg]
+  rw [hDegMap]
   calc ∑ i ∈ Finset.range (f.natDegree + 1), ht ((f.map (algebraMap ℤ ℚ)).coeff i)
       ≤ ∑ _i ∈ Finset.range (f.natDegree + 1), Real.log (max (max H |(m : ℝ)|) 2) := by
         refine Finset.sum_le_sum fun i _ => ?_
@@ -117,10 +117,10 @@ private lemma normalized_log_norm_sum_prime_prod_le (S : Finset ℕ) (hS : ∀ p
     Real.log_prod (fun p hp => by exact_mod_cast (hS p hp).ne_zero)]
 
 theorem integer_support_bound_of_polynomial_estimate : ThueMahlerOfRationalBinaryFormBound := by
-  intro hTLower n hn
-  obtain ⟨c, hc⟩ := hTLower n hn
+  intro hCoeffExists n hn
+  obtain ⟨c, hc⟩ := hCoeffExists n hn
   refine ⟨4 + |c| * (n + 3), ?_⟩
-  intro f hfd hRoot5 H S hS m u x y hH hm hu hScaleBound7 hxy heq
+  intro f hfd hfCond H S hS m u x y hH hm hu hFactors6 hxy heq
   set L := Real.log (max (max H |(m : ℝ)|) 2) with hLDef
   have hL2 : Real.log 2 ≤ L := Real.log_le_log two_pos (le_max_right _ _)
   have hLogTwo : (1 : ℝ) / 2 < Real.log 2 := by
@@ -137,24 +137,24 @@ theorem integer_support_bound_of_polynomial_estimate : ThueMahlerOfRationalBinar
   · set P : ℕ := ∏ p ∈ S, p with hPEq
     have hP0 : ((P : ℤ) : ℚ) ≠ 0 := by
       exact_mod_cast Finset.prod_ne_zero_iff.2 fun p hp => (hS p hp).ne_zero
-    have hdeg : (f.map (algebraMap ℤ ℚ)).natDegree = f.natDegree :=
+    have hDegMap : (f.map (algebraMap ℤ ℚ)).natDegree = f.natDegree :=
       natDegree_map_eq_of_injective (algebraMap ℤ ℚ).injective_int f
     have hw : IsSUnit (valuationSupport ((P : ℤ) : ℚ)) (u : ℚ) := by
-      refine ⟨Int.cast_ne_zero.2 hu, fun v hWitness => ?_⟩
-      rw [mem_valuationSupport_iff hP0, not_not, valuation_int_cast_eq_one_iff_not_mem] at hWitness
+      refine ⟨Int.cast_ne_zero.2 hu, fun v hvMem => ?_⟩
+      rw [mem_valuationSupport_iff hP0, not_not, valuation_int_cast_eq_one_iff_not_mem] at hvMem
       rw [valuation_int_cast_eq_one_iff_not_mem]
-      exact not_mem_of_prime_factors_subset v S hu hScaleBound7 hWitness
-    have hEvalEq6 : homogeneousEval2 n (f.map (algebraMap ℤ ℚ)) (x : ℚ) (y : ℚ) = (m : ℚ) * (u : ℚ) := by
+      exact not_mem_of_prime_factors_subset v S hu hFactors6 hvMem
+    have hEvalEq : homogeneousEval2 n (f.map (algebraMap ℤ ℚ)) (x : ℚ) (y : ℚ) = (m : ℚ) * (u : ℚ) := by
       have h := congrArg (Int.cast : ℤ → ℚ) heq
       unfold homogeneousEval2 at h ⊢
       push_cast at h
       simpa [coeff_map] using h
-    have key := hc ℚ (finrank_self ℚ) (f.map (algebraMap ℤ ℚ)) (hdeg.le.trans hfd)
-      (by rw [projective_root_count_alg_closure_eq_complex2]; exact hRoot5)
+    have key := hc ℚ (finrank_self ℚ) (f.map (algebraMap ℤ ℚ)) (hDegMap.le.trans hfd)
+      (by rw [projective_root_count_alg_closure_eq_complex2]; exact hfCond)
       (fun i => by rw [coeff_map, algebraMap_int_eq, eq_intCast]; exact isIntegral_algebraMap)
       (valuationSupport ((P : ℤ) : ℚ)) (m : ℚ) (u : ℚ) (x : ℚ) (y : ℚ) (Int.cast_ne_zero.2 hm) hw
       (Int.cast_ne_zero.2 hy) (fun v _ => valuation_int_cast_le_one v x)
-      (fun v _ => valuation_int_cast_le_one v y) hEvalEq6
+      (fun v _ => valuation_int_cast_le_one v y) hEvalEq
     rw [ht_rat_div_of_is_coprime hy hxy, Rat.numberField_discr, Int.cast_one, abs_one,
       Real.log_one, add_zero] at key
     have hA := normalized_log_norm_sum_prime_prod_le S hS
@@ -164,15 +164,15 @@ theorem integer_support_bound_of_polynomial_estimate : ThueMahlerOfRationalBinar
       · exact (le_max_right _ _).trans (le_max_left _ _)
       · exact le_max_of_le_right one_le_two
     have hC := coefficient_height_sum_map_int_le hfd m hH
-    have hCNonneg : 0 ≤ coefficientHeightSum (f.map (algebraMap ℤ ℚ)) :=
+    have hCoeffSumNonneg : 0 ≤ coefficientHeightSum (f.map (algebraMap ℤ ℚ)) :=
       Finset.sum_nonneg fun i _ => ht_nonneg _
-    have hConstLe : c * (1 + coefficientHeightSum (f.map (algebraMap ℤ ℚ))) ≤ |c| * ((n + 3) * L) := by
+    have hCBound : c * (1 + coefficientHeightSum (f.map (algebraMap ℤ ℚ))) ≤ |c| * ((n + 3) * L) := by
       calc c * (1 + coefficientHeightSum (f.map (algebraMap ℤ ℚ)))
           ≤ |c| * (1 + coefficientHeightSum (f.map (algebraMap ℤ ℚ))) :=
             mul_le_mul_of_nonneg_right (le_abs_self c) (by linarith)
         _ ≤ |c| * ((n + 3) * L) := by
             gcongr; nlinarith
-    have hSumNonneg24 : 0 ≤ |c| * (n + 3) * ∑ p ∈ S, Real.log (p : ℝ) := by positivity
+    have hLogSumNonneg : 0 ≤ |c| * (n + 3) * ∑ p ∈ S, Real.log (p : ℝ) := by positivity
     nlinarith
 
 end ArithmeticResults

@@ -34,16 +34,14 @@ def DuplicationDetValuationLowerBound : Prop :=
 def DuplicationDetLowerBoundReduction : Prop := DuplicationGcdDivisibility → DuplicationDetValuationLowerBound
 
 def DeterminantHeightFromLocalBounds : Prop :=
-  CanonicalHeightConvergence → DuplicationXRepFormula → DuplicationGcdDivisibility → DuplicationDetLogUpperBound →
-      DuplicationDetValuationLowerBound → DuplicationDeterminantNonzero →
+  CanonicalHeightConvergence → DuplicationXRepFormula → DuplicationGcdDivisibility → DuplicationDetLogUpperBound → DuplicationDetValuationLowerBound → DuplicationDeterminantNonzero →
     BadPrimeDeterminantDivisibility → NonsingularDuplicationGcdUnit → DeterminantHeightInequality
 
 def CanonicalNaiveComparisonReduction : Prop :=
-  CanonicalHeightConvergence → DuplicationXRepFormula → DuplicationGcdDivisibility → DuplicationLogNormBound →
-      CanonicalNaiveHeightComparison
+  CanonicalHeightConvergence → DuplicationXRepFormula → DuplicationGcdDivisibility → DuplicationLogNormBound → CanonicalNaiveHeightComparison
 
 theorem determinant_height_reduction (hU : DuplicationDetUpperBoundReduction) (hL : DuplicationDetLowerBoundReduction)
     (hP : DeterminantHeightFromLocalBounds) : DeterminantHeightReduction :=
-  fun hC hF hFoundation3 hA hNAux2 hDiv hN ↦ hP hC hF hFoundation3 (hU hA hFoundation3) (hL hFoundation3) hNAux2 hDiv hN
+  fun hC hF hCoprimePairBound hA hBound hDiv hN ↦ hP hC hF hCoprimePairBound (hU hA hCoprimePairBound) (hL hCoprimePairBound) hBound hDiv hN
 
 end ArithmeticResults

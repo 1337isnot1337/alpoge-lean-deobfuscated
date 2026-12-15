@@ -70,8 +70,8 @@ theorem mem_comp_or_inv_mem_zero {π : RationalPoint2 F E} (hπ : IsFieldPlace �
   rcases hπ (s.val a) with h | ⟨h1, h2⟩
   · exact Or.inl (mem_comp_iff.2 ⟨ha, h⟩)
   · right
-    have hWitness : s.val a⁻¹ = (s.val a)⁻¹ := val_inv_of_mem s ha ha'
-    exact ⟨mem_comp_iff.2 ⟨ha', hWitness ▸ h1⟩, by rw [comp_val, hWitness, h2]⟩
+    have hValInv : s.val a⁻¹ = (s.val a)⁻¹ := val_inv_of_mem s ha ha'
+    exact ⟨mem_comp_iff.2 ⟨ha', hValInv ▸ h1⟩, by rw [comp_val, hValInv, h2]⟩
 
 theorem ratCast_mem_comp [CharZero E] {k : Type} [Field k] [Algebra k K] [Algebra k F] {π : RationalPoint2 F E}
     (hπ : IsFieldPlace π) {s : RationalPoint2 K F} (hk : ∀ a : k, s.val (algebraMap k K a) = algebraMap k F a) (q : ℚ) :
@@ -94,10 +94,10 @@ theorem homogeneous_aeval_mem_and_val {k : Type} [Field k] [Algebra k K] [Algebr
     (hk : ∀ a : k, s.val (algebraMap k K a) = algebraMap k F a) (x : Fin (M + 1) → K) (y : Fin (M + 1) → F)
     (hx : ∀ i, x i ∈ s.A ∧ y i = y 0 * s.val (x i)) {Q : MvPolynomial (Fin (M + 1)) k} {n : ℕ}
     (hQ : Q.IsHomogeneous n) : aeval x Q ∈ s.A ∧ aeval y Q = y 0 ^ n * s.val (aeval x Q) := by
-  obtain ⟨hmem, hVal2⟩ := aeval_mem_and_val_eq6 s hk x (fun i => (hx i).1) Q
+  obtain ⟨hmem, hSpec⟩ := aeval_mem_and_val_eq6 s hk x (fun i => (hx i).1) Q
   refine ⟨hmem, ?_⟩
   have hy : y = fun i => y 0 * s.val (x i) := funext fun i => (hx i).2
-  rw [hVal2]
+  rw [hSpec]
   conv_lhs => rw [hy]
   exact SpecializationConstruction.aeval_mul_of_homogeneous10 hQ _ _
 

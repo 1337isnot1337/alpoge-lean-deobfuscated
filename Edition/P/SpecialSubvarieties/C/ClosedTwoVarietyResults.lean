@@ -1,0 +1,26 @@
+/- Reading edition
+Specializes conditional results to the established joint input, including explicit
+constants, the imported two-variety statement, the closing condition, and general and
+basic forms.
+-/
+
+import P.SpecialSubvarieties.A.AckermannComponentEstimateAssembly
+import P.SpecialSubvarieties.F.FaithfulActionComponentBound
+import P.SpecialSubvarieties.E.EffectiveShimuraBoundProjections
+import P.SpecialSubvarieties.C.ConditionalZilberPinkCorollaries
+import P.SpecialSubvarieties.C.CompatibleAnalyticInputAssembly
+
+theorem Closed2.ZilberPinkCorollaries.importedPureShimuraEffectiveBound : _root_.PureShimuraBounds2.AckermannComponentBoundsForm := _root_.ZilberPinkCorollaries.importedPureShimuraEffectiveBound _root_.EffectiveChebotarev.both
+theorem Closed2.ZilberPinkCorollaries.importedMixedShimuraEffectiveBound : _root_.PureShimuraBounds2.CombinedExplicitBoundsForm := _root_.ZilberPinkCorollaries.importedMixedShimuraEffectiveBound _root_.EffectiveChebotarev.both
+theorem Closed2.ZilberPinkCorollaries.auxiliary_statement : _root_.PureShimuraBounds2.BoundedCoordinatesExist := _root_.ZilberPinkCorollaries.auxiliary_statement _root_.EffectiveChebotarev.both
+theorem Closed2.ZilberPinkCorollaries.explicit_constants_form : _root_.PureShimuraBounds2.UniformPointCoordinateBounds := _root_.ZilberPinkCorollaries.explicit_constants_form _root_.EffectiveChebotarev.both
+theorem Closed2.ZilberPinkCorollaries.twoVarietyResultProof : _root_.PureShimuraBounds2.importedTwoVarietyStatement := _root_.ZilberPinkCorollaries.twoVarietyResultProof _root_.EffectiveChebotarev.both
+theorem Closed2.ZilberPinkCorollaries.closing_condition : _root_.PureShimuraBounds2.CountingAndHeightBounds := _root_.ZilberPinkCorollaries.closing_condition _root_.EffectiveChebotarev.both
+theorem Closed2.ZilberPinkCorollaries.general_statement : _root_.PureShimuraBounds2.UniformExplicitBoundsForm := _root_.ZilberPinkCorollaries.general_statement _root_.EffectiveChebotarev.both
+theorem Closed2.ZilberPinkCorollaries.general_companion : _root_.PureShimuraBounds2.EffectiveImportedModelExistence := _root_.ZilberPinkCorollaries.general_companion _root_.EffectiveChebotarev.both
+theorem Closed2.ZilberPinkCorollaries.importedMixedShimuraHeightsProof : _root_.PureShimuraBounds2.EffectiveMixedShimuraModelForm := _root_.ZilberPinkCorollaries.importedMixedShimuraHeightsProof _root_.EffectiveChebotarev.both
+theorem Closed2.ZilberPinkCorollaries.basic_companion : _root_.PureShimuraBounds2.OrderedLevels := _root_.ZilberPinkCorollaries.basic_companion _root_.EffectiveChebotarev.both
+theorem Closed2.ZilberPinkCorollaries.additional_statement : _root_.PureShimuraBounds2.uniformBoundsForModels := _root_.ZilberPinkCorollaries.additional_statement _root_.EffectiveChebotarev.both
+theorem Closed2.ZilberPinkCorollaries.additional_companion : _root_.PureShimuraBounds2.AdmissibleCondition := _root_.ZilberPinkCorollaries.additional_companion _root_.EffectiveChebotarev.both
+theorem Closed2.ShimuraComponentBounds.J.importedMixedShimuraEffectiveBound : _root_.ShimuraComponentBounds.AckermannComponentBoundsForm := _root_.ShimuraComponentBounds.J.importedMixedShimuraEffectiveBound _root_.EffectiveChebotarev.both
+theorem Closed2.ShimuraComponentBounds.J.unconditional_statement : _root_.ShimuraComponentBounds.FaithfulActionComponentBoundsForm := _root_.ShimuraComponentBounds.J.unconditional_statement

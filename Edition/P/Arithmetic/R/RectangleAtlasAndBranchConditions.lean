@@ -78,7 +78,7 @@ structure BranchSetup.BranchConditions {σ : RectangleRepresentation} (β : Bran
   is_separating_parameter2 : IsSeparatingElement k (aeval ξ π)
   degreeEq2 : ∀ P : Place2 k K, P.1 ξ ≤ 1 → (∀ i, ¬P.1 (aeval ξ π - algebraMap k K (a i)) < 1) →
     differentialOrder k (aeval ξ π) P = 0
-  two_le_genus_of_power_relation : ∀ (P : Place2 k K) (i : Fin β.r), P.1 (aeval ξ π - algebraMap k K (a i)) < 1 →
+  nearRoot : ∀ (P : Place2 k K) (i : Fin β.r), P.1 (aeval ξ π - algebraMap k K (a i)) < 1 →
     ∃ e : Fin (σ.chartDegree2 * β.d), P.ord2 (aeval ξ π - algebraMap k K (a i)) = e.val + 1 ∧
       differentialOrder k (aeval ξ π) P = e.val ∧ h β.eta ≠ 0 ∧ P.ord2 (h β.eta) + σ.wt β.eta * differentialDivisor k ξ P = 1 ∧
       AttainsDivisorBound ((σ.wt (β.top i e) : ℤ) • differentialDivisor k ξ) (h (β.top i e)) P ∧

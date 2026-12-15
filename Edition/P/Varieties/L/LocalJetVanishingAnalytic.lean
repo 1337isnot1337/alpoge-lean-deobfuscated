@@ -33,7 +33,7 @@ theorem X_pow_dvd_of_isBigO_pow (r : ℕ) : ∀ P : Polynomial ℂ, (fun t => P.
 theorem eq_zero_of_isBigO_pow_of_degree_lt {r : ℕ} (q : MvPolynomial (Fin N) ℂ) (d : ∀ α ∈ q.support, α.degree < r + 1)
     (h : ∀ v : Fin N → ℂ, (fun t : ℂ => eval (t • v) q) =O[𝓝 0] fun t : ℂ => t ^ (r + 1)) : q = 0 := by
   refine MvPolynomial.funext fun v => ?_
-  obtain ⟨P, hCofWeight, e⟩ : ∃ P : Polynomial ℂ, P.natDegree ≤ r ∧ ∀ t, P.eval t = eval (t • v) q := by
+  obtain ⟨P, hPDeg, e⟩ : ∃ P : Polynomial ℂ, P.natDegree ≤ r ∧ ∀ t, P.eval t = eval (t • v) q := by
     refine ⟨∑ α ∈ q.support, Polynomial.monomial α.degree (q.coeff α * ∏ i, v i ^ α i), Polynomial.natDegree_sum_le_of_forall_le _ _ fun α m =>
       (Polynomial.natDegree_monomial_le _).trans (Nat.le_of_lt_succ (d α m)), fun t => ?_⟩
     rw [Polynomial.eval_finsetSum, eval_eq']
@@ -100,8 +100,8 @@ theorem eq_zero_of_mem_span_sup_ker_pow {c r : ℕ} {G : Fin c → MvPolynomial 
     Ideal.span_le.2 (Set.range_subset_iff.2 u.1)) ha
   have e1 : eval (σ (x + t • v)) (aeval (fun i => X i - C (x i)) q) = eval (t • v) q := by
     refine (comp_aeval_apply _ (aeval (σ (x + t • v))) q).trans (eval₂Hom_congr' rfl (fun i hi _ => ?_) rfl)
-    obtain ⟨α, mα, alphaEmb⟩ := (mem_vars_iff_mem_support i).1 hi
-    rw [map_sub, aeval_X, aeval_C, u.2 i fun ⟨j, hj⟩ => Finsupp.mem_support_iff.1 alphaEmb (hj ▸ (hq α mα).2 j)]
+    obtain ⟨α, mα, hIMemSupport⟩ := (mem_vars_iff_mem_support i).1 hi
+    rw [map_sub, aeval_X, aeval_C, u.2 i fun ⟨j, hj⟩ => Finsupp.mem_support_iff.1 hIMemSupport (hj ▸ (hq α mα).2 j)]
     exact add_sub_cancel_left _ _
   have e2 := congrArg (eval (σ (x + t • v))) e
   rw [map_add, map_sub, map_sub, map_mul, a0, e1, u' u.1] at e2

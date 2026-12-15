@@ -28,16 +28,14 @@ def importedProjectiveLevelBound (q : HeightOneSpectrum (𝓞 K)) (m : K → ℤ
 theorem third_ceiling_pos {Δ : ℕ} (hΔ : 1 ≤ Δ) : 0 < ceilThird Δ := by
   unfold ceilThird; omega
 
-theorem rounded_level_le_valuation (m : K → ℤ) {Δ : ℕ} (hΔ : 1 ≤ Δ) (c : K) : importedProjectiveLevelBound q m Δ c ≤
-    valuationOrder2 q c := by
+theorem rounded_level_le_valuation (m : K → ℤ) {Δ : ℕ} (hΔ : 1 ≤ Δ) (c : K) : importedProjectiveLevelBound q m Δ c ≤ valuationOrder2 q c := by
   have h := third_ceiling_pos hΔ
   unfold importedProjectiveLevelBound
   have := Int.mul_ediv_add_emod (valuationOrder2 q c - m c) (ceilThird Δ)
   have := Int.emod_nonneg (valuationOrder2 q c - m c) h.ne'
   linarith
 
-theorem valuation_lt_rounded_level_add_width (m : K → ℤ) {Δ : ℕ} (hΔ : 1 ≤ Δ) (c : K) : valuationOrder2 q c <
-    importedProjectiveLevelBound q m Δ c + ceilThird Δ := by
+theorem valuation_lt_rounded_level_add_width (m : K → ℤ) {Δ : ℕ} (hΔ : 1 ≤ Δ) (c : K) : valuationOrder2 q c < importedProjectiveLevelBound q m Δ c + ceilThird Δ := by
   have h := third_ceiling_pos hΔ
   unfold importedProjectiveLevelBound
   have := Int.mul_ediv_add_emod (valuationOrder2 q c - m c) (ceilThird Δ)
@@ -60,23 +58,23 @@ theorem eq_or_relative_valuation_large (m : K → ℤ) {Δ : ℕ} (hΔ : 1 ≤ �
 theorem quotient_approx_sub_mem {t t₀ u₀ c : K} {n g e : ℤ} (ht : t ≠ 0) (hn : valuationOrder2 q t = n) (hg : 1 ≤ g)
     (hc : c ≠ 0) (he : e ≤ valuationOrder2 q c) (ht₀ : t₀ - t ∈ valuationSubgroup q (n + g))
     (hUPos : u₀ - t * c ∈ valuationSubgroup q (n + g + e)) : c - u₀ / t₀ ∈ valuationSubgroup q (g + e) := by
-  have htZeroNe : t₀ ≠ 0 := by
+  have hShiftVal : t₀ ≠ 0 := by
     intro h0
     rw [h0, zero_sub] at ht₀
     rcases ht₀ with h | h
     · exact ht (neg_eq_zero.1 h)
     · rw [valuation_neg] at h; omega
-  have hLocalSpec16 : valuationOrder2 q t₀ = n := by
+  have hRankLe : valuationOrder2 q t₀ = n := by
     by_cases hd : t₀ - t = 0
     · rw [sub_eq_zero.1 hd, hn]
     rcases ht₀ with h | h
     · exact absurd h hd
     have h1 : t₀ = (t₀ - t) + t := by ring
-    have hle := min_valuation_order_le_add q hd ht (by rw [← h1]; exact htZeroNe)
+    have hle := min_valuation_order_le_add q hd ht (by rw [← h1]; exact hShiftVal)
     rw [← h1] at hle
     have h2 : t = t₀ + -(t₀ - t) := by ring
-    have hMapLe := min_valuation_order_le_add q htZeroNe (neg_ne_zero.2 hd) (by rw [← h2]; exact ht)
-    rw [← h2, valuation_neg] at hMapLe
+    have hIhStep := min_valuation_order_le_add q hShiftVal (neg_ne_zero.2 hd) (by rw [← h2]; exact ht)
+    rw [← h2, valuation_neg] at hIhStep
     omega
   have hnum : c * t₀ - u₀ ∈ valuationSubgroup q (n + g + e) := by
     have h1 : c * t₀ - u₀ = (t₀ - t) * c - (u₀ - t * c) := by ring
@@ -85,8 +83,8 @@ theorem quotient_approx_sub_mem {t t₀ u₀ c : K} {n g e : ℤ} (ht : t ≠ 0)
     exact valuation_subgroup_antitone q (by omega) (mul_mem_valuation_subgroup q ht₀ hc)
   have h2 : c - u₀ / t₀ = (c * t₀ - u₀) * t₀⁻¹ := by field_simp
   rw [h2]
-  have := mul_mem_valuation_subgroup q hnum (inv_ne_zero htZeroNe)
-  rw [valuation_inv2, hLocalSpec16] at this
+  have := mul_mem_valuation_subgroup q hnum (inv_ne_zero hShiftVal)
+  rw [valuation_inv2, hRankLe] at this
   exact valuation_subgroup_antitone q (by omega) this
 
 end ArithmeticResults.SumProduct2.RoundedValuationResidues

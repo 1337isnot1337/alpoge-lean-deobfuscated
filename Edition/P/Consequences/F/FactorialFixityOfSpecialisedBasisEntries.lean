@@ -32,30 +32,30 @@ private theorem specialised_basis_image_mem_matrix_span {E Ω N : Type} [Field E
     (hShiftEq15 : ∀ t i, φ ⟨s (e t i), hsMem4 t i⟩ = σ (φ ⟨e t i, heR t i⟩)) (t : Fin m) :
     ∃ c : Fin m → E, (fun i => σ (φ ⟨e t i, heR t i⟩)) =
       A.map (algebraMap ℚ E) *ᵥ ∑ t', c t' • fun i => φ ⟨e t' i, heR t' i⟩ := by
-  have hInv13 : (A⁻¹).map (algebraMap ℚ Ω) * A.map (algebraMap ℚ Ω) = 1 := by
+  have hInvMul : (A⁻¹).map (algebraMap ℚ Ω) * A.map (algebraMap ℚ Ω) = 1 := by
     rw [← Matrix.map_mul, Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det A).mp hA),
       Matrix.map_one _ (map_zero _) (map_one _)]
-  obtain ⟨u, huV, hsu⟩ := hV (e t) (heMem7 t)
+  obtain ⟨u, huV, huEq⟩ := hV (e t) (heMem7 t)
   have hu : u = (A⁻¹).map (algebraMap ℚ Ω) *ᵥ fun i => s (e t i) := by
-    rw [hsu, Matrix.mulVec_mulVec, hInv13, Matrix.one_mulVec]
-  set isJacobianMinor : N → R := (A⁻¹).map (algebraMap ℚ R) *ᵥ fun q => ⟨s (e t q), hsMem4 t q⟩
-  have hUnitPow : ∀ p, (isJacobianMinor p : Ω) = u p := by
+    rw [huEq, Matrix.mulVec_mulVec, hInvMul, Matrix.one_mulVec]
+  set coeffVec : N → R := (A⁻¹).map (algebraMap ℚ R) *ᵥ fun q => ⟨s (e t q), hsMem4 t q⟩
+  have hCoeffEq : ∀ p, (coeffVec p : Ω) = u p := by
     intro p
     rw [hu]
     exact congrFun (map_rat_matrix_mul_vec2 (R.val : R →+* Ω) A⁻¹ fun q => ⟨s (e t q), hsMem4 t q⟩) p
-  set xR : N → R := ∑ t', isJacobianMinor (pivot7 t') • fun i => (⟨e t' i, heR t' i⟩ : R) with hSumDef5
+  set xR : N → R := ∑ t', coeffVec (pivot7 t') • fun i => (⟨e t' i, heR t' i⟩ : R) with hSumDef5
   have hx : (fun p => (R.val : R →+* Ω) (xR p)) = u := by
     rw [hExpand26 u huV]
     funext p
     simp only [hSumDef5, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, map_sum, map_mul]
-    exact Finset.sum_congr rfl fun x _ => by rw [← hUnitPow]; rfl
+    exact Finset.sum_congr rfl fun x _ => by rw [← hCoeffEq]; rfl
   have hsMulVec : ∀ i, (⟨s (e t i), hsMem4 t i⟩ : R) = (A.map (algebraMap ℚ R) *ᵥ xR) i := by
     intro i
     apply Subtype.ext
     have h := congrFun (map_rat_matrix_mul_vec2 (R.val : R →+* Ω) A xR) i
-    rw [hx, ← hsu] at h
+    rw [hx, ← huEq] at h
     exact h.symm
-  refine ⟨fun t' => φ (isJacobianMinor (pivot7 t')), ?_⟩
+  refine ⟨fun t' => φ (coeffVec (pivot7 t')), ?_⟩
   funext i
   rw [← hShiftEq15, hsMulVec i]
   have h := congrFun (map_rat_matrix_mul_vec2 (φ : R →+* E) A xR) i
@@ -77,15 +77,15 @@ theorem factorial_pow_fixes_specialised_basis {G : ℕ → ℕ} (hStability : Fa
   choose c hc using specialised_basis_image_mem_matrix_span σ s A hA V hV R φ e pivot7 heMem7 hExpand26 heR hsMem4 hShiftEq15
   have hT : ∀ v ∈ Submodule.span E (Set.range f), ∃ u ∈ Submodule.span E (Set.range f),
       (fun p => σ (v p)) = A.map (algebraMap ℚ E) *ᵥ u := by
-    intro v hWitness
-    obtain ⟨a, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun E).mp hWitness
+    intro v hvMem
+    obtain ⟨a, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun E).mp hvMem
     refine ⟨∑ k, σ (a k) • ∑ l, c k l • f l, Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _
       (Submodule.sum_mem _ fun l _ => Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self l))), ?_⟩
     rw [Matrix.mulVec_sum]
     funext p
     simp only [Matrix.mulVec_smul, ← hc, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, map_sum, map_mul, hfDef]
-  have hIndexJ := hStability E σ hσ N A hA _ hT (f t) (Submodule.subset_span (Set.mem_range_self t))
-  obtain ⟨d, hd⟩ := (Submodule.mem_span_range_iff_exists_fun E).mp hIndexJ
+  have hSpanApply := hStability E σ hσ N A hA _ hT (f t) (Submodule.subset_span (Set.mem_range_self t))
+  obtain ⟨d, hd⟩ := (Submodule.mem_span_range_iff_exists_fun E).mp hSpanApply
   have hDualEval : ∀ k l, f k (pivot7 l) = if k = l then 1 else 0 := by
     intro k l
     have h : (⟨e k (pivot7 l), heR k (pivot7 l)⟩ : R) = if k = l then 1 else 0 := by

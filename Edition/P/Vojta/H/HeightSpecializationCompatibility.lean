@@ -34,7 +34,7 @@ theorem normalized_height_le_of_sum_bound {m k g g₁ R : ℕ} {hp hf H S FS d L
     exact hm'
   have hLogLeR : Real.log R ≤ R := (Real.log_le_sub_one_of_pos (by exact_mod_cast hR)).trans (by linarith)
   have hm0 : (0 : ℝ) ≤ m := by positivity
-  have hRBound : (0 : ℝ) ≤ R := by positivity
+  have hRNonneg : (0 : ℝ) ≤ R := by positivity
   have h2 : (m : ℝ) * E + (m + 2) * d * Real.log R ≤ C * d := by
     have hA : (m : ℝ) * E ≤ m * E * d := by
       have : 0 ≤ (m : ℝ) * E := by positivity
@@ -57,17 +57,17 @@ theorem lift_growth_and_weighted_sum_bounds {G G' : ℕ → ℕ} (hL : Lift G G'
     G (G g) ≤ G' g ∧ G (G (G g + G (G g))) ≤ G' g ∧
       (∀ m R, m ≤ g → R ≤ G g → m * G (G g) + (m + 2) * R ≤ G' g) ∧
       ∀ m, m ≤ g → m * (g + 1) ≤ G g + 1 := by
-  obtain ⟨hb1, hb2, -, hProductEstimate⟩ := SpecialisedPolynomialHeightBound.lift_growth_and_weighted_sum_bounds hL g
+  obtain ⟨hb1, hb2, -, hGrowth58⟩ := SpecialisedPolynomialHeightBound.lift_growth_and_weighted_sum_bounds hL g
   have hG := hL.1
-  refine ⟨hb1, hb2, fun m R hm hR => ?_, hProductEstimate⟩
+  refine ⟨hb1, hb2, fun m R hm hR => ?_, hGrowth58⟩
   have hg : g ≤ G^[0] g := le_rfl
-  have hgGrowth : G g ≤ G^[1] g := growth_le_step hG hg
-  have h2 : G (G g) ≤ G^[2] g := growth_le_step hG hgGrowth
-  have hHalfBound : m ≤ G^[2] g := hm.trans (growth_iterate_mono_index7 hG (Nat.zero_le 2) g)
-  have h3 : m * G (G g) ≤ G^[3] g := (add_mul_le_growth_iterate_succ2 hG hHalfBound h2).2
+  have hGLeIter : G g ≤ G^[1] g := growth_le_step hG hg
+  have h2 : G (G g) ≤ G^[2] g := growth_le_step hG hGLeIter
+  have hMLeIter : m ≤ G^[2] g := hm.trans (growth_iterate_mono_index7 hG (Nat.zero_le 2) g)
+  have h3 : m * G (G g) ≤ G^[3] g := (add_mul_le_growth_iterate_succ2 hG hMLeIter h2).2
   have hm1 : m + 2 ≤ G^[1] g := (Nat.add_le_add_right hm 2).trans (add_two_le_growth hG g)
   have h4 : (m + 2) * R ≤ G^[3] g :=
-    (add_mul_le_growth_iterate_succ2 hG hm1 (hR.trans hgGrowth)).2.trans (growth_iterate_mono_index7 hG (by norm_num) g)
+    (add_mul_le_growth_iterate_succ2 hG hm1 (hR.trans hGLeIter)).2.trans (growth_iterate_mono_index7 hG (by norm_num) g)
   exact (add_mul_le_growth_iterate_succ2 hG h3 h4).1.trans ((growth_iterate_mono_index7 hG (by norm_num : 4 ≤ 99) g).trans (hL.2 g))
 
 theorem specialised_height_bound_of_eq_zero {G' : ℕ → ℕ} (hLifting : TruncatedCountProperties) {g : ℕ} {P : Pair} {m k N : ℕ}
@@ -91,14 +91,14 @@ end AdmissiblePeriodHeightBound
 open AdmissiblePeriodHeightBound in
 theorem pair_height_bound_holds : PeriodHeightOfPairPlaceSum := by
   classical
-  intro hSumAux hLifting G G' hL hEstimates hAssume hPeriod4 hFrames g P T m k N f 𝒞 p q hDual3 hBControl hCB _ hpq F _ _ hdeg y hy
+  intro hSumAux hLifting G G' hL hEstimates hAssume hPeriod hFrames g P T m k N f 𝒞 p q hDual hBControl hCB _ hpq F _ _ hHomogenize y hy
   have hG := hL.1
-  obtain ⟨hb1, hb2, hBBound, hProductEstimate⟩ := AdmissiblePeriodHeightBound.lift_growth_and_weighted_sum_bounds hL g
+  obtain ⟨hb1, hb2, hThirdBound, hGrowth58⟩ := AdmissiblePeriodHeightBound.lift_growth_and_weighted_sum_bounds hL g
   by_cases hf : f = 0
   · exact Or.inr (AdmissiblePeriodHeightBound.specialised_height_bound_of_eq_zero hLifting hf hpq F y hy)
-  obtain ⟨n, R, u, mappedFamily, hnR, hMappedProp, hMappedBound, hR, hu, hBound, hSpec⟩ := hPeriod4 g P T m k N f 𝒞 hf hBControl hDual3 hCB
+  obtain ⟨n, R, u, mappedFamily, hnR, hMappedProp, hMappedBound, hR, hu, hBound, hSpec⟩ := hPeriod g P T m k N f 𝒞 hf hBControl hDual hCB
   have hg₁ : g ≤ G g := (Nat.le_add_right g 2).trans (add_two_le_growth hG g)
-  obtain ⟨secondFamily, hSecondProp, hSecondSpec⟩ := hFrames (G g) P T (Fin n) u (pair_bounded_mono hg₁ hBControl) hDual3
+  obtain ⟨secondFamily, hSecondProp, hSecondSpec⟩ := hFrames (G g) P T (Fin n) u (pair_bounded_mono hg₁ hBControl) hDual
     (by rw [Fintype.card_fin]; omega) (fun β i => quot_of_size_mono hg₁ (hu β i)) hBound
   let E : IndependentParameterField := { K := P.K, τ := Fin P.n, y := P.x ∘ T, indep := hBControl.2.1 }
   have hGLeGG : G g ≤ G (G g) := (Nat.le_add_right _ 2).trans (add_two_le_growth hG _)
@@ -121,7 +121,7 @@ theorem pair_height_bound_holds : PeriodHeightOfPairPlaceSum := by
     exact Or.inl ⟨H, hHNonneg, bounded_mono117 hb2 hEntropyB, hEstimate F y hy hyh⟩
   obtain ⟨z, hzMem, hzx⟩ := hHSpec F y hy hyh
   have hzEval : (fun b => z.val (P.x b)) = y := funext fun b => (hzx b).2
-  rcases hSecondSpec F z (hdeg.trans hg₁) (fun a ha => hzMem a (Finset.mem_union_right _ ha)) with hE | hFSBound
+  rcases hSecondSpec F z (hHomogenize.trans hg₁) (fun a ha => hzMem a (Finset.mem_union_right _ ha)) with hE | hFSBound
   · refine Or.inl (exceptional_mono hb1 ?_)
     convert hE using 1
     funext i
@@ -153,7 +153,7 @@ theorem pair_height_bound_holds : PeriodHeightOfPairPlaceSum := by
     exact_mod_cast this
   rw [(hLifting P F y).1]
   exact AdmissiblePeriodHeightBound.normalized_height_le_of_sum_bound (by exact_mod_cast Module.finrank_pos) (logHeight_nonneg y) hR (by positivity) hpf hS hSumChart
-    (by exact_mod_cast hProductEstimate m (by have := hCB.1; omega))
-    (by exact_mod_cast hBBound m R (by have := hCB.1; omega) (by omega))
+    (by exact_mod_cast hGrowth58 m (by have := hCB.1; omega))
+    (by exact_mod_cast hThirdBound m R (by have := hCB.1; omega) (by omega))
 
 end ArithmeticCore.V.Main7.Compatibility

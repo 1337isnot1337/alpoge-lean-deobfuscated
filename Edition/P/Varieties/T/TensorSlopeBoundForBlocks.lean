@@ -86,12 +86,12 @@ theorem slope_mul_block_matrix (A : ProductFormulaStructure E L) (g : A.P → Ma
 omit [DecidableEq ι] in
 theorem action_preserves_block_type {m : ℕ} (κ : ι → Λ) (h : Matrix ι ι L) (hb : IsBlockDiagonal κ h) (x : (Fin m → ι) → L) (l : Fin m → Λ) (hx : ∀ I, x I ≠ 0 → κ ∘ I = l)
     (I : Fin m → ι) (hI : act2 h x I ≠ 0) : κ ∘ I = l := by
-  obtain ⟨J, -, hIndexJ⟩ := Finset.exists_ne_zero_of_sum_ne_zero hI
-  rw [mul_ne_zero_iff, Finset.prod_ne_zero_iff] at hIndexJ
-  rw [← hx J hIndexJ.2]
+  obtain ⟨J, -, hJNe⟩ := Finset.exists_ne_zero_of_sum_ne_zero hI
+  rw [mul_ne_zero_iff, Finset.prod_ne_zero_iff] at hJNe
+  rw [← hx J hJNe.2]
   funext s
   by_contra hs
-  exact hIndexJ.1 s (Finset.mem_univ s) (hb _ _ hs)
+  exact hJNe.1 s (Finset.mem_univ s) (hb _ _ hs)
 
 theorem weighted_sum_of_block_type {m : ℕ} (κ : ι → Λ) (a : Λ → ℝ) (l : Fin m → Λ) (d : ℕ) (n : ι → ℕ) (y : (Fin m → ι) → L) (hy : ∀ I, y I ≠ 0 → κ ∘ I = l)
     (h : HasBalancedWeights d n y) : ∑ j, n j * a (κ j) = d * ∑ s, a (l s) := by
@@ -131,7 +131,7 @@ theorem weighted_degree_le_sum_of_balanced (hA : TensorActionLaws) (hI : Invaria
     funext I
     simp only [lead, Function.comp_apply]
     split_ifs <;> simp
-  obtain ⟨i, f, i0, f1, f2, hCombined3⟩ := hI Ω ι (Λ × ℕ) m d n (fun j => (κ j, n j)) _ (fun i j e => congrArg Prod.snd e)
+  obtain ⟨i, f, i0, f1, f2, hSpec⟩ := hI Ω ι (Λ × ℕ) m d n (fun j => (κ j, n j)) _ (fun i j e => congrArg Prod.snd e)
     fun k _ φ l b => h4 k φ l (fun i j e => b i j fun e' => e (congrArg Prod.fst e')) fun i j e => b i j fun e' => e (congrArg Prod.snd e')
   have key := hF E L ι A _ (bounded_mul_const_matrix A g hg h⁻¹ hi) Λ κ a m d i n (act2 h x) f
     (fun p => mul34 κ _ _ (hb p) fun i j e => by rw [map_apply, isBlockDiagonal_inv κ h h1 h2 i j e, map_zero])
@@ -140,7 +140,7 @@ theorem weighted_degree_le_sum_of_balanced (hA : TensorActionLaws) (hI : Invaria
       have := comp_aeval_apply (lead d n (act2 h x)) ψ.toRatAlgHom f
       rw [e, map_zero] at this
       rw [hl]; exact this.symm))
-    (fun k _ _ l y hEmbed9 hRelBound7 => hCombined3 k l y fun i j e => by
+    (fun k _ _ l y hEmbed9 hRelBound7 => hSpec k l y fun i j e => by
       by_cases c : κ i = κ j
       · exact hRelBound7 i j fun c' => e (Prod.ext c c')
       · exact hEmbed9 i j c)
@@ -167,12 +167,12 @@ theorem tensorSlopeBound_of_inputs : TensorActionLaws → GaloisExtensionCompati
   let ψ : K.toIntermediateField →+* Ω := algebraMap _ _
   have hm : h'.map ψ = h := rfl
   obtain ⟨A', π, c, c0, H⟩ := hE E L K.toIntermediateField A
-  obtain ⟨hEmbed9, hRelBound7, first_index_card_le_two_pow_T⟩ := H ι g hg
+  obtain ⟨hEmbed9, hRelBound7, hRes⟩ := H ι g hg
   have : CharZero K.toIntermediateField := algebraRat.charZero _
   have key := ScalingEstimate.weighted_degree_le_sum_of_balanced hA hI hF A' (g ∘ π) hEmbed9 κ (fun l => c * a l) m l (algebraMap E K.toIntermediateField ∘ x) (fun p => hb _) (fun l => hRelBound7 _ _ (hs l))
     (fun I hI => hx I fun e => hI (by simp [e])) Ω ψ h' d n (fun i j e => Subtype.ext (h1 i j e))
     (fun e => h2 (by rw [← hm, ← RingHom.mapMatrix_apply, ← RingHom.map_det, e, map_zero])) hd h3 h4
-  rw [first_index_card_le_two_pow_T m x hx0, ← Finset.mul_sum] at key
+  rw [hRes m x hx0, ← Finset.mul_sum] at key
   exact le_of_mul_le_mul_left key (Nat.cast_pos.2 c0)
 
 end ProjectiveVarieties2.K

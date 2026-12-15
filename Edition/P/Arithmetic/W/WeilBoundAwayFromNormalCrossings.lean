@@ -32,13 +32,13 @@ private theorem aeval_div_of_isHomogeneous2 {K : Type} [Field K] [Algebra k K] {
   simp only [aeval_def, eval₂_map]
   rw [eval₂_eq', eval₂_eq', Finset.sum_div]
   refine Finset.sum_congr rfl fun α hα => ?_
-  have hdeg : ∑ i, α i = d := by
+  have hExponentSum : ∑ i, α i = d := by
     have h := hG (mem_support_iff.1 hα)
     rw [← h, Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp)]
     simp
   rw [mul_div_assoc]
   congr 1
-  simp only [div_pow, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [div_pow, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum, hExponentSum]
 
 omit [NumberField k] in
 private theorem isRegularAt_dehomogenize (V : SmoothProjModel k) {x : V.X} {b : Fin (V.M + 1)}
@@ -145,8 +145,8 @@ private theorem finite_places_small_dehomogenized {F : Type} [Field F] [NumberFi
     {w : HeightOneSpectrum (𝓞 F) | ∃ b, y b ≠ 0 ∧
       (∀ i, w.valuation F (y i) ≤ w.valuation F (y b)) ∧
       w.valuation F (aeval (fun i => y i / y b) (G.map (algebraMap (𝓞 k) k))) < 1}.Finite := by
-  set degreeFactor3 := aeval y (G.map (algebraMap (𝓞 k) k)) with hyEq3
-  refine ((HeightOneSpectrum.Support.finite (𝓞 F) degreeFactor3⁻¹).union
+  set evalG := aeval y (G.map (algebraMap (𝓞 k) k)) with hyEq3
+  refine ((HeightOneSpectrum.Support.finite (𝓞 F) evalG⁻¹).union
     (Set.finite_iUnion fun i => HeightOneSpectrum.Support.finite (𝓞 F) (y i))).subset ?_
   rintro w ⟨b, hb, -, hlt⟩
   by_contra hw
@@ -154,15 +154,15 @@ private theorem finite_places_small_dehomogenized {F : Type} [Field F] [NumberFi
     not_or, not_exists, not_lt] at hw
   obtain ⟨h1, h2⟩ := hw
   rw [aeval_div_of_isHomogeneous2 G hG y (y b), ← hyEq3, map_div₀, map_pow] at hlt
-  have hValAux9 : 1 ≤ w.valuation F degreeFactor3 := by
+  have hOneLeValEvalG : 1 ≤ w.valuation F evalG := by
     rw [map_inv₀] at h1
     exact (inv_le_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hy))).1 h1
   have hyb : w.valuation F (y b) ^ e ≤ 1 := pow_le_one' (h2 b) e
   have hpos : w.valuation F (y b) ^ e ≠ 0 := pow_ne_zero _ ((Valuation.ne_zero_iff _).2 hb)
-  have : w.valuation F degreeFactor3 ≤ w.valuation F degreeFactor3 / w.valuation F (y b) ^ e := by
+  have : w.valuation F evalG ≤ w.valuation F evalG / w.valuation F (y b) ^ e := by
     rw [le_div_iff₀ (zero_lt_iff.2 hpos)]
     exact mul_le_of_le_one_right' hyb
-  exact absurd (hValAux9.trans this) (not_le.2 hlt)
+  exact absurd (hOneLeValEvalG.trans this) (not_le.2 hlt)
 
 private theorem finitePlace_norm_le_iff_valuation {F : Type} [Field F] [NumberField F] (w : FinitePlace F)
     (x y : F) :
@@ -199,54 +199,54 @@ private theorem exists_pow_div_eqn_regular (V : SmoothProjModel k) {D : V.X.Idea
     ∃ e : ℕ, IsRegularAt2 x (dehomogenizedEval V b g ^ e / D'.eqn x) := by
   classical
   obtain ⟨-, U, hxU, n, f, J, -, hOpenEq⟩ := hD x
-  obtain ⟨s, hsb, hxs⟩ := U.2.exists_basicOpen_le (V := (V.chart2 b).1) ⟨x, hx⟩ hxU
+  obtain ⟨s, hValBound26, hxs⟩ := U.2.exists_basicOpen_le (V := (V.chart2 b).1) ⟨x, hx⟩ hxU
   set U' : V.X.affineOpens := V.X.affineBasicOpen s with hU'
-  have hOpenLe2 : U' ≤ U := V.X.affineBasicOpen_le s
+  have hBasicOpenLe : U' ≤ U := V.X.affineBasicOpen_le s
   set h' : Γ(V.X, U'.1) :=
-    (V.X.presheaf.map (CategoryTheory.homOfLE hOpenLe2).op).hom (∏ i ∈ J, f i) with hh'
-  have hIdealEq : D.ideal U' = Ideal.span {h'} := by
-    rw [← D.map_ideal hOpenLe2, hOpenEq, Ideal.map_span, Set.image_singleton]
-  have hxMemOpen : x ∈ U'.1 := hxs
-  have hOpenSubset : ∀ z ∈ U'.1, z ∈ (V.chart2 b).1 := fun z hz => hsb hz
-  have : Nonempty U'.1 := ⟨⟨x, hxMemOpen⟩⟩
+    (V.X.presheaf.map (CategoryTheory.homOfLE hBasicOpenLe).op).hom (∏ i ∈ J, f i) with hh'
+  have hIdealEqSpan : D.ideal U' = Ideal.span {h'} := by
+    rw [← D.map_ideal hBasicOpenLe, hOpenEq, Ideal.map_span, Set.image_singleton]
+  have hxBasicOpen : x ∈ U'.1 := hxs
+  have hBasicOpenSubsetChart : ∀ z ∈ U'.1, z ∈ (V.chart2 b).1 := fun z hz => hValBound26 hz
+  have : Nonempty U'.1 := ⟨⟨x, hxBasicOpen⟩⟩
   obtain ⟨sq, hsq⟩ := (mem_range_germ_to_function_field_iff U'.2 (dehomogenizedEval V b g)).2
-    fun z hz => isRegularAt_dehomogenize V (hOpenSubset z hz) g
-  have hMemRadical : sq ∈ (Ideal.span {h'}).radical := by
+    fun z hz => isRegularAt_dehomogenize V (hBasicOpenSubsetChart z hz) g
+  have hSqMemRadical : sq ∈ (Ideal.span {h'}).radical := by
     rw [Ideal.radical_eq_sInf, Ideal.mem_sInf]
     rintro p ⟨hp, hpp⟩
     let P : PrimeSpectrum Γ(V.X, U'.1) := ⟨p, hpp⟩
     have hz : U'.2.fromSpec P ∈ U'.1 := from_spec_mem U'.2 P
-    have hDV : U'.2.fromSpec P ∈ D.support := by
+    have hFromSpecMemSupport : U'.2.fromSpec P ∈ D.support := by
       rw [D.mem_support_iff_of_mem hz, Scheme.mem_zeroLocus_iff]
       intro a ha hza
-      rw [hIdealEq] at ha
+      rw [hIdealEqSpan] at ha
       have h1 : P ∈ U'.2.fromSpec ⁻¹ᵁ V.X.basicOpen a := hza
       rw [U'.2.fromSpec_preimage_basicOpen] at h1
       exact h1 (hp ha)
-    obtain ⟨c, hc, hcAux⟩ := hWitness.2 _ hDV b (hOpenSubset _ hz)
+    obtain ⟨c, hc, hcSpec⟩ := hWitness.2 _ hFromSpecMemSupport b (hBasicOpenSubsetChart _ hz)
     let _ : Algebra Γ(V.X, U'.1) (V.X.presheaf.stalk (U'.2.fromSpec P)) :=
       TopCat.Presheaf.algebra_section_stalk V.X.presheaf ⟨U'.2.fromSpec P, hz⟩
     have : IsLocalization.AtPrime (V.X.presheaf.stalk (U'.2.fromSpec P)) P.asIdeal :=
       U'.2.isLocalization_stalk' P hz
-    have hGerm3 : algebraMap Γ(V.X, U'.1) (V.X.presheaf.stalk (U'.2.fromSpec P)) sq = c := by
+    have hSqMapEq : algebraMap Γ(V.X, U'.1) (V.X.presheaf.stalk (U'.2.fromSpec P)) sq = c := by
       apply stalk_algebraMap_injective (U'.2.fromSpec P)
       refine ((Scheme.algebraMap_germ_eq_germToFunctionField (X := V.X) hz sq).trans hsq).trans ?_
-      exact hcAux.symm
+      exact hcSpec.symm
     exact (IsLocalization.AtPrime.to_map_mem_maximal_iff
-      (V.X.presheaf.stalk (U'.2.fromSpec P)) P.asIdeal sq).1 (hGerm3 ▸ hc)
-  obtain ⟨e, he⟩ := hMemRadical
+      (V.X.presheaf.stalk (U'.2.fromSpec P)) P.asIdeal sq).1 (hSqMapEq ▸ hc)
+  obtain ⟨e, he⟩ := hSqMemRadical
   obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.1 he
   refine ⟨e, ?_⟩
-  have hApplied := hCut3 U' h' x hxMemOpen hIdealEq
-  have hg : algebraMap _ V.K (V.X.presheaf.germ U'.1 x hxMemOpen h') =
+  have hLocalEstimate := hCut3 U' h' x hxBasicOpen hIdealEqSpan
+  have hg : algebraMap _ V.K (V.X.presheaf.germ U'.1 x hxBasicOpen h') =
       V.X.germToFunctionField U'.1 h' :=
-    Scheme.algebraMap_germ_eq_germToFunctionField (X := V.X) hxMemOpen h'
+    Scheme.algebraMap_germ_eq_germToFunctionField (X := V.X) hxBasicOpen h'
   have hq : dehomogenizedEval V b g ^ e =
       V.X.germToFunctionField U'.1 a * V.X.germToFunctionField U'.1 h' := by
     rw [← hsq, ← map_pow, ← ha, map_mul]
   rw [hq, mul_div_assoc, ← hg]
-  exact (localRing2 x).mul_mem ⟨V.X.presheaf.germ U'.1 x hxMemOpen a,
-    Scheme.algebraMap_germ_eq_germToFunctionField (X := V.X) hxMemOpen a⟩ hApplied.2.1
+  exact (localRing2 x).mul_mem ⟨V.X.presheaf.germ U'.1 x hxBasicOpen a,
+    Scheme.algebraMap_germ_eq_germToFunctionField (X := V.X) hxBasicOpen a⟩ hLocalEstimate.2.1
 
 private theorem exists_chart_change_unit (V : SmoothProjModel k) {A : (toVariety3 V).Divisor2}
     (hA : IsHyperplaneDivisor V A) (g : MvPolynomial (Fin (V.M + 1)) (𝓞 k)) {d : ℕ}
@@ -314,8 +314,8 @@ private theorem regular_on_open_nhd (V : SmoothProjModel k)
   obtain ⟨U₂, hx₂, h₂⟩ := D'.locally x
   obtain ⟨U₃, hx₃, h₃⟩ := A.locally x
   refine ⟨U₁ ⊓ U₂ ⊓ U₃, ⟨⟨hx₁, hx₂⟩, hx₃⟩, fun y hy => ?_⟩
-  obtain ⟨⟨hy₁, hy₂⟩, hThirdAux2⟩ := hy
-  obtain ⟨hCoeff2, hD2, hAx, hySpec2⟩ : D'.eqn x ≠ 0 ∧ D'.eqn y ≠ 0 ∧ A.eqn x ≠ 0 ∧ A.eqn y ≠ 0 :=
+  obtain ⟨⟨hy₁, hy₂⟩, hyAux⟩ := hy
+  obtain ⟨hDEqnXNeZero, hDEqnYNeZero, hAx, hAEqnYNeZero⟩ : D'.eqn x ≠ 0 ∧ D'.eqn y ≠ 0 ∧ A.eqn x ≠ 0 ∧ A.eqn y ≠ 0 :=
     ⟨D'.eqn_ne_zero x, D'.eqn_ne_zero y, A.eqn_ne_zero x, A.eqn_ne_zero y⟩
   have : dehomogenizedEval V 0 g ^ e * (D'.eqn y ^ (-1 : ℤ) * A.eqn y ^ ((e * d : ℕ) : ℤ)) =
       dehomogenizedEval V 0 g ^ e * (D'.eqn x ^ (-1 : ℤ) * A.eqn x ^ ((e * d : ℕ) : ℤ)) *
@@ -326,7 +326,7 @@ private theorem regular_on_open_nhd (V : SmoothProjModel k)
     field_simp
   rw [this]
   exact (localRing2 y).mul_mem ((localRing2 y).mul_mem (h₁ y hy₁) (h₂ y hy₂).2.1)
-    ((localRing2 y).pow_mem (h₃ y hThirdAux2).2.2 _)
+    ((localRing2 y).pow_mem (h₃ y hyAux).2.2 _)
 
 private theorem exists_uniform_exponent_regular (V : SmoothProjModel k) {D : V.X.IdealSheafData}
     {D' A : (toVariety3 V).Divisor2} (hD : IsStrictNormalCrossingsDivisor D) (hCut3 : IsLocalEquationOf D' D)
@@ -357,41 +357,41 @@ theorem weil_bound_away_from_support_reduction : WeilBoundAwayFromSupportReducti
   intro hPL exists_polynomial_at_point hWBound hEntropyB hSB hHG closed_set_bounds k _ _ V D D' l hD hCut3 hl
   classical
   obtain ⟨A, hA, -⟩ := hEntropyB k V
-  obtain ⟨lA2, hlAux⟩ := hWBound k (toVariety3 V) A
-  obtain ⟨r, g, hgEq, hSpan⟩ := exists_finite_generators_jacobianSaturated V D
-  choose d hd using fun i => (hgEq i).1
-  choose e he using fun i => exists_uniform_exponent_regular V hD hCut3 hA (g i) (hd i) (hgEq i)
-  obtain ⟨transport2, hZc, hClosedSpec⟩ := exists_closed_ne_top_in_chart V 0
-  have hSection : ∀ i, ∃ (Z : Closeds V.X) (N : ℕ+), Z ≠ ⊤ ∧ ∀ (F : Type) [Field F] [NumberField F]
+  obtain ⟨lA, hLABound⟩ := hWBound k (toVariety3 V) A
+  obtain ⟨r, g, hgSpec, hSpan⟩ := exists_finite_generators_jacobianSaturated V D
+  choose d hd using fun i => (hgSpec i).1
+  choose e he using fun i => exists_uniform_exponent_regular V hD hCut3 hA (g i) (hd i) (hgSpec i)
+  obtain ⟨chartException, hZc, hClosedSpec⟩ := exists_closed_ne_top_in_chart V 0
+  have hExistsClosedBounds : ∀ i, ∃ (Z : Closeds V.X) (N : ℕ+), Z ≠ ⊤ ∧ ∀ (F : Type) [Field F] [NumberField F]
       [Algebra k F] (P : (toVariety3 V).RationalPoint2 F) (w : IndexSet F), P.pt ∉ Z → dehomogenizedEval V 0 (g i) ≠ 0 →
         Real.log (w.norm (P.value2 (dehomogenizedEval V 0 (g i) ^ e i))) ≤
-          -l F P w + ((e i * d i : ℕ) : ℝ) * lA2 F P w + Real.log (w.bound N) := by
+          -l F P w + ((e i * d i : ℕ) : ℝ) * lA F P w + Real.log (w.bound N) := by
     intro i
     by_cases h0 : dehomogenizedEval V 0 (g i) = 0
-    · exact ⟨transport2, 1, hZc, fun F _ _ _ P w _ h => absurd h0 h⟩
-    obtain ⟨Z, N, hDataZ, hb⟩ := hSB k (toVariety3 V) (Fin 2) ![D', A] ![l, lA2]
+    · exact ⟨chartException, 1, hZc, fun F _ _ _ P w _ h => absurd h0 h⟩
+    obtain ⟨Z, N, hDataZ, hb⟩ := hSB k (toVariety3 V) (Fin 2) ![D', A] ![l, lA]
       ![-1, ((e i * d i : ℕ) : ℤ)] (dehomogenizedEval V 0 (g i) ^ e i)
       (by intro j; fin_cases j <;> simpa) (pow_ne_zero _ h0)
       (by intro x; simpa [Fin.prod_univ_two] using he i x)
     refine ⟨Z, N, hDataZ, fun F _ _ _ P w hP _ => ?_⟩
     have := hb F P w hP
     simpa [Fin.sum_univ_two] using this
-  choose scaledOrbitSet baseError hSizeBound19 hNBound3 using hSection
-  have hAEq : ∀ x b, x ∈ (V.chart2 b).1 → ∃ u : V.K, IsUnitAt2 (V := toVariety3 V) x u ∧
+  choose exceptionalSet3 scaleFactor27 hSizeBound19 hValuationBound6 using hExistsClosedBounds
+  have hExistsChartFunction : ∀ x b, x ∈ (V.chart2 b).1 → ∃ u : V.K, IsUnitAt2 (V := toVariety3 V) x u ∧
       A.eqn x = V.coord 0 / V.coord b * u := by
     intro x b hx
     have h := hA b x hx
     refine ⟨(V.coord 0 / V.coord b / A.eqn x)⁻¹, h.inv2, ?_⟩
     have h1 : V.coord 0 / V.coord b ≠ 0 := div_ne_zero (V.coordNeZero 0) (V.coordNeZero b)
     rw [inv_div, ← mul_div_assoc, mul_div_cancel_left₀ _ h1]
-  obtain ⟨MulGroupRing, levelCount, CA, hZBound9, hgen⟩ := hHG k (toVariety3 V) A lA2 (V.M + 1)
-    (fun j => V.coord j / V.coord 0) hlAux
+  obtain ⟨exceptionalLocus, locusBound, CA, hCASpec, hgen⟩ := hHG k (toVariety3 V) A lA (V.M + 1)
+    (fun j => V.coord j / V.coord 0) hLABound
     (by
       intro j x
       obtain ⟨b, hb⟩ := V.covers2 x
-      obtain ⟨u, hu, huSpec⟩ := hAEq x b hb
+      obtain ⟨u, hu, hEqn5⟩ := hExistsChartFunction x b hb
       have : V.coord j / V.coord 0 * A.eqn x ^ 1 = V.coord j / V.coord b * u := by
-        rw [pow_one, huSpec]
+        rw [pow_one, hEqn5]
         field_simp [V.coordNeZero 0, V.coordNeZero b]
       change IsRegularAt2 x (V.coord j / V.coord 0 * A.eqn x ^ 1)
       rw [this]
@@ -399,97 +399,97 @@ theorem weil_bound_away_from_support_reduction : WeilBoundAwayFromSupportReducti
     (by
       intro x
       obtain ⟨b, hb⟩ := V.covers2 x
-      obtain ⟨u, hu, huSpec⟩ := hAEq x b hb
+      obtain ⟨u, hu, hEqn5⟩ := hExistsChartFunction x b hb
       refine ⟨b, ?_⟩
       have : V.coord b / V.coord 0 * A.eqn x = u := by
-        rw [huSpec]
+        rw [hEqn5]
         field_simp [V.coordNeZero 0, V.coordNeZero b]
       rw [this]
       exact hu)
-  obtain ⟨invariantSubspaceClosed, hZEval, hDivisorSpec2⟩ := (closed_set_bounds k (toVariety3 V)).2.1 D'
-  obtain ⟨TraceOrthogonalAndProjectionBounds, hOneLeZ, hUpperBound24⟩ := (closed_set_bounds k (toVariety3 V)).2.2 (Fin r) scaledOrbitSet hSizeBound19
-  obtain ⟨Z, hDataZ, hZLePow⟩ := (closed_set_bounds k (toVariety3 V)).2.2 (Fin 4) ![TraceOrthogonalAndProjectionBounds, MulGroupRing, transport2, invariantSubspaceClosed]
+  obtain ⟨invariantSubspaceClosed, hDClosedProper, hDivisorSpec2⟩ := (closed_set_bounds k (toVariety3 V)).2.1 D'
+  obtain ⟨frameLocus, hFrameLocusProper, hFrameLocusContains⟩ := (closed_set_bounds k (toVariety3 V)).2.2 (Fin r) exceptionalSet3 hSizeBound19
+  obtain ⟨Z, hDataZ, hZContains⟩ := (closed_set_bounds k (toVariety3 V)).2.2 (Fin 4) ![frameLocus, exceptionalLocus, chartException, invariantSubspaceClosed]
     (by intro j; fin_cases j <;> simpa)
-  have hFirstLeZ : TraceOrthogonalAndProjectionBounds ≤ Z := by simpa using hZLePow 0
-  have hSecondLeZ : MulGroupRing ≤ Z := by simpa using hZLePow 1
-  have hThirdLeZ : transport2 ≤ Z := by simpa using hZLePow 2
-  have hFourthLeZ : invariantSubspaceClosed ≤ Z := by simpa using hZLePow 3
-  refine ⟨Z, ∏ i, (levelCount ^ (e i * d i) * baseError i), hDataZ, ?_⟩
-  intro F _ _ _ P c hPCast hc
-  have hP0 : P.pt ∈ (V.chart2 0).1 := hClosedSpec _ fun h => hPCast (hThirdLeZ h)
-  have hPD : P.pt ∉ D'.support2 := fun h => hPCast (hFourthLeZ (hDivisorSpec2 h))
-  have hA3 : P.pt ∉ MulGroupRing := fun h => hPCast (hSecondLeZ h)
-  have hPs : ∀ i, P.pt ∉ scaledOrbitSet i := fun i h => hPCast (hFirstLeZ (hUpperBound24 i h))
+  have hFirstLeZ : frameLocus ≤ Z := by simpa using hZContains 0
+  have hSecondLeZ : exceptionalLocus ≤ Z := by simpa using hZContains 1
+  have hThirdLeZ : chartException ≤ Z := by simpa using hZContains 2
+  have hFourthLeZ : invariantSubspaceClosed ≤ Z := by simpa using hZContains 3
+  refine ⟨Z, ∏ i, (locusBound ^ (e i * d i) * scaleFactor27 i), hDataZ, ?_⟩
+  intro F _ _ _ P c hPointOutsideZ hc
+  have hP0 : P.pt ∈ (V.chart2 0).1 := hClosedSpec _ fun h => hPointOutsideZ (hThirdLeZ h)
+  have hPointOutsideD : P.pt ∉ D'.support2 := fun h => hPointOutsideZ (hFourthLeZ (hDivisorSpec2 h))
+  have hPointOutsideLocus : P.pt ∉ exceptionalLocus := fun h => hPointOutsideZ (hSecondLeZ h)
+  have hPs : ∀ i, P.pt ∉ exceptionalSet3 i := fun i h => hPointOutsideZ (hFirstLeZ (hFrameLocusContains i h))
   set u : Fin (V.M + 1) → F := fun j => P.value2 (V.coord j / V.coord 0) with hu
   have hu0 : u 0 = 1 := by
     simp only [hu, div_self (V.coordNeZero 0)]
     rw [← map_one (algebraMap k V.K), RationalPoint2.value_algebraMap, map_one]
-  have hY2 : (c • fun i => P.value2 (V.coord i / V.coord 0)) = fun j => c * u j :=
+  have hScaledCoordsEq : (c • fun i => P.value2 (V.coord i / V.coord 0)) = fun j => c * u j :=
     funext fun j => by simp [hu]
-  rw [hY2]
+  rw [hScaledCoordsEq]
   refine ⟨?_, ?_⟩
-  · have hxD : P.pt ∉ D.support := not_mem_support_of_dominates V hD hCut3 hPD
-    obtain ⟨G, hGEq, hGPrime2, hGAux5, hSwap3⟩ := exists_polynomial_at_point k V D P.pt hxD
-    obtain ⟨cc, hcc, hCoeffSpec9⟩ := hSwap3 0 hP0
-    have hGVal : aeval u (G.map (algebraMap (𝓞 k) k)) ≠ 0 := by
+  · have hxD : P.pt ∉ D.support := not_mem_support_of_dominates V hD hCut3 hPointOutsideD
+    obtain ⟨G, hGSpec, hGAuxiliary, hNotMem81, hGAtPoint⟩ := exists_polynomial_at_point k V D P.pt hxD
+    obtain ⟨cc, hcc, hCoeffSpec9⟩ := hGAtPoint 0 hP0
+    have hEvalGNeZero : aeval u (G.map (algebraMap (𝓞 k) k)) ≠ 0 := by
       rw [← value_dehomogenize V P hP0 G, RationalPoint2.value_ne_zero_iff_isUnitAt]
       have : dehomogenizedEval V 0 G = algebraMap _ V.K cc := hCoeffSpec9.symm
       rw [this]
       exact isUnitAt_algebraMap_iff.2 hcc
     have hy : aeval (fun j => c * u j) (G.map (algebraMap (𝓞 k) k)) ≠ 0 := by
       intro h0
-      apply hGVal
-      have := aeval_div_of_isHomogeneous2 G hGPrime2 (fun j => c * u j) c
+      apply hEvalGNeZero
+      have := aeval_div_of_isHomogeneous2 G hGAuxiliary (fun j => c * u j) c
       simp only [mul_div_cancel_left₀ _ hc] at this
       rw [this, h0, zero_div]
-    refine (finite_places_small_dehomogenized G hGEq hGPrime2 _ hy).subset ?_
+    refine (finite_places_small_dehomogenized G hGSpec hGAuxiliary _ hy).subset ?_
     intro w hw
-    exact hw G hGAux5
+    exact hw G hNotMem81
   · intro w hnot
     simp only [SmoothProjModel.IsBadPlace] at hnot
     push Not at hnot
-    obtain ⟨G, hGAux5, hG⟩ := hnot
+    obtain ⟨G, hNotMem81, hG⟩ := hnot
     set v := w.maximalIdeal.valuation F with hWitness
     set wp : IndexSet F := .inr w with hwp
-    obtain ⟨prodB, -, hNonneg6⟩ := Finset.exists_max_image Finset.univ (fun j => v (c * u j))
+    obtain ⟨maxCoord, -, hCoordMax⟩ := Finset.exists_max_image Finset.univ (fun j => v (c * u j))
       Finset.univ_nonempty
     have hy0 : c * u 0 ≠ 0 := by rw [hu0, mul_one]; exact hc
-    have hCoordNe5 : c * u prodB ≠ 0 := by
+    have hScaledMaxNeZero : c * u maxCoord ≠ 0 := by
       intro h
-      have := hNonneg6 0 (Finset.mem_univ _)
+      have := hCoordMax 0 (Finset.mem_univ _)
       rw [h, map_zero] at this
       exact hy0 ((Valuation.zero_iff _).1 (le_antisymm this zero_le))
-    have hubNe : u prodB ≠ 0 := right_ne_zero_of_mul hCoordNe5
-    have hGOne := hG prodB hCoordNe5 (fun j => hNonneg6 j (Finset.mem_univ _))
-    set z : Fin (V.M + 1) → F := fun j => c * u j / (c * u prodB) with hz
-    have hValLeOne4 : ∀ j, v (z j) ≤ 1 := by
+    have hMaxCoordNeZero : u maxCoord ≠ 0 := right_ne_zero_of_mul hScaledMaxNeZero
+    have hGAtMax := hG maxCoord hScaledMaxNeZero (fun j => hCoordMax j (Finset.mem_univ _))
+    set z : Fin (V.M + 1) → F := fun j => c * u j / (c * u maxCoord) with hz
+    have hValZLeOne : ∀ j, v (z j) ≤ 1 := by
       intro j
       rw [hz, map_div₀]
-      exact (div_le_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hCoordNe5))).2
-        (hNonneg6 j (Finset.mem_univ _))
+      exact (div_le_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hScaledMaxNeZero))).2
+        (hCoordMax j (Finset.mem_univ _))
     obtain ⟨i, hi⟩ : ∃ i, 1 ≤ v (aeval z ((g i).map (algebraMap (𝓞 k) k))) := by
       by_contra hcon
       push Not at hcon
-      exact absurd (valuation_lt_one_of_mem_span g G (hSpan G hGAux5) w.maximalIdeal z hValLeOne4 hcon)
-        (not_lt.2 hGOne)
-    obtain ⟨hmul, hBounded3, -, -, -⟩ := hPL F
-    have hMulAux8 : ∀ x y, wp.norm (x * y) = wp.norm x * wp.norm y := fun x y => (hmul wp x y).1
+      exact absurd (valuation_lt_one_of_mem_span g G (hSpan G hNotMem81) w.maximalIdeal z hValZLeOne hcon)
+        (not_lt.2 hGAtMax)
+    obtain ⟨hmul, hPlaceBounds, -, -, -⟩ := hPL F
+    have hNormMul : ∀ x y, wp.norm (x * y) = wp.norm x * wp.norm y := fun x y => (hmul wp x y).1
     have hnpos : ∀ x, x ≠ 0 → 0 < wp.norm x := fun x hx =>
       lt_of_le_of_ne (hmul wp x x).2.2.1 (Ne.symm fun h => hx ((hmul wp x x).2.2.2.1.1 h))
     have hn1 : wp.norm 1 = 1 := map_one w
-    have hPowAux14 : ∀ x (m : ℕ), wp.norm (x ^ m) = wp.norm x ^ m := by
+    have hNormPow : ∀ x (m : ℕ), wp.norm (x ^ m) = wp.norm x ^ m := by
       intro x m
       induction m with
       | zero => simp [hn1]
-      | succ m ih => rw [pow_succ, hMulAux8, ih, pow_succ]
+      | succ m ih => rw [pow_succ, hNormMul, ih, pow_succ]
     have hLogBoundMul : ∀ N N' : ℕ+, Real.log (wp.bound (N * N')) =
         Real.log (wp.bound N) + Real.log (wp.bound N') := by
       intro N N'
-      have h1 := (hBounded3 wp N N').1
-      have h2 := (hBounded3 wp N' N).1
-      rw [(hBounded3 wp N N').2.1, Real.log_mul (by linarith) (by linarith)]
-    have hBoundNonneg6 : ∀ N : ℕ+, 0 ≤ Real.log (wp.bound N) := fun N => Real.log_nonneg (hBounded3 wp N N).1
-    have hPowEq10 : ∀ (N : ℕ+) (m : ℕ), Real.log (wp.bound (N ^ m)) = m * Real.log (wp.bound N) := by
+      have h1 := (hPlaceBounds wp N N').1
+      have h2 := (hPlaceBounds wp N' N).1
+      rw [(hPlaceBounds wp N N').2.1, Real.log_mul (by linarith) (by linarith)]
+    have hLogBoundNonneg : ∀ N : ℕ+, 0 ≤ Real.log (wp.bound N) := fun N => Real.log_nonneg (hPlaceBounds wp N N).1
+    have hLogBoundPow : ∀ (N : ℕ+) (m : ℕ), Real.log (wp.bound (N ^ m)) = m * Real.log (wp.bound N) := by
       intro N m
       induction m with
       | zero =>
@@ -498,7 +498,7 @@ theorem weil_bound_away_from_support_reduction : WeilBoundAwayFromSupportReducti
         simp only [pow_zero, Nat.cast_zero, zero_mul]
         linarith
       | succ m ih => rw [pow_succ, hLogBoundMul, ih]; push_cast; ring
-    have hValPow2 : ∀ (f : V.K) (m : ℕ), IsRegularAt2 P.pt f →
+    have hValuePow : ∀ (f : V.K) (m : ℕ), IsRegularAt2 P.pt f →
         P.value2 (f ^ m) = P.value2 f ^ m ∧ IsRegularAt2 P.pt (f ^ m) := by
       intro f m hf
       induction m with
@@ -512,57 +512,57 @@ theorem weil_bound_away_from_support_reduction : WeilBoundAwayFromSupportReducti
         · rw [pow_succ, P.value_mul7 ih.2 hf, ih.1, pow_succ]
         · rw [pow_succ]
           exact (localRing2 P.pt).mul_mem ih.2 hf
-    have hzu : z = fun j => u j / u prodB := by
+    have hzu : z = fun j => u j / u maxCoord := by
       ext j
       simp only [hz]
       exact mul_div_mul_left _ _ hc
     have hEvalZNe : aeval z ((g i).map (algebraMap (𝓞 k) k)) ≠ 0 := fun h => by
       rw [h, map_zero] at hi; exact absurd hi (by simp)
     have hgu : aeval u ((g i).map (algebraMap (𝓞 k) k)) =
-        aeval z ((g i).map (algebraMap (𝓞 k) k)) * u prodB ^ d i := by
-      rw [hzu, aeval_div_of_isHomogeneous2 (g i) (hd i) u (u prodB), div_mul_cancel₀ _ (pow_ne_zero _ hubNe)]
-    have hVal2 : P.value2 (dehomogenizedEval V 0 (g i)) = aeval u ((g i).map (algebraMap (𝓞 k) k)) :=
+        aeval z ((g i).map (algebraMap (𝓞 k) k)) * u maxCoord ^ d i := by
+      rw [hzu, aeval_div_of_isHomogeneous2 (g i) (hd i) u (u maxCoord), div_mul_cancel₀ _ (pow_ne_zero _ hMaxCoordNeZero)]
+    have hValueGEq : P.value2 (dehomogenizedEval V 0 (g i)) = aeval u ((g i).map (algebraMap (𝓞 k) k)) :=
       value_dehomogenize V P hP0 (g i)
     have hEvalUNe : aeval u ((g i).map (algebraMap (𝓞 k) k)) ≠ 0 := by
       rw [hgu]
-      exact mul_ne_zero hEvalZNe (pow_ne_zero _ hubNe)
-    have hSectionNe : dehomogenizedEval V 0 (g i) ≠ 0 := ((RationalPoint2.value_ne_zero_iff_isUnitAt P).1 (hVal2 ▸ hEvalUNe)).1
-    have hsb := hNBound3 i F P wp (hPs i) hSectionNe
-    rw [(hValPow2 _ (e i) (isRegularAt_dehomogenize V hP0 (g i))).1, hVal2, hPowAux14, hgu, hMulAux8, hPowAux14,
-      Real.log_pow, Real.log_mul (hnpos _ hEvalZNe).ne' (pow_pos (hnpos _ hubNe) _).ne',
-      Real.log_pow] at hsb
+      exact mul_ne_zero hEvalZNe (pow_ne_zero _ hMaxCoordNeZero)
+    have hSectionNe : dehomogenizedEval V 0 (g i) ≠ 0 := ((RationalPoint2.value_ne_zero_iff_isUnitAt P).1 (hValueGEq ▸ hEvalUNe)).1
+    have hValBound26 := hValuationBound6 i F P wp (hPs i) hSectionNe
+    rw [(hValuePow _ (e i) (isRegularAt_dehomogenize V hP0 (g i))).1, hValueGEq, hNormPow, hgu, hNormMul, hNormPow,
+      Real.log_pow, Real.log_mul (hnpos _ hEvalZNe).ne' (pow_pos (hnpos _ hMaxCoordNeZero) _).ne',
+      Real.log_pow] at hValBound26
     have hLogNormNonneg3 : 0 ≤ Real.log (wp.norm (aeval z ((g i).map (algebraMap (𝓞 k) k)))) := by
       apply Real.log_nonneg
       rw [← hn1]
       exact (finitePlace_norm_le_iff_valuation w 1 _).2 (by rw [map_one]; exact hi)
-    have hNormMax : ∀ j, wp.norm (u j) ≤ wp.norm (u prodB) := by
+    have hNormMax : ∀ j, wp.norm (u j) ≤ wp.norm (u maxCoord) := by
       intro j
-      have h := (finitePlace_norm_le_iff_valuation w (c * u j) (c * u prodB)).2 (hNonneg6 j (Finset.mem_univ _))
+      have h := (finitePlace_norm_le_iff_valuation w (c * u j) (c * u maxCoord)).2 (hCoordMax j (Finset.mem_univ _))
       have hcpos := hnpos c hc
-      change wp.norm (c * u j) ≤ wp.norm (c * u prodB) at h
-      rw [hMulAux8, hMulAux8] at h
+      change wp.norm (c * u j) ≤ wp.norm (c * u maxCoord) at h
+      rw [hNormMul, hNormMul] at h
       exact le_of_mul_le_mul_left h hcpos
-    have hsup : (⨆ j, wp.norm (u j)) = wp.norm (u prodB) :=
+    have hsup : (⨆ j, wp.norm (u j)) = wp.norm (u maxCoord) :=
       le_antisymm (ciSup_le hNormMax)
-        (le_ciSup (f := fun j => wp.norm (u j)) (Set.finite_range _).bddAbove prodB)
-    have hA' := ((hgen F P hA3).1 wp)
-    change |lA2 F P wp - Real.log (⨆ j, wp.norm (u j))| ≤ _ at hA'
+        (le_ciSup (f := fun j => wp.norm (u j)) (Set.finite_range _).bddAbove maxCoord)
+    have hA' := ((hgen F P hPointOutsideLocus).1 wp)
+    change |lA F P wp - Real.log (⨆ j, wp.norm (u j))| ≤ _ at hA'
     rw [hsup] at hA'
-    have hAbsUpper := (abs_le.1 hA').2
-    have hProdBound : Real.log (wp.bound (levelCount ^ (e i * d i) * baseError i)) ≤
-        Real.log (wp.bound (∏ i, (levelCount ^ (e i * d i) * baseError i))) := by
+    have hAUpper := (abs_le.1 hA').2
+    have hLogProductBound : Real.log (wp.bound (locusBound ^ (e i * d i) * scaleFactor27 i)) ≤
+        Real.log (wp.bound (∏ i, (locusBound ^ (e i * d i) * scaleFactor27 i))) := by
       rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i),
-        hLogBoundMul (levelCount ^ (e i * d i) * baseError i)]
-      linarith [hBoundNonneg6 (∏ j ∈ Finset.univ.erase i, (levelCount ^ (e j * d j) * baseError j))]
-    rw [hLogBoundMul, hPowEq10] at hProdBound
-    have key : ((e i * d i : ℕ) : ℝ) * lA2 F P wp ≤ ((e i * d i : ℕ) : ℝ) *
-        (Real.log (wp.norm (u prodB)) + Real.log (wp.bound levelCount)) :=
+        hLogBoundMul (locusBound ^ (e i * d i) * scaleFactor27 i)]
+      linarith [hLogBoundNonneg (∏ j ∈ Finset.univ.erase i, (locusBound ^ (e j * d j) * scaleFactor27 j))]
+    rw [hLogBoundMul, hLogBoundPow] at hLogProductBound
+    have key : ((e i * d i : ℕ) : ℝ) * lA F P wp ≤ ((e i * d i : ℕ) : ℝ) *
+        (Real.log (wp.norm (u maxCoord)) + Real.log (wp.bound locusBound)) :=
       mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
     have hcast : ((e i * d i : ℕ) : ℝ) = (e i : ℝ) * d i := by push_cast; ring
-    rw [hcast] at key hProdBound hsb
+    rw [hcast] at key hLogProductBound hValBound26
     have hWeightedLogNonneg : 0 ≤ (e i : ℝ) * Real.log (wp.norm (aeval z ((g i).map (algebraMap (𝓞 k) k)))) :=
       mul_nonneg (Nat.cast_nonneg _) hLogNormNonneg3
     change l F P wp ≤ _
-    nlinarith [hsb, key, hProdBound, hWeightedLogNonneg]
+    nlinarith [hValBound26, key, hLogProductBound, hWeightedLogNonneg]
 
 end ArithmeticCore.Complete2

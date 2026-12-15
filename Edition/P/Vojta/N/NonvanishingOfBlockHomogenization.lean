@@ -24,9 +24,9 @@ private theorem homogenize_boundary_ne_zero (hl : S.IsCompatibleLead lead) {H : 
   have hy : ∀ s, setLeadVariablesToOne S lead (lead (S.β (.inl s))) = 1 := fun s => by
     simp [setLeadVariablesToOne, hl s]
   have key := aeval_block_homogenize_of_lead_eq_one (setLeadVariablesToOne S lead) hy (rename Subtype.val H)
-  have hVal2 : (setLeadVariablesToOne S lead ∘ Subtype.val : S.GridBoundary lead → _) = X ∘ Subtype.val :=
+  have hCompEq : (setLeadVariablesToOne S lead ∘ Subtype.val : S.GridBoundary lead → _) = X ∘ Subtype.val :=
     funext fun t => by simp [setLeadVariablesToOne, t.2]
-  rw [h0, map_zero, aeval_rename, hVal2] at key
+  rw [h0, map_zero, aeval_rename, hCompEq] at key
   refine hH (rename_injective _ Subtype.val_injective ?_)
   rw [map_zero, rename_eq_aeval]
   exact key.symm
@@ -63,30 +63,30 @@ private theorem sum_nat_abs_coeff_rename_of_injective2 {σ τ : Type} {f : σ �
 
 private theorem add_two_pow_self_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (g : ℕ) :
     (g + 2) ^ (g + 2) ≤ G' g := by
-  have auxiliaryBlockCompatibility : id ≤ G := fun b =>
+  have hIdLeG : id ≤ G := fun b =>
     (Nat.le_self_pow (by omega) b).trans ((Nat.pow_le_pow_left (by omega) _).trans (hG.1.2 b))
   calc (g + 2) ^ (g + 2) ≤ G g := hG.1.2 g
-    _ ≤ G^[98] (G g) := Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 98 (G g)
+    _ ≤ G^[98] (G g) := Function.id_le_iterate_of_id_le hIdLeG 98 (G g)
     _ = G^[99] g := (Function.iterate_succ_apply G 98 g).symm
     _ ≤ G' g := hG.2 g
 
 theorem system_exceptional_of_boundary : SystemExceptionOfBoundaryException := by
-  intro G G' hG S lead g hl hσ F _ x hx ⟨H, hHNonneg, hErrorBound, hHx⟩
-  have hPowBound8 := add_two_pow_self_le_lift hG g
+  intro G G' hG S lead g hl hσ F _ x hx ⟨H, hHNonneg, hHBound, hHProp⟩
+  have hGProp := add_two_pow_self_le_lift hG g
   refine ⟨blockHomogenize S lead (rename Subtype.val H), homogenize_boundary_ne_zero hl hHNonneg,
     ⟨⟨_, homogenizeWith_weighted_homogeneous hl _⟩, ?_, fun γ => ?_⟩, ?_⟩
   · calc _ ≤ (Fintype.card S.σ + 1) * (rename Subtype.val H).totalDegree :=
           total_degree_homogenize_le _
       _ ≤ (g + 2) * (g + 2) :=
-        Nat.mul_le_mul (by omega) (((totalDegree_rename_le _ _).trans hErrorBound.1).trans (by omega))
+        Nat.mul_le_mul (by omega) (((totalDegree_rename_le _ _).trans hHBound.1).trans (by omega))
       _ = (g + 2) ^ 2 := (sq _).symm
-      _ ≤ _ := (Nat.pow_le_pow_right (by omega) (by omega)).trans hPowBound8
+      _ ≤ _ := (Nat.pow_le_pow_right (by omega) (by omega)).trans hGProp
   · refine (nat_abs_coeff_homogenize_le_sum _ γ).trans ?_
     rw [sum_nat_abs_coeff_rename_of_injective2 Subtype.val_injective]
-    calc _ ≤ 2 ^ g := hErrorBound.2
+    calc _ ≤ 2 ^ g := hHBound.2
       _ ≤ (g + 2) ^ g := Nat.pow_le_pow_left (by omega) _
-      _ ≤ _ := (Nat.pow_le_pow_right (by omega) (by omega)).trans hPowBound8
+      _ ≤ _ := (Nat.pow_le_pow_right (by omega) (by omega)).trans hGProp
   · rw [aeval_block_homogenize_of_lead_eq_one _ (fun s => hx.2 s), aeval_rename]
-    exact hHx
+    exact hHProp
 
 end ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs

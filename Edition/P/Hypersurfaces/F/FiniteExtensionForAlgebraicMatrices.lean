@@ -47,59 +47,59 @@ theorem exists_finite_ext_of_algebraic_entries {K Ω : Type} [Field K] [Field Ω
   exact ⟨L, inferInstance, inferInstance, algebraMap L Ω, Matrix.GeneralLinearGroup.mkOfDetNeZero v d, f, by simpa using l, rfl, rfl⟩
 
 theorem exists_extension_with_small_height_form : ArithmeticComputability2 → HeightScaleEstimates → SubstitutionLaws → SizeHeightComparison → HeightTransfer2 → JacobianEncodingProperties → ComputableFormRepresentationBound → JacobianParameterHeightBound → EffectiveEliminationBounds → IntegralJacobianEncoding → AnnihilatedElementSizeBound → FormSizeBoundOverExtension := by
-  rintro replaceActivityBit shiftedVertexProduct hbStep sh atomEval coordGrading isFormula_set_eq ⟨E, pE, finiteness_branch_of_auxiliary_results, h3, hFinalCond⟩ ⟨c1, h1, H1⟩ hMem01 ⟨slotLabels, h4, KernelTestPolynomials⟩
-  obtain ⟨c2, h2, H2⟩ := isFormula_set_eq E pE
+  rintro replaceActivityBit shiftedVertexProduct sixteenSymplecticForm sh hDescent coordGrading isFormulaSetEq ⟨E, pE, hFiniteness, h3, hIntegralGen⟩ ⟨c1, h1, H1⟩ hMem01 ⟨slotLabels, h4, kernelTestPolys⟩
+  obtain ⟨c2, h2, H2⟩ := isFormulaSetEq E pE
   have ad : ∀ {f g : ℕ → ℕ}, Computable f → Computable g → Computable fun σ => f σ + g σ := fun a b => ((replaceActivityBit _ _).2 a b).1
   have mu : ∀ {f g : ℕ → ℕ}, Computable f → Computable g → Computable fun σ => f σ * g σ := fun a b => ((replaceActivityBit _ _).2 a b).2.1
   have i0 : Computable fun σ : ℕ => σ := Computable.id
   have cs : ∀ n : ℕ, Computable fun _ : ℕ => n := fun n => Computable.const n
-  have modelInst : Computable fun σ => c2 (σ + c1 σ) := h2.comp (ad i0 h1)
-  have totalWidth : Computable fun σ => (c2 (σ + c1 σ) + 1) ^ (σ * σ) := ((replaceActivityBit _ _).2 (ad modelInst (cs 1)) (mu i0 i0)).2.2.1
+  have hComp2 : Computable fun σ => c2 (σ + c1 σ) := h2.comp (ad i0 h1)
+  have hCompPow : Computable fun σ => (c2 (σ + c1 σ) + 1) ^ (σ * σ) := ((replaceActivityBit _ _).2 (ad hComp2 (cs 1)) (mu i0 i0)).2.2.1
   have mono : ∀ {L : Type} [Field L] {x : L} {H H' : ℝ}, H ≤ H' → Size2 H x → Size2 H' x := fun l h =>
     ⟨h.1.imp fun _ q => ⟨q.1, q.2.1.trans l, q.2.2⟩, fun i => (h.2 i).trans l⟩
-  refine ⟨fun σ => slotLabels (c2 (σ + c1 σ)) * ((c2 (σ + c1 σ) + 1) ^ (σ * σ) + 1) + ((finiteness_branch_of_auxiliary_results (c2 (σ + c1 σ)) + 1) * (1 + 1) + (σ + 0 + 1) + 1) + 1 + (c2 (σ + c1 σ) + 1) ^ (σ * σ),
-    ad (ad (ad (mu (h4.comp modelInst) (ad totalWidth (cs 1))) (ad (ad (mu (ad (h3.comp modelInst) (cs 1)) (cs (1 + 1))) (ad (ad i0 (cs 0)) (cs 1))) (cs 1))) (cs 1)) totalWidth, ?_⟩
-  intro σ n hn d hd d3 K _ _ N F hPos13 hF good
+  refine ⟨fun σ => slotLabels (c2 (σ + c1 σ)) * ((c2 (σ + c1 σ) + 1) ^ (σ * σ) + 1) + ((hFiniteness (c2 (σ + c1 σ)) + 1) * (1 + 1) + (σ + 0 + 1) + 1) + 1 + (c2 (σ + c1 σ) + 1) ^ (σ * σ),
+    ad (ad (ad (mu (h4.comp hComp2) (ad hCompPow (cs 1))) (ad (ad (mu (ad (h3.comp hComp2) (cs 1)) (cs (1 + 1))) (ad (ad i0 (cs 0)) (cs 1))) (cs 1))) (cs 1)) hCompPow, ?_⟩
+  intro σ n hn d hd d3 K _ _ N F hFSpec hF good
   beta_reduce
-  obtain ⟨e, hCancel3, -, hEq8, -⟩ := H1 σ n hn d hd (by omega)
-  obtain ⟨y, rfl, ny, hYAux5⟩ := hMem01 n d N e K F (by omega) hPos13 (fun l i j => (hEq8 l i j).totalDegree_le.trans (Nat.sub_le _ _)) hF good
+  obtain ⟨e, hNe, -, hEq, -⟩ := H1 σ n hn d hd (by omega)
+  obtain ⟨y, rfl, ny, hY⟩ := hMem01 n d N e K F (by omega) hFSpec (fun l i j => (hEq l i j).totalDegree_le.trans (Nat.sub_le _ _)) hF good
   obtain ⟨φ⟩ : Nonempty (K →+* ℂ) := inferInstance
   obtain ⟨f1, f2, -⟩ := ((coordGrading n d e.N K).1 y).2.2 ℂ φ
-  obtain ⟨b, hBoundA, p, pb, τ', toPoint2, g, g', gg, algebraic_coord, ac⟩ := H2 (σ + c1 σ) n (by omega) d (by omega) e.N (by omega) (φ ∘ y) d3 (f2 ny)
-  generalize c2 (σ + c1 σ) = B at hBoundA ⊢
-  obtain ⟨τ, rfl, hTauSpec⟩ := ((atomEval _ K ℂ φ (E b) b p y).2 τ').1 toPoint2
-  have ht := hFinalCond B b p (N * d) _ K y τ hBoundA pb (Nat.mul_pos hPos13 (by omega)) hTauSpec hYAux5
+  obtain ⟨b, hTowerBound, p, pb, τ', hFactorialLe, g, g', gg, hAlgCoord, ac⟩ := H2 (σ + c1 σ) n (by omega) d (by omega) e.N (by omega) (φ ∘ y) d3 (f2 ny)
+  generalize c2 (σ + c1 σ) = B at hTowerBound ⊢
+  obtain ⟨τ, rfl, hTau⟩ := ((hDescent _ K ℂ φ (E b) b p y).2 τ').1 hFactorialLe
+  have ht := hIntegralGen B b p (N * d) _ K y τ hTowerBound pb (Nat.mul_pos hFSpec (by omega)) hTau hY
   obtain ⟨L, _, _, ψ, u, fd, dl, rfl, rfl⟩ := exists_finite_ext_of_algebraic_entries φ gg fun i j => by
-    obtain ⟨a, a0, v, z⟩ := algebraic_coord i j
+    obtain ⟨a, a0, v, z⟩ := hAlgCoord i j
     choose P _ hP using v
     have q : ∀ k, φ (aeval y (P k)) = a k := fun k => (comp_aeval_apply y φ.toIntAlgHom (P k)).trans (hP k)
     exact ⟨fun k => aeval y (P k), fun o => a0 (_root_.funext fun k => (q k).symm.trans ((congrArg φ (congrFun o k)).trans (map_zero φ))), by simpa only [q] using z⟩
   have := NumberField.of_module_finite K L
   have r1 : 1 ≤ finrank ℚ K := finrank_pos
   have D1 : (1 : ℝ) ≤ |(discr K : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero K)
-  have hNPos4 : (1 : ℝ) ≤ N := Nat.one_le_cast.2 hPos13
+  have hNOne : (1 : ℝ) ≤ N := Nat.one_le_cast.2 hFSpec
   have d1 : (1 : ℝ) ≤ d := Nat.one_le_cast.2 (by omega)
-  have H0 : (1 : ℝ) ≤ N * |(discr K : ℝ)| := one_le_mul_of_one_le_of_one_le hNPos4 D1
+  have H0 : (1 : ℝ) ≤ N * |(discr K : ℝ)| := one_le_mul_of_one_le_of_one_le hNOne D1
   have el : 1 + Real.log (N * d : ℕ) + Real.log |(discr K : ℝ)| = 1 + Real.log (d * (N * |(discr K : ℝ)|)) := by
     rw [Nat.cast_mul, add_assoc, ← Real.log_mul (by positivity) (by positivity), mul_right_comm, mul_comm]
   rw [el] at ht
-  have rhoLinear : finrank ℚ L ≤ (B + 1) ^ (σ * σ) * finrank ℚ K := by
+  have hFinrank : finrank ℚ L ≤ (B + 1) ^ (σ * σ) * finrank ℚ K := by
     rw [← finrank_mul_finrank ℚ K L, mul_comm]
-    exact Nat.mul_le_mul_right _ (dl.trans ((Nat.pow_le_pow_left (Nat.succ_le_succ hBoundA) _).trans (Nat.pow_le_pow_right (Nat.succ_pos _) (Nat.mul_le_mul hn hn))))
-  generalize (B + 1) ^ (σ * σ) = k at rhoLinear ⊢
+    exact Nat.mul_le_mul_right _ (dl.trans ((Nat.pow_le_pow_left (Nat.succ_le_succ hTowerBound) _).trans (Nat.pow_le_pow_right (Nat.succ_pos _) (Nat.mul_le_mul hn hn))))
+  generalize (B + 1) ^ (σ * σ) = k at hFinrank ⊢
   generalize (N : ℝ) * |(discr K : ℝ)| = H at H0 ht ⊢
   have s1 : d * H ≤ rowSchedule (σ + 0 + 1) (finrank ℚ K) H := by
     have a := (shiftedVertexProduct 0 0 _ 0 σ H H r1 H0).2.1
     exact (mul_le_mul ((Nat.cast_le.2 hd).trans a) (shiftedVertexProduct 0 0 _ 0 0 H H r1 H0).1 (by linarith) ((Nat.cast_nonneg σ).trans a)).trans (shiftedVertexProduct σ 0 _ 0 0 H H r1 H0).2.2.2.1
-  have hHAux7 := one_le_mul_of_one_le_of_one_le d1 H0
-  have s2 : ∀ a, Size2 (rowSchedule ((finiteness_branch_of_auxiliary_results B + 1) * (1 + 1) + (σ + 0 + 1) + 1) (finrank ℚ K) H) ((algebraMap K L ∘ τ) a) := fun a => ((sh K (τ a)).2.2 L _).1.2
-    (mono ((Real.exp_le_exp.2 (ht a)).trans ((shiftedVertexProduct (finiteness_branch_of_auxiliary_results B) 0 _ 0 0 _ H r1 hHAux7).2.2.2.2.2.2.2.1.trans (((shiftedVertexProduct (finiteness_branch_of_auxiliary_results B + 1) _ _ _ 0 _ _ r1 hHAux7).2.2.1 le_rfl le_rfl s1).trans
-      ((shiftedVertexProduct (finiteness_branch_of_auxiliary_results B + 1) (σ + 0 + 1) _ _ 1 H H r1 H0).2.2.2.2.2.2.1 (one_mul _).ge).1))) (sh K (τ a)).1)
-  refine ⟨L, inferInstance, inferInstance, inferInstance, u, rhoLinear.trans (Nat.mul_le_mul_right _ (Nat.le_add_left _ _)), fun α => ?_⟩
-  refine mono (((shiftedVertexProduct (slotLabels B) _ _ _ k H H r1 H0).2.2.2.2.2.2.1 rhoLinear).1.trans ((shiftedVertexProduct _ _ _ _ 0 H H r1 H0).2.2.1 (Nat.le_add_right _ _) le_rfl le_rfl))
-    (KernelTestPolynomials B b hBoundA p (pb.trans hBoundA) L _ _ _ (H0.trans (shiftedVertexProduct _ 0 _ 0 0 H H r1 H0).1) s2 (((atomEval _ L ℂ ψ 0 b 0 (algebraMap K L ∘ τ)).1 _).1 ?_))
+  have hOneLe := one_le_mul_of_one_le_of_one_le d1 H0
+  have s2 : ∀ a, Size2 (rowSchedule ((hFiniteness B + 1) * (1 + 1) + (σ + 0 + 1) + 1) (finrank ℚ K) H) ((algebraMap K L ∘ τ) a) := fun a => ((sh K (τ a)).2.2 L _).1.2
+    (mono ((Real.exp_le_exp.2 (ht a)).trans ((shiftedVertexProduct (hFiniteness B) 0 _ 0 0 _ H r1 hOneLe).2.2.2.2.2.2.2.1.trans (((shiftedVertexProduct (hFiniteness B + 1) _ _ _ 0 _ _ r1 hOneLe).2.2.1 le_rfl le_rfl s1).trans
+      ((shiftedVertexProduct (hFiniteness B + 1) (σ + 0 + 1) _ _ 1 H H r1 H0).2.2.2.2.2.2.1 (one_mul _).ge).1))) (sh K (τ a)).1)
+  refine ⟨L, inferInstance, inferInstance, inferInstance, u, hFinrank.trans (Nat.mul_le_mul_right _ (Nat.le_add_left _ _)), fun α => ?_⟩
+  refine mono (((shiftedVertexProduct (slotLabels B) _ _ _ k H H r1 H0).2.2.2.2.2.2.1 hFinrank).1.trans ((shiftedVertexProduct _ _ _ _ 0 H H r1 H0).2.2.1 (Nat.le_add_right _ _) le_rfl le_rfl))
+    (kernelTestPolys B b hTowerBound p (pb.trans hTowerBound) L _ _ _ (H0.trans (shiftedVertexProduct _ 0 _ 0 0 H H r1 H0).1) s2 (((hDescent _ L ℂ ψ 0 b 0 (algebraMap K L ∘ τ)).1 _).1 ?_))
   have q := ac α
-  rw [f1, ← map_map, ← ((hbStep n L _).2.2.2.2.2.1 ℂ ψ).1, coeff_map] at q
+  rw [f1, ← map_map, ← ((sixteenSymplecticForm n L _).2.2.2.2.2.1 ℂ ψ).1, coeff_map] at q
   exact q
 
 end SmoothHypersurfaces2.Vojta

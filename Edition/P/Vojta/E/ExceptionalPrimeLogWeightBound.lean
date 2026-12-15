@@ -81,11 +81,11 @@ theorem exceptional_prime_log_weight_bound : ExceptionalPrimeValuationBound := b
     refine ((Set.finite_Iic (∑ l, ((x l).num.natAbs + (x l).den))).preimage
       Subtype.val_injective.injOn).subset ?_
     rintro q ⟨l, hl⟩
-    have hNonzero : padicValRat q (x l) ≠ 0 := by
+    have hPadicNe : padicValRat q (x l) ≠ 0 := by
       intro h
       rw [h, abs_zero] at hl
       omega
-    exact (prime_le_num_add_den_of_val_ne_zero hNonzero).trans (Finset.single_le_sum
+    exact (prime_le_num_add_den_of_val_ne_zero hPadicNe).trans (Finset.single_le_sum
       (f := fun l => (x l).num.natAbs + (x l).den) (fun _ _ => Nat.zero_le _) (Finset.mem_univ l))
   refine ⟨hfin.toFinset, fun q hq l => ?_, ?_⟩
   · rw [Set.Finite.mem_toFinset] at hq

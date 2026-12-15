@@ -112,11 +112,11 @@ private theorem coordinate_excess_add_le (D D₀ : ℕ) (t f : ℤ) (hf : |f| �
 private theorem reduction_measure_sub_two_mul_lt {s : ℕ} (D : ℕ) (hD : 1 ≤ D) (v : Fin s → ℤ)
     (j : Fin s) (hj : (D : ℤ) ≤ v j) :
     reductionMeasure D (v + Pi.single j (-(2 * D : ℤ))) < reductionMeasure D v := by
-  by_cases hIdentity : 2 * (D : ℤ) ≤ v j
+  by_cases hLargeVal : 2 * (D : ℤ) ≤ v j
   · apply reduction_measure_lt_of_total_excess_lt
     have := total_excess_le_of_coordinate_bounds D v (v + Pi.single j (-(2 * D : ℤ))) j 1 0 (fun l => by
       by_cases hl : l = j
-      · subst hl; simpa using coordinate_excess_sub_two_mul_le D (v l) hD hIdentity
+      · subst hl; simpa using coordinate_excess_sub_two_mul_le D (v l) hD hLargeVal
       · simp [hl])
     linarith
   · have hΦ := total_excess_le_of_coordinate_bounds D v (v + Pi.single j (-(2 * D : ℤ))) j 0 0 (fun l => by
@@ -144,11 +144,11 @@ private theorem reduction_measure_sub_two_mul_lt {s : ℕ} (D : ℕ) (hD : 1 ≤
 private theorem reduction_measure_add_two_mul_lt {s : ℕ} (D : ℕ) (hD : 1 ≤ D) (v : Fin s → ℤ)
     (j : Fin s) (hj : v j < -(D : ℤ)) :
     reductionMeasure D (v + Pi.single j (2 * D : ℤ)) < reductionMeasure D v := by
-  by_cases hIdentity : v j < -(2 * D : ℤ)
+  by_cases hLargeVal : v j < -(2 * D : ℤ)
   · apply reduction_measure_lt_of_total_excess_lt
     have := total_excess_le_of_coordinate_bounds D v (v + Pi.single j (2 * D : ℤ)) j 1 0 (fun l => by
       by_cases hl : l = j
-      · subst hl; simpa using coordinate_excess_add_two_mul_le_sub_one D (v l) hD hIdentity
+      · subst hl; simpa using coordinate_excess_add_two_mul_le_sub_one D (v l) hD hLargeVal
       · simp [hl])
     linarith
   · have hΦ := total_excess_le_of_coordinate_bounds D v (v + Pi.single j (2 * D : ℤ)) j 0 0 (fun l => by
@@ -198,7 +198,7 @@ private theorem reduction_measure_lt_monomial_count_bound {s : ℕ} (D₀ : ℕ)
     reductionMeasure (exponentRange s D₀) (centeredIntegerVector (exponentRange s D₀) a + f) <
       (monomialCountBound s D₀ : ℤ) := by
   have hD : ((exponentRange s D₀ : ℕ) : ℤ) = 2 * s * D₀ + 1 := by simp [exponentRange]
-  have hPoint4 : ∀ l, coordinateExcess (exponentRange s D₀) ((centeredIntegerVector (exponentRange s D₀) a + f) l) ≤
+  have hCoordBound : ∀ l, coordinateExcess (exponentRange s D₀) ((centeredIntegerVector (exponentRange s D₀) a + f) l) ≤
       (exponentRange s D₀ : ℤ) + 2 * D₀ := by
     intro l
     have h1 := (a l).isLt
@@ -209,7 +209,7 @@ private theorem reduction_measure_lt_monomial_count_bound {s : ℕ} (D₀ : ℕ)
   have hΦ : totalExcess (exponentRange s D₀) (centeredIntegerVector (exponentRange s D₀) a + f) ≤
       s * ((exponentRange s D₀ : ℤ) + 2 * D₀) := by
     unfold totalExcess
-    calc _ ≤ ∑ _l : Fin s, ((exponentRange s D₀ : ℤ) + 2 * D₀) := Finset.sum_le_sum fun l _ => hPoint4 l
+    calc _ ≤ ∑ _l : Fin s, ((exponentRange s D₀ : ℤ) + 2 * D₀) := Finset.sum_le_sum fun l _ => hCoordBound l
       _ = _ := by simp
   have hout := outside_box_count_le (exponentRange s D₀) (centeredIntegerVector (exponentRange s D₀) a + f)
   unfold reductionMeasure
@@ -278,10 +278,10 @@ private theorem eval_monomial_reduction {R : Type} [CommRing R] {s m : ℕ} (D D
       have h0 : (0 : ℤ) ≤ 2 * s * D₀ := by positivity
       have h1 : (1 : ℤ) ≤ D := by linarith
       exact_mod_cast h1
-    have hvSpec : reductionMeasure D v ≤ n := by push_cast at hWitness; omega
+    have hDegreeLeN : reductionMeasure D v ≤ n := by push_cast at hWitness; omega
     rw [monomialReduction]
-    split_ifs with hBounds2 hu hd
-    · rw [Finset.sum_eq_single (boxIndex D v hBounds2)]
+    split_ifs with hMainIneq6 hu hd
+    · rw [Finset.sum_eq_single (boxIndex D v hMainIneq6)]
       · simp [decode_box_index]
       · intro b _ hb
         simp [Pi.single_eq_of_ne hb]
@@ -289,11 +289,11 @@ private theorem eval_monomial_reduction {R : Type} [CommRing R] {s m : ℕ} (D D
     · rw [sum_eval_add_scaled_polynomials]
       have hj : (D : ℤ) ≤ v hu.choose := hu.choose_spec
       generalize hu.choose = j at hj ⊢
-      have hMainBound := reduction_measure_sub_two_mul_lt D hD1 v j hj
-      have hValid2 := fun i => reduction_measure_sub_shift_lt D D₀ hD v (e i) j hj (he i)
-      rw [ih _ (lt_of_lt_of_le hMainBound hvSpec)]
-      have hSection := fun i => ih _ (lt_of_lt_of_le (hValid2 i) hvSpec)
-      simp only [hSection]
+      have hMeasureLt := reduction_measure_sub_two_mul_lt D hD1 v j hj
+      have hShiftLt := fun i => reduction_measure_sub_shift_lt D D₀ hD v (e i) j hj (he i)
+      rw [ih _ (lt_of_lt_of_le hMeasureLt hDegreeLeN)]
+      have hRec4 := fun i => ih _ (lt_of_lt_of_le (hShiftLt i) hDegreeLeN)
+      simp only [hRec4]
       have hP : monomialEval x v =
           monomialEval x (v + Pi.single j (-(D : ℤ))) * x j ^ (D : ℤ) := by
         rw [← monomial_eval_single x j, ← monomial_eval_add hx, add_assoc, ← Pi.single_add]
@@ -314,11 +314,11 @@ private theorem eval_monomial_reduction {R : Type} [CommRing R] {s m : ℕ} (D D
     · rw [sum_eval_add_scaled_polynomials]
       have hj : v hd.choose < -(D : ℤ) := hd.choose_spec
       generalize hd.choose = j at hj ⊢
-      have hMainBound := reduction_measure_add_two_mul_lt D hD1 v j hj
-      have hValid2 := fun i => reduction_measure_lt_of_coord_lt_neg D D₀ hD v (e i) j hj (he i)
-      rw [ih _ (lt_of_lt_of_le hMainBound hvSpec)]
-      have hSection := fun i => ih _ (lt_of_lt_of_le (hValid2 i) hvSpec)
-      simp only [hSection]
+      have hMeasureLt := reduction_measure_add_two_mul_lt D hD1 v j hj
+      have hShiftLt := fun i => reduction_measure_lt_of_coord_lt_neg D D₀ hD v (e i) j hj (he i)
+      rw [ih _ (lt_of_lt_of_le hMeasureLt hDegreeLeN)]
+      have hRec4 := fun i => ih _ (lt_of_lt_of_le (hShiftLt i) hDegreeLeN)
+      simp only [hRec4]
       have hP : monomialEval x v =
           monomialEval x (v + Pi.single j (D : ℤ)) * x j ^ (-(D : ℤ)) := by
         rw [← monomial_eval_single x j, ← monomial_eval_add hx, add_assoc, ← Pi.single_add]
@@ -337,7 +337,7 @@ private theorem eval_monomial_reduction {R : Type} [CommRing R] {s m : ℕ} (D D
       congr 1
       exact Finset.sum_congr rfl fun i _ => by ring
     · exfalso
-      apply hBounds2
+      apply hMainIneq6
       intro j
       constructor
       · by_contra h
@@ -364,7 +364,7 @@ private theorem nat_degree_monomial_reduction_le {R : Type} [CommRing R] {s m : 
   | succ n ih =>
     intro v b
     rw [monomialReduction]
-    split_ifs with hBounds2 hu hd
+    split_ifs with hMainIneq6 hu hd
     · rw [Pi.single_apply]
       split_ifs <;> simp
     · exact nat_degree_add_sum_scaled_le n _ _ _ (ih _ _) fun i => ih _ _
@@ -417,7 +417,7 @@ theorem map_monomial_reduction {R S : Type} [CommRing R] [CommRing S] (f : R →
   | succ n ih =>
     intro v b
     rw [monomialReduction, monomialReduction]
-    split_ifs with hBounds2 hu hd
+    split_ifs with hMainIneq6 hu hd
     · rw [Pi.single_apply, Pi.single_apply]
       split_ifs <;> simp
     · rw [Polynomial.map_add, Polynomial.map_sum, ih]

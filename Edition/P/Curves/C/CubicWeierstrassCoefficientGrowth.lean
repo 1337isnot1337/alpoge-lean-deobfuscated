@@ -7,7 +7,7 @@ value estimates and heights.
 import P.GeometricBounds.I.IdealReductionHeightStatements
 
 noncomputable section
-namespace ArithmeticCore.SmoothCurveData.MainAssembly.CubicGrowthBound
+namespace ArithmeticCore.SmoothCurveData.MainAssembly.Main10
 open MilnorWood2 NumberField Height Module Finset HahnSeries
 open scoped LaurentSeries
 
@@ -84,7 +84,7 @@ theorem genus_one_orders_and_cubic_equation [CharZero F] (h : IsPointedCurve2 1 
     obtain ⟨u, v⟩ := monic_pole_iff_coeff.1 (hx.pow 3)
     obtain ⟨u', v'⟩ := monic_pole_iff_coeff.1 (hy.pow 2)
     exact sub_eq_zero.2 (b.lt_or_eq.elim (fun b => (v' m b).trans (v m b).symm) fun b => b ▸ u'.trans u.symm)
-  obtain ⟨s, t, r, hRelBound, e3, hEstimate12⟩ : ∃ s t r, c 5 = -2 * s ∧ c 3 = -2 * t ∧ c 4 = 3 * r - s ^ 2 :=
+  obtain ⟨s, t, r, hC5, hC3, hC4⟩ : ∃ s t r, c 5 = -2 * s ∧ c 3 = -2 * t ∧ c 4 = 3 * r - s ^ 2 :=
     ⟨-c 5 / 2, -c 3 / 2, (c 4 + c 5 ^ 2 / 4) / 3, by ring, by ring, by ring⟩
   refine ⟨g, x + r • x ^ 0, y + s • x + t • x ^ 0, c 2 + 2 * s * t - 3 * r ^ 2, c 0 + t ^ 2 - r ^ 3 - (c 2 + 2 * s * t - 3 * r ^ 2) * r,
     ?_, ?_, ?_⟩
@@ -92,7 +92,7 @@ theorem genus_one_orders_and_cubic_equation [CharZero F] (h : IsPointedCurve2 1 
     exact hx.add (hx.pow 0) two_pos r
   · rw [Subalgebra.coe_add, Subalgebra.coe_add, smul_val, smul_val]
     exact (hy.add hx (by omega) s).add (hx.pow 0) three_pos t
-  simp [sum_range_succ, weierstrassMonomial, hRelBound, e3, hEstimate12, Algebra.smul_def, map_ofNat] at e ⊢
+  simp [sum_range_succ, weierstrassMonomial, hC5, hC3, hC4, Algebra.smul_def, map_ofNat] at e ⊢
   linear_combination e
 
 theorem coeff_eq_zero_of_sum {U : ℕ → E⸨X⸩} {e : ℕ → E} {M : ℕ} (h : ∀ k : ℕ, (∀ m < -(k : ℤ), (U k).coeff m = 0) ∧ (M ≤ k → (U k).coeff (-k) ≠ 0)) :
@@ -152,7 +152,7 @@ theorem CoeffValuationBoundThroughSix.exists_power_series_correction {i : ℕ} {
     exacts [h' _ (by omega), (valuation_bound_zero_of_le_one (by simp)).mono]
   simpa using ((h j u).mono).sub2 (b.mul this)
 
-theorem block_bounds_of_weierstrass_power_series {a b r s t : E} (hp : CoeffValuationBoundThroughSix v 0 p) (hq : CoeffValuationBoundThroughSix v 0 q) (p1 : constantCoeff p = 1) (hFirstProduct : constantCoeff q = 1)
+theorem block_bounds_of_weierstrass_power_series {a b r s t : E} (hp : CoeffValuationBoundThroughSix v 0 p) (hq : CoeffValuationBoundThroughSix v 0 q) (p1 : constantCoeff p = 1) (hQConst : constantCoeff q = 1)
     (e : (q - .C s * X * p - .C t * X ^ 3) ^ 2 = (p - .C r * X ^ 2) ^ 3 + .C a * X ^ 4 * (p - .C r * X ^ 2) + .C b * X ^ 6) :
     ValuationBound v 200 (12 * r) ∧ ValuationBound v 700 (144 * a) ∧ ValuationBound v 2000 (1728 * b) := by
   have h0 : CoeffValuationBoundThroughSix v 15 (q * q - p * p * p) := fun i u =>
@@ -162,23 +162,23 @@ theorem block_bounds_of_weierstrass_power_series {a b r s t : E} (hp : CoeffValu
     X * (.C (3 * r ^ 2 + a - 2 * s * t) * p + X * (X * .C (b - r ^ 3 - a * r - t ^ 2))))) by
       simp only [map_mul, map_sub, map_add, map_neg, map_pow, map_ofNat]; linear_combination e] at h0
   have n : ∀ (i : ℕ) (c g h : E⟦X⟧), X ^ i * (c * g + X * h) = c * (X ^ i * g) + X ^ (i + 1) * h := fun _ _ _ _ => by ring
-  obtain ⟨a1, h⟩ := h0.exists_power_series_correction (hp.mul hq) (by simp [p1, hFirstProduct])
+  obtain ⟨a1, h⟩ := h0.exists_power_series_correction (hp.mul hq) (by simp [p1, hQConst])
   rw [n] at h
   obtain ⟨a2, h⟩ := h.exists_power_series_correction (hp.mul hp) (by simp [p1])
   rw [n] at h
-  obtain ⟨a3, h⟩ := h.exists_power_series_correction (m hq) hFirstProduct
+  obtain ⟨a3, h⟩ := h.exists_power_series_correction (m hq) hQConst
   rw [n] at h
-  obtain ⟨hMulLeftLe, h⟩ := h.exists_power_series_correction (m hp) p1
-  have hGrowth10 := h 6 le_rfl
-  rw [← mul_assoc, ← pow_succ, coeff_mul_C, coeff_X_pow_self, one_mul] at hGrowth10
-  have b1 : ValuationBound v 200 (12 * r) := by
+  obtain ⟨hSpec, h⟩ := h.exists_power_series_correction (m hp) p1
+  have hCoeff6 := h 6 le_rfl
+  rw [← mul_assoc, ← pow_succ, coeff_mul_C, coeff_X_pow_self, one_mul] at hCoeff6
+  have hBlock12r : ValuationBound v 200 (12 * r) := by
     refine ValuationBound.eq ((((block_natCast 4).mul a2).neg2.mono (l := 199)).sub2 (a1.pow 2).mono) ?_; push_cast; ring
-  have b2 : ValuationBound v 700 (144 * a) := by
-    refine ValuationBound.eq (((((block_natCast 144).mul hMulLeftLe).mono (l := 698)).sub2 ((block_natCast 3).mul (b1.pow 2)).mono).add ((block_natCast 72).mul (a1.mul a3)).mono) ?_
+  have hBlock144 : ValuationBound v 700 (144 * a) := by
+    refine ValuationBound.eq (((((block_natCast 144).mul hSpec).mono (l := 698)).sub2 ((block_natCast 3).mul (hBlock12r.pow 2)).mono).add ((block_natCast 72).mul (a1.mul a3)).mono) ?_
     push_cast; ring
-  refine ⟨b1, b2, ?_⟩
-  refine ValuationBound.eq (((((block_natCast 1728).mul hGrowth10).mono (l := 1998)).add (b1.pow 3).mono).add
-    ((b2.mul b1).mono.add ((block_natCast 432).mul (a3.pow 2)).mono)) ?_
+  refine ⟨hBlock12r, hBlock144, ?_⟩
+  refine ValuationBound.eq (((((block_natCast 1728).mul hCoeff6).mono (l := 1998)).add (hBlock12r.pow 3).mono).add
+    ((hBlock144.mul hBlock12r).mono.add ((block_natCast 432).mul (a3.pow 2)).mono)) ?_
   push_cast; ring
 end
 
@@ -190,10 +190,10 @@ theorem block_bounds_of_weierstrass_laurent {f g : E⸨X⸩} {a b r s t : E} (hf
     fun i _ => valuation_bound_zero_of_le_one (by simpa using u _), by
       rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, LaurentSeries.powerSeriesPart_coeff, ← h.2, leadingCoeff_eq]; simp,
     by rw [LaurentSeries.ofPowerSeries_powerSeriesPart, h.1, ofPowerSeries_X, single_pow]; simp⟩
-  obtain ⟨p, p1, p2, hStep16⟩ := k hf f1
-  obtain ⟨q, hFirstProduct, hSecondProduct, hDeltaLe4⟩ := k hg g1
-  refine block_bounds_of_weierstrass_power_series (s := s) (t := t) p1 hFirstProduct p2 hSecondProduct (ofPowerSeries_injective (Γ := ℤ) ?_)
-  simp only [map_mul, map_sub, map_add, map_pow, ofPowerSeries_C, hStep16, hDeltaLe4]
+  obtain ⟨p, p1, p2, hSaturated⟩ := k hf f1
+  obtain ⟨q, hQConst, hFormula, hSaturated2⟩ := k hg g1
+  refine block_bounds_of_weierstrass_power_series (s := s) (t := t) p1 hQConst p2 hFormula (ofPowerSeries_injective (Γ := ℤ) ?_)
+  simp only [map_mul, map_sub, map_add, map_pow, ofPowerSeries_C, hSaturated, hSaturated2]
   linear_combination ofPowerSeries ℤ E .X ^ 6 * e
 
 variable [Algebra F E] {n : ℕ} {χ : Fin n → A →ₐ[F] E} {a b : F}
@@ -210,14 +210,14 @@ theorem map_algebra_map_eq_const (ι : A →ₐ[F] E⸨X⸩) (c : F) : ι (algeb
 variable (h : ∀ f ∈ A, f.order ≤ 0 ∧ f.order ≠ -1) (hx : HasMonicPole 2 x.1) (hy : HasMonicPole 3 y.1) {ι : A →ₐ[F] E⸨X⸩} {μ : E}
 include h hx hy
 
-theorem exists_monomial_expansion (hMuPos2 : μ ≠ 0) (c : A →₀ E) (k : ℕ) : ∃ (N : ℕ) (d : ℕ → E),
+theorem exists_monomial_expansion (hMuNe10 : μ ≠ 0) (c : A →₀ E) (k : ℕ) : ∃ (N : ℕ) (d : ℕ → E),
     (c.sum fun a e => e • ι a) = ∑ j ∈ range (k + 1 + N), d j • μ ^ j • ι (weierstrassMonomial x y j) ∧
       ∀ i, (c.sum fun a e => e * χ i a) = ∑ j ∈ range (k + 1 + N), d j * μ ^ j * χ i (weierstrassMonomial x y j) := by
   obtain ⟨N, hN⟩ : ∃ N : ℕ, ∀ u ∈ c.support, (-u.1.order).toNat ≤ N := ⟨_, fun u => le_sup (f := fun u : A => (-u.1.order).toNat)⟩
   choose! γ hγ using fun u (m : u ∈ c.support) => coeffs_eq_zero h hx hy (k + 1 + N) u fun j t =>
     coeff_eq_zero_of_lt_order (by have := hN u m; omega)
   refine ⟨N, fun j => (∑ u ∈ c.support, c u * algebraMap F E (γ u j)) / μ ^ j, ?_, fun i => ?_⟩ <;>
-    simp only [smul_smul, div_mul_cancel₀ _ (pow_ne_zero _ hMuPos2), sum_smul, sum_mul] <;>
+    simp only [smul_smul, div_mul_cancel₀ _ (pow_ne_zero _ hMuNe10), sum_smul, sum_mul] <;>
     refine (sum_congr rfl fun u m => ?_).trans sum_comm
   · simp only [congrArg ι (hγ u m), map_sum, Algebra.smul_def (γ _ _), map_mul, map_algebra_map_eq_const, smul_sum, C_mul_eq_smul, smul_smul]
   · simp only [congrArg (χ i) (hγ u m), map_sum, Algebra.smul_def, map_mul, AlgHom.commutes, mul_sum, mul_assoc]
@@ -225,12 +225,12 @@ theorem exists_monomial_expansion (hMuPos2 : μ ≠ 0) (c : A →₀ E) (k : ℕ
 theorem exists_normalized_lead_output (D : IsTwistedSmoothFormDisk 1 χ v ι μ) (k : ℕ) (m : k ∈ Set.Icc 2 4) : ∃ (d : ℕ → E) (f : E⸨X⸩),
     f = ∑ j ∈ range k, d j • μ ^ j • ι (weierstrassMonomial x y j) + μ ^ k • ι (weierstrassMonomial x y k) ∧ HasMonicPole k f ∧
       (∀ m, v (f.coeff m) ≤ 1) ∧ ∀ i, v (∑ j ∈ range k, d j * μ ^ j * χ i (weierstrassMonomial x y j) + μ ^ k * χ i (weierstrassMonomial x y k)) ≤ 1 := by
-  obtain ⟨hMuPos2, o, D⟩ := D
+  obtain ⟨hMuNe10, o, D⟩ := D
   have L : ∀ {k : ℕ} {u : A}, HasMonicPole k u.1 → HasMonicPole k (μ ^ k • ι u) := fun {k u} m => monic_pole_iff_coeff.2 ⟨by
-    rw [coeff_smul, ← m.1, ← (o u).1, ← leadingCoeff_eq, (o u).2, m.1, m.2]; simp [hMuPos2],
+    rw [coeff_smul, ← m.1, ← (o u).1, ← leadingCoeff_eq, (o u).2, m.1, m.2]; simp [hMuNe10],
     fun j c => by rw [coeff_smul, coeff_eq_zero_of_lt_order (by rwa [(o u).1, m.1]), smul_zero]⟩
-  obtain ⟨c, f, f1, f2, hCombined3, hConstraint, hSpec12⟩ := D k m
-  obtain ⟨N, d, d1, d2⟩ := exists_monomial_expansion (ι := ι) (χ := χ) h hx hy hMuPos2 c k
+  obtain ⟨c, f, f1, f2, hLead5, hNormalized7, hRest⟩ := D k m
+  obtain ⟨N, d, d1, d2⟩ := exists_monomial_expansion (ι := ι) (χ := χ) h hx hy hMuNe10 c k
   rw [← f1] at d1
   have U : ∀ j, ∀ m < -((j : ℕ) : ℤ), (μ ^ j • ι (weierstrassMonomial x y j)).coeff m = 0 := fun j => by
     by_cases t : j = 1
@@ -240,32 +240,32 @@ theorem exists_normalized_lead_output (D : IsTwistedSmoothFormDisk 1 χ v ι μ)
   have z := coeff_eq_zero_of_sum (M := k + 1) (fun j => ⟨U j, fun t => (U' j (by omega)).trans_ne one_ne_zero⟩) N fun j t => by
     rw [← d1]; exact coeff_eq_zero_of_lt_order (by omega)
   rw [sum_range_add, sum_eq_zero (s := range N) fun j t => by rw [z j (mem_range.1 t), zero_smul], add_zero, sum_range_succ] at d1
-  have d3 := (monic_pole_iff_coeff.1 ⟨f2, hCombined3⟩).1
+  have d3 := (monic_pole_iff_coeff.1 ⟨f2, hLead5⟩).1
   rw [d1, coeff_add, coeff_sum, sum_eq_zero fun j t => by rw [coeff_smul, U j _ (by simpa using t), smul_zero], coeff_smul, U' k le_rfl,
     zero_add, smul_eq_mul, mul_one] at d3
-  refine ⟨d, f, by rw [d1, d3, one_smul], ⟨f2, hCombined3⟩, hConstraint, fun i => le_of_eq_of_le ?_ (hSpec12 i)⟩
+  refine ⟨d, f, by rw [d1, d3, one_smul], ⟨f2, hLead5⟩, hNormalized7, fun i => le_of_eq_of_le ?_ (hRest i)⟩
   rw [d2, sum_range_add, sum_eq_zero (s := range N) fun j t => by rw [z j (mem_range.1 t), zero_mul, zero_mul], add_zero,
     sum_range_succ, d3, one_mul]
 
 theorem block_bound_model_point (e : y ^ 2 = x ^ 3 + algebraMap F A a * x + algebraMap F A b) (D : IsTwistedSmoothFormDisk 1 χ v ι μ) (i) :
     ValuationBound v 4000 (μ ^ 12 * point2 x χ a b i) := by
-  obtain ⟨d, f, f1, f2, hCombined3, hConstraint⟩ := exists_normalized_lead_output h hx hy D 2 (by simp)
-  obtain ⟨d', g, g1, g2, hComp10, -⟩ := exists_normalized_lead_output h hx hy D 3 (by simp)
-  obtain ⟨s1, s2, hSumEstimate3⟩ := block_bounds_of_weierstrass_laurent (a := μ ^ 4 * algebraMap F E a) (b := μ ^ 6 * algebraMap F E b) (r := d 0) (s := d' 2)
-    (t := d' 0 - d' 2 * d 0) f2 g2 hCombined3 hComp10 (by
+  obtain ⟨d, f, f1, f2, hLead5, hNormalized7⟩ := exists_normalized_lead_output h hx hy D 2 (by simp)
+  obtain ⟨d', g, g1, g2, hG, -⟩ := exists_normalized_lead_output h hx hy D 3 (by simp)
+  obtain ⟨s1, s2, hS⟩ := block_bounds_of_weierstrass_laurent (a := μ ^ 4 * algebraMap F E a) (b := μ ^ 6 * algebraMap F E b) (r := d 0) (s := d' 2)
+    (t := d' 0 - d' 2 * d 0) f2 g2 hLead5 hG (by
       have := congrArg ι e
       simp only [map_add, map_mul, map_pow, map_algebra_map_eq_const] at this
       simp [f1, g1, sum_range_succ, weierstrassMonomial, ← C_mul_eq_smul, -C_apply]
       linear_combination C μ ^ 6 * this)
   rcases i with _ | _ | i
   · refine ValuationBound.eq ((s2.pow 3).mono) ?_; rw [point2]; ring
-  · refine ValuationBound.eq ((hSumEstimate3.pow 2).mono) ?_; rw [point2]; ring
-  · refine ValuationBound.eq (((((block_natCast 12).mul (valuation_bound_zero_of_le_one (hConstraint i))).mono.sub2 s1).pow 6).mono) ?_
+  · refine ValuationBound.eq ((hS.pow 2).mono) ?_; rw [point2]; ring
+  · refine ValuationBound.eq (((((block_natCast 12).mul (valuation_bound_zero_of_le_one (hNormalized7 i))).mono.sub2 s1).pow 6).mono) ?_
     simp [point2, sum_range_succ, weierstrassMonomial]
     ring
 
 omit h hx hy [Algebra F E] in
-theorem logHeight_le [NumberField E] {μ : InfinitePlace E → E} {ν : FinitePlace E → E} (hMuPos2 : ∀ v, μ v ≠ 0) (hNeTwo : ∀ v, ν v ≠ 0)
+theorem logHeight_le [NumberField E] {μ : InfinitePlace E → E} {ν : FinitePlace E → E} (hMuNe10 : ∀ v, μ v ≠ 0) (hNuNe4 : ∀ v, ν v ≠ 0)
     (fin : {v : FinitePlace E | v (ν v) ≠ 1}.Finite) {z : Fin 2 → E} (z0 : ∀ i, z i ≠ 0)
     (h : ∀ v i, ValuationBound v.1 k (μ v ^ 12 * z i)) (h' : ∀ v i, ValuationBound v.1 k (ν v ^ 12 * z i)) : logHeight z ≤ finrank ℚ E * k +
       12 * -(∑ v : InfinitePlace E, v.mult * Real.log (v (μ v)) + ∑ᶠ v : FinitePlace E, Real.log (v (ν v))) := by
@@ -284,11 +284,11 @@ theorem logHeight_le [NumberField E] {μ : InfinitePlace E → E} {ν : FinitePl
     ← InfinitePlace.sum_mult_eq, Nat.cast_sum, sum_mul, mul_sum, ← sum_add_distrib, mul_finsum]
   refine add_le_add (sum_le_sum fun v _ => ?_) (finsum_le_finsum' ((Set.finite_iUnion fun i =>
     FinitePlace.hasFiniteMulSupport (z0 i)).subset fun v m => by_contra fun u => m ?_) (f.subset (Function.support_mul_subset_right _ _))
-    fun v => (q v.1 _ 0 (hNeTwo v) fun i => ((h' v i).2 v.add_le).trans_eq Real.exp_zero.symm).trans_eq (zero_add _))
+    fun v => (q v.1 _ 0 (hNuNe4 v) fun i => ((h' v i).2 v.add_le).trans_eq Real.exp_zero.symm).trans_eq (zero_add _))
   · rw [Real.log_pow, mul_left_comm, ← mul_add]
-    exact mul_le_mul_of_nonneg_left (q v.1 _ k (hMuPos2 v) fun i => (h v i).1.trans ((pow_le_pow_left₀ two_pos.le
+    exact mul_le_mul_of_nonneg_left (q v.1 _ k (hMuNe10 v) fun i => (h v i).1.trans ((pow_le_pow_left₀ two_pos.le
       Real.exp_one_gt_two.le k).trans_eq (Real.exp_one_pow k))) (Nat.cast_nonneg _)
   · simp only [Set.mem_iUnion, Function.mem_mulSupport, not_exists, not_not] at u
     simp [u]
 
-end ArithmeticCore.SmoothCurveData.MainAssembly.CubicGrowthBound
+end ArithmeticCore.SmoothCurveData.MainAssembly.Main10

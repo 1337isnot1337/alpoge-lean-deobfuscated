@@ -77,9 +77,9 @@ private theorem isHomogeneous_aeval_of_weight {σ τ k : Type} [CommRing k] (w :
   rw [P.as_sum, map_sum]
   refine IsHomogeneous.sum _ _ _ fun d hd => ?_
   rw [aeval_monomial, MvPolynomial.algebraMap_apply, ← hP d hd, Finsupp.weight_apply]
-  have hdeg : (d.sum fun i c => c • w i) = 0 + ∑ v ∈ d.support, w v * d v := by
+  have hSumEq : (d.sum fun i c => c • w i) = 0 + ∑ v ∈ d.support, w v * d v := by
     simp [Finsupp.sum, mul_comm]
-  rw [hdeg]
+  rw [hSumEq]
   exact (isHomogeneous_C τ (algebraMap ℤ k (P.coeff d))).mul
     (IsHomogeneous.prod d.support (fun v => f v ^ d v) (fun v => w v * d v) fun v _ => (hf v).pow (d v))
 

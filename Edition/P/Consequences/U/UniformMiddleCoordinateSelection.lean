@@ -13,15 +13,15 @@ namespace ArithmeticResults.SumProduct2.UniformMiddleCoordinateSelection
 open Finset
 open scoped Classical
 
-variable {Ω₁ Ω₂ CommonField : Type}
+variable {Ω₁ Ω₂ OmegaC2 : Type}
 
-theorem exists_middle_slice_prob_ge (A : Finset Ω₁) (B : Finset Ω₂) (C : Finset CommonField) (hB : B.Nonempty)
-    (E : Ω₁ → Ω₂ → CommonField → Prop) : ∃ b₀ ∈ B, (FiniteDistribution.uniform2 (A ×ˢ B ×ˢ C)).hProb2 (fun ω => E ω.1 ω.2.1 ω.2.2) ≤
+theorem exists_middle_slice_prob_ge (A : Finset Ω₁) (B : Finset Ω₂) (C : Finset OmegaC2) (hB : B.Nonempty)
+    (E : Ω₁ → Ω₂ → OmegaC2 → Prop) : ∃ b₀ ∈ B, (FiniteDistribution.uniform2 (A ×ˢ B ×ˢ C)).hProb2 (fun ω => E ω.1 ω.2.1 ω.2.2) ≤
       (FiniteDistribution.uniform2 (A ×ˢ B ×ˢ C)).hProb2 (fun ω => E ω.1 b₀ ω.2.2) := by
   set g : Ω₂ → ℝ := fun b => ∑ a ∈ A, ∑ c ∈ C, if E a b c then (1 : ℝ) else 0 with hg
   obtain ⟨b₀, hb₀, hmax⟩ := B.exists_max_image g hB
   refine ⟨b₀, hb₀, ?_⟩
-  have key : ∀ F : Ω₁ → Ω₂ → CommonField → Prop, (FiniteDistribution.uniform2 (A ×ˢ B ×ˢ C)).hProb2 (fun ω => F ω.1 ω.2.1 ω.2.2) =
+  have key : ∀ F : Ω₁ → Ω₂ → OmegaC2 → Prop, (FiniteDistribution.uniform2 (A ×ˢ B ×ˢ C)).hProb2 (fun ω => F ω.1 ω.2.1 ω.2.2) =
       (∑ b ∈ B, ∑ a ∈ A, ∑ c ∈ C, if F a b c then (1 : ℝ) else 0) * (1 / #(A ×ˢ B ×ˢ C)) := by
     intro F
     simp only [FiniteDistribution.hProb2, FiniteDistribution.uniform2, sum_filter, sum_product]

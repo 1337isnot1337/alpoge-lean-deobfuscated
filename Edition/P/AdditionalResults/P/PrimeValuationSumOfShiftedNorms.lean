@@ -24,7 +24,7 @@ private lemma padicValNat_mul_log_le_log {l m : ℕ} (hl : l.Prime) (hm : m ≠ 
   exact Real.log_le_log (pow_pos (Nat.cast_pos.mpr hl.pos) _) (by exact_mod_cast h)
 
 private lemma ideal_multiplicity_sum_bound (θ : 𝓞 K) {l : ℕ} (hl : l.Prime) (a : ℤ) (N : ℕ) {L : ℝ}
-    (hLogEstimate : 0 ≤ L) (hNonzero : ∀ n ∈ Finset.Ioc a (a + N), Algebra.norm ℤ ((n : 𝓞 K) - θ) ≠ 0)
+    (hLNonneg35 : 0 ≤ L) (hNonzero : ∀ n ∈ Finset.Ioc a (a + N), Algebra.norm ℤ ((n : 𝓞 K) - θ) ≠ 0)
     (hL : ∀ n ∈ Finset.Ioc a (a + N), Real.log |(Algebra.norm ℤ ((n : 𝓞 K) - θ) : ℝ)| ≤ L)
     {q : Ideal (𝓞 K)}
     (hq : q ∈ (UniqueFactorizationMonoid.normalizedFactors (Ideal.span {(l : 𝓞 K)})).toFinset) :
@@ -34,18 +34,18 @@ private lemma ideal_multiplicity_sum_bound (θ : 𝓞 K) {l : ℕ} (hl : l.Prime
       ((multiplicity q (Ideal.span {(l : 𝓞 K)}) * padicValNat l (Ideal.absNorm q) : ℕ) : ℝ) *
         (N * Real.log l / ((l : ℝ) - 1) + L) := by
   classical
-  have hLBound : Ideal.span {(l : 𝓞 K)} ≠ ⊥ := by simpa using hl.ne_zero
+  have hSpanNeBot : Ideal.span {(l : 𝓞 K)} ≠ ⊥ := by simpa using hl.ne_zero
   have hqm := Multiset.mem_toFinset.mp hq
-  obtain ⟨hqPrime3, hFloorLe⟩ := (Ideal.mem_normalizedFactors_iff hLBound).mp hqm
-  have hqPos2 : q ≠ ⊥ := UniqueFactorizationMonoid.ne_zero_of_mem_normalizedFactors hqm
-  have : q.IsMaximal := hqPrime3.isMaximal hqPos2
-  have hlq : (l : 𝓞 K) ∈ q := hFloorLe (Ideal.mem_span_singleton_self _)
-  have hlog : 0 ≤ Real.log l := Real.log_nonneg (by exact_mod_cast hl.one_lt.le)
+  obtain ⟨hQNeBot, hQLe⟩ := (Ideal.mem_normalizedFactors_iff hSpanNeBot).mp hqm
+  have hQNeZero : q ≠ ⊥ := UniqueFactorizationMonoid.ne_zero_of_mem_normalizedFactors hqm
+  have : q.IsMaximal := hQNeBot.isMaximal hQNeZero
+  have hlq : (l : 𝓞 K) ∈ q := hQLe (Ideal.mem_span_singleton_self _)
+  have hLogNonneg : 0 ≤ Real.log l := Real.log_nonneg (by exact_mod_cast hl.one_lt.le)
   set e := multiplicity q (Ideal.span {(l : 𝓞 K)}) with he
   set f := padicValNat l (Ideal.absNorm q) with hf
   have he1 : 1 ≤ e := by
     rw [he, UniqueFactorizationMonoid.multiplicity_eq_count_normalizedFactors
-      (UniqueFactorizationMonoid.irreducible_of_normalized_factor _ hqm) hLBound, normalize_eq]
+      (UniqueFactorizationMonoid.irreducible_of_normalized_factor _ hqm) hSpanNeBot, normalize_eq]
     exact Multiset.count_pos.mpr hqm
   set v : ℤ → ℕ := fun n ↦ multiplicity q (Ideal.span {(n : 𝓞 K) - θ}) with hWitness
   set I := Finset.Ioc a (a + N) with hI
@@ -61,20 +61,20 @@ private lemma ideal_multiplicity_sum_bound (θ : 𝓞 K) {l : ℕ} (hl : l.Prime
     ring
   have hmax : (f : ℝ) * (I.sup v : ℕ) * Real.log l ≤ L := by
     rcases I.eq_empty_or_nonempty with h | h
-    · simp [h, hLogEstimate]
-    obtain ⟨n, hn, hNormV⟩ := Finset.exists_mem_eq_sup I h v
+    · simp [h, hLNonneg35]
+    obtain ⟨n, hn, hSupEq⟩ := Finset.exists_mem_eq_sup I h v
     have hx : (n : 𝓞 K) - θ ≠ 0 := fun h0 ↦ hNonzero n hn (by rw [h0]; simp)
     have hfv : f * v n ≤ padicValNat l (Algebra.norm ℤ ((n : 𝓞 K) - θ)).natAbs := by
       rw [padic_val_norm_eq_sum_multiplicity hx hl]
       exact Finset.single_le_sum
         (f := fun p ↦ padicValNat l (Ideal.absNorm p) * multiplicity p (Ideal.span {(n : 𝓞 K) - θ}))
         (fun _ _ ↦ Nat.zero_le _) hq
-    have hNBound : (Algebra.norm ℤ ((n : 𝓞 K) - θ)).natAbs ≠ 0 := Int.natAbs_ne_zero.mpr (hNonzero n hn)
+    have hNatAbsNeZero : (Algebra.norm ℤ ((n : 𝓞 K) - θ)).natAbs ≠ 0 := Int.natAbs_ne_zero.mpr (hNonzero n hn)
     calc (f : ℝ) * (I.sup v : ℕ) * Real.log l = ((f * v n : ℕ) : ℝ) * Real.log l := by
-          rw [hNormV]; push_cast; ring
+          rw [hSupEq]; push_cast; ring
       _ ≤ (padicValNat l (Algebra.norm ℤ ((n : 𝓞 K) - θ)).natAbs : ℝ) * Real.log l :=
-          mul_le_mul_of_nonneg_right (by exact_mod_cast hfv) hlog
-      _ ≤ Real.log ((Algebra.norm ℤ ((n : 𝓞 K) - θ)).natAbs : ℝ) := padicValNat_mul_log_le_log hl hNBound
+          mul_le_mul_of_nonneg_right (by exact_mod_cast hfv) hLogNonneg
+      _ ≤ Real.log ((Algebra.norm ℤ ((n : 𝓞 K) - θ)).natAbs : ℝ) := padicValNat_mul_log_le_log hl hNatAbsNeZero
       _ = Real.log |(Algebra.norm ℤ ((n : 𝓞 K) - θ) : ℝ)| := by
           rw [Nat.cast_natAbs, Int.cast_abs]
       _ ≤ L := hL n hn
@@ -83,7 +83,7 @@ private lemma ideal_multiplicity_sum_bound (θ : 𝓞 K) {l : ℕ} (hl : l.Prime
     · simp [h0]
     calc (f : ℝ) * (I.sup v : ℕ) * Real.log l ≤ 1 * L := by rw [one_mul]; exact hmax
       _ ≤ ((e * f : ℕ) : ℝ) * L :=
-          mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.mul_pos he1 hpos) hLogEstimate
+          mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.mul_pos he1 hpos) hLNonneg35
   calc (f : ℝ) * (∑ n ∈ I, (v n : ℝ)) * Real.log l
       ≤ (f : ℝ) * (e * N / ((l : ℝ) - 1) + (I.sup v : ℕ)) * Real.log l := by
         gcongr
@@ -95,7 +95,7 @@ private lemma ideal_multiplicity_sum_bound (θ : 𝓞 K) {l : ℕ} (hl : l.Prime
     _ = ((e * f : ℕ) : ℝ) * (N * Real.log l / ((l : ℝ) - 1) + L) := by ring
 
 theorem sum_padicVal_norm_mul_log_le (θ : 𝓞 K) {l : ℕ} (hl : l.Prime) (a : ℤ) (N : ℕ) {L : ℝ}
-    (hLogEstimate : 0 ≤ L) (hNonzero : ∀ n ∈ Finset.Ioc a (a + N), Algebra.norm ℤ ((n : 𝓞 K) - θ) ≠ 0)
+    (hLNonneg35 : 0 ≤ L) (hNonzero : ∀ n ∈ Finset.Ioc a (a + N), Algebra.norm ℤ ((n : 𝓞 K) - θ) ≠ 0)
     (hL : ∀ n ∈ Finset.Ioc a (a + N), Real.log |(Algebra.norm ℤ ((n : 𝓞 K) - θ) : ℝ)| ≤ L) :
     (∑ n ∈ Finset.Ioc a (a + N), (padicValNat l (Algebra.norm ℤ ((n : 𝓞 K) - θ)).natAbs : ℝ)) *
         Real.log l ≤ finrank ℚ K * N * Real.log l / ((l : ℝ) - 1) + finrank ℚ K * L := by
@@ -120,7 +120,7 @@ theorem sum_padicVal_norm_mul_log_le (θ : 𝓞 K) {l : ℕ} (hl : l.Prime) (a :
         rw [Finset.mul_sum]
     _ ≤ ∑ q ∈ T, ((multiplicity q (Ideal.span {(l : 𝓞 K)}) * padicValNat l (Ideal.absNorm q) : ℕ) :
           ℝ) * (N * Real.log l / ((l : ℝ) - 1) + L) :=
-        Finset.sum_le_sum fun q hq ↦ ideal_multiplicity_sum_bound θ hl a N hLogEstimate hNonzero hL hq
+        Finset.sum_le_sum fun q hq ↦ ideal_multiplicity_sum_bound θ hl a N hLNonneg35 hNonzero hL hq
     _ = finrank ℚ K * (N * Real.log l / ((l : ℝ) - 1) + L) := by
         rw [← Finset.sum_mul, ← Nat.cast_sum, sum_multiplicity_val_eq_finrank hl]
     _ = finrank ℚ K * N * Real.log l / ((l : ℝ) - 1) + finrank ℚ K * L := by ring

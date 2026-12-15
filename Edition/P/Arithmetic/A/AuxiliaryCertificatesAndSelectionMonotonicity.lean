@@ -12,7 +12,7 @@ section
 namespace ArithmeticCore
 open HeightElimination
 
-def CertificateFamily (s : ℕ) (nf kf : ℕ → ℕ) : Prop := ∀ l, auxiliaryPolynomialExists s l (nf l) (kf l)
+def CertificateFamily (s : ℕ) (kb2 kf : ℕ → ℕ) : Prop := ∀ l, auxiliaryPolynomialExists s l (kb2 l) (kf l)
 
 theorem PrimeSelectionBound.mono {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k J₀ Q J₁ Q₁ : ℕ}
     (h : PrimeSelectionBound ι κ φ n s k J₀ Q) (hIndexJ : J₀ ≤ J₁) (hQ : Q ≤ Q₁) : PrimeSelectionBound ι κ φ n s k J₁ Q₁ := by

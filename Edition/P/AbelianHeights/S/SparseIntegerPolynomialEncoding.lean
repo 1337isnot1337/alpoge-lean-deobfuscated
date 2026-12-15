@@ -40,14 +40,14 @@ private theorem exists_coeffs_of_mem_ideal_ofList (hInput54 : interpretationLemm
       f ∈ Ideal.ofList (l.map (SparsePoly.toMvPolynomial2 n)) →
       ∃ cs : List SparsePoly, cs.length = l.length ∧ (SparsePoly.add_sub_identity (cs.zip l)).toMvPolynomial2 n = f
   | [], f, hf => by
-    have hfNeZero2 : f = 0 := by simpa [Ideal.ofList] using hf
-    exact ⟨[], rfl, by simp [hfNeZero2, SparsePoly.add_sub_identity, SparsePoly.toMvPolynomial2]⟩
+    have hfZero : f = 0 := by simpa [Ideal.ofList] using hf
+    exact ⟨[], rfl, by simp [hfZero, SparsePoly.add_sub_identity, SparsePoly.toMvPolynomial2]⟩
   | a :: l, f, hf => by
-    have hLevelSet : {x | x ∈ (a :: l).map (SparsePoly.toMvPolynomial2 n)} =
+    have hMapCons : {x | x ∈ (a :: l).map (SparsePoly.toMvPolynomial2 n)} =
         insert (a.toMvPolynomial2 n) {x | x ∈ l.map (SparsePoly.toMvPolynomial2 n)} := by
       ext x
       simp
-    rw [Ideal.ofList, hLevelSet, Ideal.mem_span_insert] at hf
+    rw [Ideal.ofList, hMapCons, Ideal.mem_span_insert] at hf
     obtain ⟨b, z, hz, rfl⟩ := hf
     obtain ⟨cs, hlen, hcs⟩ := exists_coeffs_of_mem_ideal_ofList hInput54 l z hz
     refine ⟨encodeSparse b :: cs, by simp [hlen], ?_⟩

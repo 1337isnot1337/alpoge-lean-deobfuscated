@@ -14,25 +14,24 @@ public import P.Arithmetic.B.BoundedPresentationsOfLogForms
 noncomputable section
 namespace ArithmeticCore.EffectiveDerivationBounds
 
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta
-    ArithmeticCore.EffectiveHeights ArithmeticCore.EffectiveHeights.HeightBoundSpecialization
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.EffectiveHeights ArithmeticCore.EffectiveHeights.HeightBoundSpecialization
 
 theorem uniform_pair_height_of_linear (G : ℕ → ℕ) (h : LinearErrorHeightBound G) :
     UniformModelPairHeightConjecture := by
   intro P m k N f hLogBound28 ε hε
-  obtain ⟨g₁, T, hb₁, hApproxSpec7⟩ := log_form_bounded_presentation P m k N f hLogBound28
+  obtain ⟨g₁, T, hb₁, hTSpec⟩ := log_form_bounded_presentation P m k N f hLogBound28
   obtain ⟨g, q, p, hg, hb, -, hpb, hq, hp⟩ :=
-    exists_bounded_presentation P T m k f ⌈1 / ε⌉₊ g₁ hb₁ hApproxSpec7
+    exists_bounded_presentation P T m k f ⌈1 / ε⌉₊ g₁ hb₁ hTSpec
   obtain ⟨U, hU⟩ := specialization_bound_of_height_bound P m k f T hb.1.2.1 q p hq hp (G g)
   refine ⟨U, fun d => ⟨(G (g + d) : ℝ), hU d ε (fun L => (G (g + d) : ℝ) * (1 + L)) ?_⟩⟩
   intro F _ _ y hd hy hex
   subst hd
   rcases h g P T m k N f p (aeval P.x q) hb hLogBound28 hpb hp F y hy with hE | hBounded3
   · exact absurd hE hex
-  · have hGEps : 1 / ε ≤ (g : ℝ) := (Nat.le_ceil _).trans (by exact_mod_cast hg)
+  · have hInvEpsLe3 : 1 / ε ≤ (g : ℝ) := (Nat.le_ceil _).trans (by exact_mod_cast hg)
     have hε' : (1 : ℝ) / (g + 1) ≤ ε := by
       rw [div_le_iff₀ (by positivity)]
-      rw [div_le_iff₀ hε] at hGEps
+      rw [div_le_iff₀ hε] at hInvEpsLe3
       nlinarith
     have hy0 : 0 ≤ logHeight y / finrank ℚ F :=
       div_nonneg (logHeight_nonneg _) (Nat.cast_nonneg _)
@@ -48,16 +47,16 @@ theorem sharp_discriminant_of_shifted (G : ℕ → ℕ) (h : ShiftedErrorHeightB
   obtain ⟨g, q, p, hg, hbg, -, hp, hq, hqp⟩ :=
     exists_bounded_presentation P T m k f ⌈1 / ε⌉₊ g₁ hb hfr
   obtain ⟨U, hU⟩ := specialization_bound_of_height_bound P m k f T hbg.1.2.1 q p hq hqp (G (g + d))
-  have hGEps : 1 / ((g : ℝ) + 1) ≤ ε := by
+  have hInvEpsLe3 : 1 / ((g : ℝ) + 1) ≤ ε := by
     have h1 : 1 / ε ≤ g := (Nat.le_ceil (1 / ε)).trans (by exact_mod_cast hg)
     rw [div_le_iff₀ hε] at h1
     rw [div_le_iff₀ (by positivity)]
     nlinarith
-  refine ⟨U, (G (g + d) : ℝ), hU d ε _ fun F _ _ y hDiff hy hex => ?_⟩
+  refine ⟨U, (G (g + d) : ℝ), hU d ε _ fun F _ _ y hyAlg hy hex => ?_⟩
   rcases h g P T m k N f p (aeval P.x q) hbg hLogBound28 hp hqp F y hy with hex' | hle
-  · rw [hDiff] at hex'
+  · rw [hyAlg] at hex'
     exact absurd hex' hex
-  · rw [hDiff] at hle
+  · rw [hyAlg] at hle
     have h0 : 0 ≤ logHeight y / (d : ℝ) := div_nonneg (logHeight_nonneg _) (Nat.cast_nonneg _)
     have hmul : ((k : ℝ) + 1 / ((g : ℝ) + 1)) * (logHeight y / d) ≤ (k + ε) * (logHeight y / d) :=
       mul_le_mul_of_nonneg_right (by linarith) h0

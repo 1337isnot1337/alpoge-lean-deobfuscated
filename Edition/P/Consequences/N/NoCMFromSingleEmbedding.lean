@@ -22,9 +22,9 @@ theorem no_cm_of_no_cm_at_embedding (hU : CompatiblePeriodPairExists) (hF : Weie
   have hm := conjugate_period_relation_of_fibers hU hF F W W σ' α τ hΔ hΔ ⟨L, L, hL, hL, hα⟩
   rw [hcomp] at hm
   obtain ⟨L₁, L₂, h₁, h₂, hmul⟩ := hm
-  have hM4 : L₂.lattice = L₁.lattice :=
+  have hLatticeEq : L₂.lattice = L₁.lattice :=
     lattice_eq_of_invariants_eq (h₂.1.trans h₁.1.symm) (h₂.2.trans h₁.2.symm)
-  obtain ⟨n, hn⟩ := h L₁ h₁ (τ α) fun ω hω => hM4 ▸ hmul ω hω
+  obtain ⟨n, hn⟩ := h L₁ h₁ (τ α) fun ω hω => hLatticeEq ▸ hmul ω hω
   refine ⟨n, ?_⟩
   have := congrArg τ.symm hn
   simpa using this

@@ -28,14 +28,14 @@ private lemma quadratic_form_smul {k : ℕ} (H : Matrix (Fin k) (Fin k) ℂ) (c 
 private lemma continuousOn_quadratic_form {k : ℕ} {s : Set ℂ} {M : ℂ → Fin k → Fin k → ℂ} {V : ℂ → ComplexVec k}
     (hM : ContinuousOn M s) (hV : ContinuousOn V s) :
     ContinuousOn (fun z => realQuadraticForm (Matrix.of (M z)) (V z)) s := by
-  have hMEntry : ∀ i j, ContinuousOn (fun z => M z i j) s := fun i j =>
+  have hMCont : ∀ i j, ContinuousOn (fun z => M z i j) s := fun i j =>
     (continuous_apply j).comp_continuousOn ((continuous_apply i).comp_continuousOn hM)
-  have hIntegrand : ∀ i, ContinuousOn (fun z => V z i) s := fun i => (continuous_apply i).comp_continuousOn hV
+  have hVCont : ∀ i, ContinuousOn (fun z => V z i) s := fun i => (continuous_apply i).comp_continuousOn hV
   unfold realQuadraticForm
   simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, Pi.star_apply]
   exact Complex.continuous_re.comp_continuousOn (continuousOn_finsetSum _ fun i _ =>
-    (continuous_star.comp_continuousOn (hIntegrand i)).mul
-      (continuousOn_finsetSum _ fun j _ => (hMEntry i j).mul (hIntegrand j)))
+    (continuous_star.comp_continuousOn (hVCont i)).mul
+      (continuousOn_finsetSum _ fun j _ => (hMCont i j).mul (hVCont j)))
 
 private lemma integrableOn_log_norm_ball (R : ℝ) :
     IntegrableOn (fun z : ℂ => Real.log ‖z‖) (ball (0 : ℂ) R) := by
@@ -65,12 +65,12 @@ private lemma integrableOn_unit_disc_rescale {F : ℂ → ℝ} {r : ℝ} (hr : 0
 
 theorem right_base_input : ConsequenceOfInitialAndForms := by
   intro hG hF N n C δ φ hφ
-  obtain ⟨⟨H, hHEstimate, hH⟩, ⟨b, hb⟩, -, -⟩ := hF N n C δ φ hφ
+  obtain ⟨⟨H, hHSpec, hH⟩, ⟨b, hb⟩, -, -⟩ := hF N n C δ φ hφ
   refine ⟨max b 0, fun x X hX r hr => ?_⟩
-  obtain ⟨⟨hdiff, hPeriod⟩, ⟨c, hc⟩, hXint⟩ := hX
+  obtain ⟨⟨hdiff, hXBound⟩, ⟨c, hc⟩, hXint⟩ := hX
   have hr0 : 0 < r := hr.1
   have hr1 : r < 1 := hr.2
-  have hRankAux3 : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hr0.ne'
+  have hrNe : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hr0.ne'
   have hnr : ‖(r : ℂ)‖ = r := by simp [abs_of_pos hr0]
   have hsub : ball (0 : ℂ) r ⊆ ball 0 1 := ball_subset_ball hr1.le
   have hmaps : ∀ z ∈ ball (0 : ℂ) 1, (r : ℂ) * z ∈ ball (0 : ℂ) 1 := by
@@ -82,32 +82,32 @@ theorem right_base_input : ConsequenceOfInitialAndForms := by
     deriv_comp_mul_left (r : ℂ) X z
   set f : ℂ → ℝ := fun z => normSq2 (deriv X z) / normSq2 (X z)
   set G : ℂ → ℝ := fun z => C.tripleForm δ φ (X z) (deriv X z)
-  have hfNeZero2 : ∀ z, 0 ≤ f z := fun z => div_nonneg (sq_norm_nonneg _) (sq_norm_nonneg _)
+  have hfNonneg : ∀ z, 0 ≤ f z := fun z => div_nonneg (sq_norm_nonneg _) (sq_norm_nonneg _)
   have hfr : ∀ z, normSq2 (deriv (fun z => X (r * z)) z) / normSq2 (X (r * z)) = r ^ 2 * f (r * z) := by
     intro z
     rw [hderiv, sq_norm_smul, hnr, mul_div_assoc]
-  have hDerivContinuous : ContinuousOn (deriv X) (ball 0 1) :=
+  have hDerivCont : ContinuousOn (deriv X) (ball 0 1) :=
     (hdiff.contDiffOn (n := 1) isOpen_ball).continuousOn_deriv_of_isOpen isOpen_ball le_rfl
   have hGCont : ContinuousOn G (ball 0 1) := by
-    have hHXCont : ContinuousOn (fun z => H (X z)) (ball 0 1) := hHEstimate.comp hdiff.continuousOn fun z hz => (hPeriod z hz).1
-    refine (continuousOn_quadratic_form hHXCont hDerivContinuous).congr fun z hz => ?_
-    exact (hH (X z) (hPeriod z hz).1).2 _
-  have hAbsGLe : ∀ z ∈ ball (0 : ℂ) 1, |G z| ≤ max b 0 * f z := by
+    have hHXCont : ContinuousOn (fun z => H (X z)) (ball 0 1) := hHSpec.comp hdiff.continuousOn fun z hz => (hXBound z hz).1
+    refine (continuousOn_quadratic_form hHXCont hDerivCont).congr fun z hz => ?_
+    exact (hH (X z) (hXBound z hz).1).2 _
+  have hGBound : ∀ z ∈ ball (0 : ℂ) 1, |G z| ≤ max b 0 * f z := by
     intro z hz
-    have hy := (hPeriod z hz).1
-    obtain ⟨-, hMapAux19, hFormEstimate, -⟩ := (hG N 0).2 (X z) hy.1 |>.2 (deriv X z)
+    have hy := (hXBound z hz).1
+    obtain ⟨-, hGComp, hGEst, -⟩ := (hG N 0).2 (X z) hy.1 |>.2 (deriv X z)
     calc |G z| ≤ b * projectiveMetricSq (X z) (deriv X z) := ((hb (X z) hy).2 (deriv X z)).1
-      _ ≤ max b 0 * projectiveMetricSq (X z) (deriv X z) := mul_le_mul_of_nonneg_right (le_max_left _ _) hMapAux19
-      _ ≤ max b 0 * f z := mul_le_mul_of_nonneg_left hFormEstimate (le_max_right _ _)
+      _ ≤ max b 0 * projectiveMetricSq (X z) (deriv X z) := mul_le_mul_of_nonneg_right (le_max_left _ _) hGComp
+      _ ≤ max b 0 * f z := mul_le_mul_of_nonneg_left hGEst (le_max_right _ _)
   have hScaledIntegrand : ∀ z ∈ ball (0 : ℂ) 1,
       C.tripleForm δ φ (X (r * z)) (deriv (fun z => X (r * z)) z) = r ^ 2 * G (r * z) := by
     intro z hz
-    have hy := (hPeriod _ (hmaps z hz)).1
+    have hy := (hXBound _ (hmaps z hz)).1
     rw [hderiv, (hH _ hy).2, quadratic_form_smul, hnr, ← (hH _ hy).2 (deriv X (r * z))]
   have hGIntegrable : IntegrableOn G (ball 0 1) :=
     (Integrable.const_mul hXint (max b 0)).mono' (hGCont.aestronglyMeasurable measurableSet_ball)
       (ae_restrict_of_forall_mem measurableSet_ball fun z hz => by
-        rw [Real.norm_eq_abs]; exact hAbsGLe z hz)
+        rw [Real.norm_eq_abs]; exact hGBound z hz)
   have hLogIntegrable : ∀ R : ℝ, IntegrableOn (fun z : ℂ => 2 / Real.pi * -Real.log ‖z‖) (ball 0 R) := fun R =>
     Integrable.const_mul (Integrable.neg (integrableOn_log_norm_ball R)) (2 / Real.pi)
   have hInnerIntegrable : IntegrableOn (fun z => 2 / Real.pi * -Real.log ‖z‖ * G z) (ball 0 r) := by
@@ -127,7 +127,7 @@ theorem right_base_input : ConsequenceOfInitialAndForms := by
     rw [abs_mul, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 / Real.pi),
       abs_of_pos (by linarith : 0 < -Real.log ‖z‖)]
     calc 2 / Real.pi * -Real.log ‖z‖ * |G z| ≤ 2 / Real.pi * -Real.log r * (max b 0 * f z) :=
-          mul_le_mul (mul_le_mul_of_nonneg_left (by linarith) (by positivity)) (hAbsGLe z hz.1)
+          mul_le_mul (mul_le_mul_of_nonneg_left (by linarith) (by positivity)) (hGBound z hz.1)
             (abs_nonneg _) (mul_nonneg (by positivity) (by linarith))
       _ = K * f z := by rw [hK]; ring
   have hAnnulusIntegrable : IntegrableOn (fun z => 2 / Real.pi * -Real.log ‖z‖ * G z) (ball 0 1 \ ball 0 r) := by
@@ -147,7 +147,7 @@ theorem right_base_input : ConsequenceOfInitialAndForms := by
     have e1 : C.weightedGreenEnergy δ φ (fun z => X (r * z)) = ∫ z in ball (0 : ℂ) 1,
         r ^ 2 * (2 / Real.pi * -Real.log ‖(r : ℂ)⁻¹ * (r * z)‖ * G (r * z)) := by
       refine setIntegral_congr_fun measurableSet_ball fun z hz => ?_
-      simp only [hScaledIntegrand z hz, inv_mul_cancel_left₀ hRankAux3]
+      simp only [hScaledIntegrand z hz, inv_mul_cancel_left₀ hrNe]
       ring
     have e2 := integral_unit_disc_rescale
       (fun w : ℂ => r ^ 2 * (2 / Real.pi * -Real.log ‖(r : ℂ)⁻¹ * w‖ * G w)) hr0
@@ -158,7 +158,7 @@ theorem right_base_input : ConsequenceOfInitialAndForms := by
     have hw0 : w ≠ 0 := hw
     rw [norm_mul, norm_inv, hnr, Real.log_mul (inv_ne_zero hr0.ne') (norm_ne_zero_iff.2 hw0), Real.log_inv]
     ring
-  refine ⟨⟨⟨?_, fun z hz => hPeriod _ (hmaps z hz)⟩, ⟨c, by simp [hc]⟩, ?_⟩, ?_, ?_⟩
+  refine ⟨⟨⟨?_, fun z hz => hXBound _ (hmaps z hz)⟩, ⟨c, by simp [hc]⟩, ?_⟩, ?_, ?_⟩
   · exact hdiff.comp (differentiable_id.const_mul (r : ℂ)).differentiableOn hmaps
   · have h : IntegrableOn (fun z : ℂ => r ^ 2 * f (r * z)) (ball 0 1) :=
       Integrable.const_mul (integrableOn_unit_disc_rescale hr0 (hXint.mono_set hsub)) (r ^ 2)
@@ -180,9 +180,9 @@ theorem right_base_input : ConsequenceOfInitialAndForms := by
       rw [← integral_const_mul, ← Real.norm_eq_abs]
       exact norm_integral_le_of_norm_le (Integrable.const_mul (hXint.mono_set hsub) _)
         (ae_restrict_of_forall_mem measurableSet_ball fun z hz => by
-          rw [Real.norm_eq_abs]; exact hAbsGLe z (hsub hz))
-    have hp : 0 ≤ ∫ z in ball (0 : ℂ) r, f z := setIntegral_nonneg measurableSet_ball fun z _ => hfNeZero2 z
-    have hq : 0 ≤ ∫ z in ball (0 : ℂ) 1 \ ball 0 r, f z := setIntegral_nonneg hAnnulusMeas fun z _ => hfNeZero2 z
+          rw [Real.norm_eq_abs]; exact hGBound z (hsub hz))
+    have hp : 0 ≤ ∫ z in ball (0 : ℂ) r, f z := setIntegral_nonneg measurableSet_ball fun z _ => hfNonneg z
+    have hq : 0 ≤ ∫ z in ball (0 : ℂ) 1 \ ball 0 r, f z := setIntegral_nonneg hAnnulusMeas fun z _ => hfNonneg z
     have hpi : 2 / Real.pi ≤ 1 := by
       rw [div_le_one Real.pi_pos]; linarith [Real.pi_gt_three]
     have hL : 0 ≤ 2 / Real.pi * -Real.log r := mul_nonneg (by positivity) (by linarith)

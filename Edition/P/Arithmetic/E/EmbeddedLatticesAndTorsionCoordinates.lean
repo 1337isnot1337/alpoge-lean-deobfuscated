@@ -196,7 +196,7 @@ theorem conj_inner_of_mem_real_span {z : EuclideanSpace ℂ (μ × (F →+* ℂ)
 
 theorem sublattice_dual_trace_representation (y : μ → 𝓞 F) {w : ℕ} (hw : 0 < w) (z : EuclideanSpace ℂ (μ × (F →+* ℂ)))
     (hz : z ∈ Submodule.span ℝ (Set.range (coordinateEmbedding (F := F) (μ := μ))))
-    (hDual : ∀ x ∈ lineModulo y w, ∃ q : ℤ, ⟪z, coordinateEmbedding x⟫_ℝ = q) :
+    (hLatticeNe : ∀ x ∈ lineModulo y w, ∃ q : ℤ, ⟪z, coordinateEmbedding x⟫_ℝ = q) :
     ∃ m : μ → F, z = conjEmbeddingVector m ∧ (∀ b (a : 𝓞 F), ∃ q : ℤ,
         Algebra.trace ℚ F ((w : F) * m b * a) = q) ∧
       ∀ t : 𝓞 F, ∃ q : ℤ, Algebra.trace ℚ F ((∑ b, m b * y b) * t) = q := by
@@ -205,7 +205,7 @@ theorem sublattice_dual_trace_representation (y : μ → 𝓞 F) {w : ℕ} (hw :
   set D := (Algebra.traceForm ℚ F).dualBasis (traceForm_nondegenerate ℚ F) (integralBasis F)
   have hmem : ∀ b i, (w : 𝓞 F) • (Pi.single b (intBasis i) : μ → 𝓞 F) ∈ lineModulo y w :=
     fun b i => ⟨0, Pi.single b (intBasis i), by simp⟩
-  choose q hq using fun b i => hDual _ (hmem b i)
+  choose q hq using fun b i => hLatticeNe _ (hmem b i)
   set m : μ → F := fun b => ∑ i, ((q b i : ℚ) / w) • D i
   have hbasis : ∀ b i, ((Algebra.trace ℚ F (m b * intBasis i) : ℚ) : ℝ) = ⟪z,
       coordinateEmbedding (Pi.single b (intBasis i))⟫_ℝ := by
@@ -249,7 +249,7 @@ theorem sublattice_dual_trace_representation (y : μ → 𝓞 F) {w : ℕ} (hw :
     · rw [Complex.sub_im, (Complex.conj_eq_iff_im.mp (conj_inner_of_mem_real_span hz x)), Complex.im_sum]
       simp
   · intro b a
-    obtain ⟨q', hq'⟩ := hDual _ (⟨0, Pi.single b a, by simp⟩ :
+    obtain ⟨q', hq'⟩ := hLatticeNe _ (⟨0, Pi.single b a, by simp⟩ :
         (w : 𝓞 F) • Pi.single b a ∈ lineModulo y w)
     refine ⟨q', ?_⟩
     rw [hInnerEq, Finset.sum_eq_single b (fun b' _ hb' => by simp [hb']) (by simp)] at hq'
@@ -258,7 +258,7 @@ theorem sublattice_dual_trace_representation (y : μ → 𝓞 F) {w : ℕ} (hw :
     rw [e]
     exact_mod_cast hq'
   · intro t
-    obtain ⟨q', hq'⟩ := hDual _ (⟨t, 0, by simp⟩ : t • y ∈ lineModulo y w)
+    obtain ⟨q', hq'⟩ := hLatticeNe _ (⟨t, 0, by simp⟩ : t • y ∈ lineModulo y w)
     refine ⟨q', ?_⟩
     rw [hInnerEq] at hq'
     have : ((Algebra.trace ℚ F ((∑ b, m b * y b) * t) : ℚ) : ℝ) = ((q' : ℚ) : ℝ) := by
@@ -268,25 +268,25 @@ theorem sublattice_dual_trace_representation (y : μ → 𝓞 F) {w : ℕ} (hw :
         rw [show ((t • y) b : F) = (t : F) * y b by simp]; ring_nf
     exact_mod_cast this
 
-theorem dual_bound_of_no_small_relation (δ : 𝓞 F) (hDeltaNonneg : δ ≠ 0) (hδ : logHouse δ ≤ 3 * fieldConstant2 F)
-    (hDeltaAux7 : ∀ x : F, (∀ y : 𝓞 F, ∃ m : ℤ, Algebra.trace ℚ F (x * y) = m) → ∃ x' : 𝓞 F,
+theorem dual_bound_of_no_small_relation (δ : 𝓞 F) (hDeltaNe27 : δ ≠ 0) (hδ : logHouse δ ≤ 3 * fieldConstant2 F)
+    (hDualIntegral : ∀ x : F, (∀ y : 𝓞 F, ∃ m : ℤ, Algebra.trace ℚ F (x * y) = m) → ∃ x' : 𝓞 F,
         (x' : F) = δ * x)
     (y : μ → 𝓞 F) {w : ℕ} (hw : 0 < w) {L Y : ℝ} (hL : 0 ≤ L) (hY : ∀ i, logHouse (y i) ≤ Y)
     (hwk : (Fintype.card μ : ℝ) * Real.exp (L + Y) < w)
     (hrel : ∀ c : μ → 𝓞 F, (∀ i, logHouse (c i) ≤ L) → ∑ i, c i * y i = 0 → c = 0)
     (z : EuclideanSpace ℂ (μ × (F →+* ℂ)))
     (hz : z ∈ Submodule.span ℝ (Set.range (coordinateEmbedding (F := F) (μ := μ))))
-    (hDual : ∀ x ∈ lineModulo y w, ∃ q : ℤ, ⟪z, coordinateEmbedding x⟫_ℝ = q) (hZNonneg3 : z ≠ 0) :
+    (hLatticeNe : ∀ x ∈ lineModulo y w, ∃ q : ℤ, ⟪z, coordinateEmbedding x⟫_ℝ = q) (hZNonneg3 : z ≠ 0) :
     1 ≤ w * Real.exp (3 * fieldConstant2 F - L) * ‖z‖ := by
   by_contra hlt
   rw [not_le] at hlt
-  obtain ⟨m, rfl, hM, hN⟩ := sublattice_dual_trace_representation y hw z hz hDual
+  obtain ⟨m, rfl, hM, hN⟩ := sublattice_dual_trace_representation y hw z hz hLatticeNe
   set r := ‖conjEmbeddingVector m‖
   have hm : ∀ b (σ : F →+* ℂ), ‖σ (m b)‖ ≤ r := fun b σ =>
     calc ‖σ (m b)‖ = ‖(conjEmbeddingVector m).ofLp (b, σ)‖ := by simp [conjEmbeddingVector]
       _ ≤ r := PiLp.norm_apply_le _ _
   set e := Real.exp (3 * fieldConstant2 F)
-  have hNormDelta : ∀ σ : F →+* ℂ, ‖σ (δ : F)‖ ≤ e :=
+  have hEmbeddingNormDeltaLe : ∀ σ : F →+* ℂ, ‖σ (δ : F)‖ ≤ e :=
       fun σ => (norm_embedding_le_exp_logHouse δ σ).trans (Real.exp_le_exp.mpr hδ)
   have hwPos : (0 : ℝ) < w := by exact_mod_cast hw
   have he : 0 ≤ e := (Real.exp_pos _).le
@@ -297,11 +297,11 @@ theorem dual_bound_of_no_small_relation (δ : 𝓞 F) (hDeltaNonneg : δ ≠ 0) 
     have h2 : (w : ℝ) * e * r = w * (e / Real.exp L) * r * Real.exp L := by field_simp
     rw [h2]
     nlinarith [Real.exp_pos L]
-  choose c hc using fun b => hDeltaAux7 _ (hM b)
-  obtain ⟨n, hn⟩ := hDeltaAux7 _ hN
+  choose c hc using fun b => hDualIntegral _ (hM b)
+  obtain ⟨n, hn⟩ := hDualIntegral _ hN
   have hNormBound : ∀ σ : F →+* ℂ, ‖σ (n : F)‖ ≤ e * (Fintype.card μ * (r * Real.exp Y)) := fun σ => by
     rw [hn, map_mul, norm_mul, map_sum]
-    refine mul_le_mul (hNormDelta σ) ((norm_sum_le _ _).trans ?_) (norm_nonneg _) he
+    refine mul_le_mul (hEmbeddingNormDeltaLe σ) ((norm_sum_le _ _).trans ?_) (norm_nonneg _) he
     calc ∑ b, ‖σ (m b * y b)‖ ≤ ∑ _b : μ, r * Real.exp Y := Finset.sum_le_sum fun b _ => by
           rw [map_mul, norm_mul]
           exact mul_le_mul (hm b σ) ((norm_embedding_le_exp_logHouse (y b) σ).trans (Real.exp_le_exp.mpr (hY b)))
@@ -328,7 +328,7 @@ theorem dual_bound_of_no_small_relation (δ : 𝓞 F) (hDeltaNonneg : δ ≠ 0) 
     refine hrel c (fun b => logHouse_le_of_embedding_norm_le (c b) hL fun σ => ?_) ?_
     · rw [hc, map_mul, map_mul, norm_mul, norm_mul, map_natCast, Complex.norm_natCast]
       calc ‖σ (δ : F)‖ * (w * ‖σ (m b)‖) ≤ e * (w * r) :=
-            mul_le_mul (hNormDelta σ) (mul_le_mul_of_nonneg_left (hm b σ) hwPos.le) (by positivity) he
+            mul_le_mul (hEmbeddingNormDeltaLe σ) (mul_le_mul_of_nonneg_left (hm b σ) hwPos.le) (by positivity) he
         _ ≤ Real.exp L := by nlinarith
     · have : ((∑ b, c b * y b : 𝓞 F) : F) = 0 := by
         push_cast
@@ -341,7 +341,7 @@ theorem dual_bound_of_no_small_relation (δ : 𝓞 F) (hDeltaNonneg : δ ≠ 0) 
   have hm0 : m = 0 := funext fun b => by
     have h := hc b
     rw [hc0] at h
-    have hDeltaNe : (δ : F) ≠ 0 := by exact_mod_cast hDeltaNonneg
+    have hDeltaNe : (δ : F) ≠ 0 := by exact_mod_cast hDeltaNe27
     have hw' : (w : F) ≠ 0 := by exact_mod_cast hw.ne'
     have h2 : (δ : F) * ((w : F) * m b) = 0 := by rw [← h]; simp
     rcases mul_eq_zero.mp h2 with h3 | h3
@@ -355,7 +355,7 @@ theorem dual_bound_of_no_small_relation (δ : 𝓞 F) (hDeltaNonneg : δ ≠ 0) 
   simp [conjEmbeddingVector]
 
 theorem exists_small_lattice_point [Nonempty μ] (y : μ → 𝓞 F) {w : ℕ} (hw : 0 < w) {ρ : ℝ} (hρ : 0 < ρ)
-    (hDual : ∀ z ∈ Submodule.span ℝ (Set.range (coordinateEmbedding (F := F) (μ := μ))), z ≠ 0 →
+    (hLatticeNe : ∀ z ∈ Submodule.span ℝ (Set.range (coordinateEmbedding (F := F) (μ := μ))), z ≠ 0 →
       (∀ x ∈ lineModulo y w, ∃ q : ℤ, ⟪z, coordinateEmbedding x⟫_ℝ = q) → 1 ≤ ρ * ‖z‖) :
     ∃ x : μ → μ → 𝓞 F, (∀ b, x b ∈ lineModulo y w) ∧ (Matrix.of x).det ≠ 0 ∧ ∀ b i (σ : F →+* ℂ),
       ‖σ (x b i : F)‖ ≤ (2 * Fintype.card μ + 1) *
@@ -369,10 +369,10 @@ theorem exists_small_lattice_point [Nonempty μ] (y : μ → 𝓞 F) {w : ℕ} (
   have hSpanSpec := span_embedded_sublattice_basis y w bN
   have hLatticeMem : ∀ x ∈ lineModulo y w, coordinateEmbedding x ∈ Submodule.span ℤ (Set.range bv) := fun x hx => by
     rw [hSpanSpec]; exact ⟨x, hx, rfl⟩
-  have hcov := lattice_approx_of_dual_bound bv hind ρ fun z hz hZNonneg3 hZAux2 =>
-    hDual z (Submodule.span_mono (Set.range_subset_iff.mpr fun i =>
+  have hcov := lattice_approx_of_dual_bound bv hind ρ fun z hz hZNonneg3 hOutside7 =>
+    hLatticeNe z (Submodule.span_mono (Set.range_subset_iff.mpr fun i =>
         Set.mem_range_self (bN i : μ → 𝓞 F)) hz) hZNonneg3
-      fun x hx => hZAux2 _ (hLatticeMem x hx)
+      fun x hx => hOutside7 _ (hLatticeMem x hx)
   set R : ℝ := (n : ℝ) ^ 2 * ρ
   have hR : 0 < R := by positivity
   have hRadiusLe : (k : ℝ) * √k * ρ / 2 ≤ R := by
@@ -409,11 +409,11 @@ theorem exists_small_lattice_point [Nonempty μ] (y : μ → 𝓞 F) {w : ℕ} (
     · subst h; simp [integralEmbedding_apply, Complex.real_smul]
     · simp [integralEmbedding_apply, h]
   refine ⟨x, hx, ?_, fun b i σ => ?_⟩
-  · intro hDetAux4
+  · intro hDetZero7
     obtain ⟨σ⟩ := (inferInstance : Nonempty (F →+* ℂ))
     set ψ : 𝓞 F →+* ℂ := σ.comp (algebraMap (𝓞 F) F)
     have h0 : ((Matrix.of x).map ψ).det = 0 := by
-      rw [← RingHom.mapMatrix_apply, ← RingHom.map_det, hDetAux4, map_zero]
+      rw [← RingHom.mapMatrix_apply, ← RingHom.map_det, hDetZero7, map_zero]
     refine det_ne_zero_of_sum_row_lt_diag (fun b => ?_) h0
     have hdiag : T - R ≤ ‖((Matrix.of x).map ψ) b b‖ := by
       have h1 := hApproxBound b b σ
@@ -504,7 +504,7 @@ theorem torsion_coordinates_of_lattice_bounds : TorsionCoordinateConstruction :=
   classical
   rcases isEmpty_or_nonempty μ with hμ | hμ
   · exact ⟨0, 0, by simp, fun b => isEmptyElim b⟩
-  obtain ⟨δ, hDeltaNonneg, hδ, hDeltaAux7⟩ := hRPos F
+  obtain ⟨δ, hDeltaNe27, hδ, hDualIntegral⟩ := hRPos F
   obtain ⟨-, -, hfe⟩ := field_constant_lower_bounds (F := F)
   have hOneLeConst : 1 ≤ fieldConstant2 F := le_trans (by linarith [(field_constant_lower_bounds (F := F)).1]) hfe
   set k := Fintype.card μ
@@ -527,8 +527,8 @@ theorem torsion_coordinates_of_lattice_bounds : TorsionCoordinateConstruction :=
       _ ≤ w := hExpLeW
   set ρ := (w : ℝ) * Real.exp (3 * fieldConstant2 F - L)
   have hρ : 0 < ρ := by positivity
-  obtain ⟨x, hx, hDetAux4, hxSpec⟩ := exists_small_lattice_point y hwPos hρ fun z hz hZNonneg3 hZAux2 =>
-    dual_bound_of_no_small_relation δ hDeltaNonneg hδ hDeltaAux7 y hwPos hL hY hkExpLt hrel z hz hZAux2 hZNonneg3
+  obtain ⟨x, hx, hDetZero7, hxSpec⟩ := exists_small_lattice_point y hwPos hρ fun z hz hZNonneg3 hOutside7 =>
+    dual_bound_of_no_small_relation δ hDeltaNe27 hδ hDualIntegral y hwPos hL hY hkExpLt hrel z hz hOutside7 hZNonneg3
   set B := (2 * (k : ℝ) + 1) * (((k * finrank ℚ F : ℕ) : ℝ) ^ 2 * ρ)
   have hB : B ≤ w * Real.exp (K - L) := by
     have h := lattice_factor_le_exp (F := F) k
@@ -555,7 +555,7 @@ theorem torsion_coordinates_of_lattice_bounds : TorsionCoordinateConstruction :=
   · have hM : (Matrix.of fun b i => (t b - c b * (w : 𝓞 F)) * y i + (w : 𝓞 F) *
         (v b i + c b * y i)) =
         Matrix.of x := Matrix.ext fun b i => hDecomp b i
-    exact hM ▸ hDetAux4
+    exact hM ▸ hDetZero7
   · rw [hDecomp]
     refine logHouse_le_of_embedding_norm_le _ (by linarith) fun σ => (hxSpec b i σ).trans ?_
     rw [show Real.log w - L + K = Real.log w + (K - L) by ring, Real.exp_add, Real.exp_log hwPos2]

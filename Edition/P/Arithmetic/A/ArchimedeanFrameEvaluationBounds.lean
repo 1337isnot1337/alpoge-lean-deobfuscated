@@ -34,13 +34,11 @@ private theorem embedding_spec_of_mem_points {φ : K →+* ℂ} (hφ : φ ∈ η
   exact ⟨h.1, j, hj, h.2⟩
 
 omit [NumberField F] in
-private theorem norm_map_base_of_mem_points {φ : K →+* ℂ} (hφ : φ ∈ η.boundedBranchEmbeddings v B) (c : F) :
-    ‖φ (algebraMap F K c)‖ = v c := by
+private theorem norm_map_base_of_mem_points {φ : K →+* ℂ} (hφ : φ ∈ η.boundedBranchEmbeddings v B) (c : F) : ‖φ (algebraMap F K c)‖ = v c := by
   rw [← RingHom.comp_apply, (embedding_spec_of_mem_points hφ).1, InfinitePlace.norm_embedding_eq]
 
 omit [NumberField F] in
-private theorem fiber_subset_points {j : ℕ} (hj : j ≤ B) : η.embeddingFibre v.embedding
-    (scaledLiouvilleFraction j) ⊆ η.boundedBranchEmbeddings v B :=
+private theorem fiber_subset_points {j : ℕ} (hj : j ≤ B) : η.embeddingFibre v.embedding (scaledLiouvilleFraction j) ⊆ η.boundedBranchEmbeddings v B :=
   fun _ h ↦ Set.mem_iUnion₂.mpr ⟨j, Set.mem_Iic.mpr hj, h⟩
 
 omit [NumberField F] in
@@ -135,10 +133,10 @@ theorem HasPoleBound2.charpoly_coeff_place_le {D : ℕ} {u : K} (hu : η.HasPole
     v (((η.charPoly u).coeff j).coeff i) ≤
       lagrangeCoeffConstant B * 2 ^ η.degree3 * max 1 (η.matrixHeight v B u) ^ η.degree3 := by
   rw [mul_assoc, ← norm_coeff_map_embedding]
-  have hdeg : (((η.charPoly u).coeff j).map v.embedding).natDegree ≤ B :=
+  have hNatDegLe : (((η.charPoly u).coeff j).map v.embedding).natDegree ≤ B :=
     (natDegree_map_le).trans ((hu.natDegree_charPoly_coeff_le j).trans
       ((Nat.mul_le_mul_right D (Nat.sub_le _ _)).trans hD))
-  refine norm_coeff_le_of_eval_bound hdeg (fun k hk ↦ ?_) i
+  refine norm_coeff_le_of_eval_bound hNatDegLe (fun k hk ↦ ?_) i
   obtain ⟨φ, hφ, he⟩ := exists_embeddings_trace_charpoly η v.embedding (transcendental_node k)
   have hc := congrArg (fun P ↦ P.coeff j) (he u hu.1).2
   simp only [coeff_map, coe_eval₂RingHom] at hc

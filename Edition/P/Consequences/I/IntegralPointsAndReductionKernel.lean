@@ -36,11 +36,11 @@ variable {S : ProductCompatibility} {O : ValuationSubring S.E}
 
 theorem integral_rep_of_congruent {x y : Fin (S.r + 1) → S.E} (hx : S.isNormalizedIntegral O x)
     (hxy : ∀ l, O.valuation (x l - y l) < 1) : S.isNormalizedIntegral O y := by
-  obtain ⟨hXIntegral, o, ho, hxo⟩ := hx
+  obtain ⟨hxSpec, o, ho, hxo⟩ := hx
   have hy : ∀ l, y l = x l - (x l - y l) := fun l => by ring
   refine ⟨fun l => ?_, o, ho, ?_⟩
   · rw [hy l, ← O.valuation_le_one_iff]
-    exact Valuation.map_sub_le _ ((O.valuation_le_one_iff _).2 (hXIntegral l)) (hxy l).le
+    exact Valuation.map_sub_le _ ((O.valuation_le_one_iff _).2 (hxSpec l)) (hxy l).le
   · rw [hy o, Valuation.map_sub_eq_of_lt_left _ (by rw [hxo]; exact hxy o), hxo]
 
 theorem exists_ne_zero_of_integral_rep {x : Fin (S.r + 1) → S.E} (hx : S.isNormalizedIntegral O x) : ∃ l, x l ≠ 0 := by
@@ -68,15 +68,14 @@ theorem integral_left_of_congruent {p q : S.G.RationalPoint2 S.E} (h : S.reduces
 theorem congruent_sub (hO : S.IntegralGroupLaw O) {p p' q q' : S.G.RationalPoint2 S.E} (hp : S.reducesTo2 O p p')
     (hq : S.reducesTo2 O q q') : S.reducesTo2 O (p - q) (p' - q') := by
   obtain ⟨x, x', hx, hx', hxp, hxx⟩ := hp
-  obtain ⟨y, y', hy, hy', hyp, hYY⟩ := hq
+  obtain ⟨y, y', hy, hy', hyp, hyPair⟩ := hq
   obtain ⟨j, hj⟩ := hO.2.2 p q x y hx hy hxp hyp
   have hxIntegral2 := integral_rep_of_congruent hxp hxx
-  have hyIntegral2 := integral_rep_of_congruent hyp hYY
-  have hApprox2 : ∀ l, O.valuation (aeval (Sum.elim x y) (S.G.law j l) - aeval (Sum.elim x' y') (S.G.law j l)) < 1 :=
+  have hyIntegral2 := integral_rep_of_congruent hyp hyPair
+  have hValDiffLt : ∀ l, O.valuation (aeval (Sum.elim x y) (S.G.law j l) - aeval (Sum.elim x' y') (S.G.law j l)) < 1 :=
     fun l => aeval_sub_valuation_lt_one O _ (fun α => hO.1 j l α) (fun s => by cases s <;> simp [hxp.1, hyp.1])
-      (fun s => by cases s <;> simp [hxIntegral2.1, hyIntegral2.1]) (fun s => by cases s <;> simp [hxx, hYY])
-  exact ⟨_, _, has_difference_of_integral_law hx hy hj, has_difference_of_integral_law hx' hy'
-      (integral_rep_of_congruent hj hApprox2), hj, hApprox2⟩
+      (fun s => by cases s <;> simp [hxIntegral2.1, hyIntegral2.1]) (fun s => by cases s <;> simp [hxx, hyPair])
+  exact ⟨_, _, has_difference_of_integral_law hx hy hj, has_difference_of_integral_law hx' hy' (integral_rep_of_congruent hj hValDiffLt), hj, hValDiffLt⟩
 
 theorem integral_sub2 (hO : S.IntegralGroupLaw O) {p q : S.G.RationalPoint2 S.E} (hp : S.Integral O p) (hq : S.Integral O q) :
     S.Integral O (p - q) :=

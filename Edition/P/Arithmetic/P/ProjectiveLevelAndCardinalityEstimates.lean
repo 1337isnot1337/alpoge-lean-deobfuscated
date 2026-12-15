@@ -22,8 +22,7 @@ theorem projective_size_le_family_bound (g : ℕ) : projectiveSizeBound g ≤ ex
   rw [pow_succ]
   omega
 
-theorem level_with_weight_sq_le_size (g : ℕ) : (importedProjectiveLevelBound g + endpointCutWeight (g +
-    1) 2) ^ 2 ≤ projectiveSizeBound g := by
+theorem level_with_weight_sq_le_size (g : ℕ) : (importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2) ^ 2 ≤ projectiveSizeBound g := by
   show _ ≤ 2 ^ 2 ^ (importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2)
   generalize importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 = U
   have h1 : U ≤ 2 ^ U := Nat.lt_two_pow_self.le
@@ -31,10 +30,8 @@ theorem level_with_weight_sq_le_size (g : ℕ) : (importedProjectiveLevelBound g
     _ = 2 ^ (U * 2) := (pow_mul 2 U 2).symm
     _ ≤ 2 ^ 2 ^ U := Nat.pow_le_pow_right two_pos (by have := two_mul_le_two_pow4 U; omega)
 
-theorem endpoint_weight_level_bounds (g : ℕ) : g + 1 + endpointCutWeight (g + 1) 4 ≤ exists_basis_rank_le_card_sq g ∧
-    importedProjectiveLevelBound g + endpointCutWeight (g + 1) 3 ≤ exists_basis_rank_le_card_sq g ∧
-    g + 2 + endpointCutWeight (g + 1) 1 + endpointCutWeight (g + 1) 1 ≤ exists_basis_rank_le_card_sq g ∧
-        g + 1 + endpointCutWeight (g + 1) 1 ≤ importedProjectiveLevelBound g := by
+theorem endpoint_weight_level_bounds (g : ℕ) : g + 1 + endpointCutWeight (g + 1) 4 ≤ exists_basis_rank_le_card_sq g ∧ importedProjectiveLevelBound g + endpointCutWeight (g + 1) 3 ≤ exists_basis_rank_le_card_sq g ∧
+    g + 2 + endpointCutWeight (g + 1) 1 + endpointCutWeight (g + 1) 1 ≤ exists_basis_rank_le_card_sq g ∧ g + 1 + endpointCutWeight (g + 1) 1 ≤ importedProjectiveLevelBound g := by
   have hU := (level_with_weight_sq_le_size g).trans (projective_size_le_family_bound g)
   have hc : ∀ k, endpointCutWeight (g + 1) k = (1000 * (g + 2)) ^ k := fun k => rfl
   have hl : importedProjectiveLevelBound g = 10 ^ 10 * (g + 2) ^ 2 := rfl
@@ -48,18 +45,18 @@ theorem endpoint_weight_level_bounds (g : ℕ) : g + 1 + endpointCutWeight (g + 
       _ ≤ 10 ^ 10 * x := Nat.mul_le_mul_right x (by norm_num)
       _ ≤ 10 ^ 10 * x ^ 2 := Nat.mul_le_mul_left _ (Nat.le_self_pow two_ne_zero x)
   have hq : x ≤ 10 ^ 10 * x ^ 2 := by omega
-  have hThreeLtFour : (1000 * x) ^ 3 ≤ (1000 * x) ^ 4 := Nat.pow_le_pow_right (by omega) (by norm_num)
-  have hFour : 1000 * x ≤ (1000 * x) ^ 2 := Nat.le_self_pow two_ne_zero _
+  have hCubeLeFourth : (1000 * x) ^ 3 ≤ (1000 * x) ^ 4 := Nat.pow_le_pow_right (by omega) (by norm_num)
+  have hLeSq : 1000 * x ≤ (1000 * x) ^ 2 := Nat.le_self_pow two_ne_zero _
   have h4 : (1000 * x) ^ 4 = ((1000 * x) ^ 2) ^ 2 := by rw [← pow_mul]
-  rw [h4] at hThreeLtFour ⊢
-  generalize (1000 * x) ^ 3 = hStep16 at hThreeLtFour ⊢
-  generalize (1000 * x) ^ 2 = p at hFour hThreeLtFour hU ⊢
+  rw [h4] at hCubeLeFourth ⊢
+  generalize (1000 * x) ^ 3 = hStep16 at hCubeLeFourth ⊢
+  generalize (1000 * x) ^ 2 = p at hLeSq hCubeLeFourth hU ⊢
   generalize 10 ^ 10 * x ^ 2 = q at hq hd hU ⊢
-  generalize 1000 * x = y at hFour hd ⊢
+  generalize 1000 * x = y at hLeSq hd ⊢
   have hsq : (q + p) ^ 2 = q * q + 2 * (q * p) + p * p := by ring
-  have hqScale : q ≤ q * q := Nat.le_mul_self q
+  have hqLeSq : q ≤ q * q := Nat.le_mul_self q
   have hpq : p ≤ q * p := Nat.le_mul_of_pos_left p (by omega)
-  rw [sq] at hThreeLtFour
+  rw [sq] at hCubeLeFourth
   rw [hsq] at hU
   refine ⟨?_, ?_, ?_, hd⟩
   · rw [sq]; linarith
@@ -70,9 +67,9 @@ theorem size_pow_le2 {g m : ℕ} (hm : m ≤ g) : (size (importedProjectiveLevel
   have hc : g + 3 ≤ endpointCutWeight (g + 1) 2 :=
     calc g + 3 ≤ 1000 * (g + 1 + 1) := by omega
       _ ≤ (1000 * (g + 1 + 1)) ^ 2 := Nat.le_self_pow two_ne_zero _
-  have hcBound3 := two_mul_le_two_pow4 (endpointCutWeight (g + 1) 2)
+  have hGrowth := two_mul_le_two_pow4 (endpointCutWeight (g + 1) 2)
   show (2 ^ 2 ^ importedProjectiveLevelBound g + 2) ^ (m + 3) ≤ 2 ^ 2 ^ (importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2)
-  generalize endpointCutWeight (g + 1) 2 = c at hc hcBound3
+  generalize endpointCutWeight (g + 1) 2 = c at hc hGrowth
   generalize importedProjectiveLevelBound g = L
   have hL : 1 ≤ 2 ^ L := Nat.one_le_two_pow
   have hS : 2 ^ 2 ^ L + 2 ≤ 2 ^ (2 ^ L + 1) := by
@@ -90,10 +87,8 @@ theorem size_pow_le2 {g m : ℕ} (hm : m ≤ g) : (size (importedProjectiveLevel
 
 theorem projective_size_le_adjusted_level (g n : ℕ) : projectiveSizeBound g ≤ adjustedLevel g n := Nat.le_add_right _ _
 
-theorem two_pow_level_le_adjusted_level (g n : ℕ) : 2 ^ (importedProjectiveLevelBound g + endpointCutWeight (g +
-    1) 2) ≤ adjustedLevel g n := by
-  have h : 2 ^ (importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2) < 2 ^ 2 ^ (importedProjectiveLevelBound g +
-      endpointCutWeight (g + 1) 2) := Nat.lt_two_pow_self
+theorem two_pow_level_le_adjusted_level (g n : ℕ) : 2 ^ (importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2) ≤ adjustedLevel g n := by
+  have h : 2 ^ (importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2) < 2 ^ 2 ^ (importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2) := Nat.lt_two_pow_self
   exact h.le.trans (projective_size_le_adjusted_level g n)
 
 theorem self_le_imported_level_size (g : ℕ) : g ≤ size (importedProjectiveLevelBound g) := by

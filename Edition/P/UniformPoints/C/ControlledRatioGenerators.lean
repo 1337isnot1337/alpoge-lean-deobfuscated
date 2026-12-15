@@ -19,29 +19,29 @@ theorem exists_basis_and_generator_in_submodule [CharZero k] (fg : (⊤ : Interm
   have a1 : Algebra.IsAlgebraic (adjoin k (V : Set K)) K :=
     ⟨fun x => isAlgebraic_algebraMap (⟨x, hV ▸ mem_top⟩ : adjoin k (V : Set K))⟩
   have a2 : Algebra.IsAlgebraic (Algebra.adjoin k (V : Set K)) K := isAlgebraic_adjoin_iff_top.1 a1
-  obtain ⟨S, hS, powActRingHom⟩ := exists_isTranscendenceBasis_subset (R := k) (V : Set K)
-  obtain ⟨e⟩ := Cardinal.eq.1 (tb.cardinalMk_eq powActRingHom)
-  obtain ⟨x, hLim2, hx⟩ : ∃ x : κ → K, IsTranscendenceBasis k x ∧ ∀ i, x i ∈ V :=
-    ⟨_, powActRingHom.comp_equiv e, fun i => hS (e i).2⟩
-  have a3 := hLim2.isAlgebraic_field
-  have hMulLeftLe : Algebra.EssFiniteType k K := fg_top_iff.1 fg
-  have hMulRightLe : Algebra.EssFiniteType (adjoin k (range x)) K := Algebra.EssFiniteType.of_comp k _ _
-  have hGrowth10 : FiniteDimensional (adjoin k (range x)) K := Algebra.finite_of_essFiniteType_of_isAlgebraic
+  obtain ⟨S, hS, hSBasis⟩ := exists_isTranscendenceBasis_subset (R := k) (V : Set K)
+  obtain ⟨e⟩ := Cardinal.eq.1 (tb.cardinalMk_eq hSBasis)
+  obtain ⟨x, hxBasis, hx⟩ : ∃ x : κ → K, IsTranscendenceBasis k x ∧ ∀ i, x i ∈ V :=
+    ⟨_, hSBasis.comp_equiv e, fun i => hS (e i).2⟩
+  have a3 := hxBasis.isAlgebraic_field
+  have hEssFin : Algebra.EssFiniteType k K := fg_top_iff.1 fg
+  have hEssFinAdjoin : Algebra.EssFiniteType (adjoin k (range x)) K := Algebra.EssFiniteType.of_comp k _ _
+  have hFinDim : FiniteDimensional (adjoin k (range x)) K := Algebra.finite_of_essFiniteType_of_isAlgebraic
   have a7 : CharZero (adjoin k (range x)) := charZero_of_injective_algebraMap (algebraMap k _).injective
-  have hNext2 : Finite (IntermediateField (adjoin k (range x)) K) :=
+  have hFiniteFields : Finite (IntermediateField (adjoin k (range x)) K) :=
     Field.finite_intermediateField_of_exists_primitive_element _ _ (Field.exists_primitive_element _ _)
   obtain ⟨θ, hθ⟩ := Submodule.exists_forall_notMem_of_forall_ne_top
     (fun E : {E : IntermediateField (adjoin k (range x)) K // E ≠ ⊤} =>
       (Subalgebra.toSubmodule (E.1.restrictScalars k).toSubalgebra).comap V.subtype) fun E hE => E.2 (by
-      have h1 : adjoin k (V : Set K) ≤ E.1.restrictScalars k := adjoin_le_iff.2 fun v hWitness => by
-        have : (⟨v, hWitness⟩ : V) ∈ (Subalgebra.toSubmodule (E.1.restrictScalars k).toSubalgebra).comap V.subtype :=
+      have h1 : adjoin k (V : Set K) ≤ E.1.restrictScalars k := adjoin_le_iff.2 fun v hvMem => by
+        have : (⟨v, hvMem⟩ : V) ∈ (Subalgebra.toSubmodule (E.1.restrictScalars k).toSubalgebra).comap V.subtype :=
           hE ▸ Submodule.mem_top
         exact this
       exact eq_top_iff.2 fun v _ => h1 (hV ▸ mem_top))
   have h2 : adjoin (adjoin k (range x)) {θ.1} = ⊤ := by
     by_contra h
     exact hθ ⟨_, h⟩ (mem_adjoin_simple_self _ θ.1)
-  refine ⟨fun o => o.elim θ.1 x, fun o => ?_, hLim2, eq_top_iff.2 fun v _ => ?_⟩
+  refine ⟨fun o => o.elim θ.1 x, fun o => ?_, hxBasis, eq_top_iff.2 fun v _ => ?_⟩
   · cases o with
     | none => exact θ.2
     | some i => exact hx i
@@ -57,7 +57,7 @@ theorem controlledRatioField [CharZero k] (fg : (⊤ : IntermediateField k K).FG
     (U : Submodule k K) (h : adjoin k {a | ∃ g ∈ U, ∃ g' ∈ U, a = g / g'} = ⊤)
     (h1 : Function.Surjective (algebraMap k K) → 1 ∈ U) : ∃ (g : K) (z : Option κ → K), g ≠ 0 ∧
       (∀ a ∈ insert 1 (range z), g * a ∈ U) ∧ IsTranscendenceBasis k (z ∘ some) ∧ adjoin k (range z) = ⊤ := by
-  obtain ⟨g, hg, hStepAux5⟩ : ∃ g ∈ U, g ≠ 0 := by
+  obtain ⟨g, hg, hgNeZero⟩ : ∃ g ∈ U, g ≠ 0 := by
     by_contra! n
     refine one_ne_zero (n 1 (h1 fun v => mem_bot.1 ?_))
     refine adjoin_le_iff.2 ?_ (h ▸ mem_top : v ∈ adjoin k {a | ∃ g ∈ U, ∃ g' ∈ U, a = g / g'})
@@ -65,12 +65,12 @@ theorem controlledRatioField [CharZero k] (fg : (⊤ : IntermediateField k K).FG
     rw [n a ha, zero_div]
     exact zero_mem _
   have m : ∀ a ∈ U, a / g ∈ adjoin k (U.comap (LinearMap.mulLeft k g) : Set K) := fun a ha =>
-    subset_adjoin _ _ (show g * (a / g) ∈ U by rwa [mul_div_cancel₀ _ hStepAux5])
+    subset_adjoin _ _ (show g * (a / g) ∈ U by rwa [mul_div_cancel₀ _ hgNeZero])
   obtain ⟨z, hz, t, e⟩ := exists_basis_and_generator_in_submodule fg tb (U.comap (LinearMap.mulLeft k g)) (eq_top_iff.2 (h ▸ adjoin_le_iff.2 (by
     rintro _ ⟨a, ha, b, hb, rfl⟩
-    rw [← div_div_div_cancel_right₀ hStepAux5]
+    rw [← div_div_div_cancel_right₀ hgNeZero]
     exact div_mem (m a ha) (m b hb))))
-  refine ⟨g, z, hStepAux5, ?_, t, e⟩
+  refine ⟨g, z, hgNeZero, ?_, t, e⟩
   rintro _ (rfl | ⟨i, rfl⟩)
   · rwa [mul_one]
   · exact hz i

@@ -86,68 +86,68 @@ private lemma exists_radius_small_log_error (a c m : ℝ) (hm : 0 < m) :
   exact ⟨r, hr, hr'⟩
 
 theorem disc_restriction_step : PotentialLowerBoundOfRegular := by
-  intro _ hGroundFamily hExistsBound2 hAdmissible2 hFiber hWeight3 hSections N n C δ φ x D v hδ hsup hx hD hL hV
+  intro _ hGroundFamily hExistsBound hAdmissible hFiber hWeight hSections N n C δ φ x D v hδ hsup hx hD hL hV
   have hinv : isScaleInvariantSmooth φ := hsup.1
   obtain ⟨A, hA⟩ := hSections N n C δ φ hδ hsup
-  obtain ⟨b, hb⟩ := hExistsBound2 N n C δ φ hinv
+  obtain ⟨b, hb⟩ := hExistsBound N n C δ φ hinv
   refine le_of_forall_pos_le_add fun η hη => ?_
   have hη₁ : 0 < η / 3 := by positivity
-  obtain ⟨ε, hε, X, hXSpec7, hLogNonneg9, hchar⟩ :=
+  obtain ⟨ε, hε, X, hXSpec, hXAux, hchar⟩ :=
     hFiber N n C δ φ x D hinv hx hD hL (η / 3 / (|A| + 1)) (by positivity)
-  obtain ⟨Y, hYSpec11, hYX, hYMem3⟩ := hWeight3 N n C δ φ x ε X hinv hε hXSpec7
+  obtain ⟨Y, hYSpec, hYX, hYAux⟩ := hWeight N n C δ φ x ε X hinv hε hXSpec
   have hXY : EqOn X Y (ball 0 1) := hYX.symm
-  have hBounded5 : C.IsAdmissibleDisc x Y := prelim_valid_of_eqOn C hXY hXSpec7.1
-  have hIndep3 : diskEnergy Y = diskEnergy X := (disc_energy_eq_of_eqOn hXY).symm
-  have hCCondition : C.weightedGreenEnergy δ φ Y = C.weightedGreenEnergy δ φ X := (disc_functional_eq_of_eqOn C δ φ hXY).symm
-  have hGEvalZero : C.auxiliary_structure_of_components δ φ ε Y = C.auxiliary_structure_of_components δ φ ε X := (perturbed_functional_eq_of_eqOn C δ φ ε hXY).symm
-  obtain ⟨T₁, hT₁⟩ := hAdmissible2 N n C.toPair Y hYSpec11 hYMem3
-  obtain ⟨T₂, hT₂⟩ := hGroundFamily N n C.toPair.toCone Y hYSpec11 hYMem3
-  obtain ⟨θ, hθ, hInt2⟩ := hA (max T₁ T₂) ε hε (η / 3) hη₁
-  obtain ⟨r, hr, hUpper⟩ :=
+  have hYAdmissible : C.IsAdmissibleDisc x Y := prelim_valid_of_eqOn C hXY hXSpec.1
+  have hNormSqEq : diskEnergy Y = diskEnergy X := (disc_energy_eq_of_eqOn hXY).symm
+  have hEnergyEq : C.weightedGreenEnergy δ φ Y = C.weightedGreenEnergy δ φ X := (disc_functional_eq_of_eqOn C δ φ hXY).symm
+  have hFunctionalEq : C.auxiliary_structure_of_components δ φ ε Y = C.auxiliary_structure_of_components δ φ ε X := (perturbed_functional_eq_of_eqOn C δ φ ε hXY).symm
+  obtain ⟨T₁, hT₁⟩ := hAdmissible N n C.toPair Y hYSpec hYAux
+  obtain ⟨T₂, hT₂⟩ := hGroundFamily N n C.toPair.toCone Y hYSpec hYAux
+  obtain ⟨θ, hθ, hThetaSpec⟩ := hA (max T₁ T₂) ε hε (η / 3) hη₁
+  obtain ⟨r, hr, hRSpec⟩ :=
     exists_radius_small_log_error |projectiveMetricSq (Y 0) (deriv Y 0)| (|b| * diskEnergy Y) (min θ (η / 3)) (lt_min hθ hη₁)
-  obtain ⟨c, L, hcLarge⟩ := hT₁ r hr
-  obtain ⟨B, M, hCardLeM⟩ := hT₂ r hr
-  have hcEstimate := pair_disc_bound_mono C.toPair hcLarge (le_max_left T₁ T₂)
-  have hConeEstimate2 := cone_disc_bound_mono C.toPair.toCone hCardLeM (le_max_right T₁ T₂)
-  obtain ⟨hadm, hSumEq20, hRescale4⟩ := hb x Y hBounded5 r hr
+  obtain ⟨c, L, hCLSpec⟩ := hT₁ r hr
+  obtain ⟨B, M, hBMSpec⟩ := hT₂ r hr
+  have hMaxLeftBound := pair_disc_bound_mono C.toPair hCLSpec (le_max_left T₁ T₂)
+  have hConeEstimate2 := cone_disc_bound_mono C.toPair.toCone hBMSpec (le_max_right T₁ T₂)
+  obtain ⟨hadm, hYBound, hYSpec2⟩ := hb x Y hYAdmissible r hr
   have hENonneg : 0 ≤ diskEnergy Y := disc_energy_nonneg2 Y
-  have hMulVec2 : diskEnergy (fun z => Y (r * z)) ≤ diskEnergy Y := by
-    rw [hSumEq20]
-    exact small_ball_integral_le_disc_energy hBounded5.2.2 hr.2.le
-  have hEnergyNonneg2 : 0 ≤ diskEnergy (fun z => Y (r * z)) := disc_energy_nonneg2 _
-  have hlog : 0 ≤ -Real.log r := neg_nonneg.mpr (Real.log_nonpos hr.1.le hr.2.le)
+  have hScaledEnergyLe : diskEnergy (fun z => Y (r * z)) ≤ diskEnergy Y := by
+    rw [hYBound]
+    exact small_ball_integral_le_disc_energy hYAdmissible.2.2 hr.2.le
+  have hScaledEnergyNonneg : 0 ≤ diskEnergy (fun z => Y (r * z)) := disc_energy_nonneg2 _
+  have hNegLogNonneg : 0 ≤ -Real.log r := neg_nonneg.mpr (Real.log_nonpos hr.1.le hr.2.le)
   have h1r : 0 ≤ 1 - r ^ 2 := by nlinarith [hr.1, hr.2]
   have hcd : |C.weightedGreenEnergy δ φ Y - C.weightedGreenEnergy δ φ (fun z => Y (r * z))| ≤
       |b| * diskEnergy Y * (-Real.log r) :=
-    hRescale4.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self b) hENonneg) hlog)
-  have hDerivative : deriv (fun z => Y (r * z)) 0 = (r : ℂ) • deriv Y 0 := by
+    hYSpec2.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self b) hENonneg) hNegLogNonneg)
+  have hDerivScaled : deriv (fun z => Y (r * z)) 0 = (r : ℂ) • deriv Y 0 := by
     rw [deriv_comp_mul_left, mul_zero]
-  have hR5 : ‖(r : ℂ)‖ ^ 2 = r ^ 2 := by
+  have hNormSq : ‖(r : ℂ)‖ ^ 2 = r ^ 2 := by
     rw [Complex.norm_real, Real.norm_eq_abs, sq_abs]
   have hgr : C.auxiliary_structure_of_components δ φ ε (fun z => Y (r * z)) = r ^ 2 * projectiveMetricSq (Y 0) (deriv Y 0) -
       C.weightedGreenEnergy δ φ (fun z => Y (r * z)) - ε * diskEnergy (fun z => Y (r * z)) := by
-    simp only [MetricCone3.auxiliary_structure_of_components, hDerivative, projective_form_smul_right2, hR5, mul_zero]
-  have hYBound4 : C.auxiliary_structure_of_components δ φ ε Y = projectiveMetricSq (Y 0) (deriv Y 0) - C.weightedGreenEnergy δ φ Y - ε * diskEnergy Y := rfl
+    simp only [MetricCone3.auxiliary_structure_of_components, hDerivScaled, projective_form_smul_right2, hNormSq, mul_zero]
+  have hAuxDef : C.auxiliary_structure_of_components δ φ ε Y = projectiveMetricSq (Y 0) (deriv Y 0) - C.weightedGreenEnergy δ φ Y - ε * diskEnergy Y := rfl
   have hf1 := mul_le_mul_of_nonneg_left (le_abs_self (projectiveMetricSq (Y 0) (deriv Y 0))) h1r
   have hf2 := mul_nonneg h1r (abs_nonneg (projectiveMetricSq (Y 0) (deriv Y 0)))
   have hc1 := neg_abs_le (C.weightedGreenEnergy δ φ Y - C.weightedGreenEnergy δ φ (fun z => Y (r * z)))
-  have hcBound3 := le_abs_self (C.weightedGreenEnergy δ φ Y - C.weightedGreenEnergy δ φ (fun z => Y (r * z)))
-  have he1 := mul_le_mul_of_nonneg_left hMulVec2 hε.le
+  have hGreenDiffLeAbs := le_abs_self (C.weightedGreenEnergy δ φ Y - C.weightedGreenEnergy δ φ (fun z => Y (r * z)))
+  have he1 := mul_le_mul_of_nonneg_left hScaledEnergyLe hε.le
   have hm1 := min_le_left θ (η / 3)
-  have hHalfBound := min_le_right θ (η / 3)
-  have hMul3 := mul_nonneg (mul_nonneg (abs_nonneg b) hENonneg) hlog
-  have hApproxDist : ∀ Z, C.IsAdmissibleDisc x Z → C.auxiliary_structure_of_components δ φ ε Z ≤ C.auxiliary_structure_of_components δ φ ε (fun z => Y (r * z)) + θ := by
-    intro Z hDataZ
-    have := hXSpec7.2 Z hDataZ
+  have hMinLeEtaThird := min_le_right θ (η / 3)
+  have hProdNonneg := mul_nonneg (mul_nonneg (abs_nonneg b) hENonneg) hNegLogNonneg
+  have hScaledNearMax : ∀ Z, C.IsAdmissibleDisc x Z → C.auxiliary_structure_of_components δ φ ε Z ≤ C.auxiliary_structure_of_components δ φ ε (fun z => Y (r * z)) + θ := by
+    intro Z hZAdmissible
+    have := hXSpec.2 Z hZAdmissible
     linarith
-  have hSqrtPos := hInt2 x (fun z => Y (r * z)) c L B M v hcEstimate hConeEstimate2 hadm hV hApproxDist
+  have hScaledBound := hThetaSpec x (fun z => Y (r * z)) c L B M v hMaxLeftBound hConeEstimate2 hadm hV hScaledNearMax
   have hw : ε * (1 + diskEnergy (fun z => Y (r * z))) ≤ η / 3 / (|A| + 1) := by
-    rw [hIndep3] at hMulVec2
+    rw [hNormSqEq] at hScaledEnergyLe
     nlinarith
   have hA1 : A * (ε * (1 + diskEnergy (fun z => Y (r * z)))) ≤ |A| * (ε * (1 + diskEnergy (fun z => Y (r * z)))) :=
     mul_le_mul_of_nonneg_right (le_abs_self A) (mul_nonneg hε.le (by linarith))
   have hA2 := mul_le_mul_of_nonneg_left hw (abs_nonneg A)
-  have hAuxBound3 : |A| * (η / 3 / (|A| + 1)) ≤ η / 3 := by
+  have hAbsMulLe : |A| * (η / 3 / (|A| + 1)) ≤ η / 3 := by
     rw [mul_div_assoc', div_le_iff₀ (by positivity)]
     nlinarith [abs_nonneg A]
   have hAε : A * ε * (1 + diskEnergy (fun z => Y (r * z))) = A * (ε * (1 + diskEnergy (fun z => Y (r * z)))) := by ring

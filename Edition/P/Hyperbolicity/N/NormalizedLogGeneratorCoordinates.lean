@@ -164,7 +164,7 @@ theorem exists_common_omega_denominator : ∃ t : Y.chart2 b, t ∉ q.asIdeal �
     rw [hc, Subalgebra.coe_mul, mul_comm (s i m : K), mul_assoc]
     exact mul_mem c.2 (hsP i m)
   refine ⟨t, hTNotMem2, fun m => ?_⟩
-  have hEvalEq6 : (t : K) • v.coord m ∈ dualLatticeAt Y₀ Y g d b₀ b := by
+  have hCoordMem : (t : K) • v.coord m ∈ dualLatticeAt Y₀ Y g d b₀ b := by
     rw [mem_log_forms_iff2]
     intro w hw
     rw [operators_eq_span_normalized_nu D b] at hw
@@ -172,8 +172,8 @@ theorem exists_common_omega_denominator : ∃ t : Y.chart2 b, t ∉ q.asIdeal �
     simp only [LinearMap.smul_apply, map_sum, Subalgebra.smul_def, map_smul,
       Module.Basis.coord_apply, smul_eq_mul]
     exact sum_mem fun i _ => mul_mem (r i).2 (htP i m)
-  rw [forms_eq_span_normalized_omega D b] at hEvalEq6
-  obtain ⟨r, hr⟩ := (Submodule.mem_span_range_iff_exists_fun (Y.chart2 b)).mp hEvalEq6
+  rw [forms_eq_span_normalized_omega D b] at hCoordMem
+  obtain ⟨r, hr⟩ := (Submodule.mem_span_range_iff_exists_fun (Y.chart2 b)).mp hCoordMem
   refine ⟨r, fun m' => ?_⟩
   have := congrArg (fun f : Module.Dual K (TwistedDerivation k K) => f (v m')) hr
   simp only [LinearMap.sum_apply, Subalgebra.smul_def, LinearMap.smul_apply,

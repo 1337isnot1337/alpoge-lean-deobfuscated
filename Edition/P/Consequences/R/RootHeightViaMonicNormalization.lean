@@ -18,8 +18,8 @@ theorem root_height_le_of_coeff_bound : RootHeightBound3 := by
   intro F L _ _ _ _ _ P n b ρ hP hn hb hρ
   set Q := P * C P.leadingCoeff⁻¹ with hQ
   have hmonic : Q.Monic := monic_mul_leadingCoeff_inv hP
-  have hRoot5 : aeval ρ Q = 0 := by rw [hQ, map_mul, hρ, zero_mul]
-  have hNonneg6 : 0 ≤ b := (ht_nonneg _).trans (hb 0)
+  have hQRoot : aeval ρ Q = 0 := by rw [hQ, map_mul, hρ, zero_mul]
+  have hbNonneg : 0 ≤ b := (ht_nonneg _).trans (hb 0)
   have hcoeff (i : ℕ) : ht (Q.coeff i) ≤ 2 * b := by
     rw [hQ, coeff_mul_C]
     calc ht (P.coeff i * P.leadingCoeff⁻¹) ≤ ht (P.coeff i) + ht P.leadingCoeff⁻¹ := ht_mul_le _ _
@@ -33,8 +33,8 @@ theorem root_height_le_of_coeff_bound : RootHeightBound3 := by
           gcongr
           rw [hQ, natDegree_mul_leadingCoeff_inv _ hP]
           exact_mod_cast hn
-  have hlog : Real.log 2 ≤ 1 := (Real.log_two_lt_d9.trans (by norm_num)).le
-  calc ht ρ ≤ coefficientHeightSum Q + Real.log 2 := height_root_le_poly_height_add_log_two hmonic hRoot5
+  have hLogTwoLe : Real.log 2 ≤ 1 := (Real.log_two_lt_d9.trans (by norm_num)).le
+  calc ht ρ ≤ coefficientHeightSum Q + Real.log 2 := height_root_le_poly_height_add_log_two hmonic hQRoot
     _ ≤ 2 * (n + 1) * b + 1 := by linarith
 
 end ArithmeticResults.HomogeneousMap

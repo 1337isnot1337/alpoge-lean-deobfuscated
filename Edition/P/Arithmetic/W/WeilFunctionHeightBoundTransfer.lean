@@ -53,22 +53,22 @@ theorem bounded_fundamental_domain_modulus2 : ExistsWeilModulus := fun k _ _ V q
   rw [(B N N').2.1]
   exact le_mul_of_one_le_right pos.le (B N' N).1
 
-theorem transfer_truncated_sum_bound {α : Type} {b n factorialBoundedForms weightedDirectionalDerivative hFixPair lK2 onePlusLogAbsDiscriminant hLocPair8 : α → ℝ} {B C E ε : ℝ} (q : α → Prop)
+theorem transfer_truncated_sum_bound {α : Type} {b n kTrue dTrue totalVal lK2 onePlusLogAbsDiscriminant hLocPair8 : α → ℝ} {B C E ε : ℝ} (q : α → Prop)
     (controlled_approx_of_same_point : ∀ l f : α → ℝ, f.support.Finite → (∀ w, |l w - f w| ≤ b w) → |∑ᶠ w, l w - ∑ᶠ w, f w| ≤ B)
-    (hn : ∀ w, 0 ≤ n w) (h₀ : 0 ≤ ε) (h₁ : ε ≤ 1) (spreadPenalty : ∀ T : Finset α, (∀ w ∈ T, ¬ q w) → ∑ w ∈ T, n w ≤ C)
-    (hK : factorialBoundedForms.support.Finite ∧ ∀ w, |lK2 w - factorialBoundedForms w| ≤ b w) (hD : weightedDirectionalDerivative.support.Finite ∧ ∀ w, |onePlusLogAbsDiscriminant w - weightedDirectionalDerivative w| ≤ b w)
-    (hA : hFixPair.support.Finite ∧ ∀ w, |hLocPair8 w - hFixPair w| ≤ b w)
-    (H : ∀ T : Finset α, ∑ᶠ w, factorialBoundedForms w + ∑ᶠ w, weightedDirectionalDerivative w ≤
-      (∑ᶠ (w : α) (_ : w ∉ T), min (weightedDirectionalDerivative w) (n w)) + ∑ w ∈ T, n w + ε * ∑ᶠ w, hFixPair w + E) :
+    (hn : ∀ w, 0 ≤ n w) (h₀ : 0 ≤ ε) (h₁ : ε ≤ 1) (hFilterSum : ∀ T : Finset α, (∀ w ∈ T, ¬ q w) → ∑ w ∈ T, n w ≤ C)
+    (hK : kTrue.support.Finite ∧ ∀ w, |lK2 w - kTrue w| ≤ b w) (hD : dTrue.support.Finite ∧ ∀ w, |onePlusLogAbsDiscriminant w - dTrue w| ≤ b w)
+    (hA : totalVal.support.Finite ∧ ∀ w, |hLocPair8 w - totalVal w| ≤ b w)
+    (H : ∀ T : Finset α, ∑ᶠ w, kTrue w + ∑ᶠ w, dTrue w ≤
+      (∑ᶠ (w : α) (_ : w ∉ T), min (dTrue w) (n w)) + ∑ w ∈ T, n w + ε * ∑ᶠ w, totalVal w + E) :
     ∑ᶠ w, lK2 w + ∑ᶠ w, onePlusLogAbsDiscriminant w ≤ (∑ᶠ (w : α) (_ : q w), min (onePlusLogAbsDiscriminant w) (n w)) + ε * ∑ᶠ w, hLocPair8 w + E + (4 * B + C) := by
   classical
   have main := H (hD.1.toFinset.filter fun w => ¬ q w)
-  have target_matches : (∑ᶠ (w : α) (_ : w ∉ hD.1.toFinset.filter fun w => ¬ q w), min (weightedDirectionalDerivative w) (n w)) =
-      ∑ᶠ (w : α) (_ : q w), min (weightedDirectionalDerivative w) (n w) := finsum_congr fun w => by
-    by_cases zero : weightedDirectionalDerivative w = 0
+  have hRestrictedFinsumEq : (∑ᶠ (w : α) (_ : w ∉ hD.1.toFinset.filter fun w => ¬ q w), min (dTrue w) (n w)) =
+      ∑ᶠ (w : α) (_ : q w), min (dTrue w) (n w) := finsum_congr fun w => by
+    by_cases zero : dTrue w = 0
     · simp [zero, min_eq_left (hn w)]
     · simp [zero]
-  have count := controlled_approx_of_same_point (fun w => ∑ᶠ _ : q w, min (onePlusLogAbsDiscriminant w) (n w)) (fun w => ∑ᶠ _ : q w, min (weightedDirectionalDerivative w) (n w))
+  have count := controlled_approx_of_same_point (fun w => ∑ᶠ _ : q w, min (onePlusLogAbsDiscriminant w) (n w)) (fun w => ∑ᶠ _ : q w, min (dTrue w) (n w))
     (hD.1.subset fun w hw zero => hw (by simp [zero, min_eq_left (hn w)])) fun w => by
       by_cases hq : q w
       · simp only [hq, finsum_true]
@@ -77,10 +77,10 @@ theorem transfer_truncated_sum_bound {α : Type} {b n factorialBoundedForms weig
   have K := abs_le.1 (controlled_approx_of_same_point _ _ hK.1 hK.2)
   have D := abs_le.1 (controlled_approx_of_same_point _ _ hD.1 hD.2)
   have A := abs_le.1 (controlled_approx_of_same_point _ _ hA.1 hA.2)
-  have T := spreadPenalty (hD.1.toFinset.filter fun w => ¬ q w) fun w hw => (Finset.mem_filter.1 hw).2
-  have A' : ε * (∑ᶠ w, hFixPair w - ∑ᶠ w, hLocPair8 w) ≤ B :=
+  have T := hFilterSum (hD.1.toFinset.filter fun w => ¬ q w) fun w hw => (Finset.mem_filter.1 hw).2
+  have A' : ε * (∑ᶠ w, totalVal w - ∑ᶠ w, hLocPair8 w) ≤ B :=
     (mul_le_mul_of_nonneg_left (by linarith [A.1]) h₀).trans (mul_le_of_le_one_left (by linarith [A.1, A.2]) h₁)
-  rw [target_matches] at main
+  rw [hRestrictedFinsumEq] at main
   linarith [K.2, D.2, (abs_le.1 count).1]
 
 theorem support_neg_log_norm_finite {F ι : Type} [Field F] [NumberField F] [Finite ι] (x : ι → F) (c : IndexSet F → ι) :
@@ -110,10 +110,10 @@ theorem bound_ne_one_of_liesOver {k F : Type} [Field k] [NumberField k] [Field F
 
 theorem global_height_bound_of_local_bounds {G : ℕ → ℕ} {e : ℕ → ℕ → ℕ → ℕ} {err : ℕ → ℕ → ℕ → ℝ → ℝ} (hWeightRelation2 : AtlasCoordinateBound G)
     (bound : LogDivisorHeightBound e err) : GlobalTruncatedHeightBound G e err := by
-  intro g j k _ _ V q s 𝒜 K D A φ κ h a m σ size h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ F _ _ _ P all hAdaptedP hValOne6 hOffRange
+  intro g j k _ _ V q s 𝒜 K D A φ κ h a m σ size h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ F _ _ _ P all hPCondition hPBound hPSpec
   refine (hWeightRelation2 g k V q s 𝒜 size F P all).imp_right fun small => ?_
   refine (bound g j k V q s 𝒜 K D A φ κ h a m σ size h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ F P all).imp_right ?_
-  intro H lK2 onePlusLogAbsDiscriminant hLocPair8 S N R legendrePointEmbedding wittOrder iter_le_of_le_nine unit
+  intro H lK2 onePlusLogAbsDiscriminant hLocPair8 S N R hSCondition hNCondition hRCondition unit
   choose c hc using AtlasMainInequalityReduction.exists_isMaximizingPair2 𝒜 P ⟨0, all 0⟩
   have close {E : V.Divisor2} {f : Fin (q + 1) → V.K} {l : V.LocalHeight2} (hl : HasModulus2 𝒜 E f l (factorialPNat (G g)) N)
       (off : P.pt ∉ E.support2) : (fun w : IndexSet F => -Real.log (w.norm (P.value2 (f (c w))))).support.Finite ∧
@@ -131,7 +131,7 @@ theorem global_height_bound_of_local_bounds {G : ℕ → ℕ} {e : ℕ → ℕ �
         by_contra fun no => hT w hw fun v hWitness above => no ⟨v, hWitness, above⟩
       exact ((rational_places_facts_hold F).2.1 w R R).2.2.2 (bound_ne_one_of_liesOver above (unit v hWitness))).trans
         (AtlasMainInequalityReduction.sum_log_bound_le rational_places_facts_hold R T))
-    (close legendrePointEmbedding hAdaptedP) (close wittOrder hValOne6) (close iter_le_of_le_nine hOffRange) fun T => H c T hc
+    (close hSCondition hPCondition) (close hNCondition hPBound) (close hRCondition hPSpec) fun T => H c T hc
   have pos : (0 : ℝ) < finrank k F := Nat.cast_pos.2 finrank_pos
   have hFinrankMul : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by
     rw [← Nat.cast_mul, finrank_mul_finrank]

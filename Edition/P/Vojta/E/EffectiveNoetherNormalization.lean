@@ -135,14 +135,14 @@ private theorem integral_of_affine_line_root {F K ι : Type*} [Field F] [Field K
   refine ⟨Polynomial.C (algebraMap F A u⁻¹) * R,
     Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one ?_, ?_⟩
   · rw [Polynomial.leadingCoeff, hR, hcoeff, ← map_mul, inv_mul_cancel₀ ha, map_one]
-  · have hRealization : Polynomial.aeval t R = aeval (fun i => (w i : K) + algebraMap F K (a i) * t) Q := by
+  · have hAevalR : Polynomial.aeval t R = aeval (fun i => (w i : K) + algebraMap F K (a i) * t) Q := by
       rw [hRDef, ← AlgHom.restrictScalars_apply F, ← AlgHom.comp_apply, comp_aeval]
       refine congrArg (fun f : ι → K => aeval f Q) (funext fun i => ?_)
       simp only [AlgHom.restrictScalars_apply, map_add, map_mul, Polynomial.aeval_C,
         Polynomial.aeval_X, ← IsScalarTower.algebraMap_apply]
       rw [add_comm]
       rfl
-    rw [← Polynomial.aeval_def, map_mul, hRealization, ht, mul_zero]
+    rw [← Polynomial.aeval_def, map_mul, hAevalR, ht, mul_zero]
 
 private theorem integral_of_integral_over_adjoin {F K : Type*} [Field F] [Field K] [Algebra F K]
     (B : Subalgebra F K) {s : Set K} (hs : ∀ y ∈ s, IsIntegral B y) {x : K}
@@ -151,8 +151,8 @@ private theorem integral_of_integral_over_adjoin {F K : Type*} [Field F] [Field 
   have hle : Algebra.adjoin F s ≤ C.restrictScalars F := Algebra.adjoin_le fun y hy => hs y hy
   obtain ⟨p, hp, hpx⟩ := hx
   let ψ : Algebra.adjoin F s →+* C := (Subalgebra.inclusion hle).toRingHom
-  have hCx : IsIntegral C x := ⟨p.map ψ, hp.map ψ, by rw [Polynomial.eval₂_map]; exact hpx⟩
-  exact isIntegral_trans (R := B) (A := C) x hCx
+  have hIntegral : IsIntegral C x := ⟨p.map ψ, hp.map ψ, by rw [Polynomial.eval₂_map]; exact hpx⟩
+  exact isIntegral_trans (R := B) (A := C) x hIntegral
 
 
 private theorem aeval_aeval_sumElim_C_X {R K γ ι : Type*} [CommRing R] [CommRing K] [Algebra R K]
@@ -190,10 +190,10 @@ private theorem alg_of_size_nat_mul_sub_nat_mul {G : ℕ → ℕ} (hG : Good G) 
   have hv1 := algOfSize_mono16 (hG.self_le_apply h) hWitness
   have hint : ∀ k : ℕ, k ≤ 2 ^ G h → AlgOfSize2 (G (G h)) E.y (k : E.K) := fun k hk => by
     simpa using (hSizeBounds5 E (G h) u u hu1 hu1).2.2.2.2.2 k (by simpa using hk)
-  have hmAux := (hSizeBounds5 E _ _ _ (hint m hm) (algOfSize_mono16 (hG.self_le_apply _) hu1)).2.1
-  have hNormV := (hSizeBounds5 E _ _ _ (hint n hn) (algOfSize_mono16 (hG.self_le_apply _) hv1)).2.1
+  have hIntM := (hSizeBounds5 E _ _ _ (hint m hm) (algOfSize_mono16 (hG.self_le_apply _) hu1)).2.1
+  have hIntN := (hSizeBounds5 E _ _ _ (hint n hn) (algOfSize_mono16 (hG.self_le_apply _) hv1)).2.1
   rw [sub_eq_add_neg]
-  exact (hSizeBounds5 E _ _ _ (algOfSize_mono16 (hG.self_le_apply _) hmAux) (hSizeBounds5 E _ _ _ hNormV hNormV).2.2.1).1
+  exact (hSizeBounds5 E _ _ _ (algOfSize_mono16 (hG.self_le_apply _) hIntM) (hSizeBounds5 E _ _ _ hIntN hIntN).2.2.1).1
 
 
 private def BoundedNormalization (E : IndependentParameterField) {γ ι : Type} [Fintype ι] (c : γ → E.K) (z : ι → E.K)
@@ -225,20 +225,20 @@ private theorem bounded_normalization_by_induction {G : ℕ → ℕ} (hG : Good 
     by_cases hind : AlgebraicIndependent (gen c) z
     · exact normalization_of_independent hG E c z h _ hz.2.2 hind
     classical
-    obtain ⟨P, hPb, hP0, i0, hNatDegEq⟩ := hPolyExists3 E h γ ι c z hc hz hind
+    obtain ⟨P, hPb, hP0, i0, hPCoeff⟩ := hPolyExists3 E h γ ι c z hc hz hind
     let cc : γ → gen c := fun j => ⟨c j, IntermediateField.subset_adjoin ℚ _ ⟨j, rfl⟩⟩
     let Q : MvPolynomial ι (gen c) := aeval (Sum.elim (fun j => C (cc j)) X) P
     have hQz : ∀ R : MvPolynomial (γ ⊕ ι) ℤ,
         aeval z (aeval (Sum.elim (fun j => C (cc j)) X) R : MvPolynomial ι (gen c)) =
           aeval (Sum.elim c z) R := fun R => aeval_aeval_sumElim_C_X cc z R
-    have hQ : Q ≠ 0 := fun h0 => hNatDegEq (by
+    have hQ : Q ≠ 0 := fun h0 => hPCoeff (by
       rw [← hQz, specialise_pderiv_inr]
       simp [Q, h0])
-    obtain ⟨a, hDep2, ha⟩ := exists_bounded_top_component_ne_zero hQ
+    obtain ⟨a, hAMem, ha⟩ := exists_bounded_top_component_ne_zero hQ
     have hDegree27 : Q.totalDegree ≤ G h := (totalDegree_aeval_sumElim_le cc P).trans hPb.1
     have hb : ∀ i, a i + 1 ≤ 2 ^ G h := fun i =>
-      (Nat.succ_le_succ ((hDep2 i).trans hDegree27)).trans Nat.lt_two_pow_self
-    have hNonneg6 : ((a i0 + 1 : ℕ) : E.K) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _)
+      (Nat.succ_le_succ ((hAMem i).trans hDegree27)).trans Nat.lt_two_pow_self
+    have hCastNe : ((a i0 + 1 : ℕ) : E.K) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _)
     let z' : {i // i ≠ i0} → E.K := fun i =>
       ((a i0 + 1 : ℕ) : E.K) * z i - ((a i + 1 : ℕ) : E.K) * z i0
     let A := Algebra.adjoin (gen c) (Set.range z')
@@ -259,19 +259,19 @@ private theorem bounded_normalization_by_induction {G : ℕ → ℕ} (hG : Good 
     have ht : IsIntegral A t :=
       integral_of_affine_line_root A Q w (fun i => ((a i + 1 : ℕ) : gen c)) t
         (by simpa using ha) (by simp_rw [hw]; rw [hQz]; exact hP0)
-    have hAnalyticAux : ∀ i, IsIntegral A (z i) := fun i => by
+    have hZIntegral : ∀ i, IsIntegral A (z i) := fun i => by
       rw [← hw i]
       exact (isIntegral_of_mem_subalgebra (w i).2).add ((isIntegral_of_mem_subalgebra (A.algebraMap_mem _)).mul ht)
     have hcard : Fintype.card {i // i ≠ i0} ≤ n :=
       Nat.lt_succ_iff.mp
         ((Fintype.card_subtype_lt (p := fun i => i ≠ i0) (x := i0) (by simp)).trans_le hn)
     have hmono := hG.self_le_iterate3 5 h
-    obtain ⟨r, f, hr, hGenerates4, hsize, hFormBound4, hint⟩ := ih _ z' (G^[5] h) hcard
+    obtain ⟨r, f, hr, hGenerates4, hsize, hfProp, hint⟩ := ih _ z' (G^[5] h) hcard
       ⟨hc.1.trans hmono, hc.2.1.trans hmono, fun l => algOfSize_mono16 hmono (hc.2.2 l)⟩
       ⟨hz.1.trans hmono, (Fintype.card_subtype_le _).trans (hz.2.1.trans hmono),
         fun i => alg_of_size_nat_mul_sub_nat_mul hG hSizeBounds5 E (hz.2.2 i) (hz.2.2 i0) (hb i0) (hb i)⟩
-    refine ⟨r, f, hr.trans (Fintype.card_subtype_le _), fun k => ?_, fun k => ?_, hFormBound4,
-      fun i => integral_of_integral_over_adjoin _ ?_ (hAnalyticAux i)⟩
+    refine ⟨r, f, hr.trans (Fintype.card_subtype_le _), fun k => ?_, fun k => ?_, hfProp,
+      fun i => integral_of_integral_over_adjoin _ ?_ (hZIntegral i)⟩
     · refine Submodule.span_le.mpr (Set.range_subset_iff.mpr fun i => ?_) (hGenerates4 k)
       simp only [z', ← nsmul_eq_mul]
       exact sub_mem (nsmul_mem (Submodule.subset_span (Set.mem_range_self _)) _)
@@ -283,8 +283,8 @@ private theorem bounded_normalization_by_induction {G : ℕ → ℕ} (hG : Good 
 
 
 theorem Size2.effective_noether_normalization : Size2.NormalizationOfRelativeRelation := by
-  intro G G' hIndexJ hSizeBounds5 hPolyExists3 E g γ ι _ _ c z hc hz
-  have hG := hIndexJ.1
+  intro G G' hGSpec hSizeBounds5 hPolyExists3 E g γ ι _ _ c z hc hz
+  have hG := hGSpec.1
   obtain ⟨r, f, hr, hGenerates4, hsize, hind, hint⟩ :=
     bounded_normalization_by_induction hG hSizeBounds5 hPolyExists3 E c (Fintype.card ι) ι z g le_rfl hc hz
   choose ℓ hℓ using fun k => (Submodule.mem_span_range_iff_exists_fun ℤ).mp (hGenerates4 k)
@@ -298,7 +298,7 @@ theorem Size2.effective_noether_normalization : Size2.NormalizationOfRelativeRel
       _ ≤ G g := hG.2 g
       _ ≤ G^[99] g := hG.iterate_le_iterate3 (by norm_num : 1 ≤ 99) g
   have hbound : G^[5 * Fintype.card ι] g ≤ G' g :=
-    (hG.iterate_le_iterate3 h5 g).trans (by simpa [jump2] using hIndexJ.2 g)
+    (hG.iterate_le_iterate3 h5 g).trans (by simpa [jump2] using hGSpec.2 g)
   have hg : g ≤ G' g := (hG.self_le_iterate3 _ g).trans hbound
   subst hf
   refine ⟨r, ℓ, ⟨hc.1.trans hg, ?_, fun k => algOfSize_mono16 hbound (hsize k)⟩, hind, hint⟩

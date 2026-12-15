@@ -96,30 +96,30 @@ theorem local_theta_system_of_fractions {A : Set (Fin g → ℂ)} {τ : (Fin g �
   refine ⟨fun x => ?_, fun W q h => ⟨h.1, h.2.1, h.2.2.1⟩, fun W q W' q' h h' =>
     h.2.2.2.2 _ Set.inter_subset_left (h.1.inter h'.1) q' (h'.2.1.mono Set.inter_subset_right)
       fun z hz => h'.2.2.2.1 z hz.2, fun l hl W q ⟨h1, h2, h3, h4, h5⟩ => ?_⟩
-  · obtain ⟨V, b, p, v1, v2, b1, p1, b2, first_index_card_le_two_pow_T⟩ := hl x
-    obtain ⟨W, q, p', hMem115, two_mul_dist_le_of_geodesics, hMul7, hHomogeneous15, hUnitNe2, hDeltaLe4, fourCoordinateTensor⟩ := exists_local_minimal_denominator v1 v2 p1 b1 (b2 x v2)
+  · obtain ⟨V, b, p, v1, v2, hScaled, p1, hTagCap, hRest⟩ := hl x
+    obtain ⟨W, q, p', hMem115, hGeodesic, hTernary, hHomogeneous15, hUnitNe2, hEvalNeg, hTensor⟩ := exists_local_minimal_denominator v1 v2 p1 hScaled (hTagCap x v2)
     have key : ∀ z ∈ W, b z ≠ 0 → p' z = τ z * q z := fun z hz h =>
-      mul_right_cancel₀ h (by rw [← hDeltaLe4 z hz, (first_index_card_le_two_pow_T z (hMul7 hz) h).2]; ring)
-    obtain ⟨c₀, -, c2⟩ := fourCoordinateTensor W subset_rfl hMem115 b p (b1.mono hMul7) (p1.mono hMul7) fun _ _ => rfl
-    refine ⟨W, fun z => ![q z, p' z], two_mul_dist_le_of_geodesics, hMem115, differentiableOn_pi.2 fun i => by
+      mul_right_cancel₀ h (by rw [← hEvalNeg z hz, (hRest z (hTernary hz) h).2]; ring)
+    obtain ⟨c₀, -, c2⟩ := hTensor W subset_rfl hMem115 b p (hScaled.mono hTernary) (p1.mono hTernary) fun _ _ => rfl
+    refine ⟨W, fun z => ![q z, p' z], hGeodesic, hMem115, differentiableOn_pi.2 fun i => by
       fin_cases i; exacts [hHomogeneous15, hUnitNe2], fun z hz => ?_, fun z hz hz' => ?_, fun W₂ s o a a1 a2 => ?_⟩
-    · refine ((b2 z (hMul7 hz)).and_eventually (hMem115.mem_nhds hz)).mono fun y hy e => hy.1 ?_
+    · refine ((hTagCap z (hTernary hz)).and_eventually (hMem115.mem_nhds hz)).mono fun y hy e => hy.1 ?_
       rw [c2 y hy.2, show q y = 0 from congrFun e 0, mul_zero]
     · exact eq_on_of_eq_where_ne_zero (hMem115.inter hA) (hUnitNe2.mono Set.inter_subset_left) ((hτ.mono Set.inter_subset_right).mul
-        (hHomogeneous15.mono Set.inter_subset_left)) (fun z hz => b2 z (hMul7 hz.1)) (fun z hz => key z hz.1) z
+        (hHomogeneous15.mono Set.inter_subset_left)) (fun z hz => hTagCap z (hTernary hz.1)) (fun z hz => key z hz.1) z
         ⟨hz, hz'⟩
     · have a0 := differentiableOn_pi.1 a1
-      have s' := s.trans hMul7
-      obtain ⟨c, c1, c2⟩ := fourCoordinateTensor W₂ s o (a · 0) (a · 1) (a0 0) (a0 1)
-        (eq_on_of_eq_where_ne_zero o ((p1.mono s').mul (a0 0)) ((a0 1).mul (b1.mono s')) (fun z hz => b2 z (s' hz))
+      have s' := s.trans hTernary
+      obtain ⟨c, c1, c2⟩ := hTensor W₂ s o (a · 0) (a · 1) (a0 0) (a0 1)
+        (eq_on_of_eq_where_ne_zero o ((p1.mono s').mul (a0 0)) ((a0 1).mul (hScaled.mono s')) (fun z hz => hTagCap z (s' hz))
           fun z hz h => by
-            rw [a2 z hz (first_index_card_le_two_pow_T z (s' hz) h).1, (first_index_card_le_two_pow_T z (s' hz) h).2]
+            rw [a2 z hz (hRest z (s' hz) h).1, (hRest z (s' hz) h).2]
             ring)
       refine ⟨c, c1, fun z hz => funext fun i => ?_⟩
       fin_cases i
       · exact c2 z hz
-      · exact eq_on_of_eq_where_ne_zero o (a0 1) (c1.mul (hUnitNe2.mono s)) (fun z hz => b2 z (s' hz)) (fun z hz h => by
-          rw [a2 z hz (first_index_card_le_two_pow_T z (s' hz) h).1, Pi.mul_apply, key z (s hz) h, c2 z hz]
+      · exact eq_on_of_eq_where_ne_zero o (a0 1) (c1.mul (hUnitNe2.mono s)) (fun z hz => hTagCap z (s' hz)) (fun z hz h => by
+          rw [a2 z hz (hRest z (s' hz) h).1, Pi.mul_apply, key z (s hz) h, c2 z hz]
           ring) z hz
   · have d : ∀ l : Fin g → ℂ, Differentiable ℂ (· + l) := fun l => by fun_prop
     refine ⟨h1.preimage (d l).continuous, h2.comp (d l).differentiableOn fun _ h => h,
@@ -150,16 +150,16 @@ theorem exists_hermitian_kernel_const {A : Set (Fin g → ℂ)} {τ : (Fin g →
     obtain ⟨c, c0, hc⟩ := h2 W q r y hy.2
     rw [hc]
     exact smul_ne_zero c0 hy.1
-  obtain ⟨p1, p2, hStep16⟩ := h1.scaled_adjoint_product_nonneg k fun c => by simp [c] at f
+  obtain ⟨p1, p2, hSpec⟩ := h1.scaled_adjoint_product_nonneg k fun c => by simp [c] at f
   refine ⟨H, p1, p2, fun v hWitness h0 => ?_⟩
   have c : ContinuousAt (· + v) (0 : Fin g → ℂ) := by fun_prop
   have m : A ∈ 𝓝 (0 + v) := hA.mem_nhds (by rwa [zero_add])
   have := tendsto_nhds_unique_of_frequently_eq
     (ContinuousAt.comp (f := (· + v)) (hτ.continuousOn.continuousAt m) c)
     (hτ.continuousOn.continuousAt (hA.mem_nhds h₀))
-    (((f.and_eventually (hA.mem_nhds h₀)).and_eventually (c m)).mono fun y ⟨⟨hRel25, y2⟩, hCubeAux⟩ => by
-      have a := e _ hCubeAux
-      rw [hStep16 v h0, e y y2] at a
+    (((f.and_eventually (hA.mem_nhds h₀)).and_eventually (c m)).mono fun y ⟨⟨hRel25, y2⟩, hY3⟩ => by
+      have a := e _ hY3
+      rw [hSpec v h0, e y y2] at a
       refine (mul_right_cancel₀ (fun z => hRel25 (funext fun i => ?_)) a).symm
       fin_cases i
       · exact z
@@ -175,9 +175,9 @@ theorem holomorphic_of_normalized_exponential {i : M →+* ℂ} {U : B.X.left.Op
     (local_theta_system_of_fractions (Λ := u.ker) o (hu.holomorphic U (t a)).2 (fun l hl z => by
       have : u (z + l) = u z := by rw [map_add, show u l = 0 from hl, add_zero]
       simp only [Set.mem_ofPred_eq, this, and_self]) (exists_local_section_fraction hu a)) k
-  have hOrderAux : (∑ a, H a).PosSemidef := posSemidef_sum _ fun a _ => h1 a
-  refine ⟨∑ a, H a, posDef_iff_dotProduct_mulVec.2 ⟨hOrderAux.isHermitian, fun v hWitness =>
-    (hOrderAux.dotProduct_mulVec_nonneg v).lt_of_ne' fun c => hWitness ?_⟩, fun l hl l' hl' => ?_⟩
+  have hPSD : (∑ a, H a).PosSemidef := posSemidef_sum _ fun a _ => h1 a
+  refine ⟨∑ a, H a, posDef_iff_dotProduct_mulVec.2 ⟨hPSD.isHermitian, fun v hWitness =>
+    (hPSD.dotProduct_mulVec_nonneg v).lt_of_ne' fun c => hWitness ?_⟩, fun l hl l' hl' => ?_⟩
   · rw [sum_mulVec, dotProduct_sum, Finset.sum_eq_zero_iff_of_nonneg
       fun a _ => (h1 a).dotProduct_mulVec_nonneg v] at c
     have d : HasDerivAt (fun s : ℂ => s • v) v 0 := by simpa using (hasDerivAt_id (0 : ℂ)).smul_const v

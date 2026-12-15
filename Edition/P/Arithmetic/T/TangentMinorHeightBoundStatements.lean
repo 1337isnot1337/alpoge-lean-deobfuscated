@@ -14,10 +14,10 @@ open MvPolynomial Module Height AmpleCotangent2.TangentHeightLowerBound
 def LocalTangentDeterminantBound : Prop :=
   ∀ (F ι τ : Type) [Field F] [CharZero F] [Fintype τ] (v : AbsoluteValue F ℝ) (n : ℕ) (Λ : Set τ)
     (ρ : ι → MvPolynomial τ F) (s : LogTangentForms F Λ) (z : τ → F) (q : ℕ) (y : Fin q → τ → F) (b₀ : τ) (a N₀ : ℕ)
-    (selectionMatrix : HomogeneousExponent2 q (N₀ + a * s.m) → (Fin a → Fin s.N) × (Fin N₀ → τ × τ)), 0 < q → Fintype.card τ ≤ n →
+    (indexMap19 : HomogeneousExponent2 q (N₀ + a * s.m) → (Fin a → Fin s.N) × (Fin N₀ → τ × τ)), 0 < q → Fintype.card τ ≤ n →
     s.m ≤ n → s.W ≤ n → (∀ l ∈ Λ, z l ≠ 0) → s.AdmissibleAt ρ z → (∀ j, IsTangentVector ρ z (y j)) →
     LinearIndependent F (Fin.cons z y : Fin (q + 1) → τ → F) → z b₀ ≠ 0 →
-    let Δ := (homogeneousCoeffMatrix fun k => formProduct (tangentFormPolynomial s z y b₀) (tangentWedgeForm z y) (selectionMatrix k).1 (selectionMatrix k).2).det
+    let Δ := (homogeneousCoeffMatrix fun k => formProduct (tangentFormPolynomial s z y b₀) (tangentWedgeForm z y) (indexMap19 k).1 (indexMap19 k).2).det
     let R := Fintype.card (HomogeneousExponent2 q (N₀ + a * s.m))
     let N := N₀ + a * s.m
     let S := ⨆ p : Σ i, (s.σ i).support, v ((s.σ p.1).coeff p.2)

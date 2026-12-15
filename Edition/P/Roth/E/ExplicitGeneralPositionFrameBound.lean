@@ -42,7 +42,7 @@ private theorem frame_error_le_constant_mul {n q : ℕ} (hn : 1 ≤ n) (hnq : n 
   have hLogMulLe : Real.log ((n : ℝ) * n.factorial) ≤ F := by
     have := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < (n : ℝ) * n.factorial)
     linarith
-  have hLogProdQ : 0 ≤ Real.log ((n : ℝ) * n.factorial) := Real.log_nonneg (one_le_mul_of_one_le_of_one_le hn1 hOneLeFact)
+  have hLogNonneg2 : 0 ≤ Real.log ((n : ℝ) * n.factorial) := Real.log_nonneg (one_le_mul_of_one_le_of_one_le hn1 hOneLeFact)
   have hLogFactLe : Real.log n.factorial ≤ F := by
     have := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < n.factorial)
     linarith
@@ -52,7 +52,7 @@ private theorem frame_error_le_constant_mul {n q : ℕ} (hn : 1 ≤ n) (hnq : n 
   have hqLeSq : (q : ℝ) ≤ (q : ℝ) ^ 2 := by nlinarith
   have hqhNonneg : 0 ≤ (q : ℝ) * h := mul_nonneg (by linarith) hh
   have hQq : (q : ℝ) ≤ Q * (q : ℝ) ^ 2 := by nlinarith
-  have hT1 : ((n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1)) * (q * h) ≤ F * (Q * (q : ℝ) ^ 2) * h := by
+  have hCoeffBound : ((n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1)) * (q * h) ≤ F * (Q * (q : ℝ) ^ 2) * h := by
     have ha : (n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1) ≤ q * ((n : ℝ) + 1) := by rw [hm]; nlinarith
     have hnSuccLeFQ : (n : ℝ) + 1 ≤ F * Q := by nlinarith
     calc _ ≤ (q * ((n : ℝ) + 1)) * (q * h) := mul_le_mul_of_nonneg_right ha hqhNonneg
@@ -60,7 +60,7 @@ private theorem frame_error_le_constant_mul {n q : ℕ} (hn : 1 ≤ n) (hnq : n 
       _ ≤ (F * Q) * ((q : ℝ) ^ 2 * h) := mul_le_mul_of_nonneg_right hnSuccLeFQ (mul_nonneg (sq_nonneg _) hh)
       _ = F * (Q * (q : ℝ) ^ 2) * h := by ring
   have hLogTermLe : ((q - n : ℕ) : ℝ) * Real.log ((n : ℝ) * n.factorial) ≤ F * (Q * (q : ℝ) ^ 2) := by
-    calc _ ≤ (q : ℝ) * F := mul_le_mul hSubLeQ hLogMulLe hLogProdQ (by linarith)
+    calc _ ≤ (q : ℝ) * F := mul_le_mul hSubLeQ hLogMulLe hLogNonneg2 (by linarith)
       _ = F * q := by ring
       _ ≤ F * (Q * (q : ℝ) ^ 2) := mul_le_mul_of_nonneg_left hQq hF0
   have hPowTermLe : ((q - n : ℕ) : ℝ) * ((q : ℝ) ^ n * (Real.log n.factorial + n * (q * h))) ≤
@@ -85,7 +85,7 @@ theorem general_position_frame_inequality : GeneralPositionFrameInequality frame
   have hLNe : ∀ j, L j ≠ 0 := fun j h => hxNe j (by rw [h, zero_dotProduct])
   have hSumMultEqFinrank : ∑ w : InfinitePlace K, (w.mult : ℝ) = (Module.finrank ℚ K : ℝ) := by
     exact_mod_cast InfinitePlace.sum_mult_eq
-  have hDetAux4 : ∀ s : Fin n → Fin q, Function.Injective s → (Matrix.of fun i j => L (s i) j).det ≠ 0 := by
+  have hDetNe : ∀ s : Fin n → Fin q, Function.Injective s → (Matrix.of fun i j => L (s i) j).det ≠ 0 := by
     intro s hs
     have h : IsUnit (Matrix.of fun i j => L (s i) j) :=
       Matrix.linearIndependent_rows_iff_isUnit.mp (hgen s hs)
@@ -154,13 +154,13 @@ theorem general_position_frame_inequality : GeneralPositionFrameInequality frame
     apply hWitness
     show min _ _ = 0
     rw [hLogSumZero v fun h' => h (Finset.mem_coe.mpr h'), min_eq_right (hLogNonneg v)]
-  have hLogTLe : Real.log (placesNormProduct T) = ∑ v ∈ T, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) := by
+  have hLogNorm : Real.log (placesNormProduct T) = ∑ v ∈ T, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) := by
     unfold placesNormProduct
     exact Real.log_prod fun v _ => Nat.cast_ne_zero.mpr (Ideal.absNorm_eq_zero_iff.not.mpr v.maximalIdeal.ne_bot)
   have hSumEq : ∑ v ∈ U, ∑ j : Fin q, Real.log (finiteNorm2 v x * finiteNorm2 v (L j) / v (L j ⬝ᵥ x)) =
       ∑ v ∈ T, ∑ j : Fin q, Real.log (finiteNorm2 v x * finiteNorm2 v (L j) / v (L j ⬝ᵥ x)) +
         (truncatedCountingSum L x * (Module.finrank ℚ K : ℝ) - (n.choose 2 : ℝ) * Real.log (placesNormProduct T)) := by
-    rw [hHeightEq, hLogTLe, Finset.mul_sum]
+    rw [hHeightEq, hLogNorm, Finset.mul_sum]
     have h1 := Finset.sum_filter_add_sum_filter_not U (fun v =>
       (n.choose 2 : ℝ) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) <
         ∑ j : Fin q, Real.log (finiteNorm2 v x * finiteNorm2 v (L j) / v (L j ⬝ᵥ x)))
@@ -203,7 +203,7 @@ theorem general_position_frame_inequality : GeneralPositionFrameInequality frame
             Real.log (w (Matrix.of fun i j => L (archIndex w i) j).det)) := fun w =>
     abv_sum_le2 w.1 (fun m => (m : ℝ)) (fun m => Nat.cast_nonneg m)
       (fun t f B hB h => infinite_place_sum_le_card_mul w t f B hB h) hn L x hx hxNe (archIndex w) (hInfiniteMem w) (hInfiniteSpec w)
-      (InfinitePlace.pos_iff.mpr (hDetAux4 _ (hInfiniteMem w)))
+      (InfinitePlace.pos_iff.mpr (hDetNe _ (hInfiniteMem w)))
       (mul_pos (Nat.cast_pos.mpr hn) (Nat.cast_pos.mpr (Nat.factorial_pos n)))
   have hFinSumLe : ∀ v : FinitePlace K,
       ∑ j, Real.log (finiteNorm2 v x * finiteNorm2 v (L j) / v (L j ⬝ᵥ x)) ≤
@@ -213,7 +213,7 @@ theorem general_position_frame_inequality : GeneralPositionFrameInequality frame
             Real.log (v (Matrix.of fun i j => L (finiteIndex3 v i) j).det)) := fun v =>
     abv_sum_le2 v.1 (fun _ => (1 : ℝ)) (fun _ => zero_le_one)
       (fun t f B hB h => finite_place_sum_le_one_mul v t f B hB h) hn L x hx hxNe (finiteIndex3 v) (hFiniteMem v) (hFiniteSpec v)
-      (FinitePlace.pos_iff.mpr (hDetAux4 _ (hFiniteMem v))) (mul_pos one_pos one_pos)
+      (FinitePlace.pos_iff.mpr (hDetNe _ (hFiniteMem v))) (mul_pos one_pos one_pos)
   have hLogHeightEq : Real.log (relativeMultiplicativeHeight x) = ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w x) +
       ∑ v ∈ U, Real.log (finiteNorm2 v x) := log_relative_height_eq_sum_log_norms x U (hInfNormPos x hx) (hFinNormPos x hx) hxU
   have hG : ∀ j, Real.log (relativeMultiplicativeHeight x) ≤
@@ -314,15 +314,15 @@ theorem general_position_frame_inequality : GeneralPositionFrameInequality frame
           rw [Finset.sum_congr rfl fun w _ => e w, Finset.sum_add_distrib, Finset.sum_add_distrib,
             ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum, hSumMultEqFinrank]
           ring
-  have hSumLog : ∑ v ∈ T, (((n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1)) * Real.log (max 1 (⨆ j, finiteNorm2 v (L j))) +
+  have hSumBound : ∑ v ∈ T, (((n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1)) * Real.log (max 1 (⨆ j, finiteNorm2 v (L j))) +
           ((q - n : ℕ) : ℝ) * (Real.log ((1 : ℝ) * 1) - Real.log (v (Matrix.of fun i j => L (finiteIndex3 v i) j).det))) ≤
       ((n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1)) * ∑ v ∈ U, Real.log (max 1 (⨆ j, finiteNorm2 v (L j))) +
         ((q - n : ℕ) : ℝ) * ∑ v ∈ U, ∑ s : Fin n → Fin q, Real.posLog (v (Matrix.of fun i j => L (s i) j).det)⁻¹ := by
-    have hLogOneMulOne : Real.log ((1 : ℝ) * 1) = 0 := by norm_num
+    have hLogOne : Real.log ((1 : ℝ) * 1) = 0 := by norm_num
     calc _ ≤ ∑ v ∈ T, (((n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1)) * Real.log (max 1 (⨆ j, finiteNorm2 v (L j))) +
           ((q - n : ℕ) : ℝ) * ∑ s : Fin n → Fin q, Real.posLog (v (Matrix.of fun i j => L (s i) j).det)⁻¹) :=
           Finset.sum_le_sum fun v _ => by
-            rw [hLogOneMulOne]; linarith [mul_le_mul_of_nonneg_left (hDF v) hSubNonneg]
+            rw [hLogOne]; linarith [mul_le_mul_of_nonneg_left (hDF v) hSubNonneg]
       _ ≤ ∑ v ∈ U, (((n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1)) * Real.log (max 1 (⨆ j, finiteNorm2 v (L j))) +
           ((q - n : ℕ) : ℝ) * ∑ s : Fin n → Fin q, Real.posLog (v (Matrix.of fun i j => L (s i) j).det)⁻¹) := by
           refine Finset.sum_le_sum_of_subset_of_nonneg (by rw [hT]; exact Finset.filter_subset _ _) fun v _ _ => ?_
@@ -379,7 +379,7 @@ theorem general_position_frame_inequality : GeneralPositionFrameInequality frame
         ∑ v ∈ T, ∑ i, Real.log (finiteNorm2 v x / v (L (finiteIndex3 v i) ⬝ᵥ x))) +
       truncatedCountingSum L x * (Module.finrank ℚ K : ℝ) - (n.choose 2 : ℝ) * Real.log (placesNormProduct T) +
       (frameInequalityConstant n q : ℝ) * hhNonneg2 L * (Module.finrank ℚ K : ℝ) := by
-    linarith [hA, hSumEq, hI2, hTSumLe, hInfBound, hSumLog, h1, h2, h3, h4]
+    linarith [hA, hSumEq, hI2, hTSumLe, hInfBound, hSumBound, h1, h2, h3, h4]
   have hFinrankMul : (Module.finrank ℚ K : ℝ) * (Module.finrank ℚ K : ℝ)⁻¹ = 1 := mul_inv_cancel₀ hFinrankPos.ne'
   show (q : ℝ) * (Real.log (relativeMultiplicativeHeight x) / (Module.finrank ℚ K : ℝ)) ≤
     ((∑ w : InfinitePlace K, ∑ i, (w.mult : ℝ) * Real.log (infiniteNorm2 w x / w (L (archIndex w i) ⬝ᵥ x))) +

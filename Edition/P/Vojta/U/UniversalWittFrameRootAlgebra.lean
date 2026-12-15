@@ -10,7 +10,7 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses.SimpleRootToPowerBasisExpansion
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.WittConstruction
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Lifts3
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
@@ -172,7 +172,7 @@ theorem exists_witt_point_lifting_universal_root {I : Ideal (MvPolynomial γ ℤ
     have := map_evalParamsVars3 WittVector.constantCoeff (liftedParams 𝓜 c) (universalWittVars 𝓜 c) f
     rw [constant_coeff_comp_lifted_params, constant_coeff_comp_universal_witt_vars] at this
     exact this
-  obtain ⟨Θ, hΘ, hThetaProp⟩ := WittConstruction.WittHenselLemma.wittHensel_holds p (UniversalRootRing 𝓜 c) 1
+  obtain ⟨Θ, hΘ, hThetaProp⟩ := Lifts3.WittHenselLemma.wittHensel_holds p (UniversalRootRing 𝓜 c) 1
     (𝓜.W.map (evalParamsVars (liftedParams 𝓜 c) (universalWittVars 𝓜 c)))
     (WittVector.teichmuller p (AdjoinRoot.root (localizedModelPolynomial 𝓜 c))) one_pos
     (by
@@ -200,7 +200,7 @@ theorem exists_witt_point_lifting_universal_root {I : Ideal (MvPolynomial γ ℤ
 theorem exists_specialization_of_is_point {S : Type} [CommRing S] [Algebra (PrimeFieldClosure p) S]
     {T : Fin s → WittVector p S}
     {Θ : WittVector p S} {v : Φ → WittVector p S}
-    (hPoint4 : IsPoint2 𝓜 (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)) T Θ v) :
+    (hFactorNetwork : IsPoint2 𝓜 (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)) T Θ v) :
     ∃ φ : UniversalRootRing 𝓜 c →+* S,
       (∀ q, φ (toUniversalRootRing2 𝓜 c q) = eval₂ (algebraMap (PrimeFieldClosure p) S) (fun index5 => (T index5.1).coeff index5.2) q) ∧
         φ (AdjoinRoot.root (localizedModelPolynomial 𝓜 c)) = Θ.coeff 0 := by
@@ -212,14 +212,14 @@ theorem exists_specialization_of_is_point {S : Type} [CommRing S] [Algebra (Prim
     funext i; simp [β₀, residueVars]
   have hBetaIsUnit : IsUnit (β₀ (residueDenominator3 𝓜 c)) := by
     rw [residueDenominator3, map_evalParamsVars3, hBetaCompC, hBetaCompT, ← map_evalParamsVars3]
-    exact hPoint4.1.map _
+    exact hFactorNetwork.1.map _
   let μ : LocalizedWittVariableRing 𝓜 c →+* S := IsLocalization.Away.lift (residueDenominator3 𝓜 c) hBetaIsUnit
   have hμ : μ.comp (algebraMap (WittVariableRing p s) (LocalizedWittVariableRing 𝓜 c)) = β₀ :=
     IsLocalization.Away.lift_comp _ hBetaIsUnit
   have hEvalZero23 : (localizedModelPolynomial 𝓜 c).eval₂ μ (Θ.coeff 0) = 0 := by
     rw [eval_localized_poly_eq_eval_coeff_poly, hμ, hBetaCompC, hBetaCompT]
     have := map_evalCoeffPoly4 WittVector.constantCoeff cS T Θ 𝓜.W
-    rw [hPoint4.2.1, map_zero] at this
+    rw [hFactorNetwork.2.1, map_zero] at this
     exact this.symm
   refine ⟨AdjoinRoot.lift μ (Θ.coeff 0) hEvalZero23, fun q => ?_, AdjoinRoot.lift_root hEvalZero23⟩
   simp only [toUniversalRootRing2, RingHom.comp_apply, AdjoinRoot.lift_of]

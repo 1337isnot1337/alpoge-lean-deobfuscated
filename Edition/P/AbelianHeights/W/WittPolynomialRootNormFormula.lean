@@ -59,32 +59,32 @@ private theorem exists_injective_witt_roots (p : ℕ) [Fact p.Prime] (S : Type) 
       Function.Injective (fun σ => (ρ σ).coeff 0) := by
   classical
   set φ : WittVector p S →+* S := WittVector.constantCoeff
-  set finalCost := c.map φ with hcb
-  have hNatDegree : finalCost.natDegree = d := by rw [hcb, hc.natDegree_map, hd]
-  have hcard : finalCost.roots.toFinset.card = d := by
+  set cMapped := c.map φ with hcb
+  have hNatDegree : cMapped.natDegree = d := by rw [hcb, hc.natDegree_map, hd]
+  have hcard : cMapped.roots.toFinset.card = d := by
     rw [Multiset.toFinset_card_of_nodup (nodup_roots hsep), IsAlgClosed.card_roots_eq_natDegree,
       hNatDegree]
-  let e := finalCost.roots.toFinset.equivFinOfCardEq hcard
+  let e := cMapped.roots.toFinset.equivFinOfCardEq hcard
   let r : Fin d → S := fun σ => (e.symm σ : S)
-  have hr : ∀ σ, finalCost.eval (r σ) = 0 := fun σ => by
+  have hr : ∀ σ, cMapped.eval (r σ) = 0 := fun σ => by
     have hmem := (e.symm σ).2
     rw [Multiset.mem_toFinset, mem_roots (hc.map φ).ne_zero] at hmem
     exact hmem
-  have hrProp : Function.Injective r := fun a b hab => e.symm.injective (Subtype.ext hab)
+  have hrInj : Function.Injective r := fun a b hab => e.symm.injective (Subtype.ext hab)
   have hlift : ∀ σ, ∃ a : WittVector p S, c.eval a = 0 ∧ φ a = r σ := by
     intro σ
     obtain ⟨a₀, ha₀⟩ := WittVector.constantCoeff_surjective p (r σ)
-    have hRealization : φ (c.eval a₀) = finalCost.eval (r σ) := by
+    have hEvalMap : φ (c.eval a₀) = cMapped.eval (r σ) := by
       rw [hcb, eval_map, ← ha₀, eval₂_at_apply]
-    have hDerivative : φ ((derivative c).eval a₀) = (derivative finalCost).eval (r σ) := by
+    have hDerivEvalMap : φ ((derivative c).eval a₀) = (derivative cMapped).eval (r σ) := by
       rw [hcb, derivative_map, eval_map, ← ha₀, eval₂_at_apply]
     have hI : c.eval a₀ ∈ Ideal.span {(p : WittVector p S)} := by
       rw [← WittVector.ker_constantCoeff, RingHom.mem_ker]
-      exact hRealization.trans (hr σ)
+      exact hEvalMap.trans (hr σ)
     have hunit : IsUnit ((derivative c).eval a₀) := by
       apply WittVector.isUnit_of_coeff_zero_ne_zero
       change φ _ ≠ 0
-      rw [hDerivative]
+      rw [hDerivEvalMap]
       have := hsep.aeval_derivative_ne_zero (x := r σ) (by rw [coe_aeval_eq_eval]; exact hr σ)
       rwa [coe_aeval_eq_eval] at this
     obtain ⟨a, ha, hsub⟩ := HenselianRing.is_henselian (I := Ideal.span {(p : WittVector p S)})
@@ -93,7 +93,7 @@ private theorem exists_injective_witt_roots (p : ℕ) [Fact p.Prime] (S : Type) 
     rw [← WittVector.ker_constantCoeff, RingHom.mem_ker, map_sub, sub_eq_zero] at hsub
     exact hsub.trans ha₀
   choose ρ hρ hTransformEq7 using hlift
-  refine ⟨ρ, hρ, fun a b hab => hrProp ?_⟩
+  refine ⟨ρ, hρ, fun a b hab => hrInj ?_⟩
   have : φ (ρ a) = φ (ρ b) := hab
   rwa [hTransformEq7, hTransformEq7] at this
 

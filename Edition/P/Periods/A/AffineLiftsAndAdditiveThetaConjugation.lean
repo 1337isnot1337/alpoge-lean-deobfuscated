@@ -19,7 +19,7 @@ theorem exists_affine_lift_of_periodic {D E : Type} [NormedAddCommGroup D] [Norm
     {G : D → E ⧸ Λ} (periodic : ∀ z, ∀ v ∈ Δ, G (z + v) = G z)
     (lift : ∀ w, ∃ P : D → E, AnalyticAt ℂ P w ∧ ∀ᶠ z in 𝓝 w, G z = P z) :
     ∃ T : D →L[ℂ] E, ∀ z, G z = G 0 + T z := by
-  have target_matches {P Q : D → E} {w} (hContP : ContinuousAt P w) (hContQ2 : ContinuousAt Q w) (hP : ∀ᶠ z in 𝓝 w, G z = P z)
+  have hEqOfEventually {P Q : D → E} {w} (hContP : ContinuousAt P w) (hContQ2 : ContinuousAt Q w) (hP : ∀ᶠ z in 𝓝 w, G z = P z)
       (hQ : ∀ᶠ z in 𝓝 w, G z = Q z) : fderiv ℂ P w = fderiv ℂ Q w := by
     have m : ∀ᶠ z in 𝓝 w, P z - Q z ∈ Λ :=
       (hP.and hQ).mono fun z hz => QuotientAddGroup.eq_iff_sub_mem.1 (hz.1.symm.trans hz.2)
@@ -28,21 +28,21 @@ theorem exists_affine_lift_of_periodic {D E : Type} [NormedAddCommGroup D] [Norm
     filter_upwards [m, (tendsto_sub_nhds_zero_iff.2 (hContP.sub hContQ2).tendsto).eventually discrete] with z z₁ z₂
     exact eq_add_of_sub_eq' (sub_eq_zero.1 (z₂ (Λ.sub_mem z₁ m.self_of_nhds)))
   choose P hAnalyticP hP using lift
-  have controlled_approx_of_same_point (w) : (fun z => fderiv ℂ (P z) z) =ᶠ[𝓝 w] fderiv ℂ (P w) := by
+  have hFderivEq (w) : (fun z => fderiv ℂ (P z) z) =ᶠ[𝓝 w] fderiv ℂ (P w) := by
     filter_upwards [(hAnalyticP w).eventually_analyticAt, (hP w).eventually_nhds] with z z₁ z₂
-    exact target_matches (hAnalyticP z).continuousAt z₁.continuousAt (hP z) z₂
+    exact hEqOfEventually (hAnalyticP z).continuousAt z₁.continuousAt (hP z) z₂
   have d : Differentiable ℂ fun z => fderiv ℂ (P z) z := fun w =>
-    (hAnalyticP w).fderiv.differentiableAt.congr_of_eventuallyEq (controlled_approx_of_same_point w)
+    (hAnalyticP w).fderiv.differentiableAt.congr_of_eventuallyEq (hFderivEq w)
   obtain ⟨T, hT⟩ := d.exists_const_forall_eq_of_bounded ((hK.image d.continuous).isBounded.subset (by
     rintro _ ⟨z, rfl⟩
     obtain ⟨w, hw, m⟩ := cover z
     obtain ⟨v, rfl⟩ : ∃ v, z = w + v := ⟨z - w, by abel⟩
     have c : ContinuousAt (fun x => x + v) w := by fun_prop
-    refine ⟨w, hw, (target_matches (hAnalyticP w).continuousAt ((hAnalyticP _).continuousAt.comp c) (hP w) ?_).trans (fderiv_comp_add_right v)⟩
+    refine ⟨w, hw, (hEqOfEventually (hAnalyticP w).continuousAt ((hAnalyticP _).continuousAt.comp c) (hP w) ?_).trans (fderiv_comp_add_right v)⟩
     exact (c.eventually (hP (w + v))).mono fun x e => (periodic x v (by simpa using m)).symm.trans e))
   have lc : IsLocallyConstant fun z => G z - (T z : E ⧸ Λ) := by
     refine (IsLocallyConstant.iff_eventually_eq _).2 fun w => ?_
-    obtain ⟨r, r₀, hr⟩ := Metric.eventually_nhds_iff_ball.1 ((hAnalyticP w).eventually_analyticAt.and (controlled_approx_of_same_point w))
+    obtain ⟨r, r₀, hr⟩ := Metric.eventually_nhds_iff_ball.1 ((hAnalyticP w).eventually_analyticAt.and (hFderivEq w))
     filter_upwards [hP w, Metric.ball_mem_nhds w r₀] with z z₁ z₂
     rw [z₁, (hP w).self_of_nhds, ← QuotientAddGroup.mk_sub, ← QuotientAddGroup.mk_sub]
     exact congrArg _ (Metric.isOpen_ball.is_const_of_fderiv_eq_zero (𝕜 := ℂ) (f := fun x => P w x - T x)
@@ -71,10 +71,10 @@ theorem exists_analytic_lift_conjugate_add (h : ThetaCoordinateProperties e Λ f
   obtain ⟨p, d, hom, ne, law⟩ := h.additionLawsExistIff h (.proj 0 + .proj 1 : (Fin 2 → Fin g → ℂ) →L[ℂ] Fin g → ℂ)
     (fun z hz => add_mem (hz 0) (hz 1)) (Z ∘ y)
   let F (x : Fin 2 → Fin g → ℂ) (i) := eval₂ (σ.toRingHom.comp e) (fun s : Σ _ : Fin 2, ι => f (x s.1) s.2) (p i)
-  have hSplitBound : Differentiable ℂ F := differentiable_pi.2 fun i => differentiable_eval2 _
+  have hFDiff : Differentiable ℂ F := differentiable_pi.2 fun i => differentiable_eval2 _
     (v := fun (x : Fin 2 → Fin g → ℂ) (s : Σ _ : Fin 2, ι) => f (x s.1) s.2)
     (fun s => (differentiable_pi.1 h.diff s.2).comp (differentiable_apply s.1)) (p i)
-  have A_le_next_scale : AnalyticAt ℂ F y := Transcendence.K.analyticOnNhd_of_differentiableOn2 isOpen_univ hSplitBound.differentiableOn y trivial
+  have hFAnalytic : AnalyticAt ℂ F y := Transcendence.K.analyticOnNhd_of_differentiableOn2 isOpen_univ hFDiff.differentiableOn y trivial
   choose c hc using hDataZ
   have conj (x : Fin 2 → Fin g → ℂ) (i) : σ (eval₂ e (fun s : Σ _ : Fin 2, ι => f (Z (x s.1)) s.2) (p i)) =
       (d.prod fun j n => c (x j) ^ n) * F x i := (eval₂_comp_left σ.toRingHom e _ (p i)).trans
@@ -89,11 +89,11 @@ theorem exists_analytic_lift_conjugate_add (h : ThetaCoordinateProperties e Λ f
     exact (congrArg σ (congrFun ha i)).trans ((map_mul σ _ _).trans (congrArg _ (congrFun hb i)))
   have F₀ : F y ≠ 0 := fun z => ne (funext fun i => σ.injective ((conj y i).trans (by simp [z])))
   obtain ⟨a, ha⟩ := value y
-  obtain ⟨P, q, hAnalyticP, -, -, chart2⟩ := IsProjectiveLatticeEmbedding.exists_local_analytic_inverse2 ⟨h.diff, h.ne, h.hFderivInj, h.inj, h.hCompact2⟩ (W (Z (y 0) + Z (y 1)))
+  obtain ⟨P, q, hAnalyticP, -, -, hPLast⟩ := IsProjectiveLatticeEmbedding.exists_local_analytic_inverse2 ⟨h.diff, h.ne, h.hFderivInj, h.inj, h.hCompact2⟩ (W (Z (y 0) + Z (y 1)))
     (left_ne_zero_of_smul (ha.symm.trans_ne F₀))
-  rw [← ha] at hAnalyticP chart2
-  refine ⟨P ∘ F, hAnalyticP.comp A_le_next_scale, ?_⟩
-  filter_upwards [A_le_next_scale.continuousAt.eventually chart2, A_le_next_scale.continuousAt.eventually_ne F₀] with x k x₀
+  rw [← ha] at hAnalyticP hPLast
+  refine ⟨P ∘ F, hAnalyticP.comp hFAnalytic, ?_⟩
+  filter_upwards [hFAnalytic.continuousAt.eventually hPLast, hFAnalytic.continuousAt.eventually_ne F₀] with x k x₀
   obtain ⟨b, hb⟩ := value x
   refine QuotientAddGroup.eq_iff_sub_mem.2 ((h.inj _ _).1 ⟨b⁻¹ * q (F x), ?_⟩)
   rw [mul_smul, Function.comp_apply, ← k ⟨_, b, hb⟩, hb,
@@ -115,8 +115,8 @@ theorem exists_quotient_hom (h : ThetaCoordinateProperties e Λ f) (hSurjective4
   obtain ⟨T, hT⟩ := exists_affine_lift_of_periodic (Δ := .pi Set.univ fun _ : Fin 2 => Λ)
     (IsProjectiveLatticeEmbedding.eventually_eq_zero2 ⟨h.diff, h.ne, h.hFderivInj, h.inj, h.hCompact2⟩) (isCompact_univ_pi fun _ => hC)
     (fun x => ⟨r ∘ x, fun j _ => hr _, fun j _ => cover _⟩)
-    (fun x v hWitness => (law (x + v) ((aut_conjugate_iff_sub_mem h (hDataZ _)).2 (by simpa using hWitness 0 trivial))
-      ((aut_conjugate_iff_sub_mem h (hDataZ _)).2 (by simpa using hWitness 1 trivial))).1 (hW _)) (exists_analytic_lift_conjugate_add h hDataZ hW)
+    (fun x v hV => (law (x + v) ((aut_conjugate_iff_sub_mem h (hDataZ _)).2 (by simpa using hV 0 trivial))
+      ((aut_conjugate_iff_sub_mem h (hDataZ _)).2 (by simpa using hV 1 trivial))).1 (hW _)) (exists_analytic_lift_conjugate_add h hDataZ hW)
   have zero := (law (u := 0) 0 origin origin).1 (by rwa [add_zero])
   have left := (law (u := w) ![w, 0] a origin).1 (by rwa [add_zero])
   have right := (law (u := w') ![0, w'] origin a').1 (by rwa [zero_add])

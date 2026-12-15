@@ -55,18 +55,18 @@ theorem exists_weighted_cleared_jet_pair (hClearing : WittConstruction.Homogeneo
   have hpf : HasInjectivePullbackProperties p (PrimeFieldClosure p) n := ArithmeticCore.UniformSelection.IsSplitGadget.split_gadget_property_all_levels p (PrimeFieldClosure p) n
   choose R' hR' using fun f => hClearing p (PrimeFieldClosure p) ζ n k (R f) hn (hR f)
   have hnk : (0 : ℝ) ≤ ((n * k : ℕ) : ℝ) := Nat.cast_nonneg _
-  have hPullWeight : ∀ f b, pull p (PrimeFieldClosure p) n (clearingVariableEmbedding (ι := ι) j f b) (R' f) ∈ weightAtMost p _ _ 1 ((n * k : ℕ) : ℝ) :=
+  have hPullMem : ∀ f b, pull p (PrimeFieldClosure p) n (clearingVariableEmbedding (ι := ι) j f b) (R' f) ∈ weightAtMost p _ _ 1 ((n * k : ℕ) : ℝ) :=
     fun f b => (hpf _ (clearing_variable_embedding_injective j f b)).1 1 _ _ (by
       rw [Pi.one_comp]; exact WeightBounds.exactWeight_implies_upper_bound (hR' f).1)
-  have hPAux3 : ∀ c b, boundaryCorrection (ι := ι) p n j c b R' ∈ weightAtMost p _ _ 1 (1 + ((n * k : ℕ) : ℝ)) := fun c b =>
-    Submodule.sum_mem _ fun f _ => mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hPullWeight f b)
-  have hPullMem3 : ∀ f, pull p (PrimeFieldClosure p) n (clearingVariableEmbedding (ι := ι) j f true) (R' f) ∈
+  have hEvalMem : ∀ c b, boundaryCorrection (ι := ι) p n j c b R' ∈ weightAtMost p _ _ 1 (1 + ((n * k : ℕ) : ℝ)) := fun c b =>
+    Submodule.sum_mem _ fun f _ => mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hPullMem f b)
+  have hPullTrue : ∀ f, pull p (PrimeFieldClosure p) n (clearingVariableEmbedding (ι := ι) j f true) (R' f) ∈
       weightAtMost p _ _ τ (s * ((n * k : ℕ) : ℝ)) :=
     fun f => (hpf _ (clearing_variable_embedding_injective j f true)).1 τ _ _ (mem_weight_at_most_of_exact_weight3 (fun o => by
       cases o with
       | none => simpa [clearingVariableEmbedding] using (hτ.2 f).1
       | some i => exact (hτ.2 f).2.2 i) (hR' f).1)
-  have hVal2 : ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] [CharP S p]
+  have hCharUniv : ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] [CharP S p]
       (x : CoordinateFamily p ((Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × HasTranscendenceBound ζ φ) S) (Z : φ → ζ → WittVector p S),
       (∀ f (b : Bool) i, x (.inr (j, some (f, b, i))) = x (.inl (.inr (j, .inl (f, if b then 1 else 0)))) * Z f i) →
       ∀ f b, ev (PrimeFieldClosure p) _ x (pull p (PrimeFieldClosure p) n (clearingVariableEmbedding j f b) (R' f)) =
@@ -81,25 +81,25 @@ theorem exists_weighted_cleared_jet_pair (hClearing : WittConstruction.Homogeneo
       | some i => simp only [Function.comp_apply, clearingVariableEmbedding, Option.elim_some]; rw [hx, mul_comm]
     rw [he, (hR' f).2 S _ (Z f)]
     rfl
-  have hEvalAux4 : ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] [CharP S p]
+  have hCharUniv2 : ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] [CharP S p]
       (x : CoordinateFamily p ((Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × HasTranscendenceBound ζ φ) S) (Z : φ → ζ → WittVector p S),
       (∀ f (b : Bool) i, x (.inr (j, some (f, b, i))) = x (.inl (.inr (j, .inl (f, if b then 1 else 0)))) * Z f i) →
       ∀ c b, ev (PrimeFieldClosure p) _ x (boundaryCorrection p n j c b R') = ∑ f, frobeniusFirstCoeff p n (x (.inl (.inr (j, .inl (f, c))))) *
         frobeniusFirstCoeff p n (x (.inl (.inr (j, .inl (f, if b then 1 else 0))))) ^ (n * k) * ev (PrimeFieldClosure p) _ (Z f) (R f) := by
     intro S _ _ _ x Z hx c b
-    simp only [boundaryCorrection, map_sum, map_mul, ev_coord_var_eq_frobenius_map hn, hVal2 S x Z hx, mul_assoc]
+    simp only [boundaryCorrection, map_sum, map_mul, ev_coord_var_eq_frobenius_map hn, hCharUniv S x Z hx, mul_assoc]
     rfl
   refine ⟨coordVar p (PrimeFieldClosure p) n (.inl (.inr (j, .inr 1))) * boundaryCorrection p n j 2 true R',
     boundaryCorrection p n j 3 false R' + coordVar p (PrimeFieldClosure p) n (.inr (j, none)) * boundaryCorrection p n j 2 true R', ?_, ?_, ?_, ?_⟩
   · refine mem_weight_at_most_of_le15 (mul_mem_weightAtMost (coord_var_mem_weight_at_most hn τ _) (Submodule.sum_mem _ fun f _ =>
-      mul_mem_weightAtMost (mem_weight_at_most_of_le15 (coord_var_mem_weight_at_most hn τ _) (hτ.2 f).2.1) (hPullMem3 f))) (le_of_eq ?_)
+      mul_mem_weightAtMost (mem_weight_at_most_of_le15 (coord_var_mem_weight_at_most hn τ _) (hτ.2 f).2.1) (hPullTrue f))) (le_of_eq ?_)
     ring
-  · exact mem_weight_at_most_of_le15 (mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hPAux3 2 true)) (by push_cast; linarith)
-  · exact add_mem (mem_weight_at_most_of_le15 (hPAux3 3 false) (by push_cast; linarith))
-      (mem_weight_at_most_of_le15 (mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hPAux3 2 true)) (by push_cast; linarith))
+  · exact mem_weight_at_most_of_le15 (mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hEvalMem 2 true)) (by push_cast; linarith)
+  · exact add_mem (mem_weight_at_most_of_le15 (hEvalMem 3 false) (by push_cast; linarith))
+      (mem_weight_at_most_of_le15 (mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hEvalMem 2 true)) (by push_cast; linarith))
   · intro S _ _ _ x Z hx
-    have h1 := hEvalAux4 S x Z hx 2 true
-    have h0 := hEvalAux4 S x Z hx 3 false
+    have h1 := hCharUniv2 S x Z hx 2 true
+    have h0 := hCharUniv2 S x Z hx 3 false
     simp only [↓reduceIte, Bool.false_eq_true] at h1 h0
     refine ⟨?_, ?_⟩
     · rw [map_mul, ev_coord_var_eq_frobenius_map hn, h1]

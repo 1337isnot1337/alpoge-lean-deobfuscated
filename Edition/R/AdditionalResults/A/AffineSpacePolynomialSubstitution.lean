@@ -20,7 +20,7 @@ noncomputable section
 
 namespace SchemeGeometry
 
-def substRingHom (k : Type u) [Field k] (M n : ℕ) :
+def affineSumPolynomialMap (k : Type u) [Field k] (M n : ℕ) :
     MvPolynomial (Fin n) Γ(affineSpaceOverField k (ULift.{u} (Fin M)), ⊤) →+*
       Γ(affineSpaceOverField k (ULift.{u} (Fin M ⊕ Fin n)), ⊤) :=
   MvPolynomial.eval₂Hom ((affineSumLeftProjection k M n).appTop).hom
@@ -31,15 +31,15 @@ def substRingHom (k : Type u) [Field k] (M n : ℕ) :
 @[simp]
 theorem subst_ring_hom_C (k : Type u) [Field k] (M n : ℕ)
     (t : Γ(affineSpaceOverField k (ULift.{u} (Fin M)), ⊤)) :
-    substRingHom k M n (MvPolynomial.C t) = (affineSumLeftProjection k M n).appTop t := by
-  simp [substRingHom]
+    affineSumPolynomialMap k M n (MvPolynomial.C t) = (affineSumLeftProjection k M n).appTop t := by
+  simp [affineSumPolynomialMap]
 
 @[simp]
 theorem subst_ring_hom_X (k : Type u) [Field k] (M n : ℕ) (i : Fin n) :
-    substRingHom k M n (MvPolynomial.X i) =
+    affineSumPolynomialMap k M n (MvPolynomial.X i) =
       AffineSpace.coord (Spec (CommRingCat.of k))
         (ULift.up (Sum.inr i) : ULift.{u} (Fin M ⊕ Fin n)) := by
-  simp [substRingHom]
+  simp [affineSumPolynomialMap]
 
 private theorem comp_app_top_apply {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (t : Γ(Z, ⊤)) :
     (f ≫ g).appTop t = f.appTop (g.appTop t) := rfl
@@ -53,7 +53,7 @@ theorem embed_appTop_subst_ring_hom (k : Type u) [Field k] (A : Scheme.{u})
     (σ : Γ(A, ⊤) ⟶ B') (n : ℕ) (b : Fin n → B')
     (he : e ≫ affineSpaceProjection k (ULift.{u} (Fin M)) = ambientMap2)
     (p : MvPolynomial (Fin n) Γ(affineSpaceOverField k (ULift.{u} (Fin M)), ⊤)) :
-    (extendedEmbedding k A ambientMap2 M e σ n b).appTop (substRingHom k M n p) =
+    (extendedEmbedding k A ambientMap2 M e σ n b).appTop (affineSumPolynomialMap k M n p) =
       (Scheme.ΓSpecIso B').inv
         (MvPolynomial.eval₂ σ.hom b (MvPolynomial.map (e.appTop).hom p)) := by
   induction p using MvPolynomial.induction_on with
@@ -112,7 +112,7 @@ private def polySpecToAffine (k : Type u) [Field k] (M n : ℕ) :
 private def affineToPolySpec (k : Type u) [Field k] (M n : ℕ) :
     affineSpaceOverField k (ULift.{u} (Fin M ⊕ Fin n)) ⟶ Spec (polyRingCat k M n) :=
   (affineSpaceOverField k (ULift.{u} (Fin M ⊕ Fin n))).isoSpec.hom ≫
-    Spec.map (CommRingCat.ofHom (substRingHom k M n))
+    Spec.map (CommRingCat.ofHom (affineSumPolynomialMap k M n))
 
 private theorem poly_spec_to_affine_proj (k : Type u) [Field k] (M n : ℕ) :
     polySpecToAffine k M n ≫ affineSpaceProjection k (ULift.{u} (Fin M ⊕ Fin n)) =
@@ -143,21 +143,21 @@ private theorem poly_spec_to_affine_coord_inr (k : Type u) [Field k] (M n : ℕ)
 private theorem affine_to_poly_spec_appTop (k : Type u) [Field k] (M n : ℕ)
     (r : MvPolynomial (Fin n) Γ(affineSpaceOverField k (ULift.{u} (Fin M)), ⊤)) :
     (affineToPolySpec k M n).appTop ((Scheme.ΓSpecIso (polyRingCat k M n)).inv r) =
-      substRingHom k M n r := by
-  have h1 : (Spec.map (CommRingCat.ofHom (substRingHom k M n))).appTop
+      affineSumPolynomialMap k M n r := by
+  have h1 : (Spec.map (CommRingCat.ofHom (affineSumPolynomialMap k M n))).appTop
         ((Scheme.ΓSpecIso (polyRingCat k M n)).inv r) =
       (Scheme.ΓSpecIso Γ(affineSpaceOverField k (ULift.{u} (Fin M ⊕ Fin n)), ⊤)).inv
-        (substRingHom k M n r) :=
-    spec_map_appTop_gamma_inv (CommRingCat.ofHom (substRingHom k M n)) r
+        (affineSumPolynomialMap k M n r) :=
+    spec_map_appTop_gamma_inv (CommRingCat.ofHom (affineSumPolynomialMap k M n)) r
   have h2 : (affineToPolySpec k M n).appTop ((Scheme.ΓSpecIso (polyRingCat k M n)).inv r) =
       ((affineSpaceOverField k (ULift.{u} (Fin M ⊕ Fin n))).isoSpec.hom).appTop
-        ((Spec.map (CommRingCat.ofHom (substRingHom k M n))).appTop
+        ((Spec.map (CommRingCat.ofHom (affineSumPolynomialMap k M n))).appTop
           ((Scheme.ΓSpecIso (polyRingCat k M n)).inv r)) := rfl
   rw [h2, h1]
   simp [Scheme.isoSpec_hom, Scheme.toSpecΓ_appTop]
 
 private theorem subst_ring_hom_surjective (k : Type u) [Field k] (M n : ℕ) :
-    Function.Surjective ⇑(substRingHom k M n) := by
+    Function.Surjective ⇑(affineSumPolynomialMap k M n) := by
   have hcomp : affineToPolySpec k M n ≫ polySpecToAffine k M n =
       𝟙 (affineSpaceOverField k (ULift.{u} (Fin M ⊕ Fin n))) := by
     refine AffineSpace.hom_ext ?_ ?_
@@ -204,25 +204,25 @@ theorem ker_embedding_appTop_eq (k : Type u) [Field k] (A : Scheme.{u})
     (hlift : ∀ j, MvPolynomial.map (e.appTop).hom (lift j) = rel j) :
     RingHom.ker ((extendedEmbedding k A ambientMap2 M e σ n b).appTop).hom =
       Ideal.map ((affineSumLeftProjection k M n).appTop).hom (RingHom.ker (e.appTop).hom)
-        ⊔ Ideal.span (Set.range fun j : Fin q => substRingHom k M n (lift j)) := by
+        ⊔ Ideal.span (Set.range fun j : Fin q => affineSumPolynomialMap k M n (lift j)) := by
   have hAppTopSurjective : Function.Surjective ⇑((e.appTop).hom) :=
     closed_immersion_appTop_surjective e
-  have hMapEq12 : Function.Surjective ⇑(MvPolynomial.map ((e.appTop).hom) :
+  have hMapSurj : Function.Surjective ⇑(MvPolynomial.map ((e.appTop).hom) :
       MvPolynomial (Fin n) Γ(affineSpaceOverField k (ULift.{u} (Fin M)), ⊤) →+*
         MvPolynomial (Fin n) Γ(A, ⊤)) :=
     MvPolynomial.map_surjective _ hAppTopSurjective
-  have hSubstSurjective : Function.Surjective ⇑(substRingHom k M n) := subst_ring_hom_surjective k M n
+  have hSubstSurjective : Function.Surjective ⇑(affineSumPolynomialMap k M n) := subst_ring_hom_surjective k M n
   have hι : Function.Injective ⇑((Scheme.ΓSpecIso B').inv) := by
     intro x y hxy
     have h := congrArg (fun z => (Scheme.ΓSpecIso B').hom z) hxy
     simpa using h
   have key : ∀ p : MvPolynomial (Fin n) Γ(affineSpaceOverField k (ULift.{u} (Fin M)), ⊤),
-      ((extendedEmbedding k A ambientMap2 M e σ n b).appTop).hom (substRingHom k M n p) =
+      ((extendedEmbedding k A ambientMap2 M e σ n b).appTop).hom (affineSumPolynomialMap k M n p) =
         (Scheme.ΓSpecIso B').inv
           (MvPolynomial.eval₂ σ.hom b (MvPolynomial.map (e.appTop).hom p)) :=
     fun p => embed_appTop_subst_ring_hom k A ambientMap2 M e σ n b he p
-  have pathRayCut : RingHom.ker (((extendedEmbedding k A ambientMap2 M e σ n b).appTop).hom.comp
-        (substRingHom k M n)) =
+  have hKerComp : RingHom.ker (((extendedEmbedding k A ambientMap2 M e σ n b).appTop).hom.comp
+        (affineSumPolynomialMap k M n)) =
       Ideal.comap (MvPolynomial.map ((e.appTop).hom)) (Ideal.span (Set.range rel)) := by
     rw [← hrel]
     ext p
@@ -240,7 +240,7 @@ theorem ker_embedding_appTop_eq (k : Type u) [Field k] (A : Scheme.{u})
         simpa [RingHom.mem_ker] using h
       rw [h0]
       simp
-  have hEstimate21 : Ideal.span (Set.range rel) =
+  have hSpanRelEqMap : Ideal.span (Set.range rel) =
       Ideal.map (MvPolynomial.map ((e.appTop).hom)) (Ideal.span (Set.range lift)) := by
     rw [Ideal.map_span]
     congr 1
@@ -252,7 +252,7 @@ theorem ker_embedding_appTop_eq (k : Type u) [Field k] (A : Scheme.{u})
         RingHom.ker (MvPolynomial.map ((e.appTop).hom) :
           MvPolynomial (Fin n) Γ(affineSpaceOverField k (ULift.{u} (Fin M)), ⊤) →+*
             MvPolynomial (Fin n) Γ(A, ⊤)) :=
-    Ideal.comap_map_of_surjective _ hMapEq12 _
+    Ideal.comap_map_of_surjective _ hMapSurj _
   have step4 : RingHom.ker (MvPolynomial.map ((e.appTop).hom) :
         MvPolynomial (Fin n) Γ(affineSpaceOverField k (ULift.{u} (Fin M)), ⊤) →+*
           MvPolynomial (Fin n) Γ(A, ⊤)) =
@@ -262,24 +262,24 @@ theorem ker_embedding_appTop_eq (k : Type u) [Field k] (A : Scheme.{u})
             MvPolynomial (Fin n) Γ(affineSpaceOverField k (ULift.{u} (Fin M)), ⊤))
         (RingHom.ker ((e.appTop).hom)) :=
     MvPolynomial.ker_map _
-  have hSubstComapKer : Ideal.comap (substRingHom k M n)
+  have hSubstComapKer : Ideal.comap (affineSumPolynomialMap k M n)
         (RingHom.ker ((extendedEmbedding k A ambientMap2 M e σ n b).appTop).hom) =
-      RingHom.ker (((extendedEmbedding k A ambientMap2 M e σ n b).appTop).hom.comp (substRingHom k M n)) := by
+      RingHom.ker (((extendedEmbedding k A ambientMap2 M e σ n b).appTop).hom.comp (affineSumPolynomialMap k M n)) := by
     ext p
     simp [RingHom.mem_ker, Ideal.mem_comap]
-  have hSC : (substRingHom k M n).comp
+  have hSC : (affineSumPolynomialMap k M n).comp
       (MvPolynomial.C :
         Γ(affineSpaceOverField k (ULift.{u} (Fin M)), ⊤) →+*
           MvPolynomial (Fin n) Γ(affineSpaceOverField k (ULift.{u} (Fin M)), ⊤))
       = ((affineSumLeftProjection k M n).appTop).hom := by
     ext t
     exact subst_ring_hom_C k M n t
-  have main := Ideal.map_comap_of_surjective (substRingHom k M n) hSubstSurjective
+  have main := Ideal.map_comap_of_surjective (affineSumPolynomialMap k M n) hSubstSurjective
     (RingHom.ker ((extendedEmbedding k A ambientMap2 M e σ n b).appTop).hom)
-  rw [hSubstComapKer, pathRayCut, hEstimate21, step3, step4] at main
+  rw [hSubstComapKer, hKerComp, hSpanRelEqMap, step3, step4] at main
   rw [← main, Ideal.map_sup, Ideal.map_span, Ideal.map_map, hSC]
-  have hrange : (⇑(substRingHom k M n) '' Set.range lift)
-      = Set.range (fun j : Fin q => substRingHom k M n (lift j)) := by
+  have hrange : (⇑(affineSumPolynomialMap k M n) '' Set.range lift)
+      = Set.range (fun j : Fin q => affineSumPolynomialMap k M n (lift j)) := by
     rw [← Set.range_comp]
     rfl
   rw [hrange, sup_comm]

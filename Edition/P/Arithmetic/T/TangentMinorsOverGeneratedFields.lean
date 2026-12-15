@@ -53,10 +53,10 @@ theorem tangent_minors_over_generated_field : TangentMinorRealization := by
   have hinj : Function.Injective ι := ι.injective
   set x₀ := restrict2 x'
   have hcomp : ι ∘ x₀ = x' := algebraMap_comp_restrict x'
-  have hRealization : ∀ p : MvPolynomial (σ ⊕ ν) ℤ, ι (aeval x₀ p) = aeval x' p := fun p => by
+  have hIotaAeval : ∀ p : MvPolynomial (σ ⊕ ν) ℤ, ι (aeval x₀ p) = aeval x' p := fun p => by
     rw [map_aeval_int, hcomp]
-  have hZeroTerm : ∀ i, aeval x₀ (ρ i) = 0 := fun i => hinj (by rw [hRealization, hzero', map_zero])
-  have hDetAux4 : (Matrix.of fun i j => aeval x₀ (pderiv (.inr j) (ρ i))).det ≠ 0 := by
+  have hAevalRhoZero : ∀ i, aeval x₀ (ρ i) = 0 := fun i => hinj (by rw [hIotaAeval, hzero', map_zero])
+  have hJacDetNeZero : (Matrix.of fun i j => aeval x₀ (pderiv (.inr j) (ρ i))).det ≠ 0 := by
     intro h
     apply hdet'
     have := congrArg ι h
@@ -64,13 +64,13 @@ theorem tangent_minors_over_generated_field : TangentMinorRealization := by
     rw [← this]
     congr 1
     ext i j
-    simp [hRealization]
-  have hAlgIndep10 : AlgebraicIndependent ℚ (x₀ ∘ .inl) :=
+    simp [hIotaAeval]
+  have hAlgIndep : AlgebraicIndependent ℚ (x₀ ∘ .inl) :=
     AlgebraicIndependent.of_comp (gen x').val (by exact hind)
-  obtain ⟨shiftDerivation, hDerivative⟩ := hTB σ ν (gen x') ρ x₀ (gen_restrict_eq_top x') hZeroTerm hDetAux4 hAlgIndep10
-  have hWitness : (fun s l => ι (shiftDerivation s (x₀ l))) = v' := by
+  obtain ⟨shiftDerivation, hShiftDeriv⟩ := hTB σ ν (gen x') ρ x₀ (gen_restrict_eq_top x') hAevalRhoZero hJacDetNeZero hAlgIndep
+  have hIotaDerivEq : (fun s l => ι (shiftDerivation s (x₀ l))) = v' := by
     refine hTU σ ν K ρ x' _ v' ?_ ht'
-    · obtain ⟨-, -, hδ, hsum⟩ := hDerivative
+    · obtain ⟨-, -, hδ, hsum⟩ := hShiftDeriv
       refine ⟨hzero', hdet', fun s t => ?_, fun s i => ?_⟩
       · have h := hδ s t
         simp only at h ⊢
@@ -80,7 +80,7 @@ theorem tangent_minors_over_generated_field : TangentMinorRealization := by
         rw [map_zero, map_sum] at this
         rw [← this]
         refine Finset.sum_congr rfl fun l _ => ?_
-        rw [map_mul, hRealization]
+        rw [map_mul, hIotaAeval]
   refine ⟨gen x', inferInstance, inferInstance, ι, shiftDerivation.reindex (Fintype.equivFin σ), x₀,
     (Fintype.equivFin σ).symm, fg_top_gen x', hcomp, fun I => ?_⟩
   rw [logJacobianDet, RingHom.map_det, tangentLogMinor, ← Matrix.det_submatrix_equiv_self (Fintype.equivFin σ).symm]
@@ -88,7 +88,7 @@ theorem tangent_minors_over_generated_field : TangentMinorRealization := by
   ext a i
   simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, Matrix.submatrix_apply,
     Basis.reindex_apply, Function.comp_apply, map_div₀]
-  rw [← hWitness]
+  rw [← hIotaDerivEq]
   rfl
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field.ForwardStep

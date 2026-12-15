@@ -354,60 +354,60 @@ theorem cone_estimate_of_height_bounds : LocalChartFromEstimates := by
     ⟨_, rfl, mul_nonneg (abs_nonneg _) (add_nonneg (mul_nonneg (Nat.cast_nonneg _)
       (add_nonneg hCoordNonneg hCurveNonneg)) (by linarith))⟩
   refine ⟨c₀, pointConst + approxConst + tailConst + coordConst + CA, hc₀, ?_⟩
-  intro L L' _ _ _ _ _ t y D n S hGood hvalid _ hPoint4 hSp _ hSumAux5
-  obtain ⟨hdeg, hgen, hrel, -, hPos12, ⟨f₀, hf₀⟩, hdisc⟩ := hGood
+  intro L L' _ _ _ _ _ t y D n S hGood hvalid _ hPoint hSp _ hSumAux
+  obtain ⟨hFinrankLPrimeLe, hgen, hrel, -, hRelSpec, ⟨f₀, hf₀⟩, hdisc⟩ := hGood
   obtain ⟨-, -, hDs, -, -⟩ := hvalid
-  have hIndexJ : 0 ≤ normalizedLogHeight3 t := div_nonneg (logHeight_nonneg _) (Nat.cast_nonneg _)
+  have hHeightRatioNonneg : 0 ≤ normalizedLogHeight3 t := div_nonneg (logHeight_nonneg _) (Nat.cast_nonneg _)
   obtain ⟨Λ, hΛ⟩ : ∃ Λ : ℝ, normalizedLogHeight3 t + 1 = Λ := ⟨_, rfl⟩
-  rw [hΛ] at hPoint4 hSumAux5 hdisc ⊢
-  have hLambdaLower : 1 ≤ Λ := by linarith
+  rw [hΛ] at hPoint hSumAux hdisc ⊢
+  have hLambdaGeOne : 1 ≤ Λ := by linarith
   have hLambdaNonneg : 0 ≤ Λ := by linarith
   have _ : FiniteDimensional L L' := Module.Finite.of_restrictScalars_finite ℚ L L'
   have hfin : finrank ℚ L * finrank L L' = finrank ℚ L' := Module.finrank_mul_finrank ℚ L L'
   have he : 1 ≤ finrank L L' := Module.finrank_pos
   have hRankL : finrank ℚ L ≤ d :=
-    le_trans (by rw [← hfin]; exact Nat.le_mul_of_pos_right _ he) hdeg
+    le_trans (by rw [← hfin]; exact Nat.le_mul_of_pos_right _ he) hFinrankLPrimeLe
   have hDegPos15 : (0 : ℝ) < finrank ℚ L := by exact_mod_cast Module.finrank_pos
   have hDegPosExt : (0 : ℝ) < finrank ℚ L' := by exact_mod_cast Module.finrank_pos
   have hDiscrNonneg := log_abs_discr_nonneg45 L
   have hDiscrNonnegB := log_abs_discr_nonneg45 L'
-  have hXBound5 : Real.log |(discr L : ℝ)| / finrank ℚ L ≤ E * Λ :=
+  have hDiscLBound : Real.log |(discr L : ℝ)| / finrank ℚ L ≤ E * Λ :=
     hdisc.trans (mul_le_mul_of_nonneg_right (by linarith [abs_nonneg derivConst]) hLambdaNonneg)
-  have hES : ∑ q ∈ S, Real.log (q : ℝ) + 1 ≤ E * Λ := by
+  have hPrimeLogSum2 : ∑ q ∈ S, Real.log (q : ℝ) + 1 ≤ E * Λ := by
     have h2 := mul_le_mul_of_nonneg_right hC0LeE hLambdaNonneg
     nlinarith
-  have hNormalizedDiscrBound : Real.log |(discr L' : ℝ)| / finrank ℚ L' ≤ E * Λ := by
-    have h := hD L L' hdeg t y hgen hrel
+  have hDiscExtBound : Real.log |(discr L' : ℝ)| / finrank ℚ L' ≤ E * Λ := by
+    have h := hD L L' hFinrankLPrimeLe t y hgen hrel
     have hlt : logHeight t + finrank ℚ L = finrank ℚ L * Λ := by
       rw [← hΛ]
       unfold normalizedLogHeight3
       field_simp
-    have hFinite : (finrank ℚ L' : ℝ) = finrank ℚ L * finrank L L' := by exact_mod_cast hfin.symm
-    have heBound2 : (1 : ℝ) ≤ finrank L L' := by exact_mod_cast he
+    have hFinrankMul : (finrank ℚ L' : ℝ) = finrank ℚ L * finrank L L' := by exact_mod_cast hfin.symm
+    have hDegreeGeOne : (1 : ℝ) ≤ finrank L L' := by exact_mod_cast he
     have P : 0 ≤ finrank ℚ L * Λ := mul_nonneg hDegPos15.le hLambdaNonneg
     have he0 : (0 : ℝ) ≤ finrank L L' := by linarith
     have A1 := mul_le_mul_of_nonneg_left ((div_le_iff₀ hDegPos15).mp hdisc) he0
     have A2 := mul_le_mul_of_nonneg_right (le_abs_self derivConst) P
-    have hLeMulOne := le_mul_of_one_le_right (mul_nonneg (abs_nonneg derivConst) P) heBound2
-    have hFamily7 := mul_le_mul_of_nonneg_right hKLeE (mul_nonneg P he0)
+    have hLeMulOne := le_mul_of_one_le_right (mul_nonneg (abs_nonneg derivConst) P) hDegreeGeOne
+    have hMulLeRight := mul_le_mul_of_nonneg_right hKLeE (mul_nonneg P he0)
     rw [hlt] at h
-    rw [div_le_iff₀ hDegPosExt, hFinite]
+    rw [div_le_iff₀ hDegPosExt, hFinrankMul]
     linarith
   obtain ⟨S', hS'⟩ : ∃ S' : Finset Nat.Primes, S' = S.subtype Nat.Prime := ⟨_, rfl⟩
-  have hPrimeLogSum : ∑ q ∈ S', Real.log ((q : ℕ) : ℝ) = ∑ q ∈ S, Real.log (q : ℝ) := by
+  have hSumEq : ∑ q ∈ S', Real.log ((q : ℕ) : ℝ) = ∑ q ∈ S, Real.log (q : ℝ) := by
     subst hS'
     exact sum_log_prime_subtype S hSp
-  have hPrimeMem2 : ∀ q (hq : q ∈ S), (⟨q, hSp q hq⟩ : Nat.Primes) ∈ S' := fun q hq => by
+  have hMemPrimes : ∀ q (hq : q ∈ S), (⟨q, hSp q hq⟩ : Nat.Primes) ∈ S' := fun q hq => by
     subst hS'
     exact Finset.mem_subtype.mpr hq
   have hLogSumAddOneNonneg : 0 ≤ ∑ q ∈ S, Real.log (q : ℝ) + 1 :=
     add_nonneg (Finset.sum_nonneg fun q _ => Real.log_natCast_nonneg q) zero_le_one
   obtain ⟨θ, hThetaGen, -, hThetaBound, hThetaHeight⟩ := hSpecial9 L hRankL S'
-  obtain ⟨θ', hThetaGen2, -, hThetaBound2, hThetaHeight2⟩ := hSpecial9 L' hdeg S'
-  rw [hPrimeLogSum] at hThetaHeight hThetaHeight2
-  have hu : (fun a => D.s * t a) ≠ 0 := fun h => (mul_ne_zero hDs hPos12) (congr_fun h a₀)
+  obtain ⟨θ', hThetaGen2, -, hThetaBound2, hThetaHeight2⟩ := hSpecial9 L' hFinrankLPrimeLe S'
+  rw [hSumEq] at hThetaHeight hThetaHeight2
+  have hu : (fun a => D.s * t a) ≠ 0 := fun h => (mul_ne_zero hDs hRelSpec) (congr_fun h a₀)
   obtain ⟨l, hLowerBound, hLintegral, hLocalL, hlh⟩ := hThetaConst L hRankL (fun a => D.s * t a) hu S'
-  rw [hPrimeLogSum] at hlh
+  rw [hSumEq] at hlh
   have hsS : ∀ a, IsIntegral ℤ (l * D.s * t a) := fun a => by
     simpa only [mul_assoc] using hLintegral a
   set x := 𝒞.scaledCoordinates (l * D.s) t y with hx
@@ -418,29 +418,29 @@ theorem cone_estimate_of_height_bounds : LocalChartFromEstimates := by
     simp only [hx, cone_inner_variables_scale, Pi.zero_apply] at this
     exact (mul_eq_zero.mp this).resolve_left
       (pow_ne_zero _ ((map_ne_zero _).mpr (mul_ne_zero hLowerBound hDs)))
-  obtain ⟨σ, hSigma, hPowerIntegral, hLocalSigma, hSigmaHalf⟩ := hSizeConst L' hdeg _ hWx S'
-  rw [hPrimeLogSum] at hSigmaHalf
+  obtain ⟨σ, hSigma, hPowerIntegral, hLocalSigma, hSigmaHalf⟩ := hSizeConst L' hFinrankLPrimeLe _ hWx S'
+  rw [hSumEq] at hSigmaHalf
   have hω : (fun f => σ * aeval x (𝒞.W f)) ≠ 0 := by
     intro h
     apply hWx
     funext f
     have := congr_fun h f
     simpa [hSigma] using this
-  obtain ⟨A, hSumEstimate2, hAint, hAH⟩ := hB L' hdeg _ S' hω hPowerIntegral hLocalSigma
-  rw [hPrimeLogSum] at hAH
-  have hLogS : logHeight ![(1 : L), l] / finrank ℚ L ≤ approxConst * Λ := by
+  obtain ⟨A, hASpec, hAint, hAAux⟩ := hB L' hFinrankLPrimeLe _ S' hω hPowerIntegral hLocalSigma
+  rw [hSumEq] at hAAux
+  have hLHeight : logHeight ![(1 : L), l] / finrank ℚ L ≤ approxConst * Λ := by
     have hb : ∀ a, logHeight ![(1 : L), D.s * t a] / finrank ℚ L ≤ |C₀| * Λ := fun a => by
       rw [← normalized_pair_height_algebra_map (L' := L')]
-      exact (hPoint4 (Sum.inl a)).trans (mul_le_mul_of_nonneg_right (le_abs_self _) hLambdaNonneg)
+      exact (hPoint (Sum.inl a)).trans (mul_le_mul_of_nonneg_right (le_abs_self _) hLambdaNonneg)
     have hX := normalized_sum_le_card_mul hb
     have h := normalized_height_le_of_bounds hDegPos15 (Finset.sum_nonneg fun a _ => logHeight_nonneg _) hDiscrNonneg
-      hLogSumAddOneNonneg hlh (a := Fintype.card 𝒞.θ * |C₀|) (by linarith) hXBound5 hES
+      hLogSumAddOneNonneg hlh (a := Fintype.card 𝒞.θ * |C₀|) (by linarith) hDiscLBound hPrimeLogSum2
     rw [hApproxEq]
     exact h
-  have hNonarchEntry : logHeight ![(1 : L'), algebraMap L L' l] / finrank ℚ L' ≤ approxConst * Λ := by
+  have hLHeightExt : logHeight ![(1 : L'), algebraMap L L' l] / finrank ℚ L' ≤ approxConst * Λ := by
     rw [normalized_pair_height_algebra_map]
-    exact hLogS
-  have hNormalizedHeightBound : ∀ v, logHeight ![(1 : L'), x v] / finrank ℚ L' ≤ tailConst * Λ := fun v => by
+    exact hLHeight
+  have hXHeight : ∀ v, logHeight ![(1 : L'), x v] / finrank ℚ L' ≤ tailConst * Λ := fun v => by
     have e : x v = algebraMap L L' l ^ 𝒞.lossWeight v * D.trivialAbelianVariety t y v := by
       rcases v with a | j <;>
         simp [hx, Cone.scaledCoordinates, AuxiliaryPointData.trivialAbelianVariety, Cone.lossWeight, mul_pow, mul_assoc]
@@ -450,10 +450,10 @@ theorem cone_estimate_of_height_bounds : LocalChartFromEstimates := by
       · simpa [Cone.lossWeight] using hWtLeSum j
     have h1 := log_height_pair_mul_le (algebraMap L L' l ^ 𝒞.lossWeight v) (D.trivialAbelianVariety t y v)
     rw [log_height_pair_pow] at h1
-    have h2 := (div_le_iff₀ hDegPosExt).mp (hPoint4 v)
-    have pairedRowProduct := mul_le_mul_of_nonneg_left ((div_le_iff₀ hDegPosExt).mp hNonarchEntry)
+    have h2 := (div_le_iff₀ hDegPosExt).mp (hPoint v)
+    have hMulDiv := mul_le_mul_of_nonneg_left ((div_le_iff₀ hDegPosExt).mp hLHeightExt)
       (Nat.cast_nonneg (𝒞.lossWeight v))
-    have BinaryField := mul_le_mul_of_nonneg_right hw (mul_nonneg (mul_nonneg hApproxNonneg hLambdaNonneg) hDegPosExt.le)
+    have hMulRate := mul_le_mul_of_nonneg_right hw (mul_nonneg (mul_nonneg hApproxNonneg hLambdaNonneg) hDegPosExt.le)
     have hMulLe := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self C₀) hLambdaNonneg)
       hDegPosExt.le
     rw [e, div_le_iff₀ hDegPosExt, hTailEq]
@@ -463,78 +463,78 @@ theorem cone_estimate_of_height_bounds : LocalChartFromEstimates := by
     have h := hHeightBound54 f L' x
     have hs : (∑ v, logHeight ![(1 : L'), x v]) ≤
         Fintype.card (𝒞.θ ⊕ 𝒞.η) * (tailConst * Λ) * finrank ℚ L' := by
-      have := normalized_sum_le_card_mul (d := (finrank ℚ L' : ℝ)) hNormalizedHeightBound
+      have := normalized_sum_le_card_mul (d := (finrank ℚ L' : ℝ)) hXHeight
       rwa [div_le_iff₀ hDegPosExt] at this
-    have hOneLe11 : ((𝒞.W f).totalDegree : ℝ) * (∑ v, logHeight ![(1 : L'), x v]) ≤
+    have hDegHeightSum : ((𝒞.W f).totalDegree : ℝ) * (∑ v, logHeight ![(1 : L'), x v]) ≤
         (∑ f, ((𝒞.W f).totalDegree : ℝ)) * (Fintype.card (𝒞.θ ⊕ 𝒞.η) * (tailConst * Λ) * finrank ℚ L') :=
       mul_le_mul (hN f) hs (Finset.sum_nonneg fun v _ => logHeight_nonneg _) hDegSumNonneg
     have G2 : (finrank ℚ L' : ℝ) * heightConst4 f ≤ finrank ℚ L' * ((∑ f, heightConst4 f) * Λ) :=
-      mul_le_mul_of_nonneg_left ((hLeSum2 f).trans (le_mul_of_one_le_right hTotalNonneg2 hLambdaLower)) hDegPosExt.le
+      mul_le_mul_of_nonneg_left ((hLeSum2 f).trans (le_mul_of_one_le_right hTotalNonneg2 hLambdaGeOne)) hDegPosExt.le
     rw [div_le_iff₀ hDegPosExt, hCurveEq]
     linarith
-  have hLeS : logHeight ![(1 : L'), σ] / finrank ℚ L' ≤ coordConst * Λ := by
+  have hSigmaHeight : logHeight ![(1 : L'), σ] / finrank ℚ L' ≤ coordConst * Λ := by
     have hX := normalized_sum_le_card_mul hW
     have h := normalized_height_le_of_bounds hDegPosExt (Finset.sum_nonneg fun f _ => logHeight_nonneg _) hDiscrNonnegB
-      hLogSumAddOneNonneg hSigmaHalf (a := Fintype.card 𝒞.Φ * curveConst) (by linarith) hNormalizedDiscrBound hES
+      hLogSumAddOneNonneg hSigmaHalf (a := Fintype.card 𝒞.Φ * curveConst) (by linarith) hDiscExtBound hPrimeLogSum2
     rw [hCs]
     exact h
-  have hIntegralAux4 : ∀ f, logHeight ![(1 : L'), σ * aeval x (𝒞.W f)] /
+  have hProdHeight : ∀ f, logHeight ![(1 : L'), σ * aeval x (𝒞.W f)] /
       finrank ℚ L' ≤ (coordConst + curveConst) * Λ := fun f => by
     have h1 := log_height_pair_mul_le σ (aeval x (𝒞.W f))
-    have h2 := hLeS
+    have h2 := hSigmaHeight
     have h3 := hW f
     rw [div_le_iff₀ hDegPosExt] at h2 h3 ⊢
     linarith
-  have hAEstimate : ∀ f, logHeight ![(1 : L'), A f] / finrank ℚ L' ≤ CA * Λ := fun f => by
-    have hX := normalized_sum_le_card_mul hIntegralAux4
+  have hAHeight : ∀ f, logHeight ![(1 : L'), A f] / finrank ℚ L' ≤ CA * Λ := fun f => by
+    have hX := normalized_sum_le_card_mul hProdHeight
     have h := normalized_height_le_of_bounds hDegPosExt (Finset.sum_nonneg fun f _ => logHeight_nonneg _) hDiscrNonnegB
-      hLogSumAddOneNonneg (hAH f) (a := Fintype.card 𝒞.Φ * (coordConst + curveConst)) (by linarith) hNormalizedDiscrBound hES
+      hLogSumAddOneNonneg (hAAux f) (a := Fintype.card 𝒞.Φ * (coordConst + curveConst)) (by linarith) hDiscExtBound hPrimeLogSum2
     rw [hCA]
     exact h
   have hle : ∀ {c : ℝ}, c ≤ pointConst + approxConst + tailConst + coordConst + CA → c * Λ ≤ (pointConst + approxConst + tailConst + coordConst + CA) * Λ :=
     fun hc => mul_le_mul_of_nonneg_right hc hLambdaNonneg
   refine ⟨⟨θ', θ, l * D.s, σ⁻¹, A⟩, ⟨hThetaGen2, hThetaGen, mul_ne_zero hLowerBound hDs, inv_ne_zero hSigma, ?_⟩,
-    ⟨⟨θ, rfl, fun q hq => hThetaBound _ (hPrimeMem2 q hq)⟩, ⟨θ', rfl, fun q hq => hThetaBound2 _ (hPrimeMem2 q hq)⟩,
+    ⟨⟨θ, rfl, fun q hq => hThetaBound _ (hMemPrimes q hq)⟩, ⟨θ', rfl, fun q hq => hThetaBound2 _ (hMemPrimes q hq)⟩,
       fun q hq => ⟨?_, ?_, ?_, ?_⟩⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · show ∑ f, A f * aeval x (𝒞.W f) ^ g = σ⁻¹ ^ g
     rw [inv_pow]
     refine eq_inv_of_mul_eq_one_left ?_
-    rw [← hSumEstimate2, Finset.sum_mul]
+    rw [← hASpec, Finset.sum_mul]
     exact Finset.sum_congr rfl fun f _ => by simp only [mul_pow]; ring
   · intro w hw
     refine ⟨fun a => valuation_le_one_of_is_integral10 w ((hsS a).algebraMap), ?_⟩
     exact primitive_at_prime_algebra_map (hSp q hq) (fun a => l * D.s * t a) hsS
-      (fun w hw => (hLocalL _ (hPrimeMem2 q hq) w hw).imp fun a ha => by simpa only [mul_assoc] using ha)
+      (fun w hw => (hLocalL _ (hMemPrimes q hq) w hw).imp fun a ha => by simpa only [mul_assoc] using ha)
       w hw
   · intro j w _
     exact valuation_le_one_of_is_integral10 w ((hCurve L L' t y hrel).1 (l * D.s) hsS j)
   · intro f w hw
-    exact hAint f _ (hPrimeMem2 q hq) w hw
+    exact hAint f _ (hMemPrimes q hq) w hw
   · intro w hw
     have hOmegaEq : ∀ f, (⟨θ', θ, l * D.s, σ⁻¹, A⟩ : AuxiliaryPointData 𝒞 L L').omega t y f =
         σ * aeval x (𝒞.W f) := fun f => by
       simp only [hx, AuxiliaryPointData.omega, AuxiliaryPointData.trivialAbelianVariety, div_inv_eq_mul, mul_comm]
     simp only [hOmegaEq]
-    exact ⟨fun f => valuation_le_one_of_is_integral10 w (hPowerIntegral f), hLocalSigma _ (hPrimeMem2 q hq) w hw⟩
+    exact ⟨fun f => valuation_le_one_of_is_integral10 w (hPowerIntegral f), hLocalSigma _ (hMemPrimes q hq) w hw⟩
   · have h := normalized_height_le_of_bounds hDegPosExt le_rfl hDiscrNonnegB hLogSumAddOneNonneg (X := 0) (C := hc0Spec) (a := 0)
       (show logHeight ![(1 : L'), (θ' : L')] ≤ hc0Spec * (0 + Real.log |(discr L' : ℝ)| +
         finrank ℚ L' * (∑ q ∈ S, Real.log (q : ℝ) + 1)) by rw [zero_add]; exact hThetaHeight2)
-      (by simp) hNormalizedDiscrBound hES
+      (by simp) hDiscExtBound hPrimeLogSum2
     rw [← hPointConstEq] at h
     exact h.trans (hle (by linarith))
   · have h := normalized_height_le_of_bounds hDegPos15 le_rfl hDiscrNonneg hLogSumAddOneNonneg (X := 0) (C := hc0Spec) (a := 0)
       (show logHeight ![(1 : L), (θ : L)] ≤ hc0Spec * (0 + Real.log |(discr L : ℝ)| +
         finrank ℚ L * (∑ q ∈ S, Real.log (q : ℝ) + 1)) by rw [zero_add]; exact hThetaHeight)
-      (by simp) hXBound5 hES
+      (by simp) hDiscLBound hPrimeLogSum2
     rw [← hPointConstEq] at h
     exact h.trans (hle (by linarith))
   · show logHeight ![(1 : L), l * D.s / D.s] / finrank ℚ L ≤ _
     rw [mul_div_cancel_right₀ _ hDs]
-    exact hLogS.trans (hle (by linarith))
-  · exact fun v => (hNormalizedHeightBound v).trans (hle (by linarith))
+    exact hLHeight.trans (hle (by linarith))
+  · exact fun v => (hXHeight v).trans (hle (by linarith))
   · show logHeight ![(1 : L'), σ⁻¹] / finrank ℚ L' ≤ _
     rw [log_height_pair_inv]
-    exact hLeS.trans (hle (by linarith))
-  · exact fun f => (hAEstimate f).trans (hle (by linarith))
+    exact hSigmaHeight.trans (hle (by linarith))
+  · exact fun f => (hAHeight f).trans (hle (by linarith))
 
 end ArithmeticCore.AbelianHeights2

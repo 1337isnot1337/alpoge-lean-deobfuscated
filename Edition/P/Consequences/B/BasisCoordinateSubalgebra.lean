@@ -32,7 +32,7 @@ theorem trace_basis_dual_eq_table2 (l a j : Fin (𝓑.m + 1)) :
     rw [← Finset.mul_sum, ← 𝓑.mul_eq]
     ring
   rw [h, map_sum, IntermediateField.coe_sum]
-  simp_rw [TraceDualCriterion.trace_pull_out_aeval, mul_comm (𝓑.dual a), 𝓑.trace_dualBasis_mul]
+  simp_rw [TraceDualCriterion.trace_pull_out_aeval, mul_comm (𝓑.dual a), 𝓑.deltaBound]
   rw [Finset.sum_eq_single a (fun b _ hb => by simp [hb]) (by simp)]
   simp
 

@@ -67,9 +67,9 @@ theorem model_scheme_resolution_step
     SmoothModelExistenceStep := by
   intro hS hB k K _ _ _ _ ⟨Y₀⟩
   obtain ⟨R, hR⟩ := resolution
-  obtain ⟨X, f, hWAuxiliary⟩ := hS k K Y₀
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := ModelScheme.realizesModelCharts_finiteType_reduced hWAuxiliary
-  obtain ⟨hOff2, -, hiso, -, -, -⟩ := hR k X f
+  obtain ⟨X, f, hX⟩ := hS k K Y₀
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := ModelScheme.realizesModelCharts_finiteType_reduced hX
+  obtain ⟨hModel, -, hiso, -, -, -⟩ := hR k X f
   obtain ⟨p, hp⟩ := (f.dense_smoothLocus_of_perfectField).nonempty
   have htop : Nonempty (R k X f).top :=
     ⟨(Scheme.Opens.ι _).base ((inv ((R k X f).finalMap ∣_ f.smoothLocus)).base ⟨p, hp⟩)⟩
@@ -85,13 +85,13 @@ theorem model_scheme_resolution_step
       have : IsIso ((R k X f).structureMap2 0) := by
         rw [SchemeGeometry.BlowupSequence2.structureMap2, hd]
         infer_instance
-      exact ⟨Y₀, ModelScheme.realizesModelCharts_comp_iso _ hWAuxiliary⟩
+      exact ⟨Y₀, ModelScheme.realizesModelCharts_comp_iso _ hX⟩
     | succ i ih =>
       intro hi
-      obtain ⟨thirdMatrix, hYPos⟩ := ih (Nat.le_of_succ_le hi)
-      have hNonzero : Nonempty ((R k X f).modelOver (i + 1)) := ⟨((R k X f).dropUnit hi).base htop.some⟩
-      obtain ⟨Y', hY'⟩ := hB k K thirdMatrix _ _ _ ((R k X f).stepMap2 i) ((R k X f).center i) hYPos
-        ((R k X f).stepSpec i hi) hNonzero
+      obtain ⟨hModelI, hAux⟩ := ih (Nat.le_of_succ_le hi)
+      have hNonempty : Nonempty ((R k X f).obj2 (i + 1)) := ⟨((R k X f).dropUnit hi).base htop.some⟩
+      obtain ⟨Y', hY'⟩ := hB k K hModelI _ _ _ ((R k X f).stepMap2 i) ((R k X f).center i) hAux
+        ((R k X f).stepSpec i hi) hNonempty
       refine ⟨Y', ?_⟩
       rw [← (R k X f).transition_comp_structure_map (Nat.le_succ i), Category.assoc]
       exact hY'
@@ -99,7 +99,7 @@ theorem model_scheme_resolution_step
   refine ⟨Y, fun b => ?_⟩
   obtain ⟨ι, _, hι, _, _⟩ := hY
   have := (hι b).1
-  have : Smooth ((R k X f).structureMap2 (R k X f).length ≫ f) := hOff2
+  have : Smooth ((R k X f).structureMap2 (R k X f).length ≫ f) := hModel
   have hs : Smooth (ι b ≫ (R k X f).structureMap2 (R k X f).length ≫ f) := inferInstance
   rw [(hι b).2.1, HasRingHomProperty.Spec_iff (P := @Smooth)] at hs
   exact RingHom.smooth_algebraMap.mp hs

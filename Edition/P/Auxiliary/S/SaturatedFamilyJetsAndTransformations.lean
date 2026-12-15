@@ -1,0 +1,86 @@
+/- Reading edition
+Establishes jet dimensions, truncation and multiplication properties, and describes how
+fibers, jets, growth rates and degrees transform under coordinate changes and Frobenius
+pullback.
+-/
+
+module
+public import P.Auxiliary.S.SaturatedFamilyGrowthAndDegreePart2
+import P.Auxiliary.S.StackedTruncationDimension
+import P.Auxiliary.F.FrobeniusPullbackGrowthAndDegree
+
+@[expose] public section
+
+open MeasureTheory Filter Topology Polynomial
+open scoped NNReal ENNReal BigOperators
+noncomputable section
+namespace AuxiliaryTheory
+open MetricCone CompleteCATZeroSpace
+namespace LocalModels
+variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
+
+namespace SaturatedFamily
+variable (𝔟 otherFamily4 : SaturatedFamily M)
+theorem jet_const (S : M.Sub Unit) {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (q : ℕ) :
+    (const S).jets g q = productSub fun _ => S := Truncation.jet_const hg S q
+section
+variable {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0)
+include hg
+theorem monotone_jet_truncated_images (q : ℕ) : Monotone fun e => ((𝔟.b e).comap2 (symPowMatrix g e)).map (trunc K q e) :=
+  Truncation.monotone_truncated_images (Truncation.chart2 𝔟 hg) q
+theorem val_jet (q : ℕ) : FiniteRankModel.size2 (𝔟.jets g q) = q * 𝔟.growthRate := Truncation.val_jet 𝔟 hg q
+theorem map_first_coord_jet_eq_eval : (𝔟.jets g 1).map (coord2 K 1 0) = 𝔟.eval2 (kernelVector g) := Truncation.map_first_coord_jet_eq_eval 𝔟 hg
+theorem map_trunc_jets {q q' : ℕ} (h : q ≤ q') : (𝔟.jets g q').map (trunc K q q') = 𝔟.jets g q := by
+  simpa only [Truncation.jet_eq_truncatedFamily_split 𝔟 hg] using Truncation.map_trunc_truncatedFamily _ h
+theorem comap_X_pow_jets (q i : ℕ) : (𝔟.jets g (q + i)).comap2 (multMatrix (X ^ i) q (q + i)) = 𝔟.jets g q := by
+  simpa only [Truncation.jet_eq_truncatedFamily_split 𝔟 hg] using Truncation.comap_X_pow_truncatedFamily _ q i
+theorem map_poly_jets_le (r : K[X]) (q : ℕ) : (𝔟.jets g q).map (multMatrix r q q) ≤ 𝔟.jets g q := by
+  simpa only [Truncation.jet_eq_truncatedFamily_split 𝔟 hg] using Truncation.map_poly_truncatedFamily_le _ r q
+end
+theorem jets_mono {𝔟 otherFamily4 : SaturatedFamily M} (h : 𝔟 ≤ otherFamily4) (g : Matrix (Fin 2) (Fin 2) K) (q : ℕ) :
+    𝔟.jets g q ≤ otherFamily4.jets g q :=
+  iSup_mono fun e => SubmoduleModel.Sub.map_mono2 _ (SubmoduleModel.Sub.comap_mono2 _ (le_iff_pointwise.1 h e))
+theorem tendsto_dim_distinct_jet_constraints {k : ℕ} (g : Fin k → Matrix (Fin 2) (Fin 2) K) (hg : ∀ v, (g v).det ≠ 0)
+    (pairwise_first_rows_independent : Pairwise fun v w => g v 0 0 * g w 0 1 ≠ g v 0 1 * g w 0 0) (q : Fin k → ℕ)
+    (Λ : ∀ v, M.Sub (Fin (q v))) :
+    Tendsto (fun e => FiniteRankModel.size2 (M := M) (𝔟.b (e + ∑ v, q v) ⊓ ⨅ v, (Λ v).comap2 (truncInvSymPow (g v) (q v) _)) -
+      FiniteRankModel.size2 (𝔟.b e)) atTop (𝓝 (∑ v, FiniteRankModel.size2 (M := M) (𝔟.jets (g v) (q v) ⊓ Λ v))) :=
+  Truncation.tendsto_dim_distinct_jet_constraints 𝔟 q hg pairwise_first_rows_independent Λ
+section
+variable {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
+  (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A)
+include hφ
+theorem _root_.AuxiliaryTheory.LocalModels.dim_app_eq (ι : Type) [Fintype ι] (A : M.Sub ι) : FiniteRankModel.size2 (M := N) (φ.app ι A) = FiniteRankModel.size2 A :=
+  Truncation.dim_app_eq φ hφ A
+theorem generic_fiber_hom (p : K × K) : (𝔟.hom φ).eval2 p = φ.app Unit (𝔟.eval2 p) :=
+  (iSup_congr fun _ => (φ.mapComm _ _).symm).trans (Truncation.app_iSup φ hφ _).symm
+theorem jets_hom (g : Matrix (Fin 2) (Fin 2) K) (q : ℕ) : (𝔟.hom φ).jets g q = φ.app (Fin q) (𝔟.jets g q) := by
+  exact (iSup_congr fun e => by rw [φ.mapComm, φ.comapComm]; rfl).trans (Truncation.app_iSup φ hφ _).symm
+theorem hom_growth_and_degree : (𝔟.hom φ).growthRate = 𝔟.growthRate ∧ ((𝔟.hom φ).HasFiniteDegree ↔ 𝔟.HasFiniteDegree) ∧ (𝔟.hom φ).degree4 = 𝔟.degree4 :=
+  Truncation.invariants_eq_of_values_eq fun e => Truncation.dim_app_eq φ hφ (𝔟.b e)
+end
+theorem generic_fiber_change_coordinates (γ : GL (Fin 2) K) (p : K × K) :
+    (𝔟.changeCoordinates γ).eval2 p = 𝔟.eval2 (γ 0 0 * p.1 + γ 0 1 * p.2, γ 1 0 * p.1 + γ 1 1 * p.2) :=
+  iSup_congr fun e => by
+    change ((𝔟.b e).map (symPowMatrix (γ : Matrix (Fin 2) (Fin 2) K) e)).map _ = _
+    rw [SubmoduleModel.Sub.map_map2, evalRow_mul_symPowMatrix]
+theorem jets_change_coordinates (γ : GL (Fin 2) K) (g : Matrix (Fin 2) (Fin 2) K) (q : ℕ) :
+    (𝔟.changeCoordinates γ).jets (g * γ) q = 𝔟.jets g q :=
+  iSup_congr fun e => by
+    change (((𝔟.b e).map (symPowMatrix (γ : Matrix (Fin 2) (Fin 2) K) e)).comap2 _).map _ = _
+    rw [symPowMatrix_mul, ← SubmoduleModel.Sub.comap_comap2, Truncation.comap_map_of_det_ne_zero (det_symPowMatrix_ne_zero γ.det_ne_zero e)]
+theorem change_coordinates_growth_and_degree (γ : GL (Fin 2) K) :
+    (𝔟.changeCoordinates γ).growthRate = 𝔟.growthRate ∧ ((𝔟.changeCoordinates γ).HasFiniteDegree ↔ 𝔟.HasFiniteDegree) ∧ (𝔟.changeCoordinates γ).degree4 = 𝔟.degree4 :=
+  Truncation.invariants_eq_of_values_eq fun e =>
+    Truncation.dim_map_of_comap_bot (Truncation.comap_bot_of_det_ne_zero (det_symPowMatrix_ne_zero γ.det_ne_zero e)) _
+theorem up_add_eq_up_comp (Λ : FrobeniusData K) (p : K × K) (hp : p ≠ 0) : (𝔟.pull Λ).eval2 p = 𝔟.eval2 (Λ.φ p.1, Λ.φ p.2) :=
+  Truncation.up_add_eq_up_comp 𝔟 Λ hp
+theorem pull_degree_eq (Λ : FrobeniusData K) :
+    (𝔟.pull Λ).growthRate = 𝔟.growthRate ∧ ((𝔟.pull Λ).HasFiniteDegree ↔ 𝔟.HasFiniteDegree) ∧ (𝔟.pull Λ).degree4 = Λ.q * 𝔟.degree4 :=
+  ⟨Truncation.growthRate_pull 𝔟 Λ, Truncation.hasFiniteDegree_pull_iff 𝔟 Λ, Truncation.pull_degree_eq 𝔟 Λ⟩
+theorem jets_pull_chart (Λ : FrobeniusData K) (s : OnePoint K) (n : ℕ) :
+    (𝔟.pull Λ).jets (chartMatrix s) n = StructuralData.pull Λ.q (𝔟.jets (chartMatrix (Λ.up 1 s))) n := by
+  rw [Truncation.jets_pull_chart 𝔟 Λ (by rw [det_chartMatrix]; exact one_ne_zero), Truncation.chartMatrix_up_one_row_zero]
+end SaturatedFamily
+end LocalModels
+end AuxiliaryTheory

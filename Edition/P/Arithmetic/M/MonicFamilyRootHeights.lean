@@ -100,7 +100,7 @@ theorem exists_monic_int_specialization_bound {r : ℕ} (P : Polynomial (MvPolyn
         (Finset.dvd_prod_of_mem (fun i => ∏ s ∈ (P.coeff i).support, ((P.coeff i).coeff s).den) hi))
     exact ⟨z, by rw [eq_intCast]; exact hz⟩
   choose Q hQ using hlift
-  have hWitness : ∀ (t₀ : Fin r → ℤ) i, ((MvPolynomial.eval t₀ (Q i) : ℤ) : ℚ) =
+  have hEvalQ : ∀ (t₀ : Fin r → ℤ) i, ((MvPolynomial.eval t₀ (Q i) : ℤ) : ℚ) =
       D * MvPolynomial.eval (fun j => (t₀ j : ℚ)) (P.coeff i) := by
     intro t₀ i
     have := congrArg (MvPolynomial.eval fun j => (t₀ j : ℚ)) (hQ i)
@@ -130,18 +130,18 @@ theorem exists_monic_int_specialization_bound {r : ℕ} (P : Polynomial (MvPolyn
         (D : E) ^ n * (((MvPolynomial.eval (fun j => (t₀ j : ℚ)) (P.coeff i) : ℚ) : E) * x ^ i) := by
       intro i hi
       rw [Finset.mem_range] at hi
-      have hNormLe : ((MvPolynomial.eval t₀ (Q i) : ℤ) : E) =
+      have hEvalE : ((MvPolynomial.eval t₀ (Q i) : ℤ) : E) =
           (D : E) * ((MvPolynomial.eval (fun j => (t₀ j : ℚ)) (P.coeff i) : ℚ) : E) := by
-        rw [← Rat.cast_intCast, hWitness]
+        rw [← Rat.cast_intCast, hEvalQ]
         push_cast
         ring
-      have hPowBound8 : (D : E) ^ n = (D : E) ^ (n - 1 - i) * D * (D : E) ^ i := by
+      have hPowSplit : (D : E) ^ n = (D : E) ^ (n - 1 - i) * D * (D : E) ^ i := by
         rw [← pow_succ, ← pow_add]
         congr 1
         omega
       simp only [a]
       push_cast
-      rw [hNormLe, hPowBound8]
+      rw [hEvalE, hPowSplit]
       ring
     simp only [map_add, map_sum, map_mul, map_pow, Polynomial.aeval_X, eq_intCast, map_intCast]
     rw [Finset.sum_congr rfl key, ← Finset.mul_sum, mul_pow]
@@ -149,7 +149,7 @@ theorem exists_monic_int_specialization_bound {r : ℕ} (P : Polynomial (MvPolyn
   · intro i
     set L := ∑ j, logHeight₁ (t₀ j : ℚ) with hLDef
     have hL : 0 ≤ L := Finset.sum_nonneg fun j _ => zero_le_logHeight₁ _
-    have hExp : Real.exp (Real.log C₀ + Dg * L) ≤ Real.exp ((Real.log C₀ + Dg) * (1 + L)) :=
+    have hExpLe : Real.exp (Real.log C₀ + Dg * L) ≤ Real.exp ((Real.log C₀ + Dg) * (1 + L)) :=
       Real.exp_le_exp.mpr (by nlinarith [mul_nonneg (Real.log_nonneg hC₀) hL])
     have hcoeff : (Polynomial.X ^ n + ∑ i ∈ Finset.range n, Polynomial.C (a i) * Polynomial.X ^ i).coeff i =
         (if i = n then 1 else 0) + if i ∈ Finset.range n then a i else 0 := by
@@ -159,20 +159,20 @@ theorem exists_monic_int_specialization_bound {r : ℕ} (P : Polynomial (MvPolyn
     rw [hcoeff]
     by_cases hi : i < n
     · simp only [hi.ne, Finset.mem_range, hi, ↓reduceIte, zero_add]
-      have hvAux3 : ((MvPolynomial.eval t₀ (Q i) : ℤ) : ℝ) =
+      have hEvalR : ((MvPolynomial.eval t₀ (Q i) : ℤ) : ℝ) =
           (D : ℝ) * ((MvPolynomial.eval (fun j => (t₀ j : ℚ)) (P.coeff i) : ℚ) : ℝ) := by
-        rw [← Rat.cast_intCast, hWitness]
+        rw [← Rat.cast_intCast, hEvalQ]
         push_cast
         ring
-      have hProdBound : ∏ k, max 1 |(((t₀ k : ℤ) : ℚ) : ℝ)| = Real.exp L := by
+      have hProdExp : ∏ k, max 1 |(((t₀ k : ℤ) : ℚ) : ℝ)| = Real.exp L := by
         rw [hLDef, Real.exp_sum]
         refine Finset.prod_congr rfl fun k _ => ?_
         rw [logHeight_intCast_eq, Real.exp_log (lt_of_lt_of_le one_pos (le_max_left _ _))]
-      have hRealization := abs_eval_le_coeff_sum_mul_prod_pow (P.coeff i) (fun j => (t₀ j : ℚ))
-      rw [hProdBound, ← Real.exp_nat_mul] at hRealization
+      have hBound := abs_eval_le_coeff_sum_mul_prod_pow (P.coeff i) (fun j => (t₀ j : ℚ))
+      rw [hProdExp, ← Real.exp_nat_mul] at hBound
       have hD1 : (1 : ℝ) ≤ D := Nat.one_le_cast.mpr hD
-      have hNondeg4 : (D : ℝ) ^ (n - 1 - i) ≤ (D : ℝ) ^ n := pow_le_pow_right₀ hD1 (by omega)
-      have hInvLe : (D : ℝ) ^ n * D * S i ≤ C₀ :=
+      have hPowLe : (D : ℝ) ^ (n - 1 - i) ≤ (D : ℝ) ^ n := pow_le_pow_right₀ hD1 (by omega)
+      have hTermLe : (D : ℝ) ^ n * D * S i ≤ C₀ :=
         le_add_of_le_of_nonneg (Finset.single_le_sum (f := fun i => (D : ℝ) ^ n * D * S i)
           (fun j _ => mul_nonneg (by positivity) (hS j)) (Finset.mem_range.mpr hi)) zero_le_one
       have hdi : ((P.coeff i).totalDegree : ℝ) * L ≤ Dg * L := by
@@ -183,15 +183,15 @@ theorem exists_monic_int_specialization_bound {r : ℕ} (P : Polynomial (MvPolyn
           = (D : ℝ) ^ (n - 1 - i) * ((D : ℝ) * |((MvPolynomial.eval (fun j => (t₀ j : ℚ)) (P.coeff i) : ℚ) : ℝ)|) := by
             simp only [a]
             push_cast
-            rw [hvAux3, abs_mul, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ (D : ℝ) ^ (n - 1 - i)),
+            rw [hEvalR, abs_mul, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ (D : ℝ) ^ (n - 1 - i)),
               abs_of_nonneg (Nat.cast_nonneg D)]
         _ ≤ (D : ℝ) ^ n * ((D : ℝ) * (S i * Real.exp ((P.coeff i).totalDegree * L))) :=
-            mul_le_mul hNondeg4 (mul_le_mul_of_nonneg_left hRealization (Nat.cast_nonneg D)) (by positivity) (by positivity)
+            mul_le_mul hPowLe (mul_le_mul_of_nonneg_left hBound (Nat.cast_nonneg D)) (by positivity) (by positivity)
         _ = ((D : ℝ) ^ n * D * S i) * Real.exp ((P.coeff i).totalDegree * L) := by ring
         _ ≤ C₀ * Real.exp (Dg * L) :=
-            mul_le_mul hInvLe (Real.exp_le_exp.mpr hdi) (Real.exp_pos _).le (by linarith)
+            mul_le_mul hTermLe (Real.exp_le_exp.mpr hdi) (Real.exp_pos _).le (by linarith)
         _ = Real.exp (Real.log C₀ + Dg * L) := by rw [Real.exp_add, Real.exp_log (by linarith)]
-        _ ≤ _ := hExp
+        _ ≤ _ := hExpLe
     · have hni : i ∉ Finset.range n := by simpa using hi
       simp only [hni, ↓reduceIte, add_zero]
       refine le_trans ?_ (Real.one_le_exp (mul_nonneg hK (by linarith)))

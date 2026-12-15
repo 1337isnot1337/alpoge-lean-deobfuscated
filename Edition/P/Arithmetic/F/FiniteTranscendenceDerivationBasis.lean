@@ -24,8 +24,8 @@ theorem exists_finite_transcendence_basis2 (hK : (⊤ : IntermediateField ℚ K)
   have : Algebra.IsAlgebraic (Algebra.adjoin ℚ (s : Set K)) K := by
     rw [← IntermediateField.isAlgebraic_adjoin_iff_top, hs, Algebra.isAlgebraic_iff_isIntegral]
     exact Algebra.isIntegral_of_surjective IntermediateField.topEquiv.surjective
-  obtain ⟨t, htSpec, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (s : Set K)
-  have : Finite t := (s.finite_toSet.subset htSpec).to_subtype
+  obtain ⟨t, hBasis, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (s : Set K)
+  have : Finite t := (s.finite_toSet.subset hBasis).to_subtype
   exact ⟨Nat.card t, _, ht.comp_equiv (Finite.equivFin t).symm⟩
 
 theorem derivation_eq_zero_of_mem_bot4 (d : Derivation ℚ K K) {x : K} (hx : x ∈ (⊥ : IntermediateField ℚ K)) :
@@ -50,17 +50,17 @@ theorem nonempty_derivation_basis_of_trans_basis {n : ℕ} {T : Fin n → K} (hT
     intro g hg i
     have h := congrArg (fun d : Derivation ℚ K K => d (T i)) hg
     simpa [sum_smul_derivation_apply7, hD, Finset.sum_ite_eq'] using h
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span K (Set.range D) := by
+  have hSpanTop : ⊤ ≤ Submodule.span K (Set.range D) := by
     intro d _
-    have hZeroTerm : d - ∑ i, d (T i) • D i = 0 := by
+    have hDiffZero : d - ∑ i, d (T i) • D i = 0 := by
       refine ArithmeticCore.V.LogJacobianBounds.derivation_eq_zero_of_basis K ⊥ K (Fin n) T hbot _ (fun x hx => ?_) (fun j => ?_)
       · rw [Derivation.sub_apply, sum_smul_derivation_apply7, derivation_eq_zero_of_mem_bot4 d hx]
         simp [derivation_eq_zero_of_mem_bot4 _ hx]
       · rw [Derivation.sub_apply, sum_smul_derivation_apply7]
         simp [hD, Finset.sum_ite_eq']
-    rw [sub_eq_zero.1 hZeroTerm]
+    rw [sub_eq_zero.1 hDiffZero]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-  exact ⟨Basis.mk hli homogeneous_eq_span_variable_pow⟩
+  exact ⟨Basis.mk hli hSpanTop⟩
 
 theorem exists_derivation_basis_of_fg : FiniteDerivationBasisCriterion := by
   intro K _ _ hK

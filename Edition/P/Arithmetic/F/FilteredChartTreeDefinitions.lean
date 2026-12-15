@@ -73,7 +73,7 @@ def HasSeparatedSplits (v : AbsoluteValue L ℝ) (a : ι → L) (κ : ℝ) : Pro
 
 end Points
 
-section CrossRatioDistanceBound
+section Auxiliary59
 
 variable {ι : Type} [DecidableEq ι]
 
@@ -96,6 +96,6 @@ def chartFactor (r : ι × ι × ι × ι → R) (T : Finset ι) (i j l : ι) : 
 def factorProduct2 [Fintype ι] (r : ι × ι × ι × ι → R) (T : Finset ι) (i j : ι) : R[X] :=
   ∏ l, chartFactor r T i j l
 
-end CrossRatioDistanceBound
+end Auxiliary59
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

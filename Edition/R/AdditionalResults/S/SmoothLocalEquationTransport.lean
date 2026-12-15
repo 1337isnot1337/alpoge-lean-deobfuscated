@@ -20,7 +20,7 @@ namespace HasSmoothLocalEquations
 
 variable {k : Type u} [Field k]
 
-private theorem smooth_res_le {X Y : Scheme.{u}} (f : X ⟶ Y) [AlgebraicGeometry.Smooth f]
+private theorem smooth_res_le_preimage {X Y : Scheme.{u}} (f : X ⟶ Y) [AlgebraicGeometry.Smooth f]
     (U : Y.Opens) : AlgebraicGeometry.Smooth (f.resLE U (f ⁻¹ᵁ U) le_rfl) := by
   rw [Scheme.Hom.resLE_eq_morphismRestrict]
   exact MorphismProperty.of_isPullback (P := @AlgebraicGeometry.Smooth)
@@ -54,7 +54,7 @@ theorem smooth_base_change2 {X X' X'' X₂ : Scheme.{u}}
   intro x
   obtain ⟨U, hU, q, hq, hqs, hKerEq14⟩ := h (p.base x)
   have : AlgebraicGeometry.Smooth q := hq
-  have : AlgebraicGeometry.Smooth (g.resLE U (g ⁻¹ᵁ U) le_rfl) := smooth_res_le g U
+  have : AlgebraicGeometry.Smooth (g.resLE U (g ⁻¹ᵁ U) le_rfl) := smooth_res_le_preimage g U
   have hw : τ.base (p.base x) = g.base (τ''.base x) :=
     congrArg (fun m : X₂ ⟶ X' => m.base x) H.w
   refine ⟨g ⁻¹ᵁ U, ?_, g.resLE U (g ⁻¹ᵁ U) le_rfl ≫ q, inferInstance, ?_, ?_⟩
@@ -82,7 +82,7 @@ theorem restrict_open {X X' : Scheme.{u}}
   obtain ⟨U, hU, q, hq, hqs, hKerEq14⟩ := h ((τ ⁻¹ᵁ O).ι.base x)
   have : AlgebraicGeometry.Smooth q := hq
   have : AlgebraicGeometry.Smooth O.ι := inferInstance
-  have : AlgebraicGeometry.Smooth (O.ι.resLE U (O.ι ⁻¹ᵁ U) le_rfl) := smooth_res_le O.ι U
+  have : AlgebraicGeometry.Smooth (O.ι.resLE U (O.ι ⁻¹ᵁ U) le_rfl) := smooth_res_le_preimage O.ι U
   have hw : O.ι.base ((τ.resLE O (τ ⁻¹ᵁ O) le_rfl).base x) = τ.base ((τ ⁻¹ᵁ O).ι.base x) :=
     congrArg (fun m : (τ ⁻¹ᵁ O).toScheme ⟶ X' => m.base x) (resLE_comp_open_inclusion τ O)
   refine ⟨O.ι ⁻¹ᵁ U, ?_, O.ι.resLE U (O.ι ⁻¹ᵁ U) le_rfl ≫ q, inferInstance, ?_, ?_⟩
@@ -111,7 +111,7 @@ theorem postcomp_iso {X X' X'' : Scheme.{u}}
   obtain ⟨U, hU, q, hq, hqs, hKerEq14⟩ := h x
   have : AlgebraicGeometry.Smooth q := hq
   have : AlgebraicGeometry.Smooth φ.inv := inferInstance
-  have : AlgebraicGeometry.Smooth (φ.inv.resLE U (φ.inv ⁻¹ᵁ U) le_rfl) := smooth_res_le φ.inv U
+  have : AlgebraicGeometry.Smooth (φ.inv.resLE U (φ.inv ⁻¹ᵁ U) le_rfl) := smooth_res_le_preimage φ.inv U
   have hs' : φ.inv ≫ s = s' := by rw [← hφ, Iso.inv_hom_id_assoc]
   refine ⟨φ.inv ⁻¹ᵁ U, ?_, φ.inv.resLE U (φ.inv ⁻¹ᵁ U) le_rfl ≫ q, inferInstance, ?_, ?_⟩
   · show φ.inv.base ((τ ≫ φ.hom).base x) ∈ U

@@ -35,12 +35,12 @@ structure AuxiliaryParameterEstimates : Prop where
   linear : LinearChangeOfVariables
   inverse : FormalInverseWithGrowth
   exists_bounded_coeffs_det_ne_zero : ShiftedGridVanishingCriterion
-  Lemmas2 : HighDegreeCoeffAssembly
+  Truncation4 : HighDegreeCoeffAssembly
   normal : TangentSubstitutionAssembly
   chart2 : RescaledChartAssembly
   triangular : TriangularPivotFiltration
   false_of_approximation_and_cells : LayeredLineStatement
-  variationPotential : StageChainFiltrationAssembly
+  stageBound3 : StageChainFiltrationAssembly
   plain : ParametrizationFromPolynomialBounds
   kinds : LocalExponentSelection
   localSystem : BasisReductionFromIntegralScaling
@@ -48,16 +48,16 @@ structure AuxiliaryParameterEstimates : Prop where
   exists_routing : StageChainConstructionAssembly
   small : SmallParameterEstimate
   step : HeightIterationStep
-  construction : TowerHeightBound
+  chainBound : TowerHeightBound
 
 theorem side_bound_of_proofs (s : AuxiliaryParameterEstimates) : SmallTangentRelationExists := by
   have leaf : ∀ {P}, holdsAfterForwardStep P → P (importedProjectiveLevelBound 0 1) := fun h => h 0 _ _ (forward_step_projective_level_of_lt (i := 0) growth_properties_hold3)
-  have clear := WittConstruction.clearing_of_quantitative_inputs witt_polynomial_inputs_hold
+  have clear := Lifts3.clearing_of_quantitative_inputs witt_polynomial_inputs_hold
   have span := PeriodRepresentation.weighted_span_laws
   have den := IntegralScaling.integral_scaling_of_ideal_bound small_ideal_element_of_approximation
   have lin := s.linear s.witt_filtration_criterion
   exact s.small heightScale_properties_hold growth_properties_hold3 span (s.modelData4 weighted_chart_count_bound_holds newton_lift_polynomial_statement_holds)
-    (s.variationPotential span lin (s.Lemmas2 span lin s.exists_bounded_coeffs_det_ne_zero) (s.normal span s.witt_filtration_criterion lin s.inverse)
+    (s.stageBound3 span lin (s.Truncation4 span lin s.exists_bounded_coeffs_det_ne_zero) (s.normal span s.witt_filtration_criterion lin s.inverse)
       (s.chart2 span s.witt_filtration_criterion lin) s.triangular _ (s.false_of_approximation_and_cells span growth_properties_hold3 fun a =>
         elimination_reduction clear PolynomialElimination.elim a _ _ (forward_step_projective_level_of_lt (i := 0) growth_properties_hold3)))
     (s.plain polynomial_bound_properties2)
@@ -73,8 +73,8 @@ theorem side_bound_of_proofs (s : AuxiliaryParameterEstimates) : SmallTangentRel
         (s.algebra witt_polynomial_inputs_hold span (s.generic2 span))))
 
 theorem relative_fixed_degree_abc_of_proofs (s : AuxiliaryParameterEstimates) : sourceAbcRelativeFixedDegree :=
-  have fibre := RelativeHeightBounds.point_model_ingredients_of_growth_properties growth_properties_hold3
-  s.construction heightScale_properties_hold growth_properties_hold3 (cut_step_of_universal_polynomial QuantitativeMatrixDescent.cut2)
+  have fibre := Fibre2.point_model_ingredients_of_growth_properties growth_properties_hold3
+  s.chainBound heightScale_properties_hold growth_properties_hold3 (cut_step_of_universal_polynomial Growth5.cut2)
     (fun d => zero_dimensional_height_bound d _ _ (forward_step_projective_level_of_lt (i := 2) growth_properties_hold3) (of_forward_step_at_succ_level fibre d fibre.root 1)
       (regular_system_elimination_at_level_add_two fibre d 0))
     charpoly_height_estimate (s.step heightScale_properties_hold growth_properties_hold3 tangent_vectors_of_regular_system

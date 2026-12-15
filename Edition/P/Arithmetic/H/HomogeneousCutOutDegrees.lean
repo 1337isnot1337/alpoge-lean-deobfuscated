@@ -94,8 +94,7 @@ theorem exists_homogeneous_sum_eq_monomial (f : κ → MvPolynomial ι L) {m : �
       not_le.1 (not_exists.1 h b)
     rw [hs, hd, Finset.sum_const, Finset.card_univ, smul_eq_mul] at this
     exact lt_irrefl _ this
-  obtain ⟨N, -, hN, mem⟩ := ArithmeticResults.LogCotangent2.CoefficientHeightEstimate.exists_X_pow_mem_span_of_only_zero
-      f hm hf (fun x hx => by
+  obtain ⟨N, -, hN, mem⟩ := ArithmeticResults.LogCotangent2.CoefficientHeightEstimate.exists_X_pow_mem_span_of_only_zero f hm hf (fun x hx => by
     have bij := IsAlgClosed.algebraMap_bijective_of_isIntegral (k := L) (K := AlgebraicClosure L)
     choose y hy using fun i => bij.2 (x i)
     have hxy : x = algebraMap L _ ∘ y := funext fun i => (hy i).symm
@@ -120,14 +119,14 @@ theorem exists_homogeneous_sum_eq_monomial (f : κ → MvPolynomial ι L) {m : �
   rw [← self, ← hc, map_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   conv_rhs => rw [← sum_homogeneousComponent (c k), Finset.sum_mul, map_sum]
-  have hSumEstimate4 (e : ℕ) : homogeneousComponent (d + m) (homogeneousComponent e (c k) * f k) =
+  have hHomogComp (e : ℕ) : homogeneousComponent (d + m) (homogeneousComponent e (c k) * f k) =
       if e = d then homogeneousComponent d (c k) * f k else 0 := by
     rw [homogeneousComponent_of_mem ((mem_homogeneousSubmodule _ _).2
       ((homogeneousComponent_isHomogeneous e (c k)).mul (hf k)))]
     by_cases h : e = d
     · simp [h]
     · rw [ite_eq_right h, ite_eq_right (by omega)]
-  simp only [hSumEstimate4, Finset.sum_ite_eq', Finset.mem_range]
+  simp only [hHomogComp, Finset.sum_ite_eq', Finset.mem_range]
   split_ifs with h
   · rfl
   · rw [homogeneousComponent_eq_zero _ _ (by omega), zero_mul]
@@ -190,12 +189,12 @@ theorem exists_elimination_poly_homogeneous (f : κ → μ → MvPolynomial ι L
       · simp at hi
     · have hHomogeneous10 : (∑ k, q s k * ∑ l, a l • f k l).IsHomogeneous (d + m) :=
         IsHomogeneous.sum _ _ _ fun k _ => (hq s k).mul (hom a k)
-      have pull_zero_eq_one : eval y (∑ k, q s k * ∑ l, a l • f k l) = 0 := by
+      have hEvalZero : eval y (∑ k, q s k * ∑ l, a l • f k l) = 0 := by
         rw [map_sum]
         exact Finset.sum_eq_zero fun k _ => by rw [map_mul, zero k, mul_zero]
-      rw [eval_eq'] at pull_zero_eq_one
+      rw [eval_eq'] at hEvalZero
       simp only [Matrix.mulVec, dotProduct, RingHom.mapMatrix_apply, Matrix.map_apply, value, Pi.zero_apply]
-      rw [Finset.sum_coe_sort S fun t => (∑ k, q s k * ∑ l, a l • f k l).coeff t * ∏ i, y i ^ t i, ← pull_zero_eq_one]
+      rw [Finset.sum_coe_sort S fun t => (∑ k, q s k * ∑ l, a l • f k l).coeff t * ∏ i, y i ^ t i, ← hEvalZero]
       refine (Finset.sum_subset (fun t ht => (hS t).2 ?_) fun t _ ht => ?_).symm
       · rw [← Finsupp.degree_eq_sum, Finsupp.degree_eq_weight_one]
         exact hHomogeneous10 (mem_support_iff.1 ht)

@@ -88,12 +88,12 @@ lemma exists_nonzero_tangent_vector_coord_zero (δ : Derivation A B B)
   set M : Matrix (Fin (n + 1)) (Fin (n + 1)) (MvPolynomial (Fin (n + 1)) A) :=
     Matrix.of fun a b =>
       pderiv b (Fin.cons (α := fun _ => _) (MvPolynomial.X i) P.relation a) with hM
-  have hDetAux4 : ((evalAtFieldPoint (k := k) P).toRingHom.mapMatrix M).det = 0 := by
+  have hDetZero : ((evalAtFieldPoint (k := k) P).toRingHom.mapMatrix M).det = 0 := by
     rw [← RingHom.map_det (evalAtFieldPoint (k := k) P).toRingHom M]
     have h := hk (aeval P.val (MvPolynomial.X (R := A) i))
     rw [hP] at h
     exact h
-  obtain ⟨z, hzNe15, hz⟩ := Matrix.exists_mulVec_eq_zero_iff.2 hDetAux4
+  obtain ⟨z, hzNe15, hz⟩ := Matrix.exists_mulVec_eq_zero_iff.2 hDetZero
   refine ⟨z, hzNe15, ?_, fun a => ?_⟩
   · have h0 := congrFun hz 0
     simpa [Matrix.mulVec, dotProduct, hM, pderiv_X, Pi.single_apply] using h0
@@ -112,10 +112,10 @@ theorem tangent_derivation_of_jacobian_zero : CotangentStep := by
   obtain ⟨n, P, hP⟩ := hδ
   obtain ⟨z, hzNe15, -, hz⟩ := tangent_derivation_of_jacobian_zero.exists_nonzero_tangent_vector_coord_zero P δ hP hk 0
   obtain ⟨j, hj⟩ := Function.ne_iff.1 hzNe15
-  obtain ⟨w, hw0, hwj, hw⟩ := tangent_derivation_of_jacobian_zero.exists_nonzero_tangent_vector_coord_zero P δ hP hk j
+  obtain ⟨w, hw0, hwSpec, hw⟩ := tangent_derivation_of_jacobian_zero.exists_nonzero_tangent_vector_coord_zero P δ hP hk j
   obtain ⟨l, hl⟩ := Function.ne_iff.1 hw0
   refine ⟨tangent_derivation_of_jacobian_zero.derivationOfTangentVector P z hz, tangent_derivation_of_jacobian_zero.derivationOfTangentVector P w hw, P.val j, P.val l, ?_⟩
-  rw [tangent_derivation_of_jacobian_zero.shift_derivation_val, tangent_derivation_of_jacobian_zero.shift_derivation_val, tangent_derivation_of_jacobian_zero.shift_derivation_val, tangent_derivation_of_jacobian_zero.shift_derivation_val, hwj,
+  rw [tangent_derivation_of_jacobian_zero.shift_derivation_val, tangent_derivation_of_jacobian_zero.shift_derivation_val, tangent_derivation_of_jacobian_zero.shift_derivation_val, tangent_derivation_of_jacobian_zero.shift_derivation_val, hwSpec,
     mul_zero]
   exact mul_ne_zero hj hl
 

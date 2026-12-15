@@ -17,40 +17,40 @@ private lemma log_errors_le_eighth_of_large {x : ℝ} (hx : 2 ^ 24 ≤ x) :
   have hx0 : 0 < x := lt_of_lt_of_le (by norm_num) hx
   set t := √(√x) with ht
   have hs : √x = t ^ 2 := by rw [ht, sq_sqrt (sqrt_nonneg x)]
-  have hxBound : x = t ^ 4 := by
+  have hxPow : x = t ^ 4 := by
     rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, ← hs, sq_sqrt hx0.le]
   have hSixtyFour : 64 ≤ t := by
     rw [ht, le_sqrt (by norm_num) (sqrt_nonneg x), le_sqrt (by norm_num) hx0.le]
     norm_num at hx ⊢
     linarith
   have htPos : 0 < t := by linarith
-  have hLogNonneg19 : log t ≤ t - 1 := log_le_sub_one_of_pos htPos
-  have hLogXLower : log x = 4 * log t := by rw [hxBound, log_pow]; norm_num
+  have hLogLe : log t ≤ t - 1 := log_le_sub_one_of_pos htPos
+  have hLogX : log x = 4 * log t := by rw [hxPow, log_pow]; norm_num
   have hLogTwo : log 2 < 1 := by have := Real.log_two_lt_d9; linarith
   constructor
   · have h1 : log (x + 1) ≤ log (2 * x) :=
       log_le_log (by linarith) (by linarith)
     have h2 : log (2 * x) = log 2 + log x := log_mul (by norm_num) hx0.ne'
     have h3 : 1 + 4 * t ≤ t ^ 4 / 8 := by nlinarith [mul_le_mul hSixtyFour hSixtyFour (by norm_num) htPos.le]
-    rw [hxBound] at h1 h2 ⊢
-    rw [hxBound] at hLogXLower
+    rw [hxPow] at h1 h2 ⊢
+    rw [hxPow] at hLogX
     linarith
-  · rw [hs, hLogXLower]
-    have hSq : 0 ≤ t ^ 2 := sq_nonneg t
+  · rw [hs, hLogX]
+    have htSqNonneg : 0 ≤ t ^ 2 := sq_nonneg t
     have h1 : 2 * t ^ 2 * (4 * log t) ≤ 2 * t ^ 2 * (4 * t) := by
       have : 4 * log t ≤ 4 * t := by linarith
       exact mul_le_mul_of_nonneg_left this (by positivity)
     have h2 : 2 * t ^ 2 * (4 * t) ≤ t ^ 4 / 8 := by
       have : 64 * t ^ 3 ≤ t * t ^ 3 := mul_le_mul_of_nonneg_right hSixtyFour (by positivity)
       nlinarith
-    rw [hxBound]
+    rw [hxPow]
     linarith
 
 private lemma chebyshev_theta_explicit_lower_bound (n : ℕ) : (n : ℝ) / 4 - 2 ^ 22 ≤ Chebyshev.theta n := by
   rcases le_or_gt ((2 : ℝ) ^ 24) n with h | h
   · obtain ⟨h1, h2⟩ := log_errors_le_eighth_of_large h
     have ht := Chebyshev.theta_ge n
-    have hlog := Real.log_two_gt_d9
+    have hLog2Gt := Real.log_two_gt_d9
     have hn : (0 : ℝ) ≤ n := n.cast_nonneg
     nlinarith
   · have := Chebyshev.theta_nonneg (n : ℝ)
@@ -59,7 +59,7 @@ private lemma chebyshev_theta_explicit_lower_bound (n : ℕ) : (n : ℝ) / 4 - 2
 theorem explicit_small_prime_bound : SmallPrimeStatement := by
   have hLogTwo : 0 < log 2 := log_pos one_lt_two
   have hC : 4 + (4 * 2 ^ 22 + 1) / log 2 ≤ ((smallPrimeConst : ℕ) : ℝ) := by
-    have hLogTwoGt2 : (0.69 : ℝ) < log 2 := by have := Real.log_two_gt_d9; linarith
+    have hLogTwoGt : (0.69 : ℝ) < log 2 := by have := Real.log_two_gt_d9; linarith
     have hq : (4 * 2 ^ 22 + 1) / log 2 ≤ 2 ^ 26 - 4 := by
       rw [div_le_iff₀ hLogTwo]
       nlinarith
@@ -71,34 +71,34 @@ theorem explicit_small_prime_bound : SmallPrimeStatement := by
     obtain ⟨p, hp, hpp⟩ := Nat.exists_infinite_primes (M + 1)
     exact ⟨p, hpp, fun h => by have := Nat.le_of_dvd (by omega) h; omega⟩
   classical
-  obtain ⟨hLogHeight2, hLogMax⟩ := Nat.find_spec hex
-  refine ⟨Nat.find hex, hLogHeight2, hLogMax, ?_⟩
+  obtain ⟨hlPrime, hLogMax⟩ := Nat.find_spec hex
+  refine ⟨Nat.find hex, hlPrime, hLogMax, ?_⟩
   set l := Nat.find hex with hl
-  have hLogTwo3 := hLogHeight2.two_le
+  have hlTwoLe := hlPrime.two_le
   have hdvd : primorial (l - 1) ∣ M := by
     rw [primorial_eq_prod_primesLE]
     refine Finset.prod_primes_dvd M (fun p hp => (Nat.prime_of_mem_primesLE hp).prime)
       (fun p hp => ?_)
-    have hLabelBound : p < l := by have := Nat.le_of_mem_primesLE hp; omega
-    have := Nat.find_min hex hLabelBound
+    have hpLtL : p < l := by have := Nat.le_of_mem_primesLE hp; omega
+    have := Nat.find_min hex hpLtL
     by_contra hn
     exact this ⟨Nat.prime_of_mem_primesLE hp, hn⟩
   have hle : (primorial (l - 1) : ℝ) ≤ M := by
     exact_mod_cast Nat.le_of_dvd (by omega) hdvd
-  have hThetaLe10 : Chebyshev.theta ((l - 1 : ℕ) : ℝ) ≤ log M := by
+  have hThetaLe : Chebyshev.theta ((l - 1 : ℕ) : ℝ) ≤ log M := by
     rw [Chebyshev.theta_eq_log_primorial, Nat.floor_natCast]
     exact log_le_log (by exact_mod_cast primorial_pos _) hle
   have hcast : ((l - 1 : ℕ) : ℝ) = (l : ℝ) - 1 := by
     rw [Nat.cast_sub (by omega), Nat.cast_one]
   have hbound := chebyshev_theta_explicit_lower_bound (l - 1)
-  rw [hcast] at hbound hThetaLe10
+  rw [hcast] at hbound hThetaLe
   have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM
-  have hLogMul : log M ≤ log (2 * M) := log_le_log (by linarith) (by linarith)
-  have hLogTwoLe7 : log 2 ≤ log (2 * M) := log_le_log (by norm_num) (by linarith)
-  have hAux : (4 * 2 ^ 22 + 1) / log 2 * log 2 ≤ (4 * 2 ^ 22 + 1) / log 2 * log (2 * M) :=
-    mul_le_mul_of_nonneg_left hLogTwoLe7 (div_nonneg (by norm_num) hLogTwo.le)
-  rw [div_mul_cancel₀ _ hLogTwo.ne'] at hAux
-  have hExp : (4 + (4 * 2 ^ 22 + 1) / log 2) * log (2 * M) =
+  have hLogMLe : log M ≤ log (2 * M) := log_le_log (by linarith) (by linarith)
+  have hLog2Le : log 2 ≤ log (2 * M) := log_le_log (by norm_num) (by linarith)
+  have hLogMono : (4 * 2 ^ 22 + 1) / log 2 * log 2 ≤ (4 * 2 ^ 22 + 1) / log 2 * log (2 * M) :=
+    mul_le_mul_of_nonneg_left hLog2Le (div_nonneg (by norm_num) hLogTwo.le)
+  rw [div_mul_cancel₀ _ hLogTwo.ne'] at hLogMono
+  have hExpand : (4 + (4 * 2 ^ 22 + 1) / log 2) * log (2 * M) =
       4 * log (2 * M) + (4 * 2 ^ 22 + 1) / log 2 * log (2 * M) := by ring
   have hfin : (4 + (4 * 2 ^ 22 + 1) / log 2) * log (2 * M) ≤
       ((smallPrimeConst : ℕ) : ℝ) * log (2 * M) :=

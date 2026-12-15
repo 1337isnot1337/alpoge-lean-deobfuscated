@@ -44,7 +44,7 @@ theorem exceptional_radical_of_galois_cases : ExceptionalRadicalFromGaloisCases 
   obtain ⟨e, he, -⟩ := hbasis F W p hΔ h3
   obtain ⟨r, hr⟩ := hrep F W p e he
   by_cases hG : p ∣ Nat.card r.range
-  · rcases hOrderGap p r.range hG with ⟨v, hWitness, hfix⟩ | hsAux7
+  · rcases hOrderGap p r.range hG with ⟨v, hWitness, hfix⟩ | hSurj38
     · have hT : addOrderOf (e v) = p := by
         refine addOrderOf_eq_prime ?_ fun h ↦ hWitness (he.1 (h.trans (map_zero e).symm))
         rw [← map_nsmul]
@@ -56,19 +56,19 @@ theorem exceptional_radical_of_galois_cases : ExceptionalRadicalFromGaloisCases 
       rw [hr, hc, ← ZMod.natCast_zmod_val c, Nat.cast_smul_eq_nsmul, map_nsmul]
       exact nsmul_mem (AddSubgroup.mem_zmultiples _) _
     · refine absurd ⟨e, he, fun g ↦ ?_⟩ hPowLe
-      obtain ⟨σ, hσ⟩ := MonoidHom.mem_range.mp (hsAux7 g)
+      obtain ⟨σ, hσ⟩ := MonoidHom.mem_range.mp (hSurj38 g)
       exact ⟨σ, fun v ↦ by rw [hr, hσ]; rfl⟩
   · set S := ⋃ v, pointCoords W (e v)
     have hS : S.Finite := Set.finite_iUnion fun v ↦ pointCoords_finite W (e v)
-    have hFixed39 : ∀ σ, r σ = 1 ↔ ∀ x ∈ S, σ x = x := by
+    have hFixIff : ∀ σ, r σ = 1 ↔ ∀ x ∈ S, σ x = x := by
       intro σ
       simp only [S, Set.mem_iUnion, forall_exists_index]
       rw [forall_comm]
       simp_rw [← galoisAction_eq_iff_fix_coords]
       refine ⟨fun h v ↦ by simp [hr, h], fun h ↦ ?_⟩
       exact eq_one_of_mulVec_eq_self _ fun v ↦ he.1 ((hr σ v).symm.trans (h v))
-    obtain ⟨L, hfd, hGalois2, hdeg, hL⟩ := hKer F _ r S hS hFixed39
-    have hbound := hC₂ F W p L hΔ hp h3 hfd hGalois2 (hdeg ▸ hG) fun σ hσ T hT ↦ by
+    obtain ⟨L, hfd, hLSpec, hLFix, hL⟩ := hKer F _ r S hS hFixIff
+    have hbound := hC₂ F W p L hΔ hp h3 hfd hLSpec (hLFix ▸ hG) fun σ hσ T hT ↦ by
       obtain ⟨v, rfl⟩ := he.2 T hT
       rw [hL] at hσ
       simp [hr, MonoidHom.mem_ker.mp hσ]

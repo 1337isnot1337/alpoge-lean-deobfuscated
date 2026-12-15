@@ -35,25 +35,25 @@ private lemma affineCompatible_one_self (τ : ℍ) : IsMobiusTransform 1 τ τ :
   ⟨by simp, by simp⟩
 
 theorem exists_primitive_compatible {τ₁ τ₂ : ℍ}
-    (hExpFactor : ∀ α : ℂ, (∀ ω ∈ (periodPairOf τ₁).lattice, α * ω ∈ (periodPairOf τ₁).lattice) → ∃ n : ℤ, α = n)
+    (hNoCM2 : ∀ α : ℂ, (∀ ω ∈ (periodPairOf τ₁).lattice, α * ω ∈ (periodPairOf τ₁).lattice) → ∃ n : ℤ, α = n)
     (h : ∃ X, IsMobiusTransform X τ₁ τ₂) :
     ∃ X₀, IsMobiusTransform X₀ τ₁ τ₂ ∧ ∀ X, IsMobiusTransform X τ₁ τ₂ → ∃ k : ℤ, X = k • X₀ := by
   obtain ⟨X, hX⟩ := h
-  obtain ⟨β₀, hβ₀, hBetaZeroNe, hgen⟩ := exists_multiplier_generator_of_no_cm hExpFactor
+  obtain ⟨β₀, hβ₀, hBetaSpec, hgen⟩ := exists_multiplier_generator_of_no_cm hNoCM2
     (det_quotient_mem_multipliers hX) (det_automorphy_quotient_ne_zero hX)
-  obtain ⟨X₀, hXZero2, hμ₀⟩ := exists_matrix_of_multiplier hβ₀ hBetaZeroNe
-  refine ⟨X₀, hXZero2, fun Y hY ↦ ?_⟩
+  obtain ⟨X₀, hXZeroSpec, hμ₀⟩ := exists_matrix_of_multiplier hβ₀ hBetaSpec
+  refine ⟨X₀, hXZeroSpec, fun Y hY ↦ ?_⟩
   obtain ⟨k, hk⟩ := hgen _ (det_quotient_mem_multipliers hY)
   have hKNeZero : k ≠ 0 := by
     rintro rfl
     exact det_automorphy_quotient_ne_zero hY (by simpa using hk)
-  refine ⟨k, matrix_eq_of_det_quotient_eq hY (affineCompatible_smul hXZero2 hKNeZero) ?_⟩
+  refine ⟨k, matrix_eq_of_det_quotient_eq hY (affineCompatible_smul hXZeroSpec hKNeZero) ?_⟩
   rw [quotient_smul, hμ₀, hk]
 
 theorem self_compatible_scalar {τ : ℍ}
-    (hExpFactor : ∀ α : ℂ, (∀ ω ∈ (periodPairOf τ).lattice, α * ω ∈ (periodPairOf τ).lattice) → ∃ n : ℤ, α = n)
+    (hNoCM2 : ∀ α : ℂ, (∀ ω ∈ (periodPairOf τ).lattice, α * ω ∈ (periodPairOf τ).lattice) → ∃ n : ℤ, α = n)
     {X : Matrix (Fin 2) (Fin 2) ℤ} (hX : IsMobiusTransform X τ τ) : ∃ c : ℤ, X = c • 1 := by
-  obtain ⟨c, hc⟩ := hExpFactor _ (det_quotient_mem_multipliers hX)
+  obtain ⟨c, hc⟩ := hNoCM2 _ (det_quotient_mem_multipliers hX)
   have hc0 : c ≠ 0 := by
     rintro rfl
     exact det_automorphy_quotient_ne_zero hX (by simpa using hc)

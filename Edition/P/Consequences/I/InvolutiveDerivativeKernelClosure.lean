@@ -13,10 +13,10 @@ namespace ArithmeticResults.GeneratedCotangent2
 open NumberField Height Module MvPolynomial
 
 theorem involutive_kernel_closure : InvolutiveKernelClosure := by
-  intro K _ _ n j D a hcomm hsymm v u hWitness hu t q
+  intro K _ _ n j D a hcomm hsymm v u huProp hu t q
   have hDSpec : ∀ m k, ∑ l, v l * D k (D l (a t m)) = -∑ l, D k (v l) * D l (a t m) := by
     intro m k
-    have h := congrArg (D k) (hWitness t m)
+    have h := congrArg (D k) (huProp t m)
     rw [map_sum, map_zero] at h
     rw [eq_neg_iff_add_eq_zero, ← Finset.sum_add_distrib, ← h]
     refine Finset.sum_congr rfl fun l _ => ?_

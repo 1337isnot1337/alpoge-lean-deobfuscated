@@ -132,15 +132,15 @@ private lemma weierstrassP_shift_diff_eventually_zero {z w : ℂ} (hz : z ∉ L.
       ((isOpen_lattice_compl L).preimage (by fun_prop : Continuous fun u : ℂ => w + u)).mem_nhds
         (by simpa using hw)
     exact h1.and h2
-  have hZero : z + 0 ∉ L.lattice := by simpa using hz
+  have hzNotMem : z + 0 ∉ L.lattice := by simpa using hz
   have hw0 : w + 0 ∉ L.lattice := by simpa using hw
   have hdAnalytic : AnalyticAt ℂ d 0 :=
-    (analyticAt_weierstrassP_shift L hZero).sub (analyticAt_weierstrassP_shift L hw0)
+    (analyticAt_weierstrassP_shift L hzNotMem).sub (analyticAt_weierstrassP_shift L hw0)
   have hsA : AnalyticAt ℂ s 0 := by
-    have := analyticAt_weierstrassP_shift L hZero
+    have := analyticAt_weierstrassP_shift L hzNotMem
     have := analyticAt_weierstrassP_shift L hw0
     fun_prop
-  have hDiffAux5 : deriv (deriv d) =ᶠ[𝓝 0] s * d := by
+  have hDerivEq : deriv (deriv d) =ᶠ[𝓝 0] s * d := by
     filter_upwards [hU.eventually_nhds] with u hu
     obtain ⟨hzu, hwu⟩ := hu.self_of_nhds
     have hloc : deriv d =ᶠ[𝓝 u]
@@ -152,17 +152,17 @@ private lemma weierstrassP_shift_diff_eventually_zero {z w : ℂ} (hz : z ∉ L.
       deriv_comp_const_add, deriv_derivWeierstrassP_eq L hzu, deriv_derivWeierstrassP_eq L hwu]
     simp only [Pi.mul_apply, s, hd]
     ring
-  have imported_bound_spec : ∀ n : ℕ, iteratedDeriv n d 0 = 0 := by
+  have hIterDerivZero : ∀ n : ℕ, iteratedDeriv n d 0 = 0 := by
     intro n
     induction n using Nat.strong_induction_on with
     | _ n ih =>
       match n, ih with
       | 0, _ => simp [hd, hP]
       | 1, _ =>
-        rw [iteratedDeriv_one, hd, deriv_weierstrassP_shift_diff L hZero hw0]
+        rw [iteratedDeriv_one, hd, deriv_weierstrassP_shift_diff L hzNotMem hw0]
         simp [hD]
       | m + 2, ih =>
-        rw [iteratedDeriv_succ', iteratedDeriv_succ', hDiffAux5.iteratedDeriv_eq]
+        rw [iteratedDeriv_succ', iteratedDeriv_succ', hDerivEq.iteratedDeriv_eq]
         have hle : ((m + 2 : ℕ) : ℕ∞) ≤ analyticOrderAt d 0 :=
           (natCast_le_analyticOrderAt_iff_iteratedDeriv_eq_zero hdAnalytic).mpr ih
         have hle' : ((m + 1 : ℕ) : ℕ∞) ≤ analyticOrderAt (s * d) 0 := by
@@ -173,7 +173,7 @@ private lemma weierstrassP_shift_diff_eventually_zero {z w : ℂ} (hz : z ∉ L.
   have htop : analyticOrderAt d 0 = ⊤ := by
     rw [ENat.eq_top_iff_forall_ge]
     intro m
-    exact (natCast_le_analyticOrderAt_iff_iteratedDeriv_eq_zero hdAnalytic).mpr fun i _ => imported_bound_spec i
+    exact (natCast_le_analyticOrderAt_iff_iteratedDeriv_eq_zero hdAnalytic).mpr fun i _ => hIterDerivZero i
   exact analyticOrderAt_eq_top.mp htop
 
 private lemma sub_mem_lattice_of_eq_values {z w : ℂ} (hz : z ∉ L.lattice) (hw : w ∉ L.lattice)
@@ -184,31 +184,31 @@ private lemma sub_mem_lattice_of_eq_values {z w : ℂ} (hz : z ∉ L.lattice) (h
   set U : Set ℂ := ({u : ℂ | z + u ∈ L.lattice} ∪ {u : ℂ | w + u ∈ L.lattice})ᶜ with hUDef2
   have hUc : IsPreconnected U :=
     isPreconnected_compl_of_countable ((translated_lattice_countable L z).union (translated_lattice_countable L w))
-  have hZeroMem9 : (0 : ℂ) ∈ U := by simp [hUDef2, hz, hw]
+  have hZeroMem : (0 : ℂ) ∈ U := by simp [hUDef2, hz, hw]
   have hdAnalytic : AnalyticOnNhd ℂ d U := by
     intro u hu
     simp only [hUDef2, Set.mem_compl_iff, Set.mem_union, Set.mem_ofPred_eq, not_or] at hu
     exact (analyticAt_weierstrassP_shift L hu.1).sub (analyticAt_weierstrassP_shift L hu.2)
-  have hExpandEq := hdAnalytic.eqOn_zero_of_preconnected_of_eventuallyEq_zero hUc hZeroMem9
+  have hEqZero := hdAnalytic.eqOn_zero_of_preconnected_of_eventuallyEq_zero hUc hZeroMem
     (weierstrassP_shift_diff_eventually_zero L hz hw hP hD)
   have hwz : w - z + 0 ∉ L.lattice := by
     rw [add_zero]
     intro h
     exact hzw (by simpa using neg_mem h)
   have hEventuallyEq14 : L.weierstrassP =ᶠ[𝓝[≠] 0] fun v => L.weierstrassP (w - z + v) := by
-    have hApproxDist : ∀ᶠ v in 𝓝 (0 : ℂ), w - z + v ∉ L.lattice :=
+    have hEventuallyNot : ∀ᶠ v in 𝓝 (0 : ℂ), w - z + v ∉ L.lattice :=
       ((isOpen_lattice_compl L).preimage
         (by fun_prop : Continuous fun v : ℂ => w - z + v)).mem_nhds hwz
     filter_upwards [self_mem_nhdsWithin,
       mem_nhdsWithin_of_mem_nhds (L.compl_lattice_sdiff_singleton_mem_nhds 0),
-      mem_nhdsWithin_of_mem_nhds hApproxDist] with v hWitness hv' hv''
-    have hFactorEq13 : v ∉ L.lattice := fun hl => hv' ⟨hl, hWitness⟩
+      mem_nhdsWithin_of_mem_nhds hEventuallyNot] with v hWitness hv' hv''
+    have hvNotMem : v ∉ L.lattice := fun hl => hv' ⟨hl, hWitness⟩
     have hmem : v - z ∈ U := by
       simp only [hUDef2, Set.mem_compl_iff, Set.mem_union, Set.mem_ofPred_eq, not_or]
-      refine ⟨by simpa using hFactorEq13, ?_⟩
+      refine ⟨by simpa using hvNotMem, ?_⟩
       have : w + (v - z) = w - z + v := by ring
       rw [this]; exact hv''
-    have := hExpandEq hmem
+    have := hEqZero hmem
     simp only [hd, Pi.zero_apply, sub_eq_zero] at this
     have e1 : z + (v - z) = v := by ring
     have e2 : w + (v - z) = w - z + v := by ring
@@ -243,10 +243,10 @@ private lemma weierstrassP_surjective (x : ℂ) : ∃ z ∉ L.lattice, L.weierst
         rw [meromorphicOrderAt_const]
         split_ifs <;> decide
     · have hne' : L.weierstrassP u - x ≠ 0 := sub_ne_zero.mpr (hNonzero u hu)
-      have hAg : AnalyticAt ℂ g u := by
+      have hAnalytic : AnalyticAt ℂ g u := by
         have h1 := (L.analyticOnNhd_weierstrassP u hu).sub (analyticAt_const (v := x))
         exact (h1.inv hne').congr (Eventually.of_forall fun v => (hgEq v).symm)
-      refine hAg.congr ?_
+      refine hAnalytic.congr ?_
       filter_upwards [(isOpen_lattice_compl L).mem_nhds hu] with v hWitness
       exact (Set.indicator_of_mem hWitness g).symm
   have hdiff : Differentiable ℂ F := fun u => (hA u).differentiableAt
@@ -262,9 +262,9 @@ private lemma weierstrassP_surjective (x : ℂ) : ∃ z ∉ L.lattice, L.weierst
   have hbdd := (IsZLattice.isCompact_range_of_periodic L.lattice F hdiff.continuous hper).isBounded
   have hconst := hdiff.apply_eq_apply_of_bounded hbdd (L.ω₁ / 2) 0
   have h0 : F 0 = 0 := by simp [hF, zero_mem]
-  have hHalf2 := L.ω₁_div_two_notMem_lattice
-  rw [h0, hF, Set.indicator_of_mem hHalf2, hgEq] at hconst
-  exact inv_ne_zero (sub_ne_zero.mpr (hNonzero _ hHalf2)) hconst
+  have hHalfNotMem := L.ω₁_div_two_notMem_lattice
+  rw [h0, hF, Set.indicator_of_mem hHalfNotMem, hgEq] at hconst
+  exact inv_ne_zero (sub_ne_zero.mpr (hNonzero _ hHalfNotMem)) hconst
 
 theorem weierstrassP_surjective_and_fibers : WeierstrassPFiberDescription := by
   intro L

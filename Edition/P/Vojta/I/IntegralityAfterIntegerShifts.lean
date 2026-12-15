@@ -23,10 +23,10 @@ private lemma prod_linear_pow_degree_and_top_coeff {R ι : Type} [CommRing R] (S
   | empty => simp
   | insert a S ha ih =>
     rw [Finset.prod_insert ha, Finset.sum_insert ha, Finset.prod_insert ha]
-    have hPowBound8 : (g a ^ k a).natDegree ≤ k a := by
+    have hPowDegLe : (g a ^ k a).natDegree ≤ k a := by
       simpa using Polynomial.natDegree_pow_le_of_le (k a) (hg a)
-    refine ⟨Polynomial.natDegree_mul_le.trans (add_le_add hPowBound8 ih.1), ?_⟩
-    rw [Polynomial.coeff_mul_add_eq_of_natDegree_le hPowBound8 ih.1, ih.2]
+    refine ⟨Polynomial.natDegree_mul_le.trans (add_le_add hPowDegLe ih.1), ?_⟩
+    rw [Polynomial.coeff_mul_add_eq_of_natDegree_le hPowDegLe ih.1, ih.2]
     congr 1
     simpa using Polynomial.coeff_pow_of_natDegree_le (m := k a) (hg a)
 
@@ -36,7 +36,7 @@ private lemma aeval_linear_degree_and_top_coeff {k A ι : Type} [CommRing k] [Co
     (aeval g f).natDegree ≤ d ∧
       (aeval g f).coeff d = algebraMap k A (eval e (homogeneousComponent d f)) := by
   classical
-  have hMon : ∀ s : ι →₀ ℕ, (∏ i, g i ^ s i).natDegree ≤ s.degree ∧
+  have hProdDegLe : ∀ s : ι →₀ ℕ, (∏ i, g i ^ s i).natDegree ≤ s.degree ∧
       (∏ i, g i ^ s i).coeff s.degree = algebraMap k A (∏ i, e i ^ s i) := by
     intro s
     have h := prod_linear_pow_degree_and_top_coeff Finset.univ g (fun i => s i) hg
@@ -53,21 +53,21 @@ private lemma aeval_linear_degree_and_top_coeff {k A ι : Type} [CommRing k] [Co
   refine ⟨?_, ?_⟩
   · rw [hsum]
     refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun s hs => ?_
-    exact (Polynomial.natDegree_C_mul_le _ _).trans ((hMon s).1.trans (hDegLe66 s hs))
+    exact (Polynomial.natDegree_C_mul_le _ _).trans ((hProdDegLe s).1.trans (hDegLe66 s hs))
   · rw [hsum, Polynomial.finsetSum_coeff, homogeneousComponent_apply, map_sum, map_sum, Finset.sum_filter]
     refine Finset.sum_congr rfl fun s hs => ?_
     rw [Polynomial.coeff_C_mul, eval_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _)]
     split_ifs with h
-    · rw [← h, (hMon s).2, map_mul]
-    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt ((hMon s).1.trans_lt (lt_of_le_of_ne (hDegLe66 s hs) h)),
+    · rw [← h, (hProdDegLe s).2, map_mul]
+    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt ((hProdDegLe s).1.trans_lt (lt_of_le_of_ne (hDegLe66 s hs) h)),
         mul_zero]
 
 private lemma homogeneous_component_total_degree_ne_zero {k ι : Type} [CommRing k] {P : MvPolynomial ι k}
     (hP : P ≠ 0) : homogeneousComponent P.totalDegree P ≠ 0 := by
   classical
-  obtain ⟨s, hs, hs2⟩ := Finset.exists_mem_eq_sup P.support (support_nonempty.mpr hP) fun s => s.sum fun _ e => e
+  obtain ⟨s, hs, hSupEq⟩ := Finset.exists_mem_eq_sup P.support (support_nonempty.mpr hP) fun s => s.sum fun _ e => e
   intro h
-  have hDegLe66 : s.degree = P.totalDegree := hs2.symm
+  have hDegLe66 : s.degree = P.totalDegree := hSupEq.symm
   have hc := congrArg (fun p => p.coeff s) h
   exact mem_support_iff.mp hs (by simpa [coeff_homogeneousComponent, hDegLe66] using hc)
 
@@ -115,22 +115,22 @@ private lemma dehomogenize_ne_zero3 {k σ : Type} [Field k] [Infinite k] [Fintyp
     · have hxy : x = x none • fun o : Option σ => o.elim 1 fun i => x (some i) / x none := by
         funext o
         cases o <;> simp [hx, mul_div_cancel₀]
-      have hVal2 := congrArg (eval fun i => x (some i) / x none) h
-      rw [eval_dehomogenize3, map_zero] at hVal2
-      rw [hxy, eval_smul_of_is_homogeneous6 hT, hVal2, mul_zero, mul_zero]
+      have hEvalDehom := congrArg (eval fun i => x (some i) / x none) h
+      rw [eval_dehomogenize3, map_zero] at hEvalDehom
+      rw [hxy, eval_smul_of_is_homogeneous6 hT, hEvalDehom, mul_zero, mul_zero]
   rcases mul_eq_zero.mp hX with hX | hX
   · exact X_ne_zero _ hX
   · exact h0 hX
 
 theorem shift_integrality_holds : shiftIntegralityImplication := by
-  intro hInitialBound k K σ _ _ _ _ _ t z P D hP hDegLe66 hRoot5
+  intro hRadicalPow k K σ _ _ _ _ _ t z P D hP hDegLe66 hZAlg
   classical
   have : Infinite k := Infinite.of_injective Nat.cast Nat.cast_injective
   have hT : (homogeneousComponent P.totalDegree P).IsHomogeneous P.totalDegree :=
     homogeneousComponent_isHomogeneous _ _
-  obtain ⟨n, hn, hNonzero⟩ := hInitialBound k σ _ D (dehomogenize_ne_zero3 hT (homogeneous_component_total_degree_ne_zero hP))
+  obtain ⟨n, hn, hPowMem⟩ := hRadicalPow k σ _ D (dehomogenize_ne_zero3 hT (homogeneous_component_total_degree_ne_zero hP))
     ((totalDegree_dehomogenize_le2 _).trans (hT.totalDegree_le.trans hDegLe66))
-  rw [eval_dehomogenize3] at hNonzero
+  rw [eval_dehomogenize3] at hPowMem
   refine ⟨n, hn, ?_⟩
   set A := Algebra.adjoin k (Set.range fun i => z i - (n i : K) * t)
   let w : σ → A := fun i => ⟨z i - (n i : K) * t, Algebra.subset_adjoin ⟨i, rfl⟩⟩
@@ -145,21 +145,21 @@ theorem shift_integrality_holds : shiftIntegralityImplication := by
   have he : ∀ o, (g o).coeff 1 = algebraMap k A (e o) := by
     intro o
     cases o <;> simp [g, e]
-  obtain ⟨hDegBound2, hCoeffEq15⟩ := aeval_linear_degree_and_top_coeff g e hg he P P.totalDegree le_rfl
-  have hRootMem4 : Polynomial.aeval t (aeval g P) = 0 := by
+  obtain ⟨hDegLe, hCoeffBound⟩ := aeval_linear_degree_and_top_coeff g e hg he P P.totalDegree le_rfl
+  have hAevalCompZero : Polynomial.aeval t (aeval g P) = 0 := by
     have hcomp : ((Polynomial.aeval t).restrictScalars k).comp (aeval g) = aeval fun o : Option σ => o.elim t z := by
       rw [comp_aeval]
       congr 1
       funext o
       cases o <;> simp [g, w]
     have := DFunLike.congr_fun hcomp P
-    rw [hRoot5] at this
+    rw [hZAlg] at this
     simpa using this
   refine ⟨Polynomial.C (algebraMap k A (eval e (homogeneousComponent P.totalDegree P))⁻¹) * aeval g P, ?_, ?_⟩
   · refine Polynomial.monic_of_natDegree_le_of_coeff_eq_one P.totalDegree
-      ((Polynomial.natDegree_C_mul_le _ _).trans hDegBound2) ?_
-    rw [Polynomial.coeff_C_mul, hCoeffEq15, ← map_mul, inv_mul_cancel₀ hNonzero, map_one]
+      ((Polynomial.natDegree_C_mul_le _ _).trans hDegLe) ?_
+    rw [Polynomial.coeff_C_mul, hCoeffBound, ← map_mul, inv_mul_cancel₀ hPowMem, map_one]
   · rw [Polynomial.eval₂_mul]
-    exact mul_eq_zero_of_right _ (by rwa [Polynomial.aeval_def] at hRootMem4)
+    exact mul_eq_zero_of_right _ (by rwa [Polynomial.aeval_def] at hAevalCompZero)
 
 end ArithmeticCore.V.Vojta.Size2

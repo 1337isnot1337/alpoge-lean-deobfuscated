@@ -179,11 +179,11 @@ private lemma shifted_eval_coeff_eq_sum (x : CoordinateFamily p ι S) (ζ : Coor
     intro l
     ext n
     simp [WittVector.map_coeff, φ]
-  have hCoord : ∀ v : CoordIndex fun _ : ι => m + 1,
+  have hCoeffMap : ∀ v : CoordIndex fun _ : ι => m + 1,
       (WittVector.map C (x v.1.1) + ζ v.1.1).coeff v.1.2 = φ ((z v.1.1).coeff v.1.2) := by
     intro v
     have hj : v.1.2 < m + 1 := v.2
-    have hStepError : WittVector.truncate (m + 1) (WittVector.map φ.toRingHom (z v.1.1)) =
+    have hTruncMap : WittVector.truncate (m + 1) (WittVector.map φ.toRingHom (z v.1.1)) =
         WittVector.truncate (m + 1) (WittVector.map C (x v.1.1) + ζ v.1.1) := by
       simp only [z, Pi.add_apply, map_add]
       congr 1
@@ -193,7 +193,7 @@ private lemma shifted_eval_coeff_eq_sum (x : CoordinateFamily p ι S) (ζ : Coor
           witt_variable_coeff_of_lt i.2]
         simp only [φ, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
         erw [aeval_X]
-    have := congrArg (fun y => y.coeff ⟨v.1.2, hj⟩) hStepError
+    have := congrArg (fun y => y.coeff ⟨v.1.2, hj⟩) hTruncMap
     simp only [WittVector.coeff_truncate, WittVector.map_coeff] at this
     exact this.symm
   have hom : (aeval fun v : CoordIndex (fun _ : ι => m + 1) =>
@@ -201,7 +201,7 @@ private lemma shifted_eval_coeff_eq_sum (x : CoordinateFamily p ι S) (ζ : Coor
       (φ.restrictScalars K).comp (aeval fun v => (z v.1.1).coeff v.1.2) := by
     refine MvPolynomial.algHom_ext fun v => ?_
     rw [aeval_X, AlgHom.comp_apply, aeval_X, AlgHom.restrictScalars_apply]
-    exact hCoord v
+    exact hCoeffMap v
   have key : ev K _ (fun l => WittVector.map C (x l) + ζ l) Q = φ (shift p m x Q) := by
     rw [hz]
     exact congrArg (fun f => f Q) hom
@@ -260,28 +260,28 @@ private lemma scaled_power_le_weight_bound {c j : ℕ} (hp : 0 < p) :
 end Weights
 
 theorem shifted_coefficient_estimate : RescaledActiveCoeffReduction := by
-  intro hSL hSub p _ m Γ θ D k c ε N δ K S ι κ η _ _ _ _ _ _ Q e x u' t u u₁ y v w 𝔅 hLevelSet hu₁ hSetAux
+  intro hAssume2 hSub p _ m Γ θ D k c ε N δ K S ι κ η _ _ _ _ _ _ Q e x u' t u u₁ y v w 𝔅 hBox15 hu₁ hSetAux
     J hIndexJ
   classical
-  obtain ⟨hΓ, hk, -, -, hδ, -, -, -, ⟨-, a', hLocalAux3, ha'⟩, hx, -⟩ := hLevelSet
-  have hUnitEq2 : u₁ = a' := by
-    calc u₁ = u₁ * (u * a') := by rw [hLocalAux3, mul_one]
+  obtain ⟨hΓ, hk, -, -, hδ, -, -, -, ⟨-, a', haUnit, ha'⟩, hx, -⟩ := hBox15
+  have hu1Eq : u₁ = a' := by
+    calc u₁ = u₁ * (u * a') := by rw [haUnit, mul_one]
       _ = (u * u₁) * a' := by ring
       _ = a' := by rw [hu₁, one_mul]
-  rw [← hUnitEq2] at ha'
+  rw [← hu1Eq] at ha'
   have hδ1 : δ ≤ 1 := by rcases hδ with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> omega
-  obtain ⟨hmono, hBase4, hIntTwo, -, -, -, -, -⟩ := hSL p K (m + 1) η S w
+  obtain ⟨hmono, hBase4, hSLMul, -, -, -, -, -⟩ := hAssume2 p K (m + 1) η S w
   have hp : 0 < p := (Fact.out : p.Prime).pos
   set n := (θ + 1) * p ^ m with hn
   let ζ : CoordinateFamily p ι (CoordPolynomial S fun _ : Option ι => m + 1) := fun l =>
     rescaledWittFamily p m x u₁ e δ (n + 1) l - WittVector.map C (x l)
   have hP : rescaledWittJet p m Q x u₁ e δ (n + 1) =
       ev K _ (fun l => WittVector.map C (x l) + ζ l) Q := by
-    have hPoint4 : rescaledWittFamily p m x u₁ e δ (n + 1) =
+    have hShiftEq : rescaledWittFamily p m x u₁ e δ (n + 1) =
         fun l => WittVector.map C (x l) + ζ l := by
       funext l
       exact (add_sub_cancel _ _).symm
-    rw [rescaledWittJet, hPoint4]
+    rw [rescaledWittJet, hShiftEq]
   rw [hP, shifted_eval_coeff_eq_sum]
   refine Submodule.sum_mem _ fun I _ => ?_
   by_cases h0 : (ev K _ ζ (monomial I 1)).coeff J = 0
@@ -289,21 +289,21 @@ theorem shifted_coefficient_estimate : RescaledActiveCoeffReduction := by
     exact zero_mem _
   let ω : (CoordIndex fun _ : Option ι => m + 1) → ℤ := fun v =>
     (p : ℤ) ^ v.1.2 * ((Γ : ℤ) - 2 * v.1.2)
-  have hWeightEqJ : Finsupp.weight ω J = (index p m Γ J : ℤ) := (index_eq_weight (by omega) J).symm
+  have hWeightIndex : Finsupp.weight ω J = (index p m Γ J : ℤ) := (index_eq_weight (by omega) J).symm
   have hJ' : (index p m Γ J : ℤ) < θ * (p : ℤ) ^ m := by exact_mod_cast hIndexJ
   let Φ₁ : ℤ → Submodule K S := fun a => if a < 0 then ⊥ else ⊤
   have hΦ₁ : Monotone Φ₁ := by
     intro a b hab
     simp only [Φ₁]
     split_ifs <;> first | exact le_rfl | exact bot_le | exact le_top | (exfalso; omega)
-  have hOne3 : (1 : S) ∈ Φ₁ 0 := by simp [Φ₁]
+  have hOneMem : (1 : S) ∈ Φ₁ 0 := by simp [Φ₁]
   have hSuperMulOne : ∀ a b, Φ₁ a * Φ₁ b ≤ Φ₁ (a + b) := by
     intro a b
     simp only [Φ₁]
     split_ifs <;> first | (exfalso; omega) | simp
-  obtain ⟨hSubFirst, hSubSecond, hsub₁⟩ := hSub p m K S (Option ι) Φ₁ ω hΦ₁ hOne3 hSuperMulOne
-  have hC₁ : Closed2 (p := p) Φ₁ ω := ⟨hSubFirst, hSubSecond⟩
-  have hWittBound : ∀ s : WittVector p S, weightedCoeffBound Φ₁ ω 0 (WittVector.map C s) := fun s =>
+  obtain ⟨hSubData, hSubProp2, hsub₁⟩ := hSub p m K S (Option ι) Φ₁ ω hΦ₁ hOneMem hSuperMulOne
+  have hC₁ : Closed2 (p := p) Φ₁ ω := ⟨hSubData, hSubProp2⟩
+  have hConstMem : ∀ s : WittVector p S, weightedCoeffBound Φ₁ ω 0 (WittVector.map C s) := fun s =>
     weighted_coeff_bound_map_const fun j _ => by
       have h1 := pow_nonneg (Int.natCast_nonneg p) j
       have h2 := Int.natCast_nonneg j
@@ -311,13 +311,13 @@ theorem shifted_coefficient_estimate : RescaledActiveCoeffReduction := by
       simp only [Φ₁, hnn, ↓reduceIte]
       exact Submodule.mem_top
   have hζ₁ : ∀ l, weightedCoeffBound Φ₁ ω Γ (ζ l) := fun l =>
-    (weighted_perturbation_bound hC₁ hΦ₁ hOne3 (fun _ => rfl) (by positivity) le_rfl (by positivity)
-      (fun l => hWittBound _) (hWittBound _) e hδ1 n l).mono hΦ₁ (by simp)
+    (weighted_perturbation_bound hC₁ hΦ₁ hOneMem (fun _ => rfl) (by positivity) le_rfl (by positivity)
+      (fun l => hConstMem _) (hConstMem _) e hδ1 n l).mono hΦ₁ (by simp)
   have hv₁ := hsub₁ ι (fun _ => (Γ : ℤ)) ζ hζ₁ I J
   beta_reduce at hv₁
-  obtain ⟨hV0_2, -⟩ := nonneg_and_mem_of_conditional_mem hv₁ h0
+  obtain ⟨hv1Left, -⟩ := nonneg_and_mem_of_conditional_mem hv₁ h0
   have hI := index_eq_weight (p := p) (κ := ι) (by omega : 2 * m ≤ Γ) I
-  rw [← hI] at hV0_2
+  rw [← hI] at hv1Left
   have hle : (index p m Γ I : ℤ) < θ * (p : ℤ) ^ m := by linarith
   have affine_height_le_projection_add_const : (shift p m x Q).coeff I ∈ 𝔅 := hSetAux I (by exact_mod_cast hle)
   have hp0 : (0 : ℝ) < (p : ℝ) ^ m := by positivity
@@ -332,7 +332,7 @@ theorem shifted_coefficient_estimate : RescaledActiveCoeffReduction := by
     · exfalso; omega
     · exact hmono (div_le_div_of_nonneg_right
         (mul_le_mul_of_nonneg_left (by exact_mod_cast hab) (Nat.cast_nonneg c)) hp0.le)
-  have hOneMem6 : (1 : S) ∈ Φ₂ 0 := by simpa [Φ₂] using hBase4
+  have hOneMem2 : (1 : S) ∈ Φ₂ 0 := by simpa [Φ₂] using hBase4
   have hSuperMulTwo : ∀ a b, Φ₂ a * Φ₂ b ≤ Φ₂ (a + b) := by
     intro a b
     by_cases ha : a < 0
@@ -346,9 +346,9 @@ theorem shifted_coefficient_estimate : RescaledActiveCoeffReduction := by
       push_cast
       ring
     rw [e]
-    exact hIntTwo _ _ y z hy hz
-  obtain ⟨hSubTwoA, hSubTwoB, hDegLeOne2⟩ := hSub p m K S (Option ι) Φ₂ ω hΦ₂ hOneMem6 hSuperMulTwo
-  have hC₂ : Closed2 (p := p) Φ₂ ω := ⟨hSubTwoA, hSubTwoB⟩
+    exact hSLMul _ _ y z hy hz
+  obtain ⟨hSubData2, hSubProp, hSubRest⟩ := hSub p m K S (Option ι) Φ₂ ω hΦ₂ hOneMem2 hSuperMulTwo
+  have hC₂ : Closed2 (p := p) Φ₂ ω := ⟨hSubData2, hSubProp⟩
   have hWittImp : ∀ s : WittVector p S, WittWeightBound p K (m + 1) w c s →
       weightedCoeffBound Φ₂ ω (-1) (WittVector.map C s) := fun s hs => weighted_coeff_bound_map_const fun j hj => by
     have h1 := pow_nonneg (Int.natCast_nonneg p) j
@@ -357,11 +357,11 @@ theorem shifted_coefficient_estimate : RescaledActiveCoeffReduction := by
     simp only [Φ₂, hnn, ↓reduceIte]
     exact hmono (scaled_power_le_weight_bound hp) (hs j (by omega))
   have hζ₂ : ∀ l, weightedCoeffBound Φ₂ ω (-1 + ((Γ : ℤ) + -1)) (ζ l) := fun l =>
-    weighted_perturbation_bound hC₂ hΦ₂ hOneMem6 (fun _ => rfl) (by positivity) (by norm_num) (by omega)
+    weighted_perturbation_bound hC₂ hΦ₂ hOneMem2 (fun _ => rfl) (by positivity) (by norm_num) (by omega)
       (fun l => hWittImp _ (hx l).1) (hWittImp _ ha') e hδ1 n l
-  have hv₂ := hDegLeOne2 ι (fun _ => -1 + ((Γ : ℤ) + -1)) ζ hζ₂ I J
+  have hv₂ := hSubRest ι (fun _ => -1 + ((Γ : ℤ) + -1)) ζ hζ₂ I J
   beta_reduce at hv₂
-  obtain ⟨-, hSecondProp⟩ := nonneg_and_mem_of_conditional_mem hv₂ h0
+  obtain ⟨-, hv2Right⟩ := nonneg_and_mem_of_conditional_mem hv₂ h0
   have hw₀ := index_weight_nonneg (p := p) (κ := ι) (γ := -1 + ((Γ : ℤ) + -1)) (by omega) I
   have hA : ((Finsupp.weight ω J - Finsupp.weight (fun v : CoordIndex (fun _ : ι => m + 1) =>
       (p : ℤ) ^ v.1.2 * (-1 + ((Γ : ℤ) + -1) - 2 * v.1.2)) I : ℤ) : ℝ) ≤ θ * (p : ℝ) ^ m := by
@@ -372,7 +372,7 @@ theorem shifted_coefficient_estimate : RescaledActiveCoeffReduction := by
     calc c * θ ≤ (c + k + 2) * (c + k + 2) := Nat.mul_le_mul (by omega) (by omega)
       _ = (c + k + 2) ^ 2 := (sq _).symm
       _ ≤ (c + k + 2) ^ 5 := Nat.pow_le_pow_right (by omega) (by norm_num)
-  have hdeg : (c : ℝ) * ((Finsupp.weight ω J - Finsupp.weight (fun v : CoordIndex (fun _ : ι => m + 1) =>
+  have hWeightIneq : (c : ℝ) * ((Finsupp.weight ω J - Finsupp.weight (fun v : CoordIndex (fun _ : ι => m + 1) =>
       (p : ℤ) ^ v.1.2 * (-1 + ((Γ : ℤ) + -1) - 2 * v.1.2)) I : ℤ) : ℝ) / (p : ℝ) ^ m ≤
       (((c + k + 2) ^ 5 : ℕ) : ℝ) := by
     rw [div_le_iff₀ hp0]
@@ -380,7 +380,7 @@ theorem shifted_coefficient_estimate : RescaledActiveCoeffReduction := by
       _ = ((c * θ : ℕ) : ℝ) * (p : ℝ) ^ m := by push_cast; ring
       _ ≤ (((c + k + 2) ^ 5 : ℕ) : ℝ) * (p : ℝ) ^ m :=
         mul_le_mul_of_nonneg_right (by exact_mod_cast hθ) hp0.le
-  exact Submodule.mul_mem_mul affine_height_le_projection_add_const (hmono hdeg hSecondProp)
+  exact Submodule.mul_mem_mul affine_height_le_projection_add_const (hmono hWeightIneq hv2Right)
 
 end ArithmeticCore.FixedDegree2
 
@@ -393,33 +393,33 @@ open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement2)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
-lemma ClearedDenominatorPerturbation.zero_coeff_power_product_mem_span (hSL : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {m c N θ δ : ℕ}
+lemma ClearedDenominatorPerturbation.zero_coeff_power_product_mem_span (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {m c N θ δ : ℕ}
     {K S η : Type} [Field K] [CharP K p] [CommRing S] [Algebra K S] (w : η → WittVector p S)
     (u u₁ : WittVector p S) (hu : WittWeightBound p K (m + 1) w c u) (hu₁ : WittWeightBound p K (m + 1) w c u₁)
     (hδ : δ = 0 ∨ δ = 1) :
     ∀ j ≤ θ, u.coeff 0 ^ (N * p ^ m) * ((δ : S) * u₁.coeff 0 ^ p ^ m) ^ j ∈
       evalSpace p K (m + 1) w (((N + θ) * c : ℕ) : ℝ) := by
   intro j hj
-  obtain ⟨hmono, -, hmul, -⟩ := hSL p K (m + 1) η S w
-  have hFiltration2 := ClearedDenominatorPerturbation.pow_mem_evaluatedFiltration3 hSL (m + 1) w (ClearedDenominatorPerturbation.coeff_zero_pow_mem_evaluated_filtration hSL m c w hu) N
-  have hSmall9 : (δ : S) ∈ evalSpace p K (m + 1) w 0 := by
-    have := ClearedDenominatorPerturbation.intCast_mem_evaluatedFiltration_zero hSL (K := K) m w δ
+  obtain ⟨hmono, -, hmul, -⟩ := hAssume2 p K (m + 1) η S w
+  have hNextStep := ClearedDenominatorPerturbation.pow_mem_evaluatedFiltration3 hAssume2 (m + 1) w (ClearedDenominatorPerturbation.coeff_zero_pow_mem_evaluated_filtration hAssume2 m c w hu) N
+  have hDeltaMem : (δ : S) ∈ evalSpace p K (m + 1) w 0 := by
+    have := ClearedDenominatorPerturbation.intCast_mem_evaluatedFiltration_zero hAssume2 (K := K) m w δ
     simpa using this
-  have hr := hmul _ _ _ _ hSmall9 (ClearedDenominatorPerturbation.coeff_zero_pow_mem_evaluated_filtration hSL m c w hu₁)
-  have hrj := ClearedDenominatorPerturbation.pow_mem_evaluatedFiltration3 hSL (m + 1) w hr j
-  rw [← pow_mul, mul_comm (p ^ m) N] at hFiltration2
-  refine hmono ?_ (hmul _ _ _ _ hFiltration2 hrj)
+  have hr := hmul _ _ _ _ hDeltaMem (ClearedDenominatorPerturbation.coeff_zero_pow_mem_evaluated_filtration hAssume2 m c w hu₁)
+  have hrj := ClearedDenominatorPerturbation.pow_mem_evaluatedFiltration3 hAssume2 (m + 1) w hr j
+  rw [← pow_mul, mul_comm (p ^ m) N] at hNextStep
+  refine hmono ?_ (hmul _ _ _ _ hNextStep hrj)
   have : (j : ℝ) ≤ θ := by exact_mod_cast hj
   push_cast
   nlinarith [(Nat.cast_nonneg c : (0 : ℝ) ≤ c)]
 
 theorem zero_coeff_span_estimate : RescaledCoeffDecompositionReduction := by
-  intro hSL hSub p _ m Γ θ D k c ε N δ K S ι κ η _ _ _ _ _ _ Q e x u' t u u₁ y v w 𝔅 hLevelSet hu1 affine_height_le_projection_add_const
+  intro hAssume2 hSub p _ m Γ θ D k c ε N δ K S ι κ η _ _ _ _ _ _ Q e x u' t u u₁ y v w 𝔅 hBox15 hu1 affine_height_le_projection_add_const
     J hIndexJ
   classical
-  obtain ⟨hΓ, hk, -, hT, hδ, ht, hxu, -, hU7, hUx, -⟩ := hLevelSet
-  obtain ⟨R, hRBound2, hR⟩ := hT
-  have hDeltaCases : δ = 0 ∨ δ = 1 := by rcases hδ with ⟨h, -⟩ | ⟨h, -⟩ <;> simp [h]
+  obtain ⟨hΓ, hk, -, hT, hδ, ht, hxu, -, hUField, hUx, -⟩ := hBox15
+  obtain ⟨R, hRSpec, hR⟩ := hT
+  have hDeltaBinary : δ = 0 ∨ δ = 1 := by rcases hδ with ⟨h, -⟩ | ⟨h, -⟩ <;> simp [h]
   have hεδ : ε = 0 ∨ δ = 0 := by
     rcases hδ with ⟨-, h⟩ | ⟨h, -⟩
     · exact Or.inl h
@@ -434,39 +434,39 @@ theorem zero_coeff_span_estimate : RescaledCoeffDecompositionReduction := by
     simp only [map_mul, map_one, WittVector.constantCoeff_apply] at this
     exact isUnit_iff_exists_inv.mpr ⟨_, this⟩
   have hu₁ : WittWeightBound p K (m + 1) w c u₁ := by
-    obtain ⟨-, a', ha', hRoot9⟩ := hU7
+    obtain ⟨-, a', ha', hAPrimeEq⟩ := hUField
     have : a' = u₁ := by
       calc a' = (u₁ * u) * a' := by rw [mul_comm u₁ u, hu1, one_mul]
         _ = u₁ := by rw [mul_assoc, ha', mul_one]
     rwa [← this]
-  have hmono := (hSL p K (m + 1) η S w).1
+  have hmono := (hAssume2 p K (m + 1) η S w).1
   set B := (θ + 1) * p ^ m with hB
-  set TowerZeroBound := rescaledWittJet p m Q x u₁ e δ (B + 1) with hKC
+  set kcBound := rescaledWittJet p m Q x u₁ e δ (B + 1) with hKC
   set F : Polynomial ℤ := (1 + Polynomial.X) ^ (N + D * ∑ l, (-e l).toNat) *
     (∑ i ∈ Finset.range (B + 1), (-Polynomial.X) ^ i) ^ (D * ∑ l, (e l).toNat) with hFEq5
   have hF : F.coeff 0 = 1 := by
     rw [Polynomial.coeff_zero_eq_eval_zero, hFEq5]
     simp [Polynomial.eval_finset_sum, ClearedDenominatorPerturbation.sum_zero_pow_eq_one (Nat.succ_pos B)]
   have key := ClearedDenominatorPerturbation.cleared_perturbation_quotient_eq (θ := θ) (N := N) (D := D) hSub hΓ Q e R hR x u' t u u₁
-    hu1 hx hu0 ht hxu hεδ hDeltaCases
-  have hCoeffBound := ClearedDenominatorPerturbation.coeff_zero_of_index_lt_bound (Ideal.Quotient.eq.mp key) hIndexJ
-  rw [coeff_sub, sub_eq_zero, coeff_C_mul] at hCoeffBound
-  have hL := ClearedDenominatorPerturbation.scaled_eval_mul_coeff_bound hSL (by omega) w 𝔅 (((c + k + 2) ^ 5 : ℕ) : ℝ)
-    (((N + θ) * c : ℕ) : ℝ) _ _ F hF TowerZeroBound J hIndexJ affine_height_le_projection_add_const
-    (ClearedDenominatorPerturbation.zero_coeff_power_product_mem_span hSL w u u₁ hU7.1 hu₁ hDeltaCases)
-  have hW := ClearedDenominatorPerturbation.cleared_evaluation_coeff_bound (b := B) (D := D) (θ := θ) hDeltaCases R hRBound2 u u' t y J
+    hu1 hx hu0 ht hxu hεδ hDeltaBinary
+  have hQuotRel := ClearedDenominatorPerturbation.coeff_zero_of_index_lt_bound (Ideal.Quotient.eq.mp key) hIndexJ
+  rw [coeff_sub, sub_eq_zero, coeff_C_mul] at hQuotRel
+  have hL := ClearedDenominatorPerturbation.scaled_eval_mul_coeff_bound hAssume2 (by omega) w 𝔅 (((c + k + 2) ^ 5 : ℕ) : ℝ)
+    (((N + θ) * c : ℕ) : ℝ) _ _ F hF kcBound J hIndexJ affine_height_le_projection_add_const
+    (ClearedDenominatorPerturbation.zero_coeff_power_product_mem_span hAssume2 w u u₁ hUField.1 hu₁ hDeltaBinary)
+  have hW := ClearedDenominatorPerturbation.cleared_evaluation_coeff_bound (b := B) (D := D) (θ := θ) hDeltaBinary R hRSpec u u' t y J
     (lt_of_le_of_lt (ClearedDenominatorPerturbation.pPowWeight_le_index hΓ J) hIndexJ)
-  rw [hCoeffBound] at hL
-  have hsplit : u.coeff 0 ^ (N * p ^ m) * TowerZeroBound.coeff J =
+  rw [hQuotRel] at hL
+  have hsplit : u.coeff 0 ^ (N * p ^ m) * kcBound.coeff J =
       (∏ l, (x l).coeff 0) ^ (D * p ^ m) *
           (ClearedDenominatorPerturbation.clearedEvaluation p m B δ D R u u' fun l => (t l).coeff 0).coeff J -
         ((∏ l, (x l).coeff 0 ^ (D * p ^ m)) *
           (ClearedDenominatorPerturbation.clearedEvaluation p m B δ D R u u' fun l => (t l).coeff 0).coeff J - u.coeff
-              0 ^ (N * p ^ m) * TowerZeroBound.coeff J) := by
+              0 ^ (N * p ^ m) * kcBound.coeff J) := by
     rw [Finset.prod_pow]; ring
   rw [hsplit]
   refine Submodule.sub_mem _ (Submodule.mem_sup_left (Submodule.mul_mem_mul
-    (Submodule.mem_span_singleton_self _) ((hSL p K (m + 1) _ S _).1 ?_ hW)))
+    (Submodule.mem_span_singleton_self _) ((hAssume2 p K (m + 1) _ S _).1 ?_ hW)))
         (Submodule.mem_sup_right
       (mul_le_mul' le_rfl (hmono ?_) hL))
   · have h4 : 2 ^ 4 ≤ (k + 2) ^ 4 := Nat.pow_le_pow_left (by omega) 4

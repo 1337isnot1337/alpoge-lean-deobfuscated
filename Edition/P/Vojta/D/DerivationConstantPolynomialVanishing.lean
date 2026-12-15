@@ -83,7 +83,7 @@ private theorem eq_C_of_pderiv_eq_zero {K κ : Type} [Field K] [CharZero K]
     exact (mul_eq_zero.mp hc).resolve_right (Nat.cast_add_one_ne_zero _)
 
 theorem polynomial_vanishing_of_independent_derivs : DualDerivationAlgIndepStatement := by
-  intro K κ _ _ t v P hWitness hc he
+  intro K κ _ _ t v P hP2 hc he
   classical
   suffices key : ∀ (n : ℕ) (P : MvPolynomial κ K), P.totalDegree ≤ n →
       (∀ i α, v i (P.coeff α) = 0) → eval t P = 0 → P = 0 from key _ P le_rfl hc he
@@ -96,13 +96,13 @@ theorem polynomial_vanishing_of_independent_derivs : DualDerivationAlgIndepState
     rw [he, C_0]
   | succ n ih =>
     intro P hd hc he
-    have hDerivative : ∀ i, pderiv i P = 0 := fun i => by
+    have hPderivZero : ∀ i, pderiv i P = 0 := fun i => by
       refine ih _ (totalDegree_pderiv_le5 i P n hd) (fun j α => ?_) ?_
       · simp [coeff_pderiv, Derivation.leibniz, hc]
-      · have h1 := deriv_eval_eq_pderiv_mul (v i) t i (fun k hk => (hWitness i k).mpr (Ne.symm hk)) P (hc i)
+      · have h1 := deriv_eval_eq_pderiv_mul (v i) t i (fun k hk => (hP2 i k).mpr (Ne.symm hk)) P (hc i)
         rw [he, map_zero] at h1
-        exact (mul_eq_zero.mp h1.symm).resolve_right (fun h0 => (hWitness i i).mp h0 rfl)
-    rw [eq_C_of_pderiv_eq_zero P hDerivative] at he ⊢
+        exact (mul_eq_zero.mp h1.symm).resolve_right (fun h0 => (hP2 i i).mp h0 rfl)
+    rw [eq_C_of_pderiv_eq_zero P hPderivZero] at he ⊢
     rw [eval_C] at he
     rw [he, C_0]
 

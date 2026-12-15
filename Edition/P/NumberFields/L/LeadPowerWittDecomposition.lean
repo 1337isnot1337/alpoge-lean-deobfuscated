@@ -14,9 +14,9 @@ import P.Arithmetic.B.BinaryFormOmittedFactorDecomposition
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm (rootConstraintSpace rootAuxiliaryProductSpace initialNumeratorDegree betaWeightDiscount initialVanishingOrder numeratorPower auxiliaryDegreeAllowance annihilatingPolynomialDegreeBound)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (wittDegreeWeight stageDegreeBound frobeniusRootMatrix)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.StageDegreeEstimates (mem_weight_at_most_of_le24 algebra_map_mem_weight_zero relax_product_weight_bound mem_sup_mul_weightAtMost
+open ArithmeticCore.Poly3 (rootConstraintSpace rootAuxiliaryProductSpace initialNumeratorDegree betaWeightDiscount initialVanishingOrder numeratorPower auxiliaryDegreeAllowance annihilatingPolynomialDegreeBound)
+open ArithmeticCore.Poly3.MonicPolynomialData (wittDegreeWeight stageDegreeBound frobeniusRootMatrix)
+open ArithmeticCore.Poly3.MonicPolynomialData.StageDegreeEstimates (mem_weight_at_most_of_le24 algebra_map_mem_weight_zero relax_product_weight_bound mem_sup_mul_weightAtMost
   mul_mem_submodule_mul_weight_at_most4
   geometric_sum_mem_weightAtMost combined_degree_le_stage_bound)
 
@@ -63,7 +63,7 @@ theorem transfer_power_membership_mod_relations {N : Submodule K (CoordPolynomia
     {K' G g : ℕ} {c Ψ : ℝ} (hΨ : 0 ≤ Ψ)
     (ha : a ∈ weightAtMost p dep K 1 1) (hz : z ∈ weightAtMost p dep K 1 1) (hb : b ∈ weightAtMost p dep K 1 1)
     (hρ : ρ ∈ weightAtMost p dep K 1 1) (hφ : φ ∈ weightAtMost p dep K 1 1) (hψ : ψ ∈ weightAtMost p dep K 1 Ψ)
-    (hPAux : CoordinateFamily ∈ weightAtMost p dep K 1 c)
+    (hWeightMem12 : CoordinateFamily ∈ weightAtMost p dep K 1 c)
     (hzb : z * b + ρ * φ - algebraMap K (CoordPolynomial K dep) s ∈ N) (hφψ : φ - a ^ K' * ψ ∈ N)
     (hx : a ^ (K' * G) * E - b ^ g * CoordinateFamily ∈ N * weightAtMost p dep K 1 c)
     (hE : E ∈ (Submodule.span K {ψ ^ G} ⊔ N) * weightAtMost p dep K 1 c) :
@@ -111,12 +111,12 @@ theorem transfer_power_membership_mod_relations {N : Submodule K (CoordPolynomia
     exact mem_weight_at_most_of_le24 (by linarith) (mul_mem_weightAtMost h1 hψ)
   have hφ' : φ ∈ weightAtMost p dep K 1 (K' + Ψ + 1) :=
       mem_weight_at_most_of_le24 (by linarith [Nat.cast_nonneg (α := ℝ) K']) hφ
-  have hRhoAux8 : ρ ^ G * (B * CoordinateFamily) ∈ weightAtMost p dep K 1 (G * 1 + (g * 2 + c)) :=
-      mul_mem_weightAtMost (pow_mem_weight_le hρ G) (mul_mem_weightAtMost hB hPAux)
+  have hPowMulWeight : ρ ^ G * (B * CoordinateFamily) ∈ weightAtMost p dep K 1 (G * 1 + (g * 2 + c)) :=
+      mul_mem_weightAtMost (pow_mem_weight_le hρ G) (mul_mem_weightAtMost hB hWeightMem12)
   rw [hFamilyScale, hsplit]
   refine Submodule.smul_mem _ _ (add_mem (add_mem (add_mem (add_mem ?_ ?_) ?_) ?_) ?_)
   · refine mem_sup_mul_weightAtMost _ _ (Submodule.mul_mem_mul hzb (mem_weight_at_most_of_le24 ?_ (neg_mem (mul_mem_weightAtMost
-      (geometric_sum_mem_weightAtMost (by norm_num) hx0 hw (g + G)) hPAux))))
+      (geometric_sum_mem_weightAtMost (by norm_num) hx0 hw (g + G)) hWeightMem12))))
     push_cast
     linarith
   · exact mem_sup_mul_weightAtMost _ _ (neg_mem (relax_product_weight_bound _ (by linarith) (mul_mem_submodule_mul_weight_at_most4 _ hx hZPowMulAWeight)))
@@ -125,7 +125,7 @@ theorem transfer_power_membership_mod_relations {N : Submodule K (CoordPolynomia
       (geometric_sum_mem_weightAtMost hC hAPowMulPsiWeight hφ' G) (mul_mem_weightAtMost hd hZPowMulAWeight)))))
     linarith
   · exact Submodule.mul_mem_mul (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _))
-      (add_mem (mem_weight_at_most_of_le24 (by linarith) (mul_mem_weightAtMost hd hZPowMulAWeight)) (mem_weight_at_most_of_le24 (by linarith) hRhoAux8))
+      (add_mem (mem_weight_at_most_of_le24 (by linarith) (mul_mem_weightAtMost hd hZPowMulAWeight)) (mem_weight_at_most_of_le24 (by linarith) hPowMulWeight))
 
 end WeightedSpanSection
 
@@ -169,12 +169,12 @@ theorem binary_witt_coeff_weight_bound (i : Fin 2) {j : ℕ} (hj : j ≤ m) :
 
 theorem eval_binary_preserves_weight {γ : ℝ} {Q : CoordPolynomial K (constantDepth 2 (m + 1))} (hQ : Q ∈ weightAtMost p _ K 1 γ) :
     ev K _ (binaryWittVariables p K r m) Q ∈ weightAtMost p (auxVarDepth r m) K 1 γ := by
-  simpa using ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.witt_evaluation_weight_bound p K (auxVarDepth r m) m 1 2
+  simpa using ArithmeticCore.Poly3.MonicPolynomialData.witt_evaluation_weight_bound p K (auxVarDepth r m) m 1 2
       (binaryWittVariables p K r m) 1 γ Q zero_le_one
     (fun _ => zero_le_one) (fun i j hj => binary_witt_coeff_weight_bound i hj) hQ
 
 theorem lifted_variable_mem_weight_one (y : Constraint r) : liftedVariable p K r m y ∈ weightAtMost p (auxVarDepth r m) K 1 1 := by
-  have h := ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.InterpolatedProductStep.frobeniusLift_mem_weight_of_totalDegree_le2 (p := p) (dep := auxVarDepth r m)
+  have h := ArithmeticCore.Poly3.MonicPolynomialData.Annihilator.frobeniusLift_mem_weight_of_totalDegree_le2 (p := p) (dep := auxVarDepth r m)
     (fun _ => Nat.succ_pos m) (X y : MvPolynomial (Constraint r) K) (n := 1) (totalDegree_X _).le
   rw [Nat.cast_one] at h
   exact h
@@ -182,7 +182,7 @@ theorem lifted_variable_mem_weight_one (y : Constraint r) : liftedVariable p K r
 theorem lift_reduced_product_weight_bound :
     wittFrobeniusSubstitution p (auxVarDepth r m) K (reducedExponentProduct K r) ∈ weightAtMost p (auxVarDepth r m) K 1
             (((r ^ 2 + 1) * r ^ 2 : ℕ) : ℝ) := by
-  refine ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.InterpolatedProductStep.frobeniusLift_mem_weight_of_totalDegree_le2 (fun _ => Nat.succ_pos m) _ ?_
+  refine ArithmeticCore.Poly3.MonicPolynomialData.Annihilator.frobeniusLift_mem_weight_of_totalDegree_le2 (fun _ => Nat.succ_pos m) _ ?_
   refine (totalDegree_finsetProd _ _).trans ?_
   have h : ∀ j : Fin (r ^ 2 + 1), (X (Constraint.coordinateSubmodule j) ^ (AuxiliaryTheory.CoordinateModels.PrimeFactorGroups.ex r j - 1) :
       MvPolynomial (Constraint r) K).totalDegree ≤ r ^ 2 := by
@@ -221,7 +221,7 @@ end LeadPowerDecomposition
 
 open LeadPowerDecomposition in
 theorem lead_power_decomposition : LeadPowerDecomposition := by
-  intro hSat2 hSecondInput hEvalEq13 hHeightEstimates q s l m κ r k hq hr hl hk p _ K _ _ g₀ θ s₀ n₀ M hg₀ hθ hs₀ hn₀ hM h
+  intro hSat hSecondInput hEvalEq hRelationBoundsVanishing q s l m κ r k hq hr hl hk p _ K _ _ g₀ θ s₀ n₀ M hg₀ hθ hs₀ hn₀ hM h
       δ _ hδ hO
   classical
   set I := auxiliaryRelationSpace p K r m k (splitGraphRelations p K r (numeratorPower q m) g₀ θ s₀ n₀ M)
@@ -249,14 +249,14 @@ theorem lead_power_decomposition : LeadPowerDecomposition := by
       liftedVariable p K r m Constraint.extraVar * liftedVariable p K r m Constraint.lead - algebraMap K _
           (frobeniusRootMatrix p K m s₀) ∈ I := by
     rw [← lift_graph_beta_lead_relation (numeratorPower q m) g₀ θ s₀ n₀ M]
-    exact hHeightEstimates p K r m k _ 2 hOneLeK
+    exact hRelationBoundsVanishing p K r m k _ 2 hOneLeK
   have hφψ : liftedVariable p K r m Constraint.lead -
       liftedVariable p K r m Constraint.denominatorVar ^ numeratorPower q m * wittFrobeniusSubstitution p (auxVarDepth r m) K (reducedExponentProduct K r) ∈ I := by
     rw [← lift_graph_lead_product_relation (numeratorPower q m) g₀ θ s₀ n₀ M]
-    exact hHeightEstimates p K r m k _ 3 hOneLeK
+    exact hRelationBoundsVanishing p K r m k _ 3 hOneLeK
   have hs : frobeniusRootMatrix p K m s₀ ≠ 0 := (hs₀.map (frobeniusRootMatrix p K m)).ne_zero
   have hRoot := taylor_step_membership2 cofactor_truncation_identity low_weight_taylor_remainder_bound2
-  have hSetAux := low_weight_taylor_divisibility moving_derivative_divisibility
+  have hAuxResult := low_weight_taylor_divisibility moving_derivative_divisibility
   have hPolynomialEstimate : ∀ P' : CoordPolynomial K (constantDepth 2 (m + 1)),
       P' ∈ rootConstraintSpace p K m θ (r ^ 2) l (8 * (m + 1) ^ 2 : ℕ) s →
       ∀ N₀, P'.IsWeightedHomogeneous w N₀ → ∃ CoordinateFamily : CoordPolynomial K (auxVarDepth r m),
@@ -271,22 +271,22 @@ theorem lead_power_decomposition : LeadPowerDecomposition := by
           CoordinateFamily ∈ (Submodule.span K {liftedVariable p K r m Constraint.lead ^ initialVanishingOrder s l m} ⊔ I) *
             weightAtMost p (auxVarDepth r m) K 1 (4 * parameterBound : ℝ) := by
     intro P' hP' N₀ hN₀
-    obtain ⟨CoordinateFamily, hx, hPAux, hτ⟩ := hSecondInput ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.bounded_witt_inverse_numerator
-        ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.witt_arithmetic_weight_bounds hRoot hSetAux
-      ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.low_weight_taylor_weight_bound weight_bound_after_factor_removal ArithmeticCore.SquarefreeHomogeneousForm.homogeneous_factor_decomposition q s l m κ r k
+    obtain ⟨CoordinateFamily, hx, hWeightMem12, hτ⟩ := hSecondInput ArithmeticCore.Poly3.MonicPolynomialData.bounded_witt_inverse_numerator
+        ArithmeticCore.Poly3.MonicPolynomialData.witt_arithmetic_weight_bounds hRoot hAuxResult
+      ArithmeticCore.Poly3.MonicPolynomialData.low_weight_taylor_weight_bound weight_bound_after_factor_removal ArithmeticCore.Poly3.homogeneous_factor_decomposition q s l m κ r k
           hq hr hl hk p K
       g₀ θ s₀ n₀ M hg₀ hθ hs₀ hn₀ hM P' N₀ hP' hN₀
-    have hE := hEvalEq13 ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.bounded_witt_inverse_numerator ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.witt_arithmetic_weight_bounds hRoot hSetAux
+    have hE := hEvalEq ArithmeticCore.Poly3.MonicPolynomialData.bounded_witt_inverse_numerator ArithmeticCore.Poly3.MonicPolynomialData.witt_arithmetic_weight_bounds hRoot hAuxResult
         distinct_power_product_divisibility
-      ArithmeticCore.SquarefreeHomogeneousForm.homogeneous_factor_decomposition q s l m κ r k hq hr hl hk p K g₀ θ s₀ n₀ M hg₀ hθ hs₀ hn₀ hM
+      ArithmeticCore.Poly3.homogeneous_factor_decomposition q s l m κ r k hq hr hl hk p K g₀ θ s₀ n₀ M hg₀ hθ hs₀ hn₀ hM
           P' N₀ hP' hN₀
     have hc0 : (0 : ℝ) ≤ parameterBound := Nat.cast_nonneg _
-    refine ⟨CoordinateFamily, hx, mem_weight_at_most_of_le24 (by linarith) hPAux, hτ, ?_⟩
+    refine ⟨CoordinateFamily, hx, mem_weight_at_most_of_le24 (by linarith) hWeightMem12, hτ, ?_⟩
     exact relax_product_weight_bound _ (by linarith) (transfer_power_membership_mod_relations (K' := numeratorPower q m)
         (G := initialVanishingOrder s l m)
       (g := betaWeightDiscount r s l m) hs (Nat.cast_nonneg _) (lifted_variable_mem_weight_one _) (lifted_variable_mem_weight_one _) (lifted_variable_mem_weight_one _)
           (lifted_variable_mem_weight_one _)
-      (lifted_variable_mem_weight_one _) lift_reduced_product_weight_bound hPAux hzb hφψ hx hE)
+      (lifted_variable_mem_weight_one _) lift_reduced_product_weight_bound hWeightMem12 hzb hφψ hx hE)
   obtain ⟨n, f, hSpanTerms, hsum⟩ := Submodule.mem_span_set'.1 hO
   choose P hP A hA hA3 using fun i => (hSpanTerms i).2
   set S : Finset ℕ := Finset.univ.biUnion fun i => (P i).support.image (Finsupp.weight w)
@@ -297,7 +297,7 @@ theorem lead_power_decomposition : LeadPowerDecomposition := by
     by_contra hNotMem38
     refine hN (weightedHomogeneousComponent_eq_zero_of_notMem w (P i) N fun h' => hNotMem38 ?_)
     exact Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, h'⟩
-  choose CoordinateFamily hPAux using fun x : Fin n × S => hPolynomialEstimate _ (hSat2 _ _ _ _ _ _ _ _ _ _ (x.2 : ℕ) (hP x.1)) _
+  choose CoordinateFamily hWeightMem12 using fun x : Fin n × S => hPolynomialEstimate _ (hSat _ _ _ _ _ _ _ _ _ _ (x.2 : ℕ) (hP x.1)) _
     (weightedHomogeneousComponent_isWeightedHomogeneous (x.2 : ℕ) (P x.1))
   set A' : Fin n × S → CoordPolynomial K (auxVarDepth r m) :=
       fun x => f x.1 • ev K _ (binaryWittVariables p K r m) (A x.1) with hAPrimeDef2
@@ -323,10 +323,10 @@ theorem lead_power_decomposition : LeadPowerDecomposition := by
     refine Submodule.sum_mem _ fun x _ => ?_
     rw [← sub_mul]
     have hκ := (Nat.cast_le (α := ℝ)).2 (le_trans (Nat.le_add_left κ _) hcap)
-    exact relax_product_weight_bound _ (by linarith) (mul_mem_submodule_mul_weight_at_most4 _ (hPAux x).1 (hA' x))
+    exact relax_product_weight_bound _ (by linarith) (mul_mem_submodule_mul_weight_at_most4 _ (hWeightMem12 x).1 (hA' x))
   set e := (Fintype.equivFin (Fin n × S)).symm
   refine ⟨Fintype.card (Fin n × S), fun j => CoordinateFamily (e j), fun j => A' (e j), ?_, fun j =>
-    ⟨hA' (e j), (hPAux (e j)).2.1, (hPAux (e j)).2.2.1, (hPAux (e j)).2.2.2⟩⟩
+    ⟨hA' (e j), (hWeightMem12 (e j)).2.1, (hWeightMem12 (e j)).2.2.1, (hWeightMem12 (e j)).2.2.2⟩⟩
   convert hdiff using 2
   exact Equiv.sum_comp e (fun x => liftedVariable p K r m Constraint.beta ^ betaWeightDiscount r s l m * CoordinateFamily x * A' x)
 

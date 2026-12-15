@@ -27,7 +27,7 @@ theorem prime_power_group_properties : primePowerGroupProperties := by
   have h0 : m.natAbs ≠ 0 := Int.natAbs_ne_zero.2 hm
   have hsub : (coprimePartOfValue a₀ y m).primeFactors ⊆ m.natAbs.primeFactors :=
     Nat.primeFactors_mono (coprimePart_dvd_natAbs a₀ y m hm) h0
-  refine ⟨fun e => ?_, fun e e' hNonzero => ?_, fun e => ?_⟩
+  refine ⟨fun e => ?_, fun e e' hEq => ?_, fun e => ?_⟩
   · unfold primePowerGroup
     rw [← Finset.prod_pow]
     refine (Finset.prod_dvd_prod_of_dvd _ (fun l => l ^ m.natAbs.factorization l) fun l hl => ?_).trans ?_
@@ -42,7 +42,7 @@ theorem prime_power_group_properties : primePowerGroupProperties := by
     refine Nat.Coprime.pow _ _ ((Nat.coprime_primes (Nat.prime_of_mem_primeFactors hl.1)
       (Nat.prime_of_mem_primeFactors hl'.1)).2 ?_)
     rintro rfl
-    exact hNonzero (hl.2.symm.trans hl'.2)
+    exact hEq (hl.2.symm.trans hl'.2)
   · unfold primePowerGroup
     refine Nat.Coprime.prod_left fun l hl => Nat.Coprime.pow_left _ ?_
     rw [Finset.mem_filter] at hl

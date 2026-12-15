@@ -46,11 +46,11 @@ end BoundedRatioTupleExists
 
 open BoundedRatioTupleExists in
 theorem ratio_bounds_of_unit_maximizer : RatioTupleOfUnitMaximizer := by
-  intro hIteratedEstimate G hG _ finite_of_bound hInvSize E g s γ _ c D τ₀ hc hs hD hTauHalf F _ z w hz hz₀
-  have hgLe : g ≤ G g := (hG.lowerTail g).le
-  have hτ : card E.τ ≤ G g := hc.1.trans hgLe
+  intro hIteratedEstimate G hG _ hFiniteOfBound hInvSize E g s γ _ c D τ₀ hc hs hD hTauHalf F _ z w hz hz₀
+  have hgLeG : g ≤ G g := (hG.lowerTail g).le
+  have hτ : card E.τ ≤ G g := hc.1.trans hgLeG
   let S : Set E.K := {f | f ∈ gen c ∧ AlgOfSize2 (G g) E.y f}
-  have hfin : S.Finite := (finite_of_bound E (G g) hτ).1.subset fun f hf => hf.2
+  have hfin : S.Finite := (hFiniteOfBound E (G g) hτ).1.subset fun f hf => hf.2
   have : Fintype S := hfin.fintype
   have hle : G^[4] (G g) ≤ G^[12] g := by
     rw [← Function.iterate_succ_apply]
@@ -58,25 +58,25 @@ theorem ratio_bounds_of_unit_maximizer : RatioTupleOfUnitMaximizer := by
   have hmem : ∀ σ : Fin s → E.K, (∀ a, AlgOfSize2 (G g) E.y (σ a)) →
       logJacobianDet D σ ∈ z.A ∧ (logJacobianDet D σ)⁻¹ ∈ z.A := by
     intro σ hσ
-    have h := hInvSize E (G g) s D σ hτ (hs.trans hgLe) (fun a i => alg_of_size_mono2 hgLe (hD a i)) hσ
+    have h := hInvSize E (G g) s D σ hτ (hs.trans hgLeG) (fun a i => alg_of_size_mono2 hgLeG (hD a i)) hσ
     exact ⟨hz _ (alg_of_size_mono2 hle h.1), hz _ (alg_of_size_mono2 hle h.2)⟩
   let j : (Fin s → S) → F := fun σ => z.val (logJacobianDet D (Subtype.val ∘ σ))
   let τ₁ : Fin s → S := fun a => ⟨τ₀ a, hTauHalf a⟩
   have hj : j ≠ 0 := fun h => hz₀ (congrFun h τ₁)
-  obtain ⟨σ, hSigma, hσ⟩ := hIteratedEstimate F S w s (fun f => z.val f.1) j hj
-  refine ⟨Subtype.val ∘ σ, fun a => (σ a).2, fun h => hSigma ?_, hSigma, ?_⟩
+  obtain ⟨σ, hSigmaMem, hσ⟩ := hIteratedEstimate F S w s (fun f => z.val f.1) j hj
+  refine ⟨Subtype.val ∘ σ, fun a => (σ a).2, fun h => hSigmaMem ?_, hSigmaMem, ?_⟩
   · change z.val (logJacobianDet D (Subtype.val ∘ σ)) = 0
     rw [h, val_zero2]
-  intro b f hf hFrameEstimate
-  let f₁ : S := ⟨f, hf, hFrameEstimate⟩
-  have hUpdate : Function.update (Subtype.val ∘ σ) b f = Subtype.val ∘ Function.update σ b f₁ :=
+  intro b f hf hfMem
+  let f₁ : S := ⟨f, hf, hfMem⟩
+  have hUpdateEq : Function.update (Subtype.val ∘ σ) b f = Subtype.val ∘ Function.update σ b f₁ :=
     (Function.comp_update Subtype.val σ b f₁).symm
   have hm₁ := hmem (Subtype.val ∘ Function.update σ b f₁) fun a => (Function.update σ b f₁ a).2.2
   have hm₀ := hmem (Subtype.val ∘ σ) fun a => (σ a).2.2
-  have hVal2 : z.val (logJacobianRatio D (Subtype.val ∘ σ) b f) = j (Function.update σ b f₁) * (j σ)⁻¹ := by
-    rw [logJacobianRatio, hUpdate, div_eq_mul_inv, mem_and_val_mul z hm₁.1 hm₀.2, val_inv_of_val_ne_zero2 z hm₀.1 hm₀.2 hSigma]
-  have hpos : 0 < w (j σ) := w.pos hSigma
-  rw [hVal2, map_mul, map_inv₀, ← div_eq_mul_inv]
+  have hzUpdate : z.val (logJacobianRatio D (Subtype.val ∘ σ) b f) = j (Function.update σ b f₁) * (j σ)⁻¹ := by
+    rw [logJacobianRatio, hUpdateEq, div_eq_mul_inv, mem_and_val_mul z hm₁.1 hm₀.2, val_inv_of_val_ne_zero2 z hm₀.1 hm₀.2 hSigmaMem]
+  have hpos : 0 < w (j σ) := w.pos hSigmaMem
+  rw [hzUpdate, map_mul, map_inv₀, ← div_eq_mul_inv]
   exact ⟨(div_le_one hpos).2 (hσ b f₁).1, fun h1 h2 => (div_lt_one hpos).2 ((hσ b f₁).2 h1 h2)⟩
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.LogJacobianRatios

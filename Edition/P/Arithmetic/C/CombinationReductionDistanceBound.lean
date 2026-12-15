@@ -10,26 +10,26 @@ import P.PrimeCoordinates.S.ShiftedStepInterpolationDefect
 open Filter
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PrimeLifting
+namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (branchSpace chartData mem_of_unipotent nodeIntegralSupportData)
-open ArithmeticCore.Scales (logT)
+open ArithmeticCore.Scale3 (logT)
 
 theorem reduction_distance : combinationReductionEstimate := by
   intro _ A d C s _ _ k z R Q hf hz hA hValid hQ hk hR hRAux hD
-  haveI : Scales.Control (2 : ℝ) := ⟨(by norm_num : (2 : ℝ) ≤ ((10 : ℕ) : ℝ)).trans
-      (Scales.Control.le (x := ((10 : ℕ) : ℝ)))⟩
+  haveI : Scale3.Control (2 : ℝ) := ⟨(by norm_num : (2 : ℝ) ≤ ((10 : ℕ) : ℝ)).trans
+      (Scale3.Control.le (x := ((10 : ℕ) : ℝ)))⟩
   have h₀ : (10 : ℕ) ≤ 10 := le_rfl
-  have hdvd := Scales.eventually_scale_iff.1 (Scales.eventually_not_dvd_of_exp_bound h₀ 2) s hValid
-  obtain ⟨_, _, _, anti⟩ := Scales.eventually_scale_iff.1 Scales.eventually_invPowers_pos_antitone s hValid
-  obtain ⟨ht, hScaleAux, hScalePos⟩ := Scales.eventually_scale_iff.1 Scales.eventually_scale_pos s hValid
+  have hdvd := Scale3.eventually_scale_iff.1 (Scale3.eventually_not_dvd_of_exp_bound h₀ 2) s hValid
+  obtain ⟨_, _, _, anti⟩ := Scale3.eventually_scale_iff.1 Scale3.eventually_invPowers_pos_antitone s hValid
+  obtain ⟨ht, hScaleAux, hScalePos⟩ := Scale3.eventually_scale_iff.1 Scale3.eventually_scale_pos s hValid
   have hl : 2 ≤ s.lam := ht.trans hScaleAux
   have degree2 : ((nodeIntegralSupportData z R hf hz).degree2 : ℝ) ≤ s.lam * s.lam ^ 2 := by
     have : (nodeIntegralSupportData z R hf hz).degree2 = k * R := by simp [LocalModels.Data2.degree2, nodeIntegralSupportData, chartData]
     rw [this, Nat.cast_mul]
     gcongr
-  have hEventuallyAtScale := Scales.eventually_scale_iff.1 (Scales.reduction_genericFiber_close hA h₀ 5
-      (Scales.affineLineGrading (by intro _ _; omega))) s hValid
+  have hEventuallyAtScale := Scale3.eventually_scale_iff.1 (Scale3.reduction_genericFiber_close hA h₀ 5
+      (Scale3.affineLineGrading (by intro _ _; omega))) s hValid
     (nodeIntegralSupportData z R hf hz) (degree2.trans (by rw [← pow_succ']; gcongr <;> linarith))
     ((Real.log_le_self (by positivity)).trans ?_) hD
   · refine (hEventuallyAtScale.conj2 (hdvd k Q hQ hk hRAux)).mono
@@ -44,8 +44,7 @@ theorem reduction_distance : combinationReductionEstimate := by
       hp.2 v ((CharP.intCast_eq_zero_iff _ _ _).1 h)
     have h₁ := hp.1 D ⟨fun _ => rfl, fun _ => rfl, rfl⟩ (Q, 1) off
     have e : D.eval2 ((Q : ℤ), (1 : ℤ)) = hDataZ p.1 (branchSpace k) D.z Q := by
-      rw [eval_int_eq_generic_fiber p.1 hc (A.res p.1).mass D (fun v => LevelStepLifting.cast_matrix_eq_node_chart _ v),
-          ← D.supportFiltration_eval_of_adapted off,
+      rw [eval_int_eq_generic_fiber p.1 hc (A.res p.1).mass D (fun v => LevelStepLifting.cast_matrix_eq_node_chart _ v), ← D.supportFiltration_eval_of_adapted off,
           Int.cast_one]
     have h₂ := dist_eval_int_le_sum p.1 hc D.z x Q
     have h₃ : s.invLambdaPow 5 ≤ 1 := by simpa [Sc.invLambdaPow] using anti (Nat.zero_le 5)

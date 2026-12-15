@@ -106,7 +106,7 @@ theorem cases_of_input_bound (left : ObstructionOfSmallSumProduct) (transfer_pri
     (none : ExplicitObstructionExclusion fun g => expTower 5 (10 ^ 8 * (g + 1) ^ 3)) : ThreeSets2 ∧ ManyTerms2 := by
   obtain ⟨mono, self, three, many⟩ := transfer_prime_family_laws
   have sp : ThreeSets2 := by
-    intro d n F _ _ hF A B C N hA hB hC hU0Lt hZero7 hAN hBN hScaled hN
+    intro d n F _ _ hF A B C N hA hB hC hU0Lt hNonzero hAN hBN hScaled hN
     by_contra h
     push Not at h
     obtain ⟨u, hu⟩ : ∃ u, u = expTower 3 (3 * 10 ^ 8 * (n + 1) ^ 2 + d) := ⟨_, rfl⟩
@@ -117,7 +117,7 @@ theorem cases_of_input_bound (left : ObstructionOfSmallSumProduct) (transfer_pri
       le_trans (by have := Nat.le_self_pow (n := 3) (by norm_num) (g + 1); omega) (self _ _)
     have hu' : expTower 3 (3 * 10 ^ 8 * (n + 1) ^ 2) ≤ u := (mono 3 _ _ (Nat.le_add_right _ d)).trans hu.ge
     exact none u g (by omega) hg hG F (by omega)
-      (left n u _ hu' Nat.one_le_two_pow F (by omega) A B C N hA hB hC hU0Lt hZero7
+      (left n u _ hu' Nat.one_le_two_pow F (by omega) A B C N hA hB hC hU0Lt hNonzero
         hAN hBN hScaled ((three d n u g hu hg).trans hN) h.1 h.2)
   refine ⟨sp, fun h d n hh F _ _ hF A hA => (telescope _ (fun d n => ?_) sp h d n hh F hF A hA).trans ?_⟩
   · have hn : 0 < (n + 1) ^ 2 := by positivity

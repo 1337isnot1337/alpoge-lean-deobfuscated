@@ -43,14 +43,14 @@ theorem trdeg_le_of_derivation_embedding {E L M : Type} [Field E] [CharZero E] [
   classical
   obtain ⟨t, y, hy⟩ := FieldDerivations.exists_finite_transcendence_basis (C := L) hξ
   obtain ⟨b, -⟩ := FieldDerivations.exists_dual_derivation_basis2 (K := L) hy
-  obtain ⟨m, e, σ, he, hδ, homogeneous_eq_span_variable_pow⟩ := FieldDerivations.exists_coordinate_basis (LinearMap.range W)
+  obtain ⟨m, e, σ, he, hδ, hSpan⟩ := FieldDerivations.exists_coordinate_basis (LinearMap.range W)
   have htm : t ≤ m := by
     refine card_le_of_span (b.linearIndependent.map' W (LinearMap.ker_eq_bot.mpr hW)) e
       fun i => ?_
     show W (b i) ∈ _
-    rw [homogeneous_eq_span_variable_pow _ (LinearMap.mem_range_self W (b i))]
+    rw [hSpan _ (LinearMap.mem_range_self W (b i))]
     exact Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
-  have hOneLe3 : m ≤ r := by
+  have hmLe : m ≤ r := by
     refine card_le_of_span (K := M) (v := fun s a => algebraMap L M (e s a))
       (linearIndependent_of_delta (σ := σ) fun s s' => ?_) w fun s => ?_
     · show algebraMap L M (e s (σ s')) = _
@@ -61,7 +61,7 @@ theorem trdeg_le_of_derivation_embedding {E L M : Type} [Field E] [CharZero E] [
       rw [← hD]
       exact hw D
   rw [← hy.cardinalMk_eq_trdeg, Cardinal.mk_fin]
-  exact_mod_cast htm.trans hOneLe3
+  exact_mod_cast htm.trans hmLe
 
 theorem map_mem_span {E K M : Type} [CommRing E] [Field K] [Field M] [Algebra E K] [Algebra E M]
     (f : K →ₐ[E] M) {g n : ℕ} (u : Fin n → Fin g → K) {v : Fin g → K} (hWitness : v ∈ Submodule.span K (Set.range u)) :
@@ -76,21 +76,21 @@ variable {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (F
 theorem logForm_mem_span_basis (ω : importedLogForms ρ) {E K M : Type} [Field E] [CharZero E] [Field K] [Field M] [Algebra k E]
     [Algebra k K] [Algebra k M] [Algebra E K] [Algebra E M] [IsScalarTower k E K] [IsScalarTower k E M]
     (o : Fin (r + 1)) (ξ : Fin (r + 1) → K) {n : ℕ} {y : Fin n → K} (hy : IsTranscendenceBasis E y)
-    (bas : Fin n → Derivation E K K) (transcendence_basis_scaled_coords : ∀ i j, bas i (y j) = if i = j then 1 else 0)
+    (bas : Fin n → Derivation E K K) (hDualBasis9 : ∀ i j, bas i (y j) = if i = j then 1 else 0)
     (j : K →ₐ[E] M) (D : Derivation E M M) :
     (fun a => ω.value2 a o (fun l => j (ξ l)) D) ∈
       Submodule.span M (Set.range fun t a => j (ω.value2 a o ξ (bas t))) := by
   classical
   let _ : Algebra K M := j.toRingHom.toAlgebra
   have : IsScalarTower E K M := .of_algebraMap_eq fun c => (j.commutes c).symm
-  have hExp := SpecialisationsClosedUnderSubAdd.derivation_eq_sum_dual_basis (M := M) hy bas transcendence_basis_scaled_coords D
+  have hValue := SpecialisationsClosedUnderSubAdd.derivation_eq_sum_dual_basis (M := M) hy bas hDualBasis9 D
   have hsum : (fun a => ω.value2 a o (fun l => j (ξ l)) D) =
       ∑ t, D (j (y t)) • fun a => algebraMap K M (ω.value2 a o ξ (bas t)) := by
     funext a
     simp only [importedLogForms.value2, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, map_sum, map_mul]
     have hc : ∀ l, aeval (fun l => j (ξ l)) (ω.c a o l) = algebraMap K M (aeval ξ (ω.c a o l)) :=
       fun l => SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (j.restrictScalars k) ξ _
-    have hD : ∀ l, D (j (ξ l)) = ∑ t, D (j (y t)) * algebraMap K M (bas t (ξ l)) := fun l => hExp (ξ l)
+    have hD : ∀ l, D (j (ξ l)) = ∑ t, D (j (y t)) * algebraMap K M (bas t (ξ l)) := fun l => hValue (ξ l)
     simp only [hc, hD, Finset.mul_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun t _ => Finset.sum_congr rfl fun l _ => ?_
@@ -104,8 +104,7 @@ theorem specialises_map_base_change {ω : importedLogForms ρ} {E K K' : Type} [
     P.Specialises2 E (G.map hρ (IsScalarTower.toAlgHom k E K') p) := by
   intro q e hq h0
   have hm := G.map_has_coords hρ (IsScalarTower.toAlgHom k E K') (importedLogForms.RationalPoint2.has_rep p)
-  obtain ⟨u, -, hrep⟩ := hm.exists_finite_approx_smul (importedLogForms.RationalPoint2.has_rep (G.map hρ
-      (IsScalarTower.toAlgHom k E K') p))
+  obtain ⟨u, -, hrep⟩ := hm.exists_finite_approx_smul (importedLogForms.RationalPoint2.has_rep (G.map hρ (IsScalarTower.toAlgHom k E K') p))
   rw [hrep, SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 hq]
   have : aeval (fun l => (IsScalarTower.toAlgHom k E K') (p.1.rep l)) q = algebraMap E K' (aeval p.1.rep q) :=
     SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (Algebra.ofId E K') _ q
@@ -114,7 +113,7 @@ theorem specialises_map_base_change {ω : importedLogForms ρ} {E K K' : Type} [
 variable (S : ProductCompatibility) {K L : Type} [Field K] [Algebra S.k K] [Algebra S.E K] [IsScalarTower S.k S.E K]
   [Field L] [Algebra S.k L] [Algebra S.E L] [IsScalarTower S.k S.E L]
 
-theorem logDeriv_mem_span {P : S.G.RationalPoint2 K} {δ : S.G.RationalPoint2 L} (haLe4 : S.UsesStepsOf P δ) {m p : ℕ}
+theorem logDeriv_mem_span {P : S.G.RationalPoint2 K} {δ : S.G.RationalPoint2 L} (hDelta31 : S.UsesStepsOf P δ) {m p : ℕ}
     {e : Fin m → Fin S.ω.g → S.E} {lam : Fin p → Fin S.ω.g → S.E}
     (hN : ∀ v, (∃ D, S.logDerivative D P = fun a => algebraMap S.E K (v a)) ↔ v ∈ Submodule.span S.E (Set.range e))
     (hLamLowerBound : ∀ (M : Type) [Field M] [Algebra S.E M] (v : Fin S.ω.g → M), (∀ i, ∑ a, lam i a • v a = 0) ↔
@@ -125,7 +124,7 @@ theorem logDeriv_mem_span {P : S.G.RationalPoint2 K} {δ : S.G.RationalPoint2 L}
       Submodule.span M (Set.range fun s a => algebraMap S.E M (e s a)) := by
   have hδ : ∀ (D' : Derivation S.E L L) i, ∑ a, lam i a • S.logDerivative D' δ a = 0 := by
     intro D' i
-    refine haLe4 (lam i) (fun v hWitness => ?_) D'
+    refine hDelta31 (lam i) (fun v hWitness => ?_) D'
     have h1 := (hLamLowerBound S.E v).2 (by simpa using (hN v).1 hWitness)
     simpa only [smul_eq_mul] using h1 i
   have hWitness := (S.derivation_values_span_iff j (fun _ : Unit => δ)
@@ -138,19 +137,19 @@ theorem logDeriv_mem_span {P : S.G.RationalPoint2 K} {δ : S.G.RationalPoint2 L}
   have := congrArg j (hδ D' i)
   simpa only [LinearMap.proj_apply, map_sum, map_smul, AlgHom.map_smul_of_tower, map_zero] using this
 
-theorem specialises_sub_const {P : S.G.RationalPoint2 K} {δ : S.G.RationalPoint2 L} (hgen : S.Generates2 P) (haLe4 : S.UsesStepsOf P δ)
+theorem specialises_sub_const {P : S.G.RationalPoint2 K} {δ : S.G.RationalPoint2 L} (hgen : S.Generates2 P) (hDelta31 : S.UsesStepsOf P δ)
     {c c' : S.G.RationalPoint2 S.E} (hc : δ.Specialises2 S.E c) (hc' : δ.Specialises2 S.E c') :
     (P - S.const K c).Specialises2 S.E (P - S.const K c') := by
   classical
-  obtain ⟨o, ξ, hξ, hP, hGenAux2⟩ := hgen
+  obtain ⟨o, ξ, hξ, hP, hGen⟩ := hgen
   obtain ⟨m, p, e, lam, -, hN, hLamLowerBound⟩ := S.exists_derivation_value_basis P
-  obtain ⟨n, y, hy⟩ := FieldDerivations.exists_finite_transcendence_basis (C := K) hGenAux2
-  obtain ⟨bas, transcendence_basis_scaled_coords⟩ := FieldDerivations.exists_dual_derivation_basis2 (C := K) (K := K) hy
+  obtain ⟨n, y, hy⟩ := FieldDerivations.exists_finite_transcendence_basis (C := K) hGen
+  obtain ⟨bas, hDualBasis9⟩ := FieldDerivations.exists_dual_derivation_basis2 (C := K) (K := K) hy
   obtain ⟨M, _, _, _, _, i, j, hi⟩ := SpecialisationsClosedUnderSubAdd.exists_compositum_injective S.k S.E K L
   have hci : S.ω.InChart2 o fun l => i (ξ l) :=
     ⟨hξ.1, by simp [hξ.2.1], fun i' =>
       (SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (i.restrictScalars S.k) ξ (S.ρ i')).trans (by rw [hξ.2.2 i', map_zero])⟩
-  have hwEq : ∀ s, (fun a => algebraMap S.E M (e s a)) ∈
+  have hSpanMem : ∀ s, (fun a => algebraMap S.E M (e s a)) ∈
       Submodule.span M (Set.range fun t a => i (S.ω.value2 a o ξ (bas t))) := by
     intro s
     obtain ⟨D, hD⟩ := (hN (e s)).2 (Submodule.subset_span ⟨s, rfl⟩)
@@ -161,102 +160,99 @@ theorem specialises_sub_const {P : S.G.RationalPoint2 K} {δ : S.G.RationalPoint
       rw [hWitness a, i.commutes]
     rw [h3]
     simpa only [AlgHom.id_apply] using
-      map_mem_span i _ (logForm_mem_span_basis S.ω o ξ hy (fun t => bas t) transcendence_basis_scaled_coords (AlgHom.id S.E K) D)
-  have hP4 : P.Specialises2 S.E P := fun _ _ _ h => h
-  have S1 := S.G.specialises_sub_map S.homogeneous i j hi hP4 (specialises_map_base_change (K' := K) S.G S.homogeneous hc)
-  have WeightedMaximum := S.G.specialises_sub_map S.homogeneous i j hi hP4 (specialises_map_base_change (K' := K) S.G S.homogeneous hc')
-  obtain ⟨b, δ', x, hDeltaBound5, hx, hDeltaAux7, hxc, -⟩ := S1.local_model_log_estimate S.homogeneous
-  have hAdjoinTop6 : IntermediateField.adjoin S.E (Set.range x) = ⊤ := by
+      map_mem_span i _ (logForm_mem_span_basis S.ω o ξ hy (fun t => bas t) hDualBasis9 (AlgHom.id S.E K) D)
+  have hSpec : P.Specialises2 S.E P := fun _ _ _ h => h
+  have S1 := S.G.specialises_sub_map S.homogeneous i j hi hSpec (specialises_map_base_change (K' := K) S.G S.homogeneous hc)
+  have hSpecialise := S.G.specialises_sub_map S.homogeneous i j hi hSpec (specialises_map_base_change (K' := K) S.G S.homogeneous hc')
+  obtain ⟨b, δ', x, hb, hx, hDeltaAux, hxc, -⟩ := S1.local_model_log_estimate S.homogeneous
+  have hAdjoinTop : IntermediateField.adjoin S.E (Set.range x) = ⊤ := by
     refine eq_top_iff.2 ?_
-    rw [← hGenAux2]
+    rw [← hGen]
     refine IntermediateField.adjoin_le_iff.2 ?_
     rintro _ ⟨l, rfl⟩
     let F := IntermediateField.adjoin S.E (Set.range x)
-    let jInvariantFormula : Fin (S.r + 1) → F := fun l => ⟨x l, IntermediateField.subset_adjoin S.E _ ⟨l, rfl⟩⟩
-    let shearedFiltration : Fin (S.r + 1) → F := fun l => algebraMap S.E F ((-c).1.rep l)
+    let xF : Fin (S.r + 1) → F := fun l => ⟨x l, IntermediateField.subset_adjoin S.E _ ⟨l, rfl⟩⟩
+    let cRep : Fin (S.r + 1) → F := fun l => algebraMap S.E F ((-c).1.rep l)
     have hPx : (P - S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k S.E K) c).Has2
-        fun l => (F.val.restrictScalars S.k) (jInvariantFormula l) := hx
+        fun l => (F.val.restrictScalars S.k) (xF l) := hx
     have hsy : (S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k S.E K) (-c)).Has2
-        fun l => (F.val.restrictScalars S.k) (shearedFiltration l) :=
+        fun l => (F.val.restrictScalars S.k) (cRep l) :=
       S.G.map_has_coords S.homogeneous (IsScalarTower.toAlgHom S.k S.E K) (importedLogForms.RationalPoint2.has_rep (-c))
     obtain ⟨z, hz, -⟩ := S.G.exists_common_sub_coords (F.val.restrictScalars S.k) Subtype.val_injective
-      (F.val.restrictScalars S.k) jInvariantFormula shearedFiltration hPx hsy hPx hsy
+      (F.val.restrictScalars S.k) xF cRep hPx hsy hPx hsy
     rw [map_neg, sub_neg_eq_add, sub_add_cancel] at hz
-    obtain ⟨u, -, hSpecialization2⟩ := hz.exists_finite_approx_smul hP
+    obtain ⟨u, -, hu⟩ := hz.exists_finite_approx_smul hP
     have ho : u * ((z o : F) : K) = 1 := by
-      have := congrFun hSpecialization2 o
+      have := congrFun hu o
       rw [hξ.2.1] at this
       simpa using this.symm
     have huF : u ∈ F := by
       rw [eq_inv_of_mul_eq_one_left ho]
       exact inv_mem (z o).2
-    rw [congrFun hSpecialization2 l]
+    rw [congrFun hu l]
     exact mul_mem huF (z l).2
-  have hRestriction6 : Algebra.trdeg S.E (IntermediateField.adjoin S.E (Set.range δ')) ≤ n := by
+  have hTrdeg : Algebra.trdeg S.E (IntermediateField.adjoin S.E (Set.range δ')) ≤ n := by
     let F := IntermediateField.adjoin S.E (Set.range δ')
-    let deltaBase : Fin (S.r + 1) → F := fun l => ⟨δ' l, IntermediateField.subset_adjoin S.E _ ⟨l, rfl⟩⟩
-    have hProductAux13 : IntermediateField.adjoin S.E (Set.range deltaBase) = ⊤ := by
+    let deltaF : Fin (S.r + 1) → F := fun l => ⟨δ' l, IntermediateField.subset_adjoin S.E _ ⟨l, rfl⟩⟩
+    have hAdjoinDelta : IntermediateField.adjoin S.E (Set.range deltaF) = ⊤ := by
       apply IntermediateField.lift_injective
       rw [IntermediateField.lift_adjoin, IntermediateField.lift_top, ← Set.range_comp]
       rfl
-    have hcLarge : S.ω.InChart2 b deltaBase := ⟨hDeltaAux7.1, Subtype.ext hDeltaAux7.2.1, fun i' => Subtype.val_injective
-      ((SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (F.val.restrictScalars S.k) deltaBase
-          (S.ρ i')).symm.trans (hDeltaAux7.2.2 i'))⟩
-    let W := SpecialisationsClosedUnderSubAdd.logFormValueMap (E := S.E) S.ω b deltaBase
+    have hInChart : S.ω.InChart2 b deltaF := ⟨hDeltaAux.1, Subtype.ext hDeltaAux.2.1, fun i' => Subtype.val_injective
+      ((SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (F.val.restrictScalars S.k) deltaF (S.ρ i')).symm.trans (hDeltaAux.2.2 i'))⟩
+    let W := SpecialisationsClosedUnderSubAdd.logFormValueMap (E := S.E) S.ω b deltaF
     have hW : Function.Injective W := by
       rw [← LinearMap.ker_eq_bot, eq_bot_iff]
       intro D hD
       rw [LinearMap.mem_ker] at hD
-      have hl := S.spanning F b deltaBase hcLarge (D.restrictScalars S.k) fun a => congrFun hD a
+      have hl := S.spanning F b deltaF hInChart (D.restrictScalars S.k) fun a => congrFun hD a
       rw [Submodule.mem_bot]
       refine Derivation.ext fun f => ?_
       rw [Derivation.zero_apply]
-      exact FieldDerivations.derivation_zero_of_algebraic_adjoin D (S := Set.range deltaBase)
+      exact FieldDerivations.derivation_zero_of_algebraic_adjoin D (S := Set.range deltaF)
         (by rintro _ ⟨l, rfl⟩; exact hl l)
-        (isAlgebraic_algebraMap (⟨f, hProductAux13 ▸ IntermediateField.mem_top⟩ : IntermediateField.adjoin S.E (Set.range deltaBase)))
-    obtain ⟨o', ζ, hPowP, hζ⟩ := importedLogForms.RationalPoint2.exists_normalized_rep S.homogeneous δ
+        (isAlgebraic_algebraMap (⟨f, hAdjoinDelta ▸ IntermediateField.mem_top⟩ : IntermediateField.adjoin S.E (Set.range deltaF)))
+    obtain ⟨o', ζ, hoMem, hζ⟩ := importedLogForms.RationalPoint2.exists_normalized_rep S.homogeneous δ
     have hComposed : S.ω.InChart2 o' fun l => j (ζ l) :=
-      ⟨hPowP.1, by simp [hPowP.2.1], fun i' =>
-        (SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (j.restrictScalars S.k) ζ (S.ρ i')).trans (by rw [hPowP.2.2 i', map_zero])⟩
-    have hMembership6 : ∀ D, (fun a => algebraMap F M (W D a)) ∈
+      ⟨hoMem.1, by simp [hoMem.2.1], fun i' =>
+        (SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (j.restrictScalars S.k) ζ (S.ρ i')).trans (by rw [hoMem.2.2 i', map_zero])⟩
+    have hSpanW : ∀ D, (fun a => algebraMap F M (W D a)) ∈
         Submodule.span M (Set.range fun t a => i (S.ω.value2 a o ξ (bas t))) := by
       intro D
-      obtain ⟨D₂, hNondeg3⟩ := FieldDerivations.exists_derivation_extension (C := F) (K := M) D
-      have hQLower := S.G.map_has_coords S.homogeneous (i.restrictScalars S.k) hP
-      have hQBound := S.G.map_has_coords S.homogeneous (j.restrictScalars S.k) hζ
-      have thetaLevel : (fun a => algebraMap F M (W D a)) =
+      obtain ⟨D₂, hD2⟩ := FieldDerivations.exists_derivation_extension (C := F) (K := M) D
+      have hBaseP := S.G.map_has_coords S.homogeneous (i.restrictScalars S.k) hP
+      have hBaseZeta := S.G.map_has_coords S.homogeneous (j.restrictScalars S.k) hζ
+      have hWEq : (fun a => algebraMap F M (W D a)) =
           (fun a => S.ω.value2 a o (fun l => i (ξ l)) D₂) - fun a => S.ω.value2 a o' (fun l => j (ζ l)) D₂ := by
         funext a
-        refine Eq.trans ?_ (S.G.invariant M _ _ _ _ δ' o o' b hQLower hQBound hDeltaBound5 hci hComposed hDeltaAux7 a
-            (D₂.restrictScalars S.k))
-        simp only [W, SpecialisationsClosedUnderSubAdd.logFormValueMap, LinearMap.coe_mk, AddHom.coe_mk,
-            importedLogForms.value2, map_sum, map_mul]
+        refine Eq.trans ?_ (S.G.invariant M _ _ _ _ δ' o o' b hBaseP hBaseZeta hb hci hComposed hDeltaAux a (D₂.restrictScalars S.k))
+        simp only [W, SpecialisationsClosedUnderSubAdd.logFormValueMap, LinearMap.coe_mk, AddHom.coe_mk, importedLogForms.value2, map_sum, map_mul]
         refine Finset.sum_congr rfl fun l _ => ?_
         congr 1
-        · exact (SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (F.val.restrictScalars S.k) deltaBase _).symm
-        · exact (hNondeg3 (deltaBase l)).symm
-      rw [thetaLevel]
-      refine Submodule.sub_mem _ (logForm_mem_span_basis S.ω o ξ hy (fun t => bas t) transcendence_basis_scaled_coords i D₂) ?_
-      have h1 := logDeriv_mem_span S haLe4 hN hLamLowerBound j D₂
+        · exact (SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (F.val.restrictScalars S.k) deltaF _).symm
+        · exact (hD2 (deltaF l)).symm
+      rw [hWEq]
+      refine Submodule.sub_mem _ (logForm_mem_span_basis S.ω o ξ hy (fun t => bas t) hDualBasis9 i D₂) ?_
+      have h1 := logDeriv_mem_span S hDelta31 hN hLamLowerBound j D₂
       have h2 : S.logDerivative D₂ (S.G.map S.homogeneous (j.restrictScalars S.k) δ) =
           fun a => S.ω.value2 a o' (fun l => j (ζ l)) D₂ :=
-        funext fun a => S.G.sum_term_eq_triple_form S.homogeneous a _ hQBound hComposed
+        funext fun a => S.G.sum_term_eq_triple_form S.homogeneous a _ hBaseZeta hComposed
       rw [h2] at h1
-      exact Submodule.span_le.2 (Set.range_subset_iff.2 hwEq) h1
-    exact trdeg_le_of_derivation_embedding hProductAux13 W hW _ hMembership6
+      exact Submodule.span_le.2 (Set.range_subset_iff.2 hSpanMem) h1
+    exact trdeg_le_of_derivation_embedding hAdjoinDelta W hW _ hSpanW
   have ht : Algebra.trdeg S.E (IntermediateField.adjoin S.E (Set.range δ')) ≤
       Algebra.trdeg S.E (IntermediateField.adjoin S.E (Set.range x)) := by
-    rw [hAdjoinTop6, IntermediateField.topEquiv.trdeg_eq, ← hy.cardinalMk_eq_trdeg, Cardinal.mk_fin]
-    exact hRestriction6
-  exact (S1.reverse_of_trdeg_le hDeltaBound5 hx hDeltaAux7.2.1 hxc.2.1 ht).trans WeightedMaximum
+    rw [hAdjoinTop, IntermediateField.topEquiv.trdeg_eq, ← hy.cardinalMk_eq_trdeg, Cardinal.mk_fin]
+    exact hTrdeg
+  exact (S1.reverse_of_trdeg_le hb hx hDeltaAux.2.1 hxc.2.1 ht).trans hSpecialise
 
 end DifferencesInStabilizerOfSteps
 
 theorem specialisation_diff_stabilizer : DifferencesInStabilizerOfSteps := by
-  intro S K _ _ _ _ L _ _ _ _ P δ hgen haLe4 c hc c' hc'
+  intro S K _ _ _ _ L _ _ _ _ P δ hgen hDelta31 c hc c' hc'
   rw [ProductCompatibility.mem_stabilizer_iff2]
   intro p hp
-  have h2 := S.G.specialises_sub_constant S.homogeneous (DifferencesInStabilizerOfSteps.specialises_sub_const S hgen haLe4 hc hc') (-c)
+  have h2 := S.G.specialises_sub_constant S.homogeneous (DifferencesInStabilizerOfSteps.specialises_sub_const S hgen hDelta31 hc hc') (-c)
   have h3 := S.G.specialises_sub_constant S.homogeneous (show P.Specialises2 S.E p from hp) (-(c - c'))
   simp only [ProductCompatibility.const, map_neg, sub_neg_eq_add, sub_add_cancel, S.G.map_toAlgHom_self S.homogeneous] at h2 h3
   show P.Specialises2 S.E (p + (c - c'))

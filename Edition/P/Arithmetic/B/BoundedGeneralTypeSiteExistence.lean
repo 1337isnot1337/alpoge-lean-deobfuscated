@@ -13,7 +13,7 @@ namespace ArithmeticCore.ProjectiveHeights2
 
 open MvPolynomial V.SchemeSetting2 V.Vojta HeightTransfer2 IntermediateField
 
-namespace PointedCurveExistence
+namespace Duality2
 
 theorem exists_int_relation_of_transcendence_basis {K : Type} [Field K] [CharZero K] {n : ℕ} {t : Fin n → K}
     (ht : IsTranscendenceBasis ℚ t) (a : K) :
@@ -24,19 +24,19 @@ theorem exists_int_relation_of_transcendence_basis {K : Type} [Field K] [CharZer
     have := ht.isAlgebraic
     exact h (Algebra.IsAlgebraic.isAlgebraic a)
   have : Algebra.IsAlgebraic ℤ ℚ := IsLocalization.isAlgebraic (R := ℤ) (S := ℚ) (nonZeroDivisors ℤ)
-  have hDataZ : ¬ AlgebraicIndependent ℤ fun o : Option (Fin n) => o.elim a t :=
+  have hNotAlgIndependent : ¬ AlgebraicIndependent ℤ fun o : Option (Fin n) => o.elim a t :=
     fun h => hQ (h.extendScalars ℚ)
-  simp only [algebraicIndependent_iff_injective_aeval, injective_iff_map_eq_zero, not_forall] at hDataZ
-  obtain ⟨P, hP, hNonzero⟩ := hDataZ
-  exact ⟨P, hNonzero, hP⟩
+  simp only [algebraicIndependent_iff_injective_aeval, injective_iff_map_eq_zero, not_forall] at hNotAlgIndependent
+  obtain ⟨P, hP, hPolynomialSpec⟩ := hNotAlgIndependent
+  exact ⟨P, hPolynomialSpec, hP⟩
 
 theorem bounded_by_degree_add_coeff_sum {σ : Type} (P : MvPolynomial σ ℤ) :
     Bounded2 (P.totalDegree + ∑ a ∈ P.support, (P.coeff a).natAbs) P :=
   ⟨Nat.le_add_right _ _, (Nat.le_add_left _ _).trans Nat.lt_two_pow_self.le⟩
 
-end PointedCurveExistence
+end Duality2
 
-open PointedCurveExistence in
+open Duality2 in
 theorem exists_bounded_general_type_site (dual : SearchHeights2.DualBasisAndAlgebraicRelations) (h : CurveModelExample) (h' : ModelFormsGeneralType) :
     ∃ (M g : ℕ) (X : ImportedHeightTransferSite M), 0 < X.n ∧ M ≤ g ∧ X.Size2 g ∧ IsGeneralType2 ℚ X.K X.n := by
   obtain ⟨K, _, inst, Y, hY⟩ := h

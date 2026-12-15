@@ -31,20 +31,20 @@ structure SlopeInputs2 : Prop where
   split : SlopeSplittingStatement
 
 theorem core_inputs_of_foundational (q : FoundationalInputs) : SlopeInputs2 :=
-  have hLocal8 := q.loc
+  have hLoc := q.loc
   have hBase13 := q.base5
-  have hLocalData3 := q.local2 hLocal8
+  have hLocalData3 := q.local2 hLoc
   have hRegular15 := q.regular2
-  have hValuationExtension := q.extend hLocal8 hLocalData3 hRegular15
+  have hExtend := q.extend hLoc hLocalData3 hRegular15
   have hAux1 := q.minNormPoint
   have hLipData := q.hMaxDist hBase13 hAux1
   have hAux2_2 := q.diagonalBlocks
   have hDiag3 := q.diagonal4 hBase13 hAux2_2
   have hFibers := q.fibers
   have hInvariant11 := q.invariant hBase13 hDiag3 hFibers
-  have hTransfer20 := q.transfer8 hLocal8 hBase13 hLocalData3
-  have hTensor := q.tensor hBase13 hValuationExtension hLipData hInvariant11 hTransfer20
-  have hSplit4 := q.split hLocal8 hLocalData3 hRegular15
-  ⟨hLocal8, hBase13, hLocalData3, hTensor, hSplit4⟩
+  have hTransfer20 := q.transfer8 hLoc hBase13 hLocalData3
+  have hTensor := q.tensor hBase13 hExtend hLipData hInvariant11 hTransfer20
+  have hSplit := q.split hLoc hLocalData3 hRegular15
+  ⟨hLoc, hBase13, hLocalData3, hTensor, hSplit⟩
 
 end ProjectiveVarieties2.K

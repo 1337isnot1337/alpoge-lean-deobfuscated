@@ -75,22 +75,22 @@ private theorem exists_unimodular_reduced_pair {x y : ℂ} (hx : x ≠ 0) (hy : 
       |(((a : ℂ) * y + b * x) / (c * y + d * x)).re| ≤ 1 / 2 ∧
       0 < (((a : ℂ) * y + b * x) / (c * y + d * x)).im := by
   obtain ⟨g, hg⟩ := exists_smul_mem_fd (UpperHalfPlane.mk (y / x) hy)
-  have hDetAux4 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
+  have hDetOne11 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
     have := g.2
     rwa [Matrix.det_fin_two] at this
   have hden : (g 1 0 : ℂ) * (y / x) + g 1 1 ≠ 0 := by
     intro h0
-    have hMapAux4 := congrArg Complex.im h0
+    have hImPart2 := congrArg Complex.im h0
     simp only [Complex.add_im, Complex.mul_im, Complex.intCast_re, Complex.intCast_im, zero_mul,
-      add_zero, Complex.zero_im] at hMapAux4
+      add_zero, Complex.zero_im] at hImPart2
     have hc : g 1 0 = 0 := by
-      rcases mul_eq_zero.mp hMapAux4 with h | h
+      rcases mul_eq_zero.mp hImPart2 with h | h
       · exact_mod_cast h
       · exact absurd h hy.ne'
-    rw [hc] at h0 hDetAux4
+    rw [hc] at h0 hDetOne11
     have hd : g 1 1 = 0 := by simpa using h0
-    rw [hd] at hDetAux4
-    simp at hDetAux4
+    rw [hd] at hDetOne11
+    simp at hDetOne11
   have hNonzero : (g 1 0 : ℂ) * y + g 1 1 * x ≠ 0 := by
     have : (g 1 0 : ℂ) * y + g 1 1 * x = x * ((g 1 0 : ℂ) * (y / x) + g 1 1) := by
       field_simp
@@ -102,8 +102,8 @@ private theorem exists_unimodular_reduced_pair {x y : ℂ} (hx : x ≠ 0) (hy : 
     simp only [algebraMap_int_eq, eq_intCast, Complex.ofReal_intCast]
     rw [div_eq_div_iff hNonzero hden]
     field_simp
-  obtain ⟨hnorm, hTailBound⟩ := hg
-  refine ⟨g 0 0, g 0 1, g 1 0, g 1 1, hDetAux4, hNonzero, ?_, ?_, ?_⟩
+  obtain ⟨hnorm, hNormRel⟩ := hg
+  refine ⟨g 0 0, g 0 1, g 1 0, g 1 1, hDetOne11, hNonzero, ?_, ?_, ?_⟩
   · have hq : (g 0 0 : ℂ) * y + g 0 1 * x =
         ((g • UpperHalfPlane.mk (y / x) hy : ℍ) : ℂ) * ((g 1 0 : ℂ) * y + g 1 1 * x) := by
       rw [← key, div_mul_cancel₀ _ hNonzero]
@@ -113,7 +113,7 @@ private theorem exists_unimodular_reduced_pair {x y : ℂ} (hx : x ≠ 0) (hy : 
       nlinarith [norm_nonneg ((g • UpperHalfPlane.mk (y / x) hy : ℍ) : ℂ)]
     nlinarith [norm_nonneg ((g 1 0 : ℂ) * y + g 1 1 * x)]
   · rw [key]
-    exact hTailBound
+    exact hNormRel
   · rw [key]
     exact (g • UpperHalfPlane.mk (y / x) hy).im_pos
 
@@ -121,18 +121,18 @@ private theorem exists_reduced_basis_of_im_pos (L : PeriodPair) (ε : ℤ) (hε 
     (hy : 0 < ((ε : ℂ) * L.ω₂ / L.ω₁).im) :
     ∃ Λ : PeriodPair, IsReducedPeriodPair Λ ∧ Λ.lattice = L.lattice := by
   have hx : L.ω₁ ≠ 0 := by simpa using L.indep.ne_zero 0
-  obtain ⟨a, b, c, d, hDetAux4, hNonzero, hnorm, hTailBound, hMapAux4⟩ := exists_unimodular_reduced_pair hx hy
+  obtain ⟨a, b, c, d, hDetOne11, hNonzero, hnorm, hNormRel, hImPart2⟩ := exists_unimodular_reduced_pair hx hy
   refine ⟨⟨c * (ε * L.ω₂) + d * L.ω₁, a * (ε * L.ω₂) + b * L.ω₁,
-    linear_independent_of_ratio_im_ne_zero hNonzero hMapAux4.ne'⟩, ⟨hnorm, hTailBound⟩, ?_⟩
+    linear_independent_of_ratio_im_ne_zero hNonzero hImPart2.ne'⟩, ⟨hnorm, hNormRel⟩, ?_⟩
   have hdet' : a * ε * d - b * (c * ε) = 1 ∨ a * ε * d - b * (c * ε) = -1 := by
-    have : a * ε * d - b * (c * ε) = ε := by linear_combination ε * hDetAux4
+    have : a * ε * d - b * (c * ε) = ε := by linear_combination ε * hDetOne11
     rw [this]
     exact hε
-  have hSpan := span_pair_eq_of_det_eq_one_or_neg_one (x := L.ω₁) (y := L.ω₂) (a * ε) b (c * ε) d hdet'
+  have hBasisChange := span_pair_eq_of_det_eq_one_or_neg_one (x := L.ω₁) (y := L.ω₂) (a * ε) b (c * ε) d hdet'
   show Submodule.span ℤ {(c : ℂ) * (ε * L.ω₂) + d * L.ω₁, (a : ℂ) * (ε * L.ω₂) + b * L.ω₁} = _
   rw [show (c : ℂ) * (ε * L.ω₂) + d * L.ω₁ = ((c * ε : ℤ) : ℂ) * L.ω₂ + d * L.ω₁ by push_cast; ring,
     show (a : ℂ) * (ε * L.ω₂) + b * L.ω₁ = ((a * ε : ℤ) : ℂ) * L.ω₂ + b * L.ω₁ by push_cast; ring]
-  exact hSpan
+  exact hBasisChange
 
 private theorem tsum_congr_submodule_eq {S T : Submodule ℤ ℂ} (h : S = T) (f : ℂ → ℂ) :
     ∑' l : S, f l = ∑' l : T, f l := by
@@ -141,19 +141,19 @@ private theorem tsum_congr_submodule_eq {S T : Submodule ℤ ℂ} (h : S = T) (f
 
 theorem reduced_period_pair_exists : ReducedPeriodPairExists := by
   intro L
-  obtain ⟨Λ, hReductionBound, hM4⟩ : ∃ Λ : PeriodPair, IsReducedPeriodPair Λ ∧ Λ.lattice = L.lattice := by
+  obtain ⟨Λ, hIntBasis, hLatticeEq⟩ : ∃ Λ : PeriodPair, IsReducedPeriodPair Λ ∧ Λ.lattice = L.lattice := by
     rcases (period_ratio_im_ne_zero L).lt_or_gt with hneg | hpos
     · refine exists_reduced_basis_of_im_pos L (-1) (Or.inr rfl) ?_
       simpa [neg_div] using hneg
     · refine exists_reduced_basis_of_im_pos L 1 (Or.inl rfl) ?_
       simpa using hpos
-  refine ⟨Λ, hReductionBound, hM4, fun z => ?_, fun z => ?_, ?_, ?_⟩
-  · exact tsum_congr_submodule_eq hM4 (fun l => 1 / (z - l) ^ 2 - 1 / l ^ 2)
+  refine ⟨Λ, hIntBasis, hLatticeEq, fun z => ?_, fun z => ?_, ?_, ?_⟩
+  · exact tsum_congr_submodule_eq hLatticeEq (fun l => 1 / (z - l) ^ 2 - 1 / l ^ 2)
   · simp only [PeriodPair.derivWeierstrassP]
-    rw [tsum_congr_submodule_eq hM4 (fun l => 2 / (z - l) ^ 3)]
+    rw [tsum_congr_submodule_eq hLatticeEq (fun l => 2 / (z - l) ^ 3)]
   · simp only [PeriodPair.g₂, PeriodPair.G]
-    rw [tsum_congr_submodule_eq hM4 (fun l => (l ^ 4)⁻¹)]
+    rw [tsum_congr_submodule_eq hLatticeEq (fun l => (l ^ 4)⁻¹)]
   · simp only [PeriodPair.g₃, PeriodPair.G]
-    rw [tsum_congr_submodule_eq hM4 (fun l => (l ^ 6)⁻¹)]
+    rw [tsum_congr_submodule_eq hLatticeEq (fun l => (l ^ 6)⁻¹)]
 
 end ArithmeticResults.EllipticTorsionTheory.AnalyticTorsion

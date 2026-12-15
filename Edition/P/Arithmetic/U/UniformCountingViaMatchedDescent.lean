@@ -29,10 +29,10 @@ end ReductionStepsImplyUniform
 
 open ReductionStepsImplyUniform in
 theorem reductions_imply_uniform : ReductionStepsImplyUniform := by
-  intro hGaloisCompat hMin hExistsCoeff3 hResult2 hCount4 hMatchedGen H δ hδ d
+  intro hGaloisCompat hMin hExistsCoeff hResult hCount2 hMatchedGen H δ hδ d
   classical
-  let Control : ℕ → ℕ := fun d' => Classical.choose (H δ hδ d')
-  refine ⟨max (2 * δ + 2) ((Finset.range (d + 1)).sup Control), ?_⟩
+  let boundFn : ℕ → ℕ := fun d' => Classical.choose (H δ hδ d')
+  refine ⟨max (2 * δ + 2) ((Finset.range (d + 1)).sup boundFn), ?_⟩
   intro F _ _ hF f
   by_cases hf : f.preperiodicCountAtMost (2 * δ + 2)
   · exact preperiodicCountAtMost_mono hf (le_max_left _ _)
@@ -42,14 +42,14 @@ theorem reductions_imply_uniform : ReductionStepsImplyUniform := by
   have hg2 : ¬ g.preperiodicCountAtMost (2 * δ + 2) := fun h => hf ((hGaloisCompat F δ f g M _ hfg).1 h)
   set E := IntermediateField.adjoin ℚ {t : F | g.isPreperiodic ![t, 1]}
   have hsub : ∀ t : F, g.isPreperiodic ![t, 1] → t ∈ E := fun t ht => IntermediateField.subset_adjoin ℚ _ ht
-  obtain ⟨c, hc, hcBound⟩ := hExistsCoeff3 F E.toSubfield δ g hsub hg2
-  obtain ⟨h, hh⟩ := hResult2 F E δ g c hc hcBound
+  obtain ⟨c, hc, hCoeff⟩ := hExistsCoeff F E.toSubfield δ g hsub hg2
+  obtain ⟨h, hh⟩ := hResult F E δ g c hc hCoeff
   have hnorm : h.MatchedGenerated := hMatchedGen F δ g c h hg hc hh
   have : NumberField E := NumberField.of_intermediateField E
-  have hFinrankPos : finrank ℚ E ≤ d := hF ▸ intermediateField_finrank_le E
-  have hCount : h.preperiodicCountAtMost (Control (finrank ℚ E)) :=
+  have hFinrankLe : finrank ℚ E ≤ d := hF ▸ intermediateField_finrank_le E
+  have hCountBound : h.preperiodicCountAtMost (boundFn (finrank ℚ E)) :=
     Classical.choose_spec (H δ hδ (finrank ℚ E)) E rfl h hnorm
-  refine preperiodicCountAtMost_mono (hCount4 F E δ g h c hc hh hsub _ hCount) ?_
-  exact le_trans (Finset.le_sup (f := Control) (Finset.mem_range.2 (by omega))) (le_max_right _ _)
+  refine preperiodicCountAtMost_mono (hCount2 F E δ g h c hc hh hsub _ hCountBound) ?_
+  exact le_trans (Finset.le_sup (f := boundFn) (Finset.mem_range.2 (by omega))) (le_max_right _ _)
 
 end ArithmeticCore.UniformDegreeBound2

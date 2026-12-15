@@ -52,8 +52,7 @@ theorem weight_twelve_exponent_cases {m : Fin 2 →₀ ℕ} (h : 2 * m 0 + 3 * m
   · exact Or.inr (Or.inl (finsupp_fin_two_ext (by simp [h0]) (by simp [h1])))
   · exact Or.inr (Or.inr (finsupp_fin_two_ext (by simp [h0]) (by simp [h1])))
 
-theorem two_thirds_slice_expansion (f : BinaryPolynomial2) : edgePolynomial f (2 / 3) 4 =
-    Polynomial.C (f.coeff sixthPowerExponent) * Polynomial.X ^ 6 +
+theorem two_thirds_slice_expansion (f : BinaryPolynomial2) : edgePolynomial f (2 / 3) 4 = Polynomial.C (f.coeff sixthPowerExponent) * Polynomial.X ^ 6 +
     Polynomial.C (f.coeff cubicSquareExponent) * Polynomial.X ^ 3 + Polynomial.C (f.coeff fourthPowerExponent) := by
   classical
   have hW : ∀ m ∈ ({sixthPowerExponent, cubicSquareExponent, fourthPowerExponent} : Finset (Fin 2 →₀ ℕ)),
@@ -77,11 +76,11 @@ theorem two_thirds_slice_expansion (f : BinaryPolynomial2) : edgePolynomial f (2
     rw [MvPolynomial.mem_support_iff, not_not] at this
     simp [this]
 
-theorem cube_of_positive_double_root (hPowerLower2 finiteness_branch_of_auxiliary_results c0 : ℚ) (a : ℝ) (ha : 0 < a)
-    (hm : ((Polynomial.C hPowerLower2 * Polynomial.X ^ 6 + Polynomial.C finiteness_branch_of_auxiliary_results * Polynomial.X ^ 3 +
+theorem cube_of_positive_double_root (bCoeff cCoeff c0 : ℚ) (a : ℝ) (ha : 0 < a)
+    (hm : ((Polynomial.C bCoeff * Polynomial.X ^ 6 + Polynomial.C cCoeff * Polynomial.X ^ 3 +
       Polynomial.C c0).map (algebraMap ℚ ℝ)).rootMultiplicity a = 2) :
-    finiteness_branch_of_auxiliary_results ≠ 0 ∧ ((-2 * c0 / finiteness_branch_of_auxiliary_results : ℚ) : ℝ) = a ^ 3 := by
-  set p := (Polynomial.C hPowerLower2 * Polynomial.X ^ 6 + Polynomial.C finiteness_branch_of_auxiliary_results * Polynomial.X ^ 3 +
+    cCoeff ≠ 0 ∧ ((-2 * c0 / cCoeff : ℚ) : ℝ) = a ^ 3 := by
+  set p := (Polynomial.C bCoeff * Polynomial.X ^ 6 + Polynomial.C cCoeff * Polynomial.X ^ 3 +
       Polynomial.C c0).map (algebraMap ℚ ℝ) with hp
   have hp0 : p ≠ 0 := by
     intro h; rw [h, Polynomial.rootMultiplicity_zero] at hm; exact absurd hm (by norm_num)
@@ -93,28 +92,28 @@ theorem cube_of_positive_double_root (hPowerLower2 finiteness_branch_of_auxiliar
     Polynomial.derivative_C_mul_X_pow, Polynomial.derivative_C,
     add_zero, eq_ratCast] at he hd
   push_cast at he hd
-  have haAux6 : a ^ 2 ≠ 0 := by positivity
-  have hk : 3 * a ^ 2 * (2 * (hPowerLower2 : ℝ) * a ^ 3 + finiteness_branch_of_auxiliary_results) = 0 := by linear_combination hd
-  have hk' : 2 * (hPowerLower2 : ℝ) * a ^ 3 + finiteness_branch_of_auxiliary_results = 0 := by
+  have hASqNeZero : a ^ 2 ≠ 0 := by positivity
+  have hk : 3 * a ^ 2 * (2 * (bCoeff : ℝ) * a ^ 3 + cCoeff) = 0 := by linear_combination hd
+  have hk' : 2 * (bCoeff : ℝ) * a ^ 3 + cCoeff = 0 := by
     rcases mul_eq_zero.1 hk with h | h
     · exact absurd h (by positivity)
     · exact h
-  have hc3 : finiteness_branch_of_auxiliary_results ≠ 0 := by
+  have hc3 : cCoeff ≠ 0 := by
     intro h3
-    have hTLe : (finiteness_branch_of_auxiliary_results : ℝ) = 0 := by exact_mod_cast h3
-    have h6 : (hPowerLower2 : ℝ) = 0 := by
-      have : (hPowerLower2 : ℝ) * (2 * a ^ 3) = 0 := by linear_combination hk' - hTLe
+    have hCThreeRealEqZero : (cCoeff : ℝ) = 0 := by exact_mod_cast h3
+    have hLeadingCoeffRealEqZero : (bCoeff : ℝ) = 0 := by
+      have : (bCoeff : ℝ) * (2 * a ^ 3) = 0 := by linear_combination hk' - hCThreeRealEqZero
       rcases mul_eq_zero.1 this with h | h
       · exact h
       · exact absurd h (by positivity)
-    have h0 : (c0 : ℝ) = 0 := by linear_combination he - a ^ 6 * h6 - a ^ 3 * hTLe
+    have h0 : (c0 : ℝ) = 0 := by linear_combination he - a ^ 6 * hLeadingCoeffRealEqZero - a ^ 3 * hCThreeRealEqZero
     apply hp0
-    have hCastZero3 : hPowerLower2 = 0 := by exact_mod_cast h6
+    have hCastZero3 : bCoeff = 0 := by exact_mod_cast hLeadingCoeffRealEqZero
     have h0q : c0 = 0 := by exact_mod_cast h0
     rw [hp, hCastZero3, h3, h0q]; simp
   refine ⟨hc3, ?_⟩
-  have hC3Ne : (finiteness_branch_of_auxiliary_results : ℝ) ≠ 0 := by exact_mod_cast hc3
-  have key : -2 * (c0 : ℝ) = finiteness_branch_of_auxiliary_results * a ^ 3 := by linear_combination (-2) * he + a ^ 3 * hk'
+  have hCThreeRealNeZero : (cCoeff : ℝ) ≠ 0 := by exact_mod_cast hc3
+  have key : -2 * (c0 : ℝ) = cCoeff * a ^ 3 := by linear_combination (-2) * he + a ^ 3 * hk'
   push_cast
   rw [key]; field_simp
 
@@ -145,19 +144,19 @@ theorem second_partial_of_two_thirds_double_root : TwoThirdsDerivForm := by
     by_contra hlt
     apply (MvPolynomial.mem_support_iff.1 hm')
     rw [coeff_sub, coeff_C_mul, coeff_pderiv, cubic_square_factor_expansion, coeff_sub, coeff_monomial, coeff_monomial]
-    have hNonzero : (single 1 3 : Fin 2 →₀ ℕ) ≠ single 0 3 + single 1 1 := fun h => by
+    have hMonomialsNe : (single 1 3 : Fin 2 →₀ ℕ) ≠ single 0 3 + single 1 1 := fun h => by
       simpa using congrArg (fun n => n 0) h
-    by_cases hGrowth : 2 * m 0 + 3 * m 1 = 9
+    by_cases hmNotMem2 : 2 * m 0 + 3 * m 1 = 9
     · rcases (by omega : (m 0 = 3 ∧ m 1 = 1) ∨ (m 0 = 0 ∧ m 1 = 3)) with ⟨h0, h1⟩ | ⟨h0, h1⟩
       · have hm1 : m = single 0 3 + single 1 1 := finsupp_fin_two_ext (by simp [h0]) (by simp [h1])
         have he : single 0 3 + single 1 1 + single 1 1 = cubicSquareExponent := finsupp_fin_two_ext (by simp) (by simp)
-        rw [hm1, he, ite_eq_left rfl, ite_eq_right hNonzero]
+        rw [hm1, he, ite_eq_left rfl, ite_eq_right hMonomialsNe]
         simp only [Finsupp.add_apply, single_eq_same, single_apply]
         field_simp
         norm_num
       · have hm1 : m = single 1 3 := finsupp_fin_two_ext (by simp [h0]) (by simp [h1])
         have he : single 1 3 + single 1 1 = fourthPowerExponent := finsupp_fin_two_ext (by simp) (by simp)
-        rw [hm1, he, ite_eq_left rfl, ite_eq_right (Ne.symm hNonzero)]
+        rw [hm1, he, ite_eq_left rfl, ite_eq_right (Ne.symm hMonomialsNe)]
         simp only [single_eq_same]
         field_simp
         norm_num
@@ -167,8 +166,8 @@ theorem second_partial_of_two_thirds_double_root : TwoThirdsDerivForm := by
         have := hw _ (MvPolynomial.mem_support_iff.2 h)
         simp at this
         omega
-      have hn1 : single 0 3 + single 1 1 ≠ m := fun h => hGrowth (by subst h; simp)
-      have hn2 : single 1 3 ≠ m := fun h => hGrowth (by subst h; simp)
+      have hn1 : single 0 3 + single 1 1 ≠ m := fun h => hmNotMem2 (by subst h; simp)
+      have hn2 : single 1 3 ≠ m := fun h => hmNotMem2 (by subst h; simp)
       rw [hz, ite_eq_right hn1, ite_eq_right hn2]
       simp
   · have hsub : ∀ x y : BinaryPolynomial2, x + (y - x) = y := fun x y => by ring

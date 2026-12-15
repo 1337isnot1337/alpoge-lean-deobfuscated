@@ -88,7 +88,7 @@ noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open NumberField Module Matrix
 open ArithmeticCore.NumberFields (fieldConstant2)
-open ArithmeticCore.Roth2.Subspace2 (mixedEmbeddingCoords)
+open ArithmeticCore.Geometry3.Minkowski (mixedEmbeddingCoords)
 open Fintype (card)
 open scoped Classical
 
@@ -237,7 +237,7 @@ end
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open NumberField Module Matrix
-open ArithmeticCore.Roth2.Subspace2 (mixedEmbeddingCoords)
+open ArithmeticCore.Geometry3.Minkowski (mixedEmbeddingCoords)
 open scoped Classical
 
 section Defs

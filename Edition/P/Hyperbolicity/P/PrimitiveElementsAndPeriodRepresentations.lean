@@ -122,7 +122,7 @@ theorem exists_monic_primitive_presentation [CharZero k] {ξ : Fin n → K} (hξ
   obtain ⟨y, hy, hint⟩ :=
     (Algebra.IsAlgebraic.isAlgebraic (R := MvPolynomial (Fin n) k) α).exists_integral_multiple
   have ht : y • α = aeval ξ y * α := Algebra.smul_def y α
-  have point_count_hypotheses_is_formula : aeval ξ y ∈ IntermediateField.adjoin k (Set.range ξ) := by
+  have hEvalMem : aeval ξ y ∈ IntermediateField.adjoin k (Set.range ξ) := by
     apply IntermediateField.algebra_adjoin_le_adjoin
     rw [Algebra.adjoin_range_eq_range_aeval]
     exact ⟨y, rfl⟩
@@ -134,7 +134,7 @@ theorem exists_monic_primitive_presentation [CharZero k] {ξ : Fin n → K} (hξ
     have hmem : (aeval ξ y)⁻¹ * (y • α) ∈
         IntermediateField.adjoin (IntermediateField.adjoin k (Set.range ξ)) {y • α} :=
       mul_mem (inv_mem (IntermediateField.algebraMap_mem _
-        (⟨aeval ξ y, point_count_hypotheses_is_formula⟩ : IntermediateField.adjoin k (Set.range ξ))))
+        (⟨aeval ξ y, hEvalMem⟩ : IntermediateField.adjoin k (Set.range ξ))))
         (IntermediateField.mem_adjoin_simple_self _ _)
     rwa [hαt] at hmem
   have : Module.IsTorsionFree (MvPolynomial (Fin n) k) K :=
@@ -154,23 +154,23 @@ theorem exists_common_period_representation : ExistsPeriodRepresentationWithDeno
   classical
   obtain ⟨Y⟩ := hY
   have : CharZero k := (algebraMap k ℂ).charZero
-  obtain ⟨t, P, hPm, hPdeg, hdvd, hRatioBound⟩ := exists_monic_primitive_presentation hξ Y
+  obtain ⟨t, P, hPMonic, hPdeg, hdvd, hPRoot⟩ := exists_monic_primitive_presentation hξ Y
   have := Fintype.ofFinite ι
   have hP' : evalPolynomialAtParams ξ t (Polynomial.derivative P) ≠ 0 := by
     intro h0
     have hd := (hdvd _).1 h0
-    have hNonzero : Polynomial.derivative P ≠ 0 := fun h => by
+    have hDerivNe : Polynomial.derivative P ≠ 0 := fun h => by
       have := Polynomial.derivative_eq_zero.1 h
       omega
-    have h1 := Polynomial.natDegree_le_of_dvd hd hNonzero
+    have h1 := Polynomial.natDegree_le_of_dvd hd hDerivNe
     have h2 := Polynomial.natDegree_derivative_lt (p := P) (by omega)
     omega
-  obtain ⟨S₀, h₀, hh₀, e₀⟩ := hRatioBound (evalPolynomialAtParams ξ t (Polynomial.derivative P))⁻¹
+  obtain ⟨S₀, h₀, hh₀, e₀⟩ := hPRoot (evalPolynomialAtParams ξ t (Polynomial.derivative P))⁻¹
   obtain ⟨Q, hQ⟩ := (hdvd (S₀ * Polynomial.derivative P - Polynomial.C h₀)).1 (by
     rw [fraction_value_sub, fraction_value_mul, fractionValue_C, ← e₀]
     field_simp
     ring)
-  choose S h hh e using fun i => hRatioBound (u i)
+  choose S h hh e using fun i => hPRoot (u i)
   set Δ := h₀ * ∏ i, h i with hDeltaDef2
   have hΔ : Δ ≠ 0 := mul_ne_zero hh₀ (Finset.prod_ne_zero_iff.2 fun i _ => hh i)
   set a := -(Q * Polynomial.C (∏ i, h i))
@@ -183,14 +183,14 @@ theorem exists_common_period_representation : ExistsPeriodRepresentationWithDeno
   let Z : PeriodRepresentation n :=
     { eqn := complexifyPolynomial P
       additional_joint_input_proof := MvPolynomial.map (algebraMap k ℂ) Δ
-      monic := hPm.map _
-      degree_pos := by rw [complexifyPolynomial, hPm.natDegree_map]; exact hPdeg
+      monic := hPMonic.map _
+      degree_pos := by rw [complexifyPolynomial, hPMonic.natDegree_map]; exact hPdeg
       hDisc7 := fun h0 => hΔ (inj (by rw [h0, map_zero]))
       hBezout4 := ⟨a.map (MvPolynomial.map (algebraMap k ℂ)),
         b.map (MvPolynomial.map (algebraMap k ℂ)), by
           rw [complexifyPolynomial, Polynomial.derivative_map, ← Polynomial.map_mul, ← Polynomial.map_mul,
             ← Polynomial.map_add, hBezout, Polynomial.map_C]⟩ }
-  refine ⟨t, Δ, Z, ⟨rfl, ⟨P, rfl, ⟨_, _, hBezout⟩, hdvd⟩, hRatioBound⟩, fun i => ?_⟩
+  refine ⟨t, Δ, Z, ⟨rfl, ⟨P, rfl, ⟨_, _, hBezout⟩, hdvd⟩, hPRoot⟩, fun i => ?_⟩
   refine ⟨Polynomial.C (h₀ * ∏ j ∈ Finset.univ.erase i, h j) * S i, ?_⟩
   rw [fraction_value_mul, fractionValue_C, ← e i, hDeltaDef2,
     ← Finset.mul_prod_erase Finset.univ h (Finset.mem_univ i)]

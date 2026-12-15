@@ -30,43 +30,43 @@ theorem bound (hE : LocalPoleEquationProperties) {M : ImportedModel} (Γ : Relat
 theorem le (hD : LocalFinrankBound) {M : ImportedModel} (Γ : RelativeHeightBounds M) (ψ : M.K) (Z : LocalGermData Γ ψ)
     (hψ : Transcendental M.F ψ) :
     ∑ Q ∈ Z.S, valuationQuotientDimension M.residueField4 Q (Γ.ρ (Z.t Q)) ≤ finrank M.F⟮ψ⟯ M.K := by
-  have hOver : ∀ Q ∈ Z.S, Over M.residueField4 Q := Z.divisor.1
+  have hOverS : ∀ Q ∈ Z.S, Over M.residueField4 Q := Z.divisor.1
   have h := hD M Z.S (fun _ => Γ) (fun Q => Q.1) (fun Q => Z.A Q.1) ψ
-    (fun Q => (Z.germ Q.1 (hOver Q.1 Q.2)).1) ?_ hψ (fun Q => Z.t Q.1)
-    (fun Q => (Z.germ Q.1 (hOver Q.1 Q.2)).2)
+    (fun Q => (Z.germ Q.1 (hOverS Q.1 Q.2)).1) ?_ hψ (fun Q => Z.t Q.1)
+    (fun Q => (Z.germ Q.1 (hOverS Q.1 Q.2)).2)
   · rwa [Finset.sum_coe_sort Z.S (fun Q => valuationQuotientDimension M.residueField4 Q (Γ.ρ (Z.t Q)))] at h
   · intro Q Q' h
     apply Subtype.ext
-    have hQ := (Z.germ Q.1 (hOver Q.1 Q.2)).1.image
-    have hQ' := (Z.germ Q'.1 (hOver Q'.1 Q'.2)).1.image
+    have hQ := (Z.germ Q.1 (hOverS Q.1 Q.2)).1.image
+    have hQ' := (Z.germ Q'.1 (hOverS Q'.1 Q'.2)).1.image
     have h' : Z.A Q.1 = Z.A Q'.1 := h
     rw [h'] at hQ
     exact SetLike.coe_injective (hQ.symm.trans hQ')
 
-theorem finrank_le_sum_reduction_degrees (hRootAux7 : FieldArithmeticInputs) (hPairs : SeparatingDifferentialBasis) (hG : RiemannRochUpperBound) (hP : PoleSpaceDegreeBounds)
-    (hRepr2 : ModelValuationProperties) (hE : LocalPoleEquationProperties) (hExistence : ReductionPreservesDimension) {M : ImportedModel} (Γ : RelativeHeightBounds M) (ψ : M.K)
+theorem finrank_le_sum_reduction_degrees (hRootAux7 : FieldArithmeticInputs) (hShift32 : SeparatingDifferentialBasis) (hG : RiemannRochUpperBound) (hP : PoleSpaceDegreeBounds)
+    (hModel30 : ModelValuationProperties) (hE : LocalPoleEquationProperties) (hExistence : ReductionPreservesDimension) {M : ImportedModel} (Γ : RelativeHeightBounds M) (ψ : M.K)
     (Z : LocalGermData Γ ψ) (hψ : Transcendental M.F ψ) :
     finrank M.F⟮ψ⟯ M.K ≤ ∑ Q ∈ Z.S, valuationQuotientDimension M.residueField4 Q (Γ.ρ (Z.t Q)) := by
-  have hBase4 : IsOneVariableFunctionField M.F M.K := M.function.1
-  have hfin : FiniteDimensional M.F⟮ψ⟯ M.K := (hPairs M.F M.K hBase4).1 ψ hψ
+  have hFunctionField : IsOneVariableFunctionField M.F M.K := M.function.1
+  have hfin : FiniteDimensional M.F⟮ψ⟯ M.K := (hShift32 M.F M.K hFunctionField).1 ψ hψ
   obtain ⟨c, hc⟩ := hRootAux7.slope M.F M.K ψ hψ hfin
-  obtain ⟨c', hc'⟩ := hG M.residueField4 Γ.L (hRepr2 M Γ).2.1
+  obtain ⟨c', hc'⟩ := hG M.residueField4 Γ.L (hModel30 M Γ).2.1
   have key : ∀ m : ℕ, (m * finrank M.F⟮ψ⟯ M.K : ℤ) - c ≤
       c' + m * ∑ Q ∈ Z.S, valuationQuotientDimension M.residueField4 Q (Γ.ρ (Z.t Q)) := by
     intro m
-    have hfd : FiniteDimensional M.F (polePowerSpace M.F ψ m) := (hP M.F M.K hBase4 ψ m hψ).1
-    obtain ⟨E', hExtension15, hExtensionBound2⟩ := hExistence M Γ (polePowerSpace M.F ψ m) hfd
+    have hfd : FiniteDimensional M.F (polePowerSpace M.F ψ m) := (hP M.F M.K hFunctionField ψ m hψ).1
+    obtain ⟨E', hEPrimeSub, hEPrimeBound⟩ := hExistence M Γ (polePowerSpace M.F ψ m) hfd
     obtain ⟨hDivisorBound, hsle⟩ := hc' (fun Q => Γ.ρ (Z.t Q)) Z.S m Z.divisor
     have hle : E' ≤ weightedPoleSpace M.residueField4 (fun Q => Γ.ρ (Z.t Q)) m := by
       intro y hy
       have hy' : y ∈ (E' : Set Γ.L) := hy
-      rw [hExtension15] at hy'
+      rw [hEPrimeSub] at hy'
       obtain ⟨f, hf, rfl⟩ := hy'
       exact bound hE Γ ψ Z hψ m f hf
     have h1 := Submodule.finrank_mono hle
     have h3 : (finrank M.F (polePowerSpace M.F ψ m) : ℤ) ≤
         c' + m * ∑ Q ∈ Z.S, valuationQuotientDimension M.residueField4 Q (Γ.ρ (Z.t Q)) := by
-      exact_mod_cast hExtensionBound2 ▸ h1.trans hsle
+      exact_mod_cast hEPrimeBound ▸ h1.trans hsle
     have h2 := (abs_le.mp (hc m)).1
     linarith
   by_contra hlt
@@ -83,9 +83,9 @@ theorem finrank_le_sum_reduction_degrees (hRootAux7 : FieldArithmeticInputs) (hP
 end reduced_pole_divisor_degree
 
 theorem reduced_pole_divisor_degree : ReducedBoundsOfDimensionPreservation := by
-  intro hRootAux7 hPairs hG hP hRepr2 hE hD hExistence M Γ ψ Z hψ
+  intro hRootAux7 hShift32 hG hP hModel30 hE hD hExistence M Γ ψ Z hψ
   exact ⟨le_antisymm (reduced_pole_divisor_degree.le hD Γ ψ Z hψ)
-      (reduced_pole_divisor_degree.finrank_le_sum_reduction_degrees hRootAux7 hPairs hG hP hRepr2 hE hExistence Γ ψ Z hψ),
+      (reduced_pole_divisor_degree.finrank_le_sum_reduction_degrees hRootAux7 hShift32 hG hP hModel30 hE hExistence Γ ψ Z hψ),
     fun m f hf => reduced_pole_divisor_degree.bound hE Γ ψ Z hψ m f hf⟩
 
 end ArithmeticCore.SmoothCurveData

@@ -58,11 +58,11 @@ theorem map_inv_entry_eq_of_entries (h : ∀ i j, e (A i j) = algebraMap R L (M 
       rw [← map_mul, Ring.inverse_mul_cancel _ hM, map_one]
     exact (hM.map (algebraMap R L)).mul_left_inj.mp (h1.trans h2.symm)
   have hadj : e (A.adjugate i j) = algebraMap R L (M.adjugate i j) := by
-    have hMapEq12 : e.mapMatrix A = (algebraMap R L).mapMatrix M := by
+    have hMapMatrix : e.mapMatrix A = (algebraMap R L).mapMatrix M := by
       ext k l
       exact h k l
     have := congrArg (fun N : Matrix m m L => N i j)
-      ((RingHom.map_adjugate e A).trans ((congrArg Matrix.adjugate hMapEq12).trans
+      ((RingHom.map_adjugate e A).trans ((congrArg Matrix.adjugate hMapMatrix).trans
         (RingHom.map_adjugate (algebraMap R L) M).symm))
     simpa using this
   rw [Matrix.inv_def, Matrix.inv_def, Matrix.smul_apply, Matrix.smul_apply, smul_eq_mul,

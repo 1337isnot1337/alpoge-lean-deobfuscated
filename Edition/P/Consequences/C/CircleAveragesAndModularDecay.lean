@@ -66,9 +66,9 @@ theorem im_lower_unipotent_smul (M : ℕ) (τ : ℍ) :
   ring
 
 theorem log_norm_bound_near_cusp {M e : ℕ} {Y S K : ℝ} {G : ℂ → ℂ} (hM : 1 ≤ M) (hY : 0 < Y)
-    (hYComparison : Y ≤ 1 / (4 * (M : ℝ) ^ 2)) (hK : 1 ≤ K) (hSPos : 0 < S)
+    (hYLe7 : Y ≤ 1 / (4 * (M : ℝ) ^ 2)) (hK : 1 ≤ K) (hSPos : 0 < S)
     (hmax : ∀ w : ℂ, ‖w‖ ≤ exp (-2 * π * Y) → ‖G w‖ ≤ S / exp (-2 * π * Y) ^ e)
-    {τ : ℍ} (hτ : τ.im = Y) (hAlong : |M * τ.re + 1| ≤ M * Y)
+    {τ : ℍ} (hτ : τ.im = Y) (hReBound3 : |M * τ.re + 1| ≤ M * Y)
     (hdom : ‖Function.Periodic.qParam 1 τ ^ e * G (Function.Periodic.qParam 1 τ)‖ ≤
         K * ‖Function.Periodic.qParam 1 (lowerUnipotent3 M • τ : ℍ) ^ e *
           G (Function.Periodic.qParam 1 (lowerUnipotent3 M • τ : ℍ))‖)
@@ -82,16 +82,16 @@ theorem log_norm_bound_near_cusp {M e : ℕ} {Y S K : ℝ} {G : ℂ → ℂ} (hM
   have hMr : (1 : ℝ) ≤ M := by exact_mod_cast hM
   have hq : ‖q‖ = r := by simp [q, Function.Periodic.norm_qParam, hτ, hr]
   have hden : (M * τ.re + 1) ^ 2 + (M * τ.im) ^ 2 ≤ 2 * (M : ℝ) ^ 2 * Y ^ 2 := by
-    have := sq_le_sq' (abs_le.1 hAlong).1 (abs_le.1 hAlong).2
+    have := sq_le_sq' (abs_le.1 hReBound3).1 (abs_le.1 hReBound3).2
     rw [hτ]; nlinarith
-  have hdPos : 0 < (M * τ.re + 1) ^ 2 + (M * τ.im) ^ 2 := by rw [hτ]; positivity
-  have hMapAux4 : π / ((M : ℝ) ^ 2 * Y) ≤ 2 * π * (lowerUnipotent3 M • τ).im := by
+  have hDenomPos : 0 < (M * τ.re + 1) ^ 2 + (M * τ.im) ^ 2 := by rw [hτ]; positivity
+  have hImRel : π / ((M : ℝ) ^ 2 * Y) ≤ 2 * π * (lowerUnipotent3 M • τ).im := by
     rw [im_lower_unipotent_smul, hτ, div_le_iff₀ (by positivity)]
-    rw [hτ] at hden hdPos
-    rw [← mul_div_assoc, div_mul_eq_mul_div, le_div_iff₀ hdPos]
+    rw [hτ] at hden hDenomPos
+    rw [← mul_div_assoc, div_mul_eq_mul_div, le_div_iff₀ hDenomPos]
     have := pi_pos
     nlinarith [mul_le_mul_of_nonneg_left hden (by positivity : (0 : ℝ) ≤ π)]
-  have hqPrimeBound2 : ‖q'‖ ≤ exp (-π / ((M : ℝ) ^ 2 * Y)) := by
+  have hQNormLe : ‖q'‖ ≤ exp (-π / ((M : ℝ) ^ 2 * Y)) := by
     simp only [q', Function.Periodic.norm_qParam, div_one, coe_im]
     apply exp_le_exp.2
     rw [neg_div]
@@ -100,75 +100,75 @@ theorem log_norm_bound_near_cusp {M e : ℕ} {Y S K : ℝ} {G : ℂ → ℂ} (hM
     rw [hr]
     apply exp_le_exp.2
     have h4 : 4 * (M : ℝ) ^ 2 * Y ≤ 1 := by
-      rw [le_div_iff₀ (by positivity)] at hYComparison; linarith
+      rw [le_div_iff₀ (by positivity)] at hYLe7; linarith
     have h5 : 2 * π * Y ≤ π / ((M : ℝ) ^ 2 * Y) := by
       rw [le_div_iff₀ (by positivity)]
       have := pi_pos
-      have hYBound : Y ≤ 1 := by nlinarith
-      have h6 : 2 * (M : ℝ) ^ 2 * Y * Y ≤ 1 := by
-        nlinarith [mul_le_mul_of_nonneg_left hYBound (by positivity : (0 : ℝ) ≤ (M : ℝ) ^ 2 * Y)]
-      nlinarith [mul_le_mul_of_nonneg_left h6 (by positivity : (0 : ℝ) ≤ π)]
+      have hYLeOne : Y ≤ 1 := by nlinarith
+      have hYSqLe : 2 * (M : ℝ) ^ 2 * Y * Y ≤ 1 := by
+        nlinarith [mul_le_mul_of_nonneg_left hYLeOne (by positivity : (0 : ℝ) ≤ (M : ℝ) ^ 2 * Y)]
+      nlinarith [mul_le_mul_of_nonneg_left hYSqLe (by positivity : (0 : ℝ) ≤ π)]
     rw [neg_div]
     linarith
-  have hGqBound : ‖G q'‖ ≤ S / r ^ e := hmax q' (hqPrimeBound2.trans hρr)
+  have hGqBound : ‖G q'‖ ≤ S / r ^ e := hmax q' (hQNormLe.trans hρr)
   have hrPos : 0 < r := exp_pos _
-  have hQParam : 0 < ‖G q‖ := norm_pos_iff.2 hNonzero
+  have hGNormPos : 0 < ‖G q‖ := norm_pos_iff.2 hNonzero
   have key : ‖G q‖ ≤ K * (exp (-π / ((M : ℝ) ^ 2 * Y)) ^ e * S / r ^ e) / r ^ e := by
     rw [norm_mul, norm_mul, norm_pow, norm_pow, hq] at hdom
     have h1 : ‖q'‖ ^ e * ‖G q'‖ ≤ exp (-π / ((M : ℝ) ^ 2 * Y)) ^ e * (S / r ^ e) :=
-      mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) hqPrimeBound2 e) hGqBound (norm_nonneg _) (by positivity)
+      mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) hQNormLe e) hGqBound (norm_nonneg _) (by positivity)
     have h2 := (hdom.trans (mul_le_mul_of_nonneg_left h1 (by linarith)))
     rw [le_div_iff₀ (pow_pos hrPos e)]
     calc ‖G q‖ * r ^ e = r ^ e * ‖G q‖ := mul_comm _ _
       _ ≤ _ := h2
       _ = _ := by ring
-  have hlog := Real.log_le_log hQParam key
+  have hLogLe := Real.log_le_log hGNormPos key
   rw [Real.log_div (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
     Real.log_div (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
-    Real.log_pow, Real.log_pow, Real.log_exp, hr, Real.log_exp] at hlog
+    Real.log_pow, Real.log_pow, Real.log_exp, hr, Real.log_exp] at hLogLe
   have : (e : ℝ) * (-π / ((M : ℝ) ^ 2 * Y)) = -(π * e / ((M : ℝ) ^ 2 * Y)) := by ring
   linarith
 
 end CircleBoundOfModularDomination
 
 theorem circle_bound_of_modular_domination : CircleBoundOfModularDomination := by
-  intro M e Y S K G hM hY hYComparison hK hG hGNonneg hS hdom
+  intro M e Y S K G hM hY hYLe7 hK hG hG0Bound hS hdom
   set r := exp (-2 * π * Y) with hr
   have hrPos : 0 < r := exp_pos _
   have hmax : ∀ w : ℂ, ‖w‖ ≤ r → ‖G w‖ ≤ S / r ^ e := fun w hw => CircleBoundOfModularDomination.norm_le_of_pow_mul_bound hrPos hG hS hw
   have hSPos : 0 < S := by
-    have h := hGNonneg.trans (hmax 0 (by simp [hrPos.le]))
+    have h := hG0Bound.trans (hmax 0 (by simp [hrPos.le]))
     rw [le_div_iff₀ (pow_pos hrPos e), one_mul] at h
     exact lt_of_lt_of_le (pow_pos hrPos e) h
   have hMPos : (0 : ℝ) < M := by exact_mod_cast hM
-  have hGZeroNe2 : G 0 ≠ 0 := norm_pos_iff.1 (by linarith)
+  have hG0Ne : G 0 ≠ 0 := norm_pos_iff.1 (by linarith)
   set firstArcBound := Real.log K + Real.log S + 4 * π * e * Y - π * e / ((M : ℝ) ^ 2 * Y) with hFirstArcBound
   set secondArcBound := Real.log S + 2 * π * e * Y with hBRegular
   set φ : ℝ → ℝ := fun θ => Real.log ‖G (circleMap 0 r θ)‖ with hφ
   have hper : Function.Periodic φ (2 * π) := fun θ => by simp only [φ, periodic_circleMap 0 r θ]
-  have hSphereBound : Metric.sphere (0 : ℂ) |r| ⊆ Metric.closedBall 0 r := by
+  have hSphereSub : Metric.sphere (0 : ℂ) |r| ⊆ Metric.closedBall 0 r := by
     rw [abs_of_pos hrPos]; exact Metric.sphere_subset_closedBall
-  have hIntegralAux3 : IntervalIntegrable φ MeasureTheory.volume 0 (2 * π) :=
-    MeromorphicOn.circleIntegrable_log_norm (hG.mono hSphereBound).meromorphicOn
+  have hIntegrable : IntervalIntegrable φ MeasureTheory.volume 0 (2 * π) :=
+    MeromorphicOn.circleIntegrable_log_norm (hG.mono hSphereSub).meromorphicOn
   have hint : ∀ a b, IntervalIntegrable φ MeasureTheory.volume a b :=
-    hper.intervalIntegrable₀ two_pi_pos.ne' hIntegralAux3
+    hper.intervalIntegrable₀ two_pi_pos.ne' hIntegrable
   have hae : ∀ᵐ θ, G (circleMap 0 r θ) ≠ 0 := by
     have h1 : G ⁻¹' {0}ᶜ ∈ Filter.codiscreteWithin (Metric.closedBall (0 : ℂ) r) :=
-      hG.preimage_zero_mem_codiscreteWithin hGZeroNe2 (by simp [hrPos.le]) (Metric.isConnected_closedBall hrPos.le)
-    have h3 := circleMap_preimage_codiscrete hrPos.ne' (Filter.codiscreteWithin_mono hSphereBound h1)
+      hG.preimage_zero_mem_codiscreteWithin hG0Ne (by simp [hrPos.le]) (Metric.isConnected_closedBall hrPos.le)
+    have h3 := circleMap_preimage_codiscrete hrPos.ne' (Filter.codiscreteWithin_mono hSphereSub h1)
     have h4 := ae_restrict_le_codiscreteWithin (μ := MeasureTheory.volume)
       MeasurableSet.univ h3
     rw [MeasureTheory.Measure.restrict_univ] at h4
     exact h4
 
   set a := 2 * π * (-1 / (M : ℝ) - Y) with ha
-  have hIntBound2 : 4 * π * Y ≤ 2 * π := by
+  have hPiYLe : 4 * π * Y ≤ 2 * π := by
     have h4 : 4 * (M : ℝ) ^ 2 * Y ≤ 1 := by
-      rw [le_div_iff₀ (by positivity)] at hYComparison; linarith
+      rw [le_div_iff₀ (by positivity)] at hYLe7; linarith
     have hM1 : (1 : ℝ) ≤ (M : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast hM)
-    have hYBound11 : 4 * Y ≤ 1 := by nlinarith [mul_le_mul_of_nonneg_left hM1 (by positivity : (0 : ℝ) ≤ 4 * Y)]
-    nlinarith [pi_pos, mul_le_mul_of_nonneg_left hYBound11 pi_pos.le]
-  have hCircleAverage : circleAverage (fun z => Real.log ‖G z‖) 0 r =
+    have hFourYLe : 4 * Y ≤ 1 := by nlinarith [mul_le_mul_of_nonneg_left hM1 (by positivity : (0 : ℝ) ≤ 4 * Y)]
+    nlinarith [pi_pos, mul_le_mul_of_nonneg_left hFourYLe pi_pos.le]
+  have hCircleAvg : circleAverage (fun z => Real.log ‖G z‖) 0 r =
       (2 * π)⁻¹ * ((∫ θ in a..a + 4 * π * Y, φ θ) + ∫ θ in a + 4 * π * Y..a + 2 * π, φ θ) := by
     rw [circleAverage_def, smul_eq_mul,
       intervalIntegral.integral_add_adjacent_intervals (hint _ _) (hint _ _)]
@@ -182,25 +182,24 @@ theorem circle_bound_of_modular_domination : CircleBoundOfModularDomination := b
     · simpa [intervalIntegral.integral_const] using h
     filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Icc,
       MeasureTheory.ae_restrict_of_ae hae] with θ hθ hNonzero
-    have hqPos2 := CircleBoundOfModularDomination.circle_map_eq_q_param Y θ
+    have hBound := CircleBoundOfModularDomination.circle_map_eq_q_param Y θ
     set x := θ / (2 * π) with hx
-    have hImPos3 : 0 < ((x : ℂ) + Y * Complex.I).im := by simp [hY]
-    set τ : ℍ := ⟨_, hImPos3⟩
-    have hq : circleMap 0 r θ = Function.Periodic.qParam 1 (τ : ℂ) := hqPos2
-    have hTailBound : τ.re = x := by simp [τ, UpperHalfPlane.re]
-    have hMapAux4 : τ.im = Y := by simp [τ, UpperHalfPlane.im]
+    have hImPos : 0 < ((x : ℂ) + Y * Complex.I).im := by simp [hY]
+    set τ : ℍ := ⟨_, hImPos⟩
+    have hq : circleMap 0 r θ = Function.Periodic.qParam 1 (τ : ℂ) := hBound
+    have hReEq : τ.re = x := by simp [τ, UpperHalfPlane.re]
+    have hImRel : τ.im = Y := by simp [τ, UpperHalfPlane.im]
     have hx1 : -1 / (M : ℝ) - Y ≤ x := by
       rw [hx, le_div_iff₀ two_pi_pos]; linarith [hθ.1]
     have hx2 : x ≤ -1 / (M : ℝ) + Y := by
       rw [hx, div_le_iff₀ two_pi_pos]; linarith [hθ.2]
-    have hMCancel : (M : ℝ) * (-1 / (M : ℝ)) = -1 := by field_simp
-    have hAlong : |(M : ℝ) * τ.re + 1| ≤ M * Y := by
-      rw [hTailBound, abs_le]
+    have hMulInv : (M : ℝ) * (-1 / (M : ℝ)) = -1 := by field_simp
+    have hReBound3 : |(M : ℝ) * τ.re + 1| ≤ M * Y := by
+      rw [hReEq, abs_le]
       constructor
       · nlinarith [mul_le_mul_of_nonneg_left hx1 hMPos.le]
       · nlinarith [mul_le_mul_of_nonneg_left hx2 hMPos.le]
-    have := CircleBoundOfModularDomination.log_norm_bound_near_cusp hM hY hYComparison hK hSPos hmax hMapAux4 hAlong
-        (hdom τ hMapAux4 hAlong) (hq ▸ hNonzero)
+    have := CircleBoundOfModularDomination.log_norm_bound_near_cusp hM hY hYLe7 hK hSPos hmax hImRel hReBound3 (hdom τ hImRel hReBound3) (hq ▸ hNonzero)
     simp only [φ]
     rw [hq]
     exact this
@@ -215,15 +214,15 @@ theorem circle_bound_of_modular_domination : CircleBoundOfModularDomination := b
     rw [Real.log_div hSPos.ne' (pow_pos hrPos e).ne', Real.log_pow, hr, Real.log_exp] at h1
     simp only [φ, secondArcBound]
     linarith
-  have hIndexJ := (Real.log_nonneg hGNonneg).trans (CircleBoundOfModularDomination.log_norm_zero_le_circle_average hrPos hG hGZeroNe2)
-  rw [hCircleAverage] at hIndexJ
+  have hLogNonneg := (Real.log_nonneg hG0Bound).trans (CircleBoundOfModularDomination.log_norm_zero_le_circle_average hrPos hG hG0Ne)
+  rw [hCircleAvg] at hLogNonneg
   have hsum : 0 ≤ 2 * Y * firstArcBound + (1 - 2 * Y) * secondArcBound := by
     have h2 : (2 * π)⁻¹ * (4 * π * Y * firstArcBound + (2 * π - 4 * π * Y) * secondArcBound) =
         2 * Y * firstArcBound + (1 - 2 * Y) * secondArcBound := by
       field_simp
       ring
     rw [← h2]
-    refine hIndexJ.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
+    refine hLogNonneg.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
     linarith
   have h1 : Y * (π * e / ((M : ℝ) ^ 2 * Y)) = π * e / (M : ℝ) ^ 2 := by field_simp
   simp only [firstArcBound, secondArcBound] at hsum

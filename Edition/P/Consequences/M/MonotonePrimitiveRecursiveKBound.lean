@@ -28,12 +28,12 @@ theorem k_lt_combinedKBound {K : ℕ → ℕ → ℕ → ℕ} (hK : HomogeneousR
   rw [not_lt] at hk
   have hH := progression_endpoint_sq_lt_cube hK h (le_trans (le_max_left _ _) hk)
   obtain ⟨hn, hd, hnd, hl, hy⟩ := h
-  rcases Nat.lt_or_ge l 3 with hLogBound9 | hLogBound9
+  rcases Nat.lt_or_ge l 3 with hLCmp | hLCmp
   · obtain rfl : l = 2 := by omega
     have h2 := length_lt_bound_of_square_progression        hn hd hnd hy hH
     have : squareProgressionLengthBound ≤          k := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hk
     omega
-  · have h3 := k_lt_64_of_last_term_sq_lt_cube ⟨hn, hd, hnd, hl, hy⟩ hLogBound9 hH
+  · have h3 := k_lt_64_of_last_term_sq_lt_cube ⟨hn, hd, hnd, hl, hy⟩ hLCmp hH
     have : 64 ≤ k := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hk
     omega
 

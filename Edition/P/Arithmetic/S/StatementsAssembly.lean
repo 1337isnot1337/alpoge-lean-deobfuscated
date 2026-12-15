@@ -1,0 +1,36 @@
+/- Reading edition
+Assembles all intermediate steps into the final result that ground relations and a local
+ring give weight normalization with restriction, and cofinite imported models give
+submultiplicative weight norms.
+-/
+
+import P.Arithmetic.W.WeightNormalizationAssembly
+import P.Arithmetic.E.EventualOrthonormalProof
+import P.Arithmetic.G.GenericUnitStepProof
+import P.Arithmetic.H.HatNormConclusionStepProof
+import P.Arithmetic.I.InterpolationDataAssembly
+import P.Arithmetic.G.GaussSupStepProof
+import P.Arithmetic.T.TowerHeightBoundProofPart2
+import P.Arithmetic.I.InterpolationStepProof
+import P.Arithmetic.F.FrameAutomorphismStepProof
+import P.Arithmetic.S.SectionFamilyFormsProof
+import P.Arithmetic.G.GaugeFromMassProof
+import P.Arithmetic.G.GeneratorTwistStepProof
+import P.Arithmetic.G.GluedDimensionStepProof
+import P.Arithmetic.F.FixedOrthonormalStepProof
+import P.Arithmetic.H.HatNormStepProof
+import P.Arithmetic.G.GluedConsequenceStepProof
+import P.Arithmetic.S.SubmultiplicativeStepProof
+import P.Arithmetic.B.BaseChangeStepProof
+import P.Arithmetic.S.SpecializationStepProof
+import P.Arithmetic.R.ReductionLandsStepProof
+import P.Arithmetic.C.ConjugateFrameExistence
+import P.Arithmetic.W.WronskianCriterionProof
+
+namespace ArithmeticCore.ValuedFunctionFields.Statements3
+
+theorem done : GlobalGeometryInputs → LocalModelInputs → MainInputs2 ∧ (ImportedModelsCofinite → MainResults) :=
+  weight_normalization_and_main_reduction regularity_of_twisted_sections glued_dimension_step_holds glued_consequence_step_holds submodule_bound_of_filling base_change_step_holds2 field_system_lifting_of_ground_relation generator_twist_step_holds gauss_sup_step_holds reduction_lands_step_holds reduction_of_ground_and_scale_chain interpolation_data frame_automorphism_step_holds
+    quantitative_matrix_descent_reduction derivation_independence_of_constants generic_unit_step_holds eventual_orthonormal submultiplicative_weights csinf_eq_of_is_least_basis_bound fixed_orthonormal_step_holds hat_norm_bound hat_norm_conclusion_step_holds
+
+end ArithmeticCore.ValuedFunctionFields.Statements3

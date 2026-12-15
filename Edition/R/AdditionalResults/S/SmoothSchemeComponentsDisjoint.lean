@@ -20,11 +20,11 @@ def SmoothComponentsDisjoint : Prop :=
       C₁ ≠ C₂ → Disjoint C₁ C₂
 
 theorem smooth_components_disjoint : SmoothComponentsDisjoint.{u} := by
-  intro k _ X p hp C₁ h₁ C₂ h₂ hNonzero
+  intro k _ X p hp C₁ h₁ C₂ h₂ hEqDim
   have : AlgebraicGeometry.Smooth p := hp
   rw [Set.disjoint_left]
   intro x hx₁ hx₂
-  exact hNonzero
+  exact hEqDim
     (components_eq_of_common_point X
       (fun y => domain_stalk_of_smooth_over_field p y) h₁ h₂ hx₁ hx₂)
 

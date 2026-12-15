@@ -27,7 +27,7 @@ def JointlyDetectsZero {Ω : Type*} {S : Ω → Type} [∀ o, CommRing (S o)] (f
 
 def coeffRange (q : R[X]) : Set R := Set.range q.coeff
 
-def bivariateCoeffSet (q : R[X][Y]) : Set R := Set.range fun ij : ℕ × ℕ => (q.coeff ij.2).coeff ij.1
+def bivariateCoeffSet (q : R[X][Y]) : Set R := Set.range fun indexPair : ℕ × ℕ => (q.coeff indexPair.2).coeff indexPair.1
 
 theorem MonicOfDegree.monic3 {n : ℕ} {q : R[X]} (h : MonicOfDegree n q) : q.Monic := by
   exact monic_of_natDegree_le_of_coeff_eq_one n h.2 h.1

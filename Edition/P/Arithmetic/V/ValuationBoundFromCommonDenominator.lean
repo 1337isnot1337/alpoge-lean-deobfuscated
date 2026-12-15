@@ -40,53 +40,52 @@ theorem valuation_le_one_of_is_integral14 (w : pairConsistencyIndicator L) {x : 
   rw [show x = algebraMap (𝓞 L) L ⟨x, hx⟩ from rfl]
   exact w.valuation_le_one _
 
-theorem order_bound_of_integral_inverse_pair {w : pairConsistencyIndicator L} {q : ℕ} {v : ℤ} {y y' : L} (hw :
-    Over w q) (hWitness : v ≠ 0)
+theorem order_bound_of_integral_inverse_pair {w : pairConsistencyIndicator L} {q : ℕ} {v : ℤ} {y y' : L} (hw : Over w q) (hWitness : v ≠ 0)
     (hyy' : y * y' = 1) (hy : IsIntegral ℤ ((v : L) * y)) (hy' : IsIntegral ℤ ((v : L) * y')) :
     0 < ord2 w (q : L) ∧ |ord2 w y| ≤ (padicValInt q v : ℤ) * ord2 w (q : L) := by
   haveI : Fact q.Prime := ⟨hw.1⟩
   obtain ⟨u, hu⟩ := padicValInt_dvd (p := q) v
-  have hQLower2 : ¬ (q : ℤ) ∣ u := by
+  have hNotDvdU : ¬ (q : ℤ) ∣ u := by
     rintro ⟨c, rfl⟩
     have hdvd : (q : ℤ) ^ (padicValInt q v + 1) ∣ v := ⟨c, hu.trans (by ring)⟩
     rcases (padicValInt_dvd_iff (padicValInt q v + 1) v).1 hdvd with h | h
     · exact hWitness h
     · omega
-  have hFactorEq13 : (v : L) = (q : L) ^ padicValInt q v * (u : L) := by
+  have hVFactor : (v : L) = (q : L) ^ padicValInt q v * (u : L) := by
     have h := congrArg (fun t : ℤ => (t : L)) hu
     push_cast at h
     exact h
-  have hqPos2 : w.valuation L (q : L) ≠ 0 :=
+  have hValQNe : w.valuation L (q : L) ≠ 0 :=
     (Valuation.ne_zero_iff _).2 (Nat.cast_ne_zero.2 hw.1.ne_zero)
   have hy0 : w.valuation L y ≠ 0 := (Valuation.ne_zero_iff _).2 (left_ne_zero_of_mul_eq_one hyy')
-  have hPrimePos : w.valuation L y' ≠ 0 := (Valuation.ne_zero_iff _).2 (right_ne_zero_of_mul_eq_one hyy')
-  have hPowNeZero2 : w.valuation L (q : L) ^ padicValInt q v ≠ 0 := pow_ne_zero _ hqPos2
-  have hValuation9 : w.valuation L (v : L) = w.valuation L (q : L) ^ padicValInt q v := by
-    rw [hFactorEq13, map_mul, map_pow, valuation_int_cast_eq_one_of_not_dvd2 hw hQLower2, mul_one]
+  have hValYNe : w.valuation L y' ≠ 0 := (Valuation.ne_zero_iff _).2 (right_ne_zero_of_mul_eq_one hyy')
+  have hValPowNe : w.valuation L (q : L) ^ padicValInt q v ≠ 0 := pow_ne_zero _ hValQNe
+  have hValV : w.valuation L (v : L) = w.valuation L (q : L) ^ padicValInt q v := by
+    rw [hVFactor, map_mul, map_pow, valuation_int_cast_eq_one_of_not_dvd2 hw hNotDvdU, mul_one]
   have hb : WithZero.log (w.valuation L (q : L)) < 0 := by
-    rw [← WithZero.log_one, WithZero.log_lt_log hqPos2 one_ne_zero]
+    rw [← WithZero.log_one, WithZero.log_lt_log hValQNe one_ne_zero]
     exact valuation_prime_lt_one_of_over hw
   have key : ∀ z : L, w.valuation L z ≠ 0 → IsIntegral ℤ ((v : L) * z) →
       (padicValInt q v : ℤ) * WithZero.log (w.valuation L (q : L)) + WithZero.log (w.valuation L z) ≤ 0 := by
     intro z hz hint
     have h1 := valuation_le_one_of_is_integral14 w hint
-    rw [map_mul, hValuation9] at h1
-    rw [← WithZero.log_le_log (mul_ne_zero hPowNeZero2 hz) one_ne_zero, WithZero.log_one,
-      WithZero.log_mul hPowNeZero2 hz, WithZero.log_pow, nsmul_eq_mul] at h1
+    rw [map_mul, hValV] at h1
+    rw [← WithZero.log_le_log (mul_ne_zero hValPowNe hz) one_ne_zero, WithZero.log_one,
+      WithZero.log_mul hValPowNe hz, WithZero.log_pow, nsmul_eq_mul] at h1
     exact h1
   have h1 := key y hy0 hy
-  have h2 := key y' hPrimePos hy'
+  have h2 := key y' hValYNe hy'
   have h3 : WithZero.log (w.valuation L y) + WithZero.log (w.valuation L y') = 0 := by
-    rw [← WithZero.log_mul hy0 hPrimePos, ← map_mul, hyy', map_one, WithZero.log_one]
+    rw [← WithZero.log_mul hy0 hValYNe, ← map_mul, hyy', map_one, WithZero.log_one]
   unfold ord2
   refine ⟨by linarith, abs_le.2 ⟨by linarith, by linarith⟩⟩
 
 theorem normalized_order_denominator_bound : NormalizedOrderDenominatorBound := by
   intro L _ _ w q v y y' hw hWitness hyy' hy hy'
   obtain ⟨hq, hle⟩ := order_bound_of_integral_inverse_pair hw hWitness hyy' hy hy'
-  have hQPos3 : (0 : ℝ) < (ord2 w (q : L) : ℝ) := by exact_mod_cast hq
+  have hPos : (0 : ℝ) < (ord2 w (q : L) : ℝ) := by exact_mod_cast hq
   unfold normalizedValue2
-  rw [abs_div, abs_of_pos hQPos3, div_le_iff₀ hQPos3]
+  rw [abs_div, abs_of_pos hPos, div_le_iff₀ hPos]
   exact_mod_cast hle
 
 end ArithmeticCore.UniformSelection.Approximation3

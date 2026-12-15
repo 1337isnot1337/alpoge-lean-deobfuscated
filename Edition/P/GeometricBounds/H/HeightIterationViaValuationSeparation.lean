@@ -59,8 +59,7 @@ theorem mul_mem_span_of_mem_span {n N : ℕ} {B : DifferentialField n} (C : Exte
   obtain ⟨q, rfl⟩ := hf
   exact ⟨q, by simpa using (mul_sum_smul_distrib C y e q 1).symm⟩
 
-theorem alg_of_size_log_chart_scaled_product {G : ℕ → ℕ} (hG : Good G) (hML : CoordinateFieldEmbeddingFacts)
-    (hS : Size2.BoxEstimates G) {s n N : ℕ}
+theorem alg_of_size_log_chart_scaled_product {G : ℕ → ℕ} (hG : Good G) (hML : CoordinateFieldEmbeddingFacts) (hS : Size2.BoxEstimates G) {s n N : ℕ}
     {P : SectionProblem n} {e : Fin N → P.B.K} (hP : P.Size2 s) (he : P.B.StructuralData s e) :
     ∀ C ∈ P.log, ∀ i j, AlgOfSize2 (G^[2] s) C.Y.τ (C.a * C.ι (P.y i * e j)) := by
   intro C hC i j
@@ -71,9 +70,8 @@ theorem alg_of_size_log_chart_scaled_product {G : ℕ → ℕ} (hG : Good G) (hM
     (((hML n C.Y).1 P.B C.ι C.map).2.2.1 (G s) _).2 h1
   exact (hS.1 (toIndependentParameterField10 C.Y) (G s) _ _ (alg_of_size_mono2 (hP.2.2.2 C hC).2.2 hs) h2).2.1
 
-theorem exists_separating_valuation_of_not_reduced {G : ℕ → ℕ} (hG : Good G) (hML : CoordinateFieldEmbeddingFacts)
-    (hS : Size2.BoxEstimates G)
-    (hLogLeS : DivisorialBoundSeparation G) (hRS : ApproximateUnitBoundOrSeparation G) {s n L N : ℕ} {P : SectionProblem n}
+theorem exists_separating_valuation_of_not_reduced {G : ℕ → ℕ} (hG : Good G) (hML : CoordinateFieldEmbeddingFacts) (hS : Size2.BoxEstimates G)
+    (hLift58 : DivisorialBoundSeparation G) (hRS : ApproximateUnitBoundOrSeparation G) {s n L N : ℕ} {P : SectionProblem n}
     {e : Fin N → P.B.K} (hP : P.Size2 s) (he : P.B.StructuralData s e) (hL : L ≤ s) {l : Fin N}
     (hl : ¬ P.SatisfiesLogAndRegularBounds L (e l)) :
     ∃ C ∈ P.log, ∃ (i : Fin P.N) (O : ValuationSubring C.Y.K) (l' : C.Y.K),
@@ -85,82 +83,82 @@ theorem exists_separating_valuation_of_not_reduced {G : ℕ → ℕ} (hG : Good 
   have h3 : G (G^[2] s) ≤ G^[3] s := hG.growth_le_step le_rfl
   have hw := alg_of_size_log_chart_scaled_product hG hML hS hP he
   obtain ⟨i, hi⟩ := not_forall.mp hl
-  by_cases hlog : ∀ C ∈ P.log, C.Y.HasDivisorialBound C.t P.m (C.a * C.ι (P.y i * e l))
-  · have hBadCard : ∃ C ∈ P.reg, ∃ O, ContainsRationalsAndCoordinates O C.t ∧
+  by_cases hAllLog : ∀ C ∈ P.log, C.Y.HasDivisorialBound C.t P.m (C.a * C.ι (P.y i * e l))
+  · have hExistsReg : ∃ C ∈ P.reg, ∃ O, ContainsRationalsAndCoordinates O C.t ∧
         ¬ C.Y.HasApproximateUnitBound O L P.m (C.a * C.ι (P.y i * e l)) := by
       by_contra h
       push Not at h
-      exact hi ⟨hlog, h⟩
-    obtain ⟨C, hC, O, hO, hnot⟩ := hBadCard
+      exact hi ⟨hAllLog, h⟩
+    obtain ⟨C, hC, O, hO, hnot⟩ := hExistsReg
     have hCs := hP.2.2.2 C (P.sub hC)
     rcases hRS (G^[2] s) n L P.m C.r C.Y C.t _ O (has_point_expansion_mono5 hCs.1 h2) (graded_family_mono12 hCs.2.1 h2)
       (hL.trans h2) (hP.2.2.1.trans h2) (hw C (P.sub hC) i l) hO with h | h
     · exact absurd h hnot
-    obtain ⟨O', l', hOff2, hl', hout, hBounds2⟩ := h
-    refine ⟨C, P.sub hC, i, O', l', valuation_subring_bound_mono2 hOff2 h3, alg_of_size_mono2 hl' h3, hout, ?_⟩
+    obtain ⟨O', l', hSize27, hl', hout, hSpec84⟩ := h
+    refine ⟨C, P.sub hC, i, O', l', valuation_subring_bound_mono2 hSize27 h3, alg_of_size_mono2 hl' h3, hout, ?_⟩
     intro f _ hSolution
-    exact hBounds2 _ (by simpa using (hSolution i).2 C hC)
-  · push Not at hlog
-    obtain ⟨C, hC, hnot⟩ := hlog
+    exact hSpec84 _ (by simpa using (hSolution i).2 C hC)
+  · push Not at hAllLog
+    obtain ⟨C, hC, hnot⟩ := hAllLog
     have hCs := hP.2.2.2 C hC
-    obtain ⟨O', l', hOff2, hl', hout, hBounds2⟩ := hLogLeS (G^[2] s) n P.m N C.r C.Y
+    obtain ⟨O', l', hSize27, hl', hout, hSpec84⟩ := hLift58 (G^[2] s) n P.m N C.r C.Y
       (fun j => C.a * C.ι (P.y i * e j)) C.t _ (has_point_expansion_mono5 hCs.1 h2)
       ⟨he.1.trans h2, fun j => hw C hC i j⟩ (graded_family_mono12 hCs.2.1 h2) (hP.2.2.1.trans h2) hnot
-    refine ⟨C, hC, i, O', l', valuation_subring_bound_mono2 hOff2 h3, alg_of_size_mono2 hl' h3, hout, ?_⟩
+    refine ⟨C, hC, i, O', l', valuation_subring_bound_mono2 hSize27 h3, alg_of_size_mono2 hl' h3, hout, ?_⟩
     intro f hf hSolution
-    exact hBounds2 _ ⟨mul_mem_span_of_mem_span C _ e f hf, by simpa using (hSolution i).1 C hC⟩
+    exact hSpec84 _ ⟨mul_mem_span_of_mem_span C _ e f hf, by simpa using (hSolution i).1 C hC⟩
 
 end height_iteration_estimate
 
 open height_iteration_estimate in
 theorem height_iteration_estimate : BasisShrinkingReduction := by
-  intro hML G G' hLift2 hS hB2 hLogLeS hRS s n L N P e hP he hL hex
+  intro hML G G' param hS hB hLift58 hRS s n L N P e hP he hL hex
   obtain ⟨l, hl⟩ := hex
-  have hG := hLift2.1
-  have hMAux8 := hS.1
+  have hG := param.1
+  have hG2 := hS.1
   have up : ∀ {x i k : ℕ}, x ≤ G^[i] s → i ≤ k → x ≤ G^[k] s := fun hx hik => hG.up hx hik
   have hs0 : s ≤ G^[0] s := le_rfl
-  obtain ⟨C, hC, i, O, l', hO, hl', hout, hBounds2⟩ := exists_separating_valuation_of_not_reduced hG hML hS hLogLeS hRS hP he hL hl
+  obtain ⟨C, hC, i, O, l', hO, hl', hout, hSpec84⟩ := exists_separating_valuation_of_not_reduced hG hML hS hLift58 hRS hP he hL hl
   have hCs := hP.2.2.2 C hC
   have hw := alg_of_size_log_chart_scaled_product hG hML hS hP he C hC i
   have hφ : ∀ j, AlgOfSize2 (G^[4] s) C.Y.τ (C.a * C.ι (P.y i * e j) * l') := fun j =>
-    (hMAux8 (toIndependentParameterField10 C.Y) (G^[3] s) _ _ (alg_of_size_mono2 (hw j) (up le_rfl (by norm_num))) hl').2.1
-  obtain ⟨A, hNonneg, hAStep, hAEstimate2⟩ := ((hB2 (G^[4] s) n C.Y
+    (hG2 (toIndependentParameterField10 C.Y) (G^[3] s) _ _ (alg_of_size_mono2 (hw j) (up le_rfl (by norm_num))) hl').2.1
+  obtain ⟨A, hNonneg, hAStep, hAEstimate⟩ := ((hB (G^[4] s) n C.Y
     (has_point_expansion_mono5 hCs.1 (up hs0 (by norm_num)))).2.2 (N + 1)
     (fun j => C.a * C.ι (P.y i * e j) * l') O
     ⟨he.1.trans (up hs0 (by norm_num)), hφ⟩).2
     (valuation_subring_bound_mono2 hO (up le_rfl (by norm_num))) ⟨l, hout⟩
-  obtain ⟨i0, hiBound3⟩ := Function.ne_iff.mp hNonneg
-  have hPivotNeZero : A i0 ≠ 0 := hiBound3
+  obtain ⟨i0, hCoordNeZero⟩ := Function.ne_iff.mp hNonneg
+  have hANeZero : A i0 ≠ 0 := hCoordNeZero
   have hAK : ∀ j, AlgOfSize2 (G^[7] s) P.B.τ ((A j : ℤ) : P.B.K) := fun j =>
-    (hMAux8 (toIndependentParameterField10 P.B) (G^[6] s) (e l) (e l) (alg_of_size_mono2 (he.2 l) (up hs0 (by norm_num)))
+    (hG2 (toIndependentParameterField10 P.B) (G^[6] s) (e l) (e l) (alg_of_size_mono2 (he.2 l) (up hs0 (by norm_num)))
       (alg_of_size_mono2 (he.2 l) (up hs0 (by norm_num)))).2.2.2.2.2 (A j)
       ((hAStep j).trans (Nat.pow_le_pow_right (by norm_num)
         (hG.growth_le_step (up le_rfl (by norm_num) : G^[4] s ≤ G^[5] s))))
   refine ⟨fun k => (A i0 : P.B.K) * e (i0.succAbove k) - (A (i0.succAbove k) : P.B.K) * e i0,
-    ⟨(Nat.le_succ N).trans (he.1.trans (hLift2.le hs0 (by norm_num))), fun k => ?_⟩,
+    ⟨(Nat.le_succ N).trans (he.1.trans (param.le hs0 (by norm_num))), fun k => ?_⟩,
     fun k => sub_mem (int_smul_mem_span e _ _) (int_smul_mem_span e _ _), ?_⟩
   · have hp : ∀ (j j' : Fin (N + 1)), AlgOfSize2 (G^[8] s) P.B.τ ((A j : P.B.K) * e j') :=
-      fun j j' => (hMAux8 (toIndependentParameterField10 P.B) (G^[7] s) _ _ (hAK j)
+      fun j j' => (hG2 (toIndependentParameterField10 P.B) (G^[7] s) _ _ (hAK j)
         (alg_of_size_mono2 (he.2 j') (up hs0 (by norm_num)))).2.1
     have hn : AlgOfSize2 (G^[9] s) P.B.τ (-((A (i0.succAbove k) : P.B.K) * e i0)) :=
-      (hMAux8 (toIndependentParameterField10 P.B) (G^[8] s) _ _ (hp (i0.succAbove k) i0) (hp (i0.succAbove k) i0)).2.2.1
-    have hsum := (hMAux8 (toIndependentParameterField10 P.B) (G^[9] s) _ _
+      (hG2 (toIndependentParameterField10 P.B) (G^[8] s) _ _ (hp (i0.succAbove k) i0) (hp (i0.succAbove k) i0)).2.2.1
+    have hsum := (hG2 (toIndependentParameterField10 P.B) (G^[9] s) _ _
       (alg_of_size_mono2 (hp i0 (i0.succAbove k)) (up le_rfl (by norm_num))) hn).1
     rw [← sub_eq_add_neg] at hsum
-    exact alg_of_size_mono2 hsum (hLift2.le (hG.growth_le_step (i := 9) le_rfl) (by norm_num))
-  · intro f hf hForms
-    have hfLocal := hBounds2 f hf hForms
+    exact alg_of_size_mono2 hsum (param.le (hG.growth_le_step (i := 9) le_rfl) (by norm_num))
+  · intro f hf hfSpec
+    have hFAux := hSpec84 f hf hfSpec
     rw [Submodule.mem_span_range_iff_exists_fun] at hf ⊢
     obtain ⟨q, rfl⟩ := hf
     have hmem : ∑ j, q j • (C.a * C.ι (P.y i * e j) * l') ∈ O := by
-      rw [← mul_sum_smul_distrib]; exact hfLocal
-    have hq := hAEstimate2 q hmem
+      rw [← mul_sum_smul_distrib]; exact hFAux
+    have hq := hAEstimate q hmem
     have hK : ∑ j, (q j : P.B.K) * (A j : P.B.K) = 0 := by
       have := congrArg (Rat.cast : ℚ → P.B.K) hq
       push_cast at this
       exact this
-    have hA : (A i0 : P.B.K) ≠ 0 := Int.cast_ne_zero.mpr hPivotNeZero
+    have hA : (A i0 : P.B.K) ≠ 0 := Int.cast_ne_zero.mpr hANeZero
     rw [Fin.sum_univ_succAbove _ i0] at hK
     refine ⟨fun k => q (i0.succAbove k) / A i0, ?_⟩
     rw [Fin.sum_univ_succAbove _ i0]

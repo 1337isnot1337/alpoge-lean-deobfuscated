@@ -109,28 +109,28 @@ theorem IsPlaneModel.good_at_away_from_critical_values (h : IsPlaneModel x y G) 
     IsRegularChartAt x y G P ∧ P.1 (aeval x (derivative π)) = 1 ∧
       P.ord2 (aeval x π - algebraMap k L (P.ev (aeval x π))) = 1 := by
   set b := P.ev x
-  have hRealization : P.ev (aeval x π) = π.eval b := (valuation_aeval_le_one_and_ev_eq P hx π).2
-  have homogeneous_eq_span_variable_pow : (derivativeResultant2 G.natDegree G).eval b ≠ 0 ∧ (derivative π).eval b ≠ 0 := by
+  have hEvalEq : P.ev (aeval x π) = π.eval b := (valuation_aeval_le_one_and_ev_eq P hx π).2
+  have hNonzeroEvals : (derivativeResultant2 G.natDegree G).eval b ≠ 0 ∧ (derivative π).eval b ≠ 0 := by
     by_contra c
     rw [not_and_or, not_not, not_not] at c
     obtain ⟨i, hi⟩ := hspec b c
-    exact ha i (hRealization.trans hi)
+    exact ha i (hEvalEq.trans hi)
   have one : ∀ q : k[X], q.eval b ≠ 0 → P.1 (aeval x q) = 1 := fun q hq =>
     valuation_eq_one_of_ev_ne_zero P (valuation_aeval_le_one_and_ev_eq P hx q).1 (by rw [(valuation_aeval_le_one_and_ev_eq P hx q).2]; exact hq)
-  have hGood := h.good_reduction_of_resultant_unit hx (one _ homogeneous_eq_span_variable_pow.1)
-  refine ⟨hGood, one _ homogeneous_eq_span_variable_pow.2, ?_⟩
+  have hRootSpec := h.good_reduction_of_resultant_unit hx (one _ hNonzeroEvals.1)
+  refine ⟨hRootSpec, one _ hNonzeroEvals.2, ?_⟩
   set u := (π - C (π.eval b)) /ₘ (X - C b)
   have hu : (X - C b) * u = π - C (π.eval b) := mul_divByMonic_eq_iff_isRoot.2 (by simp)
-  have hUpperBound7 : u.eval b = (derivative π).eval b := by
+  have hUEval : u.eval b = (derivative π).eval b := by
     simpa [derivative_mul] using congrArg (fun q => (derivative q).eval b) hu
   have hfac : aeval x π - algebraMap k L (π.eval b) = (x - algebraMap k L b) * aeval x u := by
     simpa using (congrArg (aeval x) hu).symm
-  have hu1 : P.1 (aeval x u) = 1 := one u (by rw [hUpperBound7]; exact homogeneous_eq_span_variable_pow.2)
+  have hu1 : P.1 (aeval x u) = 1 := one u (by rw [hUEval]; exact hNonzeroEvals.2)
   have hx1 : P.ord2 (x - algebraMap k L b) = 1 :=
-    hGood.ord_sub_ev_eq_one h.monic h.aeval_eq_zero h.heightBound22
+    hRootSpec.ord_sub_ev_eq_one h.monic h.aeval_eq_zero h.heightBound22
   have hx0 : x - algebraMap k L b ≠ 0 := fun e => by simp [e, Place2.ord2] at hx1
   have hu0 : aeval x u ≠ 0 := fun e => by simp [e] at hu1
-  rw [hRealization, hfac, P.order_mul3 hx0 hu0, hx1, Place2.ord2, hu1]
+  rw [hEvalEq, hfac, P.order_mul3 hx0 hu0, hx1, Place2.ord2, hu1]
   simp
 
 omit [IsAlgClosed k] in
@@ -146,23 +146,23 @@ theorem IsPlaneModel.iterated_critical_cover_properties {F : Type} [Field F] [Ch
           algebraMap F k (iteratedCriticalValues (2 * n ^ 2) B i) := by
   have : CharZero k := charZero_of_injective_algebraMap (algebraMap F k).injective
   have : FiniteDimensional k⟮x⟯ L := finite_dimensional_over_parameter h.transcendental
-  have hGStep : (G₀.map (mapRingHom (algebraMap F k))).natDegree = n := by
+  have hNatDegMap : (G₀.map (mapRingHom (algebraMap F k))).natDegree = n := by
     rw [natDegree_map_eq_of_injective (map_injective _ (algebraMap F k).injective), hn]
   have hsep : IsSeparatingElement k x := separating_of_finrank_ne_zero h.transcendental h.heightBound22
     (Nat.cast_ne_zero.2 Module.finrank_pos.ne')
   have hN : derivativeResultant2 n G₀ ≠ 0 := by
     have h0 := h.derivative_resultant_ne_zero2 hsep
-    rw [hGStep, derivative_resultant_map] at h0
+    rw [hNatDegMap, derivative_resultant_map] at h0
     exact fun e => h0 (by rw [e, Polynomial.map_zero])
-  have hdeg : (derivativeResultant2 n G₀).natDegree ≤ 2 * n ^ 2 := derivative_resultant_nat_degree_le fun j =>
+  have hResDegLe : (derivativeResultant2 n G₀).natDegree ≤ 2 * n ^ 2 := derivative_resultant_nat_degree_le fun j =>
     natDegree_le_iff_coeff_eq_zero.2 fun i hi => by_contra fun c => by have := hd i j c; omega
-  obtain ⟨hBLe, hBAux, hdvd⟩ := pad_monic_spec hN hdeg
+  obtain ⟨hBLe, hBAux, hdvd⟩ := pad_monic_spec hN hResDegLe
   rw [← hB] at hBLe hBAux hdvd
-  obtain ⟨hPm, hNatDegEq⟩ := iteratedCriticalPolynomial_monic_natDegree hBLe hBAux
-  refine ⟨hN, hBLe, hBAux, hPm, hNatDegEq, fun b hb => ?_⟩
-  have hBDeg : (B.map (algebraMap F k)).natDegree = 2 * n ^ 2 := by
+  obtain ⟨hPMonic, hNatDegEq⟩ := iteratedCriticalPolynomial_monic_natDegree hBLe hBAux
+  refine ⟨hN, hBLe, hBAux, hPMonic, hNatDegEq, fun b hb => ?_⟩
+  have hBNatDeg : (B.map (algebraMap F k)).natDegree = 2 * n ^ 2 := by
     rw [natDegree_map_eq_of_injective (algebraMap F k).injective, hBAux]
-  obtain ⟨i, hi⟩ := exists_iteratedCriticalValue_eq (hBLe.map _) hBDeg b (by
+  obtain ⟨i, hi⟩ := exists_iteratedCriticalValue_eq (hBLe.map _) hBNatDeg b (by
     rcases hb with hb | hb
     · rw [derivative_resultant_map] at hb
       exact Or.inl (eval_eq_zero_of_dvd_of_eval_eq_zero (Polynomial.map_dvd _ hdvd) hb)

@@ -13,7 +13,7 @@ public import P.Consequences.D.DualMatrixFormVanishingPairings
 open ArithmeticResults UpperHalfPlane Matrix Real Module
 open scoped MatrixGroups Classical
 
-namespace LargeGaloisImages.hKPow
+namespace LargeGaloisImages.Proof10
 noncomputable section
 
 variable {p : ℕ} [Fact p.Prime]
@@ -26,8 +26,7 @@ theorem tracePairing_eq_det_add_sub (X Y : ModMatrix p) : traceAdjugatePairing X
 theorem trace_adjugate_pairing_comm2 (X Y : ModMatrix p) : traceAdjugatePairing X Y = traceAdjugatePairing Y X := by
   rw [tracePairing_eq_det_add_sub, tracePairing_eq_det_add_sub, add_comm]; ring
 
-theorem tracePairing_add_left2 (X X' Y : ModMatrix p) : traceAdjugatePairing (X + X') Y =
-    traceAdjugatePairing X Y + traceAdjugatePairing X' Y := by
+theorem tracePairing_add_left2 (X X' Y : ModMatrix p) : traceAdjugatePairing (X + X') Y = traceAdjugatePairing X Y + traceAdjugatePairing X' Y := by
   simp [traceAdjugatePairing, add_mul]
 
 theorem is_ortho_neg_iff (U : Sub p) (X : ModMatrix p) : OrthogonalToSubspace U (-X) ↔ OrthogonalToSubspace U X := by
@@ -47,14 +46,14 @@ theorem subspace_character_sum (U : Sub p) (Y : ModMatrix p) :
     rw [Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_subtype] at h1
     exact_mod_cast h1
   · simp only [OrthogonalToSubspace, not_forall] at h
-    obtain ⟨Z, hDataZ, hNonzero⟩ := h
+    obtain ⟨Z, hZMem, hPairingNeZero⟩ := h
     have h1 : ZMod.stdAddChar (-traceAdjugatePairing Z Y) ≠ 1 := by
       intro h
       rw [← (ZMod.stdAddChar (N := p)).map_zero_eq_one] at h
-      exact hNonzero (by rw [trace_adjugate_pairing_comm2]; exact neg_eq_zero.1 (ZMod.injective_stdAddChar h))
+      exact hPairingNeZero (by rw [trace_adjugate_pairing_comm2]; exact neg_eq_zero.1 (ZMod.injective_stdAddChar h))
     have h2 := Equiv.sum_comp (Equiv.addLeft Z)
       fun X => (if X ∈ U then ZMod.stdAddChar (-traceAdjugatePairing X Y) else 0)
-    simp only [Equiv.coe_addLeft, U.add_mem_iff_right hDataZ, tracePairing_add_left2, neg_add, AddChar.map_add_eq_mul,
+    simp only [Equiv.coe_addLeft, U.add_mem_iff_right hZMem, tracePairing_add_left2, neg_add, AddChar.map_add_eq_mul,
       ← mul_ite_zero, ← Finset.mul_sum] at h2
     by_contra h3
     exact h1 (mul_right_cancel₀ h3 (h2.trans (one_mul _).symm))
@@ -90,7 +89,7 @@ theorem hasSum_neg_of_dualForm {G : ModMatrix p → ℍ → ℂ} {g : ℕ → Mo
     (hi : i ≤ 4) (hy : 1 ≤ y) {U : Sub p} (hU : finrank (ZMod p) U = i) :
     ∃ s, HasSum (fun m => (haMem2 y m : ℂ) * ∑ X, if X ∈ U then g m X else 0) s ∧
       HasSum (fun m => (dualWeight p i y m : ℂ) * ∑ X, if OrthogonalToSubspace U X then g m X else 0) (-s) := by
-  obtain ⟨hExp, -, hS⟩ := hG
+  obtain ⟨hGCondition, -, hS⟩ := hG
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have hy0 : (0 : ℝ) < y := by exact_mod_cast hy
   have hs : 0 < √(y : ℝ) := sqrt_pos.2 hy0
@@ -101,7 +100,7 @@ theorem hasSum_neg_of_dualForm {G : ModMatrix p → ℍ → ℂ} {g : ℕ → Mo
     simp only [Finset.mul_sum]
     refine hasSum_sum fun X _ => ?_
     split_ifs
-    · have h := (hExp X).2 (point2 t ht)
+    · have h := (hGCondition X).2 (point2 t ht)
       simp only [pow_zero, one_mul, q_param_imaginary_point_pow] at h
       simpa only [mul_comm] using h
     · simp [hasSum_zero]
@@ -133,4 +132,4 @@ theorem hasSum_neg_of_dualForm {G : ModMatrix p → ℍ → ℂ} {g : ℕ → Mo
     rw [e]; ring
 
 end
-end LargeGaloisImages.hKPow
+end LargeGaloisImages.Proof10

@@ -358,10 +358,10 @@ theorem exists_scaledTheta_ne_zero (b : HasIntegralThetaValues2 r W κ R) (hW : 
     (hW.theta_is_theta_form.twisted_translate hW z) hW.theta_ne_zero fun e =>
     hW.theta_ne_zero (funext fun y =>
     by simpa [twisted_translate, exp_pi_i_ne_zero] using congrFun e (y - z)))
-  have kappa : κ ≠ 0 := (b.2.2 0).2.2.elim fun _ k => left_ne_zero_of_mul k.1
+  have hKappaNe : κ ≠ 0 := (b.2.2 0).2.2.elim fun _ k => left_ne_zero_of_mul k.1
   have one {y} (hy : theta7 W y ≠ 0) : IsProjectiveNormalizer ⊤ (scaledTwistedTheta W κ (r ^ 2) y) 1 :=
     ⟨one_ne_zero, fun _ => trivial, 0,
-    mul_ne_zero kappa (by rwa [scaledLatticePoint, lattice_cast_zero, smul_zero, twisted_translate_zero]),
+    mul_ne_zero hKappaNe (by rwa [scaledLatticePoint, lattice_cast_zero, smul_zero, twisted_translate_zero]),
       trivial⟩
   obtain ⟨_, _, -, g, -⟩ := (b.mono le_top).generates_add_sub hW hr
     (one (right_ne_zero_of_mul (right_ne_zero_of_mul ha))) (one (left_ne_zero_of_mul ha))

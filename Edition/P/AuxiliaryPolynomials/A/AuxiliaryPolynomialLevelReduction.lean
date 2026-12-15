@@ -33,15 +33,13 @@ private theorem mem_vanishing_of_nonpos (P : CoordPolynomial K (constantDepth 2 
   simp only [Set.mem_ofPred_eq]
   linarith
 
-private theorem one_mem_weight_at_most_of_nonneg {ω : Fin 2 → ℝ} {γ : ℝ} (hγ : 0 ≤ γ) : (1 :
-    CoordPolynomial K (constantDepth 2 (m + 1))) ∈ weightAtMost p _ K ω γ := by
+private theorem one_mem_weight_at_most_of_nonneg {ω : Fin 2 → ℝ} {γ : ℝ} (hγ : 0 ≤ γ) : (1 : CoordPolynomial K (constantDepth 2 (m + 1))) ∈ weightAtMost p _ K ω γ := by
   refine mem_weightAtMost_iff.2 fun a ha => ?_
   rw [support_one, Finset.mem_singleton] at ha
   subst ha
   simpa [indexWeight] using hγ
 
-private theorem bounded_conclusion_of_level_lt_three {l : ℕ} (hl : l < 3) (k : ℕ) :
-    HeightElimination.LocalCertificate 4 l k (certificateDegreeAtLevel l) := by
+private theorem bounded_conclusion_of_level_lt_three {l : ℕ} (hl : l < 3) (k : ℕ) : HeightElimination.LocalCertificate 4 l k (certificateDegreeAtLevel l) := by
   intro p _ K _ _ _ r _ _
   refine ⟨1, 0, one_ne_zero, isHomogeneous_one _ _, Nat.zero_le _, ?_⟩
   rw [map_one]
@@ -64,34 +62,32 @@ theorem eliminationToCertificates : certificateReduction := by
   rw [hcd] at hκ ⊢
   obtain ⟨t, ht⟩ : ∃ t, t = 2 * (2 ^ h + 1) ^ 2 := ⟨_, rfl⟩
   have hm1 : 1 ≤ 2 ^ h := Nat.one_le_two_pow
-  have hFiveLeT : 5 ≤ t := by rw [ht]; nlinarith
-  have hApply := hBase h t hFiveLeT
+  have hTGe5 : 5 ≤ t := by rw [ht]; nlinarith
+  have hApply := hBase h t hTGe5
   have hT : (0 : ℝ) < 4 * t / Real.log 2 := by
     have : (0 : ℝ) < t := by exact_mod_cast (show 0 < t by omega)
     exact div_pos (by positivity) (Real.log_pos one_lt_two)
-  obtain ⟨P, hP0, hPN, hPdeg, hMatEq⟩ := aux p K (2 ^ h) _ _ _ _ hT hm1 (by omega) hApply
+  obtain ⟨P, hP0, hPN, hPdeg, hPAux⟩ := aux p K (2 ^ h) _ _ _ _ hT hm1 (by omega) hApply
   have hN : 8 * t * (h + 3) + 17 * t = ambientDegree (h + 3) := by
     rw [ambientDegree, hcd, ht]; ring
   rw [hN] at hPN
-  obtain ⟨f, δ, hfNeZero2, hf, hδ, hI⟩ := elim p K 2 (2 ^ h) (ambientDegree (h + 3)) P _
+  obtain ⟨f, δ, hElim, hf, hδ, hI⟩ := elim p K 2 (2 ^ h) (ambientDegree (h + 3)) P _
     (Nat.succ_le_of_lt (by unfold ambientDegree; positivity)) hκ hP0 hPN le_rfl
-  refine ⟨f, δ, hfNeZero2, hf, hδ, Submodule.span_mono ?_ (mem_span_derivative_products hPN (homogeneous_lift_exactWeight
-      (fun _ => Nat.succ_pos _) hf) hI)⟩
+  refine ⟨f, δ, hElim, hf, hδ, Submodule.span_mono ?_ (mem_span_derivative_products hPN (homogeneous_lift_exactWeight (fun _ => Nat.succ_pos _) hf) hI)⟩
   rintro _ ⟨I, hIc, A, hA, rfl⟩
   refine ⟨_, mem_auxiliary_space_iff.2 ⟨fun j => ?_, fun v e he hIndexCondition => ?_⟩, A, hA, rfl⟩
   · have h1 := deriv_mem_weightedDegLe I (hPdeg j)
-    have h0 : 0 ≤ indexWeight p (indicatorWeight2 {j}) I :=
-        indexWeight_nonneg (fun l => by unfold indicatorWeight2; split_ifs <;> norm_num) I
+    have h0 : 0 ≤ indexWeight p (indicatorWeight2 {j}) I := indexWeight_nonneg (fun l => by unfold indicatorWeight2; split_ifs <;> norm_num) I
     refine mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h1 a ha).trans ?_
     have hsub : ((8 * t * (h + 3) + 17 * t : ℕ) : ℝ) - ((4 * t * (h + 3) : ℕ) : ℝ) - (t : ℝ) =
         ((8 * (2 ^ h + 1) ^ 2 : ℕ) : ℝ) * (((h + 3 : ℕ) : ℝ) + ((4 : ℕ) : ℝ)) := by
       subst ht; push_cast; ring
     linarith
   · have hp : ¬ p ∣ e := Nat.not_dvd_of_pos_of_lt he (hIndexCondition.trans_lt hr)
-    refine vanishingConditions_mono (derivative_vanishingConditions (hMatEq v e hp) I) ?_
+    refine vanishingConditions_mono (derivative_vanishingConditions (hPAux v e hp) I) ?_
     have hD : ((4 * t * (h + 3) : ℕ) : ℝ) = ((8 * (2 ^ h + 1) ^ 2 : ℕ) : ℝ) * ((h + 3 : ℕ) : ℝ) := by
       subst ht; push_cast; ring
-    have hTNegEight : ((8 * (2 ^ h + 1) ^ 2 : ℕ) : ℝ) = 8 * (((2 ^ h : ℕ) : ℝ) + 1) ^ 2 := by push_cast; ring
+    have hCastEq : ((8 * (2 ^ h + 1) ^ 2 : ℕ) : ℝ) = 8 * (((2 ^ h : ℕ) : ℝ) + 1) ^ 2 := by push_cast; ring
     have hx : (1 : ℝ) ≤ ((2 ^ h : ℕ) : ℝ) := by exact_mod_cast hm1
     have hIndexWeightNonneg : 0 ≤ indexWeight p 1 I := indexWeight_nonneg (fun _ => zero_le_one) I
     have hd : indexWeight p 1 I ≤ 4 * ((2 ^ h : ℕ) : ℝ) + 3 := by
@@ -99,7 +95,7 @@ theorem eliminationToCertificates : certificateReduction := by
       push_cast at h2 ⊢
       linarith
     have hOneLeE4 : (1 : ℝ) ≤ e := by exact_mod_cast he
-    rw [hD, hTNegEight]
+    rw [hD, hCastEq]
     set x : ℝ := ((2 ^ h : ℕ) : ℝ)
     have hMulWeightLe : ((e : ℝ) + x + 1) * indexWeight p 1 I ≤ ((e : ℝ) * (x + 2)) * (4 * (x + 1)) :=
       mul_le_mul (by nlinarith) (by linarith) hIndexWeightNonneg (by positivity)

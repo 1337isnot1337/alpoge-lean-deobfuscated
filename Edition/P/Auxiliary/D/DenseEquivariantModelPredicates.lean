@@ -1,0 +1,46 @@
+/- Reading edition
+Defines density of equivariant models, values attached to index sets and signed digit
+expansions, disjoint generation predicates for filtrations, and Gaussian-type moment
+bounds.
+-/
+
+module
+
+public import P.PrimeCoordinates.F.FixedPointProjectionsInConeGeometry
+
+@[expose] public section
+
+open Filter Topology MeasureTheory
+open scoped NNReal BigOperators
+noncomputable section
+namespace AuxiliaryTheory
+open MetricCone CompleteCATZeroSpace
+
+class EquivariantModel.IsDense {K : Type} [Field K] (W : EquivariantModel K) : Prop where
+  dense : ∀ (ι : Type) [Fintype ι], W.M.approxClosure W.basicSubs ι = Set.univ
+  hundred_le_lam : ∃ α : K, α ≠ 0 ∧ α ≠ 1
+
+namespace PrimeCoordinates
+variable {K : Type} [Field K] (W : EquivariantModel K) {Γ Δ : Type}
+
+theorem smul_nnreal_comm : ∀ (g : RenamingGroup) (c : ℝ≥0) (y : W.M.F), g • c • y = c • g • y :=
+  W.actOn_smul
+instance : SMulCommClass RenamingGroup ℝ≥0 W.M.F := ⟨smul_nnreal_comm W⟩
+
+def partitionValue (Z : SampleDomain → Γ) : W.M.F := W.F (PartitionPath.F (Setoid.ker Z))
+def indexElement (I : Finset CoordSlot) : W.M.F := W.F (PartitionPath.negStep ⊤ I)
+def SignedDigitExpansion.top (B : SignedDigitExpansion) : W.M.F := W.F (PartitionPath.F B.coord3)
+def SignedDigitExpansion.neg2 (B : SignedDigitExpansion) : W.M.F := B.g • indexElement W B.I
+def IsGenerated (y : W.M.F) : Prop := ∀ t, y.step t ∈ W.M.approxClosure W.basicSubs Unit
+def disjointGenerators (I : Finset CoordSlot) : Set (W.M.Sub Unit) :=
+  {U | ∃ I', Disjoint I I' ∧ U ∈ supportedSteps PartitionPath.IsAdapted2 W.F I'}
+def IsDisjointGenerated (I : Finset CoordSlot) {ι : Type} [Fintype ι] (S : W.M.Sub ι) : Prop :=
+  S ∈ W.M.approxClosure (disjointGenerators W I) ι
+def StepsDisjointGenerated (I : Finset CoordSlot) (y : W.M.F) : Prop := ∀ t, IsDisjointGenerated W I (y.step t)
+def SignedDigitExpansion.IsAdapted (B : SignedDigitExpansion) (y : W.M.F) : Prop := StepsDisjointGenerated W B.I (B.g⁻¹ • y)
+def HasGaussianMoments {L : Type} [CompleteValuedLattice L] (x : Filtration2 L) : Prop :=
+  ∀ k : ℕ, Integrable (fun t : ℝ => t ^ (2 * k)) x.extendedGroupLaw ∧
+  ∫ t, t ^ (2 * k) ∂x.extendedGroupLaw ≤ (Nat.doubleFactorial (2 * k - 1) : ℝ) * norm2 x ^ (2 * k)
+
+end PrimeCoordinates
+end AuxiliaryTheory

@@ -70,7 +70,7 @@ theorem repr_mem_boundedRationals (pb : PowerBasis ℚ L) (int : IsIntegral ℤ 
     (h : ∀ σ : L →+* ℂ, ‖σ pb.gen‖ ≤ R) {c B : ℕ} (hc : c ≠ 0) (hB : coordinateBound2 D R c ≤ B)
       {x : L}
     (hx : IsIntegral ℤ (c * x)) (h' : ∀ σ : L →+* ℂ, ‖σ x‖ ≤ R) (i : Fin pb.dim) :
-      pb.basis.repr x i ∈ FrameGramIdentities.boundedRationals3 B := by
+      pb.basis.repr x i ∈ hDenominator2.boundedRationals3 B := by
   have R₁ : (1 : ℝ) ≤ R := Nat.one_le_cast.2 hR.bot_lt
   have c₁ : (1 : ℝ) ≤ c := Nat.one_le_cast.2 hc.bot_lt
   have ib (j) : IsIntegral ℤ (pb.basis j) := pb.basis_eq_pow j ▸ int.pow _
@@ -106,7 +106,7 @@ theorem repr_mem_boundedRationals (pb : PowerBasis ℚ L) (int : IsIntegral ℤ 
     e ▸ (Int.castRingHom ℚ).map_det _
   have d₀ : (of A).det ≠ 0 :=
     Int.cast_ne_zero.1 (d.trans_ne (Algebra.discr_not_zero_of_basis ℚ pb.basis))
-  have rowSchedule (N : Matrix (Fin pb.dim) (Fin pb.dim) ℤ) (s : ∀ i j,
+  have hMatrix (N : Matrix (Fin pb.dim) (Fin pb.dim) ℤ) (s : ∀ i j,
     |N i j| ≤ (c * D * R ^ (2 * D) + 1 : ℕ)) :
       |N.det * c| ≤ B := by
     have := det_le (abv := AbsoluteValue.abs) s
@@ -117,9 +117,9 @@ theorem repr_mem_boundedRationals (pb : PowerBasis ℚ L) (int : IsIntegral ℤ 
     refine le_trans ?_ hB
     unfold coordinateBound2
     gcongr
-  refine FrameGramIdentities.mem_bounded_rationals_of_ratio (p := ((of A).updateCol i t).det)
+  refine hDenominator2.mem_bounded_rationals_of_ratio (p := ((of A).updateCol i t).det)
     (mul_ne_zero d₀ (Nat.cast_ne_zero.2 hc)) ?_
-    (le_trans ?_ (rowSchedule ((of A).updateCol i t) fun j k => ?_)) (rowSchedule _ A₂)
+    (le_trans ?_ (hMatrix ((of A).updateCol i t) fun j k => ?_)) (hMatrix _ A₂)
   · have k := congrFun (cramer_eq_adjugate_mulVec (Algebra.traceMatrix ℚ pb.basis) fun j => t j) i
     rw [cramer_apply, funext t₁, ← Algebra.traceMatrix_of_basis_mulVec, mulVec_mulVec, adjugate_mul,
       Algebra.traceMatrix_of_basis_mulVec, ← funext t₁, smul_mulVec, one_mulVec, ← nsmul_eq_mul,

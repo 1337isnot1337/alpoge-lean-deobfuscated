@@ -19,13 +19,13 @@ structure HomogeneousChartCover (ρ : ι → MvPolynomial (Fin (r + 1)) k) where
   D : ℕ
   Φ : Fin (r₁ + 1) → MvPolynomial (Fin (r + 1)) k
   chart2 : Fin (r₁ + 1) → Fin (r + 1)
-  deflatedFiber : Fin (r₁ + 1) → MvPolynomial (Fin (r + 1)) k
+  cofactor6 : Fin (r₁ + 1) → MvPolynomial (Fin (r + 1)) k
   n₀ : ℕ
   eqn : Fin n₀ → ι
   pos : 0 < D
-  isHomog : ∀ d, (deflatedFiber d).IsHomogeneous (D - 1)
-  eq_mul : ∀ d, Φ d = X (chart2 d) * deflatedFiber d
-  coeffs_eq_zero : ∀ ν : Fin (r + 1) →₀ ℕ, ν.degree = D → ∃ p : MvPolynomial (Fin (r₁ + 1)) k, p.IsHomogeneous 1 ∧
+  isHomog : ∀ d, (cofactor6 d).IsHomogeneous (D - 1)
+  eq_mul : ∀ d, Φ d = X (chart2 d) * cofactor6 d
+  existsLinearRep : ∀ ν : Fin (r + 1) →₀ ℕ, ν.degree = D → ∃ p : MvPolynomial (Fin (r₁ + 1)) k, p.IsHomogeneous 1 ∧
     aeval Φ p - monomial ν 1 ∈ Ideal.span (Set.range ρ)
   mem_span : ∀ j, ρ j ∈ Ideal.span (Set.range fun i => ρ (eqn i))
   cover : ∀ (L : Type) [Field L] [Algebra k L] (b : Fin (r + 1)) (x : Fin (r + 1) → L), x b = 1 →

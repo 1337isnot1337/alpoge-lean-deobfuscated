@@ -30,17 +30,17 @@ private lemma scaled_x_add_sub_identities_affine {W : WeierstrassCurve L} {x₁ 
   have e₁ := (Affine.equation_iff _ _).mp h₁.1
   have e₂ := (Affine.equation_iff _ _).mp h₂.1
   have hd : (x₁ - x₂) ^ 2 ≠ 0 := pow_ne_zero _ (sub_ne_zero.mpr hx)
-  generalize hpBound : (y₁ - y₂) ^ 2 + W.a₁ * (y₁ - y₂) * (x₁ - x₂) - (W.a₂ + x₁ + x₂) * (x₁ - x₂) ^ 2
-    = IsNormalizedPoint
-  generalize hWeightBound : (y₁ + y₂ + W.a₁ * x₂ + W.a₃) ^ 2 + W.a₁ * (y₁ + y₂ + W.a₁ * x₂ + W.a₃) *
-    (x₁ - x₂) - (W.a₂ + x₁ + x₂) * (x₁ - x₂) ^ 2 = IsPlaneNorm
-  have hu : (x₁ - x₂) ^ 2 * (IsNormalizedPoint / (x₁ - x₂) ^ 2) = IsNormalizedPoint := mul_div_cancel₀ _ hd
-  have hWitness : (x₁ - x₂) ^ 2 * (IsPlaneNorm / (x₁ - x₂) ^ 2) = IsPlaneNorm := mul_div_cancel₀ _ hd
-  generalize IsNormalizedPoint / (x₁ - x₂) ^ 2 = shifted_power_root_bound at hu ⊢
-  generalize IsPlaneNorm / (x₁ - x₂) ^ 2 = slotIndex at hWitness ⊢
-  subst hpBound hWeightBound
+  generalize hAddNumeratorDef : (y₁ - y₂) ^ 2 + W.a₁ * (y₁ - y₂) * (x₁ - x₂) - (W.a₂ + x₁ + x₂) * (x₁ - x₂) ^ 2
+    = addNumerator
+  generalize hSubNumeratorDef : (y₁ + y₂ + W.a₁ * x₂ + W.a₃) ^ 2 + W.a₁ * (y₁ + y₂ + W.a₁ * x₂ + W.a₃) *
+    (x₁ - x₂) - (W.a₂ + x₁ + x₂) * (x₁ - x₂) ^ 2 = subNumerator
+  have hu : (x₁ - x₂) ^ 2 * (addNumerator / (x₁ - x₂) ^ 2) = addNumerator := mul_div_cancel₀ _ hd
+  have hMulDiv : (x₁ - x₂) ^ 2 * (subNumerator / (x₁ - x₂) ^ 2) = subNumerator := mul_div_cancel₀ _ hd
+  generalize addNumerator / (x₁ - x₂) ^ 2 = shifted_power_root_bound at hu ⊢
+  generalize subNumerator / (x₁ - x₂) ^ 2 = slotIndex at hMulDiv ⊢
+  subst hAddNumeratorDef hSubNumeratorDef
   constructor
-  · linear_combination (norm := skip) 46656 * hu + 46656 * hWitness + 93312 * e₁ + 93312 * e₂
+  · linear_combination (norm := skip) 46656 * hu + 46656 * hMulDiv + 93312 * e₁ + 93312 * e₂
     simp only [WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆,
       WeierstrassCurve.c₄, WeierstrassCurve.c₆]
     ring1
@@ -48,7 +48,7 @@ private lemma scaled_x_add_sub_identities_affine {W : WeierstrassCurve L} {x₁ 
     linear_combination (norm := skip)
       46656 * (36 * ((x₁ - x₂) ^ 2 * slotIndex) + 3 * W.b₂ * (x₁ - x₂) ^ 2) * hu +
       46656 * (36 * ((y₁ - y₂) ^ 2 + W.a₁ * (y₁ - y₂) * (x₁ - x₂) -
-        (W.a₂ + x₁ + x₂) * (x₁ - x₂) ^ 2) + 3 * W.b₂ * (x₁ - x₂) ^ 2) * hWitness +
+        (W.a₂ + x₁ + x₂) * (x₁ - x₂) ^ 2) + 3 * W.b₂ * (x₁ - x₂) ^ 2) * hMulDiv +
       (279936*W.a₁^2*x₁^2 + 1119744*W.a₁^2*x₁*x₂ - 1399680*W.a₁^2*x₂^2 + 1679616*W.a₁*W.a₃*x₁
        - 1679616*W.a₁*W.a₃*x₂ + 1679616*W.a₁*x₁*y₁ - 3359232*W.a₁*x₂*y₂ - 559872*W.a₂*x₁^2
        + 4478976*W.a₂*x₁*x₂ - 2239488*W.a₂*x₂^2 + 1679616*W.a₃*y₁ - 3359232*W.a₃*y₂
@@ -167,29 +167,29 @@ private lemma finite_place_mul_three_le (v : FinitePlace L) {x y z : L} {c d e :
   exact mul_le_mul (mul_le_mul hx hy (by positivity) hc) hz (by positivity) (mul_nonneg hc hd)
 
 private lemma inverse_add_sub_error_bound (v : FinitePlace L) {A B a b u w : L} {S μ : ℝ} (hS : 0 ≤ S)
-    (hRatioBound10 : S * μ < 1) (hA : v A ≤ S ^ 2) (hB : v B ≤ S ^ 3) (ha : a ≠ 0) (hb : b ≠ 0)
+    (hSMuLtOne : S * μ < 1) (hA : v A ≤ S ^ 2) (hB : v B ≤ S ^ 3) (ha : a ≠ 0) (hb : b ≠ 0)
     (hva : v a⁻¹ ≤ μ) (hvb : v b⁻¹ ≤ μ) (hw : w ≠ 0)
     (hsum : (a - b) ^ 2 * (u + w) = 2 * ((a + b) * (a * b + A) + 2 * B))
-    (hProdBound : (a - b) ^ 2 * (u * w) = (a * b - A) ^ 2 - 4 * B * (a + b)) :
+    (hProductRecurrence : (a - b) ^ 2 * (u * w) = (a * b - A) ^ 2 - 4 * B * (a + b)) :
     u ≠ 0 ∧ v (u⁻¹ + w⁻¹ - 2 * a⁻¹ - 2 * b⁻¹) ≤ S ^ 2 * μ ^ 3 := by
   have hμ : 0 ≤ μ := (by positivity : 0 ≤ v a⁻¹).trans hva
   have ht : 0 ≤ S * μ := mul_nonneg hS hμ
-  have htLower : S * μ ≤ 1 := hRatioBound10.le
-  have h32 : (S * μ) ^ 3 ≤ (S * μ) ^ 2 := pow_le_pow_of_le_one ht htLower (by norm_num)
-  have h42 : (S * μ) ^ 4 ≤ (S * μ) ^ 2 := pow_le_pow_of_le_one ht htLower (by norm_num)
-  have h2 : (S * μ) ^ 2 < 1 := pow_lt_one₀ ht hRatioBound10 (by norm_num)
+  have hSMuLeOne : S * μ ≤ 1 := hSMuLtOne.le
+  have h32 : (S * μ) ^ 3 ≤ (S * μ) ^ 2 := pow_le_pow_of_le_one ht hSMuLeOne (by norm_num)
+  have h42 : (S * μ) ^ 4 ≤ (S * μ) ^ 2 := pow_le_pow_of_le_one ht hSMuLeOne (by norm_num)
+  have h2 : (S * μ) ^ 2 < 1 := pow_lt_one₀ ht hSMuLtOne (by norm_num)
   have hs : v (a⁻¹ + b⁻¹) ≤ μ := add_le3 v hva hvb
   have m1 : v (A * a⁻¹ * b⁻¹) ≤ (S * μ) ^ 2 := by
     calc _ ≤ S ^ 2 * μ * μ := finite_place_mul_three_le v hA hva hvb
       _ = _ := by ring
-  have rho_inv_mul_rho : v (B * a⁻¹ * b⁻¹ * (a⁻¹ + b⁻¹)) ≤ (S * μ) ^ 2 := by
+  have hBTermBound2 : v (B * a⁻¹ * b⁻¹ * (a⁻¹ + b⁻¹)) ≤ (S * μ) ^ 2 := by
     calc _ ≤ S ^ 3 * μ * μ * μ := by
           rw [map_mul]
           exact mul_le_mul (finite_place_mul_three_le v hB hva hvb) hs (by positivity)
             (by positivity)
       _ = (S * μ) ^ 3 := by ring
       _ ≤ _ := h32
-  have hBound2_2 : v ((A * a⁻¹ * b⁻¹) ^ 2) ≤ (S * μ) ^ 2 := by
+  have hATermSqBound : v ((A * a⁻¹ * b⁻¹) ^ 2) ≤ (S * μ) ^ 2 := by
     rw [map_pow]
     calc _ ≤ ((S * μ) ^ 2) ^ 2 := pow_le_pow_left₀ (by positivity) m1 2
       _ = (S * μ) ^ 4 := by ring
@@ -200,8 +200,8 @@ private lemma inverse_add_sub_error_bound (v : FinitePlace L) {A B a b u w : L} 
       ring
     rw [e]
     apply finite_place_one_add_eq_one2
-    exact lt_of_le_of_lt (sub_le2 v (sub_le2 v hBound2_2 (finite_place_of_nat_mul_le v 2 m1))
-      (finite_place_of_nat_mul_le v 4 rho_inv_mul_rho)) h2
+    exact lt_of_le_of_lt (sub_le2 v (sub_le2 v hATermSqBound (finite_place_of_nat_mul_le v 2 m1))
+      (finite_place_of_nat_mul_le v 4 hBTermBound2)) h2
   have e : (1 - A * a⁻¹ * b⁻¹) ^ 2 - 4 * B * a⁻¹ * b⁻¹ * (a⁻¹ + b⁻¹) =
       ((a * b - A) ^ 2 - 4 * B * (a + b)) * (a⁻¹ * b⁻¹) ^ 2 := by
     field_simp
@@ -212,16 +212,16 @@ private lemma inverse_add_sub_error_bound (v : FinitePlace L) {A B a b u w : L} 
     exact zero_ne_one hden
   have hab : (a - b) ^ 2 ≠ 0 := by
     intro h0
-    rw [h0, zero_mul] at hProdBound
-    exact hD hProdBound.symm
+    rw [h0, zero_mul] at hProductRecurrence
+    exact hD hProductRecurrence.symm
   have hu : u ≠ 0 := by
     intro h0
-    rw [h0, zero_mul, mul_zero] at hProdBound
-    exact hD hProdBound.symm
+    rw [h0, zero_mul, mul_zero] at hProductRecurrence
+    exact hD hProductRecurrence.symm
   refine ⟨hu, ?_⟩
   have hinv : u⁻¹ + w⁻¹ = 2 * ((a + b) * (a * b + A) + 2 * B) /
       ((a * b - A) ^ 2 - 4 * B * (a + b)) := by
-    rw [← hsum, ← hProdBound, mul_div_mul_left _ _ hab]
+    rw [← hsum, ← hProductRecurrence, mul_div_mul_left _ _ hab]
     field_simp
     ring
   have he : (u⁻¹ + w⁻¹ - 2 * a⁻¹ - 2 * b⁻¹) *
@@ -229,19 +229,19 @@ private lemma inverse_add_sub_error_bound (v : FinitePlace L) {A B a b u w : L} 
       2 * ((a⁻¹ + b⁻¹) * (3 * (A * a⁻¹ * b⁻¹) - (A * a⁻¹ * b⁻¹) ^ 2 +
         4 * (B * a⁻¹ * b⁻¹ * (a⁻¹ + b⁻¹))) + 2 * (B * (a⁻¹ * b⁻¹) ^ 2)) := by
     rw [e, hinv]
-    generalize hDSpec : (a * b - A) ^ 2 - 4 * B * (a + b) = D at hD ⊢
+    generalize hDDef5 : (a * b - A) ^ 2 - 4 * B * (a + b) = D at hD ⊢
     field_simp
-    subst hDSpec
+    subst hDDef5
     ring
-  have hVal2 := congrArg v he
-  rw [map_mul, hden, mul_one] at hVal2
-  rw [hVal2]
+  have hValEq66 := congrArg v he
+  rw [map_mul, hden, mul_one] at hValEq66
+  rw [hValEq66]
   apply finite_place_of_nat_mul_le v 2
   apply add_le3
   · rw [map_mul]
     calc _ ≤ μ * (S * μ) ^ 2 :=
-          mul_le_mul hs (add_le3 v (sub_le2 v (finite_place_of_nat_mul_le v 3 m1) hBound2_2)
-            (finite_place_of_nat_mul_le v 4 rho_inv_mul_rho)) (by positivity) hμ
+          mul_le_mul hs (add_le3 v (sub_le2 v (finite_place_of_nat_mul_le v 3 m1) hATermSqBound)
+            (finite_place_of_nat_mul_le v 4 hBTermBound2)) (by positivity) hμ
       _ = _ := by ring
   · apply finite_place_of_nat_mul_le v 2
     rw [map_mul, map_pow, map_mul]
@@ -252,25 +252,25 @@ private lemma inverse_add_sub_error_bound (v : FinitePlace L) {A B a b u w : L} 
       _ = _ := by ring
 
 private lemma inverse_double_error_bound (v : FinitePlace L) {A B a u : L} {S μ : ℝ} (hS : 0 ≤ S)
-    (hRatioBound10 : S * μ < 1) (hA : v A ≤ S ^ 2) (hB : v B ≤ S ^ 3) (ha : a ≠ 0) (hva : v a⁻¹ ≤ μ)
+    (hSMuLtOne : S * μ < 1) (hA : v A ≤ S ^ 2) (hB : v B ≤ S ^ 3) (ha : a ≠ 0) (hva : v a⁻¹ ≤ μ)
     (hDouble : 4 * (a ^ 3 + A * a + B) * u = a ^ 4 - 2 * A * a ^ 2 - 8 * B * a + A ^ 2) :
     u ≠ 0 ∧ v (u⁻¹ - 4 * a⁻¹) ≤ S ^ 2 * μ ^ 3 := by
   have hμ : 0 ≤ μ := (by positivity : 0 ≤ v a⁻¹).trans hva
   have ht : 0 ≤ S * μ := mul_nonneg hS hμ
-  have htLower : S * μ ≤ 1 := hRatioBound10.le
-  have h32 : (S * μ) ^ 3 ≤ (S * μ) ^ 2 := pow_le_pow_of_le_one ht htLower (by norm_num)
-  have h42 : (S * μ) ^ 4 ≤ (S * μ) ^ 2 := pow_le_pow_of_le_one ht htLower (by norm_num)
-  have h2 : (S * μ) ^ 2 < 1 := pow_lt_one₀ ht hRatioBound10 (by norm_num)
+  have hSMuLeOne : S * μ ≤ 1 := hSMuLtOne.le
+  have h32 : (S * μ) ^ 3 ≤ (S * μ) ^ 2 := pow_le_pow_of_le_one ht hSMuLeOne (by norm_num)
+  have h42 : (S * μ) ^ 4 ≤ (S * μ) ^ 2 := pow_le_pow_of_le_one ht hSMuLeOne (by norm_num)
+  have h2 : (S * μ) ^ 2 < 1 := pow_lt_one₀ ht hSMuLtOne (by norm_num)
   have m1 : v (A * a⁻¹ * a⁻¹) ≤ (S * μ) ^ 2 := by
     calc _ ≤ S ^ 2 * μ * μ := finite_place_mul_three_le v hA hva hva
       _ = _ := by ring
-  have rho_inv_mul_rho : v (B * a⁻¹ * a⁻¹ * a⁻¹) ≤ (S * μ) ^ 2 := by
+  have hBTermBound2 : v (B * a⁻¹ * a⁻¹ * a⁻¹) ≤ (S * μ) ^ 2 := by
     calc _ ≤ S ^ 3 * μ * μ * μ := by
           rw [map_mul]
           exact mul_le_mul (finite_place_mul_three_le v hB hva hva) hva (by positivity) (by positivity)
       _ = (S * μ) ^ 3 := by ring
       _ ≤ _ := h32
-  have hBound2_2 : v ((A * a⁻¹ * a⁻¹) ^ 2) ≤ (S * μ) ^ 2 := by
+  have hATermSqBound : v ((A * a⁻¹ * a⁻¹) ^ 2) ≤ (S * μ) ^ 2 := by
     rw [map_pow]
     calc _ ≤ ((S * μ) ^ 2) ^ 2 := pow_le_pow_left₀ (by positivity) m1 2
       _ = (S * μ) ^ 4 := by ring
@@ -282,8 +282,8 @@ private lemma inverse_double_error_bound (v : FinitePlace L) {A B a u : L} {S μ
       ring
     rw [e]
     apply finite_place_one_add_eq_one2
-    exact lt_of_le_of_lt (sub_le2 v (sub_le2 v hBound2_2 (finite_place_of_nat_mul_le v 2 m1))
-      (finite_place_of_nat_mul_le v 8 rho_inv_mul_rho)) h2
+    exact lt_of_le_of_lt (sub_le2 v (sub_le2 v hATermSqBound (finite_place_of_nat_mul_le v 2 m1))
+      (finite_place_of_nat_mul_le v 8 hBTermBound2)) h2
   have e : 1 - 2 * (A * a⁻¹ * a⁻¹) - 8 * (B * a⁻¹ * a⁻¹ * a⁻¹) + (A * a⁻¹ * a⁻¹) ^ 2 =
       (a ^ 4 - 2 * A * a ^ 2 - 8 * B * a + A ^ 2) * a⁻¹ ^ 4 := by
     field_simp
@@ -306,18 +306,18 @@ private lemma inverse_double_error_bound (v : FinitePlace L) {A B a u : L} {S μ
       (1 - 2 * (A * a⁻¹ * a⁻¹) - 8 * (B * a⁻¹ * a⁻¹ * a⁻¹) + (A * a⁻¹ * a⁻¹) ^ 2) =
       4 * (a⁻¹ * (3 * (A * a⁻¹ * a⁻¹) + 9 * (B * a⁻¹ * a⁻¹ * a⁻¹) - (A * a⁻¹ * a⁻¹) ^ 2)) := by
     rw [e, hinv]
-    generalize hDSpec : a ^ 4 - 2 * A * a ^ 2 - 8 * B * a + A ^ 2 = D at hD ⊢
+    generalize hDDef5 : a ^ 4 - 2 * A * a ^ 2 - 8 * B * a + A ^ 2 = D at hD ⊢
     field_simp
-    subst hDSpec
+    subst hDDef5
     ring
-  have hVal2 := congrArg v he
-  rw [map_mul, hden, mul_one] at hVal2
-  rw [hVal2]
+  have hValEq66 := congrArg v he
+  rw [map_mul, hden, mul_one] at hValEq66
+  rw [hValEq66]
   apply finite_place_of_nat_mul_le v 4
   rw [map_mul]
   calc _ ≤ μ * (S * μ) ^ 2 :=
         mul_le_mul hva (sub_le2 v (add_le3 v (finite_place_of_nat_mul_le v 3 m1)
-          (finite_place_of_nat_mul_le v 9 rho_inv_mul_rho)) hBound2_2) (by positivity) hμ
+          (finite_place_of_nat_mul_le v 9 hBTermBound2)) hATermSqBound) (by positivity) hμ
     _ = _ := by ring
 
 private lemma pos_of_ne_zero3 (v : FinitePlace L) {x : L} (hx : x ≠ 0) : 0 < v x :=
@@ -328,23 +328,23 @@ private lemma odd_multiple_bound_of_recurrence (v : FinitePlace L) {A B : L} {S 
     (hDouble : 4 * (X 1 ^ 3 + A * X 1 + B) * X 2 = X 1 ^ 4 - 2 * A * X 1 ^ 2 - 8 * B * X 1 + A ^ 2)
     (hsum : ∀ n, 2 ≤ n → n ≤ N → (X n - X 1) ^ 2 * (X (n + 1) + X (n - 1)) =
       2 * ((X n + X 1) * (X n * X 1 + A) + 2 * B))
-    (hProdBound : ∀ n, 2 ≤ n → n ≤ N → (X n - X 1) ^ 2 * (X (n + 1) * X (n - 1)) =
+    (hProductRecurrence : ∀ n, 2 ≤ n → n ≤ N → (X n - X 1) ^ 2 * (X (n + 1) * X (n - 1)) =
       (X n * X 1 - A) ^ 2 - 4 * B * (X n + X 1))
-    (hN : 1 ≤ N) (productConfig : X (N + 1) = X N) :
+    (hN : 1 ≤ N) (hXNextEq : X (N + 1) = X N) :
     v ((2 * N + 1 : ℕ) : L) * v (X 1) ^ 2 ≤ S ^ 2 := by
-  have hXOneNe : X 1 ≠ 0 := by
+  have hX1Ne : X 1 ≠ 0 := by
     intro h
     rw [h, map_zero] at hX1
     linarith
-  have hMuPos : 0 < v (X 1)⁻¹ := pos_of_ne_zero3 v (inv_ne_zero hXOneNe)
-  have hXAux5 : v (X 1) * v (X 1)⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel₀ hXOneNe, map_one]
-  have hRatioBound10 : S * v (X 1)⁻¹ < 1 := by
-    calc S * v (X 1)⁻¹ < v (X 1) * v (X 1)⁻¹ := mul_lt_mul_of_pos_right hX1 hMuPos
-      _ = 1 := hXAux5
-  have hUpper : S ^ 2 * v (X 1)⁻¹ ^ 3 ≤ v (X 1)⁻¹ := by
-    have h2 : (S * v (X 1)⁻¹) ^ 2 ≤ 1 := pow_le_one₀ (by positivity) hRatioBound10.le
+  have hValInvPos : 0 < v (X 1)⁻¹ := pos_of_ne_zero3 v (inv_ne_zero hX1Ne)
+  have hValMulInv : v (X 1) * v (X 1)⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel₀ hX1Ne, map_one]
+  have hSMuLtOne : S * v (X 1)⁻¹ < 1 := by
+    calc S * v (X 1)⁻¹ < v (X 1) * v (X 1)⁻¹ := mul_lt_mul_of_pos_right hX1 hValInvPos
+      _ = 1 := hValMulInv
+  have hInverseCubeBound : S ^ 2 * v (X 1)⁻¹ ^ 3 ≤ v (X 1)⁻¹ := by
+    have h2 : (S * v (X 1)⁻¹) ^ 2 ≤ 1 := pow_le_one₀ (by positivity) hSMuLtOne.le
     calc S ^ 2 * v (X 1)⁻¹ ^ 3 = v (X 1)⁻¹ * (S * v (X 1)⁻¹) ^ 2 := by ring
-      _ ≤ v (X 1)⁻¹ * 1 := mul_le_mul_of_nonneg_left h2 hMuPos.le
+      _ ≤ v (X 1)⁻¹ * 1 := mul_le_mul_of_nonneg_left h2 hValInvPos.le
       _ = _ := mul_one _
   have hq : ∀ m : ℕ, v ((X m)⁻¹ - (m : L) ^ 2 * (X 1)⁻¹) ≤ S ^ 2 * v (X 1)⁻¹ ^ 3 →
       v (X m)⁻¹ ≤ v (X 1)⁻¹ := by
@@ -353,7 +353,7 @@ private lemma odd_multiple_bound_of_recurrence (v : FinitePlace L) {A B : L} {S 
       push_cast
       ring
     rw [e]
-    exact add_le3 v (hm.trans hUpper) (finite_place_nat_mul_le v _ le_rfl)
+    exact add_le3 v (hm.trans hInverseCubeBound) (finite_place_nat_mul_le v _ le_rfl)
   have key : ∀ n, 1 ≤ n → n ≤ N → X n ≠ 0 ∧ X (n + 1) ≠ 0 ∧
       v ((X n)⁻¹ - (n : L) ^ 2 * (X 1)⁻¹) ≤ S ^ 2 * v (X 1)⁻¹ ^ 3 ∧
       v ((X (n + 1))⁻¹ - ((n + 1 : ℕ) : L) ^ 2 * (X 1)⁻¹) ≤ S ^ 2 * v (X 1)⁻¹ ^ 3 := by
@@ -361,20 +361,20 @@ private lemma odd_multiple_bound_of_recurrence (v : FinitePlace L) {A B : L} {S 
     induction n, hn1 using Nat.le_induction with
     | base =>
       intro _
-      obtain ⟨h2, he⟩ := inverse_double_error_bound v hS hRatioBound10 hA hB hXOneNe le_rfl hDouble
-      refine ⟨hXOneNe, h2, ?_, ?_⟩
+      obtain ⟨h2, he⟩ := inverse_double_error_bound v hS hSMuLtOne hA hB hX1Ne le_rfl hDouble
+      refine ⟨hX1Ne, h2, ?_, ?_⟩
       · simp only [Nat.cast_one, one_pow, one_mul, sub_self, map_zero]
         positivity
       · convert he using 3
         norm_num
     | succ n hn ih =>
       intro hnN
-      obtain ⟨hnNonneg, hN10, hd, hBasicBound⟩ := ih (by omega)
+      obtain ⟨hEnergyNonneg, hN10, hd, hDerivCoords⟩ := ih (by omega)
       have hs := hsum (n + 1) (by omega) hnN
-      have hp := hProdBound (n + 1) (by omega) hnN
+      have hp := hProductRecurrence (n + 1) (by omega) hnN
       rw [Nat.add_sub_cancel] at hs hp
-      obtain ⟨hu, he⟩ := inverse_add_sub_error_bound v hS hRatioBound10 hA hB hN10 hXOneNe (hq _ hBasicBound) le_rfl hnNonneg hs hp
-      refine ⟨hN10, hu, hBasicBound, ?_⟩
+      obtain ⟨hu, he⟩ := inverse_add_sub_error_bound v hS hSMuLtOne hA hB hN10 hX1Ne (hq _ hDerivCoords) le_rfl hEnergyNonneg hs hp
+      refine ⟨hN10, hu, hDerivCoords, ?_⟩
       have e : (X (n + 1 + 1))⁻¹ - ((n + 1 + 1 : ℕ) : L) ^ 2 * (X 1)⁻¹ =
           (2 * ((X (n + 1))⁻¹ - ((n + 1 : ℕ) : L) ^ 2 * (X 1)⁻¹) -
             ((X n)⁻¹ - (n : L) ^ 2 * (X 1)⁻¹)) +
@@ -382,28 +382,28 @@ private lemma odd_multiple_bound_of_recurrence (v : FinitePlace L) {A B : L} {S 
         push_cast
         ring
       rw [e]
-      exact add_le3 v (sub_le2 v (finite_place_of_nat_mul_le v 2 hBasicBound) hd) he
-  obtain ⟨-, -, hDLe3, hdNBound⟩ := key N hN le_rfl
+      exact add_le3 v (sub_le2 v (finite_place_of_nat_mul_le v 2 hDerivCoords) hd) he
+  obtain ⟨-, -, hDeg, hKeyBound⟩ := key N hN le_rfl
   have e : ((2 * N + 1 : ℕ) : L) * (X 1)⁻¹ =
       ((X N)⁻¹ - (N : L) ^ 2 * (X 1)⁻¹) - ((X (N + 1))⁻¹ - ((N + 1 : ℕ) : L) ^ 2 * (X 1)⁻¹) := by
-    rw [productConfig]
+    rw [hXNextEq]
     push_cast
     ring
-  have hb := sub_le2 v hDLe3 hdNBound
+  have hb := sub_le2 v hDeg hKeyBound
   rw [← e, map_mul] at hb
   have hb' : v ((2 * N + 1 : ℕ) : L) ≤ S ^ 2 * v (X 1)⁻¹ ^ 2 := by
     have h3 : v ((2 * N + 1 : ℕ) : L) * v (X 1)⁻¹ ≤ S ^ 2 * v (X 1)⁻¹ ^ 2 * v (X 1)⁻¹ := by
       calc _ ≤ S ^ 2 * v (X 1)⁻¹ ^ 3 := hb
         _ = _ := by ring
-    exact le_of_mul_le_mul_right h3 hMuPos
+    exact le_of_mul_le_mul_right h3 hValInvPos
   calc v ((2 * N + 1 : ℕ) : L) * v (X 1) ^ 2 ≤ S ^ 2 * v (X 1)⁻¹ ^ 2 * v (X 1) ^ 2 :=
         mul_le_mul_of_nonneg_right hb' (by positivity)
     _ = S ^ 2 * (v (X 1) * v (X 1)⁻¹) ^ 2 := by ring
-    _ = S ^ 2 := by rw [hXAux5, one_pow, mul_one]
+    _ = S ^ 2 := by rw [hValMulInv, one_pow, mul_one]
 
 public theorem finite_place_torsion_x_bound : finitePlaceTorsionXBound := by
-  intro L _ _ W p T _ hp hFifth hT k hk v
-  obtain ⟨hkBound5, hkp⟩ := Finset.mem_Ico.mp hk
+  intro L _ _ W p T _ hp hCurve hT k hk v
+  obtain ⟨hkPos, hkp⟩ := Finset.mem_Ico.mp hk
   have hmul : ∀ m : ℕ, 1 ≤ m → m < p → m • (k • T) ≠ 0 := by
     intro m hm1 hmp h
     rw [smul_smul, ← addOrderOf_dvd_iff_nsmul_eq_zero, hT] at h
@@ -422,26 +422,26 @@ public theorem finite_place_torsion_x_bound : finitePlaceTorsionXBound := by
   set A : L := -27 * W.c₄ with hADef
   set B : L := -54 * W.c₆ with hBDef
   set M := max (v W.c₄ ^ 3) (v W.c₆ ^ 2) with hM
-  have hMBound : 0 ≤ M := le_max_of_le_left (by positivity)
+  have hMNonneg : 0 ≤ M := le_max_of_le_left (by positivity)
   set S := M ^ ((1 : ℝ) / 6) with hS4
-  have hS : 0 ≤ S := Real.rpow_nonneg hMBound _
-  have hLeSix : S ^ 6 = M := by
-    rw [hS4, ← Real.rpow_natCast, ← Real.rpow_mul hMBound]
+  have hS : 0 ≤ S := Real.rpow_nonneg hMNonneg _
+  have hSPow6 : S ^ 6 = M := by
+    rw [hS4, ← Real.rpow_natCast, ← Real.rpow_mul hMNonneg]
     norm_num
   have hc₄ : v W.c₄ ≤ S ^ 2 := by
     rw [← pow_le_pow_iff_left₀ (by positivity) (by positivity) (by norm_num : 3 ≠ 0)]
     calc v W.c₄ ^ 3 ≤ M := le_max_left _ _
-      _ = (S ^ 2) ^ 3 := by rw [← hLeSix]; ring
-  have hC6 : v W.c₆ ≤ S ^ 3 := by
+      _ = (S ^ 2) ^ 3 := by rw [← hSPow6]; ring
+  have hC6Le : v W.c₆ ≤ S ^ 3 := by
     rw [← pow_le_pow_iff_left₀ (by positivity) (by positivity) (by norm_num : 2 ≠ 0)]
     calc v W.c₆ ^ 2 ≤ M := le_max_right _ _
-      _ = (S ^ 3) ^ 2 := by rw [← hLeSix]; ring
+      _ = (S ^ 3) ^ 2 := by rw [← hSPow6]; ring
   have hA : v A ≤ S ^ 2 := by
     rw [hADef, neg_mul, map_neg_eq_map]
     exact finite_place_of_nat_mul_le v 27 hc₄
   have hB : v B ≤ S ^ 3 := by
     rw [hBDef, neg_mul, map_neg_eq_map]
-    exact finite_place_of_nat_mul_le v 54 hC6
+    exact finite_place_of_nat_mul_le v 54 hC6Le
   have hvp : v (p : L) ≤ 1 := natCast_le_one2 v p
   have hgoal : v (36 * (p : L) ^ 2) * v ((k • T).xRep 0 + W.b₂ / 12) = v (p : L) ^ 2 * v (X 1) := by
     rw [← map_mul, ← map_pow, ← map_mul]
@@ -450,13 +450,13 @@ public theorem finite_place_torsion_x_bound : finitePlaceTorsionXBound := by
     ring
   rw [hgoal]
   have hX1 : 0 ≤ v (X 1) := by positivity
-  by_cases hUpper : v (X 1) ≤ S
+  by_cases hInverseCubeBound : v (X 1) ≤ S
   · have ht : v (p : L) ^ 2 * v (X 1) ≤ S := by
-      calc _ ≤ 1 * S := mul_le_mul (pow_le_one₀ (by positivity) hvp) hUpper hX1 zero_le_one
+      calc _ ≤ 1 * S := mul_le_mul (pow_le_one₀ (by positivity) hvp) hInverseCubeBound hX1 zero_le_one
         _ = S := one_mul S
     calc (v (p : L) ^ 2 * v (X 1)) ^ 6 ≤ S ^ 6 := pow_le_pow_left₀ (by positivity) ht 6
-      _ = M := hLeSix
-  · rw [not_le] at hUpper
+      _ = M := hSPow6
+  · rw [not_le] at hInverseCubeBound
     have hN1 : 1 ≤ N := by omega
     have hDouble : 4 * (X 1 ^ 3 + A * X 1 + B) * X 2 =
         X 1 ^ 4 - 2 * A * X 1 ^ 2 - 8 * B * X 1 + A ^ 2 := by
@@ -488,7 +488,7 @@ public theorem finite_place_torsion_x_bound : finitePlaceTorsionXBound := by
       rw [hAdd2, hsub] at h
       simp only [hX, hADef, hBDef, one_smul]
       exact h
-    have hProdBound : ∀ n, 2 ≤ n → n ≤ N → (X n - X 1) ^ 2 * (X (n + 1) * X (n - 1)) =
+    have hProductRecurrence : ∀ n, 2 ≤ n → n ≤ N → (X n - X 1) ^ 2 * (X (n + 1) * X (n - 1)) =
         (X n * X 1 - A) ^ 2 - 4 * B * (X n + X 1) := by
       intro n hn2 hnN
       obtain ⟨⟨h₁, h₂, hNonzero, hne'⟩, hAdd2, hsub⟩ := hrel n hn2 hnN
@@ -496,12 +496,12 @@ public theorem finite_place_torsion_x_bound : finitePlaceTorsionXBound := by
       rw [hAdd2, hsub] at h
       simp only [hX, hADef, hBDef, one_smul]
       exact h
-    have productConfig : X (N + 1) = X N := by
+    have hXNextEq : X (N + 1) = X N := by
       have h : (N + 1) • P = -(N • P) := by
         apply eq_neg_of_add_eq_zero_left
         rw [← add_nsmul, show N + 1 + N = p by omega, hpP]
       simp only [hX, h, Affine.Point.xRep_neg]
-    have hc := odd_multiple_bound_of_recurrence v hS hA hB N X hUpper hDouble hsum hProdBound hN1 productConfig
+    have hc := odd_multiple_bound_of_recurrence v hS hA hB N X hInverseCubeBound hDouble hsum hProductRecurrence hN1 hXNextEq
     rw [← hN] at hc
     have ht : (v (p : L) ^ 2 * v (X 1)) ^ 2 ≤ S ^ 2 := by
       calc (v (p : L) ^ 2 * v (X 1)) ^ 2 = v (p : L) ^ 3 * (v (p : L) * v (X 1) ^ 2) := by ring
@@ -510,7 +510,7 @@ public theorem finite_place_torsion_x_bound : finitePlaceTorsionXBound := by
         _ = S ^ 2 := one_mul _
     calc (v (p : L) ^ 2 * v (X 1)) ^ 6 = ((v (p : L) ^ 2 * v (X 1)) ^ 2) ^ 3 := by ring
       _ ≤ (S ^ 2) ^ 3 := pow_le_pow_left₀ (by positivity) ht 3
-      _ = M := by rw [← hLeSix]; ring
+      _ = M := by rw [← hSPow6]; ring
 
 end AuxSection3
 

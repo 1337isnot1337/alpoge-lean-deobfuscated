@@ -22,11 +22,11 @@ private lemma log_height_one_pair_eq {K : Type} [Field K] [NumberField K] (x : K
 private lemma log_height_one_algebra_map2 {K F : Type} [Field K] [NumberField K] [Field F]
     [NumberField F] [Algebra K F] (z : K) :
     logHeight₁ (algebraMap K F z) = finrank K F * logHeight₁ z := by
-  have thetaLevel : (fun i => algebraMap K F (![z, 1] i)) = ![algebraMap K F z, 1] := by
+  have hVecMap : (fun i => algebraMap K F (![z, 1] i)) = ![algebraMap K F z, 1] := by
     funext i
     fin_cases i <;> simp
   rw [logHeight₁_eq_log_mulHeight₁, logHeight₁_eq_log_mulHeight₁, mulHeight₁_eq_mulHeight,
-    mulHeight₁_eq_mulHeight, ← thetaLevel, ArithmeticCore.Roth2.Subspace2.mul_height_algebra_map2, Real.log_pow]
+    mulHeight₁_eq_mulHeight, ← hVecMap, ArithmeticCore.Roth2.Subspace2.mul_height_algebra_map2, Real.log_pow]
 
 private lemma log_abs_norm_le_log_height {K : Type} [Field K] [NumberField K] {x : K}
     (hx : x ≠ 0) : Real.log |(Algebra.norm ℚ x : ℝ)| ≤ logHeight₁ x := by
@@ -54,11 +54,11 @@ private lemma log_height_norm_le {K : Type} [Field K] [NumberField K] (x : K) :
   set N := finrank ℚ K
   set q := Algebra.norm ℚ x with hqDef2
   have hq : q ≠ 0 := Algebra.norm_ne_zero_iff.mpr hx
-  let integralMultiple : 𝓞 K := ⟨(n : K) * x, hint⟩
-  set m := Algebra.norm ℤ integralMultiple
+  let intElem : 𝓞 K := ⟨(n : K) * x, hint⟩
+  set m := Algebra.norm ℤ intElem
   have hm : (m : ℚ) = (n : ℚ) ^ N * q := by
-    have h1 : ((Algebra.norm ℤ integralMultiple : ℤ) : ℚ) = Algebra.norm ℚ ((n : K) * x) :=
-      Algebra.coe_norm_int integralMultiple
+    have h1 : ((Algebra.norm ℤ intElem : ℤ) : ℚ) = Algebra.norm ℚ ((n : K) * x) :=
+      Algebra.coe_norm_int intElem
     rw [h1, map_mul, show (n : K) = algebraMap ℚ K (n : ℚ) by simp, Algebra.norm_algebraMap]
   have hnpos : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
   have hm0 : m ≠ 0 := by
@@ -67,12 +67,12 @@ private lemma log_height_norm_le {K : Type} [Field K] [NumberField K] (x : K) :
     exact hq ((mul_eq_zero.mp hm.symm).resolve_left (pow_ne_zero _ (by exact_mod_cast hn)))
   have hsplit : q = ((n : ℚ) ^ N)⁻¹ * (m : ℚ) := by
     rw [hm, ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ (by exact_mod_cast hn)), one_mul]
-  have hMBound2 : |(m : ℝ)| = (n : ℝ) ^ N * |(q : ℝ)| := by
+  have hAbsNorm : |(m : ℝ)| = (n : ℝ) ^ N * |(q : ℝ)| := by
     have : (m : ℝ) = (n : ℝ) ^ N * (q : ℝ) := by exact_mod_cast hm
     rw [this, abs_mul, abs_of_pos (pow_pos hnpos _)]
-  have hQPos3 : (q : ℝ) ≠ 0 := by exact_mod_cast hq
-  have hLogM : Real.log |(m : ℝ)| = N * Real.log n + Real.log |(q : ℝ)| := by
-    rw [hMBound2, Real.log_mul (pow_ne_zero _ hnpos.ne') (abs_ne_zero.mpr hQPos3), Real.log_pow]
+  have hqNeZero : (q : ℝ) ≠ 0 := by exact_mod_cast hq
+  have hLogNorm : Real.log |(m : ℝ)| = N * Real.log n + Real.log |(q : ℝ)| := by
+    rw [hAbsNorm, Real.log_mul (pow_ne_zero _ hnpos.ne') (abs_ne_zero.mpr hqNeZero), Real.log_pow]
   have hLogLeHeight : Real.log n ≤ logHeight₁ x :=
     Real.log_le_log hnpos hnle
   have hq' : Real.log |(q : ℝ)| ≤ logHeight₁ x := log_abs_norm_le_log_height hx
@@ -80,7 +80,7 @@ private lemma log_height_norm_le {K : Type} [Field K] [NumberField K] (x : K) :
   calc logHeight₁ q ≤ logHeight₁ (((n : ℚ) ^ N)⁻¹) + logHeight₁ (m : ℚ) := by
         rw [hsplit]; exact logHeight₁_mul_le _ _
     _ = N * Real.log n + (N * Real.log n + Real.log |(q : ℝ)|) := by
-        rw [logHeight₁_inv, logHeight₁_pow, Rat.logHeight₁_natCast, logHeight_intCast hm0, hLogM]
+        rw [logHeight₁_inv, logHeight₁_pow, Rat.logHeight₁_natCast, logHeight_intCast hm0, hLogNorm]
     _ ≤ (2 * N + 1) * logHeight₁ x := by
         have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg _
         nlinarith [mul_le_mul_of_nonneg_left hLogLeHeight hN]
@@ -96,31 +96,31 @@ private lemma log_height_aeval_minpoly_derivative_le {K : Type} [Field K] [Numbe
   set p := minpoly ℚ θ
   set h := logHeight₁ θ
   have h0 : 0 ≤ h := zero_le_logHeight₁ θ
-  have hdeg : p.natDegree ≤ d := (minpoly.natDegree_le θ).trans hd
-  have hDegBound : p.derivative.natDegree ≤ d := (natDegree_derivative_le p).trans (by omega)
+  have hpDeg : p.natDegree ≤ d := (minpoly.natDegree_le θ).trans hd
+  have hDerivDeg : p.derivative.natDegree ≤ d := (natDegree_derivative_le p).trans (by omega)
   set s := Finset.range (p.derivative.natDegree + 1)
   have hs : s.card ≤ d + 1 := by simp only [s, Finset.card_range]; omega
   have hs1 : 1 ≤ s.card := by simp [s]
   have hLogNonneg65 : 0 ≤ Real.log ((d : ℝ) + 1) :=
     Real.log_nonneg (by linarith [(d.cast_nonneg : (0 : ℝ) ≤ d)])
-  have hLogSumBound : Real.log s.card ≤ Real.log ((d : ℝ) + 1) :=
+  have hLogCard : Real.log s.card ≤ Real.log ((d : ℝ) + 1) :=
     Real.log_le_log (by exact_mod_cast hs1) (by exact_mod_cast hs)
   have hdR : (finrank ℚ K : ℝ) ≤ d := by exact_mod_cast hd
-  have hPointwise : ∀ k ∈ s, logHeight₁ (p.derivative.coeff k • θ ^ k) ≤
+  have hTermHeight : ∀ k ∈ s, logHeight₁ (p.derivative.coeff k • θ ^ k) ≤
       (d * (C + Real.log (d + 1)) + d) * (h + 1) := by
     intro k hk
     have hk' : k ≤ d := by simp only [s, Finset.mem_range] at hk; omega
-    have hCast : (k : ℝ) ≤ d := by exact_mod_cast hk'
+    have hkLeD : (k : ℝ) ≤ d := by exact_mod_cast hk'
     have hc : logHeight₁ (p.derivative.coeff k) ≤ C * (h + 1) + Real.log (d + 1) := by
       rw [coeff_derivative]
-      have hEstimate20 : logHeight₁ ((k : ℚ) + 1) = Real.log ((k : ℝ) + 1) := by
+      have hHeightNat : logHeight₁ ((k : ℚ) + 1) = Real.log ((k : ℝ) + 1) := by
         have := Rat.logHeight₁_natCast (k + 1)
         push_cast at this
         exact this
       calc logHeight₁ (p.coeff (k + 1) * ((k : ℚ) + 1))
           ≤ logHeight₁ (p.coeff (k + 1)) + logHeight₁ ((k : ℚ) + 1) := logHeight₁_mul_le _ _
         _ ≤ C * (h + 1) + Real.log (d + 1) := by
-          rw [hEstimate20]
+          rw [hHeightNat]
           gcongr
           exact hcoeff _
     have hc0 : 0 ≤ logHeight₁ (p.derivative.coeff k) := zero_le_logHeight₁ _
@@ -137,7 +137,7 @@ private lemma log_height_aeval_minpoly_derivative_le {K : Type} [Field K] [Numbe
           nlinarith [mul_nonneg hdNonneg hLogNonneg65, mul_nonneg (mul_nonneg hdNonneg hLogNonneg65) h0]
   have hsum : ∑ k ∈ s, logHeight₁ (p.derivative.coeff k • θ ^ k) ≤
       s.card * ((d * (C + Real.log (d + 1)) + d) * (h + 1)) := by
-    have := Finset.sum_le_card_nsmul s _ _ hPointwise
+    have := Finset.sum_le_card_nsmul s _ _ hTermHeight
     simpa [nsmul_eq_mul] using this
   have hB0 : 0 ≤ (d * (C + Real.log (d + 1)) + d) * (h + 1) := by positivity
   calc logHeight₁ (aeval θ p.derivative)
@@ -163,10 +163,10 @@ private lemma tower_finrank_bounds (L L' : Type) [Field L] [NumberField L] [Fiel
     [NumberField L'] [Algebra L L'] :
     finrank ℚ L ≤ finrank ℚ L' ∧ finrank L L' ≤ finrank ℚ L' := by
   have : FiniteDimensional L L' := Module.Finite.of_restrictScalars_finite ℚ L L'
-  have hFinrankPos2 : 0 < finrank ℚ L := Module.finrank_pos
-  have hrPos : 0 < finrank L L' := Module.finrank_pos
+  have hFinrankPos : 0 < finrank ℚ L := Module.finrank_pos
+  have hFinrankRelPos : 0 < finrank L L' := Module.finrank_pos
   rw [← Module.finrank_mul_finrank ℚ L L']
-  exact ⟨Nat.le_mul_of_pos_right _ hrPos, Nat.le_mul_of_pos_left _ hFinrankPos2⟩
+  exact ⟨Nat.le_mul_of_pos_right _ hFinrankRelPos, Nat.le_mul_of_pos_left _ hFinrankPos⟩
 
 private lemma relative_degree_mul_log_height_le {L L' : Type} [Field L] [NumberField L] [Field L']
     [NumberField L'] [Algebra L L'] {d : ℕ} (hd : finrank ℚ L' ≤ d) {Q : ℝ} (hQ : 0 ≤ Q) {x : L}
@@ -198,20 +198,20 @@ private lemma derivative_norm_power_ne_zero_height {𝒞 : Cone} {L L' : Type} [
       Real.log_nonneg (by linarith [(d.cast_nonneg : (0 : ℝ) ≤ d)])
     simp only [B, minpolyDerivativeHeightFactor]
     positivity
-  have hCoeffEq5 : ∀ k, logHeight₁ ((minpoly ℚ E.primElt).coeff k) ≤
+  have hCoeffHeight : ∀ k, logHeight₁ ((minpoly ℚ E.primElt).coeff k) ≤
       max C 0 * (logHeight₁ E.primElt + 1) := by
     intro k
     have h1 := hcoeff k
     rw [log_height_one_pair_eq, log_height_one_pair_eq] at h1
     exact h1.trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
       (by linarith [zero_le_logHeight₁ E.primElt]))
-  have hc := log_height_aeval_minpoly_derivative_le (hFinrankLe11.trans hd) (le_max_right _ _) E.primElt hCoeffEq5
+  have hc := log_height_aeval_minpoly_derivative_le (hFinrankLe11.trans hd) (le_max_right _ _) E.primElt hCoeffHeight
   set c := aeval E.primElt (derivative (minpoly ℚ E.primElt)) with hcEq
   have hc0 : c ≠ 0 := (Algebra.IsSeparable.isSeparable ℚ E.primElt).aeval_derivative_ne_zero
     (minpoly.aeval ℚ E.primElt)
-  have hProd3 : algebraMap L L' c * E.G ≠ 0 :=
+  have hProdNeZero : algebraMap L L' c * E.G ≠ 0 :=
     mul_ne_zero ((_root_.map_ne_zero _).mpr hc0) hE.2.2.2.1
-  refine ⟨pow_ne_zero _ (Algebra.norm_ne_zero_iff.mpr hProd3), ?_⟩
+  refine ⟨pow_ne_zero _ (Algebra.norm_ne_zero_iff.mpr hProdNeZero), ?_⟩
   unfold AuxiliaryPointData.derivativeScaleNormPower
   rw [← hcEq, logHeight₁_pow]
   have hnorm := log_height_norm_le (algebraMap L L' c * E.G)
@@ -220,8 +220,8 @@ private lemma derivative_norm_power_ne_zero_height {𝒞 : Cone} {L L' : Type} [
   have hFinrankMul : (finrank ℚ L : ℝ) * finrank L L' = finrank ℚ L' := by
     exact_mod_cast Module.finrank_mul_finrank ℚ L L'
   have hdR : (finrank ℚ L' : ℝ) ≤ d := by exact_mod_cast hd
-  have hRelDegreeLe : (finrank L L' : ℝ) ≤ d := by exact_mod_cast hrd.trans hd
-  have hProdAux2 := log_height_le_of_normalized_bound hHeightLe44
+  have hFinrankLe : (finrank L L' : ℝ) ≤ d := by exact_mod_cast hrd.trans hd
+  have hHeightProd := log_height_le_of_normalized_bound hHeightLe44
   have hrc : (finrank L L' : ℝ) * logHeight₁ c ≤ B * d * (Q + 1) := by
     calc (finrank L L' : ℝ) * logHeight₁ c
         ≤ finrank L L' * (B * (finrank ℚ L * Q + 1)) := by
@@ -230,13 +230,13 @@ private lemma derivative_norm_power_ne_zero_height {𝒞 : Cone} {L L' : Type} [
       _ = B * (finrank ℚ L' * Q + finrank L L') := by rw [← hFinrankMul]; ring
       _ ≤ B * (d * Q + d) := by gcongr
       _ = B * d * (Q + 1) := by ring
-  have hG2 : logHeight₁ E.G ≤ d * Q := (log_height_le_of_normalized_bound hG).trans (by gcongr)
+  have hGHeight : logHeight₁ E.G ≤ d * Q := (log_height_le_of_normalized_bound hG).trans (by gcongr)
   have hinner : logHeight₁ (algebraMap L L' c * E.G) ≤ B * d * (Q + 1) + d * Q := by linarith
-  have hAbsNormLe2 : logHeight₁ (Algebra.norm ℚ (algebraMap L L' c * E.G)) ≤
+  have hNormHeight : logHeight₁ (Algebra.norm ℚ (algebraMap L L' c * E.G)) ≤
       (2 * d + 1) * (B * d * (Q + 1) + d * Q) :=
     hnorm.trans (mul_le_mul (by linarith) hinner (zero_le_logHeight₁ _) (by positivity))
   push_cast
-  exact mul_le_mul_of_nonneg_left hAbsNormLe2 (by positivity)
+  exact mul_le_mul_of_nonneg_left hNormHeight (by positivity)
 
 private lemma norm_algebraMap_ne_zero_height {L L' : Type} [Field L] [NumberField L] [Field L']
     [NumberField L'] [Algebra L L'] {d : ℕ} (hd : finrank ℚ L' ≤ d) {Q : ℝ} (hQ : 0 ≤ Q) {x : L}
@@ -272,9 +272,9 @@ private lemma combine_chart_ratio_height_bounds {a a' g e k d B Q T errBound3 u 
         ((a + a' + 1) * (Q + 1)) := by
   set S := a + a' + 1 with hS
   have hS0 : 0 ≤ S := by positivity
-  have htLower : a' * Q ≤ S * (Q + 1) :=
+  have hAQLe : a' * Q ≤ S * (Q + 1) :=
     mul_le_mul (by linarith) (by linarith) hQ hS0
-  have hSq : g * a * T ≤ g * ((2 * d + 1) * (B * d + d)) * (S * (Q + 1)) := by
+  have hGaTLe : g * a * T ≤ g * ((2 * d + 1) * (B * d + d)) * (S * (Q + 1)) := by
     calc g * a * T ≤ g * S * ((2 * d + 1) * (B * d + d) * (Q + 1)) := by
           gcongr; linarith
       _ = _ := by ring
@@ -284,7 +284,7 @@ private lemma combine_chart_ratio_height_bounds {a a' g e k d B Q T errBound3 u 
   have hv' : v ≤ (e + g * k + 1) * S := hWitness.trans hW
   have hu0 : u * errBound3 ≤ (e + g * k + 1) * S * ((2 * d + 1) * d * (Q + 1)) :=
     mul_le_mul hu' hWLe19 hWNonneg25 (by positivity)
-  have hNz2 : v * errBound3 ≤ (e + g * k + 1) * S * ((2 * d + 1) * d * (Q + 1)) :=
+  have hVWLe : v * errBound3 ≤ (e + g * k + 1) * S * ((2 * d + 1) * d * (Q + 1)) :=
     mul_le_mul hv' hWLe19 hWNonneg25 (by positivity)
   have : (2 + 2 * g * ((2 * d + 1) * (B * d + d)) + 2 * ((e + g * k + 1) * ((2 * d + 1) * d))) *
       (S * (Q + 1)) = 2 * (S * (Q + 1)) + 2 * (g * ((2 * d + 1) * (B * d + d)) * (S * (Q + 1))) +
@@ -293,53 +293,53 @@ private lemma combine_chart_ratio_height_bounds {a a' g e k d B Q T errBound3 u 
   linarith
 
 theorem norm_ratio_bound_from_heights : NormRatioBoundFromHeights := by
-  intro hCAux4 𝒞 g e d K C₀ a₀ α
-  obtain ⟨complementDigitSum, hCProp⟩ := hCAux4 d
+  intro hCAux 𝒞 g e d K C₀ a₀ α
+  obtain ⟨complementDigitSum, hCProp⟩ := hCAux d
   refine ⟨(2 + 2 * g * ((2 * d + 1) * (minpolyDerivativeHeightFactor d (max complementDigitSum 0) * d + d)) +
     2 * ((e + g * 𝒞.k₁ + 1) * ((2 * d + 1) * d))) * (max C₀ 0 + 1), ?_⟩
-  intro a a' L L' _ _ _ _ _ t y D replicatedSquareIndex n floorJPower hGood hV hSumAux2 hHeightLe44 hProdAux6 hG hGAux3 hLamBound hn hnS hLogLeHeight hLogFloor
+  intro a a' L L' _ _ _ _ _ t y D replicatedSquareIndex n floorJPower hGood hV hSumAux hHeightLe44 hProdAux6 hG hGAux hLamBound hn hnS hLogLeHeight hLogFloor
   have hd : finrank ℚ L' ≤ d := hGood.1
   have hFinrankLe11 : finrank ℚ L ≤ d := (tower_finrank_bounds L L').1.trans hd
   have hdNonneg : (0 : ℝ) ≤ d := d.cast_nonneg
-  have hIndexJ : 0 ≤ normalizedLogHeight3 t := div_nonneg (logHeight_nonneg _) (Nat.cast_nonneg _)
+  have hHeightRatioNonneg : 0 ≤ normalizedLogHeight3 t := div_nonneg (logHeight_nonneg _) (Nat.cast_nonneg _)
   have hDegPos : (0 : ℝ) < finrank ℚ L := by exact_mod_cast Module.finrank_pos
-  have hQNonneg : 0 ≤ C₀ * (normalizedLogHeight3 t + 1) := le_trans (div_nonneg (logHeight_nonneg _) hDegPos.le) hHeightLe44
-  obtain ⟨hP0, hPSpec⟩ := derivative_norm_power_ne_zero_height (a := a) hd hQNonneg D hV hHeightLe44 hG
+  have hBoundNonneg : 0 ≤ C₀ * (normalizedLogHeight3 t + 1) := le_trans (div_nonneg (logHeight_nonneg _) hDegPos.le) hHeightLe44
+  obtain ⟨hP0, hPHeight2⟩ := derivative_norm_power_ne_zero_height (a := a) hd hBoundNonneg D hV hHeightLe44 hG
     ((hCProp L hFinrankLe11 D.primElt hV.2.1).1)
-  obtain ⟨hEstimateLeft, hEstimateRight2⟩ := derivative_norm_power_ne_zero_height (a := a) hd hQNonneg replicatedSquareIndex hSumAux2 hProdAux6 hGAux3
-    ((hCProp L hFinrankLe11 replicatedSquareIndex.primElt hSumAux2.2.1).1)
-  obtain ⟨hLambdaNonneg, hΛ⟩ := norm_algebraMap_ne_zero_height (L' := L') hd hQNonneg
-    (div_ne_zero hSumAux2.2.2.1 hV.2.2.1) hLamBound
+  obtain ⟨hP0_2, hPHeight⟩ := derivative_norm_power_ne_zero_height (a := a) hd hBoundNonneg replicatedSquareIndex hSumAux hProdAux6 hGAux
+    ((hCProp L hFinrankLe11 replicatedSquareIndex.primElt hSumAux.2.1).1)
+  obtain ⟨lambdaVal, hΛ⟩ := norm_algebraMap_ne_zero_height (L' := L') hd hBoundNonneg
+    (div_ne_zero hSumAux.2.2.1 hV.2.2.1) hLamBound
   obtain ⟨hu, hWitness⟩ := signed_exponent_parts_le (w := normExponent2 (𝒞 := 𝒞) g e a) (k := 𝒞.k₁) rfl
-  have hnLog : logHeight₁ (n : ℚ) ≤ C₀ * (normalizedLogHeight3 t + 1) := by
+  have hnHeight : logHeight₁ (n : ℚ) ≤ C₀ * (normalizedLogHeight3 t + 1) := by
     rw [logHeight_intCast hn.ne', abs_of_pos (by exact_mod_cast hn)]; exact hLogLeHeight
   have hFloorHeight : logHeight₁ (floorJPower : ℚ) ≤ C₀ * (normalizedLogHeight3 t + 1) := by
     rw [logHeight_intCast hnS.ne', abs_of_pos (by exact_mod_cast hnS)]; exact hLogFloor
-  generalize hB : minpolyDerivativeHeightFactor d (max complementDigitSum 0) = B at hPSpec hEstimateRight2 ⊢
+  generalize hB : minpolyDerivativeHeightFactor d (max complementDigitSum 0) = B at hPHeight2 hPHeight ⊢
   have hB0 : 0 ≤ B := by
     rw [← hB]
     have := le_max_right complementDigitSum 0
     have hLogNonneg65 : 0 ≤ Real.log ((d : ℝ) + 1) := Real.log_nonneg (by linarith)
     unfold minpolyDerivativeHeightFactor
     positivity
-  generalize hQ : C₀ * (normalizedLogHeight3 t + 1) = Q at hQNonneg hPSpec hEstimateRight2 hΛ hnLog hFloorHeight
-  generalize hNorm14 : Algebra.norm ℚ (algebraMap L L' (replicatedSquareIndex.s / D.s)) = Λ at hLambdaNonneg hΛ
-  have hLiftEq : chartNormRatio D replicatedSquareIndex n floorJPower g e a a' =
+  generalize hQ : C₀ * (normalizedLogHeight3 t + 1) = Q at hBoundNonneg hPHeight2 hPHeight hΛ hnHeight hFloorHeight
+  generalize hNorm14 : Algebra.norm ℚ (algebraMap L L' (replicatedSquareIndex.s / D.s)) = Λ at lambdaVal hΛ
+  have hExprEq : chartNormRatio D replicatedSquareIndex n floorJPower g e a a' =
       (n : ℚ) ^ a' * D.derivativeScaleNormPower g a * Λ ^ (-(normExponent2 (𝒞 := 𝒞) g e a)).toNat /
         ((floorJPower : ℚ) ^ a' * replicatedSquareIndex.derivativeScaleNormPower g a * Λ ^ (normExponent2 (𝒞 := 𝒞) g e a).toNat) := by
     rw [← hNorm14]; rfl
-  generalize D.derivativeScaleNormPower g a = P at hP0 hPSpec hLiftEq
-  generalize replicatedSquareIndex.derivativeScaleNormPower g a = denFactor2 at hEstimateLeft hEstimateRight2 hLiftEq
-  generalize (-(normExponent2 (𝒞 := 𝒞) g e a)).toNat = u at hu hLiftEq
-  generalize (normExponent2 (𝒞 := 𝒞) g e a).toNat = v at hWitness hLiftEq
-  rw [hLiftEq]
-  have hnNonneg : (n : ℚ) ≠ 0 := by exact_mod_cast hn.ne'
-  have hFloorNe : (floorJPower : ℚ) ≠ 0 := by exact_mod_cast hnS.ne'
-  refine ⟨div_ne_zero (mul_ne_zero (mul_ne_zero (pow_ne_zero _ hnNonneg) hP0) (pow_ne_zero _ hLambdaNonneg))
-      (mul_ne_zero (mul_ne_zero (pow_ne_zero _ hFloorNe) hEstimateLeft) (pow_ne_zero _ hLambdaNonneg)), ?_⟩
+  generalize D.derivativeScaleNormPower g a = P at hP0 hPHeight2 hExprEq
+  generalize replicatedSquareIndex.derivativeScaleNormPower g a = denFactor2 at hP0_2 hPHeight hExprEq
+  generalize (-(normExponent2 (𝒞 := 𝒞) g e a)).toNat = u at hu hExprEq
+  generalize (normExponent2 (𝒞 := 𝒞) g e a).toNat = v at hWitness hExprEq
+  rw [hExprEq]
+  have hnNeZero : (n : ℚ) ≠ 0 := by exact_mod_cast hn.ne'
+  have hFloorNeZero : (floorJPower : ℚ) ≠ 0 := by exact_mod_cast hnS.ne'
+  refine ⟨div_ne_zero (mul_ne_zero (mul_ne_zero (pow_ne_zero _ hnNeZero) hP0) (pow_ne_zero _ lambdaVal))
+      (mul_ne_zero (mul_ne_zero (pow_ne_zero _ hFloorNeZero) hP0_2) (pow_ne_zero _ lambdaVal)), ?_⟩
   set T : ℝ := (2 * d + 1) * (B * d * (Q + 1) + d * Q) with hT
   set errBound3 : ℝ := (2 * d + 1) * (d * Q) with hWLe19
-  have hSlice : ∀ (m : ℤ) (R : ℚ) (j : ℕ), logHeight₁ (m : ℚ) ≤ Q → logHeight₁ R ≤ g * a * T →
+  have hHeightCombine : ∀ (m : ℤ) (R : ℚ) (j : ℕ), logHeight₁ (m : ℚ) ≤ Q → logHeight₁ R ≤ g * a * T →
       logHeight₁ ((m : ℚ) ^ a' * R * Λ ^ j) ≤ a' * Q + g * a * T + j * errBound3 := by
     intro m R j hm hR
     calc logHeight₁ ((m : ℚ) ^ a' * R * Λ ^ j)
@@ -349,29 +349,29 @@ theorem norm_ratio_bound_from_heights : NormRatioBoundFromHeights := by
       _ = a' * logHeight₁ (m : ℚ) + logHeight₁ R + j * logHeight₁ Λ := by
           rw [logHeight₁_pow, logHeight₁_pow]
       _ ≤ a' * Q + g * a * T + j * errBound3 := by gcongr
-  have hnum := hSlice n P u hnLog hPSpec
-  have hden := hSlice floorJPower denFactor2 v hFloorHeight hEstimateRight2
+  have hnum := hHeightCombine n P u hnHeight hPHeight2
+  have hden := hHeightCombine floorJPower denFactor2 v hFloorHeight hPHeight
   have hSizeNonneg2 : 0 ≤ T := by positivity
-  have hBoundAux4 : T ≤ (2 * d + 1) * (B * d + d) * (Q + 1) := by
+  have hTLe : T ≤ (2 * d + 1) * (B * d + d) * (Q + 1) := by
     have h1 : (d : ℝ) * Q ≤ d * (Q + 1) := mul_le_mul_of_nonneg_left (by linarith) hdNonneg
     have : B * d * (Q + 1) + d * Q ≤ (B * d + d) * (Q + 1) := by
       calc B * d * (Q + 1) + d * Q ≤ B * d * (Q + 1) + d * (Q + 1) := by linarith only [h1]
         _ = _ := by ring
     calc T ≤ (2 * d + 1) * ((B * d + d) * (Q + 1)) := by rw [hT]; gcongr
       _ = _ := by ring
-  have hLabelBound2 : errBound3 ≤ (2 * d + 1) * d * (Q + 1) := by
+  have hWLe : errBound3 ≤ (2 * d + 1) * d * (Q + 1) := by
     calc errBound3 ≤ (2 * d + 1) * (d * (Q + 1)) := by rw [hWLe19]; gcongr; linarith
       _ = _ := by ring
-  have hSubEq := combine_chart_ratio_height_bounds (a := a) (a' := a') (g := g) (e := e) (k := 𝒞.k₁) (d := d)
+  have hMainBound := combine_chart_ratio_height_bounds (a := a) (a' := a') (g := g) (e := e) (k := 𝒞.k₁) (d := d)
     (u := u) (v := v) (Nat.cast_nonneg _) (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-    (Nat.cast_nonneg _) (Nat.cast_nonneg _) hQNonneg hSizeNonneg2 hBoundAux4 (by positivity) hLabelBound2 hu hWitness
-  have hQLower : Q + 1 ≤ (max C₀ 0 + 1) * (normalizedLogHeight3 t + 1) := by
+    (Nat.cast_nonneg _) (Nat.cast_nonneg _) hBoundNonneg hSizeNonneg2 hTLe (by positivity) hWLe hu hWitness
+  have hQLe : Q + 1 ≤ (max C₀ 0 + 1) * (normalizedLogHeight3 t + 1) := by
     have : C₀ * (normalizedLogHeight3 t + 1) ≤ max C₀ 0 * (normalizedLogHeight3 t + 1) :=
       mul_le_mul_of_nonneg_right (le_max_left _ _) (by linarith)
     have hM1 : 1 ≤ normalizedLogHeight3 t + 1 := by linarith
     rw [← hQ]
     linarith only [this, hM1]
-  have hKappaPos : 0 ≤ 2 + 2 * (g : ℝ) * ((2 * d + 1) * (B * d + d)) +
+  have hCoefNonneg : 0 ≤ 2 + 2 * (g : ℝ) * ((2 * d + 1) * (B * d + d)) +
       2 * ((e + g * 𝒞.k₁ + 1) * ((2 * d + 1) * d)) := by positivity
   rw [div_eq_mul_inv]
   calc _ ≤ logHeight₁ ((n : ℚ) ^ a' * P * Λ ^ u) +
@@ -379,13 +379,13 @@ theorem norm_ratio_bound_from_heights : NormRatioBoundFromHeights := by
     _ = logHeight₁ ((n : ℚ) ^ a' * P * Λ ^ u) + logHeight₁ ((floorJPower : ℚ) ^ a' * denFactor2 * Λ ^ v) := by
         rw [logHeight₁_inv]
     _ ≤ (a' * Q + g * a * T + u * errBound3) + (a' * Q + g * a * T + v * errBound3) := add_le_add hnum hden
-    _ ≤ _ := hSubEq
+    _ ≤ _ := hMainBound
     _ ≤ _ := by
         have h2 : ((a : ℝ) + a' + 1) * (Q + 1) ≤
             (a + a' + 1) * ((max C₀ 0 + 1) * (normalizedLogHeight3 t + 1)) :=
-          mul_le_mul_of_nonneg_left hQLower (by positivity)
+          mul_le_mul_of_nonneg_left hQLe (by positivity)
         calc _ ≤ _ * ((a + a' + 1) * ((max C₀ 0 + 1) * (normalizedLogHeight3 t + 1))) :=
-              mul_le_mul_of_nonneg_left h2 hKappaPos
+              mul_le_mul_of_nonneg_left h2 hCoefNonneg
           _ = _ := by ring
 
 end ArithmeticCore.AbelianHeights2

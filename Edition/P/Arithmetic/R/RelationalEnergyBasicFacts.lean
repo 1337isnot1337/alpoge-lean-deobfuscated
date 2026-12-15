@@ -9,7 +9,7 @@ public import P.Arithmetic.S.SphereAdditiveEnergyCaseSplit
 
 @[expose] public section
 
-namespace ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+namespace ArithmeticCore.IntegralPointCounting2.MainBound
 
 private lemma ite_le_ite_of_imp {P Q : Prop} [Decidable P] [Decidable Q] {t : ℝ} (ht : 0 ≤ t) (h : P → Q) :
     (if P then t else 0) ≤ if Q then t else 0 := by
@@ -40,4 +40,4 @@ theorem energy_relation_facts_hold : quadrupleSumMonotoneFacts := by
     refine Finset.sum_congr rfl fun x₂ _ => Finset.sum_congr rfl fun x₃ _ => Finset.sum_congr rfl fun x₄ _ => ?_
     rw [mul_right_comm (‖a x₁‖) (‖a x₃‖) (‖a x₂‖)]
 
-end ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+end ArithmeticCore.IntegralPointCounting2.MainBound

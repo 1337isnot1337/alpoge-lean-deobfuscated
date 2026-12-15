@@ -45,12 +45,12 @@ theorem growth_factor_lt_two_pow_cubic (a : ℕ) :
     2 ^ 24 * (a + 11) ^ 652 * ((100 * (a ^ 2 + 2)) ^ (10 * (a ^ 2 + 2)) + 10) * (2 * a ^ 2 + 2) <
       2 ^ (10 ^ 4 * (a + 1) ^ 3) := by
   have hx : a + 1 < 2 ^ (a + 1) := Nat.lt_two_pow_self
-  have hRelBound : 2 ^ (a + 5) = 2 ^ (a + 1) * 16 := by ring
-  have hEntry2 : 2 ^ (2 * a + 10) = 2 ^ (a + 1) * 2 ^ (a + 1) * 256 := by ring
+  have hPowSplit : 2 ^ (a + 5) = 2 ^ (a + 1) * 16 := by ring
+  have hPowSplitSq : 2 ^ (2 * a + 10) = 2 ^ (a + 1) * 2 ^ (a + 1) * 256 := by ring
   have hPowEq27 : 2 ^ (2 * a + 3) = 2 ^ (a + 1) * 2 ^ (a + 1) * 2 := by ring
-  have h1 : a + 11 ≤ 2 ^ (a + 5) := by rw [hRelBound]; omega
+  have h1 : a + 11 ≤ 2 ^ (a + 5) := by rw [hPowSplit]; omega
   have h2 : 100 * (a ^ 2 + 2) ≤ 2 ^ (2 * a + 10) := by
-    rw [hEntry2]
+    rw [hPowSplitSq]
     generalize 2 ^ (a + 1) = x at hx ⊢
     nlinarith [Nat.mul_le_mul hx.le hx.le]
   have h3 : 2 * a ^ 2 + 2 ≤ 2 ^ (2 * a + 3) := by
@@ -61,15 +61,15 @@ theorem growth_factor_lt_two_pow_cubic (a : ℕ) :
     rw [pow_mul 2]; exact Nat.pow_le_pow_left h2 _
   have h5 : (100 * (a ^ 2 + 2)) ^ (10 * (a ^ 2 + 2)) + 10 ≤
       2 ^ ((2 * a + 10) * (10 * (a ^ 2 + 2)) + 4) := by
-    have h6 := Nat.one_le_two_pow (n := (2 * a + 10) * (10 * (a ^ 2 + 2)))
+    have hOneLePow := Nat.one_le_two_pow (n := (2 * a + 10) * (10 * (a ^ 2 + 2)))
     have h7 : (2 : ℕ) ^ 4 = 16 := by norm_num
     rw [pow_add, h7]
     omega
-  have hAuxBound : (a + 11) ^ 652 ≤ 2 ^ ((a + 5) * 652) := by
+  have hPowLe : (a + 11) ^ 652 ≤ 2 ^ ((a + 5) * 652) := by
     rw [pow_mul]; gcongr
   calc 2 ^ 24 * (a + 11) ^ 652 * ((100 * (a ^ 2 + 2)) ^ (10 * (a ^ 2 + 2)) + 10) * (2 * a ^ 2 + 2)
       ≤ 2 ^ 24 * 2 ^ ((a + 5) * 652) * 2 ^ ((2 * a + 10) * (10 * (a ^ 2 + 2)) + 4) * 2 ^ (2 * a + 3) :=
-        Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left _ hAuxBound) h5) h3
+        Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left _ hPowLe) h5) h3
     _ = 2 ^ (24 + (a + 5) * 652 + ((2 * a + 10) * (10 * (a ^ 2 + 2)) + 4) + (2 * a + 3)) := by
         rw [← pow_add, ← pow_add, ← pow_add]
     _ < 2 ^ (10 ^ 4 * (a + 1) ^ 3) := Nat.pow_lt_pow_right (by norm_num) (exponent_sum_lt_cubic a)
@@ -79,12 +79,12 @@ theorem scaled_depth_exponent_lt {R l M q A c B : ℕ} (hR : 1 ≤ R) (hl : l = 
     (9 * (l + 11) + M * (l + 3)) * q + l < B * c := by
   have e2 : l ≤ q * (l + 11) := by nlinarith
   have hPowEq27 : M * (l + 3) * q ≤ M * (l + 11) * q := by gcongr; norm_num
-  have hEstimate12 : l + 11 ≤ 2 ^ 24 * (A * c) := by
+  have hLLe : l + 11 ≤ 2 ^ 24 * (A * c) := by
     generalize A * c = y at hA
     omega
   calc (9 * (l + 11) + M * (l + 3)) * q + l
       ≤ (M + 10) * q * (l + 11) := by nlinarith
-    _ ≤ (M + 10) * q * (2 ^ 24 * (A * c)) := Nat.mul_le_mul_left _ hEstimate12
+    _ ≤ (M + 10) * q * (2 ^ 24 * (A * c)) := Nat.mul_le_mul_left _ hLLe
     _ = 2 ^ 24 * A * (M + 10) * q * c := by ring
     _ < B * c := Nat.mul_lt_mul_of_pos_right hB hc
 
@@ -125,7 +125,7 @@ theorem two_pow_mul_one_add_two_pow_size_le_tower {R L T : ℕ} (hRLtL : R < L) 
   have hs : 1 + 2 ^ size L ≤ 2 ^ (size L + 1) := by
     have := Nat.one_le_two_pow (n := size L); rw [pow_succ]; omega
   have h2s : size L + size L = 2 ^ (2 ^ L + 1) := by rw [size, pow_succ]; ring
-  have hLBound2 : 2 ^ L + 1 ≤ 2 ^ 2 ^ T :=
+  have hPowSuccLe : 2 ^ L + 1 ≤ 2 ^ 2 ^ T :=
     calc 2 ^ L + 1 ≤ 2 ^ (L + 1) := by
           have := Nat.one_le_two_pow (n := L); rw [pow_succ]; omega
       _ ≤ 2 ^ 2 ^ T := Nat.pow_le_pow_right (by norm_num) hLtPow
@@ -134,7 +134,7 @@ theorem two_pow_mul_one_add_two_pow_size_le_tower {R L T : ℕ} (hRLtL : R < L) 
     _ ≤ 2 ^ (size L + size L) := Nat.pow_le_pow_right (by norm_num) (by omega)
     _ = 2 ^ 2 ^ (2 ^ L + 1) := by rw [h2s]
     _ ≤ 2 ^ 2 ^ 2 ^ 2 ^ T :=
-        Nat.pow_le_pow_right (by norm_num) (Nat.pow_le_pow_right (by norm_num) hLBound2)
+        Nat.pow_le_pow_right (by norm_num) (Nat.pow_le_pow_right (by norm_num) hPowSuccLe)
     _ = expTower 4 T := rfl
 
 end BudgetComparisonAssembly

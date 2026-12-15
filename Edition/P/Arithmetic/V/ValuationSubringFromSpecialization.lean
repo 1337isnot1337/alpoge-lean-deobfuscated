@@ -82,15 +82,15 @@ theorem exists_compatible_valuationSubring : SpecializationValuationLift := by
   intro K F _ _ z w hw
   obtain ⟨B, hle, hsub⟩ := Ideal.image_subset_nonunits_valuationSubring _ (strictRatioIdeal_ne_top z hw)
   refine ⟨B, fun a ha => ?_⟩
-  have hVal2 : z.val a = z.φ ⟨a, ha⟩ := by simp [RationalPoint2.val, ha]
-  rw [hVal2]
+  have hValEq : z.val a = z.φ ⟨a, ha⟩ := by simp [RationalPoint2.val, ha]
+  rw [hValEq]
   have hinv : 1 ≤ w (z.φ ⟨a, ha⟩) → a ≠ 0 ∧ a⁻¹ ∈ boundedFractionSubring z hw := by
     intro h
     have hφ : z.φ ⟨a, ha⟩ ≠ 0 := fun e => by simp [e] at h; linarith
     exact ⟨fun e => hφ (by simp [show (⟨a, ha⟩ : z.A) = 0 from Subtype.ext e]),
       1, ⟨a, ha⟩, hφ, by simp, by simpa using h⟩
-  refine ⟨⟨fun haLe2 => ?_, fun h => hle ⟨⟨a, ha⟩, 1, by simp, by simp, by simpa using h⟩⟩,
-    ⟨fun hWitness => ?_, fun h => ?_⟩⟩
+  refine ⟨⟨fun hMem => ?_, fun h => hle ⟨⟨a, ha⟩, 1, by simp, by simp, by simpa using h⟩⟩,
+    ⟨fun hImp => ?_, fun h => ?_⟩⟩
   · by_contra h
     push Not at h
     obtain ⟨ha0, hmem⟩ := hinv h.le
@@ -98,14 +98,14 @@ theorem exists_compatible_valuationSubring : SpecializationValuationLift := by
       ⟨1, ⟨a, ha⟩, fun e => by simp [e] at h; linarith,
       by simp, by simpa using h⟩
     have := hsub ⟨_, hI, rfl⟩
-    exact ((B.inv_mem_nonunits_iff.mp this).resolve_left ha0) haLe2
+    exact ((B.inv_mem_nonunits_iff.mp this).resolve_left ha0) hMem
   · by_contra h
     push Not at h
     obtain ⟨ha0, hmem⟩ := hinv h
     have h1 : B.valuation a⁻¹ ≤ 1 := (B.valuation_le_one_iff _).mpr (hle hmem)
     rw [map_inv₀] at h1
     have hpos : 0 < B.valuation a := B.valuation.pos_iff.mpr ha0
-    exact absurd ((inv_le_one₀ hpos).mp h1) (not_le.mpr hWitness)
+    exact absurd ((inv_le_one₀ hpos).mp h1) (not_le.mpr hImp)
   · have hD : a ∈ boundedFractionSubring z hw := ⟨⟨a, ha⟩, 1, by simp, by simp, by simpa using h.le⟩
     have hI : (⟨a, hD⟩ : boundedFractionSubring z hw) ∈ strictRatioIdeal z hw :=
       ⟨⟨a, ha⟩, 1, by simp, by simp, by simpa using h⟩

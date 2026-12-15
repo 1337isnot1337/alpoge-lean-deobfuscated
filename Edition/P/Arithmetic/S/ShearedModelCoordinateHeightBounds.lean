@@ -31,8 +31,7 @@ theorem height_sum_le {ι : Type} (s : Finset ι) (x : ι → K) :
   rw [← Finset.sum_div, div_le_iff₀ hd, add_mul, div_mul_cancel₀ _ hd.ne']
   linarith
 
-theorem ht_integral_le_of_log_house_le {a : 𝓞 K} {Λ : ℝ} (h : Real.log (max 1 (house (a : K))) ≤ Λ) :
-    StatementData.ht (a : K) ≤ Λ + 1 := by
+theorem ht_integral_le_of_log_house_le {a : 𝓞 K} {Λ : ℝ} (h : Real.log (max 1 (house (a : K))) ≤ Λ) : StatementData.ht (a : K) ≤ Λ + 1 := by
   have h0 : 0 ≤ Λ := le_trans (Real.log_nonneg (le_max_left 1 _)) h
   have h1 := ht_root_le_of_log_house_coeff_le (P := X + C a) (Λ := Λ) (t₀ := -(a : K)) (X_add_C_ne_zero a) (fun k => by
     rcases k with _ | _ | k
@@ -74,12 +73,12 @@ theorem coordinate_height_le {a₀ : 𝓞 K} (ha : a₀ ≠ 0) {Λ : ℝ} (hΛ :
   have h3 := height_sum_le Finset.univ ![P 0 - κ * P 1, κ * P 1]
   have h4 := height_mul_le3 (κ : K) (P 1)
   have h5 := height_sum_le (Finset.range κ) fun _ => (1 : K)
-  have h6 := height_nonneg4 (P 0 - κ * P 1)
+  have hValuation := height_nonneg4 (P 0 - κ * P 1)
   have h7 : (0 : ℝ) ≤ κ := Nat.cast_nonneg κ
-  have hAuxBound : StatementData.ht (1 : K) = 0 := by simp [StatementData.ht]
+  have hHtOne : StatementData.ht (1 : K) = 0 := by simp [StatementData.ht]
   simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, sub_add_cancel, Finset.card_univ,
     Fintype.card_fin, Nat.cast_succ, Nat.cast_zero] at h3
-  simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one, hAuxBound, mul_zero, add_zero] at h5
+  simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one, hHtOne, mul_zero, add_zero] at h5
   fin_cases j
   · show StatementData.ht (P 0) ≤ _
     linarith
@@ -101,56 +100,54 @@ theorem place_root_le_one_of_monic (i : K →+* AlgNumbers) {Ω : Type} [Field �
 
 end EffectiveMixedShimuraModelForm
 
-theorem coordinate_height_le_pow_two_hundred {X n T H Λ κ h : ℝ} (hX : 30 ≤ X) (hnNonneg : 0 ≤ n) (hn :
-    n + 1 ≤ X ^ 3) (hκ : κ ≤ X) (hT : 0 ≤ T)
+theorem coordinate_height_le_pow_two_hundred {X n T H Λ κ h : ℝ} (hX : 30 ≤ X) (hnNonneg : 0 ≤ n) (hn : n + 1 ≤ X ^ 3) (hκ : κ ≤ X) (hT : 0 ≤ T)
     (hH : 0 ≤ H) (hLambdaNonneg : 0 ≤ Λ) (hΛ : Λ ≤ X ^ 20 * (H + 1))
     (hh : h ≤ (n + 1) * ((n + 1) * (Λ + 2 + n * T)) + 1 + Λ + 3 + T + κ) : h ≤ X ^ 200 * (1 + H + T) := by
   have h1 : 1 ≤ X := by linarith
   have a1 : X ≤ X ^ 20 := le_self_pow₀ h1 (by norm_num)
   have a2 : X ^ 3 ≤ X ^ 20 := pow_le_pow_right₀ h1 (by norm_num)
   have a3 : X ^ 27 ≤ X ^ 200 := pow_le_pow_right₀ h1 (by norm_num)
-  have hMulLeftLe : 1 ≤ X ^ 3 * X ^ 3 := one_le_mul_of_one_le_of_one_le (one_le_pow₀ h1) (one_le_pow₀ h1)
+  have hOneLeXSix : 1 ≤ X ^ 3 * X ^ 3 := one_le_mul_of_one_le_of_one_le (one_le_pow₀ h1) (one_le_pow₀ h1)
   have e : X ^ 27 * (1 + H + T) = X * (X ^ 3 * X ^ 3 * (X ^ 20 * (1 + H + T))) := by ring
   refine le_trans ?_ (mul_le_mul_of_nonneg_right a3 (by linarith))
   rw [e]
   generalize X ^ 20 = c at *
   generalize X ^ 3 = b at *
   have u1 : c ≤ c * (1 + H + T) := le_mul_of_one_le_right (by linarith) (by linarith)
-  have hLeMul3 : Λ ≤ c * (1 + H + T) := hΛ.trans (mul_le_mul_of_nonneg_left (by linarith) (by linarith))
+  have hLeScaled : Λ ≤ c * (1 + H + T) := hΛ.trans (mul_le_mul_of_nonneg_left (by linarith) (by linarith))
   have twoCoordinateWittTriple : (n + 1) * T ≤ c * (1 + H + T) := mul_le_mul (by linarith) (by linarith) hT (by linarith)
   have u0 : 0 ≤ n * T := mul_nonneg hnNonneg hT
   generalize c * (1 + H + T) = U at *
   have u4 : (n + 1) * ((n + 1) * (Λ + 2 + n * T)) ≤ b * (b * (3 * U)) :=
     mul_le_mul hn (mul_le_mul hn (by linarith) (by positivity) (by linarith)) (by positivity) (by linarith)
-  have hComparison : U ≤ b * b * U := le_mul_of_one_le_left (by linarith) hMulLeftLe
-  have hSix : 30 * (b * b * U) ≤ X * (b * b * U) := mul_le_mul_of_nonneg_right hX (by linarith)
+  have hLeMulLeft : U ≤ b * b * U := le_mul_of_one_le_left (by linarith) hOneLeXSix
+  have hMulLe83 : 30 * (b * b * U) ≤ X * (b * b * U) := mul_le_mul_of_nonneg_right hX (by linarith)
   nlinarith
 
 theorem model_cost_le_pow_two_hundred {X δ H Λ g l : ℝ} (hδ : 2 ≤ δ) (hX : 15 * δ ≤ X) (hH : 0 ≤ H) (hLambdaNonneg : 0 ≤ Λ)
     (hΛ : Λ ≤ X ^ 20 * (H + 1)) (hg : g ≤ (14 * δ ^ 8 + δ + 2) ^ 14 * ((δ + 2) ^ 12 * (Λ + 1) + Λ + 1))
     (hl : l ≤ 2 * δ ^ 4) : g + l ≤ X ^ 200 * (1 + H) := by
   have h1 : 1 ≤ X := by linarith
-  have b1 : δ ≤ δ ^ 8 := le_self_pow₀ (by linarith) (by norm_num)
-  have b2 : δ ^ 4 ≤ δ ^ 8 := pow_le_pow_right₀ (by linarith) (by norm_num)
-  have first_index_card_le_two_pow_T : (15 * δ) ^ 8 ≤ X ^ 8 := pow_le_pow_left₀ (by linarith) hX 8
-  rw [mul_pow] at first_index_card_le_two_pow_T
-  have first_construction_cost_le_size : (14 * δ ^ 8 + δ + 2) ^ 14 ≤ (X ^ 8) ^ 14 := pow_le_pow_left₀ (by positivity) (by linarith) 14
-  have first_size_le_two_pow_T : (δ + 2) ^ 12 ≤ X ^ 12 := pow_le_pow_left₀ (by linarith) (by linarith) 12
-  have hFirstBound : X ^ 8 ≤ X ^ 20 := pow_le_pow_right₀ h1 (by norm_num)
-  have hSecondBound : X ^ 145 ≤ X ^ 200 := pow_le_pow_right₀ h1 (by norm_num)
-  have hBBound3 : 1 ≤ X ^ 12 := one_le_pow₀ h1
-  have hCw : 1 ≤ (X ^ 8) ^ 14 := one_le_pow₀ (one_le_pow₀ h1)
+  have hDeltaLePow : δ ≤ δ ^ 8 := le_self_pow₀ (by linarith) (by norm_num)
+  have hPowFourLe : δ ^ 4 ≤ δ ^ 8 := pow_le_pow_right₀ (by linarith) (by norm_num)
+  have hXEightBound : (15 * δ) ^ 8 ≤ X ^ 8 := pow_le_pow_left₀ (by linarith) hX 8
+  rw [mul_pow] at hXEightBound
+  have hBigPowLe : (14 * δ ^ 8 + δ + 2) ^ 14 ≤ (X ^ 8) ^ 14 := pow_le_pow_left₀ (by positivity) (by linarith) 14
+  have hDeltaTwoPowLe : (δ + 2) ^ 12 ≤ X ^ 12 := pow_le_pow_left₀ (by linarith) (by linarith) 12
+  have hXEightLe : X ^ 8 ≤ X ^ 20 := pow_le_pow_right₀ h1 (by norm_num)
+  have hXPowLe : X ^ 145 ≤ X ^ 200 := pow_le_pow_right₀ h1 (by norm_num)
+  have hOneLeXTwelve : 1 ≤ X ^ 12 := one_le_pow₀ h1
+  have hOneLeXBig : 1 ≤ (X ^ 8) ^ 14 := one_le_pow₀ (one_le_pow₀ h1)
   have e : X ^ 145 * (1 + H) = X * ((X ^ 8) ^ 14 * (X ^ 12 * (X ^ 20 * (H + 1)))) := by ring
-  refine le_trans ?_ (mul_le_mul_of_nonneg_right hSecondBound (by linarith))
+  refine le_trans ?_ (mul_le_mul_of_nonneg_right hXPowLe (by linarith))
   rw [e]
   have u1 : X ^ 20 ≤ X ^ 20 * (H + 1) := le_mul_of_one_le_right (by positivity) (by linarith)
   generalize X ^ 20 * (H + 1) = V at *
-  have hLeMul3 : V ≤ X ^ 12 * V := le_mul_of_one_le_left (by linarith) hBBound3
-  have twoCoordinateWittTriple : (δ + 2) ^ 12 * (Λ + 1) ≤ X ^ 12 * (2 * V) :=
-      mul_le_mul first_size_le_two_pow_T (by linarith) (by linarith) (by linarith)
-  have u4 := hg.trans (mul_le_mul first_construction_cost_le_size (show _ ≤ 4 * (X ^ 12 * V) by linarith) (by positivity) (by linarith))
-  have hComparison : X ^ 12 * V ≤ (X ^ 8) ^ 14 * (X ^ 12 * V) := le_mul_of_one_le_left (by linarith) hCw
-  have hSix := mul_le_mul_of_nonneg_right (show 30 ≤ X by linarith) (show 0 ≤ (X ^ 8) ^ 14 * (X ^ 12 * V) by linarith)
+  have hLeScaled : V ≤ X ^ 12 * V := le_mul_of_one_le_left (by linarith) hOneLeXTwelve
+  have twoCoordinateWittTriple : (δ + 2) ^ 12 * (Λ + 1) ≤ X ^ 12 * (2 * V) := mul_le_mul hDeltaTwoPowLe (by linarith) (by linarith) (by linarith)
+  have u4 := hg.trans (mul_le_mul hBigPowLe (show _ ≤ 4 * (X ^ 12 * V) by linarith) (by positivity) (by linarith))
+  have hLeMulLeft : X ^ 12 * V ≤ (X ^ 8) ^ 14 * (X ^ 12 * V) := le_mul_of_one_le_left (by linarith) hOneLeXBig
+  have hMulLe83 := mul_le_mul_of_nonneg_right (show 30 ≤ X by linarith) (show 0 ≤ (X ^ 8) ^ 14 * (X ^ 12 * V) by linarith)
   rw [mul_left_comm] at u4
   generalize (X ^ 8) ^ 14 * (X ^ 12 * V) = Z at *
   generalize X ^ 12 * V = Y at *

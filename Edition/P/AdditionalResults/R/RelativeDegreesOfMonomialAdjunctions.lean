@@ -62,7 +62,7 @@ theorem relfinrank_sup_monomial {Φ Φ' : IntermediateField F Ω} (h : Φ ≤ Φ
     have := relfinrank_adjoin_base_change (F := Φ) _ hy'
     exact this
 
-theorem filtrationScore_le_genericInner [CharZero F] {ι : Type} [Finite ι] (w : ι → Ω) (hw : ∀ i, IsIntegral F (w i)) [Algebra F F'] [IsAlgClosed F']
+theorem degree_le3 [CharZero F] {ι : Type} [Finite ι] (w : ι → Ω) (hw : ∀ i, IsIntegral F (w i)) [Algebra F F'] [IsAlgClosed F']
     (s : Set (ι → F')) (hs : s.Finite)
     (h : ∀ φ : adjoin F (Set.range w) →ₐ[F] F', (fun i => φ ⟨w i, subset_adjoin _ _ ⟨i, rfl⟩⟩) ∈ s) :
     0 < Module.finrank F (adjoin F (Set.range w)) ∧ Module.finrank F (adjoin F (Set.range w)) ≤ s.ncard := by

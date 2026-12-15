@@ -45,7 +45,7 @@ private theorem exists_filtered_division_of_degree_lt [Nontrivial T] {w : ℕ} {
       convert h1 using 2
       · rw [hk, Nat.cast_sub hmn]; ring
       · simp
-    have hPD : P * D ∈ (Φ.Estimates6 w).F a b := by
+    have hMulMem : P * D ∈ (Φ.Estimates6 w).F a b := by
       convert (Φ.Estimates6 w).mul_mem hPMem hD using 2
       simp
     have hIndexWeightEq : (P * D).degree = N.degree := by
@@ -59,7 +59,7 @@ private theorem exists_filtered_division_of_degree_lt [Nontrivial T] {w : ℕ} {
     have hle : N.degree ≤ n := by
       rw [degree_eq_natDegree hNNeZero] at hN ⊢
       exact_mod_cast Nat.lt_succ_iff.mp (by exact_mod_cast hN)
-    obtain ⟨q, r, hq, hr, hrq, hrd⟩ := ih (hsub.trans_le hle) (sub_mem hNF hPD)
+    obtain ⟨q, r, hq, hr, hrq, hrd⟩ := ih (hsub.trans_le hle) (sub_mem hNF hMulMem)
     refine ⟨q + P, r, add_mem hq hPMem, hr, ?_, hrd⟩
     rw [mul_add, ← add_assoc, hrq]
     ring

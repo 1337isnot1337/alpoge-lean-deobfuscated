@@ -153,24 +153,24 @@ private theorem exists_split_coprime_part {K : Type} [Field K] (B : MvPolynomial
   intro hF
   by_cases hrel : IsRelPrime F B
   · exact ⟨1, F, 0, (one_mul F).symm, by simp, hrel⟩
-  · obtain ⟨d, hDetNe6, hBBound2, hdu⟩ : ∃ d, d ∣ F ∧ d ∣ B ∧ ¬ IsUnit d := by
+  · obtain ⟨d, hdDvdF, hdDvdB, hdu⟩ : ∃ d, d ∣ F ∧ d ∣ B ∧ ¬ IsUnit d := by
       by_contra hNonzero
       apply hrel
-      intro d hDetNe6 hBBound2
+      intro d hdDvdF hdDvdB
       by_contra hdu
-      exact hNonzero ⟨d, hDetNe6, hBBound2, hdu⟩
+      exact hNonzero ⟨d, hdDvdF, hdDvdB, hdu⟩
     have hDNeZero : d ≠ 0 := by
       rintro rfl
-      exact hF (zero_dvd_iff.mp hDetNe6)
-    obtain ⟨q, hq, hqBound⟩ := WfDvdMonoid.exists_irreducible_factor hdu hDNeZero
-    obtain ⟨F', rfl⟩ := hqBound.trans hDetNe6
+      exact hF (zero_dvd_iff.mp hdDvdF)
+    obtain ⟨q, hq, hQDvd⟩ := WfDvdMonoid.exists_irreducible_factor hdu hDNeZero
+    obtain ⟨F', rfl⟩ := hQDvd.trans hdDvdF
     have hF' : F' ≠ 0 := right_ne_zero_of_mul hF
-    have hdeg := MvPolynomial.totalDegree_mul_of_isDomain hq.ne_zero hF'
+    have hDegMul3 := MvPolynomial.totalDegree_mul_of_isDomain hq.ne_zero hF'
     have hpos := totalDegree_pos_of_irreducible hq
-    obtain ⟨G, H, n, hGH, hGEstimate3, hEntropyB⟩ := ih F'.totalDegree (by omega) F' rfl hF'
-    refine ⟨q * G, H, n + 1, by rw [hGH, mul_assoc], ?_, hEntropyB⟩
+    obtain ⟨G, H, n, hGH, hCoprimePart, hPowPart⟩ := ih F'.totalDegree (by omega) F' rfl hF'
+    refine ⟨q * G, H, n + 1, by rw [hGH, mul_assoc], ?_, hPowPart⟩
     rw [pow_succ']
-    exact mul_dvd_mul (hqBound.trans hBBound2) hGEstimate3
+    exact mul_dvd_mul (hQDvd.trans hdDvdB) hCoprimePart
 
 private theorem X_pow_dvd_of_mul_dvd {K : Type} [Field K] {g h : K⟦X⟧} {M N c : ℕ}
     (hgh : (X : K⟦X⟧) ^ M ∣ g * h) (hg : g ≠ 0) (hc : order g ≤ c) (hNM : N + c ≤ M) :
@@ -201,7 +201,7 @@ private theorem order_aeval_le_of_dvd_pow {K : Type} [Field K] {v : Fin 2 → K�
   intro R
   induction hN : R.totalDegree using Nat.strong_induction_on generalizing R with
   | _ N ih =>
-  intro hRRestrict hR
+  intro hDvd hR
   have hRNeZero : R ≠ 0 := by
     rintro rfl
     exact hR (map_zero _)
@@ -217,21 +217,21 @@ private theorem order_aeval_le_of_dvd_pow {K : Type} [Field K] {v : Fin 2 → K�
     rw [map_mul] at hR ⊢
     have hqEvalNe : MvPolynomial.aeval v q ≠ 0 := left_ne_zero_of_mul hR
     have hsEvalNe : MvPolynomial.aeval v s ≠ 0 := right_ne_zero_of_mul hR
-    have hdeg := MvPolynomial.totalDegree_mul_of_isDomain hq.ne_zero hs0
+    have hDegMul3 := MvPolynomial.totalDegree_mul_of_isDomain hq.ne_zero hs0
     have hpos := totalDegree_pos_of_irreducible hq
-    have hQLe : q ∣ B' :=
+    have hQDvdB : q ∣ B' :=
       (UniqueFactorizationMonoid.irreducible_iff_prime.mp hq).dvd_of_dvd_pow
-        (dvd_of_mul_right_dvd hRRestrict)
-    have hqDeg : ∀ i, q.degreeOf i ≤ δ₀ := fun i => (degreeOf_le_of_dvd hQLe hB' i).trans (hδ₀ i)
+        (dvd_of_mul_right_dvd hDvd)
+    have hDegreeOfQLe : ∀ i, q.degreeOf i ≤ δ₀ := fun i => (degreeOf_le_of_dvd hQDvdB hB' i).trans (hδ₀ i)
     have hδ : ∀ i, q.degreeOf i ≤ max (q.degreeOf 0) (q.degreeOf 1) := by
       intro i
       fin_cases i
       · exact le_max_left _ _
       · exact le_max_right _ _
-    have hqMaxDeg : max (q.degreeOf 0) (q.degreeOf 1) ≤ δ₀ := max_le (hqDeg 0) (hqDeg 1)
-    have hDeltaT : max (q.degreeOf 0) (q.degreeOf 1) ≤ q.totalDegree :=
+    have hqMaxDeg : max (q.degreeOf 0) (q.degreeOf 1) ≤ δ₀ := max_le (hDegreeOfQLe 0) (hDegreeOfQLe 1)
+    have hMaxDegreeLeTotal : max (q.degreeOf 0) (q.degreeOf 1) ≤ q.totalDegree :=
       max_le (MvPolynomial.degreeOf_le_totalDegree q 0) (MvPolynomial.degreeOf_le_totalDegree q 1)
-    have hValPos10 : order (MvPolynomial.aeval v q) ≤
+    have hOrderQBound : order (MvPolynomial.aeval v q) ≤
         (60 * max (q.degreeOf 0) (q.degreeOf 1) ^ 2 : ℕ) := by
       by_contra hlt
       rw [not_le] at hlt
@@ -241,13 +241,13 @@ private theorem order_aeval_le_of_dvd_pow {K : Type} [Field K] {v : Fin 2 → K�
       intro m hm
       apply coeff_of_lt_order
       exact lt_of_le_of_lt (by exact_mod_cast Nat.lt_succ_iff.mp hm) hlt
-    have hsAux12 := ih s.totalDegree (by omega) s rfl (dvd_of_mul_left_dvd hRRestrict) hsEvalNe
+    have hInductionS := ih s.totalDegree (by omega) s rfl (dvd_of_mul_left_dvd hDvd) hsEvalNe
     rw [order_mul]
-    refine (add_le_add hValPos10 hsAux12).trans ?_
-    rw [← Nat.cast_add, Nat.cast_le, ← hN, hdeg]
+    refine (add_le_add hOrderQBound hInductionS).trans ?_
+    rw [← Nat.cast_add, Nat.cast_le, ← hN, hDegMul3]
     have hsq : max (q.degreeOf 0) (q.degreeOf 1) ^ 2 ≤ δ₀ * q.totalDegree := by
       rw [sq]
-      exact Nat.mul_le_mul hqMaxDeg hDeltaT
+      exact Nat.mul_le_mul hqMaxDeg hMaxDegreeLeTotal
     nlinarith
 
 private theorem ne_zero_of_cm_param {K : Type} [Field K] [CharZero K] {p : ℕ} (hp : p.Prime)
@@ -290,14 +290,14 @@ private theorem map_shifted_pair_eq {E L : Type} [Field E] [Field L] (ι : E →
   funext i
   fin_cases i <;> simp
 
-private theorem aeval_ne_zero_via_complex_embedding (hCoeffBound : AdaptedLiftCoefficientFormula) (hNotAlgebraic : AdaptedLiftLowDegreeNonvanishing)
-    {p : ℕ} (hp : p.Prime) (hFifth : 5 ≤ p) {j₀ : ℤ} (hj : j₀ = 0 ∨ j₀ = 1728)
-    {E : Type} [Field E] [CharZero E] (w : E) (hw : w ≠ 0) (comp_injective2 : E →+* ℂ)
-    (aut_preserves_and_inverse : isSpecialJPrimeSlope p j₀ (comp_injective2 w))
-    {K : Type} [Field K] [CharZero K] (iota2 : E →+* K) {φ : K⟦X⟧} (hAlong : IsNormalizedSchwarzianSolution (j₀ : K) (iota2 w) φ)
+private theorem aeval_ne_zero_via_complex_embedding (hCoeffFormula4 : AdaptedLiftCoefficientFormula) (hNotAlgebraic : AdaptedLiftLowDegreeNonvanishing)
+    {p : ℕ} (hp : p.Prime) (hFiveLe7 : 5 ≤ p) {j₀ : ℤ} (hj : j₀ = 0 ∨ j₀ = 1728)
+    {E : Type} [Field E] [CharZero E] (w : E) (hw : w ≠ 0) (complexEmbedding5 : E →+* ℂ)
+    (hSpecial10 : isSpecialJPrimeSlope p j₀ (complexEmbedding5 w))
+    {K : Type} [Field K] [CharZero K] (iota2 : E →+* K) {φ : K⟦X⟧} (hAdapted28 : IsNormalizedSchwarzianSolution (j₀ : K) (iota2 w) φ)
     {Q : MvPolynomial (Fin 2) ℚ} (hQ : Q ≠ 0) (hQp : Q.degreeOf 1 ≤ p) :
     MvPolynomial.aeval ![C (j₀ : K) + X, C (j₀ : K) + φ] Q ≠ 0 := by
-  obtain ⟨P, -, hP⟩ := hCoeffBound j₀ hj
+  obtain ⟨P, -, hP⟩ := hCoeffFormula4 j₀ hj
   obtain ⟨ψ, hψ⟩ : ∃ ψ : E⟦X⟧, ∀ n, coeff n ψ =
       Polynomial.aeval w (P n) / ((6 * (3 * n + 1).factorial : ℕ) : E) ^ (100 * n) :=
     ⟨PowerSeries.mk _, fun n => coeff_mk _ _⟩
@@ -311,29 +311,29 @@ private theorem aeval_ne_zero_via_complex_embedding (hCoeffBound : AdaptedLiftCo
   have hNonzero : ∀ (L : Type) [Field L] [CharZero L] (n : ℕ),
       ((6 * (3 * n + 1).factorial : ℕ) : L) ^ (100 * n) ≠ 0 :=
     fun L _ _ n => pow_ne_zero _ (Nat.cast_ne_zero.mpr (by positivity))
-  have hMapEq12 : PowerSeries.map iota2 ψ = φ := by
-    have hc := (hP K (iota2 w) φ ((map_ne_zero iota2).mpr hw)).mp hAlong
+  have hMapPsiEqPhi : PowerSeries.map iota2 ψ = φ := by
+    have hc := (hP K (iota2 w) φ ((map_ne_zero iota2).mpr hw)).mp hAdapted28
     ext n
     rw [hcoe K iota2 n, div_eq_iff (hNonzero K n), ← hc n, mul_comm]
-  have hMappedSeries : IsNormalizedSchwarzianSolution ((j₀ : ℤ) : ℂ) (comp_injective2 w) (PowerSeries.map comp_injective2 ψ) := by
-    refine (hP ℂ (comp_injective2 w) _ ((map_ne_zero comp_injective2).mpr hw)).mpr fun n => ?_
-    rw [hcoe ℂ comp_injective2 n, mul_div_cancel₀ _ (hNonzero ℂ n)]
+  have hMappedSeries : IsNormalizedSchwarzianSolution ((j₀ : ℤ) : ℂ) (complexEmbedding5 w) (PowerSeries.map complexEmbedding5 ψ) := by
+    refine (hP ℂ (complexEmbedding5 w) _ ((map_ne_zero complexEmbedding5).mpr hw)).mpr fun n => ?_
+    rw [hcoe ℂ complexEmbedding5 n, mul_div_cancel₀ _ (hNonzero ℂ n)]
   intro h0
   have hE : MvPolynomial.aeval ![C (j₀ : E) + X, C (j₀ : E) + ψ] Q = 0 := by
     apply PowerSeries.map_injective iota2 iota2.injective
-    rw [map_zero, map_aeval_eq_aeval_map2, map_shifted_pair_eq, hMapEq12, h0]
-  have hC := congrArg (PowerSeries.map comp_injective2) hE
+    rw [map_zero, map_aeval_eq_aeval_map2, map_shifted_pair_eq, hMapPsiEqPhi, h0]
+  have hC := congrArg (PowerSeries.map complexEmbedding5) hE
   rw [map_aeval_eq_aeval_map2, map_shifted_pair_eq, map_zero] at hC
-  have hDenPos : MvPolynomial.map (algebraMap ℚ ℂ) Q ≠ 0 := by
+  have hMapQNeZero : MvPolynomial.map (algebraMap ℚ ℂ) Q ≠ 0 := by
     simpa using (MvPolynomial.map_injective _ (algebraMap ℚ ℂ).injective).ne hQ
-  apply hNotAlgebraic p j₀ (comp_injective2 w) (PowerSeries.map comp_injective2 ψ) (MvPolynomial.map (algebraMap ℚ ℂ) Q) hp hFifth aut_preserves_and_inverse
-    hMappedSeries hDenPos ((degreeOf_map_le _ Q 1).trans hQp)
+  apply hNotAlgebraic p j₀ (complexEmbedding5 w) (PowerSeries.map complexEmbedding5 ψ) (MvPolynomial.map (algebraMap ℚ ℂ) Q) hp hFiveLe7 hSpecial10
+    hMappedSeries hMapQNeZero ((degreeOf_map_le _ Q 1).trans hQp)
   rw [MvPolynomial.aeval_map_algebraMap]
   exact hC
 
-private theorem aeval_shifted_solution_ne_zero (hCoeffBound : AdaptedLiftCoefficientFormula) (hNotAlgebraic : AdaptedLiftLowDegreeNonvanishing)
-    {p : ℕ} (hp : p.Prime) (hFifth : 5 ≤ p) {K : Type} [Field K] [CharZero K] {j₀ : ℤ} {u : K}
-    {φ : K⟦X⟧} (hm : isSpecialJPrimeSlope p j₀ u) (hAlong : IsNormalizedSchwarzianSolution (j₀ : K) u φ)
+private theorem aeval_shifted_solution_ne_zero (hCoeffFormula4 : AdaptedLiftCoefficientFormula) (hNotAlgebraic : AdaptedLiftLowDegreeNonvanishing)
+    {p : ℕ} (hp : p.Prime) (hFiveLe7 : 5 ≤ p) {K : Type} [Field K] [CharZero K] {j₀ : ℤ} {u : K}
+    {φ : K⟦X⟧} (hm : isSpecialJPrimeSlope p j₀ u) (hAdapted28 : IsNormalizedSchwarzianSolution (j₀ : K) u φ)
     {Q : MvPolynomial (Fin 2) ℚ} (hQ : Q ≠ 0) (hQp : Q.degreeOf 1 ≤ p) :
     MvPolynomial.aeval ![C (j₀ : K) + X, C (j₀ : K) + φ] Q ≠ 0 := by
   have hu := ne_zero_of_cm_param hp hm
@@ -354,14 +354,14 @@ private theorem aeval_shifted_solution_ne_zero (hCoeffBound : AdaptedLiftCoeffic
       charZero_of_injective_algebraMap (algebraMap ℚ _).injective
     let iota2 : AdjoinRoot (Polynomial.X ^ 2 + 1 : Polynomial ℚ) →+* K :=
       AdjoinRoot.lift (algebraMap ℚ K) θ (by simpa using hθ)
-    let comp_injective2 : AdjoinRoot (Polynomial.X ^ 2 + 1 : Polynomial ℚ) →+* ℂ :=
+    let complexEmbedding5 : AdjoinRoot (Polynomial.X ^ 2 + 1 : Polynomial ℚ) →+* ℂ :=
       AdjoinRoot.lift (algebraMap ℚ ℂ) Complex.I (by simp)
     let w : AdjoinRoot (Polynomial.X ^ 2 + 1 : Polynomial ℚ) :=
       ((a : AdjoinRoot (Polynomial.X ^ 2 + 1 : Polynomial ℚ)) +
         (b : AdjoinRoot (Polynomial.X ^ 2 + 1 : Polynomial ℚ)) *
           AdjoinRoot.root (Polynomial.X ^ 2 + 1 : Polynomial ℚ)) ^ 4 /
         (p : AdjoinRoot (Polynomial.X ^ 2 + 1 : Polynomial ℚ)) ^ 2
-    have hWeightAux2 : iota2 w = u := by
+    have hEmbedEq6 : iota2 w = u := by
       simp only [w, iota2, map_div₀, map_pow, map_add, map_mul, map_intCast, map_natCast,
         AdjoinRoot.lift_root]
       rw [← hua]
@@ -369,11 +369,11 @@ private theorem aeval_shifted_solution_ne_zero (hCoeffBound : AdaptedLiftCoeffic
     have hw : w ≠ 0 := by
       intro h
       apply hu
-      rw [← hWeightAux2, h, map_zero]
-    refine aeval_ne_zero_via_complex_embedding hCoeffBound hNotAlgebraic hp hFifth (Or.inr rfl) w hw comp_injective2 ?_ iota2
-      (hWeightAux2 ▸ hAlong) hQ hQp
+      rw [← hEmbedEq6, h, map_zero]
+    refine aeval_ne_zero_via_complex_embedding hCoeffFormula4 hNotAlgebraic hp hFiveLe7 (Or.inr rfl) w hw complexEmbedding5 ?_ iota2
+      (hEmbedEq6 ▸ hAdapted28) hQ hQp
     refine ⟨a, b, Complex.I, Or.inl ⟨rfl, by simp, hab, ?_⟩⟩
-    simp only [w, comp_injective2, map_div₀, map_pow, map_add, map_mul, map_intCast, map_natCast,
+    simp only [w, complexEmbedding5, map_div₀, map_pow, map_add, map_mul, map_intCast, map_natCast,
       AdjoinRoot.lift_root]
     field_simp
   · have hirr : Irreducible (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial ℚ) := by
@@ -395,14 +395,14 @@ private theorem aeval_shifted_solution_ne_zero (hCoeffBound : AdaptedLiftCoeffic
       linear_combination h3
     let iota2 : AdjoinRoot (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial ℚ) →+* K :=
       AdjoinRoot.lift (algebraMap ℚ K) θ (by simpa using hθ)
-    let comp_injective2 : AdjoinRoot (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial ℚ) →+* ℂ :=
+    let complexEmbedding5 : AdjoinRoot (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial ℚ) →+* ℂ :=
       AdjoinRoot.lift (algebraMap ℚ ℂ) ω (by simpa using hω)
     let w : AdjoinRoot (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial ℚ) :=
       ((a : AdjoinRoot (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial ℚ)) +
         (b : AdjoinRoot (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial ℚ)) *
           AdjoinRoot.root (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial ℚ)) ^ 6 /
         (p : AdjoinRoot (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial ℚ)) ^ 3
-    have hWeightAux2 : iota2 w = u := by
+    have hEmbedEq6 : iota2 w = u := by
       simp only [w, iota2, map_div₀, map_pow, map_add, map_mul, map_intCast, map_natCast,
         AdjoinRoot.lift_root]
       rw [← hua]
@@ -410,11 +410,11 @@ private theorem aeval_shifted_solution_ne_zero (hCoeffBound : AdaptedLiftCoeffic
     have hw : w ≠ 0 := by
       intro h
       apply hu
-      rw [← hWeightAux2, h, map_zero]
-    refine aeval_ne_zero_via_complex_embedding hCoeffBound hNotAlgebraic hp hFifth (Or.inl rfl) w hw comp_injective2 ?_ iota2
-      (hWeightAux2 ▸ hAlong) hQ hQp
+      rw [← hEmbedEq6, h, map_zero]
+    refine aeval_ne_zero_via_complex_embedding hCoeffFormula4 hNotAlgebraic hp hFiveLe7 (Or.inl rfl) w hw complexEmbedding5 ?_ iota2
+      (hEmbedEq6 ▸ hAdapted28) hQ hQp
     refine ⟨a, b, ω, Or.inr ⟨rfl, hω, hab, ?_⟩⟩
-    simp only [w, comp_injective2, map_div₀, map_pow, map_add, map_mul, map_intCast, map_natCast,
+    simp only [w, complexEmbedding5, map_div₀, map_pow, map_add, map_mul, map_intCast, map_natCast,
       AdjoinRoot.lift_root]
     field_simp
 
@@ -434,37 +434,37 @@ private theorem large_bound_le_of_threshold {p : ℕ} (hp : hugePrimeThreshold �
   omega
 
 theorem exists_coprime_auxiliary_polynomial : CoprimeVanishingPolynomialExists := by
-  intro hCoeffBound hNotAlgebraic hMult hNondeg hMapEq2 p B hp hpc hB hBDegree
-  have hpLarge := large_bound_le_of_threshold hpc
-  obtain ⟨A, -, hA⟩ := hMapEq2 hCoeffBound hNondeg p (2 * 10 ^ 8) (8 * 10 ^ 15) hp hpc (by norm_num)
+  intro hCoeffFormula4 hNotAlgebraic hMult hNondeg hMapEq p B hp hpc hB hBDegree
+  have hPSize := large_bound_le_of_threshold hpc
+  obtain ⟨A, -, hA⟩ := hMapEq hCoeffFormula4 hNondeg p (2 * 10 ^ 8) (8 * 10 ^ 15) hp hpc (by norm_num)
     (by norm_num)
-  obtain ⟨b, hNonneg6, hScaleEq⟩ : ∃ b : Fin (2 * 10 ^ 8 + 1) × Fin (2 * 10 ^ 8 + 1) → ℚ,
+  obtain ⟨b, hbNe25, hBKernel⟩ : ∃ b : Fin (2 * 10 ^ 8 + 1) × Fin (2 * 10 ^ 8 + 1) → ℚ,
       b ≠ 0 ∧ Matrix.mulVec (A.map (Int.cast : ℤ → ℚ)) b = 0 := by
-    have hKer := LinearMap.ker_ne_bot_of_finrank_lt
+    have hKerNeBot := LinearMap.ker_ne_bot_of_finrank_lt
       (f := (A.map (Int.cast : ℤ → ℚ)).mulVecLin) (by
         rw [Module.finrank_fintype_fun_eq_card, Module.finrank_fintype_fun_eq_card]
         simp only [Fintype.card_prod, Fintype.card_fin]
         norm_num)
-    obtain ⟨b, hb, hNonneg6⟩ := (Submodule.ne_bot_iff _).mp hKer
+    obtain ⟨b, hb, hbNe25⟩ := (Submodule.ne_bot_iff _).mp hKerNeBot
     rw [LinearMap.mem_ker, Matrix.mulVecLin_apply] at hb
-    exact ⟨b, hNonneg6, hb⟩
-  have hF0 := boxPolynomial_ne_zero hNonneg6
-  have hBCondition := (hA b).mp hScaleEq
-  obtain ⟨G, H, n, hFactorization8, hGEstimate3, hEntropyB⟩ :=
+    exact ⟨b, hbNe25, hb⟩
+  have hF0 := boxPolynomial_ne_zero hbNe25
+  have hBCondition := (hA b).mp hBKernel
+  obtain ⟨G, H, n, hFactorization8, hCoprimePart, hPowPart⟩ :=
     exists_split_coprime_part B (bivariateOfCoeffs3 (2 * 10 ^ 8) b) hF0
-  have hGNonneg : G ≠ 0 := left_ne_zero_of_mul (hFactorization8 ▸ hF0)
-  have hGBound2 : G ∣ bivariateOfCoeffs3 (2 * 10 ^ 8) b := ⟨H, hFactorization8⟩
-  have hDivAux : H ∣ bivariateOfCoeffs3 (2 * 10 ^ 8) b := ⟨G, by rw [hFactorization8, mul_comm]⟩
+  have hGNeZero : G ≠ 0 := left_ne_zero_of_mul (hFactorization8 ▸ hF0)
+  have hGDvd : G ∣ bivariateOfCoeffs3 (2 * 10 ^ 8) b := ⟨H, hFactorization8⟩
+  have hHDvd : H ∣ bivariateOfCoeffs3 (2 * 10 ^ 8) b := ⟨G, by rw [hFactorization8, mul_comm]⟩
   obtain ⟨b', hb'⟩ := exists_box_coeffs fun i =>
-    (degreeOf_le_of_dvd hDivAux hF0 i).trans (degreeOf_boxPolynomial_le _ b i)
-  refine ⟨b', ?_, hb' ▸ hEntropyB⟩
+    (degreeOf_le_of_dvd hHDvd hF0 i).trans (degreeOf_boxPolynomial_le _ b i)
+  refine ⟨b', ?_, hb' ▸ hPowPart⟩
   rw [← hb']
-  intro K _ _ j₀ u φ hm hAlong
-  have hFMem := hBCondition K j₀ u φ hm hAlong
-  rw [hFactorization8, map_mul] at hFMem
-  have hPowPos : G.degreeOf 1 ≤ p :=
-    ((degreeOf_le_of_dvd hGBound2 hF0 1).trans (degreeOf_boxPolynomial_le _ b 1)).trans hpLarge
-  have hGK := aeval_shifted_solution_ne_zero hCoeffBound hNotAlgebraic hp (by omega) hm hAlong hGNonneg hPowPos
+  intro K _ _ j₀ u φ hm hAdapted28
+  have hEvalFactorization := hBCondition K j₀ u φ hm hAdapted28
+  rw [hFactorization8, map_mul] at hEvalFactorization
+  have hDegreeGOneLeP : G.degreeOf 1 ≤ p :=
+    ((degreeOf_le_of_dvd hGDvd hF0 1).trans (degreeOf_boxPolynomial_le _ b 1)).trans hPSize
+  have hGK := aeval_shifted_solution_ne_zero hCoeffFormula4 hNotAlgebraic hp (by omega) hm hAdapted28 hGNeZero hDegreeGOneLeP
   have hj : j₀ = 0 ∨ j₀ = 1728 := by
     obtain ⟨a, b, θ, ⟨h, -⟩ | ⟨h, -⟩⟩ := hm
     · exact Or.inr h
@@ -472,20 +472,20 @@ theorem exists_coprime_auxiliary_polynomial : CoprimeVanishingPolynomialExists :
   have hu := ne_zero_of_cm_param hp hm
   have hB' : MvPolynomial.map (algebraMap ℚ K) B ≠ 0 := by
     simpa using (MvPolynomial.map_injective _ (algebraMap ℚ K).injective).ne hB
-  have hIdentity7 : MvPolynomial.aeval ![C (j₀ : K) + X, C (j₀ : K) + φ]
+  have hAevalShifted : MvPolynomial.aeval ![C (j₀ : K) + X, C (j₀ : K) + φ]
       (MvPolynomial.map (algebraMap ℚ K) G) ≠ 0 := by
     rw [MvPolynomial.aeval_map_algebraMap]
     exact hGK
-  have hValEq := order_aeval_le_of_dvd_pow (fun A δ hA hδ => hMult K j₀ u φ A δ hj hu hAlong hA hδ) hB'
+  have hMultiplicityBound := order_aeval_le_of_dvd_pow (fun A δ hA hδ => hMult K j₀ u φ A δ hj hu hAdapted28 hA hδ) hB'
     (δ₀ := 10 ^ 5) (fun i => ((degreeOf_map_le _ B i).trans (hBDegree i).le)) n
     (MvPolynomial.map (algebraMap ℚ K) G)
-    (by rw [← map_pow]; exact map_dvd _ hGEstimate3) hIdentity7
-  rw [MvPolynomial.aeval_map_algebraMap] at hValEq
-  have hDegree : (MvPolynomial.map (algebraMap ℚ K) G).totalDegree ≤ 2 * (2 * 10 ^ 8) :=
-    ((totalDegree_map_le _ G).trans (MvPolynomial.totalDegree_le_of_dvd_of_isDomain hGBound2 hF0)).trans
+    (by rw [← map_pow]; exact map_dvd _ hCoprimePart) hAevalShifted
+  rw [MvPolynomial.aeval_map_algebraMap] at hMultiplicityBound
+  have hMapGTotalDegree : (MvPolynomial.map (algebraMap ℚ K) G).totalDegree ≤ 2 * (2 * 10 ^ 8) :=
+    ((totalDegree_map_le _ G).trans (MvPolynomial.totalDegree_le_of_dvd_of_isDomain hGDvd hF0)).trans
       (totalDegree_boxPolynomial_le _ b)
-  refine X_pow_dvd_of_mul_dvd hFMem hGK (hValEq.trans (Nat.cast_le.mpr
-    (Nat.mul_le_mul_left _ hDegree))) ?_
+  refine X_pow_dvd_of_mul_dvd hEvalFactorization hGK (hMultiplicityBound.trans (Nat.cast_le.mpr
+    (Nat.mul_le_mul_left _ hMapGTotalDegree))) ?_
   norm_num
 
 end ArithmeticResults

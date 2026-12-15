@@ -23,42 +23,42 @@ theorem closure_image_component_generalizing
     {C : Set ↥X} (hC : C ∈ irreducibleComponents ↥X) :
     closure ((fun x : ↥X => f x) '' C) ∈ irreducibleComponents ↥Y := by
   have hcont : Continuous (fun x : ↥X => f x) := f.continuous
-  have hCIrreducible : IsIrreducible C := hC.1
-  have hCSpec9 : ∀ ⦃b : Set ↥X⦄, IsIrreducible b → C ≤ b → b ≤ C := hC.2
-  have hClosedC : closure C = C :=
-    subset_antisymm (hCSpec9 hCIrreducible.closure subset_closure) subset_closure
-  have hCClosed : IsClosed C := by rw [← hClosedC]; exact isClosed_closure
-  obtain ⟨η, hη⟩ := QuasiSober.sober hCIrreducible hCClosed
-  have hHalf : closure ({η} : Set ↥X) = C := hη
-  have hEtaComponent : η ∈ C := by rw [← hHalf]; exact subset_closure rfl
+  have hCIrred : IsIrreducible C := hC.1
+  have hCMaximal : ∀ ⦃b : Set ↥X⦄, IsIrreducible b → C ≤ b → b ≤ C := hC.2
+  have hClosureEq : closure C = C :=
+    subset_antisymm (hCMaximal hCIrred.closure subset_closure) subset_closure
+  have hCClosed : IsClosed C := by rw [← hClosureEq]; exact isClosed_closure
+  obtain ⟨η, hη⟩ := QuasiSober.sober hCIrred hCClosed
+  have hClosureEta : closure ({η} : Set ↥X) = C := hη
+  have hEtaMemC : η ∈ C := by rw [← hClosureEta]; exact subset_closure rfl
   have key : closure ((fun x : ↥X => f x) '' C) = closure ({f η} : Set ↥Y) := by
     have h1 : (fun x : ↥X => f x) '' C ⊆ closure ({f η} : Set ↥Y) := by
-      rw [← hHalf]
+      rw [← hClosureEta]
       intro w hw
-      have hWeightAux4 := image_closure_subset_closure_image hcont hw
-      rwa [Set.image_singleton] at hWeightAux4
+      have hImageClosure := image_closure_subset_closure_image hcont hw
+      rwa [Set.image_singleton] at hImageClosure
     have h2 : ({f η} : Set ↥Y) ⊆ (fun x : ↥X => f x) '' C :=
-      Set.singleton_subset_iff.mpr (Set.mem_image_of_mem _ hEtaComponent)
+      Set.singleton_subset_iff.mpr (Set.mem_image_of_mem _ hEtaMemC)
     exact subset_antisymm (closure_minimal h1 isClosed_closure) (closure_mono h2)
   have hmax : ∀ y : ↥Y, y ⤳ f η → y = f η := by
     intro y hy
     obtain ⟨x', hxPrimeSpec2, hfx'⟩ := hf hy
     have h1 : η ∈ closure ({x'} : Set ↥X) := specializes_iff_mem_closure.mp hxPrimeSpec2
     have h2 : C ⊆ closure ({x'} : Set ↥X) := by
-      rw [← hHalf]
+      rw [← hClosureEta]
       exact closure_minimal (Set.singleton_subset_iff.mpr h1) isClosed_closure
-    have h3 : closure ({x'} : Set ↥X) ⊆ C := hCSpec9 isIrreducible_singleton.closure h2
+    have h3 : closure ({x'} : Set ↥X) ⊆ C := hCMaximal isIrreducible_singleton.closure h2
     have hxPrimeMemC : x' ∈ C := h3 (subset_closure rfl)
-    have hEtaToPrime : η ⤳ x' := specializes_iff_mem_closure.mpr (by rw [hHalf]; exact hxPrimeMemC)
+    have hEtaSpec : η ⤳ x' := specializes_iff_mem_closure.mpr (by rw [hClosureEta]; exact hxPrimeMemC)
     have hA : nhds x' ≤ nhds η := hxPrimeSpec2
-    have hB : nhds η ≤ nhds x' := hEtaToPrime
-    have hInsert : Inseparable x' η := le_antisymm hA hB
-    have hxx : x' = η := hInsert.eq
+    have hB : nhds η ≤ nhds x' := hEtaSpec
+    have hInsep : Inseparable x' η := le_antisymm hA hB
+    have hxx : x' = η := hInsep.eq
     rw [← hfx', hxx]
   rw [key]
   refine ⟨isIrreducible_singleton.closure, ?_⟩
-  intro Z hDataZ hsub
-  have hZ' : IsIrreducible Z := hDataZ
+  intro Z hZIrred hsub
+  have hZ' : IsIrreducible Z := hZIrred
   have hImageSub6 : closure ({f η} : Set ↥Y) ⊆ Z := hsub
   obtain ⟨z, hz⟩ := QuasiSober.sober hZ'.closure isClosed_closure
   have hz' : closure ({z} : Set ↥Y) = closure Z := hz
@@ -85,8 +85,8 @@ theorem comap_of_generalizing2 {X Y : Scheme.{u}} {I : Y.IdealSheafData}
   intro T hT hsub
   have hImageSub6 : closure ((fun x : ↥X => f x) '' T) ⊆ (I.support : Set ↥Y) := by
     refine closure_minimal ?_ I.support.2
-    rintro _ ⟨x, hxScale, rfl⟩
-    have hx : x ∈ ((I.comap f).support : Set ↥X) := hsub hxScale
+    rintro _ ⟨x, hxMemZ, rfl⟩
+    have hx : x ∈ ((I.comap f).support : Set ↥X) := hsub hxMemZ
     rw [support_comap_eq_preimage2 f I] at hx
     exact hx
   exact hI _ (closure_image_component_generalizing f hf hT) hImageSub6

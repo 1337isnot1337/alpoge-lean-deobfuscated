@@ -54,23 +54,23 @@ private theorem inverse_shear_coord_degree_le_one (a b : ℚ) (i : Fin 2) :
   · simp
 
 theorem rational_sector_dichotomy_of_shear : RationalSectorDichotomyReduction := by
-  intro hT hM f q hq hdeg
+  intro hT hM f q hq hqBound
   set a : ℚ := (q.num : ℚ) with haDef
   set b : ℚ := (q.den : ℚ) with hbDef2
   have ha : 0 < a := by rw [haDef]; exact_mod_cast Rat.num_pos.mpr hq
   have hb : 0 < b := by rw [hbDef2]; exact_mod_cast q.den_pos
-  have hRatAux3 : q = a / b := (Rat.num_div_den q).symm
+  have hqEq : q = a / b := (Rat.num_div_den q).symm
   let σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2 := AlgEquiv.ofAlgHom (inverseLinearSubstitution a b) (inverseShearMatrix a b)
     (shear_comp_inverse_shear ha.ne') (inverse_shear_comp_shear ha.ne')
-  have hLabelBound : ∀ z, automorphismPointMap σ z = (a⁻¹ * (z.1 + b * z.2), z.2) := by
+  have hTransformApply : ∀ z, automorphismPointMap σ z = (a⁻¹ * (z.1 + b * z.2), z.2) := by
     intro z
     simp [σ, automorphismPointMap, ev, inverseLinearSubstitution]
-  have h0 : automorphismPointMap σ 0 = 0 := by rw [hLabelBound]; simp
+  have h0 : automorphismPointMap σ 0 = 0 := by rw [hTransformApply]; simp
   have hpre : automorphismPointMap σ ⁻¹' slopeSector q = firstQuadrant := by
     ext z
-    simp only [Set.mem_preimage, hLabelBound, slopeSector, firstQuadrant, Set.mem_ofPred_eq]
+    simp only [Set.mem_preimage, hTransformApply, slopeSector, firstQuadrant, Set.mem_ofPred_eq]
     have key : ((z.2 : ℝ) ≤ (q : ℝ) * ((a⁻¹ * (z.1 + b * z.2) : ℚ) : ℝ)) ↔ 0 ≤ z.1 := by
-      rw [← Rat.cast_mul, Rat.cast_le, hRatAux3]
+      rw [← Rat.cast_mul, Rat.cast_le, hqEq]
       have e : a / b * (a⁻¹ * (z.1 + b * z.2)) = z.1 / b + z.2 := by
         field_simp
       rw [e, le_add_iff_nonneg_left]
@@ -78,26 +78,26 @@ theorem rational_sector_dichotomy_of_shear : RationalSectorDichotomyReduction :=
     rw [key]
     tauto
   have hsurj : Function.Surjective (automorphismPointMap σ) := (hT σ f firstQuadrant h0).2.1.2
-  have hCompat : automorphismPointMap σ '' firstQuadrant = slopeSector q := by rw [← hpre, Set.image_preimage_eq _ hsurj]
+  have hImageEq : automorphismPointMap σ '' firstQuadrant = slopeSector q := by rw [← hpre, Set.image_preimage_eq _ hsurj]
   have hint : ∀ z : ℤ × ℤ, ∃ w : ℤ × ℤ,
       automorphismPointMap σ ((w.1 : ℚ), (w.2 : ℚ)) = ((z.1 : ℚ), (z.2 : ℚ)) := by
     intro z
     refine ⟨(q.num * z.1 - q.den * z.2, z.2), ?_⟩
-    rw [hLabelBound]
+    rw [hTransformApply]
     ext
     · simp only [Int.cast_sub, Int.cast_mul, Int.cast_natCast, haDef, hbDef2]
       field_simp
       ring
     · rfl
-  have hDegBound : 3 ≤ (σ f).totalDegree := by
-    refine hdeg.trans ?_
+  have hDegreeGe : 3 ≤ (σ f).totalDegree := by
+    refine hqBound.trans ?_
     calc f.totalDegree = (inverseShearMatrix a b (inverseLinearSubstitution a b f)).totalDegree := by
           rw [← AlgHom.comp_apply, inverse_shear_comp_shear ha.ne', AlgHom.id_apply]
       _ ≤ (inverseLinearSubstitution a b f).totalDegree :=
           total_degree_aeval_linear_le3 _ (inverse_shear_coord_degree_le_one a b) _
-  rcases hM (σ f) hDegBound with h | h
+  rcases hM (σ f) hDegreeGe with h | h
   · left
-    rw [← hCompat]
+    rw [← hImageEq]
     exact (hT σ f firstQuadrant h0).2.2.2.2.2.2 hint h
   · right
     exact (hT σ f (slopeSector q) h0).2.2.2.2.2.1 (by rwa [hpre])

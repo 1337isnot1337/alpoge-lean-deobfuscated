@@ -46,8 +46,8 @@ theorem abs_norm_mul_le_one {F : Type} [Field F] [NumberField F] (v : FinitePlac
   have key : v x = (((Ideal.absNorm v.maximalIdeal.asIdeal : NNReal) ^ (WithZero.unzero hValEq14).toAdd : NNReal) : ℝ) := by
     rw [← FinitePlace.norm_embedding_eq, FinitePlace.norm_embedding', WithZeroMulInt.toNNReal_neg_apply _ hValEq14]
   set k := (WithZero.unzero hValEq14).toAdd
-  set N : NNReal := (Ideal.absNorm v.maximalIdeal.asIdeal : NNReal) with hNSpec
-  have hN' : ((Ideal.absNorm v.maximalIdeal.asIdeal : ℕ) : ℝ) = (N : ℝ) := by simp [hNSpec]
+  set N : NNReal := (Ideal.absNorm v.maximalIdeal.asIdeal : NNReal) with hNDef8
+  have hN' : ((Ideal.absNorm v.maximalIdeal.asIdeal : ℕ) : ℝ) = (N : ℝ) := by simp [hNDef8]
   rw [key, hN']
   rw [key] at h
   have h' : N ^ k < 1 := by exact_mod_cast h
@@ -75,9 +75,9 @@ end UnitHeightStep
 
 open UnitHeightStep in
 theorem unit_height_step : UnitHeightStep := by
-  intro G G' hLift2 hL hSSpec hContainment g L P T e s t b u hQ _ hreg hu F _ _ z w hz hw hSlotAdd hu1
+  intro G G' hLift hL hSSpec hContainment g L P T e s t b u hQ _ hreg hu F _ _ z w hz hw hSlotAdd hu1
   subst hQ
-  have hG := hLift2.1
+  have hG := hLift.1
   have hP : PairBounded2 g P T := hreg.1
   have hT : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T := hreg.2.1
   have he : e ≤ g := hreg.2.2.2.1
@@ -86,78 +86,78 @@ theorem unit_height_step : UnitHeightStep := by
   have hn : P.n ≤ g := LogJacobianWitnessAssembly.dimension_le_of_pair_bounded hP
   let E : IndependentParameterField := { K := P.K, τ := Fin P.n, y := P.x ∘ T, indep := hP.2.1 }
   set g₂ := G^[6] g
-  have hInd2 : ∀ i, i ≤ 6 → G^[i] g ≤ g₂ := fun i hi => hG.iterate_growth_le_tower hi le_rfl
-  have hAtomCount2 : ∀ i, i ≤ 6 → ∀ x, AlgOfSize2 (G^[i] g) (P.x ∘ T) x → AlgOfSize2 g₂ E.y x :=
-    fun i hi x hx => alg_of_size_mono2 (hInd2 i hi) hx
-  have hGG2 : G g₂ ≤ G' g := hLift2.le (i := 7) (Function.iterate_succ_apply' G 6 g).ge (by norm_num)
+  have hIterLe : ∀ i, i ≤ 6 → G^[i] g ≤ g₂ := fun i hi => hG.iterate_growth_le_tower hi le_rfl
+  have hAlgMono : ∀ i, i ≤ 6 → ∀ x, AlgOfSize2 (G^[i] g) (P.x ∘ T) x → AlgOfSize2 g₂ E.y x :=
+    fun i hi x hx => alg_of_size_mono2 (hIterLe i hi) hx
+  have hGLe : G g₂ ≤ G' g := hLift.le (i := 7) (Function.iterate_succ_apply' G 6 g).ge (by norm_num)
   have hA : ∀ i, i ≤ 6 → ∀ x, AlgOfSize2 (G^[i] g) (P.x ∘ T) x → x ∈ z.A :=
-    fun i hi x hx => hz x (alg_of_size_mono2 (hLift2.le (i := i) le_rfl (by omega)) hx)
-  have hIndexJ : AlgOfSize2 (G^[3] g) (P.x ∘ T) (P.logJacobian2 u) :=
+    fun i hi x hx => hz x (alg_of_size_mono2 (hLift.le (i := i) le_rfl (by omega)) hx)
+  have hLogJacobian : AlgOfSize2 (G^[3] g) (P.x ∘ T) (P.logJacobian2 u) :=
     (LogJacobianWitnessAssembly.algOfSize_logJacobian hG hL hP hT hb hu.1).1
   have hc : AlgOfSize2 (G^[4] g) (P.x ∘ T) (b * P.logJacobian2 u ^ e) := by
     have hw' : ∀ l, AlgOfSize2 (G^[3] g) E.y (![b, P.logJacobian2 u] l) := by
       intro l
       fin_cases l
       · exact alg_of_size_mono2 (hG.le_growth_iterate 3 g) hb
-      · exact hIndexJ
-    have hMon : (X 0 * X 1 ^ e : MvPolynomial (Fin 2) ℤ) =
+      · exact hLogJacobian
+    have hMonomialEq : (X 0 * X 1 ^ e : MvPolynomial (Fin 2) ℤ) =
         monomial (Finsupp.single 0 1 + Finsupp.single 1 e) 1 := by
       rw [X_pow_eq_monomial, X, monomial_mul, one_mul]
     have hq : aeval ![b, P.logJacobian2 u] (1 : MvPolynomial (Fin 2) ℤ) * (b * P.logJacobian2 u ^ e) =
         aeval ![b, P.logJacobian2 u] (X 0 * X 1 ^ e : MvPolynomial (Fin 2) ℤ) := by
       simp
     rw [Function.iterate_succ_apply']
-    refine (hL.2.1 E (G^[3] g) (Fin 2)).1 _ _ hw' ⟨X 0 * X 1 ^ e, 1, monomial_bounded _ hMon ?_,
+    refine (hL.2.1 E (G^[3] g) (Fin 2)).1 _ _ hw' ⟨X 0 * X 1 ^ e, 1, monomial_bounded _ hMonomialEq ?_,
       monomial_bounded 0 (by rw [← C_1, C_apply]) (by simp), by simp, hq⟩
     refine (totalDegree_mul _ _).trans ?_
     rw [totalDegree_X, totalDegree_X_pow]
     have := hG.add_le_iterate 3 g
     omega
-  obtain ⟨O, hOSpec4, hO⟩ := hSSpec E g₂ F z w (show Fintype.card (Fin P.n) ≤ g₂ by simpa using hn.trans (hInd2 0 (by norm_num)))
-    (fun f hf => hz f (alg_of_size_mono2 hGG2 hf)) (bound_factorial_eq_one_of_le _ hGG2 hw)
+  obtain ⟨O, hOSpec4, hO⟩ := hSSpec E g₂ F z w (show Fintype.card (Fin P.n) ≤ g₂ by simpa using hn.trans (hIterLe 0 (by norm_num)))
+    (fun f hf => hz f (alg_of_size_mono2 hGLe hf)) (bound_factorial_eq_one_of_le _ hGLe hw)
   have hunit : ∀ x, AlgOfSize2 g₂ E.y x → w (z.val x) = 1 → O.valuation x = 1 := by
     intro x hx h1
     obtain ⟨hm, hl⟩ := hO x hx
     exact le_antisymm ((O.valuation_le_one_iff x).mpr (hm.mpr h1.le)) (not_lt.mp fun h => (hl.mp h).ne h1)
-  have hUnit3 : ∀ x, AlgOfSize2 g₂ E.y x → O.valuation x = 1 → w (z.val x) = 1 := by
+  have hValuationOne : ∀ x, AlgOfSize2 g₂ E.y x → O.valuation x = 1 → w (z.val x) = 1 := by
     intro x hx h1
     obtain ⟨hm, hl⟩ := hO x hx
     exact le_antisymm (hm.mp ((O.valuation_le_one_iff x).mp h1.le)) (not_lt.mp fun h => (hl.mpr h).ne h1)
-  have hTMem8 : ContainsCoords O t := ⟨hOSpec4, fun j => (hO (t j) (hAtomCount2 0 (by norm_num) _ (ht j))).1.mpr (hSlotAdd j)⟩
-  rcases hContainment g P T e s t b O u hreg hTMem8 hu fun l => hunit _ (hAtomCount2 0 (by norm_num) _ (hu.1 l)) (hu1 l) with
-    hPowLe | ⟨u', hu', hUnitAlg, hlt⟩
+  have hGoodSeq : ContainsCoords O t := ⟨hOSpec4, fun j => (hO (t j) (hAlgMono 0 (by norm_num) _ (ht j))).1.mpr (hSlotAdd j)⟩
+  rcases hContainment g P T e s t b O u hreg hGoodSeq hu fun l => hunit _ (hAlgMono 0 (by norm_num) _ (hu.1 l)) (hu1 l) with
+    hLt20 | ⟨u', hu', huBound7, hlt⟩
   ·
-    refine ⟨u, small_unit_mono (hLift2.le (i := 0) le_rfl (by norm_num)) hu, hu1, Or.inl ?_⟩
+    refine ⟨u, small_unit_mono (hLift.le (i := 0) le_rfl (by norm_num)) hu, hu1, Or.inl ?_⟩
     have h1 : 1 ≤ w (z.val (b * P.logJacobian2 u ^ e)) :=
-      not_lt.mp fun h => not_lt.mpr hPowLe ((hO _ (hAtomCount2 4 (by norm_num) _ hc)).2.mpr h)
-    have hScaleEq := hA 0 (by norm_num) b hb
-    have hExists5 := hA 3 (by norm_num) _ hIndexJ
-    rwa [mem_and_val_mul z hScaleEq (z.A.pow_mem hExists5 e), val_pow2 z hExists5, map_mul, map_pow] at h1
+      not_lt.mp fun h => not_lt.mpr hLt20 ((hO _ (hAlgMono 4 (by norm_num) _ hc)).2.mpr h)
+    have hBound := hA 0 (by norm_num) b hb
+    have hBoundThree := hA 3 (by norm_num) _ hLogJacobian
+    rwa [mem_and_val_mul z hBound (z.A.pow_mem hBoundThree e), val_pow2 z hBoundThree, map_mul, map_pow] at h1
   ·
     have hJ' : AlgOfSize2 (G^[4] g) (P.x ∘ T) (P.logJacobian2 u') :=
       (LogJacobianWitnessAssembly.algOfSize_logJacobian hG hL (pair_bounded_mono (hG.le_growth_iterate 1 g) hP) hT
         (alg_of_size_mono2 (hG.le_growth_iterate 1 g) hb) hu'.1).1
-    have hRegular11 : P.logJacobian2 u' ≠ 0 := hu'.2
+    have hDenomNe : P.logJacobian2 u' ≠ 0 := hu'.2
     set q := P.logJacobian2 u / P.logJacobian2 u' with hq
-    have hqAlg : AlgOfSize2 (G^[6] g) (P.x ∘ T) q := by
+    have hQuotient : AlgOfSize2 (G^[6] g) (P.x ∘ T) q := by
       have hinv : AlgOfSize2 (G^[5] g) E.y (P.logJacobian2 u')⁻¹ := by
         rw [Function.iterate_succ_apply']
         exact (hL.1 E (G^[4] g) _ _ hJ' hJ').2.2.2.1
-      have hJEstimate : AlgOfSize2 (G^[5] g) E.y (P.logJacobian2 u) := alg_of_size_mono2 (hG.iterate_growth_le_tower (by norm_num) le_rfl) hIndexJ
+      have hLogJacobianU : AlgOfSize2 (G^[5] g) E.y (P.logJacobian2 u) := alg_of_size_mono2 (hG.iterate_growth_le_tower (by norm_num) le_rfl) hLogJacobian
       rw [hq, div_eq_mul_inv, Function.iterate_succ_apply']
-      exact (hL.1 E (G^[5] g) _ _ hJEstimate hinv).2.1
-    have hvAux : O.valuation q < 1 := by
+      exact (hL.1 E (G^[5] g) _ _ hLogJacobianU hinv).2.1
+    have hValLt : O.valuation q < 1 := by
       by_contra h
       push_neg at h
       have h2 : O.valuation (P.logJacobian2 u') ≤ O.valuation q * O.valuation (P.logJacobian2 u') :=
         le_mul_of_one_le_left' h
-      rw [← map_mul, hq, div_mul_cancel₀ _ hRegular11] at h2
+      rw [← map_mul, hq, div_mul_cancel₀ _ hDenomNe] at h2
       exact not_lt.mpr h2 hlt
-    have hwq : w (z.val q) < 1 := ((hO q (hAtomCount2 6 le_rfl _ hqAlg)).2).mp hvAux
+    have hwq : w (z.val q) < 1 := ((hO q (hAlgMono 6 le_rfl _ hQuotient)).2).mp hValLt
     have hValEq14 : z.val (P.logJacobian2 u) = z.val q * z.val (P.logJacobian2 u') := by
-      rw [← mem_and_val_mul z (hA 6 le_rfl _ hqAlg) (hA 4 (by norm_num) _ hJ'), hq, div_mul_cancel₀ _ hRegular11]
-    refine ⟨u', small_unit_mono (hLift2.le (i := 1) le_rfl (by norm_num)) hu',
-      fun l => hUnit3 _ (hAtomCount2 1 (by norm_num) _ (hu'.1 l)) (hUnitAlg l), Or.inr ?_⟩
+      rw [← mem_and_val_mul z (hA 6 le_rfl _ hQuotient) (hA 4 (by norm_num) _ hJ'), hq, div_mul_cancel₀ _ hDenomNe]
+    refine ⟨u', small_unit_mono (hLift.le (i := 1) le_rfl (by norm_num)) hu',
+      fun l => hValuationOne _ (hAlgMono 1 (by norm_num) _ (hu'.1 l)) (huBound7 l), Or.inr ?_⟩
     have hN := abs_norm_mul_le_one w hwq
     have hpos : (0 : ℝ) < (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := by
       have := NumberField.HeightOneSpectrum.one_lt_absNorm w.maximalIdeal

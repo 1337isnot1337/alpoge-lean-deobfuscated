@@ -25,9 +25,9 @@ theorem log_abs_norm_pos2 (v : HeightOneSpectrum (𝓞 L)) :
 
 theorem log_finite_place_eq_neg_order_mul_log {x : L} (hx : x ≠ 0) (v : HeightOneSpectrum (𝓞 L)) :
     log (FinitePlace.mk v x) = -(projectiveVanishingOrder v x : ℝ) * log (Ideal.absNorm v.asIdeal : ℝ) := by
-  have hWitness : v.valuation L x ≠ 0 := (Valuation.ne_zero_iff _).mpr hx
+  have hValNeZero : v.valuation L x ≠ 0 := (Valuation.ne_zero_iff _).mpr hx
   rw [FinitePlace.mk_apply, FinitePlace.norm_embedding',
-    WithZeroMulInt.toNNReal_neg_apply _ hWitness, NNReal.coe_zpow, Real.log_zpow,
+    WithZeroMulInt.toNNReal_neg_apply _ hValNeZero, NNReal.coe_zpow, Real.log_zpow,
     unzero_toAdd_eq_log, projectiveVanishingOrder, Int.cast_neg, neg_neg, NNReal.coe_natCast]
 
 theorem log_pos_finite_place_eq_max_mul_log (x : L) (v : HeightOneSpectrum (𝓞 L)) :

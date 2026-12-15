@@ -21,7 +21,7 @@ private lemma exists_scaled_short_model_change (W : WeierstrassCurve ℤ) (u : �
     (a b : ℤ) (ha : W.c₄ = (u : ℤ) ^ 4 * a) (hb : W.c₆ = (u : ℤ) ^ 6 * b) :
     ∃ C : VariableChange ℚ,
       (⟨0, 0, 0, -27 * a, -54 * b⟩ : WeierstrassCurve ℤ).baseChange ℚ = C • W.baseChange ℚ := by
-  have hU9 : (u : ℚ) / 6 ≠ 0 := by positivity
+  have hUSixNe : (u : ℚ) / 6 ≠ 0 := by positivity
   have ha' := congrArg (Int.cast : ℤ → ℚ) ha
   have hb' := congrArg (Int.cast : ℤ → ℚ) hb
   simp only [c₄, c₆, b₂, b₄, b₆] at ha' hb'
@@ -29,11 +29,11 @@ private lemma exists_scaled_short_model_change (W : WeierstrassCurve ℤ) (u : �
   have ha'' : (a : ℚ) = ((W.a₁ ^ 2 + 4 * W.a₂ : ℚ) ^ 2 - 24 * (2 * W.a₄ + W.a₁ * W.a₃)) /
       (u : ℚ) ^ 4 := by
     rw [eq_div_iff (by positivity)]; linear_combination -ha'
-  have hZeroEq : (b : ℚ) = (-(W.a₁ ^ 2 + 4 * W.a₂ : ℚ) ^ 3 +
+  have hBEq : (b : ℚ) = (-(W.a₁ ^ 2 + 4 * W.a₂ : ℚ) ^ 3 +
       36 * (W.a₁ ^ 2 + 4 * W.a₂) * (2 * W.a₄ + W.a₁ * W.a₃) - 216 * (W.a₃ ^ 2 + 4 * W.a₆)) /
       (u : ℚ) ^ 6 := by
     rw [eq_div_iff (by positivity)]; linear_combination -hb'
-  refine ⟨⟨Units.mk0 _ hU9, -((W.a₁ : ℚ) ^ 2 + 4 * W.a₂) / 12, -(W.a₁ : ℚ) / 2,
+  refine ⟨⟨Units.mk0 _ hUSixNe, -((W.a₁ : ℚ) ^ 2 + 4 * W.a₂) / 12, -(W.a₁ : ℚ) / 2,
     -((W.a₃ : ℚ) + (-((W.a₁ : ℚ) ^ 2 + 4 * W.a₂) / 12) * W.a₁) / 2⟩, ?_⟩
   ext <;> simp only [baseChange, map_a₁, map_a₂, map_a₃, map_a₄, map_a₆, variableChange_a₁,
     variableChange_a₂, variableChange_a₃, variableChange_a₄, variableChange_a₆,
@@ -42,12 +42,12 @@ private lemma exists_scaled_short_model_change (W : WeierstrassCurve ℤ) (u : �
   · ring
   · ring
   · rw [ha'']; field_simp; ring
-  · rw [hZeroEq]; field_simp; ring
+  · rw [hBEq]; field_simp; ring
 
 theorem minimal_model_common_scale_bound : MinimalModelCommonScaleBound := by
-  rintro W hΔ hMin2 u hu ⟨a, ha⟩ ⟨b, hb⟩
+  rintro W hΔ hDisc u hu ⟨a, ha⟩ ⟨b, hb⟩
   obtain ⟨C, hC⟩ := exists_scaled_short_model_change W u hu a b ha hb
-  have hle := hMin2 C _ hC
+  have hle := hDisc C _ hC
   rw [short_model_discriminant] at hle
   have hrel : 1728 * W.Δ = (u : ℤ) ^ 12 * (a ^ 3 - b ^ 2) := by
     rw [W.c_relation, ha, hb]; ring

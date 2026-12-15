@@ -164,7 +164,7 @@ private theorem GradedSLTwoRepresentation.exists_scalar_extension [Infinite K] {
       (∀ β, (ϱ (upperUnipotent β)).1 = ∑ l ∈ Finset.range (2 * n + 1), β ^ l • (R.V l).baseChange F) ∧
       ∀ t : Fˣ, (ϱ (diagonalTorus t)).1 =
         ∑ i ∈ Finset.Ico (-(n : ℤ)) n, (t : F) ^ (-2 * i - 1) • (R.π i).baseChange F := by
-  obtain ⟨ϱ, hl, hu, hd, hc⟩ := (GradedSLTwoRepresentation.rep R).exists_graded_extension_with_bounds F
+  obtain ⟨ϱ, hl, hu, hd, hc⟩ := (GradedSLTwoRepresentation.rep R).exists_base_change_representation F
   refine ⟨(Units.map (baseChangeEndomorphism (K := K) (W := W) F : F ⊗[K] Module.End K W →* _)).comp ϱ,
     fun g => ?_, fun α => ?_, fun β => ?_, fun t => ?_⟩
   · simp [hc, unitCompatibility_tmul]; rfl
@@ -175,7 +175,7 @@ private theorem GradedSLTwoRepresentation.exists_scalar_extension [Infinite K] {
   · simp only [MonoidHom.comp_apply, Units.coe_map, hd, MonoidHom.coe_coe,
       (GradedSLTwoRepresentation.rep R).torusUnit_val_of_weights _ (fun i => -2 * i - 1) R.π R.rho_diagonal_torus t, map_sum, unitCompatibility_tmul,
       Units.val_zpow_eq_zpow_val]
-theorem GradedSLTwoRepresentation.exists_graded_extension_with_bounds [Infinite K] {n : ℕ} (R : GradedSLTwoRepresentation K W n) :
+theorem GradedSLTwoRepresentation.exists_base_change_representation [Infinite K] {n : ℕ} (R : GradedSLTwoRepresentation K W n) :
     ∃ ϱ : SpecialLinearGroup (Fin 2) (RatFunc K) →*
         (Module.End (RatFunc K) (RatFunc K ⊗[K] W))ˣ,
       (∀ g : SpecialLinearGroup (Fin 2) K,

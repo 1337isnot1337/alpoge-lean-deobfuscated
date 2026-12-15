@@ -77,12 +77,12 @@ theorem det_subst_transvection : TransvectionSubstitutionDeterminant := by
         · simp [Function.update_of_ne ha]
       rw [hd, show Matrix.diagonal (1 : Fin n → K) = 1 from Matrix.diagonal_one, substDet_one, one_mul]
     rw [← h1, h2]
-  have hNonzero : x ≠ 0 := by
+  have hxNe : x ≠ 0 := by
     intro h0
     have h := substDet_mul (Matrix.transvection i j c) (Matrix.transvection i j (-c)) N
     rw [Matrix.transvection_mul_transvection_same (h := hij), add_neg_cancel, Matrix.transvection_zero, substDet_one,
       ← hx, h0, zero_mul] at h
     exact one_ne_zero h
-  exact mul_left_cancel₀ hNonzero (by rw [hsq, mul_one])
+  exact mul_left_cancel₀ hxNe (by rw [hsq, mul_one])
 
 end ArithmeticCore.AmpleCotangent2.TangentHeightLowerBound

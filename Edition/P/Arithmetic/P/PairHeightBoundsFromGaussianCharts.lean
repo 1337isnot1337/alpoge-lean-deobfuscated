@@ -16,18 +16,18 @@ namespace ArithmeticCore.EffectiveHeights
 open MvPolynomial LiftedPairHeightBounds
 
 theorem lifted_pair_height_bounds : LiftedPairHeightBounds := by
-  intro G G' hL hEstimates hAssume hMinimalInput
-  refine ⟨fun hFrames => ?_, fun hFrames => ?_⟩ <;>
+  intro G G' hL hHypFirst hHypSecond hHypThird
+  refine ⟨fun hSecondFamily4 => ?_, fun hSecondFamily4 => ?_⟩ <;>
   · intro g P T m k N f p q hB hF _ hq F _ _ y hy
-    obtain ⟨b, δ, hδ, hD, hJac⟩ := exists_admissible_basis_change P T hB.1
+    obtain ⟨b, δ, hδ, hD, hSpec⟩ := exists_admissible_basis_change P T hB.1
     have hq' : ∀ i, q * δ ^ m * (f i / δ ^ m) = aeval P.x (p i) := fun i => by
       rw [← hq i]
       field_simp
     first
-      | exact exceptional_or_height_bound hL hEstimates hAssume hMinimalInput hFrames g (withDerivationBasis P b) T m k N _ p _ hD
-          (form_family_bounded_of_basis_change hJac hB) (gaussian_rank_of_basis_change hJac hF) hq' F y hy
-      | exact exceptional_or_sharp_height_bound hL hEstimates hAssume hMinimalInput hFrames g (withDerivationBasis P b) T m k N _ p _
+      | exact exceptional_or_height_bound hL hHypFirst hHypSecond hHypThird hSecondFamily4 g (withDerivationBasis P b) T m k N _ p _ hD
+          (form_family_bounded_of_basis_change hSpec hB) (gaussian_rank_of_basis_change hSpec hF) hq' F y hy
+      | exact exceptional_or_sharp_height_bound hL hHypFirst hHypSecond hHypThird hSecondFamily4 g (withDerivationBasis P b) T m k N _ p _
           hD
-          (form_family_bounded_of_basis_change hJac hB) (gaussian_rank_of_basis_change hJac hF) hq' F y hy
+          (form_family_bounded_of_basis_change hSpec hB) (gaussian_rank_of_basis_change hSpec hF) hq' F y hy
 
 end ArithmeticCore.EffectiveHeights

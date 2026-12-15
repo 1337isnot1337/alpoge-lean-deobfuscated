@@ -31,7 +31,7 @@ theorem isPreconnected_compl_zero_locus {ι : Type} {V : Set (ι → ℂ)} (o : 
   have ev := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).eventually_forall_of_forall_eventually (x₀ := (0 : ℝ))
     (P := fun t s => x + ((s : ℂ) + (t * (s * (1 - s)) : ℝ) * Complex.I) • (y - x) ∈ V) fun s m =>
       k.continuousAt.eventually_mem (o.mem_nhds (by simpa using c.add_smul_sub_mem hx.1 hy.1 m))
-  obtain ⟨t, ht, map_uniformizer_lt_one_not_over⟩ := (infinite_of_mem_nhds (0 : ℝ) ev).exists_notMem_finite
+  obtain ⟨t, ht, htNotMem⟩ := (infinite_of_mem_nhds (0 : ℝ) ev).exists_notMem_finite
     ((finite_zeros_on_line4 x y hx.2).image fun z => z.im / (z.re * (1 - z.re)))
   refine ⟨(fun s : ℝ => x + ((s : ℂ) + (t * (s * (1 - s)) : ℝ) * Complex.I) • (y - x)) '' Set.Icc 0 1, ?_, ⟨0, by simp, by simp⟩,
     ⟨1, by simp, by simp⟩, isPreconnected_Icc.image _ (k.comp (Continuous.prodMk_right t)).continuousOn⟩
@@ -41,7 +41,7 @@ theorem isPreconnected_compl_zero_locus {ι : Type} {V : Set (ι → ℂ)} (o : 
   · exact hx.2 (by simpa [s0] using z)
   by_cases s1 : s = 1
   · exact hy.2 (by simpa [s1] using z)
-  refine map_uniformizer_lt_one_not_over ⟨_, z, ?_⟩
+  refine htNotMem ⟨_, z, ?_⟩
   simp only [Complex.add_im, Complex.add_re, Complex.ofReal_im, Complex.ofReal_re, Complex.mul_I_im, Complex.mul_I_re, neg_zero, add_zero, zero_add]
   exact mul_div_cancel_right₀ _ (mul_ne_zero s0 (sub_ne_zero.2 (Ne.symm s1)))
 
@@ -65,10 +65,10 @@ theorem frequently_aeval_ne_zero {ι : Type} [Fintype ι] {Δ : MvPolynomial ι 
 omit [Algebra k ℂ] in
 theorem exists_nonzero_polynomial_dvd {E ι : Type} [Field E] [Algebra k E] {A : Subalgebra k E} {τ : ι → A} (b : IsTranscendenceBasis k fun i => (τ i : E))
     {g : A} (h : g ≠ 0) : ∃ Δ : MvPolynomial ι k, Δ ≠ 0 ∧ g ∣ aeval τ Δ := by
-  obtain ⟨t, m, ⟨r, hr⟩, hrZeroCond, e⟩ := (b.isAlgebraic.isAlgebraic (g : E)).exists_nonzero_eq_adjoin_mul
+  obtain ⟨t, m, ⟨r, hr⟩, hmNeZero, e⟩ := (b.isAlgebraic.isAlgebraic (g : E)).exists_nonzero_eq_adjoin_mul
     (mem_nonZeroDivisors_of_ne_zero fun z => h (Subtype.ext z))
   have le : Algebra.adjoin k (Set.range fun i => (τ i : E)) ≤ A := Algebra.adjoin_le (Set.range_subset_iff.2 fun i => (τ i).2)
-  have hTauFixTwo : t ∈ A := by
+  have htMem : t ∈ A := by
     clear e
     induction m using Algebra.adjoin_induction with
     | mem x q => exact q ▸ g.2
@@ -76,6 +76,6 @@ theorem exists_nonzero_polynomial_dvd {E ι : Type} [Field E] [Algebra k E] {A :
     | add x y _ _ a b => exact add_mem a b
     | mul x y _ _ a b => exact mul_mem a b
   obtain ⟨Δ, rfl⟩ := (Algebra.adjoin_range_eq_range_aeval k _).le hr
-  exact ⟨Δ, fun z => hrZeroCond (Subtype.ext (by simp [z])), ⟨t, hTauFixTwo⟩, Subtype.ext ((comp_aeval_apply τ A.val Δ).trans e.symm)⟩
+  exact ⟨Δ, fun z => hmNeZero (Subtype.ext (by simp [z])), ⟨t, htMem⟩, Subtype.ext ((comp_aeval_apply τ A.val Δ).trans e.symm)⟩
 
 end ProjectiveVarieties2.DiscriminantComplement

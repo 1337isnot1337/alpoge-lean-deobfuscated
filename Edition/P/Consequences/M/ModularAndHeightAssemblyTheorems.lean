@@ -20,100 +20,100 @@ theorem one_le_of_natural_inequality_at {ε : ℝ} {K : ℕ} (h : AbcInequalityA
     norm_num at h2
   · exact_mod_cast hK
 
-theorem primitive_radical_power_bound_one_fiftieth (hInt : AbcBoundImpliesGcdScaledBound) (hApproxOf : GcdScaledAbcImpliesRadicalPowerBound) {K : ℕ → ℕ}
+theorem primitive_radical_power_bound_one_fiftieth (hInt : AbcBoundImpliesGcdScaledBound) (hGcdRadical : GcdScaledAbcImpliesRadicalPowerBound) {K : ℕ → ℕ}
     (hK : ∀ n : ℕ, AbcInequalityAt (1 / ((n : ℝ) + 1)) (K n)) : PrimitiveRadicalPowerBound (1 / 50) (K 49) := by
-  have hPowLe28 : AbcInequalityAt (1 / 50) (K 49) := by
+  have hK49 : AbcInequalityAt (1 / 50) (K 49) := by
     have := hK 49
     norm_num at this ⊢
     exact this
-  exact hApproxOf _ _ (by norm_num) (by norm_num) (one_le_of_natural_inequality_at hPowLe28) (hInt _ _ hPowLe28)
+  exact hGcdRadical _ _ (by norm_num) (by norm_num) (one_le_of_natural_inequality_at hK49) (hInt _ _ hK49)
 
-theorem cusp_form_coefficient_bound_assembly (hDiv : ExplicitDivisorCountBound3) (hRelation24 : StripBoundOfDivisorCount)
-    (hCuspFormSize : PeterssonBoundOfStripAndTail) (hPeriodBound4 : StripParsevalFormula) (hTailContraction : CuspFormNormCosetDecompositionAndBound)
-    (hUnfoldBound : TruncatedMassStripBound) : PeterssonBoundWithConstant explicitPeterssonConstant :=
-  hCuspFormSize _ _ (hRelation24 _ hPeriodBound4 hDiv) hTailContraction hUnfoldBound hDiv
+theorem cusp_form_coefficient_bound_assembly (hDiv : ExplicitDivisorCountBound3) (hStripInput : StripBoundOfDivisorCount)
+    (hPetersson : PeterssonBoundOfStripAndTail) (hParseval4 : StripParsevalFormula) (hTailContr : CuspFormNormCosetDecompositionAndBound)
+    (hTruncMass : TruncatedMassStripBound) : PeterssonBoundWithConstant explicitPeterssonConstant :=
+  hPetersson _ _ (hStripInput _ hParseval4 hDiv) hTailContr hTruncMass hDiv
 
-theorem modular_degree_period_bound_assembly (hLP : ExplicitWeightTwelvePair) (hSumMul : TranslateCountOfLogInequalities)
-    (hAuxiliary6 : SingleTranslateBoundOfDiskEstimates) (hPairing2 : PairedTranslateBoundOfSingle) (hSt : PeriodClassBoundOfPairedTranslates)
-    (hMobAnalytic : PeriodMultiplierOfPeriodClassBound) (hSLeG : CircleBoundOfModularDomination) (hTop2 : IntegralSeriesRelationBound) (hCP : MeromorphicDiskEstimate)
-    (hIntegrable2 : TranslateBoundOfPolynomialRelation) (hLevel4 : GammaOneSeparatingFunctionExists) (hErrorCard : GammaOneCosetLowerBound)
-    (hWeighted6 : ReciprocalYTranslationProperties) (hPeriodInput4 : eichlerNegInverseYIntegralExpansion) (hE : EichlerPeriodStatement) (hMultiplier3 : boundedGammaZeroPeriodTransfer) :
+theorem modular_degree_period_bound_assembly (hLP : ExplicitWeightTwelvePair) (hCentralValue2 : TranslateCountOfLogInequalities)
+    (hAuxiliary6 : SingleTranslateBoundOfDiskEstimates) (hPeriodStep : PairedTranslateBoundOfSingle) (hSt : PeriodClassBoundOfPairedTranslates)
+    (hPeriodClass : PeriodMultiplierOfPeriodClassBound) (hCircleBound2 : CircleBoundOfModularDomination) (hSeriesRel : IntegralSeriesRelationBound) (hDiskEst : MeromorphicDiskEstimate)
+    (hTranslate7 : TranslateBoundOfPolynomialRelation) (hMinLevelDvd : GammaOneSeparatingFunctionExists) (hCosetLower2 : GammaOneCosetLowerBound)
+    (hRecipY : ReciprocalYTranslationProperties) (hNegInvExp : eichlerNegInverseYIntegralExpansion) (hE : EichlerPeriodStatement) (hPeriodTransfer : boundedGammaZeroPeriodTransfer) :
     GammaZeroPeriodMultiplierBound explicitPeriodMultiplierConstant :=
-  hMobAnalytic _ (hSt _ (hPairing2 _ (hAuxiliary6 weightTwelvePairConstant (by unfold weightTwelvePairConstant; norm_num) hSLeG hTop2 hLP hCP hIntegrable2
-    hSumMul)) hLevel4 hErrorCard hWeighted6 hPeriodInput4 hE) hMultiplier3 hE
+  hPeriodClass _ (hSt _ (hPeriodStep _ (hAuxiliary6 weightTwelvePairConstant (by unfold weightTwelvePairConstant; norm_num) hCircleBound2 hSeriesRel hLP hDiskEst hTranslate7
+    hCentralValue2)) hMinLevelDvd hCosetLower2 hRecipY hNegInvExp hE) hPeriodTransfer hE
 
-theorem modular_height_bound_assembly (hDLe2 : DegreeBoundOfPeriodsAndPetersson) (hPeriodMultiplier : GammaZeroPeriodMultiplierBound explicitPeriodMultiplierConstant)
-    (hCuspFormSize : PeterssonBoundWithConstant explicitPeterssonConstant) (hIntegralScale : WeierstrassLFunction)
-    (hCoeff : WeierstrassCoefficientBound) (hScoreBound : fiberDegreeCovolumeBound) (hCases4 : PeriodCovolumeLowerBound) :
+theorem modular_height_bound_assembly (hMainAssembly : DegreeBoundOfPeriodsAndPetersson) (hPeriodMult : GammaZeroPeriodMultiplierBound explicitPeriodMultiplierConstant)
+    (hPetersson : PeterssonBoundWithConstant explicitPeterssonConstant) (hWeierL : WeierstrassLFunction)
+    (hCoeff : WeierstrassCoefficientBound) (hFiberDegree : fiberDegreeCovolumeBound) (hCovolume3 : PeriodCovolumeLowerBound) :
     InvariantWeightedDegreeBound explicitDegreeBoundConstant :=
-  hDLe2 _ _ hIntegralScale hCoeff hPeriodMultiplier hScoreBound hCuspFormSize hCases4
+  hMainAssembly _ _ hWeierL hCoeff hPeriodMult hFiberDegree hPetersson hCovolume3
 
-theorem curve_size_radical_assembly (hNorm7 : LevelDegreeBoundOfAuxiliaryBounds)
-    (hPeriodMultiplier : GammaZeroPeriodMultiplierBound explicitPeriodMultiplierConstant) (hCuspFormSize : PeterssonBoundWithConstant explicitPeterssonConstant)
+theorem curve_size_radical_assembly (hLevelDegree : LevelDegreeBoundOfAuxiliaryBounds)
+    (hPeriodMult : GammaZeroPeriodMultiplierBound explicitPeriodMultiplierConstant) (hPetersson : PeterssonBoundWithConstant explicitPeterssonConstant)
     (hInput48 : ∀ K : ℕ → ℕ, (∀ n : ℕ, AbcInequalityAt (1 / ((n : ℝ) + 1)) (K n)) →
       CurveSizeRadicalBound (sizeConstant2 K))
-    (hIntegralScale : WeierstrassLFunction) (hCoeff : WeierstrassCoefficientBound) (hFormulaAux : weightedRadicalDividesLevel)
-    (hScoreBound : fiberDegreeCovolumeBound) (hCases4 : PeriodCovolumeLowerBound) : NaturalAbcImpliesLevelDegreeBound := fun K hK =>
-  hNorm7 _ _ _ hIntegralScale hCoeff hFormulaAux hPeriodMultiplier hScoreBound hCuspFormSize hCases4 (hInput48 K hK)
+    (hWeierL : WeierstrassLFunction) (hCoeff : WeierstrassCoefficientBound) (hRadDvdLevel : weightedRadicalDividesLevel)
+    (hFiberDegree : fiberDegreeCovolumeBound) (hCovolume3 : PeriodCovolumeLowerBound) : NaturalAbcImpliesLevelDegreeBound := fun K hK =>
+  hLevelDegree _ _ _ hWeierL hCoeff hRadDvdLevel hPeriodMult hFiberDegree hPetersson hCovolume3 (hInput48 K hK)
 
-theorem derivative_coefficient_bound_assembly (hSectionsEq : InvGammaGrowthStatement) (hProj7 : CuspDecayStatement)
-    (hStripGrowth2 : LFunctionGrowthStatement) (relativeDegreeError : NearOneBoundStatement) (hFricke : NearOneLevelStatement)
-    (hCB : DerivativeBoundStatement) (hDiv : ExplicitDivisorCountBound3) (hCuspFormSize : PeterssonBoundWithConstant explicitPeterssonConstant)
-    (hGrowth25 : CuspFormMellinContinuation) (hPeriodBound4 : StripParsevalFormula) (hTailContraction : CuspFormNormCosetDecompositionAndBound) (hStripEstimate : SlashIntegralChangeOfVariables) :
+theorem derivative_coefficient_bound_assembly (hSectionsEq : InvGammaGrowthStatement) (hStripBound2 : CuspDecayStatement)
+    (hStripGrowth2 : LFunctionGrowthStatement) (hZeroFree2 : NearOneBoundStatement) (hFricke : NearOneLevelStatement)
+    (hCB : DerivativeBoundStatement) (hDiv : ExplicitDivisorCountBound3) (hPetersson : PeterssonBoundWithConstant explicitPeterssonConstant)
+    (hGrowth25 : CuspFormMellinContinuation) (hParseval4 : StripParsevalFormula) (hTailContr : CuspFormNormCosetDecompositionAndBound) (hSlashCov : SlashIntegralChangeOfVariables) :
     DerivativeAtOneBound derivativeConstValue :=
-  hCB _ _ _ (hStripGrowth2 _ _ hGrowth25 (hProj7 _ hPeriodBound4 hTailContraction hStripEstimate hCuspFormSize) hSectionsEq) relativeDegreeError
+  hCB _ _ _ (hStripGrowth2 _ _ hGrowth25 (hStripBound2 _ hParseval4 hTailContr hSlashCov hPetersson) hSectionsEq) hZeroFree2
     (hFricke _ hGrowth25 hDiv hSectionsEq)
 
 theorem period_lower_bound_assembly (hCS : PeriodDerivativeStatement) (hCB : DerivativeAtOneBound derivativeConstValue)
-    (hIntegralScale : WeierstrassLFunction) (hCoeff : WeierstrassCoefficientBound) (hRealization2 : RealPeriodLowerBound)
-    (hMinimal : LatticePeriodLowerBound) : PeriodDerivativeBound periodDerivativeConst :=
-  hCS _ hIntegralScale hCoeff hCB hRealization2 hMinimal
+    (hWeierL : WeierstrassLFunction) (hCoeff : WeierstrassCoefficientBound) (hRealPeriod5 : RealPeriodLowerBound)
+    (hLatticePeriod2 : LatticePeriodLowerBound) : PeriodDerivativeBound periodDerivativeConst :=
+  hCS _ hWeierL hCoeff hCB hRealPeriod5 hLatticePeriod2
 
-theorem main_height_torsion_assembly (hSM : ShortModelComparisonFromScaleBound) (hSizeAux : RegulatorBoundFromHeightInputs)
-    (hAEstimate : LevelDerivativeBoundFromInputs) (hNB : CentralNumeratorBoundFromInputs) (hGEstimate3 : LevelBasisBoundFromDerivativeBound)
-    (hInvariant : SmallPrimeStatement) (hCB : DerivativeAtOneBound derivativeConstValue)
-    (hPeriodMultiplier : GammaZeroPeriodMultiplierBound explicitPeriodMultiplierConstant)
-    (hCurveAux : ∀ K : ℕ → ℕ, (∀ n : ℕ, AbcInequalityAt (1 / ((n : ℝ) + 1)) (K n)) → PeriodLowerBound (periodConstant K))
+theorem main_height_torsion_assembly (hSM : ShortModelComparisonFromScaleBound) (hRegFromHeight : RegulatorBoundFromHeightInputs)
+    (hLevelDeriv : LevelDerivativeBoundFromInputs) (hNB : CentralNumeratorBoundFromInputs) (hLevelBasis : LevelBasisBoundFromDerivativeBound)
+    (hSmallPrime5 : SmallPrimeStatement) (hCB : DerivativeAtOneBound derivativeConstValue)
+    (hPeriodMult : GammaZeroPeriodMultiplierBound explicitPeriodMultiplierConstant)
+    (hRealPeriod : ∀ K : ℕ → ℕ, (∀ n : ℕ, AbcInequalityAt (1 / ((n : ℝ) + 1)) (K n)) → PeriodLowerBound (periodConstant K))
     (hHeightLower : ∀ K : ℕ, PrimitiveRadicalPowerBound (1 / 50) K → CanonicalHeightLowerBound (heightConstant K))
     (hTorsionCard : ∀ K : ℕ, PrimitiveRadicalPowerBound (1 / 50) K → TorsionCardBound (torsionCardConstant K))
-    (hInt : AbcBoundImpliesGcdScaledBound) (hApproxOf : GcdScaledAbcImpliesRadicalPowerBound) (hScale2 : MinimalModelCommonScaleBound)
-    (hColumns : CanonicalHeightConvergence) (hReductionInput6 : CanonicalHeightParallelogram) (hMatrixScale2 : ReducedBasisProductBound)
-    (hIntegralScale : WeierstrassLFunction) (hCoeff : WeierstrassCoefficientBound) (hIter5 : primeTraceReductionBounds)
-    (hFormulaAux : weightedRadicalDividesLevel) (hRestrict : CentralValueEichlerPeriodIdentity) (hRealization2 : RealPeriodLowerBound) :
+    (hInt : AbcBoundImpliesGcdScaledBound) (hGcdRadical : GcdScaledAbcImpliesRadicalPowerBound) (scalingEquiv : MinimalModelCommonScaleBound)
+    (hHeightConv2 : CanonicalHeightConvergence) (hParallelogram5 : CanonicalHeightParallelogram) (hReducedBasis2 : ReducedBasisProductBound)
+    (hWeierL : WeierstrassLFunction) (hCoeff : WeierstrassCoefficientBound) (hTraceBounds5 : primeTraceReductionBounds)
+    (hRadDvdLevel : weightedRadicalDividesLevel) (hEichlerId : CentralValueEichlerPeriodIdentity) (hRealPeriod5 : RealPeriodLowerBound) :
     AbcImpliesLevelAndRegulatorBounds := by
   intro K hK
-  have hS := primitive_radical_power_bound_one_fiftieth hInt hApproxOf hK
-  have hMinimal := hSM hScale2 hColumns
+  have hS := primitive_radical_power_bound_one_fiftieth hInt hGcdRadical hK
+  have hLatticePeriod2 := hSM scalingEquiv hHeightConv2
   have hL : CanonicalHeightLowerBound (1 / (heightDenominator (K 49) : ℝ)) := hHeightLower _ hS
-  have hWeight3 : InvariantLogPowerRegulatorBound (explicitRegulatorConstant K) := hSizeAux _ _ hMinimal hReductionInput6 hL hMatrixScale2
+  have hRegBound2 : InvariantLogPowerRegulatorBound (explicitRegulatorConstant K) := hRegFromHeight _ _ hLatticePeriod2 hParallelogram5 hL hReducedBasis2
   have hA : LevelDerivativeRegulatorBound (explicitLevelDerivativeConstant K) :=
-    hAEstimate _ _ _ _ _ hIntegralScale hCoeff hFormulaAux hCB (hCurveAux K hK) hMinimal (hTorsionCard _ hS) hWeight3
-  exact ⟨hA, hNB _ _ _ _ hIntegralScale hCoeff hIter5 hFormulaAux hPeriodMultiplier hRestrict hInvariant hCB (hCurveAux K hK),
-    hGEstimate3 _ _ _ hA hRealization2 hMinimal hReductionInput6 hL hMatrixScale2, hWeight3⟩
+    hLevelDeriv _ _ _ _ _ hWeierL hCoeff hRadDvdLevel hCB (hRealPeriod K hK) hLatticePeriod2 (hTorsionCard _ hS) hRegBound2
+  exact ⟨hA, hNB _ _ _ _ hWeierL hCoeff hTraceBounds5 hRadDvdLevel hPeriodMult hEichlerId hSmallPrime5 hCB (hRealPeriod K hK),
+    hLevelBasis _ _ _ hA hRealPeriod5 hLatticePeriod2 hParallelogram5 hL hReducedBasis2, hRegBound2⟩
 
-theorem alternate_height_torsion_assembly (hSM : ShortModelComparisonFromScaleBound) (hSizeAux : RegulatorBoundFromHeightInputs)
-    (hSB : MixedRadicalLevelBoundsFromInputs) (hGBound4 : RegulatorBasisBoundFromHeightInputs)
-    (hInvariant : SmallPrimeStatement) (hCB : DerivativeAtOneBound derivativeConstValue)
-    (hPeriodMultiplier : GammaZeroPeriodMultiplierBound explicitPeriodMultiplierConstant)
-    (hCurveAux : ∀ K : ℕ → ℕ, (∀ n : ℕ, AbcInequalityAt (1 / ((n : ℝ) + 1)) (K n)) → PeriodLowerBound (periodConstant K))
+theorem alternate_height_torsion_assembly (hSM : ShortModelComparisonFromScaleBound) (hRegFromHeight : RegulatorBoundFromHeightInputs)
+    (hSB : MixedRadicalLevelBoundsFromInputs) (hRegulator2 : RegulatorBasisBoundFromHeightInputs)
+    (hSmallPrime5 : SmallPrimeStatement) (hCB : DerivativeAtOneBound derivativeConstValue)
+    (hPeriodMult : GammaZeroPeriodMultiplierBound explicitPeriodMultiplierConstant)
+    (hRealPeriod : ∀ K : ℕ → ℕ, (∀ n : ℕ, AbcInequalityAt (1 / ((n : ℝ) + 1)) (K n)) → PeriodLowerBound (periodConstant K))
     (hHeightLower : ∀ K : ℕ, PrimitiveRadicalPowerBound (1 / 50) K → CanonicalHeightLowerBound (heightConstant K))
     (hTorsionCard : ∀ K : ℕ, PrimitiveRadicalPowerBound (1 / 50) K → TorsionCardBound (torsionCardConstant K))
-    (hInt : AbcBoundImpliesGcdScaledBound) (hApproxOf : GcdScaledAbcImpliesRadicalPowerBound) (hScale2 : MinimalModelCommonScaleBound)
-    (hColumns : CanonicalHeightConvergence) (hReductionInput6 : CanonicalHeightParallelogram) (hMatrixScale2 : ReducedBasisProductBound)
-    (hIntegralScale : WeierstrassLFunction) (hCoeff : WeierstrassCoefficientBound) (hIter5 : primeTraceReductionBounds)
-    (hFormulaAux : weightedRadicalDividesLevel) (hRestrict : CentralValueEichlerPeriodIdentity) : AbcImpliesMixedAndBasisBounds := by
+    (hInt : AbcBoundImpliesGcdScaledBound) (hGcdRadical : GcdScaledAbcImpliesRadicalPowerBound) (scalingEquiv : MinimalModelCommonScaleBound)
+    (hHeightConv2 : CanonicalHeightConvergence) (hParallelogram5 : CanonicalHeightParallelogram) (hReducedBasis2 : ReducedBasisProductBound)
+    (hWeierL : WeierstrassLFunction) (hCoeff : WeierstrassCoefficientBound) (hTraceBounds5 : primeTraceReductionBounds)
+    (hRadDvdLevel : weightedRadicalDividesLevel) (hEichlerId : CentralValueEichlerPeriodIdentity) : AbcImpliesMixedAndBasisBounds := by
   intro K hK
-  have hS := primitive_radical_power_bound_one_fiftieth hInt hApproxOf hK
-  have hMinimal := hSM hScale2 hColumns
+  have hS := primitive_radical_power_bound_one_fiftieth hInt hGcdRadical hK
+  have hLatticePeriod2 := hSM scalingEquiv hHeightConv2
   have hL : CanonicalHeightLowerBound (1 / (heightDenominator (K 49) : ℝ)) := hHeightLower _ hS
-  have hWeight3 : InvariantLogPowerRegulatorBound (explicitRegulatorConstant K) := hSizeAux _ _ hMinimal hReductionInput6 hL hMatrixScale2
-  exact ⟨hSB _ _ _ _ _ _ _ hIntegralScale hCoeff hIter5 hFormulaAux hPeriodMultiplier hRestrict hInvariant hCB (hCurveAux K hK) hMinimal
-    (hTorsionCard _ hS) hWeight3, hGBound4 _ _ hMinimal hReductionInput6 hL hMatrixScale2⟩
+  have hRegBound2 : InvariantLogPowerRegulatorBound (explicitRegulatorConstant K) := hRegFromHeight _ _ hLatticePeriod2 hParallelogram5 hL hReducedBasis2
+  exact ⟨hSB _ _ _ _ _ _ _ hWeierL hCoeff hTraceBounds5 hRadDvdLevel hPeriodMult hEichlerId hSmallPrime5 hCB (hRealPeriod K hK) hLatticePeriod2
+    (hTorsionCard _ hS) hRegBound2, hRegulator2 _ _ hLatticePeriod2 hParallelogram5 hL hReducedBasis2⟩
 
 theorem final_main_theorem_assembly (hCA : RadicalBoundsFromLevelAndModularity)
-    (hMainReduction2 : NaturalAbcImpliesLevelDegreeBound) (hGenHeight : AbcImpliesLevelAndRegulatorBounds) (hPairFamilyNondeg : CompatiblePeriodPairExists)
-    (hIntegralScale : WeierstrassLFunction) (hCoeffBound33 : MinimalLevelOfFrickeEigenform) (hFormulaAux : weightedRadicalDividesLevel)
-    (hLevel4 : MinimalLevelDividesWeightedRadicalMul) : AbcModularityImpliesRadicalBounds := fun K hK hMod =>
-  hCA _ _ hPairFamilyNondeg hIntegralScale hCoeffBound33 hFormulaAux hLevel4 (hMainReduction2 K hK) (hGenHeight K hK).1 hMod
+    (hAbcLevelDeg : NaturalAbcImpliesLevelDegreeBound) (hGenHeight : AbcImpliesLevelAndRegulatorBounds) (hPeriodPair4 : CompatiblePeriodPairExists)
+    (hWeierL : WeierstrassLFunction) (hCoeffBound33 : MinimalLevelOfFrickeEigenform) (hRadDvdLevel : weightedRadicalDividesLevel)
+    (hMinLevelDvd : MinimalLevelDividesWeightedRadicalMul) : AbcModularityImpliesRadicalBounds := fun K hK hMod =>
+  hCA _ _ hPeriodPair4 hWeierL hCoeffBound33 hRadDvdLevel hMinLevelDvd (hAbcLevelDeg K hK) (hGenHeight K hK).1 hMod
 
 end ArithmeticResults

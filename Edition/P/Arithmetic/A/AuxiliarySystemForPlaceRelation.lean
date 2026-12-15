@@ -93,15 +93,15 @@ theorem extendedSystem_solution {F : Type} [Field F] [NumberField F] {S : Set (M
     {n : φ × Bool → Bool → 𝓞 F} {w : φ × Bool → Bool → ζ → 𝓞 F} {y c : φ × Bool → 𝓞 F}
     {U M μ : 𝓞 F} {Θ : F} (hn : ∀ f s, n f s ≠ 0)
     (hw : ∀ f s i, (w f s i : F) = n f s * t (z f.1 i))
-    (hM : M ≠ 0) (hΘ : Θ = ∑ f, (y f : F) * n f true ^ A / t (β f.1)) (hThetaPos : Θ ≠ 0)
+    (hM : M ≠ 0) (hΘ : Θ = ∑ f, (y f : F) * n f true ^ A / t (β f.1)) (hThetaNe10 : Θ ≠ 0)
     (hrel : (M : F) * Θ = U * (∑ f, (c f : F) * n f false ^ A / t (β f.1) + μ * Θ)) :
     IsCommonZero2 (extendedSystem3 S z β A)
       (Sum.elim (fun l : AuxVars ζ φ => ((Sum.elim (fun q => n q.1 q.2) <|
         Sum.elim (fun q => w q.1 q.2.1 q.2.2) <| Sum.elim y <| Sum.elim c ![U, M, μ]) l : F))
       (Sum.elim t <| Sum.elim (fun f => (t (β f))⁻¹) <|
         Sum.elim (fun q => ((n q.1 q.2 : F))⁻¹) ![(M : F)⁻¹, Θ⁻¹])) := by
-  have hnNonneg : ∀ f s, (n f s : F) ≠ 0 := fun f s => by exact_mod_cast hn f s
-  have hMBound : (M : F) ≠ 0 := by exact_mod_cast hM
+  have hNNe : ∀ f s, (n f s : F) ≠ 0 := fun f s => by exact_mod_cast hn f s
+  have hMNe : (M : F) ≠ 0 := by exact_mod_cast hM
   refine (vanishes_extendedSystem_iff _).2 ⟨hS, ?_⟩
   have hθ : aeval (Sum.elim (fun l : AuxVars ζ φ => ((Sum.elim (fun q => n q.1 q.2) <|
         Sum.elim (fun q => w q.1 q.2.1 q.2.2) <| Sum.elim y <| Sum.elim c ![U, M, μ]) l : F))
@@ -112,9 +112,9 @@ theorem extendedSystem_solution {F : Type} [Field F] [NumberField F] {S : Set (M
   rintro (f | q | (_ | _) | q | _) <;>
     simp only [auxRelation, map_sub, map_add, map_mul, map_one, aeval_X, hθ]
   · simp [hβ]
-  · simp [hnNonneg]
-  · simp [hMBound]
-  · simp [hThetaPos]
+  · simp [hNNe]
+  · simp [hMNe]
+  · simp [hThetaNe10]
   · simp [hw]
   · rw [sub_eq_zero]
     simpa [map_sum, div_eq_mul_inv] using hrel
@@ -138,11 +138,11 @@ private theorem ev_zero_coord_pow [Fact p.Prime] {S : Type} [CommRing S] [Algebr
 private theorem zero_coord_pow_mem_weight_at_most2 [Fact p.Prime] (ω : L → ℝ) (l : L) :
     zeroCoordPow p K l ∈ weightAtMost p (fun _ : L => 2) K ω (ω l) := by
   refine mem_weightAtMost_iff.2 fun a ha => ?_
-  have hWitness : a ∈ (X (⟨(l, 0), two_pos⟩ : CoordIndex fun _ : L => 2) ^ p : CoordPolynomial K fun _ : L => 2).support := by
+  have hSupportMem : a ∈ (X (⟨(l, 0), two_pos⟩ : CoordIndex fun _ : L => 2) ^ p : CoordPolynomial K fun _ : L => 2).support := by
     rwa [zeroCoordPow, witt_variables_coeff_zero9] at ha
-  rw [support_X_pow] at hWitness
+  rw [support_X_pow] at hSupportMem
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
-  rw [Finset.mem_singleton.1 hWitness]
+  rw [Finset.mem_singleton.1 hSupportMem]
   unfold indexWeight
   erw [Finsupp.weight_single]
   simp only [coordWeight, nsmul_eq_mul]
@@ -180,7 +180,7 @@ private theorem coeff_zero_ne_zero_of_mul_eq_one {p : ℕ} [Fact p.Prime] {S : T
 
 open PrimeCoordinates (PrimeFieldClosure) in
 theorem extended_system_witness [Finite ζ] (jump_iterate_property : QuantitativeInputs) {S : Set (MvPolynomial ι ℤ)}
-    {z : φ → ζ → ι} {β : φ → ι} {k : ℕ} (hForms : WittGluingCondition (Ideal.span S) z β k) {k' : ℕ}
+    {z : φ → ζ → ι} {β : φ → ι} {k : ℕ} (hApprox62 : WittGluingCondition (Ideal.span S) z β k) {k' : ℕ}
     {τ : AuxVars ζ φ → ℝ} {s γ : ℝ} (hk' : 2 * k + 3 ≤ k')
     (hTauLe5 : ∀ f, τ (powerVar f true) ≤ s ∧ ∀ i, τ (productVar f true i) ≤ s)
     (hGammaAux8 : ∀ f, τ varM + τ (numerCoeffVar f) + 2 * k * s ≤ γ) :
@@ -188,16 +188,16 @@ theorem extended_system_witness [Finite ζ] (jump_iterate_property : Quantitativ
   intro p _ hp x₀ hx₀
   classical
   have := Fintype.ofFinite ζ
-  have hRegularBound : HomogenizationProperty p (PrimeFieldClosure p) 2 := (jump_iterate_property p (PrimeFieldClosure p) 2).2.2.2.2
-  have hIterRegular : HasInjectivePullbackProperties p (PrimeFieldClosure p) 2 := (jump_iterate_property p (PrimeFieldClosure p) 2).2.2.2.1
-  let logChordalDist : WittVector p (PrimeFieldClosure p) →+* PrimeFieldClosure p := (frobenius (PrimeFieldClosure p) p).comp WittVector.constantCoeff
-  have hbw : ∀ a, logChordalDist a = a.coeff 0 ^ p := fun a => by
-    simp [logChordalDist, frobenius_def, WittVector.constantCoeff_apply]
+  have hWittA : HomogenizationProperty p (PrimeFieldClosure p) 2 := (jump_iterate_property p (PrimeFieldClosure p) 2).2.2.2.2
+  have hWittB : HasInjectivePullbackProperties p (PrimeFieldClosure p) 2 := (jump_iterate_property p (PrimeFieldClosure p) 2).2.2.2.1
+  let frobConst : WittVector p (PrimeFieldClosure p) →+* PrimeFieldClosure p := (frobenius (PrimeFieldClosure p) p).comp WittVector.constantCoeff
+  have hbw : ∀ a, frobConst a = a.coeff 0 ^ p := fun a => by
+    simp [frobConst, frobenius_def, WittVector.constantCoeff_apply]
   have hθ : ∀ x : CoordinateFamily p (AuxVars ζ φ ⊕ ExtVars ι φ) (PrimeFieldClosure p), aeval x (thetaPoly (2 * k)) =
       ∑ f : φ × Bool, x (.inl (numerCoeffVar f)) * x (.inl (powerVar f true)) ^ (2 * k) *
         x (.inr (betaInvVar f.1)) := fun x => by
     simp [thetaPoly]
-  have hSpec10 : ∀ x : CoordinateFamily p (AuxVars ζ φ ⊕ ExtVars ι φ) (PrimeFieldClosure p),
+  have hWittAll3 : ∀ x : CoordinateFamily p (AuxVars ζ φ ⊕ ExtVars ι φ) (PrimeFieldClosure p),
       VanishesOnIdeal3 (Ideal.span (extendedSystem3 S z β (2 * k))) x →
       VanishesOnIdeal3 (Ideal.span S) (fun l => x (.inr (baseVar2 l))) ∧
       (∀ f s, x (.inl (powerVar f s)) * x (.inr (powerInvVar f s)) = 1) ∧
@@ -221,101 +221,101 @@ theorem extended_system_witness [Finite ζ] (jump_iterate_property : Quantitativ
   have hβ : ∀ x : CoordinateFamily p (AuxVars ζ φ ⊕ ExtVars ι φ) (PrimeFieldClosure p),
       VanishesOnIdeal3 (Ideal.span (extendedSystem3 S z β (2 * k))) x →
       ∀ f, (x (.inr (baseVar2 (β f)))).coeff 0 ≠ 0 := fun x hx f =>
-    coeff_zero_ne_zero_of_mul_eq_one ((mul_comm _ _).trans ((hSpec10 x hx).2.2.1 f))
+    coeff_zero_ne_zero_of_mul_eq_one ((mul_comm _ _).trans ((hWittAll3 x hx).2.2.1 f))
   have hkp : k < p := by omega
-  obtain ⟨R, hDegR, hRNeZero, hREq5⟩ := hForms p hkp _ (hSpec10 x₀ hx₀).1 (hβ x₀ hx₀)
-  choose R' hWeightSum hRPrimeBound2 hRPrimeEval using fun f => hRegularBound k (R f) two_pos (hDegR f)
+  obtain ⟨R, hRSpec, hRBound, hREq5⟩ := hApprox62 p hkp _ (hWittAll3 x₀ hx₀).1 (hβ x₀ hx₀)
+  choose R' hWeightSum hRPrimeBound2 hRPrimeEval using fun f => hWittA k (R f) two_pos (hRSpec f)
   let Q : φ × Bool → Bool → CoordPolynomial (PrimeFieldClosure p) fun _ : AuxVars ζ φ => 2 :=
     fun f s => pull p (PrimeFieldClosure p) 2 (powerVarEmbed f s) (R' f.1)
-  have hGeneralAux3 : ∀ x : CoordinateFamily p (AuxVars ζ φ ⊕ ExtVars ι φ) (PrimeFieldClosure p),
+  have hWittAll2 : ∀ x : CoordinateFamily p (AuxVars ζ φ ⊕ ExtVars ι φ) (PrimeFieldClosure p),
       VanishesOnIdeal3 (Ideal.span (extendedSystem3 S z β (2 * k))) x → ∀ f s,
       ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (Q f s) =
-        logChordalDist (x (.inl (powerVar f s))) ^ (2 * k) * logChordalDist (x (.inr (betaInvVar f.1))) *
+        frobConst (x (.inl (powerVar f s))) ^ (2 * k) * frobConst (x (.inr (betaInvVar f.1))) *
           frobeniusScaledWittEval p z β R (fun l => x (.inr (baseVar2 l))) f.1 := by
     intro x hx f s
-    obtain ⟨-, hden, hMapAux, hProductSqBound, -⟩ := hSpec10 x hx
-    have hb := congrArg logChordalDist (hMapAux f.1)
+    obtain ⟨-, hden, hFunSpec, hProductSqBound, -⟩ := hWittAll3 x hx
+    have hb := congrArg frobConst (hFunSpec f.1)
     rw [map_mul, map_one] at hb
-    have h1 := (hIterRegular _ (powerVarEmbed_injective (ζ := ζ) f s)).2.2.1 (PrimeFieldClosure p)
+    have h1 := (hWittB _ (powerVarEmbed_injective (ζ := ζ) f s)).2.2.1 (PrimeFieldClosure p)
       (fun l => x (.inl l)) (R' f.1)
     have h2 := hRPrimeEval f.1 (PrimeFieldClosure p) ((fun l => x (.inl l)) ∘ powerVarEmbed f s)
       (fun i => x (.inr (baseVar2 (z f.1 i)))) (coeff_zero_ne_zero_of_mul_eq_one (hden f s)) (hProductSqBound f s)
-    have hBoxEq : ∀ c b t e : PrimeFieldClosure p, b * t = 1 → c * e = c * b * (t * e) := fun c b t e h => by
+    have hMulAssoc : ∀ c b t e : PrimeFieldClosure p, b * t = 1 → c * e = c * b * (t * e) := fun c b t e h => by
       linear_combination (-(c * e)) * h
     change ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (pull p (PrimeFieldClosure p) 2 (powerVarEmbed f s) (R' f.1)) = _
     rw [h1, h2, frobeniusScaledWittEval, show p ^ (2 - 1) = p by norm_num]
     simp only [hbw] at hb ⊢
-    exact hBoxEq _ _ _ _ hb
+    exact hMulAssoc _ _ _ _ hb
   obtain ⟨f₀⟩ : Nonempty φ := by
     by_contra hφ
     rw [not_nonempty_iff] at hφ
-    have h := (hSpec10 x₀ hx₀).2.2.2.2.2.1
+    have h := (hWittAll3 x₀ hx₀).2.2.2.2.2.1
     simp [hθ] at h
   have hsum : ∀ x : CoordinateFamily p (AuxVars ζ φ ⊕ ExtVars ι φ) (PrimeFieldClosure p),
       VanishesOnIdeal3 (Ideal.span (extendedSystem3 S z β (2 * k))) x →
       ∀ (c : φ × Bool → AuxVars ζ φ) (s : Bool),
       ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (∑ f, zeroCoordPow p (PrimeFieldClosure p) (c f) * Q f s) =
-        (∑ f : φ × Bool, logChordalDist (x (.inl (c f))) * logChordalDist (x (.inl (powerVar f s))) ^ (2 * k) *
-          logChordalDist (x (.inr (betaInvVar f.1)))) *
+        (∑ f : φ × Bool, frobConst (x (.inl (c f))) * frobConst (x (.inl (powerVar f s))) ^ (2 * k) *
+          frobConst (x (.inr (betaInvVar f.1)))) *
           frobeniusScaledWittEval p z β R (fun l => x (.inr (baseVar2 l))) f₀ := by
     intro x hx c s
     rw [map_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun f _ => ?_
-    rw [map_mul, ev_zero_coord_pow, ← hbw, hGeneralAux3 x hx f s,
-      hREq5 _ (hSpec10 x hx).1 (hβ x hx) f.1 f₀]
+    rw [map_mul, ev_zero_coord_pow, ← hbw, hWittAll2 x hx f s,
+      hREq5 _ (hWittAll3 x hx).1 (hβ x hx) f.1 f₀]
     ring
-  have hWittFamily2 : ∀ x : CoordinateFamily p (AuxVars ζ φ ⊕ ExtVars ι φ) (PrimeFieldClosure p),
-      logChordalDist (aeval x (thetaPoly (2 * k))) = ∑ f : φ × Bool, logChordalDist (x (.inl (numerCoeffVar f))) *
-        logChordalDist (x (.inl (powerVar f true))) ^ (2 * k) * logChordalDist (x (.inr (betaInvVar f.1))) := fun x => by
+  have hWittAll : ∀ x : CoordinateFamily p (AuxVars ζ φ ⊕ ExtVars ι φ) (PrimeFieldClosure p),
+      frobConst (aeval x (thetaPoly (2 * k))) = ∑ f : φ × Bool, frobConst (x (.inl (numerCoeffVar f))) *
+        frobConst (x (.inl (powerVar f true))) ^ (2 * k) * frobConst (x (.inr (betaInvVar f.1))) := fun x => by
     rw [hθ]
     simp only [map_sum, map_mul, map_pow]
-  have hTauQ : ∀ f, Q f true ∈ weightAtMost p _ (PrimeFieldClosure p) τ (s * ((2 * k : ℕ) : ℝ)) := fun f =>
-    (hIterRegular _ (powerVarEmbed_injective f true)).1 τ _ _ (exactWeight_mem_weightAtMost (fun o => by
+  have hQMem : ∀ f, Q f true ∈ weightAtMost p _ (PrimeFieldClosure p) τ (s * ((2 * k : ℕ) : ℝ)) := fun f =>
+    (hWittB _ (powerVarEmbed_injective f true)).1 τ _ _ (exactWeight_mem_weightAtMost (fun o => by
       cases o with
       | none => exact (hTauLe5 f).1
       | some i => exact (hTauLe5 f).2 i) (hWeightSum f.1))
-  have hQAux17 : ∀ f s, Q f s ∈ weightAtMost p _ (PrimeFieldClosure p) 1 (1 * ((2 * k : ℕ) : ℝ)) := fun f s =>
-    (hIterRegular _ (powerVarEmbed_injective f s)).1 1 _ _ (exactWeight_mem_weightAtMost (fun _ => le_rfl) (hWeightSum f.1))
-  have hkPrimeReal : (2 * k + 3 : ℝ) ≤ k' := by exact_mod_cast hk'
-  have hdeg : ∀ f s, zeroCoordPow p (PrimeFieldClosure p) (numerCoeffVar f) * Q f s ∈
+  have hQMemAll : ∀ f s, Q f s ∈ weightAtMost p _ (PrimeFieldClosure p) 1 (1 * ((2 * k : ℕ) : ℝ)) := fun f s =>
+    (hWittB _ (powerVarEmbed_injective f s)).1 1 _ _ (exactWeight_mem_weightAtMost (fun _ => le_rfl) (hWeightSum f.1))
+  have hKPrimeGe : (2 * k + 3 : ℝ) ≤ k' := by exact_mod_cast hk'
+  have hScaledMem : ∀ f s, zeroCoordPow p (PrimeFieldClosure p) (numerCoeffVar f) * Q f s ∈
       weightAtMost p _ (PrimeFieldClosure p) 1 (1 + 1 * ((2 * k : ℕ) : ℝ)) := fun f s =>
-    mul_mem_weightAtMost (zero_coord_pow_mem_weight_at_most2 1 _) (hQAux17 f s)
+    mul_mem_weightAtMost (zero_coord_pow_mem_weight_at_most2 1 _) (hQMemAll f s)
   refine ⟨zeroCoordPow p _ varM * ∑ f, zeroCoordPow p _ (numerCoeffVar f) * Q f true,
     ∑ f, zeroCoordPow p _ (denomCoeffVar f) * Q f false +
       zeroCoordPow p _ varMu * ∑ f, zeroCoordPow p _ (numerCoeffVar f) * Q f true, ?_, ?_, ?_, ?_, ?_⟩
   · rw [Finset.mul_sum]
     refine Submodule.sum_mem _ fun f _ => mem_weight_at_most_of_le27 (mul_mem_weightAtMost (zero_coord_pow_mem_weight_at_most2 τ _)
-      (mul_mem_weightAtMost (zero_coord_pow_mem_weight_at_most2 τ _) (hTauQ f))) ?_
+      (mul_mem_weightAtMost (zero_coord_pow_mem_weight_at_most2 τ _) (hQMem f))) ?_
     have := hGammaAux8 f
     push_cast
     linarith
   · rw [Finset.mul_sum]
-    refine Submodule.sum_mem _ fun f _ => mem_weight_at_most_of_le27 (mul_mem_weightAtMost (zero_coord_pow_mem_weight_at_most2 1 _) (hdeg f true)) ?_
+    refine Submodule.sum_mem _ fun f _ => mem_weight_at_most_of_le27 (mul_mem_weightAtMost (zero_coord_pow_mem_weight_at_most2 1 _) (hScaledMem f true)) ?_
     push_cast
     simp only [Pi.one_apply]
     linarith
   · refine add_mem (Submodule.sum_mem _ fun f _ =>
-      mem_weight_at_most_of_le27 (mul_mem_weightAtMost (zero_coord_pow_mem_weight_at_most2 1 _) (hQAux17 f false)) ?_) ?_
+      mem_weight_at_most_of_le27 (mul_mem_weightAtMost (zero_coord_pow_mem_weight_at_most2 1 _) (hQMemAll f false)) ?_) ?_
     · push_cast
       simp only [Pi.one_apply]
       linarith
     · rw [Finset.mul_sum]
       refine Submodule.sum_mem _ fun f _ =>
-        mem_weight_at_most_of_le27 (mul_mem_weightAtMost (zero_coord_pow_mem_weight_at_most2 1 _) (hdeg f true)) ?_
+        mem_weight_at_most_of_le27 (mul_mem_weightAtMost (zero_coord_pow_mem_weight_at_most2 1 _) (hScaledMem f true)) ?_
       push_cast
       simp only [Pi.one_apply]
       linarith
-  · obtain ⟨-, -, -, -, hCongr3, hinv, -⟩ := hSpec10 x₀ hx₀
-    have hM := congrArg logChordalDist hCongr3
-    have hΘ := congrArg logChordalDist hinv
+  · obtain ⟨-, -, -, -, hDegSpec, hinv, -⟩ := hWittAll3 x₀ hx₀
+    have hM := congrArg frobConst hDegSpec
+    have hΘ := congrArg frobConst hinv
     rw [map_mul, map_one] at hM hΘ
-    rw [hWittFamily2] at hΘ
+    rw [hWittAll] at hΘ
     rw [map_mul, ev_zero_coord_pow, ← hbw, hsum x₀ hx₀]
     exact mul_ne_zero (left_ne_zero_of_mul_eq_one hM)
-      (mul_ne_zero (right_ne_zero_of_mul_eq_one hΘ) (hRNeZero f₀))
+      (mul_ne_zero (right_ne_zero_of_mul_eq_one hΘ) (hRBound f₀))
   · intro x hx
-    have hrel := congrArg logChordalDist (hSpec10 x hx).2.2.2.2.2.2
-    simp only [map_mul, map_add, map_sum, map_pow, hWittFamily2] at hrel
+    have hrel := congrArg frobConst (hWittAll3 x hx).2.2.2.2.2.2
+    simp only [map_mul, map_add, map_sum, map_pow, hWittAll] at hrel
     rw [map_mul, map_add, map_mul, ev_zero_coord_pow, ev_zero_coord_pow, ← hbw, ← hbw, ← hbw,
       hsum x hx, hsum x hx]
     linear_combination frobeniusScaledWittEval p z β R (fun l => x (.inr (baseVar2 l))) f₀ * hrel
@@ -382,10 +382,10 @@ theorem extendedSystem_bounded {S : Set (MvPolynomial ι ℤ)} {z : φ → ζ �
         X (.inl (powerVar f false)) ^ A * X (.inr (betaInvVar f.1)) :
           MvPolynomial (AuxVars ζ φ ⊕ ExtVars ι φ) ℤ) :=
       bounded_sum19 _ fun _ => bounded_monomial_triple _ _ _ A
-    have hmAux : Bounded2 (1 + (A + 2 + c)) (X (.inl varMu) * thetaPoly A :
+    have hDegBound : Bounded2 (1 + (A + 2 + c)) (X (.inl varMu) * thetaPoly A :
         MvPolynomial (AuxVars ζ φ ⊕ ExtVars ι φ) ℤ) := bounded_mul43 (bounded_X _) hθ
-    have hBounds2 := bounded_add2 (bounded_mono170 (show A + 2 + c ≤ 1 + (A + 2 + c) by omega) hsum) hmAux
-    have hU := bounded_mul43 (bounded_X (σ := AuxVars ζ φ ⊕ ExtVars ι φ) (.inl varU)) hBounds2
+    have hSumApp := bounded_add2 (bounded_mono170 (show A + 2 + c ≤ 1 + (A + 2 + c) by omega) hsum) hDegBound
+    have hU := bounded_mul43 (bounded_X (σ := AuxVars ζ φ ⊕ ExtVars ι φ) (.inl varU)) hSumApp
     have hM : Bounded2 (1 + (A + 2 + c)) (X (.inl varM) * thetaPoly A :
         MvPolynomial (AuxVars ζ φ ⊕ ExtVars ι φ) ℤ) := bounded_mul43 (bounded_X _) hθ
     have h := bounded_sub (bounded_mono170 (show 1 + (A + 2 + c) ≤ 1 + (1 + (A + 2 + c) + 1) by omega)

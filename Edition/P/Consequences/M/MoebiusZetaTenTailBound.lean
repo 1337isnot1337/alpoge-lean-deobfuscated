@@ -85,7 +85,7 @@ private lemma abs_moebius_tail_le {M : ℕ} (hM : 1 ≤ M) :
       (Real.summable_one_div_nat_pow.2 (by norm_num))
   have ha : Summable fun k => moebiusTerm (k + (M + 1)) :=
     (summable_nat_add_iff (f := moebiusTerm) (M + 1)).2 summable_moebiusTerm
-  have hb3 : ∑' k : ℕ, 1 / ((k + (M + 1) : ℕ) : ℝ) ^ 10 ≤ 1 / (M : ℝ) ^ 9 :=
+  have hTailLe : ∑' k : ℕ, 1 / ((k + (M + 1) : ℕ) : ℝ) ^ 10 ≤ 1 / (M : ℝ) ^ 9 :=
     Real.tsum_le_of_sum_range_le (fun _ => by positivity) (sum_tail_inv_pow_ten_le hM)
   have hab (k : ℕ) := abs_le.1 (abs_moebiusTerm_le (k + (M + 1)))
   rw [abs_le]
@@ -100,12 +100,12 @@ theorem moebius_partial_sum_error : MoebiusZetaTenTailBound := by
   have hS : 1 / zetaTen = ∑' n, moebiusTerm n :=
     (eq_one_div_of_mul_eq_one_right zetaTen_mul_tsum_moebius).symm
   have hsplit := summable_moebiusTerm.sum_add_tsum_nat_add (M + 1)
-  have hIcc : ∑ d ∈ Finset.Icc 1 M, (moebius d : ℝ) / (d : ℝ) ^ 10 =
+  have hMoebiusSum : ∑ d ∈ Finset.Icc 1 M, (moebius d : ℝ) / (d : ℝ) ^ 10 =
       ∑ d ∈ Finset.range (M + 1), moebiusTerm d := by
     rw [Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot (Nat.succ_pos M)]
     simp [moebiusTerm]
     rfl
-  rw [hIcc, hS, ← hsplit, sub_add_cancel_left, abs_neg]
+  rw [hMoebiusSum, hS, ← hsplit, sub_add_cancel_left, abs_neg]
   exact abs_moebius_tail_le hM
 
 end ArithmeticResults.DiscriminantCounting

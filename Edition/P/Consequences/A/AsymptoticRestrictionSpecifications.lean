@@ -32,13 +32,13 @@ def SumIntDetClosure : Prop := ∀ (R M : Type) [CommRing R] [Algebra ℚ R] (L 
       Z.det ∈ S.V (∑ i, (α i + β i)) (∑ i, (ρ i + σ i)) (Fintype.card ι * (l + Fintype.card ι))
 
 def PolynomialFiltrationExtension : Prop := ∀ (R M : Type) [CommRing R] [Algebra ℚ R] (L : ℕ) (S : LeveledWeightedFiltration R M L)
-  (J : Type) (wt : J → M → ℤ) (netParams : J → ℝ), ∃ S' : LeveledWeightedFiltration (MvPolynomial J R) M L,
+  (J : Type) (wt : J → M → ℤ) (realWeight2 : J → ℝ), ∃ S' : LeveledWeightedFiltration (MvPolynomial J R) M L,
     (∀ α ρ l a, a ∈ S.V α ρ l → MvPolynomial.C a ∈ S'.V α ρ l) ∧
-    (∀ j, MvPolynomial.X j ∈ S'.V (-wt j) (-netParams j) 0) ∧
-    (∀ α ρ l n H, (∀ β : J →₀ ℕ, H.coeff β ∈ S.V (α + β.sum fun j k => k • wt j) (ρ + β.sum fun j k => k * netParams j) l) →
+    (∀ j, MvPolynomial.X j ∈ S'.V (-wt j) (-realWeight2 j) 0) ∧
+    (∀ α ρ l n H, (∀ β : J →₀ ℕ, H.coeff β ∈ S.V (α + β.sum fun j k => k • wt j) (ρ + β.sum fun j k => k * realWeight2 j) l) →
       H.support.card ≤ 2 ^ n → H ∈ S'.V α ρ (l + n)) ∧
     ∀ α ρ l H, H ∈ S'.V α ρ l →
-      ∀ β : J →₀ ℕ, H.coeff β ∈ S.V (α + β.sum fun j k => k • wt j) (ρ + β.sum fun j k => k * netParams j) l
+      ∀ β : J →₀ ℕ, H.coeff β ∈ S.V (α + β.sum fun j k => k • wt j) (ρ + β.sum fun j k => k * realWeight2 j) l
 
 def SimultaneousPadeBound (G : ℕ → ℕ) : Prop := ∀ (R M : Type) [CommRing R] [Algebra ℚ R] [Fintype M] [DecidableEq M] (g n : ℕ)
   (S : LeveledWeightedFiltration R M (2 * n)) (c : M → R) (A : M → ℕ → M → ℕ → R) (κ : PowerSeries R) (γ χ : M → ℕ → PowerSeries R)
@@ -50,8 +50,7 @@ def SimultaneousPadeBound (G : ℕ → ℕ) : Prop := ∀ (R M : Type) [CommRing
           S.V (Pi.single l (-(k + 1) : ℤ)) (36 * Fintype.card M * s + m / s) (G g)) ∧
           PowerSeries.X ^ n ∣ θ * γ l k - κ * δ l k
 
-def HankelDetRestrictionBound : Prop := ∀ (R M : Type) [CommRing R] [Algebra ℚ R] (L : ℕ) (S :
-    LeveledWeightedFiltration R M L) (D l : ℕ) (ρ : ℝ)
+def HankelDetRestrictionBound : Prop := ∀ (R M : Type) [CommRing R] [Algebra ℚ R] (L : ℕ) (S : LeveledWeightedFiltration R M L) (D l : ℕ) (ρ : ℝ)
   (f P Q : PowerSeries R), PowerSeries.constantCoeff Q = 1 → PowerSeries.X ^ (2 * D) ∣ Q * f - P →
   (∀ m < 2 * D, PowerSeries.coeff m P ∈ S.V 0 ρ l ∧ PowerSeries.coeff m Q ∈ S.V 0 ρ l) →
     shiftedHankelDet (fun m => PowerSeries.coeff m f) D ∈ S.V 0 (2 * D * ρ) (2 * D * (l + 2 * D))
@@ -70,10 +69,8 @@ def WeightedCoordinatePowerBound (G : ℕ → ℕ) : Prop := ∀ (F A : Type) [F
           ∀ i, c * v.repr (u i) a ^ m ∈ S.V (∑ b, e b • wt (j b) + m • wt i) (2 ^ Fintype.card A * η * m) (G g)
 
 def PolynomialExtensionOfClosure : Prop := SumIntDetClosure → PolynomialFiltrationExtension
-def SimultaneousPadeReduction : Prop := SumIntDetClosure → PolynomialFiltrationExtension → ∀ G G' : ℕ →
-    ℕ, Lift G G' → SimultaneousPadeBound G'
+def SimultaneousPadeReduction : Prop := SumIntDetClosure → PolynomialFiltrationExtension → ∀ G G' : ℕ → ℕ, Lift G G' → SimultaneousPadeBound G'
 def HankelBoundOfClosure : Prop := SumIntDetClosure → HankelDetRestrictionBound
-def WeightedResultantElimination : Prop := GrowthClosureProperties → SumIntDetClosure → PolynomialFiltrationExtension →
-    ∀ G G' : ℕ → ℕ, IteratedLift 1 G G' → WeightedCoordinatePowerBound G'
+def WeightedResultantElimination : Prop := GrowthClosureProperties → SumIntDetClosure → PolynomialFiltrationExtension → ∀ G G' : ℕ → ℕ, IteratedLift 1 G G' → WeightedCoordinatePowerBound G'
 
 end ArithmeticResults.Curves2

@@ -53,17 +53,17 @@ private theorem mul_coeff_eq_zero_below_neg_add {k l : ℕ} {y z : R⸨X⸩} (hy
     (hz : ∀ n < -(l : ℤ), z.coeff n = 0) : ∀ n < -((k + l : ℕ) : ℤ), (y * z).coeff n = 0 := by
   intro n hn
   rw [HahnSeries.coeff_mul]
-  refine Finset.sum_eq_zero fun ij hij => ?_
+  refine Finset.sum_eq_zero fun idxPair hij => ?_
   rw [Finset.mem_antidiagonal] at hij
-  by_cases h : ij.1 < -(k : ℤ)
+  by_cases h : idxPair.1 < -(k : ℤ)
   · rw [hy _ h, zero_mul]
   · rw [hz _ (by push_cast at hn; omega), mul_zero]
 
 theorem low_coeffs_in_mul (S : Subring R) {k l M : ℕ} {y z : R⸨X⸩} (hy0 : ∀ n < -(k : ℤ), y.coeff n = 0)
-    (hZero : ∀ n < -(l : ℤ), z.coeff n = 0) (hy : LowCoeffsIn (S : Set R) k M y)
+    (hzCoeffZero : ∀ n < -(l : ℤ), z.coeff n = 0) (hy : LowCoeffsIn (S : Set R) k M y)
     (hz : LowCoeffsIn (S : Set R) l M z) : LowCoeffsIn (S : Set R) (k + l) M (y * z) := by
   intro w hw
-  rw [shifted_mul_coeff_eq_sum hy0 hZero w]
+  rw [shifted_mul_coeff_eq_sum hy0 hzCoeffZero w]
   refine Subring.sum_mem S fun p hp => S.mul_mem ?_ ?_
   · have := Finset.HasAntidiagonal.mem_antidiagonal.1 hp
     exact hy _ (by omega)
@@ -120,14 +120,14 @@ theorem weight_inj_on_snd_lt {a b : ℕ} (hab : a.Coprime b) :
   have hd : (a : ℤ) ∣ ((m 1 : ℤ) - m' 1) * b := ⟨m' 0 - m 0, by linarith⟩
   have hd' := (Nat.isCoprime_iff_coprime.2 hab).dvd_of_dvd_mul_right hd
   have h1 : (m 1 : ℤ) - m' 1 = 0 := Int.eq_zero_of_abs_lt_dvd hd' (by rw [abs_lt]; constructor <;> omega)
-  have hFirst : m 1 = m' 1 := by omega
+  have hmSndEq : m 1 = m' 1 := by omega
   have h0 : m 0 = m' 0 := by
     have h2 : ((m 0 : ℤ) - m' 0) * a = 0 := by linear_combination hz - (b : ℤ) * h1
     rcases mul_eq_zero.1 h2 with h3 | h3 <;> omega
   ext i
   fin_cases i
   · exact h0
-  · exact hFirst
+  · exact hmSndEq
 
 theorem weight_inj_on_fst_lt {a b : ℕ} (hab : a.Coprime b) :
     Set.InjOn (fun m : Fin 2 →₀ ℕ => m 0 * a + m 1 * b) {m | m 0 < b} := by
@@ -137,13 +137,13 @@ theorem weight_inj_on_fst_lt {a b : ℕ} (hab : a.Coprime b) :
   have hd : (b : ℤ) ∣ ((m 0 : ℤ) - m' 0) * a := ⟨m' 1 - m 1, by linarith⟩
   have hd' := (Nat.isCoprime_iff_coprime.2 hab.symm).dvd_of_dvd_mul_right hd
   have h0 : (m 0 : ℤ) - m' 0 = 0 := Int.eq_zero_of_abs_lt_dvd hd' (by rw [abs_lt]; constructor <;> omega)
-  have hAtZero : m 0 = m' 0 := by omega
+  have hmFstEq : m 0 = m' 0 := by omega
   have h1 : m 1 = m' 1 := by
     have h2 : ((m 1 : ℤ) - m' 1) * b = 0 := by linear_combination hz - (a : ℤ) * h0
     rcases mul_eq_zero.1 h2 with h3 | h3 <;> omega
   ext i
   fin_cases i
-  · exact hAtZero
+  · exact hmFstEq
   · exact h1
 
 private theorem monic_pole_monomial {a b : ℕ} {y z : R⸨X⸩} (hy : IsMonicPole a y) (hz : IsMonicPole b z) (m : Fin 2 →₀ ℕ) :
@@ -177,7 +177,7 @@ theorem eq_zero_of_aeval_eq_zero_of_weight_inj_on {a b : ℕ} {y z : R⸨X⸩} (
     fun m' hm' => Finset.le_sup (f := fun m : Fin 2 →₀ ℕ => m 0 * a + m 1 * b) hm').2
   rw [h, HahnSeries.coeff_zero, Finset.sum_eq_single_of_mem m (Finset.mem_filter.2 ⟨hm, hmax.symm⟩)] at key
   · exact (MvPolynomial.mem_support_iff.1 hm) key.symm
-  · intro m' hm' hNonzero
-    exact absurd (hinj (Finset.mem_filter.1 hm').1 hm ((Finset.mem_filter.1 hm').2.trans hmax)) hNonzero
+  · intro m' hm' hmNe
+    exact absurd (hinj (Finset.mem_filter.1 hm').1 hm ((Finset.mem_filter.1 hm').2.trans hmax)) hmNe
 
 end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations.WeightedLaurentEvaluation

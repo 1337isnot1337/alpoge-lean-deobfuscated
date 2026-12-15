@@ -10,7 +10,7 @@ public import P.Arithmetic.S.SphereAdditiveEnergyCaseSplit
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+namespace ArithmeticCore.IntegralPointCounting2.MainBound
 
 open Classical in
 private theorem double_sum_ite_le_mul_sum {β : Type*} (T : Finset β) (P : β → β → Prop) (u : β → ℝ)
@@ -27,11 +27,11 @@ private theorem sum_product_norm_sq_eq_sq (d n : ℕ) (a : (Fin d → ℤ) → �
 
 open Classical in
 private theorem pair_set_ncard_eq_filter_card (d n : ℕ) (Q : (Fin d → ℤ) × (Fin d → ℤ) → Prop) :
-    {project2 : (Fin d → ℤ) × (Fin d → ℤ) | project2.1 ∈ spherePoints d n ∧ project2.2 ∈ spherePoints d n ∧ Q project2}.ncard =
+    {pair28 : (Fin d → ℤ) × (Fin d → ℤ) | pair28.1 ∈ spherePoints d n ∧ pair28.2 ∈ spherePoints d n ∧ Q pair28}.ncard =
       ((spherePoints d n ×ˢ spherePoints d n).filter Q).card := by
   rw [← Set.ncard_coe_finset]
   congr 1
-  ext project2
+  ext pair28
   simp [Finset.mem_product, and_assoc]
 
 open Classical in
@@ -48,13 +48,13 @@ theorem relation_fiber_bound_holds : QuadrupleSumBoundOfFiberBounds := by
   set u : (Fin d → ℤ) × (Fin d → ℤ) → ℝ := fun x => ‖a x.1‖ ^ 2 * ‖a x.2‖ ^ 2
   have hu : ∀ x, 0 ≤ u x := fun x => by positivity
   have hsum : ∑ x ∈ T, u x = sphereL2NormSq d n a ^ 2 := sum_product_norm_sq_eq_sq d n a
-  have hAbsBound : ∑ x ∈ T, ∑ y ∈ T, (if R x.1 x.2 y.1 y.2 then u x else 0) ≤ K * sphereL2NormSq d n a ^ 2 := by
+  have hSumLeft : ∑ x ∈ T, ∑ y ∈ T, (if R x.1 x.2 y.1 y.2 then u x else 0) ≤ K * sphereL2NormSq d n a ^ 2 := by
     rw [← hsum]
     refine double_sum_ite_le_mul_sum T (fun x y => R x.1 x.2 y.1 y.2) u hu K fun x hx => ?_
     rw [Finset.mem_product] at hx
     have hx' := h₁ x.1 hx.1 x.2 hx.2
     simpa only [pair_set_ncard_eq_filter_card] using hx'
-  have hLogLe : ∑ x ∈ T, ∑ y ∈ T, (if R x.1 x.2 y.1 y.2 then u y else 0) ≤ K * sphereL2NormSq d n a ^ 2 := by
+  have hSumRight : ∑ x ∈ T, ∑ y ∈ T, (if R x.1 x.2 y.1 y.2 then u y else 0) ≤ K * sphereL2NormSq d n a ^ 2 := by
     rw [Finset.sum_comm, ← hsum]
     refine double_sum_ite_le_mul_sum T (fun y x => R x.1 x.2 y.1 y.2) u hu K fun y hy => ?_
     rw [Finset.mem_product] at hy
@@ -74,4 +74,4 @@ theorem relation_fiber_bound_holds : QuadrupleSumBoundOfFiberBounds := by
     _ ≤ 2⁻¹ * (K * sphereL2NormSq d n a ^ 2) + 2⁻¹ * (K * sphereL2NormSq d n a ^ 2) := by gcongr
     _ = K * sphereL2NormSq d n a ^ 2 := by ring
 
-end ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+end ArithmeticCore.IntegralPointCounting2.MainBound

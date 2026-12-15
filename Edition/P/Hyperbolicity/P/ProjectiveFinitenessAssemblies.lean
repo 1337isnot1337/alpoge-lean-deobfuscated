@@ -74,7 +74,7 @@ theorem finite_points_of_no_entire_curve : noEntireCurveFinitenessReduction := b
   exact hGPrime3 ((key G' e hHomog3).1 ((hQ G' e hHomog3).2.1 hInfiniteZeros2))
 
 theorem finite_points_off_hyperbolic_locus : hyperbolicModuloFinitenessReduction := by
-  intro hFinitenessAux hC hMLe7 k _ _ _ N G H hk hIntegral79 hG F _ _ _
+  intro hFinitenessAux hC hCAux k _ _ _ N G H hk hIntegral79 hG F _ _ _
   rcases N with _ | M
   · refine Set.Finite.subset Set.finite_empty fun x _ => ?_
     exact x.rep_nonzero (Subsingleton.elim _ _)
@@ -97,9 +97,9 @@ theorem finite_points_off_hyperbolic_locus : hyperbolicModuloFinitenessReduction
     rw [aeval_map_algebraMap]
     exact (hQP hx).1 g hg
   obtain ⟨x₀, hx₀⟩ := (hQ 0 0 (isHomogeneous_zero _ _ _)).2.2.nonempty
-  obtain ⟨h, hH, hEvalNeZero10⟩ := (hQP hx₀).2
+  obtain ⟨h, hH, hHProp⟩ := (hQP hx₀).2
   obtain ⟨e, he⟩ := hIntegral79 h (Or.inr hH)
-  have hRegularH : map (algebraMap k F) h ∉ V.ideal := fun hm => hEvalNeZero10 (by
+  have hMapNotMem : map (algebraMap k F) h ∉ V.ideal := fun hm => hHProp (by
     rw [← aeval_map_algebraMap F]
     exact (key _ e (he.map _)).2 hm x₀ hx₀)
   have hsub : {y : ComplexVec (V.M + 1) | V.IsPoint2 y} ⊆ {y | y ≠ 0 ∧ ∀ g ∈ G, aeval y g = 0} := by
@@ -107,7 +107,7 @@ theorem finite_points_off_hyperbolic_locus : hyperbolicModuloFinitenessReduction
     refine ⟨hy.1, fun g hg => ?_⟩
     have h := hy.2 _ (hMapMem2 g hg)
     rwa [aeval_map_algebraMap] at h
-  have hCongr3 : importedHyperbolicModulo {y : ComplexVec (V.M + 1) | V.IsPoint2 y}
+  have hZeroSetRel : importedHyperbolicModulo {y : ComplexVec (V.M + 1) | V.IsPoint2 y}
       {y | aeval y (map (algebraMap k F) h) = 0} := by
     intro p hp q hq hch
     rcases hG p (hsub hp) q (hsub hq) fun ε hε => (hch ε hε).imp fun L hL =>
@@ -120,7 +120,7 @@ theorem finite_points_off_hyperbolic_locus : hyperbolicModuloFinitenessReduction
       · change aeval q (map (algebraMap k F) h) = 0
         rw [aeval_map_algebraMap]
         exact hDeltaNe7 h hH
-  have hHeightBound51 := hMLe7 F V n e _ hn hQNe9 (he.map _) hRegularH hCongr3
+  have hHeightBound51 := hCAux F V n e _ hn hQNe9 (he.map _) hMapNotMem hZeroSetRel
   have hF : (⊤ : IntermediateField ℚ F).FG := fg_top_of_finiteDimensional k F hk
   obtain ⟨G', e, hHomog3, hGPrime3, hfin⟩ := hFinitenessAux F V n hn hF hHeightBound51
   have hRelNeTop4 := hfin F (IntermediateField.fg_top F F)

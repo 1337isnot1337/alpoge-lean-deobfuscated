@@ -45,7 +45,7 @@ lemma finite_set_of_spec_maps_to_number_field (F K : Type) [Field F] [NumberFiel
 
 abbrev stageSlot {F : Type} [Field F] [NumberField F] (C : SmoothCurveData F) (t : C.field)
     (c : C.X → C.field) (hNonzero : D (Base C.hom) C.field t ≠ 0)
-    (hRecover : ∀ y, ∃ U e, y ∈ U ∧ IsNodalChart2 C.hom U (e • D (Base C.hom) C.field t) ∧
+    (hLocalCanon : ∀ y, ∃ U e, y ∈ U ∧ IsNodalChart2 C.hom U (e • D (Base C.hom) C.field t) ∧
       ∀ z ∈ U, IsUnitAt2 z (e / c z)) : NodalFamily2 where
   X := C.X
   T := Spec (.of F)
@@ -56,26 +56,26 @@ abbrev stageSlot {F : Type} [Field F] [NumberField F] (C : SmoothCurveData F) (t
   θ := D (Base C.hom) C.field t
   ne := hNonzero
   c := c
-  chart2 := hRecover
+  chart2 := hLocalCanon
 
 end family_realization
 
 theorem family_realization : FamilyRealizationStep := by
   intro _ cf cc sl gen F _ _ C hg
-  obtain ⟨t, c, hcan, hNonzero, hRecover⟩ := cc F C
-  let Φ := family_realization.stageSlot C t c hNonzero hRecover
-  have hCoeffSpec6 : HasLocallyUnitRatios c := fun y => (sl Φ y).2.1
+  obtain ⟨t, c, hcan, hNonzero, hLocalCanon⟩ := cc F C
+  let Φ := family_realization.stageSlot C t c hNonzero hLocalCanon
+  have hcProp : HasLocallyUnitRatios c := fun y => (sl Φ y).2.1
   have hgen : IsRelativelySemiample C.hom c := fun y => by
     obtain ⟨m, hm, s, hs, hu⟩ := cf F C t c hcan hg y
     exact ⟨m, hm, ⊤, s, trivial, fun z _ => hs z, hu⟩
   have : CompactSpace C.X := QuasiCompact.compactSpace_of_compactSpace C.hom
-  obtain ⟨m, hm, ν, W, V, η, hcov, hW⟩ := gen C.X (Spec (.of F)) C.hom c (fun _ => ⊤) hCoeffSpec6 hgen
+  obtain ⟨m, hm, ν, W, V, η, hcov, hW⟩ := gen C.X (Spec (.of F)) C.hom c (fun _ => ⊤) hcProp hgen
     (fun _ => trivial)
   classical
   let s : Fin ν → C.field := fun i => if (V i : Set (Spec (.of F))).Nonempty then η i else 0
   refine ⟨Φ, 𝟙 _, 𝟙 _, ν, s, m, hgen, fun K _ C' => family_realization.finite_set_of_spec_maps_to_number_field F K _,
     IsPullback.of_id_fst, hm, fun (y : C.X) => ?_⟩
-  have hCoeff3 : c y ≠ 0 := (hcan.2 y).1
+  have hcNeZero : c y ≠ 0 := (hcan.2 y).1
   have hreg : ∀ i, s i / c y ^ m ∈ localRing2 y := fun i => by
     by_cases h : (V i : Set (Spec (.of F))).Nonempty
     · obtain ⟨p, hp⟩ := h
@@ -85,14 +85,14 @@ theorem family_realization : FamilyRealizationStep := by
     · rw [show s i = 0 from ite_eq_right_iff.mpr fun h' => (h h').elim, zero_div]
       exact (localRing2 y).zero_mem
   obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (hcov.symm ▸ trivial : y ∈ ⨆ i, W i)
-  have hIntegrand : C.hom y ∈ V i := (hW i).2.1 hi
-  have hinv : (c y ^ m)⁻¹ * c y ^ m = 1 := inv_mul_cancel₀ (pow_ne_zero _ hCoeff3)
+  have hHomMem : C.hom y ∈ V i := (hW i).2.1 hi
+  have hinv : (c y ^ m)⁻¹ * c y ^ m = 1 := inv_mul_cancel₀ (pow_ne_zero _ hcNeZero)
   have h1 : (1 : C.field) ∈ localRing2 y := (localRing2 y).one_mem
   refine ⟨(c y ^ m)⁻¹, ⟨fun j => ?_, i, ?_⟩, fun _ => ?_, 0, ?_⟩
   · change (c y ^ m)⁻¹ * s j ∈ localRing2 (X := C.X) y
     rw [mul_comm, ← div_eq_mul_inv]
     exact hreg j
-  · have hs : s i = η i := ite_eq_left_iff.mpr fun h => (h ⟨_, hIntegrand⟩).elim
+  · have hs : s i = η i := ite_eq_left_iff.mpr fun h => (h ⟨_, hHomMem⟩).elim
     change IsUnitAt2 (X := C.X) y ((c y ^ m)⁻¹ * s i)
     rw [mul_comm, ← div_eq_mul_inv, hs]
     exact (hW i).2.2.2.2 y hi

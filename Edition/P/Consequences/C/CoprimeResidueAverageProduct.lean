@@ -39,7 +39,7 @@ private theorem nat_mod_modEq_int (a m : ℕ) : ((a % m : ℕ) : ℤ) ≡ a [ZMO
 theorem residue_average_mul_of_coprime : CoprimeAverageMultiplicativity := by
   intro m n φ ψ hm hn co hφ hψ
   have hm0 : m ≠ 0 := by omega
-  have hnNonneg : n ≠ 0 := by omega
+  have hnNe : n ≠ 0 := by omega
   have hsum : ∑ a ∈ Finset.range (m * n), ∑ b ∈ Finset.range (m * n), φ a b * ψ a b =
       (∑ x ∈ Finset.range m, ∑ u ∈ Finset.range m, φ x u) *
         ∑ y ∈ Finset.range n, ∑ v ∈ Finset.range n, ψ y v := by
@@ -51,10 +51,10 @@ theorem residue_average_mul_of_coprime : CoprimeAverageMultiplicativity := by
             hψ _ _ _ _ (nat_mod_modEq_int a n) (nat_mod_modEq_int b n)]
       _ = ∑ x ∈ Finset.range m, ∑ y ∈ Finset.range n, ∑ u ∈ Finset.range m,
             ∑ v ∈ Finset.range n, φ x u * ψ y v := by
-          rw [sum_coprime_remainders hm0 hnNonneg co
+          rw [sum_coprime_remainders hm0 hnNe co
             (fun x y => ∑ b ∈ Finset.range (m * n), φ x ↑(b % m) * ψ y ↑(b % n))]
           refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
-          exact sum_coprime_remainders hm0 hnNonneg co (fun u v => φ x u * ψ y v)
+          exact sum_coprime_remainders hm0 hnNe co (fun u v => φ x u * ψ y v)
       _ = _ := by
           rw [Finset.sum_mul_sum]
           refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_

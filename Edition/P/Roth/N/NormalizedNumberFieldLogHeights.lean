@@ -21,8 +21,8 @@ private theorem affine_height_eq_log_height_div_finrank2 {K : Type} [Field K] [N
 private theorem scalar_height_eq_log_height_div_degree {K : Type} [Field K] [NumberField K] (a : K) :
     scalarHeight a = Height.logHeight₁ a / (Module.finrank ℚ K : ℝ) := by
   have h1 : (Fin.cons 1 ![a] : Fin 2 → K) = ![1, a] := rfl
-  have hNonzero : (![1, a] : Fin 2 → K) ≠ 0 := fun h => one_ne_zero (congrFun h 0)
-  rw [scalarHeight, formHeight2, h1, affine_height_eq_log_height_div_finrank2 _ hNonzero, Height.logHeight₁_eq_logHeight,
+  have hVecNeZero : (![1, a] : Fin 2 → K) ≠ 0 := fun h => one_ne_zero (congrFun h 0)
+  rw [scalarHeight, formHeight2, h1, affine_height_eq_log_height_div_finrank2 _ hVecNeZero, Height.logHeight₁_eq_logHeight,
     Height.logHeight_swap]
 
 theorem normalized_log_height_identities : NormalizedHeightIdentities :=

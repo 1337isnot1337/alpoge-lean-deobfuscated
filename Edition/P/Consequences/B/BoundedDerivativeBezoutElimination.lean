@@ -48,12 +48,12 @@ private theorem squarefree_map_fractionRing {R L : Type*} [CommRing R] [IsDomain
   let : NormalizedGCDMonoid R := Classical.choice inferInstance
   have hinj := IsFractionRing.injective R L
   intro h hh
-  have hHNonneg : H.map (algebraMap R L) ≠ 0 :=
+  have hMapNe : H.map (algebraMap R L) ≠ 0 :=
     (Polynomial.map_ne_zero_iff hinj).2 hprim.ne_zero
   have h0 : h ≠ 0 := by
     rintro rfl
-    exact hHNonneg (by simpa using hh)
-  obtain ⟨b, hb3, hb⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors R) h
+    exact hMapNe (by simpa using hh)
+  obtain ⟨b, hbMem, hb⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors R) h
   set g := IsLocalization.integerNormalization (nonZeroDivisors R) h
   have hg0 : g ≠ 0 := fun hg =>
     h0 ((IsLocalization.integerNormalization_eq_zero_iff le_rfl h).1 hg)
@@ -62,19 +62,19 @@ private theorem squarefree_map_fractionRing {R L : Type*} [CommRing R] [IsDomain
     Polynomial.isUnit_C.2 (IsUnit.mk0 _ ((map_ne_zero_iff _ hinj).2 hc))
   have hu2 : IsUnit (Polynomial.C (algebraMap R L b)) :=
     Polynomial.isUnit_C.2 (IsUnit.mk0 _ ((map_ne_zero_iff _ hinj).2
-      (nonZeroDivisors.ne_zero hb3)))
+      (nonZeroDivisors.ne_zero hbMem)))
   have hph : g.primPart.map (algebraMap R L) * Polynomial.C (algebraMap R L g.content) =
       Polynomial.C (algebraMap R L b) * h := by
     rw [mul_comm, ← Polynomial.map_C, ← Polynomial.map_mul, ← g.eq_C_content_mul_primPart, hb,
       Algebra.smul_def, Polynomial.algebraMap_apply]
-  have hRes2 : Associated (g.primPart.map (algebraMap R L)) h := by
+  have hAssoc : Associated (g.primPart.map (algebraMap R L)) h := by
     refine (associated_mul_unit_right _ _ hu1).trans ?_
     rw [hph]
     exact associated_unit_mul_left _ _ hu2
   have hp := g.isPrimitive_primPart
   have hpp : g.primPart.map (algebraMap R L) * g.primPart.map (algebraMap R L) ∣
       H.map (algebraMap R L) :=
-    (hRes2.mul_mul hRes2).dvd_iff_dvd_left.2 hh
+    (hAssoc.mul_mul hAssoc).dvd_iff_dvd_left.2 hh
   obtain ⟨Q, hQ⟩ := hp.dvd_of_fraction_map_dvd_fraction_map (K := L)
     (dvd_trans (dvd_mul_right _ _) hpp)
   have hpQ : g.primPart ∣ Q := by
@@ -82,7 +82,7 @@ private theorem squarefree_map_fractionRing {R L : Type*} [CommRing R] [IsDomain
     rw [hQ, Polynomial.map_mul] at hpp
     exact (mul_dvd_mul_iff_left ((Polynomial.map_ne_zero_iff hinj).2 hp.ne_zero)).1 hpp
   have hunit : IsUnit g.primPart := hsq _ (hQ ▸ mul_dvd_mul_left _ hpQ)
-  exact hRes2.isUnit (hunit.map (Polynomial.mapRingHom (algebraMap R L)))
+  exact hAssoc.isUnit (hunit.map (Polynomial.mapRingHom (algebraMap R L)))
 
 private theorem separable_of_injective_fraction_map {A B K L : Type*} [CommRing A]
     [CommRing B] [Field K] [Field L] [Algebra A K] [IsFractionRing A K]
@@ -101,12 +101,12 @@ private theorem separable_finSucc_of_squarefree {n : ℕ} (F₁ : MvPolynomial (
       MvPolynomial.rename Fin.succ q ∣ F₁.map (Int.castRingHom ℚ) → IsUnit q) :
     ((MvPolynomial.finSuccEquiv ℤ n F₁).map (algebraMap (MvPolynomial (Fin n) ℤ)
       (FractionRing (MvPolynomial (Fin n) ℤ)))).Separable := by
-  have hFinSuccSquarefree : Squarefree (MvPolynomial.finSuccEquiv ℚ n (F₁.map (Int.castRingHom ℚ))) :=
+  have hSqfree : Squarefree (MvPolynomial.finSuccEquiv ℚ n (F₁.map (Int.castRingHom ℚ))) :=
     fun x hx => by
       have hx' := map_dvd (MvPolynomial.finSuccEquiv ℚ n).symm hx
       rw [map_mul, AlgEquiv.symm_apply_apply] at hx'
       simpa using (hsq _ hx').map (MvPolynomial.finSuccEquiv ℚ n)
-  have hFinSuccPrimitive : (MvPolynomial.finSuccEquiv ℚ n (F₁.map (Int.castRingHom ℚ))).IsPrimitive :=
+  have hPrimitive : (MvPolynomial.finSuccEquiv ℚ n (F₁.map (Int.castRingHom ℚ))).IsPrimitive :=
     fun r hr => by
       apply hprim
       have := map_dvd (MvPolynomial.finSuccEquiv ℚ n).symm hr
@@ -114,12 +114,12 @@ private theorem separable_finSucc_of_squarefree {n : ℕ} (F₁ : MvPolynomial (
         AlgEquiv.symm_apply_apply] at this
   have : CharZero (FractionRing (MvPolynomial (Fin n) ℚ)) :=
     charZero_of_injective_algebraMap (IsFractionRing.injective (MvPolynomial (Fin n) ℚ) _)
-  have hSep : ((MvPolynomial.finSuccEquiv ℚ n (F₁.map (Int.castRingHom ℚ))).map
+  have hMapEq : ((MvPolynomial.finSuccEquiv ℚ n (F₁.map (Int.castRingHom ℚ))).map
       (algebraMap (MvPolynomial (Fin n) ℚ) (FractionRing (MvPolynomial (Fin n) ℚ)))).Separable :=
-    PerfectField.separable_iff_squarefree.2 (squarefree_map_fractionRing hFinSuccPrimitive hFinSuccSquarefree)
-  rw [fin_succ_equiv_map_rat] at hSep
+    PerfectField.separable_iff_squarefree.2 (squarefree_map_fractionRing hPrimitive hSqfree)
+  rw [fin_succ_equiv_map_rat] at hMapEq
   exact separable_of_injective_fraction_map _
-    (MvPolynomial.map_injective _ (Int.castRingHom ℚ).injective_int) _ hSep
+    (MvPolynomial.map_injective _ (Int.castRingHom ℚ).injective_int) _ hMapEq
 
 private theorem no_common_factor_rename_pair {n : ℕ} (F₁ : MvPolynomial (Fin (n + 1)) ℤ)
     (c : MvPolynomial (Fin n) ℤ) (hc : c ≠ 0)
@@ -139,17 +139,17 @@ private theorem no_common_factor_rename_pair {n : ℕ} (F₁ : MvPolynomial (Fin
   obtain ⟨r, hr⟩ : MvPolynomial.finSuccEquiv ℚ n q ∣
       Polynomial.C (c.map (Int.castRingHom ℚ)) := by
     simpa [fin_succ_equiv_rename_succ6] using map_dvd (MvPolynomial.finSuccEquiv ℚ n) h0
-  have hNonzero : MvPolynomial.finSuccEquiv ℚ n q * r ≠ 0 := by
+  have hProdNe : MvPolynomial.finSuccEquiv ℚ n q * r ≠ 0 := by
     rw [← hr]
     exact Polynomial.C_ne_zero.2 hc'
-  have hdeg : (MvPolynomial.finSuccEquiv ℚ n q).natDegree = 0 := by
+  have hNatDegree9 : (MvPolynomial.finSuccEquiv ℚ n q).natDegree = 0 := by
     have := congrArg Polynomial.natDegree hr
-    rw [Polynomial.natDegree_C, Polynomial.natDegree_mul (left_ne_zero_of_mul hNonzero)
-      (right_ne_zero_of_mul hNonzero)] at this
+    rw [Polynomial.natDegree_C, Polynomial.natDegree_mul (left_ne_zero_of_mul hProdNe)
+      (right_ne_zero_of_mul hProdNe)] at this
     omega
   have hq' : q = MvPolynomial.rename Fin.succ ((MvPolynomial.finSuccEquiv ℚ n q).coeff 0) := by
     apply (MvPolynomial.finSuccEquiv ℚ n).injective
-    rw [fin_succ_equiv_rename_succ6, ← Polynomial.eq_C_of_natDegree_eq_zero hdeg]
+    rw [fin_succ_equiv_rename_succ6, ← Polynomial.eq_C_of_natDegree_eq_zero hNatDegree9]
   rw [hq'] at h1 ⊢
   exact (hprim _ h1).map _
 
@@ -236,7 +236,7 @@ private theorem size_bound_derivative_coeff {n e H : ℕ} {F : MvPolynomial (Fin
   by_cases hj : P.coeff (j + 1) = 0
   · rw [hj, zero_mul]
     exact size_bound_zero _ _
-  have hjProp : j + 1 ≤ e := (Polynomial.le_natDegree_of_ne_zero hj).trans
+  have hSuccLeE : j + 1 ≤ e := (Polynomial.le_natDegree_of_ne_zero hj).trans
     (natDegree_finSuccEquiv_le hF)
   have hc : DegreeHeightBound e H (P.coeff (j + 1)) := degree_height_bound_fin_succ_equiv_coeff3 hF (j + 1)
   have heq : P.coeff (j + 1) * ((j : MvPolynomial (Fin n) ℤ) + 1) = (j + 1) • P.coeff (j + 1) := by
@@ -299,11 +299,11 @@ private theorem exists_bounded_derivative_bezout2 (hProductSqBound : PolynomialP
     ∃ (U V : Polynomial (MvPolynomial (Fin n) ℤ)) (D : MvPolynomial (Fin n) ℤ), D ≠ 0 ∧
       U * MvPolynomial.finSuccEquiv ℤ n F₁ + V * derivative (MvPolynomial.finSuccEquiv ℤ n F₁) =
         Polynomial.C D ∧ DegreeHeightBound (pairEliminationDegree e) (pairEliminationHeight n e H) D := by
-  set P := MvPolynomial.finSuccEquiv ℤ n F₁ with hPEq
+  set P := MvPolynomial.finSuccEquiv ℤ n F₁ with hPDef17
   have hF0 : F₁ ≠ 0 := by
     rintro rfl
     exact hsq.ne_zero (map_zero _)
-  have hP0 : P ≠ 0 := by simpa [hPEq] using hF0
+  have hP0 : P ≠ 0 := by simpa [hPDef17] using hF0
   have hH : 1 ≤ H := by
     obtain ⟨s, hs⟩ := MvPolynomial.ne_zero_iff.1 hF0
     have h1 := hF.2 s
@@ -314,7 +314,7 @@ private theorem exists_bounded_derivative_bezout2 (hProductSqBound : PolynomialP
     have hB : H ≤ (2 * e + 1) * (2 * e * e + 1) ^ n * (e + 1) * H :=
       Nat.le_mul_of_pos_left H (by positivity)
     exact hB.trans (Nat.le_self_pow (by omega) _)
-  have hdeg := natDegree_finSuccEquiv_le hF
+  have hNatDegree9 := natDegree_finSuccEquiv_le hF
   by_cases hd : P.natDegree = 0
   · refine ⟨1, 0, P.coeff 0, ?_, ?_, ?_⟩
     · intro h0
@@ -330,27 +330,27 @@ private theorem exists_bounded_derivative_bezout2 (hProductSqBound : PolynomialP
     · set φ := algebraMap (MvPolynomial (Fin n) ℤ) (FractionRing (MvPolynomial (Fin n) ℤ))
       have hφ : Function.Injective φ := IsFractionRing.injective _ _
       have hsep := separable_finSucc_of_squarefree F₁ hsq hprim
-      rw [← hPEq] at hsep
-      have hMapEq12 : resultant (P.map φ) (derivative (P.map φ)) = φ (resultant P (derivative P)) := by
+      rw [← hPDef17] at hsep
+      have hResMap : resultant (P.map φ) (derivative (P.map φ)) = φ (resultant P (derivative P)) := by
         rw [← resultant_map_map, Polynomial.derivative_map,
           Polynomial.natDegree_map_eq_of_injective hφ,
           Polynomial.natDegree_map_eq_of_injective hφ]
       intro h0
       have hz : resultant (P.map φ) (derivative (P.map φ)) = 0 := by
-        rw [hMapEq12, h0, map_zero]
+        rw [hResMap, h0, map_zero]
       exact (resultant_eq_zero_iff.1 hz).2 hsep
     · have hN : P.natDegree + (derivative P).natDegree ≤ 2 * e := by
         have := Polynomial.natDegree_derivative_le P
-        have hDegBound : P.natDegree ≤ e := hdeg
+        have hDegLe : P.natDegree ≤ e := hNatDegree9
         omega
-      have hEntryBound : ∀ i j, DegreeHeightBound e ((e + 1) * H)
+      have hSylvBound : ∀ i j, DegreeHeightBound e ((e + 1) * H)
           (sylvester P (derivative P) P.natDegree (derivative P).natDegree i j) :=
         size_bound_sylvester_entry _ _ _ _
           (fun k => size_bound_mono (degree_height_bound_fin_succ_equiv_coeff3 hF k) le_rfl
             (Nat.le_mul_of_pos_left H (by omega)))
           (fun k => size_bound_derivative_coeff hF k)
-      have hDetAux4 := size_bound_det hProductSqBound _ hEntryBound
-      refine size_bound_mono hDetAux4 ?_ (derivative_det_bound_le_resultant_bound hN hH)
+      have hBound := size_bound_det hProductSqBound _ hSylvBound
+      refine size_bound_mono hBound ?_ (derivative_det_bound_le_resultant_bound hN hH)
       unfold pairEliminationDegree
       nlinarith
 

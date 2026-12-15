@@ -64,69 +64,69 @@ theorem combo_le_eighth_iterate (hG : Good G) {g' a D' : ℕ} (ha : a ≤ G^[5] 
 
 theorem growth_sum_le_twelfth_iterate (hG : Good G) {g' h e : ℕ} (hh : h ≤ G^[8] g') (he : e ≤ G^[7] g') :
     G h + 8 * (g' + e + G g' + 1) ≤ G^[12] g' := by
-  have hAuxBound : g' + e ≤ G^[8] g' := hG.val_add_le (hG.le_growth_iterate 7 g') he
-  have hGrowth : g' + e + G g' ≤ G^[9] g' :=
-    hG.val_add_le hAuxBound (hG.up (hG.growth_le_step (show g' ≤ G^[0] g' from le_rfl)) (by norm_num))
-  have hAux2 : g' + e + G g' + 1 ≤ G^[10] g' := hG.val_add_le hGrowth (by have := hG.add_le_iterate 9 g'; omega)
-  have hEleven : 8 * (g' + e + G g' + 1) ≤ G^[11] g' :=
-    hG.val_prod_le_add (by have := hG.add_le_iterate 10 g'; omega) hAux2
-  exact hG.val_add_le (hG.up (hG.growth_le_step hh) (by norm_num)) hEleven
+  have hSumLeIter8 : g' + e ≤ G^[8] g' := hG.val_add_le (hG.le_growth_iterate 7 g') he
+  have hSumGLeIter9 : g' + e + G g' ≤ G^[9] g' :=
+    hG.val_add_le hSumLeIter8 (hG.up (hG.growth_le_step (show g' ≤ G^[0] g' from le_rfl)) (by norm_num))
+  have hSumSuccLeIter10 : g' + e + G g' + 1 ≤ G^[10] g' := hG.val_add_le hSumGLeIter9 (by have := hG.add_le_iterate 9 g'; omega)
+  have hEightSumLeIter11 : 8 * (g' + e + G g' + 1) ≤ G^[11] g' :=
+    hG.val_prod_le_add (by have := hG.add_le_iterate 10 g'; omega) hSumSuccLeIter10
+  exact hG.val_add_le (hG.up (hG.growth_le_step hh) (by norm_num)) hEightSumLeIter11
 
 end labelHeightAlgebraicityStep
 
 open labelHeightAlgebraicityStep in
 theorem label_height_algebraicity_step : labelHeightAlgebraicityStep := by
-  intro G G' hL family cover count product γ Φ B _ _ _ s 𝓜 I n k g C fiberSumTensor hcomp hDetProd hn hnk hC4
+  intro G G' hL family cover count product γ Φ B _ _ _ s 𝓜 I n k g C fiberSumTensor hcomp hDetProd hn hnk hGBound
   have hG : Good G := hL.1
-  obtain ⟨D', hOrdLe, hD'⟩ := family γ Φ B s 𝓜 I g fiberSumTensor hcomp hDetProd n hn
-  set scale2 : ℕ := D' * Fintype.card Φ * g + 1 with hNDef7
-  have hTensorPowBound : scale2 ≤ G^[5] g := mul_add_one_le_iterate_five hG (by omega) hOrdLe (by have := hDetProd.1; omega)
-  obtain ⟨e, heLeOne, he⟩ := hD' k scale2
-  have heG : e ≤ G^[7] g := le_iterate_seven_of_le hG hnk hTensorPowBound heLeOne
-  refine ⟨e, hL.le heG (by norm_num), fun 𝒞 l D p₀ d g' C' r hg' hC' hr hAtomCount2 hForms => ?_⟩
+  obtain ⟨D', hDegBound, hD'⟩ := family γ Φ B s 𝓜 I g fiberSumTensor hcomp hDetProd n hn
+  set tensorPow : ℕ := D' * Fintype.card Φ * g + 1 with hNDef7
+  have hTensorPowLe : tensorPow ≤ G^[5] g := mul_add_one_le_iterate_five hG (by omega) hDegBound (by have := hDetProd.1; omega)
+  obtain ⟨e, heBound, he⟩ := hD' k tensorPow
+  have heG : e ≤ G^[7] g := le_iterate_seven_of_le hG hnk hTensorPowLe heBound
+  refine ⟨e, hL.le heG (by norm_num), fun 𝒞 l D p₀ d g' C' r hg' hC' hr hMemHeight hCSpec => ?_⟩
   have hgg' : g ≤ g' := by omega
   have hcard := hDetProd.1
-  obtain ⟨hfin, hCount⟩ := count Φ B s g' (by omega)
-  have hCSubset3 : 𝒞 ⊆ {κ : FrameExponentData Φ B s | labelBoundedBy g' κ} := fun κ hκ => hAtomCount2 κ hκ
-  have h𝒞 : 𝒞.Finite := hfin.subset hCSubset3
+  obtain ⟨hfin, hCountLe⟩ := count Φ B s g' (by omega)
+  have hSubset : 𝒞 ⊆ {κ : FrameExponentData Φ B s | labelBoundedBy g' κ} := fun κ hκ => hMemHeight κ hκ
+  have h𝒞 : 𝒞.Finite := hfin.subset hSubset
   have : Fintype 𝒞 := h𝒞.fintype
-  have hCCard : Fintype.card 𝒞 ≤ G g' := by
+  have hCardLe : Fintype.card 𝒞 ≤ G g' := by
     rw [Set.fintypeCard_eq_ncard]
-    exact (Set.ncard_le_ncard hCSubset3 hfin).trans hCount
-  have hTensorPowPos2 : 1 ≤ scale2 := by omega
-  set g'' : ℕ := scale2 * g' + D' + G g' with hGDoublePrimeDef
-  have hGPrimeLe5 : g' ≤ g'' := (Nat.le_mul_of_pos_left g' hTensorPowPos2).trans (by omega)
-  have hGDoublePrimeBound : g'' ≤ G^[8] g' :=
-    combo_le_eighth_iterate hG (hTensorPowBound.trans (hG.iterate_growth_le_tower le_rfl hgg')) (hOrdLe.trans ((hG.growth_le_step
+    exact (Set.ncard_le_ncard hSubset hfin).trans hCountLe
+  have hTensorPowPos : 1 ≤ tensorPow := by omega
+  set g'' : ℕ := tensorPow * g' + D' + G g' with hGDoublePrimeDef
+  have hgLe : g' ≤ g'' := (Nat.le_mul_of_pos_left g' hTensorPowPos).trans (by omega)
+  have hg2LeIter8 : g'' ≤ G^[8] g' :=
+    combo_le_eighth_iterate hG (hTensorPowLe.trans (hG.iterate_growth_le_tower le_rfl hgg')) (hDegBound.trans ((hG.growth_le_step
       (hG.val_add_le (show g ≤ G^[0] g from le_rfl) ((show n ≤ g by omega).trans le_rfl))).trans (hG.iterate_growth_le_tower le_rfl hgg')))
-  have hLD : scale2 * l + (scale2 * D + D') + Fintype.card 𝒞 ≤ g'' := by
-    have : scale2 * l + scale2 * D ≤ scale2 * g' := by rw [← mul_add]; exact Nat.mul_le_mul_left _ (by omega)
+  have hSumLeG2 : tensorPow * l + (tensorPow * D + D') + Fintype.card 𝒞 ≤ g'' := by
+    have : tensorPow * l + tensorPow * D ≤ tensorPow * g' := by rw [← mul_add]; exact Nat.mul_le_mul_left _ (by omega)
     omega
-  have hsize : ∀ f : 𝒞, labelBoundedBy g'' { f.1 with N := scale2 * f.1.N } := fun f =>
-    ⟨fun i => ((hAtomCount2 f.1 f.2).1 i).trans hGPrimeLe5, by
-      have h1 := (hAtomCount2 f.1 f.2).2
-      show f.1.ε + scale2 * f.1.N ≤ g''
-      have h2 : f.1.ε + scale2 * f.1.N ≤ scale2 * g' := by nlinarith
+  have hsize : ∀ f : 𝒞, labelBoundedBy g'' { f.1 with N := tensorPow * f.1.N } := fun f =>
+    ⟨fun i => ((hMemHeight f.1 f.2).1 i).trans hgLe, by
+      have h1 := (hMemHeight f.1 f.2).2
+      show f.1.ε + tensorPow * f.1.N ≤ g''
+      have h2 : f.1.ε + tensorPow * f.1.N ≤ tensorPow * g' := by nlinarith
       omega⟩
-  obtain ⟨𝒜, hCoverData3, hLimit, formHeight2, hPAux⟩ := cover γ Φ B s 𝓜 𝒞 (fun f => { f.1 with N := scale2 * f.1.N }) (scale2 * l)
-    (scale2 * D + D') g'' (importedModelSize_mono4 hDetProd (hgg'.trans hGPrimeLe5)) hLD hsize
+  obtain ⟨𝒜, hCoverData, hLimit, formHeight, hPAux⟩ := cover γ Φ B s 𝓜 𝒞 (fun f => { f.1 with N := tensorPow * f.1.N }) (tensorPow * l)
+    (tensorPow * D + D') g'' (importedModelSize_mono4 hDetProd (hgg'.trans hgLe)) hSumLeG2 hsize
   have hForms2 : 𝒜.HasBoundedCoordDualDecomposition I n (max e p₀) e := by
     intro p _ hp c hc
-    obtain ⟨Q₀, hQ, hQZeroSpec, hR₀⟩ := hForms p (lt_of_le_of_lt (le_max_right _ _) hp) c hc
+    obtain ⟨Q₀, hQ, hQZeroSpec, hR₀⟩ := hCSpec p (lt_of_le_of_lt (le_max_right _ _) hp) c hc
     obtain ⟨m, Q, A, h, hh, hWeight, hQSpec, hA⟩ := he p (lt_of_le_of_lt (le_max_left _ _) hp) c hc Q₀ hQ hQZeroSpec
     have hR : ∀ (i : Fin m) (f : 𝒞), ∃ R, R ∈ weightAtMost p _ _ 1 e ∧
-        FrameExponentData.CoordDual 𝓜 { f.1 with N := scale2 * f.1.N } (scale2 * l) (scale2 * D + D') p n c (Q i) R := by
+        FrameExponentData.CoordDual 𝓜 { f.1 with N := tensorPow * f.1.N } (tensorPow * l) (tensorPow * D + D') p n c (Q i) R := by
       intro i f
       obtain ⟨R₀, hR0Mem, hRZeroRefines⟩ := hR₀ f.1 f.2
       exact (hA i).2 f.1 l D R₀ hR0Mem hRZeroRefines
     choose R hQMem15 hRDeg using hR
     refine ⟨m, Q, A, R, h, hh, hWeight, hQSpec, fun i => ⟨mem_weight_at_most_of_le12 (hA i).1 ?_, fun f => ⟨mem_weight_at_most_of_le12 (hQMem15 i f) ?_,
-      formHeight2 p n c f (Q i) (R i f) (hRDeg i f)⟩⟩⟩ <;> exact Nat.cast_le.2 (le_max_left _ _)
-  set matrixBlock_conj : ℕ := G g'' + 8 * (g' + e + G g' + 1) with hCoverBoundDef
-  have hCoverBoundLe : matrixBlock_conj ≤ G^[12] g' := growth_sum_le_twelfth_iterate hG hGDoublePrimeBound (heG.trans (hG.iterate_growth_le_tower le_rfl hgg'))
-  have hGPrimeLe4 : g' ≤ matrixBlock_conj := by omega
+      formHeight p n c f (Q i) (R i f) (hRDeg i f)⟩⟩⟩ <;> exact Nat.cast_le.2 (le_max_left _ _)
+  set totalBound : ℕ := G g'' + 8 * (g' + e + G g' + 1) with hCoverBoundDef
+  have hTotalLeIter12 : totalBound ≤ G^[12] g' := growth_sum_le_twelfth_iterate hG hg2LeIter8 (heG.trans (hG.iterate_growth_le_tower le_rfl hgg'))
+  have hgLeTotal : g' ≤ totalBound := by omega
   have hsum : n + max e p₀ + e + d + Fintype.card γ + Fintype.card (Fin s) + Fintype.card Bool +
-      Fintype.card (TowerConstants2 Φ s) + Fintype.card 𝒞 ≤ matrixBlock_conj := by
+      Fintype.card (TowerConstants2 Φ s) + Fintype.card 𝒞 ≤ totalBound := by
     have hmax : max e p₀ ≤ e + p₀ := max_le (by omega) (by omega)
     simp only [Fintype.card_sum, Fintype.card_option, Fintype.card_fin, Fintype.card_bool]
     omega
@@ -134,20 +134,20 @@ theorem label_height_algebraicity_step : labelHeightAlgebraicityStep := by
     by_contra h0
     have := mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg g' : (0 : ℝ) ≤ g') (not_lt.1 h0)
     linarith
-  have hCP : max (max C C') 0 ≤ (matrixBlock_conj : ℝ) := by
-    have h1 : (g : ℝ) ≤ matrixBlock_conj := Nat.cast_le.2 (hgg'.trans hGPrimeLe4)
-    have h2 : (g' : ℝ) ≤ matrixBlock_conj := Nat.cast_le.2 hGPrimeLe4
+  have hMaxCLeTotal : max (max C C') 0 ≤ (totalBound : ℝ) := by
+    have h1 : (g : ℝ) ≤ totalBound := Nat.cast_le.2 (hgg'.trans hgLeTotal)
+    have h2 : (g' : ℝ) ≤ totalBound := Nat.cast_le.2 hgLeTotal
     exact max_le (max_le (by linarith) (by linarith)) (Nat.cast_nonneg _)
-  have hrAux2 : 1 ≤ (matrixBlock_conj : ℝ) * r := hr.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hGPrimeLe4) hr0.le)
-  obtain ⟨ρ, hOneLeMul2, hConcavity⟩ := product γ (Fin s) Bool (TowerConstants2 Φ s) 𝒞 𝒜 I n (max e p₀) e d matrixBlock_conj 1 (max (max C C') 0) r
-    trivial hn (hLimit I fiberSumTensor) hForms2 hsum (periodRepresentationBound_mono2 hCoverData3 (by omega)) (by rw [mul_one]; exact_mod_cast
-      (show 1 ≤ matrixBlock_conj by omega)) hCP hrAux2
+  have hOneLeTotalR : 1 ≤ (totalBound : ℝ) * r := hr.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hgLeTotal) hr0.le)
+  obtain ⟨ρ, hRhoSpec, hRhoBound⟩ := product γ (Fin s) Bool (TowerConstants2 Φ s) 𝒞 𝒜 I n (max e p₀) e d totalBound 1 (max (max C C') 0) r
+    trivial hn (hLimit I fiberSumTensor) hForms2 hsum (periodRepresentationBound_mono2 hCoverData (by omega)) (by rw [mul_one]; exact_mod_cast
+      (show 1 ≤ totalBound by omega)) hMaxCLeTotal hOneLeTotalR
   have hρ : 0 < ρ := by
     by_contra h0
-    have := mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg (G matrixBlock_conj) : (0 : ℝ) ≤ G matrixBlock_conj) (not_lt.1 h0)
+    have := mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg (G totalBound) : (0 : ℝ) ≤ G totalBound) (not_lt.1 h0)
     linarith
-  have hGG' : (G matrixBlock_conj : ℝ) ≤ G' g' := Nat.cast_le.2 (hL.le (hG.growth_le_step hCoverBoundLe) (by norm_num))
-  refine ⟨ρ, hOneLeMul2.trans (mul_le_mul_of_nonneg_right hGG' hρ.le), ?_⟩
+  have hGG' : (G totalBound : ℝ) ≤ G' g' := Nat.cast_le.2 (hL.le (hG.growth_le_step hTotalLeIter12) (by norm_num))
+  refine ⟨ρ, hRhoSpec.trans (mul_le_mul_of_nonneg_right hGG' hρ.le), ?_⟩
   intro F _ _ hd J c t ϑ v u a b hdisc hc hcg hComparisonStep hv hu hdl hW heAux ha hb horder
   have hJNonneg : 0 ≤ J := by
     have h1 : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (NumberField.discr_ne_zero (K := F))
@@ -169,13 +169,13 @@ theorem label_height_algebraicity_step : labelHeightAlgebraicityStep := by
   let b' : FinitePlace F → 𝒞 := fun w => ⟨b w, (hb w).1⟩
   have hRatio : (fun f : 𝒞 => evalCoeffPoly c (Sum.elim t fun j => (u j : F)) ϑ (𝒜.β f) /
       evaluationHom2 c (Sum.elim t fun j => (u j : F)) 𝒜.D) =
-      fun f : 𝒞 => f.1.auxiliary_structure_of_components 𝓜 l D v u ^ scale2 * v f.1.top ^ D' := by
+      fun f : 𝒞 => f.1.auxiliary_structure_of_components 𝓜 l D v u ^ tensorPow * v f.1.top ^ D' := by
     funext f
     rw [hβ f]
     simp only [FrameExponentData.auxiliary_structure_of_components, Units.val_pow_eq_pow_val]
     ring
-  have hFamilyAux21 := negative_local_log_sum_pow_mul_pow (fun f : 𝒞 => f.1.auxiliary_structure_of_components 𝓜 l D v u) (fun f : 𝒞 => v f.1.top)
-    (fun f => hNonzero _ _ _) (fun f => hVNe _) scale2 D' a' b'
+  have hCombined := negative_local_log_sum_pow_mul_pow (fun f : 𝒞 => f.1.auxiliary_structure_of_components 𝓜 l D v u) (fun f : 𝒞 => v f.1.top)
+    (fun f => hNonzero _ _ _) (fun f => hVNe _) tensorPow D' a' b'
   have hS : negativeLocalLogSum (fun f : 𝒞 => f.1.auxiliary_structure_of_components 𝓜 l D v u) a' b' =
       negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.auxiliary_structure_of_components 𝓜 l D v u) a b := rfl
   have hT : -(∑ g, logHeight₁ (v g)) ≤ negativeLocalLogSum (fun f : 𝒞 => v f.1.top) a' b' := by
@@ -193,8 +193,8 @@ theorem label_height_algebraicity_step : labelHeightAlgebraicityStep := by
         _ = d * (max C 0 * J) := by ring
     calc ∑ g, logHeight₁ (v g) ≤ ∑ _g : Φ, (d : ℝ) * (max C 0 * J) := Finset.sum_le_sum fun g _ => hg g
       _ = Fintype.card Φ * (d * (max C 0 * J)) := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  have hTensorPowGe : (D' : ℝ) * Fintype.card Φ * max C 0 + 1 ≤ scale2 := by
-    have h1 : max C 0 ≤ (g : ℝ) := max_le hC4 (Nat.cast_nonneg _)
+  have hTensorPowGe : (D' : ℝ) * Fintype.card Φ * max C 0 + 1 ≤ tensorPow := by
+    have h1 : max C 0 ≤ (g : ℝ) := max_le hGBound (Nat.cast_nonneg _)
     have h2 : (D' : ℝ) * Fintype.card Φ * max C 0 ≤ D' * Fintype.card Φ * g :=
       mul_le_mul_of_nonneg_left h1 (by positivity)
     rw [hNDef7]
@@ -202,21 +202,21 @@ theorem label_height_algebraicity_step : labelHeightAlgebraicityStep := by
     linarith
   have hJLe : 1 * J ≤ negativeLocalLogSum (fun f : 𝒞 => evalCoeffPoly c (Sum.elim t fun j => (u j : F)) ϑ (𝒜.β f) /
       evaluationHom2 c (Sum.elim t fun j => (u j : F)) 𝒜.D) a' b' := by
-    rw [hRatio, hFamilyAux21, hS]
+    rw [hRatio, hCombined, hS]
     have hDJNonneg : 0 ≤ (d : ℝ) * J := mul_nonneg hDPos.le hJNonneg
-    have h1 : (scale2 : ℝ) * (d * J) ≤ scale2 * negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.auxiliary_structure_of_components 𝓜 l D v u) a b :=
+    have h1 : (tensorPow : ℝ) * (d * J) ≤ tensorPow * negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.auxiliary_structure_of_components 𝓜 l D v u) a b :=
       mul_le_mul_of_nonneg_left horder (Nat.cast_nonneg _)
     have h2 : (D' : ℝ) * -(∑ g, logHeight₁ (v g)) ≤ D' * negativeLocalLogSum (fun f : 𝒞 => v f.1.top) a' b' :=
       mul_le_mul_of_nonneg_left hT (Nat.cast_nonneg _)
     have h3 : (D' : ℝ) * ∑ g, logHeight₁ (v g) ≤ D' * (Fintype.card Φ * (d * (max C 0 * J))) :=
       mul_le_mul_of_nonneg_left hH (Nat.cast_nonneg _)
-    have h4 : ((D' : ℝ) * Fintype.card Φ * max C 0 + 1) * (d * J) ≤ scale2 * (d * J) :=
+    have h4 : ((D' : ℝ) * Fintype.card Φ * max C 0 + 1) * (d * J) ≤ tensorPow * (d * J) :=
       mul_le_mul_of_nonneg_right hTensorPowGe hDJNonneg
     have hdn : 0 < d := by exact_mod_cast hDPos
     have hDGeOne : (1 : ℝ) ≤ d := by exact_mod_cast hdn
     have h5 : J ≤ d * J := le_mul_of_one_le_left hJNonneg hDGeOne
     linarith
-  exact hConcavity F hd J c (Sum.elim t fun j => (u j : F)) ϑ a' b' hdisc hc hcg
+  exact hRhoBound F hd J c (Sum.elim t fun j => (u j : F)) ϑ a' b' hdisc hc hcg
     (fun i => match i with
       | .inl i => by
         show ht (t i) ≤ _

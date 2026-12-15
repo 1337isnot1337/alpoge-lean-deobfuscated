@@ -42,10 +42,10 @@ theorem genus_realization_of_inputs : RiemannRochGenusFromInputs := by
     congrArg Subtype.val ((AlgEquiv.ofInjectiveField j).apply_symm_apply (Subalgebra.inclusion hA a))
   have h0 : ∀ a ≠ 0, ι a ≠ 0 := fun a a0 e => a0 (Subtype.ext (by rw [← hι, e, map_zero]; rfl))
   have hK : ∀ f, ∃ a b : A, b ≠ 0 ∧ f * ι b = ι a := fun f => by
-    obtain ⟨b, hb, prodB, ha⟩ := hj f
-    exact ⟨⟨_, ha⟩, ⟨b, hb⟩, fun e => prodB (congrArg Subtype.val e), j.injective (by simp [hι, mul_comm])⟩
+    obtain ⟨b, hb, hNe, ha⟩ := hj f
+    exact ⟨⟨_, ha⟩, ⟨b, hb⟩, fun e => hNe (congrArg Subtype.val e), j.injective (by simp [hι, mul_comm])⟩
   obtain ⟨x, x0, hx⟩ := exists_ne_zero_order_eq_neg c h (e := 2 * g) le_rfl
-  obtain ⟨y, hyPos, hy⟩ := exists_ne_zero_order_eq_neg c h (e := 2 * g + 1) (by omega)
+  obtain ⟨y, hyMem, hy⟩ := exists_ne_zero_order_eq_neg c h (e := 2 * g + 1) (by omega)
   refine ⟨⟨⟨ι y, ?_⟩, fun φ hφ => ?_⟩, ⟨ι x * (ι y)⁻¹, ?_⟩, ?_⟩
   · rintro ⟨a, ha⟩
     have := order_map_algebra_map_eq_zero3 j a
@@ -54,7 +54,7 @@ theorem genus_realization_of_inputs : RiemannRochGenusFromInputs := by
   · have ht := transcendental_of_not_mem_range j hφ
     have := finite_dimensional_adjoin_of_transcendental c h hι hK ht
     exact ⟨ht, this, eventually_finrank_pole_space c s i h hn hι hK ht⟩
-  · rw [order_map_mul j (h0 x x0) (inv_ne_zero (h0 y hyPos)), order_map_inv, hι, hι, hx, hy]
+  · rw [order_map_mul j (h0 x x0) (inv_ne_zero (h0 y hyMem)), order_map_inv, hι, hι, hx, hy]
     omega
   · refine (congrArg (Algebra.adjoin k) (Set.ext fun z => ⟨?_, fun hz => ?_⟩)).trans (Algebra.adjoin_eq A)
     · rintro ⟨f, hf, rfl⟩

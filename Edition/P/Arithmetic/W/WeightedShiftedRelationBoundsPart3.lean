@@ -41,30 +41,30 @@ theorem log_mul_rel_sub_weighted_shifted_rel_le {A : ArithmeticModel} (d : Degre
     (hU : A.Generated U) (hU' : A.Generated U') :
     Real.log m * φ * rel U U' - Preliminaries.weightedShiftedRelation A m φ U U' ≤ ∑ ℓ ∈ supportFunction m,
         Real.log ℓ * A.localJoinDefect ℓ U U' := by
-  rw [sub_le_iff_le_add', Preliminaries.WeightedRelationEstimates.log_mul_mul_eq_sum_factorization2]
+  rw [sub_le_iff_le_add', Preliminaries.Model5.log_mul_mul_eq_sum_factorization2]
   simp only [Preliminaries.weightedShiftedRelation, ← Finset.sum_add_distrib, ← mul_add]
-  exact Preliminaries.WeightedRelationEstimates.factor_log_sum_le fun ℓ =>
-    LocalRelations.mul_rel_le_localShiftedRel_add_defect ℓ d (Preliminaries.WeightedRelationEstimates.mul_factorization_nonneg hφ ℓ) hU hU'
+  exact Preliminaries.Model5.factor_log_sum_le fun ℓ =>
+    LocalRelations.mul_rel_le_localShiftedRel_add_defect ℓ d (Preliminaries.Model5.mul_factorization_nonneg hφ ℓ) hU hU'
 
 theorem weighted_shifted_relation_bounds : relationAxioms := by
   intro A d q U U' hU hU'
   refine ⟨fun m φ φ' hφ hle => ?_, fun m φ V hφ hq => ?_, fun ι _ m φ hφ hq hcop => ?_⟩
   · unfold Preliminaries.weightedShiftedRelation
-    exact Preliminaries.WeightedRelationEstimates.factor_log_sum_le fun ℓ => local_shifted_rel_mono ℓ (Preliminaries.WeightedRelationEstimates.mul_factorization_nonneg hφ ℓ)
+    exact Preliminaries.Model5.factor_log_sum_le fun ℓ => local_shifted_rel_mono ℓ (Preliminaries.Model5.mul_factorization_nonneg hφ ℓ)
       (mul_le_mul_of_nonneg_right hle (Nat.cast_nonneg _)) U U'
   · have hs := sum_join_defects_le_valuation_defect d q hU hU' (not_mem_prime_support_of_not_dvd2 hq)
     have hsup : Preliminaries.weightedShiftedRelation A m φ (U ⊔ U') V ≤
         Preliminaries.weightedShiftedRelation A m φ U V + Preliminaries.weightedShiftedRelation A m φ U' V + ∑ ℓ ∈ supportFunction m,
             Real.log ℓ * A.localJoinDefect ℓ U U' := by
       simp only [Preliminaries.weightedShiftedRelation, ← Finset.sum_add_distrib, ← mul_add]
-      exact Preliminaries.WeightedRelationEstimates.factor_log_sum_le fun ℓ =>
-        LocalRelations.localShiftedRel_sup_le ℓ d (Preliminaries.WeightedRelationEstimates.mul_factorization_nonneg hφ ℓ) hU hU' V
+      exact Preliminaries.Model5.factor_log_sum_le fun ℓ =>
+        LocalRelations.localShiftedRel_sup_le ℓ d (Preliminaries.Model5.mul_factorization_nonneg hφ ℓ) hU hU' V
     have hinf : Preliminaries.weightedShiftedRelation A m φ V (U ⊓ U') ≤
         Preliminaries.weightedShiftedRelation A m φ V U + Preliminaries.weightedShiftedRelation A m φ V U' + ∑ ℓ ∈ supportFunction m,
             Real.log ℓ * A.localJoinDefect ℓ U U' := by
       simp only [Preliminaries.weightedShiftedRelation, ← Finset.sum_add_distrib, ← mul_add]
-      exact Preliminaries.WeightedRelationEstimates.factor_log_sum_le fun ℓ =>
-        LocalRelations.localShiftedRel_inf_right_le ℓ d (Preliminaries.WeightedRelationEstimates.mul_factorization_nonneg hφ ℓ) hU hU' V
+      exact Preliminaries.Model5.factor_log_sum_le fun ℓ =>
+        LocalRelations.localShiftedRel_inf_right_le ℓ d (Preliminaries.Model5.mul_factorization_nonneg hφ ℓ) hU hU' V
     exact ⟨by linarith, by linarith⟩
   · classical
     have hPairwiseDisjoint : Set.PairwiseDisjoint (↑(Finset.univ : Finset ι)) fun f => supportFunction (m f) :=

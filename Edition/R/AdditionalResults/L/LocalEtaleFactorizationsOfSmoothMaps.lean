@@ -33,8 +33,8 @@ private theorem exists_etale_of_standard_smooth {R S : CommRingCat.{u}}
     ∃ (d : ℕ) (g : Spec S ⟶ AffineSpace (ULift.{u} (Fin d)) (Spec R)),
       Etale g ∧
         g ≫ (AffineSpace (ULift.{u} (Fin d)) (Spec R) ↘ Spec R) = Spec.map φ := by
-  obtain ⟨n, inducedMap, hPolynomialComp, hEtalePolynomial⟩ := hφ.exists_etale_mvPolynomial
-  obtain ⟨g', hgPrimeComp, hgPrimeEtale⟩ := exists_etale_ulift_variables inducedMap hEtalePolynomial _ hPolynomialComp
+  obtain ⟨n, etaleMap, hPolynomialComp, hEtalePolynomial⟩ := hφ.exists_etale_mvPolynomial
+  obtain ⟨g', hgPrimeComp, hgPrimeEtale⟩ := exists_etale_ulift_variables etaleMap hEtalePolynomial _ hPolynomialComp
   have hSpecMapEtale : Etale (Spec.map (CommRingCat.ofHom g')) := by
     rw [HasRingHomProperty.Spec_iff (P := @Etale)]
     exact hgPrimeEtale
@@ -94,7 +94,7 @@ private theorem exists_etale_in_neighborhoods_aux {X Y : Scheme.{u}} (h : Y ⟶ 
   have e₀ : (V₀ ⊓ h ⁻¹ᵁ W₀ : Y.Opens) ≤ h ⁻¹ᵁ W₀ := inf_le_right
   have hy' : y ∈ (V₀ ⊓ h ⁻¹ᵁ W₀ : Y.Opens) := ⟨hyV3, hyW2⟩
   have : Smooth (h.resLE W₀ (V₀ ⊓ h ⁻¹ᵁ W₀) e₀) := smooth_res_le h W₀ _ e₀
-  obtain ⟨W', hW', V', hV', hyMemChart, e', hStdSmooth3⟩ :=
+  obtain ⟨W', hW', V', hV', hyMemV, e', hStdSmooth3⟩ :=
     Smooth.exists_isStandardSmooth (h.resLE W₀ (V₀ ⊓ h ⁻¹ᵁ W₀) e₀) ⟨y, hy'⟩
   have h1 : h.resLE W₀ (V₀ ⊓ h ⁻¹ᵁ W₀) e₀ ≫ W₀.ι = (V₀ ⊓ h ⁻¹ᵁ W₀ : Y.Opens).ι ≫ h := by
     rw [Scheme.Hom.resLE_comp_ι]
@@ -103,25 +103,25 @@ private theorem exists_etale_in_neighborhoods_aux {X Y : Scheme.{u}} (h : Y ⟶ 
         = W₀.ι.base ((h.resLE W₀ (V₀ ⊓ h ⁻¹ᵁ W₀) e₀).base z) := by
     intro z
     exact (congrArg (fun m : (V₀ ⊓ h ⁻¹ᵁ W₀ : Y.Opens).toScheme ⟶ X => m.base z) h1).symm
-  have hPowerEstimate : (W₀.ι ''ᵁ W' : X.Opens) ≤ W₀ := by
+  have hWImageLe : (W₀.ι ''ᵁ W' : X.Opens) ≤ W₀ := by
     rintro x ⟨z, -, rfl⟩
     exact z.2
-  have hVLeRange : ((V₀ ⊓ h ⁻¹ᵁ W₀ : Y.Opens).ι ''ᵁ V' : Y.Opens) ≤ V₀ := by
+  have hVImageLe : ((V₀ ⊓ h ⁻¹ᵁ W₀ : Y.Opens).ι ''ᵁ V' : Y.Opens) ≤ V₀ := by
     rintro x ⟨z, -, rfl⟩
     exact z.2.1
   have e : ((V₀ ⊓ h ⁻¹ᵁ W₀ : Y.Opens).ι ''ᵁ V' : Y.Opens) ≤ h ⁻¹ᵁ (W₀.ι ''ᵁ W') := by
     rintro x ⟨z, hz, rfl⟩
     exact ⟨(h.resLE W₀ (V₀ ⊓ h ⁻¹ᵁ W₀) e₀).base z, e' hz, (hb z).symm⟩
-  have hAffine : IsAffineOpen (W₀.ι ''ᵁ W' : X.Opens) := hW'.image_of_isOpenImmersion W₀.ι
-  have hAffineOpen : IsAffineOpen ((V₀ ⊓ h ⁻¹ᵁ W₀ : Y.Opens).ι ''ᵁ V' : Y.Opens) :=
+  have hWImageAffine : IsAffineOpen (W₀.ι ''ᵁ W' : X.Opens) := hW'.image_of_isOpenImmersion W₀.ι
+  have hVImageAffine : IsAffineOpen ((V₀ ⊓ h ⁻¹ᵁ W₀ : Y.Opens).ι ''ᵁ V' : Y.Opens) :=
     hV'.image_of_isOpenImmersion _
   have happ : (h.resLE W₀ (V₀ ⊓ h ⁻¹ᵁ W₀) e₀).appLE W' V' e'
       = h.appLE (W₀.ι ''ᵁ W') ((V₀ ⊓ h ⁻¹ᵁ W₀ : Y.Opens).ι ''ᵁ V') e :=
     Scheme.Hom.resLE_appLE h e₀ W' V' e'
   rw [happ] at hStdSmooth3
-  obtain ⟨d, g, hg, hPullback8⟩ := exists_etale_of_standard_smooth_appLE h hAffine hAffineOpen e hStdSmooth3
-  exact ⟨W₀.ι ''ᵁ W', (V₀ ⊓ h ⁻¹ᵁ W₀ : Y.Opens).ι ''ᵁ V', d, e, hAffine, hAffineOpen,
-    ⟨⟨y, hy'⟩, hyMemChart, rfl⟩, hPowerEstimate, hVLeRange, g, hg, hPullback8⟩
+  obtain ⟨d, g, hg, hPullback8⟩ := exists_etale_of_standard_smooth_appLE h hWImageAffine hVImageAffine e hStdSmooth3
+  exact ⟨W₀.ι ''ᵁ W', (V₀ ⊓ h ⁻¹ᵁ W₀ : Y.Opens).ι ''ᵁ V', d, e, hWImageAffine, hVImageAffine,
+    ⟨⟨y, hy'⟩, hyMemV, rfl⟩, hWImageLe, hVImageLe, g, hg, hPullback8⟩
 
 theorem exists_etale_factorization_resLE {X Y : Scheme.{u}} (h : Y ⟶ X) [Smooth h] (y : Y) :
     ∃ (W : X.Opens) (V : Y.Opens) (d : ℕ) (e : V ≤ h ⁻¹ᵁ W),
@@ -171,9 +171,9 @@ theorem exists_etale_in_neighborhoods {X Y : Scheme.{u}} (h : Y ⟶ X) [Smooth h
       ∃ g : V.toScheme ⟶ AffineSpace (ULift.{u} (Fin d)) W.toScheme,
         Etale g ∧
         g ≫ (AffineSpace (ULift.{u} (Fin d)) W.toScheme ↘ W.toScheme) ≫ W.ι = V.ι ≫ h := by
-  obtain ⟨W, V, d, e, hW, hV, hy, hEqAux2, hVSub3, g, hg, hPullback8⟩ :=
+  obtain ⟨W, V, d, e, hW, hV, hy, hVMapsW, hVSub3, g, hg, hPullback8⟩ :=
     exists_etale_in_neighborhoods_aux h y W₀ hyW2 V₀ hyV3
-  refine ⟨W, V, d, hW, hV, hy, hEqAux2, hVSub3, g, hg, ?_⟩
+  refine ⟨W, V, d, hW, hV, hy, hVMapsW, hVSub3, g, hg, ?_⟩
   rw [← Category.assoc, hPullback8, Scheme.Hom.resLE_comp_ι]
 
 end RegularAffineCharts

@@ -78,28 +78,28 @@ theorem exists_min_diff_iff {α : Type*} [LinearOrder α] [DecidableEq α] (s t 
       (∃ a ∈ s, a ∉ t ∧ ∀ b, b < a → (b ∈ s ↔ b ∈ t)) := by
   constructor
   · rintro ⟨a, haS2, hat, hBoundaryCard⟩
-    have haBound : a ∈ (s \ t) ∪ (t \ s) :=
+    have haMemSymmDiff : a ∈ (s \ t) ∪ (t \ s) :=
       Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨haS2, hat⟩)
-    have hNonzero : ((s \ t) ∪ (t \ s)).Nonempty := ⟨a, haBound⟩
-    have hMem37 : ((s \ t) ∪ (t \ s)).min' hNonzero ∈ (s \ t) ∪ (t \ s) :=
-      Finset.min'_mem _ hNonzero
-    have hAux : ((s \ t) ∪ (t \ s)).min' hNonzero ∈ s ∧ ((s \ t) ∪ (t \ s)).min' hNonzero ∉ t := by
-      rcases Finset.mem_union.mp hMem37 with h | h
+    have hSymmDiffNonempty : ((s \ t) ∪ (t \ s)).Nonempty := ⟨a, haMemSymmDiff⟩
+    have hMinMem : ((s \ t) ∪ (t \ s)).min' hSymmDiffNonempty ∈ (s \ t) ∪ (t \ s) :=
+      Finset.min'_mem _ hSymmDiffNonempty
+    have hMinInSNotT : ((s \ t) ∪ (t \ s)).min' hSymmDiffNonempty ∈ s ∧ ((s \ t) ∪ (t \ s)).min' hSymmDiffNonempty ∉ t := by
+      rcases Finset.mem_union.mp hMinMem with h | h
       · exact ⟨(Finset.mem_sdiff.mp h).1, (Finset.mem_sdiff.mp h).2⟩
       · obtain ⟨h1, h2⟩ := Finset.mem_sdiff.mp h
-        exact absurd (Finset.min'_le ((s \ t) ∪ (t \ s)) a haBound)
+        exact absurd (Finset.min'_le ((s \ t) ∪ (t \ s)) a haMemSymmDiff)
           (not_le.mpr (hBoundaryCard _ h1 h2))
-    refine ⟨((s \ t) ∪ (t \ s)).min' hNonzero, hAux.1, hAux.2, ?_⟩
+    refine ⟨((s \ t) ∪ (t \ s)).min' hSymmDiffNonempty, hMinInSNotT.1, hMinInSNotT.2, ?_⟩
     intro b hb
-    have hbBound2 : b ∉ (s \ t) ∪ (t \ s) := fun h =>
+    have hbNotMem : b ∉ (s \ t) ∪ (t \ s) := fun h =>
       absurd (Finset.min'_le ((s \ t) ∪ (t \ s)) b h) (not_le.mpr hb)
     constructor
     · intro h
       by_contra h'
-      exact hbBound2 (Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨h, h'⟩))
+      exact hbNotMem (Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨h, h'⟩))
     · intro h
       by_contra h'
-      exact hbBound2 (Finset.mem_union_right _ (Finset.mem_sdiff.mpr ⟨h, h'⟩))
+      exact hbNotMem (Finset.mem_union_right _ (Finset.mem_sdiff.mpr ⟨h, h'⟩))
   · rintro ⟨a, haS2, hat, hBoundaryCard⟩
     refine ⟨a, haS2, hat, ?_⟩
     intro b hbt hbs
@@ -138,11 +138,11 @@ theorem indexCode_lt_iff_exists_min_diff {n : ℕ} (J J' : Finset (Fin n)) :
   rw [(Finset.geomSum_lt_geomSum_iff_toColex_lt_toColex (le_refl 2)).trans
     Finset.Colex.toColex_lt_toColex_iff_exists_forall_lt]
   constructor
-  · rintro ⟨e, he, heBound2, hmax⟩
+  · rintro ⟨e, he, heProp, hmax⟩
     obtain ⟨a, haJ, rfl⟩ := Finset.mem_image.mp he
     refine ⟨a, haJ, ?_, ?_⟩
     · intro haMem5
-      exact heBound2 (Finset.mem_image_of_mem _ haMem5)
+      exact heProp (Finset.mem_image_of_mem _ haMem5)
     · intro b hb hbNotJ
       have hb1 : reversedIndex n b ∈ J'.image (reversedIndex n) := Finset.mem_image_of_mem _ hb
       have hb2 : reversedIndex n b ∉ J.image (reversedIndex n) := by
@@ -159,11 +159,11 @@ theorem indexCode_lt_iff_exists_min_diff {n : ℕ} (J J' : Finset (Fin n)) :
       have hca : c = a := reversedIndex_injective hImg5
       rw [hca] at hc
       exact haMem5 hc
-    · rintro f hf hNotMemR
+    · rintro f hf hfProp
       obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hf
       have hbNotJ : b ∉ J := by
         intro hbNotJ
-        exact hNotMemR (Finset.mem_image_of_mem _ hbNotJ)
+        exact hfProp (Finset.mem_image_of_mem _ hbNotJ)
       exact (reversedIndex_lt_iff b a).mpr (hBoundaryCard b hb hbNotJ)
 
 private theorem lex_iff_exists_min_diff {α : Type*} [LinearOrder α] :
@@ -218,12 +218,12 @@ private theorem lex_iff_exists_min_diff {α : Type*} [LinearOrder α] :
               · rw [heq] at hxs
                 exact absurd (hs.1 _ hxs) (lt_irrefl _)
               · exact hxt hx
-            · intro y hy hyAux3
+            · intro y hy hyRel
               rcases List.mem_cons.mp hy with heq | hy
-              · refine absurd ?_ hyAux3
+              · refine absurd ?_ hyRel
                 rw [heq]
                 simp
-              · exact hBoundaryCard y hy (fun hMem149 => hyAux3 (List.mem_cons.mpr (Or.inr hMem149)))
+              · exact hBoundaryCard y hy (fun hMem149 => hyRel (List.mem_cons.mpr (Or.inr hMem149)))
         · rintro ⟨x, hx, hxn, hBoundaryCard⟩
           refine Or.inr ⟨rfl, hTail8.mpr ?_⟩
           have hxs : x ∈ s := by
@@ -266,11 +266,11 @@ theorem indexCode_lt_iff_lex {n : ℕ} (J J' : Finset (Fin n)) (hcard : J.card =
       List.Lex (· < ·) (sortedPositions J) (sortedPositions J') := by
   have hlen : (J.sort (· ≤ ·)).length = (J'.sort (· ≤ ·)).length := by
     rw [Finset.length_sort, Finset.length_sort, hcard]
-  have hsBound : List.Pairwise (· < ·) (J.sort (· ≤ ·)) := (Finset.sortedLT_sort J).pairwise
+  have hSortedPairwise2 : List.Pairwise (· < ·) (J.sort (· ≤ ·)) := (Finset.sortedLT_sort J).pairwise
   have hSortedPairwise : List.Pairwise (· < ·) (J'.sort (· ≤ ·)) := (Finset.sortedLT_sort J').pairwise
   have hStepEq13 := lex_map_strictMono_iff (Fin.val : Fin n → ℕ) Fin.val_strictMono
     (J.sort (· ≤ ·)) (J'.sort (· ≤ ·))
-  have hA := lex_iff_exists_min_diff (J.sort (· ≤ ·)) (J'.sort (· ≤ ·)) hlen hsBound hSortedPairwise
+  have hA := lex_iff_exists_min_diff (J.sort (· ≤ ·)) (J'.sort (· ≤ ·)) hlen hSortedPairwise2 hSortedPairwise
   have hfin : (∃ a ∈ J.sort (· ≤ ·), a ∉ J'.sort (· ≤ ·) ∧
       ∀ b ∈ J'.sort (· ≤ ·), b ∉ J.sort (· ≤ ·) → a < b) ↔
       (∃ a ∈ J, a ∉ J' ∧ ∀ b ∈ J', b ∉ J → a < b) := by
@@ -281,10 +281,10 @@ theorem indexCode_lt_iff_lex {n : ℕ} (J J' : Finset (Fin n)) (hcard : J.card =
 theorem indexCode_injective {n : ℕ} :
     Function.Injective (fun J : Finset (Fin n) => _root_.SchemeGeometry.boundaryIndexCode J) := by
   intro J J' h
-  have hIndexJ := indexCode_eq_sum_image J
+  have hCodeJ := indexCode_eq_sum_image J
   have hJ' := indexCode_eq_sum_image J'
   have h1 : (∑ e ∈ J.image (reversedIndex n), 2 ^ e) = (∑ e ∈ J'.image (reversedIndex n), 2 ^ e) := by
-    rw [← hIndexJ, ← hJ']
+    rw [← hCodeJ, ← hJ']
     exact h
   exact Finset.image_injective reversedIndex_injective (Finset.geomSum_injective (le_refl 2) h1)
 

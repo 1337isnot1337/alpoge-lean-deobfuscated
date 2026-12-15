@@ -52,7 +52,7 @@ theorem norm_root_le_one_add_sum_norm (n : ℕ) (c : ℕ → ℂ) (y : ℂ) (h :
   by_contra l
   rw [not_le] at l
   have s0 : 0 ≤ ∑ i ∈ Finset.range n, ‖c i‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
-  have one_le_y : 1 ≤ ‖y‖ := by linarith
+  have hOneLeNorm : 1 ≤ ‖y‖ := by linarith
   cases n with
   | zero => simp at h
   | succ m =>
@@ -62,7 +62,7 @@ theorem norm_root_le_one_add_sum_norm (n : ℕ) (c : ℕ → ℂ) (y : ℂ) (h :
       rw [Finset.sum_mul]
       refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i hi => ?_)
       rw [norm_mul, norm_pow]
-      exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ one_le_y (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))) (norm_nonneg _)
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeNorm (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))) (norm_nonneg _)
     have p : 0 < ‖y‖ ^ m := pow_pos (by linarith) m
     rw [← e, pow_succ'] at k
     have := le_of_mul_le_mul_right k p
@@ -103,10 +103,10 @@ theorem polynomial_of_entire_growth (n : ℕ) : ∀ (g : ℂ → ℂ) (C R : ℝ
       have t0 : 0 < ‖t‖ := by linarith
       refine le_of_mul_le_mul_left ?_ t0
       rw [← norm_mul, e]
-      have k1_2 := norm_sub_le (g t) (g 0)
-      have k2 := hb t ht
-      have hLower8 : ‖g 0‖ ≤ ‖g 0‖ * ‖t‖ ^ (n + 1) := le_mul_of_one_le_right (norm_nonneg _) (one_le_pow₀ t1)
-      have hFirstTerm : ‖t‖ * ((C + ‖g 0‖) * ‖t‖ ^ n) = C * ‖t‖ ^ (n + 1) + ‖g 0‖ * ‖t‖ ^ (n + 1) := by ring
+      have hNormSub := norm_sub_le (g t) (g 0)
+      have hbt := hb t ht
+      have hNormLe : ‖g 0‖ ≤ ‖g 0‖ * ‖t‖ ^ (n + 1) := le_mul_of_one_le_right (norm_nonneg _) (one_le_pow₀ t1)
+      have hRing : ‖t‖ * ((C + ‖g 0‖) * ‖t‖ ^ n) = C * ‖t‖ ^ (n + 1) + ‖g 0‖ * ‖t‖ ^ (n + 1) := by ring
       linarith
     refine ⟨X * p + Polynomial.C (g 0), fun t => ?_⟩
     rw [eval_add, eval_mul, eval_X, eval_C, ← hp, e, sub_add_cancel]
@@ -153,12 +153,12 @@ theorem convex_cover_and_polynomial_branches : FinitePunctureCoverAndPolynomialE
   obtain ⟨p, hp⟩ := Approximation14.polynomial_of_entire_growth (∑ i ∈ Finset.range P.natDegree, (P.coeff i).natDegree) g
     (1 + ∑ i ∈ Finset.range P.natDegree, C i) (max 1 (R + 1)) hg (le_max_left _ _) fun t ht => by
       have t1 : 1 ≤ ‖t‖ := (le_max_left _ _).trans ht
-      have powActRingHom : t ∉ S := fun h => by
+      have htNotMem : t ∉ S := fun h => by
         have := hR t h
         have := (le_max_right _ _).trans ht
         linarith
-      rw [e t powActRingHom, add_mul, one_mul, Finset.sum_mul]
-      refine (hb t powActRingHom).trans (add_le_add (one_le_pow₀ t1) (Finset.sum_le_sum fun i hi => hC i _ ?_ t t1))
+      rw [e t htNotMem, add_mul, one_mul, Finset.sum_mul]
+      refine (hb t htNotMem).trans (add_le_add (one_le_pow₀ t1) (Finset.sum_le_sum fun i hi => hC i _ ?_ t t1))
       exact Finset.single_le_sum (f := fun i => (P.coeff i).natDegree) (fun _ _ => Nat.zero_le _) hi
   exact ⟨p, fun t ht => (e t ht).symm.trans (hp t)⟩
 

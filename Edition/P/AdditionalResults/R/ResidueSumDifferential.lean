@@ -28,8 +28,8 @@ private theorem residue_eq_zero_of_mem_firstCoords {x : F} (hx : IsSeparatingEle
   rw [map_mul]
   rcases eq_or_ne (derivativeWrt k P.u x) 0 with hd | hd
   · simp [hd]
-  have hValEq : differentialOrder k x P = P.ord2 (derivativeWrt k P.u x) := rfl
-  rw [differentialDivisor_apply hx P, hValEq] at hP
+  have hOrdEq5 : differentialOrder k x P = P.ord2 (derivativeWrt k P.u x) := rfl
+  rw [differentialDivisor_apply hx P, hOrdEq5] at hP
   calc P.1 (α P) * P.1 (derivativeWrt k P.u x)
       ≤ WithZero.exp (D P) * WithZero.exp (-P.ord2 (derivativeWrt k P.u x)) := by
         rw [← P.v_eq_sum_V hd]
@@ -71,8 +71,8 @@ theorem exists_differential_canonical {x : F} (hx : IsSeparatingElement k x) :
     push Not at hle
     obtain ⟨P, hP⟩ := hle
     have hd : derivativeWrt k P.u x ≠ 0 := (isSeparating_iff_derivative_ne_zero (uniformizer_isSeparating P)).1 hx
-    have hValEq : differentialOrder k x P = P.ord2 (derivativeWrt k P.u x) := rfl
-    rw [differentialDivisor_apply hx P, hValEq] at hP
+    have hOrdEq5 : differentialOrder k x P = P.ord2 (derivativeWrt k P.u x) := rfl
+    rw [differentialDivisor_apply hx P, hOrdEq5] at hP
     have hα : Pi.single P (P.u⁻¹ * (derivativeWrt k P.u x)⁻¹) ∈ boundedAdeleSpace D := fun Q => by
       rcases eq_or_ne Q P with rfl | hQ
       · rw [Pi.single_eq_same, map_mul, map_inv₀, map_inv₀, Q.uniformizer_spec.1, Q.v_eq_sum_V hd,

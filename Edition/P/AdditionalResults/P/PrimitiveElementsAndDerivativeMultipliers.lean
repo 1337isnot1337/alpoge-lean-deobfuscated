@@ -40,8 +40,8 @@ theorem eq_top_of_contains_generator {p : R} (hp : ∀ x : R, ∃ (D : A) (G : A
     algebraMap A R D * x = aeval p G) (M : IntermediateField K L) (hM : algebraMap R L p ∈ M) :
     M = ⊤ := by
   have k : ∀ x : R, algebraMap R L x ∈ M := fun x => by
-    obtain ⟨D, G, D_one_pos, e⟩ := hp x
-    have d1 : algebraMap A K D ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective A K)).2 D_one_pos
+    obtain ⟨D, G, hDNe, e⟩ := hp x
+    have d1 : algebraMap A K D ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective A K)).2 hDNe
     have e' := congrArg (algebraMap R L) e
     rw [map_mul, ← aeval_algebraMap_apply, ← IsScalarTower.algebraMap_apply,
       IsScalarTower.algebraMap_apply A K L, ← Algebra.smul_def, ← eq_inv_smul_iff₀ d1,
@@ -58,17 +58,17 @@ theorem minpoly_derivative_mul_of_scale_roots [CharZero K] [FiniteDimensional K 
     (e : (Q.scaleRoots b).eval a = 0) :
     ∃ G : A[X], aeval h (minpoly A h).derivative * a = aeval h G * b := by
   have inj := IsFractionRing.injective R L
-  have b1 : algebraMap R L b ≠ 0 := (map_ne_zero_iff _ inj).2 hBaseCase9
+  have hbNe : algebraMap R L b ≠ 0 := (map_ne_zero_iff _ inj).2 hBaseCase9
   have hi : IsIntegral A h := Algebra.IsIntegral.isIntegral h
   have hi' : IsIntegral A (algebraMap R L h) := hi.map (IsScalarTower.toAlgHom A R L)
-  have relIndex_ne_zero3 : IsIntegral A (algebraMap R L a / algebraMap R L b) := isIntegral_trans (A := R) _
+  have hIntegral : IsIntegral A (algebraMap R L a / algebraMap R L b) := isIntegral_trans (A := R) _
     ⟨Q, hQ, by
       have := scaleRoots_eval₂_mul (p := Q) (algebraMap R L) (algebraMap R L a / algebraMap R L b) b
-      rw [mul_div_cancel₀ _ b1, eval₂_at_apply, e, map_zero] at this
-      exact (mul_eq_zero.1 this.symm).resolve_left (pow_ne_zero _ b1)⟩
+      rw [mul_div_cancel₀ _ hbNe, eval₂_at_apply, e, map_zero] at this
+      exact (mul_eq_zero.1 this.symm).resolve_left (pow_ne_zero _ hbNe)⟩
   have m : algebraMap R L a / algebraMap R L b ∈ (Algebra.traceForm K L).dualSubmodule
       (Subalgebra.toSubmodule (Algebra.adjoin A {algebraMap R L h})) := fun y hy =>
-    Submodule.mem_one.2 (IsIntegrallyClosed.isIntegral_iff.1 (Algebra.isIntegral_trace (relIndex_ne_zero3.mul
+    Submodule.mem_one.2 (IsIntegrallyClosed.isIntegral_iff.1 (Algebra.isIntegral_trace (hIntegral.mul
       (adjoin_le_integralClosure hi' hy))))
   rw [traceForm_dualSubmodule_adjoin A K c hi', Submodule.mem_smul_pointwise_iff_exists] at m
   obtain ⟨y, hy, e⟩ := m
@@ -77,7 +77,7 @@ theorem minpoly_derivative_mul_of_scale_roots [CharZero K] [FiniteDimensional K 
   have n := (Algebra.IsSeparable.isSeparable K (algebraMap R L h)).aeval_derivative_ne_zero
     (minpoly.aeval K (algebraMap R L h))
   rw [inv_smul_eq_iff₀ n, minpoly.isIntegrallyClosed_eq_field_fractions K L hi, derivative_map,
-    aeval_map_algebraMap, smul_eq_mul, ← mul_div_assoc, eq_div_iff b1] at e
+    aeval_map_algebraMap, smul_eq_mul, ← mul_div_assoc, eq_div_iff hbNe] at e
   refine ⟨G, inj ?_⟩
   rw [map_mul, map_mul, ← aeval_algebraMap_apply, ← aeval_algebraMap_apply]
   exact e.symm

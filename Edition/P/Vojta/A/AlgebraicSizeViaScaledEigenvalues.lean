@@ -141,7 +141,7 @@ private theorem bounded_det {ι : Type} [Fintype ι] [DecidableEq ι] {D : ℕ}
     (M : Matrix ι ι (MvPolynomial σ ℤ)) (hM : ∀ i j, Bounded2 D (M i j)) :
     Bounded2 (Fintype.card ι * Fintype.card ι + D * Fintype.card ι) M.det := by
   set n := Fintype.card ι
-  have hSign : ∀ p : Equiv.Perm ι,
+  have hSignBounded : ∀ p : Equiv.Perm ι,
       Bounded2 0 (((Equiv.Perm.sign p : ℤ) : MvPolynomial σ ℤ)) := by
     intro p
     have h1 : Bounded2 0 (1 : MvPolynomial σ ℤ) := by
@@ -149,15 +149,15 @@ private theorem bounded_det {ι : Type} [Fintype ι] [DecidableEq ι] {D : ℕ}
     rcases Int.units_eq_one_or (Equiv.Perm.sign p) with h | h
     · simpa [h] using h1
     · simpa [h] using bounded_neg2 h1
-  have hPointwise : ∀ p : Equiv.Perm ι, Bounded2 (D * n)
+  have hTermBounded : ∀ p : Equiv.Perm ι, Bounded2 (D * n)
       (((Equiv.Perm.sign p : ℤ) : MvPolynomial σ ℤ) * ∏ i, M (p i) i) := fun p => by
     simpa [n, mul_comm] using
-      bounded_mul22 (hSign p) (bounded_prod12 Finset.univ _ fun i _ => hM (p i) i)
+      bounded_mul22 (hSignBounded p) (bounded_prod12 Finset.univ _ fun i _ => hM (p i) i)
   rw [Matrix.det_apply']
-  refine ⟨(totalDegree_finsetSum _ _).trans (Finset.sup_le fun p _ => (hPointwise p).1.trans (by omega)),
+  refine ⟨(totalDegree_finsetSum _ _).trans (Finset.sup_le fun p _ => (hTermBounded p).1.trans (by omega)),
     (coeff_l1_norm_sum_le12 _ _).trans ?_⟩
   calc ∑ p : Equiv.Perm ι, coeffL1Norm7 (((Equiv.Perm.sign p : ℤ) : MvPolynomial σ ℤ) * ∏ i, M (p i) i)
-      ≤ ∑ _p : Equiv.Perm ι, 2 ^ (D * n) := Finset.sum_le_sum fun p _ => (hPointwise p).2
+      ≤ ∑ _p : Equiv.Perm ι, 2 ^ (D * n) := Finset.sum_le_sum fun p _ => (hTermBounded p).2
     _ = n.factorial * 2 ^ (D * n) := by simp [Fintype.card_perm, n]
     _ ≤ 2 ^ (n * n) * 2 ^ (D * n) := by
         gcongr
@@ -223,11 +223,11 @@ private theorem alg_of_size_of_scaled_eigenvalue {K : Type} [Field K] {y : τ �
       exact one_ne_zero this
   · rw [AlgHom.map_det, ← Matrix.exists_mulVec_eq_zero_iff]
     refine ⟨v, hWitness, ?_⟩
-    have hMapEq12 : (aeval fun o => o.elim x y).mapMatrix M =
+    have hMapMatrix : (aeval fun o => o.elim x y).mapMatrix M =
         Matrix.diagonal (fun _ => x * aeval y s) - N.map (aeval y) := by
       ext i j
       by_cases hij : i = j <;> simp [hM, hij, aeval_rename, Function.comp_def]
-    rw [hMapEq12, Matrix.sub_mulVec, hEigen22]
+    rw [hMapMatrix, Matrix.sub_mulVec, hEigen22]
     ext i
     simp [mul_comm]
 
@@ -251,13 +251,13 @@ private theorem exists_bounded_scaled_companion {K : Type} [Field K] {y : τ →
       A.map (aeval y) *ᵥ (fun k : Fin d => a ^ (k : ℕ)) =
         (aeval y c * a) • fun k : Fin d => a ^ (k : ℕ) := by
   set d := p.natDegree with hd
-  have hdNonneg : 0 < d := by
+  have hDPos : 0 < d := by
     refine Nat.pos_of_ne_zero fun h0 => hp ?_
     rw [Polynomial.eq_C_of_natDegree_eq_zero h0, Polynomial.eval₂_C] at hpa
     rw [Polynomial.eq_C_of_natDegree_eq_zero h0, hy (hpa.trans (map_zero _).symm), map_zero]
   have hc : ∀ k, Bounded2 g (p.coeff k) := hpg.2
   refine ⟨d, Matrix.of fun i k => if (i : ℕ) + 1 = d then -p.coeff k
-    else if (k : ℕ) = i + 1 then p.leadingCoeff else 0, p.leadingCoeff, hdNonneg, hpg.1,
+    else if (k : ℕ) = i + 1 then p.leadingCoeff else 0, p.leadingCoeff, hDPos, hpg.1,
     Polynomial.leadingCoeff_ne_zero.mpr hp, hc _, fun i k => ?_, ?_⟩
   · simp only [Matrix.of_apply]
     split_ifs
@@ -270,10 +270,10 @@ private theorem exists_bounded_scaled_companion {K : Type} [Field K] {y : τ →
       smul_eq_mul]
     by_cases hi : (i : ℕ) + 1 = d
     · simp only [hi, ite_true, map_neg, neg_mul, Finset.sum_neg_distrib]
-      have hPowBound8 : a ^ d = a * a ^ (i : ℕ) := (congrArg (a ^ ·) hi.symm).trans (pow_succ' a i)
+      have hPowSucc : a ^ d = a * a ^ (i : ℕ) := (congrArg (a ^ ·) hi.symm).trans (pow_succ' a i)
       simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, ← hd] at hsum
       rw [Polynomial.leadingCoeff, ← hd]
-      linear_combination -hsum + (aeval y) (p.coeff d) * hPowBound8
+      linear_combination -hsum + (aeval y) (p.coeff d) * hPowSucc
     · have hlt : (i : ℕ) + 1 < d := lt_of_le_of_ne i.2 hi
       rw [Finset.sum_eq_single ⟨(i : ℕ) + 1, hlt⟩]
       · simp [hi, pow_succ]
@@ -292,18 +292,18 @@ theorem algebraic_arithmetic_bound_of_lift : ArithmeticBoundsOfLift := by
   intro G G' hGG' E g a b ha hb
   have hsq : ∀ t, (t + 2) ^ 2 ≤ G t := fun t =>
     (Nat.pow_le_pow_right (by omega) (by omega)).trans (hGG'.1.2 t)
-  have auxiliaryBlockCompatibility : id ≤ G := fun t => le_trans (by simp only [id]; nlinarith) (hsq t)
-  have hGLePow : G (G g) ≤ G' g :=
+  have hIdLe : id ≤ G := fun t => le_trans (by simp only [id]; nlinarith) (hsq t)
+  have hGGLe : G (G g) ≤ G' g :=
     calc G (G g) = G^[2] g := rfl
-      _ ≤ G^[2] (G^[97] g) := Monotone.iterate hGG'.1.1 2 (Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 97 g)
+      _ ≤ G^[2] (G^[97] g) := Monotone.iterate hGG'.1.1 2 (Function.id_le_iterate_of_id_le hIdLe 97 g)
       _ = G^[99] g := (Function.iterate_add_apply G 2 97 g).symm
       _ ≤ G' g := hGG'.2 g
   have hfin : ∀ {ι : Type} [Fintype ι] (D : ℕ) (x : E.K), Fintype.card ι ≤ G g → D + 2 ≤ G g →
       AlgOfSize2 (Fintype.card ι * Fintype.card ι + (D + 2) * Fintype.card ι) E.y x →
       AlgOfSize2 (G' g) E.y x := by
     intro ι _ D x hn hD ⟨P, hP0, hPBounded, hPx⟩
-    refine ⟨P, hP0, bounded_mono79 hPBounded ((?_ : _ ≤ G (G g)).trans hGLePow), hPx⟩
-    have hGOne : 1 ≤ G g := le_trans (Nat.one_le_pow _ _ (by omega)) (hsq g)
+    refine ⟨P, hP0, bounded_mono79 hPBounded ((?_ : _ ≤ G (G g)).trans hGGLe), hPx⟩
+    have hOneLeG : 1 ≤ G g := le_trans (Nat.one_le_pow _ _ (by omega)) (hsq g)
     have := (Nat.pow_le_pow_right (by omega) (by omega : 3 ≤ G g + 2)).trans (hGG'.1.2 (G g))
     have := Nat.mul_le_mul hn hn
     have := Nat.mul_le_mul hD hn
@@ -327,27 +327,27 @@ theorem algebraic_arithmetic_bound_of_lift : ArithmeticBoundsOfLift := by
     ext
     simp [Matrix.mulVec, dotProduct, hrx]
   obtain ⟨p, hp0, hpg, hpa⟩ := exists_univariate_relation_of_alg_of_size ha
-  obtain ⟨q, hqPos2, hqAux14, hqb⟩ := exists_univariate_relation_of_alg_of_size hb
-  obtain ⟨d, A, c, hd, third_joint_of_generation_and_bounds, hc0, hcg, hAg, hA⟩ := exists_bounded_scaled_companion hy hp0 hpg hpa
-  obtain ⟨d', B, c', hd', hLeBound, hcLower2, hDivThree, hBg, hB⟩ := exists_bounded_scaled_companion hy hqPos2 hqAux14 hqb
-  have hCoeffAux4 : ∀ i, ∑ k, aeval E.y (A i k) * a ^ (k : ℕ) = aeval E.y c * a * a ^ (i : ℕ) :=
+  obtain ⟨q, hqPos, hqAux, hqb⟩ := exists_univariate_relation_of_alg_of_size hb
+  obtain ⟨d, A, c, hd, hDLe, hc0, hcg, hAg, hA⟩ := exists_bounded_scaled_companion hy hp0 hpg hpa
+  obtain ⟨d', B, c', hd', hLeBound, hcLower, hDivThree, hBg, hB⟩ := exists_bounded_scaled_companion hy hqPos hqAux hqb
+  have hARel : ∀ i, ∑ k, aeval E.y (A i k) * a ^ (k : ℕ) = aeval E.y c * a * a ^ (i : ℕ) :=
       fun i => by
     simpa [Matrix.mulVec, dotProduct] using congrFun hA i
-  have hEqv : ∀ j, ∑ l, aeval E.y (B j l) * b ^ (l : ℕ) = aeval E.y c' * b * b ^ (j : ℕ) :=
+  have hBRel : ∀ j, ∑ l, aeval E.y (B j l) * b ^ (l : ℕ) = aeval E.y c' * b * b ^ (j : ℕ) :=
       fun j => by
     simpa [Matrix.mulVec, dotProduct] using congrFun hB j
   have hWitness : (fun idx31 : Fin d × Fin d' => a ^ (idx31.1 : ℕ) * b ^ (idx31.2 : ℕ)) ≠ 0 :=
     Function.ne_iff.mpr ⟨(⟨0, hd⟩, ⟨0, hd'⟩), by simp⟩
   have hu : (fun k : Fin d => a ^ (k : ℕ)) ≠ 0 := Function.ne_iff.mpr ⟨⟨0, hd⟩, by simp⟩
   have hcard : Fintype.card (Fin d × Fin d') ≤ G g := by
-    simpa using (Nat.mul_le_mul third_joint_of_generation_and_bounds hLeBound).trans hg.1
-  have hCardCast : Fintype.card (Fin d) ≤ G g := by
-    simpa using third_joint_of_generation_and_bounds.trans ((Nat.le_mul_self g).trans hg.1)
+    simpa using (Nat.mul_le_mul hDLe hLeBound).trans hg.1
+  have hCardLe : Fintype.card (Fin d) ≤ G g := by
+    simpa using hDLe.trans ((Nat.le_mul_self g).trans hg.1)
   refine ⟨?_, ?_, ?_, ?_, fun i => hconst 1 (X i) _ (bounded_X i) (by omega) (aeval_X _ _),
     fun m hm => hconst g (C m) _ (bounded_C_of_nat_abs_le2 hm) (by omega) (by simp)⟩
   · refine hfin (2 * g + 1) _ hcard (by omega) (alg_of_size_of_scaled_eigenvalue
       (Matrix.of fun idx31 kl => (if idx31.2 = kl.2 then c' * A idx31.1 kl.1 else 0) +
-        if idx31.1 = kl.1 then c * B idx31.2 kl.2 else 0) (c * c') (mul_ne_zero hc0 hcLower2)
+        if idx31.1 = kl.1 then c * B idx31.2 kl.2 else 0) (c * c') (mul_ne_zero hc0 hcLower)
       (bounded_mono79 (bounded_mul22 hcg hDivThree) (by omega)) (fun idx31 kl => ?_) hWitness ?_)
     · simp only [Matrix.of_apply]
       have hab : Bounded2 (g + g) (c' * A idx31.1 kl.1) := bounded_mul22 hDivThree (hAg _ _)
@@ -370,9 +370,9 @@ theorem algebraic_arithmetic_bound_of_lift : ArithmeticBoundsOfLift := by
             aeval E.y c * a ^ (i : ℕ) * ∑ l, aeval E.y (B j l) * b ^ (l : ℕ) := by
             rw [h2, Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
             congr 1 <;> exact Finset.sum_congr rfl fun _ _ => by ring
-        _ = _ := by rw [hCoeffAux4, hEqv]; ring
+        _ = _ := by rw [hARel, hBRel]; ring
   · refine hfin (g + g) _ hcard (by omega) (alg_of_size_of_scaled_eigenvalue
-      (Matrix.of fun idx31 kl => A idx31.1 kl.1 * B idx31.2 kl.2) (c * c') (mul_ne_zero hc0 hcLower2)
+      (Matrix.of fun idx31 kl => A idx31.1 kl.1 * B idx31.2 kl.2) (c * c') (mul_ne_zero hc0 hcLower)
       (bounded_mul22 hcg hDivThree) (fun idx31 kl => bounded_mul22 (hAg _ _) (hBg _ _)) hWitness ?_)
     ext ⟨i, j⟩
     simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, Matrix.of_apply, map_mul,
@@ -380,11 +380,11 @@ theorem algebraic_arithmetic_bound_of_lift : ArithmeticBoundsOfLift := by
     calc _ = (∑ k, aeval E.y (A i k) * a ^ (k : ℕ)) * ∑ l, aeval E.y (B j l) * b ^ (l : ℕ) := by
           rw [Finset.sum_mul_sum]
           exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-      _ = _ := by rw [hCoeffAux4, hEqv]; ring
-  · refine hfin g _ hCardCast (by omega) (alg_of_size_of_scaled_eigenvalue (-A) c hc0 hcg
+      _ = _ := by rw [hARel, hBRel]; ring
+  · refine hfin g _ hCardLe (by omega) (alg_of_size_of_scaled_eigenvalue (-A) c hc0 hcg
       (fun i k => bounded_neg2 (hAg i k)) hu ?_)
     ext i
-    have := hCoeffAux4 i
+    have := hARel i
     simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, Matrix.neg_apply, map_neg, neg_mul,
       Finset.sum_neg_distrib, Pi.smul_apply, smul_eq_mul] at this ⊢
     rw [this]
@@ -392,10 +392,10 @@ theorem algebraic_arithmetic_bound_of_lift : ArithmeticBoundsOfLift := by
   · by_cases ha0 : a = 0
     · exact hconst 0 0 _ (bounded_zero 0) (by omega) (by simp [ha0])
     have : Invertible a := invertibleOfNonzero ha0
-    obtain ⟨d₂, A₂, c₂, hd₂, hDegreeBound12, hc₂, hInvAux3, hALe6, hA₂⟩ := exists_bounded_scaled_companion (a := a⁻¹) hy
+    obtain ⟨d₂, A₂, c₂, hd₂, hd2Bound, hc₂, hInvAux3, hA2g, hA₂⟩ := exists_bounded_scaled_companion (a := a⁻¹) hy
       (mt Polynomial.reverse_eq_zero.mp hp0) (univariate_bound_reverse hpg)
       (by rw [← invOf_eq_inv, Polynomial.eval₂_reverse_eq_zero_iff]; exact hpa)
-    exact hfin g _ (by simpa using hDegreeBound12.trans ((Nat.le_mul_self g).trans hg.1)) (by omega)
-      (alg_of_size_of_scaled_eigenvalue A₂ c₂ hc₂ hInvAux3 hALe6 (Function.ne_iff.mpr ⟨⟨0, hd₂⟩, by simp⟩) hA₂)
+    exact hfin g _ (by simpa using hd2Bound.trans ((Nat.le_mul_self g).trans hg.1)) (by omega)
+      (alg_of_size_of_scaled_eigenvalue A₂ c₂ hc₂ hInvAux3 hA2g (Function.ne_iff.mpr ⟨⟨0, hd₂⟩, by simp⟩) hA₂)
 
 end ArithmeticCore.V.Vojta.Size2

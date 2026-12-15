@@ -1,0 +1,147 @@
+/- Reading edition
+Combines weight-filtration monotonicity, Frobenius degree bounds, and integer log-height
+estimates to assemble an explicit quantitative bound parameterized by the input polynomial
+and Witt-certificate bound functions.
+-/
+
+module
+public import P.AbelianHeights.E.EffectiveNullstellensatzAndHeightPipeline
+
+@[expose] public section
+
+noncomputable section
+
+namespace ArithmeticCore.AbelianHeights2
+
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore
+
+private theorem weight_at_most_mono27 {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type}
+    [CommRing K] {ω : ι → ℝ} {γ γ' : ℝ} (h : γ ≤ γ') : weightAtMost p dep K ω γ ≤ weightAtMost p dep K ω γ' :=
+  fun _ hQ => mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans h
+
+private theorem null_mono_of_le3 (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {ι κ φ : Type} (n : ℕ)
+    {k k' : ℕ} (hk : k ≤ k') (r : CoordinateFamily p κ (CoordPolynomial K fun _ : ι => n)) (τ : ι → ℝ) {γ γ' : ℕ → ℝ}
+    (hγ : ∀ j, γ j ≤ γ' j) (U : ℕ → φ → CoordPolynomial K fun _ : ι => n) :
+    ∀ j, null p K n k r τ γ U j ≤ null p K n k' r τ γ' U j
+  | 0 => le_rfl
+  | j + 1 => by
+    have hk' : weightAtMost p (fun _ : ι => n) K 1 k ≤ weightAtMost p (fun _ : ι => n) K 1 k' :=
+      weight_at_most_mono27 (by exact_mod_cast hk)
+    have h0 : relationSpace p K n k r ≤ relationSpace p K n k' r := by
+      unfold relationSpace
+      exact Submodule.map_mono (inf_le_inf_left _ (weight_at_most_mono27 (by exact_mod_cast hk)))
+    have ih := null_mono_of_le3 p K n hk r τ hγ U j
+    simp only [null]
+    exact sup_le_sup ih (inf_le_inf (inf_le_inf hk' (weight_at_most_mono27 (hγ j)))
+      (iInf_mono fun f => mul_le_mul' (sup_le_sup (sup_le_sup le_rfl h0) ih) hk'))
+
+private theorem frobenius_lift_x_mem_weight_at_most_one2 (p : ℕ) [Fact p.Prime] {ι : Type} [Finite ι] (u : ι) :
+    wittFrobeniusSubstitution p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) (X u) ∈
+      weightAtMost p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 1 := by
+  classical
+  have := Fintype.ofFinite ι
+  have h := homogeneous_lift_exactWeight (p := p) (dep := fun _ : ι => 2) (K := PrimeCoordinates.PrimeFieldClosure p)
+    (fun _ => by norm_num) (isHomogeneous_X (PrimeCoordinates.PrimeFieldClosure p) u)
+  exact mem_weightAtMost_iff.2 fun a ha => by rw [mem_exactWeight_iff.1 h a ha]; norm_num
+
+private theorem polynomialBound_X {ι : Type} (K Q : ℕ) (hK : 1 ≤ K) {J : ℝ} (hIndexJ : 0 ≤ J) (u : ι) :
+    SmallHeight K Q J (X u : MvPolynomial ι ℤ) := by
+  classical
+  refine ⟨(totalDegree_X u).le.trans hK, fun m => ?_⟩
+  rw [coeff_X]
+  split_ifs <;> simpa [integerLogHeight] using hIndexJ
+
+private theorem integer_log_height_le_of_abs_le {x : ℤ} {N : ℕ} (h : |x| ≤ N) : integerLogHeight x ≤ N := by
+  have h1 : |(x : ℝ)| ≤ N := by rw [← Int.cast_abs]; exact_mod_cast h
+  unfold integerLogHeight
+  calc Real.log (max 1 |(x : ℝ)|) ≤ max 1 |(x : ℝ)| - 1 :=
+        Real.log_le_sub_one_of_pos (lt_of_lt_of_le one_pos (le_max_left _ _))
+    _ ≤ N := by
+      rcases le_total 1 |(x : ℝ)| with h2 | h2
+      · rw [max_eq_right h2]; linarith
+      · rw [max_eq_left h2]; simp
+
+private theorem isBounded_mono {ι : Type} [Fintype ι] [DecidableEq ι] {V : JacobianPresentation ι}
+    {N N' : ℕ} (h : V.HasComplexityAtMost N) (hN : N ≤ N') : V.HasComplexityAtMost N' :=
+  ⟨h.1.trans hN, fun i => ⟨(h.2.1 i).1.trans hN,
+      fun a => ((h.2.1 i).2 a).trans (by exact_mod_cast hN)⟩,
+    h.2.2.1.trans hN, fun a => (h.2.2.2 a).trans (by exact_mod_cast hN)⟩
+
+theorem explicit_witt_height_bound : cotangentHeightBoundAssembly := by
+  intro B T k₁ p₀ C₀ p₁ k' hCApplied hIndexJ hT ι _ _ V N k n hV hk hkLe J z τ u γ M hJ₀ hτ hz hzu hγ hM hDeltaM
+    hLeJ hP
+  set N' := wittElimSizeBound T k₁ N with hN'
+  set a := wittDegreeBound C₀ T k₁ N n with ha
+  set K := wittPrimeThreshold T k₁ p₀ C₀ p₁ k' N n with hK
+  have hNPrimeDef : N' = N + 1 + T N (N + 1) + k₁ N (N + 1) := rfl
+  have haDef : a = (C₀ N' + 1) * (n + 1) + 1 := rfl
+  have hKDef : K = N + k' N' a + a + p₀ N (N + 1) + p₁ N' + 2 * N + 2 := rfl
+  have hCastEq : ((cotangentHeightThreshold B T k₁ p₀ C₀ p₁ k' N n : ℕ) : ℝ) =
+      (B K : ℝ) * (N + 1) + 1 := by
+    simp only [cotangentHeightThreshold, hK]; push_cast; ring
+  rw [hCastEq] at hJ₀
+  have ha0 : 0 < a := by omega
+  have hcard : Fintype.card ι ≤ N := hV.1
+  have hDepCardLe : Fintype.card V.dependent ≤ N := by
+    rw [Fintype.card_coe]; exact (Finset.card_le_univ _).trans hcard
+  set C : ℝ := (C₀ N' : ℝ) with hC
+  have hCLeA : C + 1 ≤ a * (1 / (n + 1 : ℝ)) := by
+    rw [haDef, mul_one_div, le_div_iff₀ (by positivity)]
+    push_cast
+    nlinarith
+  have hNNonneg : (0 : ℝ) ≤ N := Nat.cast_nonneg _
+  have hB0 : (0 : ℝ) ≤ B K := Nat.cast_nonneg _
+  have hBKLeJ : (B K : ℝ) ≤ J := by nlinarith
+  have hBKNLeJ : (B K : ℝ) * N ≤ J := by nlinarith
+  have hJ1 : 1 ≤ J := by nlinarith
+  have hJPos : 0 < J := by linarith
+  have hK1 : (1 : ℝ) ≤ K := by exact_mod_cast (show 1 ≤ K by omega)
+  have hQ := hCApplied ι V.dependent Unit 2 1 K (by omega) (by omega) (by simp; omega) (by norm_num)
+    (by omega) (by omega)
+  by_contra hlt
+  push Not at hlt
+  have hEqnSpec : ∀ i, SmallHeight K (B K) J (V.eqn i) ∧ eval z (V.eqn i) = 0 := by
+    intro i
+    refine ⟨⟨(hV.2.1 i).1.trans (by omega), fun m => ?_⟩, hz i⟩
+    calc (B K : ℝ) * integerLogHeight ((V.eqn i).coeff m) ≤ B K * N :=
+          mul_le_mul_of_nonneg_left (integer_log_height_le_of_abs_le ((hV.2.1 i).2 m)) hB0
+      _ ≤ J := hBKNLeJ
+  have hHeightLe : integerLogHeight (z u) ≤ J / 4 := by
+    have := (hτ u).1
+    have := (hτ u).2.2
+    nlinarith
+  have hMainIneq : a * γ + C + 1 / (K : ℝ) ≤ a * (integerLogHeight (z u) / J) := by
+    have h1 : γ + 1 / (n + 1 : ℝ) < integerLogHeight (z u) / J := by rw [lt_div_iff₀ hJPos]; exact hlt
+    have h2 : 1 / (K : ℝ) ≤ 1 := by rw [div_le_one (by linarith)]; exact hK1
+    have h3 : (a : ℝ) * (γ + 1 / (n + 1 : ℝ)) ≤ a * (integerLogHeight (z u) / J) :=
+      mul_le_mul_of_nonneg_left h1.le (Nat.cast_nonneg _)
+    nlinarith
+  obtain ⟨p, hp, hpM, hpVanish, hMeasureZero⟩ := hQ J z V.eqn (fun _ _ => X u) (fun _ _ => a) τ
+    (fun _ => a * γ + C) M hBKLeJ (fun l => ⟨(hτ l).1, (hτ l).2.2⟩) hEqnSpec
+    (fun j _ => ⟨fun _ => ⟨polynomialBound_X K (B K) (by omega) hJPos.le u, show a ≤ K by omega,
+        by simpa using hzu, by simpa using hHeightLe⟩, fun x y h => (h (Subsingleton.elim x y)).elim,
+      by positivity, by simpa using hMainIneq⟩)
+    hM (hLeJ.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast (show k ≤ K by omega)) hJPos.le))
+  have hkLeN : (k : ℝ) ≤ N := by exact_mod_cast hkLe
+  obtain ⟨P, R, hPBound, hRBound, hGammaAux, hPz, hPR⟩ := hP p (by omega) hpM
+  have hA : P - wittFrobeniusSubstitution p _ _ (X u) * R ∈
+      weightAtMost p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 ((N + 1 : ℕ) : ℝ) := by
+    refine Submodule.sub_mem _ (weight_at_most_mono27 (by push_cast; linarith) hPBound) ?_
+    exact weight_at_most_mono27 (by push_cast; linarith) (mul_mem_weightAtMost (frobenius_lift_x_mem_weight_at_most_one2 p u) hRBound)
+  obtain ⟨B', hB', hBSpec⟩ := hIndexJ ι V N (N + 1) hV p (by omega) _ hA fun S _ _ x hx => by
+    rw [map_sub, hPR S x hx, sub_self]
+  have hΔ : ¬ (p : ℤ) ∣ eval z V.Δ := fun h => hpM (h.trans hDeltaM)
+  obtain ⟨P', hP', hPSpec⟩ := hT ι V N' N (T N (N + 1)) (k₁ N (N + 1))
+    (isBounded_mono hV (by omega)) (by omega) (by omega) (by omega) a ha0 p
+    (max_lt (by omega) (by omega)) τ (fun l => ⟨(hτ l).2.1, by linarith [(hτ l).2.2]⟩)
+    u γ P R B' (weight_at_most_mono27 (by exact_mod_cast hkLe) hPBound) (weight_at_most_mono27 (by exact_mod_cast hkLe) hRBound)
+    hGammaAux hB' hBSpec z hz hΔ hPz
+  apply hPSpec
+  apply hMeasureZero
+  have hmono := null_mono_of_le3 p (PrimeCoordinates.PrimeFieldClosure p) 2 (show k' N' a ≤ K by omega) (V.differenceChartEquations p) τ
+    (γ := fun _ => a * γ + (C₀ N' : ℝ)) (γ' := fun _ => a * γ + C) (fun _ => le_rfl)
+    (fun _ (_ : Unit) => wittFrobeniusSubstitution p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) (X u) ^ a) 1 hP'
+  simp only [map_X]
+  exact hmono
+
+end ArithmeticCore.AbelianHeights2

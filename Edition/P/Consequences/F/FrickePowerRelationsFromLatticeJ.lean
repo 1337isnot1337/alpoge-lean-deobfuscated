@@ -10,7 +10,7 @@ public import P.Consequences.F.FrickeAndKroneckerPropertyStatements
 
 @[expose] public section
 
-namespace ArithmeticResults.recursiveStep
+namespace ArithmeticResults.Modular2
 
 open UpperHalfPlane
 
@@ -28,4 +28,4 @@ theorem fricke_relations_of_lattice_j (hL : latticeJEqJ) : frickeRelations := by
   · field_simp
     linear_combination (latticeC4 τ ^ 3 * latticeC6 τ * torsionWeierstrassP p v τ ^ 3) * hD
 
-end ArithmeticResults.recursiveStep
+end ArithmeticResults.Modular2

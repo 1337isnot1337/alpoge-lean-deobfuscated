@@ -125,14 +125,14 @@ theorem exists_fixed_integer_orbit_coeff (H : Subgroup (L ≃ₐ[ℚ] L)) [Finty
   set Q : (𝓞 L)[X] := ∏ h : H, (X - C ((h : L ≃ₐ[ℚ] L) • θ)) with hQ
   have hPQ : P = Q.map (algebraMap (𝓞 L) L) := by
     simp only [hP, hQ, Polynomial.map_prod, Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C, algebraMap_smul_integer]
-  have hMapFix : ∀ h ∈ H, P.map (h : L →+* L) = P := by
+  have hPFixed : ∀ h ∈ H, P.map (h : L →+* L) = P := by
     intro h hh
     rw [hP, Polynomial.map_prod]
     refine Fintype.prod_equiv (Equiv.mulLeft (⟨h, hh⟩ : H)) _ _ (fun x => ?_)
     simp [AlgEquiv.mul_apply]
   refine ⟨Q.coeff k, (mem_fixedIntegers_iff).2 fun h hh => ?_, by rw [hPQ, Polynomial.coeff_map]⟩
   apply RingOfIntegers.coe_injective
-  have e := congrArg (fun p => Polynomial.coeff p k) (hMapFix h hh)
+  have e := congrArg (fun p => Polynomial.coeff p k) (hPFixed h hh)
   simp only [Polynomial.coeff_map] at e
   have hz : algebraMap (𝓞 L) L (Q.coeff k) = P.coeff k := by rw [hPQ, Polynomial.coeff_map]
   change algebraMap (𝓞 L) L (h • Q.coeff k) = algebraMap (𝓞 L) L (Q.coeff k)
@@ -140,8 +140,7 @@ theorem exists_fixed_integer_orbit_coeff (H : Subgroup (L ≃ₐ[ℚ] L)) [Finty
   exact e
 
 open Classical in
-theorem separating_poly_of_fixed_integer (hI : GaloisEquivariantInterpolation) [IsGalois ℚ L] {ι : Type}
-    [Fintype ι] (Φ : EquivariantFamilyData L ι) (q C : ℕ)
+theorem separating_poly_of_fixed_integer (hI : GaloisEquivariantInterpolation) [IsGalois ℚ L] {ι : Type} [Fintype ι] (Φ : EquivariantFamilyData L ι) (q C : ℕ)
     (y : 𝓞 L) (hfix : y ∈ fixedIntegers (MulAction.stabilizer (L ≃ₐ[ℚ] L) (Φ.ρ Φ.i₀)))
     (hsep : ∀ γ ∉ MulAction.stabilizer (L ≃ₐ[ℚ] L) (Φ.ρ Φ.i₀),
       w.valuation L ((q : L) ^ C) ≤ w.valuation L (γ (algebraMap (𝓞 L) L y) - algebraMap (𝓞 L) L y)) :
@@ -149,10 +148,10 @@ theorem separating_poly_of_fixed_integer (hI : GaloisEquivariantInterpolation) [
       ∀ i ≠ Φ.i₀, w.valuation L ((q : L) ^ C) ≤ w.valuation L (aeval (Φ.ρ i) a - aeval (Φ.ρ Φ.i₀) a) := by
   set H := MulAction.stabilizer (L ≃ₐ[ℚ] L) (Φ.ρ Φ.i₀)
   have hmem : ∀ g : L ≃ₐ[ℚ] L, g ∈ H ↔ g (Φ.ρ Φ.i₀) = Φ.ρ Φ.i₀ := fun g => MulAction.mem_stabilizer_iff
-  have hFixed40 : ∀ h ∈ H, h (algebraMap (𝓞 L) L y) = algebraMap (𝓞 L) L y := fun h hh => by
+  have hyFixed : ∀ h ∈ H, h (algebraMap (𝓞 L) L y) = algebraMap (𝓞 L) L y := fun h hh => by
     rw [← algebraMap_smul_integer, (mem_fixedIntegers_iff).1 hfix h hh]
   set Y : L := algebraMap (𝓞 L) L y
-  have hUpperBound3 : w.valuation L ((q : L) ^ C) ≤ 1 := by
+  have hValPowLe : w.valuation L ((q : L) ^ C) ≤ 1 := by
     rw [map_pow]
     simpa using pow_le_pow_right_of_le_one' (valuation_nat_cast_le_one_of_place w q) (Nat.zero_le C)
   obtain ⟨c, hc, hc1⟩ : ∃ c : ℚ, w.valuation L ((c : L) - Y) = 1 ∧ w.valuation L (c : L) ≤ 1 := by
@@ -167,7 +166,7 @@ theorem separating_poly_of_fixed_integer (hI : GaloisEquivariantInterpolation) [
       rw [hmem, AlgEquiv.mul_apply, h, ← AlgEquiv.mul_apply, inv_mul_cancel, AlgEquiv.one_apply]
     calc γ Y = (δ * (δ⁻¹ * γ)) Y := by rw [mul_inv_cancel_left]
       _ = δ ((δ⁻¹ * γ) Y) := AlgEquiv.mul_apply _ _ _
-      _ = δ Y := by rw [hFixed40 _ hm]
+      _ = δ Y := by rw [hyFixed _ hm]
   let y' : ι → L := fun i =>
     if hi : ∃ γ : L ≃ₐ[ℚ] L, γ (Φ.ρ Φ.i₀) = Φ.ρ i then (Classical.choose hi) Y else (c : L)
   have hequiv : ∀ (γ : L ≃ₐ[ℚ] L) i j, γ (Φ.ρ i) = Φ.ρ j → γ (y' i) = y' j := by
@@ -183,34 +182,33 @@ theorem separating_poly_of_fixed_integer (hI : GaloisEquivariantInterpolation) [
         exact hi ⟨γ⁻¹ * δ, by
           rw [AlgEquiv.mul_apply, hδ, ← hij, ← AlgEquiv.mul_apply, inv_mul_cancel, AlgEquiv.one_apply]⟩
       simp only [y', dite_eq_right hi, dite_eq_right hj, map_ratCast]
-  obtain ⟨a, hdeg, hVal2⟩ := hI L ι Φ y' hequiv
+  obtain ⟨a, hMonicRel, hSignBit⟩ := hI L ι Φ y' hequiv
   have h0 : ∃ δ : L ≃ₐ[ℚ] L, δ (Φ.ρ Φ.i₀) = Φ.ρ Φ.i₀ := ⟨1, rfl⟩
   have hy0 : y' Φ.i₀ = Y := by
     simp only [y', dite_eq_left h0]
     exact (key _ 1 (by rw [Classical.choose_spec h0, AlgEquiv.one_apply])).trans (AlgEquiv.one_apply Y)
-  refine ⟨a, hdeg, fun i => ?_, fun i hi => ?_⟩
-  · rw [hVal2 i]
+  refine ⟨a, hMonicRel, fun i => ?_, fun i hi => ?_⟩
+  · rw [hSignBit i]
     show w.valuation L (y' i) ≤ w.valuation L ((q : L) ^ (0 : ℤ))
     rw [zpow_zero, map_one]
     simp only [y']
     split_ifs with h
     · exact valuation_conjugate_integer_le_one w _ y
     · exact hc1
-  · rw [hVal2 i, hVal2 Φ.i₀, hy0]
+  · rw [hSignBit i, hSignBit Φ.i₀, hy0]
     simp only [y']
     split_ifs with h
     · apply hsep
-      intro hHAux10
-      rw [hmem] at hHAux10
+      intro hMem
+      rw [hmem] at hMem
       apply hi
       apply Φ.inj
-      rw [← Classical.choose_spec h, hHAux10]
+      rw [← Classical.choose_spec h, hMem]
     · rw [hc]
-      exact hUpperBound3
+      exact hValPowLe
 
 open Classical in
-theorem exists_separating_poly_quartic_bound (hI : GaloisEquivariantInterpolation) (hM :
-    nontrivialAutomorphismMovesInteger) (hL : ForwardChain) (hD : OrbitPolynomialCoeffSeparation) [IsGalois ℚ L]
+theorem exists_separating_poly_quartic_bound (hI : GaloisEquivariantInterpolation) (hM : nontrivialAutomorphismMovesInteger) (hL : ForwardChain) (hD : OrbitPolynomialCoeffSeparation) [IsGalois ℚ L]
     {ι : Type} [Fintype ι] (Φ : EquivariantFamilyData L ι) (q : ℕ) (hq : Over w q) :
     ∃ a : ℚ[X], a.degree < Fintype.card ι ∧ (∀ i, ValuationAtMostPow w q 0 (aeval (Φ.ρ i) a)) ∧
       ∀ i ≠ Φ.i₀, w.valuation L ((q : L) ^ ((Nat.card (L ≃ₐ[ℚ] L) + 1) ^ 4)) ≤
@@ -218,13 +216,13 @@ theorem exists_separating_poly_quartic_bound (hI : GaloisEquivariantInterpolatio
   have := Fact.mk hq.1
   set H := MulAction.stabilizer (L ≃ₐ[ℚ] L) (Φ.ρ Φ.i₀)
   obtain ⟨n, hn⟩ : ∃ n, n = Nat.card (L ≃ₐ[ℚ] L) := ⟨_, rfl⟩
-  have hUpperBound11 : n = Fintype.card (L ≃ₐ[ℚ] L) := hn.trans Nat.card_eq_fintype_card
-  obtain ⟨C1, hOneLe2⟩ : ∃ C1, C1 = padicValNat q n + 1 := ⟨_, rfl⟩
-  have hCOneBound2 : C1 ≤ n + 1 := by
+  have hnCard : n = Fintype.card (L ≃ₐ[ℚ] L) := hn.trans Nat.card_eq_fintype_card
+  obtain ⟨C1, hC1Def⟩ : ∃ C1, C1 = padicValNat q n + 1 := ⟨_, rfl⟩
+  have hC1Le : C1 ≤ n + 1 := by
     have := (padicValNat_le_nat_log (p := q) n).trans (Nat.log_le_self q n)
     omega
-  have hr1 : Fintype.card {g : L ≃ₐ[ℚ] L // g ≠ 1} ≤ n := hUpperBound11 ▸ Fintype.card_subtype_le _
-  have hR5 : Fintype.card {g : L ≃ₐ[ℚ] L // g ∉ H} ≤ n := hUpperBound11 ▸ Fintype.card_subtype_le _
+  have hr1 : Fintype.card {g : L ≃ₐ[ℚ] L // g ≠ 1} ≤ n := hnCard ▸ Fintype.card_subtype_le _
+  have hCardNotMem : Fintype.card {g : L ≃ₐ[ℚ] L // g ∉ H} ≤ n := hnCard ▸ Fintype.card_subtype_le _
   have hH : Nat.card H ≤ n := hn ▸ Subgroup.card_le_card_group H
   let e1 := (Fintype.equivFin {g : L ≃ₐ[ℚ] L // g ≠ 1}).symm
   obtain ⟨θ, hθ⟩ := hL L (𝓞 L) w q C1 _ (fun j => integerDisplacement (e1 j).1) 0 0 hq
@@ -234,7 +232,7 @@ theorem exists_separating_poly_quartic_bound (hI : GaloisEquivariantInterpolatio
       obtain ⟨x, rfl⟩ : ∃ x : 𝓞 L, algebraMap (𝓞 L) L x = y := ⟨⟨y, hy'⟩, rfl⟩
       refine ⟨x, ?_⟩
       show ¬ ValuationAtMostPow w q C1 (integerDisplacement (e1 j).1 x)
-      rw [integerDisplacement_apply, hOneLe2, hn, Nat.cast_add, Nat.cast_one]
+      rw [integerDisplacement_apply, hC1Def, hn, Nat.cast_add, Nat.cast_one]
       exact hNonzero)
   have hThetaCondition : ∀ g : L ≃ₐ[ℚ] L, g ∉ (⊥ : Subgroup (L ≃ₐ[ℚ] L)) →
       ¬ ValuationAtMostPow w q ((Fintype.card {g : L ≃ₐ[ℚ] L // g ≠ 1} * C1 : ℕ) : ℤ)
@@ -245,34 +243,33 @@ theorem exists_separating_poly_quartic_bound (hI : GaloisEquivariantInterpolatio
     simpa [integerDisplacement_apply] using h
   have hDiscBound2 := hD L w q (Fintype.card {g : L ≃ₐ[ℚ] L // g ≠ 1} * C1) ⊥ H (algebraMap (𝓞 L) L θ) hq
     bot_le (fun g => valuation_conjugate_integer_le_one w g θ) hThetaCondition
-  obtain ⟨hTwoLeC, hCTwoLe⟩ : ∃ hTwoLeC, hTwoLeC = Nat.card H * (Fintype.card {g : L ≃ₐ[ℚ] L // g ≠ 1} * C1) := ⟨_, rfl⟩
+  obtain ⟨totalBound, hTotalDef⟩ : ∃ totalBound, totalBound = Nat.card H * (Fintype.card {g : L ≃ₐ[ℚ] L // g ≠ 1} * C1) := ⟨_, rfl⟩
   let e2 := (Fintype.equivFin {g : L ≃ₐ[ℚ] L // g ∉ H}).symm
-  obtain ⟨y, hy⟩ := hL L (fixedIntegers H) w q hTwoLeC _ (fun j => (integerDisplacement (e2 j).1).comp (fixedIntegers H).subtype)
+  obtain ⟨y, hy⟩ := hL L (fixedIntegers H) w q totalBound _ (fun j => (integerDisplacement (e2 j).1).comp (fixedIntegers H).subtype)
     0 0 hq (fun j x => displacement_valuation_bound_zero w q _ x.1) (fun j => by
       obtain ⟨k, hk⟩ := hDiscBound2 (e2 j).1 (e2 j).2
-      obtain ⟨z, hNotMem, hz⟩ := exists_fixed_integer_orbit_coeff H θ k
-      refine ⟨⟨z, hNotMem⟩, ?_⟩
-      show ¬ ValuationAtMostPow w q hTwoLeC (integerDisplacement (e2 j).1 z)
-      rw [integerDisplacement_apply, hz, hCTwoLe]
+      obtain ⟨z, hZMem14, hz⟩ := exists_fixed_integer_orbit_coeff H θ k
+      refine ⟨⟨z, hZMem14⟩, ?_⟩
+      show ¬ ValuationAtMostPow w q totalBound (integerDisplacement (e2 j).1 z)
+      rw [integerDisplacement_apply, hz, hTotalDef]
       push_cast at hk ⊢
       convert hk)
-  have hb : Fintype.card {g : L ≃ₐ[ℚ] L // g ∉ H} * hTwoLeC ≤ (Nat.card (L ≃ₐ[ℚ] L) + 1) ^ 4 := by
-    rw [hCTwoLe, ← hn]
+  have hb : Fintype.card {g : L ≃ₐ[ℚ] L // g ∉ H} * totalBound ≤ (Nat.card (L ≃ₐ[ℚ] L) + 1) ^ 4 := by
+    rw [hTotalDef, ← hn]
     calc Fintype.card {g : L ≃ₐ[ℚ] L // g ∉ H} * (Nat.card H * (Fintype.card {g : L ≃ₐ[ℚ] L // g ≠ 1} * C1))
         ≤ (n + 1) * ((n + 1) * ((n + 1) * (n + 1))) := by gcongr <;> omega
       _ = (n + 1) ^ 4 := by ring
   refine separating_poly_of_fixed_integer w hI Φ q _ y.1 y.2 (fun γ hγ => ?_)
   have h := hy (e2.symm ⟨γ, hγ⟩)
-  have h' : ¬ ValuationAtMostPow w q ((Fintype.card {g : L ≃ₐ[ℚ] L // g ∉ H} * hTwoLeC : ℕ) : ℤ)
+  have h' : ¬ ValuationAtMostPow w q ((Fintype.card {g : L ≃ₐ[ℚ] L // g ∉ H} * totalBound : ℕ) : ℤ)
       (γ (algebraMap (𝓞 L) L y.1) - algebraMap (𝓞 L) L y.1) := by
     simpa [integerDisplacement_apply] using h
   exact pow_val_le_of_not_valuation_bound w q _ _ (by positivity) (by exact_mod_cast hb) _ h'
 
 open Classical in
-theorem exists_separating_poly_unit_bound (hI : GaloisEquivariantInterpolation) (hA : PrimeIndexSubgroupAvoidance)
-    (hUProp : unitDifferenceMovesCoefficient) [IsGalois ℚ L]
+theorem exists_separating_poly_unit_bound (hI : GaloisEquivariantInterpolation) (hA : PrimeIndexSubgroupAvoidance) (hUnits4 : unitDifferenceMovesCoefficient) [IsGalois ℚ L]
     {ι : Type} [Fintype ι] (Φ : EquivariantFamilyData L ι) (q : ℕ) (hq : Over w q) (hn : Nat.card (L ≃ₐ[ℚ] L) < q)
-    (hBounds2 : ∀ h, ActsTriviallyOnResidueField2 w h → h (Φ.ρ Φ.i₀) = Φ.ρ Φ.i₀) :
+    (hFixed70 : ∀ h, ActsTriviallyOnResidueField2 w h → h (Φ.ρ Φ.i₀) = Φ.ρ Φ.i₀) :
     ∃ a : ℚ[X], a.degree < Fintype.card ι ∧ (∀ i, ValuationAtMostPow w q 0 (aeval (Φ.ρ i) a)) ∧
       ∀ i ≠ Φ.i₀, w.valuation L ((q : L) ^ 0) ≤ w.valuation L (aeval (Φ.ρ i) a - aeval (Φ.ρ Φ.i₀) a) := by
   set H := MulAction.stabilizer (L ≃ₐ[ℚ] L) (Φ.ρ Φ.i₀)
@@ -284,7 +281,7 @@ theorem exists_separating_poly_unit_bound (hI : GaloisEquivariantInterpolation) 
       _ < q := hn
   have hNonzero : ∀ g ∉ H, fixedModPrime w g ≠ ⊤ := by
     intro g hg htop
-    obtain ⟨x, hx⟩ := exists_moved_mod_prime_of_not_inertia w g (fun hi => hg ((hmem g).2 (hBounds2 g hi)))
+    obtain ⟨x, hx⟩ := exists_moved_mod_prime_of_not_inertia w g (fun hi => hg ((hmem g).2 (hFixed70 g hi)))
     have hxm : x ∈ fixedModPrime w g := by rw [htop]; exact AddSubgroup.mem_top x
     exact hx ((mem_fixedModPrime_iff w).1 hxm)
   obtain ⟨θ, hθ⟩ := hA (𝓞 L) q _ hq.1 hcard (by
@@ -293,28 +290,28 @@ theorem exists_separating_poly_unit_bound (hI : GaloisEquivariantInterpolation) 
     exact ⟨hNonzero g (Finset.mem_filter.1 hg).2, fun x => prime_nsmul_mem_fixedModPrime w q hq g x⟩)
   have hThetaCondition : ∀ g ∉ H, g • θ - θ ∉ w.asIdeal := fun g hg hm =>
     hθ _ (Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨Finset.mem_univ _, hg⟩)) ((mem_fixedModPrime_iff w).2 hm)
-  have hU := hUProp L w H H (algebraMap (𝓞 L) L θ) le_rfl (fun g => valuation_conjugate_integer_le_one w g θ) (fun g hg => by
+  have hU := hUnits4 L w H H (algebraMap (𝓞 L) L θ) le_rfl (fun g => valuation_conjugate_integer_le_one w g θ) (fun g hg => by
     rw [← algebraMap_smul_integer, ← map_sub]
     exact (HeightOneSpectrum.valuation_eq_one_iff_notMem (v := w) (K := L)).mpr (hThetaCondition g hg))
   have hne2 : ∀ γ ∉ H, (fixedModPrime w γ).comap (fixedIntegers H).subtype ≠ ⊤ := by
     intro γ hγ htop
     obtain ⟨k, hk⟩ := hU γ hγ
-    obtain ⟨z, hNotMem, hz⟩ := exists_fixed_integer_orbit_coeff H θ k
-    have hFirstMoment : (⟨z, hNotMem⟩ : fixedIntegers H) ∈ (fixedModPrime w γ).comap (fixedIntegers H).subtype := by
+    obtain ⟨z, hZMem14, hz⟩ := exists_fixed_integer_orbit_coeff H θ k
+    have hzMemComap : (⟨z, hZMem14⟩ : fixedIntegers H) ∈ (fixedModPrime w γ).comap (fixedIntegers H).subtype := by
       rw [htop]; exact AddSubgroup.mem_top _
     have h2 : w.valuation L (algebraMap (𝓞 L) L (γ • z - z)) < 1 :=
-      (HeightOneSpectrum.valuation_lt_one_iff_mem (K := L) w (γ • z - z)).2 ((mem_fixedModPrime_iff w).1 hFirstMoment)
+      (HeightOneSpectrum.valuation_lt_one_iff_mem (K := L) w (γ • z - z)).2 ((mem_fixedModPrime_iff w).1 hzMemComap)
     have h3 : w.valuation L (γ (algebraMap (𝓞 L) L z) - algebraMap (𝓞 L) L z) = 1 := by
       rw [hz]; convert hk
     rw [map_sub, algebraMap_smul_integer, h3] at h2
     exact lt_irrefl _ h2
-  have hCardSum2 : ((Finset.univ.filter (· ∉ H)).image
+  have hCardImageLt : ((Finset.univ.filter (· ∉ H)).image
       (fun γ => (fixedModPrime w γ).comap (fixedIntegers H).subtype)).card < q := by
     calc _ ≤ (Finset.univ.filter (· ∉ H)).card := Finset.card_image_le
       _ ≤ (Finset.univ : Finset (L ≃ₐ[ℚ] L)).card := Finset.card_filter_le _ _
       _ = Nat.card (L ≃ₐ[ℚ] L) := by rw [Finset.card_univ, Nat.card_eq_fintype_card]
       _ < q := hn
-  obtain ⟨y, hy⟩ := hA (fixedIntegers H) q _ hq.1 hCardSum2 (by
+  obtain ⟨y, hy⟩ := hA (fixedIntegers H) q _ hq.1 hCardImageLt (by
     intro K hK
     obtain ⟨γ, hγ, rfl⟩ := Finset.mem_image.1 hK
     refine ⟨hne2 γ (Finset.mem_filter.1 hγ).2, fun x => ?_⟩
@@ -332,9 +329,9 @@ end
 
 theorem point_separation_from_local_inputs : pointSeparationFromLocalInputs := by
   unfold pointSeparationFromLocalInputs separatingInterpolantExists
-  intro hI hA hM hL hD hUProp L _ _ _ ι _ Φ w q C hq hC
-  rcases hC with rfl | ⟨rfl, hn, hBounds2⟩
+  intro hI hA hM hL hD hUnits4 L _ _ _ ι _ Φ w q C hq hC
+  rcases hC with rfl | ⟨rfl, hn, hFixed70⟩
   · exact exists_separating_poly_quartic_bound w hI hM hL hD Φ q hq
-  · exact exists_separating_poly_unit_bound w hI hA hUProp Φ q hq hn hBounds2
+  · exact exists_separating_poly_unit_bound w hI hA hUnits4 Φ q hq hn hFixed70
 
 end ArithmeticCore.UniformSelection.Loc

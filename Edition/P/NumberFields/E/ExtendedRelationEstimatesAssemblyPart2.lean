@@ -1,0 +1,29 @@
+/- Reading edition
+Combines arithmetic and polynomial estimates to establish the extended setup, coordinate
+bounds, vanishing of relations and compatibility with coefficient maps.
+-/
+
+import P.NumberFields.E.ExtendedSetupAssemblyPart2
+import P.NumberFields.A.AlgebraicIntegerHouseAndNormBoundsPart2
+import P.NumberFields.W.WeightedDegreeRulesPart2
+import P.NumberFields.S.SelectedProductLogNormBoundsPart2
+import P.NumberFields.P.PrimeLogBoundsFromHeightRecursionPart2
+import P.NumberFields.H.HomogenizingCoordinateLogBoundsPart2
+import P.NumberFields.F.FactorSlotCoordinateBoundsPart2
+import P.NumberFields.B.BezoutSlotCoordinateBoundsPart2
+import P.NumberFields.E.ExtendedRelationDegreeHeightBoundsPart2
+import P.NumberFields.W.WeightedHomogenizationAtScaledPointsPart2
+import P.NumberFields.W.WeightedHomogenizationCoefficientMapPart2
+import P.NumberFields.M.MappedRelationDegreeWeightBoundsPart2
+
+namespace ArithmeticCore.NumberFields.PositivelyHomogeneous
+
+theorem height_transfer_bounds : HeightTransferBounds := extended_setup_of_bounds house_and_log_norm_laws weighted_degree_rules_holds selected_product_and_level_bounds_holds
+
+theorem hSelect : extendedCoordinateAndPrimeLogBounds := extended_coord_and_prime_log_bounds prime_log_and_offset_bounds house_and_log_norm_laws base_and_homogenizing_coord_bounds factor_slot_coordinate_bounds bezout_slot_coordinate_bounds
+
+theorem hHeightEstimates : ExtendedRelationBoundsAndVanishing := extended_relation_bounds_and_vanishing extended_relations_degree_height_bound extended_relations_vanish
+
+theorem extended_relations_map_and_bounds : ExtendedRelationMapAndBounds := extended_relation_map_and_bounds mapLattice mapped_relation_degree_weight_bounds
+
+end ArithmeticCore.NumberFields.PositivelyHomogeneous

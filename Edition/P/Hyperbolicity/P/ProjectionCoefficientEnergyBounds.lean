@@ -59,7 +59,7 @@ def HasFDerivBound (f : ℂ → ℂ) (z : ℂ) (M : ℝ) : Prop := ∃ f' : ℂ 
 theorem HasFDerivBound.mul {f g : ℂ → ℂ} {z : ℂ} {Mf derivBoundG : ℝ} (hf : HasFDerivBound f z Mf) (hg : HasFDerivBound g z derivBoundG) :
     HasFDerivBound (fun t => f t * g t) z (‖f z‖ * derivBoundG + ‖g z‖ * Mf) := by
   obtain ⟨f', hf', hfDerivBound⟩ := hf
-  obtain ⟨g', hg', hFailure⟩ := hg
+  obtain ⟨g', hg', hDeriv⟩ := hg
   refine ⟨f z • g' + g z • f', hf'.mul hg', ?_⟩
   calc ‖f z • g' + g z • f'‖ ≤ ‖f z • g'‖ + ‖g z • f'‖ := norm_add_le _ _
     _ ≤ ‖f z‖ * ‖g'‖ + ‖g z‖ * ‖f'‖ := add_le_add (norm_smul_le _ _) (norm_smul_le _ _)
@@ -163,15 +163,15 @@ theorem HasFDerivBound.projection_coeff {X V : ℂ → ComplexVec N} {z : ℂ} (
     refine le_trans ?_ (norm_sq_le_normSq5 _)
     rw [div_le_iff₀ (by positivity)]; nlinarith [norm_nonneg (X z)]
   have hnp : 0 < normSq2 (X z) := lt_of_lt_of_le (by positivity) hn
-  have hRhoBound3 : ‖∑ i, star (X z i) * X z i‖ = normSq2 (X z) := by
+  have hNormEqSq : ‖∑ i, star (X z i) * X z i‖ = normSq2 (X z) := by
     rw [hρ, Complex.norm_real, Real.norm_of_nonneg hnp.le]
-  have hRhoPos : (∑ i, star (X z i) * X z i) ≠ 0 := by
-    intro h; rw [h, norm_zero] at hRhoBound3; linarith
+  have hInnerNeZero : (∑ i, star (X z i) * X z i) ≠ 0 := by
+    intro h; rw [h, norm_zero] at hNormEqSq; linarith
   have hu := HasFDerivBound.star_dot_sum hX hV hXLe10 hVLe8
-  have hr := (HasFDerivBound.star_dot_sum hX hX hXLe10 hXLe10).inv2 hRhoPos
+  have hr := (HasFDerivBound.star_dot_sum hX hX hXLe10 hXLe10).inv2 hInnerNeZero
   refine (hu.mul hr).mono ?_
-  rw [hRhoBound3, norm_inv, hRhoBound3]
-  have huAux : ‖∑ i, star (X z i) * V z i‖ ≤ N * T ^ 2 := by
+  rw [hNormEqSq, norm_inv, hNormEqSq]
+  have hInnerBound : ‖∑ i, star (X z i) * V z i‖ ≤ N * T ^ 2 := by
     refine (norm_sum_le _ _).trans ?_
     have : ∀ i ∈ Finset.univ, ‖star (X z i) * V z i‖ ≤ T ^ 2 := by
       intro i _
@@ -187,15 +187,15 @@ theorem HasFDerivBound.projection_coeff {X V : ℂ → ComplexVec N} {z : ℂ} (
   have hb : 0 ≤ b := norm_nonneg _
   have hinv : ρ⁻¹ ≤ T ^ 2 := by
     rw [inv_le_comm₀ hnp (by positivity)]; simpa using hn
-  have hInvSqLe : (ρ ^ 2)⁻¹ ≤ T ^ 4 := by
+  have hInvRhoSq : (ρ ^ 2)⁻¹ ≤ T ^ 4 := by
     rw [← inv_pow]; calc (ρ⁻¹) ^ 2 ≤ (T ^ 2) ^ 2 := by gcongr
       _ = T ^ 4 := by ring
   have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   have e1 : ‖∑ i, star (X z i) * V z i‖ * (N * T * (a + a) / ρ ^ 2) ≤ N * T ^ 2 * (N * T * (2 * a) * T ^ 4) := by
     rw [div_eq_mul_inv]
     have : N * T * (a + a) * (ρ ^ 2)⁻¹ ≤ N * T * (2 * a) * T ^ 4 := by
-      rw [two_mul]; exact mul_le_mul_of_nonneg_left hInvSqLe (by positivity)
-    exact mul_le_mul huAux this (by positivity) (by positivity)
+      rw [two_mul]; exact mul_le_mul_of_nonneg_left hInvRhoSq (by positivity)
+    exact mul_le_mul hInnerBound this (by positivity) (by positivity)
   have e2 : ρ⁻¹ * (N * T * (a + b)) ≤ T ^ 2 * (N * T * (a + b)) :=
     mul_le_mul_of_nonneg_right hinv (by positivity)
   calc _ ≤ N * T ^ 2 * (N * T * (2 * a) * T ^ 4) + T ^ 2 * (N * T * (a + b)) := add_le_add e1 e2
@@ -213,7 +213,7 @@ theorem exists_projection_coeff_energy_bound (N : ℕ) (T : ℝ) : ∃ C, ∀ (X
     ∫ z in ball (0 : ℂ) 1, ‖wirtingerDbar (fun t => star (X t) ⬝ᵥ V t / normSq2 (X t)) z 1‖ ^ 2 ≤ C := by
   set K : ℝ := 2 * N ^ 2 * T ^ 7 + N * T ^ 3
   refine ⟨2 * K ^ 2 * (T + T), fun X V hX hV h1 => ?_⟩
-  have hPoint4 : ∀ z ∈ ball (0 : ℂ) 1,
+  have hDerivBound : ∀ z ∈ ball (0 : ℂ) 1,
       ‖exists_conjugating (fun t => star (X t) ⬝ᵥ V t / normSq2 (X t)) z 1‖ ^ 2 ≤
         2 * K ^ 2 * (‖deriv X z‖ ^ 2 + ‖deriv V z‖ ^ 2) ∧
       ‖wirtingerDbar (fun t => star (X t) ⬝ᵥ V t / normSq2 (X t)) z 1‖ ^ 2 ≤
@@ -231,14 +231,14 @@ theorem exists_projection_coeff_energy_bound (N : ℕ) (T : ℝ) : ∃ C, ∀ (X
   have hint : Integrable (fun z => 2 * K ^ 2 * (‖deriv X z‖ ^ 2 + ‖deriv V z‖ ^ 2))
       (volume.restrict (ball (0 : ℂ) 1)) :=
     ((integrableOn_deriv_norm_sq hX.1).add (integrableOn_deriv_norm_sq hV.1)).const_mul _
-  have hVal2 : ∫ z in ball (0 : ℂ) 1, 2 * K ^ 2 * (‖deriv X z‖ ^ 2 + ‖deriv V z‖ ^ 2) ≤ 2 * K ^ 2 * (T + T) := by
+  have hIntBound : ∫ z in ball (0 : ℂ) 1, 2 * K ^ 2 * (‖deriv X z‖ ^ 2 + ‖deriv V z‖ ^ 2) ≤ 2 * K ^ 2 * (T + T) := by
     rw [integral_const_mul, integral_add (integrableOn_deriv_norm_sq hX.1) (integrableOn_deriv_norm_sq hV.1)]
     exact mul_le_mul_of_nonneg_left (add_le_add hX.2.2 hV.2.2) (by positivity)
   constructor
-  · refine le_trans (integral_mono_of_nonneg (Eventually.of_forall fun z => by positivity) hint ?_) hVal2
-    exact (ae_restrict_iff' measurableSet_ball).2 (Eventually.of_forall fun z hz => (hPoint4 z hz).1)
-  · refine le_trans (integral_mono_of_nonneg (Eventually.of_forall fun z => by positivity) hint ?_) hVal2
-    exact (ae_restrict_iff' measurableSet_ball).2 (Eventually.of_forall fun z hz => (hPoint4 z hz).2)
+  · refine le_trans (integral_mono_of_nonneg (Eventually.of_forall fun z => by positivity) hint ?_) hIntBound
+    exact (ae_restrict_iff' measurableSet_ball).2 (Eventually.of_forall fun z hz => (hDerivBound z hz).1)
+  · refine le_trans (integral_mono_of_nonneg (Eventually.of_forall fun z => by positivity) hint ?_) hIntBound
+    exact (ae_restrict_iff' measurableSet_ball).2 (Eventually.of_forall fun z hz => (hDerivBound z hz).2)
 
 
 theorem real_analytic_projective_data {X V : ℂ → ComplexVec N} (hX : AnalyticOnNhd ℂ X (closedBall 0 1))

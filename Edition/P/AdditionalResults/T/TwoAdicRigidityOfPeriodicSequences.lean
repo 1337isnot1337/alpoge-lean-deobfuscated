@@ -52,11 +52,11 @@ theorem geom_sum_two_pow_factor {R : Type} [Ring R] {k : ℕ} (hK6 : k ≠ 0) : 
 theorem fix_target_keys {Λ : Type} [AddCommGroup Λ] [Module.Free ℤ Λ] (B : ℕ → Λ) {k : ℕ} (hK6 : k ≠ 0)
     (h : B k = B 0) (T : ∀ j : ℕ, ∃ S : Λ →+ Λ, ∀ i < k, ∃ z, B (i + 1) = B i + 4 • S (B i) + 2 ^ j • z) :
     B 1 = B 0 := by
-  obtain ⟨v, hWitness⟩ := geom_sum_two_pow_factor (R := Module.End ℤ Λ) hK6
+  obtain ⟨v, hvSpec⟩ := geom_sum_two_pow_factor (R := Module.End ℤ Λ) hK6
   have c {a b : Λ} {m : ℕ} (e : 2 ^ m • a = 2 ^ m • b) : a = b :=
     smul_right_injective Λ (pow_ne_zero m (two_ne_zero' ℤ)) (by
       simpa only [← natCast_zsmul, Nat.cast_pow, Nat.cast_ofNat] using e)
-  have coordWeight (U : Module.End ℤ Λ) (m : ℕ) : ∀ D z : Λ, D + 2 • U D = 2 ^ m • z → ∃ w, D = 2 ^ m • w := by
+  have hDivPow (U : Module.End ℤ Λ) (m : ℕ) : ∀ D z : Λ, D + 2 • U D = 2 ^ m • z → ∃ w, D = 2 ^ m • w := by
     induction m with
     | zero => exact fun D _ _ => ⟨D, by simp⟩
     | succ m ih =>
@@ -68,7 +68,7 @@ theorem fix_target_keys {Λ : Type} [AddCommGroup Λ] [Module.Free ℤ Λ] (B : 
       exact ⟨w, by rw [← mul_smul, ← pow_succ']⟩
   have key (m : ℕ) : ∃ w, B 1 - B 0 = 2 ^ m • w := by
     obtain ⟨S, hS⟩ := T (v + m)
-    obtain ⟨U, hU⟩ := hWitness S.toIntLinearMap
+    obtain ⟨U, hU⟩ := hvSpec S.toIntLinearMap
     set A : Module.End ℤ Λ := 1 + 4 * S.toIntLinearMap with hA
     have a (x) : A x = x + 4 • S x := by simp [hA]
     have d (i) (l : i < k) : ∃ z, B (i + 1) - B i = (A ^ i) (B 1 - B 0) + 2 ^ (v + m) • z := by
@@ -77,18 +77,18 @@ theorem fix_target_keys {Λ : Type} [AddCommGroup Λ] [Module.Free ℤ Λ] (B : 
       | succ i ih =>
         obtain ⟨z, e⟩ := ih (by omega)
         obtain ⟨x, ex⟩ := hS i (by omega)
-        obtain ⟨y, hScale8⟩ := hS (i + 1) l
-        rw [← a] at ex hScale8
+        obtain ⟨y, hySpec⟩ := hS (i + 1) l
+        rw [← a] at ex hySpec
         refine ⟨A z + y - x, ?_⟩
         rw [pow_succ', Module.End.mul_apply, smul_sub, smul_add, ← map_nsmul, add_sub, ← add_assoc,
-          ← map_add, ← e, map_sub, hScale8]
+          ← map_add, ← e, map_sub, hySpec]
         nth_rw 2 [ex]
         abel
     choose! z hz using d
     have s := Finset.sum_range_sub B k
     rw [Finset.sum_congr rfl fun i l => hz i (Finset.mem_range.1 l), Finset.sum_add_distrib,
       ← LinearMap.sum_apply, hU, ← Finset.smul_sum, h, sub_self, pow_add, mul_smul] at s
-    refine coordWeight U m _ (-∑ i ∈ Finset.range k, z i) (c (m := v) ?_)
+    refine hDivPow U m _ (-∑ i ∈ Finset.range k, z i) (c (m := v) ?_)
     rw [smul_neg, smul_neg, eq_neg_iff_add_eq_zero, ← s, LinearMap.smul_apply]
     simp
   let b := Free.chooseBasis ℤ Λ

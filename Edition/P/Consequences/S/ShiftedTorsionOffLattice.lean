@@ -22,9 +22,9 @@ lemma half_add_div_den_ne_one {p : ℕ} (hp : p % 2 = 1) (v : ℕ) :
   set n := (1 / 2 + v / p : ℚ).num
   have e2 : (2 * p * n : ℚ) = p + 2 * v := by
     rw [e]; field_simp
-  have e3 : (2 * p * n : ℤ) = p + 2 * v := by exact_mod_cast e2
-  have hEstimate12 : 2 * ((p : ℤ) * n) = p + 2 * v := by rw [← e3]; ring
-  generalize (p : ℤ) * n = k at hEstimate12
+  have hTwoPN : (2 * p * n : ℤ) = p + 2 * v := by exact_mod_cast e2
+  have hTwoPNMul : 2 * ((p : ℤ) * n) = p + 2 * v := by rw [← hTwoPN]; ring
+  generalize (p : ℤ) * n = k at hTwoPNMul
   omega
 
 end ShiftedTorsionNotInLattice

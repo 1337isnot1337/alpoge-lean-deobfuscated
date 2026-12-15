@@ -36,8 +36,8 @@ theorem fixes_two_power_torsion_of_pow_fixes {G : Type} [AddCommGroup G] (div : 
       exact sub_eq_sub_iff_sub_eq_sub.1 this
     · change f P = P + 4 • (f (q P) - q P)
       rw [smul_sub, ← map_nsmul, hq, add_sub_cancel]
-  obtain ⟨v, hWitness⟩ := Abelian2.geom_sum_two_power_factor (R := AddMonoid.End G) k₀
-  obtain ⟨U, hU⟩ := hWitness S
+  obtain ⟨v, hV⟩ := Abelian2.geom_sum_two_power_factor (R := AddMonoid.End G) k₀
+  obtain ⟨U, hU⟩ := hV S
   obtain ⟨Q, rfl⟩ := div (2 ^ v) (by positivity) P
   have q := DFunLike.congr_fun (hU ▸ geom_sum_mul (1 + 4 * S) k) Q
   generalize 1 + 4 * S = f at *
@@ -115,7 +115,7 @@ theorem exists_model_over_extension {ι : Type} [Fintype ι] {n l : ℕ} {W φ} 
     Abelian2.exists_quotient_action w ρ (integerLattice2 (Fin n)) low t fun γ a ha => by
     obtain ⟨U, v, u⟩ := law _ (f γ) 1 one_ne_zero
     exact ⟨U a, v.1 a ha, u a (by rwa [one_smul])⟩
-  obtain ⟨k, d, hd, coordWeight⟩ := exists_coprime_mul_pow_dvd (r := 2) l z.iso.ne
+  obtain ⟨k, d, hd, hdSpec⟩ := exists_coprime_mul_pow_dvd (r := 2) l z.iso.ne
   have fx : ∀ γ : absoluteFixingGroup L, (∀ (j : ℕ) (P : AlgebraicPoints2 A), 2 ^ j • P = 0 →
     transfer15 le γ • P = P) →
       ∀ j, FixesTorsion2 Φ γ (2 ^ j) := fun γ q j y hy => by
@@ -125,7 +125,7 @@ theorem exists_model_over_extension {ι : Type} [Fintype ι] {n l : ℕ} {W φ} 
     rw [smul_sub, ← map_nsmul, ← QuotientAddGroup.mk_nsmul, sub_eq_zero]
     refine hΦ γ _ _ fun i => q (k + j) _ ?_
     rw [← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff] at hy
-    obtain ⟨s, hs⟩ := coordWeight
+    obtain ⟨s, hs⟩ := hdSpec
     have := up _ hy i
     rw [map_nsmul] at this
     rw [map_nsmul, smul_smul, pow_add, mul_right_comm, mul_comm _ d, hs, mul_comm l, mul_smul,
@@ -143,7 +143,7 @@ theorem exists_model_over_extension {ι : Type} [Fintype ι] {n l : ℕ} {W φ} 
       rw [QuotientAddGroup.eq_iff_sub_mem.2 hb]
       exact hΦ γ _ _ fun i => hS (b, i) (transfer15 le γ) fun x hx =>
         q x (Finset.mem_biUnion.2 ⟨_, Finset.mem_univ _, hx⟩)
-    · exact z.exists_model_with_given_periods.eventually_inertia_fixes_two_primary.imp fun m hm γ i => fx γ (hm _ i)
+    · exact z.proj_compat.eventually_inertia_fixes_two_primary.imp fun m hm γ i => fx γ (hm _ i)
   exact ⟨⟨θ, Φ, W, c, thetaData2, thetaRelation⟩, fun γ => ⟨fx γ, fun a => (t γ a).imp fun _ h => ⟨hΦ γ _ _ h, h⟩⟩⟩
 
 theorem fixes_prime_to_p_of_fixes_two_power (b : Abelian2.IsCompatibleTorsionModel A X π) (t : p ≠ 2)
@@ -153,27 +153,27 @@ theorem fixes_prime_to_p_of_fixes_two_power (b : Abelian2.IsCompatibleTorsionMod
       γ • P = P := by
   obtain ⟨W, φ, l, -, -, z, z₁, -⟩ :=
     Abelian2.exists_split_eightfold_period_family (n := Fin (8 * g)) b (Fintype.equivOfCardEq (by simp))
-  have hBase4 : ε (1 / 8) ^ 2 ^ 4 = 1 := e.injective (by
+  have hEpsPow : ε (1 / 8) ^ 2 ^ 4 = 1 := e.injective (by
     rw [map_pow, X.thetaRelation.ex, map_one, expPiI, ← Complex.exp_nat_mul, ← Complex.exp_two_pi_mul_I]
     congr 1
     push_cast
     ring)
-  obtain ⟨K₁, _, le₁, hζ, -, hFixOne⟩ := TorsionTower.exists_bounded_extension_root_of_unity (K := K) (by norm_num) hBase4
+  obtain ⟨K₁, _, le₁, hζ, -, hKOneSpec⟩ := TorsionTower.exists_bounded_extension_root_of_unity (K := K) (by norm_num) hEpsPow
   have fin := finite_geometric_torsion2 geometric_division_and_torsion A (by
     norm_num : 8 ≠ 0)
-  obtain ⟨K₂, _, le₂, -, hFixTwo⟩ := TorsionTower.exists_torsion_field_of_bounded_degree
+  obtain ⟨K₂, _, le₂, -, hKTwoSpec⟩ := TorsionTower.exists_torsion_field_of_bounded_degree
     ((DistribMulAction.toAddMonoidEnd (absoluteFixingGroup K) (AlgebraicPoints2 A)).comp (transfer15 le₁))
       fin le_rfl
     ((exists_finite_fixer_of_finite_set fin).imp fun S k γ => k (transfer15 le₁ γ))
   obtain ⟨Y, hY⟩ := exists_model_over_extension z (le₁.trans le₂) fun γ =>
-    z₁ _ ⟨(hFixTwo (transfer15 le₂ γ)).1 γ.2, γ.2 _ (le₂ hζ)⟩
+    z₁ _ ⟨(hKTwoSpec (transfer15 le₂ γ)).1 γ.2, γ.2 _ (le₂ hζ)⟩
   let E : PadicEmbeddingAbove (IndexSet.primeOfPadicEmbedding (ι.comp (algebraMap K RationalAlgebraicClosure))) :=
     ⟨p, ι, fun _ => Iff.rfl⟩
-  have h₁ := hFixOne γ (inertia_fixes_root_of_unity2 E (fun d =>
+  have h₁ := hKOneSpec γ (inertia_fixes_root_of_unity2 E (fun d =>
     t ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1
     (Nat.Prime.dvd_of_dvd_pow Fact.out (Int.natCast_dvd_natCast.1 ((E.factor_membership_iff_prime_dvd _).1 d))))) f
-      hBase4)
-  have h₂ := (hFixTwo ⟨γ.1, h₁⟩).2 (h γ f 3)
+      hEpsPow)
+  have h₂ := (hKTwoSpec ⟨γ.1, h₁⟩).2 (h γ f 3)
   have u (τ : absoluteFixingGroup K₂) (i : IsResiduePowerAction ι 1 τ.1) :=
     (hY τ).1 (h (transfer15 (le₁.trans le₂) τ) i)
   refine fixes_torsion_of_bounded_difference z.iso.ne fun N P n o => ?_
@@ -208,7 +208,7 @@ theorem fixes_prime_to_p_iff_four_and_theta (b : Abelian2.IsCompatibleTorsionMod
     obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective y
     refine sub_eq_zero.1 (eq_zero_of_coprime_nsmul_eq_zero ((pp.coprime_iff_not_dvd.2 (odd j)).pow_left s) ?_ ?_)
     · rw [smul_sub, ← map_nsmul, sub_eq_zero]
-      refine b.is_galois_of_algebraic_alg_closed τ (transfer15 b.le τ) rfl (p ^ s • a) (p ^ s • a) (h (transfer15 b.le τ) f
+      refine b.hCompat74 τ (transfer15 b.le τ) rfl (p ^ s • a) (p ^ s • a) (h (transfer15 b.le τ) f
         (m * 2 ^ j) _ (fun r => (pp.dvd_mul.1 r).elim q (odd j)) ?_)
       rw [← map_nsmul, smul_comm, mul_smul, ← mul_smul]
       exact hm _ ((QuotientAddGroup.eq_zero_iff (2 ^ j • a)).1 o)
@@ -234,7 +234,7 @@ theorem fixes_prime_to_p_iff_four_and_theta (b : Abelian2.IsCompatibleTorsionMod
   obtain ⟨a, rfl⟩ := b.hSurj28 P (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨N, N₀, o⟩)
   rw [← ha', ← map_sub, ← map_nsmul]
   exact hm _ (QuotientAddGroup.eq_iff_sub_mem.1
-    ((b.is_galois_of_algebraic_alg_closed ⟨_, mem⟩ (γ ^ k) rfl a a' ha'.symm).symm.trans
+    ((b.hCompat74 ⟨_, mem⟩ (γ ^ k) rfl a a' ha'.symm).symm.trans
     (fixes_prime_to_p_of_fixes_32 X t r₀ hEightDvd u (τ := ⟨_, mem⟩) f' (hS ⟨_, mem⟩ fun z hz => hk z (by
       simp [hz])) n a
       ((QuotientAddGroup.eq_zero_iff (N • a)).2 (b.ker.1 ((map_nsmul π N a).trans o))))))
@@ -273,7 +273,7 @@ theorem parity_bounds_iff_exists_padic_max {n g : ℕ} {y : BoundedCoordinatePai
     simp only [nsmul_eq_mul]
     push_cast
     exact ⟨fun h => by linarith, fun h => by linarith⟩
-  have controlled_approx_of_same_point (b b' : BoundedCoordinatePair (Fin g) 8) (t) :
+  have hShiftIff3 (b b' : BoundedCoordinatePair (Fin g) 8) (t) :
     integerRepresentatives b' = integerRepresentatives b + 2 • t ↔
     4 • (boundedToRealPair b' - boundedToRealPair b) = integerToRealPair t := by
     simp only [Prod.ext_iff, funext_iff]
@@ -281,12 +281,12 @@ theorem parity_bounds_iff_exists_padic_max {n g : ℕ} {y : BoundedCoordinatePai
   refine ⟨fun h p _ ι lt b => ?_, fun h a b p _ ι lt => ?_⟩
   · obtain ⟨a, ha⟩ := Finite.exists_max fun a => ‖ι (y a)‖
     obtain ⟨_, ⟨c, ⟨t, q⟩, rfl⟩, z, le⟩ := h a b p ι lt
-    exact ⟨c, ⟨t, (controlled_approx_of_same_point b c t).1 q⟩, z, fun a' => (ha a').trans le⟩
+    exact ⟨c, ⟨t, (hShiftIff3 b c t).1 q⟩, z, fun a' => (ha a').trans le⟩
   · obtain ⟨c, ⟨t, q⟩, z, le⟩ := h p ι lt b
-    exact ⟨_, ⟨c, ⟨t, (controlled_approx_of_same_point b c t).2 q⟩, rfl⟩, z, le a⟩
+    exact ⟨_, ⟨c, ⟨t, (hShiftIff3 b c t).2 q⟩, rfl⟩, z, le a⟩
 
 theorem theta_reduction_criterion : GoodReductionThetaCriterion := by
-  rintro K _ A e g F Ω k n y n₂ k₀ ⟨s, N, N₀, low, up⟩ ⟨κ, kappa, hy⟩
+  rintro K _ A e g F Ω k n y n₂ k₀ ⟨s, N, N₀, low, up⟩ ⟨κ, hKappa, hy⟩
   rw [parity_bounds_iff_exists_padic_max]
   obtain ⟨ε, hε⟩ := oddChar.exists_algebraic_exp_pi_i_lift e
   obtain ⟨P, hP⟩ := s.exists_period_map_equiv
@@ -311,7 +311,7 @@ theorem theta_reduction_criterion : GoodReductionThetaCriterion := by
   have value (c) : κ * e (y c) = X.c * e (X.θ (boundedToRationalPair c)) :=
     (congrFun hy c).symm.trans (point c ▸ X.thetaRelation.hFourier (boundedToRationalPair c) :)
   have c₀ : X.c ≠ 0 := (exists_nonzero_half_theta_translate X.thetaRelation 0).elim fun _ => left_ne_zero_of_mul
-  have controlled_approx_of_same_point (c c' : BoundedCoordinatePair (Fin g) 8) :
+  have hShiftIff3 (c c' : BoundedCoordinatePair (Fin g) 8) :
     4 • (boundedToRationalPair c' - boundedToRationalPair c) ∈ integerLattice2 _ ↔ ∃ l,
     4 • (boundedToRealPair c' - boundedToRealPair c) = integerToRealPair l := by
     rw [mem_lattice_iff_real_int_pair,
@@ -326,7 +326,7 @@ theorem theta_reduction_criterion : GoodReductionThetaCriterion := by
         h.2 _ ⟨p, ι, E.above⟩ lt γ ⟨⟨p, ι, E.above⟩, f⟩ m R fun d =>
           o (Int.natCast_dvd_natCast.1 ((E.factor_membership_iff_prime_dvd _).1 d))
     exact ⟨fun p _ ι lt c => ((key p ι lt).2 c).imp fun c' q =>
-      ⟨(controlled_approx_of_same_point c c').1 q.1, padic_max_of_proportional ι c₀
+      ⟨(hShiftIff3 c c').1 q.1, padic_max_of_proportional ι c₀
       (fun a => (value a).symm) q.2⟩, fun w E γ R lt f => (key E.p E.e lt).1 γ f R⟩
   let D : PadicEmbeddingAbove w := ⟨E'.p, E'.e, E'.above⟩
   have eq : E'.p = E.p :=
@@ -336,7 +336,7 @@ theorem theta_reduction_criterion : GoodReductionThetaCriterion := by
   exact (fixes_prime_to_p_iff_four_and_theta (ι := E'.e) b (by omega) (by
     decide) dvd_rfl).2 ⟨fun γ f R => h.2 w E' γ R lt f, fun c =>
     (h.1 _ E'.e lt c).imp fun c' q =>
-      ⟨(controlled_approx_of_same_point c c').2 q.1, padic_max_of_proportional _ kappa value q.2⟩⟩ γ f m R
+      ⟨(hShiftIff3 c c').2 q.1, padic_max_of_proportional _ hKappa value q.2⟩⟩ γ f m R
       fun d => o ((D.factor_membership_iff_prime_dvd _).2 (Int.natCast_dvd_natCast.2 d))
 
 end Reduction24

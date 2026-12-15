@@ -61,12 +61,12 @@ private theorem type_III_index_case (hW : HasCoefficientOrders2 W 1 1 1 1 1)
 
 private theorem type_IV_index_case (hW : HasCoefficientOrders2 W 1 1 1 1 1)
     (h : IsTateForm2 W .importedTypeIV) : IsPairedCosetCriterion W Set.univ := by
-  obtain ⟨-, h₆, h₈, hB6_2⟩ := h
+  obtain ⟨-, h₆, h₈, hNotDvd37⟩ := h
   have h₄ : (p : ℤ_[p]) ^ 2 ∣ W.a₄ := sq_dvd_of_cube_dvd_sq (by simpa using hW.2.2.2.1)
     (by simpa using dvd_sub (b8_add_a4_sq_cube_dvd hW h₆) h₈)
   obtain ⟨⟨a₁, h₁⟩, ⟨a₂, h₂⟩, ⟨a₃, h₃⟩, -, -⟩ := hW
   obtain ⟨a₄, h₄⟩ := h₄
-  refine ⟨1, fun x y ⟨he, hx, hy⟩ _ ↦ ⟨by simpa using hx, fun hF ↦ hB6_2 ?_⟩⟩
+  refine ⟨1, fun x y ⟨he, hx, hy⟩ _ ↦ ⟨by simpa using hx, fun hF ↦ hNotDvd37 ?_⟩⟩
   obtain ⟨x, rfl⟩ := hx
   obtain ⟨y, rfl⟩ := hy
   obtain ⟨F, hF⟩ := hF

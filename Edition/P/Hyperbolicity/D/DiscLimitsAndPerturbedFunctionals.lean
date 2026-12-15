@@ -86,7 +86,7 @@ theorem disc_limit_and_frequent_upper_bound (hG : GramExistenceAndDeterminantCha
     refine ⟨hgm, ?_⟩
     rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall hgNonneg)]
     exact (hFatou.trans hLiminfLe).trans_lt ENNReal.ofReal_lt_top
-  have hBounded5 : C.IsAdmissibleDisc x Y := ⟨⟨hY, hMemPeriod2⟩, ⟨1, by rw [one_smul, hYZeroEq]⟩, hgi⟩
+  have hYMem : C.IsAdmissibleDisc x Y := ⟨⟨hY, hMemPeriod2⟩, ⟨1, by rw [one_smul, hYZeroEq]⟩, hgi⟩
   have hEnergyEqIntegral : ENNReal.ofReal (diskEnergy Y) = ∫⁻ z, ENNReal.ofReal (g z) ∂μ :=
     ofReal_integral_eq_lintegral_ofReal hgi (Eventually.of_forall hgNonneg)
   have hXEnergyNonneg : ∀ k, 0 ≤ diskEnergy (X k) := fun k => integral_nonneg (hfNonneg k)
@@ -123,14 +123,14 @@ theorem disc_limit_and_frequent_upper_bound (hG : GramExistenceAndDeterminantCha
     have hEventuallyGt := hlim.eventually (Ioi_mem_nhds (by linarith : C.weightedGreenEnergy δ φ (fun z => Y (r * z)) - t / 4 <
       C.weightedGreenEnergy δ φ (fun z => Y (r * z))))
     filter_upwards [hEventuallyGt] with k hk
-    have hYAbsBound := abs_le.mp (hb x Y hBounded5 r hr1).2.2
+    have hYAbsBound := abs_le.mp (hb x Y hYMem r hr1).2.2
     have hXkAbsBound := abs_le.mp (hb x (X k) (hX k) r hr1).2.2
     rw [hNegLogR] at hYAbsBound hXkAbsBound
     have h1 : b * diskEnergy Y * s ≤ |b| * diskEnergy Y * s := mul_le_abs_mul_of_nonneg hYEnergyNonneg le_rfl hs0.le
     have h2 : b * diskEnergy (X k) * s ≤ |b| * |L| * s := mul_le_abs_mul_of_nonneg (hXEnergyNonneg k) ((hNormLe43 k).trans (le_abs_self L)) hs0.le
     have h3 : K * s = |b| * |L| * s + |b| * diskEnergy Y * s := by rw [hK]; ring
     linarith [hYAbsBound.1, hYAbsBound.2, hXkAbsBound.1, hXkAbsBound.2]
-  refine ⟨hBounded5, fun θ hθ => ?_⟩
+  refine ⟨hYMem, fun θ hθ => ?_⟩
   have h1 := hMassTendsto.eventually (Iio_mem_nhds (by linarith : projectiveMetricSq (Y 0) (deriv Y 0) <
     projectiveMetricSq (Y 0) (deriv Y 0) + θ / 3))
   have h2 := hGreenEnergyUpper (θ / 3) (by positivity)

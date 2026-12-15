@@ -32,14 +32,14 @@ theorem iterate_mul_leibniz {R : Type*} [CommRing R] (d : R → R) (hAddRelation
     d^[n] (x * y) = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, n.choose ij.1 • (d^[ij.1] x * d^[ij.2] y) := by
   have hsum : ∀ (s : Finset (ℕ × ℕ)) (F : ℕ × ℕ → R), d (∑ i ∈ s, F i) = ∑ i ∈ s, d (F i) :=
     fun s F => map_sum (AddMonoidHom.mk' d hAddRelation) F s
-  have hSmulCompat : ∀ (k : ℕ) (z : R), d (k • z) = k • d z := fun k z => map_nsmul (AddMonoidHom.mk' d hAddRelation) k z
+  have hMapNsmul : ∀ (k : ℕ) (z : R), d (k • z) = k • d z := fun k z => map_nsmul (AddMonoidHom.mk' d hAddRelation) k z
   have hs : ∀ (k : ℕ) (z : R), d (d^[k] z) = d^[k + 1] z := fun k z => (iterate_succ_apply_outer d k z).symm
   induction n with
   | zero => simp
   | succ n ih =>
     have key := Finset.sum_antidiagonal_choose_succ_nsmul (M := R) (fun i j => d^[i] x * d^[j] y) n
     rw [key, iterate_succ_apply_outer, ih, hsum]
-    simp only [hSmulCompat, hmul, smul_add, Finset.sum_add_distrib, hs]
+    simp only [hMapNsmul, hmul, smul_add, Finset.sum_add_distrib, hs]
     refine (add_comm _ _).trans ?_
     congr 1
     exact Finset.sum_congr rfl fun ij hij => by
@@ -52,9 +52,9 @@ theorem prime_iterate_leibniz {R : Type*} [CommRing R] (d : R → R) (hAddRelati
   rw [iterate_mul_leibniz d hAddRelation hmul, Finset.sum_eq_add_of_mem (p, 0) (0, p) (by simp) (by simp)
     (by simp [hp.ne_zero])]
   · simp
-  · rintro ⟨i, j⟩ hij hNonzero
+  · rintro ⟨i, j⟩ hij hPairCondition
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
-    simp only [ne_eq, Prod.mk.injEq] at hNonzero
+    simp only [ne_eq, Prod.mk.injEq] at hPairCondition
     exact hc i (by omega) (by omega) _
 
 section
@@ -67,8 +67,7 @@ theorem coefficient_partial_coeff (f : AuxiliaryPolynomial2 p) (n : ℕ) : (coef
   simp only [Polynomial.coeff_monomial, Finset.sum_ite_eq', Polynomial.mem_support_iff, ne_eq, ite_not]
   split_ifs with h <;> first | rfl | simp [h] | simp_all
 
-theorem coefficient_partial_add (f g : AuxiliaryPolynomial2 p) : coefficientPartial p (f + g) =
-    coefficientPartial p f + coefficientPartial p g := by
+theorem coefficient_partial_add (f g : AuxiliaryPolynomial2 p) : coefficientPartial p (f + g) = coefficientPartial p f + coefficientPartial p g := by
   ext n
   simp only [coefficient_partial_coeff, Polynomial.coeff_add, map_add]
 
@@ -94,21 +93,18 @@ theorem coefficient_partial_X : coefficientPartial p (Polynomial.X : AuxiliaryPo
 theorem twisted_derivative_eq (f : AuxiliaryPolynomial2 p) : twistedDerivative p b f =
     coefficientPartial p f - Polynomial.C (C (b : ResidueFieldClosure p) * X 1 ^ p * X 0 ^ (p - 1)) * Polynomial.derivative f := rfl
 
-theorem twisted_derivative_add (f g : AuxiliaryPolynomial2 p) : twistedDerivative p b (f + g) =
-    twistedDerivative p b f + twistedDerivative p b g := by
+theorem twisted_derivative_add (f g : AuxiliaryPolynomial2 p) : twistedDerivative p b (f + g) = twistedDerivative p b f + twistedDerivative p b g := by
   rw [twisted_derivative_eq, twisted_derivative_eq, twisted_derivative_eq, coefficient_partial_add, Polynomial.derivative_add]
   ring
 
-theorem twisted_derivative_mul2 (f g : AuxiliaryPolynomial2 p) : twistedDerivative p b (f * g) =
-    twistedDerivative p b f * g + f * twistedDerivative p b g := by
+theorem twisted_derivative_mul2 (f g : AuxiliaryPolynomial2 p) : twistedDerivative p b (f * g) = twistedDerivative p b f * g + f * twistedDerivative p b g := by
   rw [twisted_derivative_eq, twisted_derivative_eq, twisted_derivative_eq, coefficient_partial_mul, Polynomial.derivative_mul]
   ring
 
 theorem twisted_derivative_const (q : BivariatePolynomial p) : twistedDerivative p b (Polynomial.C q) = Polynomial.C (pderiv 0 q) := by
   rw [twisted_derivative_eq, coefficient_partial_C, Polynomial.derivative_C, mul_zero, sub_zero]
 
-theorem twisted_derivative_X : twistedDerivative p b Polynomial.X = -Polynomial.C (C (b : ResidueFieldClosure p) *
-    X 1 ^ p * X 0 ^ (p - 1)) := by
+theorem twisted_derivative_X : twistedDerivative p b Polynomial.X = -Polynomial.C (C (b : ResidueFieldClosure p) * X 1 ^ p * X 0 ^ (p - 1)) := by
   rw [twisted_derivative_eq, coefficient_partial_X, Polynomial.derivative_X, mul_one, zero_sub]
 
 theorem iterate_twisted_derivative_C (n : ℕ) (q : BivariatePolynomial p) :
@@ -127,13 +123,11 @@ theorem iterate_pderiv_mul_of_left_zero (c q : BivariatePolynomial p) (hc : pder
     rw [iterate_succ_apply_outer, ih, Derivation.leibniz, hc, smul_zero, add_zero, smul_eq_mul,
       iterate_succ_apply_outer]
 
-theorem pderiv_X_zero_pow_succ (m : ℕ) : pderiv 0 (X 0 ^ (m + 1) : BivariatePolynomial p) =
-    ((m : BivariatePolynomial p) + 1) * X 0 ^ m := by
+theorem pderiv_X_zero_pow_succ (m : ℕ) : pderiv 0 (X 0 ^ (m + 1) : BivariatePolynomial p) = ((m : BivariatePolynomial p) + 1) * X 0 ^ m := by
   simp [Derivation.leibniz_pow, pderiv_X_self, nsmul_eq_mul]
 
 theorem iterate_pderiv_X_pow_eq_factorial (m : ℕ) :
-    (⇑(pderiv 0 : Derivation (ResidueFieldClosure p) (BivariatePolynomial p) (BivariatePolynomial p)))^[m] (X 0 ^ m) =
-        (m.factorial : BivariatePolynomial p) := by
+    (⇑(pderiv 0 : Derivation (ResidueFieldClosure p) (BivariatePolynomial p) (BivariatePolynomial p)))^[m] (X 0 ^ m) = (m.factorial : BivariatePolynomial p) := by
   induction m with
   | zero => simp
   | succ m ih =>
@@ -151,8 +145,7 @@ theorem pderiv_pderiv_X_eq_zero (i : Fin 2) : pderiv 0 (pderiv 0 (X i : Bivariat
 theorem prime_iterate_of_second_pderiv_zero (q : BivariatePolynomial p) (hq : pderiv 0 (pderiv 0 q) = 0) :
     (⇑(pderiv 0 : Derivation (ResidueFieldClosure p) (BivariatePolynomial p) (BivariatePolynomial p)))^[p] q = 0 := by
   have hp := (Fact.out : p.Prime).two_le
-  have h : ∀ n, (⇑(pderiv 0 : Derivation (ResidueFieldClosure p) (BivariatePolynomial p) (BivariatePolynomial p)))^[n +
-      1 + 1] q = 0 := fun n => by
+  have h : ∀ n, (⇑(pderiv 0 : Derivation (ResidueFieldClosure p) (BivariatePolynomial p) (BivariatePolynomial p)))^[n + 1 + 1] q = 0 := fun n => by
     rw [iterate_succ_apply_inner, iterate_succ_apply_inner, hq]
     exact Function.iterate_fixed (map_zero _) n
   have h2 := h (p - 2)
@@ -177,14 +170,12 @@ theorem prime_iterate_twisted_add (x y : AuxiliaryPolynomial2 p) :
 
 theorem prime_iterate_twisted_mul (x y : AuxiliaryPolynomial2 p) :
     (twistedDerivative p b)^[p] (x * y) = (twistedDerivative p b)^[p] x * y + x * (twistedDerivative p b)^[p] y :=
-  prime_iterate_leibniz (twistedDerivative p b) (twisted_derivative_add p b) (twisted_derivative_mul2 p b) p Fact.out
-      (prime_choose_smul_eq_zero p) x y
+  prime_iterate_leibniz (twistedDerivative p b) (twisted_derivative_add p b) (twisted_derivative_mul2 p b) p Fact.out (prime_choose_smul_eq_zero p) x y
 
 theorem prime_iterate_twisted_C (q : BivariatePolynomial p) : (twistedDerivative p b)^[p] (Polynomial.C q) = 0 := by
   induction q using MvPolynomial.induction_on
   next a => rw [iterate_twisted_derivative_C, prime_iterate_of_second_pderiv_zero p _ (by simp), map_zero]
-  next hFirstProduct hSecondProduct h1 h2 => rw [map_add Polynomial.C hFirstProduct hSecondProduct,
-      prime_iterate_twisted_add, h1, h2, add_zero]
+  next hFirstProduct hSecondProduct h1 h2 => rw [map_add Polynomial.C hFirstProduct hSecondProduct, prime_iterate_twisted_add, h1, h2, add_zero]
   next q i h =>
     rw [map_mul Polynomial.C q (X i), prime_iterate_twisted_mul, h, iterate_twisted_derivative_C,
       prime_iterate_of_second_pderiv_zero p _ (pderiv_pderiv_X_eq_zero p i), map_zero, zero_mul, mul_zero, add_zero]
@@ -215,8 +206,7 @@ theorem twisted_derivative_prime_iterate : TwistedDerivativePrimeIterate := by
   induction f using Polynomial.induction_on'
   next g h hg hh => rw [TwistedDerivativePrimeIterate.prime_iterate_twisted_add, hg, hh, Polynomial.derivative_add, mul_add]
   next n a =>
-    rw [← Polynomial.C_mul_X_pow_eq_monomial, TwistedDerivativePrimeIterate.prime_iterate_twisted_mul,
-        TwistedDerivativePrimeIterate.prime_iterate_twisted_C,
+    rw [← Polynomial.C_mul_X_pow_eq_monomial, TwistedDerivativePrimeIterate.prime_iterate_twisted_mul, TwistedDerivativePrimeIterate.prime_iterate_twisted_C,
       TwistedDerivativePrimeIterate.prime_iterate_twisted_X_pow, Polynomial.derivative_C_mul]
     ring
 

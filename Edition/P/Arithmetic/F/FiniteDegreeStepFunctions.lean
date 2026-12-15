@@ -61,7 +61,7 @@ theorem firstMoment_steps_assembly (hA : ∀ p q : NormalizedPlace L t → Prop,
   classical
   obtain ⟨hsurj, hiff, -⟩ := hπ
   choose σ hσ using hsurj
-  have hGrowthLe3 : ∀ b, NormalizedPlace.MutuallyComparable N (σ (π b)) b := fun b => (hiff _ _).mp (hσ (π b))
+  have hSigmaPi : ∀ b, NormalizedPlace.MutuallyComparable N (σ (π b)) b := fun b => (hiff _ _).mp (hσ (π b))
   let ι : Place5 L N.1 → NormalizedPlace L t → ℝ := fun P b => if NormalizedPlace.MutuallyComparable N (σ P) b then (σ P).positiveOrderInf N else 0
   have hι : ∀ P, IsAdmissiblePlaceFunction (ι P) := fun P => hasFiniteDegreeSteps_indicator hO N (σ P)
   have heq : (fun b => ψ (π b) * b.positiveOrderInf N) = ∑ P ∈ ψ.support, ψ P • ι P := by
@@ -69,7 +69,7 @@ theorem firstMoment_steps_assembly (hA : ∀ p q : NormalizedPlace L t → Prop,
     rw [Finset.sum_apply]
     by_cases hb : π b ∈ ψ.support
     · rw [Finset.sum_eq_single (π b)]
-      · simp [ι, hGrowthLe3 b, scaleParameter_eq_of_comparable3 N (hGrowthLe3 b)]
+      · simp [ι, hSigmaPi b, scaleParameter_eq_of_comparable3 N (hSigmaPi b)]
       · intro P _ hP
         have hn : ¬NormalizedPlace.MutuallyComparable N (σ P) b := fun hs => hP (by rw [← (hiff _ _).mpr hs, hσ P])
         simp [ι, hn]

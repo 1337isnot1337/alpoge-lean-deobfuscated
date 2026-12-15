@@ -22,12 +22,12 @@ private theorem isReduced_ker_subscheme_sections {W X : AlgebraicGeometry.Scheme
     _root_.IsReduced ↥((AlgebraicGeometry.Scheme.Hom.ker f).subscheme.presheaf.obj
       (Opposite.op ((TopologicalSpace.Opens.map
         (AlgebraicGeometry.Scheme.Hom.ker f).subschemeι.base).obj U.1))) := by
-  have auxiliaryBlockCompatibility : (AlgebraicGeometry.Scheme.Hom.ker f).ideal U
+  have hKerIdealEq : (AlgebraicGeometry.Scheme.Hom.ker f).ideal U
       = RingHom.ker (AlgebraicGeometry.Scheme.Hom.app f U.1).hom := by
     simp
   have hq : _root_.IsReduced (↥(X.presheaf.obj (Opposite.op U.1)) ⧸
       (AlgebraicGeometry.Scheme.Hom.ker f).ideal U) := by
-    rw [auxiliaryBlockCompatibility]
+    rw [hKerIdealEq]
     exact isReduced_of_injective (RingHom.kerLift (AlgebraicGeometry.Scheme.Hom.app f U.1).hom)
       (RingHom.kerLift_injective _)
   have hq' : _root_.IsReduced ↥(CommRingCat.of (↥(X.presheaf.obj (Opposite.op U.1)) ⧸
@@ -46,13 +46,13 @@ private theorem isReduced_ker_subscheme_stalk {W X : AlgebraicGeometry.Scheme} (
       (AlgebraicGeometry.Scheme.Hom.ker f).subschemeι.base y ∈ U :=
     ⟨(X.affineCover.f (X.affineCover.idx _)).opensRange,
       AlgebraicGeometry.isAffineOpen_opensRange _, X.affineCover.covers _⟩
-  have hAffineOpen : AlgebraicGeometry.IsAffineOpen ((TopologicalSpace.Opens.map
+  have hAffinePreimage : AlgebraicGeometry.IsAffineOpen ((TopologicalSpace.Opens.map
       (AlgebraicGeometry.Scheme.Hom.ker f).subschemeι.base).obj U) :=
     hU.preimage (AlgebraicGeometry.Scheme.Hom.ker f).subschemeι
   have hyV : y ∈ (TopologicalSpace.Opens.map
       (AlgebraicGeometry.Scheme.Hom.ker f).subschemeι.base).obj U := hyU
   have hReduced24 := isReduced_ker_subscheme_sections f ⟨U, hU⟩
-  exact isReduced_stalk_of_affine_sections hAffineOpen hReduced24 ⟨y, hyV⟩
+  exact isReduced_stalk_of_affine_sections hAffinePreimage hReduced24 ⟨y, hyV⟩
 
 theorem isReduced_ker_subscheme {W X : AlgebraicGeometry.Scheme}
     (f : W ⟶ X) [AlgebraicGeometry.IsReduced W] [AlgebraicGeometry.QuasiCompact f] :

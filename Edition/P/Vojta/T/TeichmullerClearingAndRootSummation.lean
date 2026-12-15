@@ -207,7 +207,7 @@ theorem clearInverseWeight_holds : TeichmullerInverseWeightClearing := by
     field_simp
   rw [AlgHom.toLinearMap_apply, ← Q.support_sum_monomial_coeff, map_sum, Finset.mul_sum]
   refine Submodule.sum_mem _ fun a ha => ?_
-  have hdeg : indexWeight p 1 a ≤ k := (mem_weightAtMost_iff.1 hQ) a ha
+  have hIndexWeightLe : indexWeight p 1 a ≤ k := (mem_weightAtMost_iff.1 hQ) a ha
   rw [show monomial a (Q.coeff a) = Q.coeff a • monomial a
       (1 : K) by rw [smul_monomial, smul_eq_mul, mul_one],
     map_smul, mul_smul_comm]
@@ -226,13 +226,13 @@ theorem clearInverseWeight_holds : TeichmullerInverseWeightClearing := by
       v ^ (k * p ^ (n - 1) - m) * ev K _ x (monomial b 1) by
     conv_lhs => rw [← Nat.sub_add_cancel hm, pow_add]
     rw [mul_assoc, ← mul_assoc (v ^ m), ← mul_pow, hvu, one_pow, one_mul]]
-  have hMon : monomial b (1 : K) ∈ weightAtMost p (fun _ : η => n) K 1 (indexWeight p 1 b) :=
+  have hMonoMem : monomial b (1 : K) ∈ weightAtMost p (fun _ : η => n) K 1 (indexWeight p 1 b) :=
       mem_weightAtMost_iff.2 fun a' ha' => by
     rw [Finset.mem_singleton.1 (support_monomial_subset ha')]
   refine Submodule.mem_map.2 ⟨P ^ (k * p ^ (n - 1) - m) * monomial b 1,
       mem_weightAtMost_iff.2 fun a' ha' => ?_, by
     rw [AlgHom.toLinearMap_apply, map_mul, map_pow, hMapPEq]⟩
-  refine (mem_weightAtMost_iff.1 (mul_mem_weightAtMost (pow_mem_weight_le hP (k * p ^ (n - 1) - m)) hMon) a' ha').trans ?_
+  refine (mem_weightAtMost_iff.1 (mul_mem_weightAtMost (pow_mem_weight_le hP (k * p ^ (n - 1) - m)) hMonoMem) a' ha').trans ?_
   have e1 : (c : ℝ) * (p : ℝ) ^ (0 + 1) / p ^ n = c * ((p : ℝ) / p ^ n) := by
     rw [zero_add, pow_one, mul_div_assoc]
   have e2 : (((k * p ^ (n - 1) : ℕ) : ℝ) - m) * (c * ((p : ℝ) / p ^ n)) =
@@ -273,7 +273,7 @@ theorem eval_mem_of_filtered_coeffs {K R σ : Type} [Field K] [CommRing R] [Alge
       have e : ((k + 1 : ℕ) : ℝ) * w v = k * w v + w v := by push_cast; ring
       rw [pow_succ, e]
       exact hmul _ _ _ _ ih (hf v)
-  have hMon : ∀ m : σ →₀ ℕ, m.prod (fun v k => f v ^ k) ∈ F (Finsupp.weight w m) := by
+  have hMonoMem : ∀ m : σ →₀ ℕ, m.prod (fun v k => f v ^ k) ∈ F (Finsupp.weight w m) := by
     intro m
     refine Finsupp.induction m ?_ ?_
     · simpa using h1
@@ -286,7 +286,7 @@ theorem eval_mem_of_filtered_coeffs {K R σ : Type} [Field K] [CommRing R] [Alge
   rw [Q.as_sum, map_sum]
   refine Submodule.sum_mem _ fun m hm => ?_
   rw [MvPolynomial.aeval_monomial, ← Algebra.smul_def]
-  exact Submodule.smul_mem _ _ (hF (hQ m hm) (hMon m))
+  exact Submodule.smul_mem _ _ (hF (hQ m hm) (hMonoMem m))
 
 section
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ} {η S : Type} [CommRing S] [Algebra K S]

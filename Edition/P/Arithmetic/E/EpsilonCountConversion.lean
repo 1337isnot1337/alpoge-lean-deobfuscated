@@ -26,14 +26,14 @@ end EpsilonCountBound
 open EpsilonCountBound in
 theorem epsilon_count_bound_holds : EpsilonCountBound := by
   intro K hK ε hε N hN s c
-  have hNBound : 0 < N := hN
-  have hCount := hK ⌈1 / ε⌉₊ N hNBound s c
+  have hNPos : 0 < N := hN
+  have hKBound := hK ⌈1 / ε⌉₊ N hNPos s c
     ((Fintype.piFinset fun _ : Fin 4 => Finset.Icc (N : ℤ) (2 * N)).filter
       fun x => ∑ i, x i = s ∧ ∑ i, x i ^ 3 = c) (by
     intro x hx
     rw [Finset.mem_filter, Fintype.mem_piFinset] at hx
     exact ⟨fun i => Finset.mem_Icc.mp (hx.1 i), hx.2⟩)
-  refine hCount.trans ?_
+  refine hKBound.trans ?_
   apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
   exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hN) (inv_ceil_succ_le hε)
 

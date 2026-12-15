@@ -24,8 +24,8 @@ theorem exists_bounded3 {σ : Type} (p : MvPolynomial σ ℤ) : ∃ g, Bounded2 
 
 theorem quot_of_size_mono {τ K : Type} [CommRing K] {w : τ → K} {x : K} {g g' : ℕ} (h : g ≤ g')
     (hx : QuotOfSize2 g w x) : QuotOfSize2 g' w x := by
-  obtain ⟨a, b, ha, hb, hNonzero, heq⟩ := hx
-  exact ⟨a, b, bounded_mono157 h ha, bounded_mono157 h hb, hNonzero, heq⟩
+  obtain ⟨a, b, ha, hb, hNe, heq⟩ := hx
+  exact ⟨a, b, bounded_mono157 h ha, bounded_mono157 h hb, hNe, heq⟩
 
 theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ} (h : g ≤ g')
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by

@@ -51,8 +51,8 @@ theorem transfer_row_bounds (h : 𝒢.canTransfer n M ξ f (Fin.elim0 : Fin 0 �
   · obtain ⟨C', hC'⟩ := (h2 q hq hnq hw hwq).1 (fun l => (ha l).symm ▸ ha' l)
     simpa [hb] using hC' l
   · obtain ⟨C', hC'⟩ := (h2 q hq hnq hw hwq).2 ρ hρ (fun l => by
-      obtain ⟨e, he1, hESq⟩ := he l
-      exact ⟨e, by rw [hy]; exact he1, by rw [ha]; exact hESq⟩)
+      obtain ⟨e, he1, heEq⟩ := he l
+      exact ⟨e, by rw [hy]; exact he1, by rw [ha]; exact heEq⟩)
     simpa [hb] using hC' l
 end
 
@@ -102,33 +102,33 @@ end RowDenominatorAssembly
 
 open RowDenominatorAssembly in
 theorem row_denominator_bound : RowDenominatorAssembly := by
-  intro hP hL hB F _ _ 𝒢 ι μ β _ _ n M s Λ ξ f u y U C hM hLift2 hy hrows hball
+  intro hP hL hB F _ _ 𝒢 ι μ β _ _ n M s Λ ξ f u y U C hM hCMem hy hrows hball
   classical
-  obtain ⟨hMapPow, width3, hBranchBound, -⟩ := hP F
+  obtain ⟨hPBase, hPNorm, hPSpec, -⟩ := hP F
   have hy' : ∀ l, 𝒢.z.val (f l) = y l := fun l => (hy l).2
   have hB' := (hB μ y fun l => (hy l).1).2
   have hM1 : 1 ≤ M := by omega
-  have hSqLe9 : M ^ 2 ≤ 2 ^ (2 * Nat.log 2 M + 3 - 1) := sq_le_two_pow_twice_log_add_two M
-  have hPowEight := twice_nat_log_add_three_le_eight_mul_log hM
-  have hkBound5 : 1 ≤ 2 * Nat.log 2 M + 3 := by omega
-  generalize 2 * Nat.log 2 M + 3 = k at hSqLe9 hPowEight hkBound5 ⊢
+  have hSqLePow : M ^ 2 ≤ 2 ^ (2 * Nat.log 2 M + 3 - 1) := sq_le_two_pow_twice_log_add_two M
+  have hMLog := twice_nat_log_add_three_le_eight_mul_log hM
+  have hOneLeK : 1 ≤ 2 * Nat.log 2 M + 3 := by omega
+  generalize 2 * Nat.log 2 M + 3 = k at hSqLePow hMLog hOneLeK ⊢
   refine ⟨n.factorial ^ k, by positivity, ?_, ?_, ?_⟩
   ·
-    have hLogM2 : 0 ≤ Real.log M := Real.log_nonneg (by exact_mod_cast hM1)
+    have hLogMNonneg : 0 ≤ Real.log M := Real.log_nonneg (by exact_mod_cast hM1)
     have hf := log_factorial_le_sq n
-    have hfNeZero2 : 0 ≤ Real.log (n.factorial : ℝ) := Real.log_nonneg (by exact_mod_cast n.factorial_pos)
+    have hLogFactNonneg : 0 ≤ Real.log (n.factorial : ℝ) := Real.log_nonneg (by exact_mod_cast n.factorial_pos)
     have hd : 0 ≤ 4 * (n : ℝ) ^ 2 * (Module.finrank ℚ F) * Real.log M := by positivity
     push_cast
     rw [Real.log_pow]
-    calc (k : ℝ) * Real.log n.factorial ≤ (8 * Real.log M) * n ^ 2 := mul_le_mul hPowEight hf hfNeZero2 (by positivity)
+    calc (k : ℝ) * Real.log n.factorial ≤ (8 * Real.log M) * n ^ 2 := mul_le_mul hMLog hf hLogFactNonneg (by positivity)
       _ ≤ 4 * n ^ 2 * (Module.finrank ℚ F + 2) * Real.log M := by nlinarith
   ·
     intro w a l
-    obtain ⟨r, hr1, hR5⟩ := exists_rat_btwn (Real.exp_lt_exp.2 (by linarith : -Λ - 1 < -Λ))
+    obtain ⟨r, hr1, hrLt⟩ := exists_rat_btwn (Real.exp_lt_exp.2 (by linarith : -Λ - 1 < -Λ))
     have hr0 : (0 : ℝ) < r := (Real.exp_pos _).trans hr1
     have hwr : ∀ t : ℚ, w (t : F) = |(t : ℝ)| := fun t => by
       rw [InfinitePlace.map_ratCast, ← Rat.norm_cast_real, Real.norm_eq_abs]
-    obtain ⟨h1, -⟩ := transfer_row_bounds hLift2 hy' hrows w.1 (r • C a)
+    obtain ⟨h1, -⟩ := transfer_row_bounds hCMem hy' hrows w.1 (r • C a)
     have key := h1 0 (fun j hj => by
         change 1 ≤ w (j : F) * (j : ℝ) ^ 0
         rw [InfinitePlace.map_natCast, pow_zero, mul_one]
@@ -138,7 +138,7 @@ theorem row_denominator_bound : RowDenominatorAssembly := by
         rw [hwr, smul_vecMul, ← mul_apply_eq_vecMul, Pi.smul_apply, smul_eq_mul, mul_div_assoc, Rat.cast_mul,
           abs_mul, abs_of_pos hr0]
         calc (r : ℝ) * |((((C * U) a l' / y l') : ℚ) : ℝ)| ≤ Real.exp (-Λ) * Real.exp Λ :=
-              mul_le_mul hR5.le hb (abs_nonneg _) (Real.exp_pos _).le
+              mul_le_mul hrLt.le hb (abs_nonneg _) (Real.exp_pos _).le
           _ = 1 := by rw [← Real.exp_add]; simp) l
     have e1 : ((Rat.cast ∘ (r • C a)) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l / 𝒢.z.val (ξ l) =
         (r : F) * (((Rat.cast ∘ C a) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l / 𝒢.z.val (ξ l)) := by
@@ -156,28 +156,28 @@ theorem row_denominator_bound : RowDenominatorAssembly := by
     nlinarith [Real.exp_pos (Λ + 1)]
   ·
     intro w
-    obtain ⟨hm, hw, -⟩ := hBranchBound w
-    generalize hMapPow w = Q at hw
-    generalize width3 w = m at hm hw
+    obtain ⟨hm, hw, -⟩ := hPSpec w
+    generalize hPBase w = Q at hw
+    generalize hPNorm w = m at hm hw
     have : Fact (Q : ℕ).Prime := ⟨Q.2⟩
-    have hTwoLe7 : (2 : ℝ) ≤ (Q : ℕ) := by exact_mod_cast Q.2.two_le
-    have hEstimate20 : ∀ j : ℕ, w (j : F) = ((padicNorm Q j : ℚ) : ℝ) ^ m := fun j => by
+    have hTwoLeQ : (2 : ℝ) ≤ (Q : ℕ) := by exact_mod_cast Q.2.two_le
+    have hWNat : ∀ j : ℕ, w (j : F) = ((padicNorm Q j : ℚ) : ℝ) ^ m := fun j => by
       have := hw j; rwa [Rat.cast_natCast] at this
     have hwq : w ((Q : ℕ) : F) = (((Q : ℕ) : ℝ)⁻¹) ^ m := by
-      rw [hEstimate20, padicNorm.padicNorm_p_of_prime]; push_cast; rfl
+      rw [hWNat, padicNorm.padicNorm_p_of_prime]; push_cast; rfl
     have hWQLtOne : w ((Q : ℕ) : F) < 1 := by
       rw [hwq]; exact pow_lt_one₀ (by positivity) (inv_lt_one_of_one_lt₀ (by linarith)) (by omega)
     have hW : w ((Q : ℕ) : F) * 2 ^ m ≤ 1 := by
       rw [hwq, ← mul_pow]
       exact pow_le_one₀ (by positivity) (by rw [inv_mul_le_iff₀ (by positivity)]; linarith)
-    have hLeOne2 : ∀ t : ℚ, 0 ≤ padicValRat Q t → w (t : F) ≤ 1 := fun t ht => by
+    have hWLeOne : ∀ t : ℚ, 0 ≤ padicValRat Q t → w (t : F) ≤ 1 := fun t ht => by
       rw [hw]; exact pow_le_one₀ (Rat.cast_nonneg.2 (padicNorm.nonneg _)) (by exact_mod_cast padic_norm_le_one_of_val_nonneg ht)
-    have hNLeMul : (Q : ℕ) ≤ n → w ((n.factorial ^ k : ℕ) : F) ≤ w ((Q : ℕ) : F) ^ k := by
+    have hFactBound : (Q : ℕ) ≤ n → w ((n.factorial ^ k : ℕ) : F) ≤ w ((Q : ℕ) : F) ^ k := by
       intro hQLeN2
       obtain ⟨t, ht⟩ := (Nat.Prime.dvd_factorial Q.2).2 hQLeN2
       rw [ht, mul_pow, Nat.cast_mul, map_mul, Nat.cast_pow, Nat.cast_pow, map_pow, map_pow]
       refine mul_le_of_le_one_right (pow_nonneg (apply_nonneg _ _) _) (pow_le_one₀ (apply_nonneg _ _) ?_)
-      rw [hEstimate20]; exact pow_le_one₀ (Rat.cast_nonneg.2 (padicNorm.nonneg _)) (by exact_mod_cast padicNorm.of_nat t)
+      rw [hWNat]; exact pow_le_one₀ (Rat.cast_nonneg.2 (padicNorm.nonneg _)) (by exact_mod_cast padicNorm.of_nat t)
     have hNonarchimedean : IsNonarchimedean w.1 := fun x y => FinitePlace.add_le w x y
     refine ⟨fun hN a l => ?_, fun hN p hp hwp => ?_⟩
     ·
@@ -186,15 +186,15 @@ theorem row_denominator_bound : RowDenominatorAssembly := by
         apply hN
         have h1 : padicNorm Q (n.factorial : ℚ) = 1 :=
           (padicNorm.nat_eq_one_iff _).2 fun hd => hc ((Nat.Prime.dvd_factorial Q.2).1 hd)
-        rw [Nat.cast_pow, map_pow, hEstimate20, h1]; simp
+        rw [Nat.cast_pow, map_pow, hWNat, h1]; simp
       have hPadicNormBound : ∀ l', padicNorm Q ((C * U) a l' / y l') ≤ (Q : ℕ) := fun l' => by
         have := ((hB' (some Q) (Real.exp Λ) ((C * U) a)).1 (hball (some Q) a) l').2
         change (((padicNorm Q ((C * U) a l' / y l') : ℚ)) : ℝ) ≤ ((Q : ℕ) : ℝ) at this
         exact_mod_cast this
-      obtain ⟨h1, -⟩ := transfer_row_bounds hLift2 hy' hrows w.1 (((Q : ℕ) : ℚ) • C a)
+      obtain ⟨h1, -⟩ := transfer_row_bounds hCMem hy' hrows w.1 (((Q : ℕ) : ℚ) • C a)
       have key := h1 m (fun j hj => by
           change 1 ≤ w (j : F) * (j : ℝ) ^ m
-          rw [hEstimate20, ← mul_pow]
+          rw [hWNat, ← mul_pow]
           exact one_le_pow₀ (by exact_mod_cast one_le_padicNorm_mul_self Q hj)) (fun l' => by
           change w _ ≤ 1
           rw [hw]
@@ -202,8 +202,8 @@ theorem row_denominator_bound : RowDenominatorAssembly := by
           rw [smul_vecMul, ← mul_apply_eq_vecMul, Pi.smul_apply, smul_eq_mul, mul_div_assoc, padicNorm.mul,
             padicNorm.padicNorm_p_of_prime]
           have := hPadicNormBound l'
-          have hQNonneg : (0 : ℚ) < (Q : ℕ) := by exact_mod_cast Q.2.pos
-          exact_mod_cast (inv_mul_le_iff₀ hQNonneg).2 (by linarith)) l
+          have hQPos : (0 : ℚ) < (Q : ℕ) := by exact_mod_cast Q.2.pos
+          exact_mod_cast (inv_mul_le_iff₀ hQPos).2 (by linarith)) l
       have e1 : ((Rat.cast ∘ (((Q : ℕ) : ℚ) • C a)) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l / 𝒢.z.val (ξ l) =
           ((Q : ℕ) : F) * (((Rat.cast ∘ C a) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l / 𝒢.z.val (ξ l)) := by
         have : (Rat.cast ∘ (((Q : ℕ) : ℚ) • C a) : β → F) = ((Q : ℕ) : F) • (Rat.cast ∘ C a) := by funext b; simp
@@ -215,36 +215,36 @@ theorem row_denominator_bound : RowDenominatorAssembly := by
       have hk : k = (k - 1) + 1 := by omega
       calc w ((n.factorial ^ k : ℕ) * (((Rat.cast ∘ C a) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l / 𝒢.z.val (ξ l)))
           ≤ w ((Q : ℕ) : F) ^ k * w (((Rat.cast ∘ C a) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l / 𝒢.z.val (ξ l)) := by
-            rw [map_mul]; exact mul_le_mul_of_nonneg_right (hNLeMul hQLeN2) hB0
+            rw [map_mul]; exact mul_le_mul_of_nonneg_right (hFactBound hQLeN2) hB0
         _ = w ((Q : ℕ) : F) ^ (k - 1) *
             (w ((Q : ℕ) : F) * w (((Rat.cast ∘ C a) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l / 𝒢.z.val (ξ l))) := by
             conv_lhs => rw [hk]
             ring
         _ ≤ w ((Q : ℕ) : F) ^ (k - 1) * M ^ (m + 1) :=
             mul_le_mul_of_nonneg_left key (pow_nonneg (apply_nonneg _ _) _)
-        _ ≤ 1 := pow_mul_pow_le_one (apply_nonneg _ _) hW hm hM1 hSqLe9
+        _ ≤ 1 := pow_mul_pow_le_one (apply_nonneg _ _) hW hm hM1 hSqLePow
     ·
       have hpQ : p = (Q : ℕ) := by
         by_contra hNonzero
         have := Fact.mk hp
         have h1 : padicNorm Q p = 1 := padicNorm.padicNorm_of_prime_of_ne (fun h => hNonzero h.symm)
-        rw [hEstimate20, h1] at hwp
+        rw [hWNat, h1] at hwp
         simp at hwp
       subst hpQ
-      have hnLeQ2 : n < (Q : ℕ) := by
+      have hNLtQ : n < (Q : ℕ) := by
         by_contra hc
-        have h1 := hNLeMul (not_lt.mp hc)
+        have h1 := hFactBound (not_lt.mp hc)
         rw [hN] at h1
         exact absurd h1 (not_le.mpr (pow_lt_one₀ (apply_nonneg _ _) hWQLtOne (by omega)))
       cases s with
       | zero => exact ⟨1, none, by simp, fun a => a.elim0⟩
       | succ s =>
-        obtain ⟨C', a₀, hDetAux4, hM4, hint⟩ :=
+        obtain ⟨C', a₀, hCInt, hExistsRho, hint⟩ :=
           hL μ s Q y (C * U) 1 Q.2 (fun a => by rw [Matrix.one_mul]; exact hball (some Q) a)
-        rw [Matrix.det_one] at hDetAux4
+        rw [Matrix.det_one] at hCInt
         have hcU : ∀ a, (C' * C) a ᵥ* U = (C' * (C * U)) a := fun a => by
           rw [← mul_apply_eq_vecMul, Matrix.mul_assoc]
-        have hAction4 : ∀ a, ((Rat.cast ∘ C' a) ᵥ* (Matrix.of fun j l => ((Rat.cast ∘ C j) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l) : ι → F) =
+        have hRowEq : ∀ a, ((Rat.cast ∘ C' a) ᵥ* (Matrix.of fun j l => ((Rat.cast ∘ C j) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l) : ι → F) =
             (Rat.cast ∘ (C' * C) a) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ := by
           intro a; ext l
           simp only [vecMul, dotProduct, Matrix.of_apply, Function.comp_apply, Matrix.mul_apply, Rat.cast_sum,
@@ -256,14 +256,14 @@ theorem row_denominator_bound : RowDenominatorAssembly := by
             (w (𝒢.z.val (ξ l)) = 1 →
               w ((Q : ℕ) * (((Rat.cast ∘ (C' * C) a) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l / 𝒢.z.val (ξ l))) < 1) := by
           intro a l
-          obtain ⟨hArith2, h2b⟩ := (transfer_row_bounds hLift2 hy' hrows w.1 ((C' * C) a)).2 Q Q.2 hnLeQ2 hNonarchimedean hWQLtOne
+          obtain ⟨hNormBound, h2b⟩ := (transfer_row_bounds hCMem hy' hrows w.1 ((C' * C) a)).2 Q Q.2 hNLtQ hNonarchimedean hWQLtOne
           by_cases ha : a = a₀
           · subst ha
-            obtain ⟨ρ, hρ, hSubstAux⟩ := hM4
+            obtain ⟨ρ, hρ, hRhoSpec⟩ := hExistsRho
             have h3 := h2b ρ (by
                 change w _ ≤ 1
                 rw [show ((Q : ℕ) : F) * (ρ : F) = ((((Q : ℕ) : ℚ) * ρ : ℚ) : F) by push_cast; ring]
-                exact hLeOne2 _ hρ) (fun l' => ⟨padicValRat Q (y l'), by
+                exact hWLeOne _ hρ) (fun l' => ⟨padicValRat Q (y l'), by
                   change w _ = w _ ^ _
                   rw [hw, hwq, padicNorm.eq_zpow_of_nonzero (hy l').1]
                   push_cast
@@ -272,26 +272,26 @@ theorem row_denominator_bound : RowDenominatorAssembly := by
                   change w _ ≤ 1
                   rw [hcU, show (((((C' * (C * U)) a l' / y l') : ℚ)) : F) - (ρ : F) * ((padicValRat Q (y l') : ℤ) : F) =
                     ((((C' * (C * U)) a l' / y l') - ρ * (padicValRat Q (y l') : ℚ) : ℚ) : F) by push_cast; ring]
-                  exact hLeOne2 _ (hSubstAux l')⟩) l
+                  exact hWLeOne _ (hRhoSpec l')⟩) l
             refine ⟨fun h => absurd rfl h, h3.1, fun h1 => ?_⟩
             have h4 := h3.2 0 (by rw [zpow_zero]; exact h1)
             rw [Int.cast_zero, mul_zero, sub_zero] at h4
             exact h4
-          · have hb1 := hArith2 (fun l' => by rw [hcU]; exact hLeOne2 _ (hint a ha l')) l
+          · have hb1 := hNormBound (fun l' => by rw [hcU]; exact hWLeOne _ (hint a ha l')) l
             have hb2 : w ((Q : ℕ) * (((Rat.cast ∘ (C' * C) a) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l / 𝒢.z.val (ξ l))) < 1 := by
               rw [map_mul]
               calc _ ≤ w ((Q : ℕ) : F) * 1 := mul_le_mul_of_nonneg_left hb1 (apply_nonneg _ _)
                 _ < 1 := by rw [mul_one]; exact hWQLtOne
             exact ⟨fun _ => hb1, hb2.le, fun _ => hb2⟩
         refine ⟨C'.map (Rat.cast : ℚ → F), some a₀, ?_, fun a l => ?_⟩
-        · rw [show C'.map (Rat.cast : ℚ → F) = (Rat.castHom F).mapMatrix C' from rfl, ← RingHom.map_det, hDetAux4,
+        · rw [show C'.map (Rat.cast : ℚ → F) = (Rat.castHom F).mapMatrix C' from rfl, ← RingHom.map_det, hCInt,
             map_one, map_one]
         · change (some a ≠ some a₀ →
               w (((Rat.cast ∘ C' a) ᵥ* (Matrix.of fun j l => ((Rat.cast ∘ C j) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l) : ι → F) l / 𝒢.z.val (ξ l)) ≤ 1) ∧
             w ((Q : ℕ) * (((Rat.cast ∘ C' a) ᵥ* (Matrix.of fun j l => ((Rat.cast ∘ C j) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l) : ι → F) l / 𝒢.z.val (ξ l))) ≤ 1 ∧
             (w (𝒢.z.val (ξ l)) = 1 →
               w ((Q : ℕ) * (((Rat.cast ∘ C' a) ᵥ* (Matrix.of fun j l => ((Rat.cast ∘ C j) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l) : ι → F) l / 𝒢.z.val (ξ l))) < 1)
-          rw [hAction4 a]
+          rw [hRowEq a]
           exact main a l
 
 end ArithmeticCore.V.AtlasAssembly

@@ -24,15 +24,15 @@ theorem exists_finite_no_common_zero_data {σ ι : Type} [Finite σ] (p : ι →
         ∃ i, MvPolynomial.eval₂ r x (q i) ≠ 0 := by
   classical
   have h1 : (1 : MvPolynomial σ k) ∈ Ideal.span (Set.range p) := by
-    have hWitness : (1 : MvPolynomial σ k) ∈
+    have hOneMem : (1 : MvPolynomial σ k) ∈
         MvPolynomial.vanishingIdeal k (MvPolynomial.zeroLocus k (Ideal.span (Set.range p))) := by
       rw [MvPolynomial.mem_vanishingIdeal_iff]
       intro x hx
       obtain ⟨i, hi⟩ := hp x
       have hz := hx (p i) (Ideal.subset_span ⟨i, rfl⟩)
       exact absurd hz hi
-    rw [MvPolynomial.vanishingIdeal_zeroLocus_eq_radical] at hWitness
-    obtain ⟨m, hm⟩ := hWitness
+    rw [MvPolynomial.vanishingIdeal_zeroLocus_eq_radical] at hOneMem
+    obtain ⟨m, hm⟩ := hOneMem
     simpa using hm
   obtain ⟨c, hc⟩ := Finsupp.mem_ideal_span_range_iff_exists_finsupp.mp h1
   refine ⟨c.support.biUnion fun i => (c i).coeffs, fun V hT q hq residueField6 _ r x => ?_⟩
@@ -168,10 +168,10 @@ private theorem exists_finite_factor_exclusion_data (n1 degree21 N : ℕ) (h1 : 
     exact this
   obtain ⟨index12, hji⟩ := hT V hV _ hq residueField6 r (Sum.elim c1 c2)
   apply hji
-  have hZeroTerm := map_factorization_difference n1 degree21 N G' (MvPolynomial.eval₂Hom r (Sum.elim c1 c2))
-  simp only [MvPolynomial.eval₂Hom_X', Sum.elim_inl, Sum.elim_inr, MvPolynomial.eval₂Hom_comp_C] at hZeroTerm
-  rw [heq, sub_self] at hZeroTerm
-  have := congrArg (fun P => (P.coeff index12.1).coeff index12.2) hZeroTerm
+  have hEvalResult := map_factorization_difference n1 degree21 N G' (MvPolynomial.eval₂Hom r (Sum.elim c1 c2))
+  simp only [MvPolynomial.eval₂Hom_X', Sum.elim_inl, Sum.elim_inr, MvPolynomial.eval₂Hom_comp_C] at hEvalResult
+  rw [heq, sub_self] at hEvalResult
+  have := congrArg (fun P => (P.coeff index12.1).coeff index12.2) hEvalResult
   simpa [coeff_coeff_map] using this
 
 theorem exists_finite_irreducibility_data {G : k[X][Y]} (hm : G.Monic) (hG : Irreducible G) :
@@ -198,11 +198,11 @@ theorem exists_finite_irreducibility_data {G : k[X][Y]} (hm : G.Monic) (hG : Irr
   choose T hT using key
   refine ⟨(Finset.range n).biUnion T, fun V hV G' hG' residueField6 _ r => ?_⟩
   have hinj : Function.Injective (mapRingHom V.subtype) := Polynomial.map_injective _ V.subtype_injective
-  have hGPrimeMonic : G'.Monic := by
+  have hMonic : G'.Monic := by
     have h := hm.leadingCoeff
     rw [← hG', leadingCoeff_map_of_injective hinj] at h
     exact hinj (h.trans (map_one _).symm)
-  have hdeg : G'.natDegree = n := by
+  have hNatDegree : G'.natDegree = n := by
     rw [← hn, ← hG', natDegree_map_eq_of_injective hinj]
   have hcoeff : ∀ j, ((G'.map (mapRingHom r)).coeff j).natDegree ≤ N := by
     intro j
@@ -211,25 +211,25 @@ theorem exists_finite_irreducibility_data {G : k[X][Y]} (hm : G.Monic) (hG : Irr
     have := hN j
     rw [← hG', coeff_map, coe_mapRingHom, natDegree_map_eq_of_injective V.subtype_injective] at this
     exact this
-  have hHarmonic2 : (G'.map (mapRingHom r)).Monic := hGPrimeMonic.map _
-  have hHDegree : (G'.map (mapRingHom r)).natDegree = n := by rw [hGPrimeMonic.natDegree_map, hdeg]
+  have hMapMonic : (G'.map (mapRingHom r)).Monic := hMonic.map _
+  have hMapNatDegree : (G'.map (mapRingHom r)).natDegree = n := by rw [hMonic.natDegree_map, hNatDegree]
   have hnNe : n ≠ 0 := by
     intro h0
     have h1 : G = 1 := (Polynomial.Monic.natDegree_eq_zero hm).mp (hn.trans h0)
     exact not_irreducible_one (h1 ▸ hG)
-  rw [hHarmonic2.irreducible_iff_natDegree]
-  refine ⟨fun h1 => hnNe (by rw [← hHDegree, h1, natDegree_one]), fun f g hf hg hfg => ?_⟩
+  rw [hMapMonic.irreducible_iff_natDegree]
+  refine ⟨fun h1 => hnNe (by rw [← hMapNatDegree, h1, natDegree_one]), fun f g hf hg hfg => ?_⟩
   by_contra hNonzero
   push Not at hNonzero
-  have hfd : f.natDegree + g.natDegree = n := by rw [← hHDegree, ← hfg, hf.natDegree_mul hg]
+  have hfd : f.natDegree + g.natDegree = n := by rw [← hMapNatDegree, ← hfg, hf.natDegree_mul hg]
   have hfN := coeff_degree_le_of_mul_eq hf.ne_zero hg.ne_zero hfg hcoeff
-  have hgEq2 := coeff_degree_le_of_mul_eq hg.ne_zero hf.ne_zero ((mul_comm g f).trans hfg) hcoeff
+  have hFactor := coeff_degree_le_of_mul_eq hg.ne_zero hf.ne_zero ((mul_comm g f).trans hfg) hcoeff
   have hgDegree : g.natDegree = n - f.natDegree := by omega
   have hT' := hT f.natDegree (Nat.pos_of_ne_zero hNonzero.1) V
     (fun a ha => hV a (Finset.mem_biUnion.mpr ⟨f.natDegree, Finset.mem_range.mpr (by omega), ha⟩)) G' hG' residueField6 r
     (fun t => (f.coeff t.1).coeff t.2)
   rw [← hgDegree] at hT'
   exact hT' (fun t => (g.coeff t.1).coeff t.2) (Nat.pos_of_ne_zero hNonzero.2)
-    (by rw [← eq_monic_bivariate_template hf hfN, ← eq_monic_bivariate_template hg hgEq2, hfg])
+    (by rw [← eq_monic_bivariate_template hf hfN, ← eq_monic_bivariate_template hg hFactor, hfg])
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

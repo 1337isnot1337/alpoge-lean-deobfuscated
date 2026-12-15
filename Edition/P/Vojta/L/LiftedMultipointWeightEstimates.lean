@@ -18,7 +18,7 @@ private theorem two_mul_le_growth3 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : 2
 
 private theorem growth_iterate_mono11 {G : ℕ → ℕ} (hG : Good G) {i j : ℕ} (hij : i ≤ j) (b : ℕ) :
     G^[i] b ≤ G^[j] b := by
-  have hGrowthLe3 : ∀ l c, c ≤ G^[l] c := by
+  have hLeIterG : ∀ l c, c ≤ G^[l] c := by
     intro l
     induction l with
     | zero => exact fun c => le_rfl
@@ -28,7 +28,7 @@ private theorem growth_iterate_mono11 {G : ℕ → ℕ} (hG : Good G) {i j : ℕ
       exact (ih c).trans (by linarith [two_mul_le_growth3 hG (G^[l] c)])
   obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le hij
   rw [Function.iterate_add_apply]
-  exact hG.1.iterate i (hGrowthLe3 l b)
+  exact hG.1.iterate i (hLeIterG l b)
 
 private theorem add_two_pow_eight_le_growth_twice {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : (b + 2) ^ 8 ≤ G^[2] b := by
   have h1 := add_two_sq_le_growth4 hG b
@@ -94,12 +94,12 @@ theorem multipoint_complexity_le_lift {G G' : ℕ → ℕ} (hGG' : Lift G G') (d
     refine le_growth_iterate_twice_of_cubic_bound hG T _ ?_
     have hd' : d ≤ T + 2 := by omega
     have hN' : N ≤ T + 2 := by omega
-    have hEPrime : E ≤ T + 2 := by omega
+    have hELeTAddTwo : E ≤ T + 2 := by omega
     calc d + a' + (d * (E + E * N) + κ + 1) + s
         ≤ (T + 2) + (T + 2) + ((T + 2) * ((T + 2) + (T + 2) * (T + 2)) + (T + 2) + 1) +
           (T + 2) := by gcongr <;> omega
       _ ≤ 12 * (T + 2) ^ 3 + 4 * (T + 2) ^ 2 + 8 * (T + 2) + 1 := by ring_nf; omega
-  have hUpperBound6 : kBound3 ≤ G^[3] T := by
+  have hLeIterThree : kBound3 ≤ G^[3] T := by
     rw [Function.iterate_succ_apply']
     exact hkLe17.trans (hG.1 hx)
   have hTotalBound : 1 + d * (E + k) + (2 * E * (N + 1) + a + k + E + d * (E + k + 1)) +

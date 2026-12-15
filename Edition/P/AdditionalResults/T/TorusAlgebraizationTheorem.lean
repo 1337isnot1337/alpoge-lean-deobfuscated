@@ -243,18 +243,18 @@ theorem uniformization_map_add (z w : E) : u (z + w) = u z + u w := by
     exact a1.mul a2
   have ev : ∀ (v : Fin 3 → ι → ℂ) (z : Fin 2 → E), (∀ j, v j.castSucc = f (z j)) → ∀ i,
       eval₂ e (fun s => v s.1 s.2) (rename k (p i)) = eval₂ e (fun s => f (z s.1) s.2) (p i) :=
-    fun v z hWitness i => by
+    fun v z hz2 i => by
       rw [eval₂_rename]
       congr 1
       ext s
-      exact congrFun (hWitness s.1) s.2
+      exact congrFun (hz2 s.1) s.2
   have hq' : ∀ i j, IsWeightedHomogeneous (fun s : Σ _ : Fin 3, ι => Finsupp.single s.1 1)
       (rename k (p i) * X ⟨2, j⟩ - rename k (p j) * X ⟨2, i⟩)
       (d.mapDomain Fin.castSucc + Finsupp.single 2 1) := fun i j =>
     (mem_weightedHomogeneousSubmodule AlgNumbers _ _ _).1 (Submodule.sub_mem _
       ((mem_weightedHomogeneousSubmodule AlgNumbers _ _ _).2 (hq i j))
       ((mem_weightedHomogeneousSubmodule AlgNumbers _ _ _).2 (hq j i)))
-  have hEvalEq7 : ∀ (z w : E) (y : ι → ℂ) (a : ℂ), (fun k => eval₂ e (fun s : Σ _ : Fin 2, ι =>
+  have hEvalEq : ∀ (z w : E) (y : ι → ℂ) (a : ℂ), (fun k => eval₂ e (fun s : Σ _ : Fin 2, ι =>
       f (![z, w] s.1) s.2) (p k)) = a • f (z + w) → ∀ i j, eval₂ e (fun s => ![f z, f w, y] s.1 s.2)
         (rename k (p i) * X ⟨2, j⟩ - rename k (p j) * X ⟨2, i⟩) =
           a * f (z + w) i * y j - a * f (z + w) j * y i := fun z w y a ha i j => by
@@ -262,7 +262,7 @@ theorem uniformization_map_add (z w : E) : u (z + w) = u z + u w := by
     rw [eval₂_sub, eval₂_mul, eval₂_mul, this, this, eval₂_X, eval₂_X, congrFun ha i,
       congrFun ha j]
     rfl
-  have mulVec_coeff_eigen : ∀ j, c.FieldInequalityAt (![u z, u w, u z + u w] j).exists_morphism_of_point_map (![f z, f w, y] j) := fun j => by
+  have hTripleRel : ∀ j, c.FieldInequalityAt (![u z, u w, u z + u w] j).exists_morphism_of_point_map (![f z, f w, y] j) := fun j => by
     fin_cases j
     exacts [hu z, hu w, hy]
   have r := fun i j => eval2_add_triple_zero c t2 (hq' i j) (eval_add_triple_zero_of_complex fl (hq' i j) fun z w => by
@@ -271,15 +271,15 @@ theorem uniformization_map_add (z w : E) : u (z + w) = u z + u w := by
         fun s => ![f z, f w, f (z + w)] s.1 s.2 := by
       ext ⟨j, i⟩
       fin_cases j <;> rfl
-    rw [e1, hEvalEq7 z w _ a ha]
-    ring) ℂ e (u z) (u w) mulVec_coeff_eigen
+    rw [e1, hEvalEq z w _ a ha]
+    ring) ℂ e (u z) (u w) hTripleRel
   obtain ⟨a, ha⟩ := hSurj20 ![z, w]
   have a0 : a ≠ 0 := by
     rintro rfl
     exact p2 (ha.trans (zero_smul _ _))
   obtain ⟨i, hi⟩ := Function.ne_iff.1 (h.ne (z + w))
   refine (point_eq_uniformization_of_smul hu hy (a := y i / f (z + w) i) (funext fun j => ?_)).symm
-  have t := (hEvalEq7 z w y a ha i j).symm.trans (r i j)
+  have t := (hEvalEq z w y a ha i j).symm.trans (r i j)
   replace hi : f (z + w) i ≠ 0 := hi
   rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hi]
   exact mul_left_cancel₀ a0 (by linear_combination t)
@@ -327,21 +327,21 @@ theorem ThetaCoordinateProperties.exists_abelian_variety_uniformization (h : The
   choose φ hφ using fun g : absoluteGaloisGroup K => hK (σ g) fun a ha => by rw [hσ, g.2 a ha]
   have key : ∀ (g : absoluteGaloisGroup K) {z w : E} {y}, HasAlgCoords e f z y → φ g z = w →
       HasAlgCoords e f w fun i => g.1 (y i) := fun g _ _ _ => has_alg_coords_galois_map h (hφ g) (hσ g)
-  have hKey7 : ∀ (g : absoluteGaloisGroup K) (a : G), HasAlgCoords e f (φ g a.1).out fun i => g.1 (x a i) := fun g a =>
+  have hRelAt : ∀ (g : absoluteGaloisGroup K) (a : G), HasAlgCoords e f (φ g a.1).out fun i => g.1 (x a i) := fun g a =>
     key g (hx' a) (by rw [rep, QuotientAddGroup.out_eq'])
   have mem : ∀ (g : absoluteGaloisGroup K) (a : G), φ g a.1 ∈ G := fun g a =>
-    QuotientAddGroup.out_eq' (φ g a.1) ▸ (hG _).2 ⟨_, hKey7 g a⟩
+    QuotientAddGroup.out_eq' (φ g a.1) ▸ (hG _).2 ⟨_, hRelAt g a⟩
   let _ : DistribMulAction (absoluteGaloisGroup K) G :=
     { smul := fun g a => ⟨φ g a.1, mem g a⟩
       one_smul := fun a => Subtype.ext ((QuotientAddGroup.out_eq' _).symm.trans
-        ((quotient_eq_of_alg_coords_smul h (hKey7 1 a) (hx' a) (one_smul _ _).symm).trans (rep a)))
+        ((quotient_eq_of_alg_coords_smul h (hRelAt 1 a) (hx' a) (one_smul _ _).symm).trans (rep a)))
       mul_smul := fun g g' a => Subtype.ext ((QuotientAddGroup.out_eq' _).symm.trans
-        ((quotient_eq_of_alg_coords_smul h (hKey7 (g * g') a) (key g (hKey7 g' a) (w := (φ g (φ g' a.1)).out)
+        ((quotient_eq_of_alg_coords_smul h (hRelAt (g * g') a) (key g (hRelAt g' a) (w := (φ g (φ g' a.1)).out)
           (by rw [QuotientAddGroup.out_eq', QuotientAddGroup.out_eq']))
           (one_smul _ _).symm).trans (QuotientAddGroup.out_eq' _)))
       smul_zero := fun g => Subtype.ext (map_zero (φ g))
       smul_add := fun g a b => Subtype.ext (map_add (φ g) a.1 b.1) }
-  have transfer_coefficient_sum_vanishing : ∀ p : MvPolynomial ι AlgNumbers, (∀ a (c : AlgNumbers), eval (c • x a) p = 0) ↔
+  have hVanishIff : ∀ p : MvPolynomial ι AlgNumbers, (∀ a (c : AlgNumbers), eval (c • x a) p = 0) ↔
       ∀ (c : ℂ) z, eval₂ e (c • f z) p = 0 := fun p => by
     refine ⟨fun k => eval2_eq_zero_of_alg_coords_zero h fun z y r c => ?_, fun k a c => e.injective ?_⟩
     · obtain ⟨a, c', -, rfl⟩ := up z y r
@@ -351,30 +351,30 @@ theorem ThetaCoordinateProperties.exists_abelian_variety_uniformization (h : The
       congr 1
       ext i
       simp
-  have eq_zero_of_divisible : ∀ {p : MvPolynomial ι AlgNumbers} {d}, p.IsHomogeneous d → (∀ z, eval₂ e (f z) p = 0) →
-      ∀ a (c : AlgNumbers), eval (c • x a) p = 0 := fun hp k => (transfer_coefficient_sum_vanishing _).2 fun c z => by
+  have hHomogVanish : ∀ {p : MvPolynomial ι AlgNumbers} {d}, p.IsHomogeneous d → (∀ z, eval₂ e (f z) p = 0) →
+      ∀ a (c : AlgNumbers), eval (c • x a) p = 0 := fun hp k => (hVanishIff _).2 fun c z => by
     rw [eval2_homogeneous_smul e hp, k, mul_zero]
-  have hOrderAux : GaloisProjVariety K x :=
+  have hClosedSet : GaloisProjVariety K x :=
     { nonempty := ⟨0⟩
       ne := x0
       inj := fun a b c k => Subtype.ext ((rep a).symm.trans
         ((quotient_eq_of_alg_coords_smul h (hx' a) (hx' b) k).trans (rep b)))
-      smul := fun g a => exists_alg_smul_of_has_alg_coords (hKey7 g a) (hx' (g • a)) (x0 _)
-      closed := fun y hyPos k => by
+      smul := fun g a => exists_alg_smul_of_has_alg_coords (hRelAt g a) (hx' (g • a)) (x0 _)
+      closed := fun y hy2 k => by
         obtain ⟨z, c, hc⟩ := h.closure_subset2 (y := fun i => e (y i))
-          (fun n => hyPos (funext fun i => e.injective ((congrFun n i).trans (map_zero e).symm)))
-          fun p d hp r => by rw [eval2_map_eq_map_eval, k p (eq_zero_of_divisible hp r), map_zero]
+          (fun n => hy2 (funext fun i => e.injective ((congrFun n i).trans (map_zero e).symm)))
+          fun p d hp r => by rw [eval2_map_eq_map_eval, k p (hHomogVanish hp r), map_zero]
         have c0 : c ≠ 0 := by
           rintro rfl
-          exact hyPos (funext fun i => e.injective (by simpa using congrFun hc i))
+          exact hy2 (funext fun i => e.injective (by simpa using congrFun hc i))
         obtain ⟨a, c', -, r⟩ := up z y (has_alg_coords_of_eq_smul h (c := c⁻¹) (by rw [hc, inv_smul_smul₀ c0]))
         exact ⟨a, c', r⟩
-      exists_torsion_mul_eval_ne_zero := fun p q k => (eval2_mul_zero_imp_or h ((transfer_coefficient_sum_vanishing _).1 k)).imp (transfer_coefficient_sum_vanishing _).2 (transfer_coefficient_sum_vanishing _).2 }
+      exists_torsion_mul_eval_ne_zero := fun p q k => (eval2_mul_zero_imp_or h ((hVanishIff _).1 k)).imp (hVanishIff _).2 (hVanishIff _).2 }
   have flip : ∀ (a : G) (z : E), (z : E ⧸ Λ) = a.1 →
       ∃ c : ℂ, c ≠ 0 ∧ (fun i => e (x a i)) = c • f z := fun a z k => by
     obtain ⟨c, c0, r⟩ := hx a z k
     exact ⟨c⁻¹, inv_ne_zero c0, by rw [r, inv_smul_smul₀ c0]⟩
-  obtain ⟨A, c, θ, -, t2, hEstimate13⟩ := hOrderAux.exists_abelian_variety_of_sub_law fun a₀ => by
+  obtain ⟨A, c, θ, -, t2, hAbelianSpec⟩ := hClosedSet.exists_abelian_variety_of_sub_law fun a₀ => by
     obtain ⟨p, d, p1, p2, hSurj20⟩ := ((h.additionLawsExistIff h (.proj 0 - .proj 1 : (Fin 2 → E) →L[ℂ] E)
       fun z hz => sub_mem (hz 0) (hz 1)).congr
       (x' := fun (a : G × G) (j : Fin 2) i => e (x (![a.1, a.2] j) i))
@@ -387,8 +387,8 @@ theorem ThetaCoordinateProperties.exists_abelian_variety_uniformization (h : The
       fun a => (hSurj20 a).elim fun _ r => exists_alg_smul_of_complex_smul (x0 _) r⟩
   have unit : ∀ z, ∃ j, IsUnit (f z j) := fun z =>
     (Function.ne_iff.1 (h.ne z)).imp fun _ k => Ne.isUnit k
-  choose u hu using fun z => (hEstimate13 ℂ (e.comp (algebraMap K AlgNumbers)) (f z) (unit z)).2 fun p d hp k => by
-    have := (transfer_coefficient_sum_vanishing (map (algebraMap K AlgNumbers) p)).1 (fun a c => by
+  choose u hu using fun z => (hAbelianSpec ℂ (e.comp (algebraMap K AlgNumbers)) (f z) (unit z)).2 fun p d hp k => by
+    have := (hVanishIff (map (algebraMap K AlgNumbers) p)).1 (fun a c => by
       rw [MvPolynomial.eval_map, eval2_homogeneous_smul _ hp, k, mul_zero]) 1 z
     rwa [one_smul, eval₂_map] at this
   refine ⟨A, c, exists_uniformization_hom h t2 (fun P Q => ⟨(θ P).1.out, (θ Q).1.out, fun j => ?_⟩) hu⟩

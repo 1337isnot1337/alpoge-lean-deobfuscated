@@ -91,15 +91,15 @@ private theorem typeIII_two_adic_disc_bound : TateDiscriminantOrderLt 2 .importe
     decide
 
 private theorem typeIIIStar_two_adic_disc_bound : TateDiscriminantOrderLt 2 .importedTypeIIIStar 16 := by
-  rintro ⟨a₁, a₂, a₃, a₄, a₆⟩ ⟨⟨h₁, h₂, h₃, h₄, h₆⟩, hIterLin⟩ hΔ
-  simp only [Nat.cast_ofNat, pow_one] at h₁ h₂ h₃ h₄ h₆ hIterLin hΔ
+  rintro ⟨a₁, a₂, a₃, a₄, a₆⟩ ⟨⟨h₁, h₂, h₃, h₄, h₆⟩, hRest⟩ hΔ
+  simp only [Nat.cast_ofNat, pow_one] at h₁ h₂ h₃ h₄ h₆ hRest hΔ
   obtain ⟨α, rfl⟩ := h₁
   obtain ⟨β, rfl⟩ := h₂
   obtain ⟨g, rfl⟩ := h₃
   obtain ⟨a, rfl⟩ := h₄
   obtain ⟨ε, rfl⟩ := h₆
   obtain ⟨e, rfl | rfl⟩ := padicInt_two_even_or_odd a
-  · exact hIterLin ⟨e, by ring⟩
+  · exact hRest ⟨e, by ring⟩
   obtain ⟨k, rfl | rfl⟩ := padicInt_two_even_or_odd α
   swap
   · have h := toZModPow_eq_zero_of_two_pow_dvd (two_pow_dvd_of_mul_two_pow (j := 10) (k := 1) hΔ

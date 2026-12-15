@@ -1,0 +1,25 @@
+/- Reading edition
+Combines ten previously established component lemmas to prove two-coordinate level
+compatibility, the statement that line and point models at each p-adic level agree across
+two coordinates.
+-/
+
+import P.NumberFields.T.TwoCoordinateLevelCompatibilityCriteriaPart3
+import P.NumberFields.I.IntegralWittRowLevelCompatibilityPart3
+import P.NumberFields.C.CrossLevelGradingsFromCoordinatePairsPart3
+import P.NumberFields.D.DisjointCoordinateGradingCompatibilityPart3
+import P.NumberFields.C.CancellationForReducedCoordinateShearsPart3
+import P.NumberFields.P.PrimeFiltrationsForNormalizedLinesPart3
+import P.NumberFields.A.AuxiliaryReductionBoundAssemblyPart3
+import P.NumberFields.T.TwoCoordinateRowsViaDigitLiftingPart3
+import P.NumberFields.T.TransportOfColumnTorusEstimatesPart3
+import P.NumberFields.C.CoordinateHyperplaneRepresentationPart3
+
+namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
+open ArithmeticCore.NumberFields
+
+theorem two_coordinate_level_compatibility : TwoCoordinateLevelCompatibility :=
+  two_coordinate_compat_of_estimates integral_row_level_compatibility cross_level_gradings_of_renaming coordinate_gradings_commute sheared_coordinate_cancellation sheared_coordinate_prime_filtration preliminary_estimates_of_level_bounds
+    two_coordinate_rows_of_standard_pair column_torus_compatibility_rename coordinate_filtration_renaming
+
+end ArithmeticCore.NumberFields.AuxiliaryEstimates

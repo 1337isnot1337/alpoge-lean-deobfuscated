@@ -60,7 +60,7 @@ theorem transport_structure_map (D : MarkedBlowupStage k) {A : Scheme.{u}} (e : 
 theorem transport_center (D : MarkedBlowupStage k) {A : Scheme.{u}} (e : A ≅ D.scheme3) :
     (D.approximable_of_good_approx e).center = D.center.comap e.hom := rfl
 
-private theorem mk_eq_of_eventually_eq {K : Type u} [Field K] (A : Scheme.{u})
+private theorem mk_congr3 {K : Type u} [Field K] (A : Scheme.{u})
     (I I' : A.IdealSheafData) (B B' : List A.IdealSheafData)
     (f f' : A ⟶ Spec (CommRingCat.of K)) (C C' : A.IdealSheafData)
     (h1 : I = I') (h2 : B = B') (h3 : f = f') (h4 : C = C') :
@@ -77,7 +77,7 @@ theorem transport_refl (D : MarkedBlowupStage k) : D.approximable_of_good_approx
   have h2 : B.map (fun J => J.comap (𝟙 A)) = B := by simp
   have h3 : 𝟙 A ≫ f = f := Category.id_comp f
   have h4 : C.comap (𝟙 A) = C := by simp
-  exact mk_eq_of_eventually_eq _ _ _ _ _ _ _ _ _ h1 h2 h3 h4
+  exact mk_congr3 _ _ _ _ _ _ _ _ _ h1 h2 h3 h4
 
 end MarkedBlowupStage
 
@@ -89,7 +89,7 @@ namespace MarkedBlowupSequenceData
 variable {k : Type u} [Field k] {X : Scheme.{u}} {p : X ⟶ Spec (CommRingCat.of k)}
   {I : X.IdealSheafData} {m : ℕ} {E : List X.IdealSheafData}
 
-def scaledGermValuation (s : MarkedBlowupSequenceData p I m E) (i : ℕ) : MarkedBlowupStage.{u} k where
+def stage5 (s : MarkedBlowupSequenceData p I m E) (i : ℕ) : MarkedBlowupStage.{u} k where
   scheme3 := s.toBlowupSequenceData.obj i
   ideal := s.ideal i
   boundary := s.boundary i
@@ -98,29 +98,29 @@ def scaledGermValuation (s : MarkedBlowupSequenceData p I m E) (i : ℕ) : Marke
 
 @[simp]
 theorem stage_scheme (s : MarkedBlowupSequenceData p I m E) (i : ℕ) :
-    (s.scaledGermValuation i).scheme3 = s.toBlowupSequenceData.obj i := rfl
+    (s.stage5 i).scheme3 = s.toBlowupSequenceData.obj i := rfl
 
 @[simp]
 theorem stage_ideal (s : MarkedBlowupSequenceData p I m E) (i : ℕ) :
-    (s.scaledGermValuation i).ideal = s.ideal i := rfl
+    (s.stage5 i).ideal = s.ideal i := rfl
 
 @[simp]
 theorem stage_boundary (s : MarkedBlowupSequenceData p I m E) (i : ℕ) :
-    (s.scaledGermValuation i).boundary = s.boundary i := rfl
+    (s.stage5 i).boundary = s.boundary i := rfl
 
 @[simp]
 theorem stage_structure_map (s : MarkedBlowupSequenceData p I m E) (i : ℕ) :
-    (s.scaledGermValuation i).structureMap2 = s.proj i ≫ p := rfl
+    (s.stage5 i).structureMap2 = s.proj i ≫ p := rfl
 
 @[simp]
 theorem stage_center (s : MarkedBlowupSequenceData p I m E) (i : ℕ) :
-    (s.scaledGermValuation i).center = s.toBlowupSequenceData.center i := rfl
+    (s.stage5 i).center = s.toBlowupSequenceData.center i := rfl
 
 private theorem transport_stage_eq_of_index_eq {K : Type u} [Field K] {Y : Scheme.{u}}
     {q : Y ⟶ Spec (CommRingCat.of K)} {J : Y.IdealSheafData} {n : ℕ}
     {F : List Y.IdealSheafData} (d : MarkedBlowupSequenceData q J n F) {a b : ℕ} (hab : a = b)
     {Z : Scheme.{u}} (h1 : Z = d.toBlowupSequenceData.obj a) (h2 : Z = d.toBlowupSequenceData.obj b) :
-    (d.scaledGermValuation a).approximable_of_good_approx (eqToIso h1) = (d.scaledGermValuation b).approximable_of_good_approx (eqToIso h2) := by
+    (d.stage5 a).approximable_of_good_approx (eqToIso h1) = (d.stage5 b).approximable_of_good_approx (eqToIso h2) := by
   subst hab
   rfl
 
@@ -129,8 +129,8 @@ variable (s : MarkedBlowupSequenceData p I m E)
     (s.boundary s.toBlowupSequenceData.length))
 
 theorem append_stage_of_lt (hinv : IsoTransportAxioms.{u}) {i : ℕ} (h : i < s.toBlowupSequenceData.length) :
-    (s.append4 t hinv).scaledGermValuation i =
-      (s.scaledGermValuation i).approximable_of_good_approx (eqToIso (appendedSequence_obj_of_le s t (le_of_lt h))) := by
+    (s.append4 t hinv).stage5 i =
+      (s.stage5 i).approximable_of_good_approx (eqToIso (appendedSequence_obj_of_le s t (le_of_lt h))) := by
   have hle : i ≤ s.toBlowupSequenceData.length := le_of_lt h
   have h1 : s.appendIdeal t i =
       (s.ideal i).comap (eqToHom (appendedSequence_obj_of_le s t hle)) :=
@@ -144,11 +144,11 @@ theorem append_stage_of_lt (hinv : IsoTransportAxioms.{u}) {i : ℕ} (h : i < s.
   have h4 : (s.appendedSequence t).center i =
       (s.toBlowupSequenceData.center i).comap (eqToHom (appendedSequence_obj_of_le s t hle)) :=
     appendedSequence_center_of_lt s t h
-  exact MarkedBlowupStage.mk_eq_of_eventually_eq _ _ _ _ _ _ _ _ _ h1 h2 h3 h4
+  exact MarkedBlowupStage.mk_congr3 _ _ _ _ _ _ _ _ _ h1 h2 h3 h4
 
 theorem append_stage_at_join (hinv : IsoTransportAxioms.{u}) :
-    (s.append4 t hinv).scaledGermValuation s.toBlowupSequenceData.length =
-      ((t.scaledGermValuation 0).approximable_of_good_approx t.toBlowupSequenceData.isoZero.symm).approximable_of_good_approx
+    (s.append4 t hinv).stage5 s.toBlowupSequenceData.length =
+      ((t.stage5 0).approximable_of_good_approx t.toBlowupSequenceData.isoZero.symm).approximable_of_good_approx
         (eqToIso (appendedSequence_obj_of_le s t (le_refl s.toBlowupSequenceData.length))) := by
   have h1 : s.appendIdeal t s.toBlowupSequenceData.length =
       ((t.ideal 0).comap t.toBlowupSequenceData.isoZero.inv).comap
@@ -169,11 +169,11 @@ theorem append_stage_at_join (hinv : IsoTransportAxioms.{u}) :
       ((t.toBlowupSequenceData.center 0).comap t.toBlowupSequenceData.isoZero.inv).comap
         (eqToHom (appendedSequence_obj_of_le s t (le_refl s.toBlowupSequenceData.length))) :=
     appendedSequence_center_at_length s t
-  exact MarkedBlowupStage.mk_eq_of_eventually_eq _ _ _ _ _ _ _ _ _ h1 h2 h3 h4
+  exact MarkedBlowupStage.mk_congr3 _ _ _ _ _ _ _ _ _ h1 h2 h3 h4
 
 theorem append_stage_of_gt (hinv : IsoTransportAxioms.{u}) {i : ℕ} (h : s.toBlowupSequenceData.length < i) :
-    (s.append4 t hinv).scaledGermValuation i =
-      (t.scaledGermValuation (i - s.toBlowupSequenceData.length)).approximable_of_good_approx
+    (s.append4 t hinv).stage5 i =
+      (t.stage5 (i - s.toBlowupSequenceData.length)).approximable_of_good_approx
         (eqToIso (appendedSequence_obj_of_gt s t h)) := by
   have h1 : s.appendIdeal t i =
       (t.ideal (i - s.toBlowupSequenceData.length)).comap (eqToHom (appendedSequence_obj_of_gt s t h)) :=
@@ -191,15 +191,15 @@ theorem append_stage_of_gt (hinv : IsoTransportAxioms.{u}) {i : ℕ} (h : s.toBl
       (t.toBlowupSequenceData.center (i - s.toBlowupSequenceData.length)).comap
         (eqToHom (appendedSequence_obj_of_gt s t h)) :=
     appendedSequence_center_of_gt s t h
-  exact MarkedBlowupStage.mk_eq_of_eventually_eq _ _ _ _ _ _ _ _ _ h1 h2 h3 h4
+  exact MarkedBlowupStage.mk_congr3 _ _ _ _ _ _ _ _ _ h1 h2 h3 h4
 
 theorem append_stage_final_of_pos (hinv : IsoTransportAxioms.{u}) (h : 0 < t.toBlowupSequenceData.length) :
-    (s.append4 t hinv).scaledGermValuation ((s.append4 t hinv).toBlowupSequenceData.length) =
-      (t.scaledGermValuation t.toBlowupSequenceData.length).approximable_of_good_approx
+    (s.append4 t hinv).stage5 ((s.append4 t hinv).toBlowupSequenceData.length) =
+      (t.stage5 t.toBlowupSequenceData.length).approximable_of_good_approx
         (eqToIso (appendedSequence_obj_total s t h)) := by
   have hgt : s.toBlowupSequenceData.length < s.toBlowupSequenceData.length + t.toBlowupSequenceData.length := by omega
-  have key : (s.append4 t hinv).scaledGermValuation (s.toBlowupSequenceData.length + t.toBlowupSequenceData.length) =
-      (t.scaledGermValuation t.toBlowupSequenceData.length).approximable_of_good_approx
+  have key : (s.append4 t hinv).stage5 (s.toBlowupSequenceData.length + t.toBlowupSequenceData.length) =
+      (t.stage5 t.toBlowupSequenceData.length).approximable_of_good_approx
         (eqToIso (appendedSequence_obj_total s t h)) := by
     rw [append_stage_of_gt s t hinv hgt]
     exact transport_stage_eq_of_index_eq t (by omega) _ _
@@ -207,19 +207,19 @@ theorem append_stage_final_of_pos (hinv : IsoTransportAxioms.{u}) (h : 0 < t.toB
 
 theorem append_preserves_stage_property (hinv : IsoTransportAxioms.{u}) (P : MarkedBlowupStage.{u} k → Prop)
     (hP : IsIsoInvariant P)
-    (hs : ∀ i < s.toBlowupSequenceData.length, P (s.scaledGermValuation i))
-    (ht : ∀ i < t.toBlowupSequenceData.length, P (t.scaledGermValuation i))
+    (hs : ∀ i < s.toBlowupSequenceData.length, P (s.stage5 i))
+    (ht : ∀ i < t.toBlowupSequenceData.length, P (t.stage5 i))
     (i : ℕ) (hi : i < (s.append4 t hinv).toBlowupSequenceData.length) :
-    P ((s.append4 t hinv).scaledGermValuation i) := by
+    P ((s.append4 t hinv).stage5 i) := by
   have hN : i < s.toBlowupSequenceData.length + t.toBlowupSequenceData.length := hi
   rcases lt_trichotomy i s.toBlowupSequenceData.length with hlt | heq | hgt
   · rw [append_stage_of_lt s t hinv hlt]
-    exact hP (s.scaledGermValuation i) _ _ (hs i hlt)
+    exact hP (s.stage5 i) _ _ (hs i hlt)
   · subst heq
     rw [append_stage_at_join s t hinv]
-    exact hP _ _ _ (hP (t.scaledGermValuation 0) _ _ (ht 0 (by omega)))
+    exact hP _ _ _ (hP (t.stage5 0) _ _ (ht 0 (by omega)))
   · rw [append_stage_of_gt s t hinv hgt]
-    exact hP (t.scaledGermValuation (i - s.toBlowupSequenceData.length)) _ _
+    exact hP (t.stage5 (i - s.toBlowupSequenceData.length)) _ _
       (ht (i - s.toBlowupSequenceData.length) (by omega))
 
 end MarkedBlowupSequenceData

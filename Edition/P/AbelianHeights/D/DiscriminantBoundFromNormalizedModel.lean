@@ -42,18 +42,18 @@ private lemma sum_log_norm_factors_le (n : ℕ) (hn : 0 < n) :
     rw [Ideal.absNorm_span_singleton, ← map_natCast (algebraMap ℤ (𝓞 K)),
       Algebra.norm_algebraMap, RingOfIntegers.rank]
     simp
-  have hProdBound : ∏ w ∈ T, w ∣ Ideal.span {(n : 𝓞 K)} := by
+  have hProdDvd : ∏ w ∈ T, w ∣ Ideal.span {(n : 𝓞 K)} := by
     have h1 : ∏ w ∈ T, w ∣ (normalizedFactors (Ideal.span {(n : 𝓞 K)})).prod :=
       Multiset.toFinset_prod_dvd_prod _
     rwa [(associated_iff_eq.mp (prod_normalizedFactors hSpanNe2))] at h1
-  have hdvd : Ideal.absNorm (∏ w ∈ T, w) ∣ n ^ finrank ℚ K := hnorm ▸ map_dvd _ hProdBound
+  have hdvd : Ideal.absNorm (∏ w ∈ T, w) ∣ n ^ finrank ℚ K := hnorm ▸ map_dvd _ hProdDvd
   have hpos : 0 < Ideal.absNorm (∏ w ∈ T, w) :=
     Nat.pos_of_dvd_of_pos hdvd (pow_pos hn _)
-  have hNonzero : ∀ w ∈ T, (Ideal.absNorm w : ℝ) ≠ 0 := by
+  have hNormNeZero : ∀ w ∈ T, (Ideal.absNorm w : ℝ) ≠ 0 := by
     intro w hw
     have h0 : ∏ w ∈ T, Ideal.absNorm w ≠ 0 := by rw [← map_prod]; exact hpos.ne'
     exact_mod_cast Finset.prod_ne_zero_iff.mp h0 w hw
-  rw [← Real.log_prod hNonzero, ← Real.log_pow, ← Nat.cast_prod, ← map_prod]
+  rw [← Real.log_prod hNormNeZero, ← Real.log_pow, ← Nat.cast_prod, ← map_prod]
   apply Real.log_le_log (by exact_mod_cast hpos)
   exact_mod_cast Nat.le_of_dvd (pow_pos hn _) hdvd
 
@@ -68,19 +68,19 @@ theorem discr_bound_of_normalized : discrBoundOfNormalized := by
   set S' := S.image (·.asIdeal) ∪ T
   have hunr : ∀ w : Ideal (𝓞 K), w.IsPrime → w ≠ ⊥ → w ∉ S' →
       Algebra.IsUnramifiedIn (𝓞 L) w := by
-    intro w hw hw0 hwAux4
-    exact hS ⟨w, hw, hw0⟩ (fun h => hwAux4 (Finset.mem_union_left _
+    intro w hw hw0 hwNotMem
+    exact hS ⟨w, hw, hw0⟩ (fun h => hwNotMem (Finset.mem_union_left _
       (Finset.mem_image_of_mem _ h)))
-      (fun h => hwAux4 (Finset.mem_union_right _ (prime_mem_factors_of_mem
+      (fun h => hwNotMem (Finset.mem_union_right _ (prime_mem_factors_of_mem
         (by exact_mod_cast (Nat.factorial_pos D).ne') hw hw0 h)))
   have h := hC₀ K L hd hD S' hunr
   have hdPos : (0 : ℝ) < d := by
     rw [← hd]; exact_mod_cast finrank_pos
   have hnpos : (0 : ℝ) < finrank K L := by exact_mod_cast finrank_pos
-  have hFinrank2 : (finrank ℚ L : ℝ) = d * finrank K L := by
+  have hFinrankEq : (finrank ℚ L : ℝ) = d * finrank K L := by
     rw [← Module.finrank_mul_finrank ℚ K L, hd]; push_cast; ring
-  rw [hFinrank2, hd, div_le_iff₀ (mul_pos hdPos hnpos)] at h
-  have hlog : ∀ w : Ideal (𝓞 K), 0 ≤ Real.log (Ideal.absNorm w) := fun w =>
+  rw [hFinrankEq, hd, div_le_iff₀ (mul_pos hdPos hnpos)] at h
+  have hLogNormNonneg : ∀ w : Ideal (𝓞 K), 0 ≤ Real.log (Ideal.absNorm w) := fun w =>
     Real.log_natCast_nonneg _
   have himage : ∑ w ∈ S.image (·.asIdeal), Real.log (Ideal.absNorm w) =
       ∑ w ∈ S, Real.log (Ideal.absNorm w.asIdeal) :=
@@ -89,9 +89,9 @@ theorem discr_bound_of_normalized : discrBoundOfNormalized := by
       ∑ w ∈ S.image (·.asIdeal), Real.log (Ideal.absNorm w) +
         ∑ w ∈ T, Real.log (Ideal.absNorm w) := by
     rw [← Finset.sum_union_inter]
-    exact le_add_of_nonneg_right (Finset.sum_nonneg fun w _ => hlog w)
-  have hLogSumBound9 := sum_log_norm_factors_le (K := K) D.factorial (Nat.factorial_pos D)
-  rw [hd] at hLogSumBound9
+    exact le_add_of_nonneg_right (Finset.sum_nonneg fun w _ => hLogNormNonneg w)
+  have hFactorialAux := sum_log_norm_factors_le (K := K) D.factorial (Nat.factorial_pos D)
+  rw [hd] at hFactorialAux
   set n : ℝ := (finrank K L : ℝ)
   set A := Real.log |(discr K : ℝ)|
   set σ := ∑ w ∈ S, Real.log (Ideal.absNorm w.asIdeal)
@@ -99,14 +99,14 @@ theorem discr_bound_of_normalized : discrBoundOfNormalized := by
   set ℓ := Real.log (D.factorial : ℝ)
   have hσ' : σ' ≤ σ + d * ℓ := by linarith
   have hℓ : 0 ≤ ℓ := Real.log_natCast_nonneg _
-  have hNormComparison : n ≤ D := Nat.cast_le.mpr hD
+  have hnLeD : n ≤ D := Nat.cast_le.mpr hD
   have h1 : (A / d + 1 / d * σ' + C₀) * (d * n) = n * A + n * σ' + d * n * C₀ := by
     field_simp
   have h2 : n * σ' ≤ n * (σ + d * ℓ) := mul_le_mul_of_nonneg_left hσ' hnpos.le
   have h3 : n * d * (C₀ + ℓ) ≤ n * d * (|C₀| + ℓ) :=
     mul_le_mul_of_nonneg_left (by linarith [le_abs_self C₀]) (by positivity)
   have h4 : n * d * (|C₀| + ℓ) ≤ D * d * (|C₀| + ℓ) :=
-    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hNormComparison hdPos.le) (by positivity)
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hnLeD hdPos.le) (by positivity)
   rw [h1] at h
   linarith
 

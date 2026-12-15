@@ -12,7 +12,7 @@ public import P.Arithmetic.I.IntegralGeneratorsAndWittEmbeddings
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.Torsion2
+namespace ArithmeticCore.V.Reduction29
 open NumberField Module StatementData Filter Polynomial ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Compatibility
 
 def FibreSumsVanish {n : ℕ} {F : Type} [Field F] (π : Fin n → Fin n) (y : Fin n → F) : Prop :=
@@ -133,12 +133,12 @@ def CountingFieldsReduction : Prop := DiscrPrimesRadical → SmallGeneratorsExis
 
 theorem generator_count_estimates (dual : LogJacobianBounds.DualDerivationsExist2) (expansion : Assumptions2.DerivationBasisExpansion) (values : Assumptions2.PlaceResidueProperties)
     (points : Assumptions2.FiniteSetPointRealization) (hInput42 : BoundedUltraproductExists) (logDeriv6 : AlgebraicRationalProductEmbedding) (expTower : SimpleRootTowerLift)
-    (hLogNonneg12 : LogDerivativeExpansion2) (pole : RationalRowTransformBound) (slot_optional_label_card_le : FinitePlaceRamificationDiscriminantBounds) (theta : ExistsIntegralGenerator)
-    (choice : independentTupleSelection) (slopeEstimate : BallCellPartition) (derivative : derivationPolynomialOnRoots) (radical : CoprimeIntegralityTransfer)
-    (discriminant : DiscrPrimesRadical) (rank : derivationRankReduction) (genericLinearForm : congruenceIntegralityReduction)
+    (combine8 : LogDerivativeExpansion2) (pole : RationalRowTransformBound) (slot_optional_label_card_le : FinitePlaceRamificationDiscriminantBounds) (theta : ExistsIntegralGenerator)
+    (choice : independentTupleSelection) (volume5 : BallCellPartition) (derivative : derivationPolynomialOnRoots) (radical : CoprimeIntegralityTransfer)
+    (discriminant : DiscrPrimesRadical) (rank : derivationRankReduction) (reduction16 : congruenceIntegralityReduction)
     (hComponentAux5 : determinantVanishingReduction) (hFormula9 : clusterIndependenceReduction) (sequence : clusterSequenceExclusionReduction) (relation : clusterRelationReduction)
     (count : minimalConjugateCountReduction) (generated : minimalGeneratorReduction) (core : CountingFieldsReduction) : DedekindLocal.GeneratorCountEstimates :=
-  core discriminant (generated theta) (count slopeEstimate choice (relation hInput42 (sequence values points logDeriv6 expTower
-    hLogNonneg12 pole derivative (rank dual expansion) (hFormula9 values) (hComponentAux5 slopeEstimate (genericLinearForm slot_optional_label_card_le radical)))))
+  core discriminant (generated theta) (count volume5 choice (relation hInput42 (sequence values points logDeriv6 expTower
+    combine8 pole derivative (rank dual expansion) (hFormula9 values) (hComponentAux5 volume5 (reduction16 slot_optional_label_card_le radical)))))
 
-end ArithmeticCore.V.Torsion2
+end ArithmeticCore.V.Reduction29

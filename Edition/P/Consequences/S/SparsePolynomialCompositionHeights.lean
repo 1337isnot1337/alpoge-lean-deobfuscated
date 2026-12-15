@@ -109,12 +109,12 @@ private theorem IsSparseBounded.total_degree_and_coeff_height_le {k B D : ℕ} {
     fun m => ?_⟩
   · rw [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two]
     exact hd i
-  · have hlog : Real.log 2 ≤ 1 := Real.log_two_lt_d9.le.trans (by norm_num)
+  · have hLogTwoLe : Real.log 2 ≤ 1 := Real.log_two_lt_d9.le.trans (by norm_num)
     rw [coeff_sum]
     simp only [coeff_monomial]
     refine (ht_sum_le_sum_add_log_two4 _ _).trans ?_
     calc ∑ i, (ht (if d i = m then c i else 0) + Real.log 2) ≤ ∑ _i : ι, ((B : ℝ) + 1) := by
-          refine Finset.sum_le_sum fun i _ => add_le_add ?_ hlog
+          refine Finset.sum_le_sum fun i _ => add_le_add ?_ hLogTwoLe
           split_ifs
           exacts [hc i, by simp]
       _ ≤ k * ((B : ℝ) + 1) := by
@@ -161,18 +161,18 @@ private theorem bind_eq_sum_support (P : MvPolynomial (Fin 2) F) (Q : Fin 2 → 
 
 theorem composition_height_bound : BivariateSubstitutionLift := by
   intro G G' hG g F _ _ P Q hP hQ
-  have hPointwise : ∀ m ∈ P.support, IsSparseBounded (((g + 1) ^ 2) ^ g * ((g + 1) ^ 2) ^ g)
+  have hSupportBound : ∀ m ∈ P.support, IsSparseBounded (((g + 1) ^ 2) ^ g * ((g + 1) ^ 2) ^ g)
       (g + (g * g + g * g)) (g * g + g * g) (C (P.coeff m) * (Q 0 ^ m 0 * Q 1 ^ m 1)) := by
     intro m hm
-    have hdeg := (degree_sum_le_total_degree hm).trans hP.1
-    have hPowBound8 (i : Fin 2) (hi : m i ≤ g) :
+    have hDegLe := (degree_sum_le_total_degree hm).trans hP.1
+    have hPowBound (i : Fin 2) (hi : m i ≤ g) :
         IsSparseBounded (((g + 1) ^ 2) ^ g) (g * g) (g * g) (Q i ^ m i) :=
       ((sparse_bounded_of_bounded (hQ i)).pow (m i)).mono
         (Nat.pow_le_pow_right (by positivity) hi) (Nat.mul_le_mul_right _ hi)
         (Nat.mul_le_mul_right _ hi)
-    exact ((sparse_bounded_C (hP.2 m)).mul ((hPowBound8 0 (by omega)).mul (hPowBound8 1 (by omega)))).mono
+    exact ((sparse_bounded_C (hP.2 m)).mul ((hPowBound 0 (by omega)).mul (hPowBound 1 (by omega)))).mono
       (one_mul _).le le_rfl (zero_add _).le
-  have hsum := ((sparse_bounded_sum _ hPointwise).mono
+  have hsum := ((sparse_bounded_sum _ hSupportBound).mono
     (Nat.mul_le_mul_right _ (support_card_le_of_total_degree_le4 hP.1)) le_rfl le_rfl).total_degree_and_coeff_height_le
   rw [← bind_eq_sum_support] at hsum
   have h := hG.1
@@ -180,16 +180,16 @@ theorem composition_height_bound : BivariateSubstitutionLift := by
   have c2 : 2 ≤ G^[2] g := le_trans (by norm_num) (h.thousand_le_iterate g)
   have hg : g ≤ G^[2] g := h.le_growth_iterate 2 g
   have hK : (g + 1) ^ 2 ≤ G^[4] g := h.twice_pow_le (h.val_add_le hg c1) (h.up c2 (by norm_num))
-  have hGrowthBound7 : ((g + 1) ^ 2) ^ g ≤ G^[5] g := h.twice_pow_le hK (h.up hg (by norm_num))
+  have hBaseLe : ((g + 1) ^ 2) ^ g ≤ G^[5] g := h.twice_pow_le hK (h.up hg (by norm_num))
   have hA : (g + 1) ^ 2 * (((g + 1) ^ 2) ^ g * ((g + 1) ^ 2) ^ g) ≤ G^[7] g :=
-    h.val_prod_le_add (h.up hK (by norm_num)) (h.val_prod_le_add hGrowthBound7 hGrowthBound7)
+    h.val_prod_le_add (h.up hK (by norm_num)) (h.val_prod_le_add hBaseLe hBaseLe)
   have hgg : g * g + g * g ≤ G^[4] g := h.val_add_le (h.val_prod_le_add hg hg) (h.val_prod_le_add hg hg)
   have hB : g + (g * g + g * g) + 1 ≤ G^[6] g :=
     h.val_add_le (h.val_add_le (h.up hg (by norm_num)) hgg) (h.up c1 (by norm_num))
   have hX := hG.le (h.val_prod_le_add hA (h.up hB (by norm_num))) (by norm_num : 8 ≤ 99)
-  have hAPos : 0 < (g + 1) ^ 2 * (((g + 1) ^ 2) ^ g * ((g + 1) ^ 2) ^ g) := by positivity
+  have hPos : 0 < (g + 1) ^ 2 * (((g + 1) ^ 2) ^ g * ((g + 1) ^ 2) ^ g) := by positivity
   refine ⟨hsum.1.trans (le_trans ?_ hX), fun m => (hsum.2 m).trans ?_⟩
-  · exact le_trans (by omega) (Nat.le_mul_of_pos_left _ hAPos)
+  · exact le_trans (by omega) (Nat.le_mul_of_pos_left _ hPos)
   · exact_mod_cast hX
 
 end ArithmeticResults.HomogeneousMap

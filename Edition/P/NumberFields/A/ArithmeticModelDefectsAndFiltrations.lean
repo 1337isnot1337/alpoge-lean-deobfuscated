@@ -81,7 +81,7 @@ structure ArithmeticModel2 (A : ArithmeticModel) (𝔽 : Type) [Field 𝔽] [Num
   dim_ext2 : ∀ U, FiniteRankModel.size2 (ext U) = FiniteRankModel.size2 U
   ext_top : ext ⊤ = ⊤
   ext_pred : ∀ U, A.Generated U → toEquivariantModel.Generated (ext U)
-  dimCompat : ∀ π U, red π (ext U) = A.red π.1 U
+  redExt : ∀ π U, red π (ext U) = A.red π.1 U
 
 namespace ArithmeticModel2
 variable {A : ArithmeticModel} {F : Type} [Field F] [NumberField F] (B : ArithmeticModel2 A F) {ι κ : Type}
@@ -154,7 +154,7 @@ structure ArithmeticDegreeTheory {A : ArithmeticModel} (d : DegreeTheory A) {F :
     deg S + B.tau2 (projLeft ι κ) S - Fintype.card (ι ⊕ κ) * Real.log 2 ≤
       deg (S.comap2 (intMatrixCast F (inclRight ι κ)) : B.M.Sub κ) + deg
           (S.map (intMatrixCast F (projLeft ι κ)) : B.M.Sub ι)
-  injectiveMulVecBound : ∀ {ι} [Fintype ι] (g : Matrix ι ι (𝓞 F)) (S : B.M.Sub ι) (c : ℝ), B.Generated S →
+  hSubBound5 : ∀ {ι} [Fintype ι] (g : Matrix ι ι (𝓞 F)) (S : B.M.Sub ι) (c : ℝ), B.Generated S →
       Function.Injective g.mulVec →
     (∀ k i, logHouse (g k i) ≤ c) →
     deg S - Fintype.card ι * (c + degreeErrorConstant F + Real.log (1 + Fintype.card ι)) ≤

@@ -24,29 +24,29 @@ theorem degree_eq_of_mem_degreeExponents {q D : ℕ} {ν : Fin q →₀ ℕ} (h 
   simpa using ht
 
 theorem span_coeffFunctional_eq_top {F : Type} [Field F] {q D : ℕ} {β : Type} (e : β → MvPolynomial (Fin q) F)
-    (hSpan : ∀ g : MvPolynomial (Fin q) F, g.IsHomogeneous D → g ∈ Submodule.span F (Set.range e)) :
+    (hHomogeneousMemSpan : ∀ g : MvPolynomial (Fin q) F, g.IsHomogeneous D → g ∈ Submodule.span F (Set.range e)) :
     Submodule.span F (Set.range (degreeCoeffMap F q D ∘ e)) = ⊤ := by
   rw [Set.range_comp, Submodule.span_image, eq_top_iff, ← (Pi.basisFun F (degreeExponents3 q D)).span_eq,
     Submodule.span_le]
   rintro _ ⟨ν, rfl⟩
-  refine ⟨monomial ν.1 1, hSpan _ (isHomogeneous_monomial _ (degree_eq_of_mem_degreeExponents ν.2)), ?_⟩
+  refine ⟨monomial ν.1 1, hHomogeneousMemSpan _ (isHomogeneous_monomial _ (degree_eq_of_mem_degreeExponents ν.2)), ?_⟩
   ext ν'
   change (monomial ν.1 (1 : F)).coeff ν'.1 = Pi.basisFun F (degreeExponents3 q D) ν ν'
   rw [coeff_monomial, Pi.basisFun_apply, Pi.single_apply]
-  split_ifs with hVal2 hsub hsub
+  split_ifs with hValEq63 hsub hsub
   · rfl
-  · exact absurd (Subtype.ext hVal2.symm) hsub
-  · exact absurd (congrArg Subtype.val hsub).symm hVal2
+  · exact absurd (Subtype.ext hValEq63.symm) hsub
+  · exact absurd (congrArg Subtype.val hsub).symm hValEq63
   · rfl
 
 end ExistsNonsingularSelection
 
 open ExistsNonsingularSelection in
 theorem nonsingular_selection_exists : ExistsNonsingularSelection := by
-  intro F _ q D β e _ hSpan
-  obtain ⟨κ, a, -, homogeneous_eq_span_variable_pow, hli⟩ := exists_linearIndependent' F (degreeCoeffMap F q D ∘ e)
+  intro F _ q D β e _ hHomogeneousMemSpan
+  obtain ⟨κ, a, -, hSpan2, hli⟩ := exists_linearIndependent' F (degreeCoeffMap F q D ∘ e)
   have htop : Submodule.span F (Set.range ((degreeCoeffMap F q D ∘ e) ∘ a)) = ⊤ :=
-    homogeneous_eq_span_variable_pow.trans (span_coeffFunctional_eq_top e hSpan)
+    hSpan2.trans (span_coeffFunctional_eq_top e hHomogeneousMemSpan)
   let σ := (Pi.basisFun F (degreeExponents3 q D)).indexEquiv (Basis.mk hli htop.ge)
   refine ⟨a ∘ σ, ?_⟩
   have hrows : LinearIndependent F (Matrix.of fun μ ν : degreeExponents3 q D => (e ((a ∘ σ) μ)).coeff ν).row :=

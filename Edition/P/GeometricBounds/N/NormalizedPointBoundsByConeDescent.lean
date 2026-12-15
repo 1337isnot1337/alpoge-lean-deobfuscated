@@ -32,8 +32,8 @@ theorem comap_valuation_le_iff4 {K L : Type} [Field K] [Field L] (φ : K →+* L
       have h0 : φ x = 0 := by rw [← hb]; simp
       have hx : x = 0 := (map_eq_zero φ).1 h0
       exact ⟨0, by simp [hx]⟩
-    · have hPhiRegular : φ y ≠ 0 := (map_ne_zero φ).2 hy
-      have hxy : φ (x / y) = b := by rw [map_div₀, ← hb, mul_div_cancel_right₀ _ hPhiRegular]
+    · have hyNeZero : φ y ≠ 0 := (map_ne_zero φ).2 hy
+      have hxy : φ (x / y) = b := by rw [map_div₀, ← hb, mul_div_cancel_right₀ _ hyNeZero]
       refine ⟨⟨x / y, ValuationSubring.mem_comap.2 (hxy ▸ b.2)⟩, ?_⟩
       exact div_mul_cancel₀ x hy
 
@@ -72,8 +72,7 @@ theorem scale_one (Q : System) {L : Type} [Field L] (y : Fin Q.N → L) :
   funext p
   simp [System.scale_transfer_props]
 
-theorem cone_condition_of_rescaled_chart (hScale2 : SystemScalingProperties) {Q : System} (hEstimates :
-    Q.BoxEstimates) {n : ℕ} {X : DifferentialField n}
+theorem cone_condition_of_rescaled_chart (hScaling4 : SystemScalingProperties) {Q : System} (hBoxEst4 : Q.BoxEstimates) {n : ℕ} {X : DifferentialField n}
     (R : EulerExtension X) {x : Fin Q.N → X.K} (hPoint4 : Q.IsPoint2 x) (hSplit7 : Q.IsSplitAlong x)
     (O : ValuationSubring R.Ω) (hQ : ∀ q : ℚ, (q : R.Ω) ∈ O) {a : X.K} (ha : a ≠ 0)
     (hw : O.valuation (R.u * algebraMap X.K R.Ω a) = 1) {z : Fin Q.r × (Fin Q.N → X.K)}
@@ -83,23 +82,23 @@ theorem cone_condition_of_rescaled_chart (hScale2 : SystemScalingProperties) {Q 
   set ρ := algebraMap X.K R.Ω with hρ
   have hu0 : R.u ≠ 0 := R.free.ne_zero
   have hμ : ρ a⁻¹ ≠ 0 := by simp [ha]
-  obtain ⟨hHeightBound10, -, h3⟩ := hScale2 Q X.K R.Ω ρ x (ρ a⁻¹) hEstimates hPoint4 hμ
+  obtain ⟨hScaleFst, -, h3⟩ := hScaling4 Q X.K R.Ω ρ x (ρ a⁻¹) hBoxEst4 hPoint4 hμ
   obtain ⟨-, hInvScale, -⟩ := h3 hSplit7
   have heq1 : Q.scale_transfer_props (ρ a⁻¹) (ρ ∘ z.2) = ρ ∘ Q.scale_transfer_props a⁻¹ z.2 := (map_weighted_scale Q ρ a⁻¹ z.2).symm
-  have hLt : (z.1, ρ ∘ Q.scale_transfer_props a⁻¹ z.2) ∈ Q.forms2 (Q.scale_transfer_props (ρ a⁻¹) (ρ ∘ x)) := by
+  have hConeMem : (z.1, ρ ∘ Q.scale_transfer_props a⁻¹ z.2) ∈ Q.forms2 (Q.scale_transfer_props (ρ a⁻¹) (ρ ∘ x)) := by
     rw [hInvScale, ← heq1]
     exact ⟨z, hz, rfl⟩
-  have hAux6 : O.valuation (Q.W : R.Ω) = 1 := by
-    have hWNeZero : (Q.W : R.Ω) ≠ 0 := by exact_mod_cast hEstimates.weights.1.ne'
+  have hValWOne : O.valuation (Q.W : R.Ω) = 1 := by
+    have hWNeZero : (Q.W : R.Ω) ≠ 0 := by exact_mod_cast hBoxEst4.weights.1.ne'
     apply valuation_eq_one_of_mem_of_inv_mem5 O _ _ hWNeZero
     · exact_mod_cast hQ (Q.W : ℚ)
     · simpa using hQ ((Q.W : ℚ)⁻¹)
-  obtain ⟨-, hunit⟩ := hEstimates.unit R.Ω _ O hHeightBound10 hAux6 _ hLt (fun p => hint p)
+  obtain ⟨-, hunit⟩ := hBoxEst4.unit R.Ω _ O hScaleFst hValWOne _ hConeMem (fun p => hint p)
     ⟨l, by simpa [aeval_comp_eq_map_aeval4] using hδ⟩
   obtain ⟨l', hl'⟩ := hunit _ hw
-  obtain ⟨-, -, hTLe⟩ := hScale2 Q X.K R.Ω ρ x R.u hEstimates hPoint4 hu0
-  obtain ⟨-, hMulScale, -⟩ := hTLe hSplit7
-  have hFourK : Q.scale_transfer_props (R.u * ρ a) (ρ ∘ Q.scale_transfer_props a⁻¹ z.2) = Q.scale_transfer_props R.u (ρ ∘ z.2) := by
+  obtain ⟨-, -, hScaleLast⟩ := hScaling4 Q X.K R.Ω ρ x R.u hBoxEst4 hPoint4 hu0
+  obtain ⟨-, hMulScale, -⟩ := hScaleLast hSplit7
+  have hScaleMul : Q.scale_transfer_props (R.u * ρ a) (ρ ∘ Q.scale_transfer_props a⁻¹ z.2) = Q.scale_transfer_props R.u (ρ ∘ z.2) := by
     rw [← heq1, scale_scale, mul_assoc, ← map_mul, mul_inv_cancel₀ ha, map_one, mul_one]
   refine ⟨(z.1, Q.scale_transfer_props R.u (ρ ∘ z.2)), ?_, ?_, l', ?_⟩
   · show _ ∈ Q.forms2 (Q.scale_transfer_props R.u (ρ ∘ x))
@@ -107,12 +106,12 @@ theorem cone_condition_of_rescaled_chart (hScale2 : SystemScalingProperties) {Q 
     exact ⟨z, hz, rfl⟩
   · intro p
     show Q.scale_transfer_props R.u (ρ ∘ z.2) p ∈ O
-    rw [← hFourK, ← ValuationSubring.valuation_le_one_iff]
+    rw [← hScaleMul, ← ValuationSubring.valuation_le_one_iff]
     simp only [System.scale_transfer_props]
     rw [map_mul, map_zpow₀, hw, one_zpow, one_mul, ValuationSubring.valuation_le_one_iff]
     exact hint p
   · show O.valuation (aeval (Q.scale_transfer_props R.u (ρ ∘ z.2)) (Q.δ z.1 l')) = 1
-    rw [← hFourK]
+    rw [← hScaleMul]
     exact hl'
 
 theorem cone_gen_le_rescaled_closure {Q : System} {n : ℕ} {X : DifferentialField n} (R : EulerExtension X) (x : Fin Q.N → X.K) {a : X.K}
@@ -139,61 +138,58 @@ theorem cone_gen_le_rescaled_closure {Q : System} {n : ℕ} {X : DifferentialFie
 end normalized_bound_from_cone_descent
 
 theorem normalized_bound_from_cone_descent : NormalizedBoundFromConeDescent := by
-  intro hEval3 hBoundExists hValuationLe hGroundFamily hOver5 selection_of_step_error hScale2 hIdem3 Q n c j
-      X x hEstimates hRatCase hAuxPolynomial
+  intro hEval hBoundExists hValuationLe hGroundFamily hOver selection_of_step_error hScaling4 hIdem Q n c j X x hBoxEst4 hRatCase hAuxPolynomial
   obtain ⟨R⟩ := hBoundExists n X
-  have hSl := hAuxPolynomial
-  obtain ⟨hPoint4, hSplit7, -, ⟨p₀, hpZeroSpec, hPointNeZero⟩, -⟩ := hSl
+  have hAuxPoly := hAuxPolynomial
+  obtain ⟨hPoint4, hSplit7, -, ⟨p₀, hpZeroSpec, hp0Aux⟩, -⟩ := hAuxPoly
   set ρ := algebraMap X.K R.Ω with hρ
   set J := j * Q.importedProjectiveLevelBound c with hIndexJ
   set M := j * Q.importedProjectiveLevelBound c + (n + 5) * Q.E + 1 with hM
   have hu0 : R.u ≠ 0 := R.free.ne_zero
-  obtain ⟨hWNeZero, hDiscDvd2, hdisc⟩ := hEstimates.weights
-  obtain ⟨f, hfProp, hfNeZero2, hfLocal⟩ := hIdem3 Q n c j (n + 5) X R x hEstimates hRatCase hAuxPolynomial
-  obtain ⟨scaledPoint, hPower3, hPowLe7⟩ := hScale2 Q X.K R.Ω ρ x R.u hEstimates hPoint4 hu0
-  obtain ⟨-, -, hScaleCone⟩ := hPowLe7 hSplit7
+  obtain ⟨hWNeZero, hWeightsSnd, hdisc⟩ := hBoxEst4.weights
+  obtain ⟨f, hfProp, hfZMultiples, hfLocal⟩ := hIdem Q n c j (n + 5) X R x hBoxEst4 hRatCase hAuxPolynomial
+  obtain ⟨scaledPoint, hScaledMem, hScaledVal⟩ := hScaling4 Q X.K R.Ω ρ x R.u hBoxEst4 hPoint4 hu0
+  obtain ⟨-, -, hScaleCone⟩ := hScaledVal hSplit7
   have hcone : Q.cone2 R x = Q.scale_transfer_props R.u (ρ ∘ x) := rfl
-  have hPowNonnegPrime : Q.pow x p₀ = 1 := by simp [System.pow, hpZeroSpec, hPointNeZero]
+  have hPowBaseOne : Q.pow x p₀ = 1 := by simp [System.pow, hpZeroSpec, hp0Aux]
   set g := R.u ^ (J + (n + 5) * Q.W) * f with hg
-  have haAux2 : ∀ O : ValuationSubring R.Ω, (∀ a, ρ a ∈ O) →
+  have hValCrit : ∀ O : ValuationSubring R.Ω, (∀ a, ρ a ∈ O) →
       (R.u ∈ O → g ∈ O) ∧ (R.u ∉ O → g / R.u ^ ((n + 3) * Q.W) ∈ O) := by
     intro O hO
     have hQ : ∀ q : ℚ, (q : R.Ω) ∈ O := fun q => by simpa using hO q
-    obtain ⟨ξ, -, hAdmissibleWidth, hξ⟩ := hfLocal O hQ
+    obtain ⟨ξ, -, hNotUnit6, hξ⟩ := hfLocal O hQ
     obtain ⟨l, hl⟩ := hPoint4.2
-    have hbase := (hEstimates.point X.K x hPoint4).1
+    have hbase := (hBoxEst4.point X.K x hPoint4).1
     have hδ1 : O.valuation (ρ (aeval x (Q.δ Q.base l))) = 1 :=
-      normalized_bound_from_cone_descent.valuation_eq_one_of_mem_of_inv_mem5 O (hO _) (by rw [← map_inv₀]; exact hO _)
-          ((map_ne_zero ρ).2 hl)
-    have hLocV : placeVolumeSum R.D ξ ∈ O := by
-      refine hOver5 n X R O ξ hO (fun hu1 => hAdmissibleWidth ?_)
-      refine normalized_bound_from_cone_descent.cone_condition_of_rescaled_chart hScale2 hEstimates R hPoint4
-          hSplit7 O hQ one_ne_zero (by simp [hu1]) hbase
+      normalized_bound_from_cone_descent.valuation_eq_one_of_mem_of_inv_mem5 O (hO _) (by rw [← map_inv₀]; exact hO _) ((map_ne_zero ρ).2 hl)
+    have hMemO20 : placeVolumeSum R.D ξ ∈ O := by
+      refine hOver n X R O ξ hO (fun hu1 => hNotUnit6 ?_)
+      refine normalized_bound_from_cone_descent.cone_condition_of_rescaled_chart hScaling4 hBoxEst4 R hPoint4 hSplit7 O hQ one_ne_zero (by simp [hu1]) hbase
         (fun p => hO _) (l := l) ?_
       rw [inv_one, normalized_bound_from_cone_descent.scale_one]
       exact hδ1
-    have hBEstimate : Q.ImportedBelow x (O.comap ρ) 1 := by
-      refine hEstimates.below X.K x _ hPoint4 (fun q => ValuationSubring.mem_comap.2 (hO _))
+    have hBelowOne : Q.ImportedBelow x (O.comap ρ) 1 := by
+      refine hBoxEst4.below X.K x _ hPoint4 (fun q => ValuationSubring.mem_comap.2 (hO _))
         ⟨(Q.base, x), hbase, fun p => ValuationSubring.mem_comap.2 (hO _), l, ?_⟩
       exact normalized_bound_from_cone_descent.valuation_eq_one_of_mem_of_inv_mem5 _ (ValuationSubring.mem_comap.2 (hO _))
         (ValuationSubring.mem_comap.2 (hO _)) hl
-    have hBAux3 : Q.ImportedBelow (Q.cone2 R x) O R.u := by
-      have h := hScaleCone O 1 hBEstimate
+    have hConeBelow : Q.ImportedBelow (Q.cone2 R x) O R.u := by
+      have h := hScaleCone O 1 hBelowOne
       rw [map_one, mul_one] at h
       exact h
-    have hΛ : O.valuation (placeVolumeSum R.D ξ) ≤ 1 := (O.valuation_le_one_iff _).2 hLocV
+    have hΛ : O.valuation (placeVolumeSum R.D ξ) ≤ 1 := (O.valuation_le_one_iff _).2 hMemO20
     have hpc : ∀ q, O.valuation (Q.pow (Q.cone2 R x) q) ≤ O.valuation R.u ^ Q.W := by
       intro q
-      rw [hcone, hPower3, map_mul, map_pow]
+      rw [hcone, hScaledMem, map_mul, map_pow]
       exact mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 (hO _))
     have hg1 : ∀ B, 1 ≤ B → (∀ q, O.valuation (Q.pow (Q.cone2 R x) q) ≤ B) →
         O.valuation g ≤ B ^ (n + 3) := by
-      intro B hB1 hBSpec
-      have h := hξ R.u hBAux3 B hB1 hBSpec p₀
-      have auxiliaryBlockCompatibility : R.u ^ J * (Q.pow (Q.cone2 R x) p₀ ^ (n + 5) * f) = g := by
-        rw [hcone, hPower3, hPowNonnegPrime, map_one, mul_one, hg]
+      intro B hB1 hValBound24
+      have h := hξ R.u hConeBelow B hB1 hValBound24 p₀
+      have hGEq : R.u ^ J * (Q.pow (Q.cone2 R x) p₀ ^ (n + 5) * f) = g := by
+        rw [hcone, hScaledMem, hPowBaseOne, map_one, mul_one, hg]
         ring
-      rw [auxiliaryBlockCompatibility] at h
+      rw [hGEq] at h
       exact le_trans h (mul_le_of_le_one_right' (pow_le_one' hΛ _))
     constructor
     · intro hu
@@ -209,19 +205,19 @@ theorem normalized_bound_from_cone_descent : NormalizedBoundFromConeDescent := b
       obtain ⟨t, ht⟩ := (ValuationSubring.valuation_le_iff O _ _).1 h
       rw [← ht, mul_div_cancel_right₀ _ (pow_ne_zero _ hu0)]
       exact t.2
-  obtain ⟨P, hPdeg, hgPower⟩ := (selection_of_step_error X.K R.Ω R.u R.free).2 R.top g ((n + 3) * Q.W) haAux2
-  have hg0 : g ≠ 0 := mul_ne_zero (pow_ne_zero _ hu0) hfNeZero2
+  obtain ⟨P, hPdeg, hPSpec⟩ := (selection_of_step_error X.K R.Ω R.u R.free).2 R.top g ((n + 3) * Q.W) hValCrit
+  have hg0 : g ≠ 0 := mul_ne_zero (pow_ne_zero _ hu0) hfZMultiples
   have hP0 : P ≠ 0 := by
     rintro rfl
-    simp at hgPower
-    exact hg0 hgPower.symm
+    simp at hPSpec
+    exact hg0 hPSpec.symm
   set i' := P.natDegree with hi'
   set cc := P.leadingCoeff with hcc
-  have hccNonneg : cc ≠ 0 := Polynomial.leadingCoeff_ne_zero.2 hP0
+  have hccNeZero : cc ≠ 0 := Polynomial.leadingCoeff_ne_zero.2 hP0
   have hiPrimeLe : i' ≤ (n + 3) * Q.W := hPdeg
   set i := (n + 3) * Q.W - i' with hi
   have hii : i + i' = (n + 3) * Q.W := Nat.sub_add_cancel hiPrimeLe
-  have hStepError : ∀ a : X.K, a ≠ 0 → Transcendental X.K (R.u * ρ a) := by
+  have hTranscendental : ∀ a : X.K, a ≠ 0 → Transcendental X.K (R.u * ρ a) := by
     intro a ha
     have h := R.free.aeval (Polynomial.C a * Polynomial.X)
       (by rw [Polynomial.natDegree_C_mul_X a ha]; norm_num)
@@ -239,7 +235,7 @@ theorem normalized_bound_from_cone_descent : NormalizedBoundFromConeDescent := b
       show ρ a⁻¹ * (R.u * ρ a) = R.u
       rw [map_inv₀]
       field_simp
-    rw [h, hgPower]
+    rw [h, hPSpec]
   have core : ∀ (a : X.K) (O' : ValuationSubring R.Ω), a ≠ 0 → (∀ q : ℚ, (q : R.Ω) ∈ O') →
       IsGaussUnit X.K O' (R.u * ρ a) → Q.ImportedBelow (Q.cone2 R x) O' (R.u * ρ a) → ∀ p p',
       ∃ ξ : Fin (n + 1) → R.Ω, (∀ i, ξ i ∈ gen (Q.cone2 R x)) ∧
@@ -247,180 +243,178 @@ theorem normalized_bound_from_cone_descent : NormalizedBoundFromConeDescent := b
         O'.valuation (ρ (Q.pow x p * Q.pow x p' * a ^ ((J + i) * Q.W) * cc ^ Q.W)) ≤
           O'.valuation (placeVolumeSum R.D ξ) ^ (M * Q.W) := by
     intro a O' ha hQ' hG hB p p'
-    obtain ⟨ξ, hgAux10, hAdmissibleWidth, hξ⟩ := hfLocal O' hQ'
-    refine ⟨ξ, hgAux10, hAdmissibleWidth, ?_⟩
+    obtain ⟨ξ, hUnit26, hNotUnit6, hξ⟩ := hfLocal O' hQ'
+    refine ⟨ξ, hUnit26, hNotUnit6, ?_⟩
     have : Nonempty (Fin Q.N) := ⟨p₀⟩
-    obtain ⟨hOrderAux, hps⟩ := Finite.exists_max (fun p => O'.valuation (ρ (Q.pow x p)))
-    set Y := O'.valuation (ρ (Q.pow x hOrderAux)) with hY
-    have hYBound : 1 ≤ Y := by
+    obtain ⟨maxIdx, hps⟩ := Finite.exists_max (fun p => O'.valuation (ρ (Q.pow x p)))
+    set Y := O'.valuation (ρ (Q.pow x maxIdx)) with hY
+    have hYGeOne : 1 ≤ Y := by
       have h := hps p₀
-      rw [hPowNonnegPrime, map_one, map_one] at h
+      rw [hPowBaseOne, map_one, map_one] at h
       exact h
     have hw1 : O'.valuation (R.u * ρ a) = 1 := hG.1
-    set B := O'.valuation (Q.pow (Q.cone2 R x) hOrderAux) with hBAux
-    have hBEq : O'.valuation (ρ (a ^ Q.W)) * B = Y := by
-      rw [hBAux, hcone, hPower3, ← map_mul]
-      have he : ρ (a ^ Q.W) * (R.u ^ Q.W * ρ (Q.pow x hOrderAux)) =
-          (R.u * ρ a) ^ Q.W * ρ (Q.pow x hOrderAux) := by
+    set B := O'.valuation (Q.pow (Q.cone2 R x) maxIdx) with hBAux
+    have hValMulB : O'.valuation (ρ (a ^ Q.W)) * B = Y := by
+      rw [hBAux, hcone, hScaledMem, ← map_mul]
+      have he : ρ (a ^ Q.W) * (R.u ^ Q.W * ρ (Q.pow x maxIdx)) =
+          (R.u * ρ a) ^ Q.W * ρ (Q.pow x maxIdx) := by
         rw [map_pow]
         ring
       rw [he, map_mul, map_pow, hw1, one_pow, one_mul]
-    have hBSpec : ∀ q, O'.valuation (Q.pow (Q.cone2 R x) q) ≤ B := by
+    have hValBound24 : ∀ q, O'.valuation (Q.pow (Q.cone2 R x) q) ≤ B := by
       intro q
-      rw [hBAux, hcone, hPower3, hPower3, map_mul, map_mul]
+      rw [hBAux, hcone, hScaledMem, hScaledMem, map_mul, map_mul]
       exact mul_le_mul_right (hps q) _
     have hB1 : 1 ≤ B := by
-      obtain ⟨q, hqBound, hq⟩ := hB _ (hEstimates.point R.Ω _ scaledPoint).1
+      obtain ⟨q, hqMem, hq⟩ := hB _ (hBoxEst4.point R.Ω _ scaledPoint).1
       rw [map_zpow₀, hw1, one_zpow] at hq
-      refine le_trans ?_ (hBSpec q)
-      have hqPos2 := hdisc q hqBound
-      simp only [System.pow, hqPos2, ↓reduceIte, map_pow]
+      refine le_trans ?_ (hValBound24 q)
+      have hDiscQ := hdisc q hqMem
+      simp only [System.pow, hDiscQ, ↓reduceIte, map_pow]
       exact one_le_pow_of_one_le' hq _
-    have h1 := hξ _ hB B hB1 hBSpec hOrderAux
+    have h1 := hξ _ hB B hB1 hValBound24 maxIdx
     set Λ := O'.valuation (placeVolumeSum R.D ξ) with hΛ
-    have hAux7 := hG.2 (P.comp (Polynomial.C a⁻¹ * Polynomial.X)) i'
-    rw [hres a ha, Polynomial.comp_C_mul_X_coeff] at hAux7
-    have hProductEq7 : (R.u * ρ a) ^ J * (Q.pow (Q.cone2 R x) hOrderAux ^ (n + 5) * f) =
-        ρ (a ^ J * Q.pow x hOrderAux ^ (n + 5)) * g := by
-      rw [hcone, hPower3, hg, map_mul, map_pow, map_pow]
+    have hGComp := hG.2 (P.comp (Polynomial.C a⁻¹ * Polynomial.X)) i'
+    rw [hres a ha, Polynomial.comp_C_mul_X_coeff] at hGComp
+    have hScaledEq : (R.u * ρ a) ^ J * (Q.pow (Q.cone2 R x) maxIdx ^ (n + 5) * f) =
+        ρ (a ^ J * Q.pow x maxIdx ^ (n + 5)) * g := by
+      rw [hcone, hScaledMem, hg, map_mul, map_pow, map_pow]
       ring
-    rw [hProductEq7, map_mul] at h1
-    have h2 : O'.valuation (ρ (a ^ J * Q.pow x hOrderAux ^ (n + 5))) *
+    rw [hScaledEq, map_mul] at h1
+    have h2 : O'.valuation (ρ (a ^ J * Q.pow x maxIdx ^ (n + 5))) *
         O'.valuation (ρ (P.coeff i' * a⁻¹ ^ i')) ≤ B ^ (n + 3) * Λ ^ M :=
-      le_trans (mul_le_mul_right hAux7 _) h1
+      le_trans (mul_le_mul_right hGComp _) h1
     have h3 := mul_le_mul_right h2 (O'.valuation (ρ (a ^ Q.W)) ^ (n + 3))
     set T := O'.valuation (ρ (a ^ (J + i) * cc)) with hT
-    have hAux : (a ^ Q.W) ^ (n + 3) * a⁻¹ ^ i' = a ^ i := by
+    have hPowEq : (a ^ Q.W) ^ (n + 3) * a⁻¹ ^ i' = a ^ i := by
       rw [← pow_mul, show Q.W * (n + 3) = i + i' by rw [hii]; ring, pow_add, mul_assoc, inv_pow,
         mul_inv_cancel₀ (pow_ne_zero _ ha), mul_one]
-    have heAux : (a ^ Q.W) ^ (n + 3) * ((a ^ J * Q.pow x hOrderAux ^ (n + 5)) * (P.coeff i' * a⁻¹ ^ i')) =
-        Q.pow x hOrderAux ^ (n + 3) * (Q.pow x hOrderAux ^ 2 * (a ^ (J + i) * cc)) := by
-      calc _ = Q.pow x hOrderAux ^ (n + 5) * a ^ J * P.coeff i' * ((a ^ Q.W) ^ (n + 3) * a⁻¹ ^ i') := by
+    have hProdEq : (a ^ Q.W) ^ (n + 3) * ((a ^ J * Q.pow x maxIdx ^ (n + 5)) * (P.coeff i' * a⁻¹ ^ i')) =
+        Q.pow x maxIdx ^ (n + 3) * (Q.pow x maxIdx ^ 2 * (a ^ (J + i) * cc)) := by
+      calc _ = Q.pow x maxIdx ^ (n + 5) * a ^ J * P.coeff i' * ((a ^ Q.W) ^ (n + 3) * a⁻¹ ^ i') := by
             ring
         _ = _ := by
-            rw [hAux, hcc, Polynomial.leadingCoeff]
+            rw [hPowEq, hcc, Polynomial.leadingCoeff]
             ring
     have hL : O'.valuation (ρ (a ^ Q.W)) ^ (n + 3) *
-        (O'.valuation (ρ (a ^ J * Q.pow x hOrderAux ^ (n + 5))) *
+        (O'.valuation (ρ (a ^ J * Q.pow x maxIdx ^ (n + 5))) *
         O'.valuation (ρ (P.coeff i' * a⁻¹ ^ i'))) = Y ^ (n + 3) * (Y ^ 2 * T) := by
-      have h := congrArg (fun t => O'.valuation (ρ t)) heAux
+      have h := congrArg (fun t => O'.valuation (ρ t)) hProdEq
       simp only [map_mul, map_pow] at h
       simp only [hY, hT, map_mul, map_pow]
       exact h
     have hR : O'.valuation (ρ (a ^ Q.W)) ^ (n + 3) * (B ^ (n + 3) * Λ ^ M) =
         Y ^ (n + 3) * Λ ^ M := by
-      rw [← mul_assoc, ← mul_pow, hBEq]
+      rw [← mul_assoc, ← mul_pow, hValMulB]
     rw [hL, hR] at h3
-    have hYPos2 : 0 < Y ^ (n + 3) := pow_pos (lt_of_lt_of_le zero_lt_one hYBound) _
-    have h4 : Y ^ 2 * T ≤ Λ ^ M := (mul_le_mul_iff_of_pos_left hYPos2).1 h3
-    have hFourLe : T ≤ Λ ^ M := le_trans (le_mul_of_one_le_left' (one_le_pow_of_one_le' hYBound 2)) h4
+    have hYPowPos : 0 < Y ^ (n + 3) := pow_pos (lt_of_lt_of_le zero_lt_one hYGeOne) _
+    have h4 : Y ^ 2 * T ≤ Λ ^ M := (mul_le_mul_iff_of_pos_left hYPowPos).1 h3
+    have hTLe2 : T ≤ Λ ^ M := le_trans (le_mul_of_one_le_left' (one_le_pow_of_one_le' hYGeOne 2)) h4
     have hPowProductEq : Q.pow x p * Q.pow x p' * a ^ ((J + i) * Q.W) * cc ^ Q.W =
         Q.pow x p * Q.pow x p' * (a ^ (J + i) * cc) * (a ^ (J + i) * cc) ^ (Q.W - 1) := by
       rw [mul_assoc _ (a ^ (J + i) * cc), mul_pow_sub_one hWNeZero.ne', mul_pow, ← pow_mul, mul_assoc]
     rw [hPowProductEq, map_mul, map_mul, map_mul, map_pow, map_mul, map_mul, map_mul, map_pow, ← hT]
     calc _ ≤ (Y * Y * T) * (Λ ^ M) ^ (Q.W - 1) :=
-          mul_le_mul' (mul_le_mul_left (mul_le_mul' (hps p) (hps p')) _) (pow_le_pow_left' hFourLe _)
+          mul_le_mul' (mul_le_mul_left (mul_le_mul' (hps p) (hps p')) _) (pow_le_pow_left' hTLe2 _)
       _ ≤ Λ ^ M * (Λ ^ M) ^ (Q.W - 1) := by
           refine mul_le_mul_left ?_ _
           exact (by rw [sq] : Y * Y * T = Y ^ 2 * T).trans_le h4
       _ = Λ ^ (M * Q.W) := by rw [mul_pow_sub_one hWNeZero.ne', ← pow_mul]
-  refine ⟨i, cc ^ Q.W, Nat.sub_le _ _, pow_ne_zero _ hccNonneg, ?_, ?_⟩
+  refine ⟨i, cc ^ Q.W, Nat.sub_le _ _, pow_ne_zero _ hccNeZero, ?_, ?_⟩
   · intro a ha
     set K0 := gen (Q.scale_transfer_props a⁻¹ x) with hK0
     have hmem : ∀ p, Q.scale_transfer_props a⁻¹ x p ∈ (K0.toSubfield : Set X.K) :=
       fun p => IntermediateField.subset_adjoin _ _ ⟨p, rfl⟩
     have hd : ((Q.wt p₀).toNat : ℤ) = Q.wt p₀ := Int.toNat_of_nonneg hpZeroSpec.le
     set d := (Q.wt p₀).toNat with hDegreeLe
-    have hdSpec : d ∣ Q.W := by
-      have h := hDiscDvd2 p₀ hpZeroSpec.ne'
+    have hdDvdW : d ∣ Q.W := by
+      have h := hWeightsSnd p₀ hpZeroSpec.ne'
       rw [← hd] at h
       exact Int.natCast_dvd_natCast.1 h
-    have hDvdJ : Q.W ∣ J := dvd_mul_of_dvd_right (by unfold System.importedProjectiveLevelBound; exact dvd_mul_right _ _) j
-    have hClosed4 := normalized_bound_from_cone_descent.cone_gen_le_rescaled_closure R x ha _ hmem
+    have hWDvdJ : Q.W ∣ J := dvd_mul_of_dvd_right (by unfold System.importedProjectiveLevelBound; exact dvd_mul_right _ _) j
+    have hGenMem := normalized_bound_from_cone_descent.cone_gen_le_rescaled_closure R x ha _ hmem
     have hud : R.u ^ d ∈ gen (Q.cone2 R x) := by
       have h : Q.cone2 R x p₀ = R.u ^ d := by
         rw [hcone]
-        simp only [System.scale_transfer_props, Function.comp_apply, hPointNeZero, map_one, mul_one]
+        simp only [System.scale_transfer_props, Function.comp_apply, hp0Aux, map_one, mul_one]
         rw [← hd, zpow_natCast]
       rw [← h]
       exact IntermediateField.subset_adjoin _ _ ⟨p₀, rfl⟩
-    have hPowRpow : R.u ^ (J + (n + 5) * Q.W) ∈ gen (Q.cone2 R x) := by
+    have hUPowMem : R.u ^ (J + (n + 5) * Q.W) ∈ gen (Q.cone2 R x) := by
       obtain ⟨m, hm⟩ : d ∣ J + (n + 5) * Q.W :=
-        dvd_add (hdSpec.trans hDvdJ) (dvd_mul_of_dvd_right hdSpec _)
+        dvd_add (hdDvdW.trans hWDvdJ) (dvd_mul_of_dvd_right hdDvdW _)
       rw [hm, pow_mul]
       exact pow_mem hud _
     have hg' : g ∈ Subfield.closure (insert (R.u * ρ a) (ρ '' (K0.toSubfield : Set X.K))) :=
-      Subfield.mul_mem _ (hClosed4 _ hPowRpow) (hClosed4 _ hfProp)
-    have hSelection := (selection_of_step_error X.K R.Ω _ (hStepError a ha)).1 K0.toSubfield _
+      Subfield.mul_mem _ (hGenMem _ hUPowMem) (hGenMem _ hfProp)
+    have hK0Prop := (selection_of_step_error X.K R.Ω _ (hTranscendental a ha)).1 K0.toSubfield _
       (by rw [hres a ha]; exact hg') i'
-    rw [Polynomial.comp_C_mul_X_coeff, IntermediateField.mem_toSubfield] at hSelection
-    have hDep2 : a ^ d ∈ K0 := by
+    rw [Polynomial.comp_C_mul_X_coeff, IntermediateField.mem_toSubfield] at hK0Prop
+    have haPowD : a ^ d ∈ K0 := by
       have h : (a ^ d)⁻¹ ∈ K0 := by
         have h := hmem p₀
-        simp only [System.scale_transfer_props, hPointNeZero, mul_one, ← hd, zpow_natCast, inv_pow] at h
+        simp only [System.scale_transfer_props, hp0Aux, mul_one, ← hd, zpow_natCast, inv_pow] at h
         exact h
       have h2 := K0.inv_mem h
       rwa [inv_inv] at h2
-    have haCondition : a ^ Q.W ∈ K0 := by
-      obtain ⟨m, hm⟩ := hdSpec
+    have haPowW : a ^ Q.W ∈ K0 := by
+      obtain ⟨m, hm⟩ := hdDvdW
       rw [hm, pow_mul]
-      exact pow_mem hDep2 _
+      exact pow_mem haPowD _
     have he : cc ^ Q.W = (P.coeff i' * a⁻¹ ^ i') ^ Q.W * (a ^ Q.W) ^ i' := by
       rw [hcc, Polynomial.leadingCoeff, mul_pow, mul_assoc, ← pow_mul, ← pow_mul, inv_pow,
         mul_comm i' Q.W, inv_mul_cancel₀ (pow_ne_zero _ ha), mul_one]
     rw [he]
-    exact mul_mem (pow_mem hSelection _) (pow_mem haCondition _)
+    exact mul_mem (pow_mem hK0Prop _) (pow_mem haPowW _)
   intro p p'
   refine ⟨?_, ?_⟩
-  · intro O a ha hOAux4 hB4_2
-    obtain ⟨O', hc, hG⟩ := hValuationLe X.K R.Ω (R.u * ρ a) O (hStepError a ha)
+  · intro O a ha hValuationRing4 hOSub
+    obtain ⟨O', hc, hG⟩ := hValuationLe X.K R.Ω (R.u * ρ a) O (hTranscendental a ha)
     have hQ' : ∀ q : ℚ, (q : R.Ω) ∈ O' := by
       intro q
       have h : (q : X.K) ∈ O'.comap ρ := by
         rw [hc]
-        simpa using hOAux4.1 q
+        simpa using hValuationRing4.1 q
       simpa using ValuationSubring.mem_comap.1 h
-    have hB : Q.ImportedBelow (Q.cone2 R x) O' (R.u * ρ a) := hScaleCone O' a (by rw [hc]; exact hB4_2)
-    obtain ⟨ξ, hgAux10, -, hξ⟩ := core a O' ha hQ' hG hB p p'
+    have hB : Q.ImportedBelow (Q.cone2 R x) O' (R.u * ρ a) := hScaleCone O' a (by rw [hc]; exact hOSub)
+    obtain ⟨ξ, hUnit26, -, hξ⟩ := core a O' ha hQ' hG hB p p'
     obtain ⟨u, u'', -, hF⟩ := hGroundFamily n X X (RingHom.id _) R a O' (by simp) ha hG
-      (by rw [RingHom.comp_id, hc]; exact hOAux4)
-    have hLocV := (hF ξ (fun k => by
-      have h := normalized_bound_from_cone_descent.cone_gen_le_rescaled_closure R x ha Set.univ (fun _ => trivial) _ (hgAux10 k)
+      (by rw [RingHom.comp_id, hc]; exact hValuationRing4)
+    have hMemO20 := (hF ξ (fun k => by
+      have h := normalized_bound_from_cone_descent.cone_gen_le_rescaled_closure R x ha Set.univ (fun _ => trivial) _ (hUnit26 k)
       simpa [Set.image_univ] using h)).1
     refine ⟨u, ?_⟩
     have h : O'.valuation (ρ (Q.pow x p * Q.pow x p' * a ^ ((J + i) * Q.W) * cc ^ Q.W)) ≤
         O'.valuation (ρ (placeVolumeSum X.D u)) ^ (M * Q.W) :=
-      le_trans hξ (pow_le_pow_left' (by simpa using hLocV) _)
+      le_trans hξ (pow_le_pow_left' (by simpa using hMemO20) _)
     show O.valuation _ ≤ O.valuation _ ^ _
     rw [← hc, ← map_pow, normalized_bound_from_cone_descent.comap_valuation_le_iff4]
     simpa [map_pow] using h
-  · intro Y ι a z l x' z' b hGAux8 hb O hOAux4 hTMem8
-    obtain ⟨hData14, ha, hz, hx', hz', hDeltaNonneg⟩ := hGAux8
-    obtain ⟨ModularRelationFromDefectDrop, hOpenAux4⟩ := ((hEval3 n X).1 Y ι hData14).2.2.2 O
-    obtain ⟨O', hc, hG⟩ := hValuationLe X.K R.Ω (R.u * ρ a) ModularRelationFromDefectDrop (hStepError a ha)
-    have hcomp : O'.comap (ρ.comp ι) = O := by rw [← ValuationSubring.comap_comap, hc, hOpenAux4]
-    have hAevalMem : ∀ y : Y.K, y ∈ O → ρ (ι y) ∈ O' := by
+  · intro Y ι a z l x' z' b hGAux hb O hValuationRing4 hORel
+    obtain ⟨hYProp, ha, hz, hx', hz', hExtraSpec⟩ := hGAux
+    obtain ⟨targetSet, hTargetSpec⟩ := ((hEval n X).1 Y ι hYProp).2.2.2 O
+    obtain ⟨O', hc, hG⟩ := hValuationLe X.K R.Ω (R.u * ρ a) targetSet (hTranscendental a ha)
+    have hcomp : O'.comap (ρ.comp ι) = O := by rw [← ValuationSubring.comap_comap, hc, hTargetSpec]
+    have hMapsInto : ∀ y : Y.K, y ∈ O → ρ (ι y) ∈ O' := by
       intro y hy
       rw [← hcomp] at hy
       exact ValuationSubring.mem_comap.1 hy
-    have hQ' : ∀ q : ℚ, (q : R.Ω) ∈ O' := fun q => by simpa using hAevalMem _ (hTMem8.1 q)
-    have hzMem7 : ∀ p, z' p ∈ O := fun p => by simpa using hTMem8.2 p.succ
-    have hDelta19 : (aeval z' (Q.δ z.1 l))⁻¹ ∈ O := by simpa using hTMem8.2 0
-    have hEvalDeltaMem : aeval z' (Q.δ z.1 l) ∈ O := normalized_bound_from_cone_descent.aeval_int_mem_valuation_subring6 O
-        (Q.δ z.1 l) hzMem7
+    have hQ' : ∀ q : ℚ, (q : R.Ω) ∈ O' := fun q => by simpa using hMapsInto _ (hORel.1 q)
+    have hZMem : ∀ p, z' p ∈ O := fun p => by simpa using hORel.2 p.succ
+    have hInvDeltaMem : (aeval z' (Q.δ z.1 l))⁻¹ ∈ O := by simpa using hORel.2 0
+    have hEvalDeltaMem : aeval z' (Q.δ z.1 l) ∈ O := normalized_bound_from_cone_descent.aeval_int_mem_valuation_subring6 O (Q.δ z.1 l) hZMem
     have hScaleInvEq : Q.scale_transfer_props a⁻¹ z.2 = ι ∘ z' := hz'.symm
-    have hGOne : Q.Good (Q.cone2 R x) O' := by
-      refine normalized_bound_from_cone_descent.cone_condition_of_rescaled_chart hScale2 hEstimates R hPoint4
-          hSplit7 O' hQ' ha hG.1 hz (l := l) ?_ ?_
+    have hPropAtTarget : Q.Good (Q.cone2 R x) O' := by
+      refine normalized_bound_from_cone_descent.cone_condition_of_rescaled_chart hScaling4 hBoxEst4 R hPoint4 hSplit7 O' hQ' ha hG.1 hz (l := l) ?_ ?_
       · intro q
         rw [hScaleInvEq]
-        exact hAevalMem _ (hzMem7 q)
+        exact hMapsInto _ (hZMem q)
       · rw [hScaleInvEq, normalized_bound_from_cone_descent.aeval_comp_eq_map_aeval4]
-        refine normalized_bound_from_cone_descent.valuation_eq_one_of_mem_of_inv_mem5 O' (hAevalMem _ hEvalDeltaMem) ?_ ?_
+        refine normalized_bound_from_cone_descent.valuation_eq_one_of_mem_of_inv_mem5 O' (hMapsInto _ hEvalDeltaMem) ?_ ?_
         · rw [← map_inv₀, ← map_inv₀]
-          exact hAevalMem _ hDelta19
-        · exact (map_ne_zero _).2 ((map_ne_zero _).2 hDeltaNonneg)
-    have hB1 := hEstimates.below R.Ω _ O' scaledPoint hQ' hGOne
+          exact hMapsInto _ hInvDeltaMem
+        · exact (map_ne_zero _).2 ((map_ne_zero _).2 hExtraSpec)
+    have hB1 := hBoxEst4.below R.Ω _ O' scaledPoint hQ' hPropAtTarget
     have hB : Q.ImportedBelow (Q.cone2 R x) O' (R.u * ρ a) := by
       intro w hw
       obtain ⟨q, hq, h⟩ := hB1 w hw
@@ -428,12 +422,12 @@ theorem normalized_bound_from_cone_descent : NormalizedBoundFromConeDescent := b
       rw [map_zpow₀, hG.1]
       rw [map_zpow₀, map_one] at h
       exact h
-    obtain ⟨ξ, hgAux10, hAdmissibleWidth, hξ⟩ := core a O' ha hQ' hG hB p p'
-    obtain ⟨u, u', hu', hF⟩ := hGroundFamily n X Y ι R a O' hData14 ha hG (by rw [hcomp]; exact hOAux4)
-    have hLocV := (hF ξ (fun k => by
+    obtain ⟨ξ, hUnit26, hNotUnit6, hξ⟩ := core a O' ha hQ' hG hB p p'
+    obtain ⟨u, u', hu', hF⟩ := hGroundFamily n X Y ι R a O' hYProp ha hG (by rw [hcomp]; exact hValuationRing4)
+    have hMemO20 := (hF ξ (fun k => by
       have h := normalized_bound_from_cone_descent.cone_gen_le_rescaled_closure R x ha (Set.range ι)
-        (fun q => ⟨x' q, congrFun hx' q⟩) _ (hgAux10 k)
-      rwa [← Set.range_comp] at h)).2 (hAdmissibleWidth hGOne)
+        (fun q => ⟨x' q, congrFun hx' q⟩) _ (hUnit26 k)
+      rwa [← Set.range_comp] at h)).2 (hNotUnit6 hPropAtTarget)
     refine ⟨u', fun k => ?_, ?_⟩
     · have h := hu' k
       rw [← hcomp]
@@ -444,7 +438,7 @@ theorem normalized_bound_from_cone_descent : NormalizedBoundFromConeDescent := b
         simpa using h.ge
     · have h : O'.valuation (ρ (ι b)) ≤ O'.valuation (ρ (ι (placeVolumeSum Y.D u'))) ^ (M * Q.W) := by
         rw [hb]
-        exact le_trans hξ (pow_le_pow_left' hLocV _)
+        exact le_trans hξ (pow_le_pow_left' hMemO20 _)
       show O.valuation _ ≤ O.valuation _ ^ _
       rw [← hcomp, ← map_pow, normalized_bound_from_cone_descent.comap_valuation_le_iff4]
       simpa [map_pow] using h

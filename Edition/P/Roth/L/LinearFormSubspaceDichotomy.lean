@@ -46,8 +46,8 @@ private theorem frameProximitySum_eq_neg_log_div {R : ℕ} (L : Fin R → Fin n 
 
 set_option maxHeartbeats 800000 in
 theorem mem_subspace_or_frameProximitySum_le (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ C₇ Cₛ : ℕ → ℕ → ℕ → ℕ)
-    (exponentFn : ℕ → ℕ) (hMin : SuccessiveMinimaExist) (hMk : SuccessiveMinimaProductBound C₃) (hGenus : MinimaGapImpliesWedgeRigidity C₇)
-    (hSP : IntegralVectorScalingBound exponentFn) (hLAux3 : InitialWedgeHeightBound G) {R d t : ℕ} (hn : 2 ≤ n)
+    (exponentFn : ℕ → ℕ) (hMin : SuccessiveMinimaExist) (hMk : SuccessiveMinimaProductBound C₃) (hBoundC5 : MinimaGapImpliesWedgeRigidity C₇)
+    (hSP : IntegralVectorScalingBound exponentFn) (hWedgeRed : InitialWedgeHeightBound G) {R d t : ℕ} (hn : 2 ≤ n)
     (hd : Module.finrank ℚ K = d) (L : Fin R → Fin n → K) (m : Fin R → ℕ) (hm : ∀ r, 0 < m r)
     (hInt : IntegralEntryBound (fun r j => (m r : K) * L r j) (Cₛ n R d * (1 + listHeight2 L)))
     (hLogLe21 : ∀ r, Real.log (m r) ≤ Cₛ n R d * (1 + listHeight2 L)) (T : Finset (FinitePlace K))
@@ -305,7 +305,7 @@ theorem mem_subspace_or_frameProximitySum_le (G : ℕ → ℕ → ℕ → ℕ �
     left
     obtain ⟨k, hk, hkLe5, hKGap⟩ := hE
     have hOneLeK : 1 ≤ k := le_trans hOneLeMinIndex hkLe5
-    have hω := hLAux3 n R d (n ^ 2 * (t + 1) - 1) (2 * R ^ n * n ^ 2 * (n + R + 1) * (t + 1) - 1)
+    have hω := hWedgeRed n R d (n ^ 2 * (t + 1) - 1) (2 * R ^ n * n ^ 2 * (n + R + 1) * (t + 1) - 1)
       hn K hd L' h₁ hLPrimeHeight hHeightOneNonneg T archIndex finiteIndex3 hF' a b xs lam hMinima (absoluteLogProjectiveHeight x) S₀ hSZeroNonneg hbLeHeightAddSZero hNegSchemeBound k hk hOneLeK hKGap
       hGMulBound
     rw [hu₁] at hω
@@ -327,7 +327,7 @@ theorem mem_subspace_or_frameProximitySum_le (G : ℕ → ℕ → ℕ → ℕ �
       linarith
     rw [hs₁] at hKGap
     have hN1 : 0 ≤ Real.log (placesNormProduct T) / d := div_nonneg hHeightAuxBound (by linarith)
-    have hGenusAtK := hGenus n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T archIndex finiteIndex3 hF' a b xs lam hMinima k hk hOneLeK
+    have hGenusAtK := hBoundC5 n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T archIndex finiteIndex3 hF' a b xs lam hMinima k hk hOneLeK
       (by linarith)
     refine ⟨spanFirstVectors xs k, isRigid_transformedFamily L hli hk hOneLeK ?_, ?_⟩
     · have e := wedgeVanishingSubspace_smul_forms L hMCastNeZero (wedge2 (initialRows xs k hk.le))
@@ -450,7 +450,7 @@ theorem mem_subspace_or_frameProximitySum_le (G : ℕ → ℕ → ℕ → ℕ �
     linarith
 
 theorem uniform_split_subspace_bound : UniformSplitSubspaceFromHypotheses := by
-  intro G C₃ C₇ Cₛ exponentFn hMin hMk hGenus hBalance hAuxEstimate hSc hSP hLAux3 n R d t hn K _ _ hd L x hx hno hA T archIndex finiteIndex3
+  intro G C₃ C₇ Cₛ exponentFn hMin hMk hBoundC5 hBalance hAuxEstimate hSc hSP hWedgeRed n R d t hn K _ _ hd L x hx hno hA T archIndex finiteIndex3
     hF
   obtain ⟨-, -, -, -, -, hHeightAuxProp, hSpec25, -⟩ := height_basic_facts
   obtain ⟨-, -, hBoundSpec3, -⟩ := hSpec25 K n R L T
@@ -461,7 +461,7 @@ theorem uniform_split_subspace_bound : UniformSplitSubspaceFromHypotheses := by
     ring
   have hc : (0 : ℝ) ≤ 4 ^ n * n := by positivity
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
-  rcases mem_subspace_or_frameProximitySum_le G C₃ C₇ Cₛ exponentFn hMin hMk hGenus hSP hLAux3 hn hd L m hm hInt hLogLe21 T archIndex
+  rcases mem_subspace_or_frameProximitySum_le G C₃ C₇ Cₛ exponentFn hMin hMk hBoundC5 hSP hWedgeRed hn hd L m hm hInt hLogLe21 T archIndex
     finiteIndex3 hF hx hA with ⟨r, hr0, hr⟩ | ⟨U, hU, hxU⟩ | h
   · exfalso
     obtain ⟨h1, h2⟩ := hHeightAuxProp K n R L r hr0

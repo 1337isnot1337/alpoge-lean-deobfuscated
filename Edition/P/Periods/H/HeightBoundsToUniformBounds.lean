@@ -27,17 +27,17 @@ theorem ThetaHeightBound2.to_uniform_height_bound (h : ThetaHeightBound2 (8 * g)
   obtain ⟨ε, hε⟩ := oddChar.exists_algebraic_exp_pi_i_lift e
   obtain ⟨_, _, X, ρ, k⟩ :=
     Abelian2.exists_compatible_torsion_model (g := dimension6 A) (Abelian2.toVariety4 A) hε rfl
-  obtain ⟨W, φ, l, ψ, χ, z, z₁, z₂, z₃, hmLeZ, hSqLeZ, hTwoPowLe5⟩ :=
+  obtain ⟨W, φ, l, ψ, χ, z, z₁, z₂, z₃, hzProp, hzRel, hzEq⟩ :=
     Abelian2.exists_split_eightfold_period_family (n := Fin (8 * dimension6 A)) k
     (Fintype.equivOfCardEq (by simp))
   obtain ⟨N, P, p₁, p₂, p₃⟩ :=
-    Abelian2.period_realization_of_split_maps k z.sg z₂ z₃ hSqLeZ hmLeZ hTwoPowLe5 (U := U) (t := t) (u := u)
+    Abelian2.period_realization_of_split_maps k z.sg z₂ z₃ hzRel hzProp hzEq (U := U) (t := t) (u := u)
     ⟨x.1, x.2, x.3, x.4⟩
-  obtain ⟨L, _, y, rfl, deg, additional_joint_input_proof⟩ :=
+  obtain ⟨L, _, y, rfl, deg, hDiscrBound7⟩ :=
     level_bounds_of_period_model_transport (n := dimension6 A + M + d) (hK.trans (by omega))
     (by omega) hM (by omega) hBound104 good z (by omega) one_ne_zero (by omega) fun γ a b => z₁ γ ⟨b, a⟩
   exact ⟨L, inferInstance, y, N, P, deg.trans le_self_add, p₁, p₂, p₃, h.le hB y deg (by
-    positivity) additional_joint_input_proof⟩
+    positivity) hDiscrBound7⟩
 
 theorem ThetaHeightBound2.to_scaled_height_bound (h : ThetaHeightBound2 g M C) (hM : M ≠ 0) (hBound104 : 8 ∣ M) (hm : m ≠ 0)
     (hB : ∀ n ≤ fieldDegreeTowerBound (g + M + d + m), C n ≤ B) :
@@ -47,11 +47,11 @@ theorem ThetaHeightBound2.to_scaled_height_bound (h : ThetaHeightBound2 g M C) (
     Abelian2.period_uniformization_of_kernel_data (A := Abelian2.toVariety4 A) (g := dimension6 A)
     (u := u) rfl
     ⟨x.1, x.2, x.3, x.4⟩ hOmegaPos hN hm ker exp
-  obtain ⟨L, _, y, e, deg, additional_joint_input_proof⟩ :=
+  obtain ⟨L, _, y, e, deg, hDiscrBound7⟩ :=
     level_bounds_of_period_model_transport (n := dimension6 A + M + d + m) (hK.trans (by omega))
     (by omega) hM (by omega) hBound104 good (b.identity_period_family hm q) (by omega) hm (by
       omega) fun _ => b.identity_level_eight_action_lift hm q
-  exact ⟨L, inferInstance, y, e, deg.trans le_self_add, h.le hB y deg (by positivity) additional_joint_input_proof⟩
+  exact ⟨L, inferInstance, y, e, deg.trans le_self_add, h.le hB y deg (by positivity) hDiscrBound7⟩
 
 attribute [local irreducible] Computable fieldDegreeTowerBound specializedHeightSumBound scaledDegreeFactorial in
 theorem computable_bound_function {e : ℕ → ℕ} {C : ℕ → ℕ →

@@ -11,7 +11,7 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.WittConstruction
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.Lifts3
   ArithmeticCore.UniformSelection.HeightDescent
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)

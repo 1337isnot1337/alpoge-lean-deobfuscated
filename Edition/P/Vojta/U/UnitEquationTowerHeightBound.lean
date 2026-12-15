@@ -71,7 +71,7 @@ private theorem two_mul_degree_term_le_finalConstant {g n d : ℕ} (hn : n ≤ g
   set A := top n d (2 * (g + 1)) with hA
   have hT := stageBound_le_tower_five n d (2 * (g + 1))
   rw [← hA] at hT
-  have hUpper : d * (n + 1) ≤ expTower 5 A := by
+  have hTowerLe : d * (n + 1) ≤ expTower 5 A := by
     have : d * (n + 1) ≤ A := by
       rw [hA]; unfold top
       have h1 : d * (n + 1) ≤ (n + d + 1) ^ 3 :=
@@ -84,7 +84,7 @@ private theorem two_mul_degree_term_le_finalConstant {g n d : ℕ} (hn : n ≤ g
     have h1 := two_mul_tower_succ_le 4 A
     have h2 := two_mul_tower_succ_le 4 (A + 1)
     have h3 : 2 * expTower 5 A ≤ expTower 5 (A + 1) := h1
-    have hTLe : 2 * expTower 5 (A + 1) ≤ expTower 5 (A + 2) := h2
+    have hTowerDouble : 2 * expTower 5 (A + 1) ≤ expTower 5 (A + 2) := h2
     omega
   have hB : expTower 5 (A + 2) ≤ arithmeticTowerBound g := tower_monotone 5 (top_add_two_le_cube_bound hn hd)
   set T := expTower 5 A
@@ -150,7 +150,7 @@ private def linearFactor2 (n : ℕ) (k : Option (Fin n)) : MvPolynomial (Option 
 
 private theorem bounded_relationPoly2 {n b : ℕ} (hb : n + 2 ≤ b) (k : Option (Fin n)) : Bounded2 b (linearFactor2 n k) := by
   classical
-  have hdeg : (coordinatePoly n k).totalDegree ≤ 1 := by
+  have hTotalDegLe : (coordinatePoly n k).totalDegree ≤ 1 := by
     cases k with
     | none => exact totalDegree_one_add_sum_X_le _
     | some i => exact (totalDegree_X _).le
@@ -376,45 +376,45 @@ private theorem absorb_inductive_height_bound {g n d : ℕ} {Y N L S T FS s c : 
   have hLogLeSucc : Real.log (n + 1) ≤ n + 1 := (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith)
   set α : ℝ := 1 / 2 ^ (2 * (g + 1)) with hAlphaEq2
   have hα0 : 0 ≤ α := by positivity
-  have hNormPos8 : α * n ≤ 1 / (g + 2) := by
+  have hAlphaN : α * n ≤ 1 / (g + 2) := by
     rw [hAlphaEq2, one_div_mul_eq_div, div_le_div_iff₀ (by positivity) (by positivity)]
     linarith
-  have hScaledSum : α * S ≤ 1 / (g + 2) * Y :=
-    (mul_le_mul_of_nonneg_left hS1 hα0).trans (by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hNormPos8 hY)
+  have hAlphaS : α * S ≤ 1 / (g + 2) * Y :=
+    (mul_le_mul_of_nonneg_left hS1 hα0).trans (by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hAlphaN hY)
   set K : ℝ := d * Real.log (n + 1) + s with hKEq
   have hLogNonneg : 0 ≤ Real.log (n + 1) := Real.log_nonneg (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
   have hK0 : 0 ≤ K := by positivity
-  have hYLe4 : Y - 1 / (g + 2) * Y ≤ (N + L) + K := by linarith
-  have hYAux : Y ≤ (1 + 1 / (g + 1 : ℝ)) * ((N + L) + K) := by
+  have hYSub : Y - 1 / (g + 2) * Y ≤ (N + L) + K := by linarith
+  have hYLe : Y ≤ (1 + 1 / (g + 1 : ℝ)) * ((N + L) + K) := by
     have hYEq : Y = (1 + 1 / (g + 1 : ℝ)) * (Y - 1 / (g + 2) * Y) := by
       field_simp
       ring
     rw [hYEq]
-    exact mul_le_mul_of_nonneg_left hYLe4 (by positivity)
-  have hdAux2 : (d : ℝ) * Real.log (n + 1) ≤ d * (n + 1) := mul_le_mul_of_nonneg_left hLogLeSucc (Nat.cast_nonneg d)
+    exact mul_le_mul_of_nonneg_left hYSub (by positivity)
+  have hLogLe : (d : ℝ) * Real.log (n + 1) ≤ d * (n + 1) := mul_le_mul_of_nonneg_left hLogLeSucc (Nat.cast_nonneg d)
   have h2 : (1 + 1 / (g + 1 : ℝ)) * K ≤ c := by
-    have hgAux16 : 1 / (g + 1 : ℝ) ≤ 1 := by
+    have hInvLeOne : 1 / (g + 1 : ℝ) ≤ 1 := by
       rw [div_le_one (by positivity)]
       linarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)]
     calc (1 + 1 / (g + 1 : ℝ)) * K ≤ 2 * K := mul_le_mul_of_nonneg_right (by linarith) hK0
       _ ≤ 2 * ((d : ℝ) * (n + 1) + s) := by rw [hKEq]; linarith
       _ ≤ c := hC
-  rw [mul_add] at hYAux
+  rw [mul_add] at hYLe
   linarith
 
 end UnitEquationHeightStatement
 
 open UnitEquationHeightStatement in
 theorem unit_equation_height_bound : UnitEquationHeightStatement := by
-  intro _ hD g n hn F _ _ hDetNe6 x
-  have hgAux6 : g + 2 ≤ arithmeticTowerBound g := by
+  intro _ hD g n hn F _ _ hFCond x
+  have hTowerGe : g + 2 ≤ arithmeticTowerBound g := by
     unfold arithmeticTowerBound
     have h7 : g + 1 ≤ (g + 1) ^ 3 := Nat.le_self_pow (by norm_num) _
     exact (show g + 2 ≤ 10 ^ 8 * (g + 1) ^ 3 by linarith).trans (le_tower 5 _)
   by_cases hz : ∃ k, oneAddSumCoords x k = 0
   · left
     obtain ⟨k, hk⟩ := hz
-    generalize arithmeticTowerBound g = c at hgAux6
+    generalize arithmeticTowerBound g = c at hTowerGe
     cases k with
     | none =>
       refine ⟨1 + ∑ i, X i, one_add_sum_X_ne_zero id, bounded_one_add_sum_X (by omega) id, ?_⟩
@@ -422,7 +422,7 @@ theorem unit_equation_height_bound : UnitEquationHeightStatement := by
     | some i =>
       exact ⟨X i, X_ne_zero i, bounded_X (by omega) i, by simpa [oneAddSumCoords] using hk⟩
   push Not at hz
-  clear hgAux6
+  clear hTowerGe
   have hg1 : g + 1 < 2 ^ (g + 1) := Nat.lt_two_pow_self
   have hsq : 2 ^ (2 * (g + 1)) = 2 ^ (g + 1) * 2 ^ (g + 1) := by rw [two_mul, pow_add]
   have hNLe12 : n * (g + 2) ≤ 2 ^ (2 * (g + 1)) := by rw [hsq]; nlinarith
@@ -433,7 +433,7 @@ theorem unit_equation_height_bound : UnitEquationHeightStatement := by
   rcases hQ with hE | imported_bound_spec
   · left
     obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hE
-    exact ⟨H, hHNonneg, bounded_mono42 hErrorBound (stageBound_le_finalConstant hn hDetNe6), hHx⟩
+    exact ⟨H, hHNonneg, bounded_mono42 hErrorBound (stageBound_le_finalConstant hn hFCond), hHx⟩
   right
   obtain ⟨a, b, ha, hb, affine_height_le_projection_add_const⟩ := exists_tangent_log_minors_with_sum_bound x hz
   have hFSBound2 := imported_bound_spec (fun w => Sum.inr ∘ a w) (fun w => Sum.inr ∘ b w) ha hb
@@ -441,7 +441,7 @@ theorem unit_equation_height_bound : UnitEquationHeightStatement := by
   change placeLogSum (tangentLogMinor (oneAddSumCoords x) dualBasisEntry) (fun I s => oneAddSumCoords x (I s)) a b ≤
     (1 / 2 ^ (2 * (g + 1)) : ℝ) * ∑ i, logHeight₁ (x i) +
       (Real.log |(discr F : ℝ)| + (tangentMinorTowerBound (n + finrank ℚ F) (2 * (g + 1)) : ℝ)) at hFSBound2
-  have hC := two_mul_degree_term_le_finalConstant hn hDetNe6
+  have hC := two_mul_degree_term_le_finalConstant hn hFCond
   generalize tangentMinorTowerBound (n + finrank ℚ F) (2 * (g + 1)) = s at hC hFSBound2
   generalize arithmeticTowerBound g = c at hC ⊢
   have hS1 : ∑ i, logHeight₁ (x i) ≤ n * logHeight (Fin.cons 1 x : Fin (n + 1) → F) := by

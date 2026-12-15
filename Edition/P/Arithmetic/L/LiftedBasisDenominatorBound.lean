@@ -30,7 +30,7 @@ private lemma repr_some_eq_quotient_repr [Finite ι] (b : Basis (Option ι) K E)
   simp only [map_smul, hb, b'.repr_sum_self]
 
 theorem lifted_denominator_bound : liftedDenominatorBound := by
-  intro K _ _ E _ _ _ _ M ι _ b b' I₁ I' hb3 hb h₁ h' s hs o
+  intro K _ _ E _ _ _ _ M ι _ b b' I₁ I' hIEq hb h₁ h' s hs o
   have hq : ∀ a, IsIntegral ℤ ((I' : K) * b.repr s (some a)) := fun a => by
     rw [repr_some_eq_quotient_repr b b' hb]
     exact h' _ (Submodule.mem_map_of_mem hs) a
@@ -53,6 +53,6 @@ theorem lifted_denominator_bound : liftedDenominatorBound := by
               rw [← algebraMap_smul K (c a)]
               rfl
     rw [hc]
-    exact M.sub_mem (M.smul_mem _ hs) (M.sum_mem fun a _ => M.smul_mem _ (hb3 _))
+    exact M.sub_mem (M.smul_mem _ hs) (M.sum_mem fun a _ => M.smul_mem _ (hIEq _))
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.ReducedBasisEstimates

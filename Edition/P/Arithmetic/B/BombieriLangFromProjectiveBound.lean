@@ -27,8 +27,8 @@ theorem bombieri_lang_of_projective_bound {B : ℕ → ℕ}
   have le : ∀ g b, g ≤ b → B g * (b + 1) ^ B g ≤ ∑ g ∈ Finset.range (b + 1), B g * (b + 1) ^ B g := fun g b hg =>
     Finset.single_le_sum (f := fun g => B g * (b + 1) ^ B g) (fun _ _ => Nat.zero_le _)
       (Finset.mem_range.2 (Nat.lt_succ_of_le hg))
-  intro g k _ _ θ V b hb n m T f w t hθ hg ht hw hf hPowLe F _ _ _ x hx hxb
-  refine (h g k θ V b hb n m T f hθ hg ht hw hf hPowLe F x hx hxb).imp
+  intro g k _ _ θ V b hb n m T f w t hθ hg ht hw hf hx2 F _ _ _ x hx hxb
+  refine (h g k θ V b hb n m T f hθ hg ht hw hf hx2 F x hx hxb).imp
     (exceptional_mono ((Nat.le_mul_of_pos_right _ (by positivity)).trans (le g g le_rfl))) fun h => h.trans ?_
   have hL := log_abs_discr_nonneg36 F
   have hd : (1 : ℝ) ≤ finrank ℚ F := Nat.one_le_cast.2 finrank_pos

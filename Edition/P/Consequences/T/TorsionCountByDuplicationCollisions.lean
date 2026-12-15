@@ -72,55 +72,55 @@ private theorem duplicationPolys_degree_and_coeff (A B : ℤ) (i : ℕ) :
   induction i with
   | zero => simp [duplicationPolys]
   | succ i ih =>
-    obtain ⟨hu, hu1, hWitness, hv1⟩ := ih
+    obtain ⟨hu, hu1, hvDeg, hv1⟩ := ih
     have hD : 1 ≤ 4 ^ i := Nat.one_le_pow _ _ (by norm_num)
     have hD' : 4 ^ (i + 1) = 4 * 4 ^ i := pow_succ' 4 i
-    have requiredDegree : ((A : ℚ[X])).natDegree ≤ 0 := (natDegree_intCast A).le
-    have hB10 : ((B : ℚ[X])).natDegree ≤ 0 := (natDegree_intCast B).le
-    have hTwoAAux : (2 * (A : ℚ[X])).natDegree ≤ 0 := by compute_degree
-    have hEightBDegree : (8 * (B : ℚ[X])).natDegree ≤ 0 := by compute_degree
-    have hASqDegree : ((A : ℚ[X]) ^ 2).natDegree ≤ 0 := by compute_degree
-    have hFirstTerm : (4 : ℚ[X]).natDegree ≤ 0 := by compute_degree
+    have hADeg : ((A : ℚ[X])).natDegree ≤ 0 := (natDegree_intCast A).le
+    have hBDeg : ((B : ℚ[X])).natDegree ≤ 0 := (natDegree_intCast B).le
+    have hTwoADeg : (2 * (A : ℚ[X])).natDegree ≤ 0 := by compute_degree
+    have hEightBDeg : (8 * (B : ℚ[X])).natDegree ≤ 0 := by compute_degree
+    have hASqDeg : ((A : ℚ[X]) ^ 2).natDegree ≤ 0 := by compute_degree
+    have hFourDeg : (4 : ℚ[X]).natDegree ≤ 0 := by compute_degree
     rw [duplicationPolys_succ]
     simp only [duplicationForms, Matrix.cons_val_zero, Matrix.cons_val_one]
     set u := duplicationPolys A B i 0
     set v := duplicationPolys A B i 1
     have t1 : (u ^ 4).natDegree ≤ 4 * 4 ^ i := natDegree_pow_le_of_le 4 hu
     have t2 : (2 * (A : ℚ[X]) * u ^ 2 * v ^ 2).natDegree ≤ 4 * 4 ^ i - 1 :=
-      (natDegree_mul_le_of_le (natDegree_mul_le_of_le hTwoAAux (natDegree_pow_le_of_le 2 hu))
-        (natDegree_pow_le_of_le 2 hWitness)).trans (by omega)
-    have hEstimate13 : (8 * (B : ℚ[X]) * u * v ^ 3).natDegree ≤ 4 * 4 ^ i - 1 :=
-      (natDegree_mul_le_of_le (natDegree_mul_le_of_le hEightBDegree hu)
-        (natDegree_pow_le_of_le 3 hWitness)).trans (by omega)
-    have zilber_pink_of_orthogonal_to_both : ((A : ℚ[X]) ^ 2 * v ^ 4).natDegree ≤ 4 * 4 ^ i - 1 :=
-      (natDegree_mul_le_of_le hASqDegree (natDegree_pow_le_of_le 4 hWitness)).trans (by omega)
-    have two_mul_dist_le_of_geodesics : ((A : ℚ[X]) * u * v ^ 2).natDegree ≤ 3 * 4 ^ i - 1 :=
-      (natDegree_mul_le_of_le (natDegree_mul_le_of_le requiredDegree hu)
-        (natDegree_pow_le_of_le 2 hWitness)).trans (by omega)
-    have hMul7 : ((B : ℚ[X]) * v ^ 3).natDegree ≤ 3 * 4 ^ i - 1 :=
-      (natDegree_mul_le_of_le hB10 (natDegree_pow_le_of_le 3 hWitness)).trans (by omega)
+      (natDegree_mul_le_of_le (natDegree_mul_le_of_le hTwoADeg (natDegree_pow_le_of_le 2 hu))
+        (natDegree_pow_le_of_le 2 hvDeg)).trans (by omega)
+    have hEightBTerm : (8 * (B : ℚ[X]) * u * v ^ 3).natDegree ≤ 4 * 4 ^ i - 1 :=
+      (natDegree_mul_le_of_le (natDegree_mul_le_of_le hEightBDeg hu)
+        (natDegree_pow_le_of_le 3 hvDeg)).trans (by omega)
+    have hASqTerm : ((A : ℚ[X]) ^ 2 * v ^ 4).natDegree ≤ 4 * 4 ^ i - 1 :=
+      (natDegree_mul_le_of_le hASqDeg (natDegree_pow_le_of_le 4 hvDeg)).trans (by omega)
+    have hATerm : ((A : ℚ[X]) * u * v ^ 2).natDegree ≤ 3 * 4 ^ i - 1 :=
+      (natDegree_mul_le_of_le (natDegree_mul_le_of_le hADeg hu)
+        (natDegree_pow_le_of_le 2 hvDeg)).trans (by omega)
+    have hBTerm : ((B : ℚ[X]) * v ^ 3).natDegree ≤ 3 * 4 ^ i - 1 :=
+      (natDegree_mul_le_of_le hBDeg (natDegree_pow_le_of_le 3 hvDeg)).trans (by omega)
     have hw : (u ^ 3 + (A : ℚ[X]) * u * v ^ 2 + (B : ℚ[X]) * v ^ 3).natDegree ≤ 3 * 4 ^ i :=
       natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le
-        (natDegree_pow_le_of_le 3 hu) (two_mul_dist_le_of_geodesics.trans (by omega))) (hMul7.trans (by omega))
+        (natDegree_pow_le_of_le 3 hu) (hATerm.trans (by omega))) (hBTerm.trans (by omega))
     have hw1 : (u ^ 3 + (A : ℚ[X]) * u * v ^ 2 + (B : ℚ[X]) * v ^ 3).coeff (3 * 4 ^ i) = 1 := by
       rw [coeff_add, coeff_add, coeff_pow_of_natDegree_le hu, hu1,
-        coeff_eq_zero_of_natDegree_lt (two_mul_dist_le_of_geodesics.trans_lt (by omega)),
-        coeff_eq_zero_of_natDegree_lt (hMul7.trans_lt (by omega))]
+        coeff_eq_zero_of_natDegree_lt (hATerm.trans_lt (by omega)),
+        coeff_eq_zero_of_natDegree_lt (hBTerm.trans_lt (by omega))]
       norm_num
     have h4v : (4 * v).natDegree ≤ 4 ^ i - 1 :=
-      (natDegree_mul_le_of_le hFirstTerm hWitness).trans (by omega)
-    have hFourVCoeff : (4 * v).coeff (4 ^ i - 1) = 4 * 4 ^ i := by
+      (natDegree_mul_le_of_le hFourDeg hvDeg).trans (by omega)
+    have hCoeff : (4 * v).coeff (4 ^ i - 1) = 4 * 4 ^ i := by
       rw [coeff_ofNat_mul, hv1]
     rw [hD']
-    refine ⟨natDegree_sub_sub_add_le t1 (t2.trans (by omega)) (hEstimate13.trans (by omega))
-      (zilber_pink_of_orthogonal_to_both.trans (by omega)), ?_, (natDegree_mul_le_of_le h4v hw).trans (by omega), ?_⟩
+    refine ⟨natDegree_sub_sub_add_le t1 (t2.trans (by omega)) (hEightBTerm.trans (by omega))
+      (hASqTerm.trans (by omega)), ?_, (natDegree_mul_le_of_le h4v hw).trans (by omega), ?_⟩
     · rw [coeff_add, coeff_sub, coeff_sub, coeff_pow_of_natDegree_le hu, hu1,
         coeff_eq_zero_of_natDegree_lt (t2.trans_lt (by omega)),
-        coeff_eq_zero_of_natDegree_lt (hEstimate13.trans_lt (by omega)),
-        coeff_eq_zero_of_natDegree_lt (zilber_pink_of_orthogonal_to_both.trans_lt (by omega))]
+        coeff_eq_zero_of_natDegree_lt (hEightBTerm.trans_lt (by omega)),
+        coeff_eq_zero_of_natDegree_lt (hASqTerm.trans_lt (by omega))]
       norm_num
     · rw [show 4 * 4 ^ i - 1 = (4 ^ i - 1) + 3 * 4 ^ i by omega,
-        coeff_mul_add_eq_of_natDegree_le h4v hw, hFourVCoeff, hw1]
+        coeff_mul_add_eq_of_natDegree_le h4v hw, hCoeff, hw1]
       ring
 
 private def collisionPoly (A B : ℤ) (a b : ℕ) : ℚ[X] :=
@@ -129,23 +129,23 @@ private def collisionPoly (A B : ℤ) (a b : ℕ) : ℚ[X] :=
 private theorem collisionPoly_natDegree_le (A B : ℤ) {a b : ℕ} (hab : a < b) :
     (collisionPoly A B a b).natDegree ≤ 2 * 4 ^ b := by
   obtain ⟨hua, -, hva, -⟩ := duplicationPolys_degree_and_coeff A B a
-  obtain ⟨hUpperBound7, -, hvb, -⟩ := duplicationPolys_degree_and_coeff A B b
+  obtain ⟨huBound8, -, hvb, -⟩ := duplicationPolys_degree_and_coeff A B b
   have hle : 4 ^ a ≤ 4 ^ b := Nat.pow_le_pow_right (by norm_num) hab.le
-  exact (natDegree_sub_le_of_le (natDegree_mul_le_of_le hUpperBound7 hva)
+  exact (natDegree_sub_le_of_le (natDegree_mul_le_of_le huBound8 hva)
     (natDegree_mul_le_of_le hvb hua)).trans (max_le (by omega) (by omega))
 
 private theorem collisionPoly_ne_zero (A B : ℤ) {a b : ℕ} (hab : a < b) :
     collisionPoly A B a b ≠ 0 := by
-  obtain ⟨hua, hUaCoeff, hva, hVaCoeff⟩ := duplicationPolys_degree_and_coeff A B a
-  obtain ⟨hUpperBound7, hUbWeight, hvb, hValB⟩ := duplicationPolys_degree_and_coeff A B b
+  obtain ⟨hua, hUaWeight, hva, hValA⟩ := duplicationPolys_degree_and_coeff A B a
+  obtain ⟨huBound8, hUbWeight, hvb, hValB⟩ := duplicationPolys_degree_and_coeff A B b
   have ha : 1 ≤ 4 ^ a := Nat.one_le_pow _ _ (by norm_num)
   have hb : 1 ≤ 4 ^ b := Nat.one_le_pow _ _ (by norm_num)
   have e : 4 ^ b + (4 ^ a - 1) = (4 ^ b - 1) + 4 ^ a := by omega
   intro h
   have hc := congrArg (fun p : ℚ[X] => p.coeff (4 ^ b + (4 ^ a - 1))) h
   simp only [collisionPoly, coeff_sub, coeff_zero] at hc
-  rw [coeff_mul_add_eq_of_natDegree_le hUpperBound7 hva, e, coeff_mul_add_eq_of_natDegree_le hvb hua,
-    hUbWeight, hVaCoeff, hValB, hUaCoeff] at hc
+  rw [coeff_mul_add_eq_of_natDegree_le huBound8 hva, e, coeff_mul_add_eq_of_natDegree_le hvb hua,
+    hUbWeight, hValA, hValB, hUaWeight] at hc
   have hlt : (4 : ℚ) ^ a < 4 ^ b := pow_lt_pow_right₀ (by norm_num) hab
   linarith
 
@@ -155,8 +155,8 @@ private theorem collisionPoly_eval_eq_zero (hD : DuplicationXRepFormula) {A B : 
       (2 ^ b) • Affine.Point.some x y h) :
     (collisionPoly A B a b).eval x = 0 := by
   obtain ⟨s, -, hsa⟩ := two_pow_smul_xRep_eq_smul_iterate hD hAB (Affine.Point.some x y h) a
-  obtain ⟨t, ht, htBound5⟩ := two_pow_smul_xRep_eq_smul_iterate hD hAB (Affine.Point.some x y h) b
-  rw [hab, htBound5, Affine.Point.xRep_some] at hsa
+  obtain ⟨t, ht, htProp⟩ := two_pow_smul_xRep_eq_smul_iterate hD hAB (Affine.Point.some x y h) b
+  rw [hab, htProp, Affine.Point.xRep_some] at hsa
   have h0 := congrFun hsa 0
   have h1 := congrFun hsa 1
   simp only [Pi.smul_apply, smul_eq_mul] at h0 h1
@@ -212,35 +212,32 @@ private theorem pointSignCode_injective {A B : ℤ} :
 theorem torsion_count_of_order_bound : TorsionCardStep := by
   intro N hD hN A B hAB s hs
   classical
-  set input_bound_double_exp := (Finset.range (N + 1) ×ˢ Finset.range (N + 1)).filter (fun exists_fourth_roots =>
-      exists_fourth_roots.1 < exists_fourth_roots.2)
-  set xs : Finset ℚ := input_bound_double_exp.biUnion fun exists_fourth_roots =>
-      (collisionPoly A B exists_fourth_roots.1 exists_fourth_roots.2).roots.toFinset
+  set pairSet := (Finset.range (N + 1) ×ˢ Finset.range (N + 1)).filter (fun pair25 => pair25.1 < pair25.2)
+  set xs : Finset ℚ := pairSet.biUnion fun pair25 => (collisionPoly A B pair25.1 pair25.2).roots.toFinset
   have hmaps : Set.MapsTo pointSignCode (s : Set (ShortCurvePoint A B))
       (insert none ((xs ×ˢ (Finset.univ : Finset Bool)).image some) :
         Finset (Option (ℚ × Bool))) := by
     intro P hP
-    have hPAux := hs P hP
-    obtain ⟨a, b, hab, hbAux, he⟩ := exists_doubling_collision_of_order_le hPAux (hN A B hAB P hPAux)
+    have hPs := hs P hP
+    obtain ⟨a, b, hab, hSpec, he⟩ := exists_doubling_collision_of_order_le hPs (hN A B hAB P hPs)
     rcases P with _ | ⟨x, y, h⟩
     · exact Finset.mem_insert_self _ _
     · refine Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_product.mpr
         ⟨Finset.mem_biUnion.mpr ⟨(a, b), ?_, ?_⟩, Finset.mem_univ _⟩))
-      · simp only [input_bound_double_exp, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+      · simp only [pairSet, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
         exact ⟨⟨by omega, by omega⟩, hab⟩
       · rw [Multiset.mem_toFinset, mem_roots (collisionPoly_ne_zero A B hab)]
         exact collisionPoly_eval_eq_zero hD hAB h he
   have hxs : xs.card ≤ (N + 1) * (N + 1) * (2 * 4 ^ N) := by
     refine Finset.card_biUnion_le.trans ?_
-    calc ∑ exists_fourth_roots ∈ input_bound_double_exp,
-        (collisionPoly A B exists_fourth_roots.1 exists_fourth_roots.2).roots.toFinset.card
-        ≤ ∑ _ab ∈ input_bound_double_exp, 2 * 4 ^ N := by
-          refine Finset.sum_le_sum fun exists_fourth_roots hab => ?_
-          simp only [input_bound_double_exp, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hab
+    calc ∑ pair25 ∈ pairSet, (collisionPoly A B pair25.1 pair25.2).roots.toFinset.card
+        ≤ ∑ _ab ∈ pairSet, 2 * 4 ^ N := by
+          refine Finset.sum_le_sum fun pair25 hab => ?_
+          simp only [pairSet, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hab
           exact (Multiset.toFinset_card_le _).trans ((card_roots' _).trans
             ((collisionPoly_natDegree_le A B hab.2).trans
               (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (by norm_num) (by omega)))))
-      _ = input_bound_double_exp.card * (2 * 4 ^ N) := by rw [Finset.sum_const, smul_eq_mul]
+      _ = pairSet.card * (2 * 4 ^ N) := by rw [Finset.sum_const, smul_eq_mul]
       _ ≤ (N + 1) * (N + 1) * (2 * 4 ^ N) := by
           refine Nat.mul_le_mul_right _ ((Finset.card_filter_le _ _).trans ?_)
           simp

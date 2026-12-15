@@ -59,21 +59,21 @@ private theorem p_mul_root_quotient_mem_of_odd {w : ℂ} (hw : IsPrimitiveRoot w
   have hp := (Fact.out : p.Prime)
   have hpos := hp.pos
   have hw1 : 1 - w ≠ 0 := sub_ne_zero.2 (hw.ne_one hp.one_lt).symm
-  have hWeightAux4 : IsPrimitiveRoot (w ^ 2) p :=
+  have hSqPrim : IsPrimitiveRoot (w ^ 2) p :=
     hw.pow_of_coprime 2 ((Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2))
-  have hNonzero : w ^ 2 ≠ w := by
+  have hSqNe : w ^ 2 ≠ w := by
     intro h
     exact hw.ne_one hp.one_lt (mul_left_cancel₀ (hw.ne_zero hp.ne_zero) (by rw [← sq, h, mul_one]))
-  have hProdBound : ∏ μ ∈ primitiveRoots p ℂ, (1 - μ) = p := by
+  have hProdEq : ∏ μ ∈ primitiveRoots p ℂ, (1 - μ) = p := by
     have h := Polynomial.eval_one_cyclotomic_prime (R := ℂ) (p := p)
     rw [Polynomial.cyclotomic_eq_prod_X_sub_primitiveRoots hw] at h
     simpa [Polynomial.eval_prod] using h
-  have hwAux4 : w ∈ primitiveRoots p ℂ := (mem_primitiveRoots hpos).2 hw
+  have hwMem : w ∈ primitiveRoots p ℂ := (mem_primitiveRoots hpos).2 hw
   have hSqMemErase : w ^ 2 ∈ (primitiveRoots p ℂ).erase w :=
-    Finset.mem_erase.2 ⟨hNonzero, (mem_primitiveRoots hpos).2 hWeightAux4⟩
+    Finset.mem_erase.2 ⟨hSqNe, (mem_primitiveRoots hpos).2 hSqPrim⟩
   have hsplit : (p : ℂ) = (1 - w) * ((1 - w ^ 2) *
       ∏ μ ∈ ((primitiveRoots p ℂ).erase w).erase (w ^ 2), (1 - μ)) := by
-    rw [← hProdBound, ← Finset.mul_prod_erase (primitiveRoots p ℂ) (fun μ => 1 - μ) hwAux4,
+    rw [← hProdEq, ← Finset.mul_prod_erase (primitiveRoots p ℂ) (fun μ => 1 - μ) hwMem,
       ← Finset.mul_prod_erase ((primitiveRoots p ℂ).erase w) (fun μ => 1 - μ) hSqMemErase]
   have heq : (p : ℂ) * (w / (1 - w) ^ 2) =
       w * (1 + w) * ∏ μ ∈ ((primitiveRoots p ℂ).erase w).erase (w ^ 2), (1 - μ) := by
@@ -157,7 +157,7 @@ theorem twelve_p_mul_coeff_mem (p : ℕ) [Fact p.Prime] (v : Fin 2 → ZMod p) (
     exact Subring.zero_mem _
 
 private theorem mul_coeff_sub_mem {k : ℂ} (hk : k ∈ cyclotomicIntegers p)
-    (hUpperEstimate : ∀ w : ℂ, IsPrimitiveRoot w p → k * (w / (1 - w) ^ 2) ∈ cyclotomicIntegers p)
+    (hCyclotomic2 : ∀ w : ℂ, IsPrimitiveRoot w p → k * (w / (1 - w) ^ 2) ∈ cyclotomicIntegers p)
     (a b : Fin 2 → ZMod p) (ha : a ≠ 0) (hb : b ≠ 0) (N : ℕ) :
     k * PowerSeries.coeff N (torsionVectorSeries p a - torsionVectorSeries p b) ∈ cyclotomicIntegers p := by
   have key : ∀ v : Fin 2 → ZMod p, v ≠ 0 → k * (PowerSeries.coeff N (torsionVectorSeries p v) -
@@ -177,7 +177,7 @@ private theorem mul_coeff_sub_mem {k : ℂ} (hk : k ∈ cyclotomicIntegers p)
       (coeff_sub_constant_mem (v 1).val N (inv_root_pow_mem (v 0).val) (inv_inv_root_pow_mem (v 0).val))) ?_
     split_ifs with hN h1
     · rw [add_sub_cancel_left]
-      exact hUpperEstimate _ (inv_root_pow_isPrimitive hWitness h1)
+      exact hCyclotomic2 _ (inv_root_pow_isPrimitive hWitness h1)
     · rw [add_zero, sub_self, mul_zero]
       exact Subring.zero_mem _
     · rw [sub_self, mul_zero]

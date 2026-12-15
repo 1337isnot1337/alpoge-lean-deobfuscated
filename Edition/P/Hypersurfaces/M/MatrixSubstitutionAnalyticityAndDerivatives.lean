@@ -110,8 +110,8 @@ theorem has_deriv_subst_and_varying_subst (g Y : Matrix (Fin n) (Fin n) ℂ) {Φ
   · have e1 := subst_coeff_eq_sum (1 + (t₀ - t₀) • Y) (hs _ hη) α
     have e2 := coeff_linear_map_of_monomial_expansion (∑ i, ∑ j, Y i j • (LinearMap.mulLeft ℂ (X j : ComplexPolynomial n) ∘ₗ (pderiv i : Derivation ℂ (ComplexPolynomial n) (ComplexPolynomial n)).toLinearMap)) (hs _ h.2.self_of_nhds) α
     simp only [LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.mulLeft_apply, Derivation.coeFn_coe] at e2
-    have e3 : subst (1 + (t₀ - t₀) • Y) η = η := by rw [sub_self, zero_smul, add_zero, JacobianTransfer.subst_one2]
-    rw [e3] at e1
+    have hSubstZero : subst (1 + (t₀ - t₀) • Y) η = η := by rw [sub_self, zero_smul, add_zero, JacobianTransfer.subst_one2]
+    rw [hSubstZero] at e1
     rw [coeff_add4, e1, e2, ← Finset.sum_add_distrib]
     exact (HasDerivAt.fun_sum fun β _ => (v β).mul (has_deriv_subst_one_add_smul Y t₀ (monomial β 1) α)).congr_of_eventuallyEq (h.2.mono fun t a => subst_coeff_eq_sum _ (hs _ a) α)
 end JacobianTransfer

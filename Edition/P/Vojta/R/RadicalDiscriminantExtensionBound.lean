@@ -55,9 +55,9 @@ private theorem sum_mul_log_abs_norm_le_of_pow_dvd {T : Finset (HeightOneSpectru
     (fun v _ w _ hNonzero => HeightOneSpectrum.isCoprime_pow_of_ne v w hNonzero _ _) h
   have hpos : ∀ v : HeightOneSpectrum (𝓞 K), (0 : ℝ) < Ideal.absNorm v.asIdeal := fun v =>
     Nat.cast_pos.2 (Nat.pos_of_ne_zero (mt Ideal.absNorm_eq_zero_iff.1 v.ne_bot))
-  have hAbsNormPos4 : 0 < Ideal.absNorm I := Nat.pos_of_ne_zero (mt Ideal.absNorm_eq_zero_iff.1 hI)
+  have hNormPos : 0 < Ideal.absNorm I := Nat.pos_of_ne_zero (mt Ideal.absNorm_eq_zero_iff.1 hI)
   have hle : ((Ideal.absNorm (∏ v ∈ T, v.asIdeal ^ e v) : ℕ) : ℝ) ≤ Ideal.absNorm I := by
-    exact_mod_cast Nat.le_of_dvd hAbsNormPos4 (map_dvd Ideal.absNorm hdvd)
+    exact_mod_cast Nat.le_of_dvd hNormPos (map_dvd Ideal.absNorm hdvd)
   rw [map_prod] at hle
   simp only [map_pow] at hle
   push_cast at hle
@@ -136,11 +136,11 @@ private theorem degree_mul_log_norm_sum_le (S : Finset (HeightOneSpectrum (𝓞 
       (finrank L F : ℝ) * ∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal : ℝ) := by
     rw [← Finset.sum_fiberwise_of_maps_to hmaps, Finset.mul_sum]
     refine Finset.sum_congr rfl fun v hWitness => ?_
-    have hFiberSum : ∀ w, w ∈ T.filter (fun w => w.under (𝓞 L) = v) ↔ w.under (𝓞 L) = v :=
+    have hFilterMem : ∀ w, w ∈ T.filter (fun w => w.under (𝓞 L) = v) ↔ w.under (𝓞 L) = v :=
       fun w => by
         rw [Finset.mem_filter]
         exact ⟨fun hw => hw.2, fun hw => ⟨(h w).2 (hw ▸ hWitness), hw⟩⟩
-    rw [← sum_ramification_mul_inertia_eq_finrank v _ hFiberSum]
+    rw [← sum_ramification_mul_inertia_eq_finrank v _ hFilterMem]
     push_cast
     rw [Finset.sum_mul]
     refine Finset.sum_congr rfl fun w hw => ?_
@@ -182,8 +182,7 @@ theorem radical_discriminant_extension_bound : RadicalDiscriminantExtensionBound
       w.under (𝓞 L) ∈ (radicalSupport_finite hx0 hx1).toFinset := fun w => by
     simp only [Set.Finite.mem_toFinset, mem_radicalSupport_map_iff]
   have key := degree_mul_log_norm_sum_le _ _ hT
-  rw [logarithmicRadical_eq_finset_sum hx0 hx1, logarithmicRadical_eq_finset_sum hy0 hy1,
-      log_discr_eq_log_different_add (L := L) (F := F),
+  rw [logarithmicRadical_eq_finset_sum hx0 hx1, logarithmicRadical_eq_finset_sum hy0 hy1, log_discr_eq_log_different_add (L := L) (F := F),
     ← Module.finrank_mul_finrank ℚ L F]
   set A := ∑ v ∈ (radicalSupport_finite hx0 hx1).toFinset,
     Real.log (Ideal.absNorm v.asIdeal : ℝ)

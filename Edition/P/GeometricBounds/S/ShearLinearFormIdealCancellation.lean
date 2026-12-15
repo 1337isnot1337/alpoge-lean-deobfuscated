@@ -84,60 +84,60 @@ theorem cancel_shearValue_mem_span
     (h : ∀ x, eval x (C (t ^ 2) * X 0 + C t * X 1 + X 2) = 0 → eval x A = 0 → eval x B = 0 → x = 0)
     {g : MvPolynomial (Fin 3) L} (hg : (C (t ^ 2) * X 0 + C t * X 1 + X 2) * g ∈ Ideal.span {A, B}) :
     g ∈ Ideal.span {A, B} := by
-  have height_condition_of_normalization : (C (t ^ 2) * X 0 + C t * X 1 + X 2 : MvPolynomial (Fin 3) L) = quadraticParamLinearForm t := rfl
-  rw [height_condition_of_normalization] at h hg
-  have hLamBound2 : (quadraticParamLinearForm t).IsHomogeneous 1 :=
+  have hShearDef : (C (t ^ 2) * X 0 + C t * X 1 + X 2 : MvPolynomial (Fin 3) L) = quadraticParamLinearForm t := rfl
+  rw [hShearDef] at h hg
+  have hShearHomog : (quadraticParamLinearForm t).IsHomogeneous 1 :=
     ((isHomogeneous_C_mul_X _ _).add (isHomogeneous_C_mul_X _ _)).add (isHomogeneous_X _ _)
-  have hLowerBound : quadraticParamLinearForm t ≠ 0 := by
+  have hShearNeZero : quadraticParamLinearForm t ≠ 0 := by
     intro h0
     have := congrArg (eval ![0, 0, 1]) h0
     simp [quadraticParamLinearForm] at this
-  have hDecomp : ∀ p, ∃ k, p = shearSubstitution t p + quadraticParamLinearForm t * k := by
+  have hShearDecomp : ∀ p, ∃ k, p = shearSubstitution t p + quadraticParamLinearForm t * k := by
     intro p
     obtain ⟨k, hk⟩ := Ideal.mem_span_singleton.mp (sub_shearSubstitution_mem_span t p)
     exact ⟨k, by rw [← hk]; ring⟩
   have heval : ∀ p x, eval x (quadraticParamLinearForm t) = 0 → eval x p = eval x (shearSubstitution t p) := by
     intro p x hx
-    obtain ⟨k, hk⟩ := hDecomp p
+    obtain ⟨k, hk⟩ := hShearDecomp p
     conv_lhs => rw [hk]
     simp [hx]
   have hANe2 : shearSubstitution t A ≠ 0 := by
     intro h0
-    obtain ⟨x, hx, hxl, hxB⟩ := hz one_pos hm hLamBound2 hB
+    obtain ⟨x, hx, hxl, hxB⟩ := hz one_pos hm hShearHomog hB
     exact hx (h x hxl (by rw [heval A x hxl, h0, map_zero]) hxB)
   have hBNe4 : shearSubstitution t B ≠ 0 := by
     intro h0
-    obtain ⟨x, hx, hxl, hxA⟩ := hz one_pos hm hLamBound2 hA
+    obtain ⟨x, hx, hxl, hxA⟩ := hz one_pos hm hShearHomog hA
     exact hx (h x hxl hxA (by rw [heval B x hxl, h0, map_zero]))
   have hrel : IsRelPrime (shearSubstitution t A) (shearSubstitution t B) :=
-    hcop (shearSubstitution_isHomogeneous t hA) (shearSubstitution_isHomogeneous t hB) hLamBound2 one_pos hANe2
+    hcop (shearSubstitution_isHomogeneous t hA) (shearSubstitution_isHomogeneous t hB) hShearHomog one_pos hANe2
       (fun x hxA hxB hxl => h x hxl (by rw [heval A x hxl, hxA]) (by rw [heval B x hxl, hxB]))
-  obtain ⟨b1, b2, hb⟩ := Ideal.mem_span_pair.mp hg
-  have hσ : shearSubstitution t b1 * shearSubstitution t A + shearSubstitution t b2 * shearSubstitution t B = 0 := by
+  obtain ⟨polyA, polyB, hb⟩ := Ideal.mem_span_pair.mp hg
+  have hσ : shearSubstitution t polyA * shearSubstitution t A + shearSubstitution t polyB * shearSubstitution t B = 0 := by
     have := congrArg (shearSubstitution t) hb
     rwa [map_add, map_mul, map_mul, map_mul, shearSubstitution_shearValue, zero_mul] at this
   obtain ⟨c0, hc0⟩ := hrel.symm.dvd_of_dvd_mul_right
-    (⟨-shearSubstitution t b2, by linear_combination hσ⟩ : shearSubstitution t B ∣ shearSubstitution t b1 * shearSubstitution t A)
-  have hb1 : shearSubstitution t b1 = shearSubstitution t B * shearSubstitution t c0 := by
+    (⟨-shearSubstitution t polyB, by linear_combination hσ⟩ : shearSubstitution t B ∣ shearSubstitution t polyA * shearSubstitution t A)
+  have hb1 : shearSubstitution t polyA = shearSubstitution t B * shearSubstitution t c0 := by
     have := congrArg (shearSubstitution t) hc0
     rwa [shearSubstitution_idempotent, map_mul, shearSubstitution_idempotent] at this
-  have hb2 : shearSubstitution t b2 = -(shearSubstitution t c0 * shearSubstitution t A) := by
-    have e : shearSubstitution t B * (shearSubstitution t b2 + shearSubstitution t c0 * shearSubstitution t A) = 0 := by
+  have hb2 : shearSubstitution t polyB = -(shearSubstitution t c0 * shearSubstitution t A) := by
+    have e : shearSubstitution t B * (shearSubstitution t polyB + shearSubstitution t c0 * shearSubstitution t A) = 0 := by
       rw [hb1] at hσ; linear_combination hσ
     linear_combination (mul_eq_zero.mp e).resolve_left hBNe4
   have hc : shearSubstitution t (shearSubstitution t c0) = shearSubstitution t c0 := shearSubstitution_idempotent t c0
-  have hu : shearSubstitution t (b1 - shearSubstitution t c0 * B) = 0 := by
+  have hu : shearSubstitution t (polyA - shearSubstitution t c0 * B) = 0 := by
     rw [map_sub, map_mul, hc, hb1]; ring
-  have hWitness : shearSubstitution t (b2 + shearSubstitution t c0 * A) = 0 := by
+  have hShearSubZero : shearSubstitution t (polyB + shearSubstitution t c0 * A) = 0 := by
     rw [map_add, map_mul, hc, hb2]; ring
-  obtain ⟨u, hu'⟩ := hDecomp (b1 - shearSubstitution t c0 * B)
-  obtain ⟨v, hv'⟩ := hDecomp (b2 + shearSubstitution t c0 * A)
+  obtain ⟨u, hu'⟩ := hShearDecomp (polyA - shearSubstitution t c0 * B)
+  obtain ⟨v, hv'⟩ := hShearDecomp (polyB + shearSubstitution t c0 * A)
   rw [hu, zero_add] at hu'
-  rw [hWitness, zero_add] at hv'
+  rw [hShearSubZero, zero_add] at hv'
   have hg' : quadraticParamLinearForm t * g = quadraticParamLinearForm t * (u * A + v * B) := by
     rw [← hb]
     linear_combination A * hu' + B * hv'
-  rw [mul_left_cancel₀ hLowerBound hg']
+  rw [mul_left_cancel₀ hShearNeZero hg']
   exact Ideal.add_mem _ (Ideal.mul_mem_left _ _ (Ideal.subset_span (by simp)))
     (Ideal.mul_mem_left _ _ (Ideal.subset_span (by simp)))
 

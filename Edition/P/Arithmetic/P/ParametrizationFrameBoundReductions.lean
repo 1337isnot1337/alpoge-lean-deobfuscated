@@ -13,10 +13,10 @@ namespace ArithmeticCore.WeightedCopyFamily.parametrizationPoles
 open HeightFunctions NumberField Height MvPolynomial Module V V.CenteredGaussianCombinations
 
 def StageHeightBoundReindexing : Prop :=
-  ∀ (S T : System) (sigmaAux : S.σ ≃ T.σ) (indexMap : S.ν ≃ T.ν) (eB : Set.range S.β ≃ T.B),
-    (∀ l, T.β (Equiv.sumCongr sigmaAux indexMap l) = eB ⟨S.β l, Set.mem_range_self l⟩) →
-    (∀ i, T.ρ (indexMap i) = rename (Equiv.sumCongr sigmaAux indexMap) (S.ρ i)) → ∀ (Λ : Set (S.σ ⊕ S.ν)) (𝒟 : Set ℕ) (a b : ℕ) (ε : ℝ),
-      0 ≤ ε → conditionalStageHeightBound T (Equiv.sumCongr sigmaAux indexMap '' Λ) 𝒟 a b ε (fun _ _ _ => True) →
+  ∀ (S T : System) (sigmaEquiv2 : S.σ ≃ T.σ) (indexMap : S.ν ≃ T.ν) (eB : Set.range S.β ≃ T.B),
+    (∀ l, T.β (Equiv.sumCongr sigmaEquiv2 indexMap l) = eB ⟨S.β l, Set.mem_range_self l⟩) →
+    (∀ i, T.ρ (indexMap i) = rename (Equiv.sumCongr sigmaEquiv2 indexMap) (S.ρ i)) → ∀ (Λ : Set (S.σ ⊕ S.ν)) (𝒟 : Set ℕ) (a b : ℕ) (ε : ℝ),
+      0 ≤ ε → conditionalStageHeightBound T (Equiv.sumCongr sigmaEquiv2 indexMap '' Λ) 𝒟 a b ε (fun _ _ _ => True) →
         conditionalStageHeightBound S Λ 𝒟 a b ε fun _ _ _ => True
 
 def WeightedBoundFromReindexing : Prop := StageHeightBoundReindexing → weightedBoundFromStageBounds

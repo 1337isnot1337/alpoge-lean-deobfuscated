@@ -113,9 +113,9 @@ theorem trdeg_quotient_ker_eq2 {y : ι → Y} {j : ℕ} (i : AlgebraicIndependen
           · exact .inl ⟨0, 1, one_ne_zero, by simp, by rcases z with rfl | rfl <;> simp⟩
           · exact (le_total P.totalDegree Q.totalDegree).imp (fun b => ⟨P, Q, (not_or.1 z).2, b, rfl⟩)
               fun b => ⟨Q, P, (not_or.1 z).1, b, inv_div _ _⟩ }
-    have hyPos : y l ≠ 0 := i.ne_zero l
+    have hYNeZero : y l ≠ 0 := i.ne_zero l
     obtain ⟨⟨_, P', Q, a, b, rfl⟩, q⟩ := IsIntegrallyClosed.isIntegral_iff.1 (isIntegral_trace_of_forall_valuationSubring (A := A) (g := (y l ^ j)⁻¹ • g) fun O k => by
-      have v0 := O.valuation.pos_iff.2 ((map_ne_zero (algebraMap Y R)).2 hyPos)
+      have v0 := O.valuation.pos_iff.2 ((map_ne_zero (algebraMap Y R)).2 hYNeZero)
       have u : ∀ P : MvPolynomial ι Ω, P.totalDegree ≤ 1 → O.valuation (algebraMap Y R (aeval y P)) ≤ O.valuation (algebraMap Y R (y l)) :=
         fun P b => (div_le_one₀ v0).1 (by
           rw [← map_div₀, ← map_div₀, O.valuation_le_one_iff]
@@ -126,7 +126,7 @@ theorem trdeg_quotient_ker_eq2 {y : ι → Y} {j : ℕ} (i : AlgebraicIndependen
     have w : P * Q = P' * X l ^ j := i (by
       rw [map_smul, ← e, smul_eq_mul, inv_mul_eq_div] at q
       rw [map_mul, map_mul, map_pow, aeval_X]
-      exact ((div_eq_div_iff (ne a) (pow_ne_zero j hyPos)).1 q).symm)
+      exact ((div_eq_div_iff (ne a) (pow_ne_zero j hYNeZero)).1 q).symm)
     have := totalDegree_mul P' (X l ^ j)
     rw [← w, totalDegree_mul_of_isDomain p0 a, totalDegree_X_pow] at this
     omega

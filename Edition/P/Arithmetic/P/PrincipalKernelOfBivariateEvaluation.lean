@@ -32,10 +32,10 @@ private theorem dvd_of_irreducible_of_eval_eq_zero {F K : Type} [Field F] [Field
   have hprim : G.IsPrimitive := hG.isPrimitive hNatDegreeNeZero
   have hirr : Irreducible (G.map (algebraMap F[X] (FractionRing F[X]))) :=
     (hprim.irreducible_iff_irreducible_map_fraction_map).mp hG
-  have hRoot5 : aeval y (G.map (algebraMap F[X] (FractionRing F[X]))) = 0 := by rw [hEvalEq63, hRoot32]
+  have hPowMul : aeval y (G.map (algebraMap F[X] (FractionRing F[X]))) = 0 := by rw [hEvalEq63, hRoot32]
   have hint : IsIntegral (FractionRing F[X]) y := (show IsAlgebraic (FractionRing F[X]) y from
-    ⟨_, hirr.ne_zero, hRoot5⟩).isIntegral
-  have h1 := (minpoly.irreducible hint).dvd_symm hirr (minpoly.dvd _ _ hRoot5)
+    ⟨_, hirr.ne_zero, hPowMul⟩).isIntegral
+  have h1 := (minpoly.irreducible hint).dvd_symm hirr (minpoly.dvd _ _ hPowMul)
   have h2 := minpoly.dvd (FractionRing F[X]) y
     (p := u.map (algebraMap F[X] (FractionRing F[X]))) (by rw [hEvalEq63, hu])
   exact hprim.dvd_of_fraction_map_dvd_fraction_map (h1.trans h2)

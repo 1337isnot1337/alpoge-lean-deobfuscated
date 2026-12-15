@@ -34,7 +34,7 @@ end PowerfulPartRadicalSquareBound
 open PowerfulPartRadicalSquareBound in
 theorem powerful_part_mul_radical_sq_le : PowerfulPartRadicalSquareBound := by
   intro m hm
-  have hProdBound : ∏ p ∈ m.primeFactors, p ^ m.factorization p = m :=
+  have hFactorProd : ∏ p ∈ m.primeFactors, p ^ m.factorization p = m :=
     Nat.prod_factorization_pow_eq_self hm.ne'
   calc squarefullPart m * abcRadical m ^ 2
       = ∏ p ∈ m.primeFactors,
@@ -44,6 +44,6 @@ theorem powerful_part_mul_radical_sq_le : PowerfulPartRadicalSquareBound := by
         refine Finset.prod_le_prod fun p hp => powerful_factor_mul_sq_le_pow_sq p _ ?_
         exact (Nat.Prime.factorization_pos_of_dvd (Nat.prime_of_mem_primeFactors hp) hm.ne'
           (Nat.dvd_of_mem_primeFactors hp))
-    _ = m ^ 2 := by rw [Finset.prod_pow, hProdBound]
+    _ = m ^ 2 := by rw [Finset.prod_pow, hFactorProd]
 
 end ArithmeticCore.ExplicitTowerInstances

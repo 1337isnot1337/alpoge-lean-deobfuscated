@@ -43,7 +43,7 @@ theorem squarefree_map_fraction_ring_of_smooth {G : BivariateRatPolynomial} (hm 
     exact (hm.map _).ne_zero (zero_dvd_iff.1 (by simpa using hh))
   apply isUnit_or_eq_zero_of_isUnit_integerNormalization_primPart (R := ℚ[X]) h0
   set H := (IsLocalization.integerNormalization (nonZeroDivisors ℚ[X]) h).primPart
-  have hHStep : H.map (algebraMap ℚ[X] (FractionRing ℚ[X])) ∣ h := by
+  have hDvdH : H.map (algebraMap ℚ[X] (FractionRing ℚ[X])) ∣ h := by
     obtain ⟨b, hb, e⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℚ[X]) h
     have hu : IsUnit (C (algebraMap ℚ[X] (FractionRing ℚ[X]) b)) :=
       isUnit_C.2 (IsUnit.mk0 _ ((map_ne_zero_iff _ (IsFractionRing.injective ℚ[X] _)).2
@@ -55,7 +55,7 @@ theorem squarefree_map_fraction_ring_of_smooth {G : BivariateRatPolynomial} (hm 
   refine ((isPrimitive_primPart _).mul
     (isPrimitive_primPart _)).dvd_of_fraction_map_dvd_fraction_map (K := FractionRing ℚ[X]) ?_
   rw [Polynomial.map_mul]
-  exact (mul_dvd_mul hHStep hHStep).trans hh
+  exact (mul_dvd_mul hDvdH hDvdH).trans hh
 
 end MonicSmoothDerivativeBezout
 
@@ -64,14 +64,14 @@ theorem monic_smooth_derivative_bezout : MonicSmoothDerivativeBezout := by
   have : CharZero (FractionRing ℚ[X]) :=
     charZero_of_injective_algebraMap (IsFractionRing.injective ℚ[X] (FractionRing ℚ[X]))
   obtain ⟨a, b, e⟩ := PerfectField.separable_iff_squarefree.2 (MonicSmoothDerivativeBezout.squarefree_map_fraction_ring_of_smooth hm hG)
-  obtain ⟨s, hs, hFactorEq2⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℚ[X]) a
-  obtain ⟨t, ht, hIdentity5⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℚ[X]) b
+  obtain ⟨s, hs, hsSpec⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℚ[X]) a
+  obtain ⟨t, ht, htSpec⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℚ[X]) b
   refine ⟨s * t, C t * IsLocalization.integerNormalization (nonZeroDivisors ℚ[X]) a,
     C s * IsLocalization.integerNormalization (nonZeroDivisors ℚ[X]) b,
     mul_ne_zero (nonZeroDivisors.ne_zero hs) (nonZeroDivisors.ne_zero ht), ?_⟩
   apply map_injective _ (IsFractionRing.injective ℚ[X] (FractionRing ℚ[X]))
   rw [derivative_map] at e
-  simp only [Polynomial.map_add, Polynomial.map_mul, map_C, hFactorEq2, hIdentity5, map_mul]
+  simp only [Polynomial.map_add, Polynomial.map_mul, map_C, hsSpec, htSpec, map_mul]
   rw [← algebraMap_smul (FractionRing ℚ[X]) s a, ← algebraMap_smul (FractionRing ℚ[X]) t b,
     smul_eq_C_mul, smul_eq_C_mul]
   linear_combination (C (algebraMap ℚ[X] (FractionRing ℚ[X]) s) *

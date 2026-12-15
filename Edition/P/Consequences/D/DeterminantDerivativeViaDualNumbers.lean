@@ -32,16 +32,16 @@ end DeterminantDerivativeFormula
 theorem deriv_det_eq_trace_mul_det : DeterminantDerivativeFormula := by
   intro R _ _ D ι _ _ Y Z h
   set incl := algebraMap R (DualNumber R)
-  have hDataZ : (DeterminantDerivativeFormula.dualNumberHom2 D).mapMatrix Z =
+  have hMapEq : (DeterminantDerivativeFormula.dualNumberHom2 D).mapMatrix Z =
       (1 + (DualNumber.eps : DualNumber R) • Y.map incl) * Z.map incl := by
     rw [add_mul, one_mul, Matrix.smul_mul, ← Matrix.map_mul, ← h]
     ext i j <;> simp [incl, TrivSqZeroExt.algebraMap_eq_inl, DeterminantDerivativeFormula.dualNumberHom2]
-  have hMapEq12 := (DeterminantDerivativeFormula.dualNumberHom2 D).map_det Z
-  have hDetAux4 : (Z.map incl).det = incl Z.det := (incl.map_det Z).symm
+  have hDetMap := (DeterminantDerivativeFormula.dualNumberHom2 D).map_det Z
+  have hDetIncl : (Z.map incl).det = incl Z.det := (incl.map_det Z).symm
   have htrace : (Y.map incl).trace = incl Y.trace := (AddMonoidHom.map_trace incl.toAddMonoidHom Y).symm
-  rw [hDataZ, Matrix.det_mul, Matrix.det_one_add_smul, pow_two, DualNumber.eps_mul_eps, mul_zero, add_zero,
-    hDetAux4, htrace] at hMapEq12
-  have hsnd := congrArg TrivSqZeroExt.snd hMapEq12
+  rw [hMapEq, Matrix.det_mul, Matrix.det_one_add_smul, pow_two, DualNumber.eps_mul_eps, mul_zero, add_zero,
+    hDetIncl, htrace] at hDetMap
+  have hsnd := congrArg TrivSqZeroExt.snd hDetMap
   simp [incl, TrivSqZeroExt.algebraMap_eq_inl, DeterminantDerivativeFormula.dualNumberHom2] at hsnd
   exact hsnd
 

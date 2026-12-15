@@ -80,11 +80,11 @@ end ValuativeCenterExists
 open ValuativeCenterExists in
 theorem valuative_center_exists : ValuativeCenterExists := by
   intro k _ V O hO
-  have hOAux : ∀ a : k, ((Scheme.ΓSpecIso (CommRingCat.of k)).inv ≫ V.toBase.appTop ≫
+  have hAlgMap : ∀ a : k, ((Scheme.ΓSpecIso (CommRingCat.of k)).inv ≫ V.toBase.appTop ≫
       V.X.presheaf.germ ⊤ (genericPoint V.X) trivial).hom a ∈ O := fun a => by
     have := hO a
     rwa [V.algebraMap_eq] at this
-  obtain ⟨x, hx⟩ := exists_valuative_center_of_proper k V.X V.toBase O hOAux
+  obtain ⟨x, hx⟩ := exists_valuative_center_of_proper k V.X V.toBase O hAlgMap
   refine ⟨x, fun f ⟨a, ha⟩ => ?_⟩
   obtain ⟨U, hU, s, rfl⟩ := V.X.presheaf.exists_germ_eq a
   have : Nonempty U := ⟨⟨x, hU⟩⟩

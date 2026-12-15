@@ -91,7 +91,7 @@ variable [GrpObj G]
 theorem IsChartCoordinates.mul {J : Ideal R} (hIndexJ : ∀ x ∈ J, ∀ y ∈ J, x * y = 0) (ho : IsChartCoordinates C (1 : spec a ⟶ G) o)
     (hu : IsChartCoordinates C P u) (hWitness : IsChartCoordinates C Q v) (hu' : ∀ x, u x - o x ∈ J) (hv' : ∀ x, v x - o x ∈ J) :
     ∃ w, IsChartCoordinates C (P * Q) w ∧ ∀ x, w x = u x - o x + v x := by
-  obtain ⟨S, _, π₀, π₁, π₂, σ, U, V, k, exists_mulVec_eq_of_det_ne_zero, nil, hσ, u₀, u₁, secondVolume, v₀, v₁, v₂⟩ := exists_square_zero_triple_lifts hIndexJ
+  obtain ⟨S, _, π₀, π₁, π₂, σ, U, V, k, exists_mulVec_eq_of_det_ne_zero, nil, hσ, u₀, u₁, hUTwo, v₀, v₁, v₂⟩ := exists_square_zero_triple_lifts hIndexJ
     (hu.comp_algebra_map.trans ho.comp_algebra_map.symm) (hWitness.comp_algebra_map.trans ho.comp_algebra_map.symm) hu' hv'
   obtain ⟨P', hP⟩ := exists_isChartCoordinates (u := U) rfl
   obtain ⟨Q', hQ⟩ := exists_isChartCoordinates k
@@ -101,8 +101,8 @@ theorem IsChartCoordinates.mul {J : Ideal R} (hIndexJ : ∀ x ∈ J, ∀ y ∈ J
     exact ⟨hu.comp_algebra_map, by rw [comp_mul, (hP.map ψ _).eq hu, (hQ.map ψ _).eq hWitness]⟩
   obtain ⟨s₀, e₀⟩ := e π₀ hu ho u₀ v₀
   obtain ⟨s₁, e₁⟩ := e π₁ ho ho u₁ v₁
-  obtain ⟨s₂, e₂⟩ := e π₂ ho hWitness secondVolume v₂
-  simp only [RingHom.ext_iff, RingHom.comp_apply] at u₀ u₁ secondVolume v₀ v₁ v₂
+  obtain ⟨s₂, e₂⟩ := e π₂ ho hWitness hUTwo v₂
+  simp only [RingHom.ext_iff, RingHom.comp_apply] at u₀ u₁ hUTwo v₀ v₁ v₂
   obtain ⟨s₃, e₃⟩ := e σ hu hWitness (RingHom.ext fun x => by simp [*]) (RingHom.ext fun x => by simp [*])
   rw [_root_.mul_one] at e₀ e₁
   rw [_root_.one_mul] at e₂

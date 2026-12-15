@@ -50,16 +50,16 @@ end ValuedFields
 
 private theorem ratCast_mem_and_val (𝒢 : Germ ℚ) (r : ℚ) : (r : 𝒢.K) ∈ 𝒢.z.A ∧ 𝒢.z.val (r : 𝒢.K) = r := by
   have hden : ((r.den : ℤ) : 𝒢.K) ∈ 𝒢.z.A := intCast_mem _ _
-  have hMulAux : 𝒢.z.val ((r.den : ℤ) : 𝒢.K) = r.den := by simpa using val_intCast2 𝒢.z r.den
-  have hdNonneg : (r.den : ℚ) ≠ 0 := by exact_mod_cast r.den_nz
-  have hinv := 𝒢.isLocal _ hden (by rw [hMulAux]; exact hdNonneg)
+  have hDenVal : 𝒢.z.val ((r.den : ℤ) : 𝒢.K) = r.den := by simpa using val_intCast2 𝒢.z r.den
+  have hDenNe : (r.den : ℚ) ≠ 0 := by exact_mod_cast r.den_nz
+  have hinv := 𝒢.isLocal _ hden (by rw [hDenVal]; exact hDenNe)
   have hnum : ((r.num : ℤ) : 𝒢.K) ∈ 𝒢.z.A := intCast_mem _ _
   have hr : (r : 𝒢.K) = (r.num : 𝒢.K) * ((r.den : ℤ) : 𝒢.K)⁻¹ := by
     rw [Rat.cast_def]; push_cast; ring
   have hv1 : 𝒢.z.val ((r.den : ℤ) : 𝒢.K) * 𝒢.z.val (((r.den : ℤ) : 𝒢.K)⁻¹) = 1 := by
     rw [← val_mul21 𝒢.z hden hinv, mul_inv_cancel₀ (by exact_mod_cast r.den_nz)]
     simpa using val_intCast2 𝒢.z (K := 𝒢.K) 1
-  rw [hMulAux] at hv1
+  rw [hDenVal] at hv1
   refine ⟨hr ▸ mul_mem hnum hinv, ?_⟩
   rw [hr, val_mul21 𝒢.z hnum hinv, val_intCast2, eq_inv_of_mul_eq_one_right hv1]
   rw [← div_eq_mul_inv]
@@ -152,27 +152,27 @@ private theorem val_derivation_reduction_mem {N m : ℕ} (b : Matrix (Fin m) ν 
     𝒢.z.val ∘ (⇑d ∘ g) - (𝒢.z.val ∘ g) ᵥ*
       (Q.map ((↑) : ℤ → ℚ) * Matrix.of fun i l => 𝒢.z.val (d (b i l))) ∈ 𝒢.specializedDerivativeSpan v Ψ N := by
   obtain ⟨y, hy⟩ : ∃ y : Fin m → 𝒢.K, y = fun i => ∑ l, g l * (Q l i : 𝒢.K) := ⟨_, rfl⟩
-  have hQLeAux : ∀ l i, ((Q l i : ℤ) : 𝒢.K) ∈ 𝒢.z.A := fun _ _ => intCast_mem _ _
+  have hQMem : ∀ l i, ((Q l i : ℤ) : 𝒢.K) ∈ 𝒢.z.A := fun _ _ => intCast_mem _ _
   have hyA : ∀ i, y i ∈ 𝒢.z.A := fun i => by
     rw [hy]
-    exact sum_mem fun l _ => mul_mem (hgA l) (hQLeAux l i)
+    exact sum_mem fun l _ => mul_mem (hgA l) (hQMem l i)
   have hdy : ∀ i, d (y i) = ∑ l, (Q l i : 𝒢.K) * d (g l) := fun i => by
     rw [hy, map_sum]
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [Derivation.leibniz, Derivation.map_intCast, smul_zero, zero_add, smul_eq_mul]
   have hDyMem : ∀ i, d (y i) ∈ 𝒢.z.A := fun i => by
     rw [hdy]
-    exact sum_mem fun l _ => mul_mem (hQLeAux l i) (hFactorMem4 l)
+    exact sum_mem fun l _ => mul_mem (hQMem l i) (hFactorMem4 l)
   have hvy : ∀ i, 𝒢.z.val (y i) = ((𝒢.z.val ∘ g) ᵥ* Q.map ((↑) : ℤ → ℚ)) i := fun i => by
-    rw [hy, val_sum2 𝒢.z _ _ fun l => mul_mem (hgA l) (hQLeAux l i)]
+    rw [hy, val_sum2 𝒢.z _ _ fun l => mul_mem (hgA l) (hQMem l i)]
     simp only [vecMul, dotProduct, Function.comp_apply, Matrix.map_apply]
     refine Finset.sum_congr rfl fun l _ => ?_
-    rw [val_mul21 𝒢.z (hgA l) (hQLeAux l i), val_intCast2]
+    rw [val_mul21 𝒢.z (hgA l) (hQMem l i), val_intCast2]
   have hgl : ∀ l, g l = ∑ i, y i * b i l := fun l => by
     have h := congrFun (hQ g hg) l
     rw [hy]
     simpa [vecMul, dotProduct, Finset.mul_sum, mul_comm, mul_left_comm, mul_assoc] using h
-  have hPointwise : ∀ i l, y i * b i l ∈ 𝒢.z.A := fun i l => mul_mem (hyA i) (hBMemA i l)
+  have hYBMem : ∀ i l, y i * b i l ∈ 𝒢.z.A := fun i l => mul_mem (hyA i) (hBMemA i l)
   have hProductDerivMem : ∀ i l, y i * d (b i l) + b i l * d (y i) ∈ 𝒢.z.A := fun i l =>
     add_mem (mul_mem (hyA i) (hEbMem i l)) (mul_mem (hBMemA i l) (hDyMem i))
   have hValDg : ∀ l, 𝒢.z.val (d (g l)) =
@@ -239,26 +239,26 @@ private theorem exists_rational_iterate_approx (hBallTest : RationalLogTangentMa
     exact zero_mem _
   | cons i pointPairs ih =>
     have hn : pointPairs.length + 1 ≤ j := by simpa using hℓ
-    obtain ⟨x', hXOne2, hxPrimeAux⟩ := ih (by omega)
+    obtain ⟨x', hxPrime, hxPrimeAux⟩ := ih (by omega)
     obtain ⟨m, b, Q, hm, hQ, hb, hbf, hQLower⟩ := hch (pointPairs.length + 1) hn w
     choose k c hFactorBound using hbf
     have hd : ∀ y, e i y = ∑ a, (E i a : 𝒢.K) * v a y := rat_smul_derivation_sum_apply v (E i)
-    have hFormula5 : ∀ i' l, b i' l = f (k i' l) - c i' l := fun i' l => by
+    have hBEq : ∀ i' l, b i' l = f (k i' l) - c i' l := fun i' l => by
       rw [← (hFactorBound i' l).1]; ring
     have hBMemA : ∀ i' l, b i' l ∈ 𝒢.z.A := fun i' l => by
-      rw [hFormula5]; exact sub_mem (hf _).1 (intCast_mem _ _)
-    have hImageMem7 : ∀ k', e i (f k') ∈ 𝒢.z.A := fun k' => by
+      rw [hBEq]; exact sub_mem (hf _).1 (intCast_mem _ _)
+    have hEMem : ∀ k', e i (f k') ∈ 𝒢.z.A := fun k' => by
       rw [hd]; exact sum_mem fun a _ => mul_mem (ratCast_mem_and_val 𝒢 _).1 ((hf k').2.2 a)
     have hdb : ∀ i' l, e i (b i' l) = e i (f (k i' l)) := fun i' l => by
-      rw [hFormula5, map_sub, Derivation.map_intCast, sub_zero]
-    have hEbMem : ∀ i' l, e i (b i' l) ∈ 𝒢.z.A := fun i' l => by rw [hdb]; exact hImageMem7 _
+      rw [hBEq, map_sub, Derivation.map_intCast, sub_zero]
+    have hEbMem : ∀ i' l, e i (b i' l) ∈ 𝒢.z.A := fun i' l => by rw [hdb]; exact hEMem _
     have hValEf : ∀ k', 𝒢.z.val (e i (f k')) = (E * 𝒢.importedIteratedJumpAckermannBound v f) i k' := fun k' => by
       rw [hd, val_sum2 𝒢.z _ _ fun a => mul_mem (ratCast_mem_and_val 𝒢 _).1 ((hf k').2.2 a),
         Matrix.mul_apply]
       refine Finset.sum_congr rfl fun a _ => ?_
       rw [val_mul21 𝒢.z (ratCast_mem_and_val 𝒢 _).1 ((hf k').2.2 a), (ratCast_mem_and_val 𝒢 _).2]
       rfl
-    have hEachNondegenerate : ∀ i' l, 𝒢.z.val (e i (b i' l)) = (E * 𝒢.importedIteratedJumpAckermannBound v f) i (k i' l) := fun i' l => by
+    have hValEq : ∀ i' l, 𝒢.z.val (e i (b i' l)) = (E * 𝒢.importedIteratedJumpAckermannBound v f) i (k i' l) := fun i' l => by
       rw [hdb, hValEf]
     set P : Matrix ν ν ℚ := Q.map ((↑) : ℤ → ℚ) * Matrix.of fun i' l => 𝒢.z.val (e i (b i' l))
       with hP
@@ -266,12 +266,12 @@ private theorem exists_rational_iterate_approx (hBallTest : RationalLogTangentMa
         𝒢.z.val ∘ (⇑(e i) ∘ g) - (𝒢.z.val ∘ g) ᵥ* P ∈ 𝒢.specializedDerivativeSpan v Ψ (pointPairs.length + 1) ∧
           𝒢.z.val ∘ (⇑(e i) ∘ g) ∈ 𝒢.specializedDerivativeSpan v Ψ (n + 2) := by
       intro n hnl g hg
-      have third_joint_of_generation_and_bounds := derivation_comp_mem_succ v Ψ (e i) (E i) hd hg
-      have hgEq := mem_A_and_val_mem_span 𝒢 v Ψ hΨ (by omega) hg
-      have hPsiAux7 := mem_A_and_val_mem_span 𝒢 v Ψ hΨ (by omega) third_joint_of_generation_and_bounds
+      have hSpanAux := derivation_comp_mem_succ v Ψ (e i) (E i) hd hg
+      have hMemSpan := mem_A_and_val_mem_span 𝒢 v Ψ hΨ (by omega) hg
+      have hPsiAux7 := mem_A_and_val_mem_span 𝒢 v Ψ hΨ (by omega) hSpanAux
       exact ⟨val_derivation_reduction_mem 𝒢 v Ψ (N := pointPairs.length + 1) b Q (e i) hQ hb hBMemA hEbMem
-        (mem_span_of_lt v Ψ (by omega) hg) hgEq.1 hPsiAux7.1, hPsiAux7.2 (n + 2) (by omega)⟩
-    have hMapEq12 : 𝒢.specializedDerivativeSpan v Ψ pointPairs.length ≤
+        (mem_span_of_lt v Ψ (by omega) hg) hMemSpan.1 hPsiAux7.1, hPsiAux7.2 (n + 2) (by omega)⟩
+    have hSpanLe : 𝒢.specializedDerivativeSpan v Ψ pointPairs.length ≤
         (𝒢.specializedDerivativeSpan v Ψ (pointPairs.length + 1)).comap (Matrix.vecMulLinear P) := by
       refine Submodule.span_le.mpr ?_
       rintro _ ⟨word2, hLengthLe, rfl⟩
@@ -280,9 +280,9 @@ private theorem exists_rational_iterate_approx (hBallTest : RationalLogTangentMa
       rw [← sub_sub_cancel (𝒢.z.val ∘ (⇑(e i) ∘ (iteratedDeriv2 v word2 ∘ Ψ)))
         ((𝒢.z.val ∘ (iteratedDeriv2 v word2 ∘ Ψ)) ᵥ* P)]
       exact sub_mem (Submodule.span_mono (by
-        rintro _ ⟨ell, hEll, rfl⟩; exact ⟨ell, by omega, rfl⟩) hk.2) hk.1
+        rintro _ ⟨ell, hEllLt, rfl⟩; exact ⟨ell, by omega, rfl⟩) hk.2) hk.1
     have hY := combined_iterate_mem v Ψ E pointPairs
-    have hSmoothAt := (key pointPairs.length le_rfl _ hY).1
+    have hKey := (key pointPairs.length le_rfl _ hY).1
     refine ⟨x' ᵥ* P, ?_, ?_⟩
     · have hsplit : x' ᵥ* P - 𝒢.z.val ∘ iteratedDeriv2 e (i :: pointPairs) ∘ Ψ =
           (x' - 𝒢.z.val ∘ iteratedDeriv2 e pointPairs ∘ Ψ) ᵥ* P -
@@ -292,12 +292,12 @@ private theorem exists_rational_iterate_approx (hBallTest : RationalLogTangentMa
         rw [this]
         abel
       rw [hsplit, List.length_cons]
-      exact sub_mem (hMapEq12 hXOne2) hSmoothAt
+      exact sub_mem (hSpanLe hxPrime) hKey
     · intro l
       have hxl : (x' ᵥ* P) l =
           ∑ i', (∑ l', x' l' * (Q l' i' : ℚ)) * (E * 𝒢.importedIteratedJumpAckermannBound v f) i (k i' l) := by
         rw [hP, ← vecMul_vecMul]
-        simp only [vecMul, dotProduct, Matrix.map_apply, Matrix.of_apply, hEachNondegenerate]
+        simp only [vecMul, dotProduct, Matrix.map_apply, Matrix.of_apply, hValEq]
       have hball := fun i' => ((hBallTest ι (𝒢.z.val ∘ f) (fun k' => (hf k').2.1)).2 w ε _).1 (hE i)
         (k i' l) |>.1 (hFactorBound i' l).2
       rw [hxl, List.length_cons]
@@ -306,7 +306,7 @@ private theorem exists_rational_iterate_approx (hBallTest : RationalLogTangentMa
         simp only [placeNorm, Option.elim] at hxPrimeAux hball ⊢
         set B := M * ((card ν : ℝ) * ε) ^ pointPairs.length with hB
         have hB0 : 0 ≤ B := (abs_nonneg _).trans (hxPrimeAux l)
-        have hCoord : ∀ i', |((∑ l', x' l' * (Q l' i' : ℚ) : ℚ) : ℝ)| ≤ B := fun i' => by
+        have hSumBound : ∀ i', |((∑ l', x' l' * (Q l' i' : ℚ) : ℚ) : ℝ)| ≤ B := fun i' => by
           have hQi : ∑ l', |((Q l' i' : ℤ) : ℝ)| ≤ 1 := by exact_mod_cast hQLower rfl i'
           push_cast
           calc |∑ l', (x' l' : ℝ) * ((Q l' i' : ℤ) : ℝ)|
@@ -327,7 +327,7 @@ private theorem exists_rational_iterate_approx (hBallTest : RationalLogTangentMa
                 ((∑ l', x' l' * (Q l' i' : ℚ) : ℚ) : ℝ) * ((E * 𝒢.importedIteratedJumpAckermannBound v f) i (k i' l) : ℝ))
                 Finset.univ
           _ ≤ ∑ _i' : Fin m, B * ε :=
-              Finset.sum_le_sum fun i' _ => mul_le_mul (hCoord i') (hball i') (abs_nonneg _) hB0
+              Finset.sum_le_sum fun i' _ => mul_le_mul (hSumBound i') (hball i') (abs_nonneg _) hB0
           _ = m * (B * ε) := by simp
           _ ≤ card ν * (B * ε) :=
               mul_le_mul_of_nonneg_right (by exact_mod_cast hm) (mul_nonneg hB0 hε)
@@ -335,16 +335,16 @@ private theorem exists_rational_iterate_approx (hBallTest : RationalLogTangentMa
       ·
         have : Fact (q : ℕ).Prime := ⟨q.2⟩
         simp only [placeNorm, Option.elim, one_pow, mul_one] at hxPrimeAux hball ⊢
-        have hMBound : 0 ≤ M := le_trans (by exact_mod_cast padicNorm.nonneg _) (hxPrimeAux l)
-        refine padicNorm_sum_le _ _ hMBound fun i' _ => ?_
+        have hMNonneg : 0 ≤ M := le_trans (by exact_mod_cast padicNorm.nonneg _) (hxPrimeAux l)
+        refine padicNorm_sum_le _ _ hMNonneg fun i' _ => ?_
         rw [padicNorm.mul, Rat.cast_mul]
-        refine le_trans (mul_le_mul ?_ (hball i') (by exact_mod_cast padicNorm.nonneg _) hMBound)
+        refine le_trans (mul_le_mul ?_ (hball i') (by exact_mod_cast padicNorm.nonneg _) hMNonneg)
           (mul_one M).le
-        refine padicNorm_sum_le _ _ hMBound fun l' _ => ?_
+        refine padicNorm_sum_le _ _ hMNonneg fun l' _ => ?_
         rw [padicNorm.mul, Rat.cast_mul]
         calc ((padicNorm q (x' l') : ℚ) : ℝ) * ((padicNorm q (Q l' i' : ℚ) : ℚ) : ℝ) ≤ M * 1 :=
               mul_le_mul (hxPrimeAux l') (by exact_mod_cast padicNorm.of_int _)
-                (by exact_mod_cast padicNorm.nonneg _) hMBound
+                (by exact_mod_cast padicNorm.nonneg _) hMNonneg
           _ = M := mul_one M
 
 public theorem iterated_derivative_bound_assembly : DerivativeRepresentativeAssembly := by

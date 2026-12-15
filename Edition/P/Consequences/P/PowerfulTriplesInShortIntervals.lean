@@ -95,23 +95,23 @@ private lemma shiftedTripleCubic_coeff_abs_le {a b : ℤ} (ha : 0 < a) (hab : a 
 
 theorem no_powerful_triple_of_poly_bound {M : ℕ → ℕ → ℕ} (h : UniformBinaryFormRadicalBound M) :
     NoPowerfulTripleInShortInterval (powerfulGapExponentParam M) (powerfulGapThreshold M) := by
-  intro x hx m₁ m₂ m₃ hx1 h12 h23 h3 ⟨p1, p2, hStep16⟩
+  intro x hx m₁ m₂ m₃ hx1 h12 h23 h3 ⟨p1, p2, hThird⟩
   set A : ℕ := M 3 3 with hADef
   have hE : ((powerfulGapExponentParam M : ℕ) : ℝ) + 1 = 16 * ((A : ℝ) + 1) := by
     simp only [powerfulGapExponentParam, hADef]
     push_cast
     ring
   set η : ℝ := 1 / ((powerfulGapExponentParam M : ℝ) + 1) with hη
-  have hNonneg : (0 : ℝ) ≤ A := Nat.cast_nonneg _
-  have hEta : 0 < η := by rw [hη, hE]; positivity
+  have hANonneg : (0 : ℝ) ≤ A := Nat.cast_nonneg _
+  have hEtaPos : 0 < η := by rw [hη, hE]; positivity
   have hEtaMul : η * (16 * ((A : ℝ) + 1)) = 1 := by rw [hη, hE]; field_simp
-  have hEtaLe : η ≤ 1 := by nlinarith
-  have hEtaApprox : (A : ℝ) * η ≤ 1 / 16 := by nlinarith
-  have hLogTwo : 0 < log 2 := log_pos (by norm_num)
+  have hEtaLeOne : η ≤ 1 := by nlinarith
+  have hAEtaLe : (A : ℝ) * η ≤ 1 / 16 := by nlinarith
+  have hLogTwoPos : 0 < log 2 := log_pos (by norm_num)
   have hLogTwoLeThree : log 2 ≤ log 3 := log_le_log (by norm_num) (by norm_num)
-  have hXZero : 0 < powerfulGapThreshold M := by unfold powerfulGapThreshold; positivity
-  have hX1 : (1 : ℝ) ≤ powerfulGapThreshold M := by exact_mod_cast hXZero
-  have hLogXLe : log (powerfulGapThreshold M : ℝ) = 16 * log 2 + 8 * A * log 3 := by
+  have hThresholdPos : 0 < powerfulGapThreshold M := by unfold powerfulGapThreshold; positivity
+  have hX1 : (1 : ℝ) ≤ powerfulGapThreshold M := by exact_mod_cast hThresholdPos
+  have hLogThreshold : log (powerfulGapThreshold M : ℝ) = 16 * log 2 + 8 * A * log 3 := by
     simp only [powerfulGapThreshold, hADef]
     rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_pow, log_mul (by positivity) (by positivity), log_pow,
       log_pow]
@@ -120,14 +120,14 @@ theorem no_powerful_triple_of_poly_bound {M : ℕ → ℕ → ℕ} (h : UniformB
   have hx0 : 0 < x := by linarith
   have hOneLeX4 : 1 ≤ x := by linarith
   set t : ℝ := (m₁ : ℝ) with ht
-  have htLower : 1 ≤ t := by linarith
+  have hTOne : 1 ≤ t := by linarith
   have hm₁ : 0 < m₁ := by exact_mod_cast (show (0 : ℝ) < m₁ by linarith)
-  have hProductEq6 : (m₁ : ℝ) < m₂ := by exact_mod_cast h12
-  have hDiffPowLt : (m₂ : ℝ) < m₃ := by exact_mod_cast h23
+  have hM1LtM2 : (m₁ : ℝ) < m₂ := by exact_mod_cast h12
+  have hM2LtM3 : (m₂ : ℝ) < m₃ := by exact_mod_cast h23
   obtain ⟨y, hy⟩ : ∃ y : ℝ, y = x ^ η := ⟨_, rfl⟩
-  have hy1 : 1 ≤ y := hy ▸ one_le_rpow hOneLeX4 hEta.le
+  have hy1 : 1 ≤ y := hy ▸ one_le_rpow hOneLeX4 hEtaPos.le
   have hyx : y ≤ x := by
-    have := rpow_le_rpow_of_exponent_le hOneLeX4 hEtaLe
+    have := rpow_le_rpow_of_exponent_le hOneLeX4 hEtaLeOne
     rwa [rpow_one, ← hy] at this
   obtain ⟨a, ha⟩ : ∃ a : ℤ, a = (m₂ : ℤ) - m₁ := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b : ℤ, b = (m₃ : ℤ) - m₁ := ⟨_, rfl⟩
@@ -138,73 +138,73 @@ theorem no_powerful_triple_of_poly_bound {M : ℕ → ℕ → ℕ} (h : UniformB
     push_cast
     linarith
   set H : ℕ := 2 * (m₃ - m₁) ^ 2 with hHDef
-  have hErrorBound : (H : ℤ) = 2 * b ^ 2 := by
+  have hHEq : (H : ℤ) = 2 * b ^ 2 := by
     rw [hHDef, hb]
     push_cast [Nat.cast_sub (show m₁ ≤ m₃ by omega)]
     ring
-  have hEntropyLe : 2 ≤ H := by rw [hHDef]; nlinarith [show 1 ≤ m₃ - m₁ by omega]
-  have hHeightEq3 : (H : ℝ) ≤ 2 * y ^ 2 := by
-    have hHAux12 : (H : ℝ) = 2 * (b : ℝ) ^ 2 := by exact_mod_cast hErrorBound
-    have hNonneg6 : (0 : ℝ) ≤ b := by exact_mod_cast (show (0 : ℤ) ≤ b by omega)
-    rw [hHAux12]
+  have hHTwo : 2 ≤ H := by rw [hHDef]; nlinarith [show 1 ≤ m₃ - m₁ by omega]
+  have hHLe : (H : ℝ) ≤ 2 * y ^ 2 := by
+    have hHReal : (H : ℝ) = 2 * (b : ℝ) ^ 2 := by exact_mod_cast hHEq
+    have hBNonneg : (0 : ℝ) ≤ b := by exact_mod_cast (show (0 : ℤ) ≤ b by omega)
+    rw [hHReal]
     nlinarith
-  have hHNonneg : (0 : ℝ) < H := by exact_mod_cast (show 0 < H by omega)
+  have hHPos : (0 : ℝ) < H := by exact_mod_cast (show 0 < H by omega)
   have hN : 1 * homogenizedEval2 (shiftedTripleCubic a b) m₁ 1 = ((m₁ * m₂ * m₃ : ℕ) : ℤ) := by
     rw [one_mul, homogenized_eval_one, shiftedTripleCubic_eval, ha, hb]
     push_cast
     ring
-  have hNBound : m₁ * m₂ * m₃ ≠ 0 := (Nat.mul_pos (Nat.mul_pos hm₁ (by omega)) (by omega)).ne'
-  have key := h (shiftedTripleCubic a b) (shiftedTripleCubic_map_separable ha0 hab) H 3 hEntropyLe
-    (fun i => hErrorBound ▸ shiftedTripleCubic_coeff_abs_le ha0 hab i) m₁ 1 isCoprime_one_right
-    (by rw [hN]; exact_mod_cast hNBound)
+  have hProdNeZero : m₁ * m₂ * m₃ ≠ 0 := (Nat.mul_pos (Nat.mul_pos hm₁ (by omega)) (by omega)).ne'
+  have key := h (shiftedTripleCubic a b) (shiftedTripleCubic_map_separable ha0 hab) H 3 hHTwo
+    (fun i => hHEq ▸ shiftedTripleCubic_coeff_abs_le ha0 hab i) m₁ 1 isCoprime_one_right
+    (by rw [hN]; exact_mod_cast hProdNeZero)
   rw [hN, Int.natAbs_natCast, shiftedTripleCubic_natDegree] at key
   have hmax : max |((m₁ : ℤ) : ℝ)| |((1 : ℤ) : ℝ)| = t := by
     simp only [Int.cast_natCast, Int.cast_one, abs_one]
-    rw [abs_of_pos (by linarith), max_eq_left htLower]
+    rw [abs_of_pos (by linarith), max_eq_left hTOne]
   rw [hmax, show ((3 : ℕ) : ℝ) - 1 - 1 / ((3 : ℕ) + 1) = 7 / 4 by norm_num] at key
   set R : ℝ := (abcRadical (m₁ * m₂ * m₃) : ℝ) with hR
   have hR1 : 1 ≤ R := by
     have := one_le_naturalRadical (m₁ * m₂ * m₃)
     rw [hR]
     exact_mod_cast this
-  have hPowBound8 : IsPowerful ((m₁ * m₂ * m₃ : ℕ) : ℤ) := by
+  have hProdProp : IsPowerful ((m₁ * m₂ * m₃ : ℕ) : ℤ) := by
     push_cast
-    exact powerful_mul (powerful_mul p1 p2) hStep16
-  have hsq := radical_sq_le_natAbs_of_powerful (by exact_mod_cast hNBound) hPowBound8
+    exact powerful_mul (powerful_mul p1 p2) hThird
+  have hsq := radical_sq_le_natAbs_of_powerful (by exact_mod_cast hProdNeZero) hProdProp
   rw [Int.natAbs_natCast] at hsq
-  have hSqrtNonneg : R ^ 2 ≤ t * m₂ * m₃ := by
+  have hRSqLe : R ^ 2 ≤ t * m₂ * m₃ := by
     rw [hR, ht]
     exact_mod_cast hsq
-  have hmThreeBound : (m₃ : ℝ) ≤ 2 * t := by linarith
-  have hMaxLast : (m₂ : ℝ) * m₃ ≤ (2 * t) * (2 * t) :=
-    mul_le_mul (by linarith) hmThreeBound (by positivity) (by positivity)
-  have hGoodScale : R ^ 2 ≤ 8 * t ^ 3 := by nlinarith
+  have hM3Le : (m₃ : ℝ) ≤ 2 * t := by linarith
+  have hM2M3Le : (m₂ : ℝ) * m₃ ≤ (2 * t) * (2 * t) :=
+    mul_le_mul (by linarith) hM3Le (by positivity) (by positivity)
+  have hRSqCube : R ^ 2 ≤ 8 * t ^ 3 := by nlinarith
   set L := log t with hL
   have hxL : log x ≤ L := log_le_log hx0 hx1
-  have hLBound : 16 * log 2 + 8 * A * log 3 ≤ L := by
+  have hLogLe : 16 * log 2 + 8 * A * log 3 ≤ L := by
     have := log_le_log (by positivity) hx
-    rw [hLogXLe] at this
+    rw [hLogThreshold] at this
     linarith
   have h1 : 7 / 4 * L ≤ A * log H + log R := by
     have := log_le_log (by positivity) key
     rwa [log_rpow (by linarith), log_mul (by positivity) (by positivity), log_pow] at this
   have h3 : log H ≤ log 2 + 2 * (η * log x) := by
-    have := log_le_log hHNonneg hHeightEq3
+    have := log_le_log hHPos hHLe
     rwa [log_mul (by norm_num) (by positivity), log_pow, hy, log_rpow hx0] at this
-  have h2 : A * log H ≤ A * (log 2 + 2 * (η * log x)) := mul_le_mul_of_nonneg_left h3 hNonneg
+  have h2 : A * log H ≤ A * (log 2 + 2 * (η * log x)) := mul_le_mul_of_nonneg_left h3 hANonneg
   have h5 : A * (η * log x) ≤ A * (η * L) :=
-    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hxL hEta.le) hNonneg
-  have h6 : 2 * log R ≤ log 8 + 3 * L := by
-    have := log_le_log (by positivity) hGoodScale
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hxL hEtaPos.le) hANonneg
+  have hLogR : 2 * log R ≤ log 8 + 3 * L := by
+    have := log_le_log (by positivity) hRSqCube
     rwa [log_pow, log_mul (by norm_num) (by positivity), log_pow] at this
-  have hAuxBound : log 8 = 3 * log 2 := by
+  have hLogEight : log 8 = 3 * log 2 := by
     rw [show (8 : ℝ) = 2 ^ 3 by norm_num, log_pow]
     norm_num
   have h7 : A * (η * L) ≤ L / 16 := by
-    have := mul_le_mul_of_nonneg_right hEtaApprox (show 0 ≤ L from log_nonneg htLower)
+    have := mul_le_mul_of_nonneg_right hAEtaLe (show 0 ≤ L from log_nonneg hTOne)
     linarith only [this]
-  have hGrowth : A * log 2 ≤ A * log 3 := mul_le_mul_of_nonneg_left hLogTwoLeThree hNonneg
-  linarith only [h1, h2, h5, h6, h7, hAuxBound, hGrowth, hLBound, hLogTwo]
+  have hALog : A * log 2 ≤ A * log 3 := mul_le_mul_of_nonneg_left hLogTwoLeThree hANonneg
+  linarith only [h1, h2, h5, hLogR, h7, hLogEight, hALog, hLogLe, hLogTwoPos]
 
 theorem powerful_gap_parameters_mono {M M' : ℕ → ℕ → ℕ} (hMM' : ∀ q n, M q n ≤ M' q n) :
     powerfulGapExponentParam M ≤ powerfulGapExponentParam M' ∧

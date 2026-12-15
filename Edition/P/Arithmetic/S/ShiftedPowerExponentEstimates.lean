@@ -46,14 +46,14 @@ end PowerShiftRadicalFromAbc
 
 open PowerShiftRadicalFromAbc in
 theorem shifted_power_bound_of_radical : PowerShiftRadicalFromAbc := by
-  intro hMemRadical K₀ hK a ha b hb n hn
+  intro param K₀ hK a ha b hb n hn
   unfold shiftedPowerPrimeThreshold at hn
   set A := (K₀ + 1) * b.natAbs ^ 3 * a ^ 2
-  have hNonzero := pow_add_ne_zero_of_natAbs_le ha (show b.natAbs ≤ n by omega)
+  have hBound := pow_add_ne_zero_of_natAbs_le ha (show b.natAbs ≤ n by omega)
   set P := largestPrimeFactor ((a : ℤ) ^ n + b).natAbs
-  have hR : integerRadical ((a : ℤ) ^ n + b) ≤ 4 ^ P := hMemRadical _
+  have hR : integerRadical ((a : ℤ) ^ n + b) ≤ 4 ^ P := param _
   have h1 : a ^ n ≤ A * integerRadical ((a : ℤ) ^ n + b) ^ 2 :=
-    nat_pow_le_of_real_radical_estimate (by exact_mod_cast hK a b n ha hb hNonzero)
+    nat_pow_le_of_real_radical_estimate (by exact_mod_cast hK a b n ha hb hBound)
   have h2 : A ^ 2 ≤ a ^ n := sq_le_pow_of_twice_le ha (by omega)
   have hpos : 0 < a ^ n := pow_pos (by omega) n
   set R := integerRadical ((a : ℤ) ^ n + b)

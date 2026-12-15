@@ -255,8 +255,8 @@ theorem gen_indeterminateValues_eq_top {k : Type} [Field k] [NumberField k] (V :
       exact IntermediateField.subset_adjoin ℚ _ ⟨none, rfl⟩
     rw [hθ] at hle
     exact hle IntermediateField.mem_top
-  let shareChannel : IntermediateField k V.functionField2 := (gen w).toSubfield.toIntermediateField hk
-  have hle : V.functionField2 ≤ shareChannel.map V.functionField2.val := by
+  let genField : IntermediateField k V.functionField2 := (gen w).toSubfield.toIntermediateField hk
+  have hle : V.functionField2 ≤ genField.map V.functionField2.val := by
     refine IntermediateField.adjoin_le_iff.2 ?_
     rintro y ⟨i, j, hj, rfl⟩
     have hj' : V.coord2 j ≠ 0 := fun h => hj ((coord_eq_zero_iff_X_mem_ideal V j).1 h)
@@ -367,20 +367,20 @@ noncomputable def evaluationHom2 (x : Fin (V.M + 1) → F) (hx : V.IsPoint2 x) :
     simpa using h
   map_mul' := by
     rintro ⟨_, P, Q, hQ, rfl⟩ ⟨_, P', Q', hQ', rfl⟩
-    have hQLe3 : aeval x (Q * Q') ≠ 0 := by rw [map_mul]; exact mul_ne_zero hQ hQ'
+    have hProdNe13 : aeval x (Q * Q') ≠ 0 := by rw [map_mul]; exact mul_ne_zero hQ hQ'
     change evalFracFieldAt V x (toFracField3 V P / toFracField3 V Q * (toFracField3 V P' / toFracField3 V Q'))
       = evalFracFieldAt V x (toFracField3 V P / toFracField3 V Q) *
         evalFracFieldAt V x (toFracField3 V P' / toFracField3 V Q')
-    rw [← mul_div_mul_comm, ← map_mul, ← map_mul, fractionValue_div V hx hQLe3, fractionValue_div V hx hQ,
+    rw [← mul_div_mul_comm, ← map_mul, ← map_mul, fractionValue_div V hx hProdNe13, fractionValue_div V hx hQ,
       fractionValue_div V hx hQ', map_mul, map_mul, mul_div_mul_comm]
   map_add' := by
     rintro ⟨_, P, Q, hQ, rfl⟩ ⟨_, P', Q', hQ', rfl⟩
-    have hQLe3 : aeval x (Q * Q') ≠ 0 := by rw [map_mul]; exact mul_ne_zero hQ hQ'
+    have hProdNe13 : aeval x (Q * Q') ≠ 0 := by rw [map_mul]; exact mul_ne_zero hQ hQ'
     change evalFracFieldAt V x (toFracField3 V P / toFracField3 V Q + toFracField3 V P' / toFracField3 V Q')
       = evalFracFieldAt V x (toFracField3 V P / toFracField3 V Q) +
         evalFracFieldAt V x (toFracField3 V P' / toFracField3 V Q')
     rw [div_add_div _ _ (toFracField_ne_zero_of_aeval_ne_zero V hx hQ) (toFracField_ne_zero_of_aeval_ne_zero V hx hQ'), ← map_mul,
-      ← map_mul, ← map_mul, ← map_add, fractionValue_div V hx hQLe3, fractionValue_div V hx hQ,
+      ← map_mul, ← map_mul, ← map_add, fractionValue_div V hx hProdNe13, fractionValue_div V hx hQ,
       fractionValue_div V hx hQ', div_add_div _ _ hQ hQ', map_add, map_mul, map_mul, map_mul]
 
 theorem localEvalHom_div {x : Fin (V.M + 1) → F} (hx : V.IsPoint2 x)
@@ -396,10 +396,10 @@ theorem specialises_indeterminateValues_dehomogenize {k : Type} [Field k] (V : I
     Specialises2 (indeterminateValues2 V θ hb) (fun o => o.elim (algebraMap k F θ) fun i => x i / x b) := by
   intro f hf
   have h1 : aeval x (1 : MvPolynomial (Fin (V.M + 1)) k) ≠ 0 := by simp
-  have hBAux2 : aeval x (X b : MvPolynomial (Fin (V.M + 1)) k) ≠ 0 := by simpa using hxb
+  have hXbNeZero : aeval x (X b : MvPolynomial (Fin (V.M + 1)) k) ≠ 0 := by simpa using hxb
   let z : Option (Fin (V.M + 1)) → localRingAtPoint V x hx := fun o => o.elim
     ⟨toFracField3 V (C θ) / toFracField3 V 1, C θ, 1, h1, rfl⟩
-    fun i => ⟨toFracField3 V (X i) / toFracField3 V (X b), X i, X b, hBAux2, rfl⟩
+    fun i => ⟨toFracField3 V (X i) / toFracField3 V (X b), X i, X b, hXbNeZero, rfl⟩
   have hz : ∀ o, (localRingAtPoint V x hx).subtype (z o) =
       (V.functionField2.val : V.functionField2 →+* V.FracField2) (indeterminateValues2 V θ hb o) := by
     rintro (_ | i)
@@ -407,13 +407,13 @@ theorem specialises_indeterminateValues_dehomogenize {k : Type} [Field k] (V : I
       rw [toFracField_C, map_one, div_one]
       rfl
     · rfl
-  have hRealization : ∀ o, evaluationHom2 V x hx (z o) = o.elim (algebraMap k F θ) fun i => x i / x b := by
+  have hEvalParams : ∀ o, evaluationHom2 V x hx (z o) = o.elim (algebraMap k F θ) fun i => x i / x b := by
     rintro (_ | i)
     · change evaluationHom2 V x hx ⟨toFracField3 V (C θ) / toFracField3 V 1, C θ, 1, h1, rfl⟩ = _
       rw [localEvalHom_div V hx _ _ h1]
       simp
-    · change evaluationHom2 V x hx ⟨toFracField3 V (X i) / toFracField3 V (X b), X i, X b, hBAux2, rfl⟩ = _
-      rw [localEvalHom_div V hx _ _ hBAux2]
+    · change evaluationHom2 V x hx ⟨toFracField3 V (X i) / toFracField3 V (X b), X i, X b, hXbNeZero, rfl⟩ = _
+      rw [localEvalHom_div V hx _ _ hXbNeZero]
       simp
   have h2 := map_aeval_int8 (V.functionField2.val : V.functionField2 →+* V.FracField2)
     (indeterminateValues2 V θ hb) f
@@ -421,12 +421,12 @@ theorem specialises_indeterminateValues_dehomogenize {k : Type} [Field k] (V : I
   rw [show (fun i => (localRingAtPoint V x hx).subtype (z i)) =
     fun i => (V.functionField2.val : V.functionField2 →+* V.FracField2) (indeterminateValues2 V θ hb i) from
       funext hz, ← h2, hf, map_zero] at h3
-  have hZeroTerm : aeval z f = 0 := Subtype.ext h3
-  have e3 := map_aeval_int8 (evaluationHom2 V x hx) z f
-  rw [hZeroTerm, map_zero] at e3
+  have hAevalZero : aeval z f = 0 := Subtype.ext h3
+  have hMapAeval := map_aeval_int8 (evaluationHom2 V x hx) z f
+  rw [hAevalZero, map_zero] at hMapAeval
   rw [show (fun o : Option (Fin (V.M + 1)) => o.elim (algebraMap k F θ) fun i => x i / x b) =
-    fun i => evaluationHom2 V x hx (z i) from funext fun o => (hRealization o).symm]
-  exact e3.symm
+    fun i => evaluationHom2 V x hx (z i) from funext fun o => (hEvalParams o).symm]
+  exact hMapAeval.symm
 
 
 end ArithmeticCore.V.SchemeSetting2.ChartHeightSupport

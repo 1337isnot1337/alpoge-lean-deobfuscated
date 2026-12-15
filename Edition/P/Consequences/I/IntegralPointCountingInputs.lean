@@ -194,7 +194,7 @@ structure AuxiliaryParameterEstimates : Prop where
   cell : HeightPlaceRealization → ∀ G, BoundedDegreeDenseHeightBound G → LocalClusterHeightEstimate G
   cells : CellDecomposition
   lineCount : CellDecomposition → ∀ G G', Lift G G' → DiscriminantAndHeightCountBound G → LocalClusterHeightEstimate G → PrimeSupportCountingBound G'
-  unitCount : CommonZeroBound → ∀ G G', Lift G G' → PrimeSupportCountingBound G → PlaneDataCountingBound G' TwoPoleData
+  hTwoPoleCount : CommonZeroBound → ∀ G G', Lift G G' → PrimeSupportCountingBound G → PlaneDataCountingBound G' TwoPoleData
   splitCubicCount : CommonZeroBound → NewPrimeLogBound → ∀ G G', Lift G G' → PrimeSupportCountingBound G → PlaneDataCountingBound G' SplitCubicData
   importedPlaneHeightTheorem : LaurentBranchExistence → SinglePoleDimensionBound → RationalOrCubicModel → BoundedFractionRepresentation → RationalModelReduction → CubicModelReduction → CommonZeroBound →
     ∀ G G', Lift G G' → UniformAffineZeroCountBound G → NumberFieldDescendable G TwoPoleData → NumberFieldDescendable G SplitCubicData → ParametrizedPlaneDichotomy G →
@@ -202,7 +202,7 @@ structure AuxiliaryParameterEstimates : Prop where
   space : ∀ G G', IteratedLift 1 G G' → BoundedShearElimination G → PlanePointDichotomy G → AffinePointDichotomy G'
   top : BoundedIntegralReduction → ∀ G G', Lift G G' → AffinePointDichotomy G → IntegralPointBound G'
 
-theorem AuxiliaryParameterEstimates.auxiliary_arithmetic_input (s : AuxiliaryParameterEstimates) (reduced : TwoChartIntegralBasisExistence) (pairing_curve_input : PoleSpaceDimensionFormula) (maxCoordIndex : HeightPlaceRealization)
+theorem AuxiliaryParameterEstimates.auxiliary_arithmetic_input (s : AuxiliaryParameterEstimates) (reduced : TwoChartIntegralBasisExistence) (hPoleDim : PoleSpaceDimensionFormula) (hHeightPlace : HeightPlaceRealization)
     (meet : NewPrimeLogBound) (facts : DiscriminantNorthcottStatement) {G : ℕ → ℕ} (h : Good G) (fibre : HoldsAbove G BoundedDegreeDenseHeightBound)
     (high : HoldsAbove G UniformAffineZeroCountBound) : HoldsAbove (jump2^[6] G) IntegralPointBound := by
   have up : ∀ i {G'}, (∀ b, jump2^[i + 1] G b ≤ G' b) → IteratedLift 1 (jump2^[i] G) G' := fun i _ hG =>
@@ -212,11 +212,11 @@ theorem AuxiliaryParameterEstimates.auxiliary_arithmetic_input (s : AuxiliaryPar
   have e₁ : HoldsAbove (jump2^[1] G) BoundedShearElimination := fun _ hG => s.elimination_bounds_of_lift _ _ (up 0 hG).lift
   have z₂ : BoundedNumberFieldZero (jump2^[2] G) := s.small_solution_of_lift _ _ (up 1 (le 2 0)) (f₁ _ (le 1 0)) (e₁ _ (le 1 0))
   have l₂ : PrimeSupportCountingBound (jump2^[2] G) := s.lineCount s.cells _ _ (up 1 (le 2 0)).lift (f₁ _ (le 1 0))
-    (s.cell maxCoordIndex _ (fibre _ (le 0 1)))
+    (s.cell hHeightPlace _ (fibre _ (le 0 1)))
   have u₃ := (up 2 (le 3 0)).lift
-  have p₄ : PlanePointDichotomy (jump2^[4] G) := s.importedPlaneHeightTheorem s.branch (s.poleSubmodule reduced pairing_curve_input) s.genus_le_one_dichotomy (s.fraction reduced)
+  have p₄ : PlanePointDichotomy (jump2^[4] G) := s.importedPlaneHeightTheorem s.branch (s.poleSubmodule reduced hPoleDim) s.genus_le_one_dichotomy (s.fraction reduced)
     s.rationalReduction s.cubicReduction s.common _ _ (up 3 (le 4 0)).lift (high _ (le 0 3)) (s.bounded_descent_two_pole_data _ _ u₃ z₂)
-    (s.bounded_descent_split_cubic_data _ _ u₃ z₂) (s.polynomial _ _ u₃ z₂) (s.unitCount s.common _ _ u₃ l₂)
+    (s.bounded_descent_split_cubic_data _ _ u₃ z₂) (s.polynomial _ _ u₃ z₂) (s.hTwoPoleCount s.common _ _ u₃ l₂)
     (s.splitCubicCount s.common meet _ _ u₃ l₂)
   exact fun _ hG => s.top s.thin _ _ (up 5 hG).lift (s.space _ _ (up 4 (le 5 0)) (e₁ _ (le 1 3)) p₄)
 

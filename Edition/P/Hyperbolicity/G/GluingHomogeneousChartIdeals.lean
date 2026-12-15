@@ -74,13 +74,13 @@ theorem aeval_div_eq_div_pow_of_isHomogeneous {σ : Type} (x : σ → K) (c : σ
   conv_rhs => rw [p.as_sum]
   simp only [map_sum, Finset.sum_div, aeval_monomial]
   refine Finset.sum_congr rfl fun m hm => ?_
-  have hdeg : (m.sum fun _ e => e) = d := by
+  have hDegreeSum : (m.sum fun _ e => e) = d := by
     have := hp (mem_support_iff.mp hm)
     simpa [Finsupp.weight_apply, Finsupp.sum] using this
   rw [mul_div_assoc]
   congr 1
   simp only [Finsupp.prod, div_pow, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum]
-  rw [← hdeg]
+  rw [← hDegreeSum]
   rfl
 
 theorem homogeneous_quotient_mem_chart (Y : ImportedModel k K) (c : Fin (Y.M + 1)) {p : MvPolynomial (Fin (Y.M + 1)) k}
@@ -139,7 +139,7 @@ theorem restricted_generator_mem_chart_ideal (hι : IsModelChartCover Y f η ι)
       ((Scheme.ΓSpecIso (CommRingCat.of (Y.chart2 c))).inv (normalizedChartValue Y c (hg l)))) ∈
       (chartIdealSheaf Y b hg).ideal ⟨_, H⟩ := by
   set t : Y.chart2 b := ⟨Y.x c / Y.x b, Algebra.subset_adjoin ⟨c, rfl⟩⟩ with ht
-  have hPowerEstimate : (ι b) ⁻¹ᵁ ((ι c) ''ᵁ ⊤) ≤ (Spec (CommRingCat.of (Y.chart2 b))).basicOpen
+  have hPreimageLe : (ι b) ⁻¹ᵁ ((ι c) ''ᵁ ⊤) ≤ (Spec (CommRingCat.of (Y.chart2 b))).basicOpen
       ((Scheme.ΓSpecIso (CommRingCat.of (Y.chart2 b))).inv t) := by
     intro q hq
     rw [basicOpen_eq_of_affine]
@@ -150,12 +150,12 @@ theorem restricted_generator_mem_chart_ideal (hι : IsModelChartCover Y f η ι)
       ((Scheme.ΓSpecIso (CommRingCat.of (Y.chart2 b))).inv t)) := by
     have h0 := RingedSpace.isUnit_res_basicOpen (Spec (CommRingCat.of (Y.chart2 b))).toRingedSpace
       ((Scheme.ΓSpecIso (CommRingCat.of (Y.chart2 b))).inv t)
-    have h1 := h0.map ((Spec (CommRingCat.of (Y.chart2 b))).presheaf.map (homOfLE hPowerEstimate).op).hom
+    have h1 := h0.map ((Spec (CommRingCat.of (Y.chart2 b))).presheaf.map (homOfLE hPreimageLe).op).hom
     convert h1 using 1
     exact (ConcreteCategory.congr_hom ((Spec (CommRingCat.of (Y.chart2 b))).presheaf.map_comp _ _)
       _)
   obtain ⟨u, hu⟩ := hu
-  have hqPos2 : (Spec.map (CommRingCat.ofHom (Y.chart2 b).val.toRingHom)).base (specClosedPoint K) ∈
+  have hPointMem : (Spec.map (CommRingCat.ofHom (Y.chart2 b).val.toRingHom)).base (specClosedPoint K) ∈
       (ι b) ⁻¹ᵁ ((ι c) ''ᵁ ⊤) := by
     have e : (ι b).base ((Spec.map (CommRingCat.ofHom (Y.chart2 b).val.toRingHom)).base (specClosedPoint K)) =
         η.base (specClosedPoint K) := by
@@ -164,31 +164,31 @@ theorem restricted_generator_mem_chart_ideal (hι : IsModelChartCover Y f η ι)
     change (ι b).base _ ∈ (ι c) ''ᵁ ⊤
     rw [e]
     exact generic_point_mem_chart_image hι c
-  have hqLower : (ι c).base ((Spec.map (CommRingCat.ofHom (Y.chart2 c).val.toRingHom)).base (specClosedPoint K)) ∈
+  have hImageMem : (ι c).base ((Spec.map (CommRingCat.ofHom (Y.chart2 c).val.toRingHom)).base (specClosedPoint K)) ∈
       (ι c) ''ᵁ ⊤ := ⟨_, trivial, rfl⟩
   have hChartSpec3 : ∀ a : Y.chart2 b, stalkToField _ (subalgebra_spec_map_generic (Y.chart2 b)) _
-      ((Spec (CommRingCat.of (Y.chart2 b))).presheaf.germ _ _ hqPos2
+      ((Spec (CommRingCat.of (Y.chart2 b))).presheaf.germ _ _ hPointMem
         ((Spec (CommRingCat.of (Y.chart2 b))).presheaf.map
         (homOfLE (le_top : (ι b) ⁻¹ᵁ ((ι c) ''ᵁ ⊤) ≤ ⊤)).op
           ((Scheme.ΓSpecIso (CommRingCat.of (Y.chart2 b))).inv a))) = (a : K) := fun a => by
     rw [TopCat.Presheaf.germ_res_apply]
     exact stalkToField_affine_global_germ _ _ a
-  have valuation_eq_one_iff_unit : stalkToField _ (subalgebra_spec_map_generic (Y.chart2 b)) _
-      ((Spec (CommRingCat.of (Y.chart2 b))).presheaf.germ _ _ hqPos2 u.inv) =
+  have hGermEq : stalkToField _ (subalgebra_spec_map_generic (Y.chart2 b)) _
+      ((Spec (CommRingCat.of (Y.chart2 b))).presheaf.germ _ _ hPointMem u.inv) =
       (Y.x c / Y.x b)⁻¹ := by
     have h1 := congrArg (fun z => stalkToField _ (subalgebra_spec_map_generic (Y.chart2 b)) _
-      ((Spec (CommRingCat.of (Y.chart2 b))).presheaf.germ _ _ hqPos2 z)) u.val_inv
+      ((Spec (CommRingCat.of (Y.chart2 b))).presheaf.germ _ _ hPointMem z)) u.val_inv
     simp only [map_mul, map_one, hu, hChartSpec3 t] at h1
     exact eq_inv_of_mul_eq_one_right h1
-  have endpointPermutation : stalkToField _ (subalgebra_spec_map_generic (Y.chart2 b)) _
-      ((Spec (CommRingCat.of (Y.chart2 b))).presheaf.germ _ _ hqPos2
+  have hGermEqAlt : stalkToField _ (subalgebra_spec_map_generic (Y.chart2 b)) _
+      ((Spec (CommRingCat.of (Y.chart2 b))).presheaf.germ _ _ hPointMem
         ((ι b).app ((ι c) ''ᵁ ⊤) (((ι c).appIso ⊤).inv
           ((Scheme.ΓSpecIso (CommRingCat.of (Y.chart2 c))).inv (normalizedChartValue Y c (hg l)))))) =
       aeval Y.x (g l) / Y.x c ^ d := by
-    refine (stalkToField_pullback_germ (ι b) hη (subalgebra_spec_map_generic (Y.chart2 b)) (hι.1 b).2.2 _ _ _ hqPos2).trans ?_
-    refine (stalkToField_germ_independent η hη _ _ hqPos2 hqLower).trans ?_
+    refine (stalkToField_pullback_germ (ι b) hη (subalgebra_spec_map_generic (Y.chart2 b)) (hι.1 b).2.2 _ _ _ hPointMem).trans ?_
+    refine (stalkToField_germ_independent η hη _ _ hPointMem hImageMem).trans ?_
     refine (stalkToField_pullback_germ (ι c) hη (subalgebra_spec_map_generic (Y.chart2 c)) (hι.1 c).2.2 _ _ _
-      hqLower).symm.trans ?_
+      hImageMem).symm.trans ?_
     rw [Scheme.Hom.appIso_inv_app_apply]
     erw [TopCat.Presheaf.germ_res_apply]
     exact stalkToField_affine_global_germ _ _ _
@@ -199,9 +199,9 @@ theorem restricted_generator_mem_chart_ideal (hι : IsModelChartCover Y f η ι)
         ((Scheme.ΓSpecIso (CommRingCat.of (Y.chart2 b))).inv (normalizedChartValue Y b (hg l))) *
         u.inv ^ d := by
     apply (stalkToField_injective2 _ (subalgebra_spec_map_generic (Y.chart2 b)) _).comp
-      (germ_injective_of_isIntegral _ _ hqPos2)
+      (germ_injective_of_isIntegral _ _ hPointMem)
     simp only [Function.comp_apply, map_mul, map_pow]
-    rw [endpointPermutation, hChartSpec3, valuation_eq_one_iff_unit]
+    rw [hGermEqAlt, hChartSpec3, hGermEq]
     have hb := Y.x_ne b
     have hc := Y.x_ne c
     simp only [normalizedChartValue, inv_div, div_pow]
@@ -257,12 +257,12 @@ theorem gluedChartIdeal_stalk_generators (hι : IsModelChartCover Y f η ι) (h�
         stalkIdeal (gluedChartIdeal ι hg) ((ι c).base q) = Ideal.span (Set.range e) := by
   have hψ : Function.Bijective ((ι c).stalkMap q).hom :=
     ConcreteCategory.bijective_of_isIso ((ι c).stalkMap q)
-  let exists_base_to_stalk_compatible : Fin s → (Spec (CommRingCat.of (Y.chart2 c))).presheaf.stalk q := fun l =>
+  let stalkFamily : Fin s → (Spec (CommRingCat.of (Y.chart2 c))).presheaf.stalk q := fun l =>
     (Spec (CommRingCat.of (Y.chart2 c))).presheaf.germ ⊤ q trivial
       ((Scheme.ΓSpecIso (CommRingCat.of (Y.chart2 c))).inv (normalizedChartValue Y c (hg l)))
-  have hinv : ∀ l, ((ι c).stalkMap q).hom ((inv ((ι c).stalkMap q)).hom (exists_base_to_stalk_compatible l)) = exists_base_to_stalk_compatible l :=
+  have hinv : ∀ l, ((ι c).stalkMap q).hom ((inv ((ι c).stalkMap q)).hom (stalkFamily l)) = stalkFamily l :=
     fun l => by rw [← CommRingCat.comp_apply, IsIso.inv_hom_id, CommRingCat.id_apply]
-  refine ⟨fun l => (inv ((ι c).stalkMap q)).hom (exists_base_to_stalk_compatible l), fun l => ?_, ?_⟩
+  refine ⟨fun l => (inv ((ι c).stalkMap q)).hom (stalkFamily l), fun l => ?_, ?_⟩
   · rw [← stalkToField_stalkMap (ι c) hη (subalgebra_spec_map_generic (Y.chart2 c)) (hι.1 c).2.2 q, hinv]
     exact stalkToField_affine_global_germ _ _ _
   · have h1 := stalkIdeal_comap (ι c) (gluedChartIdeal ι hg) q
@@ -273,10 +273,10 @@ theorem gluedChartIdeal_stalk_generators (hι : IsModelChartCover Y f η ι) (h�
       Ideal.map_span, ← Set.range_comp] at h1
     rw [← Ideal.comap_map_of_bijective _ hψ (I := Ideal.span (Set.range _)), Ideal.map_span,
       ← Set.range_comp]
-    have hcomp : (((ι c).stalkMap q).hom ∘ fun l => (inv ((ι c).stalkMap q)).hom (exists_base_to_stalk_compatible l)) =
-        exists_base_to_stalk_compatible := funext hinv
+    have hcomp : (((ι c).stalkMap q).hom ∘ fun l => (inv ((ι c).stalkMap q)).hom (stalkFamily l)) =
+        stalkFamily := funext hinv
     rw [hcomp]
-    have h2 : Ideal.span (Set.range exists_base_to_stalk_compatible) = Ideal.map ((ι c).stalkMap q).hom
+    have h2 : Ideal.span (Set.range stalkFamily) = Ideal.map ((ι c).stalkMap q).hom
         (stalkIdeal (gluedChartIdeal ι hg) ((ι c).base q)) := by
       rw [← h1]
       rfl

@@ -30,7 +30,7 @@ theorem residue_sum_pow_eq_of_eq (hα : α ∈ adeleSpace k F) (hβ : β ∈ ade
   intro f hf
   have hW : differentialDivisor k x - (1 - (n : ℤ)) • differentialDivisor k x = (n : ℤ) • differentialDivisor k x := by
     rw [sub_smul, one_smul, sub_sub_cancel]
-  obtain ⟨hAtZero3, hb⟩ := exists_const_approx_of_residues_vanish hx ((1 - (n : ℤ)) • differentialDivisor k x)
+  obtain ⟨constantTerm, hb⟩ := exists_const_approx_of_residues_vanish hx ((1 - (n : ℤ)) • differentialDivisor k x)
     (sub_mem hα hβ) (fun g hg => by
       have hg' : g ∈ pluricanonicalSpace k x n := by
         show g ∈ combinedStageValue _
@@ -38,8 +38,8 @@ theorem residue_sum_pow_eq_of_eq (hα : α ∈ adeleSpace k F) (hβ : β ∈ ade
         exact hg
       rw [smul_sub, residueSum_sub hx ((adeleSpace k F).smul_mem g hα) ((adeleSpace k F).smul_mem g hβ), h g hg',
         sub_self])
-  set b := α - β - fun _ => hAtZero3 with hbDef
-  have hPowBound8 : α ^ p = β ^ p + (fun _ => hAtZero3 ^ p) + b ^ p := by
+  set b := α - β - fun _ => constantTerm with hbDef
+  have hAlphaPowEq : α ^ p = β ^ p + (fun _ => constantTerm ^ p) + b ^ p := by
     funext P
     simp only [Pi.pow_apply, Pi.add_apply, hbDef, Pi.sub_apply]
     rw [← add_pow_char, ← add_pow_char]
@@ -49,7 +49,7 @@ theorem residue_sum_pow_eq_of_eq (hα : α ∈ adeleSpace k F) (hβ : β ∈ ade
     have := congrArg (Nat.cast (R := ℤ)) hM
     push_cast at this
     linarith
-  have hDistSwap : f • b ^ p ∈ boundedAdeleSpace (differentialDivisor k x) := by
+  have hSmulPowMem : f • b ^ p ∈ boundedAdeleSpace (differentialDivisor k x) := by
     have hb' : b ^ p ∈ boundedAdeleSpace (((p : ℤ) * (1 - n)) • differentialDivisor k x) := by
       intro P
       have h1 := hb P
@@ -60,45 +60,45 @@ theorem residue_sum_pow_eq_of_eq (hα : α ∈ adeleSpace k F) (hβ : β ∈ ade
           rw [← WithZero.exp_nsmul, nsmul_eq_mul, mul_assoc]
     have := smul_mem_bounded_adeles_add hf hb'
     rwa [← add_smul, hM', one_smul] at this
-  have e1 : f • α ^ p = f • β ^ p + ((fun _ => f * hAtZero3 ^ p) + f • b ^ p) := by
-    rw [hPowBound8]
+  have e1 : f • α ^ p = f • β ^ p + ((fun _ => f * constantTerm ^ p) + f • b ^ p) := by
+    rw [hAlphaPowEq]
     funext P
     simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
     ring
   rw [e1, residueSum_add hx ((adeleSpace k F).smul_mem f (adeles_pow_mem hβ p))
-      (add_mem (constant_mem_adeles _) ⟨_, hDistSwap⟩), residueSum_add hx (constant_mem_adeles _) ⟨_, hDistSwap⟩, residueSum_const hx,
-    residueSum_of_mem_divisorSpace hx hDistSwap, add_zero, add_zero]
+      (add_mem (constant_mem_adeles _) ⟨_, hSmulPowMem⟩), residueSum_add hx (constant_mem_adeles _) ⟨_, hSmulPowMem⟩, residueSum_const hx,
+    residueSum_of_mem_divisorSpace hx hSmulPowMem, add_zero, add_zero]
 
 theorem residue_sum_eq_zero_of_pow (hg : 2 ≤ genus2 k F) (hn : 2 ≤ n) (hα : α ∈ adeleSpace k F)
     (h : ∀ f ∈ pluricanonicalSpace k x M, residueSum k x (f • α ^ p) = 0) :
     ∀ f ∈ pluricanonicalSpace k x n, residueSum k x (f • α) = 0 := by
   intro f hf
-  obtain ⟨hdeg, -⟩ := degree_and_dimension_differentialDivisor hx
+  obtain ⟨hAuxExists, -⟩ := degree_and_dimension_differentialDivisor hx
   have hM' : (M : ℤ) + p = p * n + 1 := by exact_mod_cast hM
   have hp2 : (2 : ℤ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).two_le
   have hW : differentialDivisor k x - (1 - (M : ℤ)) • differentialDivisor k x = (M : ℤ) • differentialDivisor k x := by
     rw [sub_smul, one_smul, sub_sub_cancel]
-  obtain ⟨hh, hHeightBound3⟩ := exists_const_approx_of_residues_vanish hx ((1 - (M : ℤ)) • differentialDivisor k x)
+  obtain ⟨hh, hhhSpec⟩ := exists_const_approx_of_residues_vanish hx ((1 - (M : ℤ)) • differentialDivisor k x)
     (adeles_pow_mem hα p) (fun g hg => h g (by
       show g ∈ combinedStageValue _
       rw [← hW]
       exact hg))
-  have hVal2 : ∀ P : Place2 k F, P.1 (α P ^ p - hh) ≤
+  have hValPowSubLe : ∀ P : Place2 k F, P.1 (α P ^ p - hh) ≤
       WithZero.exp ((p : ℤ) * ((1 - n) * differentialDivisor k x P)) := by
     intro P
-    have h1 := hHeightBound3 P
+    have h1 := hhhSpec P
     simp only [Pi.sub_apply, Pi.pow_apply, Finsupp.smul_apply, smul_eq_mul] at h1
     convert h1 using 2
     linear_combination (differentialDivisor k x P) * hM'
   have hD : derivativeWrt k x hh ∈ combinedStageValue (((p : ℤ) * (1 - n) + 1) • differentialDivisor k x) := by
     refine Submodule.mem_comap.2 fun P => ?_
-    have h3 := valuation_deriv_le_of_p_multiple hx P p (hVal2 P)
+    have h3 := valuation_deriv_le_of_p_multiple hx P p (hValPowSubLe P)
     rw [map_sub, derivation_pow_char_eq_zero p, zero_sub, Valuation.map_neg] at h3
     simp only [LinearMap.pi_apply, LinearMap.id_apply, Finsupp.smul_apply, smul_eq_mul]
     convert h3 using 2
     ring
   have hneg : (((p : ℤ) * (1 - n) + 1) • differentialDivisor k x).degree < 0 := by
-    rw [map_zsmul, hdeg, smul_eq_mul]
+    rw [map_zsmul, hAuxExists, smul_eq_mul]
     have hg' : (2 : ℤ) ≤ genus2 k F := by exact_mod_cast hg
     have hn' : (2 : ℤ) ≤ n := by exact_mod_cast hn
     have hA : (p : ℤ) * (1 - n) + 1 < 0 := by nlinarith
@@ -107,9 +107,9 @@ theorem residue_sum_eq_zero_of_pow (hg : 2 ≤ genus2 k F) (hn : 2 ≤ n) (hα :
     rw [riemann_roch_eq_bot_of_degree_neg hneg] at hD
     exact (Submodule.mem_bot k).1 hD
   obtain ⟨c, hc⟩ := exists_pth_power_of_derivative_eq_zero p hx hD0
-  have hAConditions : (α - fun _ => c) ∈ boundedAdeleSpace ((1 - (n : ℤ)) • differentialDivisor k x) := by
+  have hSubConstMem : (α - fun _ => c) ∈ boundedAdeleSpace ((1 - (n : ℤ)) • differentialDivisor k x) := by
     intro P
-    have h1 := hVal2 P
+    have h1 := hValPowSubLe P
     rw [hc, ← sub_pow_char, map_pow] at h1
     simp only [Pi.sub_apply, Finsupp.smul_apply, smul_eq_mul]
     rcases eq_or_ne (α P - c) 0 with h0 | h0
@@ -119,14 +119,14 @@ theorem residue_sum_eq_zero_of_pow (hg : 2 ≤ genus2 k F) (hn : 2 ≤ n) (hα :
     rw [WithZero.exp_le_exp]
     have hp : (0 : ℤ) < p := by omega
     nlinarith
-  have hfa2 : f • (α - fun _ => c) ∈ boundedAdeleSpace (differentialDivisor k x) := by
-    have := smul_mem_bounded_adeles_add hf hAConditions
+  have hSmulSubConstMem : f • (α - fun _ => c) ∈ boundedAdeleSpace (differentialDivisor k x) := by
+    have := smul_mem_bounded_adeles_add hf hSubConstMem
     rwa [← add_smul, add_sub_cancel, one_smul] at this
   have e : f • α = f • (α - fun _ => c) + fun _ => f * c := by
     funext P
     simp only [Pi.smul_apply, Pi.add_apply, Pi.sub_apply, smul_eq_mul]
     ring
-  rw [e, residueSum_add hx ⟨_, hfa2⟩ (constant_mem_adeles _), residueSum_of_mem_divisorSpace hx hfa2,
+  rw [e, residueSum_add hx ⟨_, hSmulSubConstMem⟩ (constant_mem_adeles _), residueSum_of_mem_divisorSpace hx hSmulSubConstMem,
     residueSum_const hx, add_zero]
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

@@ -28,7 +28,7 @@ private theorem nat_degree_aeval_le_total_degree {σ R : Type} [CommRing R] (f :
   exact (Polynomial.natDegree_pow_le).trans ((Nat.mul_le_mul_left _ (hf i)).trans (by simp))
 
 private theorem finrank_adjoin_le_pow_card {F K ι : Type} [Field F] [Field K] [Algebra F K] [Fintype ι]
-    (w : ι → K) (B : ℕ) (hint : ∀ l, IsIntegral F (w l)) (hdeg : ∀ l, (minpoly F (w l)).natDegree ≤ B) :
+    (w : ι → K) (B : ℕ) (hint : ∀ l, IsIntegral F (w l)) (hDegreeLt3 : ∀ l, (minpoly F (w l)).natDegree ≤ B) :
     finrank F (adjoin F (Set.range w)) ≤ B ^ Fintype.card ι := by
   classical
   have key : ∀ s : Finset ι, finrank F (adjoin F (w '' s)) ≤ B ^ s.card := by
@@ -40,7 +40,7 @@ private theorem finrank_adjoin_le_pow_card {F K ι : Type} [Field F] [Field K] [
         Finset.card_insert_of_notMem ha, pow_succ']
       refine (finrank_sup_le _ _).trans (Nat.mul_le_mul ?_ ih)
       rw [adjoin.finrank (hint a)]
-      exact hdeg a
+      exact hDegreeLt3 a
   have := key Finset.univ
   rwa [Finset.coe_univ, Set.image_univ, Finset.card_univ] at this
 
@@ -55,35 +55,35 @@ private theorem exists_bounded_nat_primitive_element {F K ι : Type} [Field F] [
   have : Algebra.IsSeparable F L := Algebra.IsSeparable.of_integral F L
   have hA : Fintype.card (L →ₐ[F] Ω) = D := AlgHom.card F L Ω
   let v : ι → L := fun l => ⟨w l, subset_adjoin F _ (Set.mem_range_self l)⟩
-  let input_bound_double_exp := (Finset.univ : Finset ((L →ₐ[F] Ω) × (L →ₐ[F] Ω))).filter fun p => p.1 ≠ p.2
+  let offDiagPairs := (Finset.univ : Finset ((L →ₐ[F] Ω) × (L →ₐ[F] Ω))).filter fun p => p.1 ≠ p.2
   let lin : (L →ₐ[F] Ω) × (L →ₐ[F] Ω) → MvPolynomial ι Ω := fun p => ∑ l, C (p.1 (v l) - p.2 (v l)) * X l
-  have hLinNe : ∀ p ∈ input_bound_double_exp, lin p ≠ 0 := by
-    intro p hp hZeroTerm
+  have hLinNe : ∀ p ∈ offDiagPairs, lin p ≠ 0 := by
+    intro p hp hPairEq
     apply (Finset.mem_filter.1 hp).2
     apply adjoin_algHom_ext
     rintro _ ⟨l, rfl⟩
-    have h := congrArg (fun q : MvPolynomial ι Ω => q.coeff (Finsupp.single l 1)) hZeroTerm
+    have h := congrArg (fun q : MvPolynomial ι Ω => q.coeff (Finsupp.single l 1)) hPairEq
     simp only [lin, coeff_sum, coeff_C_mul, coeff_X, Finsupp.single_left_inj one_ne_zero, mul_ite, mul_one,
       mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true, AddMonoidAlgebra.coeff_zero] at h
     exact sub_eq_zero.1 h
   let S : ι → Finset Ω := fun _ => (Finset.range (D ^ 2 + 1)).image (Nat.cast : ℕ → Ω)
-  have hdeg : ∀ l, (∏ p ∈ input_bound_double_exp, lin p).degreeOf l < (S l).card := by
+  have hDegreeLt3 : ∀ l, (∏ p ∈ offDiagPairs, lin p).degreeOf l < (S l).card := by
     intro l
     rw [Finset.card_image_of_injective _ Nat.cast_injective, Finset.card_range]
-    have h1 : (∏ p ∈ input_bound_double_exp, lin p).totalDegree ≤ input_bound_double_exp.card := by
+    have h1 : (∏ p ∈ offDiagPairs, lin p).totalDegree ≤ offDiagPairs.card := by
       refine (totalDegree_finsetProd _ _).trans ?_
       refine (Finset.sum_le_card_nsmul _ _ 1 fun p _ => ?_).trans (by simp)
       refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun k _ => ?_)
       refine (totalDegree_mul _ _).trans ?_
       rw [totalDegree_C, totalDegree_X]
-    have h2 : input_bound_double_exp.card ≤ D ^ 2 := by
+    have h2 : offDiagPairs.card ≤ D ^ 2 := by
       refine (Finset.card_filter_le _ _).trans ?_
       simp [Finset.card_univ, Fintype.card_prod, hA, sq]
-    have := degreeOf_le_totalDegree (∏ p ∈ input_bound_double_exp, lin p) l
+    have := degreeOf_le_totalDegree (∏ p ∈ offDiagPairs, lin p) l
     omega
-  obtain ⟨x, hxS, hxQ⟩ : ∃ x : ι → Ω, (∀ l, x l ∈ S l) ∧ eval x (∏ p ∈ input_bound_double_exp, lin p) ≠ 0 := by
+  obtain ⟨x, hxS, hxQ⟩ : ∃ x : ι → Ω, (∀ l, x l ∈ S l) ∧ eval x (∏ p ∈ offDiagPairs, lin p) ≠ 0 := by
     by_contra! h
-    exact (Finset.prod_ne_zero_iff.2 hLinNe) (eq_zero_of_eval_zero_at_prod_finset _ S hdeg h)
+    exact (Finset.prod_ne_zero_iff.2 hLinNe) (eq_zero_of_eval_zero_at_prod_finset _ S hDegreeLt3 h)
   have hx : ∀ l, ∃ k, k ≤ D ^ 2 ∧ (k : Ω) = x l := by
     intro l
     obtain ⟨k, hk, hkx⟩ := Finset.mem_image.1 (hxS l)
@@ -91,10 +91,10 @@ private theorem exists_bounded_nat_primitive_element {F K ι : Type} [Field F] [
   choose n hn hnx using hx
   refine ⟨n, hn, ?_⟩
   let ϑ : L := ∑ l, (n l : L) * v l
-  have hComparisonStep : (ϑ : K) = ∑ l, (n l : K) * w l := by simp [ϑ, v]
+  have hThetaEq : (ϑ : K) = ∑ l, (n l : K) * w l := by simp [ϑ, v]
   have hdist : ∀ σ τ : L →ₐ[F] Ω, σ ≠ τ → σ ϑ ≠ τ ϑ := by
     intro σ τ hNonzero heq
-    have hmem : (σ, τ) ∈ input_bound_double_exp := Finset.mem_filter.2 ⟨Finset.mem_univ _, hNonzero⟩
+    have hmem : (σ, τ) ∈ offDiagPairs := Finset.mem_filter.2 ⟨Finset.mem_univ _, hNonzero⟩
     have h := Finset.prod_ne_zero_iff.1 (by simpa [map_prod] using hxQ) (σ, τ) hmem
     apply h
     simp only [lin, map_sum, map_mul, eval_C, eval_X, ← hnx]
@@ -104,7 +104,7 @@ private theorem exists_bounded_nat_primitive_element {F K ι : Type} [Field F] [
     rw [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun l _ => by ring
   have hint : IsIntegral F ϑ := IsIntegral.of_finite F ϑ
-  have hPolyMap6 : (minpoly F ϑ).map (algebraMap F Ω) ≠ 0 := Polynomial.map_ne_zero (minpoly.ne_zero hint)
+  have hMinpolyNe : (minpoly F ϑ).map (algebraMap F Ω) ≠ 0 := Polynomial.map_ne_zero (minpoly.ne_zero hint)
   have hinj : Function.Injective fun σ : L →ₐ[F] Ω => σ ϑ := fun σ τ h => by
     by_contra hNonzero
     exact hdist σ τ hNonzero h
@@ -116,15 +116,15 @@ private theorem exists_bounded_nat_primitive_element {F K ι : Type} [Field F] [
       _ ≤ ((minpoly F ϑ).map (algebraMap F Ω)).roots.toFinset.card := by
           refine Finset.card_le_card fun z hz => ?_
           obtain ⟨σ, -, rfl⟩ := Finset.mem_image.1 hz
-          rw [Multiset.mem_toFinset, Polynomial.mem_roots hPolyMap6, Polynomial.IsRoot,
+          rw [Multiset.mem_toFinset, Polynomial.mem_roots hMinpolyNe, Polynomial.IsRoot,
             Polynomial.eval_map_algebraMap, Polynomial.aeval_algHom_apply, minpoly.aeval, map_zero]
       _ ≤ _ := (Multiset.toFinset_card_le _).trans
           ((Polynomial.card_roots' _).trans Polynomial.natDegree_map_le)
-  have hIntegral17 : IsIntegral F (ϑ : K) := IntermediateField.isIntegral_iff.1 hint
+  have hThetaInt : IsIntegral F (ϑ : K) := IntermediateField.isIntegral_iff.1 hint
   have hle : F⟮(ϑ : K)⟯ ≤ L := adjoin_simple_le_iff.2 ϑ.2
-  rw [← hComparisonStep]
+  rw [← hThetaEq]
   refine (eq_of_le_of_finrank_le hle ?_).symm
-  rw [adjoin.finrank hIntegral17, ← IntermediateField.minpoly_eq]
+  rw [adjoin.finrank hThetaInt, ← IntermediateField.minpoly_eq]
   exact hD
 
 private theorem minpoly_nat_degree_le_growth {G : ℕ → ℕ} (hD : RelativeSimpleRelationBound G) (E : IndependentParameterField) (g : ℕ) {γ ι : Type}
@@ -139,7 +139,7 @@ private theorem minpoly_nat_degree_le_growth {G : ℕ → ℕ} (hD : RelativeSim
   have hnot : ¬ AlgebraicIndependent (gen c) (fun _ : Unit => w l) := by
     rw [algebraicIndependent_unique_type_iff]
     exact fun h => h (halg l)
-  obtain ⟨P, hPb, hP0, i, hNatDegEq⟩ := hD E g γ Unit c (fun _ => w l) hc hz hnot
+  obtain ⟨P, hPb, hP0, i, hCoeffI⟩ := hD E g γ Unit c (fun _ => w l) hc hz hnot
   let f : γ ⊕ Unit → Polynomial (gen c) :=
     Sum.elim (fun j => Polynomial.C ⟨c j, subset_adjoin _ _ ⟨j, rfl⟩⟩) fun _ => Polynomial.X
   have heval : ∀ R : MvPolynomial (γ ⊕ Unit) ℤ,
@@ -158,11 +158,11 @@ private theorem minpoly_nat_degree_le_growth {G : ℕ → ℕ} (hD : RelativeSim
     | mul_X p j hp => cases j <;> simp [hp, f, Derivation.leibniz] <;> ring
   have hNonzero : aeval f P ≠ 0 := by
     intro h0
-    apply hNatDegEq
+    apply hCoeffI
     rw [← heval, ← hderiv, h0]
     simp
-  have hRoot5 : Polynomial.aeval (w l) (aeval f P) = 0 := by rw [heval]; exact hP0
-  refine (Polynomial.natDegree_le_natDegree (minpoly.degree_le_of_ne_zero _ _ hNonzero hRoot5)).trans ?_
+  have hAevalZero : Polynomial.aeval (w l) (aeval f P) = 0 := by rw [heval]; exact hP0
+  refine (Polynomial.natDegree_le_natDegree (minpoly.degree_le_of_ne_zero _ _ hNonzero hAevalZero)).trans ?_
   refine (nat_degree_aeval_le_total_degree f (fun j => ?_) P).trans hPb.1
   cases j <;> simp [f]
 
@@ -211,15 +211,15 @@ private theorem bounded_nat_linear_combination {ι : Type} [Fintype ι] (n : ι 
           simp only [hcoeff, Int.natAbs_natCast]
 
 theorem primitive_generator_bound_of_lift : PrimitiveElementOfRelativeRelation := by
-  intro G G' hGG' hR hStandard E g γ ι _ _ c w hc hw halg
+  intro G G' hGG' hR hSpec E g γ ι _ _ c w hc hw halg
   classical
   have hG := hGG'.1
-  have hdeg := minpoly_nat_degree_le_growth hStandard E g c w hc hw halg
+  have hDegreeLt3 := minpoly_nat_degree_le_growth hSpec E g c w hc hw halg
   have hint : ∀ l, IsIntegral (gen c) (w l) := fun l => (halg l).isIntegral
   have : FiniteDimensional (gen c) (adjoin (gen c) (Set.range w)) :=
     finiteDimensional_adjoin (by rintro _ ⟨l, rfl⟩; exact hint l)
-  have hDBound2 := finrank_adjoin_le_pow_card w (G g) hint hdeg
-  obtain ⟨n, hn, hLogRatio⟩ := exists_bounded_nat_primitive_element (F := gen c) w
+  have hDegBound := finrank_adjoin_le_pow_card w (G g) hint hDegreeLt3
+  obtain ⟨n, hn, hIntegralGen⟩ := exists_bounded_nat_primitive_element (F := gen c) w
   have hgB : g + 2 ≤ G g := by
     have h1 : g + 2 ≤ (g + 2) ^ (g + 2) := Nat.le_self_pow (by omega) _
     exact h1.trans (hG.2 g)
@@ -228,40 +228,40 @@ theorem primitive_generator_bound_of_lift : PrimitiveElementOfRelativeRelation :
     have h2 := hG.2 g
     nlinarith
   have hcard : Fintype.card ι ≤ g := hw.2.1
-  have hHeightSum : finrank (gen c) (adjoin (gen c) (Set.range w)) ≤ G g ^ g :=
-    hDBound2.trans (Nat.pow_le_pow_right (by omega) hcard)
-  have hPowLe : G g ^ (2 * g + 1) ≤ G (G g) :=
+  have hFinrankLe : finrank (gen c) (adjoin (gen c) (Set.range w)) ≤ G g ^ g :=
+    hDegBound.trans (Nat.pow_le_pow_right (by omega) hcard)
+  have hPowLeGG : G g ^ (2 * g + 1) ≤ G (G g) :=
     calc G g ^ (2 * g + 1) ≤ (G g + 2) ^ (2 * g + 1) := Nat.pow_le_pow_left (by omega) _
       _ ≤ (G g + 2) ^ (G g + 2) := Nat.pow_le_pow_right (by omega) h2g
       _ ≤ G (G g) := hG.2 _
   have hsum : ∑ l, n l ≤ 2 ^ G (G g) :=
     calc ∑ l, n l ≤ ∑ _l : ι, G g ^ g * G g ^ g :=
-          Finset.sum_le_sum fun l _ => (hn l).trans (by rw [sq]; exact Nat.mul_le_mul hHeightSum hHeightSum)
+          Finset.sum_le_sum fun l _ => (hn l).trans (by rw [sq]; exact Nat.mul_le_mul hFinrankLe hFinrankLe)
       _ = Fintype.card ι * (G g ^ g * G g ^ g) := by simp
       _ ≤ G g * (G g ^ g * G g ^ g) := Nat.mul_le_mul_right _ (by omega)
       _ = G g ^ (2 * g + 1) := by ring
-      _ ≤ G (G g) := hPowLe
+      _ ≤ G (G g) := hPowLeGG
       _ ≤ 2 ^ G (G g) := Nat.lt_two_pow_self.le
   have h3 : G (G (G g)) ≤ G' g := by
     have := growth_iterate_mono8 hG (show 3 ≤ 99 by norm_num) g
     simp only [Function.iterate_succ_apply', Function.iterate_zero_apply] at this
     exact this.trans (hGG'.2 g)
   have h2 : G (G g) ≤ G' g := (self_le_growth3 hG _).trans h3
-  have hGLePow : G g ≤ G (G g) := self_le_growth3 hG _
+  have hGLeGG : G g ≤ G (G g) := self_le_growth3 hG _
   have hmem : ∀ l, w l ∈ adjoin (gen c) (Set.range w) := fun l => subset_adjoin _ _ ⟨l, rfl⟩
   have hSumMem13 : ∑ l, (n l : E.K) * w l ∈ adjoin (gen c) (Set.range w) :=
     sum_mem fun l _ => mul_mem (IntermediateField.natCast_mem _ _) (hmem l)
-  have hIntegral50 : IsIntegral (gen c) (∑ l, (n l : E.K) * w l) :=
+  have hSumIntegral : IsIntegral (gen c) (∑ l, (n l : E.K) * w l) :=
     IntermediateField.isIntegral_iff.1 (IsIntegral.of_finite (gen c)
       (⟨_, hSumMem13⟩ : adjoin (gen c) (Set.range w)))
-  refine ⟨∑ l, (n l : E.K) * w l, ?_, ?_, hIntegral50.isAlgebraic, ?_, fun l => hLogRatio ▸ hmem l⟩
+  refine ⟨∑ l, (n l : E.K) * w l, ?_, ?_, hSumIntegral.isAlgebraic, ?_, fun l => hIntegralGen ▸ hmem l⟩
   · exact sum_mem fun l _ => mul_mem (IntermediateField.natCast_mem _ _) (subset_adjoin _ _ ⟨l, rfl⟩)
   · have hq : QuotOfSize2 (G (G g)) w (∑ l, (n l : E.K) * w l) :=
       ⟨∑ l, C (n l : ℤ) * X l, 1, bounded_nat_linear_combination n _ (by omega) hsum,
         ⟨by simp, by rw [support_one]; simp [Nat.one_le_two_pow]⟩, by simp, by simp⟩
     exact alg_of_size_mono2 h3
       ((hR E (G (G g)) ι).1 w _ (fun l => alg_of_size_mono2 (by omega) (hw.2.2 l)) hq)
-  · rw [← adjoin.finrank hIntegral50, ← hLogRatio]
-    exact hHeightSum.trans ((Nat.pow_le_pow_right (by omega) (by omega : g ≤ 2 * g + 1)).trans (hPowLe.trans h2))
+  · rw [← adjoin.finrank hSumIntegral, ← hIntegralGen]
+    exact hFinrankLe.trans ((Nat.pow_le_pow_right (by omega) (by omega : g ≤ 2 * g + 1)).trans (hPowLeGG.trans h2))
 
 end ArithmeticCore.V.Vojta.Size2

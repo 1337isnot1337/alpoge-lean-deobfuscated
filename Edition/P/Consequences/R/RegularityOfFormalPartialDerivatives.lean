@@ -39,8 +39,8 @@ private theorem det_mem_subalgebra3 {m F A : Type} [Fintype m] [DecidableEq m] [
 private theorem jacobian_det_ne_zero_of_regular_system {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     {T : Finset ι} {ρ : ι → MvPolynomial ι ℤ} {w : ι → K} (h : ArithmeticCore.V.Vojta.IsRegularSystemAt T ρ w) :
     (Matrix.of fun i j : {l // l ∉ T} => aeval w (pderiv (j : ι) (ρ i))).det ≠ 0 := by
-  intro hDetAux4
-  obtain ⟨v, hWitness, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetAux4
+  intro hDetMem4
+  obtain ⟨v, hvNe, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetMem4
   let V : ι → K := fun l => if hl : l ∈ T then 0 else v ⟨l, hl⟩
   have hV : V = 0 := by
     refine h.2 V (fun l hl => by simp [V, hl]) fun i hi => ?_
@@ -50,7 +50,7 @@ private theorem jacobian_det_ne_zero_of_regular_system {ι K : Type} [Fintype ι
     rw [Finset.sum_eq_zero (fun l _ => by simp [V, l.2]), zero_add]
     refine Finset.sum_congr rfl fun l _ => ?_
     simp [V, l.2, mul_comm]
-  apply hWitness
+  apply hvNe
   funext j
   simpa [V, j.2] using congrFun hV j.1
 
@@ -69,12 +69,12 @@ theorem IsRegularFraction.pderiv2 {ι F : Type} [Fintype ι] [Field F] {T : Fins
     (t : T) : IsRegularFraction x w (MvPowerSeries.pderiv t f) := by
   classical
   set D := MvPowerSeries.pderiv (R := F) t with hD
-  have hPolyBound4 : ∀ P : MvPolynomial ι F, aeval w P ∈ regularSubalgebra x w := fun P =>
+  have hAevalMem : ∀ P : MvPolynomial ι F, aeval w P ∈ regularSubalgebra x w := fun P =>
     mem_regular_subalgebra_iff.2 ⟨P, 1, by simp, by simp⟩
   have hIntEvalMem : ∀ P : MvPolynomial ι ℤ, aeval w P ∈ regularSubalgebra x w := fun P => by
     rw [← aeval_map_algebraMap F]
-    exact hPolyBound4 _
-  have hVanish : ∀ l ∈ T, D (w l) ∈ regularSubalgebra x w := by
+    exact hAevalMem _
+  have hDMemT : ∀ l ∈ T, D (w l) ∈ regularSubalgebra x w := by
     intro l hl
     have h := hShiftX3 ⟨l, hl⟩
     simp only at h
@@ -88,20 +88,20 @@ theorem IsRegularFraction.pderiv2 {ι F : Type} [Fintype ι] [Field F] {T : Fins
   let u : {l // l ∉ T} → MvPowerSeries T F := fun i => D (w i)
   let b : {l // l ∉ T} → MvPowerSeries T F :=
     fun j => -∑ l : {l // l ∈ T}, aeval w (MvPolynomial.pderiv (l : ι) (polys5 j)) * D (w l)
-  have hJPow : J.mulVec u = b := by
+  have hMulVec : J.mulVec u = b := by
     funext j
     have h0 := derivation_aeval_of_scalar_tower D w (polys5 j)
     rw [hw j j.2, map_zero, ← Fintype.sum_subtype_add_sum_subtype (· ∈ T)] at h0
     simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, J, u, b]
     exact eq_neg_of_add_eq_zero_left (by rw [add_comm]; convert h0.symm)
-  have hDetAux : MvPowerSeries.constantCoeff J.det ≠ 0 := by
+  have hDetNeZero : MvPowerSeries.constantCoeff J.det ≠ 0 := by
     rw [RingHom.map_det]
     convert jacobian_det_ne_zero_of_regular_system hx using 2
     ext j i
     simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, J]
     exact constantCoeff_aeval_eq hw0 _
-  have hEval15 : ∀ j i, J j i ∈ regularSubalgebra x w := fun j i => hIntEvalMem _
-  have hDetAux4 : J.det ∈ regularSubalgebra x w := det_mem_subalgebra3 _ J hEval15
+  have hJMem : ∀ j i, J j i ∈ regularSubalgebra x w := fun j i => hIntEvalMem _
+  have hDetMem4 : J.det ∈ regularSubalgebra x w := det_mem_subalgebra3 _ J hJMem
   have hadj : ∀ i j, J.adjugate i j ∈ regularSubalgebra x w := by
     intro i j
     rw [Matrix.adjugate_apply]
@@ -112,43 +112,43 @@ theorem IsRegularFraction.pderiv2 {ι F : Type} [Fintype ι] [Field F] {T : Fins
       split_ifs
       · exact one_mem _
       · exact zero_mem _
-    · exact hEval15 k l
+    · exact hJMem k l
   have hb : ∀ j, b j ∈ regularSubalgebra x w := fun j =>
-    neg_mem (Subalgebra.sum_mem _ fun l _ => mul_mem (hIntEvalMem _) (hVanish l l.2))
-  have hOneLe : ∀ i : {l // l ∉ T}, D (w i) ∈ regularSubalgebra x w := by
+    neg_mem (Subalgebra.sum_mem _ fun l _ => mul_mem (hIntEvalMem _) (hDMemT l l.2))
+  have hDMemCompl : ∀ i : {l // l ∉ T}, D (w i) ∈ regularSubalgebra x w := by
     intro i
     have key : J.det • u = J.adjugate.mulVec b := by
-      rw [← hJPow, Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.smul_mulVec,
+      rw [← hMulVec, Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.smul_mulVec,
         Matrix.one_mulVec]
     have hi := congrFun key i
     simp only [Pi.smul_apply, smul_eq_mul, u] at hi
     have : D (w i) = (J.det)⁻¹ * (J.adjugate.mulVec b) i := by
-      rw [← hi, ← mul_assoc, MvPowerSeries.inv_mul_cancel _ hDetAux, one_mul]
+      rw [← hi, ← mul_assoc, MvPowerSeries.inv_mul_cancel _ hDetNeZero, one_mul]
     rw [this]
-    refine mul_mem (mem_regular_subalgebra_iff.2 ((mem_regular_subalgebra_iff.1 hDetAux4).inv2 hw0 hDetAux)) ?_
+    refine mul_mem (mem_regular_subalgebra_iff.2 ((mem_regular_subalgebra_iff.1 hDetMem4).inv2 hw0 hDetNeZero)) ?_
     exact Subalgebra.sum_mem _ fun j _ => mul_mem (hadj i j) (hb j)
-  have imported_bound_spec : ∀ l, D (w l) ∈ regularSubalgebra x w := by
+  have hDMemAll : ∀ l, D (w l) ∈ regularSubalgebra x w := by
     intro l
     by_cases hl : l ∈ T
-    · exact hVanish l hl
-    · exact hOneLe ⟨l, hl⟩
+    · exact hDMemT l hl
+    · exact hDMemCompl ⟨l, hl⟩
   have hDerivEvalMem2 : ∀ P : MvPolynomial ι F, D (aeval w P) ∈ regularSubalgebra x w := fun P => by
     rw [derivation_aeval_of_scalar_tower D w P]
-    exact Subalgebra.sum_mem _ fun l _ => mul_mem (hPolyBound4 _) (imported_bound_spec l)
-  obtain ⟨G, H, hH, hFractionEq⟩ := hf
-  have hHEstimate : MvPowerSeries.constantCoeff (aeval w H) ≠ 0 := by
+    exact Subalgebra.sum_mem _ fun l _ => mul_mem (hAevalMem _) (hDMemAll l)
+  obtain ⟨G, H, hH, hfEq⟩ := hf
+  have hHConstNe : MvPowerSeries.constantCoeff (aeval w H) ≠ 0 := by
     have h :=
       constant_coeff_mul_eval_eq hw0 (f := aeval w H) (G := H) (H := 1) (by simp)
     rw [map_one, mul_one] at h
     rw [h]
     exact hH
   have hDf : D f = (D (aeval w G) - f * D (aeval w H)) * (aeval w H)⁻¹ := by
-    have h := congrArg D hFractionEq
+    have h := congrArg D hfEq
     rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul] at h
     rw [← h, add_sub_cancel_left, mul_comm (aeval w H), mul_assoc,
-      MvPowerSeries.mul_inv_cancel _ hHEstimate, mul_one]
+      MvPowerSeries.mul_inv_cancel _ hHConstNe, mul_one]
   rw [← mem_regular_subalgebra_iff, hDf]
-  refine mul_mem (sub_mem (hDerivEvalMem2 G) (mul_mem ⟨G, H, hH, hFractionEq⟩ (hDerivEvalMem2 H))) ?_
-  exact mem_regular_subalgebra_iff.2 ((mem_regular_subalgebra_iff.1 (hPolyBound4 H)).inv2 hw0 hHEstimate)
+  refine mul_mem (sub_mem (hDerivEvalMem2 G) (mul_mem ⟨G, H, hH, hfEq⟩ (hDerivEvalMem2 H))) ?_
+  exact mem_regular_subalgebra_iff.2 ((mem_regular_subalgebra_iff.1 (hAevalMem H)).inv2 hw0 hHConstNe)
 
 end ArithmeticResults.GeneratedCotangent2

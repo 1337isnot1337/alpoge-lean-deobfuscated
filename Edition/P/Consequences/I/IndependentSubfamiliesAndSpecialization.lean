@@ -72,43 +72,43 @@ theorem exists_pair_det_eq_vanishingProduct {K : Type} [Field K] [CharZero K] {�
       (∀ j, IsAlgebraic (Algebra.adjoin ℚ (Set.range fun u : U => Y u)) (Y j)) ∧
       ∀ i, IsAlgebraic (Algebra.adjoin ℚ (Set.range (Sum.elim (fun u : U => Y u) fun t : T => ξ t))) (ξ i) := by
   classical
-  obtain ⟨A, hA, hInsertSpec⟩ := Finset.exists_max_image
+  obtain ⟨A, hA, hAMax⟩ := Finset.exists_max_image
     (Finset.univ.filter fun A : Finset γ => AlgebraicIndepOn ℚ (Sum.elim Y ξ) (sumIndexSet A ∅)) Finset.card
     ⟨∅, Finset.mem_filter.2 ⟨Finset.mem_univ _, by
       simp only [sumIndexSet, Finset.coe_empty, Set.image_empty, Set.union_empty]
       exact algebraicIndependent_empty_type⟩⟩
-  have hCoeffAux4 : AlgebraicIndepOn ℚ (Sum.elim Y ξ) (sumIndexSet A ∅) := (Finset.mem_filter.1 hA).2
-  have hAlg9 : ∀ j, IsAlgebraic (Algebra.adjoin ℚ (Set.range fun u : A => Y u)) (Y j) := by
+  have hAIndep : AlgebraicIndepOn ℚ (Sum.elim Y ξ) (sumIndexSet A ∅) := (Finset.mem_filter.1 hA).2
+  have hYAlgebraic : ∀ j, IsAlgebraic (Algebra.adjoin ℚ (Set.range fun u : A => Y u)) (Y j) := by
     intro j
     have hr : Set.range (fun j : A => Y j) = Sum.elim Y ξ '' sumIndexSet A ∅ := by
       rw [image_sum_index_set_eq_range]; ext z; simp
     by_cases hj : j ∈ A
     · exact isAlgebraic_algebraMap (⟨Y j, Algebra.subset_adjoin ⟨⟨j, hj⟩, rfl⟩⟩ :
         Algebra.adjoin ℚ (Set.range fun j : A => Y j))
-    · by_contra hStepError
-      have hInsert : AlgebraicIndepOn ℚ (Sum.elim Y ξ) (sumIndexSet (insert j A) ∅) := by
+    · by_contra hRenameBound2
+      have hIndepInsert : AlgebraicIndepOn ℚ (Sum.elim Y ξ) (sumIndexSet (insert j A) ∅) := by
         have : sumIndexSet (insert j A) (∅ : Finset ι) = insert (Sum.inl j) (sumIndexSet A ∅) := by
           simp [sumIndexSet, Set.image_insert_eq]
         rw [this]
-        exact hCoeffAux4.insert (by rw [← hr]; exact hStepError)
-      have := hInsertSpec (insert j A) (Finset.mem_filter.2 ⟨Finset.mem_univ _, hInsert⟩)
+        exact hAIndep.insert (by rw [← hr]; exact hRenameBound2)
+      have := hAMax (insert j A) (Finset.mem_filter.2 ⟨Finset.mem_univ _, hIndepInsert⟩)
       rw [Finset.card_insert_of_notMem hj] at this
       omega
-  obtain ⟨B, hMemCriterion2, hBmax⟩ := Finset.exists_max_image
+  obtain ⟨B, hBMem, hBmax⟩ := Finset.exists_max_image
     (Finset.univ.filter fun B : Finset ι => AlgebraicIndepOn ℚ (Sum.elim Y ξ) (sumIndexSet A B)) Finset.card
-    ⟨∅, Finset.mem_filter.2 ⟨Finset.mem_univ _, hCoeffAux4⟩⟩
-  have hBi : AlgebraicIndepOn ℚ (Sum.elim Y ξ) (sumIndexSet A B) := (Finset.mem_filter.1 hMemCriterion2).2
-  refine ⟨A, B, independent_sum_of_indep_on Y ξ A B hBi, hAlg9, fun i => ?_⟩
+    ⟨∅, Finset.mem_filter.2 ⟨Finset.mem_univ _, hAIndep⟩⟩
+  have hBi : AlgebraicIndepOn ℚ (Sum.elim Y ξ) (sumIndexSet A B) := (Finset.mem_filter.1 hBMem).2
+  refine ⟨A, B, independent_sum_of_indep_on Y ξ A B hBi, hYAlgebraic, fun i => ?_⟩
   by_cases hi : i ∈ B
   · exact isAlgebraic_algebraMap (⟨ξ i, Algebra.subset_adjoin ⟨Sum.inr ⟨i, hi⟩, rfl⟩⟩ :
       Algebra.adjoin ℚ (Set.range (Sum.elim (fun u : A => Y u) fun t : B => ξ t)))
-  · by_contra hStepError
-    have hInsert : AlgebraicIndepOn ℚ (Sum.elim Y ξ) (sumIndexSet A (insert i B)) := by
+  · by_contra hRenameBound2
+    have hIndepInsert : AlgebraicIndepOn ℚ (Sum.elim Y ξ) (sumIndexSet A (insert i B)) := by
       have : sumIndexSet A (insert i B) = insert (Sum.inr i) (sumIndexSet A B) := by
         simp [sumIndexSet, Set.image_insert_eq, Set.union_insert]
       rw [this]
-      exact hBi.insert (by rw [image_sum_index_set_eq_range]; exact hStepError)
-    have := hBmax (insert i B) (Finset.mem_filter.2 ⟨Finset.mem_univ _, hInsert⟩)
+      exact hBi.insert (by rw [image_sum_index_set_eq_range]; exact hRenameBound2)
+    have := hBmax (insert i B) (Finset.mem_filter.2 ⟨Finset.mem_univ _, hIndepInsert⟩)
     rw [Finset.card_insert_of_notMem hi] at this
     omega
 
@@ -133,10 +133,10 @@ theorem aeval_after_substituting_left {E L γ ι : Type} [Field E] [Field L] [Al
   | add p q hp hq => simp [hp, hq]
   | mul_X p i hp => cases i <;> simp [hp]
 
-theorem specialises_with_fixed_constants {E K₀ γ ι : Type} [Field E] [Field K₀] [Algebra E K₀] (c : γ → E) (pZero : ι → K₀)
-    (x : ι → E) (h : SpecializesPolynomialRelations E pZero x) (f : MvPolynomial (γ ⊕ ι) ℤ)
-    (hf : aeval (Sum.elim (fun j => algebraMap E K₀ (c j)) pZero) f = 0) : aeval (Sum.elim c x) f = 0 := by
-  have h1 := h _ ((aeval_after_substituting_left c pZero f).trans hf)
+theorem specialises_with_fixed_constants {E K₀ γ ι : Type} [Field E] [Field K₀] [Algebra E K₀] (c : γ → E) (points10 : ι → K₀)
+    (x : ι → E) (h : SpecializesPolynomialRelations E points10 x) (f : MvPolynomial (γ ⊕ ι) ℤ)
+    (hf : aeval (Sum.elim (fun j => algebraMap E K₀ (c j)) points10) f = 0) : aeval (Sum.elim c x) f = 0 := by
+  have h1 := h _ ((aeval_after_substituting_left c points10 f).trans hf)
   rw [aeval_after_substituting_left c x f] at h1
   simpa using h1
 

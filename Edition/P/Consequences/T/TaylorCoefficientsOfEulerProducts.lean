@@ -79,9 +79,9 @@ lemma taylorCoeff_one_sub_mul_pow (c : ℂ) (k m : ℕ) :
   rw [iteratedDeriv_fun_sub h1 h3, iteratedDeriv_const, iteratedDeriv_const_mul c h2,
     iteratedDeriv_pow]
   have hf : (m.factorial : ℂ) ≠ 0 := by exact_mod_cast m.factorial_ne_zero
-  rcases lt_trichotomy m k with hAuxBound6 | rfl | hAuxBound6
+  rcases lt_trichotomy m k with hMLtK | rfl | hMLtK
   · have : k - m ≠ 0 := by omega
-    rw [ite_eq_right hAuxBound6.ne, zero_pow this]
+    rw [ite_eq_right hMLtK.ne, zero_pow this]
     split_ifs with h0
     · subst h0; simp
     · simp
@@ -89,7 +89,7 @@ lemma taylorCoeff_one_sub_mul_pow (c : ℂ) (k m : ℕ) :
     split_ifs with h0
     · subst h0; simp
     · field_simp; ring
-  · rw [ite_eq_right hAuxBound6.ne', (Nat.descFactorial_eq_zero_iff_lt).mpr hAuxBound6]
+  · rw [ite_eq_right hMLtK.ne', (Nat.descFactorial_eq_zero_iff_lt).mpr hMLtK]
     split_ifs with h0
     · subst h0; simp
     · simp
@@ -112,19 +112,19 @@ lemma HasTaylorCoeffsIn.inv_of_nonvanishing_of_zero_eq_one {R : Subring ℂ} {f 
   have hd : DifferentiableOn ℂ (fun x => (f x)⁻¹) (ball 0 1) :=
     h.1.inv fun x hx => hNonzero x (by simpa using hx)
   refine ⟨hd, ?_⟩
-  have hProdBound : ∀ m, ∑ i ∈ Finset.range (m + 1),
+  have hTaylorInv : ∀ m, ∑ i ∈ Finset.range (m + 1),
       taylorCoeffAtZero f i * taylorCoeffAtZero (fun x => (f x)⁻¹) (m - i) = if m = 0 then 1 else 0 := by
     intro m
     rw [← taylorCoeff_mul h.1 hd, ← taylorCoeff_const]
     apply taylorCoeff_eq_of_eventuallyEq
     filter_upwards [ball_mem_nhds (0 : ℂ) one_pos] with x hx
     exact mul_inv_cancel₀ (hNonzero x (by simpa using hx))
-  have hfNeZero2 : taylorCoeffAtZero f 0 = 1 := by simp [taylorCoeffAtZero, h0]
+  have hTaylorZero : taylorCoeffAtZero f 0 = 1 := by simp [taylorCoeffAtZero, h0]
   intro m
   induction m using Nat.strong_induction_on with
   | _ m ih =>
-    have hm := hProdBound m
-    rw [Finset.sum_range_succ', hfNeZero2, one_mul, Nat.sub_zero] at hm
+    have hm := hTaylorInv m
+    rw [Finset.sum_range_succ', hTaylorZero, one_mul, Nat.sub_zero] at hm
     have he : taylorCoeffAtZero (fun x => (f x)⁻¹) m = (if m = 0 then 1 else 0) -
         ∑ i ∈ Finset.range m, taylorCoeffAtZero f (i + 1) *
           taylorCoeffAtZero (fun x => (f x)⁻¹) (m - (i + 1)) := by
@@ -142,11 +142,11 @@ lemma has_taylor_coeffs_in_finite_product {R : Subring ℂ} (u : ℕ → ℂ) (k
   | succ N ih => simpa [Finset.prod_range_succ] using ih.mul (has_taylor_coeffs_in_one_sub_mul_pow (hu N) (k N))
 
 lemma taylorCoeff_mul_factor_of_lt {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1))
-    (c : ℂ) {k m : ℕ} (hAuxBound6 : m < k) :
+    (c : ℂ) {k m : ℕ} (hMLtK : m < k) :
     taylorCoeffAtZero (fun x => f x * (1 - c * x ^ k)) m = taylorCoeffAtZero f m := by
   rw [taylorCoeff_mul hf (by fun_prop), Finset.sum_eq_single m]
   · rw [Nat.sub_self, taylorCoeff_one_sub_mul_pow, ite_eq_left rfl, ite_eq_right (by omega)]; ring
-  · intro i hi hMapAux4
+  · intro i hi hiProp
     have := Finset.mem_range.mp hi
     rw [taylorCoeff_one_sub_mul_pow, ite_eq_right (by omega), ite_eq_right (by omega)]; ring
   · intro h; exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self m)) h
@@ -167,21 +167,21 @@ lemma infinite_product_taylor_and_nonzero {R : Subring ℂ} (u : ℕ → ℂ) (k
       (fun x => ∏' n, (1 - u n * x ^ k n)) (ball (0 : ℂ) 1) := by
     simp_rw [sub_eq_add_neg]
     apply hasProdLocallyUniformlyOn_of_forall_compact isOpen_ball
-    intro K hK hCastC
+    intro K hK hKProp
     rcases K.eq_empty_or_nonempty with hN | hN
     · simpa [hasProdUniformlyOn_iff_tendstoUniformlyOn, hN] using tendstoUniformlyOn_empty
-    · obtain ⟨q₀, hq₀, _, ResidueBox⟩ := hCastC.exists_sSup_image_eq_and_ge hN
+    · obtain ⟨q₀, hq₀, _, hMaxGe⟩ := hKProp.exists_sSup_image_eq_and_ge hN
         (show ContinuousOn (fun q : ℂ ↦ ‖q‖) K by fun_prop)
       have hr : ‖q₀‖ < 1 := by simpa [mem_ball, dist_zero_right] using hK hq₀
       exact ((summable_nat_add_iff 1).mpr (summable_geometric_of_lt_one (norm_nonneg _)
-        hr)).hasProdUniformlyOn_nat_one_add hCastC
-        (.of_forall fun n x hx ↦ hbound x _ (ResidueBox x hx) hr n) (fun _ ↦ by fun_prop)
+        hr)).hasProdUniformlyOn_nat_one_add hKProp
+        (.of_forall fun n x hx ↦ hbound x _ (hMaxGe x hx) hr n) (fun _ ↦ by fun_prop)
   have hProdDifferentiable : ∀ N, Differentiable ℂ (fun x => ∏ n ∈ Finset.range N, (1 - u n * x ^ k n)) :=
     fun N => by fun_prop
   have htend := hloc.tendstoLocallyUniformlyOn_finsetRange
   have hdiff : DifferentiableOn ℂ (fun x => ∏' n, (1 - u n * x ^ k n)) (ball 0 1) :=
     htend.differentiableOn (.of_forall fun N ↦ (hProdDifferentiable N).differentiableOn) isOpen_ball
-  have hIterate : ∀ m, TendstoLocallyUniformlyOn
+  have hDerivTendsto : ∀ m, TendstoLocallyUniformlyOn
       (fun N => iteratedDeriv m (fun x => ∏ n ∈ Finset.range N, (1 - u n * x ^ k n)))
       (iteratedDeriv m (fun x => ∏' n, (1 - u n * x ^ k n))) atTop (ball 0 1) := by
     intro m
@@ -201,7 +201,7 @@ lemma infinite_product_taylor_and_nonzero {R : Subring ℂ} (u : ℕ → ℂ) (k
       simp only [Finset.prod_range_succ]
       exact taylorCoeff_mul_factor_of_lt (hProdDifferentiable N).differentiableOn _ (by have := hk N; omega)
   refine ⟨⟨hdiff, fun m => ?_⟩, fun x hx => ?_, ?_⟩
-  · have h1 := (hIterate m).tendsto_at (mem_ball_self one_pos)
+  · have h1 := (hDerivTendsto m).tendsto_at (mem_ball_self one_pos)
     have h2 : Tendsto (fun N => iteratedDeriv m
         (fun x => ∏ n ∈ Finset.range N, (1 - u n * x ^ k n)) 0) atTop
         (𝓝 (iteratedDeriv m (fun x => ∏ n ∈ Finset.range m, (1 - u n * x ^ k n)) 0)) := by
@@ -241,9 +241,9 @@ lemma euler_product_pow_taylor_and_nonzero (R : Subring ℂ) {e : ℕ} (he : 1 �
       (∀ x : ℂ, ‖x‖ < 1 → eulerProduct2 (x ^ e) ≠ 0) ∧ eulerProduct2 ((0 : ℂ) ^ e) = 1 := by
   have h := infinite_product_taylor_and_nonzero (R := R) (fun _ => 1) (fun n => e * (n + 1))
     (fun _ => Subring.one_mem R) (fun _ => by simp) (fun n => by nlinarith)
-  have hFun : ∀ x : ℂ, eulerProduct2 (x ^ e) = ∏' n, (1 - 1 * x ^ (e * (n + 1))) := fun x => by
+  have hProdEq48 : ∀ x : ℂ, eulerProduct2 (x ^ e) = ∏' n, (1 - 1 * x ^ (e * (n + 1))) := fun x => by
     simp only [eulerProduct2, one_mul, pow_mul]
-  simp only [hFun]
+  simp only [hProdEq48]
   exact h
 
 lemma euler_product_twist_taylor_and_nonzero {R : Subring ℂ} {ζ : ℂ} (hζ : ζ ∈ R) (hζ1 : ‖ζ‖ = 1) :
@@ -251,9 +251,9 @@ lemma euler_product_twist_taylor_and_nonzero {R : Subring ℂ} {ζ : ℂ} (hζ :
       (∀ x : ℂ, ‖x‖ < 1 → eulerProduct2 (ζ * x) ≠ 0) ∧ eulerProduct2 (ζ * 0) = 1 := by
   have h := infinite_product_taylor_and_nonzero (R := R) (fun n => ζ ^ (n + 1)) (fun n => n + 1)
     (fun n => Subring.pow_mem _ hζ _) (fun n => by simp [hζ1]) (fun n => le_rfl)
-  have hFun : ∀ x : ℂ, eulerProduct2 (ζ * x) = ∏' n, (1 - ζ ^ (n + 1) * x ^ (n + 1)) := fun x => by
+  have hProdEq48 : ∀ x : ℂ, eulerProduct2 (ζ * x) = ∏' n, (1 - ζ ^ (n + 1) * x ^ (n + 1)) := fun x => by
     simp only [eulerProduct2, mul_pow]
-  simp only [hFun]
+  simp only [hProdEq48]
   exact h
 
 lemma has_taylor_coeffs_in_monomial (R : Subring ℂ) (k : ℕ) : HasTaylorCoeffsIn R (fun x => x ^ k) := by

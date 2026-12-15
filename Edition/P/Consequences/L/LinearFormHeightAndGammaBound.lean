@@ -52,7 +52,7 @@ theorem coeff_abs_sum_eq :
       exact Option.some_injective _ (Finsupp.single_left_injective two_ne_zero h)
     · rintro rfl
       rfl
-  have hNonzero : ∀ t : ZMod p, Finsupp.single (some t) 2 ≠ Finsupp.single (none : Option (ZMod p)) 1 := by
+  have hSingleNe : ∀ t : ZMod p, Finsupp.single (some t) 2 ≠ Finsupp.single (none : Option (ZMod p)) 1 := by
     intro t h
     have := congrArg (fun f : Option (ZMod p) →₀ ℕ => f none) h
     simp at this
@@ -65,14 +65,14 @@ theorem coeff_abs_sum_eq :
     rw [coeff_line_poly, ite_eq_right (Ne.symm hT.1), Finset.sum_eq_zero fun t _ => ite_eq_right (hT.2 t)]
     simp
   rw [Finset.sum_subset hsub fun m _ hm => by rw [notMem_support_iff.1 hm]; simp]
-  rw [Finset.sum_insert (by simpa using fun t => hNonzero t),
+  rw [Finset.sum_insert (by simpa using fun t => hSingleNe t),
     Finset.sum_image fun t _ s _ h => (hsq t s).1 h]
   have h1 : (sixSumSquaresSubPrimeMulVar p).coeff (Finsupp.single none 1) = -p := by
-    rw [coeff_line_poly, ite_eq_left rfl, Finset.sum_eq_zero fun t _ => ite_eq_right (hNonzero t)]
+    rw [coeff_line_poly, ite_eq_left rfl, Finset.sum_eq_zero fun t _ => ite_eq_right (hSingleNe t)]
     simp
   have h2 : ∀ s : ZMod p, (sixSumSquaresSubPrimeMulVar p).coeff (Finsupp.single (some s) 2) = 6 := by
     intro s
-    rw [coeff_line_poly, ite_eq_right (hNonzero s).symm]
+    rw [coeff_line_poly, ite_eq_right (hSingleNe s).symm]
     simp [hsq]
   simp only [h1, h2]
   simp
@@ -82,11 +82,11 @@ end GammaLowerBound
 
 open GammaLowerBound in
 theorem gamma_lower_bound_holds : GammaLowerBound := by
-  intro hL p _ L _ j Λ ν h γ hp hReductionBound hGalois2 hγ hGamma
-  obtain ⟨-, -, hlv⟩ := hL p L j Λ (rowLineStabilizer ν) _ hp hReductionBound hGalois2 rfl
+  intro hL p _ L _ j Λ ν h γ hp hReductionBound hGalois hγ hGamma
+  obtain ⟨-, -, hlv⟩ := hL p L j Λ (rowLineStabilizer ν) _ hp hReductionBound hGalois rfl
   set v : Option (ZMod p) → ℂ := fun i =>
     i.elim (Λ.g₂ / 2) fun t => Λ.weierstrassP (halfPeriodAddTorsionLift Λ h (t • ν)) with hWitness
-  have hVal2 : ∀ i, v i = Λ.g₂ / 2 ∨ ∃ (h : Fin 2 → ZMod 2) (a : Fin 2 → ZMod p),
+  have hCases : ∀ i, v i = Λ.g₂ / 2 ∨ ∃ (h : Fin 2 → ZMod 2) (a : Fin 2 → ZMod p),
       v i = Λ.weierstrassP (halfPeriodAddTorsionLift Λ h a) ∨ v i = Λ.derivWeierstrassP (halfPeriodAddTorsionLift Λ h a) := by
     rintro (_ | t)
     · exact Or.inl rfl
@@ -94,11 +94,11 @@ theorem gamma_lower_bound_holds : GammaLowerBound := by
   have heval : ((γ : AlgebraicNumbers2) : ℂ) = aeval v (sixSumSquaresSubPrimeMulVar p) := by
     rw [hγ, aeval_line_poly, Finset.sum_sub_distrib]
     simp [hWitness, Finset.card_univ, ZMod.card]
-  have key := hlv _ (sixSumSquaresSubPrimeMulVar p) v γ hVal2 heval hGamma
+  have key := hlv _ (sixSumSquaresSubPrimeMulVar p) v γ hCases heval hGamma
   rw [coeff_abs_sum_eq] at key
   refine le_trans ?_ key
-  have hdeg : ((sixSumSquaresSubPrimeMulVar p).totalDegree : ℝ) ≤ 2 := by exact_mod_cast total_degree_le_two
-  have hHeight : 0 ≤ ht j := by
+  have hDegLe : ((sixSumSquaresSubPrimeMulVar p).totalDegree : ℝ) ≤ 2 := by exact_mod_cast total_degree_le_two
+  have hHtNonneg : 0 ≤ ht j := by
     unfold ht
     positivity
   have hl : 0 ≤ torsionHeightBound (finrank ℚ L) (ht j) p := by

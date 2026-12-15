@@ -31,15 +31,15 @@ private theorem LeveledWeightedFiltration.sum_mem_of_card_le_pow_two (S : Levele
       exact hf a (Finset.mem_singleton_self a)
   | succ k ih =>
     intro s hs hf
-    obtain ⟨t, htSpec, htc⟩ := Finset.exists_subset_card_eq (min_le_left #s (2 ^ k))
+    obtain ⟨t, htSub, htc⟩ := Finset.exists_subset_card_eq (min_le_left #s (2 ^ k))
     have hst : #(s \ t) ≤ 2 ^ k := by
-      rw [Finset.card_sdiff_of_subset htSpec, htc]
+      rw [Finset.card_sdiff_of_subset htSub, htc]
       rw [pow_succ] at hs
       omega
-    rw [← Finset.sum_sdiff htSpec, ← Nat.add_assoc]
+    rw [← Finset.sum_sdiff htSub, ← Nat.add_assoc]
     exact S.add_mem α ρ (l + k) _ _
       (ih _ hst fun i hi => hf i (Finset.mem_sdiff.mp hi).1)
-      (ih _ (htc ▸ min_le_right _ _) fun i hi => hf i (htSpec hi))
+      (ih _ (htc ▸ min_le_right _ _) fun i hi => hf i (htSub hi))
 
 private theorem LeveledWeightedFiltration.int_cast_mem_of_natAbs_le_pow_two (S : LeveledWeightedFiltration R M L) (m : ℤ) (k : ℕ) (hm : m.natAbs ≤ 2 ^ k) :
     (m : R) ∈ S.V 0 0 k := by
@@ -71,7 +71,7 @@ private theorem LeveledWeightedFiltration.det_mem (S : LeveledWeightedFiltration
     (hDataZ : ∀ i j, Z i j ∈ S.V (α i + β j) (ρ i + σ j) l) :
     Z.det ∈ S.V (∑ i, (α i + β i)) (∑ i, (ρ i + σ i))
       (Fintype.card ι * (l + Fintype.card ι)) := by
-  have hPointwise : ∀ τ : Equiv.Perm ι, Equiv.Perm.sign τ • ∏ i, Z (τ i) i ∈
+  have hSignTermMem : ∀ τ : Equiv.Perm ι, Equiv.Perm.sign τ • ∏ i, Z (τ i) i ∈
       S.V (∑ i, (α i + β i)) (∑ i, (ρ i + σ i)) (Fintype.card ι * l) := by
     intro τ
     have e1 : ∑ i, (α (τ i) + β i) = ∑ i, (α i + β i) := by
@@ -90,7 +90,7 @@ private theorem LeveledWeightedFiltration.det_mem (S : LeveledWeightedFiltration
       exact S.neg_mem _ _ _ _ hp
   rw [Matrix.det_apply, Nat.mul_add]
   refine S.sum_mem_of_card_le_pow_two (fun τ : Equiv.Perm ι => Equiv.Perm.sign τ • ∏ i, Z (τ i) i)
-    _ _ _ (Fintype.card ι * Fintype.card ι) univ ?_ fun τ _ => hPointwise τ
+    _ _ _ (Fintype.card ι * Fintype.card ι) univ ?_ fun τ _ => hSignTermMem τ
   rw [Finset.card_univ, Fintype.card_perm, pow_mul]
   exact (Nat.factorial_le_pow _).trans (Nat.pow_le_pow_left Nat.lt_two_pow_self.le _)
 

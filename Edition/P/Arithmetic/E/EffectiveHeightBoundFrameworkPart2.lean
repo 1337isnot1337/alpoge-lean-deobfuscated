@@ -115,18 +115,18 @@ theorem two_jump_valuation_witness (k : CountingPrerequisites) (s : AuxiliaryPar
   replace additionLawsExistIff : HoldsAbove G^[99 ^ 0] Size2.BoxEstimates := additionLawsExistIff
   have h₁ := h₀.jump2
   have h₂ := h₁.jump2
-  have hNormLeR := s.pole (s.finite k.pole s.place)
+  have hPole := s.pole (s.finite k.pole s.place)
   have ce := h₀.holds_above_succ_of_lift 0 fun _ h => k.alg_of_size_finite_card_le2 _ _ h
-  have isAscending := h₀.holds_above_succ_of_lift 0 fun _ h => k.root _ _ h (additionLawsExistIff.at h₀ 0)
+  have hCentre := h₀.holds_above_succ_of_lift 0 fun _ h => k.root _ _ h (additionLawsExistIff.at h₀ 0)
   have m768693 := h₀.holds_above_succ_of_lift 0 fun _ h => k.minpoly _ _ h (additionLawsExistIff.at h₀ 0)
-  have fa := h₀.holds_above_succ_of_lift 1 fun _ h => k.factor _ _ h (additionLawsExistIff.at h₀ 1) (isAscending.at h₀ 1)
-  have al := h₀.holds_above_succ_of_lift 1 fun _ h => s.logDeriv6 hNormLeR _ _ h (additionLawsExistIff.at h₀ 1) (ce.at h₀ 1) (m768693.at h₀ 1)
-  have stateLabels := h₀.holds_above_succ_of_lift 2 fun _ h => s.simple _ _ h (additionLawsExistIff.at h₀ 2) (ce.at h₀ 2) (fa.at h₀ 2)
-  have normExponent := h₁.holds_above_jump_of_iterated_lift fun _ h => s.model _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((al.next h₀).at h₁ 0) ((stateLabels.next h₀).at h₁ 0)
-  have exists_fourth_roots := h₁.holds_above_jump_of_iterated_lift fun _ h => k.logDeriv6 _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((isAscending.next h₀).at h₁ 0)
+  have fa := h₀.holds_above_succ_of_lift 1 fun _ h => k.factor _ _ h (additionLawsExistIff.at h₀ 1) (hCentre.at h₀ 1)
+  have al := h₀.holds_above_succ_of_lift 1 fun _ h => s.logDeriv6 hPole _ _ h (additionLawsExistIff.at h₀ 1) (ce.at h₀ 1) (m768693.at h₀ 1)
+  have hLiftTwo := h₀.holds_above_succ_of_lift 2 fun _ h => s.simple _ _ h (additionLawsExistIff.at h₀ 2) (ce.at h₀ 2) (fa.at h₀ 2)
+  have hNextModel := h₁.holds_above_jump_of_iterated_lift fun _ h => s.model _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((al.next h₀).at h₁ 0) ((hLiftTwo.next h₀).at h₁ 0)
+  have hTransfer := h₁.holds_above_jump_of_iterated_lift fun _ h => k.logDeriv6 _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((hCentre.next h₀).at h₁ 0)
     ((m768693.next h₀).at h₁ 0)
   exact h₂.holds_above_succ_of_lift 0 fun _ h => s.hInitialCondition3 k.dual k.ext _ _ h (((additionLawsExistIff.next h₀).next h₁).at h₂ 0)
-    (((ce.next h₀).next h₁).at h₂ 0) (exists_fourth_roots.at h₂ 0) (s.unit k.dual k.ext hNormLeR _ (normExponent.at h₂ 0))
+    (((ce.next h₀).next h₁).at h₂ 0) (hTransfer.at h₂ 0) (s.unit k.dual k.ext hPole _ (hNextModel.at h₂ 0))
 
 variable {G} in
 theorem two_jump_atlas_bounds (k : CountingPrerequisites) (s : AuxiliaryParameterEstimates) (h₀ : Good G) (additionLawsExistIff : HoldsAbove G Size2.BoxEstimates) : GaussianRankBound (jump2^[3] G) ∧

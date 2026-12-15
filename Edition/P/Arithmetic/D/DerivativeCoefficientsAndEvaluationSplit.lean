@@ -38,12 +38,12 @@ theorem eval_split_term_and_first_exponent (h : MvPolynomial (Fin 2) ℝ) {m₀ 
     eval ![s, t] h = h.coeff m₀ * s ^ m₀ 0 * t ^ m₀ 1 +
       ∑ m ∈ (h.support.erase m₀).filter (fun m => m 0 = 0), h.coeff m * t ^ m 1 +
       ∑ m ∈ (h.support.erase m₀).filter (fun m => ¬ m 0 = 0), h.coeff m * s ^ m 0 * t ^ m 1 := by
-  have hFilterEq : ∑ m ∈ (h.support.erase m₀).filter (fun m => m 0 = 0),
+  have hFilteredSum : ∑ m ∈ (h.support.erase m₀).filter (fun m => m 0 = 0),
       h.coeff m * s ^ m 0 * t ^ m 1 =
       ∑ m ∈ (h.support.erase m₀).filter (fun m => m 0 = 0), h.coeff m * t ^ m 1 :=
     Finset.sum_congr rfl fun m hm => by rw [(Finset.mem_filter.1 hm).2, pow_zero, mul_one]
   rw [eval_eq_sum_support_coeff_mul_pow, ← Finset.add_sum_erase _ _ hm₀,
-    ← Finset.sum_filter_add_sum_filter_not _ (fun m => m 0 = 0), hFilterEq, add_assoc]
+    ← Finset.sum_filter_add_sum_filter_not _ (fun m => m 0 = 0), hFilteredSum, add_assoc]
 
 end BoxSeparation
 

@@ -122,7 +122,7 @@ theorem ev_eq_lift_quotient [CharP (LocalizedRing p K n den) p] (hn : 0 < n) {S 
     (A : JetCoeffIndex K n (α ⊕ β)) :
     ev K _ x A = localizedLift p K n den hn (x ∘ .inl) h (ev K _ (localizedQuotientFamily p K n den num) A) := by
   set ψ := localizedLift p K n den hn (x ∘ .inl) h
-  have hVanish : ∀ a, WittVector.truncate n (CoordinateFamily.map ψ.toRingHom (localizedUniversal p K n den) a) =
+  have hTruncateEq : ∀ a, WittVector.truncate n (CoordinateFamily.map ψ.toRingHom (localizedUniversal p K n den) a) =
       WittVector.truncate n (x (.inl a)) := by
     intro a
     have e : CoordinateFamily.map ψ.toRingHom (localizedUniversal p K n den) a =
@@ -136,11 +136,11 @@ theorem ev_eq_lift_quotient [CharP (LocalizedRing p K n den) p] (hn : 0 < n) {S 
       (WittVector.map ψ.toRingHom (evalWittPolynomial p K (localizedUniversal p K n den) P)) =
       WittVector.truncate n (evalWittPolynomial p K (x ∘ .inl) P) := fun P => by
     rw [map_wittEval]
-    exact truncate_wittEval_congr n _ _ hVanish P
+    exact truncate_wittEval_congr n _ _ hTruncateEq P
   have key : ∀ l, WittVector.truncate n (CoordinateFamily.map ψ.toRingHom (localizedQuotientFamily p K n den num) l) =
       WittVector.truncate n (x l) := by
     rintro (a | l)
-    · exact hVanish a
+    · exact hTruncateEq a
     · have hinv : WittVector.truncate n (WittVector.map ψ.toRingHom ↑(denUnit p K n den)⁻¹) *
           WittVector.truncate n (evalWittPolynomial p K (x ∘ .inl) den) = 1 := by
         have hu1 : (↑(denUnit p K n den) : WittVector p (LocalizedRing p K n den)) =
@@ -164,7 +164,7 @@ theorem quotient_family_factors : VanishingAtPolesCriterion := by
     (localizedLift p K n den hn _ hu).toRingHom.domain_nontrivial
   have : CharP (LocalizedRing p K n den) p :=
     charP_of_injective_algebraMap (algebraMap K _).injective p
-  have hZeroTerm : ev K _ (localizedQuotientFamily p K n den num) A = 0 := by
+  have hEvZero : ev K _ (localizedQuotientFamily p K n den num) A = 0 := by
     obtain ⟨⟨r, m⟩, hrm⟩ := IsLocalization.surj (Submonoid.powers (denLeadingCoeff p K n den))
       (ev K _ (localizedQuotientFamily p K n den num) A)
     have h1 := congrArg (localizedLift p K n den hn _ hu) hrm
@@ -172,8 +172,8 @@ theorem quotient_family_factors : VanishingAtPolesCriterion := by
     have hr : r = 0 := hinj (by rw [← h1, map_zero])
     rw [hr, map_zero] at hrm
     exact (IsLocalization.map_units _ m).mul_left_eq_zero.mp hrm
-  intro S' _ _ x' hAtZero hSystemEq
-  rw [ev_eq_lift_quotient p K n den num hn x' (isUnit_iff_ne_zero.mpr hAtZero) hSystemEq A, hZeroTerm, map_zero]
+  intro S' _ _ x' hXNe hXSpec
+  rw [ev_eq_lift_quotient p K n den num hn x' (isUnit_iff_ne_zero.mpr hXNe) hXSpec A, hEvZero, map_zero]
 
 end LocalizedUniversalFamily
 

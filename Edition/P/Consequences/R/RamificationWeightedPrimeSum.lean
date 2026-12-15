@@ -63,9 +63,9 @@ private lemma finsum_ramification_weights_above_prime (w : HeightOneSpectrum (�
     Finset.sum_map _ _ _
   simp only [relativeRamificationIndex]
   rw [← hsum, Finset.sum_subtype _ hmem]
-  have hPrimeDegreeFormula := Ideal.sum_ramification_inertia_eq_finrank w.asIdeal (𝓞 M)
-  rw [← IsFractionRing.finrank_eq (𝓞 L) L (𝓞 M) M] at hPrimeDegreeFormula
-  have hPointwise : ∀ q : w.asIdeal.primesOver (𝓞 M),
+  have hRamificationSum := Ideal.sum_ramification_inertia_eq_finrank w.asIdeal (𝓞 M)
+  rw [← IsFractionRing.finrank_eq (𝓞 L) L (𝓞 M) M] at hRamificationSum
+  have hRamSum : ∀ q : w.asIdeal.primesOver (𝓞 M),
       ((q.1.ramificationIdx (𝓞 L) : ℕ) : ℝ) * log (Ideal.absNorm q.1) =
         ((q.1.ramificationIdx (𝓞 L) * q.1.inertiaDeg (𝓞 L) : ℕ) : ℝ) *
           log (Ideal.absNorm w.asIdeal) := by
@@ -75,7 +75,7 @@ private lemma finsum_ramification_weights_above_prime (w : HeightOneSpectrum (�
     rw [← Ideal.absNorm_pow_inertiaDeg w.asIdeal q.1, Nat.cast_pow, Real.log_pow]
     push_cast
     ring
-  rw [Finset.sum_congr rfl fun q _ => hPointwise q, ← Finset.sum_mul, ← Nat.cast_sum]
+  rw [Finset.sum_congr rfl fun q _ => hRamSum q, ← Finset.sum_mul, ← Nat.cast_sum]
   congr 2
 
 end Helpers
@@ -85,7 +85,7 @@ theorem sum_ramification_over_finset {L M : Type} [Field L] [NumberField L] [Fie
     (∑ᶠ w' : HeightOneSpectrum (𝓞 M), (∑ w ∈ Z, if LiesAbovePrime2 w' w then
         g w * relativeRamificationIndex (F := L) w' else 0) * log (Ideal.absNorm w'.asIdeal)) /
       finrank ℚ M = (∑ w ∈ Z, g w * log (Ideal.absNorm w.asIdeal)) / finrank ℚ L := by
-  have hPointwise : ∀ w' : HeightOneSpectrum (𝓞 M),
+  have hRamSum : ∀ w' : HeightOneSpectrum (𝓞 M),
       (∑ w ∈ Z, if LiesAbovePrime2 w' w then g w * relativeRamificationIndex (F := L) w' else 0) *
           log (Ideal.absNorm w'.asIdeal) =
         ∑ w ∈ Z, if LiesAbovePrime2 w' w then
@@ -94,7 +94,7 @@ theorem sum_ramification_over_finset {L M : Type} [Field L] [NumberField L] [Fie
     rw [Finset.sum_mul]
     refine Finset.sum_congr rfl fun w _ => ?_
     split_ifs <;> ring
-  simp_rw [hPointwise]
+  simp_rw [hRamSum]
   rw [← sum_finsum_comm Z (fun (w : HeightOneSpectrum (𝓞 L)) (w' : HeightOneSpectrum (𝓞 M)) => if LiesAbovePrime2 w' w then
       g w * ((relativeRamificationIndex (F := L) w' : ℝ) * log (Ideal.absNorm w'.asIdeal)) else 0)]
   swap
@@ -104,7 +104,7 @@ theorem sum_ramification_over_finset {L M : Type} [Field L] [NumberField L] [Fie
     by_contra h
     exact hw' (by simp [show ¬ LiesAbovePrime2 w' w from h])
   simp_rw [finsum_ramification_weights_above_prime]
-  have hLocAux : (finrank L M : ℝ) ≠ 0 := by
+  have hFinrankNe : (finrank L M : ℝ) ≠ 0 := by
     have : 0 < finrank L M := Module.finrank_pos
     positivity
   have hL : (finrank ℚ L : ℝ) ≠ 0 := by

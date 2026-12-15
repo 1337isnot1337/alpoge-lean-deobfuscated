@@ -50,7 +50,7 @@ theorem scaled_vecMul_eq_transpose_mulVec (t : ZMod p) (a : Fin 2 → ZMod p) (G
   ext i
   fin_cases i <;> simp [mulVec_diagonal]
 
-theorem exists_admissible_params (q : ℕ) (hq : q.Prime) (hPow20 : 20 ≤ q) : ∃ n s k, admissibleParams q n s k := by
+theorem exists_admissible_params (q : ℕ) (hq : q.Prime) (hqGe4 : 20 ≤ q) : ∃ n s k, admissibleParams q n s k := by
   have h2 : q % 2 = 1 := by
     by_contra h
     have := hq.eq_one_or_self_of_dvd 2 (Nat.dvd_of_mod_eq_zero (by omega))
@@ -61,7 +61,7 @@ theorem exists_admissible_params (q : ℕ) (hq : q.Prime) (hPow20 : 20 ≤ q) : 
     omega
   unfold admissibleParams
   have hMulLe33 : q % 8 = 1 ∨ q % 8 = 3 ∨ q % 8 = 5 ∨ q % 8 = 7 := by omega
-  rcases (show q % 3 = 1 ∨ q % 3 = 2 by omega) with hTLe | hTLe <;> rcases hMulLe33 with hMulLe33 | hMulLe33 | hMulLe33 | hMulLe33
+  rcases (show q % 3 = 1 ∨ q % 3 = 2 by omega) with hqMod | hqMod <;> rcases hMulLe33 with hMulLe33 | hMulLe33 | hMulLe33 | hMulLe33
   · exact ⟨7, 17, 10, by omega, by omega, by omega⟩
   · exact ⟨13, 17, 10, by omega, by omega, by omega⟩
   · exact ⟨19, 17, 10, by omega, by omega, by omega⟩
@@ -77,10 +77,10 @@ end GaloisTorsionReduction
 
 open GaloisTorsionReduction UnramifiedCyclotomic in
 theorem galois_torsion_reduction : GaloisTorsionReduction := by
-  intro hGalois hTheta18 hWeil hMod F _ _ W p hΔ hp hp20 hd hGrowth3
+  intro hGalois hTheta hWeil hMod F _ _ W p hΔ hp hpLarge hd hGrowth
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, s, k, hIter⟩ := exists_admissible_params p hp hp20
-  obtain ⟨κ, hκ⟩ := hTheta18 n hIter.1
+  obtain ⟨n, s, k, hNSpec2⟩ := exists_admissible_params p hp hpLarge
+  obtain ⟨κ, hκ⟩ := hTheta n hNSpec2.1
   obtain ⟨ρ, hρ⟩ := hWeil p (by omega)
   have : Algebra.IsAlgebraic ℚ (AlgebraicClosure F) := Algebra.IsAlgebraic.trans ℚ F _
   let ι : AlgebraicClosure F →+* ℂ :=
@@ -93,13 +93,13 @@ theorem galois_torsion_reduction : GaloisTorsionReduction := by
     rcases hrel with h' | h'
     · norm_num at h'
     · exact hΔ (by simpa using h')
-  obtain ⟨τ, μ, -, hCongr3, -⟩ := hMod _ _ hc
-  obtain ⟨eg, f₀, ζ, hbg, -, hζ, hact⟩ := hGalois F W p n s k κ ρ ι τ μ hΔ (by omega) hIter hκ hρ hCongr3
+  obtain ⟨τ, μ, -, hModSpec, -⟩ := hMod _ _ hc
+  obtain ⟨eg, f₀, ζ, hbg, -, hζ, hact⟩ := hGalois F W p n s k κ ρ ι τ μ hΔ (by omega) hNSpec2 hκ hρ hModSpec
   have hprim : IsPrimitiveRoot ζ p := by
     refine IsPrimitiveRoot.of_map_of_injective (f := ι) ?_ ι.injective
     rw [hζ, ← Int.cast_one, ZMod.stdAddChar_coe, Int.cast_one, mul_one]
     exact Complex.isPrimitiveRoot_exp p hp.ne_zero
-  obtain ⟨e, he, hsAux7⟩ := hGrowth3
+  obtain ⟨e, he, hBound⟩ := hGrowth
   refine ⟨e, he, fun g => ?_⟩
   obtain ⟨C, hC⟩ := exists_matrix_of_torsion_basis hbg e
   obtain ⟨D, hD⟩ := exists_matrix_of_torsion_basis he eg
@@ -113,29 +113,29 @@ theorem galois_torsion_reduction : GaloisTorsionReduction := by
   have hcop : u.val.Coprime p := by
     have := ZMod.val_coe_unit_coprime hunit.unit
     rwa [IsUnit.unit_spec] at this
-  obtain ⟨σ₀, hSigmaZero⟩ := exists_aut_primitive_root_pow p hp hd hprim hcop
-  obtain ⟨t, g₀, hZetaTAux, hg₀, -⟩ := hact σ₀
+  obtain ⟨σ₀, hSigmaSpec⟩ := exists_aut_primitive_root_pow p hp hd hprim hcop
+  obtain ⟨t, g₀, htDet, hg₀, -⟩ := hact σ₀
   have ht : t = u := by
-    rw [hSigmaZero] at hZetaTAux
-    exact ZMod.val_injective p (hprim.pow_inj (ZMod.val_lt u) (ZMod.val_lt t) hZetaTAux).symm
+    rw [hSigmaSpec] at htDet
+    exact ZMod.val_injective p (hprim.pow_inj (ZMod.val_lt u) (ZMod.val_lt t) htDet).symm
   set N := D * (((g₀.1)ᵀ * diagonal ![1, t]) * C) with hNSpec
   have hN : ∀ v, galoisAction W σ₀ (e v) = e (N *ᵥ v) := by
     intro v
     rw [hC, hg₀, scaled_vecMul_eq_transpose_mulVec, hD, hNSpec]
     simp only [mulVec_mulVec]
-  have hDet8 : N.det = u := by
+  have hDetN : N.det = u := by
     rw [hNSpec, det_mul, det_mul, det_mul, det_transpose, g₀.2, det_diagonal, Fin.prod_univ_two]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, one_mul]
     rw [ht]
     linear_combination u * hDetMulEqOne
-  have hNUnit2 : IsUnit N.det := hDet8 ▸ hunit
+  have hDetUnit : IsUnit N.det := hDetN ▸ hunit
   let h : SL(2, ZMod p) := ⟨N⁻¹ * g, by
-    rw [det_mul, det_nonsing_inv, Ring.inverse_eq_inv', hDet8, ← hu]
+    rw [det_mul, det_nonsing_inv, Ring.inverse_eq_inv', hDetN, ← hu]
     exact inv_mul_cancel₀ hunit.ne_zero⟩
-  obtain ⟨σ₁, hSigmaOneApply⟩ := hsAux7 h
+  obtain ⟨σ₁, hSigmaOne⟩ := hBound h
   refine ⟨σ₁.trans σ₀, fun v => ?_⟩
-  rw [galoisPoint_trans, hSigmaOneApply, hN, mulVec_mulVec]
+  rw [galoisPoint_trans, hSigmaOne, hN, mulVec_mulVec]
   congr 2
-  exact mul_nonsing_inv_cancel_left _ _ hNUnit2
+  exact mul_nonsing_inv_cancel_left _ _ hDetUnit
 
 end ArithmeticResults

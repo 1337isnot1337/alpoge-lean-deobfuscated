@@ -52,9 +52,9 @@ theorem exists_bounded_frobenius_lift (F : Type) [Field F] [NumberField F] [Alge
   have hP0 : P ≠ ⊥ := fun h => (Fact.out : p.Prime).ne_zero (by
     have := h ▸ hpP
     exact_mod_cast Ideal.mem_bot.1 this)
-  have hPm : P.IsMaximal := Ideal.IsPrime.isMaximal inferInstance hP0
-  have hQ2 : Q.IsMaximal := Ideal.isMaximal_of_isIntegral_of_isMaximal_comap (algebraMap (𝓞 F) (𝓞 E))
-    (algebraMap_isIntegral_iff.2 hint) Q hPm
+  have hPMaximal : P.IsMaximal := Ideal.IsPrime.isMaximal inferInstance hP0
+  have hQMaximal : Q.IsMaximal := Ideal.isMaximal_of_isIntegral_of_isMaximal_comap (algebraMap (𝓞 F) (𝓞 E))
+    (algebraMap_isIntegral_iff.2 hint) Q hPMaximal
   have : Finite (𝓞 F ⧸ P) := Ideal.finiteQuotientOfFreeOfNeBot P hP0
   have hcard : Nat.card (𝓞 F ⧸ P) ≤ p ^ Module.finrank ℚ F := by
     rw [← Submodule.cardQuot_apply, ← Ideal.absNorm_apply]
@@ -81,14 +81,14 @@ theorem exists_bounded_frobenius_lift (F : Type) [Field F] [NumberField F] [Alge
     exact iterateFrobeniusEquiv_apply (𝓞 E ⧸ Q) p' n _
   have hx2 : ∀ x : 𝓞 E, ((σ.1 • x - x ^ (p' ^ (n : ℕ)) : 𝓞 E) : E) = σ.1 (x : E) - (x : E) ^ (p' ^ (n : ℕ)) :=
     fun x => by push_cast; rfl
-  have hFrob2 : ∀ x : E, IsIntegral ℤ x → ‖e (σ.1 x - x ^ (p' ^ (n : ℕ)))‖ < 1 := fun x hx => by
+  have hFrobeniusNormLtOne : ∀ x : E, IsIntegral ℤ x → ‖e (σ.1 x - x ^ (p' ^ (n : ℕ)))‖ < 1 := fun x hx => by
     convert (hQ _).1 (hx1 ⟨x, hx⟩) using 3
     exact (hx2 ⟨x, hx⟩).symm
   refine ⟨σ.1, p' ^ (n : ℕ), hp'.two_le.trans (Nat.le_self_pow n.ne_zero _), ?_, fun a ha => ?_⟩
   · rw [← hn, ← Nat.card_eq_fintype_card]
     exact hcard
   have : Algebra.IsAlgebraic ℚ E := Algebra.IsAlgebraic.trans ℚ F E
-  exact frobenius_norm_of_integral e σ.1 _ hFrob2 ha
+  exact frobenius_norm_of_integral e σ.1 _ hFrobeniusNormLtOne ha
 
 end PrimeAndFrobeniusLiftStatement
 end ArithmeticResults.LogCotangent2

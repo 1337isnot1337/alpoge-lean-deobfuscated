@@ -8,7 +8,7 @@ public import P.Arithmetic.A.AveragedThetaValueStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open StatementData ArithmeticResults IsDedekindDomain NumberField Real Module UpperHalfPlane Matrix CongruenceSubgroup
 open scoped MatrixGroups ModularForm Classical
@@ -82,4 +82,4 @@ def SubgroupSumAuxiliaryReduction : Prop :=
   SubgroupSumCyclotomicDescent → ThetaSumModularityReduction → ThetaSumOrderBoundReduction → TensorSumConjugateBound → ThetaEtaConstructionOfTransformation →
     EmbeddingsDifferByAutomorphism → WeilEntriesConjugateBounded → EtaAndThetaComponentBounds → DiscriminantOrE4Lower → CyclotomicValueFromSubgroupSum
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

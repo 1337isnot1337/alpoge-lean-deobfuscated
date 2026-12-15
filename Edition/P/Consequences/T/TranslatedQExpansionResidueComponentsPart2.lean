@@ -38,10 +38,10 @@ private lemma twisted_q_param_pow {N l : ℕ} (hN : 0 < N) (hl : 0 < l) (τ : �
 
 private lemma coe_of_complex_add_mul_div {N l : ℕ} (hl : 0 < l) (τ : ℍ) (j : ℕ) :
     ((ofComplex (((τ : ℂ) + N * j) / l) : ℍ) : ℂ) = ((τ : ℂ) + N * j) / l := by
-  have hMapAux4 : 0 < (((τ : ℂ) + N * j) / l).im := by
+  have hShiftDivImPos : 0 < (((τ : ℂ) + N * j) / l).im := by
     have hl' : (0 : ℝ) < l := by exact_mod_cast hl
     simpa [Complex.div_natCast_im] using div_pos τ.im_pos hl'
-  rw [ofComplex_apply_of_im_pos hMapAux4]
+  rw [ofComplex_apply_of_im_pos hShiftDivImPos]
 
 private lemma tsum_power_series_by_residue {l : ℕ} (hl : 0 < l) {c : ℕ → ℂ} {X : ℂ}
     (hs : Summable fun n => ‖c n * X ^ n‖) :
@@ -50,7 +50,7 @@ private lemma tsum_power_series_by_residue {l : ℕ} (hl : 0 < l) {c : ℕ → �
   set e : Fin l × ℕ ≃ ℕ := (Equiv.prodComm (Fin l) ℕ).trans (Nat.divModEquiv l).symm
     with he
   have hsum := (e.hasSum_iff.mpr hs.of_norm.hasSum)
-  have hFiberSum : ∀ r : Fin l, HasSum (fun s => (fun n => c n * X ^ n) (e (r, s)))
+  have hResidueClassHasSum : ∀ r : Fin l, HasSum (fun s => (fun n => c n * X ^ n) (e (r, s)))
       (X ^ (r : ℕ) * ∑' s, c (l * s + r) * (X ^ l) ^ s) := by
     intro r
     have hinj : Function.Injective fun s : ℕ => l * s + (r : ℕ) := by
@@ -60,7 +60,7 @@ private lemma tsum_power_series_by_residue {l : ℕ} (hl : 0 < l) {c : ℕ → �
       refine ((hs.comp_injective hinj).of_norm).congr fun s => ?_
       rw [pow_add, pow_mul]
       ring
-    have hSubset4 : Summable fun s => c (l * s + r) * (X ^ l) ^ s := by
+    have hResidueSeriesSummable : Summable fun s => c (l * s + r) * (X ^ l) ^ s := by
       by_cases hX : X = 0
       · refine summable_of_ne_finset_zero (s := {0}) fun s hs0 => ?_
         have : s ≠ 0 := by simpa using hs0
@@ -74,8 +74,8 @@ private lemma tsum_power_series_by_residue {l : ℕ} (hl : 0 < l) {c : ℕ → �
       rw [show s * l + (r : ℕ) = l * s + r by ring, pow_add, pow_mul]
       ring
     rw [key]
-    exact hSubset4.hasSum.mul_left _
-  exact ((hsum.prod_fiberwise hFiberSum).unique (hasSum_fintype _)).trans rfl
+    exact hResidueSeriesSummable.hasSum.mul_left _
+  exact ((hsum.prod_fiberwise hResidueClassHasSum).unique (hasSum_fintype _)).trans rfl
 
 private lemma summable_norm_residue_class_coeffs {N A l : ℕ} (hN : 0 < N) (hl : 0 < l) {F : ℍ → ℂ} {c : ℕ → ℂ}
     (h : HasShiftedQExpansion N (l * A) F c) (r : ℕ) (τ : ℍ) :
@@ -86,15 +86,15 @@ private lemma summable_norm_residue_class_coeffs {N A l : ℕ} (hN : 0 < N) (hl 
       Function.Periodic.qParam (l * N) τ := by
     simp only [X, σ, coe_of_complex_add_mul_div hl τ 0]
     exact q_param_add_mul_div hN hl τ 0
-  have hPointNondeg : X ^ l = Function.Periodic.qParam N τ := by rw [hX]; exact twisted_q_param_pow hN hl τ 0
-  have hXZero : X ≠ 0 := Function.Periodic.qParam_ne_zero _
+  have hXPow3 : X ^ l = Function.Periodic.qParam N τ := by rw [hX]; exact twisted_q_param_pow hN hl τ 0
+  have hXNeZero : X ≠ 0 := Function.Periodic.qParam_ne_zero _
   have hinj : Function.Injective fun s : ℕ => l * s + r := by
     intro a b hab
     simpa [hl.ne'] using hab
   have hsub := (h.summable_norm_q_param hN σ).comp_injective hinj
-  have hpos : 0 < ‖X‖ ^ r := pow_pos (norm_pos_iff.mpr hXZero) r
+  have hpos : 0 < ‖X‖ ^ r := pow_pos (norm_pos_iff.mpr hXNeZero) r
   refine (hsub.mul_right (‖X‖ ^ r)⁻¹).congr fun s => ?_
-  simp only [Function.comp_apply, ← hPointNondeg, norm_mul, norm_pow]
+  simp only [Function.comp_apply, ← hXPow3, norm_mul, norm_pow]
   simp only [X] at hpos ⊢
   rw [pow_add, pow_mul]
   field_simp
@@ -134,9 +134,9 @@ theorem has_shifted_q_expansion_residue_class {N A l : ℕ} (hN : 0 < N) (hl : 0
     refine (hinv.mul hT).congr fun w hw => ?_
     simp only [Function.comp_apply, residueClassQSeries, ofComplex_apply_of_im_pos hw]
     rfl
-  · have hqPos2 : Function.Periodic.qParam N τ ^ A ≠ 0 :=
+  · have hQPowNe2 : Function.Periodic.qParam N τ ^ A ≠ 0 :=
       pow_ne_zero _ (Function.Periodic.qParam_ne_zero _)
-    rw [residueClassQSeries, mul_inv_cancel_left₀ hqPos2]
+    rw [residueClassQSeries, mul_inv_cancel_left₀ hQPowNe2]
     exact (summable_norm_residue_class_coeffs hN hl h r τ).of_norm.hasSum
 
 theorem HasShiftedQExpansion.eval_translate_div_eq_sum_residue_classes {N A l : ℕ} (hN : 0 < N) (hl : 0 < l) {F : ℍ → ℂ}
@@ -150,16 +150,16 @@ theorem HasShiftedQExpansion.eval_translate_div_eq_sum_residue_classes {N A l : 
       Function.Periodic.qParam (l * N) τ := by
     simp only [X, σ, coe_of_complex_add_mul_div hl τ j]
     exact q_param_add_mul_div hN hl τ j
-  have hPointNondeg : X ^ l = Function.Periodic.qParam N τ := by rw [hX]; exact twisted_q_param_pow hN hl τ j
-  have hqPos2 : Function.Periodic.qParam N τ ^ A ≠ 0 :=
+  have hXPow3 : X ^ l = Function.Periodic.qParam N τ := by rw [hX]; exact twisted_q_param_pow hN hl τ j
+  have hQPowNe2 : Function.Periodic.qParam N τ ^ A ≠ 0 :=
     pow_ne_zero _ (Function.Periodic.qParam_ne_zero _)
   have hsplit := tsum_power_series_by_residue hl (h.summable_norm_q_param hN σ)
   have hF : X ^ (l * A) * F σ = ∑' n, c n * X ^ n := (h.2 σ).tsum_eq.symm
-  rw [hsplit, pow_mul, hPointNondeg] at hF
+  rw [hsplit, pow_mul, hXPow3] at hF
   rw [← hX]
   calc F σ = (Function.Periodic.qParam N τ ^ A)⁻¹ *
         (Function.Periodic.qParam N τ ^ A * F σ) := by
-        rw [inv_mul_cancel_left₀ hqPos2]
+        rw [inv_mul_cancel_left₀ hQPowNe2]
     _ = _ := by
         rw [hF, Finset.mul_sum]
         refine Finset.sum_congr rfl fun r _ => ?_

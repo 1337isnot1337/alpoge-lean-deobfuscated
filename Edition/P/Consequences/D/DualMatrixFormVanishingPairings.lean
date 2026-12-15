@@ -58,10 +58,9 @@ def IsDualWeightTwoMatrixForm (G : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → �
     ∀ X τ, G X (ModularGroup.S • τ) =
       (τ : ℂ) ^ 2 * (((p : ℂ) ^ 2)⁻¹ * ∑ Y, ZMod.stdAddChar (-traceAdjugatePairing X Y) * G Y τ)
 
-def IsOrthogonalToDualForms (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (liftO hMinpolyEval : ℕ → ℝ) : Prop :=
-  ∀ G g, IsDualWeightTwoMatrixForm G g → HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) =>
-    (orthogonalAndScalarWeight liftO hMinpolyEval ψ measurableSpace2.2 measurableSpace2.1 :
-        ℂ) * g measurableSpace2.1 measurableSpace2.2) 0
+def IsOrthogonalToDualForms (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (firstOrder hMinpolyEval : ℕ → ℝ) : Prop :=
+  ∀ G g, IsDualWeightTwoMatrixForm G g → HasSum (fun pair : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) =>
+    (orthogonalAndScalarWeight firstOrder hMinpolyEval ψ pair.2 pair.1 : ℂ) * g pair.1 pair.2) 0
 
 noncomputable def dualCoeff (lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ) (m : ℕ)
     (X : Matrix (Fin 2) (Fin 2) (ZMod p)) : ℂ :=
@@ -82,8 +81,8 @@ noncomputable def twistedFrickeOrbitSum
     (τ : ℍ) : ℂ :=
   ∑ h : GL (Fin 2) (ZMod p), if Y = Y₀ * (h : Matrix (Fin 2) (Fin 2) (ZMod p)) then
     ZMod.stdAddChar (k * (h : Matrix (Fin 2) (Fin 2) (ZMod p)).det) *
-      MvPolynomial.aeval (fun lift2 : Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0} =>
-        frickeFunction lift2.1 p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate.mulVec lift2.2.1) τ) f
+      MvPolynomial.aeval (fun idx : Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0} =>
+        frickeFunction idx.1 p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate.mulVec idx.2.1) τ) f
   else 0
 
 noncomputable def fourierFrickeOrbitSum

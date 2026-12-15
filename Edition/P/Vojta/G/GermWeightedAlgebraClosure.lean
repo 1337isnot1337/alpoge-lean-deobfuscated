@@ -131,14 +131,14 @@ private theorem exists_free_coordinates {K μ : Type} [Field K] {s : ℕ} (A : �
   have hP0 : P ∅ := fun t => ⟨0, fun m => by simp, by simp⟩
   obtain ⟨Frame2, hF, hmax⟩ := Finset.exists_max_image (Finset.univ.filter P) Finset.card
     ⟨∅, Finset.mem_filter.2 ⟨Finset.mem_univ _, hP0⟩⟩
-  have hPAux2 : P Frame2 := (Finset.mem_filter.1 hF).2
-  refine ⟨Frame2, hPAux2, fun x hx h0 => ?_⟩
+  have hPFrame : P Frame2 := (Finset.mem_filter.1 hF).2
+  refine ⟨Frame2, hPFrame, fun x hx h0 => ?_⟩
   by_contra hNonzero
   obtain ⟨i, hi⟩ : ∃ i, x i ≠ 0 := Function.ne_iff.1 hNonzero
-  have haiAux : i ∉ Frame2 := fun h => hi (h0 i h)
+  have hINotMem : i ∉ Frame2 := fun h => hi (h0 i h)
   have hPi : P (insert i Frame2) := by
     intro t
-    obtain ⟨w, hw, hSpanAll⟩ := hPAux2 t
+    obtain ⟨w, hw, hSpanAll⟩ := hPFrame t
     refine ⟨w + ((t i - w i) / x i) • x, fun m => ?_, fun f hf => ?_⟩
     · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add, Finset.sum_add_distrib, hw m, zero_add]
       simp_rw [mul_left_comm (A m _)]
@@ -149,7 +149,7 @@ private theorem exists_free_coordinates {K μ : Type} [Field K] {s : ℕ} (A : �
         ring
       · simp [hSpanAll f hf, h0 f hf]
   have := hmax (insert i Frame2) (Finset.mem_filter.2 ⟨Finset.mem_univ _, hPi⟩)
-  rw [Finset.card_insert_of_notMem haiAux] at this
+  rw [Finset.card_insert_of_notMem hINotMem] at this
   omega
 
 private theorem derivation_sum_smul_apply2 {K ι : Type} [Field K] [CharZero K] (s : Finset ι) (c : ι → K)
@@ -191,9 +191,9 @@ variable {𝒢}
 private theorem locallyRealizable_lower {a X L L' : ℕ} (h : 𝒢.Admissible4 a X L 2) (hL : L ≤ L') (hL' : L' + 1 ≤ L + endpointCutWeight a 2) :
     𝒢.Admissible4 a X L' 0 := by
   obtain ⟨hs, haLe7, hX, hH⟩ := h
-  have hAtomCount2 := size_mono2 (show L' + endpointCutWeight a 0 ≤ L + endpointCutWeight a 2 by simpa [endpointCutWeight] using hL')
-  exact ⟨hs, haLe7.trans hL, hX, fun H hHNonneg hOff2 =>
-    hH H hHNonneg ⟨hOff2.1.trans hAtomCount2, hOff2.2.trans (Nat.pow_le_pow_right (by omega) hAtomCount2)⟩⟩
+  have hCutBound := size_mono2 (show L' + endpointCutWeight a 0 ≤ L + endpointCutWeight a 2 by simpa [endpointCutWeight] using hL')
+  exact ⟨hs, haLe7.trans hL, hX, fun H hHNonneg hHeightBound =>
+    hH H hHNonneg ⟨hHeightBound.1.trans hCutBound, hHeightBound.2.trans (Nat.pow_le_pow_right (by omega) hCutBound)⟩⟩
 
 variable [CharZero F]
 
@@ -212,14 +212,14 @@ private theorem weighted_aeval (hR : GermBasicProperties) {a X L : ℕ} (hs : �
   have hN : (a + 2) * (a + 2) ≤ size (L + a + 4) := by
     refine hsq.trans ((Nat.pow_le_pow_right two_pos (by omega : 2 * a + 4 ≤ L + a + 4)).trans ?_)
     exact Nat.pow_le_pow_right two_pos Nat.lt_two_pow_self.le
-  have hUpper : Small2 X (size (L + a + 4)) P := by
+  have hWithinBound : Small2 X (size (L + a + 4)) P := by
     refine ⟨hIndexWeightEq.trans ((Nat.le_mul_self _).trans hN), hCoeffLe16.trans ?_⟩
     calc (a + 2) ^ (a + 2) ≤ (2 ^ (a + 2)) ^ (a + 2) := Nat.pow_le_pow_left h2 _
       _ = 2 ^ ((a + 2) * (a + 2)) := by rw [← pow_mul]
       _ ≤ 2 ^ size (L + a + 4) := Nat.pow_le_pow_right two_pos hN
       _ ≤ X ^ size (L + a + 4) := Nat.pow_le_pow_left hX _
   have h := (hR F 𝒢 (2 * a + 4) X (L + a + 4)).2.2.2.1 ι y P (by omega) (by omega) hX (hι.trans hsq)
-    (fun l => weighted_mono_level hR hX (by omega) (hy l)) hUpper
+    (fun l => weighted_mono_level hR hX (by omega) (hy l)) hWithinBound
   have he : L + levelShift a = L + a + 4 + endpointCutWeight (2 * a + 4) 1 := by unfold levelShift; ring
   rwa [he]
 
@@ -275,21 +275,21 @@ private theorem rank_map_val_eq (hR : GermBasicProperties) {a X L : ℕ} (hr : �
   classical
   have ⟨hs, haLe7, hX, _⟩ := hr
   have hb := three_mul_levelShift_succ_le a
-  have hAux : ∀ (r : ℕ) (f : Fin r → μ) (e : Fin r → ν), r ≤ card ν →
+  have hSubmatrixRank : ∀ (r : ℕ) (f : Fin r → μ) (e : Fin r → ν), r ≤ card ν →
       ((M.map 𝒢.z.val).submatrix f e).det = 𝒢.z.val (M.submatrix f e).det ∧
         ((M.submatrix f e).det ≠ 0 → 𝒢.z.val (M.submatrix f e).det ≠ 0) := by
-    intro r f e hRVal
+    intro r f e hRLe
     refine ⟨(det_mem_and_det_map_val 𝒢 (M.submatrix f e) fun i j => (hM _ _).1).2, ?_⟩
     refine (weighted_inv hR hr (Nat.le_add_right L (levelShift a)) (by omega)
       (weighted_det hR hs haLe7 hX (by simp; omega) _ fun i j => hM _ _)).1
   obtain ⟨r, f, e, h1, h2⟩ := exists_minor_rank_le M
-  obtain ⟨r', f', e', hFirst, h2'⟩ := exists_minor_rank_le (M.map 𝒢.z.val)
+  obtain ⟨r', f', e', hRankSpec, h2'⟩ := exists_minor_rank_le (M.map 𝒢.z.val)
   have hr1 : r ≤ card ν := (le_rank_of_minor_ne_zero2 M f e h1).trans (rank_le_card_width M)
-  have hrAux5 : r' ≤ card ν := (le_rank_of_minor_ne_zero2 _ f' e' hFirst).trans (rank_le_card_width _)
+  have hRLeCard : r' ≤ card ν := (le_rank_of_minor_ne_zero2 _ f' e' hRankSpec).trans (rank_le_card_width _)
   apply le_antisymm
-  · refine h2'.trans (le_rank_of_minor_ne_zero2 M f' e' fun h0 => hFirst ?_)
-    rw [(hAux r' f' e' hrAux5).1, h0, val_zero2]
-  · exact h2.trans (le_rank_of_minor_ne_zero2 _ f e (by rw [(hAux r f e hr1).1]; exact (hAux r f e hr1).2 h1))
+  · refine h2'.trans (le_rank_of_minor_ne_zero2 M f' e' fun h0 => hRankSpec ?_)
+    rw [(hSubmatrixRank r' f' e' hRLeCard).1, h0, val_zero2]
+  · exact h2.trans (le_rank_of_minor_ne_zero2 _ f e (by rw [(hSubmatrixRank r f e hr1).1]; exact (hSubmatrixRank r f e hr1).2 h1))
 
 private theorem weightedSimplex_det_and_inv (hR : GermBasicProperties) {a X L : ℕ} (hr : 𝒢.Admissible4 a X L 2) {μ : Type} [Fintype μ] [DecidableEq μ]
     (M : Matrix μ μ 𝒢.K) (hμ : card μ ≤ a) (hM : ∀ i j, 𝒢.weightedSimplex X L (M i j)) :
@@ -300,8 +300,8 @@ private theorem weightedSimplex_det_and_inv (hR : GermBasicProperties) {a X L : 
   have h4 := four_le_stepCost a
   have hDetEq16 := weighted_det hR hs haLe7 hX hμ M hM
   have hA : ∀ i j, M i j ∈ 𝒢.z.A := fun i j => (hM i j).1
-  have hMulAux := (det_mem_and_det_map_val 𝒢 M hA).2
-  have hWeighted7 : ∀ i j, 𝒢.weightedSimplex X (L + 3 * levelShift a) (M⁻¹ i j) := by
+  have hLiftData := (det_mem_and_det_map_val 𝒢 M hA).2
+  have hWeighted : ∀ i j, 𝒢.weightedSimplex X (L + 3 * levelShift a) (M⁻¹ i j) := by
     intro i j
     by_cases hd : M.det = 0
     · rw [nonsing_inv_apply_not_isUnit M (by rw [hd]; exact not_isUnit_zero)]
@@ -318,16 +318,16 @@ private theorem weightedSimplex_det_and_inv (hR : GermBasicProperties) {a X L : 
         · exact weighted_mono_level hR hX (by omega) (hM _ _)
       have := weighted_mul hR hs (by omega) hX (weighted_mono_level hR hX (by omega) hi) hadj
       exact weighted_mono_level hR hX (by omega) this
-  refine ⟨weighted_mono_level hR hX (by omega) hDetEq16, fun i j => weighted_mono_level hR hX (by omega) (hWeighted7 i j), ?_⟩
+  refine ⟨weighted_mono_level hR hX (by omega) hDetEq16, fun i j => weighted_mono_level hR hX (by omega) (hWeighted i j), ?_⟩
   by_cases hd : M.det = 0
-  · have hDetAux8 : (M.map 𝒢.z.val).det = 0 := by rw [hMulAux, hd, val_zero2]
+  · have hDetZero : (M.map 𝒢.z.val).det = 0 := by rw [hLiftData, hd, val_zero2]
     rw [nonsing_inv_apply_not_isUnit M (by rw [hd]; exact not_isUnit_zero),
-      nonsing_inv_apply_not_isUnit _ (by rw [hDetAux8]; exact not_isUnit_zero)]
+      nonsing_inv_apply_not_isUnit _ (by rw [hDetZero]; exact not_isUnit_zero)]
     ext i j
     simp [val_zero2]
   · have hu : IsUnit M.det := isUnit_iff_ne_zero.2 hd
-    obtain ⟨M', hM', hvAux5⟩ := lift 𝒢 M hA
-    obtain ⟨N', hN', hV5⟩ := lift 𝒢 M⁻¹ fun i j => (hWeighted7 i j).1
+    obtain ⟨M', hM', hMLift⟩ := lift 𝒢 M hA
+    obtain ⟨N', hN', hNLift⟩ := lift 𝒢 M⁻¹ fun i j => (hWeighted i j).1
     have hinj : Function.Injective (𝒢.z.A.subtype.mapMatrix : Matrix μ μ 𝒢.z.A →+* Matrix μ μ 𝒢.K) :=
       fun x y h => by ext i j; exact congrFun (congrFun h i) j
     have h1 : M' * N' = 1 := hinj (by
@@ -336,7 +336,7 @@ private theorem weightedSimplex_det_and_inv (hR : GermBasicProperties) {a X L : 
       exact mul_nonsing_inv M hu)
     symm
     refine inv_eq_right_inv ?_
-    rw [hvAux5, hV5, show M'.map 𝒢.z.φ * N'.map 𝒢.z.φ = 𝒢.z.φ.mapMatrix (M' * N') by rw [map_mul]; rfl, h1,
+    rw [hMLift, hNLift, show M'.map 𝒢.z.φ * N'.map 𝒢.z.φ = 𝒢.z.φ.mapMatrix (M' * N') by rw [map_mul]; rfl, h1,
       map_one]
 
 private theorem derivation_eq_zero_of_T (hR : GermBasicProperties) (d : Derivation ℚ 𝒢.K 𝒢.K) (h : ∀ i, d (𝒢.T i) = 0) : d = 0 := by
@@ -356,15 +356,15 @@ private theorem coeffs_eq_zero_of_linearIndependent (hR : GermBasicProperties) {
 
 private theorem card_le_of_linearIndependent_derivations (hR : GermBasicProperties) {κ : Type} [Fintype κ] (v : κ → Derivation ℚ 𝒢.K 𝒢.K)
     (hWitness : LinearIndependent 𝒢.K v) : card κ ≤ 𝒢.s := by
-  let RationalPeriodMap : Derivation ℚ 𝒢.K 𝒢.K →ₗ[𝒢.K] (Fin 𝒢.s → 𝒢.K) :=
+  let evalMap : Derivation ℚ 𝒢.K 𝒢.K →ₗ[𝒢.K] (Fin 𝒢.s → 𝒢.K) :=
     { toFun := fun d i => d (𝒢.T i), map_add' := fun d e => by ext i; simp
       map_smul' := fun c d => by ext i; simp }
-  have hL : LinearIndependent 𝒢.K (RationalPeriodMap ∘ v) := by
+  have hL : LinearIndependent 𝒢.K (evalMap ∘ v) := by
     rw [Fintype.linearIndependent_iff]
     intro c hc
     have h := coeffs_eq_zero_of_linearIndependent hR v hWitness c fun i => by
       have := congrFun hc i
-      simpa [RationalPeriodMap, Finset.sum_apply] using this
+      simpa [evalMap, Finset.sum_apply] using this
     exact fun b => congrFun h b
   simpa using hL.fintype_card_le_finrank
 
@@ -392,7 +392,7 @@ private theorem exists_weighted_solution (hR : GermBasicProperties) {a X L L₁ 
         rintro ⟨k, rfl⟩
         exact hj (by simp)
       simp [c, Function.extend_apply' _ _ _ hj']
-  have hAction4 : ∀ k, ∑ j, A (f k) j * c j = b (f k) := fun k => by
+  have hRowEq : ∀ k, ∑ j, A (f k) j * c j = b (f k) := fun k => by
     have hmul : M.mulVec c0 = b ∘ f := by
       rw [Matrix.mulVec_smul, Matrix.mulVec_cramer, inv_smul_smul₀ hDetEq16]
     have hk := congrFun hmul k
@@ -416,13 +416,13 @@ private theorem exists_weighted_solution (hR : GermBasicProperties) {a X L L₁ 
     · rw [show c j = 0 by simp [c, Function.extend_apply' _ _ _ hj]]
       exact weighted_mono_level hR hX (by omega) (weightedSimplex_zero hR hs (haLe7.trans hL) hX)
   · obtain ⟨l, hl⟩ := (Submodule.mem_span_range_iff_exists_fun 𝒢.K).mp (hSpanEq28 m)
-    have hLin2 : ∀ w : ι → 𝒢.K, ∑ j, A m j * w j = ∑ k, l k * ∑ j, A (f k) j * w j := fun w => by
+    have hRowComb : ∀ w : ι → 𝒢.K, ∑ j, A m j * w j = ∑ k, l k * ∑ j, A (f k) j * w j := fun w => by
       rw [← hl]
       simp only [Finset.sum_apply, Pi.smul_apply, Function.comp_apply, smul_eq_mul, Finset.sum_mul,
         Finset.mul_sum, mul_assoc]
       exact Finset.sum_comm
-    rw [hLin2, ← hc', hLin2]
-    simp only [hAction4, hc']
+    rw [hRowComb, ← hc', hRowComb]
+    simp only [hRowEq, hc']
 
 private theorem exists_boundary_extension (hR : GermBasicProperties) {a X L : ℕ} (hr : 𝒢.Admissible4 a X L 2) {κ : Type} [Fintype κ]
     (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (hFamily32 : 𝒢.GridBoundary X L v) (μ : Type) (A : μ → Fin 𝒢.s → 𝒢.K)
@@ -440,14 +440,14 @@ private theorem exists_boundary_extension (hR : GermBasicProperties) {a X L : �
     have h0 : 𝒢.weightedSimplex X (L + levelShift a) 0 := weightedSimplex_zero hR hs haLe7 hX
     have h1 : 𝒢.weightedSimplex X (L + levelShift a) 1 := weighted_one hR hs haLe7 hX
     obtain ⟨x, hx, hxF⟩ := hsurj (fun i => if i = (f : Fin 𝒢.s) then 1 else 0)
-    obtain ⟨c, hc, hcEq5⟩ := exists_weighted_solution hR hr (L₁ := L + levelShift a) (by omega) (by omega) (μ := μ ⊕ Frame2)
+    obtain ⟨c, hc, hcProp⟩ := exists_weighted_solution hR hr (L₁ := L + levelShift a) (by omega) (by omega) (μ := μ ⊕ Frame2)
       (ι := Fin 𝒢.s) (by simpa using hs)
       (Sum.elim A fun f' i => if i = (f' : Fin 𝒢.s) then 1 else 0)
       (Sum.elim 0 fun f' => if f' = f then 1 else 0)
       (by rintro (m | f') j; exacts [weighted_mono_level hR hX (by omega) (hA m j), by simp only [Sum.elim_inr]; split_ifs <;> assumption])
       (by rintro (m | f'); exacts [h0, by simp only [Sum.elim_inr]; split_ifs <;> assumption])
       ⟨x, by rintro (m | f'); exacts [by simpa using hx m, by simp [hxF _ f'.2]]⟩
-    exact ⟨c, hc, fun m => by simpa using hcEq5 (.inl m), fun f' => by simpa using hcEq5 (.inr f')⟩
+    exact ⟨c, hc, fun m => by simpa using hcProp (.inl m), fun f' => by simpa using hcProp (.inr f')⟩
   choose w hwAlg hDeriv31 hSpanAll using hw
   let U : Frame2 → Derivation ℚ 𝒢.K 𝒢.K := fun f => ∑ j, w f j • 𝒢.D j
   have hUT : ∀ f i, U f (𝒢.T i) = w f i := fun f => sum_smul_D_apply_T (w f)
@@ -462,42 +462,42 @@ private theorem exists_boundary_extension (hR : GermBasicProperties) {a X L : �
         simp_rw [mul_left_comm (A m _)]
         rw [← Finset.mul_sum, hd m, mul_zero] }
   let t₀ : Set (Derivation ℚ 𝒢.K 𝒢.K) := Set.range v ∪ Set.range U
-  have hSubsetQ : t₀ ⊆ Q := by
+  have hT0Sub : t₀ ⊆ Q := by
     rintro d (⟨b, rfl⟩ | ⟨f, rfl⟩)
     · exact fun m => hKernel13 m b
     · exact fun m => by simp only [hUT]; exact hDeriv31 f m
-  have hSizeAll4 : ∀ d ∈ t₀, ∀ i, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (d (𝒢.T i)) := by
+  have hT0Weighted : ∀ d ∈ t₀, ∀ i, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (d (𝒢.T i)) := by
     rintro d (⟨b, rfl⟩ | ⟨f, rfl⟩) i
     · exact weighted_mono_level hR hX (by omega) (hFamily32.2 b i)
     · rw [hUT]
       exact weighted_mono_level hR hX (by omega) (hwAlg f i)
-  have hInjective16 : Function.Injective v := hFamily32.1.injective
-  obtain ⟨B, hBt, hsB, hSumLe2, hB⟩ := exists_linearIndepOn_id_extension
-    ((linearIndepOn_id_range_iff hInjective16).2 hFamily32.1) (Set.subset_union_left : Set.range v ⊆ t₀)
+  have hVInj : Function.Injective v := hFamily32.1.injective
+  obtain ⟨B, hBt, hsB, hLinIndep2, hB⟩ := exists_linearIndepOn_id_extension
+    ((linearIndepOn_id_range_iff hVInj).2 hFamily32.1) (Set.subset_union_left : Set.range v ⊆ t₀)
   have hfin : (B \ Set.range v).Finite :=
     ((Set.finite_range v).union (Set.finite_range U)).subset (Set.sdiff_subset.trans hBt)
   let e := hfin.toFinset.equivFin.symm
   let u : Fin hfin.toFinset.card → Derivation ℚ 𝒢.K 𝒢.K := fun k => (e k : Derivation ℚ 𝒢.K 𝒢.K)
   have hu : ∀ k, u k ∈ B \ Set.range v := fun k => hfin.mem_toFinset.1 (e k).2
-  have hInjU : Function.Injective u := fun k l h => e.injective (Subtype.ext h)
+  have hUInj : Function.Injective u := fun k l h => e.injective (Subtype.ext h)
   have hrange : Set.range (Sum.elim v u) = B := by
     rw [Set.Sum.elim_range]
     have : Set.range u = B \ Set.range v := by
       ext d
       exact ⟨fun ⟨k, hk⟩ => hk ▸ hu k, fun hd => ⟨e.symm ⟨d, hfin.mem_toFinset.2 hd⟩, by simp [u]⟩⟩
     rw [this, Set.union_sdiff_cancel hsB]
-  have hInjective : Function.Injective (Sum.elim v u) :=
-    hInjective16.sumElim hInjU (fun b k h => (hu k).2 ⟨b, h⟩)
+  have hElimInj : Function.Injective (Sum.elim v u) :=
+    hVInj.sumElim hUInj (fun b k h => (hu k).2 ⟨b, h⟩)
   have hli : LinearIndependent 𝒢.K (Sum.elim v u) :=
-    (linearIndepOn_id_range_iff hInjective).1 (by rw [hrange]; exact hB)
+    (linearIndepOn_id_range_iff hElimInj).1 (by rw [hrange]; exact hB)
   have hSpanEq28 : Submodule.span 𝒢.K (Set.range (Sum.elim v u)) = Submodule.span 𝒢.K t₀ := by
     rw [hrange]
-    exact le_antisymm (Submodule.span_mono hBt) (Submodule.span_le.2 hSumLe2)
+    exact le_antisymm (Submodule.span_mono hBt) (Submodule.span_le.2 hLinIndep2)
   have hmem : ∀ b, Sum.elim v u b ∈ t₀ := fun b => hBt (hrange.subset (Set.mem_range_self b))
-  refine ⟨_, u, ⟨hli, fun b i => hSizeAll4 _ (hmem b) i⟩, fun d => ?_⟩
+  refine ⟨_, u, ⟨hli, fun b i => hT0Weighted _ (hmem b) i⟩, fun d => ?_⟩
   rw [hSpanEq28]
-  refine ⟨fun hd => Submodule.span_le.2 hSubsetQ hd, fun hd => ?_⟩
-  · have hExp : d = ∑ f : Frame2, d (𝒢.T f) • U f := by
+  refine ⟨fun hd => Submodule.span_le.2 hT0Sub hd, fun hd => ?_⟩
+  · have hDExpand : d = ∑ f : Frame2, d (𝒢.T f) • U f := by
       rw [← sub_eq_zero]
       have hy := hinj (fun i => (d - ∑ f : Frame2, d (𝒢.T f) • U f) (𝒢.T i)) (fun m => ?_) (fun f hf => ?_)
       · exact derivation_eq_zero_of_T hR _ fun i => congrFun hy i
@@ -509,7 +509,7 @@ private theorem exists_boundary_extension (hR : GermBasicProperties) {a X L : �
       · have h := fun f' : Frame2 => hSpanAll f' ⟨f, hf⟩
         simp only at h
         simp [hUT, h]
-    rw [hExp]
+    rw [hDExpand]
     exact Submodule.sum_mem _ fun f _ => Submodule.smul_mem _ _ (Submodule.subset_span (Or.inr ⟨f, rfl⟩))
 
 end Germ

@@ -13,8 +13,8 @@ import Q.AdditionalResults.T.TeichmullerScalingAndFilteredWitt
 section
 
 noncomputable section
-namespace ArithmeticCore.V.WittConstruction
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.AuxiliaryTower
+namespace ArithmeticCore.V.Lifts3
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Finite2
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement2)
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex QuantitativeInputs)
 
@@ -47,7 +47,7 @@ def HomogeneousClearing : Prop := ∀ (p : ℕ) [Fact p.Prime] (K ζ : Type) [Fi
 
 def ClearingFromInputs : Prop := QuantitativeInputs → HomogeneousClearing
 
-end ArithmeticCore.V.WittConstruction
+end ArithmeticCore.V.Lifts3
 
 end
 
@@ -56,7 +56,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.V.WittConstruction.TruncCongr
+namespace ArithmeticCore.V.Lifts3.TruncCongr
 open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
 
@@ -254,7 +254,7 @@ theorem ev_monomial_mem_filtration {ι S : Type} {n : ℕ} [CommRing S] [Algebra
 
 end taylor
 
-end ArithmeticCore.V.WittConstruction.TruncCongr
+end ArithmeticCore.V.Lifts3.TruncCongr
 
 end
 
@@ -263,7 +263,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.V.WittConstruction
+namespace ArithmeticCore.V.Lifts3
 namespace WittHenselLemma
 
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement2)
@@ -385,15 +385,15 @@ theorem hensel_iterate_spec [CharP A p] (g : Polynomial (WittVector p A)) {n : �
 theorem hensel_iterate_congruent [CharP A p] (g : Polynomial (WittVector p A)) {n : ℕ} (hn : 0 < n)
     {θ : WittVector p A}
     (h0 : WittCoeffAgreement2 n (g.eval θ) 0) (hu : IsUnit (((Polynomial.derivative g).eval θ).coeff 0)) {k l : ℕ}
-    (hCeil : k ≤ l) : WittCoeffAgreement2 (n + k) (ultrafilterProd g n θ l) (ultrafilterProd g n θ k) := by
-  induction l, hCeil using Nat.le_induction with
+    (hkLe30 : k ≤ l) : WittCoeffAgreement2 (n + k) (ultrafilterProd g n θ l) (ultrafilterProd g n θ k) := by
+  induction l, hkLe30 using Nat.le_induction with
   | base => exact fun _ _ => rfl
-  | succ l hCeil ih =>
+  | succ l hkLe30 ih =>
     have s := (henselStep_spec g (j := n + l) (by omega) (hensel_iterate_spec g hn h0 hu l).1
       ((hensel_iterate_spec g hn h0 hu l).2.2 ▸ hu)).2
     exact fun i hi => (s i (by omega)).trans (ih i hi)
 
-theorem wittHensel_holds : ArithmeticCore.V.WittConstruction.WittHenselLemma := by
+theorem wittHensel_holds : ArithmeticCore.V.Lifts3.WittHenselLemma := by
   intro p _ A _ _ n g θ hn h0 hu
   refine ⟨WittVector.mk p fun i => (ultrafilterProd g n θ (i + 1)).coeff i, ?_, fun i hi => ?_⟩
   · have hθ : ∀ m, WittCoeffAgreement2 (m + 1) (WittVector.mk p fun i => (ultrafilterProd g n θ (i + 1)).coeff i)
@@ -405,7 +405,7 @@ theorem wittHensel_holds : ArithmeticCore.V.WittConstruction.WittHenselLemma := 
   · exact (hensel_iterate_spec g hn h0 hu (i + 1)).2.1 i hi
 
 end WittHenselLemma
-end ArithmeticCore.V.WittConstruction
+end ArithmeticCore.V.Lifts3
 
 end
 
@@ -414,7 +414,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.V.WittConstruction
+namespace ArithmeticCore.V.Lifts3
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex QuantitativeInputs HomogenizationProperty)
 
@@ -492,7 +492,7 @@ theorem clearing_of_quantitative_inputs : ClearingFromInputs := by
   rw [e1, e2, hCoeffZero] at h1
   exact h1
 
-end ArithmeticCore.V.WittConstruction
+end ArithmeticCore.V.Lifts3
 
 end
 

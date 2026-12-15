@@ -73,11 +73,11 @@ end Helpers
 
 variable {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L]
 
-theorem fricke_approx_matrix_eq_up_to_sign (hWBound : frickeIntegralExpansion)
-    (hHoms : matrixAgreementRigidity) {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) {p : ℕ} [Fact p.Prime]
+theorem fricke_approx_matrix_eq_up_to_sign (hFrickeExp : frickeIntegralExpansion)
+    (hRigidity5 : matrixAgreementRigidity) {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) {p : ℕ} [Fact p.Prime]
     (hp : 1000 ≤ p) {ι : L →+* ℂ} {ζ : L} (P : CompatibleTorsionBasis F L W p ι ζ)
     {w : HeightOneSpectrum (𝓞 L)} {v : HeightOneSpectrum (𝓞 F)}
-    (hvSix : projectiveVanishingOrder v (6 * p : F) = 0) (hWitness : 0 < -projectiveVanishingOrder v (jInv2 W)) {Ω : Type} [Field Ω]
+    (hOrdZero3 : projectiveVanishingOrder v (6 * p : F) = 0) (hWitness : 0 < -projectiveVanishingOrder v (jInv2 W)) {Ω : Type} [Field Ω]
     [Algebra L Ω] (ν : AddValuation Ω (WithTop ℝ))
     (hν : ∀ y : L, y ≠ 0 → ν (algebraMap L Ω y) = ((projectiveVanishingOrder w y : ℝ) : WithTop ℝ))
     (κ : cyclotomicIntegers p →+* L) (l : ℝ) :
@@ -90,72 +90,72 @@ theorem fricke_approx_matrix_eq_up_to_sign (hWBound : frickeIntegralExpansion)
   obtain ⟨d, hd⟩ : ∃ d : (Fin 2 → ZMod p) → (Fin 2 → ZMod p) → L, ∀ a b, d a b =
       (frickeScale 0 p : L) * algebraicFrickeValue2 P.e 0 a -
         (frickeScale 0 p : L) * algebraicFrickeValue2 P.e 0 b := ⟨_, fun _ _ => rfl⟩
-  refine ⟨p * l + 1 + ∑ exists_fourth_roots : (Fin 2 → ZMod p) × (Fin 2 → ZMod p), |(projectiveVanishingOrder w (d exists_fourth_roots.1 exists_fourth_roots.2) : ℝ)|,
-    fun x g h hx sizeLogCost mulHeight_le_exp => ?_⟩
+  refine ⟨p * l + 1 + ∑ vecPair : (Fin 2 → ZMod p) × (Fin 2 → ZMod p), |(projectiveVanishingOrder w (d vecPair.1 vecPair.2) : ℝ)|,
+    fun x g h hx hDenomBound hValBound => ?_⟩
   set G := g.1.map ((↑) : ℤ → ZMod p) with hG
   set H := h.1.map ((↑) : ℤ → ZMod p) with hH
-  have hSwap3 : IsUnit G.det := by rw [hG, sl2_reduction_det_eq_one]; exact isUnit_one
-  have hCoeffBound2 : ∀ a, G.mulVec (G⁻¹.mulVec (H.mulVec a)) = H.mulVec a := fun a => by
-    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hSwap3, Matrix.one_mulVec]
-  have hNonneg6 : ∀ a, a ≠ 0 → G⁻¹.mulVec (H.mulVec a) ≠ 0 := fun a ha h0 =>
-    sl2_reduction_mul_vec_ne_zero h ha (by rw [← hCoeffBound2 a, h0, Matrix.mulVec_zero])
-  have hVal2 : ∀ a, a ≠ 0 →
+  have hGDetUnit : IsUnit G.det := by rw [hG, sl2_reduction_det_eq_one]; exact isUnit_one
+  have hGInvCancel : ∀ a, G.mulVec (G⁻¹.mulVec (H.mulVec a)) = H.mulVec a := fun a => by
+    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hGDetUnit, Matrix.one_mulVec]
+  have hImageNe : ∀ a, a ≠ 0 → G⁻¹.mulVec (H.mulVec a) ≠ 0 := fun a ha h0 =>
+    sl2_reduction_mul_vec_ne_zero h ha (by rw [← hGInvCancel a, h0, Matrix.mulVec_zero])
+  have hValueEq : ∀ a, a ≠ 0 →
       algebraicFrickeValue2 P.e 0 a = algebraicFrickeValue2 P.e 0 (G⁻¹.mulVec (H.mulVec a)) := by
     intro a ha
-    have hHLocal : H.mulVec a ≠ 0 := sl2_reduction_mul_vec_ne_zero h ha
-    obtain ⟨β, hBetaMem10, hβ⟩ := hWBound 0 p (H.mulVec a) hHLocal
-    obtain ⟨D₁, hDBound⟩ := mulHeight_le_exp 0 a (fun n => ⟨β n, hBetaMem10 n⟩) ha hβ
-    obtain ⟨D₂, hNondeg3⟩ := sizeLogCost 0 (G⁻¹.mulVec (H.mulVec a)) (fun n => ⟨β n, hBetaMem10 n⟩) (hNonneg6 a ha)
-      (by rw [hCoeffBound2 a]; exact hβ)
-    have hle := le_trans (le_min (hDBound (max D₁ D₂) (le_max_left _ _))
-      (hNondeg3 (max D₁ D₂) (le_max_right _ _))) (ν.map_sub _ _)
+    have hHaNe : H.mulVec a ≠ 0 := sl2_reduction_mul_vec_ne_zero h ha
+    obtain ⟨β, hBetaMem, hβ⟩ := hFrickeExp 0 p (H.mulVec a) hHaNe
+    obtain ⟨D₁, hDenomA⟩ := hValBound 0 a (fun n => ⟨β n, hBetaMem n⟩) ha hβ
+    obtain ⟨D₂, hDenomImage⟩ := hDenomBound 0 (G⁻¹.mulVec (H.mulVec a)) (fun n => ⟨β n, hBetaMem n⟩) (hImageNe a ha)
+      (by rw [hGInvCancel a]; exact hβ)
+    have hle := le_trans (le_min (hDenomA (max D₁ D₂) (le_max_left _ _))
+      (hDenomImage (max D₁ D₂) (le_max_right _ _))) (ν.map_sub _ _)
     rw [sub_sub_sub_cancel_right, ← sub_mul, ← map_sub, ← hd] at hle
     by_contra hNonzero
-    have hdNonneg : d a (G⁻¹.mulVec (H.mulVec a)) ≠ 0 := by
+    have hDistNe : d a (G⁻¹.mulVec (H.mulVec a)) ≠ 0 := by
       intro h0
       apply hNonzero
       have hm : (frickeScale 0 p : L) ≠ 0 :=
         Nat.cast_ne_zero.2 (pow_ne_zero _ (mul_ne_zero (by norm_num) hp0))
       rw [hd] at h0
       exact mul_left_cancel₀ hm (sub_eq_zero.1 h0)
-    rw [ν.map_mul, ν.map_pow, hν _ hdNonneg, hx, ← WithTop.coe_nsmul, ← WithTop.coe_add,
+    rw [ν.map_mul, ν.map_pow, hν _ hDistNe, hx, ← WithTop.coe_nsmul, ← WithTop.coe_add,
       WithTop.coe_le_coe, nsmul_eq_mul] at hle
     have hs := Finset.single_le_sum
-      (f := fun exists_fourth_roots : (Fin 2 → ZMod p) × (Fin 2 → ZMod p) => |(projectiveVanishingOrder w (d exists_fourth_roots.1 exists_fourth_roots.2) : ℝ)|)
+      (f := fun vecPair : (Fin 2 → ZMod p) × (Fin 2 → ZMod p) => |(projectiveVanishingOrder w (d vecPair.1 vecPair.2) : ℝ)|)
       (fun _ _ => abs_nonneg _) (Finset.mem_univ (a, G⁻¹.mulVec (H.mulVec a)))
     have habs := le_abs_self (projectiveVanishingOrder w (d a (G⁻¹.mulVec (H.mulVec a))) : ℝ)
     simp only at hs
     linarith
-  obtain ⟨hc₄, hC6⟩ := c4_c6_ne_zero_of_j_pole hΔ hWitness
-  have hSign : ∀ a, a ≠ 0 →
+  obtain ⟨hc₄, hcSix⟩ := c4_c6_ne_zero_of_j_pole hΔ hWitness
+  have hImageSign : ∀ a, a ≠ 0 →
       G⁻¹.mulVec (H.mulVec a) = a ∨ G⁻¹.mulVec (H.mulVec a) = -a := by
     intro a ha
-    have heq := hVal2 a ha
+    have heq := hValueEq a ha
     simp only [algebraicFrickeValue2] at heq
     have hDeltaMapNe : algebraMap F L W.Δ ≠ 0 := (map_ne_zero _).2 hΔ
     have hcc : algebraMap F L W.c₄ * algebraMap F L W.c₆ ≠ 0 :=
-      mul_ne_zero ((map_ne_zero _).2 hc₄) ((map_ne_zero _).2 hC6)
+      mul_ne_zero ((map_ne_zero _).2 hc₄) ((map_ne_zero _).2 hcSix)
     have hx0 := add_right_cancel (mul_left_cancel₀ hcc ((div_left_inj' hDeltaMapNe).1 heq))
     have hNonzero : ∀ c, c ≠ 0 → P.e c ≠ 0 := fun c hc h0 =>
-      hc (P.embed_injective2 (h0.trans (map_zero P.e).symm))
-    rcases eq_or_eq_neg_of_x_rep_eq (hNonzero a ha) (hNonzero _ (hNonneg6 a ha)) hx0 with h1 | h1
-    · exact Or.inl (P.embed_injective2 h1).symm
+      hc (P.hInjective45 (h0.trans (map_zero P.e).symm))
+    rcases eq_or_eq_neg_of_x_rep_eq (hNonzero a ha) (hNonzero _ (hImageNe a ha)) hx0 with h1 | h1
+    · exact Or.inl (P.hInjective45 h1).symm
     · rw [← map_neg] at h1
-      have h2 := P.embed_injective2 h1
+      have h2 := P.hInjective45 h1
       exact Or.inr (neg_eq_iff_eq_neg.2 h2).symm
-  have hPoint4 : ∀ a, ∃ U ∈ ({1, -1} : Finset (Matrix (Fin 2) (Fin 2) (ZMod p))),
+  have hExistsSign : ∀ a, ∃ U ∈ ({1, -1} : Finset (Matrix (Fin 2) (Fin 2) (ZMod p))),
       H.mulVec a = U.mulVec (G.mulVec a) := by
     intro a
     by_cases ha : a = 0
     · exact ⟨1, by simp, by simp [ha]⟩
-    rcases hSign a ha with hb | hb
-    · exact ⟨1, by simp, (hCoeffBound2 a).symm.trans (by rw [hb, Matrix.one_mulVec])⟩
-    · exact ⟨-1, by simp, (hCoeffBound2 a).symm.trans
+    rcases hImageSign a ha with hb | hb
+    · exact ⟨1, by simp, (hGInvCancel a).symm.trans (by rw [hb, Matrix.one_mulVec])⟩
+    · exact ⟨-1, by simp, (hGInvCancel a).symm.trans
         (by rw [hb, Matrix.mulVec_neg, Matrix.neg_mulVec, Matrix.one_mulVec])⟩
-  obtain ⟨U, hU, hEntropyBound⟩ := hHoms p _ H G (by omega) (Finset.card_le_two.trans (by norm_num)) hPoint4
+  obtain ⟨U, hU, hUSpec⟩ := hRigidity5 p _ H G (by omega) (Finset.card_le_two.trans (by norm_num)) hExistsSign
   rcases Finset.mem_insert.1 hU with rfl | hU
-  · exact ⟨1, Or.inl rfl, by rw [hEntropyBound, one_mul, one_smul]⟩
-  · rw [Finset.mem_singleton.1 hU] at hEntropyBound
-    exact ⟨-1, Or.inr rfl, by rw [hEntropyBound, neg_one_mul, neg_one_smul]⟩
+  · exact ⟨1, Or.inl rfl, by rw [hUSpec, one_mul, one_smul]⟩
+  · rw [Finset.mem_singleton.1 hU] at hUSpec
+    exact ⟨-1, Or.inr rfl, by rw [hUSpec, neg_one_mul, neg_one_smul]⟩
 
 end ArithmeticResults

@@ -68,7 +68,7 @@ theorem derivation_dependent_coord {R M : Type} [CommRing R] [Algebra R K] [AddC
       ∑ l, aeval (Sum.elim y A.x) (implicitDerivativePoly A j l) • D (A.x (.inl l)) := by
   set z := Sum.elim y A.x
   set J : Matrix (Fin A.s) (Fin A.s) K := (aeval z).toRingHom.mapMatrix (jacobianMatrix7 A)
-  have hAction4 : ∀ i, ∑ j', J i j' • D (A.x (.inr j')) =
+  have hJacobian : ∀ i, ∑ j', J i j' • D (A.x (.inr j')) =
       -∑ l, aeval z (pderiv (.inr (.inl l)) (A.ρ i)) • D (A.x (.inl l)) := by
     intro i
     have h := derivation_aeval_eq_sum_pderiv7 D z (A.ρ i)
@@ -76,7 +76,7 @@ theorem derivation_dependent_coord {R M : Type} [CommRing R] [Algebra R K] [AddC
     simp only [Finset.univ_eq_empty, Finset.sum_empty, zero_add] at h
     rw [eq_neg_iff_add_eq_zero, add_comm]
     simpa [J, z, jacobianMatrix7] using h.symm
-  have hDetAux4 : aeval z A.inv * J.det = 1 := by
+  have hInvDet : aeval z A.inv * J.det = 1 := by
     have h := A.unit
     rw [map_mul] at h
     rw [← h, show J.det = aeval z (jacobianMatrix7 A).det from
@@ -87,17 +87,17 @@ theorem derivation_dependent_coord {R M : Type} [CommRing R] [Algebra R K] [AddC
     rw [show J.adjugate = (aeval z).toRingHom.mapMatrix (jacobianMatrix7 A).adjugate from
       (RingHom.map_adjugate _ _).symm]
     rfl
-  have hCramer2 : J.det • D (A.x (.inr j)) = ∑ i, J.adjugate j i •
+  have hCramer : J.det • D (A.x (.inr j)) = ∑ i, J.adjugate j i •
       -∑ l, aeval z (pderiv (.inr (.inl l)) (A.ρ i)) • D (A.x (.inl l)) := by
-    simp_rw [← hAction4, Finset.smul_sum, smul_smul]
+    simp_rw [← hJacobian, Finset.smul_sum, smul_smul]
     rw [Finset.sum_comm]
     simp_rw [← Finset.sum_smul, ← Matrix.mul_apply, Matrix.adjugate_mul, Matrix.smul_apply,
       Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero, ite_smul, zero_smul]
     simp
   calc D (A.x (.inr j)) = aeval z A.inv • (J.det • D (A.x (.inr j))) := by
-        rw [smul_smul, hDetAux4, one_smul]
+        rw [smul_smul, hInvDet, one_smul]
     _ = _ := by
-        rw [hCramer2]
+        rw [hCramer]
         simp only [implicitDerivativePoly, map_neg, map_mul, map_sum, hadj, Finset.smul_sum, smul_neg,
           Finset.sum_neg_distrib, smul_smul, neg_smul, Finset.mul_sum, Finset.sum_smul]
         rw [Finset.sum_comm]
@@ -152,7 +152,7 @@ private theorem relative_differential_eq_zero (A : JacobianChart y n) (w : K) :
     · rw [derivation_dependent_coord _ A j]
       exact Finset.sum_eq_zero fun l _ => by rw [hu l, smul_zero]
 
-private theorem isTranscendenceBasis_inl (A : JacobianChart y n) (hStepError : HasTrdeg2 k K n) :
+private theorem isTranscendenceBasis_inl (A : JacobianChart y n) (hBasis36 : HasTrdeg2 k K n) :
     IsTranscendenceBasis k fun l => A.x (.inl l) := by
   classical
   set u : Fin n → K := fun l => A.x (.inl l)
@@ -182,7 +182,7 @@ private theorem isTranscendenceBasis_inl (A : JacobianChart y n) (hStepError : H
   have : Algebra.IsSeparable L K := Algebra.FormallyUnramified.isSeparable L K
   have : Algebra.IsAlgebraic (Algebra.adjoin k (Set.range u)) K :=
     Algebra.IsAlgebraic.trans (Algebra.adjoin k (Set.range u)) L K
-  obtain ⟨s, hs⟩ := hStepError
+  obtain ⟨s, hs⟩ := hBasis36
   exact Algebra.IsAlgebraic.isTranscendenceBasis_of_le_trdeg_of_finite k u
     hs.cardinalMk_eq_trdeg.le
 
@@ -382,7 +382,7 @@ private theorem chartQuotientToAdjoin_surjective : Function.Surjective (chartQuo
     obtain ⟨d, hd⟩ := hb
     exact ⟨c * d, by rw [map_mul, hc, hd]⟩
 
-private theorem chart_kernel_under_eq_bot (hStepError : HasTrdeg2 k K n) :
+private theorem chart_kernel_under_eq_bot (hBasis36 : HasTrdeg2 k K n) :
     (RingHom.ker (chartQuotientToAdjoin k A)).under (MvPolynomial (Fin n) k) = ⊥ := by
   rw [eq_bot_iff]
   intro r hr
@@ -391,9 +391,9 @@ private theorem chart_kernel_under_eq_bot (hStepError : HasTrdeg2 k K n) :
   have h2 : aeval (fun l => A.x (.inl l)) r = 0 := by
     rw [← chartQuotientEval_algebraMap]
     exact congrArg Subtype.val h1
-  exact (isTranscendenceBasis_inl A hStepError).1 (h2.trans (map_zero _).symm)
+  exact (isTranscendenceBasis_inl A hBasis36).1 (h2.trans (map_zero _).symm)
 
-theorem isRegularLocalRing_chart_atPrime (hStepError : HasTrdeg2 k K n)
+theorem isRegularLocalRing_chart_atPrime (hBasis36 : HasTrdeg2 k K n)
     (q : PrimeSpectrum (Algebra.adjoin k (Set.range A.x))) :
     IsRegularLocalRing (Localization.AtPrime q.asIdeal) := by
   set R := MvPolynomial (Fin n) k
@@ -410,28 +410,28 @@ theorem isRegularLocalRing_chart_atPrime (hStepError : HasTrdeg2 k K n)
     intro c hc
     obtain ⟨⟨t, ht⟩, htc⟩ := (IsLocalization.map_eq_zero_iff q'.primeCompl D c).mp hc
     have h1 : φ t * φ c = 0 := by rw [← map_mul, htc, map_zero]
-    have hPos12 : φ t ≠ 0 := fun h => ht (by
+    have hPhiTNe : φ t ≠ 0 := fun h => ht (by
       change φ t ∈ q.asIdeal
       rw [h]
       exact q.asIdeal.zero_mem)
-    exact (mul_eq_zero.mp h1).resolve_left hPos12
-  have hUnderEq : (RingHom.ker (algebraMap (ChartQuotient k A) D)).under R =
+    exact (mul_eq_zero.mp h1).resolve_left hPhiTNe
+  have hKerUnder : (RingHom.ker (algebraMap (ChartQuotient k A) D)).under R =
       (RingHom.ker φ).under R := by
-    rw [chart_kernel_under_eq_bot k A hStepError]
-    exact le_bot_iff.mp ((Ideal.comap_mono hle).trans (chart_kernel_under_eq_bot k A hStepError).le)
-  have hKer := Algebra.QuasiFinite.eq_of_le_of_under_eq (R := R) _ _ hle hUnderEq
+    rw [chart_kernel_under_eq_bot k A hBasis36]
+    exact le_bot_iff.mp ((Ideal.comap_mono hle).trans (chart_kernel_under_eq_bot k A hBasis36).le)
+  have hEqKer := Algebra.QuasiFinite.eq_of_le_of_under_eq (R := R) _ _ hle hKerUnder
   let e := RingHom.quotientKerEquivOfSurjective (chartQuotientToAdjoin_surjective k A)
-  let hStepAux5 : ChartQuotient k A ⧸ RingHom.ker φ →+* D :=
+  let quotLift : ChartQuotient k A ⧸ RingHom.ker φ →+* D :=
     Ideal.Quotient.lift _ (algebraMap (ChartQuotient k A) D) fun c hc => by
-      rw [← hKer] at hc
+      rw [← hEqKer] at hc
       exact hc
-  let g : Algebra.adjoin k (Set.range A.x) →+* D := hStepAux5.comp e.symm.toRingHom
+  let g : Algebra.adjoin k (Set.range A.x) →+* D := quotLift.comp e.symm.toRingHom
   have hg : ∀ c, g (φ c) = algebraMap (ChartQuotient k A) D c := by
     intro c
     have : e.symm (φ c) = Ideal.Quotient.mk _ c := by
       rw [RingEquiv.symm_apply_eq]
       rfl
-    change hStepAux5 (e.symm (φ c)) = _
+    change quotLift (e.symm (φ c)) = _
     rw [this]
     rfl
   let : Algebra (Algebra.adjoin k (Set.range A.x)) D := g.toAlgebra
@@ -448,9 +448,9 @@ theorem isRegularLocalRing_chart_atPrime (hStepError : HasTrdeg2 k K n)
       change d * g (φ t) = g (φ c)
       rw [hg, hg]
       exact hd
-    · intro b1 b2 h
-      obtain ⟨c1, rfl⟩ := chartQuotientToAdjoin_surjective k A b1
-      obtain ⟨c2, rfl⟩ := chartQuotientToAdjoin_surjective k A b2
+    · intro qElem hElem h
+      obtain ⟨c1, rfl⟩ := chartQuotientToAdjoin_surjective k A qElem
+      obtain ⟨c2, rfl⟩ := chartQuotientToAdjoin_surjective k A hElem
       change g (φ c1) = g (φ c2) at h
       rw [hg, hg] at h
       obtain ⟨⟨t, ht⟩, htc⟩ := IsLocalization.exists_of_eq (M := q'.primeCompl) h

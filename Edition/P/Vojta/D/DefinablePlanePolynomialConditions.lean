@@ -68,13 +68,13 @@ theorem definable_irreducible_degree_le (hL : DefinableLogic) (hT : DefinableCom
       (∃ t, eval t (coordinateForm (D π) (ext (D π) v)) ≠ eval 0 (coordinateForm (D π) (ext (D π) v))) ∧
       ∀ t, eval t (coordinateForm (D π) (y π x)) = eval t (coordinateForm (D π) (ext (D π) u)) * eval t (coordinateForm (D π) (ext (D π) v)) := by
     refine hL.forallFunction fun Γ' ρ u hu => ?_
-    refine hL.forallFunction fun Γ'' ρ' v hWitness => ?_
+    refine hL.forallFunction fun Γ'' ρ' v hv2 => ?_
     have hD' := (hD.comp ρ.components2).comp ρ'.components2
     have hu' := definable_coefficient_extension hL hT (hu.pull ρ')
-    have hv' := definable_coefficient_extension hL hT hWitness
+    have hv' := definable_coefficient_extension hL hT hv2
     have hy' := (hy.pull ρ).pull ρ'
     refine hL.and (definable_exists_eval_ne_zero_eval hL hT hD' hu') (hL.and (definable_exists_eval_ne_zero_eval hL hT hD' hv') ?_)
-    refine hL.existsFunction fun nextStage rhoNext t ht => ?_
+    refine hL.existsFunction fun gammaNext rhoNext t ht => ?_
     have hSpecAux := hD'.comp rhoNext.components2
     exact hT.eq (definable_polynomial_eval hT hSpecAux (hy'.pull rhoNext) ht)
       (hT.mul (definable_polynomial_eval hT hSpecAux (hu'.pull rhoNext) ht) (definable_polynomial_eval hT hSpecAux (hv'.pull rhoNext) ht))

@@ -40,13 +40,13 @@ theorem IntegralDerivationModel.adjoin_finite_of_integral_deriv {E : Independent
     (hD : ∀ D : Derivation ℚ E.K E.K, (∀ j, ∃ c : ℚ, D (ξ j) = c • ξ j) → ∀ s ∈ S,
       IsIntegral (R ⊔ Algebra.adjoin ℚ S : Subalgebra ℚ E.K) (D s)) :
     IntegralDerivationModel E O L g ξ (R ⊔ Algebra.adjoin ℚ S) := by
-  obtain ⟨hfg, hIndepAux, hL, hDerivative⟩ := h
+  obtain ⟨hfg, hAlg, hL, hDeriv⟩ := h
   set R' : Subalgebra ℚ E.K := R ⊔ Algebra.adjoin ℚ S
   have hle : R ≤ R' := le_sup_left
   let A : Subalgebra ℚ E.K :=
-    { O.toSubring with algebraMap_mem' := fun q => hIndepAux _ (R.algebraMap_mem q) }
-  have hRA : R' ≤ A := sup_le (fun r hr => hIndepAux r hr) (Algebra.adjoin_le fun s hs => hO s hs)
-  refine ⟨hfg.sup ?_, fun r hr => hRA hr, fun s hs hg hsMem => hle (hL s hs hg hsMem), fun D hDXi => ⟨?_, ?_⟩⟩
+    { O.toSubring with algebraMap_mem' := fun q => hAlg _ (R.algebraMap_mem q) }
+  have hRA : R' ≤ A := sup_le (fun r hr => hAlg r hr) (Algebra.adjoin_le fun s hs => hO s hs)
+  refine ⟨hfg.sup ?_, fun r hr => hRA hr, fun s hs hg hsMem => hle (hL s hs hg hsMem), fun D hDeriv2 => ⟨?_, ?_⟩⟩
   · simpa using Subalgebra.fg_adjoin_finset (R := ℚ) hS.toFinset
   · have hadj : R' = Algebra.adjoin ℚ ((R : Set E.K) ∪ S) := by
       rw [Algebra.adjoin_union, Algebra.adjoin_eq]
@@ -55,9 +55,9 @@ theorem IntegralDerivationModel.adjoin_finite_of_integral_deriv {E : Independent
     refine (integral_and_deriv_of_mem_adjoin R' D _ ?_ r hr).2
     rintro s (hs | hs)
     · exact ⟨isIntegral_algebraMap (x := (⟨s, hle hs⟩ : R')),
-        is_integral_of_subalgebra_le hle ((hDerivative D hDXi).1 s hs)⟩
+        is_integral_of_subalgebra_le hle ((hDeriv D hDeriv2).1 s hs)⟩
     · exact ⟨isIntegral_algebraMap (x := (⟨s, le_sup_right (a := R) (Algebra.subset_adjoin hs)⟩ : R')),
-        hD D hDXi s hs⟩
-  · exact fun s hs hg => is_integral_of_subalgebra_le (K := E.K) hle ((hDerivative D hDXi).2 s hs hg)
+        hD D hDeriv2 s hs⟩
+  · exact fun s hs hg => is_integral_of_subalgebra_le (K := E.K) hle ((hDeriv D hDeriv2).2 s hs hg)
 
 end ArithmeticCore.EffectiveDerivationBounds

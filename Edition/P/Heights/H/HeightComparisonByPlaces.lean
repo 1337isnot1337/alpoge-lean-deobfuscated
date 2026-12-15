@@ -104,26 +104,26 @@ theorem height_le_of_local_bounds (x : ι → K) {y : κ → K} {z : μ → K} {
     have := Real.log_nonneg C1
     rw [hx, logHeight_zero, mul_zero]
     positivity
-  have scale2 : ∀ {α : Type} {t : α → K}, t ≠ 0 → ∀ n : ℕ, t ^ n ≠ 0 := fun ht n e => by
+  have hPowNe : ∀ {α : Type} {t : α → K}, t ≠ 0 → ∀ n : ℕ, t ^ n ≠ 0 := fun ht n e => by
     obtain ⟨i, hi⟩ := Function.ne_iff.1 ht
     exact pow_ne_zero n hi (congrFun e i)
   have hq : (fun k : κ × μ => (y ^ b) k.1 * z k.2) ≠ 0 := fun e => by
-    obtain ⟨i, hi⟩ := Function.ne_iff.1 (scale2 hy b)
+    obtain ⟨i, hi⟩ := Function.ne_iff.1 (hPowNe hy b)
     obtain ⟨j, hj⟩ := Function.ne_iff.1 hz
     exact mul_ne_zero hi hj (congrFun e (i, j))
   have key : ∀ (v : AbsoluteValue K ℝ) (c : ℝ), 0 ≤ c → v Δ * (⨆ i, v (x i)) ^ a ≤ c * (⨆ i, v (y i)) ^ b * ⨆ i, v (z i) →
       ⨆ i, v ((Δ • x ^ a) i) ≤ c * ⨆ k : κ × μ, v ((y ^ b) k.1 * z k.2) := by
     intro v c c0 h
-    obtain ⟨i, -, hi⟩ := top v (smul_ne_zero hDeltaNe16 (scale2 hx a))
+    obtain ⟨i, -, hi⟩ := top v (smul_ne_zero hDeltaNe16 (hPowNe hx a))
     obtain ⟨j, -, hj⟩ := top v hy
     obtain ⟨l, -, hl⟩ := top v hz
     rw [hj, hl, mul_assoc, ← map_pow, ← map_mul] at h
     rw [hi, Pi.smul_apply, Pi.pow_apply, smul_eq_mul, map_mul, map_pow]
     refine le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (v.nonneg _) (Finite.le_ciSup_of_le i le_rfl) a) (v.nonneg _)) (h.trans ?_)
     exact mul_le_mul_of_nonneg_left (Finite.le_ciSup_of_le (j, l) le_rfl) c0
-  have := composeLeft (smul_ne_zero hDeltaNe16 (scale2 hx a)) hq C (one_pos.trans_le C1) (fun v hWitness => key v C (zero_le_one.trans C1) (h1 v hWitness))
+  have := composeLeft (smul_ne_zero hDeltaNe16 (hPowNe hx a)) hq C (one_pos.trans_le C1) (fun v hWitness => key v C (zero_le_one.trans C1) (h1 v hWitness))
     fun v hWitness => (key v 1 zero_le_one (h2 v hWitness)).trans_eq (one_mul _)
-  rwa [logHeight_smul_eq_logHeight _ hDeltaNe16, logHeight_pow, logHeight_fun_mul_eq (scale2 hy b) hz, logHeight_pow, ← add_assoc] at this
+  rwa [logHeight_smul_eq_logHeight _ hDeltaNe16, logHeight_pow, logHeight_fun_mul_eq (hPowNe hy b) hz, logHeight_pow, ← add_assoc] at this
 end
 
 open Classical in
@@ -142,9 +142,9 @@ theorem normalized_logHeight_le_of_local_bounds {F L ι κ μ : Type} [Field F] 
       (Real.iSup_nonneg fun _ => w.nonneg _))
     split_ifs
     exacts [C1, le_rfl]) fun w hw => by
-    obtain ⟨v, hAtom, hWitness⟩ := exists_nonarch_absval_extension (L := L) w (isNonarchimedean w hw)
+    obtain ⟨v, hvSpec, hWitness⟩ := exists_nonarch_absval_extension (L := L) w (isNonarchimedean w hw)
     have := h v
-    simp only [hWitness, if_pos hAtom] at this
+    simp only [hWitness, if_pos hvSpec] at this
     exact this
   rw [totalWeight_eq_finrank] at this
   rw [← mul_div_assoc, ← mul_div_assoc, add_assoc, ← add_div, div_le_iff₀ d0, add_mul, div_mul_cancel₀ _ d0.ne']

@@ -7,7 +7,7 @@ polynomial powers.
 import P.Curves.P.PluriformMassAndLaurentExpansions
 
 noncomputable section
-namespace ArithmeticCore.SmoothCurveData.MainAssembly.ProjectiveLineIndex
+namespace ArithmeticCore.SmoothCurveData.MainAssembly.Evaluation8
 open Polynomial IntermediateField KaehlerDifferential
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K] {T g : K} {W W' : ValuationSubring K} {p q : k[X]}
@@ -132,9 +132,9 @@ theorem exists_pow_mem (hT : Transcendental k T) (hg : k⟮T⟯ = ⊤)
   obtain ⟨r, s, c, hs, e⟩ := exists_coprime_fraction hg g
   obtain ⟨N, d, hd⟩ := dvd_pow_of_irreducible_dvd (q := s) (p := q) (by rintro rfl; simp at hs) fun i hi ⟨d, hd⟩ => by
     obtain ⟨W, hW, m, l⟩ := exists_refinement4 hT hi.not_isUnit
-    refine (h W hW m).elim (fun sizeLogCost => ((inv_mem_iff_not_valuation_lt_one hs).1 (inv_aeval_denom_mem_of_coprime hW m c e sizeLogCost) ?_).elim) (irreducible_dvd_of_aeval_val_lt_one hW m hi l)
+    refine (h W hW m).elim (fun hW2 => ((inv_mem_iff_not_valuation_lt_one hs).1 (inv_aeval_denom_mem_of_coprime hW m c e hW2) ?_).elim) (irreducible_dvd_of_aeval_val_lt_one hW m hi l)
     rw [hd, mul_comm, map_mul]
     exact valuation_mul_lt_one8 (aeval_mem hW m d) l
   exact ⟨r * d, N, by rw [hd, map_mul, map_mul, ← mul_assoc, e]⟩
 
-end ArithmeticCore.SmoothCurveData.MainAssembly.ProjectiveLineIndex
+end ArithmeticCore.SmoothCurveData.MainAssembly.Evaluation8

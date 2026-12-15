@@ -29,7 +29,7 @@ structure ArithmeticStepInputs : Prop where
   integer : TranslationBoundOfSmallAuxPolynomial
   lim_mem : TowerExponentReduction
   simple : SimpleRootReduction
-  polynomial_action : PowerSeriesSimpleRootLifting
+  order_zero_constant_coeff : PowerSeriesSimpleRootLifting
   relation : BoundedMonicRelationForEvaluation
   height : CharpolyCoeffEvaluationHeightBound
   mono : TangentHeightMonotonicity
@@ -42,7 +42,7 @@ structure ArithmeticStepInputs : Prop where
 theorem explicit_bounds (s : ArithmeticStepInputs) (additionLawsExistIff : GrowthIterationProperties) (gate : ∀ a, TangentHeightAuxiliaryBound a (importedProjectiveLevelBound a 8)) (symbols : InvariantTangentHeightBound)
     (hD : BoundedRelationDescent QuantitativeMatrixDescent.relationHeightExponent) (hDataZ : HeightGrowthStatement heightExponent) (hM : SumProductMonotone) :
     (∀ d n : ℕ, StatementData.SharpInequalityAt2 d (1 / (n + 1)) (sharpInequalityBound d n)) ∧ StatementData.explicitTowerBound :=
-  have main := s.sectionFamily_exists hD hDataZ hM (s.step s.simple (s.hJacobian2 s.polynomial_action s.relation) s.jacobianMatrix s.height s.mono symbols
+  have main := s.sectionFamily_exists hD hDataZ hM (s.step s.simple (s.hJacobian2 s.order_zero_constant_coeff s.relation) s.jacobianMatrix s.height s.mono symbols
     (s.lim_mem additionLawsExistIff s.integer gate))
   ⟨main, fun d n F _ _ hF x h0 h1 => (main d n F hF x h0 h1).trans (add_le_add le_rfl (Nat.cast_le.2 (s.bound d n)))⟩
 

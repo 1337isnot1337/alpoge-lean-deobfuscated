@@ -61,12 +61,12 @@ private lemma l1Norm_mul_le5 {σ : Type} (P Q : MvPolynomial σ ℤ) :
 private lemma bounded_mul16 {σ : Type} {b : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 b P)
     (hQ : Bounded2 b Q) : Bounded2 (2 * b) (P * Q) := by
   obtain ⟨hP1, hP2⟩ := hP
-  obtain ⟨hQLower, hQBound⟩ := hQ
+  obtain ⟨hDeg, hQProp⟩ := hQ
   refine ⟨(MvPolynomial.totalDegree_mul P Q).trans (by omega), ?_⟩
   have h := l1Norm_mul_le5 P Q
   unfold l1Norm5 at h
   calc _ ≤ _ := h
-    _ ≤ 2 ^ b * 2 ^ b := Nat.mul_le_mul hP2 hQBound
+    _ ≤ 2 ^ b * 2 ^ b := Nat.mul_le_mul hP2 hQProp
     _ = 2 ^ (2 * b) := by rw [← pow_add, two_mul]
 
 private lemma univariateBound_optionEquivLeft2 {γ : Type} {g : ℕ} {s : MvPolynomial (Option γ) ℤ}
@@ -185,25 +185,25 @@ private lemma derivation_root_eq_zero {Ω : Type} [Field Ω] [CharZero Ω] (v : 
     rw [Polynomial.eq_C_of_natDegree_le_zero hp, ha, map_zero] at hp0
     exact absurd rfl hp0
   | succ n ih =>
-    intro p hp hp0 hWitness a ha
+    intro p hp hp0 hSep a ha
     have key : v (p.eval a) = (Polynomial.derivative p).eval a * v a := by
       rw [Polynomial.eval_eq_sum, Polynomial.derivative_eval, Polynomial.sum_def,
         Polynomial.sum_def, map_sum, Finset.sum_mul]
       refine Finset.sum_congr rfl fun k _ => ?_
-      rw [Derivation.leibniz, Derivation.leibniz_pow, hWitness k, smul_zero, add_zero]
+      rw [Derivation.leibniz, Derivation.leibniz_pow, hSep k, smul_zero, add_zero]
       simp only [smul_eq_mul, nsmul_eq_mul]
       ring
     rw [ha, map_zero] at key
     by_cases hd : (Polynomial.derivative p).eval a = 0
-    · have hdNonneg : Polynomial.derivative p ≠ 0 := by
+    · have hDerivNe : Polynomial.derivative p ≠ 0 := by
         intro h
         have h0 := Polynomial.derivative_eq_zero.mp h
         rw [Polynomial.eq_C_of_natDegree_eq_zero h0, Polynomial.eval_C] at ha
         rw [Polynomial.eq_C_of_natDegree_eq_zero h0, ha, map_zero] at hp0
         exact hp0 rfl
-      refine ih _ ?_ hdNonneg (fun k => ?_) a hd
+      refine ih _ ?_ hDerivNe (fun k => ?_) a hd
       · exact (Polynomial.natDegree_derivative_le p).trans (by omega)
-      · rw [Polynomial.coeff_derivative, Derivation.leibniz, hWitness, smul_zero, add_zero]
+      · rw [Polynomial.coeff_derivative, Derivation.leibniz, hSep, smul_zero, add_zero]
         simp
     · exact (mul_eq_zero.mp key.symm).resolve_left hd
 
@@ -231,12 +231,12 @@ private lemma sub_root_mem_H {Ω γ : Type} [Field Ω] {O : ValuationSubring Ω}
     (ha : ((MvPolynomial.optionEquivLeft ℤ γ s).map
       (MvPolynomial.aeval (y ∘ some)).toRingHom).eval a = 0) :
     y none - a ∈ 𝒲.H := by
-  have hVal2 := aeval_eq_eval_optionEquivLeft y s
+  have hOptionEval := aeval_eq_eval_optionEquivLeft y s
   have hNonzero : (MvPolynomial.optionEquivLeft ℤ γ s).map
       (MvPolynomial.aeval (y ∘ some)).toRingHom ≠ 0 := by
     intro h
-    rw [h, Polynomial.eval_zero] at hVal2
-    exact hs0 hVal2
+    rw [h, Polynomial.eval_zero] at hOptionEval
+    exact hs0 hOptionEval
   have hcoeff : ∀ k, (Polynomial.taylor (y none) ((MvPolynomial.optionEquivLeft ℤ γ s).map
       (MvPolynomial.aeval (y ∘ some)).toRingHom)).coeff k = MvPolynomial.aeval y
         ((MvPolynomial.optionEquivLeft ℤ γ).symm
@@ -256,18 +256,18 @@ private lemma sub_root_mem_H {Ω γ : Type} [Field Ω] {O : ValuationSubring Ω}
       (by rw [Polynomial.taylor_eval, sub_add_cancel, ha]) with h | h
   · rw [sub_eq_zero] at h
     rw [h] at ha
-    exact absurd (hVal2.trans ha) hs0
+    exact absurd (hOptionEval.trans ha) hs0
   · have hm1 : (-1 : Ω) ∈ 𝒲.H := (𝒲.unit (-1) (by simp)).1
     have h' := (𝒲.mul _ hm1 _ h).1
     rwa [neg_one_mul, neg_sub] at h'
 
 theorem root_separation_assembly : SingleVarElimReduction := by
-  intro hNLe hRS Ω γ _ _ _ y v b S hb hvt hvy hS
+  intro hInduct hRS Ω γ _ _ _ y v b S hb hvt hvy hS
   classical
-  have hNondeg := fun p (hp : p ∈ S ×ˢ S) => hRS Ω γ (y ∘ some) (2 * b)
+  have hPairBound := fun p (hp : p ∈ S ×ˢ S) => hRS Ω γ (y ∘ some) (2 * b)
     (MvPolynomial.optionEquivLeft ℤ γ p.1 * MvPolynomial.optionEquivLeft ℤ γ p.2) (by omega)
     (univariateBound_mul (hS _ (Finset.mem_product.mp hp).1) (hS _ (Finset.mem_product.mp hp).2))
-  choose! T hTcard hPairSpec6 hPairBound5 using hNondeg
+  choose! T hTcard hPairSpec6 hPairBound5 using hPairBound
   refine ⟨(S ×ˢ S).biUnion T, ?_, ?_, ?_⟩
   · calc ((S ×ˢ S).biUnion T).card ≤ ∑ p ∈ S ×ˢ S, (T p).card := Finset.card_biUnion_le
       _ ≤ ∑ _p ∈ S ×ˢ S, (2 * b + 1) ^ 19 :=
@@ -275,13 +275,13 @@ theorem root_separation_assembly : SingleVarElimReduction := by
       _ = S.card ^ 2 * (2 * b + 1) ^ 19 := by
           rw [Finset.sum_const, Finset.card_product, smul_eq_mul, sq]
   · intro s hs
-    obtain ⟨p, hp, homogeneous_eq_span_variable_pow⟩ := Finset.mem_biUnion.mp hs
-    exact hPairSpec6 p hp s homogeneous_eq_span_variable_pow
+    obtain ⟨p, hp, hSMem⟩ := Finset.mem_biUnion.mp hs
+    exact hPairSpec6 p hp s hSMem
   · intro O N 𝒲 D hN hH hS'
-    have hApproxDist := fun p (hp : p ∈ S ×ˢ S) => hPairBound5 p hp O N 𝒲 D hN
+    have hPairBounds := fun p (hp : p ∈ S ×ˢ S) => hPairBound5 p hp O N 𝒲 D hN
       fun s hs => hS' s (Finset.mem_biUnion.mpr ⟨p, hp, hs⟩)
-    obtain ⟨-, hDegBound13, -, hRootClosed2⟩ := hNLe Ω O N 𝒲 D
-    have hVanish2 : ∀ r : MvPolynomial γ ℤ, v ((MvPolynomial.aeval (y ∘ some)).toRingHom r) = 0 :=
+    obtain ⟨-, hDegBound13, -, hRootClosed2⟩ := hInduct Ω O N 𝒲 D
+    have hVZero : ∀ r : MvPolynomial γ ℤ, v ((MvPolynomial.aeval (y ∘ some)).toRingHom r) = 0 :=
       fun r => derivation_aeval_const v (y ∘ some) (fun k => hvy k) r
     have hNonzero : ∀ s, MvPolynomial.aeval y s ≠ 0 → (MvPolynomial.optionEquivLeft ℤ γ s).map
         (MvPolynomial.aeval (y ∘ some)).toRingHom ≠ 0 := fun s hs0 h =>
@@ -289,17 +289,17 @@ theorem root_separation_assembly : SingleVarElimReduction := by
     have hEvalMap2 : ∀ s, MvPolynomial.aeval y s ≠ 0 → ∀ a, ((MvPolynomial.optionEquivLeft ℤ γ s).map
         (MvPolynomial.aeval (y ∘ some)).toRingHom).eval a = 0 → v a = 0 := fun s hs0 a ha =>
       derivation_root_eq_zero v _ _ le_rfl (hNonzero s hs0)
-        (fun k => by rw [Polynomial.coeff_map]; exact hVanish2 _) a ha
+        (fun k => by rw [Polynomial.coeff_map]; exact hVZero _) a ha
     have hdiff : ∀ s ∈ S, ∀ s' ∈ S, MvPolynomial.aeval y s ≠ 0 → MvPolynomial.aeval y s' ≠ 0 →
         ∀ a a', ((MvPolynomial.optionEquivLeft ℤ γ s).map
           (MvPolynomial.aeval (y ∘ some)).toRingHom).eval a = 0 →
         ((MvPolynomial.optionEquivLeft ℤ γ s').map
           (MvPolynomial.aeval (y ∘ some)).toRingHom).eval a' = 0 → 𝒲.ControlledApprox D (a - a') := by
-      intro s hs s' hs' h0 hAtZero a a' ha ha'
-      have h := hApproxDist (s, s') (Finset.mem_product.mpr ⟨hs, hs'⟩)
+      intro s hs s' hs' h0 hNeq a a' ha ha'
+      have h := hPairBounds (s, s') (Finset.mem_product.mpr ⟨hs, hs'⟩)
       dsimp only at h
       rw [Polynomial.map_mul] at h
-      have hmul := mul_ne_zero (hNonzero s h0) (hNonzero s' hAtZero)
+      have hmul := mul_ne_zero (hNonzero s h0) (hNonzero s' hNeq)
       exact h.2 a ((Polynomial.mem_roots hmul).mpr
           (by rw [Polynomial.IsRoot.def, Polynomial.eval_mul, ha, zero_mul]))
         a' ((Polynomial.mem_roots hmul).mpr
@@ -307,7 +307,7 @@ theorem root_separation_assembly : SingleVarElimReduction := by
     have hlc : ∀ s ∈ S, 𝒲.ControlledApprox D ((MvPolynomial.optionEquivLeft ℤ γ s).map
         (MvPolynomial.aeval (y ∘ some)).toRingHom).leadingCoeff := by
       intro s hs
-      have h := hApproxDist (s, s) (Finset.mem_product.mpr ⟨hs, hs⟩)
+      have h := hPairBounds (s, s) (Finset.mem_product.mpr ⟨hs, hs⟩)
       dsimp only at h
       rw [Polynomial.map_mul, Polynomial.leadingCoeff_mul, ← sq] at h
       exact hDegBound13 _ 2 two_pos (by omega) h.1
@@ -318,40 +318,40 @@ theorem root_separation_assembly : SingleVarElimReduction := by
         ((MvPolynomial.optionEquivLeft ℤ γ s).map
           (MvPolynomial.aeval (y ∘ some)).toRingHom).eval a = 0 := by
       intro a ha
-      obtain ⟨s, hs, has_transfer⟩ := Finset.mem_biUnion.mp ha
+      obtain ⟨s, hs, hAMem⟩ := Finset.mem_biUnion.mp ha
       rw [Finset.mem_filter] at hs
-      rw [Multiset.mem_toFinset, Polynomial.mem_roots'] at has_transfer
-      exact ⟨s, hs.1, hs.2, has_transfer.2⟩
+      rw [Multiset.mem_toFinset, Polynomial.mem_roots'] at hAMem
+      exact ⟨s, hs.1, hs.2, hAMem.2⟩
     obtain ⟨c, hc⟩ : ∃ c : Ω, ∀ a ∈ R, 𝒲.ControlledApprox (D + c • v) (y none - a) := by
-      rcases R.eq_empty_or_nonempty with hBezout2 | hRStep2
-      · exact ⟨0, fun a ha => by simp [hBezout2] at ha⟩
-      obtain ⟨a₁, ha₁, hMin2⟩ := R.exists_min_image (fun a => O.valuation (y none - a)) hRStep2
-      obtain ⟨s₁, hs₁, hFirstNonneg, hr₁⟩ := hR a₁ ha₁
-      have hEvalA2 := hEvalMap2 s₁ hFirstNonneg a₁ hr₁
-      have hH₁ := sub_root_mem_H 𝒲 y s₁ (hS s₁ hs₁) (by omega) hRootClosed2 hH hFirstNonneg a₁ hr₁
+      rcases R.eq_empty_or_nonempty with hREmpty | hRStep2
+      · exact ⟨0, fun a ha => by simp [hREmpty] at ha⟩
+      obtain ⟨a₁, ha₁, hMin⟩ := R.exists_min_image (fun a => O.valuation (y none - a)) hRStep2
+      obtain ⟨s₁, hs₁, hS1Mem, hr₁⟩ := hR a₁ ha₁
+      have hEvalA2 := hEvalMap2 s₁ hS1Mem a₁ hr₁
+      have hH₁ := sub_root_mem_H 𝒲 y s₁ (hS s₁ hs₁) (by omega) hRootClosed2 hH hS1Mem a₁ hr₁
       set c := (D a₁ + 𝒲.ch (y none - a₁) * (y none - a₁) - D (y none)) / v (y none) with hcEq
       refine ⟨c, fun a ha => ?_⟩
       obtain ⟨s, hs, h0, hr⟩ := hR a ha
       have hva := hEvalMap2 s h0 a hr
-      obtain ⟨hFactor35, -⟩ := hNLe Ω O N 𝒲 (D + c • v)
-      have hDBound : (D + c • v) (y none - a₁) = 𝒲.ch (y none - a₁) * (y none - a₁) := by
+      obtain ⟨hFactor35, -⟩ := hInduct Ω O N 𝒲 (D + c • v)
+      have hDerivEq : (D + c • v) (y none - a₁) = 𝒲.ch (y none - a₁) * (y none - a₁) := by
         rw [Derivation.add_apply, Derivation.smul_apply, map_sub, map_sub, hEvalA2,
           smul_eq_mul, sub_zero, hcEq, div_mul_cancel₀ _ hvt]
         ring
       have hn₁ : 𝒲.ControlledApprox (D + c • v) (y none - a₁) := by
         refine Or.inr ⟨hH₁, ?_⟩
-        rw [hDBound, mul_div_cancel_right₀ _ (fun h => 𝒲.ne_zero (h ▸ hH₁)), sub_self, map_zero]
+        rw [hDerivEq, mul_div_cancel_right₀ _ (fun h => 𝒲.ne_zero (h ▸ hH₁)), sub_self, map_zero]
         exact zero_lt_one
       have hn₂ : 𝒲.ControlledApprox (D + c • v) (a₁ - a) :=
         (controlled_add_smul_iff 𝒲 D v c _ (by rw [map_sub, hEvalA2, hva, sub_zero])).mpr
-          (hdiff s₁ hs₁ s hs hFirstNonneg h0 a₁ a hr₁ hr)
+          (hdiff s₁ hs₁ s hs hS1Mem h0 a₁ a hr₁ hr)
       have h := (hFactor35 _ _ hn₁ hn₂).2.2
       rw [sub_add_sub_cancel] at h
-      exact h (sub_root_mem_H 𝒲 y s (hS s hs) (by omega) hRootClosed2 hH h0 a hr) (hMin2 a ha)
+      exact h (sub_root_mem_H 𝒲 y s (hS s hs) (by omega) hRootClosed2 hH h0 a hr) (hMin a ha)
     refine ⟨c, fun s hs => ?_⟩
     by_cases h0 : MvPolynomial.aeval y s = 0
     · exact Or.inl h0
-    obtain ⟨hFactor35, -⟩ := hNLe Ω O N 𝒲 (D + c • v)
+    obtain ⟨hFactor35, -⟩ := hInduct Ω O N 𝒲 (D + c • v)
     have hfac := Polynomial.C_leadingCoeff_mul_prod_multiset_X_sub_C
       (p := (MvPolynomial.optionEquivLeft ℤ γ s).map (MvPolynomial.aeval (y ∘ some)).toRingHom)
       IsAlgClosed.card_roots_eq_natDegree
@@ -360,10 +360,10 @@ theorem root_separation_assembly : SingleVarElimReduction := by
     refine pred_mul_multiset_prod _ (fun z z' hz hz' => (hFactor35 z z' hz hz').1) _ _ _ ?_ ?_
     · exact (controlled_add_smul_iff 𝒲 D v c _ (by
         rw [Polynomial.leadingCoeff, Polynomial.coeff_map]
-        exact hVanish2 _)).mpr (hlc s hs)
+        exact hVZero _)).mpr (hlc s hs)
     · intro a ha
-      have haReal : a ∈ R := Finset.mem_biUnion.mpr
+      have hAMemR : a ∈ R := Finset.mem_biUnion.mpr
         ⟨s, Finset.mem_filter.mpr ⟨hs, h0⟩, Multiset.mem_toFinset.mpr ha⟩
-      simpa using hc a haReal
+      simpa using hc a hAMemR
 
 end ArithmeticCore.V.AtlasAssembly

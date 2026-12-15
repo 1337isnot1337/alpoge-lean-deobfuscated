@@ -72,9 +72,9 @@ theorem exists_bound_character_reciprocal_sums (hq : 0 < q) (hχ : χ ≠ 1) : �
     have : (a : ℝ) ≤ b := by exact_mod_cast hab
     change 1 / ((b : ℝ) + 1) ≤ 1 / ((a : ℝ) + 1)
     gcongr
-  have hfNeZero2 : Filter.Tendsto (fun i : ℕ => (1 : ℝ) / (i + 1)) Filter.atTop (nhds 0) :=
+  have hTendsto : Filter.Tendsto (fun i : ℕ => (1 : ℝ) / (i + 1)) Filter.atTop (nhds 0) :=
     tendsto_one_div_add_atTop_nhds_zero_nat
-  obtain ⟨R, hR, h⟩ := cauchySeq_bdd (hf.cauchySeq_series_mul_of_tendsto_zero_of_bounded hfNeZero2 hz)
+  obtain ⟨R, hR, h⟩ := cauchySeq_bdd (hf.cauchySeq_series_mul_of_tendsto_zero_of_bounded hTendsto hz)
   refine ⟨R, hR.le, fun N => ?_⟩
   have e : ∑ b ∈ Ioc 0 N, ((χ (b : ZMod q) : ℤ) : ℝ) / b =
       ∑ i ∈ range N, ((1 : ℝ) / (i + 1)) • z i := by
@@ -97,8 +97,7 @@ theorem character_arith_apply_of_ne_zero {n : ℕ} (hn : n ≠ 0) : characterAri
 theorem character_arith_multiplicative : (characterArithmeticFunction χ).IsMultiplicative := by
   rw [IsMultiplicative.iff_ne_zero]
   refine ⟨by simp [characterArithmeticFunction], fun {m n} hm hn _ => ?_⟩
-  rw [character_arith_apply_of_ne_zero χ hm, character_arith_apply_of_ne_zero χ hn,
-      character_arith_apply_of_ne_zero χ (mul_ne_zero hm hn)]
+  rw [character_arith_apply_of_ne_zero χ hm, character_arith_apply_of_ne_zero χ hn, character_arith_apply_of_ne_zero χ (mul_ne_zero hm hn)]
   push_cast
   simp
 
@@ -169,16 +168,16 @@ theorem character_divisor_sum_log_bound (hq : 0 < q) (hχ : χ ≠ 1) : ∃ K : 
   let G : ArithmeticFunction ℝ := ⟨fun n => 1 / (n : ℝ), by simp⟩
   have hG : ∀ n, G n = 1 / (n : ℝ) := fun n => rfl
   have hF : ∀ n, F n = characterArithmeticFunction χ n / n := fun n => rfl
-  have hPointwise : ∀ n ∈ Ioc 0 N, (∑ d ∈ n.divisors, characterArithmeticFunction χ d) / n = (G * F) n := by
+  have hDivisorSum : ∀ n ∈ Ioc 0 N, (∑ d ∈ n.divisors, characterArithmeticFunction χ d) / n = (G * F) n := by
     intro n hn
     rw [mul_apply, Nat.sum_divisorsAntidiagonal' (fun a b => G a * F b), sum_div]
     refine sum_congr rfl fun d hd => ?_
     have hdn : d ∣ n := Nat.dvd_of_mem_divisors hd
-    have hdNonneg : (d : ℝ) ≠ 0 := by exact_mod_cast (Nat.pos_of_mem_divisors hd).ne'
-    have hnNonneg : (n : ℝ) ≠ 0 := by exact_mod_cast (mem_Ioc.mp hn).1.ne'
-    rw [hG, hF, Nat.cast_div hdn hdNonneg]
+    have hdNeZero9 : (d : ℝ) ≠ 0 := by exact_mod_cast (Nat.pos_of_mem_divisors hd).ne'
+    have hnNeZero2 : (n : ℝ) ≠ 0 := by exact_mod_cast (mem_Ioc.mp hn).1.ne'
+    rw [hG, hF, Nat.cast_div hdn hdNeZero9]
     field_simp
-  rw [sum_congr rfl hPointwise, sum_Ioc_mul_eq_sum_sum]
+  rw [sum_congr rfl hDivisorSum, sum_Ioc_mul_eq_sum_sum]
   calc ∑ a ∈ Ioc 0 N, G a * ∑ b ∈ Ioc 0 (N / a), F b ≤ ∑ a ∈ Ioc 0 N, G a * K := by
         refine sum_le_sum fun a _ => ?_
         have hGNonneg : 0 ≤ G a := by rw [hG]; positivity
@@ -207,7 +206,7 @@ theorem char_one_reciprocal_sum_sq_bound (hq : 0 < q) (hχ : χ ≠ 1) : ∃ K :
   obtain ⟨K, hK, h⟩ := character_divisor_sum_log_bound χ hq hχ
   refine ⟨K, hK, fun N hN => ?_⟩
   set A := (Ioc 0 N).filter (Good χ) with hA
-  have hlog : Real.log ((N * N : ℕ) : ℝ) = 2 * Real.log N := by
+  have hLogSq : Real.log ((N * N : ℕ) : ℝ) = 2 * Real.log N := by
     have : (N : ℝ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
     push_cast
     rw [Real.log_mul this this]
@@ -230,21 +229,21 @@ theorem char_one_reciprocal_sum_sq_bound (hq : 0 < q) (hχ : χ ≠ 1) : ∃ K :
         rcases ((A ×ˢ A).filter (fun x => x.1 * x.2 = n)).eq_empty_or_nonempty with he | ⟨x0, hx0⟩
         · rw [he, sum_empty]
           exact div_nonneg (character_divisor_sum_nonneg χ n) (Nat.cast_nonneg _)
-        · obtain ⟨hMemProd, hx0Norm⟩ := mem_filter.mp hx0
-          obtain ⟨hProdAux5, hSndMem2⟩ := mem_product.mp hMemProd
-          rw [hA, mem_filter, mem_Ioc] at hProdAux5 hSndMem2
-          obtain ⟨⟨ha0, -⟩, hga⟩ := hProdAux5
-          obtain ⟨⟨hNonneg6, -⟩, hgb⟩ := hSndMem2
-          have hnNonneg : n ≠ 0 := (mem_Ioc.mp hn).1.ne'
-          have hgn : Good χ n := hx0Norm ▸ prime_factors_char_one_mul χ ha0.ne' hNonneg6.ne' hga hgb
-          have hDivEq2 : ∑ d ∈ n.divisors, characterArithmeticFunction χ d = n.divisors.card := by
+        · obtain ⟨hMemProd, hFilterProp⟩ := mem_filter.mp hx0
+          obtain ⟨hFstMem, hSndMem2⟩ := mem_product.mp hMemProd
+          rw [hA, mem_filter, mem_Ioc] at hFstMem hSndMem2
+          obtain ⟨⟨ha0, -⟩, hga⟩ := hFstMem
+          obtain ⟨⟨hbNeZero17, -⟩, hgb⟩ := hSndMem2
+          have hnNeZero2 : n ≠ 0 := (mem_Ioc.mp hn).1.ne'
+          have hgn : Good χ n := hFilterProp ▸ prime_factors_char_one_mul χ ha0.ne' hbNeZero17.ne' hga hgb
+          have hCharSum : ∑ d ∈ n.divisors, characterArithmeticFunction χ d = n.divisors.card := by
             rw [card_eq_sum_ones, Nat.cast_sum]
             refine sum_congr rfl fun d hd => ?_
-            have hdNonneg : d ≠ 0 := (Nat.pos_of_mem_divisors hd).ne'
-            rw [character_arith_apply_of_ne_zero χ hdNonneg,
-              char_one_of_prime_factors_char_one χ hdNonneg (prime_factors_char_one_of_dvd χ (Nat.dvd_of_mem_divisors hd) hnNonneg hgn)]
+            have hdNeZero9 : d ≠ 0 := (Nat.pos_of_mem_divisors hd).ne'
+            rw [character_arith_apply_of_ne_zero χ hdNeZero9,
+              char_one_of_prime_factors_char_one χ hdNeZero9 (prime_factors_char_one_of_dvd χ (Nat.dvd_of_mem_divisors hd) hnNeZero2 hgn)]
             simp
-          rw [hDivEq2]
+          rw [hCharSum]
           have hc : ∀ x ∈ (A ×ˢ A).filter (fun x => x.1 * x.2 = n),
               (1 : ℝ) / ((x.1 * x.2 : ℕ) : ℝ) = 1 / n := by
             intro x hx
@@ -255,7 +254,7 @@ theorem char_one_reciprocal_sum_sq_bound (hq : 0 < q) (hχ : χ ≠ 1) : ∃ K :
           · intro x hx
             have hx' := mem_filter.mp (mem_coe.mp hx)
             rw [mem_coe, Nat.mem_divisors]
-            exact ⟨⟨x.2, hx'.2.symm⟩, hnNonneg⟩
+            exact ⟨⟨x.2, hx'.2.symm⟩, hnNeZero2⟩
           · intro x hx y hy hxy
             have hx' := mem_filter.mp (mem_coe.mp hx)
             have hy' := mem_filter.mp (mem_coe.mp hy)
@@ -268,7 +267,7 @@ theorem char_one_reciprocal_sum_sq_bound (hq : 0 < q) (hχ : χ ≠ 1) : ∃ K :
               exact Nat.eq_of_mul_eq_mul_left hx1 e
             exact Prod.ext hxy h2
     _ ≤ K * (1 + 2 * Real.log N) := by
-        rw [← hlog]
+        rw [← hLogSq]
         exact h _
 
 theorem factor_of_even_negative_char_orders (m : ℕ) : m ≠ 0 →
@@ -277,7 +276,7 @@ theorem factor_of_even_negative_char_orders (m : ℕ) : m ≠ 0 →
   induction m using Nat.recOnPrimeCoprime with
   | zero => intro h; exact absurd rfl h
   | prime_pow p k hp =>
-    intro _ hRealization
+    intro _ hMinimal30
     rcases character_eq_zero_one_or_neg_one χ (p : ZMod q) with h0 | h1 | hm
     · have hpq : p ∣ q := prime_dvd_modulus_of_char_zero χ hp h0
       refine ⟨1, p ^ (k / 2), p ^ (k % 2), one_pos, by simp [Good], pow_pos hp.pos _, ?_, ?_⟩
@@ -291,16 +290,16 @@ theorem factor_of_even_negative_char_orders (m : ℕ) : m ≠ 0 →
       have : l = p := (Nat.prime_dvd_prime_iff_eq hl.1 hp).mp (hl.1.dvd_of_dvd_pow hl.2.1)
       rw [this]
       exact h1
-    · have hk := hRealization p hp hm
+    · have hk := hMinimal30 p hp hm
       obtain ⟨j, hj⟩ : Even k := by simpa [Nat.factorization_pow, hp.factorization_self] using hk
       refine ⟨1, p ^ j, 1, one_pos, by simp [Good], pow_pos hp.pos _, one_dvd _, ?_⟩
       rw [hj, one_mul, mul_one, ← pow_mul]
       congr 1
       omega
   | coprime a b ha hb hab iha ihb =>
-    intro _ hRealization
+    intro _ hMinimal30
     have ha0 : a ≠ 0 := by omega
-    have hNonneg6 : b ≠ 0 := by omega
+    have hbNeZero17 : b ≠ 0 := by omega
     have hsplit : ∀ l, l.Prime → a.factorization l = 0 ∨ b.factorization l = 0 := by
       intro l hl
       by_contra hc
@@ -312,20 +311,20 @@ theorem factor_of_even_negative_char_orders (m : ℕ) : m ≠ 0 →
       exact hl.one_lt.ne' (Nat.dvd_one.mp h3)
     have hfac : ∀ l, (a * b).factorization l = a.factorization l + b.factorization l := by
       intro l
-      rw [Nat.factorization_mul ha0 hNonneg6, Finsupp.add_apply]
-    obtain ⟨a₁, s₁, t₁, ha₁, hg₁, hs₁, ht₁, e₁⟩ := iha ha0 fun l hl hChar => by
+      rw [Nat.factorization_mul ha0 hbNeZero17, Finsupp.add_apply]
+    obtain ⟨a₁, s₁, t₁, ha₁, hg₁, hs₁, ht₁, e₁⟩ := iha ha0 fun l hl hlDvd2 => by
       rcases hsplit l hl with h | h
       · rw [h]; exact ⟨0, rfl⟩
-      · have := hRealization l hl hChar
+      · have := hMinimal30 l hl hlDvd2
         rwa [hfac, h, add_zero] at this
-    obtain ⟨a₂, s₂, t₂, ha₂, hg₂, hs₂, ht₂, e₂⟩ := ihb hNonneg6 fun l hl hChar => by
+    obtain ⟨a₂, s₂, t₂, ha₂, hg₂, hs₂, ht₂, e₂⟩ := ihb hbNeZero17 fun l hl hlDvd2 => by
       rcases hsplit l hl with h | h
-      · have := hRealization l hl hChar
+      · have := hMinimal30 l hl hlDvd2
         rwa [hfac, h, zero_add] at this
       · rw [h]; exact ⟨0, rfl⟩
-    have hPowAux4 : t₁ ∣ a := ⟨a₁ * s₁ ^ 2, by rw [← e₁]; ring⟩
-    have htBound5 : t₂ ∣ b := ⟨a₂ * s₂ ^ 2, by rw [← e₂]; ring⟩
-    have hcop : Nat.Coprime t₁ t₂ := (hab.coprime_dvd_left hPowAux4).coprime_dvd_right htBound5
+    have hT1Dvd : t₁ ∣ a := ⟨a₁ * s₁ ^ 2, by rw [← e₁]; ring⟩
+    have hT2Dvd : t₂ ∣ b := ⟨a₂ * s₂ ^ 2, by rw [← e₂]; ring⟩
+    have hcop : Nat.Coprime t₁ t₂ := (hab.coprime_dvd_left hT1Dvd).coprime_dvd_right hT2Dvd
     refine ⟨a₁ * a₂, s₁ * s₂, t₁ * t₂, Nat.mul_pos ha₁ ha₂,
       prime_factors_char_one_mul χ ha₁.ne' ha₂.ne' hg₁ hg₂, Nat.mul_pos hs₁ hs₂,
       Nat.Coprime.mul_dvd_of_dvd_of_dvd hcop ht₁ ht₂, ?_⟩
@@ -338,7 +337,7 @@ open Finset CharacterReciprocalSums in
 theorem admissible_reciprocal_sum_bound : InertEvenHarmonicSum := by
   classical
   intro q χ hq hχ
-  obtain ⟨K, hK, hGood⟩ := char_one_reciprocal_sum_sq_bound χ hq hχ
+  obtain ⟨K, hK, hKBound⟩ := char_one_reciprocal_sum_sq_bound χ hq hχ
   refine ⟨Real.sqrt (4 * K) * 2 * (q.divisors.card : ℝ), fun Y hY T hT => ?_⟩
   set N := ⌊Y⌋₊ with hNSpec
   have hN1 : 1 ≤ N := Nat.le_floor (by push_cast; linarith)
@@ -347,9 +346,9 @@ theorem admissible_reciprocal_sum_bound : InertEvenHarmonicSum := by
   set F : ℕ × ℕ × ℕ → ℕ := fun x => x.1 * x.2.1 ^ 2 * x.2.2 with hF
   have hsurj : T ⊆ S.image F := by
     intro m hm
-    obtain ⟨⟨hm0, hRealization⟩, hApproachValue⟩ := hT m hm
-    have hmN : m ≤ N := Nat.le_floor hApproachValue
-    obtain ⟨a, s, t, ha, hga, hs, ht, e⟩ := factor_of_even_negative_char_orders χ m hm0.ne' hRealization
+    obtain ⟨⟨hm0, hMinimal30⟩, hmLe⟩ := hT m hm
+    have hmN : m ≤ N := Nat.le_floor hmLe
+    obtain ⟨a, s, t, ha, hga, hs, ht, e⟩ := factor_of_even_negative_char_orders χ m hm0.ne' hMinimal30
     have htp : 0 < t := Nat.pos_of_dvd_of_pos ht hq
     have h1 : a ≤ m := by
       rw [← e, mul_assoc]
@@ -364,19 +363,19 @@ theorem admissible_reciprocal_sum_bound : InertEvenHarmonicSum := by
     refine ⟨(a, s, t), ?_, e⟩
     simp only [hS, hA, mem_product, mem_filter, mem_Ioc, Nat.mem_divisors]
     exact ⟨⟨⟨ha, h1.trans hmN⟩, hga⟩, ⟨hs, h2.trans hmN⟩, ht, hq.ne'⟩
-  have hLogNormBound : Real.log N ≤ Real.log Y :=
+  have hLogLe : Real.log N ≤ Real.log Y :=
     Real.log_le_log (by exact_mod_cast hN1) (Nat.floor_le (by linarith))
-  have hLogTwo : 1 ≤ 2 * Real.log Y := by
+  have hOneLeLog : 1 ≤ 2 * Real.log Y := by
     have := Real.log_two_gt_d9
     have := Real.log_le_log (by norm_num) hY
     linarith
-  have hSumEstimate2 : ∑ a ∈ A, (1 : ℝ) / a ≤ Real.sqrt (4 * K) * Real.sqrt (Real.log Y) := by
+  have hRecipSum : ∑ a ∈ A, (1 : ℝ) / a ≤ Real.sqrt (4 * K) * Real.sqrt (Real.log Y) := by
     rw [← Real.sqrt_mul (by positivity)]
     refine (le_abs_self _).trans (Real.abs_le_sqrt ?_)
-    calc _ ≤ K * (1 + 2 * Real.log N) := hGood N hN1
+    calc _ ≤ K * (1 + 2 * Real.log N) := hKBound N hN1
       _ ≤ K * (4 * Real.log Y) := by gcongr; linarith
       _ = 4 * K * Real.log Y := by ring
-  have hSqrtLe4 : ∑ s ∈ Ioc 0 N, (1 : ℝ) / (s : ℝ) ^ 2 ≤ 2 := by
+  have hSqRecipSum : ∑ s ∈ Ioc 0 N, (1 : ℝ) / (s : ℝ) ^ 2 ≤ 2 := by
     have := sum_Ioo_inv_sq_le (α := ℝ) 0 (N + 1)
     rw [Ioo_add_one_right_eq_Ioc] at this
     simpa [one_div] using this
@@ -408,8 +407,8 @@ theorem admissible_reciprocal_sum_bound : InertEvenHarmonicSum := by
         push_cast
         field_simp
     _ ≤ (Real.sqrt (4 * K) * Real.sqrt (Real.log Y)) * (2 * q.divisors.card) := by
-        exact mul_le_mul hSumEstimate2
-          (mul_le_mul hSqrtLe4 ht (sum_nonneg fun _ _ => by positivity) (by norm_num))
+        exact mul_le_mul hRecipSum
+          (mul_le_mul hSqRecipSum ht (sum_nonneg fun _ _ => by positivity) (by norm_num))
           (mul_nonneg (sum_nonneg fun _ _ => by positivity) (sum_nonneg fun _ _ => by positivity))
           (by positivity)
     _ = Real.sqrt (4 * K) * 2 * (q.divisors.card : ℝ) * Real.sqrt (Real.log Y) := by ring

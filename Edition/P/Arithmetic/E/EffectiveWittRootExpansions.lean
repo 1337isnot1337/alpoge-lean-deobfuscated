@@ -198,7 +198,7 @@ private theorem rename_left_mem_support_region {α : Type} (f : α → ι) (P : 
   classical
   rw [mem_restrictSupport_iff]
   intro m hm
-  have hWitness : m (.inr none) = 0 := by
+  have hMInrNone : m (.inr none) = 0 := by
     by_contra h
     have := vars_rename _ P ((mem_vars_iff_mem_support _).2 ⟨m, hm, Finsupp.mem_support_iff.2 h⟩)
     simp at this
@@ -206,7 +206,7 @@ private theorem rename_left_mem_support_region {α : Type} (f : α → ι) (P : 
     (le_totalDegree hm).trans (totalDegree_rename_le _ P)
   have hs : 0 ≤ ∑ i, (m (.inr (some i)) : ℤ) := Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
   have hc : 0 ≤ (c : ℤ) * ∑ i, (m (.inr (some i)) : ℤ) := mul_nonneg (Nat.cast_nonneg _) hs
-  refine ⟨by simp [hWitness]; linarith, ?_⟩
+  refine ⟨by simp [hMInrNone]; linarith, ?_⟩
   have : (m.degree : ℤ) ≤ P.totalDegree := by exact_mod_cast hd
   linarith
 
@@ -242,7 +242,7 @@ private theorem bounded_eval_nested_X {T : Finset ι} {b : ℕ} {q : Polynomial 
 
 private theorem univariate_coefficient_bound_derivative7 {σ : Type} {g : ℕ} {q : Polynomial (MvPolynomial σ ℤ)}
     (hq : UnivariateCoefficientBound g q) : UnivariateCoefficientBound (2 * g) (Polynomial.derivative q) := by
-  obtain ⟨-, hZeroTerm, -, hC, -, -, hmul, -⟩ := polynomial_bound_properties2 σ σ g g (q.coeff 0) (q.coeff 0)
+  obtain ⟨-, hFirstProp, -, hC, -, -, hmul, -⟩ := polynomial_bound_properties2 σ σ g g (q.coeff 0) (q.coeff 0)
   refine ⟨(Polynomial.natDegree_derivative_le q).trans (by have := hq.1; omega), fun k => ?_⟩
   rw [Polynomial.coeff_derivative]
   by_cases hk : k + 1 ≤ g
@@ -429,13 +429,13 @@ end AlgebraicPresentation
 private theorem quadratic_bound_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') (g : ℕ) :
     8 * g * g + 8 * g + 4 ≤ G' g := by
   obtain ⟨⟨-, hG⟩, hG'⟩ := hL
-  have auxiliaryBlockCompatibility : ∀ b, b ≤ G b := fun b =>
+  have hLeG : ∀ b, b ≤ G b := fun b =>
     (Nat.le_succ_of_le (Nat.le_succ b)).trans ((Nat.le_self_pow (by omega) _).trans (hG b))
-  have hIterate2 : G g ≤ G' g := by
+  have hGLeGPrime : G g ≤ G' g := by
     refine le_trans ?_ (hG' g)
     rw [show 99 = 98 + 1 from rfl, Function.iterate_add_apply]
-    exact Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 98 (G g)
-  refine le_trans ?_ ((hG g).trans hIterate2)
+    exact Function.id_le_iterate_of_id_le hLeG 98 (G g)
+  refine le_trans ?_ ((hG g).trans hGLeGPrime)
   rcases g with _ | g
   · norm_num
   have h3 : (g + 1 + 2) ^ 3 ≤ (g + 1 + 2) ^ (g + 1 + 2) :=

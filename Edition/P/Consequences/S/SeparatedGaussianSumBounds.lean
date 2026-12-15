@@ -67,15 +67,15 @@ theorem gaussian_range_sum_le {b : ℝ} (hb : 0 < b) (Q : ℕ) :
   linarith
 
 theorem abs_sub_lt_of_same_sign_and_quotient {u v : ℤ} {S : ℕ} (hS : 0 < S)
-    (hSignCancel : decide (0 ≤ u) = decide (0 ≤ v)) (hq : u.natAbs / S = v.natAbs / S) :
+    (hSignEq : decide (0 ≤ u) = decide (0 ≤ v)) (hq : u.natAbs / S = v.natAbs / S) :
     |u - v| < S := by
   have ha := Nat.div_add_mod u.natAbs S
   have hb := Nat.div_add_mod v.natAbs S
-  have hMeasA2 := Nat.mod_lt u.natAbs hS
-  have hMeasB := Nat.mod_lt v.natAbs hS
+  have hUMod := Nat.mod_lt u.natAbs hS
+  have hVMod := Nat.mod_lt v.natAbs hS
   rw [hq] at ha
   generalize S * (v.natAbs / S) = t at ha hb
-  have hsg : (0 ≤ u ↔ 0 ≤ v) := by simpa using hSignCancel
+  have hsg : (0 ≤ u ↔ 0 ≤ v) := by simpa using hSignEq
   rw [abs_lt]
   rcases le_or_gt 0 u with hu | hu
   · have hWitness := hsg.1 hu
@@ -142,30 +142,30 @@ theorem half_fourth_root_bounds (p : ℕ) (hp : 2 ^ 200 ≤ p) :
   set t := Nat.sqrt p
   set u := Nat.sqrt t
   set S := u / 2
-  have htLower : t * t ≤ p := Nat.sqrt_le p
-  have hSq : p < (t + 1) * (t + 1) := Nat.lt_succ_sqrt p
+  have hSqrtLe : t * t ≤ p := Nat.sqrt_le p
+  have hLtSqrtSucc : p < (t + 1) * (t + 1) := Nat.lt_succ_sqrt p
   have hu1 : u * u ≤ t := Nat.sqrt_le t
   have hu2 : t < (u + 1) * (u + 1) := Nat.lt_succ_sqrt t
-  have hTwoS : 2 * S ≤ u := by omega
+  have hTwoSLe : 2 * S ≤ u := by omega
   have hULe4 : u ≤ 2 * S + 1 := by omega
   have hA : 16 * S ^ 4 ≤ p := by
-    have h1 : (2 * S) * (2 * S) ≤ t := le_trans (Nat.mul_le_mul hTwoS hTwoS) hu1
+    have h1 : (2 * S) * (2 * S) ≤ t := le_trans (Nat.mul_le_mul hTwoSLe hTwoSLe) hu1
     calc 16 * S ^ 4 = ((2 * S) * (2 * S)) * ((2 * S) * (2 * S)) := by ring
       _ ≤ t * t := Nat.mul_le_mul h1 h1
-      _ ≤ p := htLower
+      _ ≤ p := hSqrtLe
   have hB : p < (2 * S + 2) ^ 4 := by
     have h1 : t + 1 ≤ (2 * S + 2) * (2 * S + 2) :=
       le_trans hu2 (Nat.mul_le_mul (by omega) (by omega))
-    calc p < (t + 1) * (t + 1) := hSq
+    calc p < (t + 1) * (t + 1) := hLtSqrtSucc
       _ ≤ ((2 * S + 2) * (2 * S + 2)) * ((2 * S + 2) * (2 * S + 2)) := Nat.mul_le_mul h1 h1
       _ = (2 * S + 2) ^ 4 := by ring
-  have hPowBound25 : 10 ^ 14 ≤ S := by
+  have hSLarge : 10 ^ 14 ≤ S := by
     by_contra h
     replace h := not_le.1 h
     have h1 : (2 * S + 2) ^ 4 ≤ (2 * 10 ^ 14 + 2) ^ 4 := Nat.pow_le_pow_left (by omega) 4
     have h2 : (2 * 10 ^ 14 + 2) ^ 4 < 2 ^ 200 := by norm_num
     omega
-  refine ⟨hA, ?_, hPowBound25⟩
+  refine ⟨hA, ?_, hSLarge⟩
   calc p < (2 * S + 2) ^ 4 := hB
     _ ≤ (4 * S) ^ 4 := Nat.pow_le_pow_left (by omega) 4
     _ = 256 * S ^ 4 := by ring
@@ -177,9 +177,9 @@ theorem exp_decay_le_inv_cube_mul_exp {p : ℝ} (hp : 1 ≤ p) {y : ℝ} (hy : 1
     have := Real.pi_gt_three
     have h1 : (12 * p - 1) * π ≥ p := by nlinarith
     nlinarith
-  have hXZero : 0 ≤ X := by linarith
+  have hXNonneg : 0 ≤ X := by linarith
   have he : X ^ 3 / 6 ≤ rexp X := by
-    have := Real.pow_div_factorial_le_exp X hXZero 3
+    have := Real.pow_div_factorial_le_exp X hXNonneg 3
     simpa [Nat.factorial] using this
   have hp3 : p ^ 3 ≤ X ^ 3 := pow_le_pow_left₀ (by linarith) hX 3
   have hsplit : rexp (-(12 * π * p * y)) = rexp (-(π * y)) * (rexp X)⁻¹ := by
@@ -209,7 +209,7 @@ theorem gaussian_square_factor_le {b : ℝ} (hb : 0 < b) :
 theorem separated_gaussian_tail_bound {ι : Type*} (s : Finset ι) (m m' : ι → ℤ) {S : ℕ} (hS0 : 0 < S)
     {β : ℝ} (hβ : 0 < β) (N : ℕ) (hN : ∀ i ∈ s, (m i).natAbs ≤ N ∧ (m' i).natAbs ≤ N)
     (hsep : ∀ i ∈ s, ∀ j ∈ s, |m i - m j| < S → |m' i - m' j| < S → i = j)
-    (hIdentity : ∀ i ∈ s, (S : ℝ) ^ 2 ≤ (m i : ℝ) ^ 2 + (m' i : ℝ) ^ 2) :
+    (hNormSqGe : ∀ i ∈ s, (S : ℝ) ^ 2 ≤ (m i : ℝ) ^ 2 + (m' i : ℝ) ^ 2) :
     ∑ i ∈ s, rexp (-β * (m i : ℝ) ^ 2) * rexp (-β * (m' i : ℝ) ^ 2) ≤
       8 * rexp (-(β * (S : ℝ) ^ 2 / 2)) * (1 + π / (4 * (β * (S : ℝ) ^ 2 / 2))) := by
   set b := β * (S : ℝ) ^ 2 / 2 with hbDef
@@ -218,17 +218,17 @@ theorem separated_gaussian_tail_bound {ι : Type*} (s : Finset ι) (m m' : ι �
   have hQ : ∀ i ∈ s, (m i).natAbs / S < Q ∧ (m' i).natAbs / S < Q := fun i hi =>
     ⟨Nat.lt_succ_of_le (Nat.div_le_div_right (hN i hi).1),
       Nat.lt_succ_of_le (Nat.div_le_div_right (hN i hi).2)⟩
-  have hCount := separated_gaussian_sum_le_block_sum s m m' hS0 Q hQ hsep (γ := β / 2) (by positivity)
-  have hTransport := gaussian_range_sum_le hb Q
-  have hPointwise : ∀ i ∈ s, rexp (-β * (m i : ℝ) ^ 2) * rexp (-β * (m' i : ℝ) ^ 2) ≤
+  have hSepBound := separated_gaussian_sum_le_block_sum s m m' hS0 Q hQ hsep (γ := β / 2) (by positivity)
+  have hGauss := gaussian_range_sum_le hb Q
+  have hExpProd : ∀ i ∈ s, rexp (-β * (m i : ℝ) ^ 2) * rexp (-β * (m' i : ℝ) ^ 2) ≤
       rexp (-b) * (rexp (-(β / 2) * (m i : ℝ) ^ 2) * rexp (-(β / 2) * (m' i : ℝ) ^ 2)) := by
     intro i hi
     rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
     apply Real.exp_le_exp.2
-    have := mul_le_mul_of_nonneg_left (hIdentity i hi) hβ.le
+    have := mul_le_mul_of_nonneg_left (hNormSqGe i hi) hβ.le
     rw [hbDef]
     nlinarith
-  have hSumBound19 : ∑ k ∈ range Q, rexp (-(β / 2) * (S : ℝ) ^ 2 * (k : ℝ) ^ 2) =
+  have hGeomSum : ∑ k ∈ range Q, rexp (-(β / 2) * (S : ℝ) ^ 2 * (k : ℝ) ^ 2) =
       ∑ k ∈ range Q, rexp (-b * (k : ℝ) ^ 2) := by
     refine sum_congr rfl fun k _ => ?_
     rw [hbDef]
@@ -239,22 +239,22 @@ theorem separated_gaussian_tail_bound {ι : Type*} (s : Finset ι) (m m' : ι �
   calc ∑ i ∈ s, rexp (-β * (m i : ℝ) ^ 2) * rexp (-β * (m' i : ℝ) ^ 2)
       ≤ ∑ i ∈ s, rexp (-b) *
         (rexp (-(β / 2) * (m i : ℝ) ^ 2) * rexp (-(β / 2) * (m' i : ℝ) ^ 2)) :=
-        sum_le_sum hPointwise
+        sum_le_sum hExpProd
     _ = rexp (-b) * ∑ i ∈ s,
         rexp (-(β / 2) * (m i : ℝ) ^ 2) * rexp (-(β / 2) * (m' i : ℝ) ^ 2) := by
         rw [mul_sum]
     _ ≤ rexp (-b) * (4 * (1 + √(π / b) / 2) ^ 2) := by
         gcongr
-        refine hCount.trans ?_
-        rw [hSumBound19]
+        refine hSepBound.trans ?_
+        rw [hGeomSum]
         gcongr
     _ ≤ _ := by have := gaussian_square_factor_le hb; linarith
 
-theorem le_inv_mul_sqrt_mul_sqrt {U A A' L lam : ℝ} (hL : 0 < L) (hLowerBound : 0 ≤ lam) (hA : lam ≤ A)
+theorem le_inv_mul_sqrt_mul_sqrt {U A A' L lam : ℝ} (hL : 0 < L) (hLamNonneg6 : 0 ≤ lam) (hA : lam ≤ A)
     (hA' : lam ≤ A') (h : U * L ≤ lam) : U ≤ L⁻¹ * √A * √A' := by
   have h1 : √lam ≤ √A := Real.sqrt_le_sqrt hA
   have h2 : √lam ≤ √A' := Real.sqrt_le_sqrt hA'
-  have h3 : √lam * √lam = lam := Real.mul_self_sqrt hLowerBound
+  have h3 : √lam * √lam = lam := Real.mul_self_sqrt hLamNonneg6
   have h4 : U ≤ L⁻¹ * lam := by
     rw [inv_mul_eq_div, le_div_iff₀ hL]; exact h
   calc U ≤ L⁻¹ * lam := h4
@@ -267,9 +267,9 @@ theorem small_beta_gaussian_error_bound {p L y β r S M T J : ℝ} (hp : 10 ^ 6 
     (hLp : L ≤ p) (hyL : L ^ 20 ≤ y) (hβ : β * (24 * p) = π * y) (hr0 : 0 < r)
     (hrBetaEq : r ^ 2 = β) (hr : r ≤ 1 / 100) (hS0 : 0 < S) (hpUpper : p < 256 * S ^ 4)
     (hM : M ≤ 8 * rexp (-(β * S ^ 2 / 2)) * (1 + π / (4 * (β * S ^ 2 / 2))))
-    (hT0 : 0 ≤ T) (hTPow5 : T * p ^ 2 ≤ 1 / 1000) (hIndexJ : r⁻¹ / 96 ≤ J) :
+    (hTNonneg24 : 0 ≤ T) (hTpBound : T * p ^ 2 ≤ 1 / 1000) (hIndexJ : r⁻¹ / 96 ≤ J) :
     (M + 3 * p * T) * L ≤ J / 9 := by
-  have hBeta : 0 < β := by rw [← hrBetaEq]; positivity
+  have hBetaPos9 : 0 < β := by rw [← hrBetaEq]; positivity
   set b := β * S ^ 2 / 2 with hbDef
   have hb : 0 < b := by positivity
   have hMEstimate5 : M ≤ 16 / b := by
@@ -277,7 +277,7 @@ theorem small_beta_gaussian_error_bound {p L y β r S M T J : ℝ} (hp : 10 ^ 6 
       rw [Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos b)]
       linarith [Real.add_one_le_exp b]
     have e2 : rexp (-b) ≤ 1 := by rw [Real.exp_le_one_iff]; linarith
-    have e3 : 8 * rexp (-b) * (1 + π / (4 * b)) * b = 8 * (rexp (-b) * b) + 2 * π * rexp (-b) := by
+    have hExpIdentity : 8 * rexp (-b) * (1 + π / (4 * b)) * b = 8 * (rexp (-b) * b) + 2 * π * rexp (-b) := by
       field_simp
       ring
     rw [le_div_iff₀ hb]
@@ -285,7 +285,7 @@ theorem small_beta_gaussian_error_bound {p L y β r S M T J : ℝ} (hp : 10 ^ 6 
     have := Real.exp_pos (-b)
     nlinarith
   have hy0 : 0 ≤ y := le_trans (by positivity) hyL
-  have hBetaAux2 : y / 2100 ≤ β * S ^ 4 := by
+  have hYBound : y / 2100 ≤ β * S ^ 4 := by
     have hp0 : 0 < 24 * p := by positivity
     have h1 : y / 2100 * (24 * p) ≤ β * S ^ 4 * (24 * p) := by
       rw [show β * S ^ 4 * (24 * p) = S ^ 4 * (β * (24 * p)) by ring, hβ]
@@ -302,49 +302,49 @@ theorem small_beta_gaussian_error_bound {p L y β r S M T J : ℝ} (hp : 10 ^ 6 
     have h2 : (r * S ^ 2) ^ 2 = β * S ^ 4 := by rw [← hrBetaEq]; ring
     have h3 : L ^ 20 = L ^ 18 * L ^ 2 := by ring
     nlinarith [sq_nonneg L]
-  have hInvR : 100 ≤ r⁻¹ := by
+  have hInvRGe : 100 ≤ r⁻¹ := by
     rw [le_inv_comm₀ (by norm_num) hr0]; norm_num; linarith
   have hJ1 : 1 ≤ J := by linarith
   have hML : M * L ≤ J / 18 := by
-    have hSumBound : b = r ^ 2 * S ^ 2 / 2 := by rw [hbDef, hrBetaEq]
+    have hBEq : b = r ^ 2 * S ^ 2 / 2 := by rw [hbDef, hrBetaEq]
     have key : 16 * L * (1728 * r) ≤ 1 * b := by
-      rw [hSumBound]; nlinarith [mul_le_mul_of_nonneg_left hrS hr0.le]
+      rw [hBEq]; nlinarith [mul_le_mul_of_nonneg_left hrS hr0.le]
     have h1 : 16 * L / b ≤ 1 / (1728 * r) := by
       rw [div_le_div_iff₀ hb (by positivity)]; exact key
     have h2 : 1 / (1728 * r) = r⁻¹ / 1728 := by field_simp
-    have hLBound : 0 ≤ L := by linarith
-    calc M * L ≤ 16 / b * L := mul_le_mul_of_nonneg_right hMEstimate5 hLBound
+    have hLNonneg37 : 0 ≤ L := by linarith
+    calc M * L ≤ 16 / b * L := mul_le_mul_of_nonneg_right hMEstimate5 hLNonneg37
       _ = 16 * L / b := by ring
       _ ≤ J / 18 := by linarith
-  have hTLe4 : 3 * p * T * L ≤ J / 18 := by
+  have hTailTerm : 3 * p * T * L ≤ J / 18 := by
     have : 3 * p * T * L ≤ 3 * (T * p ^ 2) := by
       have hp0 : 0 ≤ 3 * p * T := by positivity
       nlinarith [mul_le_mul_of_nonneg_left hLp hp0]
     linarith
   nlinarith
 
-theorem large_beta_gaussian_error_bounds {p L y β S M T : ℝ} (hp : 10 ^ 6 ≤ p) (hLBound2 : 1 ≤ L) (hLp : L ≤ p)
-    (hβ : β * (24 * p) = π * y) (hBeta : 1 / 10 ^ 4 < β) (hS : 10 ^ 14 ≤ S)
+theorem large_beta_gaussian_error_bounds {p L y β S M T : ℝ} (hp : 10 ^ 6 ≤ p) (hOneLeL15 : 1 ≤ L) (hLp : L ≤ p)
+    (hβ : β * (24 * p) = π * y) (hBetaPos9 : 1 / 10 ^ 4 < β) (hS : 10 ^ 14 ≤ S)
     (hpUpper : p < 256 * S ^ 4)
     (hM : M ≤ 8 * rexp (-(β * S ^ 2 / 2)) * (1 + π / (4 * (β * S ^ 2 / 2))))
-    (hT0 : 0 ≤ T) (hT : T ≤ 18 / p ^ 3 * rexp (-(π * y))) :
+    (hTNonneg24 : 0 ≤ T) (hT : T ≤ 18 / p ^ 3 * rexp (-(π * y))) :
     (M + 3 * p * T) * L ≤ (rexp (-(2209 * β)) / 2) ^ 2 ∧ T ≤ rexp (-(2209 * β)) / 2 := by
-  have hBetaPos3 : 0 < β := lt_trans (by norm_num) hBeta
+  have hBetaPos : 0 < β := lt_trans (by norm_num) hBetaPos9
   have hS2 : (10 : ℝ) ^ 28 ≤ S ^ 2 := by
     calc (10 : ℝ) ^ 28 = ((10 : ℝ) ^ 14) ^ 2 := by norm_num
       _ ≤ S ^ 2 := pow_le_pow_left₀ (by norm_num) hS 2
   set b := β * S ^ 2 / 2 with hbDef
-  set X := β * S ^ 2 / 4 with hLiftEq
-  have hBetaAux : b = X + X := by rw [hbDef, hLiftEq]; ring
-  have hX : 4418 * β ≤ X := by rw [hLiftEq]; nlinarith
+  set X := β * S ^ 2 / 4 with hXDef19
+  have hBSum : b = X + X := by rw [hbDef, hXDef19]; ring
+  have hX : 4418 * β ≤ X := by rw [hXDef19]; nlinarith
   have hb1 : 1 ≤ b := by rw [hbDef]; nlinarith
   have hMEstimate5 : M ≤ 16 * rexp (-b) := by
     have h1 : π / (4 * b) ≤ 1 := by
       rw [div_le_one (by positivity)]; linarith [Real.pi_le_four]
     have := Real.exp_pos (-b)
     nlinarith
-  have hX1 : S ^ 2 / 40000 ≤ X := by rw [hLiftEq]; nlinarith
-  have hExpBound21 : 128 * L ≤ rexp X := by
+  have hX1 : S ^ 2 / 40000 ≤ X := by rw [hXDef19]; nlinarith
+  have hExpGe : 128 * L ≤ rexp X := by
     have h1 := Real.pow_div_factorial_le_exp X (by positivity) 3
     simp only [Nat.factorial, Nat.succ_eq_add_one, Nat.reduceAdd, Nat.mul_one] at h1
     have h2 : (S ^ 2 / 40000) ^ 3 ≤ X ^ 3 := pow_le_pow_left₀ (by positivity) hX1 3
@@ -359,28 +359,28 @@ theorem large_beta_gaussian_error_bounds {p L y β S M T : ℝ} (hp : 10 ^ 6 ≤
   have hFE : F ≤ E := by
     apply Real.exp_le_exp.2
     nlinarith
-  have hTwoLeE : (rexp (-(2209 * β)) / 2) ^ 2 = E / 4 := by
+  have hSqEq : (rexp (-(2209 * β)) / 2) ^ 2 = E / 4 := by
     have : rexp (-(2209 * β)) ^ 2 = E := by
       rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
     rw [div_pow, this]; norm_num
-  have hExpLe14 : rexp (-b) ≤ E * (rexp X)⁻¹ := by
+  have hExpNegLe : rexp (-b) ≤ E * (rexp X)⁻¹ := by
     rw [← Real.exp_neg, ← Real.exp_add]
     apply Real.exp_le_exp.2
     linarith
-  have hENonneg : 0 < E := Real.exp_pos _
-  have hXLocal : L * (rexp X)⁻¹ ≤ 1 / 128 := by
+  have hEPos : 0 < E := Real.exp_pos _
+  have hLRatio : L * (rexp X)⁻¹ ≤ 1 / 128 := by
     rw [← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos X)]; linarith
   have hML : M * L ≤ E / 8 := by
-    have hLBound : 0 ≤ L := by linarith
-    calc M * L ≤ 16 * rexp (-b) * L := mul_le_mul_of_nonneg_right hMEstimate5 hLBound
+    have hLNonneg37 : 0 ≤ L := by linarith
+    calc M * L ≤ 16 * rexp (-b) * L := mul_le_mul_of_nonneg_right hMEstimate5 hLNonneg37
       _ ≤ 16 * (E * (rexp X)⁻¹) * L := by gcongr
       _ = 16 * E * (L * (rexp X)⁻¹) := by ring
       _ ≤ 16 * E * (1 / 128) := by gcongr
       _ = E / 8 := by ring
   have hp0 : 0 < p := by linarith
-  have hTPow5 : T * p ^ 3 ≤ 18 * F := by
+  have hTpBound : T * p ^ 3 ≤ 18 * F := by
     rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)] at hT; exact hT
-  have hTLe4 : 3 * p * T * L ≤ E / 8 := by
+  have hTailTerm : 3 * p * T * L ≤ E / 8 := by
     have h1 : 3 * p * T * L ≤ 3 * (T * p ^ 2) := by
       have : 0 ≤ 3 * p * T := by positivity
       nlinarith [mul_le_mul_of_nonneg_left hLp this]
@@ -389,11 +389,11 @@ theorem large_beta_gaussian_error_bounds {p L y β S M T : ℝ} (hp : 10 ^ 6 ≤
       have : 0 ≤ T * p ^ 2 := by positivity
       calc T * p ^ 2 * 10 ^ 6 ≤ T * p ^ 2 * p := mul_le_mul_of_nonneg_left hp this
         _ = T * p ^ 3 := by ring
-        _ ≤ 18 * F := hTPow5
+        _ ≤ 18 * F := hTpBound
     have := Real.exp_pos (-(π * y))
     linarith
   constructor
-  · rw [hTwoLeE, show (M + 3 * p * T) * L = M * L + 3 * p * T * L by ring]
+  · rw [hSqEq, show (M + 3 * p * T) * L = M * L + 3 * p * T * L by ring]
     linarith
   · have h1 : T ≤ F / 2 := by
       have h3 : 18 / p ^ 3 ≤ 1 / 2 := by
@@ -408,7 +408,7 @@ theorem large_beta_gaussian_error_bounds {p L y β S M T : ℝ} (hp : 10 ^ 6 ≤
       apply Real.exp_le_exp.2; nlinarith
     linarith
 
-theorem mul_sq_and_self_le_of_inv_cube_bound {p T F : ℝ} (hp : 10 ^ 6 ≤ p) (hOneLeF : F ≤ 1) (hT0 : 0 ≤ T)
+theorem mul_sq_and_self_le_of_inv_cube_bound {p T F : ℝ} (hp : 10 ^ 6 ≤ p) (hFLeOne : F ≤ 1) (hTNonneg24 : 0 ≤ T)
     (hT : T ≤ 18 / p ^ 3 * F) : T * p ^ 2 ≤ 1 / 1000 ∧ T ≤ 1 / 100 := by
   have hp0 : 0 < p := by linarith
   have h1 : T * p ^ 3 ≤ 18 := by
@@ -421,6 +421,6 @@ theorem mul_sq_and_self_le_of_inv_cube_bound {p T F : ℝ} (hp : 10 ^ 6 ≤ p) (
   have hp2 : 1 ≤ p ^ 2 := by nlinarith
   constructor
   · linarith
-  · nlinarith [mul_le_mul_of_nonneg_left hp2 hT0]
+  · nlinarith [mul_le_mul_of_nonneg_left hp2 hTNonneg24]
 
 end ArithmeticResults.GaussianSumEstimates

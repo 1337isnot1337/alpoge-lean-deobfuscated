@@ -73,20 +73,20 @@ theorem fin {μ K c : ℝ} (d3 : 3 ≤ d) (h : μ ^ (d - 1) ≤ K * H ^ 2 * μ) 
 end SmoothHypersurfaces2.ComplexSubstitutionBounds
 
 theorem SmoothHypersurfaces2.complex_subst_bounds_of_subst_laws : SmoothHypersurfaces2.SubstitutionLaws → SmoothHypersurfaces2.ComplexChangeOfVariablesBounds := by
-  intro hbStep n d
+  intro base n d
   obtain ⟨M, hM⟩ : ∃ M, M = ((univ : Finset (Fin n)).finsuppAntidiag d).card := ⟨_, rfl⟩
-  refine ⟨n * M * d + M * n ^ d + 1, fun F H hF H1 => ⟨fun g d3 r r' i j => ?_, fun g B b hBOne hg α => (SmoothHypersurfaces2.ComplexSubstitutionBounds.sub2 hF b (by linarith) hg α).trans ?_⟩⟩
+  refine ⟨n * M * d + M * n ^ d + 1, fun F H hF H1 => ⟨fun g d3 r r' i j => ?_, fun g B b hBLe hg α => (SmoothHypersurfaces2.ComplexSubstitutionBounds.sub2 hF b (by linarith) hg α).trans ?_⟩⟩
   · have one : ∀ (g : GL (Fin n) ℂ) (G : SmoothHypersurfaces2.ComplexPolynomial n) (μ : ℝ), G.IsHomogeneous d → SmoothHypersurfaces2.HasCoeffAndGradientBounds d H G → SmoothHypersurfaces2.HasCoeffAndGradientBounds d H (SmoothHypersurfaces2.subst g⁻¹.val G) → (∀ i j, ‖g⁻¹.val i j‖ ≤ μ) →
         ∀ i j, ‖g.val i j‖ ^ (d - 1) ≤ (n * M * d : ℕ) * H ^ 2 * μ := fun g G μ h p q m i j => by
       have := SmoothHypersurfaces2.ComplexSubstitutionBounds.norm_coord_pow_le_of_gradient_relation h p.1 q.2 (y := g.val.mulVec (Pi.single j 1)) m j (fun l => by
-        rw [(hbStep n ℂ G).2.2.2.2.2.2.2.1, Matrix.mulVec_mulVec, Units.inv_mul, Matrix.one_mulVec]) i
+        rw [(base n ℂ G).2.2.2.2.2.2.2.1, Matrix.mulVec_mulVec, Units.inv_mul, Matrix.one_mulVec]) i
       rw [Matrix.mulVec_single_one, ← hM] at this
       exact this
     have : Nonempty (Fin n) := ⟨i⟩
-    obtain ⟨⟨s, p, q⟩, hMax2⟩ := Finite.exists_max fun z : Bool × Fin n × Fin n => ‖(bif z.1 then g else g⁻¹).val z.2.1 z.2.2‖
-    refine (hMax2 (true, i, j)).trans (SmoothHypersurfaces2.ComplexSubstitutionBounds.fin (K := (n * M * d : ℕ)) d3 ?_ H1 (Nat.one_le_cast.2 (by omega)) (Nat.cast_le.2 (by omega)))
+    obtain ⟨⟨s, p, q⟩, hMaxEntry⟩ := Finite.exists_max fun z : Bool × Fin n × Fin n => ‖(bif z.1 then g else g⁻¹).val z.2.1 z.2.2‖
+    refine (hMaxEntry (true, i, j)).trans (SmoothHypersurfaces2.ComplexSubstitutionBounds.fin (K := (n * M * d : ℕ)) d3 ?_ H1 (Nat.one_le_cast.2 (by omega)) (Nat.cast_le.2 (by omega)))
     cases s
-    · exact one g⁻¹ F _ hF r r' (fun a b => hMax2 (true, a, b)) p q
-    · exact one g _ _ ((hbStep n ℂ F).2.2.1 _ d hF) r' (by rwa [(hbStep n ℂ F).2.1, Units.mul_inv, (hbStep n ℂ F).1]) (fun a b => hMax2 (false, a, b)) p q
+    · exact one g⁻¹ F _ hF r r' (fun a b => hMaxEntry (true, a, b)) p q
+    · exact one g _ _ ((base n ℂ F).2.2.1 _ d hF) r' (by rwa [(base n ℂ F).2.1, Units.mul_inv, (base n ℂ F).1]) (fun a b => hMaxEntry (false, a, b)) p q
   · rw [← hM, mul_pow, mul_assoc _ H, show (M : ℝ) * (n ^ d * B ^ d * H) = (M * n ^ d : ℕ) * (H * B ^ d) by push_cast; ring]
     exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 (by omega)) (by positivity)

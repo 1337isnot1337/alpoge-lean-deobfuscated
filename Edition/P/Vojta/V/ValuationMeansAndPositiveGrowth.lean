@@ -43,65 +43,65 @@ theorem valuation_const_le_one (b : NormalizedPlace L t) (c : L) : (b.1 (algebra
   · rw [hc, map_zero, map_zero]; simp
   · rw [b.2.1 c hc]; simp
 
-variable (growthProp : MeanValueAxioms L t)
-include growthProp
+variable (hMean4 : MeanValueAxioms L t)
+include hMean4
 
 theorem first_moment_add {φ ψ : NormalizedPlace L t → ℝ} (hφ : IsAdmissiblePlaceFunction φ) (hψ : IsAdmissiblePlaceFunction ψ) :
-    mean2 (fun b => φ b + ψ b) = mean2 φ + mean2 ψ := growthProp.linear2.add φ ψ hφ hψ
+    mean2 (fun b => φ b + ψ b) = mean2 φ + mean2 ψ := hMean4.linear2.add φ ψ hφ hψ
 
 theorem first_moment_const_mul (c : ℝ) {φ : NormalizedPlace L t → ℝ} (hφ : IsAdmissiblePlaceFunction φ) : mean2 (fun b => c * φ b) = c * mean2 φ :=
-  growthProp.linear2.smul c φ hφ
+  hMean4.linear2.smul c φ hφ
 
 theorem first_moment_mono {φ ψ : NormalizedPlace L t → ℝ} (hφ : IsAdmissiblePlaceFunction φ) (hψ : IsAdmissiblePlaceFunction ψ) (h : ∀ b, φ b ≤ ψ b) :
     mean2 φ ≤ mean2 ψ := by
-  have hn : IsAdmissiblePlaceFunction fun b => (-1 : ℝ) * φ b := growthProp.map₂ (fun u _ => (-1) * u) φ φ (by norm_num) hφ hφ
+  have hn : IsAdmissiblePlaceFunction fun b => (-1 : ℝ) * φ b := hMean4.map₂ (fun u _ => (-1) * u) φ φ (by norm_num) hφ hφ
   have hs : IsAdmissiblePlaceFunction fun b => ψ b + (-1 : ℝ) * φ b :=
-    growthProp.map₂ (fun u v => u + v) ψ (fun b => (-1 : ℝ) * φ b) (by norm_num) hψ hn
+    hMean4.map₂ (fun u v => u + v) ψ (fun b => (-1 : ℝ) * φ b) (by norm_num) hψ hn
   have h1 : 0 ≤ mean2 fun b => ψ b + (-1 : ℝ) * φ b :=
-    growthProp.linear2.nonneg _ hs fun b => by
+    hMean4.linear2.nonneg _ hs fun b => by
       have := h b
       show (0 : ℝ) ≤ ψ b + (-1) * φ b
       linarith
-  rw [first_moment_add growthProp hψ hn, first_moment_const_mul growthProp (-1) hφ] at h1
+  rw [first_moment_add hMean4 hψ hn, first_moment_const_mul hMean4 (-1) hφ] at h1
   linarith
 
-theorem mean_pos_of_nonneg_of_pos {φ : NormalizedPlace L t → ℝ} (hs : IsAdmissiblePlaceFunction φ) (h0 : ∀ b, 0 ≤ φ b) (prodB : NormalizedPlace L t) (hNonneg6 : 0 < φ prodB) :
+theorem mean_pos_of_nonneg_of_pos {φ : NormalizedPlace L t → ℝ} (hs : IsAdmissiblePlaceFunction φ) (h0 : ∀ b, 0 ≤ φ b) (basePoint43 : NormalizedPlace L t) (hPhiPos2 : 0 < φ basePoint43) :
     0 < mean2 φ := by
-  obtain ⟨⟨N, hN⟩, haLe4⟩ := hs
-  obtain ⟨hu, -, -⟩ := growthProp.exists_local_uniformizer_pow_factorization N prodB
-  have hind : IsAdmissiblePlaceFunction fun b => if NormalizedPlace.MutuallyComparable N prodB b then prodB.positiveOrderInf N else 0 := by
+  obtain ⟨⟨N, hN⟩, hNSpec⟩ := hs
+  obtain ⟨hu, -, -⟩ := hMean4.exists_local_uniformizer_pow_factorization N basePoint43
+  have hind : IsAdmissiblePlaceFunction fun b => if NormalizedPlace.MutuallyComparable N basePoint43 b then basePoint43.positiveOrderInf N else 0 := by
     refine ⟨⟨N, fun b b' h => ?_⟩, ?_⟩
-    · have : NormalizedPlace.MutuallyComparable N prodB b ↔ NormalizedPlace.MutuallyComparable N prodB b' :=
+    · have : NormalizedPlace.MutuallyComparable N basePoint43 b ↔ NormalizedPlace.MutuallyComparable N basePoint43 b' :=
         ⟨fun h1 a ha => (h1 a ha).trans (h a ha), fun h1 a ha => (h1 a ha).trans (h a ha).symm⟩
       simp only [this]
-    · obtain ⟨c, hc, hc'⟩ := growthProp.off N prodB
+    · obtain ⟨c, hc, hc'⟩ := hMean4.off N basePoint43
       exact ⟨c, hc, fun b hb => if_neg (hc' b hb)⟩
-  have hKey2 := growthProp.linear2.place N prodB
+  have hPlace := hMean4.linear2.place N basePoint43
   have hfin : (0 : ℝ) < Module.finrank L⟮t⟯ N.1 := by
     haveI := N.2
     exact_mod_cast Module.finrank_pos
-  have hc : 0 < φ prodB / prodB.positiveOrderInf N := div_pos hNonneg6 hu
-  have hle : ∀ b, φ prodB / prodB.positiveOrderInf N * (if NormalizedPlace.MutuallyComparable N prodB b then prodB.positiveOrderInf N else 0) ≤ φ b := by
+  have hc : 0 < φ basePoint43 / basePoint43.positiveOrderInf N := div_pos hPhiPos2 hu
+  have hle : ∀ b, φ basePoint43 / basePoint43.positiveOrderInf N * (if NormalizedPlace.MutuallyComparable N basePoint43 b then basePoint43.positiveOrderInf N else 0) ≤ φ b := by
     intro b
     split_ifs with h
-    · rw [← hN prodB b h, div_mul_cancel₀ _ hu.ne']
+    · rw [← hN basePoint43 b h, div_mul_cancel₀ _ hu.ne']
     · rw [mul_zero]; exact h0 b
-  have hOff2 : IsAdmissiblePlaceFunction fun b => φ prodB / prodB.positiveOrderInf N * (if NormalizedPlace.MutuallyComparable N prodB b then prodB.positiveOrderInf N else 0) :=
-    growthProp.map₂ (fun u _ => φ prodB / prodB.positiveOrderInf N * u) _ _ (by simp) hind hind
-  have hm := first_moment_mono growthProp hOff2 ⟨⟨N, hN⟩, haLe4⟩ hle
-  rw [first_moment_const_mul growthProp _ hind, hKey2] at hm
-  have : 0 < φ prodB / prodB.positiveOrderInf N * (1 / (Module.finrank L⟮t⟯ N.1 : ℝ)) := mul_pos hc (by positivity)
+  have hFiniteSteps : IsAdmissiblePlaceFunction fun b => φ basePoint43 / basePoint43.positiveOrderInf N * (if NormalizedPlace.MutuallyComparable N basePoint43 b then basePoint43.positiveOrderInf N else 0) :=
+    hMean4.map₂ (fun u _ => φ basePoint43 / basePoint43.positiveOrderInf N * u) _ _ (by simp) hind hind
+  have hm := first_moment_mono hMean4 hFiniteSteps ⟨⟨N, hN⟩, hNSpec⟩ hle
+  rw [first_moment_const_mul hMean4 _ hind, hPlace] at hm
+  have : 0 < φ basePoint43 / basePoint43.positiveOrderInf N * (1 / (Module.finrank L⟮t⟯ N.1 : ℝ)) := mul_pos hc (by positivity)
   linarith
 
 theorem log_sup_has_finite_degree_steps {r : ℕ} (a : Fin r → Ω) (ha : ∃ i, a i ≠ 0) :
     IsAdmissiblePlaceFunction fun b : NormalizedPlace L t => Real.log (⨆ i, (b.1 (a i) : ℝ)) := by
   refine ⟨?_, ?_⟩
-  · obtain ⟨N', -, hN', -⟩ := growthProp.level bottomStep (Finset.univ.image a)
+  · obtain ⟨N', -, hN', -⟩ := hMean4.level bottomStep (Finset.univ.image a)
     refine ⟨N', fun b b' h => ?_⟩
     have : ∀ i, (b.1 (a i) : ℝ) = b'.1 (a i) := fun i => by
       rw [h (a i) (hN' _ (Finset.mem_image_of_mem a (Finset.mem_univ i)))]
     simp only [this]
-  · have imported_bound_spec : ∀ s : Finset (Fin r),
+  · have hFiniteSet : ∀ s : Finset (Fin r),
         AlmostEverywhereOnPlaces fun b : NormalizedPlace L t => ∀ i ∈ s, a i ≠ 0 → b.1 (a i) = 1 := by
       intro s
       induction s using Finset.induction_on with
@@ -111,36 +111,36 @@ theorem log_sup_has_finite_degree_steps {r : ℕ} (a : Fin r → Ω) (ha : ∃ i
           by_cases h : a j = 0
           · exact ⟨1, one_ne_zero, fun _ _ h' => absurd h h'⟩
           · exact ⟨a j, h, fun b hb _ => hb⟩
-        obtain ⟨c, hc, hc'⟩ := growthProp.both _ _ ih hj'
+        obtain ⟨c, hc, hc'⟩ := hMean4.both _ _ ih hj'
         exact ⟨c, hc, fun b hb i hi => by
           rcases Finset.mem_insert.1 hi with rfl | hi
           · exact (hc' b hb).2
           · exact (hc' b hb).1 i hi⟩
-    obtain ⟨c, hc, hc'⟩ := imported_bound_spec Finset.univ
+    obtain ⟨c, hc, hc'⟩ := hFiniteSet Finset.univ
     refine ⟨c, hc, fun b hb => ?_⟩
     have h1 : ∀ i, (b.1 (a i) : ℝ) ≤ 1 := fun i => by
       by_cases h : a i = 0
       · rw [h, map_zero]; simp
       · rw [hc' b hb i (Finset.mem_univ i) h]; simp
-    obtain ⟨i0, hiBound3⟩ := ha
+    obtain ⟨i0, hI0⟩ := ha
     haveI : Nonempty (Fin r) := ⟨i0⟩
     have : (⨆ i, (b.1 (a i) : ℝ)) = 1 := by
       refine le_antisymm (ciSup_le h1) ?_
       have := le_ciSup (Set.finite_range fun i => (b.1 (a i) : ℝ)).bddAbove i0
-      rw [hc' b hb i0 (Finset.mem_univ _) hiBound3] at this
+      rw [hc' b hb i0 (Finset.mem_univ _) hI0] at this
       simpa using this
     show Real.log (⨆ i, (b.1 (a i) : ℝ)) = 0
     rw [this, Real.log_one]
 
-theorem exists_valuation_gt_one (uniformThetaSelfBound : FunctionFieldInputs) (hB : FunctionFieldBase L t) : ∃ b : NormalizedPlace L t, 1 < (b.1 t : ℝ) := by
-  have homogeneous_eq_span_variable_pow : Nonempty (NormalizedPlace L t) := by
-    obtain ⟨hReduction, π, hπ, -⟩ := growthProp.slot_optional_label_card_le (bottomStep (L := L) (t := t))
-    haveI := hReduction
-    haveI : Infinite (Place5 L (bottomStep (L := L) (t := t)).1) := uniformThetaSelfBound.liftExt L _
+theorem exists_valuation_gt_one (hFiltSpan2 : FunctionFieldInputs) (hB : FunctionFieldBase L t) : ∃ b : NormalizedPlace L t, 1 < (b.1 t : ℝ) := by
+  have hNonempty : Nonempty (NormalizedPlace L t) := by
+    obtain ⟨basePoint, π, hπ, -⟩ := hMean4.slot_optional_label_card_le (bottomStep (L := L) (t := t))
+    haveI := basePoint
+    haveI : Infinite (Place5 L (bottomStep (L := L) (t := t)).1) := hFiltSpan2.liftExt L _
     obtain ⟨P⟩ := (inferInstance : Nonempty (Place5 L (bottomStep (L := L) (t := t)).1))
     obtain ⟨b, -⟩ := hπ P
     exact ⟨b⟩
-  obtain ⟨b⟩ := homogeneous_eq_span_variable_pow
+  obtain ⟨b⟩ := hNonempty
   rcases b.2.2 with h | ⟨c, hc⟩
   · refine ⟨b, ?_⟩
     by_contra hle
@@ -148,13 +148,13 @@ theorem exists_valuation_gt_one (uniformThetaSelfBound : FunctionFieldInputs) (h
     have := Real.log_nonpos (NNReal.coe_nonneg _) hle
     unfold size2 at h
     linarith
-  · have hNonzero : t - algebraMap L Ω c ≠ 0 := fun h0 =>
+  · have hSubNeZero : t - algebraMap L Ω c ≠ 0 := fun h0 =>
       hB.trans (by rw [sub_eq_zero.1 h0]; exact isAlgebraic_algebraMap c)
-    obtain ⟨hFamily20, hIntegralZero⟩ := growthProp.product _ hNonzero
+    obtain ⟨hProduct, hProductEq⟩ := hMean4.product _ hSubNeZero
     have hex : ∃ b' : NormalizedPlace L t, size2 (b'.1 (t - algebraMap L Ω c)) < 0 := by
       by_contra hno
       push_neg at hno
-      have := mean_pos_of_nonneg_of_pos growthProp hFamily20 hno b (by rw [hc]; norm_num)
+      have := mean_pos_of_nonneg_of_pos hMean4 hProduct hno b (by rw [hc]; norm_num)
       linarith
     obtain ⟨b', hb'⟩ := hex
     refine ⟨b', ?_⟩
@@ -178,35 +178,35 @@ end ValuationMeans
 
 open ValuedFunctionFields ValuationMeans in
 theorem valuation_mean_conclusion_of_inputs : certificateHeightGapStatement := by
-  intro uniformThetaSelfBound DominatesAckIterates hComparison32 L Ω _ _ _ τ hB r n N x γ hSupp3 hneg
-  have growthProp := DominatesAckIterates.mean L Ω τ hB
+  intro hFiltSpan2 hDominates hComparison L Ω _ _ _ τ hB r n N x γ hSupp hneg
+  have hMean4 := hDominates.mean L Ω τ hB
   haveI := hB.char
-  obtain ⟨f, hfNeZero2, hf⟩ := hneg
-  have hs : ∃ i : Fin r, x (2 * (i : ℕ)) ≠ 0 := let ⟨i, hi, h⟩ := hSupp3.1; ⟨⟨i, hi⟩, h⟩
-  have ht : ∃ i : Fin r, x (2 * (i : ℕ) + 1) ≠ 0 := let ⟨i, hi, h⟩ := hSupp3.2; ⟨⟨i, hi⟩, h⟩
+  obtain ⟨f, hFSpec, hf⟩ := hneg
+  have hs : ∃ i : Fin r, x (2 * (i : ℕ)) ≠ 0 := let ⟨i, hi, h⟩ := hSupp.1; ⟨⟨i, hi⟩, h⟩
+  have ht : ∃ i : Fin r, x (2 * (i : ℕ) + 1) ≠ 0 := let ⟨i, hi, h⟩ := hSupp.2; ⟨⟨i, hi⟩, h⟩
   haveI : Nonempty (Fin r) := ⟨hs.choose⟩
-  have hTauNonneg : τ ≠ 0 := fun h => hB.trans (by rw [h]; exact isAlgebraic_zero)
-  have hA := log_sup_has_finite_degree_steps growthProp (fun i : Fin r => x (2 * (i : ℕ))) hs
-  have hC := log_sup_has_finite_degree_steps growthProp (fun i : Fin r => x (2 * (i : ℕ) + 1)) ht
-  obtain ⟨hMulEvalBound, hmf⟩ := growthProp.product f hfNeZero2
-  obtain ⟨hsBound8, -⟩ := growthProp.product τ hTauNonneg
+  have hTauNeZero : τ ≠ 0 := fun h => hB.trans (by rw [h]; exact isAlgebraic_zero)
+  have hA := log_sup_has_finite_degree_steps hMean4 (fun i : Fin r => x (2 * (i : ℕ))) hs
+  have hC := log_sup_has_finite_degree_steps hMean4 (fun i : Fin r => x (2 * (i : ℕ) + 1)) ht
+  obtain ⟨hFProd, hmf⟩ := hMean4.product f hFSpec
+  obtain ⟨hTauProd, -⟩ := hMean4.product τ hTauNeZero
   have hBf : IsAdmissiblePlaceFunction fun b : NormalizedPlace L τ => (-1 : ℝ) * size2 (b.1 f) :=
-    growthProp.map₂ (fun u _ => (-1) * u) _ _ (by norm_num) hMulEvalBound hMulEvalBound
+    hMean4.map₂ (fun u _ => (-1) * u) _ _ (by norm_num) hFProd hFProd
   have hP : IsAdmissiblePlaceFunction fun b : NormalizedPlace L τ => max 0 ((-1 : ℝ) * size2 (b.1 τ)) :=
-    growthProp.map₂ (fun u _ => max 0 ((-1) * u)) _ _ (by norm_num) hsBound8 hsBound8
+    hMean4.map₂ (fun u _ => max 0 ((-1) * u)) _ _ (by norm_num) hTauProd hTauProd
   have hFirstMomentZero11 : mean2 (fun b : NormalizedPlace L τ => (-1 : ℝ) * size2 (b.1 f)) = 0 := by
-    rw [first_moment_const_mul growthProp (-1) hMulEvalBound, hmf, mul_zero]
-  have hmP : 0 < mean2 fun b : NormalizedPlace L τ => max 0 ((-1 : ℝ) * size2 (b.1 τ)) := by
-    obtain ⟨prodB, hNonneg6⟩ := exists_valuation_gt_one growthProp uniformThetaSelfBound hB
-    refine mean_pos_of_nonneg_of_pos growthProp hP (fun b => le_max_left _ _) prodB ?_
-    have : 0 < Real.log (prodB.1 τ : ℝ) := Real.log_pos hNonneg6
+    rw [first_moment_const_mul hMean4 (-1) hFProd, hmf, mul_zero]
+  have hSumPos : 0 < mean2 fun b : NormalizedPlace L τ => max 0 ((-1 : ℝ) * size2 (b.1 τ)) := by
+    obtain ⟨basePoint43, hPhiPos2⟩ := exists_valuation_gt_one hMean4 hFiltSpan2 hB
+    refine mean_pos_of_nonneg_of_pos hMean4 hP (fun b => le_max_left _ _) basePoint43 ?_
+    have : 0 < Real.log (basePoint43.1 τ : ℝ) := Real.log_pos hPhiPos2
     refine lt_max_of_lt_right ?_
     unfold size2
     linarith
   have hfac : ∀ b : NormalizedPlace L τ, valuationToAbsoluteValue2 b.1 ((N + 1).factorial : Ω) = 1 := fun b => by
     rw [valuation_to_absolute_value_apply, ← map_natCast (algebraMap L Ω),
       b.2.1 _ (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero _)), NNReal.coe_one]
-  have hPoint4 : ∀ b : NormalizedPlace L τ, (n : ℝ) * Real.log (⨆ i : Fin r, (b.1 (x (2 * (i : ℕ))) : ℝ)) +
+  have hLogIneq : ∀ b : NormalizedPlace L τ, (n : ℝ) * Real.log (⨆ i : Fin r, (b.1 (x (2 * (i : ℕ))) : ℝ)) +
       (-1 : ℝ) * size2 (b.1 f) + max 0 ((-1 : ℝ) * size2 (b.1 τ)) ≤
         (n : ℝ) * Real.log (⨆ i : Fin r, (b.1 (x (2 * (i : ℕ) + 1)) : ℝ)) := by
     intro b
@@ -214,24 +214,24 @@ theorem valuation_mean_conclusion_of_inputs : certificateHeightGapStatement := b
         ⨆ i : Fin r, (b.1 (x (2 * (i : ℕ) + 1)) : ℝ) := exists_eq_ciSup_of_finite
     obtain ⟨i, hi⟩ : ∃ i : Fin r, (b.1 (x (2 * (i : ℕ))) : ℝ) =
         ⨆ i : Fin r, (b.1 (x (2 * (i : ℕ))) : ℝ) := exists_eq_ciSup_of_finite
-    have hTPos : 0 < (b.1 (x (2 * (l : ℕ) + 1)) : ℝ) := by
+    have hOddPos : 0 < (b.1 (x (2 * (l : ℕ) + 1)) : ℝ) := by
       obtain ⟨j, hj⟩ := ht
       rw [hl]
       exact (valuation_pos_of_ne_zero4 b.1 hj).trans_le
         (le_ciSup (f := fun i : Fin r => (b.1 (x (2 * (i : ℕ) + 1)) : ℝ)) (Set.finite_range _).bddAbove j)
-    have hSPos : 0 < (b.1 (x (2 * (i : ℕ))) : ℝ) := by
+    have hEvenPos : 0 < (b.1 (x (2 * (i : ℕ))) : ℝ) := by
       obtain ⟨j, hj⟩ := hs
       rw [hi]
       exact (valuation_pos_of_ne_zero4 b.1 hj).trans_le
         (le_ciSup (f := fun i : Fin r => (b.1 (x (2 * (i : ℕ))) : ℝ)) (Set.finite_range _).bddAbove j)
-    have hLe3 : x (2 * (l : ℕ) + 1) ≠ 0 := fun h => by rw [h, map_zero] at hTPos; simp at hTPos
-    have hFactorPos4 := valuation_pos_of_ne_zero4 b.1 hfNeZero2
-    have hThetaPos3 := valuation_pos_of_ne_zero4 b.1 hTauNonneg
+    have hOddNeZero : x (2 * (l : ℕ) + 1) ≠ 0 := fun h => by rw [h, map_zero] at hOddPos; simp at hOddPos
+    have hFactF := valuation_pos_of_ne_zero4 b.1 hFSpec
+    have hFactTau := valuation_pos_of_ne_zero4 b.1 hTauNeZero
     have key : ∀ e ≤ 1, (b.1 f : ℝ) * (b.1 (x (2 * (i : ℕ))) : ℝ) ^ n * (b.1 τ : ℝ) ^ e ≤
         (b.1 (x (2 * (l : ℕ) + 1)) : ℝ) ^ n := by
       intro e he
       rcases hf l l.2 i i.2 e he with h | hc
-      · exact absurd h hLe3
+      · exact absurd h hOddNeZero
       have hz : ∀ u, valuationToAbsoluteValue2 b.1 (if u % 2 = 0 then algebraMap L Ω (γ (u / 2))
           else truncateCoordinates r x u / x (2 * (l : ℕ) + 1)) ≤ 1 := by
         intro u
@@ -242,22 +242,22 @@ theorem valuation_mean_conclusion_of_inputs : certificateHeightGapStatement := b
           split_ifs with hu2
           · obtain ⟨j, rfl⟩ : ∃ j, u = 2 * j + 1 := ⟨u / 2, by omega⟩
             have hj : j < r := by omega
-            rw [map_div₀, NNReal.coe_div, div_le_one hTPos]
+            rw [map_div₀, NNReal.coe_div, div_le_one hOddPos]
             have := le_ciSup (f := fun i : Fin r => (b.1 (x (2 * (i : ℕ) + 1)) : ℝ))
               (Set.finite_range _).bddAbove ⟨j, hj⟩
             rw [← hl] at this
             exact this
           · rw [zero_div, map_zero]; simp
-      have := (hComparison32.le (valuationToAbsoluteValue2 b.1) hc hz).2 (valuation_abs_nonarchimedean b.1)
+      have := (hComparison.le (valuationToAbsoluteValue2 b.1) hc hz).2 (valuation_abs_nonarchimedean b.1)
       rw [hfac, one_mul, valuation_to_absolute_value_apply, map_div₀, map_mul, map_mul, map_pow, map_pow, map_pow] at this
       push_cast at this
-      rwa [div_le_one (pow_pos hTPos n)] at this
-    have hK6 := key 0 (by norm_num)
-    have k1_2 := key 1 le_rfl
-    simp only [pow_zero, mul_one, pow_one] at hK6 k1_2
-    have relativeMass := Real.log_le_log (by positivity) hK6
-    have l1 := Real.log_le_log (by positivity) k1_2
-    rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow] at relativeMass
+      rwa [div_le_one (pow_pos hOddPos n)] at this
+    have hKeyZero := key 0 (by norm_num)
+    have hKeyOne := key 1 le_rfl
+    simp only [pow_zero, mul_one, pow_one] at hKeyZero hKeyOne
+    have hLogKeyZero := Real.log_le_log (by positivity) hKeyZero
+    have l1 := Real.log_le_log (by positivity) hKeyOne
+    rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow] at hLogKeyZero
     rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
       Real.log_pow, Real.log_pow] at l1
     rw [← hi, ← hl]
@@ -266,13 +266,13 @@ theorem valuation_mean_conclusion_of_inputs : certificateHeightGapStatement := b
     · rw [max_eq_left (by linarith)]; linarith
     · rw [max_eq_right (by linarith)]; linarith
   have h1 : IsAdmissiblePlaceFunction fun b : NormalizedPlace L τ => (n : ℝ) * Real.log (⨆ i : Fin r, (b.1 (x (2 * (i : ℕ))) : ℝ)) :=
-    growthProp.map₂ (fun u _ => (n : ℝ) * u) _ _ (by simp) hA hA
-  have h2 := growthProp.map₂ (fun u v => u + v) _ _ (by simp) h1 hBf
-  have h3 := growthProp.map₂ (fun u v => u + v) _ _ (by simp) h2 hP
+    hMean4.map₂ (fun u _ => (n : ℝ) * u) _ _ (by simp) hA hA
+  have h2 := hMean4.map₂ (fun u v => u + v) _ _ (by simp) h1 hBf
+  have h3 := hMean4.map₂ (fun u v => u + v) _ _ (by simp) h2 hP
   have h4 : IsAdmissiblePlaceFunction fun b : NormalizedPlace L τ => (n : ℝ) * Real.log (⨆ i : Fin r, (b.1 (x (2 * (i : ℕ) + 1)) : ℝ)) :=
-    growthProp.map₂ (fun u _ => (n : ℝ) * u) _ _ (by simp) hC hC
-  have hm := first_moment_mono growthProp h3 h4 hPoint4
-  rw [first_moment_add growthProp h2 hP, first_moment_add growthProp h1 hBf, first_moment_const_mul growthProp _ hA, first_moment_const_mul growthProp _ hC, hFirstMomentZero11] at hm
+    hMean4.map₂ (fun u _ => (n : ℝ) * u) _ _ (by simp) hC hC
+  have hm := first_moment_mono hMean4 h3 h4 hLogIneq
+  rw [first_moment_add hMean4 h2 hP, first_moment_add hMean4 h1 hBf, first_moment_const_mul hMean4 _ hA, first_moment_const_mul hMean4 _ hC, hFirstMomentZero11] at hm
   show mean2 (fun b : NormalizedPlace L τ => Real.log (⨆ i : Fin r, (b.1 (x (2 * (i : ℕ))) : ℝ))) <
     mean2 (fun b : NormalizedPlace L τ => Real.log (⨆ i : Fin r, (b.1 (x (2 * (i : ℕ) + 1)) : ℝ)))
   by_contra hcon

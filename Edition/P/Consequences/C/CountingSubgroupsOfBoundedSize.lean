@@ -64,8 +64,7 @@ private theorem card_bounded_polynomials_le :
       ≤ (Fintype.piFinset fun _ : σ → Fin (e + 1) => Finset.Icc (-(2 ^ e : ℤ)) (2 ^ e)).card := by
         refine Finset.card_le_card_of_injOn (fun H v => H.coeff (boundedExponentFinsupp v)) (fun H hH => ?_)
           (fun H hH H' hOneLeH3 h => ?_)
-        · exact Fintype.mem_piFinset.2 fun v => coeff_mem_bounded_interval ((Set.Finite.mem_toFinset
-            (finite_bounded_polynomials3 σ e)).1 hH) v
+        · exact Fintype.mem_piFinset.2 fun v => coeff_mem_bounded_interval ((Set.Finite.mem_toFinset (finite_bounded_polynomials3 σ e)).1 hH) v
         · exact bounded_poly_ext_on_box ((Set.Finite.mem_toFinset (finite_bounded_polynomials3 σ e)).1 hH)
             ((Set.Finite.mem_toFinset (finite_bounded_polynomials3 σ e)).1 hOneLeH3) (congrFun h)
     _ = (2 * 2 ^ e + 1) ^ (e + 1) ^ Fintype.card σ := by
@@ -84,10 +83,10 @@ private theorem aeval_smul_of_homogeneous {R S σ : Type} [CommSemiring R] [Comm
   classical
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 private theorem map_aeval_int {S S' σ F : Type} [CommRing S] [CommRing S'] [Algebra ℤ S] [Algebra ℤ S']
@@ -132,12 +131,12 @@ private theorem count_bound_le_growth_iterate {Γ : ℕ → ℕ} (hΓ : Good Γ)
     omega
   have he : (g + 1) ^ (g + 1) ≤ Γ^[2] g := hΓ.twice_pow_le hg1 hg1
   have hN : (2 * 2 ^ g + 1) ^ (g + 1) ^ (g + 1) ≤ Γ^[3] g := hΓ.twice_pow_le (hΓ.up hc (by norm_num)) he
-  have hNLe3 : ((2 * 2 ^ g + 1) ^ (g + 1) ^ (g + 1)) ^ g ≤ Γ^[4] g := hΓ.twice_pow_le hN (hΓ.up h0 (by norm_num))
+  have hPowLeIter : ((2 * 2 ^ g + 1) ^ (g + 1) ^ (g + 1)) ^ g ≤ Γ^[4] g := hΓ.twice_pow_le hN (hΓ.up h0 (by norm_num))
   have hgg : g ^ g ≤ Γ^[1] g := hΓ.twice_pow_le h0 h0
-  have hProdBound : ((2 * 2 ^ g + 1) ^ (g + 1) ^ (g + 1)) ^ g * g ^ g ≤ Γ^[5] g :=
-    hΓ.val_prod_le_add hNLe3 (hΓ.up hgg (by norm_num))
+  have hPowMulLe : ((2 * 2 ^ g + 1) ^ (g + 1) ^ (g + 1)) ^ g * g ^ g ≤ Γ^[5] g :=
+    hΓ.val_prod_le_add hPowLeIter (hΓ.up hgg (by norm_num))
   have h2 : 2 ^ g ≤ Γ^[1] g := hΓ.two_pow_le_growth h0
-  exact hΓ.val_prod_le_add (hΓ.up h2 (by norm_num)) hProdBound
+  exact hΓ.val_prod_le_add (hΓ.up h2 (by norm_num)) hPowMulLe
 
 end SizedSubgroupCounting
 
@@ -167,17 +166,17 @@ theorem exists_finset_cover_sized_subgroups {Γ : ℕ → ℕ} (hΓ : Good Γ) {
   let Sets : Finset (Set (G.RationalPoint2 E)) := Finset.univ.biUnion inner
   set N := (2 * 2 ^ g + 1) ^ (g + 1) ^ (g + 1)
   have hg : 1 ≤ g := by omega
-  have hNPos : 1 ≤ N := Nat.one_le_iff_ne_zero.2 (by positivity)
+  have hOneLeN : 1 ≤ N := Nat.one_le_iff_ne_zero.2 (by positivity)
   have hinner : ∀ T, (inner T).card ≤ N ^ g * g ^ g := fun T => by
     have hroots : ∀ hs ∈ Fintype.piFinset fun _ : Fin (r + 1) => B T, (roots T hs).card ≤ g ^ (r + 1) :=
-      fun hs hNormAux2 => by
+      fun hs hMem202 => by
       rw [Fintype.card_piFinset]
       calc ∏ l, ((univariateRelation (E := E) T (hs l)).aroots _).toFinset.card ≤ ∏ _l : Fin (r + 1), g :=
             Finset.prod_le_prod fun l _ =>
               (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans
                 (Polynomial.natDegree_map_le.trans ((specialized_natDegree_le_totalDegree T (hs l)).trans
                   ((Set.Finite.mem_toFinset (finite_bounded_polynomials3 (Option T) g)).1
-                    (Fintype.mem_piFinset.1 hNormAux2 l)).1)))
+                    (Fintype.mem_piFinset.1 hMem202 l)).1)))
         _ = g ^ (r + 1) := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     have hB : (B T).card ≤ N := by
       refine card_bounded_polynomials_le.trans (Nat.pow_le_pow_right (by omega) (Nat.pow_le_pow_right (by omega) ?_))
@@ -188,12 +187,12 @@ theorem exists_finset_cover_sized_subgroups {Γ : ℕ → ℕ} (hΓ : Good Γ) {
         ≤ ∑ hs ∈ Fintype.piFinset (fun _ : Fin (r + 1) => B T), ((roots T hs).image _).card :=
           Finset.card_biUnion_le
       _ ≤ ∑ _hs ∈ Fintype.piFinset (fun _ : Fin (r + 1) => B T), g ^ (r + 1) :=
-          Finset.sum_le_sum fun hs hNormAux2 => Finset.card_image_le.trans (hroots hs hNormAux2)
+          Finset.sum_le_sum fun hs hMem202 => Finset.card_image_le.trans (hroots hs hMem202)
       _ = (B T).card ^ (r + 1) * g ^ (r + 1) := by
           rw [Finset.sum_const, smul_eq_mul, Fintype.card_piFinset, Finset.prod_const, Finset.card_univ,
             Fintype.card_fin]
       _ ≤ N ^ g * g ^ g := Nat.mul_le_mul
-          ((Nat.pow_le_pow_left hB _).trans (Nat.pow_le_pow_right hNPos hr))
+          ((Nat.pow_le_pow_left hB _).trans (Nat.pow_le_pow_right hOneLeN hr))
           (Nat.pow_le_pow_right hg hr)
   have hSetsCard : Sets.card ≤ Γ^[9] g := by
     calc Sets.card ≤ ∑ T, (inner T).card := Finset.card_biUnion_le
@@ -209,12 +208,12 @@ theorem exists_finset_cover_sized_subgroups {Γ : ℕ → ℕ} (hΓ : Good Γ) {
       (fun H hH => Finset.mem_preimage.1 hH) SetLike.coe_injective.injOn) hSetsCard
   rw [Finset.mem_preimage]
   obtain ⟨L, _, _, _, _, δ, o, b, T, hb, -, hind, hsize, hmem⟩ := hH
-  choose hs hNonzero hBounded3 homogeneousEvaluation using hsize
+  choose hs hNonzero hFinite57 homogeneousEvaluation using hsize
   have hg' : Function.Injective (aeval fun t : T => b t : MvPolynomial T E →ₐ[E] L) :=
     algebraicIndependent_iff_injective_aeval.1 hind
   set φ := IsFractionRing.liftAlgHom (K := FractionRing (MvPolynomial T E)) hg' with hφ
   set ψ := eval₂Hom (φ : FractionRing (MvPolynomial T E) →+* L) b with hψ
-  have hPhiAux3 : ∀ t : T, φ (algebraMap (MvPolynomial T E) (FractionRing (MvPolynomial T E)) (X t)) = b t := fun t => by
+  have hPhiX : ∀ t : T, φ (algebraMap (MvPolynomial T E) (FractionRing (MvPolynomial T E)) (X t)) = b t := fun t => by
     simp [hφ, IsFractionRing.liftAlgHom_apply, IsFractionRing.lift_algebraMap]
   have hcomap : (RingHom.ker ψ).comap (MvPolynomial.map (algebraMap E (FractionRing (MvPolynomial T E)))) =
       RingHom.ker (aeval b : MvPolynomial (Fin (r + 1)) E →ₐ[E] L) := by
@@ -229,11 +228,11 @@ theorem exists_finset_cover_sized_subgroups {Γ : ℕ → ℕ} (hΓ : Good Γ) {
     rw [map_aeval_int]
     convert homogeneousEvaluation l using 3
     funext o
-    cases o <;> simp [hψ, hPhiAux3]
+    cases o <;> simp [hψ, hPhiX]
   set K := FractionRing (MvPolynomial T E)
   set P := RingHom.ker ψ with hP
   haveI : P.IsPrime := RingHom.ker_isPrime ψ
-  have hPointNondeg : ∀ l, Polynomial.aeval (Ideal.Quotient.mk P (X l)) (univariateRelation T (hs l)) = 0 := fun l => by
+  have hAevalZero : ∀ l, Polynomial.aeval (Ideal.Quotient.mk P (X l)) (univariateRelation T (hs l)) = 0 := fun l => by
     rw [← Ideal.Quotient.mkₐ_eq_mk K, Polynomial.aeval_algHom_apply, ← relation_poly_eq_aeval_univariate,
       Ideal.Quotient.mkₐ_eq_mk]
     exact Ideal.Quotient.eq_zero_iff_mem.2 (hrel (Ideal.subset_span ⟨l, rfl⟩))
@@ -246,7 +245,7 @@ theorem exists_finset_cover_sized_subgroups {Γ : ℕ → ℕ} (hΓ : Good Γ) {
     | add p q hp hq => rw [map_add]; exact hp.add hq
     | mul_X p l hp =>
       rw [map_mul]
-      exact hp.mul (IsAlgebraic.isIntegral ⟨univariateRelation T (hs l), univariate_relation_ne_zero T (hNonzero l), hPointNondeg l⟩)⟩
+      exact hp.mul (IsAlgebraic.isIntegral ⟨univariateRelation T (hs l), univariate_relation_ne_zero T (hNonzero l), hAevalZero l⟩)⟩
   haveI : IsDomain (MvPolynomial (Fin (r + 1)) K ⧸ P) := Ideal.Quotient.isDomain P
   haveI : Module.IsTorsionFree K (MvPolynomial (Fin (r + 1)) K ⧸ P) :=
     Module.isTorsionFree_iff_algebraMap_injective.2 (algebraMap K _).injective
@@ -262,24 +261,24 @@ theorem exists_finset_cover_sized_subgroups {Γ : ℕ → ℕ} (hΓ : Good Γ) {
     · simp [α]
   have hmax : P.IsMaximal := Ideal.Quotient.maximal_of_isField _
     (isField_of_isIntegral_of_isField' (Field.toIsField K))
-  have hKer : RingHom.ker (eval₂Hom (algebraMap K (AlgebraicClosure K)) α) = P := by
+  have hKerEq : RingHom.ker (eval₂Hom (algebraMap K (AlgebraicClosure K)) α) = P := by
     rw [hfα]
     refine (hmax.eq_of_le (RingHom.ker_ne_top _) fun x hx => ?_).symm
     rw [RingHom.mem_ker, RingHom.comp_apply, Ideal.Quotient.eq_zero_iff_mem.2 hx, map_zero]
-  have hLevelSet : (H : Set (G.RationalPoint2 E)) = zeroSet (genericPointMap T α) := by
+  have hHEq : (H : Set (G.RationalPoint2 E)) = zeroSet (genericPointMap T α) := by
     show _ = zeroSet ((RingHom.ker (eval₂Hom (algebraMap K (AlgebraicClosure K)) α)).comap _)
-    rw [hKer, hP, hcomap]
+    rw [hKerEq, hP, hcomap]
     obtain ⟨u, hu, hrep⟩ := hb.exists_finite_approx_smul (importedLogForms.RationalPoint2.has_rep δ)
     ext p
     simp only [zeroSet, Set.mem_setOf_eq, SetLike.mem_coe, hmem p, importedLogForms.RationalPoint2.Specialises2]
     refine forall_congr' fun q => forall_congr' fun e => forall_congr' fun hq => imp_congr_left ?_
     rw [RingHom.mem_ker, hrep, aeval_smul_of_homogeneous hq, mul_eq_zero, or_iff_right (pow_ne_zero _ hu)]
-  rw [hLevelSet]
+  rw [hHEq]
   refine Finset.mem_biUnion.2 ⟨T, Finset.mem_univ _, Finset.mem_biUnion.2 ⟨hs, ?_, Finset.mem_image.2 ⟨α, ?_, rfl⟩⟩⟩
-  · exact Fintype.mem_piFinset.2 fun l => (Set.Finite.mem_toFinset (finite_bounded_polynomials3 (Option T) g)).2 (hBounded3 l)
+  · exact Fintype.mem_piFinset.2 fun l => (Set.Finite.mem_toFinset (finite_bounded_polynomials3 (Option T) g)).2 (hFinite57 l)
   · refine Fintype.mem_piFinset.2 fun l => Multiset.mem_toFinset.2 (Polynomial.mem_aroots.2
       ⟨univariate_relation_ne_zero T (hNonzero l), ?_⟩)
     show Polynomial.aeval (f (Ideal.Quotient.mk P (X l))) _ = 0
-    rw [Polynomial.aeval_algHom_apply, hPointNondeg l, map_zero]
+    rw [Polynomial.aeval_algHom_apply, hAevalZero l, map_zero]
 
 end ArithmeticResults.LogCotangent2

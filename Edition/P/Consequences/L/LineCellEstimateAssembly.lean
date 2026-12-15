@@ -95,7 +95,7 @@ theorem hasDenseRange_of_card_gt (ρ : Fin (k + 1) → L) (x₀ : L) (X : Finset
   push Not at imported_bound_spec
   set P := uniqueAlgEquiv L Unit H with hPEq
   have hP : P ≠ 0 := (map_ne_zero_iff _ (uniqueAlgEquiv L Unit).injective).mpr hH
-  have hRoot5 : ∀ x ∈ X, P.IsRoot (x - x₀) := by
+  have hShiftedRoots : ∀ x ∈ X, P.IsRoot (x - x₀) := by
     intro x hx
     have h0 := imported_bound_spec _ ⟨x, hx, rfl⟩
     have e := eval₂_const_uniqueAlgEquiv (f := H) (φ := RingHom.id L) (a := x - x₀)
@@ -105,7 +105,7 @@ theorem hasDenseRange_of_card_gt (ρ : Fin (k + 1) → L) (x₀ : L) (X : Finset
   have hsub : X.image (· - x₀) ⊆ P.roots.toFinset := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-    exact Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hP).mpr (hRoot5 x hx))
+    exact Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hP).mpr (hShiftedRoots x hx))
   have h1 := Finset.card_le_card hsub
   rw [Finset.card_image_of_injective _ (sub_left_injective)] at h1
   have h2 := (Multiset.toFinset_card_le P.roots).trans (Polynomial.card_roots' P)
@@ -129,7 +129,7 @@ theorem logHeight_sub_le2 [NumberField L] {J : ℝ} (hIndexWeightEq : finrank �
 
 theorem place_eq_one_iff_order_zero [NumberField L] (w : FinitePlace L) {y : L} (hy : y ≠ 0) :
     w y = 1 ↔ projectiveVanishingOrder (FinitePlace.maximalIdeal w) y = 0 := by
-  have hVal2 : (FinitePlace.maximalIdeal w).valuation L y ≠ 0 := by simpa using hy
+  have hValuationYNeZero : (FinitePlace.maximalIdeal w).valuation L y ≠ 0 := by simpa using hy
   rw [← FinitePlace.norm_embedding_eq, FinitePlace.norm_embedding', NNReal.coe_eq_one,
     WithZeroMulInt.toNNReal_eq_one_iff _ _ (ne_of_gt (NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal _))]
   constructor
@@ -137,7 +137,7 @@ theorem place_eq_one_iff_order_zero [NumberField L] (w : FinitePlace L) {y : L} 
     simp only [projectiveVanishingOrder, h, WithZero.log_one, neg_zero]
   · intro h
     have h' : WithZero.log ((FinitePlace.maximalIdeal w).valuation L y) = 0 := by simpa [projectiveVanishingOrder] using h
-    rw [← WithZero.exp_log hVal2, h', WithZero.exp_zero]
+    rw [← WithZero.exp_log hValuationYNeZero, h', WithZero.exp_zero]
 
 theorem finsum_bound_of_restricted_sum [NumberField L] {A E : ℝ} {F : FinitePlace L → ℝ} {c : FinitePlace L → Prop}
     {dec : DecidablePred c} (h : A + ∑ᶠ w, (F w - if c w then ArithmeticCore.V.importedCharts.logNorm2 w else 0) ≤ E)
@@ -146,17 +146,17 @@ theorem finsum_bound_of_restricted_sum [NumberField L] {A E : ℝ} {F : FinitePl
     (hS : ∀ w, FinitePlace.maximalIdeal w ∈ S → w ∈ U) : A + ∑ᶠ w, F w ≤ placeLogNormSum S + E := by
   have hG : ∀ w, (if c w then ArithmeticCore.V.importedCharts.logNorm2 w else 0) ≠ 0 → w ∈ U := by
     intro w hw
-    by_cases hWeightLeFour : c w
-    · exact (hc w hWeightLeFour).1
-    · simp [hWeightLeFour] at hw
+    by_cases hCw2 : c w
+    · exact (hc w hCw2).1
+    · simp [hCw2] at hw
   rw [finsum_sub_distrib (hU.subset hF) (hU.subset hG)] at h
   have hI : ∀ w : FinitePlace L, (if c w then ArithmeticCore.V.importedCharts.logNorm2 w else 0) ≤
       S.indicator logNorm2 (FinitePlace.equivHeightOneSpectrum w) := by
     intro w
-    by_cases hWeightLeFour : c w
-    · simp only [hWeightLeFour, ↓reduceIte, FinitePlace.equivHeightOneSpectrum_apply, Set.indicator_of_mem (hc w hWeightLeFour).2]
+    by_cases hCw2 : c w
+    · simp only [hCw2, ↓reduceIte, FinitePlace.equivHeightOneSpectrum_apply, Set.indicator_of_mem (hc w hCw2).2]
       rfl
-    · simp only [hWeightLeFour, ↓reduceIte]
+    · simp only [hCw2, ↓reduceIte]
       exact Set.indicator_nonneg (fun v _ => Real.log_natCast_nonneg _) _
   have hle : ∑ᶠ w, (if c w then ArithmeticCore.V.importedCharts.logNorm2 w else 0) ≤ placeLogNormSum S := by
     calc _ ≤ ∑ᶠ w, S.indicator logNorm2 (FinitePlace.equivHeightOneSpectrum w) :=
@@ -168,47 +168,47 @@ theorem finsum_bound_of_restricted_sum [NumberField L] {A E : ℝ} {F : FinitePl
 end LocalClusterHeightEstimate
 
 open LocalClusterHeightEstimate in
-theorem cellEstimate_of_fibre (maxCoordIndex : HeightPlaceRealization) (G : ℕ → ℕ) (fibre : BoundedDegreeDenseHeightBound G) : LocalClusterHeightEstimate G := by
-  intro k n g J θ L _ _ ρ z w₀ x₀ X hUpper13 hL hg hIndexJ hθ hThetaLe hρ hRhoHeight hEvalZero5 hEvalNeZero10 hx₀ hX hcard
+theorem cellEstimate_of_fibre (hHeightPlace : HeightPlaceRealization) (G : ℕ → ℕ) (fibre : BoundedDegreeDenseHeightBound G) : LocalClusterHeightEstimate G := by
+  intro k n g J θ L _ _ ρ z w₀ x₀ X hKLeN hL hg hIndexJ hθ hThetaLe hρ hRhoHeight hEvalZero hEvalNeZero hx₀ hX hcard
   classical
-  have hCardEstimate4 : Fintype.card (AuxVarIndex k n ⊕ Unit ⊕ Fin (k + 2)) ≤ g := by
+  have hIndexCardLeG : Fintype.card (AuxVarIndex k n ⊕ Unit ⊕ Fin (k + 2)) ≤ g := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_unit]
     nlinarith
-  obtain ⟨p, hpT, hp⟩ := fibre g (AuxVarIndex k n) Unit (Fin (k + 2)) (clusterDifferencePoly k n) hCardEstimate4
+  obtain ⟨p, hpT, hp⟩ := fibre g (AuxVarIndex k n) Unit (Fin (k + 2)) (clusterDifferencePoly k n) hIndexCardLeG
     (fun a => line_estimates_bounded (by nlinarith) a) L (hL.1.trans (by nlinarith)) (scalar_descends ρ z x₀)
     ((fun x => (trivialAbelianVariety ρ x₀ x, unitConstants L k)) '' (X : Set L)) (by rintro _ ⟨x, -, rfl⟩; exact line_tangent_compatible ρ z x₀ x)
     (hasDenseRange_of_card_gt ρ x₀ X _ hcard)
-  obtain ⟨x, hxMem, rfl⟩ := hpT
-  refine ⟨x, hxMem, ?_⟩
-  obtain ⟨hxr, hxx₀, hxh, hcell⟩ := hX x hxMem
-  have hNonzero : ∀ a, x - exists_fourth_root_of_vanishing ρ a ≠ 0 := fun a => Finset.prod_ne_zero_iff.mp hxr a (Finset.mem_univ a)
-  have hSubNeZero : x - x₀ ≠ 0 := sub_ne_zero.mpr hxx₀
-  obtain ⟨errorRate, bL, hH⟩ := maxCoordIndex L (k + 1) (fun a => (x - exists_fourth_root_of_vanishing ρ a)⁻¹) (fun a => inv_ne_zero (hNonzero a))
+  obtain ⟨x, hXMem, rfl⟩ := hpT
+  refine ⟨x, hXMem, ?_⟩
+  obtain ⟨hxr, hxx₀, hxh, hcell⟩ := hX x hXMem
+  have hRootDiffNeZero : ∀ a, x - exists_fourth_root_of_vanishing ρ a ≠ 0 := fun a => Finset.prod_ne_zero_iff.mp hxr a (Finset.mem_univ a)
+  have hXDiffNeZero : x - x₀ ≠ 0 := sub_ne_zero.mpr hxx₀
+  obtain ⟨maxInvIndex, bL, hH⟩ := hHeightPlace L (k + 1) (fun a => (x - exists_fourth_root_of_vanishing ρ a)⁻¹) (fun a => inv_ne_zero (hRootDiffNeZero a))
   let a' : InfinitePlace L → Unit → Unit ⊕ Fin (k + 2) :=
-    fun w => if w = w₀ then fun _ => .inl () else fun _ => .inr (errorRate w)
+    fun w => if w = w₀ then fun _ => .inl () else fun _ => .inr (maxInvIndex w)
   let b' : FinitePlace L → Unit → Unit ⊕ Fin (k + 2) := fun w _ => .inr (bL w)
   have ha' : ∀ w, tangentLogMinor (trivialAbelianVariety ρ x₀ x) (unitConstants L k) (a' w) ≠ 0 := by
     intro w
     rw [det_tangent_eq_inv]
     simp only [a']
-    split_ifs <;> simp [trivialAbelianVariety, hSubNeZero, hNonzero]
+    split_ifs <;> simp [trivialAbelianVariety, hXDiffNeZero, hRootDiffNeZero]
   have hb' : ∀ w, tangentLogMinor (trivialAbelianVariety ρ x₀ x) (unitConstants L k) (b' w) ≠ 0 := by
     intro w
     rw [det_tangent_eq_inv]
-    simp [b', trivialAbelianVariety, hNonzero]
+    simp [b', trivialAbelianVariety, hRootDiffNeZero]
   have key := hp a' b' ha' hb'
   simp only [det_tangent_eq_inv, b', trivialAbelianVariety, Sum.elim_inr] at key
-  have hinf : ∑ w : InfinitePlace L, (w.mult : ℝ) * log (w (x - exists_fourth_root_of_vanishing ρ (errorRate w))⁻¹) - log θ ≤
+  have hinf : ∑ w : InfinitePlace L, (w.mult : ℝ) * log (w (x - exists_fourth_root_of_vanishing ρ (maxInvIndex w))⁻¹) - log θ ≤
       ∑ w : InfinitePlace L, (w.mult : ℝ) *
         log (w (Sum.elim (fun _ : Unit => x - x₀) (fun a => x - exists_fourth_root_of_vanishing ρ a) (a' w ()))⁻¹) := by
-    have hPointwise : ∀ w : InfinitePlace L, (w.mult : ℝ) * log (w (x - exists_fourth_root_of_vanishing ρ (errorRate w))⁻¹) +
+    have hInfiniteLogSum : ∀ w : InfinitePlace L, (w.mult : ℝ) * log (w (x - exists_fourth_root_of_vanishing ρ (maxInvIndex w))⁻¹) +
         (if w = w₀ then -log θ else 0) ≤
         (w.mult : ℝ) * log (w (Sum.elim (fun _ : Unit => x - x₀) (fun a => x - exists_fourth_root_of_vanishing ρ a) (a' w ()))⁻¹) := by
       intro w
       by_cases hw : w = w₀
-      · have hA : 0 < w (x - x₀) := w.pos_iff.mpr hSubNeZero
-        have hB : 0 < w (x - exists_fourth_root_of_vanishing ρ (errorRate w)) := w.pos_iff.mpr (hNonzero _)
-        have hl : log (w (x - x₀)) ≤ log θ + log (w (x - exists_fourth_root_of_vanishing ρ (errorRate w))) := by
+      · have hA : 0 < w (x - x₀) := w.pos_iff.mpr hXDiffNeZero
+        have hB : 0 < w (x - exists_fourth_root_of_vanishing ρ (maxInvIndex w)) := w.pos_iff.mpr (hRootDiffNeZero _)
+        have hl : log (w (x - x₀)) ≤ log θ + log (w (x - exists_fourth_root_of_vanishing ρ (maxInvIndex w))) := by
           rw [← Real.log_mul hθ.ne' hB.ne']
           exact Real.log_le_log hA (hw ▸ hcell _)
         have hm : (1 : ℝ) ≤ w.mult := InfinitePlace.one_le_mult
@@ -217,71 +217,71 @@ theorem cellEstimate_of_fibre (maxCoordIndex : HeightPlaceRealization) (G : ℕ 
         rw [← hw]
         nlinarith
       · simp [a', hw]
-    have hsum := Finset.sum_le_sum fun w (_ : w ∈ Finset.univ) => hPointwise w
+    have hsum := Finset.sum_le_sum fun w (_ : w ∈ Finset.univ) => hInfiniteLogSum w
     rw [Finset.sum_add_distrib, Finset.sum_ite_eq' Finset.univ w₀] at hsum
     simpa [sub_eq_add_neg] using hsum
   set U : Set (FinitePlace L) := ⋃ a, Function.mulSupport fun w : FinitePlace L => w (x - exists_fourth_root_of_vanishing ρ a) with hUDef2
-  have hU : U.Finite := Set.finite_iUnion fun a => FinitePlace.hasFiniteMulSupport (hNonzero a)
-  have hBaseMem2 : ∀ w (a : Fin (k + 2)), w (x - exists_fourth_root_of_vanishing ρ a) ≠ 1 → w ∈ U := fun w a h =>
+  have hU : U.Finite := Set.finite_iUnion fun a => FinitePlace.hasFiniteMulSupport (hRootDiffNeZero a)
+  have hPlaceMemU : ∀ w (a : Fin (k + 2)), w (x - exists_fourth_root_of_vanishing ρ a) ≠ 1 → w ∈ U := fun w a h =>
     Set.mem_iUnion.mpr ⟨a, Function.mem_mulSupport.mpr h⟩
   have hfin := finsum_bound_of_restricted_sum key (pointDifferencePlaces ρ x \ (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀ ∪ coordinatePrimeSupport z)) hU ?_ ?_ ?_
   rotate_left
   · intro w hw
-    refine hBaseMem2 w (bL w) fun h1 => hw ?_
+    refine hPlaceMemU w (bL w) fun h1 => hw ?_
     rw [map_inv₀, h1, inv_one, Real.log_one]
-  · rintro w ⟨hCoeffBound, -, hs⟩
-    refine ⟨hBaseMem2 w _ hs, ⟨bL w, fun h0 => hs ((place_eq_one_iff_order_zero w (hNonzero _)).mpr h0)⟩, ?_⟩
+  · rintro w ⟨rootIndex, -, hs⟩
+    refine ⟨hPlaceMemU w _ hs, ⟨bL w, fun h0 => hs ((place_eq_one_iff_order_zero w (hRootDiffNeZero _)).mpr h0)⟩, ?_⟩
     simp only [Set.mem_union, not_or]
     refine ⟨⟨?_, ?_⟩, ?_⟩
-    · rintro ⟨a, b, hab, hValEq⟩
+    · rintro ⟨a, b, hab, hNe83⟩
       have hnz : exists_fourth_root_of_vanishing ρ a - exists_fourth_root_of_vanishing ρ b ≠ 0 := sub_ne_zero.mpr (hρ.2.ne hab)
-      exact hValEq ((place_eq_one_iff_order_zero w hnz).mp (hCoeffBound (.inl (a, b)) hnz))
-    · rintro ⟨a, hValEq⟩
+      exact hNe83 ((place_eq_one_iff_order_zero w hnz).mp (rootIndex (.inl (a, b)) hnz))
+    · rintro ⟨a, hNe83⟩
       have hnz : x₀ - exists_fourth_root_of_vanishing ρ a ≠ 0 := Finset.prod_ne_zero_iff.mp hx₀ a (Finset.mem_univ a)
-      exact hValEq ((place_eq_one_iff_order_zero w hnz).mp (hCoeffBound (.inr (.inl a)) hnz))
-    · rintro ⟨j, hValEq⟩
+      exact hNe83 ((place_eq_one_iff_order_zero w hnz).mp (rootIndex (.inr (.inl a)) hnz))
+    · rintro ⟨j, hNe83⟩
       by_cases hz : z j = 0
-      · exact hValEq (by simp [hz, projectiveVanishingOrder])
-      · exact hValEq ((place_eq_one_iff_order_zero w hz).mp (hCoeffBound (.inr (.inr j)) hz))
-  · rintro w ⟨⟨a, hValEq⟩, -⟩
-    exact hBaseMem2 w a fun h1 => hValEq ((place_eq_one_iff_order_zero w (hNonzero a)).mp h1)
+      · exact hNe83 (by simp [hz, projectiveVanishingOrder])
+      · exact hNe83 ((place_eq_one_iff_order_zero w hz).mp (rootIndex (.inr (.inr j)) hz))
+  · rintro w ⟨⟨a, hNe83⟩, -⟩
+    exact hPlaceMemU w a fun h1 => hNe83 ((place_eq_one_iff_order_zero w (hRootDiffNeZero a)).mp h1)
   have hr := logHeight_cons_zero_le (by linarith) hRhoHeight
   have hcf : ∀ j, logHeight₁ (scalar_descends ρ z x₀ j) ≤ (n + 2) * J := by
     rintro (⟨a, b⟩ | a | j)
     · exact logHeight_sub_le2 hL.1 hIndexJ (hr a) (hr b)
-    · exact logHeight_sub_le2 hL.1 hIndexJ hEvalNeZero10 (hr a)
-    · have := hEvalZero5 j
+    · exact logHeight_sub_le2 hL.1 hIndexJ hEvalNeZero (hr a)
+    · have := hEvalZero j
       simp only [scalar_descends, Sum.elim_inr]
       nlinarith
   have hq : ∀ l, logHeight₁ (Sum.elim (fun _ : Unit => x - x₀) (fun a => x - exists_fourth_root_of_vanishing ρ a) l) ≤ (n + 2) * J := by
     rintro (_ | a)
-    · exact logHeight_sub_le2 hL.1 hIndexJ hxh hEvalNeZero10
+    · exact logHeight_sub_le2 hL.1 hIndexJ hxh hEvalNeZero
     · exact logHeight_sub_le2 hL.1 hIndexJ hxh (hr a)
   have hs1 := Finset.sum_le_card_nsmul Finset.univ _ _ fun j (_ : j ∈ Finset.univ) => hcf j
-  have hSqrtLe4 := Finset.sum_le_card_nsmul Finset.univ _ _ fun l (_ : l ∈ Finset.univ) => hq l
+  have hSumLeCardMul := Finset.sum_le_card_nsmul Finset.univ _ _ fun l (_ : l ∈ Finset.univ) => hq l
   simp only [Finset.card_univ, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_unit,
-    nsmul_eq_mul] at hs1 hSqrtLe4
-  push_cast at hs1 hSqrtLe4
-  have hkAux3 : (k : ℝ) ≤ n := by exact_mod_cast hUpper13
-  have hCount2 : ((k + 2) * (k + 2) + (k + 2 + n) + (1 + (k + 2)) : ℝ) ≤ (n + 4) ^ 2 := by nlinarith
-  have hCtl : (0 : ℝ) ≤ (n + 2) * J := by positivity
+    nsmul_eq_mul] at hs1 hSumLeCardMul
+  push_cast at hs1 hSumLeCardMul
+  have hKCastLeN : (k : ℝ) ≤ n := by exact_mod_cast hKLeN
+  have hCountLeSquare : ((k + 2) * (k + 2) + (k + 2 + n) + (1 + (k + 2)) : ℝ) ≤ (n + 4) ^ 2 := by nlinarith
+  have hMulJNonneg : (0 : ℝ) ≤ (n + 2) * J := by positivity
   set S1 := ∑ j, logHeight₁ (scalar_descends ρ z x₀ j) with hS1
-  set WeightedMaximum := ∑ l, logHeight₁ (Sum.elim (fun _ : Unit => x - x₀) (fun a => x - exists_fourth_root_of_vanishing ρ a) l) with hS2
-  have hsum : S1 + WeightedMaximum ≤ (n + 4) ^ 2 * ((n + 2) * J) := by
-    have := mul_le_mul_of_nonneg_right hCount2 hCtl
+  set diffHeightSum := ∑ l, logHeight₁ (Sum.elim (fun _ : Unit => x - x₀) (fun a => x - exists_fourth_root_of_vanishing ρ a) l) with hS2
+  have hsum : S1 + diffHeightSum ≤ (n + 4) ^ 2 * ((n + 2) * J) := by
+    have := mul_le_mul_of_nonneg_right hCountLeSquare hMulJNonneg
     nlinarith
-  have hA : S1 + WeightedMaximum + log |(discr L : ℝ)| ≤ (n + 4) ^ 3 * J := by
+  have hA : S1 + diffHeightSum + log |(discr L : ℝ)| ≤ (n + 4) ^ 3 * J := by
     have h2 : (1 : ℝ) ≤ 2 * (n + 4) ^ 2 := by nlinarith
     nlinarith [hL.2]
   have hg0 : (0 : ℝ) < g := by
     have : 0 < g := lt_of_lt_of_le (by positivity) hg
     exact_mod_cast this
-  have hE : 1 / ((g : ℝ) + 1) * (S1 + WeightedMaximum) + log |(discr L : ℝ)| / ((g : ℝ) + 1) ≤ (n + 4) ^ 3 * J / g := by
-    have e1 : 1 / ((g : ℝ) + 1) * (S1 + WeightedMaximum) + log |(discr L : ℝ)| / ((g : ℝ) + 1) =
-        (S1 + WeightedMaximum + log |(discr L : ℝ)|) / ((g : ℝ) + 1) := by ring
+  have hE : 1 / ((g : ℝ) + 1) * (S1 + diffHeightSum) + log |(discr L : ℝ)| / ((g : ℝ) + 1) ≤ (n + 4) ^ 3 * J / g := by
+    have e1 : 1 / ((g : ℝ) + 1) * (S1 + diffHeightSum) + log |(discr L : ℝ)| / ((g : ℝ) + 1) =
+        (S1 + diffHeightSum + log |(discr L : ℝ)|) / ((g : ℝ) + 1) := by ring
     have hN : (0 : ℝ) ≤ (n + 4) ^ 3 * J := mul_nonneg (by positivity) (by linarith)
     rw [e1]
-    calc (S1 + WeightedMaximum + log |(discr L : ℝ)|) / ((g : ℝ) + 1) ≤ (n + 4) ^ 3 * J / ((g : ℝ) + 1) := by gcongr
+    calc (S1 + diffHeightSum + log |(discr L : ℝ)|) / ((g : ℝ) + 1) ≤ (n + 4) ^ 3 * J / ((g : ℝ) + 1) := by gcongr
       _ ≤ (n + 4) ^ 3 * J / g := div_le_div_of_nonneg_left hN hg0 (by linarith)
   have hc : reciprocalDifferenceHeight ρ x = logHeight fun a => (x - exists_fourth_root_of_vanishing ρ a)⁻¹ := rfl
   rw [hc, hH]

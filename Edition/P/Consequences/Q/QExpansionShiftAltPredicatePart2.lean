@@ -27,11 +27,11 @@ theorem HasShiftedQExpansion.summable_norm_q_param {N A : ℕ} {f : ℍ → ℂ}
     simp only [τ']
     ring
   have hlim := ((hs τ').summable.tendsto_atTop_zero).norm
-  have hRealization : ∀ᶠ n in Filter.atTop, ‖β n * w ^ n‖ < 1 := by
+  have hNormEventuallyLtOne : ∀ᶠ n in Filter.atTop, ‖β n * w ^ n‖ < 1 := by
     simpa using hlim.eventually (gt_mem_nhds (by simp))
   refine Summable.of_norm_bounded_eventually_nat
     (summable_geometric_of_lt_one (norm_nonneg w) hw) ?_
-  filter_upwards [hRealization] with n hn
+  filter_upwards [hNormEventuallyLtOne] with n hn
   rw [norm_norm, hsq, ← pow_mul, mul_comm 2 n, pow_mul', sq, mul_pow, ← mul_assoc, norm_mul,
     norm_pow]
   calc ‖β n * w ^ n‖ * ‖w‖ ^ n ≤ 1 * ‖w‖ ^ n := by gcongr

@@ -18,7 +18,7 @@ private theorem log_div_telescoping_step {x : ℝ} (hx : 1 ≤ x) :
     rw [Real.log_div (by positivity) hx0.ne'] at h
     have : (x + 1) / x - 1 = 1 / x := by field_simp; ring
     linarith
-  have hlog : 0 ≤ Real.log (x + 1) - Real.log x := by
+  have hLogDiffNonneg : 0 ≤ Real.log (x + 1) - Real.log x := by
     have := Real.log_le_log hx0 (show x ≤ x + 1 by linarith)
     linarith
   have hmul : (x + 1) * (Real.log (x + 1) - Real.log x) ≤ 2 := by
@@ -57,10 +57,10 @@ private theorem sum_primes_log_div_mul_pred_le_two (n : ℕ) (hn : 1 ≤ n) :
     rw [Nat.mem_primesBelow] at hp
     rw [Finset.mem_Ico]
     exact ⟨hp.2.two_le, hp.1⟩
-  have hTermNonneg3 : ∀ k ∈ Finset.Ico 2 (n + 1), k ∉ Nat.primesBelow (n + 1) →
+  have hComposite : ∀ k ∈ Finset.Ico 2 (n + 1), k ∉ Nat.primesBelow (n + 1) →
       0 ≤ Real.log k / ((k : ℝ) * ((k : ℝ) - 1)) := by
     intro k hk _
-    have hkBound6 : (2 : ℝ) ≤ k := by exact_mod_cast (Finset.mem_Ico.mp hk).1
+    have hTwoLeK : (2 : ℝ) ≤ k := by exact_mod_cast (Finset.mem_Ico.mp hk).1
     have : 0 ≤ (k : ℝ) * ((k : ℝ) - 1) := by nlinarith
     exact div_nonneg (Real.log_natCast_nonneg k) this
   have hG : 0 ≤ (Real.log n + 2) / n := by
@@ -68,7 +68,7 @@ private theorem sum_primes_log_div_mul_pred_le_two (n : ℕ) (hn : 1 ≤ n) :
     positivity
   calc ∑ p ∈ Nat.primesBelow (n + 1), Real.log p / ((p : ℝ) * ((p : ℝ) - 1))
       ≤ ∑ k ∈ Finset.Ico 2 (n + 1), Real.log k / ((k : ℝ) * ((k : ℝ) - 1)) :=
-        Finset.sum_le_sum_of_subset_of_nonneg hsub hTermNonneg3
+        Finset.sum_le_sum_of_subset_of_nonneg hsub hComposite
     _ ≤ 2 - (Real.log n + 2) / n := sum_log_div_mul_pred_le n hn
     _ ≤ 2 := by linarith
 
@@ -86,23 +86,23 @@ private theorem sum_primes_log_div_pred_le (n : ℕ) (hn : 1 ≤ n) :
   rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib]
   linarith [sum_log_div_prime_le n hn, sum_primes_log_div_mul_pred_le_two n hn]
 
-theorem sum_log_div_pred_le_log_add_six {S : Finset ℕ} (hS : ∀ l ∈ S, l.Prime) {S₀ : ℝ} (hSZero : 1 ≤ S₀)
+theorem sum_log_div_pred_le_log_add_six {S : Finset ℕ} (hS : ∀ l ∈ S, l.Prime) {S₀ : ℝ} (hSGeOne : 1 ≤ S₀)
     (hsum : ∑ l ∈ S, Real.log l ≤ S₀) :
     ∑ l ∈ S, Real.log l / ((l : ℝ) - 1) ≤ Real.log S₀ + 6 := by
   set n := ⌊S₀⌋₊ with hnDef
-  have hn : 1 ≤ n := Nat.le_floor (by exact_mod_cast hSZero)
+  have hn : 1 ≤ n := Nat.le_floor (by exact_mod_cast hSGeOne)
   have hnS : (n : ℝ) ≤ S₀ := Nat.floor_le (by linarith)
   have hSn : S₀ < (n : ℝ) + 1 := Nat.lt_floor_add_one S₀
-  have hLogN2 : Real.log n ≤ Real.log S₀ :=
+  have hLogLe : Real.log n ≤ Real.log S₀ :=
     Real.log_le_log (by exact_mod_cast (show 0 < n by omega)) hnS
-  have hLogFour : Real.log 4 ≤ 2 := by
+  have hLogFourLe : Real.log 4 ≤ 2 := by
     have h2 := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num)
     have : Real.log 4 = 2 * Real.log 2 := by
       rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
       norm_num
     linarith
   rw [← Finset.sum_filter_add_sum_filter_not S (fun l => l ≤ n)]
-  have hUpper : ∑ l ∈ S.filter (fun l => l ≤ n), Real.log l / ((l : ℝ) - 1) ≤
+  have hSmallSum : ∑ l ∈ S.filter (fun l => l ≤ n), Real.log l / ((l : ℝ) - 1) ≤
       Real.log n + Real.log 4 + 2 := by
     refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg ?_ ?_)
       (sum_primes_log_div_pred_le n hn)
@@ -113,14 +113,14 @@ theorem sum_log_div_pred_le_log_add_six {S : Finset ℕ} (hS : ∀ l ∈ S, l.Pr
     · intro p hp _
       have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.mem_primesBelow.mp hp).2.two_le
       exact div_nonneg (Real.log_natCast_nonneg p) (by linarith)
-  have hEstimate4 : ∑ l ∈ S.filter (fun l => ¬ l ≤ n), Real.log l / ((l : ℝ) - 1) ≤ 2 := by
+  have hLargeSum : ∑ l ∈ S.filter (fun l => ¬ l ≤ n), Real.log l / ((l : ℝ) - 1) ≤ 2 := by
     have hS0 : 0 < S₀ := by linarith
-    have hPoint4 : ∀ l ∈ S.filter (fun l => ¬ l ≤ n),
+    have hLargeTerm : ∀ l ∈ S.filter (fun l => ¬ l ≤ n),
         Real.log l / ((l : ℝ) - 1) ≤ 2 / S₀ * Real.log l := by
       intro l hl
       rw [Finset.mem_filter] at hl
-      have hLogTwo3 : (2 : ℝ) ≤ l := by exact_mod_cast (hS l hl.1).two_le
-      have hLogS : S₀ < l := by
+      have hTwoLeL : (2 : ℝ) ≤ l := by exact_mod_cast (hS l hl.1).two_le
+      have hSZeroLt : S₀ < l := by
         have : n + 1 ≤ l := by omega
         have : (n : ℝ) + 1 ≤ l := by exact_mod_cast this
         linarith
@@ -131,7 +131,7 @@ theorem sum_log_div_pred_le_log_add_six {S : Finset ℕ} (hS : ∀ l ∈ S, l.Pr
       Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
         (fun l _ _ => Real.log_natCast_nonneg l)
     calc ∑ l ∈ S.filter (fun l => ¬ l ≤ n), Real.log l / ((l : ℝ) - 1)
-        ≤ ∑ l ∈ S.filter (fun l => ¬ l ≤ n), 2 / S₀ * Real.log l := Finset.sum_le_sum hPoint4
+        ≤ ∑ l ∈ S.filter (fun l => ¬ l ≤ n), 2 / S₀ * Real.log l := Finset.sum_le_sum hLargeTerm
       _ = 2 / S₀ * ∑ l ∈ S.filter (fun l => ¬ l ≤ n), Real.log l := by rw [Finset.mul_sum]
       _ ≤ 2 / S₀ * S₀ := mul_le_mul_of_nonneg_left (hsub.trans hsum) (by positivity)
       _ = 2 := by field_simp

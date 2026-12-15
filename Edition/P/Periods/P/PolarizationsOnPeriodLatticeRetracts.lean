@@ -101,16 +101,16 @@ theorem IsComplexStructure.exists_bounded_period_realization {P : Matrix (Fin g)
     (alt : Eᵀ = -E) (pos : (jᵀ * E.map ((↑) : ℤ → ℝ)).PosDef) (localShiftPoint : ∀ z, z ∈ Λ ↔ ∃ m : κ → ℤ, P *ᵥ ((↑) ∘ m) = z)
     (ker : ∀ (x : κ → ℝ) (y : κ → ℤ), E.map (↑) *ᵥ x = (↑) ∘ y → ∃ z : κ → ℤ, k • x = (↑) ∘ z) :
     IsogenousToSiegelLattice Λ k := by
-  obtain ⟨Ω, M, C, hOmegaPos, hM, hP, hE⟩ := exists_polarized_period_normal_form p alt pos
+  obtain ⟨Ω, M, C, hAlt, hM, hP, hE⟩ := exists_polarized_period_normal_form p alt pos
   have inj : Function.Injective M.mulVec := mulVec_injective_iff_isUnit.2
     ((isUnit_iff_isUnit_det M).2 (isUnit_iff_ne_zero.2 hM))
-  refine ⟨Ω, M, hOmegaPos, hM, fun z hz => ?_, fun z hz => ?_⟩
+  refine ⟨Ω, M, hAlt, hM, fun z hz => ?_, fun z hz => ?_⟩
   · obtain ⟨m, hm⟩ := (localShiftPoint _).1 hz
     rw [← hP, ← mulVec_mulVec, ← mulVec_mulVec, intCast_matrix_mulVec] at hm
     exact ⟨C *ᵥ m, inj hm⟩
   · obtain ⟨m, rfl⟩ := mem_periodLattice_iff5.1 hz
     obtain ⟨x, hx⟩ := p.2.2 (M *ᵥ periodMatrix Ω *ᵥ fun i => (m i : ℂ))
-    obtain ⟨j', p', -⟩ := exists_polarized_complex_structure hOmegaPos
+    obtain ⟨j', p', -⟩ := exists_polarized_complex_structure hAlt
     have hx' : P *ᵥ (fun i => (x i : ℂ)) = M *ᵥ periodMatrix Ω *ᵥ fun i => (m i : ℂ) := hx
     have hC : C.map ((↑) : ℤ → ℝ) *ᵥ x = (↑) ∘ m := by
       rw [← hP, ← mulVec_mulVec, ← mulVec_mulVec, intCast_mulVec_ofReal] at hx'
@@ -167,35 +167,35 @@ theorem bounded_period_of_split_lattice {h : ℕ} {Λ : AddSubgroup (Fin g → �
     (hQ : ∀ z ∈ periodLattice3 Ω, Q *ᵥ z ∈ Λ) (hM : ∀ z, z ∈ Λ ↔ M *ᵥ z ∈ periodLattice3 Ω) {j}
     (p : IsComplexStructure (periodMatrix Ω) j) (k₀ : k ≠ 0)
     (all : ∀ e ∈ endomorphismRing j, e * e = e → HasBoundedSplitting j e k) : IsogenousToSiegelLattice Λ k := by
-  obtain ⟨e, hIdem4, he⟩ := p.exists_integral_lift_of_lattice_map (T := M * Q) fun z hz => by
+  obtain ⟨e, hRank, he⟩ := p.exists_integral_lift_of_lattice_map (T := M * Q) fun z hz => by
     rw [← mulVec_mulVec]; exact (hM _).1 (hQ z hz)
   set P := periodMatrix Ω with hP
-  have heAux9 : Q * P * e.map ((↑) : ℤ → ℂ) = Q * P := by
+  have hProjFix : Q * P * e.map ((↑) : ℤ → ℂ) = Q * P := by
     rw [Matrix.mul_assoc, he, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hLeftInv10, Matrix.one_mul]
   have idem : e * e = e := by
     refine Matrix.map_injective (Int.cast_injective (α := ℝ)) (p.real_matrix_eq_of_mul_eq ?_)
     change _ * Matrix.map (Matrix.map _ _) _ = _ * Matrix.map (Matrix.map _ _) _
     rw [ofReal_map_intCast_matrix, ofReal_map_intCast_matrix, map_intCast_mul5, ← Matrix.mul_assoc, he, Matrix.mul_assoc M,
-      Matrix.mul_assoc M, heAux9]
-  obtain ⟨G, alt, DominatesIterates, hPosSemidef2, ker⟩ := all e hIdem4 idem
-  obtain ⟨r, A, B, mem_top_of_mem_bot, AB⟩ := exists_integral_idempotent_splitting idem
-  have eB : e * B = B := by rw [← mem_top_of_mem_bot, Matrix.mul_assoc, AB, Matrix.mul_one]
-  have hGEq : eᵀ * G = G := by
-    have := congrArg transpose DominatesIterates
+      Matrix.mul_assoc M, hProjFix]
+  obtain ⟨G, alt, hPos, hPosSemidef2, ker⟩ := all e hRank idem
+  obtain ⟨r, A, B, hEB, AB⟩ := exists_integral_idempotent_splitting idem
+  have eB : e * B = B := by rw [← hEB, Matrix.mul_assoc, AB, Matrix.mul_one]
+  have hTransposeFix : eᵀ * G = G := by
+    have := congrArg transpose hPos
     rwa [transpose_mul, alt, Matrix.mul_neg, neg_inj] at this
-  have hABLeftInv : ∀ x : Fin r → ℝ, A.map ((↑) : ℤ → ℝ) *ᵥ B.map ((↑) : ℤ → ℝ) *ᵥ x = x := fun x => by
+  have hLeftInv : ∀ x : Fin r → ℝ, A.map ((↑) : ℤ → ℝ) *ᵥ B.map ((↑) : ℤ → ℝ) *ᵥ x = x := fun x => by
     rw [mulVec_mulVec, ← map_intCast_mul5, AB, Matrix.map_one _ Int.cast_zero Int.cast_one, one_mulVec]
-  have heFixB : ∀ x : Fin r → ℝ, e.map ((↑) : ℤ → ℝ) *ᵥ B.map ((↑) : ℤ → ℝ) *ᵥ x = B.map ((↑) : ℤ → ℝ) *ᵥ x :=
+  have hProjB : ∀ x : Fin r → ℝ, e.map ((↑) : ℤ → ℝ) *ᵥ B.map ((↑) : ℤ → ℝ) *ᵥ x = B.map ((↑) : ℤ → ℝ) *ᵥ x :=
     fun x => by rw [mulVec_mulVec, ← map_intCast_mul5, eB]
-  have hGBIntegral : ∀ (x : Fin r → ℝ) (y : _ → ℤ), G.map (↑) *ᵥ B.map (↑) *ᵥ x = ((↑) : ℤ → ℝ) ∘ y →
+  have hIntegral : ∀ (x : Fin r → ℝ) (y : _ → ℤ), G.map (↑) *ᵥ B.map (↑) *ᵥ x = ((↑) : ℤ → ℝ) ∘ y →
       ∃ z : Fin r → ℤ, k • x = (↑) ∘ z := fun x y hy => by
     obtain ⟨z, hz⟩ := ker _ y hy
     refine ⟨A *ᵥ z, ?_⟩
-    rw [← intCast_matrix_mulVec, ← hz, heFixB, mulVec_smul, hABLeftInv]
-  have remaining_condition : IsComplexStructure (Q * P * B.map ((↑) : ℤ → ℂ)) (A.map ((↑) : ℤ → ℝ) * j * B.map ((↑) : ℤ → ℝ)) := by
+    rw [← intCast_matrix_mulVec, ← hz, hProjB, mulVec_smul, hLeftInv]
+  have hEquiv : IsComplexStructure (Q * P * B.map ((↑) : ℤ → ℂ)) (A.map ((↑) : ℤ → ℝ) * j * B.map ((↑) : ℤ → ℝ)) := by
     refine ⟨?_, fun x y hxy => ?_, fun z => ?_⟩
     · rw [map_ofReal_mul5, map_ofReal_mul5, ofReal_map_intCast_matrix, ofReal_map_intCast_matrix, ← Matrix.mul_assoc,
-        ← Matrix.mul_assoc, Matrix.mul_assoc (Q * P), ← map_intCast_mul5, mem_top_of_mem_bot, heAux9, Matrix.mul_assoc Q, p.1,
+        ← Matrix.mul_assoc, Matrix.mul_assoc (Q * P), ← map_intCast_mul5, hEB, hProjFix, Matrix.mul_assoc Q, p.1,
         Matrix.mul_smul, Matrix.smul_mul]
     · have key : ∀ x : Fin r → ℝ, M *ᵥ (Q * P * B.map ((↑) : ℤ → ℂ)) *ᵥ (fun i => (x i : ℂ)) =
           P *ᵥ fun i => ((B.map ((↑) : ℤ → ℝ) *ᵥ x) i : ℂ) := fun x => by
@@ -203,19 +203,19 @@ theorem bounded_period_of_split_lattice {h : ℕ} {Λ : AddSubgroup (Fin g → �
           ← mulVec_mulVec, intCast_mulVec_ofReal]
       have := congrArg (M *ᵥ ·) hxy
       simp only [key] at this
-      rw [← hABLeftInv x, ← hABLeftInv y, p.2.1 this]
+      rw [← hLeftInv x, ← hLeftInv y, p.2.1 this]
     · obtain ⟨y, hy⟩ := p.2.2 (M *ᵥ z)
       refine ⟨A.map ((↑) : ℤ → ℝ) *ᵥ y, ?_⟩
       have hy' : P *ᵥ (fun i => (y i : ℂ)) = M *ᵥ z := hy
       change _ *ᵥ (fun i => ((A.map ((↑) : ℤ → ℝ) *ᵥ y) i : ℂ)) = z
-      rw [← intCast_mulVec_ofReal, mulVec_mulVec, Matrix.mul_assoc (Q * P), ← map_intCast_mul5, mem_top_of_mem_bot, heAux9,
+      rw [← intCast_mulVec_ofReal, mulVec_mulVec, Matrix.mul_assoc (Q * P), ← map_intCast_mul5, hEB, hProjFix,
         ← mulVec_mulVec, hy', mulVec_mulVec, hLeftInv10, one_mulVec]
   have AE : Aᵀ * (Bᵀ * G * B) = G * B := by
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← transpose_mul, mem_top_of_mem_bot, hGEq]
-  have hGramIntegral4 : ∀ (x : Fin r → ℝ) (y : Fin r → ℤ), (Bᵀ * G * B).map (↑) *ᵥ x = ((↑) : ℤ → ℝ) ∘ y →
-      ∃ z : Fin r → ℤ, k • x = (↑) ∘ z := fun x y hy => hGBIntegral x (Aᵀ *ᵥ y) (by
+    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← transpose_mul, hEB, hTransposeFix]
+  have hGramIntegral : ∀ (x : Fin r → ℝ) (y : Fin r → ℤ), (Bᵀ * G * B).map (↑) *ᵥ x = ((↑) : ℤ → ℝ) ∘ y →
+      ∃ z : Fin r → ℤ, k • x = (↑) ∘ z := fun x y hy => hIntegral x (Aᵀ *ᵥ y) (by
     rw [mulVec_mulVec, ← map_intCast_mul5, ← AE, map_intCast_mul5, ← mulVec_mulVec x, hy, intCast_matrix_mulVec])
-  refine remaining_condition.exists_bounded_period_realization (E := Bᵀ * G * B) ?_ (posDef_of_semidef_of_integral_bound remaining_condition.mul_self_eq_neg_one k₀ ?_ hGramIntegral4) (fun z => ?_) hGramIntegral4
+  refine hEquiv.exists_bounded_period_realization (E := Bᵀ * G * B) ?_ (posDef_of_semidef_of_integral_bound hEquiv.mul_self_eq_neg_one k₀ ?_ hGramIntegral) (fun z => ?_) hGramIntegral
   · rw [transpose_mul, transpose_mul, transpose_transpose, alt, Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_assoc]
   · have := hPosSemidef2.conjTranspose_mul_mul_same (B.map ((↑) : ℤ → ℝ))
     rw [conjTranspose_eq_transpose_of_trivial] at this
@@ -225,7 +225,7 @@ theorem bounded_period_of_split_lattice {h : ℕ} {Λ : AddSubgroup (Fin g → �
     · intro hz
       obtain ⟨m, hm⟩ := mem_periodLattice_iff5.1 ((hM z).1 hz)
       refine ⟨A *ᵥ m, ?_⟩
-      rw [← intCast_matrix_mulVec, mulVec_mulVec, Matrix.mul_assoc (Q * P), ← map_intCast_mul5, mem_top_of_mem_bot, heAux9,
+      rw [← intCast_matrix_mulVec, mulVec_mulVec, Matrix.mul_assoc (Q * P), ← map_intCast_mul5, hEB, hProjFix,
         ← mulVec_mulVec]
       exact (congrArg (Q *ᵥ ·) hm).trans (by simp only [mulVec_mulVec, hLeftInv10, one_mulVec])
     · rintro ⟨m, rfl⟩

@@ -34,8 +34,8 @@ lemma isPullback_over_forget {S : Scheme.{0}} {X Y Z : Over S} (f : X ⟶ Z) (g 
   (IsPullback.of_hasPullback f g).map (Over.forget S)
 
 theorem power_fiber_of_unit_pullback : CurveDichotomyImpliesTorsion := by
-  intro heights_statement_holds k _ G n hG
-  have hPowBound8 : ∀ {T : Over (Spec (.of k))} (P : T ⟶ G.X), P ^ n = P ≫ (𝟙 G.X) ^ n := by
+  intro hStatement k _ G n hG
+  have hPowComp : ∀ {T : Over (Spec (.of k))} (P : T ⟶ G.X), P ^ n = P ≫ (𝟙 G.X) ^ n := by
     intro T P
     rw [comp_pow, Category.comp_id]
   have := hG.1
@@ -46,15 +46,15 @@ theorem power_fiber_of_unit_pullback : CurveDichotomyImpliesTorsion := by
     MorphismProperty.of_isPullback (isPullback_over_forget _ _).flip ‹_›
   have hq : QuasiCompact (pullback.fst ((𝟙 G.X) ^ n) η[G.X]).left :=
     MorphismProperty.of_isPullback (isPullback_over_forget _ _).flip ‹_›
-  have hDataZ : IsFiniteTypeQuasiCompact (pullback ((𝟙 G.X) ^ n) η[G.X]) := by
+  have hPullback : IsFiniteTypeQuasiCompact (pullback ((𝟙 G.X) ^ n) η[G.X]) := by
     rw [IsFiniteTypeQuasiCompact, ← Over.w (pullback.fst ((𝟙 G.X) ^ n) η[G.X])]
     exact ⟨inferInstance, inferInstance⟩
   have hfst : (pullback.fst ((𝟙 G.X) ^ n) η[G.X]) ^ n = 1 := by
-    refine (hPowBound8 _).trans ?_
+    refine (hPowComp _).trans ?_
     rw [pullback.condition, Hom.one_def]
     congr 1
     exact CartesianMonoidalCategory.toUnit_unique _ _
-  rcases heights_statement_holds k _ hDataZ with hfin | ⟨R, _, _, j, f, hj, hf⟩
+  rcases hStatement k _ hPullback with hfin | ⟨R, _, _, j, f, hj, hf⟩
   · left
     intro Ω _ _
     have := hfin Ω
@@ -62,7 +62,7 @@ theorem power_fiber_of_unit_pullback : CurveDichotomyImpliesTorsion := by
       z ≫ pullback.fst _ _).subset ?_
     intro P hP
     refine ⟨pullback.lift P (CartesianMonoidalCategory.toUnit _) ?_, pullback.lift_fst _ _ _⟩
-    rw [← hPowBound8 P, show P ^ n = 1 from hP, Hom.one_def]
+    rw [← hPowComp P, show P ^ n = 1 from hP, Hom.one_def]
   · right
     refine ⟨R, _, _, j ≫ pullback.fst _ _, f, ?_, ?_, hf⟩
     · rw [Over.comp_left]

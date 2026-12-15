@@ -138,7 +138,7 @@ theorem level_two_tangent_criterion (g : ℕ) : JetMinorsNonvanishing g 2 := by
   obtain ⟨v, v0, hWitness⟩ := exists_kernel_of_maximal_minors_zero (A := thetaJetMatrix 2 Ω a) (congrFun h0)
   set z : Fin g → ℂ := (2 : ℂ)⁻¹ • periodMap Ω a with hz
   set E : ℂ := expPiI (complexifyVector a.1 ⬝ᵥ periodMap Ω a) with hE
-  have hCastNonneg2 : E ≠ 0 := exp_pi_i_ne_zero _
+  have hENeZero : E ≠ 0 := exp_pi_i_ne_zero _
   have hn : ∀ b, thetaJetMatrix 2 Ω a b none = E * holomorphicThetaCoordinates 2 Ω z b := fun b => by
     have e := congrFun (h.theta_coords_eq_phase_smul 2 ((2 : ℝ)⁻¹ • a)) b
     rw [thetaCoordinates, Nat.cast_ofNat, smul_inv_smul₀ two_ne_zero, ← theta_coord_eq_translate h,
@@ -161,7 +161,7 @@ theorem level_two_tangent_criterion (g : ℕ) : JetMinorsNonvanishing g 2 := by
     refine h.eq_zero_of_theta_two_deriv_smul (z := z)
       (c := -(2 * Real.pi * Complex.I * (v none + ∑ i, v (some i) * a.1 i))) ?_
     funext b
-    refine mul_left_cancel₀ hCastNonneg2 ?_
+    refine mul_left_cancel₀ hENeZero ?_
     have e : E * ∑ i, v (some i) * fderiv ℂ (holomorphicThetaCoordinates 2 Ω) z (Pi.single i 2⁻¹) b =
         2 * Real.pi * Complex.I * ∑ i, thetaJetMatrix 2 Ω a b (some i) * v (some i) -
           2 * Real.pi * Complex.I * (E * holomorphicThetaCoordinates 2 Ω z b) * ∑ i,
@@ -172,10 +172,10 @@ theorem level_two_tangent_criterion (g : ℕ) : JetMinorsNonvanishing g 2 := by
     simp only [map_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     linear_combination e + 2 * Real.pi * Complex.I * hb b
   have h2 : ∀ i, v (some i) = 0 := fun i => by simpa using congrFun h1 i
-  obtain ⟨b, prodB⟩ := Function.ne_iff.1 ((level_two_theta_lattice_property h).ne_zero z)
+  obtain ⟨b, hbNeZero⟩ := Function.ne_iff.1 ((level_two_theta_lattice_property h).ne_zero z)
   refine v0 (funext fun j => ?_)
   obtain _ | i := j
-  · simpa [h2, hCastNonneg2, show holomorphicThetaCoordinates 2 Ω z b ≠ 0 from prodB] using hb b
+  · simpa [h2, hENeZero, show holomorphicThetaCoordinates 2 Ω z b ≠ 0 from hbNeZero] using hb b
   · exact h2 i
 
 end Reduction24
@@ -251,22 +251,22 @@ theorem exists_linear_equiv_matching_theta {L : Type} [Field L] [NumberField L] 
     (h : IsPeriodMatrix Ω') {κ : ℂ} (k : thetaNullValue M z.Ω = κ • thetaNullValue M Ω') :
     ∃ T : (Fin g → ℂ) ≃ₗ[ℂ] (Fin g → ℂ), (∀ v, T v ∈ periodLattice3 Ω' ↔ v ∈ periodLattice3 z.Ω) ∧
       ∀ w, ∃ a : ℂ, holomorphicThetaCoordinates 2 z.Ω w = a • holomorphicThetaCoordinates 2 Ω' (T w) := by
-  have hOmegaPos := z.isPeriodMatrix
+  have hZ := z.isPeriodMatrix
   have level {n : ℕ} (hn : n ≤ (4 ^ g + 1) * projectionBoundConstant g 2) : 2 * n.factorial ∣ M :=
     (mul_dvd_mul_left 2 (Nat.factorial_dvd_factorial hn)).trans hM
-  have target_matches := torsion_values_smul_of_theta_null hOmegaPos h M₀ ((dvd_mul_right _ _).trans hM : 2 ∣ M) k
-  have hNonzero55 : κ ≠ 0 := fun q => thetaCoordinates_ne_zero hOmegaPos even_two two_ne_zero _ (by rw [target_matches 0, q, zero_smul])
-  have cellsFromWires (l) :
+  have hDiv := torsion_values_smul_of_theta_null hZ h M₀ ((dvd_mul_right _ _).trans hM : 2 ∣ M) k
+  have hNonzero55 : κ ≠ 0 := fun q => thetaCoordinates_ne_zero hZ even_two two_ne_zero _ (by rw [hDiv 0, q, zero_smul])
+  have hHalfExists (l) :
     ∃ a, (2 : ℝ) • a = scaledLatticePoint M l ∧ ∃ c : ℂ,
     holomorphicThetaCoordinates 2 z.Ω (periodMap z.Ω a) = c • holomorphicThetaCoordinates 2 Ω'
     (periodMap Ω' a) ∧
       (l = 0 → a = 0) := by
-    obtain ⟨c, c₀, hc⟩ := exists_smul_level_two_theta hOmegaPos ((2 : ℝ)⁻¹ • scaledLatticePoint M l)
+    obtain ⟨c, c₀, hc⟩ := exists_smul_level_two_theta hZ ((2 : ℝ)⁻¹ • scaledLatticePoint M l)
     obtain ⟨c', -, hc'⟩ := exists_smul_level_two_theta h ((2 : ℝ)⁻¹ • scaledLatticePoint M l)
     rw [smul_inv_smul₀ two_ne_zero] at hc hc'
     refine ⟨_, smul_inv_smul₀ two_ne_zero _, c⁻¹ * (κ * c'), ?_, fun q => by
       simp [q, scaledLatticePoint, lattice_cast_zero]⟩
-    rw [mul_smul, mul_smul, ← hc', ← target_matches, hc, inv_smul_smul₀ c₀]
+    rw [mul_smul, mul_smul, ← hc', ← hDiv, hc, inv_smul_smul₀ c₀]
   obtain ⟨e, d, ρ, hd, free, -, hρ⟩ :=
     projective_chart_bounds_hold relation_gradient_kernel theta_height_at_division_points simultaneous_torsion_nonvanishing g 2 M L z even_two
     (level_two_tangent_criterion g) M₀ (level (Nat.le_mul_of_pos_left _ (Nat.succ_pos _)))
@@ -278,15 +278,15 @@ theorem exists_linear_equiv_matching_theta {L : Type} [Field L] [NumberField L] 
     simpa using IsHomogeneous.prod Finset.univ _ (fun _ => 1) fun j _ =>
       isHomogeneous_X ℂ ((m j).elim b e)) _
   classical
-  obtain ⟨l, hl⟩ := exists_torsion_eval_ne_zero_of_homogeneous (n := d - 1) hOmegaPos even_two M₀ {b | b ∉ Set.range e}
+  obtain ⟨l, hl⟩ := exists_torsion_eval_ne_zero_of_homogeneous (n := d - 1) hZ even_two M₀ {b | b ∉ Set.range e}
     (level (Nat.mul_le_mul ((Finset.card_le_univ _).trans (by
       simp [← mul_pow])) (d.sub_le 1 |>.trans hd)))
     (P := fun b => pderiv b (Q b)) fun b hb => ⟨(hom b).pderiv, (hρ b (Finset.mem_filter.1 hb).2).2⟩
-  obtain ⟨a, ha, c, hc, -⟩ := cellsFromWires l
-  obtain ⟨a₀, -, c₀, hc₀, zero⟩ := cellsFromWires 0
-  have controlled_approx_of_same_point := (level_two_theta_lattice_property hOmegaPos).eventually_proportional_of_common_eqns
+  obtain ⟨a, ha, c, hc, -⟩ := hHalfExists l
+  obtain ⟨a₀, -, c₀, hc₀, zero⟩ := hHalfExists 0
+  have hLinear := (level_two_theta_lattice_property hZ).eventually_proportional_of_common_eqns
     (level_two_theta_lattice_property h) he (d := d) (Q := Q) hc fun b hb => by
-    refine ⟨hom b, fun i hi => ?_, eval_level_two_theta_eq_zero hOmegaPos (hom b) (hρ b hb).1,
+    refine ⟨hom b, fun i hi => ?_, eval_level_two_theta_eq_zero hZ (hom b) (hρ b hb).1,
       eval_level_two_theta_eq_zero h (hom b) fun a => ?_, ?_⟩
     · rw [show Q b = rename (·.elim b e) (∑ m, C (z.i (ρ b m)) * ∏ j, X (m j)) by simp [Q]] at hi
       obtain ⟨_ | o, -, rfl⟩ := mem_vars_rename _ _ hi
@@ -296,16 +296,16 @@ theorem exists_linear_equiv_matching_theta {L : Type} [Field L] [NumberField L] 
           o.elim b e) (fun m => z.i (ρ b m))
         (fun l => by
           have q : eval _ (Q b) = 0 := (hρ b hb).1 (scaledLatticePoint M l)
-          rw [target_matches, eval_smul_of_isHomogeneous (hom b),
+          rw [hDiv, eval_smul_of_isHomogeneous (hom b),
             mul_eq_zero_iff_left (pow_ne_zero _ hNonzero55)] at q
           simpa [Q] using q) a
       simpa [Q] using this
-    · obtain ⟨t, -, ht⟩ := exists_smul_level_two_theta hOmegaPos a
+    · obtain ⟨t, -, ht⟩ := exists_smul_level_two_theta hZ a
       have := hl b (Finset.mem_filter.2 ⟨Finset.mem_univ _, hb⟩)
       rw [← ha, ht, eval_smul_of_isHomogeneous (hom b).pderiv] at this
       exact right_ne_zero_of_mul this
-  exact (level_two_theta_lattice_property hOmegaPos).exists_linear_transfer (level_two_theta_lattice_property h)
-    ((level_two_theta_lattice_property hOmegaPos).proportional_of_eventually_proportional (level_two_theta_lattice_property h) controlled_approx_of_same_point) ⟨c₀, by
+  exact (level_two_theta_lattice_property hZ).exists_linear_transfer (level_two_theta_lattice_property h)
+    ((level_two_theta_lattice_property hZ).proportional_of_eventually_proportional (level_two_theta_lattice_property h) hLinear) ⟨c₀, by
       have origin (W : Matrix (Fin g) (Fin g) ℂ) : periodMap W 0 = 0 := by
         funext i
         simp [periodMap, complexifyVector, mulVec, dotProduct]

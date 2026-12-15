@@ -28,23 +28,23 @@ theorem exists_lift_of_monic_factorization {R L F : Type} [CommRing R] [IsDomain
     rw [eq_C_of_natDegree_eq_zero h0, hc, C_1]
   | succ n ih =>
     intro q c hq h
-    have hdeg : q.natDegree = n + 1 := by
+    have hqDeg : q.natDegree = n + 1 := by
       rw [← hq.natDegree_map χ, h, natDegree_prod_of_monic _ _ fun i _ => monic_X_sub_C (c i)]
       simp [natDegree_X_sub_C]
     obtain ⟨z, hz⟩ := IsAlgClosed.exists_root (q.map (algebraMap R L)) (by
-      rw [degree_eq_natDegree (hq.map _).ne_zero, hq.natDegree_map, hdeg]
+      rw [degree_eq_natDegree (hq.map _).ne_zero, hq.natDegree_map, hqDeg]
       exact_mod_cast Nat.succ_ne_zero n)
     have hzi : IsIntegral R z := ⟨q, hq, by have := hz.eq_zero; rwa [eval_map] at this⟩
     obtain ⟨y₀, rfl⟩ := hint z hzi
-    have hRoot5 : q.IsRoot y₀ := by
+    have hRoot : q.IsRoot y₀ := by
       have := hz.eq_zero
       rw [eval_map, eval₂_at_apply] at this
       exact (map_eq_zero_iff _ hinj).1 this
-    have hfac : (X - C y₀) * (q /ₘ (X - C y₀)) = q := mul_divByMonic_eq_iff_isRoot.2 hRoot5
+    have hfac : (X - C y₀) * (q /ₘ (X - C y₀)) = q := mul_divByMonic_eq_iff_isRoot.2 hRoot
     have hq₁ : (q /ₘ (X - C y₀)).Monic := (monic_X_sub_C y₀).of_mul_monic_left (by rw [hfac]; exact hq)
-    have hRealization : (q.map χ).eval (χ y₀) = 0 := by rw [eval_map, eval₂_at_apply, hRoot5.eq_zero, map_zero]
-    rw [h, eval_prod] at hRealization
-    obtain ⟨j, _, hj⟩ := Finset.prod_eq_zero_iff.1 hRealization
+    have hEvalMap : (q.map χ).eval (χ y₀) = 0 := by rw [eval_map, eval₂_at_apply, hRoot.eq_zero, map_zero]
+    rw [h, eval_prod] at hEvalMap
+    obtain ⟨j, _, hj⟩ := Finset.prod_eq_zero_iff.1 hEvalMap
     simp only [eval_sub, eval_X, eval_C] at hj
     have hcj : χ y₀ = c j := sub_eq_zero.1 hj
     have h₁ : (q /ₘ (X - C y₀)).map χ = ∏ i : Fin n, (X - C (c (j.succAbove i))) := by

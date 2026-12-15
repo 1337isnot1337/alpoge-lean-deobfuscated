@@ -7,9 +7,9 @@ curves with compatible torsion actions.
 import P.AdditionalResults.R.RationalTorsionUniformityStatements
 import P.Arithmetic.R.RationalSerreUniformityThreshold
 
-open ArithmeticCore.EllipticCurves.UniformityBounds
+open ArithmeticCore.Numerics.UniformityBounds
 
-theorem ArithmeticCore.EllipticCurves.UniformityBounds.rational_torsion_bounds {k l : ℕ} (hk : 12 * 5 + 90 = k) (hl : k + 11 = l) :
+theorem ArithmeticCore.Numerics.UniformityBounds.rational_torsion_bounds {k l : ℕ} (hk : 12 * 5 + 90 = k) (hl : k + 11 = l) :
     serreUniformityOverRat (2 ^ 2 ^ l) ∧ torsionComparisonOverRat (2 ^ 2 ^ l) :=
   rational_uniformity_and_curve_relation hk hl
 

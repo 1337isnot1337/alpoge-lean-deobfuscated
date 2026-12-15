@@ -155,8 +155,8 @@ theorem exists_nonzero_scalar_mul_mem_gen (W : ValuationSubring K) {s : Set L} {
   | one => exact ⟨1, one_mem _, one_ne_zero, by simp⟩
   | add x y _ _ hx hy =>
     obtain ⟨a, ha, a0, hx⟩ := hx
-    obtain ⟨b, hb, prodB, hy⟩ := hy
-    refine ⟨a * b, mul_mem ha hb, mul_ne_zero a0 prodB, ?_⟩
+    obtain ⟨b, hb, hbNe12, hy⟩ := hy
+    refine ⟨a * b, mul_mem ha hb, mul_ne_zero a0 hbNe12, ?_⟩
     convert add_mem (mul_mem (algebraMap_mem_gen (R := W.toSubring) hb) hx) (mul_mem (algebraMap_mem_gen ha) hy) using 1
     rw [map_mul]; ring
   | neg x _ hx =>
@@ -164,8 +164,8 @@ theorem exists_nonzero_scalar_mul_mem_gen (W : ValuationSubring K) {s : Set L} {
     exact ⟨a, ha, a0, by rw [mul_neg]; exact neg_mem hx⟩
   | mul x y _ _ hx hy =>
     obtain ⟨a, ha, a0, hx⟩ := hx
-    obtain ⟨b, hb, prodB, hy⟩ := hy
-    refine ⟨a * b, mul_mem ha hb, mul_ne_zero a0 prodB, ?_⟩
+    obtain ⟨b, hb, hbNe12, hy⟩ := hy
+    refine ⟨a * b, mul_mem ha hb, mul_ne_zero a0 hbNe12, ?_⟩
     convert mul_mem hx hy using 1
     rw [map_mul]; ring
 

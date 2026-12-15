@@ -118,15 +118,13 @@ private lemma simple_root_map_ringHom {K M : Type} [Field K] [Field M] (ρ : K �
   rw [option_elim_comp, ← map_aeval_eq_aeval_comp6, ← map_aeval_eq_aeval_comp6, h0, map_zero]
   exact ⟨rfl, (map_ne_zero ρ).2 h1⟩
 
-private lemma val_aeval_and_reflects_zero_of_bounded (hV : PlaceResidueProperties G) {X : DifferentialField n}
-    {E : Type} [Field E] {z : ScaledPoint X.K E} {g : ℕ} (hn : n ≤ g)
+private lemma val_aeval_and_reflects_zero_of_bounded (hV : PlaceResidueProperties G) {X : DifferentialField n} {E : Type} [Field E] {z : ScaledPoint X.K E} {g : ℕ} (hn : n ≤ g)
     (hz : X.ContainsElementsOfSize z (G g)) {ι : Type} [Fintype ι] {w : ι → X.K} (hw : ∀ i, AlgOfSize2 g X.τ (w i))
     (p : MvPolynomial ι ℤ) :
     z.val (aeval w p) = aeval (z.val ∘ w) p ∧ (Bounded2 g p → aeval (z.val ∘ w) p = 0 → aeval w p = 0) :=
   ((hV g n X E z hn hz).2.2 ι w hw).1 p
 
-private lemma simple_root_specialize (hV : PlaceResidueProperties G) {X : DifferentialField n} {E : Type}
-    [Field E] {z : ScaledPoint X.K E} {g : ℕ}
+private lemma simple_root_specialize (hV : PlaceResidueProperties G) {X : DifferentialField n} {E : Type} [Field E] {z : ScaledPoint X.K E} {g : ℕ}
     (hn : n ≤ 2 * g) (h2 : 2 ≤ 2 * g) (hz : X.ContainsElementsOfSize z (G (2 * g))) {u : X.K} (hu : AlgOfSize2 (2 * g) X.τ u)
     {P : MvPolynomial (Option (Fin n)) ℤ} (hP : Bounded2 g P)
     (h0 : aeval (fun o : Option (Fin n) => o.elim u X.τ) P = 0)
@@ -141,17 +139,16 @@ private lemma simple_root_specialize (hV : PlaceResidueProperties G) {X : Differ
   refine ⟨by rw [← (val_aeval_and_reflects_zero_of_bounded hV hn hz hw P).1, h0, scaled_point_val_zero], fun h => h1 ?_⟩
   exact (val_aeval_and_reflects_zero_of_bounded hV hn hz hw _).2 (bounded_pderiv hP none) h
 
-private lemma exists_bounded_lift_of_section (hS : GlobalSectionCoordinateSizeBound G) {Q : System} {X :
-    DifferentialField n} {M : Type} [Field M]
+private lemma exists_bounded_lift_of_section (hS : GlobalSectionCoordinateSizeBound G) {Q : System} {X : DifferentialField n} {M : Type} [Field M]
     [CharZero M] (θ : X.K → M) (x : Fin Q.N → X.K) {g s₁ : ℕ} (hQ : Q.Size2 g) (hL : Q.BoxEstimates) (hn : n ≤ g)
-    (hPoint4 : Q.IsPoint2 (θ ∘ x))
-    (hDiffSize : ∀ p, ∃ P : MvPolynomial (Option (Fin n)) ℤ, Bounded2 g P ∧
+    (hRelation51 : Q.IsPoint2 (θ ∘ x))
+    (hRelations8 : ∀ p, ∃ P : MvPolynomial (Option (Fin n)) ℤ, Bounded2 g P ∧
       aeval (fun o : Option (Fin n) => o.elim (θ (x p)) (θ ∘ X.τ)) P = 0 ∧
       aeval (fun o : Option (Fin n) => o.elim (θ (x p)) (θ ∘ X.τ)) (pderiv none P) ≠ 0)
     (hg : G g ≤ s₁) (hlift : ∀ y, AlgOfSize2 s₁ (θ ∘ X.τ) y → ∃ a, AlgOfSize2 s₁ X.τ a ∧ θ a = y)
     {S : Fin Q.r} {b : Fin Q.N ⊕ Fin Q.A → M} (hb : Q.IsGlobalSection (θ ∘ x) S b) :
     ∃ c : Fin Q.N ⊕ Fin Q.A → X.K, (∀ l, AlgOfSize2 s₁ X.τ (c l)) ∧ θ ∘ c = b := by
-  have hsize := hS g n Q M (θ ∘ X.τ) (θ ∘ x) hQ hL hn hPoint4 hDiffSize S b hb
+  have hsize := hS g n Q M (θ ∘ X.τ) (θ ∘ x) hQ hL hn hRelation51 hRelations8 S b hb
   choose c hc hθ using fun l => hlift (b l) (alg_of_size_mono2 hg (hsize l))
   exact ⟨c, hc, funext hθ⟩
 
@@ -184,11 +181,11 @@ private lemma exists_root_algOfSize {K M : Type} [Field K] [Field M] [IsAlgClose
     obtain ⟨c, hc⟩ := IsAlgClosed.exists_pow_nat_eq ((v none : ℤ) : ℂ) hk
     have h' := hf c fun l => ((v (some l) : ℤ) : ℂ)
     rw [h, map_zero, hc] at h'
-    have hWitness : (fun o : Option (Fin n) => o.elim ((v none : ℤ) : ℂ) fun l => ((v (some l) : ℤ) : ℂ)) =
+    have hFunEq : (fun o : Option (Fin n) => o.elim ((v none : ℤ) : ℂ) fun l => ((v (some l) : ℤ) : ℂ)) =
         (Int.castRingHom ℂ) ∘ v := by
       funext o
       cases o <;> rfl
-    rw [hWitness, ← map_aeval_eq_aeval_comp6] at h'
+    rw [hFunEq, ← map_aeval_eq_aeval_comp6] at h'
     rw [map_zero, ← coe_aeval_eq_eval]
     have h'' := h'.symm
     rw [eq_intCast] at h''
@@ -214,62 +211,60 @@ private lemma encard_le_of_values_finite {K : Type} {N r : ℕ} {T : Set K} (hT 
 end
 
 theorem system_point_count_bound : SpecializedFormsFromCoordinateBounds := by
-  intro G G' hG hSizeAux5 hC hV hS s
+  intro G G' hG hGPrime hC hV hS s
   have hg := hG.1
-  have CanMatch : ∀ {i j : ℕ}, i ≤ j → G^[i] s ≤ G^[j] s := fun h => iterate_le_iterate_of_le_of_le6 hg h le_rfl
-  have hs : ∀ i, s ≤ G^[i] s := fun i => CanMatch (Nat.zero_le i)
+  have hIterMono : ∀ {i j : ℕ}, i ≤ j → G^[i] s ≤ G^[j] s := fun h => iterate_le_iterate_of_le_of_le6 hg h le_rfl
+  have hs : ∀ i, s ≤ G^[i] s := fun i => hIterMono (Nat.zero_le i)
   have hsG : s + 2 ≤ G s := add_two_le_growth2 hg s
-  have hlift : ∀ {i y : ℕ}, y ≤ G^[i] s → i ≤ 99 → y ≤ G' s := fun h hi => (h.trans (CanMatch hi)).trans (hG.2 s)
+  have hlift : ∀ {i y : ℕ}, y ≤ G^[i] s → i ≤ 99 → y ≤ G' s := fun h hi => (h.trans (hIterMono hi)).trans (hG.2 s)
   refine ⟨G^[4] s, ?_, hlift le_rfl (by norm_num), ?_⟩
-  · have hFour : G^[1] s ≤ G^[4] s := CanMatch (by norm_num)
+  · have hIterOneFour : G^[1] s ≤ G^[4] s := hIterMono (by norm_num)
     change s + 2 ≤ G^[1] s at hsG
     omega
-  intro n Q X E _ _ z x hQ hL hn hx hgen exists_algebraic_witness hLogNonneg2 hPoint4
-  have hGenAux2 : ∀ {e : ℕ}, e ≤ G^[5] s → X.ContainsElementsOfSize z e := fun h =>
-      forGenericSequence_antitone3 (hlift h (by norm_num)) hgen
+  intro n Q X E _ _ z x hQ hL hn hx hgen exists_algebraic_witness hExtend hRelation51
+  have hLiftBound : ∀ {e : ℕ}, e ≤ G^[5] s → X.ContainsElementsOfSize z e := fun h => forGenericSequence_antitone3 (hlift h (by norm_num)) hgen
   have hN : Q.N ≤ s := hx.1
   have hxs : ∀ p, AlgOfSize2 s X.τ (x p) := hx.2
   have hQs : 2 * Q.N + Q.A + Q.r + Q.q + Q.W + Q.E ≤ s := hQ.1
-  have hDoubleLeIterate : 2 * G s ≤ G^[2] s := by
+  have hTwoGLe : 2 * G s ≤ G^[2] s := by
     have := (add_mul_pow_le_iterate_succ2 hg (i := 1) (b := s) (x := G s) (y := G s) le_rfl le_rfl).1
     simpa [two_mul] using this
-  have hGLePow : G (G s) ≤ G^[4] s := CanMatch (i := 2) (by norm_num)
-  have hVs := val_aeval_and_reflects_zero_of_bounded hV hn (hGenAux2 (CanMatch (i := 1) (by norm_num))) hxs
+  have hGGLe : G (G s) ≤ G^[4] s := hIterMono (i := 2) (by norm_num)
+  have hVs := val_aeval_and_reflects_zero_of_bounded hV hn (hLiftBound (hIterMono (i := 1) (by norm_num))) hxs
   have hPointProperty2 : Q.IsPoint2 x := by
-    obtain ⟨h0, l, hl⟩ := hPoint4
+    obtain ⟨h0, l, hl⟩ := hRelation51
     refine ⟨fun i => (hVs (Q.eqn i)).2 (hQ.2 i).1 (h0 i), l, fun h => hl ?_⟩
     rw [← (hVs _).1, h, scaled_point_val_zero]
-  have hDiffSize : ∀ p, ∃ P : MvPolynomial (Option (Fin n)) ℤ, Bounded2 (G s) P ∧
+  have hRelations8 : ∀ p, ∃ P : MvPolynomial (Option (Fin n)) ℤ, Bounded2 (G s) P ∧
       aeval (fun o : Option (Fin n) => o.elim (x p) X.τ) P = 0 ∧
       aeval (fun o : Option (Fin n) => o.elim (x p) X.τ) (pderiv none P) ≠ 0 :=
-    fun p => hSizeAux5.2.2.2.2.2.2.1 X.toIndependentParameterField6 s (x p) (hxs p)
+    fun p => hGPrime.2.2.2.2.2.2.1 X.toIndependentParameterField6 s (x p) (hxs p)
   have hExistsBoundedPoly : ∀ p, ∃ P : MvPolynomial (Option (Fin n)) ℤ, Bounded2 (G s) P ∧
       aeval (fun o : Option (Fin n) => o.elim (z.val (x p)) (z.val ∘ X.τ)) P = 0 ∧
       aeval (fun o : Option (Fin n) => o.elim (z.val (x p)) (z.val ∘ X.τ)) (pderiv none P) ≠ 0 := by
     intro p
-    obtain ⟨P, hb, h0, h1⟩ := hDiffSize p
+    obtain ⟨P, hb, h0, h1⟩ := hRelations8 p
     exact ⟨P, hb, simple_root_specialize hV (by omega) (by omega)
-      (hGenAux2 ((growth_le_iterate_succ4 hg hDoubleLeIterate).trans (CanMatch (by norm_num))))
-          (alg_of_size_mono2 (by omega) (hxs p)) hb h0 h1⟩
-  have hInitial5 : Q.Size2 (G s) := size_mono31 (by omega) hQ
-  have hUpperBound11 : n ≤ G s := by omega
-  have hEvalEq6 : ∀ S c, Q.IsGlobalSection x S c → ∀ l, AlgOfSize2 (G^[2] s) X.τ (c l) :=
-    fun S c h => hS (G s) n Q X.K X.τ x hInitial5 hL hUpperBound11 hPointProperty2 hDiffSize S c h
+      (hLiftBound ((growth_le_iterate_succ4 hg hTwoGLe).trans (hIterMono (by norm_num)))) (alg_of_size_mono2 (by omega) (hxs p)) hb h0 h1⟩
+  have hQProp : Q.Size2 (G s) := size_mono31 (by omega) hQ
+  have hnLe : n ≤ G s := by omega
+  have hCoeffSize : ∀ S c, Q.IsGlobalSection x S c → ∀ l, AlgOfSize2 (G^[2] s) X.τ (c l) :=
+    fun S c h => hS (G s) n Q X.K X.τ x hQProp hL hnLe hPointProperty2 hRelations8 S c h
   refine ⟨hPointProperty2, ?_, ?_, ?_, ?_, ?_⟩
   ·
     intro L' _ ρ w ⟨b, hb⟩
     have : CharZero L' := charZero_of_injective_ringHom ρ.injective
-    obtain ⟨c, -, hc⟩ := exists_bounded_lift_of_section hS ρ x hInitial5 hL hUpperBound11 (is_point_map6 ρ hPointProperty2)
-      (fun p => let ⟨P, hP, h0, h1⟩ := hDiffSize p; ⟨P, hP, simple_root_map_ringHom ρ h0 h1⟩) hGLePow
+    obtain ⟨c, -, hc⟩ := exists_bounded_lift_of_section hS ρ x hQProp hL hnLe (is_point_map6 ρ hPointProperty2)
+      (fun p => let ⟨P, hP, h0, h1⟩ := hRelations8 p; ⟨P, hP, simple_root_map_ringHom ρ h0 h1⟩) hGGLe
       (fun y hy => exists_algebraic_witness L' ρ y hy) hb
     refine ⟨(w.1, c ∘ Sum.inl), ⟨c ∘ Sum.inr, ?_⟩, eq_pair_comp_inl_of_comp_eq_sum_elim ρ w hc⟩
     exact is_global_section_of_comp ρ x (by rw [Sum.elim_comp_inl_inr]; exact hc) hb
   ·
     intro L' _ ρ w ⟨b, hb⟩
     have : CharZero L' := charZero_of_injective_ringHom ρ.injective
-    obtain ⟨c, -, hc⟩ := exists_bounded_lift_of_section hS (ρ ∘ z.val) x hInitial5 hL hUpperBound11 (is_point_map6 ρ hPoint4)
-      (fun p => let ⟨P, hP, h0, h1⟩ := hExistsBoundedPoly p; ⟨P, hP, simple_root_map_ringHom ρ h0 h1⟩) hGLePow
-      (fun y hy => hLogNonneg2 L' ρ y hy) hb
+    obtain ⟨c, -, hc⟩ := exists_bounded_lift_of_section hS (ρ ∘ z.val) x hQProp hL hnLe (is_point_map6 ρ hRelation51)
+      (fun p => let ⟨P, hP, h0, h1⟩ := hExistsBoundedPoly p; ⟨P, hP, simple_root_map_ringHom ρ h0 h1⟩) hGGLe
+      (fun y hy => hExtend L' ρ y hy) hb
     refine ⟨(w.1, z.val ∘ (c ∘ Sum.inl)), ⟨z.val ∘ (c ∘ Sum.inr), ?_⟩, eq_pair_comp_inl_of_comp_eq_sum_elim (ρ ∘ z.val) w hc⟩
     refine is_global_section_of_comp ρ (z.val ∘ x) ?_ hb
     rw [← Sum.comp_elim, Sum.elim_comp_inl_inr]
@@ -281,26 +276,25 @@ theorem system_point_count_bound : SpecializedFormsFromCoordinateBounds := by
     obtain ⟨hfin, hcard⟩ := hC X.toIndependentParameterField6 (G^[2] s) hn2
     refine (encard_le_of_values_finite hfin fun w hw p => ?_).trans ?_
     · obtain ⟨b, hb⟩ := hw
-      exact hEvalEq6 w.1 _ hb (Sum.inl p)
+      exact hCoeffSize w.1 _ hb (Sum.inl p)
     have h3 : G (G^[2] s) ≤ G^[3] s := growth_le_iterate_succ4 hg le_rfl
-    have hPowBound8 : {f | AlgOfSize2 (G^[2] s) X.τ f}.ncard ^ Q.N ≤ G^[4] s :=
+    have hCardPowLe : {f | AlgOfSize2 (G^[2] s) X.τ f}.ncard ^ Q.N ≤ G^[4] s :=
       (Nat.pow_le_pow_left (hcard.trans h3) _).trans (add_mul_pow_le_iterate_succ2 hg le_rfl (hN.trans (hs 3))).2.2
     have hmul : Q.r * {f | AlgOfSize2 (G^[2] s) X.τ f}.ncard ^ Q.N ≤ G' s :=
-      hlift (add_mul_pow_le_iterate_succ2 hg (i := 4) ((by omega : Q.r ≤ s).trans (hs 4)) hPowBound8).2.1 (by norm_num)
+      hlift (add_mul_pow_le_iterate_succ2 hg (i := 4) ((by omega : Q.r ≤ s).trans (hs 4)) hCardPowLe).2.1 (by norm_num)
     exact_mod_cast hmul
   ·
     ext ⟨S, w⟩
     constructor
     · rintro ⟨b, hb⟩
-      obtain ⟨c, hcs, hc⟩ := exists_bounded_lift_of_section hS z.val x hInitial5 hL hUpperBound11 hPoint4 hExistsBoundedPoly hGLePow
-        (fun y hy => hLogNonneg2 E (RingHom.id E) y hy) hb
+      obtain ⟨c, hcs, hc⟩ := exists_bounded_lift_of_section hS z.val x hQProp hL hnLe hRelation51 hExistsBoundedPoly hGGLe
+        (fun y hy => hExtend E (RingHom.id E) y hy) hb
       refine ⟨(S, c ∘ Sum.inl), ⟨c ∘ Sum.inr, fun i => ?_⟩, (eq_pair_comp_inl_of_comp_eq_sum_elim z.val (S, w) hc).symm⟩
       have hw : ∀ l, AlgOfSize2 (G^[4] s) X.τ (Sum.elim x c l) := by
         rintro (p | l)
         · exact alg_of_size_mono2 (hs 4) (hxs p)
         · exact hcs l
-      have hV4 := val_aeval_and_reflects_zero_of_bounded hV (hn.trans (hs 4))
-          (hGenAux2 (growth_le_iterate_succ4 hg le_rfl)) hw (Q.presentedSubmodule S i)
+      have hV4 := val_aeval_and_reflects_zero_of_bounded hV (hn.trans (hs 4)) (hLiftBound (growth_le_iterate_succ4 hg le_rfl)) hw (Q.presentedSubmodule S i)
       rw [Sum.elim_comp_inl_inr]
       refine hV4.2 (bounded_mono208 (hs 4) ((hQ.2 i).2 S).1) ?_
       rw [Sum.comp_elim, hc]
@@ -311,32 +305,31 @@ theorem system_point_count_bound : SpecializedFormsFromCoordinateBounds := by
       have hw : ∀ l, AlgOfSize2 (G^[2] s) X.τ (Sum.elim x (Sum.elim w' b) l) := by
         rintro (p | l)
         · exact alg_of_size_mono2 (hs 2) (hxs p)
-        · exact hEvalEq6 S' _ hb l
-      have hV2 := val_aeval_and_reflects_zero_of_bounded hV (hn.trans (hs 2)) (hGenAux2 ((growth_le_iterate_succ4 hg (i :=
-          2) le_rfl).trans (CanMatch (by norm_num)))) hw
+        · exact hCoeffSize S' _ hb l
+      have hV2 := val_aeval_and_reflects_zero_of_bounded hV (hn.trans (hs 2)) (hLiftBound ((growth_le_iterate_succ4 hg (i := 2) le_rfl).trans (hIterMono (by norm_num)))) hw
         (Q.presentedSubmodule S' i)
       simp only [Sum.comp_elim] at hV2
       rw [← hV2.1, hb i, scaled_point_val_zero]
   ·
     rintro w ⟨b, hb⟩
-    have hw : ∀ p, AlgOfSize2 (G^[2] s) X.τ (w.2 p) := fun p => hEvalEq6 w.1 _ hb (Sum.inl p)
-    refine ⟨⟨hN.trans (hs 4), fun p => alg_of_size_mono2 (CanMatch (by norm_num)) (hw p)⟩, ?_⟩
+    have hw : ∀ p, AlgOfSize2 (G^[2] s) X.τ (w.2 p) := fun p => hCoeffSize w.1 _ hb (Sum.inl p)
+    refine ⟨⟨hN.trans (hs 4), fun p => alg_of_size_mono2 (hIterMono (by norm_num)) (hw p)⟩, ?_⟩
     intro p hp
     have hpos : 0 < Q.wt p := hL.weights.2.2 p hp
     have hdvd : Q.wt p ∣ (Q.W : ℤ) := hL.weights.2.1 p hpos.ne'
     have hle : Q.wt p ≤ Q.W := Int.le_of_dvd (by have := hL.weights.1; omega) hdvd
     obtain ⟨k, hk⟩ : ∃ k : ℕ, Q.wt p = k := ⟨(Q.wt p).toNat, (Int.toNat_of_nonneg hpos.le).symm⟩
-    have hkReal : 0 < k := by omega
-    have hEqOn : k ≤ G^[2] s := (by omega : k ≤ s).trans (hs 2)
+    have hkPos : 0 < k := by omega
+    have hkLe : k ≤ G^[2] s := (by omega : k ≤ s).trans (hs 2)
     let ρ := algebraMap X.K (AlgebraicClosure X.K)
-    obtain ⟨y, hy, hBoundE2⟩ := exists_root_algOfSize ρ hkReal (hw p)
-    have hAuxBound6 : G^[2] s * k ≤ G^[3] s := (add_mul_pow_le_iterate_succ2 hg (i := 2) le_rfl hEqOn).2.1
-    have hbound : G^[2] s + G^[2] s * k ≤ G^[4] s := (add_mul_pow_le_iterate_succ2 hg (i := 3) (CanMatch (by norm_num)) hAuxBound6).1
-    obtain ⟨a, ha, hRho7⟩ := exists_algebraic_witness (AlgebraicClosure X.K) ρ y (alg_of_size_mono2 hbound hBoundE2)
+    obtain ⟨y, hy, hyProp⟩ := exists_root_algOfSize ρ hkPos (hw p)
+    have hMulLe : G^[2] s * k ≤ G^[3] s := (add_mul_pow_le_iterate_succ2 hg (i := 2) le_rfl hkLe).2.1
+    have hbound : G^[2] s + G^[2] s * k ≤ G^[4] s := (add_mul_pow_le_iterate_succ2 hg (i := 3) (hIterMono (by norm_num)) hMulLe).1
+    obtain ⟨a, ha, haSpec⟩ := exists_algebraic_witness (AlgebraicClosure X.K) ρ y (alg_of_size_mono2 hbound hyProp)
     refine ⟨a, ha, ?_⟩
     rw [hk, zpow_natCast]
     apply ρ.injective
     rw [map_pow]
-    exact (congrArg (· ^ k) hRho7).trans hy
+    exact (congrArg (· ^ k) haSpec).trans hy
 
 end ArithmeticCore.MilnorWood2.Cone

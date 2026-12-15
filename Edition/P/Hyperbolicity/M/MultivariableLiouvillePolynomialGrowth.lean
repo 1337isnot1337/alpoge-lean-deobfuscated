@@ -36,13 +36,13 @@ theorem exists_polynomial_of_entire_polynomial_growth (k : ℕ) : ∀ (f : ℂ �
       intro z
       have hmax : 0 ≤ max M (2 * (C + ‖f 0‖)) :=
         le_max_of_le_right (by positivity)
-      have hPowBound8 : 1 ≤ (1 + ‖z‖) ^ k := one_le_pow₀ (by linarith [norm_nonneg z])
+      have hOneLePow : 1 ≤ (1 + ‖z‖) ^ k := one_le_pow₀ (by linarith [norm_nonneg z])
       by_cases hz : ‖z‖ ≤ 1
       · calc ‖dslope f 0 z‖ ≤ M := hM z (by simpa using hz)
           _ ≤ max M (2 * (C + ‖f 0‖)) := le_max_left _ _
-          _ ≤ _ := le_mul_of_one_le_right hmax hPowBound8
+          _ ≤ _ := le_mul_of_one_le_right hmax hOneLePow
       · rw [not_le] at hz
-        have hZero : 0 < ‖z‖ := by linarith
+        have hzNormPos : 0 < ‖z‖ := by linarith
         have hDslope : z * dslope f 0 z = f z - f 0 := by
           simpa using sub_smul_dslope f 0 z
         have h1 : ‖z‖ * ‖dslope f 0 z‖ ≤ C * (1 + ‖z‖) ^ (k + 1) + ‖f 0‖ := by
@@ -54,7 +54,7 @@ theorem exists_polynomial_of_entire_polynomial_growth (k : ℕ) : ∀ (f : ℂ �
             have : 1 ≤ (1 + ‖z‖) ^ k * (2 * ‖z‖) := by nlinarith
             nlinarith [norm_nonneg (f 0)]
           rw [e]
-          nlinarith [norm_nonneg (f 0), mul_nonneg hCNonneg (le_trans zero_le_one hPowBound8)]
+          nlinarith [norm_nonneg (f 0), mul_nonneg hCNonneg (le_trans zero_le_one hOneLePow)]
         have h3 : ‖dslope f 0 z‖ ≤ 2 * (C + ‖f 0‖) * (1 + ‖z‖) ^ k := by
           have := h1.trans h2
           nlinarith
@@ -110,28 +110,28 @@ theorem exists_mvPolynomial_of_polynomial_growth {n : ℕ} (f : (Fin n → ℂ) 
       nlinarith [norm_fin_cons_le z ξ, norm_nonneg z, norm_nonneg ξ]
     let s : Finset ℕ := Finset.range (k + 1)
     let v : ℕ → ℂ := fun m => (m : ℂ)
-    have hWitness : Set.InjOn v s := fun a _ b _ hab => by simpa [v] using hab
-    have hInterp4 : ∀ (ξ : Fin n → ℂ) (z : ℂ),
+    have hvInj : Set.InjOn v s := fun a _ b _ hab => by simpa [v] using hab
+    have hLagrangeInterp : ∀ (ξ : Fin n → ℂ) (z : ℂ),
         f (Fin.cons z ξ) = ∑ m ∈ s, f (Fin.cons (v m) ξ) * (Lagrange.basis s v m).eval z := by
       intro ξ z
       obtain ⟨p, hpd, hpe⟩ := exists_polynomial_of_entire_polynomial_growth k (fun z => f (Fin.cons z ξ))
         (hf.comp (differentiable_fin_cons_head ξ)) _ (hcons · ξ)
-      have hdeg : p.degree < s.card := by
+      have hpDegLt : p.degree < s.card := by
         rw [Finset.card_range]
         exact (Polynomial.degree_le_natDegree).trans_lt (by exact_mod_cast Nat.lt_succ_of_le hpd)
-      have := congrArg (Polynomial.eval z) (Lagrange.eq_interpolate hWitness hdeg)
+      have := congrArg (Polynomial.eval z) (Lagrange.eq_interpolate hvInj hpDegLt)
       rw [← hpe z, this, Lagrange.interpolate_apply, Polynomial.eval_finsetSum]
       simp [hpe]
-    have hSlice : ∀ m : ℕ, ∃ Q : MvPolynomial (Fin n) ℂ, ∀ ξ, MvPolynomial.eval ξ Q = f (Fin.cons (v m) ξ) := by
+    have hSliceEval : ∀ m : ℕ, ∃ Q : MvPolynomial (Fin n) ℂ, ∀ ξ, MvPolynomial.eval ξ Q = f (Fin.cons (v m) ξ) := by
       intro m
       refine ih (fun ξ => f (Fin.cons (v m) ξ)) (hf.comp (differentiable_fin_cons_tail _))
         (C * (1 + ‖v m‖) ^ k) fun ξ => ?_
       calc ‖f (Fin.cons (v m) ξ)‖ ≤ C * (1 + ‖ξ‖) ^ k * (1 + ‖v m‖) ^ k := hcons _ _
         _ = C * (1 + ‖v m‖) ^ k * (1 + ‖ξ‖) ^ k := by ring
-    choose Q hQ using hSlice
+    choose Q hQ using hSliceEval
     refine ⟨∑ m ∈ s, MvPolynomial.rename Fin.succ (Q m) *
       Polynomial.aeval (MvPolynomial.X 0) (Lagrange.basis s v m), fun ξ => ?_⟩
-    conv_rhs => rw [← Fin.cons_self_tail ξ, hInterp4]
+    conv_rhs => rw [← Fin.cons_self_tail ξ, hLagrangeInterp]
     simp only [map_sum, map_mul, MvPolynomial.eval_rename]
     refine Finset.sum_congr rfl fun m _ => ?_
     congr 1

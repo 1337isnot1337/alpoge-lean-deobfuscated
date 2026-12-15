@@ -18,19 +18,19 @@ noncomputable section
 variable {O : ValuationSubring ℂ} {N : ℕ}
 
 theorem root_mem_of_monic2 {q : ℂ[X]} (m : q.Monic) (h : ∀ i, q.coeff i ∈ O) {z : ℂ} (e : q.eval z = 0) : z ∈ O := by
-  obtain ⟨r, r1, -, hImageEq2⟩ := lifts_and_degree_eq_and_monic
+  obtain ⟨r, r1, -, hrMonic⟩ := lifts_and_degree_eq_and_monic
     ((lifts_iff_coeff_lifts (f := algebraMap O ℂ) q).2 fun i => ⟨⟨_, h i⟩, rfl⟩) m
-  obtain ⟨y, rfl⟩ := IsIntegrallyClosed.isIntegral_iff.1 (⟨r, hImageEq2, by rwa [← eval_map, r1]⟩ : IsIntegral O z)
+  obtain ⟨y, rfl⟩ := IsIntegrallyClosed.isIntegral_iff.1 (⟨r, hrMonic, by rwa [← eval_map, r1]⟩ : IsIntegral O z)
   exact y.2
 theorem mem_of_pow_mem3 {z : ℂ} {n : ℕ} (hn : n ≠ 0) (h : z ^ n ∈ O) : z ∈ O := by
   rw [← O.valuation_le_one_iff] at h ⊢
   rwa [map_pow, pow_le_one_iff hn] at h
 
-theorem frame_u_ne_zero (P : SixthRootPoint) : P.u ≠ 0 := fun h => latticeDisc_ne_zero P.τ (by rw [← P.additional_joint_input_proof, h]; simp)
+theorem frame_u_ne_zero (P : SixthRootPoint) : P.u ≠ 0 := fun h => latticeDisc_ne_zero P.τ (by rw [← P.u_pow_six, h]; simp)
 theorem j_eq_c4_cube (P : SixthRootPoint) : modularJ P.τ = P.c₄ ^ 3 := by
-  rw [← j_invariant_core_facts.2.2.2.1, latticeJ, ← P.additional_joint_input_proof, SixthRootPoint.c₄]; ring
+  rw [← j_invariant_core_facts.2.2.2.1, latticeJ, ← P.u_pow_six, SixthRootPoint.c₄]; ring
 theorem j_sub_1728_eq_c6_sq (P : SixthRootPoint) : modularJ P.τ - 1728 = P.c₆ ^ 2 := by
-  have h := P.additional_joint_input_proof
+  have h := P.u_pow_six
   have := frame_u_ne_zero P
   rw [latticeDiscriminant] at h
   rw [j_eq_c4_cube, SixthRootPoint.c₄, SixthRootPoint.c₆]
@@ -38,15 +38,15 @@ theorem j_sub_1728_eq_c6_sq (P : SixthRootPoint) : modularJ P.τ - 1728 = P.c₆
   linear_combination (-1728) * h
 theorem exists_frame_over (τ : ℍ) : ∃ P : SixthRootPoint, P.τ = τ :=
   let ⟨u, h⟩ := IsAlgClosed.exists_pow_nat_eq (latticeDiscriminant τ) (by norm_num : 0 < 6); ⟨⟨τ, u, h⟩, rfl⟩
-def act2 (g : SL(2, ℤ)) (P : SixthRootPoint) : SixthRootPoint := ⟨g • P.τ, recursiveStep.automorphyFactor g P.τ ^ 2 * P.u, by
-  rw [(recursiveStep.lattice_invariants_smul g P.τ).2.2, ← P.additional_joint_input_proof]; ring⟩
-theorem automorphy_factor_ne_zero4 (g : SL(2, ℤ)) (P : SixthRootPoint) : recursiveStep.automorphyFactor g P.τ ≠ 0 := fun h => frame_u_ne_zero (act2 g P) (by simp [act2, h])
+def act2 (g : SL(2, ℤ)) (P : SixthRootPoint) : SixthRootPoint := ⟨g • P.τ, Modular2.automorphyFactor g P.τ ^ 2 * P.u, by
+  rw [(Modular2.lattice_invariants_smul g P.τ).2.2, ← P.u_pow_six]; ring⟩
+theorem automorphy_factor_ne_zero4 (g : SL(2, ℤ)) (P : SixthRootPoint) : Modular2.automorphyFactor g P.τ ≠ 0 := fun h => frame_u_ne_zero (act2 g P) (by simp [act2, h])
 theorem c4_modular_action (g : SL(2, ℤ)) (P : SixthRootPoint) : (act2 g P).c₄ = P.c₄ := by
   have := automorphy_factor_ne_zero4 g P
-  simp only [act2, SixthRootPoint.c₄, (recursiveStep.lattice_invariants_smul g P.τ).1]; field_simp
+  simp only [act2, SixthRootPoint.c₄, (Modular2.lattice_invariants_smul g P.τ).1]; field_simp
 theorem c6_modular_action (g : SL(2, ℤ)) (P : SixthRootPoint) : (act2 g P).c₆ = P.c₆ := by
   have := automorphy_factor_ne_zero4 g P
-  simp only [act2, SixthRootPoint.c₆, (recursiveStep.lattice_invariants_smul g P.τ).2.1]; field_simp
+  simp only [act2, SixthRootPoint.c₆, (Modular2.lattice_invariants_smul g P.τ).2.1]; field_simp
 def inverseTorsionAction (g : SL(2, ℤ)) (a : Fin 2 → ZMod N) : Fin 2 → ZMod N := reduceMod N (g⁻¹).1 *ᵥ a
 theorem reduceMod_mul2 (X Y : EntrywiseBound) : reduceMod N (X * Y) = reduceMod N X * reduceMod N Y := Matrix.map_mul (f := Int.castRingHom (ZMod N))
 theorem inverse_torsion_action_one (a : Fin 2 → ZMod N) : inverseTorsionAction 1 a = a := by simp [inverseTorsionAction, reduceMod]
@@ -59,7 +59,7 @@ theorem inverse_torsion_action_ne_zero (g : SL(2, ℤ)) {a : Fin 2 → ZMod N} (
   fun e => h (inverse_torsion_action_injective g (e.trans (mulVec_zero _).symm))
 theorem x_modular_action [Fact (1 < N)] (g : SL(2, ℤ)) (P : SixthRootPoint) (a : Fin 2 → ZMod N) : (act2 g P).x N a = P.x N (inverseTorsionAction g a) := by
   have := automorphy_factor_ne_zero4 g P
-  have e := recursiveStep.torsion_wp_smul N g (inverseTorsionAction g a) P.τ
+  have e := Modular2.torsion_wp_smul N g (inverseTorsionAction g a) P.τ
   rw [show g.1.map ((↑) : ℤ → ZMod N) *ᵥ inverseTorsionAction g a = inverseTorsionAction g⁻¹ (inverseTorsionAction g a) by rw [inverseTorsionAction.eq_1 g⁻¹, inv_inv], ← inverse_torsion_action_mul,
     mul_inv_cancel, inverse_torsion_action_one] at e
   simp only [act2, SixthRootPoint.x, e]; field_simp
@@ -126,7 +126,7 @@ theorem Hom.mem_qExpansionRing {k : ℕ} {F : SixthRootPoint → ℂ} (a : Hom O
   convert mem_of_integral_shifted_expansion (O := O) h (by simp) using 1
   funext P
   have : (π : ℂ) ≠ 0 := by simp
-  rw [Pi.pow_apply, periodScale, div_pow, P.additional_joint_input_proof, latticeDisc_eq_discriminant]; field_simp
+  rw [Pi.pow_apply, periodScale, div_pow, P.u_pow_six, latticeDisc_eq_discriminant]; field_simp
 theorem hom_c4 : Hom O N 2 SixthRootPoint.c₄ := by
   obtain ⟨d, h⟩ := exists_integral_eisenstein_four_series N (zero_lt_one.trans Fact.out)
   exact ⟨_, mem_of_integral_shifted_expansion h (by simp), funext fun P => by simp only [SixthRootPoint.c₄, latticeC4_eq_E4, Pi.mul_apply, Pi.pow_apply, periodScale]; ring⟩

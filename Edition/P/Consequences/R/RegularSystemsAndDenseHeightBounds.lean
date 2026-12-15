@@ -37,11 +37,11 @@ theorem exceptional_mono {σ K : Type} [CommRing K] {e e' : ℕ} {t : σ → K} 
 
 theorem has_dense_range_antitone2 {σ ν K : Type} [Field K] {N N' : ℕ} {T : Set ((σ ⊕ ν → K) × (σ → σ ⊕ ν → K))} (h : HasDenseRange N T)
     (hN : N' ≤ N) : HasDenseRange N' T :=
-  fun H hH hdeg => h H hH (hdeg.trans hN)
+  fun H hH hHLe => h H hH (hHLe.trans hN)
 
 theorem regular_system_univ_zero {Z K : Type} [Fintype Z] [Field K] (z : Z → K) :
     IsRegularSystemAt (Finset.univ : Finset Z) (0 : Z → MvPolynomial Z ℤ) z :=
-  ⟨fun i hi => absurd (Finset.mem_univ i) hi, fun _ hWitness _ => funext fun l => hWitness l (Finset.mem_univ l)⟩
+  ⟨fun i hi => absurd (Finset.mem_univ i) hi, fun _ hEqOnUniv _ => funext fun l => hEqOnUniv l (Finset.mem_univ l)⟩
 
 def gridScale (G : ℕ → ℕ) (g : ℕ) : ℕ → ℕ
   | 0 => g + 3 * (g + 1) * g
@@ -57,30 +57,30 @@ variable {G G' : ℕ → ℕ}
 
 theorem iterate_grid_scale_add_le_lift (additionLawsExistIff : GrowthClosureProperties) (hIndexJ : IteratedLift 1 G G') (g d : ℕ) :
     G^[99] (gridScale G g g + d) ≤ G' (g + d) := by
-  obtain ⟨-, -, -, hmono, hSubEq, hGrowth, hrec, -⟩ := additionLawsExistIff G hIndexJ.1
-  have hInd2 : ∀ {b x i j : ℕ}, x ≤ G^[i] b → i ≤ j → x ≤ G^[j] b := fun hx hij =>
+  obtain ⟨-, -, -, hmono, hSubEq, hIterLower2, hrec, -⟩ := additionLawsExistIff G hIndexJ.1
+  have hIterMono3 : ∀ {b x i j : ℕ}, x ≤ G^[i] b → i ≤ j → x ≤ G^[j] b := fun hx hij =>
     hx.trans (hmono _ _ _ _ hij le_rfl)
-  have hGrowthLe3 : ∀ {b x : ℕ} (j : ℕ), x ≤ b → x ≤ G^[j] b := fun j hx =>
+  have hLeIterate : ∀ {b x : ℕ} (j : ℕ), x ≤ b → x ≤ G^[j] b := fun j hx =>
     hx.trans (hmono 0 j _ _ (Nat.zero_le j) le_rfl)
-  refine (hrec (g + d) g (fun k => gridScale G g k + d) (hGrowthLe3 97 (Nat.le_add_right g d)) ?_ ?_).trans (hIndexJ.2 _)
+  refine (hrec (g + d) g (fun k => gridScale G g k + d) (hLeIterate 97 (Nat.le_add_right g d)) ?_ ?_).trans (hIndexJ.2 _)
   · show g + 3 * (g + 1) * g + d ≤ G^[99] (g + d)
-    have hg : g ≤ G^[3] (g + d) := hGrowthLe3 3 (Nat.le_add_right g d)
-    have hd : d ≤ G^[3] (g + d) := hGrowthLe3 3 (Nat.le_add_left d g)
-    have h1 : 1 ≤ G^[3] (g + d) := le_trans (by norm_num) (hGrowth (g + d))
-    have h3 : 3 ≤ G^[3] (g + d) := le_trans (by norm_num) (hGrowth (g + d))
+    have hg : g ≤ G^[3] (g + d) := hLeIterate 3 (Nat.le_add_right g d)
+    have hd : d ≤ G^[3] (g + d) := hLeIterate 3 (Nat.le_add_left d g)
+    have h1 : 1 ≤ G^[3] (g + d) := le_trans (by norm_num) (hIterLower2 (g + d))
+    have h3 : 3 ≤ G^[3] (g + d) := le_trans (by norm_num) (hIterLower2 (g + d))
     have hg1 : g + 1 ≤ G^[4] (g + d) := (hSubEq 3 _ _ _ hg h1).1
-    have hm : 3 * (g + 1) ≤ G^[5] (g + d) := (hSubEq 4 _ _ _ (hInd2 h3 (by norm_num)) hg1).2.1
-    have hm' : 3 * (g + 1) * g ≤ G^[6] (g + d) := (hSubEq 5 _ _ _ hm (hInd2 hg (by norm_num))).2.1
-    have hs : g + 3 * (g + 1) * g ≤ G^[7] (g + d) := (hSubEq 6 _ _ _ (hInd2 hg (by norm_num)) hm').1
-    exact hInd2 (hSubEq 7 _ _ _ hs (hInd2 hd (by norm_num))).1 (by norm_num)
+    have hm : 3 * (g + 1) ≤ G^[5] (g + d) := (hSubEq 4 _ _ _ (hIterMono3 h3 (by norm_num)) hg1).2.1
+    have hm' : 3 * (g + 1) * g ≤ G^[6] (g + d) := (hSubEq 5 _ _ _ hm (hIterMono3 hg (by norm_num))).2.1
+    have hs : g + 3 * (g + 1) * g ≤ G^[7] (g + d) := (hSubEq 6 _ _ _ (hIterMono3 hg (by norm_num)) hm').1
+    exact hIterMono3 (hSubEq 7 _ _ _ hs (hIterMono3 hd (by norm_num))).1 (by norm_num)
   · intro j _
     show 2 ^ G (gridScale G g j) * G (gridScale G g j) + d ≤ G^[99] (gridScale G g j + d)
     have hs : gridScale G g j ≤ G^[0] (gridScale G g j + d) := Nat.le_add_right _ d
     have hGOne := (hSubEq 0 _ _ _ hs hs).2.2.2.2.2
-    have hGSq := (hSubEq 1 _ _ _ hGOne hGOne).2.2.2.1
-    have hp := (hSubEq 2 _ _ _ hGSq (hInd2 hGOne (by norm_num))).2.1
-    have hd : d ≤ G^[3] (gridScale G g j + d) := hGrowthLe3 3 (Nat.le_add_left d _)
-    exact hInd2 (hSubEq 3 _ _ _ hp hd).1 (by norm_num)
+    have hNextSubEq := (hSubEq 1 _ _ _ hGOne hGOne).2.2.2.1
+    have hp := (hSubEq 2 _ _ _ hNextSubEq (hIterMono3 hGOne (by norm_num))).2.1
+    have hd : d ≤ G^[3] (gridScale G g j + d) := hLeIterate 3 (Nat.le_add_left d _)
+    exact hIterMono3 (hSubEq 3 _ _ _ hp hd).1 (by norm_num)
 
 theorem growth_grid_scale_add_le_lift (additionLawsExistIff : GrowthClosureProperties) (hIndexJ : IteratedLift 1 G G') {g k : ℕ} (hk : k ≤ g) (d : ℕ) :
     G (gridScale G g k + d) ≤ G' (g + d) := by
@@ -92,20 +92,20 @@ theorem growth_grid_scale_add_le_lift (additionLawsExistIff : GrowthClosurePrope
 theorem grid_polynomial_count_le_lift (additionLawsExistIff : GrowthClosureProperties) (hIndexJ : IteratedLift 1 G G') {g k m : ℕ} (hk : k ≤ g)
     (hm : m ≤ gridScale G g k) :
     G (gridScale G g k) * (2 ^ (G (gridScale G g k) + 1) + 1) ^ (G (gridScale G g k) + 1) ^ m ≤ G' g := by
-  obtain ⟨hlt, -, -, hmono, hSubEq, hGrowth, -⟩ := additionLawsExistIff G hIndexJ.1
-  have hInd2 : ∀ {b x i j : ℕ}, x ≤ G^[i] b → i ≤ j → x ≤ G^[j] b := fun hx hij =>
+  obtain ⟨hlt, -, -, hmono, hSubEq, hIterLower2, -⟩ := additionLawsExistIff G hIndexJ.1
+  have hIterMono3 : ∀ {b x i j : ℕ}, x ≤ G^[i] b → i ≤ j → x ≤ G^[j] b := fun hx hij =>
     hx.trans (hmono _ _ _ _ hij le_rfl)
   have hy : gridScale G g k ≤ gridScale G g g := grid_scale_monotone hlt g hk
   have he : G (gridScale G g k) ≤ G^[1] (gridScale G g g) := hIndexJ.1.1 hy
-  have h1 : 1 ≤ G^[3] (gridScale G g g) := le_trans (by norm_num) (hGrowth _)
-  have he1 := (hSubEq 3 _ _ _ (hInd2 he (by norm_num)) h1).1
+  have h1 : 1 ≤ G^[3] (gridScale G g g) := le_trans (by norm_num) (hIterLower2 _)
+  have he1 := (hSubEq 3 _ _ _ (hIterMono3 he (by norm_num)) h1).1
   have h2 := (hSubEq 4 _ _ _ he1 he1).2.2.2.1
-  have h21 := (hSubEq 5 _ _ _ h2 (hInd2 h1 (by norm_num))).1
+  have h21 := (hSubEq 5 _ _ _ h2 (hIterMono3 h1 (by norm_num))).1
   have hm' : m ≤ G^[6] (gridScale G g g) := (hm.trans hy).trans (hmono 0 6 _ _ (by norm_num) le_rfl)
-  have hPowBound8 := (hSubEq 6 _ _ _ (hInd2 he1 (by norm_num)) hm').2.2.1
-  have hpow2 := (hSubEq 7 _ _ _ (hInd2 h21 (by norm_num)) hPowBound8).2.2.1
-  have imported_bound_spec := (hSubEq 8 _ _ _ (hInd2 he (by norm_num)) hpow2).2.1
-  exact (imported_bound_spec.trans (hmono 9 99 _ _ (by norm_num) le_rfl)).trans (iterate_grid_scale_add_le_lift additionLawsExistIff hIndexJ g 0)
+  have hPowBound8 := (hSubEq 6 _ _ _ (hIterMono3 he1 (by norm_num)) hm').2.2.1
+  have hpow2 := (hSubEq 7 _ _ _ (hIterMono3 h21 (by norm_num)) hPowBound8).2.2.1
+  have hPowSubEq := (hSubEq 8 _ _ _ (hIterMono3 he (by norm_num)) hpow2).2.1
+  exact (hPowSubEq.trans (hmono 9 99 _ _ (by norm_num) le_rfl)).trans (iterate_grid_scale_add_le_lift additionLawsExistIff hIndexJ g 0)
 
 end Bounds
 
@@ -128,10 +128,10 @@ theorem exists_gridBoundary {G : ℕ → ℕ} (hnext : RegularSystemStep) (hG : 
     | succ m ih =>
       intro k U H hU hk hH hE
       by_cases hx : Exceptional2 (G (gridScale G g k)) fun j : U => z j
-      · obtain ⟨j, hj, H', hHReal, hEPrime⟩ := hnext _ Z K U H z (fun j => bounded_mono17 (hH j) (hG _).le) hE hx
+      · obtain ⟨j, hj, H', hNextBounds, hNextEq⟩ := hnext _ Z K U H z (fun j => bounded_mono17 (hH j) (hG _).le) hE hx
         have hcard := Finset.card_erase_of_mem hj
         have := Finset.card_pos.2 ⟨j, hj⟩
-        exact ih (k + 1) (U.erase j) H' (by omega) (by omega) hHReal hEPrime
+        exact ih (k + 1) (U.erase j) H' (by omega) (by omega) hNextBounds hNextEq
       · exact ⟨k, by omega, U, H, hH, hE, hx⟩
   exact key _ 0 Finset.univ 0 le_rfl (by simpa using hDataZ) (fun _ => ⟨by simp, by simp⟩) (regular_system_univ_zero z)
 
@@ -154,37 +154,37 @@ theorem exists_dense_point_height_bound (additionLawsExistIff : GrowthClosurePro
   have hc := hcard
   simp only [Fintype.card_sum] at hc
   have hDataZ : Fintype.card Z ≤ g := by omega
-  obtain ⟨k, hk, U, H, hH, hE, hNotExceptional4⟩ := exists_gridBoundary (G := G) hnext hlt z hDataZ
-  have hnNonneg : g + 3 * (g + 1) * g ≤ gridScale G g k := grid_scale_monotone hlt g (Nat.zero_le k)
-  have hgn : g ≤ gridScale G g k := le_trans (Nat.le_add_right _ _) hnNonneg
-  have hzMem : ∀ j ∈ U, z j ≠ 0 := fun j hj =>
-    coord_ne_zero_of_not_exceptional (lt_of_le_of_lt (Nat.zero_le _) (hlt _)) hNotExceptional4 ⟨j, hj⟩
-  have hPairedNondeg : Fintype.card U ≤ Fintype.card Z := by simpa using Finset.card_le_univ U
+  obtain ⟨k, hk, U, H, hH, hE, hzSpec⟩ := exists_gridBoundary (G := G) hnext hlt z hDataZ
+  have hSizeLeGridScale : g + 3 * (g + 1) * g ≤ gridScale G g k := grid_scale_monotone hlt g (Nat.zero_le k)
+  have hgn : g ≤ gridScale G g k := le_trans (Nat.le_add_right _ _) hSizeLeGridScale
+  have hzNeZeroOnU : ∀ j ∈ U, z j ≠ 0 := fun j hj =>
+    coord_ne_zero_of_not_exceptional (lt_of_le_of_lt (Nat.zero_le _) (hlt _)) hzSpec ⟨j, hj⟩
+  have hCardULeCardZ : Fintype.card U ≤ Fintype.card Z := by simpa using Finset.card_le_univ U
   have hUc : Fintype.card U + Fintype.card {j // j ∉ U} = Fintype.card Z := by
     rw [← Fintype.card_sum]
     exact Fintype.card_congr (Equiv.sumCompl _)
   have hσ : 3 * (g + 1) * Fintype.card σ ≤ 3 * (g + 1) * g := Nat.mul_le_mul_left _ (by omega)
-  have hCardEstimate3 : 3 * (g + 1) * (Fintype.card σ + Fintype.card ν) ≤ 3 * (g + 1) * g := Nat.mul_le_mul_left _ (by omega)
-  obtain ⟨p, hpT, hpSpec4⟩ := hgen (G (gridScale G g k)) (3 * (g + 1)) U σ ν F (fun j : U => z j) T hNotExceptional4
+  have hScaledCardSumLe : 3 * (g + 1) * (Fintype.card σ + Fintype.card ν) ≤ 3 * (g + 1) * g := Nat.mul_le_mul_left _ (by omega)
+  obtain ⟨p, hpT, hpSpec4⟩ := hgen (G (gridScale G g k)) (3 * (g + 1)) U σ ν F (fun j : U => z j) T hzSpec
     (has_dense_range_antitone2 hD (grid_polynomial_count_le_lift additionLawsExistIff hIndexJ hk (by omega)))
-  obtain ⟨R, V, hR, hWittDegree, hInvSize⟩ := hPowBound8 (gridScale G g k) (3 * (g + 1)) Z σ ν F ρ U H z (fun i => (p i).1)
+  obtain ⟨R, V, hR, hVSpec, hPowHeightBound⟩ := hPowBound8 (gridScale G g k) (3 * (g + 1)) Z σ ν F ρ U H z (fun i => (p i).1)
     (fun i => (p i).2) (fun i => bounded_mono17 (hρ i) hgn) hH hE (fun i => hT _ (hpT i))
-  have hCardFormula : Fintype.card ((U ⊕ Fin (3 * (g + 1)) × σ) ⊕ {j // j ∉ U} ⊕ Fin (3 * (g + 1)) × ν) ≤
+  have hIndexCardBound : Fintype.card ((U ⊕ Fin (3 * (g + 1)) × σ) ⊕ {j // j ∉ U} ⊕ Fin (3 * (g + 1)) × ν) ≤
       gridScale G g k := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-    rw [Nat.mul_add] at hCardEstimate3
+    rw [Nat.mul_add] at hScaledCardSumLe
     omega
-  rcases hF (gridScale G g k) _ _ R hgn hCardFormula hR _ V hWittDegree with hex | hbound
+  rcases hF (gridScale G g k) _ _ R hgn hIndexCardBound hR _ V hVSpec with hex | hbound
   · exact absurd hex hpSpec4
   refine (exists_relative_bound_of_sum_le (by omega : 0 < 3 * (g + 1)) z (fun i => (p i).1) (fun i => (p i).2)
     (fun i => (1 / (g + 1) : ℝ) * (∑ j, logHeight₁ (z j) + ∑ l, logHeight₁ ((p i).1 l)) + err) ?_).elim
     fun i hi => ⟨p i, hpT i, hi⟩
   intro a b ha hb
-  have h1 := sum_relative_det_le_chart_sum hzMem ?hX₁ ?hX₂ hInvSize a b ha hb
+  have h1 := sum_relative_det_le_chart_sum hzNeZeroOnU ?hX₁ ?hX₂ hPowHeightBound a b ha hb
   case hX₁ => exact fun _ _ => rfl
   case hX₂ => exact fun I q => by rcases h : I q.1 q.2 with s | m <;> simp [h]
-  have h2 := hbound _ _ (fun w => combined_log_det_ne_zero hzMem hInvSize fun i => ha i w)
-    (fun w => combined_log_det_ne_zero hzMem hInvSize fun i => hb i w)
+  have h2 := hbound _ _ (fun w => combined_log_det_ne_zero hzNeZeroOnU hPowHeightBound fun i => ha i w)
+    (fun w => combined_log_det_ne_zero hzNeZeroOnU hPowHeightBound fun i => hb i w)
   have h3 : ∑ l, logHeight₁ (Sum.elim (Sum.elim (fun j : U => z j) fun q : Fin (3 * (g + 1)) × σ =>
       (p q.1).1 (.inl q.2)) (Sum.elim (fun j : {j // j ∉ U} => z j) fun q : Fin (3 * (g + 1)) × ν =>
         (p q.1).1 (.inr q.2)) l) = ∑ j, logHeight₁ (z j) + ∑ i, ∑ l, logHeight₁ ((p i).1 l) := by
@@ -199,14 +199,14 @@ theorem exists_dense_point_height_bound (additionLawsExistIff : GrowthClosurePro
     Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun l _ => zero_le_logHeight₁ _
   have hg0 : (0 : ℝ) < g + 1 := by positivity
   have hng : (g : ℝ) + 1 ≤ gridScale G g k + 1 := by exact_mod_cast Nat.add_le_add_right hgn 1
-  have hqLower : 1 / ((gridScale G g k : ℝ) + 1) ≤ 1 / ((g : ℝ) + 1) := one_div_le_one_div_of_le hg0 hng
-  have hTwoLe7 : 1 / ((gridScale G g k : ℝ) + 1) ≤ 1 := by
+  have hInvScaleLeInvSucc : 1 / ((gridScale G g k : ℝ) + 1) ≤ 1 / ((g : ℝ) + 1) := one_div_le_one_div_of_le hg0 hng
+  have hInvScaleLeOne : 1 / ((gridScale G g k : ℝ) + 1) ≤ 1 := by
     rw [div_le_one (by positivity)]
     linarith [(Nat.cast_nonneg (gridScale G g k) : (0 : ℝ) ≤ _)]
   have h4 : 1 / ((gridScale G g k : ℝ) + 1) * (∑ j, logHeight₁ (z j) + ∑ i, ∑ l, logHeight₁ ((p i).1 l)) ≤
       ∑ j, logHeight₁ (z j) + 1 / ((g : ℝ) + 1) * ∑ i, ∑ l, logHeight₁ ((p i).1 l) := by
     rw [mul_add]
-    nlinarith [mul_le_mul_of_nonneg_right hqLower hB, mul_le_mul_of_nonneg_right hTwoLe7 hA]
+    nlinarith [mul_le_mul_of_nonneg_right hInvScaleLeInvSucc hB, mul_le_mul_of_nonneg_right hInvScaleLeOne hA]
   have hsum : ∑ i : Fin (3 * (g + 1)), (1 / ((g : ℝ) + 1) * (∑ j, logHeight₁ (z j) + ∑ l, logHeight₁ ((p i).1 l)) +
       err) = 3 * ∑ j, logHeight₁ (z j) + 1 / ((g : ℝ) + 1) * ∑ i, ∑ l, logHeight₁ ((p i).1 l) +
         3 * (g + 1) * err := by

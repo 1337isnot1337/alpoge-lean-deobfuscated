@@ -116,7 +116,7 @@ private lemma clear_pivot_row {Q : Matrix A A R → Prop}
     have hcol : ∀ i b, b ≠ j → (g * Matrix.transvection k j (-(Ring.inverse u * g k j))) i b =
         g i b :=
       fun i b hb => Matrix.mul_transvection_apply_of_ne _ _ _ _ hb _ _
-    have hAction4 : ∀ i, i ≠ k → (g * Matrix.transvection k j (-(Ring.inverse u * g k j))) i j =
+    have hTransvectionColOffK : ∀ i, i ≠ k → (g * Matrix.transvection k j (-(Ring.inverse u * g k j))) i j =
         g i j := by
       intro i hi
       rw [Matrix.mul_transvection_apply_same, hc i hi, mul_zero, add_zero]
@@ -126,7 +126,7 @@ private lemma clear_pivot_row {Q : Matrix A A R → Prop}
     · intro i hi b
       have hik : i ≠ k := fun h => hi (h ▸ Finset.mem_insert_self k s)
       by_cases hb : b = j
-      · subst hb; rw [hAction4 i hik]; exact hg i hi _
+      · subst hb; rw [hTransvectionColOffK i hik]; exact hg i hi _
       · rw [hcol _ _ hb]; exact hg i hi b
     · intro l hl hlt
       by_cases hlj : l = j
@@ -167,14 +167,14 @@ private lemma rowsIdentityOutside_of_cleared_pivot {k : A} {s : Finset A} {u : R
 private lemma pred_of_unit_pivot {Q : Matrix A A R → Prop}
     (hT : ∀ a b (x : R), a ≠ b → Q (Matrix.transvection a b x))
     (hmul : ∀ g h, Q g → Q h → Q (g * h))
-    {k : A} {s : Finset A} (hEqOn : k ∉ s)
+    {k : A} {s : Finset A} (hkNotMem5 : k ∉ s)
     (H : ∀ g : Matrix A A R, rowsIdentityOutside (insert k s) g → g.det = 1 → IsUnit (g k k) →
         (s.Nonempty → g k k = 1) → Q g)
     (g : Matrix A A R) (hg : rowsIdentityOutside (insert k s) g) (hd : g.det = 1) (hu : IsUnit (g k k)) :
         Q g := by
   rcases s.eq_empty_or_nonempty with hs | ⟨j, hj⟩
   · exact H g hg hd hu fun h => absurd hs h.ne_empty
-  have hjk : j ≠ k := fun h => hEqOn (h ▸ hj)
+  have hjk : j ≠ k := fun h => hkNotMem5 (h ▸ hj)
   have hjm : j ∈ insert k s := Finset.mem_insert_of_mem hj
   apply pred_of_transvection_mul hT hmul hjk ((1 - g j k) * Ring.inverse (g k k))
   set g₁ := Matrix.transvection j k ((1 - g j k) * Ring.inverse (g k k)) * g with hg₁
@@ -229,8 +229,8 @@ theorem special_linear_of_transvections {Q : Matrix A A R → Prop}
     intro g hg _
     have : g = 1 := Matrix.ext fun i j => hg i (Finset.notMem_empty i) j
     exact this ▸ h1
-  | insert k s hEqOn ih =>
-    refine pred_of_residue_field_map hT hmul φ hφ (pred_of_unit_pivot hT hmul hEqOn fun g hg hd hu hs => ?_)
+  | insert k s hkNotMem5 ih =>
+    refine pred_of_residue_field_map hT hmul φ hφ (pred_of_unit_pivot hT hmul hkNotMem5 fun g hg hd hu hs => ?_)
     refine clear_pivot_column hT hmul hu (fun g hg hd hk hc => ?_) Finset.univ g hg hd rfl
         (fun _ _ h => absurd
       (Finset.mem_univ _) h)
@@ -263,8 +263,7 @@ private lemma exists_teichmuller_add_p_mul (x : ResidueClosureWittVectors p) :
 
 variable {n : ℕ} {A : Type} [Fintype A] [DecidableEq A] {Q : Matrix A A (ResidueClosureWittVectors p) → Prop}
 
-theorem transvection_of_congruence_generators (hDataZ : ∀ a b (c : ℤ), a ≠ b → Q (Matrix.transvection a b (c :
-    ResidueClosureWittVectors p)))
+theorem transvection_of_congruence_generators (hDataZ : ∀ a b (c : ℤ), a ≠ b → Q (Matrix.transvection a b (c : ResidueClosureWittVectors p)))
     (hD : ∀ a (t : (PrimeFieldClosure p)ˣ), Q (Matrix.diagonal
         (Function.update 1 a (WittVector.teichmuller p (t : PrimeFieldClosure p)))))
     (h1 : Q 1) (hmul : ∀ g h, Q g → Q h → Q (g * h))
@@ -293,7 +292,7 @@ theorem transvection_of_congruence_generators (hDataZ : ∀ a b (c : ℤ), a ≠
     rw [← key]
     exact hmul _ _ (hmul _ _ (hD a (Units.mk0 t ht)) hy) (hD a _)
   have hOne : Q (Matrix.transvection a b 1) := by simpa using hDataZ a b 1 hab
-  have hDominates3 : ∀ (k : ℕ) (x : ResidueClosureWittVectors p), ∃ y, Q (Matrix.transvection a b y) ∧
+  have hExistsTransvection : ∀ (k : ℕ) (x : ResidueClosureWittVectors p), ∃ y, Q (Matrix.transvection a b y) ∧
       (p : ResidueClosureWittVectors p) ^ k ∣ x - y := by
     intro k
     induction k with
@@ -309,7 +308,7 @@ theorem transvection_of_congruence_generators (hDataZ : ∀ a b (c : ℤ), a ≠
         rw [mul_one]; nth_rewrite 1 [hz]; ring
       rw [hxy, pow_succ']
       exact mul_dvd_mul_left _ hzy
-  obtain ⟨y, hy, hxy⟩ := hDominates3 n x
+  obtain ⟨y, hy, hxy⟩ := hExistsTransvection n x
   refine hcong _ _ (fun i j => ?_) hy
   simp only [Matrix.transvection, Matrix.add_apply, Matrix.single_apply]
   split_ifs

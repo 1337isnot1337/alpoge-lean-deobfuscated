@@ -25,14 +25,14 @@ theorem X_mul_derivative_eq_mul_euler_log (u : (PowerSeries A)ˣ) :
 
 theorem euler_log_derivative_mul (u v : (PowerSeries A)ˣ) : eulerLogDerivative (u * v) = eulerLogDerivative u + eulerLogDerivative v := by
   have hu := u.mul_inv
-  have hWitness := v.mul_inv
+  have hMulInv := v.mul_inv
   simp only [eulerLogDerivative, mul_inv_rev, Units.val_mul, Derivation.leibniz, smul_eq_mul]
   calc
     _ = X * derivative (R := A) (v : PowerSeries A) * ((v⁻¹ : (PowerSeries A)ˣ) : PowerSeries A) *
           ((u : PowerSeries A) * ((u⁻¹ : (PowerSeries A)ˣ) : PowerSeries A)) +
         X * derivative (R := A) (u : PowerSeries A) * ((u⁻¹ : (PowerSeries A)ˣ) : PowerSeries A) *
           ((v : PowerSeries A) * ((v⁻¹ : (PowerSeries A)ˣ) : PowerSeries A)) := by ring
-    _ = _ := by rw [hu, hWitness, mul_one, mul_one, add_comm]
+    _ = _ := by rw [hu, hMulInv, mul_one, mul_one, add_comm]
 
 private theorem euler_log_derivative_one : eulerLogDerivative (1 : (PowerSeries A)ˣ) = 0 := by
   simp [eulerLogDerivative]

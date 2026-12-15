@@ -104,9 +104,9 @@ private lemma veluSum_mem_and_residue {ι : Type*} (a c d : ι → K) (s : Finse
     have h1 := hxa t ht
     have h2 : v ((x - a t) ^ 2) = 1 := by rw [map_pow, h1, one_pow]
     have m1 := div_mem_valuationSubring v (hc t ht) h2
-    have rho_inv_mul_rho := div_mem_valuationSubring v (hd t ht) h1
-    refine ⟨add_mem m1 rho_inv_mul_rho, ?_⟩
-    rw [residueMap_add v m1 rho_inv_mul_rho, residueMap_div v (hc t ht) h2, residueMap_div v (hd t ht) h1,
+    have hTermMem := div_mem_valuationSubring v (hd t ht) h1
+    refine ⟨add_mem m1 hTermMem, ?_⟩
+    rw [residueMap_add v m1 hTermMem, residueMap_div v (hc t ht) h2, residueMap_div v (hd t ht) h1,
       residue_pow_of_mem v (sub_mem hx (ha t ht)), residueMap_sub v hx (ha t ht)]
   have hS := sum_mem fun t ht ↦ (hT t ht).1
   simp only [partialFractionMap]
@@ -239,13 +239,13 @@ private lemma residue_cubic_or_quad_ne_zero (H : TorsionGoodReductionData M K v 
     apply residue_ne_zero_of_valuation_eq_one v
     have hY := division_point_y_is_unit M K v H.h2 H.hg₂ H.hg₃ H.hv₂ H.hgThreeValLe H.hΔ H.hm
       H.hK (a := ⟨t, htm⟩) ht h2t
-    have hYProperty : (divisionPointY M K m ⟨t, htm⟩ : ℂ) = M.derivWeierstrassP t := by
+    have hDerivCast : (divisionPointY M K m ⟨t, htm⟩ : ℂ) = M.derivWeierstrassP t := by
       simp [divisionPointY, (H.hK t htm ht).2]
     have hnum : 4 * weierstrassPInSubfield M K t ^ 3 - toK K M.g₂ * weierstrassPInSubfield M K t - toK K M.g₃ =
         divisionPointY M K m ⟨t, htm⟩ ^ 2 := by
       apply Subtype.ext
       push_cast
-      rw [hYProperty, coe_reducedP H htm ht, coe_toK_of_mem H.hg₂, coe_toK_of_mem H.hg₃, M.derivWeierstrassP_sq t ht]
+      rw [hDerivCast, coe_reducedP H htm ht, coe_toK_of_mem H.hg₂, coe_toK_of_mem H.hg₃, M.derivWeierstrassP_sq t ht]
       rfl
     rw [hOrthBox, map_div₀, H.h2, div_one, hnum, map_pow, hY, one_pow]
 
@@ -312,23 +312,23 @@ private noncomputable def isogenousP (M : PeriodPair) (K : Subfield ℂ) (s : Fi
   partialFractionMap (weierstrassPInSubfield M K) (hOrthBox M K) (quarterCubicDerivative M K) s (weierstrassPInSubfield M K z)
 
 private lemma valuation_P_sub_rep_eq_one (H : TorsionGoodReductionData M K v m) (hs : NonzeroLatticeCosetRepresentatives M Λ s)
-    (hms : s.card + 1 ∣ m) {z : ℂ} (hFirstMoment : (m : ℂ) * z ∈ M.lattice) (hz : z ∉ Λ.lattice) {t : ℂ}
+    (hms : s.card + 1 ∣ m) {z : ℂ} (hmzMem : (m : ℂ) * z ∈ M.lattice) (hz : z ∉ Λ.lattice) {t : ℂ}
     (ht : t ∈ s) : v (weierstrassPInSubfield M K z - weierstrassPInSubfield M K t) = 1 := by
   obtain ⟨htm, ht'⟩ := torsion_of_coset_rep hs hms ht
-  have hAdmissible30 := (hs.2.1 t ht).1
-  exact valuation_reducedP_sub_eq_one H hFirstMoment (fun h ↦ hz (hs.1 h)) htm ht'
-    (fun h ↦ hz (by simpa using add_mem (hs.1 h) hAdmissible30))
-    (fun h ↦ hz (by simpa using sub_mem (hs.1 h) hAdmissible30))
+  have htNotMem := (hs.2.1 t ht).1
+  exact valuation_reducedP_sub_eq_one H hmzMem (fun h ↦ hz (hs.1 h)) htm ht'
+    (fun h ↦ hz (by simpa using add_mem (hs.1 h) htNotMem))
+    (fun h ↦ hz (by simpa using sub_mem (hs.1 h) htNotMem))
 
 private lemma coe_isogenousP (H : TorsionGoodReductionData M K v m) (hs : NonzeroLatticeCosetRepresentatives M Λ s)
-    (hms : s.card + 1 ∣ m) {z : ℂ} (hFirstMoment : (m : ℂ) * z ∈ M.lattice) (hz : z ∉ Λ.lattice) :
+    (hms : s.card + 1 ∣ m) {z : ℂ} (hmzMem : (m : ℂ) * z ∈ M.lattice) (hz : z ∉ Λ.lattice) :
     (isogenousP M K s z : ℂ) = Λ.weierstrassP z := by
-  have hzM : z ∉ M.lattice := fun h ↦ hz (hs.1 h)
+  have hzNotMem : z ∉ M.lattice := fun h ↦ hz (hs.1 h)
   have hNonzero : ∀ t ∈ s, M.weierstrassP z ≠ M.weierstrassP t := fun t ht h ↦ by
-    have hWitness := valuation_P_sub_rep_eq_one H hs hms hFirstMoment hz ht
-    rw [show weierstrassPInSubfield M K z = weierstrassPInSubfield M K t by simp only [weierstrassPInSubfield, h], sub_self, map_zero] at hWitness
-    exact zero_ne_one hWitness
-  rw [superlattice_wp_eq_partial_fraction hs hzM hNonzero, isogenousP, coe_veluSum, coe_reducedP H hFirstMoment hzM]
+    have hDifferenceNe := valuation_P_sub_rep_eq_one H hs hms hmzMem hz ht
+    rw [show weierstrassPInSubfield M K z = weierstrassPInSubfield M K t by simp only [weierstrassPInSubfield, h], sub_self, map_zero] at hDifferenceNe
+    exact zero_ne_one hDifferenceNe
+  rw [superlattice_wp_eq_partial_fraction hs hzNotMem hNonzero, isogenousP, coe_veluSum, coe_reducedP H hmzMem hzNotMem]
   refine veluSum_congr _ fun t ht ↦ ?_
   obtain ⟨htm, ht'⟩ := torsion_of_coset_rep hs hms ht
   refine ⟨coe_reducedP H htm ht', ?_, ?_⟩
@@ -342,7 +342,7 @@ private lemma coe_isogenousP (H : TorsionGoodReductionData M K v m) (hs : Nonzer
     rfl
 
 private lemma isogenousP_mem_and_residue (H : TorsionGoodReductionData M K v m) (hs : NonzeroLatticeCosetRepresentatives M Λ s)
-    (hms : s.card + 1 ∣ m) {z : ℂ} (hFirstMoment : (m : ℂ) * z ∈ M.lattice) (hz : z ∉ Λ.lattice) :
+    (hms : s.card + 1 ∣ m) {z : ℂ} (hmzMem : (m : ℂ) * z ∈ M.lattice) (hz : z ∉ Λ.lattice) :
     isogenousP M K s z ∈ v.valuationSubring ∧ residueOrZero v (isogenousP M K s z) =
       partialFractionMap (fun t ↦ residueOrZero v (weierstrassPInSubfield M K t)) (fun t ↦ residueOrZero v (hOrthBox M K t)) (fun t ↦ residueOrZero v (quarterCubicDerivative M K t)) s
         (residueOrZero v (weierstrassPInSubfield M K z)) :=
@@ -350,7 +350,7 @@ private lemma isogenousP_mem_and_residue (H : TorsionGoodReductionData M K v m) 
     (fun _ ht ↦ reducedP_mem_valuationSubring H (torsion_of_coset_rep hs hms ht).1 (torsion_of_coset_rep hs hms ht).2)
     (fun _ ht ↦ cubicHalfValue_mem H (torsion_of_coset_rep hs hms ht).1 (torsion_of_coset_rep hs hms ht).2)
     (fun _ ht ↦ quadTerm_mem_valuationSubring H (torsion_of_coset_rep hs hms ht).1 (torsion_of_coset_rep hs hms ht).2)
-    (reducedP_mem_valuationSubring H hFirstMoment fun h ↦ hz (hs.1 h)) fun _ ht ↦ valuation_P_sub_rep_eq_one H hs hms hFirstMoment hz ht
+    (reducedP_mem_valuationSubring H hmzMem fun h ↦ hz (hs.1 h)) fun _ ht ↦ valuation_P_sub_rep_eq_one H hs hms hmzMem hz ht
 
 end ComplexUniformization4
 
@@ -363,11 +363,11 @@ private lemma veluSum_eq_ratio {ι k : Type*} [Field k] (a c d : ι → k) (s : 
   exact ⟨hD, by rw [partial_fraction_num_eval a c d s hx, mul_div_cancel_left₀ _ hD]⟩
 
 private lemma exists_power_formula_good_reduction {K : Subfield ℂ} (v : Valuation K ℝ≥0) (h2 : v 2 = 1)
-    (h3 : v 3 = 1) {G₂ G₃ : K} (hG₂ : v G₂ ≤ 1) (hOneLeG : v G₃ ≤ 1) (hD : G₂ ^ 3 - 27 * G₃ ^ 2 ≠ 0) :
+    (h3 : v 3 = 1) {G₂ G₃ : K} (hG₂ : v G₂ ≤ 1) (hGThreeLe : v G₃ ≤ 1) (hD : G₂ ^ 3 - 27 * G₃ ^ 2 ≠ 0) :
     ∃ (k₀ : Fin 3) (e : ℕ) (C : K → K → K), 0 < e ∧ e ≤ 3 ∧ 1 ≤ v (C G₂ G₃) ∧
       ∀ (Λ : PeriodPair) (g₂ g₃ w : K) (z : ℂ), (g₂ : ℂ) = Λ.g₂ → (g₃ : ℂ) = Λ.g₃ →
         (w : ℂ) = Λ.weierstrassP z → latticeFrickeFunction k₀ Λ z = ((C g₂ g₃ * w ^ e : K) : ℂ) := by
-  rcases one_le_invariant_ratio_valuation_or v h2 h3 hG₂ hOneLeG hD with h | h
+  rcases one_le_invariant_ratio_valuation_or v h2 h3 hG₂ hGThreeLe hD with h | h
   · refine ⟨1, 2, fun g₂ g₃ ↦ (12 * g₂) ^ 2 / (((12 * g₂) ^ 3 - (216 * g₃) ^ 2) / 1728), by norm_num,
       by norm_num, h, fun Λ g₂ g₃ w z hg₂ hg₃ hw ↦ ?_⟩
     simp only [latticeFrickeFunction]
@@ -382,7 +382,7 @@ private lemma exists_power_formula_good_reduction {K : Subfield ℂ} (v : Valuat
     ring
 
 private lemma card_le_two_mul_card_image {β : Type*} [DecidableEq β] {Z : Finset ℂ}
-    {L : Submodule ℤ ℂ} (f : ℂ → β) (hZProp2 : ∀ z ∈ Z, ∀ z' ∈ Z, z - z' ∈ L → z = z')
+    {L : Submodule ℤ ℂ} (f : ℂ → β) (hDistinct11 : ∀ z ∈ Z, ∀ z' ∈ Z, z - z' ∈ L → z = z')
     (hf : ∀ z ∈ Z, ∀ z' ∈ Z, f z = f z' → z - z' ∈ L ∨ z + z' ∈ L) :
     Z.card ≤ 2 * (Z.image f).card := by
   refine Finset.card_le_mul_card_image Z 2 fun b hb ↦ ?_
@@ -391,11 +391,11 @@ private lemma card_le_two_mul_card_image {β : Type*} [DecidableEq β] {Z : Fins
     intro x hx
     rw [Finset.mem_filter] at hx
     rcases hf x hx.1 z₀ hz₀ hx.2 with h | h
-    · simp [hZProp2 x hx.1 z₀ hz₀ h]
+    · simp [hDistinct11 x hx.1 z₀ hz₀ h]
     · simp [hx.1, h]
   have h1 : (Z.filter (fun x ↦ x + z₀ ∈ L)).card ≤ 1 := Finset.card_le_one.2 fun x hx y hy ↦ by
     rw [Finset.mem_filter] at hx hy
-    exact hZProp2 x hx.1 y hy.1 (by simpa using sub_mem hx.2 hy.2)
+    exact hDistinct11 x hx.1 y hy.1 (by simpa using sub_mem hx.2 hy.2)
   calc _ ≤ _ := Finset.card_le_card hsub
     _ ≤ ({z₀} : Finset ℂ).card + _ := Finset.card_union_le _ _
     _ ≤ 2 := by rw [Finset.card_singleton]; omega
@@ -406,9 +406,9 @@ theorem exists_reduced_isogeny_data (M : PeriodPair) (K : Subfield ℂ) (v : Val
     (hK : ∀ z, (m : ℂ) * z ∈ M.lattice → z ∉ M.lattice →
       M.weierstrassP z ∈ K ∧ M.derivWeierstrassP z ∈ K) {Λ₁ Λ₂ : PeriodPair} {s₁ s₂ : Finset ℂ}
     (hs₁ : NonzeroLatticeCosetRepresentatives M Λ₁ s₁) (hs₂ : NonzeroLatticeCosetRepresentatives M Λ₂ s₂) (hm₁ : s₁.card + 1 ∣ m)
-    (hm₂ : s₂.card + 1 ∣ m) (Z : Finset ℂ) (hSetAux3 : ∀ z ∈ Z, (m : ℂ) * z ∈ M.lattice)
-    (hFirst2 : ∀ z ∈ Z, z ∉ Λ₁.lattice) (hZNondeg3 : ∀ z ∈ Z, z ∉ Λ₂.lattice)
-    (hZProp2 : ∀ z ∈ Z, ∀ z' ∈ Z, z - z' ∈ M.lattice → z = z')
+    (hm₂ : s₂.card + 1 ∣ m) (Z : Finset ℂ) (hTorsion27 : ∀ z ∈ Z, (m : ℂ) * z ∈ M.lattice)
+    (hNotMemOne : ∀ z ∈ Z, z ∉ Λ₁.lattice) (hNotMemTwo : ∀ z ∈ Z, z ∉ Λ₂.lattice)
+    (hDistinct11 : ∀ z ∈ Z, ∀ z' ∈ Z, z - z' ∈ M.lattice → z = z')
     (hZc : 12 * (s₁.card + s₂.card + 1) < Z.card)
     (hcong : ∀ (k : Fin 3), ∀ z ∈ Z, ∀ (h₁ : latticeFrickeFunction k Λ₁ z ∈ K)
       (h₂ : latticeFrickeFunction k Λ₂ z ∈ K), v (⟨_, h₁⟩ - ⟨_, h₂⟩) < 1) :
@@ -418,30 +418,30 @@ theorem exists_reduced_isogeny_data (M : PeriodPair) (K : Subfield ℂ) (v : Val
       (∀ t ∈ s₁ ∪ s₂, ∀ u ∈ s₁ ∪ s₂, a t = a u → c t = c u ∧ d t = d u) ∧
       (∀ t ∈ s₁ ∪ s₂, c t ≠ 0 ∨ d t ≠ 0) := by
   have H : TorsionGoodReductionData M K v m := ⟨h2, h3, hg₂, hg₃, hv₂, hgThreeValLe, hΔ, hm0, hm, hK⟩
-  have hZAuxBound : ∀ z ∈ Z, z ∉ M.lattice := fun z hz h ↦ hFirst2 z hz (hs₁.1 h)
+  have hZAvoidLattice : ∀ z ∈ Z, z ∉ M.lattice := fun z hz h ↦ hNotMemOne z hz (hs₁.1 h)
   have hu : ∀ t ∈ s₁ ∪ s₂, (m : ℂ) * t ∈ M.lattice ∧ t ∉ M.lattice := fun t ht ↦ by
     rcases Finset.mem_union.1 ht with ht | ht
     exacts [torsion_of_coset_rep hs₁ hm₁ ht, torsion_of_coset_rep hs₂ hm₂ ht]
-  have hDBound : isogenousG2 M K s₁ ^ 3 - 27 * isogenousG3 M K s₁ ^ 2 ≠ 0 := fun h ↦ by
+  have hDiscNe : isogenousG2 M K s₁ ^ 3 - 27 * isogenousG3 M K s₁ ^ 2 ≠ 0 := fun h ↦ by
     apply (discriminant_and_zeros_of_wp_fibers weierstrassP_surjective_and_fibers Λ₁).1
     have h' := congrArg (fun x : K ↦ (x : ℂ)) h
     push_cast [coe_ofNat_subfield] at h'
     rw [coe_isogenousG2 H hs₁ hm₁, coe_isogenousG3 H hs₁ hm₁] at h'
     exact h'
-  obtain ⟨k₀, e, C, he0, hSmallE, hC, hW⟩ :=
-    exists_power_formula_good_reduction v h2 h3 (isogenousG2_mem H hs₁ hm₁) (isogenousG3_mem H hs₁ hm₁) hDBound
-  obtain ⟨B, hB₁, hB₂, hBLe2⟩ : ∃ B : K, v (C (isogenousG2 M K s₁) (isogenousG3 M K s₁)) ≤ v B ∧
+  obtain ⟨k₀, e, C, he0, heSpec, hC, hW⟩ :=
+    exists_power_formula_good_reduction v h2 h3 (isogenousG2_mem H hs₁ hm₁) (isogenousG3_mem H hs₁ hm₁) hDiscNe
+  obtain ⟨B, hB₁, hB₂, hBSpec⟩ : ∃ B : K, v (C (isogenousG2 M K s₁) (isogenousG3 M K s₁)) ≤ v B ∧
       v (C (isogenousG2 M K s₂) (isogenousG3 M K s₂)) ≤ v B ∧
       (B = C (isogenousG2 M K s₁) (isogenousG3 M K s₁) ∨ B = C (isogenousG2 M K s₂) (isogenousG3 M K s₂)) := by
     by_cases h : v (C (isogenousG2 M K s₂) (isogenousG3 M K s₂)) ≤ v (C (isogenousG2 M K s₁) (isogenousG3 M K s₁))
     exacts [⟨_, le_rfl, h, Or.inl rfl⟩, ⟨_, (not_le.1 h).le, le_rfl, Or.inr rfl⟩]
   have hB1 : 1 ≤ v B := hC.trans hB₁
   have hB0 : B ≠ 0 := fun h ↦ by simp [h] at hB1
-  have hMatVec : v B⁻¹ ≤ 1 := by rw [map_inv₀]; exact inv_le_one_of_one_le₀ hB1
+  have hValInvBLe : v B⁻¹ ≤ 1 := by rw [map_inv₀]; exact inv_le_one_of_one_le₀ hB1
   have hL : ∀ C' : K, v C' ≤ v B → B⁻¹ * C' ∈ v.valuationSubring := fun C' h ↦ by
     rw [Valuation.mem_valuationSubring_iff, map_mul, map_inv₀]
     exact inv_mul_le_one_of_le₀ h zero_le
-  have hAux : ∀ z ∈ Z, residueOrZero v (B⁻¹ * C (isogenousG2 M K s₁) (isogenousG3 M K s₁)) *
+  have hScaledBound : ∀ z ∈ Z, residueOrZero v (B⁻¹ * C (isogenousG2 M K s₁) (isogenousG3 M K s₁)) *
       (partialFractionNumerator (fun t ↦ residueOrZero v (weierstrassPInSubfield M K t)) (fun t ↦ residueOrZero v (hOrthBox M K t)) (fun t ↦ residueOrZero v (quarterCubicDerivative M K t))
         s₁).eval (residueOrZero v (weierstrassPInSubfield M K z)) ^ e *
       (partialFractionDenominator (fun t ↦ residueOrZero v (weierstrassPInSubfield M K t)) s₂).eval (residueOrZero v (weierstrassPInSubfield M K z)) ^ e =
@@ -450,13 +450,13 @@ theorem exists_reduced_isogeny_data (M : PeriodPair) (K : Subfield ℂ) (v : Val
         s₂).eval (residueOrZero v (weierstrassPInSubfield M K z)) ^ e *
       (partialFractionDenominator (fun t ↦ residueOrZero v (weierstrassPInSubfield M K t)) s₁).eval (residueOrZero v (weierstrassPInSubfield M K z)) ^ e := by
     intro z hz
-    have hFirstMoment := hSetAux3 z hz
-    obtain ⟨hR₁, hr₁⟩ := isogenousP_mem_and_residue H hs₁ hm₁ hFirstMoment (hFirst2 z hz)
-    obtain ⟨hR₂, hr₂⟩ := isogenousP_mem_and_residue H hs₂ hm₂ hFirstMoment (hZNondeg3 z hz)
+    have hmzMem := hTorsion27 z hz
+    obtain ⟨hR₁, hr₁⟩ := isogenousP_mem_and_residue H hs₁ hm₁ hmzMem (hNotMemOne z hz)
+    obtain ⟨hR₂, hr₂⟩ := isogenousP_mem_and_residue H hs₂ hm₂ hmzMem (hNotMemTwo z hz)
     have hw₁ := hW Λ₁ _ _ _ z (coe_isogenousG2 H hs₁ hm₁) (coe_isogenousG3 H hs₁ hm₁)
-      (coe_isogenousP H hs₁ hm₁ hFirstMoment (hFirst2 z hz))
+      (coe_isogenousP H hs₁ hm₁ hmzMem (hNotMemOne z hz))
     have hw₂ := hW Λ₂ _ _ _ z (coe_isogenousG2 H hs₂ hm₂) (coe_isogenousG3 H hs₂ hm₂)
-      (coe_isogenousP H hs₂ hm₂ hFirstMoment (hZNondeg3 z hz))
+      (coe_isogenousP H hs₂ hm₂ hmzMem (hNotMemTwo z hz))
     have hlt := hcong k₀ z hz (hw₁ ▸ SetLike.coe_mem _) (hw₂ ▸ SetLike.coe_mem _)
     have e₁ : ∀ h, (⟨latticeFrickeFunction k₀ Λ₁ z, h⟩ : K) =
         C (isogenousG2 M K s₁) (isogenousG3 M K s₁) * isogenousP M K s₁ z ^ e := fun _ ↦ Subtype.ext hw₁
@@ -466,7 +466,7 @@ theorem exists_reduced_isogeny_data (M : PeriodPair) (K : Subfield ℂ) (v : Val
     have hlt' : v (B⁻¹ * C (isogenousG2 M K s₁) (isogenousG3 M K s₁) * isogenousP M K s₁ z ^ e -
         B⁻¹ * C (isogenousG2 M K s₂) (isogenousG3 M K s₂) * isogenousP M K s₂ z ^ e) < 1 := by
       rw [mul_assoc B⁻¹, mul_assoc B⁻¹, ← mul_sub, map_mul]
-      exact (mul_le_of_le_one_left zero_le hMatVec).trans_lt hlt
+      exact (mul_le_of_le_one_left zero_le hValInvBLe).trans_lt hlt
     have m₁ := mul_mem (hL _ hB₁) (pow_mem hR₁ e)
     have m₂ := mul_mem (hL _ hB₂) (pow_mem hR₂ e)
     have heq := residueMap_eq_zero_of_lt_one v hlt'
@@ -474,30 +474,30 @@ theorem exists_reduced_isogeny_data (M : PeriodPair) (K : Subfield ℂ) (v : Val
       residueMap_mul v (hL _ hB₂) (pow_mem hR₂ e), residue_pow_of_mem v hR₁, residue_pow_of_mem v hR₂, hr₁, hr₂] at heq
     have hx : ∀ {s' : Finset ℂ} {Λ' : PeriodPair}, NonzeroLatticeCosetRepresentatives M Λ' s' → s'.card + 1 ∣ m →
         z ∉ Λ'.lattice → ∀ t ∈ s', residueOrZero v (weierstrassPInSubfield M K z) ≠ residueOrZero v (weierstrassPInSubfield M K t) := by
-      intro s' Λ' hs' hm' hzMem5 t ht h
+      intro s' Λ' hs' hm' hAuxSet t ht h
       obtain ⟨htm, ht'⟩ := torsion_of_coset_rep hs' hm' ht
-      apply residue_ne_zero_of_valuation_eq_one v (valuation_P_sub_rep_eq_one H hs' hm' hFirstMoment hzMem5 ht)
-      rw [residueMap_sub v (reducedP_mem_valuationSubring H hFirstMoment (hZAuxBound z hz)) (reducedP_mem_valuationSubring H htm ht'), h, sub_self]
-    obtain ⟨hWithin, hq₁⟩ := veluSum_eq_ratio (fun t ↦ residueOrZero v (weierstrassPInSubfield M K t)) (fun t ↦ residueOrZero v (hOrthBox M K t))
-      (fun t ↦ residueOrZero v (quarterCubicDerivative M K t)) s₁ (hx hs₁ hm₁ (hFirst2 z hz))
-    obtain ⟨hESecond, hq₂⟩ := veluSum_eq_ratio (fun t ↦ residueOrZero v (weierstrassPInSubfield M K t)) (fun t ↦ residueOrZero v (hOrthBox M K t))
-      (fun t ↦ residueOrZero v (quarterCubicDerivative M K t)) s₂ (hx hs₂ hm₂ (hZNondeg3 z hz))
+      apply residue_ne_zero_of_valuation_eq_one v (valuation_P_sub_rep_eq_one H hs' hm' hmzMem hAuxSet ht)
+      rw [residueMap_sub v (reducedP_mem_valuationSubring H hmzMem (hZAvoidLattice z hz)) (reducedP_mem_valuationSubring H htm ht'), h, sub_self]
+    obtain ⟨qLeft, hq₁⟩ := veluSum_eq_ratio (fun t ↦ residueOrZero v (weierstrassPInSubfield M K t)) (fun t ↦ residueOrZero v (hOrthBox M K t))
+      (fun t ↦ residueOrZero v (quarterCubicDerivative M K t)) s₁ (hx hs₁ hm₁ (hNotMemOne z hz))
+    obtain ⟨qRight, hq₂⟩ := veluSum_eq_ratio (fun t ↦ residueOrZero v (weierstrassPInSubfield M K t)) (fun t ↦ residueOrZero v (hOrthBox M K t))
+      (fun t ↦ residueOrZero v (quarterCubicDerivative M K t)) s₂ (hx hs₂ hm₂ (hNotMemTwo z hz))
     rw [hq₁, hq₂, div_pow, div_pow, mul_div_assoc', mul_div_assoc',
-      div_eq_div_iff (pow_ne_zero _ hWithin) (pow_ne_zero _ hESecond)] at heq
+      div_eq_div_iff (pow_ne_zero _ qLeft) (pow_ne_zero _ qRight)] at heq
     exact heq
   have hcard : Z.card ≤ 2 * (Z.image fun z ↦ residueOrZero v (weierstrassPInSubfield M K z)).card :=
-    card_le_two_mul_card_image _ hZProp2 fun z hz z' hz' h ↦
-      (residue_reducedP_eq_iff H (hSetAux3 z hz) (hZAuxBound z hz) (hSetAux3 z' hz') (hZAuxBound z' hz')).1 h
+    card_le_two_mul_card_image _ hDistinct11 fun z hz z' hz' h ↦
+      (residue_reducedP_eq_iff H (hTorsion27 z hz) (hZAvoidLattice z hz) (hTorsion27 z' hz') (hZAvoidLattice z' hz')).1 h
   have hSc : e * (2 * s₁.card + 2 * s₂.card + 1) < (Z.image fun z ↦ residueOrZero v (weierstrassPInSubfield M K z)).card :=
-    (Nat.mul_le_mul_right _ hSmallE).trans_lt (by omega)
-  obtain ⟨hlm, auxiliaryBlockCompatibility⟩ := eq_of_monic_cross_products_on_finset (partial_fraction_num_monic _ _ _ s₁) (partial_fraction_num_nat_degree _ _ _ s₁)
+    (Nat.mul_le_mul_right _ heSpec).trans_lt (by omega)
+  obtain ⟨hlm, hUpper⟩ := eq_of_monic_cross_products_on_finset (partial_fraction_num_monic _ _ _ s₁) (partial_fraction_num_nat_degree _ _ _ s₁)
     (partial_fraction_den_monic _ s₁) (partial_fraction_den_nat_degree _ s₁) (partial_fraction_num_monic _ _ _ s₂)
     (partial_fraction_num_nat_degree _ _ _ s₂) (partial_fraction_den_monic _ s₂) (partial_fraction_den_nat_degree _ s₂) _ hSc
     fun x hx ↦ by
       obtain ⟨z, hz, rfl⟩ := Finset.mem_image.1 hx
-      exact hAux z hz
+      exact hScaledBound z hz
   have hl : residueOrZero v (B⁻¹ * C (isogenousG2 M K s₁) (isogenousG3 M K s₁)) ≠ 0 := by
-    rcases hBLe2 with h | h
+    rcases hBSpec with h | h
     · rw [← h, inv_mul_cancel₀ hB0, residue_one]; exact one_ne_zero
     · rw [hlm, ← h, inv_mul_cancel₀ hB0, residue_one]; exact one_ne_zero
   have htwo : (2 : IsLocalRing.ResidueField v.valuationSubring) ≠ 0 := by
@@ -506,8 +506,8 @@ theorem exists_reduced_isogeny_data (M : PeriodPair) (K : Subfield ℂ) (v : Val
     exact (map_ofNat (IsLocalRing.residue v.valuationSubring) 2) ▸ h
   refine ⟨IsLocalRing.ResidueField v.valuationSubring, inferInstance, fun t ↦ residueOrZero v (weierstrassPInSubfield M K t),
     fun t ↦ residueOrZero v (hOrthBox M K t), fun t ↦ residueOrZero v (quarterCubicDerivative M K t), e, _, he0, hl, htwo, ?_, ?_, ?_, ?_⟩
-  · rw [← hlm] at auxiliaryBlockCompatibility
-    exact auxiliaryBlockCompatibility
+  · rw [← hlm] at hUpper
+    exact hUpper
   · intro t ht u hu'
     exact residue_reducedP_eq_iff H (hu t ht).1 (hu t ht).2 (hu u hu').1 (hu u hu').2
   · intro t ht u hu' h

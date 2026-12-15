@@ -28,8 +28,8 @@ theorem homogeneousComponent_mul_homogeneous {σ : Type} {c f : MvPolynomial σ 
     rw [homogeneousComponent_of_mem ((homogeneousComponent_isHomogeneous e c).mul hf)]
     by_cases he : e = n - m
     · simp [he, Nat.sub_add_cancel hmn]
-    · have hNonzero : n ≠ e + m := by omega
-      simp [he, hNonzero]
+    · have hNeSum : n ≠ e + m := by omega
+      simp [he, hNeSum]
   simp_rw [key]
   rw [Finset.sum_ite_eq']
   split_ifs with h
@@ -80,37 +80,37 @@ theorem isIntegral_map_X_of_common_zero {ι κ : Type} [Fintype ι] [Fintype κ]
     {K : Type} [Field K] [Algebra ℚ K] (φ : MvPolynomial ι ℚ →ₐ[ℚ] K) (L : IntermediateField ℚ K) (i : ι) :
     IsIntegral (Algebra.adjoin L (Set.range fun k => φ (f k))) (φ (X i)) := by
   set S := Algebra.adjoin L (Set.range fun k => φ (f k))
-  choose boundAux hIndexBound17 using exists_pow_X_mem_span_of_common_zero f hz
-  set hPos13 := m + ∑ j, boundAux j
-  have hPowBound8 : ∀ j, (X j : MvPolynomial ι ℚ) ^ hPos13 ∈ Ideal.span (Set.range f) := fun j => by
-    have hle : boundAux j ≤ hPos13 := le_add_left (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ j))
+  choose degreeOf3 hIndexBound17 using exists_pow_X_mem_span_of_common_zero f hz
+  set powExp := m + ∑ j, degreeOf3 j
+  have hPowMem : ∀ j, (X j : MvPolynomial ι ℚ) ^ powExp ∈ Ideal.span (Set.range f) := fun j => by
+    have hle : degreeOf3 j ≤ powExp := le_add_left (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ j))
     rw [← Nat.sub_add_cancel hle, pow_add]
     exact Ideal.mul_mem_left _ _ (hIndexBound17 j)
   choose b hb hBetaAux using fun j => exists_homogeneous_coeffs_of_mem_span f hf (Nat.le_add_right m _) _
-    (isHomogeneous_X_pow j hPos13) (hPowBound8 j)
-  let gen : (ι → Fin hPos13) → K := fun e => φ (monomial (Finsupp.equivFunOnFinite.symm fun j => (e j : ℕ)) 1)
+    (isHomogeneous_X_pow j powExp) (hPowMem j)
+  let gen : (ι → Fin powExp) → K := fun e => φ (monomial (Finsupp.equivFunOnFinite.symm fun j => (e j : ℕ)) 1)
   set N : Submodule S K := Submodule.span S (Set.range gen)
-  have hMapLe2 : ∀ k, φ (f k) ∈ S := fun k => Algebra.subset_adjoin ⟨k, rfl⟩
+  have hGenMem : ∀ k, φ (f k) ∈ S := fun k => Algebra.subset_adjoin ⟨k, rfl⟩
   have hmono : ∀ d (μ : ι →₀ ℕ), μ.degree = d → φ (monomial μ 1) ∈ N := by
     intro d
     induction d using Nat.strong_induction_on with
     | _ d ih =>
       intro μ hμ
-      by_cases hUpper : ∀ j, μ j < hPos13
-      · refine Submodule.subset_span ⟨fun j => ⟨μ j, hUpper j⟩, ?_⟩
+      by_cases hAllLt2 : ∀ j, μ j < powExp
+      · refine Submodule.subset_span ⟨fun j => ⟨μ j, hAllLt2 j⟩, ?_⟩
         simp only [gen]
         congr 3
         ext j
         simp
-      push Not at hUpper
-      obtain ⟨j, hj⟩ := hUpper
-      set μ' := μ - Finsupp.single j hPos13
-      have hμ' : μ' + Finsupp.single j hPos13 = μ := by
+      push Not at hAllLt2
+      obtain ⟨j, hj⟩ := hAllLt2
+      set μ' := μ - Finsupp.single j powExp
+      have hμ' : μ' + Finsupp.single j powExp = μ := by
         ext l
         by_cases hl : l = j
         · subst hl; simp [μ', hj]
         · simp [μ', Ne.symm hl]
-      have hIndexWeightEq : μ'.degree + hPos13 = d := by
+      have hIndexWeightEq : μ'.degree + powExp = d := by
         have := congrArg Finsupp.degree hμ'
         rw [map_add, Finsupp.degree_single] at this
         omega
@@ -121,24 +121,24 @@ theorem isIntegral_map_X_of_common_zero {ι κ : Type} [Fintype ι] [Fintype κ]
         ring_nf
       rw [heq]
       refine Submodule.sum_mem _ fun k _ => ?_
-      have hBounds2 : φ (b j k * monomial μ' 1) ∈ N := by
-        have hhom : (b j k * monomial μ' 1).IsHomogeneous (hPos13 - m + μ'.degree) :=
+      have hMonomMem : φ (b j k * monomial μ' 1) ∈ N := by
+        have hhom : (b j k * monomial μ' 1).IsHomogeneous (powExp - m + μ'.degree) :=
           (hb j k).mul (isHomogeneous_monomial _ rfl)
-        refine map_mem_of_monomials_mem2 φ N _ fun ν hν => ih (hPos13 - m + μ'.degree) ?_ ν ?_
+        refine map_mem_of_monomials_mem2 φ N _ fun ν hν => ih (powExp - m + μ'.degree) ?_ ν ?_
         · omega
         · have := hhom (mem_support_iff.mp hν)
           have e : ν.degree = Finsupp.weight 1 ν := by rw [Finsupp.degree_eq_weight_one]; rfl
           rw [e]
           exact this
-      have : φ (f k) * φ (b j k * monomial μ' 1) = (⟨_, hMapLe2 k⟩ : S) • φ (b j k * monomial μ' 1) := by
+      have : φ (f k) * φ (b j k * monomial μ' 1) = (⟨_, hGenMem k⟩ : S) • φ (b j k * monomial μ' 1) := by
         rw [Subalgebra.smul_def, smul_eq_mul]
       rw [this]
-      exact N.smul_mem _ hBounds2
-  have imported_bound_spec : ∀ p : MvPolynomial ι ℚ, φ p ∈ N := fun p =>
+      exact N.smul_mem _ hMonomMem
+  have hAllMem : ∀ p : MvPolynomial ι ℚ, φ p ∈ N := fun p =>
     map_mem_of_monomials_mem2 φ N p fun μ _ => hmono _ μ rfl
   refine isIntegral_of_smul_mem_submodule N ?_ (Submodule.fg_span (Set.finite_range _)) _ ?_
   · intro hbot
-    have h1 := imported_bound_spec 1
+    have h1 := hAllMem 1
     rw [hbot, map_one, Submodule.mem_bot] at h1
     exact one_ne_zero h1
   · intro n hn
@@ -146,7 +146,7 @@ theorem isIntegral_map_X_of_common_zero {ι κ : Type} [Fintype ι] [Fintype κ]
     | mem x hx =>
       obtain ⟨e, rfl⟩ := hx
       rw [smul_eq_mul, ← map_mul]
-      exact imported_bound_spec _
+      exact hAllMem _
     | zero => simp
     | add x y _ _ hx hy => rw [smul_add]; exact N.add_mem hx hy
     | smul r x _ hx => rw [smul_comm]; exact N.smul_mem r hx
@@ -166,19 +166,19 @@ theorem rat_root_den_and_abs_le {e : ℕ} (u : Polynomial ℤ) (hu : u ≠ 0)
   · have h1 := Int.natAbs_dvd_natAbs.mpr (den_dvd_of_is_root (A := ℤ) (K := ℚ) hq)
     rw [Rat.isFractionRingDen] at h1
     exact (Nat.le_of_dvd (Int.natAbs_pos.mpr hl) h1).trans (by rw [Polynomial.leadingCoeff, ← hd]; omega)
-  by_cases hqLower : |q| ≤ 1
-  · exact hqLower.trans (one_le_pow₀ (by norm_num))
-  replace hqLower := not_le.mp hqLower
-  have hdNonneg : 0 < d := by
+  by_cases hAbsLe16 : |q| ≤ 1
+  · exact hAbsLe16.trans (one_le_pow₀ (by norm_num))
+  replace hAbsLe16 := not_le.mp hAbsLe16
+  have hDegPos : 0 < d := by
     by_contra h0
-    have hAtZero : u.natDegree = 0 := by omega
-    rw [Polynomial.eq_C_of_natDegree_eq_zero hAtZero, Polynomial.aeval_C] at hq
+    have hDegZero : u.natDegree = 0 := by omega
+    rw [Polynomial.eq_C_of_natDegree_eq_zero hDegZero, Polynomial.aeval_C] at hq
     apply hl
-    simp only [Polynomial.leadingCoeff, hAtZero]
+    simp only [Polynomial.leadingCoeff, hDegZero]
     simpa using hq
   rw [Polynomial.aeval_eq_sum_range, Finset.sum_range_succ, ← hd] at hq
   set S : ℕ := ∑ n ∈ Finset.range d, (u.coeff n).natAbs
-  have hqPos2 : (0 : ℚ) < |q| := by linarith
+  have hAbsPos : (0 : ℚ) < |q| := by linarith
   have key : |q| ^ d ≤ (S : ℚ) * |q| ^ (d - 1) := by
     calc |q| ^ d ≤ ((u.coeff d).natAbs : ℚ) * |q| ^ d := le_mul_of_one_le_left (by positivity) (by exact_mod_cast hL)
       _ = |u.coeff d • q ^ d| := by rw [zsmul_eq_mul, abs_mul, abs_pow]; simp
@@ -187,13 +187,13 @@ theorem rat_root_den_and_abs_le {e : ℕ} (u : Polynomial ℤ) (hu : u ≠ 0)
       _ ≤ ∑ n ∈ Finset.range d, ((u.coeff n).natAbs : ℚ) * |q| ^ (d - 1) := by
           refine Finset.sum_le_sum fun n hn => ?_
           rw [zsmul_eq_mul, abs_mul, abs_pow]
-          refine mul_le_mul (by simp) (pow_le_pow_right₀ hqLower.le (by simp at hn; omega)) (by positivity) (by positivity)
+          refine mul_le_mul (by simp) (pow_le_pow_right₀ hAbsLe16.le (by simp at hn; omega)) (by positivity) (by positivity)
       _ = (S : ℚ) * |q| ^ (d - 1) := by rw [← Finset.sum_mul]; push_cast [S]; rfl
-  have hq2 : |q| ≤ S := by
+  have hAbsLe : |q| ≤ S := by
     have : |q| ^ d = |q| * |q| ^ (d - 1) := by rw [← pow_succ']; congr 1; omega
     rw [this] at key
     exact le_of_mul_le_mul_right key (by positivity)
-  exact hq2.trans (by exact_mod_cast (show S ≤ 2 ^ e by omega))
+  exact hAbsLe.trans (by exact_mod_cast (show S ≤ 2 ^ e by omega))
 
 theorem aeval_option_elim {τ K : Type} [CommRing K] (x : K) (y : τ → K) (H : MvPolynomial (Option τ) ℤ) :
     aeval (fun o : Option τ => o.elim x y) H = (optionEquivLeft ℤ τ H).eval₂ (aeval y).toRingHom x := by
@@ -207,17 +207,17 @@ theorem aeval_option_elim {τ K : Type} [CommRing K] (x : K) (y : τ → K) (H :
 theorem rat_den_num_le_of_alg_of_size {τ K : Type} [Field K] [CharZero K] {y : τ → K} (hy : AlgebraicIndependent ℚ y) {e : ℕ}
     (q : ℚ) (h : AlgOfSize2 e y (algebraMap ℚ K q)) : q.den ≤ 2 ^ e ∧ q.num.natAbs ≤ 2 ^ (2 * e) := by
   classical
-  obtain ⟨H, hHNonneg, hErrorBound, hHeightBound2⟩ := h
+  obtain ⟨H, hHNonneg, hErrorBound, hHeightBound⟩ := h
   obtain ⟨P, hPEq⟩ : ∃ P, P = optionEquivLeft ℤ τ H := ⟨_, rfl⟩
   have hPc : ∀ n b, (P.coeff n).coeff b = H.coeff (Finsupp.optionElim n b) := by
     intro n b; rw [hPEq, optionEquivLeft_coeff_coeff]
   have hP : P ≠ 0 := hPEq ▸ (map_ne_zero_iff _ (optionEquivLeft ℤ τ).injective).mpr hHNonneg
-  obtain ⟨n0, hnNonneg⟩ : ∃ n, P.coeff n ≠ 0 := by
+  obtain ⟨n0, hCoeffNe⟩ : ∃ n, P.coeff n ≠ 0 := by
     by_contra hc
     exact hP (Polynomial.ext fun n => by simpa using not_exists.mp hc n)
   obtain ⟨β, hβ⟩ : ∃ β, (P.coeff n0).coeff β ≠ 0 := by
     by_contra hc
-    exact hnNonneg (MvPolynomial.ext _ _ fun b => by simpa using not_exists.mp hc b)
+    exact hCoeffNe (MvPolynomial.ext _ _ fun b => by simpa using not_exists.mp hc b)
   obtain ⟨u, hu⟩ : ∃ u : Polynomial ℤ, u = ∑ n ∈ P.support, Polynomial.monomial n ((P.coeff n).coeff β) :=
     ⟨_, rfl⟩
   have hcu : ∀ n, u.coeff n = H.coeff (Finsupp.optionElim n β) := by
@@ -241,9 +241,9 @@ theorem rat_den_num_le_of_alg_of_size {τ K : Type} [Field K] [CharZero K] {y : 
           rw [hcu] at hn
           exact mem_support_iff.mpr hn)
       _ ≤ 2 ^ e := hErrorBound.2
-  have hRoot5 : Polynomial.aeval q u = 0 := by
+  have hRoot : Polynomial.aeval q u = 0 := by
     have hQ : aeval y (∑ n ∈ P.support, C (q ^ n) * map (algebraMap ℤ ℚ) (P.coeff n)) = 0 := by
-      rw [← hHeightBound2, aeval_option_elim, ← hPEq, Polynomial.eval₂_eq_sum, Polynomial.sum_def, map_sum]
+      rw [← hHeightBound, aeval_option_elim, ← hPEq, Polynomial.eval₂_eq_sum, Polynomial.sum_def, map_sum]
       refine Finset.sum_congr rfl fun n _ => ?_
       rw [map_mul, aeval_C, aeval_map_algebraMap, map_pow, mul_comm]
       rfl
@@ -251,7 +251,7 @@ theorem rat_den_num_le_of_alg_of_size {τ K : Type} [Field K] [CharZero K] {y : 
     simp only [MvPolynomial.coeff_sum, MvPolynomial.coeff_C_mul, MvPolynomial.coeff_map, AddMonoidAlgebra.coeff_zero] at h0
     rw [hu, map_sum]
     simpa [Polynomial.aeval_monomial, mul_comm] using h0
-  obtain ⟨hden, habs⟩ := rat_root_den_and_abs_le u hu0 hs q hRoot5
+  obtain ⟨hden, habs⟩ := rat_root_den_and_abs_le u hu0 hs q hRoot
   refine ⟨hden, ?_⟩
   have h1 : (q.num.natAbs : ℚ) = |q| * q.den := by
     rw [Nat.cast_natAbs, Int.cast_abs, ← Rat.mul_den_eq_num, abs_mul, Nat.abs_cast]
@@ -299,12 +299,12 @@ theorem exists_bounded_monic_of_injective_map (G : ℕ → ℕ) (hI : Size2.Inte
         ((W.coeff j).coeff a).num.natAbs ≤ 2 ^ (2 * G (g + 1))) ∧
       Polynomial.eval₂ (aeval fun k => map (algebraMap ℤ ℚ) (f k)).toRingHom (X i) W = 0 := by
   classical
-  set hFixedSmul : κ → MvPolynomial ι ℚ := fun k => map (algebraMap ℤ ℚ) (f k) with hQAux5
+  set fRat : κ → MvPolynomial ι ℚ := fun k => map (algebraMap ℤ ℚ) (f k) with hQAux5
   have hind : AlgebraicIndependent ℚ fun j => φ (X j) :=
     (MvPolynomial.algebraicIndependent_X ι ℚ).map' hφ
   let E : IndependentParameterField := { K := K, τ := ι, y := fun j => φ (X j), indep := hind }
   let c : Empty → K := Empty.elim
-  let z : κ → K := fun k => φ (hFixedSmul k)
+  let z : κ → K := fun k => φ (fRat k)
   have hφa : ∀ P : MvPolynomial ι ℤ, aeval E.y P = φ (map (algebraMap ℤ ℚ) P) := by
     intro P
     have h : (aeval E.y).toRingHom = φ.toRingHom.comp (map (algebraMap ℤ ℚ)) :=
@@ -312,7 +312,7 @@ theorem exists_bounded_monic_of_injective_map (G : ℕ → ℕ) (hI : Size2.Inte
     exact congrArg (fun F : MvPolynomial ι ℤ →+* K => F P) h
   have hg1 : 1 ≤ g := by have := Fintype.card_pos_iff.mpr ⟨i⟩; omega
   have hFc : E.StructuralData (g + 1) c := ⟨by change card ι ≤ g + 1; omega, by simp, fun l => l.elim⟩
-  have hFAux4 : E.StructuralData (g + 1) z := by
+  have hSuccSpec : E.StructuralData (g + 1) z := by
     refine ⟨by change card ι ≤ g + 1; omega, by omega, fun k => ?_⟩
     have h := alg_of_size_aeval_of_constant_coeff_zero E.y (f k) (hf k).2 ?_
     · rwa [hφa] at h
@@ -324,10 +324,10 @@ theorem exists_bounded_monic_of_injective_map (G : ℕ → ℕ) (hI : Size2.Inte
     · have : coeffNatAbsSum5 (X i : MvPolynomial ι ℤ) = 1 := by rw [X, ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_monomial]; rfl
       change coeffNatAbsSum5 _ ≤ _
       rw [this]; exact Nat.one_le_two_pow
-  have hZero2 : ∀ x : ι → AlgebraicClosure ℚ, (∀ k, aeval x (hFixedSmul k) = 0) → x = 0 := fun x hx =>
+  have hOnlyZero : ∀ x : ι → AlgebraicClosure ℚ, (∀ k, aeval x (fRat k) = 0) → x = 0 := fun x hx =>
     hz x fun k => by have := hx k; rwa [MvPolynomial.aeval_map_algebraMap] at this
-  have hint := isIntegral_map_X_of_common_zero hm hFixedSmul (fun k => (hf k).1.map _) hZero2 φ (gen c) i
-  obtain ⟨W, hMon, hIndexWeightEq, hSelection, hRealization⟩ := hI E (g + 1) Empty κ c z (E.y i) hFc hFAux4 hx hint
+  have hint := isIntegral_map_X_of_common_zero hm fRat (fun k => (hf k).1.map _) hOnlyZero φ (gen c) i
+  obtain ⟨W, hMonic, hIndexWeightEq, hSelection, hEval⟩ := hI E (g + 1) Empty κ c z (E.y i) hFc hSuccSpec hx hint
   have hbot : gen c = ⊥ := by
     simp [gen, c, Set.range_eq_empty]
   let ψ : gen c →+* ℚ :=
@@ -340,19 +340,19 @@ theorem exists_bounded_monic_of_injective_map (G : ℕ → ℕ) (hI : Size2.Inte
     change algebraMap ℚ K (IntermediateField.botEquiv ℚ K (IntermediateField.equivOfEq hbot t)) = t
     rw [hu, IntermediateField.botEquiv_def]
     exact hq.trans rfl
-  have hcomp : ((φ : MvPolynomial ι ℚ →+* K).comp (aeval hFixedSmul).toRingHom).comp (MvPolynomial.map ψ) =
+  have hcomp : ((φ : MvPolynomial ι ℚ →+* K).comp (aeval fRat).toRingHom).comp (MvPolynomial.map ψ) =
       (aeval z).toRingHom := by
     refine MvPolynomial.ringHom_ext (fun t => ?_) (fun k => ?_)
     · simp [hψ]
     · simp [z]
-  refine ⟨W.map (MvPolynomial.map ψ), hMon.map _, Polynomial.natDegree_map_le.trans hIndexWeightEq, fun j => ?_, ?_⟩
+  refine ⟨W.map (MvPolynomial.map ψ), hMonic.map _, Polynomial.natDegree_map_le.trans hIndexWeightEq, fun j => ?_, ?_⟩
   · rw [Polynomial.coeff_map]
     refine ⟨(Finset.sup_mono (support_map_subset ψ _)).trans (hSelection j).1, fun a => ?_⟩
     rw [coeff_map]
     exact rat_den_num_le_of_alg_of_size hind _ (by rw [hψ]; exact (hSelection j).2 a)
   · apply hφ
     rw [map_zero, ← AlgHom.coe_toRingHom, Polynomial.hom_eval₂, Polynomial.eval₂_map, hcomp]
-    exact hRealization
+    exact hEval
 
 theorem exists_bounded_monic_relation_for_X (G : ℕ → ℕ) (hI : Size2.Integral G) {g m : ℕ} {ι κ : Type} [Fintype ι] [Fintype κ]
     (f : κ → MvPolynomial ι ℤ) (hcard : card ι + card κ ≤ g) (hm : 1 ≤ m)

@@ -16,11 +16,11 @@ theorem char_two_quadratic_identity {B : Type} [CommRing B] (two : (2 : B) = 0) 
     (t + (p ^ 2) ^ 2 * u * (a + p ^ 2 * d)) ^ 2 + (1 + ((p ^ 2) ^ 2 * u) ^ 2 * (1 + (p ^ 2) ^ 2 * (k + b ^ 2))) * t ^ 2 -
       ((p ^ 2) ^ 2 * u) ^ 2 * ((1 + p ^ 2 * w) ^ 2 + (p ^ 2) ^ 2 * (l + c ^ 2 + (1 + p ^ 2 * w))) *
         (1 + (p ^ 2) ^ 2 * u * a) = 0 := by
-  have hDistLe5 : d ^ 2 = b ^ 2 * t ^ 2 + c ^ 2 + p ^ 2 * r ^ 2 := by c2 two, (d + b * t + c + p * r) * hd
+  have hDSq : d ^ 2 = b ^ 2 * t ^ 2 + c ^ 2 + p ^ 2 * r ^ 2 := by c2 two, (d + b * t + c + p * r) * hd
   generalize p ^ 2 = f at *
-  c2 two, f ^ 4 * u ^ 2 * ((a + 1 + t + f * (s + w) + f ^ 2) * ha + f ^ 2 * hDistLe5 + f ^ 2 * hs + f ^ 3 * hr + f ^ 2 * a * hu) +
+  c2 two, f ^ 4 * u ^ 2 * ((a + 1 + t + f * (s + w) + f ^ 2) * ha + f ^ 2 * hDSq + f ^ 2 * hs + f ^ 3 * hr + f ^ 2 * a * hu) +
     u ^ 2 * (G + Q * h + a * c ^ 2 * u + a * f * u * w + a * h ^ 2 + a * i + a * l * u + a * u * w ^ 2 + a * u + f * n) * hMulLe33
-theorem eq_of_max_case_bound {e f x : ℝ} (e0 : 0 < e) (e1 : e < 1) (hAtZero3 : 0 < f) (f1 : f < 1)
+theorem eq_of_max_case_bound {e f x : ℝ} (e0 : 0 < e) (e1 : e < 1) (hfNonneg4 : 0 < f) (f1 : f < 1)
     (h : x ≤ max ((e ^ 2) ^ 2) (f ^ 2 * e ^ 2)) (h1 : e ^ 3 < e ^ 2 * f → x = e ^ 2 * f)
     (h2 : e ^ 2 * f < e ^ 3 → x = e ^ 3) : e = f := by
   have p : 0 < e ^ 2 := by positivity
@@ -43,69 +43,69 @@ theorem SecondOrderData.fin {C : CurveData K t} {μ π a δ s w b c r n Q : nuUn
     (∃ k k', IsConstant k ∧ IsConstant k' ∧ o153732 (C.z ^ 8 - k * T ^ 8 - k') ≤ o153732 ((π ^ 2) ^ 28)) ∧
     (∃ j, IsConstant j ∧ o153732 (C.p - j * C.x * C.z) ≤ o153732 ((π ^ 2) ^ 24)) ∧ ∃ k k', IsConstant k ∧ IsConstant k' ∧ o153732 (k - 1) < 1 ∧
       o153732 (k' ^ 4 - 2) < 1 / 2 ∧ o153732 (C.x ^ 2 + k * T ^ 2 - k' * C.z) ≤ o153732 ((π ^ 2) ^ 8) := by
-  have := N.hProduct13; have := N.netParams; have := N.cc; have := N.finalCost
-  have hMuAux := N.hMuAux
-  have hLiftId := N.hLiftId
+  have := N.hPiCancels; have := N.hWCancels; have := N.cc; have := N.hBCancels
+  have hNormSpec4 := N.hNormSpec4
+  have smulCancels := N.smulCancels
   have hMuPos2 := N.toNormalForm2.hMuPos2
   have phi_ne_zero := N.toNormalForm2.phi_ne_zero
   have hφ : o153732 (π ^ 2) < 1 := (congrArg o153732 (pow_two π)).trans_lt ((size_mul_le_left _ _).trans_lt N.hπ)
-  obtain ⟨hrZeroCond, h0⟩ := one_add_eighth_scaled_expansion μ _ a N.two
+  obtain ⟨hMuProp, h0⟩ := one_add_eighth_scaled_expansion μ _ a N.two
   rw [← N.hz] at h0
-  obtain ⟨j, powAct, hj⟩ : ∃ j, IsConstant j ∧ o153732 (C.p - j * C.x * C.z) ≤ o153732 (μ ^ 7) := by
-    obtain ⟨b1, b2⟩ := N.both (m := μ * μ ^ 7) IsConstant.zero18 IsConstant.zero18 IsConstant.zero18 (by
+  obtain ⟨j, hjAdmissible, hj⟩ : ∃ j, IsConstant j ∧ o153732 (C.p - j * C.x * C.z) ≤ o153732 (μ ^ 7) := by
+    obtain ⟨hLeOne18, hOneLeNorm4⟩ := N.both (m := μ * μ ^ 7) IsConstant.zero18 IsConstant.zero18 IsConstant.zero18 (by
       rw [h0, zero_mul, zero_mul, sub_zero, mul_assoc, ← pow_succ']; exact size_mul_le_left _ _)
-    exact sp _ _ _ (by cn) (by cn) (by cn) (pow_ne_zero 7 hMuPos2) b1 b2
-  obtain ⟨e, k, l, g, L, ce, replaceActivityBit, cl, hg, hL, b1, b2, first_index_card_le_two_pow_T⟩ :=
-    N.exists_quadratic_approx_with_error_bounds powAct (hj.trans ((congrArg o153732 (by ring)).trans_le (size_mul_le_left (μ ^ 2) (μ ^ 5))))
+    exact sp _ _ _ (by cn) (by cn) (by cn) (pow_ne_zero 7 hMuPos2) hLeOne18 hOneLeNorm4
+  obtain ⟨e, k, l, g, L, ce, ck, cl, hg, hL, hLeOne18, hOneLeNorm4, hRel⟩ :=
+    N.exists_quadratic_approx_with_error_bounds hjAdmissible (hj.trans ((congrArg o153732 (by ring)).trans_le (size_mul_le_left (μ ^ 2) (μ ^ 5))))
   have ne : o153732 e ^ 2 = o153732 μ := by
     rw [← size_pow, ← val_neg4 μ]
     refine val_eq_of_sub_lt ?_
     rw [sub_neg_eq_add, val_neg4]
-    refine (b2.trans hL).trans_lt (max_lt ((congrArg o153732 (pow_two μ)).trans_lt (hMuAux.val_mul_lt_of_lt_one hMuPos2 N.hμ)) ?_)
-    exact (congrArg o153732 (by ring)).trans_lt (hMuAux.val_mul_lt_of_lt_one hMuPos2 ((size_mul_le_left _ (π ^ 2)).trans_lt hφ))
-  have hEq6 : o153732 e = o153732 (π ^ 2) := by
-    have a1 : o153732 (μ * π ^ 2) = o153732 e ^ 2 * o153732 (π ^ 2) := by rw [hMuAux.size_mul3, ne]
+    refine (hOneLeNorm4.trans hL).trans_lt (max_lt ((congrArg o153732 (pow_two μ)).trans_lt (hNormSpec4.val_mul_lt_of_lt_one hMuPos2 N.hμ)) ?_)
+    exact (congrArg o153732 (by ring)).trans_lt (hNormSpec4.val_mul_lt_of_lt_one hMuPos2 ((size_mul_le_left _ (π ^ 2)).trans_lt hφ))
+  have hNormE : o153732 e = o153732 (π ^ 2) := by
+    have a1 : o153732 (μ * π ^ 2) = o153732 e ^ 2 * o153732 (π ^ 2) := by rw [hNormSpec4.size_mul3, ne]
     refine eq_of_max_case_bound (x := o153732 (μ * π ^ 2 + e ^ 3)) (size_pos_of_ne_zero fun z => (size_pos_of_ne_zero hMuPos2).ne' (by rw [← ne, z, val_zero12]; norm_num))
       (lt_of_pow_lt_pow_left₀ 2 zero_le_one (by rw [ne, one_pow]; exact N.hμ)) (size_pos_of_ne_zero phi_ne_zero) hφ ?_ (fun z => ?_) fun z => ?_
-    · rw [ne, ← size_pow, ← size_pow, ← (hLiftId.pow 2).size_mul3]; exact first_index_card_le_two_pow_T.trans hL
+    · rw [ne, ← size_pow, ← size_pow, ← (smulCancels.pow 2).size_mul3]; exact hRel.trans hL
     · rw [← a1] at z ⊢
       exact val_eq_of_sub_lt (by rwa [add_sub_cancel_left, size_pow])
     · rw [← a1, ← size_pow] at z
       rw [← size_pow]; exact val_eq_of_sub_lt (by rwa [add_sub_cancel_right])
-  have nm : o153732 μ = o153732 ((π ^ 2) ^ 2) := by rw [← ne, hEq6, size_pow (π ^ 2)]
-  have hMax2 : max (o153732 (μ ^ 2)) (o153732 ((π ^ 2) ^ 2 * μ)) ≤ o153732 (((π ^ 2) ^ 2) ^ 2) := by
-    rw [(hLiftId.pow 2).size_mul3, size_pow μ, size_pow ((π ^ 2) ^ 2), nm, ← pow_two, max_self]
-  replace hL := hL.trans hMax2
-  obtain ⟨η, rfl, hCommute16, -⟩ := hLiftId.exists_factor_of_le hEq6.le
-  replace hCommute16 := hCommute16 ce
-  have hEtaVal2 : o153732 η = 1 := by
-    rw [hLiftId.size_mul3] at hEq6; exact mul_left_cancel₀ (size_pos_of_ne_zero phi_ne_zero).ne' (hEq6.trans (mul_one _).symm)
-  obtain ⟨u, rfl, hAdmissible4, -⟩ := (hLiftId.pow 2).exists_factor_of_le nm.le
-  replace hAdmissible4 := hAdmissible4 hMuAux
-  obtain ⟨G, rfl, -⟩ := (hLiftId.pow 2).exists_factor_of_le (size_le_of_pow_le two_ne_zero (b1.trans hL))
-  obtain ⟨m, rfl, -⟩ := (hLiftId.pow 2).exists_factor_of_le (size_le_of_pow_le two_ne_zero (N.hn.trans hMax2))
-  obtain ⟨i, h4, -⟩ := ((hLiftId.pow 2).pow 2).exists_factor_of_le (b2.trans hL)
-  obtain ⟨x, hx, -⟩ := ((hLiftId.pow 2).pow 2).exists_factor_of_le (first_index_card_le_two_pow_T.trans hL)
+  have nm : o153732 μ = o153732 ((π ^ 2) ^ 2) := by rw [← ne, hNormE, size_pow (π ^ 2)]
+  have hMaxLe : max (o153732 (μ ^ 2)) (o153732 ((π ^ 2) ^ 2 * μ)) ≤ o153732 (((π ^ 2) ^ 2) ^ 2) := by
+    rw [(smulCancels.pow 2).size_mul3, size_pow μ, size_pow ((π ^ 2) ^ 2), nm, ← pow_two, max_self]
+  replace hL := hL.trans hMaxLe
+  obtain ⟨η, rfl, hEta, -⟩ := smulCancels.exists_factor_of_le hNormE.le
+  replace hEta := hEta ce
+  have hEtaNormOne : o153732 η = 1 := by
+    rw [smulCancels.size_mul3] at hNormE; exact mul_left_cancel₀ (size_pos_of_ne_zero phi_ne_zero).ne' (hNormE.trans (mul_one _).symm)
+  obtain ⟨u, rfl, hU, -⟩ := (smulCancels.pow 2).exists_factor_of_le nm.le
+  replace hU := hU hNormSpec4
+  obtain ⟨G, rfl, -⟩ := (smulCancels.pow 2).exists_factor_of_le (size_le_of_pow_le two_ne_zero (hLeOne18.trans hL))
+  obtain ⟨m, rfl, -⟩ := (smulCancels.pow 2).exists_factor_of_le (size_le_of_pow_le two_ne_zero (N.hn.trans hMaxLe))
+  obtain ⟨i, h4, -⟩ := ((smulCancels.pow 2).pow 2).exists_factor_of_le (hOneLeNorm4.trans hL)
+  obtain ⟨x, hx, -⟩ := ((smulCancels.pow 2).pow 2).exists_factor_of_le (hRel.trans hL)
   replace h4 : η ^ 2 + u = (π ^ 2) ^ 2 * i := mul_left_cancel₀ (pow_ne_zero 2 phi_ne_zero) (by linear_combination h4)
   replace hx : u + η ^ 3 = π ^ 2 * x := mul_left_cancel₀ (pow_ne_zero 3 phi_ne_zero) (by linear_combination hx)
-  obtain ⟨h, hη, -⟩ := hLiftId.exists_factor_of_le (g := η - 1) (by
+  obtain ⟨h, hη, -⟩ := smulCancels.exists_factor_of_le (g := η - 1) (by
     have := size_mul_le_left (π ^ 2) (x - π ^ 2 * i)
-    rwa [show π ^ 2 * (x - π ^ 2 * i) = η ^ 2 * (η - 1) by linear_combination h4 - hx, (hCommute16.pow 2).size_mul3, size_pow η, hEtaVal2,
+    rwa [show π ^ 2 * (x - π ^ 2 * i) = η ^ 2 * (η - 1) by linear_combination h4 - hx, (hEta.pow 2).size_mul3, size_pow η, hEtaNormOne,
       one_pow, one_mul] at this)
   obtain rfl : η = 1 + π ^ 2 * h := by linear_combination hη
   obtain ⟨R, -⟩ := C.red [] trivial
-  have labelIndex : ∀ v, R.ρ v u = 1 := fun v => by
+  have hRhoU : ∀ v, R.ρ v u = 1 := fun v => by
     have := congrArg (R.ρ v) h4
     simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat] at this
     rw [R.z N.hπ] at this
     c2 (R.G v).two, this
-  have cellsFromWires : ∀ {y z : nuUnitBall K t}, y = 2 * z → (∀ v, R.ρ v z = 0) → o153732 y < 1 / 2 := fun a1 a2 =>
+  have hHalfBound : ∀ {y z : nuUnitBall K t}, y = 2 * z → (∀ v, R.ρ v z = 0) → o153732 y < 1 / 2 := fun a1 a2 =>
     ((congrArg o153732 a1).trans_lt ((IsConstant.ofNat_mem2 2).val_mul_lt_of_lt_one C.two_ne_zero2 ((R.ker _).2 a2))).trans_eq C.nu_two2
-  obtain ⟨k1_2, k2, c1, hDeltaPow, hβ⟩ : ∃ k1_2 k2, IsConstant k1_2 ∧ IsConstant k2 ∧ o153732 (C.z ^ 8 - ((π ^ 2) ^ 2 * u) ^ 8 * k1_2 * T ^ 8 -
-      (1 + ((π ^ 2) ^ 2 * u) ^ 8 * k2)) ≤ o153732 ((π ^ 2) ^ 28) := by
+  obtain ⟨coeffA, coeffB, c1, hCoeffB, hβ⟩ : ∃ coeffA coeffB, IsConstant coeffA ∧ IsConstant coeffB ∧ o153732 (C.z ^ 8 - ((π ^ 2) ^ 2 * u) ^ 8 * coeffA * T ^ 8 -
+      (1 + ((π ^ 2) ^ 2 * u) ^ 8 * coeffB)) ≤ o153732 ((π ^ 2) ^ 28) := by
     refine ⟨1 + (π ^ 2) ^ 8 * k ^ 4, (1 + π ^ 2 * w) ^ 8 + (π ^ 2) ^ 8 * ((1 + π ^ 2 * w) ^ 4 + l ^ 4), by cn, by cn, ?_⟩
     obtain ⟨B, _, ψ, g1, hψ⟩ := exists_ring_hom_with_bounded_kernel ((π ^ 2) ^ 12)
-    obtain ⟨W, hW, -⟩ := (hLiftId.pow 12).exists_factor_of_le (hψ (a ^ 8 + (π ^ 2) ^ 8 * a ^ 4 - (1 + (π ^ 2) ^ 8 * k ^ 4) * T ^ 8 -
+    obtain ⟨W, hW, -⟩ := (smulCancels.pow 12).exists_factor_of_le (hψ (a ^ 8 + (π ^ 2) ^ 8 * a ^ 4 - (1 + (π ^ 2) ^ 8 * k ^ 4) * T ^ 8 -
       ((1 + π ^ 2 * w) ^ 8 + (π ^ 2) ^ 8 * ((1 + π ^ 2 * w) ^ 4 + l ^ 4))) (by
         have a0 := congrArg ψ N.two
         have a1 := congrArg (fun y => ψ y ^ 4) (show s ^ 2 + T + π ^ 2 * s =
@@ -117,41 +117,41 @@ theorem SecondOrderData.fin {C : CurveData K t} {μ π a δ s w b c r n Q : nuUn
         have two : (2 : B) = 0 := by linear_combination a0 + ψ u ^ 4 * ψ π ^ 8 * g1
         c2 two, ψ π ^ 16 * a1 + ψ y ^ 4 * g1))
     exact (congrArg o153732 (by linear_combination h0 + ((π ^ 2) ^ 2 * u) ^ 8 * hW)).trans_le
-      (size_mul_le_left _ (u ^ 8 * (W + (π ^ 2) ^ 8 * u ^ 2 * hrZeroCond)))
-  have valuation_eq_one3 : o153732 u = 1 := le_antisymm (size_le_one _) (le_of_not_gt fun z => one_ne_zero ((labelIndex R.root).symm.trans (R.z z _)))
-  refine ⟨?_, cellsFromWires (z := u ^ 4 - 1) (by linear_combination -u ^ 4 * N.two) fun v => ?_,
-    ⟨_, _, (hMuAux.pow 8).mul c1, IsConstant.one2.add ((hMuAux.pow 8).mul hDeltaPow), hβ⟩, ?_,
+      (size_mul_le_left _ (u ^ 8 * (W + (π ^ 2) ^ 8 * u ^ 2 * hMuProp)))
+  have valuation_eq_one3 : o153732 u = 1 := le_antisymm (size_le_one _) (le_of_not_gt fun z => one_ne_zero ((hRhoU R.root).symm.trans (R.z z _)))
+  refine ⟨?_, hHalfBound (z := u ^ 4 - 1) (by linear_combination -u ^ 4 * N.two) fun v => ?_,
+    ⟨_, _, (hNormSpec4.pow 8).mul c1, IsConstant.one2.add ((hNormSpec4.pow 8).mul hCoeffB), hβ⟩, ?_,
     1 + ((π ^ 2) ^ 2 * u) ^ 2 * (1 + (π ^ 2) ^ 2 * (k + b ^ 2)),
     ((π ^ 2) ^ 2 * u) ^ 2 * ((1 + π ^ 2 * w) ^ 2 + (π ^ 2) ^ 2 * (l + c ^ 2 + (1 + π ^ 2 * w))), by cn, by cn, ?_, ?_, ?_⟩
-  · rw [← C.nu_two2, show (2 : nuUnitBall K t) = u ^ 4 * (π ^ 2) ^ 16 by linear_combination N.two, (hAdmissible4.pow 4).size_mul3, size_pow u, valuation_eq_one3,
+  · rw [← C.nu_two2, show (2 : nuUnitBall K t) = u ^ 4 * (π ^ 2) ^ 16 by linear_combination N.two, (hU.pow 4).size_mul3, size_pow u, valuation_eq_one3,
       one_pow, one_mul]
-  · rw [map_sub, map_pow, labelIndex, map_one, one_pow, sub_self]
-  · obtain ⟨W, hW, -⟩ := (hLiftId.pow 28).exists_factor_of_le hβ
-    obtain ⟨V, hV, -⟩ := (hMuAux.pow 7).exists_factor_of_le hj
-    obtain ⟨b1, b2⟩ := N.both (m := (π ^ 2) ^ 28) ((hMuAux.pow 8).mul c1) ((hMuAux.pow 8).mul hDeltaPow) powAct
-      ((congrArg o153732 (by linear_combination C.p * hW + ((π ^ 2) ^ 2 * u) ^ 8 * (k1_2 * T ^ 8 + k2) * hV)).trans_le
-        (size_mul_le_left _ (W * C.p + (π ^ 2) ^ 2 * u ^ 15 * (k1_2 * T ^ 8 + k2) * V)))
+  · rw [map_sub, map_pow, hRhoU, map_one, one_pow, sub_self]
+  · obtain ⟨W, hW, -⟩ := (smulCancels.pow 28).exists_factor_of_le hβ
+    obtain ⟨V, hV, -⟩ := (hNormSpec4.pow 7).exists_factor_of_le hj
+    obtain ⟨hLeOne18, hOneLeNorm4⟩ := N.both (m := (π ^ 2) ^ 28) ((hNormSpec4.pow 8).mul c1) ((hNormSpec4.pow 8).mul hCoeffB) hjAdmissible
+      ((congrArg o153732 (by linear_combination C.p * hW + ((π ^ 2) ^ 2 * u) ^ 8 * (coeffA * T ^ 8 + coeffB) * hV)).trans_le
+        (size_mul_le_left _ (W * C.p + (π ^ 2) ^ 2 * u ^ 15 * (coeffA * T ^ 8 + coeffB) * V)))
     have e : o153732 ((π ^ 2) ^ 28) = o153732 ((π ^ 2) ^ 2 * u * (π ^ 2) ^ 26) := by
-      rw [show (π ^ 2) ^ 2 * u * (π ^ 2) ^ 26 = u * (π ^ 2) ^ 28 by ring, hAdmissible4.size_mul3, valuation_eq_one3, one_mul]
-    obtain ⟨j', symplectic_near, hj'⟩ := sp _ _ _ (by cn) (by cn) (by cn) (pow_ne_zero 26 phi_ne_zero) (b1.trans e.le) (b2.trans e.le)
-    exact ⟨j', symplectic_near, hj'.trans ((congrArg o153732 (by ring)).trans_le (size_mul_le_left ((π ^ 2) ^ 24) ((π ^ 2) ^ 2)))⟩
+      rw [show (π ^ 2) ^ 2 * u * (π ^ 2) ^ 26 = u * (π ^ 2) ^ 28 by ring, hU.size_mul3, valuation_eq_one3, one_mul]
+    obtain ⟨j', hjGood, hj'⟩ := sp _ _ _ (by cn) (by cn) (by cn) (pow_ne_zero 26 phi_ne_zero) (hLeOne18.trans e.le) (hOneLeNorm4.trans e.le)
+    exact ⟨j', hjGood, hj'.trans ((congrArg o153732 (by ring)).trans_le (size_mul_le_left ((π ^ 2) ^ 24) ((π ^ 2) ^ 2)))⟩
   · rw [add_sub_cancel_left, pow_two ((π ^ 2) ^ 2 * u), mul_assoc]; exact (size_mul_le_left _ _).trans_lt N.hμ
   · have a1 : ∀ v, R.ρ v ((1 + π ^ 2 * w) ^ 2 + (π ^ 2) ^ 2 * (l + c ^ 2 + (1 + π ^ 2 * w))) = 1 := fun v => by
       simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat]
       rw [R.z N.hπ]; ring
     generalize (1 + π ^ 2 * w) ^ 2 + (π ^ 2) ^ 2 * (l + c ^ 2 + (1 + π ^ 2 * w)) = y at a1
-    exact cellsFromWires (z := u ^ 4 * y ^ 4 - 1) (by linear_combination -u ^ 4 * y ^ 4 * N.two) fun v => by
-      rw [map_sub, map_mul, map_pow, map_pow, labelIndex, a1, map_one]; ring
+    exact hHalfBound (z := u ^ 4 * y ^ 4 - 1) (by linear_combination -u ^ 4 * y ^ 4 * N.two) fun v => by
+      rw [map_sub, map_mul, map_pow, map_pow, hRhoU, a1, map_one]; ring
   · obtain ⟨B, _, ψ, g1, hψ⟩ := exists_ring_hom_with_bounded_kernel ((π ^ 2) ^ 8)
     refine hψ _ ?_
     have a0 := congrArg ψ N.two
     have a1 := congrArg ψ hg
     have a2 := congrArg ψ N.hr
     have a3 := congrArg ψ h4
-    have hMulLeftLe := congrArg ψ N.ha
-    have hMulRightLe := congrArg ψ N.hd
+    have hPsiA := congrArg ψ N.ha
+    have hPsiD := congrArg ψ N.hd
     rw [N.hx, N.hz]
-    simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat] at g1 a0 a1 a2 a3 hMulLeftLe hMulRightLe ⊢
-    exact char_two_quadratic_identity (by rw [a0, g1, mul_zero]) a1 a2 a3 hMulLeftLe hMulRightLe g1
+    simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat] at g1 a0 a1 a2 a3 hPsiA hPsiD ⊢
+    exact char_two_quadratic_identity (by rw [a0, g1, mul_zero]) a1 a2 a3 hPsiA hPsiD g1
 
 end ArithmeticCore.GaussNorm

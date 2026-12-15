@@ -57,7 +57,7 @@ theorem normalize_with_positions (e : k →+* ℂ) (re : D →+ V) (hDense7 : De
   have e2 : ∀ a b i i', ∑ w, r (c ^ 2 * M i i' w) * ((∏ s, ξ a (w.1 s)) * ∏ s, ξ b (w.2 s)) = ξ (a + b) i * ξ (a - b) i' := fun a b i i' => by
     rw [← r1 (_ * _), ← e1, map_sum]
     exact Finset.sum_congr rfl fun w _ => (r2 _ _).symm
-  have e3 : ∀ i i' a b, ∑ w, e (r (c ^ 2 * M i i' w)) * ((∏ s, X a (w.1 s)) * ∏ s, X b (w.2 s)) = c ^ 2 * (X (a + b) i * X (a - b) i') := fun i i' a b => by
+  have hSumEq : ∀ i i' a b, ∑ w, e (r (c ^ 2 * M i i' w)) * ((∏ s, X a (w.1 s)) * ∏ s, X b (w.2 s)) = c ^ 2 * (X (a + b) i * X (a - b) i') := fun i i' a b => by
     rw [← hM]
     refine hDense7.induction_on₂ (p := fun a b => ∑ w, e (r (c ^ 2 * M i i' w)) * ((∏ s, X a (w.1 s)) * ∏ s, X b (w.2 s)) =
       c ^ 2 * ∑ w, M i i' w * ((∏ s, X a (w.1 s)) * ∏ s, X b (w.2 s))) (isClosed_eq (by fun_prop) (by fun_prop)) (fun a b => ?_) a b
@@ -73,7 +73,7 @@ theorem normalize_with_positions (e : k →+* ℂ) (re : D →+ V) (hDense7 : De
     rintro a ⟨s, η, h⟩ b ⟨t, η', h'⟩
     obtain ⟨i, hi⟩ := Function.ne_iff.1 (ne (a + b))
     refine ⟨(c ^ 2 * X (a + b) i)⁻¹ * (s * t) ^ 2, fun i' => ∑ w, r (c ^ 2 * M i i' w) * ((∏ l, η (w.1 l)) * ∏ l, η' (w.2 l)), _root_.funext fun i' => ?_⟩
-    rw [← sub_eq_add_neg, Pi.smul_apply, smul_eq_mul, mul_assoc, eq_inv_mul_iff_mul_eq₀ (mul_ne_zero (pow_ne_zero 2 c0) hi), mul_assoc, ← e3, Function.comp_apply, map_sum, Finset.mul_sum]
+    rw [← sub_eq_add_neg, Pi.smul_apply, smul_eq_mul, mul_assoc, eq_inv_mul_iff_mul_eq₀ (mul_ne_zero (pow_ne_zero 2 c0) hi), mul_assoc, ← hSumEq, Function.comp_apply, map_sum, Finset.mul_sum]
     exact Finset.sum_congr rfl fun w _ => by rw [sc (congrFun h) (congrFun h'), map_mul e (r _)]; ring)
   have ch : ∀ t : S.map (QuotientAddGroup.mk' Λ), ∃ η : J → k, ∀ v : V, t.1 = v → ∃ c : ℂ, X v = c • (e ∘ η) := by
     rintro ⟨_, v, ⟨s, η, h⟩, rfl⟩

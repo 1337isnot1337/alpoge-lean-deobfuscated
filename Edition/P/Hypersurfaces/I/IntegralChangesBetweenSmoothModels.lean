@@ -20,7 +20,7 @@ theorem SymplecticNorm.max_entry_valuation_lt_inverse_bound (satLaws3 : Substitu
     intro α
     rw [coeff_map]
     exact (G₀.coeff α).2
-  obtain ⟨F₀, e0, scaleChain⟩ := c'
+  obtain ⟨F₀, e0, hF0Spec⟩ := c'
   obtain ⟨x, ex⟩ : ∃ x : Fin n → O, O.subtype ∘ x = fun i => g i p.2 * (g p.1 p.2)⁻¹ :=
     ⟨fun i => ⟨g i p.2 * (g p.1 p.2)⁻¹, (O.valuation_le_one_iff _).1 (by
       rw [map_mul, map_inv₀]; exact mul_inv_le_one_of_le₀ (hMaxEntry _ _) zero_le)⟩, rfl⟩
@@ -40,7 +40,7 @@ theorem SymplecticNorm.max_entry_valuation_lt_inverse_bound (satLaws3 : Substitu
     exact AlgHom.congr_fun this G
   refine not_le.1 fun hc => ?_
   obtain ⟨d, rfl⟩ : ∃ e, d = e + 1 + 1 + 1 := ⟨d - 3, by omega⟩
-  have z := scaleChain _ (residue O) (residue O ∘ x) (r _ (by
+  have z := hF0Spec _ (residue O) (residue O ∘ x) (r _ (by
     rw [e0, ev]
     exact (ValuationMatrixBounds.bound O hG c hx).trans_lt (pow_lt_one₀ zero_le hInvValLt (by omega)))) fun j => r _ (by
     rw [← pderiv_map, e0, (satLaws3 n L G).2.2.2.2.2.2.2.1]

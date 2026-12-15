@@ -56,13 +56,13 @@ end FiniteMassBound
 
 open FiniteMassBound in
 theorem FiniteMassBound : FiniteMassFromInputs := by
-  intro point_bound_inputs E K _ _ _ _ hK d t m ht hBasicBound hD hm σ φ hφ
+  intro point_bound_inputs E K _ _ _ _ hK d t m ht hDeg hD hm σ φ hφ
   have hti : Transcendental E t⁻¹ := fun h => ht (IsAlgebraic.inv_iff.1 h)
-  obtain ⟨hOneLe11, pairedRowProduct, hOneLeF, hI1, hs1, hb1⟩ := exists_integrable_majorant point_bound_inputs hK σ d t m ht hD hm φ hφ t ht
-  obtain ⟨G2, BinaryField, hNormSq, hI2, hSqrtLe4, hb2⟩ := exists_integrable_majorant point_bound_inputs hK σ d t m ht hD hm φ hφ t⁻¹ hti
-  have hPoint4 : ∀ T, (∑' χ : {χ : embeddingsOver K σ // χ.1 t = T}, ‖χ.1.1 φ‖ₑ ^ (2 / m : ℝ)) ≤ pairedRowProduct T + BinaryField T := by
+  obtain ⟨majorantFun, pairedRowProduct, hMajorantMeas, hI1, hs1, hb1⟩ := exists_integrable_majorant point_bound_inputs hK σ d t m ht hD hm φ hφ t ht
+  obtain ⟨G2, invMajorant, hInvMeas, hI2, hInvSum, hb2⟩ := exists_integrable_majorant point_bound_inputs hK σ d t m ht hD hm φ hφ t⁻¹ hti
+  have hSumLeMajorants : ∀ T, (∑' χ : {χ : embeddingsOver K σ // χ.1 t = T}, ‖χ.1.1 φ‖ₑ ^ (2 / m : ℝ)) ≤ pairedRowProduct T + invMajorant T := by
     intro T
-    rw [← hs1, ← hSqrtLe4, ← ENNReal.tsum_add]
+    rw [← hs1, ← hInvSum, ← ENNReal.tsum_add]
     refine ENNReal.tsum_le_tsum fun χ => ?_
     rcases le_or_gt ‖χ.1.1 t‖ 1 with h | h
     · exact (hb1 χ.1 h).trans le_self_add
@@ -70,8 +70,8 @@ theorem FiniteMassBound : FiniteMassFromInputs := by
         rw [map_inv₀, norm_inv]; exact inv_le_one_of_one_le₀ h.le
       exact (hb2 χ.1 h').trans le_add_self
   calc embeddingMass σ m φ t = ∫⁻ T : ℂ, ∑' χ : {χ : embeddingsOver K σ // χ.1 t = T}, ‖χ.1.1 φ‖ₑ ^ (2 / m : ℝ) := rfl
-    _ ≤ ∫⁻ T, pairedRowProduct T + BinaryField T := lintegral_mono hPoint4
-    _ = (∫⁻ T, pairedRowProduct T) + ∫⁻ T, BinaryField T := lintegral_add_left hOneLeF _
+    _ ≤ ∫⁻ T, pairedRowProduct T + invMajorant T := lintegral_mono hSumLeMajorants
+    _ = (∫⁻ T, pairedRowProduct T) + ∫⁻ T, invMajorant T := lintegral_add_left hMajorantMeas _
     _ < ⊤ := ENNReal.add_lt_top.2 ⟨hI1, hI2⟩
 
 end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2

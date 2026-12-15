@@ -203,7 +203,7 @@ private theorem exists_variety_of_stable_coordinates (K : AlgebraicIntermediateF
   obtain ⟨T, hT⟩ :=
     hu.exists_linear_equiv_from_exp tor (w := F.exp) ⟨F.exponential.1, F.exponential.2, F.exponential.3, F.exponential.4⟩
   have rep (z) : F.exp (T.symm.toLinearEquiv z) = u z := (hT _).trans (congrArg u (by simp))
-  refine ⟨⟨B.X, B.grp, B.proper, B.integral⟩, F, ⟨c.U, c.t, c.hSegment, c.cover, c.one, c.inf, c.mul,
+  refine ⟨⟨B.X, B.grp, B.proper, B.integral⟩, F, ⟨c.U, c.t, c.hAffine6, c.cover, c.one, c.inf, c.mul,
     c.gen⟩,
     T.symm.toLinearEquiv, fun z => ?_, fun y z ⟨a, _, q⟩ => ?_, fun P y z hP =>
       ⟨fun k => ?_, fun ⟨a, a₀, q⟩ => ?_⟩,
@@ -279,7 +279,7 @@ theorem ThetaCertificate2.IsValidCertificate3.exists_realization2 {K : Algebraic
     refine r.trans (congrArg _ (funext fun i => ?_))
     rw [smul_zero, ← t₀, val, origin, Function.comp_apply]
   have fix (σ : pointwiseFixingSubgroup2 (e '' K)) {x} (hx : x ∈ K) : σ.1 (e x) = e x := σ.2 _ ⟨x, hx, rfl⟩
-  obtain ⟨A, F, ch, T, ker, interp, coord, conj⟩ := exists_variety_of_stable_coordinates K tor
+  obtain ⟨A, F, ch, T, ker, torusPart, coord, conj⟩ := exists_variety_of_stable_coordinates K tor
     fun σ => ⟨hOrigin.elim fun a r => ⟨σ.1 a / a, funext fun i => by
       simp [r.2, fix σ (v.hLattice15.1 i), ← mul_assoc, r.1]⟩, fun z =>
         (cone fun q => tor.ne z (funext fun i =>
@@ -332,7 +332,7 @@ theorem ThetaCertificate2.IsValidCertificate3.exists_realization2 {K : Algebraic
     · obtain ⟨z, b, r⟩ := (forms2 y₀).2 q
       have b₀ := left_ne_zero_of_smul (r.symm.trans_ne (ne.2 y₀))
       have y : RepresentsPoint3 e y (f z) := ⟨_, inv_ne_zero b₀, (eq_inv_smul_iff₀ b₀).2 r.symm⟩
-      exact (interp _ _ y).imp fun R hR => (coord R _ _ hR).2 y
+      exact (torusPart _ _ y).imp fun R hR => (coord R _ _ hR).2 y
   · rw [LinearMap.det_toMatrix']
     exact T.isUnit_det'.ne_zero
   · rw [LinearMap.toMatrix'_mulVec]

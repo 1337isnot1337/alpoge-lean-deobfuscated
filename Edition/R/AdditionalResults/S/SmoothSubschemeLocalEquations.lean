@@ -37,7 +37,7 @@ private theorem repr_mem_maxIdeal_of_tmul_zero {A : Type*} [CommRing A] [IsLocal
     have hSmulEq13 : IsLocalRing.residue A c • ((1 : IsLocalRing.ResidueField A) ⊗ₜ[A] m)
         = (IsLocalRing.residue A c * 1) ⊗ₜ[A] m := rfl
     rw [hA1, hA2, hSmulEq13, mul_one]
-  have hxSum : (1 : IsLocalRing.ResidueField A) ⊗ₜ[A] x
+  have hTmulSum : (1 : IsLocalRing.ResidueField A) ⊗ₜ[A] x
       = ∑ j : n, IsLocalRing.residue A (vecs2.repr x j) • residueBasis2 j := by
     conv_lhs => rw [← vecs2.sum_repr x]
     rw [TensorProduct.tmul_sum]
@@ -45,7 +45,7 @@ private theorem repr_mem_maxIdeal_of_tmul_zero {A : Type*} [CommRing A] [IsLocal
   have h2 : residueBasis2.repr ((1 : IsLocalRing.ResidueField A) ⊗ₜ[A] x) i = 0 := by
     rw [h]
     simp
-  rw [hxSum, Module.Basis.repr_sum_self] at h2
+  rw [hTmulSum, Module.Basis.repr_sum_self] at h2
   rw [← IsLocalRing.residue_eq_zero_iff]
   exact h2
 
@@ -88,7 +88,7 @@ private theorem residue_det_ne_zero_aux {A : Type*} [CommRing A] [IsLocalRing A]
   rw [← hDetEq22]
   exact (residueBasis2.isUnit_det B').ne_zero
 
-private theorem mem_max_mul_of_residue_diff_zero (k : Type*) [CommRing k] (A : Type*)
+private theorem mem_maximal_ideal_mul_of_residue_D_eq_zero (k : Type*) [CommRing k] (A : Type*)
     [CommRing A] [Algebra k A] [IsLocalRing A] {n : Type*} [Fintype n]
     (vecs2 : Module.Basis n A (KaehlerDifferential k A))
     (J : Ideal A) (hJMax : J ≤ IsLocalRing.maximalIdeal A)
@@ -96,35 +96,35 @@ private theorem mem_max_mul_of_residue_diff_zero (k : Type*) [CommRing k] (A : T
     (h0 : (1 : IsLocalRing.ResidueField A) ⊗ₜ[A] KaehlerDifferential.D k A z = 0) :
     z ∈ IsLocalRing.maximalIdeal A * J := by
   classical
-  obtain ⟨evalSup, hProductIdealEq⟩ : ∃ evalSup : Ideal A, evalSup = IsLocalRing.maximalIdeal A * J := ⟨_, rfl⟩
-  have hMulMemProduct : ∀ c ∈ IsLocalRing.maximalIdeal A, ∀ u ∈ J, c * u ∈ evalSup := by
+  obtain ⟨maxMulJ, hProductIdealEq⟩ : ∃ maxMulJ : Ideal A, maxMulJ = IsLocalRing.maximalIdeal A * J := ⟨_, rfl⟩
+  have hMulMemProduct : ∀ c ∈ IsLocalRing.maximalIdeal A, ∀ u ∈ J, c * u ∈ maxMulJ := by
     intro c hc u hu
     rw [hProductIdealEq]
     exact Ideal.mul_mem_mul hc hu
-  have hProductLe2 : evalSup ≤ J := by
+  have hProductLe2 : maxMulJ ≤ J := by
     rw [hProductIdealEq]
     exact Ideal.mul_le_right
-  have hSmulQuotient : ∀ (c : A) (x : A ⧸ evalSup), c • x = Ideal.Quotient.mk evalSup c * x := by
+  have hSmulQuotient : ∀ (c : A) (x : A ⧸ maxMulJ), c • x = Ideal.Quotient.mk maxMulJ c * x := by
     intro c x
     rw [Algebra.smul_def, Ideal.Quotient.algebraMap_eq]
   have hSmulMk : ∀ c u : A,
-      c • (Ideal.Quotient.mk evalSup u) = Ideal.Quotient.mk evalSup (c * u) := by
+      c • (Ideal.Quotient.mk maxMulJ u) = Ideal.Quotient.mk maxMulJ (c * u) := by
     intro c u
     rw [hSmulQuotient, ← map_mul]
-  have hRhoPos : ∀ a ∈ evalSup, (Ideal.Quotient.mkₐ A J) a = 0 := by
+  have hLiftCond : ∀ a ∈ maxMulJ, (Ideal.Quotient.mkₐ A J) a = 0 := by
     intro a ha
     show Ideal.Quotient.mk J a = 0
     exact Ideal.Quotient.eq_zero_iff_mem.mpr (hProductLe2 ha)
-  let quotientMap3 : (A ⧸ evalSup) →ₐ[A] (A ⧸ J) :=
-    Ideal.Quotient.liftₐ evalSup (Ideal.Quotient.mkₐ A J) hRhoPos
-  let ρ : (A ⧸ evalSup) →ₐ[k] (A ⧸ J) := quotientMap3.restrictScalars k
-  have hQuotientMapMk : ∀ a : A, quotientMap3 (Ideal.Quotient.mk evalSup a) = Ideal.Quotient.mk J a := fun _ => rfl
-  have hRhoMk : ∀ a : A, ρ (Ideal.Quotient.mk evalSup a) = Ideal.Quotient.mk J a := fun _ => rfl
+  let quotLift : (A ⧸ maxMulJ) →ₐ[A] (A ⧸ J) :=
+    Ideal.Quotient.liftₐ maxMulJ (Ideal.Quotient.mkₐ A J) hLiftCond
+  let ρ : (A ⧸ maxMulJ) →ₐ[k] (A ⧸ J) := quotLift.restrictScalars k
+  have hQuotientMapMk : ∀ a : A, quotLift (Ideal.Quotient.mk maxMulJ a) = Ideal.Quotient.mk J a := fun _ => rfl
+  have hRhoMk : ∀ a : A, ρ (Ideal.Quotient.mk maxMulJ a) = Ideal.Quotient.mk J a := fun _ => rfl
   have hSurj : Function.Surjective ρ := by
     intro c
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective c
-    exact ⟨Ideal.Quotient.mk evalSup a, hRhoMk a⟩
-  have hKerComap : RingHom.ker (ρ : (A ⧸ evalSup) →+* (A ⧸ J)) ^ 2 = ⊥ := by
+    exact ⟨Ideal.Quotient.mk maxMulJ a, hRhoMk a⟩
+  have hKerSqBot : RingHom.ker (ρ : (A ⧸ maxMulJ) →+* (A ⧸ J)) ^ 2 = ⊥ := by
     rw [pow_two]
     refine le_antisymm (Ideal.mul_le.mpr ?_) bot_le
     intro u hu v hWitness
@@ -143,92 +143,92 @@ private theorem mem_max_mul_of_residue_diff_zero (k : Type*) [CommRing k] (A : T
     refine (Submodule.mem_bot _).mpr ?_
     rw [← map_mul, Ideal.Quotient.eq_zero_iff_mem]
     exact hMulMemProduct a (hJMax ha) b hb
-  have hProdBound : ∀ u v : A ⧸ evalSup, quotientMap3 u = 0 → quotientMap3 v = 0 → u * v = 0 := by
+  have hKerMulZero : ∀ u v : A ⧸ maxMulJ, quotLift u = 0 → quotLift v = 0 → u * v = 0 := by
     intro u v hu hWitness
-    have hmem : u * v ∈ RingHom.ker (ρ : (A ⧸ evalSup) →+* (A ⧸ J)) ^ 2 := by
+    have hmem : u * v ∈ RingHom.ker (ρ : (A ⧸ maxMulJ) →+* (A ⧸ J)) ^ 2 := by
       rw [pow_two]
       exact Ideal.mul_mem_mul (RingHom.mem_ker.mpr hu) (RingHom.mem_ker.mpr hWitness)
-    rw [hKerComap] at hmem
+    rw [hKerSqBot] at hmem
     simpa using hmem
-  obtain ⟨σ, hσ⟩ : ∃ σ : (A ⧸ J) →ₐ[k] (A ⧸ evalSup), ∀ c, ρ (σ c) = c := by
+  obtain ⟨σ, hσ⟩ : ∃ σ : (A ⧸ J) →ₐ[k] (A ⧸ maxMulJ), ∀ c, ρ (σ c) = c := by
     refine ⟨Algebra.FormallySmooth.liftOfSurjective
-      (AlgHom.id k (A ⧸ J)) ρ hSurj ⟨2, hKerComap⟩, fun c => ?_⟩
+      (AlgHom.id k (A ⧸ J)) ρ hSurj ⟨2, hKerSqBot⟩, fun c => ?_⟩
     have h := Algebra.FormallySmooth.comp_liftOfSurjective
-      (AlgHom.id k (A ⧸ J)) ρ hSurj ⟨2, hKerComap⟩
+      (AlgHom.id k (A ⧸ J)) ρ hSurj ⟨2, hKerSqBot⟩
     have h2 := DFunLike.congr_fun h c
     simpa using h2
-  have hSigmaSpec6 : ∀ c : A ⧸ J, quotientMap3 (σ c) = c := fun c => hσ c
-  have hMapSubZero : ∀ a : A,
-      quotientMap3 (Ideal.Quotient.mk evalSup a - σ (Ideal.Quotient.mk J a)) = 0 := by
+  have hQuotSigma : ∀ c : A ⧸ J, quotLift (σ c) = c := fun c => hσ c
+  have hDiffInKer : ∀ a : A,
+      quotLift (Ideal.Quotient.mk maxMulJ a - σ (Ideal.Quotient.mk J a)) = 0 := by
     intro a
-    rw [map_sub, hQuotientMapMk a, hSigmaSpec6 (Ideal.Quotient.mk J a), sub_self]
+    rw [map_sub, hQuotientMapMk a, hQuotSigma (Ideal.Quotient.mk J a), sub_self]
   have hMkSmulMJ : ∀ (c : k) (a : A),
-      Ideal.Quotient.mk evalSup (c • a) = c • Ideal.Quotient.mk evalSup a := by
+      Ideal.Quotient.mk maxMulJ (c • a) = c • Ideal.Quotient.mk maxMulJ a := by
     intro c a
     rw [Algebra.smul_def, map_mul, Algebra.smul_def, ← Ideal.Quotient.algebraMap_eq,
-      ← IsScalarTower.algebraMap_apply k A (A ⧸ evalSup)]
+      ← IsScalarTower.algebraMap_apply k A (A ⧸ maxMulJ)]
   have hMkSmulJ : ∀ (c : k) (a : A),
       Ideal.Quotient.mk J (c • a) = c • Ideal.Quotient.mk J a := by
     intro c a
     rw [Algebra.smul_def, map_mul, Algebra.smul_def, ← Ideal.Quotient.algebraMap_eq,
       ← IsScalarTower.algebraMap_apply k A (A ⧸ J)]
-  have hAdd2 : ∀ a b : A,
-      Ideal.Quotient.mk evalSup (a + b) - σ (Ideal.Quotient.mk J (a + b))
-        = (Ideal.Quotient.mk evalSup a - σ (Ideal.Quotient.mk J a))
-          + (Ideal.Quotient.mk evalSup b - σ (Ideal.Quotient.mk J b)) := by
+  have hDiffAdd : ∀ a b : A,
+      Ideal.Quotient.mk maxMulJ (a + b) - σ (Ideal.Quotient.mk J (a + b))
+        = (Ideal.Quotient.mk maxMulJ a - σ (Ideal.Quotient.mk J a))
+          + (Ideal.Quotient.mk maxMulJ b - σ (Ideal.Quotient.mk J b)) := by
     intro a b
     simp only [map_add]
     ring
   have hDiffSmul : ∀ (c : k) (a : A),
-      Ideal.Quotient.mk evalSup (c • a) - σ (Ideal.Quotient.mk J (c • a))
-        = (RingHom.id k) c • (Ideal.Quotient.mk evalSup a - σ (Ideal.Quotient.mk J a)) := by
+      Ideal.Quotient.mk maxMulJ (c • a) - σ (Ideal.Quotient.mk J (c • a))
+        = (RingHom.id k) c • (Ideal.Quotient.mk maxMulJ a - σ (Ideal.Quotient.mk J a)) := by
     intro c a
-    show Ideal.Quotient.mk evalSup (c • a) - σ (Ideal.Quotient.mk J (c • a))
-      = c • (Ideal.Quotient.mk evalSup a - σ (Ideal.Quotient.mk J a))
+    show Ideal.Quotient.mk maxMulJ (c • a) - σ (Ideal.Quotient.mk J (c • a))
+      = c • (Ideal.Quotient.mk maxMulJ a - σ (Ideal.Quotient.mk J a))
     rw [hMkSmulMJ c a, hMkSmulJ c a, map_smul, smul_sub]
   have hDiffMul : ∀ a b : A,
-      Ideal.Quotient.mk evalSup (a * b) - σ (Ideal.Quotient.mk J (a * b))
-        = a • (Ideal.Quotient.mk evalSup b - σ (Ideal.Quotient.mk J b))
-          + b • (Ideal.Quotient.mk evalSup a - σ (Ideal.Quotient.mk J a)) := by
+      Ideal.Quotient.mk maxMulJ (a * b) - σ (Ideal.Quotient.mk J (a * b))
+        = a • (Ideal.Quotient.mk maxMulJ b - σ (Ideal.Quotient.mk J b))
+          + b • (Ideal.Quotient.mk maxMulJ a - σ (Ideal.Quotient.mk J a)) := by
     intro a b
-    have hz2 := hProdBound (Ideal.Quotient.mk evalSup a - σ (Ideal.Quotient.mk J a))
-      (Ideal.Quotient.mk evalSup b - σ (Ideal.Quotient.mk J b)) (hMapSubZero a) (hMapSubZero b)
+    have hz2 := hKerMulZero (Ideal.Quotient.mk maxMulJ a - σ (Ideal.Quotient.mk J a))
+      (Ideal.Quotient.mk maxMulJ b - σ (Ideal.Quotient.mk J b)) (hDiffInKer a) (hDiffInKer b)
     rw [hSmulQuotient a, hSmulQuotient b]
     simp only [map_mul]
     linear_combination -hz2
-  obtain ⟨derivJ, hDerivDef⟩ : ∃ D : Derivation k A (A ⧸ evalSup),
-      ∀ a : A, D a = Ideal.Quotient.mk evalSup a - σ (Ideal.Quotient.mk J a) :=
+  obtain ⟨derivJ, hDerivJ⟩ : ∃ D : Derivation k A (A ⧸ maxMulJ),
+      ∀ a : A, D a = Ideal.Quotient.mk maxMulJ a - σ (Ideal.Quotient.mk J a) :=
     ⟨Derivation.mk'
-      { toFun := fun a => Ideal.Quotient.mk evalSup a - σ (Ideal.Quotient.mk J a)
-        map_add' := hAdd2
+      { toFun := fun a => Ideal.Quotient.mk maxMulJ a - σ (Ideal.Quotient.mk J a)
+        map_add' := hDiffAdd
         map_smul' := hDiffSmul } hDiffMul, fun _ => rfl⟩
-  have hLocalAux2 : ∀ a : A,
+  have hLiftD : ∀ a : A,
       derivJ.liftKaehlerDifferential (KaehlerDifferential.D k A a) = derivJ a := by
     intro a
     simp [Derivation.liftKaehlerDifferential_comp_D]
   have hcomp : ∀ ω : KaehlerDifferential k A,
-      quotientMap3 (derivJ.liftKaehlerDifferential ω) = 0 := by
-    have hKer : (⊤ : Submodule A (KaehlerDifferential k A)) ≤
-        LinearMap.ker (quotientMap3.toLinearMap.comp derivJ.liftKaehlerDifferential) := by
+      quotLift (derivJ.liftKaehlerDifferential ω) = 0 := by
+    have hTopLe : (⊤ : Submodule A (KaehlerDifferential k A)) ≤
+        LinearMap.ker (quotLift.toLinearMap.comp derivJ.liftKaehlerDifferential) := by
       rw [← KaehlerDifferential.span_range_derivation, Submodule.span_le]
       rintro y ⟨a, rfl⟩
       rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.comp_apply]
-      show quotientMap3 (derivJ.liftKaehlerDifferential (KaehlerDifferential.D k A a)) = 0
-      rw [hLocalAux2 a, hDerivDef a]
-      exact hMapSubZero a
+      show quotLift (derivJ.liftKaehlerDifferential (KaehlerDifferential.D k A a)) = 0
+      rw [hLiftD a, hDerivJ a]
+      exact hDiffInKer a
     intro ω
-    have h2 := hKer (Submodule.mem_top : ω ∈ ⊤)
+    have h2 := hTopLe (Submodule.mem_top : ω ∈ ⊤)
     rw [LinearMap.mem_ker, LinearMap.comp_apply] at h2
     exact h2
-  have hCoeffBound : ∀ i : n,
+  have hReprMemMax : ∀ i : n,
       vecs2.repr (KaehlerDifferential.D k A z) i ∈ IsLocalRing.maximalIdeal A :=
     fun i => repr_mem_maxIdeal_of_tmul_zero vecs2 (KaehlerDifferential.D k A z) h0 i
-  have hLUpper : ∀ i : n, ∃ u : A, u ∈ J ∧
-      derivJ.liftKaehlerDifferential (vecs2 i) = Ideal.Quotient.mk evalSup u := by
+  have hLiftBasisMemJ : ∀ i : n, ∃ u : A, u ∈ J ∧
+      derivJ.liftKaehlerDifferential (vecs2 i) = Ideal.Quotient.mk maxMulJ u := by
     intro i
     obtain ⟨u, hu⟩ := Ideal.Quotient.mk_surjective (derivJ.liftKaehlerDifferential (vecs2 i))
     refine ⟨u, ?_, hu.symm⟩
-    have h1 : quotientMap3 (Ideal.Quotient.mk evalSup u) = 0 := by
+    have h1 : quotLift (Ideal.Quotient.mk maxMulJ u) = 0 := by
       rw [hu]
       exact hcomp (vecs2 i)
     rw [hQuotientMapMk u] at h1
@@ -237,16 +237,16 @@ private theorem mem_max_mul_of_residue_diff_zero (k : Type*) [CommRing k] (A : T
     conv_lhs => rw [← vecs2.sum_repr (KaehlerDifferential.D k A z)]
     rw [map_sum]
     refine Finset.sum_eq_zero fun i _ => ?_
-    obtain ⟨u, huMem3, hu⟩ := hLUpper i
+    obtain ⟨u, huMemJ, hu⟩ := hLiftBasisMemJ i
     rw [map_smul, hu, hSmulMk, Ideal.Quotient.eq_zero_iff_mem]
-    exact hMulMemProduct _ (hCoeffBound i) u huMem3
-  have hzVal : Ideal.Quotient.mk evalSup z
+    exact hMulMemProduct _ (hReprMemMax i) u huMemJ
+  have hMkZEqLift : Ideal.Quotient.mk maxMulJ z
       = derivJ.liftKaehlerDifferential (KaehlerDifferential.D k A z) := by
-    rw [hLocalAux2 z, hDerivDef z, Ideal.Quotient.eq_zero_iff_mem.mpr hz, map_zero, sub_zero]
-  have hIneq : Ideal.Quotient.mk evalSup z = 0 := by
-    rw [hzVal, hsum]
+    rw [hLiftD z, hDerivJ z, Ideal.Quotient.eq_zero_iff_mem.mpr hz, map_zero, sub_zero]
+  have hMkZZero : Ideal.Quotient.mk maxMulJ z = 0 := by
+    rw [hMkZEqLift, hsum]
   rw [← hProductIdealEq]
-  exact Ideal.Quotient.eq_zero_iff_mem.mp hIneq
+  exact Ideal.Quotient.eq_zero_iff_mem.mp hMkZZero
 
 private theorem ideal_eq_span_of_differentials_span_aux (k : Type*) [CommRing k] (A : Type*) [CommRing A]
     [Algebra k A] [IsLocalRing A] {n : Type*} [Fintype n]
@@ -265,7 +265,7 @@ private theorem ideal_eq_span_of_differentials_span_aux (k : Type*) [CommRing k]
       = IsLocalRing.maximalIdeal A * J := by
     rw [Ideal.smul_eq_mul]
   refine le_antisymm ?_ ?_
-  · have hStep17 : J ≤ Ideal.span (Set.range x) ⊔ IsLocalRing.maximalIdeal A • J := by
+  · have hJLeSpanSup : J ≤ Ideal.span (Set.range x) ⊔ IsLocalRing.maximalIdeal A • J := by
       rw [hSmulIdeal]
       intro y hy
       have hy' := hSpanTop17 y hy
@@ -288,10 +288,10 @@ private theorem ideal_eq_span_of_differentials_span_aux (k : Type*) [CommRing k]
       have h0 : (1 : IsLocalRing.ResidueField A) ⊗ₜ[A]
           KaehlerDifferential.D k A (y - ∑ i, c' i * x i) = 0 := by
         rw [map_sub, TensorProduct.tmul_sub, hsum, hc, sub_self]
-      have hMemIff2 : y - ∑ i, c' i * x i ∈ J :=
+      have hSubMemJ : y - ∑ i, c' i * x i ∈ J :=
         Submodule.sub_mem _ hy
           (Submodule.sum_mem _ fun i _ => Ideal.mul_mem_left _ _ (hxJ i))
-      have hsq := mem_max_mul_of_residue_diff_zero k A vecs2 J hJMax _ hMemIff2 h0
+      have hsq := mem_maximal_ideal_mul_of_residue_D_eq_zero k A vecs2 J hJMax _ hSubMemJ h0
       have hrw : y = (y - ∑ i, c' i * x i) + ∑ i, c' i * x i := by ring
       rw [hrw]
       refine Submodule.add_mem _ (Submodule.mem_sup_right hsq) (Submodule.mem_sup_left ?_)
@@ -303,7 +303,7 @@ private theorem ideal_eq_span_of_differentials_span_aux (k : Type*) [CommRing k]
       have hz : (1 : A) = 0 := by simp at hOneMem
       exact one_ne_zero hz
     exact Submodule.le_of_le_smul_of_le_jacobson_bot hJFG
-      (IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal A) hBotNeTop).ge hStep17
+      (IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal A) hBotNeTop).ge hJLeSpanSup
   · rw [Ideal.span_le]
     rintro _ ⟨i, rfl⟩
     exact hxJ i
@@ -319,14 +319,14 @@ private theorem map_eq_of_localization_refine {S : Type*} [CommRing S] {T₁ T�
       ⟨g₁ * d, Submonoid.mem_powers _⟩
   rw [map_mul] at hgu
   have hUnitG1 : IsUnit (algebraMap S T₂ g₁) := isUnit_of_mul_isUnit_left hgu
-  have hNondegF : ∀ y : Submonoid.powers g₁, IsUnit (algebraMap S T₂ (y : S)) := by
+  have hPowersUnit : ∀ y : Submonoid.powers g₁, IsUnit (algebraMap S T₂ (y : S)) := by
     rintro ⟨y, m, rfl⟩
     show IsUnit (algebraMap S T₂ (g₁ ^ m))
     rw [map_pow]
     exact hUnitG1.pow m
   obtain ⟨F, hF⟩ : ∃ F : T₁ →+* T₂, F.comp (algebraMap S T₁) = algebraMap S T₂ :=
-    ⟨IsLocalization.lift (M := Submonoid.powers g₁) (S := T₁) hNondegF,
-      RingHom.ext fun x => IsLocalization.lift_eq hNondegF x⟩
+    ⟨IsLocalization.lift (M := Submonoid.powers g₁) (S := T₁) hPowersUnit,
+      RingHom.ext fun x => IsLocalization.lift_eq hPowersUnit x⟩
   calc Ideal.map (algebraMap S T₂) I
       = Ideal.map F (Ideal.map (algebraMap S T₁) I) := by rw [Ideal.map_map, hF]
     _ = Ideal.map F (Ideal.map (algebraMap S T₁) J) := by rw [h]
@@ -345,12 +345,12 @@ private theorem formallyEtale_of_det_unit (k : Type*) [CommRing k] (ι : Type*) 
           (fun j : ι => algebraMap S T (w j)))) := by
   classical
   let algKT : Algebra k T := ((algebraMap S T).comp (algebraMap k S)).toAlgebra
-  let algPolyT : Algebra (MvPolynomial ι k) T :=
+  let instAlgebraPoly : Algebra (MvPolynomial ι k) T :=
     ((algebraMap S T).comp (algebraMap (MvPolynomial ι k) S)).toAlgebra
   have towerKST : IsScalarTower k S T := IsScalarTower.of_algebraMap_eq fun _ => rfl
   have towerPolyST : IsScalarTower (MvPolynomial ι k) S T :=
     IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have towerKPolyT : IsScalarTower k (MvPolynomial ι k) T :=
+  have hScalarTower : IsScalarTower k (MvPolynomial ι k) T :=
     IsScalarTower.of_algebraMap_eq fun x => by
       rw [IsScalarTower.algebraMap_apply k S T x,
         IsScalarTower.algebraMap_apply k (MvPolynomial ι k) S x]
@@ -413,7 +413,7 @@ theorem exists_local_equations_det_unit
     Algebra.FormallyEtale.of_isLocalization (M := q.primeCompl)
   let algInst : Algebra (MvPolynomial ι k) A :=
     ((algebraMap S A).comp (algebraMap (MvPolynomial ι k) S)).toAlgebra
-  have hScalarTower : IsScalarTower (MvPolynomial ι k) S A :=
+  have hScalarTower2 : IsScalarTower (MvPolynomial ι k) S A :=
     IsScalarTower.of_algebraMap_eq fun _ => rfl
   have hScalarTowerK : IsScalarTower k (MvPolynomial ι k) A :=
     IsScalarTower.of_algebraMap_eq fun x => by
@@ -427,32 +427,32 @@ theorem exists_local_equations_det_unit
   have hMapLeMax : Ideal.map (algebraMap S A) I ≤ IsLocalRing.maximalIdeal A := by
     rw [← hMapMax]
     exact Ideal.map_mono hIq
-  obtain ⟨hTendstoF, htF⟩ : I.FG := IsNoetherian.noetherian I
-  have hSpanIdeal : Ideal.span (↑(hTendstoF.image (algebraMap S A)) : Set A)
+  obtain ⟨genFinset, htF⟩ : I.FG := IsNoetherian.noetherian I
+  have hSpanImage : Ideal.span (↑(genFinset.image (algebraMap S A)) : Set A)
       = Ideal.map (algebraMap S A) I := by
     rw [Finset.coe_image, ← htF, Ideal.map_span]
-  obtain ⟨GenIdx, hSubfamily, hSpanAux8, hIndep10⟩ :=
+  obtain ⟨GenIdx, hSubset, hSpanEq, hLinIndep⟩ :=
     exists_linearIndependent (K := IsLocalRing.ResidueField A)
       (t := ((fun a : A => (1 : IsLocalRing.ResidueField A) ⊗ₜ[A]
-        KaehlerDifferential.D k A a) '' (↑(hTendstoF.image (algebraMap S A)) : Set A)))
-  have hbFinite : GenIdx.Finite :=
-    Set.Finite.subset (Set.Finite.image _ (Finset.finite_toSet _)) hSubfamily
-  let _ : Fintype GenIdx := hbFinite.fintype
-  choose pre hPreMem2 hStepTwoRes using fun v : GenIdx => hSubfamily v.2
-  have hLiftPre : ∀ v : GenIdx, ∃ t : S, t ∈ hTendstoF ∧ algebraMap S A t = pre v := by
+        KaehlerDifferential.D k A a) '' (↑(genFinset.image (algebraMap S A)) : Set A)))
+  have hGenFinite : GenIdx.Finite :=
+    Set.Finite.subset (Set.Finite.image _ (Finset.finite_toSet _)) hSubset
+  let _ : Fintype GenIdx := hGenFinite.fintype
+  choose pre hPreMem2 hStepTwoRes using fun v : GenIdx => hSubset v.2
+  have hLiftPre : ∀ v : GenIdx, ∃ t : S, t ∈ genFinset ∧ algebraMap S A t = pre v := by
     intro v
     have hWitness := hPreMem2 v
     rw [Finset.mem_coe, Finset.mem_image] at hWitness
-    obtain ⟨t, ht, htSpec⟩ := hWitness
-    exact ⟨t, ht, htSpec⟩
+    obtain ⟨t, ht, htEq⟩ := hWitness
+    exact ⟨t, ht, htEq⟩
   choose lift19 hMemGens hLiftEq14 using hLiftPre
   obtain ⟨s, hs⟩ : ∃ s : Fin (Fintype.card GenIdx) → S,
       ∀ i, s i = lift19 ((Fintype.equivFin GenIdx).symm i) := ⟨_, fun _ => rfl⟩
-  have hISpec : ∀ i, s i ∈ I := by
+  have hsMemI : ∀ i, s i ∈ I := by
     intro i
     rw [hs i, ← htF]
     exact Submodule.subset_span (Finset.mem_coe.mpr (hMemGens _))
-  have hFun : (fun i : Fin (Fintype.card GenIdx) => (1 : IsLocalRing.ResidueField A) ⊗ₜ[A]
+  have hLinIndep2 : (fun i : Fin (Fintype.card GenIdx) => (1 : IsLocalRing.ResidueField A) ⊗ₜ[A]
       KaehlerDifferential.D k A (algebraMap S A (s i)))
       = fun i : Fin (Fintype.card GenIdx) =>
         (((Fintype.equivFin GenIdx).symm i : GenIdx) :
@@ -463,12 +463,12 @@ theorem exists_local_equations_det_unit
   have hind : LinearIndependent (IsLocalRing.ResidueField A)
       (fun i : Fin (Fintype.card GenIdx) => (1 : IsLocalRing.ResidueField A) ⊗ₜ[A]
         KaehlerDifferential.D k A (algebraMap S A (s i))) := by
-    rw [hFun]
-    exact hIndep10.comp _ (Fintype.equivFin GenIdx).symm.injective
+    rw [hLinIndep2]
+    exact hLinIndep.comp _ (Fintype.equivFin GenIdx).symm.injective
   have hrange : Set.range (fun i : Fin (Fintype.card GenIdx) =>
       (1 : IsLocalRing.ResidueField A) ⊗ₜ[A]
         KaehlerDifferential.D k A (algebraMap S A (s i))) = GenIdx := by
-    rw [hFun]
+    rw [hLinIndep2]
     ext v
     constructor
     · rintro ⟨i, rfl⟩
@@ -476,20 +476,20 @@ theorem exists_local_equations_det_unit
     · intro hWitness
       exact ⟨(Fintype.equivFin GenIdx) ⟨v, hWitness⟩, by simp⟩
   have hxJ : ∀ i, algebraMap S A (s i) ∈ Ideal.map (algebraMap S A) I := fun i =>
-    Ideal.mem_map_of_mem _ (hISpec i)
+    Ideal.mem_map_of_mem _ (hsMemI i)
   have hgen : ∀ y ∈ Ideal.map (algebraMap S A) I,
       (1 : IsLocalRing.ResidueField A) ⊗ₜ[A] KaehlerDifferential.D k A y ∈
         Submodule.span (IsLocalRing.ResidueField A)
           ((fun a : A => (1 : IsLocalRing.ResidueField A) ⊗ₜ[A]
-            KaehlerDifferential.D k A a) '' (↑(hTendstoF.image (algebraMap S A)) : Set A)) := by
+            KaehlerDifferential.D k A a) '' (↑(genFinset.image (algebraMap S A)) : Set A)) := by
     intro y hy
-    rw [← hSpanIdeal] at hy
+    rw [← hSpanImage] at hy
     obtain ⟨f, -, hf⟩ := Submodule.mem_span_finset.mp hy
     rw [← hf, map_sum, TensorProduct.tmul_sum]
     refine Submodule.sum_mem _ fun a ha => ?_
     have ham : a ∈ IsLocalRing.maximalIdeal A := by
       refine hMapLeMax ?_
-      rw [← hSpanIdeal]
+      rw [← hSpanImage]
       exact Submodule.subset_span (Finset.mem_coe.mpr ha)
     have heq : (1 : IsLocalRing.ResidueField A) ⊗ₜ[A] KaehlerDifferential.D k A (f a • a)
         = IsLocalRing.residue A (f a) •
@@ -507,7 +507,7 @@ theorem exists_local_equations_det_unit
             (1 : IsLocalRing.ResidueField A) ⊗ₜ[A]
               KaehlerDifferential.D k A (algebraMap S A (s i))) := by
     intro y hy
-    rw [hrange, hSpanAux8]
+    rw [hrange, hSpanEq]
     exact hgen y hy
   have hMapSpan2 : Ideal.map (algebraMap S A) I
       = Ideal.span (Set.range fun i : Fin (Fintype.card GenIdx) => algebraMap S A (s i)) :=
@@ -519,66 +519,66 @@ theorem exists_local_equations_det_unit
       ∀ i, hIndep30 i = (1 : IsLocalRing.ResidueField A) ⊗ₜ[A] (differentialBasis k ι A i) :=
     ⟨Algebra.TensorProduct.basis (IsLocalRing.ResidueField A) (differentialBasis k ι A),
       fun i => by simp⟩
-  obtain ⟨goodSet, B, hAbsLogLe, hBAux4⟩ := exists_basis_extending_linearIndependent hIndep30 (Fintype.card GenIdx)
+  obtain ⟨extIndices, B, hBasisInl, hBasisInr⟩ := exists_basis_extending_linearIndependent hIndep30 (Fintype.card GenIdx)
     (fun i : Fin (Fintype.card GenIdx) => (1 : IsLocalRing.ResidueField A) ⊗ₜ[A]
       KaehlerDifferential.D k A (algebraMap S A (s i))) hind
   have hFinrank : Module.finrank (IsLocalRing.ResidueField A)
       (IsLocalRing.ResidueField A ⊗[A] KaehlerDifferential k A)
-      = Fintype.card (Fin (Fintype.card GenIdx) ⊕ {j : ι // j ∈ goodSet}) :=
+      = Fintype.card (Fin (Fintype.card GenIdx) ⊕ {j : ι // j ∈ extIndices}) :=
     Module.finrank_eq_card_basis B
   have hFinrankCard : Module.finrank (IsLocalRing.ResidueField A)
       (IsLocalRing.ResidueField A ⊗[A] KaehlerDifferential k A) = Fintype.card ι :=
     Module.finrank_eq_card_basis hIndep30
-  have hCardSum : Fintype.card {j : ι // j ∈ goodSet} + Fintype.card {j : ι // ¬ (j ∈ goodSet)}
+  have hCardSum : Fintype.card {j : ι // j ∈ extIndices} + Fintype.card {j : ι // ¬ (j ∈ extIndices)}
       = Fintype.card ι := by
     rw [← Fintype.card_sum]
-    exact Fintype.card_congr (Equiv.sumCompl (fun j : ι => j ∈ goodSet))
+    exact Fintype.card_congr (Equiv.sumCompl (fun j : ι => j ∈ extIndices))
   rw [Fintype.card_sum, Fintype.card_fin] at hFinrank
-  have hCardAux7 : Fintype.card {j : ι // ¬ (j ∈ goodSet)} = Fintype.card GenIdx := by omega
-  have e : {j : ι // ¬ (j ∈ goodSet)} ≃ Fin (Fintype.card GenIdx) := Fintype.equivFinOfCardEq hCardAux7
-  obtain ⟨τ, hTauCoord, hrAux7⟩ : ∃ τ : Fin (Fintype.card GenIdx) ⊕ {j : ι // j ∈ goodSet} ≃ ι,
+  have hCardComplEq : Fintype.card {j : ι // ¬ (j ∈ extIndices)} = Fintype.card GenIdx := by omega
+  have e : {j : ι // ¬ (j ∈ extIndices)} ≃ Fin (Fintype.card GenIdx) := Fintype.equivFinOfCardEq hCardComplEq
+  obtain ⟨τ, hTauInl, hTauInr⟩ : ∃ τ : Fin (Fintype.card GenIdx) ⊕ {j : ι // j ∈ extIndices} ≃ ι,
       (∀ l : Fin (Fintype.card GenIdx), τ (Sum.inl l) = ((e.symm l : ι))) ∧
-      (∀ j : {j : ι // j ∈ goodSet}, τ (Sum.inr j) = (j : ι)) :=
-    ⟨(Equiv.sumCongr e.symm (Equiv.refl {j : ι // j ∈ goodSet})).trans
-      ((Equiv.sumComm _ _).trans (Equiv.sumCompl (fun j : ι => j ∈ goodSet))),
+      (∀ j : {j : ι // j ∈ extIndices}, τ (Sum.inr j) = (j : ι)) :=
+    ⟨(Equiv.sumCongr e.symm (Equiv.refl {j : ι // j ∈ extIndices})).trans
+      ((Equiv.sumComm _ _).trans (Equiv.sumCompl (fun j : ι => j ∈ extIndices))),
       fun l => rfl, fun j => rfl⟩
-  obtain ⟨w, hWGood, hwn⟩ : ∃ w : ι → S, (∀ j, j ∈ goodSet → w j = coord2 k ι S j) ∧
-      (∀ x : {j : ι // ¬ (j ∈ goodSet)}, w (x : ι) = s (e x)) := by
-    refine ⟨fun j => if hj : j ∈ goodSet then coord2 k ι S j else s (e ⟨j, hj⟩),
+  obtain ⟨w, hWGood, hwn⟩ : ∃ w : ι → S, (∀ j, j ∈ extIndices → w j = coord2 k ι S j) ∧
+      (∀ x : {j : ι // ¬ (j ∈ extIndices)}, w (x : ι) = s (e x)) := by
+    refine ⟨fun j => if hj : j ∈ extIndices then coord2 k ι S j else s (e ⟨j, hj⟩),
       fun j hj => ?_, fun x => ?_⟩
     · exact dif_pos hj
     · exact dif_neg x.2
-  have hLeG : ∀ x : Fin (Fintype.card GenIdx) ⊕ {j : ι // j ∈ goodSet},
+  have hBasisEq : ∀ x : Fin (Fintype.card GenIdx) ⊕ {j : ι // j ∈ extIndices},
       B x = (1 : IsLocalRing.ResidueField A) ⊗ₜ[A]
         KaehlerDifferential.D k A (algebraMap S A (w (τ x))) := by
     rintro (l | j)
-    · rw [hAbsLogLe l, hTauCoord l, hwn (e.symm l), Equiv.apply_symm_apply]
-    · rw [hBAux4 j, hrAux7 j, hWGood (j : ι) j.2, hBasisRepr2 (j : ι), differential_basis_apply,
+    · rw [hBasisInl l, hTauInl l, hwn (e.symm l), Equiv.apply_symm_apply]
+    · rw [hBasisInr j, hTauInr j, hWGood (j : ι) j.2, hBasisRepr2 (j : ι), differential_basis_apply,
         algebraMap_coord]
   have hReindex : ∀ i : ι, (B.reindex τ) i = (1 : IsLocalRing.ResidueField A) ⊗ₜ[A]
       KaehlerDifferential.D k A (algebraMap S A (w i)) := by
     intro i
-    rw [Module.Basis.reindex_apply, hLeG (τ.symm i), Equiv.apply_symm_apply]
-  have hDetNe16 := residue_det_ne_zero_aux (differentialBasis k ι A)
+    rw [Module.Basis.reindex_apply, hBasisEq (τ.symm i), Equiv.apply_symm_apply]
+  have hDetA := residue_det_ne_zero_aux (differentialBasis k ι A)
     (fun i : ι => KaehlerDifferential.D k A (algebraMap S A (w i))) (B.reindex τ) hReindex
   have hDetMap : algebraMap S A ((differentialBasis k ι S).det
       (fun i : ι => KaehlerDifferential.D k S (w i)))
       = (differentialBasis k ι A).det
         (fun i : ι => KaehlerDifferential.D k A (algebraMap S A (w i))) :=
     algebraMap_differential_det k ι S A w
-  have hDetNotMem : ((differentialBasis k ι S).det fun i : ι => KaehlerDifferential.D k S (w i)) ∉ q := by
+  have hDetNotMemQ : ((differentialBasis k ι S).det fun i : ι => KaehlerDifferential.D k S (w i)) ∉ q := by
     intro hgq
-    apply hDetNe16
+    apply hDetA
     rw [← hDetMap, IsLocalRing.residue_eq_zero_iff, ← hMapMax]
     exact Ideal.mem_map_of_mem _ hgq
-  have hSpanAux7 : Ideal.map (algebraMap S A) (Ideal.span (w '' (↑(goodSetᶜ) : Set ι)))
+  have hMapSpanEq : Ideal.map (algebraMap S A) (Ideal.span (w '' (↑(extIndicesᶜ) : Set ι)))
       = Ideal.map (algebraMap S A) I := by
     rw [Ideal.map_span, hMapSpan2]
     congr 1
     ext v
     constructor
     · rintro ⟨u, ⟨j, hj, rfl⟩, rfl⟩
-      have hj' : ¬ (j ∈ goodSet) := Finset.mem_compl.mp (Finset.mem_coe.mp hj)
+      have hj' : ¬ (j ∈ extIndices) := Finset.mem_compl.mp (Finset.mem_coe.mp hj)
       have hWEq19 : w j = s (e ⟨j, hj'⟩) := hwn ⟨j, hj'⟩
       exact ⟨e ⟨j, hj'⟩, by rw [hWEq19]⟩
     · rintro ⟨i, rfl⟩
@@ -587,24 +587,24 @@ theorem exists_local_equations_det_unit
       · have hWEq19 : w ((e.symm i : ι)) = s (e (e.symm i)) := hwn (e.symm i)
         rw [hWEq19, Equiv.apply_symm_apply]
   obtain ⟨g₁, hg1Mem, hg1Spec⟩ := exists_away_eq_of_eq_at_prime q A
-    (Ideal.span (w '' (↑(goodSetᶜ) : Set ι))) I
+    (Ideal.span (w '' (↑(extIndicesᶜ) : Set ι))) I
     (Submodule.fg_span (Set.Finite.image w (Finset.finite_toSet _)))
-    (IsNoetherian.noetherian I) hSpanAux7
+    (IsNoetherian.noetherian I) hMapSpanEq
   refine ⟨g₁ * ((differentialBasis k ι S).det fun i : ι => KaehlerDifferential.D k S (w i)), w,
-    goodSetᶜ, ?_, ?_, ?_, ?_, ?_⟩
+    extIndicesᶜ, ?_, ?_, ?_, ?_, ?_⟩
   · intro hmem
     rcases Ideal.IsPrime.mem_or_mem ‹q.IsPrime› hmem with h1 | h2
     · exact hg1Mem h1
-    · exact hDetNotMem h2
+    · exact hDetNotMemQ h2
   · intro j hj
-    have hj' : ¬ (j ∈ goodSet) := Finset.mem_compl.mp hj
+    have hj' : ¬ (j ∈ extIndices) := Finset.mem_compl.mp hj
     have hWEq19 : w j = s (e ⟨j, hj'⟩) := hwn ⟨j, hj'⟩
     rw [hWEq19]
-    exact hISpec _
+    exact hsMemI _
   · exact map_eq_of_localization_refine g₁
       ((differentialBasis k ι S).det fun i : ι => KaehlerDifferential.D k S (w i)) _ _ hg1Spec
   · intro j hj
-    have hj' : j ∈ goodSet := by
+    have hj' : j ∈ extIndices := by
       by_contra hc
       exact hj (Finset.mem_compl.mpr hc)
     exact ⟨j, hWGood j hj'⟩
@@ -633,9 +633,9 @@ theorem exists_local_equations_etale
             ((algebraMap S (Localization.Away g)).comp (algebraMap k S))
             (fun j : ι => algebraMap S (Localization.Away g) (w j)))) := by
   classical
-  obtain ⟨g, w, T, hgq, hwI, hMapEq12, hCoord, hDetEq22⟩ :=
+  obtain ⟨g, w, T, hgq, hwI, hDetCond, hSpanCond, hDetEq22⟩ :=
     exists_local_equations_det_unit k ι S I q A hIq
-  exact ⟨g, w, T, hgq, hwI, hMapEq12, hCoord,
+  exact ⟨g, w, T, hgq, hwI, hDetCond, hSpanCond,
     formallyEtale_of_det_unit k ι S g (Localization.Away g) w hDetEq22⟩
 
 end NormalForm

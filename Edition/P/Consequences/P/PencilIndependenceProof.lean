@@ -39,9 +39,9 @@ theorem scaled_fourth_power_sq_le_of_five_mul_le (p b d : ℝ) (hp : 2 ≤ p) (h
 end PencilIndependence
 
 theorem pencil_independence_holds : PencilIndependenceStep := by
-  intro hC hF hD p _ Λ J hp hΛ hIndexJ
-  obtain ⟨S, x, hcard, h0, hAdd2, hmul, hdisj, hdiag⟩ := hF p J (by omega) hIndexJ
-  refine hC p Λ (matrixPencil J) _ S x (torsionSecondDerivativeSum Λ {basisVecFirst p}) hΛ h0 hAdd2 hmul hdisj
+  intro hC hF hD p _ Λ J hp hΛ hJ
+  obtain ⟨S, x, hcard, h0, hAdd, hmul, hdisj, hdiag⟩ := hF p J (by omega) hJ
+  refine hC p Λ (matrixPencil J) _ S x (torsionSecondDerivativeSum Λ {basisVecFirst p}) hΛ h0 hAdd hmul hdisj
     (fun i => by rw [hdiag i]) ?_
   have hδ := hD p Λ hp hΛ
   rw [PencilIndependence.card_nonzero_vectors, hcard]

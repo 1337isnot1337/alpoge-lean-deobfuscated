@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open ArithmeticCore.V ArithmeticCore.NumberFields NumberField
 
-namespace PrimeSelectionGrowthOfVanishing
+namespace Factor2
 
 theorem nonzero_witt_vanishing_mono {F : Type} [Field F] [NumberField F] {ι κ : Type} [Fintype ι] [Fintype κ]
     {n s k Q Q₁ : ℕ}
@@ -22,6 +22,6 @@ theorem nonzero_witt_vanishing_mono {F : Type} [Field F] [NumberField F] {ι κ 
   refine h z ρ u g τ γ M h1 (fun i => ⟨⟨(h2 i).1.1, fun a => ?_⟩, (h2 i).2⟩) h3 h4 h5
   exact (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hQ) (HeightElimination.logHouse_nonneg2 _)).trans ((h2 i).1.2 a)
 
-end PrimeSelectionGrowthOfVanishing
+end Factor2
 
 end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

@@ -37,7 +37,7 @@ private theorem ht_det_le {F ι : Type} [Field F] [NumberField F] [Fintype ι] [
     ht M.det ≤ (Fintype.card ι).factorial * (Fintype.card ι * H + Real.log 2) := by
   rw [Matrix.det_apply]
   refine (height_sum_le2 _ _).trans ?_
-  have hPointwise : ∀ π : Equiv.Perm ι, ht (Equiv.Perm.sign π • ∏ i, M (π i) i) ≤
+  have hTermBound : ∀ π : Equiv.Perm ι, ht (Equiv.Perm.sign π • ∏ i, M (π i) i) ≤
       Fintype.card ι * H := by
     intro π
     have h1 : ht (Equiv.Perm.sign π • ∏ i, M (π i) i) = ht (∏ i, M (π i) i) := by
@@ -47,8 +47,8 @@ private theorem ht_det_le {F ι : Type} [Field F] [NumberField F] [Fintype ι] [
     calc ∑ i, ht (M (π i) i) ≤ ∑ _i : ι, H := Finset.sum_le_sum fun i _ => hM _ _
       _ = Fintype.card ι * H := by simp
   calc ∑ π, (ht (Equiv.Perm.sign π • ∏ i, M (π i) i) + Real.log 2)
-      ≤ ∑ projMap : Equiv.Perm ι, (Fintype.card ι * H + Real.log 2) :=
-        Finset.sum_le_sum fun π _ => by linarith [hPointwise π]
+      ≤ ∑ perm11 : Equiv.Perm ι, (Fintype.card ι * H + Real.log 2) :=
+        Finset.sum_le_sum fun π _ => by linarith [hTermBound π]
     _ = (Fintype.card ι).factorial * (Fintype.card ι * H + Real.log 2) := by
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, nsmul_eq_mul]
 
@@ -60,48 +60,48 @@ private theorem exists_cramer_solution {F : Type} [Field F] {p q : ℕ}
       ∀ j, x j = 0 ∨ ∃ k, x j = (C.updateCol k d).det / C.det := by
   classical
   obtain ⟨x₀, hx₀⟩ := hb
-  obtain ⟨κ, a, ha, hSpan, hli⟩ := exists_linearIndependent' F A.col
+  obtain ⟨κ, a, ha, hSpanEq2, hli⟩ := exists_linearIndependent' F A.col
   have : Finite κ := Finite.of_injective a ha
   let _ : Fintype κ := Fintype.ofFinite κ
-  have hImageMem20 : b ∈ Submodule.span F (Set.range A.col) := by
+  have hbSpan : b ∈ Submodule.span F (Set.range A.col) := by
     rw [Submodule.mem_span_range_iff_exists_fun]
     refine ⟨x₀, ?_⟩
     rw [← hx₀]
     funext i
     simp [Matrix.mulVec, dotProduct, Finset.sum_apply, Matrix.col, mul_comm]
-  rw [← hSpan, Submodule.mem_span_range_iff_exists_fun] at hImageMem20
-  obtain ⟨c, hc⟩ := hImageMem20
+  rw [← hSpanEq2, Submodule.mem_span_range_iff_exists_fun] at hbSpan
+  obtain ⟨c, hc⟩ := hbSpan
   let M : Matrix (Fin p) κ F := Matrix.of fun i k => A i (a k)
-  have hCols : M.col = A.col ∘ a := rfl
+  have hColEq : M.col = A.col ∘ a := rfl
   have hrank : M.rank = Fintype.card κ := by
-    rw [rank_eq_finrank_span_cols, hCols, finrank_span_eq_card hli]
-  obtain ⟨ρ, r₀, hr₀, hSpanEq, hLinIndep⟩ := exists_linearIndependent' F M.row
+    rw [rank_eq_finrank_span_cols, hColEq, finrank_span_eq_card hli]
+  obtain ⟨ρ, r₀, hr₀, hRowSpan, hRowIndep⟩ := exists_linearIndependent' F M.row
   have : Finite ρ := Finite.of_injective r₀ hr₀
   let _ : Fintype ρ := Fintype.ofFinite ρ
   have hcard : Fintype.card ρ = Fintype.card κ := by
-    rw [← finrank_span_eq_card hLinIndep, hSpanEq, ← rank_eq_finrank_span_row, hrank]
+    rw [← finrank_span_eq_card hRowIndep, hRowSpan, ← rank_eq_finrank_span_row, hrank]
   let e : κ ≃ ρ := Fintype.equivOfCardEq hcard.symm
   let C : Matrix κ κ F := Matrix.of fun k l => A (r₀ (e k)) (a l)
   let d : κ → F := fun k => b (r₀ (e k))
   have hRows2 : C.row = (M.row ∘ r₀) ∘ e := rfl
-  have hCSpec14 : IsUnit C := by
+  have hCUnit : IsUnit C := by
     rw [← linearIndependent_rows_iff_isUnit, hRows2]
-    exact hLinIndep.comp e e.injective
-  have hDetAux4 : C.det ≠ 0 := ((Matrix.isUnit_iff_isUnit_det C).mp hCSpec14).ne_zero
-  have hCAux : C *ᵥ c = d := by
+    exact hRowIndep.comp e e.injective
+  have hCDet : C.det ≠ 0 := ((Matrix.isUnit_iff_isUnit_det C).mp hCUnit).ne_zero
+  have hMulVec : C *ᵥ c = d := by
     funext k
     have h := congrFun hc (r₀ (e k))
     simp only [Finset.sum_apply, Pi.smul_apply, Matrix.col, smul_eq_mul] at h
     simp only [C, d, Matrix.mulVec, dotProduct, Matrix.of_apply, ← h]
     exact Finset.sum_congr rfl fun l _ => mul_comm _ _
-  have hCramer4 : ∀ k, c k = (C.updateCol k d).det / C.det := by
+  have hCramer : ∀ k, c k = (C.updateCol k d).det / C.det := by
     intro k
     have h : C.det • c = C.cramer d := by
-      rw [← hCAux, Matrix.cramer_eq_adjugate_mulVec, Matrix.mulVec_mulVec, Matrix.adjugate_mul,
+      rw [← hMulVec, Matrix.cramer_eq_adjugate_mulVec, Matrix.mulVec_mulVec, Matrix.adjugate_mul,
         Matrix.smul_mulVec, Matrix.one_mulVec]
     have h2 := congrFun h k
     rw [Pi.smul_apply, smul_eq_mul, Matrix.cramer_apply] at h2
-    rw [← h2, mul_div_cancel_left₀ _ hDetAux4]
+    rw [← h2, mul_div_cancel_left₀ _ hCDet]
   let x : Fin q → F := fun j => ∑ k, if a k = j then c k else 0
   refine ⟨κ, inferInstance, inferInstance, C, d, x, ?_, fun k l => ⟨_, _, rfl⟩,
     fun k => ⟨_, rfl⟩, ?_, ?_⟩
@@ -122,7 +122,7 @@ private theorem exists_cramer_solution {F : Type} [Field F] {p q : ℕ}
       refine ⟨k, ?_⟩
       simp only [x, ha.eq_iff]
       rw [Finset.sum_ite_eq' Finset.univ k]
-      simp [hCramer4 k]
+      simp [hCramer k]
     · left
       refine Finset.sum_eq_zero fun k _ => ?_
       rw [ite_eq_right_iff]
@@ -138,29 +138,29 @@ private theorem two_mul_factorial_le_pow_self {n N : ℕ} (h : n + 2 ≤ N) :
     _ ≤ N ^ N := Nat.pow_le_pow_right (by omega) h
 
 theorem small_height_solution : LinearSystemSolutionHeightBound := by
-  intro F _ _ p q A b H hH hA hb hSolution
-  obtain ⟨κ, _, _, C, d, x, hcard, hC, hd, hx, hxj⟩ := exists_cramer_solution A b hSolution
+  intro F _ _ p q A b H hH hA hb hSol
+  obtain ⟨κ, _, _, C, d, x, hcard, hC, hd, hx, hxj⟩ := exists_cramer_solution A b hSol
   refine ⟨x, hx, fun j => ?_⟩
   set n := Fintype.card κ with hn
-  have hCAux4 : ∀ k l, ht (C k l) ≤ H := fun k l => by
+  have hCBound : ∀ k l, ht (C k l) ≤ H := fun k l => by
     obtain ⟨i, j, h⟩ := hC k l
     rw [h]
     exact hA i j
-  have hHeightLe : ∀ k, ∀ i l, ht (C.updateCol k d i l) ≤ H := fun k i l => by
+  have hUpdBound : ∀ k, ∀ i l, ht (C.updateCol k d i l) ≤ H := fun k i l => by
     rw [Matrix.updateCol_apply]
     split_ifs
     · obtain ⟨i', h⟩ := hd i
       rw [h]
       exact hb i'
-    · exact hCAux4 i l
+    · exact hCBound i l
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by
     have := Real.log_two_lt_d9
     linarith
-  have hEstimate20 : ((2 * (n + 1).factorial : ℕ) : ℝ) ≤ ((p + q + 2 : ℕ) : ℝ) ^ (p + q + 2) := by
+  have hFactBound : ((2 * (n + 1).factorial : ℕ) : ℝ) ≤ ((p + q + 2 : ℕ) : ℝ) ^ (p + q + 2) := by
     exact_mod_cast two_mul_factorial_le_pow_self (by omega)
-  push_cast at hEstimate20
-  rw [Nat.factorial_succ] at hEstimate20
-  push_cast at hEstimate20
+  push_cast at hFactBound
+  rw [Nat.factorial_succ] at hFactBound
+  push_cast at hFactBound
   have hfac : (0 : ℝ) ≤ n.factorial := by positivity
   have hbound : 2 * (n.factorial * (n * H + Real.log 2)) ≤
       ((p : ℝ) + q + 2) ^ (p + q + 2) * (1 + H) := by
@@ -177,7 +177,7 @@ theorem small_height_solution : LinearSystemSolutionHeightBound := by
     calc ht ((C.updateCol k d).det / C.det)
         ≤ ht (C.updateCol k d).det + ht C.det := ht_div_le _ _
       _ ≤ n.factorial * (n * H + Real.log 2) + n.factorial * (n * H + Real.log 2) :=
-          add_le_add (ht_det_le _ (hHeightLe k)) (ht_det_le _ hCAux4)
+          add_le_add (ht_det_le _ (hUpdBound k)) (ht_det_le _ hCBound)
       _ = 2 * (n.factorial * (n * H + Real.log 2)) := by ring
       _ ≤ _ := hbound
 

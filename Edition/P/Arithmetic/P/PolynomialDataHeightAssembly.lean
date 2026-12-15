@@ -66,14 +66,14 @@ private lemma pow_fourteen_mul_add_one_le (X h : ℝ) (hX : 2 ≤ X) (hh : 0 ≤
   have h3 : X * (X ^ 14 * (h + 1)) = X ^ 15 * (h + 1) := by ring
   linarith
 
-private lemma degree_bound_pow_fourteen_le (x X : ℝ) (hx : 2 ≤ x) (hxMem : x + 2 ≤ X) : (14 * x ^ 8 + x + 2) ^ 14 ≤ X ^ 140 := by
+private lemma degree_bound_pow_fourteen_le (x X : ℝ) (hx : 2 ≤ x) (hXLe11 : x + 2 ≤ X) : (14 * x ^ 8 + x + 2) ^ 14 ≤ X ^ 140 := by
   have h1 : 14 * x ^ 8 + x + 2 ≤ X ^ 10 :=
-    (degree_bound_le_pow_ten x hx).trans (pow_le_pow_left₀ (by linarith) hxMem 10)
+    (degree_bound_le_pow_ten x hx).trans (pow_le_pow_left₀ (by linarith) hXLe11 10)
   calc (14 * x ^ 8 + x + 2) ^ 14 ≤ (X ^ 10) ^ 14 := pow_le_pow_left₀ (by positivity) h1 14
     _ = X ^ 140 := by rw [← pow_mul]
 
-private lemma pow_twelve_add_one_le_pow_thirteen (x X : ℝ) (hx : 2 ≤ x) (hxMem : x + 2 ≤ X) : (x + 2) ^ 12 + 1 ≤ X ^ 13 := by
-  have h1 : (x + 2) ^ 12 ≤ X ^ 12 := pow_le_pow_left₀ (by linarith) hxMem 12
+private lemma pow_twelve_add_one_le_pow_thirteen (x X : ℝ) (hx : 2 ≤ x) (hXLe11 : x + 2 ≤ X) : (x + 2) ^ 12 + 1 ≤ X ^ 13 := by
+  have h1 : (x + 2) ^ 12 ≤ X ^ 12 := pow_le_pow_left₀ (by linarith) hXLe11 12
   have h2 : 2 * X ^ 12 ≤ X * X ^ 12 := by gcongr; linarith
   have h3 : 1 ≤ X ^ 12 := one_le_pow₀ (by linarith)
   have h4 : X * X ^ 12 = X ^ 13 := by ring
@@ -83,23 +83,23 @@ private lemma combined_polynomial_height_le (x degree8 h hg hp : ℝ) (hx : 2 �
     (hg' : hg ≤ (14 * x ^ 8 + x + 2) ^ 14 *
       ((x + 2) ^ 12 * ((x * degree8 + 2) ^ 14 * (h + 1) + 1) + (x * degree8 + 2) ^ 14 * (h + 1) + 1))
     (hp' : hp ≤ 2 * x ^ 4) : hg + 0 + 0 + hp ≤ (x * degree8 + 2) ^ 200 * (h + 1) := by
-  obtain ⟨hxMem, hFourLe11⟩ := mul_add_two_lower_bounds x degree8 hx hd
-  generalize x * degree8 + 2 = X at hxMem hFourLe11 hg' ⊢
-  have hLower : 1 ≤ h + 1 := by linarith
+  obtain ⟨hXLe11, hFourLe11⟩ := mul_add_two_lower_bounds x degree8 hx hd
+  generalize x * degree8 + 2 = X at hXLe11 hFourLe11 hg' ⊢
+  have hOneLe63 : 1 ≤ h + 1 := by linarith
   have hL : (x + 2) ^ 12 * (X ^ 14 * (h + 1) + 1) + X ^ 14 * (h + 1) + 1 ≤ X ^ 13 * (X ^ 15 * (h + 1)) := by
     have e : (x + 2) ^ 12 * (X ^ 14 * (h + 1) + 1) + X ^ 14 * (h + 1) + 1
         = ((x + 2) ^ 12 + 1) * (X ^ 14 * (h + 1) + 1) := by ring
     rw [e]
-    exact mul_le_mul (pow_twelve_add_one_le_pow_thirteen x X hx hxMem) (pow_fourteen_mul_add_one_le X h (by linarith) hh) (by positivity)
+    exact mul_le_mul (pow_twelve_add_one_le_pow_thirteen x X hx hXLe11) (pow_fourteen_mul_add_one_le X h (by linarith) hh) (by positivity)
       (by positivity)
   have hG : hg ≤ X ^ 168 * (h + 1) := by
-    have h1 := mul_le_mul (degree_bound_pow_fourteen_le x X hx hxMem) hL (by positivity) (by positivity)
+    have h1 := mul_le_mul (degree_bound_pow_fourteen_le x X hx hXLe11) hL (by positivity) (by positivity)
     have e : X ^ 140 * (X ^ 13 * (X ^ 15 * (h + 1))) = X ^ 168 * (h + 1) := by ring
     linarith
   have hP : hp ≤ X ^ 5 * (h + 1) := by
     have h1 : x ^ 4 ≤ X ^ 4 := pow_le_pow_left₀ (by linarith) (by linarith) 4
     have h2 : 2 * X ^ 4 ≤ X * X ^ 4 := by gcongr; linarith
-    have h3 : X ^ 5 ≤ X ^ 5 * (h + 1) := le_mul_of_one_le_right (by positivity) hLower
+    have h3 : X ^ 5 ≤ X ^ 5 * (h + 1) := le_mul_of_one_le_right (by positivity) hOneLe63
     have h4 : X * X ^ 4 = X ^ 5 := by ring
     linarith
   have h1 := pow_add_pow_le_pow_two_hundred X (by linarith) (a := 168) (b := 5) (by norm_num) (by norm_num)
@@ -108,21 +108,21 @@ private lemma combined_polynomial_height_le (x degree8 h hg hp : ℝ) (hx : 2 �
 
 private lemma coordinate_height_without_parameter_le (x degree8 h : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ degree8) (hh : 0 ≤ h) :
     (x + 2) ^ 6 * (h + 1) ≤ (x * degree8 + 2) ^ 200 * (h + 1) := by
-  obtain ⟨hxMem, hFourLe11⟩ := mul_add_two_lower_bounds x degree8 hx hd
+  obtain ⟨hXLe11, hFourLe11⟩ := mul_add_two_lower_bounds x degree8 hx hd
   refine mul_le_mul_of_nonneg_right ?_ (by linarith)
-  exact (pow_le_pow_left₀ (by linarith) hxMem 6).trans (pow_le_pow_right₀ (by linarith) (by norm_num))
+  exact (pow_le_pow_left₀ (by linarith) hXLe11 6).trans (pow_le_pow_right₀ (by linarith) (by norm_num))
 
 private lemma coordinate_height_with_parameter_le (x degree8 h t : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ degree8) (hh : 0 ≤ h) (hTNonneg3 : 0 ≤ t)
     (ht : t ≤ (x * degree8 + 2) ^ 14 * (h + 1) + 1) :
     (x + 2) ^ 6 * (h + 1 + t) ≤ (x * degree8 + 2) ^ 200 * (h + 1) := by
-  obtain ⟨hxMem, hFourLe11⟩ := mul_add_two_lower_bounds x degree8 hx hd
-  generalize x * degree8 + 2 = X at hxMem hFourLe11 ht ⊢
+  obtain ⟨hXLe11, hFourLe11⟩ := mul_add_two_lower_bounds x degree8 hx hd
+  generalize x * degree8 + 2 = X at hXLe11 hFourLe11 ht ⊢
   have hΛ := pow_fourteen_mul_add_one_le X h (by linarith) hh
-  have hLower : h + 1 ≤ X ^ 15 * (h + 1) := le_mul_of_one_le_left (by linarith) (one_le_pow₀ (by linarith))
+  have hOneLe63 : h + 1 ≤ X ^ 15 * (h + 1) := le_mul_of_one_le_left (by linarith) (one_le_pow₀ (by linarith))
   have hTwoMul : 2 * (X ^ 15 * (h + 1)) ≤ X * (X ^ 15 * (h + 1)) := by gcongr; linarith
   have e : X * (X ^ 15 * (h + 1)) = X ^ 16 * (h + 1) := by ring
   have hs : h + 1 + t ≤ X ^ 16 * (h + 1) := by linarith
-  have hPowSix : (x + 2) ^ 6 ≤ X ^ 6 := pow_le_pow_left₀ (by linarith) hxMem 6
+  have hPowSix : (x + 2) ^ 6 ≤ X ^ 6 := pow_le_pow_left₀ (by linarith) hXLe11 6
   have h1 := mul_le_mul hPowSix hs (by positivity) (by positivity)
   have e2 : X ^ 6 * (X ^ 16 * (h + 1)) = X ^ 22 * (h + 1) := by ring
   have h2 : X ^ 22 * (h + 1) ≤ X ^ 200 * (h + 1) :=
@@ -149,14 +149,14 @@ theorem polynomial_data_from_model_bounds : HomogeneousPlaneModelReduction := by
     exact h0
   have hDeltaDeg : M.Δ.natDegree ≤ 2 * δ ^ 3 := by
     simpa using (M.sized.2.2.1.2 0).1
-  have hCardS : S.card ≤ 2 * δ ^ 3 :=
+  have hCardLe : S.card ≤ 2 * δ ^ 3 :=
     (Multiset.toFinset_card_le _).trans ((card_roots' mappedDelta).trans ((natDegree_map_le (f := f)).trans hDeltaDeg))
   obtain ⟨combo, l, hl, hnorm⟩ := hIndep Ω C g _ S hg2 hGenusAux hHomogeneous hValueProperty hRamifiedMem
   have hDegLeDelta : C.coveringDegree ≤ δ := hgen.2.2 ▸ M.degree
   have hδ2 : 2 ≤ δ := combo.trans hDegLeDelta
   have hl' : l ≤ 2 * δ ^ 4 := by
     calc l ≤ S.card * C.coveringDegree := hl
-      _ ≤ 2 * δ ^ 3 * δ := Nat.mul_le_mul hCardS hDegLeDelta
+      _ ≤ 2 * δ ^ 3 * δ := Nat.mul_le_mul hCardLe hDegLeDelta
       _ = 2 * δ ^ 4 := by ring
   have hnm : 2 * δ ^ 5 + 1 ≤ 14 * δ ^ 8 := by
     have h1 : δ ^ 5 ≤ δ ^ 8 := Nat.pow_le_pow_right (by omega) (by norm_num)

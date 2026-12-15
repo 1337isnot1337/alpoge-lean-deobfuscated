@@ -62,8 +62,8 @@ theorem polyRepresentable_id : polyRepresentable c id 1 := by
 
 theorem polyRepresentable.sub2 {α β : V → V} {D D' : ℕ} (hα : polyRepresentable c α D) (hβ : polyRepresentable c β D') :
     polyRepresentable c (fun v => α v - β v) ((lawDegree law + 2) * max D D') := by
-  obtain ⟨N, g, hg, hSign5, hgs⟩ := hα
-  obtain ⟨N', h, hh, hFunAux, hNormAux2⟩ := hβ
+  obtain ⟨N, g, hg, hgProp, hgs⟩ := hα
+  obtain ⟨N', h, hh, hhProp, hhSpec⟩ := hβ
   have heval : ∀ (a : Fin N) (b : Fin N') (x : Fin (r + 1) → κ) (p : MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) κ),
       eval x (bind₁ (Sum.elim (g a) (h b)) p) =
         eval (Sum.elim (fun l => eval x (g a l)) fun l => eval x (h b l)) p := by
@@ -76,7 +76,7 @@ theorem polyRepresentable.sub2 {α β : V → V} {D D' : ℕ} (hα : polyReprese
     (fun k l => g k.2.1 k.2.2.2.1 * h k.2.2.1 k.2.2.2.2 * bind₁ (Sum.elim (g k.2.1) (h k.2.2.1)) (law k.1 l))
     (fun k l => ?_) (fun {v x} hx => ?_) (fun {v x} hx k hk => ?_)
   · obtain ⟨j, a, b, i, i'⟩ := k
-    have hDistEq : (law j l).totalDegree ≤ lawDegree law :=
+    have hDegLe : (law j l).totalDegree ≤ lawDegree law :=
       Finset.le_sup (f := fun p : Fin n × Fin (r + 1) => (law p.1 p.2).totalDegree) (Finset.mem_univ (j, l))
     have hsub := total_degree_bind_le_mul2 (Sum.elim (g a) (h b)) (law j l) (D := max D D') (by
       rintro (s | s)
@@ -86,13 +86,13 @@ theorem polyRepresentable.sub2 {α β : V → V} {D D' : ℕ} (hα : polyReprese
     refine (Nat.add_le_add (totalDegree_mul _ _) hsub).trans ?_
     have h1 := hg a i
     have h2 := hh b i'
-    have h3 := Nat.mul_le_mul_right (max D D') hDistEq
+    have h3 := Nat.mul_le_mul_right (max D D') hDegLe
     nlinarith [le_max_left D D', le_max_right D D']
-  · obtain ⟨a, ha⟩ := hSign5 hx
-    obtain ⟨b, hb⟩ := hFunAux hx
+  · obtain ⟨a, ha⟩ := hgProp hx
+    obtain ⟨b, hb⟩ := hhProp hx
     obtain ⟨i, hi⟩ := Function.ne_iff.mp ha
     obtain ⟨i', hi'⟩ := Function.ne_iff.mp hb
-    obtain ⟨j, l, hl⟩ := c.complete (hgs hx a ha) (hNormAux2 hx b hb)
+    obtain ⟨j, l, hl⟩ := c.complete (hgs hx a ha) (hhSpec hx b hb)
     refine ⟨(j, a, b, i, i'), Function.ne_iff.mpr ⟨l, ?_⟩⟩
     simp only [eval_mul, heval, Pi.zero_apply]
     exact mul_ne_zero (mul_ne_zero hi hi') hl
@@ -105,11 +105,11 @@ theorem polyRepresentable.sub2 {α β : V → V} {D D' : ℕ} (hα : polyReprese
       have h1 := congrFun h0 l
       simp only [L, Pi.zero_apply] at h1
       simp [h1])
-    have hXStep : (fun l => eval x (g a l)) ≠ 0 := Function.ne_iff.mpr ⟨i, hA⟩
-    have hBAux2 : (fun l => eval x (h b l)) ≠ 0 := Function.ne_iff.mpr ⟨i', hB⟩
+    have hgEvalNe : (fun l => eval x (g a l)) ≠ 0 := Function.ne_iff.mpr ⟨i, hA⟩
+    have hhEvalNe : (fun l => eval x (h b l)) ≠ 0 := Function.ne_iff.mpr ⟨i', hB⟩
     obtain ⟨l, hl⟩ := Function.ne_iff.mp hL
-    have hdiff := c.sound (hgs hx a hXStep) (hNormAux2 hx b hBAux2) j l hl
-    refine (c.hasCoords_iff_importedCoordinates hdiff).mpr ⟨eval x (g a i) * eval x (h b i'), mul_ne_zero hA hB, ?_⟩
+    have hdiff := c.sound (hgs hx a hgEvalNe) (hhSpec hx b hhEvalNe) j l hl
+    refine (c.unique10 hdiff).mpr ⟨eval x (g a i) * eval x (h b i'), mul_ne_zero hA hB, ?_⟩
     funext l
     simp [L]
 
@@ -151,29 +151,29 @@ private theorem degree_bound_nsmul_of_lt_pow_two {P : V → V} {d : ℕ} (hP : p
   | succ t ih =>
     intro m hm
     set A := E ^ (4 * t + 1) * d with hA
-    have hdBound : d ≤ A := Nat.le_mul_of_pos_left d (by positivity)
-    have hEA : E * d ≤ A :=
+    have hdLeA : d ≤ A := Nat.le_mul_of_pos_left d (by positivity)
+    have hEdLe : E * d ≤ A :=
       Nat.mul_le_mul_right d (by simpa using Nat.pow_le_pow_right hEPos13 (show 1 ≤ 4 * t + 1 by omega))
-    have hAE : A ≤ E * A := Nat.le_mul_of_pos_left A hEPos13
+    have hALe : A ≤ E * A := Nat.le_mul_of_pos_left A hEPos13
     have hPowSplit11 : E ^ (4 * (t + 1) + 1) * d = E ^ 4 * A := by
       rw [hA, show 4 * (t + 1) + 1 = 4 + (4 * t + 1) by ring, pow_add, mul_assoc]
     obtain ⟨k, hm'⟩ := Nat.even_or_odd' m
     have hk : k < 2 ^ t := by rcases hm' with rfl | rfl <;> (rw [pow_succ] at hm; omega)
     have hK := ih k hk
-    have hDataZ := hP.zero12.mono hEA
+    have hDataZ := hP.zero12.mono hEdLe
     have hneg : polyRepresentable c (fun v => -(k • P v)) (E * A) := by simpa using hDataZ.sub3 hK
     have heven : polyRepresentable c (fun v => (2 * k) • P v) (E * (E * A)) := by
-      have h := (hK.mono hAE).sub3 hneg
+      have h := (hK.mono hALe).sub3 hneg
       have hf : (fun v => (2 * k) • P v) = fun v => k • P v - -(k • P v) := by
         funext v; rw [sub_neg_eq_add, two_mul, add_nsmul]
       rw [hf]; exact h
-    have hTwentyFour : E * (E * A) ≤ E ^ 4 * A := by
+    have hE2Le : E * (E * A) ≤ E ^ 4 * A := by
       calc E * (E * A) = E ^ 2 * A := by ring
         _ ≤ E ^ 4 * A := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hEPos13 (by norm_num))
     rcases hm' with rfl | rfl
-    · rw [hPowSplit11]; exact heven.mono hTwentyFour
-    · have hNegBound2 : polyRepresentable c (fun v => -P v) (E * A) := by simpa using hDataZ.sub3 (hP.mono hdBound)
-      have h := heven.sub3 (hNegBound2.mono (Nat.le_mul_of_pos_left _ hEPos13))
+    · rw [hPowSplit11]; exact heven.mono hE2Le
+    · have hNegBound : polyRepresentable c (fun v => -P v) (E * A) := by simpa using hDataZ.sub3 (hP.mono hdLeA)
+      have h := heven.sub3 (hNegBound.mono (Nat.le_mul_of_pos_left _ hEPos13))
       have hf : (fun v => (2 * k + 1) • P v) = fun v => (2 * k) • P v - -P v := by
         funext v; rw [sub_neg_eq_add, add_nsmul, one_nsmul]
       rw [hf, hPowSplit11]
@@ -220,10 +220,10 @@ private theorem polyRepresentable_sum_range {f : ℕ → V → V} {D : ℕ} :
       simpa using hDataZ.sub3 ((hf (n + 1) le_rfl).mono (Nat.le_mul_of_pos_left D hEPos13))
     have hB1 : E ^ (3 * n) * D ≤ E ^ (3 * n + 2) * D :=
       Nat.mul_le_mul_right D (Nat.pow_le_pow_right hEPos13 (by omega))
-    have hTwoLe : E * (E * D) ≤ E ^ (3 * n + 2) * D := by
+    have hE2DLe : E * (E * D) ≤ E ^ (3 * n + 2) * D := by
       calc E * (E * D) = E ^ 2 * D := by ring
         _ ≤ E ^ (3 * n + 2) * D := Nat.mul_le_mul_right D (Nat.pow_le_pow_right hEPos13 (by omega))
-    have h := (hS.mono hB1).sub3 (hneg.mono hTwoLe)
+    have h := (hS.mono hB1).sub3 (hneg.mono hE2DLe)
     have hf' : (fun v => ∑ i ∈ Finset.range (n + 1 + 1), f i v) =
         fun v => ∑ i ∈ Finset.range (n + 1), f i v - -f (n + 1) v := by
       funext v; rw [Finset.sum_range_succ, sub_neg_eq_add]
@@ -239,17 +239,17 @@ theorem polyRepresentable_aeval_endo {q : ℕ} (π : Module.End ℤ V)
       (∀ i, |φ.coeff i| < 2 ^ s) → polyRepresentable c ⇑(Polynomial.aeval π φ) (C * M ^ s) := by
   have hQ : 0 < max q 1 := by omega
   refine ⟨(lawDegree law + 2) ^ 4, by positivity, fun K => ⟨(lawDegree law + 2) ^ (3 * K + 2) * max q 1 ^ K,
-    by positivity, fun s φ hK hCoeffBound => ?_⟩⟩
-  have hPointwise : ∀ i ≤ K, polyRepresentable c (fun v => φ.coeff i • (π ^ i) v)
+    by positivity, fun s φ hK hPhiProp => ?_⟩⟩
+  have hCoeffRep : ∀ i ≤ K, polyRepresentable c (fun v => φ.coeff i • (π ^ i) v)
       ((lawDegree law + 2) ^ (4 * s + 2) * max q 1 ^ K) := fun i hi =>
     polyRepresentable_zsmul ((polyRepresentable_pow c π hπ i).mono
-      ((Nat.pow_le_pow_left (le_max_left q 1) i).trans (Nat.pow_le_pow_right hQ hi))) (hCoeffBound i)
-  have hsum := polyRepresentable_sum_range (f := fun i v => φ.coeff i • (π ^ i) v) K hPointwise
-  have hFun : ⇑(Polynomial.aeval π φ) = fun v => ∑ i ∈ Finset.range (K + 1), φ.coeff i • (π ^ i) v := by
+      ((Nat.pow_le_pow_left (le_max_left q 1) i).trans (Nat.pow_le_pow_right hQ hi))) (hPhiProp i)
+  have hsum := polyRepresentable_sum_range (f := fun i v => φ.coeff i • (π ^ i) v) K hCoeffRep
+  have hAevalEq : ⇑(Polynomial.aeval π φ) = fun v => ∑ i ∈ Finset.range (K + 1), φ.coeff i • (π ^ i) v := by
     funext v
     rw [Polynomial.aeval_eq_sum_range' (Nat.lt_succ_of_le hK)]
     simp only [LinearMap.sum_apply, LinearMap.smul_apply]
-  rw [hFun]
+  rw [hAevalEq]
   refine hsum.mono (le_of_eq ?_)
   generalize lawDegree law + 2 = E
   rw [← pow_mul]

@@ -47,14 +47,14 @@ theorem is_fraction_ring_polynomial_adjoin (hx : Transcendental F x) : IsFractio
     (faithfulSMul_iff_algebraMap_injective _ _).mpr (injective_algebra_map_polynomial_adjoin F O x hx)
   refine IsFractionRing.of_field _ _ fun w => ?_
   obtain ⟨r, s, hrs⟩ := (mem_adjoin_simple_iff (F := F) (α := x) (w : K)).mp w.2
-  obtain ⟨b1, hb1, h1⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors O) r
-  obtain ⟨b2, hb2, h2⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors O) s
-  refine ⟨C b2 * IsLocalization.integerNormalization (nonZeroDivisors O) r,
-    C b1 * IsLocalization.integerNormalization (nonZeroDivisors O) s, ?_⟩
+  obtain ⟨denomR, hb1, h1⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors O) r
+  obtain ⟨denomS, hb2, h2⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors O) s
+  refine ⟨C denomS * IsLocalization.integerNormalization (nonZeroDivisors O) r,
+    C denomR * IsLocalization.integerNormalization (nonZeroDivisors O) s, ?_⟩
   apply Subtype.val_injective
   have e : ∀ t : O[X], aeval x t = aeval x (t.map (algebraMap O F)) :=
     fun t => (aeval_map_algebraMap F x t).symm
-  have hNonzero : ∀ b ∈ nonZeroDivisors O, algebraMap F K (algebraMap O F b) ≠ 0 := by
+  have hDenomNeZero : ∀ b ∈ nonZeroDivisors O, algebraMap F K (algebraMap O F b) ≠ 0 := by
     intro b hb
     rw [map_ne_zero_iff _ (algebraMap F K).injective,
       map_ne_zero_iff _ (IsFractionRing.injective O F)]
@@ -63,12 +63,12 @@ theorem is_fraction_ring_polynomial_adjoin (hx : Transcendental F x) : IsFractio
   simp only [map_mul, aeval_C]
   rw [e (IsLocalization.integerNormalization _ r), e (IsLocalization.integerNormalization _ s),
     h1, h2, hrs]
-  rw [← algebraMap_smul F b1 r, ← algebraMap_smul F b2 s, map_smul, map_smul,
+  rw [← algebraMap_smul F denomR r, ← algebraMap_smul F denomS s, map_smul, map_smul,
     Algebra.smul_def, Algebra.smul_def]
   simp only [IsScalarTower.algebraMap_apply O F K]
   rw [show ∀ u v A B : K, u * (v * A) / (v * (u * B)) = (u * v) * A / ((u * v) * B) by
     intros; ring_nf]
-  rw [mul_div_mul_left _ _ (mul_ne_zero (hNonzero b2 hb2) (hNonzero b1 hb1))]
+  rw [mul_div_mul_left _ _ (mul_ne_zero (hDenomNeZero denomS hb2) (hDenomNeZero denomR hb1))]
 theorem curve_coordinates_integral_over_x {z : K} (hz : z ∈ integralClosureAdjoin O x) : letI := polynomialAlgebraViaAdjoin F O x; IsIntegral O[X] z := by
   letI := polynomialAlgebraViaAdjoin F O x
   have hz' : IsIntegral (Algebra.adjoin O {x}) z := hz
@@ -106,14 +106,14 @@ theorem conj (hx : Transcendental F x) {y z : K} (hyL : y ∉ F⟮x⟯)
       with hgDef
     have hgm : g.Monic := by rw [hgDef]; monicity!
     have hgd : g.natDegree = 2 := by rw [hgDef]; compute_degree!
-    have hzSpec3 : aeval z g = 0 := by
+    have hgEval : aeval z g = 0 := by
       rw [hgDef]
       have two : ((2 : F⟮x⟯) : K) = 2 := map_ofNat (algebraMap F⟮x⟯ K) 2
       simp only [map_add, map_sub, map_mul, map_pow, aeval_X, aeval_C,
         IntermediateField.algebraMap_apply, two]
       rw [hzEq2]
       linear_combination (q : K) ^ 2 * hc
-    have hzi : IsIntegral F⟮x⟯ z := ⟨g, hgm, by simpa [aeval_def] using hzSpec3⟩
+    have hzi : IsIntegral F⟮x⟯ z := ⟨g, hgm, by simpa [aeval_def] using hgEval⟩
     have hnot : z ∉ (algebraMap F⟮x⟯ K).range := by
       rintro ⟨w, hw⟩
       apply hyL
@@ -126,18 +126,18 @@ theorem conj (hx : Transcendental F x) {y z : K} (hyL : y ∉ F⟮x⟯)
         ring
       rw [hy]
       exact SetLike.coe_mem _
-    have hdeg : 2 ≤ (minpoly F⟮x⟯ z).natDegree := by
+    have hMinpolyDegGe : 2 ≤ (minpoly F⟮x⟯ z).natDegree := by
       have h1 := minpoly.natDegree_pos hzi
-      have hFirst : (minpoly F⟮x⟯ z).natDegree ≠ 1 :=
+      have hDegNeOne : (minpoly F⟮x⟯ z).natDegree ≠ 1 :=
         fun h => hnot (minpoly.natDegree_eq_one_iff.mp h)
       omega
-    have hMin2 : g = minpoly F⟮x⟯ z :=
-      eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hzi) hgm (minpoly.dvd _ _ hzSpec3)
-        (by rw [hgd]; exact hdeg)
-    have hMapEq12 := minpoly.isIntegrallyClosed_eq_field_fractions' F⟮x⟯ hz
-    rw [← hMin2] at hMapEq12
-    have c1 := congrArg (fun f => f.coeff 1) hMapEq12
-    have c0 := congrArg (fun f => f.coeff 0) hMapEq12
+    have hgMinpoly : g = minpoly F⟮x⟯ z :=
+      eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hzi) hgm (minpoly.dvd _ _ hgEval)
+        (by rw [hgd]; exact hMinpolyDegGe)
+    have hMinpolyEq := minpoly.isIntegrallyClosed_eq_field_fractions' F⟮x⟯ hz
+    rw [← hgMinpoly] at hMinpolyEq
+    have c1 := congrArg (fun f => f.coeff 1) hMinpolyEq
+    have c0 := congrArg (fun f => f.coeff 0) hMinpolyEq
     simp only [hgDef, coeff_map, coeff_add, coeff_sub, coeff_C_mul, coeff_X_pow, coeff_X,
       coeff_C] at c1 c0
     norm_num at c1 c0
@@ -157,19 +157,19 @@ theorem nodal_closure_of_squarefree_discriminant (hIndexJ : WeightedCopyFamily.J
   classical
   letI := polyAlgebraOnAdjoin F O x
   haveI := is_fraction_ring_polynomial_adjoin F O x hx
-  obtain ⟨v, hWitness⟩ : ∃ v, y = 2 * v + aeval x h := ⟨(y - aeval x h) / 2, by ring⟩
+  obtain ⟨v, hyEq⟩ : ∃ v, y = 2 * v + aeval x h := ⟨(y - aeval x h) / 2, by ring⟩
   have e : v ^ 2 + aeval x h * v = aeval x f := by
-    rw [hWitness, map_add, map_mul, map_pow, map_ofNat] at hy
+    rw [hyEq, map_add, map_mul, map_pow, map_ofNat] at hy
     linear_combination hy / 4
   have hc : y ^ 2 = ((algebraMap O[X] F⟮x⟯ (h ^ 2 + 4 * f) : F⟮x⟯) : K) := by rw [coe_algebraMap_adjoin_eq_aeval, hy]
   have rep : ∀ z ∈ integralClosureAdjoin O x, ∃ p q : O[X], z = aeval x p + aeval x q * v := fun z hz => by
     obtain ⟨p, q, hpq⟩ := hyperelliptic_integral_closure.exists_eq_add_mul_of_sq_mem_adjoin x hxy _ hc z
     obtain ⟨⟨P, hP⟩, N, hN⟩ := conj F O x hx hyL _ p q hc (curve_coordinates_integral_over_x F O x hz) hpq
-    have hSqrtNonneg : (2 * q) ^ 2 * algebraMap O[X] F⟮x⟯ (h ^ 2 + 4 * f) = algebraMap O[X] F⟮x⟯ (P ^ 2 - 4 * N) := by
+    have hDiscrEq : (2 * q) ^ 2 * algebraMap O[X] F⟮x⟯ (h ^ 2 + 4 * f) = algebraMap O[X] F⟮x⟯ (P ^ 2 - 4 * N) := by
       rw [map_sub, map_pow _ P, map_mul _ _ N, map_ofNat, hP, hN]; ring
-    obtain ⟨Q, hQ⟩ := exists_lift_of_sq_mul_squarefree hsq hSqrtNonneg
-    rw [← hQ, ← map_pow, ← map_mul] at hSqrtNonneg
-    have h3 := injective_algebra_map_polynomial_adjoin F O x hx hSqrtNonneg
+    obtain ⟨Q, hQ⟩ := exists_lift_of_sq_mul_squarefree hsq hDiscrEq
+    rw [← hQ, ← map_pow, ← map_mul] at hDiscrEq
+    have h3 := injective_algebra_map_polynomial_adjoin F O x hx hDiscrEq
     obtain ⟨S, hS⟩ := h2.dvd_of_dvd_pow (a := P + Q * h) (n := 2)
       ⟨P ^ 2 - 2 * N + P * Q * h - 2 * Q ^ 2 * f, by linear_combination h3⟩
     refine ⟨S, Q, ?_⟩
@@ -178,18 +178,18 @@ theorem nodal_closure_of_squarefree_discriminant (hIndexJ : WeightedCopyFamily.J
     have hQ' : aeval x Q = 2 * q := by rw [← coe_algebraMap_adjoin_eq_aeval F, hQ, IntermediateField.coe_mul, two]
     have hS' := congrArg (aeval x) hS
     rw [map_add, map_mul, map_mul, map_ofNat, hP', hQ'] at hS'
-    rw [hpq, hWitness, hQ']
+    rw [hpq, hyEq, hQ']
     linear_combination hS' / 2
-  have hBounds2 : ∀ r : O[X], aeval x r ∈ Algebra.adjoin O {x} := fun r => aeval_mem_adjoin_singleton O x
-  have hMax2 : x ∈ integralClosureAdjoin O x :=
+  have hAevalMem : ∀ r : O[X], aeval x r ∈ Algebra.adjoin O {x} := fun r => aeval_mem_adjoin_singleton O x
+  have hxMem : x ∈ integralClosureAdjoin O x :=
     isIntegral_algebraMap (x := (⟨x, Algebra.subset_adjoin rfl⟩ : Algebra.adjoin O {x}))
   have mv : v ∈ integralClosureAdjoin O x := by
     show IsIntegral (Algebra.adjoin O {x}) v
-    refine ⟨X ^ 2 + C ⟨_, hBounds2 h⟩ * X - C ⟨_, hBounds2 f⟩, by monicity!, ?_⟩
+    refine ⟨X ^ 2 + C ⟨_, hAevalMem h⟩ * X - C ⟨_, hAevalMem f⟩, by monicity!, ?_⟩
     simp [e]
-  have co : ∀ p : O[X], ((aeval (⟨x, hMax2⟩ : integralClosureAdjoin O x) p : integralClosureAdjoin O x) : K) = aeval x p := fun p =>
+  have co : ∀ p : O[X], ((aeval (⟨x, hxMem⟩ : integralClosureAdjoin O x) p : integralClosureAdjoin O x) : K) = aeval x p := fun p =>
     aeval_subalgebra_coe p _ _
-  have H : IsBoundedPlanePresentation h f (⟨x, hMax2⟩ : integralClosureAdjoin O x) ⟨v, mv⟩ := by
+  have H : IsBoundedPlanePresentation h f (⟨x, hxMem⟩ : integralClosureAdjoin O x) ⟨v, mv⟩ := by
     refine ⟨fun b => ?_, fun {p q} h0 => ?_, Subtype.ext (by simpa [co] using e)⟩
     · obtain ⟨p, q, h⟩ := rep b b.2
       exact ⟨p, q, Subtype.ext (by simpa [co] using h)⟩
@@ -204,16 +204,16 @@ theorem nodal_closure_of_squarefree_discriminant (hIndexJ : WeightedCopyFamily.J
           field_simp
           linear_combination h0
         refine hyL ?_
-        rw [hWitness, this, two_mul]
+        rw [hyEq, this, two_mul]
         have := div_mem (neg_mem (mem p)) (mem q)
         exact add_mem (add_mem this this) (mem h)
       exact ⟨inj p (by simpa using h0), rfl⟩
   obtain ⟨δ, d, hD, hN⟩ := H.exists_dualising_nodal_derivation2 hIndexJ hH
-  refine ⟨⟨⟨{1, ⟨v, mv⟩}, Submodule.eq_top_iff'.2 fun z => ?_⟩⟩, fun k _ _ => H.is_reduced_fibre_of_monic_discriminant hm k, δ, hMax2, ?_, hD, hN⟩
+  refine ⟨⟨⟨{1, ⟨v, mv⟩}, Submodule.eq_top_iff'.2 fun z => ?_⟩⟩, fun k _ _ => H.is_reduced_fibre_of_monic_discriminant hm k, δ, hxMem, ?_, hD, hN⟩
   · obtain ⟨p, q, hz⟩ := rep z z.2
     rw [Finset.coe_insert, Finset.coe_singleton, Submodule.mem_span_pair]
-    exact ⟨⟨_, hBounds2 p⟩, ⟨_, hBounds2 q⟩, Subtype.ext (by simp [Algebra.smul_def, hz])⟩
-  · rw [d, hWitness, ← co h, two_mul, two_mul]
+    exact ⟨⟨_, hAevalMem p⟩, ⟨_, hAevalMem q⟩, Subtype.ext (by simp [Algebra.smul_def, hz])⟩
+  · rw [d, hyEq, ← co h, two_mul, two_mul]
     rfl
 
 end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.Surfaces

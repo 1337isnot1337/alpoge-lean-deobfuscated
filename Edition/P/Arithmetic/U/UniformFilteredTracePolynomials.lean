@@ -66,14 +66,14 @@ theorem ScaledChartTables.Valid2.exists_uniform_filtered_trace_poly [Finite φ] 
   refine ⟨1 + (B₁ + B₂), fun p _ f η hη β => ?_⟩
   have hDataZ : (t.table f η).constraintCoeffs ⊆ t.selectiveStack c b f := fun a ha =>
     Set.mem_insert_of_mem _ (Set.mem_biUnion hη ha)
-  have hSmooth := ht f η hη
+  have hTApplied := ht f η hη
   have hn := s.lineDegree_le_iterate η
-  obtain ⟨Q, hQ, hIdealEq2⟩ := exists_filtered_monomial_trace ((wittEvaluationFiltration p (t.selectiveStack c b f)).Estimates6 1) hn.le
+  obtain ⟨Q, hQ, hQSpec⟩ := exists_filtered_monomial_trace ((wittEvaluationFiltration p (t.selectiveStack c b f)).Estimates6 1) hn.le
     (χ := fun c => ((t.table f η).χ c).map (mapRingHom (residueEvaluation p)))
     (τ := fun γ => ((t.table f η).τ γ).map (residueEvaluation p))
     (c₀ := ((1 + (B₁ + B₂) : ℕ) : ℤ)) (c₁ := ((1 + (B₁ + B₂) : ℕ) : ℤ)) (by positivity)
-    (fun c => by rw [coeff_map, (hSmooth.monic c).1, map_one])
-    (fun c => natDegree_map_le.trans (hSmooth.monic c).2)
+    (fun c => by rw [coeff_map, (hTApplied.monic c).1, map_one])
+    (fun c => natDegree_map_le.trans (hTApplied.monic c).2)
     (fun c i hi => by
       rw [coeff_map, coe_mapRingHom]
       exact map_mem_filtered_polynomials (hB₁ ⟨(f, η, c, ⟨i, hi.trans hn⟩), rfl⟩) (by push_cast; omega)
@@ -83,14 +83,14 @@ theorem ScaledChartTables.Valid2.exists_uniform_filtered_trace_poly [Finite φ] 
   have hQ' : Q ∈ ((wittEvaluationFiltration p (t.selectiveStack c b f)).Estimates6 1).F ((1 + (B₁ + B₂)) * (∑ i, β i + 1) : ℕ) 0 :=
     ((wittEvaluationFiltration p (t.selectiveStack c b f)).Estimates6 1).mono (le_of_eq (by push_cast; ring)) le_rfl hQ
   refine ⟨Q, mem_weighted_polynomials_of_filtered hQ', fun x C => ?_⟩
-  have hRealization : (Pi.evalRingHom (fun _ => PrimeCoordinates.PrimeFieldClosure p) x).comp (residueEvaluation p) = x.residueMap8 :=
+  have hEvalComp : (Pi.evalRingHom (fun _ => PrimeCoordinates.PrimeFieldClosure p) x).comp (residueEvaluation p) = x.residueMap8 :=
     RingHom.ext fun _ => rfl
   have hb' : (b.filtrationRingMap x.residueMap8).Valid2 := ChartBranchData.Valid2.map (f := x.residueMap8) hb
   have hh := ChartBranchData.Valid2.grade_exposed_of_table_compatible (C := C) hb' (ht.map hb x.residueMap8 f η hη)
-  refine hIdealEq2 _ _ (Pi.evalRingHom _ x) _ _ (fun c' => ?_) (fun γ => ?_)
-  · rw [Polynomial.map_map, mapRingHom_comp, hRealization]
+  refine hQSpec _ _ (Pi.evalRingHom _ x) _ _ (fun c' => ?_) (fun γ => ?_)
+  · rw [Polynomial.map_map, mapRingHom_comp, hEvalComp]
     exact hh.eqn c'
-  · rw [Polynomial.map_map, hRealization]
+  · rw [Polynomial.map_map, hEvalComp]
     exact hh.trace γ
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

@@ -55,11 +55,11 @@ theorem exists_strict_preserving_rel {E Ω : Type} [Field E] [Field Ω] [Algebra
     by_cases hst : s ∈ t
     · exact hNotAlg4 (isAlgebraic_algebraMap (⟨z s, Algebra.subset_adjoin ⟨Sum.inr s, Or.inr ⟨s, hst, rfl⟩, rfl⟩⟩ :
         Algebra.adjoin E (F '' S t)))
-    · have hInsert := hti.insert (i := Sum.inr s) hNotAlg4
-      have hInvLe : insert (Sum.inr s) (S t) = S (insert s t) := by
+    · have hIndepIns := hti.insert (i := Sum.inr s) hNotAlg4
+      have hInsertEq : insert (Sum.inr s) (S t) = S (insert s t) := by
         ext w; rcases w with a | u <;> simp [S]
-      rw [hInvLe] at hInsert
-      have := hmax (insert s t) (Finset.mem_filter.2 ⟨Finset.mem_powerset.2 (Finset.insert_subset hs htT), hInsert⟩)
+      rw [hInsertEq] at hIndepIns
+      have := hmax (insert s t) (Finset.mem_filter.2 ⟨Finset.mem_powerset.2 (Finset.insert_subset hs htT), hIndepIns⟩)
       rw [Finset.card_insert_of_notMem hst] at this
       omega
   have hind : AlgebraicIndependent E (Sum.elim x fun s : t => z s) := by
@@ -78,7 +78,7 @@ theorem exists_strict_preserving_rel {E Ω : Type} [Field E] [Field Ω] [Algebra
     have := hti.comp f hf
     convert this using 1
     funext i; rcases i with a | s <;> rfl
-  have hOver : ∀ a : Ω, IsAlgebraic (IntermediateField.adjoin E (Set.range x ∪ z '' ↑T₀)) a →
+  have hAlgAdjoin : ∀ a : Ω, IsAlgebraic (IntermediateField.adjoin E (Set.range x ∪ z '' ↑T₀)) a →
       IsAlgebraic (IntermediateField.adjoin E (Set.range (Sum.elim x fun s : t => z s))) a := by
     intro a ha
     refine isAlgebraic_adjoin_trans _ _ (fun w hw => ?_) ha
@@ -86,13 +86,13 @@ theorem exists_strict_preserving_rel {E Ω : Type} [Field E] [Field Ω] [Algebra
     · exact isAlgebraic_adjoin_of_mem ⟨Sum.inl b, rfl⟩
     · rw [IntermediateField.isAlgebraic_adjoin_iff, ← himage]
       exact halg s hs
-  refine ⟨t, htT, hind, hOver, ?_⟩
+  refine ⟨t, htT, hind, hAlgAdjoin, ?_⟩
   let M := AlgebraicIndependent.matroid E Ω
   have hI : M.Indep (Set.range y) := AlgebraicIndependent.matroid_indep_iff.2 hy.to_subtype_range
   have hsub : Set.range y ⊆ M.closure (Set.range (Sum.elim x fun s : t => z s)) := by
     rintro _ ⟨c, rfl⟩
     rw [AlgebraicIndependent.matroid_closure_eq]
-    exact (Subalgebra.mem_algebraicClosure _ _).2 (IntermediateField.isAlgebraic_adjoin_iff.1 (hOver _ (hyz c)))
+    exact (Subalgebra.mem_algebraicClosure _ _).2 (IntermediateField.isAlgebraic_adjoin_iff.1 (hAlgAdjoin _ (hyz c)))
   have h1 := hI.encard_le_eRk_of_subset hsub
   rw [Matroid.eRk_closure_eq] at h1
   have h2 := h1.trans (M.eRk_le_encard _)

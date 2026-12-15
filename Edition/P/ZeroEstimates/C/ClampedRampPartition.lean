@@ -13,7 +13,7 @@ open scoped BigOperators
 noncomputable section
 namespace ZeroEstimates
 
-def leftLeaf (A α : ℕ) (x : ℝ) : ℝ := min 1 (max (A * x - α) 0)
+def clippedAffineRamp (A α : ℕ) (x : ℝ) : ℝ := min 1 (max (A * x - α) 0)
 
 private theorem sum_clamp_eq_card (n : ℕ) (y : ℝ) (hy : (n : ℝ) ≤ y) :
     ∑ α ∈ Finset.range n, min 1 (max (y - α) 0) = n := by
@@ -48,14 +48,14 @@ private theorem sum_clamp_eq_self (n : ℕ) : ∀ y : ℝ, 0 ≤ y → y ≤ n �
       split_ifs <;> linarith
 
 theorem sum_ramp_eq_mul (A : ℕ) {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) :
-    ∑ α ∈ Finset.range A, leftLeaf A α x = A * x := by
-  unfold leftLeaf
+    ∑ α ∈ Finset.range A, clippedAffineRamp A α x = A * x := by
+  unfold clippedAffineRamp
   exact sum_clamp_eq_self A (A * x) (mul_nonneg (Nat.cast_nonneg A) hx.1)
     (mul_le_of_le_one_right (Nat.cast_nonneg A) hx.2)
 
 theorem ramp_add_reflect_eq_one {A α : ℕ} (hα : α < A) (x : ℝ) :
-    leftLeaf A α x + leftLeaf A (A - 1 - α) (1 - x) = 1 := by
-  unfold leftLeaf
+    clippedAffineRamp A α x + clippedAffineRamp A (A - 1 - α) (1 - x) = 1 := by
+  unfold clippedAffineRamp
   have hle : α + 1 ≤ A := hα
   have hc : ((A - 1 - α : ℕ) : ℝ) = A - 1 - α := by
     rw [show A - 1 - α = A - (α + 1) by omega, Nat.cast_sub hle]
@@ -68,8 +68,8 @@ theorem ramp_add_reflect_eq_one {A α : ℕ} (hα : α < A) (x : ℝ) :
   split_ifs <;> linarith
 
 theorem indicator_le_ramp (A α : ℕ) (x : ℝ) :
-    (if (α : ℝ) + 1 ≤ A * x then (1 : ℝ) else 0) ≤ leftLeaf A α x := by
-  unfold leftLeaf
+    (if (α : ℝ) + 1 ≤ A * x then (1 : ℝ) else 0) ≤ clippedAffineRamp A α x := by
+  unfold clippedAffineRamp
   simp only [min_def, max_def]
   split_ifs <;> linarith
 
@@ -99,9 +99,9 @@ private theorem sum_ramp_sub_indicator_le_one (n : ℕ) (y : ℝ) :
       split_ifs <;> linarith
 
 theorem sum_ramp_sub_indicator_le_ite (A : ℕ) {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) :
-    ∑ α ∈ Finset.range A, (leftLeaf A α x - if (α : ℝ) + 1 ≤ A * x then 1 else 0) ≤
+    ∑ α ∈ Finset.range A, (clippedAffineRamp A α x - if (α : ℝ) + 1 ≤ A * x then 1 else 0) ≤
       if 0 < x ∧ x < 1 then 1 else 0 := by
-  unfold leftLeaf
+  unfold clippedAffineRamp
   by_cases h : 0 < x ∧ x < 1
   · rw [if_pos h]
     exact sum_ramp_sub_indicator_le_one A (A * x)

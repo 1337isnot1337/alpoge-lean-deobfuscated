@@ -12,13 +12,13 @@ open NumberField Height AdmissibleAbsValues Polynomial Module
 
 private lemma log_height_le_of_place_bounds {K : Type*} [Field K] [AdmissibleAbsValues K] {ι ι' : Type*}
     [Fintype ι] [Fintype ι'] {x : ι → K} {y : ι' → K} (hx : x ≠ 0) (hy : y ≠ 0) {C : ℝ} (hC : 0 ≤ C)
-    (hSup4 : ∀ v ∈ archAbsVal (K := K), ⨆ i, v (x i) ≤ C * ⨆ j, v (y j))
+    (hArch2 : ∀ v ∈ archAbsVal (K := K), ⨆ i, v (x i) ≤ C * ⨆ j, v (y j))
     (hnon : ∀ v ∈ nonarchAbsVal (K := K), ⨆ i, v (x i) ≤ ⨆ j, v (y j)) :
     mulHeight x ≤ C ^ totalWeight K * mulHeight y := by
   rw [mulHeight_eq hx, mulHeight_eq hy]
   calc _ ≤ (archAbsVal.map fun v ↦ C * ⨆ j, v (y j)).prod * ∏ᶠ v : nonarchAbsVal, ⨆ j, v.val (y j) :=
         mul_le_mul
-          (Multiset.prod_map_le_prod_map₀ _ _ (fun v _ ↦ Real.iSup_nonneg_of_nonnegHomClass v _) hSup4)
+          (Multiset.prod_map_le_prod_map₀ _ _ (fun v _ ↦ Real.iSup_nonneg_of_nonnegHomClass v _) hArch2)
           (finprod_le_finprod₀ (by fun_prop) (fun v ↦ Real.iSup_nonneg_of_nonnegHomClass v.val _)
             (by fun_prop) fun v ↦ hnon v.val v.prop)
           (finprod_nonneg fun v ↦ Real.iSup_nonneg_of_nonnegHomClass v.val _)
@@ -62,16 +62,16 @@ private lemma abs_leading_coeff_mul_root_le {F : Type*} [Field F] (v : AbsoluteV
             exact mul_le_mul_of_nonneg_right
               (coeff_abs_le_sup_coeffs v p (Finset.mem_range.mp hk).le) (by positivity)
       _ = _ := (Finset.mul_sum ..).symm
-  have hGeom := geom_sum_mul (v a) p.natDegree
-  have hPowBound8 : 0 < v a ^ p.natDegree := by positivity
+  have hGeomSum := geom_sum_mul (v a) p.natDegree
+  have hPowPos19 : 0 < v a ^ p.natDegree := by positivity
   have h2 : v p.leadingCoeff * v a ^ p.natDegree * (v a - 1) ≤
       (⨆ j : Fin (p.natDegree + 1), v (p.coeff j)) * (v a ^ p.natDegree - 1) := by
-    rw [← hGeom, ← mul_assoc]
+    rw [← hGeomSum, ← mul_assoc]
     exact mul_le_mul_of_nonneg_right hsum (by linarith)
   have h3 : v p.leadingCoeff * (v a - 1) * v a ^ p.natDegree ≤
       (⨆ j : Fin (p.natDegree + 1), v (p.coeff j)) * v a ^ p.natDegree := by
     nlinarith
-  have h4 := le_of_mul_le_mul_right h3 hPowBound8
+  have h4 := le_of_mul_le_mul_right h3 hPowPos19
   nlinarith
 
 private lemma nonarch_leading_mul_root_le_sup2 {F : Type*} [Field F] {v : AbsoluteValue F ℝ}
@@ -106,9 +106,9 @@ private lemma nonarch_leading_mul_root_le_sup2 {F : Type*} [Field F] {v : Absolu
             (by positivity) hM
   have he : v a ^ p.natDegree = v a * v a ^ (p.natDegree - 1) := by
     rw [← pow_succ', Nat.sub_add_cancel hd]
-  have hPowBound8 : 0 < v a ^ (p.natDegree - 1) := by positivity
+  have hPowPos19 : 0 < v a ^ (p.natDegree - 1) := by positivity
   rw [he, ← mul_assoc] at hsum
-  exact le_of_mul_le_mul_right hsum hPowBound8
+  exact le_of_mul_le_mul_right hsum hPowPos19
 
 theorem polynomial_root_height_bound2 : PolynomialRootHeightBound4 := by
   intro F _ _ p a hp ha

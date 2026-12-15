@@ -9,7 +9,7 @@ public import P.Arithmetic.L.LevelPEisensteinQExpansion
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 namespace GaloisActionEisensteinCoeff
 
@@ -33,4 +33,4 @@ theorem galois_action_eisenstein_coeff : GaloisActionEisensteinCoeff := by
   · simp only [map_mul, map_inv₀, map_pow, map_natCast, map_sum, map_add, map_neg, map_one, apply_ite σ,
       map_zero, hz, mul_neg, mul_assoc]
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

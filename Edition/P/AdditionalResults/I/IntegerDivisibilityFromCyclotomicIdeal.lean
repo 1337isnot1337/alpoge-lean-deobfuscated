@@ -29,7 +29,7 @@ theorem prime_dvd_of_mem_span_one_sub_zeta (hl : l.Prime) {ζ : integralClosure 
   have hprim : IsPrimitiveRoot ζ l := by
     rw [← IsPrimitiveRoot.coe_submonoidClass_iff, hζ]
     exact Complex.isPrimitiveRoot_exp l hl.ne_zero
-  have hProdBound :
+  have hProdPrimRoots :
       (l : integralClosure ℤ ℂ) = ∏ μ ∈ primitiveRoots l (integralClosure ℤ ℂ), (1 - μ) := by
     have h := congrArg (Polynomial.eval 1)
       (Polynomial.cyclotomic_eq_prod_X_sub_primitiveRoots hprim)
@@ -40,27 +40,27 @@ theorem prime_dvd_of_mem_span_one_sub_zeta (hl : l.Prime) {ζ : integralClosure 
     obtain ⟨i, -, hi⟩ := ((mem_primitiveRoots hl.pos).1 hμ).eq_pow_of_pow_eq_one hprim.pow_eq_one
     rw [← hi]
     exact one_sub_dvd_one_sub_pow μ i
-  have hlMem4 : (l : integralClosure ℤ ℂ) ∈ Ideal.span {1 - ζ} := by
-    rw [Ideal.mem_span_singleton, hProdBound]
+  have hLMemSpan : (l : integralClosure ℤ ℂ) ∈ Ideal.span {1 - ζ} := by
+    rw [Ideal.mem_span_singleton, hProdPrimRoots]
     exact Finset.dvd_prod_of_mem _ ((mem_primitiveRoots hl.pos).2 hprim)
   by_contra hnd
   obtain ⟨a, b, hab⟩ :=
     (Nat.prime_iff_prime_int.mp hl).irreducible.coprime_iff_not_dvd.2 hnd
   have h1 : ((a * l + b * n : ℤ) : integralClosure ℤ ℂ) = 1 := by rw [hab, Int.cast_one]
   push_cast at h1
-  have hBase4 : (1 : integralClosure ℤ ℂ) ∈ Ideal.span {1 - ζ} := by
-    have h := Ideal.add_mem _ (Ideal.mul_mem_left _ (a : integralClosure ℤ ℂ) hlMem4)
+  have hOneMemSpan : (1 : integralClosure ℤ ℂ) ∈ Ideal.span {1 - ζ} := by
+    have h := Ideal.add_mem _ (Ideal.mul_mem_left _ (a : integralClosure ℤ ℂ) hLMemSpan)
       (Ideal.mul_mem_left _ (b : integralClosure ℤ ℂ) hn)
     rwa [h1] at h
   have hu : IsUnit (1 - ζ) :=
-    Ideal.span_singleton_eq_top.1 ((Ideal.eq_top_iff_one _).2 hBase4)
+    Ideal.span_singleton_eq_top.1 ((Ideal.eq_top_iff_one _).2 hOneMemSpan)
   have hlu : IsUnit (l : integralClosure ℤ ℂ) := by
-    rw [hProdBound]
+    rw [hProdPrimRoots]
     exact Finset.prod_induction _ IsUnit (fun _ _ => IsUnit.mul) isUnit_one
       fun μ hμ => isUnit_of_dvd_unit (hdvd μ hμ) hu
-  obtain ⟨u, hScaleLe18⟩ := hlu.exists_right_inv
+  obtain ⟨u, hRightInv⟩ := hlu.exists_right_inv
   have hc : (l : ℂ) * (u : ℂ) = 1 := by
-    have := congrArg Subtype.val hScaleLe18
+    have := congrArg Subtype.val hRightInv
     simpa using this
   have hq : ∃ r : ℚ, (u : ℂ) = r :=
     ⟨1 / l, by rw [eq_one_div_of_mul_eq_one_right hc]; push_cast; rfl⟩

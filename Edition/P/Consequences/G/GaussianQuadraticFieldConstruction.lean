@@ -25,14 +25,14 @@ theorem exists_gaussian_quadratic_field : GaussianQuadraticFieldExists := by
   let pb := AdjoinRoot.powerBasis irreducible_X_sq_add_one_rat.ne_zero
   have : FiniteDimensional ℚ (AdjoinRoot f) := pb.finite
   have : NumberField (AdjoinRoot f) := ⟨⟩
-  have hRoot5 : AdjoinRoot.root f ^ 2 = -1 := by
+  have hRootSq : AdjoinRoot.root f ^ 2 = -1 := by
     have := AdjoinRoot.eval₂_root f
     simp only [hf, map_one, eval₂_add, eval₂_X_pow, eval₂_one] at this
     exact eq_neg_of_add_eq_zero_left this
   let σ : AdjoinRoot f →+* AdjoinRoot f :=
-    AdjoinRoot.lift (AdjoinRoot.of f) (-AdjoinRoot.root f) (by simp [hf, hRoot5])
+    AdjoinRoot.lift (AdjoinRoot.of f) (-AdjoinRoot.root f) (by simp [hf, hRootSq])
   have hσ : σ (AdjoinRoot.root f) = -AdjoinRoot.root f := AdjoinRoot.lift_root _
-  have hInvol4 : σ.comp σ = RingHom.id _ := by
+  have hSigmaInvol : σ.comp σ = RingHom.id _ := by
     apply Ideal.Quotient.ringHom_ext
     apply Polynomial.ringHom_ext
     · intro a
@@ -41,7 +41,7 @@ theorem exists_gaussian_quadratic_field : GaussianQuadraticFieldExists := by
     · change σ (σ (AdjoinRoot.mk f X)) = AdjoinRoot.mk f X
       rw [AdjoinRoot.mk_X, hσ, map_neg, hσ, neg_neg]
   refine ⟨AdjoinRoot f, inferInstance, inferInstance, ?_,
-    (RingEquiv.ofRingHom σ σ hInvol4 hInvol4).toRatAlgEquiv, AdjoinRoot.root f, hRoot5, hσ⟩
+    (RingEquiv.ofRingHom σ σ hSigmaInvol hSigmaInvol).toRatAlgEquiv, AdjoinRoot.root f, hRootSq, hσ⟩
   rw [pb.finrank, AdjoinRoot.powerBasis_dim, natDegree_X_pow_add_C]
 
 end ArithmeticResults.AuxiliaryLemmas

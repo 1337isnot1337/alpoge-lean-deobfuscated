@@ -8,7 +8,7 @@ public import P.Consequences.T.ThetaSeriesAndCyclotomicHeightEstimates
 
 @[expose] public section
 
-namespace ArithmeticResults.ThetaRealizationOfModularData.TensorValuationExtension
+namespace ArithmeticResults.ThetaRealizationOfModularData.AutomorphismExtension
 
 open IntermediateField
 
@@ -75,20 +75,20 @@ theorem mem_range_of_finite_aut_orbit {F : Type} [Field F] (ι : AlgebraicClosur
         (by ext; simp) (by ext; simp)
     obtain ⟨t, ht⟩ := extend_poly_aut_to_adjoin E hx f.toRingEquiv
     obtain ⟨σ, hσ⟩ := exists_ringEquiv_extension_complex (adjoin E (Set.range fun _ : Unit => z)).toSubfield t
-    have hVal2 : ∀ P : MvPolynomial Unit E,
+    have hSigmaAeval : ∀ P : MvPolynomial Unit E,
         σ (MvPolynomial.aeval (fun _ : Unit => z) P) = MvPolynomial.aeval (fun _ : Unit => z) (f P) := by
       intro P
       rw [← hx.aevalEquivField_algebraMap_apply_coe P]
       exact (hσ _).trans (ht P)
     have hfix : ∀ y, σ (ι y) = ι y := by
       intro y
-      have := hVal2 (MvPolynomial.C ⟨ι y, y, rfl⟩)
+      have := hSigmaAeval (MvPolynomial.C ⟨ι y, y, rfl⟩)
       simp [f] at this
       exact this
     have := h σ hfix
-    have hz' := hVal2 (MvPolynomial.X ())
+    have hz' := hSigmaAeval (MvPolynomial.X ())
     simp [f] at hz'
     rwa [hz'] at this
   exact Set.infinite_of_injective_forall_mem (fun a b hab => by exact_mod_cast add_left_cancel hab) key hS
 
-end ArithmeticResults.ThetaRealizationOfModularData.TensorValuationExtension
+end ArithmeticResults.ThetaRealizationOfModularData.AutomorphismExtension

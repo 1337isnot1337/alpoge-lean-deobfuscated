@@ -22,23 +22,22 @@ theorem exists_X_pow_mem_span_of_only_zero {F ι κ : Type} [Field F] [CharZero 
     (h0 : ∀ x : ι → AlgebraicClosure F, (∀ k, aeval x (f k) = 0) → x = 0) (b : ι) :
     ∃ N, 1 ≤ N ∧ N ≤ (Fintype.card ι * m + 1) ^ Fintype.card ι ∧ X b ^ N ∈ Ideal.span (Set.range f) := by
   classical
-  have hMemRadical : ∀ i, X i ∈ (Ideal.span (Set.range f)).radical := by
+  have hRadical : ∀ i, X i ∈ (Ideal.span (Set.range f)).radical := by
     intro i
     rw [← vanishingIdeal_zeroLocus_eq_radical (K := AlgebraicClosure F), mem_vanishingIdeal_iff]
     intro x hx
     have hx0 : x = 0 := h0 x fun k => (mem_zeroLocus_iff.1 hx) _ (Ideal.subset_span ⟨k, rfl⟩)
     simp [hx0]
-  choose N hN using hMemRadical
-  have hPowBound8 : ∀ i, X i ^ (∑ j, N j) ∈ Ideal.span (Set.range f) := by
+  choose N hN using hRadical
+  have hPowMem : ∀ i, X i ^ (∑ j, N j) ∈ Ideal.span (Set.range f) := by
     intro i
     rw [← Nat.sub_add_cancel (Finset.single_le_sum (fun j _ => Nat.zero_le (N j))
       (Finset.mem_univ i)), pow_add]
     exact Ideal.mul_mem_left _ _ (hN i)
-  have hint := ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.polynomialFamilyBounds.isIntegral_X_of_pow_mem_span
-      f hm hf hPowBound8
+  have hint := ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.polynomialFamilyBounds.isIntegral_X_of_pow_mem_span f hm hf hPowMem
   haveI : Infinite F := Infinite.of_injective _ (Nat.cast_injective (R := F))
-  obtain ⟨y, hy, hind, hyIntegral⟩ := exists_homog_indep_integral_family f hm hf hint
-  obtain ⟨N', h1, hN', hmem⟩ := exists_X_pow_mem_span_of_indep y hm (fun l => (hy l).1) hind b (hyIntegral b)
+  obtain ⟨y, hy, hind, hSpec⟩ := exists_homog_indep_integral_family f hm hf hint
+  obtain ⟨N', h1, hN', hmem⟩ := exists_X_pow_mem_span_of_indep y hm (fun l => (hy l).1) hind b (hSpec b)
   refine ⟨N', h1, hN', ?_⟩
   refine Ideal.span_le.2 ?_ hmem
   rintro _ ⟨l, rfl⟩

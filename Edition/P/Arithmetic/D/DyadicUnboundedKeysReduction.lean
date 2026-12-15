@@ -75,9 +75,9 @@ theorem lt_of_dim_lt2 {a b : Γ} (hb : b ≠ 0) (h : size2 a < size2 b) : a < b 
   rw [mk_le_mk_iff9] at h'
   rcases h' with h' | ⟨h', -⟩ <;> linarith
 
-theorem dim_neg_of_lt_one_of_order_zero3 {a : Γ} (ha : a ≠ 0) (h : a < 1) (reduction_main2 : secondaryOrder a = 0) : size2 a < 0 := by
+theorem dim_neg_of_lt_one_of_order_zero3 {a : Γ} (ha : a ≠ 0) (h : a < 1) (hOrderZero25 : secondaryOrder a = 0) : size2 a < 0 := by
   obtain ⟨x, k, rfl⟩ := exists_eq_mk_of_ne_zero a ha
-  simp only [dim_mk]; simp only [valuation_order_mk] at reduction_main2
+  simp only [dim_mk]; simp only [valuation_order_mk] at hOrderZero25
   have hk : k = 0 := by omega
   subst hk
   rw [one_eq_mk_zero_zero4] at h
@@ -98,13 +98,12 @@ theorem matched_basic_comp_perm2 {K F : Type} [Field K] [Field F] [Algebra K F] 
     exact ⟨σ.symm i, σ.symm j, by simpa using h⟩
 
 theorem base_two_lt_one_and_dim_neg {K F : Type} [Field K] [CharZero K] [Field F] [Algebra K F]
-    {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) : S.projectedUnitValuation 2 < 1 ∧
-        size2 (S.projectedUnitValuation 2) < 0 := by
+    {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) : S.projectedUnitValuation 2 < 1 ∧ size2 (S.projectedUnitValuation 2) < 0 := by
   have h2 : (2 : F) = algebraMap K F 2 := (map_ofNat (algebraMap K F) 2).symm
-  have hNonzero : (2 : F) ≠ 0 := by
+  have hTwoNe : (2 : F) ≠ 0 := by
     rw [h2]; exact (map_ne_zero (algebraMap K F)).mpr two_ne_zero
   have h0 : S.projectedUnitValuation 2 < 1 := by exact_mod_cast S.small
-  exact ⟨h0, dim_neg_of_lt_one_of_order_zero3 ((Valuation.ne_zero_iff _).mpr hNonzero) h0 (S.real2 2)⟩
+  exact ⟨h0, dim_neg_of_lt_one_of_order_zero3 ((Valuation.ne_zero_iff _).mpr hTwoNe) h0 (S.real2 2)⟩
 
 theorem direction_two_lt_one2 {K F : Type} [Field K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) : S.w d 2 < 1 := by
@@ -114,55 +113,50 @@ theorem direction_two_lt_one2 {K F : Type} [Field K] [CharZero K] [Field F] [Alg
 end local_to_unbounded_keys_sub
 
 theorem local_to_unbounded_keys_sub : LocalToUnboundedKeysSub := by
-  intro hL K F _ _ _ _ _ D u hu S q0 q hB hF0 hDiff hSetAux
-  obtain ⟨_, hLocal4, hFoundation3, hFoundationAux, hLocalSpec18, _⟩ := hL
-  simp only [ActiveKeysBounded, not_forall, not_lt, exists_prop] at hSetAux
-  obtain ⟨hSigmaNonneg, E, hE, hRE⟩ := hSetAux
-  have hWitness : NondegenerateSolution D (u ∘ hSigmaNonneg) := local_to_unbounded_keys_sub.matched_basic_comp_perm2 hu hSigmaNonneg
-  obtain ⟨h0, hLogTwo3⟩ := local_to_unbounded_keys_sub.base_two_lt_one_and_dim_neg S
-  have hSumNondeg := hLocal4 K F D u hu S.projectedUnitValuation S.δ0 q0 h0 S.alpha_grade_zero_projection hF0
-  have hAbsNLe := ((hFoundationAux K F D (u ∘ hSigmaNonneg) hWitness S.projectedUnitValuation S.δ0 q0 h0
-      S.alpha_grade_zero_projection hF0).2 E hE).1
-  have hR2 : pairingGrowth D S.projectedUnitValuation S.δ0 (u ∘ hSigmaNonneg) =
-      pairingGrowth D S.projectedUnitValuation S.δ0 u := hSumNondeg.2.1 hSigmaNonneg
-  have hExpandEq : nu2 S.projectedUnitValuation (u ∘ hSigmaNonneg) E = pairingGrowth D S.projectedUnitValuation S.δ0 u :=
-      le_antisymm (hR2 ▸ hAbsNLe) hRE
-  have hRBound : pairingGrowth D S.projectedUnitValuation S.δ0 u ≠ 0 := hSumNondeg.1
-  have hy0 : S.projectedUnitValuation ((∏ i, (u ∘ hSigmaNonneg) i) ^ 2 * E ^ 7 / (u ∘ hSigmaNonneg) 0) ^ 7 =
-      pairingGrowth D S.projectedUnitValuation S.δ0 u := hExpandEq
-  have hy : (∏ i, (u ∘ hSigmaNonneg) i) ^ 2 * E ^ 7 / (u ∘ hSigmaNonneg) 0 ≠ 0 := by
-    intro h; rw [h, map_zero, zero_pow (by norm_num)] at hy0; exact hRBound hy0.symm
-  have hENonneg : E ≠ 0 := by rintro rfl; simp at hy
+  intro hL K F _ _ _ _ _ D u hu S q0 q hB hF0 hFAll hNotBounded
+  obtain ⟨_, hLocal, hFoundation, hFoundationAux, hLocalSpec, _⟩ := hL
+  simp only [ActiveKeysBounded, not_forall, not_lt, exists_prop] at hNotBounded
+  obtain ⟨perm, E, hE, hRE⟩ := hNotBounded
+  have hMatchedPerm : NondegenerateSolution D (u ∘ perm) := local_to_unbounded_keys_sub.matched_basic_comp_perm2 hu perm
+  obtain ⟨h0, hSAux⟩ := local_to_unbounded_keys_sub.base_two_lt_one_and_dim_neg S
+  have hLocalBase := hLocal K F D u hu S.projectedUnitValuation S.δ0 q0 h0 S.generatorPencil2 hF0
+  have hFoundE := ((hFoundationAux K F D (u ∘ perm) hMatchedPerm S.projectedUnitValuation S.δ0 q0 h0 S.generatorPencil2 hF0).2 E hE).1
+  have hRadiusPerm : pairingGrowth D S.projectedUnitValuation S.δ0 (u ∘ perm) = pairingGrowth D S.projectedUnitValuation S.δ0 u := hLocalBase.2.1 perm
+  have hRadiusEq : nu2 S.projectedUnitValuation (u ∘ perm) E = pairingGrowth D S.projectedUnitValuation S.δ0 u := le_antisymm (hRadiusPerm ▸ hFoundE) hRE
+  have hRadiusNe : pairingGrowth D S.projectedUnitValuation S.δ0 u ≠ 0 := hLocalBase.1
+  have hy0 : S.projectedUnitValuation ((∏ i, (u ∘ perm) i) ^ 2 * E ^ 7 / (u ∘ perm) 0) ^ 7 = pairingGrowth D S.projectedUnitValuation S.δ0 u := hRadiusEq
+  have hy : (∏ i, (u ∘ perm) i) ^ 2 * E ^ 7 / (u ∘ perm) 0 ≠ 0 := by
+    intro h; rw [h, map_zero, zero_pow (by norm_num)] at hy0; exact hRadiusNe hy0.symm
+  have hENe : E ≠ 0 := by rintro rfl; simp at hy
   unfold Sub
-  refine ⟨fun d => secondaryOrder (S.w d (((∏ i, (u ∘ hSigmaNonneg) i) ^ 2 * E ^ 7 / (u ∘ hSigmaNonneg) 0) ^ 7)),
+  refine ⟨fun d => secondaryOrder (S.w d (((∏ i, (u ∘ perm) i) ^ 2 * E ^ 7 / (u ∘ perm) 0) ^ 7)),
     S.fin _, fun d => ?_, (S.sum _).le⟩
   unfold directionalRadiusOrder
   have hd := local_to_unbounded_keys_sub.direction_two_lt_one2 S d
-  have hSd := hLocal4 K F D u hu (S.w d) (S.δ d) (q d) hd (S.ap d) (hDiff d)
-  obtain ⟨σ', E', hσ', hEPrime⟩ :=
-    (hFoundationAux K F D (u ∘ hSigmaNonneg) hWitness (S.w d) (S.δ d) (q d) hd (S.ap d) (hDiff d)).1 0
-  have hN' := ((hFoundationAux K F D ((u ∘ hSigmaNonneg) ∘ σ') (local_to_unbounded_keys_sub.matched_basic_comp_perm2
-      hWitness σ') (S.w d) (S.δ d)
-    (q d) hd (S.ap d) (hDiff d)).2 E' hEPrime).1
-  have hRAux : pairingGrowth D (S.w d) (S.δ d) ((u ∘ hSigmaNonneg) ∘ σ') = pairingGrowth D (S.w d) (S.δ d) u := by
-    have := hSd.2.1 (hSigmaNonneg * σ')
+  have hSd := hLocal K F D u hu (S.w d) (S.δ d) (q d) hd (S.ap d) (hFAll d)
+  obtain ⟨σ', E', hσ', hEPrimeSpec⟩ :=
+    (hFoundationAux K F D (u ∘ perm) hMatchedPerm (S.w d) (S.δ d) (q d) hd (S.ap d) (hFAll d)).1 0
+  have hN' := ((hFoundationAux K F D ((u ∘ perm) ∘ σ') (local_to_unbounded_keys_sub.matched_basic_comp_perm2 hMatchedPerm σ') (S.w d) (S.δ d)
+    (q d) hd (S.ap d) (hFAll d)).2 E' hEPrimeSpec).1
+  have hRadiusPermD : pairingGrowth D (S.w d) (S.δ d) ((u ∘ perm) ∘ σ') = pairingGrowth D (S.w d) (S.δ d) u := by
+    have := hSd.2.1 (perm * σ')
     rwa [Equiv.Perm.coe_mul, ← Function.comp_assoc] at this
-  have hAg := hLocalSpec18 K F D (u ∘ hSigmaNonneg) hWitness S q0 q hB hF0 hDiff d σ' E E' hσ' hE hEPrime
-  rw [hR2, ← hExpandEq] at hAg
-  simp only [nu2, mul_div_right_comm _ (_ ^ 7), map_mul, map_pow] at hAg
-  have hValE2 : S.w d E' = S.w d E := by
+  have hLocalSpecD := hLocalSpec K F D (u ∘ perm) hMatchedPerm S q0 q hB hF0 hFAll d σ' E E' hσ' hE hEPrimeSpec
+  rw [hRadiusPerm, ← hRadiusEq] at hLocalSpecD
+  simp only [nu2, mul_div_right_comm _ (_ ^ 7), map_mul, map_pow] at hLocalSpecD
+  have hValEq : S.w d E' = S.w d E := by
     rcases eq_or_ne (E - E') 0 with h | h
     · rw [sub_eq_zero.mp h]
-    have hc : S.projectedUnitValuation ((∏ i, (u ∘ hSigmaNonneg) i) ^ 2 / (u ∘ hSigmaNonneg) 0) ≠ 0 := by
+    have hc : S.projectedUnitValuation ((∏ i, (u ∘ perm) i) ^ 2 / (u ∘ perm) 0) ≠ 0 := by
       rw [Valuation.ne_zero_iff]
-      exact div_ne_zero (pow_ne_zero _ (Finset.prod_ne_zero_iff.mpr fun i _ => hWitness.ne i))
-        (hWitness.ne 0)
-    set c := S.projectedUnitValuation ((∏ i, (u ∘ hSigmaNonneg) i) ^ 2 / (u ∘ hSigmaNonneg) 0) with hcDef
-    have ha : S.projectedUnitValuation E ≠ 0 := (Valuation.ne_zero_iff _).mpr hENonneg
+      exact div_ne_zero (pow_ne_zero _ (Finset.prod_ne_zero_iff.mpr fun i _ => hMatchedPerm.ne i))
+        (hMatchedPerm.ne 0)
+    set c := S.projectedUnitValuation ((∏ i, (u ∘ perm) i) ^ 2 / (u ∘ perm) 0) with hcDef
+    have ha : S.projectedUnitValuation E ≠ 0 := (Valuation.ne_zero_iff _).mpr hENe
     have hb : S.projectedUnitValuation (E - E') ≠ 0 := (Valuation.ne_zero_iff _).mpr h
-    have ht : S.projectedUnitValuation 2 ≠ 0 := fun h2 => by rw [h2] at hLogTwo3; simp [size2] at hLogTwo3
+    have ht : S.projectedUnitValuation 2 ≠ 0 := fun h2 => by rw [h2] at hSAux; simp [size2] at hSAux
     have key := local_to_unbounded_keys_sub.dim_le_of_le4 (pow_ne_zero _ (mul_ne_zero hc (pow_ne_zero _ hb)))
-      (mul_ne_zero (pow_ne_zero _ ht) (pow_ne_zero _ (mul_ne_zero hc (pow_ne_zero _ ha)))) hAg
+      (mul_ne_zero (pow_ne_zero _ ht) (pow_ne_zero _ (mul_ne_zero hc (pow_ne_zero _ ha)))) hLocalSpecD
     rw [local_to_unbounded_keys_sub.dim_pow (mul_ne_zero hc (pow_ne_zero _ hb)),
       local_to_unbounded_keys_sub.dim_mul26 hc (pow_ne_zero _ hb), local_to_unbounded_keys_sub.dim_pow hb,
       local_to_unbounded_keys_sub.dim_mul26 (pow_ne_zero _ ht) (pow_ne_zero _ (mul_ne_zero hc (pow_ne_zero _ ha))),
@@ -170,22 +164,22 @@ theorem local_to_unbounded_keys_sub : LocalToUnboundedKeysSub := by
       local_to_unbounded_keys_sub.dim_mul26 hc (pow_ne_zero _ ha), local_to_unbounded_keys_sub.dim_pow ha] at key
     push_cast at key
     have hlt : S.w d (E' - E) < S.w d E := by
-      apply local_to_unbounded_keys_sub.lt_of_dim_lt2 ((Valuation.ne_zero_iff _).mpr hENonneg)
+      apply local_to_unbounded_keys_sub.lt_of_dim_lt2 ((Valuation.ne_zero_iff _).mpr hENe)
       rw [S.size, S.size, Valuation.map_sub_swap]; linarith
-    have hAdd2 := Valuation.map_add_eq_of_lt_left (S.w d) hlt
+    have hAddEq := Valuation.map_add_eq_of_lt_left (S.w d) hlt
     have he : E + (E' - E) = E' := by ring
-    rwa [he] at hAdd2
-  have hp : ∏ i, ((u ∘ hSigmaNonneg) ∘ σ') i = ∏ i, (u ∘ hSigmaNonneg) i := Equiv.prod_comp σ' (u ∘ hSigmaNonneg)
-  have hAtZero : ((u ∘ hSigmaNonneg) ∘ σ') 0 = (u ∘ hSigmaNonneg) 0 := by simp [hσ']
-  have hyStep : S.w d ((∏ i, (u ∘ hSigmaNonneg) i) ^ 2 * E ^ 7 / (u ∘ hSigmaNonneg) 0) =
-      S.w d ((∏ i, ((u ∘ hSigmaNonneg) ∘ σ') i) ^ 2 * E' ^ 7 / ((u ∘ hSigmaNonneg) ∘ σ') 0) := by
-    rw [hp, hAtZero]; simp only [map_mul, map_div₀, map_pow, hValE2]
-  have hle : S.w d (((∏ i, (u ∘ hSigmaNonneg) i) ^ 2 * E ^ 7 / (u ∘ hSigmaNonneg) 0) ^ 7) ≤
+    rwa [he] at hAddEq
+  have hp : ∏ i, ((u ∘ perm) ∘ σ') i = ∏ i, (u ∘ perm) i := Equiv.prod_comp σ' (u ∘ perm)
+  have hZeroFixed : ((u ∘ perm) ∘ σ') 0 = (u ∘ perm) 0 := by simp [hσ']
+  have hValFormula : S.w d ((∏ i, (u ∘ perm) i) ^ 2 * E ^ 7 / (u ∘ perm) 0) =
+      S.w d ((∏ i, ((u ∘ perm) ∘ σ') i) ^ 2 * E' ^ 7 / ((u ∘ perm) ∘ σ') 0) := by
+    rw [hp, hZeroFixed]; simp only [map_mul, map_div₀, map_pow, hValEq]
+  have hle : S.w d (((∏ i, (u ∘ perm) i) ^ 2 * E ^ 7 / (u ∘ perm) 0) ^ 7) ≤
       pairingGrowth D (S.w d) (S.δ d) u := by
-    rw [map_pow, hyStep, ← hRAux]; exact hN'
-  have hlg : size2 (S.w d (((∏ i, (u ∘ hSigmaNonneg) i) ^ 2 * E ^ 7 / (u ∘ hSigmaNonneg) 0) ^ 7)) =
+    rw [map_pow, hValFormula, ← hRadiusPermD]; exact hN'
+  have hlg : size2 (S.w d (((∏ i, (u ∘ perm) i) ^ 2 * E ^ 7 / (u ∘ perm) 0) ^ 7)) =
       size2 (pairingGrowth D (S.w d) (S.δ d) u) := by
-    rw [S.size, map_pow, hy0]; exact (hFoundation3 K F D u hu S q0 q hB hF0 hDiff d).symm
+    rw [S.size, map_pow, hy0]; exact (hFoundation K F D u hu S q0 q hB hF0 hFAll d).symm
   exact local_to_unbounded_keys_sub.valuation_order_le_of_le_of_dim_eq ((Valuation.ne_zero_iff _).mpr (pow_ne_zero _ hy)) hSd.1 hle hlg
 
 end ArithmeticCore.DiophantineExamples

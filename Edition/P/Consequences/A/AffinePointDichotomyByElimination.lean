@@ -39,8 +39,7 @@ private theorem exists_alg_closed_independent_pair : ∃ (Ω : Type) (_ : Field 
   convert hX using 1
   funext i; fin_cases i <;> rfl
 
-private theorem exists_ne_zero_of_trdegLeOne {k : ℕ} {I : Set (MvPolynomial (Fin (k + 2)) ℤ)} (hI :
-    TranscendenceDegreeLeOne I) : ∃ f ∈ I, f ≠ 0 := by
+private theorem exists_ne_zero_of_trdegLeOne {k : ℕ} {I : Set (MvPolynomial (Fin (k + 2)) ℤ)} (hI : TranscendenceDegreeLeOne I) : ∃ f ∈ I, f ≠ 0 := by
   by_contra! hNonzero
   obtain ⟨Ω, _, _, _, a, b, hab⟩ := exists_alg_closed_independent_pair
   let u : Fin (k + 2) → Ω := Fin.cons a fun _ => b
@@ -101,8 +100,7 @@ private theorem card_le_degree_mul_shear_image {m n : ℕ} (c : Fin m → ℕ) (
     exact hlc hl.symm
   have hinj : Set.InjOn (fun x : Fin (m + 1) → ℤ => (x 0 : ℚ)) ({x ∈ T | shearCoords c x = u} : Finset _) := by
     intro x hx y hy hxy
-    exact eq_of_shear_eq_of_head_eq c ((Finset.mem_filter.1 (Finset.mem_coe.1 hx)).2.trans (Finset.mem_filter.1
-        (Finset.mem_coe.1 hy)).2.symm)
+    exact eq_of_shear_eq_of_head_eq c ((Finset.mem_filter.1 (Finset.mem_coe.1 hx)).2.trans (Finset.mem_filter.1 (Finset.mem_coe.1 hy)).2.symm)
       (Int.cast_injective hxy)
   rw [← Finset.card_image_of_injOn hinj]
   refine (card_le_degree_of_subset_roots fun r hr => ?_).trans
@@ -143,8 +141,7 @@ private theorem mul_exp_le_exp_of_one_le {n : ℕ} {J : ℝ} (hIndexJ : 1 ≤ J)
   calc ((n : ℝ) + 1) * exp J ≤ exp (((n : ℝ) + 1) * J) * exp J := mul_le_mul_of_nonneg_right h₁ (exp_pos _).le
     _ = exp (((n : ℝ) + 2) * J) := by rw [← exp_add]; ring_nf
 
-private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (elim : BoundedShearElimination G)
-    (importedPlaneHeightTheorem : PlanePointDichotomy G) (k : ℕ) :
+private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (elim : BoundedShearElimination G) (importedPlaneHeightTheorem : PlanePointDichotomy G) (k : ℕ) :
     ∀ (n : ℕ) (J h : ℝ) (I : Set (MvPolynomial (Fin (k + 1)) ℤ)) (T : Finset (Fin (k + 1) → ℤ)), k ≤ n → 1 ≤ J →
       0 ≤ h → (∀ f ∈ I, Sized2 n h f) → TranscendenceDegreeLeOne I → (∀ x ∈ T, (∀ i, |(x i : ℝ)| ≤ exp J) ∧ IsCommonZero I x) →
         SmallOrParametrized G^[6 * k + 1] n J T := by
@@ -157,12 +154,11 @@ private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (e
     · exact ((hT x hx).1 0).trans (exp_le_exp.2 (le_mul_of_one_le_left (by linarith) (by exact_mod_cast h₁)))
     · rw [show i = 0 from Fin.ext (by have := i.isLt; omega), eval_X]
   | succ k ih =>
-    intro n J h I T hk hIndexJ hh hAtomCount2 hThin hT
+    intro n J h I T hk hIndexJ hh hLevel32 hPolyNe7 hT
     rw [show 6 * (k + 1) + 1 = 6 * k + 7 by ring]
-    obtain ⟨c, F, a, I', hc, ha, hlc, hDegLt, hElimDegree, hElimAux, hE⟩ := elim n (k + 1) h I hk hh hAtomCount2
-        (exists_ne_zero_of_trdegLeOne hThin)
-    have hThinPrime : TranscendenceDegreeLeOne I' := thinness_of_shear_lifting c hThin fun Ω _ _ u => (hE Ω u).2
-    have hZeroTerm : ∀ x ∈ T, IsCommonZero I' (shearCoords c x) ∧
+    obtain ⟨c, F, a, I', hc, ha, hlc, hFSpec, hElimDegree, hElimAux, hE⟩ := elim n (k + 1) h I hk hh hLevel32 (exists_ne_zero_of_trdegLeOne hPolyNe7)
+    have hUniform : TranscendenceDegreeLeOne I' := thinness_of_shear_lifting c hPolyNe7 fun Ω _ _ u => (hE Ω u).2
+    have hShearEval : ∀ x ∈ T, IsCommonZero I' (shearCoords c x) ∧
         F.eval₂ (MvPolynomial.aeval fun i => ((shearCoords c x i : ℤ) : ℚ)).toRingHom (x 0 : ℚ) = 0 := by
       intro x hx
       have hI : IsCommonZero I (Fin.cons (x 0 : ℚ) fun i => ((shearCoords c x i : ℤ) : ℚ) + (c i : ℚ) * (x 0 : ℚ) :
@@ -178,7 +174,7 @@ private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (e
     have hT₁ : ∀ u ∈ T.image (shearCoords c), (∀ i, |(u i : ℝ)| ≤ exp (((n : ℝ) + 2) * J)) ∧ IsCommonZero I' u := by
       intro u hu
       obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hu
-      refine ⟨fun i => ?_, (hZeroTerm x hx).1⟩
+      refine ⟨fun i => ?_, (hShearEval x hx).1⟩
       have hb := (hT x hx).1
       have hci : (c i : ℝ) ≤ n := by exact_mod_cast hc i
       calc |((shearCoords c x i : ℤ) : ℝ)| ≤ |(x i.succ : ℝ)| + (c i : ℝ) * |(x 0 : ℝ)| := by
@@ -188,49 +184,49 @@ private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (e
         _ ≤ exp J + n * exp J := add_le_add (hb _) (mul_le_mul hci (hb 0) (abs_nonneg _) n.cast_nonneg)
         _ = ((n : ℝ) + 1) * exp J := by ring
         _ ≤ exp (((n : ℝ) + 2) * J) := mul_exp_le_exp_of_one_le hIndexJ
-    have hCardBound6 : T.card ≤ n * (T.image (shearCoords c)).card :=
-      card_le_degree_mul_shear_image c F a ha hlc hDegLt T fun x hx => (hZeroTerm x hx).2
+    have hCardShear : T.card ≤ n * (T.image (shearCoords c)).card :=
+      card_le_degree_mul_shear_image c F a ha hlc hFSpec T fun x hx => (hShearEval x hx).2
     have hJ' : 1 ≤ ((n : ℝ) + 2) * J := by nlinarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
     have IH := ih (G n) (((n : ℝ) + 2) * J) (G n * (1 + h)) I' (T.image (shearCoords c))
-      (by have := hG.lowerTail n; omega) hJ' (by positivity) hElimAux hThinPrime hT₁
+      (by have := hG.lowerTail n; omega) hJ' (by positivity) hElimAux hUniform hT₁
     set v := G^[6 * k + 1] (G n)
     set N := (n + 2) ^ 2 * v with hN
     have b₀ : n + 2 ≤ G^[6 * k + 2] n := hG.up (i := 1) (hG.add_two_le_growth n) (by omega)
     have b₁ : v ≤ G^[6 * k + 2] n := le_rfl
-    have hNBoundReal : n ≤ G^[6 * k + 2] n := hG.le_growth_iterate _ _
+    have hnLe : n ≤ G^[6 * k + 2] n := hG.le_growth_iterate _ _
     have b₂ : (n + 2) ^ 2 ≤ G^[6 * k + 3] n := by rw [sq]; exact hG.val_prod_le_add b₀ b₀
     have b₃ : N ≤ G^[6 * k + 4] n := hG.val_prod_le_add b₂ (hG.up b₁ (by omega))
     have b₄ : G N ≤ G^[6 * k + 5] n := hG.growth_le_step b₃
-    have hIntermediateBound : v * G N ≤ G^[6 * k + 6] n := hG.val_prod_le_add (hG.up b₁ (by omega)) b₄
+    have hvGBound : v * G N ≤ G^[6 * k + 6] n := hG.val_prod_le_add (hG.up b₁ (by omega)) b₄
     have b₆ : n * v * G N ≤ G^[6 * k + 7] n := by
-      rw [mul_assoc]; exact hG.val_prod_le_add (hG.up hNBoundReal (by omega)) hIntermediateBound
-    have hLargeBound2 : G N * v * (n + 2) ≤ G^[6 * k + 7] n := by
-      rw [mul_comm (G N) v]; exact hG.val_prod_le_add hIntermediateBound (hG.up b₀ (by omega))
-    have b₈ : v * G N + G N ≤ G^[6 * k + 7] n := hG.val_add_le hIntermediateBound (hG.up b₄ (by omega))
-    have hSmallBound2 : n * v ≤ G^[6 * k + 7] n := hG.up (hG.val_prod_le_add hNBoundReal b₁) (by omega)
+      rw [mul_assoc]; exact hG.val_prod_le_add (hG.up hnLe (by omega)) hvGBound
+    have hGvBound : G N * v * (n + 2) ≤ G^[6 * k + 7] n := by
+      rw [mul_comm (G N) v]; exact hG.val_prod_le_add hvGBound (hG.up b₀ (by omega))
+    have b₈ : v * G N + G N ≤ G^[6 * k + 7] n := hG.val_add_le hvGBound (hG.up b₄ (by omega))
+    have hnvBound : n * v ≤ G^[6 * k + 7] n := hG.up (hG.val_prod_le_add hnLe b₁) (by omega)
     have hv₁ : 1 ≤ v := le_trans (by omega) b₀
     have hnN : n * v ≤ N := Nat.mul_le_mul_right _ (by nlinarith)
-    rcases IH with hFew | ⟨p', T₁', hsub, hCardCast, hDegBound, hOrth2⟩
+    rcases IH with hDone | ⟨p', T₁', hsub, hCardLe76, hPBound18, hOrth2⟩
     · left
-      have hGStep : (n + 2) * (n + 1) ≤ G n :=
+      have hGLower : (n + 2) * (n + 1) ≤ G n :=
         calc (n + 2) * (n + 1) ≤ (n + 2) ^ 2 := by nlinarith
           _ ≤ (n + 2) ^ (n + 2) := Nat.pow_le_pow_right (by omega) (by omega)
           _ ≤ G n := hG.2 n
-      have hGStepCast : ((n : ℝ) + 2) * (n + 1) ≤ G n := by exact_mod_cast hGStep
-      have hExp : ((n : ℝ) + 2) * J / ((G n : ℝ) + 1) ≤ J / (n + 1) := by
+      have hGLowerReal : ((n : ℝ) + 2) * (n + 1) ≤ G n := by exact_mod_cast hGLower
+      have hRatioLe23 : ((n : ℝ) + 2) * J / ((G n : ℝ) + 1) ≤ J / (n + 1) := by
         rw [div_le_div_iff₀ (by positivity) (by positivity)]
         nlinarith
-      calc (T.card : ℝ) ≤ n * (T.image (shearCoords c)).card := by exact_mod_cast hCardBound6
-        _ ≤ n * (v * exp (((n : ℝ) + 2) * J / ((G n : ℝ) + 1))) := mul_le_mul_of_nonneg_left hFew n.cast_nonneg
+      calc (T.card : ℝ) ≤ n * (T.image (shearCoords c)).card := by exact_mod_cast hCardShear
+        _ ≤ n * (v * exp (((n : ℝ) + 2) * J / ((G n : ℝ) + 1))) := mul_le_mul_of_nonneg_left hDone n.cast_nonneg
         _ ≤ n * (v * exp (J / (n + 1))) := by gcongr
         _ = ((n * v : ℕ) : ℝ) * exp (J / (n + 1)) := by push_cast; ring
         _ ≤ G^[6 * k + 7] n * exp (J / (n + 1)) := by gcongr
     · choose! sf hMulEvalBound using hOrth2
       classical
-      set J₂ : ℝ := v * (((n : ℝ) + 2) * J) with hNonempty
+      set J₂ : ℝ := v * (((n : ℝ) + 2) * J) with hJDef6
       let T₂ := T.filter fun x => shearCoords c x ∈ T₁'
       let emb : (Fin (k + 2) → ℤ) → Fin 2 → ℤ := fun x => ![sf (shearCoords c x), x 0]
-      have hEmbedding : Set.InjOn emb T₂ := by
+      have hInj : Set.InjOn emb T₂ := by
         intro x hx y hy hxy
         have hx' := (Finset.mem_filter.1 (Finset.mem_coe.1 hx)).2
         have hy' := (Finset.mem_filter.1 (Finset.mem_coe.1 hy)).2
@@ -242,14 +238,14 @@ private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (e
             _ = (p' i).eval (sf (shearCoords c y) : ℚ) := by rw [h₀]
             _ = _ := (hMulEvalBound _ hy').2 i
         exact_mod_cast hi
-      have hCardLe46 : T₁'.card ≤ T₂.card := by
+      have hCardLe : T₁'.card ≤ T₂.card := by
         refine (Finset.card_le_card fun u hu => ?_).trans (Finset.card_image_le (s := T₂) (f := shearCoords c))
         obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 (hsub hu)
         exact Finset.mem_image.2 ⟨x, Finset.mem_filter.2 ⟨hx, hu⟩, rfl⟩
-      have hCardImageEmb : (T₂.image emb).card = T₂.card := Finset.card_image_of_injOn hEmbedding
-      have hCardLeT : T.card ≤ n * v * (T₂.image emb).card :=
-        calc T.card ≤ n * (T.image (shearCoords c)).card := hCardBound6
-          _ ≤ n * (v * T₁'.card) := Nat.mul_le_mul_left _ hCardCast
+      have hCardImageEmb : (T₂.image emb).card = T₂.card := Finset.card_image_of_injOn hInj
+      have hCardBound : T.card ≤ n * v * (T₂.image emb).card :=
+        calc T.card ≤ n * (T.image (shearCoords c)).card := hCardShear
+          _ ≤ n * (v * T₁'.card) := Nat.mul_le_mul_left _ hCardLe76
           _ ≤ n * (v * (T₂.image emb).card) := by rw [hCardImageEmb]; gcongr
           _ = n * v * (T₂.image emb).card := by ring
       let φ : MvPolynomial (Fin (k + 1)) ℤ →+* ℚ[X] := (MvPolynomial.aeval p').toRingHom
@@ -258,20 +254,20 @@ private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (e
       have hmonic : (F.map φ * C (C ((a : ℚ)⁻¹))).Monic := by
         rw [Monic, leadingCoeff_mul, leadingCoeff_C, leadingCoeff_map_of_leadingCoeff_ne_zero φ hMapLeadingCoeffNeZero, hlc, hφa,
           ← C_mul, mul_inv_cancel₀ (by exact_mod_cast ha), C_1]
-      have hPolyBound3 : ArithmeticResults.Curves2.DegreeLe2 (F.map φ * C (C ((a : ℚ)⁻¹))) N := by
+      have hMapProp : ArithmeticResults.Curves2.DegreeLe2 (F.map φ * C (C ((a : ℚ)⁻¹))) N := by
         refine ⟨?_, fun j => ?_⟩
         · refine natDegree_mul_le.trans ?_
           rw [natDegree_C, add_zero]
-          exact natDegree_map_le.trans (hDegLt.trans (le_trans (Nat.le_mul_of_pos_right _ hv₁) hnN))
+          exact natDegree_map_le.trans (hFSpec.trans (le_trans (Nat.le_mul_of_pos_right _ hv₁) hnN))
         · rw [coeff_mul_C, coeff_map]
           refine natDegree_mul_le.trans ?_
           rw [natDegree_C, add_zero]
-          exact (natDegree_aeval_le_totalDegree_mul p' hDegBound (F.coeff j)).trans
+          exact (natDegree_aeval_le_totalDegree_mul p' hPBound18 (F.coeff j)).trans
             ((Nat.mul_le_mul_right _ (hElimDegree j).1).trans hnN)
       have hJLeJTwo : J ≤ J₂ := by
         have hv' : (1 : ℝ) ≤ v := by exact_mod_cast hv₁
-        rw [hNonempty]; nlinarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
-      have hPointSet : PlanePointsInBox (F.map φ * C (C ((a : ℚ)⁻¹))) J₂ (T₂.image emb) := by
+        rw [hJDef6]; nlinarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
+      have hImageProp : PlanePointsInBox (F.map φ * C (C ((a : ℚ)⁻¹))) J₂ (T₂.image emb) := by
         intro z hz
         obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hz
         obtain ⟨hNeZero17, hxs⟩ := Finset.mem_filter.1 hx
@@ -279,59 +275,56 @@ private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (e
         show (F.map (MvPolynomial.aeval p').toRingHom * C (C ((a : ℚ)⁻¹))).evalEval (sf (shearCoords c x) : ℚ)
           (x 0 : ℚ) = 0
         rw [eval_eval_map_mul_const, show (fun i => (p' i).eval (sf (shearCoords c x) : ℚ)) = fun i => ((shearCoords c x i : ℤ) : ℚ)
-          from funext (hMulEvalBound _ hxs).2, (hZeroTerm x hNeZero17).2, zero_mul]
-      rcases importedPlaneHeightTheorem N J₂ _ _ (hIndexJ.trans hJLeJTwo) hmonic hPolyBound3 hPointSet with hPlaneBound | ⟨q,
-          planeSubset, hPlaneSubset, hQSpec27, hQEstimate3, hQFinal2⟩
+          from funext (hMulEvalBound _ hxs).2, (hShearEval x hNeZero17).2, zero_mul]
+      rcases importedPlaneHeightTheorem N J₂ _ _ (hIndexJ.trans hJLeJTwo) hmonic hMapProp hImageProp with hPlaneBound | ⟨q, planeSubset, hPlaneSubset, hQSpec27, hQEstimate3, hQFinal2⟩
       · left
-        have hExp : J₂ / ((N : ℝ) + 1) ≤ J / (n + 1) := by
+        have hRatioLe23 : J₂ / ((N : ℝ) + 1) ≤ J / (n + 1) := by
           have hN' : (N : ℝ) = ((n : ℝ) + 2) ^ 2 * v := by rw [hN]; push_cast; ring
-          rw [div_le_div_iff₀ (by positivity) (by positivity), hN', hNonempty]
+          rw [div_le_div_iff₀ (by positivity) (by positivity), hN', hJDef6]
           have : 0 ≤ J * v * ((n : ℝ) + 2) := by positivity
           nlinarith
-        calc (T.card : ℝ) ≤ ((n * v : ℕ) : ℝ) * (T₂.image emb).card := by exact_mod_cast hCardLeT
+        calc (T.card : ℝ) ≤ ((n * v : ℕ) : ℝ) * (T₂.image emb).card := by exact_mod_cast hCardBound
           _ ≤ ((n * v : ℕ) : ℝ) * (G N * exp (J₂ / (N + 1))) := by gcongr
           _ ≤ ((n * v : ℕ) : ℝ) * (G N * exp (J / (n + 1))) := by gcongr
           _ = ((n * v * G N : ℕ) : ℝ) * exp (J / (n + 1)) := by push_cast; ring
           _ ≤ G^[6 * k + 7] n * exp (J / (n + 1)) := by gcongr
       · right
-        choose! degreeBound3 hrf using hQFinal2
-        let tFiltered := T₂.filter fun x => emb x ∈ planeSubset
+        choose! proj8 hrf using hQFinal2
+        let subT := T₂.filter fun x => emb x ∈ planeSubset
         let p : Fin (k + 2) → ℚ[X] := Fin.cons (q 1) fun i => (p' i).comp (q 0) + C (c i : ℚ) * q 1
-        refine ⟨p, tFiltered, (Finset.filter_subset _ _).trans (Finset.filter_subset _ _), ?_, fun i => ?_, fun x hx => ?_⟩
-        · have h₄ : planeSubset.card ≤ tFiltered.card := by
-            refine (Finset.card_le_card fun z hz => ?_).trans (Finset.card_image_le (s := tFiltered) (f := emb))
+        refine ⟨p, subT, (Finset.filter_subset _ _).trans (Finset.filter_subset _ _), ?_, fun i => ?_, fun x hx => ?_⟩
+        · have h₄ : planeSubset.card ≤ subT.card := by
+            refine (Finset.card_le_card fun z hz => ?_).trans (Finset.card_image_le (s := subT) (f := emb))
             obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 (hPlaneSubset hz)
             exact Finset.mem_image.2 ⟨x, Finset.mem_filter.2 ⟨hx, hz⟩, rfl⟩
-          calc T.card ≤ n * v * (T₂.image emb).card := hCardLeT
+          calc T.card ≤ n * v * (T₂.image emb).card := hCardBound
             _ ≤ n * v * (G N * planeSubset.card) := Nat.mul_le_mul_left _ hQSpec27
-            _ ≤ n * v * (G N * tFiltered.card) := by gcongr
-            _ = n * v * G N * tFiltered.card := by ring
-            _ ≤ G^[6 * k + 7] n * tFiltered.card := Nat.mul_le_mul_right _ b₆
+            _ ≤ n * v * (G N * subT.card) := by gcongr
+            _ = n * v * G N * subT.card := by ring
+            _ ≤ G^[6 * k + 7] n * subT.card := Nat.mul_le_mul_right _ b₆
         · refine Fin.cases ((hQEstimate3 1).trans (hG.up b₄ (by omega))) (fun i => ?_) i
           show ((p' i).comp (q 0) + C (c i : ℚ) * q 1).natDegree ≤ _
           refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
-          · exact natDegree_comp_le.trans ((Nat.mul_le_mul (hDegBound i) (hQEstimate3 0)).trans
+          · exact natDegree_comp_le.trans ((Nat.mul_le_mul (hPBound18 i) (hQEstimate3 0)).trans
               (le_trans (Nat.le_add_right _ _) b₈))
           · exact (natDegree_C_mul_le _ _).trans ((hQEstimate3 1).trans (le_trans (Nat.le_add_left _ _) b₈))
         · obtain ⟨hx₂, hxq⟩ := Finset.mem_filter.1 hx
           obtain ⟨hNeZero17, hxs⟩ := Finset.mem_filter.1 hx₂
           obtain ⟨hr₁, hr₂⟩ := hrf _ hxq
-          refine ⟨degreeBound3 (emb x), hr₁.trans (exp_le_exp.2 ?_), fun i => ?_⟩
-          · have hb : ((G N * v * (n + 2) : ℕ) : ℝ) ≤ G^[6 * k + 7] n := by exact_mod_cast hLargeBound2
-            calc (G N : ℝ) * J₂ = ((G N * v * (n + 2) : ℕ) : ℝ) * J := by rw [hNonempty]; push_cast; ring
+          refine ⟨proj8 (emb x), hr₁.trans (exp_le_exp.2 ?_), fun i => ?_⟩
+          · have hb : ((G N * v * (n + 2) : ℕ) : ℝ) ≤ G^[6 * k + 7] n := by exact_mod_cast hGvBound
+            calc (G N : ℝ) * J₂ = ((G N * v * (n + 2) : ℕ) : ℝ) * J := by rw [hJDef6]; push_cast; ring
               _ ≤ _ := mul_le_mul_of_nonneg_right hb (by linarith)
-          · have h₀ : (q 0).eval (degreeBound3 (emb x) : ℚ) = (sf (shearCoords c x) : ℚ) := hr₂ 0
-            have h₁ : (q 1).eval (degreeBound3 (emb x) : ℚ) = (x 0 : ℚ) := hr₂ 1
+          · have h₀ : (q 0).eval (proj8 (emb x) : ℚ) = (sf (shearCoords c x) : ℚ) := hr₂ 0
+            have h₁ : (q 1).eval (proj8 (emb x) : ℚ) = (x 0 : ℚ) := hr₂ 1
             refine Fin.cases h₁ (fun j => ?_) i
             simp only [p, Fin.cons_succ, eval_add, eval_comp, eval_mul, eval_C, h₀, h₁, (hMulEvalBound _ hxs).2 j]
             simp [shearCoords]
 
-theorem affine_dichotomy_of_elim_and_plane (G G' : ℕ → ℕ) (hG : ArithmeticCore.V.Vojta.IteratedLift 1 G G')
-    (elim : BoundedShearElimination G) (importedPlaneHeightTheorem : PlanePointDichotomy G) :
+theorem affine_dichotomy_of_elim_and_plane (G G' : ℕ → ℕ) (hG : ArithmeticCore.V.Vojta.IteratedLift 1 G G') (elim : BoundedShearElimination G) (importedPlaneHeightTheorem : PlanePointDichotomy G) :
     AffinePointDichotomy G' := by
-  intro n m J h I T hm hIndexJ hh hAtomCount2 hThin hT
-  refine small_or_parametrized_mono (by linarith) ?_ (affine_dichotomy_by_induction hG.1 elim importedPlaneHeightTheorem
-      m n J h I T hm hIndexJ hh hAtomCount2 hThin hT)
+  intro n m J h I T hm hIndexJ hh hLevel32 hPolyNe7 hT
+  refine small_or_parametrized_mono (by linarith) ?_ (affine_dichotomy_by_induction hG.1 elim importedPlaneHeightTheorem m n J h I T hm hIndexJ hh hLevel32 hPolyNe7 hT)
   have h₁ : 6 * m + 1 ≤ G^[99] n := by
     have h₂ : (n + 2) ^ 2 ≤ (n + 2) ^ (n + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     have h₃ := hG.1.2 n

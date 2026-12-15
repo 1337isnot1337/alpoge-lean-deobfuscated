@@ -16,12 +16,12 @@ open scoped MatrixGroups
 
 private theorem is_primitive_root_std_add_char_one2 (p : ℕ) [Fact p.Prime] :
     IsPrimitiveRoot (ZMod.stdAddChar (1 : ZMod p) : ℂ) p := by
-  have hPowBound8 : ∀ l : ℕ, (ZMod.stdAddChar (1 : ZMod p) : ℂ) ^ l = ZMod.stdAddChar (l : ZMod p) := by
+  have hCharPow : ∀ l : ℕ, (ZMod.stdAddChar (1 : ZMod p) : ℂ) ^ l = ZMod.stdAddChar (l : ZMod p) := by
     intro l
     rw [← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, mul_one]
   rw [IsPrimitiveRoot.iff_def]
-  refine ⟨by rw [hPowBound8, ZMod.natCast_self, AddChar.map_zero_eq_one], fun l hl => ?_⟩
-  rw [hPowBound8, ← AddChar.map_zero_eq_one (ZMod.stdAddChar (N := p)),
+  refine ⟨by rw [hCharPow, ZMod.natCast_self, AddChar.map_zero_eq_one], fun l hl => ?_⟩
+  rw [hCharPow, ← AddChar.map_zero_eq_one (ZMod.stdAddChar (N := p)),
     ZMod.injective_stdAddChar.eq_iff] at hl
   exact (ZMod.natCast_eq_zero_iff l p).1 hl
 
@@ -31,17 +31,17 @@ theorem exists_cyclotomic_aut_of_embedding {p : ℕ} [Fact p.Prime] (E : Subfiel
       ∀ x (hx : x ∈ cyclotomicIntegers p), s ⟨x, hE x hx⟩ = σ ⟨x, hx⟩ := by
   set ζ : ℂ := ZMod.stdAddChar (1 : ZMod p)
   have hζ : IsPrimitiveRoot ζ p := is_primitive_root_std_add_char_one2 p
-  have hMem38 : ζ ∈ cyclotomicIntegers p := Subring.subset_closure rfl
+  have hZetaMem : ζ ∈ cyclotomicIntegers p := Subring.subset_closure rfl
   let g : cyclotomicIntegers p →+* ℂ :=
     { toFun := fun x => s ⟨x.1, hE x.1 x.2⟩
       map_one' := map_one s
       map_mul' := fun x y => map_mul s ⟨x.1, hE x.1 x.2⟩ ⟨y.1, hE y.1 y.2⟩
       map_zero' := map_zero s
       map_add' := fun x y => map_add s ⟨x.1, hE x.1 x.2⟩ ⟨y.1, hE y.1 y.2⟩ }
-  have hξ : IsPrimitiveRoot (g ⟨ζ, hMem38⟩) p := by
-    have hEPrime : IsPrimitiveRoot (⟨ζ, hE ζ hMem38⟩ : E) p :=
+  have hξ : IsPrimitiveRoot (g ⟨ζ, hZetaMem⟩) p := by
+    have hPrimRoot : IsPrimitiveRoot (⟨ζ, hE ζ hZetaMem⟩ : E) p :=
       IsPrimitiveRoot.of_map_of_injective (f := E.subtype) hζ Subtype.val_injective
-    exact hEPrime.map_of_injective s.injective
+    exact hPrimRoot.map_of_injective s.injective
   obtain ⟨k, -, hk⟩ := hζ.eq_pow_of_pow_eq_one hξ.pow_eq_one
   obtain ⟨i, -, hi⟩ := hξ.eq_pow_of_pow_eq_one hζ.pow_eq_one
   have hmem : ∀ x : cyclotomicIntegers p, g x ∈ cyclotomicIntegers p := by
@@ -51,7 +51,7 @@ theorem exists_cyclotomic_aut_of_embedding {p : ℕ} [Fact p.Prime] (E : Subfiel
       rw [Set.mem_singleton_iff] at hx
       subst hx
       rw [← hk]
-      exact pow_mem hMem38 k
+      exact pow_mem hZetaMem k
     | zero => exact (map_zero g).symm ▸ zero_mem _
     | one => exact (map_one g).symm ▸ one_mem _
     | add x y hx hy ihx ihy =>
@@ -67,7 +67,7 @@ theorem exists_cyclotomic_aut_of_embedding {p : ℕ} [Fact p.Prime] (E : Subfiel
     exact Subtype.ext (Subtype.mk.inj h2)
   have hsurj : Function.Surjective f := by
     have hle : cyclotomicIntegers p ≤ g.range := by
-      refine Subring.closure_le.2 (Set.singleton_subset_iff.2 ⟨⟨ζ, hMem38⟩ ^ i, ?_⟩)
+      refine Subring.closure_le.2 (Set.singleton_subset_iff.2 ⟨⟨ζ, hZetaMem⟩ ^ i, ?_⟩)
       rw [map_pow]
       exact hi
     rintro ⟨y, hy⟩

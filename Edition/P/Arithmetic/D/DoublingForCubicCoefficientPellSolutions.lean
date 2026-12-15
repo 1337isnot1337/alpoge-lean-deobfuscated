@@ -28,12 +28,12 @@ end CubicCoeffPellDoubling
 
 open CubicCoeffPellDoubling in
 theorem cubic_coeff_pell_doubling : CubicCoeffPellDoubling := by
-  intro a b c d a' c' ha hb hd h h' haLe
+  intro a b c d a' c' ha hb hd h h' hRel
   have hB : (1 : ℤ) ≤ (b : ℤ) ^ 3 := by exact_mod_cast Nat.one_le_pow _ _ hb
   have hD : (1 : ℤ) ≤ (d : ℤ) ^ 3 := by exact_mod_cast Nat.one_le_pow _ _ hd
   have hz : (d : ℤ) ^ 3 * (c : ℤ) ^ 2 = (b : ℤ) ^ 3 * (a : ℤ) ^ 2 + 1 := by exact_mod_cast h
   have hz' : (d : ℤ) ^ 3 * (c' : ℤ) ^ 2 = (b : ℤ) ^ 3 * (a' : ℤ) ^ 2 + 1 := by exact_mod_cast h'
-  have hlt : (a : ℤ) < a' := by exact_mod_cast haLe
+  have hlt : (a : ℤ) < a' := by exact_mod_cast hRel
   have ha0 : (0 : ℤ) ≤ a := by positivity
   have key := pell_cross_product_identity hz hz'
   have hsum : (0 : ℤ) ≤ c * a' + c' * a := by positivity

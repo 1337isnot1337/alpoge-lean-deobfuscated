@@ -33,7 +33,7 @@ private lemma height_mul_pow_le {hβ hγ L r : ℕ} (b c : K) (hb : scalarHeight
   rw [height_pow2] at hmul
   have hHeightNonneg : 0 ≤ scalarHeight b := (scalar_height_basic_facts K).2.2.1 b
   have hrLeL : (r : ℝ) ≤ L := by exact_mod_cast hr
-  have hPowBound8 : (r : ℝ) * scalarHeight b ≤ L * hβ :=
+  have hMulLe79 : (r : ℝ) * scalarHeight b ≤ L * hβ :=
     calc (r : ℝ) * scalarHeight b ≤ L * scalarHeight b := mul_le_mul_of_nonneg_right hrLeL hHeightNonneg
       _ ≤ L * hβ := mul_le_mul_of_nonneg_left hb (Nat.cast_nonneg L)
   linarith
@@ -74,7 +74,7 @@ theorem exponential_polynomial_subsequence : NondegenerateSubsequenceSpec := by
   refine ⟨W.card, fun s => (W.equivFin.symm s : K), fun s => grp (W.equivFin.symm s),
     ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact (Finset.card_filter_le _ _).trans (Finset.card_image_le.trans (by simp))
-  · refine And.intro (fun s => ?_) (fun s t hst m hm hPowBound8 => ?_)
+  · refine And.intro (fun s => ?_) (fun s t hst m hm hMulLe79 => ?_)
     · obtain ⟨j, hj⟩ := hExistsPow (W.equivFin.symm s)
       change (W.equivFin.symm s : K) ≠ 0
       rw [← hj]
@@ -86,7 +86,7 @@ theorem exponential_polynomial_subsequence : NondegenerateSubsequenceSpec := by
         apply hTorsion
         refine ⟨L * m, Nat.mul_pos hL hm, ?_⟩
         rw [pow_mul, div_pow, hj, hi]
-        exact hPowBound8
+        exact hMulLe79
       have heq : β j ^ L = β i ^ L := by
         rwa [div_pow, div_eq_one_iff_eq (pow_ne_zero _ (hNe i))] at hRatioPow
       apply W.equivFin.symm.injective

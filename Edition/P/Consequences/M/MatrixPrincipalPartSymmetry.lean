@@ -25,8 +25,7 @@ private theorem modular_s_smul_twice (τ : ℍ) : ModularGroup.S • (ModularGro
       Matrix.SpecialLinearGroup.coe_one]
   rw [← mul_smul, hS, ModularGroup.SL_neg_smul, one_smul]
 
-theorem IsWeightZeroMatrixForm.even_of_fourier_inversion (hL : MatrixFourierIdentities) {F : Matrix (Fin 2)
-    (Fin 2) (ZMod p) → ℍ → ℂ} (hF : IsWeightZeroMatrixForm F)
+theorem IsWeightZeroMatrixForm.even_of_fourier_inversion (hL : MatrixFourierIdentities) {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} (hF : IsWeightZeroMatrixForm F)
     (X : Matrix (Fin 2) (Fin 2) (ZMod p)) (τ : ℍ) : F (-X) τ = F X τ := by
   symm
   calc F X τ = F X (ModularGroup.S • (ModularGroup.S • τ)) := by rw [modular_s_smul_twice]
@@ -48,14 +47,14 @@ theorem HasMatrixPrincipalPart.even_and_det_support (hL : MatrixFourierIdentitie
     refine ⟨by simpa only [hneg] using h1, h2, fun m hm => h3 m ?_⟩
     rwa [det_neg_fin_two]
   have hcc := hc.coeffs_unique hc'
-  refine ⟨fun m X => ?_, fun m X hIff => ?_⟩
+  refine ⟨fun m X => ?_, fun m X hX => ?_⟩
   · have h := congrFun (congrFun hcc (-(m : ℤ))) X
     exact_mod_cast (hPc m (-X)).symm.trans (h.symm.trans (hPc m X))
-  · have hNonzero : c (-(m : ℤ)) X ≠ 0 := by
+  · have hcNeZero : c (-(m : ℤ)) X ≠ 0 := by
       rw [hPc]
-      exact_mod_cast hIff
+      exact_mod_cast hX
     by_contra h
-    refine hNonzero ((hc X).2.2 _ ?_)
+    refine hcNeZero ((hc X).2.2 _ ?_)
     push_cast
     exact fun h' => h (neg_injective h')
 
@@ -81,28 +80,28 @@ private theorem relation_pair_sum_eq_zero {R : ℕ × Matrix (Fin 2) (Fin 2) (ZM
     ring
 
 theorem exists_realization_of_even_det_support (hL : MatrixFourierIdentities) {P : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ}
-    (heven : ∀ m X, P (m, -X) = P (m, X)) (hEq2 : ∀ m X, P (m, X) ≠ 0 → (m : ZMod p) = X.det)
+    (heven : ∀ m X, P (m, -X) = P (m, X)) (hSupport49 : ∀ m X, P (m, X) ≠ 0 → (m : ZMod p) = X.det)
     (hP : P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p) :
     ∃ F, IsBoundedDenominatorMatrixForm F ∧ HasMatrixPrincipalPart F P := by
   obtain ⟨Q, hQ, R, hR, rfl⟩ := Submodule.mem_sup.1 hP
-  obtain ⟨F, hF, hNondegFQ⟩ := mem_principal_part_space_iff.1 hQ
-  obtain ⟨hQe, hDenPos⟩ := hNondegFQ.even_and_det_support hL hF.1
-  have hBezout2 : ∀ m X, R (m, -X) = R (m, X) := fun m X => by
+  obtain ⟨F, hF, hRSpec⟩ := mem_principal_part_space_iff.1 hQ
+  obtain ⟨hQe, hRDet⟩ := hRSpec.even_and_det_support hL hF.1
+  have hREven : ∀ m X, R (m, -X) = R (m, X) := fun m X => by
     have h := heven m X
     rw [Finsupp.add_apply, Finsupp.add_apply, hQe] at h
     exact add_left_cancel h
-  have hWeighted2 : ∀ m X, R (m, X) ≠ 0 → (m : ZMod p) = X.det := fun m X h => by
+  have hRDetEq : ∀ m X, R (m, X) ≠ 0 → (m : ZMod p) = X.det := fun m X h => by
     by_cases hq : Q (m, X) = 0
-    · exact hEq2 m X (by rwa [Finsupp.add_apply, hq, zero_add])
-    · exact hDenPos m X hq
-  have hRBound : R = 0 := by
+    · exact hSupport49 m X (by rwa [Finsupp.add_apply, hq, zero_add])
+    · exact hRDet m X hq
+  have hRZero : R = 0 := by
     refine Finsupp.ext fun ⟨m, X⟩ => ?_
     rw [Finsupp.coe_zero, Pi.zero_apply]
     by_contra h
-    have h2 := relation_pair_sum_eq_zero hR (hWeighted2 m X h)
-    rw [hBezout2] at h2
+    have h2 := relation_pair_sum_eq_zero hR (hRDetEq m X h)
+    rw [hREven] at h2
     exact h (add_self_eq_zero.1 h2)
-  subst hRBound
+  subst hRZero
   exact ⟨F, hF, by rwa [add_zero]⟩
 
 end ArithmeticResults

@@ -24,19 +24,19 @@ theorem not_affine_compatible_of_no_scaling {W₁ W₂ : WeierstrassCurve ℂ}
     (Λ₁ Λ₂ : PeriodPair) (h₁ : IsCompatiblePeriodPair W₁ Λ₁) (h₂ : IsCompatiblePeriodPair W₂ Λ₂) (τ₁ τ₂ : ℍ)
     (hτ₁ : (τ₁ : ℂ) = Λ₁.ω₁ / Λ₁.ω₂) (hτ₂ : (τ₂ : ℂ) = Λ₂.ω₁ / Λ₂.ω₂)
     (X : Matrix (Fin 2) (Fin 2) ℤ) : ¬ IsMobiusTransform X τ₁ τ₂ := by
-  rintro ⟨hDetAux4, hX⟩
+  rintro ⟨hMem, hX⟩
   have hw₁ := omega_two_ne_zero3 Λ₁
   have hw₂ := omega_two_ne_zero3 Λ₂
   have hμ : (X 0 0 : ℂ) - X 1 0 * τ₂ ≠ 0 := by
     intro h0
-    have hMapAux4 := congrArg Complex.im h0
+    have hIm := congrArg Complex.im h0
     simp only [Complex.sub_im, Complex.intCast_im, Complex.mul_im, Complex.intCast_re, zero_mul,
-      add_zero, zero_sub, Complex.zero_im, neg_eq_zero, mul_eq_zero, Int.cast_eq_zero] at hMapAux4
-    have hc : X 1 0 = 0 := hMapAux4.resolve_right (UpperHalfPlane.im_pos τ₂).ne'
+      add_zero, zero_sub, Complex.zero_im, neg_eq_zero, mul_eq_zero, Int.cast_eq_zero] at hIm
+    have hc : X 1 0 = 0 := hIm.resolve_right (UpperHalfPlane.im_pos τ₂).ne'
     have ha : X 0 0 = 0 := by
       simpa [hc] using h0
-    rw [Matrix.det_fin_two, ha, hc] at hDetAux4
-    simp at hDetAux4
+    rw [Matrix.det_fin_two, ha, hc] at hMem
+    simp at hMem
   refine div_ne_zero (mul_ne_zero hμ hw₂) hw₁
     (h Λ₁ Λ₂ h₁ h₂ (((X 0 0 : ℂ) - X 1 0 * τ₂) * Λ₂.ω₂ / Λ₁.ω₂) ?_)
   intro ω hω

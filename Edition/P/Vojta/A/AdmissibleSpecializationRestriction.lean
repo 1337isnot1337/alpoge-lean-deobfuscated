@@ -34,10 +34,10 @@ open AdmissibleSpecializationRestriction in
 theorem admissible_specialization_restrict : AdmissibleSpecializationRestriction := by
   intro F _ 𝒢 a X L L' J hD
   obtain ⟨_, _, _, hX, m, hm, hH⟩ := hD
-  have hlog := log_nat_nonneg_of_two_le hX
+  have hXAux := log_nat_nonneg_of_two_le hX
   refine ⟨?_, fun a₁ L₁ L₁' hs ha hL hL' ↦ ⟨hs, ha, hL, hX, m, ?_, ?_⟩⟩
-  · exact (nat_cast_mul_le_mul_of_nonneg (Nat.pow_le_pow_left (by omega) _) hlog).trans hm
-  · exact (nat_cast_mul_le_mul_of_nonneg (Nat.pow_le_pow_right (by omega) (size_mono hL')) hlog).trans hm
-  · exact fun H hNonzero hPolyBound ↦ hH H hNonzero (polynomial_bound_mono_left (size_mono hL') hPolyBound)
+  · exact (nat_cast_mul_le_mul_of_nonneg (Nat.pow_le_pow_left (by omega) _) hXAux).trans hm
+  · exact (nat_cast_mul_le_mul_of_nonneg (Nat.pow_le_pow_right (by omega) (size_mono hL')) hXAux).trans hm
+  · exact fun H hNonzero hMem ↦ hH H hNonzero (polynomial_bound_mono_left (size_mono hL') hMem)
 
 end ArithmeticCore.V.AtlasAssembly

@@ -331,14 +331,14 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
   have h₁ : N + 2 + n ≤ G^[1] (N + M + n + k) := by have := hb 2; have := g.add_two_le_growth (N + M + n + k); simp; omega
   have hM : M ≤ G^[2] (N + M + n + k) := by have := hb 2; omega
   have hN : N + 2 ≤ G^[2] (N + M + n + k) := by have := hb 2; omega
-  have hC2Le2 : c₂ ≤ G^[2] (N + M + n + k) := hc₂.trans (g.growth_le_step h₁)
-  have hA : 1 + M * c₂ ≤ G^[4] (N + M + n + k) := g.val_add_le (by have := hb 3; omega) (g.val_prod_le_add hM hC2Le2)
+  have hC2Le : c₂ ≤ G^[2] (N + M + n + k) := hc₂.trans (g.growth_le_step h₁)
+  have hA : 1 + M * c₂ ≤ G^[4] (N + M + n + k) := g.val_add_le (by have := hb 3; omega) (g.val_prod_le_add hM hC2Le)
   have hB : 1 + M * c₂ + M * (N + 2) ≤ G^[5] (N + M + n + k) := g.val_add_le hA (g.up (g.val_prod_le_add hM hN) (by norm_num))
   have hD : 1 + (1 + M * c₂ + M * (N + 2)) + n ≤ G^[7] (N + M + n + k) :=
     g.val_add_le (g.val_add_le (by have := hb 5; omega) hB) (by have := hb 6; omega)
-  have hNormC4 : c₄ ≤ G^[8] (N + M + n + k) := hc₄.trans (g.growth_le_step hD)
+  have hC4Le : c₄ ≤ G^[8] (N + M + n + k) := hc₄.trans (g.growth_le_step hD)
   have hE : c₄ * k + 1 ≤ G^[10] (N + M + n + k) :=
-    g.val_add_le (g.val_prod_le_add hNormC4 (by have := hb 8; omega)) (by have := hb 9; omega)
+    g.val_add_le (g.val_prod_le_add hC4Le (by have := hb 8; omega)) (by have := hb 9; omega)
   have hF : (N + 4) * (c₄ * k + 1) ≤ G^[11] (N + M + n + k) := g.val_prod_le_add (by have := hb 10; omega) hE
   have heq : c₄ * k + 1 + (N + 2 + 1) * (c₄ * k + 1) = (N + 4) * (c₄ * k + 1) := by ring
   rw [heq]

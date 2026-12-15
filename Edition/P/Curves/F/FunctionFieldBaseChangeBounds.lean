@@ -23,14 +23,14 @@ theorem finrank_le_of_exceptional_generator {k k' M M' : Type} [Field k] [Field 
   classical
   let b := Module.finBasis k N
   let v : Fin (finrank k N) → M := fun i => (b i : M)
-  have hWitness : LinearIndependent k v := b.linearIndependent.map' N.subtype N.ker_subtype
-  have hs : LinearIndepOn k id (Set.range v) := (linearIndepOn_id_range_iff hWitness.injective).2 hWitness
+  have hLinIndep : LinearIndependent k v := b.linearIndependent.map' N.subtype N.ker_subtype
+  have hs : LinearIndepOn k id (Set.range v) := (linearIndepOn_id_range_iff hLinIndep.injective).2 hLinIndep
   let B := Basis.extend hs
   let B' := IsBaseChange.basis B h
   let j : Fin (finrank k N) → hs.extend (Set.subset_univ _) :=
     fun i => ⟨v i, hs.subset_extend (Set.subset_univ _) ⟨i, rfl⟩⟩
   have hj : Function.Injective j := fun a c hac =>
-    hWitness.injective (by have h' := congrArg Subtype.val hac; exact h')
+    hLinIndep.injective (by have h' := congrArg Subtype.val hac; exact h')
   have hli : LinearIndependent k' (fun i => ε (v i)) := by
     have := B'.linearIndependent.comp j hj
     convert this using 1
@@ -111,28 +111,28 @@ end FunctionFieldBaseChange
 
 theorem genus_base_change_of_inputs : GenusInvarianceOfBaseChange := by
   intro _ _ hFG _ hEF k K k' K' _ _ _ _ _ _ _ _ _ _ _ _ hK halg hadj g hg
-  obtain ⟨hProj3, hFinrank8, hdeg⟩ := hEF k K k' K' hK halg hadj
+  obtain ⟨hProj, hFinrank, hGenericDeg⟩ := hEF k K k' K' hK halg hadj
   have : PerfectField k' := Algebra.IsAlgebraic.perfectField k
-  have : Algebra.IsPushout k k' K K' := hProj3.symm
+  have : Algebra.IsPushout k k' K K' := hProj.symm
   have : FiniteDimensional k (regularFormsAtAllValuationRings k K) := ((hFG k K).2 hK).1
-  have : FiniteDimensional k' (regularFormsAtAllValuationRings k' K') := ((hFG k' K').2 hFinrank8).1
+  have : FiniteDimensional k' (regularFormsAtAllValuationRings k' K') := ((hFG k' K').2 hFinrank).1
   have hg' : HasRiemannRochGenus k' K' (Module.finrank k' (regularFormsAtAllValuationRings k' K')) :=
-    ((hFG k' K').1 _).2 ⟨hFinrank8, rfl⟩
-  have hKAux6 : Module.finrank k (regularFormsAtAllValuationRings k K) = g := (((hFG k K).1 g).1 hg).2
-  have h1 : g ≤ Module.finrank k' (regularFormsAtAllValuationRings k' K') := hKAux6 ▸
+    ((hFG k' K').1 _).2 ⟨hFinrank, rfl⟩
+  have hFinrankEq : Module.finrank k (regularFormsAtAllValuationRings k K) = g := (((hFG k K).1 g).1 hg).2
+  have h1 : g ≤ Module.finrank k' (regularFormsAtAllValuationRings k' K') := hFinrankEq ▸
     FunctionFieldBaseChange.finrank_le_of_exceptional_generator (KaehlerDifferential.isBaseChange k k' K K') _ _
       fun ω hω => FunctionFieldBaseChange.kaehlerMap_mem_of_mem ω hω
-  obtain ⟨⟨φ, hφ⟩, imported_bound_spec⟩ := hg
-  obtain ⟨hStepError, hAux28, hRealization⟩ := imported_bound_spec φ hφ
-  obtain ⟨hGeneric, hDegBound⟩ := hdeg φ hStepError
+  obtain ⟨⟨φ, hφ⟩, hBoundSpec⟩ := hg
+  obtain ⟨hTraceBound, hAux, hEval⟩ := hBoundSpec φ hφ
+  obtain ⟨hGeneric, hDegBound⟩ := hGenericDeg φ hTraceBound
   have hφ' : algebraMap K K' φ ∉ (algebraMap k' K').range := by
     rintro ⟨c, hc⟩
     exact hGeneric (hc ▸ isAlgebraic_algebraMap c)
-  obtain ⟨_, _, hDerivAux5⟩ := hg'.2 _ hφ'
+  obtain ⟨_, _, hFinrankProp⟩ := hg'.2 _ hφ'
   set g' := Module.finrank k' (regularFormsAtAllValuationRings k' K')
   have hn : 0 < Module.finrank (IntermediateField.adjoin k {φ}) K := Module.finrank_pos
-  obtain ⟨m, hm, hm', hProductBound3⟩ :=
-    (hRealization.and (hDerivAux5.and (Filter.eventually_ge_atTop (g + g' + 1)))).exists
+  obtain ⟨m, hm, hm', hmLarge⟩ :=
+    (hEval.and (hFinrankProp.and (Filter.eventually_ge_atTop (g + g' + 1)))).exists
   rw [hDegBound] at hm'
   have hmn : m ≤ m * Module.finrank (IntermediateField.adjoin k {φ}) K :=
     Nat.le_mul_of_pos_right m hn

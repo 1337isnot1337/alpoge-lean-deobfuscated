@@ -30,7 +30,7 @@ theorem HasBiQExpansionWithPoles.exists_invariant_coeff_functions {a b : ℕ} {c
   set C : ℕ → ℍ → ℂ := fun m σ ↦
     (∑' n, algebraMap A ℂ (c m n) * qParam ((1 : ℕ) : ℝ) (σ : ℂ) ^ n) /
       qParam ((1 : ℕ) : ℝ) (σ : ℂ) ^ b with hC
-  have hFiberSum : ∀ σ, HasQExpansionWithPole 1 a (fun m ↦ C m σ) fun τ ↦ f τ σ := by
+  have hSigmaRel : ∀ σ, HasQExpansionWithPole 1 a (fun m ↦ C m σ) fun τ ↦ f τ σ := by
     intro σ τ
     have hS : qParam ((1 : ℕ) : ℝ) (σ : ℂ) ^ b ≠ 0 := pow_ne_zero _ (qParam_ne_zero _)
     have h := (hc τ σ).prod_fiberwise fun m ↦ by
@@ -42,14 +42,14 @@ theorem HasBiQExpansionWithPoles.exists_invariant_coeff_functions {a b : ℕ} {c
       simp only [hC, Algebra.algebraMap_self, RingHom.id_apply]
       ring
     · field_simp
-  refine ⟨C, hFiberSum, fun m σ ↦ ?_, fun m γ σ ↦ ?_⟩
+  refine ⟨C, hSigmaRel, fun m σ ↦ ?_, fun m γ σ ↦ ?_⟩
   · have hS : qParam ((1 : ℕ) : ℝ) (σ : ℂ) ^ b ≠ 0 := pow_ne_zero _ (qParam_ne_zero _)
     convert (hsum m σ).hasSum using 1
     simp only [hC]
     field_simp
   · refine sub_eq_zero.mp (q_coeff_zero_of_hasSum_zero (N := 1) one_pos
       (d := fun k ↦ C k (γ • σ) - C k σ) (fun τ ↦ ?_) m)
-    have h := (hFiberSum (γ • σ) τ).sub (hFiberSum σ τ)
+    have h := (hSigmaRel (γ • σ) τ).sub (hSigmaRel σ τ)
     simp only [hf, sub_self, Algebra.algebraMap_self, RingHom.id_apply] at h
     convert h using 1
     funext k

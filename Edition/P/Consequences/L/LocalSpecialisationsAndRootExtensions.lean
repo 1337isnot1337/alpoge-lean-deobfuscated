@@ -22,64 +22,62 @@ theorem nonempty_local_of_prime (W : ι → Ω) (x : ι → E) (hWx : Specialize
       ∀ a : A, ∃ t s : MvPolynomial ι E, aeval x s ≠ 0 ∧ (a : Ω) * aeval W s = aeval W t ∧
         φ a * aeval x s = aeval x t := by
   classical
-  let evalBounded : MvPolynomial ι E →ₐ[E] E := aeval x
-  let evalWittVector : MvPolynomial ι E →ₐ[E] Ω := aeval W
-  let P : Ideal (MvPolynomial ι E) := RingHom.ker evalBounded.toRingHom
+  let evalX : MvPolynomial ι E →ₐ[E] E := aeval x
+  let evalW : MvPolynomial ι E →ₐ[E] Ω := aeval W
+  let P : Ideal (MvPolynomial ι E) := RingHom.ker evalX.toRingHom
   have : P.IsPrime := RingHom.ker_isPrime _
-  have hxu : ∀ s : P.primeCompl, IsUnit (evalBounded s) := fun s => Ne.isUnit fun h => s.2 (RingHom.mem_ker.2 h)
-  have hWNondeg : ∀ s : P.primeCompl, IsUnit (evalWittVector s) := fun s => Ne.isUnit fun h => s.2 (RingHom.mem_ker.2 (hWx _ h))
+  have hxu : ∀ s : P.primeCompl, IsUnit (evalX s) := fun s => Ne.isUnit fun h => s.2 (RingHom.mem_ker.2 h)
+  have hEvalUnit : ∀ s : P.primeCompl, IsUnit (evalW s) := fun s => Ne.isUnit fun h => s.2 (RingHom.mem_ker.2 (hWx _ h))
   let Lp := Localization.AtPrime P
-  let hLocW : Lp →ₐ[E] Ω := IsLocalization.liftAlgHom hWNondeg
+  let liftAlgHom2 : Lp →ₐ[E] Ω := IsLocalization.liftAlgHom hEvalUnit
   let lx : Lp →ₐ[E] E := IsLocalization.liftAlgHom hxu
-  have hLProductBound : ∀ (t : MvPolynomial ι E) (s : P.primeCompl) (v : Ω),
-      hLocW (IsLocalization.mk' Lp t s) = v ↔ evalWittVector t = evalWittVector s * v := fun t s v => IsLocalization.lift_mk'_spec _ _ _ _
-  have hLogX : ∀ (t : MvPolynomial ι E) (s : P.primeCompl) (v : E),
-      lx (IsLocalization.mk' Lp t s) = v ↔ evalBounded t = evalBounded s * v := fun t s v => IsLocalization.lift_mk'_spec _ _ _ _
-  let A : Subalgebra E Ω := hLocW.range
-  let rr : Lp →+* A := (hLocW.rangeRestrict : Lp →+* A)
-  have hrSq : Function.Surjective rr := hLocW.rangeRestrict_surjective
+  have hLocOmega : ∀ (t : MvPolynomial ι E) (s : P.primeCompl) (v : Ω),
+      liftAlgHom2 (IsLocalization.mk' Lp t s) = v ↔ evalW t = evalW s * v := fun t s v => IsLocalization.lift_mk'_spec _ _ _ _
+  have hLocE : ∀ (t : MvPolynomial ι E) (s : P.primeCompl) (v : E),
+      lx (IsLocalization.mk' Lp t s) = v ↔ evalX t = evalX s * v := fun t s v => IsLocalization.lift_mk'_spec _ _ _ _
+  let A : Subalgebra E Ω := liftAlgHom2.range
+  let rr : Lp →+* A := (liftAlgHom2.rangeRestrict : Lp →+* A)
+  have hrrSurj : Function.Surjective rr := liftAlgHom2.rangeRestrict_surjective
   let localEval : Lp →+* E := lx
-  have hKer : RingHom.ker rr ≤ RingHom.ker localEval := by
+  have hKerLe : RingHom.ker rr ≤ RingHom.ker localEval := by
     intro z hz
     rw [RingHom.mem_ker] at hz ⊢
     obtain ⟨⟨t, s⟩, rfl⟩ := IsLocalization.mk'_surjective P.primeCompl z
-    have h0 : hLocW (IsLocalization.mk' Lp t s) = 0 := congrArg Subtype.val hz
-    rw [hLProductBound, mul_zero] at h0
-    exact (hLogX t s 0).2 (by rw [mul_zero]; exact hWx _ h0)
-  let liftMap4 : A →+* E := rr.liftOfSurjective hrSq ⟨localEval, hKer⟩
-  have hMemR : ∀ z, liftMap4 (rr z) = lx z := fun z => rr.liftOfSurjective_comp_apply hrSq ⟨localEval, hKer⟩ z
-  have hEmbedding : ∀ p, (rr (algebraMap _ Lp p) : Ω) = evalWittVector p := fun p => IsLocalization.lift_eq _ _
-  have hLiftEval2 : ∀ p, liftMap4 (rr (algebraMap _ Lp p)) = evalBounded p := fun p => (hMemR _).trans (IsLocalization.lift_eq _ _)
-  have hcomm : ∀ e : E, liftMap4 (algebraMap E A e) = e := fun e => by
-    have h : algebraMap E A e = rr (algebraMap _ Lp (C e)) := Subtype.ext (by rw [hEmbedding]; simp [evalWittVector])
-    rw [h, hLiftEval2]
-    simp [evalBounded]
-  obtain ⟨φ, hφ⟩ : ∃ φ : A →ₐ[E] E, ∀ z, φ z = liftMap4 z := ⟨{ toRingHom := liftMap4, commutes' := hcomm }, fun _ => rfl⟩
-  have hW : ∀ i, W i ∈ A := fun i => by rw [← show (rr (algebraMap _ Lp (X i)) : Ω) =
-      W i by rw [hEmbedding]; simp [evalWittVector]]; exact (rr _).2
+    have h0 : liftAlgHom2 (IsLocalization.mk' Lp t s) = 0 := congrArg Subtype.val hz
+    rw [hLocOmega, mul_zero] at h0
+    exact (hLocE t s 0).2 (by rw [mul_zero]; exact hWx _ h0)
+  let liftMap : A →+* E := rr.liftOfSurjective hrrSurj ⟨localEval, hKerLe⟩
+  have hLiftComp : ∀ z, liftMap (rr z) = lx z := fun z => rr.liftOfSurjective_comp_apply hrrSurj ⟨localEval, hKerLe⟩ z
+  have hrrAlgebraMap : ∀ p, (rr (algebraMap _ Lp p) : Ω) = evalW p := fun p => IsLocalization.lift_eq _ _
+  have hLiftAlgebraMap : ∀ p, liftMap (rr (algebraMap _ Lp p)) = evalX p := fun p => (hLiftComp _).trans (IsLocalization.lift_eq _ _)
+  have hcomm : ∀ e : E, liftMap (algebraMap E A e) = e := fun e => by
+    have h : algebraMap E A e = rr (algebraMap _ Lp (C e)) := Subtype.ext (by rw [hrrAlgebraMap]; simp [evalW])
+    rw [h, hLiftAlgebraMap]
+    simp [evalX]
+  obtain ⟨φ, hφ⟩ : ∃ φ : A →ₐ[E] E, ∀ z, φ z = liftMap z := ⟨{ toRingHom := liftMap, commutes' := hcomm }, fun _ => rfl⟩
+  have hW : ∀ i, W i ∈ A := fun i => by rw [← show (rr (algebraMap _ Lp (X i)) : Ω) = W i by rw [hrrAlgebraMap]; simp [evalW]]; exact (rr _).2
   refine ⟨A, φ, hW, fun i => ?_, fun a ha => ?_, fun a => ?_⟩
-  · have e : (⟨W i, hW i⟩ : A) = rr (algebraMap _ Lp (X i)) := Subtype.ext (by rw [hEmbedding]; simp [evalWittVector])
-    rw [hφ, e, hLiftEval2]
-    simp [evalBounded]
-  · obtain ⟨y, rfl⟩ := hrSq a
+  · have e : (⟨W i, hW i⟩ : A) = rr (algebraMap _ Lp (X i)) := Subtype.ext (by rw [hrrAlgebraMap]; simp [evalW])
+    rw [hφ, e, hLiftAlgebraMap]
+    simp [evalX]
+  · obtain ⟨y, rfl⟩ := hrrSurj a
     obtain ⟨⟨t, s⟩, rfl⟩ := IsLocalization.mk'_surjective P.primeCompl y
-    rw [hφ, hMemR] at ha
+    rw [hφ, hLiftComp] at ha
     have ht : t ∈ P.primeCompl := fun ht =>
-      ha ((hLogX t s 0).2 (by rw [mul_zero]; exact RingHom.mem_ker.1 ht))
+      ha ((hLocE t s 0).2 (by rw [mul_zero]; exact RingHom.mem_ker.1 ht))
     exact ((IsLocalization.AtPrime.isUnit_mk'_iff Lp P t s).2 ht).map rr
-  · obtain ⟨y, rfl⟩ := hrSq a
+  · obtain ⟨y, rfl⟩ := hrrSurj a
     obtain ⟨⟨t, s⟩, rfl⟩ := IsLocalization.mk'_surjective P.primeCompl y
     refine ⟨t, s, s.2 ∘ fun h => RingHom.mem_ker.2 h, ?_, ?_⟩
-    · have h := (hLProductBound t s (hLocW (IsLocalization.mk' Lp t s))).1 rfl
+    · have h := (hLocOmega t s (liftAlgHom2 (IsLocalization.mk' Lp t s))).1 rfl
       rw [mul_comm] at h
       exact h.symm
-    · rw [hφ, hMemR]
-      have h := (hLogX t s (lx (IsLocalization.mk' Lp t s))).1 rfl
+    · rw [hφ, hLiftComp]
+      have h := (hLocE t s (lx (IsLocalization.mk' Lp t s))).1 rfl
       rw [mul_comm] at h
       exact h.symm
 
-theorem specialisation_ne_zero_of_alg_of_size [CharZero E] {e : ℕ} {T : Finset ι} {W : ι → Ω} {x : ι →
-    E} (h : ImportedGeneralCase e W T x)
+theorem specialisation_ne_zero_of_alg_of_size [CharZero E] {e : ℕ} {T : Finset ι} {W : ι → Ω} {x : ι → E} (h : ImportedGeneralCase e W T x)
     (hind : AlgebraicIndependent E fun t : T => W t) {A : Subalgebra E Ω} (φ : A →ₐ[E] E)
     (hloc : ∀ a : A, ∃ t s : MvPolynomial ι E, aeval x s ≠ 0 ∧ (a : Ω) * aeval W s = aeval W t ∧
       φ a * aeval x s = aeval x t) (a : A) (hsize : AlgOfSize2 e (fun t : T => W t) (a : Ω)) (h0 : (a : Ω) ≠ 0) :
@@ -112,17 +110,17 @@ theorem reduction_baseChange [IsAlgClosed E] {ν : Type} (A : Subalgebra E Ω) (
   let A' : Subalgebra E Ω := S'.restrictScalars E
   have hA : A ≤ A' := fun a ha => (Subalgebra.mem_restrictScalars E).2 (S'.algebraMap_mem ⟨a, ha⟩)
   let f : A' →+* S' := RingHom.codRestrict (A'.val : A' →+* Ω) S' fun z => (Subalgebra.mem_restrictScalars E).1 z.2
-  have hfa2 : ∀ a : A, f ⟨a, hA a.2⟩ = algebraMap A S' a := fun a => Subtype.ext rfl
-  have hPsiSpec2 : ∀ a : A, ψ (algebraMap A S' a) = φ a := fun a => RingHom.congr_fun hψ a
+  have hfAlgebraMap : ∀ a : A, f ⟨a, hA a.2⟩ = algebraMap A S' a := fun a => Subtype.ext rfl
+  have hPsiAlgebraMap : ∀ a : A, ψ (algebraMap A S' a) = φ a := fun a => RingHom.congr_fun hψ a
   let φ' : A' →ₐ[E] E :=
     { toRingHom := ψ.comp f
       commutes' := fun e => by
         have h : f (algebraMap E A' e) = algebraMap A S' (algebraMap E A e) := Subtype.ext rfl
         change ψ (f _) = e
-        rw [h, hPsiSpec2, φ.commutes]
+        rw [h, hPsiAlgebraMap, φ.commutes]
         rfl }
   refine ⟨A', hA, φ', fun l => (Subalgebra.mem_restrictScalars E).2 (Algebra.subset_adjoin ⟨l, rfl⟩), fun a => ?_⟩
   change ψ (f _) = φ a
-  rw [hfa2, hPsiSpec2]
+  rw [hfAlgebraMap, hPsiAlgebraMap]
 
 end ArithmeticResults.LogCotangent2.UniformArithmeticBoundsReduction

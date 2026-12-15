@@ -39,10 +39,10 @@ private theorem collinear_image_linearMap {E F : Type*} [AddCommGroup E] [Module
     [Module ℝ F] (f : E →ₗ[ℝ] F) {s : Set E} (hs : Collinear ℝ s) : Collinear ℝ (f '' s) := by
   rcases s.eq_empty_or_nonempty with rfl | ⟨p₀, hp₀⟩
   · simpa using collinear_empty ℝ F
-  obtain ⟨v, hWitness⟩ := (collinear_iff_of_mem hp₀).1 hs
+  obtain ⟨v, hvSpan⟩ := (collinear_iff_of_mem hp₀).1 hs
   refine (collinear_iff_of_mem (Set.mem_image_of_mem f hp₀)).2 ⟨f v, ?_⟩
   rintro _ ⟨p, hp, rfl⟩
-  obtain ⟨r, rfl⟩ := hWitness p hp
+  obtain ⟨r, rfl⟩ := hvSpan p hp
   exact ⟨r, by simp⟩
 
 private theorem complex_transfer_of_config {g : ℕ} {S : Set (EuclideanSpace ℝ (Fin 2))}

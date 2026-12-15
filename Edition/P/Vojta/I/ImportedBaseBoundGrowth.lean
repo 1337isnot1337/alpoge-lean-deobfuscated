@@ -13,15 +13,14 @@ namespace ArithmeticCore.V.Vojta
 open NumberField
 
 private theorem numberFieldPrimeSelectionBound_mono {d : ℕ} {ι κ : Type} [Fintype ι] [Fintype κ] {n s k J₀ Q J₁ Q₁ : ℕ}
-    (h : NumberFieldPrimeSelectionBound d ι κ n s k J₀ Q) (hIndexJ : J₀ ≤ J₁) (hQ : Q ≤ Q₁) :
-        NumberFieldPrimeSelectionBound d ι κ n s k J₁ Q₁ := by
-  intro F _ _ hd J z ρ u g τ γ M h1 h2 h3 h4 h5 h6 h7
+    (h : NumberFieldPrimeSelectionBound d ι κ n s k J₀ Q) (hIndexJ : J₀ ≤ J₁) (hQ : Q ≤ Q₁) : NumberFieldPrimeSelectionBound d ι κ n s k J₁ Q₁ := by
+  intro F _ _ hd J z ρ u g τ γ M h1 h2 h3 h4 h5 hQBound h7
   have hQ' : (Q : ℝ) ≤ Q₁ := Nat.cast_le.2 hQ
   have hdisc : (0 : ℝ) ≤ 1 + Real.log |(discr F : ℝ)| :=
     add_nonneg zero_le_one (Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero F)))
   refine h F hd J z ρ u g τ γ M ((Nat.cast_le.2 hIndexJ).trans h1)
     ((mul_le_mul_of_nonneg_right hQ' hdisc).trans h2) h3
-    (fun i => ⟨(h4 i).1, fun a => ?_, (h4 i).2.2⟩) h5 h6 h7
+    (fun i => ⟨(h4 i).1, fun a => ?_, (h4 i).2.2⟩) h5 hQBound h7
   exact (mul_le_mul_of_nonneg_right hQ' (Real.log_nonneg (le_max_left _ _))).trans ((h4 i).2.1 a)
 
 private theorem term_le_baseBound (B importedBlockSize : ℕ → ℕ) (k : ℕ) :
@@ -35,12 +34,12 @@ theorem baseBound_properties : PrimeSelectionGrowthOfVanishing := by
   · exact (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) (by omega))
   · exact Finset.sum_le_sum_of_subset (Finset.range_mono (by omega))
   intro d ι κ _ _ n s k h1 h2 hd hn hnk hs
-  have hKLe : k * k ≤ importedBlockSize k := (sq k).symm.le.trans (hO.1 k)
-  have hk : k ≤ importedBlockSize k := (Nat.le_mul_self k).trans hKLe
+  have hSqLe : k * k ≤ importedBlockSize k := (sq k).symm.le.trans (hO.1 k)
+  have hk : k ≤ importedBlockSize k := (Nat.le_mul_self k).trans hSqLe
   have hc := hO.2 d ι κ n s k _ _ h1 h2 hd hn hnk hs
     (hB _ _ _ _ _ _
-      (by rw [Fintype.card_prod, Fintype.card_fin]; exact (Nat.mul_le_mul h1 hd).trans hKLe)
-      (by rw [Fintype.card_prod, Fintype.card_fin]; exact (Nat.mul_le_mul h2 hd).trans hKLe)
+      (by rw [Fintype.card_prod, Fintype.card_fin]; exact (Nat.mul_le_mul h1 hd).trans hSqLe)
+      (by rw [Fintype.card_prod, Fintype.card_fin]; exact (Nat.mul_le_mul h2 hd).trans hSqLe)
       (by rw [Fintype.card_unit]; omega) hn (hnk.trans hk) (hs.trans hk))
   have hb := term_le_baseBound B importedBlockSize k
   exact numberFieldPrimeSelectionBound_mono hc (le_trans (by nlinarith) hb)

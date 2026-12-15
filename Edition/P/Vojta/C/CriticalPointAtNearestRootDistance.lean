@@ -48,10 +48,10 @@ theorem exists_root_valuation_eq_one [IsAlgClosed M] (h : M[X]) (hle : ∀ j, O.
   have hHNeZero : h ≠ 0 := by
     rintro rfl
     simp at h0
-  have hPowLe : ∀ r ∈ h.roots, 1 < O.valuation r := by
+  have hRootsVal : ∀ r ∈ h.roots, 1 < O.valuation r := by
     intro r hr
-    have hRoot5 : h.IsRoot r := (mem_roots hHNeZero).1 hr
-    refine lt_of_le_of_ne ?_ (hNonzero r hRoot5).symm
+    have hRoot : h.IsRoot r := (mem_roots hHNeZero).1 hr
+    refine lt_of_le_of_ne ?_ (hNonzero r hRoot).symm
     by_contra hlt
     push Not at hlt
     have hS : O.valuation (∑ i ∈ Finset.range h.natDegree, h.coeff (i + 1) * r ^ (i + 1)) < 1 := by
@@ -60,17 +60,17 @@ theorem exists_root_valuation_eq_one [IsAlgClosed M] (h : M[X]) (hle : ∀ j, O.
       calc O.valuation (h.coeff (i + 1)) * O.valuation r ^ (i + 1) ≤ O.valuation r ^ (i + 1) :=
             mul_le_of_le_one_left' (hle _)
         _ < 1 := pow_lt_one₀ zero_le hlt (Nat.succ_ne_zero i)
-    have hRealization : h.eval r = (∑ i ∈ Finset.range h.natDegree, h.coeff (i + 1) * r ^ (i + 1)) + 1 := by
+    have hEvalExpand : h.eval r = (∑ i ∈ Finset.range h.natDegree, h.coeff (i + 1) * r ^ (i + 1)) + 1 := by
       rw [eval_eq_sum_range, Finset.sum_range_succ', h0, pow_zero, mul_one]
-    have hWitness : O.valuation (h.eval r) = 1 := by
-      rw [hRealization, (O.valuation).map_add_eq_of_lt_right (by rwa [map_one]), map_one]
-    rw [hRoot5.eq_zero, map_zero] at hWitness
-    exact zero_ne_one hWitness
-  have hFactorAux3 : ∀ a ∈ h.roots, X - C a = C (-a) * (1 - C a⁻¹ * X) := by
+    have hValEval : O.valuation (h.eval r) = 1 := by
+      rw [hEvalExpand, (O.valuation).map_add_eq_of_lt_right (by rwa [map_one]), map_one]
+    rw [hRoot.eq_zero, map_zero] at hValEval
+    exact zero_ne_one hValEval
+  have hFactor : ∀ a ∈ h.roots, X - C a = C (-a) * (1 - C a⁻¹ * X) := by
     intro a ha
     have ha0 : a ≠ 0 := by
       rintro rfl
-      simpa using hPowLe 0 ha
+      simpa using hRootsVal 0 ha
     have e : C a * C a⁻¹ = (1 : M[X]) := by rw [← C_mul, mul_inv_cancel₀ ha0, C_1]
     rw [C_neg]
     linear_combination (-X) * e
@@ -80,23 +80,23 @@ theorem exists_root_valuation_eq_one [IsAlgClosed M] (h : M[X]) (hle : ∀ j, O.
   have hQ : (h.roots.map fun a => 1 - C a⁻¹ * X) = ((h.roots.map (·⁻¹)).map fun b => 1 - C b * X) := by
     rw [Multiset.map_map]
     rfl
-  have formsComplexity : h = C (h.leadingCoeff * (h.roots.map fun a => -a).prod) *
+  have hProdForm : h = C (h.leadingCoeff * (h.roots.map fun a => -a).prod) *
       ((h.roots.map (·⁻¹)).map fun b => 1 - C b * X).prod := by
     calc h = C h.leadingCoeff * (h.roots.map fun a => X - C a).prod :=
           (C_leadingCoeff_mul_prod_multiset_X_sub_C IsAlgClosed.card_roots_eq_natDegree).symm
-      _ = _ := by rw [Multiset.map_congr rfl hFactorAux3, Multiset.prod_map_mul, hA, hQ, C_mul, mul_assoc]
+      _ = _ := by rw [Multiset.map_congr rfl hFactor, Multiset.prod_map_mul, hA, hQ, C_mul, mul_assoc]
   have hB : ∀ b ∈ h.roots.map (·⁻¹), O.valuation b < 1 := by
     intro b hb
     obtain ⟨a, ha, rfl⟩ := Multiset.mem_map.1 hb
     rw [map_inv₀]
-    exact inv_lt_one_of_one_lt₀ (hPowLe a ha)
-  obtain ⟨hQNonneg, hQs⟩ := prod_linear_coeffs_small O _ hB
+    exact inv_lt_one_of_one_lt₀ (hRootsVal a ha)
+  obtain ⟨cofactor, hQs⟩ := prod_linear_coeffs_small O _ hB
   have hc : h.leadingCoeff * (h.roots.map fun a => -a).prod = 1 := by
-    have e := congrArg (coeff · 0) formsComplexity
+    have e := congrArg (coeff · 0) hProdForm
     simp only [coeff_C_mul] at e
-    rw [h0, hQNonneg, mul_one] at e
+    rw [h0, cofactor, mul_one] at e
     exact e.symm
-  have e := congrArg (coeff · (j + 1)) formsComplexity
+  have e := congrArg (coeff · (j + 1)) hProdForm
   simp only [coeff_C_mul, hc, one_mul] at e
   rw [e] at hj
   exact (hQs j).ne hj
@@ -118,22 +118,22 @@ theorem two_le_natDegree_linear_prod {k : Type} [Field k] (s : Multiset k) (hs :
 end Lemmas
 
 theorem nearest_root_critical_point : ValuationSubringEstimate := by
-  intro M _ _ _ O hQ x y₀ R hy₀ hNonzero hApproxDist
+  intro M _ _ _ O hQ x y₀ R hy₀ hNonzero hRSpec
   classical
   obtain ⟨d, hd⟩ : ∃ d, d = x - y₀ := ⟨_, rfl⟩
-  have hdNonneg : d ≠ 0 := by rw [hd]; exact sub_ne_zero.2 hNonzero.symm
+  have hDNe : d ≠ 0 := by rw [hd]; exact sub_ne_zero.2 hNonzero.symm
   have hxy : ∀ y ∈ R, x - y ≠ 0 := by
     intro y hy h
-    have e := hApproxDist y hy
+    have e := hRSpec y hy
     rw [h, map_zero, ← hd] at e
-    exact hdNonneg ((Valuation.zero_iff _).1 (le_antisymm e zero_le))
+    exact hDNe ((Valuation.zero_iff _).1 (le_antisymm e zero_le))
   have he : ∀ y ∈ R, d / (x - y) ∈ O := by
     intro y hy
     rw [← O.valuation_le_one_iff, map_div₀, div_le_one₀]
-    · rw [hd]; exact hApproxDist y hy
+    · rw [hd]; exact hRSpec y hy
     · exact zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 (hxy y hy))
   let e : M → O := fun y => if hy : d / (x - y) ∈ O then ⟨d / (x - y), hy⟩ else 0
-  have heBound2 : ∀ y ∈ R, ((e y : O) : M) = d / (x - y) := by
+  have hECoe : ∀ y ∈ R, ((e y : O) : M) = d / (x - y) := by
     intro y hy
     simp [e, he y hy]
   let G : O[X] := X * (R.map fun y => 1 + C (e y) * X).prod
@@ -141,7 +141,7 @@ theorem nearest_root_critical_point : ValuationSubringEstimate := by
     simp only [G, Polynomial.map_mul, Polynomial.map_X, Polynomial.map_multiset_prod, Multiset.map_map]
     congr 2
     refine Multiset.map_congr rfl fun y hy => ?_
-    simp [ValuationSubring.subtype_apply, heBound2 y hy]
+    simp [ValuationSubring.subtype_apply, hECoe y hy]
   have hcomp : ((X - C x) * (R.map fun y => X - C y).prod).comp (C x + C d * X) =
       C (d * (R.map fun y => x - y).prod) * G.map O.subtype := by
     rw [hG, mul_comp, multiset_prod_comp, Multiset.map_map]
@@ -161,14 +161,14 @@ theorem nearest_root_critical_point : ValuationSubringEstimate := by
       rfl
     rw [Multiset.map_congr rfl h2, Multiset.prod_map_mul, h1, hA, C_mul]
     ring
-  have hEstimate20 : ∀ n : ℕ, n ≠ 0 → ((n : ℕ) : IsLocalRing.ResidueField O) ≠ 0 := by
+  have hCastNe : ∀ n : ℕ, n ≠ 0 → ((n : ℕ) : IsLocalRing.ResidueField O) ≠ 0 := by
     intro n hn
     have hn' : (n : M) ≠ 0 := Nat.cast_ne_zero.2 hn
     have hinv : (n : M)⁻¹ ∈ O := by simpa using hQ ((n : ℚ)⁻¹)
     rw [← map_natCast (IsLocalRing.residue O), IsLocalRing.residue_ne_zero_iff_isUnit]
     exact isUnit_iff_exists_inv.2 ⟨⟨(n : M)⁻¹, hinv⟩, Subtype.ext (by simp [hn'])⟩
-  have he0 : e y₀ = 1 := Subtype.ext (by rw [heBound2 y₀ hy₀, ← hd, div_self hdNonneg]; rfl)
-  have hGrowth5 : G.map (IsLocalRing.residue O) =
+  have he0 : e y₀ = 1 := Subtype.ext (by rw [hECoe y₀ hy₀, ← hd, div_self hDNe]; rfl)
+  have hResMap : G.map (IsLocalRing.residue O) =
       X * ((R.map e).map fun c => 1 + C (IsLocalRing.residue O c) * X).prod := by
     simp only [G, Polynomial.map_mul, Polynomial.map_X, Polynomial.map_multiset_prod, Multiset.map_map,
       Function.comp_def, Polynomial.map_add, Polynomial.map_one, Polynomial.map_C]
@@ -177,7 +177,7 @@ theorem nearest_root_critical_point : ValuationSubringEstimate := by
         ((R.map e).map (IsLocalRing.residue O)).map fun c => 1 + C c * X := by
       simp only [Multiset.map_map]
       try rfl
-    rw [hGrowth5, hm]
+    rw [hResMap, hm]
     refine two_le_natDegree_linear_prod _ (Multiset.mem_map.2 ⟨1, Multiset.mem_map.2 ⟨y₀, hy₀, he0⟩, map_one _⟩)
   obtain ⟨j, hj⟩ : ∃ j, (G.map (IsLocalRing.residue O)).natDegree = j + 2 := ⟨_, (Nat.sub_add_cancel hn2).symm⟩
   have hResidueNe : G.map (IsLocalRing.residue O) ≠ 0 := by
@@ -190,7 +190,7 @@ theorem nearest_root_critical_point : ValuationSubringEstimate := by
   have hunit : O.valuation (((derivative G).coeff (j + 1) : O) : M) = 1 := by
     rw [← O.valuation_eq_one_iff, ← IsLocalRing.residue_ne_zero_iff_isUnit, ← coeff_map, ← derivative_map,
       coeff_derivative]
-    exact mul_ne_zero hlead (by rw [← Nat.cast_succ]; exact hEstimate20 _ (Nat.succ_ne_zero _))
+    exact mul_ne_zero hlead (by rw [← Nat.cast_succ]; exact hCastNe _ (Nat.succ_ne_zero _))
   have hcoeff : ∀ i, (derivative (G.map O.subtype)).coeff i = (((derivative G).coeff i : O) : M) := by
     intro i
     rw [derivative_map, coeff_map, ValuationSubring.subtype_apply]
@@ -199,13 +199,13 @@ theorem nearest_root_critical_point : ValuationSubringEstimate := by
     simp
   obtain ⟨t, ht, htv⟩ := exists_root_valuation_eq_one O (derivative (G.map O.subtype))
     (fun i => by rw [hcoeff]; exact O.valuation_le_one _) h0 (j := j) (by rw [hcoeff]; exact hunit)
-  have hDerivative := congrArg derivative hcomp
+  have hDeriv := congrArg derivative hcomp
   have hq : derivative (C x + C d * X) = C d := by simp
-  rw [derivative_comp, hq, derivative_C_mul] at hDerivative
-  have h2 := congrArg (eval t) hDerivative
-  have hTwoLe7 : eval t (C x + C d * X) = x + d * t := by simp
-  rw [eval_mul, eval_mul, eval_C, eval_C, eval_comp, hTwoLe7, ht.eq_zero, mul_zero] at h2
-  refine ⟨x + d * t, (mul_eq_zero.1 h2).resolve_left hdNonneg, ?_⟩
+  rw [derivative_comp, hq, derivative_C_mul] at hDeriv
+  have h2 := congrArg (eval t) hDeriv
+  have hEvalLin : eval t (C x + C d * X) = x + d * t := by simp
+  rw [eval_mul, eval_mul, eval_C, eval_C, eval_comp, hEvalLin, ht.eq_zero, mul_zero] at h2
+  refine ⟨x + d * t, (mul_eq_zero.1 h2).resolve_left hDNe, ?_⟩
   rw [show x - (x + d * t) = -(d * t) by ring, Valuation.map_neg, map_mul, htv, mul_one, hd]
 
 end ArithmeticCore.V.TensorValuationExtension

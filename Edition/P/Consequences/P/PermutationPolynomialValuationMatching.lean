@@ -109,14 +109,14 @@ private lemma exists_linear_factor_valuation_bound {ι P : Type} [Fintype ι] {E
   push Not at hNonzero
   obtain ⟨e₁, he₁⟩ := hE
   have : Nonempty ι := ⟨(hNonzero e₁ he₁).choose⟩
-  have hMin2 : ∀ e ∈ E, ∃ a, ν (d e a) < ((Λ / E.card : ℝ) : WithTop ℝ) ∧
+  have hExistsSmall : ∀ e ∈ E, ∃ a, ν (d e a) < ((Λ / E.card : ℝ) : WithTop ℝ) ∧
       ∀ b, ν (d e a) ≤ ν (d e b) := by
     intro e he
     obtain ⟨a₀, ha₀⟩ := hNonzero e he
     obtain ⟨a, -, ha⟩ :=
       Finset.exists_min_image Finset.univ (fun b => ν (d e b)) Finset.univ_nonempty
     exact ⟨a, lt_of_le_of_lt (ha a₀ (Finset.mem_univ _)) ha₀, fun b => ha b (Finset.mem_univ _)⟩
-  choose! A hA using hMin2
+  choose! A hA using hExistsSmall
   set c : P → Ω := fun e => d e (A e) with hc
   have hc0 : ∀ e ∈ E, c e ≠ 0 := fun e he h0 => by
     have hlt := (hA e he).1
@@ -131,15 +131,15 @@ private lemma exists_linear_factor_valuation_bound {ι P : Type} [Fintype ι] {E
     rw [hR e he, ← ν.map_mul, mul_div_assoc', mul_div_cancel_left₀ _ (hc0 e he)]
     exact (hA e he).2 a
   let O := nonnegValuationSubring ν
-  let integralDeriv : P → ι → O := fun e a => if he : e ∈ E then ⟨d e a / c e, hq e he a⟩ else 0
-  let ℓ : P → MvPolynomial ι O := fun e => ∑ a, MvPolynomial.X a * MvPolynomial.C (integralDeriv e a)
+  let quotCoeff : P → ι → O := fun e a => if he : e ∈ E then ⟨d e a / c e, hq e he a⟩ else 0
+  let ℓ : P → MvPolynomial ι O := fun e => ∑ a, MvPolynomial.X a * MvPolynomial.C (quotCoeff e a)
   have hfac : ∏ e ∈ E, ∑ a, MvPolynomial.X a * MvPolynomial.C (d e a) =
       MvPolynomial.C (∏ e ∈ E, c e) * MvPolynomial.map O.subtype (∏ e ∈ E, ℓ e) := by
     rw [map_prod, map_prod, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun e he => ?_
     simp only [ℓ, map_sum, map_mul, MvPolynomial.map_X, MvPolynomial.map_C, Finset.mul_sum]
     refine Finset.sum_congr rfl fun a _ => ?_
-    simp only [integralDeriv, he, ↓reduceDIte, Subring.coe_subtype]
+    simp only [quotCoeff, he, ↓reduceDIte, Subring.coe_subtype]
     rw [mul_left_comm, ← map_mul, mul_div_assoc', mul_div_cancel_left₀ _ (hc0 e he)]
   have := positive_valuation_ideal_prime2 ν
   let red := Ideal.Quotient.mk (positiveValuationIdeal ν)
@@ -151,14 +151,14 @@ private lemma exists_linear_factor_valuation_bound {ι P : Type} [Fintype ι] {E
       MvPolynomial.eval_C, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
       ite_true, map_zero] at h1
     have h2 := Ideal.Quotient.eq_zero_iff_mem.1 h1
-    change 0 < ν ((integralDeriv e (A e) : O) : Ω) at h2
-    simp only [integralDeriv, he, ↓reduceDIte] at h2
+    change 0 < ν ((quotCoeff e (A e) : O) : Ω) at h2
+    simp only [quotCoeff, he, ↓reduceDIte] at h2
     rw [show d e (A e) / c e = 1 from div_self (hc0 e he), ν.map_one] at h2
     exact lt_irrefl _ h2
-  have hNeZero : MvPolynomial.map red (∏ e ∈ E, ℓ e) ≠ 0 := by
+  have hProdMapNe : MvPolynomial.map red (∏ e ∈ E, ℓ e) ≠ 0 := by
     rw [map_prod]
     exact Finset.prod_ne_zero_iff.2 hℓ
-  obtain ⟨m, hm⟩ := MvPolynomial.ne_zero_iff.1 hNeZero
+  obtain ⟨m, hm⟩ := MvPolynomial.ne_zero_iff.1 hProdMapNe
   rw [MvPolynomial.coeff_map] at hm
   have hunit : ν (((∏ e ∈ E, ℓ e).coeff m : O) : Ω) = 0 := by
     refine le_antisymm (not_lt.1 fun hlt => hm ?_) (valuation_subring_nonneg ν _)
@@ -174,7 +174,7 @@ private lemma exists_linear_factor_valuation_bound {ι P : Type} [Fintype ι] {E
   have hΛ := h m
   rw [hfac, MvPolynomial.coeff_C_mul, MvPolynomial.coeff_map, ν.map_mul, Subring.coe_subtype,
     hunit, add_zero, hsum E subset_rfl] at hΛ
-  have hLambdaBound : Λ ≤ ∑ e ∈ E, R e := WithTop.coe_le_coe.1 hΛ
+  have hLamLe : Λ ≤ ∑ e ∈ E, R e := WithTop.coe_le_coe.1 hΛ
   have hlt : ∑ e ∈ E, R e < ∑ e ∈ E, Λ / E.card := by
     refine Finset.sum_lt_sum_of_nonempty ⟨e₁, he₁⟩ fun e he => ?_
     have h1 := lt_of_le_of_lt ((hA e he).2 (A e)) (hA e he).1
@@ -193,7 +193,7 @@ private lemma exists_perm_matching_integral_left {ι : Type} [Fintype ι]
   let O := nonnegValuationSubring ν
   let σ : Option ι → MvPolynomial ι O := fun o =>
     o.elim (∑ a, MvPolynomial.X a * MvPolynomial.C (⟨w a, hw a⟩ : O)) MvPolynomial.X
-  have hRealization : ∀ x : ι → Ω, MvPolynomial.eval₂Hom MvPolynomial.C
+  have hEval : ∀ x : ι → Ω, MvPolynomial.eval₂Hom MvPolynomial.C
       (fun k => MvPolynomial.map O.subtype (σ k)) (permutationProductPolynomial E x) =
       ∏ e ∈ E, ∑ a, MvPolynomial.X a * MvPolynomial.C (w a - x (e a)) := by
     intro x
@@ -207,7 +207,7 @@ private lemma exists_perm_matching_integral_left {ι : Type} [Fintype ι]
     (Λ := (Λ : WithTop ℝ)) (fun m => by rw [MvPolynomial.coeff_sub]; exact h m)
   have h0 : ∏ e ∈ E, ∑ a, MvPolynomial.X a * MvPolynomial.C (w a - w (e a)) = 0 :=
     Finset.prod_eq_zero hE (by simp)
-  rw [map_sub, hRealization x, hRealization w, h0, sub_zero] at hD
+  rw [map_sub, hEval x, hEval w, h0, sub_zero] at hD
   exact exists_linear_factor_valuation_bound ν ⟨1, hE⟩ (fun e a => w a - x (e a)) hD
 
 end Gauss

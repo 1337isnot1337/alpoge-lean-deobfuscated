@@ -11,7 +11,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone Finset
 
 namespace sampledFiberAverageEstimate
@@ -90,7 +90,7 @@ theorem generic_inner_le_sum_node_gram (z : ℕ → M.F) {R : ℕ} (hz : ∀ s, 
       ∑ a, pairing2 (z (x a)) ((chartData z hz x hx).supportFiltration.eval2 ((x a : K), 1)) := by
   rw [← LocalModels.Data2.filtrationScore_supportFiltration, LocalModels.Data2.filtrationScore]
   have dg := GenericFiberSampling.saturatedFiltration_degree_nonneg (chartData z hz x hx).supportFiltration
-  have hSumEstimate4 : ∀ a, (chartData z hz x hx).supportFiltration.truncatedLocalPairing ((chartData z hz x hx).g a)
+  have hGeneratorEval : ∀ a, (chartData z hz x hx).supportFiltration.truncatedLocalPairing ((chartData z hz x hx).g a)
       ((chartData z hz x hx).z a)
       ((chartData z hz x hx).R a) ≤ pairing2 (z (x a)) ((chartData z hz x hx).supportFiltration.eval2 ((x a : K), 1)) :=
           fun a => by
@@ -99,7 +99,7 @@ theorem generic_inner_le_sum_node_gram (z : ℕ → M.F) {R : ℕ} (hz : ∀ s, 
     have e : (-(chartData z hz x hx).g a 0 1, (chartData z hz x hx).g a 0 0) = ((x a : K), 1) := by
       simp [chartData, intMatrixCast]
     rwa [e] at this
-  linarith [Finset.sum_le_sum fun a (_ : a ∈ univ) => hSumEstimate4 a]
+  linarith [Finset.sum_le_sum fun a (_ : a ∈ univ) => hGeneratorEval a]
 
 theorem normalized_energy_inequality {k G E r : ℝ} (hk : 0 < k) (h : G - k * E ≤ k * (2 * r ^ 2)) :
     r ^ 2 + k⁻¹ ^ 2 * G - 2 * k⁻¹ * E ≤ r ^ 2 - k⁻¹ ^ 2 * G + 4 * r ^ 2 * k⁻¹ := by
@@ -183,7 +183,7 @@ theorem choose_samples : sampledFiberAverageEstimate := by
     ← mul_expect, Fintype.expect_const, Fintype.expect_const, div_eq_mul_inv]
   exact normalized_energy_inequality (by exact_mod_cast hk) hσ
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -193,9 +193,9 @@ section
 
 open scoped NNReal
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow)
+open ArithmeticCore.Scale3 (logT encoding_of_combined_input etaOfScale invLogPow)
 
 section AuxiliaryProperties
 variable {n : ℕ} {q : ℕ → ℕ}
@@ -229,8 +229,8 @@ private theorem chain_coords_determinedBy_restriction {c : ImportedChain n q} {I
   rw [this]
 end AuxiliaryProperties
 
-section ReductionData
-variable [logT] {A : ArithmeticModel} {d : DegreeTheory A} {n a : ℕ} {s : Sc} {𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s}
+section AdmissibleSection
+variable [logT] {A : ArithmeticModel} {d : DegreeTheory A} {n a : ℕ} {s : Sc} {𝒮 : ArithmeticCore.Scale3.StructuralData A n 10 s}
   {T : PairedLevelSystems a 𝒮}
   {c c' : ImportedChain n (size n s)} {I : Finset CoordSlot} {u : A.M.F} {uo : ∀ p, (𝒮 p).W.M.F} {R B ς e δ : ℝ}
 
@@ -259,11 +259,11 @@ private def iterationState (d : DegreeTheory A) (T : PairedLevelSystems a 𝒮) 
     SumProductState d T c I u uo (s.lam * encoding_of_combined_input s ^ 2 + 4 * k) (s.lam ^ 2 + k * s.lam ^ 4) (2 * k * s.invLambdaPow 3)
         (1 + 5 * k) (2 * k) ∧
     c.name n ∉ I ∧ norm2 u ^ 2 + k * (tau2 n a s ^ 2 / 2) ≤ (s.lam * encoding_of_combined_input s / 10) ^ 2
-end ReductionData
+end AdmissibleSection
 
 private theorem iteration_parameter_bounds {t l ε n k : ℝ} (ht : 100 ≤ t) (hε : 0 < ε) (hLeOne : ε ≤ 1)
     (h6 : t ^ 6 ≤ ε ^ 3 * l)
-    (hn1 : 1 ≤ n) (hn : n ≤ t) (hkReal : 0 ≤ k) (hk : 50 * ε ^ 2 * k ≤ t ^ 4) :
+    (hn1 : 1 ≤ n) (hn : n ≤ t) (hkNonneg13 : 0 ≤ k) (hk : 50 * ε ^ 2 * k ≤ t ^ 4) :
     4 * k ≤ l * t ^ 2 ∧ l ^ 2 + k * l ^ 4 ≤ l ^ 5 ∧ 46 * l * t ^ 2 ≤ (ε * l / t) ^ 2 ∧ 10 * k + 7 ≤
         ε * l / t ∧
       n * (2 * k * l⁻¹ ^ 3 + 2 * l⁻¹ ^ 3) ≤ ε ∧ 2 * k * l⁻¹ ^ 3 ≤ ε ∧ l⁻¹ ≤ t / 20 := by
@@ -315,12 +315,12 @@ private theorem of_bounded_successor_iteration {P : ℕ → Prop} {G : Prop} (M 
     | succ m ih => intro k hk hlt; exact (hs k hk).elim id fun h => ih (k + 1) h (by omega)
   exact key (M + 1) 0 h0 (by omega)
 
-theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : ScaleBounds)
-    (hLowEstimate2 : InitialChainTransfer)
+theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hScale49 : ScaleBounds)
+    (hChainTransfer : InitialChainTransfer)
     (hEnergyStep : EnergyStep) : ApproximateFixedPoint := by
   intro K A d C n a s _ _ _ 𝒮 T hd hadm
-  obtain ⟨-, -, h6, -, -, -, hPolyWitness, hScaleAux⟩ := hScaleBounds hadm
-  have hT : (10 : ℝ) ^ 6 ≤ encoding_of_combined_input s := (ArithmeticCore.Scales.le_T_of_le_million le_rfl).trans hadm.ok.1
+  obtain ⟨-, -, h6, -, -, -, hPolyWitness, hScaleAux⟩ := hScale49 hadm
+  have hT : (10 : ℝ) ^ 6 ≤ encoding_of_combined_input s := (ArithmeticCore.Scale3.le_T_of_le_million le_rfl).trans hadm.ok.1
   have hTPos2 : 0 < encoding_of_combined_input s := by linarith
   have hl : encoding_of_combined_input s ≤ s.lam := by simpa using hadm.ok.pow_le_lam (a := 1) (by have := K.m_add_four_le_al; omega)
   have hLamFifthLeJ : s.lam ^ 5 ≤ s.J := hadm.ok.lam_pow_le_J (by have := K.be_lower_bound; omega)
@@ -330,7 +330,7 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
   have hLeOne : firstErrorBound n a s ≤ 1 := pow_le_one₀ (inv_nonneg.2 hTPos2.le)
       (inv_le_one_of_one_le₀ (by linarith))
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hadm.order
-  have hnt : (n : ℝ) ≤ encoding_of_combined_input s := (ArithmeticCore.Scales.le_T (n : ℝ)).trans hadm.ok.1
+  have hnt : (n : ℝ) ≤ encoding_of_combined_input s := (ArithmeticCore.Scale3.le_T (n : ℝ)).trans hadm.ok.1
   have hti : s.invLambdaPow 3 = s.lam⁻¹ ^ 3 := rfl
   have hTauDef : tau2 n a s = firstErrorBound n a s * s.lam / encoding_of_combined_input s := rfl
   have hnum := fun k hk => iteration_parameter_bounds (by linarith) hε0 hLeOne h6 hn1 hnt (Nat.cast_nonneg k) hk
@@ -358,7 +358,7 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
       exact_mod_cast this
     exact fun i => hm (by omega)
   obtain ⟨c₀, -, -⟩ := exists_chain_fresh_last_name hTwoLeSize hNonzero (chainOfIndices hTwoLeSize hNonzero fun _ => 0) ∅
-  obtain ⟨c₁, hc₁, hFreshNames⟩ := exists_chain_fresh_last_name hTwoLeSize hNonzero c₀
+  obtain ⟨c₁, hc₁, hConstSpec⟩ := exists_chain_fresh_last_name hTwoLeSize hNonzero c₀
       (Finset.univ.image fun i : Fin n => c₀.name i)
   set I₁ := Finset.univ.image fun i : Fin n => c₀.name i
   have mem₁ : ∀ i < n, c₁.name i ∈ I₁ := fun i hi => by
@@ -380,8 +380,8 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
           Real.log_le_log (Nat.cast_pos.2 Fintype.card_pos) hQ
       _ = n * Real.log (size n s 0) := Real.log_pow _ _
       _ ≤ encoding_of_combined_input s ^ 2 / 400 := by linarith
-  obtain ⟨C', rfl, hApproxSpec⟩ := ArithmeticCore.Scales.exists_rat_approx_partitionElement hd 1 (by have := K.be_lower_bound; omega)
-  obtain ⟨w, hw, hWitnessSpec⟩ := ArithmeticCore.Scales.eventually_scale_iff.1 hApproxSpec s hadm.ok Z hLocZ (by nlinarith)
+  obtain ⟨C', rfl, hApproxSpec⟩ := ArithmeticCore.Scale3.exists_rat_approx_partitionElement hd 1 (by have := K.be_lower_bound; omega)
+  obtain ⟨w, hw, hWitnessSpec⟩ := ArithmeticCore.Scale3.eventually_scale_iff.1 hApproxSpec s hadm.ok Z hLocZ (by nlinarith)
   set ℓ := lowerScaleNN (etaOfScale s) s.lambdaNNReal
   have hlo : (ℓ : ℝ) ≤ s.lam := by
     have : (0 : ℝ) ≤ etaOfScale s := by unfold etaOfScale; positivity
@@ -403,11 +403,11 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
           rw [Sc.invLambdaPow, pow_one, mul_inv_cancel₀ (by linarith)]
         push_cast
         nlinarith [ℓ.2, dist_nonneg (x := A.restrictValue p.1 w) (y := A.restrictValue p.1 (partitionValue A.toEquivariantModel Z))]
-      · have := hLowEstimate2 (T.low p) c₁ (hPrimeBounds hadm p).1
+      · have := hChainTransfer (T.low p) c₁ (hPrimeBounds hadm p).1
             (hPrimeBounds hadm p).2.1 hNextSizeScaledLe hTwoLeSize mem₁
         convert this using 2
         simp
-    · exact hFreshNames
+    · exact hConstSpec
     · have hw' : norm2 w ≤ encoding_of_combined_input s / 20 + s.invLambdaPow 1 := by
         have : norm2 w ≤ norm2 (partitionValue A.toEquivariantModel Z) + dist w (partitionValue A.toEquivariantModel Z) :=
           (dist_triangle w (partitionValue A.toEquivariantModel Z) 0).trans_eq (add_comm _ _)
@@ -438,20 +438,20 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
   obtain ⟨hR, hB, hΨ, hτ, hSigmaLe, hNumericBound, -⟩ := hnum k (bound k ⟨c, I, u, uo, hS, hDisjoint, hN⟩)
   rw [← hTauDef] at hΨ hτ
   rw [← hti] at hSigmaLe hNumericBound
-  have hkReal : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  have hNormBound : norm2 u ≤ 3 / 2 * s.lam * encoding_of_combined_input s := by
+  have hkNonneg13 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  have hNormFromZeroLe : norm2 u ≤ 3 / 2 * s.lam * encoding_of_combined_input s := by
     have h2 : norm2 u ^ 2 ≤ (s.lam * encoding_of_combined_input s / 10) ^ 2 := by
-      nlinarith [mul_nonneg hkReal (sq_nonneg (tau2 n a s))]
+      nlinarith [mul_nonneg hkNonneg13 (sq_nonneg (tau2 n a s))]
     have h3 := mul_pos (by linarith : 0 < s.lam) hTPos2
     have := (abs_le_of_sq_le_sq' h2 (by linarith)).2
     linarith
-  choose Ψ u' witness2 hst hDecomp hper using hEnergyStep T hd hadm hS (by linarith)
-      (by linarith) hNormBound hDisjoint
+  choose Ψ u' fibres hst hDecomp hper using hEnergyStep T hd hadm hS (by linarith)
+      (by linarith) hNormFromZeroLe hDisjoint
   by_cases hExistsLargeEnergy : ∃ i, tau2 n a s ^ 2 < Ψ i
   · right
     obtain ⟨i, hi⟩ := hExistsLargeEnergy
     obtain ⟨c', hc', hNewNameSpec⟩ := exists_chain_fresh_last_name hTwoLeSize hNonzero c (insert (c.name n) I)
-    refine ⟨c', insert (c.name n) I, u' i, witness2 i,
+    refine ⟨c', insert (c.name n) I, u' i, fibres i,
       sumProductState_congr_indices (sum_product_state_mono (hst i) ?_ ?_ ?_ ?_ ?_) hc', hNewNameSpec, ?_⟩ <;> push_cast
     · linarith
     · linarith
@@ -461,14 +461,14 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
     · linarith [hDecomp i]
   · left
     have hPsiLeTauSq : ∀ i, Ψ i ≤ tau2 n a s ^ 2 := fun i => not_lt.1 fun h => hExistsLargeEnergy ⟨i, h⟩
-    have hTauNonneg : 0 ≤ tau2 n a s := by linarith
+    have hShiftNonneg : 0 ≤ tau2 n a s := by linarith
     refine ⟨c, I, u, uo, sum_product_state_mono hS (by linarith) (by linarith) hNumericBound (by linarith)
         (by linarith), hDisjoint,
       (ForMostGoodPrimes.forall_fin hper).mono hSigmaLe fun p hp i => (hp i).trans ?_⟩
-    have := (Real.sqrt_le_sqrt (hPsiLeTauSq i)).trans_eq (Real.sqrt_sq hTauNonneg)
+    have := (Real.sqrt_le_sqrt (hPsiLeTauSq i)).trans_eq (Real.sqrt_sq hShiftNonneg)
     linarith
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 

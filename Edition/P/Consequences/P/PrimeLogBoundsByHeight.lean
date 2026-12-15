@@ -28,12 +28,12 @@ private lemma posLog_eq_denominator_mul_log_norm (v : HeightOneSpectrum (𝓞 F)
     WithZero.log_exp]
   simp only [WithZero.exp, WithZero.unzero_coe, toAdd_ofAdd, NNReal.coe_zpow, NNReal.coe_natCast]
   rw [Real.posLog, Real.log_zpow]
-  rcases le_or_gt 0 k with hkReal | hkReal
-  · rw [max_eq_right (mul_nonneg (by exact_mod_cast hkReal) hL.le)]
-    have hUpper13 : ((k.toNat : ℕ) : ℝ) = k := by exact_mod_cast Int.toNat_of_nonneg hkReal
-    rw [hUpper13]
-  · rw [max_eq_left (mul_nonpos_of_nonpos_of_nonneg (by exact_mod_cast hkReal.le) hL.le),
-      Int.toNat_eq_zero.2 hkReal.le]
+  rcases le_or_gt 0 k with hKSign | hKSign
+  · rw [max_eq_right (mul_nonneg (by exact_mod_cast hKSign) hL.le)]
+    have hToNatEq : ((k.toNat : ℕ) : ℝ) = k := by exact_mod_cast Int.toNat_of_nonneg hKSign
+    rw [hToNatEq]
+  · rw [max_eq_left (mul_nonpos_of_nonpos_of_nonneg (by exact_mod_cast hKSign.le) hL.le),
+      Int.toNat_eq_zero.2 hKSign.le]
     simp
 
 private lemma denominatorPrimeLog_le_ht (y : F) : poleHeight y ≤ ht y := by

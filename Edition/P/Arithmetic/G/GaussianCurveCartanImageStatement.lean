@@ -8,7 +8,7 @@ public import P.Consequences.C.CartanImageHeightBoundStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults
 
@@ -19,4 +19,4 @@ def GaussianCurveCartanImage : Prop :=
 
 def GaussianCartanImageFromTorsion : Prop := GeometricTorsionProductIdentity → GaussianCurveCartanImage
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

@@ -43,7 +43,7 @@ private theorem span_replace_basis_eq_top {K V : Type*} [Field K] [AddCommGroup 
   simp only [SetLike.mem_coe]
   by_cases hij : i = j
   · rw [hij]
-    have hMem17 : v ∈ Submodule.span K (insert v (⇑b '' ↑(Finset.univ.erase j))) :=
+    have hvMemSpan : v ∈ Submodule.span K (insert v (⇑b '' ↑(Finset.univ.erase j))) :=
       Submodule.subset_span (Set.mem_insert _ _)
     have hMembership2 : ∑ l ∈ Finset.univ.erase j, b.repr v l • b l ∈
         Submodule.span K (insert v (⇑b '' ↑(Finset.univ.erase j))) := by
@@ -52,11 +52,11 @@ private theorem span_replace_basis_eq_top {K V : Type*} [Field K] [AddCommGroup 
     have hsub : v - ∑ l ∈ Finset.univ.erase j, b.repr v l • b l = b.repr v j • b j := by
       rw [Finset.sum_erase_eq_sub (Finset.mem_univ j), b.sum_repr v]
       abel
-    have hAux : b.repr v j • b j ∈
+    have hSmulMemSpan : b.repr v j • b j ∈
         Submodule.span K (insert v (⇑b '' ↑(Finset.univ.erase j))) := by
       rw [← hsub]
-      exact Submodule.sub_mem _ hMem17 hMembership2
-    have h2 := Submodule.smul_mem _ (b.repr v j)⁻¹ hAux
+      exact Submodule.sub_mem _ hvMemSpan hMembership2
+    have h2 := Submodule.smul_mem _ (b.repr v j)⁻¹ hSmulMemSpan
     rwa [smul_smul, inv_mul_cancel₀ hj, one_smul] at h2
   · exact Submodule.subset_span (Set.mem_insert_of_mem _ ⟨i, by simp [hij], rfl⟩)
 
@@ -65,16 +65,16 @@ private theorem is_local_ring_quotient_of_mem_maximal {R : Type*} [CommRing R] [
   have hSpanLe18 : Ideal.span ({x} : Set R) ≤ maximalIdeal R := by
     rw [Ideal.span_le, Set.singleton_subset_iff]
     exact hx
-  have hNeTop3 : Ideal.span ({x} : Set R) ≠ ⊤ := by
+  have hSpanNeTop : Ideal.span ({x} : Set R) ≠ ⊤ := by
     intro h
     rw [h, top_le_iff] at hSpanLe18
     exact (IsLocalRing.maximalIdeal.isMaximal R).ne_top hSpanLe18
-  have hBase4 : (1 : R ⧸ Ideal.span ({x} : Set R)) ≠ 0 := by
+  have hOneNeZero : (1 : R ⧸ Ideal.span ({x} : Set R)) ≠ 0 := by
     intro h
     have h1 : (1 : R) ∈ Ideal.span ({x} : Set R) := by
       rwa [← Ideal.Quotient.eq_zero_iff_mem, map_one]
-    exact hNeTop3 ((Ideal.eq_top_iff_one _).mpr h1)
-  have : Nontrivial (R ⧸ Ideal.span ({x} : Set R)) := ⟨⟨1, 0, hBase4⟩⟩
+    exact hSpanNeTop ((Ideal.eq_top_iff_one _).mpr h1)
+  have : Nontrivial (R ⧸ Ideal.span ({x} : Set R)) := ⟨⟨1, 0, hOneNeZero⟩⟩
   exact IsLocalRing.of_surjective' (Ideal.Quotient.mk _) Ideal.Quotient.mk_surjective
 
 private theorem quotient_span_finrank_add_one_le (R : Type*) [CommRing R] [IsLocalRing R]
@@ -83,10 +83,10 @@ private theorem quotient_span_finrank_add_one_le (R : Type*) [CommRing R] [IsLoc
     Submodule.spanFinrank (maximalIdeal (R ⧸ Ideal.span ({x} : Set R))) + 1 ≤
       Module.finrank (ResidueField R) (CotangentSpace R) := by
   classical
-  have hNz2 : (maximalIdeal R).toCotangent ⟨x, hx⟩ ≠ 0 := by
+  have hCotangentNeZero : (maximalIdeal R).toCotangent ⟨x, hx⟩ ≠ 0 := by
     rw [Ne, Ideal.toCotangent_eq_zero]
     exact hx2
-  obtain ⟨j, hj⟩ := exists_repr_ne_zero (Module.finBasis (ResidueField R) (CotangentSpace R)) hNz2
+  obtain ⟨j, hj⟩ := exists_repr_ne_zero (Module.finBasis (ResidueField R) (CotangentSpace R)) hCotangentNeZero
   obtain ⟨z, hz⟩ : ∃ z : Fin (Module.finrank (ResidueField R) (CotangentSpace R)) →
       (maximalIdeal R), ∀ i, (maximalIdeal R).toCotangent (z i) =
         Module.finBasis (ResidueField R) (CotangentSpace R) i := by
@@ -113,7 +113,7 @@ private theorem quotient_span_finrank_add_one_le (R : Type*) [CommRing R] [IsLoc
   have hSpanLe18 : Ideal.span ({x} : Set R) ≤ maximalIdeal R := by
     rw [Ideal.span_le, Set.singleton_subset_iff]
     exact hx
-  have hImageAux3 : maximalIdeal (R ⧸ Ideal.span ({x} : Set R)) =
+  have hMaxIdealQuot : maximalIdeal (R ⧸ Ideal.span ({x} : Set R)) =
       Ideal.map (Ideal.Quotient.mk (Ideal.span ({x} : Set R))) (maximalIdeal R) := by
     apply le_antisymm
     · intro y hy
@@ -145,7 +145,7 @@ private theorem quotient_span_finrank_add_one_le (R : Type*) [CommRing R] [IsLoc
   have hquot : maximalIdeal (R ⧸ Ideal.span ({x} : Set R)) =
       Ideal.span ((fun i => Ideal.Quotient.mk (Ideal.span ({x} : Set R)) ((z i : R))) ''
         ↑(Finset.univ.erase j)) := by
-    rw [hImageAux3]
+    rw [hMaxIdealQuot]
     conv_lhs => rw [← hSpanMaximal]
     rw [Ideal.map_span, hImageEq25]
     exact Submodule.span_insert_zero
@@ -153,8 +153,8 @@ private theorem quotient_span_finrank_add_one_le (R : Type*) [CommRing R] [IsLoc
       (Finset.univ.erase j).card := by
     rw [hquot, ← Finset.coe_image]
     exact le_trans (span_finrank_ideal_le_card _) Finset.card_image_le
-  have hjNonneg : 0 < Module.finrank (ResidueField R) (CotangentSpace R) := Fin.pos j
-  have hCardSum2 : (Finset.univ.erase j).card =
+  have hFinrankPos : 0 < Module.finrank (ResidueField R) (CotangentSpace R) := Fin.pos j
+  have hEraseCard : (Finset.univ.erase j).card =
       Module.finrank (ResidueField R) (CotangentSpace R) - 1 := by
     rw [Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, Fintype.card_fin]
   omega
@@ -175,7 +175,7 @@ private theorem eq_of_successor_bounds {a : WithBot ℕ∞} {d n : ℕ}
         have h2' : (⊤ : ℕ∞) ≤ (d : ℕ∞) := by exact_mod_cast h2
         simp at h2'
       | coe m => exact ⟨m, by norm_cast⟩
-  have hMulLe : m ≤ d := by exact_mod_cast h2
+  have hmLeD : m ≤ d := by exact_mod_cast h2
   have hnm : n ≤ m + 1 := by exact_mod_cast h1
   have hm : m = d := by omega
   have hn : n = m + 1 := by omega
@@ -199,19 +199,19 @@ private theorem quotient_span_finrank_and_dimension (R : Type*) [CommRing R]
       ((Submodule.spanFinrank (maximalIdeal (R ⧸ Ideal.span ({x} : Set R))) : ℕ) :
         WithBot ℕ∞) := by
     exact_mod_cast ringKrullDim_le_spanFinrank_maximalIdeal (R ⧸ Ideal.span ({x} : Set R))
-  have hLeJacobson : Ideal.span ({x} : Set R) ≤ Ring.jacobson R := by
+  have hSpanLeJacobson : Ideal.span ({x} : Set R) ≤ Ring.jacobson R := by
     refine le_trans ?_ (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
     rw [Ideal.span_le, Set.singleton_subset_iff]
     exact hx
-  have hPowLe3 := ringKrullDim_le_ringKrullDim_quotient_add_spanFinrank
-      (Ideal.span ({x} : Set R)) hLeJacobson
+  have hKrullDimLe2 := ringKrullDim_le_ringKrullDim_quotient_add_spanFinrank
+      (Ideal.span ({x} : Set R)) hSpanLeJacobson
   have h1 : Submodule.spanFinrank (Ideal.span ({x} : Set R)) ≤ 1 := by
     have h := span_finrank_ideal_le_card ({x} : Finset R)
     simpa using h
   have hcast : ((Submodule.spanFinrank (Ideal.span ({x} : Set R)) : ℕ) : WithBot ℕ∞) ≤ 1 := by
     exact_mod_cast h1
   have hKrullDimLe : ringKrullDim R ≤ ringKrullDim (R ⧸ Ideal.span ({x} : Set R)) + 1 :=
-    hPowLe3.trans (add_le_add le_rfl hcast)
+    hKrullDimLe2.trans (add_le_add le_rfl hcast)
   obtain ⟨hA, hB⟩ := eq_of_successor_bounds
     (d := Submodule.spanFinrank (maximalIdeal (R ⧸ Ideal.span ({x} : Set R))))
     (n := Module.finrank (ResidueField R) (CotangentSpace R))
@@ -255,21 +255,21 @@ private theorem exists_parameter_avoiding_min_primes (R : Type*) [CommRing R]
     rcases em (y ∈ maximalIdeal R ^ 2) with hMemMaxSq | hMemMaxSq
     · exact Set.mem_biUnion (Finset.mem_coe.mpr (Finset.mem_insert_self _ _)) hMemMaxSq
     · obtain ⟨p, hp, hyp⟩ := hcon y hy hMemMaxSq
-      have hPoint4 : p ∈ insert (maximalIdeal R ^ 2) t := by
+      have hpMemInsert : p ∈ insert (maximalIdeal R ^ 2) t := by
         apply Finset.mem_insert_of_mem
         rw [← Finset.mem_coe, ht]
         exact hp
-      exact Set.mem_biUnion (Finset.mem_coe.mpr hPoint4) hyp
+      exact Set.mem_biUnion (Finset.mem_coe.mpr hpMemInsert) hyp
   have hp : ∀ i ∈ (insert (maximalIdeal R ^ 2) t : Finset (Ideal R)),
       i ≠ maximalIdeal R ^ 2 → i ≠ maximalIdeal R ^ 2 → i.IsPrime := by
     intro i hi h1 _
-    have CanMatch : i ∈ t := by
+    have hiMemT : i ∈ t := by
       rcases Finset.mem_insert.mp hi with hh | hh
       · exact absurd hh h1
       · exact hh
     refine is_prime_of_mem_minimal_primes ?_
     rw [← ht]
-    exact Finset.mem_coe.mpr CanMatch
+    exact Finset.mem_coe.mpr hiMemT
   obtain ⟨i, hi, hle⟩ := (Ideal.subset_union_prime _ _ hp).mp hsub
   rcases Finset.mem_insert.mp hi with hh | hh
   · subst hh
@@ -306,13 +306,13 @@ private theorem is_domain_induction_step (R : Type u) [CommRing R]
   · exfalso
     obtain ⟨p, hp, hMinLe7⟩ := hBoundaryCard
     have hpp : p.IsPrime := is_prime_of_mem_minimal_primes hp
-    have hpPow : p = maximalIdeal R := le_antisymm (IsLocalRing.le_maximalIdeal hpp.ne_top) hMinLe7
+    have hpEqMaxIdeal : p = maximalIdeal R := le_antisymm (IsLocalRing.le_maximalIdeal hpp.ne_top) hMinLe7
     have hPrimeEqMaximal : ∀ q : Ideal R, q.IsPrime → q = maximalIdeal R := by
       intro q hq
       refine le_antisymm (IsLocalRing.le_maximalIdeal hq.ne_top) ?_
-      rw [← hpPow]
+      rw [← hpEqMaxIdeal]
       exact minimal_prime_le_of_prime_le hp hq
-        (by rw [hpPow]; exact IsLocalRing.le_maximalIdeal hq.ne_top)
+        (by rw [hpEqMaxIdeal]; exact IsLocalRing.le_maximalIdeal hq.ne_top)
     have h2 : ringKrullDim R ≤ 0 := by
       have hPQ : ∀ P Q : PrimeSpectrum R, P = Q := by
         intro P Q
@@ -330,7 +330,7 @@ private theorem is_domain_induction_step (R : Type u) [CommRing R]
         (Module.finrank (ResidueField R) (CotangentSpace R) : WithBot ℕ∞) :=
       ((IsRegularLocalRing.iff_finrank_cotangentSpace R).mp inferInstance).symm
     rw [hdim] at h2
-    have hRankBound : Module.finrank (ResidueField R) (CotangentSpace R) ≤ 0 := by exact_mod_cast h2
+    have hFinrankLeZero : Module.finrank (ResidueField R) (CotangentSpace R) ≤ 0 := by exact_mod_cast h2
     omega
   · obtain ⟨x, hx, hx2, hxp⟩ :=
       exists_parameter_avoiding_min_primes R hsq hBoundaryCard

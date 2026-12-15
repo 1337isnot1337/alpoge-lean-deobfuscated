@@ -42,9 +42,9 @@ theorem gradient_dot_fderiv_eq_zero (G : MvPolynomial (Fin N) ℂ) {χ : Complex
     (v : ComplexVec n) :
     evalGradient G (χ y) ⬝ᵥ fderiv ℂ χ y v = 0 := by
   have hG := (has_fderiv_at_mv_polynomial_eval2 G (χ y)).comp y hχ.hasFDerivAt
-  have hAtZero : HasFDerivAt (fun z => eval (χ z) G) (0 : ComplexVec n →L[ℂ] ℂ) y :=
+  have hEvalDeriv : HasFDerivAt (fun z => eval (χ z) G) (0 : ComplexVec n →L[ℂ] ℂ) y :=
     (hasFDerivAt_const (0 : ℂ) y).congr_of_eventuallyEq h0
-  have h1 := congrArg (fun L : ComplexVec n →L[ℂ] ℂ => L v) (hG.unique hAtZero)
+  have h1 := congrArg (fun L : ComplexVec n →L[ℂ] ℂ => L v) (hG.unique hEvalDeriv)
   simpa [evalGradient, dotProduct] using h1
 
 theorem gradient_dot_self_of_is_homogeneous {G : MvPolynomial (Fin N) ℂ} {e : ℕ} (hG : G.IsHomogeneous e)
@@ -61,13 +61,13 @@ theorem differentiableAt_chart_ratio (Z : PeriodRepresentation n) (S : Polynomia
     DifferentiableAt ℂ (fun z => evalAt4 S (z, τ z) / eval z Z.additional_joint_input_proof) y := by
   have hτ : DifferentiableAt ℂ τ y := hU.2.1.differentiableAt (hU.1.mem_nhds hy)
   have hd : eval y Z.additional_joint_input_proof ≠ 0 := (hU.2.2 y hy).2
-  have hRealization : ∀ P : MvPolynomial (Fin n) ℂ, DifferentiableAt ℂ (fun z : ComplexVec n => eval z P) y :=
+  have hEvalDiff : ∀ P : MvPolynomial (Fin n) ℂ, DifferentiableAt ℂ (fun z : ComplexVec n => eval z P) y :=
     fun P => (has_fderiv_at_mv_polynomial_eval2 P y).differentiableAt
   have hnum : DifferentiableAt ℂ (fun z => evalAt4 S (z, τ z)) y := by
     simp only [evalAt4, Polynomial.eval₂_eq_sum_range]
-    exact DifferentiableAt.fun_sum fun k _ => (hRealization _).mul (hτ.pow k)
+    exact DifferentiableAt.fun_sum fun k _ => (hEvalDiff _).mul (hτ.pow k)
   simp only [div_eq_mul_inv]
-  exact hnum.fun_mul ((hRealization Z.additional_joint_input_proof).fun_inv hd)
+  exact hnum.fun_mul ((hEvalDiff Z.additional_joint_input_proof).fun_inv hd)
 
 theorem fderiv_apply_coord3 {χ : ComplexVec n → ComplexVec N} {y : ComplexVec n}
     (h : ∀ i, DifferentiableAt ℂ (fun z => χ z i) y) (v : ComplexVec n) (i : Fin N) :

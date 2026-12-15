@@ -18,10 +18,10 @@ namespace GeneralCaseTransferStep
 
 theorem mem_valuationSubring_of_isIntegral2 {K : Type} [Field K] [CharZero K] (O : ValuationSubring K)
     (hO : ∀ q : ℚ, (q : K) ∈ O) {x : K} (hx : IsIntegral ℚ x) : x ∈ O := by
-  obtain ⟨⟨m, hm⟩, hMaxBound⟩ :=
+  obtain ⟨⟨m, hm⟩, hmIntegral⟩ :=
     IsIntegral.exists_multiple_integral_of_isLocalization (nonZeroDivisors ℤ) x hx
   have h1 : IsIntegral O ((m : K) * x) := by
-    have := hMaxBound.tower_top (A := O)
+    have := hmIntegral.tower_top (A := O)
     simpa [Submonoid.smul_def, zsmul_eq_mul] using this
   obtain ⟨z, hz⟩ := IsIntegrallyClosed.isIntegral_iff.mp h1
   have hm0 : (m : K) ≠ 0 := by exact_mod_cast nonZeroDivisors.ne_zero hm
@@ -39,21 +39,21 @@ theorem generalCase_of_trdeg (hT : TrdegOverRational) (hD : RationalDerivationBa
   obtain ⟨δ₀⟩ := hD K n (hT k K n hK)
   have hnn : n' = n := Fin.equiv_iff_eq.mp ⟨δ.indexEquiv δ₀⟩
   subst hnn
-  obtain ⟨-, m, ω, ⟨hOmega2, g, hg, hGenusLe⟩, hreg⟩ := hG hn'
-  obtain ⟨ev, hinj, hRealization⟩ := hF k K n' m δ
-  have h0 : ev (ω 0) ≠ 0 := fun h => hOmega2 (hinj (h.trans (map_zero ev).symm))
+  obtain ⟨-, m, ω, ⟨hOmegaZeroNe, g, hg, hgSpec⟩, hreg⟩ := hG hn'
+  obtain ⟨ev, hinj, hEvSpec⟩ := hF k K n' m δ
+  have h0 : ev (ω 0) ≠ 0 := fun h => hOmegaZeroNe (hinj (h.trans (map_zero ev).symm))
   refine ⟨m, fun i => ev (ω i), ?_, ?_⟩
-  · have hDivBound : (fun i : Fin n' => ev (ω i.succ) / ev (ω 0)) = g := by
+  · have hRatioEqG : (fun i : Fin n' => ev (ω i.succ) / ev (ω 0)) = g := by
       funext i
-      rw [hGenusLe, map_smul, smul_eq_mul, mul_div_assoc, div_self h0, mul_one]
-    rw [hDivBound]
+      rw [hgSpec, map_smul, smul_eq_mul, mul_div_assoc, div_self h0, mul_one]
+    rw [hRatioEqG]
     exact hg.restrictScalars (algebraMap ℚ k).injective
   · intro i O hO
     have hk : ∀ a : k, algebraMap k K a ∈ O := fun a =>
       mem_valuationSubring_of_isIntegral2 O hO (by
         simpa using (Algebra.IsIntegral.isIntegral (R := ℚ) a).map (IsScalarTower.toAlgHom ℚ k K))
-    obtain ⟨t, c, z, hc, hz, hRepr5⟩ := hreg i O hk
-    simp only [hRepr5, map_sum, map_smul, hRealization]
+    obtain ⟨t, c, z, hc, hz, hzEq⟩ := hreg i O hk
+    simp only [hzEq, map_sum, map_smul, hEvSpec]
     refine Submodule.sum_mem _ fun a _ => ?_
     have hmem : (∏ e, (Matrix.of fun i j => δ j (z a e i)).det) ∈
         Submodule.span O {w | ∃ z : Fin m → Fin n' → O, w = ∏ e, jacobianDet8 δ fun a => z e a} :=
@@ -118,18 +118,18 @@ theorem map_jacobianDet_transportBasis (e : K ≃+* L) {n : ℕ} (δ : Basis (Fi
 
 theorem generalCase_of_ringEquiv (e : K ≃+* L) (hK : ImportedGeneralCase K) : ImportedGeneralCase L := by
   intro n δ hn
-  obtain ⟨m, f, hind, hSpan⟩ := hK n (transportBasis e δ) hn
+  obtain ⟨m, f, hind, hfSpec⟩ := hK n (transportBasis e δ) hn
   refine ⟨m, fun i => e (f i), ?_, ?_⟩
   · convert hind.map' (f := (e : K →+* L).toRatAlgHom) e.injective using 1
     funext i
     simp [map_div₀]
   · intro i O hO
-    have hOAux : ∀ q : ℚ, (q : K) ∈ O.comap (e : K →+* L) := fun q => by
+    have hRatMem : ∀ q : ℚ, (q : K) ∈ O.comap (e : K →+* L) := fun q => by
       simpa [ValuationSubring.mem_comap] using hO q
     refine Submodule.span_induction
       (p := fun x _ => e x ∈ Submodule.span O
         {w | ∃ z : Fin m → Fin n → O, w = ∏ e, jacobianDet8 δ fun a => z e a}) ?_ ?_ ?_ ?_
-      (hSpan i _ hOAux)
+      (hfSpec i _ hRatMem)
     · rintro _ ⟨z, rfl⟩
       refine Submodule.subset_span ⟨fun b a => ⟨e (z b a), ValuationSubring.mem_comap.mp (z b a).2⟩, ?_⟩
       simp [map_prod, map_jacobianDet_transportBasis]

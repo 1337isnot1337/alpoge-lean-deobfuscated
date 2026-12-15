@@ -10,7 +10,7 @@ import P.Arithmetic.E.ExplicitInequalitiesReduction
 
 noncomputable section
 namespace ArithmeticCore.GridBoundary
-open AuxiliaryTheory MvPolynomial NumberField Height Module StatementData V V.AuxiliaryTower
+open AuxiliaryTheory MvPolynomial NumberField Height Module StatementData V V.Finite2
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 
 def SmallHeightIntegerExistence : Prop := ∀ d : ℕ, ∃ C : ℝ,

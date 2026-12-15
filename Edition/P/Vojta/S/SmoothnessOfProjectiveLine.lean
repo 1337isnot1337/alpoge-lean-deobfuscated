@@ -85,20 +85,20 @@ private lemma rescale_surjective {i j : Fin 2} (hij : j ≠ i) :
   have hunit : IsUnit (algebraMap (MvPolynomial (Fin 2) ℚ) (ChartLocalization i) (X i ^ n)) :=
     IsLocalization.map_units (ChartLocalization i) (⟨X i ^ n, n, rfl⟩ : Submonoid.powers _)
   rw [← hunit.mul_left_inj]
-  have hAuxBound6 : (Away.mk gradedPieces (X_mem_degree_one i) n a ha).val *
+  have hMkMulEq : (Away.mk gradedPieces (X_mem_degree_one i) n a ha).val *
       algebraMap (MvPolynomial (Fin 2) ℚ) (ChartLocalization i) (X i ^ n) =
         algebraMap _ _ a := by
     rw [Away.val_mk, Localization.mk_eq_mk']
     exact IsLocalization.mk'_spec _ _ _
-  rw [hAuxBound6, ← HomogeneousLocalization.algebraMap_apply]
+  rw [hMkMulEq, ← HomogeneousLocalization.algebraMap_apply]
   conv_rhs => rw [← a.support_sum_monomial_coeff]
   rw [map_sum, map_sum, Finset.sum_mul, map_sum]
   refine Finset.sum_congr rfl fun m hm ↦ ?_
-  have hdeg : m i + m j = n := by
+  have hDegSum : m i + m j = n := by
     refine sum_exponents_of_ne hij ?_
     have := ha (mem_support_iff.mp hm)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  rw [monomial_eq_mul_pow_of_ne hij, ← hdeg, pow_add]
+  rw [monomial_eq_mul_pow_of_ne hij, ← hDegSum, pow_add]
   simp only [map_mul, map_pow, evalChartRatio, eval₂Hom_C, eval₂Hom_X',
     HomogeneousLocalization.algebraMap_apply, chartConst_val]
   rw [← chartCoord_val_mul_X i j]

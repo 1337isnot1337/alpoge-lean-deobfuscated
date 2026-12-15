@@ -448,11 +448,11 @@ lemma exists_small_inf_of_absNorm_bound (S : Set F) (I : F → Ideal (𝓞 F)) (
     | succ j ih =>
       intro hj
       obtain ⟨t, htS, htc, ht⟩ := ih (by omega)
-      by_cases imported_bound_spec : ∀ g ∈ S, t.inf I ≤ I g
-      · exact ⟨t, htS, by omega, Or.inr imported_bound_spec⟩
+      by_cases hMem224 : ∀ g ∈ S, t.inf I ≤ I g
+      · exact ⟨t, htS, by omega, Or.inr hMem224⟩
       rcases ht with ht | ht
-      · simp only [not_forall, exists_prop] at imported_bound_spec
-        obtain ⟨g, hgSpec, hg⟩ := imported_bound_spec
+      · simp only [not_forall, exists_prop] at hMem224
+        obtain ⟨g, hgSpec, hg⟩ := hMem224
         refine ⟨insert g t, ?_, ?_, Or.inl ?_⟩
         · rw [Finset.coe_insert]
           exact Set.insert_subset hgSpec htS
@@ -467,7 +467,7 @@ lemma exists_small_inf_of_absNorm_bound (S : Set F) (I : F → Ideal (𝓞 F)) (
           have := two_mul_absNorm_le_of_lt hB inf_le_right hNonzero
           rw [pow_succ]
           omega
-      · exact absurd ht imported_bound_spec
+      · exact absurd ht hMem224
   obtain ⟨t, htS, htc, ht⟩ := step k le_rfl
   refine ⟨t, htS, htc, ?_⟩
   rcases ht with ht | ht

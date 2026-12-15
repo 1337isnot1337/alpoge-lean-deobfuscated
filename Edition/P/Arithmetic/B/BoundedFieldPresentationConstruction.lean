@@ -83,15 +83,15 @@ theorem exists_deriv_pow_eq_pderiv (hR : PolynomialRootLifting) (Θ : IntegralFu
   obtain ⟨τ, hτ⟩ := minpoly.exists_algEquiv_of_root' (K := RationalFunctionField4 s) (x := (w : FunctionFieldAlgebraicClosure s))
     (Algebra.IsAlgebraic.isAlgebraic ((aeval Θ e : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s))
     (by rw [minpoly_frac_eq_map, aeval_map_algebraMap, ← coe_aeval_integral_closure2, hw]; rfl)
-  obtain ⟨thetaAux, hLogQ3⟩ : ∃ thetaAux : IntegralFunctionRing s, (thetaAux : FunctionFieldAlgebraicClosure s) = τ Θ :=
+  obtain ⟨integralLift, hLiftEq⟩ : ∃ integralLift : IntegralFunctionRing s, (integralLift : FunctionFieldAlgebraicClosure s) = τ Θ :=
     ⟨⟨τ Θ, IsIntegral.map (τ.restrictScalars (IntegerPolynomialRing s)).toAlgHom Θ.2⟩, rfl⟩
-  have conj : ∀ q : (IntegerPolynomialRing s)[X], ((aeval thetaAux q : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) = τ (aeval Θ q : IntegralFunctionRing s) := fun q => by
-    rw [coe_aeval_integral_closure2, coe_aeval_integral_closure2, hLogQ3]
+  have conj : ∀ q : (IntegerPolynomialRing s)[X], ((aeval integralLift q : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) = τ (aeval Θ q : IntegralFunctionRing s) := fun q => by
+    rw [coe_aeval_integral_closure2, coe_aeval_integral_closure2, hLiftEq]
     exact aeval_algHom_apply (τ.restrictScalars (IntegerPolynomialRing s)) _ q
-  have ev : ∀ q : (IntegerPolynomialRing s)[X], q.eval₂ (χ.comp integralClosureInclusion) (χ thetaAux) = χ (aeval thetaAux q) := fun q => by
+  have ev : ∀ q : (IntegerPolynomialRing s)[X], q.eval₂ (χ.comp integralClosureInclusion) (χ integralLift) = χ (aeval integralLift q) := fun q => by
     rw [aeval_def, hom_eval₂]
-  refine ⟨χ thetaAux, ?_, by rw [ev, Subtype.ext ((conj e).trans hτ)]⟩
-  have : aeval thetaAux (minpoly (IntegerPolynomialRing s) Θ) = 0 := Subtype.ext (by rw [conj, minpoly.aeval]; exact map_zero τ)
+  refine ⟨χ integralLift, ?_, by rw [ev, Subtype.ext ((conj e).trans hτ)]⟩
+  have : aeval integralLift (minpoly (IntegerPolynomialRing s) Θ) = 0 := Subtype.ext (by rw [conj, minpoly.aeval]; exact map_zero τ)
   rw [IsRoot, eval_map, ev, this, map_zero]
 
 theorem integralSize_prod_card (hH : ComplexGrowthBoundProperties) {X c : ℕ} (hX : 2 ≤ X) {ι : Type} (t : Finset ι) {y : ι → IntegralFunctionRing s}
@@ -113,7 +113,7 @@ def presentationBound (G : ℕ → ℕ) (b : ℕ) : ℕ :=
 theorem bounded_presentation_of_bound (hH : ComplexGrowthBoundProperties) (hR : PolynomialRootLifting) (hC : PolynomialBoundsOfComplexGrowth) (hM : MinpolyAndComplementaryFactorBounds) {G G' : ℕ → ℕ}
     (hG : BoundedCommonDenominatorRepresentation G) (hG' : ∀ b, presentationBound G b ≤ G' b) : BoundedPresentationExists G' := by
   classical
-  intro X b s Φ _ Θ f hX hs hΦ hΘ hdeg hf
+  intro X b s Φ _ Θ f hX hs hΦ hΘ hGAux hf
   have hn := hG' b
   simp only [presentationBound] at hn
   generalize G' b = n at hn ⊢
@@ -121,42 +121,42 @@ theorem bounded_presentation_of_bound (hH : ComplexGrowthBoundProperties) (hR : 
   have fin := adjoin.finiteDimensional int
   have rk : Module.finrank (RationalFunctionField4 s) (RationalFunctionField4 s)⟮(Θ : FunctionFieldAlgebraicClosure s)⟯ ≤ b := by
     rw [adjoin.finrank int, minpoly_frac_eq_map]
-    exact natDegree_map_le.trans hdeg
+    exact natDegree_map_le.trans hGAux
   have mono : ∀ {a a' : ℕ} {y : IntegralFunctionRing s}, HasComplexGrowthBound X a y → a ≤ a' → HasComplexGrowthBound X a' y := fun {a a' y} => (hH s X a a' y y hX).1
   have mul : ∀ {a a' : ℕ} {y y' : IntegralFunctionRing s}, HasComplexGrowthBound X a y → HasComplexGrowthBound X a' y' → HasComplexGrowthBound X (a + a') (y * y') :=
     fun {a a' y y'} => (hH s X a a' y y' hX).2.2.2.1
   have hTransport8 : ∀ {a : ℕ} {P : IntegerPolynomialRing s}, Small2 X a P → HasComplexGrowthBound X a (integralClosureInclusion P) := fun {a P} => (hH s X a a 0 0 hX).2.2.2.2.1 P
-  have scaleChain : ∀ {a : ℕ} {P : IntegerPolynomialRing s}, Small2 X a P → a ≤ n → Small2 X n P := fun h ha =>
+  have hSmallMono : ∀ {a : ℕ} {P : IntegerPolynomialRing s}, Small2 X a P → a ≤ n → Small2 X n P := fun h ha =>
     ⟨h.1.trans ha, h.2.trans (Nat.pow_le_pow_right (by omega) ha)⟩
   have simple_of_kernel_match : ∀ {a : ℕ} {q : (IntegerPolynomialRing s)[X]}, SmallUnivariate X a q → a ≤ n → SmallUnivariate X n q := fun h ha =>
-    ⟨h.1.trans ha, fun k => scaleChain (h.2 k) ha⟩
+    ⟨h.1.trans ha, fun k => hSmallMono (h.2 k) ha⟩
   have base : ∀ P : IntegerPolynomialRing s, ((integralClosureInclusion P : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) ∈ (RationalFunctionField4 s)⟮(Θ : FunctionFieldAlgebraicClosure s)⟯ := fun P =>
     (algebraMap (IntegerPolynomialRing s) (RationalFunctionField4 s)⟮(Θ : FunctionFieldAlgebraicClosure s)⟯ P).2
-  choose y z meanVector height_mul2 hy hz z0 hyz using hf
-  choose P z' hMemAdjoin5 hP P0 hP' hz' using fun φ => (hM X b b s _ (z φ) (height_mul2 φ) hX rk (hz φ)).2.2.2
+  choose y z hyMem59 hzMem48 hy hz z0 hyz using hf
+  choose P z' hMemAdjoin5 hP P0 hP' hz' using fun φ => (hM X b b s _ (z φ) (hzMem48 φ) hX rk (hz φ)).2.2.2
   generalize 2 * (b * b + b) = c at hn hP' hz'
   have prod : ∀ {a : ℕ} (t : Finset Φ) {Q : Φ → IntegerPolynomialRing s}, (∀ φ, HasComplexGrowthBound X a (integralClosureInclusion (Q φ))) →
       HasComplexGrowthBound X (b * a) (integralClosureInclusion (∏ φ ∈ t, Q φ)) := fun t Q h => by
     rw [map_prod]
     exact mono (integralSize_prod_card hH hX t h) (Nat.mul_le_mul_right _ ((Finset.card_le_univ t).trans hΦ))
   have hY := fun φ => mul (mul (hy φ) (hz' φ)) (prod (Finset.univ.erase φ) hP')
-  have hYLeM : ∀ φ, ((y φ * z' φ * integralClosureInclusion (∏ ψ ∈ Finset.univ.erase φ, P ψ) : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) ∈
-    (RationalFunctionField4 s)⟮(Θ : FunctionFieldAlgebraicClosure s)⟯ := fun φ => mul_mem (mul_mem (meanVector φ) (hMemAdjoin5 φ)) (base _)
-  have hPBound := mono (prod Finset.univ hP') (Nat.le_add_left _ (b + c))
+  have hMemAdjoin : ∀ φ, ((y φ * z' φ * integralClosureInclusion (∏ ψ ∈ Finset.univ.erase φ, P ψ) : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) ∈
+    (RationalFunctionField4 s)⟮(Θ : FunctionFieldAlgebraicClosure s)⟯ := fun φ => mul_mem (mul_mem (hyMem59 φ) (hMemAdjoin5 φ)) (base _)
+  have hProdMono := mono (prod Finset.univ hP') (Nat.le_add_left _ (b + c))
   have l₁ : b ≤ b + c + b * c := by omega
-  generalize b + c + b * c = b₁ at hn hY hPBound l₁
-  obtain ⟨ν, hNeTwo, νs, hNuEq4, hν⟩ := hG X b₁ s Θ hX (hs.trans l₁) (mono hΘ l₁) (hdeg.trans l₁)
-  choose el finite_doubleCosets_of_bound heAux using fun φ => hν _ (hYLeM φ) (hY φ)
-  have hw : ∀ φ, HasComplexGrowthBound X (G b₁ + b₁) (aeval Θ (el φ)) := fun φ => heAux φ ▸ mul (hTransport8 νs) (hY φ)
-  have conjMem : ∀ φ, ((aeval Θ (el φ) : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) ∈ (RationalFunctionField4 s)⟮(Θ : FunctionFieldAlgebraicClosure s)⟯ := fun φ =>
-    heAux φ ▸ mul_mem (base ν) (hYLeM φ)
+  generalize b + c + b * c = b₁ at hn hY hProdMono l₁
+  obtain ⟨ν, hNuNeZero, νs, hNuSpec, hν⟩ := hG X b₁ s Θ hX (hs.trans l₁) (mono hΘ l₁) (hGAux.trans l₁)
+  choose el hElKernel hElEq using fun φ => hν _ (hMemAdjoin φ) (hY φ)
+  have hw : ∀ φ, HasComplexGrowthBound X (G b₁ + b₁) (aeval Θ (el φ)) := fun φ => hElEq φ ▸ mul (hTransport8 νs) (hY φ)
+  have hEvalMemAdjoin : ∀ φ, ((aeval Θ (el φ) : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) ∈ (RationalFunctionField4 s)⟮(Θ : FunctionFieldAlgebraicClosure s)⟯ := fun φ =>
+    hElEq φ ▸ mul_mem (base ν) (hMemAdjoin φ)
   have hdl : HasComplexGrowthBound X (G b₁ + b₁) (integralClosureInclusion (ν * ∏ φ, P φ)) := by
     rw [map_mul]
-    exact mul (hTransport8 νs) hPBound
+    exact mul (hTransport8 νs) hProdMono
   have l₂ : b ≤ G b₁ + b₁ ∧ G b₁ ≤ G b₁ + b₁ := by omega
   generalize G b₁ + b₁ = b₂ at hn hw hdl l₂
-  have expo := fun φ => hM X b₂ b s _ _ (conjMem φ) hX rk (hw φ)
-  choose μ hMuPos2 μs hCoprime14 _ using fun φ => hG X b₂ s _ hX (hs.trans l₂.1) (hw φ) ((expo φ).2.1.trans l₂.1)
+  have hSmallEach := fun φ => hM X b₂ b s _ _ (hEvalMemAdjoin φ) hX rk (hw φ)
+  choose μ hMuNeZero3 μs hCoprime14 _ using fun φ => hG X b₂ s _ hX (hs.trans l₂.1) (hw φ) ((hSmallEach φ).2.1.trans l₂.1)
   have hδ : HasComplexGrowthBound X (b₂ + b * G b₂) (integralClosureInclusion (ν * (∏ φ, P φ) * ∏ φ, μ φ)) := by
     rw [map_mul]
     exact mul hdl (prod _ fun φ => hTransport8 (μs φ))
@@ -165,10 +165,10 @@ theorem bounded_presentation_of_bound (hH : ComplexGrowthBoundProperties) (hR : 
   have n₁ : b₃ + s * b₃ ≤ n := le_trans (by nlinarith [Nat.mul_le_mul_right b₃ hs, Nat.zero_le (b * (b * b₃))]) hn
   have n₂ : ∀ a ≤ b₃, (s + 1) * (b * a + b) ≤ n := fun a ha => le_trans (Nat.mul_le_mul (by omega)
     (by nlinarith [Nat.mul_le_mul_left b ha, l₂.1.trans l₃])) hn
-  have hCombination3 : ν * ∏ φ, P φ ≠ 0 := mul_ne_zero hNeTwo (Finset.prod_ne_zero_iff.2 fun φ _ => P0 φ (z0 φ))
+  have hProdNeZero : ν * ∏ φ, P φ ≠ 0 := mul_ne_zero hNuNeZero (Finset.prod_ne_zero_iff.2 fun φ _ => P0 φ (z0 φ))
   have rel : ∀ φ, ((integralClosureInclusion (ν * ∏ φ, P φ) : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) * (f φ : FunctionFieldAlgebraicClosure s) = (aeval Θ (el φ) : IntegralFunctionRing s) :=
     fun φ => by
-      rw [← heAux, ← Finset.mul_prod_erase _ P (Finset.mem_univ φ), map_mul, map_mul, hP]
+      rw [← hElEq, ← Finset.mul_prod_erase _ P (Finset.mem_univ φ), map_mul, map_mul, hP]
       simp only [MulMemClass.coe_mul]
       rw [← hyz]
       ring
@@ -181,16 +181,16 @@ theorem bounded_presentation_of_bound (hH : ComplexGrowthBoundProperties) (hR : 
     (AdjoinSimple.gen (RationalFunctionField4 s) (Θ : FunctionFieldAlgebraicClosure s)) (minpoly (IntegerPolynomialRing s) Θ)
     (fun e => ⟨fun h => minpoly_dvd_of_aeval_eq_zero (Subtype.ext (by rw [← ev, h]; rfl)), fun ⟨q, hq⟩ => Subtype.ext (by
       rw [ev, hq, map_mul, minpoly.aeval, zero_mul]; rfl)⟩)
-    (dl := ν * ∏ φ, P φ) (fun h => hCombination3 (int_poly_embed_injective (Subtype.ext ((congrArg Subtype.val h).trans
+    (dl := ν * ∏ φ, P φ) (fun h => hProdNeZero (int_poly_embed_injective (Subtype.ext ((congrArg Subtype.val h).trans
       (by rw [map_zero]; rfl))))) (el := el) (f := f) fun φ => Subtype.ext ((rel φ).trans (ev _).symm)
   refine ⟨{
     dl := ν * ∏ φ, P φ
     δ := ν * (∏ φ, P φ) * ∏ φ, μ φ
     el := el
-    small := ⟨scaleChain (hC X _ s _ hX (mono hdl l₃)).2.2 n₁, scaleChain (hC X _ s _ hX hδ).2.2 n₁,
+    small := ⟨hSmallMono (hC X _ s _ hX (mono hdl l₃)).2.2 n₁, hSmallMono (hC X _ s _ hX hδ).2.2 n₁,
       simple_of_kernel_match (hM X b b s _ Θ (mem_adjoin_simple_self _ _) hX rk hΘ).1 (n₂ b (l₂.1.trans l₃)),
-      fun φ => ⟨simple_of_kernel_match (finite_doubleCosets_of_bound φ) (by omega), simple_of_kernel_match (expo φ).1 (n₂ b₂ l₃)⟩⟩
-    ne := ⟨mul_ne_zero hCombination3 (Finset.prod_ne_zero_iff.2 fun φ _ => hMuPos2 φ), dvd_mul_right _ _⟩
+      fun φ => ⟨simple_of_kernel_match (hElKernel φ) (by omega), simple_of_kernel_match (hSmallEach φ).1 (n₂ b₂ l₃)⟩⟩
+    ne := ⟨mul_ne_zero hProdNeZero (Finset.prod_ne_zero_iff.2 fun φ _ => hMuNeZero3 φ), dvd_mul_right _ _⟩
     rel := rel
     A := A
     ι := ι
@@ -201,7 +201,7 @@ theorem bounded_presentation_of_bound (hH : ComplexGrowthBoundProperties) (hR : 
     spec := fun S _ T ϑ v a₁ a₂ a₃ => ⟨?_, fun φ => ?_, (h₃ S _ ϑ v a₁ a₂ a₃).imp fun ρ h =>
       ⟨fun i => (h.1 _).trans (MvPolynomial.aeval_X T i), h.2⟩⟩
     sep := fun χ hχ φ => ⟨?_, fun c hc => exists_deriv_pow_eq_pderiv hR Θ _ χ hc⟩ }⟩
-  · obtain ⟨e, q, h⟩ := exists_minpoly_derivative_bezout_of_aeval hNuEq4
+  · obtain ⟨e, q, h⟩ := exists_minpoly_derivative_bezout_of_aeval hNuSpec
     have := congrArg (eval₂ (MvPolynomial.aeval T).toRingHom ϑ) h
     rw [eval₂_add, eval₂_mul, eval₂_mul, a₂, mul_zero, zero_add, eval₂_C, map_pow] at this
     rw [map_mul] at a₁

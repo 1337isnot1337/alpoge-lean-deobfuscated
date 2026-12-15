@@ -194,28 +194,28 @@ end FieldModelConstructionStatement
 
 open FieldModelConstructionStatement in
 theorem model_construction_of_field_estimates : FieldModelConstructionStatement := by
-  intro free cover identities tree G G' hL additionLawsExistIff deriv generator exchange g X τ γ ι _ _ _ y c w hS hs B _ ξ hB hXi5 hξ
+  intro free cover identities tree G G' hL additionLawsExistIff deriv generator exchange g X τ γ ι _ _ _ y c w hS hs B _ ξ hB hBProp hξ
   classical
   have hG := hL.1
   let E : IndependentParameterField := { K := X.K, τ := τ, y := y, indep := hS.indep }
   have lv : ∀ i j, i ≤ j → G^[i] g ≤ G^[j] g := fun i j h => iterate_le_iterate_of_le16 hG h g
   have up : ∀ {i j : ℕ} {x : X.K}, i ≤ j → AlgOfSize2 (G^[i] g) y x → AlgOfSize2 (G^[j] g) y x :=
     fun h hx => alg_of_size_mono2 (lv _ _ h) hx
-  have hUpZero : ∀ {j : ℕ} {x : X.K}, AlgOfSize2 g y x → AlgOfSize2 (G^[j] g) y x :=
+  have hAlgSizeMono : ∀ {j : ℕ} {x : X.K}, AlgOfSize2 g y x → AlgOfSize2 (G^[j] g) y x :=
     fun hx => alg_of_size_mono2 (lv 0 _ (Nat.zero_le _)) hx
   have hsg : X.s ≤ g := by have := hS.card_le; omega
-  have hGammaStep : card γ ≤ g := by have := hS.card_le; omega
-  obtain ⟨B', _, η, root, par, rk, pos, hcard, hEntryBound, hRoot5, hT, hη, hrk, hStep17, hSpecializes⟩ := tree X hs B ξ hξ
-  have hEtaLe4 : ∀ β i, AlgOfSize2 g y (η β i) := fun β i => by
+  have hGammaCard : card γ ≤ g := by have := hS.card_le; omega
+  obtain ⟨B', _, η, root, par, rk, pos, hcard, hEntryBound, hRoot, hT, hη, hrk, hOcticSplit, hSpecializes⟩ := tree X hs B ξ hξ
+  have hEtaSize : ∀ β i, AlgOfSize2 g y (η β i) := fun β i => by
     rcases hEntryBound β i with h | ⟨β', i', h⟩
     · rw [h]
       exact hS.size.2.2 i
     · rw [h]
-      exact hXi5 β' i'
+      exact hBProp β' i'
   have hSizeNonneg2 : AlgOfSize2 g y (X.T ⟨0, hs⟩) := hS.size.2.2 _
-  have hBase4 : AlgOfSize2 (G^[1] g) y (1 : X.K) := by
+  have hOneAlg : AlgOfSize2 (G^[1] g) y (1 : X.K) := by
     simpa using (additionLawsExistIff.1 E g _ _ hSizeNonneg2 hSizeNonneg2).2.2.2.2.2 1 (by simpa using Nat.one_le_two_pow)
-  obtain ⟨ϑ, W, hVarthetaSize, hFrame, hWAux, hW, hW', hMin2, hgen⟩ := generator g X τ γ ι y c w hS
+  obtain ⟨ϑ, W, hVarthetaSize, hFrame, hWAux, hW, hW', hSemisimple, hgen⟩ := generator g X τ γ ι y c w hS
   have hex : ∀ β, ∃ (P : MvPolynomial (γ ⊕ Option (Fin X.s)) ℤ) (n m : X.K), Bounded2 (G g) P ∧ n ≠ 0 ∧ m ≠ 0 ∧
       AlgOfSize2 (G^[3] g) y n ∧ AlgOfSize2 (G^[3] g) y m ∧ (β ≠ root →
       evaluationHom2 c (fun o : Option (Fin X.s) => o.elim (η (par β) (pos β)) (η β)) P = 0 ∧
@@ -224,129 +224,129 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
       logJacobianDet X.D (η (par β)) * η (par β) (pos β) * n = -(logJacobianDet X.D (η β) * η β (pos β) * m)) := by
     intro β
     by_cases h : β = root
-    · exact ⟨0, 1, 1, bounded_zero _, one_ne_zero, one_ne_zero, up (by norm_num) hBase4, up (by norm_num) hBase4,
+    · exact ⟨0, 1, 1, bounded_zero _, one_ne_zero, one_ne_zero, up (by norm_num) hOneAlg, up (by norm_num) hOneAlg,
         fun h' => absurd h h'⟩
     · obtain ⟨P, hPb, h0, h1, h2, h3⟩ := exchange g X τ γ ι y c w hS (η β) (η (par β)) (pos β)
-        (fun i => ⟨hEtaLe4 β i, hEtaLe4 (par β) i⟩) (hη β).1 (hη (par β)).1 (hStep17 β h).2
-      have hVal2 : ∀ Q : MvPolynomial (γ ⊕ Option (Fin X.s)) ℤ, Bounded2 (G^[2] g) Q → AlgOfSize2 (G^[3] g) y
+        (fun i => ⟨hEtaSize β i, hEtaSize (par β) i⟩) (hη β).1 (hη (par β)).1 (hOcticSplit β h).2
+      have hEvalAlg : ∀ Q : MvPolynomial (γ ⊕ Option (Fin X.s)) ℤ, Bounded2 (G^[2] g) Q → AlgOfSize2 (G^[3] g) y
           (evaluationHom2 c (fun o : Option (Fin X.s) => o.elim (η (par β) (pos β)) (η β)) Q) := fun Q hQ => by
         rw [eval_pair_eq_aeval_sum_elim]
         refine algOfSize_aeval4 additionLawsExistIff E _ (fun l => ?_) hQ
         rcases l with j | (_ | i)
-        · exact hUpZero (j := 2) (hS.size.1 j)
-        · exact hUpZero (j := 2) (hEtaLe4 _ _)
-        · exact hUpZero (j := 2) (hEtaLe4 _ _)
+        · exact hAlgSizeMono (j := 2) (hS.size.1 j)
+        · exact hAlgSizeMono (j := 2) (hEtaSize _ _)
+        · exact hAlgSizeMono (j := 2) (hEtaSize _ _)
       have hd : ∀ i, Bounded2 (G^[2] g) (pderiv i P) := fun i =>
         bounded_mono71 (linear_bound_le_next_iterate hG (k := 1) (b := g) (by simp only [Function.iterate_one]; omega))
           (bounded_pderiv hPb i)
-      exact ⟨P, _, _, hPb, h1, h2, hVal2 _ (hd _), hVal2 _ (hd _), fun _ => ⟨h0, rfl, rfl, h3⟩⟩
+      exact ⟨P, _, _, hPb, h1, h2, hEvalAlg _ (hd _), hEvalAlg _ (hd _), fun _ => ⟨h0, rfl, rfl, h3⟩⟩
   choose P du localUnit hPb hDifferentialNe hDenomNe3 hDiffBound8 hDenomBound3 hP using hex
   have hlj : ∀ β, AlgOfSize2 (G^[4] g) y (logJacobianDet X.D (η β)) := fun β =>
-    alg_of_size_log_jacobian4 hG additionLawsExistIff deriv hS hs (η β) (hEtaLe4 β)
-  have hThetaAlg : AlgOfSize2 (G^[2] g) y ϑ := up (i := 1) (by norm_num) hVarthetaSize
-  obtain ⟨a₀, basisLift, ha₀, ha₀', hsub, haZeroAlg, hBaseSpec7⟩ : ∃ a₀ basisLift : X.K, a₀ ≠ 0 ∧ basisLift ≠ 0 ∧ a₀ - basisLift = ϑ ∧
+    alg_of_size_log_jacobian4 hG additionLawsExistIff deriv hS hs (η β) (hEtaSize β)
+  have hVarthetaAlg : AlgOfSize2 (G^[2] g) y ϑ := up (i := 1) (by norm_num) hVarthetaSize
+  obtain ⟨a₀, basisLift, ha₀, ha₀', hsub, hLiftProp, hLiftAux⟩ : ∃ a₀ basisLift : X.K, a₀ ≠ 0 ∧ basisLift ≠ 0 ∧ a₀ - basisLift = ϑ ∧
       AlgOfSize2 (G^[3] g) y a₀ ∧ AlgOfSize2 (G^[3] g) y basisLift := by
     by_cases h : ϑ = 0
-    · exact ⟨1, 1, one_ne_zero, one_ne_zero, by rw [h, sub_self], up (by norm_num) hBase4, up (by norm_num) hBase4⟩
+    · exact ⟨1, 1, one_ne_zero, one_ne_zero, by rw [h, sub_self], up (by norm_num) hOneAlg, up (by norm_num) hOneAlg⟩
     · refine ⟨ϑ + ϑ, ϑ, by rw [← two_mul]; exact mul_ne_zero two_ne_zero h, h, by ring,
-        (additionLawsExistIff.1 E _ _ _ hThetaAlg hThetaAlg).1, up (by norm_num) hThetaAlg⟩
-  have hDerivAlg4 : AlgOfSize2 (G^[3] g) y (evalCoeffPoly c X.T ϑ (Polynomial.derivative W)) := by
+        (additionLawsExistIff.1 E _ _ _ hVarthetaAlg hVarthetaAlg).1, up (by norm_num) hVarthetaAlg⟩
+  have hDerivAlg : AlgOfSize2 (G^[3] g) y (evalCoeffPoly c X.T ϑ (Polynomial.derivative W)) := by
     have hn : (Polynomial.derivative W).natDegree < W.natDegree + 1 :=
       (Polynomial.natDegree_derivative_le W).trans_lt (by omega)
     rw [eval_coeff_poly_eq_aeval_sum c X.T ϑ _ hn]
     refine algOfSize_aeval4 additionLawsExistIff E _ (fun o => ?_)
       (bounded_mono71 ?_ (bounded_sum_coeff_mul_extra_var_pow _ _ _ (bounded_derivative_coeff2 hFrame)))
     · rcases o with _ | j | i
-      · exact hThetaAlg
-      · exact hUpZero (j := 2) (hS.size.1 j)
-      · exact hUpZero (j := 2) (hS.size.2.2 i)
+      · exact hVarthetaAlg
+      · exact hAlgSizeMono (j := 2) (hS.size.1 j)
+      · exact hAlgSizeMono (j := 2) (hS.size.2.2 i)
     · have := hFrame.1
       exact linear_bound_le_next_iterate hG (k := 1) (b := g) (by simp only [Function.iterate_one]; omega)
-  let updatedFamily2 : Finset X.K := (Finset.univ.image fun p : B' × Fin X.s => η p.1 p.2) ∪
+  let trueTags : Finset X.K := (Finset.univ.image fun p : B' × Fin X.s => η p.1 p.2) ∪
     Finset.univ.image (fun β => logJacobianDet X.D (η β)) ∪ Finset.univ.image du ∪ Finset.univ.image localUnit ∪
       {evalCoeffPoly c X.T ϑ (Polynomial.derivative W), a₀, basisLift}
-  have hSpecialized : ∀ x ∈ updatedFamily2, x ≠ 0 ∧ AlgOfSize2 (G^[4] g) y x := by
+  have hTagsGood : ∀ x ∈ trueTags, x ≠ 0 ∧ AlgOfSize2 (G^[4] g) y x := by
     intro x hx
-    simp only [updatedFamily2, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_insert,
+    simp only [trueTags, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_insert,
       Finset.mem_singleton] at hx
     rcases hx with (((⟨p, rfl⟩ | ⟨β, rfl⟩) | ⟨β, rfl⟩) | ⟨β, rfl⟩) | rfl | rfl | rfl
-    · exact ⟨(hη p.1).2.1 p.2, hUpZero (hEtaLe4 _ _)⟩
+    · exact ⟨(hη p.1).2.1 p.2, hAlgSizeMono (hEtaSize _ _)⟩
     · exact ⟨(hη β).1, hlj β⟩
     · exact ⟨hDifferentialNe β, up (by norm_num) (hDiffBound8 β)⟩
     · exact ⟨hDenomNe3 β, up (by norm_num) (hDenomBound3 β)⟩
-    · exact ⟨hW', up (by norm_num) hDerivAlg4⟩
-    · exact ⟨ha₀, up (by norm_num) haZeroAlg⟩
-    · exact ⟨ha₀', up (by norm_num) hBaseSpec7⟩
-  let F₀ : Finset X.K := updatedFamily2 ∪ updatedFamily2.image (·⁻¹)
+    · exact ⟨hW', up (by norm_num) hDerivAlg⟩
+    · exact ⟨ha₀, up (by norm_num) hLiftProp⟩
+    · exact ⟨ha₀', up (by norm_num) hLiftAux⟩
+  let F₀ : Finset X.K := trueTags ∪ trueTags.image (·⁻¹)
   have hF₀ : ∀ x ∈ F₀, x ≠ 0 ∧ x⁻¹ ∈ F₀ ∧ AlgOfSize2 (G^[5] g) y x := by
     intro x hx
     rcases Finset.mem_union.1 hx with h | h
-    · exact ⟨(hSpecialized x h).1, Finset.mem_union_right _ (Finset.mem_image_of_mem _ h), up (by norm_num) (hSpecialized x h).2⟩
+    · exact ⟨(hTagsGood x h).1, Finset.mem_union_right _ (Finset.mem_image_of_mem _ h), up (by norm_num) (hTagsGood x h).2⟩
     · obtain ⟨z, hz, rfl⟩ := Finset.mem_image.1 h
-      refine ⟨inv_ne_zero (hSpecialized z hz).1, by rw [inv_inv]; exact Finset.mem_union_left _ hz, ?_⟩
-      exact (additionLawsExistIff.1 E _ _ _ (hSpecialized z hz).2 (hSpecialized z hz).2).2.2.2.1
-  have hFamilySub : ∀ x ∈ updatedFamily2, x ∈ F₀ := fun x h => Finset.mem_union_left _ h
-  have hEtaMem8 : ∀ β i, η β i ∈ F₀ := fun β i => hFamilySub _ (Finset.mem_union_left _ (Finset.mem_union_left _
+      refine ⟨inv_ne_zero (hTagsGood z hz).1, by rw [inv_inv]; exact Finset.mem_union_left _ hz, ?_⟩
+      exact (additionLawsExistIff.1 E _ _ _ (hTagsGood z hz).2 (hTagsGood z hz).2).2.2.2.1
+  have hFamilySub : ∀ x ∈ trueTags, x ∈ F₀ := fun x h => Finset.mem_union_left _ h
+  have hEtaMem : ∀ β i, η β i ∈ F₀ := fun β i => hFamilySub _ (Finset.mem_union_left _ (Finset.mem_union_left _
     (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ (β, i)))))))
-  have hDInvMem2 : ∀ β, (logJacobianDet X.D (η β))⁻¹ ∈ F₀ := fun β => (hF₀ _ (hFamilySub _ (Finset.mem_union_left _
+  have hDerivInvMem2 : ∀ β, (logJacobianDet X.D (η β))⁻¹ ∈ F₀ := fun β => (hF₀ _ (hFamilySub _ (Finset.mem_union_left _
     (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _
       (Finset.mem_image_of_mem _ (Finset.mem_univ β)))))))).2.1
   have hDuInvMem : ∀ β, (du β)⁻¹ ∈ F₀ := fun β => (hF₀ _ (hFamilySub _ (Finset.mem_union_left _ (Finset.mem_union_left _
     (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ β))))))).2.1
-  have hLocalInvMem : ∀ β, (localUnit β)⁻¹ ∈ F₀ := fun β => (hF₀ _ (hFamilySub _ (Finset.mem_union_left _
+  have hInvMem : ∀ β, (localUnit β)⁻¹ ∈ F₀ := fun β => (hF₀ _ (hFamilySub _ (Finset.mem_union_left _
     (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ β)))))).2.1
-  have hInvMem7 : (evalCoeffPoly c X.T ϑ (Polynomial.derivative W))⁻¹ ∈ F₀ :=
+  have hDerivInvMem : (evalCoeffPoly c X.T ϑ (Polynomial.derivative W))⁻¹ ∈ F₀ :=
     (hF₀ _ (hFamilySub _ (Finset.mem_union_right _ (Finset.mem_insert_self _ _)))).2.1
-  have hA0Mem : a₀ ∈ F₀ :=
+  have ha0Mem : a₀ ∈ F₀ :=
     hFamilySub _ (Finset.mem_union_right _ (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)))
-  have hBasisLiftMem : basisLift ∈ F₀ := hFamilySub _ (Finset.mem_union_right _
+  have hLiftMem : basisLift ∈ F₀ := hFamilySub _ (Finset.mem_union_right _
     (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_singleton_self _))))
-  have hBPrime : card B' ≤ G^[3] g := by
+  have hCardB : card B' ≤ G^[3] g := by
     have h1 : X.s + 1 ≤ G^[1] g := linear_bound_le_next_iterate hG (k := 0) (b := g) (by simp only [Function.iterate_zero_apply]; omega)
     have h2 : card B ≤ G^[1] g := linear_bound_le_next_iterate hG (k := 0) (b := g) (by simp only [Function.iterate_zero_apply]; omega)
     have h3 : (X.s + 1) * card B ≤ G^[2] g := mul_le_next_iterate3 hG h1 h2
     exact hcard.trans (linear_bound_le_next_iterate hG (k := 2) (b := g) (by omega))
-  have hFamilyCard : updatedFamily2.card ≤ G^[5] g := by
-    have hAuxBound2 : X.s ≤ G^[3] g := hsg.trans (lv 0 3 (by norm_num))
-    have h4 : card B' * X.s ≤ G^[4] g := mul_le_next_iterate3 hG hBPrime hAuxBound2
-    have hThreeLtFour := lv 3 4 (by norm_num)
-    have hc : updatedFamily2.card ≤ card B' * X.s + card B' + card B' + card B' + 3 := by
+  have hTagsCard : trueTags.card ≤ G^[5] g := by
+    have hSLe : X.s ≤ G^[3] g := hsg.trans (lv 0 3 (by norm_num))
+    have h4 : card B' * X.s ≤ G^[4] g := mul_le_next_iterate3 hG hCardB hSLe
+    have hLvThreeFour := lv 3 4 (by norm_num)
+    have hc : trueTags.card ≤ card B' * X.s + card B' + card B' + card B' + 3 := by
       refine (Finset.card_union_le _ _).trans (Nat.add_le_add ?_ (Finset.card_le_three))
       refine (Finset.card_union_le _ _).trans (Nat.add_le_add ?_ (Finset.card_image_le.trans (by simp)))
       refine (Finset.card_union_le _ _).trans (Nat.add_le_add ?_ (Finset.card_image_le.trans (by simp)))
       refine (Finset.card_union_le _ _).trans (Nat.add_le_add ?_ (Finset.card_image_le.trans (by simp)))
       exact Finset.card_image_le.trans (by simp)
     exact hc.trans (linear_bound_le_next_iterate hG (k := 4) (b := g) (by omega))
-  have hContN : F₀.card ≤ G^[6] g := by
-    have : F₀.card ≤ updatedFamily2.card + updatedFamily2.card := (Finset.card_union_le _ _).trans (Nat.add_le_add_left Finset.card_image_le _)
+  have hF0Card : F₀.card ≤ G^[6] g := by
+    have : F₀.card ≤ trueTags.card + trueTags.card := (Finset.card_union_le _ _).trans (Nat.add_le_add_left Finset.card_image_le _)
     exact this.trans (linear_bound_le_next_iterate hG (k := 5) (b := g) (by omega))
   have hrep : ∀ f : {x // x ∈ F₀}, ∃ (q : MvPolynomial (γ ⊕ Fin X.s) ℤ)
       (a : Polynomial (MvPolynomial (γ ⊕ Fin X.s) ℤ)), Bounded2 (G^[6] g) q ∧ UnivariateCoefficientBound (G^[6] g) a ∧
         evaluationHom2 c X.T q ≠ 0 ∧ evaluationHom2 c X.T q * f.1 = evalCoeffPoly c X.T ϑ a :=
     fun f => hgen (G^[5] g) (lv 0 5 (by norm_num)) f.1 (hF₀ f.1 f.2).2.2
   choose q num hqb hCoeffSpec11 hq hnum using hrep
-  have hMul12 : ∀ p r, evalCoeffPoly c X.T ϑ (p * Polynomial.C r) = evalCoeffPoly c X.T ϑ p * evaluationHom2 c X.T r := fun p r => by
+  have hEvalMulC : ∀ p r, evalCoeffPoly c X.T ϑ (p * Polynomial.C r) = evalCoeffPoly c X.T ϑ p * evaluationHom2 c X.T r := fun p r => by
     simp only [evalCoeffPoly, Polynomial.eval₂_mul, Polynomial.eval₂_C]
-  have hNG : F₀.card * G^[6] g ≤ G^[7] g := mul_le_next_iterate3 hG hContN le_rfl
-  obtain ⟨dl, hdlBounded, hIsUnit, hClearDenom⟩ : ∃ dl : MvPolynomial (γ ⊕ Fin X.s) ℤ, Bounded2 (G^[7] g) dl ∧
+  have hF0Mul : F₀.card * G^[6] g ≤ G^[7] g := mul_le_next_iterate3 hG hF0Card le_rfl
+  obtain ⟨dl, hdlBounded, hdlProp, hdlEval⟩ : ∃ dl : MvPolynomial (γ ⊕ Fin X.s) ℤ, Bounded2 (G^[7] g) dl ∧
       evaluationHom2 c X.T dl ≠ 0 ∧ ∀ f : {x // x ∈ F₀}, ∃ p, UnivariateCoefficientBound (G^[8] g) p ∧
         evaluationHom2 c X.T dl * f.1 = evalCoeffPoly c X.T ϑ p := by
     refine ⟨∏ f' : {x // x ∈ F₀}, q f', ?_, ?_,
       fun f => ⟨num f * Polynomial.C (∏ f' ∈ Finset.univ.erase f, q f'), ?_, ?_⟩⟩
     · refine bounded_mono71 ?_ (bounded_prod9 Finset.univ q fun i _ => hqb i)
-      simpa using hNG
+      simpa using hF0Mul
     · rw [map_prod]
       exact Finset.prod_ne_zero_iff.2 fun f' _ => hq f'
     · have he : (Finset.univ.erase f).card * G^[6] g ≤ G^[7] g :=
-        (Nat.mul_le_mul_right _ (Finset.card_erase_le.trans (by simp))).trans hNG
-      have hConstPowLe := lv 6 7 (by norm_num)
-      have hAuxBound : G^[6] g + (Finset.univ.erase f).card * G^[6] g ≤ G^[8] g :=
+        (Nat.mul_le_mul_right _ (Finset.card_erase_le.trans (by simp))).trans hF0Mul
+      have hLvSixSeven := lv 6 7 (by norm_num)
+      have hSumLeEight : G^[6] g + (Finset.univ.erase f).card * G^[6] g ≤ G^[8] g :=
         linear_bound_le_next_iterate hG (k := 7) (b := g) (by omega)
-      refine ⟨(Polynomial.natDegree_mul_C_le _ _).trans ((hCoeffSpec11 f).1.trans (hConstPowLe.trans (lv 7 8 (by norm_num)))),
+      refine ⟨(Polynomial.natDegree_mul_C_le _ _).trans ((hCoeffSpec11 f).1.trans (hLvSixSeven.trans (lv 7 8 (by norm_num)))),
         fun k => ?_⟩
       rw [Polynomial.coeff_mul_C]
-      exact bounded_mono71 hAuxBound (bounded_mul20 ((hCoeffSpec11 f).2 k) (bounded_prod9 _ _ fun i _ => hqb i))
-    · rw [map_prod, ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ f), hMul12, ← hnum, map_prod]
+      exact bounded_mono71 hSumLeEight (bounded_mul20 ((hCoeffSpec11 f).2 k) (bounded_prod9 _ _ fun i _ => hqb i))
+    · rw [map_prod, ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ f), hEvalMulC, ← hnum, map_prod]
       ring
   have hcases : ∀ x ∈ F₀ ∪ {evaluationHom2 c X.T dl, (evaluationHom2 c X.T dl)⁻¹},
       x ∈ F₀ ∨ x = evaluationHom2 c X.T dl ∨ x = (evaluationHom2 c X.T dl)⁻¹ := fun x hx =>
@@ -360,19 +360,19 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
     · intro x hx
       rcases hcases x hx with h | rfl | rfl
       · exact (hF₀ x h).1
-      · exact hIsUnit
-      · exact inv_ne_zero hIsUnit
+      · exact hdlProp
+      · exact inv_ne_zero hdlProp
     · intro x hx
       rcases hcases x hx with h | rfl | rfl
       · exact Finset.mem_union_left _ (hF₀ x h).2.1
       · exact Finset.mem_union_right _ (Finset.mem_insert_of_mem (Finset.mem_singleton_self _))
       · rw [inv_inv]
         exact Finset.mem_union_right _ (Finset.mem_insert_self _ _)
-  have hPosDiv := lv 7 8 (by norm_num)
-  have heAux : ∀ f : {x // x ∈ F}, ∃ p, UnivariateCoefficientBound (G^[8] g) p ∧ evaluationHom2 c X.T dl * f.1 = evalCoeffPoly c X.T ϑ p := by
+  have hLvSevenEight := lv 7 8 (by norm_num)
+  have hMulExpr : ∀ f : {x // x ∈ F}, ∃ p, UnivariateCoefficientBound (G^[8] g) p ∧ evaluationHom2 c X.T dl * f.1 = evalCoeffPoly c X.T ϑ p := by
     intro f
     rcases hFieldGen f.1 f.2 with h | h | h
-    · exact hClearDenom ⟨f.1, h⟩
+    · exact hdlEval ⟨f.1, h⟩
     · refine ⟨Polynomial.C (dl * dl), ⟨by rw [Polynomial.natDegree_C]; exact Nat.zero_le _, fun k => ?_⟩, ?_⟩
       · rw [Polynomial.coeff_C]
         split_ifs
@@ -386,20 +386,20 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
         split_ifs
         · exact bounded_one _
         · exact bounded_zero _
-      · rw [h, mul_inv_cancel₀ hIsUnit]
+      · rw [h, mul_inv_cancel₀ hdlProp]
         simp only [evalCoeffPoly, Polynomial.eval₂_one]
-  choose el hPolyBound12 heAux using heAux
+  choose el hAlg23 hMulExpr using hMulExpr
   have hDlAlg : AlgOfSize2 (G^[8] g) y (evaluationHom2 c X.T dl) := by
     rw [eval_pair_eq_aeval_sum_elim]
     refine algOfSize_aeval4 additionLawsExistIff E _ (fun l => ?_) hdlBounded
     rcases l with j | i
-    · exact hUpZero (j := 7) (hS.size.1 j)
-    · exact hUpZero (j := 7) (hS.size.2.2 i)
+    · exact hAlgSizeMono (j := 7) (hS.size.1 j)
+    · exact hAlgSizeMono (j := 7) (hS.size.2.2 i)
   have hDlInvAlg : AlgOfSize2 (G^[9] g) y (evaluationHom2 c X.T dl)⁻¹ := (additionLawsExistIff.1 E _ _ _ hDlAlg hDlAlg).2.2.2.1
-  have hPowLe : G^[9] g ≤ G' g := (lv 9 99 (by norm_num)).trans (hL.2 g)
+  have hG9Le : G^[9] g ≤ G' g := (lv 9 99 (by norm_num)).trans (hL.2 g)
   have hFs : ∀ x ∈ F, AlgOfSize2 (G' g) y x := by
     intro x hx
-    refine alg_of_size_mono2 hPowLe ?_
+    refine alg_of_size_mono2 hG9Le ?_
     rcases hFieldGen x hx with h | rfl | rfl
     · exact up (by norm_num) (hF₀ x h).2.2
     · exact up (by norm_num) hDlAlg
@@ -410,40 +410,40 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
       el := el
       mp := fun _ => Polynomial.X
       inv := fun f => ⟨f.1⁻¹, hInvAux f.1 f.2⟩
-      fr := fun β i => ⟨η β i, hF0SubF _ (hEtaMem8 β i)⟩
+      fr := fun β i => ⟨η β i, hF0SubF _ (hEtaMem β i)⟩
       root := root
       par := par
       rk := rk
       pos := pos
       P := P
       u := fun β => ⟨(du β)⁻¹, hF0SubF _ (hDuInvMem β)⟩
-      u' := fun β => ⟨(localUnit β)⁻¹, hF0SubF _ (hLocalInvMem β)⟩
-      twistedBlock := fun β => ⟨(logJacobianDet X.D (η β))⁻¹, hF0SubF _ (hDInvMem2 β)⟩
+      u' := fun β => ⟨(localUnit β)⁻¹, hF0SubF _ (hInvMem β)⟩
+      twistedBlock := fun β => ⟨(logJacobianDet X.D (η β))⁻¹, hF0SubF _ (hDerivInvMem2 β)⟩
       monic := ⟨hWAux, fun _ => Polynomial.monic_X⟩
       rank_le_s := fun β => (hη β).2.2
       base_eq := hrk
-      step := fun β h => ⟨(hStep17 β h).1, fun i hi => Subtype.ext ((hStep17 β h).2 i hi)⟩ }
+      step := fun β h => ⟨(hOcticSplit β h).1, fun i hi => Subtype.ext ((hOcticSplit β h).2 i hi)⟩ }
   have hmb : ImportedModelSize (G' g) 𝓜 := by
-    have hPow18 := lv 1 8 (by norm_num)
-    have hNineBound := lv 8 9 (by norm_num)
-    refine ⟨?_, bounded_mono71 (hPosDiv.trans (hNineBound.trans hPowLe)) hdlBounded,
-      univariateCoefficientBound_mono5 ((show G g ≤ G^[8] g from hPow18).trans (hNineBound.trans hPowLe)) hFrame,
-      fun f => univariateCoefficientBound_mono5 (hNineBound.trans hPowLe) (hPolyBound12 f),
-      fun β => bounded_mono71 ((show G g ≤ G^[8] g from hPow18).trans (hNineBound.trans hPowLe)) (hPb β)⟩
+    have hLvOneEight := lv 1 8 (by norm_num)
+    have hLvEightNine := lv 8 9 (by norm_num)
+    refine ⟨?_, bounded_mono71 (hLvSevenEight.trans (hLvEightNine.trans hG9Le)) hdlBounded,
+      univariateCoefficientBound_mono5 ((show G g ≤ G^[8] g from hLvOneEight).trans (hLvEightNine.trans hG9Le)) hFrame,
+      fun f => univariateCoefficientBound_mono5 (hLvEightNine.trans hG9Le) (hAlg23 f),
+      fun β => bounded_mono71 ((show G g ≤ G^[8] g from hLvOneEight).trans (hLvEightNine.trans hG9Le)) (hPb β)⟩
     have hΦ : Fintype.card {x // x ∈ F} = F.card := Fintype.card_coe F
     have hLevel06 := lv 0 6 (by norm_num)
-    have hPowMono3 := lv 3 6 (by norm_num)
+    have hLvThreeSix := lv 3 6 (by norm_num)
     have h7 : X.s + card γ + F.card + card B' ≤ G^[7] g := linear_bound_le_next_iterate hG (k := 6) (b := g) (by
       simp only [Function.iterate_zero_apply] at hLevel06
       omega)
     show X.s + card γ + Fintype.card {x // x ∈ F} + card B' ≤ G' g
     rw [hΦ]
-    exact h7.trans ((lv 7 9 (by norm_num)).trans hPowLe)
-  let e : {x // x ∈ F} := ⟨_, hF0SubF _ hInvMem7⟩
-  have auxiliaryBlockCompatibility : SatisfiesFrameIdentities 𝓜 e c X.T ϑ Subtype.val := by
-    refine ⟨inv_mul_cancel₀ hW', fun f => mul_inv_cancel₀ (hF0 f.1 f.2), fun i => congrFun hRoot5 i, ?_, ?_⟩
+    exact h7.trans ((lv 7 9 (by norm_num)).trans hG9Le)
+  let e : {x // x ∈ F} := ⟨_, hF0SubF _ hDerivInvMem⟩
+  have hSpecHolds : SatisfiesFrameIdentities 𝓜 e c X.T ϑ Subtype.val := by
+    refine ⟨inv_mul_cancel₀ hW', fun f => mul_inv_cancel₀ (hF0 f.1 f.2), fun i => congrFun hRoot i, ?_, ?_⟩
     · show (logJacobianDet X.D (η root))⁻¹ = ∏ i, X.T i
-      rw [hRoot5]
+      rw [hRoot]
       exact inv_eq_of_mul_eq_one_right hT
     · intro β hβ
       obtain ⟨h0, h1, h2, h3⟩ := hP β hβ
@@ -456,7 +456,7 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
           (pderiv (.inr (some (pos β))) (P β)) = 1
         rw [h2]
         exact inv_mul_cancel₀ (hDenomNe3 β)
-  have hCardFun2 : ∀ j, c j ∈ X.κ := fun j => by
+  have hCMem : ∀ j, c j ∈ X.κ := fun j => by
     rw [hS.base]
     exact IntermediateField.subset_adjoin ℚ _ ⟨j, rfl⟩
   have hspec : ∀ (S : Type) [CommRing S] (c' : γ → S) (T' : Fin X.s → S) (Θ : S) (v' : {x // x ∈ F} → S),
@@ -464,33 +464,33 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
       (∀ f, evaluationHom2 c' T' 𝓜.dl * v' f = evalCoeffPoly c' T' Θ (𝓜.el f)) →
       VanishesOnIdeal (differenceChartEquations (frameValues c X.T ϑ Subtype.val)) (frameValues c' T' Θ v') :=
     fun S _ c' T' Θ v' hc' hunit hΘ hv' => cover X.K S γ (Fin X.s) {x // x ∈ F} 𝓜.dl W 𝓜.el c X.T ϑ Subtype.val c'
-      T' Θ v' hWAux hMin2 hW heAux (free X.K X.κ γ (Fin X.s) c X.T hCardFun2 X.basis.1 S c' T' hc') hunit hΘ hv'
-  let haStep : {x // x ∈ F} := ⟨a₀, hF0SubF _ hA0Mem⟩
-  let sa' : {x // x ∈ F} := ⟨basisLift, hF0SubF _ hBasisLiftMem⟩
-  let hbStep : {x // x ∈ F} := ⟨(evaluationHom2 c X.T dl)⁻¹, hDlInvMem⟩
+      T' Θ v' hWAux hSemisimple hW hMulExpr (free X.K X.κ γ (Fin X.s) c X.T hCMem X.basis.1 S c' T' hc') hunit hΘ hv'
+  let subA0 : {x // x ∈ F} := ⟨a₀, hF0SubF _ ha0Mem⟩
+  let sa' : {x // x ∈ F} := ⟨basisLift, hF0SubF _ hLiftMem⟩
+  let invElem : {x // x ∈ F} := ⟨(evaluationHom2 c X.T dl)⁻¹, hDlInvMem⟩
   refine ⟨{x // x ∈ F}, B', inferInstance, inferInstance, 𝓜, ϑ, Subtype.val, hmb,
-    alg_of_size_mono2 ((lv 1 9 (by norm_num)).trans hPowLe) hVarthetaSize, fun f => hFs f.1 f.2, ?_, ?_, hIsUnit, hW, heAux, ?_, ?_⟩
+    alg_of_size_mono2 ((lv 1 9 (by norm_num)).trans hG9Le) hVarthetaSize, fun f => hFs f.1 f.2, ?_, ?_, hdlProp, hW, hMulExpr, ?_, ?_⟩
   · intro S _ c' T' Θ v' hc' hunit hΘ hv'
     have hS' := identities X.K S γ {x // x ∈ F} B' X.s 𝓜 e c X.T ϑ Subtype.val c' T' Θ v'
-      (hspec S c' T' Θ v' hc' hunit hΘ hv') auxiliaryBlockCompatibility
+      (hspec S c' T' Θ v' hc' hunit hΘ hv') hSpecHolds
     exact ⟨⟨⟨_, _, (mul_comm _ _).trans hS'.1, hS'.1⟩, rfl⟩, hS'.2⟩
-  · refine ⟨haStep, sa', hbStep, e, ?_⟩
+  · refine ⟨subA0, sa', invElem, e, ?_⟩
     intro S _ c' T' Θ v' hc' hunit hΘ hv'
-    have hPreserved := hspec S c' T' Θ v' hc' hunit hΘ hv'
-    have h1 := hPreserved (MvPolynomial.X (Sum.inr (some haStep)) - MvPolynomial.X (Sum.inr (some sa')) -
+    have hSpecInst := hspec S c' T' Θ v' hc' hunit hΘ hv'
+    have h1 := hSpecInst (MvPolynomial.X (Sum.inr (some subA0)) - MvPolynomial.X (Sum.inr (some sa')) -
       MvPolynomial.X (Sum.inr none)) (by
         simp only [differenceChartEquations, RingHom.mem_ker, map_sub, aeval_X, frameValues, Sum.elim_inr, Option.elim_some,
           Option.elim_none]
         exact sub_eq_zero.2 hsub)
-    have h2 := hPreserved (MvPolynomial.X (Sum.inr (some hbStep)) *
+    have h2 := hSpecInst (MvPolynomial.X (Sum.inr (some invElem)) *
         rename (Sum.inl : γ ⊕ Fin X.s → (γ ⊕ Fin X.s) ⊕ Option {x // x ∈ F}) 𝓜.dl - 1) (by
       simp only [differenceChartEquations, RingHom.mem_ker, map_sub, map_mul, map_one, aeval_X, aeval_rename, frameValues,
         Sum.elim_inr, Sum.elim_comp_inl, Option.elim_some, ← eval_pair_eq_aeval_sum_elim]
-      exact sub_eq_zero.2 (inv_mul_cancel₀ hIsUnit))
+      exact sub_eq_zero.2 (inv_mul_cancel₀ hdlProp))
     simp only [map_sub, map_mul, map_one, aeval_X, aeval_rename, frameValues, Sum.elim_inr, Sum.elim_comp_inl,
       Option.elim_some, Option.elim_none, ← eval_pair_eq_aeval_sum_elim] at h1 h2
     exact ⟨sub_eq_zero.1 h1, sub_eq_zero.1 h2,
-      (identities X.K S γ {x // x ∈ F} B' X.s 𝓜 e c X.T ϑ Subtype.val c' T' Θ v' hPreserved auxiliaryBlockCompatibility).1⟩
+      (identities X.K S γ {x // x ∈ F} B' X.s 𝓜 e c X.T ϑ Subtype.val c' T' Θ v' hSpecInst hSpecHolds).1⟩
   · intro β'
     exact inv_mul_cancel₀ (hη β').1
   · intro β

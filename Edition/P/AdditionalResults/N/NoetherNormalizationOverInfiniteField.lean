@@ -53,11 +53,11 @@ theorem linear_subst_leading_coeff {σ K : Type*} [Fintype σ] [CommRing K] (f :
     refine Finset.prod_congr rfl fun i _ => ?_
     have h3 := Polynomial.coeff_pow_of_natDegree_le (m := m i) (hL i)
     rwa [mul_one, hCoeffOne] at h3
-  have hdeg : ∀ m ∈ P.support, m.degree ≤ P.totalDegree := fun m hm => by
+  have hDegLe110 : ∀ m ∈ P.support, m.degree ≤ P.totalDegree := fun m hm => by
     rw [Finsupp.degree_apply]; exact MvPolynomial.le_totalDegree hm
   rw [MvPolynomial.eval₂_eq']
   refine ⟨Polynomial.natDegree_sum_le_of_forall_le _ _ fun m hm =>
-    (Polynomial.natDegree_C_mul_le _ _).trans ((hProdDeg m).1.trans (hdeg m hm)), ?_⟩
+    (Polynomial.natDegree_C_mul_le _ _).trans ((hProdDeg m).1.trans (hDegLe110 m hm)), ?_⟩
   rw [MvPolynomial.homogeneousComponent_apply, map_sum, map_sum, Finset.sum_filter, Polynomial.finsetSum_coeff]
   refine Finset.sum_congr rfl fun m hm => ?_
   rw [RingHom.comp_apply, Polynomial.coeff_C_mul]
@@ -65,7 +65,7 @@ theorem linear_subst_leading_coeff {σ K : Type*} [Fintype σ] [CommRing K] (f :
   · rw [← hd, (hProdDeg m).2, MvPolynomial.eval_monomial, map_mul, Finsupp.prod_fintype _ _ (by simp), map_prod]
     simp [map_pow]
   · rw [Polynomial.coeff_eq_zero_of_natDegree_lt, mul_zero]
-    exact (hProdDeg m).1.trans_lt (lt_of_le_of_ne (hdeg m hm) hd)
+    exact (hProdDeg m).1.trans_lt (lt_of_le_of_ne (hDegLe110 m hm) hd)
 
 end Poly
 
@@ -74,7 +74,7 @@ variable {K A : Type*} [Field K] [CommRing A] [Algebra K A]
 theorem integral_of_generic_shift {σ : Type*} [Fintype σ] (R : Subalgebra K A) (w : σ → R) (μ : σ → K) (t : A)
     (P : MvPolynomial σ K) (hP : MvPolynomial.aeval (fun i => (w i : A) + μ i • t) P = 0)
     (hμ : MvPolynomial.eval μ (MvPolynomial.homogeneousComponent P.totalDegree P) ≠ 0) : IsIntegral R t := by
-  obtain ⟨hdeg, hcoeff⟩ := linear_subst_leading_coeff (algebraMap K R) w μ P
+  obtain ⟨hDegLe110, hcoeff⟩ := linear_subst_leading_coeff (algebraMap K R) w μ P
   set c := MvPolynomial.eval μ (MvPolynomial.homogeneousComponent P.totalDegree P)
   set Q := MvPolynomial.eval₂ (Polynomial.C.comp (algebraMap K R))
     (fun i => Polynomial.C (algebraMap K R (μ i)) * Polynomial.X + Polynomial.C (w i)) P
@@ -89,7 +89,7 @@ theorem integral_of_generic_shift {σ : Type*} [Fintype σ] (R : Subalgebra K A)
     rw [← hP, MvPolynomial.aeval_def, ← h1, ← h2]
     exact MvPolynomial.eval₂_comp_left _ _ _ _
   refine ⟨Polynomial.C (algebraMap K R c⁻¹) * Q, Polynomial.monic_of_natDegree_le_of_coeff_eq_one _
-    ((Polynomial.natDegree_C_mul_le _ _).trans hdeg) ?_, ?_⟩
+    ((Polynomial.natDegree_C_mul_le _ _).trans hDegLe110) ?_, ?_⟩
   · rw [Polynomial.coeff_C_mul, hcoeff, ← map_mul, inv_mul_cancel₀ hμ, map_one]
   · rw [Polynomial.eval₂_mul, ← Polynomial.aeval_def t Q, hQ, mul_zero]
 

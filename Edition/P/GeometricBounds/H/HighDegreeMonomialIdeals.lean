@@ -128,10 +128,10 @@ theorem exists_inverse_mod_pow {m : ℕ} (u : MvPolynomial (Fin m) ℂ) (hu : Mv
     simp only [y, w]
     linear_combination (-(u - MvPolynomial.C c₀)) * hc
   refine ⟨MvPolynomial.C c₀⁻¹ * ∑ i ∈ Finset.range D, y ^ i, ?_⟩
-  have hGeom : (1 - y) * ∑ i ∈ Finset.range D, y ^ i = 1 - y ^ D := mul_neg_geom_sum y D
+  have hGeomSum : (1 - y) * ∑ i ∈ Finset.range D, y ^ i = 1 - y ^ D := mul_neg_geom_sum y D
   have : u * (MvPolynomial.C c₀⁻¹ * ∑ i ∈ Finset.range D, y ^ i) - 1 = -(y ^ D) := by
     rw [hu']
-    linear_combination ((1 - y) * ∑ i ∈ Finset.range D, y ^ i) * hc + hGeom
+    linear_combination ((1 - y) * ∑ i ∈ Finset.range D, y ^ i) * hc + hGeomSum
   rw [this]
   exact neg_mem (Ideal.pow_mem_pow hy D)
 

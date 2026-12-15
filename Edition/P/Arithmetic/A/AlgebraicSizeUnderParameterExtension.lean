@@ -32,12 +32,12 @@ theorem alg_of_size_map_extend : AlgOfSizeMapExtend := by
   obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hx
   refine ⟨rename (Option.map e) H, ?_, bounded_mono128 hg (bounded_rename_of_injective20 (Option.map_injective he) hErrorBound), ?_⟩
   · exact fun h => hHNonneg (rename_injective _ (Option.map_injective he) (h.trans (map_zero _).symm))
-  · have hFun : ((fun o : Option τ' => o.elim (φ x) y') ∘ Option.map e) = φ ∘ fun o : Option τ => o.elim x y := by
+  · have hComp : ((fun o : Option τ' => o.elim (φ x) y') ∘ Option.map e) = φ ∘ fun o : Option τ => o.elim x y := by
       funext o
       cases o with
       | none => rfl
       | some t => exact hy t
-    rw [aeval_rename, hFun]
+    rw [aeval_rename, hComp]
     have h := AlgHom.congr_fun (MvPolynomial.comp_aeval (R := ℤ) (fun o : Option τ => o.elim x y) φ.toIntAlgHom) H
     simp only [AlgHom.comp_apply, hHx, map_zero] at h
     exact h.symm

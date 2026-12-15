@@ -30,14 +30,14 @@ def IsConjugate (u : GL (Fin (M + 1)) K) (g : AsympMonotone K M δ β r') : Prop
   (g.On2 ((u.1.map (algebraMap K _)).mulVec x) ↔ f.On2 x) ∧
     (f.On2 x → g.act2 ((u.1.map (algebraMap K _)).mulVec x) = c • (u.1.map (algebraMap K _)).mulVec (f.act2 x))
 variable [NumberField K]
-def canon2 (x : Fin (M + 1) → K) : ℝ := Filter.atTop.limUnder fun n => Height.logHeight (f.act2^[n] x) / (δ : ℝ) ^ n
+def canonicalHeight8 (x : Fin (M + 1) → K) : ℝ := Filter.atTop.limUnder fun n => Height.logHeight (f.act2^[n] x) / (δ : ℝ) ^ n
 def size : ℝ := Height.logHeight fun o : Option ((Fin r ⊕ Fin (M + 1)) × (Fin (M + 1) → Fin (β + δ + 1))) =>
   o.elim 1 fun p => (Sum.elim f.G f.F p.1).coeff (Finsupp.equivFunOnFinite.symm fun j => p.2 j)
 end AsympMonotone
 def BoundedDescent : Prop := ∀ M δ β r d, 1 ≤ M → 2 ≤ δ → ∃ (c : ℝ) (e : ℕ), 0 < c ∧ ∀ (K : Type) [Field K] [NumberField K] (f : AsympMonotone K M δ β r),
   f.PrimeVanishingIdeal → Module.finrank ℚ K ≤ d → ∃ (r' : ℕ) (u : GL (Fin (M + 1)) K) (g : AsympMonotone K M δ β r') (H : MvPolynomial (Fin (M + 1)) K), f.IsConjugate u g ∧
     H.IsHomogeneous e ∧ ¬ f.VanishesToOrder (map (algebraMap K _) H) ∧
-      ∀ x : Fin (M + 1) → K, x ≠ 0 → f.On2 x → eval x H ≠ 0 → c * (1 + g.size) ≤ f.canon2 x
+      ∀ x : Fin (M + 1) → K, x ≠ 0 → f.On2 x → eval x H ≠ 0 → c * (1 + g.size) ≤ f.canonicalHeight8 x
 
 end
 end DerivationHeights.Y

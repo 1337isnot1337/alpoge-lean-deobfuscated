@@ -48,11 +48,11 @@ private theorem universal_carry_symm_and_cocycle (hmul : wittCarryScaleIdentity)
 
 theorem carry_properties_of_scale_identity : carryScaleImpliesProperties := by
   intro hmul p hp R _
-  obtain ⟨hsymm, hOverlap⟩ := universal_carry_symm_and_cocycle hmul hp
+  obtain ⟨hsymm, hMulProp⟩ := universal_carry_symm_and_cocycle hmul hp
   refine ⟨fun S _ f a b => map_witt_add_correction2 p f a b, fun a b => ?_, witt_carry_mul_left p,
     fun r b s => ?_, nat_degree_witt_carry_sub_const_le p⟩
   · simpa [map_witt_add_correction2] using congrArg (MvPolynomial.eval₂Hom (Int.castRingHom R) ![a, b, 0]) hsymm
-  · have h := congrArg (MvPolynomial.eval₂Hom (Int.castRingHom R) ![r, b, s]) hOverlap
+  · have h := congrArg (MvPolynomial.eval₂Hom (Int.castRingHom R) ![r, b, s]) hMulProp
     simp only [map_add, map_witt_add_correction2] at h
     simpa using h
 

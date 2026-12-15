@@ -51,12 +51,12 @@ theorem d_algebra_map_mem_unit_sublattice {K : Type} [Field K] [Algebra K E] {O 
   have key : ∀ b : K, O.valuation (algebraMap K E b) = 1 →
       D k E (algebraMap K E b) ∈ logDifferentialSpan2 k O (Set.range (algebraMap K E)) := by
     intro b hb
-    have hNonneg6 : algebraMap K E b ≠ 0 := by
+    have hbNe : algebraMap K E b ≠ 0 := by
       intro h
       rw [h, map_zero] at hb
       exact zero_ne_one hb
     have e : D k E (algebraMap K E b) = algebraMap K E b • logDifferential2 k (algebraMap K E b) := by
-      simp [logDifferential2, smul_smul, mul_inv_cancel₀ hNonneg6]
+      simp [logDifferential2, smul_smul, mul_inv_cancel₀ hbNe]
     rw [e]
     exact smul_mem_log_differential_span ((O.valuation_le_one_iff _).1 hb.le) (log_differential_mem_span_of_mem ⟨b, rfl⟩)
   rcases ((O.valuation_le_one_iff _).2 ha).lt_or_eq with h | h

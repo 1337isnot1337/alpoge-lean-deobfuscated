@@ -28,8 +28,8 @@ private theorem bounded_X4 {σ : Type} (i : σ) : Bounded2 1 (X i : MvPolynomial
 
 private theorem growth_le_iterate {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : G b ≤ G^[99] b := by
   have hlt : ∀ c, c ≤ G c := fun c => by
-    have hPowBound8 : c + 2 < (c + 2) ^ (c + 2) := Nat.lt_pow_self (by omega)
-    have hGood := hG.2 c
+    have hLtPowSelf : c + 2 < (c + 2) ^ (c + 2) := Nat.lt_pow_self (by omega)
+    have hGc := hG.2 c
     omega
   have hn : ∀ n, b ≤ G^[n] b := by
     intro n
@@ -41,7 +41,7 @@ private theorem growth_le_iterate {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : G 
 
 theorem coordinate_size_bounds_of_lift : RegularSystemBoundOfDependence := by
   classical
-  intro G G' hL hSetAux hHeightEstimates g ι F _ _ _ T ρ x hcard hρ hx l
+  intro G G' hL hAssumA hAssumB g ι F _ _ _ T ρ x hcard hρ hx l
   have hg : 1 ≤ g := (Fintype.card_pos_iff.mpr ⟨l⟩).trans_le hcard
   have hb : ∀ o : Option ι, Bounded2 g
       (o.elim (X l) fun i => if i ∈ T then X i else ρ i : MvPolynomial ι ℤ) := by
@@ -50,7 +50,7 @@ theorem coordinate_size_bounds_of_lift : RegularSystemBoundOfDependence := by
     · by_cases hi : i ∈ T
       · simpa [hi] using bounded_mono85 hg (bounded_X4 i)
       · simpa [hi] using hρ i hi
-  have key := hSetAux ι F T ρ x (X l) (G g) hx (hHeightEstimates g ι _ hcard hb)
+  have key := hAssumA ι F T ρ x (X l) (G g) hx (hAssumB g ι _ hcard hb)
   rw [aeval_X] at key
   exact alg_of_size_mono2 ((growth_le_iterate hL.1 g).trans (hL.2 g)) key
 

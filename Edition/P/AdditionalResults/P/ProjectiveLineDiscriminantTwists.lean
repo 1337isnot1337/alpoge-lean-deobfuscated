@@ -163,25 +163,25 @@ theorem exp_log_product_eq (e : ℕ × ZMod p → ℤ) (w : ProjectiveLine3 p �
         (ModularForm.discriminant τ / qParam p τ ^ p) ^ (c₀ - ∑ l, w l) := by
   have hp0 : (0 : ℝ) < p := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
   have hT : ‖qParam p (τ : ℂ)‖ < 1 := norm_qParam_lt_one hp0 τ.2
-  have hT0 : qParam p (τ : ℂ) ≠ 0 := qParam_ne_zero _
+  have hQNe : qParam p (τ : ℂ) ≠ 0 := qParam_ne_zero _
   have hΔ : ModularForm.discriminant τ = qParam p (τ : ℂ) ^ p *
       (∏' n : ℕ, (1 - (qParam p (τ : ℂ) ^ p) ^ (n + 1))) ^ 24 := by
     rw [discriminant_eq_q_euler_product, q_param_one_eq_pow (p := p)]
-  have hMapAux4 : 0 < ((p : ℂ) * τ).im := by simpa using mul_pos hp0 τ.im_pos
-  have hImAux : ∀ κ : ZMod p, 0 < (((τ : ℂ) + (κ.val : ℂ)) / p).im := fun κ => by
+  have hImPos : 0 < ((p : ℂ) * τ).im := by simpa using mul_pos hp0 τ.im_pos
+  have hShiftImPos : ∀ κ : ZMod p, 0 < (((τ : ℂ) + (κ.val : ℂ)) / p).im := fun κ => by
     rw [Complex.div_natCast_im, Complex.add_im, Complex.natCast_im, add_zero]
     exact div_pos τ.2 hp0
-  rw [(div_eq_iff (pow_ne_zero p hT0)).2 (hΔ.trans (mul_comm _ _)), Fintype.prod_option, Fintype.sum_option]
-  simp only [discriminantAtLine, lineLevel, ↓reduceIte, reduceCtorEq, discriminant_ofComplex_eq_q_product hMapAux4, discriminant_ofComplex_eq_q_product (hImAux _),
+  rw [(div_eq_iff (pow_ne_zero p hQNe)).2 (hΔ.trans (mul_comm _ _)), Fintype.prod_option, Fintype.sum_option]
+  simp only [discriminantAtLine, lineLevel, ↓reduceIte, reduceCtorEq, discriminant_ofComplex_eq_q_product hImPos, discriminant_ofComplex_eq_q_product (hShiftImPos _),
     qParam_one_mul_eq_pow_sq, qParam_shift_div_eq_char_mul, pow_one]
-  generalize qParam p (τ : ℂ) = T at hT hT0
+  generalize qParam p (τ : ℂ) = T at hT hQNe
   have hw1 : ∀ κ : ZMod p, ‖ZMod.stdAddChar κ * T‖ < 1 := fun κ => by
     rw [norm_mul, ZMod.stdAddChar_apply]
     simpa using hT
   have hw' : ‖T ^ p‖ < 1 := by
     rw [norm_pow]
     exact pow_lt_one₀ (norm_nonneg _) hT (Fact.out : p.Prime).ne_zero
-  obtain ⟨S, hS, hSSpec8⟩ := exists_log_sum_prime_square_product (p := p) hT
+  obtain ⟨S, hS, hSummable⟩ := exists_log_sum_prime_square_product (p := p) hT
   have hs : HasSum (fun x : ℕ × ZMod p => (e x : ℂ) * Complex.log (1 - ZMod.stdAddChar x.2 * T ^ (x.1 + 1)))
       (w none * S + ∑ κ : ZMod p, w (some κ) * ∑' n : ℕ, Complex.log (1 - (ZMod.stdAddChar κ * T) ^ (n + 1)) +
         (c₀ - (w none + ∑ κ, w (some κ)) : ℤ) * ∑' n : ℕ, Complex.log (1 - (T ^ p) ^ (n + 1))) := by
@@ -202,15 +202,15 @@ theorem exp_log_product_eq (e : ℕ × ZMod p → ℤ) (w : ProjectiveLine3 p �
     obtain ⟨k, hk⟩ := hw (some κ)
     rw [hk, _root_.zpow_mul, zpow_natCast, ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, ZMod.natCast_self,
       zero_mul, AddChar.map_zero_eq_one, _root_.one_zpow]
-  have hTwentyFour : ∀ (k : ℤ) (z : ℂ), Complex.exp (24 * (k * z)) = (Complex.exp z ^ 24) ^ k := fun k z => by
+  have hExpPow : ∀ (k : ℤ) (z : ℂ), Complex.exp (24 * (k * z)) = (Complex.exp z ^ 24) ^ k := fun k z => by
     rw [← Complex.exp_nat_mul, ← Complex.exp_int_mul]
     congr 1
     push_cast
     ring
-  rw [hs.tsum_eq, mul_add, mul_add, Finset.mul_sum, Complex.exp_add, Complex.exp_add, Complex.exp_sum, hTwentyFour, hTwentyFour, hSSpec8,
-    exp_tsum_log_eq_euler_product hw', mul_div_cancel_left₀ _ (pow_ne_zero _ hT0)]
+  rw [hs.tsum_eq, mul_add, mul_add, Finset.mul_sum, Complex.exp_add, Complex.exp_add, Complex.exp_sum, hExpPow, hExpPow, hSummable,
+    exp_tsum_log_eq_euler_product hw', mul_div_cancel_left₀ _ (pow_ne_zero _ hQNe)]
   congr 2
   refine Finset.prod_congr rfl fun κ _ => ?_
-  rw [hTwentyFour, exp_tsum_log_eq_euler_product (hw1 κ), mul_right_comm, mul_div_cancel_right₀ _ hT0, mul_zpow, hz, one_mul]
+  rw [hExpPow, exp_tsum_log_eq_euler_product (hw1 κ), mul_right_comm, mul_div_cancel_right₀ _ hQNe, mul_zpow, hz, one_mul]
 
 end LargeGaloisImages.E

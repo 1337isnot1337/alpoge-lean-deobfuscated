@@ -77,8 +77,8 @@ lemma mem_range_spec_comp_iff {A B : Type} [CommRing A] [CommRing B] {X : Scheme
     rfl
 
 lemma chart_points_disjoint {R K : Type} [CommRing R] [Field K] [Algebra R K] {φ : K} (G : Auxiliary3 R φ)
-    (hφ : φ ≠ 0) (p : PrimeSpectrum (integralClosureAdjoin R φ⁻¹)) (prodB : integralClosureAdjoin R φ⁻¹) (hNonneg6 : prodB.1 = φ⁻¹)
-    (hp : prodB ∈ p.asIdeal) (x : Spec (.of (integralClosureAdjoin R φ))) : G.a x ≠ G.b p := by
+    (hφ : φ ≠ 0) (p : PrimeSpectrum (integralClosureAdjoin R φ⁻¹)) (inverse5 : integralClosureAdjoin R φ⁻¹) (hValEq56 : inverse5.1 = φ⁻¹)
+    (hp : inverse5 ∈ p.asIdeal) (x : Spec (.of (integralClosureAdjoin R φ))) : G.a x ≠ G.b p := by
   intro hx
   obtain ⟨w, -, hw⟩ := Scheme.Pullback.exists_preimage_pullback (f := G.a) (g := G.b) x
     (show Spec (.of (integralClosureAdjoin R φ⁻¹)) from p) hx
@@ -86,12 +86,12 @@ lemma chart_points_disjoint {R K : Type} [CommRing R] [Field K] [Algebra R K] {�
       (G.meet.isoPullback.inv w) = p := by
     rw [← hw, ← Scheme.Hom.comp_apply, G.meet.isoPullback_inv_snd]
   rw [← h2] at hp
-  change Subalgebra.inclusion (le_sup_right (a := integralClosureAdjoin R φ)) prodB ∈
+  change Subalgebra.inclusion (le_sup_right (a := integralClosureAdjoin R φ)) inverse5 ∈
     (G.meet.isoPullback.inv w : PrimeSpectrum _).asIdeal at hp
-  have hunit : IsUnit (Subalgebra.inclusion (le_sup_right (a := integralClosureAdjoin R φ)) prodB) := by
+  have hunit : IsUnit (Subalgebra.inclusion (le_sup_right (a := integralClosureAdjoin R φ)) inverse5) := by
     refine isUnit_iff_exists_inv.mpr ⟨⟨φ, le_sup_left (b := integralClosureAdjoin R φ⁻¹) (self_mem_closure2 R φ)⟩, ?_⟩
     apply Subtype.ext
-    simp [hNonneg6, hφ]
+    simp [hValEq56, hφ]
   exact (G.meet.isoPullback.inv w : PrimeSpectrum _).isPrime.ne_top
     (Ideal.eq_top_of_isUnit_mem _ hp hunit)
 
@@ -127,12 +127,12 @@ theorem local_reduction_auxiliary_input : LocalReductionAuxiliaryInput := by
   have : IsPreimmersion z₁ := by dsimp only [z₁]; infer_instance
   have : IsClosedImmersion z₁ := .of_isPreimmersion z₁ z₁.isClosedMap.isClosed_range
   have : IsClosedImmersion z₂ := .of_isPreimmersion z₂ z₂.isClosedMap.isClosed_range
-  let prodB : integralClosureAdjoin R φ⁻¹ := ⟨φ⁻¹, local_reduction_auxiliary_input.self_mem_closure2 R φ⁻¹⟩
+  let inverse5 : integralClosureAdjoin R φ⁻¹ := ⟨φ⁻¹, local_reduction_auxiliary_input.self_mem_closure2 R φ⁻¹⟩
   refine ⟨_, coprod.desc z₁ z₂, ?_, ?_, ?_⟩
   · refine local_reduction_auxiliary_input.closed_immersion_coprod_desc z₁ z₂ fun x y hxy => ?_
-    refine local_reduction_auxiliary_input.chart_points_disjoint G hφ (spec s.toRingHom y) prodB rfl ?_ _ hxy
-    show s prodB ∈ y.asIdeal
-    rw [hs prodB rfl]
+    refine local_reduction_auxiliary_input.chart_points_disjoint G hφ (spec s.toRingHom y) inverse5 rfl ?_ _ hxy
+    show s inverse5 ∈ y.asIdeal
+    rw [hs inverse5 rfl]
     exact zero_mem _
   · rw [coprod.desc_comp]
     have : IsZariskiLocalAtSource @Etale.{0} :=

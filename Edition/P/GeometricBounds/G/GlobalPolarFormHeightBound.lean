@@ -22,10 +22,10 @@ private lemma log_fifty_lt_four : Real.log 50 < 4 := by
     _ ≤ Real.exp 1 ^ 4 := pow_le_pow_left₀ (by norm_num) Real.exp_one_gt_d9.le 4
 
 theorem polar_form_bound_from_local_estimates : PolarFormBoundFromLocalEstimates := by
-  intro hLabelBound hfin hinf F _ _ g n m A χ h hg hm hData3 hh
-  obtain ⟨E, _, _, _, μ, ν, hμ, hν, hFinSupp3, hsum⟩ := hh
-  intro η θ hη hθ hFiniteSupport5
-  obtain ⟨hArchSum, r, hr, hFiniteApprox2⟩ := hLabelBound F E
+  intro hLabelBound hfin hinf F _ _ g n m A χ h hg hm hDegAux hh
+  obtain ⟨E, _, _, _, μ, ν, hμ, hν, hMuNu, hsum⟩ := hh
+  intro η θ hη hθ hCoeffRel
+  obtain ⟨hArchSum, r, hr, hFiniteApprox⟩ := hLabelBound F E
   have hI : ∀ w : InfinitePlace E, (w.mult : ℝ) * Real.log ((w.comap (algebraMap F E))
       ((η (w.comap (algebraMap F E))).coeff 0)) ≤ w.mult * (m * Real.log 50 - m * Real.log (w (μ w))) := by
     intro w
@@ -34,7 +34,7 @@ theorem polar_form_bound_from_local_estimates : PolarFormBoundFromLocalEstimates
     have hσ : InfinitePlace.mk (w.embedding.comp (algebraMap F E)) = w.comap (algebraMap F E) := by
       rw [← InfinitePlace.comap_mk, InfinitePlace.mk_embedding]
     have hdisc : IsPointedSmoothFormDisk g χ (InfinitePlace.mk w.embedding).1 ι (μ w) := by rwa [InfinitePlace.mk_embedding]
-    have hb := hinf F E g n m A χ w.embedding ι (μ w) (η (w.comap (algebraMap F E))) hg hm hData3 hdisc
+    have hb := hinf F E g n m A χ w.embedding ι (μ w) (η (w.comap (algebraMap F E))) hg hm hDegAux hdisc
       (hη _).1 ((hη _).2.2 _ hσ)
     rw [map_mul, map_pow, norm_mul, norm_pow, InfinitePlace.norm_embedding_eq,
       InfinitePlace.norm_embedding_eq] at hb
@@ -49,7 +49,7 @@ theorem polar_form_bound_from_local_estimates : PolarFormBoundFromLocalEstimates
       -(m * Real.log (w (ν w))) := by
     intro w
     obtain ⟨ι, hι⟩ := hν w
-    have hb := hfin F E g n m A χ (r w).1 w ι (ν w) (θ (r w)) hg hm hData3 (fun x => hr w x) hι (hθ (r w)).1
+    have hb := hfin F E g n m A χ (r w).1 w ι (ν w) (θ (r w)) hg hm hDegAux (fun x => hr w x) hι (hθ (r w)).1
       (hθ (r w)).2.2
     have h1 : 0 < w (ν w) := FinitePlace.pos_iff.2 hι.1
     have h2 : 0 < w (algebraMap F E ((θ (r w)).coeff 0)) :=
@@ -59,34 +59,34 @@ theorem polar_form_bound_from_local_estimates : PolarFormBoundFromLocalEstimates
     have hl := Real.log_le_log (by positivity) hb'
     rw [Real.log_mul (by positivity) h2.ne', Real.log_pow, Real.log_one] at hl
     linarith
-  obtain ⟨hfinite, hfeq⟩ := hFiniteApprox2 (fun v => (θ v).coeff 0) hFiniteSupport5
+  obtain ⟨hfinite, hfeq⟩ := hFiniteApprox (fun v => (θ v).coeff 0) hCoeffRel
   have hsupp : ∀ {ι : Type} (f : ι → ℝ) (s : Set ι), s.Finite → (∀ i ∉ s, f i = 0) →
       Function.HasFiniteSupport f := fun f s hs hf =>
     hs.subset (Function.support_subset_iff'.2 hf)
-  have hFiniteSum : ∑ᶠ w : FinitePlace E, Real.log (w (algebraMap F E ((θ (r w)).coeff 0))) ≤
+  have hFinSumLe : ∑ᶠ w : FinitePlace E, Real.log (w (algebraMap F E ((θ (r w)).coeff 0))) ≤
       -(m * ∑ᶠ w : FinitePlace E, Real.log (w (ν w))) := by
     rw [mul_finsum, ← finsum_neg_distrib]
-    refine finsum_le_finsum (hsupp _ _ hfinite fun w hw => ?_) (hsupp _ _ hFinSupp3 fun w hw => ?_) hF
+    refine finsum_le_finsum (hsupp _ _ hfinite fun w hw => ?_) (hsupp _ _ hMuNu fun w hw => ?_) hF
     · simp only [Set.mem_ofPred_eq, not_not] at hw; simp [hw]
     · simp only [Set.mem_ofPred_eq, not_not] at hw; simp [hw]
-  have hInfiniteSum : ∑ w : InfinitePlace E, (w.mult : ℝ) * Real.log ((w.comap (algebraMap F E))
+  have hInfEq : ∑ w : InfinitePlace E, (w.mult : ℝ) * Real.log ((w.comap (algebraMap F E))
       ((η (w.comap (algebraMap F E))).coeff 0)) ≤
       m * Real.log 50 * finrank ℚ E - m * ∑ w : InfinitePlace E, (w.mult : ℝ) * Real.log (w (μ w)) := by
     refine (Finset.sum_le_sum fun w _ => hI w).trans_eq ?_
     rw [← InfinitePlace.sum_mult_eq, Nat.cast_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun w _ => by ring
-  have hLogSum6 := hArchSum fun v => Real.log (v ((η v).coeff 0))
-  have hdeg : (finrank ℚ E : ℝ) = finrank ℚ F * finrank F E := by
+  have hArchSumEta := hArchSum fun v => Real.log (v ((η v).coeff 0))
+  have hFinrankMul : (finrank ℚ E : ℝ) = finrank ℚ F * finrank F E := by
     rw [← Module.finrank_mul_finrank ℚ F E, Nat.cast_mul]
   have hpos : (0 : ℝ) < finrank F E := Nat.cast_pos.2 Module.finrank_pos
-  have hDecomp3 : (m : ℝ) * -(∑ w : InfinitePlace E, (w.mult : ℝ) * Real.log (w (μ w)) +
+  have hMBound : (m : ℝ) * -(∑ w : InfinitePlace E, (w.mult : ℝ) * Real.log (w (μ w)) +
       ∑ᶠ w : FinitePlace E, Real.log (w (ν w))) ≤ m * (finrank F E * h) :=
     mul_le_mul_of_nonneg_left hsum (Nat.cast_nonneg m)
   have h4 : 0 ≤ (m : ℝ) * finrank F E * finrank ℚ F * (4 - Real.log 50) := by
     have := log_fifty_lt_four
     have : (0 : ℝ) ≤ m * finrank F E * finrank ℚ F := by positivity
     nlinarith
-  rw [hdeg] at hInfiniteSum
+  rw [hFinrankMul] at hInfEq
   refine le_of_mul_le_mul_left ?_ hpos
   linarith
 

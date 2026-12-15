@@ -49,14 +49,14 @@ private theorem IsPolarizationForm.of_dvd3 (H : IsPolarizationForm j E d) (e : d
 private theorem IsPrincipalPolarization.hasTraceDuality_transfer (hE : IsPrincipalPolarization j E) (hκ : Fintype.card κ ≤ t) (hS : GeneratedBySmallTrace j E t) :
     HasTraceDuality j (Independence4.factorialPowerFactorial (t * t)) := fun φ => by
   obtain ⟨F, adjoint, norm⟩ := hE.exists_adjoint_embedding2
-  have homogeneousImage : F.GeneratedByShort (t * t) := fun a => by
+  have hSquare : F.GeneratedByShort (t * t) := fun a => by
     obtain ⟨n, n₀, hn⟩ := hS a a.2
     refine ⟨n, n₀, (AddSubgroup.mem_map_iff_mem (f := (endomorphismRing j).subtype.toAddMonoidHom) Subtype.val_injective).1 ?_⟩
     rw [AddMonoidHom.map_closure]
     refine AddSubgroup.closure_mono (fun b hb => ?_) hn
     refine ⟨⟨b, hb.1⟩, (sq_le_sq₀ (norm_nonneg _) (Nat.cast_nonneg _)).1 ((norm _).trans_le ?_), rfl⟩
     exact_mod_cast hb.2.trans (Nat.cast_le.2 ((Nat.le_mul_self t).trans (Nat.le_self_pow two_ne_zero _)))
-  obtain ⟨χ, hχ⟩ := homogeneousImage.exists_inner_eq_smul_functional (by rw [finrank_euclideanSpace, Fintype.card_prod]; gcongr) φ
+  obtain ⟨χ, hχ⟩ := hSquare.exists_inner_eq_smul_functional (by rw [finrank_euclideanSpace, Fintype.card_prod]; gcongr) φ
   refine ⟨F.adjoint χ, fun a => ?_⟩
   have inv : (E⁻¹)ᵀ = -E⁻¹ := by
     rw [transpose_nonsing_inv, hE.alternating]
@@ -116,27 +116,27 @@ private theorem IsPrincipalPolarization.isPolarizationForm_pullback {j' : Matrix
 private theorem IsSiegelLatticeEmbedding.hasTraceDuality_transfer {Λ : AddSubgroup (Fin g → ℂ)} {Ω : Matrix (Fin h) (Fin h) ℂ} (f : IsSiegelLatticeEmbedding Λ Ω)
     (p : IsComplexStructure P j) (localShiftPoint : ∀ z, z ∈ Λ ↔ ∃ m : κ → ℤ, z = P *ᵥ fun i => (m i : ℂ)) {j'}
     (p' : IsComplexStructure (periodMatrix Ω) j') (H : HasTraceDuality j' d) : HasTraceDuality j d := by
-  obtain ⟨-, N, Q, hNQ2, hQ, hN⟩ := f
-  obtain ⟨A, hA, lA2⟩ := p'.exists_int_matrix_intertwining p (T := Q) fun m =>
+  obtain ⟨-, N, Q, hQRel, hQ, hN⟩ := f
+  obtain ⟨A, hA, hAEq⟩ := p'.exists_int_matrix_intertwining p (T := Q) fun m =>
     ((localShiftPoint _).1 (hQ _ (mem_periodLattice_iff5.2 ⟨m, rfl⟩))).imp fun _ => Eq.symm
-  obtain ⟨B, hB, hBoundAux2⟩ := p.exists_int_matrix_intertwining p' (T := N) fun m => mem_periodLattice_iff5.1 ((hN _).1 ((localShiftPoint _).2 ⟨m, rfl⟩))
-  refine H.trace_duality_of_retract (p.cancel_period_mul_intCast ?_) lA2 hBoundAux2
-  rw [map_intCast_mul5, ← Matrix.mul_assoc, hA, Matrix.mul_assoc, hB, ← Matrix.mul_assoc, hNQ2,
+  obtain ⟨B, hB, hBEq⟩ := p.exists_int_matrix_intertwining p' (T := N) fun m => mem_periodLattice_iff5.1 ((hN _).1 ((localShiftPoint _).2 ⟨m, rfl⟩))
+  refine H.trace_duality_of_retract (p.cancel_period_mul_intCast ?_) hAEq hBEq
+  rw [map_intCast_mul5, ← Matrix.mul_assoc, hA, Matrix.mul_assoc, hB, ← Matrix.mul_assoc, hQRel,
     Matrix.map_one _ Int.cast_zero Int.cast_one, Matrix.one_mul, Matrix.mul_one]
 
 private theorem IsogenousToSiegelLattice.exists_polarization_sq_exponent {Λ : AddSubgroup (Fin g → ℂ)} (c : IsogenousToSiegelLattice Λ k) (k₀ : k ≠ 0)
     {P : Matrix (Fin g) (symplecticIndex g) ℂ} {j} (p : IsComplexStructure P j)
     (localShiftPoint : ∀ z, z ∈ Λ ↔ ∃ m : symplecticIndex g → ℤ, z = P *ᵥ fun i => (m i : ℂ)) : ∃ E, IsPolarizationForm j E (k * k) := by
-  obtain ⟨Ω, N, hOmegaPos, N₀, h₁, h₂⟩ := c
-  obtain ⟨j', p', pr⟩ := exists_polarized_complex_structure hOmegaPos
+  obtain ⟨Ω, N, hW, N₀, h₁, h₂⟩ := c
+  obtain ⟨j', p', pr⟩ := exists_polarized_complex_structure hW
   have u : IsUnit N.det := isUnit_iff_ne_zero.2 N₀
-  obtain ⟨C, hC, hDC⟩ := p.exists_int_matrix_intertwining p' (T := N⁻¹) fun m => mem_periodLattice_iff5.1 (h₁ _ ((localShiftPoint _).2
+  obtain ⟨C, hC, hCEq⟩ := p.exists_int_matrix_intertwining p' (T := N⁻¹) fun m => mem_periodLattice_iff5.1 (h₁ _ ((localShiftPoint _).2
     ⟨m, by rw [mulVec_mulVec, mul_nonsing_inv _ u, one_mulVec]⟩))
   obtain ⟨D, hD, -⟩ := p'.exists_int_matrix_intertwining p (T := k • N) fun m =>
     ((localShiftPoint _).1 (h₂ _ (mem_periodLattice_iff5.2 ⟨m, rfl⟩))).imp fun _ e => e.symm.trans (smul_mulVec _ _ _).symm
   have c : (k • (1 : Matrix (symplecticIndex g) (symplecticIndex g) ℤ)).map ((↑) : ℤ → ℂ) = k • 1 :=
     (map_nsmul (Int.castRingHom ℂ).mapMatrix k 1).trans (by rw [map_one])
-  refine ⟨_, pr.isPolarizationForm_pullback (D := D) k₀ (p.cancel_period_mul_intCast ?_) (p'.cancel_period_mul_intCast ?_) hDC⟩
+  refine ⟨_, pr.isPolarizationForm_pullback (D := D) k₀ (p.cancel_period_mul_intCast ?_) (p'.cancel_period_mul_intCast ?_) hCEq⟩
   · rw [map_intCast_mul5, ← Matrix.mul_assoc, hD, Matrix.mul_assoc, hC, c, Matrix.smul_mul,
       mul_nonsing_inv_cancel_left _ _ u, Matrix.mul_smul, Matrix.mul_one]
   · rw [map_intCast_mul5, ← Matrix.mul_assoc, hC, Matrix.mul_assoc, hD, c, Matrix.smul_mul, Matrix.mul_smul,
@@ -157,17 +157,17 @@ theorem transfer_computable_period_bounds {β : ℕ → ℕ} (hβ : Computable �
     fun n K _ A e g F hb hd hK good => ?_⟩
   have dim := F.dim_eq
   subst dim
-  obtain ⟨Ω, j, fac, -, remaining_condition, span⟩ := s n K A _ _ _ _ hb hd hK good F.uniformization2
-  obtain ⟨j', exists_pow_fixed, pr⟩ := exists_polarized_complex_structure fac.1
-  obtain rfl : j = j' := remaining_condition.real_matrix_eq_of_mul_eq (remaining_condition.1.trans exists_pow_fixed.1.symm)
+  obtain ⟨Ω, j, fac, -, hFrame, span⟩ := s n K A _ _ _ _ hb hd hK good F.uniformization2
+  obtain ⟨j', hPeriod, pr⟩ := exists_polarized_complex_structure fac.1
+  obtain rfl : j = j' := hFrame.real_matrix_eq_of_mul_eq (hFrame.1.trans hPeriod.1.symm)
   have card : Fintype.card (Fin (8 * AbelianVarietyGalois.dim A) ⊕ Fin (8 * AbelianVarietyGalois.dim A)) ≤ t n := by
     rw [Fintype.card_sum, Fintype.card_fin]
     exact le_add_left (by omega)
   replace span : GeneratedBySmallTrace j (-J _ ℤ) (t n) := fun T hT => (span T hT).imp fun _ h =>
     ⟨h.1, AddSubgroup.closure_mono (fun _ => And.imp_right (·.trans (Nat.cast_le.2 (Nat.le_add_right _ _)))) h.2⟩
-  exact ⟨(fac.hasTraceDuality_transfer F.periodLattice4 F.kernel remaining_condition (pr.hasTraceDuality_transfer card span)).of_dvd3
+  exact ⟨(fac.hasTraceDuality_transfer F.periodLattice4 F.kernel hFrame (pr.hasTraceDuality_transfer card span)).of_dvd3
     (Nat.factorial_dvd_factorial (Nat.le_add_right _ _)),
-    ((fac.exists_bounded_period_realization remaining_condition (Nat.factorial_ne_zero _) (f _ j _ _ card pr span)).exists_polarization_sq_exponent
+    ((fac.exists_bounded_period_realization hFrame (Nat.factorial_ne_zero _) (f _ j _ _ card pr span)).exists_polarization_sq_exponent
       (Nat.factorial_ne_zero _) F.periodLattice4 F.kernel).imp
       fun E h => h.of_dvd3 (Nat.dvd_factorial (by positivity) (Nat.le_add_left _ _))⟩
 

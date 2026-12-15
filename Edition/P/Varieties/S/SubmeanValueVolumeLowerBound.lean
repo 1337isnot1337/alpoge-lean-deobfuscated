@@ -34,7 +34,7 @@ theorem mean2 {G : (Fin p → ℂ) → ℝ} {w₀ : Fin p → ℂ} {r a : ℝ} (
     have a : AEMeasurable (fun w => ‖G w‖ₑ) (volume.restrict (ball w₀ r)) := (hG.aemeasurable measurableSet_ball).enorm
     rw [← m.map_eq] at a ⊢
     exact (lintegral_map' a m.measurable.aemeasurable).symm
-  have hMeetEq : AEMeasurable (Function.uncurry fun (z : Fin p → ℂ) (θ : ℝ) => ‖G (w₀ + circleMap 0 1 θ • z)‖ₑ)
+  have hAEMeas : AEMeasurable (Function.uncurry fun (z : Fin p → ℂ) (θ : ℝ) => ‖G (w₀ + circleMap 0 1 θ • z)‖ₑ)
       ((volume.restrict (ball (0 : Fin p → ℂ) r)).prod (volume.restrict (Ioc 0 (2 * π)))) := by
     rw [Measure.prod_restrict]
     have c : Continuous fun q : (Fin p → ℂ) × ℝ => w₀ + circleMap 0 1 q.2 • q.1 :=
@@ -50,7 +50,7 @@ theorem mean2 {G : (Fin p → ℂ) → ℝ} {w₀ : Fin p → ℂ} {r a : ℝ} (
     have := h z hz
     rw [circleAverage_def, smul_eq_mul, le_inv_mul_iff₀ pos, intervalIntegral.integral_of_le pos.le] at this
     exact this
-  rw [lintegral_lintegral_swap hMeetEq] at k
+  rw [lintegral_lintegral_swap hAEMeas] at k
   simp only [e] at k
   rw [setLIntegral_const, setLIntegral_const, Real.volume_Ioc, sub_zero, ENNReal.ofReal_mul pos.le, mul_assoc,
     mul_comm (∫⁻ w in ball w₀ r, ‖G w‖ₑ), ← Measure.addHaar_ball_center volume w₀] at k
@@ -126,88 +126,88 @@ theorem volume_lower_bound_of_logSupport {v : (Fin p → ℂ) → ℝ} {w₀ : F
         log (G w₀) ≤ circleAverage (fun ζ => log (G (w₀ + ζ • z))) 0 1) :
     ENNReal.ofReal (v w₀ * r ^ (2 * p)) ≤
       ENNReal.ofReal (2 * (exp p * exp 1)) * ∫⁻ w in {w ∈ ball w₀ r | eval w Δ ≠ 0}, ENNReal.ofReal (v w) := by
-  have hDelta7 : Continuous fun w : Fin p → ℂ => eval w Δ := MvPolynomial.continuous_eval Δ
-  obtain ⟨D, hD⟩ := (isCompact_closedBall w₀ r).exists_bound_of_continuousOn (hDelta7.div_const (eval w₀ Δ)).continuousOn
-  have D_one_pos : 0 < D := (norm_pos_iff.2 (div_ne_zero hDeltaNe17 hDeltaNe17)).trans_le (hD w₀ (mem_closedBall_self hrPos13.le))
+  have hEvalCont : Continuous fun w : Fin p → ℂ => eval w Δ := MvPolynomial.continuous_eval Δ
+  obtain ⟨D, hD⟩ := (isCompact_closedBall w₀ r).exists_bound_of_continuousOn (hEvalCont.div_const (eval w₀ Δ)).continuousOn
+  have hDPos : 0 < D := (norm_pos_iff.2 (div_ne_zero hDeltaNe17 hDeltaNe17)).trans_le (hD w₀ (mem_closedBall_self hrPos13.le))
   obtain ⟨ρ, hρ⟩ : ∃ ρ : (Fin p → ℂ) → ℝ,
     ρ = fun w => exp ((r ^ 2)⁻¹ * ∑ i, ‖w i - w₀ i‖ ^ 2) * ‖eval w Δ / eval w₀ Δ‖ ^ D⁻¹ := ⟨_, rfl⟩
-  have rhoNorm : Continuous ρ := by
+  have hRhoCont : Continuous ρ := by
     rw [hρ]
-    exact Continuous.mul (by fun_prop) ((hDelta7.div_const _).norm.rpow_const fun _ => Or.inr (inv_pos.2 D_one_pos).le)
-  have hRhoPositive : ∀ w, 0 ≤ ρ w := fun w => by rw [hρ]; positivity
-  have hRhoEval3 : ∀ w, eval w Δ = 0 → ρ w = 0 := fun w h => by simp [hρ, h, D_one_pos.ne']
-  have rho4 : ρ w₀ = 1 := by simp [hρ, hDeltaNe17]
-  have hRhoBound10 : ∀ w ∈ ball w₀ r, ρ w ≤ exp p * exp 1 := fun w hw => by
+    exact Continuous.mul (by fun_prop) ((hEvalCont.div_const _).norm.rpow_const fun _ => Or.inr (inv_pos.2 hDPos).le)
+  have hRhoNonneg : ∀ w, 0 ≤ ρ w := fun w => by rw [hρ]; positivity
+  have hRhoZeroOfEval : ∀ w, eval w Δ = 0 → ρ w = 0 := fun w h => by simp [hρ, h, hDPos.ne']
+  have hRhoAtCenter : ρ w₀ = 1 := by simp [hρ, hDeltaNe17]
+  have hRhoLe : ∀ w ∈ ball w₀ r, ρ w ≤ exp p * exp 1 := fun w hw => by
     rw [hρ]
     refine mul_le_mul (exp_le_exp.2 ?_) ((rpow_le_rpow (norm_nonneg _) (hD w (ball_subset_closedBall hw))
-      (inv_pos.2 D_one_pos).le).trans ?_) (by positivity) (exp_pos _).le
+      (inv_pos.2 hDPos).le).trans ?_) (by positivity) (exp_pos _).le
     · rw [inv_mul_le_iff₀ (by positivity)]
       refine (Finset.sum_le_sum (g := fun _ => r ^ 2) fun i _ => pow_le_pow_left₀ (norm_nonneg _)
         ((norm_le_pi_norm (w - w₀) i).trans (mem_ball_iff_norm.1 hw).le) 2).trans (le_of_eq ?_)
       simp [mul_comm]
-    · rw [rpow_def_of_pos D_one_pos, exp_le_exp, mul_inv_le_iff₀ D_one_pos, one_mul]
-      exact (log_le_sub_one_of_pos D_one_pos).trans (by linarith)
+    · rw [rpow_def_of_pos hDPos, exp_le_exp, mul_inv_le_iff₀ hDPos, one_mul]
+      exact (log_le_sub_one_of_pos hDPos).trans (by linarith)
   have v0 : 0 < v w₀ := (hWitness w₀ (mem_ball_self hrPos13) hDeltaNe17).2.1
-  have hEtaPos : 0 < v w₀ / 2 := half_pos v0
-  have hG7 : ∀ y, 0 < max (v y * ρ y) (v w₀ / 2) := fun y => lt_max_of_lt_right hEtaPos
+  have hHalfPos : 0 < v w₀ / 2 := half_pos v0
+  have hMaxPos : ∀ y, 0 < max (v y * ρ y) (v w₀ / 2) := fun y => lt_max_of_lt_right hHalfPos
   have Gc : ∀ y ∈ ball w₀ r, ContinuousAt (fun y => max (v y * ρ y) (v w₀ / 2)) y := fun y hy => by
     refine Tendsto.max (?_ : ContinuousAt (fun y => v y * ρ y) y) tendsto_const_nhds
     by_cases h : eval y Δ = 0
-    · have l : Tendsto (fun w => B * ρ w) (𝓝 y) (𝓝 (B * ρ y)) := (rhoNorm.continuousAt.const_mul B).tendsto
-      rw [hRhoEval3 y h, mul_zero] at l
-      rw [ContinuousAt, hRhoEval3 y h, mul_zero]
+    · have l : Tendsto (fun w => B * ρ w) (𝓝 y) (𝓝 (B * ρ y)) := (hRhoCont.continuousAt.const_mul B).tendsto
+      rw [hRhoZeroOfEval y h, mul_zero] at l
+      rw [ContinuousAt, hRhoZeroOfEval y h, mul_zero]
       refine squeeze_zero' ?_ ?_ l <;> filter_upwards [isOpen_ball.mem_nhds hy] with w hw <;> by_cases k : eval w Δ = 0
-      · rw [hRhoEval3 w k, mul_zero]
-      · exact mul_nonneg (hWitness w hw k).2.1.le (hRhoPositive w)
-      · rw [hRhoEval3 w k, mul_zero, mul_zero]
-      · exact mul_le_mul_of_nonneg_right (hWitness w hw k).2.2.1 (hRhoPositive w)
-    · exact (hWitness y hy h).1.mul rhoNorm.continuousAt
-  have LatticeInputIndex : max (v w₀ * ρ w₀) (v w₀ / 2) = v w₀ := by rw [rho4, mul_one, max_eq_left (half_le_self v0.le)]
-  have k := H _ hG7 fun y hy => ⟨Gc y hy, fun z => by
+      · rw [hRhoZeroOfEval w k, mul_zero]
+      · exact mul_nonneg (hWitness w hw k).2.1.le (hRhoNonneg w)
+      · rw [hRhoZeroOfEval w k, mul_zero, mul_zero]
+      · exact mul_le_mul_of_nonneg_right (hWitness w hw k).2.2.1 (hRhoNonneg w)
+    · exact (hWitness y hy h).1.mul hRhoCont.continuousAt
+  have hMaxAtCenter : max (v w₀ * ρ w₀) (v w₀ / 2) = v w₀ := by rw [hRhoAtCenter, mul_one, max_eq_left (half_le_self v0.le)]
+  have k := H _ hMaxPos fun y hy => ⟨Gc y hy, fun z => by
     have e0 : y + (0 : ℂ) • z = y := by rw [zero_smul, add_zero]
     rcases le_total (v y * ρ y) (v w₀ / 2) with h | h
-    · exact logSupport_of_le (curvatureBound_const hEtaPos) le_rfl (by rw [e0, max_eq_right h]) fun t => le_max_right _ _
-    · have n : eval y Δ ≠ 0 := fun e => not_lt.2 h (by rwa [hRhoEval3 y e, mul_zero])
-      have hAnalytic2 : AnalyticAt ℂ (fun t : ℂ => eval (y + t • z) Δ / eval w₀ Δ) 0 :=
+    · exact logSupport_of_le (curvatureBound_const hHalfPos) le_rfl (by rw [e0, max_eq_right h]) fun t => le_max_right _ _
+    · have n : eval y Δ ≠ 0 := fun e => not_lt.2 h (by rwa [hRhoZeroOfEval y e, mul_zero])
+      have hAnalyticRatio : AnalyticAt ℂ (fun t : ℂ => eval (y + t • z) Δ / eval w₀ Δ) 0 :=
         ((AnalyticOnNhd.eval_mvPolynomial Δ _ (mem_univ _)).comp (f := fun t : ℂ => y + t • z)
           (analyticAt_const.add (analyticAt_id.smul analyticAt_const))).div_const
       have s := smul ((hWitness y hy n).2.2.2 z) (smul (curvatureBound_gaussian (r ^ 2)⁻¹ (y - w₀) z)
-        (curvatureBound_norm_pow hAnalytic2 (by rw [e0]; exact div_ne_zero n hDeltaNe17) D⁻¹))
+        (curvatureBound_norm_pow hAnalyticRatio (by rw [e0]; exact div_ne_zero n hDeltaNe17) D⁻¹))
       have e : ∀ t : ℂ, exp ((r ^ 2)⁻¹ * ∑ i, ‖(y - w₀) i + t * z i‖ ^ 2) * ‖eval (y + t • z) Δ / eval w₀ Δ‖ ^ D⁻¹ =
           ρ (y + t • z) := fun t => by
         simp only [hρ, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, add_sub_right_comm]
       simp only [e] at s
       refine logSupport_of_le s ?_ (by rw [e0, max_eq_left h]) fun t => le_max_left _ _
-      have k1_2 : K ≤ (r ^ 2)⁻¹ := by rwa [← one_div, le_div_iff₀ (by positivity)]
-      have k2 := mul_le_mul k1_2 (norm_sq_le_sum_norm_sq10 z) (sq_nonneg _) (by positivity)
+      have hKLeInvSq : K ≤ (r ^ 2)⁻¹ := by rwa [← one_div, le_div_iff₀ (by positivity)]
+      have hMulLe := mul_le_mul hKLeInvSq (norm_sq_le_sum_norm_sq10 z) (sq_nonneg _) (by positivity)
       linarith⟩
-  have HasLinkedLocalExpansion : ContinuousOn (fun y => max (v y * ρ y) (v w₀ / 2)) (ball w₀ r) := fun y hy => (Gc y hy).continuousWithinAt
-  have m := mean2 (a := v w₀) HasLinkedLocalExpansion fun z hz => hEvenMomentLe v0 (fun _ => hG7 _)
-    (HasLinkedLocalExpansion.comp (f := fun ζ : ℂ => w₀ + ζ • z) (by fun_prop) fun ζ hζ => add_smul_mem_ball2 w₀ (by simpa using le_of_eq hζ) hz)
-    (by have := k z hz; rwa [LatticeInputIndex] at this)
-  have ms : MeasurableSet {w : Fin p → ℂ | eval w Δ ≠ 0} := (isOpen_ne_fun hDelta7 continuous_const).measurableSet
+  have hMaxContOn : ContinuousOn (fun y => max (v y * ρ y) (v w₀ / 2)) (ball w₀ r) := fun y hy => (Gc y hy).continuousWithinAt
+  have m := mean2 (a := v w₀) hMaxContOn fun z hz => hEvenMomentLe v0 (fun _ => hMaxPos _)
+    (hMaxContOn.comp (f := fun ζ : ℂ => w₀ + ζ • z) (by fun_prop) fun ζ hζ => add_smul_mem_ball2 w₀ (by simpa using le_of_eq hζ) hz)
+    (by have := k z hz; rwa [hMaxAtCenter] at this)
+  have ms : MeasurableSet {w : Fin p → ℂ | eval w Δ ≠ 0} := (isOpen_ne_fun hEvalCont continuous_const).measurableSet
   have up : ∫⁻ w in ball w₀ r, ‖max (v w * ρ w) (v w₀ / 2)‖ₑ ≤ ENNReal.ofReal (v w₀ / 2) * volume (ball w₀ r) +
       ENNReal.ofReal (exp p * exp 1) * ∫⁻ w in {w ∈ ball w₀ r | eval w Δ ≠ 0}, ENNReal.ofReal (v w) := by
     have e : {w ∈ ball w₀ r | eval w Δ ≠ 0} = {w : Fin p → ℂ | eval w Δ ≠ 0} ∩ ball w₀ r := inter_comm _ _
     rw [e, ← Measure.restrict_restrict ms, ← lintegral_indicator ms, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
       ← setLIntegral_const, ← lintegral_add_left measurable_const]
     refine setLIntegral_mono' measurableSet_ball fun w hw => ?_
-    rw [Real.enorm_of_nonneg (hG7 w).le]
+    rw [Real.enorm_of_nonneg (hMaxPos w).le]
     by_cases h : eval w Δ = 0
-    · rw [hRhoEval3 w h, mul_zero, max_eq_right hEtaPos.le]
+    · rw [hRhoZeroOfEval w h, mul_zero, max_eq_right hHalfPos.le]
       exact le_self_add
     · have := (hWitness w hw h).2.1
       rw [indicator_of_mem (show w ∈ {w : Fin p → ℂ | eval w Δ ≠ 0} from h), ← ENNReal.ofReal_mul (by positivity),
-        ← ENNReal.ofReal_add hEtaPos.le (by positivity)]
-      have b := mul_le_mul_of_nonneg_left (hRhoBound10 w hw) this.le
+        ← ENNReal.ofReal_add hHalfPos.le (by positivity)]
+      have b := mul_le_mul_of_nonneg_left (hRhoLe w hw) this.le
       exact ENNReal.ofReal_le_ofReal (max_le (by linarith) (le_add_of_nonneg_right (by positivity)))
   have fin : ENNReal.ofReal (v w₀ / 2) * volume (ball w₀ r) ≠ ⊤ :=
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne
   have hh : ENNReal.ofReal (v w₀) = ENNReal.ofReal (v w₀ / 2) + ENNReal.ofReal (v w₀ / 2) := by
-    rw [← ENNReal.ofReal_add hEtaPos.le hEtaPos.le, add_halves]
-  have rho_inv_mul_rho := m.trans up
-  rw [hh, add_mul, ENNReal.add_le_add_iff_left fin] at rho_inv_mul_rho
-  have volume3 : ENNReal.ofReal (r ^ (2 * p)) ≤ volume (ball w₀ r) := by
+    rw [← ENNReal.ofReal_add hHalfPos.le hHalfPos.le, add_halves]
+  have hTrans := m.trans up
+  rw [hh, add_mul, ENNReal.add_le_add_iff_left fin] at hTrans
+  have hVolBallGe : ENNReal.ofReal (r ^ (2 * p)) ≤ volume (ball w₀ r) := by
     rw [volume_pi_ball w₀ hrPos13, pow_mul, ENNReal.ofReal_pow (by positivity), ENNReal.ofReal_pow hrPos13.le]
     simp only [Complex.volume_ball, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     refine pow_le_pow_left' (le_mul_of_one_le_right' ?_) p
@@ -215,6 +215,6 @@ theorem volume_lower_bound_of_logSupport {v : (Fin p → ℂ) → ℝ} {w₀ : F
     exact (by norm_num : (1 : ℝ) ≤ 3).trans pi_gt_three.le
   rw [ENNReal.ofReal_mul v0.le, hh, add_mul, two_mul (exp p * exp 1), ENNReal.ofReal_add (by positivity) (by positivity),
     add_mul]
-  exact add_le_add ((mul_le_mul_right volume3 _).trans rho_inv_mul_rho) ((mul_le_mul_right volume3 _).trans rho_inv_mul_rho)
+  exact add_le_add ((mul_le_mul_right hVolBallGe _).trans hTrans) ((mul_le_mul_right hVolBallGe _).trans hTrans)
 
 end ProjectiveVarieties2.SubmeanVolumeBound

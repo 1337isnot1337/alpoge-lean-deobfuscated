@@ -101,7 +101,7 @@ private theorem size_list_sum_le (μ : RingSize2 S) {a : ℕ} (l : List S) (h : 
     rw [List.sum_cons, List.length_cons, add_one_mul]
     have h₁ := h x (by simp)
     have h₂ := ih fun y hy => h y (by simp [hy])
-    have := μ.bounded_add3 x l.sum
+    have := μ.auxStep5 x l.sum
     omega
 
 private theorem map_list_sum_monomials (f : R →+* S) (l : List (ℕ × R)) :
@@ -172,14 +172,13 @@ def doubleCoverPoly : RingSize2 R[X] where
   size := ν.weightedPolySize
   size_zero := ν.weightedPolySize_zero
   size_one := ν.weightedPolySize_one
-  bounded_neg3 := ν.weighted_poly_size_neg
+  bounded_add10 := ν.weighted_poly_size_neg
   bounded_mul5 := ν.weighted_poly_size_mul_le
-  bounded_add3 p q := (ν.weighted_poly_size_add_le p q).trans (by omega)
+  auxStep5 p q := (ν.weighted_poly_size_add_le p q).trans (by omega)
 
 abbrev importedPlaneHeightTheorem : RingSize2 R[X][Y] := ν.doubleCoverPoly.doubleCoverPoly
 
-theorem polySize_add_le_max (p q : R[X]) : ν.doubleCoverPoly.size (p + q) ≤ max (ν.doubleCoverPoly.size p)
-    (ν.doubleCoverPoly.size q) + 1 :=
+theorem polySize_add_le_max (p q : R[X]) : ν.doubleCoverPoly.size (p + q) ≤ max (ν.doubleCoverPoly.size p) (ν.doubleCoverPoly.size q) + 1 :=
   ν.weighted_poly_size_add_le p q
 
 theorem natDegree_le_polySize (p : R[X]) : p.natDegree ≤ ν.doubleCoverPoly.size p := by
@@ -197,8 +196,7 @@ theorem natDegree_le_polySize (p : R[X]) : p.natDegree ≤ ν.doubleCoverPoly.si
   · omega
   · rfl
 
-theorem size_coeff_le_polySize (p : R[X]) (k : ℕ) : ν.size (p.coeff k) ≤ 2 ^ ν.doubleCoverPoly.size p *
-    (ν.doubleCoverPoly.size p + 1) := by
+theorem size_coeff_le_polySize (p : R[X]) (k : ℕ) : ν.size (p.coeff k) ≤ 2 ^ ν.doubleCoverPoly.size p * (ν.doubleCoverPoly.size p + 1) := by
   show _ ≤ 2 ^ ν.weightedPolySize p * (ν.weightedPolySize p + 1)
   obtain ⟨l, hl, hs, e⟩ := ν.weightedPolySize_le_iff.1 (le_refl (ν.weightedPolySize p))
   generalize ν.weightedPolySize p = N at hl hs ⊢
@@ -302,7 +300,7 @@ theorem size_derivative_le_iterate (hp : ν.doubleCoverPoly.size p ≤ G^[i] b) 
 private theorem size_eval2_le_iterate (μ : RingSize2 S) (f : R →+* S) (hf : ∀ r, μ.size (f r) ≤ ν.size r) {y : S}
     (hp : ν.doubleCoverPoly.size p ≤ G^[i] b) (hy : μ.size y ≤ G^[i] b) : μ.size (p.eval₂ f y) ≤ G^[i + 4] b := by
   obtain ⟨l, hl, hs, e⟩ := ν.weightedPolySize_le_iff.1 hp
-  have hPointwise : ∀ z ∈ l.map (fun t => f t.2 * y ^ t.1), μ.size z ≤ G^[i] b + G^[i] b * G^[i] b := by
+  have hSizeBound : ∀ z ∈ l.map (fun t => f t.2 * y ^ t.1), μ.size z ≤ G^[i] b + G^[i] b * G^[i] b := by
     intro z hz
     obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hz
     have h₁ := μ.bounded_mul5 (f t.2) (y ^ t.1)
@@ -312,7 +310,7 @@ private theorem size_eval2_le_iterate (μ : RingSize2 S) (f : R →+* S) (hf : �
     have h₅ : t.1 * μ.size y ≤ G^[i] b * G^[i] b := Nat.mul_le_mul (by omega) hy
     omega
   rw [e, eval2_list_monomial_sum]
-  refine (size_list_sum_le μ _ hPointwise).trans ?_
+  refine (size_list_sum_le μ _ hSizeBound).trans ?_
   rw [List.length_map]
   have hL : l.length ≤ G^[i + 3] b := hG.up (hl.trans (hG.two_pow_le_growth le_rfl)) (by omega)
   have hA : G^[i] b + G^[i] b * G^[i] b ≤ G^[i + 2] b :=

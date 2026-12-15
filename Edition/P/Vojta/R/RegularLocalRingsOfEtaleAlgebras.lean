@@ -39,23 +39,23 @@ private theorem exists_prime_series_of_going_down (R S : Type*) [CommRing R] [Co
       obtain ⟨P, hPQ, hP, hLiesOver10⟩ := exists_prime_le_of_going_down R S p.last.asIdeal Q hle
       have hlen : p.length ≠ 0 := by omega
       have hlt : p.eraseLast.last < p.last := p.eraseLast_last_rel_last hlen
-      have hPenultimateLtLast : p.eraseLast.last.asIdeal < p.last.asIdeal :=
+      have hIdealLt : p.eraseLast.last.asIdeal < p.last.asIdeal :=
         (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mpr hlt
       have hlen' : p.eraseLast.length = n := by
         have := RelSeries.eraseLast_length p
         omega
       have hle' : p.eraseLast.last.asIdeal ≤ Ideal.under R P := by
         rw [hLiesOver10]
-        exact le_of_lt hPenultimateLtLast
-      obtain ⟨q, hqLower, hTwoLe7, hq3⟩ := ih p.eraseLast hlen' P hP hle'
-      have hNonzero : q.last.asIdeal ≠ P := by
+        exact le_of_lt hIdealLt
+      obtain ⟨q, hqSpec14, hQSpec, hq3⟩ := ih p.eraseLast hlen' P hP hle'
+      have hLastNeP : q.last.asIdeal ≠ P := by
         intro h
         rw [h, hLiesOver10] at hq3
-        exact (ne_of_lt hPenultimateLtLast) hq3.symm
+        exact (ne_of_lt hIdealLt) hq3.symm
       have hrel : q.last < (⟨P, hP⟩ : PrimeSpectrum S) :=
-        (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mp (lt_of_le_of_ne hTwoLe7 hNonzero)
+        (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mp (lt_of_le_of_ne hQSpec hLastNeP)
       refine ⟨q.snoc ⟨P, hP⟩ hrel, ?_, ?_, ?_⟩
-      · rw [RelSeries.snoc_length, hqLower]
+      · rw [RelSeries.snoc_length, hqSpec14]
       · rw [RelSeries.last_snoc]; exact hPQ
       · rw [RelSeries.last_snoc]; exact hLiesOver10
 
@@ -70,10 +70,10 @@ private theorem krull_dim_le_of_local_going_down (R S : Type*) [CommRing R] [Com
     have hp : p.last.asIdeal ≤ Ideal.under R (IsLocalRing.maximalIdeal S) := by
       intro x hx
       exact map_nonunit (algebraMap R S) x (hmax hx)
-    obtain ⟨q, hqLower, -, -⟩ :=
+    obtain ⟨q, hqSpec14, -, -⟩ :=
       exists_prime_series_of_going_down R S p.length p rfl (IsLocalRing.maximalIdeal S)
         inferInstance hp
-    calc (p.length : WithBot ℕ∞) = (q.length : WithBot ℕ∞) := by rw [hqLower]
+    calc (p.length : WithBot ℕ∞) = (q.length : WithBot ℕ∞) := by rw [hqSpec14]
       _ ≤ ringKrullDim S := Order.LTSeries.length_le_krullDim q
   exact iSup_le key
 
@@ -95,10 +95,10 @@ private theorem regular_local_ring_of_flat_unramified (R S : Type*) [CommRing R]
   have hh : (IsLocalRing.maximalIdeal S).height
       ≤ ((IsLocalRing.maximalIdeal S).spanFinrank : ℕ∞) :=
     Ideal.height_le_spanFinrank _ (IsLocalRing.maximalIdeal.isMaximal S).ne_top
-  have hLeOne2 : ringKrullDim S ≤ ((IsLocalRing.maximalIdeal S).spanFinrank : WithBot ℕ∞) := by
+  have hDimLeRank : ringKrullDim S ≤ ((IsLocalRing.maximalIdeal S).spanFinrank : WithBot ℕ∞) := by
     rw [← IsLocalRing.maximalIdeal_height_eq_ringKrullDim (R := S)]
     exact_mod_cast hh
-  refine (isRegularLocalRing_iff S).mpr (le_antisymm ?_ hLeOne2)
+  refine (isRegularLocalRing_iff S).mpr (le_antisymm ?_ hDimLeRank)
   calc ((IsLocalRing.maximalIdeal S).spanFinrank : WithBot ℕ∞)
       ≤ ((IsLocalRing.maximalIdeal R).spanFinrank : WithBot ℕ∞) := by exact_mod_cast h4
     _ = ringKrullDim R := hR
@@ -122,15 +122,15 @@ theorem isRegularLocalRing_etale_atPrime (P S : Type*) [CommRing P] [CommRing S]
   have : Algebra.EssFiniteType S A := Algebra.EssFiniteType.of_isLocalization A q.primeCompl
   have : Algebra.EssFiniteType P A := Algebra.EssFiniteType.comp P S A
   set p := q.comap (algebraMap P S)
-  have hUnitAux6 : ∀ y : p.primeCompl, IsUnit (algebraMap P A (y : P)) := by
+  have hUnitImage : ∀ y : p.primeCompl, IsUnit (algebraMap P A (y : P)) := by
     rintro ⟨y, hy⟩
     have hy' : algebraMap P S y ∈ q.primeCompl := hy
     have h := IsLocalization.map_units A ⟨algebraMap P S y, hy'⟩
     rw [IsScalarTower.algebraMap_apply P S A]
     exact h
-  let : Algebra (Localization.AtPrime p) A := (IsLocalization.lift hUnitAux6).toAlgebra
+  let : Algebra (Localization.AtPrime p) A := (IsLocalization.lift hUnitImage).toAlgebra
   have : IsScalarTower P (Localization.AtPrime p) A :=
-    IsScalarTower.of_algebraMap_eq fun x => (IsLocalization.lift_eq hUnitAux6 x).symm
+    IsScalarTower.of_algebraMap_eq fun x => (IsLocalization.lift_eq hUnitImage x).symm
   have : Module.Flat (Localization.AtPrime p) A :=
     (Module.flat_iff_of_isLocalization (Localization.AtPrime p) p.primeCompl A).mpr ‹_›
   have : Algebra.FormallyUnramified (Localization.AtPrime p) A :=
@@ -150,16 +150,16 @@ theorem isRegularLocalRing_etale_atPrime (P S : Type*) [CommRing P] [CommRing S]
       exact h
     have h2 : IsUnit (algebraMap P A x) := by
       rw [← hxA]
-      exact hr.mul (hUnitAux6 s)
+      exact hr.mul (hUnitImage s)
     have h3 : IsUnit (algebraMap S A (algebraMap P S x)) := by
       rw [← IsScalarTower.algebraMap_apply P S A]
       exact h2
     have h4 : algebraMap P S x ∈ q.primeCompl :=
       (IsLocalization.AtPrime.isUnit_to_map_iff A q (algebraMap P S x)).mp h3
-    have h6 : IsUnit (algebraMap P (Localization.AtPrime p) x) :=
+    have hIsUnitX : IsUnit (algebraMap P (Localization.AtPrime p) x) :=
       IsLocalization.map_units _ (⟨x, h4⟩ : p.primeCompl)
-    rw [← hx] at h6
-    exact (IsUnit.mul_iff.mp h6).1
+    rw [← hx] at hIsUnitX
+    exact (IsUnit.mul_iff.mp hIsUnitX).1
   exact regular_local_ring_of_flat_unramified (Localization.AtPrime p) A
 
 end ArithmeticCore.V.SchemeSetting2

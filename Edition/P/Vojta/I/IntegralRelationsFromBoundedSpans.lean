@@ -49,8 +49,7 @@ private lemma bounded_monomial_of_nat_abs_le_one2 {σ : Type} (s : σ →₀ ℕ
     _ = e.natAbs := by simp
     _ ≤ 2 ^ g := he.trans Nat.one_le_two_pow
 
-private lemma alg_of_size_aeval_monomial {G : ℕ → ℕ} (hR : QuotientClosure G) (E : IndependentParameterField)
-    {g : ℕ} {κ : Type} (w : κ → E.K)
+private lemma alg_of_size_aeval_monomial {G : ℕ → ℕ} (hR : QuotientClosure G) (E : IndependentParameterField) {g : ℕ} {κ : Type} (w : κ → E.K)
     (hw : ∀ l, AlgOfSize2 g E.y (w l)) (s : κ →₀ ℕ) (e : ℤ) (hs : (s.sum fun _ k => k) ≤ g)
     (he : e.natAbs ≤ 1) : AlgOfSize2 (G g) E.y (aeval w (monomial s e)) := by
   refine (hR E g κ).1 w _ hw ⟨monomial s e, 1, bounded_monomial_of_nat_abs_le_one2 s e g hs he, ?_, by simp, by simp⟩
@@ -97,13 +96,13 @@ private lemma integral_trans_adjoin {A K : Type} [Field A] [Field K] [Algebra A 
   exact isIntegral_trans (R := R) (A := S) x hxS
 
 private lemma exists_relation_of_pderiv_ne_zero {K : Type} [Field K] [CharZero K] {γ κ : Type} (A : IntermediateField ℚ K) (c : γ → K)
-    (hMemA : ∀ i, c i ∈ A) (v : κ → K) (P : MvPolynomial (γ ⊕ κ) ℤ) (he : aeval (Sum.elim c v) P = 0) (i0 : κ)
+    (hcMem20 : ∀ i, c i ∈ A) (v : κ → K) (P : MvPolynomial (γ ⊕ κ) ℤ) (he : aeval (Sum.elim c v) P = 0) (i0 : κ)
     (hd : aeval (Sum.elim c v) (pderiv (.inr i0) P) ≠ 0) :
     ∃ Q : MvPolynomial κ A, Q ≠ 0 ∧ Q.totalDegree ≤ P.totalDegree ∧ aeval v Q = 0 := by
   classical
-  let F : γ ⊕ κ → MvPolynomial κ A := Sum.elim (fun i => C ⟨c i, hMemA i⟩) X
+  let F : γ ⊕ κ → MvPolynomial κ A := Sum.elim (fun i => C ⟨c i, hcMem20 i⟩) X
   let φ : MvPolynomial (γ ⊕ κ) ℤ → MvPolynomial κ A := fun R => bind₁ F (map (algebraMap ℤ A) R)
-  have hRealization : ∀ R, aeval v (φ R) = aeval (Sum.elim c v) R := by
+  have hAevalComp : ∀ R, aeval v (φ R) = aeval (Sum.elim c v) R := by
     intro R
     simp only [φ]
     have hF : (fun s => aeval v (F s)) = Sum.elim c v := by
@@ -121,8 +120,8 @@ private lemma exists_relation_of_pderiv_ne_zero {K : Type} [Field K] [CharZero K
       cases n with
       | inl j => simp [F, pderiv_X]
       | inr j => by_cases h : j = i0 <;> simp [F, pderiv_X, h]
-  refine ⟨φ P, fun h0 => hd ?_, ?_, by rw [hRealization, he]⟩
-  · rw [← hRealization, ← hpd, h0, map_zero, map_zero]
+  refine ⟨φ P, fun h0 => hd ?_, ?_, by rw [hAevalComp, he]⟩
+  · rw [← hAevalComp, ← hpd, h0, map_zero, map_zero]
   · refine (total_degree_bind_linear_le F ?_ _).trans (total_degree_map_le10 _ _)
     rintro (i | i)
     · simp [F]
@@ -131,8 +130,7 @@ private lemma exists_relation_of_pderiv_ne_zero {K : Type} [Field K] [CharZero K
 private def multiIndexExponent {ι : Type} [Fintype ι] {D : ℕ} (β : ι → Fin (D + 1)) : ι →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm fun i => (β i : ℕ)
 
-private lemma multi_index_exponent_injective {ι : Type} [Fintype ι] {D : ℕ} : Function.Injective (multiIndexExponent (ι :=
-    ι) (D := D)) := by
+private lemma multi_index_exponent_injective {ι : Type} [Fintype ι] {D : ℕ} : Function.Injective (multiIndexExponent (ι := ι) (D := D)) := by
   intro β β' h
   funext i
   exact Fin.ext (by simpa [multiIndexExponent] using DFunLike.congr_fun h i)
@@ -158,28 +156,27 @@ private lemma aeval_mul_pow_mem_mono_span {A K : Type} [Field A] [Field K] [Alge
 
 private lemma neg_pow_mem_span_of_monic_relation {A K : Type} [Field A] [Field K] [Algebra A K] {ι : Type} [Fintype ι] {r : ℕ}
     (z : ι → K) (ℓ : Fin r → ι → ℤ) (x : K) (D : ℕ) (W : Polynomial (MvPolynomial (Fin r) A))
-    (hWAux : W.Monic) (hValid3 : ∀ k, (W.coeff k).totalDegree ≤ D)
-    (hWEq8 : W.eval₂ (aeval fun k => ∑ i, (ℓ k i : K) * z i).toRingHom x = 0) :
+    (hMonic105 : W.Monic) (hCoeffDeg8 : ∀ k, (W.coeff k).totalDegree ≤ D)
+    (hEvalZero103 : W.eval₂ (aeval fun k => ∑ i, (ℓ k i : K) * z i).toRingHom x = 0) :
     -x ^ W.natDegree ∈ Submodule.span A (Set.range (mono x z W.natDegree D)) := by
   classical
   let L : Fin r → MvPolynomial ι A := fun k => ∑ i, C (ℓ k i : A) * X i
   have hL : ∀ k, (L k).totalDegree ≤ 1 := fun k =>
-    (totalDegree_finsetSum _ _).trans (Finset.sup_le fun i _ => (totalDegree_mul _ _).trans (le_of_eq
-        (by rw [totalDegree_C, totalDegree_X, zero_add])))
-  have hLinearAux2 : (fun k => aeval z (L k)) = fun k => ∑ i, (ℓ k i : K) * z i := by
+    (totalDegree_finsetSum _ _).trans (Finset.sup_le fun i _ => (totalDegree_mul _ _).trans (le_of_eq (by rw [totalDegree_C, totalDegree_X, zero_add])))
+  have hLinForm : (fun k => aeval z (L k)) = fun k => ∑ i, (ℓ k i : K) * z i := by
     funext k
     simp [L]
   have h2 : ∑ i ∈ Finset.range W.natDegree, aeval (fun k => ∑ i, (ℓ k i : K) * z i) (W.coeff i) * x ^ i +
       x ^ W.natDegree = 0 := by
-    rw [Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ, hWAux.coeff_natDegree] at hWEq8
-    simpa using hWEq8
+    rw [Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ, hMonic105.coeff_natDegree] at hEvalZero103
+    simpa using hEvalZero103
   have hsum : -x ^ W.natDegree = ∑ j : Fin W.natDegree, aeval z (bind₁ L (W.coeff j)) * x ^ (j : ℕ) := by
     rw [← Finset.sum_range (fun j => aeval z (bind₁ L (W.coeff j)) * x ^ j)]
-    simp only [aeval_bind₁, hLinearAux2]
+    simp only [aeval_bind₁, hLinForm]
     linear_combination (-1 : K) * h2
   rw [hsum]
   exact Submodule.sum_mem _ fun j _ =>
-    aeval_mul_pow_mem_mono_span z x _ D _ ((total_degree_bind_linear_le L hL _).trans (hValid3 j)) j
+    aeval_mul_pow_mem_mono_span z x _ D _ ((total_degree_bind_linear_le L hL _).trans (hCoeffDeg8 j)) j
 
 section Relation
 variable {A : Type} [Field A] {ι : Type} [Fintype ι] [DecidableEq ι] {N D : ℕ} (a : Fin N × (ι → Fin (D + 1)) → A)
@@ -281,9 +278,8 @@ private lemma monic_relation_eval_eq_zero {K : Type} [Field K] [Algebra A K] (z 
 
 end Relation
 
-private theorem exists_bounded_monic_relation3 {G : ℕ → ℕ} (hG : Good G) (hDEq : MonicRelationDegreeBound) (hR : QuotientClosure G)
-    (hStandard : RelativeSimpleRelationBound G) (hS : Span G) (hN : IntegralNormalization2 G) (E :
-        IndependentParameterField) (g : ℕ) (γ ι : Type) [Fintype γ]
+private theorem exists_bounded_monic_relation3 {G : ℕ → ℕ} (hG : Good G) (hBoundedRel : MonicRelationDegreeBound) (hR : QuotientClosure G)
+    (hSpan52 : RelativeSimpleRelationBound G) (hS : Span G) (hN : IntegralNormalization2 G) (E : IndependentParameterField) (g : ℕ) (γ ι : Type) [Fintype γ]
     [Fintype ι] (c : γ → E.K) (z : ι → E.K) (x : E.K) (hc : E.StructuralData g c) (hz : E.StructuralData g z)
     (hx : AlgOfSize2 g E.y x) (hxi : IsIntegral (Algebra.adjoin (gen c) (Set.range z)) x) :
     ∃ W : Polynomial (MvPolynomial ι (gen c)), W.Monic ∧ W.natDegree ≤ G (G (G (G (G (G g))))) ∧
@@ -291,12 +287,12 @@ private theorem exists_bounded_monic_relation3 {G : ℕ → ℕ} (hG : Good G) (
         ∀ a, AlgOfSize2 (G (G (G (G (G (G g)))))) E.y ((W.coeff k).coeff a : E.K)) ∧
       W.eval₂ (aeval z).toRingHom x = 0 := by
   classical
-  have auxiliaryBlockCompatibility := succ_le_growth2 hG
+  have hIdLe6 := succ_le_growth2 hG
   obtain ⟨r, ℓ, hu, hind, hint⟩ := hN E g γ ι c z hc hz
   have hxu := integral_trans_adjoin z _ x hint hxi
-  have h1 := auxiliaryBlockCompatibility g
-  have h2 := auxiliaryBlockCompatibility (G g)
-  have h3 := auxiliaryBlockCompatibility (G (G g))
+  have h1 := hIdLe6 g
+  have h2 := hIdLe6 (G g)
+  have h3 := hIdLe6 (G (G g))
   have hw1 : E.StructuralData (G (G g)) (fun o : Option (Fin r) => o.elim x fun k => ∑ i, (ℓ k i : E.K) * z i) := by
     refine ⟨by have := hc.1; omega, ?_, ?_⟩
     · have := hu.2.1
@@ -305,34 +301,34 @@ private theorem exists_bounded_monic_relation3 {G : ℕ → ℕ} (hG : Good G) (
     · rintro (_ | k)
       · exact alg_of_size_mono2 (by omega) hx
       · exact alg_of_size_mono2 (by omega) (hu.2.2 k)
-  have hOneLe : ¬ AlgebraicIndependent (gen c)
+  have hNotIndep : ¬ AlgebraicIndependent (gen c)
       (fun o : Option (Fin r) => o.elim x fun k => ∑ i, (ℓ k i : E.K) * z i) :=
     fun h => (AlgebraicIndependent.option_iff.1 h).2 hxu.isAlgebraic
-  obtain ⟨P, hPb, hPe, i0, hNatDegEq⟩ :=
-    hStandard E (G (G g)) γ (Option (Fin r)) c _ (graded_family_mono4 (by omega) hc) hw1 hOneLe
-  obtain ⟨Q, hQNonneg, hQAux, hQe⟩ := exists_relation_of_pderiv_ne_zero (gen c) c
-    (fun i => IntermediateField.subset_adjoin ℚ _ ⟨i, rfl⟩) _ P hPe i0 hNatDegEq
-  obtain ⟨W, hWAux, hWAux3, hValid3, hWEq8⟩ :=
-    hDEq (gen c) E.K (Fin r) _ x (G (G (G g))) Q hind hxu hQNonneg (hQAux.trans hPb.1) hQe
-  have hmem := neg_pow_mem_span_of_monic_relation z ℓ x _ W hWAux hValid3 hWEq8
+  obtain ⟨P, hPb, hPe, i0, hCoeffNe⟩ :=
+    hSpan52 E (G (G g)) γ (Option (Fin r)) c _ (graded_family_mono4 (by omega) hc) hw1 hNotIndep
+  obtain ⟨Q, hQBdd, hQProp, hQe⟩ := exists_relation_of_pderiv_ne_zero (gen c) c
+    (fun i => IntermediateField.subset_adjoin ℚ _ ⟨i, rfl⟩) _ P hPe i0 hCoeffNe
+  obtain ⟨W, hMonic105, hDegLe118, hCoeffDeg8, hEvalZero103⟩ :=
+    hBoundedRel (gen c) E.K (Fin r) _ x (G (G (G g))) Q hind hxu hQBdd (hQProp.trans hPb.1) hQe
+  have hmem := neg_pow_mem_span_of_monic_relation z ℓ x _ W hMonic105 hCoeffDeg8 hEvalZero103
   set D := G (G (G g))
   set N := W.natDegree
-  have hEq3 : g ≤ D := by omega
+  have hGLeD : g ≤ D := by omega
   have hcard := hz.2.1
-  have h4 := auxiliaryBlockCompatibility D
-  have h5 := auxiliaryBlockCompatibility (G D)
-  have h6 := auxiliaryBlockCompatibility (G (G D))
-  have hBoundD : (D + 2) ^ (D + 2) ≤ G D := hG.2 D
+  have h4 := hIdLe6 D
+  have h5 := hIdLe6 (G D)
+  have hGrowth := hIdLe6 (G (G D))
+  have hPowLeG : (D + 2) ^ (D + 2) ≤ G D := hG.2 D
   have hsq : (D + 2) * (D + 2) ≤ (D + 2) ^ (D + 2) := by
     rw [← pow_two]
     exact Nat.pow_le_pow_right (by omega) (by omega)
   have hm : Fintype.card ι * D ≤ D * D := Nat.mul_le_mul_right _ (by omega)
-  have hDLe : D + D * D ≤ (D + 2) * (D + 2) := by nlinarith
-  have hdeg : N + Fintype.card ι * D ≤ G D :=
-    calc N + Fintype.card ι * D ≤ D + D * D := Nat.add_le_add hWAux3 hm
-      _ ≤ (D + 2) * (D + 2) := hDLe
+  have hSqLe : D + D * D ≤ (D + 2) * (D + 2) := by nlinarith
+  have hCardLe : N + Fintype.card ι * D ≤ G D :=
+    calc N + Fintype.card ι * D ≤ D + D * D := Nat.add_le_add hDegLe118 hm
+      _ ≤ (D + 2) * (D + 2) := hSqLe
       _ ≤ (D + 2) ^ (D + 2) := hsq
-      _ ≤ G D := hBoundD
+      _ ≤ G D := hPowLeG
   have hw : ∀ l, AlgOfSize2 (G D) E.y ((fun o : Option ι => o.elim x z) l) := by
     rintro (_ | i)
     · exact alg_of_size_mono2 (by omega) hx
@@ -356,23 +352,23 @@ private theorem exists_bounded_monic_relation3 {G : ℕ → ℕ} (hG : Good G) (
     have := alg_of_size_aeval_monomial hR E _ hw (Finsupp.single none N) (-1) (by simp; omega) (by simp)
     convert this using 1
     simp [aeval_monomial]
-  have hFrameCond : E.StructuralData (G (G D)) (mono x z N D) := by
+  have hGraded : E.StructuralData (G (G D)) (mono x z N D) := by
     refine ⟨by have := hc.1; omega, ?_, hmono⟩
     simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_fun]
-    have hPowBound8 : (D + 1) ^ Fintype.card ι ≤ (D + 2) ^ (D + 1) :=
+    have hCardPowLe : (D + 1) ^ Fintype.card ι ≤ (D + 2) ^ (D + 1) :=
       (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) (by omega))
     have : N * (D + 1) ^ Fintype.card ι ≤ (D + 2) ^ (D + 2) := by
       rw [show D + 2 = D + 1 + 1 by rfl, pow_succ']
-      exact Nat.mul_le_mul (by omega) hPowBound8
+      exact Nat.mul_le_mul (by omega) hCardPowLe
     omega
   obtain ⟨a, ha, hsum⟩ := hS E (G (G D)) γ (Fin N × (ι → Fin (D + 1))) c (mono x z N D) (-x ^ N)
-    (graded_family_mono4 (by omega) hc) hFrameCond hneg hmem
+    (graded_family_mono4 (by omega) hc) hGraded hneg hmem
   let a' : Fin N × (ι → Fin (D + 1)) → gen c := fun p => ⟨a p, (ha p).1⟩
   refine ⟨monicRelation a', monic_relation_monic a', ?_, fun k => ⟨?_, fun s => ?_⟩, monic_relation_eval_eq_zero a' z x hsum⟩
   · rw [monic_relation_nat_degree]
     omega
   · refine (monic_relation_coeff_degree_le a' k).trans (hm.trans ?_)
-    have : D * D ≤ G D := le_trans (by nlinarith) (hsq.trans hBoundD)
+    have : D * D ≤ G D := le_trans (by nlinarith) (hsq.trans hPowLeG)
     omega
   · have hcst : ∀ e : ℤ, e.natAbs ≤ 1 → AlgOfSize2 (G (G (G D))) E.y (e : E.K) := fun e he => by
       simpa using alg_of_size_aeval_monomial hR E (g := G (G D)) (fun t : Empty => t.elim) (fun t => t.elim) 0 e
@@ -386,12 +382,12 @@ private theorem exists_bounded_monic_relation3 {G : ℕ → ℕ} (hG : Good G) (
       exact (ha p).2
 
 theorem integral_bound_of_span_and_norm : IntegralBoundOfNormalization := by
-  intro G G' hL hDEq hR hStandard hS hN E g γ ι _ _ c z x hc hz hx hxi
-  obtain ⟨W, hWAux, hWAux3, hValid3, hWEq8⟩ := exists_bounded_monic_relation3 hL.1 hDEq hR hStandard hS hN E g γ ι c z x hc hz hx hxi
+  intro G G' hL hBoundedRel hR hSpan52 hS hN E g γ ι _ _ c z x hc hz hx hxi
+  obtain ⟨W, hMonic105, hDegLe118, hCoeffDeg8, hEvalZero103⟩ := exists_bounded_monic_relation3 hL.1 hBoundedRel hR hSpan52 hS hN E g γ ι c z x hc hz hx hxi
   have hle : G (G (G (G (G (G g))))) ≤ G' g := by
     refine le_trans ?_ (hL.2 g)
-    have auxiliaryBlockCompatibility : id ≤ G := fun b => (Nat.le_succ b).trans (succ_le_growth2 hL.1 b)
-    exact Function.monotone_iterate_of_id_le auxiliaryBlockCompatibility (show 6 ≤ 99 by norm_num) g
-  exact ⟨W, hWAux, hWAux3.trans hle, fun k => ⟨(hValid3 k).1.trans hle, fun a => alg_of_size_mono2 hle ((hValid3 k).2 a)⟩, hWEq8⟩
+    have hIdLe6 : id ≤ G := fun b => (Nat.le_succ b).trans (succ_le_growth2 hL.1 b)
+    exact Function.monotone_iterate_of_id_le hIdLe6 (show 6 ≤ 99 by norm_num) g
+  exact ⟨W, hMonic105, hDegLe118.trans hle, fun k => ⟨(hCoeffDeg8 k).1.trans hle, fun a => alg_of_size_mono2 hle ((hCoeffDeg8 k).2 a)⟩, hEvalZero103⟩
 
 end ArithmeticCore.V.Vojta.Size2

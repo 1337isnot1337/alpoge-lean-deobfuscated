@@ -51,12 +51,12 @@ theorem exists_esymm_polynomial_in_j (I : Ideal A) {ι : Type*} [Fintype ι] {F 
     ∃ P : Polynomial A, P.natDegree ≤ k * b / N ∧ (∀ n, P.coeff n ∈ I ^ k) ∧
       ∀ τ, (Finset.univ.val.map fun i ↦ F i τ).esymm k = Polynomial.aeval (jInvariant τ) P := by
   classical
-  obtain ⟨e, heMem3, hExp⟩ := HasQExpansionWithPole.esymm_coeff_mem_ideal_pow I hc he k
-  refine exists_polynomial_in_j_of_invariant (I ^ k) hN (fun γ τ ↦ ?_) heMem3 hExp
+  obtain ⟨e, heMem, hExp⟩ := HasQExpansionWithPole.esymm_coeff_mem_ideal_pow I hc he k
+  refine exists_polynomial_in_j_of_invariant (I ^ k) hN (fun γ τ ↦ ?_) heMem hExp
   obtain ⟨π, hπ⟩ := hF γ
-  have hRewrite2 : Multiset.map π Finset.univ.val = Finset.univ.val := by
+  have hMapUniv : Multiset.map π Finset.univ.val = Finset.univ.val := by
     simp
   simp only [hπ]
-  rw [show (fun i ↦ F (π i) τ) = (fun i ↦ F i τ) ∘ π from rfl, ← Multiset.map_map, hRewrite2]
+  rw [show (fun i ↦ F (π i) τ) = (fun i ↦ F i τ) ∘ π from rfl, ← Multiset.map_map, hMapUniv]
 
 end ModularForm

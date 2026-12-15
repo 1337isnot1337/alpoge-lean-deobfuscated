@@ -1,0 +1,21 @@
+/- Reading edition
+Derives the Weierstrass division principle from basic convergent power series facts, then
+uses it to obtain the analytic curve selection statement unconditionally.
+-/
+
+import P.AdditionalResults.T.TowerBoundReductionHypotheses
+import P.AdditionalResults.A.AnalyticCurveSelectionLemma
+import P.AdditionalResults.A.AnalyticConsequencesAssembly
+import P.AdditionalResults.W.WeightedNormAndAnalyticityBasics
+import P.AdditionalResults.W.WeightedNormPowerSeriesDivision
+
+set_option autoImplicit false
+namespace GrowthBounds.C
+open ModularFiniteness.B
+
+theorem weierstrass_division_holds : hKDLeW := AnalyticConsequences.weierstrass_division_analytic ConvergentSeriesBasics.norm_seminorm_props ConvergentSeriesBasics.norm_submultiplicative ConvergentSeriesBasics.norm_monotone
+  ConvergentSeriesBasics.eval_homomorphism_props ConvergentSeriesBasics.analytic_iff_convergent ConvergentSeriesBasics.series_unique_one_var WeightedDivision.weierstrass_division
+
+theorem analytic_curve_selection_holds : AnalyticCurveSelection := exists_analytic_curve_selection weierstrass_division_holds
+
+end GrowthBounds.C

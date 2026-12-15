@@ -60,9 +60,9 @@ theorem exists_place_above_with_ramification {L : Type} [Field L] [NumberField L
       ∀ z : F, P.valuation L (algebraMap F L z) = w.valuation F z ^ e ∧
         projectiveVanishingOrder P (algebraMap F L z) = e * projectiveVanishingOrder w z := by
   have hmax : w.asIdeal.IsMaximal := w.isMaximal
-  obtain ⟨Q, hQ2, hQ⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 L) w.asIdeal
+  obtain ⟨Q, hQMax, hQ⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 L) w.asIdeal
   have hQb : Q ≠ ⊥ := Ideal.ne_bot_of_liesOver_of_ne_bot w.ne_bot Q
-  let P : HeightOneSpectrum (𝓞 L) := ⟨Q, hQ2.isPrime, hQb⟩
+  let P : HeightOneSpectrum (𝓞 L) := ⟨Q, hQMax.isPrime, hQb⟩
   have : P.asIdeal.LiesOver w.asIdeal := hQ
   refine ⟨P, w.asIdeal.ramificationIdx' P.asIdeal,
     Nat.pos_of_ne_zero (Ideal.IsDedekindDomain.ramificationIdx'_ne_zero_of_liesOver P.asIdeal
@@ -186,7 +186,7 @@ theorem map_normalized_torsion_product {K K' : Type} [Field K] [Algebra F K] [Fi
     rw [← hW, WeierstrassCurve.map_b₂]; rfl
   have hB4 : (W.baseChange K').b₄ = f (W.baseChange K).b₄ := by
     rw [← hW, WeierstrassCurve.map_b₄]; rfl
-  have hB6_2 : (W.baseChange K').b₆ = f (W.baseChange K).b₆ := by
+  have hB6 : (W.baseChange K').b₆ = f (W.baseChange K).b₆ := by
     rw [← hW, WeierstrassCurve.map_b₆]; rfl
   have hΔ : (W.baseChange K').Δ = f (W.baseChange K).Δ := by
     rw [← hW, WeierstrassCurve.map_Δ]; rfl
@@ -203,7 +203,7 @@ theorem map_normalized_torsion_product {K K' : Type} [Field K] [Algebra F K] [Fi
   congr 2
   refine Finset.prod_congr rfl fun k _ => ?_
   rw [hx k]
-  simp only [importedTwoCubic, hb₂, hB4, hB6_2, map_add, map_mul, map_pow, map_ofNat]
+  simp only [importedTwoCubic, hb₂, hB4, hB6, map_add, map_mul, map_pow, map_ofNat]
 
 theorem jInv_baseChange3 {K : Type} [Field K] [Algebra F K] :
     jInv2 (W.baseChange K) = algebraMap F K (jInv2 W) := by
@@ -222,12 +222,11 @@ theorem with_split_torsion_products {F : Type} [Field F] [NumberField F] (W : We
     (k : ∀ (L : Type) [Field L] [NumberField L] [Algebra F L] (r : Fin 2 → L), (∀ i, r i ≠ 0) →
       algebraMap F L x = r 0 + r 1 → algebraMap F L y = r 0 * r 1 →
       (∀ (P : HeightOneSpectrum (𝓞 L)) (i : Fin 2),
-        (0 ≤ projectiveVanishingOrder P (algebraMap F L (jInv2 W)) → projectiveVanishingOrder P (r i) ≤ 12 *
-            (p - 1) * projectiveVanishingOrder P (6 : L)) ∧
+        (0 ≤ projectiveVanishingOrder P (algebraMap F L (jInv2 W)) → projectiveVanishingOrder P (r i) ≤ 12 * (p - 1) * projectiveVanishingOrder P (6 : L)) ∧
         (projectiveVanishingOrder P (algebraMap F L (jInv2 W)) < 0 →
           projectiveVanishingOrder P (r i) ≤ (p - 1) * projectiveVanishingOrder P (algebraMap F L (jInv2 W)) ∨
           p * projectiveVanishingOrder P (r i) = -(p - 1) * projectiveVanishingOrder P (algebraMap F L (jInv2 W)))) → goal) : goal := by
-  have hNonzero : ∀ i, T i ≠ 0 := fun i h => by
+  have hTNeZero : ∀ i, T i ≠ 0 := fun i h => by
     have h1 := hT i
     rw [h, addOrderOf_zero] at h1
     exact hp.one_lt.ne h1
@@ -236,7 +235,7 @@ theorem with_split_torsion_products {F : Type} [Field F] [NumberField F] (W : We
       T i = WeierstrassCurve.Affine.Point.some a b h := by
     intro i
     cases hTi : T i with
-    | zero => exact absurd hTi (hNonzero i)
+    | zero => exact absurd hTi (hTNeZero i)
     | some a b h => exact ⟨a, b, h, rfl⟩
   choose a b hns hTi using hc
   let S : Set (AlgebraicClosure F) := Set.range a ∪ Set.range b
@@ -247,28 +246,28 @@ theorem with_split_torsion_products {F : Type} [Field F] [NumberField F] (W : We
   let f : E →ₐ[F] AlgebraicClosure F := E.val
   have ha : ∀ i, a i ∈ E := fun i => IntermediateField.subset_adjoin F S (Or.inl ⟨i, rfl⟩)
   have hb : ∀ i, b i ∈ E := fun i => IntermediateField.subset_adjoin F S (Or.inr ⟨i, rfl⟩)
-  have hNonsingular2 : ∀ i, (W.baseChange E).toAffine.Nonsingular ⟨a i, ha i⟩ ⟨b i, hb i⟩ := fun i =>
+  have hNonsingular : ∀ i, (W.baseChange E).toAffine.Nonsingular ⟨a i, ha i⟩ ⟨b i, hb i⟩ := fun i =>
     (WeierstrassCurve.Affine.baseChange_nonsingular (W := W) (f := f) f.injective
       ⟨a i, ha i⟩ ⟨b i, hb i⟩).mp (hns i)
   let T' : Fin 2 → (W.baseChange E).toAffine.Point := fun i =>
-    WeierstrassCurve.Affine.Point.some _ _ (hNonsingular2 i)
-  have hMapEq12 : ∀ i, WeierstrassCurve.Affine.Point.map (W' := W) f (T' i) = T i := by
+    WeierstrassCurve.Affine.Point.some _ _ (hNonsingular i)
+  have hMapLift : ∀ i, WeierstrassCurve.Affine.Point.map (W' := W) f (T' i) = T i := by
     intro i
     rw [hTi i]
     rfl
-  have hValEq : ∀ i, addOrderOf (T' i) = p := by
+  have hOrderLift : ∀ i, addOrderOf (T' i) = p := by
     intro i
-    rw [← hT i, ← hMapEq12 i, addOrderOf_injective _ (WeierstrassCurve.Affine.Point.map_injective f)]
-  have hDelta20 : (W.baseChange E).Δ ≠ 0 := by
+    rw [← hT i, ← hMapLift i, addOrderOf_injective _ (WeierstrassCurve.Affine.Point.map_injective f)]
+  have hDiscNeZero : (W.baseChange E).Δ ≠ 0 := by
     rw [discriminant_base_change]
     exact (map_ne_zero _).mpr hΔ
   let r : Fin 2 → E := fun i => normalizedTorsionProduct (W.baseChange E) p (T' i)
   have hr : ∀ i, f (r i) = normalizedTorsionProduct _ p (T i) := by
     intro i
-    rw [← hMapEq12 i]
+    rw [← hMapLift i]
     exact map_normalized_torsion_product W f p (T' i)
-  have hLocalMax := fun i => hloc E (W.baseChange E) p (T' i) hDelta20 hp h3 (by convert hValEq i)
-  refine k E r (fun i => (hLocalMax i).1) ?_ ?_ ?_
+  have hLocalT := fun i => hloc E (W.baseChange E) p (T' i) hDiscNeZero hp h3 (by convert hOrderLift i)
+  refine k E r (fun i => (hLocalT i).1) ?_ ?_ ?_
   · apply f.injective
     change f _ = f _
     rw [f.commutes, hxy.1, map_add, hr, hr]
@@ -276,7 +275,7 @@ theorem with_split_torsion_products {F : Type} [Field F] [NumberField F] (W : We
     change f _ = f _
     rw [f.commutes, hxy.2, map_mul, hr, hr]
   · intro P i
-    have h := (hLocalMax i).2 P
+    have h := (hLocalT i).2 P
     rw [jInv_baseChange3] at h
     exact h
 

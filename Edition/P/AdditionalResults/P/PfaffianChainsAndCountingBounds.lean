@@ -27,11 +27,11 @@ def W (L : List (hasGraphSizeBound ι)) : Submodule ℝ (hasGraphSizeBound ι) :
 
 def posDef_succ_smul_sub_of_form_le (j : ι) (f : hasGraphSizeBound ι) : hasGraphSizeBound ι := fun x => fderiv ℝ f x (Pi.single j 1)
 
-def ImportedChain (α : ℕ) : List (hasGraphSizeBound ι) → Prop
+def IsPfaffianChain (α : ℕ) : List (hasGraphSizeBound ι) → Prop
   | [] => True
-  | φ :: L => ImportedChain α L ∧ (∀ k : ℕ, ContDiff ℝ k φ) ∧ ∀ j, posDef_succ_smul_sub_of_form_le j φ ∈ W (φ :: L) ^ α
+  | φ :: L => IsPfaffianChain α L ∧ (∀ k : ℕ, ContDiff ℝ k φ) ∧ ∀ j, posDef_succ_smul_sub_of_form_le j φ ∈ W (φ :: L) ^ α
 
-def IsBoundedPfaffianChain (S : ℕ) (L : List (hasGraphSizeBound ι)) : Prop := 16 ≤ S ∧ Fintype.card ι + L.length ≤ S ∧ ImportedChain S L
+def IsBoundedPfaffianChain (S : ℕ) (L : List (hasGraphSizeBound ι)) : Prop := 16 ≤ S ∧ Fintype.card ι + L.length ≤ S ∧ IsPfaffianChain S L
 
 def weightedSimplex (H : ι → hasGraphSizeBound ι) (p : ι → ℝ) : Prop := ∀ ξ : ι → ℝ, (∀ i, fderiv ℝ (H i) p ξ = 0) → ξ = 0
 

@@ -55,15 +55,15 @@ private lemma abs_coeff_X_le_one2 (i : ℕ) : |(X : ℤ[X]).coeff i| ≤ ((1 : �
   split_ifs <;> simp
 
 theorem squarefree_count_of_power_free_count : SquarefreeCountFromPowerFreeCount := by
-  intro hLatticeNorm hVal2 K hK a b N L hN hLow4 hHigh
+  intro hLatticeNorm signBit K hK a b N L hN hTorusLow hHigh
   have hsep : ((X : ℤ[X]).map (Int.castRingHom ℚ)).Separable := by
     rw [Polynomial.map_X]
     exact separable_X
   have hN' : powerFreeIntervalThreshold K (X : ℤ[X]).natDegree 1 2 a b ≤ N := by
     rw [natDegree_X]
     exact hN
-  have h := hLatticeNorm K hK X hsep 1 abs_coeff_X_le_one2 2 le_rfl a b N L hN' hLow4 hHigh
-  rw [power_free_count_X_two_eq_squarefree, show powerFreeDensity2 X 2 = 6 / π ^ 2 from hVal2] at h
+  have h := hLatticeNorm K hK X hsep 1 abs_coeff_X_le_one2 2 le_rfl a b N L hN' hTorusLow hHigh
+  rw [power_free_count_X_two_eq_squarefree, show powerFreeDensity2 X 2 = 6 / π ^ 2 from signBit] at h
   convert h using 5
 
 end ArithmeticResults.PolynomialSieveBounds

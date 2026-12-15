@@ -29,8 +29,7 @@ private theorem map_const3 (f : K →ₐ[S.E] L) (c : S.G.RationalPoint2 S.E) :
 private theorem map_id2 (P : S.G.RationalPoint2 K) : S.G.map S.homogeneous ((AlgHom.id S.E K).restrictScalars S.k) P = P :=
   RationalPoint2.Has2.ext (S.G.map_has_coords S.homogeneous _ (RationalPoint2.has_rep P)) (RationalPoint2.has_rep P)
 
-theorem specialisations_add_const (P : S.G.RationalPoint2 K) (b : S.G.RationalPoint2 S.E) : S.specialisations (P +
-    S.const K b) = b +ᵥ S.specialisations P := by
+theorem specialisations_add_const (P : S.G.RationalPoint2 K) (b : S.G.RationalPoint2 S.E) : S.specialisations (P + S.const K b) = b +ᵥ S.specialisations P := by
   ext p
   rw [Set.mem_vadd_set_iff_neg_vadd_mem, vadd_eq_add]
   constructor
@@ -61,19 +60,19 @@ private theorem adjoin_sub_const_coords_le {Q : S.G.RationalPoint2 K} {x ξ : Fi
   obtain ⟨j, l, hjl⟩ := S.G.complete K Q (S.const K c) _ _ hx hc
   let w := fun m => aeval (Sum.elim x fun l => (IsScalarTower.toAlgHom S.k S.E K) (c.1.rep l)) (S.G.law j m)
   have hw : (Q - S.const K c).Has2 w := S.G.sound K Q (S.const K c) _ _ hx hc j l hjl
-  have hStruct : ∀ m, w m ∈ F := fun m => aeval_mem_intermediate_field S F _ (by
+  have hwMem : ∀ m, w m ∈ F := fun m => aeval_mem_intermediate_field S F _ (by
     rintro (s | s)
     · exact IntermediateField.subset_adjoin _ _ ⟨s, rfl⟩
     · simpa using F.algebraMap_mem (c.1.rep s)) _
-  obtain ⟨u, -, hAdmissibleWidth⟩ := hw.exists_finite_approx_smul hξ
+  obtain ⟨u, -, huInv⟩ := hw.exists_finite_approx_smul hξ
   have hu : u = (w b)⁻¹ := by
-    have := congrFun hAdmissibleWidth b
+    have := congrFun huInv b
     simp only [hb, Pi.smul_apply, smul_eq_mul] at this
     exact eq_inv_of_mul_eq_one_left this.symm
   rw [IntermediateField.adjoin_le_iff]
   rintro _ ⟨m, rfl⟩
-  rw [hAdmissibleWidth, Pi.smul_apply, smul_eq_mul, hu]
-  exact mul_mem (inv_mem (hStruct b)) (hStruct m)
+  rw [huInv, Pi.smul_apply, smul_eq_mul, hu]
+  exact mul_mem (inv_mem (hwMem b)) (hwMem m)
 
 theorem mem_stabilizer_iff2 (P : S.G.RationalPoint2 K) (b : S.G.RationalPoint2 S.E) :
     b ∈ S.specialisationStabilizer P ↔ ∀ p ∈ S.specialisations P, p + b ∈ S.specialisations P := by
@@ -90,13 +89,13 @@ theorem mem_stabilizer_iff2 (P : S.G.RationalPoint2 K) (b : S.G.RationalPoint2 S
       exact h p hp
     have h1 : P.Specialises2 S.E (P + S.const K b) := by
       rw [← SpecialisationLemmas.locus_vanishing_iff_specialises]
-      intro q e hq hEvalZero
+      intro q e hq hEval
       refine (SpecialisationLemmas.locus_vanishing_iff_specialises S (P + S.const K b) (P + S.const K b)).2 (fun q e hq h0 => h0) q e hq
-        fun p hp => hEvalZero p (hsub ?_)
+        fun p hp => hEval p (hsub ?_)
       rwa [← specialisations_add_const]
-    obtain ⟨prodB, ξ, x, hHas, hpx, hNormalizedChart, hxc, -⟩ := h1.local_model_log_estimate S.homogeneous
-    have hle := adjoin_sub_const_coords_le S hpx b (by rw [add_sub_cancel_right]; exact hHas) hNormalizedChart.2.1
-    have h2 : (P + S.const K b).Specialises2 S.E P := h1.reverse_of_trdeg_le hHas hpx hNormalizedChart.2.1 hxc.2.1
+    obtain ⟨hModel, ξ, x, hxSpec, hpx, hLogEst, hxc, -⟩ := h1.local_model_log_estimate S.homogeneous
+    have hle := adjoin_sub_const_coords_le S hpx b (by rw [add_sub_cancel_right]; exact hxSpec) hLogEst.2.1
+    have h2 : (P + S.const K b).Specialises2 S.E P := h1.reverse_of_trdeg_le hxSpec hpx hLogEst.2.1 hxc.2.1
       (trdeg_le_of_injective (IntermediateField.inclusion hle) (IntermediateField.inclusion_injective hle))
     refine Set.Subset.antisymm hsub fun p hp => ?_
     rw [← specialisations_add_const]
@@ -105,8 +104,7 @@ theorem mem_stabilizer_iff2 (P : S.G.RationalPoint2 K) (b : S.G.RationalPoint2 S
 theorem Generates2.exists_stabilizer_galois_action {P : S.G.RationalPoint2 K} (h : S.Generates2 P) :
     ∃ τ : Multiplicative (S.specialisationStabilizer P) →* (K ≃ₐ[S.E] K), ∀ b : S.specialisationStabilizer P,
       S.G.map S.homogeneous ((τ (.ofAdd b) : K →ₐ[S.E] K).restrictScalars S.k) P = P + S.const K b := by
-  have homogeneous_eq_span_variable_pow : ∀ b : S.specialisationStabilizer P, P.Specialises2 S.E (P + S.const K b) ∧
-      (P + S.const K b).Specialises2 S.E P := by
+  have hCompat : ∀ b : S.specialisationStabilizer P, P.Specialises2 S.E (P + S.const K b) ∧ (P + S.const K b).Specialises2 S.E P := by
     intro b
     have hl : S.specialisations (P + S.const K b) = S.specialisations P := by
       rw [specialisations_add_const]
@@ -116,20 +114,19 @@ theorem Generates2.exists_stabilizer_galois_action {P : S.G.RationalPoint2 K} (h
       exact fun q e hq h0 => h0
     · rw [← SpecialisationLemmas.locus_vanishing_iff_specialises, hl, SpecialisationLemmas.locus_vanishing_iff_specialises]
       exact fun q e hq h0 => h0
-  choose F hF using fun b => SpecialisationLemmas.Generates2.exists_algHom_of_mutual_specialisation S h
-      (homogeneous_eq_span_variable_pow b).1 (homogeneous_eq_span_variable_pow b).2
+  choose F hF using fun b => SpecialisationLemmas.Generates2.exists_algHom_of_mutual_specialisation S h (hCompat b).1 (hCompat b).2
   have hcomp : ∀ b c, (F b).comp (F c) = F (b + c) := fun b c => SpecialisationLemmas.Generates2.algHom_ext_of_map_eq S h (by
     have e : ((F b).comp (F c)).restrictScalars S.k = ((F b).restrictScalars S.k).comp ((F c).restrictScalars S.k) :=
       rfl
     rw [e, ← S.G.map_map2, hF c, map_add, hF b, map_const3, hF (b + c), AddSubgroup.coe_add, map_add, add_assoc])
-  have hZeroTerm : F 0 = AlgHom.id S.E K := SpecialisationLemmas.Generates2.algHom_ext_of_map_eq S h (by
+  have hF0Id : F 0 = AlgHom.id S.E K := SpecialisationLemmas.Generates2.algHom_ext_of_map_eq S h (by
     rw [hF 0, map_id2, AddSubgroup.coe_zero, map_zero, add_zero])
   let e : S.specialisationStabilizer P → (K ≃ₐ[S.E] K) := fun b => AlgEquiv.ofAlgHom (F b) (F (-b))
-    (by rw [hcomp, add_neg_cancel, hZeroTerm]) (by rw [hcomp, neg_add_cancel, hZeroTerm])
+    (by rw [hcomp, add_neg_cancel, hF0Id]) (by rw [hcomp, neg_add_cancel, hF0Id])
   refine ⟨{ toFun := fun b => e b.toAdd, map_one' := ?_, map_mul' := ?_ }, fun b => hF b⟩
   · ext x
     show F 0 x = x
-    rw [hZeroTerm]
+    rw [hF0Id]
     rfl
   · intro b c
     ext x

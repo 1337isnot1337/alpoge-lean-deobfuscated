@@ -16,8 +16,8 @@ open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V Arith
 
 theorem log_form_counting_of_lang_vojta (hF : LogFormBoundedPresentation) (G : ℕ → ℕ) (h : ImportedLangVojtaWith G) :
     LogFormHeightCountingBound := by
-  intro P m f _ hlog hind
-  obtain ⟨g, T, hb, hfr⟩ := hF P m 0 (P.n + 1) f hlog
+  intro P m f _ hfAdmissible hind
+  obtain ⟨g, T, hb, hfr⟩ := hF P m 0 (P.n + 1) f hfAdmissible
   obtain ⟨U, _, hU⟩ := exists_model_avoiding_exceptional P f T hb.1.2.1 (G g) (q := 1) one_ne_zero
   refine ⟨U, (G g : ℝ), fun d => ⟨(G (g + d) : ℝ), ?_⟩⟩
   intro F _ _ hd φ

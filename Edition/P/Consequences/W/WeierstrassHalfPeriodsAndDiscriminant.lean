@@ -18,18 +18,18 @@ private lemma cubic_factorization_of_distinct_roots {g₂ g₃ e₁ e₂ e₃ : 
     (h₁₂ : e₁ ≠ e₂) (h₁₃ : e₁ ≠ e₃) (h₂₃ : e₂ ≠ e₃) :
     g₂ ^ 3 - 27 * g₃ ^ 2 ≠ 0 ∧
       ∀ x : ℂ, 4 * x ^ 3 - g₂ * x - g₃ = 4 * ((x - e₁) * (x - e₂) * (x - e₃)) := by
-  have heOneTwo : 4 * (e₁ ^ 2 + e₁ * e₂ + e₂ ^ 2) - g₂ = 0 := by
+  have hE1E2 : 4 * (e₁ ^ 2 + e₁ * e₂ + e₂ ^ 2) - g₂ = 0 := by
     have : (e₁ - e₂) * (4 * (e₁ ^ 2 + e₁ * e₂ + e₂ ^ 2) - g₂) = 0 := by linear_combination h₁ - h₂
     exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr h₁₂)
-  have heOneThree : 4 * (e₁ ^ 2 + e₁ * e₃ + e₃ ^ 2) - g₂ = 0 := by
+  have hE1E3 : 4 * (e₁ ^ 2 + e₁ * e₃ + e₃ ^ 2) - g₂ = 0 := by
     have : (e₁ - e₃) * (4 * (e₁ ^ 2 + e₁ * e₃ + e₃ ^ 2) - g₂) = 0 := by linear_combination h₁ - h₃
     exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr h₁₃)
-  have heThreeEq : e₃ = -e₁ - e₂ := by
-    have : (e₂ - e₃) * (e₁ + e₂ + e₃) = 0 := by linear_combination (heOneTwo - heOneThree) / 4
+  have hRootSum : e₃ = -e₁ - e₂ := by
+    have : (e₂ - e₃) * (e₁ + e₂ + e₃) = 0 := by linear_combination (hE1E2 - hE1E3) / 4
     linear_combination (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr h₂₃)
-  have hg₂ : g₂ = 4 * (e₁ ^ 2 + e₁ * e₂ + e₂ ^ 2) := by linear_combination -heOneTwo
-  have hg₃ : g₃ = -4 * e₁ * e₂ * (e₁ + e₂) := by linear_combination e₁ * heOneTwo - h₁
-  subst heThreeEq hg₂ hg₃
+  have hg₂ : g₂ = 4 * (e₁ ^ 2 + e₁ * e₂ + e₂ ^ 2) := by linear_combination -hE1E2
+  have hg₃ : g₃ = -4 * e₁ * e₂ * (e₁ + e₂) := by linear_combination e₁ * hE1E2 - h₁
+  subst hRootSum hg₂ hg₃
   refine ⟨?_, fun x ↦ by ring⟩
   have h₁₃' : 2 * e₁ + e₂ ≠ 0 := fun h ↦ h₁₃ (by linear_combination h)
   have h₂₃' : e₁ + 2 * e₂ ≠ 0 := fun h ↦ h₂₃ (by linear_combination h)
@@ -90,11 +90,11 @@ theorem discriminant_and_zeros_of_wp_fibers : FibresToDiscriminantAndZeros := by
   have hbc := weierstrassP_ne_of_not_mem hF hb hc
     (nonintegral_period_sum_not_mem L (-1 / 2) 0 (by norm_num) (by push_cast; ring))
     (nonintegral_period_sum_not_mem L (1 / 2) 1 (by norm_num) (by push_cast; ring))
-  obtain ⟨hdisc, hFactorAux3⟩ := cubic_factorization_of_distinct_roots (weierstrass_cubic_eq_zero_of_two_torsion L ha ha₂)
+  obtain ⟨hdisc, hDistinct⟩ := cubic_factorization_of_distinct_roots (weierstrass_cubic_eq_zero_of_two_torsion L ha ha₂)
     (weierstrass_cubic_eq_zero_of_two_torsion L hb hb₂) (weierstrass_cubic_eq_zero_of_two_torsion L hc hc₂) hab hac hbc
   refine ⟨hdisc, fun z hz ↦ ⟨fun hz₀ ↦ ?_, wp_deriv_zero_of_double_mem L⟩⟩
   have hP := L.derivWeierstrassP_sq z hz
-  rw [hz₀, hFactorAux3, sq, zero_mul, eq_comm] at hP
+  rw [hz₀, hDistinct, sq, zero_mul, eq_comm] at hP
   rcases mul_eq_zero.mp hP with h | h
   · norm_num at h
   rcases mul_eq_zero.mp h with h | h

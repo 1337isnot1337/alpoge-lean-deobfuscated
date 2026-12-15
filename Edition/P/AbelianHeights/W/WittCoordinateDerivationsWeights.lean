@@ -194,8 +194,8 @@ theorem wittDerivation_embedding (l : ι) (f : MvPolynomial ι ℤ) :
   have h : pderiv (wittOneIndex l)
       (rename wittZeroIndex (map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) f)) = 0 := by
     apply pderiv_eq_zero_of_notMem_vars
-    intro hWitness
-    obtain ⟨m, _, hm⟩ := Finset.mem_image.1 (vars_rename _ _ hWitness)
+    intro hMemVars
+    obtain ⟨m, _, hm⟩ := Finset.mem_image.1 (vars_rename _ _ hMemVars)
     have := congrArg (fun v : CoordIndex (fun _ : ι => 2) => v.1.2) hm
     simp [wittZeroIndex, wittOneIndex] at this
   rw [h, mul_zero, sub_zero]
@@ -250,7 +250,7 @@ theorem embedding_mem_weightAtMost {ω : ι → ℝ} (hω : ∀ l, 0 ≤ ω l �
   intro a ha
   rw [support_rename_of_injective zero_coord_injective] at ha
   obtain ⟨m, hm, rfl⟩ := Finset.mem_image.1 ha
-  have hDegree := le_totalDegree (support_map_subset _ _ hm)
+  have hDegLe := le_totalDegree (support_map_subset _ _ hm)
   rw [indexWeight, Finsupp.weight_apply, Finsupp.sum_mapDomain_index (by simp) (by intros; simp [add_smul])]
   calc (m.sum fun l c => c • (ω (wittZeroIndex l).1.1 * coordWeight p (wittZeroIndex l)))
       ≤ m.sum fun _ c => (c : ℝ) / p := by
@@ -267,7 +267,7 @@ theorem embedding_mem_weightAtMost {ω : ι → ℝ} (hω : ∀ l, 0 ≤ ω l �
         unfold Finsupp.sum
         rw [Nat.cast_sum, Finset.sum_div]
     _ ≤ f.totalDegree / p := by
-        exact div_le_div_of_nonneg_right (by exact_mod_cast hDegree) hp.le
+        exact div_le_div_of_nonneg_right (by exact_mod_cast hDegLe) hp.le
 
 omit [DecidableEq ι] in
 theorem weight_at_most_mono28 {ω : ι → ℝ} {γ γ' : ℝ} (h : γ ≤ γ')
@@ -330,8 +330,8 @@ theorem wittDerivation_mem_weightAtMost {ω : ι → ℝ} (hω : ∀ l, 0 ≤ ω
     refine weight_at_most_mono28 p ?_ h
     rw [coord_weight_zero_coord, coordWeight_first, Nat.cast_sub (Fact.out : p.Prime).one_le, Nat.cast_one]
     have h0 : ω (wittZeroIndex l).1.1 = ω l := rfl
-    have hAtZero : ω (wittOneIndex l).1.1 = ω l := rfl
-    rw [h0, hAtZero]
+    have hOmegaEq : ω (wittOneIndex l).1.1 = ω l := rfl
+    rw [h0, hOmegaEq]
     have e : ((p : ℝ) - 1) * (ω l * (1 / p)) = ω l - ω l / p := by
       field_simp
     have : 0 ≤ ω l / p := div_nonneg (hω l) hp.le

@@ -23,23 +23,23 @@ theorem adjugate_eq_signed_perm_mul_vec (M : Matrix ι ι K) (i j : ι) : M.adju
 theorem exists_normalized_annihilator_matrix (r : α → ι → K) : ∃ G : Matrix ι ι K, (∀ i a, G i ⬝ᵥ r a = 0) ∧ (∀ p, (∀ a, p ⬝ᵥ r a = 0) → p = ∑ i, p i • G i) ∧ (∀ i j, G j = 0 ∨ G i j = 0 ∨ G i j = 1) ∧
     ∀ i, G i = 0 ∨ G i i = 1 ∧ ∃ c ≠ (0 : K), ∃ M : Matrix ι ι K, (∀ l, M l ∈ Set.range r ∨ ∀ j, M l j = 0 ∨ M l j = 1) ∧
       G i = c • (of fun j (σ : Perm ι) => if σ i = j then ((Perm.sign σ : ℤ) : K) else 0) *ᵥ fun σ => ∏ l, M l (σ l) := by
-  obtain ⟨J, ⟨M, d, m1, rho_inv_mul_rho⟩, hMax2⟩ := Set.exists_max_image {J : Finset ι | ∃ M : Matrix ι ι K, M.det ≠ 0 ∧ (∀ i ∈ J, M i ∈ Set.range r) ∧ ∀ i ∉ J, M i = Pi.single i 1}
+  obtain ⟨J, ⟨M, d, m1, hMRange⟩, hMax⟩ := Set.exists_max_image {J : Finset ι | ∃ M : Matrix ι ι K, M.det ≠ 0 ∧ (∀ i ∈ J, M i ∈ Set.range r) ∧ ∀ i ∉ J, M i = Pi.single i 1}
     Finset.card (Set.toFinite _) ⟨∅, 1, by simp, by simp, fun i _ => funext fun j => by simp [one_apply, Pi.single_apply, eq_comm]⟩
   have e : ∀ i, ∀ j ∉ J, M.det⁻¹ * M.adjugate j i = if j = i then 1 else 0 := fun i j h => by
     have := congrFun (congrFun (mul_adjugate M) j) i
-    rw [mul_apply', rho_inv_mul_rho j h, single_one_dotProduct] at this
+    rw [mul_apply', hMRange j h, single_one_dotProduct] at this
     rw [this, Matrix.smul_apply, smul_eq_mul, inv_mul_cancel_left₀ d, one_apply]
   refine ⟨fun i => if i ∈ J then 0 else M.det⁻¹ • fun j => M.adjugate j i, fun i a => ?_, fun p h => ?_, fun i j => ?_, fun i => ?_⟩
   · by_cases c : i ∈ J
     · simp [c]
     have : (M.updateRow i (r a)).det = 0 := by
       by_contra n
-      have := hMax2 (insert i J) ⟨_, n, fun l m => by
+      have := hMax (insert i J) ⟨_, n, fun l m => by
         by_cases k : l = i
         · rw [k, updateRow_self]; exact ⟨a, rfl⟩
         · rw [updateRow_ne k]; exact m1 l ((Finset.mem_insert.1 m).resolve_left k), fun l m => by
         rw [Finset.mem_insert, not_or] at m
-        rw [updateRow_ne m.1, rho_inv_mul_rho l m.2]⟩
+        rw [updateRow_ne m.1, hMRange l m.2]⟩
       rw [Finset.card_insert_of_notMem c] at this
       omega
     rw [← cramer_transpose_apply, cramer_eq_adjugate_mulVec, ← adjugate_transpose] at this
@@ -53,7 +53,7 @@ theorem exists_normalized_annihilator_matrix (r : α → ι → K) : ∃ G : Mat
     by_cases c : i ∈ J
     · obtain ⟨a, k⟩ := m1 i c
       simp [c, ← k, dotProduct_comm (r a), h a]
-    · simp only [c, ite_false, rho_inv_mul_rho i c, single_one_dotProduct, Pi.smul_apply, smul_eq_mul]
+    · simp only [c, ite_false, hMRange i c, single_one_dotProduct, Pi.smul_apply, smul_eq_mul]
       ring
   · by_cases c : j ∈ J
     · simp [c]
@@ -68,7 +68,7 @@ theorem exists_normalized_annihilator_matrix (r : α → ι → K) : ∃ G : Mat
     by_cases k : l = i
     · simp [k]
     rw [updateRow_ne k]
-    exact (em (l ∈ J)).imp (m1 l) fun n j => by by_cases u : j = l <;> simp [rho_inv_mul_rho l n, u]
+    exact (em (l ∈ J)).imp (m1 l) fun n j => by by_cases u : j = l <;> simp [hMRange l n, u]
 
 omit [DecidableEq ι] in
 theorem annihilator_row_fixed_by_aut {k : Type} [Field k] [Algebra k K] {r : α → ι → K} (h : ∀ (s : K ≃ₐ[k] K) a, ∃ a', ∃ c : K, c ≠ 0 ∧ s ∘ r a = c • r a') {G : Matrix ι ι K}

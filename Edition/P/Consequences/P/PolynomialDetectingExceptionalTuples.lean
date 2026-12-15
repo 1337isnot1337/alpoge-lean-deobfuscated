@@ -88,13 +88,13 @@ theorem polynomial_count_mul_le_iterate {G : ℕ → ℕ} (hG : Good G) (e n : �
     exact Nat.mul_le_mul ((Nat.pow_le_pow_left h2 _).trans (Nat.pow_le_pow_right (by positivity) h4)) h5
   have h1 : (b + 2) ^ (b + 2) ≤ G b := hG.2 b
   have h2 : 2 ^ (b + 2) ≤ (b + 2) ^ (b + 2) := Nat.pow_le_pow_left (by omega) _
-  have h6 : G (G b) < G (G (G b)) :=
+  have hGGLt : G (G b) < G (G (G b)) :=
     (Nat.lt_of_lt_of_le (by omega) (Nat.le_self_pow (by omega) _)).trans_le (hG.2 (G (G b)))
   calc (2 ^ (e + 1) + 1) ^ (e + 1) ^ n * e ≤ (2 ^ (b + 2)) ^ ((b + 2) ^ (b + 2) + 1) := key
     _ ≤ (G b + 2) ^ ((b + 2) ^ (b + 2) + 1) := Nat.pow_le_pow_left (by omega) _
     _ ≤ (G b + 2) ^ (G b + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     _ ≤ G (G b) := hG.2 _
-    _ ≤ G^[3] b := h6.le
+    _ ≤ G^[3] b := hGGLt.le
 
 end ExceptionalPolynomialBox
 
@@ -106,17 +106,17 @@ theorem exists_exceptional_test_polynomial {G : ℕ → ℕ} (hG : Good G) (e : 
   classical
   set S := (polynomialBox σ e).filter fun H => H ≠ 0 ∧ Bounded2 e H
   refine ⟨∏ H ∈ S, H, ?_, ?_, ?_⟩
-  · have hProdBound : Bounded2 (S.card * e) (∏ H ∈ S, H) :=
+  · have hProdBounded : Bounded2 (S.card * e) (∏ H ∈ S, H) :=
       ((polynomial_bound_properties2 σ (MvPolynomial σ ℤ) e e 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1 S id
         fun H hH => (Finset.mem_filter.1 hH).2.2).2
-    refine bounded_mono23 hProdBound ?_
+    refine bounded_mono23 hProdBounded ?_
     calc S.card * e ≤ (2 ^ (e + 1) + 1) ^ (e + 1) ^ Fintype.card σ * e :=
           Nat.mul_le_mul_right _ ((Finset.card_filter_le _ _).trans polynomial_box_card_le)
       _ ≤ G^[3] (e + Fintype.card σ) := polynomial_count_mul_le_iterate hG e _
-  · intro F _ t hQ ⟨H, hHNonneg, hErrorBound, hHeightBound2⟩
+  · intro F _ t hQ ⟨H, hHNonneg, hErrorBound, hHeightBound⟩
     have hmem : H ∈ S := Finset.mem_filter.2 ⟨mem_polynomial_box_of_bounded hErrorBound, hHNonneg, hErrorBound⟩
     have hdvd := map_dvd (aeval t) (Finset.dvd_prod_of_mem (fun H : MvPolynomial σ ℤ => H) hmem)
-    rw [hHeightBound2, zero_dvd_iff] at hdvd
+    rw [hHeightBound, zero_dvd_iff] at hdvd
     exact hQ hdvd
   · intro K _ _ t ht
     rw [map_prod]

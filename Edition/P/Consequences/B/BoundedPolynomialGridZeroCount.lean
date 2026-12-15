@@ -35,10 +35,10 @@ private theorem finite_bounded_polynomials (e m : ℕ) : {H : MvPolynomial (Fin 
   let g : {H : MvPolynomial (Fin m) ℤ // Bounded2 e H} → (M → Set.Icc (-(2 ^ e : ℤ)) (2 ^ e)) :=
     fun H s => ⟨H.1.coeff s, hcoeff H.1 H.2 s⟩
   have hg : Function.Injective g := by
-    rintro ⟨H, hH⟩ ⟨H', hOneLeH3⟩ hMulInv8
+    rintro ⟨H, hH⟩ ⟨H', hOneLeH3⟩ hEq
     refine Subtype.ext (MvPolynomial.ext _ _ fun s => ?_)
     by_cases hs : s ∈ M
-    · exact congrArg Subtype.val (congrFun hMulInv8 ⟨s, hs⟩)
+    · exact congrArg Subtype.val (congrFun hEq ⟨s, hs⟩)
     · rw [notMem_support_iff.mp fun h => hs (hsupp H hH s h),
         notMem_support_iff.mp fun h => hs (hsupp H' hOneLeH3 s h)]
   exact Set.finite_coe_iff.mp (Finite.of_injective g hg)
@@ -52,7 +52,7 @@ private theorem grid_zero_count_mul_le {K : Type} [Field K] [CharZero K] {m e : 
   have hp0 : p ≠ 0 := by
     rw [hp, Ne, ← map_zero (map (Int.castRingHom K)), (map_injective _ hinj).eq_iff]
     exact hH
-  have hdeg : ∀ i, degreeOf i p ≤ e := by
+  have hDegOf : ∀ i, degreeOf i p ≤ e := by
     intro i
     have : degreeOf i p < e + 1 := by
       rw [degreeOf_lt_iff (Nat.succ_pos e)]
@@ -60,23 +60,23 @@ private theorem grid_zero_count_mul_le {K : Type} [Field K] [CharZero K] {m e : 
       rw [hp, support_map_of_injective _ hinj] at hs
       exact Nat.lt_succ_of_le ((monomial_le_degreeOf i hs).trans ((degreeOf_le_totalDegree H i).trans he))
     omega
-  have hRealization : ∀ u : Fin m → K, aeval u H = eval u p := fun u => by
+  have hAevalEval : ∀ u : Fin m → K, aeval u H = eval u p := fun u => by
     rw [hp, eval_map, aeval_def, algebraMap_int_eq]
-  have hFilter3 : ((Fintype.piFinset U).filter fun u => aeval u H = 0) =
+  have hFilterEq : ((Fintype.piFinset U).filter fun u => aeval u H = 0) =
       (Fintype.piFinset fun i => U i).filter fun u => eval u p = 0 := by
-    simp only [hRealization]
-  have hAtomCount2 := schwartz_zippel_sum_degreeOf hp0 U
-  rw [← hFilter3] at hAtomCount2
+    simp only [hAevalEval]
+  have hSchwartz := schwartz_zippel_sum_degreeOf hp0 U
+  rw [← hFilterEq] at hSchwartz
   have hpos : (0 : NNRat) < ∏ i, (#(U i) : NNRat) :=
     Finset.prod_pos fun i _ => by exact_mod_cast (hR.trans (hU i))
-  have hPos2 : (0 : NNRat) < R := by exact_mod_cast hR
+  have hRPos : (0 : NNRat) < R := by exact_mod_cast hR
   have hsum : ∑ i, (degreeOf i p : NNRat) / #(U i) ≤ m * e / R := by
     calc ∑ i, (degreeOf i p : NNRat) / #(U i) ≤ ∑ _i : Fin m, (e : NNRat) / R :=
-          Finset.sum_le_sum fun i _ => div_le_div₀ (by positivity) (by exact_mod_cast hdeg i) hPos2
+          Finset.sum_le_sum fun i _ => div_le_div₀ (by positivity) (by exact_mod_cast hDegOf i) hRPos
             (by exact_mod_cast hU i)
       _ = m * e / R := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_div_assoc]
-  have hq := hAtomCount2.trans hsum
-  rw [div_le_div_iff₀ hpos hPos2] at hq
+  have hq := hSchwartz.trans hsum
+  rw [div_le_div_iff₀ hpos hRPos] at hq
   rw [Fintype.card_piFinset]
   exact_mod_cast hq
 
@@ -136,14 +136,14 @@ private theorem polynomial_count_factor_le_pow (e m : ℕ) : (2 ^ (e + 1) + 1) ^
     rw [hP]; exact (Nat.pow_le_pow_left h1 _).trans (le_of_eq (pow_mul 2 (e + 2) ((e + 1) ^ m)).symm)
   obtain ⟨Q, hQ⟩ : ∃ Q, Q = (e + 2) ^ m := ⟨_, rfl⟩
   have hPQ : P ≤ Q := by rw [hP, hQ]; exact Nat.pow_le_pow_left (by omega) m
-  have hmP : m * e ≤ P := by have := one_add_mul_le_succ_pow e m; omega
-  have hExp : (e + 2) * P + m * e ≤ (e + 2) ^ (m + 2) := by
+  have hmeLeP : m * e ≤ P := by have := one_add_mul_le_succ_pow e m; omega
+  have hPowBound : (e + 2) * P + m * e ≤ (e + 2) ^ (m + 2) := by
     rw [pow_add, ← hQ]
     nlinarith [Nat.mul_le_mul_right ((e + 2) ^ 2) hPQ, Nat.zero_le (P * e ^ 2), Nat.zero_le (P * e)]
   calc (2 ^ (e + 1) + 1) ^ ((e + 1) ^ m) * (m * e) ≤ 2 ^ ((e + 2) * P) * 2 ^ (m * e) :=
         Nat.mul_le_mul h2 Nat.lt_two_pow_self.le
     _ = 2 ^ ((e + 2) * P + m * e) := by rw [pow_add]
-    _ ≤ 2 ^ (e + 2) ^ (m + 2) := Nat.pow_le_pow_right (by norm_num) hExp
+    _ ≤ 2 ^ (e + 2) ^ (m + 2) := Nat.pow_le_pow_right (by norm_num) hPowBound
 
 theorem exceptional_grid_count_bound : ExceptionalTupleCount := by
   intro e m K _ _ U R hR hU
@@ -152,11 +152,11 @@ theorem exceptional_grid_count_bound : ExceptionalTupleCount := by
       (T.filter fun H => H ≠ 0).biUnion fun H => (Fintype.piFinset U).filter fun u => aeval u H = 0 := by
     intro u hu
     rw [Finset.mem_filter] at hu
-    obtain ⟨H, hHNonneg, hHNonneg2, hMatrixH⟩ := hu.2
+    obtain ⟨H, hHMem, hHNonneg3, hMatrixH⟩ := hu.2
     rw [Finset.mem_biUnion]
-    refine ⟨H, Finset.mem_filter.mpr ⟨?_, hHNonneg⟩, Finset.mem_filter.mpr ⟨hu.1, hMatrixH⟩⟩
+    refine ⟨H, Finset.mem_filter.mpr ⟨?_, hHMem⟩, Finset.mem_filter.mpr ⟨hu.1, hMatrixH⟩⟩
     rw [hT, Set.Finite.mem_toFinset]
-    exact hHNonneg2
+    exact hHNonneg3
   have hle : #((Fintype.piFinset U).filter fun u => Exceptional2 e u) * R ≤
       #T * (m * e) * #(Fintype.piFinset U) := by
     calc #((Fintype.piFinset U).filter fun u => Exceptional2 e u) * R
@@ -172,9 +172,9 @@ theorem exceptional_grid_count_bound : ExceptionalTupleCount := by
           rw [Finset.sum_const, smul_eq_mul]
           exact Nat.mul_le_mul_right _ (Finset.card_filter_le _ _)
       _ = #T * (m * e) * #(Fintype.piFinset U) := by ring
-  have hCountBound : #T ≤ (2 ^ (e + 1) + 1) ^ ((e + 1) ^ m) :=
+  have hCardT : #T ≤ (2 ^ (e + 1) + 1) ^ ((e + 1) ^ m) :=
     card_bounded_polynomials_le e m T fun H hH => by rwa [hT, Set.Finite.mem_toFinset, Set.mem_ofPred_eq] at hH
-  have hD := hle.trans (Nat.mul_le_mul_right _ ((Nat.mul_le_mul_right _ hCountBound).trans (polynomial_count_factor_le_pow e m)))
+  have hD := hle.trans (Nat.mul_le_mul_right _ ((Nat.mul_le_mul_right _ hCardT).trans (polynomial_count_factor_le_pow e m)))
   exact_mod_cast hD
 
 end ArithmeticResults.SumProduct2.ExplicitConstantsForm2

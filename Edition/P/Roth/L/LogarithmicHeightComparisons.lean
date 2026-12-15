@@ -85,11 +85,11 @@ theorem minimal_subsum_height_bound (A : ℕ → ℕ → ℕ) : NormalizedHeight
   have hS : 0 ≤ ∑ j' ∈ I, formHeight2 ![a j' / a j₀] :=
     Finset.sum_nonneg fun _ _ => formHeight_nonneg3 _
   have hANonneg : (0 : ℝ) ≤ (A (I.card - 1) d : ℝ) := Nat.cast_nonneg _
-  by_cases hJ3 : j = j₀
-  · subst hJ3
+  by_cases hjEq10 : j = j₀
+  · subst hjEq10
     rw [hx₀, formHeight_single_eq, Height.logHeight₁_one, zero_div]
     exact mul_nonneg hANonneg (by linarith)
-  have hjm : j ∈ I.erase j₀ := Finset.mem_erase.2 ⟨hJ3, hj⟩
+  have hjm : j ∈ I.erase j₀ := Finset.mem_erase.2 ⟨hjEq10, hj⟩
   set m := I.card - 1
   have hCard : (I.erase j₀).card = m := Finset.card_erase_of_mem hjZero
   let e : Fin m ≃ ↥(I.erase j₀) := ((I.erase j₀).equivFinOfCardEq hCard).symm

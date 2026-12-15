@@ -57,13 +57,13 @@ theorem CharacteristicPermutation.hasBoundedFourierExpansion_frame (hM : M ≠ 0
   choose B hB using fun q : Option (SymmetricIndex g) × Option (SymmetricIndex g) =>
     exists_scaled_theta_fourier_bound (s.map (f q.1)) q.2
   obtain ⟨C, hC⟩ := Finite.exists_le B
-  have hDetAux4 := HasBoundedFourierExpansion.det (F := fun ξ => of fun i j => M ^ 2 * quadraticThetaJet (periodMatrixOfCoords M ξ) (point2 (s.map (f i))) j)
+  have hDetEq := HasBoundedFourierExpansion.det (F := fun ξ => of fun i j => M ^ 2 * quadraticThetaJet (periodMatrixOfCoords M ξ) (point2 (s.map (f i))) j)
     fun i j => (hB (i, j)).mono (hC _)
   have h1 : IsOfFinOrder (∏ i, s.phase (f i)) :=
     Finset.prod_induction _ _ (fun _ _ => IsOfFinOrder.mul) IsOfFinOrder.one fun i _ => s.isOfFinOrder_phase hM _
   have h2 : IsOfFinOrder (∏ i, thetaCharacteristicPhase (s.map (f i))) :=
     Finset.prod_induction _ _ (fun _ _ => IsOfFinOrder.mul) IsOfFinOrder.one fun i _ => isOfFinOrder_thetaCharacteristicPhase hM _
-  refine ⟨_, (((hDetAux4.root_of_unity_mul h2).root_of_unity_mul h1).pow 4).congr fun ξ hξ => ?_⟩
+  refine ⟨_, (((hDetEq.root_of_unity_mul h2).root_of_unity_mul h1).pow 4).congr fun ξ hξ => ?_⟩
   have e : (of fun i j => (M : ℂ) ^ 2 * quadraticThetaJet (periodMatrixOfCoords M ξ) (point2 (s.map (f i))) j) =
       (M : ℂ) ^ 2 • of fun i j => quadraticThetaJet (periodMatrixOfCoords M ξ) (point2 (s.map (f i))) j := rfl
   rw [e, det_smul, CharacteristicPermutation.tripleForm, frame_det_eq_phase_prod_mul_jet_det hξ, quadraticThetaJetDeterminant]

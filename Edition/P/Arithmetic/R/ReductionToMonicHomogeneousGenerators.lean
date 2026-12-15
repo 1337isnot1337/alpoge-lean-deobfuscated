@@ -47,12 +47,12 @@ private lemma det_replace_first_column {K : Type} [Field K] {q : ℕ} (v : Fin (
     simp [replaceFirstColumn, hj, hij.ne]
 
 theorem ideal_bound_of_monic_case : IdealBoundFromMonicCase := by
-  intro hL q m N hMon ι K _ _ _ f hf hz g hg
+  intro hL q m N hNHyp ι K _ _ _ f hf hz g hg
   obtain ⟨a₀, ha₀⟩ := exists_nonzero_generator2 f hz
-  obtain ⟨v, hc, hNz2⟩ := exists_eval_ne_zero_and_first_ne_zero ha₀
+  obtain ⟨v, hc, hvSpec⟩ := exists_eval_ne_zero_and_first_ne_zero ha₀
   set A := replaceFirstColumn v with hADef
   set c := eval v (f a₀) with hcEq
-  have hA : IsUnit A.det := by rw [det_replace_first_column]; exact hNz2.isUnit
+  have hA : IsUnit A.det := by rw [det_replace_first_column]; exact hvSpec.isUnit
   have hAB : A * A⁻¹ = 1 := Matrix.mul_nonsing_inv A hA
   have hBA : A⁻¹ * A = 1 := Matrix.nonsing_inv_mul A hA
   set f' : ι → MvPolynomial (Fin (q + 1)) K := fun b => C c⁻¹ * linearSubstitution3 A (f b) with hDef13
@@ -66,10 +66,10 @@ theorem ideal_bound_of_monic_case : IdealBoundFromMonicCase := by
       rw [hDef13, map_mul, aeval_C, (hL K (q + 1) A A (f b)).2.2.2.1 (AlgebraicClosure K) t] at h1
       rcases mul_eq_zero.mp h1 with h | h
       · simp [hc] at h
-      · have hPoint4 : A.map (algebraMap K (AlgebraicClosure K)) *ᵥ t =
+      · have hMapMulVec : A.map (algebraMap K (AlgebraicClosure K)) *ᵥ t =
             fun i => ∑ j, algebraMap K (AlgebraicClosure K) (A i j) * t j :=
           funext fun i => by simp [Matrix.mulVec, dotProduct]
-        rw [hPoint4]
+        rw [hMapMulVec]
         exact h
     have h0 := hz _ hs
     calc t = (A⁻¹ * A).map (algebraMap K (AlgebraicClosure K)) *ᵥ t := by
@@ -83,7 +83,7 @@ theorem ideal_bound_of_monic_case : IdealBoundFromMonicCase := by
     rw [Fin.zero_eta] at h1
     have hcol : (fun i => A i 0) = v := funext fun i => by simp [hADef, replaceFirstColumn]
     rw [hDef13, coeff_C_mul, h1, hcol, ← hcEq, inv_mul_cancel₀ hc]
-  have hg' := hMon ι K f' hf' hz' hmonic (linearSubstitution3 A g) ((hL K (q + 1) A A g).2.2.1 N hg)
+  have hg' := hNHyp ι K f' hf' hz' hmonic (linearSubstitution3 A g) ((hL K (q + 1) A A g).2.2.1 N hg)
   have key : linearSubstitution3 A⁻¹ (linearSubstitution3 A g) = g := by
     rw [(hL K (q + 1) A A⁻¹ g).1, hAB, (hL K (q + 1) 1 1 g).2.1]
   rw [← key]

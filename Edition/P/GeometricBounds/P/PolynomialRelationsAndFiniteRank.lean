@@ -27,7 +27,7 @@ private theorem poly_coeffs_zero_of_relation_dvd {a : ℕ} (y z : A) (F : MvPoly
   have hG : aeval ![y, z] G = 0 := by
     simpa [G, map_sum, aeval_toMvPolynomial] using hq
   obtain ⟨Q, hQ⟩ := hMinimal23 G hG
-  have hDegreeAux3 : ∀ p : Polynomial L, degreeOf 1 (Polynomial.toMvPolynomial (0 : Fin 2) p) = 0 := by
+  have hDegOfZero : ∀ p : Polynomial L, degreeOf 1 (Polynomial.toMvPolynomial (0 : Fin 2) p) = 0 := by
     intro p
     induction p using Polynomial.induction_on' with
     | add p q hp hq =>
@@ -40,7 +40,7 @@ private theorem poly_coeffs_zero_of_relation_dvd {a : ℕ} (y z : A) (F : MvPoly
   by_contra hNonzero
   push Not at hNonzero
   obtain ⟨k₀, hk₀⟩ := hNonzero
-  have hGNonneg : G ≠ 0 := by
+  have hGNeZero : G ≠ 0 := by
     intro h0
     have hφ := congrArg (aeval (R := L) ![(Polynomial.C Polynomial.X : Polynomial (Polynomial L)), Polynomial.X]) h0
     rw [map_zero] at hφ
@@ -64,17 +64,17 @@ private theorem poly_coeffs_zero_of_relation_dvd {a : ℕ} (y z : A) (F : MvPoly
   have hQNeZero : Q ≠ 0 := by
     rintro rfl
     rw [mul_zero] at hQ
-    exact hGNonneg hQ
+    exact hGNeZero hQ
   have hF0 : F ≠ 0 := by
     rintro rfl
     simp at hFa
   have h1 := degreeOf_mul_eq (n := (1 : Fin 2)) hF0 hQNeZero
-  have hDiff := monomial_le_degreeOf 1 (mem_support_iff.2 hFa)
+  have hMonoLe := monomial_le_degreeOf 1 (mem_support_iff.2 hFa)
   rw [← hQ] at h1
-  have hG2 : degreeOf 1 G ≤ a - 1 := by
+  have hDegLe : degreeOf 1 G ≤ a - 1 := by
     refine (degreeOf_sum_le _ _ _).trans (Finset.sup_le fun k _ => ?_)
     refine (degreeOf_mul_le _ _ _).trans ?_
-    rw [hDegreeAux3, zero_add]
+    rw [hDegOfZero, zero_add]
     refine (degreeOf_le_iff.2 fun m hm => ?_)
     rw [X_pow_eq_monomial, support_monomial] at hm
     split_ifs at hm with h
@@ -83,7 +83,7 @@ private theorem poly_coeffs_zero_of_relation_dvd {a : ℕ} (y z : A) (F : MvPoly
       subst hm
       simp
       omega
-  simp at hDiff
+  simp at hMonoLe
   have := k₀.pos
   omega
 
@@ -139,17 +139,17 @@ private theorem finite_over_aeval_of_finite_over_adjoin (y z : A) [Module.Finite
 end Abstract
 
 theorem pair_algebra_of_series_properties : PairAlgebraFromSeries := by
-  intro hS L _ _ g a b C y z F hWitness ha hb hab hy hz hrel
+  intro hS L _ _ g a b C y z F hFSpec ha hb hab hy hz hrel
   classical
-  have hVal2 : ∀ G : MvPolynomial (Fin 2) L, (aeval ![y, z] G : C.ring).1 = aeval ![y.1, z.1] G := by
+  have hAevalVal : ∀ G : MvPolynomial (Fin 2) L, (aeval ![y, z] G : C.ring).1 = aeval ![y.1, z.1] G := by
     intro G
     have e : (fun i => C.ring.val (![y, z] i)) = ![y.1, z.1] := by
       funext i
       fin_cases i <;> rfl
     rw [← Subalgebra.val_apply, comp_aeval_apply, e]
-  have hF : aeval ![y, z] F = 0 := Subtype.ext (by rw [hVal2]; exact hrel.1)
+  have hF : aeval ![y, z] F = 0 := Subtype.ext (by rw [hAevalVal]; exact hrel.1)
   have hMinimal23 : ∀ G : MvPolynomial (Fin 2) L, aeval ![y, z] G = 0 → F ∣ G := fun G hG =>
-    ((hS.relation L a b y.1 z.1 ha hb hab hy hz).2.2.1 F G hrel (by rw [← hVal2, hG]; rfl))
+    ((hS.relation L a b y.1 z.1 ha hb hab hy hz).2.2.1 F G hrel (by rw [← hAevalVal, hG]; rfl))
   have hFa : F.coeff (Finsupp.single 1 a) ≠ 0 := by
     have h0 := hrel.2 (Finsupp.single 1 a)
     have hnot : Finsupp.single 1 a ∉ (F - X 1 ^ a + X 0 ^ b).support := fun hm => by
@@ -163,10 +163,10 @@ theorem pair_algebra_of_series_properties : PairAlgebraFromSeries := by
       omega
     intro h
     simp [MvPolynomial.coeff_X_pow, h, hNonzero] at hnot
-  obtain ⟨hFinite27, hrank⟩ := ((hS.hMinimalVectors L g C.ring).2 C hWitness rfl).2.2 a y hy ha
+  obtain ⟨hBasis, hrank⟩ := ((hS.hMinimalVectors L g C.ring).2 C hFSpec rfl).2.2 a y hy ha
   have hfin := finite_over_aeval_of_finite_over_adjoin (L := L) y z
   have hft : Algebra.FiniteType L C.ring := by
-    rw [← Subalgebra.fg_iff_finiteType, ((hS.hReduce L g C hWitness).2.2.2.1)]
+    rw [← Subalgebra.fg_iff_finiteType, ((hS.hReduce L g C hFSpec).2.2.2.1)]
     exact ⟨(Finset.Iic (4 * g + 1)).image C.f, by simp⟩
   have : IsNoetherianRing C.ring := Algebra.FiniteType.isNoetherianRing L C.ring
   have hyTrans := exists_polynomial_multiple_in_range y z F hMinimal23 hFa hrank
@@ -177,10 +177,10 @@ theorem pair_algebra_of_series_properties : PairAlgebraFromSeries := by
     change (1 : L) = (algebraMap L L⸨X⸩ t).coeff (-(a : ℤ)) at h1
     rw [algebraMap_eq_single_zero, HahnSeries.coeff_single_of_ne (by omega)] at h1
     exact one_ne_zero h1
-  have hPoint4 := fun J hIndexJ => ProperIdealPoints.exists_point_ker_over_proper_ideal (L := L) (A := C.ring) J hIndexJ
-  refine ⟨FinitePlaneExtension.plane_relation_finite_extension y z F hMinimal23 hF hfin hPoint4, fun χ => ?_⟩
+  have hKerPoint := fun J hProperIdeal => ProperIdealPoints.exists_point_ker_over_proper_ideal (L := L) (A := C.ring) J hProperIdeal
+  refine ⟨FinitePlaneExtension.plane_relation_finite_extension y z F hMinimal23 hF hfin hKerPoint, fun χ => ?_⟩
   rw [PlaneDerivativeCriterion.pderiv_ne_zero_iff_local_divisibility y z F hMinimal23 hF χ]
   exact ⟨CoordinateDenominators.coordinate_denominator_criterion y z hyc hyTrans χ,
-    FiniteCoordinatePoints.finite_coordinate_point_criterion y z hfin hPoint4 χ⟩
+    FiniteCoordinatePoints.finite_coordinate_point_criterion y z hfin hKerPoint χ⟩
 
 end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations

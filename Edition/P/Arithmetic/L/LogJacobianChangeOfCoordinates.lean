@@ -46,14 +46,14 @@ theorem log_jacobian_update (P : Pair) (v : Fin P.n → P.K) (hWitness : P.logJa
     funext l
     simp only [c, Matrix.vecMul, dotProduct, dual_log_derivation_apply, Finset.sum_div]
     exact Finset.sum_congr rfl fun j _ => by ring
-  have hAction4 : (fun j => P.shiftDerivation j w / w) = ∑ l, c l • logDerivMatrix3 P v l := by
+  have hFunEq : (fun j => P.shiftDerivation j w / w) = ∑ l, c l • logDerivMatrix3 P v l := by
     have h : ∑ l, c l • logDerivMatrix3 P v l = Matrix.vecMul c (logDerivMatrix3 P v) := by
       funext j
       simp [Matrix.vecMul, dotProduct, Finset.sum_apply]
     rw [h, hc, Matrix.vecMul_vecMul, Matrix.nonsing_inv_mul _ hu, Matrix.vecMul_one]
   have hM : logDerivMatrix3 P (Function.update v i w) =
       (logDerivMatrix3 P v).updateRow i (∑ l, c l • logDerivMatrix3 P v l) := by
-    rw [← hAction4]
+    rw [← hFunEq]
     ext l j
     by_cases hl : l = i
     · subst hl

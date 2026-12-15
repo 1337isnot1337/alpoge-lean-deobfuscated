@@ -36,19 +36,19 @@ theorem eventually_norm_taylor_remainder_le {F : Type} [NormedAddCommGroup F] [N
   have e2 : ‖((0 : Y), q.2 - s)‖ = ‖q.2 - s‖ := by simp [Prod.norm_def]
   have h5 : ‖f q - f (q.1, s) - fderiv ℝ f (y₀, s) (0, q.2 - s)‖ ≤ ε / 2 * ‖q.2 - s‖ := by
     simpa only [e1, e2] using hq
-  have h6 : ‖fderiv ℝ f (y₀, s) - fderiv ℝ f (q.1, s)‖ ≤ ε / 2 := by
+  have hDerivClose : ‖fderiv ℝ f (y₀, s) - fderiv ℝ f (q.1, s)‖ ≤ ε / 2 := by
     rw [norm_sub_rev, ← dist_eq_norm]
     exact le_of_lt hq'
   have h7 : ‖(fderiv ℝ f (y₀, s) - fderiv ℝ f (q.1, s)) (0, q.2 - s)‖ ≤ ε / 2 * ‖q.2 - s‖ := by
     refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
     rw [e2]
-    exact mul_le_mul_of_nonneg_right h6 (norm_nonneg _)
-  have e3 : f q - f (q.1, s) - fderiv ℝ f (q.1, s) (0, q.2 - s) =
+    exact mul_le_mul_of_nonneg_right hDerivClose (norm_nonneg _)
+  have hTaylor : f q - f (q.1, s) - fderiv ℝ f (q.1, s) (0, q.2 - s) =
       (f q - f (q.1, s) - fderiv ℝ f (y₀, s) (0, q.2 - s)) +
         (fderiv ℝ f (y₀, s) - fderiv ℝ f (q.1, s)) (0, q.2 - s) := by
     rw [ContinuousLinearMap.sub_apply]
     abel
-  rw [e3]
+  rw [hTaylor]
   refine (norm_add_le _ _).trans ?_
   linarith
 

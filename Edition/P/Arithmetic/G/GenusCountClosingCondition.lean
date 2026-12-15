@@ -36,20 +36,20 @@ theorem two_mul_card_image_le {α β : Type} (N : Finset α) (φ : α → β)
   exact Finset.sum_le_sum fun y hy => two_le_card_fiber N φ h2 hy
 
 theorem two_mul_card_image_add_one_le {α β : Type} (N : Finset α) (φ : α → β)
-    (h2 : ∀ b ∈ N, ∃ b' ∈ N, b' ≠ b ∧ φ b' = φ b) {b1 b2 first_index_card_le_two_pow_T : α} (m1 : b1 ∈ N) (rho_inv_mul_rho : b2 ∈ N)
-    (hBound2_2 : first_index_card_le_two_pow_T ∈ N) (hFirstBound2 : b1 ≠ b2) (hThirdNeFirst : first_index_card_le_two_pow_T ≠ b1) (n32 : first_index_card_le_two_pow_T ≠ b2)
-    (e2 : φ b1 = φ b2) (e3 : φ b1 = φ first_index_card_le_two_pow_T) : 2 * (N.image φ).card + 1 ≤ N.card := by
+    (h2 : ∀ b ∈ N, ∃ b' ∈ N, b' ≠ b ∧ φ b' = φ b) {firstElem secondElem thirdElem : α} (m1 : firstElem ∈ N) (hSecondMem8 : secondElem ∈ N)
+    (hThirdMem2 : thirdElem ∈ N) (hFirstNeSecond : firstElem ≠ secondElem) (hThirdNeFirst : thirdElem ≠ firstElem) (n32 : thirdElem ≠ secondElem)
+    (e2 : φ firstElem = φ secondElem) (hEqThird3 : φ firstElem = φ thirdElem) : 2 * (N.image φ).card + 1 ≤ N.card := by
   have key : ∑ _y ∈ N.image φ, 2 < ∑ y ∈ N.image φ, (N.filter fun a => φ a = y).card := by
-    refine Finset.sum_lt_sum (fun y hy => two_le_card_fiber N φ h2 hy) ⟨φ b1, Finset.mem_image_of_mem φ m1, ?_⟩
-    have : ({b1, b2, first_index_card_le_two_pow_T} : Finset α) ⊆ N.filter (fun a => φ a = φ b1) := by
+    refine Finset.sum_lt_sum (fun y hy => two_le_card_fiber N φ h2 hy) ⟨φ firstElem, Finset.mem_image_of_mem φ m1, ?_⟩
+    have : ({firstElem, secondElem, thirdElem} : Finset α) ⊆ N.filter (fun a => φ a = φ firstElem) := by
       intro z hz
       simp only [Finset.mem_insert, Finset.mem_singleton] at hz
       rcases hz with rfl | rfl | rfl
       · exact Finset.mem_filter.2 ⟨m1, rfl⟩
-      · exact Finset.mem_filter.2 ⟨rho_inv_mul_rho, e2.symm⟩
-      · exact Finset.mem_filter.2 ⟨hBound2_2, e3.symm⟩
+      · exact Finset.mem_filter.2 ⟨hSecondMem8, e2.symm⟩
+      · exact Finset.mem_filter.2 ⟨hThirdMem2, hEqThird3.symm⟩
     have := Finset.card_le_card this
-    rw [Finset.card_eq_three.2 ⟨b1, b2, first_index_card_le_two_pow_T, hFirstBound2, hThirdNeFirst.symm, n32.symm, rfl⟩] at this
+    rw [Finset.card_eq_three.2 ⟨firstElem, secondElem, thirdElem, hFirstNeSecond, hThirdNeFirst.symm, n32.symm, rfl⟩] at this
     omega
   rw [Finset.sum_const, smul_eq_mul] at key
   rw [Finset.card_eq_sum_card_image φ N]
@@ -74,7 +74,7 @@ include h hW ν in
 theorem sum_genus_sub_one_add_card_le (N' : Finset (GoodReductionData L W)) (hN' : ∀ b ∈ N', b.1 ∈ residualTranscendenceLocus W f) :
     ∑ᶠ V ∈ residualTranscendenceLocus W f, (V.g - 1) + N'.card ≤ ((genus2 K L : ℤ) - 1) + (N'.image fun b => b.compare_of_coordinate_dependence f).card := by
   obtain ⟨c, hD, hE⟩ := triv h hW ν
-  have := h.bounded5 K L W hW f ν.tr c N' hN'
+  have := h.sublatticeTriv K L W hW f ν.tr c N' hN'
   simp only [hD, hE, map_zero, zero_add, finsum_zero] at this
   linarith
 
@@ -95,14 +95,14 @@ include h hW ν in
 theorem mem_points_of_same_image {b b' : GoodReductionData L W} (hb : b.1 ∈ residualTranscendenceLocus W f) (hb' : b'.1 ∈ residualTranscendenceLocus W f) (hl : b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f)
     (hNonzero : b ≠ b') : b ∈ ν.N := by
   have hc := genus_formula_and_double_card h hW ν
-  by_contra hbAux
+  by_contra hGenusCount
   by_cases hCompareLeft : b' ∈ ν.N
   · have := sum_genus_sub_one_add_card_le h hW ν (insert b ν.N) (by
       intro x hx
       rcases Finset.mem_insert.1 hx with rfl | hx
       · exact hb
       · exact ν.on x hx)
-    rw [Finset.card_insert_of_notMem hbAux, Finset.image_insert,
+    rw [Finset.card_insert_of_notMem hGenusCount, Finset.image_insert,
       Finset.insert_eq_of_mem (Finset.mem_image.2 ⟨b', hCompareLeft, hl.symm⟩)] at this
     push_cast at this
     omega
@@ -114,7 +114,7 @@ theorem mem_points_of_same_image {b b' : GoodReductionData L W} (hb : b.1 ∈ re
       · exact hb'
       · exact ν.on x hx)
     have c1 : (insert b (insert b' ν.N)).card = ν.N.card + 2 := by
-      rw [Finset.card_insert_of_notMem (by simp [hNonzero, hbAux]), Finset.card_insert_of_notMem hCompareLeft]
+      rw [Finset.card_insert_of_notMem (by simp [hNonzero, hGenusCount]), Finset.card_insert_of_notMem hCompareLeft]
     have c2 : ((insert b (insert b' ν.N)).image fun b => b.compare_of_coordinate_dependence f).card ≤
         (ν.N.image fun b => b.compare_of_coordinate_dependence f).card + 1 := by
       rw [Finset.image_insert, Finset.image_insert, hl, Finset.insert_idem]
@@ -136,18 +136,18 @@ theorem admissible_zeta_of_hypothesis (h : HypGenusBound) : ReductionGenusAndBra
       exact Finset.sum_congr rfl fun _ _ => by ring
     rw [e]
     omega
-  · have hbAux := GenusCountClosure.mem_points_of_same_image h hW ν hb hb' hl hNonzero
-    refine ⟨hbAux, fun b'' hZeroEq hListAll => ?_⟩
+  · have hGenusCount := GenusCountClosure.mem_points_of_same_image h hW ν hb hb' hl hNonzero
+    refine ⟨hGenusCount, fun b'' hb2 hbProp => ?_⟩
     by_contra hcon
     rw [not_or] at hcon
     have hCompareLeft := GenusCountClosure.mem_points_of_same_image h hW ν hb' hb hl.symm (Ne.symm hNonzero)
-    have hCompareRight := GenusCountClosure.mem_points_of_same_image h hW ν hZeroEq hb hListAll.symm hcon.1
-    have := GenusCountClosure.two_mul_card_image_add_one_le ν.N (fun b => b.compare_of_coordinate_dependence f) ν.pair hbAux hCompareLeft hCompareRight hNonzero hcon.1 hcon.2 hl hListAll
+    have hCompareRight := GenusCountClosure.mem_points_of_same_image h hW ν hb2 hb hbProp.symm hcon.1
+    have := GenusCountClosure.two_mul_card_image_add_one_le ν.N (fun b => b.compare_of_coordinate_dependence f) ν.pair hGenusCount hCompareLeft hCompareRight hNonzero hcon.1 hcon.2 hl hbProp
     omega
-  · obtain ⟨c', hD', hEPrime⟩ := GenusCountClosure.exists_neg_specialization h hW ν c
-    have g1 := h.bounded5 K L W hW f ν.tr c ν.N ν.on
-    have g2 := h.bounded5 K L W hW f ν.tr c' ν.N ν.on
-    simp only [hD', hEPrime, map_neg] at g2
+  · obtain ⟨c', hD', hcProp⟩ := GenusCountClosure.exists_neg_specialization h hW ν c
+    have g1 := h.sublatticeTriv K L W hW f ν.tr c ν.N ν.on
+    have g2 := h.sublatticeTriv K L W hW f ν.tr c' ν.N ν.on
+    simp only [hD', hcProp, map_neg] at g2
     simp only [GenusCountClosure.finsum_mem_eq_sum_to_finset hfin] at g1 g2 hc ⊢
     rw [Finset.sum_neg_distrib] at g2
     omega

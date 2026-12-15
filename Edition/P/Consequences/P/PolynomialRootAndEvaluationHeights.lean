@@ -133,13 +133,13 @@ lemma root_le_card_mul_coeff_prod (v : AbsoluteValue F ℝ) {c : F[X]} (hc : c �
     max (v x) 1 ≤ (Finset.range (c.natDegree + 1)).card * ∏ i ∈ Finset.range (c.natDegree + 1),
       max (v (if i < c.natDegree then c.coeff i else c.leadingCoeff⁻¹)) 1 := by
   have hm := nat_degree_pos_of_nonzero_with_root hc hx
-  have hBase4 : 1 ≤ ∏ i ∈ Finset.range (c.natDegree + 1),
+  have hOneLeProd9 : 1 ≤ ∏ i ∈ Finset.range (c.natDegree + 1),
       max (v (if i < c.natDegree then c.coeff i else c.leadingCoeff⁻¹)) 1 :=
     Finset.one_le_prod₀ fun _ _ => le_max_right _ _
   have hcard : (1 : ℝ) ≤ (Finset.range (c.natDegree + 1)).card := by simp
   by_cases h1 : v x ≤ 1
   · rw [max_eq_right h1]
-    exact one_le_mul_of_one_le_of_one_le hcard hBase4
+    exact one_le_mul_of_one_le_of_one_le hcard hOneLeProd9
   replace h1 := not_le.mp h1
   have hx0 : x ≠ 0 := fun h => by simp [h] at h1; linarith
   have hlc : c.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hc
@@ -184,12 +184,12 @@ lemma nonarchimedean_root_le_coeff_prod {v : AbsoluteValue F ℝ} (hWitness : Is
     max (v x) 1 ≤ ∏ i ∈ Finset.range (c.natDegree + 1),
       max (v (if i < c.natDegree then c.coeff i else c.leadingCoeff⁻¹)) 1 := by
   have hm := nat_degree_pos_of_nonzero_with_root hc hx
-  have hBase4 : 1 ≤ ∏ i ∈ Finset.range (c.natDegree + 1),
+  have hOneLeProd9 : 1 ≤ ∏ i ∈ Finset.range (c.natDegree + 1),
       max (v (if i < c.natDegree then c.coeff i else c.leadingCoeff⁻¹)) 1 :=
     Finset.one_le_prod₀ fun _ _ => le_max_right _ _
   by_cases h1 : v x ≤ 1
   · rw [max_eq_right h1]
-    exact hBase4
+    exact hOneLeProd9
   replace h1 := not_le.mp h1
   have hx0 : x ≠ 0 := fun h => by simp [h] at h1; linarith
   have hlc : c.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hc
@@ -386,9 +386,9 @@ lemma size_bound_neg {A : F[X][X]} {d : ℕ} {h : ℝ} (hA : DegreeHeightBound2 
 
 lemma size_bound_add {G : ℕ → ℕ} (hG : Good G) {A B : F[X][X]} {d : ℕ} {h : ℝ} (hA : DegreeHeightBound2 A d h)
     (hB : DegreeHeightBound2 B d h) (h0 : 0 ≤ h) : DegreeHeightBound2 (A + B) (G d) (G d * (1 + h)) := by
-  have hG2 := quadratic_bound_le_growth hG d
+  have hQuadBound2 := quadratic_bound_le_growth hG d
   have hDLeG : d ≤ G d := by nlinarith
-  have hGBound4 : (2 : ℝ) ≤ G d := by exact_mod_cast (show 2 ≤ G d by nlinarith)
+  have hTwoLeG3 : (2 : ℝ) ≤ G d := by exact_mod_cast (show 2 ≤ G d by nlinarith)
   refine ⟨⟨(natDegree_add_le _ _).trans (max_le (hA.1.1.trans hDLeG) (hB.1.1.trans hDLeG)),
     fun i => ?_⟩, fun i j => ?_⟩
   · rw [coeff_add]
@@ -398,7 +398,7 @@ lemma size_bound_add {G : ℕ → ℕ} (hG : Good G) {A B : F[X][X]} {d : ℕ} {
     have h1 := hA.2 i j
     have h2 := hB.2 i j
     have hl : Real.log 2 < 1 := by have := Real.log_two_lt_d9; linarith
-    have := mul_le_mul_of_nonneg_right hGBound4 (by linarith : (0 : ℝ) ≤ 1 + h)
+    have := mul_le_mul_of_nonneg_right hTwoLeG3 (by linarith : (0 : ℝ) ≤ 1 + h)
     linarith
 
 omit [NumberField F] in
@@ -411,7 +411,7 @@ lemma degree_le_mul {A B : F[X][X]} {d e : ℕ} (hA : DegreeLe2 A d) (hB : Degre
 
 lemma size_bound_mul {G : ℕ → ℕ} (hG : Good G) {A B : F[X][X]} {d : ℕ} {h : ℝ} (hA : DegreeHeightBound2 A d h)
     (hB : DegreeHeightBound2 B d h) (h0 : 0 ≤ h) : DegreeHeightBound2 (A * B) (G d) (G d * (1 + h)) := by
-  have hG2 := quadratic_bound_le_growth hG d
+  have hQuadBound2 := quadratic_bound_le_growth hG d
   have hTwoDLeG : d + d ≤ G d := by nlinarith
   have hBounds := degree_le_mul hA.1 hB.1
   refine ⟨⟨hBounds.1.trans hTwoDLeG, fun i => (hBounds.2 i).trans hTwoDLeG⟩, fun i j => ?_⟩
@@ -438,9 +438,9 @@ lemma size_bound_mul {G : ℕ → ℕ} (hG : Good G) {A B : F[X][X]} {d : ℕ} {
     refine (ht_double_sum_le _ _ _ hN1 hAntiCardI hAntiCardJ hValLe7 (by linarith)).trans ?_
     set N : ℝ := 2 * d + 1 with hN
     have hLogNLe : Real.log N ≤ N := (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
-    have hGBound4 : 2 * N ^ 2 ≤ (G d : ℝ) := by rw [hN]; exact_mod_cast hG2
+    have hTwoLeG3 : 2 * N ^ 2 ≤ (G d : ℝ) := by rw [hN]; exact_mod_cast hQuadBound2
     have hNN : N ≤ N ^ 2 := by nlinarith
-    have := mul_le_mul_of_nonneg_right hGBound4 (by linarith : (0 : ℝ) ≤ 1 + h)
+    have := mul_le_mul_of_nonneg_right hTwoLeG3 (by linarith : (0 : ℝ) ≤ 1 + h)
     nlinarith [mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ N) (by linarith : (0 : ℝ) ≤ N)) h0]
   · have hz : ((A * B).coeff i).coeff j = 0 := by
       rcases not_and_or.mp hij with hi | hj

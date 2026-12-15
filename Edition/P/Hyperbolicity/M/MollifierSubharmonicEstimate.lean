@@ -53,18 +53,18 @@ private lemma levi_form_le_trace_mul_norm_sq (hL : leviFormCalculus) {v : Comple
     (hWitness : ContDiffAt ℝ 2 v x) (hpos : ∀ u, 0 ≤ leviForm2 v x u) (w : ComplexVec n) :
     leviForm2 v x w ≤ leviTrace v x * normSq2 w := by
   obtain ⟨H, hH, hq⟩ := hL.1 n v x hWitness
-  have hPos4 : ∀ w, 0 ≤ (star w ⬝ᵥ H.mulVec w).re := fun w => by rw [← hq]; exact hpos w
+  have hQuadNonneg : ∀ w, 0 ≤ (star w ⬝ᵥ H.mulVec w).re := fun w => by rw [← hq]; exact hpos w
   have hTraceEq14 : leviTrace v x = ∑ j, (H j j).re := by
     simp only [leviTrace, hq]
     refine Finset.sum_congr rfl fun j _ => ?_
     simp [restrictToVar, Matrix.mulVec, dotProduct, Pi.single_apply]
   rw [hq, hTraceEq14]
-  have hPIn : H.PosSemidef := by
+  have hPosSemidef : H.PosSemidef := by
     refine Matrix.posSemidef_iff_dotProduct_mulVec.2 ⟨hH, fun w => ?_⟩
-    refine Complex.nonneg_iff.2 ⟨hPos4 w, ?_⟩
+    refine Complex.nonneg_iff.2 ⟨hQuadNonneg w, ?_⟩
     exact (Complex.conj_eq_iff_im.1 (hH.star_dotProduct_mulVec_comm w w)).symm
-  obtain ⟨m, a, hHLocal⟩ := Matrix.posSemidef_iff_eq_sum_vecMulVec.1 hPIn
-  subst hHLocal
+  obtain ⟨m, a, hSumEq⟩ := Matrix.posSemidef_iff_eq_sum_vecMulVec.1 hPosSemidef
+  subst hSumEq
   have e1 : star w ⬝ᵥ (∑ i, Matrix.vecMulVec (a i) (star (a i))).mulVec w =
       ∑ i, (star (a i) ⬝ᵥ w) * star (star (a i) ⬝ᵥ w) := by
     rw [Matrix.sum_mulVec, dotProduct_sum]
@@ -72,12 +72,12 @@ private lemma levi_form_le_trace_mul_norm_sq (hL : leviFormCalculus) {v : Comple
     rw [Matrix.vecMulVec_mulVec, op_smul_eq_smul, dotProduct_smul, smul_eq_mul]
     congr 1
     simp [dotProduct, mul_comm]
-  have e3 : ∀ c : ℂ, (c * star c).re = ‖c‖ ^ 2 := fun c => by
+  have hNormSq : ∀ c : ℂ, (c * star c).re = ‖c‖ ^ 2 := fun c => by
     rw [show star c = (starRingEnd ℂ) c from rfl, Complex.mul_conj, Complex.normSq_eq_norm_sq,
       Complex.ofReal_re]
   have e2 : ∀ j, ((∑ i, Matrix.vecMulVec (a i) (star (a i))) j j).re = ∑ i, ‖a i j‖ ^ 2 := by
     intro j
-    simp only [Matrix.sum_apply, Matrix.vecMulVec_apply, Pi.star_apply, Complex.re_sum, e3]
+    simp only [Matrix.sum_apply, Matrix.vecMulVec_apply, Pi.star_apply, Complex.re_sum, hNormSq]
   have hcs : ∀ i, ‖star (a i) ⬝ᵥ w‖ ^ 2 ≤ (∑ j, ‖a i j‖ ^ 2) * normSq2 w := by
     intro i
     have h1 : ‖star (a i) ⬝ᵥ w‖ ≤ ∑ j, ‖a i j‖ * ‖w j‖ := by
@@ -87,7 +87,7 @@ private lemma levi_form_le_trace_mul_norm_sq (hL : leviFormCalculus) {v : Comple
     calc ‖star (a i) ⬝ᵥ w‖ ^ 2 ≤ (∑ j, ‖a i j‖ * ‖w j‖) ^ 2 := by gcongr
       _ ≤ _ := h2
   rw [e1, Complex.re_sum]
-  simp_rw [e2, e3]
+  simp_rw [e2, hNormSq]
   rw [Finset.sum_comm, Finset.sum_mul]
   exact Finset.sum_le_sum fun i _ => hcs i
 
@@ -95,18 +95,18 @@ private lemma integral_neg_log_norm_disc (hL : leviFormCalculus) (hG : diskGreen
     IntegrableOn (fun z : ℂ => -Real.log ‖z‖) (ball 0 1) ∧
       ∫ z in ball (0 : ℂ) 1, -Real.log ‖z‖ = Real.pi / 2 := by
   let g : ℂ → ComplexVec 1 := fun t _ => t
-  have hgSpec : g = ⇑(ContinuousLinearMap.pi fun _ : Fin 1 => ContinuousLinearMap.id ℂ ℂ) := rfl
-  have hgA : ∀ t, AnalyticAt ℂ g t := fun t => by rw [hgSpec]; exact ContinuousLinearMap.analyticAt _ t
-  have hg' : ∀ t, fderiv ℂ g t 1 = fun _ => 1 := fun t => by rw [hgSpec, ContinuousLinearMap.fderiv]; rfl
-  have hgAux : ContDiff ℝ 2 g := contDiff_pi.2 fun _ => contDiff_id
-  have hSqAux : ContDiff ℝ 2 (normSq2 : ComplexVec 1 → ℝ) := by
+  have hgEq : g = ⇑(ContinuousLinearMap.pi fun _ : Fin 1 => ContinuousLinearMap.id ℂ ℂ) := rfl
+  have hgA : ∀ t, AnalyticAt ℂ g t := fun t => by rw [hgEq]; exact ContinuousLinearMap.analyticAt _ t
+  have hg' : ∀ t, fderiv ℂ g t 1 = fun _ => 1 := fun t => by rw [hgEq, ContinuousLinearMap.fderiv]; rfl
+  have hgSmooth : ContDiff ℝ 2 g := contDiff_pi.2 fun _ => contDiff_id
+  have hSmooth : ContDiff ℝ 2 (normSq2 : ComplexVec 1 → ℝ) := by
     unfold normSq2
     exact ContDiff.sum fun i _ => (contDiff_norm_sq ℝ).comp (contDiff_apply ℝ ℂ i)
   have hu : ∀ t, (normSq2 ∘ g) t = ‖t‖ ^ 2 := fun t => by simp [normSq2, g]
   have hFormOne2 : ∀ t, leviForm2 (normSq2 ∘ g) t 1 = 1 := fun t => by
-    rw [hL.2.1 ℂ (ComplexVec 1) normSq2 g t 1 hSqAux.contDiffAt (hgA t), hg' t, (hL.2.2.2 1 (g t) _).1]
+    rw [hL.2.1 ℂ (ComplexVec 1) normSq2 g t 1 hSmooth.contDiffAt (hgA t), hg' t, (hL.2.2.2 1 (g t) _).1]
     simp [normSq2]
-  have hIndexJ := hG.1 (normSq2 ∘ g) fun z _ => (hSqAux.comp hgAux).contDiffAt
+  have hIndexJ := hG.1 (normSq2 ∘ g) fun z _ => (hSmooth.comp hgSmooth).contDiffAt
   have hca : Real.circleAverage (normSq2 ∘ g) 0 1 = 1 := by
     refine Real.circleAverage_const_on_circle fun z hz => ?_
     rw [hu]
@@ -114,8 +114,8 @@ private lemma integral_neg_log_norm_disc (hL : leviFormCalculus) (hG : diskGreen
     simp [hz]
   have h0 : (normSq2 ∘ g) 0 = 0 := by rw [hu]; simp
   simp only [hFormOne2, mul_one, hca, h0, sub_zero] at hIndexJ
-  have hNonzero : ∫ z in ball (0 : ℂ) 1, 2 / Real.pi * -Real.log ‖z‖ ≠ 0 := by rw [← hIndexJ]; norm_num
-  have hint := Integrable.of_integral_ne_zero hNonzero
+  have hIntNeZero : ∫ z in ball (0 : ℂ) 1, 2 / Real.pi * -Real.log ‖z‖ ≠ 0 := by rw [← hIndexJ]; norm_num
+  have hint := Integrable.of_integral_ne_zero hIntNeZero
   rw [integral_const_mul] at hIndexJ
   refine ⟨?_, ?_⟩
   · have := hint.const_mul (Real.pi / 2)
@@ -156,9 +156,9 @@ private lemma circle_average_sub_eq_green_integral (hL : leviFormCalculus) (hG :
     rw [mem_ball, dist_zero_right] at hζ
     calc ‖t‖ * (s * ‖ζ‖) ≤ 1 * (s * ‖ζ‖) := by gcongr
       _ < s := by rw [one_mul]; exact mul_lt_of_lt_one_right hs hζ
-  have hValG : ∀ t ∈ closedBall (0 : ℂ) 1, ContDiffAt ℝ 2 (v ∘ g) t := fun t ht =>
+  have hCompSmooth : ∀ t ∈ closedBall (0 : ℂ) 1, ContDiffAt ℝ 2 (v ∘ g) t := fun t ht =>
     (hWitness _ (hmem t ht)).comp t ((hgA t).contDiffAt.restrict_scalars ℝ)
-  have h := hG.1 (v ∘ g) hValG
+  have h := hG.1 (v ∘ g) hCompSmooth
   have h0 : (v ∘ g) 0 = v y := by simp [hg]
   rw [h0] at h
   refine h.trans (setIntegral_congr_fun measurableSet_ball fun t ht => ?_)
@@ -185,10 +185,10 @@ private lemma mollify_sub_eq_integral_circle_average {ρ : ComplexVec n → ℝ}
     refine continuous_mul_of_continuous_at_tsupport (Y := ℝ × ComplexVec n) (ρ := fun p => ρ p.2)
       (G := fun p => v (y + circleMap 0 1 p.1 • (s • p.2)) - v y) (hRhoCont.comp continuous_snd) fun p hp => ?_
     have hp2 : p.2 ∈ ball (0 : ComplexVec n) 1 := hsupp (tsupport_comp_subset_preimage ρ continuous_snd hp)
-    have hPoint4 := hmem p.2 hp2 (circleMap 0 1 p.1) (by simp)
+    have hMemP := hmem p.2 hp2 (circleMap 0 1 p.1) (by simp)
     refine ContinuousAt.sub ?_ continuousAt_const
     exact ContinuousAt.comp (f := fun p : ℝ × ComplexVec n => y + circleMap 0 1 p.1 • (s • p.2))
-      (hVContAt _ hPoint4) (by fun_prop)
+      (hVContAt _ hMemP) (by fun_prop)
   have hPhiIntegrable : Integrable Φ ((volume.restrict (Ioc 0 (2 * Real.pi))).prod volume) := by
     have h1 : IntegrableOn Φ (Icc 0 (2 * Real.pi) ×ˢ tsupport ρ) (volume.prod volume) :=
       hPhiCont.continuousOn.integrableOn_compact (isCompact_Icc.prod hRhoCompact)
@@ -206,9 +206,9 @@ private lemma mollify_sub_eq_integral_circle_average {ρ : ComplexVec n → ℝ}
     intro θ
     have hu : ‖circleMap 0 1 θ‖ = 1 := by simp
     have hIntegralEq8 := integral_weight_comp_unit_smul hρ hu (fun ζ => v (y + s • ζ) - v y)
-    have hFourK : ∀ ζ : ComplexVec n, circleMap 0 1 θ • (s • ζ) = s • (circleMap 0 1 θ • ζ) := fun ζ =>
+    have hSmulComm : ∀ ζ : ComplexVec n, circleMap 0 1 θ • (s • ζ) = s • (circleMap 0 1 θ • ζ) := fun ζ =>
       smul_comm _ _ _
-    simp only [hΦ, hFourK]
+    simp only [hΦ, hSmulComm]
     rw [hIntegralEq8]
     have hi1 : Integrable fun ζ => ρ ζ * v (y + s • ζ) := by
       refine Continuous.integrable_of_hasCompactSupport ?_ (hRhoCompact.mul_right)
@@ -216,10 +216,10 @@ private lemma mollify_sub_eq_integral_circle_average {ρ : ComplexVec n → ℝ}
       have := hmem ζ (hsupp hζ) 1 (by simp)
       rw [one_smul] at this
       exact ContinuousAt.comp (f := fun ζ : ComplexVec n => y + s • ζ) (hVContAt _ this) (by fun_prop)
-    have hDivUpper : Integrable fun ζ => ρ ζ * v y :=
+    have hIntegrable : Integrable fun ζ => ρ ζ * v y :=
       (hRhoCont.integrable_of_hasCompactSupport hRhoCompact).mul_const _
     simp only [mul_sub]
-    rw [integral_sub hi1 hDivUpper, integral_mul_const, hρ.2.2.2.1, one_mul]
+    rw [integral_sub hi1 hIntegrable, integral_mul_const, hρ.2.2.2.1, one_mul]
     rfl
   have hζ : ∀ ζ, ∫ θ in Ioc 0 (2 * Real.pi), Φ (θ, ζ) =
       2 * Real.pi * (ρ ζ * (Real.circleAverage (fun t : ℂ => v (y + t • (s • ζ))) 0 1 - v y)) := by
@@ -229,8 +229,8 @@ private lemma mollify_sub_eq_integral_circle_average {ρ : ComplexVec n → ℝ}
     have hζ1 := hsupp (subset_tsupport _ h)
     have hfc : Continuous fun θ : ℝ => v (y + circleMap 0 1 θ • (s • ζ)) := by
       refine continuous_iff_continuousAt.2 fun θ => ?_
-      have hThetaLe3 := hmem ζ hζ1 (circleMap 0 1 θ) (by simp)
-      exact ContinuousAt.comp (f := fun θ : ℝ => y + circleMap 0 1 θ • (s • ζ)) (hVContAt _ hThetaLe3) (by fun_prop)
+      have hMemZeta := hmem ζ hζ1 (circleMap 0 1 θ) (by simp)
+      exact ContinuousAt.comp (f := fun θ : ℝ => y + circleMap 0 1 θ • (s • ζ)) (hVContAt _ hMemZeta) (by fun_prop)
     have hfi : IntegrableOn (fun θ : ℝ => v (y + circleMap 0 1 θ • (s • ζ))) (Ioc 0 (2 * Real.pi)) :=
       hfc.integrableOn_Ioc
     simp only [hΦ]
@@ -297,11 +297,11 @@ theorem mollify_sub_le_of_levi_trace_average (hL : leviFormCalculus) (hG : diskG
     obtain ⟨K, hK⟩ := hRhoCont.bddAbove_range_of_hasCompactSupport hRhoCompact
     exact ⟨K, fun ζ => hK ⟨ζ, rfl⟩⟩
   have hK0 : 0 ≤ K := (hρ.2.1 0).trans (hK 0)
-  obtain ⟨hVolumeAux, hlog⟩ := integral_neg_log_norm_disc hL hG
+  obtain ⟨hVolumeAux, hBound⟩ := integral_neg_log_norm_disc hL hG
   set V₁ := (volume (ball (0 : ComplexVec n) 1)).toReal with hV₁
   have hOfRealVolume : ENNReal.ofReal V₁ = volume (ball (0 : ComplexVec n) 1) :=
     ENNReal.ofReal_toReal measure_ball_lt_top.ne
-  refine ⟨n * K * V₁, fun v y s M hs hM hWitness hFormOne2 hMass => ?_⟩
+  refine ⟨n * K * V₁, fun v y s M hs hM hWitness hFormOne2 hvBound => ?_⟩
   have hvc : ContinuousOn v (ball y s) := fun z hz => (hWitness z hz).continuousAt.continuousWithinAt
   obtain ⟨hint, heq⟩ := mollify_sub_eq_integral_circle_average hρ hs hvc
   set J : ComplexVec n → ℝ := fun ζ =>
@@ -316,7 +316,7 @@ theorem mollify_sub_le_of_levi_trace_average (hL : leviFormCalculus) (hG : diskG
     rw [mem_ball, dist_zero_right] at hζ
     calc ‖t‖ * (s * ‖ζ‖) ≤ 1 * (s * ‖ζ‖) := by gcongr
       _ < s := by rw [one_mul]; exact mul_lt_of_lt_one_right hs hζ
-  have hFRel : ∀ ζ, f ζ = ρ ζ * J ζ := fun ζ => by
+  have hfEq : ∀ ζ, f ζ = ρ ζ * J ζ := fun ζ => by
     by_cases h : ρ ζ = 0
     · simp [hf, h]
     · simp only [hf, hIndexJ]
@@ -326,9 +326,9 @@ theorem mollify_sub_le_of_levi_trace_average (hL : leviFormCalculus) (hG : diskG
     intro ζ hζ t ht
     have hx := hmem ζ hζ t (ball_subset_closedBall ht)
     refine (levi_form_le_trace_mul_norm_sq hL (hWitness _ hx) (hFormOne2 _ hx) _).trans ?_
-    have hSqrtNonneg2 : 0 ≤ leviTrace v (y + t • (s • ζ)) :=
+    have hSumNonneg : 0 ≤ leviTrace v (y + t • (s • ζ)) :=
       Finset.sum_nonneg fun j _ => hFormOne2 _ hx _
-    refine mul_le_mul_of_nonneg_left ?_ hSqrtNonneg2
+    refine mul_le_mul_of_nonneg_left ?_ hSumNonneg
     have hζ' : ‖ζ‖ < 1 := by simpa using hζ
     simp only [normSq2, Pi.smul_apply, norm_smul, Real.norm_of_nonneg hs.le]
     calc ∑ j, (s * ‖ζ j‖) ^ 2 ≤ ∑ _j : Fin n, s ^ 2 := Finset.sum_le_sum fun j _ => by
@@ -345,18 +345,18 @@ theorem mollify_sub_le_of_levi_trace_average (hL : leviFormCalculus) (hG : diskG
     setIntegral_nonneg measurableSet_ball fun t ht =>
       mul_nonneg (mul_nonneg (by positivity) (hLogNonneg t ht))
         (hFormOne2 _ (hmem ζ hζ t (ball_subset_closedBall ht)) (s • ζ))
-  have hfNeZero2 : ∀ ζ, 0 ≤ f ζ := fun ζ => by
-    rw [hFRel]
+  have hfNonneg : ∀ ζ, 0 ≤ f ζ := fun ζ => by
+    rw [hfEq]
     by_cases h : ρ ζ = 0
     · simp [h]
     · exact mul_nonneg (hρ.2.1 ζ) (hJNonneg ζ (hsupp ζ h))
   have hSumMeasurable : Measurable (leviTrace v) :=
     Finset.measurable_sum _ fun j _ => measurable_levi_form_apply v (restrictToVar j)
   set c₀ : ℝ := 2 / Real.pi * (s ^ 2 * n) with hc₀
-  have hC0Pos : 0 ≤ c₀ := by positivity
+  have hc0Nonneg : 0 ≤ c₀ := by positivity
   set T : ComplexVec n → ENNReal := fun ζ => ∫⁻ t in ball (0 : ℂ) 1,
     ENNReal.ofReal (-Real.log ‖t‖) * ENNReal.ofReal (leviTrace v (y + t • (s • ζ))) with hT
-  have hJEstimate3 : ∀ ζ ∈ ball (0 : ComplexVec n) 1, ENNReal.ofReal (J ζ) ≤ ENNReal.ofReal c₀ * T ζ := by
+  have hJLe : ∀ ζ ∈ ball (0 : ComplexVec n) 1, ENNReal.ofReal (J ζ) ≤ ENNReal.ofReal c₀ * T ζ := by
     intro ζ hζ
     have hcont : ContinuousOn (fun t : ℂ => leviForm2 v (y + t • (s • ζ)) (s • ζ)) (closedBall 0 1) :=
       (continuous_on_levi_form isOpen_ball hWitness (s • ζ)).comp (by fun_prop) (fun t ht => hmem ζ hζ t ht)
@@ -380,24 +380,24 @@ theorem mollify_sub_le_of_levi_trace_average (hL : leviFormCalculus) (hG : diskG
           calc _ ≤ 2 / Real.pi * (-Real.log ‖t‖) * (leviTrace v (y + t • (s • ζ)) * (s ^ 2 * n)) :=
                 mul_le_mul_of_nonneg_left h1 h2
             _ = _ := by rw [hc₀]; ring
-      _ = _ := by rw [ENNReal.ofReal_mul hC0Pos, ENNReal.ofReal_mul (hLogNonneg t ht)]
+      _ = _ := by rw [ENNReal.ofReal_mul hc0Nonneg, ENNReal.ofReal_mul (hLogNonneg t ht)]
   have hinner : ∀ t ∈ ball (0 : ℂ) 1, t ≠ 0 →
       ∫⁻ ζ, ENNReal.ofReal (ρ ζ) * ENNReal.ofReal (leviTrace v (y + t • (s • ζ))) ≤
         ENNReal.ofReal (K * M * V₁) := by
-    intro t ht hPos12
-    have htBound6 : 0 < ‖t‖ := norm_pos_iff.2 hPos12
+    intro t ht htNeZero
+    have hNormPos : 0 < ‖t‖ := norm_pos_iff.2 htNeZero
     have hlt : ‖t‖ < 1 := by simpa using ht
     set a : ℝ := ‖t‖ * s with ha
-    have ha0 : 0 < a := mul_pos htBound6 hs
-    have has_transfer : a ≤ s := by rw [ha]; nlinarith
+    have ha0 : 0 < a := mul_pos hNormPos hs
+    have haLe : a ≤ s := by rw [ha]; nlinarith
     set u : ℂ := t / ‖t‖ with hu
-    have hu1 : ‖u‖ = 1 := by rw [hu, norm_div, Complex.norm_real, norm_norm, div_self htBound6.ne']
-    have hSmulCompat : ∀ ζ : ComplexVec n, t • (s • ζ) = a • (u • ζ) := fun ζ => by
+    have hu1 : ‖u‖ = 1 := by rw [hu, norm_div, Complex.norm_real, norm_norm, div_self hNormPos.ne']
+    have hSmulEq : ∀ ζ : ComplexVec n, t • (s • ζ) = a • (u • ζ) := fun ζ => by
       ext j
-      have htc : (‖t‖ : ℂ) ≠ 0 := by exact_mod_cast htBound6.ne'
+      have htc : (‖t‖ : ℂ) ≠ 0 := by exact_mod_cast hNormPos.ne'
       simp only [Pi.smul_apply, smul_eq_mul, Complex.real_smul, hu, ha, Complex.ofReal_mul]
       field_simp
-    simp_rw [hSmulCompat]
+    simp_rw [hSmulEq]
     have hIntegralEq8 : ∫⁻ ζ, ENNReal.ofReal (ρ ζ) * ENNReal.ofReal (leviTrace v (y + a • (u • ζ))) =
         ∫⁻ ζ, (fun ζ => ENNReal.ofReal (ρ ζ) * ENNReal.ofReal (leviTrace v (y + a • ζ))) (u • ζ) :=
       lintegral_congr fun ζ => by simp only [hρ.2.2.2.2 u ζ hu1]
@@ -421,7 +421,7 @@ theorem mollify_sub_le_of_levi_trace_average (hL : leviFormCalculus) (hG : diskG
       _ ≤ ENNReal.ofReal K * (ENNReal.ofReal ((a ^ Module.finrank ℝ (ComplexVec n))⁻¹) *
             (ENNReal.ofReal M * volume (ball y a))) := by
           gcongr
-          exact hMass a ⟨ha0, has_transfer⟩
+          exact hvBound a ⟨ha0, haLe⟩
       _ = ENNReal.ofReal (K * M * V₁) := by
           rw [Measure.addHaar_ball volume y ha0.le, ← hOfRealVolume]
           have hpos : 0 < a ^ Module.finrank ℝ (ComplexVec n) := pow_pos ha0 _
@@ -430,18 +430,18 @@ theorem mollify_sub_le_of_levi_trace_average (hL : leviFormCalculus) (hG : diskG
           congr 1
           field_simp
   have hV0 : 0 ≤ V₁ := ENNReal.toReal_nonneg
-  have hErrorBound3 : ENNReal.ofReal (convolve ρ s v y - v y) ≤ ENNReal.ofReal (n * K * V₁ * s ^ 2 * M) := by
-    rw [heq, ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ hfNeZero2)]
+  have hFinalLe : ENNReal.ofReal (convolve ρ s v y - v y) ≤ ENNReal.ofReal (n * K * V₁ * s ^ 2 * M) := by
+    rw [heq, ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ hfNonneg)]
     calc ∫⁻ ζ, ENNReal.ofReal (f ζ)
         ≤ ∫⁻ ζ, ENNReal.ofReal c₀ * (ENNReal.ofReal (ρ ζ) * T ζ) := by
           refine lintegral_mono fun ζ => ?_
-          rw [hFRel, ENNReal.ofReal_mul (hρ.2.1 ζ)]
+          rw [hfEq, ENNReal.ofReal_mul (hρ.2.1 ζ)]
           by_cases h : ρ ζ = 0
           · simp [h]
           · calc ENNReal.ofReal (ρ ζ) * ENNReal.ofReal (J ζ)
                 ≤ ENNReal.ofReal (ρ ζ) * (ENNReal.ofReal c₀ * T ζ) := by
                   gcongr
-                  exact hJEstimate3 ζ (hsupp ζ h)
+                  exact hJLe ζ (hsupp ζ h)
               _ = _ := by ring
       _ = ENNReal.ofReal c₀ * ∫⁻ ζ, ∫⁻ t in ball (0 : ℂ) 1, ENNReal.ofReal (ρ ζ) *
             (ENNReal.ofReal (-Real.log ‖t‖) * ENNReal.ofReal (leviTrace v (y + t • (s • ζ)))) := by
@@ -460,8 +460,8 @@ theorem mollify_sub_le_of_levi_trace_average (hL : leviFormCalculus) (hG : diskG
       _ ≤ ENNReal.ofReal c₀ * ∫⁻ t in ball (0 : ℂ) 1,
             ENNReal.ofReal (-Real.log ‖t‖) * ENNReal.ofReal (K * M * V₁) := by
           refine mul_le_mul_of_nonneg_left (setLIntegral_mono' measurableSet_ball fun t ht => ?_) zero_le
-          by_cases hPos12 : t = 0
-          · simp [hPos12]
+          by_cases htNeZero : t = 0
+          · simp [htNeZero]
           · calc ∫⁻ ζ, ENNReal.ofReal (ρ ζ) *
                   (ENNReal.ofReal (-Real.log ‖t‖) * ENNReal.ofReal (leviTrace v (y + t • (s • ζ))))
                 = ENNReal.ofReal (-Real.log ‖t‖) *
@@ -470,19 +470,19 @@ theorem mollify_sub_le_of_levi_trace_average (hL : leviFormCalculus) (hG : diskG
                   congr 1
                   ext ζ
                   ring
-              _ ≤ _ := mul_le_mul_of_nonneg_left (hinner t ht hPos12) zero_le
+              _ ≤ _ := mul_le_mul_of_nonneg_left (hinner t ht htNeZero) zero_le
       _ = ENNReal.ofReal c₀ * (ENNReal.ofReal (Real.pi / 2) * ENNReal.ofReal (K * M * V₁)) := by
-          rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, ← hlog,
+          rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, ← hBound,
             ← ofReal_integral_eq_lintegral_ofReal hVolumeAux
               ((ae_restrict_iff' measurableSet_ball).2 (ae_of_all _ hLogNonneg))]
       _ = ENNReal.ofReal (n * K * V₁ * s ^ 2 * M) := by
-          rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul hC0Pos]
+          rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul hc0Nonneg]
           congr 1
           rw [hc₀]
           field_simp
   have hR : 0 ≤ n * K * V₁ * s ^ 2 * M :=
     mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (Nat.cast_nonneg n) hK0) hV0) (sq_nonneg s)) hM
-  have := (ENNReal.ofReal_le_ofReal_iff hR).1 hErrorBound3
+  have := (ENNReal.ofReal_le_ofReal_iff hR).1 hFinalLe
   linarith
 
 end ArithmeticCore.Hyperbolic2.MollifierSubharmonicEstimate

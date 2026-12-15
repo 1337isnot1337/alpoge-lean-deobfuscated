@@ -49,7 +49,7 @@ theorem smooth_cartier_comap_open_immersion {V W : Scheme.{u}} {k : Type u} [Fie
   refine ⟨hD.1.comap_of_open_immersion f, ?_⟩
   have : IsOpenImmersion g := hg
   have : AlgebraicGeometry.Smooth g := inferInstance
-  have hOff2 : AlgebraicGeometry.Smooth (D.subschemeι ≫ p) := hD.2
+  have hSmooth : AlgebraicGeometry.Smooth (D.subschemeι ≫ p) := hD.2
   have hcomp : (D.comap f).subschemeι ≫ f ≫ p = g ≫ D.subschemeι ≫ p := by
     rw [← Category.assoc, ← hgSpec8, Category.assoc]
   rw [hcomp]

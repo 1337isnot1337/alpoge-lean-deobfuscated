@@ -51,72 +51,72 @@ private theorem scaled_primitive_pair_card_bound {C₁ C₂ : ℕ → ℕ} (hind
     (F.card : ℝ) ≤ (zeroCoefficientCountConstant n * X ^ ((1 : ℝ) / 2 + 1 / ((n : ℝ) + 1)) +
       4 * (C₁ n + C₂ n) * X ^ ((5 : ℝ) / 6 + 1 / ((n : ℝ) + 1)) * Y ^ (-(1 : ℝ) / 36)) *
         ((d : ℝ) ^ 2)⁻¹ := by
-  have hXZero : 0 ≤ X := by linarith
-  have hYNonneg : 0 < Y := by linarith
-  have hBAux2 := Real.rpow_nonneg hXZero ((5 : ℝ) / 6 + 1 / ((n : ℝ) + 1))
+  have hXNonneg33 : 0 ≤ X := by linarith
+  have hYPos : 0 < Y := by linarith
+  have hRpowNonneg := Real.rpow_nonneg hXNonneg33 ((5 : ℝ) / 6 + 1 / ((n : ℝ) + 1))
   rcases F.eq_empty_or_nonempty with rfl | ⟨q₀, hq₀⟩
   · simp only [card_empty, Nat.cast_zero]
-    have := Real.rpow_nonneg hXZero ((1 : ℝ) / 2 + 1 / ((n : ℝ) + 1))
-    have := Real.rpow_nonneg hYNonneg.le (-(1 : ℝ) / 36)
+    have := Real.rpow_nonneg hXNonneg33 ((1 : ℝ) / 2 + 1 / ((n : ℝ) + 1))
+    have := Real.rpow_nonneg hYPos.le (-(1 : ℝ) / 36)
     positivity
-  have hBasicBound : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hTwelve : (0 : ℝ) < (d : ℝ) ^ 12 := by positivity
+  have hOneLeD : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hDPowPos : (0 : ℝ) < (d : ℝ) ^ 12 := by positivity
   have hε : (0 : ℝ) ≤ 1 / ((n : ℝ) + 1) := by positivity
   have hX' : 1 ≤ X / (d : ℝ) ^ 12 := by
     have h1 : (1 : ℝ) ≤ conductorAwayFromTwoThree q₀.1 q₀.2 := by
       exact_mod_cast large_prime_conductor_pos q₀.1 q₀.2
-    rw [le_div_iff₀ hTwelve]
+    rw [le_div_iff₀ hDPowPos]
     nlinarith [(hF q₀ hq₀).2.2.1]
   set v := (Y / (36 * d)) ^ ((1 : ℝ) / 36) with hWitness
-  have hNz2 : 0 < v := by positivity
+  have hVPos : 0 < v := by positivity
   have hPow36 : v ^ 36 = Y / (36 * d) := by
     have := Real.rpow_inv_natCast_pow (x := Y / (36 * d)) (n := 36) (by positivity) (by norm_num)
     rw [hWitness, one_div]
     exact_mod_cast this
   have hT : (v ^ 12) ^ (-(1 : ℝ) / 12) = v⁻¹ := by
-    rw [← Real.rpow_natCast, ← Real.rpow_mul hNz2.le]
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hVPos.le]
     norm_num [Real.rpow_neg_one]
-  have hScaledEq : v⁻¹ ≤ 2 * d * Y ^ (-(1 : ℝ) / 36) := by
-    rw [hWitness, ← Real.inv_rpow (by positivity), inv_div, Real.div_rpow (by positivity) hYNonneg.le,
-      neg_div, Real.rpow_neg hYNonneg.le, div_eq_mul_inv]
+  have hVInvLe : v⁻¹ ≤ 2 * d * Y ^ (-(1 : ℝ) / 36) := by
+    rw [hWitness, ← Real.inv_rpow (by positivity), inv_div, Real.div_rpow (by positivity) hYPos.le,
+      neg_div, Real.rpow_neg hYPos.le, div_eq_mul_inv]
     gcongr
-    exact root_thirty_six_mul_le_twice hBasicBound
+    exact root_thirty_six_mul_le_twice hOneLeD
   have hcard := hind n (X / (d : ℝ) ^ 12) (v ^ 12) hX' (by positivity) F fun q hq => by
     obtain ⟨hr, hD, hN, hIndexJ⟩ := hF q hq
-    refine ⟨hr, hD, by rw [le_div_iff₀ hTwelve]; linarith, ?_⟩
+    refine ⟨hr, hD, by rw [le_div_iff₀ hDPowPos]; linarith, ?_⟩
     refine lt_of_pow_lt_pow_left₀ 3 (by positivity) ?_
     rw [← pow_mul, hPow36, div_lt_iff₀ (by positivity)]
     linarith
   have ha : (X / (d : ℝ) ^ 12) ^ ((1 : ℝ) / 2 + 1 / ((n : ℝ) + 1)) ≤
       X ^ ((1 : ℝ) / 2 + 1 / ((n : ℝ) + 1)) / (d : ℝ) ^ 2 := by
-    rw [Real.div_rpow hXZero hTwelve.le]
-    refine div_le_div_of_nonneg_left (Real.rpow_nonneg hXZero _) (by positivity) ?_
-    exact (pow_le_pow_right₀ hBasicBound (by norm_num)).trans (cube_le_twelfth_pow_rpow hBasicBound (by linarith))
+    rw [Real.div_rpow hXNonneg33 hDPowPos.le]
+    refine div_le_div_of_nonneg_left (Real.rpow_nonneg hXNonneg33 _) (by positivity) ?_
+    exact (pow_le_pow_right₀ hOneLeD (by norm_num)).trans (cube_le_twelfth_pow_rpow hOneLeD (by linarith))
   have hb : (X / (d : ℝ) ^ 12) ^ ((5 : ℝ) / 6 + 1 / ((n : ℝ) + 1)) ≤
       X ^ ((5 : ℝ) / 6 + 1 / ((n : ℝ) + 1)) / (d : ℝ) ^ 3 := by
-    rw [Real.div_rpow hXZero hTwelve.le]
-    exact div_le_div_of_nonneg_left hBAux2 (by positivity) (cube_le_twelfth_pow_rpow hBasicBound (by linarith))
+    rw [Real.div_rpow hXNonneg33 hDPowPos.le]
+    exact div_le_div_of_nonneg_left hRpowNonneg (by positivity) (cube_le_twelfth_pow_rpow hOneLeD (by linarith))
   rw [hT] at hcard
   refine hcard.trans ?_
   calc _ ≤ zeroCoefficientCountConstant n * (X ^ ((1 : ℝ) / 2 + 1 / ((n : ℝ) + 1)) / (d : ℝ) ^ 2) +
         2 * (C₁ n + C₂ n) * (X ^ ((5 : ℝ) / 6 + 1 / ((n : ℝ) + 1)) / (d : ℝ) ^ 3) *
           (2 * d * Y ^ (-(1 : ℝ) / 36)) := by
         refine add_le_add (mul_le_mul_of_nonneg_left ha (by positivity))
-          (mul_le_mul (mul_le_mul_of_nonneg_left hb (by positivity)) hScaledEq (by positivity)
-            (mul_nonneg (by positivity) (div_nonneg hBAux2 (by positivity))))
+          (mul_le_mul (mul_le_mul_of_nonneg_left hb (by positivity)) hVInvLe (by positivity)
+            (mul_nonneg (by positivity) (div_nonneg hRpowNonneg (by positivity))))
     _ = _ := by
         field_simp
         ring
 
 theorem pair_count_of_primitive_count : TailCountFromPrimitiveReduction := by
-  intro hReductionBound C₁ C₂ hind f n X Y hY hYX S hS
+  intro hSetup C₁ C₂ hind f n X Y hY hYX S hS
   have hX : 1 ≤ X := hY.trans hYX
   have key : ∀ q ∈ S, ∃ (d : ℕ) (A' B' : ℤ), 1 ≤ d ∧ q.1 = (d : ℤ) ^ 4 * A' ∧
       q.2 = (d : ℤ) ^ 6 * B' ∧ IsMinimalPair A' B' ∧ discriminantForm A' B' ≠ 0 ∧
       (d : ℝ) ^ 12 * conductorAwayFromTwoThree A' B' ≤ X ∧
       Y < 36 * (d : ℝ) * (discriminantToLargeConductorRatio A' B' : ℝ) ^ 3 := fun q hq => by
-    obtain ⟨d, A', B', h1, h2, h3, h4, h5, h6, h7, -⟩ := hReductionBound f X Y hX hY q.1 q.2 (hS q hq)
-    exact ⟨d, A', B', h1, h2, h3, h4, h5, h6, h7⟩
+    obtain ⟨d, A', B', h1, h2, h3, h4, h5, hDivProp, h7, -⟩ := hSetup f X Y hX hY q.1 q.2 (hS q hq)
+    exact ⟨d, A', B', h1, h2, h3, h4, h5, hDivProp, h7⟩
   choose! d A' B' hd hA hB hr hD hN hIndexJ using key
   have hmaps : (S : Set (ℤ × ℤ)).MapsTo d (Icc 1 ⌊X⌋₊) := by
     intro q hq
@@ -127,7 +127,7 @@ theorem pair_count_of_primitive_count : TailCountFromPrimitiveReduction := by
     nlinarith [hN q hq]
   set M := zeroCoefficientCountConstant n * X ^ ((1 : ℝ) / 2 + 1 / ((n : ℝ) + 1)) +
     4 * (C₁ n + C₂ n) * X ^ ((5 : ℝ) / 6 + 1 / ((n : ℝ) + 1)) * Y ^ (-(1 : ℝ) / 36) with hM
-  have hFiberSum : ∀ e ∈ Icc 1 ⌊X⌋₊, ((S.filter fun q => d q = e).card : ℝ) ≤ M * ((e : ℝ) ^ 2)⁻¹ := by
+  have hCardBound : ∀ e ∈ Icc 1 ⌊X⌋₊, ((S.filter fun q => d q = e).card : ℝ) ≤ M * ((e : ℝ) ^ 2)⁻¹ := by
     intro e he
     have hinj : Set.InjOn (fun q => (A' q, B' q)) (S.filter fun q => d q = e) := by
       intro q hq r hr hqr
@@ -140,10 +140,10 @@ theorem pair_count_of_primitive_count : TailCountFromPrimitiveReduction := by
     simp only [mem_image, mem_filter]
     rintro _ ⟨q, ⟨hq, rfl⟩, rfl⟩
     exact ⟨hr q hq, hD q hq, hN q hq, hIndexJ q hq⟩
-  have hXZero : 0 ≤ X := by linarith
-  have hMBound : 0 ≤ M := by
-    have := Real.rpow_nonneg hXZero ((1 : ℝ) / 2 + 1 / ((n : ℝ) + 1))
-    have := Real.rpow_nonneg hXZero ((5 : ℝ) / 6 + 1 / ((n : ℝ) + 1))
+  have hXNonneg33 : 0 ≤ X := by linarith
+  have hMNonneg : 0 ≤ M := by
+    have := Real.rpow_nonneg hXNonneg33 ((1 : ℝ) / 2 + 1 / ((n : ℝ) + 1))
+    have := Real.rpow_nonneg hXNonneg33 ((5 : ℝ) / 6 + 1 / ((n : ℝ) + 1))
     have := Real.rpow_nonneg (by linarith : (0 : ℝ) ≤ Y) (-(1 : ℝ) / 36)
     positivity
   have hab : X ^ ((1 : ℝ) / 2 + 1 / ((n : ℝ) + 1)) ≤
@@ -153,14 +153,14 @@ theorem pair_count_of_primitive_count : TailCountFromPrimitiveReduction := by
       _ = X ^ ((5 : ℝ) / 6 + 1 / ((n : ℝ) + 1)) * X ^ (-(1 : ℝ) / 36) :=
           Real.rpow_add (by linarith) _ _
       _ ≤ _ := mul_le_mul_of_nonneg_left
-          (Real.rpow_le_rpow_of_nonpos (by linarith) hYX (by norm_num)) (Real.rpow_nonneg hXZero _)
+          (Real.rpow_le_rpow_of_nonpos (by linarith) hYX (by norm_num)) (Real.rpow_nonneg hXNonneg33 _)
   calc (S.card : ℝ) = ∑ e ∈ Icc 1 ⌊X⌋₊, ((S.filter fun q => d q = e).card : ℝ) := by
         rw [card_eq_sum_card_fiberwise hmaps]
         push_cast
         rfl
-    _ ≤ ∑ e ∈ Icc 1 ⌊X⌋₊, M * ((e : ℝ) ^ 2)⁻¹ := sum_le_sum hFiberSum
+    _ ≤ ∑ e ∈ Icc 1 ⌊X⌋₊, M * ((e : ℝ) ^ 2)⁻¹ := sum_le_sum hCardBound
     _ = M * ∑ e ∈ Icc 1 ⌊X⌋₊, ((e : ℝ) ^ 2)⁻¹ := (mul_sum _ _ _).symm
-    _ ≤ M * 2 := mul_le_mul_of_nonneg_left (sum_inv_sq_le_two2 _) hMBound
+    _ ≤ M * 2 := mul_le_mul_of_nonneg_left (sum_inv_sq_le_two2 _) hMNonneg
     _ ≤ _ := by
         rw [hM, combinedCountingBound2]
         push_cast

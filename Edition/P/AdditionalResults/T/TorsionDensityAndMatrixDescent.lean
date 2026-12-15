@@ -50,7 +50,7 @@ private theorem eval_slice_eq_update (H : MvPolynomial (Fin r × ι) K) (x : Fin
       simp
     · simp [update_of_ne (Ne.symm hWitness)]
 
-theorem IsBlockHomogeneous.eval_smul_eq_zero [Fintype B] {β : ι → B} {H : MvPolynomial ι K} (h : IsBlockHomogeneous β H)
+theorem IsBlockHomogeneous.eval_block_scale_eq_zero_iff [Fintype B] {β : ι → B} {H : MvPolynomial ι K} (h : IsBlockHomogeneous β H)
     {κ : B → K}
     (hκ : ∀ b, κ b ≠ 0) (x : ι → K) : eval (fun l => κ (β l) * x l) H = 0 ↔ eval x H = 0 := by
   obtain ⟨k, hk⟩ := h
@@ -102,7 +102,7 @@ theorem IsBlockHomogeneous.eval_eq_zero_of_homogeneous_transfer {S T : Set (ι �
             exact h2 i (by simp [hij, hi])
   exact key Finset.univ x (fun j _ => hx j) fun j hj => absurd (Finset.mem_univ j) hj
 
-theorem IsBlockHomogeneous.exists_nonvanishing_point_nonzero [Infinite K] {A : Type} {p : A → ι → K}
+theorem IsBlockHomogeneous.exists_eval_ne_zero_of_homogeneous_dense [Infinite K] {A : Type} {p : A → ι → K}
     (hp : ∀ (Q : MvPolynomial ι K) (n : ℕ), Q.IsHomogeneous n → (∀ a, eval (p a) Q = 0) → Q = 0)
     {H : MvPolynomial (Fin r × ι) K} (h : IsBlockHomogeneous Prod.fst H) (h0 : H ≠ 0) :
     ∃ a : Fin r → A, eval (fun v => p (a v.1) v.2) H ≠ 0 := by
@@ -141,7 +141,7 @@ private theorem eval_block_scaled_eq_zero_iff [Fintype B] (i : L →+* ℂ) {β 
     (h : IsBlockHomogeneous β Q) {κ : B → ℂ}
     (hκ : ∀ b, κ b ≠ 0) (x : ι → L) :
       eval (fun l => κ (β l) * i (x l)) (map i Q) = 0 ↔ eval x Q = 0 := by
-  rw [(isBlockHomogeneous_map i h).eval_smul_eq_zero hκ]
+  rw [(isBlockHomogeneous_map i h).eval_block_scale_eq_zero_iff hκ]
   exact .trans (by rw [map_eval]; rfl) (_root_.map_eq_zero i)
 
 theorem RepresentsPoint3.eval_eq_zero {i : L →+* ℂ} {x : ι → L} {p : ι → ℂ} (h : RepresentsPoint3 i x p)
@@ -172,29 +172,29 @@ theorem LatticeNonvanishingProperty.exists_torsion_tuple_eval_ne_zero (h : Latti
 variable (z f ρ) in
 def smallHeightTorsionCandidates : Set (BoundedCoordinatePair (Fin g) N → L) :=
   {x | ∃ l, RepresentsPoint3 z.i x (thetaCoordinate2 N z.Ω (scaledLatticePoint M l)) ∧ logHeight x ≤ logHeight z.y ∧
-    ∀ b ∉ range f, eval x (pderiv b (equation2 f b (ρ b))) ≠ 0}
+    ∀ b ∉ range f, eval x (pderiv b (homogeneousForm f b (ρ b))) ≠ 0}
 
 theorem regular_torsion_has_dense_range (hT : TorsionValueHeightBound) (hD : LatticeNonvanishingProperty) (hN : Even N) (hM : M ≠ 0)
     {a : ℕ}
     (hk : N * k.factorial ∣ M) (ha : a + r * N ^ (2 * g) * d ≤ k)
     (hf : ∀ (Q : MvPolynomial (Option (Fin g)) ℂ) n, Q.IsHomogeneous n →
       (∀ a, eval (thetaCoordinate2 N z.Ω a ∘ f) Q = 0) → Q = 0)
-    (hρ : ∀ b ∉ range f, ∃ a, eval (thetaCoordinate2 N z.Ω a) (pderiv b (map z.i (equation2 f b (ρ b)))) ≠ 0) :
-    IteratedDegreeBounds.HasDenseRange r a f (smallHeightTorsionCandidates z f ρ) := by
+    (hρ : ∀ b ∉ range f, ∃ a, eval (thetaCoordinate2 N z.Ω a) (pderiv b (map z.i (homogeneousForm f b (ρ b)))) ≠ 0) :
+    IteratedDegreeBounds.AvoidsBoundedBlockHomogeneousZeros r a f (smallHeightTorsionCandidates z f ρ) := by
   classical
   intro S hS h
-  have hom (b) : (pderiv b (equation2 f b (ρ b))).IsHomogeneous (d - 1) :=
+  have hom (b) : (pderiv b (homogeneousForm f b (ρ b))).IsHomogeneous (d - 1) :=
     (genericPoly_isHomogeneous b (ρ b)).pderiv
   have d₁ (H : MvPolynomial (Fin r × Option (Fin g)) L) :
       (rename (Prod.map id f) (map z.i H)).totalDegree ≤ H.totalDegree :=
     (totalDegree_rename_le _ _).trans (Finset.sup_mono (support_map_subset _ _))
   have d₂ (v : Fin r × BoundedCoordinatePair (Fin g) N) :
-      (rename (Prod.mk v.1) (map z.i (pderiv v.2 (equation2 f v.2 (ρ v.2))))).totalDegree ≤ d :=
+      (rename (Prod.mk v.1) (map z.i (pderiv v.2 (homogeneousForm f v.2 (ρ v.2))))).totalDegree ≤ d :=
     (totalDegree_rename_le _ _).trans (((hom v.2).map z.i).totalDegree_le.trans (Nat.sub_le _ _))
   obtain ⟨l, hl⟩ := hD.exists_torsion_tuple_eval_ne_zero z.isPeriodMatrix hN hM hk
     (S.disjSum (Finset.univ.filter fun v : Fin r × BoundedCoordinatePair (Fin g) N => v.2 ∉ range f))
     (Sum.elim (fun H => rename (Prod.map id f) (map z.i H))
-      fun v => rename (Prod.mk v.1) (map z.i (pderiv v.2 (equation2 f v.2 (ρ v.2))))) (by
+      fun v => rename (Prod.mk v.1) (map z.i (pderiv v.2 (homogeneousForm f v.2 (ρ v.2))))) (by
       rw [Finset.sum_disjSum]
       simp only [Sum.elim_inl, Sum.elim_inr]
       refine (add_le_add ((Finset.sum_le_sum fun H _ => d₁ H).trans hS)
@@ -205,7 +205,7 @@ theorem regular_torsion_has_dense_range (hT : TorsionValueHeightBound) (hD : Lat
       rintro (H | v) m
       · obtain ⟨h0, hb⟩ := h H (Finset.inl_mem_disjSum.1 m)
         obtain ⟨a, ha⟩ :=
-          (isBlockHomogeneous_map z.i hb).exists_nonvanishing_point_nonzero (p := fun a => thetaCoordinate2 N z.Ω a ∘ f) hf
+          (isBlockHomogeneous_map z.i hb).exists_eval_ne_zero_of_homogeneous_dense (p := fun a => thetaCoordinate2 N z.Ω a ∘ f) hf
           ((map_ne_zero_iff _ (map_injective z.i z.i.injective)).2 h0)
         exact ⟨(isBlockHomogeneous_map z.i hb).rename (φ := Prod.map id f) (β' := Prod.fst) id fun _ => rfl, a,
           by rwa [Sum.elim_inl, eval_rename]⟩
@@ -228,14 +228,14 @@ theorem regular_torsion_has_dense_range (hT : TorsionValueHeightBound) (hD : Lat
     exact congrArg (MvPolynomial.eval · (map z.i H)) (funext fun v => congrFun (e v.1) (f v.2))
 
 theorem mem_candidates_height_bounds (hK : VanishingDerivativeRelation) (hI : JetMinorsNonvanishing g N) (hH : TangentHeightComparison g N M c)
-    (hρ : ∀ b ∉ range f, ∀ a, eval (thetaCoordinate2 N z.Ω a) (map z.i (equation2 f b (ρ b))) = 0)
+    (hρ : ∀ b ∉ range f, ∀ a, eval (thetaCoordinate2 N z.Ω a) (map z.i (homogeneousForm f b (ρ b))) = 0)
     {x : BoundedCoordinatePair (Fin g) N → L} (hx : x ∈ smallHeightTorsionCandidates z f ρ) :
-    HasFiniteDegreeSteps f (fun b => equation2 f b (ρ b)) x ∧ logHeight x ≤ logHeight z.y ∧
-      ∀ v, IsPolyBasis f (fun b => equation2 f b (ρ b)) x v →
-        (g + 2) * logHeight z.y - c * finrank ℚ L ≤ logHeight (restrictedTuple v) := by
+    IsRegularCoordinateSystem2 f (fun b => homogeneousForm f b (ρ b)) x ∧ logHeight x ≤ logHeight z.y ∧
+      ∀ v, IsDualTangentFamily f (fun b => homogeneousForm f b (ρ b)) x v →
+        (g + 2) * logHeight z.y - c * finrank ℚ L ≤ logHeight (coordinateMinor v) := by
   obtain ⟨l, hl, hh, hs⟩ := hx
   have h (b) (hb : b ∉ range f) :
-    eval x (equation2 f b (ρ b)) = 0 ∧ eval x (pderiv b (equation2 f b (ρ b))) ≠ 0 :=
+    eval x (homogeneousForm f b (ρ b)) = 0 ∧ eval x (pderiv b (homogeneousForm f b (ρ b))) ≠ 0 :=
     ⟨(hl.eval_eq_zero (genericPoly_isHomogeneous b (ρ b))).1 (hρ b hb _), hs b hb⟩
   refine ⟨nondegenerate_of_simple_roots h, hh, fun v hWitness => sub_le_iff_le_add.2 (hH L z l _ ?_)⟩
   obtain ⟨κ, hκ, e⟩ := hl
@@ -255,13 +255,13 @@ theorem thetaHeightBound_of_density {e : ℕ → ℕ} {k C : ℕ → ℕ → ℕ
   generalize k g N = k at hd hk hz ⊢
   have inj : Injective f := fun i j o => X_injective (R := ℂ) (sub_eq_zero.1 (hf _ 1
     ((isHomogeneous_X ℂ i).sub (isHomogeneous_X ℂ j)) fun a => by simp [o]))
-  have hDataZ : Fintype.card (BoundedCoordinatePair (Fin g) N × (Fin d → Option (Option (Fin g)))) ≤ jetCountBound k g
+  have hCardLe : Fintype.card (BoundedCoordinatePair (Fin g) N × (Fin d → Option (Option (Fin g)))) ≤ jetCountBound k g
     N := by
     rw [Fintype.card_prod, card_boundedCoordinatePair, Fintype.card_fun, Fintype.card_option, Fintype.card_option,
       Fintype.card_fin,
       Fintype.card_fin]
     exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by omega) hk)
-  have h := height_bound_of_dense_specialization (n := iterationInputBound k g N) (r := replicate2 k g N) (R := Lemmas2 d f)
+  have h := height_bound_of_dense_specialization (n := iterationInputBound k g N) (r := replicate2 k g N) (R := universalHomogeneousForm d f)
     (z := fun s : _ × _ => ρ s.1 s.2) hC inj (by rw [card_boundedCoordinatePair, iterationInputBound]; omega) (by
       rw [iterationInputBound]; omega)
     (fun b _ => universalPoly_small (by rw [iterationInputBound]; omega) b) (logHeight_nonneg z.y)
@@ -273,11 +273,11 @@ theorem thetaHeightBound_of_density {e : ℕ → ℕ} {k C : ℕ → ℕ → ℕ
       rw [separationBound3]
       omega) hf fun b hb => by rw [map_genericPoly]; exact (hρ b hb).2)
   have hr : (replicate2 k g N : ℝ) ≤ bound e (iterationInputBound k g N) :=
-    Nat.cast_le.2 (le_trans (by rw [iterationInputBound]; omega) (depth_le_bound_of_not_injective e _))
+    Nat.cast_le.2 (le_trans (by rw [iterationInputBound]; omega) (le_bound2 e _))
   have hc : (replicate2 k g N : ℝ) = (jetCountBound k g N + 1) * k + 2 := by rw [replicate2]; push_cast; rfl
   have h1 : 0 ≤ Real.log |(discr L : ℝ)| :=
     Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero L))
-  have h3 := mul_le_mul (add_le_add_left (Nat.cast_le (α := ℝ).2 hDataZ) 1) hz (logHeight_nonneg _) (by
+  have h3 := mul_le_mul (add_le_add_left (Nat.cast_le (α := ℝ).2 hCardLe) 1) hz (logHeight_nonneg _) (by
     positivity)
   have h4 : (replicate2 k g N : ℝ) * (c + 1) * finrank ℚ L ≤
       bound e (iterationInputBound k g N) * (c + 1) * finrank ℚ L * (1 + Real.log |(discr L : ℝ)|) :=
@@ -309,7 +309,7 @@ theorem computable_height_bound_exists : ComputableHeightBound := by
     bound e (iterationInputBound (k g N) g N),
     fun he hk => ?_, fun C hC hK hT hD hE g N c hN h2 hI hH => ?_⟩
   · obtain ⟨h₁, h₂⟩ := computable_replicate_and_iterationBound hk
-    have h₃ := (bound_computable he).comp h₂
+    have h₃ := (computable_bound7 he).comp h₂
     have h₄ : Computable fun p : ℕ × ℕ => separationBound3 e (k p.1 p.2) p.1 p.2 :=
       BasicComputability.computable_nat_add4 (BasicComputability.computable_nat_add4 h₃
         (BasicComputability.computable_nat_mul4 (BasicComputability.computable_nat_mul4 h₁ (by

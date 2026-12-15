@@ -77,51 +77,51 @@ private theorem exists_common_denominator_rational_adjoin {ι κ K : Type} [Fint
   rw [← hcast, mul_assoc]
 
 theorem bounded_representation_of_relations : EquivariantFiltrationOfMatrixBounds := by
-  intro G G' hL hHoms hHeightEstimates hEBound4
+  intro G G' hL hHoms hSecond hThird
   have hG : Good G := hL.1
-  have hHomProperty : RationalToIntegralSolution G := hHoms.2.2.1
-  intro E g ι κ μ _ _ _ w v x hw hWitness hx hκ ⟨a, ha⟩
+  have hProp : RationalToIntegralSolution G := hHoms.2.2.1
+  intro E g ι κ μ _ _ _ w v x hw hv hx hκ ⟨a, ha⟩
   classical
   let v' : Option κ × μ → E.K := fun p => p.1.elim (x p.2) fun j => v (j, p.2)
-  have hgLe : g < G g := hG.lowerTail g
+  have hGrowth : g < G g := hG.lowerTail g
   have hGraded7 : E.StructuralData (G g) v' := by
-    refine ⟨hw.1.trans hgLe.le, ?_, ?_⟩
-    · have h1 : card (κ × μ) ≤ g := hWitness.2.1
+    refine ⟨hw.1.trans hGrowth.le, ?_, ?_⟩
+    · have h1 : card (κ × μ) ≤ g := hv.2.1
       have h2 : card μ ≤ g := hx.2.1
       have h3 : g + g ≤ G g := by simpa using hG.val_add_le (i := 0) (b := g) le_rfl le_rfl
       simp only [card_prod, card_option] at h1 ⊢
       nlinarith
     · rintro ⟨_ | j, s⟩
-      · exact alg_of_size_mono2 (hx.2.2 s) hgLe.le
-      · exact alg_of_size_mono2 (hWitness.2.2 (j, s)) hgLe.le
-  obtain ⟨m, A, hA, hiff⟩ := hEBound4 E (G g) ι (Option κ) μ w v' (graded_family_mono7 hw hgLe.le) hGraded7
+      · exact alg_of_size_mono2 (hx.2.2 s) hGrowth.le
+      · exact alg_of_size_mono2 (hv.2.2 (j, s)) hGrowth.le
+  obtain ⟨m, A, hA, hiff⟩ := hThird E (G g) ι (Option κ) μ w v' (graded_family_mono7 hw hGrowth.le) hGraded7
     (by simp only [card_option]; omega)
-  obtain ⟨f, hf, hgen⟩ := hHeightEstimates E (G g) ι w (graded_family_mono7 hw hgLe.le)
-  have hAction4 : ∀ i, ∑ j : κ, aeval w (A i (some j)) * (a j : E.K) = aeval w (A i none) := by
+  obtain ⟨f, hf, hgen⟩ := hSecond E (G g) ι w (graded_family_mono7 hw hGrowth.le)
+  have hLinRel : ∀ i, ∑ j : κ, aeval w (A i (some j)) * (a j : E.K) = aeval w (A i none) := by
     have hmem : ∀ o : Option κ, (o.elim (-1) fun j => (a j : E.K)) ∈ gen w := by
       rintro (_ | j)
       · exact neg_mem (one_mem _)
       · exact IntermediateField.algebra_adjoin_le_adjoin ℚ _ (a j).2
-    have hSolution := (hiff _ hmem).1 fun s => by simp [v', Fintype.sum_option, ha s]
+    have hIff := (hiff _ hmem).1 fun s => by simp [v', Fintype.sum_option, ha s]
     intro i
-    have hi := hSolution i
+    have hi := hIff i
     simp only [Fintype.sum_option, Option.elim] at hi
     linear_combination hi
   obtain ⟨D, hD, P, hP⟩ := exists_common_denominator_rational_adjoin w a
   let F : Fin m → MvPolynomial ι ℤ := fun i => ∑ j, A i (some j) * P j - (D : MvPolynomial ι ℤ) * A i none
-  have hFSpec8 : ∀ i, F i ∈ differenceChartEquations w := by
+  have hFMem : ∀ i, F i ∈ differenceChartEquations w := by
     intro i
     rw [RingHom.mem_ker]
     simp only [F, map_sub, map_sum, map_mul, map_natCast, ← hP]
-    rw [← hAction4 i, Finset.mul_sum, sub_eq_zero]
+    rw [← hLinRel i, Finset.mul_sum, sub_eq_zero]
     exact Finset.sum_congr rfl fun j _ => by ring
-  choose e he using fun i => hgen (F i) (hFSpec8 i)
+  choose e he using fun i => hgen (F i) (hFMem i)
   choose c hc using fun i => Ideal.mem_span_range_iff_exists_fun.1 (he i)
   let M : Matrix (Fin m) (κ ⊕ Fin m × Fin (G (G g))) (MvPolynomial ι ℤ) :=
     Matrix.of fun i col => Sum.elim (fun j => A i (some j)) (fun p => if p.1 = i then f p.2 else 0) col
   let b : Fin m → MvPolynomial ι ℤ := fun i => A i none
   have hn2 : (G (G g) + 2) ^ 2 ≤ G (G (G g)) := (Nat.pow_le_pow_right (by omega) (by omega)).trans (hG.2 (G (G g)))
-  have hUpper : Small2 (G (G (G g))) M := by
+  have hLevel : Small2 (G (G (G g))) M := by
     refine ⟨?_, ?_⟩
     · have h := hA.1
       simp only [card_sum, card_prod, card_fin, card_option] at h ⊢
@@ -169,9 +169,9 @@ theorem bounded_representation_of_relations : EquivariantFiltrationOfMatrixBound
     rw [hX, hY, hci]
     linear_combination ((D : MvPolynomial ι ℚ) * castPoly2 ℚ (A i none) -
       ∑ j, castPoly2 ℚ (A i (some j)) * castPoly2 ℚ (P j)) * hE + castPoly2 ℚ (A i none) * hCD
-  obtain ⟨N, y, hN, hNLeMul, hyMem, hy⟩ := hHomProperty (G (G (G g))) ι (Fin m) (κ ⊕ Fin m × Fin (G (G g))) M b hUpper hb hExistsSolution
+  obtain ⟨N, y, hN, hy1, hy2, hy⟩ := hProp (G (G (G g))) ι (Fin m) (κ ⊕ Fin m × Fin (G (G g))) M b hLevel hb hExistsSolution
   have hle : ∀ t, t ≤ G (G (G (G g))) → t ≤ G' g := fun t ht => hL.le (i := 4) (b := g) ht (by norm_num)
-  refine ⟨N, fun j => y (Sum.inl j), hN, hle N hNLeMul, fun j => bounded_mono176 (hyMem _) (hle _ le_rfl), ?_⟩
+  refine ⟨N, fun j => y (Sum.inl j), hN, hle N hy1, fun j => bounded_mono176 (hy2 _) (hle _ le_rfl), ?_⟩
   have hz : ∀ i, ∑ j : κ, aeval w (A i (some j)) * aeval w (y (Sum.inl j)) = (N : E.K) * aeval w (A i none) := by
     intro i
     have h := congrArg (aeval w) (congrFun hy i)
@@ -184,11 +184,11 @@ theorem bounded_representation_of_relations : EquivariantFiltrationOfMatrixBound
     simp only [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, map_add, map_sum, map_mul, h0, zero_mul,
       Finset.sum_const_zero, add_zero, Pi.smul_apply, nsmul_eq_mul] at h
     simpa [M, b] using h
-  have hMem7 : ∀ o : Option κ, (o.elim (-(N : E.K)) fun j => aeval w (y (Sum.inl j))) ∈ gen w := by
+  have hGenMem : ∀ o : Option κ, (o.elim (-(N : E.K)) fun j => aeval w (y (Sum.inl j))) ∈ gen w := by
     rintro (_ | j)
     · exact neg_mem (natCast_mem _ N)
     · exact aeval_mem_gen w _
-  have hs := (hiff _ hMem7).2 fun i => by
+  have hs := (hiff _ hGenMem).2 fun i => by
     simp only [Fintype.sum_option, Option.elim]
     rw [hz i]
     ring

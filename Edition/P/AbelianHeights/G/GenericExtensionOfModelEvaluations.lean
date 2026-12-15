@@ -54,15 +54,15 @@ private theorem exists_basis_polynomial_multiple {g : ℕ} {R : Subalgebra L K} 
   classical
   set A := Algebra.adjoin L (Set.range fun j => (x j : K))
   have halg : IsAlgebraic A (h : K) := hx.isAlgebraic.isAlgebraic _
-  have hKEstimate : (h : K) ≠ 0 := fun h0 => hh (Subtype.ext h0)
-  obtain ⟨q, hqPos2, hq⟩ :=
-    halg.exists_nonzero_coeff_and_aeval_eq_zero (mem_nonZeroDivisors_of_ne_zero hKEstimate)
-  have hA4 : A ≤ R := Algebra.adjoin_le (by rintro _ ⟨j, rfl⟩; exact (x j).2)
-  let ι : A →+* R := (Subalgebra.inclusion hA4).toRingHom
+  have hHNe : (h : K) ≠ 0 := fun h0 => hh (Subtype.ext h0)
+  obtain ⟨q, hQNe, hq⟩ :=
+    halg.exists_nonzero_coeff_and_aeval_eq_zero (mem_nonZeroDivisors_of_ne_zero hHNe)
+  have hAdjoinLe : A ≤ R := Algebra.adjoin_le (by rintro _ ⟨j, rfl⟩; exact (x j).2)
+  let ι : A →+* R := (Subalgebra.inclusion hAdjoinLe).toRingHom
   have hcomp : (R.val : R →+* K).comp ι = algebraMap A K := by
     ext a
     rfl
-  have hRealization : (q.map ι).eval h = 0 := by
+  have hEvalZero : (q.map ι).eval h = 0 := by
     apply Subtype.val_injective
     have e := Polynomial.hom_eval₂ q ι (R.val : R →+* K) h
     rw [Polynomial.eval_map]
@@ -71,7 +71,7 @@ private theorem exists_basis_polynomial_multiple {g : ℕ} {R : Subalgebra L K} 
     exact hq
   have hdvd : h ∣ ι (q.coeff 0) := by
     have d := map_dvd (Polynomial.evalRingHom h) (Polynomial.X_dvd_sub_C (p := q.map ι))
-    rw [Polynomial.coe_evalRingHom, Polynomial.eval_X, Polynomial.eval_sub, Polynomial.eval_C, hRealization,
+    rw [Polynomial.coe_evalRingHom, Polynomial.eval_X, Polynomial.eval_sub, Polynomial.eval_C, hEvalZero,
       Polynomial.coeff_map, zero_sub, dvd_neg] at d
     exact d
   obtain ⟨c, hc⟩ := hdvd
@@ -82,7 +82,7 @@ private theorem exists_basis_polynomial_multiple {g : ℕ} {R : Subalgebra L K} 
   obtain ⟨b, hb⟩ := hmem
   refine ⟨b, c, ?_, ?_⟩
   · rintro rfl
-    apply hqPos2
+    apply hQNe
     apply Subtype.val_injective
     rw [← hb, map_zero]
     rfl
@@ -108,9 +108,9 @@ private theorem extension_apply_eq_div_pow {R R' : Subalgebra L K} (hle : R ≤ 
     simpa using hMulPowEq
   have e2 := congrArg ψ e
   rw [map_mul, map_pow] at e2
-  have hPsiZero : ψ (Subalgebra.inclusion hle h) = φ h := by rw [← hψ]; rfl
-  have hPsiId : ψ (Subalgebra.inclusion hle r) = φ r := by rw [← hψ]; rfl
-  rw [hPsiZero, hPsiId] at e2
+  have hPsiH : ψ (Subalgebra.inclusion hle h) = φ h := by rw [← hψ]; rfl
+  have hPsiR : ψ (Subalgebra.inclusion hle r) = φ r := by rw [← hψ]; rfl
+  rw [hPsiH, hPsiR] at e2
   rw [eq_div_iff (pow_ne_zero _ hφ)]
   exact e2
 
@@ -169,53 +169,53 @@ private theorem extension_unique_of_pow_denominators {R R' : Subalgebra L K} (hl
   rw [extension_apply_eq_div_pow hle h φ hφ ψ₁ h₁ a k r hRep16, extension_apply_eq_div_pow hle h φ hφ ψ₂ h₂ a k r hRep16]
 
 theorem generic_model_evaluation_extension : archSqNormOfLeOfNull := by
-  intro hMeasureZero g L K _ _ _ m m' hle hCoord hcoeff s
+  intro hLift g L K _ _ _ m m' hle hCoord hcoeff s
   classical
-  obtain ⟨h, hhNonneg2, hrep⟩ := exists_common_power_denominator_of_fg (R := m.ring) m'.toAlgebra2 m.isFractionRing
-  obtain ⟨b, c, hNonneg6, hbc⟩ := exists_basis_polynomial_multiple m.coord m.isTranscendenceBasis h hhNonneg2
+  obtain ⟨h, hHNe2, hrep⟩ := exists_common_power_denominator_of_fg (R := m.ring) m'.toAlgebra2 m.isFractionRing
+  obtain ⟨b, c, hBCSpec, hbc⟩ := exists_basis_polynomial_multiple m.coord m.isTranscendenceBasis h hHNe2
   have hΔ : map s b ≠ 0 := fun h0 =>
-    hNonneg6 (MvPolynomial.map_injective s s.injective (by rw [h0, map_zero]))
+    hBCSpec (MvPolynomial.map_injective s s.injective (by rw [h0, map_zero]))
   have hae : ∀ᵐ z : Fin g → ℂ, eval z (map s b) ≠ 0 := by
     rw [ae_iff]
-    simpa using hMeasureZero g (map s b) hΔ
-  have hExpansion3 : ∀ a : m'.ring, ∃ (k : ℕ) (r : m.ring), (a : K) * (h : K) ^ k = r :=
+    simpa using hLift g (map s b) hΔ
+  have hDenom : ∀ a : m'.ring, ∃ (k : ℕ) (r : m.ring), (a : K) * (h : K) ^ k = r :=
     fun a => hrep a a.2
   let ι : m.ring →+* m'.ring := (Subalgebra.inclusion hle).toRingHom
-  have hIotaX2 : ∀ j, ι (m.coord j) = m'.coord j := fun j => Subtype.ext (hCoord j)
-  have hSumExpand2 : ι m.coeff = m'.coeff := Subtype.ext hcoeff
-  have hEmbeddingRestrict : ι.comp (algebraMap L m.ring) = algebraMap L m'.ring := by
+  have hCoordMap : ∀ j, ι (m.coord j) = m'.coord j := fun j => Subtype.ext (hCoord j)
+  have hCoeffMap : ι m.coeff = m'.coeff := Subtype.ext hcoeff
+  have hAlgMapComp : ι.comp (algebraMap L m.ring) = algebraMap L m'.ring := by
     ext c
     exact congrArg Subtype.val ((Subalgebra.inclusion hle).commutes c)
   unfold ImportedTopFormModel.archSqNorm2
   refine lintegral_congr_ae (hae.mono fun z hz => ?_)
   dsimp only
-  have hNonzero : ∀ φ : m.ring →+* ℂ, φ.comp (algebraMap L m.ring) = s → (∀ j, φ (m.coord j) = z j) →
+  have hEvalSpec : ∀ φ : m.ring →+* ℂ, φ.comp (algebraMap L m.ring) = s → (∀ j, φ (m.coord j) = z j) →
       φ h ≠ 0 := by
-    intro φ hPhiSpec hCompEq10 h0
+    intro φ hPhiAlg hPhiCoord h0
     apply hz
-    rw [← map_aeval_eq_eval_map m.coord b φ s hPhiSpec z hCompEq10, ← hbc, map_mul, h0, zero_mul]
+    rw [← map_aeval_eq_eval_map m.coord b φ s hPhiAlg z hPhiCoord, ← hbc, map_mul, h0, zero_mul]
   let e : {φ' : m'.ring →+* ℂ // φ'.comp (algebraMap L m'.ring) = s ∧ ∀ j, φ' (m'.coord j) = z j} →
       {φ : m.ring →+* ℂ // φ.comp (algebraMap L m.ring) = s ∧ ∀ j, φ (m.coord j) = z j} :=
-    fun φ' => ⟨φ'.1.comp ι, by rw [RingHom.comp_assoc, hEmbeddingRestrict]; exact φ'.2.1,
-      fun j => by rw [RingHom.comp_apply, hIotaX2]; exact φ'.2.2 j⟩
+    fun φ' => ⟨φ'.1.comp ι, by rw [RingHom.comp_assoc, hAlgMapComp]; exact φ'.2.1,
+      fun j => by rw [RingHom.comp_apply, hCoordMap]; exact φ'.2.2 j⟩
   have he : Function.Bijective e := by
     constructor
     · intro φ₁ φ₂ h12
-      have hProductEq6 : φ₂.1.comp ι = φ₁.1.comp ι := (congrArg Subtype.val h12).symm
-      exact Subtype.ext (extension_unique_of_pow_denominators hle h hExpansion3 (φ₁.1.comp ι) (hNonzero _ (e φ₁).2.1 (e φ₁).2.2)
-        φ₁.1 φ₂.1 rfl hProductEq6)
+      have hCompEq : φ₂.1.comp ι = φ₁.1.comp ι := (congrArg Subtype.val h12).symm
+      exact Subtype.ext (extension_unique_of_pow_denominators hle h hDenom (φ₁.1.comp ι) (hEvalSpec _ (e φ₁).2.1 (e φ₁).2.2)
+        φ₁.1 φ₂.1 rfl hCompEq)
     · intro φ
-      obtain ⟨ψ, hψ⟩ := exists_extension_of_pow_mul_mem hle h hExpansion3 φ.1 (hNonzero φ.1 φ.2.1 φ.2.2)
+      obtain ⟨ψ, hψ⟩ := exists_extension_of_pow_mul_mem hle h hDenom φ.1 (hEvalSpec φ.1 φ.2.1 φ.2.2)
       refine ⟨⟨ψ, ?_, fun j => ?_⟩, Subtype.ext hψ⟩
-      · rw [← hEmbeddingRestrict, ← RingHom.comp_assoc]
+      · rw [← hAlgMapComp, ← RingHom.comp_assoc]
         rw [show ψ.comp ι = φ.1 from hψ]
         exact φ.2.1
-      · rw [← hIotaX2 j, ← RingHom.comp_apply]
+      · rw [← hCoordMap j, ← RingHom.comp_apply]
         rw [show ψ.comp ι = φ.1 from hψ]
         exact φ.2.2 j
   rw [← (Equiv.ofBijective e he).tsum_eq]
   refine tsum_congr fun φ' => ?_
   change (‖(φ'.1.comp ι) m.coeff‖₊ : ENNReal) ^ 2 = (‖φ'.1 m'.coeff‖₊ : ENNReal) ^ 2
-  rw [RingHom.comp_apply, hSumExpand2]
+  rw [RingHom.comp_apply, hCoeffMap]
 
 end ArithmeticCore.AbelianHeights2

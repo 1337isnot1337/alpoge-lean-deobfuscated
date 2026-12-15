@@ -35,7 +35,7 @@ theorem holds_for_abelianVariety {K : AlgebraicIntermediateField2} [NumberField 
     holds_exists_period_matrix (finrank ℚ K + dimension6 A) (n + finrank ℚ K + (discr K).natAbs) K A _ _
     _ _
     le_self_add le_add_self ⟨by omega, le_add_self⟩ (fun w E l => good w E (by omega)) F.exponential
-  obtain ⟨j, remaining_condition, pr⟩ := exists_principal_complexStructure fac.1
+  obtain ⟨j, hjMem, pr⟩ := exists_principal_complexStructure fac.1
   obtain ⟨t, span⟩ := exists_generatedBySmallTrace j (-J _ ℤ)
   replace span :=
     span.mono (le_self_add
@@ -44,15 +44,15 @@ theorem holds_for_abelianVariety {K : AlgebraicIntermediateField2} [NumberField 
   obtain ⟨I, -, i⟩ := reduction_via_congruence_rigidity exists_computable_polarization_bound
   obtain ⟨χ, hχ⟩ := (exists_period_data_and_finite_fixers K).1
   obtain ⟨d, d₀, dual⟩ : ∃ d, 0 < d ∧ HasTraceDuality F.complex d := ⟨_, Nat.factorial_pos _,
-    IsPeriodLatticeRetract2.hasTraceDuality fac F.riemann_form F.kernel remaining_condition (IsPrincipalPolarization.hasTraceDuality pr le_add_self span)⟩
+    IsPeriodLatticeRetract2.hasTraceDuality fac F.riemann_form F.kernel hjMem (IsPrincipalPolarization.hasTraceDuality pr le_add_self span)⟩
   obtain ⟨k, k₀, E, hE⟩ : ∃ k, 0 < k ∧ ∃ E, IsPolarizationForm F.complex E k := ⟨_, by positivity,
-    IsIsogenousToPeriodLattice.exists_polarization (fac.exists_bounded_period_realization remaining_condition (Nat.factorial_ne_zero _)
+    IsIsogenousToPeriodLattice.exists_polarization (fac.exists_bounded_period_realization hjMem (Nat.factorial_ne_zero _)
       (f _ j _ _ le_add_self pr span)) (Nat.factorial_ne_zero _) F.riemann_form F.kernel⟩
-  obtain ⟨E', hEPrime, inv⟩ :=
+  obtain ⟨E', hEMem, inv⟩ :=
     i _ _ F.complex F.law χ E (d + k + Fintype.card (symplecticIndex (dimension6 A))) le_add_self
     (dual.of_dvd3 (Nat.dvd_factorial d₀ (by omega))) (hE.of_dvd3 (Nat.dvd_factorial k₀ (by omega)))
     (polarized_period_galois_compat K A e _ F χ hχ E _ hE) fun s a ha => (galois_descent_of_period_matrices K A A e _ F F a ha).1 s
-  exact ⟨_, F.exists_affinePairCover2 hχ hEPrime (Nat.factorial_ne_zero _) inv⟩
+  exact ⟨_, F.exists_affinePairCover2 hχ hEMem (Nat.factorial_ne_zero _) inv⟩
 
 private theorem computable_finset_sum_range {α : Type} [Primcodable α] {n : α → ℕ} {f : α → ℕ →
     ℕ} (hn : Computable n)

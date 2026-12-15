@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2.GenericRelationsOnTangentsReduction
 open MvPolynomial ArithmeticCore.Specialization16
 
-section Preliminaries6
+section Matrices2
 variable {R L n : Type} [CommRing R] [Field L] [Algebra R L] [Fintype n] (x y : n → L)
 
 private def directionalDerivative6 (p : MvPolynomial n R) : L := ∑ l, aeval x (pderiv l p) * y l
@@ -61,7 +61,7 @@ private theorem vanishing_of_mem_span {ι : Type} {ρ : ι → MvPolynomial n R}
   | add p q _ _ hp hq => exact ⟨by simp [hp.1, hq.1], by rw [weightTarget_add, hp.2, hq.2, add_zero]⟩
   | smul a p _ hp => exact ⟨by simp [smul_eq_mul, hp.1], by rw [smul_eq_mul, weightTarget_mul, hp.1, hp.2]; simp⟩
 
-end Preliminaries6
+end Matrices2
 
 private theorem aeval_smul_of_isHomogeneous8 {R S σ : Type} [CommSemiring R] [CommSemiring S] [Algebra R S]
     [Fintype σ] {p : MvPolynomial σ R} {e : ℕ} (hp : p.IsHomogeneous e) (u : S) (x : σ → S) :
@@ -69,14 +69,14 @@ private theorem aeval_smul_of_isHomogeneous8 {R S σ : Type} [CommSemiring R] [C
   classical
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 private theorem weightTarget_eq_zero_of_chart_vanish (S : ProductCompatibility) {ι : Type} {ρ₁ : ι → MvPolynomial (Fin (S.r + 1)) S.k}
-    (hExpansion : S.DefinesVanishingIdeal ρ₁) {L : Type} [Field L] [Algebra S.k L] {x y : Fin (S.r + 1) → L} (hxy : IsTangentData ρ₁ x y)
+    (hDegree43 : S.DefinesVanishingIdeal ρ₁) {L : Type} [Field L] [Algebra S.k L] {x y : Fin (S.r + 1) → L} (hxy : IsTangentData ρ₁ x y)
     {b : Fin (S.r + 1)} (hxb : x b = 1) (hyb : y b = 0) (f : MvPolynomial (Fin (S.r + 1)) S.k)
     (hf : ∀ (P : S.G.RationalPoint2 S.E) (z : Fin (S.r + 1) → S.E), P.Has2 z → z b = 1 → aeval z f = 0) :
     directionalDerivative6 x y f = 0 := by
@@ -86,15 +86,15 @@ private theorem weightTarget_eq_zero_of_chart_vanish (S : ProductCompatibility) 
   have hp : p.IsHomogeneous N := by
     apply IsHomogeneous.sum
     intro j hj
-    have hJMem : j ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+    have hjLeN : j ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
     have := ((isHomogeneous_X S.k b).pow (N - j)).mul (homogeneousComponent_isHomogeneous j f)
-    rwa [one_mul, Nat.sub_add_cancel hJMem] at this
+    rwa [one_mul, Nat.sub_add_cancel hjLeN] at this
   have hpe : ∀ z : Fin (S.r + 1) → S.E, z b = 1 → aeval z p = aeval z f := by
     intro z hz
     conv_rhs => rw [← sum_homogeneousComponent f]
     simp [hPEq9, map_sum, hz]
     rfl
-  have hDeg5 : directionalDerivative6 x y p = directionalDerivative6 x y f := by
+  have hWeightEq : directionalDerivative6 x y p = directionalDerivative6 x y f := by
     rw [hPEq9, weightTarget_sum]
     conv_rhs => rw [← sum_homogeneousComponent f]
     rw [weightTarget_sum]
@@ -112,15 +112,15 @@ private theorem weightTarget_eq_zero_of_chart_vanish (S : ProductCompatibility) 
       have h2 := aeval_smul_of_isHomogeneous8 hp (w b) ((w b)⁻¹ • w)
       rw [smul_smul, mul_inv_cancel₀ hw, one_smul, h1, mul_zero] at h2
       rw [map_mul, h2, mul_zero]
-  have hXq : (X b * p).IsHomogeneous (N + 1) := by
+  have hXpHomog : (X b * p).IsHomogeneous (N + 1) := by
     simpa [add_comm] using (isHomogeneous_X S.k b).mul hp
-  obtain ⟨M, hM⟩ := (hExpansion (X b * p) (N + 1) hXq).1 hq b
+  obtain ⟨M, hM⟩ := (hDegree43 (X b * p) (N + 1) hXpHomog).1 hq b
   have hρ : ∀ i, aeval x (ρ₁ i) = 0 ∧ directionalDerivative6 x y (ρ₁ i) = 0 := fun i =>
     ⟨(hxy.2 i).1, by simpa [directionalDerivative6, mul_comm] using (hxy.2 i).2⟩
   have h0 := (vanishing_of_mem_span x y hρ hM).2
   rw [weightTarget_mul, weightTarget_chart_pow x y hxb hyb, weightTarget_mul, weightTarget_X] at h0
   simp [hxb, hyb] at h0
-  rw [← hDeg5, h0]
+  rw [← hWeightEq, h0]
 
 private theorem conjugate_coeff_sum_eq_zero (S : ProductCompatibility) {b : Fin (S.r + 1)} (g : MvPolynomial (Fin (S.r + 1)) S.E)
     (hg : ∀ (P : S.G.RationalPoint2 S.E) (z : Fin (S.r + 1) → S.E), P.Has2 z → z b = 1 → aeval z g = 0)
@@ -139,7 +139,7 @@ private theorem conjugate_coeff_sum_eq_zero (S : ProductCompatibility) {b : Fin 
   simp [hτ]
 
 theorem tangent_deriv_eq_zero_of_chart_vanish (S : ProductCompatibility) {ι : Type} {ρ₁ : ι → MvPolynomial (Fin (S.r + 1)) S.k}
-    (hExpansion : S.DefinesVanishingIdeal ρ₁) {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L] [IsScalarTower S.k S.E L]
+    (hDegree43 : S.DefinesVanishingIdeal ρ₁) {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L] [IsScalarTower S.k S.E L]
     {x y : Fin (S.r + 1) → L} (hxy : IsTangentData ρ₁ x y) {b : Fin (S.r + 1)} (hxb : x b = 1) (hyb : y b = 0)
     (g : MvPolynomial (Fin (S.r + 1)) S.E)
     (hg : ∀ (P : S.G.RationalPoint2 S.E) (z : Fin (S.r + 1) → S.E), P.Has2 z → z b = 1 → aeval z g = 0) :
@@ -155,10 +155,10 @@ theorem tangent_deriv_eq_zero_of_chart_vanish (S : ProductCompatibility) {ι : T
     · rw [h]; exact zero_mem _
     · exact IntermediateField.subset_adjoin _ _ (coeff_mem_coeffs α h)
   let c : (Fin (S.r + 1) →₀ ℕ) → F₀ := fun α => ⟨g.coeff α, mem α⟩
-  let badSet := Module.finBasis S.k F₀
-  let γ := (Algebra.traceForm S.k F₀).dualBasis (traceForm_nondegenerate S.k F₀) badSet
+  let finBasis2 := Module.finBasis S.k F₀
+  let γ := (Algebra.traceForm S.k F₀).dualBasis (traceForm_nondegenerate S.k F₀) finBasis2
   let gt : Fin (Module.finrank S.k F₀) → MvPolynomial (Fin (S.r + 1)) S.k := fun t =>
-    ∑ α ∈ g.support, monomial α (Algebra.trace S.k F₀ (c α * badSet t))
+    ∑ α ∈ g.support, monomial α (Algebra.trace S.k F₀ (c α * finBasis2 t))
   have hgt : ∀ t (P : S.G.RationalPoint2 S.E) (z : Fin (S.r + 1) → S.E), P.Has2 z → z b = 1 → aeval z (gt t) = 0 := by
     intro t P z hz hzb
     have key : ∀ σ : F₀ →ₐ[S.k] S.E, ∑ α ∈ g.support, σ (c α) * α.prod (fun i e => z i ^ e) = 0 := by
@@ -170,15 +170,15 @@ theorem tangent_deriv_eq_zero_of_chart_vanish (S : ProductCompatibility) {ι : T
       rw [← this]
       rfl
     calc aeval z (gt t)
-        = ∑ α ∈ g.support, (∑ σ : F₀ →ₐ[S.k] S.E, σ (badSet t) * σ (c α)) * α.prod (fun i e => z i ^ e) := by
+        = ∑ α ∈ g.support, (∑ σ : F₀ →ₐ[S.k] S.E, σ (finBasis2 t) * σ (c α)) * α.prod (fun i e => z i ^ e) := by
           simp only [gt, map_sum, aeval_monomial, trace_eq_sum_embeddings (E := S.E), map_mul]
           exact Finset.sum_congr rfl fun _ _ => by rw [Finset.sum_congr rfl fun _ _ => mul_comm _ _]
-      _ = ∑ σ : F₀ →ₐ[S.k] S.E, σ (badSet t) * ∑ α ∈ g.support, σ (c α) * α.prod (fun i e => z i ^ e) := by
+      _ = ∑ σ : F₀ →ₐ[S.k] S.E, σ (finBasis2 t) * ∑ α ∈ g.support, σ (c α) * α.prod (fun i e => z i ^ e) := by
           simp only [Finset.sum_mul, Finset.mul_sum]
           rw [Finset.sum_comm]
           exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
       _ = 0 := Finset.sum_eq_zero fun σ _ => by rw [key σ, mul_zero]
-  have hct : ∀ α t, (gt t).coeff α = Algebra.trace S.k F₀ (c α * badSet t) := by
+  have hct : ∀ α t, (gt t).coeff α = Algebra.trace S.k F₀ (c α * finBasis2 t) := by
     intro α t
     simp only [gt, coeff_sum, coeff_monomial]
     rw [Finset.sum_ite_eq']
@@ -186,20 +186,20 @@ theorem tangent_deriv_eq_zero_of_chart_vanish (S : ProductCompatibility) {ι : T
     · rfl
     · have : c α = 0 := Subtype.ext (show g.coeff α = 0 by simpa using h)
       simp [this]
-  have hDecomp : g = ∑ t, C ((γ t : F₀) : S.E) * map (algebraMap S.k S.E) (gt t) := by
+  have hgExpand : g = ∑ t, C ((γ t : F₀) : S.E) * map (algebraMap S.k S.E) (gt t) := by
     ext α
     simp only [coeff_sum, coeff_C_mul, coeff_map, hct]
-    have hrep : ∑ t, Algebra.trace S.k F₀ (c α * badSet t) • γ t = c α := by
+    have hrep : ∑ t, Algebra.trace S.k F₀ (c α * finBasis2 t) • γ t = c α := by
       have hr := γ.sum_repr (c α)
-      have hc : ∀ t, γ.repr (c α) t = Algebra.trace S.k F₀ (c α * badSet t) := fun t => by
+      have hc : ∀ t, γ.repr (c α) t = Algebra.trace S.k F₀ (c α * finBasis2 t) := fun t => by
         simp only [γ, LinearMap.BilinForm.dualBasis_repr_apply, Algebra.traceForm_apply]
       simpa only [hc] using hr
     have h2 := congrArg (algebraMap F₀ S.E) hrep
     simp only [map_sum, Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply] at h2
     rw [← show algebraMap F₀ S.E (c α) = g.coeff α from rfl, ← h2]
     exact Finset.sum_congr rfl fun t _ => by rw [mul_comm]; rfl
-  rw [hDecomp, weightTarget_sum]
+  rw [hgExpand, weightTarget_sum]
   refine Finset.sum_eq_zero fun t _ => ?_
-  rw [weightTarget_C_mul, weightTarget_map, weightTarget_eq_zero_of_chart_vanish S hExpansion hxy hxb hyb _ (hgt t), mul_zero]
+  rw [weightTarget_C_mul, weightTarget_map, weightTarget_eq_zero_of_chart_vanish S hDegree43 hxy hxb hyb _ (hgt t), mul_zero]
 
 end ArithmeticResults.LogCotangent2.GenericRelationsOnTangentsReduction

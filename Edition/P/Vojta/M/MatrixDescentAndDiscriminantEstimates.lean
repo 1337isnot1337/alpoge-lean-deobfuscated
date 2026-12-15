@@ -34,23 +34,23 @@ private theorem succ_pow_mul_growth_product_le_lift {G G' : ℕ → ℕ} (hL : L
   obtain ⟨hG, hG'⟩ := hL
   set A := G (G n) with hA
   have hn2 : (n + 2) ^ (n + 2) ≤ G n := hG.2 n
-  have hG0 : G n ≤ A := le_growth13 hG _
+  have hGnLeA : G n ≤ A := le_growth13 hG _
   have h4 : 4 ≤ (n + 2) ^ (n + 2) :=
     calc 4 ≤ (n + 2) ^ 2 := by nlinarith
       _ ≤ (n + 2) ^ (n + 2) := Nat.pow_le_pow_right (by omega) (by omega)
   have hgg : (g + 1) ^ g ≤ A := by
     calc (g + 1) ^ g ≤ (n + 2) ^ g := Nat.pow_le_pow_left (by omega) _
       _ ≤ (n + 2) ^ (n + 2) := Nat.pow_le_pow_right (by omega) (by omega)
-      _ ≤ A := hn2.trans hG0
+      _ ≤ A := hn2.trans hGnLeA
   have hd : d ≤ A := by
     have : n ≤ (n + 2) ^ (n + 2) := le_trans (by omega) (Nat.le_self_pow (by omega) (n + 2))
-    exact le_trans (by omega) (this.trans (hn2.trans hG0))
-  have hGLePow : G (G g) ≤ A := hG.1 (hG.1 (by omega))
-  have hProdBound : (g + 1) ^ g * d * G (G g) * (1 + G n) ≤ (A + 2) ^ 4 := by
+    exact le_trans (by omega) (this.trans (hn2.trans hGnLeA))
+  have hGGgLeA : G (G g) ≤ A := hG.1 (hG.1 (by omega))
+  have hProductLe : (g + 1) ^ g * d * G (G g) * (1 + G n) ≤ (A + 2) ^ 4 := by
     calc (g + 1) ^ g * d * G (G g) * (1 + G n) ≤ (A + 2) * (A + 2) * (A + 2) * (A + 2) :=
           Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (by omega) (by omega)) (by omega)) (by omega)
       _ = (A + 2) ^ 4 := by ring
-  calc (g + 1) ^ g * d * G (G g) * (1 + G n) ≤ (A + 2) ^ 4 := hProdBound
+  calc (g + 1) ^ g * d * G (G g) * (1 + G n) ≤ (A + 2) ^ 4 := hProductLe
     _ ≤ (A + 2) ^ (A + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     _ ≤ G A := hG.2 A
     _ = G^[3] n := by simp [hA, Function.iterate_succ_apply']
@@ -64,40 +64,40 @@ private theorem one_le_one_add_log_abs_discr3 (F : Type) [Field F] [NumberField 
   linarith [Real.log_nonneg h]
 
 theorem tangent_bound_of_local_estimates : TangentBoundOfLocalEstimates := by
-  intro hle G G' hL hq hCeilLtSize hNormV g σ ν _ _ _ _ ρ hcard hρ F _ _ x v htan
+  intro hle G G' hL hq hFirstStep hSecondStep g σ ν _ _ _ _ ρ hcard hρ F _ _ x v htan
   have hGG' : G g ≤ G' g := ((growth_iterate_mono_index3 hL.1 (by norm_num : 1 ≤ 99) g).trans (hL.2 g))
   set L : ℝ := 1 + Real.log |(discr F : ℝ)|
-  have hLBound2 : 1 ≤ L := one_le_one_add_log_abs_discr3 F
+  have hOneLeL : 1 ≤ L := one_le_one_add_log_abs_discr3 F
   set d := finrank ℚ F with hd
   have hdPos : (0 : ℝ) < d := by exact_mod_cast Module.finrank_pos
   set S : ℝ := ∑ l, ht (x l)
   have hS0 : 0 ≤ S := Finset.sum_nonneg fun l _ => div_nonneg (zero_le_logHeight₁ _) hdPos.le
-  have hSum : 0 ≤ (1 / (g + 1) : ℝ) * ∑ l, logHeight₁ (x l) :=
+  have hAvgHeightNonneg : 0 ≤ (1 / (g + 1) : ℝ) * ∑ l, logHeight₁ (x l) :=
     mul_nonneg (by positivity) (Finset.sum_nonneg fun l _ => zero_le_logHeight₁ _)
   by_cases hWitness : IsExceptionalPoint g x v
-  · by_cases hPowLe : (G (g + d) : ℝ) * L ≤ S
-    · exact .inl (exceptional_mono hGG' (hNormV g σ ν ρ hcard hρ F x v htan hWitness hPowLe))
+  · by_cases hGLeS2 : (G (g + d) : ℝ) * L ≤ S
+    · exact .inl (exceptional_mono hGG' (hSecondStep g σ ν ρ hcard hρ F x v htan hWitness hGLeS2))
     · right
       intro a b _ _
-      push Not at hPowLe
-      have hquot := (hCeilLtSize g σ ν F ρ x v hcard hρ htan).2.2
-      have hIndexJ : ∀ I : σ → σ ⊕ ν, logHeight₁ (tangentLogMinor x v I) ≤ d * (G (G g) * (1 + S)) := by
+      push Not at hGLeS2
+      have hquot := (hFirstStep g σ ν F ρ x v hcard hρ htan).2.2
+      have hHeightBound : ∀ I : σ → σ ⊕ ν, logHeight₁ (tangentLogMinor x v I) ≤ d * (G (G g) * (1 + S)) := by
         intro I
         have h := hq (G g) F (σ ⊕ ν) x (tangentLogMinor x v I) (hquot I)
         have : logHeight₁ (tangentLogMinor x v I) = d * ht (tangentLogMinor x v I) := by
           simp only [ht, ← hd]; field_simp
         rw [this]
         exact mul_le_mul_of_nonneg_left h hdPos.le
-      have hFrameEstimate := hle F (σ → σ ⊕ ν) σ (tangentLogMinor x v) (fun I s => x (I s)) a b
-      have hCard9 : (card (σ → σ ⊕ ν) : ℝ) ≤ ((g + 1) ^ g : ℕ) := by
+      have hApplied := hle F (σ → σ ⊕ ν) σ (tangentLogMinor x v) (fun I s => x (I s)) a b
+      have hCardLe : (card (σ → σ ⊕ ν) : ℝ) ≤ ((g + 1) ^ g : ℕ) := by
         rw [Fintype.card_fun]
         have h1 : card σ ≤ g := le_trans (by rw [Fintype.card_sum]; omega) hcard
         have h2 : card (σ ⊕ ν) ≤ g + 1 := by omega
         exact_mod_cast (Nat.pow_le_pow_left h2 _).trans (Nat.pow_le_pow_right (by omega) h1)
       have hc := succ_pow_mul_growth_product_le_lift (d := d) hL (le_refl (g + d))
       calc placeLogSum (tangentLogMinor x v) (fun I s => x (I s)) a b
-          ≤ ∑ I : σ → σ ⊕ ν, logHeight₁ (tangentLogMinor x v I) := hFrameEstimate
-        _ ≤ ∑ _I : σ → σ ⊕ ν, d * (G (G g) * (1 + S)) := Finset.sum_le_sum fun I _ => hIndexJ I
+          ≤ ∑ I : σ → σ ⊕ ν, logHeight₁ (tangentLogMinor x v I) := hApplied
+        _ ≤ ∑ _I : σ → σ ⊕ ν, d * (G (G g) * (1 + S)) := Finset.sum_le_sum fun I _ => hHeightBound I
         _ = card (σ → σ ⊕ ν) * (d * (G (G g) * (1 + S))) := by simp
         _ ≤ ((g + 1) ^ g : ℕ) * (d * (G (G g) * ((1 + G (g + d)) * L))) := by
           gcongr

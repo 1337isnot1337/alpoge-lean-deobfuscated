@@ -37,12 +37,12 @@ private theorem log_transfer_cost_sum_le_two_pow {n S S' W y : ℕ} (hn : n ≤ 
   generalize transferCost (transferCost 1 S) S' = N₃ at h3
   generalize transferCost (transferCost 1 S) S = N₂ at h2
   generalize transferCost 1 S = N₁ at h1
-  have hWitness := le_two_pow_self3 W
+  have hPowBound := le_two_pow_self3 W
   have hy' : (2 ^ W) ^ 4 * 16 ≤ 2 ^ y := by
     rw [← pow_mul, show 16 = 2 ^ 4 by norm_num, ← pow_add]
     exact Nat.pow_le_pow_right two_pos (by omega)
-  generalize 2 ^ W = v at h1 h2 h3 hWitness hy'
-  have hv1 : 1 ≤ v := hW.trans hWitness
+  generalize 2 ^ W = v at h1 h2 h3 hPowBound hy'
+  have hv1 : 1 ≤ v := hW.trans hPowBound
   have e1 : W * (0 + W * v) ≤ v ^ 3 := by
     calc W * (0 + W * v) ≤ v * (0 + v * v) := by gcongr
       _ = v ^ 3 := by ring
@@ -53,16 +53,16 @@ private theorem log_transfer_cost_sum_le_two_pow {n S S' W y : ℕ} (hn : n ≤ 
   have h4 : ((N₁ ^ n * N₃ : ℕ+) : ℕ) ≤ 2 ^ (3 * v ^ 4) := by
     rw [PNat.mul_coe, PNat.pow_coe, show 3 * v ^ 4 = v ^ 3 * v + 2 * v ^ 4 by ring, pow_add, pow_mul]
     exact Nat.mul_le_mul ((Nat.pow_le_pow_left (h1.trans (Nat.pow_le_pow_right two_pos e1)) _).trans
-      (Nat.pow_le_pow_right (by positivity) (hn.trans hWitness))) (h3.trans (Nat.pow_le_pow_right two_pos e2))
+      (Nat.pow_le_pow_right (by positivity) (hn.trans hPowBound))) (h3.trans (Nat.pow_le_pow_right two_pos e2))
   have l1 := log_le_of_le_two_pow (N₁ ^ n * N₃).pos h4
-  have routing_lower_bound := log_le_of_le_two_pow N₂.pos (h2.trans (Nat.pow_le_pow_right two_pos e2))
-  have routing_index_count_le_two_pow_T : 2 * (3 * v ^ 4) + (1 + 2 * (2 * v ^ 4)) ≤ 2 ^ y := by
+  have hSizeBound := log_le_of_le_two_pow N₂.pos (h2.trans (Nat.pow_le_pow_right two_pos e2))
+  have hSumLePow : 2 * (3 * v ^ 4) + (1 + 2 * (2 * v ^ 4)) ≤ 2 ^ y := by
     have := Nat.one_le_pow 4 v hv1
     omega
-  generalize 3 * v ^ 4 = p at l1 routing_index_count_le_two_pow_T
-  generalize 2 * v ^ 4 = p' at routing_lower_bound routing_index_count_le_two_pow_T
-  generalize 2 ^ y = Y at routing_index_count_le_two_pow_T
-  have routing_cost_le_q_mul_overflow : (2 * p + (1 + 2 * p') : ℝ) ≤ Y := by exact_mod_cast routing_index_count_le_two_pow_T
+  generalize 3 * v ^ 4 = p at l1 hSumLePow
+  generalize 2 * v ^ 4 = p' at hSizeBound hSumLePow
+  generalize 2 ^ y = Y at hSumLePow
+  have hRealSumLe : (2 * p + (1 + 2 * p') : ℝ) ≤ Y := by exact_mod_cast hSumLePow
   linarith
 
 private theorem four_mul_shifted_weight_le_next (g : ℕ) : 4 * endpointCutWeight (g + 1) 4 ≤ endpointCutWeight g 5 := by
@@ -114,28 +114,28 @@ theorem exists_explicit_cut_parameters {g j x : ℕ} (hx : j + 1 ≤ (g + 1) * 2
   have hl := four_mul_endpoint_cut_weight_le_two_pow ha
   have c1 := four_mul_shifted_weight_le_next g
   have c2 := lt_endpointCutWeight (a := a) (show 0 < 5 by norm_num)
-  have finiteness_branch_of_auxiliary_results : endpointCutWeight (g + 1) 5 ≤ endpointCutWeight a 5 := endpointCutWeight_mono_left 5 hga
-  have slotLabels : endpointCutWeight (g + 1) 4 ≤ endpointCutWeight (g + 1) 5 := endpointCutWeight_mono_right _ (by norm_num)
-  have widthFactor : endpointCutWeight (g + 1) 3 ≤ endpointCutWeight (g + 1) 4 := endpointCutWeight_mono_right _ (by norm_num)
-  have hPowerLower2 : endpointCutWeight (g + 1) 2 ≤ endpointCutWeight (g + 1) 3 := endpointCutWeight_mono_right _ (by norm_num)
-  have hLowerBound6 := lt_endpointCutWeight (a := g + 1) (show 0 < 2 by norm_num)
-  have hC8Le : endpointCutWeight a 3 ≤ endpointCutWeight a 5 := endpointCutWeight_mono_right _ (by norm_num)
-  have inertia_of_inputs : endpointCutWeight g 2 ≤ endpointCutWeight (g + 1) 2 := endpointCutWeight_mono_left 2 (Nat.le_succ g)
-  have hQPowBound2 : 2 * endpointCutWeight g 3 ≤ endpointCutWeight g 4 := two_mul_endpointCutWeight_le_succ g 3
-  have constant_statement_holds := lt_endpointCutWeight (a := g) (show 0 < 3 by norm_num)
-  have hWeightLe4 : (g + 2) * (2 * g + 5) ≤ endpointCutWeight g 2 := by
+  have hWeightMonoLeft : endpointCutWeight (g + 1) 5 ≤ endpointCutWeight a 5 := endpointCutWeight_mono_left 5 hga
+  have hWeightMonoRight4 : endpointCutWeight (g + 1) 4 ≤ endpointCutWeight (g + 1) 5 := endpointCutWeight_mono_right _ (by norm_num)
+  have hWeightMonoRight : endpointCutWeight (g + 1) 3 ≤ endpointCutWeight (g + 1) 4 := endpointCutWeight_mono_right _ (by norm_num)
+  have hWeightMonoRight3 : endpointCutWeight (g + 1) 2 ≤ endpointCutWeight (g + 1) 3 := endpointCutWeight_mono_right _ (by norm_num)
+  have hLtWeight := lt_endpointCutWeight (a := g + 1) (show 0 < 2 by norm_num)
+  have hWeightMonoRight2 : endpointCutWeight a 3 ≤ endpointCutWeight a 5 := endpointCutWeight_mono_right _ (by norm_num)
+  have hWeightSucc : endpointCutWeight g 2 ≤ endpointCutWeight (g + 1) 2 := endpointCutWeight_mono_left 2 (Nat.le_succ g)
+  have hDoubleWeight : 2 * endpointCutWeight g 3 ≤ endpointCutWeight g 4 := two_mul_endpointCutWeight_le_succ g 3
+  have hLtWeight2 := lt_endpointCutWeight (a := g) (show 0 < 3 by norm_num)
+  have hQuadLeWeight : (g + 2) * (2 * g + 5) ≤ endpointCutWeight g 2 := by
     rw [endpointCutWeight, mul_pow]
     nlinarith [Nat.zero_le (g ^ 2)]
-  have hEstimate13 : ∀ c, expTower 3 c = size (2 ^ c) := fun _ => rfl
-  have zilber_pink_of_orthogonal_to_both : ∀ c, expTower 4 c = 2 ^ size (2 ^ c) := fun _ => rfl
+  have hSizeThree : ∀ c, expTower 3 c = size (2 ^ c) := fun _ => rfl
+  have hSizeFour : ∀ c, expTower 4 c = 2 ^ size (2 ^ c) := fun _ => rfl
   have hβ : size (endpointCutWeight g 5) ≤ 2 ^ (2 ^ endpointCutWeight g 5 + x) := Nat.pow_le_pow_right two_pos (Nat.le_add_right _ _)
   have hsq : ∀ c, size (c + 1) = size c * size c := fun c => by rw [size, size, ← pow_add, pow_succ, mul_two]
-  have hThreeLtFour : 2 ^ endpointCutWeight g 3 + 1 ≤ 2 ^ endpointCutWeight g 4 := Nat.pow_lt_pow_right one_lt_two (show endpointCutWeight g 3 < endpointCutWeight g 4 by omega)
-  rw [hEstimate13, zilber_pink_of_orthogonal_to_both]
-  generalize 2 ^ endpointCutWeight g 3 = p at hl hThreeLtFour
-  generalize 2 ^ endpointCutWeight g 4 = p' at hThreeLtFour
+  have hPowWeightLe : 2 ^ endpointCutWeight g 3 + 1 ≤ 2 ^ endpointCutWeight g 4 := Nat.pow_lt_pow_right one_lt_two (show endpointCutWeight g 3 < endpointCutWeight g 4 by omega)
+  rw [hSizeThree, hSizeFour]
+  generalize 2 ^ endpointCutWeight g 3 = p at hl hPowWeightLe
+  generalize 2 ^ endpointCutWeight g 4 = p' at hPowWeightLe
   refine ⟨a, _, _, rfl, hga, rfl, size_mono10 (by omega), fun q s h => ?_, ?_, fun s n y hs hn hy => ?_, ?_, fun n hn => ?_⟩
-  · exact (count_le_size_add_two h hWeightLe4).trans ((size_mono10 (by omega)).trans hβ)
+  · exact (count_le_size_add_two h hQuadLeWeight).trans ((size_mono10 (by omega)).trans hβ)
   · exact (Nat.pow_le_pow_right two_pos (by omega)).trans (Nat.le_add_right _ _)
   · have hM : g + 2 ≤ (g + 2) ^ (2 * g + 3) := Nat.le_self_pow (by omega) _
     generalize (g + 2) ^ (2 * g + 3) = M at ha hy hM
@@ -152,7 +152,7 @@ theorem exists_explicit_cut_parameters {g j x : ℕ} (hx : j + 1 ≤ (g + 1) * 2
       _ = S * S * 2 ^ x := by ring
       _ ≤ _ := Nat.mul_le_mul_right _ hPowLe65
   · have hPowBound41 := le_size p
-    have hPowLe65 : size (p + 1) ≤ size p' := size_mono10 hThreeLtFour
+    have hPowLe65 : size (p + 1) ≤ size p' := size_mono10 hPowWeightLe
     rw [hsq] at hPowLe65
     exact log_transfer_cost_sum_le_two_pow (W := size p) (by omega) (size_mono10 (by omega)) (size_mono10 (by omega)) (by omega)
       (by nlinarith [show 5 ≤ size p by omega])

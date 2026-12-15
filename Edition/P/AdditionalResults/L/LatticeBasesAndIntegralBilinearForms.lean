@@ -39,7 +39,7 @@ theorem lattice_le_of_basis_mem2 {G : AddSubgroup (V (Fin g))} (h : ∀ i, stand
   · simpa [standardProductBasis, localShiftPoint, Int.cast_smul_eq_zsmul] using zsmul_mem (h (.inr i)) (l.2 i)
 
 theorem conjugate_iff_map_point_eq (hσ : ∀ z ∈ M, σ (e z) = e z) :
-    BaseFamily j σ a a' ↔ Hypotheses.CoordinateFamily.map B _ (comp_embedding_eq_of_fixes hσ) (j a) = j a' :=
+    GaloisMapsTo j σ a a' ↔ Hypotheses.CoordinateFamily.map B _ (comp_embedding_eq_of_fixes hσ) (j a) = j a' :=
   ⟨fun k => Hypotheses.CoordinateFamily.ext k, fun k => congrArg Hypotheses.CoordinateFamily.exists_morphism_of_point_map k⟩
 
 variable (j) in

@@ -36,8 +36,8 @@ private theorem total_degree_map_le18 {ι R S : Type} [CommSemiring R] [CommSemi
 theorem flat_bound_of_enlarged_bound (flat : ConstantTaylorJetClosure) {n a : ℕ} {B : ℕ → ℕ → ℕ} (hn : 0 < n) (hna : n ≤ a)
     (hM : lengthBoundHolds (projectiveExponent n) n (5 * a ^ 2) (B (5 * a ^ 2))) :
     Flat.uniformGoodPrimeStatement (projectiveExponent n) n a (amplifiedCoefficient n B a) := by
-  intro F _ _ ι κ _ _ s k J hIotaA hKappaAtA hsa hak hIndexJ pl w g τ γ M hF hτ' hLabelBound hMBound hLeJ
-  have hLBound2 : 1 ≤ (1 + Real.log (Module.finrank ℚ F)) ^ projectiveExponent n :=
+  intro F _ _ ι κ _ _ s k J hIotaA hKappaAtA hsa hak hBound pl w g τ γ M hF hτ' hLabelBound hMBound hLeJ
+  have hOneLe : 1 ≤ (1 + Real.log (Module.finrank ℚ F)) ^ projectiveExponent n :=
     one_le_pow₀ (le_add_of_nonneg_right (Real.log_natCast_nonneg _))
   have hF0 : 0 ≤ taylorJetHeightBound n F := mul_nonneg (by positivity) (add_nonneg (sq_nonneg _) (div_nonneg (Real.log_nonneg (by
     rw [← Int.cast_abs]
@@ -57,22 +57,22 @@ theorem flat_bound_of_enlarged_bound (flat : ConstantTaylorJetClosure) {n a : �
   have hOneLeK : 1 ≤ k := le_trans hn hnk
   have hU : Fintype.card Unit ≤ k := by simpa using hOneLeK
   obtain ⟨hk, hwf⟩ := tuple_rule_systems_well_formed ι κ Unit n s k hι hκ hU hn hnk hL
-  have hSizeOne : 1 ≤ Size2.sz k := le_trans hOneLeK hk.le
-  have hcAux : ((amplifiedCoefficient n B a k : ℕ) : ℝ) ≤ J := (le_mul_of_one_le_right (Nat.cast_nonneg _) hLBound2).trans hIndexJ
+  have hOneLeSz : 1 ≤ Size2.sz k := le_trans hOneLeK hk.le
+  have hCoeffLe : ((amplifiedCoefficient n B a k : ℕ) : ℝ) ≤ J := (le_mul_of_one_le_right (Nat.cast_nonneg _) hOneLe).trans hBound
   have hJPos : (0 : ℝ) < J := lt_of_lt_of_le (by
-    exact_mod_cast (show 0 < amplifiedCoefficient n B a k from Nat.mul_pos (Nat.succ_pos _) hSizeOne)) hcAux
+    exact_mod_cast (show 0 < amplifiedCoefficient n B a k from Nat.mul_pos (Nat.succ_pos _) hOneLeSz)) hCoeffLe
   have hτ : ∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4 := fun l => ⟨nonneg_of_mul_nonneg_left (hF0.trans (hτ' l).1) hJPos, (hτ' l).2⟩
   obtain ⟨x, hA, hG, -⟩ := weight_selection_statement_holds ι Unit s k hι hU hOneLeK hs (fun j _ => g j) τ γ (fun j _ => logNorm2 (w j) / J) hτ
     (fun j hj => ⟨fun _ => ⟨(hLabelBound j hj).1, div_nonneg (log_norm_nonneg _) hJPos.le, by rw [div_le_iff₀ hJPos]; linarith [(hLabelBound j hj).2.2.1]⟩,
       (hLabelBound j hj).2.2.2.1, by simpa using (hLabelBound j hj).2.2.2.2⟩)
-  have hBLeCoeff : B (5 * a ^ 2) (Size2.sz k) ≤ amplifiedCoefficient n B a k := le_trans (Nat.le_succ _) (Nat.le_mul_of_pos_right _ hSizeOne)
-  have hJNonneg : importedProjectiveLevelBound (projectiveExponent n) (B (5 * a ^ 2) (ruleSystem ι κ Unit n s k x).k) F ≤ J := imported_projective_level_bound_le_iff.2
-    ⟨(mul_le_mul_of_nonneg_right (Nat.cast_le.2 hBLeCoeff) (zero_le_one.trans hLBound2)).trans hIndexJ, by linarith⟩
+  have hBLeCoeff : B (5 * a ^ 2) (Size2.sz k) ≤ amplifiedCoefficient n B a k := le_trans (Nat.le_succ _) (Nat.le_mul_of_pos_right _ hOneLeSz)
+  have hSizeLe : importedProjectiveLevelBound (projectiveExponent n) (B (5 * a ^ 2) (ruleSystem ι κ Unit n s k x).k) F ≤ J := imported_projective_level_bound_le_iff.2
+    ⟨(mul_le_mul_of_nonneg_right (Nat.cast_le.2 hBLeCoeff) (zero_le_one.trans hOneLe)).trans hBound, by linarith⟩
   have hM' : logNorm2 M ≤ ((ruleSystem ι κ Unit n s k x).k : ℝ) * J :=
     hLeJ.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hk.le) hJPos.le)
-  obtain ⟨q, hq, hqProp, hqBound⟩ := hM F _ J (hwf x) (tuple_rules_have_at_most_one_piece ι κ n s k x) (tuple_weights_at_most_one ι κ Unit n s k x hOneLeK) rfl card hJNonneg M hMBound hM'
+  obtain ⟨q, hq, hqProp, hqBound⟩ := hM F _ J (hwf x) (tuple_rules_have_at_most_one_piece ι κ n s k x) (tuple_weights_at_most_one ι κ Unit n s k x hOneLeK) rfl card hSizeLe M hMBound hM'
   refine ⟨q, hq, hqProp, ?_⟩
-  intro y e ρ₀ hyEq2 hBoundAux hRepCondition
+  intro y e ρ₀ hyEq hBoundAux hRepCondition
   obtain ⟨ρ, hBaseChange⟩ : ∃ ρ : κ → MvPolynomial ι (𝓞 F), ∀ i, ρ i = MvPolynomial.map (Int.castRingHom _) (ρ₀ i) := ⟨_, fun _ => rfl⟩
   have hρ : ∀ i, hasDegreeAndHeightBound k (amplifiedCoefficient n B a k) J (ρ i) ∧ aeval (fun l => (y l : F) / (q : F) ^ e l) (ρ i) = 0 := fun i => by
     rw [hBaseChange]
@@ -80,9 +80,9 @@ theorem flat_bound_of_enlarged_bound (flat : ConstantTaylorJetClosure) {n a : �
     rw [coeff_map, eq_intCast, RuleCoordinateAdmissibility.logHouse_intCast]
     exact (hBoundAux i).1.2 c
   obtain ⟨p, hp, σ, N, hpq, hSigmaLeM, hkp, hkLe, hNCubeLe, hPrimeSpec⟩ := hqBound _ _
-    (number_field_tuple_rule_transfer flat log_house_eval_bound_holds F ι κ n s k hι hκ hn hnk hL (B (5 * a ^ 2) (Size2.sz k)) J pl w g τ γ M q y e ρ x hcAux hτ
-      (fun j hj => ⟨(hLabelBound j hj).1, (hLabelBound j hj).2.1, (hLabelBound j hj).2.2.1⟩) (fun l => (hyEq2 l).2) (fun i => (hρ i).1) hRepCondition hA
-      (by linarith) (fun l => ⟨(hτ' l).1, (hyEq2 l).1⟩) fun i => ⟨_, hBaseChange i⟩)
+    (number_field_tuple_rule_transfer flat log_house_eval_bound_holds F ι κ n s k hι hκ hn hnk hL (B (5 * a ^ 2) (Size2.sz k)) J pl w g τ γ M q y e ρ x hCoeffLe hτ
+      (fun j hj => ⟨(hLabelBound j hj).1, (hLabelBound j hj).2.1, (hLabelBound j hj).2.2.1⟩) (fun l => (hyEq l).2) (fun i => (hρ i).1) hRepCondition hA
+      (by linarith) (fun l => ⟨(hτ' l).1, (hyEq l).1⟩) fun i => ⟨_, hBaseChange i⟩)
   refine ⟨p, hp, σ, hpq, hSigmaLeM, lt_trans hk hkp, ?_⟩
   intro z hz
   obtain ⟨hrep, hValue⟩ := scaled_lift_compatibility_holds F ι κ n s k p σ q pl y e ρ z hq hpq (fun i => (hρ i).2) hz

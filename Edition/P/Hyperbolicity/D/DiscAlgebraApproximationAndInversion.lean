@@ -44,16 +44,16 @@ private lemma finite_energy_disc_mul {f g : ℂ → ℂ} (hf : IsAdmissibleFunct
   rw [((hf.2.1.differentiableAt hz').hasDerivAt.fun_mul (hg.2.1.differentiableAt hz').hasDerivAt).deriv,
     Pi.add_apply]
   have hfz := hM z (ball_subset_closedBall hz)
-  have hzSpec3 := hN z (ball_subset_closedBall hz)
+  have hNz := hN z (ball_subset_closedBall hz)
   have h1 := norm_add_le (deriv f z * g z) (f z * deriv g z)
   rw [norm_mul, norm_mul] at h1
-  have ha : ‖deriv f z‖ * ‖g z‖ ≤ ‖deriv f z‖ * N := mul_le_mul_of_nonneg_left hzSpec3 (norm_nonneg _)
+  have ha : ‖deriv f z‖ * ‖g z‖ ≤ ‖deriv f z‖ * N := mul_le_mul_of_nonneg_left hNz (norm_nonneg _)
   have hb : ‖f z‖ * ‖deriv g z‖ ≤ M * ‖deriv g z‖ := mul_le_mul_of_nonneg_right hfz (norm_nonneg _)
-  have hNBound : 0 ≤ N := (norm_nonneg _).trans hzSpec3
-  have hMBound : 0 ≤ M := (norm_nonneg _).trans hfz
+  have hNNonneg : 0 ≤ N := (norm_nonneg _).trans hNz
+  have hMNonneg : 0 ≤ M := (norm_nonneg _).trans hfz
   have hs : ‖deriv f z * g z + f z * deriv g z‖ ≤ ‖deriv f z‖ * N + M * ‖deriv g z‖ := by linarith
   have hs0 := norm_nonneg (deriv f z * g z + f z * deriv g z)
-  nlinarith [mul_nonneg (norm_nonneg (deriv f z)) hNBound, mul_nonneg hMBound (norm_nonneg (deriv g z)),
+  nlinarith [mul_nonneg (norm_nonneg (deriv f z)) hNNonneg, mul_nonneg hMNonneg (norm_nonneg (deriv g z)),
     sq_nonneg (‖deriv f z‖ * N - M * ‖deriv g z‖)]
 
 private lemma finite_energy_disc_finset_sum {κ : Type} (s : Finset κ) {F : κ → ℂ → ℂ} (hF : ∀ i, IsAdmissibleFunction (F i)) :
@@ -80,8 +80,8 @@ private lemma finite_energy_disc_inv_of_half_le {h : ℂ → ℂ} (hh : IsAdmiss
     integrable_on_sq_norm_deriv_of_le (hh.2.2.const_mul 16) fun z hz => ?_⟩
   have hz' := isOpen_ball.mem_nhds hz
   have hd := hh.2.1.differentiableAt hz'
-  have hZero := hNonzero z (ball_subset_closedBall hz)
-  rw [(hd.hasDerivAt.fun_inv hZero).deriv, norm_div, norm_neg, norm_pow]
+  have hNeZero := hNonzero z (ball_subset_closedBall hz)
+  rw [(hd.hasDerivAt.fun_inv hNeZero).deriv, norm_div, norm_neg, norm_pow]
   have hl := hLowerBound42 z (ball_subset_closedBall hz)
   have hq : 1 / 4 ≤ ‖h z‖ ^ 2 := by nlinarith
   have hpos : 0 < ‖h z‖ ^ 2 := by positivity
@@ -122,7 +122,7 @@ private lemma exists_uniform_polynomial_approx {h : ℂ → ℂ} (hc : Continuou
   set r : ℝ := 1 - min (δ / 2) (1 / 2) with hr
   have hm0 : 0 < min (δ / 2) (1 / 2) := lt_min (by positivity) (by norm_num)
   have hm1 : min (δ / 2) (1 / 2) ≤ 1 / 2 := min_le_right _ _
-  have hmDelta : min (δ / 2) (1 / 2) < δ := (min_le_left _ _).trans_lt (by linarith)
+  have hMinLt : min (δ / 2) (1 / 2) < δ := (min_le_left _ _).trans_lt (by linarith)
   have hr0 : 0 < r := by linarith
   have hr1 : r < 1 := by linarith
   set R : NNReal := Real.toNNReal (2 / (1 + r)) with hR
@@ -130,7 +130,7 @@ private lemma exists_uniform_polynomial_approx {h : ℂ → ℂ} (hc : Continuou
   have hR1 : 1 < (R : ℝ) := by rw [hREq, lt_div_iff₀ (by linarith)]; linarith
   have hrR : r * R < 1 := by
     rw [hREq, mul_div_assoc', div_lt_one (by linarith)]; linarith
-  have hRescale4 : DifferentiableOn ℂ (fun z => h (r * z)) (closedBall 0 R) := by
+  have hScaledDiff : DifferentiableOn ℂ (fun z => h (r * z)) (closedBall 0 R) := by
     intro z hz
     have hz' : (r : ℂ) * z ∈ ball (0 : ℂ) 1 := by
       rw [mem_ball_zero_iff, norm_mul, Complex.norm_real, Real.norm_of_nonneg hr0.le]
@@ -139,24 +139,24 @@ private lemma exists_uniform_polynomial_approx {h : ℂ → ℂ} (hc : Continuou
         _ < 1 := hrR
     exact ((hd.differentiableAt (isOpen_ball.mem_nhds hz')).comp z
       ((differentiable_id.const_mul (r : ℂ)) z)).differentiableWithinAt
-  have hps := hRescale4.hasFPowerSeriesOnBall (by exact_mod_cast (zero_lt_one.trans hR1))
+  have hps := hScaledDiff.hasFPowerSeriesOnBall (by exact_mod_cast (zero_lt_one.trans hR1))
   set ρ : NNReal := (1 + R) / 2 with hρ
-  have hRhoAux : (ρ : ENNReal) < R := by
+  have hRhoLtR : (ρ : ENNReal) < R := by
     rw [ENNReal.coe_lt_coe, ← NNReal.coe_lt_coe, hρ, NNReal.coe_div, NNReal.coe_add]
     push_cast; linarith
-  have hRhoIneq : (1 : ℝ) < ρ := by
+  have hOneLtRho : (1 : ℝ) < ρ := by
     rw [hρ, NNReal.coe_div, NNReal.coe_add]; push_cast; linarith
-  obtain ⟨N, hN⟩ := (Metric.tendstoUniformlyOn_iff.1 (hps.tendstoUniformlyOn hRhoAux) (ε / 2)
+  obtain ⟨N, hN⟩ := (Metric.tendstoUniformlyOn_iff.1 (hps.tendstoUniformlyOn hRhoLtR) (ε / 2)
     (by positivity)).exists
   refine ⟨∑ k ∈ Finset.range N, C ((cauchyPowerSeries (fun z => h (r * z)) 0 R).coeff k) * X ^ k,
     fun z hz => ?_⟩
   have hzρ : z ∈ ball (0 : ℂ) ρ := by
     rw [mem_closedBall_zero_iff] at hz; rw [mem_ball_zero_iff]; linarith
   have h1 := hN z hzρ
-  have hZEstimate : (r : ℂ) * z ∈ closedBall (0 : ℂ) 1 := by
+  have hrzMem : (r : ℂ) * z ∈ closedBall (0 : ℂ) 1 := by
     rw [mem_closedBall_zero_iff, norm_mul, Complex.norm_real, Real.norm_of_nonneg hr0.le]
     rw [mem_closedBall_zero_iff] at hz; nlinarith [norm_nonneg z]
-  have h2 := hunif z hz _ hZEstimate (by
+  have h2 := hunif z hz _ hrzMem (by
     rw [dist_eq_norm, show z - (r : ℂ) * z = ((1 - r : ℝ) : ℂ) * z by push_cast; ring, norm_mul,
       Complex.norm_real, Real.norm_of_nonneg (by linarith)]
     rw [mem_closedBall_zero_iff] at hz
@@ -206,7 +206,7 @@ private lemma disc_algebra_character_eq_eval (φ : WeakDual.characterSpace ℂ d
     have hx : ‖(x : ℂ)‖ ≤ 1 := mem_closedBall_zero_iff.1 x.2
     show ‖((X : ℂ[X]).toContinuousMapOn K) x‖ ≤ 1
     simpa using hx
-  have hPolyBound4 : ∀ q : ℂ[X], φ ⟨q.toContinuousMapOn K, hmem q⟩ = q.eval (φ coord) := by
+  have hEvalPoly : ∀ q : ℂ[X], φ ⟨q.toContinuousMapOn K, hmem q⟩ = q.eval (φ coord) := by
     intro q
     have : (⟨q.toContinuousMapOn K, hmem q⟩ : discAlgebra) = Polynomial.aeval coord q := by
       apply Subtype.ext
@@ -228,7 +228,7 @@ private lemma disc_algebra_character_eq_eval (φ : WeakDual.characterSpace ℂ d
     refine (ContinuousMap.norm_coe_le_norm _ _).trans ?_
     rw [← dist_eq_norm, dist_comm]
     exact hb.le
-  rw [hPolyBound4] at h1
+  rw [hEvalPoly] at h1
   rw [dist_eq_norm]
   have h3 : (q.toContinuousMapOn K) ⟨φ coord, hw⟩ = q.eval (φ coord) := rfl
   rw [h3] at h2
@@ -245,7 +245,7 @@ private lemma exists_polynomial_approx_bezout {ι : Type} [Fintype ι] {f : ℂ 
     ∃ q : ι → ℂ[X], ∀ z ∈ closedBall (0 : ℂ) 1, ‖(∑ i, (q i).eval z * f z i) - 1‖ < 1 / 2 := by
   classical
   set F : ι → C(closedBall (0 : ℂ) 1, ℂ) := fun i => ⟨fun z => f z i, (continuousOn_iff_continuous_domRestrict.1 (hc i))⟩ with hFDef
-  have hCoordEq5 : ∀ i (z : closedBall (0 : ℂ) 1), F i z = f z i := fun _ _ => rfl
+  have hFEval : ∀ i (z : closedBall (0 : ℂ) 1), F i z = f z i := fun _ _ => rfl
   have hF : ∀ i, F i ∈ discAlgebra := by
     intro i
     rw [← SetLike.mem_coe, Subalgebra.topologicalClosure_coe, Metric.mem_closure_iff]
@@ -254,7 +254,7 @@ private lemma exists_polynomial_approx_bezout {ι : Type} [Fintype ι] {f : ℂ 
     refine ⟨q.toContinuousMapOnAlgHom _, by rw [polynomialFunctions_coe]; exact ⟨q, rfl⟩, ?_⟩
     rw [dist_eq_norm]
     refine lt_of_le_of_lt ((ContinuousMap.norm_le _ (half_pos hε).le).2 fun z => ?_) (half_lt_self hε)
-    simpa [hCoordEq5] using (hq z z.2).le
+    simpa [hFEval] using (hq z z.2).le
   set v : ι → discAlgebra := fun i => ⟨F i, hF i⟩ with hWitness
   have htop : Ideal.span (Set.range v) = ⊤ := by
     by_contra hNonzero
@@ -264,32 +264,32 @@ private lemma exists_polynomial_approx_bezout {ι : Type} [Fintype ι] {f : ℂ 
     funext i
     have := M.toCharacterSpace_apply_eq_zero_of_mem (hIM (Ideal.subset_span ⟨i, rfl⟩))
     rw [hw] at this
-    simpa [hWitness, hCoordEq5] using this
+    simpa [hWitness, hFEval] using this
   have hOne11 : (1 : discAlgebra) ∈ Ideal.span (Set.range v) := by rw [htop]; exact Submodule.mem_top
-  obtain ⟨c, hcSpec⟩ := (Submodule.mem_span_range_iff_exists_fun _).1 hOne11
+  obtain ⟨c, hcSpan⟩ := (Submodule.mem_span_range_iff_exists_fun _).1 hOne11
   set S : ℝ := ∑ i, ‖F i‖ with hS
   have hS0 : 0 ≤ S := Finset.sum_nonneg fun i _ => norm_nonneg _
   set δ : ℝ := 1 / (4 * (S + 1)) with hδ
-  have hDeltaNonneg : 0 < δ := by positivity
-  have hDominates3 : ∀ i, ∃ q : ℂ[X], ‖(c i : C(closedBall (0 : ℂ) 1, ℂ)) - q.toContinuousMapOnAlgHom _‖ < δ := by
+  have hDeltaPos : 0 < δ := by positivity
+  have hApprox : ∀ i, ∃ q : ℂ[X], ‖(c i : C(closedBall (0 : ℂ) 1, ℂ)) - q.toContinuousMapOnAlgHom _‖ < δ := by
     intro i
     have hmem := (c i).2
     rw [← SetLike.mem_coe, Subalgebra.topologicalClosure_coe, Metric.mem_closure_iff] at hmem
-    obtain ⟨p, hp, hdist⟩ := hmem δ hDeltaNonneg
+    obtain ⟨p, hp, hdist⟩ := hmem δ hDeltaPos
     rw [polynomialFunctions_coe] at hp
     obtain ⟨q, rfl⟩ := hp
     exact ⟨q, by rwa [← dist_eq_norm]⟩
-  choose q hq using hDominates3
+  choose q hq using hApprox
   refine ⟨q, fun z hz => ?_⟩
-  have auxiliaryBlockCompatibility : ∑ i, (c i : C(closedBall (0 : ℂ) 1, ℂ)) ⟨z, hz⟩ * f z i = 1 := by
-    have := congrArg (fun a : discAlgebra => (a : C(closedBall (0 : ℂ) 1, ℂ)) ⟨z, hz⟩) hcSpec
-    simpa [hWitness, hCoordEq5] using this
+  have hSumOne : ∑ i, (c i : C(closedBall (0 : ℂ) 1, ℂ)) ⟨z, hz⟩ * f z i = 1 := by
+    have := congrArg (fun a : discAlgebra => (a : C(closedBall (0 : ℂ) 1, ℂ)) ⟨z, hz⟩) hcSpan
+    simpa [hWitness, hFEval] using this
   have hdiff : (∑ i, (q i).eval z * f z i) - 1 =
       ∑ i, ((q i).eval z - (c i : C(closedBall (0 : ℂ) 1, ℂ)) ⟨z, hz⟩) * f z i := by
-    rw [← auxiliaryBlockCompatibility, ← Finset.sum_sub_distrib]
+    rw [← hSumOne, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun i _ => by ring
   rw [hdiff]
-  have hPointwise : ∀ i, ‖((q i).eval z - (c i : C(closedBall (0 : ℂ) 1, ℂ)) ⟨z, hz⟩) * f z i‖ ≤ δ * ‖F i‖ := by
+  have hTermBound : ∀ i, ‖((q i).eval z - (c i : C(closedBall (0 : ℂ) 1, ℂ)) ⟨z, hz⟩) * f z i‖ ≤ δ * ‖F i‖ := by
     intro i
     rw [norm_mul]
     have h1 : ‖(q i).eval z - (c i : C(closedBall (0 : ℂ) 1, ℂ)) ⟨z, hz⟩‖ ≤ δ := by
@@ -298,9 +298,9 @@ private lemma exists_polynomial_approx_bezout {ι : Type} [Fintype ι] {f : ℂ 
       rw [norm_sub_rev]
       simpa using this.trans (hq i).le
     have h2 : ‖f z i‖ ≤ ‖F i‖ := ContinuousMap.norm_coe_le_norm (F i) ⟨z, hz⟩
-    exact mul_le_mul h1 h2 (norm_nonneg _) hDeltaNonneg.le
+    exact mul_le_mul h1 h2 (norm_nonneg _) hDeltaPos.le
   calc ‖∑ i, ((q i).eval z - (c i : C(closedBall (0 : ℂ) 1, ℂ)) ⟨z, hz⟩) * f z i‖
-      ≤ ∑ i, δ * ‖F i‖ := (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => hPointwise i)
+      ≤ ∑ i, δ * ‖F i‖ := (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => hTermBound i)
     _ = δ * S := by rw [hS, Finset.mul_sum]
     _ < 1 / 2 := by
       rw [hδ, div_mul_eq_mul_div, one_mul, div_lt_div_iff₀ (by positivity) (by norm_num)]

@@ -45,10 +45,10 @@ theorem base_digit_sum_injective2 {B : ℕ} (hB : 0 < B) : ∀ {s : ℕ} (f f' :
       have := congrArg (· % B) h
       simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (hf 0), Nat.mod_eq_of_lt (hf' 0)] using this
     rw [h0] at h
-    have hRest := base_digit_sum_injective2 hB (fun j : Fin s => f j.succ) (fun j : Fin s => f' j.succ) (fun j => hf j.succ)
+    have hTail := base_digit_sum_injective2 hB (fun j : Fin s => f j.succ) (fun j : Fin s => f' j.succ) (fun j => hf j.succ)
       (fun j => hf' j.succ) (Nat.eq_of_mul_eq_mul_left hB (Nat.add_left_cancel h))
     funext j
-    exact Fin.cases h0 (fun j => congrFun hRest j) j
+    exact Fin.cases h0 (fun j => congrFun hTail j) j
 
 variable {σ : Type} [Fintype σ]
 
@@ -110,24 +110,24 @@ theorem kroneckerSubstitution_map_intCast {A : Type} [CommRing A] (B : ℕ) (R :
     simp [kroneckerSubstitution2]
 
 theorem exists_bounded_integral_factor {b : ℕ} {R : MvPolynomial σ ℤ} (hR : Bounded2 b R)
-    (hRBound : R ≠ 0) {P : MvPolynomial σ ℚ} (hP : P ∣ R.map (Int.castRingHom ℚ)) :
+    (hRNeZero9 : R ≠ 0) {P : MvPolynomial σ ℚ} (hP : P ∣ R.map (Int.castRingHom ℚ)) :
     ∃ (P' : MvPolynomial σ ℤ) (c : ℚ), c ≠ 0 ∧ P'.map (Int.castRingHom ℚ) = C c * P ∧
       Bounded2 ((b + 2) ^ (Fintype.card σ + 2)) P' := by
   classical
   set s := Fintype.card σ with hs
   set B := b + 1 with hBDef
   have hB : 0 < B := Nat.succ_pos b
-  have hRNonneg2 : R.map (Int.castRingHom ℚ) ≠ 0 := fun h =>
-    hRBound (map_injective _ (RingHom.injective_int (Int.castRingHom ℚ)) (by simpa using h))
+  have hRMapNeZero : R.map (Int.castRingHom ℚ) ≠ 0 := fun h =>
+    hRNeZero9 (map_injective _ (RingHom.injective_int (Int.castRingHom ℚ)) (by simpa using h))
   obtain ⟨Q, hQ⟩ := hP
   have hP0 : P ≠ 0 := by
     rintro rfl
     rw [zero_mul] at hQ
-    exact hRNonneg2 hQ
+    exact hRMapNeZero hQ
   have hQNeZero : Q ≠ 0 := by
     rintro rfl
     rw [mul_zero] at hQ
-    exact hRNonneg2 hQ
+    exact hRMapNeZero hQ
   have hPdeg : P.totalDegree ≤ b := by
     have h1 := totalDegree_mul_of_isDomain hP0 hQNeZero
     rw [← hQ] at h1
@@ -149,33 +149,33 @@ theorem exists_bounded_integral_factor {b : ℕ} {R : MvPolynomial σ ℤ} (hR :
     rw [h, Polynomial.coeff_zero] at hc
     exact mem_support_iff.mp hm hc.symm
   have hEncodedPNe : encodedP ≠ 0 := hNonzero P hP0 hPExponents
-  have hEncodedRNe : encodedR ≠ 0 := hNonzero R hRBound hRExponents
-  obtain ⟨β, hLeM2, hβ⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℤ) encodedP
+  have hEncodedRNe : encodedR ≠ 0 := hNonzero R hRNeZero9 hRExponents
+  obtain ⟨β, hBetaMem, hβ⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℤ) encodedP
   set q0 := IsLocalization.integerNormalization (nonZeroDivisors ℤ) encodedP with hQ0Def
-  have hBeta : (β : ℤ) ≠ 0 := nonZeroDivisors.ne_zero hLeM2
-  have hqZero2 : q0 ≠ 0 := fun h => by
+  have hBetaNeZero : (β : ℤ) ≠ 0 := nonZeroDivisors.ne_zero hBetaMem
+  have hq0NeZero : q0 ≠ 0 := fun h => by
     rw [h, Polynomial.map_zero] at hβ
-    exact hEncodedPNe ((smul_eq_zero.mp hβ.symm).resolve_left hBeta)
+    exact hEncodedPNe ((smul_eq_zero.mp hβ.symm).resolve_left hBetaNeZero)
   set q := q0.primPart with hqDef2
   have hqPrimitive : q.IsPrimitive := Polynomial.isPrimitive_primPart q0
-  have hcont : q0.content ≠ 0 := mt Polynomial.content_eq_zero_iff.mp hqZero2
+  have hcont : q0.content ≠ 0 := mt Polynomial.content_eq_zero_iff.mp hq0NeZero
   have hqFactor : q0 = Polynomial.C q0.content * q := Polynomial.eq_C_content_mul_primPart q0
   set lam : ℚ := (β : ℚ) / (q0.content : ℚ) with hLamDef
-  have hCont6 : (q0.content : ℚ) ≠ 0 := by exact_mod_cast hcont
-  have hLamBound : lam ≠ 0 := div_ne_zero (by exact_mod_cast hBeta) hCont6
-  have hqCoeff2 : ∀ k, (q.coeff k : ℚ) = lam * encodedP.coeff k := fun k => by
+  have hContentNeZero : (q0.content : ℚ) ≠ 0 := by exact_mod_cast hcont
+  have hLamNeZero : lam ≠ 0 := div_ne_zero (by exact_mod_cast hBetaNeZero) hContentNeZero
+  have hCoeffEq : ∀ k, (q.coeff k : ℚ) = lam * encodedP.coeff k := fun k => by
     have h2 := congrArg (fun p => Polynomial.coeff p k) hβ
     simp only [Polynomial.coeff_map, Polynomial.coeff_smul] at h2
     rw [hqFactor, Polynomial.coeff_C_mul, algebraMap_int_eq, eq_intCast, Int.cast_mul, zsmul_eq_mul] at h2
-    rw [hLamDef, div_mul_eq_mul_div, eq_div_iff hCont6]
+    rw [hLamDef, div_mul_eq_mul_div, eq_div_iff hContentNeZero]
     linear_combination h2
-  have hMapEq36 : q.map (Int.castRingHom ℚ) = Polynomial.C lam * encodedP := by
+  have hMapEq : q.map (Int.castRingHom ℚ) = Polynomial.C lam * encodedP := by
     ext k
-    rw [Polynomial.coeff_map, Polynomial.coeff_C_mul, eq_intCast, hqCoeff2]
-  have hDvd14 : q.map (Int.castRingHom ℚ) ∣ encodedR.map (Int.castRingHom ℚ) := by
-    rw [hMapEq36]
-    exact (Polynomial.isUnit_C.mpr (isUnit_iff_ne_zero.mpr hLamBound)).mul_left_dvd.mpr hEncodedDvd
-  obtain ⟨S, hS⟩ := (Polynomial.IsPrimitive.Int.dvd_iff_map_cast_dvd_map_cast q encodedR hqPrimitive).mpr hDvd14
+    rw [Polynomial.coeff_map, Polynomial.coeff_C_mul, eq_intCast, hCoeffEq]
+  have hDvd : q.map (Int.castRingHom ℚ) ∣ encodedR.map (Int.castRingHom ℚ) := by
+    rw [hMapEq]
+    exact (Polynomial.isUnit_C.mpr (isUnit_iff_ne_zero.mpr hLamNeZero)).mul_left_dvd.mpr hEncodedDvd
+  obtain ⟨S, hS⟩ := (Polynomial.IsPrimitive.Int.dvd_iff_map_cast_dvd_map_cast q encodedR hqPrimitive).mpr hDvd
   have hS0 : S ≠ 0 := by
     rintro rfl
     rw [mul_zero] at hS
@@ -191,25 +191,24 @@ theorem exists_bounded_integral_factor {b : ℕ} {R : MvPolynomial σ ℤ} (hR :
       rw [← hs] at this
       omega
     omega
-  set fiberTranslationCentralizer : Polynomial ℂ := encodedR.map (Int.castRingHom ℂ) with hCBound2
-  have hSupportImage : fiberTranslationCentralizer.support ⊆ R.support.image (encodedExponent B) := fun n hn => by
+  set rComplex : Polynomial ℂ := encodedR.map (Int.castRingHom ℂ) with hCBound2
+  have hSupportImage : rComplex.support ⊆ R.support.image (encodedExponent B) := fun n hn => by
     by_contra hni
     apply Polynomial.mem_support_iff.mp hn
     rw [hCBound2, Polynomial.coeff_map, coeff_kroneckerSubstitution_eq_zero B R fun m hm heq => hni (Finset.mem_image.mpr ⟨m, hm, heq⟩),
       map_zero]
-  have hCoeffSumBound : (∑ m ∈ R.support, |(R.coeff m : ℝ)|) ≤ 2 ^ b := by
+  have hCoeffSumR : (∑ m ∈ R.support, |(R.coeff m : ℝ)|) ≤ 2 ^ b := by
     have := hR.2
     have hcast : ((∑ m ∈ R.support, (R.coeff m).natAbs : ℕ) : ℝ) ≤ 2 ^ b := by exact_mod_cast this
     simpa [Nat.cast_sum, Nat.cast_natAbs] using hcast
-  have hM : fiberTranslationCentralizer.mahlerMeasure ≤ 2 ^ b := by
-    refine (Polynomial.mahlerMeasure_le_sum_norm_coeff fiberTranslationCentralizer).trans ?_
+  have hM : rComplex.mahlerMeasure ≤ 2 ^ b := by
+    refine (Polynomial.mahlerMeasure_le_sum_norm_coeff rComplex).trans ?_
     rw [Polynomial.sum_def]
     refine (Finset.sum_le_sum_of_subset_of_nonneg hSupportImage fun _ _ _ => norm_nonneg _).trans ?_
     rw [Finset.sum_image fun m hm m' hm' h => encodedExponent_injective_of_lt hB (hRExponents m hm) (hRExponents m' hm') h]
-    refine le_trans (le_of_eq (Finset.sum_congr rfl fun m hm => ?_)) hCoeffSumBound
-    rw [hCBound2, Polynomial.coeff_map, hFinrankPos5, coeff_kroneckerSubstitution hB R hRExponents (hRExponents m hm),
-        eq_intCast, Complex.norm_intCast]
-  have hSumLe25 : (∑ k ∈ Finset.range (D + 1), |(q.coeff k : ℝ)|) ≤ 2 ^ D * 2 ^ b := by
+    refine le_trans (le_of_eq (Finset.sum_congr rfl fun m hm => ?_)) hCoeffSumR
+    rw [hCBound2, Polynomial.coeff_map, hFinrankPos5, coeff_kroneckerSubstitution hB R hRExponents (hRExponents m hm), eq_intCast, Complex.norm_intCast]
+  have hCoeffSumQ : (∑ k ∈ Finset.range (D + 1), |(q.coeff k : ℝ)|) ≤ 2 ^ D * 2 ^ b := by
     calc (∑ k ∈ Finset.range (D + 1), |(q.coeff k : ℝ)|) ≤ ∑ k ∈ Finset.range (D + 1), (D.choose k : ℝ) * 2 ^ b :=
           Finset.sum_le_sum fun k _ => by
             have h := Polynomial.norm_coeff_le_choose_mul_mahlerMeasure_of_one_le_mahlerMeasure k
@@ -222,53 +221,52 @@ theorem exists_bounded_integral_factor {b : ℕ} {R : MvPolynomial σ ℤ} (hR :
         rw [← Finset.sum_mul]
         congr 1
         exact_mod_cast Nat.sum_range_choose D
-  obtain ⟨P', hPPrimeDef⟩ : ∃ P' : MvPolynomial σ ℤ, P' = ∑ m ∈ P.support, monomial m (q.coeff (encodedExponent B m)) :=
+  obtain ⟨P', hPDef⟩ : ∃ P' : MvPolynomial σ ℤ, P' = ∑ m ∈ P.support, monomial m (q.coeff (encodedExponent B m)) :=
     ⟨_, rfl⟩
   have hPPrimeCoeff : ∀ m, P'.coeff m = if m ∈ P.support then q.coeff (encodedExponent B m) else 0 := fun m => by
-    simp only [hPPrimeDef, coeff_sum, coeff_monomial]
+    simp only [hPDef, coeff_sum, coeff_monomial]
     exact Finset.sum_ite_eq' _ _ _
   have hPPrimeSupport : P'.support ⊆ P.support := fun m hm => by
     by_contra h
     exact mem_support_iff.mp hm (by rw [hPPrimeCoeff, if_neg h])
-  refine ⟨P', lam, hLamBound, ?_, ⟨?_, ?_⟩⟩
+  refine ⟨P', lam, hLamNeZero, ?_, ⟨?_, ?_⟩⟩
   · ext m
     rw [coeff_map, hPPrimeCoeff, coeff_C_mul]
     split_ifs with hm
-    · rw [eq_intCast, hqCoeff2, hKappaBound6, coeff_kroneckerSubstitution hB P hPExponents (hPExponents m hm)]
+    · rw [eq_intCast, hCoeffEq, hKappaBound6, coeff_kroneckerSubstitution hB P hPExponents (hPExponents m hm)]
     · rw [map_zero, notMem_support_iff.mp hm, mul_zero]
   · refine (Finset.sup_mono hPPrimeSupport).trans (hPdeg.trans ?_)
     exact (Nat.le_add_right b 2).trans (Nat.le_self_pow (by omega) _)
   ·
     have hinj : Set.InjOn (encodedExponent B) P'.support := fun m hm m' hm' h =>
       encodedExponent_injective_of_lt hB (hPExponents m (hPPrimeSupport hm)) (hPExponents m' (hPPrimeSupport hm')) h
-    have hCompat : P'.support.image (encodedExponent B) ⊆ Finset.range (D + 1) := fun k hk => by
+    have hImageSub : P'.support.image (encodedExponent B) ⊆ Finset.range (D + 1) := fun k hk => by
       obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hk
       have hc : q.coeff (encodedExponent B m) ≠ 0 := by
         have := mem_support_iff.mp hm
         rwa [hPPrimeCoeff, if_pos (hPPrimeSupport hm)] at this
       exact Finset.mem_range.mpr (Nat.lt_succ_of_le (Polynomial.le_natDegree_of_ne_zero hc))
-    have hEstimate20 : ∑ m ∈ P'.support, (P'.coeff m).natAbs ≤ ∑ k ∈ Finset.range (D + 1), (q.coeff k).natAbs := by
+    have hNatAbsLe : ∑ m ∈ P'.support, (P'.coeff m).natAbs ≤ ∑ k ∈ Finset.range (D + 1), (q.coeff k).natAbs := by
       calc ∑ m ∈ P'.support, (P'.coeff m).natAbs = ∑ m ∈ P'.support, (q.coeff (encodedExponent B m)).natAbs :=
             Finset.sum_congr rfl fun m hm => by rw [hPPrimeCoeff, if_pos (hPPrimeSupport hm)]
-        _ = ∑ k ∈ P'.support.image (encodedExponent B), (q.coeff k).natAbs := (Finset.sum_image (f := fun k =>
-            (q.coeff k).natAbs) (s := P'.support) (g := encodedExponent B) hinj).symm
-        _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hCompat fun _ _ _ => Nat.zero_le _
-    have hTotalBound9 : ∑ k ∈ Finset.range (D + 1), (q.coeff k).natAbs ≤ 2 ^ D * 2 ^ b := by
+        _ = ∑ k ∈ P'.support.image (encodedExponent B), (q.coeff k).natAbs := (Finset.sum_image (f := fun k => (q.coeff k).natAbs) (s := P'.support) (g := encodedExponent B) hinj).symm
+        _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hImageSub fun _ _ _ => Nat.zero_le _
+    have hNatAbsBound : ∑ k ∈ Finset.range (D + 1), (q.coeff k).natAbs ≤ 2 ^ D * 2 ^ b := by
       have h1 : ((∑ k ∈ Finset.range (D + 1), (q.coeff k).natAbs : ℕ) : ℝ) ≤ ((2 ^ D * 2 ^ b : ℕ) : ℝ) := by
         push_cast
-        simpa [Nat.cast_natAbs] using hSumLe25
+        simpa [Nat.cast_natAbs] using hCoeffSumQ
       exact Nat.cast_le.mp h1
-    have hExp : D + b ≤ (b + 2) ^ (s + 2) := by
+    have hDegBound : D + b ≤ (b + 2) ^ (s + 2) := by
       have h3 : B ^ s ≤ (b + 2) ^ s := Nat.pow_le_pow_left (by omega) s
       have h4 : 1 ≤ (b + 2) ^ s := Nat.one_le_pow _ _ (by omega)
       have h5 : (b + 2) ^ (s + 2) = (b + 2) ^ s * (b + 2) ^ 2 := by ring
       rw [h5]
-      have h6 : D + b ≤ (b + 2) ^ s + b := by omega
-      refine h6.trans ?_
+      have hDegLe : D + b ≤ (b + 2) ^ s + b := by omega
+      refine hDegLe.trans ?_
       have h7 : b ≤ (b + 2) ^ s * b := Nat.le_mul_of_pos_left b h4
       nlinarith [h7, h4]
-    calc ∑ m ∈ P'.support, (P'.coeff m).natAbs ≤ 2 ^ D * 2 ^ b := hEstimate20.trans hTotalBound9
+    calc ∑ m ∈ P'.support, (P'.coeff m).natAbs ≤ 2 ^ D * 2 ^ b := hNatAbsLe.trans hNatAbsBound
       _ = 2 ^ (D + b) := (pow_add 2 D b).symm
-      _ ≤ 2 ^ ((b + 2) ^ (s + 2)) := Nat.pow_le_pow_right (by norm_num) hExp
+      _ ≤ 2 ^ ((b + 2) ^ (s + 2)) := Nat.pow_le_pow_right (by norm_num) hDegBound
 
 end ArithmeticResults.LogCotangent2.NormalizationToSpecialisation

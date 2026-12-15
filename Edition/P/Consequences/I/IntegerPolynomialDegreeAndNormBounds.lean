@@ -207,16 +207,16 @@ private theorem bounded_aeval {g g' : ℕ} {P : MvPolynomial σ ℤ} (hP : Bound
     conv_lhs => rw [P.as_sum]
     rw [map_sum]
     simp only [aeval_monomial, Finsupp.prod, algebraMap_eq]
-  have hPointwise : ∀ a ∈ P.support, Bounded2 (g * g') (∏ i ∈ a.support, f i ^ a i) := fun a ha =>
+  have hMonomialBounded : ∀ a ∈ P.support, Bounded2 (g * g') (∏ i ∈ a.support, f i ^ a i) := fun a ha =>
     bounded_prod_pow_of_degree_sum_le f hf a ((le_totalDegree ha).trans hP.1)
   rw [h]
   refine bounded_iff.2 ⟨totalDegree_finsetSum_le fun a ha => ?_, ?_⟩
   · refine (totalDegree_mul _ _).trans ?_
     rw [totalDegree_C, zero_add]
-    exact (hPointwise a ha).1.trans (Nat.le_add_left _ _)
+    exact (hMonomialBounded a ha).1.trans (Nat.le_add_left _ _)
   · calc _ ≤ ∑ a ∈ P.support, (P.coeff a).natAbs * 2 ^ (g * g') :=
           (coeffNorm_sum_le2 _ _).trans (Finset.sum_le_sum fun a ha =>
-            (coeff_norm_mul_le3 _ _).trans (Nat.mul_le_mul (coeff_norm_C_le _) (hPointwise a ha).2))
+            (coeff_norm_mul_le3 _ _).trans (Nat.mul_le_mul (coeff_norm_C_le _) (hMonomialBounded a ha).2))
       _ = coeffNorm P * 2 ^ (g * g') := by rw [coeffNorm, Finset.sum_mul]
       _ ≤ 2 ^ g * 2 ^ (g * g') := Nat.mul_le_mul_right _ hP.2
       _ = 2 ^ (g + g * g') := (pow_add _ _ _).symm
@@ -241,25 +241,25 @@ private theorem bounded_sum_and_prod {ι : Type*} {g : ℕ} (s : Finset ι) (f :
 private theorem bounded_det {ι : Type} [Fintype ι] [DecidableEq ι] {g : ℕ}
     (M : Matrix ι ι (MvPolynomial σ ℤ)) (hM : ∀ i j, Bounded2 g (M i j)) :
     Bounded2 (Fintype.card ι * (g + Fintype.card ι)) M.det := by
-  have hSign : ∀ e : Equiv.Perm ι,
+  have hSignCast : ∀ e : Equiv.Perm ι,
       ((Equiv.Perm.sign e : ℤ) : MvPolynomial σ ℤ) = C (Equiv.Perm.sign e : ℤ) := fun e => by
     rw [← map_intCast (C : ℤ →+* MvPolynomial σ ℤ), Int.cast_id]
-  have hProdBound : ∀ e : Equiv.Perm ι, Bounded2 (Fintype.card ι * g) (∏ i, M (e i) i) := fun e => by
+  have hPermProdBounded : ∀ e : Equiv.Perm ι, Bounded2 (Fintype.card ι * g) (∏ i, M (e i) i) := fun e => by
     have := (bounded_sum_and_prod Finset.univ (fun i => M (e i) i) (fun i _ => hM _ _)).2
     rwa [Finset.card_univ] at this
   rw [Matrix.det_apply']
   refine bounded_iff.2 ⟨totalDegree_finsetSum_le fun e _ => ?_, ?_⟩
-  · rw [hSign]
+  · rw [hSignCast]
     refine (totalDegree_mul _ _).trans ?_
     rw [totalDegree_C, zero_add]
-    exact (hProdBound e).1.trans (Nat.mul_le_mul_left _ (Nat.le_add_right _ _))
+    exact (hPermProdBounded e).1.trans (Nat.mul_le_mul_left _ (Nat.le_add_right _ _))
   · calc _ ≤ ∑ _e : Equiv.Perm ι, 2 ^ (Fintype.card ι * g) :=
           (coeffNorm_sum_le2 _ _).trans (Finset.sum_le_sum fun e _ => by
-            rw [hSign]
+            rw [hSignCast]
             refine (coeff_norm_mul_le3 _ _).trans ?_
             have h1 := coeff_norm_C_le (σ := σ) (Equiv.Perm.sign e : ℤ)
             rw [Int.units_natAbs] at h1
-            calc _ ≤ 1 * 2 ^ (Fintype.card ι * g) := Nat.mul_le_mul h1 (hProdBound e).2
+            calc _ ≤ 1 * 2 ^ (Fintype.card ι * g) := Nat.mul_le_mul h1 (hPermProdBounded e).2
               _ = _ := Nat.one_mul _)
       _ = (Fintype.card ι).factorial * 2 ^ (Fintype.card ι * g) := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, smul_eq_mul]
@@ -331,7 +331,7 @@ private theorem bounded_of_optionEquivLeft {g : ℕ} {R : MvPolynomial (Option �
     have h5 : m.sum (fun _ e => e) = m none + m.some.sum fun _ e => e :=
       Finsupp.sum_option_index _ _ (fun _ => rfl) (fun _ _ _ => rfl)
     omega
-  · have hFiberSum : ∀ k, ∑ m ∈ R.support with m none = k, (R.coeff m).natAbs ≤
+  · have hCoeffSumBound : ∀ k, ∑ m ∈ R.support with m none = k, (R.coeff m).natAbs ≤
         coeffNorm ((optionEquivLeft ℤ σ R).coeff k) := by
       intro k
       have hc : ∑ m ∈ R.support with m none = k, (R.coeff m).natAbs =
@@ -360,7 +360,7 @@ private theorem bounded_of_optionEquivLeft {g : ℕ} {R : MvPolynomial (Option �
     calc coeffNorm R
         = ∑ k ∈ Finset.range (g + 1), ∑ m ∈ R.support with m none = k, (R.coeff m).natAbs := hsplit
       _ ≤ ∑ _k ∈ Finset.range (g + 1), 2 ^ g :=
-          Finset.sum_le_sum fun k _ => (hFiberSum k).trans (hR.2 k).2
+          Finset.sum_le_sum fun k _ => (hCoeffSumBound k).trans (hR.2 k).2
       _ = (g + 1) * 2 ^ g := by rw [Finset.sum_const, Finset.card_range, smul_eq_mul]
       _ ≤ 2 ^ (g + 1) * 2 ^ g := Nat.mul_le_mul_right _ Nat.lt_two_pow_self.le
       _ = 2 ^ (2 * g + 1) := by rw [← pow_add]; congr 1; omega

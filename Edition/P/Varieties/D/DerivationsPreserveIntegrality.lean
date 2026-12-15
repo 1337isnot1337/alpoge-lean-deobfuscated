@@ -54,8 +54,8 @@ theorem isIntegral_derivation_of_integral (fg : B.FG) (hFiniteClosure3 : Module.
     (x : L) (hx : IsIntegral B x) : IsIntegral B (D x) := by
   have : Algebra.FiniteType k B := (Subalgebra.fg_iff_finiteType B).1 fg
   have : IsNoetherianRing B := Algebra.FiniteType.isNoetherianRing k B
-  have hFinite13 : (Subalgebra.toSubmodule (integralClosure B L)).FG := Module.Finite.iff_fg.1 hFiniteClosure3
-  obtain ⟨c, c0, hc⟩ := FractionalIdeal.isFractional_of_fg (S := nonZeroDivisors B) hFinite13
+  have hFG : (Subalgebra.toSubmodule (integralClosure B L)).FG := Module.Finite.iff_fg.1 hFiniteClosure3
+  obtain ⟨c, c0, hc⟩ := FractionalIdeal.isFractional_of_fg (S := nonZeroDivisors B) hFG
   let _ : Differential L := ⟨D.restrictScalars ℤ⟩
   have co : ∀ (n : ℕ) (p : L[X]), (∀ i, p.coeff i ∈ B) → ∀ i, ((Differential.mapCoeffs (A := L))^[n] p).coeff i ∈ B := fun n => by
     induction n with
@@ -88,7 +88,7 @@ theorem isIntegral_derivation_of_integral (fg : B.FG) (hFiniteClosure3 : Module.
   let N : Submodule B L := ⨅ n : ℕ, (Subalgebra.toSubmodule (integralClosure B L)).comap (LinearMap.mulRight B (D x ^ n))
   have mem : ∀ z, z ∈ N ↔ ∀ n : ℕ, z * D x ^ n ∈ integralClosure B L := fun z => Submodule.mem_iInf _
   refine isIntegral_of_smul_mem_submodule N ((Submodule.ne_bot_iff N).2 ⟨c, (mem _).2 key,
-    fun w => nonZeroDivisors.ne_zero c0 (Subtype.ext w)⟩) (hFinite13.of_le fun z hz => ?_) _ fun z hz => (mem _).2 fun n => ?_
+    fun w => nonZeroDivisors.ne_zero c0 (Subtype.ext w)⟩) (hFG.of_le fun z hz => ?_) _ fun z hz => (mem _).2 fun n => ?_
   · simpa using (mem z).1 hz 0
   · rw [smul_eq_mul, mul_comm (D x), mul_assoc, ← pow_succ']
     exact (mem z).1 hz _

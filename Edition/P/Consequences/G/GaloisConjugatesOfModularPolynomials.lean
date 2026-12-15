@@ -32,7 +32,7 @@ def cyclotomicToSubfield (p : ℕ) [Fact p.Prime] (E : Subfield ℂ) (hE : ∀ x
   map_zero' := rfl
   map_add' _ _ := rfl
 
-section WeierstrassTheory
+section Auxiliary68
 
 attribute [local instance] ModularForm.instHasAntidiagonalProdNat_p
 
@@ -154,7 +154,7 @@ private lemma conjugate_snd_unique {x y : (ℍ → ℍ → ℂ) × (ℍ → ℍ 
   exact mul_left_cancel₀ (mul_ne_zero (pow_ne_zero _ (qParam_ne_zero _))
     (pow_ne_zero _ (qParam_ne_zero _))) ((hc₂ τ σ').unique (hd₂ τ σ'))
 
-end WeierstrassTheory
+end Auxiliary68
 
 section Estimates26
 
@@ -168,7 +168,7 @@ private lemma qExpansion_of_bilinear_sum {r n A : ℕ} (hn : 0 < n)
     (hg : ∀ k l, ∑ i, ∑ i', M i i' * β i k * β i' l = n * g k l) :
     HasBiQExpansionWithPoles p A A g F := by
   intro τ₁ τ₂
-  have hbSq : ∀ i i', HasSum (fun q : ℕ × ℕ => (M i i' : ℂ) * β i q.1 * β i' q.2 *
+  have hHasSum : ∀ i i', HasSum (fun q : ℕ × ℕ => (M i i' : ℂ) * β i q.1 * β i' q.2 *
       qParam p τ₁ ^ q.1 * qParam p τ₂ ^ q.2)
       ((M i i' : ℂ) * (qParam p τ₁ ^ A * qParam p τ₂ ^ A * (b i τ₁ * b i' τ₂))) := fun i i' => by
     convert (ModularForm.HasBiQExpansionWithPoles.external_product (N := p) (c := β i) (d := β i')
@@ -177,7 +177,7 @@ private lemma qExpansion_of_bilinear_sum {r n A : ℕ} (hn : 0 < n)
     simp only [algebraMap_cyclotomic_apply, Subring.coe_mul]
     ring
   have hsum := hasSum_sum (s := Finset.univ) fun i _ =>
-    hasSum_sum (s := Finset.univ) fun i' _ => hbSq i i'
+    hasSum_sum (s := Finset.univ) fun i' _ => hHasSum i i'
   have hn' : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hn.ne'
   rw [← hasSum_mul_left_iff hn']
   convert hsum using 1
@@ -198,7 +198,7 @@ private lemma approx_mem_conjugatePairs {t : ZMod p} {N A r : ℕ} {b : Fin r �
     (hu : ∀ i k, σ (β i k) = β (u i) k) {ψ ψ' : Matrix (Fin 2) (Fin 2) (ZMod p)} (hψ : ψ.det = t)
     (hψ' : ∀ τ₁ τ₂, n * R ψ' τ₁ τ₂ = ∑ i, ∑ i', (σ (m ψ i i') : ℂ) * b (u i) τ₁ * b (u i') τ₂) :
     (R ψ, R ψ') ∈ conjugateExpansionPairs σ := by
-  obtain ⟨_, G, -, hG⟩ := hR.cusp_of_orders_11223 ψ ∅ hψ (by simp)
+  obtain ⟨_, G, -, hG⟩ := hR.compatibility5 ψ ∅ hψ (by simp)
   have hg : ∀ k l, ∑ i, ∑ i', m ψ i i' * β i k * β i' l =
       n * MvPowerSeries.coeff (Finsupp.single 0 k + Finsupp.single 1 l) G := fun k l => by
     have e₀ : (Finsupp.single 0 k + Finsupp.single 1 l : Fin 2 →₀ ℕ) 0 = k := by simp
@@ -296,7 +296,7 @@ private lemma conjugate_esymm_eq {t : ZMod p} (R : Matrix (Fin 2) (Fin 2) (ZMod 
     obtain ⟨ψ, hψ, rfl⟩ :=
       Multiset.mem_map.1 (Multiset.mem_of_le (Multiset.mem_powersetCard.1 hs).1 hz)
     exact hφ ψ (Finset.mem_filter.1 (Finset.mem_def.2 hψ)).2
-  have hRealization : ∀ (w₁ w₂ : ℍ) (π : ((ℍ → ℍ → ℂ) × (ℍ → ℍ → ℂ)) →+* (ℍ → ℍ → ℂ)),
+  have hRingHom : ∀ (w₁ w₂ : ℍ) (π : ((ℍ → ℍ → ℂ) × (ℍ → ℍ → ℂ)) →+* (ℍ → ℍ → ℂ)),
       π x w₁ w₂ = (S.val.map fun ψ => π (R ψ, R (φ ψ)) w₁ w₂).esymm k := fun w₁ w₂ π => by
     have := map_esymm (((Pi.evalRingHom (fun _ : ℍ => ℂ) w₂).comp
       (Pi.evalRingHom (fun _ : ℍ => ℍ → ℂ) w₁)).comp π) (S.val.map fun ψ => (R ψ, R (φ ψ))) k
@@ -305,9 +305,9 @@ private lemma conjugate_esymm_eq {t : ZMod p} (R : Matrix (Fin 2) (Fin 2) (ZMod 
   have h1 : x.1 = fun z₁ z₂ => MvPolynomial.eval₂ (cyclotomicIntegers p).subtype ![modularJ z₁, modularJ z₂] P := by
     funext w₁ w₂
     rw [← hP]
-    exact hRealization w₁ w₂ (RingHom.fst _ _)
+    exact hRingHom w₁ w₂ (RingHom.fst _ _)
   have h2 := congrFun (congrFun (conjugate_snd_unique σ hmem (mvPolynomial_eval_mem σ P) h1) z₁) z₂
-  exact h2.symm.trans (hRealization z₁ z₂ (RingHom.snd _ _))
+  exact h2.symm.trans (hRingHom z₁ z₂ (RingHom.snd _ _))
 
 end Estimates26
 
@@ -333,10 +333,10 @@ theorem ModularExpansionData.exists_monic_galois_polynomial {p : ℕ} [Fact p.Pr
     fun i => MvPolynomial.C ((-1) ^ (d - (i : ℕ))) * P (d - (i : ℕ)) with hc
   set Q : Polynomial (MvPolynomial (Fin 2) (cyclotomicIntegers p)) :=
     X ^ d + ∑ i : Fin d, C (c i) * X ^ (i : ℕ) with hQ
-  have hdeg : (∑ i : Fin d, C (c i) * X ^ (i : ℕ)).degree < (d : WithBot ℕ) :=
+  have hDegreeLt : (∑ i : Fin d, C (c i) * X ^ (i : ℕ)).degree < (d : WithBot ℕ) :=
     degree_sum_fin_lt c
-  have hQ2 : Q.Monic := monic_X_pow_add hdeg
-  have hQAux : Q.natDegree = d := by
+  have hQMonic : Q.Monic := monic_X_pow_add hDegreeLt
+  have hQNatDegree : Q.natDegree = d := by
     rw [hQ, natDegree_add_eq_left_of_degree_lt (by rwa [degree_X_pow]), natDegree_X_pow]
   have hcoeff : ∀ k, Q.coeff k = if k = d then 1 else if hk : k < d then c ⟨k, hk⟩ else 0 := by
     intro k
@@ -370,8 +370,8 @@ theorem ModularExpansionData.exists_monic_galois_polynomial {p : ℕ} [Fact p.Pr
     · rw [ite_eq_right (by omega), dite_eq_right (by omega), map_zero, coeff_eq_zero_of_natDegree_lt]
       rw [natDegree_multiset_prod_X_sub_C_eq_card, hcard]
       omega
-  refine ⟨Q, hQ2, fun i => ?_, fun σ => ?_⟩
-  · rw [hQAux, hcoeff]
+  refine ⟨Q, hQMonic, fun i => ?_, fun σ => ?_⟩
+  · rw [hQNatDegree, hcoeff]
     split_ifs with h1 h2
     · constructor <;> (rw [← MvPolynomial.C_1, MvPolynomial.degreeOf_C]; exact Nat.zero_le _)
     · exact ⟨(MvPolynomial.degreeOf_C_mul_le _ _ _).trans (hP₀ _),
@@ -381,8 +381,8 @@ theorem ModularExpansionData.exists_monic_galois_polynomial {p : ℕ} [Fact p.Pr
   · subst hσ
     exact ⟨id, fun ψ h => h, fun _ ψ => rfl, key _ id fun ψ hψ => approx_mem_conjugatePairs hR _
       (Equiv.refl _) (fun i k => rfl) hψ fun τ₁ τ₂ => hR.tensor ψ τ₁ τ₂ hψ⟩
-  · obtain ⟨u, hu, hSlotAdd⟩ := hR.twist σ
-    choose! φ hPhiSpec20 hφ using hSlotAdd
+  · obtain ⟨u, hu, hTwist⟩ := hR.twist σ
+    choose! φ hPhiSpec20 hφ using hTwist
     exact ⟨φ, hPhiSpec20, fun h => absurd h hσ, key σ φ fun ψ hψ =>
       approx_mem_conjugatePairs hR σ u hu hψ (hφ ψ hψ)⟩
 

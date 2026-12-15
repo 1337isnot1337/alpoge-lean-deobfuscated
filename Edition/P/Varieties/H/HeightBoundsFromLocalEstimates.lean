@@ -21,19 +21,19 @@ theorem log_place_bound (M0 : 0 < M) (hMZeroPos4 : 0 < M₀) (hFNe3 : f ≠ 0) (
       ∀ a, w (f * τ a) ≤ w (J j * ξ) ^ m) :
     ∃ j, ∃ t : ℝ, (t = logPrimeNorm3 w ∨ t = 0 ∧ ∀ i, w (u j i) = 1) ∧ ∀ a,
       log (w (f * τ a)) ≤ m * (log (w (J j)) - t) - (m + 1) * log (w ((M * M₀ : ℕ) : K)) := by
-  have prodB : (M₀ : K) ≠ 0 := Nat.cast_ne_zero.2 hMZeroPos4.ne'
+  have hMZeroNe : (M₀ : K) ≠ 0 := Nat.cast_ne_zero.2 hMZeroPos4.ne'
   have hMulNe2 : ((M * M₀ : ℕ) : K) ≠ 0 := Nat.cast_ne_zero.2 (Nat.mul_pos M0 hMZeroPos4).ne'
   have mu : w ((M * M₀ : ℕ) : K) = w (M : K) * w (M₀ : K) := by rw [Nat.cast_mul, map_mul]
   have m0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
   have l1 : w ((M * M₀ : ℕ) : K) ≤ w (M₀ : K) := mu ▸ mul_le_of_le_one_left (apply_nonneg w _) (finite_place_nat_cast_le_one5 w M)
-  have hOrderAux : ∀ {y : K}, y ≠ 0 → 0 < w y := fun h => FinitePlace.pos_iff.2 h
-  have exists_finite_type_of_affine : ∀ a, 0 < w (f * τ a) := fun a => hOrderAux (mul_ne_zero hFNe3 (t0 a))
+  have hPos : ∀ {y : K}, y ≠ 0 → 0 < w y := fun h => FinitePlace.pos_iff.2 h
+  have hProdPos : ∀ a, 0 < w (f * τ a) := fun a => hPos (mul_ne_zero hFNe3 (t0 a))
   obtain l | e := (finite_place_nat_cast_le_one5 w (M * M₀)).lt_or_eq
   · obtain ⟨j, k⟩ := hf
     refine ⟨j, logPrimeNorm3 w, .inl rfl, fun a => ?_⟩
-    have r := log_le_log (hOrderAux (mul_ne_zero prodB (mul_ne_zero hFNe3 (t0 a)))) (k a)
-    rw [map_mul, log_mul (hOrderAux prodB).ne' (exists_finite_type_of_affine a).ne', log_pow] at r
-    nlinarith [log_place_le_neg_log_prime_norm w hMulNe2 l, log_le_log (hOrderAux hMulNe2) l1]
+    have r := log_le_log (hPos (mul_ne_zero hMZeroNe (mul_ne_zero hFNe3 (t0 a)))) (k a)
+    rw [map_mul, log_mul (hPos hMZeroNe).ne' (hProdPos a).ne', log_pow] at r
+    nlinarith [log_place_le_neg_log_prime_norm w hMulNe2 l, log_le_log (hPos hMulNe2) l1]
   · have e1 : w (M₀ : K) = 1 := le_antisymm (finite_place_nat_cast_le_one5 w _) (e ▸ l1)
     obtain ⟨j, ξ, k, r⟩ := hg (by rwa [mu, e1, mul_one] at e) e1
     rw [e, log_one, mul_zero]
@@ -43,16 +43,16 @@ theorem log_place_bound (M0 : 0 < M) (hMZeroPos4 : 0 < M₀) (hFNe3 : f ≠ 0) (
         by_cases x0 : ξ = 0
         · rw [x0, map_zero]
           exact (exp_pos _).le
-        · exact (log_le_iff_le_exp (hOrderAux x0)).1 (log_place_le_neg_log_prime_norm w x0 l)
+        · exact (log_le_iff_le_exp (hPos x0)).1 (log_place_le_neg_log_prime_norm w x0 l)
       have r1 : w (J j * ξ) ^ m ≤ (w (J j) * exp (-logPrimeNorm3 w)) ^ m := by
         rw [map_mul]
         exact pow_le_pow_left₀ (mul_nonneg (apply_nonneg w _) (apply_nonneg w _))
           (mul_le_mul_of_nonneg_left x1 (apply_nonneg w _)) m
-      have r2 := log_le_log (exists_finite_type_of_affine a) ((r a).trans r1)
-      rw [log_pow, log_mul (hOrderAux (hJNe7 j)).ne' (exp_pos _).ne', log_exp] at r2
+      have r2 := log_le_log (hProdPos a) ((r a).trans r1)
+      rw [log_pow, log_mul (hPos (hJNe7 j)).ne' (exp_pos _).ne', log_exp] at r2
       linarith
     · refine ⟨j, 0, .inr ⟨rfl, k⟩, fun a => ?_⟩
-      have r2 := log_le_log (exists_finite_type_of_affine a) (r a)
+      have r2 := log_le_log (hProdPos a) (r a)
       rw [log_pow, mul_one] at r2
       linarith
 
@@ -69,7 +69,7 @@ theorem model_integral_pos (M0 : 0 < M) (hMZeroPos4 : 0 < M₀) (hFNe3 : f ≠ 0
   choose a ha using hi
   choose b t ht hb using fun w => log_place_bound M0 hMZeroPos4 hFNe3 t0 hJNe7 w (hf w) (hg w)
   have hMulNe2 : 0 < M * M₀ := Nat.mul_pos M0 hMZeroPos4
-  have hMulBound6 : (0 : ℝ) < M₀ := Nat.cast_pos.2 hMZeroPos4
+  have hMZeroPos : (0 : ℝ) < M₀ := Nat.cast_pos.2 hMZeroPos4
   obtain ⟨s₁, h₁⟩ := energy_bound_with_five_level_tower (fun i => f * τ i) fun i => mul_ne_zero hFNe3 (t0 i)
   obtain ⟨s₂, h₂⟩ := energy_bound_with_five_level_tower J hJNe7
   obtain ⟨s₃, h₃⟩ := energy_bound_with_five_level_tower (fun q : Fin c × Fin p => u q.1 q.2) fun q => u0 q.1 q.2
@@ -77,7 +77,7 @@ theorem model_integral_pos (M0 : 0 < M) (hMZeroPos4 : 0 < M₀) (hFNe3 : f ≠ 0
   have k := logHeight_le_sum (fun i => f * τ i) (fun i => mul_ne_zero hFNe3 (t0 i)) (fun w => m * log (w (J (a w))) + log M₀) _
     (s₁ ∪ s₂ ∪ s₃ ∪ s₄) (fun w q => h₁ w fun e => q (by simp [e])) (fun w i => by
       have r := log_le_log (InfinitePlace.pos_iff.2 (mul_ne_zero hFNe3 (t0 i))) (ha w i)
-      rw [log_mul hMulBound6.ne' (pow_pos (InfinitePlace.pos_iff.2 (hJNe7 _)) _).ne', log_pow] at r
+      rw [log_mul hMZeroPos.ne' (pow_pos (InfinitePlace.pos_iff.2 (hJNe7 _)) _).ne', log_pow] at r
       linarith) hb
   have e : logHeight (fun i => f * τ i) = logHeight τ := by
     rw [logHeight_eq_log_mulHeight, logHeight_eq_log_mulHeight, ← mulHeight_smul_eq_mulHeight τ hFNe3]
@@ -86,7 +86,7 @@ theorem model_integral_pos (M0 : 0 < M) (hMZeroPos4 : 0 < M₀) (hFNe3 : f ≠ 0
   refine ⟨a, b, t, s₁ ∪ s₂ ∪ s₃ ∪ s₄, ht, fun w q j => ⟨h₂ w (fun e => q (by simp [e])) j,
     fun i => h₃ w (fun e => q (by simp [e])) (j, i)⟩, ?_⟩
   rw [e, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum, sl, Nat.cast_mul M,
-    log_mul (Nat.cast_pos.2 M0).ne' hMulBound6.ne'] at k
+    log_mul (Nat.cast_pos.2 M0).ne' hMZeroPos.ne'] at k
   simp only [mul_add, Finset.sum_add_distrib, mul_left_comm _ (m : ℝ), ← Finset.mul_sum, ← Finset.sum_mul, ← Nat.cast_sum,
     InfinitePlace.sum_mult_eq] at k
   linarith
@@ -126,12 +126,12 @@ theorem base_proof (indepBasis : DerivationCriteria) (j : K →+* E) (t : Fin p 
     (h : ∀ y, j y ∈ adjoin ℚ (Set.range (j ∘ t))) : adjoin ℚ (Set.range (one2 t)) = ⊤ ∧
       ∃ (d : Basis (Fin p) K (Derivation ℚ K K)) (δ : Fin p → Derivation ℚ E E),
         (∀ a b, δ a ((j ∘ t) b) = if a = b then 1 else 0) ∧ ∀ a y, δ a (j y) = j (d a y) := by
-  have htPos2 : ∀ y, y ∈ adjoin ℚ (Set.range t) := fun y => by
+  have hGen : ∀ y, y ∈ adjoin ℚ (Set.range t) := fun y => by
     have := h y
     rw [Set.range_comp, show (j : K → E) = j.toRatAlgHom from rfl, ← adjoin_map] at this
     obtain ⟨z, k, e⟩ := this
     exact j.injective e ▸ k
-  refine ⟨eq_top_iff.2 fun y _ => adjoin.mono ℚ _ _ (by rintro _ ⟨a, rfl⟩; exact ⟨a.succ, rfl⟩) (htPos2 y), ?_⟩
+  refine ⟨eq_top_iff.2 fun y _ => adjoin.mono ℚ _ _ (by rintro _ ⟨a, rfl⟩; exact ⟨a.succ, rfl⟩) (hGen y), ?_⟩
   obtain ⟨d, du⟩ := (indepBasis ℚ K).2.1 p t (AlgebraicIndependent.of_comp j.toRatAlgHom ind)
   let := j.toAlgebra
   have : IsScalarTower ℚ K E := IsScalarTower.of_algebraMap_eq fun q => (j.toRatAlgHom.commutes q).symm
@@ -141,7 +141,7 @@ theorem base_proof (indepBasis : DerivationCriteria) (j : K →+* E) (t : Fin p 
   have li : LinearIndependent K d := Fintype.linearIndependent_iff.2 fun g e b => by rw [← ap g b, e]; rfl
   have sp : ⊤ ≤ Submodule.span K (Set.range d) := fun D _ => (Submodule.mem_span_range_iff_exists_fun K).2
     ⟨fun a => D (t a), sub_eq_zero.1 (Derivation.ext fun y => ((indepBasis ℚ K).1 (Set.range t) y).1
-      (isAlgebraic_algebraMap (⟨y, htPos2 y⟩ : adjoin ℚ (Set.range t))) _ (by
+      (isAlgebraic_algebraMap (⟨y, hGen y⟩ : adjoin ℚ (Set.range t))) _ (by
         rintro _ ⟨b, rfl⟩
         rw [Derivation.sub_apply, ap, sub_self]))⟩
   refine ⟨Basis.mk li sp, δ, fun a b => (hδ a (t b)).trans ?_, fun a y => by rw [Basis.mk_apply]; exact hδ a y⟩
@@ -167,10 +167,10 @@ theorem exists_inv_closed_finset_superset {α β γ : Type} [Fintype α] [Fintyp
     (hT : ∀ y ∈ T, L y) (hG : ∀ y ∈ G, L y) : ∃ S : Finset E, (∀ y ∈ S, L y) ∧ (∀ y ∈ S, y⁻¹ ∈ S) ∧ T ⊆ S ∧ G ⊆ S ∧ f ∈ S ∧
       (∀ i, a i ∈ S) ∧ (∀ i, b i ∈ S) ∧ ∀ i k, c i k ∈ S := by
   classical
-  have bounds_pull : (T ∪ G ∪ {f} ∪ Set.range a ∪ Set.range b ∪ Set.range fun q : β × γ => c q.1 q.2 : Set E).Finite :=
+  have hFinite : (T ∪ G ∪ {f} ∪ Set.range a ∪ Set.range b ∪ Set.range fun q : β × γ => c q.1 q.2 : Set E).Finite :=
     ((((T.finite_toSet.union G.finite_toSet).union (Set.finite_singleton f)).union (Set.finite_range _)).union
       (Set.finite_range _)).union (Set.finite_range _)
-  obtain ⟨S, e⟩ := bounds_pull.exists_finset
+  obtain ⟨S, e⟩ := hFinite.exists_finset
   have k : ∀ y ∈ S, L y := fun y h => by
     rcases (e y).1 h with ((((h | h) | rfl) | ⟨i, rfl⟩) | ⟨i, rfl⟩) | ⟨i, rfl⟩
     exacts [hT _ h, hG _ h, hf, ha i, hb i, hc _ _]

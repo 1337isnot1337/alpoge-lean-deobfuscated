@@ -44,7 +44,7 @@ theorem abs_norm_inv_span_pair (a b : 𝓞 F) :
   push_cast
   rfl
 
-theorem prod_exp_height_eq_inv_absNorm (hP : ArithmeticCore.SquarefreeHomogeneousForm.ProjectiveHeightFormula) {a b : 𝓞 F} (hb : b ≠ 0) :
+theorem prod_exp_height_eq_inv_absNorm (hP : ArithmeticCore.Poly3.ProjectiveHeightFormula) {a b : 𝓞 F} (hb : b ≠ 0) :
     ∏ w : InfinitePlace F, Real.exp (StatementData.ht ((a : F) / b) - Real.log
         (max (w (a : F)) (w (b : F)))) ^ w.mult =
       ((Ideal.absNorm (Ideal.span {a, b}) : ℕ) : ℝ)⁻¹ := by
@@ -79,7 +79,7 @@ theorem integral_pair_of_mem_inv_span {a b : 𝓞 F} (hb : b ≠ 0) {u : F}
 end BalancedIntegralPairExists
 
 open BalancedIntegralPairExists in
-theorem balanced_pair_of_place_bounds (hB : fractionalIdealPlaceBounds) (hP : ArithmeticCore.SquarefreeHomogeneousForm.ProjectiveHeightFormula) (hC : NumberFieldConstantBounds) :
+theorem balanced_pair_of_place_bounds (hB : fractionalIdealPlaceBounds) (hP : ArithmeticCore.Poly3.ProjectiveHeightFormula) (hC : NumberFieldConstantBounds) :
     BalancedIntegralPairExists := by
   intro F _ _ a b hb
   have hμ : 0 < idealApproximationConstant F := by linarith [(hC F).2.1]
@@ -199,7 +199,7 @@ theorem power_scaling_of_place_bounds (hB : fractionalIdealPlaceBounds) (hC : Nu
   classical
   intro F _ _ r hr y hy
   obtain ⟨-, hConstantBound, -, -, -⟩ := hC F
-  obtain ⟨hNonneg, hUpper, -, -, hLogEstimate⟩ := hL F y y hy hy
+  obtain ⟨hLogBound63, hUpper, -, -, hLogEstimate⟩ := hL F y y hy hy
   have hr' : (0 : ℝ) < r := by exact_mod_cast hr
   have hμ0 : 0 < idealApproximationConstant F := by linarith
   have hℓ : logApproximationFactor F = Real.log 3 + Real.log (idealApproximationConstant F) := by
@@ -285,8 +285,8 @@ by
   refine ⟨β, ζ, ζ * β, rfl, hs0, log_house_le_of_log_places_le hs0 (by linarith) hLogZetaBetaLe, ?_, ?_⟩
   ·
     have hBetaNeZero : β ≠ 0 := by exact_mod_cast hβ'
-    have hLBound : 0 ≤ logApproximationFactor F + (logHouse y - A) / r := add_nonneg hEllNonneg (div_nonneg (by linarith) hr'.le)
-    have h := log_house_le_of_log_places_le hBetaNeZero hLBound fun w => by
+    have hNonnegLog : 0 ≤ logApproximationFactor F + (logHouse y - A) / r := add_nonneg hEllNonneg (div_nonneg (by linarith) hr'.le)
+    have h := log_house_le_of_log_places_le hBetaNeZero hNonnegLog fun w => by
       have h1 : g w ≤ (logHouse y - A) / r := by
         simp only [hg]
         exact div_le_div_of_nonneg_right (by linarith [log_place_le_log_house hy w]) hr'.le
@@ -299,14 +299,14 @@ by
     refine log_house_le_of_log_places_le hYZetaPowNeZero (by positivity) fun w => ?_
     have hy' : (y : F) ≠ 0 := by exact_mod_cast hy
     have hwy : 0 < w (y : F) := InfinitePlace.pos_iff.2 hy'
-    have hZetaVal : 0 < w (ζ : F) := InfinitePlace.pos_iff.2 hζ'
+    have hZetaPos : 0 < w (ζ : F) := InfinitePlace.pos_iff.2 hζ'
     have e1 : Real.log (w ((y * ζ ^ r : 𝓞 F) : F)) =
         Real.log (w (y : F)) + r * Real.log (w (ζ : F)) := by
       push_cast
-      rw [map_mul, map_pow, Real.log_mul hwy.ne' (pow_pos hZetaVal r).ne', Real.log_pow]
+      rw [map_mul, map_pow, Real.log_mul hwy.ne' (pow_pos hZetaPos r).ne', Real.log_pow]
     have e2 : Real.log (w ((ζ * β : 𝓞 F) : F)) = Real.log (w (ζ : F)) + Real.log (w (β : F)) := by
       push_cast
-      rw [map_mul, Real.log_mul hZetaVal.ne' (hBetaPlacePos w).ne']
+      rw [map_mul, Real.log_mul hZetaPos.ne' (hBetaPlacePos w).ne']
     have hLogZetaLe : Real.log (w (ζ : F)) ≤ 2 * logApproximationFactor F - Real.log (idealApproximationConstant F) - g w := by
       linarith [hLogZetaBetaLe w, (hLogBetaBounds w).1]
     have h3 := mul_le_mul_of_nonneg_left hLogZetaLe hr'.le
@@ -356,7 +356,7 @@ private lemma graph_error_le_scaled_fifth_power {q r : ℕ} (hr : 2 ≤ r) {H �
   have h4 := mul_le_mul_of_nonneg_left (quadratic_poly_le_pow_five (q := q) hr) (show 0 ≤ Λ by linarith)
   have hp : (1 : ℝ) ≤ ((q : ℝ) + r) ^ 5 := one_le_pow₀ (by linarith)
   have h5 : H ≤ ((q : ℝ) + r) ^ 5 * H := le_mul_of_one_le_left hH hp
-  have h6 : 0 ≤ ((q : ℝ) + r) ^ 5 * Λ := by positivity
+  have hNonnegPow : 0 ≤ ((q : ℝ) + r) ^ 5 * Λ := by positivity
   nlinarith
 
 theorem graph_bounds_of_integral_data (hC : NumberFieldConstantBounds) (hL : LogNormProperties) : GraphBoundsOfIntegralData := by
@@ -368,7 +368,7 @@ theorem graph_bounds_of_integral_data (hC : NumberFieldConstantBounds) (hL : Log
   have hd : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   have hℓ : 0 ≤ logApproximationFactor F := Real.log_nonneg (by linarith)
   have hlq : 0 ≤ Real.log ((q : ℝ) + 1) := Real.log_nonneg (by linarith)
-  have hLBound : 0 ≤ Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) := Real.log_nonneg (by linarith)
+  have hNonnegLog : 0 ≤ Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) := Real.log_nonneg (by linarith)
   have hLogMono : Real.log ((finrank ℚ F : ℝ) + q + 1) ≤ Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) :=
     Real.log_le_log (by linarith) (by linarith)
   have hLogRankBound : Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) ≤
@@ -384,27 +384,27 @@ theorem graph_bounds_of_integral_data (hC : NumberFieldConstantBounds) (hL : Log
   have hqLNonneg : 0 ≤ (q : ℝ) * logApproximationFactor F := mul_nonneg hq hℓ
   have hrLNonneg : 0 ≤ (r : ℝ) * logApproximationFactor F := mul_nonneg (by linarith) hℓ
   have hr4LNonneg : 0 ≤ (r : ℝ) ^ 4 * logApproximationFactor F := mul_nonneg (by positivity) hℓ
-  have hqLogNonneg : 0 ≤ (q : ℝ) * Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) := mul_nonneg hq hLBound
+  have hqLogNonneg : 0 ≤ (q : ℝ) * Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) := mul_nonneg hq hNonnegLog
   have hThresholdNonneg : 0 ≤ heightThreshold7 q r F H := by linarith
   have hHNonneg : 0 ≤ h := hThresholdNonneg.trans hHBound
   have hqHNonneg : 0 ≤ (q : ℝ) * h := mul_nonneg hq hHNonneg
   have hqThreshNonneg : 0 ≤ (q : ℝ) * heightThreshold7 q r F H := mul_nonneg hq hThresholdNonneg
   have hKHNonneg : 0 ≤ (K : ℝ) * h := mul_nonneg hK hHNonneg
   have hKThreshNonneg : 0 ≤ (K : ℝ) * heightThreshold7 q r F H := mul_nonneg hK hThresholdNonneg
-  obtain ⟨hNonneg, hSecondBound2, -⟩ := hL F (shearedFormValue j G z) (shearedFormValue j G z) R.value_ne_zero_iff_isUnitAt2 R.value_ne_zero_iff_isUnitAt2
+  obtain ⟨hLogBound63, hSecondBound2, -⟩ := hL F (shearedFormValue j G z) (shearedFormValue j G z) R.hFormNe2 R.hFormNe2
   have hY := R.value
   obtain ⟨hs₀, hn₀, hM⟩ := R.const
   obtain ⟨ha, hb, hna⟩ := R.point
   obtain ⟨hβ, hy⟩ := R.unit
-  obtain ⟨h4, h5, h6, hSize3, hSize4, hu⟩ := R.sizes
+  obtain ⟨h4, h5, hNonnegPow, hSize3, hSize4, hu⟩ := R.sizes
   have hφ := R.logHouseBound2
   have hLog2Le : logHouse (z (.inl 2)) ≤ r * logHouse (z (.inl 2)) :=
     le_mul_of_one_le_left (logHouse_nonneg2 _) (by linarith)
   have hLog0Le : logHouse (z (.inl 0)) ≤ h + heightThreshold7 q r F H := by linarith
-  have hKBound11 : (K : ℝ) * logHouse (z (.inl 0)) ≤ K * (h + heightThreshold7 q r F H) :=
+  have hScaledLogHouseLe : (K : ℝ) * logHouse (z (.inl 0)) ≤ K * (h + heightThreshold7 q r F H) :=
       mul_le_mul_of_nonneg_left hLog0Le hK
   have hLowerZ0 : h - heightThreshold7 q r F H ≤ logNorm2 (z (.inl 0)) := by linarith
-  have hKReal : (K : ℝ) * (h - heightThreshold7 q r F H) ≤ K * logNorm2 (z (.inl 0)) :=
+  have hScaledHeightLower : (K : ℝ) * (h - heightThreshold7 q r F H) ≤ K * logNorm2 (z (.inl 0)) :=
       mul_le_mul_of_nonneg_left hLowerZ0 hK
   have hrLogS0 : (r : ℝ) * logHouse s₀ ≤ r * (2 * logApproximationFactor F) := mul_le_mul_of_nonneg_left hs₀ (by linarith)
   have hLog0Bound : logHouse (z (.inl 0)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
@@ -419,7 +419,7 @@ theorem graph_bounds_of_integral_data (hC : NumberFieldConstantBounds) (hL : Log
   have hLog9Bound : logHouse (z (.inl 9)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
   refine ⟨R.rel, R.lead, R.ne, ⟨by linarith, by linarith, by linarith,
       fun i => by linarith [R.coeff i]⟩,
-    ⟨hNonneg, by linarith⟩, ⟨hLog0Le, by linarith, hLowerZ0⟩, ⟨by linarith, by linarith⟩, by
+    ⟨hLogBound63, by linarith⟩, ⟨hLog0Le, by linarith, hLowerZ0⟩, ⟨by linarith, by linarith⟩, by
       linarith [R.auxiliary_structure_of_components], ?_⟩
   rintro (i | i)
   · fin_cases i
@@ -434,18 +434,18 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.Data2
 open ArithmeticCore.NumberFields
 
-theorem graph_data_of_place_and_remainder (hBE : fractionalIdealPlaceBounds) (hSR : boundedIntegralRemainder) : WitnessSystemExistence :=
+theorem graph_data_of_place_and_remainder (hNumberField4 : fractionalIdealPlaceBounds) (hSR : boundedIntegralRemainder) : WitnessSystemExistence :=
   graph_data_of_integral_components (shear_threshold_of_constant_bounds number_field_constant_bounds)
     (integral_graph_data_of_components number_field_constant_bounds log_norm_properties
-      (bounded_sheared_pair_of_components (balanced_pair_of_place_bounds hBE (ArithmeticCore.SquarefreeHomogeneousForm.projective_height_of_quotient_formula ArithmeticCore.F.height_norm_formula) number_field_constant_bounds)
+      (bounded_sheared_pair_of_components (balanced_pair_of_place_bounds hNumberField4 (ArithmeticCore.Poly3.projective_height_of_quotient_formula ArithmeticCore.F.height_norm_formula) number_field_constant_bounds)
           number_field_constant_bounds
-        ArithmeticCore.SquarefreeHomogeneousForm.exists_bounded_good_shear ArithmeticCore.SquarefreeHomogeneousForm.shear_identities ArithmeticCore.SquarefreeHomogeneousForm.shear_coeff_log_house_bound
-        ArithmeticCore.SquarefreeHomogeneousForm.homogeneous_eval_log_house_bound ArithmeticCore.SquarefreeHomogeneousForm.eval_radical_le_loss_add_log_norm
-            ArithmeticCore.SquarefreeHomogeneousForm.loss_eq_of_cross_mul_eq
-        (ArithmeticCore.SquarefreeHomogeneousForm.loss_shear_of_shear_identities ArithmeticCore.SquarefreeHomogeneousForm.shear_identities))
-      (power_scaling_of_place_bounds hBE number_field_constant_bounds log_norm_properties)
-          (bounded_power_decomposition_of_bounds hBE ArithmeticCore.F.ideal_power_factorization_bound number_field_constant_bounds log_norm_properties)
-      (product_relation_of_remainder hSR number_field_constant_bounds) (bounded_linear_combination_of_bounds hBE hSR number_field_constant_bounds))
+        ArithmeticCore.Poly3.exists_bounded_good_shear ArithmeticCore.Poly3.shear_identities ArithmeticCore.Poly3.shear_coeff_log_house_bound
+        ArithmeticCore.Poly3.homogeneous_eval_log_house_bound ArithmeticCore.Poly3.eval_radical_le_loss_add_log_norm
+            ArithmeticCore.Poly3.loss_eq_of_cross_mul_eq
+        (ArithmeticCore.Poly3.loss_shear_of_shear_identities ArithmeticCore.Poly3.shear_identities))
+      (power_scaling_of_place_bounds hNumberField4 number_field_constant_bounds log_norm_properties)
+          (bounded_power_decomposition_of_bounds hNumberField4 ArithmeticCore.F.ideal_power_factorization_bound number_field_constant_bounds log_norm_properties)
+      (product_relation_of_remainder hSR number_field_constant_bounds) (bounded_linear_combination_of_bounds hNumberField4 hSR number_field_constant_bounds))
     (graph_bounds_of_integral_data number_field_constant_bounds log_norm_properties)
 
 end ArithmeticCore.NumberFields.CoordDual.Data2

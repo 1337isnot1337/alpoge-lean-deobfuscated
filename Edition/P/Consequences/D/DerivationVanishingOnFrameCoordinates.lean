@@ -38,14 +38,14 @@ theorem derivation_eta_eq_zero_of_vanish (S : ProductCompatibility) {g₁ g₂ :
     simp only [Pi.smul_apply, smul_comm (Γ.lam i _) R, ← Finset.smul_sum] at h
     exact (smul_eq_zero.1 h).resolve_left hR
   have himp : ∀ v : Fin S.ω.g → S.E, (∀ i, ∑ b, Γ.lam i b * v b = 0) → ∀ i, ∑ a, Ψ.lam i a * v a = 0 := by
-    intro v hWitness
-    obtain ⟨D', hD'⟩ := (Γ.constant v).1 hWitness
+    intro v hConstant
+    obtain ⟨D', hD'⟩ := (Γ.constant v).1 hConstant
     have hR' : (R : S.E) ≠ 0 := Nat.cast_ne_zero.2 hR
     have hw : ∃ D'', S.logDerivative D'' point8 = fun a => algebraMap S.E Ω ((R : S.E)⁻¹ * v a) := by
       refine ⟨D', funext fun a => ?_⟩
       have h := congrFun hD' a
       rw [Scaling2.log_derivative_nsmul, Pi.smul_apply, nsmul_eq_mul] at h
-      have hRAux10 : (R : Ω) ≠ 0 := Nat.cast_ne_zero.2 hR
+      have hRNeZero : (R : Ω) ≠ 0 := Nat.cast_ne_zero.2 hR
       rw [map_mul, map_inv₀, map_natCast, ← h]
       field_simp
     intro i

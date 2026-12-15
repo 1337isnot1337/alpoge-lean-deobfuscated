@@ -135,7 +135,7 @@ theorem valuation_eq_of_ring_inclusion (v1 v2 : AddValuation K (WithTop ℤ)) (p
   · simp
   · rw [valuation_eq_coe_int_valuation v1 hx, valuation_eq_coe_int_valuation v2 hx, key x hx, hs1, mul_one]
 
-theorem exists_homogeneous_jet_indicator (v1 v2 : AddValuation K (WithTop ℤ)) (pivotElem hNeZero50 : K) (h1 : v1 pivotElem = 1)
+theorem exists_separating_element6 (v1 v2 : AddValuation K (WithTop ℤ)) (pivotElem hNeZero50 : K) (h1 : v1 pivotElem = 1)
     (h2 : v2 hNeZero50 = 1) (hNonzero : v1 ≠ v2) : ∃ x : K, x ≠ 0 ∧ intValuation2 v1 x < 0 ∧ 0 < intValuation2 v2 x := by
   have A : ∃ a : K, 0 ≤ v2 a ∧ v1 a < 0 := by
     by_contra hc
@@ -172,7 +172,7 @@ theorem exists_approximation_negative_valuation {ι : Type} [DecidableEq ι] (nu
     have hjk : j ≠ k := fun h => hj (h ▸ Finset.mem_insert_self _ _)
     obtain ⟨a, ha0, haj, haS⟩ := ih (fun h => hj (Finset.mem_insert_of_mem h))
     obtain ⟨b, hbNe4, hbj, hbk⟩ :=
-      exists_homogeneous_jet_indicator (nu j) (nu k) (pi j) (pi k) (hpi j) (hpi k) (fun h => hjk (hinj h))
+      exists_separating_element6 (nu j) (nu k) (pi j) (pi k) (hpi j) (hpi k) (fun h => hjk (hinj h))
     set n : ℕ := (∑ i ∈ S, |intValuation2 (nu i) b|).toNat + 1 with hn
     have hnb : ∀ i ∈ S, -intValuation2 (nu i) b < n := by
       intro i hi

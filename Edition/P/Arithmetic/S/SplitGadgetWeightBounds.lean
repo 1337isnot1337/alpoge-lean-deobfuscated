@@ -100,59 +100,59 @@ private theorem denominatorPower_mem_weight [CharP K p] {α β : Type} (hn : 0 <
   exact_mod_cast this
 
 theorem split_gadget_statement : LocalDivisibilityByLift := by
-  intro n k θ a p _ K _ _ α β _ _ den num T P R u₀ _ jump_iterate_property index_weight_estimate hn hθ hden hnum _ spec hP hR hV E k' hE hk' X hX
+  intro n k θ a p _ K _ _ α β _ _ den num T P R u₀ _ hDen index_weight_estimate hn hθ hden hnum _ spec hP hR hV E k' hE hk' X hX
   obtain ⟨c, rfl⟩ : ∃ c, θ = c + 1 := ⟨θ - 1, by omega⟩
   obtain ⟨b, hb⟩ : ∃ b, b = (a + (c + 1)) * (k + 1) := ⟨_, rfl⟩
   obtain ⟨e, he⟩ : ∃ e, e = n * (b - (c + 1)) * (c + 1) := ⟨_, rfl⟩
   have hloc : pullbackExponent n k (c + 1) a = n * b * (c + 1) := by rw [pullbackExponent, hb]
-  have hdeg : taylorSpanBound n k (c + 1) a =
+  have hFormula : taylorSpanBound n k (c + 1) a =
       (k + 2) * (b * (n * k + 1)) + a + (a + (c + 1)) * k + (n * k + k + 2) * (c + 1) := by rw [taylorSpanBound, hb]
-  rw [hdeg] at hk'
-  have hNormEstimate : c + 1 ≤ b := by
+  rw [hFormula] at hk'
+  have hcLe : c + 1 ≤ b := by
     rw [hb]
     exact le_trans (Nat.le_add_left _ a) (Nat.le_mul_of_pos_right _ (Nat.succ_pos k))
   have hbc : b ≤ b * (n * k + 1) := Nat.le_mul_of_pos_right b (Nat.succ_pos _)
-  have hComp9 : e ≤ E := by
+  have heLe : e ≤ E := by
     rw [he]
     refine le_trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.sub_le _ _))) ?_
     rw [← hloc]
     exact hE
-  have hke : k * (n * (b - (c + 1))) * (c + 1) + (E - e) * k = k * E := by
+  have hArith : k * (n * (b - (c + 1))) * (c + 1) + (E - e) * k = k * E := by
     have h1 : k * (n * (b - (c + 1))) * (c + 1) = k * e := by rw [he]; ring
-    rw [h1, mul_comm (E - e) k, ← Nat.mul_add, Nat.add_sub_cancel' hComp9]
+    rw [h1, mul_comm (E - e) k, ← Nat.mul_add, Nat.add_sub_cancel' heLe]
   have h2 : (n * k + k + 2) * (c + 1) = (n * k + k + 1) * (c + 1) + (c + 1) := by ring
   have hU : leftVariableFrobeniusPower p K n (β := β) u₀ ∈ weightAtMost p _ K 1 1 := frobeniusCoord_mem_weight_one (p := p) (K := K) hn (Sum.inl u₀ : α ⊕ β)
-  have hSumBound7 : denominatorFrobeniusPower p K n (β := β) den ∈ weightAtMost p _ K 1 k := denominatorPower_mem_weight hn hden
-  have hWeightPreserved : leftVariableFrobeniusPower p K n (β := β) u₀ = pull p K n Sum.inl ((wittVariables p (fun _ : α => n) K u₀).coeff 0 ^ p ^ (n - 1)) := by
+  have hDenMem : denominatorFrobeniusPower p K n (β := β) den ∈ weightAtMost p _ K 1 k := denominatorPower_mem_weight hn hden
+  have hFrobEq : leftVariableFrobeniusPower p K n (β := β) u₀ = pull p K n Sum.inl ((wittVariables p (fun _ : α => n) K u₀).coeff 0 ^ p ^ (n - 1)) := by
     show (wittVariables p (fun _ : α ⊕ β => n) K (.inl u₀)).coeff 0 ^ p ^ (n - 1) = _
     rw [map_pow, pull_inl_witt_coeff]
   have hg : (evalWittPolynomial p K (wittVariables p (fun _ : α ⊕ β => n) K) (MvPolynomial.X (Sum.inl u₀))).coeff 0 ^ p ^ (n - 1) =
       leftVariableFrobeniusPower p K n (β := β) u₀ := by
     show _ = (wittVariables p (fun _ : α ⊕ β => n) K (.inl u₀)).coeff 0 ^ p ^ (n - 1)
     rw [evalWittPolynomial, eval₂Hom_X']
-  have hAnalyticOn : VanishesOnGraph p K n den num
+  have hPowDiff : VanishesOnGraph p K n den num
       (P ^ (a + (c + 1)) - leftVariableFrobeniusPower p K n (β := β) u₀ ^ (a + (c + 1)) * R ^ (a + (c + 1))) := by
     intro S _ _ x h0 hrel
     have h := hV S x h0 hrel
     rw [map_sub, sub_eq_zero] at h
     simp only [map_sub, map_mul, map_pow, h, mul_pow, sub_self]
-  have hDiffWeight : P ^ (a + (c + 1)) - leftVariableFrobeniusPower p K n (β := β) u₀ ^ (a + (c + 1)) * R ^ (a + (c + 1)) ∈
+  have hPowDiffMem : P ^ (a + (c + 1)) - leftVariableFrobeniusPower p K n (β := β) u₀ ^ (a + (c + 1)) * R ^ (a + (c + 1)) ∈
       weightAtMost p _ K 1 (b : ℝ) := by
     have h1 : (a + (c + 1)) * k ≤ b := by rw [hb]; exact Nat.mul_le_mul_left _ (Nat.le_succ k)
     have h3 : (a + (c + 1)) * 1 + (a + (c + 1)) * k ≤ b := le_of_eq (by rw [hb]; ring)
     refine sub_mem (mem_weightAtMost_of_le4 (pow_mem_weight_le hP _) ?_) (mem_weightAtMost_of_le4 (mul_mem_weightAtMost (pow_mem_weight_le hU _) (pow_mem_weight_le hR _)) ?_)
     · exact_mod_cast h1
     · exact_mod_cast h3
-  have hTAction : T (P ^ (a + (c + 1)) - leftVariableFrobeniusPower p K n (β := β) u₀ ^ (a + (c + 1)) * R ^ (a + (c + 1))) =
+  have hTEval : T (P ^ (a + (c + 1)) - leftVariableFrobeniusPower p K n (β := β) u₀ ^ (a + (c + 1)) * R ^ (a + (c + 1))) =
       T (P ^ (a + (c + 1))) - leftVariableFrobeniusPower p K n (β := β) u₀ ^ (a + (c + 1)) * T (R ^ (a + (c + 1))) := by
-    rw [map_sub, hWeightPreserved, ← map_pow (pull p K n (Sum.inl : α → α ⊕ β)), spec.pull]
-  have hT1 := spec.squareThickening b _ hNormEstimate hDiffWeight hAnalyticOn
-  have hWeightStep2 : denominatorFrobeniusPower p K n (β := β) den ^ (n * (b - (c + 1))) *
+    rw [map_sub, hFrobEq, ← map_pow (pull p K n (Sum.inl : α → α ⊕ β)), spec.pull]
+  have hSpec := spec.squareThickening b _ hcLe hPowDiffMem hPowDiff
+  have hDenPow : denominatorFrobeniusPower p K n (β := β) den ^ (n * (b - (c + 1))) *
       T (P ^ (a + (c + 1)) - leftVariableFrobeniusPower p K n (β := β) u₀ ^ (a + (c + 1)) * R ^ (a + (c + 1))) - 0 * 0 ∈
       squareThickening p K n ((c + 1 : ℕ) : ℝ) (b * (n * k + 1)) (rel p K n den num) *
         weightAtMost p _ K 1 ((b * (n * k + 1) : ℕ) : ℝ) := by
     rw [mul_zero, sub_zero]
-    exact squareThickening_mul_weight_mono _ _ hbc (by exact_mod_cast (le_of_eq (by ring) : b + n * k * b ≤ b * (n * k + 1))) hT1
+    exact squareThickening_mul_weight_mono _ _ hbc (by exact_mod_cast (le_of_eq (by ring) : b + n * k * b ≤ b * (n * k + 1))) hSpec
   have hW := spec.deg 1 1 _ (R ^ (a + (c + 1))) zero_le_one (fun _ => ⟨zero_le_one, le_rfl⟩) (pow_mem_weight_le hR _)
   have gen : ∀ I : WittMultiIndex fun _ : α ⊕ β => n, indexWeight p 1 I ≤ ((c + 1 : ℕ) : ℝ) - 1 →
       ∃ B ∈ weightAtMost p _ K 1 k', leftVariableFrobeniusPower p K n (β := β) u₀ ^ a * B ∈ weightAtMost p _ K 1 k' ∧
@@ -161,37 +161,37 @@ theorem split_gadget_statement : LocalDivisibilityByLift := by
     intro I hI
     have hIc : indexWeight p 1 I ≤ (c : ℝ) := by push_cast at hI; linarith
     have hWeightLtSucc : indexWeight p 1 I < ((c + 1 : ℕ) : ℝ) := by push_cast; linarith
-    have hC := index_weight_estimate jump_iterate_property p K n α β den num k (n * (b - (c + 1))) c (b * (n * k + 1)) _ 0 0 I hn hden hnum
-      (zero_mem _) hWeightStep2 hIc
+    have hC := index_weight_estimate hDen p K n α β den num k (n * (b - (c + 1))) c (b * (n * k + 1)) _ 0 0 I hn hden hnum
+      (zero_mem _) hDenPow hIc
     have hC' := (mul_le_mul' (sup_le (show Submodule.span K _ ≤ relationSpace p K n (b * (n * k + 1)) (rel p K n den num) by
       rw [Submodule.span_le]
       rintro x ⟨I', -, rfl⟩
       rw [map_zero]
       exact zero_mem _) le_rfl) le_rfl) hC
-    obtain ⟨-, hB2⟩ := (jump_iterate_property p K n).2.2.1 (MvPolynomial.X (Sum.inl u₀) : MvPolynomial (α ⊕ β) (WittVector p K)) 1
+    obtain ⟨-, hCoeff⟩ := (hDen p K n).2.2.1 (MvPolynomial.X (Sum.inl u₀) : MvPolynomial (α ⊕ β) (WittVector p K)) 1
       (c + 1) (T (R ^ (a + (c + 1)))) I hn (totalDegree_X _).le hWeightLtSucc
-    have h3 := hB2 a _ hW
+    have h3 := hCoeff a _ hW
     rw [hg] at h3
-    obtain ⟨B, hB, hBEq⟩ := Submodule.mem_span_singleton_mul.1 h3
-    have hkMul : (a + (c + 1)) * k + 1 * ((n * k + k + 1) * (c + 1)) + 1 * (c + 1) ≤ k' := by omega
-    refine ⟨B, mem_weightAtMost_of_le4 hB (by exact_mod_cast hkMul), mem_weightAtMost_of_le4 (mul_mem_weightAtMost (pow_mem_weight_le hU a) hB) ?_, ?_⟩
+    obtain ⟨B, hB, hBSpec⟩ := Submodule.mem_span_singleton_mul.1 h3
+    have hDegLe : (a + (c + 1)) * k + 1 * ((n * k + k + 1) * (c + 1)) + 1 * (c + 1) ≤ k' := by omega
+    refine ⟨B, mem_weightAtMost_of_le4 hB (by exact_mod_cast hDegLe), mem_weightAtMost_of_le4 (mul_mem_weightAtMost (pow_mem_weight_le hU a) hB) ?_, ?_⟩
     · have h4 : a * 1 + ((a + (c + 1)) * k + 1 * ((n * k + k + 1) * (c + 1)) + 1 * (c + 1)) ≤ k' := by omega
       exact_mod_cast h4
     have hX : D p K I (T (P ^ (a + (c + 1)))) - leftVariableFrobeniusPower p K n (β := β) u₀ ^ a * B =
         D p K I (T (P ^ (a + (c + 1)) - leftVariableFrobeniusPower p K n (β := β) u₀ ^ (a + (c + 1)) * R ^ (a + (c + 1)))) := by
-      rw [hBEq, hTAction, map_sub]
+      rw [hBSpec, hTEval, map_sub]
     have hsplit : ∀ Y : JetCoeffIndex K n (α ⊕ β), denominatorFrobeniusPower p K n (β := β) den ^ E * Y =
         denominatorFrobeniusPower p K n (β := β) den ^ (n * (b - (c + 1)) * (c + 1)) * Y * denominatorFrobeniusPower p K n (β := β) den ^ (E - e) := by
       intro Y
-      rw [he] at hComp9 ⊢
-      rw [mul_comm _ (denominatorFrobeniusPower p K n (β := β) den ^ (E - _)), ← mul_assoc, ← pow_add, Nat.sub_add_cancel hComp9]
+      rw [he] at heLe ⊢
+      rw [mul_comm _ (denominatorFrobeniusPower p K n (β := β) den ^ (E - _)), ← mul_assoc, ← pow_add, Nat.sub_add_cancel heLe]
     rw [hX, hsplit]
     have h5 : (k + 2) * (b * (n * k + 1)) + k * (n * (b - (c + 1))) * (c + 1) + (E - e) * k ≤ k' := by
-      rw [add_assoc, hke]
+      rw [add_assoc, hArith]
       exact le_trans (by omega) hk'
-    have hbAux3 : b * (n * k + 1) ≤ k' :=
+    have hbLe : b * (n * k + 1) ≤ k' :=
       le_trans (Nat.le_mul_of_pos_left (b * (n * k + 1)) (by omega : 0 < k + 2)) (le_trans (by omega) hk')
-    refine relationSpace_mul_weight_mono2 _ hbAux3 ?_ (mul_mem_product_weight hC' (pow_mem_weight_le hSumBound7 _))
+    refine relationSpace_mul_weight_mono2 _ hbLe ?_ (mul_mem_product_weight hC' (pow_mem_weight_le hDenMem _))
     exact_mod_cast h5
   induction hX using Submodule.span_induction with
   | mem x hx =>

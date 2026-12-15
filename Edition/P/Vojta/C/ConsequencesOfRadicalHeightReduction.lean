@@ -47,18 +47,18 @@ theorem combined_of_radical_height_reduction : RadicalReductionFromPair := by
     · nlinarith
     · have h2 := key hε _ _ h
       nlinarith
-  · intro sharp_inequalities_and_all_degrees ε hε d
+  · intro hHyp ε hε d
     have hpos : 0 < 1 + ε := by linarith
-    obtain ⟨U, C, hU⟩ := sharp_inequalities_and_all_degrees P 1 0 2 f hf d (ε / (1 + ε)) (div_pos hε hpos)
+    obtain ⟨U, C, hU⟩ := hHyp P 1 0 2 f hf d (ε / (1 + ε)) (div_pos hε hpos)
     obtain ⟨B, hB⟩ := hP U
     refine ⟨max B 0 + (1 + ε) * |C|, ?_⟩
     intro F _ _ hd x h0 h1
     have hx := hN x
-    have hLocal : 0 ≤ log |(discr F : ℝ)| / d := div_nonneg (hL F) (Nat.cast_nonneg _)
+    have hLogDiscrNonneg : 0 ≤ log |(discr F : ℝ)| / d := div_nonneg (hL F) (Nat.cast_nonneg _)
     have t1 : B ≤ max B 0 := le_max_left B 0
     have t0 : 0 ≤ max B 0 := le_max_right B 0
     have t2 : 0 ≤ (1 + ε) * |C| := mul_nonneg hpos.le (abs_nonneg _)
-    have hNonneg54 : 0 ≤ (1 + ε) * (logarithmicRadical2 x + log |(discr F : ℝ)| / d) := mul_nonneg hpos.le (add_nonneg hx hLocal)
+    have hNonneg54 : 0 ≤ (1 + ε) * (logarithmicRadical2 x + log |(discr F : ℝ)| / d) := mul_nonneg hpos.le (add_nonneg hx hLogDiscrNonneg)
     have hAbsLe13 : (1 + ε) * C ≤ (1 + ε) * |C| := mul_le_mul_of_nonneg_left (le_abs_self C) hpos.le
     rcases hB d _ _ hU F hd x h0 h1 with h | h
     · linarith

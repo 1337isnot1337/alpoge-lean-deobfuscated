@@ -57,7 +57,7 @@ theorem basicSubs : Preliminaries where
   frameData3 := select_unit_jacobian_subframe
   localFrame := local_frame_reduction
   centre := valuative_center_exists
-  exists_regular_denominator := regular_fraction_on_affine
+  first3 := regular_fraction_on_affine
   embedCoordVars := affine_coordinates_exist
   fieldData3 := closed_center_dominating
   transcendenceBasis := local_diff_basis_of_fractions
@@ -75,7 +75,7 @@ theorem basicSubs : Preliminaries where
   basis6 := atlas_log_deriv_frame_reduction_holds
   dualBasis := dual_derivation_basis_reduction
   dualData := small_point_bound_holds
-  diagonal_specialization := ideal_atlas_inequality_transfer
+  init4 := ideal_atlas_inequality_transfer
   linearSystemData := exists_common_valuation_denominator
   linearSystemSpec := trace_is_bounded_polynomial
   linearSystem := rank_bound_of_denominator_and_aux
@@ -88,6 +88,6 @@ theorem basicSubs : Preliminaries where
   placeExtension := generic_closed_facts_hold
   placesOver := places_over_finite_set_sum_bound
   residueData3 := height_bounds_of_atlas_inequalities
-  bounded_degree_height_conclusions := height_bound_consequences
+  component5 := height_bound_consequences
 
 end ArithmeticCore.Complete2

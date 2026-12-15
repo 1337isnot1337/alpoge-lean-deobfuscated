@@ -46,7 +46,7 @@ theorem ruleLatticeList_properties (h : satisfiesStageHypotheses T s m) (hl : �
       ∀ f ∈ r.pl, (up T s true (ruleThresholdAtom grading_rep r) ⊓ up T s false f.P) ∈ ruleLatticeList T grading_rep s ∧
         (up T s true (ruleThresholdAtom grading_rep r) ⊓ up T s true (.atom (.t r.z {f.ϖ} r.θ))) ∈ ruleLatticeList T grading_rep s := by
   have hk : T.k ≤ m := h.k
-  have hRulesWithin : ∀ r ∈ T.rules, (up T s true (ruleThresholdAtom grading_rep r)).everyAtom (FieldInequalityAt.withinBounds T m) := fun r hr =>
+  have hRuleBounds2 : ∀ r ∈ T.rules, (up T s true (ruleThresholdAtom grading_rep r)).everyAtom (FieldInequalityAt.withinBounds T m) := fun r hr =>
     (up_true_t_atom_bounds_and_support T s m h r.z r.T _ (rule_constraint_withinBounds h hl hr)).mono fun _ ha => ha.1
   have hRuleKAtoms : ∀ r ∈ T.rules, (up T s false (r.K T.o)).everyAtom (FieldInequalityAt.withinBounds T m) := fun r hr =>
     (up_false_atom_bounds_and_support T s m h _ (h.wf.rule r hr).2.1).mono fun _ ha => ha.1
@@ -59,30 +59,30 @@ theorem ruleLatticeList_properties (h : satisfiesStageHypotheses T s m) (hl : �
     intro x hx
     obtain ⟨r, hr, hx⟩ := List.mem_flatMap.1 hx
     rcases List.mem_cons.1 hx with rfl | hx
-    · exact hRulesWithin r hr
+    · exact hRuleBounds2 r hr
     rcases List.mem_cons.1 hx with rfl | hx
-    · exact ⟨hRulesWithin r hr, hRuleKAtoms r hr⟩
+    · exact ⟨hRuleBounds2 r hr, hRuleKAtoms r hr⟩
     obtain ⟨f, hf, hx⟩ := List.mem_flatMap.1 hx
     rcases List.mem_cons.1 hx with rfl | hx
-    · exact ⟨hRulesWithin r hr, hPremiseAtoms r hr f hf⟩
+    · exact ⟨hRuleBounds2 r hr, hPremiseAtoms r hr f hf⟩
     rcases List.mem_cons.1 hx with rfl | hx
-    · exact ⟨hRulesWithin r hr, hTagAtoms r hr f hf⟩
+    · exact ⟨hRuleBounds2 r hr, hTagAtoms r hr f hf⟩
     · simp at hx
   set c := 7 * m ^ 2
-  have hInd2 : ∀ (b : Bool) x, atomCount (up T s b x) ≤ c * atomCount x := fun b x => atomCount_up_le T s m h b x
+  have hAtomCountLe2 : ∀ (b : Bool) x, atomCount (up T s b x) ≤ c * atomCount x := fun b x => atomCount_up_le T s m h b x
   have hRuleBound : ∀ r ∈ T.rules,
       ((up T s true (ruleThresholdAtom grading_rep r) :: (up T s true (ruleThresholdAtom grading_rep r) ⊓ up T s false (r.K T.o)) :: r.pl.flatMap fun f =>
         [up T s true (ruleThresholdAtom grading_rep r) ⊓ up T s false f.P, up T s true (ruleThresholdAtom grading_rep r) ⊓ up T s true (.atom (.t r.z {f.ϖ} r.θ))]).map
           atomCount).sum ≤ c * (3 * atomCount (r.K T.o)) := by
     intro r hr
-    have hS1 : atomCount (up T s true (ruleThresholdAtom grading_rep r)) ≤ c := by simpa [ruleThresholdAtom, atomCount] using hInd2 true (ruleThresholdAtom grading_rep r)
-    have hK := hInd2 false (r.K T.o)
+    have hS1 : atomCount (up T s true (ruleThresholdAtom grading_rep r)) ≤ c := by simpa [ruleThresholdAtom, atomCount] using hAtomCountLe2 true (ruleThresholdAtom grading_rep r)
+    have hK := hAtomCountLe2 false (r.K T.o)
     have hLiftedConstraints : ((r.pl.flatMap fun f =>
         [up T s true (ruleThresholdAtom grading_rep r) ⊓ up T s false f.P, up T s true (ruleThresholdAtom grading_rep r) ⊓ up T s true (.atom (.t r.z {f.ϖ} r.θ))]).map
           atomCount).sum ≤ (r.pl.map fun f => c * (atomCount f.P + 1 + 1 + 1)).sum := by
       refine sum_map_flat_map_le_sum_map _ _ _ r.pl fun f _ => ?_
-      have h1 := hInd2 false f.P
-      have h2 : atomCount (up T s true (.atom (.t r.z {f.ϖ} r.θ))) ≤ c := by simpa [atomCount] using hInd2 true (.atom (.t r.z {f.ϖ} r.θ))
+      have h1 := hAtomCountLe2 false f.P
+      have h2 : atomCount (up T s true (.atom (.t r.z {f.ϖ} r.θ))) ≤ c := by simpa [atomCount] using hAtomCountLe2 true (.atom (.t r.z {f.ϖ} r.θ))
       show atomCount (up T s true (ruleThresholdAtom grading_rep r)) + atomCount (up T s false f.P) +
         (atomCount (up T s true (ruleThresholdAtom grading_rep r)) + atomCount (up T s true (.atom (.t r.z {f.ϖ} r.θ))) + 0) ≤ _
       nlinarith
@@ -127,17 +127,17 @@ theorem rule_error_le (hH : satisfiesStageHypotheses T s m) (hε : 0 ≤ ε) (hw
   set O := L.ev T false (.atom (.t T.o {f.ϖ} (f.g + r.θ)))
   set thetaEval := L.ev T true (.atom (.t r.z {f.ϖ} r.θ))
   set c := dp r.z f.ϖ * (f.g * s.N)
-  obtain ⟨-, hFactors2⟩ := rule_K_atomCount_and_piece_bounds2 T hH.wf r hr
-  obtain ⟨hWithinBounds, hAtomBound⟩ := hFactors2 f hf
-  have hAtomCountLe : atomCount f.P ≤ T.k := ((rule_component_bounds_of_wellFormed T hH.wf T.k le_rfl r hr).2.2.2.2.2.2 f hf).2.2.2.1
-  have hPWithin := up_false_atom_bounds_and_support T s m hH f.P hWithinBounds
-  have hAtomWithin := up_false_atom_bounds_and_support T s m hH (.atom (.t T.o {f.ϖ} (f.g + r.θ))) ⟨hAtomBound, hH.wf.zero⟩
+  obtain ⟨-, hComponent⟩ := rule_K_atomCount_and_piece_bounds2 T hH.wf r hr
+  obtain ⟨hWithinBounds, hAtomBound⟩ := hComponent f hf
+  have hAtomLeK : atomCount f.P ≤ T.k := ((rule_component_bounds_of_wellFormed T hH.wf T.k le_rfl r hr).2.2.2.2.2.2 f hf).2.2.2.1
+  have hPBounds := up_false_atom_bounds_and_support T s m hH f.P hWithinBounds
+  have hAtomBounds2 := up_false_atom_bounds_and_support T s m hH (.atom (.t T.o {f.ϖ} (f.g + r.θ))) ⟨hAtomBound, hH.wf.zero⟩
   have hm : 1 ≤ m := le_trans hH.wf.card.2.2 hH.k
   have hAtomCount2 : atomCount (up T s false f.P) + atomCount (up T s false (.atom (.t T.o {f.ϖ} (f.g + r.θ)))) ≤ w := by
     have h1 := atomCount_up_le T s m hH false f.P
     have h2 := atomCount_up_le T s m hH false (.atom (.t T.o {f.ϖ} (f.g + r.θ)))
     have h3 : atomCount (LatticeExpression.atom (ArithmeticCore.Constraint.t T.o {f.ϖ} (f.g + r.θ)) : LatticeExpression (ArithmeticCore.Constraint T.ι T.V)) = 1 := rfl
-    have h4 : 7 * m ^ 2 * atomCount f.P ≤ 7 * m ^ 2 * m := Nat.mul_le_mul_left _ (hAtomCountLe.trans hH.k)
+    have h4 : 7 * m ^ 2 * atomCount f.P ≤ 7 * m ^ 2 * m := Nat.mul_le_mul_left _ (hAtomLeK.trans hH.k)
     have h5 : 7 * m ^ 2 * 1 ≤ 7 * m ^ 2 * m := Nat.mul_le_mul_left _ hm
     rw [h3] at h2
     calc _ ≤ 7 * m ^ 2 * atomCount f.P + 7 * m ^ 2 * 1 := Nat.add_le_add h1 h2
@@ -146,16 +146,16 @@ theorem rule_error_le (hH : satisfiesStageHypotheses T s m) (hε : 0 ≤ ε) (hw
       _ ≤ w := hw
   have e1 := L.finiteIndex_triangle r hr f hf S (P ⊓ O) K
   have e2 := L.rel_bound r hr f hf (P ⊓ O) K
-  have hInfLeK : P ⊓ O ≤ K := (rule_atoms_le_conclusion T s L.val r).2 f hf
-  rw [show ValuedLattice.rel (P ⊓ O) K = 0 by simp [ValuedLattice.rel, inf_eq_left.mpr hInfLeK], mul_zero] at e2
+  have hInfLe : P ⊓ O ≤ K := (rule_atoms_le_conclusion T s L.val r).2 f hf
+  rw [show ValuedLattice.rel (P ⊓ O) K = 0 by simp [ValuedLattice.rel, inf_eq_left.mpr hInfLe], mul_zero] at e2
   have hLStep := L.inf_bound r hr f hf (up T s false f.P) (up T s false (.atom (.t T.o {f.ϖ} (f.g + r.θ)))) S
   have hAuxOEstimate := L.finiteIndex_triangle r hr f hf S thetaEval O
   have hPEstimate := L.rel_bound r hr f hf S P
-  have hSix2 := L.rel_bound r hr f hf S thetaEval
-  have hSeven := derive_threshold_finite_index_bound (psi_bound_of_lower_bound psi_lower_bound_of_size) fixed_scale_atom_bounds up_true_t_atom_bounds_and_support up_false_atom_bounds_and_support atomCount_up_le rule_K_atomCount_and_piece_bounds2 rule_component_bounds_of_wellFormed T s m dp w ε L hH hε hw r hr f hf
-  have hProduct4 := psi_bound_of_lower_bound psi_lower_bound_of_size T s m dp w ε L hε none _ _ hPWithin hAtomWithin hAtomCount2
+  have hRuleProp := L.rel_bound r hr f hf S thetaEval
+  have hRuleBound2 := derive_threshold_finite_index_bound (psi_bound_of_lower_bound psi_lower_bound_of_size) fixed_scale_atom_bounds up_true_t_atom_bounds_and_support up_false_atom_bounds_and_support atomCount_up_le rule_K_atomCount_and_piece_bounds2 rule_component_bounds_of_wellFormed T s m dp w ε L hH hε hw r hr f hf
+  have hPsiBound := psi_bound_of_lower_bound psi_lower_bound_of_size T s m dp w ε L hε none _ _ hPBounds hAtomBounds2 hAtomCount2
   change L.finiteIndex r f S (P ⊓ O) ≤ L.finiteIndex r f S P + L.finiteIndex r f S O + L.io P O at hLStep
-  change L.io P O ≤ 3 * w * ε at hProduct4
+  change L.io P O ≤ 3 * w * ε at hPsiBound
   change L.finiteIndex r f S K ≤ c * (ValuedLattice.rel S P + ValuedLattice.rel S thetaEval) + 10 * w * ε
   rw [mul_add]
   linarith
@@ -166,7 +166,7 @@ theorem weighted_rule_gain_le (hH : satisfiesStageHypotheses T s m) (hl : ∀ r 
       (r.pl.map fun f => dp r.z f.ϖ * f.g * (ValuedLattice.rel (L.ev T true (ruleThresholdAtom grading_rep r)) (L.ev T false f.P) +
         ValuedLattice.rel (L.ev T true (ruleThresholdAtom grading_rep r)) (L.ev T true (.atom (.t r.z {f.ϖ} r.θ))))).sum +
         14 * (m : ℝ) * (w : ℝ) * ε / s.N := by
-  obtain ⟨-, -, hKLarge, -, -, hlen, -⟩ := rule_component_bounds_of_wellFormed T hH.wf T.k le_rfl r hr
+  obtain ⟨-, -, hRuleComp, -, -, hlen, -⟩ := rule_component_bounds_of_wellFormed T hH.wf T.k le_rfl r hr
   have hN := s.N_pos
   have hm1 : (1 : ℝ) ≤ m := by
     have h1 := hH.hOneLeMulN2
@@ -174,22 +174,22 @@ theorem weighted_rule_gain_le (hH : satisfiesStageHypotheses T s m) (hl : ∀ r 
     have h0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
     nlinarith [mul_nonneg h0 (sub_nonneg.2 h2)]
   have hOneLeM : 1 ≤ m := by exact_mod_cast hm1
-  have hkm2 := hH.k
-  have hEveryAtom2 : (up T s true (ruleThresholdAtom grading_rep r)).everyAtom (fun a => FieldInequalityAt.withinBounds T m a ∧ FieldInequalityAt.supportedAtVertex T (some r.z) a) :=
+  have hK2 := hH.k
+  have hUpBounds : (up T s true (ruleThresholdAtom grading_rep r)).everyAtom (fun a => FieldInequalityAt.withinBounds T m a ∧ FieldInequalityAt.supportedAtVertex T (some r.z) a) :=
     up_true_t_atom_bounds_and_support T s m hH r.z r.T _ (rule_constraint_withinBounds hH hl hr)
   have hKAtoms : (up T s false (r.K T.o)).everyAtom (fun a => FieldInequalityAt.withinBounds T m a ∧ FieldInequalityAt.supportedAtVertex T none a) :=
     up_false_atom_bounds_and_support T s m hH (r.K T.o) (hH.wf.rule r hr).2.1
-  have hAtomOne : atomCount (up T s true (ruleThresholdAtom grading_rep r)) ≤ 7 * m ^ 2 := by
+  have hUpAtomLe : atomCount (up T s true (ruleThresholdAtom grading_rep r)) ≤ 7 * m ^ 2 := by
     simpa [ruleThresholdAtom, atomCount] using atomCount_up_le T s m hH true (ruleThresholdAtom grading_rep r)
   have hKAtomCountLe : atomCount (up T s false (r.K T.o)) ≤ 7 * m ^ 3 := by
     have h1 := atomCount_up_le T s m hH false (r.K T.o)
-    have h2 : atomCount (r.K T.o) ≤ m := hKLarge.trans hkm2
+    have h2 : atomCount (r.K T.o) ≤ m := hRuleComp.trans hK2
     calc atomCount (up T s false (r.K T.o)) ≤ 7 * m ^ 2 * atomCount (r.K T.o) := h1
       _ ≤ 7 * m ^ 2 * m := Nat.mul_le_mul_left _ h2
       _ = 7 * m ^ 3 := by ring
   have hSqLeCube : m ^ 2 ≤ m ^ 3 := Nat.pow_le_pow_right hOneLeM (by norm_num)
   have hAtomCount2 : atomCount (up T s true (ruleThresholdAtom grading_rep r)) + atomCount (up T s false (r.K T.o)) ≤ w := by omega
-  have hEstimate : ((up T s true (ruleThresholdAtom grading_rep r)).eval L.val ⊔ (up T s false (r.K T.o)).eval L.val) ⊓
+  have hEvalIneq : ((up T s true (ruleThresholdAtom grading_rep r)).eval L.val ⊔ (up T s false (r.K T.o)).eval L.val) ⊓
       L.val (G.InfiniteDepthScaling.cut2 T.dep s r.ω r.γ) ≤ (up T s false (r.K T.o)).eval L.val := by
     have hc : ((G.InfiniteDepthScaling.M T.dep s : LatticeExpression (FieldInequalityAt T)).eval L.val ⊓ L.val (G.InfiniteDepthScaling.cut2 T.dep s r.ω r.γ)) ⊔
         (G.InfiniteDepthScaling.CoordPolynomial T.dep s : LatticeExpression (FieldInequalityAt T)).eval L.val ≤ (up T s false (r.K T.o)).eval L.val :=
@@ -200,11 +200,11 @@ theorem weighted_rule_gain_le (hH : satisfiesStageHypotheses T s m) (hl : ∀ r 
       ValuedLattice.rel (L.ev T true (ruleThresholdAtom grading_rep r)) (L.ev T false (r.K T.o)) ≤
       (r.pl.map fun f => L.finiteIndex r f (L.ev T true (ruleThresholdAtom grading_rep r)) (L.ev T false (r.K T.o))).sum -
         L.Ψ (some r.z) (L.ev T true (ruleThresholdAtom grading_rep r)) - L.Ψ none (L.ev T false (r.K T.o)) + ε :=
-    L.hRuleConsistent r hr _ _ (hEveryAtom2.mono fun _ h => h.1) (hKAtoms.mono fun _ h => h.1) (hEveryAtom2.mono fun _ h => h.2)
+    L.hRuleConsistent r hr _ _ (hUpBounds.mono fun _ h => h.1) (hKAtoms.mono fun _ h => h.1) (hUpBounds.mono fun _ h => h.2)
       (hKAtoms.mono fun _ h => h.2) hAtomCount2
-      (fun β => (up_eval_le_max T s L.val true (ruleThresholdAtom grading_rep r)).trans (max_eval_le_digit_val T s L.val β)) hEstimate
+      (fun β => (up_eval_le_max T s L.val true (ruleThresholdAtom grading_rep r)).trans (max_eval_le_digit_val T s L.val β)) hEvalIneq
   have hTS : -((3 * (atomCount (up T s true (ruleThresholdAtom grading_rep r)) : ℝ) - 2) * ε) ≤ L.Ψ (some r.z) (L.ev T true (ruleThresholdAtom grading_rep r)) :=
-    psi_lower_bound_of_size T s m dp w ε L (some r.z) _ hEveryAtom2 (by omega)
+    psi_lower_bound_of_size T s m dp w ε L (some r.z) _ hUpBounds (by omega)
   have hTK : -((3 * (atomCount (up T s false (r.K T.o)) : ℝ) - 2) * ε) ≤ L.Ψ none (L.ev T false (r.K T.o)) :=
     psi_lower_bound_of_size T s m dp w ε L none _ hKAtoms (by omega)
   have hAtomSumLe : (atomCount (up T s true (ruleThresholdAtom grading_rep r)) : ℝ) + atomCount (up T s false (r.K T.o)) ≤ w := by exact_mod_cast hAtomCount2
@@ -225,7 +225,7 @@ theorem weighted_rule_gain_le (hH : satisfiesStageHypotheses T s m) (hl : ∀ r 
     simp only [← mul_assoc]
     exact sum_map_mul_right2 _ _ _
   rw [hC] at hWeightedSumDiff
-  have hCastLengthLeM : (r.pl.length : ℝ) ≤ m := by exact_mod_cast hlen.trans hkm2
+  have hCastLengthLeM : (r.pl.length : ℝ) ≤ m := by exact_mod_cast hlen.trans hK2
   have hwe : 0 ≤ (w : ℝ) * ε := mul_nonneg (Nat.cast_nonneg _) hε
   have hLengthMulErrorLe : (r.pl.length : ℝ) * (10 * w * ε) ≤ 10 * m * w * ε := by
     have := mul_le_mul_of_nonneg_right hCastLengthLeM hwe
@@ -271,19 +271,19 @@ theorem goodPrimeLift_of_primeFilter {Q : ℕ} {J : ℝ} (hH : satisfiesStageHyp
   have h0 := lifted_constraint_estimate_of_zero T _ J q y e p y' hT hV hy'
   obtain ⟨imported_bound_spec, -, hmem⟩ := ruleLatticeList_properties hH hl
   have key := abs_rel_sub_rel_le L (by positivity) (fun x hx => (imported_bound_spec x hx).2) ζ σ E y' h0 (hReductionBound y' hy')
-  have hDeg5 := rule_piece_height_ratio_bounds T _ J q y e hT hJPos hV
+  have hTProp := rule_piece_height_ratio_bounds T _ J q y e hT hJPos hV
   have hk : 1 ≤ T.k := hT.card.2.2
   intro r hr
   have hRuleBound := weighted_rule_gain_le L hH hl (by positivity) (by omega) hr
-  obtain ⟨-, -, -, hGamma, hGammaBound, hlen, hLiftedConstraints⟩ := rule_component_bounds_of_wellFormed T hT T.k le_rfl r hr
+  obtain ⟨-, -, -, hRuleFour, hRuleFive, hlen, hLiftedConstraints⟩ := rule_component_bounds_of_wellFormed T hT T.k le_rfl r hr
   have hc : ∀ f ∈ r.pl, 0 ≤ ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g ∧ ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g ≤ T.k := by
     intro f hf
-    have hFactorEstimate := hDeg5 r hr f hf
+    have hFactorEstimate := hTProp r hr f hf
     have h2' := hLiftedConstraints f hf
     refine ⟨mul_nonneg hFactorEstimate.1 h2'.1, ?_⟩
     have := mul_le_mul hFactorEstimate.2 h2'.2.1 h2'.1 (by norm_num)
     linarith
-  obtain ⟨hCNonneg, hC⟩ := list_sum_bounds_of_length_le r.pl (fun f => ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g) T.k T.k hlen (Nat.cast_nonneg _) hc
+  obtain ⟨cutoffBound, hC⟩ := list_sum_bounds_of_length_le r.pl (fun f => ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g) T.k T.k hlen (Nat.cast_nonneg _) hc
   obtain ⟨m₁, m₂, m₃⟩ := hmem r hr
   have ht := rule_inequality_perturbation r.pl (fun f => ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g)
     (fun f => ValuedLattice.rel (L.ev T true (ruleThresholdAtom grading_rep r)) (L.ev T false f.P))
@@ -295,7 +295,7 @@ theorem goodPrimeLift_of_primeFilter {Q : ℕ} {J : ℝ} (hH : satisfiesStageHyp
     (14 * (m : ℝ) * ((35 * m ^ 3 : ℕ) : ℝ) * (1 / (1200 * (m : ℝ) ^ 6)) / s.N)
     (2 * (((35 * m ^ 3 : ℕ) : ℝ) * (1 / (1200 * (m : ℝ) ^ 6)))) (by positivity) (fun f hf => (hc f hf).1)
     (key _ _ _ _ m₁ m₂) (fun f hf => ⟨key _ _ _ _ m₁ (m₃ f hf).1, key _ _ _ _ m₁ (m₃ f hf).2⟩) hRuleBound
-  have he := combined_rule_error_le_inv_m T.k m _ r.γ s.N hk hH.k hH.hOneLeMulN2 hCNonneg hC hGamma hGammaBound
+  have he := combined_rule_error_le_inv_m T.k m _ r.γ s.N hk hH.k hH.hOneLeMulN2 cutoffBound hC hRuleFour hRuleFive
   rw [sub_zero]
   exact ht.trans (add_le_add le_rfl he)
 

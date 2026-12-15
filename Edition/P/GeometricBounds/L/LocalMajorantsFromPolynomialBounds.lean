@@ -18,9 +18,9 @@ variable {E : Type} [Field E] [NumberField E]
 private theorem place_norm_one2 (hP : ProductFormulaProperties) (w : IndexSet E) : w.norm 1 = 1 := by
   have h := ((hP E).1 w 1 1).1
   rw [one_mul] at h
-  have hNonzero : w.norm 1 ≠ 0 := fun h0 => one_ne_zero (((hP E).1 w 1 1).2.2.2.1.mp h0)
+  have hNormOne : w.norm 1 ≠ 0 := fun h0 => one_ne_zero (((hP E).1 w 1 1).2.2.2.1.mp h0)
   have h2 : w.norm 1 * w.norm 1 = w.norm 1 * 1 := by rw [mul_one]; exact h.symm
-  exact mul_left_cancel₀ hNonzero h2
+  exact mul_left_cancel₀ hNormOne h2
 
 private def placeNormHom (hP : ProductFormulaProperties) (w : IndexSet E) : E →*₀ ℝ where
   toFun := w.norm
@@ -92,7 +92,7 @@ private theorem place_norm_aeval_le_of_bounded (hP : ProductFormulaProperties) (
   have hMNonneg32 : 0 ≤ M := by linarith
   have hNormNonneg10 : ∀ x : E, 0 ≤ w.norm x := fun x => ((hP E).1 w x 0).2.2.1
   rw [aeval_def, eval₂_eq]
-  have hPointwise : ∀ a ∈ P.support, w.norm (algebraMap ℤ E (P.coeff a) * ∏ i ∈ a.support, t i ^ a i) ≤
+  have hTermBound : ∀ a ∈ P.support, w.norm (algebraMap ℤ E (P.coeff a) * ∏ i ∈ a.support, t i ^ a i) ≤
       w.bound 2 ^ (P.coeff a).natAbs * M ^ g := by
     intro a ha
     have hmul : w.norm (algebraMap ℤ E (P.coeff a) * ∏ i ∈ a.support, t i ^ a i) =
@@ -111,7 +111,7 @@ private theorem place_norm_aeval_le_of_bounded (hP : ProductFormulaProperties) (
         _ ≤ M ^ g := pow_le_pow_right₀ hM ((le_totalDegree ha).trans hDegree31.1)
     exact mul_le_mul hc hProdBound (Finset.prod_nonneg fun i _ => pow_nonneg (hNormNonneg10 _) _)
       (pow_nonneg (by linarith) _)
-  refine (place_norm_sum_le hP w _ _ _ (pow_nonneg hMNonneg32 g) hPointwise).trans ?_
+  refine (place_norm_sum_le hP w _ _ _ (pow_nonneg hMNonneg32 g) hTermBound).trans ?_
   refine mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hb ?_) (pow_nonneg hMNonneg32 g)
   calc ∑ a ∈ P.support, ((P.coeff a).natAbs + 1) ≤ ∑ a ∈ P.support, 2 * (P.coeff a).natAbs :=
         Finset.sum_le_sum fun a ha => by
@@ -131,7 +131,7 @@ private theorem leading_norm_mul_root_norm_le (hP : ProductFormulaProperties) (w
   have hNormNonneg10 : ∀ x : E, 0 ≤ w.norm x := fun x => ((hP E).1 w x 0).2.2.1
   have hmul : ∀ x y : E, w.norm (x * y) = w.norm x * w.norm y := fun x y => ((hP E).1 w x y).1
   set A : ℝ := w.bound 2 ^ 2 ^ (s + 1) * M ^ s with hADef
-  have hNonneg : 0 ≤ A := mul_nonneg (pow_nonneg hBoundNonneg11 _) (pow_nonneg hMNonneg32 _)
+  have hANonneg : 0 ≤ A := mul_nonneg (pow_nonneg hBoundNonneg11 _) (pow_nonneg hMNonneg32 _)
   have hA : ∀ i, w.norm (aeval t (Q.coeff i)) ≤ A := fun i => place_norm_aeval_le_of_bounded hP w (hQ.2 i) t hM ht
   have hR : w.bound 2 ^ (s + 2 ^ (s + 1)) * M ^ s = w.bound 2 ^ s * A := by rw [hADef, pow_add]; ring
   rw [hR]
@@ -140,7 +140,7 @@ private theorem leading_norm_mul_root_norm_le (hP : ProductFormulaProperties) (w
     rw [Polynomial.eq_C_of_natDegree_eq_zero hd, Polynomial.eval₂_C] at h0
     have hEvalZero69 : aeval t (Q.coeff 0) = 0 := h0
     rw [hlc, hEvalZero69, ((hP E).1 w 0 0).2.2.2.1.mpr rfl, zero_mul]
-    exact mul_nonneg (pow_nonneg hBoundNonneg11 _) hNonneg
+    exact mul_nonneg (pow_nonneg hBoundNonneg11 _) hANonneg
   obtain ⟨D, hD⟩ := Nat.exists_eq_succ_of_ne_zero hd
   rw [Polynomial.eval₂_eq_sum_range, hD, Finset.sum_range_succ] at h0
   have hlc : Q.leadingCoeff = Q.coeff (D + 1) := by rw [Polynomial.leadingCoeff, hD]
@@ -149,10 +149,10 @@ private theorem leading_norm_mul_root_norm_le (hP : ProductFormulaProperties) (w
   have heq : aeval t (Q.coeff (D + 1)) * ξ ^ (D + 1) = -∑ i ∈ Finset.range (D + 1), aeval t (Q.coeff i) * ξ ^ i := by
     linear_combination hEvalZero69
   have hsum := place_norm_sum_le hP w (Finset.range (D + 1)) (fun i => aeval t (Q.coeff i) * ξ ^ i) (fun _ => 0)
-    (M := A * w.norm ξ ^ D) (mul_nonneg hNonneg (pow_nonneg (hNormNonneg10 _) _)) (fun i hi => by
+    (M := A * w.norm ξ ^ D) (mul_nonneg hANonneg (pow_nonneg (hNormNonneg10 _) _)) (fun i hi => by
       rw [pow_zero, one_mul, hmul, place_norm_pow hP w]
       exact mul_le_mul (hA i) (pow_le_pow_right₀ hξ (by have := Finset.mem_range.mp hi; omega))
-        (pow_nonneg (hNormNonneg10 _) _) hNonneg)
+        (pow_nonneg (hNormNonneg10 _) _) hANonneg)
   simp only [zero_add, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one] at hsum
   have hDs : D + 1 ≤ s := by have := hQ.1; omega
   have key : w.norm (aeval t (Q.coeff (D + 1))) * w.norm ξ * w.norm ξ ^ D ≤ w.bound 2 ^ s * A * w.norm ξ ^ D := by
@@ -161,7 +161,7 @@ private theorem leading_norm_mul_root_norm_le (hP : ProductFormulaProperties) (w
       _ = w.norm (∑ i ∈ Finset.range (D + 1), aeval t (Q.coeff i) * ξ ^ i) := by rw [heq, place_norm_neg2 hP w]
       _ ≤ w.bound 2 ^ (D + 1) * (A * w.norm ξ ^ D) := hsum
       _ ≤ w.bound 2 ^ s * (A * w.norm ξ ^ D) :=
-          mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hb hDs) (mul_nonneg hNonneg (pow_nonneg (hNormNonneg10 _) _))
+          mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hb hDs) (mul_nonneg hANonneg (pow_nonneg (hNormNonneg10 _) _))
       _ = w.bound 2 ^ s * A * w.norm ξ ^ D := by ring
   have hpos : 0 < w.norm ξ ^ D := pow_pos (by linarith) D
   rw [hlc]
@@ -185,8 +185,8 @@ private theorem coefficient_bound_option_equiv_left {σ : Type} {s : ℕ} {P : M
 
 private theorem algOfSize_mono46 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ} (h : g ≤ g')
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
-  obtain ⟨H, hH, hb, hRealization⟩ := hx
-  exact ⟨H, hH, (polynomial_bound_properties2 _ Empty g g' H H).1 h hb, hRealization⟩
+  obtain ⟨H, hH, hb, hRest⟩ := hx
+  exact ⟨H, hH, (polynomial_bound_properties2 _ Empty g g' H H).1 h hb, hRest⟩
 
 private theorem alg_of_size_two_coordinate2 {τ K : Type} [CommRing K] [Nontrivial K] (y : τ → K) (l : τ) :
     AlgOfSize2 2 y (y l) := by
@@ -234,14 +234,14 @@ theorem local_majorants_from_denominators : LocalMajorantsFromDenominators := by
   set g := G s with hg
   have hG' : ∀ i ≤ 99, G^[i] s ≤ G' s := fun i hi => (growth_iterate_le_of_le hG hi s).trans (hL.2 s)
   have hsg : s + 2 ≤ g := add_twice_le_growth_iterate hG 1 s
-  have hgGrowth : G g ≤ G' s := hG' 2 (by norm_num)
-  have hGenAux2 : Y.ContainsElementsOfSize z (G g) := fun f hf => hgen f (algOfSize_mono46 hgGrowth hf)
-  obtain ⟨-, -, hFrameCond⟩ := hV g n Y E z (by omega) hGenAux2
+  have hGLe : G g ≤ G' s := hG' 2 (by norm_num)
+  have hGen : Y.ContainsElementsOfSize z (G g) := fun f hf => hgen f (algOfSize_mono46 hGLe hf)
+  obtain ⟨-, -, hBound⟩ := hV g n Y E z (by omega) hGen
   set t : Fin n → E := z.val ∘ Y.τ with ht
   have hτ : ∀ l, AlgOfSize2 g Y.τ (Y.τ l) := fun l => algOfSize_mono46 (by omega) (alg_of_size_two_coordinate2 Y.τ l)
-  have hHeightBound2 : aeval t H ≠ 0 := by
+  have hEvalNe : aeval t H ≠ 0 := by
     intro h
-    exact aeval_ne_zero_of_ne_zero Y hHNonneg (((hFrameCond (Fin n) Y.τ hτ).1 H).2 hErrorBound h)
+    exact aeval_ne_zero_of_ne_zero Y hHNonneg (((hBound (Fin n) Y.τ hτ).1 H).2 hErrorBound h)
   set b : IndexSet E → ℝ := fun w : IndexSet E => w.bound 2 with hb
   set M : IndexSet E → ℝ := fun w : IndexSet E => ⨆ i, w.norm ((Fin.cons 1 t : Fin (n + 1) → E) i) with hMDef
   have hb1 : ∀ w : IndexSet E, 1 ≤ b w := fun w => ((hP E).2.1 w 2 2).1
@@ -249,66 +249,66 @@ theorem local_majorants_from_denominators : LocalMajorantsFromDenominators := by
     intro w
     have := le_ciSup (Set.finite_range fun i => w.norm ((Fin.cons 1 t : Fin (n + 1) → E) i)).bddAbove 0
     simpa [place_norm_one2 hP w] using this
-  have hScaleBound : ∀ (w : IndexSet E) l, w.norm (t l) ≤ M w := by
+  have hNormT : ∀ (w : IndexSet E) l, w.norm (t l) ≤ M w := by
     intro w l
     have := le_ciSup (Set.finite_range fun i => w.norm ((Fin.cons 1 t : Fin (n + 1) → E) i)).bddAbove l.succ
     simpa using this
-  have hSumBound3 : ∀ w : IndexSet E, w.norm (aeval t H) ≤ b w ^ 2 ^ (g + 1) * M w ^ g :=
-    fun w => place_norm_aeval_le_of_bounded hP w hErrorBound t (hM1 w) (hScaleBound w)
-  have hPositive : ∀ w : IndexSet E, 0 < w.norm (aeval t H) := fun w =>
-    lt_of_le_of_ne ((hP E).1 w _ 0).2.2.1 (fun h => hHeightBound2 (((hP E).1 w _ 0).2.2.2.1.mp h.symm))
+  have hNormBound : ∀ w : IndexSet E, w.norm (aeval t H) ≤ b w ^ 2 ^ (g + 1) * M w ^ g :=
+    fun w => place_norm_aeval_le_of_bounded hP w hErrorBound t (hM1 w) (hNormT w)
+  have hNormPos : ∀ w : IndexSet E, 0 < w.norm (aeval t H) := fun w =>
+    lt_of_le_of_ne ((hP E).1 w _ 0).2.2.1 (fun h => hEvalNe (((hP E).1 w _ 0).2.2.2.1.mp h.symm))
   set k₁ : ℕ := s + 2 ^ (s + 1) + 2 ^ (g + 1) with hk₁
   set k₂ : ℕ := s + g with hk₂
   let c : IndexSet E → ℝ := fun w : IndexSet E => k₁ * log (b w) + k₂ * log (M w) - log (w.norm (aeval t H))
-  have hLogLe2 : ∀ w : IndexSet E, 0 ≤ log (b w) := fun w => log_nonneg (hb1 w)
-  have hLogM2 : ∀ w : IndexSet E, 0 ≤ log (M w) := fun w => log_nonneg (hM1 w)
-  have hb3 : ∀ w : IndexSet E, log (b w ^ k₁ * M w ^ k₂) = k₁ * log (b w) + k₂ * log (M w) := fun w => by
+  have hLogB : ∀ w : IndexSet E, 0 ≤ log (b w) := fun w => log_nonneg (hb1 w)
+  have hLogM : ∀ w : IndexSet E, 0 ≤ log (M w) := fun w => log_nonneg (hM1 w)
+  have hLogMul : ∀ w : IndexSet E, log (b w ^ k₁ * M w ^ k₂) = k₁ * log (b w) + k₂ * log (M w) := fun w => by
     rw [log_mul (by have := hb1 w; positivity) (by have := hM1 w; positivity), log_pow, log_pow]
-  have hkPowLeTwoH : ∀ w : IndexSet E, w.norm (aeval t H) ≤ b w ^ k₁ * M w ^ k₂ := by
+  have hNormLe : ∀ w : IndexSet E, w.norm (aeval t H) ≤ b w ^ k₁ * M w ^ k₂ := by
     intro w
-    refine (hSumBound3 w).trans (mul_le_mul (pow_le_pow_right₀ (hb1 w) le_add_self)
+    refine (hNormBound w).trans (mul_le_mul (pow_le_pow_right₀ (hb1 w) le_add_self)
       (pow_le_pow_right₀ (hM1 w) le_add_self) (by have := hM1 w; positivity) (by have := hb1 w; positivity))
   have hc0 : ∀ w : IndexSet E, 0 ≤ c w := by
     intro w
-    have := log_le_log (hPositive w) (hkPowLeTwoH w)
-    rw [hb3] at this
+    have := log_le_log (hNormPos w) (hNormLe w)
+    rw [hLogMul] at this
     simp only [c]
     linarith
-  have hUpperEstimate : ∀ (w : IndexSet E) x, AlgOfSize2 s Y.τ x → log (w.norm (z.val x)) ≤ c w := by
+  have hLogNorm : ∀ (w : IndexSet E) x, AlgOfSize2 s Y.τ x → log (w.norm (z.val x)) ≤ c w := by
     intro w x hx
     obtain ⟨P, hP0, hPb, hPx⟩ := hx
     have hw' : ∀ i, AlgOfSize2 g Y.τ ((fun o : Option (Fin n) => o.elim x Y.τ) i) := by
       rintro (_ | l)
       · exact algOfSize_mono46 (by omega) ⟨P, hP0, hPb, hPx⟩
       · exact hτ l
-    have hVal2 := ((hFrameCond (Option (Fin n)) _ hw').1 P).1
-    rw [hPx, val_zero9] at hVal2
+    have hSpec := ((hBound (Option (Fin n)) _ hw').1 P).1
+    rw [hPx, val_zero9] at hSpec
     have hOptionElim : (fun o : Option (Fin n) => o.elim (z.val x) t) =
         z.val ∘ (fun o : Option (Fin n) => o.elim x Y.τ) := by
       funext o
       cases o <;> rfl
     have h0 : (optionEquivLeft ℤ (Fin n) P).eval₂ (aeval t).toRingHom (z.val x) = 0 := by
-      rw [eval2_optionEquivLeft_eq_aeval, hOptionElim, ← hVal2]
+      rw [eval2_optionEquivLeft_eq_aeval, hOptionElim, ← hSpec]
     have hQb := coefficient_bound_option_equiv_left hPb
-    have hQNonneg : optionEquivLeft ℤ (Fin n) P ≠ 0 := fun h =>
+    have hEquivNe : optionEquivLeft ℤ (Fin n) P ≠ 0 := fun h =>
       hP0 ((optionEquivLeft ℤ (Fin n)).injective (h.trans (map_zero _).symm))
-    obtain ⟨c', hCoeffNorm, hHeightEq10⟩ := hHSpec9 _ (Polynomial.leadingCoeff_ne_zero.mpr hQNonneg) (hQb.2 _)
+    obtain ⟨c', hcNe, hcSpec⟩ := hHSpec9 _ (Polynomial.leadingCoeff_ne_zero.mpr hEquivNe) (hQb.2 _)
     by_cases hξ : w.norm (z.val x) ≤ 1
     · exact (log_nonpos ((hP E).1 w _ 0).2.2.1 hξ).trans (hc0 w)
     · replace hξ := not_le.mp hξ
-      have hRoot5 := leading_norm_mul_root_norm_le hP w _ hQb t (z.val x) (hM1 w) (hScaleBound w) hξ.le h0
-      have hc' := place_norm_aeval_le_of_bounded hP w hCoeffNorm t (hM1 w) (hScaleBound w)
+      have hBoundX := leading_norm_mul_root_norm_le hP w _ hQb t (z.val x) (hM1 w) (hNormT w) hξ.le h0
+      have hc' := place_norm_aeval_le_of_bounded hP w hcNe t (hM1 w) (hNormT w)
       have hBoundNonneg11 : 0 ≤ b w := zero_le_one.trans (hb1 w)
       have hMNonneg32 : 0 ≤ M w := zero_le_one.trans (hM1 w)
-      have hHeightAuxBound : w.norm (aeval t H) * w.norm (z.val x) ≤ b w ^ k₁ * M w ^ k₂ := by
-        rw [hHeightEq10, map_mul, ((hP E).1 w _ _).1]
+      have hProdLe : w.norm (aeval t H) * w.norm (z.val x) ≤ b w ^ k₁ * M w ^ k₂ := by
+        rw [hcSpec, map_mul, ((hP E).1 w _ _).1]
         calc _ = (w.norm (aeval t (optionEquivLeft ℤ (Fin n) P).leadingCoeff) * w.norm (z.val x)) *
               w.norm (aeval t c') := by ring
           _ ≤ (b w ^ (s + 2 ^ (s + 1)) * M w ^ s) * (b w ^ 2 ^ (g + 1) * M w ^ g) :=
-            mul_le_mul hRoot5 hc' ((hP E).1 w _ 0).2.2.1 (by positivity)
+            mul_le_mul hBoundX hc' ((hP E).1 w _ 0).2.2.1 (by positivity)
           _ = b w ^ k₁ * M w ^ k₂ := by rw [hk₁, hk₂]; ring
-      have hlog := log_le_log (mul_pos (hPositive w) (by linarith)) hHeightAuxBound
-      rw [log_mul (hPositive w).ne' (by linarith), hb3] at hlog
+      have hLogLe := log_le_log (mul_pos (hNormPos w) (by linarith)) hProdLe
+      rw [log_mul (hNormPos w).ne' (by linarith), hLogMul] at hLogLe
       simp only [c]
       linarith
   have hLogBSupportFinite : (Function.support fun w : IndexSet E => log (b w)).Finite := by
@@ -344,32 +344,32 @@ theorem local_majorants_from_denominators : LocalMajorantsFromDenominators := by
     · simp [h0]
     · exact ((hP E).2.2.1 (t l) h0).1.subset (fun w hw => hw.2)
   have hLogEvalSupportFinite : (Function.support fun w : IndexSet E => log (w.norm (aeval t H))).Finite :=
-    ((hP E).2.2.1 _ hHeightBound2).1.subset (fun w hw h => hw (by simp [h]))
-  refine ⟨c, ?_, ?_, fun w => ⟨hc0 w, fun x hx => hUpperEstimate w x hx⟩⟩
+    ((hP E).2.2.1 _ hEvalNe).1.subset (fun w hw h => hw (by simp [h]))
+  refine ⟨c, ?_, ?_, fun w => ⟨hc0 w, fun x hx => hLogNorm w x hx⟩⟩
   · refine ((hLogBSupportFinite.union hLogMSupportFinite).union hLogEvalSupportFinite).subset ?_
     intro w hw
     by_contra hnot
     simp only [Set.mem_union, Function.mem_support, not_or, not_not] at hnot
     apply hw
     simp only [c, hnot.1.1, hnot.1.2, hnot.2, mul_zero, add_zero, sub_zero]
-  · have hSumB : ∑ᶠ w : IndexSet E, log (b w) = 2 * finrank ℚ E * log 2 := by
+  · have hSumLogB : ∑ᶠ w : IndexSet E, log (b w) = 2 * finrank ℚ E * log 2 := by
       simpa using (hP E).2.2.2.1 2
-    have hHeightBound4 : Y.parameterLogHeight z = ∑ᶠ w : IndexSet E, log (M w) := by
+    have hHeightEq : Y.parameterLogHeight z = ∑ᶠ w : IndexSet E, log (M w) := by
       have hx : (Fin.cons 1 t : Fin (n + 1) → E) ≠ 0 := fun h => one_ne_zero (congrFun h 0)
       exact (hP E).2.2.2.2 (Fin (n + 1)) _ hx
-    have hhNonneg2 : 0 ≤ Y.parameterLogHeight z := hHeightBound4 ▸ finsum_nonneg hLogM2
+    have hHeightNonneg : 0 ≤ Y.parameterLogHeight z := hHeightEq ▸ finsum_nonneg hLogM
     have hsum : ∑ᶠ w, c w = k₁ * (2 * finrank ℚ E * log 2) + k₂ * Y.parameterLogHeight z := by
       simp only [c]
       rw [finsum_sub_distrib ((hLogBSupportFinite.subset (Function.support_mul_subset_right _ _)).union
           (hLogMSupportFinite.subset (Function.support_mul_subset_right _ _)) |>.subset (Function.support_add _ _)) hLogEvalSupportFinite,
         finsum_add_distrib (hLogBSupportFinite.subset (Function.support_mul_subset_right _ _))
           (hLogMSupportFinite.subset (Function.support_mul_subset_right _ _)),
-        ← mul_finsum, ← mul_finsum, hSumB, ← hHeightBound4, ((hP E).2.2.1 _ hHeightBound2).2, sub_zero]
+        ← mul_finsum, ← mul_finsum, hSumLogB, ← hHeightEq, ((hP E).2.2.1 _ hEvalNe).2, sub_zero]
     have hTwoKOneLe : 2 * k₁ ≤ G' s := by
       have hA : s < 2 ^ s := Nat.lt_two_pow_self
       have hB : 2 ^ s ≤ 2 ^ g := Nat.pow_le_pow_right two_pos (by omega)
-      have hSixteenLe : 2 ^ (g + 4) = 16 * 2 ^ g := by ring
-      have h1 : 2 * k₁ ≤ 2 ^ (g + 4) := by rw [hk₁, hSixteenLe]; omega
+      have hPowEq : 2 ^ (g + 4) = 16 * 2 ^ g := by ring
+      have h1 : 2 * k₁ ≤ 2 ^ (g + 4) := by rw [hk₁, hPowEq]; omega
       have h3 : g + 4 ≤ G^[2] g := add_twice_le_growth_iterate hG 2 g
       have h4 : 2 ^ (g + 4) ≤ G (g + 4) :=
         ((Nat.pow_le_pow_left (by omega) (g + 4)).trans (Nat.pow_le_pow_right (by omega) (by omega))).trans (hG.2 _)
@@ -380,7 +380,7 @@ theorem local_majorants_from_denominators : LocalMajorantsFromDenominators := by
     have hKTwoLe2 : k₂ ≤ G' s := by
       have h1 : (g + 2) ^ 2 ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
       have h2 : s + g ≤ (g + 2) ^ 2 := by nlinarith
-      exact h2.trans (h1.trans ((hG.2 g).trans hgGrowth))
+      exact h2.trans (h1.trans ((hG.2 g).trans hGLe))
     have hLogTwo : log 2 ≤ 1 := (log_le_sub_one_of_pos two_pos).trans (by norm_num)
     have hd : (0 : ℝ) ≤ finrank ℚ E := by positivity
     have e1 : (k₁ : ℝ) * (2 * finrank ℚ E * log 2) ≤ G' s * finrank ℚ E := by
@@ -388,7 +388,7 @@ theorem local_majorants_from_denominators : LocalMajorantsFromDenominators := by
         _ = ((2 * k₁ : ℕ) : ℝ) * finrank ℚ E := by push_cast; ring
         _ ≤ G' s * finrank ℚ E := by gcongr
     have e2 : (k₂ : ℝ) * Y.parameterLogHeight z ≤ G' s * Y.parameterLogHeight z :=
-      mul_le_mul_of_nonneg_right (by exact_mod_cast hKTwoLe2) hhNonneg2
+      mul_le_mul_of_nonneg_right (by exact_mod_cast hKTwoLe2) hHeightNonneg
     rw [hsum]
     linarith
 

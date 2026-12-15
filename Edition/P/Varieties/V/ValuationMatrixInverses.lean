@@ -19,12 +19,12 @@ theorem exists_cols_det_ne_zero_of_ker_trivial {S : Type} (c : Fin p → S → K
     ∃ α : Fin p → S, (of fun a b => c a (α b)).det ≠ 0 := by
   have top : Submodule.span K (Set.range fun s a => c a s) = ⊤ := by
     by_contra n
-    obtain ⟨f, hAtZero3, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 n)
+    obtain ⟨f, hfNeZero, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 n)
     have z := h (fun a => f fun j => if a = j then 1 else 0) fun s => by
       have := hf (Submodule.subset_span ⟨s, rfl⟩)
       rw [LinearMap.mem_ker, LinearMap.pi_apply_eq_sum_univ] at this
       exact (Finset.sum_congr rfl fun a _ => mul_comm _ _).trans this
-    refine hAtZero3 (LinearMap.ext fun x => ?_)
+    refine hfNeZero (LinearMap.ext fun x => ?_)
     rw [LinearMap.pi_apply_eq_sum_univ]
     exact Finset.sum_eq_zero fun a _ => (congrArg (x a • ·) (congrFun z a)).trans (smul_zero _)
   obtain ⟨κ, a, -, sp, li⟩ := exists_linearIndependent' K fun s a => c a s

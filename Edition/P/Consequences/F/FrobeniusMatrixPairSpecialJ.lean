@@ -27,17 +27,17 @@ private lemma affineCompatible_of_smul (g : SL(2, ℤ)) {τ σ : ℍ} (h : g •
   refine ⟨by simp, ?_⟩
   have hD : ((g 1 0 : ℤ) : ℂ) * τ + ((g 1 1 : ℤ) : ℂ) ≠ 0 := by
     intro h0
-    have hMapAux4 := congrArg Complex.im h0
-    have hTailBound := congrArg Complex.re h0
-    simp at hMapAux4 hTailBound
+    have hIm := congrArg Complex.im h0
+    have hRe := congrArg Complex.re h0
+    simp at hIm hRe
     have hc : g 1 0 = 0 := by
-      rcases hMapAux4 with h | h
+      rcases hIm with h | h
       · exact_mod_cast h
       · exact absurd h τ.im_pos.ne'
-    have hd : g 1 1 = 0 := by simpa [hc] using hTailBound
-    have hDetAux4 := g.2
-    rw [Matrix.det_fin_two] at hDetAux4
-    simp [hc, hd] at hDetAux4
+    have hd : g 1 1 = 0 := by simpa [hc] using hRe
+    have hDet := g.2
+    rw [Matrix.det_fin_two] at hDet
+    simp [hc, hd] at hDet
   have e := congrArg UpperHalfPlane.coe h
   rw [coe_specialLinearGroup_apply] at e
   simp only [algebraMap_int_eq, eq_intCast, Complex.ofReal_intCast] at e
@@ -104,10 +104,10 @@ private lemma exists_uniformizer_valuation_lt_one_above {K L M : Type} [Field K]
   obtain ⟨u, hu⟩ := q.intValuation_exists_uniformizer
   have : w.asIdeal.LiesOver q.asIdeal := ⟨hw.symm⟩
   have : w'.asIdeal.LiesOver w.asIdeal := ⟨hw'.symm⟩
-  have hWitness : q.valuation K (algebraMap (𝓞 K) K u) = WithZero.exp (-1) := by
+  have hValUniformizer : q.valuation K (algebraMap (𝓞 K) K u) = WithZero.exp (-1) := by
     rw [HeightOneSpectrum.valuation_of_algebraMap, hu]
-  refine ⟨algebraMap (𝓞 K) K u, by simp [projectiveVanishingOrder, hWitness], ?_⟩
-  rw [← HeightOneSpectrum.valuation_liesOver M w w', ← HeightOneSpectrum.valuation_liesOver L q w, hWitness]
+  refine ⟨algebraMap (𝓞 K) K u, by simp [projectiveVanishingOrder, hValUniformizer], ?_⟩
+  rw [← HeightOneSpectrum.valuation_liesOver M w w', ← HeightOneSpectrum.valuation_liesOver L q w, hValUniformizer]
   have h1 : (WithZero.exp (-1 : ℤ)) < 1 := by
     rw [← WithZero.exp_zero, WithZero.exp_lt_exp]
     norm_num
@@ -130,29 +130,29 @@ theorem frobenius_matrices_pair_special_j (hT : KroneckerFrickeInputs) {K L : Ty
     {t : ZMod p} {N A r : ℕ} {b : Fin r → ℍ → ℂ} {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}
     {m : Matrix (Fin 2) (Fin 2) (ZMod p) → Fin r → Fin r → cyclotomicIntegers p}
     {R : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℍ → ℂ} (hR : ModularExpansionData t N A r b β n m R) (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (hψ : ψ.det = t) (ht : t ≠ 0) (ρ : L)
-    (hρ : ι ρ = R ψ (τ 0) (τ 1)) (hBoundAux : ρ ≠ 0) (l : ℕ) (hl : l.Prime) (hLogBound10 : 5 ≤ l) (hLogHeight2 : l ≠ p)
-    (hLogBound9 : (3 * l : ℝ) < (p : ℝ) ^ (1 / 4 : ℝ)) (q : HeightOneSpectrum (𝓞 K))
+    (hρ : ι ρ = R ψ (τ 0) (τ 1)) (hPointCondition : ρ ≠ 0) (l : ℕ) (hl : l.Prime) (hlGe : 5 ≤ l) (hlSmall : l ≠ p)
+    (hlCond : (3 * l : ℝ) < (p : ℝ) ^ (1 / 4 : ℝ)) (q : HeightOneSpectrum (𝓞 K))
     (hq : Ideal.absNorm q.asIdeal = l)
     (hj : ∀ i, (jInv2 (W i) = 0 ∧ l % 3 = 1) ∨ (jInv2 (W i) = 1728 ∧ l % 4 = 1) ∨
       (jInv2 (W i) ≠ 0 ∧ jInv2 (W i) ≠ 1728 ∧ projectiveVanishingOrder q (jInv2 (W i)) = 0 ∧ projectiveVanishingOrder q (jInv2 (W i) - 1728) = 0))
     (w : HeightOneSpectrum (𝓞 L)) (hw : w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 L)) = q.asIdeal)
-    (hTransfer35 : ∃ i, jInv2 (W i) = 0 ∨ jInv2 (W i) = 1728) (σ : L ≃ₐ[K] L) (hσ : IsFrobeniusAt2 l w σ) (M : Fin 2 → Matrix (Fin 2) (Fin 2) (ZMod p))
+    (hSpecialJ : ∃ i, jInv2 (W i) = 0 ∨ jInv2 (W i) = 1728) (σ : L ≃ₐ[K] L) (hσ : IsFrobeniusAt2 l w σ) (M : Fin 2 → Matrix (Fin 2) (Fin 2) (ZMod p))
     (hM : ∀ i (v : Fin 2 → ZMod p), WeierstrassCurve.Affine.Point.map (W' := W i) (σ : L →ₐ[K] L) (e i v) =
       e i ((M i).mulVec v))
-    (hKey6 : ψ * M 0 = M 1 * ψ ∨ (W 0 = W 1 ∧ τ 0 = τ 1 ∧ (∀ v : Fin 2 → ZMod p, (e 0 v).xRep 0 = (e 1 v).xRep 0) ∧
+    (hCommuteOrScalar : ψ * M 0 = M 1 * ψ ∨ (W 0 = W 1 ∧ τ 0 = τ 1 ∧ (∀ v : Fin 2 → ZMod p, (e 0 v).xRep 0 = (e 1 v).xRep 0) ∧
       ∃ (a c : ZMod p) (J : Matrix (Fin 2) (Fin 2) (ZMod p)), ψ = a • 1 + J ∧ J.trace = 0 ∧ J ≠ 0 ∧
         M 0 * J = c • (J * M 0))) :
     LocalOrderLowerBound p A N ρ (algebraMap K L (jInv2 (W 0))) (algebraMap K L (jInv2 (W 1))) w
       (⌊(p : ℝ) ^ (1 / 4 : ℝ) / (3 * l)⌋₊ * (w.asIdeal.ramificationIdx (𝓞 K) : ℝ) / 6) := by
   set K₀ := ⌊(p : ℝ) ^ (1 / 4 : ℝ) / (3 * l)⌋₊ with hKZeroDef
-  have hLowerBound : (0 : ℝ) < 3 * l := by have := hl.pos; positivity
-  have hK₀ : 1 ≤ K₀ := Nat.le_floor (by rw [Nat.cast_one, one_le_div hLowerBound]; exact hLogBound9.le)
-  have hPsiNonneg : ψ.det ≠ 0 := hψ ▸ ht
-  have hjS : ∀ i, (jInv2 (W i) = 0 ∨ jInv2 (W i) = 1728) →
+  have hThreeLPos : (0 : ℝ) < 3 * l := by have := hl.pos; positivity
+  have hK₀ : 1 ≤ K₀ := Nat.le_floor (by rw [Nat.cast_one, one_le_div hThreeLPos]; exact hlCond.le)
+  have hPsiDetNe : ψ.det ≠ 0 := hψ ▸ ht
+  have hSpecialJ2 : ∀ i, (jInv2 (W i) = 0 ∨ jInv2 (W i) = 1728) →
       (jInv2 (W i) = 0 ∧ l % 3 = 1) ∨ (jInv2 (W i) = 1728 ∧ l % 4 = 1) := fun i hi => by
     rcases hj i with h | h | h
     exacts [Or.inl h, Or.inr h, (hi.elim h.1 h.2.1).elim]
-  have hjG : ∀ i, ¬ (jInv2 (W i) = 0 ∨ jInv2 (W i) = 1728) →
+  have hGenericJ : ∀ i, ¬ (jInv2 (W i) = 0 ∨ jInv2 (W i) = 1728) →
       jInv2 (W i) ≠ 0 ∧ jInv2 (W i) ≠ 1728 ∧ projectiveVanishingOrder q (jInv2 (W i)) = 0 ∧
         projectiveVanishingOrder q (jInv2 (W i) - 1728) = 0 := fun i hi => by
     rcases hj i with h | h | h
@@ -164,122 +164,122 @@ theorem frobenius_matrices_pair_special_j (hT : KroneckerFrickeInputs) {K L : Ty
       · rw [h, map_zero, map_zero]; exact zero_le_one
       · rw [h, map_ofNat, show (1728 : L) = algebraMap (𝓞 L) L 1728 from (map_ofNat _ 1728).symm]
         exact w.valuation_le_one _
-    · exact (vanishing_order_zero_of_comap q w hw (hjG i hi).2.2.1).ge
+    · exact (vanishing_order_zero_of_comap q w hw (hGenericJ i hi).2.2.1).ge
   have hFs : ∀ i, (jInv2 (W i) = 0 ∨ jInv2 (W i) = 1728) → ∃ A' : Matrix (Fin 2) (Fin 2) ℤ,
       A'.det = l ∧ IsMobiusTransform A' (τ i) (τ i) ∧ A'.map ((↑) : ℤ → ZMod p) = M i := fun i hi =>
     frobenius_matrix_special_j hT ι p hp (W i) (e i) (he i) (τ i) (hτ i) (hΔ i) l hl
-      hLogBound10 hLogHeight2 q hq w hw (hjS i hi) σ hσ (M i) (hM i)
+      hlGe hlSmall q hq w hw (hSpecialJ2 i hi) σ hσ (M i) (hM i)
   have key : (N * K₀ * (w.asIdeal.ramificationIdx (𝓞 K) : ℝ) / 6) ≤ projectiveVanishingOrder w ρ := by
-    have hFloor : ∀ k : ℕ, k ≤ K₀ → (k : ℝ) ≤ (p : ℝ) ^ (1 / 4 : ℝ) / (3 * l) := fun k hk =>
+    have hKBound : ∀ k : ℕ, k ≤ K₀ → (k : ℝ) ≤ (p : ℝ) ^ (1 / 4 : ℝ) / (3 * l) := fun k hk =>
       (Nat.cast_le.2 hk).trans (Nat.floor_le (by positivity))
-    have hVanish27 : ∀ X₀ : Matrix (Fin 2) (Fin 2) ℤ, IsMobiusTransform X₀ (τ 0) (τ 1) →
+    have hCompat : ∀ X₀ : Matrix (Fin 2) (Fin 2) ℤ, IsMobiusTransform X₀ (τ 0) (τ 1) →
         (∀ k : ℕ, 1 ≤ k → (k : ℝ) ≤ (p : ℝ) ^ (1 / 4 : ℝ) / (3 * l) → IsSmallModularWitness ψ ((k : ℤ) • X₀)) →
           False := by
-      intro X₀ hXZero2 hSetProp
+      intro X₀ hCompat91 hSetProp
       set S := (Finset.Icc 1 K₀).image (fun k : ℕ => (k : ℤ) • X₀) with hS
-      have hXZero : X₀ ≠ 0 := by
+      have hXNe : X₀ ≠ 0 := by
         rintro rfl
-        have := hXZero2.1
+        have := hCompat91.1
         simp at this
       have hmem : ∀ X ∈ S, IsSmallModularWitness ψ X ∧ IsMobiusTransform X (τ 0) (τ 1) ∧ -X ∉ S := by
         intro X hX
         obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hX
-        obtain ⟨hkBound5, hkBound2⟩ := Finset.mem_Icc.1 hk
-        refine ⟨hSetProp k hkBound5 (hFloor k hkBound2), affineCompatible_smul hXZero2 (by omega), fun hneg => ?_⟩
-        obtain ⟨k', hk', hkPrimeEq2⟩ := Finset.mem_image.1 hneg
+        obtain ⟨hkLow, hKLe27⟩ := Finset.mem_Icc.1 hk
+        refine ⟨hSetProp k hkLow (hKBound k hKLe27), affineCompatible_smul hCompat91 (by omega), fun hneg => ?_⟩
+        obtain ⟨k', hk', hKEq⟩ := Finset.mem_image.1 hneg
         have h1 := (Finset.mem_Icc.1 hk').1
-        have h2 : ((k' : ℤ) + k) • X₀ = 0 := by rw [add_smul, hkPrimeEq2, neg_add_cancel]
+        have h2 : ((k' : ℤ) + k) • X₀ = 0 := by rw [add_smul, hKEq, neg_add_cancel]
         rcases smul_eq_zero.1 h2 with h | h
         · omega
-        · exact hXZero h
+        · exact hXNe h
       obtain ⟨C, δ, hδ, hbound⟩ := hR.order ψ (τ 0) (τ 1) S hψ hmem
       have hcard : 0 < S.card :=
         Finset.card_pos.2 ⟨X₀, Finset.mem_image.2 ⟨1, Finset.mem_Icc.2 ⟨le_rfl, hK₀⟩, by simp⟩⟩
       have h0 := hbound (τ 0) (τ 1) 0 hδ (by simp) (by simp)
       rw [zero_pow (Nat.mul_pos hR.pos.1 hcard).ne', mul_zero, norm_le_zero_iff, ← hρ] at h0
-      exact hBoundAux (ι.injective (by rw [h0, map_zero]))
+      exact hPointCondition (ι.injective (by rw [h0, map_zero]))
     have hfin : ∀ i s g : Fin 2, i ≠ s → s ≠ g → i = g := by decide
-    have hSymmAux : ∀ s g : Fin 2, s ≠ g → (jInv2 (W s) = 0 ∨ jInv2 (W s) = 1728) →
+    have hSpecialPair : ∀ s g : Fin 2, s ≠ g → (jInv2 (W s) = 0 ∨ jInv2 (W s) = 1728) →
         ¬ (jInv2 (W g) = 0 ∨ jInv2 (W g) = 1728) →
           (N * K₀ * (w.asIdeal.ramificationIdx (𝓞 K) : ℝ) / 6) ≤ projectiveVanishingOrder w ρ := by
       intro s g hsg hs hg
-      have hgen := hjG g hg
-      obtain ⟨As, hAs, hAsCompat, hAsSpec⟩ := hFs s hs
+      have hgen := hGenericJ g hg
+      obtain ⟨As, hAs, hAsProp, hAsAux⟩ := hFs s hs
       obtain ⟨Mf, _, _, _, ιM, hCardLt, hζ, hExpFactor⟩ := exists_number_field_containing_cm_values hT ι p l hl
       obtain ⟨w', hw'⟩ := exists_prime_above (M := Mf) w
-      obtain ⟨ϖ, hϖ, hValPiLtOne⟩ := exists_uniformizer_valuation_lt_one_above q w hw w' hw'
-      obtain ⟨τ₁, A₁, j₀, hA₁, hAOneCompat, hjZero, hApprox2⟩ := integral_j_close_to_cm_value hT ι l hl hLogBound10 ιM hCardLt
+      obtain ⟨ϖ, hϖ, hVarpiVal⟩ := exists_uniformizer_valuation_lt_one_above q w hw w' hw'
+      obtain ⟨τ₁, A₁, j₀, hA₁, hAOneCompat, hjZero, hApprox⟩ := integral_j_close_to_cm_value hT ι l hl hlGe ιM hCardLt
         (fun τ₀ A hA h => (hExpFactor τ₀ A hA h).1) q hq w hw w' hw' ϖ hϖ (jInv2 (W g))
         (Or.inr (Or.inr ⟨hgen.2.2.1, hgen.2.2.2⟩))
-      have hjDiffValLtOne : w'.valuation Mf (algebraMap L Mf (algebraMap K L (jInv2 (W g))) - j₀) < 1 := by
-        have h2 := hApprox2.trans_lt hValPiLtOne
+      have hValClose : w'.valuation Mf (algebraMap L Mf (algebraMap K L (jInv2 (W g))) - j₀) < 1 := by
+        have h2 := hApprox.trans_lt hVarpiVal
         rwa [map_pow, pow_lt_one_iff two_ne_zero] at h2
-      have hjValLeOne : q.valuation K (jInv2 (W g)) ≤ 1 :=
+      have hJIntegral : q.valuation K (jInv2 (W g)) ≤ 1 :=
         (valuation_eq_one_of_vanishing_order_eq_zero3 hgen.1 hgen.2.2.1).le
-      obtain ⟨g', hMatch⟩ := exists_smul_scaled_fricke_congr hT ι p (W g) (e g) (he g) (τ g) (hτ g) (hΔ g) l hl hLogBound10 hLogHeight2
-        ιM hCardLt hζ (fun τ₀ A hA h => (hExpFactor τ₀ A hA h).2) q hq w hw w' hw' hjValLeOne τ₁ A₁ hA₁ hAOneCompat j₀ hjZero
-        hjDiffValLtOne
+      obtain ⟨g', hGPrime⟩ := exists_smul_scaled_fricke_congr hT ι p (W g) (e g) (he g) (τ g) (hτ g) (hΔ g) l hl hlGe hlSmall
+        ιM hCardLt hζ (fun τ₀ A hA h => (hExpFactor τ₀ A hA h).2) q hq w hw w' hw' hJIntegral τ₁ A₁ hA₁ hAOneCompat j₀ hjZero
+        hValClose
       have hA₂ : (g'.1 * (A₁ * (g'⁻¹).1)).det = l := by
         rw [Matrix.det_mul, Matrix.det_mul, hA₁, Matrix.SpecialLinearGroup.det_coe,
           Matrix.SpecialLinearGroup.det_coe, one_mul, mul_one]
-      have hConjCompat2 := is_mobius_transform_conj_of_fixed g' hAOneCompat
+      have hCompatConj := is_mobius_transform_conj_of_fixed g' hAOneCompat
       have hJMap : ιM j₀ = modularJ (g' • τ₁) := by rw [modular_j_smul_eq, hjZero]
-      obtain ⟨CharactersAgreeOn, hAg, hFrameAux2, hAuxSpec5⟩ := frobenius_torsion_of_period_pair hT ι p hp (W g) (e g) (he g)
-        (τ g) (hτ g) (hΔ g) l hl hLogBound10 hLogHeight2 ιM hCardLt q hq w hw w' hw' hgen σ hσ (M g) (hM g) (g' • τ₁) _
-        hA₂ hConjCompat2 j₀ hJMap hjDiffValLtOne hMatch
+      obtain ⟨hCharsAgree, hAg, hFrameAux, hAuxSpec⟩ := frobenius_torsion_of_period_pair hT ι p hp (W g) (e g) (he g)
+        (τ g) (hτ g) (hΔ g) l hl hlGe hlSmall ιM hCardLt q hq w hw w' hw' hgen σ hσ (M g) (hM g) (g' • τ₁) _
+        hA₂ hCompatConj j₀ hJMap hValClose hGPrime
       obtain ⟨τ₀, hTauZeroS, hTauZeroG⟩ : ∃ τ₀ : Fin 2 → ℍ, τ₀ s = τ s ∧ τ₀ g = g' • τ₁ :=
         ⟨fun i => if i = s then τ s else g' • τ₁, by simp, by simp [Ne.symm hsg]⟩
       obtain ⟨B, hB⟩ : ∃ B : Fin 2 → Matrix (Fin 2) (Fin 2) ℤ, ∀ i, (B i).det = l ∧
           IsMobiusTransform (B i) (τ₀ i) (τ₀ i) ∧ (B i).map ((↑) : ℤ → ZMod p) = M i := by
-        refine ⟨fun i => if i = s then As else CharactersAgreeOn, fun i => ?_⟩
+        refine ⟨fun i => if i = s then As else hCharsAgree, fun i => ?_⟩
         by_cases hi : i = s
         · subst hi
           simp only [↓reduceIte, hTauZeroS]
-          exact ⟨hAs, hAsCompat, hAsSpec⟩
+          exact ⟨hAs, hAsProp, hAsAux⟩
         · have hig := hfin i s g hi hsg
           simp only [hi, ↓reduceIte]
           rw [hig, hTauZeroG]
-          exact ⟨hAg, hFrameAux2, hAuxSpec5⟩
+          exact ⟨hAg, hFrameAux, hAuxSpec⟩
       have hint' : ψ * (B 0).map ((↑) : ℤ → ZMod p) = (B 1).map ((↑) : ℤ → ZMod p) * ψ := by
         rw [(hB 0).2.2, (hB 1).2.2]
-        rcases hKey6 with h | ⟨hW, -⟩
+        rcases hCommuteOrScalar with h | ⟨hW, -⟩
         · exact h
         · exfalso
-          have hWEq5 : ∀ i, W i = W 0 := by
+          have hWEq : ∀ i, W i = W 0 := by
             intro i
             fin_cases i
             exacts [rfl, hW.symm]
-          have hWsEqWg : W s = W g := (hWEq5 s).trans (hWEq5 g).symm
-          exact hg (hWsEqWg ▸ hs)
-      obtain ⟨X₀, hXZero2, hSetProp⟩ := exists_compatible_matrix_multiples hT p l hl hLogBound9 (τ₀ 0) (τ₀ 1) (B 0) (B 1)
-        (hB 0).1 (hB 1).1 (hB 0).2.1 (hB 1).2.1 ψ hPsiNonneg (Or.inl hint')
-      have hAffineCompat : IsMobiusTransform (g'.1 * (A₁ * (g'⁻¹).1)) (τ₀ g) (τ₀ g) := by rw [hTauZeroG]; exact hConjCompat2
-      have hjZeroEq2 : ιM j₀ = modularJ (τ₀ g) := by rw [hTauZeroG]; exact hJMap
+          have hWsg : W s = W g := (hWEq s).trans (hWEq g).symm
+          exact hg (hWsg ▸ hs)
+      obtain ⟨X₀, hCompat91, hSetProp⟩ := exists_compatible_matrix_multiples hT p l hl hlCond (τ₀ 0) (τ₀ 1) (B 0) (B 1)
+        (hB 0).1 (hB 1).1 (hB 0).2.1 (hB 1).2.1 ψ hPsiDetNe (Or.inl hint')
+      have hCompatG : IsMobiusTransform (g'.1 * (A₁ * (g'⁻¹).1)) (τ₀ g) (τ₀ g) := by rw [hTauZeroG]; exact hCompatConj
+      have hJMapG : ιM j₀ = modularJ (τ₀ g) := by rw [hTauZeroG]; exact hJMap
       have hFrickeExists : ∀ (k : Fin 3) (v : Fin 2 → ZMod p), v ≠ 0 → ∃ x : Mf,
           ιM x = frickeScale k p * frickeFunction k p v (τ₀ g) ∧
           w'.valuation Mf (algebraMap L Mf (algebraicFrickeValue k p (W g) (e g v)) - x) < 1 := by
-        rw [hTauZeroG]; exact hMatch
-      exact vanishing_bound_of_j_approximation hT ι p hp W hΔ e he τ hτ hR ψ hψ ht ρ hρ hBoundAux l hl hLogBound10 hLogHeight2 ιM
-        hCardLt hζ hExpFactor q hq w hw w' hw' ϖ hϖ s g hsg hs τ₀ hTauZeroS _ hA₂ hAffineCompat j₀ hjZeroEq2 hFrickeExists X₀ hXZero2 K₀
-        (fun k hkBound5 hkBound2 => hSetProp k hkBound5 (hFloor k hkBound2)) hgen hApprox2
+        rw [hTauZeroG]; exact hGPrime
+      exact vanishing_bound_of_j_approximation hT ι p hp W hΔ e he τ hτ hR ψ hψ ht ρ hρ hPointCondition l hl hlGe hlSmall ιM
+        hCardLt hζ hExpFactor q hq w hw w' hw' ϖ hϖ s g hsg hs τ₀ hTauZeroS _ hA₂ hCompatG j₀ hJMapG hFrickeExists X₀ hCompat91 K₀
+        (fun k hkLow hKLe27 => hSetProp k hkLow (hKBound k hKLe27)) hgen hApprox
     by_cases h0 : jInv2 (W 0) = 0 ∨ jInv2 (W 0) = 1728 <;>
       by_cases h1 : jInv2 (W 1) = 0 ∨ jInv2 (W 1) = 1728
     ·
       exfalso
-      obtain ⟨hEstimate14, hNonneg, hAZeroCompat, hAZeroSpec2⟩ := hFs 0 h0
-      obtain ⟨A1, hA1, hAOneAffine, hAOneSpec3⟩ := hFs 1 h1
-      obtain ⟨X₀, hXZero2, hSetProp⟩ : ∃ X₀ : Matrix (Fin 2) (Fin 2) ℤ, IsMobiusTransform X₀ (τ 0) (τ 1) ∧
+      obtain ⟨aZero, hAZero, hAZeroCompat, hAZeroSpec⟩ := hFs 0 h0
+      obtain ⟨A1, hA1, hAOneAffine, hAOneSpec⟩ := hFs 1 h1
+      obtain ⟨X₀, hCompat91, hSetProp⟩ : ∃ X₀ : Matrix (Fin 2) (Fin 2) ℤ, IsMobiusTransform X₀ (τ 0) (τ 1) ∧
           ∀ k : ℕ, 1 ≤ k → (k : ℝ) ≤ (p : ℝ) ^ (1 / 4 : ℝ) / (3 * l) → IsSmallModularWitness ψ ((k : ℤ) • X₀) := by
-        rcases hKey6 with h | ⟨-, hAgreementAux, -, a, c, J, hPsiIdeal, hJt, hJNonneg, hMAjorant⟩
-        · exact exists_compatible_matrix_multiples hT p l hl hLogBound9 (τ 0) (τ 1) hEstimate14 A1 hNonneg hA1 hAZeroCompat hAOneAffine ψ hPsiNonneg
-            (Or.inl (by rw [hAZeroSpec2, hAOneSpec3]; exact h))
-        · exact exists_compatible_matrix_multiples hT p l hl hLogBound9 (τ 0) (τ 1) hEstimate14 hEstimate14 hNonneg hNonneg hAZeroCompat (hAgreementAux ▸ hAZeroCompat) ψ hPsiNonneg
-            (Or.inr ⟨hAgreementAux, rfl, a, c, J, hPsiIdeal, hJt, hJNonneg, by rw [hAZeroSpec2]; exact hMAjorant⟩)
-      exact hVanish27 X₀ hXZero2 hSetProp
-    · exact hSymmAux 0 1 (by decide) h0 h1
-    · exact hSymmAux 1 0 (by decide) h1 h0
+        rcases hCommuteOrScalar with h | ⟨-, hTauEq12, -, a, c, J, hJ14, hJt, hDet33, hJBound14⟩
+        · exact exists_compatible_matrix_multiples hT p l hl hlCond (τ 0) (τ 1) aZero A1 hAZero hA1 hAZeroCompat hAOneAffine ψ hPsiDetNe
+            (Or.inl (by rw [hAZeroSpec, hAOneSpec]; exact h))
+        · exact exists_compatible_matrix_multiples hT p l hl hlCond (τ 0) (τ 1) aZero aZero hAZero hAZero hAZeroCompat (hTauEq12 ▸ hAZeroCompat) ψ hPsiDetNe
+            (Or.inr ⟨hTauEq12, rfl, a, c, J, hJ14, hJt, hDet33, by rw [hAZeroSpec]; exact hJBound14⟩)
+      exact hCompat X₀ hCompat91 hSetProp
+    · exact hSpecialPair 0 1 (by decide) h0 h1
+    · exact hSpecialPair 1 0 (by decide) h1 h0
     · exfalso
-      obtain ⟨i, hi⟩ := hTransfer35
+      obtain ⟨i, hi⟩ := hSpecialJ
       fin_cases i
       exacts [h0 hi, h1 hi]
   unfold LocalOrderLowerBound weightedNegativeJOrders

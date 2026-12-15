@@ -61,14 +61,14 @@ theorem norm_val_mul_pow_le_bound_factorial {G : ℕ → ℕ} (hl : ProductFormu
     {σ : Fin (P.n + 1) → P.K} (hP : PairBounded2 g P T) (hs : s ≤ g) (hm : m ≤ g)
     (ht : ∀ i j, AlgOfSize2 g (P.x ∘ T) (t i j)) (ha : ∀ i, AlgOfSize2 g (P.x ∘ T) (a i))
     (hσ : ∀ l, AlgOfSize2 g (P.x ∘ T) (σ l))
-    (hSection : ∀ i (O : ValuationSubring P.K), ContainsCoords O (t i) → ∀ l, σ l * a i ^ m ∈ O)
+    (hIntegral92 : ∀ i (O : ValuationSubring P.K), ContainsCoords O (t i) → ∀ l, σ l * a i ^ m ∈ O)
     {F : Type} [Field F] [NumberField F] (z : RationalPoint2 P.K F) (hz : ContainsAlgebraicElementsOfSize (G (G (g + 1))) (P.x ∘ T) z)
     (w : IndexSet F) (i : Fin q) (hw : ∀ j, w.norm (z.val (t i j)) ≤ w.bound (factorialPNat g)) (l : Fin (P.n + 1)) :
     w.norm (z.val (σ l * a i ^ m)) ≤ w.bound (factorialPNat (G (G (g + 1)))) := by
   classical
   obtain ⟨hN, hB, -⟩ := hl F
   set e := G (g + 1) with he
-  have hControl4 : g + 1 < e := hG.lowerTail (g + 1)
+  have hgLtE : g + 1 < e := hG.lowerTail (g + 1)
   have heG : e < G e := hG.lowerTail e
   by_cases hb : σ l * a i ^ m = 0
   · rw [hb, val_zero2, ((hN w 0 0).2.2.2.1).2 rfl]
@@ -80,7 +80,7 @@ theorem norm_val_mul_pow_le_bound_factorial {G : ℕ → ℕ} (hl : ProductFormu
     have := pairBounded_n_le hP
     omega
   let v : Fin 2 → P.K := ![σ l, a i]
-  have hWitness : ∀ k, AlgOfSize2 (g + 1) E.y (v k) := by
+  have hVHeight : ∀ k, AlgOfSize2 (g + 1) E.y (v k) := by
     intro k
     fin_cases k
     · exact algOfSize_mono33 (hσ l) (Nat.le_succ g)
@@ -93,32 +93,32 @@ theorem norm_val_mul_pow_le_bound_factorial {G : ℕ → ℕ} (hl : ProductFormu
     omega
   have hden : aeval v (monomial d (1 : ℤ)) = σ l * a i ^ m := by
     simp [d, v, aeval_monomial, Finsupp.prod_add_index', pow_add, Finsupp.prod_single_index]
-  have hBase4 : Bounded2 (g + 1) (1 : MvPolynomial (Fin 2) ℤ) := by
+  have hOneBounded : Bounded2 (g + 1) (1 : MvPolynomial (Fin 2) ℤ) := by
     rw [← C_1, C_apply]
     exact bounded_monomial_of_degree_le 0 (by simp)
-  have hwAux7 := (hS.2.1 E (g + 1) (Fin 2)).1 v
-  have hAlgSize5 : AlgOfSize2 e E.y (σ l * a i ^ m) :=
-    hwAux7 _ hWitness ⟨monomial d 1, 1, bounded_monomial_of_degree_le d hd, hBase4, by rw [map_one]; exact one_ne_zero,
+  have hVSpec := (hS.2.1 E (g + 1) (Fin 2)).1 v
+  have hProdHeight : AlgOfSize2 e E.y (σ l * a i ^ m) :=
+    hVSpec _ hVHeight ⟨monomial d 1, 1, bounded_monomial_of_degree_le d hd, hOneBounded, by rw [map_one]; exact one_ne_zero,
       by rw [map_one, one_mul, hden]⟩
-  have hInvBMem : AlgOfSize2 e E.y (σ l * a i ^ m)⁻¹ :=
-    hwAux7 _ hWitness ⟨1, monomial d 1, hBase4, bounded_monomial_of_degree_le d hd, by rw [hden]; exact hb,
+  have hInvHeight : AlgOfSize2 e E.y (σ l * a i ^ m)⁻¹ :=
+    hVSpec _ hVHeight ⟨1, monomial d 1, hOneBounded, bounded_monomial_of_degree_le d hd, by rw [hden]; exact hb,
       by rw [hden, mul_inv_cancel₀ hb, map_one]⟩
   have hFa : E.StructuralData e (t i) :=
     ⟨hτ, by rw [Fintype.card_fin]; omega, fun j => algOfSize_mono33 (ht i j) (by omega)⟩
-  have hF2 : E.StructuralData e (fun _ : Fin 1 => (σ l * a i ^ m)⁻¹) :=
-    ⟨hτ, by rw [Fintype.card_fin]; omega, fun _ => hInvBMem⟩
-  have hVal2 : ∀ O : ValuationSubring E.K, ContainsCoords O (t i) →
+  have hInvFamily : E.StructuralData e (fun _ : Fin 1 => (σ l * a i ^ m)⁻¹) :=
+    ⟨hτ, by rw [Fintype.card_fin]; omega, fun _ => hInvHeight⟩
+  have hTValuation : ∀ O : ValuationSubring E.K, ContainsCoords O (t i) →
       ∃ j : Fin 1, 1 ≤ O.valuation ((fun _ : Fin 1 => (σ l * a i ^ m)⁻¹) j) := fun O hO =>
-    ⟨0, one_le_valuation_of_inv_mem2 O (inv_ne_zero hb) (by rw [inv_inv]; exact hSection i O hO l)⟩
-  have hMinBound : ∀ j, w.norm (z.val (t i j)) ≤ w.bound (factorialPNat e) := fun j =>
+    ⟨0, one_le_valuation_of_inv_mem2 O (inv_ne_zero hb) (by rw [inv_inv]; exact hIntegral92 i O hO l)⟩
+  have hNormBound : ∀ j, w.norm (z.val (t i j)) ≤ w.bound (factorialPNat e) := fun j =>
     (hw j).trans (bound_le_bound_of_dvd3 hl w (PNat.dvd_iff.2 (Nat.factorial_dvd_factorial (by omega))))
-  obtain ⟨-, hT'⟩ := hT E e (Fin s) (Fin 1) (t i) _ hFa hF2 hVal2 F z w hz hMinBound
-  have hmem : σ l * a i ^ m ∈ z.A := mem_ring_of_contains_bounded z hz heG.le hAlgSize5
-  have hMem7 : (σ l * a i ^ m)⁻¹ ∈ z.A := mem_ring_of_contains_bounded z hz heG.le hInvBMem
-  obtain ⟨hinv, hNonzero⟩ := val_inv_and_val_ne_zero z hmem hMem7 hb
+  obtain ⟨-, hT'⟩ := hT E e (Fin s) (Fin 1) (t i) _ hFa hInvFamily hTValuation F z w hz hNormBound
+  have hmem : σ l * a i ^ m ∈ z.A := mem_ring_of_contains_bounded z hz heG.le hProdHeight
+  have hInvMem : (σ l * a i ^ m)⁻¹ ∈ z.A := mem_ring_of_contains_bounded z hz heG.le hInvHeight
+  obtain ⟨hinv, hTValue⟩ := val_inv_and_val_ne_zero z hmem hInvMem hb
   rw [hinv, (hN w _ 0).2.1] at hT'
   have hpos : 0 < w.norm (z.val (σ l * a i ^ m)) :=
-    lt_of_le_of_ne (hN w _ 0).2.2.1 fun h => hNonzero (((hN w _ 0).2.2.2.1).1 h.symm)
+    lt_of_le_of_ne (hN w _ 0).2.2.1 fun h => hTValue (((hN w _ 0).2.2.2.1).1 h.symm)
   rwa [← div_eq_mul_inv, one_le_div hpos] at hT'
 
 end ArithmeticCore.Complete2.ParameterHeightAssembly

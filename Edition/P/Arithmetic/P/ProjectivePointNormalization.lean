@@ -40,24 +40,23 @@ private theorem det_rep_ne_zero_of_ne {P Q : Projectivization F (Fin 2 → F)} (
   exact projective_eq_of_det_eq_zero _ _ h
 
 theorem normalize_of_point_count_gt_two : MinimalConjugateReduction := by
-  intro hDegTau hMainStep4 hTrans3 F _ _ δ f hf
+  intro hBase hReduce hBound F _ _ δ f hf
   have hlt : (2 : ℕ∞) < {P : Projectivization F (Fin 2 → F) | f.isPreperiodic P.rep}.encard :=
     lt_of_not_ge hf
-  obtain ⟨t, htSpec, ht⟩ := Set.exists_subset_encard_eq (Order.add_one_le_of_lt hlt)
+  obtain ⟨t, htSub, ht⟩ := Set.exists_subset_encard_eq (Order.add_one_le_of_lt hlt)
   obtain ⟨P, Q, R, hPQ, hPR, hQR, rfl⟩ := Set.encard_eq_three.mp ht
-  have hP : f.isPreperiodic P.rep := htSpec (by simp)
-  have hQ : f.isPreperiodic Q.rep := htSpec (by simp)
-  have hR : f.isPreperiodic R.rep := htSpec (by simp)
-  obtain ⟨g₀, M₀, hg₀, hgZeroSpec3⟩ := hMainStep4 F δ f P.rep Q.rep R.rep hP hQ hR
+  have hP : f.isPreperiodic P.rep := htSub (by simp)
+  have hQ : f.isPreperiodic Q.rep := htSub (by simp)
+  have hR : f.isPreperiodic R.rep := htSub (by simp)
+  obtain ⟨g₀, M₀, hg₀, hgZeroSpec3⟩ := hReduce F δ f P.rep Q.rep R.rep hP hQ hR
     (det_rep_ne_zero_of_ne hPQ) (det_rep_ne_zero_of_ne hPR) (det_rep_ne_zero_of_ne hQR)
-  set V : Set ℝ := {s | s ≤ g₀.size ∧ ∃ (g : HomogeneousMap2 F δ) (M : GL (Fin 2) F), f.IsConjugateBy g M ∧
-      g.PreperiodicAtStandardPoints ∧ g.size = s}
-  have hV : V.Finite := (hDegTau F δ g₀.size).subset fun s ⟨hs, g, _, _, _, hgs⟩ => ⟨hs, g, hgs⟩
-  have hNonzero : V.Nonempty := ⟨g₀.size, le_rfl, g₀, M₀, hg₀, hgZeroSpec3, rfl⟩
-  obtain ⟨s, ⟨hs, g, M, hg, hgf, rfl⟩, hMin2⟩ := Set.exists_min_image V id hV hNonzero
+  set V : Set ℝ := {s | s ≤ g₀.size ∧ ∃ (g : HomogeneousMap2 F δ) (M : GL (Fin 2) F), f.IsConjugateBy g M ∧ g.PreperiodicAtStandardPoints ∧ g.size = s}
+  have hV : V.Finite := (hBase F δ g₀.size).subset fun s ⟨hs, g, _, _, _, hgs⟩ => ⟨hs, g, hgs⟩
+  have hVNonempty : V.Nonempty := ⟨g₀.size, le_rfl, g₀, M₀, hg₀, hgZeroSpec3, rfl⟩
+  obtain ⟨s, ⟨hs, g, M, hg, hgf, rfl⟩, hsMin⟩ := Set.exists_min_image V id hV hVNonempty
   refine ⟨g, M, hg, hgf, fun g' N hN hgPrimeSpec5 => ?_⟩
   by_cases hle : g'.size ≤ g₀.size
-  · exact hMin2 _ ⟨hle, g', N * M, hTrans3 F δ f g g' M N hg hN, hgPrimeSpec5, rfl⟩
+  · exact hsMin _ ⟨hle, g', N * M, hBound F δ f g g' M N hg hN, hgPrimeSpec5, rfl⟩
   · exact hs.trans (le_of_not_ge hle)
 
 end ArithmeticCore.UniformDegreeBound2

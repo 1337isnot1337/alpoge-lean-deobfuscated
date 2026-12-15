@@ -67,30 +67,30 @@ lemma isPushout_of_adjoin_eq_top (halg : Algebra.IsAlgebraic k k') [IsDomain (k'
   Algebra.IsPushout.symm ⟨IsBaseChange.of_equiv
     (AlgEquiv.ofBijective _ (mul_bijective halg hadj)).toLinearEquiv fun x => by simp⟩
 
-lemma constants2 [PerfectField k] (hFirstCompanion : MainInputs) (hK : IsFunctionField2 k K)
+lemma constants2 [PerfectField k] (hFiniteness5 : MainInputs) (hK : IsFunctionField2 k K)
     (halg : Algebra.IsAlgebraic k k') (hadj : adjoin k' (Set.range (algebraMap K K')) = ⊤)
     (x : K') (hx : IsAlgebraic k' x) : ∃ c : k', algebraMap k' K' c = x := by
-  have : IsDomain (k' ⊗[k] K) := hFirstCompanion k K hK.1 hK k'
+  have : IsDomain (k' ⊗[k] K) := hFiniteness5 k K hK.1 hK k'
   have hP : Algebra.IsPushout k k' K K' := (isPushout_of_adjoin_eq_top halg hadj).symm
   have : IsScalarTower k (k'⟮x⟯) K' := IsScalarTower.of_algebraMap_eq fun _ => rfl
   have : FiniteDimensional k' (k'⟮x⟯) := adjoin.finiteDimensional hx.isIntegral
   have := halg
   have : Algebra.IsAlgebraic k (k'⟮x⟯) := Algebra.IsAlgebraic.trans k k' (k'⟮x⟯)
-  have : IsDomain ((k'⟮x⟯) ⊗[k] K) := hFirstCompanion k K hK.1 hK (k'⟮x⟯)
-  have hAdjoinEq3 : adjoin (k'⟮x⟯) (Set.range (algebraMap K K')) = ⊤ := by
+  have : IsDomain ((k'⟮x⟯) ⊗[k] K) := hFiniteness5 k K hK.1 hK (k'⟮x⟯)
+  have hAdjoinTop : adjoin (k'⟮x⟯) (Set.range (algebraMap K K')) = ⊤ := by
     rw [eq_top_iff]
     have : adjoin k' (Set.range (algebraMap K K')) ≤
         (adjoin (k'⟮x⟯) (Set.range (algebraMap K K'))).restrictScalars k' := by
       rw [adjoin_le_iff]
       exact subset_adjoin (k'⟮x⟯) _
     exact fun y _ => this (hadj ▸ IntermediateField.mem_top)
-  have h2 : Algebra.IsPushout k (k'⟮x⟯) K K' := (isPushout_of_adjoin_eq_top inferInstance hAdjoinEq3).symm
+  have h2 : Algebra.IsPushout k (k'⟮x⟯) K K' := (isPushout_of_adjoin_eq_top inferInstance hAdjoinTop).symm
   have h3 : Algebra.IsPushout k' (k'⟮x⟯) K' K' :=
     (Algebra.IsPushout.comp_iff k k' K K' (T := k'⟮x⟯) (T' := K')).1 h2
   have h5 : finrank k' (k'⟮x⟯) = 1 := by
     rw [← Module.finrank_baseChange (R := K'), h3.symm.out.equiv.finrank_eq, Module.finrank_self]
-  have h6 : k'⟮x⟯ = ⊥ := IntermediateField.finrank_eq_one_iff.1 h5
-  have : x ∈ (⊥ : IntermediateField k' K') := h6 ▸ mem_adjoin_simple_self k' x
+  have hBot : k'⟮x⟯ = ⊥ := IntermediateField.finrank_eq_one_iff.1 h5
+  have : x ∈ (⊥ : IntermediateField k' K') := hBot ▸ mem_adjoin_simple_self k' x
   exact IntermediateField.mem_bot.1 this
 
 lemma mem_adjoin_baseChange (φ : K) (y : k⟮φ⟯) :
@@ -111,7 +111,7 @@ lemma degree3 (halg : Algebra.IsAlgebraic k k') [IsDomain (k' ⊗[k] K)]
   let ι : k⟮φ⟯ →ₐ[k] K := IsScalarTower.toAlgHom k (k⟮φ⟯) K
   let m0 : k' ⊗[k] k⟮φ⟯ →ₐ[k'] K' := (mul (k := k) (K := K) (k' := k') (K' := K')).comp
     (Algebra.TensorProduct.map (AlgHom.id k' k') ι)
-  have hMapEq12 : Function.Injective (Algebra.TensorProduct.map (AlgHom.id k' k') ι) := by
+  have hTensorInj : Function.Injective (Algebra.TensorProduct.map (AlgHom.id k' k') ι) := by
     have h := Module.Flat.lTensor_preserves_injective_linearMap (M := k') ι.toLinearMap
       Subtype.val_injective
     have heq : ⇑(Algebra.TensorProduct.map (AlgHom.id k' k') ι) = ⇑(ι.toLinearMap.lTensor k') := by
@@ -121,25 +121,25 @@ lemma degree3 (halg : Algebra.IsAlgebraic k k') [IsDomain (k' ⊗[k] K)]
       | tmul c y => simp
       | add a b ha hb => simp only [map_add, ha, hb]
     rw [heq]; exact h
-  have hm0 : Function.Injective m0 := (mul_bijective halg hadj).1.comp hMapEq12
+  have hm0 : Function.Injective m0 := (mul_bijective halg hadj).1.comp hTensorInj
   have : IsDomain (k' ⊗[k] k⟮φ⟯) := hm0.isDomain m0.toRingHom
   have hF : IsField (k' ⊗[k] k⟮φ⟯) :=
     Algebra.TensorProduct.isField_of_isAlgebraic k k' (k⟮φ⟯) (Or.inl halg)
-  have hMZero2 : ∀ (c : k') (y : k⟮φ⟯), m0 (c ⊗ₜ y) = algebraMap k' K' c * algebraMap K K' y := by
+  have hm0Eq : ∀ (c : k') (y : k⟮φ⟯), m0 (c ⊗ₜ y) = algebraMap k' K' c * algebraMap K K' y := by
     intro c y; simp [m0, ι]
   have hmem : ∀ a, m0 a ∈ (k'⟮algebraMap K K' φ⟯).toSubalgebra := by
     intro a
     induction a using TensorProduct.induction_on with
     | zero => simp
     | tmul c y =>
-      rw [hMZero2]
+      rw [hm0Eq]
       exact mul_mem (_root_.algebraMap_mem _ c) (mem_adjoin_baseChange φ y)
     | add a b ha hb => rw [map_add]; exact add_mem ha hb
   have hsurj : ∀ y ∈ k'⟮algebraMap K K' φ⟯, y ∈ m0.range := by
     intro y hy
     have hle : k'⟮algebraMap K K' φ⟯ ≤ m0.range.toIntermediateField (inv_mem_range_of_isField hF m0) := by
       rw [adjoin_simple_le_iff]
-      exact (AlgHom.mem_range _).2 ⟨1 ⊗ₜ ⟨φ, mem_adjoin_simple_self k φ⟩, by simp [hMZero2]⟩
+      exact (AlgHom.mem_range _).2 ⟨1 ⊗ₜ ⟨φ, mem_adjoin_simple_self k φ⟩, by simp [hm0Eq]⟩
     exact hle hy
   let e : k' ⊗[k] k⟮φ⟯ ≃ₐ[k'] k'⟮algebraMap K K' φ⟯ := AlgEquiv.ofBijective
     (m0.codRestrict (k'⟮algebraMap K K' φ⟯).toSubalgebra hmem)
@@ -153,11 +153,11 @@ lemma degree3 (halg : Algebra.IsAlgebraic k k') [IsDomain (k' ⊗[k] K)]
   have : IsScalarTower (k⟮φ⟯) (k'⟮algebraMap K K' φ⟯) K' :=
     IsScalarTower.of_algebraMap_eq fun y => by
       change _ = ((e (1 ⊗ₜ y) : k'⟮algebraMap K K' φ⟯) : K')
-      rw [he, hMZero2, map_one, one_mul]; rfl
+      rw [he, hm0Eq, map_one, one_mul]; rfl
   have : IsScalarTower k (k⟮φ⟯) (k'⟮algebraMap K K' φ⟯) :=
     IsScalarTower.of_algebraMap_eq fun r => Subtype.ext <| by
       change algebraMap k K' r = ((e (1 ⊗ₜ algebraMap k (k⟮φ⟯) r) : _) : K')
-      rw [he, hMZero2, map_one, one_mul]
+      rw [he, hm0Eq, map_one, one_mul]
       simp [← IsScalarTower.algebraMap_apply]
   have hL : Algebra.IsPushout k (k⟮φ⟯) k' (k'⟮algebraMap K K' φ⟯) :=
     (Algebra.IsPushout.of_equiv e rfl).symm
@@ -172,15 +172,15 @@ end
 end base_change_function_field_proof
 
 theorem base_change_function_field_proof : BaseChangeOfTensorDomain := by
-  intro _ hFirstCompanion k K k' K' _ _ _ _ _ _ _ _ _ _ _ _ hK halg hadj
-  have := hFirstCompanion k K hK.1 hK k'
-  have hdeg := base_change_function_field_proof.degree3 (K' := K') halg hadj
+  intro _ hFiniteness5 k K k' K' _ _ _ _ _ _ _ _ _ _ _ _ hK halg hadj
+  have := hFiniteness5 k K hK.1 hK k'
+  have hProps := base_change_function_field_proof.degree3 (K' := K') halg hadj
   refine ⟨base_change_function_field_proof.isPushout_of_adjoin_eq_top halg hadj,
-    ⟨?_, base_change_function_field_proof.constants2 hFirstCompanion hK halg hadj⟩, hdeg⟩
+    ⟨?_, base_change_function_field_proof.constants2 hFiniteness5 hK halg hadj⟩, hProps⟩
   obtain ⟨t, ht, hfin⟩ := hK.1
-  obtain ⟨ht', hDegBound⟩ := hdeg t ht
+  obtain ⟨ht', htFin⟩ := hProps t ht
   refine ⟨_, ht', Module.finite_of_finrank_pos ?_⟩
-  rw [hDegBound]
+  rw [htFin]
   exact Module.finrank_pos
 
 end ArithmeticCore.SmoothCurveData

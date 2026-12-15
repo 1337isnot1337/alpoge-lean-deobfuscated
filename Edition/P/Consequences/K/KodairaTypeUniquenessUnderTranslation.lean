@@ -35,9 +35,9 @@ private theorem IsStrictChange.c4_eq {W W' : WeierstrassCurve ℤ_[p]} (h : IsSt
   simp [variableChange_c₄]
 
 private theorem HasCoefficientOrders2.mono {W : WeierstrassCurve ℤ_[p]}
-    {i₁ i₂ i₃ i₄ i₆ j₁ j₂ j₃ j₄ hLiftBase3 : ℕ} (h : HasCoefficientOrders2 W j₁ j₂ j₃ j₄ hLiftBase3)
+    {i₁ i₂ i₃ i₄ i₆ j₁ j₂ j₃ j₄ jSix2 : ℕ} (h : HasCoefficientOrders2 W j₁ j₂ j₃ j₄ jSix2)
     (h₁ : i₁ ≤ j₁ := by omega) (h₂ : i₂ ≤ j₂ := by omega) (h₃ : i₃ ≤ j₃ := by omega)
-    (h₄ : i₄ ≤ j₄ := by omega) (h₆ : i₆ ≤ hLiftBase3 := by omega) :
+    (h₄ : i₄ ≤ j₄ := by omega) (h₆ : i₆ ≤ jSix2 := by omega) :
     HasCoefficientOrders2 W i₁ i₂ i₃ i₄ i₆ :=
   ⟨(pow_dvd_pow _ h₁).trans h.1, (pow_dvd_pow _ h₂).trans h.2.1, (pow_dvd_pow _ h₃).trans h.2.2.1,
     (pow_dvd_pow _ h₄).trans h.2.2.2.1, (pow_dvd_pow _ h₆).trans h.2.2.2.2⟩
@@ -45,13 +45,13 @@ private theorem HasCoefficientOrders2.mono {W : WeierstrassCurve ℤ_[p]}
 private theorem HasCuspAtOrigin2.dvd_disc_and_c_four {W : WeierstrassCurve ℤ_[p]} (h : HasCuspAtOrigin2 W) :
     (p : ℤ_[p]) ∣ W.Δ ∧ (p : ℤ_[p]) ∣ W.c₄ := by
   obtain ⟨⟨x₃, h₃⟩, ⟨x₄, h₄⟩, ⟨x₆, h₆⟩, ⟨y₂, hb₂⟩⟩ := h
-  have hB4 : W.b₄ = p * (2 * x₄ + W.a₁ * x₃) := by rw [b₄, h₃, h₄]; ring
-  have hB6_2 : W.b₆ = p * (p * x₃ ^ 2 + 4 * x₆) := by rw [b₆, h₃, h₆]; ring
+  have hB4Eq : W.b₄ = p * (2 * x₄ + W.a₁ * x₃) := by rw [b₄, h₃, h₄]; ring
+  have hB6Eq : W.b₆ = p * (p * x₃ ^ 2 + 4 * x₆) := by rw [b₆, h₃, h₆]; ring
   refine ⟨⟨-p * y₂ ^ 2 * W.b₈ - 8 * p ^ 2 * (2 * x₄ + W.a₁ * x₃) ^ 3 -
       27 * p * (p * x₃ ^ 2 + 4 * x₆) ^ 2 + 9 * p ^ 2 * y₂ * (2 * x₄ + W.a₁ * x₃) *
       (p * x₃ ^ 2 + 4 * x₆), ?_⟩, ⟨p * y₂ ^ 2 - 24 * (2 * x₄ + W.a₁ * x₃), ?_⟩⟩
-  · rw [Δ, hb₂, hB4, hB6_2]; ring
-  · rw [c₄, hb₂, hB4]; ring
+  · rw [Δ, hb₂, hB4Eq, hB6Eq]; ring
+  · rw [c₄, hb₂, hB4Eq]; ring
 
 private theorem HasCoefficientOrders2.cusp_of_orders_11223 {W : WeierstrassCurve ℤ_[p]}
     (h : HasCoefficientOrders2 W 1 1 2 2 3) : HasCuspAtOrigin2 W := by
@@ -104,11 +104,11 @@ private theorem reductionStage.of_succ2 {W : WeierstrassCurve ℤ_[p]} :
   | 3, h => ⟨HasCoefficientOrders2.cusp_of_orders_11223 h,
       (pow_dvd_pow _ (by norm_num)).trans (h : HasCoefficientOrders2 W 1 1 2 2 3).2.2.2.2,
       HasCoefficientOrders2.cube_dvd_b8_of_orders_11223 h⟩
-  | 4, h => HasCoefficientOrders2.mono (j₄ := 3) (hLiftBase3 := 4) h
+  | 4, h => HasCoefficientOrders2.mono (j₄ := 3) (jSix2 := 4) h
   | 5, h => HasCoefficientOrders2.mono (j₂ := 2) (j₃ := 2) h
-  | 6, h => HasCoefficientOrders2.mono (j₃ := 3) (j₄ := 3) (hLiftBase3 := 5) h
-  | 7, h => HasCoefficientOrders2.mono (j₄ := 4) (hLiftBase3 := 5) h
-  | 8, h => HasCoefficientOrders2.mono (hLiftBase3 := 6) h
+  | 6, h => HasCoefficientOrders2.mono (j₃ := 3) (j₄ := 3) (jSix2 := 5) h
+  | 7, h => HasCoefficientOrders2.mono (j₄ := 4) (jSix2 := 5) h
+  | 8, h => HasCoefficientOrders2.mono (jSix2 := 6) h
   | _ + 9, h => h
 
 private theorem reductionStage.mono {W : WeierstrassCurve ℤ_[p]} {i j : ℕ} (h : reductionStage W j)
@@ -144,7 +144,7 @@ private theorem reduction_stage_of_type {W : WeierstrassCurve ℤ_[p]} :
   | .importedTypeIIIStar, h => h.1
   | .importedTypeIIStar, h => h.1
 
-private theorem not_next_stage_of_translated_type (hcusp : CuspTestPreservation) (hTwoCubicEq : CubicDiscAndA2Preservation)
+private theorem not_next_stage_of_translated_type (hcusp : CuspTestPreservation) (hTateAux : CubicDiscAndA2Preservation)
     (hPullbackData : LateAdditiveTestPreservation) {W W' : WeierstrassCurve ℤ_[p]} (hT : IsStrictChange W' W) :
     ∀ {κ : KodairaSymbol2}, IsTateForm2 W κ → ¬ reductionStage W' (kodairaSymbolRank κ + 1)
   | .importedTypeI n, h, h' => by
@@ -157,11 +157,11 @@ private theorem not_next_stage_of_translated_type (hcusp : CuspTestPreservation)
   | .importedTypeII, h, h' => h.2 ((hcusp p W' W hT h'.1 h.1).1 h'.2)
   | .importedTypeIII, h, h' => h.2.2 ((hcusp p W' W hT h'.1 h.1).2.1 h'.2.1 h'.2.2)
   | .importedTypeIV, h, h' => by
-    obtain ⟨hc, haSix, hbEight⟩ : reductionStage W' 3 := reductionStage.of_succ2 h'
-    exact h.2.2.2 ((hcusp p W' W hT hc h.1).2.2 haSix hbEight (HasCoefficientOrders2.cube_dvd_b6_of_orders_11223 h'))
-  | .importedTypeIStar 0, h, h' => h.2 ((hTwoCubicEq p W' W hT).1 (HasCoefficientOrders2.mono h') h.1
+    obtain ⟨hc, haSix, hNext⟩ : reductionStage W' 3 := reductionStage.of_succ2 h'
+    exact h.2.2.2 ((hcusp p W' W hT hc h.1).2.2 haSix hNext (HasCoefficientOrders2.cube_dvd_b6_of_orders_11223 h'))
+  | .importedTypeIStar 0, h, h' => h.2 ((hTateAux p W' W hT).1 (HasCoefficientOrders2.mono h') h.1
       (HasCoefficientOrders2.seventh_pow_dvd_cubic_discriminant h'))
-  | .importedTypeIStar (_ + 1), h, h' => h.1.2 ((hTwoCubicEq p W' W hT).2 (HasCoefficientOrders2.mono h')
+  | .importedTypeIStar (_ + 1), h, h' => h.1.2 ((hTateAux p W' W hT).2 (HasCoefficientOrders2.mono h')
       (HasCoefficientOrders2.mono h.1.1) (h' : HasCoefficientOrders2 W' 1 2 2 3 4).2.1)
   | .importedTypeIVStar, h, h' => h.2 ((hPullbackData p W' W hT).1 (HasCoefficientOrders2.mono h') h.1
       (HasCoefficientOrders2.fifth_pow_dvd_b6_of_orders_12335 h'))
@@ -200,27 +200,27 @@ private theorem type_i_index_eq_of_translation {W W' : WeierstrassCurve ℤ_[p]}
   · rfl
   · exact (hm' ((pow_dvd_pow _ hlt).trans hn)).elim
 
-private theorem type_i_star_index_not_lt (hStarEq : StarConditionPreservation) {W W' : WeierstrassCurve ℤ_[p]}
+private theorem type_i_star_index_not_lt (hLocalAux20 : StarConditionPreservation) {W W' : WeierstrassCurve ℤ_[p]}
     (hT : IsStrictChange W W') {n m : ℕ} (h : IsTateForm2 W (.importedTypeIStar (n + 1)))
     (h' : IsTateForm2 W' (.importedTypeIStar (m + 1))) : ¬ n < m := fun hnm =>
   have h'' := HasStarOrders2.lower_depth_and_not_terminal h'.1 (n := n + 1) (by omega)
-  h''.2 (hStarEq p W W' (n + 1) hT (by omega) h.1 h''.1 h.2)
+  h''.2 (hLocalAux20 p W W' (n + 1) hT (by omega) h.1 h''.1 h.2)
 
 theorem type_uniqueness_of_stage_separation : TateRigidityFromTestPreservation := by
-  intro hcusp hTwoCubicEq hPullbackData hStarEq p _ W W' κ hT hW
+  intro hcusp hTateAux hPullbackData hLocalAux20 p _ W W' κ hT hW
   have hT' := hT.symm
-  refine ⟨fun κ' hW' => ?_, fun h => not_next_stage_of_translated_type hcusp hTwoCubicEq hPullbackData hT' hW
+  refine ⟨fun κ' hW' => ?_, fun h => not_next_stage_of_translated_type hcusp hTateAux hPullbackData hT' hW
     (reductionStage.mono (j := 9) h (by have := kodaira_symbol_rank_le_eight κ; omega))⟩
   rcases lt_trichotomy (kodairaSymbolRank κ) (kodairaSymbolRank κ') with hlt | heq | hlt
-  · exact (not_next_stage_of_translated_type hcusp hTwoCubicEq hPullbackData hT' hW
+  · exact (not_next_stage_of_translated_type hcusp hTateAux hPullbackData hT' hW
       (reductionStage.mono (reduction_stage_of_type hW') hlt)).elim
   · rcases κ with n | _ | _ | _ | (_ | n) | _ | _ | _ <;>
       rcases κ' with m | _ | _ | _ | (_ | m) | _ | _ | _ <;>
       simp only [kodairaSymbolRank] at heq <;> first | rfl | omega | skip
     · rw [type_i_index_eq_of_translation hT hW hW']
-    · rw [le_antisymm (not_lt.1 (type_i_star_index_not_lt hStarEq hT' hW' hW))
-        (not_lt.1 (type_i_star_index_not_lt hStarEq hT hW hW'))]
-  · exact (not_next_stage_of_translated_type hcusp hTwoCubicEq hPullbackData hT hW'
+    · rw [le_antisymm (not_lt.1 (type_i_star_index_not_lt hLocalAux20 hT' hW' hW))
+        (not_lt.1 (type_i_star_index_not_lt hLocalAux20 hT hW hW'))]
+  · exact (not_next_stage_of_translated_type hcusp hTateAux hPullbackData hT hW'
       (reductionStage.mono (reduction_stage_of_type hW) hlt)).elim
 
 end ArithmeticResults.ConductorCount2

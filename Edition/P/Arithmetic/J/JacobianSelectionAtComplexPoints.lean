@@ -43,10 +43,10 @@ theorem det_mul_eq_sum_prod_det_submatrix {n m R : Type} [Fintype n] [DecidableE
     (C : Matrix n m R) (D : Matrix m n R) :
     (C * D).det = ∑ s : n → m, (∏ i, C i (s i)) * (D.submatrix s id).det := by
   classical
-  have hAction4 : C * D = fun i => ∑ k, C i k • D k := by
+  have hMulEq : C * D = fun i => ∑ k, C i k • D k := by
     ext i j
     simp [Matrix.mul_apply, Finset.sum_apply]
-  calc (C * D).det = Matrix.detRowAlternating (fun i => ∑ k, C i k • D k) := by rw [← hAction4]; rfl
+  calc (C * D).det = Matrix.detRowAlternating (fun i => ∑ k, C i k • D k) := by rw [← hMulEq]; rfl
     _ = ∑ s : n → m, Matrix.detRowAlternating (fun i => C i (s i) • D (s i)) :=
         (Matrix.detRowAlternating : (n → R) [⋀^n]→ₗ[R] R).toMultilinearMap.map_sum _
     _ = _ := by
@@ -92,19 +92,19 @@ theorem exists_unit_multiplier_of_jacobian [DecidableEq σ] [Fintype κ] {T : Fi
     rw [Matrix.det_smul, Matrix.det_mul] at hDet22
     rw [AlgHom.map_det]
     intro h0
-    have hAtZero : (A.map (aeval x)).det = 0 := h0
-    rw [hAtZero, zero_mul] at hDet22
+    have hDetZero : (A.map (aeval x)).det = 0 := h0
+    rw [hDetZero, zero_mul] at hDet22
     exact mul_ne_zero (pow_ne_zero _ hhx) hs hDet22
-  have hProdLe : A *ᵥ e = fun t => h * f (s t) := by
+  have hMulVec : A *ᵥ e = fun t => h * f (s t) := by
     funext t
     simp only [Matrix.mulVec, dotProduct, hA, Matrix.of_apply]
     exact ha t
   have hmem : ∀ i, A.det * e i ∈ Ideal.span (Set.range (f ∘ s)) := by
     intro i
-    have hWitness : A.det * e i = (A.adjugate *ᵥ fun t => h * f (s t)) i := by
-      rw [← hProdLe, Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.smul_mulVec, Matrix.one_mulVec]
+    have hAdjEq : A.det * e i = (A.adjugate *ᵥ fun t => h * f (s t)) i := by
+      rw [← hMulVec, Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.smul_mulVec, Matrix.one_mulVec]
       rfl
-    rw [hWitness]
+    rw [hAdjEq]
     exact Ideal.sum_mem _ fun t _ =>
       Ideal.mul_mem_left _ _ (Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨t, rfl⟩))
   refine ⟨A.det * h, by rw [map_mul]; exact mul_ne_zero hδ hhx, fun j => ?_⟩
@@ -122,32 +122,32 @@ end HeightToPairBound
 
 open HeightToPairBound in
 theorem imported_charts_of_lift : ImportedChartsOfLift := by
-  intro G G' hGG' hExtend3 g σ κ _ _ _ f T x hcard hf hfx ⟨e, h, hc⟩
+  intro G G' hGG' hG g σ κ _ _ _ f T x hcard hf hfx ⟨e, h, hc⟩
   have hDet22 : (jacobianAt T e x).det ≠ 0 := by
     have hx := hc.2.2
     rw [map_mul, aeval_det_pderiv_eq_det_jacobian_at] at hx
     exact right_ne_zero_of_mul hx
   obtain ⟨s, hs⟩ := exists_selection_jacobian_ne_zero hfx hc.1 hDet22
-  obtain ⟨u, huSpec, hu⟩ := exists_unit_multiplier_of_jacobian hfx hc hs
+  obtain ⟨u, hu2, hu⟩ := exists_unit_multiplier_of_jacobian hfx hc hs
   have hT : card (↥T) ≤ g + 1 := by
     have := T.card_le_univ
     simp only [Fintype.card_coe]
     omega
-  obtain ⟨m, B, hBs, hAB, hB⟩ := hExtend3 (g + 1) σ κ Unit (↥T) (Matrix.of fun j _ => f j) (f ∘ s)
+  obtain ⟨m, B, hBs, hAB, hB⟩ := hG (g + 1) σ κ Unit (↥T) (Matrix.of fun j _ => f j) (f ∘ s)
     ⟨by simp only [Fintype.card_unit]; omega, fun j _ => (polynomial_bound_properties2 σ σ g (g + 1) (f j) (f j)).1 (Nat.le_succ g) (hf j)⟩ hT
     (fun t => (polynomial_bound_properties2 σ σ g (g + 1) (f (s t)) (f (s t))).1 (Nat.le_succ g) (hf (s t)))
   have hunit : IsUnit ((G (g + 1))! : ℂ) :=
     isUnit_iff_ne_zero.mpr (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _))
-  have hMapEq12 : ∀ P ∈ Ideal.span (Set.range (f ∘ s)), castPoly2 ℂ P ∈ castIdeal ℂ (f ∘ s) := by
+  have hSpanMem : ∀ P ∈ Ideal.span (Set.range (f ∘ s)), castPoly2 ℂ P ∈ castIdeal ℂ (f ∘ s) := by
     intro P hP
     have hP' := Ideal.mem_map_of_mem (castPoly2 ℂ) hP
     rwa [Ideal.map_span, ← Set.range_comp] at hP'
   obtain ⟨z, hz⟩ := hB ℂ hunit (fun _ => castPoly2 ℂ u) fun j => by
-    have hj := hMapEq12 _ (hu j)
+    have hj := hSpanMem _ (hu j)
     simpa [Matrix.mulVec, dotProduct] using hj
   have h1 := congrArg (fun v => eval x (v ())) hz
   simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, map_sum, map_mul, eval_map_int_eq_aeval2] at h1
-  obtain ⟨l, -, hl⟩ := Finset.exists_ne_zero_of_sum_ne_zero (h1 ▸ huSpec)
+  obtain ⟨l, -, hl⟩ := Finset.exists_ne_zero_of_sum_ne_zero (h1 ▸ hu2)
   have hl' : aeval x (B () l) ≠ 0 := left_ne_zero_of_mul hl
   refine ⟨s, B () l, (polynomial_bound_properties2 σ σ _ _ (B () l) (B () l)).1 ?_ (hBs.2 () l), fun i => Ideal.subset_span ⟨s i, rfl⟩, fun F hF => ?_, ?_⟩
   · exact hGG'.le (hGG'.1.growth_le_step (i := 1) (by simpa using hGG'.1.lowerTail g)) (by norm_num)

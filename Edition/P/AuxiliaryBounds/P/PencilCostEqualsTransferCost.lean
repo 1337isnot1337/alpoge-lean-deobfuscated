@@ -1,0 +1,91 @@
+/- Reading edition
+Defines the index window pairing an option-indexed family with Galois elements and, under
+decreasing profile and support hypotheses, identifies the pencil cost with the transfer
+cost at a chosen place.
+-/
+
+module
+public import P.AuxiliaryBounds.Q.QuantitativeTransferHypotheses
+public import P.AuxiliaryBounds.P.ProjectiveLinePencilsAndCosts
+import P.AuxiliaryBounds.L.LogMeasureSupportIdentities
+
+namespace AuxiliaryTheory.AuxiliaryBounds
+end AuxiliaryTheory.AuxiliaryBounds
+open AuxiliaryTheory.AuxiliaryBounds
+
+@[expose] public section
+
+noncomputable section
+open scoped NNReal NumberField
+namespace ZeroEstimates.Field.Quantitative2.TransferCost
+open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone LocalModels ZeroEstimates.Field ZeroEstimates.Field.Quantitative2
+
+variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
+
+open Classical in
+def windowIndexSet {σ₀ σ₁ : Type} [Fintype σ₀] [Fintype σ₁] (A₀ : Finset (σ₀ ⊕ σ₁)) (component2 : L ≃ₐ[ℚ] L) :
+    Finset (Option (σ₀ ⊕ σ₁) × (L ≃ₐ[ℚ] L)) :=
+  (A₀.image some) ×ˢ Finset.univ ∪ (Finset.univ.filter (· ≠ component2)).image fun τ'' => (none, τ'')
+
+open Classical in
+theorem pencilCost_eq_transferCost (hW : StandardWindowConventions) {p n : ℕ} [Fact p.Prime] {σ₀ σ₁ : Type} [Fintype σ₀] [Fintype σ₁]
+    (b : Option (σ₀ ⊕ σ₁) × (L ≃ₐ[ℚ] L) → ℕ → ℝ → ℝ≥0) (j : σ₁) (component2 : L ≃ₐ[ℚ] L)
+    (hb : ∀ α, IsDecreasingProfile n (b α)) (hs : ∀ α m μ, b α m μ ≠ 0 → 1 < μ ∧ μ < p)
+    (heq : ∀ τ', τ' ≠ component2 → b (none, τ') = b (some (.inr j), τ'))
+    (hle : ∀ m μ, b (some (.inr j), component2) m μ ≤ b (none, component2) m μ) (A₀ : Finset (σ₀ ⊕ σ₁)) {t : ℝ} (ht : 0 ≤ t) :
+    pencilCost p n b (none, component2) (some (.inr j), component2) (windowIndexSet A₀ component2) t.toNNReal = transferCost2 n b j component2 A₀ t := by
+  have hz : ∀ α m μ, μ ∉ Set.Ioo (1 : ℝ) p → b α m μ = 0 := fun α m μ hμ => by
+    by_contra h
+    exact hμ (hs α m μ h)
+  have hConeEq : ∀ α, Cone.mass2 p n (b α) = totalWeight5 n (b α) := by
+    intro α
+    unfold Cone.mass2 totalWeight5
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [ZeroEstimates.cut_eq_self_of_support hW (hs α m), AuxiliaryTheory.CoordinateModels.weightMass, ZeroEstimates.integral_logMeasure_eq2]
+    refine ZeroEstimates.setIntegral_Ico_inv_eq_Ioi_div fun μ hμ => ?_
+    simp [hz α m μ hμ]
+  have hDiffProp : ∀ m, AuxiliaryTheory.CoordinateModels.weightInner p (ZeroEstimates.cut2 p fun μ => b (none, component2) m μ - b (some (.inr j), component2) m μ)
+      (ZeroEstimates.cut2 p fun μ => min t.toNNReal μ.toNNReal) =
+      ∫ μ in Set.Ioi (0 : ℝ), ((b (none, component2) m μ : ℝ) - b (some (.inr j), component2) m μ) * min t μ / μ := by
+    intro m
+    rw [AuxiliaryTheory.CoordinateModels.weightInner, ZeroEstimates.integral_logMeasure_eq2, ZeroEstimates.setIntegral_Ico_inv_eq_Ioi_div]
+    · refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioi fun μ hμ0 => ?_
+      by_cases hμ : μ ∈ Set.Ioo (1 : ℝ) p
+      · simp only [ZeroEstimates.cut2, hW.1 p, Set.indicator_of_mem hμ]
+        rw [NNReal.coe_sub (hle m μ), NNReal.coe_min, Real.coe_toNNReal _ ht,
+          Real.coe_toNNReal _ (Set.mem_Ioi.1 hμ0).le]
+      · simp [hz _ m μ hμ, ZeroEstimates.cut2, hW.1 p, Set.indicator_of_notMem hμ]
+    · intro μ hμ
+      simp [ZeroEstimates.cut2, hW.1 p, Set.indicator_of_notMem hμ]
+  have hA : ∑ α ∈ windowIndexSet A₀ component2, Cone.mass2 p n (b α) =
+      ∑ γ ∈ A₀, ∑ τ' : L ≃ₐ[ℚ] L, totalWeight5 n (b (some γ, τ')) +
+        ∑ τ'' ∈ Finset.univ.filter (· ≠ component2), totalWeight5 n (b (some (.inr j), τ'')) := by
+    unfold windowIndexSet
+    rw [Finset.sum_union]
+    · rw [Finset.sum_product, Finset.sum_image, Finset.sum_image]
+      · congr 1
+        · exact Finset.sum_congr rfl fun γ _ => Finset.sum_congr rfl fun τ _ => hConeEq _
+        · refine Finset.sum_congr rfl fun τ hτ => ?_
+          rw [hConeEq, heq τ (Finset.mem_filter.1 hτ).2]
+      all_goals
+        intro x _ y _ h
+        simpa using h
+    · rw [Finset.disjoint_left]
+      intro a h1 h2
+      simp only [Finset.mem_product, Finset.mem_image] at h1 h2
+      obtain ⟨⟨γ, -, hγ⟩, -⟩ := h1
+      obtain ⟨τ'', -, h⟩ := h2
+      subst h
+      simp at hγ
+  have hsplit : ∑ τ' : L ≃ₐ[ℚ] L, totalWeight5 n (b (some (.inr j), τ')) =
+      totalWeight5 n (b (some (.inr j), component2)) +
+        ∑ τ'' ∈ Finset.univ.filter (· ≠ component2), totalWeight5 n (b (some (.inr j), τ'')) := by
+    rw [Fintype.sum_eq_add_sum_compl component2]
+    congr 1
+    exact Finset.sum_congr (by ext; simp) fun _ _ => rfl
+  unfold pencilCost transferCost2
+  rw [Real.coe_toNNReal _ ht, hA, hConeEq, hsplit]
+  simp only [hDiffProp]
+  ring
+
+end ZeroEstimates.Field.Quantitative2.TransferCost

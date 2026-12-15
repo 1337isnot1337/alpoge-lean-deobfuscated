@@ -20,13 +20,13 @@ open scoped MatrixGroups Classical
 private lemma sl2_reduction_mul_vec_ne_zero {p : ℕ} (g : SL(2, ℤ)) {b : Fin 2 → ZMod p} (hb : b ≠ 0) :
     (g.1.map ((↑) : ℤ → ZMod p)).mulVec b ≠ 0 := by
   intro h
-  have hDetAux4 : (g.1.map ((↑) : ℤ → ZMod p)).det = 1 := by
+  have hDetModP : (g.1.map ((↑) : ℤ → ZMod p)).det = 1 := by
     have h1 := (Int.castRingHom (ZMod p)).map_det g.1
     rw [g.2, map_one] at h1
     exact h1.symm
   apply hb
   have := congrArg (Matrix.mulVec (g.1.map ((↑) : ℤ → ZMod p)).adjugate) h
-  rwa [Matrix.mulVec_mulVec, Matrix.adjugate_mul, hDetAux4, one_smul, Matrix.one_mulVec,
+  rwa [Matrix.mulVec_mulVec, Matrix.adjugate_mul, hDetModP, one_smul, Matrix.one_mulVec,
     Matrix.mulVec_zero] at this
 
 private lemma valuation_nonneg_of_pow_eq_one {Ω : Type} [Field Ω] (ν : AddValuation Ω (WithTop ℝ))
@@ -119,7 +119,7 @@ private lemma has_power_series_j_of_level_one {p : ℕ} (hp : 0 < p) {c : ℕ �
     funext i
     simp [Nat.mul_div_cancel_left _ hp, pow_mul]
 
-private lemma fricke_series_sq_eq_j_sub_mul (hWAux4 : frickeRelations) {p : ℕ} [Fact p.Prime] {c : ℕ → ℤ}
+private lemma fricke_series_sq_eq_j_sub_mul (hFricke3 : frickeRelations) {p : ℕ} [Fact p.Prime] {c : ℕ → ℤ}
     (hc : HasShiftedQExpansion 1 1 modularJ fun i => (c i : ℂ)) (b : Fin 2 → ZMod p)
     {β₀ β₁ : ℕ → cyclotomicIntegers p}
     (h₀ : HasShiftedQExpansion p p (fun τ => frickeScale 0 p * frickeFunction 0 p b τ) fun i => β₀ i)
@@ -132,31 +132,31 @@ private lemma fricke_series_sq_eq_j_sub_mul (hWAux4 : frickeRelations) {p : ℕ}
       (PowerSeries.mk fun i => (β₀ i : ℂ)) := fun τ => by simpa using h₀.2 τ
   have q₁ : hasShiftedQExpansion p p (fun τ => frickeScale 1 p * frickeFunction 1 p b τ)
       (PowerSeries.mk fun i => (β₁ i : ℂ)) := fun τ => by simpa using h₁.2 τ
-  have hXPow : hasShiftedQExpansion p p (fun _ => 1) (PowerSeries.X ^ p) := by
+  have hSeries : hasShiftedQExpansion p p (fun _ => 1) (PowerSeries.X ^ p) := by
     intro τ
     convert hasSum_single (f := fun n => PowerSeries.coeff n (PowerSeries.X ^ p : PowerSeries ℂ) *
       Function.Periodic.qParam p (τ : ℂ) ^ n) p ?_ using 1
     · simp
     · intro n hn
       simp [PowerSeries.coeff_X_pow, hn]
-  have ratMatrixToRealHom := ((has_power_series_j_of_level_one hp hc).sub2 (hXPow.const_mul2 1728)).mul hp q₁
-  have hLowBound3 := q₀.mul hp q₀
-  have hFun : (fun τ => (frickeScale 0 p * frickeFunction 0 p b τ) *
+  have hMul := ((has_power_series_j_of_level_one hp hc).sub2 (hSeries.const_mul2 1728)).mul hp q₁
+  have hSquare := q₀.mul hp q₀
+  have hSqEq : (fun τ => (frickeScale 0 p * frickeFunction 0 p b τ) *
       (frickeScale 0 p * frickeFunction 0 p b τ)) =
       fun τ => (modularJ τ - 1728 * 1) * (frickeScale 1 p * frickeFunction 1 p b τ) := by
     funext τ
     have hm : (frickeScale 1 p : ℂ) = (frickeScale 0 p : ℂ) ^ 2 := by
       simp [frickeScale]
     rw [hm]
-    linear_combination (frickeScale 0 p : ℂ) ^ 2 * (hWAux4 p b τ).1
-  rw [hFun] at hLowBound3
-  have hSeriesSpec := hasShiftedQExpansion.unique2 hp hLowBound3 ratMatrixToRealHom
+    linear_combination (frickeScale 0 p : ℂ) ^ 2 * (hFricke3 p b τ).1
+  rw [hSqEq] at hSquare
+  have hSeriesEq3 := hasShiftedQExpansion.unique2 hp hSquare hMul
   apply PowerSeries.map_injective (cyclotomicIntegers p).subtype Subtype.val_injective
   have e : ∀ β : ℕ → cyclotomicIntegers p, (PowerSeries.mk β).map (cyclotomicIntegers p).subtype =
       PowerSeries.mk fun i => (β i : ℂ) := fun β => by
     ext i
     simp
-  rw [map_mul, map_mul, map_sub, map_mul, map_pow, PowerSeries.map_X, map_ofNat, e, e, e, hSeriesSpec,
+  rw [map_mul, map_mul, map_sub, map_mul, map_pow, PowerSeries.map_X, map_ofNat, e, e, e, hSeriesEq3,
     map_ofNat]
   congr 3
   funext r
@@ -177,28 +177,28 @@ private lemma valuation_bound_of_square_approx {Ω : Type} [Field Ω] (ν : AddV
   · rw [AddValuation.map_mul]
     exact le_add_of_nonneg_of_le hs h₁
 
-private lemma exists_nonzero_fricke_one_value (hScale : wpDifferenceUnits) (hIndexJ : latticeJEqJ) (p : ℕ)
+private lemma exists_nonzero_fricke_one_value (hWpUnits : wpDifferenceUnits) (hIndexJ : latticeJEqJ) (p : ℕ)
     [Fact p.Prime] {τ : ℍ} (hτ : modularJ τ ≠ 0) :
     ∃ a : Fin 2 → ZMod p, a ≠ 0 ∧ frickeFunction 1 p a τ ≠ 0 := by
   rw [← hIndexJ τ, latticeJ, div_ne_zero_iff] at hτ
   have hc : latticeC4 τ ≠ 0 := fun h => hτ.1 (by rw [h]; norm_num)
   have ha : (![1, 0] : Fin 2 → ZMod p) ≠ 0 := fun h => by simpa using congrFun h 0
   have hb : (![0, 1] : Fin 2 → ZMod p) ≠ 0 := fun h => by simpa using congrFun h 1
-  have hNonzero := (hScale p ![1, 0] ![0, 1] ha hb (fun h => by simpa using congrFun h 0)
+  have hScaleApp := (hWpUnits p ![1, 0] ![0, 1] ha hb (fun h => by simpa using congrFun h 0)
     (fun h => by simpa using congrFun h 0)).1 τ
   have key : ∀ a : Fin 2 → ZMod p, torsionWeierstrassP p a τ ≠ 0 → frickeFunction 1 p a τ ≠ 0 := fun a h =>
     div_ne_zero (mul_ne_zero (pow_ne_zero _ hc) (pow_ne_zero _ h)) hτ.2
   by_cases h : torsionWeierstrassP p ![1, 0] τ = 0
-  · exact ⟨_, hb, key _ fun h' => hNonzero (h.trans h'.symm)⟩
+  · exact ⟨_, hb, key _ fun h' => hScaleApp (h.trans h'.symm)⟩
   · exact ⟨_, ha, key _ h⟩
 
 variable {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L]
 
-theorem exists_uniform_fricke_approx_bound (hWBound : frickeIntegralExpansion) (hWAux4 : frickeRelations)
-    (hScale : wpDifferenceUnits) (hIndexJ : latticeJEqJ) {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) {p : ℕ}
+theorem exists_uniform_fricke_approx_bound (hFrickeExp : frickeIntegralExpansion) (hFricke3 : frickeRelations)
+    (hWpUnits : wpDifferenceUnits) (hIndexJ : latticeJEqJ) {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) {p : ℕ}
     [Fact p.Prime] (hp : 37 ≤ p) {ι : L →+* ℂ} {ζ : L} (P : CompatibleTorsionBasis F L W p ι ζ)
     {w : HeightOneSpectrum (𝓞 L)} {v : HeightOneSpectrum (𝓞 F)} (hwv : LiesAbovePrime2 w v)
-    (hvSix : projectiveVanishingOrder v (6 * p : F) = 0) (hWitness : 0 < -projectiveVanishingOrder v (jInv2 W))
+    (hOrdZero3 : projectiveVanishingOrder v (6 * p : F) = 0) (hWitness : 0 < -projectiveVanishingOrder v (jInv2 W))
     {Ω : Type} [Field Ω] [Algebra L Ω] (ν : AddValuation Ω (WithTop ℝ))
     (hν : ∀ y : L, y ≠ 0 → ν (algebraMap L Ω y) = ((projectiveVanishingOrder w y : ℝ) : WithTop ℝ))
     (κ : cyclotomicIntegers p →+* L) {c : ℕ → ℤ} (hc : HasShiftedQExpansion 1 1 modularJ fun i => (c i : ℂ))
@@ -210,33 +210,33 @@ theorem exists_uniform_fricke_approx_bound (hWBound : frickeIntegralExpansion) (
         ν (algebraMap L Ω (algebraMap F L (jInv2 W)) * x ^ p -
           ∑ i ∈ Finset.range (D + 1), (c i : Ω) * x ^ (p * i)) := by
   have hp0 : 0 < p := (Fact.out : p.Prime).pos
-  have hTauIdent : modularJ P.τ = ι (algebraMap F L (jInv2 W)) := by
-    obtain ⟨Λ₀, hLambdaLe, hτ, -⟩ := P.lattice
-    have hDeltaAux : (W.map (ι.comp (algebraMap F L))).Δ ≠ 0 := by
+  have hJTau : modularJ P.τ = ι (algebraMap F L (jInv2 W)) := by
+    obtain ⟨Λ₀, hLattice, hτ, -⟩ := P.lattice
+    have hDeltaNe : (W.map (ι.comp (algebraMap F L))).Δ ≠ 0 := by
       rw [WeierstrassCurve.map_Δ]
       exact (map_ne_zero _).2 hΔ
-    rw [jFunction_eq_jInvariant_of_ratio hIndexJ _ hDeltaAux Λ₀ hLambdaLe P.τ hτ]
+    rw [jFunction_eq_jInvariant_of_ratio hIndexJ _ hDeltaNe Λ₀ hLattice P.τ hτ]
     simp [jInv2, WeierstrassCurve.map_c₄, WeierstrassCurve.map_Δ]
   have hj0 : jInv2 W ≠ 0 := by
     intro h
     have h1 := hWitness
     simp [h, projectiveVanishingOrder] at h1
-  obtain ⟨a, ha, extended_coordinate_height_bounds⟩ := exists_nonzero_fricke_one_value hScale hIndexJ p (τ := P.τ)
-    (by rw [hTauIdent]; exact (map_ne_zero _).2 ((map_ne_zero _).2 hj0))
+  obtain ⟨a, ha, hA⟩ := exists_nonzero_fricke_one_value hWpUnits hIndexJ p (τ := P.τ)
+    (by rw [hJTau]; exact (map_ne_zero _).2 ((map_ne_zero _).2 hj0))
   set V₀ : L := (frickeScale 0 p : L) * algebraicFrickeValue2 P.e 0 a with hVAux3
   set V₁ : L := (frickeScale 1 p : L) * algebraicFrickeValue2 P.e 1 a with hV₁
-  have hVOneNeZero : V₁ ≠ 0 := by
-    refine mul_ne_zero (by simp [frickeScale, hp0.ne']) fun h => extended_coordinate_height_bounds ?_
+  have hVNe : V₁ ≠ 0 := by
+    refine mul_ne_zero (by simp [frickeScale, hp0.ne']) fun h => hA ?_
     rw [← map_algebraic_fricke_value hΔ P 1 ha, h, map_zero]
   have hrel : V₀ * V₀ = (algebraMap F L (jInv2 W) - 1728) * V₁ := by
     apply ι.injective
     have hm : (frickeScale 1 p : ℂ) = (frickeScale 0 p : ℂ) ^ 2 := by
       simp [frickeScale]
     simp only [hVAux3, hV₁, map_mul, map_sub, map_natCast, map_ofNat, map_algebraic_fricke_value hΔ P _ ha,
-      ← hTauIdent, hm]
-    linear_combination (frickeScale 0 p : ℂ) ^ 2 * (hWAux4 p a P.τ).1
+      ← hJTau, hm]
+    linear_combination (frickeScale 0 p : ℂ) ^ 2 * (hFricke3 p a P.τ).1
   set ℓ : ℝ := (relativeRamificationIndex (F := F) w : ℝ) * (-projectiveVanishingOrder v (jInv2 W) : ℤ) / p with hℓ
-  have hEllNonneg : 0 < ℓ := by
+  have hEllPos : 0 < ℓ := by
     have h1 : (0 : ℝ) < ((-projectiveVanishingOrder v (jInv2 W) : ℤ) : ℝ) := by exact_mod_cast hWitness
     have h2 : (0 : ℝ) < (relativeRamificationIndex (F := F) w : ℝ) := by
       exact_mod_cast Ideal.ramificationIdx_pos _ _
@@ -245,40 +245,40 @@ theorem exists_uniform_fricke_approx_bound (hWBound : frickeIntegralExpansion) (
   set Λ' : ℝ := max 0 (Λ + (projectiveVanishingOrder w V₁ + p * ℓ)) with hLambdaBound
   refine ⟨Λ', fun x g hx hm => ?_⟩
   have hb := sl2_reduction_mul_vec_ne_zero g ha
-  obtain ⟨β₀, hβ₀, hEZero⟩ := hWBound 0 p _ hb
-  obtain ⟨β₁, hβ₁, hWithin⟩ := hWBound 1 p _ hb
+  obtain ⟨β₀, hβ₀, hWithinZero⟩ := hFrickeExp 0 p _ hb
+  obtain ⟨β₁, hβ₁, hWithinOne⟩ := hFrickeExp 1 p _ hb
   lift β₀ to ℕ → cyclotomicIntegers p using hβ₀
   lift β₁ to ℕ → cyclotomicIntegers p using hβ₁
-  have hSeriesSpec := fricke_series_sq_eq_j_sub_mul hWAux4 hc _ hEZero hWithin
-  obtain ⟨D₀, hDAux⟩ := hm 0 a β₀ ha hEZero
-  obtain ⟨D₁, hDBound⟩ := hm 1 a β₁ ha hWithin
+  have hSeriesEq3 := fricke_series_sq_eq_j_sub_mul hFricke3 hc _ hWithinZero hWithinOne
+  obtain ⟨D₀, hDenomZero⟩ := hm 0 a β₀ ha hWithinZero
+  obtain ⟨D₁, hDenomOne⟩ := hm 1 a β₁ ha hWithinOne
   refine ⟨max (max D₀ D₁) ⌈Λ' / ℓ⌉₊, fun D hD => ?_⟩
-  have h₀ := hDAux D (by omega)
-  have h₁ := hDBound D (by omega)
+  have h₀ := hDenomZero D (by omega)
+  have h₁ := hDenomOne D (by omega)
   have htail : Λ' ≤ ((D + 1 : ℕ) : ℝ) * ℓ := by
     have h1 : Λ' / ℓ ≤ (D : ℝ) :=
       le_trans (Nat.le_ceil _) (by exact_mod_cast le_trans (le_max_right _ _) hD)
-    rw [div_le_iff₀ hEllNonneg] at h1
+    rw [div_le_iff₀ hEllPos] at h1
     push_cast
     nlinarith
   set κ' : cyclotomicIntegers p →+* Ω := (algebraMap L Ω).comp κ with hκ'
   have hκν := valuation_cyclotomic_nonneg ν κ'
   have hx0 : 0 ≤ ν x := by
     rw [hx]
-    exact_mod_cast hEllNonneg.le
-  have hTruncEq : ∀ β : ℕ → cyclotomicIntegers p,
+    exact_mod_cast hEllPos.le
+  have hSumEq : ∀ β : ℕ → cyclotomicIntegers p,
       ∑ i ∈ Finset.range (D + 1), algebraMap L Ω (κ (β i)) * x ^ i =
         (PowerSeries.trunc (D + 1) (PowerSeries.mk β)).eval₂ κ' x := fun β => by
     rw [PowerSeries.eval₂_trunc_eq_sum_range]
     simp [hκ']
-  rw [hTruncEq] at h₀ h₁
+  rw [hSumEq] at h₀ h₁
   set B : Polynomial (cyclotomicIntegers p) :=
     ∑ i ∈ Finset.range (D + 1), Polynomial.monomial (p * i) (c i : cyclotomicIntegers p) -
       1728 * Polynomial.X ^ p with hB
-  have hBEstimate : B.eval₂ κ' x =
+  have hEval : B.eval₂ κ' x =
       ∑ i ∈ Finset.range (D + 1), (c i : Ω) * x ^ (p * i) - 1728 * x ^ p := by
     simp [hB, Polynomial.eval₂_finsetSum, Polynomial.eval₂_monomial]
-  obtain ⟨Q, hQ⟩ := x_pow_dvd_truncated_relation hSeriesSpec (n := D + 1)
+  obtain ⟨Q, hQ⟩ := x_pow_dvd_truncated_relation hSeriesEq3 (n := D + 1)
     (a₀ := PowerSeries.trunc (D + 1) (PowerSeries.mk β₀))
     (a₁ := PowerSeries.trunc (D + 1) (PowerSeries.mk β₁)) (b := B)
     (fun d hd => by rw [PowerSeries.coeff_trunc, ite_eq_left hd])
@@ -299,7 +299,7 @@ theorem exists_uniform_fricke_approx_bound (hWBound : frickeIntegralExpansion) (
   have hQx := congrArg (Polynomial.eval₂ κ' x) hQ
   rw [Polynomial.eval₂_sub, Polynomial.eval₂_mul, Polynomial.eval₂_mul, Polynomial.eval₂_mul,
     Polynomial.eval₂_X_pow] at hQx
-  have hMainBound := valuation_bound_of_square_approx ν
+  have hNonarch := valuation_bound_of_square_approx ν
     (J := (algebraMap L Ω (algebraMap F L (jInv2 W)) - 1728) * x ^ p) (s := B.eval₂ κ' x)
     (WithTop.coe_nonneg.2 (le_max_left _ _)) (by
       have h := congrArg (algebraMap L Ω) hrel
@@ -312,12 +312,12 @@ theorem exists_uniform_fricke_approx_bound (hWBound : frickeIntegralExpansion) (
   have e : (algebraMap L Ω (algebraMap F L (jInv2 W)) - 1728) * x ^ p - B.eval₂ κ' x =
       algebraMap L Ω (algebraMap F L (jInv2 W)) * x ^ p -
         ∑ i ∈ Finset.range (D + 1), (c i : Ω) * x ^ (p * i) := by
-    rw [hBEstimate]
+    rw [hEval]
     ring
-  rw [e, AddValuation.map_mul, AddValuation.map_mul, AddValuation.map_pow, hν _ hVOneNeZero, hx,
-    ← WithTop.coe_nsmul, nsmul_eq_mul, ← WithTop.coe_add] at hMainBound
+  rw [e, AddValuation.map_mul, AddValuation.map_mul, AddValuation.map_pow, hν _ hVNe, hx,
+    ← WithTop.coe_nsmul, nsmul_eq_mul, ← WithTop.coe_add] at hNonarch
   refine (WithTop.add_le_add_iff_right (WithTop.coe_ne_top
-    (a := (projectiveVanishingOrder w V₁ : ℝ) + p * ℓ))).1 (le_trans ?_ hMainBound)
+    (a := (projectiveVanishingOrder w V₁ : ℝ) + p * ℓ))).1 (le_trans ?_ hNonarch)
   rw [← WithTop.coe_add]
   exact WithTop.coe_le_coe.2 (le_max_right _ _)
 

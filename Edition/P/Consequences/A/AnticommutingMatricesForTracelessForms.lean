@@ -43,17 +43,17 @@ private lemma one_apply_one_zero : (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) 1 0 = 0
 
 theorem IsAnisotropicTraceless.one_add_nondegenerate (hIndexJ : IsAnisotropicTraceless J) (hp : p ≠ 2) :
     (1 + J).det ≠ 0 ∧ (1 + J).trace ≠ 0 ∧ ¬ IsScalarMatrix (1 + J) := by
-  have hEleven := entry_one_one_eq_neg hIndexJ
+  have hEntryNeg := entry_one_one_eq_neg hIndexJ
   refine ⟨?_, ?_, ?_⟩
   · have e : (1 + J).det = 1 ^ 2 + J.det := by
       rw [Matrix.det_fin_two, Matrix.det_fin_two]
-      simp only [Matrix.add_apply, Matrix.one_apply_eq, one_apply_zero_one, one_apply_one_zero, hEleven]
+      simp only [Matrix.add_apply, Matrix.one_apply_eq, one_apply_zero_one, one_apply_one_zero, hEntryNeg]
       ring
     rw [e]
     exact hIndexJ.2 1
   · have e : (1 + J).trace = 2 := by
       rw [Matrix.trace_fin_two]
-      simp only [Matrix.add_apply, Matrix.one_apply_eq, hEleven]
+      simp only [Matrix.add_apply, Matrix.one_apply_eq, hEntryNeg]
       ring
     rw [e]
     exact two_ne_zero_of_ne_two hp
@@ -65,24 +65,24 @@ theorem IsAnisotropicTraceless.one_add_nondegenerate (hIndexJ : IsAnisotropicTra
 
 theorem IsAnisotropicTraceless.trace_adjugate_one_add_zero (hIndexJ : IsAnisotropicTraceless J) {α : Matrix (Fin 2) (Fin 2) (ZMod p)}
     (h : α * J = -(J * α)) : (α.adjugate * (1 + J)).trace = 0 := by
-  have hEleven := entry_one_one_eq_neg hIndexJ
-  have hTopLeft := congrFun (congrFun h 0) 0
+  have hEntryNeg := entry_one_one_eq_neg hIndexJ
+  have hEntry00 := congrFun (congrFun h 0) 0
   have hEntry01 := congrFun (congrFun h 0) 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.neg_apply, hEleven] at hTopLeft hEntry01
-  have hStepError : α 0 0 + α 1 1 = 0 := by
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.neg_apply, hEntryNeg] at hEntry00 hEntry01
+  have hTraceZero : α 0 0 + α 1 1 = 0 := by
     have e : J 0 1 * (α 0 0 + α 1 1) = 0 := by linear_combination hEntry01
     exact (mul_eq_zero.1 e).resolve_left (left_ne_zero_of_mul (offdiag_product_ne_zero hIndexJ))
   rw [Matrix.trace_fin_two, Matrix.adjugate_fin_two]
   simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.add_apply, Matrix.one_apply_eq,
-    one_apply_zero_one, one_apply_one_zero, hEleven, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+    one_apply_zero_one, one_apply_one_zero, hEntryNeg, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one]
-  linear_combination (1 + J 0 0) * hStepError - hTopLeft
+  linear_combination (1 + J 0 0) * hTraceZero - hEntry00
 
 private lemma exists_anticommuting_of_param (hIndexJ : IsAnisotropicTraceless J) (h2 : (2 : ZMod p) ≠ 0) (t : ZMod p)
     (ht : t ≠ 0) (h1 : 1 + t ^ 2 * (J 0 1 * J 1 0) ≠ 0) :
     ∃ K : Matrix (Fin 2) (Fin 2) (ZMod p), K.det ≠ 0 ∧ K * J = -(J * K) ∧ (1 + K).det ≠ 0 ∧ (1 + K).trace ≠ 0 ∧
       ¬ IsScalarMatrix (1 + K) ∧ ∀ y : ZMod p, ((y • J).adjugate * (1 + K)).trace = 0 := by
-  have hEleven := entry_one_one_eq_neg hIndexJ
+  have hEntryNeg := entry_one_one_eq_neg hIndexJ
   have hbc := offdiag_product_ne_zero hIndexJ
   refine ⟨!![0, t * J 0 1; -(t * J 1 0), 0], ?_, ?_, ?_, ?_, ?_, ?_⟩
   · have e : (!![0, t * J 0 1; -(t * J 1 0), 0] : Matrix (Fin 2) (Fin 2) (ZMod p)).det =
@@ -92,7 +92,7 @@ private lemma exists_anticommuting_of_param (hIndexJ : IsAnisotropicTraceless J)
     rw [e]
     exact mul_ne_zero (pow_ne_zero 2 ht) hbc
   · ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hEleven] <;> ring
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hEntryNeg] <;> ring
   · have e : (1 + !![0, t * J 0 1; -(t * J 1 0), 0] : Matrix (Fin 2) (Fin 2) (ZMod p)).det =
         1 + t ^ 2 * (J 0 1 * J 1 0) := by
       rw [Matrix.det_fin_two]
@@ -116,7 +116,7 @@ private lemma exists_anticommuting_of_param (hIndexJ : IsAnisotropicTraceless J)
     exact mul_ne_zero ht (left_ne_zero_of_mul hbc) e
   · intro y
     rw [Matrix.trace_fin_two, Matrix.adjugate_fin_two]
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply, hEleven]
+    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply, hEntryNeg]
     ring
 
 theorem IsAnisotropicTraceless.exists_anticommuting_witness (hIndexJ : IsAnisotropicTraceless J) (hp : 5 ≤ p) :

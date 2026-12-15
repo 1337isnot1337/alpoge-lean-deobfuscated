@@ -29,7 +29,7 @@ theorem exists_generator_mod_ker_sq {k L A B : Type} [Field k] [PerfectField k] 
   rw [pow_one] at hy hle
   refine ⟨ι y, hy, ?_⟩
   set J := Ideal.span {ι y} ⊔ RingHom.ker χ ^ 2
-  have hIndexJ : ∀ a ∈ RingHom.ker φ, ι a ∈ J := fun a ha => by
+  have hKerMem : ∀ a ∈ RingHom.ker φ, ι a ∈ J := fun a ha => by
     have : Ideal.map ι (RingHom.ker φ) ≤ J := by
       have h : Ideal.map ι (RingHom.ker φ) ≤ RingHom.ker χ := Ideal.map_le_iff_le_comap.2 fun _ h => h
       rw [← hle, Ideal.map_sup, Ideal.map_pow, Ideal.map_span, Set.image_singleton]
@@ -64,7 +64,7 @@ theorem exists_generator_mod_ker_sq {k L A B : Type} [Field k] [PerfectField k] 
       obtain ⟨R, hR⟩ : X - C (χ (ι z)) ∣ P.map ρ := dvd_iff_isRoot.2 (by rw [IsRoot, ← hc, he]; exact hz)
       have h0 : R.eval (χ (ι z)) ≠ 0 := fun e => not_isUnit_X_sub_C _
         (hs.squarefree _ (hR ▸ mul_dvd_mul_left _ (dvd_iff_isRoot.2 e)))
-      have h1 := hIndexJ _ hz
+      have h1 := hKerMem _ hz
       rw [← he, hR, map_mul, map_sub, aeval_X, aeval_C] at h1
       have h3 := J.mul_mem_left (algebraMap L B (R.eval (χ (ι z)))⁻¹) (J.sub_mem h1 (h2 (ι z) (aeval (ι z) R)))
       rwa [hc, ← mul_sub, sub_sub_cancel, mul_left_comm, ← map_mul, inv_mul_cancel₀ h0, map_one, mul_one] at h3

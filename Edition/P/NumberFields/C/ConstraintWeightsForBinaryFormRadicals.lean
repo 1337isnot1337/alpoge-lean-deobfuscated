@@ -19,7 +19,7 @@ import P.NumberFields.E.ExplicitAbcParametersAndBoundPredicates
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.ExplicitAbc
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm CoordDual
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.Poly3 CoordDual
 
 private def abcCoordinateWeight (q r : ℕ) (h o A J c : ℝ) (x : witnessIndex r) : ℝ :=
   if x = .inl 0 ∨ x = .inl 1 then (h + o) / J
@@ -74,19 +74,19 @@ private theorem constraint_weight_bounds {r q K : ℕ} (hr : 1 ≤ r) {h o A J :
       mul_le_mul_of_nonneg_left (by linarith) (by positivity)
     nlinarith
 
-theorem binary_form_bound_of_witt_vanishing {e₀ : ℕ} (he : 1 ≤ e₀) (hRefinement : WitnessSystemExistence) (B : ℕ → ℕ) (s : ℕ)
-    (nf kf : ℕ → ℕ) (q n : ℕ) (hq : 3 ≤ q)
-    (hSmooth : auxiliaryPolynomialFamilyExists q s nf kf) (hB : projectiveBoundHolds (fun F _ _ ι κ _ _ => nonzeroWittVanishing F ι κ) e₀
-        (nf (auxiliaryLength s q n) + 1)
-      (max (exponentR2 q n ^ 2 + 11) (nf (auxiliaryLength s q n) + 1)) B) :
-    binaryFormRadicalBound q (1 / (n + 1)) e₀ (radicalBoundParameter B s nf kf q n) := by
+theorem binary_form_bound_of_witt_vanishing {e₀ : ℕ} (he : 1 ≤ e₀) (hWitnessSystem : WitnessSystemExistence) (B : ℕ → ℕ) (s : ℕ)
+    (kb2 kf : ℕ → ℕ) (q n : ℕ) (hq : 3 ≤ q)
+    (hAuxFamily : auxiliaryPolynomialFamilyExists q s kb2 kf) (hB : projectiveBoundHolds (fun F _ _ ι κ _ _ => nonzeroWittVanishing F ι κ) e₀
+        (kb2 (auxiliaryLength s q n) + 1)
+      (max (exponentR2 q n ^ 2 + 11) (kb2 (auxiliaryLength s q n) + 1)) B) :
+    binaryFormRadicalBound q (1 / (n + 1)) e₀ (radicalBoundParameter B s kb2 kf q n) := by
   intro F _ _ G H hG hsq hH hHG a b hb hy hab
   by_contra hcon
   unfold radicalBoundParameter radicalInstanceSize at hab
   obtain ⟨hgk, -, hKFive, hkBound, hAuxBound, hHomogMonic, hR, hLogBound, hkNotMem⟩ :=
-    instance_size_bounds s (nf (auxiliaryLength s q n)) (kf (auxiliaryLength s q n)) 1 q n le_rfl hq
+    instance_size_bounds s (kb2 (auxiliaryLength s q n)) (kf (auxiliaryLength s q n)) 1 q n le_rfl hq
   set l := auxiliaryLength s q n
-  set m := nf l
+  set m := kb2 l
   set κ := kf l
   set r := exponentR2 q n
   set k := requiredInstanceSize s m κ 1 q n
@@ -131,16 +131,16 @@ theorem binary_form_bound_of_witt_vanishing {e₀ : ℕ} (he : 1 ≤ e₀) (hRef
     linarith
   have hONonneg : 0 ≤ o := by linarith
   have hOLeH : o ≤ hgt := (le_mul_of_one_le_left hONonneg (by linarith)).trans hXAux
-  have hUpperBound25 : (3 * (initialNumeratorDegree q s l m : ℝ) + 8) * o ≤ hgt :=
+  have hScaledOLeHeight : (3 * (initialNumeratorDegree q s l m : ℝ) + 8) * o ≤ hgt :=
       (mul_le_mul_of_nonneg_right (by linarith) hONonneg).trans hXAux
   have hQOLe : (Q : ℝ) * o ≤ hgt := (mul_le_mul_of_nonneg_right (by linarith) hONonneg).trans hXAux
   have hHgtPos : 0 < hgt := by linarith
-  obtain ⟨j, A, z, s₀, n₀, M, fd⟩ := hRefinement F q r (numeratorPower q m) G H a b hR hG hH hHG hb hy hOLeH
+  obtain ⟨j, A, z, s₀, n₀, M, fd⟩ := hWitnessSystem F q r (numeratorPower q m) G H a b hR hG hH hHG hb hy hOLeH
   set G' := shearPolynomial j G
   replace fd : FactorizationDataConditions q r (numeratorPower q m) G' hgt N A o z s₀ n₀ M := fd
   have hGHomog : G'.IsHomogeneous q := (shear_identities (𝓞 F) (j : 𝓞 F) G).1 q hG
-  obtain ⟨Target2, u₀, w₀, hIsUnit2, hBezout, hBezoutAux2⟩ :=
-      exists_bounded_shear_bezout F q j G o (by omega) hG hsq fd.lead hONonneg fd.hLift4.2.2.2
+  obtain ⟨target, u₀, w₀, hIsUnit, hBezout, hBezoutAux⟩ :=
+      exists_bounded_shear_bezout F q j G o (by omega) hG hsq fd.lead hONonneg fd.logBounds.2.2.2
   set J := heightScale2 1 q m hgt with hIndexJ
   have hJDef : J = 10 * (2 * (numeratorPower q m : ℝ) + 9 * q) * hgt := by
     rw [hIndexJ, heightScale2]
@@ -158,16 +158,16 @@ theorem binary_form_bound_of_witt_vanishing {e₀ : ℕ} (he : 1 ≤ e₀) (hRef
   have hwt := constraint_weight_bounds (K := numeratorPower q m) (ℓ := fun x => logHouse (z x))
       (by omega : 1 ≤ r) hONonneg hOLeH
     fd.range.1 fd.range.2 hJNonneg hJGe fd.point.1 fd.point.2.1 fd.unit.1 fd.unit.2 fd.all
-  have hTauLe : τ ∘ embedSquarefreeConstraint r = normalizedConstraintWeight q r hgt o A J (fun _ => c) :=
+  have hTauComp : τ ∘ embedSquarefreeConstraint r = normalizedConstraintWeight q r hgt o A J (fun _ => c) :=
       weight_comp_eq_normalized_weight q r hgt o A J c
   set γ := stageWeightBound 1 q r s l m κ (τ ∘ embedSquarefreeConstraint r)
   have hN' : N ≤ ((q : ℝ) - 2 - 1 / (n + 1)) * hgt := (not_le.1 hcon).le
   obtain ⟨hGBase, g1⟩ := initial_stage_weight_bound 1 q n s m κ hgt o A N (fun _ => c) le_rfl hq hHgtPos hONonneg
-    (by rw [Nat.cast_one, mul_one]; exact hUpperBound25) fd.range.1 fd.range.2 hN'
+    (by rw [Nat.cast_one, mul_one]; exact hScaledOLeHeight) fd.range.1 fd.range.2 hN'
   obtain ⟨g2, hGStep⟩ := positive_stage_weight_bound 1 q n s m κ hgt o A (fun _ => c) le_rfl hq hHgtPos hONonneg
     (by rw [Nat.cast_one, mul_one]; exact (mul_le_mul_of_nonneg_right (by linarith) hONonneg).trans hXAux)
     fd.range.1 fd.range.2 1 le_rfl le_rfl
-  rw [← hTauLe] at hGBase g1 g2 hGStep
+  rw [← hTauComp] at hGBase g1 g2 hGStep
   have hcard : r ^ 2 + 11 ≤ k := by
     have h4 : 2 * 2 ≤ r ^ 2 := by rw [sq]; exact Nat.mul_le_mul hR hR
     have e : r ^ 4 = r ^ 2 * r ^ 2 := by ring
@@ -184,8 +184,8 @@ theorem binary_form_bound_of_witt_vanishing {e₀ : ℕ} (he : 1 ≤ e₀) (hRef
   have hFamilyProp : ∀ i, hasDegreeAndHeightBound k Q J (auxiliaryPolynomialSystem r (numeratorPower q m) G' s₀ n₀ M i) ∧
       eval z (auxiliaryPolynomialSystem r (numeratorPower q m) G' s₀ n₀ M i) = 0 := fun i => by
     obtain ⟨d1, d2⟩ := graph_witt_family_bounds F q r
-        (numeratorPower q m) G' s₀ n₀ M o hR hGHomog hONonneg fd.hLift4.2.2.2 fd.hLift4.1 fd.hLift4.2.1
-      fd.hLift4.2.2.1 i
+        (numeratorPower q m) G' s₀ n₀ M o hR hGHomog hONonneg fd.logBounds.2.2.2 fd.logBounds.1 fd.logBounds.2.1
+      fd.logBounds.2.2.1 i
     refine ⟨⟨d1.trans hHomogMonic, fun e => ?_⟩, fd.rel i⟩
     have := mul_le_mul_of_nonneg_left (d2 e) hQNonneg
     linarith
@@ -195,7 +195,7 @@ theorem binary_form_bound_of_witt_vanishing {e₀ : ℕ} (he : 1 ≤ e₀) (hRef
     interval_cases i
     · have hg : ((1 : ℕ) : ℝ) * ((numeratorPower q m : ℝ) * (hgt - o) + (1 - 2 / (r : ℝ)) * A - N - o) ≤
           logNorm2 (z (stageVariable r 0)) := by
-        have hAux5 : (numeratorPower q m : ℝ) * (hgt - o) + ((1 - 2 / (r : ℝ)) * A - N - o) ≤
+        have hHeightExprLe : (numeratorPower q m : ℝ) * (hgt - o) + ((1 - 2 / (r : ℝ)) * A - N - o) ≤
             logNorm2 (z (.inl 7)) :=
           fd.auxiliary_structure_of_components
         show _ ≤ logNorm2 (z (.inl 7))
@@ -210,22 +210,22 @@ theorem binary_form_bound_of_witt_vanishing {e₀ : ℕ} (he : 1 ≤ e₀) (hRef
       exact ⟨hgk 1 le_rfl, fd.ne.2.2.2.1, g2,
         hGStep.trans (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hg hJNonneg.le)
             (Nat.cast_nonneg _))⟩
-  have hProdNeZero : s₀ * n₀ * M * z (.inl 0) * eval ![0, 1] G' * Target2 ≠ 0 := by
+  have hProdNeZero : s₀ * n₀ * M * z (.inl 0) * eval ![0, 1] G' * target ≠ 0 := by
     obtain ⟨e1, e2, hExpEqPow2, hPenaltyBound, -⟩ := fd.ne
     exact mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero e1 e2) hExpEqPow2) hPenaltyBound)
-        fd.lead) hIsUnit2
-  have hProdLogLe : logNorm2 (s₀ * n₀ * M * z (.inl 0) * eval ![0, 1] G' * Target2) ≤ k * J := by
-    have e0 := (log_house_product_and_norm_bounds F (s₀ * n₀ * M * z (.inl 0) * eval ![0, 1] G' * Target2) 1).2
-    have e1 := (log_house_product_and_norm_bounds F (s₀ * n₀ * M * z (.inl 0) * eval ![0, 1] G') Target2).1
+        fd.lead) hIsUnit
+  have hProdLogLe : logNorm2 (s₀ * n₀ * M * z (.inl 0) * eval ![0, 1] G' * target) ≤ k * J := by
+    have e0 := (log_house_product_and_norm_bounds F (s₀ * n₀ * M * z (.inl 0) * eval ![0, 1] G' * target) 1).2
+    have e1 := (log_house_product_and_norm_bounds F (s₀ * n₀ * M * z (.inl 0) * eval ![0, 1] G') target).1
     have e2 := (log_house_product_and_norm_bounds F (s₀ * n₀ * M * z (.inl 0)) (eval ![0, 1] G')).1
     have hExpEqPow2 := (log_house_product_and_norm_bounds F (s₀ * n₀ * M) (z (.inl 0))).1
     have hPenaltyBound := (log_house_product_and_norm_bounds F (s₀ * n₀) M).1
     have hSecSpec := (log_house_product_and_norm_bounds F s₀ n₀).1
-    have hs0 : logHouse s₀ ≤ o := (le_mul_of_one_le_left (logHouse_nonneg2 _) hr1).trans fd.hLift4.1
-    have hPair2 : logHouse (eval ![0, 1] G') ≤ o := by
+    have hs0 : logHouse s₀ ≤ o := (le_mul_of_one_le_left (logHouse_nonneg2 _) hr1).trans fd.logBounds.1
+    have hLogHouseEvalLe : logHouse (eval ![0, 1] G') ≤ o := by
       rw [show eval ![0, 1] G' = G'.coeff
           (Finsupp.single 1 q) from ShearAlgebra.eval_zero_one_eq_top_coeff hGHomog]
-      exact fd.hLift4.2.2.2 _
+      exact fd.logBounds.2.2.2 _
     have hNinetyQLe : (90 : ℝ) * q ≤ k := by
       have : 90 * q ≤ k := by omega
       exact_mod_cast this
@@ -237,13 +237,13 @@ theorem binary_form_bound_of_witt_vanishing {e₀ : ℕ} (he : 1 ≤ e₀) (hRef
     have hNineHgtLe : 9 * hgt ≤ (q : ℝ) ^ 2 * hgt := mul_le_mul_of_nonneg_right hNineLeSq hHgtPos.le
     have hOPlusOneLe : 8 * (q : ℝ) ^ 2 * (o + 1) ≤ 8 * (q : ℝ) ^ 2 * (2 * hgt) :=
       mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-    linarith [fd.hLift4.2.1, fd.hLift4.2.2.1, fd.point.1]
+    linarith [fd.logBounds.2.1, fd.logBounds.2.2.1, fd.point.1]
   obtain ⟨p, hp, σ, hHomog, hkp, hHomogSpec2⟩ := hC z (auxiliaryPolynomialSystem r (numeratorPower q m) G' s₀ n₀ M) (stageVariable r)
     (stageOrder q s l m κ) τ γ _ hWeightLog hFamilyProp hSmallIdx hProdNeZero hProdLogLe
   simp only [map_mul, IsUnit.mul_iff] at hHomog
   obtain ⟨⟨⟨⟨⟨us, un⟩, hProdNonneg⟩, ua⟩, hDegEq⟩, hHomogSpec⟩ := hHomog
-  obtain ⟨θ, hθ, hThetaSpec⟩ := exists_witt_factorization F p σ q G' Target2 u₀ w₀ (by omega) hGHomog hBezout hDegEq hHomogSpec
-  obtain ⟨E, hE⟩ := MonicPolynomialData.second_stage_membership2 q s l m κ r k (hSmooth l) (by omega) hR hLogBound le_rfl p hkp
+  obtain ⟨θ, hθ, hThetaSpec⟩ := exists_witt_factorization F p σ q G' target u₀ w₀ (by omega) hGHomog hBezout hDegEq hHomogSpec
+  obtain ⟨E, hE⟩ := MonicPolynomialData.second_stage_membership2 q s l m κ r k (hAuxFamily l) (by omega) hR hLogBound le_rfl p hkp
       (σ (eval ![0, 1] G')) θ (σ s₀)
     (σ n₀) (σ M) hDegEq hθ us un hProdNonneg τ (fun x => (hwt x).2.2)
   have hρ : (fun i => MvPolynomial.map σ (auxiliaryPolynomialSystem r (numeratorPower q m) G' s₀ n₀ M i)) =

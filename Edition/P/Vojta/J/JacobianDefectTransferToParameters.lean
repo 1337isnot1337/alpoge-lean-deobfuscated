@@ -75,22 +75,22 @@ namespace ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound
 open NumberField Filter TensorValuationExtension Assumptions2 TransferCertificate
 
 theorem compatibility_of_dual_and_embedding : JacobianDefectSumStep := by
-  intro finite_dual_derivations_exist primeData gate 𝒮 X b t D hind hD 𝒯 hTSpec11 ε hε
+  intro hDualDerivs hGateAux gate 𝒮 X b t D hind hD 𝒯 hTSpec ε hε
   classical
   let A := adjoinParameters X.κ t
   have : CharZero A := (A.val : A →+* X.K).charZero
   let κ' := X.κ.comap A.val
   let t' : Fin b → A := fun k => ⟨t k, parameter_mem_adjoin_parameters X.κ t k⟩
   have htop : IntermediateField.adjoin κ' (Set.range t') = ⊤ := adjoin_lifted_parameters_eq_top X.κ t
-  have hIndep2 : AlgebraicIndependent κ' t' := algebraic_independent_lifted_params X.κ t hind
+  have hTIndep : AlgebraicIndependent κ' t' := algebraic_independent_lifted_params X.κ t hind
   have halg : Algebra.IsAlgebraic (Algebra.adjoin κ' (Set.range t')) A := by
     rw [← IntermediateField.isAlgebraic_adjoin_iff_top, htop, Algebra.isAlgebraic_iff_isIntegral]
     exact Algebra.isIntegral_of_surjective IntermediateField.topEquiv.surjective
-  have hbasis : IsTranscendenceBasis κ' t' := (hIndep2.isTranscendenceBasis_iff_isAlgebraic).2 halg
-  obtain ⟨D', hRestrict2, hDual⟩ := finite_dual_derivations_exist A κ' b t' hbasis
+  have hbasis : IsTranscendenceBasis κ' t' := (hTIndep.isTranscendenceBasis_iff_isAlgebraic).2 halg
+  obtain ⟨D', hDSpec, hDEq⟩ := hDualDerivs A κ' b t' hbasis
   have hres : ∀ a (x : A), ((D' a x : A) : X.K) = D a (x : X.K) :=
-    primeData A X.K (A.val : A →+* X.K) κ' X.κ b t' D' D hbasis (fun _ hx => hx) ⟨hRestrict2, hDual⟩ hD
-  have hlog : ∀ u : Fin b → A, ((logJacobianDet D' u : A) : X.K) = logJacobianDet D fun k => (u k : X.K) := by
+    hGateAux A X.K (A.val : A →+* X.K) κ' X.κ b t' D' D hbasis (fun _ hx => hx) ⟨hDSpec, hDEq⟩ hD
+  have hLogJacCast : ∀ u : Fin b → A, ((logJacobianDet D' u : A) : X.K) = logJacobianDet D fun k => (u k : X.K) := by
     intro u
     unfold logJacobianDet
     rw [show ((Matrix.det (Matrix.of fun a i => D' a (u i) / u i) : A) : X.K) =
@@ -106,22 +106,22 @@ theorem compatibility_of_dual_and_embedding : JacobianDefectSumStep := by
         obtain ⟨x, rfl⟩ := X.jet_block_map_eq_top y hy
         exact ⟨⟨x, (le_sup_left : X.κ ≤ A) ((X.mem_iff x).2 hy)⟩, rfl⟩
       fg := ⟨(Finset.univ.image t'), by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, htop]⟩
-      s := b, T := t', basis := hbasis, D := D', vertical := hRestrict2, dual := hDual }
+      s := b, T := t', basis := hbasis, D := D', vertical := hDSpec, dual := hDEq }
   let B := {τ // τ ∈ 𝒯.filter fun τ => logJacobianDet D τ ≠ 0}
-  let ξ : B → Fin b → A := fun β k => ⟨β.1 k, hTSpec11 β.1 (Finset.mem_filter.1 β.2).1 k⟩
+  let ξ : B → Fin b → A := fun β k => ⟨β.1 k, hTSpec β.1 (Finset.mem_filter.1 β.2).1 k⟩
   have hξ : ∀ β, logJacobianDet X'.D (ξ β) ≠ 0 := by
     intro β h
     have h' : ((logJacobianDet D' (ξ β) : A) : X.K) = 0 := by
       rw [show logJacobianDet D' (ξ β) = 0 from h]
       rfl
-    rw [hlog] at h'
+    rw [hLogJacCast] at h'
     exact (Finset.mem_filter.1 β.2).2 h'
   filter_upwards [gate 𝒮 X' B ξ hξ ε hε] with i hi
   intro τ hτ
   let c : Option Nat.Primes → B := fun w => ⟨τ w, Finset.mem_filter.2 (hτ w)⟩
   have e1 : ∀ w, X'.ι (logJacobianDet X'.D (ξ (c w))) = X.ι (logJacobianDet D (τ w)) := fun w => by
     show X.ι ((logJacobianDet D' (ξ (c w)) : A) : X.K) = _
-    rw [hlog]
+    rw [hLogJacCast]
   have e2 : ∀ w k, X'.ι (ξ (c w) k) = X.ι (τ w k) := fun _ _ => rfl
   have := hi c
   simp only [e1, e2] at this

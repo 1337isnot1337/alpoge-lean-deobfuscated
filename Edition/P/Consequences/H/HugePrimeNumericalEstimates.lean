@@ -93,11 +93,11 @@ theorem small_y_exponential_ratio_le (hp : hugePrimeThreshold ≤ p) {y : ℝ} (
       rw [div_le_div_iff₀ hP0 (by norm_num)]
       nlinarith
     linarith
-  have hAux : -(π * y * (P ^ 2 / 2) / (48 * P)) - -(200 * π * y / P) = -(π * y * (P / 96 - 200 / P)) := by
+  have hExponentDiffEq : -(π * y * (P ^ 2 / 2) / (48 * P)) - -(200 * π * y / P) = -(π * y * (P / 96 - 200 / P)) := by
     field_simp
     ring
-  have hExp : -(π * y * (P ^ 2 / 2) / (48 * P)) - -(200 * π * y / P) ≤ -(5 * L) := by
-    rw [hAux, neg_le_neg_iff]
+  have hExponentDiffLe : -(π * y * (P ^ 2 / 2) / (48 * P)) - -(200 * π * y / P) ≤ -(5 * L) := by
+    rw [hExponentDiffEq, neg_le_neg_iff]
     have h0 : 0 ≤ P / 100 := by positivity
     have : 3 * 1 * (P / 100) ≤ π * y * (P / 96 - 200 / P) := by
       exact mul_le_mul (by nlinarith) hc h0 (by positivity)
@@ -109,9 +109,9 @@ theorem small_y_exponential_ratio_le (hp : hugePrimeThreshold ≤ p) {y : ℝ} (
     ring
   rw [hrw]
   have hE : Real.exp (-(π * y * (P ^ 2 / 2) / (48 * P)) - -(200 * π * y / P)) ≤ 1 / P ^ 5 := by
-    calc _ ≤ Real.exp (-(5 * L)) := Real.exp_le_exp.mpr hExp
+    calc _ ≤ Real.exp (-(5 * L)) := Real.exp_le_exp.mpr hExponentDiffLe
       _ = 1 / P ^ 5 := by rw [Real.exp_neg, h5, one_div]
-  have hPowLe3 : (10 : ℝ) ^ 33 ≤ P ^ 3 := by
+  have hPCubeLower2 : (10 : ℝ) ^ 33 ≤ P ^ 3 := by
     calc (10 : ℝ) ^ 33 = ((10 : ℝ) ^ 11) ^ 3 := by norm_num
       _ ≤ P ^ 3 := pow_le_pow_left₀ (by norm_num) hP 3
   calc 48 ^ 3 * (6400 * P ^ 2 * Real.exp _) ≤ 48 ^ 3 * (6400 * P ^ 2 * (1 / P ^ 5)) := by gcongr
@@ -124,15 +124,15 @@ omit [Fact p.Prime] in
 theorem log_pow_y_exponential_ratio_le (hp : hugePrimeThreshold ≤ p) {y : ℝ} (hy : Real.log p ^ 20 ≤ y) :
     4 * p * (48 ^ 3 * (Real.exp (-(π * y * p / (48 * p))) * (40 * p) ^ 2 / (Real.exp (-(200 * π * y / p)) / 4)))
       ≤ 1 / 10 := by
-  obtain ⟨hL, hP, hPL, -, h6⟩ := huge_prime_basic_bounds hp
+  obtain ⟨hL, hP, hPL, -, hPBound⟩ := huge_prime_basic_bounds hp
   clear hp
   set L := Real.log p
   set P : ℝ := (p : ℝ)
   have hP0 : 0 < P := by linarith
   have hpi := Real.pi_gt_three
-  have hLBound2 : 1 ≤ L := le_trans (by norm_num) hL
-  have hLLePow : L ≤ L ^ 19 := le_self_pow₀ hLBound2 (by norm_num)
-  have hLeLPowTwenty : L * L ≤ L ^ 20 := by
+  have hOneLeL14 : 1 ≤ L := le_trans (by norm_num) hL
+  have hLLePow : L ≤ L ^ 19 := le_self_pow₀ hOneLeL14 (by norm_num)
+  have hLSq : L * L ≤ L ^ 20 := by
     calc L * L ≤ L * L ^ 19 := mul_le_mul_of_nonneg_left hLLePow (by linarith)
       _ = L ^ 20 := by ring
   have hy0 : 0 ≤ y := le_trans (by positivity) hy
@@ -141,11 +141,11 @@ theorem log_pow_y_exponential_ratio_le (hp : hugePrimeThreshold ≤ p) {y : ℝ}
       rw [div_le_div_iff₀ hP0 (by norm_num)]
       nlinarith
     linarith
-  have hAux : -(π * y * P / (48 * P)) - -(200 * π * y / P) = -(π * y * (1 / 48 - 200 / P)) := by
+  have hExponentDiffEq : -(π * y * P / (48 * P)) - -(200 * π * y / P) = -(π * y * (1 / 48 - 200 / P)) := by
     field_simp
     ring
-  have hExp : -(π * y * P / (48 * P)) - -(200 * π * y / P) ≤ -(6 * L) := by
-    rw [hAux, neg_le_neg_iff]
+  have hExponentDiffLe : -(π * y * P / (48 * P)) - -(200 * π * y / P) ≤ -(6 * L) := by
+    rw [hExponentDiffEq, neg_le_neg_iff]
     have : 3 * y * (1 / 96) ≤ π * y * (1 / 48 - 200 / P) :=
       mul_le_mul (mul_le_mul_of_nonneg_right hpi.le hy0) hc (by norm_num) (by positivity)
     nlinarith
@@ -156,9 +156,9 @@ theorem log_pow_y_exponential_ratio_le (hp : hugePrimeThreshold ≤ p) {y : ℝ}
     ring
   rw [hrw]
   have hE : Real.exp (-(π * y * P / (48 * P)) - -(200 * π * y / P)) ≤ 1 / P ^ 6 := by
-    calc _ ≤ Real.exp (-(6 * L)) := Real.exp_le_exp.mpr hExp
-      _ = 1 / P ^ 6 := by rw [Real.exp_neg, h6, one_div]
-  have hPowLe3 : (10 : ℝ) ^ 33 ≤ P ^ 3 := by
+    calc _ ≤ Real.exp (-(6 * L)) := Real.exp_le_exp.mpr hExponentDiffLe
+      _ = 1 / P ^ 6 := by rw [Real.exp_neg, hPBound, one_div]
+  have hPCubeLower2 : (10 : ℝ) ^ 33 ≤ P ^ 3 := by
     calc (10 : ℝ) ^ 33 = ((10 : ℝ) ^ 11) ^ 3 := by norm_num
       _ ≤ P ^ 3 := pow_le_pow_left₀ (by norm_num) hP 3
   calc 4 * P * (48 ^ 3 * (6400 * P ^ 2 * Real.exp _)) ≤ 4 * P * (48 ^ 3 * (6400 * P ^ 2 * (1 / P ^ 6))) := by
@@ -174,10 +174,10 @@ private theorem exp_log_div_twenty_facts (hp : hugePrimeThreshold ≤ p) :
       (10 : ℝ) ^ 9 ≤ Real.exp (Real.log p / 20) := by
   obtain ⟨hpe, hL⟩ := exp_log_and_log_lower_bound hp
   clear hp
-  have hPow20 : Real.exp (Real.log p / 20) ^ 20 = p := by
+  have hExpPow : Real.exp (Real.log p / 20) ^ 20 = p := by
     rw [← Real.exp_nat_mul, show ((20 : ℕ) : ℝ) * (Real.log p / 20) = Real.log p by push_cast; ring]
     exact hpe.symm
-  refine ⟨hPow20, ?_, ?_⟩
+  refine ⟨hExpPow, ?_, ?_⟩
   · rw [← Real.exp_nat_mul, show ((10 : ℕ) : ℝ) * (Real.log p / 20) = Real.log p / 2 by push_cast; ring,
       Real.exp_half, ← hpe]
   · have := Real.add_one_le_exp (Real.log p / 20)
@@ -195,12 +195,12 @@ theorem large_y_sqrt_ratio_le (hp : hugePrimeThreshold ≤ p) {y : ℝ} (hy : (p
   set q := Real.exp (L / 20)
   have hqPos2 : 0 < q := Real.exp_pos _
   have hP0 : 0 < P := by rw [hpe]; exact Real.exp_pos _
-  have hGrowth : P ^ (9 / 10 : ℝ) = q ^ 18 := by
+  have hRpowEqQPow : P ^ (9 / 10 : ℝ) = q ^ 18 := by
     rw [Real.rpow_def_of_pos hP0, ← Real.exp_nat_mul]
     congr 1
     push_cast
     ring
-  rw [hGrowth] at hy
+  rw [hRpowEqQPow] at hy
   have hy0 : 0 < y := lt_trans (by positivity) hy
   set r := √(P / y)
   have hr0 : 0 ≤ r := Real.sqrt_nonneg _
@@ -216,7 +216,7 @@ theorem large_y_sqrt_ratio_le (hp : hugePrimeThreshold ≤ p) {y : ℝ} (hy : (p
       ring]
     exact Real.sqrt_sq (by positivity)
   rw [hsq]
-  have hqLower : 1 ≤ q := le_trans (by norm_num) hq
+  have hOneLeQ12 : 1 ≤ q := le_trans (by norm_num) hq
   have h1r : 1 + r ≤ 2 * q := by linarith
   calc 48 ^ 3 * (4 * P * (48 ^ 2 * (10 ^ 4 * (1 + r) ^ 2 / P))) * (4800 * (1 + r) / q ^ 10)
         = 48 ^ 5 * 4 * 10 ^ 4 * 4800 * (1 + r) ^ 3 / q ^ 10 := by
@@ -232,9 +232,9 @@ theorem large_y_sqrt_ratio_le (hp : hugePrimeThreshold ≤ p) {y : ℝ} (hy : (p
 
 private theorem one_add_sq_le_four_sq {r : ℝ} (h : 1 ≤ r) : (1 + r) ^ 2 ≤ 4 * r ^ 2 := by nlinarith
 
-private theorem sqrt_ratio_le_of_log_pow_le {P y L : ℝ} (hP0 : 0 < P) (hy0 : 0 < y) (hLBound2 : 1 ≤ L) (hy : L ^ 20 ≤ y)
+private theorem sqrt_ratio_le_of_log_pow_le {P y L : ℝ} (hP0 : 0 < P) (hy0 : 0 < y) (hOneLeL14 : 1 ≤ L) (hy : L ^ 20 ≤ y)
     (hr1 : 1 ≤ √(P / y)) : √(48 ^ 2 * (10 ^ 4 * (1 + √(P / y)) ^ 2 / P)) ≤ 9600 / L ^ 10 := by
-  have hLBound : 0 < L := by linarith
+  have hLPos27 : 0 < L := by linarith
   rw [show 9600 / L ^ 10 = √((9600 / L ^ 10) ^ 2) from (Real.sqrt_sq (by positivity)).symm]
   apply Real.sqrt_le_sqrt
   have h1 : (1 + √(P / y)) ^ 2 ≤ 4 * (P / y) := by
@@ -246,8 +246,8 @@ private theorem sqrt_ratio_le_of_log_pow_le {P y L : ℝ} (hP0 : 0 < P) (hy0 : 0
     _ ≤ 9600 ^ 2 * (1 / L ^ 20) := by gcongr
     _ = (9600 / L ^ 10) ^ 2 := by field_simp
 
-private theorem middle_range_term_bound {P A B L : ℝ} (hP1 : 1 ≤ P) (hLBound2 : 1 ≤ L) (hNonneg : 0 ≤ A) (hB0 : 0 ≤ B)
-    (hAB : A * B ≤ 100 * L ^ 2 * P) (hLogNonneg : 0 ≤ Real.log A) (hlog : Real.log A ≤ 3 / 2 * L - 1) :
+private theorem middle_range_term_bound {P A B L : ℝ} (hP1 : 1 ≤ P) (hOneLeL14 : 1 ≤ L) (hANonneg26 : 0 ≤ A) (hB0 : 0 ≤ B)
+    (hAB : A * B ≤ 100 * L ^ 2 * P) (hLogANonneg2 : 0 ≤ Real.log A) (hLogAUpper2 : Real.log A ≤ 3 / 2 * L - 1) :
     (4 * P * (2 * P ^ 2 / P ^ 9) + (4 * P + 4 * (10 ^ 5 * (1 + A * B / P) * (A * B) * (1 + Real.log A) ^ 2))) / P
       ≤ 17 * 10 ^ 9 * L ^ 6 := by
   have hP0 : 0 < P := by linarith
@@ -258,36 +258,35 @@ private theorem middle_range_term_bound {P A B L : ℝ} (hP1 : 1 ≤ P) (hLBound
   rw [e1]
   have f1 : 8 / P ^ 7 ≤ 8 := div_le_self (by norm_num) (one_le_pow₀ hP1)
   have f2 : A * B / P ≤ 100 * L ^ 2 := by rw [div_le_iff₀ hP0]; linarith
-  have hCombined3 : (1 + Real.log A) ^ 2 ≤ 4 * L ^ 2 := by
+  have hLogSq : (1 + Real.log A) ^ 2 ≤ 4 * L ^ 2 := by
     have g1 : 0 ≤ 1 + Real.log A := by linarith
     have g2 : 1 + Real.log A ≤ 2 * L := by linarith
     calc (1 + Real.log A) ^ 2 ≤ (2 * L) ^ 2 := pow_le_pow_left₀ g1 g2 2
       _ = 4 * L ^ 2 := by ring
-  have hConstraint : 0 ≤ A * B / P := by positivity
-  have hPowLe15 : 1 ≤ L ^ 2 := one_le_pow₀ hLBound2
-  have hSpec12 : 1 + A * B / P ≤ 101 * L ^ 2 := by linarith
-  have hWeight4 : 1 ≤ L ^ 6 := one_le_pow₀ hLBound2
-  have hDist8_2 : (4 : ℝ) * 10 ^ 5 * (101 * L ^ 2) * (100 * L ^ 2) * (4 * L ^ 2) = 16160000000 * L ^ 6 := by ring
+  have hRatioNonneg : 0 ≤ A * B / P := by positivity
+  have hLSqGe : 1 ≤ L ^ 2 := one_le_pow₀ hOneLeL14
+  have hSumLe : 1 + A * B / P ≤ 101 * L ^ 2 := by linarith
+  have hLSixGe : 1 ≤ L ^ 6 := one_le_pow₀ hOneLeL14
+  have hProdEq : (4 : ℝ) * 10 ^ 5 * (101 * L ^ 2) * (100 * L ^ 2) * (4 * L ^ 2) = 16160000000 * L ^ 6 := by ring
   calc 8 / P ^ 7 + 4 + 4 * 10 ^ 5 * (1 + A * B / P) * (A * B / P) * (1 + Real.log A) ^ 2
       ≤ 8 + 4 + 4 * 10 ^ 5 * (101 * L ^ 2) * (100 * L ^ 2) * (4 * L ^ 2) := by gcongr
-    _ ≤ 17 * 10 ^ 9 * L ^ 6 := by rw [hDist8_2]; linarith
+    _ ≤ 17 * 10 ^ 9 * L ^ 6 := by rw [hProdEq]; linarith
 
 private theorem combined_middle_constant_le {T S L : ℝ} (hL : (10 : ℝ) ^ 11 ≤ L) (hT : T ≤ 17 * 10 ^ 9 * L ^ 6)
     (hS0 : 0 ≤ S) (hS : S ≤ 9600 / L ^ 10) : 48 ^ 3 * (48 ^ 2 * T * S) ≤ 1 / 10 := by
-  have hLBound : 0 < L := lt_of_lt_of_le (by norm_num) hL
-  have hFourthLe : ((10 : ℝ) ^ 11) ^ 4 ≤ L ^ 4 := pow_le_pow_left₀ (by norm_num) hL 4
+  have hLPos27 : 0 < L := lt_of_lt_of_le (by norm_num) hL
+  have hLFourGe : ((10 : ℝ) ^ 11) ^ 4 ≤ L ^ 4 := pow_le_pow_left₀ (by norm_num) hL 4
   calc 48 ^ 3 * (48 ^ 2 * T * S) ≤ 48 ^ 3 * (48 ^ 2 * (17 * 10 ^ 9 * L ^ 6) * (9600 / L ^ 10)) := by
         apply mul_le_mul_of_nonneg_left _ (by norm_num)
         exact mul_le_mul (mul_le_mul_of_nonneg_left hT (by norm_num)) hS hS0 (by positivity)
     _ = 48 ^ 5 * 17 * 10 ^ 9 * 9600 / L ^ 4 := by field_simp
     _ ≤ 1 / 10 := by
         rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-        norm_num at hFourthLe ⊢
+        norm_num at hLFourGe ⊢
         linarith
 
 omit [Fact p.Prime] in
-theorem middle_range_parameters_valid (hp : hugePrimeThreshold ≤ p) {y : ℝ} (hy : Real.log p ^ 20 ≤ y) (hy' :
-    y ≤ (p : ℝ) ^ (9 / 10 : ℝ)) :
+theorem middle_range_parameters_valid (hp : hugePrimeThreshold ≤ p) {y : ℝ} (hy : Real.log p ^ 20 ≤ y) (hy' : y ≤ (p : ℝ) ^ (9 / 10 : ℝ)) :
     1 ≤ ⌊Real.log p * √(p / y)⌋₊ ∧ ⌊Real.log p * √(p / y)⌋₊ ≤ ⌊100 * Real.log p * √(p * y)⌋₊ ∧
       4 * ⌊100 * Real.log p * √(p * y)⌋₊ < p ∧ 48 * ⌊Real.log p * √(p / y)⌋₊ < p ∧
       48 ^ 3 * (48 ^ 2 * ((4 * p * (2 * (p : ℝ) ^ 2 / (p : ℝ) ^ 9) + (4 * p + 4 * (10 ^ 5 *
@@ -302,46 +301,46 @@ theorem middle_range_parameters_valid (hp : hugePrimeThreshold ≤ p) {y : ℝ} 
   set q := Real.exp (L / 20)
   have hqPos2 : 0 < q := Real.exp_pos _
   have hP0 : 0 < P := by rw [hpe]; exact Real.exp_pos _
-  have hLBound2 : 1 ≤ L := le_trans (by norm_num) hL
-  have hGrowth : P ^ (9 / 10 : ℝ) = q ^ 18 := by
+  have hOneLeL14 : 1 ≤ L := le_trans (by norm_num) hL
+  have hRpowEqQPow : P ^ (9 / 10 : ℝ) = q ^ 18 := by
     rw [Real.rpow_def_of_pos hP0, ← Real.exp_nat_mul]
     congr 1
     push_cast
     ring
-  rw [hGrowth] at hy'
-  have hLamDeg : L ^ 2 / 800 ≤ q := by
+  rw [hRpowEqQPow] at hy'
+  have hqLower2 : L ^ 2 / 800 ≤ q := by
     have := sq_div_two_le_exp (by linarith : (0 : ℝ) ≤ L / 20)
     linarith [show (L / 20) ^ 2 / 2 = L ^ 2 / 800 by ring]
-  have hqLower : 1 ≤ q := le_trans (by norm_num) hq
+  have hOneLeQ12 : 1 ≤ q := le_trans (by norm_num) hq
   have hqLower4 : 400 * L < q := by nlinarith
-  have hy1 : 1 ≤ y := le_trans (one_le_pow₀ hLBound2) hy
+  have hy1 : 1 ≤ y := le_trans (one_le_pow₀ hOneLeL14) hy
   have hy0 : 0 < y := by linarith
-  have hPy : P / y ≤ P := div_le_self hP0.le hy1
+  have hDivLe : P / y ≤ P := div_le_self hP0.le hy1
   have hr1 : 1 ≤ √(P / y) := by
     rw [Real.one_le_sqrt, le_div_iff₀ hy0, one_mul, ← hIndexNeZero]
     calc y ≤ q ^ 18 := hy'
-      _ ≤ q ^ 20 := pow_le_pow_right₀ hqLower (by norm_num)
-  have hrAux2 : √(P / y) ≤ q ^ 10 := by rw [hQPowerBound]; exact Real.sqrt_le_sqrt hPy
+      _ ≤ q ^ 20 := pow_le_pow_right₀ hOneLeQ12 (by norm_num)
+  have hSqrtLe : √(P / y) ≤ q ^ 10 := by rw [hQPowerBound]; exact Real.sqrt_le_sqrt hDivLe
   have hbq : √(P * y) ≤ q ^ 19 := by
     rw [show q ^ 19 = √((q ^ 19) ^ 2) from (Real.sqrt_sq (by positivity)).symm]
     apply Real.sqrt_le_sqrt
     rw [← hIndexNeZero]
     calc q ^ 20 * y ≤ q ^ 20 * q ^ 18 := mul_le_mul_of_nonneg_left hy' (by positivity)
       _ = (q ^ 19) ^ 2 := by ring
-  have hrSq : √(P / y) * √(P * y) = P := by
+  have hSqrtProduct : √(P / y) * √(P * y) = P := by
     rw [← Real.sqrt_mul (div_nonneg hP0.le hy0.le), show P / y * (P * y) = P ^ 2 by field_simp]
     exact Real.sqrt_sq hP0.le
   set a := L * √(P / y) with ha
   set b := 100 * L * √(P * y) with hb
-  have hA7 : 1 ≤ a := by nlinarith
+  have hA1_2 : 1 ≤ a := by nlinarith
   have hab : a ≤ b := by
     have : √(P / y) ≤ √(P * y) := Real.sqrt_le_sqrt (by nlinarith)
     nlinarith
-  have hNonneg6 : 0 ≤ b := by positivity
+  have hB0_2 : 0 ≤ b := by positivity
   have hAa : (⌊a⌋₊ : ℝ) ≤ a := Nat.floor_le (by linarith)
-  have hBb : (⌊b⌋₊ : ℝ) ≤ b := Nat.floor_le hNonneg6
-  have hA1 : 1 ≤ ⌊a⌋₊ := (Nat.one_le_floor_iff a).mpr hA7
-  have hAAux7 : (1 : ℝ) ≤ ⌊a⌋₊ := by exact_mod_cast hA1
+  have hFloorBLe : (⌊b⌋₊ : ℝ) ≤ b := Nat.floor_le hB0_2
+  have hA1 : 1 ≤ ⌊a⌋₊ := (Nat.one_le_floor_iff a).mpr hA1_2
+  have hFloorA1 : (1 : ℝ) ≤ ⌊a⌋₊ := by exact_mod_cast hA1
   refine ⟨hA1, Nat.floor_le_floor hab, ?_, ?_, ?_⟩
   · have : (4 * ⌊b⌋₊ : ℝ) < P := by
       rw [← hIndexNeZero]
@@ -352,7 +351,7 @@ theorem middle_range_parameters_valid (hp : hugePrimeThreshold ≤ p) {y : ℝ} 
     exact (Nat.cast_lt (α := ℝ)).mp (by push_cast; exact this)
   · have : (48 * ⌊a⌋₊ : ℝ) < P := by
       rw [← hIndexNeZero]
-      have hPowBound26 : q ≤ q ^ 10 := le_self_pow₀ hqLower (by norm_num)
+      have hQLePow : q ≤ q ^ 10 := le_self_pow₀ hOneLeQ12 (by norm_num)
       calc (48 * ⌊a⌋₊ : ℝ) ≤ 48 * a := by linarith
         _ ≤ 48 * (L * q ^ 10) := by rw [ha]; gcongr
         _ < q ^ 10 * q ^ 10 := by nlinarith [pow_pos hqPos2 10]
@@ -361,21 +360,21 @@ theorem middle_range_parameters_valid (hp : hugePrimeThreshold ≤ p) {y : ℝ} 
   · set A : ℝ := (⌊a⌋₊ : ℝ)
     set B : ℝ := (⌊b⌋₊ : ℝ)
     have hAB : A * B ≤ 100 * L ^ 2 * P := by
-      calc A * B ≤ a * b := mul_le_mul hAa hBb (by positivity) (by linarith)
+      calc A * B ≤ a * b := mul_le_mul hAa hFloorBLe (by positivity) (by linarith)
         _ = 100 * L ^ 2 * (√(P / y) * √(P * y)) := by rw [ha, hb]; ring
-        _ = 100 * L ^ 2 * P := by rw [hrSq]
-    have hLogA : 0 ≤ Real.log A := Real.log_nonneg hAAux7
-    have hAEstimate3 : Real.log A ≤ 3 / 2 * L - 1 := by
+        _ = 100 * L ^ 2 * P := by rw [hSqrtProduct]
+    have hLogANonneg : 0 ≤ Real.log A := Real.log_nonneg hFloorA1
+    have hLogALe : Real.log A ≤ 3 / 2 * L - 1 := by
       have h1 : Real.log A ≤ Real.log (L * q ^ 10) :=
         Real.log_le_log (by linarith) (hAa.trans (by rw [ha]; gcongr))
       rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_exp] at h1
       have h2 := Real.log_le_sub_one_of_pos (by linarith : (0 : ℝ) < L)
       push_cast at h1
       linarith
-    have hP1 : 1 ≤ P := by rw [← hIndexNeZero]; exact one_le_pow₀ hqLower
+    have hP1 : 1 ≤ P := by rw [← hIndexNeZero]; exact one_le_pow₀ hOneLeQ12
     exact combined_middle_constant_le hL
-      (middle_range_term_bound hP1 hLBound2 (by positivity) (by positivity) hAB hLogA hAEstimate3)
-      (Real.sqrt_nonneg _) (sqrt_ratio_le_of_log_pow_le hP0 hy0 hLBound2 hy hr1)
+      (middle_range_term_bound hP1 hOneLeL14 (by positivity) (by positivity) hAB hLogANonneg hLogALe)
+      (Real.sqrt_nonneg _) (sqrt_ratio_le_of_log_pow_le hP0 hy0 hOneLeL14 hy hr1)
 
 
 end HugePrimeNumerics

@@ -70,7 +70,7 @@ private lemma exists_annihilating_poly_degree_lt {F ι : Type} [Field F] [Fintyp
   set T := D - 1 + n * (D * m) with hT
   let v : Fin D × (ι → Fin (D + 1)) → MvPolynomial ι F :=
     fun k => (∏ l, y l ^ (k.2 l : ℕ)) * X b ^ (k.1 : ℕ)
-  have hvDegree : ∀ k, (v k).totalDegree ≤ T := by
+  have hDegLe : ∀ k, (v k).totalDegree ≤ T := by
     intro k
     refine (totalDegree_mul _ _).trans ?_
     rw [totalDegree_X_pow]
@@ -86,54 +86,54 @@ private lemma exists_annihilating_poly_degree_lt {F ι : Type} [Field F] [Fintyp
   have hcard : Module.finrank F ((ι → Fin (T + 1)) → F) < Fintype.card (Fin D × (ι → Fin (D + 1))) := by
     rw [Module.finrank_fintype_fun_eq_card]
     simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, ← hn]
-    have hT1 : T + 1 = D * (n * m + 1) := by
+    have hTSuccEq : T + 1 = D * (n * m + 1) := by
       have : T + 1 = D + n * (D * m) := by omega
       rw [this]; ring
-    rw [hT1, mul_pow, ← hD]
+    rw [hTSuccEq, mul_pow, ← hD]
     calc D ^ n * D = D * D ^ n := mul_comm _ _
       _ < D * (D + 1) ^ n := mul_lt_mul_of_pos_left (Nat.pow_lt_pow_left (by omega) (by omega)) (by omega)
-  have hOneLe : ¬ LinearIndependent F (φ ∘ v) := fun h => (h.fintype_card_le_finrank).not_gt hcard
-  obtain ⟨g, hg, hK6, hkReal⟩ := Fintype.not_linearIndependent_iff.1 hOneLe
+  have hNotLinIndep : ¬ LinearIndependent F (φ ∘ v) := fun h => (h.fintype_card_le_finrank).not_gt hcard
+  obtain ⟨g, hg, nonzeroIndex, hGNonzero⟩ := Fintype.not_linearIndependent_iff.1 hNotLinIndep
   have hQ : ∑ k, g k • v k = 0 := by
     have hφ : φ (∑ k, g k • v k) = 0 := by simpa [map_sum] using hg
     suffices h : ∀ s, (∑ k, g k • v k).coeff s = 0 by ext s; rw [h]; simp
     intro s
     by_cases hs : ∀ l, s l ≤ T
     · have := congrFun hφ (fun l => ⟨s l, by have := hs l; omega⟩)
-      have hse : expToFinsupp (fun l => (⟨s l, by have := hs l; omega⟩ : Fin (T + 1))) = s := by
+      have hRoundTrip : expToFinsupp (fun l => (⟨s l, by have := hs l; omega⟩ : Fin (T + 1))) = s := by
         ext l; simp [expToFinsupp]
-      simpa [φ, hse] using this
+      simpa [φ, hRoundTrip] using this
     · push_neg at hs
       obtain ⟨l, hl⟩ := hs
       rw [coeff_sum]
       refine Finset.sum_eq_zero fun k _ => ?_
       rw [coeff_smul, coeff_eq_zero_of_totalDegree_lt
-        ((hvDegree k).trans_lt (hl.trans_le (Finsupp.le_degree l s))), smul_zero]
+        ((hDegLe k).trans_lt (hl.trans_le (Finsupp.le_degree l s))), smul_zero]
   let q : Fin D → MvPolynomial ι F :=
     fun i => ∑ α : ι → Fin (D + 1), g (i, α) • monomial (expToFinsupp α) (1 : F)
   let P : Polynomial (Algebra.adjoin F (Set.range y)) :=
     ∑ i : Fin D, Polynomial.monomial (i : ℕ) (hind.aevalEquiv (q i))
-  have hcoeff : P.coeff hK6.1 = hind.aevalEquiv (q hK6.1) := by
+  have hcoeff : P.coeff nonzeroIndex.1 = hind.aevalEquiv (q nonzeroIndex.1) := by
     simp only [P, Polynomial.finset_sum_coeff, Polynomial.coeff_monomial, Fin.val_inj]
     simp
-  have hqPos2 : q hK6.1 ≠ 0 := by
+  have hQNonzero : q nonzeroIndex.1 ≠ 0 := by
     intro h
-    have := congrArg (fun p : MvPolynomial ι F => p.coeff (expToFinsupp hK6.2)) h
+    have := congrArg (fun p : MvPolynomial ι F => p.coeff (expToFinsupp nonzeroIndex.2)) h
     simp only [q, coeff_sum, coeff_smul, coeff_monomial, expToFinsupp_injective.eq_iff] at this
     simp at this
-    exact hkReal this
-  refine ⟨P, fun h => hqPos2 ?_, ?_, ?_⟩
+    exact hGNonzero this
+  refine ⟨P, fun h => hQNonzero ?_, ?_, ?_⟩
   · have := hcoeff
     rw [h, Polynomial.coeff_zero] at this
     exact hind.aevalEquiv.injective (by rw [← this, map_zero])
   · refine lt_of_le_of_lt (Polynomial.natDegree_sum_le_of_forall_le (n := D - 1) _ _ fun i _ =>
       (Polynomial.natDegree_monomial_le _).trans (by have := i.isLt; omega)) (by omega)
-  · have hPointwise : ∀ i : Fin D, Polynomial.aeval (X b : MvPolynomial ι F)
+  · have hAevalX : ∀ i : Fin D, Polynomial.aeval (X b : MvPolynomial ι F)
         (Polynomial.monomial (i : ℕ) (hind.aevalEquiv (q i))) = ∑ α : ι → Fin (D + 1), g (i, α) • v (i, α) := by
       intro i
       rw [Polynomial.aeval_monomial, AlgebraicIndependent.algebraMap_aevalEquiv]
       simp only [q, map_sum, map_smul, aeval_monomial_expToFinsupp, Finset.sum_mul, smul_mul_assoc, v]
-    rw [map_sum, Finset.sum_congr rfl fun i _ => hPointwise i,
+    rw [map_sum, Finset.sum_congr rfl fun i _ => hAevalX i,
       ← Fintype.sum_prod_type' (f := fun i α => g (i, α) • v (i, α))]
     exact hQ
 
@@ -146,7 +146,7 @@ private lemma X_pow_minpoly_natDegree_mem_span {F ι : Type} [Field F] (y : ι �
   set p := minpoly (Algebra.adjoin F (Set.range y)) (X b : MvPolynomial ι F) with hp
   set d := p.natDegree with hd
   let c : ℕ → MvPolynomial ι F := fun i => ((p.coeff i : Algebra.adjoin F (Set.range y)) : MvPolynomial ι F)
-  have hIndexJ : (Ideal.span (Set.range y)).IsHomogeneous (homogeneousSubmodule ι F) :=
+  have hSpanHomog : (Ideal.span (Set.range y)).IsHomogeneous (homogeneousSubmodule ι F) :=
     Ideal.homogeneous_span _ _ (by
       rintro _ ⟨l, rfl⟩
       exact ⟨m, (mem_homogeneousSubmodule m _).2 (hy l)⟩)
@@ -155,8 +155,8 @@ private lemma X_pow_minpoly_natDegree_mem_span {F ι : Type} [Field F] (y : ι �
     rw [Polynomial.aeval_eq_sum_range] at this
     simpa [c, Algebra.smul_def] using this
   have hcd : (C (constantCoeff (c d)) : MvPolynomial ι F) = 1 := by
-    have hMon : p.Monic := minpoly.monic hint
-    simp [c, hd, hMon.coeff_natDegree, hMon.leadingCoeff]
+    have hMonic : p.Monic := minpoly.monic hint
+    simp [c, hd, hMonic.coeff_natDegree, hMonic.leadingCoeff]
   have hsplit : ∀ i, homogeneousComponent d (c i * X b ^ i) =
       (if d = i then C (constantCoeff (c i)) * X b ^ i else 0) +
         homogeneousComponent d ((c i - C (constantCoeff (c i))) * X b ^ i) := by
@@ -171,7 +171,7 @@ private lemma X_pow_minpoly_natDegree_mem_span {F ι : Type} [Field F] (y : ι �
     rw [map_zero, map_sum, Finset.sum_congr rfl (fun i _ => hsplit i), Finset.sum_add_distrib] at h0
     simpa [hcd] using h0
   rw [eq_neg_of_add_eq_zero_left hX]
-  exact neg_mem (Ideal.sum_mem _ fun i _ => homogeneousComponent_mem_of_mem hIndexJ
+  exact neg_mem (Ideal.sum_mem _ fun i _ => homogeneousComponent_mem_of_mem hSpanHomog
     (Ideal.mul_mem_right _ _ (sub_constantCoeff_mem_span y hm hy (p.coeff i).2)) d)
 
 theorem exists_X_pow_mem_span_of_indep {F ι : Type} [Field F] [Fintype ι] (y : ι → MvPolynomial ι F) {m : ℕ}

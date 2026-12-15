@@ -74,16 +74,16 @@ variable [CharZero F]
 theorem exists_bounded_critical_value_poly {d : ℕ} {Δ : F[X]} (m : Δ.Monic) (e : Δ.natDegree = d + 1) : ∃ Δ₁ : F[X], Δ₁.Monic ∧ Δ₁.natDegree ≤ d ∧ derivative Δ ∣ Δ₁.comp Δ ∧
     ∀ O : ValuationSubring F, (∀ n : ℕ, (n : F)⁻¹ ∈ O) → ∀ γ ≥ 1, coeffValuationBound O γ Δ → coeffValuationBound O (γ ^ ((d + 2) * d)) Δ₁ := by
   obtain ⟨g, hg⟩ : ∃ g, g = C ((d + 1 : ℕ) : F)⁻¹ * derivative Δ := ⟨_, rfl⟩
-  have hRelation3 : g.natDegree ≤ d := hg ▸ (natDegree_C_mul_le _ _).trans ((natDegree_derivative_le Δ).trans (by omega))
-  have hgZero2 : g.Monic := monic_of_natDegree_le_of_coeff_eq_one d hRelation3 (by
+  have hDegreeGLe : g.natDegree ≤ d := hg ▸ (natDegree_C_mul_le _ _).trans ((natDegree_derivative_le Δ).trans (by omega))
+  have hGMonic : g.Monic := monic_of_natDegree_le_of_coeff_eq_one d hDegreeGLe (by
     rw [hg, coeff_C_mul, coeff_derivative, ← Nat.cast_succ, show Δ.coeff (d + 1) = 1 from e ▸ m.coeff_natDegree, one_mul, inv_mul_cancel₀ (Nat.cast_ne_zero.2 d.succ_ne_zero)])
-  have := (AdjoinRoot.powerBasis' hgZero2).finite
+  have := (AdjoinRoot.powerBasis' hGMonic).finite
   have i : IsIntegral F (aeval (AdjoinRoot.root g) Δ) := Algebra.IsIntegral.isIntegral _
-  have n := (minpoly.natDegree_le (A := F) (aeval (AdjoinRoot.root g) Δ)).trans ((AdjoinRoot.powerBasis' hgZero2).finrank.trans_le hRelation3)
+  have n := (minpoly.natDegree_le (A := F) (aeval (AdjoinRoot.root g) Δ)).trans ((AdjoinRoot.powerBasis' hGMonic).finrank.trans_le hDegreeGLe)
   refine ⟨_, minpoly.monic i, n, (hg ▸ dvd_mul_left _ _ : derivative Δ ∣ g).trans (AdjoinRoot.mk_eq_zero.1 ?_), fun O o γ l h j => ?_⟩
   · rw [← AdjoinRoot.aeval_eq, aeval_comp, minpoly.aeval]
   obtain ⟨c, rfl⟩ := O.valuation_surjective γ
-  have r := is_integral_inv_mul_of_coeff_bound (x := AdjoinRoot.root g) l hgZero2 (fun i => by
+  have r := is_integral_inv_mul_of_coeff_bound (x := AdjoinRoot.root g) l hGMonic (fun i => by
     rw [hg, coeff_C_mul, coeff_derivative, ← Nat.cast_succ, map_mul, map_mul]
     exact (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (o _))).trans
       ((mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 (natCast_mem O _))).trans (h _))) (by rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_self])
@@ -110,22 +110,22 @@ theorem exists_bounded_critical_fibers (d : ℕ) : ∀ Δ : F[X], Δ.Monic → �
       rw [← Nat.succ_mul, mul_add 3, pow_add, mul_comm]
       exact Nat.mul_le_mul (Nat.pow_le_pow_left (by omega) _) (Nat.succ_le_of_lt (by rw [mul_one]; nlinarith [Nat.zero_le (d ^ 3), Nat.zero_le (d ^ 2)]))
     rcases e.lt_or_eq with e | e
-    · obtain ⟨f, S, N, a1, a2, a3, hMulLeftLe, hMulRightLe, hGrowth10, a7⟩ := ih Δ m (by omega)
-      exact ⟨f, S, N, a1, a2, a3.trans (Nat.factorial_le d.le_succ), hMulLeftLe, by omega, hGrowth10, fun O o γ l h =>
+    · obtain ⟨f, S, N, a1, a2, a3, hInductionBound, hLinearIter, hCoeffMem71, a7⟩ := ih Δ m (by omega)
+      exact ⟨f, S, N, a1, a2, a3.trans (Nat.factorial_le d.le_succ), hInductionBound, by omega, hCoeffMem71, fun O o γ l h =>
         have k := pow_le_pow_right' l (le_of_add_le_right x1)
         ⟨fun a s => ((a7 O o γ l h).1 a s).trans k, fun i => ((a7 O o γ l h).2 i).trans k⟩⟩
-    obtain ⟨Δ₁, b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := exists_bounded_critical_value_poly m e
-    obtain ⟨f, S, N, a1, a2, a3, -, hMulRightLe, hGrowth10, a7⟩ := ih Δ₁ b1 b2
+    obtain ⟨Δ₁, hDeltaSpec, hCriticalValues, hCardBound, hCostBound⟩ := exists_bounded_critical_value_poly m e
+    obtain ⟨f, S, N, a1, a2, a3, -, hLinearIter, hCoeffMem71, a7⟩ := ih Δ₁ hDeltaSpec hCriticalValues
     refine ⟨f.comp Δ, insert (f.coeff 0) S, N + 1, a1.comp m (by omega), by rw [natDegree_comp, e]; positivity,
       by rw [natDegree_comp, e, Nat.factorial_succ, mul_comm]; exact Nat.mul_le_mul_left _ a3, Finset.insert_nonempty _ _,
       (Finset.card_insert_le _ _).trans (by omega), ?_, fun O o γ l h => ?_⟩
-    · have u := map_dvd (compRingHom Δ) hGrowth10
+    · have u := map_dvd (compRingHom Δ) hCoeffMem71
       have v := map_dvd (compRingHom Δ) (X_dvd_iff.2 (show (f - C (f.coeff 0)).coeff 0 = 0 by simp))
       simp only [map_mul, map_pow, map_prod, map_sub, coe_compRingHom_apply, C_comp, X_comp] at u v
       rw [pow_succ', derivative_comp]
-      exact mul_dvd_mul (v.trans (Finset.dvd_prod_of_mem (fun a => f.comp Δ - C a) (Finset.mem_insert_self _ _))) ((mul_dvd_mul_right first_index_card_le_two_pow_T _).trans
+      exact mul_dvd_mul (v.trans (Finset.dvd_prod_of_mem (fun a => f.comp Δ - C a) (Finset.mem_insert_self _ _))) ((mul_dvd_mul_right hCardBound _).trans
         (u.trans (pow_dvd_pow_of_dvd (Finset.prod_dvd_prod_of_subset _ _ _ (Finset.subset_insert _ _)) N)))
-    · obtain ⟨c1, c2⟩ := a7 O o _ (one_le_pow_of_one_le' l _) (first_construction_cost_le_size O o γ l h)
+    · obtain ⟨c1, c2⟩ := a7 O o _ (one_le_pow_of_one_le' l _) (hCostBound O o γ l h)
       rw [← pow_mul] at c1 c2
       have k := pow_le_pow_right' l (le_of_add_le_left x1)
       refine ⟨Finset.forall_mem_insert _ _ _ |>.2 ⟨(c2 0).trans k, fun a s => (c1 a s).trans k⟩, fun i => (c2.comp h l i).trans ?_⟩

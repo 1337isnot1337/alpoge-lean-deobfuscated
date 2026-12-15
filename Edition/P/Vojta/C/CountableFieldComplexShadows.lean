@@ -28,13 +28,13 @@ theorem card_closure_eq_complex (L : Type) [Field L] (hL : #L ≤ ℵ₀) : #(Al
     rw [Cardinal.mul_eq_self hC]
   have hle : #(AlgebraicClosureOfRationalFunctions L) ≤ #ℂ :=
     (Algebra.IsAlgebraic.cardinalMk_le_max (FractionRing (MvPolynomial ℂ L)) (AlgebraicClosureOfRationalFunctions L)).trans (max_le hF hC)
-  have hControl4 : #ℂ ≤ #(AlgebraicClosureOfRationalFunctions L) := by
+  have hComplexCardLe : #ℂ ≤ #(AlgebraicClosureOfRationalFunctions L) := by
     refine Cardinal.mk_le_of_injective (f := fun c : ℂ => algebraMap (FractionRing (MvPolynomial ℂ L)) (AlgebraicClosureOfRationalFunctions L)
       (algebraMap (MvPolynomial ℂ L) _ (X c))) ?_
     intro a b h
     exact MvPolynomial.X_injective (IsFractionRing.injective _ (FractionRing (MvPolynomial ℂ L))
       ((algebraMap _ (AlgebraicClosureOfRationalFunctions L)).injective h))
-  exact le_antisymm hle hControl4
+  exact le_antisymm hle hComplexCardLe
 
 theorem map_aeval_int16 {ι R S : Type} [CommRing R] [CommRing S] (f : R →+* S) (a : ι → R) (p : MvPolynomial ι ℤ) :
     f (aeval a p) = aeval (fun i => f (a i)) p := by

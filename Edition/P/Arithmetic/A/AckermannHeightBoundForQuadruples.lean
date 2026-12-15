@@ -27,14 +27,14 @@ theorem le_final_bounds {x y d : ℕ} (hx : 84 ≤ x) (hy : y ≤ x) (hd : d ≤
   have h3 : Le 5 6 x (G (auxDegreeBound3 n ^ 4)) := .of_le_ack (hG _) le_rfl (by bound_by_arithmetic_rules)
   have h4 : Le 5 7 x (coeffHeightBound2 n + 1) := by unfold coeffHeightBound2; bound_by_arithmetic_rules
   have h5 : Le 5 7 x (2 * quadraticDegreeBound n) := by bound_by_arithmetic_rules
-  have h6 : Le 5 4 x (6 * n ^ 2) := by bound_by_arithmetic_rules
+  have hLe4 : Le 5 4 x (6 * n ^ 2) := by bound_by_arithmetic_rules
   have h7 : Le 5 7 x (scaledGrowthBound G n) := by unfold scaledGrowthBound; bound_by_arithmetic_rules
-  have hAuxBound : Le 5 8 x (d * scaledGrowthBound G n) := by bound_by_arithmetic_rules
-  have hGrowth : Le 5 9 x (G (d * scaledGrowthBound G n)) := .of_le_ack (hG _) le_rfl hAuxBound
+  have hLe8 : Le 5 8 x (d * scaledGrowthBound G n) := by bound_by_arithmetic_rules
+  have hLe9 : Le 5 9 x (G (d * scaledGrowthBound G n)) := .of_le_ack (hG _) le_rfl hLe8
   have h0 : Le 5 14 x ((Finset.range (6 * n ^ 2 + 1) ×ˢ Finset.range (d * scaledGrowthBound G n + 1)).sup fun p =>
       composedConstUniform polynomialTransferDenominator polynomialTransferConstant A p.1 (coeffHeightBound2 n) p.2 (2 * quadraticDegreeBound n)) := ⟨Finset.sup_le fun ⟨e, m⟩ h => by
-    have he : Le 5 4 x e := ⟨(Nat.lt_succ_iff.1 (Finset.mem_range.1 (Finset.mem_product.1 h).1)).trans h6.le⟩
-    have hm : Le 5 8 x m := ⟨(Nat.lt_succ_iff.1 (Finset.mem_range.1 (Finset.mem_product.1 h).2)).trans hAuxBound.le⟩
+    have he : Le 5 4 x e := ⟨(Nat.lt_succ_iff.1 (Finset.mem_range.1 (Finset.mem_product.1 h).1)).trans hLe4.le⟩
+    have hm : Le 5 8 x m := ⟨(Nat.lt_succ_iff.1 (Finset.mem_range.1 (Finset.mem_product.1 h).2)).trans hLe8.le⟩
     have hz : Le 5 7 x ((ack (5 + 7))^[7] x) := ⟨le_rfl⟩
     obtain ⟨a, b⟩ := graded_map_le_of_low_weight (Le.base_proof (m := 5) (j := 7) (show 4 ≤ x by omega)).le e 0 _ _ _
       ⟨(he.mono (by omega)).le⟩ ⟨h4.le⟩ ⟨h5.le⟩

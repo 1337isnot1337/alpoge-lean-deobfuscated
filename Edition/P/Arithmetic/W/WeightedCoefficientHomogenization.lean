@@ -13,12 +13,11 @@ noncomputable section
 namespace ArithmeticCore.EffectiveDiophantineBounds
 open NumberField Polynomial
 
-theorem RectangleRepresentation.coeff_degree_eq_one {R : Type} [CommRing R] {a N : ℕ} {G : R[X][X]} (hG :
-    RectangleRepresentation a N G) : G.coeff N = 1 := by
+theorem RectangleRepresentation.coeff_degree_eq_one {R : Type} [CommRing R] {a N : ℕ} {G : R[X][X]} (hG : RectangleRepresentation a N G) : G.coeff N = 1 := by
   have h := hG.monic.leadingCoeff
   rwa [leadingCoeff, hG.deg] at h
 
-namespace SystemBoundWithLead
+namespace LevelPolynomial
 variable {R : Type} [CommRing R]
 
 def tripleForm (d : ℕ) (c : R[X]) : MvPolynomial (Fin 2) R :=
@@ -106,8 +105,7 @@ theorem map_homogenize_frame {S : Type} [CommRing S] (f : R →+* S) (a N : ℕ)
   · exact map_homogenize4 f _ _
   · exact map_zero _
 
-theorem homogenized_is_homogeneous_monic [Nontrivial R] {a N : ℕ} {G : R[X][X]} (hG : RectangleRepresentation a N G) :
-    D.HomogeneousMonicForm a N (of_le_const_level a N G) := by
+theorem homogenized_is_homogeneous_monic [Nontrivial R] {a N : ℕ} {G : R[X][X]} (hG : RectangleRepresentation a N G) : D.HomogeneousMonicForm a N (of_le_const_level a N G) := by
   have h1 : (of_le_const_level a N G).coeff N = 1 := by
     rw [coeff_homogenize_frame, ite_eq_left le_rfl, hG.coeff_degree_eq_one, Nat.sub_self, Nat.mul_zero]
     simp [tripleForm]
@@ -124,10 +122,10 @@ theorem coeff_aeval_one_X_of_homogeneous2 {P : MvPolynomial (Fin 2) R} {n : ℕ}
   have h1 : (Finsupp.single 0 (n - j) + Finsupp.single 1 j : Fin 2 →₀ ℕ) 1 = j := by simp
   rw [Finset.sum_eq_single (Finsupp.single 0 (n - j) + Finsupp.single 1 j)]
   · rw [h1, ite_eq_left rfl]
-  · intro m hm hNonzero
+  · intro m hm hmNe
     rw [ite_eq_right]
     intro hj
-    apply hNonzero
+    apply hmNe
     have hsum := hP (MvPolynomial.mem_support_iff.mp hm)
     rw [ArithmeticCore.D.weight_one_fin_two2] at hsum
     ext k
@@ -136,7 +134,7 @@ theorem coeff_aeval_one_X_of_homogeneous2 {P : MvPolynomial (Fin 2) R} {n : ℕ}
     rw [MvPolynomial.notMem_support_iff.mp hm]
     simp
 
-end SystemBoundWithLead
+end LevelPolynomial
 
 theorem RectangleRepresentation.map {R S : Type} [CommRing R] [CommRing S] [Nontrivial S] (f : R →+* S) {a N : ℕ} {G : R[X][X]}
     (hG : RectangleRepresentation a N G) : RectangleRepresentation a N (G.map (mapRingHom f)) where
@@ -152,9 +150,8 @@ theorem Control.nonneg2 {F : Type} [Field F] [NumberField F] {K : (NumberField.R
 
 theorem Control.of_le_const_level {F : Type} [Field F] [NumberField F] {K : (NumberField.RingOfIntegers F)[X][X]} {Λ : ℝ}
     (hK : Control K Λ) (a N : ℕ) (i : ℕ) (m : Fin 2 →₀ ℕ) :
-    Real.log (max 1 (house ((((SystemBoundWithLead.of_le_const_level a N K).coeff i).coeff m :
-        NumberField.RingOfIntegers F) : F))) ≤ Λ := by
-  rcases SystemBoundWithLead.homogenized_coeff_zero_or_eq a N K i m with h | h
+    Real.log (max 1 (house ((((LevelPolynomial.of_le_const_level a N K).coeff i).coeff m : NumberField.RingOfIntegers F) : F))) ≤ Λ := by
+  rcases LevelPolynomial.homogenized_coeff_zero_or_eq a N K i m with h | h
   · rw [h, ArithmeticCore.D.house_integral_zero]
     simpa using hK.nonneg2
   · rw [h]

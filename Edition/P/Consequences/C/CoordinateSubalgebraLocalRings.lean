@@ -62,17 +62,17 @@ theorem partial_derivation_mem_coordinate_ring (j : 𝓑.Index2 ⊕ ι) {f : Y.E
 def localRing2 (𝔭 : Ideal (coordinateSubalgebra Y)) (hPrime : 𝔭.IsPrime) : Subalgebra P.L Y.E where
   carrier := {f | ∃ s : coordinateSubalgebra Y, s ∉ 𝔭 ∧ (s : Y.E) * f ∈ coordinateSubalgebra Y}
   mul_mem' := by
-    rintro f g ⟨s, hs, hMulEvalBound⟩ ⟨s', hs', hsg⟩
+    rintro f g ⟨s, hs, hOneMul2⟩ ⟨s', hs', hsg⟩
     refine ⟨s * s', hPrime.mul_notMem hs hs', ?_⟩
     have e : ((s * s' : coordinateSubalgebra Y) : Y.E) * (f * g) = (s * f) * (s' * g) := by push_cast; ring
     rw [e]
-    exact mul_mem hMulEvalBound hsg
+    exact mul_mem hOneMul2 hsg
   add_mem' := by
-    rintro f g ⟨s, hs, hMulEvalBound⟩ ⟨s', hs', hsg⟩
+    rintro f g ⟨s, hs, hOneMul2⟩ ⟨s', hs', hsg⟩
     refine ⟨s * s', hPrime.mul_notMem hs hs', ?_⟩
     have e : ((s * s' : coordinateSubalgebra Y) : Y.E) * (f + g) = s' * (s * f) + s * (s' * g) := by push_cast; ring
     rw [e]
-    exact add_mem (mul_mem s'.2 hMulEvalBound) (mul_mem s.2 hsg)
+    exact add_mem (mul_mem s'.2 hOneMul2) (mul_mem s.2 hsg)
   algebraMap_mem' c := ⟨1, (Ideal.ne_top_iff_one _).1 hPrime.ne_top, by
     simp⟩
 
@@ -85,16 +85,16 @@ theorem mem_local_ring_of_mem {𝔭 : Ideal (coordinateSubalgebra Y)} (hPrime : 
 
 theorem pd_mem_local_ring (j : 𝓑.Index2 ⊕ ι) {𝔭 : Ideal (coordinateSubalgebra Y)} (hPrime : 𝔭.IsPrime) {f : Y.E}
     (hf : f ∈ localRing2 Y 𝔭 hPrime) : Y.pd j f ∈ localRing2 Y 𝔭 hPrime := by
-  obtain ⟨s, hs, hMulEvalBound⟩ := hf
+  obtain ⟨s, hs, hOneMul2⟩ := hf
   refine ⟨s * s, hPrime.mul_notMem hs hs, ?_⟩
   have e : ((s * s : coordinateSubalgebra Y) : Y.E) * Y.pd j f =
       s * Y.pd j (s * f) - Y.pd j (s : Y.E) * (s * f) := by
     rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]; push_cast; ring
   rw [e]
-  exact sub_mem (mul_mem s.2 (partial_derivation_mem_coordinate_ring Y j hMulEvalBound)) (mul_mem (partial_derivation_mem_coordinate_ring Y j s.2) hMulEvalBound)
+  exact sub_mem (mul_mem s.2 (partial_derivation_mem_coordinate_ring Y j hOneMul2)) (mul_mem (partial_derivation_mem_coordinate_ring Y j s.2) hOneMul2)
 
 theorem mem_of_mem_all_local_rings {f : Y.E}
-    (h : ∀ (𝔪 : Ideal (coordinateSubalgebra Y)) (hMaxIdeal : 𝔪.IsMaximal), f ∈ localRing2 Y 𝔪 hMaxIdeal.isPrime) : f ∈ coordinateSubalgebra Y := by
+    (h : ∀ (𝔪 : Ideal (coordinateSubalgebra Y)) (hMax14 : 𝔪.IsMaximal), f ∈ localRing2 Y 𝔪 hMax14.isPrime) : f ∈ coordinateSubalgebra Y := by
   let I : Ideal (coordinateSubalgebra Y) :=
     { carrier := {s | (s : Y.E) * f ∈ coordinateSubalgebra Y}
       add_mem' := fun {a b} ha hb => by
@@ -108,23 +108,23 @@ theorem mem_of_mem_all_local_rings {f : Y.E}
   · have : (1 : coordinateSubalgebra Y) ∈ I := hI ▸ Submodule.mem_top
     simpa [I] using this
   · obtain ⟨M, hM, hIM⟩ := Ideal.exists_le_maximal I hI
-    obtain ⟨s, hs, hMulEvalBound⟩ := h M hM
-    exact absurd (hIM hMulEvalBound) hs
+    obtain ⟨s, hs, hOneMul2⟩ := h M hM
+    exact absurd (hIM hOneMul2) hs
 
 theorem copy_eval_t_ne_of_ne {p q : 𝓑.Index2 ⊕ ι} (h : p ≠ q) : P.x p 𝓑.t ≠ P.x q 𝓑.t := by
   intro he
   have h1 : LinearIndependent k ![(1 : K), 𝓑.t] := by
     rw [LinearIndependent.pair_iff]
-    intro s u hsu
+    intro s u hUProp
     by_cases hu : u = 0
     · subst hu
-      simp only [zero_smul, add_zero, smul_eq_zero, one_ne_zero, or_false] at hsu
-      exact ⟨hsu, rfl⟩
+      simp only [zero_smul, add_zero, smul_eq_zero, one_ne_zero, or_false] at hUProp
+      exact ⟨hUProp, rfl⟩
     · refine absurd ?_ 𝓑.transcendental
       have : 𝓑.t = algebraMap k K (-(s / u)) := by
-        rw [Algebra.smul_def, Algebra.smul_def, mul_one] at hsu
+        rw [Algebra.smul_def, Algebra.smul_def, mul_one] at hUProp
         rw [map_neg, map_div₀, eq_neg_iff_add_eq_zero, add_comm, div_add' _ _ _ ((_root_.map_ne_zero _).2 hu),
-          mul_comm, hsu, zero_div]
+          mul_comm, hUProp, zero_div]
       rw [this]
       exact isAlgebraic_algebraMap _
   have hli := P.independent p 2 _ h1

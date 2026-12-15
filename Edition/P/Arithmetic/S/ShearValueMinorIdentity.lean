@@ -48,12 +48,12 @@ private lemma weighted_minor_eq_shear_value {F : Type} [Field F] (Λ : Finset (F
     weightedMinor (Λ : Set (Fin 3)) z (Fin.cons z fun _ : Fin 1 => y) (complementIndex p.1) (fun _ => p.2) =
       c / (∏ l ∈ Λ, z l) * eval z (shearFamily Λ G p) := by
   obtain ⟨a, j⟩ := p
-  have hIdem : crossProduct z y a = c * eval z (pderiv a G) := by simpa using congrFun hzy a
-  have hRest : ∏ l ∈ Λ.erase a, z l ≠ 0 :=
+  have hCrossEq : crossProduct z y a = c * eval z (pderiv a G) := by simpa using congrFun hzy a
+  have hProdEraseNeZero : ∏ l ∈ Λ.erase a, z l ≠ 0 :=
     Finset.prod_ne_zero_iff.mpr fun l hl => hz l (Finset.mem_of_mem_erase hl)
   unfold weightedMinor
   simp only [Finset.mem_coe]
-  rw [det_complement_eq_cross, hIdem, prod_ratio_complement, prod_eq_ite_mul_prod_erase Λ z a]
+  rw [det_complement_eq_cross, hCrossEq, prod_ratio_complement, prod_eq_ite_mul_prod_erase Λ z a]
   simp only [shearFamily, eval_mul, eval_pow, eval_X, apply_ite (eval z), map_one]
   split_ifs with ha
   · have hza : z a ≠ 0 := hz a ha
@@ -63,14 +63,14 @@ private lemma weighted_minor_eq_shear_value {F : Type} [Field F] (Λ : Finset (F
 theorem shear_value_height_bound_holds : ShearValueHeightBound := by
   intro F _ _ Λ G z y c hc hz hzy
   have hs : c / ∏ l ∈ Λ, z l ≠ 0 := div_ne_zero hc (Finset.prod_ne_zero_iff.mpr hz)
-  have hSetEq5 : (fun p => eval z (shearFamily Λ G p)) = (c / ∏ l ∈ Λ, z l)⁻¹ •
+  have hEvalFunEq : (fun p => eval z (shearFamily Λ G p)) = (c / ∏ l ∈ Λ, z l)⁻¹ •
       ((fun q : (Fin 2 → Fin 3) × (Fin 2 → Fin 3) =>
         weightedMinor (Λ : Set (Fin 3)) z (Fin.cons z fun _ : Fin 1 => y) q.1 q.2) ∘
         fun p : Fin 3 × Fin 3 => (complementIndex p.1, fun _ => p.2)) := by
     funext p
     rw [Pi.smul_apply, Function.comp_apply, smul_eq_mul, weighted_minor_eq_shear_value Λ G z y c hz hzy p,
       ← mul_assoc, inv_mul_cancel₀ hs, one_mul]
-  rw [hSetEq5, logHeight_smul_eq_logHeight _ (inv_ne_zero hs)]
+  rw [hEvalFunEq, logHeight_smul_eq_logHeight _ (inv_ne_zero hs)]
   exact logHeight_comp_le _ _
 
 end ArithmeticCore.WeightedCopyFamily.ProjectiveLineIndex

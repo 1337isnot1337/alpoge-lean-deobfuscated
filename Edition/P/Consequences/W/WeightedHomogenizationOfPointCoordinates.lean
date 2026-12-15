@@ -88,7 +88,7 @@ private theorem exists_bounded_left_homogenization {σ κ : Type} (o : σ) {g : 
   have hL := polynomial_bound_properties2 (σ ⊕ κ) (σ ⊕ κ) g g P P
   refine ⟨∑ k ∈ Finset.range (g + 1), X (Sum.inl o) ^ (g - k) * weightedHomogeneousComponent (inlWeight σ κ) k P,
     ?_, ?_, ?_⟩
-  · have hPointwise : ∀ k ∈ Finset.range (g + 1), Bounded2 (2 * g)
+  · have hRangeBounded : ∀ k ∈ Finset.range (g + 1), Bounded2 (2 * g)
         (X (Sum.inl o) ^ (g - k) * weightedHomogeneousComponent (inlWeight σ κ) k P) := by
       intro k _
       have hX := (polynomial_bound_properties2 (σ ⊕ κ) (σ ⊕ κ) 1 1 (X (Sum.inl o)) (X (Sum.inl o))).2.2.2.2.2.2.2.1
@@ -100,7 +100,7 @@ private theorem exists_bounded_left_homogenization {σ κ : Type} (o : σ) {g : 
     have hs := ((polynomial_bound_properties2 (σ ⊕ κ) ℕ (2 * g) (2 * g) P P).2.2.2.2.2.2.2.2.2.2.2.2.1
       (Finset.range (g + 1))
       (fun k => X (Sum.inl o) ^ (g - k) * weightedHomogeneousComponent (inlWeight σ κ) k P)
-      hPointwise).1
+      hRangeBounded).1
     rw [Finset.card_range] at hs
     exact hs.mono (by omega)
   · refine IsWeightedHomogeneous.sum _ _ _ fun k hk => ?_
@@ -111,8 +111,8 @@ private theorem exists_bounded_left_homogenization {σ κ : Type} (o : σ) {g : 
     simp [inlWeight]
     omega
   · intro R _ x hx
-    have hdeg : P.totalDegree ≤ g := hP.1
-    conv_rhs => rw [← sum_left_weight_components_eq hdeg]
+    have hDegPLe : P.totalDegree ≤ g := hP.1
+    conv_rhs => rw [← sum_left_weight_components_eq hDegPLe]
     simp [map_sum, hx]
 
 private theorem homogeneous_of_left_weight_subst {σ κ R : Type} [CommRing R] {n : ℕ}
@@ -123,7 +123,7 @@ private theorem homogeneous_of_left_weight_subst {σ κ R : Type} [CommRing R] {
   refine IsHomogeneous.sum _ _ _ fun d hd => ?_
   rw [aeval_monomial]
   have hw : Finsupp.weight (inlWeight σ κ) d = n := hφ (mem_support_iff.1 hd)
-  have hProdBound : IsHomogeneous
+  have hMonomialHomog : IsHomogeneous
       (d.prod fun i k => (Sum.elim X (fun i => C (c i)) i : MvPolynomial σ R) ^ k) n := by
     rw [← hw, Finsupp.prod, Finsupp.weight_apply, Finsupp.sum]
     refine IsHomogeneous.prod _ _ _ fun i _ => ?_
@@ -133,9 +133,9 @@ private theorem homogeneous_of_left_weight_subst {σ κ R : Type} [CommRing R] {
   have hC : IsHomogeneous (algebraMap ℤ (MvPolynomial σ R) (φ.coeff d)) 0 := by
     rw [eq_intCast, ← map_intCast (C : R →+* MvPolynomial σ R)]
     exact isHomogeneous_C σ _
-  simpa using hC.mul hProdBound
+  simpa using hC.mul hMonomialHomog
 
-theorem exists_bounded_homogeneous_point_reps {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (hConst : BoundedSpecializationEquations G) (S : ProductCompatibility)
+theorem exists_bounded_homogeneous_point_reps {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (hGrowthAux20 : BoundedSpecializationEquations G) (S : ProductCompatibility)
     {g m : ℕ} (hgm : g ≤ m) (hr : S.r + 1 ≤ g) {K₀ : Type} [Field K₀] [Algebra S.k K₀] [Algebra S.E K₀]
     {Z : S.G.RationalPoint2 K₀} {chartIndex4 : Fin (S.r + 1)} {ζ : Fin (S.r + 1) → K₀}
     {T₀ : Finset (Fin (S.r + 1))} (hDataZ : S.PointOfSize g Z chartIndex4 ζ T₀) (Ω : Type) [Field Ω] [CharZero Ω]
@@ -160,11 +160,11 @@ theorem exists_bounded_homogeneous_point_reps {G : ℕ → ℕ} (hG : Good G) (h
   have hr : S.r + 1 ≤ m := hr.trans hgm
   set ξ : Fin (S.r + 1) → Ω := fun l => algebraMap K₀ Ω (ζ l) with hξ
   set xiRestricted : T₀ → Ω := fun t => ξ t with hXiAux9
-  have hXiBase : ξ chartIndex4 = 1 := by simp [ξ, hDataZ.1.2.1]
+  have hXiBaseOne : ξ chartIndex4 = 1 := by simp [ξ, hDataZ.1.2.1]
   have hind : AlgebraicIndependent S.E xiRestricted :=
     hDataZ.2.2.1.map' (f := IsScalarTower.toAlgHom S.E K₀ Ω) (algebraMap K₀ Ω).injective
-  have hIndep4 : AlgebraicIndependent ℚ xiRestricted := (S.algebraic_independent_iff_rat xiRestricted).1 hind
-  have hXi5 : ∀ l, AlgOfSize2 g xiRestricted (ξ l) := fun l => by
+  have hIndepRat : AlgebraicIndependent ℚ xiRestricted := (S.algebraic_independent_iff_rat xiRestricted).1 hind
+  have hXiAlgOfSize : ∀ l, AlgOfSize2 g xiRestricted (ξ l) := fun l => by
     have e : (fun o : Option T₀ => o.elim (ξ l) xiRestricted) =
         fun o => algebraMap K₀ Ω (o.elim (ζ l) fun t : T₀ => ζ t) := by
       funext o
@@ -172,23 +172,23 @@ theorem exists_bounded_homogeneous_point_reps {G : ℕ → ℕ} (hG : Good G) (h
     change Exceptional2 g _
     rw [e]
     exact exceptional_map2 _ (hDataZ.2.2.2 l)
-  have hAlgOverAdjoin : ∀ l, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range xiRestricted)) (y l) := fun l =>
-    DifferenceEquationsReduction.is_algebraic_adjoin_of_alg_of_size2 hIndep4 (hBoundE2 l)
-  have hFix13 : ∀ σ : Ω ≃ₐ[S.E] Ω, (∀ l, σ (ξ l) = ξ l) → ∀ l, σ (y l) = y l := by
+  have hYAlgebraic : ∀ l, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range xiRestricted)) (y l) := fun l =>
+    DifferenceEquationsReduction.is_algebraic_adjoin_of_alg_of_size2 hIndepRat (hBoundE2 l)
+  have hFixXiFixY : ∀ σ : Ω ≃ₐ[S.E] Ω, (∀ l, σ (ξ l) = ξ l) → ∀ l, σ (y l) = y l := by
     intro σ hσ l
     have h1 := S.G.map_has_coords S.homogeneous ((σ : Ω →ₐ[S.E] Ω).restrictScalars S.k) hΨ
     rw [hfix σ hσ] at h1
     have h2 := IntegralApproximationReduction.normalized_rep_unique hΨ h1 hy.2.1 (by simp [hy.2.1])
     exact (congrFun h2 l).symm
-  set gens : S.E ⊕ Fin (S.r + 1) → Ω := Sum.elim (fun e => algebraMap S.E Ω e) ξ with hValE2
-  have hSubBound2 : IntermediateField.adjoin ℚ (Set.range xiRestricted) ≤ gen gens :=
+  set xiCombined : S.E ⊕ Fin (S.r + 1) → Ω := Sum.elim (fun e => algebraMap S.E Ω e) ξ with hValE2
+  have hAdjoinLeGen : IntermediateField.adjoin ℚ (Set.range xiRestricted) ≤ gen xiCombined :=
     IntermediateField.adjoin_le_iff.2 (by
       rintro _ ⟨t, rfl⟩
       exact IntermediateField.subset_adjoin _ _ ⟨Sum.inr t, rfl⟩)
-  have hMemE2 : ∀ l, y l ∈ gen gens := fun l =>
-    IntegralApproximationReduction.mem_gen_of_algebraic_of_fixed (k := S.E) gens
+  have hYMemGen : ∀ l, y l ∈ gen xiCombined := fun l =>
+    IntegralApproximationReduction.mem_gen_of_algebraic_of_fixed (k := S.E) xiCombined
       (fun c => IntermediateField.subset_adjoin _ _ ⟨Sum.inl c, rfl⟩) (y l)
-      (isAlgebraic_of_le2 hSubBound2 (hAlgOverAdjoin l)) (fun σ hσ => hFix13 σ (fun j => hσ (Sum.inr j)) l)
+      (isAlgebraic_of_le2 hAdjoinLeGen (hYAlgebraic l)) (fun σ hσ => hFixXiFixY σ (fun j => hσ (Sum.inr j)) l)
   have hcard : Fintype.card (Fin (S.r + 1) ⊕ Fin (S.r + 1)) + Fintype.card T₀ ≤ G m := by
     have hT : T₀.card ≤ S.r + 1 := by simpa using T₀.card_le_univ
     have := three_mul_add_one_le_growth3 hG m
@@ -197,11 +197,11 @@ theorem exists_bounded_homogeneous_point_reps {G : ℕ → ℕ} (hG : Good G) (h
   have hsize : ∀ l, AlgOfSize2 (G m) xiRestricted (Sum.elim ξ y l) := by
     intro l
     cases l with
-    | inl j => exact (hXi5 j).mono (hgm.trans hm1)
+    | inl j => exact (hXiAlgOfSize j).mono (hgm.trans hm1)
     | inr j => exact (hBoundE2 j).mono hm1
   obtain ⟨V, s, hV, -, hs, hspec⟩ :=
-    hConst (G m) (Fin (S.r + 1) ⊕ Fin (S.r + 1)) T₀ S.E Ω xiRestricted (Sum.elim ξ y) hcard hind hsize
-  have hSigmaMap : ∀ σ : Ω ≃ₐ[ℚ] Ω, (∀ t ∈ V, σ (algebraMap S.E Ω t) = algebraMap S.E Ω t) → ∀ q ∈ s,
+    hGrowthAux20 (G m) (Fin (S.r + 1) ⊕ Fin (S.r + 1)) T₀ S.E Ω xiRestricted (Sum.elim ξ y) hcard hind hsize
+  have hGaloisFixS : ∀ σ : Ω ≃ₐ[ℚ] Ω, (∀ t ∈ V, σ (algebraMap S.E Ω t) = algebraMap S.E Ω t) → ∀ q ∈ s,
       ∀ x : Fin (S.r + 1) ⊕ Fin (S.r + 1) → Ω, aeval (fun i => σ (x i)) q = σ (aeval x q) := by
     intro σ hσ q hq x
     simp only [aeval_def, eval₂_eq, map_sum, map_mul, map_prod, map_pow]
@@ -222,26 +222,26 @@ theorem exists_bounded_homogeneous_point_reps {G : ℕ → ℕ} (hG : Good G) (h
     cases i <;> simp
   have hFixingAut : ∀ σ : Ω ≃ₐ[ℚ] Ω, (∀ t ∈ V, σ (algebraMap S.E Ω t) = algebraMap S.E Ω t) →
       (∀ j, σ (ξ j) = ξ j) → ∀ l, σ (y l) = y l := by
-    intro σ hSigmaImage hSigma13 l
-    have homogeneous_eq_span_variable_pow : SpecializesPolynomialRelations S.E (Sum.elim ξ y) (fun i => σ (Sum.elim ξ y i)) :=
-      (hspec Ω _).1 fun q hq => by rw [hSigmaMap σ hSigmaImage q hq, (hspec Ω _).2 (fun _ h => h) q hq, map_zero]
-    obtain ⟨p, q, hpq⟩ := (IntermediateField.mem_adjoin_range_iff ℚ gens (y l)).1 (hMemE2 l)
-    by_cases hqPos2 : aeval gens q = 0
-    · rw [hpq, hqPos2, div_zero, map_zero]
+    intro σ hSigmaFixBase hSigmaFixXi l
+    have hSpecializes : SpecializesPolynomialRelations S.E (Sum.elim ξ y) (fun i => σ (Sum.elim ξ y i)) :=
+      (hspec Ω _).1 fun q hq => by rw [hGaloisFixS σ hSigmaFixBase q hq, (hspec Ω _).2 (fun _ h => h) q hq, map_zero]
+    obtain ⟨p, q, hpq⟩ := (IntermediateField.mem_adjoin_range_iff ℚ xiCombined (y l)).1 (hYMemGen l)
+    by_cases hqEvalZero : aeval xiCombined q = 0
+    · rw [hpq, hqEvalZero, div_zero, map_zero]
     have hrel : aeval (Sum.elim ξ y) (φ q * X (Sum.inr l) - φ p) = 0 := by
       rw [map_sub, map_mul, aeval_X, hφ, hφ]
       simp only [Sum.elim_inl, Sum.elim_inr]
       rw [← hValE2]
-      have h1 : aeval gens q * (aeval gens p / aeval gens q) = aeval gens p := by field_simp
+      have h1 : aeval xiCombined q * (aeval xiCombined p / aeval xiCombined q) = aeval xiCombined p := by field_simp
       rw [← hpq] at h1
       rw [h1, sub_self]
-    have hSumZero3 := homogeneous_eq_span_variable_pow _ hrel
-    rw [map_sub, map_mul, aeval_X, hφ, hφ] at hSumZero3
-    simp only [Sum.elim_inl, Sum.elim_inr, hSigma13] at hSumZero3
-    rw [← hValE2] at hSumZero3
-    have hy' : y l * aeval gens q = aeval gens p := by rw [hpq]; field_simp
-    apply mul_right_cancel₀ hqPos2
-    linear_combination hSumZero3 - hy'
+    have hRelEval := hSpecializes _ hrel
+    rw [map_sub, map_mul, aeval_X, hφ, hφ] at hRelEval
+    simp only [Sum.elim_inl, Sum.elim_inr, hSigmaFixXi] at hRelEval
+    rw [← hValE2] at hRelEval
+    have hy' : y l * aeval xiCombined q = aeval xiCombined p := by rw [hpq]; field_simp
+    apply mul_right_cancel₀ hqEvalZero
+    linear_combination hRelEval - hy'
   set w' : Fin (S.r + 1) ⊕ V → Ω := Sum.elim ξ fun t => algebraMap S.E Ω t with hw'
   have hle' : IntermediateField.adjoin ℚ (Set.range xiRestricted) ≤ gen w' :=
     IntermediateField.adjoin_le_iff.2 (by
@@ -249,10 +249,10 @@ theorem exists_bounded_homogeneous_point_reps {G : ℕ → ℕ} (hG : Good G) (h
       exact IntermediateField.subset_adjoin _ _ ⟨Sum.inl t, rfl⟩)
   have hmem : ∀ l, y l ∈ gen w' := fun l =>
     IntegralApproximationReduction.mem_gen_of_algebraic_of_fixed (k := ℚ) w' (fun q => IntermediateField.algebraMap_mem _ q) (y l)
-      (isAlgebraic_of_le2 hle' (hAlgOverAdjoin l))
+      (isAlgebraic_of_le2 hle' (hYAlgebraic l))
       (fun σ hσ => hFixingAut σ (fun t ht => hσ (Sum.inr ⟨t, ht⟩)) (fun j => hσ (Sum.inl j)) l)
-  let B : IndependentParameterField := { K := Ω, τ := T₀, y := xiRestricted, indep := hIndep4 }
-  have product_le_saturatedFamily : B.StructuralData (G^[3] m) w' := by
+  let B : IndependentParameterField := { K := Ω, τ := T₀, y := xiRestricted, indep := hIndepRat }
+  have hGradedFamily : B.StructuralData (G^[3] m) w' := by
     refine ⟨?_, ?_, ?_⟩
     · change Fintype.card T₀ ≤ _
       rw [Fintype.card_coe]
@@ -262,16 +262,16 @@ theorem exists_bounded_homogeneous_point_reps {G : ℕ → ℕ} (hG : Good G) (h
       exact (hL.2.2.2.2.1 2 m _ _ (hr.trans (hle 0 2 (by omega))) hV.1).1
     · intro i
       cases i with
-      | inl j => exact (hXi5 j).mono ((hgm.trans (hle 0 3 (by omega))))
+      | inl j => exact (hXiAlgOfSize j).mono ((hgm.trans (hle 0 3 (by omega))))
       | inr t =>
         exact AlgOfSize2.mono (hle 2 3 (by omega))
           (algOfSize_of_exceptional2 (exceptional_map2 (algebraMap S.E Ω) (hV.2 t t.2)))
-  choose a b ha hb hNonneg6 hab using fun l =>
-    hT.1.2.2.2.2.1 B (G^[3] m) (Fin (S.r + 1) ⊕ V) w' (y l) product_le_saturatedFamily
+  choose a b ha hb hbNe11 hab using fun l =>
+    hT.1.2.2.2.2.1 B (G^[3] m) (Fin (S.r + 1) ⊕ V) w' (y l) hGradedFamily
       ((hBoundE2 l).mono (hle 0 3 (by omega))) (hmem l)
   let A' : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1) ⊕ V) ℤ :=
     fun l => a l * ∏ j ∈ Finset.univ.erase l, b j
-  have hu : ∏ j, aeval w' (b j) ≠ 0 := Finset.prod_ne_zero_iff.2 fun j _ => hNonneg6 j
+  have hu : ∏ j, aeval w' (b j) ≠ 0 := Finset.prod_ne_zero_iff.2 fun j _ => hbNe11 j
   have hEvalSpec5 : Ψ.Has2 fun l => aeval w' (A' l) := by
     have h1 := hΨ.smul hu
     convert h1 using 1
@@ -279,7 +279,7 @@ theorem exists_bounded_homogeneous_point_reps {G : ℕ → ℕ} (hG : Good G) (h
     simp only [A', map_mul, map_prod, Pi.smul_apply, smul_eq_mul, ← hab l]
     rw [← Finset.mul_prod_erase Finset.univ (fun j => aeval w' (b j)) (Finset.mem_univ l)]
     ring
-  have hAPrimeBound2 : ∀ l, Bounded2 (G^[5] m) (A' l) := by
+  have hFamilyProp : ∀ l, Bounded2 (G^[5] m) (A' l) := by
     intro l
     have hp := ((polynomial_bound_properties2 (Fin (S.r + 1) ⊕ V) (Fin (S.r + 1)) (G^[4] m) (G^[4] m) (a l)
       (a l)).2.2.2.2.2.2.2.2.2.2.2.2.1 (Finset.univ.erase l) b fun j _ => hb j).2
@@ -291,7 +291,7 @@ theorem exists_bounded_homogeneous_point_reps {G : ℕ → ℕ} (hG : Good G) (h
       exact (by omega : S.r + 1 ≤ m).trans (hle 0 4 (by omega))
     have := (hL.2.2.2.2.1 4 m _ _ hc le_rfl).2.1
     nlinarith
-  choose Q hQb hHerm hQe using fun l => exists_bounded_left_homogenization (κ := V) chartIndex4 (hAPrimeBound2 l)
+  choose Q hQb hQBound37 hQe using fun l => exists_bounded_left_homogenization (κ := V) chartIndex4 (hFamilyProp l)
   refine ⟨V, inferInstance, fun t => t, G^[5] m, Q, ?_, ?_, ?_, ?_, ?_⟩
   · rw [Fintype.card_coe]
     exact hV.1.trans (hle 2 6 (by omega))
@@ -300,8 +300,8 @@ theorem exists_bounded_homogeneous_point_reps {G : ℕ → ℕ} (hG : Good G) (h
     refine (hQb l).mono ?_
     have := three_mul_add_one_le_growth3 hG (G^[5] m)
     rwa [← Function.iterate_succ_apply' G 5 m] at this
-  · exact fun l => homogeneous_of_left_weight_subst (hHerm l) _
+  · exact fun l => homogeneous_of_left_weight_subst (hQBound37 l) _
   · convert hEvalSpec5 using 2 with l
-    exact hQe l Ω w' hXiBase
+    exact hQe l Ω w' hXiBaseOne
 
 end ArithmeticResults.LogCotangent2.PolynomialQuotientMapStatement

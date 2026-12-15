@@ -49,12 +49,11 @@ private lemma weierstrassPoint_add_period (z : ℂ) {l : ℂ} (hl : l ∈ L.latt
       (L.derivWeierstrassP_add_coe z ⟨l, hl⟩)
   by_cases hz : z ∈ L.lattice
   · rw [weierstrassPoint_eq_zero_of_mem hW hz, weierstrassPoint_eq_zero_of_mem hW (add_mem hz hl)]
-  · have hz4 : z + l ∉ L.lattice := fun h ↦ hz (by simpa using sub_mem h hl)
-    simp only [uniformizationPoint, hz, hz4, dite_false, Point.some.injEq]
+  · have hShiftNotMem : z + l ∉ L.lattice := fun h ↦ hz (by simpa using sub_mem h hl)
+    simp only [uniformizationPoint, hz, hShiftNotMem, dite_false, Point.some.injEq]
     exact ⟨hX, hY⟩
 
-private lemma weierstrassPoint_add_of_good_shift (hF : WeierstrassPFiberDescription) (hCBound :
-    UniformizationCoordinateAddition) (z : ℂ) {t : ℂ}
+private lemma weierstrassPoint_add_of_good_shift (hF : WeierstrassPFiberDescription) (hPeriods2 : UniformizationCoordinateAddition) (z : ℂ) {t : ℂ}
     (ht : t ∉ exceptionalShifts L z) :
     uniformizationPoint hW (z + t) = uniformizationPoint hW z + uniformizationPoint hW t := by
   simp only [exceptionalShifts, Set.mem_ofPred_eq, not_or] at ht
@@ -64,26 +63,26 @@ private lemma weierstrassPoint_add_of_good_shift (hF : WeierstrassPFiberDescript
   have hP : L.weierstrassP z ≠ L.weierstrassP t := fun h ↦
     ((hF L).2 z hz t ht h).elim hd hs
   have hX : uniformizationX W L z ≠ uniformizationX W L t := fun h ↦ hP (by simpa [uniformizationX] using h)
-  obtain ⟨hx, hy⟩ := hCBound W L z t hz ht hP
+  obtain ⟨hx, hy⟩ := hPeriods2 W L z t hz ht hP
   simp only [uniformizationPoint, hz, ht, hs, dite_false, Point.add_of_X_ne hX, Point.some.injEq]
   exact ⟨hx, hy⟩
 
-private lemma weierstrassPoint_add (hF : WeierstrassPFiberDescription) (hCBound : UniformizationCoordinateAddition) (z w : ℂ) :
+private lemma weierstrassPoint_add (hF : WeierstrassPFiberDescription) (hPeriods2 : UniformizationCoordinateAddition) (z w : ℂ) :
     uniformizationPoint hW (z + w) = uniformizationPoint hW z + uniformizationPoint hW w := by
   obtain ⟨t, ht⟩ : ∃ t, t ∈ (exceptionalShifts L (z + w) ∪ exceptionalShifts L w ∪
       (w + ·) ⁻¹' exceptionalShifts L z)ᶜ :=
     ((((exceptionalShifts_countable L _).union (exceptionalShifts_countable L w)).union
       ((exceptionalShifts_countable L z).preimage (add_right_injective w))).dense_compl ℝ).nonempty
   simp only [Set.mem_compl_iff, Set.mem_union, Set.mem_preimage, not_or] at ht
-  have h := weierstrassPoint_add_of_good_shift hW hF hCBound z ht.2
-  rw [← add_assoc, weierstrassPoint_add_of_good_shift hW hF hCBound _ ht.1.1, weierstrassPoint_add_of_good_shift hW hF hCBound w ht.1.2,
+  have h := weierstrassPoint_add_of_good_shift hW hF hPeriods2 z ht.2
+  rw [← add_assoc, weierstrassPoint_add_of_good_shift hW hF hPeriods2 _ ht.1.1, weierstrassPoint_add_of_good_shift hW hF hPeriods2 w ht.1.2,
     ← add_assoc] at h
   exact add_right_cancel h
 
 theorem uniformization_of_addition_formula : CoordinatesToUniformization := by
-  intro hF hC hCBound W L hL
+  intro hF hC hPeriods2 W L hL
   obtain ⟨hW, hsurj⟩ := hC W L hL
-  refine ⟨AddMonoidHom.mk' (uniformizationPoint hW) (weierstrassPoint_add hW hF hCBound), ?_, ?_, ?_⟩
+  refine ⟨AddMonoidHom.mk' (uniformizationPoint hW) (weierstrassPoint_add hW hF hPeriods2), ?_, ?_, ?_⟩
   · rintro (_ | ⟨x, y, h⟩)
     · exact ⟨0, weierstrassPoint_eq_zero_of_mem hW L.lattice.zero_mem⟩
     · obtain ⟨z, hz, hx, hy⟩ := hsurj x y h.1

@@ -30,7 +30,7 @@ def HomogeneousNullstellensatzPower : Prop :=
 def ExistsNonsingularSelection2 : Prop :=
   ∀ (K : Type) [Field K] (q N : ℕ) (β : Type) (e : β → MvPolynomial (Fin q) K), (∀ b, (e b).IsHomogeneous N) →
     (∀ g : MvPolynomial (Fin q) K, g.IsHomogeneous N → g ∈ Submodule.span K (Set.range e)) →
-    ∃ selectionMatrix : HomogeneousExponent2 q N → β, (homogeneousCoeffMatrix (e ∘ selectionMatrix)).det ≠ 0
+    ∃ indexMap19 : HomogeneousExponent2 q N → β, (homogeneousCoeffMatrix (e ∘ indexMap19)).det ≠ 0
 
 def HomogeneousDimDetSubst : Prop :=
   ∀ (K : Type) [Field K] (q N : ℕ), finrank K (homogeneousSubmodule (Fin q) K N) = Fintype.card (HomogeneousExponent2 q N) ∧

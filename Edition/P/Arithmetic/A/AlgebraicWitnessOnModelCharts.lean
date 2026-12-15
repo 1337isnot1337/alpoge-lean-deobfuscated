@@ -9,7 +9,7 @@ public import P.Arithmetic.G.GenericCurveGenusSpecialization
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial ArithmeticResults.Curves2 IntermediateField
 
 namespace AlgebraicWitnessChart
@@ -173,7 +173,7 @@ theorem map_bivariate_of_coefficients {n : ℕ} (f : R →+* S) (c : Fin (n + 1)
 theorem bivariate_of_coefficient_vector {n : ℕ} {G : R[X][X]} (hG : G.natDegree ≤ n ∧ ∀ i, (G.coeff i).natDegree ≤ n) :
     bivariateOfCoefficients (coeffGrid n G) = G := by
   ext j i
-  have hPointwise : ∀ p : Fin (n + 1) × Fin (n + 1),
+  have hCoeffFormula : ∀ p : Fin (n + 1) × Fin (n + 1),
       ((C (C (coeffGrid n G p)) * C (X ^ (p.1 : ℕ)) * X ^ (p.2 : ℕ) : R[X][X]).coeff j).coeff i =
         if (p.2 : ℕ) = j ∧ (p.1 : ℕ) = i then (G.coeff j).coeff i else 0 := by
     intro p
@@ -188,7 +188,7 @@ theorem bivariate_of_coefficient_vector {n : ℕ} {G : R[X][X]} (hG : G.natDegre
       · exact absurd (by omega) h2
       · simp
       · rfl
-  simp only [bivariateOfCoefficients, finsetSum_coeff, hPointwise]
+  simp only [bivariateOfCoefficients, finsetSum_coeff, hCoeffFormula]
   by_cases hj : j ≤ n
   · by_cases hi : i ≤ n
     · rw [Finset.sum_eq_single (⟨⟨i, by omega⟩, ⟨j, by omega⟩⟩ : Fin (n + 1) × Fin (n + 1))]
@@ -240,7 +240,7 @@ theorem map_ne_zero_of_unit_coeff [Nontrivial S] (f : R →+* S) {p : R[X]} {m :
 
 end Algebra
 
-section PolynomialRelations2
+section FractionField3
 variable {A k : Type} [CommRing A] [IsDomain A] [Field k] [Algebra A k] [IsFractionRing A k]
 
 def denominatorProduct3 (S : Finset k) : A :=
@@ -281,10 +281,10 @@ theorem exists_unit_lift_of_mem_chart {z : k} (hz : z ∈ S) :
   exact IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors s.prop
 
 theorem is_unit_of_lift_mem_chart {u : R} (hu : IsLocalization.Away.lift (denominatorProduct3 S) h u ∈ S) : IsUnit u := by
-  obtain ⟨v, hWitness, hvu⟩ := exists_unit_lift_of_mem_chart S R h hu
+  obtain ⟨v, hVMem, hvu⟩ := exists_unit_lift_of_mem_chart S R h hu
   rwa [← lift_injective2 S hS R h hvu]
 
-end PolynomialRelations2
+end FractionField3
 
 theorem eval_integralTransform {k K : Type} [Field k] [Field K] [Algebra k K] (μ : k[X]) (P : k[X][X]) (b : k[X]) {r : ℕ}
     (hr : μ.natDegree ≤ r) {t y x : K} (hx : P.eval₂ (aeval t).toRingHom y = aeval t b * x) :
@@ -319,21 +319,21 @@ open AlgebraicWitnessChart in
 theorem construct_algebraic_witness_chart : AlgebraicWitnessChart := by
   classical
   intro n ℘ _ K _ _ t y hM hnc
-  obtain ⟨x, hAlgebraic15, hxNotMem3⟩ : ∃ x : K, IsAlgebraic (residueFractionField ℘) x ∧ ∀ c, algebraMap _ K c ≠ x := by
+  obtain ⟨x, hAlgebraic, hNotInImage⟩ : ∃ x : K, IsAlgebraic (residueFractionField ℘) x ∧ ∀ c, algebraMap _ K c ≠ x := by
     by_contra hcon
     push Not at hcon
     exact hnc ⟨⟨t, hM.transcendental, finiteDimensional_of_model hM⟩, hcon⟩
-  obtain ⟨μ, hμ0, hEvalAux13⟩ := hAlgebraic15
-  obtain ⟨P, b, hNonneg6, hPdeg, hPx⟩ := exists_bounded_model_fraction hM x
-  obtain ⟨E, Q, hENonneg, hELeQ⟩ := model_dvd_after_clearing_denominators hM (H := integralTransform μ P b μ.natDegree)
-    (by rw [eval_integralTransform μ P b le_rfl hPx, hEvalAux13, mul_zero])
+  obtain ⟨μ, hμ0, hMuRoot⟩ := hAlgebraic
+  obtain ⟨P, b, hBUnit, hPdeg, hPx⟩ := exists_bounded_model_fraction hM x
+  obtain ⟨E, Q, hENeZero, hModelEq⟩ := model_dvd_after_clearing_denominators hM (H := integralTransform μ P b μ.natDegree)
+    (by rw [eval_integralTransform μ P b le_rfl hPx, hMuRoot, mul_zero])
   have hPb : ∀ c, P ≠ C (C c * b) := by
     rintro c rfl
-    apply hxNotMem3 c
-    have hb' := aeval_ne_zero_of_transcendental9 hM.transcendental hNonneg6
+    apply hNotInImage c
+    have hb' := aeval_ne_zero_of_transcendental9 hM.transcendental hBUnit
     rw [eval₂_C, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_mul, aeval_C] at hPx
     exact mul_right_cancel₀ hb' (hPx.trans (mul_comm _ _))
-  obtain ⟨j, i, hw⟩ := exists_nonzero_coefficient_minor hNonneg6 hPb
+  obtain ⟨j, i, hw⟩ := exists_nonzero_coefficient_minor hBUnit hPb
   set G₀ := genericModelPolynomial ℘ with hG₀
   set d := G₀.natDegree
   have hlc : (G₀.coeff d).coeff (G₀.coeff d).natDegree ≠ 0 :=
@@ -347,23 +347,23 @@ theorem construct_algebraic_witness_chart : AlgebraicWitnessChart := by
     all_goals first
       | exact ne_zero_of_mem_bivariate_coeffs h
       | (subst h; assumption)
-  have hfNeZero2 := chart_denominator_ne_zero (A := CoefficientRing n ⧸ ℘) hS
+  have hChartUnit := chart_denominator_ne_zero (A := CoefficientRing n ⧸ ℘) hS
   obtain ⟨f, hf⟩ := Ideal.Quotient.mk_surjective (denominatorProduct3 (A := CoefficientRing n ⧸ ℘) S)
-  refine ⟨f, fun hfZero2 => hfNeZero2 ?_, ?_⟩
+  refine ⟨f, fun hfZero2 => hChartUnit ?_, ?_⟩
   · rw [← hf]
     exact Ideal.Quotient.eq_zero_iff_mem.mpr hfZero2
-  have hUnitNum : IsUnit (algebraMap (CoefficientRing n ⧸ ℘) (residueFractionField ℘) (denominatorProduct3 S)) :=
-    ((map_ne_zero_iff _ (IsFractionRing.injective _ _)).mpr hfNeZero2).isUnit
-  have hIotaInj := lift_injective2 S hS (Localization.Away (denominatorProduct3 (A := CoefficientRing n ⧸ ℘) S)) hUnitNum
+  have hChartImageUnit : IsUnit (algebraMap (CoefficientRing n ⧸ ℘) (residueFractionField ℘) (denominatorProduct3 S)) :=
+    ((map_ne_zero_iff _ (IsFractionRing.injective _ _)).mpr hChartUnit).isUnit
+  have hLocalizationLift := lift_injective2 S hS (Localization.Away (denominatorProduct3 (A := CoefficientRing n ⧸ ℘) S)) hChartImageUnit
   have hrange := fun {z : residueFractionField ℘} (hz : z ∈ S) =>
-    exists_unit_lift_of_mem_chart S (Localization.Away (denominatorProduct3 (A := CoefficientRing n ⧸ ℘) S)) hUnitNum hz
+    exists_unit_lift_of_mem_chart S (Localization.Away (denominatorProduct3 (A := CoefficientRing n ⧸ ℘) S)) hChartImageUnit hz
   have hU := fun {u : Localization.Away (denominatorProduct3 (A := CoefficientRing n ⧸ ℘) S)} (hu : _ ∈ S) =>
-    is_unit_of_lift_mem_chart S hS (Localization.Away (denominatorProduct3 (A := CoefficientRing n ⧸ ℘) S)) hUnitNum (u := u) hu
-  have hIotaANe := IsLocalization.Away.lift_eq (S := Localization.Away (denominatorProduct3 (A := CoefficientRing n ⧸ ℘) S))
-    (denominatorProduct3 S) hUnitNum
+    is_unit_of_lift_mem_chart S hS (Localization.Away (denominatorProduct3 (A := CoefficientRing n ⧸ ℘) S)) hChartImageUnit (u := u) hu
+  have hLiftEq := IsLocalization.Away.lift_eq (S := Localization.Away (denominatorProduct3 (A := CoefficientRing n ⧸ ℘) S))
+    (denominatorProduct3 S) hChartImageUnit
   set ι := IsLocalization.Away.lift (S := Localization.Away (denominatorProduct3 (A := CoefficientRing n ⧸ ℘) S))
-    (denominatorProduct3 S) hUnitNum
-  have hR5 : ∀ T : (residueFractionField ℘)[X][X], coeffSet4 T ⊆ S → ∀ j i, (T.coeff j).coeff i ∈ Set.range ι := by
+    (denominatorProduct3 S) hChartImageUnit
+  have hCoeffInRange : ∀ T : (residueFractionField ℘)[X][X], coeffSet4 T ⊆ S → ∀ j i, (T.coeff j).coeff i ∈ Set.range ι := by
     intro T hT j i
     by_cases h0 : (T.coeff j).coeff i = 0
     · exact ⟨0, by rw [map_zero, h0]⟩
@@ -371,28 +371,28 @@ theorem construct_algebraic_witness_chart : AlgebraicWitnessChart := by
       exact ⟨u, hu⟩
   have hr1 : ∀ p : (residueFractionField ℘)[X], coeffSet4 (C p) ⊆ S → ∀ i, p.coeff i ∈ Set.range ι := by
     intro p hp i
-    simpa using hR5 (C p) hp 0 i
+    simpa using hCoeffInRange (C p) hp 0 i
   have hPSubset2 : coeffSet4 P ⊆ S := fun z hz => by simp [hSDef, hz]
   have hCbSubset : coeffSet4 (C b) ⊆ S := fun z hz => by simp [hSDef, hz]
   have hCMuSubset : coeffSet4 (C μ) ⊆ S := fun z hz => by simp [hSDef, hz]
   have hCESubset : coeffSet4 (C E) ⊆ S := fun z hz => by simp [hSDef, hz]
   have hQSubset : coeffSet4 Q ⊆ S := fun z hz => by simp [hSDef, hz]
-  obtain ⟨P', hP'⟩ := exists_lift_of_coeffs_subset ι P (hR5 P hPSubset2)
-  obtain ⟨Q', hQ'⟩ := exists_lift_of_coeffs_subset ι Q (hR5 Q hQSubset)
+  obtain ⟨P', hP'⟩ := exists_lift_of_coeffs_subset ι P (hCoeffInRange P hPSubset2)
+  obtain ⟨Q', hQ'⟩ := exists_lift_of_coeffs_subset ι Q (hCoeffInRange Q hQSubset)
   obtain ⟨b', hb'⟩ := nonempty_lift_int ι b (hr1 b hCbSubset)
   obtain ⟨μ', hμ'⟩ := nonempty_lift_int ι μ (hr1 μ hCMuSubset)
-  obtain ⟨E', hEPrime⟩ := nonempty_lift_int ι E (hr1 E hCESubset)
+  obtain ⟨E', hEPreimage⟩ := nonempty_lift_int ι E (hr1 E hCESubset)
   obtain ⟨G', hGPrimeSpec4⟩ : ∃ G' : (Localization.Away (denominatorProduct3 (A := CoefficientRing n ⧸ ℘) S))[X][X],
       G' = bivariateOfCoefficients (fun p => algebraMap (CoefficientRing n ⧸ ℘) _ (Ideal.Quotient.mk ℘ (MvPolynomial.X p))) := ⟨_, rfl⟩
   have hG' : G'.map (mapRingHom ι) = G₀ := by
     rw [hGPrimeSpec4, map_bivariate_of_coefficients, hG₀, genericModelPolynomial, bivariateOfCoefficients]
-    simp only [hIotaANe]
-  have hMapInjective5 : Function.Injective (Polynomial.map (mapRingHom ι)) :=
-    Polynomial.map_injective _ (Polynomial.map_injective _ hIotaInj)
-  have auxiliaryBlockCompatibility : C E' * integralTransform μ' P' b' μ.natDegree = G' * Q' := by
-    apply hMapInjective5
-    rw [Polynomial.map_mul, Polynomial.map_mul, map_C, integralTransform_map, coe_mapRingHom, hEPrime, hμ', hP', hb', hG', hQ',
-      hELeQ]
+    simp only [hLiftEq]
+  have hMapInjective : Function.Injective (Polynomial.map (mapRingHom ι)) :=
+    Polynomial.map_injective _ (Polynomial.map_injective _ hLocalizationLift)
+  have hRelationLift : C E' * integralTransform μ' P' b' μ.natDegree = G' * Q' := by
+    apply hMapInjective
+    rw [Polynomial.map_mul, Polynomial.map_mul, map_C, integralTransform_map, coe_mapRingHom, hEPreimage, hμ', hP', hb', hG', hQ',
+      hModelEq]
   have hUp : ∀ (p' : (Localization.Away (denominatorProduct3 (A := CoefficientRing n ⧸ ℘) S))[X]) (p : (residueFractionField ℘)[X]),
       p'.map ι = p → p ≠ 0 → coeffSet4 (C p) ⊆ S → IsUnit (p'.coeff p.natDegree) := by
     rintro p' p rfl hp hsub
@@ -402,10 +402,10 @@ theorem construct_algebraic_witness_chart : AlgebraicWitnessChart := by
       (by rw [coeff_C_zero]; exact leadingCoeff_ne_zero.mpr hp)
     rw [coeff_C_zero] at hmem
     exact hsub hmem
-  have hEUpper3 := hUp E' E hEPrime hENonneg hCESubset
-  have hBasicOpenLe := hUp b' b hb' hNonneg6 hCbSubset
+  have hEUnitUp := hUp E' E hEPreimage hENeZero hCESubset
+  have hBUnitUp := hUp b' b hb' hBUnit hCbSubset
   have hμU := hUp μ' μ hμ' hμ0 hCMuSubset
-  have hUnitAt : IsUnit (coefficientMinor P' b' j i b.natDegree) := by
+  have hCoeffUnit2 : IsUnit (coefficientMinor P' b' j i b.natDegree) := by
     apply hU
     rw [← coefficient_minor_map, hP', hb']
     simp [hSDef]
@@ -414,63 +414,63 @@ theorem construct_algebraic_witness_chart : AlgebraicWitnessChart := by
     rw [show ι ((G'.coeff d).coeff (G₀.coeff d).natDegree) =
       ((G'.map (mapRingHom ι)).coeff d).coeff (G₀.coeff d).natDegree by simp [coeff_map], hG']
     simp [hSDef]
-  intro F _ _ K' _ _ G t' y' hReduction hM' hdeg hMove5
+  intro F _ _ K' _ _ G t' y' hGenK hM' hMonicRel hEvalRel
   let φ : CoefficientRing n ⧸ ℘ →+* F :=
-    Ideal.Quotient.lift ℘ (MvPolynomial.aeval (coeffGrid n G)).toRingHom (fun p hp => hMove5.1 p hp)
+    Ideal.Quotient.lift ℘ (MvPolynomial.aeval (coeffGrid n G)).toRingHom (fun p hp => hEvalRel.1 p hp)
   have hφ : ∀ p, φ (Ideal.Quotient.mk ℘ p) = MvPolynomial.aeval (coeffGrid n G) p := fun p => rfl
-  have hPhiFNe : IsUnit (φ (denominatorProduct3 S)) := by
+  have hPhiChartUnit : IsUnit (φ (denominatorProduct3 S)) := by
     rw [← hf, hφ]
-    exact hMove5.2.isUnit
-  have hPsi9 := IsLocalization.Away.lift_eq (S := Localization.Away (denominatorProduct3 (A := CoefficientRing n ⧸ ℘) S))
-    (denominatorProduct3 S) hPhiFNe
+    exact hEvalRel.2.isUnit
+  have hLiftEq2 := IsLocalization.Away.lift_eq (S := Localization.Away (denominatorProduct3 (A := CoefficientRing n ⧸ ℘) S))
+    (denominatorProduct3 S) hPhiChartUnit
   set ψ := IsLocalization.Away.lift (S := Localization.Away (denominatorProduct3 (A := CoefficientRing n ⧸ ℘) S))
-    (denominatorProduct3 S) hPhiFNe
-  have hGPsi : G'.map (mapRingHom ψ) = G := by
+    (denominatorProduct3 S) hPhiChartUnit
+  have hGMapEq : G'.map (mapRingHom ψ) = G := by
     rw [hGPrimeSpec4, map_bivariate_of_coefficients]
-    conv_rhs => rw [← bivariate_of_coefficient_vector (G := G) hdeg]
+    conv_rhs => rw [← bivariate_of_coefficient_vector (G := G) hMonicRel]
     congr 1
     funext p
-    rw [hPsi9, hφ, MvPolynomial.aeval_X]
-  have hG2 : G.coeff d ≠ 0 := by
+    rw [hLiftEq2, hφ, MvPolynomial.aeval_X]
+  have hLeadCoeffNe : G.coeff d ≠ 0 := by
     intro h0
     apply (hCoeffUnit.map ψ).ne_zero
-    rw [← coeff_map, ← coe_mapRingHom, ← coeff_map, hGPsi, h0, coeff_zero]
-  have hMappedRelation2 : C (E'.map ψ) * integralTransform (μ'.map ψ) (P'.map (mapRingHom ψ)) (b'.map ψ) μ.natDegree =
+    rw [← coeff_map, ← coe_mapRingHom, ← coeff_map, hGMapEq, h0, coeff_zero]
+  have hRelationMap : C (E'.map ψ) * integralTransform (μ'.map ψ) (P'.map (mapRingHom ψ)) (b'.map ψ) μ.natDegree =
       G * Q'.map (mapRingHom ψ) := by
-    have := congrArg (Polynomial.map (mapRingHom ψ)) auxiliaryBlockCompatibility
-    rwa [Polynomial.map_mul, Polynomial.map_mul, map_C, integralTransform_map, hGPsi, coe_mapRingHom] at this
-  have hFirstEst2 := map_ne_zero_of_unit_coeff ψ hEUpper3
-  have hbMapNeZero := map_ne_zero_of_unit_coeff ψ hBasicOpenLe
-  have hMuMapNeZero := map_ne_zero_of_unit_coeff ψ hμU
-  have hRealization := congrArg (fun T => T.eval₂ (aeval t').toRingHom y') hMappedRelation2
-  simp only [eval₂_mul, eval₂_C, hM'.root, zero_mul] at hRealization
-  have hbt := aeval_ne_zero_of_transcendental9 hM'.transcendental hbMapNeZero
+    have := congrArg (Polynomial.map (mapRingHom ψ)) hRelationLift
+    rwa [Polynomial.map_mul, Polynomial.map_mul, map_C, integralTransform_map, hGMapEq, coe_mapRingHom] at this
+  have hEMapUnit := map_ne_zero_of_unit_coeff ψ hEUnitUp
+  have hBMapUnit := map_ne_zero_of_unit_coeff ψ hBUnitUp
+  have hMuMapUnit := map_ne_zero_of_unit_coeff ψ hμU
+  have hEvalEq := congrArg (fun T => T.eval₂ (aeval t').toRingHom y') hRelationMap
+  simp only [eval₂_mul, eval₂_C, hM'.root, zero_mul] at hEvalEq
+  have hbt := aeval_ne_zero_of_transcendental9 hM'.transcendental hBMapUnit
   set x' := (P'.map (mapRingHom ψ)).eval₂ (aeval t').toRingHom y' / aeval t' (b'.map ψ)
   have hx' : (P'.map (mapRingHom ψ)).eval₂ (aeval t').toRingHom y' = aeval t' (b'.map ψ) * x' :=
     (mul_div_cancel₀ _ hbt).symm
-  have hNatDegree5 : (μ'.map ψ).natDegree ≤ μ.natDegree :=
-    natDegree_map_le.trans (by rw [← hμ', natDegree_map_eq_of_injective hIotaInj])
-  rw [eval_integralTransform _ _ _ hNatDegree5 hx'] at hRealization
-  have hRoot5 : aeval x' (μ'.map ψ) = 0 := by
-    rcases mul_eq_zero.mp hRealization with h | h
-    · exact absurd h (aeval_ne_zero_of_transcendental9 hM'.transcendental hFirstEst2)
+  have hMuMapDegLe : (μ'.map ψ).natDegree ≤ μ.natDegree :=
+    natDegree_map_le.trans (by rw [← hμ', natDegree_map_eq_of_injective hLocalizationLift])
+  rw [eval_integralTransform _ _ _ hMuMapDegLe hx'] at hEvalEq
+  have hMuVanish : aeval x' (μ'.map ψ) = 0 := by
+    rcases mul_eq_zero.mp hEvalEq with h | h
+    · exact absurd h (aeval_ne_zero_of_transcendental9 hM'.transcendental hEMapUnit)
     · rcases mul_eq_zero.mp h with h | h
       · exact absurd h (pow_ne_zero _ hbt)
       · exact h
-  obtain ⟨c, hc⟩ := hReduction.2 x' ⟨μ'.map ψ, hMuMapNeZero, hRoot5⟩
-  have hZeroTerm : P'.map (mapRingHom ψ) - C (C c * b'.map ψ) = 0 := by
+  obtain ⟨c, hc⟩ := hGenK.2 x' ⟨μ'.map ψ, hMuMapUnit, hMuVanish⟩
+  have hShiftVanish : P'.map (mapRingHom ψ) - C (C c * b'.map ψ) = 0 := by
     apply eq_zero_of_natDegree_lt hM'
     · calc (P'.map (mapRingHom ψ) - C (C c * b'.map ψ)).natDegree
           ≤ max (P'.map (mapRingHom ψ)).natDegree (C (C c * b'.map ψ)).natDegree := natDegree_sub_le _ _
         _ = (P'.map (mapRingHom ψ)).natDegree := by rw [natDegree_C, max_eq_left (Nat.zero_le _)]
         _ ≤ P'.natDegree := natDegree_map_le
-        _ = P.natDegree := by rw [← hP', natDegree_map_eq_of_injective (Polynomial.map_injective _ hIotaInj)]
+        _ = P.natDegree := by rw [← hP', natDegree_map_eq_of_injective (Polynomial.map_injective _ hLocalizationLift)]
         _ < d := hPdeg
-        _ ≤ G.natDegree := le_natDegree_of_ne_zero hG2
+        _ ≤ G.natDegree := le_natDegree_of_ne_zero hLeadCoeffNe
     · rw [eval₂_sub, eval₂_C, hx', ← hc]
       simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_mul, aeval_C]
       ring
-  apply (hUnitAt.map ψ).ne_zero
-  rw [← coefficient_minor_map, sub_eq_zero.mp hZeroTerm, coefficient_minor_constant_mul]
+  apply (hCoeffUnit2.map ψ).ne_zero
+  rw [← coefficient_minor_map, sub_eq_zero.mp hShiftVanish, coefficient_minor_constant_mul]
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

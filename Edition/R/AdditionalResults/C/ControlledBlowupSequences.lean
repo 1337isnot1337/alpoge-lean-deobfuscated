@@ -39,16 +39,16 @@ def structureMap2 (s : ControlledBlowupStep p I E) : s.obj ⟶ Spec (CommRingCat
 
 theorem structure_map_def2 (s : ControlledBlowupStep p I E) : s.structureMap2 = s.map ≫ p := rfl
 
-def exceptional2 (s : ControlledBlowupStep p I E) : s.obj.IdealSheafData :=
+def exceptionalIdeal2 (s : ControlledBlowupStep p I E) : s.obj.IdealSheafData :=
   exceptionalIdeal s.map s.center
 
-theorem exceptional_eq_comap (s : ControlledBlowupStep p I E) : s.exceptional2 = s.center.comap s.map := rfl
+theorem exceptional_eq_comap (s : ControlledBlowupStep p I E) : s.exceptionalIdeal2 = s.center.comap s.map := rfl
 
 def boundary2 (s : ControlledBlowupStep p I E) : List s.obj.IdealSheafData :=
-  E.map (strictTransformIdeal s.map s.center) ++ [s.exceptional2]
+  E.map (strictTransformIdeal s.map s.center) ++ [s.exceptionalIdeal2]
 
 theorem boundary_def (s : ControlledBlowupStep p I E) :
-    s.boundary2 = E.map (strictTransformIdeal s.map s.center) ++ [s.exceptional2] := rfl
+    s.boundary2 = E.map (strictTransformIdeal s.map s.center) ++ [s.exceptionalIdeal2] := rfl
 
 theorem controlled_transform (s : ControlledBlowupStep p I E) :
     IsExceptionalQuotient s.map s.center I s.transform2 := s.exceptionalMulTransform
@@ -58,8 +58,8 @@ end ControlledBlowupStep
 structure ControlledBlowupSequence {k : Type u} [Field k] {X : Scheme.{u}}
     (p : X ⟶ Spec (CommRingCat.of k)) (I : X.IdealSheafData)
     (E : List X.IdealSheafData) extends BlowupSequence2 X where
-  ideal : ∀ i : ℕ, (toBlowupSequence2.modelOver i).IdealSheafData
-  boundary : ∀ i : ℕ, List (toBlowupSequence2.modelOver i).IdealSheafData
+  ideal : ∀ i : ℕ, (toBlowupSequence2.obj2 i).IdealSheafData
+  boundary : ∀ i : ℕ, List (toBlowupSequence2.obj2 i).IdealSheafData
   boundary5 : ideal 0 = I.comap (toBlowupSequence2.structureMap2 0)
   boundary_zero : boundary 0 = E.map (fun D => D.comap (toBlowupSequence2.structureMap2 0))
   smooth_component_union_center : ∀ i, i < toBlowupSequence2.length →
@@ -83,7 +83,7 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} {p : X ⟶ Spec (CommRingCat.of
   {I : X.IdealSheafData} {E : List X.IdealSheafData}
 
 def stageStructureMap2 (s : ControlledBlowupSequence p I E) (i : ℕ) :
-    s.toBlowupSequence2.modelOver i ⟶ Spec (CommRingCat.of k) :=
+    s.toBlowupSequence2.obj2 i ⟶ Spec (CommRingCat.of k) :=
   s.toBlowupSequence2.structureMap2 i ≫ p
 
 theorem stage_structure_map_def (s : ControlledBlowupSequence p I E) (i : ℕ) :
@@ -97,11 +97,11 @@ theorem center_boundary_compatible (s : ControlledBlowupSequence p I E) (i : ℕ
     CenterHasNormalCrossings (s.stageStructureMap2 i) (s.toBlowupSequence2.center i) (s.boundary i) :=
   s.component_union_has_normal_crossings i h
 
-def exceptional2 (s : ControlledBlowupSequence p I E) (i : ℕ) : (s.toBlowupSequence2.modelOver (i + 1)).IdealSheafData :=
+def exceptionalIdeal2 (s : ControlledBlowupSequence p I E) (i : ℕ) : (s.toBlowupSequence2.obj2 (i + 1)).IdealSheafData :=
   exceptionalIdeal (s.toBlowupSequence2.stepMap2 i) (s.toBlowupSequence2.center i)
 
 theorem exceptional_eq_comap (s : ControlledBlowupSequence p I E) (i : ℕ) :
-    s.exceptional2 i = (s.toBlowupSequence2.center i).comap (s.toBlowupSequence2.stepMap2 i) := rfl
+    s.exceptionalIdeal2 i = (s.toBlowupSequence2.center i).comap (s.toBlowupSequence2.stepMap2 i) := rfl
 
 theorem controlled_transform_at (s : ControlledBlowupSequence p I E) (i : ℕ)
     (h : i < s.toBlowupSequence2.length) :
@@ -113,18 +113,18 @@ theorem boundary_succ (s : ControlledBlowupSequence p I E) (i : ℕ) (h : i < s.
     s.boundary (i + 1) =
       (s.boundary i).map
           (strictTransformIdeal (s.toBlowupSequence2.stepMap2 i) (s.toBlowupSequence2.center i)) ++
-        [s.exceptional2 i] :=
+        [s.exceptionalIdeal2 i] :=
   s.boundaryStep i h
 
 def finalIdeal (s : ControlledBlowupSequence p I E) :
-    (s.toBlowupSequence2.modelOver s.toBlowupSequence2.length).IdealSheafData :=
+    (s.toBlowupSequence2.obj2 s.toBlowupSequence2.length).IdealSheafData :=
   s.ideal s.toBlowupSequence2.length
 
 theorem final_ideal_def (s : ControlledBlowupSequence p I E) :
     s.finalIdeal = s.ideal s.toBlowupSequence2.length := rfl
 
 def finalBoundary (s : ControlledBlowupSequence p I E) :
-    List (s.toBlowupSequence2.modelOver s.toBlowupSequence2.length).IdealSheafData :=
+    List (s.toBlowupSequence2.obj2 s.toBlowupSequence2.length).IdealSheafData :=
   s.boundary s.toBlowupSequence2.length
 
 theorem final_boundary_def (s : ControlledBlowupSequence p I E) :

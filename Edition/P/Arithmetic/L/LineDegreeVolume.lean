@@ -29,14 +29,14 @@ namespace ArithmeticCore.ValuedFunctionFields
 open LineDegreeVolume
 
 theorem line_degree_step_holds : LineDegreeStep := by
-  intro _ _ hSub hTorsionProd L Ω _ _ _ t hb V V' V'' _ _ _ _ _ _ ν W v hW hWitness hNz2
-  have hSpan : Submodule.span Ω (Set.range ![v]) = Ω ∙ v := by
+  intro _ _ hSub hTorsionProd L Ω _ _ _ t hb V V' V'' _ _ _ _ _ _ ν W v hW hv hvNe
+  have hSpanEq : Submodule.span Ω (Set.range ![v]) = Ω ∙ v := by
     rw [Set.range_unique]; rfl
-  have hSAux : HasGaloisOrthonormalBasis ν (Ω ∙ v) :=
-    hSub L Ω t hb V V' V'' ν W _ hW ((Submodule.span_singleton_le_iff_mem v W).2 hWitness)
-  have hli : LinearIndependent Ω ![v] := linearIndependent_unique_iff.2 hNz2
-  obtain ⟨hs, hdeg, -, -⟩ := hTorsionProd L Ω t hb V V' V'' ν 1 ![v] (hSpan ▸ hSAux) hli
-  simp only [volume_singleton2] at hs hdeg
-  exact ⟨hs, hSpan ▸ hdeg⟩
+  have hSpanSub : HasGaloisOrthonormalBasis ν (Ω ∙ v) :=
+    hSub L Ω t hb V V' V'' ν W _ hW ((Submodule.span_singleton_le_iff_mem v W).2 hv)
+  have hli : LinearIndependent Ω ![v] := linearIndependent_unique_iff.2 hvNe
+  obtain ⟨hs, hSecond, -, -⟩ := hTorsionProd L Ω t hb V V' V'' ν 1 ![v] (hSpanEq ▸ hSpanSub) hli
+  simp only [volume_singleton2] at hs hSecond
+  exact ⟨hs, hSpanEq ▸ hSecond⟩
 
 end ArithmeticCore.ValuedFunctionFields

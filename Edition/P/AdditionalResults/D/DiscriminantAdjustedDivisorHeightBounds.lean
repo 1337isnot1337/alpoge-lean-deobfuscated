@@ -22,7 +22,7 @@ theorem shifted_height_bound_of_iteratedLift {G G' : ℕ → ℕ} (hIndexJ : Ite
     (hz : ((e : ℝ) - 1 / ((G g : ℕ) + 1 : ℝ)) * h ≤ Z + (growthValue G (G g) d : ℝ) * L) :
     ((e : ℝ) - 1 / (g + 1 : ℝ)) * h ≤ Z + (G' (g + d) : ℝ) * L := by
   have hG := hIndexJ.1
-  have hgLe : (g : ℝ) ≤ (G g : ℕ) := by exact_mod_cast (hG.lowerTail g).le
+  have hGLe : (g : ℝ) ≤ (G g : ℕ) := by exact_mod_cast (hG.lowerTail g).le
   have hε : 1 / ((G g : ℕ) + 1 : ℝ) ≤ 1 / (g + 1 : ℝ) :=
     one_div_le_one_div_of_le (by positivity) (by linarith)
   have hc : growthValue G (G g) d ≤ G' (g + d) := by
@@ -47,32 +47,32 @@ end DivisorHeightBoundTransfer
 
 open AbelianHeightBoundTransfer HomogeneousGenericPoints DivisorHeightBoundTransfer BoundedLogFormModels in
 theorem divisor_height_bound_of_log_bound : DivisorHeightBoundTransfer := by
-  intro hProjModel presentation closed_locus_and_inclusion_properties identity_equations_valuation_condition center_equivariant G G' hIndexJ resize sharp_inequalities_and_all_degrees g K _ θ A r c hc s e hs hsS hNonzero hReductionBound
-  obtain ⟨n, ρ, ω, G₁, f, _, _, _, _, _, hρ, span, closed, hΛ, hData4, _, _, hf⟩ :=
-    exists_bounded_log_form_model hProjModel presentation closed_locus_and_inclusion_properties resize hc
-  have hirr := irreducible_zero_locus_empty closed_locus_and_inclusion_properties hρ hΛ hf
-  obtain ⟨ValuedField, _, _, o, ξ, hXiBase, hXiSpan, hadj, hξ⟩ := exists_limit_of_approx (E := Algebraic2) hρ hirr
-  have hAeval2 : ∀ (q : MvPolynomial (Fin (r + 1)) K) (m : ℕ), q.IsHomogeneous m →
+  intro hProjModel presentation hClosedLocus hValCond hCenterEquiv2 G G' hIndexJ resize hSharpIneq g K _ θ A r c hc s e hs hsS hPairNe hReduction
+  obtain ⟨n, ρ, ω, G₁, f, _, _, _, _, _, hρ, span, closed, hΛ, hDeg, _, _, hf⟩ :=
+    exists_bounded_log_form_model hProjModel presentation hClosedLocus resize hc
+  have hirr := irreducible_zero_locus_empty hClosedLocus hρ hΛ hf
+  obtain ⟨slashFactor, _, _, o, ξ, hXiBase, hXiSpan, hadj, hξ⟩ := exists_limit_of_approx (E := Algebraic2) hρ hirr
+  have hHomogEval : ∀ (q : MvPolynomial (Fin (r + 1)) K) (m : ℕ), q.IsHomogeneous m →
       (aeval ξ q = 0 ↔ ∀ y : Fin (r + 1) → Algebraic2, IsNonzeroCommonZero ρ y → aeval y q = 0) :=
     fun q m hq => generic_aeval_zero_iff_vanishes hρ hirr hXiBase hξ hq
-  have hgen := isGenericPoint_of_homogeneous_vanishing (ω := ω) hρ hΛ hXiBase hXiSpan hadj hAeval2
-  have hSelection := exists_coordinates_iff_common_zero hρ hΛ hf
-  have hEvalNe12 : aeval ξ s ≠ 0 := by
-    obtain ⟨P, y, hy, hsy⟩ := hNonzero
-    exact fun h => hsy ((hAeval2 s e hs).1 h y ((hSelection y).1 ⟨P, hy⟩))
-  have hLatticeCoordBound : ω.KernelSpanIsRadical ξ s := fun b _ hb => is_radical_sup_span_of_chart_dvd hρ (hξ b hb) hs fun g m hg hgs j => by
-    obtain ⟨t, ht⟩ := hReductionBound g m hg (fun P y hy hsy => hgs y ((hSelection y).1 ⟨P, hy⟩) hsy) j
-    exact ⟨t, fun y hy hyAux6 => by obtain ⟨P, hP⟩ := (hSelection y).2 hy; exact ht P y hP hyAux6⟩
-  have hValuationCondition3 := identity_equations_valuation_condition K r (Fin n) ρ hρ ω G₁ span closed ValuedField o ξ hgen hΛ Unit (fun _ => s) (fun _ => ⟨e, hs⟩)
-    ⟨(), hEvalNe12⟩
-  have hCenterEquiv := center_equivariant K r (Fin n) ρ hρ ω G₁ span closed ValuedField o ξ hgen hΛ
-  obtain ⟨q, m, hq2, hq, hEvalQNe2, h⟩ := sharp_inequalities_and_all_degrees (G g) K θ r (Fin n) ρ hρ ω G₁ span closed hData4 ValuedField o ξ hgen hCenterEquiv s e hs
-    (sized_mono (hIndexJ.1.lowerTail g).le hsS) hLatticeCoordBound hValuationCondition3
-  refine ⟨q, m, sized_mono (comp_self_le_of_iteratedLift hIndexJ g) hq2, hq, ?_, fun F _ hLeAux3 P z hz => ?_⟩
+  have hgen := isGenericPoint_of_homogeneous_vanishing (ω := ω) hρ hΛ hXiBase hXiSpan hadj hHomogEval
+  have hAux := exists_coordinates_iff_common_zero hρ hΛ hf
+  have hAevalNeZero : aeval ξ s ≠ 0 := by
+    obtain ⟨P, y, hy, hsy⟩ := hPairNe
+    exact fun h => hsy ((hHomogEval s e hs).1 h y ((hAux y).1 ⟨P, hy⟩))
+  have hOmegaProp : ω.KernelSpanIsRadical ξ s := fun b _ hb => is_radical_sup_span_of_chart_dvd hρ (hξ b hb) hs fun g m hg hgs j => by
+    obtain ⟨t, ht⟩ := hReduction g m hg (fun P y hy hsy => hgs y ((hAux y).1 ⟨P, hy⟩) hsy) j
+    exact ⟨t, fun y hy hYMem => by obtain ⟨P, hP⟩ := (hAux y).2 hy; exact ht P y hP hYMem⟩
+  have hValuation := hValCond K r (Fin n) ρ hρ ω G₁ span closed slashFactor o ξ hgen hΛ Unit (fun _ => s) (fun _ => ⟨e, hs⟩)
+    ⟨(), hAevalNeZero⟩
+  have hCenter := hCenterEquiv2 K r (Fin n) ρ hρ ω G₁ span closed slashFactor o ξ hgen hΛ
+  obtain ⟨q, m, hQBound, hq, hDeg2, h⟩ := hSharpIneq (G g) K θ r (Fin n) ρ hρ ω G₁ span closed hDeg slashFactor o ξ hgen hCenter s e hs
+    (sized_mono (hIndexJ.1.lowerTail g).le hsS) hOmegaProp hValuation
+  refine ⟨q, m, sized_mono (comp_self_le_of_iteratedLift hIndexJ g) hQBound, hq, ?_, fun F _ hInst P z hz => ?_⟩
   · by_contra hno
     push_neg at hno
-    exact hEvalQNe2 ((hAeval2 q m hq).2 fun y hy => by obtain ⟨P, hP⟩ := (hSelection y).2 hy; exact hno P y hP)
-  letI : Algebra K F := (IntermediateField.inclusion hLeAux3).toRingHom.toAlgebra
+    exact hDeg2 ((hHomogEval q m hq).2 fun y hy => by obtain ⟨P, hP⟩ := (hAux y).2 hy; exact hno P y hP)
+  letI : Algebra K F := (IntermediateField.inclusion hInst).toRingHom.toAlgebra
   haveI : IsScalarTower K F Algebraic2 := IsScalarTower.of_algebraMap_eq fun _ => rfl
   haveI : IsAlgClosure F Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) F⟩
   rcases h F Algebraic2 z (f (.ofMul P)) ((hf P _).2 hz) with ⟨H, hH, hb⟩ | hz'

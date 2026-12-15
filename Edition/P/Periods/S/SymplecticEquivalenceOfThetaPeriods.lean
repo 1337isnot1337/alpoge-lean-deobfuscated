@@ -109,7 +109,7 @@ theorem exists_symplectic_of_theta_proportional {M : ℕ} {L : Type} [Field L] [
     (k : thetaNullValue M z.Ω = c • thetaNullValue M Ω') : ∃ (T : Matrix (Fin g) (Fin g) ℂ) (U : Matrix _ _ ℤ),
       T * periodMatrix z.Ω = periodMatrix Ω' * U.map ((↑) : ℤ → ℂ) ∧
         Uᵀ * J (Fin g) ℤ * U = J (Fin g) ℤ := by
-  obtain ⟨T, hT, hWitness⟩ := exists_linear_equiv_matching_theta z M₀ hM h k
+  obtain ⟨T, hT, hTSpec⟩ := exists_linear_equiv_matching_theta z M₀ hM h k
   obtain ⟨P, hP⟩ := z.isPeriodMatrix.exists_period_map_equiv
   obtain ⟨P', hP'⟩ := h.exists_period_map_equiv
   let S : RealCoordinatePair (Fin g) →L[ℝ] RealCoordinatePair (Fin g) := P'.symm.toContinuousLinearMap ∘L
@@ -126,7 +126,7 @@ theorem exists_symplectic_of_theta_proportional {M : ℕ} {L : Type} [Field L] [
     exact hu.symm
   have form := pairing_eq_of_proportional_theta z.isPeriodMatrix h S (fun l =>
     (image (Sum.elim l.1 l.2)).elim fun u hu => ⟨_, hu⟩) fun a => by
-    obtain ⟨c, hc⟩ := hWitness (periodMap z.Ω a)
+    obtain ⟨c, hc⟩ := hTSpec (periodMap z.Ω a)
     rw [z.isPeriodMatrix.theta_coords_eq_phase_smul,
       h.theta_coords_eq_phase_smul, hS, hc, smul_smul]
     exact ⟨_, by rw [smul_smul, div_mul_cancel₀ _ (exp_pi_i_ne_zero _)]⟩

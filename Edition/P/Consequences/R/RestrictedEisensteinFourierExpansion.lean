@@ -84,14 +84,14 @@ lemma eisenstein_row_eq_qseries (τ : ℍ) (c : ℕ+) :
     ∑' d : ℤ, eisSummand 4 ![((c : ℕ) : ℤ), d] τ = (-2 * π * Complex.I) ^ 4 / 6 *
       ∑' m : ℕ+, (m : ℂ) ^ 3 * Function.Periodic.qParam 1 τ ^ ((c : ℕ) * m) := by
   have H := qExpansion_identity_pnat (k := 3) (by norm_num) ⟨c * τ, by simpa using τ.2⟩
-  have h6 : ((Nat.factorial 3 : ℕ) : ℂ) = 6 := by norm_num [Nat.factorial]
+  have hFactThree : ((Nat.factorial 3 : ℕ) : ℂ) = 6 := by norm_num [Nat.factorial]
   have hq (m : ℕ) : cexp (2 * π * Complex.I * (c * τ)) ^ m = Function.Periodic.qParam 1 τ ^ ((c : ℕ) * m) := by
     rw [pow_mul, Function.Periodic.qParam, ← Complex.exp_nat_mul, ← Complex.exp_nat_mul,
       ← Complex.exp_nat_mul]
     congr 1
     push_cast
     ring
-  simp only [h6] at H
+  simp only [hFactThree] at H
   convert H using 1
   · refine tsum_congr fun d ↦ ?_
     simp [eisSummand]
@@ -106,7 +106,7 @@ lemma restricted_eisenstein_eq_double_sum {M : ℕ} (hM : 2 ≤ M) (τ : ℍ) :
   set S : Set (ℤ × ℤ) := {x | isPlusMinusOneMod M x.1}
   have hs : Summable fun x : ℤ × ℤ ↦ S.indicator (fun y ↦ eisSummand 4 ![y.1, y.2] τ) x := by
     simpa using (summable_prod_eisSummand (k := 4) (by norm_num) τ).indicator S
-  have hAction4 (c : ℤ) : ∑' d : ℤ, S.indicator (fun y ↦ eisSummand 4 ![y.1, y.2] τ) (c, d) =
+  have hSumIndicator (c : ℤ) : ∑' d : ℤ, S.indicator (fun y ↦ eisSummand 4 ![y.1, y.2] τ) (c, d) =
       restrictedEisensteinRow M τ c := by
     by_cases hc : isPlusMinusOneMod M c <;> simp [S, restrictedEisensteinRow, hc]
   have h1 : restrictedEisensteinSeries M τ =
@@ -128,8 +128,8 @@ lemma restricted_eisenstein_eq_double_sum {M : ℕ} (hM : 2 ≤ M) (τ : ℍ) :
       refine tsum_congr fun d ↦ ?_
       simp [eisSummand, ← neg_add, -neg_add_rev, Even.neg_zpow (by decide : Even (-4 : ℤ))]
     · rfl
-  rw [h1, hs.tsum_prod, tsum_congr hAction4,
-    tsum_int_eq_zero_add_two_mul_tsum_pnat heven (hs.prod.congr hAction4)]
+  rw [h1, hs.tsum_prod, tsum_congr hSumIndicator,
+    tsum_int_eq_zero_add_two_mul_tsum_pnat heven (hs.prod.congr hSumIndicator)]
   have h0 : restrictedEisensteinRow M τ 0 = 0 := by simp [restrictedEisensteinRow, not_plus_minus_one_mod_zero hM]
   have hq : ‖Function.Periodic.qParam 1 τ‖ < 1 :=
     Function.Periodic.norm_qParam_lt_one one_pos (by simpa using τ.im_pos)

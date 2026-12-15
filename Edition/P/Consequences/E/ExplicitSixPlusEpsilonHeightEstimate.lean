@@ -42,15 +42,15 @@ private lemma six_plus_epsilon_of_aux_inequality {x M T L c : ℝ} (hx : 0 ≤ x
 private lemma log_1728_lt_eight : log 1728 < 8 := by
   rw [log_lt_iff_lt_exp (by norm_num)]
   have he : (2.7 : ℝ) < exp 1 := lt_trans (by norm_num) exp_one_gt_d9
-  have hAuxBound : exp 8 = exp 1 ^ 8 := by
+  have hExpEight : exp 8 = exp 1 ^ 8 := by
     rw [← exp_nat_mul]
     norm_num
-  rw [hAuxBound]
+  rw [hExpEight]
   calc (1728 : ℝ) < 2.7 ^ 8 := by norm_num
     _ ≤ exp 1 ^ 8 := pow_le_pow_left₀ (by norm_num) he.le 8
 
 public theorem six_plus_epsilon_bound_of_estimates : FieldSzpiroAndJOfSharpInputs := by
-  intro hApprox hL4 hZNonneg2 hJAux5 C hC
+  intro hApprox hL hZNonneg hJAux C hC
   have key : ∀ (d m : ℕ) (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
       ∀ W : WeierstrassCurve F, W.Δ ≠ 0 →
         max (logMinDisc2 W) (ht (jInv2 W) - log 1728) ≤
@@ -62,7 +62,7 @@ public theorem six_plus_epsilon_bound_of_estimates : FieldSzpiroAndJOfSharpInput
       simp [szpiroIndex2]
     have hIndex4 := hC d (szpiroIndex2 m)
     rw [hidx] at hIndex4
-    have hS := hApprox d _ _ (aux_epsilon_pos hx) (aux_epsilon_lt_one_fifth hx) hIndex4 hL4 hZNonneg2 hJAux5 F hF W hW
+    have hS := hApprox d _ _ (aux_epsilon_pos hx) (aux_epsilon_lt_one_fifth hx) hIndex4 hL hZNonneg hJAux F hF W hW
     exact six_plus_epsilon_of_aux_inequality hx (Nat.cast_nonneg _) hS
   constructor
   · intro d m F _ _ hF W hW

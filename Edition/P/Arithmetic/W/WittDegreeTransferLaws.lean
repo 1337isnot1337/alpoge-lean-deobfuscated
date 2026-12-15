@@ -57,7 +57,7 @@ def RenamingCombinationConsequences : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
       (Z : σ → IntegerObservable) (z : σ → ℝ) (π p : ℝ) (α : σ) (j : Fin n) (ξ : ℝ≥0),
     z α ∈ S.sizes → LawApproximation (Z α) (z α) π → S.scale25 + π + p ≤ 1 / 2 →
-    ∃ y, A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y (⌈(ξ : ℝ) * S.rhoLeft⌉₊ + 1) ∧
+    ∃ y, A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y (⌈(ξ : ℝ) * S.floorLe⌉₊ + 1) ∧
       d.D y ≤ ξ * ((1 + S.hL) * ((j : ℕ) + 1) * S.κ * z α + S.bounds_spec) ∧
       ∀ P ∈ S.W, ∀ E, ModApprox ((P : ℕ) ^ n) Z E p →
         dist (A.restrictValue P y) (S.ζ P E (Pi.single (α, j) ξ)) ≤ ξ * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p)) + 2
@@ -65,7 +65,7 @@ def RenamingCombinationConsequences : Prop :=
 def LogWeightedPrimeTransfer : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
       (Z : σ → IntegerObservable) (z : σ → ℝ) (π p : ℝ) (a : σ × Fin n → ℝ≥0) (r : ℕ),
-    (∀ α, z α ∈ S.sizes ∧ LawApproximation (Z α) (z α) π) → (∀ x, ⌈(a x : ℝ) * S.rhoLeft⌉₊ + 1 ≤ r) →
+    (∀ α, z α ∈ S.sizes ∧ LawApproximation (Z α) (z α) π) → (∀ x, ⌈(a x : ℝ) * S.floorLe⌉₊ + 1 ≤ r) →
     Fintype.card (σ × Fin n) * r ≤ S.depth5 → S.scale25 + π + p ≤ 1 / 2 →
     ∃ y, A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y (Fintype.card (σ × Fin n) * r) ∧ d.D y ≤ weightedDegreeBudget S z a ∧
       IsWittRepresentation S Z a y ((∑ x, (a x : ℝ)) * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p)) + Fintype.card (σ × Fin n) *
@@ -186,9 +186,9 @@ def WittDistanceAndGramBounds : Prop :=
 def FunctionTransfer : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
       (Z : σ → IntegerObservable) (w : PrimewiseCoordinateMap A n σ) (y : A.M.F) (e p m : ℝ) (f : A.M.F → A.M.F)
-      (fiberMap : ∀ P : Nat.Primes, (A.res P).M.F → (A.res P).M.F),
-    (∀ P ∈ S.W, LipschitzWith 1 (fiberMap P)) → (∀ P ∈ S.W, ∀ x, A.restrictValue P (f x) = fiberMap P (A.restrictValue P x)) →
-    ApproximatesOnMostPrimes S Z w y e p m → ApproximatesOnMostPrimes S Z (fun P E => fiberMap P (w P E)) (f y) e p m
+      (localMap2 : ∀ P : Nat.Primes, (A.res P).M.F → (A.res P).M.F),
+    (∀ P ∈ S.W, LipschitzWith 1 (localMap2 P)) → (∀ P ∈ S.W, ∀ x, A.restrictValue P (f x) = localMap2 P (A.restrictValue P x)) →
+    ApproximatesOnMostPrimes S Z w y e p m → ApproximatesOnMostPrimes S Z (fun P E => localMap2 P (w P E)) (f y) e p m
 
 def JointEstimateCombination : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) {σ : Type} [Fintype σ] [DecidableEq σ]

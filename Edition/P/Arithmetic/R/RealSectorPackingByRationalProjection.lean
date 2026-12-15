@@ -43,19 +43,19 @@ private theorem int_mem_slope_sector_iff_exists_nat {α : ℝ} (hα : 0 < α) (z
   constructor
   · rintro ⟨h0, h1⟩
     simp only at h0 h1
-    have hAtZero : 0 ≤ z.2 := by exact_mod_cast h0
-    have hFirst : (z.2 : ℝ) ≤ α * z.1 := by exact_mod_cast h1
+    have hz2Nonneg : 0 ≤ z.2 := by exact_mod_cast h0
+    have hz2LeAlphaZ1 : (z.2 : ℝ) ≤ α * z.1 := by exact_mod_cast h1
     have h2 : 0 ≤ z.1 := by
       by_contra hneg
       have : (z.1 : ℝ) < 0 := by exact_mod_cast not_le.mp hneg
-      have : (0 : ℝ) ≤ z.2 := by exact_mod_cast hAtZero
+      have : (0 : ℝ) ≤ z.2 := by exact_mod_cast hz2Nonneg
       nlinarith
     refine ⟨z.1.toNat, z.2.toNat, ?_, ?_⟩
-    · ext <;> simp [h2, hAtZero]
+    · ext <;> simp [h2, hz2Nonneg]
     · have e1 : ((z.1.toNat : ℕ) : ℝ) = (z.1 : ℝ) := by exact_mod_cast Int.toNat_of_nonneg h2
-      have e2 : ((z.2.toNat : ℕ) : ℝ) = (z.2 : ℝ) := by exact_mod_cast Int.toNat_of_nonneg hAtZero
+      have e2 : ((z.2.toNat : ℕ) : ℝ) = (z.2 : ℝ) := by exact_mod_cast Int.toNat_of_nonneg hz2Nonneg
       rw [e1, e2]
-      exact hFirst
+      exact hz2LeAlphaZ1
   · rintro ⟨a, b, rfl, h⟩
     refine ⟨by simp, ?_⟩
     simpa using h
@@ -64,14 +64,14 @@ theorem real_sector_packing_of_rat_results : RealSectorPackingReduction := by
   intro hD hA α f hα hf
   obtain ⟨φ, hφ⟩ := Module.Projective.exists_dual_eq_one ℚ (one_ne_zero : (1 : ℝ) ≠ 0)
   set F := applyDualToCoeffs φ f with hFDef
-  have hVal2 : ∀ a b : ℕ, (b : ℝ) ≤ α * a →
+  have hEvalCast : ∀ a b : ℕ, (b : ℝ) ≤ α * a →
       (eval ![(a : ℚ), (b : ℚ)] F : ℝ) = eval ![(a : ℝ), (b : ℝ)] f := by
     intro a b hab
     obtain ⟨n, hn⟩ := hf.mapsTo (show ((a, b) : ℕ × ℕ) ∈ {z : ℕ × ℕ | (z.2 : ℝ) ≤ α * z.1} from hab)
     simp only at hn
     rw [hFDef, eval_apply_dual_to_coeffs, rat_cast_nat_pair_eq_real_pair, ← hn, ← nsmul_one, map_nsmul, hφ, nsmul_one,
       nsmul_eq_mul, mul_one, Rat.cast_natCast]
-  have hFSpec : f = map (algebraMap ℚ ℝ) F := by
+  have hFEqMap : f = map (algebraMap ℚ ℝ) F := by
     rw [← sub_eq_zero]
     set D := f - map (algebraMap ℚ ℝ) F
     set d := D.totalDegree
@@ -99,29 +99,29 @@ theorem real_sector_packing_of_rat_results : RealSectorPackingReduction := by
         fin_cases k
         · simpa using hxi.symm
         · simpa using hxj.symm
-      have hJMem : (j : ℝ) ≤ α * ((N + i : ℕ) : ℝ) := by
+      have hjLeAlphaShift : (j : ℝ) ≤ α * ((N + i : ℕ) : ℝ) := by
         have hj' : (j : ℝ) ≤ d := by exact_mod_cast Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
         have hN : (d : ℝ) / α ≤ N := Nat.le_ceil _
-        have hDLe3 : (d : ℝ) ≤ α * N := by
+        have hdLeAlphaN : (d : ℝ) ≤ α * N := by
           rw [div_le_iff₀ hα] at hN
           linarith
         have : (N : ℝ) ≤ ((N + i : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_right N i
         nlinarith
       have hm := eval_map_rat_to_real F ![((N + i : ℕ) : ℚ), ((j : ℕ) : ℚ)]
       rw [rat_cast_nat_pair_eq_real_pair] at hm
-      rw [hx', map_sub, hm, hVal2 _ _ hJMem, sub_self]
-  have hEvalEq40 : ∀ a b : ℕ, (b : ℝ) ≤ α * a →
+      rw [hx', map_sub, hm, hEvalCast _ _ hjLeAlphaShift, sub_self]
+  have hValCast : ∀ a b : ℕ, (b : ℝ) ≤ α * a →
       (val F ((a : ℤ), (b : ℤ)) : ℝ) = eval ![(a : ℝ), (b : ℝ)] f := by
     intro a b hab
-    rw [← hVal2 a b hab]
+    rw [← hEvalCast a b hab]
     simp [val, ev]
-  have hStructure2 : PacksSlopeSector F α := by
+  have hConeData : PacksSlopeSector F α := by
     refine ⟨hα, ?_, ?_, ?_⟩
     · intro z hz
       obtain ⟨a, b, rfl, hab⟩ := (int_mem_slope_sector_iff_exists_nat hα z).mp hz
       obtain ⟨n, hn⟩ := hf.mapsTo (show ((a, b) : ℕ × ℕ) ∈ {z : ℕ × ℕ | (z.2 : ℝ) ≤ α * z.1} from hab)
       refine ⟨n, ?_⟩
-      have h := hEvalEq40 a b hab
+      have h := hValCast a b hab
       simp only at hn
       rw [← hn] at h
       exact_mod_cast h.symm
@@ -129,7 +129,7 @@ theorem real_sector_packing_of_rat_results : RealSectorPackingReduction := by
       obtain ⟨a, b, rfl, hab⟩ := (int_mem_slope_sector_iff_exists_nat hα z).mp hz
       obtain ⟨a', b', rfl, hab'⟩ := (int_mem_slope_sector_iff_exists_nat hα w).mp hw
       have h : eval ![(a : ℝ), (b : ℝ)] f = eval ![(a' : ℝ), (b' : ℝ)] f := by
-        rw [← hEvalEq40 a b hab, ← hEvalEq40 a' b' hab', hzw]
+        rw [← hValCast a b hab, ← hValCast a' b' hab', hzw]
       have he := hf.injOn (show ((a, b) : ℕ × ℕ) ∈ {z : ℕ × ℕ | (z.2 : ℝ) ≤ α * z.1} from hab)
         (show ((a', b') : ℕ × ℕ) ∈ {z : ℕ × ℕ | (z.2 : ℝ) ≤ α * z.1} from hab') h
       simp only [Prod.mk.injEq] at he
@@ -137,14 +137,14 @@ theorem real_sector_packing_of_rat_results : RealSectorPackingReduction := by
     · rintro y ⟨n, rfl⟩
       obtain ⟨⟨a, b⟩, hab, hn⟩ := hf.surjOn (Set.mem_range_self n)
       refine ⟨((a : ℤ), (b : ℤ)), (int_mem_slope_sector_iff_exists_nat hα _).mpr ⟨a, b, rfl, hab⟩, ?_⟩
-      have h := hEvalEq40 a b hab
+      have h := hValCast a b hab
       simp only at hn
       rw [hn] at h
       exact_mod_cast h
-  obtain ⟨h2, hq⟩ := hA F α hStructure2 (hD F α hStructure2)
+  obtain ⟨h2, hq⟩ := hA F α hConeData (hD F α hConeData)
   refine ⟨?_, hq⟩
   have hm : (map (algebraMap ℚ ℝ) F).totalDegree = F.totalDegree := by
     simp [totalDegree, support_map_of_injective _ (algebraMap ℚ ℝ).injective]
-  rw [hFSpec, hm, h2]
+  rw [hFEqMap, hm, h2]
 
 end ArithmeticCore.Deduction2.sourceSectorPacking

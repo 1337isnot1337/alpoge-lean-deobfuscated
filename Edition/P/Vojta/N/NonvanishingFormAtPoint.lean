@@ -35,46 +35,46 @@ private lemma germ_top_algebraMap_eq_generic {k : Type} [Field k] (V : SmoothPro
     (TopCat.Presheaf.germ_stalkSpecializes V.X.presheaf (U := ⊤) trivial _)
 
 theorem nonvanishing_form_at_point : NonvanishingPointReduction := by
-  intro hEvalEq6 k _ _ V D F _ _ _ P y hP hVal2
-  obtain ⟨w, a, hw, hWitness, ⟨i₀, hi₀⟩, hy⟩ := hVal2
+  intro corr k _ _ V D F _ _ _ P y hP signBit
+  obtain ⟨w, a, hw, hSign, ⟨i₀, hi₀⟩, hy⟩ := signBit
   obtain ⟨b, hb⟩ := V.covers2 P.pt
-  obtain ⟨G, e, hG, hGEstimate2, hGAux⟩ := hEvalEq6 k V D P.pt hP
-  obtain ⟨c, hc, hMonoEq⟩ := hGAux b hb
-  refine ⟨G, e, hG, hGEstimate2, ?_⟩
+  obtain ⟨G, e, hG, hShape, hLocal⟩ := corr k V D P.pt hP
+  obtain ⟨c, hc, hCoeffEq⟩ := hLocal b hb
+  refine ⟨G, e, hG, hShape, ?_⟩
   set H := G.map (algebraMap (𝓞 k) k)
   have hH : H.IsHomogeneous e := hG.map _
   have hinj : Function.Injective (algebraMap (V.X.presheaf.stalk P.pt) V.K) :=
     IsFractionRing.injective _ _
   have hv' : ∀ i, V.coord i = algebraMap _ V.K (a i) * w := fun i => by
-    simpa [smul_eq_mul] using hWitness i
-  have hSumNe : algebraMap _ V.K (a b) ≠ 0 := fun h => V.coordNeZero b (by rw [hv' b, h, zero_mul])
-  have hDivBound : ∀ i, V.coord i / V.coord b =
+    simpa [smul_eq_mul] using hSign i
+  have hAbNe : algebraMap _ V.K (a b) ≠ 0 := fun h => V.coordNeZero b (by rw [hv' b, h, zero_mul])
+  have hCoordEq : ∀ i, V.coord i / V.coord b =
       (algebraMap _ V.K (a b))⁻¹ * algebraMap _ V.K (a i) := fun i => by
     rw [hv', hv', mul_div_mul_right _ _ hw, div_eq_inv_mul]
   have hunit : IsUnit (a b) := by
     obtain ⟨r, hr⟩ := (V.mem_chart_iff2 b P.pt).1 hb i₀
     have : a i₀ = r * a b := hinj (by
-      rw [map_mul, hr, hDivBound, mul_right_comm, inv_mul_cancel₀ hSumNe, one_mul])
+      rw [map_mul, hr, hCoordEq, mul_right_comm, inv_mul_cancel₀ hAbNe, one_mul])
     exact isUnit_of_mul_isUnit_right (this ▸ hi₀)
   let φ : k →+* V.X.presheaf.stalk P.pt := (V.X.presheaf.germ ⊤ P.pt trivial).hom.comp V.const
-  have hPhi2 : (algebraMap _ V.K).comp φ = algebraMap k V.K := by
+  have hCompEq : (algebraMap _ V.K).comp φ = algebraMap k V.K := by
     ext t
     rw [RingHom.comp_apply, V.algebraMap_eq]
     exact germ_top_algebraMap_eq_generic V P.pt (V.const t)
-  have hGProperty : eval₂ φ a H = c * a b ^ e := hinj (by
-    rw [eval₂_comp_left, hPhi2, ← aeval_def, map_mul, map_pow, hMonoEq]
-    simp_rw [hDivBound]
-    rw [aeval_mul_of_homogeneous4 hH, mul_right_comm, ← mul_pow, inv_mul_cancel₀ hSumNe,
+  have hEvalEq : eval₂ φ a H = c * a b ^ e := hinj (by
+    rw [eval₂_comp_left, hCompEq, ← aeval_def, map_mul, map_pow, hCoeffEq]
+    simp_rw [hCoordEq]
+    rw [aeval_mul_of_homogeneous4 hH, mul_right_comm, ← mul_pow, inv_mul_cancel₀ hAbNe,
       one_pow, one_mul]
     rfl)
   let ρ : V.X.presheaf.stalk P.pt →+* F := P.iso.toRingHom.comp (V.X.residue P.pt).hom
-  have hPhiEval5 : ρ.comp φ = algebraMap k F := RingHom.ext fun t => P.constResidue t
-  have hyAux12 : aeval y H = ρ (eval₂ φ a H) := by
-    rw [eval₂_comp_left, hPhiEval5, aeval_def]
+  have hRhoComp : ρ.comp φ = algebraMap k F := RingHom.ext fun t => P.constResidue t
+  have hAevalEq : aeval y H = ρ (eval₂ φ a H) := by
+    rw [eval₂_comp_left, hRhoComp, aeval_def]
     congr 1
     funext i
     exact hy i
-  rw [hyAux12, hGProperty, map_mul, map_pow]
+  rw [hAevalEq, hEvalEq, map_mul, map_pow]
   exact mul_ne_zero (hc.map ρ).ne_zero (pow_ne_zero _ (hunit.map ρ).ne_zero)
 
 end ArithmeticCore.V.SchemeSetting2

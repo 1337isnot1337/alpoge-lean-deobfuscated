@@ -54,10 +54,10 @@ private theorem has_deriv_at_inv_sq_sub {R t : ℝ} (ht : t < R ^ 2) :
 
 private theorem has_deriv_at_inv_sq_sub_sq {R t : ℝ} (ht : t < R ^ 2) :
     HasDerivAt (fun s => ((R ^ 2 - s) ^ 2)⁻¹) (2 * (R ^ 2 - t) / ((R ^ 2 - t) ^ 2) ^ 2) t := by
-  have hNonzero : (R ^ 2 - t) ^ 2 ≠ 0 := pow_ne_zero _ (sub_ne_zero.2 (ne_of_gt ht))
+  have hSqNeZero : (R ^ 2 - t) ^ 2 ≠ 0 := pow_ne_zero _ (sub_ne_zero.2 (ne_of_gt ht))
   have h1 : HasDerivAt (fun s => R ^ 2 - s) (-1) t := by
     simpa using (hasDerivAt_id t).const_sub (R ^ 2)
-  have h3 := (h1.pow 2).inv hNonzero
+  have h3 := (h1.pow 2).inv hSqNeZero
   convert h3 using 1
   norm_num
 
@@ -77,32 +77,32 @@ private theorem second_deriv_inv_sq_sub_nonneg {R t : ℝ} (ht : t < R ^ 2) :
 
 theorem is_pseudoconvex_domain_ball (hL : leviFormCalculus) {n : ℕ} {R : ℝ} (hR : 0 < R) :
     isPseudoconvexDomain (ball (0 : ComplexVec n) R) := by
-  obtain ⟨-, hcomp, hchain, hSqAux⟩ := hL
+  obtain ⟨-, hcomp, hchain, hLTail⟩ := hL
   set χ : ℝ → ℝ := fun s => (R ^ 2 - s)⁻¹ with hχ
   set f : Fin n → ComplexVec n → ℝ := fun j => normSq2 ∘ singletonCoordProjection j with hf
-  have hValEq17 : ∀ j y, f j y = ‖y j‖ ^ 2 := fun j y => sq_norm_coord_projection j y
+  have hFEqNormSq : ∀ j y, f j y = ‖y j‖ ^ 2 := fun j y => sq_norm_coord_projection j y
   have hSmoothFamily : ∀ j, ContDiff ℝ ∞ (f j) := fun j =>
     (cont_diff_sum_norm_sq4 1).comp ((singletonCoordProjection j).contDiff.restrict_scalars ℝ)
   have hlt : ∀ y ∈ ball (0 : ComplexVec n) R, ∀ j, f j y < R ^ 2 := by
     intro y hy j
-    rw [hValEq17]
+    rw [hFEqNormSq]
     have h1 : ‖y j‖ < R := lt_of_le_of_lt (norm_le_pi_norm y j) (by simpa using hy)
     exact pow_lt_pow_left₀ h1 (norm_nonneg _) (by norm_num)
   have hChiSmoothAt : ∀ t, t < R ^ 2 → ContDiffAt ℝ ∞ χ t := fun t ht =>
     (contDiffAt_const.sub contDiffAt_id).inv (sub_ne_zero.2 (ne_of_gt ht))
-  have hPointwise : ∀ y ∈ ball (0 : ComplexVec n) R, ∀ j, ContDiffAt ℝ ∞ (χ ∘ f j) y := fun y hy j =>
+  have hSmoothComp : ∀ y ∈ ball (0 : ComplexVec n) R, ∀ j, ContDiffAt ℝ ∞ (χ ∘ f j) y := fun y hy j =>
     (hChiSmoothAt _ (hlt y hy j)).comp y (hSmoothFamily j).contDiffAt
   refine ⟨isOpen_ball, fun y => ∑ j, (χ ∘ f j) y, ?_, ?_, ?_⟩
   · intro y hy
-    exact (ContDiffAt.sum fun j _ => hPointwise y hy j).contDiffWithinAt
+    exact (ContDiffAt.sum fun j _ => hSmoothComp y hy j).contDiffWithinAt
   · intro y hy v
-    rw [levi_form_finset_sum Finset.univ (fun j => χ ∘ f j) (fun j _ => (hPointwise y hy j).of_le (by simp))]
+    rw [levi_form_finset_sum Finset.univ (fun j => χ ∘ f j) (fun j _ => (hSmoothComp y hy j).of_le (by simp))]
     refine Finset.sum_nonneg fun j _ => ?_
     rw [hchain (ComplexVec n) χ (f j) y v ((hSmoothFamily j).contDiffAt.of_le (by simp))
       ((hChiSmoothAt _ (hlt y hy j)).of_le (by simp))]
-    have hLevi : 0 ≤ leviForm2 (f j) y v := by
+    have hLeviNonneg : 0 ≤ leviForm2 (f j) y v := by
       rw [hf, hcomp (ComplexVec n) (ComplexVec 1) normSq2 (singletonCoordProjection j) y v ((cont_diff_sum_norm_sq4 1).contDiffAt.of_le (by simp))
-        ((singletonCoordProjection j).analyticAt y), (hSqAux 1 _ _).1]
+        ((singletonCoordProjection j).analyticAt y), (hLTail 1 _ _).1]
       exact sum_norm_sq_nonneg23 _
     have := deriv_inv_sq_sub_nonneg (hlt y hy j)
     have := second_deriv_inv_sq_sub_nonneg (hlt y hy j)
@@ -124,13 +124,13 @@ theorem is_pseudoconvex_domain_ball (hL : leviFormCalculus) {n : ℕ} {R : ℝ} 
       have h2 : A⁻¹ ≤ R ^ 2 - f j y := by
         have := (inv_le_comm₀ (hpos j) hAPos).1 hle
         exact this
-      rw [hValEq17] at h2
+      rw [hFEqNormSq] at h2
       have h3 := Real.abs_le_sqrt (x := ‖y j‖) (y := R ^ 2 - A⁻¹) (by linarith)
       rwa [abs_of_nonneg (norm_nonneg _)] at h3
     have hcont : ContinuousOn (fun y => ∑ j, (χ ∘ f j) y) (closedBall (0 : ComplexVec n) r) := by
       intro y hy
       have hy' : y ∈ ball (0 : ComplexVec n) R := mem_ball.2 (lt_of_le_of_lt (mem_closedBall.1 hy) hrR)
-      exact (ContDiffAt.sum fun j _ => hPointwise y hy' j).continuousAt.continuousWithinAt
+      exact (ContDiffAt.sum fun j _ => hSmoothComp y hy' j).continuousAt.continuousWithinAt
     have hclosed := hcont.preimage_isClosed_of_isClosed isClosed_closedBall isClosed_Iic (t := Iic a)
     refine (isCompact_closedBall (0 : ComplexVec n) r).of_isClosed_subset ?_ ?_
     · convert hclosed using 1

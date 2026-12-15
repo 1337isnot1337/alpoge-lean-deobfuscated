@@ -83,29 +83,29 @@ theorem explicit_derivative_period_bound : PeriodDerivativeBound periodDerivativ
   period_lower_bound_assembly indexed_estimate_of_period_bounds explicit_lseries_derivative_bound weierstrass_lfunction_formula
     coeff_bound_of_curve real_period_lower_bound2 lattice_period_lower_bound
 
-theorem sixth_primary_height_torsion_corollary (hCurveAux : NaturalAbcImpliesSixthPrimary) (hHeightLower : HeightLowerBoundStatement)
+theorem sixth_primary_height_torsion_corollary (hRealPeriod : NaturalAbcImpliesSixthPrimary) (hHeightLower : HeightLowerBoundStatement)
     (hTorsionCard : TorsionCardStatement) : AbcImpliesLevelAndRegulatorBounds :=
   main_height_torsion_assembly height_bound_via_scaled_short_model height_bound_of_inv_bound_and_size explicit_derivative_regulator_bound
     explicit_central_period_ratio_bound height_bound_from_regulator explicit_small_prime_bound
-    explicit_lseries_derivative_bound explicit_period_multiplier_bound hCurveAux hHeightLower hTorsionCard abc_bound_implies_gcd_scaled_bound
+    explicit_lseries_derivative_bound explicit_period_multiplier_bound hRealPeriod hHeightLower hTorsionCard abc_bound_implies_gcd_scaled_bound
     gcd_scaled_abc_implies_radical_bound minimal_model_common_scale_bound canonicalHeight_properties.1 canonicalHeight_properties.2.2.1
     reduced_basis_product_le_det
     weierstrass_lfunction_formula coeff_bound_of_curve trace_frobenius_bound radical_dvd_level
     central_value_eichler_period_identity real_period_lower_bound2
 
-theorem sixth_primary_scaled_model_corollary (hCurveAux : NaturalAbcImpliesSixthPrimary) (hHeightLower : HeightLowerBoundStatement)
+theorem sixth_primary_scaled_model_corollary (hRealPeriod : NaturalAbcImpliesSixthPrimary) (hHeightLower : HeightLowerBoundStatement)
     (hTorsionCard : TorsionCardStatement) : AbcImpliesMixedAndBasisBounds :=
   alternate_height_torsion_assembly height_bound_via_scaled_short_model height_bound_of_inv_bound_and_size
     combine_explicit_l_function_bounds lattice_bound_of_inv_height_bound explicit_small_prime_bound
-    explicit_lseries_derivative_bound explicit_period_multiplier_bound hCurveAux hHeightLower hTorsionCard abc_bound_implies_gcd_scaled_bound
+    explicit_lseries_derivative_bound explicit_period_multiplier_bound hRealPeriod hHeightLower hTorsionCard abc_bound_implies_gcd_scaled_bound
     gcd_scaled_abc_implies_radical_bound minimal_model_common_scale_bound canonicalHeight_properties.1 canonicalHeight_properties.2.2.1
     reduced_basis_product_le_det weierstrass_lfunction_formula coeff_bound_of_curve trace_frobenius_bound
     radical_dvd_level central_value_eichler_period_identity
 
-theorem combined_primary_bound_corollary (hInput48 : NaturalAbcImpliesThirdPrimary) (hCurveAux : NaturalAbcImpliesSixthPrimary)
+theorem combined_primary_bound_corollary (hInput48 : NaturalAbcImpliesThirdPrimary) (hRealPeriod : NaturalAbcImpliesSixthPrimary)
     (hHeightLower : HeightLowerBoundStatement) (hTorsionCard : TorsionCardStatement) : AbcModularityImpliesRadicalBounds :=
   final_main_theorem_assembly explicit_modularity_to_period_bounds (level_degree_bound_of_third_primary hInput48)
-    (sixth_primary_height_torsion_corollary hCurveAux hHeightLower hTorsionCard) exists_complex_weierstrass_periods weierstrass_lfunction_formula
+    (sixth_primary_height_torsion_corollary hRealPeriod hHeightLower hTorsionCard) exists_complex_weierstrass_periods weierstrass_lfunction_formula
     minimal_level_of_fricke_eigenform radical_dvd_level
     (minimal_level_dvd_weighted_radical_mul trace_frobenius_bound gamma0_permutes_hecke_cosets
       (modular_form_prime_congruence gamma_zero_trace_invariant) gamma1_iff_eisenstein_invariant)
@@ -114,17 +114,17 @@ theorem explicit_constants_computable :
     DegreeConstantsComputable ∧ ConstantsComputable3 ∧ ExplicitConstantsComputable2 :=
   ⟨unary_bounds_computable, binary_bounds_computable, computable_derived_arithmetic_bounds⟩
 
-theorem mellin_lfunction_corollary (hSumMul : CentralValueNumeratorBound) : AbcImpliesCentralValueBounds :=
-  l_value_numerator_bounds_of_inputs hSumMul minimal_level_of_fricke_eigenform
+theorem mellin_lfunction_corollary (hCentralValue2 : CentralValueNumeratorBound) : AbcImpliesCentralValueBounds :=
+  l_value_numerator_bounds_of_inputs hCentralValue2 minimal_level_of_fricke_eigenform
     (minimal_level_dvd_weighted_radical_mul trace_frobenius_bound gamma0_permutes_hecke_cosets
       (modular_form_prime_congruence gamma_zero_trace_invariant) gamma1_iff_eisenstein_invariant)
     cusp_form_mellin_continuation weierstrass_lfunction_formula
 
-theorem corollary_of_auxiliary_reduction (hInvariants : SmallImageHeightAndLargeImageBounds) : AbcImpliesLargeTorsionImage := small_image_bounds_imply_large_torsion hInvariants
+theorem corollary_of_auxiliary_reduction (hPremise7 : SmallImageHeightAndLargeImageBounds) : AbcImpliesLargeTorsionImage := small_image_bounds_imply_large_torsion hPremise7
 
-theorem corollary_of_four_reductions (hFricke : FrickeCentralDerivativeBound) (hStripGrowth2 : LFunctionStripGrowthBound) (relativeDegreeError : ZeroFreeCentralDerivativeBound)
-    (hSize2 : AbcToInvariantBound) : AbcImpliesLDerivativeBounds :=
-  assemble_radical_derivative_bounds hFricke hStripGrowth2 relativeDegreeError hSize2 real_period_lower_bound2 lattice_period_lower_bound
+theorem corollary_of_four_reductions (hFricke : FrickeCentralDerivativeBound) (hStripGrowth2 : LFunctionStripGrowthBound) (hZeroFree2 : ZeroFreeCentralDerivativeBound)
+    (hStep83 : AbcToInvariantBound) : AbcImpliesLDerivativeBounds :=
+  assemble_radical_derivative_bounds hFricke hStripGrowth2 hZeroFree2 hStep83 real_period_lower_bound2 lattice_period_lower_bound
     minimal_level_of_fricke_eigenform
     (minimal_level_dvd_weighted_radical_mul trace_frobenius_bound gamma0_permutes_hecke_cosets
       (modular_form_prime_congruence gamma_zero_trace_invariant) gamma1_iff_eisenstein_invariant)

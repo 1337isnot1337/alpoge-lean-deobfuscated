@@ -11,19 +11,19 @@ namespace ArithmeticCore.FixedDegree2
 
 theorem assemble_chain_and_shift_estimates (chain : StageCriterionFromGenerators) (mono : WeightBoundRelaxation) (ev_constant_lift : IdentitySegmentEqualsShift)
     (change : SegmentBlockMatrixTransfer) (weight : WeightBoundOfSlotDegreeSum) (degree : UnitWeightSlotDegreeFormula)
-    (torusElement : RescalingFormulaBoundMono)
-    (segment_coefficient_filtration_bound : SegmentCoefficientFiltrationBound) (hWeightTransfer : FilteredSpanReindexMono) (top : TerminalStageBoundReduction) (auxiliary : LocalStageCoefficientBound)
+    (hSegmentBound3 : RescalingFormulaBoundMono)
+    (segment_coefficient_filtration_bound : SegmentCoefficientFiltrationBound) (hFiltration14 : FilteredSpanReindexMono) (top : TerminalStageBoundReduction) (auxiliary : LocalStageCoefficientBound)
     (sectionMassDefect : ChartTailBoundReduction) (auxiliary_structure_of_components : StageBetaBoundReduction) (inverse : StageInverseReduction)
-    (construction : StageTailBoundReduction)
-    (shift : ActiveKeyBoundReduction) (step : RowInterpolationReduction) (false_of_approximation_and_cells : GlobalStageEstimate) (variationPotential : StageSequenceBound) :
+    (chainBound : StageTailBoundReduction)
+    (shift : ActiveKeyBoundReduction) (step : RowInterpolationReduction) (false_of_approximation_and_cells : GlobalStageEstimate) (stageBound3 : StageSequenceBound) :
     StageChainFiltrationAssembly := by
   intro span linear nondeg normal compactAux growthAux G hG
   have inv := inverse span
-  exact variationPotential chain span weight segment_coefficient_filtration_bound hWeightTransfer degree
-    (step span nondeg weight (top span normal mono weight hWeightTransfer)
-      (auxiliary_structure_of_components span linear nondeg growthAux weight (auxiliary span compactAux torusElement weight)
+  exact stageBound3 chain span weight segment_coefficient_filtration_bound hFiltration14 degree
+    (step span nondeg weight (top span normal mono weight hFiltration14)
+      (auxiliary_structure_of_components span linear nondeg growthAux weight (auxiliary span compactAux hSegmentBound3 weight)
         (sectionMassDefect span linear change))
-      (construction span linear change inv))
+      (chainBound span linear change inv))
     (shift span linear ev_constant_lift weight inv) G (false_of_approximation_and_cells span degree G hG)
 
 end ArithmeticCore.FixedDegree2
@@ -215,17 +215,17 @@ open ArithmeticCore.One (LeadingMinorPivotBounds)
 theorem assemble_stage_construction (hq : TangentCramerBound) (hf : RectanglePlaceMatrixConditions)
     (hm : InjectiveFormEvaluation) (hc : RectangleOrderEnumeration) (hs : FieldConstantBoundFromGrowth) (hp : StageConstructionFromScaling) :
     StageChainConstructionAssembly := by
-  intro hF hB hBD hQ hP hLK hM hD F _ _ K k s r D W T θ y g 𝓛 c x V A J hk hs0 hK hDT hApproximation hKW
-    hθ hT hNatDeg2 hL hHeightBound53 hIndexJ hx hPhiInput
+  intro hF hB hBD hQ hP hLK hM hD F _ _ K k s r D W T θ y g 𝓛 c x V A J hk hs0 hK hKCond hKExtra hKW
+    hθ hT hTorus3 hL hHeightBound53 hIndexJ hx hPhiInput
   have hx0 := hHeightBound53.ne_zero
   have : Nonempty (Fin s ⊕ Fin r) := ⟨.inl ⟨0, hs0⟩⟩
   have hKLeW : K ≤ W := le_trans (Nat.lt_pow_self (by omega : 1 < K + 1)).le hKW
   obtain ⟨u, integerShift, κ₁, S, hk'⟩ := hLK F (Fin s ⊕ Fin r) K D W x J (by simpa using hK) (by omega)
-    (by omega) hx0 (hs hF F K W g 𝓛.γ c J hKLeW hNatDeg2 hIndexJ) hx
+    (by omega) hx0 (hs hF F K W g 𝓛.γ c J hKLeW hTorus3 hIndexJ) hx
   have hΦ := hf F _ K D W x J u integerShift κ₁ S hx0 hk'
   obtain ⟨ν, L, hν, hL'⟩ := hm hM F k s r x V _ S J hk hx0 hHeightBound53.dual hΦ hPhiInput
-  exact hp hF hB hBD hQ hP hD hc F K k s r D W T θ y g 𝓛 c x V A J u integerShift κ₁ S ν L hk hs0 hK hDT
-    hApproximation hKW hθ hT hNatDeg2 hL hHeightBound53 hIndexJ hx hPhiInput (hq F s r g 𝓛 c x V A hL (by omega) hHeightBound53) hk' hν hL'
+  exact hp hF hB hBD hQ hP hD hc F K k s r D W T θ y g 𝓛 c x V A J u integerShift κ₁ S ν L hk hs0 hK hKCond
+    hKExtra hKW hθ hT hTorus3 hL hHeightBound53 hIndexJ hx hPhiInput (hq F s r g 𝓛 c x V A hL (by omega) hHeightBound53) hk' hν hL'
 
 end ArithmeticCore.FixedDegree2
 

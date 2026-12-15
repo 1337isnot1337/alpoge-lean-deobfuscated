@@ -117,31 +117,31 @@ theorem exists_admissible_basis_change {g : ℕ} (P : Pair) (T : Fin P.n → Fin
 
 theorem form_family_bounded_of_basis_change {g m k N : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)}
     {f : Fin N → P.K} {b : Basis (Fin P.n) P.K (Derivation ℚ P.K P.K)} {δ : P.K}
-    (hJac : ∀ u : Fin P.n → P.K, P.logJacobian2 u = (withDerivationBasis P b).logJacobian2 u * δ)
+    (hScale47 : ∀ u : Fin P.n → P.K, P.logJacobian2 u = (withDerivationBasis P b).logJacobian2 u * δ)
     (h : FormsBounded2 g P T m k f) : FormsBounded2 g (withDerivationBasis P b) T m k fun i => f i / δ ^ m := by
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨h1, h2, fun i => ?_⟩
   change QuotOfSize2 g P.x (f i / δ ^ m / (withDerivationBasis P b).logJacobian2 (P.x ∘ T) ^ m)
   have e : f i / δ ^ m / (withDerivationBasis P b).logJacobian2 (P.x ∘ T) ^ m =
       f i / P.logJacobian2 (P.x ∘ T) ^ m := by
-    rw [hJac (P.x ∘ T)]
+    rw [hScale47 (P.x ∘ T)]
     ring
   rw [e]
   exact h3 i
 
 theorem gaussian_rank_of_basis_change {g m k N : ℕ} {P : Pair} {f : Fin N → P.K}
     {b : Basis (Fin P.n) P.K (Derivation ℚ P.K P.K)} {δ : P.K}
-    (hJac : ∀ u : Fin P.n → P.K, P.logJacobian2 u = (withDerivationBasis P b).logJacobian2 u * δ)
+    (hScale47 : ∀ u : Fin P.n → P.K, P.logJacobian2 u = (withDerivationBasis P b).logJacobian2 u * δ)
     (h : HasBoundedGaussianWitness g P m k f) : HasBoundedGaussianWitness g (withDerivationBasis P b) m k fun i => f i / δ ^ m := by
   obtain ⟨t, ht, u, hu, hF⟩ := h
   refine ⟨t, ht, u, hu, fun O c hq hc => ?_⟩
   obtain ⟨I, hI, hmem, hunit⟩ := hF O c hq hc
-  have hIndexJ := hJac (u ∘ I)
-  refine ⟨I, fun h0 => hI (by rw [hIndexJ]; exact mul_eq_zero_of_left h0 δ), fun i => ?_, hunit⟩
+  have hJac2 := hScale47 (u ∘ I)
+  refine ⟨I, fun h0 => hI (by rw [hJac2]; exact mul_eq_zero_of_left h0 δ), fun i => ?_, hunit⟩
   change f i / δ ^ m / (P.x c ^ k * (withDerivationBasis P b).logJacobian2 (u ∘ I) ^ m) ∈ O
   have e : f i / δ ^ m / (P.x c ^ k * (withDerivationBasis P b).logJacobian2 (u ∘ I) ^ m) =
       f i / (P.x c ^ k * P.logJacobian2 (u ∘ I) ^ m) := by
-    rw [hIndexJ]
+    rw [hJac2]
     ring
   rw [e]
   exact hmem i

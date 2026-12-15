@@ -19,7 +19,7 @@ structure Loc {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F
   t0 : t ≠ 0
   lt : v t < 1
   D1 : ∀ g, v (D g) ≤ v g * (v t)⁻¹
-  D_one_pos : ∀ g, v g ≤ 1 → v (D g) ≤ 1
+  derivBounded2 : ∀ g, v g ≤ 1 → v (D g) ≤ 1
   δle : ∀ g, v (δ g) ≤ v g
   constants5 : ∀ c : K, c ≠ 0 → v (algebraMap K F c) = 1
 
@@ -157,34 +157,34 @@ theorem valuation_eq_uniformizer_zpow_order {v : Valuation F Γ} (hP : ∀ g, si
 
 theorem valuation_le_zpow_iff_le_order {v : Valuation F Γ} (hP : ∀ g, size2 (v g) = 0) {t : F} (ht : secondaryOrder (v t) = 1)
     {g : F} (hg : g ≠ 0) (n : ℤ) : v g ≤ v t ^ n ↔ n ≤ secondaryOrder (v g) := by
-  obtain ⟨t0, hTLeL⟩ := ne_zero_and_lt_one_of_order_one hP ht
-  have htPos2 : 0 < v t := zero_lt_iff.mpr ((Valuation.ne_zero_iff v).mpr t0)
+  obtain ⟨t0, hOrderEq32⟩ := ne_zero_and_lt_one_of_order_one hP ht
+  have hVtPos : 0 < v t := zero_lt_iff.mpr ((Valuation.ne_zero_iff v).mpr t0)
   conv_lhs => rw [valuation_eq_uniformizer_zpow_order hP ht hg]
-  exact zpow_le_zpow_iff_right_of_lt_one₀ htPos2 hTLeL
+  exact zpow_le_zpow_iff_right_of_lt_one₀ hVtPos hOrderEq32
 
 theorem loc_of_derivation_order_bounds {D : Derivation K F F} {v : Valuation F Γ} {δ : F → F} {t : F}
     (hP : IsGeometricValuation K v) (ht : secondaryOrder (v t) = 1)
     (hD : ∀ g, D g ≠ 0 → (0 ≤ secondaryOrder (v g) → 0 ≤ secondaryOrder (v (D g))) ∧
       -1 ≤ secondaryOrder (v (D g)) - secondaryOrder (v g))
     (hδ : ∀ g, v (δ g) ≤ v g) : Loc D v δ t := by
-  obtain ⟨t0, hTLeL⟩ := ne_zero_and_lt_one_of_order_one hP.1 ht
-  have ofFunction : v t ≠ 0 := (Valuation.ne_zero_iff v).mpr t0
-  refine ⟨t0, hTLeL, fun g => ?_, fun g hg => ?_, hδ, fun c hc => ?_⟩
-  · by_cases hKey : D g = 0
-    · rw [hKey, map_zero]; exact zero_le'
-    have hg : g ≠ 0 := by rintro rfl; exact hKey (map_zero D)
-    have h1 := (hD g hKey).2
+  obtain ⟨t0, hOrderEq32⟩ := ne_zero_and_lt_one_of_order_one hP.1 ht
+  have hVtNe : v t ≠ 0 := (Valuation.ne_zero_iff v).mpr t0
+  refine ⟨t0, hOrderEq32, fun g => ?_, fun g hg => ?_, hδ, fun c hc => ?_⟩
+  · by_cases hDNe12 : D g = 0
+    · rw [hDNe12, map_zero]; exact zero_le'
+    have hg : g ≠ 0 := by rintro rfl; exact hDNe12 (map_zero D)
+    have h1 := (hD g hDNe12).2
     have e : v g * (v t)⁻¹ = v t ^ (secondaryOrder (v g) - 1) := by
       conv_lhs => rw [valuation_eq_uniformizer_zpow_order hP.1 ht hg]
-      rw [zpow_sub₀ ofFunction, zpow_one, div_eq_mul_inv]
-    rw [e, valuation_le_zpow_iff_le_order hP.1 ht hKey]; omega
-  · by_cases hKey : D g = 0
-    · rw [hKey, map_zero]; exact zero_le'
-    have hg0 : g ≠ 0 := by rintro rfl; exact hKey (map_zero D)
+      rw [zpow_sub₀ hVtNe, zpow_one, div_eq_mul_inv]
+    rw [e, valuation_le_zpow_iff_le_order hP.1 ht hDNe12]; omega
+  · by_cases hDNe12 : D g = 0
+    · rw [hDNe12, map_zero]; exact zero_le'
+    have hg0 : g ≠ 0 := by rintro rfl; exact hDNe12 (map_zero D)
     have h0 : 0 ≤ secondaryOrder (v g) := by
       rw [← valuation_le_zpow_iff_le_order hP.1 ht hg0 0, zpow_zero]; exact hg
-    have := (hD g hKey).1 h0
-    rw [← zpow_zero (v t), valuation_le_zpow_iff_le_order hP.1 ht hKey]; exact this
+    have := (hD g hDNe12).1 h0
+    rw [← zpow_zero (v t), valuation_le_zpow_iff_le_order hP.1 ht hDNe12]; exact this
   · have hc' : algebraMap K F c ≠ 0 := (map_ne_zero (algebraMap K F)).mpr hc
     rw [valuation_eq_uniformizer_zpow_order hP.1 ht hc', hP.2 c, zpow_zero]
 
@@ -349,7 +349,7 @@ theorem log_deriv_le_inv_uniformizer (H : Loc D v δ t) {g : F} (hg : g ≠ 0) :
     _ = (v t)⁻¹ := by rw [mul_right_comm, mul_inv_cancel₀ hWitness, one_mul]
 
 theorem log_deriv_le_one_of_unit (H : Loc D v δ t) {g : F} (hg : v g = 1) : v (logDeriv2 D g) ≤ 1 := by
-  unfold logDeriv2; rw [map_div₀, hg, div_one]; exact H.D_one_pos g hg.le
+  unfold logDeriv2; rw [map_div₀, hg, div_one]; exact H.derivBounded2 g hg.le
 
 theorem delta_div_self_le_one (H : Loc D v δ t) {g : F} (hg : g ≠ 0) : v (δ g / g) ≤ 1 := by
   have hWitness : v g ≠ 0 := (Valuation.ne_zero_iff v).2 hg
@@ -396,7 +396,7 @@ theorem point_x_le_one (H : Loc D v δ t) (b : Fin 4 → F) (hl : v (lam D b) = 
   apply Valuation.map_add_le
   apply Valuation.map_add_le
   · exact htA
-  · rw [valuation_div_of_unit hl]; exact H.D_one_pos _ htA
+  · rw [valuation_div_of_unit hl]; exact H.derivBounded2 _ htA
   · rw [map_mul, map_pow]; exact mul_le_one' hc (pow_le_one' htA 2)
 
 theorem point_y_eq_delta_expression [CharZero F] (b : Fin 4 → F) (hb : ∀ i, b i ≠ 0) (hl : lam D b ≠ 0) (c : F) :
@@ -404,9 +404,9 @@ theorem point_y_eq_delta_expression [CharZero F] (b : Fin 4 → F) (hb : ∀ i, 
       c * normalizedLogDerivRatio D b * (δ (b 0 / b 1) / (b 0 / b 1)) := by
   have hg : b 0 / b 1 ≠ 0 := div_ne_zero (hb 0) (hb 1)
   have hG : b 1 / b 3 ≠ 0 := div_ne_zero (hb 1) (hb 3)
-  have hNonneg6 := hb 0
+  have hb0 := hb 0
   have hb1 := hb 1
-  have hBBound := hb 3
+  have hb3 := hb 3
   have e1 : logDeriv2 D (b 1 / b 3) = lam D b := rfl
   have e2 : logDeriv2 D (b 0 / b 1) = normalizedLogDerivRatio D b * lam D b := by
     show logDeriv2 D (b 0 / b 1) = logDeriv2 D (b 0 / b 1) / lam D b * lam D b
@@ -422,10 +422,10 @@ theorem point_y_eq_delta_expression [CharZero F] (b : Fin 4 → F) (hb : ∀ i, 
 theorem point_y_le_max [CharZero F] (H : Loc D v δ t) (b : Fin 4 → F) (hb : ∀ i, b i ≠ 0)
     (hl : v (lam D b) = 1) (B : Γ) (_hB : 1 ≤ B) (htA : v (normalizedLogDerivRatio D b) ≤ B) (c : F)
     (hc : v c ≤ 1) : v (mixedQuadraticCorrection D δ b c) ≤ max (v (quadraticCorrection2 D b c)) B := by
-  have hLowerBound : lam D b ≠ 0 := (Valuation.ne_zero_iff v).1 (by rw [hl]; exact one_ne_zero)
+  have hLamNe18 : lam D b ≠ 0 := (Valuation.ne_zero_iff v).1 (by rw [hl]; exact one_ne_zero)
   have hg : b 0 / b 1 ≠ 0 := div_ne_zero (hb 0) (hb 1)
   have hG : b 1 / b 3 ≠ 0 := div_ne_zero (hb 1) (hb 3)
-  rw [point_y_eq_delta_expression b hb hLowerBound c]
+  rw [point_y_eq_delta_expression b hb hLamNe18 c]
   apply Valuation.map_add_le
   apply Valuation.map_sub_le
   · exact ((H.δle _).trans htA).trans (le_max_right _ _)
@@ -440,13 +440,13 @@ theorem point_x_inv_order_le_inv_uniformizer [CharZero F] (H : Loc D v δ t) (b 
     v (quadraticCorrection2 D b ((m : F)⁻¹)) ≤ (v t)⁻¹ := by
   obtain ⟨hp, hP⟩ := uniformizer_pos_and_one_le_inv H
   have hg : b 0 / b 1 ≠ 0 := div_ne_zero (hb 0) (hb 1)
-  have hPos12 := H.t0
-  have hLeading2 : (m : F) ≠ 0 := Nat.cast_ne_zero.2 hm0.ne'
-  have hLowerBound : lam D b ≠ 0 := (Valuation.ne_zero_iff v).1 (by rw [hl]; exact one_ne_zero)
+  have hTermNe := H.t0
+  have hMCastNe : (m : F) ≠ 0 := Nat.cast_ne_zero.2 hm0.ne'
+  have hLamNe18 : lam D b ≠ 0 := (Valuation.ne_zero_iff v).1 (by rw [hl]; exact one_ne_zero)
   obtain ⟨h, hh⟩ : ∃ h, h = b 0 / b 1 / t ^ m := ⟨_, rfl⟩
-  have hValH : v h = 1 := by
+  have hValOne46 : v h = 1 := by
     rw [hh, map_div₀, hm, map_pow, div_self (pow_ne_zero _ hp.ne')]
-  have h0 : h ≠ 0 := (Valuation.ne_zero_iff v).1 (by rw [hValH]; exact one_ne_zero)
+  have h0 : h ≠ 0 := (Valuation.ne_zero_iff v).1 (by rw [hValOne46]; exact one_ne_zero)
   have hRatioEq14 : b 0 / b 1 = t ^ m * h := by
     rw [hh]; field_simp
   obtain ⟨β, hβ⟩ : ∃ β, β = D h / h := ⟨_, rfl⟩
@@ -459,36 +459,36 @@ theorem point_x_inv_order_le_inv_uniformizer [CharZero F] (H : Loc D v δ t) (b 
     push_cast
     field_simp
     ring
-  have hStandard : D (logDeriv2 D (b 0 / b 1)) = m * D (D t) / t - m * D t ^ 2 / t ^ 2 + D β := by
+  have hDBlock : D (logDeriv2 D (b 0 / b 1)) = m * D (D t) / t - m * D t ^ 2 / t ^ 2 + D β := by
     rw [hO, map_add D, Derivation.leibniz_div, Derivation.leibniz, Derivation.map_natCast]
     simp only [smul_eq_mul, mul_zero, add_zero]
     field_simp
-  have hInput5 : quadraticCorrection2 D b ((m : F)⁻¹) = (m * D t / t + β) / lam D b -
+  have hBlockInv : quadraticCorrection2 D b ((m : F)⁻¹) = (m * D t / t + β) / lam D b -
       (m * D t / t + β) * D (lam D b) / lam D b ^ 3 +
       (m * D (D t) / t + 2 * D t * β / t + D β + β ^ 2 / m) / lam D b ^ 2 := by
     have htA : normalizedLogDerivRatio D b = logDeriv2 D (b 0 / b 1) / lam D b := rfl
     unfold quadraticCorrection2
-    rw [htA, Derivation.leibniz_div, hStandard, hO]
+    rw [htA, Derivation.leibniz_div, hDBlock, hO]
     simp only [smul_eq_mul]
     field_simp
     ring
-  rw [hInput5]
-  have hDNe : v (D t) ≤ 1 := H.D_one_pos t H.lt.le
-  have hSecondDerivLe : v (D (D t)) ≤ 1 := H.D_one_pos _ hDNe
-  have hBetaLe : v β ≤ 1 := by rw [hβ, map_div₀, hValH, div_one]; exact H.D_one_pos h hValH.le
-  have hDerivBeta : v (D β) ≤ 1 := H.D_one_pos _ hBetaLe
-  have hvm : v (m : F) = 1 := valuation_nat_cast_eq_one3 H hLeading2
-  have hOpenAux4 : v (m * D t / t + β) ≤ (v t)⁻¹ := by rw [← hO]; exact log_deriv_le_inv_uniformizer H hg
-  have hDEstimate2 : v (D (lam D b)) ≤ 1 := H.D_one_pos _ hl.le
-  have hLogBound9 : v (lam D b ^ 3) = 1 := by rw [map_pow, hl, one_pow]
-  have hLogTwo3 : v (lam D b ^ 2) = 1 := by rw [map_pow, hl, one_pow]
+  rw [hBlockInv]
+  have hVDtLe : v (D t) ≤ 1 := H.derivBounded2 t H.lt.le
+  have hSecondDerivLe : v (D (D t)) ≤ 1 := H.derivBounded2 _ hVDtLe
+  have hVBetaLe : v β ≤ 1 := by rw [hβ, map_div₀, hValOne46, div_one]; exact H.derivBounded2 h hValOne46.le
+  have hVDBetaLe : v (D β) ≤ 1 := H.derivBounded2 _ hVBetaLe
+  have hvm : v (m : F) = 1 := valuation_nat_cast_eq_one3 H hMCastNe
+  have hValueLe : v (m * D t / t + β) ≤ (v t)⁻¹ := by rw [← hO]; exact log_deriv_le_inv_uniformizer H hg
+  have hValDeltaLamLe : v (D (lam D b)) ≤ 1 := H.derivBounded2 _ hl.le
+  have hValLamCubeEqOne : v (lam D b ^ 3) = 1 := by rw [map_pow, hl, one_pow]
+  have hValLamSqEqOne : v (lam D b ^ 2) = 1 := by rw [map_pow, hl, one_pow]
   apply Valuation.map_add_le
   apply Valuation.map_sub_le
-  · rw [valuation_div_of_unit hl]; exact hOpenAux4
-  · rw [valuation_div_of_unit hLogBound9]
-    calc _ ≤ (v t)⁻¹ * 1 := valuation_mul_le_mul hOpenAux4 hDEstimate2
+  · rw [valuation_div_of_unit hl]; exact hValueLe
+  · rw [valuation_div_of_unit hValLamCubeEqOne]
+    calc _ ≤ (v t)⁻¹ * 1 := valuation_mul_le_mul hValueLe hValDeltaLamLe
       _ = _ := mul_one _
-  · rw [valuation_div_of_unit hLogTwo3]
+  · rw [valuation_div_of_unit hValLamSqEqOne]
     apply Valuation.map_add_le
     apply Valuation.map_add_le
     apply Valuation.map_add_le
@@ -496,13 +496,13 @@ theorem point_x_inv_order_le_inv_uniformizer [CharZero F] (H : Loc D v δ t) (b 
       calc _ ≤ 1 * 1 := valuation_mul_le_mul hvm.le hSecondDerivLe
         _ = 1 := one_mul 1
     · apply valuation_div_t_le_inv
-      calc _ ≤ 1 * 1 * 1 := valuation_mul_le_mul (valuation_mul_le_mul (valuation_two_eq_one H).le hDNe) hBetaLe
+      calc _ ≤ 1 * 1 * 1 := valuation_mul_le_mul (valuation_mul_le_mul (valuation_two_eq_one H).le hVDtLe) hVBetaLe
         _ = 1 := by rw [one_mul, one_mul]
-    · exact hDerivBeta.trans hP
-    · rw [map_div₀, hvm, div_one, map_pow]; exact (pow_le_one' hBetaLe 2).trans hP
+    · exact hVDBetaLe.trans hP
+    · rw [map_div₀, hvm, div_one, map_pow]; exact (pow_le_one' hVBetaLe 2).trans hP
 
 theorem local_differential_bounds [CharZero F] (H : Loc D v δ t) (b : Fin 4 → F) (hb : ∀ i, b i ≠ 0) (m : ℕ)
-    (hm : v (b 0 / b 1) = v t ^ m) (hResolution2 : v (b 1 / b 3) = 1) (hl : v (lam D b) = 1) :
+    (hm : v (b 0 / b 1) = v t ^ m) (hRatioOne5 : v (b 1 / b 3) = 1) (hl : v (lam D b) = 1) :
     v (normalizedLogDerivRatio D b) ≤ (v t)⁻¹ ∧ v (normalizedHalfSymbol D δ b) ≤ (v t)⁻¹ ∧
     (∀ c : F, v c ≤ 1 → v (quadraticCorrection2 D b c) ≤ (v t ^ 2)⁻¹) ∧
     (∀ c : F, v c ≤ 1 → v (mixedQuadraticCorrection D δ b c) ≤ max (v (quadraticCorrection2 D b c)) (v t)⁻¹) ∧
@@ -520,11 +520,11 @@ theorem local_differential_bounds [CharZero F] (H : Loc D v δ t) (b : Fin 4 →
   · rw [← inv_pow, sq]; exact point_x_le_inv_mul_inv H b hl htA c hc
   · have hm1 : v (b 0 / b 1) = 1 := by rw [hm, h0, pow_zero]
     have hom : v (logDeriv2 D (b 0 / b 1)) ≤ 1 := log_deriv_le_one_of_unit H hm1
-    have hLogRatioBound2 : v (normalizedLogDerivRatio D b) ≤ 1 := by
+    have hValTermLeOne : v (normalizedLogDerivRatio D b) ≤ 1 := by
       show v (logDeriv2 D (b 0 / b 1) / lam D b) ≤ _
       rw [valuation_div_of_unit hl]; exact hom
-    refine ⟨hLogRatioBound2, normalized_symbol_le_of_log_deriv_le H b hb hl 1 le_rfl hom, fun c hc => ⟨point_x_le_one H b hl hLogRatioBound2 c hc, ?_⟩⟩
-    exact (point_y_le_max H b hb hl 1 le_rfl hLogRatioBound2 c hc).trans (max_le (point_x_le_one H b hl hLogRatioBound2 c hc) le_rfl)
+    refine ⟨hValTermLeOne, normalized_symbol_le_of_log_deriv_le H b hb hl 1 le_rfl hom, fun c hc => ⟨point_x_le_one H b hl hValTermLeOne c hc, ?_⟩⟩
+    exact (point_y_le_max H b hb hl 1 le_rfl hValTermLeOne c hc).trans (max_le (point_x_le_one H b hl hValTermLeOne c hc) le_rfl)
 
 end
 
@@ -574,11 +574,11 @@ theorem coordinate_sup_comp_perm (w : Valuation F Γ) (f : Fin 4 → F) (τ : Pe
     have := valuation_coord_le_sup w (f ∘ τ) (τ.symm i)
     simpa using this
 
-theorem coordinate_sup_eq_second_or_fourth {w : Valuation F Γ} {b : Fin 4 → F} (hPair2 : w (b 0) ≤ w (b 1))
+theorem coordinate_sup_eq_second_or_fourth {w : Valuation F Γ} {b : Fin 4 → F} (hFirstLe12 : w (b 0) ≤ w (b 1))
     (h23 : w (b 2) ≤ w (b 3)) : n746359 w b = w (b 1) ∨ n746359 w b = w (b 3) := by
   obtain ⟨i, hi⟩ := exists_coordinate_eq_sup w b
   match i, hi with
-  | 0, hi => exact Or.inl (le_antisymm (hi.trans_le hPair2) (valuation_coord_le_sup w b 1))
+  | 0, hi => exact Or.inl (le_antisymm (hi.trans_le hFirstLe12) (valuation_coord_le_sup w b 1))
   | 1, hi => exact Or.inl hi
   | 2, hi => exact Or.inr (le_antisymm (hi.trans_le h23) (valuation_coord_le_sup w b 3))
   | 3, hi => exact Or.inr hi
@@ -590,15 +590,15 @@ theorem log_deriv_inv3 {g : F} (hg : g ≠ 0) : logDeriv2 D g⁻¹ = -logDeriv2 
 structure LocalValuationTransfer (D : Derivation K F F) (w v : Valuation F Γ) (δ : F → F) (t : F)
     (u : Fin 4 → F) : Prop where
   loc : Loc D v δ t
-  inputVar : ∀ g, size2 (v g) = 0
-  shiftedTeich : secondaryOrder (v t) = 1
+  hDimZero5 : ∀ g, size2 (v g) = 0
+  tOrder : secondaryOrder (v t) = 1
   tr : ∀ g ∈ fourthPowerComparisonSet D δ u, secondaryOrder (w g) = secondaryOrder (v g) ∧ (w g ≤ 1 → v g ≤ 1)
-  weight_const_eq_mul_sum : ∀ c : K, secondaryOrder (w (algebraMap K F c)) = 0
-  flattenMatrix : ∀ c : K, secondaryOrder (v (algebraMap K F c)) = 0
-  valuation_seven_and_six_div_seven : w 7 = 1
+  constOrder : ∀ c : K, secondaryOrder (w (algebraMap K F c)) = 0
+  hConstOrder : ∀ c : K, secondaryOrder (v (algebraMap K F c)) = 0
+  hSevenOne : w 7 = 1
   ne : ∀ i, u i ≠ 0
   off : ∀ i j, i ≠ j → u i + u j ≠ 0
-  mkLabeled : ∀ i, secondaryOrder (v (u i)) - secondaryOrder (n746359 v u) = 0 ∨ 7 ≤ secondaryOrder (v (u i)) - secondaryOrder (n746359 v u)
+  assign : ∀ i, secondaryOrder (v (u i)) - secondaryOrder (n746359 v u) = 0 ∨ 7 ≤ secondaryOrder (v (u i)) - secondaryOrder (n746359 v u)
 
 section
 variable [CharZero F] {w v : Valuation F Γ} {δ : F → F} {t : F} {u : Fin 4 → F}
@@ -607,13 +607,13 @@ theorem LocalValuationTransfer.same_order_of_mem_generators (E : LocalValuationT
   (E.tr g (mem_test_set_of_mem_generators hg)).1
 
 theorem LocalValuationTransfer.same_valuation_order_nat_cast (E : LocalValuationTransfer D w v δ t u) (n : ℕ) : SameValuationOrder w v (n : F) := by
-  have := SameValuationOrder.constants5 E.weight_const_eq_mul_sum E.flattenMatrix (n : K); simpa using this
+  have := SameValuationOrder.constants5 E.constOrder E.hConstOrder (n : K); simpa using this
 
 theorem LocalValuationTransfer.valuation_le_zpow_iff_order_ge (E : LocalValuationTransfer D w v δ t u) {x : F} (n : ℤ) :
     v x ≤ v t ^ n ↔ (x ≠ 0 → n ≤ secondaryOrder (v x)) := by
   by_cases hx : x = 0
   · subst hx; simp
-  · rw [valuation_le_zpow_iff_le_order E.inputVar E.shiftedTeich hx]; exact ⟨fun h _ => h, fun h => h hx⟩
+  · rw [valuation_le_zpow_iff_le_order E.hDimZero5 E.tOrder hx]; exact ⟨fun h _ => h, fun h => h hx⟩
 
 theorem LocalValuationTransfer.order_nonneg_of_le_one (E : LocalValuationTransfer D w v δ t u) {x : F} (h : v x ≤ 1) (hx : x ≠ 0) : 0 ≤ secondaryOrder (v x) :=
   (E.valuation_le_zpow_iff_order_ge 0).1 (by rwa [zpow_zero]) hx
@@ -627,8 +627,8 @@ theorem LocalValuationTransfer.neg_two_le_order_of_le_inv_sq (E : LocalValuation
   (E.valuation_le_zpow_iff_order_ge (-2)).1 (by simpa [zpow_neg] using h) hx
 
 theorem LocalValuationTransfer.valuation_nat_cast_eq_one4 (E : LocalValuationTransfer D w v δ t u) {n : ℕ} (hn : n ≠ 0) : v (n : F) = 1 := by
-  have ho : secondaryOrder (v (n : F)) = 0 := by have := E.flattenMatrix (n : K); simpa using this
-  rw [valuation_eq_uniformizer_zpow_order E.inputVar E.shiftedTeich (Nat.cast_ne_zero.2 hn), ho, zpow_zero]
+  have ho : secondaryOrder (v (n : F)) = 0 := by have := E.hConstOrder (n : K); simpa using this
+  rw [valuation_eq_uniformizer_zpow_order E.hDimZero5 E.tOrder (Nat.cast_ne_zero.2 hn), ho, zpow_zero]
 
 theorem LocalValuationTransfer.valuation_lt_of_order_gt (E : LocalValuationTransfer D w v δ t u) {x y : F} (hx : x ∈ permutedTestList D δ u) (hy : y ∈ permutedTestList D δ u)
     (hx0 : x ≠ 0) (hy0 : y ≠ 0) (h : secondaryOrder (v y) < secondaryOrder (v x)) : w x < w y := by
@@ -656,26 +656,26 @@ theorem LocalValuationTransfer.valuation_add_eq_right_of_lt2 (E : LocalValuation
     (hac : SameValuationOrder w v (a + c)) (hlt : v a < v c) : w (a + c) = w c := by
   have ha' : secondaryOrder (w a) = secondaryOrder (v a) := ha
   have hc' : secondaryOrder (w c) = secondaryOrder (v c) := hc
-  have haLeC : secondaryOrder (w (a + c)) = secondaryOrder (v (a + c)) := hac
+  have hOrderAddEq : secondaryOrder (w (a + c)) = secondaryOrder (v (a + c)) := hac
   by_cases ha0 : a = 0
   · rw [ha0, zero_add]
   have hc0 : c ≠ 0 := by
     rintro rfl; rw [map_zero] at hlt; exact not_lt_zero hlt
-  have hValEq27 : v (a + c) = v c := Valuation.map_add_eq_of_lt_right v hlt
-  have reduction_main2 : secondaryOrder (v a) ≠ secondaryOrder (v c) := by
+  have hValAddEqRight : v (a + c) = v c := Valuation.map_add_eq_of_lt_right v hlt
+  have hOrderNeAC : secondaryOrder (v a) ≠ secondaryOrder (v c) := by
     intro h
     exact hlt.ne (eq_of_dim_and_order_eq2 ((Valuation.ne_zero_iff v).2 ha0) ((Valuation.ne_zero_iff v).2 hc0)
-      (by rw [E.inputVar, E.inputVar]) h)
+      (by rw [E.hDimZero5, E.hDimZero5]) h)
   rcases lt_trichotomy (w a) (w c) with h | h | h
   · exact Valuation.map_add_eq_of_lt_right w h
-  · exact absurd (by rw [← ha', ← hc', h]) reduction_main2
+  · exact absurd (by rw [← ha', ← hc', h]) hOrderNeAC
   · exfalso
     have h1 : w (a + c) = w a := Valuation.map_add_eq_of_lt_left w h
-    apply reduction_main2
-    rw [← ha', ← h1, haLeC, hValEq27]
+    apply hOrderNeAC
+    rw [← ha', ← h1, hOrderAddEq, hValAddEqRight]
 
 theorem LocalValuationTransfer.order_sup_le_order_coord (E : LocalValuationTransfer D w v δ t u) (i : Fin 4) : secondaryOrder (n746359 v u) ≤ secondaryOrder (v (u i)) := by
-  rcases E.mkLabeled i with h | h <;> omega
+  rcases E.assign i with h | h <;> omega
 
 theorem LocalValuationTransfer.exists_coordinate_order_eq_sup_order (E : LocalValuationTransfer D w v δ t u) : ∃ j, secondaryOrder (n746359 v u) = secondaryOrder (v (u j)) := by
   obtain ⟨j, hj⟩ := exists_coordinate_eq_sup v u; exact ⟨j, by rw [hj]⟩
@@ -687,7 +687,7 @@ theorem permuted_coordinate_mem_generators {δ : F → F} {b : Fin 4 → F} {τ 
 theorem LocalValuationTransfer.permuted_coord_order_bounds (E : LocalValuationTransfer D w v δ t u) {b : Fin 4 → F} {τ : Perm (Fin 4)} (hb : b = u ∘ τ)
     (i : Fin 4) : b i ≠ 0 ∧ secondaryOrder (n746359 v u) ≤ secondaryOrder (v (b i)) ∧
       (secondaryOrder (v (b i)) - secondaryOrder (n746359 v u) = 0 ∨ 7 ≤ secondaryOrder (v (b i)) - secondaryOrder (n746359 v u)) := by
-  subst hb; exact ⟨E.ne _, E.order_sup_le_order_coord (τ i), E.mkLabeled (τ i)⟩
+  subst hb; exact ⟨E.ne _, E.order_sup_le_order_coord (τ i), E.assign (τ i)⟩
 
 theorem LocalValuationTransfer.order_eq_sup_order_of_maximal (E : LocalValuationTransfer D w v δ t u) {b : Fin 4 → F} {τ : Perm (Fin 4)} (hb : b = u ∘ τ)
     {j : Fin 4} (hj : ∀ i, w (b i) ≤ w (b j)) : secondaryOrder (v (b j)) = secondaryOrder (n746359 v u) := by
@@ -701,8 +701,8 @@ theorem LocalValuationTransfer.order_eq_sup_order_of_maximal (E : LocalValuation
 
 theorem hDegreeLe5 {v : Valuation F Γ} {δ : F → F} {t : F} (H : Loc D v δ t) (h2 : v (2 : F) = 1)
     {g h : F} (hg : g ≠ 0) (hh : h ≠ 0) : v (halfSymbol D δ g h) ≤ (v t)⁻¹ := by
-  have hValG := (Valuation.ne_zero_iff v).2 hg
-  have hValH := (Valuation.ne_zero_iff v).2 hh
+  have hValGNeZero := (Valuation.ne_zero_iff v).2 hg
+  have hValOne46 := (Valuation.ne_zero_iff v).2 hh
   have hnum : v (δ g * D h - δ h * D g) ≤ v g * v h * (v t)⁻¹ := by
     apply Valuation.map_sub_le
     · rw [map_mul]
@@ -711,70 +711,70 @@ theorem hDegreeLe5 {v : Valuation F Γ} {δ : F → F} {t : F} (H : Loc D v δ t
     · rw [map_mul]
       calc v (δ h) * v (D g) ≤ v h * (v g * (v t)⁻¹) := mul_le_mul' (H.δle h) (H.D1 g)
         _ = v g * v h * (v t)⁻¹ := by rw [← mul_assoc, mul_comm (v h)]
-  have hgh : v g * v h ≠ 0 := mul_ne_zero hValG hValH
+  have hgh : v g * v h ≠ 0 := mul_ne_zero hValGNeZero hValOne46
   simp only [halfSymbol, symbol, map_div₀, map_mul, h2, div_one]
   calc v (δ g * D h - δ h * D g) / (v g * v h) ≤ v g * v h * (v t)⁻¹ / (v g * v h) := by
         rw [div_eq_mul_inv, div_eq_mul_inv]; exact mul_le_mul' hnum le_rfl
     _ = (v t)⁻¹ := by rw [mul_comm (v g * v h), mul_div_assoc, div_self hgh, mul_one]
 
 theorem LocalValuationTransfer.second_fourth_order_eq_of_maximal (E : LocalValuationTransfer D w v δ t u) (τ : Perm (Fin 4)) {b : Fin 4 → F} (hb : b = u ∘ τ)
-    {L Θ : Γ} (hPair2 : w (b 0) ≤ w (b 1)) (h3 : w (b 3) = n746359 w b) (hH : LocalRadiusBounds D w δ b Θ)
-    (hΘ : Θ ≠ 0) (hTheta5 : secondaryOrder Θ = 0) (hL : w (lam D b) = L) (hPointwise3 : secondaryOrder L = 0) (hLBound : L ≠ 0) :
+    {L Θ : Γ} (hFirstLe12 : w (b 0) ≤ w (b 1)) (h3 : w (b 3) = n746359 w b) (hH : LocalRadiusBounds D w δ b Θ)
+    (hΘ : Θ ≠ 0) (hThetaOrder2 : secondaryOrder Θ = 0) (hL : w (lam D b) = L) (hLOrder2 : secondaryOrder L = 0) (hLNe9 : L ≠ 0) :
     secondaryOrder (v (b 1)) = secondaryOrder (v (b 3)) := by
-  have bounded_X7 : ∀ i, b i ∈ permutedTestList D δ u := permuted_coordinate_mem_generators hb
+  have hMem222 : ∀ i, b i ∈ permutedTestList D δ u := permuted_coordinate_mem_generators hb
   have bne : ∀ i, b i ≠ 0 := fun i => (E.permuted_coord_order_bounds hb i).1
-  have trace_commutator : ∀ i, SameValuationOrder w v (b i) := fun i => E.same_order_of_mem_generators (bounded_X7 i)
-  have hTriple5 : secondaryOrder (v (b 3)) = secondaryOrder (n746359 v u) := E.order_eq_sup_order_of_maximal hb (j := 3) (fun i => h3 ▸ valuation_coord_le_sup w b i)
+  have hShiftInv7 : ∀ i, SameValuationOrder w v (b i) := fun i => E.same_order_of_mem_generators (hMem222 i)
+  have hThirdOrder : secondaryOrder (v (b 3)) = secondaryOrder (n746359 v u) := E.order_eq_sup_order_of_maximal hb (j := 3) (fun i => h3 ▸ valuation_coord_le_sup w b i)
   have h13 : secondaryOrder (v (b 3)) ≤ secondaryOrder (v (b 1)) :=
-    E.order_ge_of_valuation_le2 (bounded_X7 1) (bounded_X7 3) (bne 1) (bne 3) (h3 ▸ valuation_coord_le_sup w b 1)
-  have hAux2 : secondaryOrder (v (b 1)) ≤ secondaryOrder (v (b 0)) := E.order_ge_of_valuation_le2 (bounded_X7 0) (bounded_X7 1) (bne 0) (bne 1) hPair2
+    E.order_ge_of_valuation_le2 (hMem222 1) (hMem222 3) (bne 1) (bne 3) (h3 ▸ valuation_coord_le_sup w b 1)
+  have hValEq61 : secondaryOrder (v (b 1)) ≤ secondaryOrder (v (b 0)) := E.order_ge_of_valuation_le2 (hMem222 0) (hMem222 1) (bne 0) (bne 1) hFirstLe12
   have hk := (E.permuted_coord_order_bounds hb 1).2.2
-  have hOrderComparison : secondaryOrder (w (b 1 / b 3)) = secondaryOrder (v (b 1 / b 3)) := (trace_commutator 1).div6 (trace_commutator 3)
-  have hTLeL : secondaryOrder (w (lam D b)) = secondaryOrder (v (lam D b)) := by
+  have hOrderRatioEq : secondaryOrder (w (b 1 / b 3)) = secondaryOrder (v (b 1 / b 3)) := (hShiftInv7 1).div6 (hShiftInv7 3)
+  have hOrderEq32 : secondaryOrder (w (lam D b)) = secondaryOrder (v (lam D b)) := by
     have : SameValuationOrder w v (lam D b) := by rw [hb]; exact E.same_order_of_mem_generators (log_deriv_ratio_mem_generators (τ 1) (τ 3))
     exact this
-  have hLowerBound : lam D b ≠ 0 := by intro h0; rw [h0, map_zero] at hL; exact hLBound hL.symm
-  have hlo : secondaryOrder (v (lam D b)) = 0 := by rw [← hTLeL, hL, hPointwise3]
-  have hWPair13 : w (b 1 / b 3) ≠ 0 := (Valuation.ne_zero_iff w).2 (div_ne_zero (bne 1) (bne 3))
+  have hLamNe18 : lam D b ≠ 0 := by intro h0; rw [h0, map_zero] at hL; exact hLNe9 hL.symm
+  have hlo : secondaryOrder (v (lam D b)) = 0 := by rw [← hOrderEq32, hL, hLOrder2]
+  have hWRatioNeZero : w (b 1 / b 3) ≠ 0 := (Valuation.ne_zero_iff w).2 (div_ne_zero (bne 1) (bne 3))
   have hlast := (hH h3).2.2.2.2
   split_ifs at hlast with hA
-  · have hXZero : b 1 * scaledPairSumHalfSymbol D δ b / lam D b ≠ 0 := by
+  · have hScaledNeZero : b 1 * scaledPairSumHalfSymbol D δ b / lam D b ≠ 0 := by
       intro h0
       rw [h0, map_zero, zero_pow two_ne_zero] at hlast
-      exact mul_ne_zero hΘ hWPair13 hlast.symm
+      exact mul_ne_zero hΘ hWRatioNeZero hlast.symm
     have tX : secondaryOrder (w (b 1 * scaledPairSumHalfSymbol D δ b / lam D b)) = secondaryOrder (v (b 1 * scaledPairSumHalfSymbol D δ b / lam D b)) := by
       have : SameValuationOrder w v (scaledPairSumHalfSymbol D δ b) := by rw [hb]; exact E.same_order_of_mem_generators (pair_sum_symbol_mem_generators τ)
-      have : SameValuationOrder w v (lam D b) := hTLeL
-      exact ((trace_commutator 1).mul ‹SameValuationOrder w v (scaledPairSumHalfSymbol D δ b)›).div6 this
+      have : SameValuationOrder w v (lam D b) := hOrderEq32
+      exact ((hShiftInv7 1).mul ‹SameValuationOrder w v (scaledPairSumHalfSymbol D δ b)›).div6 this
     have he := congrArg secondaryOrder hlast
-    rw [valuation_order_pow13, valuation_order_mul22 hΘ hWPair13, hTheta5, hOrderComparison, tX, norm_order_div v (bne 1) (bne 3)] at he
+    rw [valuation_order_pow13, valuation_order_mul22 hΘ hWRatioNeZero, hThetaOrder2, hOrderRatioEq, tX, norm_order_div v (bne 1) (bne 3)] at he
     have hs0 : b 0 + b 1 ≠ 0 := by rw [hb]; exact E.off _ _ (by simp)
-    have hGNonneg : b 1 / b 3 ≠ 0 := div_ne_zero (bne 1) (bne 3)
-    have hHNonneg : (b 0 + b 1) / b 3 ≠ 0 := div_ne_zero hs0 (bne 3)
+    have hRatioNeZero : b 1 / b 3 ≠ 0 := div_ne_zero (bne 1) (bne 3)
+    have hSumRatioNeZero : (b 0 + b 1) / b 3 ≠ 0 := div_ne_zero hs0 (bne 3)
     have hXe : b 1 * scaledPairSumHalfSymbol D δ b / lam D b =
         (b 0 + b 1) * halfSymbol D δ (b 1 / b 3) ((b 0 + b 1) / b 3) / (b 3 * lam D b) := by
       have := bne 1; have := bne 3
       simp only [scaledPairSumHalfSymbol]; field_simp
     have hj0 : halfSymbol D δ (b 1 / b 3) ((b 0 + b 1) / b 3) ≠ 0 := by
-      intro h0; apply hXZero; rw [hXe, h0]; ring
-    have hJ6 := E.neg_one_le_order_of_le_inv (hDegreeLe5 E.loc (by simpa using E.valuation_nat_cast_eq_one4 (n := 2) (by norm_num)) hGNonneg hHNonneg) hj0
-    have hsb : secondaryOrder (v (b 1)) ≤ secondaryOrder (v (b 0 + b 1)) := by
+      intro h0; apply hScaledNeZero; rw [hXe, h0]; ring
+    have hLocalEstimate := E.neg_one_le_order_of_le_inv (hDegreeLe5 E.loc (by simpa using E.valuation_nat_cast_eq_one4 (n := 2) (by norm_num)) hRatioNeZero hSumRatioNeZero) hj0
+    have hOrderLeSum : secondaryOrder (v (b 1)) ≤ secondaryOrder (v (b 0 + b 1)) := by
       refine (E.valuation_le_zpow_iff_order_ge _).1 ?_ hs0
       apply Valuation.map_add_le
-      · exact (E.valuation_le_zpow_iff_order_ge _).2 (fun _ => hAux2)
+      · exact (E.valuation_le_zpow_iff_order_ge _).2 (fun _ => hValEq61)
       · exact (E.valuation_le_zpow_iff_order_ge _).2 (fun _ => le_refl _)
-    rw [hXe, norm_order_div v (mul_ne_zero hs0 hj0) (mul_ne_zero (bne 3) hLowerBound), valuation_order_map_mul6 v hs0 hj0,
-      valuation_order_map_mul6 v (bne 3) hLowerBound, hlo] at he
+    rw [hXe, norm_order_div v (mul_ne_zero hs0 hj0) (mul_ne_zero (bne 3) hLamNe18), valuation_order_map_mul6 v hs0 hj0,
+      valuation_order_map_mul6 v (bne 3) hLamNe18, hlo] at he
     omega
   · have he := congrArg secondaryOrder hlast
-    rw [hOrderComparison, hTheta5, norm_order_div v (bne 1) (bne 3)] at he
+    rw [hOrderRatioEq, hThetaOrder2, norm_order_div v (bne 1) (bne 3)] at he
     omega
 
 theorem LocalValuationTransfer.order_bounds_of_paired_cancellation (E : LocalValuationTransfer D w v δ t u) (τ : Perm (Fin 4)) {b : Fin 4 → F} (hb : b = u ∘ τ)
-    {L Θ : Γ} (hPair2 : w (b 0) ≤ w (b 1)) (h23 : w (b 2) ≤ w (b 3))
+    {L Θ : Γ} (hFirstLe12 : w (b 0) ≤ w (b 1)) (h23 : w (b 2) ≤ w (b 3))
     (hS : w (b 0 + b 1) < n746359 w b) (hsum : w (b 2 + b 3) = w (b 0 + b 1))
-    (hH : LocalRadiusBounds D w δ b Θ) (hHReal : LocalRadiusBounds D w δ (swapPairs3 b) Θ) (hΘ : Θ ≠ 0) (hTheta5 : secondaryOrder Θ = 0)
-    (hL : w (lam D b) = L) (hL' : w (lam D (swapPairs3 b)) = L) (hLBound : L ≠ 0) (hPointwise3 : secondaryOrder L = 0) :
+    (hH : LocalRadiusBounds D w δ b Θ) (hFiltrationShift : LocalRadiusBounds D w δ (swapPairs3 b) Θ) (hΘ : Θ ≠ 0) (hThetaOrder2 : secondaryOrder Θ = 0)
+    (hL : w (lam D b) = L) (hL' : w (lam D (swapPairs3 b)) = L) (hLNe9 : L ≠ 0) (hLOrder2 : secondaryOrder L = 0) :
     secondaryOrder (w (b 1 / b 3)) = 0 ∧ 0 ≤ secondaryOrder (hTripleLeQuadruple D w δ b) ∧
     (8 ∣ secondaryOrder (w (b 0 / b 1)) → 0 ≤ secondaryOrder (w (b 0 / b 1 * normalizedLogDerivRatio D b ^ 8)) ∧
       0 ≤ secondaryOrder (w (b 0 / b 1 * normalizedHalfSymbol D δ b ^ 8))) ∧
@@ -786,41 +786,41 @@ theorem LocalValuationTransfer.order_bounds_of_paired_cancellation (E : LocalVal
         derivativeFourthPowerValue D w b = w (b 0 * b 1 * (normalizedLogDerivRatio D b ^ 2 / 8) ^ 4 / b 3 ^ 2)) ∧
       (derivativeFourthPowerValue D w b ≠ 0 → secondaryOrder (derivativeFourthPowerValue D w b) = 0 → secondaryOrder (w (b 0 / b 1)) = 8 ∧
         derivativeFourthPowerValue D w b = w (b 0 * b 1 * (normalizedLogDerivRatio D b ^ 2 / 8) ^ 4 / b 3 ^ 2))) := by
-  have bounded_X7 : ∀ i, b i ∈ permutedTestList D δ u := permuted_coordinate_mem_generators hb
+  have hMem222 : ∀ i, b i ∈ permutedTestList D δ u := permuted_coordinate_mem_generators hb
   have bne : ∀ i, b i ≠ 0 := fun i => (E.permuted_coord_order_bounds hb i).1
-  have trace_commutator : ∀ i, SameValuationOrder w v (b i) := fun i => E.same_order_of_mem_generators (bounded_X7 i)
+  have hShiftInv7 : ∀ i, SameValuationOrder w v (b i) := fun i => E.same_order_of_mem_generators (hMem222 i)
   have hA : secondaryOrder (v (b 1)) = secondaryOrder (v (b 3)) := by
-    rcases coordinate_sup_eq_second_or_fourth hPair2 h23 with h | h
+    rcases coordinate_sup_eq_second_or_fourth hFirstLe12 h23 with h | h
     · have hb' : swapPairs3 b = u ∘ ⇑(τ * swapPairs2) := by rw [hb, swap_pairs_comp_perm]
       have hn : n746359 w (swapPairs3 b) = n746359 w b := by rw [swap_pairs_eq_comp_perm, coordinate_sup_comp_perm]
-      have h' := E.second_fourth_order_eq_of_maximal (τ * swapPairs2) hb' (L := L)  (Θ := Θ) h23 (by rw [hn]; exact h.symm) hHReal hΘ
-        hTheta5 hL' hPointwise3 hLBound
+      have h' := E.second_fourth_order_eq_of_maximal (τ * swapPairs2) hb' (L := L)  (Θ := Θ) h23 (by rw [hn]; exact h.symm) hFiltrationShift hΘ
+        hThetaOrder2 hL' hLOrder2 hLNe9
       exact h'.symm
-    · exact E.second_fourth_order_eq_of_maximal τ hb hPair2 h.symm hH hΘ hTheta5 hL hPointwise3 hLBound
-  have hC1_2 : secondaryOrder (v (b 1)) = secondaryOrder (n746359 v u) := by
-    rcases coordinate_sup_eq_second_or_fourth hPair2 h23 with h | h
+    · exact E.second_fourth_order_eq_of_maximal τ hb hFirstLe12 h.symm hH hΘ hThetaOrder2 hL hLOrder2 hLNe9
+  have hOrderEqUnit : secondaryOrder (v (b 1)) = secondaryOrder (n746359 v u) := by
+    rcases coordinate_sup_eq_second_or_fourth hFirstLe12 h23 with h | h
     · exact E.order_eq_sup_order_of_maximal hb (j := 1) (fun i => h ▸ valuation_coord_le_sup w b i)
     · rw [hA]; exact E.order_eq_sup_order_of_maximal hb (j := 3) (fun i => h ▸ valuation_coord_le_sup w b i)
-  have hTriple5 : secondaryOrder (v (b 3)) = secondaryOrder (n746359 v u) := by rw [← hA]; exact hC1_2
-  have hAux2 : secondaryOrder (v (b 1)) ≤ secondaryOrder (v (b 0)) := E.order_ge_of_valuation_le2 (bounded_X7 0) (bounded_X7 1) (bne 0) (bne 1) hPair2
+  have hThirdOrder : secondaryOrder (v (b 3)) = secondaryOrder (n746359 v u) := by rw [← hA]; exact hOrderEqUnit
+  have hValEq61 : secondaryOrder (v (b 1)) ≤ secondaryOrder (v (b 0)) := E.order_ge_of_valuation_le2 (hMem222 0) (hMem222 1) (bne 0) (bne 1) hFirstLe12
   obtain ⟨m, hm⟩ : ∃ m : ℕ, (m : ℤ) = secondaryOrder (v (b 0)) - secondaryOrder (n746359 v u) :=
     ⟨(secondaryOrder (v (b 0)) - secondaryOrder (n746359 v u)).toNat, Int.toNat_of_nonneg (by omega)⟩
-  have hSevenBound2 : m = 0 ∨ 7 ≤ m := by have := (E.permuted_coord_order_bounds hb 0).2.2; omega
-  have hom : secondaryOrder (v (b 0 / b 1)) = m := by rw [norm_order_div v (bne 0) (bne 1), hC1_2, hm]
-  have hw2 : secondaryOrder (w (b 0 / b 1)) = m := by
-    have : secondaryOrder (w (b 0 / b 1)) = secondaryOrder (v (b 0 / b 1)) := (trace_commutator 0).div6 (trace_commutator 1)
+  have hZeroOrSevenLe : m = 0 ∨ 7 ≤ m := by have := (E.permuted_coord_order_bounds hb 0).2.2; omega
+  have hom : secondaryOrder (v (b 0 / b 1)) = m := by rw [norm_order_div v (bne 0) (bne 1), hOrderEqUnit, hm]
+  have hOrderRatioEqM : secondaryOrder (w (b 0 / b 1)) = m := by
+    have : secondaryOrder (w (b 0 / b 1)) = secondaryOrder (v (b 0 / b 1)) := (hShiftInv7 0).div6 (hShiftInv7 1)
     rw [this, hom]
   have hvm : v (b 0 / b 1) = v t ^ m := by
-    rw [valuation_eq_uniformizer_zpow_order E.inputVar E.shiftedTeich (div_ne_zero (bne 0) (bne 1)), hom, zpow_natCast]
-  have hRatioUnit : v (b 1 / b 3) = 1 := by
-    rw [valuation_eq_uniformizer_zpow_order E.inputVar E.shiftedTeich (div_ne_zero (bne 1) (bne 3)), norm_order_div v (bne 1) (bne 3), hA, sub_self,
+    rw [valuation_eq_uniformizer_zpow_order E.hDimZero5 E.tOrder (div_ne_zero (bne 0) (bne 1)), hom, zpow_natCast]
+  have hValRatioEqOne : v (b 1 / b 3) = 1 := by
+    rw [valuation_eq_uniformizer_zpow_order E.hDimZero5 E.tOrder (div_ne_zero (bne 1) (bne 3)), norm_order_div v (bne 1) (bne 3), hA, sub_self,
       zpow_zero]
-  have Compat : SameValuationOrder w v (lam D b) := by rw [hb]; exact E.same_order_of_mem_generators (log_deriv_ratio_mem_generators (τ 1) (τ 3))
-  have hLowerBound : lam D b ≠ 0 := by intro h0; rw [h0, map_zero] at hL; exact hLBound hL.symm
-  have hEvalEq : v (lam D b) = 1 := by
-    rw [valuation_eq_uniformizer_zpow_order E.inputVar E.shiftedTeich hLowerBound, ← show secondaryOrder (w (lam D b)) = secondaryOrder (v (lam D b)) from Compat, hL, hPointwise3,
+  have hLamCompatible : SameValuationOrder w v (lam D b) := by rw [hb]; exact E.same_order_of_mem_generators (log_deriv_ratio_mem_generators (τ 1) (τ 3))
+  have hLamNe18 : lam D b ≠ 0 := by intro h0; rw [h0, map_zero] at hL; exact hLNe9 hL.symm
+  have hValLamEqOne : v (lam D b) = 1 := by
+    rw [valuation_eq_uniformizer_zpow_order E.hDimZero5 E.tOrder hLamNe18, ← show secondaryOrder (w (lam D b)) = secondaryOrder (v (lam D b)) from hLamCompatible, hL, hLOrder2,
       zpow_zero]
-  obtain ⟨hLogDerivBound, hDerivRatioBound, hXBound14, hYLocalBound, hEstimate14, matchesActivity⟩ := local_differential_bounds E.loc b bne m hvm hRatioUnit hEvalEq
+  obtain ⟨hLogDerivBound, hDerivRatioBound, hXBound14, hYLocalBound, hTermBound, hFinalBound⟩ := local_differential_bounds E.loc b bne m hvm hValRatioEqOne hValLamEqOne
   have hRatioSameOrder : SameValuationOrder w v (normalizedLogDerivRatio D b) := by
     rw [hb]; exact (E.same_order_of_mem_generators (log_deriv_ratio_mem_generators (τ 0) (τ 1))).div6 (E.same_order_of_mem_generators (log_deriv_ratio_mem_generators (τ 1) (τ 3)))
   have hAuxSameOrder : SameValuationOrder w v (normalizedHalfSymbol D δ b) := by rw [hb]; exact E.same_order_of_mem_generators (normalized_symbol_mem_generators τ)
@@ -828,41 +828,41 @@ theorem LocalValuationTransfer.order_bounds_of_paired_cancellation (E : LocalVal
     intro c hc; rw [hb]; exact E.same_order_of_mem_generators (point_x_mem_generators τ hc)
   have hYSameOrder : ∀ c : F, (c = 0 ∨ c = 1 ∨ c = 1 / 7 ∨ c = 1 / 8) → SameValuationOrder w v (mixedQuadraticCorrection D δ b c) := by
     intro c hc; rw [hb]; exact E.same_order_of_mem_generators (point_y_mem_generators τ hc)
-  have hSevenUnit : v (1 / 7 : F) = 1 := by
+  have hValSeventhEqOne : v (1 / 7 : F) = 1 := by
     rw [map_div₀, map_one, show (7 : F) = ((7 : ℕ) : F) by norm_num, E.valuation_nat_cast_eq_one4 (by norm_num), div_one]
   have hv1 : v (1 : F) ≤ 1 := le_of_eq (map_one v)
-  have hNz2 : v (0 : F) ≤ 1 := by rw [map_zero]; exact zero_le'
+  have hValZeroLeOne : v (0 : F) ≤ 1 := by rw [map_zero]; exact zero_le'
   have hlt : 0 < m → w (b 0) < w (b 1) := fun h =>
-    E.valuation_lt_of_order_gt (bounded_X7 0) (bounded_X7 1) (bne 0) (bne 1) (by omega)
+    E.valuation_lt_of_order_gt (hMem222 0) (hMem222 1) (bne 0) (bne 1) (by omega)
   have hXSevenLeInv : m = 7 → v (quadraticCorrection2 D b (1 / 7)) ≤ (v t)⁻¹ := by
-    intro h7; have := matchesActivity (by omega); subst h7; simpa [one_div] using this
+    intro h7; have := hFinalBound (by omega); subst h7; simpa [one_div] using this
   have hXEightLeInv : m = 8 → v (quadraticCorrection2 D b (1 / 8)) ≤ (v t)⁻¹ := by
-    intro hMulLe33; have := matchesActivity (by omega); subst hMulLe33; simpa [one_div] using this
+    intro hMulLe33; have := hFinalBound (by omega); subst hMulLe33; simpa [one_div] using this
   have hValTNeZero : v t ≠ 0 := (Valuation.ne_zero_iff v).2 E.loc.t0
   have hπ : (v t)⁻¹ ≤ (v t ^ 2)⁻¹ := by
     rw [inv_le_inv₀ (pos_of_ne_zero2 hValTNeZero) (pos_of_ne_zero2 (pow_ne_zero 2 hValTNeZero))]
     calc v t ^ 2 = v t * v t := sq _
       _ ≤ v t * 1 := mul_le_mul' le_rfl E.loc.lt.le
       _ = v t := mul_one _
-  have hValLtOne11 : v t ^ (-1 : ℤ) < v t ^ (-2 : ℤ) :=
+  have hPowNegOneLt : v t ^ (-1 : ℤ) < v t ^ (-2 : ℤ) :=
     zpow_lt_zpow_right_of_lt_one₀ (pos_of_ne_zero2 hValTNeZero) E.loc.lt (by norm_num)
-  have hvEight : v (1 / 8 : F) = 1 := by
+  have hValEighthEqOne : v (1 / 8 : F) = 1 := by
     rw [map_div₀, map_one, show (8 : F) = ((8 : ℕ) : F) by norm_num, E.valuation_nat_cast_eq_one4 (by norm_num), div_one]
-  have hWNeZero5 : ∀ i, w (b i) ≠ 0 := fun i => (Valuation.ne_zero_iff w).2 (bne i)
+  have hWCoordNeZero : ∀ i, w (b i) ≠ 0 := fun i => (Valuation.ne_zero_iff w).2 (bne i)
   have hSameOrder56 : SameValuationOrder w v (56 : F) := by simpa using E.same_valuation_order_nat_cast 56
   have hSameOrder28 : SameValuationOrder w v (28 : F) := by simpa using E.same_valuation_order_nat_cast 28
   have hOrder56Zero : secondaryOrder (v (56 : F)) = 0 := by
     rw [show (56 : F) = ((56 : ℕ) : F) by norm_num, E.valuation_nat_cast_eq_one4 (by norm_num), valuation_order_one5]
-  have hvPowAux : secondaryOrder (v (28 : F)) = 0 := by
+  have hOrder28EqZero : secondaryOrder (v (28 : F)) = 0 := by
     rw [show (28 : F) = ((28 : ℕ) : F) by norm_num, E.valuation_nat_cast_eq_one4 (by norm_num), valuation_order_one5]
   have Ha : secondaryOrder (w (b 1 / b 3)) = 0 := by
-    rw [show secondaryOrder (w (b 1 / b 3)) = secondaryOrder (v (b 1 / b 3)) from (trace_commutator 1).div6 (trace_commutator 3),
+    rw [show secondaryOrder (w (b 1 / b 3)) = secondaryOrder (v (b 1 / b 3)) from (hShiftInv7 1).div6 (hShiftInv7 3),
       norm_order_div v (bne 1) (bne 3), hA, sub_self]
   have hMaxOfFirstLt : w (b 0) < w (b 1) → n746359 w b = w (b 3) ∧ w (b 2) = w (b 3) := by
     intro h
     have e1 : w (b 0 + b 1) = w (b 1) := Valuation.map_add_eq_of_lt_right w h
     have hn : n746359 w b = w (b 3) := by
-      rcases coordinate_sup_eq_second_or_fourth hPair2 h23 with h' | h'
+      rcases coordinate_sup_eq_second_or_fourth hFirstLe12 h23 with h' | h'
       · rw [e1, h'] at hS; exact absurd hS (lt_irrefl _)
       · exact h'
     refine ⟨hn, ?_⟩
@@ -873,29 +873,29 @@ theorem LocalValuationTransfer.order_bounds_of_paired_cancellation (E : LocalVal
     rw [e1, hn, hsum] at hS
     exact lt_irrefl _ hS
   have hOrderNonneg7 : 0 ≤ secondaryOrder (hTripleLeQuadruple D w δ b) := by
-    obtain ⟨j, hj, hOrderLowerBound⟩ : ∃ j, n746359 w b = w (b j) ∧ secondaryOrder (v (b j)) = secondaryOrder (n746359 v u) := by
-      rcases coordinate_sup_eq_second_or_fourth hPair2 h23 with h | h
-      · exact ⟨1, h, hC1_2⟩
-      · exact ⟨3, h, hTriple5⟩
+    obtain ⟨j, hj, hOrderBound21⟩ : ∃ j, n746359 w b = w (b j) ∧ secondaryOrder (v (b j)) = secondaryOrder (n746359 v u) := by
+      rcases coordinate_sup_eq_second_or_fourth hFirstLe12 h23 with h | h
+      · exact ⟨1, h, hOrderEqUnit⟩
+      · exact ⟨3, h, hThirdOrder⟩
     have key : ∀ c : F, (c = 0 ∨ c = 1 / 7) → (0 < m → c = 1 / 7) →
         0 ≤ secondaryOrder (w (b 0 * b 1 * mixedQuadraticCorrection D δ b c ^ 4) / n746359 w b ^ 2) := by
-      intro c hc hExpFactor
+      intro c hc hIndexEq24
       rw [hj, ← map_pow, ← map_div₀]
-      have hvc : v c ≤ 1 := by rcases hc with rfl | rfl; exact hNz2; exact hSevenUnit.le
-      have InputCodeIndex : SameValuationOrder w v (mixedQuadraticCorrection D δ b c) := hYSameOrder c (by rcases hc with rfl | rfl <;> simp)
-      apply E.transfer_nonneg_order ((((trace_commutator 0).mul (trace_commutator 1)).mul (InputCodeIndex.pow 4)).div6 ((trace_commutator j).pow 2))
+      have hvc : v c ≤ 1 := by rcases hc with rfl | rfl; exact hValZeroLeOne; exact hValSeventhEqOne.le
+      have hShift36 : SameValuationOrder w v (mixedQuadraticCorrection D δ b c) := hYSameOrder c (by rcases hc with rfl | rfl <;> simp)
+      apply E.transfer_nonneg_order ((((hShiftInv7 0).mul (hShiftInv7 1)).mul (hShift36.pow 4)).div6 ((hShiftInv7 j).pow 2))
       intro hx
       have hy0 : mixedQuadraticCorrection D δ b c ≠ 0 := by intro h0; apply hx; rw [h0]; ring
       rw [norm_order_div v (mul_ne_zero (mul_ne_zero (bne 0) (bne 1)) (pow_ne_zero _ hy0))
         (pow_ne_zero _ (bne j)), valuation_order_map_mul6 v (mul_ne_zero (bne 0) (bne 1)) (pow_ne_zero _ hy0),
-        valuation_order_map_mul6 v (bne 0) (bne 1), valuation_order_map_pow, valuation_order_map_pow, hOrderLowerBound, hC1_2]
-      rcases hSevenBound2 with h0 | h7
-      · have := E.order_nonneg_of_le_one ((hEstimate14 h0).2.2 c hvc).2 hy0
+        valuation_order_map_mul6 v (bne 0) (bne 1), valuation_order_map_pow, valuation_order_map_pow, hOrderBound21, hOrderEqUnit]
+      rcases hZeroOrSevenLe with h0 | h7
+      · have := E.order_nonneg_of_le_one ((hTermBound h0).2.2 c hvc).2 hy0
         push_cast; omega
       · by_cases hNegPowInv : m = 7
-        · have hSeventhBound := hExpFactor (by omega); subst hSeventhBound
+        · have hSeventhBound := hIndexEq24 (by omega); subst hSeventhBound
           have h2 : v (mixedQuadraticCorrection D δ b (1 / 7)) ≤ (v t)⁻¹ :=
-            (hYLocalBound (1 / 7) hSevenUnit.le).trans (max_le (hXSevenLeInv hNegPowInv) le_rfl)
+            (hYLocalBound (1 / 7) hValSeventhEqOne.le).trans (max_le (hXSevenLeInv hNegPowInv) le_rfl)
           have := E.neg_one_le_order_of_le_inv h2 hy0
           push_cast; omega
         · have h2 : v (mixedQuadraticCorrection D δ b c) ≤ (v t ^ 2)⁻¹ := (hYLocalBound c hvc).trans (max_le (hXBound14 c hvc) hπ)
@@ -908,75 +908,75 @@ theorem LocalValuationTransfer.order_bounds_of_paired_cancellation (E : LocalVal
   have Hc : 8 ∣ secondaryOrder (w (b 0 / b 1)) → 0 ≤ secondaryOrder (w (b 0 / b 1 * normalizedLogDerivRatio D b ^ 8)) ∧
       0 ≤ secondaryOrder (w (b 0 / b 1 * normalizedHalfSymbol D δ b ^ 8)) := by
     intro hMulLe33
-    rw [hw2] at hMulLe33
+    rw [hOrderRatioEqM] at hMulLe33
     have hSpecial2 : m = 0 ∨ 8 ≤ m := by omega
     constructor
-    · apply E.transfer_nonneg_order (((trace_commutator 0).div6 (trace_commutator 1)).mul (hRatioSameOrder.pow 8))
+    · apply E.transfer_nonneg_order (((hShiftInv7 0).div6 (hShiftInv7 1)).mul (hRatioSameOrder.pow 8))
       intro hx
       have h0 : normalizedLogDerivRatio D b ≠ 0 := by intro h0; apply hx; rw [h0]; ring
       rw [valuation_order_map_mul6 v (div_ne_zero (bne 0) (bne 1)) (pow_ne_zero _ h0), valuation_order_map_pow, hom]
       rcases hSpecial2 with h | h
-      · have := E.order_nonneg_of_le_one (hEstimate14 h).1 h0; push_cast; omega
+      · have := E.order_nonneg_of_le_one (hTermBound h).1 h0; push_cast; omega
       · have := E.neg_one_le_order_of_le_inv hLogDerivBound h0; push_cast; omega
-    · apply E.transfer_nonneg_order (((trace_commutator 0).div6 (trace_commutator 1)).mul (hAuxSameOrder.pow 8))
+    · apply E.transfer_nonneg_order (((hShiftInv7 0).div6 (hShiftInv7 1)).mul (hAuxSameOrder.pow 8))
       intro hx
       have h0 : normalizedHalfSymbol D δ b ≠ 0 := by intro h0; apply hx; rw [h0]; ring
       rw [valuation_order_map_mul6 v (div_ne_zero (bne 0) (bne 1)) (pow_ne_zero _ h0), valuation_order_map_pow, hom]
       rcases hSpecial2 with h | h
-      · have := E.order_nonneg_of_le_one (hEstimate14 h).2.1 h0; push_cast; omega
+      · have := E.order_nonneg_of_le_one (hTermBound h).2.1 h0; push_cast; omega
       · have := E.neg_one_le_order_of_le_inv hDerivRatioBound h0; push_cast; omega
-  have IsBoundedAlgebraic : w (b 2) = w (b 3) → 0 ≤ secondaryOrder (derivativeFourthPowerValue D w b) := by
+  have hNonnegOfEqual : w (b 2) = w (b 3) → 0 ≤ secondaryOrder (derivativeFourthPowerValue D w b) := by
     intro hPairSum2
     have h2n : secondaryOrder (v (b 2)) = secondaryOrder (n746359 v u) := by
       have := congrArg secondaryOrder hPairSum2
-      rw [show secondaryOrder (w (b 2)) = secondaryOrder (v (b 2)) from trace_commutator 2,
-        show secondaryOrder (w (b 3)) = secondaryOrder (v (b 3)) from trace_commutator 3] at this
+      rw [show secondaryOrder (w (b 2)) = secondaryOrder (v (b 2)) from hShiftInv7 2,
+        show secondaryOrder (w (b 3)) = secondaryOrder (v (b 3)) from hShiftInv7 3] at this
       omega
     have key : ∀ c : F, (c = 1 ∨ c = 1 / 7) → (0 < m → c = 1 / 7) →
         0 ≤ secondaryOrder (w (b 0 * b 1 * b 3 * quadraticCorrection2 D b c ^ 4 / b 2 ^ 3)) := by
-      intro c hc hExpFactor
-      have hvc : v c ≤ 1 := by rcases hc with rfl | rfl; exact hv1; exact hSevenUnit.le
-      have InputCodeIndex : SameValuationOrder w v (quadraticCorrection2 D b c) := hXSameOrder c (by rcases hc with rfl | rfl <;> simp)
-      apply E.transfer_nonneg_order (((((trace_commutator 0).mul (trace_commutator 1)).mul (trace_commutator 3)).mul (InputCodeIndex.pow 4)).div6 ((trace_commutator 2).pow 3))
+      intro c hc hIndexEq24
+      have hvc : v c ≤ 1 := by rcases hc with rfl | rfl; exact hv1; exact hValSeventhEqOne.le
+      have hShift36 : SameValuationOrder w v (quadraticCorrection2 D b c) := hXSameOrder c (by rcases hc with rfl | rfl <;> simp)
+      apply E.transfer_nonneg_order (((((hShiftInv7 0).mul (hShiftInv7 1)).mul (hShiftInv7 3)).mul (hShift36.pow 4)).div6 ((hShiftInv7 2).pow 3))
       intro hx
-      have hZero : quadraticCorrection2 D b c ≠ 0 := by intro h0; apply hx; rw [h0]; ring
-      have hPair01_2 := mul_ne_zero (bne 0) (bne 1)
-      have hMulNeZero2 := mul_ne_zero hPair01_2 (bne 3)
-      rw [norm_order_div v (mul_ne_zero hMulNeZero2 (pow_ne_zero _ hZero)) (pow_ne_zero _ (bne 2)),
-        valuation_order_map_mul6 v hMulNeZero2 (pow_ne_zero _ hZero), valuation_order_map_mul6 v hPair01_2 (bne 3), valuation_order_map_mul6 v (bne 0) (bne 1),
-        valuation_order_map_pow, valuation_order_map_pow, hC1_2, hTriple5, h2n]
-      rcases hSevenBound2 with h0 | h7
-      · have := E.order_nonneg_of_le_one ((hEstimate14 h0).2.2 c hvc).1 hZero
+      have hActionNe : quadraticCorrection2 D b c ≠ 0 := by intro h0; apply hx; rw [h0]; ring
+      have hProdNe22 := mul_ne_zero (bne 0) (bne 1)
+      have hMulNeZero2 := mul_ne_zero hProdNe22 (bne 3)
+      rw [norm_order_div v (mul_ne_zero hMulNeZero2 (pow_ne_zero _ hActionNe)) (pow_ne_zero _ (bne 2)),
+        valuation_order_map_mul6 v hMulNeZero2 (pow_ne_zero _ hActionNe), valuation_order_map_mul6 v hProdNe22 (bne 3), valuation_order_map_mul6 v (bne 0) (bne 1),
+        valuation_order_map_pow, valuation_order_map_pow, hOrderEqUnit, hThirdOrder, h2n]
+      rcases hZeroOrSevenLe with h0 | h7
+      · have := E.order_nonneg_of_le_one ((hTermBound h0).2.2 c hvc).1 hActionNe
         push_cast; omega
       · by_cases hNegPowInv : m = 7
-        · have hSeventhBound := hExpFactor (by omega); subst hSeventhBound
-          have := E.neg_one_le_order_of_le_inv (hXSevenLeInv hNegPowInv) hZero
+        · have hSeventhBound := hIndexEq24 (by omega); subst hSeventhBound
+          have := E.neg_one_le_order_of_le_inv (hXSevenLeInv hNegPowInv) hActionNe
           push_cast; omega
-        · have := E.neg_two_le_order_of_le_inv_sq (hXBound14 c hvc) hZero
+        · have := E.neg_two_le_order_of_le_inv_sq (hXBound14 c hvc) hActionNe
           push_cast; omega
     unfold derivativeFourthPowerValue
     split_ifs with hc
     · exact key _ (Or.inr rfl) (fun _ => rfl)
     · exact key _ (Or.inl rfl) (fun h => absurd (hlt h) hc)
-  have OperatorModel : secondaryOrder (w (b 0 / b 1)) ≠ 0 → w (b 0) < w (b 1) ∧
+  have hStrictOrderCases : secondaryOrder (w (b 0 / b 1)) ≠ 0 → w (b 0) < w (b 1) ∧
       (hTripleLeQuadruple D w δ b ≠ 0 → secondaryOrder (hTripleLeQuadruple D w δ b) = 0 → secondaryOrder (w (b 0 / b 1)) = 8 ∧
         hTripleLeQuadruple D w δ b = w (b 0 * b 1 * (normalizedLogDerivRatio D b * normalizedHalfSymbol D δ b / 4) ^ 4 / b 3 ^ 2) ∧
         derivativeFourthPowerValue D w b = w (b 0 * b 1 * (normalizedLogDerivRatio D b ^ 2 / 8) ^ 4 / b 3 ^ 2)) ∧
       (derivativeFourthPowerValue D w b ≠ 0 → secondaryOrder (derivativeFourthPowerValue D w b) = 0 → secondaryOrder (w (b 0 / b 1)) = 8 ∧
         derivativeFourthPowerValue D w b = w (b 0 * b 1 * (normalizedLogDerivRatio D b ^ 2 / 8) ^ 4 / b 3 ^ 2)) := by
-    intro hNeZero
-    rw [hw2] at hNeZero ⊢
+    intro hOrderPos
+    rw [hOrderRatioEqM] at hOrderPos ⊢
     have mpos : 0 < m := by omega
     have hFirstLt := hlt mpos
     obtain ⟨hn3, hPairSum2⟩ := hMaxOfFirstLt hFirstLt
     have h2n : secondaryOrder (v (b 2)) = secondaryOrder (n746359 v u) := by
       have := congrArg secondaryOrder hPairSum2
-      rw [show secondaryOrder (w (b 2)) = secondaryOrder (v (b 2)) from trace_commutator 2,
-        show secondaryOrder (w (b 3)) = secondaryOrder (v (b 3)) from trace_commutator 3] at this
+      rw [show secondaryOrder (w (b 2)) = secondaryOrder (v (b 2)) from hShiftInv7 2,
+        show secondaryOrder (w (b 3)) = secondaryOrder (v (b 3)) from hShiftInv7 3] at this
       omega
-    have hScale8 : hTripleLeQuadruple D w δ b = w (b 0 * b 1 * mixedQuadraticCorrection D δ b (1 / 7) ^ 4 / b 3 ^ 2) := by
+    have hWeightFactored : hTripleLeQuadruple D w δ b = w (b 0 * b 1 * mixedQuadraticCorrection D δ b (1 / 7) ^ 4 / b 3 ^ 2) := by
       unfold hTripleLeQuadruple; rw [if_pos hFirstLt, hn3, ← map_pow, ← map_div₀]
-    have hSplit5 : derivativeFourthPowerValue D w b = w (b 0 * b 1 * b 3 * quadraticCorrection2 D b (1 / 7) ^ 4 / b 2 ^ 3) := by
+    have hCubicFactored : derivativeFourthPowerValue D w b = w (b 0 * b 1 * b 3 * quadraticCorrection2 D b (1 / 7) ^ 4 / b 2 ^ 3) := by
       unfold derivativeFourthPowerValue; rw [if_pos hFirstLt]
     have hXSevenEq : quadraticCorrection2 D b (1 / 7) = quadraticCorrection2 D b (1 / 8) + normalizedLogDerivRatio D b ^ 2 / 56 := by unfold quadraticCorrection2; ring
     have hYSevenEq : mixedQuadraticCorrection D δ b (1 / 7) = mixedQuadraticCorrection D δ b (1 / 8) + normalizedLogDerivRatio D b * normalizedHalfSymbol D δ b / 28 := by
@@ -989,14 +989,14 @@ theorem LocalValuationTransfer.order_bounds_of_paired_cancellation (E : LocalVal
     have hYCorrectionSameOrder : SameValuationOrder w v (normalizedLogDerivRatio D b * normalizedHalfSymbol D δ b / 28) := (hRatioSameOrder.mul hAuxSameOrder).div6 hSameOrder28
     have dom : ∀ x : F, v x ≤ (v t)⁻¹ → ∀ y : F, y ≠ 0 → secondaryOrder (v y) = -2 → v x < v y := by
       intro x hx y hy hyo
-      rw [valuation_eq_uniformizer_zpow_order E.inputVar E.shiftedTeich hy, hyo]
-      exact lt_of_le_of_lt (by rwa [zpow_neg_one]) hValLtOne11
+      rw [valuation_eq_uniformizer_zpow_order E.hDimZero5 E.tOrder hy, hyo]
+      exact lt_of_le_of_lt (by rwa [zpow_neg_one]) hPowNegOneLt
     have hEightOrderCase : m = 8 → normalizedLogDerivRatio D b ≠ 0 → secondaryOrder (v (normalizedLogDerivRatio D b)) = -1 →
         derivativeFourthPowerValue D w b = w (b 0 * b 1 * (normalizedLogDerivRatio D b ^ 2 / 8) ^ 4 / b 3 ^ 2) := by
-      intro hMulLe33 hPos12 hto
-      have hy : normalizedLogDerivRatio D b ^ 2 / 56 ≠ 0 := div_ne_zero (pow_ne_zero _ hPos12) (by norm_num)
+      intro hMulLe33 hTermNe hto
+      have hy : normalizedLogDerivRatio D b ^ 2 / 56 ≠ 0 := div_ne_zero (pow_ne_zero _ hTermNe) (by norm_num)
       have hyo : secondaryOrder (v (normalizedLogDerivRatio D b ^ 2 / 56)) = -2 := by
-        rw [norm_order_div v (pow_ne_zero _ hPos12) (by norm_num), valuation_order_map_pow, hto, hOrder56Zero]; norm_num
+        rw [norm_order_div v (pow_ne_zero _ hTermNe) (by norm_num), valuation_order_map_pow, hto, hOrder56Zero]; norm_num
       have hW : w (quadraticCorrection2 D b (1 / 7)) = w (normalizedLogDerivRatio D b ^ 2 / 56) := by
         rw [hXSevenEq]
         exact E.valuation_add_eq_right_of_lt2 hXEightSameOrder hXCorrectionSameOrder (by rw [← hXSevenEq]; exact hXSevenSameOrder) (dom _ (hXEightLeInv hMulLe33) _ hy hyo)
@@ -1005,79 +1005,79 @@ theorem LocalValuationTransfer.order_bounds_of_paired_cancellation (E : LocalVal
         have := bne 2; have := bne 3; field_simp
       have e2 : b 0 * b 1 * (normalizedLogDerivRatio D b ^ 2 / 8) ^ 4 / b 3 ^ 2 =
           b 0 * b 1 / b 3 ^ 2 * (normalizedLogDerivRatio D b ^ 2 / 56 * 7) ^ 4 := by ring
-      have h32 : w (b 3 / b 2) = 1 := by rw [map_div₀, hPairSum2, div_self (hWNeZero5 3)]
-      rw [hSplit5, e1, e2]
+      have h32 : w (b 3 / b 2) = 1 := by rw [map_div₀, hPairSum2, div_self (hWCoordNeZero 3)]
+      rw [hCubicFactored, e1, e2]
       simp only [map_mul, map_pow]
-      rw [hW, h32, E.valuation_seven_and_six_div_seven]
+      rw [hW, h32, E.hSevenOne]
       simp only [one_pow, mul_one]
     refine ⟨hFirstLt, ?_, ?_⟩
     · intro hy0 hyo
-      have hYNeZero3 : mixedQuadraticCorrection D δ b (1 / 7) ≠ 0 := by intro h0; apply hy0; rw [hScale8, h0]; simp
-      have hOrdAux : (m : ℤ) + 4 * secondaryOrder (v (mixedQuadraticCorrection D δ b (1 / 7))) = 0 := by
-        rw [hScale8, show secondaryOrder (w (b 0 * b 1 * mixedQuadraticCorrection D δ b (1 / 7) ^ 4 / b 3 ^ 2)) =
+      have hYNeZero3 : mixedQuadraticCorrection D δ b (1 / 7) ≠ 0 := by intro h0; apply hy0; rw [hWeightFactored, h0]; simp
+      have hOrderSum5 : (m : ℤ) + 4 * secondaryOrder (v (mixedQuadraticCorrection D δ b (1 / 7))) = 0 := by
+        rw [hWeightFactored, show secondaryOrder (w (b 0 * b 1 * mixedQuadraticCorrection D δ b (1 / 7) ^ 4 / b 3 ^ 2)) =
           secondaryOrder (v (b 0 * b 1 * mixedQuadraticCorrection D δ b (1 / 7) ^ 4 / b 3 ^ 2)) from
-          (((trace_commutator 0).mul (trace_commutator 1)).mul (hYSevenSameOrder.pow 4)).div6 ((trace_commutator 3).pow 2)] at hyo
+          (((hShiftInv7 0).mul (hShiftInv7 1)).mul (hYSevenSameOrder.pow 4)).div6 ((hShiftInv7 3).pow 2)] at hyo
         rw [norm_order_div v (mul_ne_zero (mul_ne_zero (bne 0) (bne 1)) (pow_ne_zero _ hYNeZero3))
           (pow_ne_zero _ (bne 3)), valuation_order_map_mul6 v (mul_ne_zero (bne 0) (bne 1)) (pow_ne_zero _ hYNeZero3),
-          valuation_order_map_mul6 v (bne 0) (bne 1), valuation_order_map_pow, valuation_order_map_pow, hC1_2, hTriple5] at hyo
+          valuation_order_map_mul6 v (bne 0) (bne 1), valuation_order_map_pow, valuation_order_map_pow, hOrderEqUnit, hThirdOrder] at hyo
         push_cast at hyo; omega
-      have hy2 := E.neg_two_le_order_of_le_inv_sq ((hYLocalBound _ hSevenUnit.le).trans (max_le (hXBound14 _ hSevenUnit.le) hπ)) hYNeZero3
-      have hYSevenBound : m = 7 → -1 ≤ secondaryOrder (v (mixedQuadraticCorrection D δ b (1 / 7))) := fun h7 =>
-        E.neg_one_le_order_of_le_inv ((hYLocalBound _ hSevenUnit.le).trans (max_le (hXSevenLeInv h7) le_rfl)) hYNeZero3
+      have hy2 := E.neg_two_le_order_of_le_inv_sq ((hYLocalBound _ hValSeventhEqOne.le).trans (max_le (hXBound14 _ hValSeventhEqOne.le) hπ)) hYNeZero3
+      have hOrderPointLower : m = 7 → -1 ≤ secondaryOrder (v (mixedQuadraticCorrection D δ b (1 / 7))) := fun h7 =>
+        E.neg_one_le_order_of_le_inv ((hYLocalBound _ hValSeventhEqOne.le).trans (max_le (hXSevenLeInv h7) le_rfl)) hYNeZero3
       have hSpecial2 : m = 8 := by
         by_cases h7 : m = 7
-        · have := hYSevenBound h7; omega
+        · have := hOrderPointLower h7; omega
         · omega
       have hYSevenOrder : secondaryOrder (v (mixedQuadraticCorrection D δ b (1 / 7))) = -2 := by omega
-      have hyBound10 : v (mixedQuadraticCorrection D δ b (1 / 8)) ≤ (v t)⁻¹ :=
-        (hYLocalBound _ hvEight.le).trans (max_le (hXEightLeInv hSpecial2) le_rfl)
+      have hValPointEighthLe : v (mixedQuadraticCorrection D δ b (1 / 8)) ≤ (v t)⁻¹ :=
+        (hYLocalBound _ hValEighthEqOne.le).trans (max_le (hXEightLeInv hSpecial2) le_rfl)
       have hYSevenVal : v (mixedQuadraticCorrection D δ b (1 / 7)) = v t ^ (-2 : ℤ) := by
-        rw [valuation_eq_uniformizer_zpow_order E.inputVar E.shiftedTeich hYNeZero3, hYSevenOrder]
-      have hEighthDiffLt : v (mixedQuadraticCorrection D δ b (1 / 8)) < v (mixedQuadraticCorrection D δ b (1 / 7)) := by
-        rw [hYSevenVal]; exact lt_of_le_of_lt (by rwa [zpow_neg_one]) hValLtOne11
-      have derivation_kernel_bound : v (normalizedLogDerivRatio D b * normalizedHalfSymbol D δ b / 28) = v (mixedQuadraticCorrection D δ b (1 / 7)) := by
+        rw [valuation_eq_uniformizer_zpow_order E.hDimZero5 E.tOrder hYNeZero3, hYSevenOrder]
+      have hValPointStrictMono : v (mixedQuadraticCorrection D δ b (1 / 8)) < v (mixedQuadraticCorrection D δ b (1 / 7)) := by
+        rw [hYSevenVal]; exact lt_of_le_of_lt (by rwa [zpow_neg_one]) hPowNegOneLt
+      have hValQuotientEq : v (normalizedLogDerivRatio D b * normalizedHalfSymbol D δ b / 28) = v (mixedQuadraticCorrection D δ b (1 / 7)) := by
         have : normalizedLogDerivRatio D b * normalizedHalfSymbol D δ b / 28 = mixedQuadraticCorrection D δ b (1 / 7) - mixedQuadraticCorrection D δ b (1 / 8) := by
           rw [hYSevenEq]; ring
-        rw [this, Valuation.map_sub_swap, Valuation.map_sub_eq_of_lt_right v hEighthDiffLt]
-      have hCorrectionNe : normalizedLogDerivRatio D b * normalizedHalfSymbol D δ b / 28 ≠ 0 := by
-        intro h0; rw [h0, map_zero] at derivation_kernel_bound; exact hYNeZero3 ((Valuation.zero_iff v).1 derivation_kernel_bound.symm)
-      have hPos12 : normalizedLogDerivRatio D b ≠ 0 := by intro h0; apply hCorrectionNe; rw [h0]; ring
-      have hj0 : normalizedHalfSymbol D δ b ≠ 0 := by intro h0; apply hCorrectionNe; rw [h0]; ring
+        rw [this, Valuation.map_sub_swap, Valuation.map_sub_eq_of_lt_right v hValPointStrictMono]
+      have hQuotientNeZero : normalizedLogDerivRatio D b * normalizedHalfSymbol D δ b / 28 ≠ 0 := by
+        intro h0; rw [h0, map_zero] at hValQuotientEq; exact hYNeZero3 ((Valuation.zero_iff v).1 hValQuotientEq.symm)
+      have hTermNe : normalizedLogDerivRatio D b ≠ 0 := by intro h0; apply hQuotientNeZero; rw [h0]; ring
+      have hj0 : normalizedHalfSymbol D δ b ≠ 0 := by intro h0; apply hQuotientNeZero; rw [h0]; ring
       have hOrderSum3 : secondaryOrder (v (normalizedLogDerivRatio D b)) + secondaryOrder (v (normalizedHalfSymbol D δ b)) = -2 := by
-        have := congrArg secondaryOrder derivation_kernel_bound
-        rw [norm_order_div v (mul_ne_zero hPos12 hj0) (by norm_num), valuation_order_map_mul6 v hPos12 hj0, hvPowAux, hYSevenOrder] at this
+        have := congrArg secondaryOrder hValQuotientEq
+        rw [norm_order_div v (mul_ne_zero hTermNe hj0) (by norm_num), valuation_order_map_mul6 v hTermNe hj0, hOrder28EqZero, hYSevenOrder] at this
         omega
-      have hto := E.neg_one_le_order_of_le_inv hLogDerivBound hPos12
-      have hOrderLowerBound := E.neg_one_le_order_of_le_inv hDerivRatioBound hj0
+      have hto := E.neg_one_le_order_of_le_inv hLogDerivBound hTermNe
+      have hOrderBound21 := E.neg_one_le_order_of_le_inv hDerivRatioBound hj0
       have hW : w (mixedQuadraticCorrection D δ b (1 / 7)) = w (normalizedLogDerivRatio D b * normalizedHalfSymbol D δ b / 28) := by
         rw [hYSevenEq]
-        exact E.valuation_add_eq_right_of_lt2 hYEightSameOrder hYCorrectionSameOrder (by rw [← hYSevenEq]; exact hYSevenSameOrder) (by rw [derivation_kernel_bound]; exact hEighthDiffLt)
-      refine ⟨by omega, ?_, hEightOrderCase hSpecial2 hPos12 (by omega)⟩
-      have e3 : b 0 * b 1 * mixedQuadraticCorrection D δ b (1 / 7) ^ 4 / b 3 ^ 2 =
+        exact E.valuation_add_eq_right_of_lt2 hYEightSameOrder hYCorrectionSameOrder (by rw [← hYSevenEq]; exact hYSevenSameOrder) (by rw [hValQuotientEq]; exact hValPointStrictMono)
+      refine ⟨by omega, ?_, hEightOrderCase hSpecial2 hTermNe (by omega)⟩
+      have hSquareIdentity : b 0 * b 1 * mixedQuadraticCorrection D δ b (1 / 7) ^ 4 / b 3 ^ 2 =
           b 0 * b 1 / b 3 ^ 2 * mixedQuadraticCorrection D δ b (1 / 7) ^ 4 := by ring
-      have hEstimate12 : b 0 * b 1 * (normalizedLogDerivRatio D b * normalizedHalfSymbol D δ b / 4) ^ 4 / b 3 ^ 2 =
+      have hQuarticIdentity : b 0 * b 1 * (normalizedLogDerivRatio D b * normalizedHalfSymbol D δ b / 4) ^ 4 / b 3 ^ 2 =
           b 0 * b 1 / b 3 ^ 2 * (normalizedLogDerivRatio D b * normalizedHalfSymbol D δ b / 28 * 7) ^ 4 := by ring
-      rw [hScale8, e3, hEstimate12]
+      rw [hWeightFactored, hSquareIdentity, hQuarticIdentity]
       simp only [map_mul, map_pow]
-      rw [hW, E.valuation_seven_and_six_div_seven]
+      rw [hW, E.hSevenOne]
       simp only [mul_one]
-    · intro hZero hzEq
-      have hXAux13 : quadraticCorrection2 D b (1 / 7) ≠ 0 := by intro h0; apply hZero; rw [hSplit5, h0]; simp
-      have hPair01_2 := mul_ne_zero (bne 0) (bne 1)
-      have hMulNeZero2 := mul_ne_zero hPair01_2 (bne 3)
-      have hOrdAux : (m : ℤ) + 4 * secondaryOrder (v (quadraticCorrection2 D b (1 / 7))) = 0 := by
-        rw [hSplit5, show secondaryOrder (w (b 0 * b 1 * b 3 * quadraticCorrection2 D b (1 / 7) ^ 4 / b 2 ^ 3)) =
+    · intro hActionNe hVanishing
+      have hMatrixNeZero : quadraticCorrection2 D b (1 / 7) ≠ 0 := by intro h0; apply hActionNe; rw [hCubicFactored, h0]; simp
+      have hProdNe22 := mul_ne_zero (bne 0) (bne 1)
+      have hMulNeZero2 := mul_ne_zero hProdNe22 (bne 3)
+      have hOrderSum5 : (m : ℤ) + 4 * secondaryOrder (v (quadraticCorrection2 D b (1 / 7))) = 0 := by
+        rw [hCubicFactored, show secondaryOrder (w (b 0 * b 1 * b 3 * quadraticCorrection2 D b (1 / 7) ^ 4 / b 2 ^ 3)) =
           secondaryOrder (v (b 0 * b 1 * b 3 * quadraticCorrection2 D b (1 / 7) ^ 4 / b 2 ^ 3)) from
-          ((((trace_commutator 0).mul (trace_commutator 1)).mul (trace_commutator 3)).mul (hXSevenSameOrder.pow 4)).div6 ((trace_commutator 2).pow 3)] at hzEq
-        rw [norm_order_div v (mul_ne_zero hMulNeZero2 (pow_ne_zero _ hXAux13)) (pow_ne_zero _ (bne 2)),
-          valuation_order_map_mul6 v hMulNeZero2 (pow_ne_zero _ hXAux13), valuation_order_map_mul6 v hPair01_2 (bne 3), valuation_order_map_mul6 v (bne 0) (bne 1),
-          valuation_order_map_pow, valuation_order_map_pow, hC1_2, hTriple5, h2n] at hzEq
-        push_cast at hzEq; omega
-      have hz2 := E.neg_two_le_order_of_le_inv_sq (hXBound14 _ hSevenUnit.le) hXAux13
-      have hSevenAux : m = 7 → -1 ≤ secondaryOrder (v (quadraticCorrection2 D b (1 / 7))) := fun h7 => E.neg_one_le_order_of_le_inv (hXSevenLeInv h7) hXAux13
+          ((((hShiftInv7 0).mul (hShiftInv7 1)).mul (hShiftInv7 3)).mul (hXSevenSameOrder.pow 4)).div6 ((hShiftInv7 2).pow 3)] at hVanishing
+        rw [norm_order_div v (mul_ne_zero hMulNeZero2 (pow_ne_zero _ hMatrixNeZero)) (pow_ne_zero _ (bne 2)),
+          valuation_order_map_mul6 v hMulNeZero2 (pow_ne_zero _ hMatrixNeZero), valuation_order_map_mul6 v hProdNe22 (bne 3), valuation_order_map_mul6 v (bne 0) (bne 1),
+          valuation_order_map_pow, valuation_order_map_pow, hOrderEqUnit, hThirdOrder, h2n] at hVanishing
+        push_cast at hVanishing; omega
+      have hz2 := E.neg_two_le_order_of_le_inv_sq (hXBound14 _ hValSeventhEqOne.le) hMatrixNeZero
+      have hOrderMatrixLower : m = 7 → -1 ≤ secondaryOrder (v (quadraticCorrection2 D b (1 / 7))) := fun h7 => E.neg_one_le_order_of_le_inv (hXSevenLeInv h7) hMatrixNeZero
       have hSpecial2 : m = 8 := by
         by_cases h7 : m = 7
-        · have := hSevenAux h7; omega
+        · have := hOrderMatrixLower h7; omega
         · omega
       have hXSevenOrder : secondaryOrder (v (quadraticCorrection2 D b (1 / 7))) = -2 := by omega
       have htA : normalizedLogDerivRatio D b ≠ 0 ∧ secondaryOrder (v (normalizedLogDerivRatio D b)) = -1 := by
@@ -1085,17 +1085,17 @@ theorem LocalValuationTransfer.order_bounds_of_paired_cancellation (E : LocalVal
         have hle : v (normalizedLogDerivRatio D b ^ 2 / 56) ≤ v t ^ (-1 : ℤ) := by
           rw [E.valuation_le_zpow_iff_order_ge]
           intro hx
-          have hPos12 : normalizedLogDerivRatio D b ≠ 0 := by intro h0; apply hx; rw [h0]; ring
-          have := E.neg_one_le_order_of_le_inv hLogDerivBound hPos12
-          have h' : secondaryOrder (v (normalizedLogDerivRatio D b)) ≠ -1 := fun h => hc ⟨hPos12, h⟩
-          rw [norm_order_div v (pow_ne_zero _ hPos12) (by norm_num), valuation_order_map_pow, hOrder56Zero]
+          have hTermNe : normalizedLogDerivRatio D b ≠ 0 := by intro h0; apply hx; rw [h0]; ring
+          have := E.neg_one_le_order_of_le_inv hLogDerivBound hTermNe
+          have h' : secondaryOrder (v (normalizedLogDerivRatio D b)) ≠ -1 := fun h => hc ⟨hTermNe, h⟩
+          rw [norm_order_div v (pow_ne_zero _ hTermNe) (by norm_num), valuation_order_map_pow, hOrder56Zero]
           push_cast; omega
         have hz : v (quadraticCorrection2 D b (1 / 7)) ≤ v t ^ (-1 : ℤ) := by
           rw [hXSevenEq]; exact Valuation.map_add_le v (by rw [zpow_neg_one]; exact hXEightLeInv hSpecial2) hle
-        have := (E.valuation_le_zpow_iff_order_ge _).1 hz hXAux13
+        have := (E.valuation_le_zpow_iff_order_ge _).1 hz hMatrixNeZero
         omega
       exact ⟨by omega, hEightOrderCase hSpecial2 htA.1 htA.2⟩
-  exact ⟨Ha, hOrderNonneg7, Hc, fun h => (hMaxOfFirstLt h).2, IsBoundedAlgebraic, OperatorModel⟩
+  exact ⟨Ha, hOrderNonneg7, Hc, fun h => (hMaxOfFirstLt h).2, hNonnegOfEqual, hStrictOrderCases⟩
 
 end
 
@@ -1131,14 +1131,14 @@ theorem sort_pairs_spec (w : Valuation F Γ) (u : Fin 4 → F) : ∃ τ : Perm (
 
 theorem quadrilateral_approximation_bound : DirectionalOrderEstimates := by
   unfold DirectionalOrderEstimates ArithmeticCore.QuadrilateralBound.ForallUniformValuationSteps ForallNondegenerateSolutions
-  intro K F _ _ _ _ _ D u hu S L Θ hN hApprox d q hE
+  intro K F _ _ _ _ _ D u hu S L Θ hN hThetaData d q hE
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
-  obtain ⟨hLBound, hPointwise3, hThetaPos, hTheta5, -, -, hAux10⟩ := hN
-  obtain ⟨hLamBound, hS, hH, hHReal⟩ := hAux10 d
-  obtain ⟨v, symplecticPoly, ⟨t, ht⟩, hValEq3, hDeltaVal, hVZero⟩ := hE
-  have valuation_seven_and_six_div_seven : S.w d 7 = 1 := by
-    have hSevenMap : (7 : F) = algebraMap K F 7 := (map_ofNat (algebraMap K F) 7).symm
-    have hPowLower7 : (7 : F) ≠ 0 := by norm_num
+  obtain ⟨hLNe9, hLOrder2, hThetaInput, hThetaOrder2, -, -, hDescent⟩ := hN
+  obtain ⟨hDegree, hS, hH, hFiltrationShift⟩ := hDescent d
+  obtain ⟨v, hNegPoly, ⟨t, ht⟩, hValEq, hDeltaVal, hVZero⟩ := hE
+  have hSevenOne : S.w d 7 = 1 := by
+    have hSevenAlgebraMap : (7 : F) = algebraMap K F 7 := (map_ofNat (algebraMap K F) 7).symm
+    have hSevenNeZero : (7 : F) ≠ 0 := by norm_num
     have hw0 : S.projectedUnitValuation 7 = 1 := by
       have h2 : S.projectedUnitValuation 2 < 1 := S.small
       have hMulLe33 : S.projectedUnitValuation 8 < 1 := by
@@ -1146,50 +1146,50 @@ theorem quadrilateral_approximation_bound : DirectionalOrderEstimates := by
         exact pow_lt_one₀ zero_le' h2 (by norm_num)
       rw [show (7 : F) = 8 - 1 by norm_num,
         Valuation.map_sub_eq_of_lt_right _ (by rwa [map_one]), map_one]
-    apply eq_of_dim_and_order_eq2 ((Valuation.ne_zero_iff _).2 hPowLower7) one_ne_zero
+    apply eq_of_dim_and_order_eq2 ((Valuation.ne_zero_iff _).2 hSevenNeZero) one_ne_zero
     · rw [S.size, hw0, dim_one11]
-    · rw [hSevenMap, S.const d, valuation_order_one5]
+    · rw [hSevenAlgebraMap, S.const d, valuation_order_one5]
   have E : LocalValuationTransfer D (S.w d) v (S.δ d) t u :=
-    { loc := loc_of_derivation_order_bounds symplecticPoly ht hValEq3 (fun g => (hDeltaVal g).1)
-      inputVar := symplecticPoly.1
-      shiftedTeich := ht
+    { loc := loc_of_derivation_order_bounds hNegPoly ht hValEq (fun g => (hDeltaVal g).1)
+      hDimZero5 := hNegPoly.1
+      tOrder := ht
       tr := hVZero
-      weight_const_eq_mul_sum := S.const d
-      flattenMatrix := symplecticPoly.2
-      valuation_seven_and_six_div_seven := valuation_seven_and_six_div_seven
+      constOrder := S.const d
+      hConstOrder := hNegPoly.2
+      hSevenOne := hSevenOne
       ne := hu.ne
       off := hu.off
-      mkLabeled := fun i => by have := hApprox v symplecticPoly ⟨t, ht⟩ i; exact this }
-  obtain ⟨τ, hB, hPair2, h23, hQuad, hSum23Lt, -⟩ := sort_pairs_spec (S.w d) u
-  have huFourth : u 0 + u 1 + u 2 + u 3 = 0 := by rw [← Fin.sum_univ_four]; exact hu.eq
+      assign := fun i => by have := hThetaData v hNegPoly ⟨t, ht⟩ i; exact this }
+  obtain ⟨τ, hB, hFirstLe12, h23, hPermBound, hPermWeight, -⟩ := sort_pairs_spec (S.w d) u
+  have hCoordSumZero : u 0 + u 1 + u 2 + u 3 = 0 := by rw [← Fin.sum_univ_four]; exact hu.eq
   have hnB : n746359 (S.w d) (reindex_eq_ordered_or_swapped (S.w d) u) = n746359 (S.w d) u := by rw [hB, coordinate_sup_comp_perm]
   have hnA : n746359 (S.w d) (swapPairs3 (reindex_eq_ordered_or_swapped (S.w d) u)) = n746359 (S.w d) u := by
     rw [swap_pairs_eq_comp_perm, coordinate_sup_comp_perm, hnB]
   have hsB : S.w d (reindex_eq_ordered_or_swapped (S.w d) u 2 + reindex_eq_ordered_or_swapped (S.w d) u 3) =
       S.w d (reindex_eq_ordered_or_swapped (S.w d) u 0 + reindex_eq_ordered_or_swapped (S.w d) u 1) := by
-    rw [hQuad, hSum23Lt, show u 2 + u 3 = -(u 0 + u 1) by linear_combination huFourth, Valuation.map_neg]
+    rw [hPermBound, hPermWeight, show u 2 + u 3 = -(u 0 + u 1) by linear_combination hCoordSumZero, Valuation.map_neg]
   have hSB : S.w d (reindex_eq_ordered_or_swapped (S.w d) u 0 + reindex_eq_ordered_or_swapped (S.w d) u 1) < n746359 (S.w d) (reindex_eq_ordered_or_swapped (S.w d) u) := by
-    rw [hQuad, hnB]; exact hS
-  have hlAux : S.w d (lam D (swapPairs3 (reindex_eq_ordered_or_swapped (S.w d) u))) = L := by
+    rw [hPermBound, hnB]; exact hS
+  have hLamWeightEq : S.w d (lam D (swapPairs3 (reindex_eq_ordered_or_swapped (S.w d) u))) = L := by
     have hNonzero : reindex_eq_ordered_or_swapped (S.w d) u 1 / reindex_eq_ordered_or_swapped (S.w d) u 3 ≠ 0 := by
       rw [hB]; exact div_ne_zero (hu.ne _) (hu.ne _)
     have : lam D (swapPairs3 (reindex_eq_ordered_or_swapped (S.w d) u)) = -lam D (reindex_eq_ordered_or_swapped (S.w d) u) := by
       show logDeriv2 D (reindex_eq_ordered_or_swapped (S.w d) u 3 / reindex_eq_ordered_or_swapped (S.w d) u 1) = -logDeriv2 D (reindex_eq_ordered_or_swapped (S.w d) u 1 / reindex_eq_ordered_or_swapped (S.w d) u 3)
       rw [← inv_div, log_deriv_inv3 hNonzero]
-    rw [this, Valuation.map_neg, hLamBound]
+    rw [this, Valuation.map_neg, hDegree]
   have hA' : swapPairs3 (reindex_eq_ordered_or_swapped (S.w d) u) = u ∘ ⇑(τ * swapPairs2) := by rw [hB, swap_pairs_comp_perm]
-  have linearGrowth := E.order_bounds_of_paired_cancellation τ hB hPair2 h23 hSB hsB hH hHReal hThetaPos hTheta5 hLamBound hlAux hLBound hPointwise3
-  have hasFamilySizeWithAdvice := E.order_bounds_of_paired_cancellation (τ * swapPairs2) hA' h23 hPair2
-    (by rw [hnA]; exact hsB.trans_lt (by rw [hQuad]; exact hS))
-    hsB.symm hHReal (by rw [swap_pairs_involutive]; exact hH) hThetaPos hTheta5 hlAux
-    (by rw [swap_pairs_involutive]; exact hLamBound) hLBound hPointwise3
+  have hMainEstimate := E.order_bounds_of_paired_cancellation τ hB hFirstLe12 h23 hSB hsB hH hFiltrationShift hThetaInput hThetaOrder2 hDegree hLamWeightEq hLNe9 hLOrder2
+  have hTwistedEstimate := E.order_bounds_of_paired_cancellation (τ * swapPairs2) hA' h23 hFirstLe12
+    (by rw [hnA]; exact hsB.trans_lt (by rw [hPermBound]; exact hS))
+    hsB.symm hFiltrationShift (by rw [swap_pairs_involutive]; exact hH) hThetaInput hThetaOrder2 hLamWeightEq
+    (by rw [swap_pairs_involutive]; exact hDegree) hLNe9 hLOrder2
   intro b hb
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
   rcases hb with rfl | rfl
-  · obtain ⟨isGaloisInvariant, RealAlgebraicTransfer, OutputIndex, -, -, LevelFunction⟩ := linearGrowth
-    exact ⟨isGaloisInvariant, RealAlgebraicTransfer, OutputIndex, fun hm h1 h2 => ⟨((LevelFunction hm).2.1 h1 h2).1, ((LevelFunction hm).2.1 h1 h2).2.1⟩⟩
-  · obtain ⟨isGaloisInvariant, RealAlgebraicTransfer, OutputIndex, -, -, LevelFunction⟩ := hasFamilySizeWithAdvice
-    exact ⟨isGaloisInvariant, RealAlgebraicTransfer, OutputIndex, fun hm h1 h2 => ⟨((LevelFunction hm).2.1 h1 h2).1, ((LevelFunction hm).2.1 h1 h2).2.1⟩⟩
+  · obtain ⟨params4, hParams25, hTransfer71, -, -, hSpec110⟩ := hMainEstimate
+    exact ⟨params4, hParams25, hTransfer71, fun hm h1 h2 => ⟨((hSpec110 hm).2.1 h1 h2).1, ((hSpec110 hm).2.1 h1 h2).2.1⟩⟩
+  · obtain ⟨params4, hParams25, hTransfer71, -, -, hSpec110⟩ := hTwistedEstimate
+    exact ⟨params4, hParams25, hTransfer71, fun hm h1 h2 => ⟨((hSpec110 hm).2.1 h1 h2).1, ((hSpec110 hm).2.1 h1 h2).2.1⟩⟩
 
 end quadrilateral_local_order_reduction
 

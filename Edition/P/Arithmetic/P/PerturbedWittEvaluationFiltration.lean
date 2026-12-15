@@ -120,8 +120,8 @@ private theorem weighted_coeff_bound_add_and_mul :
     ∀ γ γ' (a b : WittVector p (CoordPolynomial S fun _ : κ => m + 1)), WittCoeffFiltrationBound p m D K w γ a →
       WittCoeffFiltrationBound p m D K w γ' b → WittCoeffFiltrationBound p m D K w (γ + γ') (a * b) := by
   obtain ⟨hmono, h1, hmul⟩ := scaled_filtration_laws (p := p) (m := m) (K := K) hSLLe w
-  obtain ⟨hAdd2, hProdBound, -⟩ := hSub p m K S κ (scaledFiltration2 p m K w) (wittCoordWeight5 p m D) hmono h1 hmul
-  exact ⟨fun γ a b ha hb => (hAdd2 γ a b ha hb).1, hProdBound⟩
+  obtain ⟨hSubFirst, hSubSecond, -⟩ := hSub p m K S κ (scaledFiltration2 p m K w) (wittCoordWeight5 p m D) hmono h1 hmul
+  exact ⟨fun γ a b ha hb => (hSubFirst γ a b ha hb).1, hSubSecond⟩
 
 private theorem witt_coeff_bound_sum {α : Type} (γ : ℤ) (f : α → WittVector p (CoordPolynomial S fun _ : κ => m + 1))
     (s : Finset α) (hf : ∀ i ∈ s, WittCoeffFiltrationBound p m D K w γ (f i)) :
@@ -260,21 +260,21 @@ theorem perturbed_evaluation_reduction : PerturbedEvaluationReduction := by
   intro hSLLe hSub p _ m Γ c k T K S σ ν η _ _ _ _ _ _ _ _ ρ x g w B I hΓ hk hT hx hg hB hI
   classical
   obtain ⟨hmono, h1, hmul⟩ := scaled_filtration_laws (p := p) (m := m) (K := K) hSLLe w
-  obtain ⟨-, -, hMon⟩ := hSub p m K S (σ ⊕ ν) (scaledFiltration2 p m K w)
+  obtain ⟨-, -, hSubThird⟩ := hSub p m K S (σ ⊕ ν) (scaledFiltration2 p m K w)
     (wittCoordWeight5 p m ((c + k + 2) ^ 4)) hmono h1 hmul
-  have hPoint4 := fun l => witt_coeff_bound_of_weighted_span_bounds hSLLe hSub x g hx (fun l a => (hg l).2.1 a) l
-  have hm := hMon (σ ⊕ ν) (fun _ => -(c : ℤ)) _ hPoint4
-  have hVanish3 : Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 => p ^ v.1.2) I ≤ k * p ^ m := by
+  have hgSpec := fun l => witt_coeff_bound_of_weighted_span_bounds hSLLe hSub x g hx (fun l a => (hg l).2.1 a) l
+  have hm := hSubThird (σ ⊕ ν) (fun _ => -(c : ℤ)) _ hgSpec
+  have hWeightLe : Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 => p ^ v.1.2) I ≤ k * p ^ m := by
     have := (twice_prime_weight_le_index (p := p) hΓ I).trans (hI.trans hT)
     rw [mul_assoc] at this
     omega
-  have hWeightEq5 : Finsupp.weight (wittCoordWeight5 p m ((c + k + 2) ^ 4)) I ≤
+  have hWeightBound : Finsupp.weight (wittCoordWeight5 p m ((c + k + 2) ^ 4)) I ≤
       (((c + k + 2) ^ 4 : ℕ) : ℤ) * ((k * p ^ m : ℕ) : ℤ) :=
-    (chart_weight_le_mul_prime_weight I).trans (mul_le_mul_of_nonneg_left (by exact_mod_cast hVanish3) (by positivity))
-  have hkm2 : 2 * m ≤ k := by omega
+    (chart_weight_le_mul_prime_weight I).trans (mul_le_mul_of_nonneg_left (by exact_mod_cast hWeightLe) (by positivity))
+  have hTwoMLe : 2 * m ≤ k := by omega
   have hbound : ((((c + k + 2) ^ 4 + (c + 2 * m)) * k * p ^ m : ℕ) : ℤ) ≤
       (((c + k + 2) ^ 5 * p ^ m : ℕ) : ℤ) := by
-    exact_mod_cast Nat.mul_le_mul_right _ (bound_aux_le hkm2)
+    exact_mod_cast Nat.mul_le_mul_right _ (bound_aux_le hTwoMLe)
   have hfin : scaledFiltration2 p m K w (((c + k + 2) ^ 5 * p ^ m : ℕ) : ℤ) =
       evalSpace p K (m + 1) w (((c + k + 2) ^ 5 : ℕ) : ℝ) := by
     have hp : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
@@ -289,11 +289,11 @@ theorem perturbed_evaluation_reduction : PerturbedEvaluationReduction := by
   refine Submodule.smul_mem _ _ ?_
   rw [← hfin]
   refine hmono ?_ (hm I' I)
-  have hIndexAux2 := weight_le_mul_pow_of_index_weight_le (p := p) (m := m) (k := k) I' (hB hI')
+  have hBound := weight_le_mul_pow_of_index_weight_le (p := p) (m := m) (k := k) I' (hB hI')
   have hn := neg_mul_weight_le_shifted_weight (p := p) c I'
   have hA : (0 : ℤ) ≤ ((c + 2 * m : ℕ) : ℤ) := Int.natCast_nonneg _
-  have hB' := mul_le_mul_of_nonneg_left hIndexAux2 hA
-  push_cast at hbound hWeightEq5 hB' hn ⊢
+  have hB' := mul_le_mul_of_nonneg_left hBound hA
+  push_cast at hbound hWeightBound hB' hn ⊢
   nlinarith
 
 end ArithmeticCore.FixedDegree2

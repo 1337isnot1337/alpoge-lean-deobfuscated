@@ -24,12 +24,12 @@ namespace SchemeGeometry
 
 variable {X X₁ : Scheme.{u}} {k : Type u} [Field k]
   {p : X ⟶ Spec (CommRingCat.of k)} {π : X₁ ⟶ X} {U : X.Opens} {m : ℕ}
-  {c : JacobianChart p U m} {S : Finset (Fin m)} {s : Fin m}
+  {c : EtaleCoordinateChart p U m} {S : Finset (Fin m)} {s : Fin m}
 
 theorem coord_mem_center_ideal (hU : IsAffineOpen U) (Z : X.IdealSheafData)
     (hDataZ : restrictIdeal2 Z U = c.coordinateIdeal S) (i : Fin m) (hi : i ∈ S) :
     c.coord2 i ∈ Z.ideal ⟨U, hU⟩ := by
-  rw [JacobianChart.ideal_eq_span_coords c hU Z S hDataZ]
+  rw [EtaleCoordinateChart.ideal_eq_span_coords c hU Z S hDataZ]
   exact Ideal.subset_span (Set.mem_image_of_mem c.coord2 (Finset.mem_coe.mpr hi))
 
 theorem coord_eq_zero_mod_center (hU : IsAffineOpen U) (Z : X.IdealSheafData)
@@ -41,7 +41,7 @@ theorem coord_eq_zero_mod_center (hU : IsAffineOpen U) (Z : X.IdealSheafData)
 theorem is_affine_open_of_chart_pullback (hU : IsAffineOpen U) (B : CoordinateBlowupChart π c S s)
     (hB : IsPullback B.chart2.map (π.resLE U B.domain B.domainLePreimage) (coordinateBlowupChartMap k m S s) c.map) :
     IsAffineOpen B.domain := by
-  have hAffine2 : IsAffine U.toScheme := hU
+  have hAffine : IsAffine U.toScheme := hU
   have hA : IsAffine (affineCoordinateSpace k m) := inferInstance
   have hP : IsAffine (Limits.pullback (coordinateBlowupChartMap k m S s) c.map) := inferInstance
   exact IsAffine.of_isIso hB.isoPullback.hom
@@ -67,7 +67,7 @@ private theorem center_maps_to_zero_mod_exceptional (hU : IsAffineOpen U) (Z : X
     exact hmem
   intro a ha
   rw [RingHom.comp_apply, Ideal.Quotient.eq_zero_iff_mem]
-  rw [JacobianChart.ideal_eq_span_coords c hU Z S hDataZ] at ha
+  rw [EtaleCoordinateChart.ideal_eq_span_coords c hU Z S hDataZ] at ha
   exact Ideal.mem_comap.mp (key ha)
 
 def centerToExceptionalHom (hU : IsAffineOpen U) (Z : X.IdealSheafData)
@@ -107,26 +107,26 @@ theorem exceptional_eval_hom_X (hU : IsAffineOpen U) (Z : X.IdealSheafData)
   MvPolynomial.eval₂Hom_X' _ _ t
 
 private def exceptionalCoordPolynomial (hU : IsAffineOpen U) (Z : X.IdealSheafData)
-    (cc : JacobianChart p U m) (coordSubset : Finset (Fin m)) (pivot6 : Fin m) (j : Fin m) :
+    (cc : EtaleCoordinateChart p U m) (coordSubset : Finset (Fin m)) (pivot6 : Fin m) (j : Fin m) :
     MvPolynomial ↥(coordSubset.erase pivot6) (Γ(X, U) ⧸ Z.ideal ⟨U, hU⟩) :=
   if h : j ∈ coordSubset.erase pivot6 then MvPolynomial.X ⟨j, h⟩
   else MvPolynomial.C ((Ideal.Quotient.mk (Z.ideal ⟨U, hU⟩)) (cc.coord2 j))
 
 private theorem exceptional_coord_polynomial_of_mem (hU : IsAffineOpen U) (Z : X.IdealSheafData)
-    (cc : JacobianChart p U m) (coordSubset : Finset (Fin m)) (pivot6 : Fin m) (j : Fin m)
+    (cc : EtaleCoordinateChart p U m) (coordSubset : Finset (Fin m)) (pivot6 : Fin m) (j : Fin m)
     (h : j ∈ coordSubset.erase pivot6) :
     exceptionalCoordPolynomial hU Z cc coordSubset pivot6 j = MvPolynomial.X ⟨j, h⟩ :=
   dif_pos h
 
 private theorem exceptional_coord_polynomial_of_notMem (hU : IsAffineOpen U) (Z : X.IdealSheafData)
-    (cc : JacobianChart p U m) (coordSubset : Finset (Fin m)) (pivot6 : Fin m) (j : Fin m)
+    (cc : EtaleCoordinateChart p U m) (coordSubset : Finset (Fin m)) (pivot6 : Fin m) (j : Fin m)
     (h : j ∉ coordSubset.erase pivot6) :
     exceptionalCoordPolynomial hU Z cc coordSubset pivot6 j =
       MvPolynomial.C ((Ideal.Quotient.mk (Z.ideal ⟨U, hU⟩)) (cc.coord2 j)) :=
   dif_neg h
 
 private def exceptionalSubstitution (hU : IsAffineOpen U) (Z : X.IdealSheafData)
-    (cc : JacobianChart p U m) (coordSubset : Finset (Fin m)) (pivot6 : Fin m) :
+    (cc : EtaleCoordinateChart p U m) (coordSubset : Finset (Fin m)) (pivot6 : Fin m) :
     MvPolynomial (ULift.{u} (Fin m)) Γ(X, U) →+*
       MvPolynomial ↥(coordSubset.erase pivot6) (Γ(X, U) ⧸ Z.ideal ⟨U, hU⟩) :=
   MvPolynomial.eval₂Hom
@@ -136,13 +136,13 @@ private def exceptionalSubstitution (hU : IsAffineOpen U) (Z : X.IdealSheafData)
     (fun i => exceptionalCoordPolynomial hU Z cc coordSubset pivot6 i.down)
 
 private theorem exceptional_substitution_C (hU : IsAffineOpen U) (Z : X.IdealSheafData)
-    (cc : JacobianChart p U m) (coordSubset : Finset (Fin m)) (pivot6 : Fin m) (a : Γ(X, U)) :
+    (cc : EtaleCoordinateChart p U m) (coordSubset : Finset (Fin m)) (pivot6 : Fin m) (a : Γ(X, U)) :
     exceptionalSubstitution hU Z cc coordSubset pivot6 (MvPolynomial.C a) =
       MvPolynomial.C ((Ideal.Quotient.mk (Z.ideal ⟨U, hU⟩)) a) :=
   MvPolynomial.eval₂Hom_C _ _ a
 
 private theorem exceptional_substitution_X (hU : IsAffineOpen U) (Z : X.IdealSheafData)
-    (cc : JacobianChart p U m) (coordSubset : Finset (Fin m)) (pivot6 : Fin m) (j : Fin m) :
+    (cc : EtaleCoordinateChart p U m) (coordSubset : Finset (Fin m)) (pivot6 : Fin m) (j : Fin m) :
     exceptionalSubstitution hU Z cc coordSubset pivot6 (MvPolynomial.X (ULift.up j)) = exceptionalCoordPolynomial hU Z cc coordSubset pivot6 j :=
   MvPolynomial.eval₂Hom_X' _ _ (ULift.up j)
 
@@ -251,13 +251,13 @@ theorem exceptional_eval_hom_bijective (hU : IsAffineOpen U) (Z : X.IdealSheafDa
       rw [exceptional_substitution_X, CoordinateBlowupChart.evalHom_X B i]
       by_cases h : i ∈ S.erase s
       · rw [exceptional_coord_polynomial_of_mem hU Z c S s i h, exceptional_eval_hom_X]
-      · have hExpandEq : (π.appLE U B.domain B.domainLePreimage).hom (c.coord2 i) = B.chart2.coord2 i := by
+      · have hCoordMap : (π.appLE U B.domain B.domainLePreimage).hom (c.coord2 i) = B.chart2.coord2 i := by
           by_cases his : i = s
           · subst his
             exact CoordinateBlowupChart.appLE_coord_self B
           · exact CoordinateBlowupChart.appLE_coord_not_mem B i
               (fun hi => h (Finset.mem_erase.mpr ⟨his, hi⟩))
-        rw [exceptional_coord_polynomial_of_notMem hU Z c S s i h, exceptional_eval_hom_C, center_to_exceptional_hom_mk, hExpandEq]
+        rw [exceptional_coord_polynomial_of_notMem hU Z c S s i h, exceptional_eval_hom_C, center_to_exceptional_hom_mk, hCoordMap]
   constructor
   · have hleft : (exceptionalToPolynomialHom hU Z hDataZ B hs hB).comp (exceptionalEvalHom hU Z hDataZ B hs)
         = RingHom.id (MvPolynomial ↥(S.erase s) (Γ(X, U) ⧸ Z.ideal ⟨U, hU⟩)) := by
@@ -404,7 +404,7 @@ theorem exceptional_ideal_eq_span_pivot (hU : IsAffineOpen U)
         ⟨(coordinateBlowupChart π c S hπ hDataZ s hs).domain,
           coordinate_blowup_chart_affine hU hπ hDataZ hs⟩ =
       Ideal.span {(coordinateBlowupChart π c S hπ hDataZ s hs).chart2.coord2 s} := by
-  rw [JacobianChart.ideal_eq_span_coords (coordinateBlowupChart π c S hπ hDataZ s hs).chart2
+  rw [EtaleCoordinateChart.ideal_eq_span_coords (coordinateBlowupChart π c S hπ hDataZ s hs).chart2
       (coordinate_blowup_chart_affine hU hπ hDataZ hs) (exceptionalIdeal π Z) {s}
       (CoordinateBlowupChart.restrict_exceptional_eq_coord_ideal (coordinateBlowupChart π c S hπ hDataZ s hs) Z hs hDataZ),
     Finset.coe_singleton, Set.image_singleton]

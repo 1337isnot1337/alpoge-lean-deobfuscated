@@ -73,21 +73,21 @@ theorem dist_averaged_lift_le : dist x ((∑ v : Fin (K + 2), exists_rounded_ave
       (if_pos (by simp))
     fun v => by unfold exists_rounded_average; split_ifs <;> norm_num
   simp only [← map_intCast P.2, ← planeMatrix_eq_addScaledRows] at exact
-  have profile_le_add_abs := (dist_and_norm_charPGlued_le (A.upper_companion P).mass P.1 (N := fun v => residueProjectivePoint (N v : ZMod P.1))
+  have hMassAux := (dist_and_norm_charPGlued_le (A.upper_companion P).mass P.1 (N := fun v => residueProjectivePoint (N v : ZMod P.1))
       (ClassWordReduction.residue_point_injective.comp inj) u
     (fun v => exists_rounded_average v • S.point2 (importedPlaneHeightTheorem w (N v)) (adjacentLevelWeights j) P E) (wittResiduePoint (P.2 s))).1
   have sum : ∑ v, dist (u v) (exists_rounded_average v • S.point2 (importedPlaneHeightTheorem w (N v)) (adjacentLevelWeights j) P E) ≤
       (2 + K / 2) * e + 2 * (K + 2) := by
     refine (Finset.sum_le_sum (g := fun v : Fin (K + 2) => (exists_rounded_average v : ℝ) * e + 2) fun v _ =>
         ?_).trans_eq ?_
-    · have degree_blockSum_ge := dist_triangle (u v) (exists_rounded_average v • y v)
+    · have hDistTriangle := dist_triangle (u v) (exists_rounded_average v • y v)
           (exists_rounded_average v • S.point2 (importedPlaneHeightTheorem w (N v)) (adjacentLevelWeights j) P E)
-      rw [MetricCone.dist_smul_smul] at degree_blockSum_ge
+      rw [MetricCone.dist_smul_smul] at hDistTriangle
       linarith [hu v, mul_le_mul_of_nonneg_left (hd v) (exists_rounded_average v).coe_nonneg]
     · rw [Finset.sum_add_distrib, ← Finset.sum_mul, sum_weights_eq_two_add_half]
       simp
       ring
-  exact (dist_triangle4 _ _ _ _).trans ((add_le_add (add_le_add hx (profile_le_add_abs.trans sum)) exact).trans_eq
+  exact (dist_triangle4 _ _ _ _).trans ((add_le_add (add_le_add hx (hMassAux.trans sum)) exact).trans_eq
       (by ring))
 
 theorem centered_norm_mul_radius_lower_bound (cellsFromWires : midpointContractionStatement) {r ρ : ℝ} (hLowerPos : 0 < r) (he : 2 * e ≤ r)
@@ -105,13 +105,13 @@ theorem centered_norm_mul_radius_lower_bound (cellsFromWires : midpointContracti
       pairing2 (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) u (wittResiduePoint (P.2 s)))
                (S.point2 (importedPlaneHeightTheorem w s) (adjacentLevelWeights j) P E) :=
     (hr 0).1 ▸ saturated_of_lift_base
-  have to_classWord := averaged_midpoint_lower_bound cellsFromWires hLowerPos he (fun v => (hr (N v)).1) hy hd hu
-  have controlled_approx_of_same_point := inner_sub_le_norm_mul_dist (S.point2 (importedPlaneHeightTheorem w s) (adjacentLevelWeights j) P E)
+  have hApproxAux := averaged_midpoint_lower_bound cellsFromWires hLowerPos he (fun v => (hr (N v)).1) hy hd hu
+  have hValueAux := inner_sub_le_norm_mul_dist (S.point2 (importedPlaneHeightTheorem w s) (adjacentLevelWeights j) P E)
     (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) u (wittResiduePoint (P.2 s))) x
   have cs := (abs_le.1 (abs_inner_le_norm_mul_norm x.center2 (S.point2 (importedPlaneHeightTheorem w s) (adjacentLevelWeights j) P E).center2)).2
   have c₂ := mul_le_mul_of_nonneg_left ((Filtration2.norm_truncation_le hm _).trans_eq (hr s).1) (normOf_nonneg x.center2)
   rw [Filtration2.inner_truncation hm, (hr s).2, mul_zero, sub_zero, inner_comm] at cs
-  rw [(hr s).1, dist_comm, inner_comm] at controlled_approx_of_same_point
+  rw [(hr s).1, dist_comm, inner_comm] at hValueAux
   linarith [mul_le_mul_of_nonneg_left hx hLowerPos.le]
 end AveragedLift
 open AveragedLift

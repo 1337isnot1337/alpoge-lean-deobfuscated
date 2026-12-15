@@ -68,13 +68,13 @@ private theorem char_matrix_entry_bound {τ : Type} (s : ℕ) (c : Prop) [Decida
     (hP : Bounded2 s P) :
     ((if c then X none else 0) - rename Option.some P : MvPolynomial (Option τ) ℤ).totalDegree ≤ s + 1 ∧
       coeffL1Norm6 ((if c then X none else 0) - rename Option.some P : MvPolynomial (Option τ) ℤ) ≤ 2 ^ (s + 1) := by
-  have hBase4 : coeffL1Norm6 (if c then X none else 0 : MvPolynomial (Option τ) ℤ) ≤ 1 := by
+  have hDegLeOne : coeffL1Norm6 (if c then X none else 0 : MvPolynomial (Option τ) ℤ) ≤ 1 := by
     split_ifs
     · exact (sum_nat_abs_coeff_monomial3 (Finsupp.single none 1) 1).le
     · simp [coeffL1Norm6]
-  have hdeg : (if c then X none else 0 : MvPolynomial (Option τ) ℤ).totalDegree ≤ 1 := by
+  have hDegLe93 : (if c then X none else 0 : MvPolynomial (Option τ) ℤ).totalDegree ≤ 1 := by
     split_ifs <;> simp
-  refine ⟨(totalDegree_sub _ _).trans (max_le (hdeg.trans (by omega)) ?_), ?_⟩
+  refine ⟨(totalDegree_sub _ _).trans (max_le (hDegLe93.trans (by omega)) ?_), ?_⟩
   · exact (totalDegree_rename_le _ _).trans (hP.1.trans (by omega))
   · rw [sub_eq_add_neg]
     refine (sum_nat_abs_coeff_add_le16 _ _).trans ?_
@@ -130,12 +130,12 @@ theorem characteristic_polynomial_bound_holds : CharacteristicPolynomialBound :=
       split_ifs <;> simp
     rw [h]
     exact char_matrix_entry_bound s (i = j) (M i j) (hM i j)
-  obtain ⟨hdeg, hnorm⟩ := det_degree_and_coeffAbsSum_bound A (s + 1) (2 ^ (s + 1)) hentry
+  obtain ⟨hDegLe93, hnorm⟩ := det_degree_and_coeffAbsSum_bound A (s + 1) (2 ^ (s + 1)) hentry
   refine ⟨?_, fun k => ⟨?_, ?_⟩⟩
   · rw [Matrix.charpoly_natDegree_eq_dim]
     exact (show N ≤ N + s + 1 by omega).trans (Nat.le_self_pow (by norm_num) _)
   · rw [hA]
-    exact (totalDegree_coeff_optionEquivLeft_le ℤ τ _ _).trans (hdeg.trans (by nlinarith))
+    exact (totalDegree_coeff_optionEquivLeft_le ℤ τ _ _).trans (hDegLe93.trans (by nlinarith))
   · rw [hA]
     exact (coeff_l1_norm_coeff_option_equiv_left_le _ _).trans (hnorm.trans (factorial_mul_pow_le_two_pow_sq N s))
 

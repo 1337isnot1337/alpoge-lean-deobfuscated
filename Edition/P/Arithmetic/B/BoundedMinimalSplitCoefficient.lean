@@ -70,15 +70,15 @@ private theorem bounded_coeff_sum_alg_equiv8 {S R : Type} {g : ℕ} {V : MvPolyn
 
 theorem bounded_minimal_split_coefficient : BoundedMinimalSplitCoefficient := by
   intro ι _ T W g hW hg
-  have hNonzero : splitOptionPolynomial T W ≠ 0 := by
+  have hPairingNeZero : splitOptionPolynomial T W ≠ 0 := by
     intro h
     apply hW
     apply rename_injective _ (splitOptionIndex_injective T)
     apply (sumAlgEquiv ℤ _ _).injective
     simpa [splitOptionPolynomial] using h
-  obtain ⟨β, hβ, hMin2⟩ :=
-    (splitOptionPolynomial T W).support.exists_min_image Finsupp.degree (support_nonempty.2 hNonzero)
+  obtain ⟨β, hβ, hBetaMin⟩ :=
+    (splitOptionPolynomial T W).support.exists_min_image Finsupp.degree (support_nonempty.2 hPairingNeZero)
   exact ⟨β, mem_support_iff.1 hβ,
-    bounded_coeff_sum_alg_equiv8 (bounded_rename27 (splitOptionIndex_injective T) hg) β, hMin2⟩
+    bounded_coeff_sum_alg_equiv8 (bounded_rename27 (splitOptionIndex_injective T) hg) β, hBetaMin⟩
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2

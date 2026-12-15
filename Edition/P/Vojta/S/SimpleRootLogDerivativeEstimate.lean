@@ -27,7 +27,7 @@ theorem root_log_derivative_eq_neg_sum {M : Type} [Field M] [CharZero M] (D : De
       (f.coeff j * x ^ j / (x * f.derivative.eval x)) := by
   have hx : x ≠ 0 := left_ne_zero_of_mul hW
   have hd : f.derivative.eval x ≠ 0 := right_ne_zero_of_mul hW
-  have hPointwise : ∀ j, D (f.coeff j) = f.coeff j / f.coeff k * D (f.coeff k) +
+  have hDCoeff : ∀ j, D (f.coeff j) = f.coeff j / f.coeff k * D (f.coeff k) +
       D (f.coeff j / f.coeff k) / (f.coeff j / f.coeff k) * f.coeff j := by
     intro j
     by_cases hj : f.coeff j = 0
@@ -45,7 +45,7 @@ theorem root_log_derivative_eq_neg_sum {M : Type} [Field M] [CharZero M] (D : De
           D (f.coeff k) / f.coeff k * ∑ j ∈ range (f.natDegree + 1), f.coeff j * x ^ j by
         rw [mul_sum]; refine sum_congr rfl fun j _ => ?_; ring, ← eval_eq_sum_range, hf, mul_zero]
     rw [sum_congr rfl fun j _ => show D (f.coeff j) * x ^ j = f.coeff j / f.coeff k * D (f.coeff k) * x ^ j +
-        D (f.coeff j / f.coeff k) / (f.coeff j / f.coeff k) * (f.coeff j * x ^ j) by rw [hPointwise j]; ring,
+        D (f.coeff j / f.coeff k) / (f.coeff j / f.coeff k) * (f.coeff j * x ^ j) by rw [hDCoeff j]; ring,
       sum_add_distrib, h0, zero_add]
   have key := derivation_eval_eq D f x
   rw [hf, map_zero, hsum] at key
@@ -59,7 +59,7 @@ theorem root_log_derivative_eq_neg_sum {M : Type} [Field M] [CharZero M] (D : De
   linear_combination (-x) * key
 
 theorem simple_root_log_derivative_bound : valuationSubringPrinciple := by
-  intro M _ _ O strict D f x hf hW hdom hlog
+  intro M _ _ O strict D f x hf hW hdom hDomSpec
   set v := O.valuation
   set W := x * f.derivative.eval x with hCast2
   have hx : x ≠ 0 := left_ne_zero_of_mul hW
@@ -82,21 +82,21 @@ theorem simple_root_log_derivative_bound : valuationSubringPrinciple := by
   · rw [hsum, Valuation.map_neg]
     refine v.map_sum_le fun j _ => ?_
     rw [map_mul]
-    exact mul_le_one' (hlog j k).1 (hr j)
+    exact mul_le_one' (hDomSpec j k).1 (hr j)
   · rw [hsum, Valuation.map_neg]
     refine v.map_sum_lt one_ne_zero fun j hj => ?_
     rw [map_mul]
     by_cases hb : v (f.coeff j / f.coeff k) = 1
-    · exact (mul_le_of_le_one_right' (hr j)).trans_lt ((hlog j k).2 hs hb)
+    · exact (mul_le_of_le_one_right' (hr j)).trans_lt ((hDomSpec j k).2 hs hb)
     · have hb1 : v (f.coeff j / f.coeff k) ≤ 1 := by
         rw [map_div₀, div_le_one₀ ((Valuation.pos_iff v).mpr hak)]
         exact hmax j hj
-      have computable_bound_principle : v (f.coeff j * x ^ j / W) ≤ v (f.coeff j / f.coeff k) := by
+      have hValLe : v (f.coeff j * x ^ j / W) ≤ v (f.coeff j / f.coeff k) := by
         rw [show f.coeff j * x ^ j / W = f.coeff j / f.coeff k * (f.coeff k * x ^ k / W) * (x ^ j / x ^ k) by
           field_simp]
         rw [map_mul, map_mul, map_div₀ v (x ^ j), map_pow, map_pow, hx1]
         simp only [one_pow, div_one, mul_one]
         exact mul_le_of_le_one_right' (hr k)
-      exact (mul_le_of_le_one_left' (hlog j k).1).trans_lt (computable_bound_principle.trans_lt (lt_of_le_of_ne hb1 hb))
+      exact (mul_le_of_le_one_left' (hDomSpec j k).1).trans_lt (hValLe.trans_lt (lt_of_le_of_ne hb1 hb))
 
 end ArithmeticCore.V.TensorValuationExtension

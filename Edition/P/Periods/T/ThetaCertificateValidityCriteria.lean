@@ -104,15 +104,15 @@ theorem certificate_tests_iff (k₀ : k ≠ 0) {C : ThetaCertificate2 g k m} (e 
     normDominated_range_ite_iff φ fun _ => congr_iff_exists_smul_shift, modEq_smul_imp_iff]
   simp only [congr_iff_exists_smul_shift, zero_add]
   refine ⟨fun ⟨a, b, d⟩ => ⟨⟨a, fun l x hx t e i i' => (d l x hx i i').1 t e⟩, fun l hl => ?_,
-    fun l x hx t e i i' => (d l x hx i i').2 t e⟩, fun ⟨a, b⟩ => ⟨a.dist_reduction_is_little_o, ?_, fun l x hx i i' =>
+    fun l x hx t e i i' => (d l x hx i i').2 t e⟩, fun ⟨a, b⟩ => ⟨a.vanishing5, ?_, fun l x hx i i' =>
       ⟨fun t e => a.fixed l x hx t e i i', fun t e => b.fixed l x hx t e i i'⟩⟩⟩
   · simpa only [toCertificate2, thetaValue_of_eq_zero ζ y hl] using b
   · simpa only [toCertificate2,
       thetaValue_of_eq_zero ζ y (l := (0 : BoundedCoordinatePair _ (16 * k * certificateDenominator g k))) rfl] using
-      b.dist_reduction_is_little_o 0 rfl
+      b.vanishing5 0 rfl
 
 theorem CertificateRelations.valid (a : CertificateRelations k ζ y Z κ δ c v o F) (k₀ : k ≠ 0) (nine : 9 ∣ k)
-    (hLattice15 : (∀ i, φ (o i) ∈ K) ∧ ∀ i μ, φ (F i μ) ∈ K) (exists_bad_primes : ∀ z ∈ K,
+    (hLattice15 : (∀ i, φ (o i) ∈ K) ∧ ∀ i μ, φ (F i μ) ∈ K) (hBounded33 : ∀ z ∈ K,
       InertiaFixesTorsionAbove ν z)
     (unit : ∀ (p : ℕ) [Fact p.Prime] (ι : AlgebraicClosureRat →+* PadicAlgCl p), ν < p → ‖ι (2 * φ δ)‖ = 1) :
     (toCertificate2 φ ζ y c v o F).IsValidCertificate3 K ν ∧ (toCertificate2 φ ζ y c v o F).HasGoodReductionAwayFrom K (2 * φ δ) ∧
@@ -123,9 +123,9 @@ theorem CertificateRelations.valid (a : CertificateRelations k ζ y Z κ δ c v 
     (dvd_mul_right _ _) h.injective, hSpanning4, kernel,
       ⟨hLattice15.1, List.forall_mem_ofFn_iff.2 hLattice15.2⟩,
     fun l hl => ⟨origin l hl, fun b b' e => congrArg φ ?_⟩, fun a b p _ ι hp =>
-      two.dist_reduction_is_little_o a b p ι (unit p ι hp),
+      two.vanishing5 a b p ι (unit p ι hp),
     fun l a ha t e i i' p _ ι γ hp fr => two.fixed l a ha t e i i' p ι
-      ⟨γ, fun z hz => exists_bad_primes z hz p ι γ hp fr⟩ (unit p ι hp) fr⟩, two, three⟩
+      ⟨γ, fun z hz => hBounded33 z hz p ι γ hp fr⟩ (unit p ι hp) fr⟩, two, three⟩
   rw [thetaValue_of_eq_zero ζ y hl, thetaValue2, thetaValue2, e, smul_smul]
   congr 2
   rw [certificateDenominator, Nat.mul_div_cancel_left _ (by omega), eq_comm, Nat.div_eq_iff_eq_mul_right (by

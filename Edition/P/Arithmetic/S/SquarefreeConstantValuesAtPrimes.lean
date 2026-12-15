@@ -28,15 +28,15 @@ end ConstantInfiniteSquarefreePrimes
 
 open ConstantInfiniteSquarefreePrimes in
 theorem constant_infinite_squarefree_primes : ConstantInfiniteSquarefreePrimes := by
-  intro f _ hdeg hloc
+  intro f _ hfCond hloc
   have hc : Squarefree (f.coeff 0) := by
     refine squarefree_of_no_prime_sq_dvd fun l hl => ?_
     obtain ⟨a, -, ha⟩ := hloc l hl
-    rwa [eval_eq_coeff_zero_of_natDegree_zero hdeg] at ha
-  have hLevelSet : {p : ℕ | p.Prime ∧ Squarefree (f.eval (p : ℤ))} = {p : ℕ | p.Prime} := by
+    rwa [eval_eq_coeff_zero_of_natDegree_zero hfCond] at ha
+  have hSquarefreePrimes : {p : ℕ | p.Prime ∧ Squarefree (f.eval (p : ℤ))} = {p : ℕ | p.Prime} := by
     ext p
-    simp only [Set.mem_ofPred_eq, eval_eq_coeff_zero_of_natDegree_zero hdeg, hc, and_true]
-  rw [hLevelSet]
+    simp only [Set.mem_ofPred_eq, eval_eq_coeff_zero_of_natDegree_zero hfCond, hc, and_true]
+  rw [hSquarefreePrimes]
   exact Nat.infinite_setOfPred_prime
 
 end ArithmeticCore.PolynomialValues2

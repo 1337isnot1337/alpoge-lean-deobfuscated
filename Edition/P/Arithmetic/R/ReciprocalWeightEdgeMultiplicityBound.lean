@@ -31,7 +31,7 @@ theorem root_multiplicity_expand_le {q : ℕ} (hq : 0 < q) {G : ℝ[X]} (hG : G 
     (ha : a ≠ 0) : (expand ℝ q G).rootMultiplicity a ≤ G.rootMultiplicity (a ^ q) := by
   obtain ⟨H, hGH, hH⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd G hG (a ^ q)
   have hNonzero : (X ^ q - C (a ^ q) : ℝ[X]) ≠ 0 := X_pow_sub_C_ne_zero hq _
-  have hPowBound8 : ∀ n : ℕ, ((X ^ q - C (a ^ q)) ^ n).rootMultiplicity a ≤ n := by
+  have hRootMultLe : ∀ n : ℕ, ((X ^ q - C (a ^ q)) ^ n).rootMultiplicity a ≤ n := by
     intro n
     induction n with
     | zero => simp
@@ -39,48 +39,48 @@ theorem root_multiplicity_expand_le {q : ℕ} (hq : 0 < q) {G : ℝ[X]} (hG : G 
       rw [pow_succ, rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ hNonzero) hNonzero)]
       have := pow_sub_const_multiplicity_le_one hq ha
       omega
-  have hExp : expand ℝ q G = (X ^ q - C (a ^ q)) ^ G.rootMultiplicity (a ^ q) * expand ℝ q H := by
+  have hExpandEq3 : expand ℝ q G = (X ^ q - C (a ^ q)) ^ G.rootMultiplicity (a ^ q) * expand ℝ q H := by
     conv_lhs => rw [hGH]
     simp [map_mul, map_pow, map_sub, expand_X, expand_C]
-  have hHNonneg : (expand ℝ q H).rootMultiplicity a = 0 := by
+  have hExpandRootZero : (expand ℝ q H).rootMultiplicity a = 0 := by
     refine rootMultiplicity_eq_zero fun hr => hH ?_
     rw [dvd_iff_isRoot]
     simpa [IsRoot, expand_eval] using hr
-  have hProdBound : (X ^ q - C (a ^ q)) ^ G.rootMultiplicity (a ^ q) * expand ℝ q H ≠ 0 := by
-    rw [← hExp]
+  have hProdNe : (X ^ q - C (a ^ q)) ^ G.rootMultiplicity (a ^ q) * expand ℝ q H ≠ 0 := by
+    rw [← hExpandEq3]
     exact (expand_ne_zero hq).2 hG
-  rw [hExp, rootMultiplicity_mul hProdBound, hHNonneg, add_zero]
-  exact hPowBound8 _
+  rw [hExpandEq3, rootMultiplicity_mul hProdNe, hExpandRootZero, add_zero]
+  exact hRootMultLe _
 
 theorem mul_multiplicity_le_of_mod_eq {p : ℝ[X]} {q : ℕ} (hq : 0 < q) {a : ℝ} (ha : a ≠ 0)
     (h : ∀ n n', p.coeff n ≠ 0 → p.coeff n' ≠ 0 → n ≡ n' [MOD q]) :
     q * p.rootMultiplicity a ≤ p.natDegree := by
   rcases eq_or_ne p 0 with rfl | hp
   · simp
-  obtain ⟨t, ht, hTLt⟩ : ∃ t, p.coeff t ≠ 0 ∧ ∀ d < t, p.coeff d = 0 :=
+  obtain ⟨t, ht, htMin⟩ : ∃ t, p.coeff t ≠ 0 ∧ ∀ d < t, p.coeff d = 0 :=
     ⟨p.natTrailingDegree, trailingCoeff_eq_zero.not.2 hp,
       fun d hd => coeff_eq_zero_of_lt_natTrailingDegree hd⟩
-  obtain ⟨p₁, rfl⟩ := X_pow_dvd_iff.2 hTLt
+  obtain ⟨p₁, rfl⟩ := X_pow_dvd_iff.2 htMin
   have hp₁ : p₁ ≠ 0 := right_ne_zero_of_mul hp
   have hdvd : ∀ n, p₁.coeff n ≠ 0 → q ∣ n := by
     intro n hn
     have h1 : (X ^ t * p₁).coeff (n + t) ≠ 0 := by rwa [coeff_X_pow_mul]
     have h2 : n + t ≡ 0 + t [MOD q] := by simpa using h _ _ h1 ht
     exact Nat.modEq_zero_iff_dvd.1 (Nat.ModEq.add_right_cancel' t h2)
-  have hExp : expand ℝ q (contract q p₁) = p₁ := by
+  have hExpandEq3 : expand ℝ q (contract q p₁) = p₁ := by
     ext n
     rw [coeff_expand hq, coeff_contract hq.ne']
-    split_ifs with hBranchBound
-    · rw [Nat.div_mul_cancel hBranchBound]
+    split_ifs with hDvd53
+    · rw [Nat.div_mul_cancel hDvd53]
     · by_contra hNonzero
-      exact hBranchBound (hdvd n (Ne.symm hNonzero))
+      exact hDvd53 (hdvd n (Ne.symm hNonzero))
   have hG : contract q p₁ ≠ 0 := by
     intro h0
     apply hp₁
-    rw [← hExp, h0, map_zero]
+    rw [← hExpandEq3, h0, map_zero]
   have hm : (X ^ t * p₁).rootMultiplicity a = p₁.rootMultiplicity a := by
     rw [rootMultiplicity_mul hp, rootMultiplicity_eq_zero (by simp [IsRoot, ha]), zero_add]
-  rw [hm, natDegree_mul (pow_ne_zero _ X_ne_zero) hp₁, natDegree_X_pow, ← hExp, natDegree_expand]
+  rw [hm, natDegree_mul (pow_ne_zero _ X_ne_zero) hp₁, natDegree_X_pow, ← hExpandEq3, natDegree_expand]
   calc q * (expand ℝ q (contract q p₁)).rootMultiplicity a
       ≤ q * (contract q p₁).natDegree :=
         Nat.mul_le_mul_left q ((root_multiplicity_expand_le hq hG ha).trans
@@ -103,7 +103,7 @@ theorem reciprocal_edge_exponents_mod_eq {f : BinaryPolynomial2} {q : ℕ} (hq :
     n ≡ n' [MOD q] := by
   obtain ⟨m, hm, rfl⟩ := exists_weight_of_edge_coeff_ne_zero hn
   obtain ⟨m', hm', rfl⟩ := exists_weight_of_edge_coeff_ne_zero hn'
-  have hqPos2 : (q : ℚ) ≠ 0 := by exact_mod_cast hq.ne'
+  have hQNe : (q : ℚ) ≠ 0 := by exact_mod_cast hq.ne'
   have e : ((m 0 + q * m 1 : ℕ) : ℚ) = ((m' 0 + q * m' 1 : ℕ) : ℚ) := by
     unfold wt at hm hm'
     have := congrArg (fun x : ℚ => q * x) (hm.trans hm'.symm)

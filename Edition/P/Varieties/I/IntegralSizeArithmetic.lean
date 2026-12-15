@@ -67,13 +67,13 @@ theorem log_discr_le_of_integral_generators {M : Type} [Field M] [NumberField M]
     Real.log |(discr M : ℝ)| ≤ ((r.factorial + c * r * r) * 2 : ℕ) * Real.log X := by
   classical
   let W : ℕ → Submodule ℚ M := fun m => Submodule.span ℚ {x | IntegralSize (X ^ (c * m)) x}
-  have normExponent : Monotone W := fun a b l => Submodule.span_mono fun x => mono h (Nat.mul_le_mul_left c l)
+  have hMono : Monotone W := fun a b l => Submodule.span_mono fun x => mono h (Nat.mul_le_mul_left c l)
   obtain ⟨m, lm, e⟩ : ∃ m ≤ r, W (m + 1) ≤ W m := by_contra fun n => by
     have : ∀ m ≤ r + 1, m ≤ finrank ℚ (W m) := fun m => m.rec (fun _ => zero_le) fun m ih q => (ih (by omega)).trans_lt
-      (Submodule.finrank_lt_finrank_of_lt (lt_of_le_not_ge (normExponent m.le_succ) fun z => n ⟨m, by omega, z⟩))
+      (Submodule.finrank_lt_finrank_of_lt (lt_of_le_not_ge (hMono m.le_succ) fun z => n ⟨m, by omega, z⟩))
     have := (this _ le_rfl).trans ((Submodule.finrank_le _).trans l)
     omega
-  have htPos2 : ∀ x ∈ Algebra.adjoin ℚ S, ∀ w ∈ W m, w * x ∈ W m := fun x q => by
+  have hMulMem : ∀ x ∈ Algebra.adjoin ℚ S, ∀ w ∈ W m, w * x ∈ W m := fun x q => by
     induction q using Algebra.adjoin_induction with
     | mem x q => exact (Submodule.span_le (p := (W m).comap (LinearMap.mulRight ℚ x))).2 fun w z => e (Submodule.subset_span (mul z (p x q)))
     | algebraMap a => exact fun w z => by rw [mul_comm, ← Algebra.smul_def]; exact (W m).smul_mem a z
@@ -82,7 +82,7 @@ theorem log_discr_le_of_integral_generators {M : Type} [Field M] [NumberField M]
   obtain ⟨T, s, sp, li⟩ := exists_linearIndependent ℚ {x : M | IntegralSize (X ^ (c * r)) x}
   let b₀ := Basis.mk li (by
     rw [Subtype.range_coe, sp]
-    exact fun x _ => normExponent lm (by simpa using htPos2 x (t.ge trivial) _ (normExponent zero_le (Submodule.subset_span (integralSize_natCast2 (n := 1) (by simp))))))
+    exact fun x _ => hMono lm (by simpa using hMulMem x (t.ge trivial) _ (hMono zero_le (Submodule.subset_span (integralSize_natCast2 (n := 1) (by simp))))))
   obtain ⟨b, hb⟩ : ∃ b : Basis (Free.ChooseBasisIndex ℤ (𝓞 M)) ℚ M, ∀ i, IntegralSize (X ^ (c * r)) (b i) :=
     ⟨b₀.reindex (b₀.indexEquiv (integralBasis M)), fun i => by rw [Basis.reindex_apply, Basis.mk_apply]; exact s (Subtype.prop _)⟩
   obtain ⟨z, e1⟩ : ∃ z : ℤ, Algebra.discr ℚ b = (z ^ 2 * discr M : ℤ) := ⟨(of fun i j => (RingOfIntegers.basis M).repr ⟨b j, (hb j).1⟩ i).det, by
@@ -91,10 +91,10 @@ theorem log_discr_le_of_integral_generators {M : Type} [Field M] [NumberField M]
     exact congrArg (det · ^ 2 * _) (Matrix.ext fun i j => integralBasis_repr_apply M ⟨b j, (hb j).1⟩ i)⟩
   have cd := (finrank_eq_card_basis b).symm
   have e2 := congrArg norm (Algebra.discr_eq_det_embeddingsMatrixReindex_pow_two ℚ ℂ b (Fintype.equivOfCardEq (cd.trans (AlgHom.card ℚ M ℂ).symm)))
-  have hOneLeZ2 : (1 : ℝ) ≤ |(z : ℝ)| := by exact_mod_cast Int.one_le_abs fun q => Algebra.discr_not_zero_of_basis ℚ b (by simp [e1, q])
+  have hOneLeAbs : (1 : ℝ) ≤ |(z : ℝ)| := by exact_mod_cast Int.one_le_abs fun q => Algebra.discr_not_zero_of_basis ℚ b (by simp [e1, q])
   rw [e1, map_intCast, Complex.norm_intCast, Int.cast_mul, Int.cast_pow, abs_mul, abs_pow, norm_pow] at e2
   rw [← Real.log_pow, pow_mul]
-  refine Real.log_le_log (abs_pos.2 (Int.cast_ne_zero.2 (discr_ne_zero M))) ((le_mul_of_one_le_left (abs_nonneg _) (one_le_pow₀ hOneLeZ2)).trans (e2.trans_le (pow_le_pow_left₀ (norm_nonneg _)
+  refine Real.log_le_log (abs_pos.2 (Int.cast_ne_zero.2 (discr_ne_zero M))) ((le_mul_of_one_le_left (abs_nonneg _) (one_le_pow₀ hOneLeAbs)).trans (e2.trans_le (pow_le_pow_left₀ (norm_nonneg _)
     ((norm_det_le_pow2 h fun i j => (hb i).2 (AlgHom.toRingHom _)).trans (pow_le_pow_right₀ (by linarith) ?_)) 2)))
   rw [cd]
   exact add_le_add (Nat.factorial_le l) (Nat.mul_le_mul_left _ l)
@@ -149,14 +149,14 @@ theorem pow_bound_le_counting_bound (sh : SizeHeightComparison) {q : ℕ} (n : �
   have s0 : ∀ j, logHeight₁ (t j : ℚ) ≤ ∑ j, logHeight₁ (t j : ℚ) := fun j => Finset.single_le_sum (f := fun j => logHeight₁ (t j : ℚ)) (fun _ _ => zero_le_logHeight₁ _) (Finset.mem_univ j)
   have s1 : 0 ≤ ∑ j, logHeight₁ (t j : ℚ) := Finset.sum_nonneg fun _ _ => zero_le_logHeight₁ _
   generalize ∑ j, logHeight₁ (t j : ℚ) = S at s0 s1 ⊢
-  have scaled_C_zero_add_beta_le_C_zero_aux : 2 ≤ Real.exp (1 + S) := le_trans (by linarith) (Real.add_one_le_exp _)
+  have hTwoLeExp : 2 ≤ Real.exp (1 + S) := le_trans (by linarith) (Real.add_one_le_exp _)
   have ht : ∀ j, |(t j : ℝ)| ≤ Real.exp (1 + S) := fun j => le_trans (by simpa using (sh ℚ (t j)).1.2 (Rat.castHom ℂ)) (Real.exp_le_exp.2 (by linarith [s0 j]))
-  have hη := fun a => integralSize_of_monic_root scaled_C_zero_add_beta_le_C_zero_aux (m.map (MvPolynomial.eval t)) (fun k u => by rw [coeff_map]; exact hc k (by rwa [Finset.mem_range, ← m.natDegree_map (MvPolynomial.eval t)]) _ t scaled_C_zero_add_beta_le_C_zero_aux ht)
+  have hη := fun a => integralSize_of_monic_root hTwoLeExp (m.map (MvPolynomial.eval t)) (fun k u => by rw [coeff_map]; exact hc k (by rwa [Finset.mem_range, ← m.natDegree_map (MvPolynomial.eval t)]) _ t hTwoLeExp ht)
     ((aeval_map_algebraMap ℚ _ _).symm.trans (aeval_eq_zero_of_dvd_aeval_eq_zero v (z a)))
-  have D := log_discr_le_of_integral_generators scaled_C_zero_add_beta_le_C_zero_aux l g (forall_mem_range.2 hη)
+  have D := log_discr_le_of_integral_generators hTwoLeExp l g (forall_mem_range.2 hη)
   have T : ∑ j, logHeight₁ (t j : M) ≤ q * (n.factorial * (1 + S)) := (Finset.sum_le_sum (g := fun _ => n.factorial * (1 + S)) fun j _ => ((sh M (t j)).2.1 (Real.exp (1 + S)) (by linarith) ⟨isIntegral_intCast _, fun ι => by simpa using ht j⟩).trans
     (by rw [Real.log_exp]; exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 l) (by linarith))).trans_eq (by simp)
-  have := he M _ η γ scaled_C_zero_add_beta_le_C_zero_aux l i (fun a => mono scaled_C_zero_add_beta_le_C_zero_aux (Nat.le_add_right _ _) (hη a)) fun a => (h M _ l (z a)).trans ((mul_le_mul_of_nonneg_right (Nat.le_ceil C) (add_nonneg (add_nonneg zero_le_one
+  have := he M _ η γ hTwoLeExp l i (fun a => mono hTwoLeExp (Nat.le_add_right _ _) (hη a)) fun a => (h M _ l (z a)).trans ((mul_le_mul_of_nonneg_right (Nat.le_ceil C) (add_nonneg (add_nonneg zero_le_one
     (by rw [Real.log_abs]; exact Real.log_intCast_nonneg _)) (Finset.sum_nonneg fun _ _ => zero_le_logHeight₁ _))).trans (by
       rw [Real.log_exp] at D ⊢
       generalize (n.factorial.factorial + (c + 1) * n.factorial * n.factorial) * 2 = u at D ⊢
@@ -177,7 +177,7 @@ theorem exists_primitive_presentation (K : Type) [Field K] [CharZero K] (fg : (�
   have : Algebra.IsAlgebraic ℤ ℚ := IsLocalization.isAlgebraic ℚ (nonZeroDivisors ℤ)
   have hz := ((Algebra.IsAlgebraic.isTranscendenceBasis_iff ℤ ℚ).2 tb).isAlgebraic
   have am : ∀ a : MvPolynomial (Fin s.card) ℤ, algebraMap _ K (MvPolynomial.map (algebraMap ℤ ℚ) a) = MvPolynomial.aeval t a := fun a => MvPolynomial.aeval_map_algebraMap ℚ t a
-  have isSet_image : ∀ x : K, ∃ (y : MvPolynomial (Fin s.card) ℚ) (Q : (MvPolynomial (Fin s.card) ℤ)[X]), y ≠ 0 ∧ Q.Monic ∧ aeval (y • x) (Q.map (MvPolynomial.map (algebraMap ℤ ℚ))) = 0 := fun x => by
+  have hAlgebraic : ∀ x : K, ∃ (y : MvPolynomial (Fin s.card) ℚ) (Q : (MvPolynomial (Fin s.card) ℤ)[X]), y ≠ 0 ∧ Q.Monic ∧ aeval (y • x) (Q.map (MvPolynomial.map (algebraMap ℤ ℚ))) = 0 := fun x => by
     obtain ⟨y, hYNe6, Q, m, z⟩ := (hz.isAlgebraic x).exists_integral_multiple
     let e := ((Algebra.IsAlgebraic.isTranscendenceBasis_iff ℤ ℚ).2 tb).1.aevalEquiv
     have ae : ∀ a, algebraMap _ K (MvPolynomial.map (algebraMap ℤ ℚ) (e.symm a)) = algebraMap _ K a := fun a => by
@@ -185,14 +185,14 @@ theorem exists_primitive_presentation (K : Type) [Field K] [CharZero K] (fg : (�
     refine ⟨_, Q.map e.symm.toRingHom, fun q => hYNe6 (Subtype.ext ((ae y).symm.trans ((congrArg _ q).trans (map_zero _)))), m.map _, ?_⟩
     rw [aeval_def, eval₂_map, eval₂_map, Algebra.smul_def, ae, show RingHom.comp _ _ = _ from RingHom.ext ae]
     exact z
-  have : Algebra.IsAlgebraic (MvPolynomial (Fin s.card) ℚ) K := ⟨fun x => let ⟨_, _, a, b, c⟩ := isSet_image x; (IsIntegral.isAlgebraic ⟨_, b.map _, c⟩).of_smul (mem_nonZeroDivisors_of_ne_zero a)⟩
+  have : Algebra.IsAlgebraic (MvPolynomial (Fin s.card) ℚ) K := ⟨fun x => let ⟨_, _, a, b, c⟩ := hAlgebraic x; (IsIntegral.isAlgebraic ⟨_, b.map _, c⟩).of_smul (mem_nonZeroDivisors_of_ne_zero a)⟩
   have := IsScalarTower.of_algHom (MvPolynomial.aeval t : _ →ₐ[ℚ] K)
   have := Algebra.EssFiniteType.of_comp ℚ (MvPolynomial (Fin s.card) ℚ) K
   have := Algebra.IsAlgebraic.extendScalars (A := K) (IsFractionRing.injective (MvPolynomial (Fin s.card) ℚ) (FractionRing (MvPolynomial (Fin s.card) ℚ)))
   have := Algebra.EssFiniteType.of_comp (MvPolynomial (Fin s.card) ℚ) (FractionRing (MvPolynomial (Fin s.card) ℚ)) K
   have : Module.Finite (FractionRing (MvPolynomial (Fin s.card) ℚ)) K := Algebra.finite_of_essFiniteType_of_isAlgebraic
   obtain ⟨x, hx⟩ := Field.exists_primitive_element (FractionRing (MvPolynomial (Fin s.card) ℚ)) K
-  obtain ⟨y, Q, hYNe6, m, z⟩ := isSet_image x
+  obtain ⟨y, Q, hYNe6, m, z⟩ := hAlgebraic x
   replace hx : IntermediateField.adjoin (FractionRing (MvPolynomial (Fin s.card) ℚ)) {y • x} = ⊤ := eq_top_iff.2 (hx.ge.trans (IntermediateField.adjoin_simple_le_iff.2 (by
     have := IntermediateField.smul_mem _ (IntermediateField.mem_adjoin_simple_self (FractionRing (MvPolynomial (Fin s.card) ℚ)) (y • x)) (x := (algebraMap _ _ y)⁻¹)
     rwa [← algebraMap_smul (FractionRing (MvPolynomial (Fin s.card) ℚ)) y x, inv_smul_smul₀ ((map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 hYNe6), algebraMap_smul] at this)))
@@ -201,8 +201,8 @@ theorem exists_primitive_presentation (K : Type) [Field K] [CharZero K] (fg : (�
   have e := minpoly.isIntegrallyClosed_eq_field_fractions' (FractionRing (MvPolynomial (Fin s.card) ℚ)) i
   have d := (Algebra.IsSeparable.isSeparable (FractionRing (MvPolynomial (Fin s.card) ℚ)) θ).aeval_derivative_ne_zero (minpoly.aeval _ θ)
   rw [e, derivative_map, aeval_map_algebraMap] at d
-  obtain ⟨w, expo, h, h0, hEq8⟩ := (Algebra.IsAlgebraic.isAlgebraic (R := MvPolynomial (Fin s.card) ℚ) _).exists_nonzero_eq_adjoin_mul (mem_nonZeroDivisors_of_ne_zero d)
-  obtain ⟨W, rfl⟩ := Algebra.adjoin_le (S := (aeval θ).range) (singleton_subset_iff.2 ⟨_, rfl⟩) expo
+  obtain ⟨w, hwMem, h, h0, hAdjoinEq⟩ := (Algebra.IsAlgebraic.isAlgebraic (R := MvPolynomial (Fin s.card) ℚ) _).exists_nonzero_eq_adjoin_mul (mem_nonZeroDivisors_of_ne_zero d)
+  obtain ⟨W, rfl⟩ := Algebra.adjoin_le (S := (aeval θ).range) (singleton_subset_iff.2 ⟨_, rfl⟩) hwMem
   have ja := fun a => (IsScalarTower.algebraMap_apply (MvPolynomial (Fin s.card) ℚ) (FractionRing (MvPolynomial (Fin s.card) ℚ)) K a).symm
   have ex : ∀ σ, ∃ c : Fin (minpoly (MvPolynomial (Fin s.card) ℚ) θ).natDegree → FractionRing (MvPolynomial (Fin s.card) ℚ), σ = ∑ k, algebraMap _ K (c k) * θ ^ k.1 := fun σ => by
     have := (i.tower_top (A := FractionRing (MvPolynomial (Fin s.card) ℚ))).mem_span_pow (y := σ) (((Algebra.adjoin_singleton_eq_range_aeval _ θ).le
@@ -210,7 +210,7 @@ theorem exists_primitive_presentation (K : Type) [Field K] [CharZero K] (fg : (�
     rw [e, (minpoly.monic i).natDegree_map] at this
     exact ((Submodule.mem_span_range_iff_exists_fun _).1 this).imp fun c q => by simp only [← q, Algebra.smul_def]
   refine ⟨_, t, θ, _, W, Q, h, _, tb, eq_top_iff.2 fun σ _ => ?_, minpoly.monic i, minpoly.irreducible i, minpoly.aeval _ θ, m, minpoly.isIntegrallyClosed_dvd i z, h0,
-    minpoly.isIntegrallyClosed_dvd i (by rw [map_sub, map_mul, aeval_C]; exact sub_eq_zero.2 hEq8), ja, ex⟩
+    minpoly.isIntegrallyClosed_dvd i (by rw [map_sub, map_mul, aeval_C]; exact sub_eq_zero.2 hAdjoinEq), ja, ex⟩
   obtain ⟨c, rfl⟩ := ex σ
   refine sum_mem fun k _ => mul_mem (IntermediateField.adjoin.mono ℚ _ _ (subset_insert _ _) ?_) (pow_mem (IntermediateField.subset_adjoin ℚ _ (mem_insert _ _)) _)
   obtain ⟨a, b, -, q⟩ := IsFractionRing.div_surjective (A := MvPolynomial (Fin s.card) ℚ) (c k)
@@ -236,10 +236,10 @@ theorem val {q n : ℕ} {t : Fin q → K} {t₀ : Fin q → ℚ} (ht : ∀ i, t 
   have n0 : φ (ψ b) ≠ 0 := by rw [h2]; exact Rat.cast_ne_zero.2 hEvalNe42
   have n1 : (ψ b : K) ≠ 0 := fun z => n0 (by rw [show ψ b = 0 from Subtype.ext z, map_zero])
   have i : (ψ b : K)⁻¹ ∈ A := (p _).resolve_right fun z => n0 (by rw [← e, ← z.2, inv_inv])
-  have lift2 : φ ⟨_, i⟩ = (φ (ψ b))⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← map_mul, ← map_one φ]; exact congrArg φ (Subtype.ext (inv_mul_cancel₀ n1)))
+  have hInvEq : φ ⟨_, i⟩ = (φ (ψ b))⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← map_mul, ← map_one φ]; exact congrArg φ (Subtype.ext (inv_mul_cancel₀ n1)))
   have w : σ = (∑ k, ψ (a k) * ⟨_, i⟩ * ⟨θ, m⟩ ^ k.1 : A) := by
     rw [s, AddSubmonoidClass.coe_finsetSum]
     exact Finset.sum_congr rfl fun k _ => congrArg (· * _) ((eq_mul_inv_iff_mul_eq₀ n1).2 (by rw [h1, h1, h]))
   rw [w, e, e ⟨θ, m⟩]
-  exact ⟨Subtype.prop _, by simp only [map_sum, map_mul, map_pow, lift2, h2, Rat.cast_div, div_eq_mul_inv, Rat.cast_mul, Rat.cast_inv]⟩
+  exact ⟨Subtype.prop _, by simp only [map_sum, map_mul, map_pow, hInvEq, h2, Rat.cast_div, div_eq_mul_inv, Rat.cast_mul, Rat.cast_inv]⟩
 end ProjectiveVarieties2.D.IntegralSizeCalculus

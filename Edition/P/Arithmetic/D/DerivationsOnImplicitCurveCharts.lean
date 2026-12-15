@@ -34,7 +34,7 @@ theorem exists_derivation_val_decomposition (c : GaussianRayAgreement K L m) (d 
 
 omit [IsAlgClosed K] [CharZero K] [hasGraphSizeBound K L] in
 theorem deriv_div_deriv_mem_chart_ring (c : GaussianRayAgreement K L m) (d : Derivation K L L) (hφ : d c.φ ≠ 0) (hG : c.val c.G = 0)
-    (hGNonneg : c.val (derivative c.G) ≠ 0) (hGZero2 : (c.val (derivative c.G))⁻¹ ∈ c.ring ⊤) :
+    (hDerivNe21 : c.val (derivative c.G) ≠ 0) (hInvMem49 : (c.val (derivative c.G))⁻¹ ∈ c.ring ⊤) :
     ∀ y ∈ c.ring ⊤, d y / d c.φ ∈ c.ring ⊤ := by
   have hz : d c.z / d c.φ ∈ c.ring ⊤ := by
     obtain ⟨α, hα, e⟩ := exists_derivation_val_decomposition c d c.G
@@ -43,7 +43,7 @@ theorem deriv_div_deriv_mem_chart_ring (c : GaussianRayAgreement K L m) (d : Der
       field_simp
       linear_combination -e
     rw [this]
-    exact neg_mem (mul_mem hα hGZero2)
+    exact neg_mem (mul_mem hα hInvMem49)
   have hWitness : d (c.val c.h) / d c.φ ∈ c.ring ⊤ := by
     obtain ⟨α, hα, e⟩ := exists_derivation_val_decomposition c d c.h
     rw [e, add_div, mul_div_cancel_right₀ _ hφ, mul_div_assoc]
@@ -70,22 +70,22 @@ theorem deriv_div_deriv_mem_chart_ring (c : GaussianRayAgreement K L m) (d : Der
 theorem exists_integral_with_order_one (h : HypImportedCharts) {f : L} (hf : Transcendental K f) (P : Place2 K L) (hP : P.1 f ≤ 1) :
     ∃ w ∈ hScaleBound10 (⊤ : Subring K) f, P.ord2 w = 1 := by
   classical
-  have hAtZero3 : f ≠ 0 := fun e => hf (e ▸ isAlgebraic_zero)
+  have hfNe : f ≠ 0 := fun e => hf (e ▸ isAlgebraic_zero)
   obtain ⟨R, hR⟩ := exists_place_valuation_sub_constant_lt_one (k := K) (t := f⁻¹) (fun e => hf (IsAlgebraic.inv_iff.1 e)) 0
-  rw [map_zero, sub_zero, map_inv₀, inv_lt_one₀ (zero_lt_iff.2 ((_root_.map_ne_zero _).2 hAtZero3))] at hR
-  have hNonzero : ∀ Q : Place2 K L, Q.1 f ≤ 1 → Q ≠ R := fun Q hQ e => hR.not_ge (e ▸ hQ)
+  rw [map_zero, sub_zero, map_inv₀, inv_lt_one₀ (zero_lt_iff.2 ((_root_.map_ne_zero _).2 hfNe))] at hR
+  have hNeR : ∀ Q : Place2 K L, Q.1 f ≤ 1 → Q ≠ R := fun Q hQ e => hR.not_ge (e ▸ hQ)
   let D : ℤ → Divisor3 K L := fun n => Finsupp.single R (2 * (genus2 K L : ℤ) + 2) + Finsupp.single P (-n)
-  have hdeg : ∀ n, (D n).degree = 2 * (genus2 K L : ℤ) + 2 - n := fun n => by
+  have hDegD : ∀ n, (D n).degree = 2 * (genus2 K L : ℤ) + 2 - n := fun n => by
     simp only [D, map_add, Finsupp.degree_single]
     ring
-  have hP' : ∀ n, D n P = -n := fun n => by simp [D, (hNonzero P hP).symm]
+  have hP' : ∀ n, D n P = -n := fun n => by simp [D, (hNeR P hP).symm]
   have hQ' : ∀ n Q, Q ≠ P → D n Q = D 1 Q := fun n Q hQ => by simp [D, Finsupp.single_apply, hQ.symm]
-  have hQNonneg : ∀ Q, Q ≠ R → D 1 Q ≤ 0 := fun Q hQ => by
+  have hDNonpos : ∀ Q, Q ≠ R → D 1 Q ≤ 0 := fun Q hQ => by
     simp only [D, Finsupp.add_apply, Finsupp.single_apply, ite_eq_right hQ.symm]
     split_ifs <;> simp
-  have h1 := (h.hCombination4 K L).1 (D 1) (by rw [hdeg]; omega)
-  have h2 := (h.hCombination4 K L).1 (D 2) (by rw [hdeg]; omega)
-  rw [hdeg] at h1 h2
+  have h1 := (h.hCombination4 K L).1 (D 1) (by rw [hDegD]; omega)
+  have h2 := (h.hCombination4 K L).1 (D 2) (by rw [hDegD]; omega)
+  rw [hDegD] at h1 h2
   have hle : combinedStageValue (D 2) ≤ combinedStageValue (D 1) := divisor_space_mono fun Q => by
     by_cases e : Q = P
     · rw [e, hP', hP']; norm_num
@@ -94,11 +94,11 @@ theorem exists_integral_with_order_one (h : HypImportedCharts) {f : L} (hf : Tra
     have : divisorSpaceDimension (D 2) = divisorSpaceDimension (D 1) := by rw [divisorSpaceDimension, divisorSpaceDimension, e]
     omega
   obtain ⟨w, hw, hw'⟩ := SetLike.exists_of_lt hlt
-  have w0 : w ≠ 0 := fun e => hw' (e ▸ zero_mem _)
-  rw [mem_riemann_roch_iff_neg_le_order w0] at hw hw'
+  have hwNe : w ≠ 0 := fun e => hw' (e ▸ zero_mem _)
+  rw [mem_riemann_roch_iff_neg_le_order hwNe] at hw hw'
   refine ⟨w, ((h.closure K L ⊤ (fun _ => trivial) f hf).2.2.2.1 w).2 fun Q hQ => ?_, ?_⟩
   · have := hw Q
-    have := hQNonneg Q (hNonzero Q hQ)
+    have := hDNonpos Q (hNeR Q hQ)
     exact (Q.order_nonneg_iff_valuation_le_one2 w).1 (by omega)
   · have a := hw P
     rw [hP'] at a

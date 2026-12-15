@@ -58,14 +58,14 @@ theorem theta_product_is_section (hθ : IsLatticeTheta Λ η θ) {n N : ℕ} (hn
   obtain ⟨s, hs⟩ := hθ.period ω hω
   have e : ∀ j, θ (z + ω - a j) = (s : ℤ) * Complex.exp (η ω * (z - a j + ω / 2)) * θ (z - a j) := fun j => by
     rw [show z + ω - a j = z - a j + ω by ring, hs]
-  have hSqrtLe4 : ((s : ℤ) : ℂ) ^ n = 1 := by
+  have hSPowEqOne : ((s : ℤ) : ℂ) ^ n = 1 := by
     rw [hn, pow_mul, ← Int.cast_pow, sq, ← Units.val_mul, Int.units_mul_self]; simp
   have hsum : ∑ j, η ω * (z - a j + ω / 2) = N * η ω * (2 * z + ω) := by
     rw [Finset.sum_congr rfl fun j _ => (by ring : η ω * (z - a j + ω / 2) = η ω * (z + ω / 2) - η ω * a j),
       Finset.sum_sub_distrib, Finset.sum_const, ← Finset.mul_sum, ha, Finset.card_univ, Fintype.card_fin, hn]
     ring
   simp only [thetaProduct, e, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-    ← Complex.exp_sum, hSqrtLe4, one_mul, hsum]
+    ← Complex.exp_sum, hSPowEqOne, one_mul, hsum]
 
 theorem const_one_is_section : IsThetaSection Λ η 0 fun _ => 1 := ⟨differentiable_const _, fun _ _ _ => by simp⟩
 
@@ -97,36 +97,31 @@ theorem jets_coeff_single (x : Fin 2 → ℂ) (f : (Fin 2 → ℂ) → ℂ) (j :
   change taylorSeries3 x f (single j 1) = _
   fin_cases j <;> simp [taylorSeries3]
 
-theorem taylor_series_mul3 (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws) (x : Fin 2 → ℂ) {f g : (Fin 2 →
-    ℂ) → ℂ} (hf : f ∈ entireFunctions) (hg : g ∈ entireFunctions) :
+theorem taylor_series_mul3 (hJetLaws : EntireJetLaws) (x : Fin 2 → ℂ) {f g : (Fin 2 → ℂ) → ℂ} (hf : f ∈ entireFunctions) (hg : g ∈ entireFunctions) :
     taylorSeries3 x (f * g) = taylorSeries3 x f * taylorSeries3 x g := by
-  obtain ⟨ι, -, h⟩ := (jacobian_eq_prod_mul_log_jacobian x).1
+  obtain ⟨ι, -, h⟩ := (hJetLaws x).1
   simpa [h] using map_mul ι ⟨f, hf⟩ ⟨g, hg⟩
 
-theorem taylor_series_add3 (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws) (x : Fin 2 → ℂ) {f g : (Fin 2 →
-    ℂ) → ℂ} (hf : f ∈ entireFunctions) (hg : g ∈ entireFunctions) :
+theorem taylor_series_add3 (hJetLaws : EntireJetLaws) (x : Fin 2 → ℂ) {f g : (Fin 2 → ℂ) → ℂ} (hf : f ∈ entireFunctions) (hg : g ∈ entireFunctions) :
     taylorSeries3 x (f + g) = taylorSeries3 x f + taylorSeries3 x g := by
-  obtain ⟨ι, -, h⟩ := (jacobian_eq_prod_mul_log_jacobian x).1
+  obtain ⟨ι, -, h⟩ := (hJetLaws x).1
   simpa [h] using map_add ι ⟨f, hf⟩ ⟨g, hg⟩
 
-theorem taylor_series_smul2 (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws) (x : Fin 2 → ℂ) (c : ℂ) {f : (Fin 2 →
-    ℂ) → ℂ} (hf : f ∈ entireFunctions) :
+theorem taylor_series_smul2 (hJetLaws : EntireJetLaws) (x : Fin 2 → ℂ) (c : ℂ) {f : (Fin 2 → ℂ) → ℂ} (hf : f ∈ entireFunctions) :
     taylorSeries3 x (c • f) = c • taylorSeries3 x f := by
-  obtain ⟨ι, -, h⟩ := (jacobian_eq_prod_mul_log_jacobian x).1
+  obtain ⟨ι, -, h⟩ := (hJetLaws x).1
   simpa [h] using map_smul ι c ⟨f, hf⟩
 
-theorem taylor_series_zero (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws) (x : Fin 2 → ℂ) : taylorSeries3 x 0 = 0 := by
-  obtain ⟨ι, -, h⟩ := (jacobian_eq_prod_mul_log_jacobian x).1
+theorem taylor_series_zero (hJetLaws : EntireJetLaws) (x : Fin 2 → ℂ) : taylorSeries3 x 0 = 0 := by
+  obtain ⟨ι, -, h⟩ := (hJetLaws x).1
   simpa [h] using map_zero ι
 
-theorem jets_pow (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws) (x : Fin 2 → ℂ) {f : (Fin 2 → ℂ) →
-    ℂ} (hf : f ∈ entireFunctions) (n : ℕ) :
+theorem jets_pow (hJetLaws : EntireJetLaws) (x : Fin 2 → ℂ) {f : (Fin 2 → ℂ) → ℂ} (hf : f ∈ entireFunctions) (n : ℕ) :
     taylorSeries3 x (f ^ n) = taylorSeries3 x f ^ n := by
-  obtain ⟨ι, -, h⟩ := (jacobian_eq_prod_mul_log_jacobian x).1
+  obtain ⟨ι, -, h⟩ := (hJetLaws x).1
   simpa [h] using map_pow ι ⟨f, hf⟩ n
 
-theorem sub_smul_X_mem_sq_of_jets (ol : PowerSeriesOrderCriteria) {F : BivariatePowerSeries ℂ} {i : Fin 2} {d :
-    ℂ} (h₀ : constantCoeff F = 0)
+theorem sub_smul_X_mem_sq_of_jets (ol : PowerSeriesOrderCriteria) {F : BivariatePowerSeries ℂ} {i : Fin 2} {d : ℂ} (h₀ : constantCoeff F = 0)
     (h₁ : ∀ j, coeff (single j 1) F = if i = j then d else 0) : F - d • X i ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2 := by
   classical
   rw [mem_max_ideal_pow_iff_order ol]
@@ -143,9 +138,7 @@ theorem sub_smul_X_mem_sq_of_jets (ol : PowerSeriesOrderCriteria) {F : Bivariate
     rw [h₁]
     fin_cases i <;> simp [Finsupp.single_left_inj one_ne_zero]
 
-theorem mul_sub_smul_X_mem_sq {F U : BivariatePowerSeries ℂ} {i : Fin 2} {d : ℂ} (h : F - d • X i ∈
-    maximalIdeal (BivariatePowerSeries ℂ) ^ 2) : F * U - (d * constantCoeff U) • X i ∈ maximalIdeal
-    (BivariatePowerSeries ℂ) ^ 2 := by
+theorem mul_sub_smul_X_mem_sq {F U : BivariatePowerSeries ℂ} {i : Fin 2} {d : ℂ} (h : F - d • X i ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2) : F * U - (d * constantCoeff U) • X i ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2 := by
   have hU : U - C (constantCoeff U) ∈ maximalIdeal (BivariatePowerSeries ℂ) := mem_maximal_ideal_iff_const_zero.2 (by simp)
   have hX : d • (X i : BivariatePowerSeries ℂ) ∈ maximalIdeal (BivariatePowerSeries ℂ) :=
     Submodule.smul_of_tower_mem _ _ (mem_maximal_ideal_iff_const_zero.2 (constantCoeff_X i))
@@ -166,25 +159,24 @@ theorem deriv_theta_product_ne_zero {Λ : PeriodPair} {η : ℂ →ₗ[ℝ] ℂ}
   exact mul_ne_zero (hθ.simple 0 (zero_mem _)) ((theta_product_ne_zero_iff hθ _ _).2 h)
 
 
-def jetSectionSpan {Γ : Type} (Λ : PeriodPair) (η : ℂ →ₗ[ℝ] ℂ) (x : Γ → Fin 2 → ℂ) (W : Γ →
-    BivariatePowerSeries ℂ) (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws)
+def jetSectionSpan {Γ : Type} (Λ : PeriodPair) (η : ℂ →ₗ[ℝ] ℂ) (x : Γ → Fin 2 → ℂ) (W : Γ → BivariatePowerSeries ℂ) (hJetLaws : EntireJetLaws)
     (he : ∀ n, ∀ h ∈ thetaProductSpace Λ η n, h ∈ entireFunctions) (n : ℕ) : Submodule ℂ (Γ → BivariatePowerSeries ℂ) where
   carrier := {v | ∃ h ∈ thetaProductSpace Λ η n, v = fun γ => taylorSeries3 (x γ) h * W γ ^ n}
   add_mem' := by
     rintro _ _ ⟨h₁, m₁, rfl⟩ ⟨h₂, m₂, rfl⟩
     exact ⟨h₁ + h₂, add_mem m₁ m₂, funext fun γ => by
-      simp only [Pi.add_apply]; rw [taylor_series_add3 jacobian_eq_prod_mul_log_jacobian _ (he n _ m₁) (he n _ m₂)]; ring⟩
-  zero_mem' := ⟨0, zero_mem _, funext fun γ => by simp [taylor_series_zero jacobian_eq_prod_mul_log_jacobian]⟩
+      simp only [Pi.add_apply]; rw [taylor_series_add3 hJetLaws _ (he n _ m₁) (he n _ m₂)]; ring⟩
+  zero_mem' := ⟨0, zero_mem _, funext fun γ => by simp [taylor_series_zero hJetLaws]⟩
   smul_mem' := by
     rintro c _ ⟨h, m, rfl⟩
     exact ⟨c • h, Submodule.smul_mem _ c m, funext fun γ => by
-      simp only [Pi.smul_apply]; rw [taylor_series_smul2 jacobian_eq_prod_mul_log_jacobian _ c (he n _ m), smul_mul_assoc]⟩
+      simp only [Pi.smul_apply]; rw [taylor_series_smul2 hJetLaws _ c (he n _ m), smul_mul_assoc]⟩
 
 end ThetaInterpolationOfOrderAndTaylorProperties
 
 open ThetaInterpolationOfOrderAndTaylorProperties GradedJetApproximation MvPowerSeries IsLocalRing Finsupp in
 theorem jet_separation_holds : ThetaInterpolationOfOrderAndTaylorProperties := by
-  intro ol jacobian_eq_prod_mul_log_jacobian sl Λ η θ hθ Γ _ x hx
+  intro ol hJetLaws sl Λ η θ hθ Γ _ x hx
   classical
   have he : ∀ n, ∀ h ∈ thetaProductSpace Λ η n, h ∈ entireFunctions := fun n h hh => ((sl Λ η θ hθ n).1 h hh).1
   have hmul : ∀ a b, ∀ f ∈ thetaProductSpace Λ η a, ∀ g ∈ thetaProductSpace Λ η b, f * g ∈ thetaProductSpace Λ η (a + b) :=
@@ -200,7 +192,7 @@ theorem jet_separation_holds : ThetaInterpolationOfOrderAndTaylorProperties := b
   set χ := thetaProduct θ ![b₀, -b₀, b₀, -b₀]
   have hφ : IsThetaSection Λ η 1 φ := theta_product_is_section hθ rfl _ (by simp)
   have hχ : IsThetaSection Λ η 2 χ := theta_product_is_section hθ rfl _ (by simp [Fin.sum_univ_four])
-  have hPhiNonneg : ∀ γ i, φ (x γ i) ≠ 0 := fun γ i => (theta_product_ne_zero_iff hθ _ _).2 fun j => by
+  have hPhiNeZero : ∀ γ i, φ (x γ i) ≠ 0 := fun γ i => (theta_product_ne_zero_iff hθ _ _).2 fun j => by
     fin_cases j
     · exact hpos γ i
     · exact hneg γ i
@@ -212,40 +204,40 @@ theorem jet_separation_holds : ThetaInterpolationOfOrderAndTaylorProperties := b
     · exact hneg γ i
   set w : (Fin 2 → ℂ) → ℂ := fun z => φ (z 0) * φ (z 1)
   have hw : w ∈ thetaProductSpace Λ η 1 := Submodule.subset_span ⟨φ, φ, hφ, hφ, rfl⟩
-  have hw0 : ∀ γ, w (x γ) ≠ 0 := fun γ => mul_ne_zero (hPhiNonneg γ 0) (hPhiNonneg γ 1)
-  have hPowNonneg11 : ∀ n, w ^ n ∈ thetaProductSpace Λ η n := fun n => by
+  have hw0 : ∀ γ, w (x γ) ≠ 0 := fun γ => mul_ne_zero (hPhiNeZero γ 0) (hPhiNeZero γ 1)
+  have hPowMem : ∀ n, w ^ n ∈ thetaProductSpace Λ η n := fun n => by
     induction n with
     | zero => exact pow_zero w ▸ Submodule.subset_span ⟨_, _, const_one_is_section, const_one_is_section, (mul_one 1).symm⟩
     | succ n ih => rw [pow_succ]; exact hmul n 1 _ ih _ hw
   set W : Γ → BivariatePowerSeries ℂ := fun γ => (taylorSeries3 (x γ) w)⁻¹
   have hW : ∀ γ, taylorSeries3 (x γ) w * W γ = 1 := fun γ =>
     MvPowerSeries.mul_inv_cancel _ (by rw [constant_coeff_taylor_series]; exact hw0 γ)
-  have hWNeZero : ∀ γ, constantCoeff (W γ) ≠ 0 := fun γ h0 => by
+  have hConstCoeffNeZero : ∀ γ, constantCoeff (W γ) ≠ 0 := fun γ h0 => by
     have := congrArg constantCoeff (hW γ)
     rw [map_mul, h0, mul_zero, map_one] at this
     exact zero_ne_one this
-  refine ⟨fun N => ⟨w ^ N, hPowNonneg11 N, fun γ => by rw [Pi.pow_apply]; exact pow_ne_zero _ (hw0 γ)⟩, fun M => ?_⟩
-  set V := jetSectionSpan Λ η x W jacobian_eq_prod_mul_log_jacobian he
-  have one : ∀ n, (1 : Γ → BivariatePowerSeries ℂ) ∈ V n := fun n => ⟨w ^ n, hPowNonneg11 n, funext fun γ => by
-    rw [Pi.one_apply, jets_pow jacobian_eq_prod_mul_log_jacobian _ (he 1 w hw), ← mul_pow, hW, one_pow]⟩
+  refine ⟨fun N => ⟨w ^ N, hPowMem N, fun γ => by rw [Pi.pow_apply]; exact pow_ne_zero _ (hw0 γ)⟩, fun M => ?_⟩
+  set V := jetSectionSpan Λ η x W hJetLaws he
+  have one : ∀ n, (1 : Γ → BivariatePowerSeries ℂ) ∈ V n := fun n => ⟨w ^ n, hPowMem n, funext fun γ => by
+    rw [Pi.one_apply, jets_pow hJetLaws _ (he 1 w hw), ← mul_pow, hW, one_pow]⟩
   have mul : ∀ {a b : ℕ} {u v : Γ → BivariatePowerSeries ℂ}, u ∈ V a → v ∈ V b → u * v ∈ V (a + b) := by
     rintro a b _ _ ⟨h₁, m₁, rfl⟩ ⟨h₂, m₂, rfl⟩
     exact ⟨h₁ * h₂, hmul a b _ m₁ _ m₂, funext fun γ => by
-      simp only [Pi.mul_apply]; rw [taylor_series_mul3 jacobian_eq_prod_mul_log_jacobian _ (he a _ m₁) (he b _ m₂), pow_add]; ring⟩
+      simp only [Pi.mul_apply]; rw [taylor_series_mul3 hJetLaws _ (he a _ m₁) (he b _ m₂), pow_add]; ring⟩
   have hψ : ∀ c (D : Finset ℂ), ∃ ψ : ℂ → ℂ, IsThetaSection Λ η 2 ψ ∧ ψ c = 0 ∧ deriv ψ c ≠ 0 ∧
       ∀ d ∈ D, d - c ∉ Λ.lattice → ψ d ≠ 0 := fun c D => by
-    obtain ⟨b, b', hbSq⟩ := exists_three_shifts_avoiding_lattice Λ c (insert c D)
+    obtain ⟨b, b', hbSpec⟩ := exists_three_shifts_avoiding_lattice Λ c (insert c D)
     refine ⟨thetaProduct θ ![c, b, b', -(c + b + b')], theta_product_is_section hθ rfl _ (by simp [Fin.sum_univ_four]),
       ?_, ?_, fun d hd hdc => (theta_product_ne_zero_iff hθ _ _).2 fun j => ?_⟩
     · by_contra hNonzero
       exact (theta_product_ne_zero_iff hθ _ _).1 hNonzero 0 (by simp)
-    · have hc := hbSq c (Finset.mem_insert_self c D)
+    · have hc := hbSpec c (Finset.mem_insert_self c D)
       simpa using deriv_theta_product_ne_zero hθ ![c, b, b', -(c + b + b')] fun j => by
         fin_cases j
         · simpa using hc.1
         · simpa using hc.2.1
         · simpa using hc.2.2
-    · have hd' := hbSq d (Finset.mem_insert_of_mem hd)
+    · have hd' := hbSpec d (Finset.mem_insert_of_mem hd)
       fin_cases j
       · simpa using hdc
       · simpa using hd'.1
@@ -257,30 +249,30 @@ theorem jet_separation_holds : ThetaInterpolationOfOrderAndTaylorProperties := b
       by_contra hcon
       push Not at hcon
       exact hNonzero (hx γ γ' hcon).symm
-    obtain ⟨ψ, hψs, hPsiDiff, -, hPsiSmooth4⟩ := hψ (x γ' i) {x γ i}
+    obtain ⟨ψ, hψs, hPsiSpec20, -, hPsiSpec⟩ := hψ (x γ' i) {x γ i}
     refine ⟨2, _, ⟨_, section_product_mem_regular hψs hχ i, rfl⟩, ?_, ?_⟩
-    · simp [constant_coeff_taylor_series, hPsiDiff]
+    · simp [constant_coeff_taylor_series, hPsiSpec20]
     · simp only [map_mul, map_pow, constant_coeff_taylor_series]
-      exact mul_ne_zero (mul_ne_zero (hPsiSmooth4 _ (Finset.mem_singleton_self _) hi) (hChiNeZero γ i.rev)) (pow_ne_zero 2 (hWNeZero γ))
+      exact mul_ne_zero (mul_ne_zero (hPsiSpec _ (Finset.mem_singleton_self _) hi) (hChiNeZero γ i.rev)) (pow_ne_zero 2 (hConstCoeffNeZero γ))
   have gen : ∀ γ i, ∃ n, ∃ v ∈ V n, ∃ d : ℂ, d ≠ 0 ∧ v γ ∈ maximalIdeal (BivariatePowerSeries ℂ) ∧
       v γ - d • X i ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2 := by
     intro γ i
-    obtain ⟨ψ, hψs, hPsiDiff, hψ', -⟩ := hψ (x γ i) ∅
+    obtain ⟨ψ, hψs, hPsiSpec20, hψ', -⟩ := hψ (x γ i) ∅
     set F := taylorSeries3 (x γ) fun z => ψ (z i)
     set G := taylorSeries3 (x γ) fun z => χ (z i.rev)
-    have hInitial : taylorSeries3 (x γ) (fun z => ψ (z i) * χ (z i.rev)) = F * G :=
-      taylor_series_mul3 jacobian_eq_prod_mul_log_jacobian _ (coord_comp_mem_entire hψs.1 i) (coord_comp_mem_entire hχ.1 i.rev)
-    have hF0 : constantCoeff F = 0 := by rw [constant_coeff_taylor_series]; exact hPsiDiff
-    have hFId : F - deriv ψ (x γ i) • X i ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2 :=
+    have hProdEq : taylorSeries3 (x γ) (fun z => ψ (z i) * χ (z i.rev)) = F * G :=
+      taylor_series_mul3 hJetLaws _ (coord_comp_mem_entire hψs.1 i) (coord_comp_mem_entire hχ.1 i.rev)
+    have hF0 : constantCoeff F = 0 := by rw [constant_coeff_taylor_series]; exact hPsiSpec20
+    have hDerivApprox : F - deriv ψ (x γ i) • X i ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2 :=
       sub_smul_X_mem_sq_of_jets ol hF0 fun j => by rw [jets_coeff_single, partial_deriv_coord_comp hψs.1]
     refine ⟨2, _, ⟨_, section_product_mem_regular hψs hχ i, rfl⟩, deriv ψ (x γ i) * constantCoeff (G * W γ ^ 2),
       mul_ne_zero hψ' ?_, ?_, ?_⟩
     · simp only [G, map_mul, map_pow, constant_coeff_taylor_series]
-      exact mul_ne_zero (hChiNeZero γ i.rev) (pow_ne_zero 2 (hWNeZero γ))
-    · rw [hInitial, mul_assoc]
+      exact mul_ne_zero (hChiNeZero γ i.rev) (pow_ne_zero 2 (hConstCoeffNeZero γ))
+    · rw [hProdEq, mul_assoc]
       exact Ideal.mul_mem_right _ _ (mem_maximal_ideal_iff_const_zero.2 hF0)
-    · rw [hInitial, mul_assoc]
-      exact mul_sub_smul_X_mem_sq hFId
+    · rw [hProdEq, mul_assoc]
+      exact mul_sub_smul_X_mem_sq hDerivApprox
   obtain ⟨L, hL⟩ := exists_jet_interpolation_of_sep_and_gen V one mul ol sep gen M
   refine ⟨L, fun y => ?_⟩
   obtain ⟨_, ⟨h, hh, rfl⟩, hWitness⟩ := hL fun γ => y γ * W γ ^ L

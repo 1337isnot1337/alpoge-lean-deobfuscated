@@ -38,7 +38,7 @@ theorem nonempty_lift_int (P : G.base.RationalPoint2 (algebraMap K R)) :
     ∃ s : Set R, Ideal.span s = ⊤ ∧ ∀ f ∈ s, ∃ Q : CoordinateFamily G (Localization.Away f),
       Q ≫ G.proj.hom.hom = specOverMap4 (IsScalarTower.toAlgHom K R (Localization.Away f)) ≫ P := by
   classical
-  choose U sec hxU hSection using G.exists_local_section
+  choose U sec hxU hSection using G.hLocal62
   choose I hI using fun x => exists_ideal_preimage_top_iff P.left (U x)
   refine ⟨⋃ x, (I x : Set R), ?_, fun f hf => ?_⟩
   · by_contra hNonzero
@@ -95,11 +95,11 @@ def toGroupFunctor : TorusExtension (projectiveGroupFunctorOfCharts c ρ hWitnes
   proj_map f P := by
     change (specOverMap4 f ≫ Additive.toMul P) ≫ G.proj.hom.hom = specOverMap4 f ≫ Additive.toMul P ≫ G.proj.hom.hom
     rw [Category.assoc]
-  torusElement := (G.torusElement _).toAdditive
+  embed16 := (G.embed16 _).toAdditive
   torusElementMap {R S} _ _ _ _ f u := by
-    change specOverMap4 f ≫ G.torusElement _ u = G.torusElement _ fun j => Units.map (f : R →* S) (u j)
+    change specOverMap4 f ≫ G.embed16 _ u = G.embed16 _ fun j => Units.map (f : R →* S) (u j)
     have h := G.baseChange6 (algebraMap K R) (f : R →+* S) u
-    have key : ∀ i : K →+* S, i = algebraMap K S → ∀ v, (G.torusElement i v).left = (G.torusElement (algebraMap K S) v).left := by
+    have key : ∀ i : K →+* S, i = algebraMap K S → ∀ v, (G.embed16 i v).left = (G.embed16 (algebraMap K S) v).left := by
       rintro _ rfl _
       rfl
     rw [key _ (AlgHom.comp_algebraMap f)] at h
@@ -117,8 +117,8 @@ end ExtensionModelFromAbelianCharts
 
 open ExtensionModelFromAbelianCharts in
 theorem extension_model_of_abelian_charts : ExtensionModelFromAbelianCharts := by
-  intro abelian_charts_exist K _ G
-  obtain ⟨m, ⟨c⟩⟩ := abelian_charts_exist K G.base
+  intro hExists K _ G
+  obtain ⟨m, ⟨c⟩⟩ := hExists K G.base
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (AbelianSetting2.AbelianHeightBoundTransfer.ne_zero_of_ne_zero c)
   obtain ⟨n, ρ, hh, hWitness, hk⟩ := exists_dual_of_linearIndependent c
   exact ⟨r, n, ρ, projectiveGroupFunctorOfCharts c ρ hWitness hk, toGroupFunctor G c ρ hWitness hk, fun R _ _ => AddEquiv.refl _, hh,

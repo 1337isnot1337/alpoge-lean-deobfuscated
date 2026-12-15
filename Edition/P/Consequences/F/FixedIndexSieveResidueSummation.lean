@@ -42,27 +42,27 @@ private theorem residue_count_error_le {n : ℕ} {X V : ℝ} (hn : 1 ≤ n) (hX 
     (hV : V ≤ n * X) :
     16 * ((X ^ 2) ^ ((1 : ℝ) / 3) + V ^ ((1 : ℝ) / 2) + V * (X ^ 2) ^ (-(1 : ℝ) / 6)) ≤
       48 * n * X ^ ((2 : ℝ) / 3) := by
-  have hXZero : 0 < X := zero_lt_one.trans_le hX
+  have hXPos11 : 0 < X := zero_lt_one.trans_le hX
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hPowBound8 : ∀ r : ℝ, (X ^ 2) ^ r = X ^ (2 * r) := fun r => by
-    rw [← rpow_natCast, ← rpow_mul hXZero.le]; norm_num
-  rw [hPowBound8, hPowBound8]
-  have hXe : 0 ≤ X ^ ((2 : ℝ) / 3) := rpow_nonneg hXZero.le _
+  have hPowSq : ∀ r : ℝ, (X ^ 2) ^ r = X ^ (2 * r) := fun r => by
+    rw [← rpow_natCast, ← rpow_mul hXPos11.le]; norm_num
+  rw [hPowSq, hPowSq]
+  have hXe : 0 ≤ X ^ ((2 : ℝ) / 3) := rpow_nonneg hXPos11.le _
   have h1 : X ^ (2 * ((1 : ℝ) / 3)) ≤ n * X ^ ((2 : ℝ) / 3) := by
     rw [show 2 * ((1 : ℝ) / 3) = 2 / 3 by norm_num]
     exact le_mul_of_one_le_left hXe hn1
   have h2 : V ^ ((1 : ℝ) / 2) ≤ n * X ^ ((2 : ℝ) / 3) := by
     calc V ^ ((1 : ℝ) / 2) ≤ (n * X) ^ ((1 : ℝ) / 2) := rpow_le_rpow hV0 hV (by norm_num)
-      _ = (n : ℝ) ^ ((1 : ℝ) / 2) * X ^ ((1 : ℝ) / 2) := mul_rpow (by positivity) hXZero.le
+      _ = (n : ℝ) ^ ((1 : ℝ) / 2) * X ^ ((1 : ℝ) / 2) := mul_rpow (by positivity) hXPos11.le
       _ ≤ (n : ℝ) ^ (1 : ℝ) * X ^ ((2 : ℝ) / 3) :=
           mul_le_mul (rpow_le_rpow_of_exponent_le hn1 (by norm_num))
-            (rpow_le_rpow_of_exponent_le hX (by norm_num)) (rpow_nonneg hXZero.le _) (by positivity)
+            (rpow_le_rpow_of_exponent_le hX (by norm_num)) (rpow_nonneg hXPos11.le _) (by positivity)
       _ = n * X ^ ((2 : ℝ) / 3) := by rw [rpow_one]
   have h3 : V * X ^ (2 * (-(1 : ℝ) / 6)) ≤ n * X ^ ((2 : ℝ) / 3) := by
     have hsplit : X ^ ((2 : ℝ) / 3) = X * X ^ (2 * (-(1 : ℝ) / 6)) := by
-      rw [← rpow_one_add' hXZero.le (by norm_num)]; norm_num
+      rw [← rpow_one_add' hXPos11.le (by norm_num)]; norm_num
     rw [hsplit, ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right hV (rpow_nonneg hXZero.le _)
+    exact mul_le_mul_of_nonneg_right hV (rpow_nonneg hXPos11.le _)
   linarith
 
 private noncomputable def residueMainTerm (f : ℕ → ℤ → ℤ → ℕ) (X : ℝ) (n : ℕ) (p : ℕ × ℕ) : ℝ :=
@@ -70,8 +70,8 @@ private noncomputable def residueMainTerm (f : ℕ → ℤ → ℤ → ℕ) (X :
     (archimedeanVolumeFactor * (discriminantScale2 f n p.1 p.2 * X) ^ ((5 : ℝ) / 6) / ((n ^ 6 : ℕ) : ℝ) ^ 2)
 
 private theorem sieve_residue_sum_error_le (hCount : UnsignedRegionResidueCount) (hper : GlobalSievePeriodicity)
-    (hBounded3 : SieveWeightBounds) {f : ℕ → ℤ → ℤ → ℕ} (hf : IsStableAtTwoAndThree f) {n : ℕ} {X : ℝ}
-    (hn : 1 ≤ n) (hImageAux : (n : ℝ) ≤ X) {U : Finset (ℤ × ℤ)}
+    (hValuationSpec7 : SieveWeightBounds) {f : ℕ → ℤ → ℤ → ℕ} (hf : IsStableAtTwoAndThree f) {n : ℕ} {X : ℝ}
+    (hn : 1 ≤ n) (hnLeX3 : (n : ℝ) ≤ X) {U : Finset (ℤ × ℤ)}
     (hU : ∀ q ∈ U, discriminantForm q.1 q.2 ≠ 0 ∧ ((|q.1| ^ 3 : ℤ) : ℝ) ≤ X ^ 2)
     (hNondegU : ∀ q : ℤ × ℤ, discriminantForm q.1 q.2 ≠ 0 → ((|q.1| ^ 3 : ℤ) : ℝ) ≤ X ^ 2 →
       ((|discriminantForm q.1 q.2| : ℤ) : ℝ) ≤ n * X → q ∈ U)
@@ -79,9 +79,9 @@ private theorem sieve_residue_sum_error_le (hCount : UnsignedRegionResidueCount)
     |∑ q ∈ U with residuePair (n ^ 6) q = p, signedDiscriminantCutoff f X n q.1 q.2 - residueMainTerm f X n p| ≤
       48 * n * X ^ ((2 : ℝ) / 3) := by
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hX : 1 ≤ X := hn1.trans hImageAux
-  have hXZero : 0 < X := zero_lt_one.trans_le hX
-  have hResidues : ∀ q ∈ {q ∈ U | residuePair (n ^ 6) q = p},
+  have hX : 1 ≤ X := hn1.trans hnLeX3
+  have hXPos11 : 0 < X := zero_lt_one.trans_le hX
+  have hResidueEq : ∀ q ∈ {q ∈ U | residuePair (n ^ 6) q = p},
       signedWeight n q.1 q.2 = signedWeight n p.1 p.2 ∧
       (signedWeight n p.1 p.2 ≠ 0 → discriminantScale2 f n q.1 q.2 = discriminantScale2 f n p.1 p.2) := by
     intro q hq
@@ -89,13 +89,13 @@ private theorem sieve_residue_sum_error_le (hCount : UnsignedRegionResidueCount)
     have h := hper f hf n q.1 q.2 p.1 p.2 (by exact_mod_cast hq.2.1) (by exact_mod_cast hq.2.2)
     exact ⟨h.1, fun hs => h.2 (h.1 ▸ hs)⟩
   rcases eq_or_ne (signedWeight n p.1 p.2) 0 with hs | hs
-  · have hZeroTerm : ∑ q ∈ U with residuePair (n ^ 6) q = p, signedDiscriminantCutoff f X n q.1 q.2 = 0 :=
-      sum_eq_zero fun q hq => by simp [signedDiscriminantCutoff, (hResidues q hq).1, hs]
-    rw [hZeroTerm, residueMainTerm, hs]
+  · have hSumZero : ∑ q ∈ U with residuePair (n ^ 6) q = p, signedDiscriminantCutoff f X n q.1 q.2 = 0 :=
+      sum_eq_zero fun q hq => by simp [signedDiscriminantCutoff, (hResidueEq q hq).1, hs]
+    rw [hSumZero, residueMainTerm, hs]
     simp only [Int.cast_zero, zero_mul, sub_zero, abs_zero]
     positivity
   set v := discriminantScale2 f n p.1 p.2
-  have hWitness := (hBounded3 f n p.1 p.2).2 hn
+  have hNormEval := (hValuationSpec7 f n p.1 p.2).2 hn
   set S := {q ∈ U | residuePair (n ^ 6) q = p ∧ ((|discriminantForm q.1 q.2| : ℤ) : ℝ) ≤ v * X}
   have hsum : ∑ q ∈ U with residuePair (n ^ 6) q = p, signedDiscriminantCutoff f X n q.1 q.2 =
       signedWeight n p.1 p.2 * (S.card : ℝ) := by
@@ -103,7 +103,7 @@ private theorem sieve_residue_sum_error_le (hCount : UnsignedRegionResidueCount)
     refine sum_congr rfl fun q hq => ?_
     by_cases hqp : residuePair (n ^ 6) q = p
     · have hq' : q ∈ {q ∈ U | residuePair (n ^ 6) q = p} := mem_filter.2 ⟨hq, hqp⟩
-      simp only [hqp, true_and, signedDiscriminantCutoff, (hResidues q hq').1, (hResidues q hq').2 hs, realIndicator]
+      simp only [hqp, true_and, signedDiscriminantCutoff, (hResidueEq q hq').1, (hResidueEq q hq').2 hs, realIndicator]
       split_ifs <;> simp
     · simp [hqp]
   have hS : ∀ q : ℤ × ℤ, q ∈ S ↔ discriminantForm q.1 q.2 ≠ 0 ∧
@@ -112,39 +112,39 @@ private theorem sieve_residue_sum_error_le (hCount : UnsignedRegionResidueCount)
     intro q
     rw [mem_filter, residue_pair_eq_iff_modEq hp]
     constructor
-    · rintro ⟨hq, hClosed4, hD⟩
-      exact ⟨(hU q hq).1, hD, (hU q hq).2, hClosed4⟩
-    · rintro ⟨hD0, hD, hA, hClosed4⟩
-      refine ⟨hNondegU q hD0 hA (hD.trans ?_), hClosed4, hD⟩
-      exact mul_le_mul_of_nonneg_right hWitness.2 hXZero.le
-  have hValBound2 : v * X ≤ X ^ 2 := by
-    rw [sq]; exact mul_le_mul_of_nonneg_right (hWitness.2.trans hImageAux) hXZero.le
-  have hCount2 := hCount (v * X) (X ^ 2) (mul_pos hWitness.1 hXZero) hValBound2 (one_le_pow₀ hX) (n ^ 6)
+    · rintro ⟨hq, hA12, hD⟩
+      exact ⟨(hU q hq).1, hD, (hU q hq).2, hA12⟩
+    · rintro ⟨hD0, hD, hA, hA12⟩
+      refine ⟨hNondegU q hD0 hA (hD.trans ?_), hA12, hD⟩
+      exact mul_le_mul_of_nonneg_right hNormEval.2 hXPos11.le
+  have hvXLe : v * X ≤ X ^ 2 := by
+    rw [sq]; exact mul_le_mul_of_nonneg_right (hNormEval.2.trans hnLeX3) hXPos11.le
+  have hCount3 := hCount (v * X) (X ^ 2) (mul_pos hNormEval.1 hXPos11) hvXLe (one_le_pow₀ hX) (n ^ 6)
     (Nat.one_le_iff_ne_zero.2 (by positivity)) p.1 p.2 S hS
-  have hs1 : |(signedWeight n p.1 p.2 : ℝ)| ≤ 1 := by exact_mod_cast (hBounded3 f n p.1 p.2).1
+  have hs1 : |(signedWeight n p.1 p.2 : ℝ)| ≤ 1 := by exact_mod_cast (hValuationSpec7 f n p.1 p.2).1
   rw [hsum, residueMainTerm, ← mul_sub, abs_mul]
   calc |(signedWeight n p.1 p.2 : ℝ)| *
         |(S.card : ℝ) - archimedeanVolumeFactor * (v * X) ^ ((5 : ℝ) / 6) / ((n ^ 6 : ℕ) : ℝ) ^ 2|
       ≤ 1 * (16 * ((X ^ 2) ^ ((1 : ℝ) / 3) + (v * X) ^ ((1 : ℝ) / 2) +
           v * X * (X ^ 2) ^ (-(1 : ℝ) / 6))) :=
-        mul_le_mul hs1 hCount2 (abs_nonneg _) zero_le_one
+        mul_le_mul hs1 hCount3 (abs_nonneg _) zero_le_one
     _ ≤ 48 * n * X ^ ((2 : ℝ) / 3) := by
         rw [one_mul]
-        exact residue_count_error_le hn hX (mul_pos hWitness.1 hXZero).le
-          (mul_le_mul_of_nonneg_right hWitness.2 hXZero.le)
+        exact residue_count_error_le hn hX (mul_pos hNormEval.1 hXPos11).le
+          (mul_le_mul_of_nonneg_right hNormEval.2 hXPos11.le)
 
 theorem fixed_index_estimate_from_residues : FixedIndexEstimateFromResidueCount := by
-  intro hCount hper hBounded3 f hf n X hn hImageAux U hU hNondegU
+  intro hCount hper hValuationSpec7 f hf n X hn hnLeX3 U hU hNondegU
   have hm : 0 < n ^ 6 := by positivity
-  have hXZero : 0 ≤ X := (Nat.cast_nonneg n).trans hImageAux
-  have hMainBound : archimedeanVolumeFactor * weightedResidueAverage f n * X ^ ((5 : ℝ) / 6) =
+  have hXPos11 : 0 ≤ X := (Nat.cast_nonneg n).trans hnLeX3
+  have hMainSum : archimedeanVolumeFactor * weightedResidueAverage f n * X ^ ((5 : ℝ) / 6) =
       ∑ p ∈ range (n ^ 6) ×ˢ range (n ^ 6), residueMainTerm f X n p := by
     rw [sum_product, weightedResidueAverage, residuePairAverage]
     simp only [residueMainTerm, mul_sum, sum_mul, sum_div]
     refine sum_congr rfl fun a _ => sum_congr rfl fun b _ => ?_
-    rw [mul_rpow ((hBounded3 f n a b).2 hn).1.le hXZero]
+    rw [mul_rpow ((hValuationSpec7 f n a b).2 hn).1.le hXPos11]
     ring
-  rw [hMainBound, ← sum_fiberwise_of_maps_to (fun q _ => residue_pair_mem_range_product hm q), ← sum_sub_distrib]
+  rw [hMainSum, ← sum_fiberwise_of_maps_to (fun q _ => residue_pair_mem_range_product hm q), ← sum_sub_distrib]
   calc |∑ p ∈ range (n ^ 6) ×ˢ range (n ^ 6),
         (∑ q ∈ U with residuePair (n ^ 6) q = p, signedDiscriminantCutoff f X n q.1 q.2 -
           residueMainTerm f X n p)|
@@ -152,7 +152,7 @@ theorem fixed_index_estimate_from_residues : FixedIndexEstimateFromResidueCount 
           |∑ q ∈ U with residuePair (n ^ 6) q = p, signedDiscriminantCutoff f X n q.1 q.2 -
             residueMainTerm f X n p| := abs_sum_le_sum_abs _ _
     _ ≤ ∑ _p ∈ range (n ^ 6) ×ˢ range (n ^ 6), 48 * (n : ℝ) * X ^ ((2 : ℝ) / 3) :=
-        sum_le_sum fun p hp => sieve_residue_sum_error_le hCount hper hBounded3 hf hn hImageAux hU hNondegU hp
+        sum_le_sum fun p hp => sieve_residue_sum_error_le hCount hper hValuationSpec7 hf hn hnLeX3 hU hNondegU hp
     _ = 48 * (n : ℝ) ^ 13 * X ^ ((2 : ℝ) / 3) := by
         rw [sum_const, card_product, card_range, nsmul_eq_mul]
         push_cast

@@ -43,12 +43,12 @@ theorem height_ratio_combination_bound {m k g g₁ R : ℕ} {hp hf H S FS d E T 
 theorem mul_height_recursion_add_le (hT : heightRecursionProperties) (F : Type) [Field F] [NumberField F] {m R a b : ℕ}
     (h : 2 * (m * a + (m + 2) * R) ≤ b) :
     (m : ℝ) * parameterBound4 a F + (m + 2) * R ≤ parameterBound4 b F := by
-  obtain ⟨-, hmono, hControl4, -, hmul⟩ := hT F
+  obtain ⟨-, hmono, hTBound, -, hmul⟩ := hT F
   set s := m * a + (m + 2) * R
   have h1 : (m : ℝ) * parameterBound4 a F ≤ parameterBound4 s F :=
     (hmul a m).trans (hmono _ _ (Nat.le_add_right _ _))
   have h2 : ((m : ℝ) + 2) * R ≤ parameterBound4 s F := by
-    have := hControl4 ((m + 2) * R)
+    have := hTBound ((m + 2) * R)
     push_cast at this
     exact this.trans (hmono _ s (Nat.le_add_left _ (m * a)))
   have h3 : ((2 : ℕ) : ℝ) * parameterBound4 s F ≤ parameterBound4 b F := (hmul s 2).trans (hmono _ _ h)
@@ -59,13 +59,13 @@ theorem lift_dominates_double_iterate {G G' : ℕ → ℕ} (hL : Lift G G') {g m
     2 * (m * G (G g) + (m + 2) * R) ≤ G' g := by
   have hG := hL.1
   have hg : g ≤ G^[0] g := le_rfl
-  have hgGrowth : G g ≤ G^[1] g := growth_le_step hG hg
-  have hGGLe : G (G g) ≤ G^[2] g := growth_le_step hG hgGrowth
-  have hHalfBound : m ≤ G^[2] g := hm.trans (growth_iterate_mono_index7 hG (Nat.zero_le 2) g)
-  have h3 : m * G (G g) ≤ G^[3] g := (add_mul_le_growth_iterate_succ2 hG hHalfBound hGGLe).2
+  have hGLeOneIterate : G g ≤ G^[1] g := growth_le_step hG hg
+  have hGGLeTwoIterate : G (G g) ≤ G^[2] g := growth_le_step hG hGLeOneIterate
+  have hMLeIter : m ≤ G^[2] g := hm.trans (growth_iterate_mono_index7 hG (Nat.zero_le 2) g)
+  have h3 : m * G (G g) ≤ G^[3] g := (add_mul_le_growth_iterate_succ2 hG hMLeIter hGGLeTwoIterate).2
   have hm1 : m + 2 ≤ G^[1] g := (Nat.add_le_add_right hm 2).trans (add_two_le_growth hG g)
   have h2 : (m + 2) * R ≤ G^[3] g :=
-    (add_mul_le_growth_iterate_succ2 hG hm1 (hR.trans hgGrowth)).2.trans (growth_iterate_mono_index7 hG (by norm_num) g)
+    (add_mul_le_growth_iterate_succ2 hG hm1 (hR.trans hGLeOneIterate)).2.trans (growth_iterate_mono_index7 hG (by norm_num) g)
   have h4 := (add_mul_le_growth_iterate_succ2 hG h3 h2).1
   have h5 := (add_mul_le_growth_iterate_succ2 hG h4 h4).1
   rw [Nat.two_mul]
@@ -91,14 +91,14 @@ end DualPeriodHeightOfChartBounds
 open DualPeriodHeightOfChartBounds in
 theorem specialised_height_of_frame_bounds : DualPeriodHeightOfChartBounds := by
   classical
-  intro hT hSumAux hLifting G G' hL hEstimates hAssume hPeriod4 hFrames g P T m k N f 𝒞 p q hDual3 hBControl hCB _ hpq F _ _ y hy
+  intro hT hSumAux hLifting G G' hL hEstimates hAssume hPeriod hFrames g P T m k N f 𝒞 p q hDual hBControl hCB _ hpq F _ _ y hy
   have hG := hL.1
-  obtain ⟨hb1, hb2, -, hProductEstimate⟩ := lift_growth_and_weighted_sum_bounds hL g
+  obtain ⟨hb1, hb2, -, hGrowthBound⟩ := lift_growth_and_weighted_sum_bounds hL g
   by_cases hf : f = 0
   · exact Or.inr (log_height_aeval_le2 hT hLifting hf hpq F y hy)
-  obtain ⟨n, R, u, mappedFamily, hnR, hMappedProp, hMappedBound, hR, hu, hBound, hSpec⟩ := hPeriod4 g P T m k N f 𝒞 hf hBControl hDual3 hCB
+  obtain ⟨n, R, u, mappedFamily, hnR, hMappedProp, hMappedBound, hR, hu, hBound, hSpec⟩ := hPeriod g P T m k N f 𝒞 hf hBControl hDual hCB
   have hg₁ : g ≤ G g := (Nat.le_add_right g 2).trans (add_two_le_growth hG g)
-  obtain ⟨secondFamily, hSecondProp, hSecondSpec⟩ := hFrames (G g) P T (Fin n) u (pair_bounded_mono hg₁ hBControl) hDual3
+  obtain ⟨secondFamily, hSecondProp, hSecondSpec⟩ := hFrames (G g) P T (Fin n) u (pair_bounded_mono hg₁ hBControl) hDual
     (by rw [Fintype.card_fin]; omega) (fun β i => quot_of_size_mono hg₁ (hu β i)) hBound
   let E : IndependentParameterField := { K := P.K, τ := Fin P.n, y := P.x ∘ T, indep := hBControl.2.1 }
   have hGLeGG : G g ≤ G (G g) := (Nat.le_add_right _ 2).trans (add_two_le_growth hG _)
@@ -151,9 +151,9 @@ theorem specialised_height_of_frame_bounds : DualPeriodHeightOfChartBounds := by
     have := Finset.sum_le_card_nsmul (Finset.univ : Finset (Fin m)) _ _ fun l _ => hFSBound (archChart l) (hLoc l)
     rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hzEval] at this
     exact_mod_cast this
-  have hProductBound3 : m ≤ g := by have := hCB.1; omega
+  have hMLeG : m ≤ g := by have := hCB.1; omega
   rw [(hLifting P F y).1]
   exact height_ratio_combination_bound (by exact_mod_cast Module.finrank_pos) (logHeight_nonneg y) hR hpf hS hSumChart
-    (by exact_mod_cast hProductEstimate m hProductBound3) (mul_height_recursion_add_le hT F (lift_dominates_double_iterate hL hProductBound3 (by omega)))
+    (by exact_mod_cast hGrowthBound m hMLeG) (mul_height_recursion_add_le hT F (lift_dominates_double_iterate hL hMLeG (by omega)))
 
 end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

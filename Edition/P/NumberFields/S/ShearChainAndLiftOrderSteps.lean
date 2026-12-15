@@ -20,7 +20,7 @@ open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
 set_option maxHeartbeats 800000 in
 theorem shear_chain_step : shearChainStep := by
-  intro primeDensityFilter house move box_of_final_interval_bounds metric gram finish order swap full aux hStageBase A n L hN 𝒜 σ _ _ _ _ z
+  intro primeDensityFilter house move hBoxOfIntervalBounds metric gram finish order swap full aux hAuxInput A n L hN 𝒜 σ _ _ _ _ z
       w o α γ Y D c width_params_exist step
     exists_uniform_gram_eq Y₁ hY lift Z hCoordFamily
   obtain ⟨y, ⟨fin, hObj, hD⟩, rep⟩ := lift Z hCoordFamily
@@ -43,14 +43,14 @@ theorem shear_chain_step : shearChainStep := by
   have hNCond := hN.piBound2.1
   have hUnitCond := un.hPointwiseEstimate4.1
   have hMuNonneg : 0 ≤ L.μ₁ := by linarith
-  have hK6 := L.S.kappa_nonneg3
+  have hSystemSpec := L.S.kappa_nonneg3
   have hEpsBound : c * L.ε + 5 * L.ε ≤ L.U * L.ε :=
       (add_mul _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right hCAddFive (by linarith))
   have hMuScaled : c * L.μ₁ + 5 * L.μ₁ ≤ L.U * L.μ₁ :=
       (add_mul _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right hCAddFive hMuNonneg)
   have e0 : 0 ≤ c * L.ε := mul_nonneg (Nat.cast_nonneg _) (by linarith)
   have hBoxForLargeP : ∀ p, L.π ≤ p → L.S.StructuralData Z p :=
-      fun p hp P hP => ((box_of_final_interval_bounds Z _ L.x hCoordFamily).1 L.S width_params_exist.hundred_le_lam P hP).imp fun E h =>
+      fun p hp P hP => ((hBoxOfIntervalBounds Z _ L.x hCoordFamily).1 L.S width_params_exist.hundred_le_lam P hP).imp fun E h =>
     ⟨h.1, h.2.trans (((mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left (Nat.cast_le.2 card) zero_le_two)
       (Real.exp_pos _).le).trans un.piBound2).trans hp)⟩
@@ -61,8 +61,8 @@ theorem shear_chain_step : shearChainStep := by
     (pow_left_inj₀ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) two_ne_zero).1
         (sq'.trans (sum' ▸ sq.symm))
   obtain ⟨small, hSmallBound, -⟩ := un.norm (weightDist L.S (orderIndicator o) 0) (Real.sqrt_nonneg _)
-    (sq ▸ le_mul_of_one_le_left hK6 (by exact_mod_cast Nat.one_le_of_lt hMinSumLt))
-        (sq ▸ mul_le_mul_of_nonneg_right hSumCastLe hK6)
+    (sq ▸ le_mul_of_one_le_left hSystemSpec (by exact_mod_cast Nat.one_le_of_lt hMinSumLt))
+        (sq ▸ mul_le_mul_of_nonneg_right hSumCastLe hSystemSpec)
   have obj : A.AdmissibleData L.ρ L.top y := ⟨fin, hObj, hD.trans (below D c width_params_exist.ht (by linarith))⟩
   have hHeightTrans := h0.trans hT
   have K0 : 0 < L.U ^ 13 := pow_pos (by omega) 13
@@ -76,7 +76,7 @@ theorem shear_chain_step : shearChainStep := by
   have hSelfDiscrepancy : IsAdapted (renameFamily2 1 (map_mem2 id Z)) Z L.π :=
     le_trans (show prob (fun ω => ∃ α, Z α ω ≠ Z α ω) ≤ 0 by simp [PrimeCoordinates.prob]) hNCond.le
   have hIdIso : IsRowFormPullback id w w := ⟨⟨fun _ _ => rfl, Function.surjective_id⟩, fun _ _ => rfl⟩
-  obtain ⟨g, of_affine_compatible⟩ := exists_uniform_gram_eq Z hCoordFamily
+  obtain ⟨g, hg2⟩ := exists_uniform_gram_eq Z hCoordFamily
   have quot : ∀ v : Fin (L.U ^ 13), ∃ t : ℤ, ((L.U ^ 13).factorial : ℤ) =
       -(((v : ℕ) : ℤ) + 1) * t := fun v =>
     neg_dvd.2 (by exact_mod_cast Nat.dvd_factorial (Nat.succ_pos v) v.2)
@@ -111,22 +111,22 @@ theorem shear_chain_step : shearChainStep := by
         simp only [Function.comp, Equiv.swap_apply_left, Equiv.swap_apply_right]; omega⟩ obj
       (M.mono (M.and rep unit) le_rfl fun P hP ⟨h, u₁, secondVolume⟩ =>
         ⟨(((swap L.S P Z w o y _ _ hP width_params_exist.order).1 _ secondVolume).2 h).1, fun v => by
-          obtain ⟨φ, o₁, o₂⟩ := of_affine_compatible (t v * Q) (by
+          obtain ⟨φ, o₁, o₂⟩ := hg2 (t v * Q) (by
             rw [Int.cast_mul, abs_mul, Int.cast_natCast, Nat.abs_cast]
             exact (mul_le_mul_of_nonneg_right (hTAbs v) (Nat.cast_nonneg _)).trans hQ)
           have := (move L.S P Z _ _ y _ _ hP h).carry Z _ _ (g (t v * Q)) _ hCoordFamily.1 o₁ o₂
           exact (swap L.S P Z w o _ _ _ hP width_params_exist.order).2 α γ _ _ m ne (by omega)
               (by rw [hm, ht v]; ring) u₁
             ⟨this.1, fun E hE => this.2 E ⟨hE.1, hE.2.trans (by linarith)⟩⟩⟩)
-    obtain ⟨hCInitial, hCConclusion⟩ := hC 0 (by simpa using (house (0 : A.CoordPolynomial) 0).2.2.2.2.2.2.1 0 (2 * L.J)
-                                                   (by linarith) (by
+    obtain ⟨zeroWitness, hZeroWitness⟩ := hC 0 (by simpa using (house (0 : A.CoordPolynomial) 0).2.2.2.2.2.2.1 0 (2 * L.J)
+                                                     (by linarith) (by
       simpa using (Real.exp_pos _).le)) fun v _ h => by
         have : (0 : ℤ) = -((v : ℤ) + 1) := by exact_mod_cast h
         omega
     rw [show ∀ w' : σ → 𝒜 → A.CoordPolynomial, addRowsWithCoefficients (fun _ : Unit => γ) (fun _ => α)
         (fun _ => (0 : A.CoordPolynomial)) w' = w' from
-      fun w' => by funext β l; simp [addRowsWithCoefficients]] at hCConclusion
-    refine ⟨C, hCInitial, M.mono (M.and hCConclusion unit) (by linarith) fun P hP ⟨h, _, secondVolume⟩ => ?_⟩
+      fun w' => by funext β l; simp [addRowsWithCoefficients]] at hZeroWitness
+    refine ⟨C, zeroWitness, M.mono (M.and hZeroWitness unit) (by linarith) fun P hP ⟨h, _, secondVolume⟩ => ?_⟩
     have h₁ := (move L.S P Z _ _ _ _ _ hP h).smul ((L.U ^ 13 : ℕ) : ℝ≥0)⁻¹
     rw [inv_smul_smul₀ Kne] at h₁
     have h₂ := (move L.S P Z _ _ _ _ _ hP (((swap L.S P Z w _ _ _ _ hP order').1 _ secondVolume).1 h₁)).smul
@@ -134,41 +134,41 @@ theorem shear_chain_step : shearChainStep := by
     rw [← mul_smul, ← mul_assoc, ← NNReal.coe_mul, mul_inv_cancel₀ Kne, one_smul, NNReal.coe_one,
         one_mul] at h₂
     exact ⟨h₂.1, fun E hE => (h₂.2 E ⟨hE.1, hE.2.trans (by linarith)⟩).trans_eq (by push_cast; rfl)⟩
-  have hEstimate6 : ∀ {b : ℝ}, 0 ≤ b → b ≤ Real.exp L.x → ((L.U ^ 13).factorial : ℝ) * b ≤ Real.exp Y :=
-      fun prodB hb =>
-    (mul_le_mul fact hb prodB (Real.exp_pos _).le).trans
+  have hFactorialMulLeExp : ∀ {b : ℝ}, 0 ≤ b → b ≤ Real.exp L.x → ((L.U ^ 13).factorial : ℝ) * b ≤ Real.exp Y :=
+      fun hBNonneg hb =>
+    (mul_le_mul fact hb hBNonneg (Real.exp_pos _).le).trans
         (by rw [← Real.exp_add, Real.exp_le_exp]; linarith)
   obtain ⟨C₀, hCZeroSpec, hCZeroLe⟩ := hFactBound 1 one_pos
-      (hEstimate6 (Nat.cast_nonneg _) (by simpa using zero_le_one.trans x1))
-  obtain ⟨y', obj', hStep18⟩ := finish L hN Z Z id _ _ _ _ 1 _ ((L.U : ℝ) ^ 32 * L.top) _ _
+      (hFactorialMulLeExp (Nat.cast_nonneg _) (by simpa using zero_le_one.trans x1))
+  obtain ⟨y', obj', hFinishY⟩ := finish L hN Z Z id _ _ _ _ 1 _ ((L.U : ℝ) ^ 32 * L.top) _ _
       (pos_iff_ne_zero.2 Kne) hCZeroSpec.1
     (hCZeroSpec.2.2.trans_eq (by rw [split, NNReal.coe_natCast])) hCZeroLe
         (hBoxForLargeP _ le_rfl) hCoordFamily.1 hSelfDiscrepancy hIdIso card
     (weights.trans (sum' ▸ hSumCastLe))
   have hLow : L.S.ActiveKeysBounded y := low ⟨fin, hObj, obj.2.2.trans (by linarith)⟩
   obtain ⟨-, prod, ny, -⟩ := metric L.S Z _ _ _ y y' _ _ _ _ _ (hBoxForLargeP _ (by linarith)) hLow
-      (low obj') rep hStep18 (by linarith)
-  have hMetricBound := (metric L.S Z _ _ _ y' y' _ _ _ _ _ (hBoxForLargeP _ (by linarith)) (low obj')
-      (low obj') hStep18 hStep18 (by linarith)).2.2.1
+      (low obj') rep hFinishY (by linarith)
+  have hMetricSelf := (metric L.S Z _ _ _ y' y' _ _ _ _ _ (hBoxForLargeP _ (by linarith)) (low obj')
+      (low obj') hFinishY hFinishY (by linarith)).2.2.1
   rw [prods _ order', hSwapEq, abs_le] at prod
-  rw [hSwapEq, abs_le] at hMetricBound
+  rw [hSwapEq, abs_le] at hMetricSelf
   rw [abs_le] at ny
-  obtain ⟨q, hqAux18, qx, -, twist⟩ := aux L hN Z z w o (fun _ : Unit => α)
+  obtain ⟨q, hQ2, qx, -, twist⟩ := aux L hN Z z w o (fun _ : Unit => α)
       (fun _ => γ) y y' g t 1 Y c hCoordFamily
     ⟨width_params_exist.card, width_params_exist.hundred_le_lam, width_params_exist.order, width_params_exist.sum, le_trans (by simp) width_params_exist.ht,
         le_of_add_le_right width_params_exist.left_independent_input_proof⟩
     (by have := width_params_exist.left_independent_input_proof; omega) ⟨by rintro (_ | _) (_ | _) h <;> simp_all, fun _ =>
         Nat.eq_sub_of_add_eq step⟩ obj rep
-    of_affine_compatible hY
+    hg2 hY
     (Fintype.card_fin _).le (fun v => ⟨Dvd.intro_left _ (ht v).symm,
-      (mul_le_mul_of_nonneg_right (hTAbs v) (by positivity)).trans (hEstimate6 (by positivity) ex)⟩) obj'
-          (by linarith [hMetricBound.2])
+      (mul_le_mul_of_nonneg_right (hTAbs v) (by positivity)).trans (hFactorialMulLeExp (by positivity) ex)⟩) obj'
+          (by linarith [hMetricSelf.2])
     one_ne_zero (by simpa using (house (0 : A.CoordPolynomial) 0).2.2.2.2.2.2.1 1 (2 * L.J) (by linarith) (by
       simpa using zero_le_one.trans (x1.trans hXOneAux)))
   have hOneLtQ : (1 : ℝ) < (q : ℕ) := by exact_mod_cast q.2.one_lt
   have hFactPos : (0 : ℝ) < (L.U ^ 13).factorial := by exact_mod_cast Nat.factorial_pos _
   have first : ((q : ℕ) : ℝ) ≤ Real.exp Y / (L.U ^ 13).factorial :=
-    (le_div_iff₀' hFactPos).2 (hEstimate6 (by linarith) ((Real.log_le_iff_le_exp (by linarith)).1 qx))
+    (le_div_iff₀' hFactPos).2 (hFactorialMulLeExp (by linarith) ((Real.log_le_iff_le_exp (by linarith)).1 qx))
   obtain ⟨m, lo, hi⟩ := exists_nat_pow_near (hOneLtQ.le.trans first) hOneLtQ
   have m0 : 0 < m := Nat.pos_of_ne_zero fun e => by
     rw [e, zero_add, pow_one] at hi
@@ -197,16 +197,16 @@ theorem shear_chain_step : shearChainStep := by
   have hScaled : L.S.ActiveKeysBounded (((L.U ^ 13 : ℕ) : ℝ≥0) • y') := ⟨obj'.1.smul _, (obj'.2.1.smul _).mono hSupportLe, by
     rw [← A.defect_translate _ 0, A.D_smul_translate, NNReal.coe_natCast]
     exact ((mul_le_mul_of_nonneg_left obj'.2.2 (Nat.cast_nonneg _)).trans_eq split.symm).trans hHeightLe⟩
-  have pairwise_first_rows_independent := (abs_le.1 (metric L.S Z _ _ _ _ _ _ _ _ _ _ (hBoxForLargeP _ (by linarith))
+  have hMetricBound2 := (abs_le.1 (metric L.S Z _ _ _ _ _ _ _ _ _ _ (hBoxForLargeP _ (by linarith))
       ⟨hCSpec.1, hCSpec.2.1.mono hSupportLe, hCSpec.2.2.trans hHeightLe⟩
-    hScaled hCBound (M.mono hStep18 le_rfl fun P hP h => (move L.S P Z _ _ y' _ _ hP
+    hScaled hCBound (M.mono hFinishY le_rfl fun P hP h => (move L.S P Z _ _ y' _ _ hP
       ⟨h.1, fun E hE => h.2 E ⟨hE.1, hE.2.trans (by linarith)⟩⟩).smul _) (by linarith)).1).2
-  rw [(gram L.S _ 0).2.2, sub_zero, NNReal.coe_natCast] at pairwise_first_rows_independent
+  rw [(gram L.S _ 0).2.2, sub_zero, NNReal.coe_natCast] at hMetricBound2
   have ones : ∑ _v : Fin (L.U ^ 13), (1 : ℝ≥0) = (L.U ^ 13 : ℕ) := by
     rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul, mul_one]
   have tr := hN.low.2.2.1
   have hDInvariant : ∀ a : finiteRenamingGroup, A.D (a • y) = A.D y := fun a => A.D_modularAction a fin
-  have total := hStageBase q y y' _ _ (fun v => g (t v * ((q : ℕ) ^ m : ℕ))) (fun _ => 1) m _ _
+  have total := hAuxInput q y y' _ _ (fun v => g (t v * ((q : ℕ) ^ m : ℕ))) (fun _ => 1) m _ _
       (5 * (L.U * L.ε)) 0 _
     (law.trans (add_le_add le_rfl errs)) rfl (fun v => by rw [one_smul, dist_self])
     (fun v => by rw [Nat.cast_pow]; exact hTwistAux v
@@ -223,7 +223,7 @@ theorem shear_chain_step : shearChainStep := by
       -L.S.κ + (L.S.lam : ℝ) ^ 2 / L.U / 10 := by
     have drop := mul_le_mul_of_nonneg_right
         (show ((∑ β, min (o β) ((o ∘ Equiv.swap α γ) β) : ℕ) : ℝ) + 1 ≤ (∑ β, o β : ℕ) by
-      exact_mod_cast hMinSumLt) hK6
+      exact_mod_cast hMinSumLt) hSystemSpec
     rw [← sq] at drop
     generalize weightDist L.S (orderIndicator o) 0 = r at drop small hSmallBound ny prod
     have e1 : 1 ≤ L.U * L.ε := by linarith
@@ -235,7 +235,7 @@ theorem shear_chain_step : shearChainStep := by
         (show _ ≤ norm2 y.center2 by linarith [ny.1]) 2
     have b₄ := mul_le_mul_of_nonneg_right (show r ≤ L.U * L.S.lam by linarith)
         (zero_le_one.trans e1)
-    have hIntermediateBound := mul_le_mul_of_nonneg_right (show norm2 y.center2 ≤ L.U * L.S.lam by linarith [ny.2])
+    have hScaledNormLe := mul_le_mul_of_nonneg_right (show norm2 y.center2 ≤ L.U * L.S.lam by linarith [ny.2])
         (zero_le_one.trans e1)
     have b₆ := one_le_mul_of_one_le_of_one_le (show 1 ≤ (L.U : ℝ) * L.S.lam by linarith) e1
     have hSqLeOne : L.S.translateWitt ^ 2 ≤ 1 := pow_le_one₀ (Real.sqrt_nonneg _) tr
@@ -245,17 +245,17 @@ theorem shear_chain_step : shearChainStep := by
       ((L.U ^ 13 : ℕ) : ℝ≥0) * (L.S.κ * (D - Y) + (c + 1 : ℕ) * L.transferCost + (c + 1 : ℕ) * L.h) := by
     have b₁ := mul_le_mul_of_nonneg_left bracket hMulLogQNonneg
     have b₂ := mul_le_mul_of_nonneg_right hMulLogQLe (show 0 ≤ (L.S.lam : ℝ) ^ 2 / L.U by positivity)
-    have b₃ := mul_le_mul_of_nonneg_left long hK6
+    have b₃ := mul_le_mul_of_nonneg_left long hSystemSpec
     have e : L.transferCost = L.J * ((L.S.lam : ℝ) ^ 2 / L.U) := by rw [LiftParameters.transferCost]; ring
     rw [mul_left_comm, ← mul_add, ← mul_add] at total
     rw [NNReal.coe_natCast, Nat.cast_succ]
     exact total.trans (mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _))
-  obtain ⟨x, hxFirst, hxSecond2⟩ := finish L hN Z Z id _ _ _ _ 1 _ _ _ _
+  obtain ⟨x, hXObj, hFinishX⟩ := finish L hN Z Z id _ _ _ _ 1 _ _ _ _
       (pos_iff_ne_zero.2 Kne) hCSpec.1 height hCBound (hBoxForLargeP _ le_rfl) hCoordFamily.1
     hSelfDiscrepancy hIdIso card (weights.trans (sum' ▸ hSumCastLe))
-  refine ⟨x, hxFirst, ?_⟩
+  refine ⟨x, hXObj, ?_⟩
   rwa [show c * L.ε + L.ε / 2 + L.ε / 2 = ((c + 1 : ℕ) : ℝ) * L.ε by push_cast; ring,
-    show c * L.μ₁ + L.μ₁ = ((c + 1 : ℕ) : ℝ) * L.μ₁ by push_cast; ring] at hxSecond2
+    show c * L.μ₁ + L.μ₁ = ((c + 1 : ℕ) : ℝ) * L.μ₁ by push_cast; ring] at hFinishX
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 
@@ -408,7 +408,7 @@ private theorem prime_selection_restrict_rows (hlb : BasicLiftProperties) (hL : 
 
 private theorem prime_selection_matrix_mul [DecidableEq σ] (hDefinable2 : ForMostGoodPrimesLawsHold) (hb : CoordinateShiftProfileEstimates) (hSupportSubset5 : OrderRespectingMatrixInvariance)
     (hL : L.ParameterConditions) (h : L.AbcCriteria z w o D c) (g : Matrix σ σ A.CoordPolynomial) (ho : ∀ α, o α ≤ n)
-    (hDetAux4 : g.det ≠ 0) (hLogBound28 : logNorm2 g.det ≤ L.J) (hg : ∀ α β, g α β ≠ 0 → o α ≤ o β)
+    (hDetUnit22 : g.det ≠ 0) (hLogBound28 : logNorm2 g.det ≤ L.J) (hg : ∀ α β, g α β ≠ 0 → o α ≤ o β)
     (hz : ∀ α, L.x ≤ z α)
     (hN : Fintype.card 𝒜 ≤ L.N) : L.AbcCriteria z (g * Matrix.of w) o D (c + 1) := by
   unfold LiftParameters.AbcCriteria LiftParameters.Lift IntervalDimensionModel.IsWittRepresentation IntervalDimensionModel.IsFrameApproximationAtPrime at *
@@ -418,7 +418,7 @@ private theorem prime_selection_matrix_mul [DecidableEq σ] (hDefinable2 : ForMo
   refine ⟨y, ⟨compatibility_of_successive_data, hYCondition, ?_⟩, ?_⟩
   · push_cast
     linarith [transfer_cost_nonneg hL, h_nonneg hL]
-  · have hunit := (hDefinable2 L.S).unit g.det L.J hDetAux4 hLogBound28
+  · have hunit := (hDefinable2 L.S).unit g.det L.J hDetUnit22 hLogBound28
     refine (hDefinable2 L.S).mono ((hDefinable2 L.S).and hr hunit) ?_ ?_
     · push_cast
       linarith [two_mul_J_le_mu_one hL]
@@ -521,7 +521,7 @@ theorem prime_selection_closure_laws : liftOrderStep := by
   intro hDefinable2 _ hb hf hlb hls hSumBound37 hSupportSubset5 A n L hL 𝒜 σ _ _ _ _ z w o D c
   exact ⟨prime_selection_zero_orders hlb hL, fun h => ⟨fun _ _ hD hc => prime_selection_mono hlb hL h hD hc,
     prime_selection_decrease_degree hlb hL h,
-    fun g ho hDetAux4 hLogBound28 hg hz hN => prime_selection_matrix_mul hDefinable2 hb hSupportSubset5 hL h g ho hDetAux4 hLogBound28 hg hz hN,
+    fun g ho hDetUnit22 hLogBound28 hg hz hN => prime_selection_matrix_mul hDefinable2 hb hSupportSubset5 hL h g ho hDetUnit22 hLogBound28 hg hz hN,
     fun f hf' ho => prime_selection_restrict_rows hlb hL h f hf' ho,
     fun f w' hf' hw hz hN ho hs => prime_selection_restrict_columns hb hf hSumBound37 hL h f w' hf' hw hz hN ho hs,
     fun _ _ _ _ _ hValid h' => prime_selection_block_diag hlb hls hL h h' hValid⟩⟩

@@ -22,50 +22,50 @@ theorem exists_theta_function : LatticeThetaExists := by
     intro h
     have := hind 1 0 (by simp [h])
     norm_num at this
-  have hMapAux4 : (Λ.ω₂ / Λ.ω₁).im ≠ 0 := by
+  have hImNe : (Λ.ω₂ / Λ.ω₁).im ≠ 0 := by
     intro h
     have hr : (((Λ.ω₂ / Λ.ω₁).re : ℝ) : ℂ) = Λ.ω₂ / Λ.ω₁ := Complex.ext (by simp) (by simp [h])
     have := hind (Λ.ω₂ / Λ.ω₁).re (-1) (by
       rw [Complex.real_smul, hr, neg_one_smul, div_mul_cancel₀ _ h1, add_neg_cancel])
     norm_num at this
   obtain ⟨ε, hε, hτ⟩ : ∃ ε : ℤ, (ε : ℂ) * ε = 1 ∧ 0 < ((ε : ℂ) * (Λ.ω₂ / Λ.ω₁)).im := by
-    rcases lt_or_gt_of_ne hMapAux4 with h | h
+    rcases lt_or_gt_of_ne hImNe with h | h
     · exact ⟨-1, by norm_num, by simpa using h⟩
     · exact ⟨1, by norm_num, by simpa using h⟩
   set τ := (ε : ℂ) * (Λ.ω₂ / Λ.ω₁) with hTauDef2
-  have hCoord : ∀ m n : ℤ, Λ.basis.coord 1 (m * Λ.ω₁ + n * Λ.ω₂) = n := by
+  have hCoordTwo : ∀ m n : ℤ, Λ.basis.coord 1 (m * Λ.ω₁ + n * Λ.ω₂) = n := by
     intro m n
     rw [show (m : ℂ) * Λ.ω₁ + n * Λ.ω₂ = (m : ℝ) • Λ.basis 0 + (n : ℝ) • Λ.basis 1 by
       simp [Complex.real_smul], map_add, map_smul, map_smul, Module.Basis.coord_apply,
       Module.Basis.coord_apply, Module.Basis.repr_self, Module.Basis.repr_self]
     simp
-  have hTauEval4 : ∀ n : ℤ, ((ε * n : ℤ) : ℂ) * τ = n * (Λ.ω₂ / Λ.ω₁) := by
+  have hEpsTau : ∀ n : ℤ, ((ε * n : ℤ) : ℂ) * τ = n * (Λ.ω₂ / Λ.ω₁) := by
     intro n
     rw [hTauDef2]
     push_cast
     linear_combination ((n : ℂ) * (Λ.ω₂ / Λ.ω₁)) * hε
-  have hDivEq2 : ∀ m n : ℤ, ((m : ℂ) * Λ.ω₁ + n * Λ.ω₂) / Λ.ω₁ = m + ((ε * n : ℤ) : ℂ) * τ := by
+  have hDivEq : ∀ m n : ℤ, ((m : ℂ) * Λ.ω₁ + n * Λ.ω₂) / Λ.ω₁ = m + ((ε * n : ℤ) : ℂ) * τ := by
     intro m n
-    rw [hTauEval4]
+    rw [hEpsTau]
     field_simp
   let η : ℂ →ₗ[ℝ] ℂ := (Λ.basis.coord 1).smulRight (-2 * π * I * ε / Λ.ω₁)
   have hη : ∀ m n : ℤ, η (m * Λ.ω₁ + n * Λ.ω₂) = -2 * π * I * ε * n / Λ.ω₁ := by
     intro m n
-    simp only [η, LinearMap.smulRight_apply, hCoord, Complex.real_smul]
+    simp only [η, LinearMap.smulRight_apply, hCoordTwo, Complex.real_smul]
     push_cast
     ring
   let θ : ℂ → ℂ := fun z => oddTheta τ (z / Λ.ω₁)
-  have hDistEq : ∀ ω ∈ Λ.lattice, ∃ s : ℤˣ, ∀ z, θ (z + ω) = (s : ℤ) * cexp (η ω * (z + ω / 2)) * θ z := by
+  have hQuasiPeriodic : ∀ ω ∈ Λ.lattice, ∃ s : ℤˣ, ∀ z, θ (z + ω) = (s : ℤ) * cexp (η ω * (z + ω / 2)) * θ z := by
     intro ω hω
     obtain ⟨m, n, rfl⟩ := PeriodPair.mem_lattice.mp hω
     refine ⟨(m + ε * n + m * (ε * n)).negOnePow, fun z => ?_⟩
     simp only [θ]
-    rw [add_div, hDivEq2, oddTheta_add_lattice hτ, hη]
+    rw [add_div, hDivEq, oddTheta_add_lattice hτ, hη]
     congr 2
-    rw [hTauEval4]
+    rw [hEpsTau]
     push_cast
     field_simp
-  have hZeroTerm : ∀ z, θ z = 0 ↔ z ∈ Λ.lattice := by
+  have hZeroIff : ∀ z, θ z = 0 ↔ z ∈ Λ.lattice := by
     intro z
     simp only [θ]
     rw [oddTheta_eq_zero_iff hτ, PeriodPair.mem_lattice]
@@ -77,20 +77,20 @@ theorem exists_theta_function : LatticeThetaExists := by
       push_cast
       field_simp
     · rintro ⟨m, n, rfl⟩
-      exact ⟨m, ε * n, hDivEq2 m n⟩
+      exact ⟨m, ε * n, hDivEq m n⟩
   have hdiff : Differentiable ℂ θ := (differentiable_oddTheta hτ).comp (by fun_prop)
-  have hdNonneg : deriv θ 0 ≠ 0 := by
-    have hBounds2 : HasDerivAt (fun z : ℂ => z / Λ.ω₁) (1 / Λ.ω₁) 0 := by
+  have hDerivNe : deriv θ 0 ≠ 0 := by
+    have hDivDeriv : HasDerivAt (fun z : ℂ => z / Λ.ω₁) (1 / Λ.ω₁) 0 := by
       simpa using (hasDerivAt_id (0 : ℂ)).div_const Λ.ω₁
     have hout : HasDerivAt (oddTheta τ) (deriv (oddTheta τ) 0) (0 / Λ.ω₁) := by
       rw [zero_div]
       exact (differentiable_oddTheta hτ 0).hasDerivAt
     show deriv (oddTheta τ ∘ fun z => z / Λ.ω₁) 0 ≠ 0
-    rw [(hout.comp 0 hBounds2).deriv]
+    rw [(hout.comp 0 hDivDeriv).deriv]
     exact mul_ne_zero (deriv_oddTheta_zero_ne_zero hτ) (one_div_ne_zero h1)
-  refine ⟨η, θ, hdiff, hZeroTerm, fun z hz => ?_, hDistEq⟩
-  obtain ⟨s, hs⟩ := hDistEq z hz
-  have hTheta : θ 0 = 0 := (hZeroTerm 0).mpr (zero_mem _)
+  refine ⟨η, θ, hdiff, hZeroIff, fun z hz => ?_, hQuasiPeriodic⟩
+  obtain ⟨s, hs⟩ := hQuasiPeriodic z hz
+  have hThetaZero : θ 0 = 0 := (hZeroIff 0).mpr (zero_mem _)
   have hR : HasDerivAt (fun w => ((s : ℤ) : ℂ) * cexp (η z * (w + z / 2)) * θ w)
       (((s : ℤ) : ℂ) * (cexp (η z * (0 + z / 2)) * (η z * 1)) * θ 0 +
         ((s : ℤ) : ℂ) * cexp (η z * (0 + z / 2)) * deriv θ 0) 0 := by
@@ -100,8 +100,8 @@ theorem exists_theta_function : LatticeThetaExists := by
   have hL : deriv (fun w => θ (w + z)) 0 = deriv θ z := by
     rw [deriv_comp_add_const, zero_add]
   rw [← hL, show (fun w => θ (w + z)) = fun w => ((s : ℤ) : ℂ) * cexp (η z * (w + z / 2)) * θ w from funext hs,
-    hR.deriv, hTheta, mul_zero, zero_add]
-  refine mul_ne_zero (mul_ne_zero ?_ (Complex.exp_ne_zero _)) hdNonneg
+    hR.deriv, hThetaZero, mul_zero, zero_add]
+  refine mul_ne_zero (mul_ne_zero ?_ (Complex.exp_ne_zero _)) hDerivNe
   norm_cast
   exact s.ne_zero
 

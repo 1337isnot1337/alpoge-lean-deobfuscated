@@ -27,7 +27,7 @@ variable {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}} [AlgebraicGeometry
   (S : AffineSpaceEmbedding k Y hDimY)
 
 def centersInSingularLocus : Prop :=
-  ∀ i, i < S.residueCount → ∀ p : ↥(S.strictSubscheme i),
+  ∀ i, i < S.length3 → ∀ p : ↥(S.strictSubscheme i),
     p ∈ (((S.closureCenterIdeal i).support : TopologicalSpace.Closeds ↥(S.strictSubscheme i)) :
         Set ↥(S.strictSubscheme i)) →
       (S.strictCompose i ≫ S.strictZeroToY).base p ∈

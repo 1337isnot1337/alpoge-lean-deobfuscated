@@ -57,7 +57,7 @@ theorem sum_or_diff_reduces_to_infinity (hW : ShortGoodReductionModel val W) {P 
   have hx1 : P.xRep 0 ∈ val.integer := hxP
   have hx2 : Q.xRep 0 ∈ val.integer := hxQ
   have ha4 : W.a₄ ∈ val.integer := hW.valA4Le
-  have haSix2 : W.a₆ ∈ val.integer := hW.valA6Le
+  have hA6Mem : W.a₆ ∈ val.integer := hW.valA6Le
   have hyx : val (Q.xRep 0 - P.xRep 0) < 1 := by rwa [Valuation.map_sub_swap]
   have hint : val (4 * (3 * P.xRep 0 ^ 2 + 4 * W.a₄) * xProductNumerator W (P.xRep 0) (Q.xRep 0) +
       -(3 * P.xRep 0 ^ 3 - 5 * W.a₄ * P.xRep 0 - 27 * W.a₆) * xSumNumerator W (P.xRep 0) (Q.xRep 0) +
@@ -76,9 +76,9 @@ theorem sum_or_diff_reduces_to_infinity (hW : ShortGoodReductionModel val W) {P 
       repeat' first | exact ofNat_mem _ _ | assumption | apply add_mem | apply sub_mem |
         apply mul_mem | apply neg_mem | apply pow_mem))) hyx
   have h4 : val (4 : K) = 1 := by
-    rw [show (4 : K) = 2 * 2 by norm_num, map_mul, hW.discr_quadratic_eq_roots, one_mul]
+    rw [show (4 : K) = 2 * 2 by norm_num, map_mul, hW.valTwo, one_mul]
   have hΔ := congrArg val (neg_discr_eq_linear_combination hW (P.xRep 0) (Q.xRep 0))
-  rw [Valuation.map_neg, hW.deltaEq, map_mul, h4, one_mul] at hΔ
+  rw [Valuation.map_neg, hW.valDisc, map_mul, h4, one_mul] at hΔ
   exact (lt_irrefl (1 : WithZero (Multiplicative ℤ))) (hΔ ▸ hint)
 
 end ArithmeticResults

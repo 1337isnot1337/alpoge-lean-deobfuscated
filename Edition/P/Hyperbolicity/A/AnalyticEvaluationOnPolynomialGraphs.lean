@@ -16,13 +16,13 @@ private lemma dense_polynomial_ne_zero {n : ℕ} {h : MvPolynomial (Fin n) ℂ} 
   rw [dense_iff_inter_open]
   intro O hO ⟨z, hz⟩
   by_contra hempty
-  have hZeroTerm : (fun ξ : ComplexVec n => MvPolynomial.eval ξ h) =ᶠ[𝓝 z] 0 := by
+  have hEvalEventuallyZero : (fun ξ : ComplexVec n => MvPolynomial.eval ξ h) =ᶠ[𝓝 z] 0 := by
     filter_upwards [hO.mem_nhds hz] with ξ hξ
     by_contra hNonzero
     exact hempty ⟨ξ, hξ, hNonzero⟩
-  have imported_bound_spec := (AnalyticOnNhd.eval_mvPolynomial h).eqOn_zero_of_preconnected_of_eventuallyEq_zero
-    isPreconnected_univ (mem_univ z) hZeroTerm
-  exact hh (MvPolynomial.funext fun ξ => by simpa using imported_bound_spec (mem_univ ξ))
+  have hEqOnZero := (AnalyticOnNhd.eval_mvPolynomial h).eqOn_zero_of_preconnected_of_eventuallyEq_zero
+    isPreconnected_univ (mem_univ z) hEvalEventuallyZero
+  exact hh (MvPolynomial.funext fun ξ => by simpa using hEqOnZero (mem_univ ξ))
 
 private lemma sq_norm_pos_of_ne_zero3 {k : ℕ} {y : ComplexVec k} (hy : y ≠ 0) : 0 < normSq2 y := by
   obtain ⟨i, hi⟩ := Function.ne_iff.1 hy
@@ -65,7 +65,7 @@ private lemma analytic_at_weighted_minor_form2 {n M k P : ℕ} {x : ComplexVec n
       analyticAt_const.mul (Finset.analyticAt_fun_prod _ fun j _ => hB _ _)))
 
 theorem analytic_graph_evaluation_step : ConclusionOfPointwiseAndPotentialBounds := by
-  intro hThetaType hInitial4 _ hPairing2 hValuationLe hLocalEstimates hDiscr3 hDiscrAux M n C Z u δ hn hδ hD hSetAux
+  intro hThetaType hInitial2 _ hPairing hValuationLe hLocalEstimates hDiscr hDiscrAux M n C Z u δ hn hδ hD hSetAux
   obtain ⟨K, hK⟩ := hValuationLe (M + 1) n C
   let C' : MetricCone3 (M + 1) n := ⟨C, K, hK⟩
   let y : ComplexVec n × ℂ → ComplexVec (M + 1) := Z.ratio_const_of_sq_eq u.num 1
@@ -75,23 +75,23 @@ theorem analytic_graph_evaluation_step : ConclusionOfPointwiseAndPotentialBounds
     C.weightedLogGramPotential δ (C'.infimumEnvelope δ) (y p) (c p) - (1 + δ) * Real.log (‖P p‖ ^ 2)
   obtain ⟨a, ha⟩ := (hLocalEstimates (M + 1) n C' δ hn).1
   obtain ⟨B, hB⟩ := u.compare
-  have hScaleBound8 : ∀ x, C'.infimumEnvelope δ x ≤ max a 0 := by
+  have hLeMax : ∀ x, C'.infimumEnvelope δ x ≤ max a 0 := by
     intro x
     show sInf _ ≤ _
     by_cases hb : BddBelow {a | ∃ ψ, C'.isAdmissibleWeight2 δ ψ ∧ ψ x = a}
     · exact (csInf_le hb ⟨fun _ => a, ha, rfl⟩).trans (le_max_left _ _)
     · rw [Real.sInf_of_not_bddBelow hb]
       exact le_max_right _ _
-  have hPAux : ∀ p ∈ Z.periodPoints2, 0 < normSq2 (y p) ∧ 0 < blockMinGram (C.valueFrame (y p) (c p)) ∧ 0 < B ∧ 0 < ‖P p‖ ^ 2 := by
+  have hPosFacts : ∀ p ∈ Z.periodPoints2, 0 < normSq2 (y p) ∧ 0 < blockMinGram (C.valueFrame (y p) (c p)) ∧ 0 < B ∧ 0 < ‖P p‖ ^ 2 := by
     intro p hp
     have hb := u.basis p hp
     have hY : 0 < normSq2 (y p) := sq_norm_pos_of_ne_zero3 hb.1.1.1
-    have hG : 0 < blockMinGram (C.valueFrame (y p) (c p)) := (((hInitial4 C.P (n + 1)).1 _).2.1).2 hb.2.2
+    have hG : 0 < blockMinGram (C.valueFrame (y p) (c p)) := (((hInitial2 C.P (n + 1)).1 _).2.1).2 hb.2.2
     have hX : 0 < 1 + normSq2 p.1 := by
       have : 0 ≤ normSq2 p.1 := Finset.sum_nonneg fun _ _ => by positivity
       linarith
     have hcmp : normSq2 (y p) * blockMinGram (C.valueFrame (y p) (c p)) ≤ B * (‖P p‖ ^ 2 * (1 + normSq2 p.1)) := (hB p hp _ rfl).1
-    have hProdBound := lt_of_lt_of_le (mul_pos hY hG) hcmp
+    have hProdPos := lt_of_lt_of_le (mul_pos hY hG) hcmp
     have hQ : 0 ≤ ‖P p‖ ^ 2 * (1 + normSq2 p.1) := by positivity
     have hBPos : 0 < B := by
       by_contra hB5
@@ -100,75 +100,75 @@ theorem analytic_graph_evaluation_step : ConclusionOfPointwiseAndPotentialBounds
     refine ⟨hY, hG, hBPos, ?_⟩
     by_contra hP
     have h0 : ‖P p‖ ^ 2 = 0 := le_antisymm (not_lt.1 hP) (by positivity)
-    rw [h0, zero_mul, mul_zero] at hProdBound
-    exact lt_irrefl _ hProdBound
+    rw [h0, zero_mul, mul_zero] at hProdPos
+    exact lt_irrefl _ hProdPos
   refine ⟨w, (1 + δ) * Real.log B + max a 0, ?_, ?_⟩
   · intro U t hUt
     obtain ⟨hU, htd, htp⟩ := hUt
-    have hPowAux4 : AnalyticOnNhd ℂ t U := ((hThetaType n U hU).1 t htd).1
+    have htAnalytic : AnalyticOnNhd ℂ t U := ((hThetaType n U hU).1 t htd).1
     let χ : ComplexVec n → ComplexVec (M + 1) := fun ξ => y (ξ, t ξ)
     let b : ComplexVec n → Fin n → ComplexVec C.R := fun ξ => c (ξ, t ξ)
-    have hχ : AnalyticOnNhd ℂ χ U := AnalyticOnNhd.pi fun i => analyticOnNhd_decay_graph Z htp hPowAux4 u.num 1 i
+    have hχ : AnalyticOnNhd ℂ χ U := AnalyticOnNhd.pi fun i => analyticOnNhd_decay_graph Z htp htAnalytic u.num 1 i
     have hbj : ∀ j r, AnalyticOnNhd ℂ (fun ξ => b ξ j r) U := fun j r =>
-      analyticOnNhd_decay_graph Z htp hPowAux4 (u.lift j) 1 r
+      analyticOnNhd_decay_graph Z htp htAnalytic (u.lift j) 1 r
     have hb : AnalyticOnNhd ℂ b U := AnalyticOnNhd.pi fun j => AnalyticOnNhd.pi fun r => hbj j r
-    have hInitial : ∀ ξ ∈ U, ∀ j, fderiv ℂ χ ξ (restrictToVar j) = evalFieldCombination C.field (χ ξ) (b ξ j) :=
+    have hFDeriv : ∀ ξ ∈ U, ∀ j, fderiv ℂ χ ξ (restrictToVar j) = evalFieldCombination C.field (χ ξ) (b ξ j) :=
       u.derivRatio2 U t ⟨hU, htd, htp⟩
     have hg : AnalyticOnNhd ℂ (fun ξ => P (ξ, t ξ)) U := fun ξ hξ =>
-      analytic_at_weighted_minor_form2 u.coeff (fun i => analyticOnNhd_decay_graph Z htp hPowAux4 u.num 1 i ξ hξ)
+      analytic_at_weighted_minor_form2 u.coeff (fun i => analyticOnNhd_decay_graph Z htp htAnalytic u.num 1 i ξ hξ)
         (analytic_at_value_frame_apply C (hχ ξ hξ) fun j r => hbj j r ξ hξ)
     refine hDiscrAux (M + 1) n C' δ U χ b (fun ξ => P (ξ, t ξ)) (fun ξ => w (ξ, t ξ)) hn hU hχ hb hg ?_
     intro s hs
     have hbs := u.basis _ (htp s hs)
     have hframe : chartFrame2 χ s = Fin.cons (χ s) fun j => evalFieldCombination C.field (χ s) (b s j) := by
-      simp only [chartFrame2, hInitial s hs]
-    refine ⟨?_, hbs.2, fun j => (hInitial s hs j).symm, ?_, rfl, ?_⟩
+      simp only [chartFrame2, hFDeriv s hs]
+    refine ⟨?_, hbs.2, fun j => (hFDeriv s hs j).symm, ?_, rfl, ?_⟩
     · rw [hframe]
-      exact ((hPairing2 (M + 1) n C (χ s) hbs.1.1).2.1 (b s) hbs.2).2.1 hbs.1
+      exact ((hPairing (M + 1) n C (χ s) hbs.1.1).2.1 (b s) hbs.2).2.1 hbs.1
     · intro h0
       change P (s, t s) = 0 at h0
-      have h2 := (hPAux _ (htp s hs)).2.2.2
+      have h2 := (hPosFacts _ (htp s hs)).2.2.2
       rw [h0, norm_zero] at h2
       norm_num at h2
-    · obtain ⟨D, hDerivZero5⟩ := hD (s, t s) (htp s hs)
-      obtain ⟨v, hWitness⟩ := ((hPairing2 (M + 1) n C (χ s) hbs.1.1).2.2.1 hbs.1).2
+    · obtain ⟨D, hDSpec⟩ := hD (s, t s) (htp s hs)
+      obtain ⟨v, hvSpec⟩ := ((hPairing (M + 1) n C (χ s) hbs.1.1).2.2.1 hbs.1).2
       have hUs : U ∈ 𝓝 s := hU.mem_nhds hs
       have hχs : Tendsto χ (𝓝 s) (𝓝[C.periodPoints2] (χ s)) :=
         tendsto_nhdsWithin_iff.2 ⟨(hχ s hs).continuousAt.tendsto,
           Filter.mem_of_superset hUs fun r hr => (u.basis _ (htp r hr)).1.1⟩
-      have hRealization : ∀ᶠ r in 𝓝 s, r ∈ U ∧ C.hasTangentGrowthBound (χ r) D ∧ C.SlopeInequality2 (χ r) v :=
-        Filter.Eventually.and hUs (((hχ s hs).continuousAt.tendsto.eventually hDerivZero5).and (hχs.eventually hWitness))
-      obtain ⟨O, hPRelation, hOo, hsMem⟩ := _root_.eventually_nhds_iff.1 hRealization
+      have hEventually : ∀ᶠ r in 𝓝 s, r ∈ U ∧ C.hasTangentGrowthBound (χ r) D ∧ C.SlopeInequality2 (χ r) v :=
+        Filter.Eventually.and hUs (((hχ s hs).continuousAt.tendsto.eventually hDSpec).and (hχs.eventually hvSpec))
+      obtain ⟨O, hOSubset, hOo, hsMemO⟩ := _root_.eventually_nhds_iff.1 hEventually
       refine ⟨D + v, ?_⟩
-      filter_upwards [hOo.mem_nhds hsMem] with r hr φ hφ
-      obtain ⟨δ', hDeltaPos5, hDeltaPos⟩ := (((hLocalEstimates (M + 1) n C' δ hn).2.1 φ hφ).filter_mono nhdsWithin_le_nhds |>.and
+      filter_upwards [hOo.mem_nhds hsMemO] with r hr φ hφ
+      obtain ⟨δ', hDeltaPos2, hDeltaSpec⟩ := (((hLocalEstimates (M + 1) n C' δ hn).2.1 φ hφ).filter_mono nhdsWithin_le_nhds |>.and
         (self_mem_nhdsWithin : Ioi δ ∈ 𝓝[>] δ)).exists
-      obtain ⟨h, hhNonneg2, hh⟩ := hSetAux δ' hDeltaPos
-      have hGrowth9 : ∀ r' ∈ O ∩ {ξ | MvPolynomial.eval ξ h ≠ 0}, -(D + v) ≤ φ (χ r') := by
-        rintro r' ⟨hValRLeOne, hNearby⟩
-        obtain ⟨hPointData, hDAux5, hvAux2⟩ := hPRelation r' hValRLeOne
-        have := hDiscr3 (M + 1) n C' δ' φ (χ r') D v (by linarith) hDeltaPos5
-          (u.basis _ (htp r' hPointData)).1 hDAux5 (hh _ (htp r' hPointData) hNearby) hvAux2
+      obtain ⟨h, hPolyNe, hh⟩ := hSetAux δ' hDeltaSpec
+      have hPhiLower : ∀ r' ∈ O ∩ {ξ | MvPolynomial.eval ξ h ≠ 0}, -(D + v) ≤ φ (χ r') := by
+        rintro r' ⟨hrO, hEvalNe⟩
+        obtain ⟨hrU, hDAux, hvAux⟩ := hOSubset r' hrO
+        have := hDiscr (M + 1) n C' δ' φ (χ r') D v (by linarith) hDeltaPos2
+          (u.basis _ (htp r' hrU)).1 hDAux (hh _ (htp r' hrU) hEvalNe) hvAux
         linarith
-      have hClosed4 : r ∈ closure (O ∩ {ξ | MvPolynomial.eval ξ h ≠ 0}) :=
-        (dense_polynomial_ne_zero hhNonneg2).open_subset_closure_inter hOo hr
+      have hrClosure : r ∈ closure (O ∩ {ξ | MvPolynomial.eval ξ h ≠ 0}) :=
+        (dense_polynomial_ne_zero hPolyNe).open_subset_closure_inter hOo hr
       have hcont : ContinuousWithinAt (fun ξ => φ (χ ξ)) O r :=
-        (hφ.1.1.continuousOn.comp (hχ.continuousOn.mono fun ξ hξ => (hPRelation ξ hξ).1)
-          fun ξ hξ => (u.basis _ (htp ξ (hPRelation ξ hξ).1)).1.1.1) r hr
-      have := mem_closure_iff_nhdsWithin_neBot.1 hClosed4
+        (hφ.1.1.continuousOn.comp (hχ.continuousOn.mono fun ξ hξ => (hOSubset ξ hξ).1)
+          fun ξ hξ => (u.basis _ (htp ξ (hOSubset ξ hξ).1)).1.1.1) r hr
+      have := mem_closure_iff_nhdsWithin_neBot.1 hrClosure
       exact ge_of_tendsto (hcont.tendsto.mono_left (nhdsWithin_mono _ inter_subset_left))
-        (eventually_nhdsWithin_of_forall hGrowth9)
+        (eventually_nhdsWithin_of_forall hPhiLower)
   · intro p hp
-    obtain ⟨hY, hG, hBPos, hP⟩ := hPAux p hp
+    obtain ⟨hY, hG, hBPos, hP⟩ := hPosFacts p hp
     have hX : 0 < 1 + normSq2 p.1 := by
       have : 0 ≤ normSq2 p.1 := Finset.sum_nonneg fun _ _ => by positivity
       linarith
     have hcmp : normSq2 (y p) * blockMinGram (C.valueFrame (y p) (c p)) ≤ B * (‖P p‖ ^ 2 * (1 + normSq2 p.1)) := (hB p hp _ rfl).1
-    have hlog := Real.log_le_log (mul_pos hY hG) hcmp
+    have hLogLe := Real.log_le_log (mul_pos hY hG) hcmp
     rw [Real.log_mul hY.ne' hG.ne', Real.log_mul hBPos.ne' (mul_pos hP hX).ne',
-      Real.log_mul hP.ne' hX.ne'] at hlog
-    have key := mul_le_mul_of_nonneg_left hlog (by linarith : (0 : ℝ) ≤ 1 + δ)
-    have he := hScaleBound8 (y p)
+      Real.log_mul hP.ne' hX.ne'] at hLogLe
+    have key := mul_le_mul_of_nonneg_left hLogLe (by linarith : (0 : ℝ) ≤ 1 + δ)
+    have he := hLeMax (y p)
     simp only [w, Pair.weightedLogGramPotential]
     push_cast
     linarith

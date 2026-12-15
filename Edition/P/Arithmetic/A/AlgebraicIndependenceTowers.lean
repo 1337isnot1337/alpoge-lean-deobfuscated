@@ -46,12 +46,12 @@ theorem linearIndependent_adjoin_extend (x : κ → M) (y : ι' → E) (hy : Alg
     exact ⟨q, hq⟩
   choose p hp using hP
   let Q : ι → MvPolynomial ι' M := fun i => map (aeval x).toRingHom (sumAlgEquiv K ι' κ (p i))
-  have hUnitEval : ∀ i, (g i : E) = aeval y (Q i) := fun i => by rw [← hp i, aeval_sumElim_eq]
+  have hgEq : ∀ i, (g i : E) = aeval y (Q i) := fun i => by rw [← hp i, aeval_sumElim_eq]
   have hsum : aeval y (∑ i ∈ s, C (v i) * Q i) = aeval y (0 : MvPolynomial ι' M) := by
-    simp only [map_sum, map_mul, aeval_C, map_zero, ← hUnitEval]
+    simp only [map_sum, map_mul, aeval_C, map_zero, ← hgEq]
     simpa [Subalgebra.smul_def, mul_comm] using hg
-  have hZeroTerm : ∑ i ∈ s, C (v i) * Q i = 0 := hy hsum
-  have hjAux3 : Q j = 0 := by
+  have hSumZero : ∑ i ∈ s, C (v i) * Q i = 0 := hy hsum
+  have hQjZero : Q j = 0 := by
     ext m
     have hc : ∀ i, (Q i).coeff m ∈ Algebra.adjoin K (Set.range x) := by
       intro i
@@ -59,10 +59,10 @@ theorem linearIndependent_adjoin_extend (x : κ → M) (y : ι' → E) (hy : Alg
       exact ⟨_, (coeff_map _ _ _).symm⟩
     have key := hWitness s (fun i => ⟨(Q i).coeff m, hc i⟩) ?_ j hj
     · simpa using congrArg Subtype.val key
-    · have h := congrArg (fun q : MvPolynomial ι' M => q.coeff m) hZeroTerm
+    · have h := congrArg (fun q : MvPolynomial ι' M => q.coeff m) hSumZero
       simpa [coeff_sum, coeff_C_mul, Subalgebra.smul_def, mul_comm] using h
   apply Subtype.ext
-  rw [hUnitEval, hjAux3, map_zero]
+  rw [hgEq, hQjZero, map_zero]
   rfl
 
 end Disjoint

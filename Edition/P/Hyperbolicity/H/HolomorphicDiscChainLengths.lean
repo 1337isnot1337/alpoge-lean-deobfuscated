@@ -46,40 +46,40 @@ theorem chain_of_chart_points {n : ℕ} {C : Cone N n} {S : Set (ComplexVec M)} 
   · have h0 := ImportedChain.refl (S := S) (k • A (χ t₁)) (c / k) (div_ne_zero hc hk)
     rw [smul_smul, div_mul_cancel₀ c hk] at h0
     simpa using h0
-  set hInvol := t₂ - t₁ with hDegreeLe
-  have hd : 0 < ‖hInvol‖ := norm_pos_iff.2 (sub_ne_zero.2 hNonzero.symm)
-  set u : ComplexVec n := ((R / (2 * ‖hInvol‖) : ℝ) : ℂ) • hInvol with hu
-  have hUnit : ‖u‖ = R / 2 := by
+  set diff := t₂ - t₁ with hDegreeLe
+  have hd : 0 < ‖diff‖ := norm_pos_iff.2 (sub_ne_zero.2 hNonzero.symm)
+  set u : ComplexVec n := ((R / (2 * ‖diff‖) : ℝ) : ℂ) • diff with hu
+  have hNormU : ‖u‖ = R / 2 := by
     rw [hu, norm_smul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
     field_simp
   have hmem : ∀ z ∈ ball (0 : ℂ) 1, t₁ + z • u ∈ ball (0 : ComplexVec n) R := by
     intro z hz
     rw [mem_ball_zero_iff] at hz h₁ ⊢
     calc ‖t₁ + z • u‖ ≤ ‖t₁‖ + ‖z‖ * ‖u‖ := (norm_add_le _ _).trans (by rw [norm_smul])
-      _ < R / 4 + R / 2 := add_lt_add_of_lt_of_le h₁ (by rw [hUnit]; nlinarith [norm_nonneg z])
+      _ < R / 4 + R / 2 := add_lt_add_of_lt_of_le h₁ (by rw [hNormU]; nlinarith [norm_nonneg z])
       _ < R := by linarith
   set D : ℂ → ComplexVec M := fun z => k • A (χ (t₁ + z • u)) with hDDef
   have hD : DifferentiableOn ℂ D (ball 0 1) := fun z hz =>
     (((hA _).comp z ((hχ _ (hmem z hz)).1.comp z (by fun_prop))).const_smul k).differentiableWithinAt
-  have hDLe2 : ∀ z ∈ ball (0 : ℂ) 1, D z ∈ S := fun z hz =>
+  have hDMem : ∀ z ∈ ball (0 : ℂ) 1, D z ∈ S := fun z hz =>
     hS.2.2 _ (hMapsTo15 _ (hχ _ (hmem z hz)).2) k hk
-  set s : ℝ := 2 * ‖hInvol‖ / R with hs
+  set s : ℝ := 2 * ‖diff‖ / R with hs
   have hs0 : 0 ≤ s := by positivity
   have hs1 : s < 1 := by
     rw [mem_ball_zero_iff] at h₁ h₂
     rw [hs, div_lt_one hR]
     linarith [norm_sub_le t₂ t₁]
   have hns : ‖(s : ℂ)‖ = s := by rw [Complex.norm_real, Real.norm_of_nonneg hs0]
-  have hch := chain_of_holomorphic_disk D hD hDLe2 (a := (s : ℂ)) (c := c / k) (by rwa [hns])
+  have hch := chain_of_holomorphic_disk D hD hDMem (a := (s : ℂ)) (c := c / k) (by rwa [hns])
     (div_ne_zero hc hk)
-  have hsu : (s : ℂ) • u = hInvol := by
-    rw [hu, smul_smul, ← Complex.ofReal_mul, show s * (R / (2 * ‖hInvol‖)) = 1 by
+  have hScaleU : (s : ℂ) • u = diff := by
+    rw [hu, smul_smul, ← Complex.ofReal_mul, show s * (R / (2 * ‖diff‖)) = 1 by
       rw [hs]; field_simp, Complex.ofReal_one, one_smul]
   have hD0 : D 0 = k • A (χ t₁) := by simp [D]
-  have hEvalNe : (c / k) • D s = c • A (χ t₂) := by
+  have hScaledD : (c / k) • D s = c • A (χ t₂) := by
     simp only [D]
-    rw [hsu, hDegreeLe, add_sub_cancel, smul_smul, div_mul_cancel₀ c hk]
-  rw [hns, hD0, hEvalNe] at hch
+    rw [hScaleU, hDegreeLe, add_sub_cancel, smul_smul, div_mul_cancel₀ c hk]
+  rw [hns, hD0, hScaledD] at hch
   exact hch
 
 theorem eventually_short_chains_both_directions (idem3 : ConeGeometry3) {n : ℕ} {C : Cone N n} {S : Set (ComplexVec M)}
@@ -89,20 +89,20 @@ theorem eventually_short_chains_both_directions (idem3 : ConeGeometry3) {n : ℕ
     (hη : 0 < η) : ∀ᶠ x in 𝓝[C.periodPoints2] x₀, ∀ c : ℂ, c ≠ 0 →
       (∃ L < η, ImportedChain S L (A x₀) (c • A x)) ∧ ∃ L < η, ImportedChain S L (A x) (c • A x₀) := by
   obtain ⟨V, hV⟩ := ((idem3 N n C).2.2 x₀ hx₀).2.1
-  obtain ⟨χ, hChiAnalytic, hInitial, hfr⟩ := ((idem3 N n C).2.2 x₀ hx₀).2.2.2.1 V hV
-  have hChiNeZero : χ 0 = x₀ := by simpa [chartFrame2] using congrFun hInitial 0
-  have hcov := ((idem3 N n C).2.2 x₀ hx₀).2.2.2.2 χ 0 hChiAnalytic hChiNeZero hfr
-  have hRealization : ∀ᶠ t in 𝓝 (0 : ComplexVec n), DifferentiableAt ℂ χ t ∧ χ t ∈ C.periodPoints2 ∩ U := by
-    filter_upwards [hChiAnalytic.eventually_analyticAt, hfr,
-      hChiAnalytic.continuousAt.preimage_mem_nhds (hU.mem_nhds (hChiNeZero ▸ hMemU11))] with t h1 h2 h3
+  obtain ⟨χ, hDiff, hChiEq, hfr⟩ := ((idem3 N n C).2.2 x₀ hx₀).2.2.2.1 V hV
+  have hChiZero : χ 0 = x₀ := by simpa [chartFrame2] using congrFun hChiEq 0
+  have hcov := ((idem3 N n C).2.2 x₀ hx₀).2.2.2.2 χ 0 hDiff hChiZero hfr
+  have hEventually : ∀ᶠ t in 𝓝 (0 : ComplexVec n), DifferentiableAt ℂ χ t ∧ χ t ∈ C.periodPoints2 ∩ U := by
+    filter_upwards [hDiff.eventually_analyticAt, hfr,
+      hDiff.continuousAt.preimage_mem_nhds (hU.mem_nhds (hChiZero ▸ hMemU11))] with t h1 h2 h3
     exact ⟨h1.differentiableAt, h2.1, h3⟩
-  obtain ⟨R, hR, hRb⟩ := Metric.eventually_nhds_iff_ball.1 hRealization
+  obtain ⟨R, hR, hRb⟩ := Metric.eventually_nhds_iff_ball.1 hEventually
   have hfc : ContinuousAt (fun s : ℝ => Real.log ((1 + s) / (1 - s))) 0 := by
     refine ContinuousAt.log ?_ ?_
     · exact (continuousAt_const.add continuousAt_id).div (continuousAt_const.sub continuousAt_id)
         (by norm_num)
     · norm_num
-  obtain ⟨δ₀, hδ₀, hDeltaControl⟩ := Metric.continuousAt_iff.1 hfc η hη
+  obtain ⟨δ₀, hδ₀, hDelta⟩ := Metric.continuousAt_iff.1 hfc η hη
   set r := min (R / 4) (δ₀ * R / 4) with hr
   have hr0 : 0 < r := lt_min (by positivity) (by positivity)
   have hlen : ∀ t₁ t₂ : ComplexVec n, ‖t₂ - t₁‖ < 2 * r →
@@ -111,11 +111,11 @@ theorem eventually_short_chains_both_directions (idem3 : ConeGeometry3) {n : ℕ
     have hs : dist (2 * ‖t₂ - t₁‖ / R) 0 < δ₀ := by
       rw [Real.dist_0_eq_abs, abs_of_nonneg (by positivity), div_lt_iff₀ hR]
       nlinarith [min_le_right (R / 4) (δ₀ * R / 4)]
-    have h1 := hDeltaControl hs
+    have h1 := hDelta hs
     rw [Real.dist_eq] at h1
     simp only [add_zero, sub_zero, div_one, Real.log_one] at h1
     exact (le_abs_self _).trans_lt h1
-  have hZero17 : (0 : ComplexVec n) ∈ ball (0 : ComplexVec n) r := mem_ball_self hr0
+  have hZeroMem : (0 : ComplexVec n) ∈ ball (0 : ComplexVec n) r := mem_ball_self hr0
   have hsub : ball (0 : ComplexVec n) r ⊆ ball 0 (R / 4) := ball_subset_ball (min_le_left _ _)
   have hd : ∀ t₁ ∈ ball (0 : ComplexVec n) r, ∀ t₂ ∈ ball (0 : ComplexVec n) r, ‖t₂ - t₁‖ < 2 * r := by
     intro t₁ h₁ t₂ h₂
@@ -128,11 +128,11 @@ theorem eventually_short_chains_both_directions (idem3 : ConeGeometry3) {n : ℕ
     rintro rfl
     exact hxC.1 (zero_smul _ _)
   rw [hAs]
-  refine ⟨⟨_, hlen 0 t (hd 0 hZero17 t ht), ?_⟩, ⟨_, hlen t 0 (hd t ht 0 hZero17), ?_⟩⟩
-  · have h1 := chain_of_chart_points hS hA hMapsTo15 hR hRb (hsub hZero17) (hsub ht) one_ne_zero
+  refine ⟨⟨_, hlen 0 t (hd 0 hZeroMem t ht), ?_⟩, ⟨_, hlen t 0 (hd t ht 0 hZeroMem), ?_⟩⟩
+  · have h1 := chain_of_chart_points hS hA hMapsTo15 hR hRb (hsub hZeroMem) (hsub ht) one_ne_zero
       (mul_ne_zero hc (pow_ne_zero d hc'))
-    rwa [one_smul, hChiNeZero, ← smul_smul] at h1
-  · have h1 := chain_of_chart_points hS hA hMapsTo15 hR hRb (hsub ht) (hsub hZero17) (pow_ne_zero d hc') hc
-    rwa [hChiNeZero] at h1
+    rwa [one_smul, hChiZero, ← smul_smul] at h1
+  · have h1 := chain_of_chart_points hS hA hMapsTo15 hR hRb (hsub ht) (hsub hZeroMem) (pow_ne_zero d hc') hc
+    rwa [hChiZero] at h1
 
 end ArithmeticCore.Hyperbolic2.HolomorphicDiscChains

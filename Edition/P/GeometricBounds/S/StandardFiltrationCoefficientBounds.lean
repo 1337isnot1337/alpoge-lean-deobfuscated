@@ -20,48 +20,46 @@ private lemma matched_base_coeff_le_one (hN : C.MatchedGenerated) (w : ℕ) : v 
   simp only [SaturatedFiltration.c, hN.1, HahnSeries.coeff_single]
   split_ifs <;> simp
 
-private lemma coeff_le_one_of_scaling_box (hProduct3 : ∀ p ∈ scalingBox g, v (C.c p.1 p.2) ≤ 1) {j : ℕ}
+private lemma coeff_le_one_of_scaling_box (hCoeffLe26 : ∀ p ∈ scalingBox g, v (C.c p.1 p.2) ≤ 1) {j : ℕ}
     (hj : j ∈ Set.Icc (2 * g) (4 * g + 1)) (hm : IsMonicPole j (C.f j)) {w : ℕ}
     (hw : w ≤ (4 * g + 2) ^ 2) : v (C.c j w) ≤ 1 := by
   rcases Nat.eq_zero_or_pos w with rfl | hw0
   · rw [Nat.cast_zero, coeff_zero_of_monic_pole hm, map_one]
-  · apply hProduct3 (j, (w : ℤ))
+  · apply hCoeffLe26 (j, (w : ℤ))
     simp only [scalingBox, Finset.mem_product, Finset.mem_Icc]
     exact ⟨hj, by exact_mod_cast hw0, by exact_mod_cast hw⟩
 
 variable [CharZero E]
 
-private lemma successor_pair_coeff_bounds (hTorsionProd : BasisReduction) (hHeightEstimates : TwoElementRelation)
-    (hPairing2 : PairRelationCoeffBounds) (hg : 0 < g)
-    (hC : C.IsStandard) (hProduct3 : ∀ p ∈ scalingBox g, v (C.c p.1 p.2) ≤ 1) {k : ℕ}
+private lemma successor_pair_coeff_bounds (hBasisRed2 : BasisReduction) (hMinConj : TwoElementRelation) (hPairBounds3 : PairRelationCoeffBounds) (hg : 0 < g)
+    (hC : C.IsStandard) (hCoeffLe26 : ∀ p ∈ scalingBox g, v (C.c p.1 p.2) ≤ 1) {k : ℕ}
     (hk : 2 * g + k + 1 ≤ 4 * g + 1) {B : ℝ} (hB : 1 ≤ B)
     (hy : ∀ w : ℕ, v (C.c (2 * g + k) w) ≤ B ^ w) (w : ℕ) :
     (1 ≤ v ((2 * g + k : ℕ) : E) → v (C.c (2 * g + k + 1) w) ≤
         (B * 2 ^ 2 ^ ((2 * g + k) * (2 * g + k + 1) + 5)) ^ w) ∧
       (IsNonarchimedean v → v (C.c (2 * g + k + 1) w) * v ((2 * g + k : ℕ) : E) ^ (2 * w) ≤ B ^ w) := by
-  have hmono := (hTorsionProd E g C hC).2.1
-  have hMeanBound : IsMonicPole (2 * g + k) (C.f (2 * g + k)) := hmono _ (by omega)
-  have hZBound : IsMonicPole (2 * g + k + 1) (C.f (2 * g + k + 1)) := hmono _ (by omega)
+  have hmono := (hBasisRed2 E g C hC).2.1
+  have hMonoTop : IsMonicPole (2 * g + k) (C.f (2 * g + k)) := hmono _ (by omega)
+  have hMonoNext : IsMonicPole (2 * g + k + 1) (C.f (2 * g + k + 1)) := hmono _ (by omega)
   have hmem : ∀ j, C.f j ∈ C.ring := fun j => Algebra.subset_adjoin ⟨j, rfl⟩
   have hcop : (2 * g + k).Coprime (2 * g + k + 1) := by simp
-  obtain ⟨F, hF⟩ := (hHeightEstimates E _ _ _ _ (by omega) (by omega) hcop hMeanBound hZBound).2.2.2 g C inferInstance hC
+  obtain ⟨F, hF⟩ := (hMinConj E _ _ _ _ (by omega) (by omega) hcop hMonoTop hMonoNext).2.2.2 g C inferInstance hC
     (hmem _) (hmem _)
   have hab : (2 * g + k) * (2 * g + k + 1) ≤ (4 * g + 2) ^ 2 := by
     rw [sq]; exact Nat.mul_le_mul (by omega) (by omega)
-  exact hPairing2 E v _ _ _ _ F B (by omega) (by omega) hcop hMeanBound hZBound hF (by linarith) hy
-    (fun w hw => (coeff_le_one_of_scaling_box hProduct3 ⟨by omega, by omega⟩ hZBound (hw.trans hab)).trans (one_le_pow₀ hB)) w
+  exact hPairBounds3 E v _ _ _ _ F B (by omega) (by omega) hcop hMonoTop hMonoNext hF (by linarith) hy
+    (fun w hw => (coeff_le_one_of_scaling_box hCoeffLe26 ⟨by omega, by omega⟩ hMonoNext (hw.trans hab)).trans (one_le_pow₀ hB)) w
 
-private lemma coeff_bound_of_nat_abs_ge_one (hTorsionProd : BasisReduction) (hHeightEstimates : TwoElementRelation)
-    (hPairing2 : PairRelationCoeffBounds) (hg : 0 < g)
-    (hC : C.IsStandard) (hN : C.MatchedGenerated) (hProduct3 : ∀ p ∈ scalingBox g, v (C.c p.1 p.2) ≤ 1)
-    (hSup4 : ∀ a : ℕ, 0 < a → 1 ≤ v a) (k : ℕ) (hk : k ≤ 2 * g + 1) (w : ℕ) :
+private lemma coeff_bound_of_nat_abs_ge_one (hBasisRed2 : BasisReduction) (hMinConj : TwoElementRelation) (hPairBounds3 : PairRelationCoeffBounds) (hg : 0 < g)
+    (hC : C.IsStandard) (hN : C.MatchedGenerated) (hCoeffLe26 : ∀ p ∈ scalingBox g, v (C.c p.1 p.2) ≤ 1)
+    (hNatValGe : ∀ a : ℕ, 0 < a → 1 ≤ v a) (k : ℕ) (hk : k ≤ 2 * g + 1) (w : ℕ) :
     v (C.c (2 * g + k) w) ≤ (((2 : ℝ) ^ 2 ^ (4 * g * (4 * g + 1) + 5)) ^ k) ^ w := by
   induction k generalizing w with
   | zero => simpa using matched_base_coeff_le_one hN w
   | succ k ih =>
     have hD : (1 : ℝ) ≤ 2 ^ 2 ^ (4 * g * (4 * g + 1) + 5) := one_le_pow₀ (by norm_num)
-    have h := (successor_pair_coeff_bounds hTorsionProd hHeightEstimates hPairing2 hg hC hProduct3 (by omega) (one_le_pow₀ hD)
-      (ih (by omega)) w).1 (hSup4 _ (by omega))
+    have h := (successor_pair_coeff_bounds hBasisRed2 hMinConj hPairBounds3 hg hC hCoeffLe26 (by omega) (one_le_pow₀ hD)
+      (ih (by omega)) w).1 (hNatValGe _ (by omega))
     refine h.trans (pow_le_pow_left₀ (by positivity) ?_ w)
     have hab : (2 * g + k) * (2 * g + k + 1) ≤ 4 * g * (4 * g + 1) := Nat.mul_le_mul (by omega) (by omega)
     rw [pow_succ _ k]
@@ -85,9 +83,8 @@ private lemma pole_order_product_dvd_small (hg : 0 < g) {k : ℕ} (hk : k ≤ 2 
   calc 2 * g + k ≤ 4 * g + 2 := by omega
     _ ≤ (4 * g + 2) ^ 4 := Nat.le_self_pow (by norm_num) _
 
-private lemma nonarchimedean_coeff_bound (hTorsionProd : BasisReduction) (hHeightEstimates : TwoElementRelation)
-    (hPairing2 : PairRelationCoeffBounds) (hg : 0 < g)
-    (hC : C.IsStandard) (hN : C.MatchedGenerated) (hProduct3 : ∀ p ∈ scalingBox g, v (C.c p.1 p.2) ≤ 1)
+private lemma nonarchimedean_coeff_bound (hBasisRed2 : BasisReduction) (hMinConj : TwoElementRelation) (hPairBounds3 : PairRelationCoeffBounds) (hg : 0 < g)
+    (hC : C.IsStandard) (hN : C.MatchedGenerated) (hCoeffLe26 : ∀ p ∈ scalingBox g, v (C.c p.1 p.2) ≤ 1)
     (hna : IsNonarchimedean v) (k : ℕ) (hk : k ≤ 2 * g + 1) (w : ℕ) :
     v (C.c (2 * g + k) w) ≤ ((v (poleOrderProduct g k : E) ^ 2)⁻¹) ^ w := by
   have hle : ∀ n : ℕ, v (n : E) ≤ 1 := fun n =>
@@ -99,7 +96,7 @@ private lemma nonarchimedean_coeff_bound (hTorsionProd : BasisReduction) (hHeigh
     have hP := hpos _ (pole_order_product_ne_zero hg k)
     have hB : (1 : ℝ) ≤ (v (poleOrderProduct g k : E) ^ 2)⁻¹ :=
       one_le_inv₀ (by positivity) |>.mpr (pow_le_one₀ (v.nonneg _) (hle _))
-    have h := (successor_pair_coeff_bounds hTorsionProd hHeightEstimates hPairing2 hg hC hProduct3 (by omega) hB (ih (by omega)) w).2 hna
+    have h := (successor_pair_coeff_bounds hBasisRed2 hMinConj hPairBounds3 hg hC hCoeffLe26 (by omega) hB (ih (by omega)) w).2 hna
     have ha := hpos (2 * g + k) (by omega)
     have hsucc : poleOrderProduct g (k + 1) = poleOrderProduct g k * (2 * g + k) := by
       rw [poleOrderProduct, ← add_assoc, Finset.prod_Ico_succ_top (by omega)]; rfl
@@ -111,11 +108,11 @@ private lemma nonarchimedean_coeff_bound (hTorsionProd : BasisReduction) (hHeigh
     exact h
 
 theorem standard_bounds_from_pair_bounds : StandardBoundsFromPairBounds := by
-  intro hTorsionProd hHeightEstimates hPairing2 E _ _ v g C hg hC hN hProduct3 j hj w
+  intro hBasisRed2 hMinConj hPairBounds3 E _ _ v g C hg hC hN hCoeffLe26 j hj w
   obtain ⟨k, rfl⟩ : ∃ k, j = 2 * g + k := ⟨j - 2 * g, by have := hj.1; omega⟩
   have hk : k ≤ 2 * g + 1 := by have := hj.2; omega
-  refine ⟨fun hSup4 => ?_, fun hna => ?_⟩
-  · refine (coeff_bound_of_nat_abs_ge_one hTorsionProd hHeightEstimates hPairing2 hg hC hN hProduct3 hSup4 k hk w).trans
+  refine ⟨fun hNatValGe => ?_, fun hna => ?_⟩
+  · refine (coeff_bound_of_nat_abs_ge_one hBasisRed2 hMinConj hPairBounds3 hg hC hN hCoeffLe26 hNatValGe k hk w).trans
       (pow_le_pow_left₀ (by positivity) ?_ w)
     have hN2 : 2 ^ (4 * g * (4 * g + 1) + 5) * k ≤ 2 ^ (4 * g + 4) ^ 2 :=
       calc 2 ^ (4 * g * (4 * g + 1) + 5) * k ≤ 2 ^ (4 * g * (4 * g + 1) + 5) * 2 ^ (2 * g + 1) :=
@@ -124,9 +121,9 @@ theorem standard_bounds_from_pair_bounds : StandardBoundsFromPairBounds := by
         _ ≤ 2 ^ (4 * g + 4) ^ 2 := Nat.pow_le_pow_right (by norm_num) (by nlinarith)
     rw [← pow_mul]
     exact pow_le_pow_right₀ (by norm_num) hN2
-  · have h := nonarchimedean_coeff_bound hTorsionProd hHeightEstimates hPairing2 hg hC hN hProduct3 hna k hk w
+  · have h := nonarchimedean_coeff_bound hBasisRed2 hMinConj hPairBounds3 hg hC hN hCoeffLe26 hna k hk w
     have hP := v.pos (Nat.cast_ne_zero.mpr (pole_order_product_ne_zero hg k) : (poleOrderProduct g k : E) ≠ 0)
-    have hUpper : v (small g : E) ≤ v (poleOrderProduct g k : E) := by
+    have hValLe : v (small g : E) ≤ v (poleOrderProduct g k : E) := by
       obtain ⟨m, hm⟩ := pole_order_product_dvd_small hg hk
       rw [hm, Nat.cast_mul, map_mul]
       exact mul_le_of_le_one_right (v.nonneg _)
@@ -134,7 +131,7 @@ theorem standard_bounds_from_pair_bounds : StandardBoundsFromPairBounds := by
     rw [inv_pow, ← pow_mul] at h
     calc v (C.c (2 * g + k) w) * v (small g : E) ^ (2 * w)
         ≤ (v (poleOrderProduct g k : E) ^ (2 * w))⁻¹ * v (poleOrderProduct g k : E) ^ (2 * w) :=
-          mul_le_mul h (pow_le_pow_left₀ (v.nonneg _) hUpper _) (by positivity) (by positivity)
+          mul_le_mul h (pow_le_pow_left₀ (v.nonneg _) hValLe _) (by positivity) (by positivity)
       _ = 1 := inv_mul_cancel₀ (by positivity)
 
 end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations

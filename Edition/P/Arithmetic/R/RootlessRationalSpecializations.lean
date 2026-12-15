@@ -36,11 +36,11 @@ theorem shift (G : BivariateRatPolynomial) (hm : G.Monic) (hq : ∀ q : ℚ[X], 
   · have : (evalRingHom (0 : ℚ)).comp φ = evalRingHom a := by
       ext <;> simp [φ]
     rwa [Polynomial.map_map, this]
-  · intro q hqPos2
+  · intro q hqProp
     apply hq (q.comp (X - C a))
     have h1 : φ (q.comp (X - C a)) = q := by simp [φ, comp_assoc]
     have h2 : ∀ P : ℚ[X], (φ P).comp (X - C a) = P := fun P => by simp [φ, comp_assoc]
-    rw [← h2 (G.eval _), ← hφ, h1, hqPos2, zero_comp]
+    rw [← h2 (G.eval _), ← hφ, h1, hqProp, zero_comp]
   · intro s θ
     have h1 : φ (C θ) = C θ := by simp [φ]
     rw [evalEval, ← h1, hφ, evalEval]
@@ -80,7 +80,7 @@ theorem exists_large_rootless_specialization (hE : LocalRootSeriesApproximation)
     ∃ n : ℕ, N < n ∧ ∀ θ : ℚ, R.evalEval (1 / (n : ℚ)) θ ≠ 0 := by
   classical
   obtain ⟨e, D, hD, hint⟩ := exists_uniform_root_denominator R hm
-  obtain ⟨η, hEta, hEtaSpec9⟩ := hE R hm hs
+  obtain ⟨η, hEtaEval, hEtaSpec9⟩ := hE R hm hs
   set W := R.natDegree * (e + 1)
   have h1 : ∀ i, ∃ M₀ : ℕ, (∃ j, e < j ∧ PowerSeries.coeff j (η i) ≠ 0) → ∀ M, M₀ ≤ M →
       ∀ B : ℝ, ∃ n₀ : ℕ, ∀ n, n₀ ≤ n → ∀ T ⊆ Finset.Icc n (n + W), (∀ l ∈ T, ∃ m : ℤ,
@@ -91,9 +91,9 @@ theorem exists_large_rootless_specialization (hE : LocalRootSeriesApproximation)
     · obtain ⟨M₀, h⟩ := hW (η i) e D W hD hb
       exact ⟨M₀, fun _ => h⟩
     · exact ⟨0, fun h => absurd h hb⟩
-  choose M₀ hM5 using h1
+  choose M₀ hM0Spec using h1
   set M := e + 1 + ∑ i, M₀ i
-  obtain ⟨B, δ, hδ, hPowerAux2⟩ := hEtaSpec9 M
+  obtain ⟨B, δ, hδ, hDeltaBound⟩ := hEtaSpec9 M
   have h2 : ∀ i, ∃ n₀ : ℕ, (∃ j, e < j ∧ PowerSeries.coeff j (η i) ≠ 0) → ∀ n, n₀ ≤ n →
       ∀ T ⊆ Finset.Icc n (n + W), (∀ l ∈ T, ∃ m : ℤ,
         ‖(m : ℂ) / (D * l ^ e) - (PowerSeries.trunc M (η i)).eval (1 / l : ℂ)‖ ≤
@@ -103,7 +103,7 @@ theorem exists_large_rootless_specialization (hE : LocalRootSeriesApproximation)
     · have hle : M₀ i ≤ M := by
         have := Finset.single_le_sum (f := M₀) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
         omega
-      obtain ⟨n₀, h⟩ := hM5 i hb M hle B
+      obtain ⟨n₀, h⟩ := hM0Spec i hb M hle B
       exact ⟨n₀, fun _ => h⟩
     · exact ⟨0, fun h => absurd h hb⟩
   choose n₀ hn₀ using h2
@@ -113,7 +113,7 @@ theorem exists_large_rootless_specialization (hE : LocalRootSeriesApproximation)
     by_cases hb : ∃ j, e < j ∧ PowerSeries.coeff j (η i) ≠ 0
     · exact ⟨0, fun h => absurd hb h⟩
     · have hp := (trunc_stabilizes_of_coeff_vanish_above (η i) e (e + 1) le_rfl hb).2
-      obtain ⟨K, hK⟩ := (finite_rational_reciprocal_values R hq _ (aeval_eval_eq_zero R (η i) (hEta i) _ hp)).bddAbove
+      obtain ⟨K, hK⟩ := (finite_rational_reciprocal_values R hq _ (aeval_eval_eq_zero R (η i) (hEtaEval i) _ hp)).bddAbove
       exact ⟨K, fun _ n hn => hK hn⟩
   choose K hK using h3
   obtain ⟨N₁, hN₁⟩ := eventually_inv_and_scaled_pow_le δ B hδ M (by omega)
@@ -126,80 +126,80 @@ theorem exists_large_rootless_specialization (hE : LocalRootSeriesApproximation)
         ‖θ' - θ n‖ ≤ δ → θ' = θ n := by
     intro n hn
     have hn1 : n₁ ≤ n := (Finset.mem_Icc.mp hn).1
-    obtain ⟨hpos, hUpper, -⟩ := hN₁ n (by omega)
-    have hRoot5 : aevalAeval (1 / (n : ℂ)) (θ n : ℂ) R = 0 := by
+    obtain ⟨hpos, hThetaEq, -⟩ := hN₁ n (by omega)
+    have hRootEval : aevalAeval (1 / (n : ℂ)) (θ n : ℂ) R = 0 := by
       have := aevalAeval_ratCast_eq_evalEval R (1 / n) (θ n)
       rw [hθ n (by omega)] at this
       push_cast at this
       exact this
     have hnorm : ‖(1 / (n : ℂ))‖ = (1 / n : ℝ) := by simp
-    obtain ⟨i, hi1, hDivUpper⟩ := hPowerAux2 (1 / (n : ℂ)) (θ n) (by rw [hnorm]; exact hUpper) hRoot5
-    exact ⟨i, by rw [hnorm] at hi1; exact hi1, hDivUpper⟩
+    obtain ⟨i, hi1, hiSpec4⟩ := hDeltaBound (1 / (n : ℂ)) (θ n) (by rw [hnorm]; exact hThetaEq) hRootEval
+    exact ⟨i, by rw [hnorm] at hi1; exact hi1, hiSpec4⟩
   have : Nonempty (Fin R.natDegree) := ⟨(h4 n₁ (by simp)).choose⟩
   choose! ι hι using h4
   have h5 : ∀ n ∈ Finset.Icc n₁ (n₁ + W), ∃ j, e < j ∧ PowerSeries.coeff j (η (ι n)) ≠ 0 := by
     intro n hn
     by_contra hb
-    obtain ⟨hi1, hDivUpper⟩ := hι n hn
+    obtain ⟨hi1, hiSpec4⟩ := hι n hn
     have hn1 : n₁ ≤ n := (Finset.mem_Icc.mp hn).1
     obtain ⟨-, -, hNEstimate⟩ := hN₁ n (by omega)
-    obtain ⟨hStepError, hp⟩ := trunc_stabilizes_of_coeff_vanish_above (η (ι n)) e M (by omega) hb
-    have hex := aeval_eval_eq_zero R _ (hEta _) _ hp (1 / (n : ℂ))
-    have heq := hDivUpper _ hex (by rw [norm_sub_rev, ← hStepError]; linarith)
+    obtain ⟨threshold, hp⟩ := trunc_stabilizes_of_coeff_vanish_above (η (ι n)) e M (by omega) hb
+    have hex := aeval_eval_eq_zero R _ (hEtaEval _) _ hp (1 / (n : ℂ))
+    have heq := hiSpec4 _ hex (by rw [norm_sub_rev, ← threshold]; linarith)
     have hle := hK (ι n) hb n ⟨θ n, heq⟩
     have := Finset.single_le_sum (f := K) (fun _ _ => Nat.zero_le _) (Finset.mem_univ (ι n))
     omega
-  have h6 : ∀ i : Fin R.natDegree,
+  have hFiberCard : ∀ i : Fin R.natDegree,
       ((Finset.Icc n₁ (n₁ + W)).filter (fun n => ι n = i)).card ≤ e + 1 := by
     intro i
     rcases ((Finset.Icc n₁ (n₁ + W)).filter (fun n => ι n = i)).eq_empty_or_nonempty with
       hT | ⟨n, hn⟩
     · simp [hT]
-    · have hnScale := Finset.mem_filter.mp hn
-      have hb := h5 n hnScale.1
-      rw [hnScale.2] at hb
+    · have hMemFilter := Finset.mem_filter.mp hn
+      have hb := h5 n hMemFilter.1
+      rw [hMemFilter.2] at hb
       have hle : n₀ i ≤ n₁ := by
         have := Finset.single_le_sum (f := n₀) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
         omega
       refine hn₀ i hb n₁ hle _ (Finset.filter_subset _ _) ?_
       intro l hl
-      obtain ⟨hLamBound2, hLogTwo3⟩ := Finset.mem_filter.mp hl
-      have hLogBound9 : n₁ ≤ l := (Finset.mem_Icc.mp hLamBound2).1
+      obtain ⟨hMemIcc, hIotaEq⟩ := Finset.mem_filter.mp hl
+      have hN1LeL : n₁ ≤ l := (Finset.mem_Icc.mp hMemIcc).1
       obtain ⟨m, hm'⟩ := hint l (by omega) (θ l) (hθ l (by omega))
       refine ⟨m, ?_⟩
       have hlc : (l : ℂ) ≠ 0 := by exact_mod_cast (show l ≠ 0 by omega)
-      have hDAux2 : (D : ℂ) ≠ 0 := by exact_mod_cast hD.ne'
+      have hDNeZero : (D : ℂ) ≠ 0 := by exact_mod_cast hD.ne'
       have hq' : (m : ℂ) / (D * l ^ e) = (θ l : ℂ) := by
-        rw [div_eq_iff (mul_ne_zero hDAux2 (pow_ne_zero _ hlc))]
+        rw [div_eq_iff (mul_ne_zero hDNeZero (pow_ne_zero _ hlc))]
         have : ((m : ℚ) : ℂ) = ((D * l ^ e * θ l : ℚ) : ℂ) := by rw [hm']
         push_cast at this
         rw [this]; ring
-      rw [hq', ← hLogTwo3]
-      exact (hι l hLamBound2).1
+      rw [hq', ← hIotaEq]
+      exact (hι l hMemIcc).1
   have h7 : Finset.Icc n₁ (n₁ + W) ⊆ Finset.univ.biUnion
       (fun i : Fin R.natDegree => (Finset.Icc n₁ (n₁ + W)).filter (fun n => ι n = i)) := by
     intro n hn
     simp only [Finset.mem_biUnion, Finset.mem_univ, Finset.mem_filter, true_and]
     exact ⟨ι n, hn, rfl⟩
-  have hAuxBound := (Finset.card_le_card h7).trans (Finset.card_biUnion_le.trans
-    (Finset.sum_le_sum (fun i _ => h6 i)))
-  simp only [Nat.card_Icc, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at hAuxBound
+  have hCardLe := (Finset.card_le_card h7).trans (Finset.card_biUnion_le.trans
+    (Finset.sum_le_sum (fun i _ => hFiberCard i)))
+  simp only [Nat.card_Icc, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at hCardLe
   omega
 
 end RootlessSpecializationReduction
 
 theorem rootless_specialization : RootlessSpecializationReduction := by
   intro hE hW R hm hq
-  obtain ⟨G, hGAux2, hQParam, ⟨a, hGProperty⟩, hGBound4⟩ := RootlessSpecializationReduction.reduce R hm hq
-  obtain ⟨G₁, hOneLeM3, h1s, hIsAlgebraic, hOneAux3⟩ := RootlessSpecializationReduction.shift G hGAux2 hQParam a hGProperty
+  obtain ⟨G, hGAux, hQParam, ⟨a, hGProperty⟩, hGBound⟩ := RootlessSpecializationReduction.reduce R hm hq
+  obtain ⟨G₁, hOneLeM, h1s, hIsAlgebraic, hOneAux⟩ := RootlessSpecializationReduction.shift G hGAux hQParam a hGProperty
   have hS : {n : ℕ | ∀ θ : ℚ, G₁.evalEval (1 / (n : ℚ)) θ ≠ 0}.Infinite :=
     Set.infinite_of_forall_exists_gt fun N => by
-      obtain ⟨n, hn, h⟩ := RootlessSpecializationReduction.exists_large_rootless_specialization hE hW G₁ hOneLeM3 h1s hIsAlgebraic N
+      obtain ⟨n, hn, h⟩ := RootlessSpecializationReduction.exists_large_rootless_specialization hE hW G₁ hOneLeM h1s hIsAlgebraic N
       exact ⟨n, h, hn⟩
   refine ((hS.image (f := fun n : ℕ => 1 / (n : ℚ) + a) ?_).mono ?_)
   · intro x _ y _ hxy
     simpa using hxy
   · rintro s ⟨n, hn, rfl⟩ θ h0
-    exact hn θ (by rw [hOneAux3]; exact hGBound4 _ _ h0)
+    exact hn θ (by rw [hOneAux]; exact hGBound _ _ h0)
 
 end ArithmeticCore.Deduction2.RationalValues2

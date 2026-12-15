@@ -30,7 +30,7 @@ theorem ArithmeticCore.UniformSelection.IsSplitGadget.power_operator_weight_boun
     rintro x ⟨I, -, rfl⟩
     have h := deriv_mem_weightedDegLe I hB
     exact mem_weightAtMost_iff.2 fun c hc => le_trans (mem_weightAtMost_iff.1 h c hc) (by linarith [indexWeight_nonneg (p := p) hτ I])
-  refine ⟨fun k' hk' => ?_, fun τ t₀ γ ht₀ hτ hγ hPWeight => ?_⟩
+  refine ⟨fun k' hk' => ?_, fun τ t₀ γ ht₀ hτ hγ hBound => ?_⟩
   · refine hgen 1 k' ?_ (fun _ => by simp)
     have h1 := hT.deg 1 1 _ _ zero_le_one (fun _ => ⟨by simp, by simp⟩) (pow_mem_weight_le hP (a + θ))
     refine mem_weightAtMost_iff.2 fun c hc => le_trans (mem_weightAtMost_iff.1 h1 c hc) ?_
@@ -39,15 +39,15 @@ theorem ArithmeticCore.UniformSelection.IsSplitGadget.power_operator_weight_boun
     push_cast at hk ⊢
     linarith
   · have hTauNonneg : ∀ l, 0 ≤ τ l := fun l => (hτ l).1
-    have hPBound4 : P ∈ weightAtMost p _ K τ (t₀ * k) := mem_weightAtMost_iff.2 fun c hc => by
+    have hPMem : P ∈ weightAtMost p _ K τ (t₀ * k) := mem_weightAtMost_iff.2 fun c hc => by
       have e1 := indexWeight_mono (p := p) (ω' := fun _ => t₀) (fun l => (hτ l).2) c
       rw [PowerOperatorWeights.index_weight_const2] at e1
       have e2 := mem_weightAtMost_iff.1 hP c hc
       linarith [mul_le_mul_of_nonneg_left e2 ht₀]
-    have hPowBound8 : P ^ (a + θ) ∈ weightAtMost p _ K τ (a * γ + θ * (t₀ * k)) := by
+    have hPowMem : P ^ (a + θ) ∈ weightAtMost p _ K τ (a * γ + θ * (t₀ * k)) := by
       rw [pow_add]
-      exact mul_mem_weightAtMost (pow_mem_weight_le hPWeight a) (pow_mem_weight_le hPBound4 θ)
-    have h1 := hT.deg τ t₀ _ _ ht₀ hτ hPowBound8
+      exact mul_mem_weightAtMost (pow_mem_weight_le hBound a) (pow_mem_weight_le hPMem θ)
+    have h1 := hT.deg τ t₀ _ _ ht₀ hτ hPowMem
     refine hgen τ _ (mem_weightAtMost_iff.2 fun c hc => le_trans (mem_weightAtMost_iff.1 h1 c hc) (le_of_eq ?_)) hTauNonneg
     push_cast
     ring

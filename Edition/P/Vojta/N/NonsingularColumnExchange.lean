@@ -23,13 +23,13 @@ theorem exists_update_col_det_ne_zero {K : Type} [Field K] {s : ℕ} (A M : Matr
   have h : ∀ j, (A.updateCol k fun a => M a j).det = 0 := fun j => by
     by_contra hj
     exact hNonzero ⟨j, hj⟩
-  have hAction4 : ∀ j, (A.adjugate * M) k j = 0 := by
+  have hRowZero : ∀ j, (A.adjugate * M) k j = 0 := by
     intro j
     rw [← h j, ← cramer_apply, cramer_eq_adjugate_mulVec]
     simp [Matrix.mul_apply, Matrix.mulVec, dotProduct]
-  have hZeroTerm := det_eq_zero_of_row_eq_zero k hAction4
-  rw [det_mul, det_adjugate] at hZeroTerm
-  exact mul_ne_zero (pow_ne_zero _ hA) hM hZeroTerm
+  have hDetZero := det_eq_zero_of_row_eq_zero k hRowZero
+  rw [det_mul, det_adjugate] at hDetZero
+  exact mul_ne_zero (pow_ne_zero _ hA) hM hDetZero
 
 theorem det_update_col_eq_zero_of_duplicate {K : Type} [CommRing K] {s : ℕ} (A : Matrix (Fin s) (Fin s) K) (k i : Fin s)
     (hik : i ≠ k) (v : Fin s → K) (hWitness : ∀ a, A a i = v a) : (A.updateCol k v).det = 0 :=
@@ -53,10 +53,10 @@ theorem exists_perm_nonsingular_column_prefixes {K : Type} [Field K] {s : ℕ} (
     intro hk
     obtain ⟨π, hπ⟩ := ih (Nat.le_of_succ_le hk)
     let levelStepCount : Fin s := ⟨k, Nat.lt_of_succ_le hk⟩
-    have hKLe : (levelStepCount : ℕ) = k := rfl
+    have hLevelEq : (levelStepCount : ℕ) = k := rfl
     obtain ⟨j, hj⟩ := exists_update_col_det_ne_zero (mixedColumnMatrix M N π k) M (hπ k le_rfl) hM levelStepCount
     obtain ⟨m, hm⟩ : ∃ m, π m = j := ⟨π.symm j, π.apply_symm_apply j⟩
-    have hAuxBound6 : k ≤ (m : ℕ) := by
+    have hkLeM : k ≤ (m : ℕ) := by
       by_contra hle
       have hlt : (m : ℕ) < k := by omega
       apply hj
@@ -64,7 +64,7 @@ theorem exists_perm_nonsingular_column_prefixes {K : Type} [Field K] {s : ℕ} (
       · have := congrArg Fin.val h
         omega
       · simp [mixedColumnMatrix, hlt, hm]
-    have hAgreement : ∀ i : Fin s, (i : ℕ) < k → (π * Equiv.swap levelStepCount m) i = π i := by
+    have hSwapFix : ∀ i : Fin s, (i : ℕ) < k → (π * Equiv.swap levelStepCount m) i = π i := by
       intro i hi
       rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne]
       · intro h
@@ -79,7 +79,7 @@ theorem exists_perm_nonsingular_column_prefixes {K : Type} [Field K] {s : ℕ} (
         ext a i
         simp only [mixedColumnMatrix, of_apply]
         split_ifs with h
-        · rw [hAgreement i (by omega)]
+        · rw [hSwapFix i (by omega)]
         · rfl
       rw [heq]
       exact hπ k' (by omega)
@@ -88,12 +88,12 @@ theorem exists_perm_nonsingular_column_prefixes {K : Type} [Field K] {s : ℕ} (
         ext a i
         by_cases hi : i = levelStepCount
         · subst hi
-          simp [mixedColumnMatrix, hKLe, hm]
+          simp [mixedColumnMatrix, hLevelEq, hm]
         · rw [updateCol_ne hi]
           simp only [mixedColumnMatrix, of_apply]
           have hik : (i : ℕ) ≠ k := fun h => hi (Fin.ext h)
           by_cases hlt : (i : ℕ) < k
-          · simp [hlt, show (i : ℕ) < k + 1 by omega, hAgreement i hlt]
+          · simp [hlt, show (i : ℕ) < k + 1 by omega, hSwapFix i hlt]
           · simp [hlt, show ¬ (i : ℕ) < k + 1 by omega]
       rw [heq]
       exact hj

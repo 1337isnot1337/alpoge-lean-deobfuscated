@@ -224,14 +224,14 @@ private theorem scale_slot_affine_eval [CharP (NestedLaurentPolynomial R ι κ m
       WittVector.teichmuller p (C (C (LaurentPolynomial.T 1)) : NestedLaurentPolynomial R ι κ m) = 1 := by
     rw [← map_mul, ← map_mul, ← map_mul, ← LaurentPolynomial.T_add]
     simp
-  have hRest : ∑ k' ∈ Finset.univ.erase k, WittVector.map (scaleSlot p m k)
+  have hSumErase : ∑ k' ∈ Finset.univ.erase k, WittVector.map (scaleSlot p m k)
       (WittVector.map C (translatedColumnMatrix p m a k ν l k') *
         wittVariables p (fun _ : κ => m + 1) (CoordPolynomial R fun _ : ι => m + 1) k') =
       ∑ k' ∈ Finset.univ.erase k, WittVector.map (nestedConst m R ι κ) (ν l k') *
         outerVariables p m R ι κ k' := by
     refine Finset.sum_congr rfl fun k' hk' => ?_
-    have hNonzero := Finset.ne_of_mem_erase hk'
-    simp only [translatedColumnMatrix, hNonzero, ↓reduceIte, map_mul, witt_map_map_comp, scale_slot_comp_constants,
+    have hNeK := Finset.ne_of_mem_erase hk'
+    simp only [translatedColumnMatrix, hNeK, ↓reduceIte, map_mul, witt_map_map_comp, scale_slot_comp_constants,
       map_scale_slot_outer_variable]
   have hk : WittVector.map (scaleSlot p m k) (WittVector.map C (translatedColumnMatrix p m a k ν l k) *
       wittVariables p (fun _ : κ => m + 1) (CoordPolynomial R fun _ : ι => m + 1) k) =
@@ -241,7 +241,7 @@ private theorem scale_slot_affine_eval [CharP (NestedLaurentPolynomial R ι κ m
     simp only [translatedColumnMatrix, ↓reduceIte, map_mul, map_add, map_natCast, witt_map_map_comp,
       map_scale_slot_inner_variable, map_scale_slot_outer_variable]
   simp only [CoordinateFamily.map]
-  rw [map_add, map_sum, ← Finset.add_sum_erase _ _ (Finset.mem_univ k), hRest, hk, witt_map_map_comp,
+  rw [map_add, map_sum, ← Finset.add_sum_erase _ _ (Finset.mem_univ k), hSumErase, hk, witt_map_map_comp,
     witt_map_map_comp, RingHom.comp_assoc, scale_slot_comp_constants, directionBase, scaledOuterVariable]
   linear_combination (innerVariables p m R ι κ l * outerVariables p m R ι κ k) * hBA
 
@@ -388,16 +388,16 @@ theorem directional_slot_degree_bound : DirectionalSlotDegreeBound := by
       (fun _ _ hj => (init_add_coeff_of_lt hj).symm) Q
     rw [scale_slot_affine_eval, e, ← direction_eval_affine_eval]
     exact direction_eval_degree_bound x ν k _ _ fun γ hγ => hdir a ha γ hγ
-  have hCoeffBound : ∀ n, ((T * p ^ m : ℕ) : ℤ) < n → (((scaleSlot p m k
+  have hCoeffVanish : ∀ n, ((T * p ^ m : ℕ) : ℤ) < n → (((scaleSlot p m k
       (segmentPoint p m (CoordinateFamily.map C x) (translatedColumnMatrix p m a k ν) Q)).coeff I).coeff c).coeff n = 0 :=
     hmem I c
-  rw [scale_slot_coeff_coeff] at hCoeffBound
+  rw [scale_slot_coeff_coeff] at hCoeffVanish
   by_contra hle
   have hlt := not_le.1 hle
   have h1 : (((T + 1) * p ^ m : ℕ) : ℤ) ≤ (slotDegree p I k : ℤ) := by exact_mod_cast hI
   have h2 : ((Finsupp.weight (fun v : CoordIndex (fun _ : ι => m + 1) => p ^ v.1.2) c : ℕ) : ℤ) <
       ((p ^ m : ℕ) : ℤ) := by exact_mod_cast hlt
-  have h0 := hCoeffBound ((slotDegree p I k : ℤ) -
+  have h0 := hCoeffVanish ((slotDegree p I k : ℤ) -
     (Finsupp.weight (fun v : CoordIndex (fun _ : ι => m + 1) => p ^ v.1.2) c : ℕ))
     (by push_cast at h1 h2 ⊢; linarith)
   rw [← LaurentPolynomial.single_eq_C_mul_T, AddMonoidAlgebra.coeff_single,

@@ -11,10 +11,10 @@ public import P.Arithmetic.S.SquarefreeGapMomentReductions
 namespace ArithmeticCore.ExplicitTowerInstances
 
 theorem nonsquarefree_run_length_lt_start2 : SquarefreeGapLengthBound := by
-  intro m t hm hApplication
+  intro m t hm hmLe
   obtain ⟨p, hp, hmp, hp2⟩ := Nat.exists_prime_lt_and_le_two_mul m (by omega)
   by_contra hle
-  have hsq := hApplication (p - m) (by omega) (by omega)
+  have hsq := hmLe (p - m) (by omega) (by omega)
   rw [show m + (p - m) = p by omega] at hsq
   exact hsq hp.squarefree
 

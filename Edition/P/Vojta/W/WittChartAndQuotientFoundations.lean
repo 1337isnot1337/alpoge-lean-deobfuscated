@@ -11,8 +11,7 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.QuotientAndDeterminantSizeBounds
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData
-    ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.WittPolynomialInputs
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
 def specialize {γ α R : Type} [CommRing R] (c : γ → R) (f : MvPolynomial (γ ⊕ α) ℤ) :
@@ -38,8 +37,7 @@ def WeightedCopyFamily (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {
   ∃ (m : ℕ) (P R : Fin m → JetCoeffIndex K n (α ⊕ β)) (A : Fin m → JetCoeffIndex K n α) (h : MvPolynomial σ K),
     (∀ i, P i ∈ weightAtMost p _ K τ γ ∧ P i ∈ weightAtMost p _ K 1 k ∧ R i ∈ weightAtMost p _ K 1 k ∧ A i ∈ weightAtMost p _ K 1 k ∧
       VanishesOnGraph p K n den num (P i - leftVariableFrobeniusPower p K n u * R i)) ∧ h ≠ 0 ∧ h.IsHomogeneous κ ∧
-    VanishesOnGraph p K n den num (denominatorFrobeniusPower p K n den * wittFrobeniusSubstitution p _ K (rename (fun s =>
-        Sum.inl (e s)) h) -
+    VanishesOnGraph p K n den num (denominatorFrobeniusPower p K n den * wittFrobeniusSubstitution p _ K (rename (fun s => Sum.inl (e s)) h) -
       ∑ i, pull p K n .inl (A i) * P i)
 
 structure BoundedRationalSpecialization {γ α β F : Type} [Field F] [NumberField F] (den : MvPolynomial (γ ⊕ α) ℤ)
@@ -49,7 +47,7 @@ structure BoundedRationalSpecialization {γ α β F : Type} [Field F] [NumberFie
   discr : onePlusLogAbsDiscriminant F ≤ ρ * J
   small : ∀ g, logHouse (c g) ≤ ρ * J
   size : ∀ l, logHouse (z l) ≤ τ l * J ∧ τ l ≤ k
-  hDenNeZero2 : evalParamsVars c (z ∘ .inl) den ≠ 0
+  denNe : evalParamsVars c (z ∘ .inl) den ≠ 0
   rel : ∀ l, evalParamsVars c (z ∘ .inl) den * z (.inr l) = evalParamsVars c (z ∘ .inl) (num l)
   modulus : M ≠ 0 ∧ integerLogHeight M ≤ k * J
 
@@ -74,8 +72,7 @@ def SmallHeightExistence : Prop := ∀ (F ι : Type) [Field F] [NumberField F] [
     ∀ i, (y i : F) = N * x i ∧ logHouse (y i) ≤ 2 * finrank ℚ F * ∑ i, ht (x i)
 
 def HouseBoundsStatement : Prop := ∀ (F : Type) [Field F] [NumberField F], 1 ≤ onePlusLogAbsDiscriminant F ∧ ∀ x y : 𝓞 F,
-  logHouse (x * y) ≤ logHouse x + logHouse y ∧ logHouse (x + y) ≤ max (logHouse x) (logHouse y) + 1 ∧
-      logHouse (-x) = logHouse x ∧ 0 ≤ logHouse x ∧
+  logHouse (x * y) ≤ logHouse x + logHouse y ∧ logHouse (x + y) ≤ max (logHouse x) (logHouse y) + 1 ∧ logHouse (-x) = logHouse x ∧ 0 ≤ logHouse x ∧
   (y ≠ 0 → logHouse x ≤ logHouse (x * y) + ((finrank ℚ F : ℝ) - 1) * logHouse y) ∧ ht (x : F) ≤ logHouse x ∧
   integerLogHeight (Algebra.norm ℤ x) ≤ finrank ℚ F * logHouse x ∧
   (x ≠ 0 → integerLogHeight (Algebra.norm ℤ x) = ∑ w : InfinitePlace F, w.mult * Real.log (w (x : F))) ∧
@@ -137,8 +134,7 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.QuotientAndDeterminantSizeBounds.periodWeightedCopyConstruction
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-    ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -385,8 +381,7 @@ end Approximation3
 end ArithmeticCore.V.QuotientAndDeterminantSizeBounds.periodWeightedCopyConstruction
 
 namespace ArithmeticCore.V.QuotientAndDeterminantSizeBounds
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-    ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V periodWeightedCopyConstruction
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V periodWeightedCopyConstruction
 
 end ArithmeticCore.V.QuotientAndDeterminantSizeBounds
 

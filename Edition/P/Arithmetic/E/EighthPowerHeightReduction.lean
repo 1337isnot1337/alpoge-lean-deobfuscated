@@ -11,8 +11,7 @@ noncomputable section
 
 namespace ArithmeticCore.PlaneOctic2
 
-open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples
-    ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
 
 namespace dyadic_reduction_holds
 
@@ -29,7 +28,7 @@ theorem special_r_finite {F : Type} [Field F] [CharZero F] (j : Fin 3) :
     {r : F | planeOcticForm ((![2, -1, r, -1 - r] : Fin 4 → F) ∘ swapOneSucc j) = 0}.Finite := by
   let V : Fin 4 → Polynomial F := ![Polynomial.C 2, -1, Polynomial.X, -1 - Polynomial.X]
   let p : Polynomial F := planeOcticForm (V ∘ swapOneSucc j)
-  have hRealization : ∀ r : F, p.eval r = planeOcticForm ((![2, -1, r, -1 - r] : Fin 4 → F) ∘ swapOneSucc j) := by
+  have hEvalEq : ∀ r : F, p.eval r = planeOcticForm ((![2, -1, r, -1 - r] : Fin 4 → F) ∘ swapOneSucc j) := by
     intro r
     have h := map_plane_octic_form4 (Polynomial.evalRingHom r) (V ∘ swapOneSucc j)
     rw [Polynomial.coe_evalRingHom] at h
@@ -41,11 +40,11 @@ theorem special_r_finite {F : Type} [Field F] [CharZero F] (j : Fin 3) :
     fin_cases k <;> simp [V]
   have hp : p ≠ 0 := by
     intro h0
-    have h1 := hRealization 1
+    have h1 := hEvalEq 1
     rw [h0, Polynomial.eval_zero] at h1
     fin_cases j <;> norm_num [planeOcticForm, octicAuxiliaryPolynomial, swapOneSucc, Equiv.swap_apply_def] at h1
   refine (Polynomial.finite_setOfPred_isRoot hp).subset fun r hr => ?_
-  simp only [Set.mem_ofPred_eq, Polynomial.IsRoot, hRealization] at hr ⊢
+  simp only [Set.mem_ofPred_eq, Polynomial.IsRoot, hEvalEq] at hr ⊢
   exact hr
 
 theorem finite_bddAbove {α : Type} (s : Set α) (hs : s.Finite) (f : α → ℝ) :
@@ -213,8 +212,7 @@ theorem three_term_ratio_bound {F : Type} [Field F] [NumberField F] (S : Set (He
       ∃ j, planeOcticForm ((![2, -1, r, -1 - r] : Fin 4 → F) ∘ swapOneSucc j) = 0) →
       logHeight₁ r ≤ B ∧ logHeight₁ (-1 - r) ≤ B)
     (b c d : F) (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0) (hs : b + c + d = 0) (hbc3 : b + c ≠ 0)
-    (hNonzero13 : b + d ≠ 0) (slack : isEighthPowerOutside S b) (weight_const_eq_mul_sum : isEighthPowerOutside S c)
-        (wd : isEighthPowerOutside S d) :
+    (hNonzero13 : b + d ≠ 0) (hbOutside : isEighthPowerOutside S b) (hcOutside : isEighthPowerOutside S c) (wd : isEighthPowerOutside S d) :
     logHeight₁ (c / b) ≤ B ∧ logHeight₁ (d / b) ≤ B := by
   have hdb : d / b = -1 - c / b := by
     field_simp
@@ -236,7 +234,7 @@ theorem three_term_ratio_bound {F : Type} [Field F] [NumberField F] (S : Set (He
       rw [e]
       field_simp
   push Not at hq
-  obtain ⟨hFirstProduct, hSecondProduct, hDeltaLe4, fourCoordinateTensor⟩ := hq
+  obtain ⟨hBounded, hFormula, hEvalNeg, hTensor⟩ := hq
   let a : Fin 4 → F := ![2 * b, -b, c, d]
   have hP : NondegenerateZeroSum a := by
     refine ⟨?_, ?_, ?_⟩
@@ -254,21 +252,21 @@ theorem three_term_ratio_bound {F : Type} [Field F] [NumberField F] (S : Set (He
            simp [a] at h
            first
              | exact hb (by linear_combination h)
-             | exact hFirstProduct (by linear_combination h)
-             | exact hSecondProduct (by linear_combination h)
-             | exact hDeltaLe4 (by linear_combination h)
-             | exact fourCoordinateTensor (by linear_combination h)
+             | exact hBounded (by linear_combination h)
+             | exact hFormula (by linear_combination h)
+             | exact hEvalNeg (by linear_combination h)
+             | exact hTensor (by linear_combination h)
              | exact hb (by linear_combination -h)
-             | exact hFirstProduct (by linear_combination -h)
-             | exact hSecondProduct (by linear_combination -h)
-             | exact hDeltaLe4 (by linear_combination -h)
-             | exact fourCoordinateTensor (by linear_combination -h)
+             | exact hBounded (by linear_combination -h)
+             | exact hFormula (by linear_combination -h)
+             | exact hEvalNeg (by linear_combination -h)
+             | exact hTensor (by linear_combination -h)
              | exact hb (by linear_combination hs - h)
 )
   have hF : ValuationAdmissibility S a := by
     refine full_of_forall_eighth_power_outside S a fun i => ?_
     fin_cases i
-    exacts [two_mul_outside h2 slack, neg_outside slack, weight_const_eq_mul_sum, wd]
+    exacts [two_mul_outside h2 hbOutside, neg_outside hbOutside, hcOutside, wd]
   rcases hA a hP hF with ⟨j, hj⟩ | hh
   · apply hR
     right; right
@@ -315,17 +313,16 @@ theorem zero_coord_ratio_bound {F : Type} [Field F] [NumberField F] (S : Set (He
   have key : ∀ b c d : Fin 4, b ≠ z → c ≠ z → d ≠ z → a b + a c + a d = 0 → b ≠ c → b ≠ d →
       ∀ i j, (i = z ∨ i = b ∨ i = c ∨ i = d) → (j = z ∨ j = b ∨ j = c ∨ j = d) →
       logHeight₁ (a i / a j) ≤ 2 * B := by
-    intro b c d hb hc hd hAuxBound2 hbc hBounded3 i j hi hj
-    obtain ⟨h1, hFirst⟩ := three_term_ratio_bound S h2 B hA hR (a b) (a c) (a d) (hNonzero b hb) (hNonzero c hc)
-        (hNonzero d hd) hAuxBound2
-      (hp b c hbc) (hp b d hBounded3) (hw b) (hw c) (hw d)
+    intro b c d hb hc hd hAuxBound hbc hCond i j hi hj
+    obtain ⟨h1, hRatioBound⟩ := three_term_ratio_bound S h2 B hA hR (a b) (a c) (a d) (hNonzero b hb) (hNonzero c hc) (hNonzero d hd) hAuxBound
+      (hp b c hbc) (hp b d hCond) (hw b) (hw c) (hw d)
     rcases hi with rfl | hi
     · rw [hz, zero_div, logHeight₁_zero]
       linarith
     rcases hj with rfl | hj
     · rw [hz, div_zero, logHeight₁_zero]
       linarith
-    exact ratio_height_double (a b) (a c) (a d) (hNonzero b hb) (hNonzero c hc) (hNonzero d hd) B hB h1 hFirst (a i) (a j)
+    exact ratio_height_double (a b) (a c) (a d) (hNonzero b hb) (hNonzero c hc) (hNonzero d hd) B hB h1 hRatioBound (a i) (a j)
       (by rcases hi with rfl | rfl | rfl <;> simp) (by rcases hj with rfl | rfl | rfl <;> simp)
   have h4 : ∀ i : Fin 4, i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by decide
   intro i j
@@ -380,16 +377,15 @@ theorem height_ratio_signed_powers {F : Type} [Field F] [NumberField F] (x : Fin
   fin_cases i <;> fin_cases j <;> simp [neg_div, div_neg, logHeight₁_neg]
 
 theorem reduction_main : EighthPowerFinitenessFromDescent := by
-  intro hCoeffZero21 hWeightStep F _ _ hWitness
-  obtain ⟨v0, hNz2⟩ := hWitness
-  set S : Set (HeightOneSpectrum (𝓞 F)) := {v | v.valuation F 2 ≠ 1} with hS4
-  have hS : S.Finite := ArithmeticCore.DiophantineExamples.Field.exceptional_quadruple_finiteness.finite_nonunit_valuations2
-      (2 : F) two_ne_zero
-  have h2 : ∀ v ∉ S, v.valuation F 2 = 1 := fun v hWitness => by simpa [hS4] using hWitness
-  obtain ⟨hBOne, hA⟩ : ∃ hBOne : ℝ, ∀ a : Fin 4 → F, NondegenerateZeroSum a → ValuationAdmissibility S a →
-      OnPermutedOctic a ∨ logHeight a ≤ hBOne :=
-    ⟨_, fun a hp hf => hCoeffZero21 F S hS a hp hf⟩
-  have hPointwise : ∀ (u : Fin 4 → F) (i k : Fin 4),
+  intro hWeightBase hWeightStep F _ _ hWitness
+  obtain ⟨v0, hHeightLe⟩ := hWitness
+  set S : Set (HeightOneSpectrum (𝓞 F)) := {v | v.valuation F 2 ≠ 1} with hSDef15
+  have hS : S.Finite := ArithmeticCore.DiophantineExamples.Field.exceptional_quadruple_finiteness.finite_nonunit_valuations2 (2 : F) two_ne_zero
+  have h2 : ∀ v ∉ S, v.valuation F 2 = 1 := fun v hWitness => by simpa [hSDef15] using hWitness
+  obtain ⟨heightBound, hA⟩ : ∃ heightBound : ℝ, ∀ a : Fin 4 → F, NondegenerateZeroSum a → ValuationAdmissibility S a →
+      OnPermutedOctic a ∨ logHeight a ≤ heightBound :=
+    ⟨_, fun a hp hf => hWeightBase F S hS a hp hf⟩
+  have hHeightLeSum : ∀ (u : Fin 4 → F) (i k : Fin 4),
       logHeight₁ (u i / u k) ≤ ∑ i', ∑ k', logHeight₁ (u i' / u k') := by
     intro u i k
     calc logHeight₁ (u i / u k) ≤ ∑ k', logHeight₁ (u i / u k') :=
@@ -397,8 +393,8 @@ theorem reduction_main : EighthPowerFinitenessFromDescent := by
             (fun _ _ => zero_le_logHeight₁ _) (Finset.mem_univ k)
       _ ≤ _ := Finset.single_le_sum (f := fun i' => ∑ k', logHeight₁ (u i' / u k'))
             (fun _ _ => Finset.sum_nonneg fun _ _ => zero_le_logHeight₁ _) (Finset.mem_univ i)
-  obtain ⟨hMonoParams, hTwoLe⟩ := finite_bddAbove _ (hWeightStep F) fun u => ∑ i', ∑ k', logHeight₁ (u i' / u k')
-  have hFiniteBound2 : {r : F | r = 1 ∨ r = -2 ∨
+  obtain ⟨sumBound, hSumBound⟩ := finite_bddAbove _ (hWeightStep F) fun u => ∑ i', ∑ k', logHeight₁ (u i' / u k')
+  have hFinite : {r : F | r = 1 ∨ r = -2 ∨
       ∃ j, planeOcticForm ((![2, -1, r, -1 - r] : Fin 4 → F) ∘ swapOneSucc j) = 0}.Finite := by
     refine ((Set.finite_singleton (1 : F)).union ((Set.finite_singleton (-2 : F)).union
       (Set.finite_iUnion fun j => special_r_finite (F := F) j))).subset ?_
@@ -406,31 +402,31 @@ theorem reduction_main : EighthPowerFinitenessFromDescent := by
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr (Set.mem_iUnion.2 ⟨j, hj⟩))
-  obtain ⟨hInitialBound3, hProbBound⟩ := finite_bddAbove _ hFiniteBound2 fun r => logHeight₁ r + logHeight₁ (-1 - r)
-  set B := |hBOne| + |hMonoParams| + |hInitialBound3| with hBDef
+  obtain ⟨rBound, hRBound⟩ := finite_bddAbove _ hFinite fun r => logHeight₁ r + logHeight₁ (-1 - r)
+  set B := |heightBound| + |sumBound| + |rBound| with hBDef
   have hB0 : 0 ≤ B := by positivity
   have hA' : ∀ a : Fin 4 → F, NondegenerateZeroSum a → ValuationAdmissibility S a → OnPermutedOctic a ∨ logHeight a ≤ B := by
     intro a hp hf
     rcases hA a hp hf with h | h
     · exact Or.inl h
     · right
-      have := le_abs_self hBOne
-      have := abs_nonneg hMonoParams
-      have := abs_nonneg hInitialBound3
+      have := le_abs_self heightBound
+      have := abs_nonneg sumBound
+      have := abs_nonneg rBound
       linarith
   have hR' : ∀ r : F, (r = 1 ∨ r = -2 ∨
       ∃ j, planeOcticForm ((![2, -1, r, -1 - r] : Fin 4 → F) ∘ swapOneSucc j) = 0) →
       logHeight₁ r ≤ B ∧ logHeight₁ (-1 - r) ≤ B := by
     intro r hr
-    have h := hProbBound r hr
+    have h := hRBound r hr
     have := zero_le_logHeight₁ r
     have := zero_le_logHeight₁ (-1 - r)
-    have := le_abs_self hInitialBound3
-    have := abs_nonneg hBOne
-    have := abs_nonneg hMonoParams
+    have := le_abs_self rBound
+    have := abs_nonneg heightBound
+    have := abs_nonneg sumBound
     constructor <;> linarith
   apply finite_of_bounded_ratios _ (2 * B)
-  rintro P ⟨heq, hNonzero, hNondeg9, hLt03⟩ i j
+  rintro P ⟨heq, hNonzero, hProp3, hProp4⟩ i j
   rw [height_ratio_signed_powers]
   set x := P.rep
   set a : Fin 4 → F := ![x 0 ^ 8, x 1 ^ 8, -x 2 ^ 8, -x 3 ^ 8] with hA6
@@ -438,7 +434,7 @@ theorem reduction_main : EighthPowerFinitenessFromDescent := by
     rw [Fin.sum_univ_four]
     show x 0 ^ 8 + x 1 ^ 8 + -x 2 ^ 8 + -x 3 ^ 8 = 0
     linear_combination heq
-  have hNondeg : ∀ i j, i ≠ j → a i + a j ≠ 0 := by
+  have hPairSumNe : ∀ i j, i ≠ j → a i + a j ≠ 0 := by
     intro i j hij
     fin_cases i <;> fin_cases j
     all_goals first
@@ -448,22 +444,22 @@ theorem reduction_main : EighthPowerFinitenessFromDescent := by
          first
            | exact hNonzero (by linear_combination h)
            | exact hNonzero (by linear_combination -h)
-           | exact hNondeg9 (by linear_combination h)
-           | exact hNondeg9 (by linear_combination -h)
-           | exact hLt03 (by linear_combination h)
-           | exact hLt03 (by linear_combination -h)
+           | exact hProp3 (by linear_combination h)
+           | exact hProp3 (by linear_combination -h)
+           | exact hProp4 (by linear_combination h)
+           | exact hProp4 (by linear_combination -h)
            | exact hNonzero (by linear_combination h + heq)
            | exact hNonzero (by linear_combination -h + heq)
            | exact hNonzero (by linear_combination h - heq)
            | exact hNonzero (by linear_combination -h - heq)
-           | exact hNondeg9 (by linear_combination h + heq)
-           | exact hNondeg9 (by linear_combination -h + heq)
-           | exact hNondeg9 (by linear_combination h - heq)
-           | exact hNondeg9 (by linear_combination -h - heq)
-           | exact hLt03 (by linear_combination h + heq)
-           | exact hLt03 (by linear_combination -h + heq)
+           | exact hProp3 (by linear_combination h + heq)
+           | exact hProp3 (by linear_combination -h + heq)
+           | exact hProp3 (by linear_combination h - heq)
+           | exact hProp3 (by linear_combination -h - heq)
+           | exact hProp4 (by linear_combination h + heq)
+           | exact hProp4 (by linear_combination -h + heq)
 )
-  have hPowBound8 : ∀ i, isEighthPowerOutside S (a i) := by
+  have hAllProp : ∀ i, isEighthPowerOutside S (a i) := by
     intro i
     fin_cases i
     exacts [pow_eight_outside S _, pow_eight_outside S _, neg_outside (pow_eight_outside S _),
@@ -471,7 +467,7 @@ theorem reduction_main : EighthPowerFinitenessFromDescent := by
   revert i j
   by_cases hz : ∃ z, a z = 0
   · obtain ⟨z, hz⟩ := hz
-    exact zero_coord_ratio_bound S h2 B hB0 hA' hR' a z hz hsum hNondeg hPowBound8
+    exact zero_coord_ratio_bound S h2 B hB0 hA' hR' a z hz hsum hPairSumNe hAllProp
   push Not at hz
   have e0 : ∀ i, a i = 0 ↔ x i = 0 := by
     intro i
@@ -483,13 +479,13 @@ theorem reduction_main : EighthPowerFinitenessFromDescent := by
     exacts [pow_eight_isEighthPower v0 (hx 0), pow_eight_isEighthPower v0 (hx 1), neg_isEighthPower (pow_eight_isEighthPower v0 (hx 2)),
       neg_isEighthPower (pow_eight_isEighthPower v0 (hx 3))]
   intro i j
-  rcases hA' a ⟨hsum, hz, hNondeg⟩ (full_of_forall_eighth_power_outside S a hPowBound8) with ⟨halfSymbol, hJ3⟩ | hh
-  · obtain ⟨u, hu, hwAux7⟩ := normalize_dyadic_solution v0 hNz2 a hz hE hsum halfSymbol hJ3
-    rw [hwAux7]
-    have h1 := (hPointwise u (swapOneSucc halfSymbol i) (swapOneSucc halfSymbol j)).trans (hTwoLe u hu)
-    have := le_abs_self hMonoParams
-    have := abs_nonneg hBOne
-    have := abs_nonneg hInitialBound3
+  rcases hA' a ⟨hsum, hz, hPairSumNe⟩ (full_of_forall_eighth_power_outside S a hAllProp) with ⟨halfSymbol, hRankSpec2⟩ | hh
+  · obtain ⟨u, hu, huSpec⟩ := normalize_dyadic_solution v0 hHeightLe a hz hE hsum halfSymbol hRankSpec2
+    rw [huSpec]
+    have h1 := (hHeightLeSum u (swapOneSucc halfSymbol i) (swapOneSucc halfSymbol j)).trans (hSumBound u hu)
+    have := le_abs_self sumBound
+    have := abs_nonneg heightBound
+    have := abs_nonneg rBound
     linarith
   · have := ratio_height_le a i j
     linarith

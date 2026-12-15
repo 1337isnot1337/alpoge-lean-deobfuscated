@@ -39,10 +39,10 @@ theorem cubic_sum_image_neg (I : Finset ℤ) (a : ℤ → ℂ) (t : UnitAddTorus
   unfold cubicWeylSum
   rw [Finset.sum_image fun x _ y _ h => neg_injective h]
   refine Finset.sum_congr rfl fun n _ => ?_
-  have hWitness : (![-n, (-n) ^ 3] : Fin 2 → ℤ) = -![n, n ^ 3] := by
+  have hNegCubePair : (![-n, (-n) ^ 3] : Fin 2 → ℤ) = -![n, n ^ 3] := by
     ext i
     fin_cases i <;> simp [Odd.neg_pow (by decide : Odd 3)]
-  rw [hWitness, mFourier_neg_eq_neg_arg]
+  rw [hNegCubePair, mFourier_neg_eq_neg_arg]
 
 end ReflectionMomentInvariance
 

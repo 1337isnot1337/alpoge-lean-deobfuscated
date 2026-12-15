@@ -35,8 +35,8 @@ theorem trace_eq_zero_of_anticommute (hp : p ≠ 2) {J X : Matrix (Fin 2) (Fin 2
     conv_lhs => rw [hX]
     rw [Matrix.trace_neg, Matrix.trace_mul_comm, mul_assoc, Matrix.nonsing_inv_mul (A := J) hu,
       Matrix.mul_one]
-  have hTwoLe3 : (2 : ZMod p) * X.trace = 0 := by linear_combination ht
-  exact (mul_eq_zero.mp hTwoLe3).resolve_left h2
+  have hTwoTrace : (2 : ZMod p) * X.trace = 0 := by linear_combination ht
+  exact (mul_eq_zero.mp hTwoTrace).resolve_left h2
 
 private theorem adjugate_intertwines_reverse {J₁ J₂ Y : Matrix (Fin 2) (Fin 2) (ZMod p)}
     (hY : Y.det ≠ 0) (h : Y * J₁ = J₂ * Y) : Y.adjugate * J₂ = J₁ * Y.adjugate := by
@@ -51,11 +51,11 @@ private theorem adjugate_intertwines_reverse {J₁ J₂ Y : Matrix (Fin 2) (Fin 
         rw [mul_assoc _ Y, Matrix.mul_nonsing_inv (A := Y) hu, Matrix.mul_one]
 
 theorem adjugate_mul_signed_commute {J₁ J₂ Y S : Matrix (Fin 2) (Fin 2) (ZMod p)} (hY : Y.det ≠ 0)
-    (hJComparison : Y * J₁ = J₂ * Y ∨ Y * J₁ = -(J₂ * Y)) (hJAux5 : S * J₁ = J₂ * S ∨ S * J₁ = -(J₂ * S)) :
+    (hYIntertwine : Y * J₁ = J₂ * Y ∨ Y * J₁ = -(J₂ * Y)) (hSIntertwine : S * J₁ = J₂ * S ∨ S * J₁ = -(J₂ * S)) :
     Y.adjugate * S * J₁ = J₁ * (Y.adjugate * S) ∨ Y.adjugate * S * J₁ = -(J₁ * (Y.adjugate * S)) := by
-  rcases hJComparison with h₁ | h₁
+  rcases hYIntertwine with h₁ | h₁
   · have hA := adjugate_intertwines_reverse hY h₁
-    rcases hJAux5 with h₂ | h₂
+    rcases hSIntertwine with h₂ | h₂
     · left
       rw [mul_assoc, h₂, ← mul_assoc, hA, mul_assoc]
     · right
@@ -63,7 +63,7 @@ theorem adjugate_mul_signed_commute {J₁ J₂ Y S : Matrix (Fin 2) (Fin 2) (ZMo
   · have hA : Y.adjugate * J₂ = -(J₁ * Y.adjugate) := by
       have h₁' : Y * J₁ = -J₂ * Y := by rw [h₁, Matrix.neg_mul]
       rw [← adjugate_intertwines_reverse hY h₁', Matrix.mul_neg, neg_neg]
-    rcases hJAux5 with h₂ | h₂
+    rcases hSIntertwine with h₂ | h₂
     · right
       rw [mul_assoc, h₂, ← mul_assoc, hA, Matrix.neg_mul, mul_assoc]
     · left
@@ -71,9 +71,9 @@ theorem adjugate_mul_signed_commute {J₁ J₂ Y S : Matrix (Fin 2) (Fin 2) (ZMo
 
 theorem trace_eq_zero_or_twisted_trace_zero (hp : p ≠ 2) {J₁ J₂ K S S₀ : Matrix (Fin 2) (Fin 2) (ZMod p)}
     (hJ₁ : J₁.det ≠ 0) (hK : K * J₁ = -(J₁ * K)) (hS : S.det ≠ 0)
-    (hJAux5 : S * J₁ = J₂ * S ∨ S * J₁ = -(J₂ * S)) (hSZeroSpec : S₀ * J₁ = J₂ * S₀ ∨ S₀ * J₁ = -(J₂ * S₀)) :
+    (hSIntertwine : S * J₁ = J₂ * S ∨ S * J₁ = -(J₂ * S)) (hSZeroSpec : S₀ * J₁ = J₂ * S₀ ∨ S₀ * J₁ = -(J₂ * S₀)) :
     (S.adjugate * S₀).trace = 0 ∨ (S.adjugate * (S₀ * K)).trace = 0 := by
-  rcases adjugate_mul_signed_commute hS hJAux5 hSZeroSpec with h | h
+  rcases adjugate_mul_signed_commute hS hSIntertwine hSZeroSpec with h | h
   · right
     rw [← mul_assoc]
     refine trace_eq_zero_of_anticommute hp hJ₁ ?_

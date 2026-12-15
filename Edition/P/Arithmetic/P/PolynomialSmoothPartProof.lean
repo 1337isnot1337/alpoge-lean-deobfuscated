@@ -24,14 +24,14 @@ end polynomialSPartFromRadical
 
 open polynomialSPartFromRadical in
 theorem polynomial_smooth_part_proof : polynomialSPartFromRadical := by
-  intro hSplitData hESpec3 R hHeight6 f hsep hd H hH S j m hm hfm
+  intro hSplitData hESpec R hHeight f hsep hd H hH S j m hm hfm
   set P : ℝ := ((∏ p ∈ S with p.Prime, p : ℕ) : ℝ) with hP
   set k : ℕ := (f.eval m).natAbs with hk
   set x : ℝ := |(m : ℝ)|
   set δ : ℝ := 1 / ((j : ℝ) + 1)
   have hkPos : 0 < k := Int.natAbs_pos.mpr hfm
   have hx : 0 < x := abs_pos.mpr (Int.cast_ne_zero.mpr hm)
-  have hCast : (k : ℝ) = |((f.eval m : ℤ) : ℝ)| := by
+  have hkEq : (k : ℝ) = |((f.eval m : ℤ) : ℝ)| := by
     rw [hk, Nat.cast_natAbs, Int.cast_abs]
   have hmul : (primePartOn S k : ℝ) * (abcRadical k : ℝ) ≤
       P * (((f.natDegree + 1) * H : ℕ) * x ^ f.natDegree) := by
@@ -41,9 +41,9 @@ theorem polynomial_smooth_part_proof : polynomialSPartFromRadical := by
     calc (abcRadical k : ℝ) * primePartOn S k ≤ P * k := by rw [hP]; exact_mod_cast h1
       _ ≤ P * (((f.natDegree + 1) * H : ℕ) * x ^      f.natDegree) := by
         apply mul_le_mul_of_nonneg_left _ (by positivity)
-        rw [hCast]; exact hESpec3 f H hH m hm
+        rw [hkEq]; exact hESpec f H hH m hm
   have hb : 0 < x ^ ((f.natDegree : ℝ) - 1 - δ) := Real.rpow_pos_of_pos hx _
-  have hRb := hHeight6 f hsep hd H hH j m hm hfm
+  have hRb := hHeight f hsep hd H hH j m hm hfm
   have hs : (0 : ℝ) ≤ primePartOn S k := by positivity
   have key : (primePartOn S k : ℝ) * x ^ ((f.natDegree : ℝ) - 1 - δ) ≤
       (P * (polySPartConstant R f.natDegree H j : ℕ) * x ^ (1 + δ)) *

@@ -35,28 +35,28 @@ theorem exists_small_height_equation [Finite ι] [Nonempty σ] (common : HasSimu
     (dense : ∀ Q : MvPolynomial ι ℂ, Q.IsHomogeneous D → (∀ m, eval (p (t m)) Q = 0) → ∀ a,
       eval (p a) Q = 0)
     {μ : ℝ} (μ₀ : 0 ≤ μ) (low : ∀ m, logHeight (x m) ≤ μ) (b : ι) :
-    ∃ v : (Fin D → Option σ) → ℚ, (∀ a, eval (p a) (map (algebraMap ℚ ℂ) (equation2 f b v)) = 0) ∧
-      (b ∉ Set.range f → ∃ a, eval (p a) (map (algebraMap ℚ ℂ) (pderiv b (equation2 f b v))) ≠ 0) ∧
+    ∃ v : (Fin D → Option σ) → ℚ, (∀ a, eval (p a) (map (algebraMap ℚ ℂ) (homogeneousForm f b v)) = 0) ∧
+      (b ∉ Set.range f → ∃ a, eval (p a) (map (algebraMap ℚ ℂ) (pderiv b (homogeneousForm f b v))) ≠ 0) ∧
         (∃ m, v m = 1) ∧
       logHeight v ≤ (Fintype.card σ + 1) ^ D * ((Fintype.card σ + 1) ^ D + D * μ) := by
   have := Fintype.ofFinite ι
   let φ : Option σ → ι := fun o => o.elim b f
-  obtain ⟨Q, hQZero2, hQ, hWitness⟩ := dependent φ
+  obtain ⟨Q, hQNe17, hQ, hWitness⟩ := dependent φ
   obtain ⟨R, hR, hw, hs⟩ :=
-    exists_relation_pderiv_none_ne_zero (commonNonvanishing_comp common φ) (Classical.arbitrary σ) free _ Q hQZero2
+    exists_relation_pderiv_none_ne_zero (commonNonvanishing_comp common φ) (Classical.arbitrary σ) free _ Q hQNe17
     hQ hWitness
-  obtain ⟨v, v1, v2, v3, hInitialBound4⟩ :=
+  obtain ⟨v, v1, v2, v3, hVSpec⟩ :=
     exists_small_height_relation (algebraMap ℚ ℂ) (q := fun a => p a ∘ φ) (t := t)
     (x := fun m => x m ∘ φ) μ₀ (fun m => (hMatches m).imp fun c hc =>
       ⟨hc.1, congrArg (· ∘ φ) hc.2⟩)
     (fun m => (logHeight_comp_le _ _).trans (low m))
     (fun ρ hρ a => by
-      simpa [equation2, φ] using dense (equation2 f b ρ) (genericPoly_isHomogeneous b ρ)
-        (fun m => by simpa [equation2, φ] using hρ m) a) hR hw hs
-  have e : map (algebraMap ℚ ℂ) (equation2 f b v) = rename φ (∑ m, C (algebraMap ℚ ℂ (v m)) * ∏ j,
+      simpa [homogeneousForm, φ] using dense (homogeneousForm f b ρ) (genericPoly_isHomogeneous b ρ)
+        (fun m => by simpa [homogeneousForm, φ] using hρ m) a) hR hw hs
+  have e : map (algebraMap ℚ ℂ) (homogeneousForm f b v) = rename φ (∑ m, C (algebraMap ℚ ℂ (v m)) * ∏ j,
     X (m j)) := by
-    simp only [equation2, φ, map_sum, map_mul, map_prod, map_C, map_X, rename_C, rename_X]
-  refine ⟨v, fun a => ?_, fun hb => ?_, v3, by simpa using hInitialBound4⟩
+    simp only [homogeneousForm, φ, map_sum, map_mul, map_prod, map_C, map_X, rename_C, rename_X]
+  refine ⟨v, fun a => ?_, fun hb => ?_, v3, by simpa using hVSpec⟩
   · rw [e, eval_rename]
     exact v1 a
   · simp only [← pderiv_map, e, φ, eval_pderiv_rename_elim hb]
@@ -69,14 +69,14 @@ theorem iteratedDegreeBounds_of_dense (common : HasSimultaneousNonvanishing p)
       (∀ m, eval (p (t m)) Q = 0) → ∀ a, eval (p a) Q = 0)
     {E : ι → MvPolynomial ι ℚ} (hE : ∀ b, (E b).IsHomogeneous D)
     (h0 : ∀ b ∉ Set.range f, ∃ a, eval (p a) (map (algebraMap ℚ ℂ) (E b)) ≠ 0) (r : ℕ) :
-    IteratedDegreeBounds.HasDenseRange r k f {y | ∃ m, y = x m ∧ ∀ b ∉ Set.range f, eval y (E b) ≠ 0} := by
+    IteratedDegreeBounds.AvoidsBoundedBlockHomogeneousZeros r k f {y | ∃ m, y = x m ∧ ∀ b ∉ Set.range f, eval y (E b) ≠ 0} := by
   classical
   intro S hS h
   have key : ∀ (Q : MvPolynomial σ ℚ) (j : ℕ), j ≤ k → Q.IsHomogeneous j →
       (∀ u ∈ (· ∘ f) '' {y | ∃ m, y = x m ∧ ∀ b ∉ Set.range f, eval y (E b) ≠ 0}, eval u Q = 0) →
         Q = 0 := by
     intro Q j hj hQ hz
-    by_contra hQZero2
+    by_contra hQNe17
     let s : Finset ι := Finset.univ.filter (· ∉ Set.range f)
     have hG : (rename f Q * ∏ b ∈ s, E b).IsHomogeneous (j + ∑ _b ∈ s, D) :=
       hQ.rename_isHomogeneous.mul (IsHomogeneous.prod _ _ _ fun b _ => hE b)
@@ -91,7 +91,7 @@ theorem iteratedDegreeBounds_of_dense (common : HasSimultaneousNonvanishing p)
     obtain ⟨a, ha⟩ := common (Option s)
       (fun o => map (algebraMap ℚ ℂ) (o.elim (rename f Q) fun b => E b)) fun o => by
         rcases o with _ | b
-        · refine ⟨⟨j, hQ.rename_isHomogeneous.map _⟩, not_forall.1 fun hq => hQZero2 ?_⟩
+        · refine ⟨⟨j, hQ.rename_isHomogeneous.map _⟩, not_forall.1 fun hq => hQNe17 ?_⟩
           refine map_injective _ (algebraMap ℚ ℂ).injective ((free _ j (hQ.map _) fun a =>
             ?_).trans (map_zero _).symm)
           rw [← eval_rename, ← map_rename]
@@ -130,7 +130,7 @@ theorem height_gap_mul_le {e : ℕ → ℕ} {C : ℕ → ℕ → ℕ} (h : Heigh
     (dense : ∀ j ≤ iteratedDegreeCutoff e n r + n * n, ∀ Q : MvPolynomial ι ℂ, Q.IsHomogeneous j →
       (∀ m, eval (p (t m)) Q = 0) → ∀ a, eval (p a) Q = 0) {η μ : ℝ} (μ₀ : 0 ≤ μ) (low : ∀ m,
         logHeight (x m) ≤ μ)
-    (importedHeightGapProof : ∀ m π, RepresentsPoint3 (algebraMap ℚ ℂ) π (rowMinor (T (t m))) →
+    (hHeightLower4 : ∀ m π, RepresentsPoint3 (algebraMap ℚ ℂ) π (rowMinor (T (t m))) →
       η + (g + 1) * logHeight (x m) ≤ logHeight π) :
     r * η ≤ dimensionGrowthFactor n * (μ + 1) + (∑ m ∈ Finset.range (iteratedDegreeCutoff e n r), C m 1 : ℕ) := by
   classical
@@ -139,15 +139,15 @@ theorem height_gap_mul_le {e : ℕ → ℕ} {C : ℕ → ℕ → ℕ} (h : Heigh
     (dense D (hD.trans ((Nat.le_mul_self n).trans (Nat.le_add_left _ _)))) μ₀ low
   have inj : Function.Injective f := fun i j o => X_injective (R := ℂ) (sub_eq_zero.1 (free _ 1
     ((isHomogeneous_X ℂ i).sub (isHomogeneous_X ℂ j)) fun a => by simp [o]))
-  have hPowBound8 : (g + 2) ^ D ≤ (n + 2) ^ n :=
+  have hPowLe : (g + 2) ^ D ≤ (n + 2) ^ n :=
     (Nat.pow_le_pow_left (by omega) D).trans (Nat.pow_le_pow_right (by omega) hD)
-  have hDataZ : Fintype.card (ι × (Fin D → Option (Option (Fin g)))) ≤ n * (n + 2) ^ n := by
+  have hCardLe : Fintype.card (ι × (Fin D → Option (Option (Fin g)))) ≤ n * (n + 2) ^ n := by
     rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_option, Fintype.card_option,
       Fintype.card_fin,
       Fintype.card_fin]
-    exact Nat.mul_le_mul hι hPowBound8
-  have hMapRelation := Nat.mul_le_mul_left r hι
-  have key := height_bound_of_dense_points (n := n * (n + 2) ^ n + r * n + r + n + 1) (r := r) (R := Lemmas2 D f)
+    exact Nat.mul_le_mul hι hPowLe
+  have hMulLe := Nat.mul_le_mul_left r hι
+  have key := height_bound_of_dense_points (n := n * (n + 2) ^ n + r * n + r + n + 1) (r := r) (R := universalHomogeneousForm D f)
     (z := fun s : _ × _ => ρ s.1 s.2) (η := η) h inj (by omega) (by
       omega) (fun b _ => universalPoly_small (by omega) b) μ₀
     (fun y hy => ?_) (iteratedDegreeBounds_of_dense (D := D - 1) common free hMatches
@@ -159,7 +159,7 @@ theorem height_gap_mul_le {e : ℕ → ℕ} {C : ℕ → ℕ → ℕ} (h : Heigh
         hFourBound2 b)).trans ?_
       have h1 : ((Fintype.card (Option (Fin g)) : ℝ) + 1) ^ D ≤ (n + 2) ^ n := by
         rw [Fintype.card_option, Fintype.card_fin]
-        exact_mod_cast hPowBound8
+        exact_mod_cast hPowLe
       have h2 : (D : ℝ) ≤ n := Nat.cast_le.2 hD
       have h3 : (Fintype.card ι : ℝ) ≤ n := Nat.cast_le.2 hι
       have h4 : (0 : ℝ) ≤ (n + 2) ^ n := by positivity
@@ -168,7 +168,7 @@ theorem height_gap_mul_le {e : ℕ → ℕ} {C : ℕ → ℕ → ℕ} (h : Heigh
       rw [mul_assoc, mul_assoc]
       gcongr
       nlinarith [mul_nonneg h4 μ₀, mul_le_mul_of_nonneg_right h2 μ₀, n.cast_nonneg (α := ℝ)]
-    have h5 := mul_le_mul (add_le_add_left (Nat.cast_le (α := ℝ).2 hDataZ) 1) hz (logHeight_nonneg _)
+    have h5 := mul_le_mul (add_le_add_left (Nat.cast_le (α := ℝ).2 hCardLe) 1) hz (logHeight_nonneg _)
       (by positivity)
     rw [Rat.numberField_discr, Module.finrank_self, Int.cast_one, abs_one, Real.log_one, add_zero,
       mul_one] at key
@@ -178,11 +178,11 @@ theorem height_gap_mul_le {e : ℕ → ℕ} {C : ℕ → ℕ → ℕ} (h : Heigh
   · obtain ⟨m, rfl, hs⟩ := hy
     simp only [specialize_universalPoly]
     have h1 (b) (hb : b ∉ Set.range f) :
-        eval (x m) (equation2 f b (ρ b)) = 0 ∧ eval (x m) (pderiv b (equation2 f b (ρ b))) ≠ 0 :=
+        eval (x m) (homogeneousForm f b (ρ b)) = 0 ∧ eval (x m) (pderiv b (homogeneousForm f b (ρ b))) ≠ 0 :=
       ⟨((hMatches m).eval_eq_zero (genericPoly_isHomogeneous b (ρ b))).1 (rho4 b _), hs b hb⟩
     refine ⟨nondegenerate_of_simple_roots h1, low m, fun v hWitness => ?_⟩
     rw [Fintype.card_option, Fintype.card_fin, Nat.cast_add_one]
-    refine importedHeightGapProof m _ ?_
+    refine hHeightLower4 m _ ?_
     obtain ⟨κ, hκ, hp⟩ := hMatches m
     have h2 := minors_eq_det_smul_tangentMinors (algebraMap ℚ ℂ) hκ h1 hWitness (T (t m)) fun b _ j => by
       rw [← hp, ← map_genericPoly]
@@ -339,7 +339,7 @@ theorem GaloisThetaSystem.exists_bounded_finite_data (X : GaloisThetaSystem g k 
     obtain ⟨c, -, hc⟩ := exists_scalar_of_fixed (N ^ 2) (ha ⟨τ, trivial⟩)
     refine ⟨c * e, fun b => ?_⟩
     exact (hc _ _ (Submodule.smul_mem _ e (x b).2) (he _ (dual b))).trans (mul_assoc _ _ _).symm
-  obtain ⟨κ, kappa, hκ⟩ :
+  obtain ⟨κ, hKappaNeZero, hκ⟩ :
     ∃ κ : ℂ, κ ≠ 0 ∧ ∀ b, ∀ τ ∈ H,
     τ ((x b).1 (rationalToRealPair a) / κ) = (x b).1 (rationalToRealPair a) / κ := by
     by_cases z : ∀ b, (x b).1 (rationalToRealPair a) = 0
@@ -351,8 +351,8 @@ theorem GaloisThetaSystem.exists_bounded_finite_data (X : GaloisThetaSystem g k 
   choose p hp using fun b => mem _ (hκ b)
   refine ⟨p, fun s => ?_⟩
   obtain ⟨c, c₀, hc⟩ := exists_scalar_of_fixed (N ^ 2) (ha (σ s))
-  refine ⟨(σ s).1 κ / c, div_ne_zero ((map_ne_zero _).2 kappa) c₀, funext fun b => ?_⟩
-  have k₀ := (map_ne_zero (σ s).1).2 kappa
+  refine ⟨(σ s).1 κ / c, div_ne_zero ((map_ne_zero _).2 hKappaNeZero) c₀, funext fun b => ?_⟩
+  have k₀ := (map_ne_zero (σ s).1).2 hKappaNeZero
   simp only [Pi.smul_apply, Function.comp, smul_eq_mul]
   rw [← hσ, hp, map_div₀, hc _ _ (ρ (σ s) (x b)).2 (hρ _ _)]
   field_simp

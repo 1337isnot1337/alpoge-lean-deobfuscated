@@ -132,12 +132,12 @@ private lemma dtForm_regular_order_two :
 end
 
 theorem projective_line_model_of_statements : projectiveLineModelStatement := by
-  intro hSetup12 hProp hsmooth hnon hcov hNonzero hmem hreg hdiff hPoint4
+  intro hSetup12 hSecondArg hsmooth hnon hcov hNonzero hmem hreg hdiff hEigenPreimage
   have : IsIntegral projectiveLine := hSetup12
-  have : IsProper structureMorphism := hProp
+  have : IsProper structureMorphism := hSecondArg
   have : SmoothOfRelativeDimension 1 structureMorphism := hsmooth
   have : Nonempty (chartOpen 0) := hnon 0
-  obtain ⟨pt, iso, hiso⟩ := hPoint4
+  obtain ⟨pt, iso, hiso⟩ := hEigenPreimage
   exact ⟨projectiveLineVariety hNonzero hcov hmem hreg, rfl, ⟨⟨pt, iso, hiso⟩⟩, affineCoordinateTopForm hNonzero hcov hmem hreg,
     dtForm_ne_zero hNonzero hcov hmem hreg hdiff, dtForm_regular_order_two hNonzero hcov hmem hreg⟩
 

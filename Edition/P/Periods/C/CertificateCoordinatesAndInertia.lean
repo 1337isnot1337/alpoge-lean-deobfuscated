@@ -101,7 +101,7 @@ theorem ThetaCertificate2.IsValidCertificate3.exists_realization_with_theta_valu
     match_scalars
     field_simp
     norm_num
-  have hThetaEval4 (b) : theta7 Ω (boundedToRealPair b) = κ * e (c.table 0 b) := by
+  have hTableEval (b) : theta7 Ω (boundedToRealPair b) = κ * e (c.table 0 b) := by
     rw [← table, t₀, theta_coord_eq_translate hOmegaPos, twisted_translate, real_symplectic_zero_right, zero_add]
     simp only [Complex.ofReal_zero, mul_zero, exp_pi_i_zero, one_mul]
   obtain ⟨a₀, ha₀, zero⟩ := v.zero_mem
@@ -116,16 +116,16 @@ theorem ThetaCertificate2.IsValidCertificate3.exists_realization_with_theta_valu
   have cone := @h.span_relations_iff2 _ _ _ _ e _ _ _ _ _ _ s M₀ dvd_rfl _ val _ v.kernel
   have tor := h.tor (e := e) alg
   obtain ⟨P, hP⟩ := hOmegaPos.exists_period_map_equiv
-  have hLiftPoint (l) {a} (q : 16 • a = scaledLatticePoint (certificateDenominator g k) (integerRepresentatives l)) :
+  have hSixteenSmul (l) {a} (q : 16 • a = scaledLatticePoint (certificateDenominator g k) (integerRepresentatives l)) :
     RepresentsPoint3 e (c.value · l) (f (P a)) :=
     (h.value a).imp fun _ r => ⟨r.1, hP ▸ r.2.trans (congrArg _ (funext fun i => q ▸ val i l))⟩
-  have homogeneous_vanish_degenerate : RepresentsPoint3 e c.origin (f 0) := by
-    simpa only [origin, map_zero] using hLiftPoint 0 ((smul_zero _).trans t₀.symm)
+  have hOrigin : RepresentsPoint3 e c.origin (f 0) := by
+    simpa only [origin, map_zero] using hSixteenSmul 0 ((smul_zero _).trans t₀.symm)
   have fix (σ : pointwiseFixingSubgroup2 (e '' K)) {x} (hx : x ∈ K) : σ.1 (e x) = e x := σ.2 _ ⟨x, hx, rfl⟩
-  obtain ⟨A, F, ch, T, ker, interp, coord, is_galois_of_algebraic_alg_closed⟩ := exists_abelian_variety_of_theta K h.embeds
+  obtain ⟨A, F, ch, T, ker, hTSpec, coord, hCoordSpec⟩ := exists_abelian_variety_of_theta K h.embeds
     (fun n z n₀ q => (tor.alg z n n₀ q).elim fun a ⟨y, r⟩ =>
       ⟨y, a, left_ne_zero_of_smul (r.symm.trans_ne (tor.ne z)), r⟩)
-    fun σ => ⟨homogeneous_vanish_degenerate.elim fun a r => ⟨σ.1 a / a, funext fun i => by
+    fun σ => ⟨hOrigin.elim fun a r => ⟨σ.1 a / a, funext fun i => by
       simp [r.2, fix σ (v.hLattice15.1 i), ← mul_assoc, r.1]⟩, fun z =>
         (cone fun q => tor.ne z (funext fun i =>
         (map_eq_zero σ.1).1 (congrFun q i))).2 fun Q hQ => by
@@ -136,26 +136,26 @@ theorem ThetaCertificate2.IsValidCertificate3.exists_realization_with_theta_valu
     map_points_injective_of_fields (Abelian2.toVariety4 A) e rfl
   have rep (Q : GeometricPoints2 A) : ∃ a, Points4.mapPoints A e rfl Q = F.exp (T (P a)) :=
     ((F.exponential.surj.comp (T.surjective.comp P.surjective)) _).imp fun _ => Eq.symm
-  have hInvLogQuarter {r s : ℕ} (r₀ : r ≠ 0) (sr : s * r = 16 * certificateDenominator g k) (l x)
+  have hDivTable {r s : ℕ} (r₀ : r ≠ 0) (sr : s * r = 16 * certificateDenominator g k) (l x)
     (hl : integerRepresentatives l = s • x) : ∃ R : GeometricPoints2 A,
       Points4.mapPoints A e rfl R = F.exp (T (P ((r : ℝ)⁻¹ • integralPairHom g x))) ∧
         ∀ γ : absoluteFixingGroup2 K, γ • R = R ↔
         ∀ i j, γ.1 (c.value i l / c.value j l) = c.value i l / c.value j l := by
     have M₁ : (certificateDenominator g k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 M₀
     have r₁ : (r : ℝ) ≠ 0 := Nat.cast_ne_zero.2 r₀
-    have y := hLiftPoint l (a := (r : ℝ)⁻¹ • integralPairHom g x) (by
+    have y := hSixteenSmul l (a := (r : ℝ)⁻¹ • integralPairHom g x) (by
       rw [scaledLatticePoint, hl, show integerToRealPair (_ • x) = _ • integralPairHom g x from map_nsmul (integralPairHom g) _ _]
       match_scalars
       field_simp
       exact_mod_cast sr.symm.trans (mul_comm s r))
-    exact (interp _ _ y).imp fun R hR => ⟨hR, fun γ => is_galois_of_algebraic_alg_closed R _ γ ((coord R _ _ hR).2 y)⟩
+    exact (hTSpec _ _ y).imp fun R hR => ⟨hR, fun γ => hCoordSpec R _ γ ((coord R _ _ hR).2 y)⟩
   have cancel {r : ℕ} (r₀ : r ≠ 0) (x : RealCoordinatePair (Fin g)) :
     r • (r : ℝ)⁻¹ • x = x ∧ (r : ℝ)⁻¹ • r • x = x := by
     simp only [← Nat.cast_smul_eq_nsmul ℝ, smul_inv_smul₀ (Nat.cast_ne_zero.2 r₀ : (r : ℝ) ≠ 0),
       inv_smul_smul₀ (Nat.cast_ne_zero.2 r₀ : (r : ℝ) ≠ 0), and_self]
-  refine ⟨A, e, F, Ω, κ, ⟨ch, (coord 0 _ 0 (by simp)).2 homogeneous_vanish_degenerate, fun y => ?_⟩,
+  refine ⟨A, e, F, Ω, κ, ⟨ch, (coord 0 _ 0 (by simp)).2 hOrigin, fun y => ?_⟩,
     ⟨hOmegaPos, LinearMap.toMatrix' T.toLinearMap, ?_, fun z q => ?_, fun z q => ?_⟩, hNonzero55,
-    fun l hl => up_injective3 (hl.trans rfl : integerRepresentatives l = integerRepresentatives 0) ▸ hThetaEval4,
+    fun l hl => up_injective3 (hl.trans rfl : integerRepresentatives l = integerRepresentatives 0) ▸ hTableEval,
     fun r s r₀ sr γ => ⟨fun four l a ha t hl => ?_, fun hTable2 Q hQ => ?_⟩⟩
   · have ne : e ∘ y ≠ 0 ↔ y ≠ 0 := by simp [funext_iff]
     have forms2 (y₀ : y ≠ 0) : (∃ z, ∃ a : ℂ, e ∘ y = a • f z) ↔ ∀ Q ∈ c.forms2, ∑ μ, Q μ * ∏ j,
@@ -170,7 +170,7 @@ theorem ThetaCertificate2.IsValidCertificate3.exists_realization_with_theta_valu
     · obtain ⟨z, b, r⟩ := (forms2 y₀).2 q
       have b₀ := left_ne_zero_of_smul (r.symm.trans_ne (ne.2 y₀))
       have y : RepresentsPoint3 e y (f z) := ⟨_, inv_ne_zero b₀, (eq_inv_smul_iff₀ b₀).2 r.symm⟩
-      exact (interp _ _ y).imp fun R hR => (coord R _ _ hR).2 y
+      exact (hTSpec _ _ y).imp fun R hR => (coord R _ _ hR).2 y
   · rw [LinearMap.det_toMatrix']
     exact T.isUnit_det'.ne_zero
   · obtain ⟨a, rfl⟩ := P.surjective z
@@ -180,7 +180,7 @@ theorem ThetaCertificate2.IsValidCertificate3.exists_realization_with_theta_valu
   · obtain ⟨l, rfl⟩ := mem_periodLattice_iff2.1 q
     rw [LinearMap.toMatrix'_mulVec, ← hP, ← map_nsmul, ← map_nsmul]
     exact (ker _).2 ((mem _).2 (X.exponent l))
-  · obtain ⟨R, hR, iff⟩ := hInvLogQuarter r₀ sr l _ hl
+  · obtain ⟨R, hR, iff⟩ := hDivTable r₀ sr l _ hl
     refine (iff γ).1 (four R (inj ?_))
     rw [map_nsmul, hR, ← map_nsmul, ← map_nsmul, ← map_nsmul, map_zero, (cancel r₀ _).1]
     exact (ker _).2 ((mem _).2 ((QuotientAddGroup.eq_zero_iff _).2
@@ -199,7 +199,7 @@ theorem ThetaCertificate2.IsValidCertificate3.exists_realization_with_theta_valu
           zero_add] at hu
         obtain ⟨l, hl⟩ := exists_scaled_division_index (s := s) (t := 16 * k * certificateDenominator g k)
           (left_ne_zero_of_mul (sr.trans_ne (by positivity))) (by rw [← mul_assoc, sr]; ring) x
-        obtain ⟨R, hR, iff⟩ := hInvLogQuarter r₀ sr l _ hl
+        obtain ⟨R, hR, iff⟩ := hDivTable r₀ sr l _ hl
         refine ⟨R, ?_, (iff γ).2 (hTable2 l a ha (t - r • u) ?_)⟩
         · rw [hR, hu, map_add, map_zsmul, smul_add, map_add, map_add, map_add,
             natCast_zsmul, mul_smul, (cancel r₀ _).2,
@@ -231,7 +231,7 @@ theorem ThetaCertificate2.IsValidCertificate3.realizes_iff_goodReduction {K : Al
   have k₀ := v.ne_zero
   obtain ⟨k, rfl⟩ := nine
   have s₀ : 16 * k ≠ 0 := by omega
-  have hCongr5 : 16 * (9 * k) / 9 = 16 * k := by omega
+  have hDivNine : 16 * (9 * k) / 9 = 16 * k := by omega
   have e₃ : 16 * (9 * k) / 3 = 3 * (16 * k) := by omega
   have : NeZero (16 * (9 * k) * certificateDenominator g (9 * k)) := ⟨by simp [certificateDenominator, relationDegree2, k₀]⟩
   choose u hu using exists_scaled_division_index (g := g) (r := 9) (t := 16 * (9 * k)) s₀ (by ring)
@@ -266,7 +266,7 @@ theorem ThetaCertificate2.IsValidCertificate3.realizes_iff_goodReduction {K : Al
     refine ⟨fun a b => ?_, fun s f => (three s).2 fun l a ha t q i j =>
       h.fixed l a ha t q i j E'.p E'.e s o f⟩
     obtain ⟨_, ⟨b', ⟨t, q⟩, rfl⟩, z⟩ :=
-      h.dist_reduction_is_little_o 0 rfl (u a) (u b) ⟨_, hCongr5 ▸ hu a⟩ ⟨_, hCongr5 ▸ hu b⟩ E'.p E'.e o
+      h.vanishing5 0 rfl (u a) (u b) ⟨_, hDivNine ▸ hu a⟩ ⟨_, hDivNine ▸ hu b⟩ E'.p E'.e o
     obtain ⟨b', rfl, q'⟩ :=
       lift (t := integerRepresentatives b + 3 • t) (by
         rw [q, hu, e₃, smul_add, mul_comm 3, mul_smul (16 * k)])
@@ -278,8 +278,8 @@ theorem ThetaCertificate2.IsValidCertificate3.realizes_iff_goodReduction {K : Al
   refine ⟨?_, fun l a ha t q i j p _ ι s o f => (three s).1 ((key p ι o).2 s f) l a ha t q i j⟩
   rintro l hl a b ⟨s, hs⟩ ⟨t, ht⟩ p _ ι o
   obtain rfl : l = 0 := up_injective3 hl
-  obtain ⟨a, rfl, -⟩ := lift (hCongr5 ▸ hs)
-  obtain ⟨b, rfl, -⟩ := lift (hCongr5 ▸ ht)
+  obtain ⟨a, rfl, -⟩ := lift (hDivNine ▸ hs)
+  obtain ⟨b, rfl, -⟩ := lift (hDivNine ▸ ht)
   obtain ⟨b', t', q, z⟩ := (key p ι o).1 a b
   exact ⟨_, ⟨u b', ⟨t', by rw [hu, hu, q, e₃, smul_add, mul_comm 3, mul_smul (16 * k)]⟩, rfl⟩, z⟩
 

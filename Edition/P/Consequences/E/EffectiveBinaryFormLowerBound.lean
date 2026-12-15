@@ -16,10 +16,10 @@ open Real Polynomial StatementData NumberField
 
 def EffectiveBinaryFormBound (A : ℕ → ℕ → ℕ) : Prop :=
   ∀ (n j : ℕ) (f : ℤ[X]), (f.map (Int.castRingHom ℚ)).Separable → f.natDegree ≤ n →
-    n ≤ f.natDegree + 1 → ∀ jetNorm : ℕ, 2 ≤ jetNorm → (∀ i, |f.coeff i| ≤ (jetNorm : ℤ)) →
+    n ≤ f.natDegree + 1 → ∀ base25 : ℕ, 2 ≤ base25 → (∀ i, |f.coeff i| ≤ (base25 : ℤ)) →
       ∀ a b : ℤ, IsCoprime a b → homogeneousEval2 n f a b ≠ 0 →
         max |(a : ℝ)| |(b : ℝ)| ^ ((n : ℝ) - 2 - 1 / ((j : ℝ) + 1)) ≤
-          (jetNorm : ℝ) ^ A n j * |((homogeneousEval2 n f a b : ℤ) : ℝ)|
+          (base25 : ℝ) ^ A n j * |((homogeneousEval2 n f a b : ℤ) : ℝ)|
 
 def binaryFormExponent2 (M : ℕ → ℕ → ℕ) (n j : ℕ) : ℕ :=
   binaryFormExponent M n j + M (n - 1) j
@@ -45,25 +45,25 @@ private lemma homogeneousEval_natDegree_succ (f : ℤ[X]) (a b : ℤ) :
 
 theorem effective_binary_form_bound {M : ℕ → ℕ → ℕ} (h : UniformBinaryFormRadicalBound M) :
     EffectiveBinaryFormBound (binaryFormExponent2 M) := by
-  intro n j f hsep h1 h2 jetNorm hHeightAux17 hCoeffBound a b hab hF
-  have hOneLeCeil4 : (1 : ℝ) ≤ jetNorm := by exact_mod_cast (by omega : 1 ≤ jetNorm)
+  intro n j f hsep h1 h2 base25 hTwoLe30 hIntegral99 a b hab hF
+  have hOneLeJet : (1 : ℝ) ≤ base25 := by exact_mod_cast (by omega : 1 ≤ base25)
   rcases (by omega : n = f.natDegree ∨ n = f.natDegree + 1) with hn | hn
   · subst hn
     rw [homogeneousEval_natDegree] at hF ⊢
-    have hT := binary_form_bound_of_radical_bound h f.natDegree j f hsep rfl jetNorm hHeightAux17 hCoeffBound
+    have hT := binary_form_bound_of_radical_bound h f.natDegree j f hsep rfl base25 hTwoLe30 hIntegral99
       a b hab hF
     refine hT.trans (mul_le_mul_of_nonneg_right ?_ (abs_nonneg _))
-    exact pow_le_pow_right₀ hOneLeCeil4 (Nat.le_add_right _ _)
+    exact pow_le_pow_right₀ hOneLeJet (Nat.le_add_right _ _)
   · subst hn
     rw [homogeneousEval_natDegree_succ] at hF ⊢
-    have hR := h f hsep jetNorm j hHeightAux17 hCoeffBound a b hab hF
-    have hExp : ((f.natDegree : ℕ) : ℝ) - 1 - 1 / ((j : ℝ) + 1) =
+    have hR := h f hsep base25 j hTwoLe30 hIntegral99 a b hab hF
+    have hExponentEq : ((f.natDegree : ℕ) : ℝ) - 1 - 1 / ((j : ℝ) + 1) =
         ((f.natDegree + 1 : ℕ) : ℝ) - 2 - 1 / ((j : ℝ) + 1) := by
       push_cast; ring
-    rw [hExp] at hR
+    rw [hExponentEq] at hR
     refine hR.trans (mul_le_mul ?_ (naturalRadical_le_abs hF) (Nat.cast_nonneg _)
       (pow_nonneg (by positivity) _))
-    refine pow_le_pow_right₀ hOneLeCeil4 ?_
+    refine pow_le_pow_right₀ hOneLeJet ?_
     simp only [binaryFormExponent2, Nat.add_sub_cancel]
     exact Nat.le_add_left _ _
 
@@ -83,16 +83,16 @@ theorem effective_binary_form_bound_eps {A : ℕ → ℕ → ℕ}
   intro n ε hε
   set j := ⌈1 / ε⌉₊ with hj
   refine ⟨2 * (A n j : ℝ), ?_⟩
-  intro f hsep h1 h2 jetNorm hHeightAux17 hCoeffBound a b hab hF
-  set H := ⌈jetNorm⌉₊ with hH
-  have hCeilLeH : jetNorm ≤ H := Nat.le_ceil jetNorm
-  have hEntropyLe : 2 ≤ H := by exact_mod_cast (show (2 : ℝ) ≤ H by linarith)
+  intro f hsep h1 h2 base25 hTwoLe30 hIntegral99 a b hab hF
+  set H := ⌈base25⌉₊ with hH
+  have hCeilLeH : base25 ≤ H := Nat.le_ceil base25
+  have hTwoLeH : 2 ≤ H := by exact_mod_cast (show (2 : ℝ) ≤ H by linarith)
   have hCoeffLeH : ∀ i, |f.coeff i| ≤ (H : ℤ) := by
     intro i
     have : ((|f.coeff i| : ℤ) : ℝ) ≤ ((H : ℤ) : ℝ) := by
-      push_cast; exact (hCoeffBound i).trans hCeilLeH
+      push_cast; exact (hIntegral99 i).trans hCeilLeH
     exact_mod_cast this
-  have hW := h n j f hsep h1 h2 H hEntropyLe hCoeffLeH a b hab hF
+  have hW := h n j f hsep h1 h2 H hTwoLeH hCoeffLeH a b hab hF
   have hmax : (1 : ℝ) ≤ max |(a : ℝ)| |(b : ℝ)| := by
     by_cases ha : a = 0
     · subst ha
@@ -100,22 +100,22 @@ theorem effective_binary_form_bound_eps {A : ℕ → ℕ → ℕ}
       rcases Int.isUnit_iff.1 hb with rfl | rfl <;> simp
     · exact le_max_of_le_left (by
         rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs ha)
-  have hjProp : 1 / ((j : ℝ) + 1) ≤ ε := by
+  have hInvLeEps : 1 / ((j : ℝ) + 1) ≤ ε := by
     have hcj : 1 / ε ≤ j := Nat.le_ceil _
     rw [div_le_iff₀ hε] at hcj
     rw [div_le_iff₀ (by positivity)]
     nlinarith
-  have hpowle : (H : ℝ) ^ A n j ≤ jetNorm ^ (2 * (A n j : ℝ)) := by
-    have hOneLeH : (H : ℝ) ≤ jetNorm ^ 2 := by
-      have := Nat.ceil_lt_add_one (by linarith : (0 : ℝ) ≤ jetNorm)
+  have hpowle : (H : ℝ) ^ A n j ≤ base25 ^ (2 * (A n j : ℝ)) := by
+    have hHLeSq : (H : ℝ) ≤ base25 ^ 2 := by
+      have := Nat.ceil_lt_add_one (by linarith : (0 : ℝ) ≤ base25)
       nlinarith
     rw [Real.rpow_mul (by linarith), Real.rpow_two, Real.rpow_natCast]
-    exact pow_le_pow_left₀ (Nat.cast_nonneg _) hOneLeH _
+    exact pow_le_pow_left₀ (Nat.cast_nonneg _) hHLeSq _
   calc max |(a : ℝ)| |(b : ℝ)| ^ ((n : ℝ) - 2 - ε)
       ≤ max |(a : ℝ)| |(b : ℝ)| ^ ((n : ℝ) - 2 - 1 / ((j : ℝ) + 1)) :=
         Real.rpow_le_rpow_of_exponent_le hmax (by linarith)
     _ ≤ (H : ℝ) ^ A n j * |((homogeneousEval2 n f a b : ℤ) : ℝ)| := hW
-    _ ≤ jetNorm ^ (2 * (A n j : ℝ)) * |((homogeneousEval2 n f a b : ℤ) : ℝ)| :=
+    _ ≤ base25 ^ (2 * (A n j : ℝ)) * |((homogeneousEval2 n f a b : ℤ) : ℝ)| :=
         mul_le_mul_of_nonneg_right hpowle (abs_nonneg _)
 
 end ArithmeticResults

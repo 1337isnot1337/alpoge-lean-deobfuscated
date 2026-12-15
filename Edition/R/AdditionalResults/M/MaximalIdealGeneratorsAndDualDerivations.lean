@@ -61,11 +61,11 @@ private theorem one_tmul_eq_zero_of_cotangent_zero (A : Type*) [CommRing A] [IsL
         rw [Algebra.smul_def, mul_one]
         exact Ideal.Quotient.eq_zero_iff_mem.2 (hI ha)
       rw [h2, ← TensorProduct.smul_tmul, h3, TensorProduct.zero_tmul]
-    · rintro u v ⟨hu, hu2⟩ ⟨hWitness, hVSpec3⟩
+    · rintro u v ⟨hu, hu2⟩ ⟨hWitness, hv2⟩
       refine ⟨Ideal.add_mem _ hu hWitness, ?_⟩
       intro huv
       have h4 : (⟨u + v, huv⟩ : ↥I) = (⟨u, hu⟩ : ↥I) + ⟨v, hWitness⟩ := rfl
-      rw [h4, TensorProduct.tmul_add, hu2, hVSpec3, add_zero]
+      rw [h4, TensorProduct.tmul_add, hu2, hv2, add_zero]
   exact (key x hx).2 x.2
 
 private noncomputable def residueKernelDifferential (k A : Type*) [CommRing k] [CommRing A] [Algebra k A]
@@ -94,7 +94,7 @@ private theorem mem_ker_sq_of_residue_deriv_zero (k A : Type*) [CommRing k] [Com
     Algebra.FormallySmooth.subsingleton_h1Cotangent
   have hsub : Subsingleton (residueFieldExtension k A).H1Cotangent :=
     (Algebra.Extension.equivH1CotangentOfFormallySmooth (residueFieldExtension k A)).toEquiv.subsingleton
-  have hCSubset2 : Subsingleton ↥(LinearMap.ker (residueFieldExtension k A).cotangentComplex) := hsub
+  have hKerSubsingleton : Subsingleton ↥(LinearMap.ker (residueFieldExtension k A).cotangentComplex) := hsub
   have hbot : LinearMap.ker (residueFieldExtension k A).cotangentComplex = ⊥ :=
     Submodule.eq_bot_of_subsingleton
   have hx2 : (x : A) ∈ (residueFieldExtension k A).ker := x.2
@@ -157,19 +157,19 @@ theorem linearIndependent_deriv_of_ker {ι : Type*}
       (fun i : ι =>
         (1 : IsLocalRing.ResidueField A) ⊗ₜ[A] (KaehlerDifferential.D k A ((m i : A)))) := by
   classical
-  have hT0 : LinearMap.ker (LinearMap.liftBaseChange (IsLocalRing.ResidueField A)
+  have hKerEq : LinearMap.ker (LinearMap.liftBaseChange (IsLocalRing.ResidueField A)
       (residueKernelDifferential k A)) = ⊥ :=
     LinearMap.ker_eq_bot.mpr (residue_differential_lift_injective k A)
-  have hMainBound := hm.map' (LinearMap.liftBaseChange (IsLocalRing.ResidueField A)
-      (residueKernelDifferential k A)) hT0
+  have hMapEq := hm.map' (LinearMap.liftBaseChange (IsLocalRing.ResidueField A)
+      (residueKernelDifferential k A)) hKerEq
   have heq : (⇑(LinearMap.liftBaseChange (IsLocalRing.ResidueField A) (residueKernelDifferential k A)) ∘
       fun i : ι => (1 : IsLocalRing.ResidueField A) ⊗ₜ[A] (m i))
       = fun i : ι =>
         (1 : IsLocalRing.ResidueField A) ⊗ₜ[A] (KaehlerDifferential.D k A ((m i : A))) := by
     funext i
     simp only [Function.comp_apply, LinearMap.liftBaseChange_tmul, one_smul, residue_kernel_differential_apply]
-  rw [heq] at hMainBound
-  exact hMainBound
+  rw [heq] at hMapEq
+  exact hMapEq
 
 omit [IsNoetherianRing A] [Module.Free A (KaehlerDifferential k A)]
   [Module.Finite A (KaehlerDifferential k A)] in
@@ -206,7 +206,7 @@ theorem exists_generators_independent_derivs :
   classical
   have hfin : Module.Finite A ↥(IsLocalRing.maximalIdeal A) :=
     Module.Finite.iff_fg.mpr (IsNoetherian.noetherian _)
-  have hErrorBound5 : Module.Finite (IsLocalRing.ResidueField A)
+  have hFiniteDim : Module.Finite (IsLocalRing.ResidueField A)
       (IsLocalRing.ResidueField A ⊗[A] ↥(IsLocalRing.maximalIdeal A)) := inferInstance
   obtain ⟨y, hy⟩ : ∃ y : Fin (Module.finrank (IsLocalRing.ResidueField A)
       (IsLocalRing.ResidueField A ⊗[A] ↥(IsLocalRing.maximalIdeal A))) →
@@ -226,17 +226,17 @@ theorem exists_generators_independent_derivs :
   refine ⟨_, fun i => ((y i : A)), ?_, ?_⟩
   · have h3 := congrArg (Submodule.map (IsLocalRing.maximalIdeal A).subtype) hSpanTop17
     rw [Submodule.map_span, Submodule.map_subtype_top] at h3
-    have hCompat : ((IsLocalRing.maximalIdeal A).subtype '' Set.range y)
+    have hImageEq : ((IsLocalRing.maximalIdeal A).subtype '' Set.range y)
         = Set.range (fun i => ((y i : A))) := by
       ext t
       simp
-    rw [hCompat] at h3
+    rw [hImageEq] at h3
     exact h3
-  · have hFun : (fun i => (1 : IsLocalRing.ResidueField A) ⊗ₜ[A] (y i))
+  · have hTensorEq : (fun i => (1 : IsLocalRing.ResidueField A) ⊗ₜ[A] (y i))
         = ⇑(Module.finBasis (IsLocalRing.ResidueField A)
             (IsLocalRing.ResidueField A ⊗[A] ↥(IsLocalRing.maximalIdeal A))) := funext hy
     refine linearIndependent_deriv_of_maximal k A y ?_
-    rw [hFun]
+    rw [hTensorEq]
     exact Module.Basis.linearIndependent _
 
 theorem exists_generators_dual_derivations :
@@ -304,19 +304,19 @@ theorem exists_generators_dual_derivations :
   have hResidueId : M.map (algebraMap A (IsLocalRing.ResidueField A)) = 1 := by
     ext a b
     rw [Matrix.map_apply, hResidueEntry, Matrix.one_apply]
-  have hDetOne6 : algebraMap A (IsLocalRing.ResidueField A) M.det = 1 := by
+  have hDetResidueOne : algebraMap A (IsLocalRing.ResidueField A) M.det = 1 := by
     rw [RingHom.map_det, RingHom.mapMatrix_apply, hResidueId, Matrix.det_one]
-  have hDetAux4 : IsUnit M.det := by
+  have hDetUnit : IsUnit M.det := by
     by_contra hcon
     have h1 : Ideal.span ({M.det} : Set A) ≠ ⊤ := fun hq =>
       hcon (Ideal.span_singleton_eq_top.mp hq)
     have hmem : M.det ∈ IsLocalRing.maximalIdeal A :=
       IsLocalRing.le_maximalIdeal h1 (Ideal.mem_span_singleton_self _)
-    have hZeroTerm : algebraMap A (IsLocalRing.ResidueField A) M.det = 0 :=
+    have hDetResidueZero : algebraMap A (IsLocalRing.ResidueField A) M.det = 0 :=
       Ideal.Quotient.eq_zero_iff_mem.mpr hmem
-    rw [hDetOne6] at hZeroTerm
-    exact one_ne_zero hZeroTerm
-  have hNM : M⁻¹ * M = 1 := Matrix.nonsing_inv_mul M hDetAux4
+    rw [hDetResidueOne] at hDetResidueZero
+    exact one_ne_zero hDetResidueZero
+  have hNM : M⁻¹ * M = 1 := Matrix.nonsing_inv_mul M hDetUnit
   refine ⟨h, y, fun i => (∑ l : Fin h, (M⁻¹ i l) • φ l).compDer (KaehlerDifferential.D k A),
     hSpanTop17, ?_⟩
   intro i j

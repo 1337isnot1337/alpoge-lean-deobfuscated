@@ -24,11 +24,11 @@ private theorem degree_poly_of_bounded_le (B : ℕ) (v : Fin (B + 1) → Finset.
 
 private theorem exists_bounded_coeff_vector {B : ℕ} {f : ℤ[X]} (hf : IntPolynomialBound B f) :
     ∃ v, polyOfBoundedCoeffs B v = f := by
-  obtain ⟨hdeg, hcoeff⟩ := hf
+  obtain ⟨hfDeg, hcoeff⟩ := hf
   refine ⟨fun i => ⟨f.coeff i, Finset.mem_Icc.mpr (abs_le.mp (hcoeff i))⟩, ?_⟩
   rw [polyOfBoundedCoeffs]
   conv_rhs =>
-    rw [as_sum_range' f (B + 1) (Nat.lt_succ_of_le hdeg)]
+    rw [as_sum_range' f (B + 1) (Nat.lt_succ_of_le hfDeg)]
     simp only [← C_mul_X_pow_eq_monomial]
   exact Fin.sum_univ_eq_sum_range (fun i => C (f.coeff i) * X ^ i) (B + 1)
 
@@ -41,10 +41,10 @@ private theorem card_bounded_coeff_vectors (B : ℕ) :
 private theorem mem_roots_of_minpoly_multiple {F : Type} [Field F] [NumberField F] {x : F} {f : ℤ[X]}
     {c : ℚ} (hc : c ≠ 0) (hf : f.map (Int.castRingHom ℚ) = C c * minpoly ℚ x) :
     x ∈ (f.map (Int.castRingHom F)).roots := by
-  have hMin2 : minpoly ℚ x ≠ 0 := minpoly.ne_zero (Algebra.IsIntegral.isIntegral x)
+  have hMinpolyNe : minpoly ℚ x ≠ 0 := minpoly.ne_zero (Algebra.IsIntegral.isIntegral x)
   have hfNe : f ≠ 0 := by
     rintro rfl
-    exact mul_ne_zero (C_ne_zero.mpr hc) hMin2 (by simpa using hf.symm)
+    exact mul_ne_zero (C_ne_zero.mpr hc) hMinpolyNe (by simpa using hf.symm)
   rw [mem_roots ((Polynomial.map_ne_zero_iff Int.cast_injective).mpr hfNe), IsRoot,
     ← algebraMap_int_eq, eval_map_algebraMap, ← aeval_map_algebraMap ℚ, algebraMap_int_eq, hf]
   simp
@@ -73,10 +73,10 @@ theorem bounded_algebraic_finite : BoundedHeightCountReduction := by
   have hLowerBound30 : 2 * B ≤ G^[2] g := hG.val_prod_le_add h₂ hB
   have h₁ : 1 ≤ G^[2] g := hG.up (i := 1) (by omega) (by norm_num)
   have hbase : 2 * B + 1 ≤ G^[3] g := hG.val_add_le hLowerBound30 h₁
-  have hExp : B + 1 ≤ G^[3] g := hG.val_add_le (hG.up hB (by norm_num)) h₁
-  have hPowBound8 : (2 * B + 1) ^ (B + 1) ≤ G^[4] g := hG.twice_pow_le hbase hExp
+  have hBLeIter : B + 1 ≤ G^[3] g := hG.val_add_le (hG.up hB (by norm_num)) h₁
+  have hPowLeIter : (2 * B + 1) ^ (B + 1) ≤ G^[4] g := hG.twice_pow_le hbase hBLeIter
   have hN : (2 * B + 1) ^ (B + 1) * B ≤ G' g :=
-    hL.le (hG.val_prod_le_add hPowBound8 (hG.up hB (by norm_num))) (by norm_num)
+    hL.le (hG.val_prod_le_add hPowLeIter (hG.up hB (by norm_num))) (by norm_num)
   calc {x : F | ht x ≤ g}.encard ≤ (T : Set F).encard := Set.encard_le_encard hsub
     _ = T.card := Set.encard_coe_eq_coe_finsetCard T
     _ ≤ G' g := by exact_mod_cast hT.trans hN

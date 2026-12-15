@@ -40,8 +40,7 @@ end Field
 def homogenizeAt5 (w : ℚ[X]) (A B : BinaryPolynomial2) : BinaryPolynomial2 :=
   ∑ i ∈ Finset.range (w.natDegree + 1), C (w.coeff i) * A ^ i * B ^ (w.natDegree - i)
 
-theorem map_homogenize_at_of_eq_mul {S : Type*} [CommRing S] [Algebra ℚ S] (f : BinaryPolynomial2 →ₐ[ℚ] S) (w :
-    ℚ[X]) (A B : BinaryPolynomial2)
+theorem map_homogenize_at_of_eq_mul {S : Type*} [CommRing S] [Algebra ℚ S] (f : BinaryPolynomial2 →ₐ[ℚ] S) (w : ℚ[X]) (A B : BinaryPolynomial2)
     (s : S) (h : f A = s * f B) : f (homogenizeAt5 w A B) = f B ^ w.natDegree * Polynomial.aeval s w := by
   rw [Polynomial.aeval_eq_sum_range, Finset.mul_sum]
   simp only [homogenizeAt5, map_sum, map_mul, map_pow, MvPolynomial.algHom_C, h]
@@ -56,16 +55,16 @@ theorem exists_denominator_for_integral_values (w : ℚ[X]) (hw : 0 < w.natDegre
   classical
   obtain ⟨b, hb, hP⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℤ) w
   set P := IsLocalization.integerNormalization (nonZeroDivisors ℤ) w
-  have hNonneg6 : b ≠ 0 := nonZeroDivisors.ne_zero hb
-  have hdeg : P.natDegree = w.natDegree := by
+  have hbNe : b ≠ 0 := nonZeroDivisors.ne_zero hb
+  have hPDegEq : P.natDegree = w.natDegree := by
     have := congrArg Polynomial.natDegree hP
     rwa [Polynomial.natDegree_map_eq_of_injective (algebraMap ℤ ℚ).injective_int,
-      Polynomial.natDegree_smul _ hNonneg6] at this
+      Polynomial.natDegree_smul _ hbNe] at this
   have hP0 : P ≠ 0 := by
-    intro h0; rw [h0, Polynomial.natDegree_zero] at hdeg; omega
+    intro h0; rw [h0, Polynomial.natDegree_zero] at hPDegEq; omega
   refine ⟨(P.leadingCoeff : ℚ), by exact_mod_cast Polynomial.leadingCoeff_ne_zero.mpr hP0, ?_⟩
   intro τ m hτ
-  have hRoot5 : Polynomial.aeval τ (P - Polynomial.C (b * m)) = 0 := by
+  have hRoot : Polynomial.aeval τ (P - Polynomial.C (b * m)) = 0 := by
     have h1 : Polynomial.aeval τ P = b * m := by
       rw [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map, hP, Polynomial.eval_smul, hτ]
       simp
@@ -75,19 +74,19 @@ theorem exists_denominator_for_integral_values (w : ℚ[X]) (hw : 0 < w.natDegre
     apply Polynomial.leadingCoeff_sub_of_degree_lt
     refine lt_of_le_of_lt Polynomial.degree_C_le ?_
     rw [Polynomial.degree_eq_natDegree hP0]
-    exact_mod_cast (hdeg ▸ hw)
-  obtain ⟨k, hk⟩ := hlc ▸ den_dvd_of_is_root hRoot5
+    exact_mod_cast (hPDegEq ▸ hw)
+  obtain ⟨k, hk⟩ := hlc ▸ den_dvd_of_is_root hRoot
   refine ⟨IsFractionRing.num ℤ τ * k, ?_⟩
   have hd : ((IsFractionRing.den ℤ τ : ℤ) : ℚ) ≠ 0 := by
     exact_mod_cast nonZeroDivisors.ne_zero (IsFractionRing.den ℤ τ).2
-  have hOrderNorm : (IsFractionRing.num ℤ τ : ℚ) = ((IsFractionRing.den ℤ τ : ℤ) : ℚ) * τ := by
+  have hNumDen : (IsFractionRing.num ℤ τ : ℚ) = ((IsFractionRing.den ℤ τ : ℤ) : ℚ) * τ := by
     have := IsFractionRing.mk'_num_den' ℤ τ
     simp only [algebraMap_int_eq, eq_intCast] at this
     rw [div_eq_iff hd] at this
     linarith
   rw [hk]
   push_cast
-  rw [hOrderNorm]
+  rw [hNumDen]
   ring
 
 end RationalCurveParam.PolynomialParametrization2

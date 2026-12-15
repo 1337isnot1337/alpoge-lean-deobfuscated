@@ -101,11 +101,11 @@ theorem holds_exists_period_matrix (b n : ℕ) : HoldsForBoundedPeriodKernels b 
   obtain ⟨ε, hε⟩ := oddChar.exists_algebraic_exp_pi_i_lift e
   obtain ⟨_, _, X, π, k⟩ :=
     Abelian2.exists_compatible_torsion_model (g := dimension6 A) (Abelian2.toVariety4 A) hε rfl
-  obtain ⟨W, φ, l, ψ, χ, z, z₁, z₂, z₃, hmLeZ, hSqLeZ, hTwoPowLe5⟩ :=
+  obtain ⟨W, φ, l, ψ, χ, z, z₁, z₂, z₃, hzProp, hzRel, hzEq⟩ :=
     Abelian2.exists_split_eightfold_period_family (n := Fin (8 * dimension6 A)) k
     (Fintype.equivOfCardEq (by simp))
   obtain ⟨N, Q, p₁, p₂, p₃⟩ :=
-    Abelian2.period_realization_of_split_maps k z.sg z₂ z₃ hSqLeZ hmLeZ hTwoPowLe5 (U := U) (t := t) (u := u)
+    Abelian2.period_realization_of_split_maps k z.sg z₂ z₃ hzRel hzProp hzEq (U := U) (t := t) (u := u)
     ⟨x.1, x.2, x.3, x.4⟩
   have : DiscreteTopology u.ker :=
     (uniformization_kernel_is_lattice K (Abelian2.toVariety4 A) U t _ u ⟨x.1, x.2, x.3, x.4⟩).1
@@ -116,19 +116,19 @@ theorem holds_exists_period_matrix (b n : ℕ) : HoldsForBoundedPeriodKernels b 
     fun v => (p₃ v).trans (exists_congr fun _ => eq_comm)⟩, fun M c M₀ hBound104 hc hM => ?_, fun P hP =>
       ?_⟩
   · obtain ⟨S, out, size⟩ := exists_small_prime_places K n
-    obtain ⟨L, _, y, e, deg, additional_joint_input_proof⟩ :=
+    obtain ⟨L, _, y, e, deg, hDiscrBound7⟩ :=
       level_bounds_of_period_model_transport (hb.trans hc) (hA.trans hc) M₀ hM hBound104
       (fun w hw γ i => i.elim fun E _ => good w E (out w hw E) γ i) z (by omega) one_ne_zero (by
         omega)
       fun γ a b => z₁ γ ⟨b, a⟩
-    exact ⟨L, inferInstance, y, e, deg, additional_joint_input_proof.trans (degree_bound_le_aux hK size).2⟩
-  obtain ⟨φ', z', ignoreExtra⟩ := exists_fourfold_level_extension z
-  have hBase4 : ε (1 / 8) ^ 16 = 1 := e.injective (by
+    exact ⟨L, inferInstance, y, e, deg, hDiscrBound7.trans (degree_bound_le_aux hK size).2⟩
+  obtain ⟨φ', z', hz⟩ := exists_fourfold_level_extension z
+  have hRootUnity : ε (1 / 8) ^ 16 = 1 := e.injective (by
     rw [map_pow, hε, map_one, expPiI, ← Complex.exp_nat_mul, ← Complex.exp_two_pi_mul_I]
     congr 1
     push_cast
     ring)
-  obtain ⟨K₁, _, le₁, hζ, hSecondRow, hFixOne⟩ := TorsionTower.exists_bounded_extension_root_of_unity (K := K) (by norm_num) hBase4
+  obtain ⟨K₁, _, le₁, hζ, hK1Bound, hK1Spec⟩ := TorsionTower.exists_bounded_extension_root_of_unity (K := K) (by norm_num) hRootUnity
   have hBound104 : (8 : ℕ) ≠ 0 := by norm_num
   have h32 : (32 : ℕ) ≠ 0 := by norm_num
   have fin := finite_geometric_torsion2 geometric_division_and_torsion
@@ -139,35 +139,35 @@ theorem holds_exists_period_matrix (b n : ℕ) : HoldsForBoundedPeriodKernels b 
     ((geometric_division_and_torsion _ (Abelian2.toVariety4 A) _ hBound104).2.le.trans
       (Nat.pow_le_pow_right hBound104.bot_lt (Nat.mul_le_mul_left 2 hA)))
     ((exists_finite_fixer_of_finite_set fin).imp fun S k γ => k (transfer15 le₁ γ))
-  obtain ⟨Y, hOmegaPos, hY⟩ := exists_model_preserving_torsion_fixing z' (le₁.trans le₂) fun γ =>
-    ignoreExtra _ (z₁ _ ⟨(hSpec (transfer15 le₂ γ)).1 γ.2, γ.2 _ (le₂ hζ)⟩)
-  obtain ⟨L, _, hScaleBound2, hLSpec2, hFixThree⟩ :=
+  obtain ⟨Y, hYSpec, hY⟩ := exists_model_preserving_torsion_fixing z' (le₁.trans le₂) fun γ =>
+    hz _ (z₁ _ ⟨(hSpec (transfer15 le₂ γ)).1 γ.2, γ.2 _ (le₂ hζ)⟩)
+  obtain ⟨L, _, hLDeg, hLBound, hLSpec⟩ :=
     TorsionTower.exists_torsion_field_of_bounded_degree Y.Φ (torsion_finite_and_ncard_le h32).1
     ((torsion_finite_and_ncard_le h32).2.trans
     (Nat.pow_le_pow_right h32.bot_lt (show _ ≤ 2 * (32 * b) by omega))) (Y.thetaData2.cont _ h32)
-  have deg : finrank ℚ L ≤ levelThirtyTwoDegreeBound b := (hLSpec2.trans (Nat.mul_le_mul_left _ (hFieldProp.trans
-    (Nat.mul_le_mul_left _ (hSecondRow.trans (Nat.mul_le_mul_right _ hb)))))).trans le_self_add
-  have hundred_le_lam : 32 * b + 2 ≤ levelThirtyTwoDegreeBound b := le_add_self
-  have activeTorusProduct {w : IndexSet K} (E : PadicEmbeddingAbove w) (lt : n < E.p) {γ : absoluteFixingGroup K}
+  have deg : finrank ℚ L ≤ levelThirtyTwoDegreeBound b := (hLBound.trans (Nat.mul_le_mul_left _ (hFieldProp.trans
+    (Nat.mul_le_mul_left _ (hK1Bound.trans (Nat.mul_le_mul_right _ hb)))))).trans le_self_add
+  have hBLe : 32 * b + 2 ≤ levelThirtyTwoDegreeBound b := le_add_self
+  have hLarge {w : IndexSet K} (E : PadicEmbeddingAbove w) (lt : n < E.p) {γ : absoluteFixingGroup K}
     (h : IsResiduePowerAction E.e 1 γ.1) (a : ℕ) (R : AlgebraicPoints2 (Abelian2.toVariety4 A))
       (c : ¬ E.p ∣ a) : a • R = 0 → γ • R = R :=
         good w ⟨E.p, E.e, E.above⟩ lt γ ⟨⟨E.p, E.e, E.above⟩, h⟩ a R
     fun d => c (Int.natCast_dvd_natCast.1 ((E.factor_membership_iff_prime_dvd _).1 d))
   obtain ⟨S, s₁, s₂⟩ := exists_small_prime_places K n
-  have additional_joint_input_proof := log_discr_tower_le deg S fun w hw hf γ ⟨F, h⟩ => by
+  have hDiscrBound7 := log_discr_tower_le deg S fun w hw hf γ ⟨F, h⟩ => by
     let E : PadicEmbeddingAbove w := ⟨F.p, F.e, F.above⟩
     have odd (j : ℕ) : ¬ E.p ∣ 2 ^ j :=
       fun c => hf ((E.factor_membership_iff_prime_dvd _).2 (Int.natCast_dvd_natCast.2
       ((E.prime.out.dvd_of_dvd_pow c).trans (Nat.dvd_factorial two_pos (by omega)))))
-    have h₁ := hFixOne γ (inertia_fixes_root_of_unity2 E (fun d =>
-      odd 4 (Int.natCast_dvd_natCast.1 ((E.factor_membership_iff_prime_dvd _).1 d))) h hBase4)
-    have h₂ := (hSpec ⟨γ.1, h₁⟩).2 fun R => activeTorusProduct E (s₁ w hw F) h _ R (odd 3)
-    exact (hFixThree ⟨γ.1, h₂⟩).2 (hY ⟨γ.1, h₂⟩ _ E.prime.out (activeTorusProduct E (s₁ w hw F) h) _ (odd 5))
-  exact hOmegaPos ▸ exists_lattice_of_bounded_field Y hScaleBound2 (fun γ => (hFixThree (transfer15 hScaleBound2 γ)).1 γ.2)
+    have h₁ := hK1Spec γ (inertia_fixes_root_of_unity2 E (fun d =>
+      odd 4 (Int.natCast_dvd_natCast.1 ((E.factor_membership_iff_prime_dvd _).1 d))) h hRootUnity)
+    have h₂ := (hSpec ⟨γ.1, h₁⟩).2 fun R => hLarge E (s₁ w hw F) h _ R (odd 3)
+    exact (hLSpec ⟨γ.1, h₂⟩).2 (hY ⟨γ.1, h₂⟩ _ E.prime.out (hLarge E (s₁ w hw F) h) _ (odd 5))
+  exact hYSpec ▸ exists_lattice_of_bounded_field Y hLDeg (fun γ => (hLSpec (transfer15 hLDeg γ)).1 γ.2)
     ⟨le_add_right (le_add_right deg),
-    le_add_left (natAbs_le_three_pow_of_log_bound hK s₂ additional_joint_input_proof)⟩ (le_trans (by omega) hundred_le_lam) deg (fun w E γ lt h =>
-      hY (transfer15 hScaleBound2 γ) _ E.prime.out
-        (activeTorusProduct (w := IndexSet.primeOfPadicEmbedding (E.e.comp (algebraMap K RationalAlgebraicClosure))) ⟨E.p, E.e, fun _ =>
+    le_add_left (natAbs_le_three_pow_of_log_bound hK s₂ hDiscrBound7)⟩ (le_trans (by omega) hBLe) deg (fun w E γ lt h =>
+      hY (transfer15 hLDeg γ) _ E.prime.out
+        (hLarge (w := IndexSet.primeOfPadicEmbedding (E.e.comp (algebraMap K RationalAlgebraicClosure))) ⟨E.p, E.e, fun _ =>
         Iff.rfl⟩
         (lt_of_le_of_lt (le_add_right le_add_self) lt) h)) hP
 
@@ -183,25 +183,25 @@ theorem holds_bounded_algebraic_point {a n b M : ℕ} (hM : M ≠ 0) (hBound104 
         finrank ℚ L ≤ TorsionTower.extensionDegreeBound b ∧
           Real.log |(discr L : ℝ)| ≤ (TorsionTower.discrExponentBound (TorsionTower.extensionDegreeBound b) *
             (n * n.factorial + n + 1) : ℕ) := by
-  rintro K _ A σ U t u ha hA hK good x W T hW localShiftPoint
+  rintro K _ A σ U t u ha hA hK good x W T hW hTW
   obtain ⟨S, out, size⟩ := exists_small_prime_places K n
   obtain ⟨e, ε, _, _, X, ρ, k, rfl, -, q⟩ :=
     Abelian2.period_uniformization_of_kernel_data (A := Abelian2.toVariety4 A) (g := dimension6 A)
     (u := u)
     (N := LinearMap.toMatrix' T.toLinearMap) rfl ⟨x.1, x.2, x.3, x.4⟩ hW
     (by rw [LinearMap.det_toMatrix']; exact T.isUnit_det'.ne_zero) one_ne_zero
-    (fun z o => ((localShiftPoint z).2 (by rwa [LinearMap.toMatrix'_mulVec] at o)).imp fun _ => Eq.symm)
-    fun a => by rw [one_smul, LinearMap.toMatrix'_mulVec]; exact (localShiftPoint _).1 ⟨a, rfl⟩
-  obtain ⟨L, _, y, e, deg, additional_joint_input_proof⟩ :=
+    (fun z o => ((hTW z).2 (by rwa [LinearMap.toMatrix'_mulVec] at o)).imp fun _ => Eq.symm)
+    fun a => by rw [one_smul, LinearMap.toMatrix'_mulVec]; exact (hTW _).1 ⟨a, rfl⟩
+  obtain ⟨L, _, y, e, deg, hDiscrBound7⟩ :=
     level_bounds_of_period_model_transport (ha.trans hn) (hA.trans hn) hM hb hBound104
     (fun w hw γ i => i.elim fun E _ => good w E (out w hw E) γ i)
       (k.identity_period_family one_ne_zero q) (by omega) one_ne_zero
     (by omega) fun _ => k.identity_level_eight_action_lift one_ne_zero q
-  exact ⟨L, inferInstance, y, e, deg, additional_joint_input_proof.trans (degree_bound_le_aux hK size).2⟩
+  exact ⟨L, inferInstance, y, e, deg, hDiscrBound7.trans (degree_bound_le_aux hK size).2⟩
 
 theorem ThetaHeightBound2.logHeight_le3 {g M c D Y : ℕ} {C : ℕ → ℕ} (h : ThetaHeightBound2 g M C) {L : AlgebraicIntermediateField}
     [NumberField L]
-    (z : AlgebraicThetaPoint g M L) (hc : C (finrank ℚ L) ≤ c) (additional_joint_input_proof : Real.log |(discr L : ℝ)| ≤ Y) :
+    (z : AlgebraicThetaPoint g M L) (hc : C (finrank ℚ L) ≤ c) (hDiscrBound7 : Real.log |(discr L : ℝ)| ≤ Y) :
     Height.logHeight z.y ≤ (c * (1 + Y) + D : ℕ) := by
   have : 0 ≤ Real.log |(discr L : ℝ)| := (Real.log_intCast_nonneg _).trans_eq (Real.log_abs _).symm
   push_cast

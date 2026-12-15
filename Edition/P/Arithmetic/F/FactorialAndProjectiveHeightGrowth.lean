@@ -110,7 +110,7 @@ theorem projective_level_le_double_exp (additionLawsExistIff : GrowthIterationPr
     rw [pow_mul]; exact Nat.pow_le_pow_left Nat.lt_two_pow_self.le _
   have hB1 : B + 1 ≤ 2 ^ (L + 8 * (d + 3)) := by omega
   have hTLe : L + 8 * (d + 3) + (d + 11) * k ≤ T := by subst hk'; omega
-  have hExp : (B + 1) * (d + 11) ^ k ≤ 2 ^ T :=
+  have hProdLePowTwo : (B + 1) * (d + 11) ^ k ≤ 2 ^ T :=
     calc (B + 1) * (d + 11) ^ k ≤ 2 ^ (L + 8 * (d + 3)) * 2 ^ ((d + 11) * k) :=
           Nat.mul_le_mul hB1 hE
       _ = 2 ^ (L + 8 * (d + 3) + (d + 11) * k) := by rw [← pow_add]
@@ -118,7 +118,7 @@ theorem projective_level_le_double_exp (additionLawsExistIff : GrowthIterationPr
   calc v ≤ (d + g + 2) ^ (d + 11) ^ k := hIter
     _ ≤ (2 ^ (B + 1)) ^ (d + 11) ^ k := Nat.pow_le_pow_left hbase _
     _ = 2 ^ ((B + 1) * (d + 11) ^ k) := by rw [← pow_mul]
-    _ ≤ 2 ^ 2 ^ T := Nat.pow_le_pow_right (by norm_num) hExp
+    _ ≤ 2 ^ 2 ^ T := Nat.pow_le_pow_right (by norm_num) hProdLePowTwo
 
 theorem two_mul_add_two_le_pow (d n L : ℕ) (h : d + n + 2 ≤ L) : 2 * (n + 2) ≤ 2 ^ (L + 8 * (d + 3)) :=
   calc 2 * (n + 2) ≤ 2 * 2 ^ (n + 2) := Nat.mul_le_mul_left _ Nat.lt_two_pow_self.le

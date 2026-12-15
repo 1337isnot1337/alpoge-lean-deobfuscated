@@ -22,7 +22,7 @@ namespace SchemeGeometry
 
 def IsReindexedSequencePullback {X X' : Scheme.{u}} (φ : X' ⟶ X) (s' : BlowupSequence2 X')
     (s : BlowupSequence2 X) : Prop :=
-  ∃ (r : ℕ → ℕ) (e : ∀ i, i ≤ s'.length → (s'.modelOver i ≅ pullback φ (s.structureMap2 (r i)))),
+  ∃ (r : ℕ → ℕ) (e : ∀ i, i ≤ s'.length → (s'.obj2 i ≅ pullback φ (s.structureMap2 (r i)))),
     (∀ i < s'.length, r i < s.length) ∧
     (∀ i j : ℕ, j ≤ s'.length → i < j → r i < r j) ∧
     r s'.length = s.length ∧
@@ -54,9 +54,9 @@ private theorem comap_iso_ne_top {X Y : Scheme.{u}} (E : X ≅ Y) (J : Y.IdealSh
     (h : J ≠ ⊤) : J.comap E.hom ≠ ⊤ := by
   intro hc
   apply h
-  have hIndexJ : J = (J.comap E.hom).comap E.inv := by
+  have hComapInvHom : J = (J.comap E.hom).comap E.inv := by
     rw [← Scheme.IdealSheafData.comap_comp, E.inv_hom_id, Scheme.IdealSheafData.comap_id]
-  rw [hIndexJ, hc, Scheme.IdealSheafData.comap_top]
+  rw [hComapInvHom, hc, Scheme.IdealSheafData.comap_top]
 
 private theorem comp_eq_of_right_eq {A B C : Scheme.{u}} (u : A ⟶ B) {f g : B ⟶ C} (hfg : f = g)
     {k : A ⟶ C} (hk : u ≫ g = k) : u ≫ f = k := by
@@ -128,15 +128,15 @@ private theorem pullback_ne_top_iff_of_right_iso {X X' Z Z' : Scheme.{u}} (φ : 
     (g : Z' ⟶ X) (θ : Z ≅ Z') (hθ : θ.hom ≫ g = f) (I : Z.IdealSheafData)
     (J : Z'.IdealSheafData) (hIJ : J.comap θ.hom = I) :
     (I.comap (pullback.snd φ f) ≠ ⊤) ↔ (J.comap (pullback.snd φ g) ≠ ⊤) := by
-  have hAux : (J.comap (pullback.snd φ g)).comap (pullbackIsoOfRightIso φ f g θ hθ).hom
+  have hComapComp : (J.comap (pullback.snd φ g)).comap (pullbackIsoOfRightIso φ f g θ hθ).hom
       = I.comap (pullback.snd φ f) := by
     rw [← Scheme.IdealSheafData.comap_comp, pullback_iso_of_right_iso_hom_snd, Scheme.IdealSheafData.comap_comp, hIJ]
   constructor
   · intro h hc
     apply h
-    rw [← hAux, hc, Scheme.IdealSheafData.comap_top]
+    rw [← hComapComp, hc, Scheme.IdealSheafData.comap_top]
   · intro h
-    rw [← hAux]
+    rw [← hComapComp]
     exact comap_iso_ne_top (pullbackIsoOfRightIso φ f g θ hθ) _ h
 
 private theorem retained_center_pullback_ne_top_iff {X X' : Scheme.{u}} (φ : X' ⟶ X) (s : BlowupSequence2 X)
@@ -148,19 +148,19 @@ private theorem retained_center_pullback_ne_top_iff {X X' : Scheme.{u}} (φ : X'
     (s.center (s.retainedIndex i)) (s.trimUnitCenters.center i) (Scheme.IdealSheafData.comap_id _)
 
 private theorem model_eq_iso_comp_to_base {X : Scheme.{u}} (s : BlowupSequence2 X) {a b : ℕ} (hab : a = b) :
-    (eqToIso (congrArg s.modelOver hab)).hom ≫ s.structureMap2 b = s.structureMap2 a := by
+    (eqToIso (congrArg s.obj2 hab)).hom ≫ s.structureMap2 b = s.structureMap2 a := by
   subst hab
   simp
 
 private theorem center_comap_model_eq_iso {X : Scheme.{u}} (s : BlowupSequence2 X) {a b : ℕ} (hab : a = b) :
-    (s.center b).comap (eqToIso (congrArg s.modelOver hab)).hom = s.center a := by
+    (s.center b).comap (eqToIso (congrArg s.obj2 hab)).hom = s.center a := by
   subst hab
   simp
 
 private theorem transition_comp_model_eq_iso {X : Scheme.{u}} (s : BlowupSequence2 X) {p q p' q' : ℕ}
     (hp : p = p') (hq : q = q') (hpq : p ≤ q) (hpq' : p' ≤ q') :
-    s.dropUnit hpq ≫ (eqToIso (congrArg s.modelOver hp)).hom
-      = (eqToIso (congrArg s.modelOver hq)).hom ≫ s.dropUnit hpq' := by
+    s.dropUnit hpq ≫ (eqToIso (congrArg s.obj2 hp)).hom
+      = (eqToIso (congrArg s.obj2 hq)).hom ≫ s.dropUnit hpq' := by
   subst hp
   subst hq
   simp
@@ -194,7 +194,7 @@ private theorem pullback_transition_comp_assoc2 {X X' : Scheme.{u}} (s : BlowupS
   rw [← Category.assoc, pullback_transition_comp]
 
 private theorem pullback_transition_snd_assoc2 {X X' : Scheme.{u}} (s : BlowupSequence2 X) (φ : X' ⟶ X)
-    {i i' : ℕ} (h : i ≤ i') {W : Scheme.{u}} (k : s.modelOver i ⟶ W) :
+    {i i' : ℕ} (h : i ≤ i') {W : Scheme.{u}} (k : s.obj2 i ⟶ W) :
     s.pullbackTransition φ h ≫ pullback.snd φ (s.structureMap2 i) ≫ k
       = pullback.snd φ (s.structureMap2 i') ≫ s.dropUnit h ≫ k := by
   rw [← Category.assoc, s.base_change_transition_comp_snd, Category.assoc]
@@ -207,15 +207,15 @@ theorem trim_unit_centers {X X' : Scheme.{u}} {φ : X' ⟶ X} {s' : BlowupSequen
   obtain ⟨r, e, h1, h2, h3, h4, h5, hComm19, h7⟩ := h
   have hle : ∀ j : ℕ, j ≤ s'.trimmedLength → s'.retainedIndex j ≤ s'.length := fun j hj =>
     s'.retained_index_le_length hj
-  have hReindexMono : ∀ i i' : ℕ, i ≤ i' → i' ≤ s'.length → r i ≤ r i' := by
+  have hRMonotone : ∀ i i' : ℕ, i ≤ i' → i' ≤ s'.length → r i ≤ r i' := by
     intro i i' hii hi'
     rcases eq_or_lt_of_le hii with rfl | hlt
     · exact le_rfl
     · exact le_of_lt (h2 i i' hi' hlt)
-  have hCompare2 : ∀ (i i' : ℕ) (hii' : i ≤ i') (hi' : i' ≤ s'.length) {W : Scheme.{u}}
+  have hStepCompat : ∀ (i i' : ℕ) (hii' : i ≤ i') (hi' : i' ≤ s'.length) {W : Scheme.{u}}
       (k : pullback φ (s.structureMap2 (r i)) ⟶ W),
       s'.dropUnit hii' ≫ (e i (hii'.trans hi')).hom ≫ k
-        = (e i' hi').hom ≫ s.pullbackTransition φ (hReindexMono i i' hii' hi') ≫ k := by
+        = (e i' hi').hom ≫ s.pullbackTransition φ (hRMonotone i i' hii' hi') ≫ k := by
     intro i i' hii'
     induction i', hii' using Nat.le_induction with
     | base =>
@@ -224,49 +224,49 @@ theorem trim_unit_centers {X X' : Scheme.{u}} {φ : X' ⟶ X} {s' : BlowupSequen
     | succ m hm ih =>
       intro hi W k
       have hm' : m ≤ s'.length := le_trans (Nat.le_succ m) hi
-      have hMLt : m < s'.length := lt_of_lt_of_le (Nat.lt_succ_self m) hi
-      have hReindexLeSucc : r m ≤ r (m + 1) := hReindexMono m (m + 1) (Nat.le_succ m) hi
+      have hMLtLength : m < s'.length := lt_of_lt_of_le (Nat.lt_succ_self m) hi
+      have hReindexLeSucc : r m ≤ r (m + 1) := hRMonotone m (m + 1) (Nat.le_succ m) hi
       have hIndexLe9 : s'.stepMap2 m ≫ (e m hm').hom
-          = (e (m + 1) hi).hom ≫ s.pullbackTransition φ hReindexLeSucc := hComm19 m hMLt hReindexLeSucc
-      have hDecomp : s'.dropUnit (hm.trans (Nat.le_succ m)) = s'.stepMap2 m ≫ s'.dropUnit hm := by
+          = (e (m + 1) hi).hom ≫ s.pullbackTransition φ hReindexLeSucc := hComm19 m hMLtLength hReindexLeSucc
+      have hDropUnitSucc : s'.dropUnit (hm.trans (Nat.le_succ m)) = s'.stepMap2 m ≫ s'.dropUnit hm := by
         rw [s'.step_eq_transition]
         exact (s'.transition_comp hm (Nat.le_succ m)).symm
-      rw [hDecomp, Category.assoc, ih hm' k, ← Category.assoc, hIndexLe9, Category.assoc,
+      rw [hDropUnitSucc, Category.assoc, ih hm' k, ← Category.assoc, hIndexLe9, Category.assoc,
         pullback_transition_comp_assoc2]
   have key : ∀ j : ℕ, ∃ k : ℕ, j ≤ s'.trimmedLength → s.retainedIndex k = r (s'.retainedIndex j) := by
     intro j
     rcases lt_trichotomy j s'.trimmedLength with hj | hj | hj
     · have ha : s'.retainedIndex j < s'.length := s'.retained_index_lt_length hj
       have hc : s'.center (s'.retainedIndex j) ≠ ⊤ := s'.retained_center_ne_top hj
-      have hcBound3 : s.center (r (s'.retainedIndex j)) ≠ ⊤ := by
+      have hCenterNeTop : s.center (r (s'.retainedIndex j)) ≠ ⊤ := by
         intro hcc
         apply hc
         rw [h7 (s'.retainedIndex j) ha, hcc, Scheme.IdealSheafData.comap_top]
-      obtain ⟨k, _, hRetained⟩ := s.exists_retained_index_of_ne_top (h1 _ ha) hcBound3
+      obtain ⟨k, _, hRetained⟩ := s.exists_retained_index_of_ne_top (h1 _ ha) hCenterNeTop
       exact ⟨k, fun _ => hRetained⟩
     · refine ⟨s.trimmedLength, fun _ => ?_⟩
       rw [s.retained_trimmed_length_eq_length, hj, s'.retained_trimmed_length_eq_length, h3]
     · exact ⟨0, fun hle' => absurd hle' (not_le.mpr hj)⟩
   choose μ hμ using key
   have hθ : ∀ (j : ℕ) (hj : j ≤ s'.trimmedLength),
-      (eqToIso (congrArg s.modelOver (hμ j hj).symm)).hom ≫ s.trimUnitCenters.structureMap2 (μ j)
+      (eqToIso (congrArg s.obj2 (hμ j hj).symm)).hom ≫ s.trimUnitCenters.structureMap2 (μ j)
         = s.structureMap2 (r (s'.retainedIndex j)) := by
     intro j hj
-    exact comp_eq_of_right_eq ((eqToIso (congrArg s.modelOver (hμ j hj).symm)).hom)
+    exact comp_eq_of_right_eq ((eqToIso (congrArg s.obj2 (hμ j hj).symm)).hom)
       (s.trim_unit_centers_structure_map (μ j)) (model_eq_iso_comp_to_base s (hμ j hj).symm)
-  have hExistsE : ∀ (j : ℕ) (hj : j ≤ s'.trimmedLength),
-      ∃ v : s'.trimUnitCenters.modelOver j ≅ pullback φ (s.trimUnitCenters.structureMap2 (μ j)),
+  have hModelIso : ∀ (j : ℕ) (hj : j ≤ s'.trimmedLength),
+      ∃ v : s'.trimUnitCenters.obj2 j ≅ pullback φ (s.trimUnitCenters.structureMap2 (μ j)),
         v.hom ≫ pullback.fst φ (s.trimUnitCenters.structureMap2 (μ j))
             = (e (s'.retainedIndex j) (hle j hj)).hom ≫
                 pullback.fst φ (s.structureMap2 (r (s'.retainedIndex j))) ∧
         v.hom ≫ pullback.snd φ (s.trimUnitCenters.structureMap2 (μ j))
             = (e (s'.retainedIndex j) (hle j hj)).hom ≫
                 pullback.snd φ (s.structureMap2 (r (s'.retainedIndex j))) ≫
-                  (eqToIso (congrArg s.modelOver (hμ j hj).symm)).hom := by
+                  (eqToIso (congrArg s.obj2 (hμ j hj).symm)).hom := by
     intro j hj
     exact exists_pullback_iso_of_right_iso φ (s.structureMap2 (r (s'.retainedIndex j))) (s.trimUnitCenters.structureMap2 (μ j))
-      (e (s'.retainedIndex j) (hle j hj)) (eqToIso (congrArg s.modelOver (hμ j hj).symm)) (hθ j hj)
-  choose E hStageComp hStageIso using hExistsE
+      (e (s'.retainedIndex j) (hle j hj)) (eqToIso (congrArg s.obj2 (hμ j hj).symm)) (hθ j hj)
+  choose E hStageComp hStageIso using hModelIso
   have hIsoCompFst : ∀ (j : ℕ) (hj : j ≤ s'.trimmedLength),
       (E j hj).hom ≫ pullback.fst φ (s.trimUnitCenters.structureMap2 (μ j)) = s'.trimUnitCenters.structureMap2 j := by
     intro j hj
@@ -291,25 +291,25 @@ theorem trim_unit_centers {X X' : Scheme.{u}} {φ : X' ⟶ X} {s' : BlowupSequen
     exact s.strict_mono_retained_index.injective hh
   · intro i hi
     have hi' : i < s.trimmedLength := hi
-    have hiBound : s.retainedIndex i < s.length := s.retained_index_lt_length hi'
+    have hRetainedLt : s.retainedIndex i < s.length := s.retained_index_lt_length hi'
     constructor
     · intro hx
       have hNonzero : (s.center (s.retainedIndex i)).comap
           (pullback.snd φ (s.structureMap2 (s.retainedIndex i))) ≠ ⊤ :=
         (retained_center_pullback_ne_top_iff φ s i).mpr ((ne_top_iff_support_nonempty _).mpr hx)
-      obtain ⟨hInvJNonneg, hj0, hRj⟩ : ∃ j < s'.length, r j = s.retainedIndex i := by
+      obtain ⟨jIndex, hj0, hRjEq⟩ : ∃ j < s'.length, r j = s.retainedIndex i := by
         by_contra hcon
-        exact h4 (s.retainedIndex i) hiBound hcon ((ne_top_iff_support_nonempty _).mp hNonzero)
-      have hK : (s.center (r hInvJNonneg)).comap (pullback.snd φ (s.structureMap2 (r hInvJNonneg))) ≠ ⊤ :=
-        center_pullback_ne_top_of_index_eq φ s hRj hNonzero
-      have hInvariant3 : s'.center hInvJNonneg ≠ ⊤ := by
-        rw [h7 hInvJNonneg hj0, Scheme.IdealSheafData.comap_comp]
-        exact comap_iso_ne_top (e hInvJNonneg (le_of_lt hj0)) _ hK
-      obtain ⟨k, hkBound5, hRetained⟩ := s'.exists_retained_index_of_ne_top hj0 hInvariant3
-      refine ⟨k, hkBound5, ?_⟩
+        exact h4 (s.retainedIndex i) hRetainedLt hcon ((ne_top_iff_support_nonempty _).mp hNonzero)
+      have hK : (s.center (r jIndex)).comap (pullback.snd φ (s.structureMap2 (r jIndex))) ≠ ⊤ :=
+        center_pullback_ne_top_of_index_eq φ s hRjEq hNonzero
+      have hCenterNeTop2 : s'.center jIndex ≠ ⊤ := by
+        rw [h7 jIndex hj0, Scheme.IdealSheafData.comap_comp]
+        exact comap_iso_ne_top (e jIndex (le_of_lt hj0)) _ hK
+      obtain ⟨k, hkSpec, hRetained⟩ := s'.exists_retained_index_of_ne_top hj0 hCenterNeTop2
+      refine ⟨k, hkSpec, ?_⟩
       apply s.strict_mono_retained_index.injective
-      rw [hμ k (le_of_lt hkBound5), hRetained]
-      exact hRj
+      rw [hμ k (le_of_lt hkSpec), hRetained]
+      exact hRjEq
     · rintro ⟨j, hj, rfl⟩
       refine (ne_top_iff_support_nonempty _).mp ((retained_center_pullback_ne_top_iff φ s (μ j)).mp ?_)
       refine center_pullback_ne_top_of_index_eq φ s (hμ j (le_of_lt hj)) ?_
@@ -323,8 +323,8 @@ theorem trim_unit_centers {X X' : Scheme.{u}} {φ : X' ⟶ X} {s' : BlowupSequen
     have hj2 : j + 1 ≤ s'.trimmedLength := hj
     have hSuccIndexLeLength : s'.retainedIndex (j + 1) ≤ s'.length := hle (j + 1) hj2
     have hIndexLe9 : s'.retainedIndex j ≤ s'.retainedIndex (j + 1) := le_of_lt (s'.retained_index_lt_succ j)
-    have hrSq : r (s'.retainedIndex j) ≤ r (s'.retainedIndex (j + 1)) :=
-      hReindexMono (s'.retainedIndex j) (s'.retainedIndex (j + 1)) hIndexLe9 hSuccIndexLeLength
+    have hRMono : r (s'.retainedIndex j) ≤ r (s'.retainedIndex (j + 1)) :=
+      hRMonotone (s'.retainedIndex j) (s'.retainedIndex (j + 1)) hIndexLe9 hSuccIndexLeLength
     refine pullback.hom_ext ?_ ?_
     · have hL : (s'.trimUnitCenters.stepMap2 j ≫ (E j hj1).hom)
           ≫ pullback.fst φ (s.trimUnitCenters.structureMap2 (μ j)) = s'.trimUnitCenters.structureMap2 (j + 1) := by
@@ -338,10 +338,10 @@ theorem trim_unit_centers {X X' : Scheme.{u}} {φ : X' ⟶ X} {s' : BlowupSequen
             (pullback.snd φ (s.trimUnitCenters.structureMap2 (μ j)))).trans
           (((whisker_eq (s'.trimUnitCenters.stepMap2 j) (hStageIso j hj1)).trans
               (eq_whisker (s'.trim_unit_centers_step j) _)).trans
-            ((hCompare2 (s'.retainedIndex j) (s'.retainedIndex (j + 1)) hIndexLe9 hSuccIndexLeLength _).trans
-              ((whisker_eq _ (pullback_transition_snd_assoc2 s φ hrSq _)).trans
+            ((hStepCompat (s'.retainedIndex j) (s'.retainedIndex (j + 1)) hIndexLe9 hSuccIndexLeLength _).trans
+              ((whisker_eq _ (pullback_transition_snd_assoc2 s φ hRMono _)).trans
                 (whisker_eq _ (whisker_eq _
-                  (transition_comp_model_eq_iso s (hμ j hj1).symm (hμ (j + 1) hj2).symm hrSq
+                  (transition_comp_model_eq_iso s (hμ j hj1).symm (hμ (j + 1) hj2).symm hRMono
                     (s.monotone_retained_index hr)))))))
       have hR := (Category.assoc (E (j + 1) hj2).hom (s.trimUnitCenters.pullbackTransition φ hr)
             (pullback.snd φ (s.trimUnitCenters.structureMap2 (μ j)))).trans
@@ -367,25 +367,25 @@ theorem trim_unit_centers {X X' : Scheme.{u}} {φ : X' ⟶ X} {s' : BlowupSequen
             (pullback.snd φ (s.structureMap2 (r (s'.retainedIndex j))))).comap
               (e (s'.retainedIndex j) (hle j hj1)).hom := by
       simp [Scheme.IdealSheafData.comap_comp]
-    have hTwoLeE : (s.center (s.retainedIndex (μ j))).comap
+    have hComapCenter : (s.center (s.retainedIndex (μ j))).comap
           ((e (s'.retainedIndex j) (hle j hj1)).hom ≫
             pullback.snd φ (s.structureMap2 (r (s'.retainedIndex j))) ≫
-              (eqToIso (congrArg s.modelOver (hμ j hj1).symm)).hom)
+              (eqToIso (congrArg s.obj2 (hμ j hj1).symm)).hom)
         = ((s.center (s.retainedIndex (μ j))).comap
             (pullback.snd φ (s.structureMap2 (r (s'.retainedIndex j))) ≫
-              (eqToIso (congrArg s.modelOver (hμ j hj1).symm)).hom)).comap
+              (eqToIso (congrArg s.obj2 (hμ j hj1).symm)).hom)).comap
                 (e (s'.retainedIndex j) (hle j hj1)).hom := by
       simp [Scheme.IdealSheafData.comap_comp]
-    have hNormSq : ((s.center (s.retainedIndex (μ j))).comap
+    have hComapCenterEq : ((s.center (s.retainedIndex (μ j))).comap
           (pullback.snd φ (s.structureMap2 (r (s'.retainedIndex j))) ≫
-            (eqToIso (congrArg s.modelOver (hμ j hj1).symm)).hom)).comap
+            (eqToIso (congrArg s.obj2 (hμ j hj1).symm)).hom)).comap
               (e (s'.retainedIndex j) (hle j hj1)).hom
         = (((s.center (s.retainedIndex (μ j))).comap
-            (eqToIso (congrArg s.modelOver (hμ j hj1).symm)).hom).comap
+            (eqToIso (congrArg s.obj2 (hμ j hj1).symm)).hom).comap
               (pullback.snd φ (s.structureMap2 (r (s'.retainedIndex j))))).comap
                 (e (s'.retainedIndex j) (hle j hj1)).hom := by
       simp [Scheme.IdealSheafData.comap_comp]
-    exact (((h7 (s'.retainedIndex j) haj).trans hD).trans hC).trans (hTwoLeE.trans hNormSq).symm
+    exact (((h7 (s'.retainedIndex j) haj).trans hD).trans hC).trans (hComapCenter.trans hComapCenterEq).symm
 
 end IsReindexedSequencePullback
 

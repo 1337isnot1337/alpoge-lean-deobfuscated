@@ -33,7 +33,7 @@ theorem count_le_log_prod {P : HeightOneSpectrum (𝓞 ℚ) → Prop} {T : Finse
     rw [asIdeal_eq_span_natGenerator2, Ideal.absNorm_span_natCast, RingOfIntegers.rank, Module.finrank_self, pow_one]
   rw [e, Nat.cast_prod, Real.log_prod (f := fun l => ((id l : ℕ) : ℝ)) fun l hl => Nat.cast_ne_zero.2 (hT l hl)]
   exact Finset.sum_le_sum_of_subset_of_nonneg
-    (Finset.image_subset_iff.2 fun v hWitness => key v (fin.mem_toFinset.1 hWitness)) fun l _ _ => Real.log_natCast_nonneg l
+    (Finset.image_subset_iff.2 fun v hvMem => key v (fin.mem_toFinset.1 hvMem)) fun l _ _ => Real.log_natCast_nonneg l
 
 theorem le_log_of_gcd_eq_one {s : Fin 4 → ℤ} (hs : ∀ i, s i ≠ 0) (hg : Finset.univ.gcd s = 1) :
     Field.smallOrderCount (fun i => (s i : ℚ)) ≤ Real.log (deriv_le_of_monomial_bound s) := by
@@ -68,9 +68,9 @@ theorem prime_dvd_imp_pow_seven_dvd (c x : Fin 4 → ℤ) (k : Fin 4 → ℕ) (h
 theorem gcd_pow_eq_one_of_gcd_eq_one (x : Fin 4 → ℤ) (k : Fin 4 → ℕ) (hx : Finset.univ.gcd x = 1) :
     Finset.univ.gcd (fun i => x i ^ k i) = 1 := by
   set d := Finset.univ.gcd (fun i => x i ^ k i) with hd
-  have hdNonneg : 0 ≤ d := Int.nonneg_of_normalize_eq_self (Finset.normalize_gcd)
+  have hDNonneg : 0 ≤ d := Int.nonneg_of_normalize_eq_self (Finset.normalize_gcd)
   by_cases h1 : d.natAbs = 1
-  · have := Int.natAbs_of_nonneg hdNonneg
+  · have := Int.natAbs_of_nonneg hDNonneg
     omega
   obtain ⟨p, hp, hpd⟩ := Int.exists_prime_and_dvd h1
   have hpx : p ∣ Finset.univ.gcd x := Finset.dvd_gcd fun i _ =>
@@ -113,9 +113,9 @@ theorem term_natAbs_le_of_coprime_solution (c x : Fin 4 → ℤ) (k : Fin 4 → 
     show c 0 * x 0 ^ k 0 = 0
     rw [hs, h, zero_mul]
   have hc0 : ∀ i, c i ≠ 0 := fun i => left_ne_zero_of_mul (hP.2.1 i)
-  have hCNonneg : ∏ i, c i ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => hc0 i
+  have hProdNe : ∏ i, c i ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => hc0 i
   have hy := gcd_pow_eq_one_of_gcd_eq_one x k hx
-  have hgAux6 : g ∣ ∏ i, c i := by
+  have hGDvdProd : g ∣ ∏ i, c i := by
     have h1 : ∀ j ∈ (Finset.univ : Finset (Fin 4)), g ∣ (∏ i, c i) * x j ^ k j := by
       intro j _
       have h2 : g ∣ c j * x j ^ k j := Finset.gcd_dvd (f := s) (Finset.mem_univ j)
@@ -125,7 +125,7 @@ theorem term_natAbs_le_of_coprime_solution (c x : Fin 4 → ℤ) (k : Fin 4 → 
     have h3 := Finset.dvd_gcd h1
     rw [Finset.gcd_mul_left, hy, mul_one, dvd_normalize_iff] at h3
     exact h3
-  have hAdmissible29 : NondegenerateZeroSum s' := by
+  have hClosed : NondegenerateZeroSum s' := by
     refine ⟨?_, ?_, ?_⟩
     · have h := hP.1
       have : ∑ i, (fun i => c i * x i ^ k i) i = g * ∑ i, s' i := by
@@ -140,25 +140,25 @@ theorem term_natAbs_le_of_coprime_solution (c x : Fin 4 → ℤ) (k : Fin 4 → 
       apply hP.2.2 a b hab
       show c a * x a ^ k a + c b * x b ^ k b = 0
       rw [hs, hs, ← mul_add, h, mul_zero]
-  have hAux : ∀ l : ℕ, l ∈ (∏ i, s' i).natAbs.primeFactors.filter
+  have hPrimeFactors : ∀ l : ℕ, l ∈ (∏ i, s' i).natAbs.primeFactors.filter
       (fun l : ℕ => ∃ i, (l : ℤ) ∣ s' i ∧ ¬ (l : ℤ) ^ 7 ∣ s' i) → (l : ℤ) ∣ ∏ i, c i := by
     intro l hl
     rw [Finset.mem_filter, Nat.mem_primeFactors] at hl
-    obtain ⟨⟨hLogHeight2, -, -⟩, j, hj1, hj2⟩ := hl
+    obtain ⟨⟨hlPrime2, -, -⟩, j, hj1, hj2⟩ := hl
     by_contra hlc
     exact hj2 (prime_dvd_imp_pow_seven_dvd c x k hk g s' hs l
-      (Nat.prime_iff_prime_int.1 hLogHeight2) hlc (fun h => hlc (h.trans hgAux6)) j hj1)
-  have hDiscDvd2 : deriv_le_of_monomial_bound s' ∣ (∏ i, c i).natAbs := by
+      (Nat.prime_iff_prime_int.1 hlPrime2) hlc (fun h => hlc (h.trans hGDvdProd)) j hj1)
+  have hDvdProd : deriv_le_of_monomial_bound s' ∣ (∏ i, c i).natAbs := by
     refine (Finset.prod_dvd_prod_of_subset _ (∏ i, c i).natAbs.primeFactors id ?_).trans
       (Nat.prod_primeFactors_dvd _)
     intro l hl
-    have hLogHeight2 : l.Prime := (Nat.mem_primeFactors.1 (Finset.mem_filter.1 hl).1).1
-    exact Nat.mem_primeFactors.2 ⟨hLogHeight2, Int.natCast_dvd.1 (hAux l hl), Int.natAbs_ne_zero.2 hCNonneg⟩
-  have hConstPos2 : 0 < (∏ i, c i).natAbs := Int.natAbs_pos.2 hCNonneg
-  have hw : deriv_le_of_monomial_bound s' ≤ (∏ i, c i).natAbs := Nat.le_of_dvd hConstPos2 hDiscDvd2
-  have hPointwiseLe : g.natAbs ≤ (∏ i, c i).natAbs := Nat.le_of_dvd hConstPos2 (Int.natAbs_dvd_natAbs.2 hgAux6)
+    have hlPrime2 : l.Prime := (Nat.mem_primeFactors.1 (Finset.mem_filter.1 hl).1).1
+    exact Nat.mem_primeFactors.2 ⟨hlPrime2, Int.natCast_dvd.1 (hPrimeFactors l hl), Int.natAbs_ne_zero.2 hProdNe⟩
+  have hProdPos : 0 < (∏ i, c i).natAbs := Int.natAbs_pos.2 hProdNe
+  have hw : deriv_le_of_monomial_bound s' ≤ (∏ i, c i).natAbs := Nat.le_of_dvd hProdPos hDvdProd
+  have hGLe : g.natAbs ≤ (∏ i, c i).natAbs := Nat.le_of_dvd hProdPos (Int.natAbs_dvd_natAbs.2 hGDvdProd)
   calc (c i * x i ^ k i).natAbs = g.natAbs * (s' i).natAbs := by rw [← Int.natAbs_mul, hs]
-    _ ≤ (∏ i, c i).natAbs * (3 ^ B * deriv_le_of_monomial_bound s' ^ A) := Nat.mul_le_mul hPointwiseLe (natAbs_le_of_smooth_orbit h s' hAdmissible29 hg1 i)
+    _ ≤ (∏ i, c i).natAbs * (3 ^ B * deriv_le_of_monomial_bound s' ^ A) := Nat.mul_le_mul hGLe (natAbs_le_of_smooth_orbit h s' hClosed hg1 i)
     _ ≤ (∏ i, c i).natAbs * (3 ^ B * (∏ i, c i).natAbs ^ A) := by gcongr
     _ = _ := by ring
 

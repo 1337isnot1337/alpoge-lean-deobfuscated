@@ -10,7 +10,7 @@ namespace ArithmeticCore.FixedDegree2
 open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta Indices2
 
 theorem section_polynomial_bounds : ClearedStageNumeratorBounds := by
-  intro s r D W T θ e t g φ _ _ P 𝓛 hF hu hs hStepError hra hl hi productConfig hcol hAux5
+  intro s r D W T θ e t g φ _ _ P 𝓛 hF hu hs hRank hra hl hi hInd hcol hRow
   refine ⟨fun j f i => ?_, fun o f => ?_⟩
   · rcases i with ((((_ | l) | l) | ⟨_ | l, i⟩) | _ | q)
     · exact hF _ _ (hu _)
@@ -19,9 +19,9 @@ theorem section_polynomial_bounds : ClearedStageNumeratorBounds := by
     · exact hF _ _ (hra j f i)
     · exact hF _ _ (hcol j f l i)
     · exact hF _ _ (hs _)
-    · exact hF _ _ (hStepError j f q)
+    · exact hF _ _ (hRank j f q)
   · rcases o with _ | j
-    · exact hF _ _ (productConfig f)
-    · exact hF _ _ (hAux5 j f)
+    · exact hF _ _ (hInd f)
+    · exact hF _ _ (hRow j f)
 
 end ArithmeticCore.FixedDegree2

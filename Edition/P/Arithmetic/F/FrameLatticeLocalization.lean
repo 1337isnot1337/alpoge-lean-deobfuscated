@@ -23,30 +23,30 @@ private theorem exists_denominator_away_from_prime {c : 𝓞 F} (hc : c ≠ 0) (
       l'.valuation F (algebraMap (𝓞 F) F a / algebraMap (𝓞 F) F c) ≤ 1 := by
   classical
   have hI : Ideal.span {c} ≠ ⊥ := by simpa using hc
-  obtain ⟨Q, hQ, hLe⟩ := Ideal.eq_prime_pow_mul_coprime hI l.asIdeal
+  obtain ⟨Q, hQ, hQCoprime⟩ := Ideal.eq_prime_pow_mul_coprime hI l.asIdeal
   have hQl : ¬ Q ≤ l.asIdeal := fun h => l.isMaximal.ne_top (by rwa [sup_eq_left.mpr h] at hQ)
-  obtain ⟨a, hQEstimate, haLe4⟩ := SetLike.not_le_iff_exists.mp hQl
-  refine ⟨a, haLe4, fun l' hl' => ?_⟩
+  obtain ⟨a, hANotMem, haNotMem2⟩ := SetLike.not_le_iff_exists.mp hQl
+  refine ⟨a, haNotMem2, fun l' hl' => ?_⟩
   have hle : ¬ l.asIdeal ^ Multiset.count l.asIdeal
       (UniqueFactorizationMonoid.normalizedFactors (Ideal.span {c})) ≤ l'.asIdeal := fun h =>
     hl' (HeightOneSpectrum.ext (l.isMaximal.eq_of_le l'.isPrime.ne_top (l'.isPrime.le_of_pow_le h)).symm)
-  obtain ⟨p, hpe, hCombo13Eq2⟩ := SetLike.not_le_iff_exists.mp hle
+  obtain ⟨p, hpe, hPNotMem⟩ := SetLike.not_le_iff_exists.mp hle
   obtain ⟨d, hd⟩ : c ∣ a * p := by
-    rw [← Ideal.mem_span_singleton, hLe, mul_comm a]
-    exact Ideal.mul_mem_mul hpe hQEstimate
+    rw [← Ideal.mem_span_singleton, hQCoprime, mul_comm a]
+    exact Ideal.mul_mem_mul hpe hANotMem
   have hc' : l'.valuation F (algebraMap (𝓞 F) F c) ≠ 0 := by simpa using hc
-  have hp : l'.valuation F (algebraMap (𝓞 F) F p) = 1 := (l'.valuation_eq_one_iff_notMem).mpr hCombo13Eq2
-  have hWitness := congrArg (fun x => l'.valuation F (algebraMap (𝓞 F) F x)) hd
-  simp only [map_mul, hp, mul_one] at hWitness
-  rw [map_div₀, hWitness, mul_div_cancel_left₀ _ hc']
+  have hp : l'.valuation F (algebraMap (𝓞 F) F p) = 1 := (l'.valuation_eq_one_iff_notMem).mpr hPNotMem
+  have hValEq := congrArg (fun x => l'.valuation F (algebraMap (𝓞 F) F x)) hd
+  simp only [map_mul, hp, mul_one] at hValEq
+  rw [map_div₀, hValEq, mul_div_cancel_left₀ _ hc']
   exact l'.valuation_le_one d
 
 theorem exists_smul_mem_iInf_away_from_prime (A : HeightOneSpectrum (𝓞 F) → Submodule (𝓞 F) K)
     (hA : ∀ l (c : F), l.valuation F c ≤ 1 → ∀ s ∈ A l, c • s ∈ A l) {l : HeightOneSpectrum (𝓞 F)} {s : K}
     (hs : s ∈ A l) {c : 𝓞 F} (hc : c ≠ 0) (hcs : c • s ∈ ⨅ l, A l) :
     ∃ a : 𝓞 F, a ∉ l.asIdeal ∧ a • s ∈ ⨅ l, A l := by
-  obtain ⟨a, haLe4, ha⟩ := exists_denominator_away_from_prime hc l
-  refine ⟨a, haLe4, (Submodule.mem_iInf _).mpr fun l' => ?_⟩
+  obtain ⟨a, haNotMem2, ha⟩ := exists_denominator_away_from_prime hc l
+  refine ⟨a, haNotMem2, (Submodule.mem_iInf _).mpr fun l' => ?_⟩
   rw [← algebraMap_smul F a s]
   by_cases hl' : l' = l
   · subst hl'
@@ -76,9 +76,9 @@ private theorem exists_common_integral_denominator (x : Fin m → F) : ∃ c : �
 
 theorem exists_smul_mem_unit_sublattice (hE : Submodule.span F (Set.range f) = E) (hf : ∀ a, f a ∈ S.levelLattice E k) {s : K}
     (hs : s ∈ S.localLattice E k l) : ∃ a : 𝓞 F, a ∉ l.asIdeal ∧ a • s ∈ S.levelLattice E k := by
-  have hStepEq2 := hs.1
-  rw [← hE, Submodule.mem_span_range_iff_exists_fun] at hStepEq2
-  obtain ⟨x, rfl⟩ := hStepEq2
+  have hSpan := hs.1
+  rw [← hE, Submodule.mem_span_range_iff_exists_fun] at hSpan
+  obtain ⟨x, rfl⟩ := hSpan
   obtain ⟨c, hc, y, hy⟩ := exists_common_integral_denominator x
   refine exists_smul_mem_iInf_away_from_prime (S.localLattice E k) (fun l c hc s hs => smul_mem_local_lattice hc hs) hs hc ?_
   have : c • ∑ a, x a • f a = ∑ a, y a • f a := by
@@ -92,12 +92,12 @@ theorem exists_locally_integral_coordinates (hE : Submodule.span F (Set.range f)
     (hN : ∀ s ∈ S.levelLattice E k, ∃ c : Fin m → 𝓞 F, (N₀ : F) • s = ∑ a, (c a : F) • f a) {s : K}
     (hs : s ∈ S.localLattice E k l) :
     ∃ c : Fin m → F, (∀ a, l.valuation F (c a) ≤ 1) ∧ (N₀ : F) • s = ∑ a, c a • f a := by
-  obtain ⟨a, haLe4, has_transfer⟩ := exists_smul_mem_unit_sublattice hE hf hs
-  obtain ⟨c, hc⟩ := hN _ has_transfer
-  have hA7 : l.valuation F (algebraMap (𝓞 F) F a) = 1 := (l.valuation_eq_one_iff_notMem).mpr haLe4
-  have ha : algebraMap (𝓞 F) F a ≠ 0 := fun h => by simp [h] at hA7
+  obtain ⟨a, haNotMem2, hCSpec⟩ := exists_smul_mem_unit_sublattice hE hf hs
+  obtain ⟨c, hc⟩ := hN _ hCSpec
+  have hValOne : l.valuation F (algebraMap (𝓞 F) F a) = 1 := (l.valuation_eq_one_iff_notMem).mpr haNotMem2
+  have ha : algebraMap (𝓞 F) F a ≠ 0 := fun h => by simp [h] at hValOne
   refine ⟨fun i => (c i : F) / algebraMap (𝓞 F) F a, fun i => ?_, ?_⟩
-  · rw [map_div₀, hA7, div_one]
+  · rw [map_div₀, hValOne, div_one]
     exact l.valuation_le_one (c i)
   · calc (N₀ : F) • s = (algebraMap (𝓞 F) F a)⁻¹ • ((N₀ : F) • a • s) := by
           rw [← algebraMap_smul F a s, smul_comm (N₀ : F), inv_smul_smul₀ ha]

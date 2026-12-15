@@ -188,61 +188,61 @@ theorem exists_chart_valuation_of_not_integral (hp : LogJacobianBounds.PoleValua
   have hb := isTranscendenceBasis_bot_chart Y.basis l
   have hind : Function.Injective (MvPolynomial.aeval (R := (⊥ : IntermediateField ℚ Y.K)) z) :=
     hb.1
-  obtain ⟨q, v, R, B, e, hq, hvRho, hvAux, hR, hB, -, hMatVec, -⟩ := hp Y.K ⊥ (fg_top_over_bot Y.fg) n z hb ρ
+  obtain ⟨q, v, R, B, e, hq, hValRhoGtOne, hValSpec, hR, hB, -, hValBound, -⟩ := hp Y.K ⊥ (fg_top_over_bot Y.fg) n z hb ρ
     (fun h => hρ (isIntegral_of_subalgebra_le _ _ (fun y hy => mem_adjoin_bot_iff.1 hy) h))
-  have hR2 : ∀ x ∈ R, v x ≤ 1 := fun x hx => hMatVec x ((hB x).2 (by
+  have hValLeOneOnR : ∀ x ∈ R, v x ≤ 1 := fun x hx => hValBound x ((hB x).2 (by
       have := isIntegral_algebraMap (R := R) (A := Y.K) (x := ⟨x, hx⟩)
       simpa using this))
-  have hqLower : ¬ q ∣ 1 := fun h => hq.not_isUnit (isUnit_of_dvd_one h)
-  have hPolyBound4 : ∀ a, aeval z a ∈ R := fun a => (hR _).2 ⟨a, 1, hqLower, by simp⟩
+  have hqNotDvdOne : ¬ q ∣ 1 := fun h => hq.not_isUnit (isUnit_of_dvd_one h)
+  have hAevalMemR : ∀ a, aeval z a ∈ R := fun a => (hR _).2 ⟨a, 1, hqNotDvdOne, by simp⟩
   have hNonzero : ∀ b, ¬ q ∣ b → aeval z b ≠ 0 := by
     intro b hb' h0
     apply hb'
     have : b = 0 := hind (by rw [h0, map_zero])
     rw [this]
     exact dvd_zero q
-  have hDivEq2 : ∀ b, ¬ q ∣ b → (aeval z b)⁻¹ ∈ R := by
+  have hInvAevalMemR : ∀ b, ¬ q ∣ b → (aeval z b)⁻¹ ∈ R := by
     intro b hb'
     refine (hR _).2 ⟨1, b, hb', ?_⟩
     simp [hNonzero b hb']
   let O := v.valuationSubring
   have hO : ∀ x, x ∈ O ↔ v x ≤ 1 := fun x => Valuation.mem_valuationSubring_iff v x
-  have hRhoMembership : ρ ∉ O := by rw [hO]; exact not_le.2 hvRho
-  refine ⟨O, hRhoMembership, ?_⟩
+  have hRhoNotMem : ρ ∉ O := by rw [hO]; exact not_le.2 hValRhoGtOne
+  refine ⟨O, hRhoNotMem, ?_⟩
   by_cases hX : q ∣ X l
   · left
-    have hAssociated : Associated q (X l) := hq.irreducible.associated_of_dvd X_prime.irreducible hX
+    have hQAssociatedX : Associated q (X l) := hq.irreducible.associated_of_dvd X_prime.irreducible hX
     have hunit : ∀ Q' : MvPolynomial (Fin n) (⊥ : IntermediateField ℚ Y.K), ¬ X l ∣ Q' →
         v (aeval z Q') = 1 := by
       intro Q' hQ'
-      have hnq : ¬ q ∣ Q' := fun h => hQ' (hAssociated.dvd_iff_dvd_left.1 h)
-      exact valuation_eq_one_of_le_one_of_inv_le_one (hNonzero Q' hnq) (hR2 _ (hPolyBound4 Q')) (hR2 _ (hDivEq2 Q' hnq))
-    obtain ⟨u, hu⟩ := hAssociated
-    have hEvalEq : v (z l) < 1 := by
+      have hnq : ¬ q ∣ Q' := fun h => hQ' (hQAssociatedX.dvd_iff_dvd_left.1 h)
+      exact valuation_eq_one_of_le_one_of_inv_le_one (hNonzero Q' hnq) (hValLeOneOnR _ (hAevalMemR Q')) (hValLeOneOnR _ (hInvAevalMemR Q' hnq))
+    obtain ⟨u, hu⟩ := hQAssociatedX
+    have hValZLtOne : v (z l) < 1 := by
       have h1 : aeval z (X l : MvPolynomial (Fin n) (⊥ : IntermediateField ℚ Y.K)) =
           aeval z q * aeval z u.1 := by
         rw [← hu, map_mul]
       have h2 : z l = aeval z (X l : MvPolynomial (Fin n) (⊥ : IntermediateField ℚ Y.K)) := by
         simp
       rw [h2, h1, map_mul]
-      exact mul_lt_one_of_lt_of_le hvAux (hR2 _ (hPolyBound4 _))
+      exact mul_lt_one_of_lt_of_le hValSpec (hValLeOneOnR _ (hAevalMemR _))
     have hequiv := Valuation.isEquiv_valuation_valuationSubring v
     refine ⟨fun h => ⟨⟨fun r => ?_, fun j => ?_⟩, ?_, ?_⟩, ?_⟩
     · rw [hO]
       have h3 : ((r : ℚ) : Y.K) = aeval z (C (algebraMap ℚ (⊥ : IntermediateField ℚ Y.K) r)) := by
         simp
       rw [h3]
-      exact hR2 _ (hPolyBound4 _)
+      exact hValLeOneOnR _ (hAevalMemR _)
     · rw [hO]
       have h3 : z j = aeval z (X j : MvPolynomial (Fin n) (⊥ : IntermediateField ℚ Y.K)) := by
         simp
       change v (z j) ≤ 1
       rw [h3]
-      exact hR2 _ (hPolyBound4 _)
-    · exact hequiv.lt_one_iff_lt_one.1 hEvalEq
+      exact hValLeOneOnR _ (hAevalMemR _)
+    · exact hequiv.lt_one_iff_lt_one.1 hValZLtOne
     · intro c _ hc
       obtain ⟨m, hm, hml⟩ := (not_X_dvd_iff_exists_support_eq_zero c l).1 hc
-      have hVanish : ¬ X l ∣ map (algebraMap ℤ (⊥ : IntermediateField ℚ Y.K)) c := by
+      have hNotDvd26 : ¬ X l ∣ map (algebraMap ℤ (⊥ : IntermediateField ℚ Y.K)) c := by
         rw [not_X_dvd_iff_exists_support_eq_zero]
         refine ⟨m, ?_, hml⟩
         rw [MvPolynomial.mem_support_iff, coeff_map]
@@ -250,11 +250,11 @@ theorem exists_chart_valuation_of_not_integral (hp : LogJacobianBounds.PoleValua
         exact (MvPolynomial.mem_support_iff.1 hm)
           ((algebraMap ℤ (⊥ : IntermediateField ℚ Y.K)).injective_int
           (h0.trans (map_zero _).symm))
-      have h4 := hunit _ hVanish
+      have h4 := hunit _ hNotDvd26
       rw [aeval_map_algebraMap] at h4
       exact hequiv.eq_one_iff_eq_one.1 h4
     · rintro Q ⟨m, hm, hml⟩
-      have hVanish : ¬ X l ∣ map (algebraMap ℚ (⊥ : IntermediateField ℚ Y.K)) Q := by
+      have hNotDvd26 : ¬ X l ∣ map (algebraMap ℚ (⊥ : IntermediateField ℚ Y.K)) Q := by
         rw [not_X_dvd_iff_exists_support_eq_zero]
         refine ⟨m, ?_, hml⟩
         rw [MvPolynomial.mem_support_iff, coeff_map]
@@ -262,31 +262,31 @@ theorem exists_chart_valuation_of_not_integral (hp : LogJacobianBounds.PoleValua
         exact (MvPolynomial.mem_support_iff.1 hm)
           ((algebraMap ℚ (⊥ : IntermediateField ℚ Y.K)).injective
           (h0.trans (map_zero _).symm))
-      have h4 := hunit _ hVanish
+      have h4 := hunit _ hNotDvd26
       rw [aeval_map_algebraMap] at h4
       exact hequiv.eq_one_iff_eq_one.1 h4
   · right
-    have hTauCoord : Y.τ l ∈ R := by
+    have hTau18 : Y.τ l ∈ R := by
       have h3 : Y.τ l = (aeval z (X l : MvPolynomial (Fin n) (⊥ : IntermediateField ℚ Y.K)))⁻¹ := by
         simp [z, chart2]
       rw [h3]
-      exact hDivEq2 _ hX
+      exact hInvAevalMemR _ hX
     have hle : ring Y.τ ≤ R := Algebra.adjoin_le (by
       rintro _ ⟨j, rfl⟩
       by_cases hj : j = l
-      · subst hj; exact hTauCoord
+      · subst hj; exact hTau18
       · have h3 : Y.τ j = aeval z (X j : MvPolynomial (Fin n) (⊥ : IntermediateField ℚ Y.K)) := by
           simp [z, chart2, hj]
         rw [h3]
-        exact hPolyBound4 _)
+        exact hAevalMemR _)
     refine ⟨fun x hx => ?_, ?_⟩
     · rw [hO]
-      exact hMatVec x ((hB x).2 (isIntegral_of_subalgebra_le _ _ (fun y hy => hle hy) hx))
+      exact hValBound x ((hB x).2 (isIntegral_of_subalgebra_le _ _ (fun y hy => hle hy) hx))
     · rw [hO]
       have h3 : (Y.τ l)⁻¹ = aeval z (X l : MvPolynomial (Fin n) (⊥ : IntermediateField ℚ Y.K)) := by
         simp [z, chart2]
       rw [h3]
-      exact hR2 _ (hPolyBound4 _)
+      exact hValLeOneOnR _ (hAevalMemR _)
 
 def reverseDegreeIn (l : Fin n) (D : ℕ) (P : MvPolynomial (Fin n) ℚ) : MvPolynomial (Fin n) ℚ :=
   ∑ m ∈ P.support, monomial (Finsupp.update m l (D - m l)) (P.coeff m)
@@ -301,16 +301,16 @@ theorem aeval_chart_reverse_mul (x : Fin n → K) (l : Fin n) (hx : x l ≠ 0) (
   rw [aeval_monomial, aeval_monomial, Finsupp.prod_fintype _ _ (by simp),
     Finsupp.prod_fintype _ _ (by simp), Fintype.prod_eq_mul_prod_compl l,
     Fintype.prod_eq_mul_prod_compl l (fun i => x i ^ m i)]
-  have hRest : ∏ i ∈ {l}ᶜ, chart2 x l i ^ (Finsupp.update m l (D - m l)) i =
+  have hComplementProduct : ∏ i ∈ {l}ᶜ, chart2 x l i ^ (Finsupp.update m l (D - m l)) i =
       ∏ i ∈ {l}ᶜ, x i ^ m i := by
     refine Finset.prod_congr rfl fun i hi => ?_
-    have hIL : i ≠ l := by simpa using hi
-    simp [chart2, Finsupp.update_apply, hIL]
-  rw [hRest]
-  have hPowBound8 : x l ^ D = x l ^ (D - m l) * x l ^ m l := by rw [← pow_add, Nat.sub_add_cancel hml]
+    have hINeL : i ≠ l := by simpa using hi
+    simp [chart2, Finsupp.update_apply, hINeL]
+  rw [hComplementProduct]
+  have hPowSplit14 : x l ^ D = x l ^ (D - m l) * x l ^ m l := by rw [← pow_add, Nat.sub_add_cancel hml]
   have hl : chart2 x l l ^ (Finsupp.update m l (D - m l)) l = ((x l)⁻¹) ^ (D - m l) := by
     simp [chart2]
-  rw [hl, hPowBound8, inv_pow]
+  rw [hl, hPowSplit14, inv_pow]
   have hNonzero : x l ^ (D - m l) ≠ 0 := pow_ne_zero _ hx
   field_simp
 
@@ -379,17 +379,17 @@ theorem not_isIntegral_chart_coord {τ : Fin n → K} (hτ : IsTranscendenceBasi
     ¬ IsIntegral (ring (chart2 τ l)) (τ l) := by
   intro h
   set z := chart2 τ l with hzDef
-  have hTauCoord : τ l ≠ 0 := hτ.1.ne_zero l
-  obtain ⟨p, hpPow, hp0⟩ := h
-  let _ : Invertible (τ l) := invertibleOfNonzero hTauCoord
+  have hTau18 : τ l ≠ 0 := hτ.1.ne_zero l
+  obtain ⟨p, hpSpec7, hp0⟩ := h
+  let _ : Invertible (τ l) := invertibleOfNonzero hTau18
   have h1 := Polynomial.eval₂_reverse_mul_pow (algebraMap (ring z) K) (τ l) p
   rw [hp0, invOf_eq_inv] at h1
   have h2 : Polynomial.eval₂ (algebraMap (ring z) K) (τ l)⁻¹ p.reverse = 0 := by
     rcases mul_eq_zero.1 h1 with h | h
     · exact h
-    · exact absurd (pow_eq_zero_iff'.1 h).1 hTauCoord
-  have hRingMem4 : (τ l)⁻¹ ∈ ring z := Algebra.subset_adjoin ⟨l, by simp [z, chart2]⟩
-  let s : ring z := ⟨(τ l)⁻¹, hRingMem4⟩
+    · exact absurd (pow_eq_zero_iff'.1 h).1 hTau18
+  have hInvTauMemRing : (τ l)⁻¹ ∈ ring z := Algebra.subset_adjoin ⟨l, by simp [z, chart2]⟩
+  let s : ring z := ⟨(τ l)⁻¹, hInvTauMemRing⟩
   have h3 : p.reverse.eval s = 0 := by
     apply Subtype.val_injective
     have := Polynomial.hom_eval₂ p.reverse (RingHom.id _) (algebraMap (ring z) K) s
@@ -400,7 +400,7 @@ theorem not_isIntegral_chart_coord {τ : Fin n → K} (hτ : IsTranscendenceBasi
     rw [ZeroMemClass.coe_zero]
     exact this
   obtain ⟨r, hr⟩ := Polynomial.X_dvd_sub_C (p := p.reverse)
-  rw [Polynomial.coeff_zero_reverse, hpPow.leadingCoeff] at hr
+  rw [Polynomial.coeff_zero_reverse, hpSpec7.leadingCoeff] at hr
   have h4 : s * (-(r.eval s)) = 1 := by
     have := congrArg (Polynomial.eval s) hr
     simp only [Polynomial.eval_sub, Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_X,
@@ -429,24 +429,24 @@ theorem degree_of_le_of_integral_mul_inv_pow (hp : LogJacobianBounds.PoleValuati
     P.degreeOf l ≤ E := by
   by_contra hD
   rw [not_le] at hD
-  obtain ⟨O, hApprox, hunit⟩ := exists_chart_pole_valuation hp Y l
-  have hmem := mem_of_isIntegral _ O (chart_ring_le hApprox) hP
+  obtain ⟨O, hOSpec, hunit⟩ := exists_chart_pole_valuation hp Y l
+  have hmem := mem_of_isIntegral _ O (chart_ring_le hOSpec) hP
   have hP0 : P ≠ 0 := by
     rintro rfl
     simp at hD
-  have hTauCoord : Y.τ l ≠ 0 := Y.basis.1.ne_zero l
-  have hRevSub := aeval_chart_reverse_mul Y.τ l hTauCoord P (P.degreeOf l) le_rfl
+  have hTau18 : Y.τ l ≠ 0 := Y.basis.1.ne_zero l
+  have hChartDegree := aeval_chart_reverse_mul Y.τ l hTau18 P (P.degreeOf l) le_rfl
   have hv1 := hunit _ (exists_reverse_monomial_free l P hP0)
-  have hzAux2 : O.valuation ((Y.τ l)⁻¹) < 1 := by
-    have := (hApprox 0).2.1
+  have hValInvTauLtOne : O.valuation ((Y.τ l)⁻¹) < 1 := by
+    have := (hOSpec 0).2.1
     simpa [chart2] using this
   have heq : aeval Y.τ P * ((Y.τ l)⁻¹) ^ E =
       aeval (chart2 Y.τ l) (reverseDegreeIn l (P.degreeOf l) P) * (Y.τ l) ^ (P.degreeOf l - E) := by
-    rw [← hRevSub]
-    have hPowBound8 : Y.τ l ^ P.degreeOf l = Y.τ l ^ (P.degreeOf l - E) * Y.τ l ^ E := by
+    rw [← hChartDegree]
+    have hPowSplit14 : Y.τ l ^ P.degreeOf l = Y.τ l ^ (P.degreeOf l - E) * Y.τ l ^ E := by
       rw [← pow_add, Nat.sub_add_cancel hD.le]
-    rw [hPowBound8, inv_pow]
-    have hNonzero : Y.τ l ^ E ≠ 0 := pow_ne_zero _ hTauCoord
+    rw [hPowSplit14, inv_pow]
+    have hNonzero : Y.τ l ^ E ≠ 0 := pow_ne_zero _ hTau18
     field_simp
   rw [heq] at hmem
   have hle := (O.valuation_le_one_iff _).2 hmem
@@ -454,14 +454,14 @@ theorem degree_of_le_of_integral_mul_inv_pow (hp : LogJacobianBounds.PoleValuati
   have hgt : 1 < O.valuation (Y.τ l) := by
     have h0 : 0 < O.valuation (Y.τ l) := by
       rw [zero_lt_iff]
-      exact (Valuation.ne_zero_iff _).2 hTauCoord
-    rw [map_inv₀] at hzAux2
-    exact (inv_lt_one₀ h0).1 hzAux2
+      exact (Valuation.ne_zero_iff _).2 hTau18
+    rw [map_inv₀] at hValInvTauLtOne
+    exact (inv_lt_one₀ h0).1 hValInvTauLtOne
   exact absurd hle (not_le.2 (one_lt_pow₀ hgt (by omega)))
 
-theorem aeval_mul_inv_pow_mem_chart {τ : Fin n → K} (hTauCoord : ∀ l, τ l ≠ 0) (l : Fin n) (P : MvPolynomial (Fin n) ℚ)
+theorem aeval_mul_inv_pow_mem_chart {τ : Fin n → K} (hTau18 : ∀ l, τ l ≠ 0) (l : Fin n) (P : MvPolynomial (Fin n) ℚ)
     (a : ℕ) (ha : P.degreeOf l ≤ a) : aeval τ P * ((τ l)⁻¹) ^ a ∈ ring (chart2 τ l) := by
-  rw [← aeval_chart_reverse_mul τ l (hTauCoord l) P a ha, inv_pow, mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ (hTauCoord l)),
+  rw [← aeval_chart_reverse_mul τ l (hTau18 l) P a ha, inv_pow, mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ (hTau18 l)),
     mul_one]
   show _ ∈ Algebra.adjoin ℚ (Set.range (chart2 τ l))
   rw [Algebra.adjoin_range_eq_range_aeval]
@@ -470,16 +470,16 @@ theorem aeval_mul_inv_pow_mem_chart {τ : Fin n → K} (hTauCoord : ∀ l, τ l 
 theorem exists_pole_order_bound (Y : DifferentialField n) {x : Y.K} (hx : IsIntegral (ring Y.τ) x) :
     ∃ a, ∀ l O, IsCoordinatePole Y.τ l O → x / Y.τ l ^ a ∈ O := by
   classical
-  have hTauCoord : ∀ l, Y.τ l ≠ 0 := fun l => Y.basis.1.ne_zero l
-  obtain ⟨p, hpPow, hp0⟩ := hx
+  have hTau18 : ∀ l, Y.τ l ≠ 0 := fun l => Y.basis.1.ne_zero l
+  obtain ⟨p, hpSpec7, hp0⟩ := hx
   set m := p.natDegree with hm
-  have hCoeffBound : ∀ i, ∃ P : MvPolynomial (Fin n) ℚ, aeval Y.τ P = (p.coeff i : Y.K) := by
+  have hCoeffAeval : ∀ i, ∃ P : MvPolynomial (Fin n) ℚ, aeval Y.τ P = (p.coeff i : Y.K) := by
     intro i
     have h : (p.coeff i : Y.K) ∈ Algebra.adjoin ℚ (Set.range Y.τ) := (p.coeff i).2
     rw [Algebra.adjoin_range_eq_range_aeval] at h
     obtain ⟨P, hP⟩ := h
     exact ⟨P, hP⟩
-  choose P hP using hCoeffBound
+  choose P hP using hCoeffAeval
   refine ⟨(Finset.range (m + 1)).sup (fun i => (P i).totalDegree), fun l O hO => ?_⟩
   set a := (Finset.range (m + 1)).sup (fun i => (P i).totalDegree)
   set s := ((Y.τ l)⁻¹) ^ a with hs
@@ -487,30 +487,30 @@ theorem exists_pole_order_bound (Y : DifferentialField n) {x : Y.K} (hx : IsInte
   have hxy : x / Y.τ l ^ a = y := by rw [hy, hs, inv_pow, div_eq_mul_inv]
   rw [hxy]
   have hsub := chart_ring_le hO
-  have hz4 : (Y.τ l)⁻¹ ∈ O := by
+  have hInvMem56 : (Y.τ l)⁻¹ ∈ O := by
     have := hsub _ (Algebra.subset_adjoin ⟨l, rfl⟩)
     simpa [chart2] using this
-  have hsMem : s ∈ O := O.pow_mem hz4 a
-  have hCAux8 : ∀ i < m, (p.coeff i : Y.K) * s ^ (m - i) ∈ O := by
+  have hSMemO : s ∈ O := O.pow_mem hInvMem56 a
+  have hScaledCoeffMemO : ∀ i < m, (p.coeff i : Y.K) * s ^ (m - i) ∈ O := by
     intro i hi
-    have hdeg : (P i).degreeOf l ≤ a :=
+    have hDegreeLe21 : (P i).degreeOf l ≤ a :=
       ((P i).degreeOf_le_totalDegree l).trans
         (Finset.le_sup (f := fun i => (P i).totalDegree) (Finset.mem_range.2 (by omega)))
-    have h1 := hsub _ (aeval_mul_inv_pow_mem_chart hTauCoord l (P i) a hdeg)
+    have h1 := hsub _ (aeval_mul_inv_pow_mem_chart hTau18 l (P i) a hDegreeLe21)
     rw [hP i] at h1
     have h2 : (p.coeff i : Y.K) * s ^ (m - i) = ((p.coeff i : Y.K) * s) * s ^ (m - i - 1) := by
       rw [mul_assoc, ← pow_succ']
       congr 2
       omega
     rw [h2]
-    exact O.mul_mem _ _ h1 (O.pow_mem hsMem _)
+    exact O.mul_mem _ _ h1 (O.pow_mem hSMemO _)
   have hm0 : 0 < m := by
     rcases Nat.eq_zero_or_pos m with h | h
-    · have : p = 1 := Polynomial.eq_one_of_monic_natDegree_zero hpPow h
+    · have : p = 1 := Polynomial.eq_one_of_monic_natDegree_zero hpSpec7 h
       rw [this] at hp0
       simp at hp0
     · exact h
-  have hsum := hpPow.as_sum
+  have hsum := hpSpec7.as_sum
   rw [hsum] at hp0
   simp only [Polynomial.eval₂_add, Polynomial.eval₂_X_pow, Polynomial.eval₂_finsetSum,
     Polynomial.eval₂_mul, Polynomial.eval₂_C] at hp0
@@ -528,7 +528,7 @@ theorem exists_pole_order_bound (Y : DifferentialField n) {x : Y.K} (hx : IsInte
       ring
     rw [this, hy, mul_pow, mul_comm (x ^ m), ← mul_add, hp0, mul_zero]
   by_contra hY5
-  have hWitness : 1 < O.valuation y := by
+  have hValYGtOne : 1 < O.valuation y := by
     rw [← not_le, O.valuation_le_one_iff]
     exact hY5
   have hle : O.valuation (y ^ m) ≤ O.valuation y ^ (m - 1) := by
@@ -539,11 +539,11 @@ theorem exists_pole_order_bound (Y : DifferentialField n) {x : Y.K} (hx : IsInte
     calc O.valuation ((p.coeff i : Y.K) * s ^ (m - i)) * O.valuation y ^ i
         ≤ 1 * O.valuation y ^ (m - 1) := by
           gcongr
-          · exact (O.valuation_le_one_iff _).2 (hCAux8 i (Finset.mem_range.1 hi))
-          · exact hWitness.le
+          · exact (O.valuation_le_one_iff _).2 (hScaledCoeffMemO i (Finset.mem_range.1 hi))
+          · exact hValYGtOne.le
       _ = O.valuation y ^ (m - 1) := one_mul _
   rw [map_pow] at hle
-  exact absurd hle (not_le.2 (pow_lt_pow_right₀ hWitness (by omega)))
+  exact absurd hle (not_le.2 (pow_lt_pow_right₀ hValYGtOne (by omega)))
 
 theorem exists_poly_of_integral (Y : DifferentialField n) {y : Y.K} (hy : y ∈ IntermediateField.adjoin ℚ (Set.range Y.τ))
     (hint : IsIntegral (ring Y.τ) y) : ∃ P : MvPolynomial (Fin n) ℚ, aeval Y.τ P = y := by
@@ -557,14 +557,14 @@ theorem exists_poly_of_integral (Y : DifferentialField n) {y : Y.K} (hy : y ∈ 
   have hw : ψ w = y := by
     show ((e w : _) : Y.K) = y
     rw [hw0]
-  obtain ⟨p, hpPow, hp0⟩ := hint
+  obtain ⟨p, hpSpec7, hp0⟩ := hint
   let g : ring Y.τ →+* MvPolynomial (Fin n) ℚ := hind.aevalEquiv.symm.toRingEquiv.toRingHom
   have hg : ∀ c, aeval Y.τ (g c) = (c : Y.K) := fun c => by
     have := hind.algebraMap_aevalEquiv (g c)
     rw [← this]
     simp [g]
   have hint' : IsIntegral (MvPolynomial (Fin n) ℚ) w := by
-    refine ⟨p.map g, hpPow.map g, ?_⟩
+    refine ⟨p.map g, hpSpec7.map g, ?_⟩
     apply ψ.injective
     rw [map_zero, Polynomial.hom_eval₂, Polynomial.eval₂_map, hw]
     convert hp0 using 2
@@ -670,7 +670,7 @@ def poleBoundedSubmodule (e : ℕ) : Submodule ℚ Y.K where
     exact O.mul_mem _ _ ((hO 0).1.1 r) (hx.2 l O hO)⟩
 
 theorem trace_mul_eq_aeval_bounded (hp : LogJacobianBounds.PoleValuationExistence) [FiniteDimensional (baseField8 Y) Y.K] (β : Y.K) (A : ℕ)
-    (hβ : IsIntegral (ring Y.τ) β) (hBetaLeA : ∀ l O, IsCoordinatePole Y.τ l O → β / Y.τ l ^ A ∈ O)
+    (hβ : IsIntegral (ring Y.τ) β) (hQuotMem4 : ∀ l O, IsCoordinatePole Y.τ l O → β / Y.τ l ^ A ∈ O)
     (e : ℕ) (x : Y.K) (hx : poleBounded Y.τ e x) :
     ∃ P ∈ restrictDegree (Fin n) ℚ (e + A),
       aeval Y.τ P = algebraMap (baseField8 Y) Y.K (Algebra.trace (baseField8 Y) Y.K (x * β)) := by
@@ -681,14 +681,14 @@ theorem trace_mul_eq_aeval_bounded (hp : LogJacobianBounds.PoleValuationExistenc
   refine ⟨P, ?_, hP⟩
   rw [mem_restrictDegree]
   intro s hs l
-  have hdeg : P.degreeOf l ≤ e + A := by
+  have hDegreeLe21 : P.degreeOf l ≤ e + A := by
     apply degree_of_le_of_integral_mul_inv_pow hp Y l P (e + A)
     have hρ : IsIntegral (ring (chart2 Y.τ l)) (u * ((Y.τ l)⁻¹) ^ (e + A)) := by
       by_contra hni
       obtain ⟨O, hO, h⟩ := exists_chart_valuation_of_not_integral hp Y l _ hni
       apply hO
       rcases h with h | ⟨h1, h2⟩
-      · have := O.mul_mem _ _ (hx.2 l O h.1) (hBetaLeA l O h.1)
+      · have := O.mul_mem _ _ (hx.2 l O h.1) (hQuotMem4 l O h.1)
         convert this using 1
         rw [huEq, div_mul_div_comm, ← pow_add, div_eq_mul_inv, inv_pow]
       · exact O.mul_mem _ _ (h1 _ hu) (O.pow_mem h2 _)
@@ -702,7 +702,7 @@ theorem trace_mul_eq_aeval_bounded (hp : LogJacobianBounds.PoleValuationExistenc
     rw [hc', key] at hint
     rw [hc', hP]
     exact hint
-  exact (degreeOf_le_iff.1 hdeg) s hs
+  exact (degreeOf_le_iff.1 hDegreeLe21) s hs
 
 theorem restrictDegree_finrank_le (E : ℕ) :
     Module.Finite ℚ (restrictDegree (Fin n) ℚ E) ∧
@@ -735,25 +735,25 @@ theorem exists_uniform_pole_space_card_bound (hp : LogJacobianBounds.PoleValuati
     fun i => exists_pole_order_bound Y (hβ i)
   choose a ha using hA
   set A := Finset.univ.sup a
-  have hBetaLeA : ∀ i l O, IsCoordinatePole Y.τ l O → β i / Y.τ l ^ A ∈ O := by
+  have hQuotMem4 : ∀ i l O, IsCoordinatePole Y.τ l O → β i / Y.τ l ^ A ∈ O := by
     intro i l O hO
     have hle : a i ≤ A := Finset.le_sup (Finset.mem_univ i)
     have h1 := ha i l O hO
-    have hz4 : (Y.τ l)⁻¹ ∈ O := by
+    have hInvMem56 : (Y.τ l)⁻¹ ∈ O := by
       have := chart_ring_le hO _ (Algebra.subset_adjoin ⟨l, rfl⟩)
       simpa [chart2] using this
     have h2 : β i / Y.τ l ^ A = β i / Y.τ l ^ a i * ((Y.τ l)⁻¹) ^ (A - a i) := by
       rw [div_eq_mul_inv, div_eq_mul_inv, ← inv_pow, ← inv_pow, mul_assoc, ← pow_add,
         Nat.add_sub_cancel' hle]
     rw [h2]
-    exact O.mul_mem _ _ h1 (O.pow_mem hz4 _)
+    exact O.mul_mem _ _ h1 (O.pow_mem hInvMem56 _)
   refine ⟨A + 1, fun e t f hf hb => ?_⟩
   set E := e + A
-  obtain ⟨hFiniteBound2, hDimensionBound3⟩ := restrictDegree_finrank_le (n := n) E
+  obtain ⟨hRestrictDegreeFinite, hRestrictDegreeRank⟩ := restrictDegree_finrank_le (n := n) E
   let M : Submodule ℚ Y.K := (restrictDegree (Fin n) ℚ E).map (aeval Y.τ).toLinearMap
   have _ : Module.Finite ℚ M := Module.Finite.map _ _
-  have hRankM2 : finrank ℚ M ≤ (E + 1) ^ n :=
-    (Submodule.finrank_map_le _ _).trans hDimensionBound3
+  have hFinrankMLe : finrank ℚ M ≤ (E + 1) ^ n :=
+    (Submodule.finrank_map_le _ _).trans hRestrictDegreeRank
   let S := Submodule.span ℚ (Set.range f)
   have hS : ∀ x ∈ S, poleBounded Y.τ e x := by
     intro x hx
@@ -766,7 +766,7 @@ theorem exists_uniform_pole_space_card_bound (hp : LogJacobianBounds.PoleValuati
     fun i x => rfl
   have hmem : ∀ i, ∀ x ∈ S, Φ i x ∈ M := by
     intro i x hx
-    obtain ⟨P, hP, hPe⟩ := trace_mul_eq_aeval_bounded Y hp (β i) A (hβ i) (hBetaLeA i) e x (hS x hx)
+    obtain ⟨P, hP, hPe⟩ := trace_mul_eq_aeval_bounded Y hp (β i) A (hβ i) (hQuotMem4 i) e x (hS x hx)
     exact ⟨P, hP, by rw [hΦ, ← hPe]; rfl⟩
   let Ψ : S →ₗ[ℚ] (Fin (finrank (baseField8 Y) Y.K) → M) := LinearMap.pi fun i =>
     ((Φ i).domRestrict S).codRestrict M (fun x => hmem i x.1 x.2)
@@ -787,15 +787,15 @@ theorem exists_uniform_pole_space_card_bound (hp : LogJacobianBounds.PoleValuati
       rfl
     exact Subtype.ext h5
   have ht : t = finrank ℚ S := by rw [finrank_span_eq_card hf, Fintype.card_fin]
-  have h6 : finrank ℚ S ≤ finrank ℚ (Fin (finrank (baseField8 Y) Y.K) → M) :=
+  have hFinrankSLe : finrank ℚ S ≤ finrank ℚ (Fin (finrank (baseField8 Y) Y.K) → M) :=
     LinearMap.finrank_le_finrank_of_injective hinj
   have h7 : finrank ℚ (Fin (finrank (baseField8 Y) Y.K) → M) = finrank (baseField8 Y) Y.K * finrank ℚ M := by
     rw [Module.finrank_pi_fintype]
     simp
-  have hAuxBound : e + (A + 1) = E + 1 := by omega
-  rw [hAuxBound, ht]
-  calc finrank ℚ S ≤ finrank (baseField8 Y) Y.K * finrank ℚ M := h6.trans h7.le
-    _ ≤ finrank (baseField8 Y) Y.K * (E + 1) ^ n := Nat.mul_le_mul_left _ hRankM2
+  have hSuccDegreeEq : e + (A + 1) = E + 1 := by omega
+  rw [hSuccDegreeEq, ht]
+  calc finrank ℚ S ≤ finrank (baseField8 Y) Y.K * finrank ℚ M := hFinrankSLe.trans h7.le
+    _ ≤ finrank (baseField8 Y) Y.K * (E + 1) ^ n := Nat.mul_le_mul_left _ hFinrankMLe
 
 end main
 

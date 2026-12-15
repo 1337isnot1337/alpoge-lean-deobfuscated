@@ -73,25 +73,25 @@ private theorem exists_root_congruent_mod_X_pow {E : Type*} [Field E] (P : (Powe
     (ha : PowerSeries.X ^ L ∣ P.eval a) (hd : IsUnit (P.derivative.eval a)) :
     ∃ σ, P.eval σ = 0 ∧ PowerSeries.X ^ L ∣ σ - a := by
   obtain ⟨w, hw⟩ := hlead
-  have hMon : (C (↑w⁻¹ : PowerSeries E) * P).Monic := by
+  have hScaledMonic : (C (↑w⁻¹ : PowerSeries E) * P).Monic := by
     refine monic_of_natDegree_le_of_coeff_eq_one N ((natDegree_C_mul_le _ _).trans hN) ?_
     rw [coeff_C_mul, ← hw, Units.inv_mul]
-  have hLeftAux : (PowerSeries.X : PowerSeries E) ∣ PowerSeries.X ^ L := dvd_pow_self _ hL.ne'
-  obtain ⟨σ, hσ, hAnalytic⟩ := HenselianRing.is_henselian (I := Ideal.span {PowerSeries.X})
-    (C (↑w⁻¹ : PowerSeries E) * P) hMon a
+  have hXDvd2 : (PowerSeries.X : PowerSeries E) ∣ PowerSeries.X ^ L := dvd_pow_self _ hL.ne'
+  obtain ⟨σ, hσ, hRootSubMem⟩ := HenselianRing.is_henselian (I := Ideal.span {PowerSeries.X})
+    (C (↑w⁻¹ : PowerSeries E) * P) hScaledMonic a
     (by
       rw [Ideal.mem_span_singleton, eval_mul, eval_C]
-      exact dvd_mul_of_dvd_right (hLeftAux.trans ha) _)
+      exact dvd_mul_of_dvd_right (hXDvd2.trans ha) _)
     (by rw [derivative_C_mul, eval_mul, eval_C]; exact ((Units.isUnit _).mul hd).map _)
-  have hSigmaAction3 : P.eval σ = 0 := by
+  have hEvalRoot : P.eval σ = 0 := by
     have h0 := hσ.eq_zero
     rw [eval_mul, eval_C] at h0
     exact (Units.mul_right_eq_zero _).mp h0
-  refine ⟨σ, hSigmaAction3, ?_⟩
+  refine ⟨σ, hEvalRoot, ?_⟩
   obtain ⟨k, hk⟩ := binomExpansion P σ (a - σ)
-  rw [add_sub_cancel, hSigmaAction3, zero_add] at hk
+  rw [add_sub_cancel, hEvalRoot, zero_add] at hk
   have hc : PowerSeries.constantCoeff σ = PowerSeries.constantCoeff a := by
-    have h1 := Ideal.mem_span_singleton.mp hAnalytic
+    have h1 := Ideal.mem_span_singleton.mp hRootSubMem
     rwa [PowerSeries.X_dvd_iff, map_sub, sub_eq_zero] at h1
   have hunit : IsUnit (P.derivative.eval σ + k * (a - σ)) := by
     rw [PowerSeries.isUnit_iff_constantCoeff] at hd ⊢
@@ -133,44 +133,44 @@ theorem exists_bounded_algebraic_approximation : AlgebraicApproxFromShiftedProdu
   set n := Fintype.card ι
   have hsn : ∀ e ∈ Finset.range (n + 1), e ≤ n := fun e he =>
     Nat.lt_succ_iff.mp (Finset.mem_range.mp he)
-  have hCastInj2 : Set.InjOn (fun e : ℕ => (e : E)) (Finset.range (n + 1)) :=
+  have hCastInj : Set.InjOn (fun e : ℕ => (e : E)) (Finset.range (n + 1)) :=
     fun a _ b _ h => Nat.cast_injective h
-  have hbDegreeBound : ∀ e ∈ Finset.range (n + 1),
+  have hBasisDeg : ∀ e ∈ Finset.range (n + 1),
       (Lagrange.basis (Finset.range (n + 1)) (fun e : ℕ => (e : E)) e).natDegree = n := by
     intro e he
-    rw [Lagrange.natDegree_basis hCastInj2 he, Finset.card_range, Nat.add_sub_cancel]
-  obtain ⟨polyMap, hRStep2⟩ : ∃ polyMap : ℕ → E[X], polyMap = fun e => ∏ e' ∈ (Finset.range (n + 1)).erase e, r e' :=
+    rw [Lagrange.natDegree_basis hCastInj he, Finset.card_range, Nat.add_sub_cancel]
+  obtain ⟨partialNodal, hPartialNodalDef⟩ : ∃ partialNodal : ℕ → E[X], partialNodal = fun e => ∏ e' ∈ (Finset.range (n + 1)).erase e, r e' :=
     ⟨_, rfl⟩
   obtain ⟨R, hR⟩ : ∃ R : E[X], R = ∏ e ∈ Finset.range (n + 1), r e := ⟨_, rfl⟩
-  have hProdEq16 : ∀ e ∈ Finset.range (n + 1), r e * polyMap e = R := fun e he => by
-    rw [hRStep2, hR, Finset.mul_prod_erase _ _ he]
-  have hDegR : ∀ e ∈ Finset.range (n + 1), (polyMap e).natDegree ≤ n * D₀ := by
+  have hProdEq16 : ∀ e ∈ Finset.range (n + 1), r e * partialNodal e = R := fun e he => by
+    rw [hPartialNodalDef, hR, Finset.mul_prod_erase _ _ he]
+  have hPartialNodalDeg : ∀ e ∈ Finset.range (n + 1), (partialNodal e).natDegree ≤ n * D₀ := by
     intro e he
-    rw [hRStep2]
+    rw [hPartialNodalDef]
     refine le_trans (natDegree_prod_le _ _) (le_trans (Finset.sum_le_card_nsmul _ _ D₀ fun e' hOneLeE4 =>
       (hSpecAt e' (hsn e' (Finset.mem_of_mem_erase hOneLeE4))).2.2.1) ?_)
     rw [Finset.card_erase_of_mem he, Finset.card_range, smul_eq_mul, Nat.add_sub_cancel]
-  obtain ⟨W, hW⟩ : ∃ W : E[X][X], W = ∑ e ∈ Finset.range (n + 1), C (p e * polyMap e) *
+  obtain ⟨W, hW⟩ : ∃ W : E[X][X], W = ∑ e ∈ Finset.range (n + 1), C (p e * partialNodal e) *
       (Lagrange.basis (Finset.range (n + 1)) (fun e : ℕ => (e : E)) e).map C := ⟨_, rfl⟩
-  obtain ⟨LaurentPoly, hWAux2⟩ : ∃ LaurentPoly : (PowerSeries E)[X], LaurentPoly = ∑ e ∈ Finset.range (n + 1),
-      C ((p e : PowerSeries E) * (polyMap e : PowerSeries E)) *
+  obtain ⟨interpPoly, hInterpDef⟩ : ∃ interpPoly : (PowerSeries E)[X], interpPoly = ∑ e ∈ Finset.range (n + 1),
+      C ((p e : PowerSeries E) * (partialNodal e : PowerSeries E)) *
         (Lagrange.basis (Finset.range (n + 1)) (fun e : ℕ => (e : E)) e).map PowerSeries.C :=
     ⟨_, rfl⟩
   have hcomp : coeToPowerSeries.ringHom.comp (C : E →+* E[X]) =
       (PowerSeries.C : E →+* PowerSeries E) := by
     ext c
     simp [coeToPowerSeries.ringHom_apply, coe_C]
-  have hMapEq47 : W.map coeToPowerSeries.ringHom = LaurentPoly := by
-    simp only [hW, hWAux2, Polynomial.map_sum, Polynomial.map_mul, map_C, Polynomial.map_map, hcomp,
+  have hMapEq47 : W.map coeToPowerSeries.ringHom = interpPoly := by
+    simp only [hW, hInterpDef, Polynomial.map_sum, Polynomial.map_mul, map_C, Polynomial.map_map, hcomp,
       map_mul, coeToPowerSeries.ringHom_apply]
-  have hLaurentDeg : LaurentPoly.natDegree ≤ n := by
-    rw [hWAux2]
+  have hLaurentDeg : interpPoly.natDegree ≤ n := by
+    rw [hInterpDef]
     refine natDegree_sum_le_of_forall_le _ _ fun e he => (natDegree_C_mul_le _ _).trans ?_
-    exact natDegree_map_le.trans (hbDegreeBound e he).le
-  have hLaurentEval2 : ∀ e' ∈ Finset.range (n + 1), LaurentPoly.eval (PowerSeries.C (e' : E)) =
-      (p e' : PowerSeries E) * (polyMap e' : PowerSeries E) := by
+    exact natDegree_map_le.trans (hBasisDeg e he).le
+  have hLaurentEval2 : ∀ e' ∈ Finset.range (n + 1), interpPoly.eval (PowerSeries.C (e' : E)) =
+      (p e' : PowerSeries E) * (partialNodal e' : PowerSeries E) := by
     intro e' hOneLeE4
-    rw [hWAux2, eval_finsetSum, Finset.sum_eq_single e']
+    rw [hInterpDef, eval_finsetSum, Finset.sum_eq_single e']
     · rw [eval_mul, eval_C, mapped_lagrange_basis_eval (PowerSeries.C : E →+* PowerSeries E) n e' e' hOneLeE4 hOneLeE4]
       simp
     · intro e he hNonzero
@@ -179,68 +179,68 @@ theorem exists_bounded_algebraic_approximation : AlgebraicApproxFromShiftedProdu
     · intro h
       exact absurd hOneLeE4 h
   obtain ⟨f, hf⟩ : ∃ f : (PowerSeries E)[X], f = Lagrange.nodal Finset.univ u := ⟨_, rfl⟩
-  have hfDegree : f.natDegree = n := by rw [hf, Lagrange.natDegree_nodal, Finset.card_univ]
-  have hermitian_pairing_neg_left : f.coeff n = 1 := by
-    rw [← hfDegree]
+  have hfDeg : f.natDegree = n := by rw [hf, Lagrange.natDegree_nodal, Finset.card_univ]
+  have hfLeadCoeff : f.coeff n = 1 := by
+    rw [← hfDeg]
     exact hf ▸ Lagrange.nodal_monic
-  obtain ⟨hAtZero3, hfNeZero2⟩ : ∃ hAtZero3 : PowerSeries E, hAtZero3 = ∏ j, -u j := ⟨_, rfl⟩
-  have hEvalZero32 : f.eval 0 = hAtZero3 := by
-    rw [hf, Lagrange.eval_nodal, hfNeZero2]
+  obtain ⟨negProd, hNegProdDef⟩ : ∃ negProd : PowerSeries E, negProd = ∏ j, -u j := ⟨_, rfl⟩
+  have hEvalZero32 : f.eval 0 = negProd := by
+    rw [hf, Lagrange.eval_nodal, hNegProdDef]
     simp only [zero_sub]
-  have hConstCoeffNe : PowerSeries.constantCoeff hAtZero3 ≠ 0 := by
-    rw [hfNeZero2, map_prod]
+  have hConstCoeffNe : PowerSeries.constantCoeff negProd ≠ 0 := by
+    rw [hNegProdDef, map_prod]
     refine Finset.prod_ne_zero_iff.mpr fun j _ => ?_
     rw [map_neg]
     exact neg_ne_zero.mpr (by simpa using hNonzero j 0 (Nat.zero_le _))
-  have hIsUnit7 : IsUnit hAtZero3 := by
+  have hIsUnit7 : IsUnit negProd := by
     rw [PowerSeries.isUnit_iff_constantCoeff]
     exact isUnit_iff_ne_zero.mpr hConstCoeffNe
-  have hWeighted2 : PowerSeries.constantCoeff (R : PowerSeries E) = 1 := by
+  have hRConstCoeff : PowerSeries.constantCoeff (R : PowerSeries E) = 1 := by
     rw [constantCoeff_coe, hR, coeff_zero_prod]
     exact Finset.prod_eq_one fun e he => (hSpecAt e (hsn e he)).1
-  obtain ⟨D, hD⟩ : ∃ D : (PowerSeries E)[X], D = C hAtZero3 * LaurentPoly - C (R : PowerSeries E) * f :=
+  obtain ⟨D, hD⟩ : ∃ D : (PowerSeries E)[X], D = C negProd * interpPoly - C (R : PowerSeries E) * f :=
     ⟨_, rfl⟩
-  have hDWeight : D.natDegree ≤ n := by
+  have hDDeg : D.natDegree ≤ n := by
     rw [hD]
     refine (natDegree_sub_le _ _).trans (max_le ((natDegree_C_mul_le _ _).trans hLaurentDeg) ?_)
-    exact (natDegree_C_mul_le _ _).trans hfDegree.le
-  have hScoreEq : ∀ e ∈ Finset.range (n + 1),
+    exact (natDegree_C_mul_le _ _).trans hfDeg.le
+  have hXPowDvdEval : ∀ e ∈ Finset.range (n + 1),
       PowerSeries.X ^ L ∣ D.eval (PowerSeries.C (e : E)) := by
     intro e he
     have h1 := (hSpecAt e (hsn e he)).2.2.2
-    have h2 : D.eval (PowerSeries.C (e : E)) = -(polyMap e : PowerSeries E) *
+    have h2 : D.eval (PowerSeries.C (e : E)) = -(partialNodal e : PowerSeries E) *
         ((r e : PowerSeries E) * ∏ j, ((e : PowerSeries E) - u j) -
           (p e : PowerSeries E) * ∏ j, -u j) := by
       rw [hD, eval_sub, eval_mul, eval_C, eval_mul, eval_C, hLaurentEval2 e he, hf, Lagrange.eval_nodal,
-        map_natCast, ← hProdEq16 e he, Polynomial.coe_mul, ← hfNeZero2]
+        map_natCast, ← hProdEq16 e he, Polynomial.coe_mul, ← hNegProdDef]
       ring
     rw [h2]
     exact dvd_mul_of_dvd_right h1 _
-  have hDAux2 : ∀ i, PowerSeries.X ^ L ∣ D.coeff i := by
+  have hXPowDvdCoeff : ∀ i, PowerSeries.X ^ L ∣ D.coeff i := by
     intro i
-    rw [eq_sum_mapped_lagrange_basis (PowerSeries.C : E →+* PowerSeries E) n D hDWeight, finsetSum_coeff]
+    rw [eq_sum_mapped_lagrange_basis (PowerSeries.C : E →+* PowerSeries E) n D hDDeg, finsetSum_coeff]
     exact Finset.dvd_sum fun e he => by
       rw [coeff_C_mul]
-      exact dvd_mul_of_dvd_left (hScoreEq e he) _
-  have hLeftAux : (PowerSeries.X : PowerSeries E) ∣ PowerSeries.X ^ L := dvd_pow_self _ hL.ne'
-  have hlead : IsUnit (LaurentPoly.coeff n) := by
-    have h1 := PowerSeries.X_dvd_iff.mp (hLeftAux.trans (hDAux2 n))
-    rw [hD, coeff_sub, coeff_C_mul, coeff_C_mul, hermitian_pairing_neg_left, mul_one, map_sub, map_mul, hWeighted2] at h1
+      exact dvd_mul_of_dvd_left (hXPowDvdEval e he) _
+  have hXDvd2 : (PowerSeries.X : PowerSeries E) ∣ PowerSeries.X ^ L := dvd_pow_self _ hL.ne'
+  have hlead : IsUnit (interpPoly.coeff n) := by
+    have h1 := PowerSeries.X_dvd_iff.mp (hXDvd2.trans (hXPowDvdCoeff n))
+    rw [hD, coeff_sub, coeff_C_mul, coeff_C_mul, hfLeadCoeff, mul_one, map_sub, map_mul, hRConstCoeff] at h1
     rw [PowerSeries.isUnit_iff_constantCoeff, isUnit_iff_ne_zero]
     intro h0
     rw [h0, mul_zero, zero_sub, neg_eq_zero] at h1
     exact one_ne_zero h1
-  have hex : ∀ j, ∃ σ, LaurentPoly.eval σ = 0 ∧ PowerSeries.X ^ L ∣ σ - u j := by
+  have hex : ∀ j, ∃ σ, interpPoly.eval σ = 0 ∧ PowerSeries.X ^ L ∣ σ - u j := by
     intro j
-    refine exists_root_congruent_mod_X_pow LaurentPoly (u j) L n hL hLaurentDeg hlead ?_ ?_
-    · have h1 := dvd_eval_of_dvd_coeff D _ (u j) hDAux2
+    refine exists_root_congruent_mod_X_pow interpPoly (u j) L n hL hLaurentDeg hlead ?_ ?_
+    · have h1 := dvd_eval_of_dvd_coeff D _ (u j) hXPowDvdCoeff
       rw [hD, eval_sub, eval_mul, eval_C, eval_mul, eval_C, hf,
         Lagrange.eval_nodal_at_node (Finset.mem_univ j), mul_zero, sub_zero] at h1
       exact hIsUnit7.dvd_mul_left.mp h1
     · have h1 := dvd_eval_of_dvd_coeff (derivative D) _ (u j) fun i => by
         rw [coeff_derivative]
-        exact dvd_mul_of_dvd_left (hDAux2 (i + 1)) _
-      have h2 := PowerSeries.X_dvd_iff.mp (hLeftAux.trans h1)
+        exact dvd_mul_of_dvd_left (hXPowDvdCoeff (i + 1)) _
+      have h2 := PowerSeries.X_dvd_iff.mp (hXDvd2.trans h1)
       have hfd : PowerSeries.constantCoeff ((derivative f).eval (u j)) ≠ 0 := by
         rw [hf, Lagrange.eval_nodal_derivative_eval_node_eq (Finset.mem_univ j),
           Lagrange.eval_nodal, map_prod]
@@ -248,22 +248,22 @@ theorem exists_bounded_algebraic_approximation : AlgebraicApproxFromShiftedProdu
         rw [map_sub, sub_ne_zero]
         exact fun h => (Finset.mem_erase.mp hk).1 (hinj h).symm
       rw [hD, derivative_sub, derivative_C_mul, derivative_C_mul, eval_sub, eval_mul, eval_C,
-        eval_mul, eval_C, map_sub, map_mul, map_mul, hWeighted2, one_mul, sub_eq_zero] at h2
+        eval_mul, eval_C, map_sub, map_mul, map_mul, hRConstCoeff, one_mul, sub_eq_zero] at h2
       rw [PowerSeries.isUnit_iff_constantCoeff, isUnit_iff_ne_zero]
       intro h0
       rw [h0, mul_zero] at h2
       exact hfd h2.symm
   choose σ hσ using hex
   refine ⟨σ, fun j => ⟨(hσ j).2, ?_, W, ?_, ⟨?_, fun i => ?_⟩, ?_⟩⟩
-  · have h1 := PowerSeries.X_dvd_iff.mp (hLeftAux.trans (hσ j).2)
+  · have h1 := PowerSeries.X_dvd_iff.mp (hXDvd2.trans (hσ j).2)
     rwa [map_sub, sub_eq_zero] at h1
   · intro h
-    have h1 : LaurentPoly = 0 := by rw [← hMapEq47, h, Polynomial.map_zero]
+    have h1 : interpPoly = 0 := by rw [← hMapEq47, h, Polynomial.map_zero]
     rw [h1, coeff_zero] at hlead
     exact not_isUnit_zero hlead
   · rw [hW]
     refine natDegree_sum_le_of_forall_le _ _ fun e he => (natDegree_C_mul_le _ _).trans ?_
-    refine natDegree_map_le.trans ((hbDegreeBound e he).le.trans ?_)
+    refine natDegree_map_le.trans ((hBasisDeg e he).le.trans ?_)
     nlinarith
   · rw [hW, finsetSum_coeff]
     refine natDegree_sum_le_of_forall_le _ _ fun e he => ?_
@@ -272,7 +272,7 @@ theorem exists_bounded_algebraic_approximation : AlgebraicApproxFromShiftedProdu
     rw [natDegree_C, add_zero]
     refine natDegree_mul_le.trans ?_
     have h1 := (hSpecAt e (hsn e he)).2.1
-    have h2 := hDegR e he
+    have h2 := hPartialNodalDeg e he
     nlinarith
   · rw [← eval_map, hMapEq47]
     exact (hσ j).1

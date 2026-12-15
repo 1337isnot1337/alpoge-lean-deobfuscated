@@ -20,7 +20,7 @@ open MetricCone CompleteCATZeroSpace
 namespace DegreeTheory
 open ArithmeticModel
 variable {A : ArithmeticModel} (d : DegreeTheory A) {y z : A.M.F} {δ R : ℝ}
-theorem _root_.ArithmeticCore.E.DegreeConstants.bound_of_pi_mul_le {C : ℝ} (hC : (3 + 4 * √gaussianFourthMoment) * Real.pi ≤ C) :
+theorem _root_.ArithmeticCore.E.Estimates34.bound_of_pi_mul_le {C : ℝ} (hC : (3 + 4 * √gaussianFourthMoment) * Real.pi ≤ C) :
     d.DiscretizationBound C := by
   intro x δ θ hδ a hx
   have fin : A.isFiniteBasic (((A.F x).discretize δ θ hδ).truncate2 a) := by
@@ -50,7 +50,7 @@ theorem _root_.ArithmeticCore.E.DegreeConstants.bound_of_pi_mul_le {C : ℝ} (hC
   rw [integral_const_mul, integral_inv_one_add_div_sq hs] at le
   rw [D, ← integral_neg, (A.toEquivariantModel.degree_norm_embed hx).2]
   exact le.trans (by nlinarith)
-theorem _root_.ArithmeticCore.E.DegreeConstants.box_defect_lower_bound {C : ℝ} (hC : 96 ≤ C) : d.BoxDefectLowerBound C := by
+theorem _root_.ArithmeticCore.E.Estimates34.box_defect_lower_bound {C : ℝ} (hC : 96 ≤ C) : d.BoxDefectLowerBound C := by
   intro y z δ R hδ hR hyBound hzBound hy hz
   have h := d.integral_add_le_merge hδ hR hyBound hzBound hy hz d.deg d.deg_bot d.deg_top (fun ℓ => Real.log ℓ) 1
     (fun ℓ => by rw [one_mul, abs_of_nonneg (Real.log_natCast_nonneg _)]) 4 (by norm_num)
@@ -71,7 +71,7 @@ private theorem quadratic_log_cost_mono {C C' : ℝ} (h : C ≤ C') (H m : ℕ) 
   have log : 0 ≤ Real.log (2 * H * m) := by exact_mod_cast Real.log_natCast_nonneg (2 * H * m)
   gcongr
 
-theorem _root_.ArithmeticCore.E.DegreeConstants.adjusted_section_degree_bound {C : ℝ} (hC : 90 ≤ C) : d.AdjustedSectionDegreeBound C := by
+theorem _root_.ArithmeticCore.E.Estimates34.adjusted_section_degree_bound {C : ℝ} (hC : 90 ≤ C) : d.AdjustedSectionDegreeBound C := by
   intro k E ν e he
   linarith [SupportReduction.adjustedDegree_sections_large_degree E d ν he, quadratic_log_cost_mono hC E.H e]
 
@@ -83,8 +83,7 @@ private theorem weighted_section_defect_sum_le {C : ℝ} (hC : 90 ≤ C) {k : �
   rw [Finset.sum_neg_distrib] at law
   linarith [d.nonpos _ (generated_sections_of_finite_basic E.toData2 E.fin e), quadratic_log_cost_mono hC E.H E.degree2]
 
-theorem _root_.ArithmeticCore.E.DegreeConstants.section_degree_and_defect_bound {C : ℝ} (hC : 90 ≤ C) :
-    d.SectionDegreeAndDefectBound C := by
+theorem _root_.ArithmeticCore.E.Estimates34.section_degree_and_defect_bound {C : ℝ} (hC : 90 ≤ C) : d.SectionDegreeAndDefectBound C := by
   intro k E e he hR
   refine ⟨?_, fun P => A.localDefect P (SupportReduction.jointJetMatrix E e) (SupportReduction.jointJetDomain E e), fun _ =>
       ENNReal.toReal_nonneg,
@@ -93,7 +92,7 @@ theorem _root_.ArithmeticCore.E.DegreeConstants.section_degree_and_defect_bound 
   rw [Finset.sum_empty, add_zero] at law
   linarith [quadratic_log_cost_mono hC E.H E.degree2]
 
-theorem _root_.ArithmeticCore.E.DegreeConstants.support_reduction_bound {C : ℝ} (hC : 90 ≤ C) :
+theorem _root_.ArithmeticCore.E.Estimates34.support_reduction_bound {C : ℝ} (hC : 90 ≤ C) :
     d.GoodReductionBound C := by
   intro k E
   refine ⟨SupportReduction.reductionDefect E, SupportReduction.reductionDefect_nonneg E, fun s => ?_, fun P E' h =>

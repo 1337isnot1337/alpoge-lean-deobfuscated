@@ -51,16 +51,16 @@ private theorem eval_weight_interval_le_reindex (K : Type) [Field K] (n : ℕ) {
     intro d hd
     rw [Finset.mem_coe, hsupp, Finset.mem_image] at hd
     obtain ⟨e, he, rfl⟩ := hd
-    have hOneAux3 := h1 he
-    simp only [Set.mem_ofPred_eq, indexWeight_mapDomain] at hOneAux3 ⊢
-    exact ha.trans hOneAux3
+    have hMemOne := h1 he
+    simp only [Set.mem_ofPred_eq, indexWeight_mapDomain] at hMemOne ⊢
+    exact ha.trans hMemOne
   · simp only [SetLike.mem_coe, weightAtMost, mem_restrictSupport_iff] at h2 ⊢
     intro d hd
     rw [Finset.mem_coe, hsupp, Finset.mem_image] at hd
     obtain ⟨e, he, rfl⟩ := hd
-    have hExpBound := h2 he
-    simp only [Set.mem_ofPred_eq, indexWeight_mapDomain] at hExpBound ⊢
-    exact hExpBound.trans hb
+    have hMemTwo := h2 he
+    simp only [Set.mem_ofPred_eq, indexWeight_mapDomain] at hMemTwo ⊢
+    exact hMemTwo.trans hb
   · simp only [AlgHom.toLinearMap_apply, ev, aeval_rename]
     exact congrArg (fun g => aeval g P) (funext fun v => by simp [mapCoordIdx, h])
 
@@ -114,11 +114,11 @@ private theorem witt_span_bound_eval_polynomial (hSLLe : PeriodRepresentation.we
     WittWeightBound p K n w (d * c : ℕ) (evalWittPolynomial p K x f) := by
   classical
   obtain ⟨-, -, -, -, hint, hAddRelation, hmul, -⟩ := hSLLe p K n η S w
-  have hZeroTerm : WittWeightBound p K n w (d * c : ℕ) 0 :=
+  have hBaseCase : WittWeightBound p K n w (d * c : ℕ) 0 :=
     weightedSpanBound_mono5 hSLLe w (by positivity) (by simpa using hint 0)
   rw [evalWittPolynomial, coe_eval₂Hom, eval₂_eq]
   refine Finset.sum_induction _ (WittWeightBound p K n w (d * c : ℕ)) (fun a b ha hb => (hAddRelation _ a b ha hb).1)
-    hZeroTerm fun s hs => ?_
+    hBaseCase fun s hs => ?_
   have key : ∀ t : Finset ι, WittWeightBound p K n w ((∑ i ∈ t, s i) * c : ℕ) (∏ i ∈ t, x i ^ s i) := by
     intro t
     induction t using Finset.induction_on with
@@ -182,7 +182,7 @@ private theorem combined_cost_le_tenth_power (c k : ℕ) :
       _ = N ^ 3 := by ring
       _ ≤ N ^ 6 := Nat.pow_le_pow_right (by omega) (by norm_num)
   have e2 : N ^ 4 ≤ N ^ 6 := Nat.pow_le_pow_right (by omega) (by norm_num)
-  have e3 : 3 * N ^ 6 ≤ N ^ 10 := by
+  have hPowLe : 3 * N ^ 6 ≤ N ^ 10 := by
     have : 3 ≤ N ^ 4 := le_trans (by norm_num) (Nat.pow_le_pow_left h2 4)
     calc 3 * N ^ 6 ≤ N ^ 4 * N ^ 6 := Nat.mul_le_mul_right _ this
       _ = N ^ 10 := by ring
@@ -203,12 +203,12 @@ theorem witt_substitution_bound_reduction : DirectionalSegmentAssembly := by
   intro hSLLe hB hT hS p _ m Γ θ t k c K S σ ν κ η _ _ _ _ _ _ _ _ _ _ ρ Q x g v A w 𝔅 I hΓ hk hTLeK
     hρ hQ hxv hg affine_height_le_projection_add_const hOrdInjective hI hA
   have hPPowPos : 0 < p ^ m := pow_pos (Fact.out : p.Prime).pos m
-  have hQPos3 : (0 : ℝ) < (p : ℝ) ^ m := by exact_mod_cast hPPowPos
+  have hPowPos : (0 : ℝ) < (p : ℝ) ^ m := by exact_mod_cast hPPowPos
   rw [hT p m Γ θ k ((c + k + 2) ^ 4) K S σ ν κ η ρ Q x g v w I hΓ hk hρ hQ hg hI,
     coeff_eval_eq_sum_support]
   refine Submodule.sum_mem _ fun I' _ => ?_
   have hsub := hS p m Γ θ c k K S σ ν κ η ρ x v A w I' I hΓ hk hρ hxv hI
-  obtain ⟨-, -, -, -, hint, hAddRelation, hmul, hSubstEq⟩ := hSLLe p K (m + 1) η S w
+  obtain ⟨-, -, -, -, hint, hAddRelation, hmul, hSpec⟩ := hSLLe p K (m + 1) η S w
   have hτ : ∀ i, WittWeightBound p K (m + 1) w ((k * c + c : ℕ) : ℝ) (derivJacobian p ρ x v A i) := by
     intro i
     unfold derivJacobian
@@ -217,59 +217,59 @@ theorem witt_substitution_bound_reduction : DirectionalSegmentAssembly := by
       (weightedSpanBound_mono5 hSLLe w (by positivity) (by simpa using hint 0)) fun l _ => ?_
     exact hmul (k * c) c _ _ (witt_span_bound_eval_polynomial hSLLe w x (fun l => (hxv l).1) _
       ((totalDegree_pderiv_le8 _ _).trans (hρ i.1))) ((hxv l).2 i.2)
-  have hWeightEq6 := twice_sum_slot_degree_le_index2 (p := p) hΓ I
+  have hSlotSum := twice_sum_slot_degree_le_index2 (p := p) hΓ I
   have hsplit := Finset.sum_compl_add_sum A (fun a => slotDegree p I a)
-  have hThetaNe2 : (θ + 1) * p ^ m ≤ k * p ^ m := Nat.mul_le_mul_right _ (by omega)
+  have hPowLe2 : (θ + 1) * p ^ m ≤ k * p ^ m := Nat.mul_le_mul_right _ (by omega)
   have e1 : (θ + 1) * p ^ m = θ * p ^ m + p ^ m := by ring
   have e2 : (θ + k + 1) * p ^ m = θ * p ^ m + k * p ^ m + p ^ m := by ring
-  have hDerivedEstimate : ((c + k + 2) ^ 6 : ℕ) + ((k * c + c) * k : ℕ) + ((c + k + 2) ^ 4 : ℕ) ≤
+  have hNatBound : ((c + k + 2) ^ 6 : ℕ) + ((k * c + c) * k : ℕ) + ((c + k + 2) ^ 4 : ℕ) ≤
       ((c + k + 2) ^ 10 : ℕ) := combined_cost_le_tenth_power c k
-  have hSumBound22 : (((c + k + 2) ^ 6 : ℕ) : ℝ) + ((k * c + c : ℕ) : ℝ) * k +
-      (((c + k + 2) ^ 4 : ℕ) : ℝ) ≤ (((c + k + 2) ^ 10 : ℕ) : ℝ) := by exact_mod_cast hDerivedEstimate
+  have hRealBound : (((c + k + 2) ^ 6 : ℕ) : ℝ) + ((k * c + c : ℕ) : ℝ) * k +
+      (((c + k + 2) ^ 4 : ℕ) : ℝ) ≤ (((c + k + 2) ^ 10 : ℕ) : ℝ) := by exact_mod_cast hNatBound
   rw [← LinearMap.mulLeft_apply (R := K) (A := S), ← Submodule.mem_comap]
   refine SetLike.le_def.mp (iSup₂_le fun U hU => ?_) hsub
   intro e he
   rw [Submodule.mem_comap, LinearMap.mulLeft_apply]
-  obtain ⟨hStepLe2, hScaledSum4⟩ := hU
-  have hNondegX2 : U ≤ k * p ^ m := by omega
-  have hRatioLe6 : (U : ℝ) / (p : ℝ) ^ m ≤ k := by
-    rw [div_le_iff₀ hQPos3]
-    exact_mod_cast hNondegX2
-  have hMemFiltration : e ∈ evalSpace p K (m + 1) w (((k * c + c : ℕ) : ℝ) * ((U : ℝ) / (p : ℝ) ^ m) +
+  obtain ⟨hULower, hUUpper⟩ := hU
+  have hULe : U ≤ k * p ^ m := by omega
+  have hUDivLe : (U : ℝ) / (p : ℝ) ^ m ≤ k := by
+    rw [div_le_iff₀ hPowPos]
+    exact_mod_cast hULe
+  have heMem : e ∈ evalSpace p K (m + 1) w (((k * c + c : ℕ) : ℝ) * ((U : ℝ) / (p : ℝ) ^ m) +
       (((c + k + 2) ^ 4 : ℕ) : ℝ)) := by
     refine (mul_le_mul' ?_ le_rfl |>.trans (evaluatedFiltration_mul_le hSLLe w _ _)) he
-    exact (Submodule.map_mono inf_le_right).trans (hSubstEq _ _ _ _ hτ)
-  have hUProp : ((k * c + c : ℕ) : ℝ) * ((U : ℝ) / (p : ℝ) ^ m) ≤ ((k * c + c : ℕ) : ℝ) * k :=
-    mul_le_mul_of_nonneg_left hRatioLe6 (by positivity)
-  rcases substitution_index_trichotomy hPPowPos hTLeK hStepLe2 hI hA with h1 | ⟨h2, h3⟩ | h3
+    exact (Submodule.map_mono inf_le_right).trans (hSpec _ _ _ _ hτ)
+  have hMulLe : ((k * c + c : ℕ) : ℝ) * ((U : ℝ) / (p : ℝ) ^ m) ≤ ((k * c + c : ℕ) : ℝ) * k :=
+    mul_le_mul_of_nonneg_left hUDivLe (by positivity)
+  rcases substitution_index_trichotomy hPPowPos hTLeK hULower hI hA with h1 | ⟨h2, h3⟩ | h3
   ·
-    have hIndexLe3 : index p m Γ I' ≤ (θ + k + 1) * p ^ m := by omega
+    have hIndexLe : index p m Γ I' ≤ (θ + k + 1) * p ^ m := by omega
     have hc := hB p m Γ θ c k ((θ + k + 1) * p ^ m) K S σ ν η ρ Q x g w I' hΓ hk hQ
-      (fun l => (hxv l).1) hg hIndexLe3
-    have heBound2 : e ∈ positiveFilteredSpan p K (m + 1) k (fun i : ν × Option A =>
+      (fun l => (hxv l).1) hg hIndexLe
+    have heMem2 : e ∈ positiveFilteredSpan p K (m + 1) k (fun i : ν × Option A =>
         i.2.elim (evalWittPolynomial p K x (ρ i.1)) fun a => ∑ l, evalWittPolynomial p K x (pderiv l (ρ i.1)) * v l a) *
         evalSpace p K (m + 1) w (((c + k + 2) ^ 4 : ℕ) : ℝ) := by
       have hinj : Function.Injective (fun i : ν × A => (i.1, (some i.2 : Option A))) := by
         rintro ⟨i, a⟩ ⟨j, b⟩ h
         simp only [Prod.mk.injEq, Option.some.injEq] at h
         rw [h.1, h.2]
-      have hOneBound4 : (1 : ℝ) ≤ (U : ℝ) / (p : ℝ) ^ m := by
-        rw [le_div_iff₀ hQPos3, one_mul]
+      have hOneLeDiv : (1 : ℝ) ≤ (U : ℝ) / (p : ℝ) ^ m := by
+        rw [le_div_iff₀ hPowPos, one_mul]
         exact_mod_cast h1
       have hle : directionalDerivativeExactSpan p m ρ x v A U ≤ positiveFilteredSpan p K (m + 1) k (fun i : ν × Option A =>
           i.2.elim (evalWittPolynomial p K x (ρ i.1)) fun a =>
             ∑ l, evalWittPolynomial p K x (pderiv l (ρ i.1)) * v l a) := by
         unfold directionalDerivativeExactSpan positiveFilteredSpan
         exact eval_weight_interval_le_reindex K (m + 1) _ hinj (derivJacobian p ρ x v A) _
-          (fun i => by simp [derivJacobian]) hOneBound4 hRatioLe6
+          (fun i => by simp [derivJacobian]) hOneLeDiv hUDivLe
       exact mul_evaluated_filtration_mono hSLLe w hle le_rfl he
-    have := mul_mem_mul_evaluatedFiltration hSLLe w _ heBound2 hc
+    have := mul_mem_mul_evaluatedFiltration hSLLe w _ heMem2 hc
     refine mul_evaluated_filtration_mono hSLLe w le_sup_right ?_ this
     have h0 : (0 : ℝ) ≤ ((k * c + c : ℕ) : ℝ) * k := by positivity
     linarith
   ·
     have hc := hOrdInjective I' h3 h2
-    have := mul_mem_mul_evaluatedFiltration hSLLe w _ hc hMemFiltration
+    have := mul_mem_mul_evaluatedFiltration hSLLe w _ hc heMem
     rw [mul_comm e] at this
     refine mul_evaluated_filtration_mono hSLLe w ?_ ?_ this
     · refine le_trans ?_ le_sup_right
@@ -278,7 +278,7 @@ theorem witt_substitution_bound_reduction : DirectionalSegmentAssembly := by
     · linarith
   ·
     have hc := affine_height_le_projection_add_const I' h3
-    have := mul_mem_mul_evaluatedFiltration hSLLe w _ hc hMemFiltration
+    have := mul_mem_mul_evaluatedFiltration hSLLe w _ hc heMem
     rw [mul_comm e] at this
     exact mul_evaluated_filtration_mono hSLLe w le_sup_left (by linarith) this
 

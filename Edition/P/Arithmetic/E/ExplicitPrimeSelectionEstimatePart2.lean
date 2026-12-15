@@ -18,7 +18,7 @@ namespace ArithmeticCore.UniformExplicitBoundsForm
 open AuxiliaryTheory ArithmeticCore.NumberFields
 
 theorem explicit_prime_selection_bound_holds : explicitPrimeSelectionBound :=
-  fun _ _ hn hb => ExplicitAbc.projective_estimate_of_slope (fun F _ _ T s m J hyp one hIndexJ =>
+  fun _ _ hn hb => ExplicitAbc.projective_estimate_of_slope (fun F _ _ T s m J hyp one hInput =>
   SlopeEstimates.Bounded2.main_of_inputs3 (exists_compatible_cone_input (G.conclusion_of_existence_witness.elim cone_input_of_imported_model))
       SlopeEstimates.Bounded2.bounded_slope_component
     BoxEstimates.combined_bound_of_box_estimate

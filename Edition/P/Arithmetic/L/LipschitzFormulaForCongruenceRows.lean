@@ -8,7 +8,7 @@ public import P.Arithmetic.L.LevelPEisensteinQExpansion
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open Complex
 open scoped UpperHalfPlane
@@ -68,17 +68,17 @@ open CongruenceRowLipschitz in
 theorem prime_level_transformation_property : CongruenceRowLipschitz := by
   intro p k d _ b τ hk hd
   set z := shiftedPoint2 p d b.val τ (Fact.out : p.Prime).pos hd
-  have auxiliaryBlockCompatibility := EisensteinSeries.qExpansion_identity (k := k - 1) (by omega) z
-  rw [show k - 1 + 1 = k by omega] at auxiliaryBlockCompatibility
+  have hQExpansion := EisensteinSeries.qExpansion_identity (k := k - 1) (by omega) z
+  rw [show k - 1 + 1 = k by omega] at hQExpansion
   have hs : Summable fun r : ℕ => (r : ℂ) ^ (k - 1) * cexp (2 * Real.pi * I * z) ^ r := by
     simpa using _root_.summable_pow_mul_cexp (k - 1) 1 z
   have h := (hs.hasSum.mul_left ((-2 * Real.pi * I) ^ k / (k - 1).factorial)).mul_left
     (((p : ℂ) ^ k)⁻¹)
-  rw [congruence_sum_eq_shifted_sum p k d b τ hd, tsum_mul_left, auxiliaryBlockCompatibility]
+  rw [congruence_sum_eq_shifted_sum p k d b τ hd, tsum_mul_left, hQExpansion]
   convert h using 1
   funext r
   rw [exp_shiftedPoint_pow p d b τ hd r]
   have hp : (p : ℂ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   field_simp
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

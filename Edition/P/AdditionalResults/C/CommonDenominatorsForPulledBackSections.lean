@@ -29,13 +29,13 @@ theorem frequently_preimage_nonempty_open {O : B.X.left.Opens} (hO : (O : Set B.
     obtain ⟨W, hW, hMem115, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
       (x := (u x).exists_morphism_of_point_map default) trivial
     obtain ⟨ε, ε0, hε⟩ := Metric.isOpen_iff.1 (hu.holomorphic W 0).1 x (top_le_preimage_iff_default_mem.2 hMem115)
-    obtain ⟨y, one_le_y, y2⟩ := mem_closure_iff.1 hx _ Metric.isOpen_ball (Metric.mem_ball_self ε0)
-    refine Eventually.mono (Metric.ball_mem_nhds x ε0) fun v hWitness c => ?_
-    obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le ⟨_, top_le_preimage_iff_default_mem.1 c⟩ (top_le_preimage_iff_default_mem.1 (hε hWitness))
-    refine (preimage_basic_open_iff_ev_ne_zero (hε hWitness) s).1 (top_le_preimage_iff_default_mem.2 s2) ((CompactHolomorphicControl.analyticOnNhd_of_differentiableOn Metric.isOpen_ball
+    obtain ⟨y, hYMem, y2⟩ := mem_closure_iff.1 hx _ Metric.isOpen_ball (Metric.mem_ball_self ε0)
+    refine Eventually.mono (Metric.ball_mem_nhds x ε0) fun v hVBall c => ?_
+    obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le ⟨_, top_le_preimage_iff_default_mem.1 c⟩ (top_le_preimage_iff_default_mem.1 (hε hVBall))
+    refine (preimage_basic_open_iff_ev_ne_zero (hε hVBall) s).1 (top_le_preimage_iff_default_mem.2 s2) ((CompactHolomorphicControl.analyticOnNhd_of_differentiableOn Metric.isOpen_ball
       ((hu.holomorphic W s).2.mono hε)).eqOn_zero_of_preconnected_of_eventuallyEq_zero
-        (convex_ball _ _).isPreconnected one_le_y ?_ hWitness)
-    filter_upwards [y2, Metric.isOpen_ball.mem_nhds one_le_y] with w a b
+        (convex_ball _ _).isPreconnected hYMem ?_ hVBall)
+    filter_upwards [y2, Metric.isOpen_ball.mem_nhds hYMem] with w a b
     exact by_contra fun e => a fun q hq => s1 ((preimage_basic_open_iff_ev_ne_zero (hε b) s).2 e hq)
   have := (IsClopen.eq_univ ⟨cl, op⟩ ⟨z, not_frequently.1 k⟩).ge
   obtain ⟨_, ⟨P, rfl⟩, p⟩ := alg_closed_points_very_dense i B.X Set.univ O isClosed_univ O.2 (by simpa using hO)
@@ -51,8 +51,8 @@ theorem exists_local_common_denominator (x : Fin g → ℂ) : ∃ (V : Set (Fin 
   have : IsIntegral B.X.left := GeometricallyIntegral.isIntegral_of_subsingleton B.X.hom
   obtain ⟨W, hW, hMem115, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
     (x := (u x).exists_morphism_of_point_map default) trivial
-  obtain ⟨q, hFirstProduct, hSecondProduct⟩ := nonempty_preirreducible_inter W.2 U.2 ⟨_, hMem115⟩ ⟨_, top_le_preimage_iff_default_mem.1 hu.mem⟩
-  obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le (V := U) ⟨q, hSecondProduct⟩ hFirstProduct
+  obtain ⟨q, hQW, hQU⟩ := nonempty_preirreducible_inter W.2 U.2 ⟨_, hMem115⟩ ⟨_, top_le_preimage_iff_default_mem.1 hu.mem⟩
+  obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le (V := U) ⟨q, hQU⟩ hQW
   have := hW.isLocalization_basicOpen s
   choose n p hp using fun k => IsLocalization.Away.surj s
     (B.X.left.presheaf.map (homOfLE s1).op (t k))

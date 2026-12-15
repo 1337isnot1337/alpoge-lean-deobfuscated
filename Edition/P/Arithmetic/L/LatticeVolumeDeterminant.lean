@@ -50,27 +50,27 @@ theorem exists_sl_reduction_le_det (b : Valuation Ω ℝ≥0) (g : Matrix (Fin r
   · obtain ⟨w, hw0, hw⟩ := Matrix.exists_vecMul_eq_zero_iff.mpr hg
     obtain ⟨k, hk⟩ := Function.ne_iff.mp hw0
     set u : Matrix (Fin r) (Fin r) Ω := Matrix.updateRow 1 k ((w k)⁻¹ • w) with hu
-    have hDetAux4 : u.det = 1 := by
+    have hDetOne9 : u.det = 1 := by
       rw [hu, ← Matrix.transpose_one, Matrix.updateRow_transpose, Matrix.det_transpose,
         ← Matrix.cramer_apply, Matrix.cramer_one]
       simpa using inv_mul_cancel₀ hk
-    refine ⟨⟨u, hDetAux4⟩, ?_⟩
-    have hAction4 : ∀ j, (u * g) k j = 0 := by
+    refine ⟨⟨u, hDetOne9⟩, ?_⟩
+    have hRowZero : ∀ j, (u * g) k j = 0 := by
       intro j
       have := congr_fun hw j
       simp only [Matrix.vecMul, dotProduct, Pi.zero_apply] at this
       simp [hu, Matrix.mul_apply, Matrix.updateRow_self, mul_assoc, ← Finset.mul_sum, this]
-    rw [Finset.prod_eq_zero (Finset.mem_univ k) (by simp [hAction4])]
+    rw [Finset.prod_eq_zero (Finset.mem_univ k) (by simp [hRowZero])]
     exact zero_le
   · rcases isEmpty_or_nonempty (Fin r) with hr | ⟨⟨k⟩⟩
     · exact ⟨1, by simp [Matrix.det_isEmpty]⟩
     have hu : IsUnit g.det := isUnit_iff_ne_zero.mpr hg
     set d : Fin r → Ω := Pi.mulSingle k g.det with hd
-    have hProdBound : ∏ i, d i = g.det := by simp [hd]
-    have hDetAux4 : (Matrix.diagonal d * g⁻¹).det = 1 := by
-      rw [Matrix.det_mul, Matrix.det_diagonal, hProdBound, Matrix.det_nonsing_inv]
+    have hDetProd : ∏ i, d i = g.det := by simp [hd]
+    have hDetOne9 : (Matrix.diagonal d * g⁻¹).det = 1 := by
+      rw [Matrix.det_mul, Matrix.det_diagonal, hDetProd, Matrix.det_nonsing_inv]
       simpa using mul_inv_cancel₀ hg
-    refine ⟨⟨_, hDetAux4⟩, le_of_eq ?_⟩
+    refine ⟨⟨_, hDetOne9⟩, le_of_eq ?_⟩
     have hmul : (Matrix.diagonal d * g⁻¹) * g = Matrix.diagonal d := by
       rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hu, Matrix.mul_one]
     simp only [hmul]
@@ -81,7 +81,7 @@ theorem exists_sl_reduction_le_det (b : Valuation Ω ℝ≥0) (g : Matrix (Fin r
         · subst hij; simp
         · simp [Matrix.diagonal_apply_ne _ hij]
       · simpa using Finset.le_sup (f := fun j => b (Matrix.diagonal d i j)) (Finset.mem_univ i)
-    simp only [hsup, ← map_prod, hProdBound]
+    simp only [hsup, ← map_prod, hDetProd]
 
 end LatticeVolume
 

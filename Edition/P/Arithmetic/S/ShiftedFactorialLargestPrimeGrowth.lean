@@ -23,17 +23,17 @@ theorem factorial_le_four_pow_prime_bound (hR : RadicalFourPowLargestPrimeBound)
     (hK : ShiftedFactorialRadicalInequalityAt 1 K) {b : ℤ} (hb : b ≠ 0) {n : ℕ} (hn : b.natAbs < n) :
     (Nat.factorial n : ℝ) ≤ (|K| + 1) * |(b : ℝ)| ^ 3 *
       (4 : ℝ) ^ (2 * (n + largestPrimeFactor ((Nat.factorial n : ℤ) + b).natAbs)) := by
-  have hNonzero : (Nat.factorial n : ℤ) + b ≠ 0 := (factorial_add_pos_of_natAbs_lt hn).ne'
-  have hBounded3 := hK b n hb hNonzero
-  rw [show (1 + 1 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast] at hBounded3
-  have hMemRadical : (integerRadical ((Nat.factorial n : ℤ) + b) : ℝ) ≤
+  have hFactAddNe : (Nat.factorial n : ℤ) + b ≠ 0 := (factorial_add_pos_of_natAbs_lt hn).ne'
+  have hKBound := hK b n hb hFactAddNe
+  rw [show (1 + 1 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast] at hKBound
+  have hRadLe : (integerRadical ((Nat.factorial n : ℤ) + b) : ℝ) ≤
       (4 : ℝ) ^ largestPrimeFactor ((Nat.factorial n : ℤ) + b).natAbs := by
     unfold integerRadical
     exact_mod_cast hR _
   have hr0 : (0 : ℝ) ≤ integerRadical ((Nat.factorial n : ℤ) + b) := Nat.cast_nonneg _
   calc (Nat.factorial n : ℝ)
       ≤ K * |(b : ℝ)| * ((4 : ℝ) ^ n * |(b : ℝ)| * integerRadical ((Nat.factorial n : ℤ) + b)) ^ 2 :=
-        hBounded3
+        hKBound
     _ ≤ (|K| + 1) * |(b : ℝ)| *
           ((4 : ℝ) ^ n * |(b : ℝ)| * integerRadical ((Nat.factorial n : ℤ) + b)) ^ 2 := by
         gcongr
@@ -63,18 +63,18 @@ theorem shifted_factorial_prime_bound : EstimatesToFactorialPrimeBound := by
   intro n hn
   have hn1 : b.natAbs < n := by have := le_max_left (b.natAbs + 1) ⌈Real.exp T⌉₊; omega
   have hx1 : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
-  have hExp : Real.exp T ≤ n := Nat.ceil_le.mp ((le_max_right _ _).trans hn)
+  have hExpLe : Real.exp T ≤ n := Nat.ceil_le.mp ((le_max_right _ _).trans hn)
   have hy : T ≤ Real.log n := by
-    have := Real.log_le_log (Real.exp_pos T) hExp
+    have := Real.log_le_log (Real.exp_pos T) hExpLe
     rwa [Real.log_exp] at this
   set P := largestPrimeFactor ((Nat.factorial n : ℤ) + b).natAbs with hP
-  have hFactor2 := factorial_le_four_pow_prime_bound hR hK hb hn1
-  rw [← hA, ← hP] at hFactor2
+  have hMain := factorial_le_four_pow_prime_bound hR hK hb hn1
+  rw [← hA, ← hP] at hMain
   have hpos : (0 : ℝ) < Nat.factorial n := by exact_mod_cast Nat.factorial_pos n
-  have hlog := Real.log_le_log hpos hFactor2
-  rw [Real.log_mul (by positivity) (by positivity), Real.log_pow] at hlog
-  have height_condition_of_normalization := hLog n
-  push_cast at hlog
+  have hLogIneq := Real.log_le_log hpos hMain
+  rw [Real.log_mul (by positivity) (by positivity), Real.log_pow] at hLogIneq
+  have hLogN := hLog n
+  push_cast at hLogIneq
   have h1 : (n : ℝ) * (1 + 2 * Real.log 4 + Real.log A) ≤ (n : ℝ) * Real.log n / 2 := by
     have := mul_le_mul_of_nonneg_left hy (by linarith : (0 : ℝ) ≤ n)
     rw [hT] at this

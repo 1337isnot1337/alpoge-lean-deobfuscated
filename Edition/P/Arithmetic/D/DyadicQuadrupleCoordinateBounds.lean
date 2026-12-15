@@ -24,10 +24,10 @@ open FourVariableCubeIdentityAndBounds in
 theorem four_variable_cube_identity_and_bounds : FourVariableCubeIdentityAndBounds := by
   intro N x hx
   have h := fun i => Finset.mem_Icc.mp (hx i)
-  obtain ⟨h0, hAtZero⟩ := h 0
-  obtain ⟨h1, hFirst⟩ := h 1
+  obtain ⟨h0, hBoundZero⟩ := h 0
+  obtain ⟨h1, hBoundOne⟩ := h 1
   obtain ⟨h2, h2'⟩ := h 2
-  obtain ⟨h3, hTLe⟩ := h 3
+  obtain ⟨h3, hBoundThree⟩ := h 3
   simp only [Fin.sum_univ_four]
   refine ⟨?_, ?_, ?_, ?_⟩
   · have := three_mul_abs_sub_le_add (N := (N : ℤ)) (a := x 0 + x 1) (b := x 2 + x 3)

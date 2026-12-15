@@ -137,7 +137,7 @@ theorem exists_period_data_and_finite_fixers : HasGaloisTorsionLaws := fun K _ =
       (finite_geometric_torsion2 geometric_division_and_torsion
       (Abelian2.toVariety4 A) N.ne_zero)).imp fun Z h s f =>
       ext_iff_mulVec.2 fun v => ?_
-    have := (F.hGaloisAction s N (fun i => (v i).cast) _).1
+    have := (F.smul_torsion_iff s N (fun i => (v i).cast) _).1
       (h s f _ (show (N : ℕ) • F.torsion _ = 0 from inj (by
       rw [map_zero, ← F.torsion.map_nsmul, F.map_torsion, F.kernel]
       exact ⟨fun i => (v i).cast, congrArg _ (funext fun i => by
@@ -200,37 +200,37 @@ private theorem exists_hermitian_form_of_normalForm {A : Type} [AddCommGroup A] 
     ((φ ⟨σ, Torsion7.mem_fixing_group_of_fixes_image hσ⟩).toAddMonoidHom.comp
       (j.comp (AddMonoidHom.snd _ _))).eqLocus
       (j.comp (P.symm.toLinearEquiv.toLinearMap.toAddMonoidHom.comp (AddMonoidHom.fst _ _)))
-  have combinedGeneratorSystem {z a} :
+  have hMemGraph {z a} :
     (z, a) ∈ G ↔ φ ⟨σ, Torsion7.mem_fixing_group_of_fixes_image hσ⟩ (j a) = j (P.symm z) := Iff.rfl
   have cg : Torsion7.ThetaCorrespondence Ω σ Λ j.ker G := ⟨h.sg, lt, h.ker,
     fun z => (Torsion7.exists_action_lift_and_preimage h hσ (P.symm z)).2.imp fun _ k => k.2,
-    fun a => (Torsion7.exists_action_lift_and_preimage h hσ a).1.elim fun a' k => ⟨P a', combinedGeneratorSystem.2 (by
+    fun a => (Torsion7.exists_action_lift_and_preimage h hσ a).1.elim fun a' k => ⟨P a', hMemGraph.2 (by
       rw [P.symm_apply_apply, k.2])⟩,
     fun z => by
-      rw [combinedGeneratorSystem, map_zero, map_zero]
+      rw [hMemGraph, map_zero, map_zero]
       exact ⟨fun k => ⟨_, k.symm, P.apply_symm_apply z⟩, by
         rintro ⟨l, hl, rfl⟩
         exact (hl.symm.trans (congrArg j (P.symm_apply_apply l).symm))⟩,
-    fun a => by rw [combinedGeneratorSystem, map_zero, map_zero,
+    fun a => by rw [hMemGraph, map_zero, map_zero,
       map_eq_zero_iff _ (Torsion7.action_injective2 _)]; rfl,
     fun x => (h.hTranslate6 ⟨σ, Torsion7.mem_fixing_group_of_fixes_image hσ⟩ x).imp fun q k =>
       k.mono fun z k => ⟨k.1, fun a c =>
       k.2 a _ c (hP ▸ P.apply_symm_apply z)⟩⟩
-  obtain ⟨H, ϑ, atomEval, -, hSecondProduct, hDeltaLe4⟩ := cg.exists_theta_function_and_linear_lifts
+  obtain ⟨H, ϑ, hComparison, -, hScalarsFormula, hEvalAdNeg⟩ := cg.exists_theta_function_and_linear_lifts
   let A : LinearMap.BilinForm ℝ (RealCoordinatePair (Fin g)) :=
     LinearMap.mk₂ ℝ (fun a b => (hermitianPairing H (P a) (P b)).im)
     (fun _ _ _ => by simp [hermitianPairing, mulVec_add]) (fun _ _ _ => by
       simp [hermitianPairing, mulVec_smul])
     (fun _ _ _ => by simp [hermitianPairing]) fun _ _ _ => by simp [hermitianPairing]
   have t0 : ϑ ≠ 0 := fun z => by
-    obtain ⟨c, hc⟩ := hSecondProduct 0 0 G.zero_mem
+    obtain ⟨c, hc⟩ := hScalarsFormula 0 0 G.zero_mem
     exact (theta_four_addition_law h.sg).ne 0 (funext fun b => by
       simpa [z] using congrFun hc b)
   have int : Torsion7.IsIntegralOnKernel j A :=
-    fun a ha b hb => (IsThetaFunction.posSemidef_integral_and_invariant atomEval lt t0).2.1 _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-  refine ⟨H, A, (IsThetaFunction.posSemidef_integral_and_invariant atomEval lt t0).1, fun a b => hP ▸ rfl, int,
+    fun a ha b hb => (IsThetaFunction.posSemidef_integral_and_invariant hComparison lt t0).2.1 _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
+  refine ⟨H, A, (IsThetaFunction.posSemidef_integral_and_invariant hComparison lt t0).1, fun a b => hP ▸ rfl, int,
     Torsion7.respects_pairing_of_linear_lifts hσ int fun n n0 => ?_⟩
-  obtain ⟨U, d, hU⟩ := hDeltaLe4 n n0
+  obtain ⟨U, d, hU⟩ := hEvalAdNeg n n0
   have p (x) : P ((P.symm.toLinearEquiv.toLinearMap ∘ₗ U) x) = U x := P.apply_symm_apply _
   exact ⟨P.symm.toLinearEquiv.toLinearMap ∘ₗ U, fun a ha =>
     ⟨⟨Torsion7.mem_fixing_group_of_fixes_image hσ, (hU a ha).1⟩, fun b hb =>
@@ -272,7 +272,7 @@ theorem exists_complex_lift_pairing [NumberField K] {A : AbelianVariety4 K}
         change specMap3 ((σ.1 : ℂ →+* ℂ).comp (τ.1 : ℂ →+* ℂ)) ≫ P.toSchemeHom =
           specMap3 (σ.1 : ℂ →+* ℂ) ≫ specMap3 (τ.1 : ℂ →+* ℂ) ≫ P.toSchemeHom
         simp [specMap3]) }
-  have exists_gl_conj_of_reindex (σ : pointwiseFixingSubgroup (e '' K)) (ν : absoluteFixingGroup K) (q : ∀ z, σ.1 (e z) = e (ν.1 z)) (P) :
+  have hTransport (σ : pointwiseFixingSubgroup (e '' K)) (ν : absoluteFixingGroup K) (q : ∀ z, σ.1 (e z) = e (ν.1 z)) (P) :
       φ σ (io P) = io (ν • P) := Points2.ext (by
     change specMap3 (σ.1 : ℂ →+* ℂ) ≫ specMap3 e ≫ _ =
       specMap3 e ≫ specMap3 (ν.1 : RationalAlgebraicClosure →+* RationalAlgebraicClosure) ≫ _
@@ -285,7 +285,7 @@ theorem exists_complex_lift_pairing [NumberField K] {A : AbelianVariety4 K}
       obtain ⟨S, hS⟩ := exists_finite_fixer_of_point P
       refine ⟨S, fun σ k => ?_⟩
       obtain ⟨ν, hν⟩ := exists_fixing_group_elem_of_complex_aut e (fx σ)
-      rw [exists_gl_conj_of_reindex σ ν hν, hS ν fun z w => e.injective ((hν z).symm.trans (k z w))],
+      rw [hTransport σ ν hν, hS ν fun z w => e.injective ((hν z).symm.trans (k z w))],
     fun σ => t.local_theta_compatibility (fx σ)⟩
   obtain ⟨σ, hσ⟩ := exists_complex_aut_extending_field_aut e γ.1
   have hSigmaFix : ∀ z ∈ K, σ (e z) = e z := fun z hz => by rw [hσ, γ.2 z hz]
@@ -294,15 +294,15 @@ theorem exists_complex_lift_pairing [NumberField K] {A : AbelianVariety4 K}
       (by rw [map_nsmul, ← ha, ← map_nsmul, hP, map_zero]) (by
         rw [map_nsmul, ← hb, ← map_nsmul, hQ, map_zero])
       ⟨Torsion7.mem_fixing_group_of_fixes_image hSigmaFix, by
-        rw [← ha, ← ha']; exact exists_gl_conj_of_reindex _ γ hσ P⟩ ⟨Torsion7.mem_fixing_group_of_fixes_image hSigmaFix, by
-          rw [← hb, ← hb']; exact exists_gl_conj_of_reindex _ γ hσ Q⟩
+        rw [← ha, ← ha']; exact hTransport _ γ hσ P⟩ ⟨Torsion7.mem_fixing_group_of_fixes_image hSigmaFix, by
+          rw [← hb, ← hb']; exact hTransport _ γ hσ Q⟩
   obtain ⟨H, B, h₁, h₂, h₃, h₄⟩ := exists_hermitian_form_of_normalForm ga hSigmaFix
   refine ⟨σ, hσ, ⟨H, B, h₁, h₂, h₃, key h₄⟩, fun f i =>
     key (Abelian2.pairing_control_of_fix_eight_torsion ga ⟨σ,
       Torsion7.mem_fixing_group_of_fixes_image hSigmaFix⟩ (fun a ha => ?_) i)⟩
   rw [map_nsmul] at ha
   obtain ⟨P, hP⟩ := alg (by decide) ha
-  rw [← hP, exists_gl_conj_of_reindex _ γ hσ, f P (inj (by rw [map_nsmul, hP, ha, map_zero]))]
+  rw [← hP, hTransport _ γ hσ, f P (inj (by rw [map_nsmul, hP, ha, map_zero]))]
 
 end Reduction24
 
@@ -345,7 +345,7 @@ theorem pairing_conj_of_cyclotomic (h : IsCyclotomicCharacter χ) (hσ : ∀ z,
   have col (M : ℕ+) :
     R.map (↑) = (F.law s).map (· M) ↔ ∀ k, s • F.torsion (fun i => (1 : Matrix _ _ ℤ) i k / M) =
       F.torsion fun i => R i k / M := by
-    simp only [F.hGaloisAction, ← ext_iff, funext_iff]
+    simp only [F.smul_torsion_iff, ← ext_iff, funext_iff]
     exact forall_comm.trans (forall₂_congr fun k i => by
       simp [mulVec, dotProduct, one_apply, eq_comm])
   have law := (col n).1 hR
@@ -416,14 +416,14 @@ theorem polarized_period_galois_compat : PolarizationsGaloisInvariant := fun K _
     (X.map ((↑) : ℤ → R)).det = X.det :=
     ((Int.castRingHom R).map_det X).symm
   rw [det_mul, cast, mul_ne_zero_iff, Int.cast_ne_zero] at det
-  have jacDet : C.det ≠ 0 := fun z => det.2 (by rw [← hC, det_mul, z, mul_zero])
+  have hDetNe : C.det ≠ 0 := fun z => det.2 (by rw [← hC, det_mul, z, mul_zero])
   obtain ⟨P, hper⟩ := hOmegaPos.exists_period_map_equiv
   let T : (symplecticIndex g → ℝ) →ₗ[ℝ] RealCoordinatePair (Fin g) :=
     (LinearEquiv.sumArrowLequivProdArrow _ _ ℝ ℝ).toLinearMap ∘ₗ (C.map (↑)).mulVecLin
   have hT (x) : N *ᵥ periodMap Ω (T x) = F.period *ᵥ fun i => (x i : ℂ) := by
     rw [← hP, ← mulVec_mulVec, ← mulVec_mulVec, fromCols_mulVec, one_mulVec, periodMap]
     congr 3 <;> exact funext fun i => by simp [T, complexifyVector, mulVec, dotProduct]
-  have hM4 (m : symplecticIndex g → ℤ) :
+  have hTEq (m : symplecticIndex g → ℤ) :
     T (fun i => m i) = integerToRealPair ((C *ᵥ m) ∘ Sum.inl, (C *ᵥ m) ∘ Sum.inr) := by
     ext <;> simp [T, integerToRealPair, mulVec, dotProduct]
   have inj : Function.Injective N.mulVec :=
@@ -436,11 +436,11 @@ theorem polarized_period_galois_compat : PolarizationsGaloisInvariant := fun K _
   have t : Abelian2.IsPeriodUniformization (Abelian2.toVariety4 A) Ω j := ⟨F.dim_eq, hOmegaPos, ⟨fun a z => by
       obtain ⟨m, hm⟩ := (F.kernel _).1 ((hj a).symm.trans z)
       exact mem_lattice_iff_eq_int_pair.2 ⟨_, (P.injective (by
-        rw [hper]; exact inj (by rw [hT, hm]; simp))).trans (hM4 m)⟩,
-    C.det.natAbs, Int.natAbs_ne_zero.2 jacDet, fun l hl => by
+        rw [hper]; exact inj (by rw [hT, hm]; simp))).trans (hTEq m)⟩,
+    C.det.natAbs, Int.natAbs_ne_zero.2 hDetNe, fun l hl => by
       obtain ⟨l, rfl⟩ := mem_lattice_iff_eq_int_pair.1 hl
       have := zero (C.adjugate *ᵥ Sum.elim l.1 l.2)
-      rw [hM4, mulVec_mulVec, mul_adjugate, smul_mulVec, one_mulVec,
+      rw [hTEq, mulVec_mulVec, mul_adjugate, smul_mulVec, one_mulVec,
         show integerToRealPair _ = C.det • integerToRealPair l by
         ext <;> simp [integerToRealPair], map_zsmul] at this
       rwa [map_nsmul, natAbs_nsmul_eq_zero]⟩, _, F.parameter, F.exp, N,
@@ -458,7 +458,7 @@ theorem polarized_period_galois_compat : PolarizationsGaloisInvariant := fun K _
   have scale (X : Matrix (symplecticIndex g) (symplecticIndex g) ℤ) : (16 • X).map ((↑) : ℤ → ℝ) = (16 : ℝ) • X.map (↑) :=
     ext fun a b => Int.cast_mul 16 (X a b)
   refine ⟨fun s => ?_, fun s h₁ h₂ => ?_⟩
-  · obtain ⟨σ, hσ, ⟨H, B, hNormZero, hB, int, pair⟩, -⟩ := exists_complex_lift_pairing t ⟨s.1, s.2⟩
+  · obtain ⟨σ, hσ, ⟨H, B, hHSpec, hB, int, pair⟩, -⟩ := exists_complex_lift_pairing t ⟨s.1, s.2⟩
     choose D hD using fun a b => int _ (zero (Pi.single a 1)) _ (zero (Pi.single b 1))
     replace hD (x y) : B (T x) (T y) = x ⬝ᵥ (of D).map (↑) *ᵥ y := by
       rw [← toBilin'_apply', show (of D).map _ = LinearMap.BilinForm.toMatrix' (B.comp T T) from ?_,
@@ -469,7 +469,7 @@ theorem polarized_period_galois_compat : PolarizationsGaloisInvariant := fun K _
         funext fun i => by simp [Pi.single_apply]
       simp [← hD, u]
     have lift := pairing_conj_of_cyclotomic hχ hσ hjT hsym hD pair
-    obtain ⟨E', hEPrime⟩ : ∃ E', of D = 16 • E' := by
+    obtain ⟨E', hE2⟩ : ∃ E', of D = 16 • E' := by
       obtain ⟨R, hR, -, h⟩ := lift 1
       have unit : IsUnit (R.map ((↑) : ℤ → ZMod 16)) :=
         (show _ = _ from hR) ▸ ((Group.isUnit s).map F.law).map
@@ -479,9 +479,9 @@ theorem polarized_period_galois_compat : PolarizationsGaloisInvariant := fun K _
         simpa [mul_apply] using (ZMod.intCast_zmod_eq_zero_iff_dvd _ 16).2
           ((dvd_sub_left (dvd_mul_right _ _)).1 (h a b))
       rw [unit.mul_left_eq_zero, ((isUnit_transpose _).2 unit).mul_right_eq_zero] at this
-      choose E' hEPrime using fun a b => (ZMod.intCast_zmod_eq_zero_iff_dvd _ 16).1 (congrFun₂ this a b)
-      exact ⟨of E', ext fun a b => (hEPrime a b).trans (nsmul_eq_mul _ _).symm⟩
-    rw [hEPrime] at lift hD
+      choose E' hE2 using fun a b => (ZMod.intCast_zmod_eq_zero_iff_dvd _ 16).1 (congrFun₂ this a b)
+      exact ⟨of E', ext fun a b => (hE2 a b).trans (nsmul_eq_mul _ _).symm⟩
+    rw [hE2] at lift hD
     have conj := law_of_integral_congruence (s := s) fun N => (lift N).imp fun _ h => h.2
     replace hD (x y) :
       16 * (x ⬝ᵥ E'.map (↑) *ᵥ y) = (hermitianPairing H (periodMap Ω (T x))
@@ -504,13 +504,13 @@ theorem polarized_period_galois_compat : PolarizationsGaloisInvariant := fun K _
       (PosSemidef.of_dotProduct_mulVec_nonneg (ext fun a b => mul_left_cancel₀ (by
         norm_num : (16 : ℝ) ≠ 0) ?_)
         fun x => nonneg_of_mul_nonneg_right
-          ((Complex.nonneg_iff.1 (hNormZero.dotProduct_mulVec_nonneg _)).1.trans_eq
+          ((Complex.nonneg_iff.1 (hHSpec.dotProduct_mulVec_nonneg _)).1.trans_eq
           (re x x).symm) (by norm_num)).posDef_iff_det_ne_zero.2 ?_, conj⟩
     · have := (congrArg (16 * ·) (single (E'.map (↑)) b a)).trans (hD _ _)
-      rw [pairing_swap_eq_conj hNormZero.1, Complex.conj_im, ← hD, ← single] at this
+      rw [pairing_swap_eq_conj hHSpec.1, Complex.conj_im, ← hD, ← single] at this
       simpa using this
     · rw [conjTranspose_apply, star_trivial, single (_ * _) a b, single (_ * _) b a, re, re,
-        pairing_swap_eq_conj hNormZero.1, Complex.conj_re]
+        pairing_swap_eq_conj hHSpec.1, Complex.conj_re]
     rw [det_mul, cast]
     refine mul_ne_zero det.1 (Int.cast_ne_zero.2 fun z => det.2 (zero_dvd_iff.1 (ProfiniteIntegers2.int_dvd_of_coe_dvd ?_)))
     have := congrArg Matrix.det conj
@@ -533,7 +533,7 @@ theorem polarized_period_galois_compat : PolarizationsGaloisInvariant := fun K _
         beta_reduce
         rw [hm, ← mulVec_smul]
         exact congrArg _ (funext fun i => by simp [mul_div_cancel₀])))).trans hz))
-    exact (F.hGaloisAction s 16 m m).2 (by rw [h₁, one_mulVec])
+    exact (F.smul_torsion_iff s 16 m m).2 (by rw [h₁, one_mulVec])
   · rw [hχ.apply_root_of_unity_eq_pow_character (s := s) hσ 16 (by
       rw [show ((16 : ℕ+) : ℕ) = 4 * 4 from rfl, pow_mul, Complex.I_pow_four, one_pow]), h₂]
     exact pow_one _

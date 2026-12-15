@@ -24,10 +24,10 @@ theorem prime_pow_not_dvd_different {F : Type*} [Field F] [NumberField F] {l : �
     rintro rfl
     rw [Ideal.absNorm_bot] at hf
     exact pow_ne_zero f hl.ne_zero hf.symm
-  have hPm : P.IsMaximal := Ideal.IsPrime.isMaximal inferInstance hP0
+  have hPMaximal : P.IsMaximal := Ideal.IsPrime.isMaximal inferInstance hP0
   have hsup : P ⊔ Q = ⊤ := by
     by_contra h
-    exact hQ ((hPm.eq_of_le h le_sup_left).symm ▸ le_sup_right)
+    exact hQ ((hPMaximal.eq_of_le h le_sup_left).symm ▸ le_sup_right)
   have hcop : IsCoprime (P ^ (e * n)) (Q ^ n) :=
     (Ideal.isCoprime_iff_sup_eq.mpr hsup).pow
   obtain ⟨a, ha, x, hx, hax⟩ :=
@@ -41,16 +41,16 @@ theorem prime_pow_not_dvd_different {F : Type*} [Field F] [NumberField F] {l : �
   have hnorm : Ideal.absNorm (P ^ (e * n)) = (l ^ n) ^ (e * f) := by
     rw [map_pow, hf, ← pow_mul, ← pow_mul]
     ring_nf
-  have hStepError := trace_modEq_of_ideal_factorization hl hIJ hx hx1 hnorm
-  have hMapEq12 : P ^ (e * n) * Q ^ n =
+  have hIdealAux := trace_modEq_of_ideal_factorization hl hIJ hx hx1 hnorm
+  have hIdealPowEq : P ^ (e * n) * Q ^ n =
       Ideal.map (algebraMap ℤ (𝓞 F)) (Ideal.span {((l ^ n : ℕ) : ℤ)}) := by
     rw [hIJ, Ideal.map_span, Set.image_singleton, map_natCast]
-  refine not_dvd_differentIdeal_of_intTrace_not_mem (A := ℤ) (B := 𝓞 F) (P ^ (e * n)) (Q ^ n) hMapEq12 x hx ?_
+  refine not_dvd_differentIdeal_of_intTrace_not_mem (A := ℤ) (B := 𝓞 F) (P ^ (e * n)) (Q ^ n) hIdealPowEq x hx ?_
   rw [Algebra.intTrace_eq_trace, Ideal.mem_span_singleton]
   intro hdvd
   apply hn
   have h2 : ((l ^ n : ℕ) : ℤ) ∣ ((e * f : ℕ) : ℤ) := by
-    have := (Int.ModEq.dvd hStepError.symm)
+    have := (Int.ModEq.dvd hIdealAux.symm)
     have h3 := dvd_sub hdvd this
     simpa using h3
   exact Int.natCast_dvd_natCast.mp h2

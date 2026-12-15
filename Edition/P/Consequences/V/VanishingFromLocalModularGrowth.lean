@@ -45,15 +45,15 @@ private lemma coeff_eq_zero_of_power_bound (q : Polynomial ℂ) (C r : ℝ) (μ 
     have : Filter.Tendsto (fun t : ℝ => |C| * t) (nhds 0) (nhds (|C| * 0)) :=
       (continuous_const.mul continuous_id).tendsto 0
     simpa using this.mono_left nhdsWithin_le_nhds
-  have hRealization : ∀ᶠ t : ℝ in nhdsWithin 0 (Set.Ioi 0), ‖q₁.eval (t : ℂ)‖ ≤ |C| * t := by
+  have hEventually73 : ∀ᶠ t : ℝ in nhdsWithin 0 (Set.Ioi 0), ‖q₁.eval (t : ℂ)‖ ≤ |C| * t := by
     have hmem : Set.Ioo (0 : ℝ) (min r 1) ∈ nhdsWithin 0 (Set.Ioi 0) :=
       Ioo_mem_nhdsGT (lt_min hr one_pos)
     filter_upwards [hmem] with t ht
     have hPos12 : 0 < t := ht.1
-    have hStepError : t ≤ r := ht.2.le.trans (min_le_left _ _)
+    have hTLe30 : t ≤ r := ht.2.le.trans (min_le_left _ _)
     have htLower : t ≤ 1 := ht.2.le.trans (min_le_right _ _)
     have hnorm : ‖(t : ℂ)‖ = t := by simp [abs_of_pos hPos12]
-    have hb := h t (by rw [hnorm]; exact hStepError)
+    have hb := h t (by rw [hnorm]; exact hTLe30)
     rw [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X, norm_mul, norm_pow, hnorm]
       at hb
     have hμ : t ^ μ ≤ t ^ n * t := by
@@ -64,7 +64,7 @@ private lemma coeff_eq_zero_of_power_bound (q : Polynomial ℂ) (C r : ℝ) (μ 
       (mul_le_mul_of_nonneg_right (le_abs_self C) (pow_nonneg hPos12.le μ)).trans
         (mul_le_mul_of_nonneg_left hμ (abs_nonneg C))
     nlinarith [norm_nonneg (q₁.eval (t : ℂ))]
-  have hle : ‖q₁.eval 0‖ ≤ 0 := le_of_tendsto_of_tendsto hlim hTendsto hRealization
+  have hle : ‖q₁.eval 0‖ ≤ 0 := le_of_tendsto_of_tendsto hlim hTendsto hEventually73
   exact norm_le_zero_iff.1 hle
 
 private lemma mv_coeff_eq_zero_of_power_bound (G : MvPolynomial (Fin 2) ℂ) (C r : ℝ) (μ : ℕ)
@@ -100,10 +100,10 @@ private lemma mv_coeff_eq_zero_of_power_bound (G : MvPolynomial (Fin 2) ℂ) (C 
     have htx : ‖t • x‖ ≤ ‖t‖ * (‖x‖ + 1) := by
       rw [norm_smul]
       exact mul_le_mul_of_nonneg_left (by linarith) (norm_nonneg t)
-    have hStepError : ‖t • x‖ ≤ r := by
+    have hTLe30 : ‖t • x‖ ≤ r := by
       refine htx.trans ?_
       rwa [le_div_iff₀ hx1] at ht
-    refine (h _ hStepError).trans ?_
+    refine (h _ hTLe30).trans ?_
     have hPowBound8 : ‖t • x‖ ^ μ ≤ (‖t‖ * (‖x‖ + 1)) ^ μ :=
       pow_le_pow_left₀ (norm_nonneg _) htx μ
     calc C * ‖t • x‖ ^ μ ≤ |C| * ‖t • x‖ ^ μ :=
@@ -148,10 +148,10 @@ private lemma exists_local_j_lift_with_dist_bound (hO : jRamificationOrder) (τ 
       rw [hPhiEq14] at this
       exact this
     exact ht.eventually (lt_mem_nhds (by linarith [τ.im_pos]))
-  have hRealization : ∀ᶠ y in nhds (modularJ τ), ∃ z : ℍ, modularJ z = y ∧
+  have hEventually73 : ∀ᶠ y in nhds (modularJ τ), ∃ z : ℍ, modularJ z = y ∧
       dist z τ ≤ 2 * |c| / τ.im * ‖y - modularJ τ‖ := by
     rw [← hFApply]
-    filter_upwards [hright, hc, hMapAux4] with y hy hCoeff3 hFiniteDim2
+    filter_upwards [hright, hc, hMapAux4] with y hy hNormBound56 hFiniteDim2
     have hpos : 0 < (φ y).im := lt_trans (by linarith [τ.im_pos]) hFiniteDim2
     refine ⟨ofComplex (φ y), ?_, ?_⟩
     · exact hy
@@ -167,25 +167,25 @@ private lemma exists_local_j_lift_with_dist_bound (hO : jRamificationOrder) (τ 
         nlinarith
       have hd : dist (φ y) (τ : ℂ) ≤ |c| * ‖y - F τ‖ := by
         rw [dist_eq_norm]
-        rw [hPhiEq14] at hCoeff3
-        exact hCoeff3.trans (mul_le_mul_of_nonneg_right (le_abs_self c) (norm_nonneg _))
+        rw [hPhiEq14] at hNormBound56
+        exact hNormBound56.trans (mul_le_mul_of_nonneg_right (le_abs_self c) (norm_nonneg _))
       calc dist (φ y) (τ : ℂ) / √((φ y).im * τ.im) ≤ dist (φ y) (τ : ℂ) / (τ.im / 2) :=
             div_le_div_of_nonneg_left dist_nonneg (by positivity) hsq
         _ ≤ |c| * ‖y - F τ‖ / (τ.im / 2) := by gcongr
         _ = 2 * |c| / τ.im * ‖y - F τ‖ := by field_simp
-  obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff.1 hRealization
+  obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff.1 hEventually73
   refine ⟨r, 2 * |c| / τ.im, hr, by have := τ.im_pos; positivity, fun w hw => ?_⟩
-  obtain ⟨z, hz, hZAux2⟩ := hball (y := modularJ τ + w) (by rwa [dist_eq_norm, add_sub_cancel_left])
-  exact ⟨z, hz, by rwa [add_sub_cancel_left] at hZAux2⟩
+  obtain ⟨z, hz, hDist26⟩ := hball (y := modularJ τ + w) (by rwa [dist_eq_norm, add_sub_cancel_left])
+  exact ⟨z, hz, by rwa [add_sub_cancel_left] at hDist26⟩
 
 theorem translated_coeff_zero_of_j_growth (hT : KroneckerFrickeInputs) (P : MvPolynomial (Fin 2) ℂ) (τ₀ : Fin 2 → ℍ)
-    (hTauHalf : ∀ i, modularJ (τ₀ i) ≠ 0 ∧ modularJ (τ₀ i) ≠ 1728) (μ : ℕ)
+    (hJGeneric : ∀ i, modularJ (τ₀ i) ≠ 0 ∧ modularJ (τ₀ i) ≠ 1728) (μ : ℕ)
     (hP : ∃ C δ : ℝ, 0 < δ ∧ ∀ (z₁ z₂ : ℍ) (ε : ℝ), ε < δ → dist z₁ (τ₀ 0) ≤ ε →
       dist z₂ (τ₀ 1) ≤ ε → ‖MvPolynomial.eval ![modularJ z₁, modularJ z₂] P‖ ≤ C * ε ^ μ)
     (s : Fin 2 →₀ ℕ) (hs : s 0 + s 1 < μ) :
     (MvPolynomial.aeval (fun i => MvPolynomial.X i + MvPolynomial.C (modularJ (τ₀ i))) P).coeff s = 0 := by
   obtain ⟨C, δ, hδ, hPb⟩ := hP
-  choose r K hr hK hpre using fun i => exists_local_j_lift_with_dist_bound hT.exists_sum_bound (τ₀ i) (hTauHalf i).1 (hTauHalf i).2
+  choose r K hr hK hpre using fun i => exists_local_j_lift_with_dist_bound hT.localInverse2 (τ₀ i) (hJGeneric i).1 (hJGeneric i).2
   set G := MvPolynomial.aeval (fun i => MvPolynomial.X i + MvPolynomial.C (modularJ (τ₀ i))) P with hGEq2
   have hG : ∀ x : Fin 2 → ℂ,
       MvPolynomial.eval x G = MvPolynomial.eval (fun i => modularJ (τ₀ i) + x i) P := by
@@ -217,9 +217,9 @@ theorem translated_coeff_zero_of_j_growth (hT : KroneckerFrickeInputs) (P : MvPo
       have : 0 < min (r 0) (r 1) := lt_min (hr 0) (hr 1)
       calc ‖x i‖ ≤ ‖x‖ := norm_le_pi_norm x i
         _ < r i := by linarith
-    choose z hz hZAux2 using fun i => hpre i (x i) (hxi i)
+    choose z hz hDist26 using fun i => hpre i (x i) (hxi i)
     have hdist : ∀ i, dist (z i) (τ₀ i) ≤ K' * ‖x‖ := fun i =>
-      (hZAux2 i).trans (mul_le_mul (hKBound17 i) (norm_le_pi_norm x i) (norm_nonneg _) hKPrimeNonneg)
+      (hDist26 i).trans (mul_le_mul (hKBound17 i) (norm_le_pi_norm x i) (norm_nonneg _) hKPrimeNonneg)
     have hε : K' * ‖x‖ < δ := by
       have h1 : ρ ≤ δ / (2 * (K' + 1)) := min_le_right _ _
       have h2 : K' * ‖x‖ ≤ (K' + 1) * ρ :=

@@ -18,15 +18,15 @@ private theorem card_singular_unit_pairs_eq_units {R : Type*} [CommRing R] [Fint
       Fintype.card Rˣ := by
   classical
   obtain ⟨u, hu⟩ := h2
-  obtain ⟨v, hWitness⟩ := h3
+  obtain ⟨v, hvEq⟩ := h3
   have hu' : (2 : R) * ↑u⁻¹ = 1 := by rw [← hu]; simp
-  have hv' : (3 : R) * ↑v⁻¹ = 1 := by rw [← hWitness]; simp
+  have hv' : (3 : R) * ↑v⁻¹ = 1 := by rw [← hvEq]; simp
   symm
   rw [← Finset.card_univ]
   refine Finset.card_bij (fun t _ => (-3 * (t : R) ^ 2, 2 * (t : R) ^ 3)) ?_ ?_ ?_
   · intro t _
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    refine ⟨⟨-v * t ^ 2, by simp [hWitness]⟩, by ring⟩
+    refine ⟨⟨-v * t ^ 2, by simp [hvEq]⟩, by ring⟩
   · intro s _ t _ h
     obtain ⟨h₁, h₂⟩ := Prod.mk.inj h
     have e₁ : (s : R) ^ 2 = (t : R) ^ 2 := by

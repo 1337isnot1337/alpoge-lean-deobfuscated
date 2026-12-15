@@ -74,19 +74,19 @@ theorem log_norm_zero_le_circleAverage {f : ℂ → ℂ} (hf : MeromorphicOn f (
   refine le_add_of_nonneg_left (finsum_nonneg fun u => ?_)
   by_cases hu : u ∈ closedBall (0 : ℂ) |(1 : ℝ)|
   · have hu1 : u ∈ closedBall (0 : ℂ) 1 := by simpa using hu
-    have hValEq : 0 ≤ meromorphicOrderAt f u := by
+    have hOrderNonneg : 0 ≤ meromorphicOrderAt f u := by
       by_contra hneg
       have ht := tendsto_cobounded_of_meromorphicOrderAt_neg (not_le.1 hneg)
       rw [← tendsto_norm_atTop_iff_cobounded] at ht
-      obtain ⟨z, hLt, hz2⟩ := ((frequently_mem_closed_unit_ball_punctured    hu1).and_eventually
+      obtain ⟨z, hz1, hz2⟩ := ((frequently_mem_closed_unit_ball_punctured    hu1).and_eventually
         (ht.eventually_gt_atTop K)).exists
-      exact (hK z hLt).not_gt hz2
-    have hDivEq2 : (0 : ℝ) ≤ MeromorphicOn.divisor f (closedBall 0 |(1 : ℝ)|) u := by
+      exact (hK z hz1).not_gt hz2
+    have hDivisorNonneg : (0 : ℝ) ≤ MeromorphicOn.divisor f (closedBall 0 |(1 : ℝ)|) u := by
       rw [MeromorphicOn.divisor_apply hf' hu]
-      exact_mod_cast WithTop.untop₀_nonneg.2 hValEq
+      exact_mod_cast WithTop.untop₀_nonneg.2 hOrderNonneg
     rcases eq_or_ne u 0 with rfl | h0
     · simp
-    · refine mul_nonneg hDivEq2 (Real.log_nonneg ?_)
+    · refine mul_nonneg hDivisorNonneg (Real.log_nonneg ?_)
       exact one_le_inv_iff₀.2 ⟨norm_pos_iff.2 h0, by simpa using hu1⟩
   · simp [Function.locallyFinsuppWithin.apply_eq_zero_of_notMem _ hu]
 

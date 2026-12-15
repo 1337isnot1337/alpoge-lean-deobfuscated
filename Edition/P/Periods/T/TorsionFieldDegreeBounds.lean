@@ -130,7 +130,7 @@ theorem ArithmeticThetaSystem.exists_galois_field_sections (X : ArithmeticThetaS
     obtain ⟨c, -, hc⟩ := exists_scalar_conjugation (N ^ 2) (ha ⟨τ, trivial⟩)
     refine ⟨c * e, fun b => ?_⟩
     exact (hc _ _ (Submodule.smul_mem _ e (x b).2) (he _ (dual b))).trans (mul_assoc _ _ _).symm
-  obtain ⟨κ, kappa, hκ⟩ : ∃ κ : ℂ, κ ≠ 0 ∧ ∀ b, ∀ τ ∈ H, τ ((x b).1 (withTensor a) / κ) = (x b).1 (withTensor a) / κ := by
+  obtain ⟨κ, hKappaNe, hκ⟩ : ∃ κ : ℂ, κ ≠ 0 ∧ ∀ b, ∀ τ ∈ H, τ ((x b).1 (withTensor a) / κ) = (x b).1 (withTensor a) / κ := by
     by_cases z : ∀ b, (x b).1 (withTensor a) = 0
     · exact ⟨1, one_ne_zero, fun b τ _ => by rw [z, zero_div, map_zero]⟩
     obtain ⟨b₀, h₀⟩ := not_forall.1 z
@@ -140,8 +140,8 @@ theorem ArithmeticThetaSystem.exists_galois_field_sections (X : ArithmeticThetaS
   choose p hp using fun b => mem _ (hκ b)
   refine ⟨p, fun s => ?_⟩
   obtain ⟨c, c₀, hc⟩ := exists_scalar_conjugation (N ^ 2) (ha (σ s))
-  refine ⟨(σ s).1 κ / c, div_ne_zero ((map_ne_zero _).2 kappa) c₀, funext fun b => ?_⟩
-  have k₀ := (map_ne_zero (σ s).1).2 kappa
+  refine ⟨(σ s).1 κ / c, div_ne_zero ((map_ne_zero _).2 hKappaNe) c₀, funext fun b => ?_⟩
+  have k₀ := (map_ne_zero (σ s).1).2 hKappaNe
   simp only [Pi.smul_apply, Function.comp, smul_eq_mul]
   rw [← hσ, hp, map_div₀, hc _ _ (ρ (σ s) (x b)).2 (hρ _ _)]
   field_simp

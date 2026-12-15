@@ -244,10 +244,10 @@ end RenamingOrbitPointCompatibility
 
 open RenamingOrbitPointCompatibility OrbitPointsOfWordEstimates in
 theorem renaming_orbit_point_compat : RenamingOrbitPointCompatibility := by
-  intro lim cmFieldPropertiesProof frobenius_word_estimate hz hWordAux p _ _ W _ D S U lam m hU hI ok ι Ω κ X φ hφ link O h g s i w hs hiBound3
+  intro lim hFieldProperties hWordEstimate hz hWordAux p _ _ W _ D S U lam m hU hI ok ι Ω κ X φ hφ link O h g s i w hs hTransferKer
       hw0 hwi hg0 hH
     hMapEq hMap hfix
-  obtain ⟨u, hu, huw⟩ := cmFieldPropertiesProof p m w
+  obtain ⟨u, hu, huw⟩ := hFieldProperties p m w
   have hUProps : ∀ l ∈ u, l.1 0 = 0 ∧ l.1 i = 0 ∧ g.1 l.1 0 = 0 ∧ g.1 l.1 i = 0 ∧
       rename2 h (coordForm ι l.1) = coordForm ι (g.1 l.1) := fun l hl => by
     obtain ⟨k, hk, c, hc⟩ := hu l hl
@@ -262,8 +262,8 @@ theorem renaming_orbit_point_compat : RenamingOrbitPointCompatibility := by
   have step : ∀ E, h • mapFilt hφ (X.a s • X.scale2 E (inverseFrobeniusWord E u)) =
       mapFilt hφ (X.a s • X.scale2 E (inverseFrobeniusWord E u')) :=
     fun E => by
-      have e := frobenius_word_estimate hz hWordAux p W D S U lam m hU hI ok ι Ω κ X φ hφ link h g s i E
-          (inverseFrobeniusWord E u) hs hiBound3
+      have e := hWordEstimate hz hWordAux p W D S U lam m hU hI ok ι Ω κ X φ hφ link h g s i E
+          (inverseFrobeniusWord E u) hs hTransferKer
         (fun l hl => by
           obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hl
           exact hUProps y hy) hMap hfix
@@ -377,7 +377,7 @@ theorem shifted_line_cancellation : ShiftedLineCancellation := by
   have line : ∀ j ≤ m + 1, S.extendedRep (indicatorWeight U) lam ι (linearCombo (basisVector i : LevelVector p m) j) =
       S.G (indicatorWeight U) (m + 1) j (coordForm ι (basisVector i : LevelVector p m)) :=
     fun j hj => (S.extendedRep_of_fg (linePoint_fg _ _)).trans (S.finiteBlockFiltration_linePoint ok.pf basisVector_is_basis_image hj)
-  have hPerm : ∀ j ≤ m + 1, PrimeCoordinates.SupportedOn {pairIndex p m ι i}
+  have hStageLevels : ∀ j ≤ m + 1, PrimeCoordinates.SupportedOn {pairIndex p m ι i}
       (S.G (indicatorWeight U) (m + 1) j (coordForm ι (basisVector i : LevelVector p m))) := by
     intro j hj
     have := ((S.up_symmetric ok.pf hj).eqv.perm_apply_eq_of_fixes_torsion (nondegenerate_basis (ι := ι) (l := i))).on copySupport_singleton_is_basis_form.ge
@@ -388,17 +388,17 @@ theorem shifted_line_cancellation : ShiftedLineCancellation := by
   rw [top, line k hk] at h
   let n₁ : GradingRep W.M := ⟨_, o₁, opposite⟩
   let n₂ : GradingRep W.M := ⟨_, o₂, oppositeAtK⟩
-  obtain ⟨x₁, y₁⟩ := hXYCond n₁ (hPerm _ le_rfl) hOrthOn
-  obtain ⟨x₂, y₂⟩ := hXYCond n₂ (hPerm _ hk) hOrthOnAtK
+  obtain ⟨x₁, y₁⟩ := hXYCond n₁ (hStageLevels _ le_rfl) hOrthOn
+  obtain ⟨x₂, y₂⟩ := hXYCond n₂ (hStageLevels _ hk) hOrthOnAtK
   have base : ControlledApprox (x ⊞₂ S.G (indicatorWeight U) (m + 1) k (coordForm ι (basisVector i : LevelVector p m)) ⊞₂ S.G (indicatorWeight U) (m + 1) (m + 1)
       (coordForm ι (basisVector i)))
       (y ⊞₂ S.G (indicatorWeight U) (m + 1) k (coordForm ι (basisVector i : LevelVector p m)) ⊞₂ S.G (indicatorWeight U) (m + 1) (m + 1)
           (coordForm ι (basisVector i))) 0 := by
     rw [h]
     exact ControlledApprox.refl2 _ le_rfl
-  have graded_piece_le_lift := ControlledApprox.field_point_ext_of_base_change opposite (opposite.compatible_box x₁ (hSupported k hk))
+  have hTorsionApplied := ControlledApprox.field_point_ext_of_base_change opposite (opposite.compatible_box x₁ (hSupported k hk))
       (opposite.compatible_box y₁ (hSupported k hk)) base
-  exact ShiftedLineCancellation.eq_of_eventual_prime_pow_approx (graded_piece_le_lift.field_point_ext_of_base_change oppositeAtK x₂ y₂)
+  exact ShiftedLineCancellation.eq_of_eventual_prime_pow_approx (hTorsionApplied.field_point_ext_of_base_change oppositeAtK x₂ y₂)
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
 

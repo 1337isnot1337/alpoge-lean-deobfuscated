@@ -39,9 +39,9 @@ end InfinitesimalFormClosedness
 
 open MvPolynomial TrivSqZeroExt InfinitesimalFormExistence InfinitesimalFormClosedness in
 theorem bracket_relation_holds : InfinitesimalFormClosedness := by
-  intro k _ r ι ρ T o e c h0 ht hc L _ _ b x hb hxb hRhoEvalZero a D D'
-  obtain ⟨P, hP⟩ := T.exists_point_of_chart_solution hb hxb hRhoEvalZero
-  have hDist8 : ∀ D : Derivation k L L, T.FieldInequalityAt (T.map (derivationDualHom D) P - T.map (inlAlgHom k L L) P) o
+  intro k _ r ι ρ T o e c h0 ht hc L _ _ b x hb hxb hXb a D D'
+  obtain ⟨P, hP⟩ := T.exists_point_of_chart_solution hb hxb hXb
+  have hDiffBound : ∀ D : Derivation k L L, T.FieldInequalityAt (T.map (derivationDualHom D) P - T.map (inlAlgHom k L L) P) o
       fun a => inl (algebraMap k L (e a)) + inr (∑ l, aeval x (c a b l) * D (x l)) := fun D =>
     hc L b x (fun l => D (x l)) _ _ (T.mapsTo3 _ hP) (T.mapsTo3 _ hP)
   have hQ' : T.FieldInequalityAt (T.map (inlAlgHom k (DualNumber L) (DualNumber L)) (T.map (derivationDualHom D') P)) b
@@ -57,43 +57,43 @@ theorem bracket_relation_holds : InfinitesimalFormClosedness := by
   have hX1 : T.FieldInequalityAt (T.map (swap L) (T.map (dualDoubleOuter D) (T.map (derivationDualHom D') P - T.map (inlAlgHom k L L) P))) o
       fun a => inl (algebraMap k (DualNumber L) (e a)) +
         inr (inl (∑ l, aeval x (c a b l) * D' (x l)) + inr (D (∑ l, aeval x (c a b l) * D' (x l)))) :=
-    chart_coords_congr T (T.mapsTo3 _ (T.mapsTo3 _ (hDist8 D')))
+    chart_coords_congr T (T.mapsTo3 _ (T.mapsTo3 _ (hDiffBound D')))
       (by funext a; ext <;> simp [swap_apply2, dualDoubleOuter, dual_number_hom_apply, algebraMap_eq_inl'])
   have hX2 : T.FieldInequalityAt (T.map (swap L) (T.map (inlAlgHom k (DualNumber L) (DualNumber L))
       (T.map (derivationDualHom D') P - T.map (inlAlgHom k L L) P))) o
       fun a => inl (algebraMap k (DualNumber L) (e a)) + inr (inl (∑ l, aeval x (c a b l) * D' (x l))) :=
-    chart_coords_congr T (T.mapsTo3 _ (T.mapsTo3 _ (hDist8 D'))) (by funext a; ext <;> simp [swap_apply2, algebraMap_eq_inl'])
-  have hFirstSum := chart_coords_congr T (T.mapsTo3 (swap L) (identity_chart_sub_of_additive T h0 ht hX1 hX2))
+    chart_coords_congr T (T.mapsTo3 _ (T.mapsTo3 _ (hDiffBound D'))) (by funext a; ext <;> simp [swap_apply2, algebraMap_eq_inl'])
+  have hSwapBound := chart_coords_congr T (T.mapsTo3 (swap L) (identity_chart_sub_of_additive T h0 ht hX1 hX2))
     (show _ = fun a => inl (algebraMap k (DualNumber L) (e a)) +
       inr (inr (D (∑ l, aeval x (c a b l) * D' (x l)))) by
         funext a; ext <;> simp [swap_apply2, algebraMap_eq_inl'])
   rw [map_sub, map_map_of_comp_eq T (swap L) (swap L) (AlgHom.id k _) (fun s => by ext <;> simp [swap_apply2]),
     map_map_of_comp_eq T (swap L) (swap L) (AlgHom.id k _) (fun s => by ext <;> simp [swap_apply2]), T.map_id,
-    T.map_id] at hFirstSum
-  have hCubeMono : T.FieldInequalityAt (T.map (dualDoubleInner D') (T.map (derivationDualHom D) P - T.map (inlAlgHom k L L) P)) o
+    T.map_id] at hSwapBound
+  have hDerivBound : T.FieldInequalityAt (T.map (dualDoubleInner D') (T.map (derivationDualHom D) P - T.map (inlAlgHom k L L) P)) o
       fun a => inl (algebraMap k (DualNumber L) (e a)) +
         inr (inl (∑ l, aeval x (c a b l) * D (x l)) + inr (D' (∑ l, aeval x (c a b l) * D (x l)))) :=
-    chart_coords_congr T (T.mapsTo3 _ (hDist8 D))
+    chart_coords_congr T (T.mapsTo3 _ (hDiffBound D))
       (by funext a; ext <;> simp [dualDoubleInner, dual_number_hom_apply, derivation_dual_hom_apply, algebraMap_eq_inl'])
-  have hXFourth : T.FieldInequalityAt (T.map (outerDualNumberHom L) (T.map (derivationDualHom D) P - T.map (inlAlgHom k L L) P)) o
+  have hInrBound : T.FieldInequalityAt (T.map (outerDualNumberHom L) (T.map (derivationDualHom D) P - T.map (inlAlgHom k L L) P)) o
       fun a => inl (algebraMap k (DualNumber L) (e a)) + inr (inl (∑ l, aeval x (c a b l) * D (x l))) :=
-    chart_coords_congr T (T.mapsTo3 _ (hDist8 D)) (by funext a; ext <;> simp [outer_dual_inclusion_apply, algebraMap_eq_inl'])
-  have hV := identity_chart_sub_of_additive T h0 ht hFirstSum (identity_chart_sub_of_additive T h0 ht hCubeMono hXFourth)
+    chart_coords_congr T (T.mapsTo3 _ (hDiffBound D)) (by funext a; ext <;> simp [outer_dual_inclusion_apply, algebraMap_eq_inl'])
+  have hV := identity_chart_sub_of_additive T h0 ht hSwapBound (identity_chart_sub_of_additive T h0 ht hDerivBound hInrBound)
   have e1 : T.map (dualDoubleOuter D) (T.map (inlAlgHom k L L) P) = T.map (outerDualNumberHom L) (T.map (derivationDualHom D) P) := by
     rw [T.map_map, T.map_map, outer_comp_inl]
   have e2 : T.map (dualDoubleInner D') (T.map (inlAlgHom k L L) P) =
       T.map (inlAlgHom k (DualNumber L) (DualNumber L)) (T.map (derivationDualHom D') P) := by
     rw [T.map_map, T.map_map, inner_comp_inl]
-  have e3 : T.map (inlAlgHom k (DualNumber L) (DualNumber L)) (T.map (inlAlgHom k L L) P) =
+  have hInlComp : T.map (inlAlgHom k (DualNumber L) (DualNumber L)) (T.map (inlAlgHom k L L) P) =
       T.map (outerDualNumberHom L) (T.map (inlAlgHom k L L) P) := by
     rw [T.map_map, T.map_map, inl_comp_inl_eq]
-  have hPeriod : T.map (dualDoubleOuter D) (T.map (derivationDualHom D') P - T.map (inlAlgHom k L L) P) -
+  have hCommutator : T.map (dualDoubleOuter D) (T.map (derivationDualHom D') P - T.map (inlAlgHom k L L) P) -
       T.map (inlAlgHom k (DualNumber L) (DualNumber L)) (T.map (derivationDualHom D') P - T.map (inlAlgHom k L L) P) -
       (T.map (dualDoubleInner D') (T.map (derivationDualHom D) P - T.map (inlAlgHom k L L) P) -
         T.map (outerDualNumberHom L) (T.map (derivationDualHom D) P - T.map (inlAlgHom k L L) P)) =
       T.map (dualDoubleOuter D) (T.map (derivationDualHom D') P) - T.map (dualDoubleInner D') (T.map (derivationDualHom D) P) := by
-    simp only [map_sub, e1, e2, e3]; abel
-  rw [hPeriod] at hV
+    simp only [map_sub, e1, e2, hInlComp]; abel
+  rw [hCommutator] at hV
   have key := congrArg (fun u => u.snd.snd) (congrFun (chart_coords_unique T hV h12) a)
   simp only [aeval_map_coords2] at key
   simp [derivation_dual_hom_apply, TrivSqZeroExt.snd_sum, Derivation.commutator_apply, mul_sub, Finset.sum_sub_distrib,

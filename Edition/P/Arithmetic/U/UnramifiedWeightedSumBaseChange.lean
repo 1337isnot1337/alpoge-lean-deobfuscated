@@ -12,7 +12,7 @@ public import Mathlib.RingTheory.DedekindDomain.FiniteAdeleRing
 
 noncomputable section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open StatementData ArithmeticResults IsDedekindDomain NumberField Real Module
 open scoped Classical
@@ -96,14 +96,14 @@ private lemma sum_inertiaDeg_eq_finrank2 (v : HeightOneSpectrum (𝓞 F))
   have : Fintype (v.asIdeal.primesOver (𝓞 L)) := (finite_primesOver2 v).fintype
   have hsum := Ideal.sum_ramification_inertia_eq_finrank v.asIdeal (𝓞 L)
   rw [← IsFractionRing.finrank_eq (𝓞 F) F (𝓞 L) L] at hsum
-  have hPointwise : ∀ w ∈ {w : HeightOneSpectrum (𝓞 L) | w.asIdeal.under (𝓞 F) = v.asIdeal},
+  have hPrimesOver : ∀ w ∈ {w : HeightOneSpectrum (𝓞 L) | w.asIdeal.under (𝓞 F) = v.asIdeal},
       (w.asIdeal.inertiaDeg (𝓞 F) : ℝ) =
         ((w.asIdeal.ramificationIdx (𝓞 F) * w.asIdeal.inertiaDeg (𝓞 F) : ℕ) : ℝ) := by
     intro w hw
     rw [he w hw, one_mul]
   rw [finsum_mem_eq_of_bijOn
       (g := fun P : Ideal (𝓞 L) => ((P.ramificationIdx (𝓞 F) * P.inertiaDeg (𝓞 F) : ℕ) : ℝ))
-      _ (bijOn_asIdeal_primesOver v) hPointwise, ← finsum_subtype_eq_finsum_cond, finsum_eq_sum_of_fintype, ← Nat.cast_sum,
+      _ (bijOn_asIdeal_primesOver v) hPrimesOver, ← finsum_subtype_eq_finsum_cond, finsum_eq_sum_of_fintype, ← Nat.cast_sum,
     hsum]
 
 private lemma weighted_fiber_sum_eq_finrank_mul (m k : ℕ) (x : F)
@@ -116,7 +116,7 @@ private lemma weighted_fiber_sum_eq_finrank_mul (m k : ℕ) (x : F)
   have hm := valuation_eq_one_of_weight_ne_zero hg
   have he : ∀ w : HeightOneSpectrum (𝓞 L), w.asIdeal.under (𝓞 F) = v.asIdeal →
       w.asIdeal.ramificationIdx (𝓞 F) = 1 := fun w hw => hunr v w hw hm
-  have hPointwise : ∀ w ∈ {w : HeightOneSpectrum (𝓞 L) | w.asIdeal.under (𝓞 F) = v.asIdeal},
+  have hPrimesOver : ∀ w ∈ {w : HeightOneSpectrum (𝓞 L) | w.asIdeal.under (𝓞 F) = v.asIdeal},
       (localOrderWeight m k (algebraMap F L x) w : ℝ) * log (Ideal.absNorm w.asIdeal) =
         ((localOrderWeight m k x v : ℝ) * log (Ideal.absNorm v.asIdeal)) * (w.asIdeal.inertiaDeg (𝓞 F) : ℝ) := by
     intro w hw
@@ -125,7 +125,7 @@ private lemma weighted_fiber_sum_eq_finrank_mul (m k : ℕ) (x : F)
     rw [local_weight_eq_of_unramified v w hvw (he w hvw), ← Ideal.absNorm_pow_inertiaDeg v.asIdeal w.asIdeal,
       Nat.cast_pow, Real.log_pow]
     ring
-  rw [finsum_mem_congr rfl hPointwise, ← mul_finsum_mem, sum_inertiaDeg_eq_finrank2 v he]
+  rw [finsum_mem_congr rfl hPrimesOver, ← mul_finsum_mem, sum_inertiaDeg_eq_finrank2 v he]
   ring
 
 end Extension
@@ -142,14 +142,13 @@ theorem weighted_sum_base_change_bound : WeightedSumBaseChangeBound := by
     mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg _)
   have hdisj : (Function.support normalizedPairLimit).PairwiseDisjoint
       fun v => {w : HeightOneSpectrum (𝓞 L) | w.asIdeal.under (𝓞 F) = v.asIdeal} := by
-    intro v₁ _ v₂ _ hNonzero
-    refine Set.disjoint_left.mpr fun w h₁ h₂ => hNonzero (HeightOneSpectrum.ext ?_)
+    intro v₁ _ v₂ _ hNe
+    refine Set.disjoint_left.mpr fun w h₁ h₂ => hNe (HeightOneSpectrum.ext ?_)
     have e₁ : w.asIdeal.under (𝓞 F) = v₁.asIdeal := h₁
     have e₂ : w.asIdeal.under (𝓞 F) = v₂.asIdeal := h₂
     exact e₁.symm.trans e₂
   have key : (finrank F L : ℝ) * ∑ᶠ v, normalizedPairLimit v ≤ ∑ᶠ w, transferCost2 w := by
-    calc (finrank F L : ℝ) * ∑ᶠ v, normalizedPairLimit v = ∑ᶠ v ∈ Function.support normalizedPairLimit,
-        (finrank F L : ℝ) * normalizedPairLimit v := by
+    calc (finrank F L : ℝ) * ∑ᶠ v, normalizedPairLimit v = ∑ᶠ v ∈ Function.support normalizedPairLimit, (finrank F L : ℝ) * normalizedPairLimit v := by
           rw [← finsum_mem_support, mul_finsum_mem]
       _ = ∑ᶠ v ∈ Function.support normalizedPairLimit, ∑ᶠ w ∈ {w : HeightOneSpectrum (𝓞 L) |
             w.asIdeal.under (𝓞 F) = v.asIdeal}, transferCost2 w := by
@@ -165,9 +164,9 @@ theorem weighted_sum_base_change_bound : WeightedSumBaseChangeBound := by
   have hd : (finrank ℚ L : ℝ) = finrank ℚ F * finrank F L := by
     exact_mod_cast (Module.finrank_mul_finrank ℚ F L).symm
   have hF : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hFAux3 : (0 : ℝ) < finrank F L := by exact_mod_cast Module.finrank_pos
-  rw [hd, div_le_div_iff₀ hF (mul_pos hF hFAux3)]
+  have hFinrankPos : (0 : ℝ) < finrank F L := by exact_mod_cast Module.finrank_pos
+  rw [hd, div_le_div_iff₀ hF (mul_pos hF hFinrankPos)]
   calc (∑ᶠ v, normalizedPairLimit v) * (finrank ℚ F * finrank F L) = (finrank F L * ∑ᶠ v, normalizedPairLimit v) * finrank ℚ F := by ring
     _ ≤ (∑ᶠ w, transferCost2 w) * finrank ℚ F := mul_le_mul_of_nonneg_right key hF.le
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

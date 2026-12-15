@@ -10,7 +10,7 @@ section
 
 noncomputable section
 namespace ArithmeticCore
-namespace WittAdicLifting
+namespace Henselian2
 open AuxiliaryTheory Polynomial
 
 section Witt
@@ -103,7 +103,7 @@ theorem importedComplete : IsAdicComplete (Ideal.span {(p : WittVector p k)}) (W
 
 end Witt
 
-end WittAdicLifting
+end Henselian2
 
 end ArithmeticCore
 

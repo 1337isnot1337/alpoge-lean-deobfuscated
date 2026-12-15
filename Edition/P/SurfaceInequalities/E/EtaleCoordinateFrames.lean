@@ -52,7 +52,7 @@ theorem BranchCoordinateProperties.etale_aeval (h : BranchCoordinateProperties u
       rw [← Ideal.Quotient.eq, hg, ← hX, f.commutes]; rfl
     let E : S → C := fun s => ∑ i, g (d i s) * ε i
     have hE : ∀ s, E s ∈ I := fun s => I.sum_mem fun i _ => I.mul_mem_left _ (hε i)
-    have hTwoLeE : ∀ s t, E s * E t = 0 := fun s t => ((pow_two I).symm.trans hI).le (Ideal.mul_mem_mul (hE s) (hE t))
+    have hProdZero : ∀ s t, E s * E t = 0 := fun s t => ((pow_two I).symm.trans hI).le (Ideal.mul_mem_mul (hE s) (hE t))
     let g' : S →ₐ[A] C :=
       { toFun := fun s => g s + E s
         map_one' := by simp [E]
@@ -62,7 +62,7 @@ theorem BranchCoordinateProperties.etale_aeval (h : BranchCoordinateProperties u
           have : E (s * t) = g s * E t + g t * E s := by
             simp only [E, Derivation.leibniz, smul_eq_mul, map_add, map_mul, add_mul, Finset.sum_add_distrib,
               Finset.mul_sum, mul_assoc]
-          rw [this, map_mul]; linear_combination -hTwoLeE s t
+          rw [this, map_mul]; linear_combination -hProdZero s t
         commutes' := fun a => by simp [E] }
     have e : g'.comp (aeval u) = IsScalarTower.toAlgHom A (MvPolynomial ι A) C := by
       ext i

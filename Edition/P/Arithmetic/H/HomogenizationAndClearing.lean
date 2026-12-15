@@ -30,9 +30,9 @@ theorem exists_homogenization_eval_eq {k : Type} [Field k] {M : ℕ} (P : MvPoly
 theorem aeval_eq_zero_of_is_point_of {k K : Type} [Field k] [Field K] [Algebra k K] (Y : ImportedModel k K)
     {F : Type} [Field F] [Algebra k F] {r : Fin (Y.M + 1) → F} (hr : IsPointOf2 Y r) (hr0 : r 0 = 1)
     {P : MvPolynomial (Fin (Y.M + 1)) k} (hP : aeval Y.x P = 0) : aeval r P = 0 := by
-  obtain ⟨H, hH, hProductAux5⟩ := exists_homogenization_eval_eq P le_rfl
-  rw [← hProductAux5 F r hr0]
-  exact hr.2 H _ hH (by rw [hProductAux5 K Y.x Y.x_zero]; exact hP)
+  obtain ⟨H, hH, hHSpec⟩ := exists_homogenization_eval_eq P le_rfl
+  rw [← hHSpec F r hr0]
+  exact hr.2 H _ hH (by rw [hHSpec K Y.x Y.x_zero]; exact hP)
 
 theorem exists_cleared_rational_composition {k σ ι : Type} [Field k] (A : MvPolynomial ι k) {D : ℕ}
     (hD : A.totalDegree ≤ D) (Q₀ : MvPolynomial σ k) (Q : ι → MvPolynomial σ k) :

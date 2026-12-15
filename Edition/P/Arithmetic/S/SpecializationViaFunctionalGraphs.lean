@@ -56,8 +56,8 @@ theorem exists_functional_graph_of_presentation {X b s : ℕ} {Φ : Type} {Θ : 
     (h₁ : IsUnit (aeval T R.dl)) (h₂ : (minpoly (IntegerPolynomialRing s) Θ).eval₂ (aeval T).toRingHom ϑ = 0)
     (h₃ : ∀ φ, aeval T R.dl * v φ = (R.el φ).eval₂ (aeval T).toRingHom ϑ) :
     ∃ Γ : Subring (ThetaField Θ × S), IsFunctionalGraph Γ ∧ (∀ i, (coordinateVariable2 _ i, T i) ∈ Γ) ∧ ∀ φ, (f φ, v φ) ∈ Γ := by
-  obtain ⟨-, -, ρ, hT, hWitness⟩ := R.spec S T ϑ v h₁ h₂ h₃
+  obtain ⟨-, -, ρ, hT, hSpec⟩ := R.spec S T ϑ v h₁ h₂ h₃
   obtain ⟨Γ, h, hΓ⟩ := @exists_functional_graph_of_injective _ _ _ _ R.A R.ring R.ι R.inj ρ
-  exact ⟨Γ, h, fun i => R.lift.1 i ▸ hT i ▸ hΓ _, fun φ => R.lift.2 φ ▸ hWitness φ ▸ hΓ _⟩
+  exact ⟨Γ, h, fun i => R.lift.1 i ▸ hT i ▸ hΓ _, fun φ => R.lift.2 φ ▸ hSpec φ ▸ hΓ _⟩
 
 end ArithmeticCore.UniformSelection.PolyNorms.FunctionalGraphs

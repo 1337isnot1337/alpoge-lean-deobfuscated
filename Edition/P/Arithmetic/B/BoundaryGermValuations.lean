@@ -65,8 +65,7 @@ lemma mk_inv3 (a : ℝ) (n : ℤ) : (mk a n)⁻¹ = mk (-a) (-n) := by
 lemma eval_inv {x : Γ} (hx : x ≠ 0) (s : ℝ) : E x⁻¹ s = - E x s := by
   rw [eq_mk_of_ne_zero hx, mk_inv3]; simp only [E, dim_mk, valuation_order_mk]; push_cast; ring
 
-lemma le_iff_dim_le_of_order_eq {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (h : secondaryOrder x = secondaryOrder y) : x ≤ y ↔
-    size2 x ≤ size2 y := by
+lemma le_iff_dim_le_of_order_eq {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (h : secondaryOrder x = secondaryOrder y) : x ≤ y ↔ size2 x ≤ size2 y := by
   rw [eq_mk_of_ne_zero hx, eq_mk_of_ne_zero hy, mk_le_mk_iff2, dim_mk, dim_mk, h]
   constructor
   · rintro (h | ⟨h, -⟩) <;> linarith
@@ -74,12 +73,10 @@ lemma le_iff_dim_le_of_order_eq {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (h : se
     · exact Or.inl h'
     · exact Or.inr ⟨h', le_rfl⟩
 
-lemma lt_iff_dim_lt_of_order_eq {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (h : secondaryOrder x = secondaryOrder y) : x < y ↔
-    size2 x < size2 y := by
+lemma lt_iff_dim_lt_of_order_eq {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (h : secondaryOrder x = secondaryOrder y) : x < y ↔ size2 x < size2 y := by
   rw [← not_le, ← not_le, le_iff_dim_le_of_order_eq hy hx h.symm]
 
-lemma eq_iff_dim_eq_of_order_eq {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (h : secondaryOrder x = secondaryOrder y) : x = y ↔
-    size2 x = size2 y := by
+lemma eq_iff_dim_eq_of_order_eq {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (h : secondaryOrder x = secondaryOrder y) : x = y ↔ size2 x = size2 y := by
   constructor
   · rintro rfl; rfl
   · intro h'; rw [eq_mk_of_ne_zero hx, eq_mk_of_ne_zero hy, h, h']
@@ -164,9 +161,9 @@ lemma exists_norm_between_of_lt_one (r : ℝ) (hr : r < 1) :
   rcases le_or_gt r 0 with h0 | h0
   · exact ⟨p, lt_of_le_of_lt h0 norm_prime_pos, norm_prime_lt_one⟩
   obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one (norm_prime_pos (p := p)) hr
-  have hNBound : N ≠ 0 := by
+  have hNNe : N ≠ 0 := by
     rintro rfl; simp at hN; linarith [norm_prime_lt_one (p := p)]
-  obtain ⟨σ, hσ⟩ := IsAlgClosed.exists_pow_nat_eq (p : PadicAlgCl p) (Nat.pos_of_ne_zero hNBound)
+  obtain ⟨σ, hσ⟩ := IsAlgClosed.exists_pow_nat_eq (p : PadicAlgCl p) (Nat.pos_of_ne_zero hNNe)
   have hn : ‖σ‖ ^ N = ‖(p : PadicAlgCl p)‖ := by rw [← norm_pow, hσ]
   refine ⟨σ, ?_, ?_⟩
   · by_contra h
@@ -204,8 +201,8 @@ lemma tendsto_log_norm_nhds_lt_zero : Filter.Tendsto (fun σ : PadicAlgCl p => R
 lemma exists_norm_threshold_of_eventually (P : PadicAlgCl p → Prop) (h : ∀ᶠ σ in Filtration2 p, P σ) :
     ∃ r < 1, ∀ σ, r < ‖σ‖ → ‖σ‖ < 1 → P σ := by
   obtain ⟨t, ht, hsub⟩ := Filter.mem_comap.mp h
-  obtain ⟨r, hr, hSubset4⟩ := mem_nhdsLT_iff_exists_Ioo_subset.mp ht
-  exact ⟨r, hr, fun σ h1 h2 => hsub (hSubset4 ⟨h1, h2⟩)⟩
+  obtain ⟨r, hr, hSubset⟩ := mem_nhdsLT_iff_exists_Ioo_subset.mp ht
+  exact ⟨r, hr, fun σ h1 h2 => hsub (hSubset ⟨h1, h2⟩)⟩
 
 end
 
@@ -251,7 +248,7 @@ lemma log_norm_radius_eq_eval {b : Bool} (hb : b = false → c ≠ 0) {σ : Padi
   · simp [rayRadius, rayVariableValue, E, dim_mk, valuation_order_mk]
 
 lemma valuation_z_eq_radius (H : Hypotheses2 D z c) {ρ : PadicAlgCl p} (hA : AdmissibleRadius c 0 ρ) : H.v 0 ρ z = H.v 0 ρ (ι ρ) := by
-  have h := H.coneMetricMatrix 0 ρ hA X
+  have h := H.ultrametric2 0 ρ hA X
   simp only [aeval_X, support_X, Finset.sup_singleton, coeff_X_one, map_one, map_zero,
     sub_zero] at h
   have hρ : H.v 0 ρ (ι ρ) ≠ 0 :=
@@ -262,8 +259,8 @@ lemma valuation_z_eq_radius (H : Hypotheses2 D z c) {ρ : PadicAlgCl p} (hA : Ad
 lemma valuation_aeval_eq_sup (H : Hypotheses2 D z c) {ρ : PadicAlgCl p} (hA : AdmissibleRadius c 0 ρ) (P : (PadicAlgCl p)[X]) :
     H.v 0 ρ (aeval z P) = P.support.sup fun n => H.v 0 ρ (ι (P.coeff n) * z ^ n) := by
   have hρ : ρ ≠ 0 := hA.2.1
-  have hRhoBound2 : (ι ρ) ≠ 0 := (_root_.map_ne_zero _).mpr hρ
-  have h := H.coneMetricMatrix 0 ρ hA (P.comp (C ρ * X))
+  have hIotaNe : (ι ρ) ≠ 0 := (_root_.map_ne_zero _).mpr hρ
+  have h := H.ultrametric2 0 ρ hA (P.comp (C ρ * X))
   have e1 : aeval ((z - ι 0) / ι ρ) (P.comp (C ρ * X)) = aeval z P := by
     rw [aeval_comp]; congr 1
     simp only [map_mul, aeval_C, aeval_X, map_zero, sub_zero]
@@ -302,15 +299,13 @@ lemma eventually_lt_of_profile_lt {g h : F} {γ γ' : Γ} (hg : IsEventualRayVal
     (hlt : γ < γ') : ∀ᶠ σ in Filtration2 p, rayValuation H b σ g < rayValuation H b σ h := by
   filter_upwards [hg.2.2, hh.2.2, tendsto_log_norm_nhds_lt_zero.eventually (eventually_eval_lt_of_lt hg.2.1 hh.2.1 hlt)]
     with σ h1 h2 h3
-  rw [lt_iff_dim_lt_of_order_eq (radial_value_ne_zero H hg.1) (radial_value_ne_zero H hh.1)
-      (by rw [radial_value_order_zero, radial_value_order_zero]), h1, h2]
+  rw [lt_iff_dim_lt_of_order_eq (radial_value_ne_zero H hg.1) (radial_value_ne_zero H hh.1) (by rw [radial_value_order_zero, radial_value_order_zero]), h1, h2]
   exact h3
 
 lemma eventually_eq_of_same_profile {g h : F} {γ : Γ} (hg : IsEventualRayValue H b g γ) (hh : IsEventualRayValue H b h γ) :
     ∀ᶠ σ in Filtration2 p, rayValuation H b σ g = rayValuation H b σ h := by
   filter_upwards [hg.2.2, hh.2.2] with σ h1 h2
-  rw [eq_iff_dim_eq_of_order_eq (radial_value_ne_zero H hg.1) (radial_value_ne_zero H hh.1)
-      (by rw [radial_value_order_zero, radial_value_order_zero]), h1, h2]
+  rw [eq_iff_dim_eq_of_order_eq (radial_value_ne_zero H hg.1) (radial_value_ne_zero H hh.1) (by rw [radial_value_order_zero, radial_value_order_zero]), h1, h2]
 
 lemma eventually_le_of_profile_le {g h : F} {γ γ' : Γ} (hg : IsEventualRayValue H b g γ) (hh : IsEventualRayValue H b h γ')
     (hle : γ ≤ γ') : ∀ᶠ σ in Filtration2 p, rayValuation H b σ g ≤ rayValuation H b σ h := by
@@ -368,11 +363,11 @@ lemma profile_of_eventually_eq_sup {x : F} (s : Finset ℕ) (hs : s.Nonempty) (y
     IsEventualRayValue H b x (s.sup γ) := by
   obtain ⟨m, hm, hmax⟩ := Finset.exists_max_image s γ hs
   have hsup : s.sup γ = γ m := le_antisymm (Finset.sup_le hmax) (Finset.le_sup hm)
-  have hRealization : ∀ᶠ σ in Filtration2 p, ∀ n ∈ s, rayValuation H b σ (y n) ≤ rayValuation H b σ (y m) :=
+  have hEvMax : ∀ᶠ σ in Filtration2 p, ∀ n ∈ s, rayValuation H b σ (y n) ≤ rayValuation H b σ (y m) :=
     (Filter.eventually_all_finset s).mpr fun n hn =>
       eventually_le_of_profile_le H (hy n hn) (hy m hm) (hmax n hn)
   have hxm : ∀ᶠ σ in Filtration2 p, rayValuation H b σ x = rayValuation H b σ (y m) := by
-    filter_upwards [hx, hRealization] with σ h1 h2
+    filter_upwards [hx, hEvMax] with σ h1 h2
     rw [h1]
     exact le_antisymm (Finset.sup_le h2) (Finset.le_sup (f := fun n => rayValuation H b σ (y n)) hm)
   rw [hsup]
@@ -411,15 +406,15 @@ lemma val_polynomial_profile {P : (PadicAlgCl p)[X]} (hP : P ≠ 0) : Val (p := 
 include hb in
 lemma exists_profile_with_val {g : F} (hg : g ≠ 0) : ∃ γ, IsEventualRayValue H b g γ ∧ Val (p := p) γ := by
   obtain ⟨P, Q, h1, -⟩ := H.split g hg
-  obtain ⟨hSigmaNonneg, hSigma⟩ := (eventually_admissible_and_norm_lt H hb).exists
+  obtain ⟨point14, hPointSpec14⟩ := (eventually_admissible_and_norm_lt H hb).exists
   have hPz : aeval z P ≠ 0 := by
     intro h0
-    have := h1 0 _ hSigma.1
+    have := h1 0 _ hPointSpec14.1
     rw [h0, div_zero, zero_sub, Valuation.map_neg, map_one] at this
     exact lt_irrefl _ this
   have hQz : aeval z Q ≠ 0 := by
     intro h0
-    have := h1 0 _ hSigma.1
+    have := h1 0 _ hPointSpec14.1
     rw [h0, mul_zero, zero_div, zero_sub, Valuation.map_neg, map_one] at this
     exact lt_irrefl _ this
   have hP : P ≠ 0 := by rintro rfl; simp at hPz
@@ -441,9 +436,9 @@ lemma exists_profile_with_val {g : F} (hg : g ≠ 0) : ∃ γ, IsEventualRayValu
   · rw [hg']
     exact profile_mul H (profile_mul H hu (profile_aeval H hb hP)) (profile_inv H (profile_aeval H hb hQ))
   · have hP0 := (profile_aeval H hb hP).2.1
-    have hQNonneg := (profile_aeval H hb hQ).2.1
-    exact val_mul33 (mul_ne_zero one_ne_zero hP0) (inv_ne_zero hQNonneg)
-      (val_mul33 one_ne_zero hP0 val_one2 (val_polynomial_profile hb hP)) (val_inv17 hQNonneg (val_polynomial_profile hb hQ))
+    have hHPart := (profile_aeval H hb hQ).2.1
+    exact val_mul33 (mul_ne_zero one_ne_zero hP0) (inv_ne_zero hHPart)
+      (val_mul33 one_ne_zero hP0 val_one2 (val_polynomial_profile hb hP)) (val_inv17 hHPart (val_polynomial_profile hb hQ))
 
 end
 
@@ -482,8 +477,7 @@ lemma boundary_value_le_of_eventually_le {x y : F} (h : ∀ᶠ σ in Filtration2
     exact absurd hσ (radial_value_ne_zero H hx)
   by_contra hc
   rw [not_le] at hc
-  obtain ⟨σ, h1, h2⟩ := (h.and (eventually_lt_of_profile_lt H (profile_boundary_value H hb hy)
-      (profile_boundary_value H hb hx) hc)).exists
+  obtain ⟨σ, h1, h2⟩ := (h.and (eventually_lt_of_profile_lt H (profile_boundary_value H hb hy) (profile_boundary_value H hb hx) hc)).exists
   exact absurd h1 (not_le.mpr h2)
 
 include hb in
@@ -498,8 +492,7 @@ lemma boundary_value_lt_of_eventually_lt {x y : F} (h : ∀ᶠ σ in Filtration2
   · rw [hx, germ_value_zero]; exact zero_lt_iff.mpr (profile_boundary_value H hb hy).2.1
   by_contra hc
   rw [not_lt] at hc
-  obtain ⟨σ, h1, h2⟩ := (h.and (eventually_le_of_profile_le H (profile_boundary_value H hb hy)
-      (profile_boundary_value H hb hx) hc)).exists
+  obtain ⟨σ, h1, h2⟩ := (h.and (eventually_le_of_profile_le H (profile_boundary_value H hb hy) (profile_boundary_value H hb hx) hc)).exists
   exact absurd h1 (not_lt.mpr h2)
 
 include hb in
@@ -559,7 +552,7 @@ lemma exists_constant_lowering_aeval_value {P Q : (PadicAlgCl p)[X]} (hQ : Q ≠
   have hz : W z ≠ 0 := by rw [hW, boundary_valuation_z]; exact radius_profile_ne_zero
   obtain ⟨j, hj, hmax⟩ := Finset.exists_max_image Q.support
     (fun n => W (ι (Q.coeff n)) * W z ^ n) (nonempty_support_iff.mpr hQ)
-  have hjAux3 : W (aeval z Q) = W (ι (Q.coeff j)) * W z ^ j := by
+  have hTermVal : W (aeval z Q) = W (ι (Q.coeff j)) * W z ^ j := by
     rw [hW, boundary_valuation_aeval_eq_sup H hb hQ]
     exact le_antisymm (Finset.sup_le hmax)
       (Finset.le_sup (f := fun n => W (ι (Q.coeff n)) * W z ^ n) hj)
@@ -572,39 +565,39 @@ lemma exists_constant_lowering_aeval_value {P Q : (PadicAlgCl p)[X]} (hQ : Q ≠
     rw [hW, boundary_valuation_aeval_eq_sup H hb hR]
     exact Finset.le_sup (f := fun n => W (ι (R.coeff n)) * W z ^ n)
       (Polynomial.mem_support_iff.mpr hn)
-  have hCoeffNe10 : Q.coeff j ≠ 0 := Polynomial.mem_support_iff.mp hj
+  have hCoeffNe : Q.coeff j ≠ 0 := Polynomial.mem_support_iff.mp hj
   have hpos : ∀ n : ℕ, 0 < W z ^ n := fun n => zero_lt_iff.mpr (pow_ne_zero _ hz)
-  have hDenPos : 0 < W (ι (Q.coeff j)) :=
-    zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr ((_root_.map_ne_zero _).mpr hCoeffNe10))
+  have hCoeffPos : 0 < W (ι (Q.coeff j)) :=
+    zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr ((_root_.map_ne_zero _).mpr hCoeffNe))
   set t := P.coeff j / Q.coeff j with htDef
   have ht : W (ι t) ≤ 1 := by
     have h1 := stein_error_single P j
-    rw [heq, hjAux3, mul_le_mul_iff_left₀ (hpos j)] at h1
+    rw [heq, hTermVal, mul_le_mul_iff_left₀ (hpos j)] at h1
     have e : ι (P.coeff j) = ι t * ι (Q.coeff j) := by
-      rw [← map_mul, htDef, div_mul_cancel₀ _ hCoeffNe10]
+      rw [← map_mul, htDef, div_mul_cancel₀ _ hCoeffNe]
     rw [e, map_mul] at h1
     have h2 : W (ι t) * W (ι (Q.coeff j)) ≤ 1 * W (ι (Q.coeff j)) := by rwa [one_mul]
-    exact (mul_le_mul_iff_left₀ hDenPos).mp h2
+    exact (mul_le_mul_iff_left₀ hCoeffPos).mp h2
   set R := P - C t * Q with hRDef2
-  have hFiltration : aeval z R = aeval z P - ι t * aeval z Q := by
+  have hEvalR : aeval z R = aeval z P - ι t * aeval z Q := by
     simp [hRDef2, map_sub, map_mul, aeval_C]
   refine ⟨t, ?_⟩
-  rw [← hFiltration]
-  by_cases hRBound : R = 0
-  · rw [hRBound, map_zero, map_zero]; exact zero_lt_iff.mpr hEvalPos
-  have hPointwise : ∀ n ∈ R.support, W (ι (R.coeff n)) * W z ^ n < W (aeval z Q) := by
+  rw [← hEvalR]
+  by_cases hRZero3 : R = 0
+  · rw [hRZero3, map_zero, map_zero]; exact zero_lt_iff.mpr hEvalPos
+  have hTermLt : ∀ n ∈ R.support, W (ι (R.coeff n)) * W z ^ n < W (aeval z Q) := by
     intro n hn
     have hn' : R.coeff n ≠ 0 := Polynomial.mem_support_iff.mp hn
-    have hCoeffBound : ι (R.coeff n) = ι (P.coeff n) - ι t * ι (Q.coeff n) := by
+    have hCoeffR : ι (R.coeff n) = ι (P.coeff n) - ι t * ι (Q.coeff n) := by
       rw [hRDef2, coeff_sub, coeff_C_mul, map_sub, map_mul]
     have hnj : n ≠ j := by
       rintro rfl; apply hn'
-      rw [hRDef2, coeff_sub, coeff_C_mul, htDef, div_mul_cancel₀ _ hCoeffNe10, sub_self]
+      rw [hRDef2, coeff_sub, coeff_C_mul, htDef, div_mul_cancel₀ _ hCoeffNe, sub_self]
     have hA : W (ι (P.coeff n)) * W z ^ n ≤ W (aeval z Q) := heq ▸ stein_error_single P n
     have hB : W (ι t * ι (Q.coeff n)) * W z ^ n ≤ W (aeval z Q) := by
       rw [map_mul, mul_assoc]; exact le_trans (mul_le_of_le_one_left' ht) (stein_error_single Q n)
     have hle' : W (ι (R.coeff n)) * W z ^ n ≤ W (aeval z Q) := by
-      rw [hCoeffBound]
+      rw [hCoeffR]
       rcases le_total (W (ι (P.coeff n))) (W (ι t * ι (Q.coeff n))) with h | h
       · exact le_trans ((mul_le_mul_iff_left₀ (hpos n)).mpr
           (le_trans (Valuation.map_sub _ _ _) (max_le h le_rfl))) hB
@@ -613,18 +606,17 @@ lemma exists_constant_lowering_aeval_value {P Q : (PadicAlgCl p)[X]} (hQ : Q ≠
     refine lt_of_le_of_ne hle' fun h => hnj ?_
     have hc0 : W (ι (R.coeff n)) ≠ 0 :=
       (Valuation.ne_zero_iff _).mpr ((_root_.map_ne_zero _).mpr hn')
-    have reduction_main2 := congrArg secondaryOrder h
-    rw [hjAux3, valuation_order_mul20 hc0 (pow_ne_zero _ hz), valuation_order_mul20 hDenPos.ne' (pow_ne_zero _ hz),
-      valuation_order_pow12 hz, valuation_order_pow12 hz, hW, boundary_valuation_constant H hb hn',
-          boundary_valuation_constant H hb hCoeffNe10, valuation_order_mk, valuation_order_mk,
-      boundary_valuation_z] at reduction_main2
+    have hOrdEq := congrArg secondaryOrder h
+    rw [hTermVal, valuation_order_mul20 hc0 (pow_ne_zero _ hz), valuation_order_mul20 hCoeffPos.ne' (pow_ne_zero _ hz),
+      valuation_order_pow12 hz, valuation_order_pow12 hz, hW, boundary_valuation_constant H hb hn', boundary_valuation_constant H hb hCoeffNe, valuation_order_mk, valuation_order_mk,
+      boundary_valuation_z] at hOrdEq
     have := radius_profile_order_ne_zero (b := b) (c := c)
-    simp only [zero_add] at reduction_main2
-    exact_mod_cast mul_right_cancel₀ this reduction_main2
-  obtain ⟨m, hm, e⟩ := Finset.exists_mem_eq_sup R.support (nonempty_support_iff.mpr hRBound)
+    simp only [zero_add] at hOrdEq
+    exact_mod_cast mul_right_cancel₀ this hOrdEq
+  obtain ⟨m, hm, e⟩ := Finset.exists_mem_eq_sup R.support (nonempty_support_iff.mpr hRZero3)
     (fun n => W (ι (R.coeff n)) * W z ^ n)
-  rw [hW, boundary_valuation_aeval_eq_sup H hb hRBound, ← hW, e]
-  exact hPointwise m hm
+  rw [hW, boundary_valuation_aeval_eq_sup H hb hRZero3, ← hW, e]
+  exact hTermLt m hm
 
 end
 
@@ -646,15 +638,15 @@ lemma exists_constant_sub_lt_one (g : F) (hg1 : germValuation H b hb g ≤ 1) : 
   by_cases hg : g = 0
   · exact ⟨0, by rw [hg, map_zero, sub_zero, map_zero]; exact zero_lt_one' Γ⟩
   obtain ⟨P, Q, h1, -⟩ := H.split g hg
-  obtain ⟨hSigmaNonneg, hSigma⟩ := (eventually_admissible_and_norm_lt H hb).exists
+  obtain ⟨point14, hPointSpec14⟩ := (eventually_admissible_and_norm_lt H hb).exists
   have hPz : aeval z P ≠ 0 := by
     intro h0
-    have := h1 0 _ hSigma.1
+    have := h1 0 _ hPointSpec14.1
     rw [h0, div_zero, zero_sub, Valuation.map_neg, map_one] at this
     exact lt_irrefl _ this
   have hQz : aeval z Q ≠ 0 := by
     intro h0
-    have := h1 0 _ hSigma.1
+    have := h1 0 _ hPointSpec14.1
     rw [h0, mul_zero, zero_div, zero_sub, Valuation.map_neg, map_one] at this
     exact lt_irrefl _ this
   have hQ : Q ≠ 0 := by rintro rfl; simp at hQz
@@ -693,22 +685,21 @@ theorem exists_boundary_germ_valuation : GaussianGermValuationExistence := by
   refine ⟨exists_boundary_germ_valuation.germValuation H.toHypotheses2 b hb, ⟨hb, ?_⟩, ?_, ?_, ?_⟩
   · intro g hg
     obtain ⟨r, hr, hP⟩ := exists_boundary_germ_valuation.exists_norm_threshold_of_eventually _
-      ((exists_boundary_germ_valuation.profile_boundary_value H.toHypotheses2 hb hg).2.2.and
-          (exists_boundary_germ_valuation.eventually_admissible_and_norm_lt H.toHypotheses2 hb))
-    refine ⟨r, hr, fun ρ hA hrRho => ?_⟩
-    have hCLe5 : ‖c‖ < ‖ρ‖ := by
+      ((exists_boundary_germ_valuation.profile_boundary_value H.toHypotheses2 hb hg).2.2.and (exists_boundary_germ_valuation.eventually_admissible_and_norm_lt H.toHypotheses2 hb))
+    refine ⟨r, hr, fun ρ hA hRho => ?_⟩
+    have hNormLt : ‖c‖ < ‖ρ‖ := by
       have := hA.2.2.2; rwa [norm_zero, max_eq_right (norm_nonneg ρ)] at this
-    have hRhoPos : ρ ≠ 0 := hA.2.1
+    have hRhoNe : ρ ≠ 0 := hA.2.1
     have hσ1 : ‖if b then ρ else c / ρ‖ < 1 := by
       cases b
       · simp only [Bool.false_eq_true, ite_false, norm_div]
-        exact (div_lt_one (norm_pos_iff.mpr hRhoPos)).mpr hCLe5
+        exact (div_lt_one (norm_pos_iff.mpr hRhoNe)).mpr hNormLt
       · exact hA.2.2.1
     have e : exists_boundary_germ_valuation.rayRadius b c (if b then ρ else c / ρ) = ρ := by
       cases b
       · simp [exists_boundary_germ_valuation.rayRadius, div_div_cancel₀ (hb rfl)]
       · simp [exists_boundary_germ_valuation.rayRadius]
-    have h := (hP _ hrRho hσ1).1
+    have h := (hP _ hRho hσ1).1
     simp only [exists_boundary_germ_valuation.rayValuation, e] at h
     rw [h]; rfl
   · have hap : ∀ᶠ σ in exists_boundary_germ_valuation.Filtration2 p,
@@ -716,8 +707,7 @@ theorem exists_boundary_germ_valuation : GaussianGermValuationExistence := by
       filter_upwards [exists_boundary_germ_valuation.eventually_admissible_and_norm_lt H.toHypotheses2 hb] with σ hσ
       exact H.ap 0 _ hσ.1
     refine ⟨fun g h => ?_, fun g h => ?_, ?_⟩
-    · rcases le_total (exists_boundary_germ_valuation.germValuation H.toHypotheses2 b hb g)
-        (exists_boundary_germ_valuation.germValuation H.toHypotheses2 b hb h)
+    · rcases le_total (exists_boundary_germ_valuation.germValuation H.toHypotheses2 b hb g) (exists_boundary_germ_valuation.germValuation H.toHypotheses2 b hb h)
         with hgh | hgh
       · rw [max_eq_right hgh, ← map_mul]
         refine exists_boundary_germ_valuation.boundary_le_of_eventually_le H.toHypotheses2 hb ?_
@@ -745,8 +735,7 @@ theorem exists_boundary_germ_valuation : GaussianGermValuationExistence := by
       rw [hg, map_zero]; simp [size2]
     · obtain ⟨γ, hγ, t, ht, e⟩ := exists_boundary_germ_valuation.exists_profile_with_val H.toHypotheses2 hb hg
       refine ⟨t, ?_, by simp [ht, hg]⟩
-      rw [exists_boundary_germ_valuation.boundary_valuation_apply,
-          exists_boundary_germ_valuation.boundary_value_eq_of_profile H.toHypotheses2 hb hγ, e]
+      rw [exists_boundary_germ_valuation.boundary_valuation_apply, exists_boundary_germ_valuation.boundary_value_eq_of_profile H.toHypotheses2 hb hγ, e]
   · exact fun g hg => exists_boundary_germ_valuation.exists_constant_sub_lt_one H.toHypotheses2 hb g hg
 
 end ArithmeticCore.PadicCubicGrowth

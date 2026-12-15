@@ -149,7 +149,7 @@ private lemma weight_and_derivative_comparison {a M t : ℝ} (hM : 0 ≤ M) (ht 
   set u := (a + 2 - t)⁻¹ with huDef
   have hu : 0 < u := inv_pos.mpr (by linarith)
   set L := Real.log u with hLDef3
-  have hStepAux10 := Real.smoothTransition.nonneg (u - 1 / 2)
+  have hTransNonneg2 := Real.smoothTransition.nonneg (u - 1 / 2)
   have hTransNonneg := Real.smoothTransition.nonneg L
   have hTransLeOne := Real.smoothTransition.le_one L
   have hχ' : deriv (reciprocalWeight a K) t = K * (Real.smoothTransition (u - 1 / 2) * u ^ 2) :=
@@ -157,14 +157,14 @@ private lemma weight_and_derivative_comparison {a M t : ℝ} (hM : 0 ≤ M) (ht 
   have hκ' : deriv (logBarrier a) t = 2 * (Real.smoothTransition L * u) :=
     (hasDerivAt_log_weight ht).deriv
   have hDerivNonneg : 0 ≤ deriv (reciprocalWeight a K) t := by
-    rw [hχ']; exact mul_nonneg hK (mul_nonneg hStepAux10 (sq_nonneg _))
-  have hRealization : deriv (reciprocalWeight a K) =ᶠ[𝓝 t]
+    rw [hχ']; exact mul_nonneg hK (mul_nonneg hTransNonneg2 (sq_nonneg _))
+  have hDerivEq : deriv (reciprocalWeight a K) =ᶠ[𝓝 t]
       fun s => K * (Real.smoothTransition ((a + 2 - s)⁻¹ - 1 / 2) * ((a + 2 - s)⁻¹) ^ 2) := by
     filter_upwards [Iio_mem_nhds ht] with s hs
     exact (hasDerivAt_reciprocal_weight2 hs).deriv
-  have hDerivAux3 : HasDerivAt Real.smoothTransition (deriv Real.smoothTransition (u - 1 / 2)) (u - 1 / 2) :=
+  have hHasDeriv : HasDerivAt Real.smoothTransition (deriv Real.smoothTransition (u - 1 / 2)) (u - 1 / 2) :=
     ((Real.smoothTransition.contDiff (n := 1)).differentiable (by norm_num) _).hasDerivAt
-  have hD := ((hDerivAux3.comp t ((hasDerivAt_inv_boundary_gap ht).sub_const (1 / 2))).mul
+  have hD := ((hHasDeriv.comp t ((hasDerivAt_inv_boundary_gap ht).sub_const (1 / 2))).mul
     ((hasDerivAt_inv_boundary_gap ht).pow 2)).const_mul K
   have hmono := Real.smoothTransition.monotone.deriv_nonneg (x := u - 1 / 2)
   refine ⟨?_, ?_, hDerivNonneg, ?_⟩
@@ -191,16 +191,16 @@ private lemma weight_and_derivative_comparison {a M t : ℝ} (hM : 0 ≤ M) (ht 
     by_cases hNotLe6 : L ≤ 0
     · rw [Real.smoothTransition.zero_of_nonpos hNotLe6]
       simp only [zero_mul, mul_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]
-      exact mul_nonneg hK (mul_nonneg hStepAux10 (sq_nonneg _))
+      exact mul_nonneg hK (mul_nonneg hTransNonneg2 (sq_nonneg _))
     · have hNotLe6 := not_le.mp hNotLe6
       have hu1 : 1 ≤ u := by
         by_contra h
         exact absurd (Real.log_nonpos hu.le (not_le.mp h).le) (not_le.mpr hNotLe6)
-      have hSwap : Real.smoothTransition (1 / 2) ≤ Real.smoothTransition (u - 1 / 2) :=
+      have hTransMono : Real.smoothTransition (1 / 2) ≤ Real.smoothTransition (u - 1 / 2) :=
         Real.smoothTransition.monotone (by linarith)
       have hsq : Real.smoothTransition L ^ 2 ≤ 1 := pow_le_one₀ hTransNonneg hTransLeOne
       have h1 : K * (Real.smoothTransition (1 / 2) * u ^ 2) ≤ K * (Real.smoothTransition (u - 1 / 2) * u ^ 2) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hSwap (sq_nonneg _)) hK
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hTransMono (sq_nonneg _)) hK
       have h2 : K * (Real.smoothTransition (1 / 2) * u ^ 2) = (8 * M + 4) * u ^ 2 := by
         rw [← mul_assoc, hKc]
       have h3 : Real.smoothTransition L ^ 2 * (u ^ 2 * M) ≤ u ^ 2 * M :=
@@ -211,7 +211,7 @@ private lemma weight_and_derivative_comparison {a M t : ℝ} (hM : 0 ≤ M) (ht 
       nlinarith [sq_nonneg u]
   · have hD' : HasDerivAt
         (fun s => K * (Real.smoothTransition ((a + 2 - s)⁻¹ - 1 / 2) * ((a + 2 - s)⁻¹) ^ 2)) _ t := hD
-    rw [hRealization.deriv_eq, hD'.deriv]
+    rw [hDerivEq.deriv_eq, hD'.deriv]
     refine mul_nonneg hK (add_nonneg ?_ ?_)
     · exact mul_nonneg (mul_nonneg hmono (sq_nonneg _)) (sq_nonneg _)
     · exact mul_nonneg (Real.smoothTransition.nonneg _)
@@ -251,30 +251,30 @@ private lemma exists_sublevel_cutoffs {Ω : Set (ComplexVec n)} (hOpen27 : IsOpe
   have hU : IsOpen U := hCont17.isOpen_inter_preimage hOpen27 isOpen_Iio
   have hpos : ∀ y ∈ U, 0 < a + 2 - ρ y := fun y hy => by linarith [hy.2]
   have hSmoothAt3 : ∀ y ∈ U, ContDiffAt ℝ ∞ ρ y := fun y hy => (hρ y hy.1).contDiffAt (hOpen27.mem_nhds hy.1)
-  have hlog : ∀ y ∈ U, ContDiffAt ℝ ∞ (fun z => -Real.log (a + 2 - ρ z)) y := fun y hy =>
+  have hLogSmooth : ∀ y ∈ U, ContDiffAt ℝ ∞ (fun z => -Real.log (a + 2 - ρ z)) y := fun y hy =>
     ((contDiffAt_const.sub (hSmoothAt3 y hy)).log (hpos y hy).ne').neg
   obtain ⟨f, hfeq⟩ : ∃ f : ℕ → ComplexVec n → ℝ,
       ∀ k, f k = fun z => 1 - Real.smoothTransition (-Real.log (a + 2 - ρ z) - k) := ⟨_, fun _ => rfl⟩
   have hf : ∀ k, ∀ y ∈ U, ContDiffAt ℝ ∞ (f k) y := fun k y hy => by
     rw [hfeq]
-    exact contDiffAt_const.sub (Real.smoothTransition.contDiffAt.comp y ((hlog y hy).sub contDiffAt_const))
-  obtain ⟨stripRegion, hKc⟩ : ∃ stripRegion : ℕ → Set (ComplexVec n),
-      ∀ k, stripRegion k = {y ∈ Ω | ρ y ≤ a + 2} ∩ ρ ⁻¹' Iic (a + 2 - Real.exp (-((k : ℝ) + 1))) := ⟨_, fun _ => rfl⟩
-  have hClosed12 : ∀ k, IsClosed (stripRegion k) := fun k => by
+    exact contDiffAt_const.sub (Real.smoothTransition.contDiffAt.comp y ((hLogSmooth y hy).sub contDiffAt_const))
+  obtain ⟨cutOutSpanExponent, hKc⟩ : ∃ cutOutSpanExponent : ℕ → Set (ComplexVec n),
+      ∀ k, cutOutSpanExponent k = {y ∈ Ω | ρ y ≤ a + 2} ∩ ρ ⁻¹' Iic (a + 2 - Real.exp (-((k : ℝ) + 1))) := ⟨_, fun _ => rfl⟩
+  have hClosed12 : ∀ k, IsClosed (cutOutSpanExponent k) := fun k => by
     rw [hKc]
     exact (hCont17.mono fun y (hy : y ∈ {y ∈ Ω | ρ y ≤ a + 2}) => hy.1).preimage_isClosed_of_isClosed
       hS.isClosed isClosed_Iic
-  have hCompact3 : ∀ k, IsCompact (stripRegion k) := fun k =>
+  have hCompact : ∀ k, IsCompact (cutOutSpanExponent k) := fun k =>
     hS.of_isClosed_subset (hClosed12 k) (by rw [hKc]; exact inter_subset_left)
-  have hKU : ∀ k, stripRegion k ⊆ U := fun k y hy => by
+  have hKU : ∀ k, cutOutSpanExponent k ⊆ U := fun k y hy => by
     rw [hKc] at hy
     have h1 := Real.exp_pos (-((k : ℝ) + 1))
     have h2 : ρ y ≤ a + 2 - Real.exp (-((k : ℝ) + 1)) := hy.2
     exact ⟨hy.1.1, by linarith⟩
-  obtain ⟨η, hEtaEq6⟩ : ∃ η : ℕ → ComplexVec n → ℝ, ∀ k, η k = U.indicator (f k) := ⟨_, fun _ => rfl⟩
-  have hZeroTerm : ∀ k z, z ∉ stripRegion k → η k z = 0 := by
+  obtain ⟨η, hEtaDef⟩ : ∃ η : ℕ → ComplexVec n → ℝ, ∀ k, η k = U.indicator (f k) := ⟨_, fun _ => rfl⟩
+  have hEtaZero : ∀ k z, z ∉ cutOutSpanExponent k → η k z = 0 := by
     intro k z hz
-    rw [hEtaEq6]
+    rw [hEtaDef]
     by_cases hzU2 : z ∈ U
     · rw [Set.indicator_of_mem hzU2, hfeq]
       have hlt : a + 2 - Real.exp (-((k : ℝ) + 1)) < ρ z := by
@@ -287,38 +287,38 @@ private lemma exists_sublevel_cutoffs {Ω : Set (ComplexVec n)} (hOpen27 : IsOpe
       rw [Real.smoothTransition.one_of_one_le (by linarith)]
       ring
     · simp [hzU2]
-  have hEtaSpec6 : ∀ k, ∀ y ∈ U, η k =ᶠ[𝓝 y] f k := fun k y hy => by
+  have hEtaEq : ∀ k, ∀ y ∈ U, η k =ᶠ[𝓝 y] f k := fun k y hy => by
     filter_upwards [hU.mem_nhds hy] with z hz
-    rw [hEtaEq6]
+    rw [hEtaDef]
     exact Set.indicator_of_mem hz _
   have hEtaSmooth : ∀ k, ContDiff ℝ ∞ (η k) := by
     intro k
     rw [contDiff_iff_contDiffAt]
     intro z
     by_cases hz : z ∈ U
-    · exact (hf k z hz).congr_of_eventuallyEq (hEtaSpec6 k z hz)
-    · have hAlgebraic : z ∉ stripRegion k := fun h => hz (hKU k h)
+    · exact (hf k z hz).congr_of_eventuallyEq (hEtaEq k z hz)
+    · have hzNotMem : z ∉ cutOutSpanExponent k := fun h => hz (hKU k h)
       have : η k =ᶠ[𝓝 z] fun _ => 0 := by
-        filter_upwards [(hClosed12 k).isOpen_compl.mem_nhds hAlgebraic] with w hw
-        exact hZeroTerm k w hw
+        filter_upwards [(hClosed12 k).isOpen_compl.mem_nhds hzNotMem] with w hw
+        exact hEtaZero k w hw
       exact contDiffAt_const.congr_of_eventuallyEq this
   have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 0)
   refine ⟨η, B ^ 2 * B₁ ^ 2 * Real.exp 2, fun k => ⟨?_, ?_, ?_⟩, fun k z => ?_, fun y hy => ⟨fun k => ?_, ?_⟩⟩
   · simpa [Function.comp_def] using Complex.ofRealCLM.contDiff.comp (hEtaSmooth k)
-  · exact HasCompactSupport.intro (hCompact3 k) fun z hz => by simp [hZeroTerm k z hz]
+  · exact HasCompactSupport.intro (hCompact k) fun z hz => by simp [hEtaZero k z hz]
   · refine (closure_minimal ?_ (hClosed12 k)).trans (hKU k)
     intro z hz
-    by_contra hAlgebraic
-    exact hz (by simp [hZeroTerm k z hAlgebraic])
-  · rw [hEtaEq6]
+    by_contra hzNotMem
+    exact hz (by simp [hEtaZero k z hzNotMem])
+  · rw [hEtaDef]
     by_cases hz : z ∈ U
     · rw [Set.indicator_of_mem hz, hfeq]
       exact ⟨by linarith [Real.smoothTransition.le_one (-Real.log (a + 2 - ρ z) - k)],
         by linarith [Real.smoothTransition.nonneg (-Real.log (a + 2 - ρ z) - k)]⟩
     · simp [hz]
-  · have hRhoDiff : HasFDerivAt ρ (fderiv ℝ ρ y) y := ((hSmoothAt3 y hy).differentiableAt (by simp)).hasFDerivAt
+  · have hHasFDeriv : HasFDerivAt ρ (fderiv ℝ ρ y) y := ((hSmoothAt3 y hy).differentiableAt (by simp)).hasFDerivAt
     have hL : HasFDerivAt (fun z => -Real.log (a + 2 - ρ z)) (-((a + 2 - ρ y)⁻¹ • (0 - fderiv ℝ ρ y))) y :=
-      (((hasFDerivAt_const (a + 2) y).sub hRhoDiff).log (hpos y hy).ne').neg
+      (((hasFDerivAt_const (a + 2) y).sub hHasFDeriv).log (hpos y hy).ne').neg
     have hF : HasFDerivAt (f k) (-(deriv Real.smoothTransition (-Real.log (a + 2 - ρ y) - k) •
         -((a + 2 - ρ y)⁻¹ • (0 - fderiv ℝ ρ y)))) y := by
       rw [hfeq]
@@ -326,7 +326,7 @@ private lemma exists_sublevel_cutoffs {Ω : Set (ComplexVec n)} (hOpen27 : IsOpe
         (hL.sub_const (k : ℝ))).const_sub 1
     have hu : 0 < (a + 2 - ρ y)⁻¹ := inv_pos.2 (hpos y hy)
     have hnorm : ‖fderiv ℝ (η k) y‖ ≤ B * ((a + 2 - ρ y)⁻¹ * B₁) := by
-      rw [(hEtaSpec6 k y hy).fderiv_eq, hF.fderiv]
+      rw [(hEtaEq k y hy).fderiv_eq, hF.fderiv]
       simp only [norm_neg, norm_smul, zero_sub, Real.norm_eq_abs, abs_of_pos hu]
       have h1 := hB (-Real.log (a + 2 - ρ y) - k)
       have h2 : ‖fderiv ℝ ρ y‖ ≤ B₁ := hB₁ y ⟨hy.1, hy.2.le⟩
@@ -340,11 +340,11 @@ private lemma exists_sublevel_cutoffs {Ω : Set (ComplexVec n)} (hOpen27 : IsOpe
       _ = B ^ 2 * B₁ ^ 2 * Real.exp 2 * Real.exp (logBarrier a (ρ y)) := by ring
   · obtain ⟨k₀, hk₀⟩ := exists_nat_gt (-Real.log (a + 2 - ρ y))
     refine ⟨k₀, ?_⟩
-    filter_upwards [hU.mem_nhds hy, (hlog y hy).continuousAt.eventually_lt continuousAt_const hk₀]
+    filter_upwards [hU.mem_nhds hy, (hLogSmooth y hy).continuousAt.eventually_lt continuousAt_const hk₀]
       with z hz hLogLt2 k hk
     have hzk' : -Real.log (a + 2 - ρ z) < k₀ := hLogLt2
-    have hKLe : (k₀ : ℝ) ≤ k := by exact_mod_cast hk
-    rw [hEtaEq6, Set.indicator_of_mem hz, hfeq]
+    have hK0Le : (k₀ : ℝ) ≤ k := by exact_mod_cast hk
+    rw [hEtaDef, Set.indicator_of_mem hz, hfeq]
     show 1 - Real.smoothTransition (-Real.log (a + 2 - ρ z) - k) = 1
     rw [Real.smoothTransition.zero_of_nonpos (by linarith)]
     ring
@@ -365,16 +365,16 @@ private lemma mass_mono_of_density_le {U V : Set (ComplexVec n)} (hU : Measurabl
 
 theorem weighted_sublevel_construction : AuxiliaryConsequenceStep := by
   intro hL hT n Ω Q g F φ₀ hOpen27 hQ hQSub hD
-  obtain ⟨hOmegaOpen4, ρ₀, hBoundAux, hRhoPsh, hSublevel⟩ := hOpen27
-  obtain ⟨hg, hφ₀, hF, hDom⟩ := hD
-  have hρ : ContDiffOn ℝ ∞ (fun z => ρ₀ z + normSq2 z) Ω := hBoundAux.add cont_diff_sum_norm_sq5.contDiffOn
+  obtain ⟨hOmegaOpen, ρ₀, hRhoSmooth2, hRhoPsh, hSublevel⟩ := hOpen27
+  obtain ⟨hg, hφ₀, hF, hBoundaryProp⟩ := hD
+  have hρ : ContDiffOn ℝ ∞ (fun z => ρ₀ z + normSq2 z) Ω := hRhoSmooth2.add cont_diff_sum_norm_sq5.contDiffOn
   have hCont17 : ContinuousOn (fun z => ρ₀ z + normSq2 z) Ω := hρ.continuousOn
   obtain ⟨a, ha⟩ : ∃ a, ∀ y ∈ Q, ρ₀ y + normSq2 y ≤ a := by
     obtain ⟨C, hC⟩ := hQ.exists_bound_of_continuousOn (hCont17.mono hQSub)
     exact ⟨C, fun y hy => (le_abs_self _).trans (by simpa [Real.norm_eq_abs] using hC y hy)⟩
   have hS : IsCompact {y ∈ Ω | ρ₀ y + normSq2 y ≤ a + 2} := by
     have hK := hSublevel (a + 2)
-    have hFactorEq11 : {y ∈ Ω | ρ₀ y + normSq2 y ≤ a + 2} =
+    have hSetEq : {y ∈ Ω | ρ₀ y + normSq2 y ≤ a + 2} =
         {y ∈ Ω | ρ₀ y ≤ a + 2} ∩ (fun z => ρ₀ z + normSq2 z) ⁻¹' Iic (a + 2) := by
       ext y
       simp only [mem_ofPred_eq, mem_inter_iff, mem_preimage, mem_Iic]
@@ -383,21 +383,21 @@ theorem weighted_sublevel_construction : AuxiliaryConsequenceStep := by
         exact ⟨⟨h1, by linarith [sum_norm_sq_nonneg24 y]⟩, h2⟩
       · rintro ⟨⟨h1, _⟩, h2⟩
         exact ⟨h1, h2⟩
-    rw [hFactorEq11]
+    rw [hSetEq]
     exact hK.of_isClosed_subset ((hCont17.mono fun y hy => hy.1).preimage_isClosed_of_isClosed hK.isClosed
       isClosed_Iic) inter_subset_left
   set Ω' : Set (ComplexVec n) := {y ∈ Ω | ρ₀ y + normSq2 y < a + 2} with hOmegaDef2
-  have hOpen5 : IsOpen Ω' := hCont17.isOpen_inter_preimage hOmegaOpen4 isOpen_Iio
+  have hOpen : IsOpen Ω' := hCont17.isOpen_inter_preimage hOmegaOpen isOpen_Iio
   have hSubOmega : Ω' ⊆ Ω := fun y hy => hy.1
   have hSubSublevel : Ω' ⊆ {y ∈ Ω | ρ₀ y + normSq2 y ≤ a + 2} := fun y hy => ⟨hy.1, hy.2.le⟩
   have hQSubOmega : Q ⊆ Ω' := fun y hy => ⟨hQSub hy, by linarith [ha y hy]⟩
-  obtain ⟨M₀, hM5⟩ := hS.exists_bound_of_continuousOn
-    ((continuousOn_wirtinger_sq_norms hOmegaOpen4 (ofRealCLM.contDiff.comp_contDiffOn hρ)).1.mono fun y hy => hy.1)
+  obtain ⟨M₀, hM0Bound⟩ := hS.exists_bound_of_continuousOn
+    ((continuousOn_wirtinger_sq_norms hOmegaOpen (ofRealCLM.contDiff.comp_contDiffOn hρ)).1.mono fun y hy => hy.1)
   set M := max M₀ 0 with hMDef
   have hM : 0 ≤ M := le_max_right _ _
   have hMb : ∀ y ∈ Ω', normSq2 (fun j => exists_conjugating (fun z => ((ρ₀ z + normSq2 z : ℝ) : ℂ)) y (restrictToVar j)) ≤ M := by
     intro y hy
-    have := hM5 y (hSubSublevel hy)
+    have := hM0Bound y (hSubSublevel hy)
     rw [Real.norm_eq_abs] at this
     exact (le_abs_self _).trans (this.trans (le_max_left _ _))
   set K := (8 * M + 4) / Real.smoothTransition (1 / 2) with hKDef
@@ -405,33 +405,33 @@ theorem weighted_sublevel_construction : AuxiliaryConsequenceStep := by
       2 * deriv (logBarrier a) (ρ₀ y + normSq2 y) ^ 2 * M ≤ deriv (reciprocalWeight a K) (ρ₀ y + normSq2 y) ∧
       0 ≤ deriv (reciprocalWeight a K) (ρ₀ y + normSq2 y) ∧
       0 ≤ deriv (deriv (reciprocalWeight a K)) (ρ₀ y + normSq2 y) := fun y hy => weight_and_derivative_comparison hM hy.2
-  have hRhoAux2 : ∀ y ∈ Ω, ContDiffAt ℝ ∞ (fun z => ρ₀ z + normSq2 z) y := fun y hy =>
-    (hρ y hy).contDiffAt (hOmegaOpen4.mem_nhds hy)
+  have hContDiff : ∀ y ∈ Ω, ContDiffAt ℝ ∞ (fun z => ρ₀ z + normSq2 z) y := fun y hy =>
+    (hρ y hy).contDiffAt (hOmegaOpen.mem_nhds hy)
   have hψ : ContDiffOn ℝ ∞ (fun z => logBarrier a (ρ₀ z + normSq2 z)) Ω' := fun y hy =>
-    (ContDiffAt.comp (g := logBarrier a) y (contDiffAt_log_weight (a := a) hy.2) (hRhoAux2 y hy.1)).contDiffWithinAt
+    (ContDiffAt.comp (g := logBarrier a) y (contDiffAt_log_weight (a := a) hy.2) (hContDiff y hy.1)).contDiffWithinAt
   have hχ : ContDiffOn ℝ ∞ (fun z => reciprocalWeight a K (ρ₀ z + normSq2 z)) Ω' := fun y hy =>
-    (ContDiffAt.comp (g := reciprocalWeight a K) y (contDiffAt_reciprocal_weight (a := a) hy.2) (hRhoAux2 y hy.1)).contDiffWithinAt
+    (ContDiffAt.comp (g := reciprocalWeight a K) y (contDiffAt_reciprocal_weight (a := a) hy.2) (hContDiff y hy.1)).contDiffWithinAt
   have hφ : ContDiffOn ℝ ∞ (fun z => φ₀ z + reciprocalWeight a K (ρ₀ z + normSq2 z)) Ω' :=
     (hφ₀.mono hSubOmega).add hχ
   have hBoundRestr : Dominated Ω' g F φ₀ :=
-    ⟨hg.mono hSubOmega, hφ₀.mono hSubOmega, hF.mono hSubOmega, fun y hy => hDom y (hSubOmega hy)⟩
-  have hLevi : ∀ y ∈ Ω', ∀ v, leviForm2 φ₀ y v + 2 * normSq2 (fun j => exists_conjugating (fun z =>
+    ⟨hg.mono hSubOmega, hφ₀.mono hSubOmega, hF.mono hSubOmega, fun y hy => hBoundaryProp y (hSubOmega hy)⟩
+  have hLeviBound : ∀ y ∈ Ω', ∀ v, leviForm2 φ₀ y v + 2 * normSq2 (fun j => exists_conjugating (fun z =>
       ((logBarrier a (ρ₀ z + normSq2 z) : ℝ) : ℂ)) y (restrictToVar j)) * normSq2 v ≤
         leviForm2 (fun z => φ₀ z + reciprocalWeight a K (ρ₀ z + normSq2 z)) y v := by
     intro y hy v
     have h2 : (2 : WithTop ℕ∞) ≤ ∞ := by simp
-    have hRhoSmooth : ContDiffAt ℝ ∞ ρ₀ y := (hBoundAux y hy.1).contDiffAt (hOmegaOpen4.mem_nhds hy.1)
-    have hPhiSmooth4 : ContDiffAt ℝ ∞ φ₀ y := (hφ₀ y hy.1).contDiffAt (hOmegaOpen4.mem_nhds hy.1)
-    have hChiValue : ContDiffAt ℝ ∞ (reciprocalWeight a K) (ρ₀ y + normSq2 y) := contDiffAt_reciprocal_weight (a := a) hy.2
+    have hRhoSmooth : ContDiffAt ℝ ∞ ρ₀ y := (hRhoSmooth2 y hy.1).contDiffAt (hOmegaOpen.mem_nhds hy.1)
+    have hPhiSmooth4 : ContDiffAt ℝ ∞ φ₀ y := (hφ₀ y hy.1).contDiffAt (hOmegaOpen.mem_nhds hy.1)
+    have hWeightSmooth : ContDiffAt ℝ ∞ (reciprocalWeight a K) (ρ₀ y + normSq2 y) := contDiffAt_reciprocal_weight (a := a) hy.2
     have e1 : leviForm2 (fun z => φ₀ z + reciprocalWeight a K (ρ₀ z + normSq2 z)) y v =
         leviForm2 φ₀ y v + leviForm2 (reciprocalWeight a K ∘ fun z => ρ₀ z + normSq2 z) y v :=
       levi_form_add6 (g := reciprocalWeight a K ∘ fun z => ρ₀ z + normSq2 z) (hPhiSmooth4.of_le h2)
-        ((ContDiffAt.comp (g := reciprocalWeight a K) y hChiValue (hRhoAux2 y hy.1)).of_le h2) v
-    have e2 := hL.2.2.1 (ComplexVec n) (reciprocalWeight a K) (fun z => ρ₀ z + normSq2 z) y v ((hRhoAux2 y hy.1).of_le h2)
-      (hChiValue.of_le h2)
-    have e3 : leviForm2 (fun z => ρ₀ z + normSq2 z) y v = leviForm2 ρ₀ y v + leviForm2 normSq2 y v :=
+        ((ContDiffAt.comp (g := reciprocalWeight a K) y hWeightSmooth (hContDiff y hy.1)).of_le h2) v
+    have e2 := hL.2.2.1 (ComplexVec n) (reciprocalWeight a K) (fun z => ρ₀ z + normSq2 z) y v ((hContDiff y hy.1).of_le h2)
+      (hWeightSmooth.of_le h2)
+    have hLeviAdd : leviForm2 (fun z => ρ₀ z + normSq2 z) y v = leviForm2 ρ₀ y v + leviForm2 normSq2 y v :=
       levi_form_add6 (hRhoSmooth.of_le h2) (cont_diff_sum_norm_sq5.contDiffAt.of_le h2) v
-    have hEstimate12 : leviForm2 normSq2 y v = normSq2 v := (hL.2.2.2 n y v).1
+    have hLeviNorm : leviForm2 normSq2 y v = normSq2 v := (hL.2.2.2 n y v).1
     have hLeviNonneg : 0 ≤ leviForm2 ρ₀ y v := hRhoPsh y hy.1 v
     have hdψ : normSq2 (fun j => exists_conjugating (fun z => ((logBarrier a (ρ₀ z + normSq2 z) : ℝ) : ℂ)) y (restrictToVar j)) =
         deriv (logBarrier a) (ρ₀ y + normSq2 y) ^ 2 *
@@ -439,67 +439,67 @@ theorem weighted_sublevel_construction : AuxiliaryConsequenceStep := by
       rw [← sq_norm_real_mul]
       congr 1
       funext j
-      exact wirtinger_dz_real_comp ((hRhoAux2 y hy.1).differentiableAt (by simp))
+      exact wirtinger_dz_real_comp ((hContDiff y hy.1).differentiableAt (by simp))
         ((contDiffAt_log_weight hy.2).differentiableAt (by simp)).hasDerivAt (restrictToVar j)
-    obtain ⟨-, hWeightAux4, hPowBound, hFourth4⟩ := hwc y hy
+    obtain ⟨-, hWcBound, hWcDeriv, hWcPos⟩ := hwc y hy
     have hMulVecY := hMb y hy
-    have hWitness := sum_norm_sq_nonneg24 v
+    have hNormNonneg := sum_norm_sq_nonneg24 v
     have hd := sum_norm_sq_nonneg24 (fun j => exists_conjugating (fun z => ((ρ₀ z + normSq2 z : ℝ) : ℂ)) y (restrictToVar j))
-    rw [e1, e2, e3, hEstimate12, hdψ]
+    rw [e1, e2, hLeviAdd, hLeviNorm, hdψ]
     set κ' := deriv (logBarrier a) (ρ₀ y + normSq2 y)
     set χ' := deriv (reciprocalWeight a K) (ρ₀ y + normSq2 y)
     have h5 : 2 * (κ' ^ 2 * normSq2 (fun j => exists_conjugating (fun z => ((ρ₀ z + normSq2 z : ℝ) : ℂ)) y (restrictToVar j))) ≤ χ' := by
       nlinarith [sq_nonneg κ']
-    have h6 := mul_le_mul_of_nonneg_right h5 hWitness
+    have hMulLe := mul_le_mul_of_nonneg_right h5 hNormNonneg
     have h7 : 0 ≤ deriv (deriv (reciprocalWeight a K)) (ρ₀ y + normSq2 y) *
-        ‖exists_conjugating (fun z => ((ρ₀ z + normSq2 z : ℝ) : ℂ)) y v‖ ^ 2 := mul_nonneg hFourth4 (by positivity)
-    nlinarith [mul_nonneg hPowBound hLeviNonneg]
-  obtain ⟨η, b, hEtaLe, hEtaSmall2, hEtaPos6⟩ := exists_sublevel_cutoffs hOmegaOpen4 hρ hS
-  have hPowProd : ∀ y, ((fun z => φ₀ z + reciprocalWeight a K (ρ₀ z + normSq2 z)) -
+        ‖exists_conjugating (fun z => ((ρ₀ z + normSq2 z : ℝ) : ℂ)) y v‖ ^ 2 := mul_nonneg hWcPos (by positivity)
+    nlinarith [mul_nonneg hWcDeriv hLeviNonneg]
+  obtain ⟨η, b, hCutoffSmooth, hCutoffBound, hCutoffSupport⟩ := exists_sublevel_cutoffs hOmegaOpen hρ hS
+  have hDiffEq2 : ∀ y, ((fun z => φ₀ z + reciprocalWeight a K (ρ₀ z + normSq2 z)) -
       2 • fun z => logBarrier a (ρ₀ z + normSq2 z)) y =
         φ₀ y + (reciprocalWeight a K (ρ₀ y + normSq2 y) - 2 * logBarrier a (ρ₀ y + normSq2 y)) := by
     intro y
     simp only [Pi.sub_apply, two_smul, Pi.add_apply]
     ring
-  have hFunEq2 : ∀ y, ((fun z => φ₀ z + reciprocalWeight a K (ρ₀ z + normSq2 z)) -
+  have hDiffEq : ∀ y, ((fun z => φ₀ z + reciprocalWeight a K (ρ₀ z + normSq2 z)) -
       fun z => logBarrier a (ρ₀ z + normSq2 z)) y =
         φ₀ y + (reciprocalWeight a K (ρ₀ y + normSq2 y) - logBarrier a (ρ₀ y + normSq2 y)) := by
     intro y
     simp only [Pi.sub_apply]
     ring
-  have hGapLe : ∀ y ∈ Ω', 0 ≤ reciprocalWeight a K (ρ₀ y + normSq2 y) - 2 * logBarrier a (ρ₀ y + normSq2 y) ∧
+  have hWeightIneq : ∀ y ∈ Ω', 0 ≤ reciprocalWeight a K (ρ₀ y + normSq2 y) - 2 * logBarrier a (ρ₀ y + normSq2 y) ∧
       0 ≤ reciprocalWeight a K (ρ₀ y + normSq2 y) - logBarrier a (ρ₀ y + normSq2 y) := by
     intro y hy
     have h1 := (hwc y hy).1
     have h2 := log_weight_nonneg a (ρ₀ y + normSq2 y)
     constructor <;> linarith
-  have hSign5 : ContinuousOn (fun y => ‖g y‖ ^ 2 * Real.exp (-φ₀ y)) Ω :=
+  have hContOn : ContinuousOn (fun y => ‖g y‖ ^ 2 * Real.exp (-φ₀ y)) Ω :=
     (hg.continuousOn.norm.pow 2).mul (Real.continuous_exp.comp_continuousOn hφ₀.continuousOn.neg)
-  obtain ⟨C₁, hC₁⟩ := hS.exists_bound_of_continuousOn (hSign5.mono fun y hy => hy.1)
+  obtain ⟨C₁, hC₁⟩ := hS.exists_bound_of_continuousOn (hContOn.mono fun y hy => hy.1)
   have hdc : ContinuousOn (fun y => (normSq2 fun j => wirtingerDbar g y (restrictToVar j)) * Real.exp (-φ₀ y)) Ω :=
-    (continuousOn_wirtinger_sq_norms hOmegaOpen4 hg).2.mul (Real.continuous_exp.comp_continuousOn hφ₀.continuousOn.neg)
+    (continuousOn_wirtinger_sq_norms hOmegaOpen hg).2.mul (Real.continuous_exp.comp_continuousOn hφ₀.continuousOn.neg)
   obtain ⟨C₂, hC₂⟩ := hS.exists_bound_of_continuousOn (hdc.mono fun y hy => hy.1)
   have hm1 : mass2 Ω' (fun y => ‖g y‖ ^ 2) ((fun z => φ₀ z + reciprocalWeight a K (ρ₀ z + normSq2 z)) -
       2 • fun z => logBarrier a (ρ₀ z + normSq2 z)) < ⊤ := by
-    refine mass_lt_top_of_bounded_density (C := C₁) hOpen5 hSubSublevel hS fun y hy => ?_
-    rw [hPowProd]
+    refine mass_lt_top_of_bounded_density (C := C₁) hOpen hSubSublevel hS fun y hy => ?_
+    rw [hDiffEq2]
     calc ‖g y‖ ^ 2 * Real.exp (-(φ₀ y + (reciprocalWeight a K (ρ₀ y + normSq2 y) - 2 * logBarrier a (ρ₀ y + normSq2 y))))
         ≤ ‖g y‖ ^ 2 * Real.exp (-φ₀ y) :=
-          mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by linarith [(hGapLe y hy).1])) (by positivity)
+          mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by linarith [(hWeightIneq y hy).1])) (by positivity)
       _ ≤ C₁ := (le_abs_self _).trans (by simpa [Real.norm_eq_abs] using hC₁ y (hSubSublevel hy))
-  have hHalfBound : mass2 Ω' (fun y => normSq2 fun j => wirtingerDbar g y (restrictToVar j))
+  have hTermProp : mass2 Ω' (fun y => normSq2 fun j => wirtingerDbar g y (restrictToVar j))
       ((fun z => φ₀ z + reciprocalWeight a K (ρ₀ z + normSq2 z)) - fun z => logBarrier a (ρ₀ z + normSq2 z)) < ⊤ := by
-    refine mass_lt_top_of_bounded_density (C := C₂) hOpen5 hSubSublevel hS fun y hy => ?_
-    rw [hFunEq2]
+    refine mass_lt_top_of_bounded_density (C := C₂) hOpen hSubSublevel hS fun y hy => ?_
+    rw [hDiffEq]
     calc (normSq2 fun j => wirtingerDbar g y (restrictToVar j)) *
           Real.exp (-(φ₀ y + (reciprocalWeight a K (ρ₀ y + normSq2 y) - logBarrier a (ρ₀ y + normSq2 y))))
         ≤ (normSq2 fun j => wirtingerDbar g y (restrictToVar j)) * Real.exp (-φ₀ y) :=
-          mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by linarith [(hGapLe y hy).2])) (sum_norm_sq_nonneg24 _)
+          mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by linarith [(hWeightIneq y hy).2])) (sum_norm_sq_nonneg24 _)
       _ ≤ C₂ := (le_abs_self _).trans (by simpa [Real.norm_eq_abs] using hC₂ y (hSubSublevel hy))
-  obtain ⟨h, hh, hMass⟩ := hT n Ω' g F φ₀ (fun z => φ₀ z + reciprocalWeight a K (ρ₀ z + normSq2 z))
-    (fun z => logBarrier a (ρ₀ z + normSq2 z)) hOpen5 hBoundRestr hφ hψ hLevi ⟨η, b, hEtaLe, hEtaSmall2, hEtaPos6⟩ hm1 hHalfBound
+  obtain ⟨h, hh, hSolution⟩ := hT n Ω' g F φ₀ (fun z => φ₀ z + reciprocalWeight a K (ρ₀ z + normSq2 z))
+    (fun z => logBarrier a (ρ₀ z + normSq2 z)) hOpen hBoundRestr hφ hψ hLeviBound ⟨η, b, hCutoffSmooth, hCutoffBound, hCutoffSupport⟩ hm1 hTermProp
   refine ⟨h, hh.mono (interior_subset.trans hQSubOmega), ?_⟩
-  have hPowNonnegQ : ∀ y ∈ Q, reciprocalWeight a K (ρ₀ y + normSq2 y) - 2 * logBarrier a (ρ₀ y + normSq2 y) = 0 := by
+  have hZeroOnQ : ∀ y ∈ Q, reciprocalWeight a K (ρ₀ y + normSq2 y) - 2 * logBarrier a (ρ₀ y + normSq2 y) = 0 := by
     intro y hy
     rw [reciprocal_weight_zero_of_le (ha y hy), log_weight_zero_of_le_add_one (by linarith [ha y hy])]
     ring
@@ -507,14 +507,14 @@ theorem weighted_sublevel_construction : AuxiliaryConsequenceStep := by
       ≤ mass2 Ω' (fun y => ‖g y - h y‖ ^ 2) ((fun z => φ₀ z + reciprocalWeight a K (ρ₀ z + normSq2 z)) -
           2 • fun z => logBarrier a (ρ₀ z + normSq2 z)) := by
         refine mass_mono_of_density_le isOpen_interior.measurableSet (interior_subset.trans hQSubOmega) fun y hy => ?_
-        rw [hPowProd, hPowNonnegQ y (interior_subset hy), add_zero]
+        rw [hDiffEq2, hZeroOnQ y (interior_subset hy), add_zero]
     _ ≤ 2 * mass2 Ω' F ((fun z => φ₀ z + reciprocalWeight a K (ρ₀ z + normSq2 z)) -
-          2 • fun z => logBarrier a (ρ₀ z + normSq2 z)) := hMass
+          2 • fun z => logBarrier a (ρ₀ z + normSq2 z)) := hSolution
     _ ≤ 2 * mass2 Ω F φ₀ := by
         gcongr
-        refine mass_mono_of_density_le hOpen5.measurableSet hSubOmega fun y hy => ?_
-        rw [hPowProd]
-        exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by linarith [(hGapLe y hy).1]))
-          (hDom y (hSubOmega hy)).1
+        refine mass_mono_of_density_le hOpen.measurableSet hSubOmega fun y hy => ?_
+        rw [hDiffEq2]
+        exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by linarith [(hWeightIneq y hy).1]))
+          (hBoundaryProp y (hSubOmega hy)).1
 
 end ArithmeticCore.Hyperbolic2

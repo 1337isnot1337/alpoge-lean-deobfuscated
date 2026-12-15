@@ -36,12 +36,12 @@ private lemma frame_matrix_mul_vec_mem_span (F : Fin k → ComplexVec N) (c : Fi
 private lemma gram_matrix_det_ne_zero {F : Fin k → ComplexVec N} (hF : LinearIndependent ℂ F) :
     ((columnMatrix F)ᴴ * columnMatrix F).det ≠ 0 := by
   intro h
-  obtain ⟨v, hWitness, hNz2⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h
+  obtain ⟨v, hvNeZero, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h
   have h1 : star (columnMatrix F *ᵥ v) ⬝ᵥ (columnMatrix F *ᵥ v) = 0 := by
-    rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, hNz2, dotProduct_zero]
+    rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, hMulVecZero, dotProduct_zero]
   have h2 : columnMatrix F *ᵥ v = 0 := dotProduct_star_self_eq_zero.mp h1
   rw [frame_matrix_mul_vec_eq_sum] at h2
-  exact hWitness (funext (Fintype.linearIndependent_iff.mp hF v h2))
+  exact hvNeZero (funext (Fintype.linearIndependent_iff.mp hF v h2))
 
 theorem frame_projection_mul_vec_mem_span (F : Fin k → ComplexVec N) (V : ComplexVec N) :
     frameProjection F *ᵥ V ∈ Submodule.span ℂ (Set.range F) := by
@@ -91,11 +91,11 @@ theorem continuousAt_frame_projection {X : Type} [TopologicalSpace X] {F : X →
     exact continuousAt_inv₀ (gram_matrix_det_ne_zero hF)
   have hΦ : Continuous fun p : Matrix (Fin N) (Fin k) ℂ × Matrix (Fin k) (Fin k) ℂ => p.1 * p.2 * p.1ᴴ :=
     (continuous_fst.matrix_mul continuous_snd).matrix_mul continuous_fst.matrix_conjTranspose
-  have hNondeg : ContinuousAt (fun F : Fin k → ComplexVec N => (columnMatrix F, ((columnMatrix F)ᴴ * columnMatrix F)⁻¹)) (F x) :=
+  have hSigmaCont : ContinuousAt (fun F : Fin k → ComplexVec N => (columnMatrix F, ((columnMatrix F)ᴴ * columnMatrix F)⁻¹)) (F x) :=
     hcols.continuousAt.prodMk hinv
   have hP : ContinuousAt (fun F : Fin k → ComplexVec N => frameProjection F) (F x) :=
     ContinuousAt.comp (g := fun p : Matrix (Fin N) (Fin k) ℂ × Matrix (Fin k) (Fin k) ℂ => p.1 * p.2 * p.1ᴴ)
-      (f := fun F : Fin k → ComplexVec N => (columnMatrix F, ((columnMatrix F)ᴴ * columnMatrix F)⁻¹)) hΦ.continuousAt hNondeg
+      (f := fun F : Fin k → ComplexVec N => (columnMatrix F, ((columnMatrix F)ᴴ * columnMatrix F)⁻¹)) hΦ.continuousAt hSigmaCont
   exact ContinuousAt.comp (g := fun F : Fin k → ComplexVec N => frameProjection F) hP hc
 
 def projectiveFormMatrix (y : ComplexVec M) : Matrix (Fin M) (Fin M) ℂ :=
@@ -131,11 +131,11 @@ theorem continuousAt_projective_form_matrix {y : ComplexVec M} (hy : y ≠ 0) : 
   have hc : Continuous fun y : ComplexVec M => (normSq2 y : ℂ) := by
     unfold normSq2
     fun_prop
-  have hNonzero : (normSq2 y : ℂ) ≠ 0 := by exact_mod_cast sum_norm_sq_ne_zero2 hy
+  have hNeZero : (normSq2 y : ℂ) ≠ 0 := by exact_mod_cast sum_norm_sq_ne_zero2 hy
   change ContinuousAt (fun y : ComplexVec M => ((normSq2 y : ℂ))⁻¹ • (1 : Matrix (Fin M) (Fin M) ℂ) -
     ((normSq2 y : ℂ) ^ 2)⁻¹ • vecMulVec y (star y)) y
-  exact ((hc.continuousAt.inv₀ hNonzero).smul continuousAt_const).sub
-    (((hc.continuousAt.pow 2).inv₀ (pow_ne_zero 2 hNonzero)).smul
+  exact ((hc.continuousAt.inv₀ hNeZero).smul continuousAt_const).sub
+    (((hc.continuousAt.pow 2).inv₀ (pow_ne_zero 2 hNeZero)).smul
       (continuous_id.matrix_vecMulVec continuous_star).continuousAt)
 
 theorem matrix_eq_of_quadratic_forms_eq {A B : Matrix (Fin M) (Fin M) ℂ}

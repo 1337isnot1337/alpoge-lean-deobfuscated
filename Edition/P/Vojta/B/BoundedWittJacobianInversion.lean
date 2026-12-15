@@ -16,7 +16,7 @@ open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (evalWittPolynomial)
 open ArithmeticCore.V.FourPointHypotheses.FiltrationTools
 
-section HeightEstimates2
+section Eval2
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {s : ℕ}
 
@@ -49,7 +49,7 @@ private theorem pre_zero_of_injective {R F : Type} [CommRing R] [CommRing F] [Al
     (hinj : Function.Injective (algebraMap R F)) : pre (0 : F) = (0 : R) :=
   hinj (by rw [algebra_map_pre_of_exists ⟨0, map_zero _⟩, map_zero])
 
-end HeightEstimates2
+end Eval2
 
 section Bounds
 

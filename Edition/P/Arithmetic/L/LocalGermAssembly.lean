@@ -40,8 +40,8 @@ private theorem le_size_depth (g : ℕ) : g ≤ size (depth g) := by
   exact (by omega : g ≤ D).trans ((lt_two_pow2 D).le.trans (lt_two_pow2 _).le)
 
 private theorem add_cube_le_tower (D c : ℕ) (hc : 1 ≤ c) : D + c ^ 3 ≤ 2 ^ (2 ^ 2 ^ (D + c ^ 2) + 1) := by
-  have hcBound3 : c ≤ c ^ 2 := by nlinarith
-  have hDAux2 : D ≤ D * c := Nat.le_mul_of_pos_right _ hc
+  have hcLeSq : c ≤ c ^ 2 := by nlinarith
+  have hDLe27 : D ≤ D * c := Nat.le_mul_of_pos_right _ hc
   have h0 : D + c ^ 3 ≤ (D + c ^ 2) * c := by nlinarith
   generalize hm : D + c ^ 2 = m at h0
   have h1 : D + c ^ 3 ≤ m * m := h0.trans (Nat.mul_le_mul_left _ (by omega))
@@ -66,11 +66,11 @@ private theorem size_pow_le_level (g n : ℕ) (hn : n ≤ g + 1) : (size (depth 
   generalize depth g = D
   generalize hc : 1000 * (g + 1 + 1) = c
   have hS : 1 ≤ 2 ^ D := Nat.one_le_two_pow
-  have hTwoS : 2 ≤ 2 ^ 2 ^ D := by
+  have hTwoLe : 2 ≤ 2 ^ 2 ^ D := by
     calc 2 = 2 ^ 1 := (pow_one 2).symm
       _ ≤ 2 ^ 2 ^ D := Nat.pow_le_pow_right two_pos hS
   have hb : 2 ^ 2 ^ D + 2 ≤ 2 ^ (2 ^ D + 1) := by rw [pow_succ]; omega
-  have hcBound3 : 2 * (g + 4) ≤ 2 ^ c ^ 2 := by
+  have hcLeSq : 2 * (g + 4) ≤ 2 ^ c ^ 2 := by
     have h1 : 2 * (g + 4) ≤ c := by omega
     have h2 : c ≤ c ^ 2 := by nlinarith
     exact h1.trans (h2.trans (lt_two_pow2 _).le)
@@ -81,7 +81,7 @@ private theorem size_pow_le_level (g n : ℕ) (hn : n ≤ g + 1) : (size (depth 
       rw [pow_add]
       calc (2 ^ D + 1) * (n + 3) ≤ (2 * 2 ^ D) * (g + 4) := Nat.mul_le_mul (by omega) (by omega)
         _ = 2 ^ D * (2 * (g + 4)) := by ring
-        _ ≤ 2 ^ D * 2 ^ c ^ 2 := Nat.mul_le_mul_left _ hcBound3
+        _ ≤ 2 ^ D * 2 ^ c ^ 2 := Nat.mul_le_mul_left _ hcLeSq
 
 private theorem mul_size_le_two_pow_level (g n : ℕ) (hn : n ≤ g + 1) : n * (size (depth g) + 1) ≤ 2 ^ auxiliarySizeBound2 g := by
   have h := size_pow_le_level g n hn
@@ -106,11 +106,11 @@ private theorem sized_of_alg_of_size {σ K : Type} [CommRing K] {y : σ → K} {
   let ⟨H, hH, hB, hWitness⟩ := h
   ⟨H, hH, small_two_iff_bounded.2 (bounded_mono223 hb hB), hWitness⟩
 
-private theorem exceptional_of_not_realizable {F : Type} [Field F] (𝒢 : Germ F) {a L k : ℕ} (hs : 𝒢.s ≤ a) (hLimitEq : a ≤ L)
+private theorem exceptional_of_not_realizable {F : Type} [Field F] (𝒢 : Germ F) {a L k : ℕ} (hs : 𝒢.s ≤ a) (haLe8 : a ≤ L)
     (h : ¬ 𝒢.Admissible4 a 2 L k) : Exceptional2 (size (L + endpointCutWeight a k)) (𝒢.z.val ∘ 𝒢.T) := by
   unfold Germ.Admissible4 at h
   push_neg at h
-  obtain ⟨H, hH, hS, hWitness⟩ := h hs hLimitEq le_rfl
+  obtain ⟨H, hH, hS, hWitness⟩ := h hs haLe8 le_rfl
   exact ⟨H, hH, small_two_iff_bounded.1 hS, hWitness⟩
 
 private theorem place_bound_one {F : Type} [Field F] [NumberField F] (w : IndexSet F) : w.bound 1 = 1 := by
@@ -144,7 +144,7 @@ private theorem log_height_coord_le_log_height2 {F : Type} [Field F] [NumberFiel
   exact logHeight_comp_le _ _
 
 def germOfTranscendenceBasis (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (hT : IsTranscendenceBasis ℚ (P.x ∘ T)) (hD : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T)
-    {F : Type} [Field F] (z : RationalPoint2 P.K F) (hloc : Main7.InvMemOfValNeZero z) (hRatioBound : Subfield.closure (z.A : Set P.K) = ⊤)
+    {F : Type} [Field F] (z : RationalPoint2 P.K F) (hloc : Main7.InvMemOfValNeZero z) (hGenerates5 : Subfield.closure (z.A : Set P.K) = ⊤)
     (hmem : ∀ b, P.x b ∈ z.A) : Germ F where
   K := P.K
   s := P.n
@@ -159,44 +159,44 @@ def germOfTranscendenceBasis (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (hT : Is
     · simp [hij, Ne.symm hij]
   z := z
   isLocal := hloc
-  bound28 := hRatioBound
+  bound28 := hGenerates5
   mem i := hmem (T i)
 
 end GermAssembly
 
 open GermAssembly in
 theorem germ_assembly : EffectiveTranscendence.GermAssembly := by
-  intro _ hSR hPLe hCe hProdAux e err hGBound2 g P T hFewOpt hBControl hDual3 F _ _ y hy
-  obtain ⟨z, hAnalyticAux, hzx, hloc, hRatioBound⟩ := hProdAux P.K F (Fin (P.M + 1)) P.x y P.auxProof hy
-  let 𝒢 := germOfTranscendenceBasis P T hFewOpt.1 hDual3 z hloc hRatioBound hAnalyticAux
-  have hVal2 : 𝒢.z.val ∘ 𝒢.T = y ∘ T := funext fun i => congrFun hzx (T i)
+  intro _ hSR hPLe hCe hProdAux e err hGBound g P T hFewOpt hBControl hDual F _ _ y hy
+  obtain ⟨z, hZMem, hzx, hloc, hGenerates5⟩ := hProdAux P.K F (Fin (P.M + 1)) P.x y P.auxProof hy
+  let 𝒢 := germOfTranscendenceBasis P T hFewOpt.1 hDual z hloc hGenerates5 hZMem
+  have hZComp : 𝒢.z.val ∘ 𝒢.T = y ∘ T := funext fun i => congrFun hzx (T i)
   have hn : P.n ≤ g + 1 := hFewOpt.2.1
-  have hEq3 := succ_le_depth g
-  have hDAux2 : depth g ≤ count2 g := (Nat.le_add_right _ _).trans (depth_add_cut_le_count g)
-  by_cases hRAux3 : 𝒢.Admissible4 (g + 1) 2 (depth g) 3
+  have hDepthBound := succ_le_depth g
+  have hDLe27 : depth g ≤ count2 g := (Nat.le_add_right _ _).trans (depth_add_cut_le_count g)
+  by_cases hRealizable8 : 𝒢.Admissible4 (g + 1) 2 (depth g) 3
   swap
   · left
-    obtain ⟨H, hH, hB, hWitness⟩ := exceptional_of_not_realizable 𝒢 hn hEq3 hRAux3
-    refine ⟨H, hH, bounded_mono223 ?_ hB, hVal2 ▸ hWitness⟩
+    obtain ⟨H, hH, hB, hWitness⟩ := exceptional_of_not_realizable 𝒢 hn hDepthBound hRealizable8
+    refine ⟨H, hH, bounded_mono223 ?_ hB, hZComp ▸ hWitness⟩
     exact (size_mono39 ((depth_add_cut_le_count g).trans (Nat.le_succ _))).trans (Nat.le_add_left _ _)
   by_cases hSizePos2 : 𝒢.Admissible4 (count2 g) 2 (count2 g) 0
   swap
   · left
-    obtain ⟨H, hH, hB, hWitness⟩ := exceptional_of_not_realizable 𝒢 (hn.trans (hEq3.trans hDAux2)) le_rfl hSizePos2
-    exact ⟨H, hH, bounded_mono223 (Nat.le_add_left _ _) hB, hVal2 ▸ hWitness⟩
+    obtain ⟨H, hH, hB, hWitness⟩ := exceptional_of_not_realizable 𝒢 (hn.trans (hDepthBound.trans hDLe27)) le_rfl hSizePos2
+    exact ⟨H, hH, bounded_mono223 (Nat.le_add_left _ _) hB, hZComp ▸ hWitness⟩
   obtain ⟨hfin, hcard⟩ := hCe P.K (Fin P.n) (size (depth g)) (P.x ∘ T) hBControl.2.1
   rw [Fintype.card_fin] at hcard
-  have hCardCast := hcard.trans (Nat.pow_le_pow_right two_pos (size_pow_le_level g P.n hn))
+  have hCardPow := hcard.trans (Nat.pow_le_pow_right two_pos (size_pow_le_level g P.n hn))
   have hreg : ∀ f, AlgOfSize2 (size (depth g)) (P.x ∘ T) f → 𝒢.weightedSimplex 2 (depth g) f := fun f hf =>
-    hSR F (Fin (P.M + 1)) 𝒢 (g + 1) 2 (depth g) P.x hRAux3
-      (fun b => ⟨hAnalyticAux b, sized_of_alg_of_size (le_size_depth g) (hBControl.2.2.1 b)⟩) P.auxProof f
+    hSR F (Fin (P.M + 1)) 𝒢 (g + 1) 2 (depth g) P.x hRealizable8
+      (fun b => ⟨hZMem b, sized_of_alg_of_size (le_size_depth g) (hBControl.2.2.1 b)⟩) P.auxProof f
       (sized_of_alg_of_size le_rfl hf)
-  rcases hGBound2 F 𝒢 (g + 1) (g + 1) (depth g) (auxiliarySizeBound2 g) hfin.toFinset hn hRAux3 (two_pow_depth_cut_le_level g)
-    (by have h := Set.ncard_eq_toFinset_card _ hfin; rw [h] at hCardCast; exact hCardCast)
-    (fun u hu => hreg u ((Set.Finite.mem_toFinset hfin).1 hu)) with hExistsE | hFApplied
+  rcases hGBound F 𝒢 (g + 1) (g + 1) (depth g) (auxiliarySizeBound2 g) hfin.toFinset hn hRealizable8 (two_pow_depth_cut_le_level g)
+    (by have h := Set.ncard_eq_toFinset_card _ hfin; rw [h] at hCardPow; exact hCardPow)
+    (fun u hu => hreg u ((Set.Finite.mem_toFinset hfin).1 hu)) with hFound2 | hStep75
   · left
-    obtain ⟨H, hH, hB, hWitness⟩ := hExistsE
-    exact ⟨H, hH, bounded_mono223 (Nat.le_add_right _ _) hB, hVal2 ▸ hWitness⟩
+    obtain ⟨H, hH, hB, hWitness⟩ := hFound2
+    exact ⟨H, hH, bounded_mono223 (Nat.le_add_right _ _) hB, hZComp ▸ hWitness⟩
   right
   refine ⟨z, hzx, ⟨fun f hf => (hreg f hf).1, ?_, ?_⟩⟩
   · intro A B hAB hO w hw
@@ -204,33 +204,33 @@ theorem germ_assembly : EffectiveTranscendence.GermAssembly := by
     have hBs : B ⊆ {f | AlgOfSize2 (size (depth g)) (P.x ∘ T) f} := fun x hx => hAB x (Or.inr hx)
     letI := (hfin.subset hAs).fintype
     letI := (hfin.subset hBs).fintype
-    have hMemA : Fintype.card A ≤ 2 ^ auxiliarySizeBound2 g := by
+    have hCardA : Fintype.card A ≤ 2 ^ auxiliarySizeBound2 g := by
       rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
-      exact (Set.ncard_le_ncard hAs hfin).trans hCardCast
-    have hB3 : Fintype.card B ≤ 2 ^ auxiliarySizeBound2 g := by
+      exact (Set.ncard_le_ncard hAs hfin).trans hCardPow
+    have hCardB : Fintype.card B ≤ 2 ^ auxiliarySizeBound2 g := by
       rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
-      exact (Set.ncard_le_ncard hBs hfin).trans hCardCast
-    have hCount2 : Fintype.card A + Fintype.card B ≤ count2 g := by
+      exact (Set.ncard_le_ncard hBs hfin).trans hCardPow
+    have hCardSum : Fintype.card A + Fintype.card B ≤ count2 g := by
       have : count2 g = 2 ^ auxiliarySizeBound2 g + 2 ^ auxiliarySizeBound2 g := by rw [count2, pow_succ]; ring
       omega
-    have hWeightedSimplex : ∀ x, AlgOfSize2 (size (depth g)) (P.x ∘ T) x → 𝒢.weightedSimplex 2 (count2 g) x := fun x hx =>
-      ⟨(hreg x hx).1, sized_of_alg_of_size (size_mono39 hDAux2) hx⟩
-    obtain ⟨j, -, hj⟩ := hPLe F A B 𝒢 (count2 g) (count2 g) (fun x => (x : P.K)) (fun x => (x : P.K)) hSizePos2 hCount2
-      (fun i => hWeightedSimplex i.1 (hAs i.2)) (fun j => hWeightedSimplex j.1 (hBs j.2))
-      (fun O hOrbit2 => let ⟨b, hb, h1⟩ := hO O hOrbit2; ⟨⟨b, hb⟩, h1⟩) w 1
+    have hGenericMem : ∀ x, AlgOfSize2 (size (depth g)) (P.x ∘ T) x → 𝒢.weightedSimplex 2 (count2 g) x := fun x hx =>
+      ⟨(hreg x hx).1, sized_of_alg_of_size (size_mono39 hDLe27) hx⟩
+    obtain ⟨j, -, hj⟩ := hPLe F A B 𝒢 (count2 g) (count2 g) (fun x => (x : P.K)) (fun x => (x : P.K)) hSizePos2 hCardSum
+      (fun i => hGenericMem i.1 (hAs i.2)) (fun j => hGenericMem j.1 (hBs j.2))
+      (fun O hOMem => let ⟨b, hb, h1⟩ := hO O hOMem; ⟨⟨b, hb⟩, h1⟩) w 1
       (fun i => (hw i.1 i.2).trans (place_bound_one w).ge)
     exact ⟨j.1, j.2, hj⟩
   · intro N' ℓ hℓ hw
-    have hF := hFApplied N' ℓ hℓ fun w => by
-      obtain ⟨u, ⟨hu, hIndexJ⟩, hle⟩ := hw w
+    have hF := hStep75 N' ℓ hℓ fun w => by
+      obtain ⟨u, ⟨hu, hUProp⟩, hle⟩ := hw w
       have hJ' : logJacobianDet 𝒢.D u = P.logJacobian2 u := logJacobianDet_eq P u
       refine ⟨u, fun i => Finset.mem_coe.2 ((Set.Finite.mem_toFinset hfin).2 (hu i)), ?_, ?_⟩
-      · rw [hJ']; exact hIndexJ
+      · rw [hJ']; exact hUProp
       · rw [hJ']; exact hle
     have key : (1 / 2 ^ auxiliarySizeBound2 g : ℝ) * ∑ i, logHeight₁ (𝒢.z.val (𝒢.T i)) ≤
         1 / ((size (depth g) : ℝ) + 1) * logHeight (z.val ∘ P.x) := by
       show (1 / 2 ^ auxiliarySizeBound2 g : ℝ) * ∑ i : Fin P.n, logHeight₁ (z.val (P.x (T i))) ≤ _
-      have hHNonneg : 0 ≤ logHeight (z.val ∘ P.x) := logHeight_nonneg _
+      have hHeightNonneg : 0 ≤ logHeight (z.val ∘ P.x) := logHeight_nonneg _
       have hsum : ∑ i : Fin P.n, logHeight₁ (z.val (P.x (T i))) ≤ P.n * logHeight (z.val ∘ P.x) := by
         calc _ ≤ ∑ _i : Fin P.n, logHeight (z.val ∘ P.x) := Finset.sum_le_sum fun i _ => log_height_coord_le_log_height2 P z (T i)
           _ = P.n * logHeight (z.val ∘ P.x) := by simp
@@ -248,7 +248,7 @@ theorem germ_assembly : EffectiveTranscendence.GermAssembly := by
           rw [one_div_mul_eq_div, one_div_mul_eq_div, div_le_div_iff₀ h2 hs1]
           calc (P.n : ℝ) * logHeight (z.val ∘ P.x) * ((size (depth g) : ℝ) + 1)
               = logHeight (z.val ∘ P.x) * ((P.n : ℝ) * ((size (depth g) : ℝ) + 1)) := by ring
-            _ ≤ logHeight (z.val ∘ P.x) * 2 ^ auxiliarySizeBound2 g := mul_le_mul_of_nonneg_left hnb hHNonneg
+            _ ≤ logHeight (z.val ∘ P.x) * 2 ^ auxiliarySizeBound2 g := mul_le_mul_of_nonneg_left hnb hHeightNonneg
     exact hF.trans (add_le_add (add_le_add key le_rfl) le_rfl)
 
 end ArithmeticCore.EffectiveTranscendence

@@ -23,18 +23,18 @@ open MeasureTheory Metric Filter Topology BoundedContinuousFunction
 variable {g : ℕ} {ρ f : (Fin g → ℂ) → ℝ} {r : ℝ} {Λ : AddSubgroup (Fin g → ℂ)}
 
 structure IsMollifier2 (ρ : (Fin g → ℂ) → ℝ) (r : ℝ) : Prop where
-  scaleChain : ContDiff ℝ (⊤ : ℕ∞) ρ
+  hSmooth49 : ContDiff ℝ (⊤ : ℕ∞) ρ
   nn : ∀ t, 0 ≤ ρ t
   pos : 0 < ρ 0
   one : ∫ t, ρ t = 1
   out : ∀ t, r ≤ ‖t‖ → ρ t = 0
-  liftArgumentPerm : ∀ (c : ℂ) t, ‖c‖ = 1 → ρ (c • t) = ρ t
+  hRotInv : ∀ (c : ℂ) t, ‖c‖ = 1 → ρ (c • t) = ρ t
 
 noncomputable def convolution2 (ρ f : (Fin g → ℂ) → ℝ) (x : Fin g → ℂ) : ℝ := ∫ t, ρ t * f (x - t)
 
 theorem exists_mollifier2 (hr : 0 < r) : ∃ ρ : (Fin g → ℂ) → ℝ, IsMollifier2 ρ r := by
   let β : (Fin g → ℂ) → ℝ := fun t => expNegInvGlue (r ^ 2 - ∑ i, ‖t i‖ ^ 2)
-  have scaleChain : ContDiff ℝ (⊤ : ℕ∞) β := expNegInvGlue.contDiff.comp (contDiff_const.sub
+  have hSmooth49 : ContDiff ℝ (⊤ : ℕ∞) β := expNegInvGlue.contDiff.comp (contDiff_const.sub
     (ContDiff.sum fun i _ => (contDiff_apply ℝ ℂ i).norm_sq ℝ))
   have out : ∀ t, r ≤ ‖t‖ → β t = 0 := fun t ht => expNegInvGlue.zero_of_nonpos (by
     by_contra! k
@@ -42,11 +42,11 @@ theorem exists_mollifier2 (hr : 0 < r) : ∃ ρ : (Fin g → ℂ) → ℝ, IsMol
     exact (Finset.single_le_sum (f := fun i => ‖t i‖ ^ 2) (fun _ _ => by positivity)
       (Finset.mem_univ i)).trans_lt (by linarith))
   have p0 : 0 < β 0 := expNegInvGlue.pos_of_pos (by simpa using pow_pos hr 2)
-  have hIntBetaPos : 0 < ∫ t, β t := scaleChain.continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero
+  have hIntBetaPos : 0 < ∫ t, β t := hSmooth49.continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero
     (.intro (isCompact_closedBall 0 r) fun t ht =>
       out t (not_le.1 (mt mem_closedBall_zero_iff.2 ht)).le)
     (fun _ => expNegInvGlue.nonneg _) p0.ne'
-  exact ⟨fun t => (∫ t, β t)⁻¹ * β t, contDiff_const.mul scaleChain,
+  exact ⟨fun t => (∫ t, β t)⁻¹ * β t, contDiff_const.mul hSmooth49,
     fun t => mul_nonneg (inv_pos.2 hIntBetaPos).le (expNegInvGlue.nonneg _), mul_pos (inv_pos.2 hIntBetaPos) p0,
     by rw [integral_const_mul, inv_mul_cancel₀ hIntBetaPos.ne'], fun t ht => by rw [out t ht, mul_zero],
     fun c t hc => by simp [β, hc]⟩
@@ -60,11 +60,11 @@ theorem IsMollifier2.has_compact_support : HasCompactSupport ρ :=
     h.out t (not_le.1 (mt mem_closedBall_zero_iff.2 ht)).le
 
 theorem IsMollifier2.integrable_mul_of_continuous (hf : Continuous f) : Integrable fun t => ρ t * f t :=
-  (h.scaleChain.continuous.mul hf).integrable_of_hasCompactSupport h.has_compact_support.mul_right
+  (h.hSmooth49.continuous.mul hf).integrable_of_hasCompactSupport h.has_compact_support.mul_right
 
 theorem IsMollifier2.contDiff_convolution (hf : Continuous f) :
     ContDiff ℝ (⊤ : ℕ∞) (convolution2 ρ f) :=
-  h.has_compact_support.contDiff_convolution_left (ContinuousLinearMap.mul ℝ ℝ) h.scaleChain
+  h.has_compact_support.contDiff_convolution_left (ContinuousLinearMap.mul ℝ ℝ) h.hSmooth49
     hf.locallyIntegrable
 
 theorem IsMollifier2.convolution_const (c : ℝ) (x) : convolution2 ρ (fun _ => c) x = c := by
@@ -109,7 +109,7 @@ theorem IsMollifier2.exists_convolution_contraction :
 theorem IsMollifier2.exists_continuous_convolution_modulus : ∃ ω : (Fin g → ℂ) → ℝ, Continuous ω ∧ ω 0 = 0 ∧ ∀ f,
     Continuous f →
     (∀ x, |f x| ≤ 1) → ∀ x a, ‖a‖ ≤ 1 → |convolution2 ρ f (x + a) - convolution2 ρ f x| ≤ ω a := by
-  have c := h.scaleChain.continuous
+  have c := h.hSmooth49.continuous
   refine ⟨fun a => ∫ t in closedBall 0 (r + 1), |ρ (t + a) - ρ t|,
     continuous_parametric_integral_of_continuous (by fun_prop) (isCompact_closedBall _ _), by simp,
     fun f hf h1 x a ha => ?_⟩
@@ -118,13 +118,13 @@ theorem IsMollifier2.exists_continuous_convolution_modulus : ∃ ω : (Fin g →
     have := norm_sub_le (t + a) a
     rw [add_sub_cancel_right] at this
     rw [h.out t (by linarith), h.out _ (by linarith), sub_self, abs_zero]
-  have one_le_I_two := (h.integrable_mul_of_continuous (f := fun t => f (x + a - t)) (by fun_prop)).comp_add_right a
-  simp only [add_sub_add_right_eq_sub] at one_le_I_two
+  have hComp := (h.integrable_mul_of_continuous (f := fun t => f (x + a - t)) (by fun_prop)).comp_add_right a
+  simp only [add_sub_add_right_eq_sub] at hComp
   beta_reduce
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero z, convolution2,
     ← integral_add_right_eq_self (fun t => ρ t * f (x + a - t)) a, convolution2]
   simp only [add_sub_add_right_eq_sub]
-  rw [← integral_sub one_le_I_two (h.integrable_mul_of_continuous (by fun_prop)), ← Real.norm_eq_abs]
+  rw [← integral_sub hComp (h.integrable_mul_of_continuous (by fun_prop)), ← Real.norm_eq_abs]
   refine norm_integral_le_of_norm_le ((by fun_prop : Continuous fun t => |ρ (t + a) - ρ t|
     ).integrable_of_hasCompactSupport (.intro (isCompact_closedBall _ _) z)) (.of_forall fun t =>
       ?_)
@@ -136,7 +136,7 @@ theorem IsMollifier2.small_near_of_convolution_small {ω : (Fin g → ℂ) →
     ∀ w, Continuous w → (∀ x, 0 ≤ w x) → (∀ x a, ‖a‖ ≤ 1 → |w (x + a) - w x| ≤ ω a) →
       ∀ x a, ‖a‖ ≤ s → convolution2 ρ w x < ε → w (x + a) < η := by
   obtain ⟨s, s0, hs⟩ := Metric.eventually_nhds_iff.1
-    (h.scaleChain.continuous.continuousAt.eventually_const_lt (half_lt_self h.pos))
+    (h.hSmooth49.continuous.continuousAt.eventually_const_lt (half_lt_self h.pos))
   refine ⟨s / 2, half_pos s0, fun η hEta17 => ?_⟩
   obtain ⟨d, d0, hd⟩ := Metric.eventually_nhds_iff.1
     (hω.continuousAt.eventually_lt_const (h0.trans_lt (half_pos hEta17)))
@@ -167,8 +167,8 @@ theorem IsMollifier2.exists_iterate_close_to_const {T : ((Fin g → ℂ) →ᵇ 
     (D : ℝ) : ∃ (N : ℕ) (θ : ℝ), θ < 1 ∧ ∀ u : (Fin g → ℂ) →ᵇ ℝ, ‖u‖ ≤ 1 →
       (∀ x y, ∃ a, ‖a‖ ≤ D ∧ T u (x + a) = T u y) →
       ∃ c, ‖(T ^ N) u - BoundedContinuousFunction.const _ c‖ ≤ θ := by
-  obtain ⟨ω, omega_inl, omega_inr_inl, omega_inr_inr⟩ := h.exists_continuous_convolution_modulus
-  obtain ⟨s, s0, hs⟩ := h.small_near_of_convolution_small omega_inl omega_inr_inl
+  obtain ⟨ω, hEmbedInl, hEmbedMid, hEmbedTail⟩ := h.exists_continuous_convolution_modulus
+  obtain ⟨s, s0, hs⟩ := h.small_near_of_convolution_small hEmbedInl hEmbedMid
   let P : ((Fin g → ℂ) →ᵇ ℝ) → Prop := fun w =>
     (∀ x, 0 ≤ w x) ∧ ∀ x a, ‖a‖ ≤ 1 → |w (x + a) - w x| ≤ ω a
   have p1 : ∀ w, P w → P (T w) := fun w hw => ⟨fun x => by
@@ -211,12 +211,12 @@ theorem IsMollifier2.exists_iterate_close_to_const {T : ((Fin g → ℂ) →ᵇ 
       exact BoundedContinuousFunction.ext fun x => (hT _ _).trans (h.convolution_const 1 x)
   refine ⟨k + 1, max (1 - ε / 2) 0, max_lt (by linarith) one_pos, fun u hu hp => ?_⟩
   have u1 : ∀ x, |u x| ≤ 1 := fun x => (u.norm_coe_le_norm x).trans hu
-  have hWidthBound : ∀ x, |T u x| ≤ 1 := fun x => by rw [hT]; exact h.abs_integral_mul_le fun t => u1 _
-  have hTuSpec := omega_inr_inr u u.continuous u1
+  have hTBound : ∀ x, |T u x| ≤ 1 := fun x => by rw [hT]; exact h.abs_integral_mul_le fun t => u1 _
+  have hTuSpec := hEmbedTail u u.continuous u1
   simp only [← hT] at hTuSpec
-  have a1 : P (1 + T u) := ⟨fun x => by simpa using (by linarith [(abs_le.1 (hWidthBound x)).1] :
+  have a1 : P (1 + T u) := ⟨fun x => by simpa using (by linarith [(abs_le.1 (hTBound x)).1] :
     0 ≤ 1 + T u x), fun x a ha => by simpa using hTuSpec x a ha⟩
-  have a2 : P (1 - T u) := ⟨fun x => by simpa using (abs_le.1 (hWidthBound x)).2, fun x a ha => by
+  have a2 : P (1 - T u) := ⟨fun x => by simpa using (abs_le.1 (hTBound x)).2, fun x a ha => by
     simpa [abs_sub_comm] using hTuSpec x a ha⟩
   have hA1Bound := (p2 k _ a1).1
   have hA2Bound := (p2 k _ a2).1
@@ -246,7 +246,7 @@ theorem IsMollifier2.periodic_solvability_and_rigidity {D : ℝ} (hD : ∀ x, �
     ∀ L, Continuous L → (∀ l ∈ Λ, ∀ x, L (x + l) = L x) → (∀ x, convolution2 ρ L x = L x) →
       ∀ x, L x = L 0 := by
   obtain ⟨T, hT, T1⟩ := h.exists_convolution_contraction
-  obtain ⟨N, θ, hThetaProp, hN⟩ := h.exists_iterate_close_to_const hT D
+  obtain ⟨N, θ, hThetaLt, hN⟩ := h.exists_iterate_close_to_const hT D
   let F : Submodule ℝ ((Fin g → ℂ) →ᵇ ℝ) :=
     { carrier := {u | ∀ l ∈ Λ, ∀ x, u (x + l) = u x}
       zero_mem' := fun _ _ _ => rfl
@@ -280,14 +280,14 @@ theorem IsMollifier2.periodic_solvability_and_rigidity {D : ℝ} (hD : ∀ x, �
       have n0 := norm_pos_iff.2 u0
       obtain ⟨c, hc⟩ := hN (‖u‖⁻¹ • u) (by
         rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ n0.ne']) fun x y => by
-          obtain ⟨l, l1, routing_lower_bound⟩ := hD (y - x)
-          exact ⟨_, routing_lower_bound, by rw [← hTMapsF _ (F.smul_mem _ hu) l l1]; congr 1; abel⟩
+          obtain ⟨l, l1, hEval66⟩ := hD (y - x)
+          exact ⟨_, hEval66, by rw [← hTMapsF _ (F.smul_mem _ hu) l l1]; congr 1; abel⟩
       refine ⟨‖u‖ * c, ?_⟩
       rw [show (T ^ N) u - BoundedContinuousFunction.const _ (‖u‖ * c) =
         ‖u‖ • ((T ^ N) (‖u‖⁻¹ • u) - BoundedContinuousFunction.const _ c) by
           rw [smul_sub, map_smul, smul_inv_smul₀ n0.ne']; rfl, norm_smul, norm_norm, mul_comm]
       exact mul_le_mul_of_nonneg_right (le_max_of_le_left hc) n0.le
-  have rho_inv_mul_rho : ∀ n : ℕ, ∀ u ∈ F, ∃ c,
+  have hContract : ∀ n : ℕ, ∀ u ∈ F, ∃ c,
       ‖(T ^ (N * n)) u - BoundedContinuousFunction.const _ c‖ ≤ max θ 0 ^ n * ‖u‖ :=
         fun n u hu => by
     induction n with
@@ -299,7 +299,7 @@ theorem IsMollifier2.periodic_solvability_and_rigidity {D : ℝ} (hD : ∀ x, �
       refine ⟨c + d, ?_⟩
       rw [mul_add_one, add_comm (N * n), pow_succ', mul_assoc]
       exact hd.trans (mul_le_mul_of_nonneg_left hc (le_max_right _ _))
-  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (by norm_num : (0 : ℝ) < 1 / 4) (max_lt hThetaProp one_pos)
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (by norm_num : (0 : ℝ) < 1 / 4) (max_lt hThetaLt one_pos)
   let S : ((Fin g → ℂ) →ᵇ ℝ) →L[ℝ] ((Fin g → ℂ) →ᵇ ℝ) :=
     T - ((evalCLM ℝ 0).comp T).smulRight (BoundedContinuousFunction.const _ 1)
   have s1 : ∀ u, S u = T u - BoundedContinuousFunction.const _ (T u 0) := fun u =>
@@ -320,7 +320,7 @@ theorem IsMollifier2.periodic_solvability_and_rigidity {D : ℝ} (hD : ∀ x, �
       simp
   have hSPowNormLt : ‖S' ^ (N * n + 1)‖ < 1 := (ContinuousLinearMap.opNorm_le_bound _
     (by norm_num : (0 : ℝ) ≤ 1 / 2) fun u => by
-      obtain ⟨c, hc⟩ := rho_inv_mul_rho n _ (hTMapsF _ u.2)
+      obtain ⟨c, hc⟩ := hContract n _ (hTMapsF _ u.2)
       rw [← mul_apply_eq_comp, ← pow_succ] at hc
       have k : ∀ x, |(T ^ (N * n + 1)) u x - c| ≤ 1 / 4 * ‖u‖ := fun x =>
         ((norm_coe_le_norm ((T ^ (N * n + 1)) u - BoundedContinuousFunction.const _ c) x).trans
@@ -341,9 +341,9 @@ theorem IsMollifier2.periodic_solvability_and_rigidity {D : ℝ} (hD : ∀ x, �
     fun G hG hp => by
       obtain ⟨C, hC⟩ := (isCompact_closedBall 0 D).exists_bound_of_continuousOn hG.continuousOn
       exact ⟨⟨ofNormedAddCommGroup G hG C fun x => by
-        obtain ⟨l, l1, routing_lower_bound⟩ := hD x
+        obtain ⟨l, l1, hEval66⟩ := hD x
         rw [← sub_add_cancel x l, hp l l1]
-        exact hC _ (mem_closedBall_zero_iff.2 routing_lower_bound), hp⟩, rfl⟩
+        exact hC _ (mem_closedBall_zero_iff.2 hEval66), hp⟩, rfl⟩
   have ev : ∀ (u : F) x, ((1 - S') u).1 x = u.1 x - (convolution2 ρ u.1 x - convolution2 ρ u.1 0) :=
     fun u x => by
     rw [← hT, ← hT]

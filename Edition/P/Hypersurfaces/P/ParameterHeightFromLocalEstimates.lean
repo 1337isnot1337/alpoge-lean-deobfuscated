@@ -12,22 +12,22 @@ namespace SmoothHypersurfaces2.Vojta
 open NumberField Height Real Module LocalHeightEstimates2
 
 theorem log_height_bound_of_local_estimates : DiagonalAbsoluteValueBounds → DiagonalJacobianHeightBound := by
-  intro cs b c m p N ι K _ _ _ y τ u J ξ f finalCost hMeasB hPos13 hAtZero3 t0 n0 h h' hy
+  intro cs b c m p N ι K _ _ _ y τ u J ξ f hFinalCost hMinWeight hThetaBounds hIsometryId t0 n0 h h' hy
   classical
-  choose a ha using inf2 cs hAtZero3 t0 (fun j => (n0 j).2.1) h
-  choose a' t ht ha' using fin cs hPos13 hAtZero3 t0 n0 h h' hy
-  have M0 : 0 < N * b.factorial := Nat.mul_pos hPos13 b.factorial_pos
-  obtain ⟨s₁, h₁⟩ := energy_bound_with_five_level_tower (fun i => f * one2 τ i) fun i => mul_ne_zero hAtZero3 (consOne_ne_zero t0 i)
+  choose a ha using inf2 cs hIsometryId t0 (fun j => (n0 j).2.1) h
+  choose a' t ht ha' using fin cs hThetaBounds hIsometryId t0 n0 h h' hy
+  have M0 : 0 < N * b.factorial := Nat.mul_pos hThetaBounds b.factorial_pos
+  obtain ⟨s₁, h₁⟩ := energy_bound_with_five_level_tower (fun i => f * one2 τ i) fun i => mul_ne_zero hIsometryId (consOne_ne_zero t0 i)
   obtain ⟨s₂, h₂⟩ := energy_bound_with_five_level_tower J fun j => (n0 j).2.1
   obtain ⟨s₃, h₃⟩ := energy_bound_with_five_level_tower (fun q : Fin c × Fin p => u q.1 q.2) fun q => (n0 q.1).2.2 q.2
   obtain ⟨s₄, h₄⟩ := energy_bound_with_five_level_tower (fun _ : Unit => ((N * b.factorial : ℕ) : K)) fun _ => Nat.cast_ne_zero.2 M0.ne'
-  have k := logHeight_le_sum (fun i => f * one2 τ i) (fun i => mul_ne_zero hAtZero3 (consOne_ne_zero t0 i)) _ _ (s₁ ∪ s₂ ∪ s₃ ∪ s₄)
+  have k := logHeight_le_sum (fun i => f * one2 τ i) (fun i => mul_ne_zero hIsometryId (consOne_ne_zero t0 i)) _ _ (s₁ ∪ s₂ ∪ s₃ ∪ s₄)
     (fun w q => h₁ w fun e => q (by simp [e])) ha ha'
   have e : logHeight (fun i => f * one2 τ i) = logHeight (one2 τ) := by
-    rw [logHeight_eq_log_mulHeight, logHeight_eq_log_mulHeight, ← mulHeight_smul_eq_mulHeight (one2 τ) hAtZero3]
+    rw [logHeight_eq_log_mulHeight, logHeight_eq_log_mulHeight, ← mulHeight_smul_eq_mulHeight (one2 τ) hIsometryId]
     rfl
   have sl := sum_log_finite_place_nat_cast M0 (s₁ ∪ s₂ ∪ s₃ ∪ s₄) fun w q => h₄ w (fun e => q (by simp [e])) ()
-  have nu := mul_le_mul_of_nonneg_left (discriminant_estimates_le_bound finalCost hMeasB hPos13) (Nat.cast_nonneg (α := ℝ) (finrank ℚ K))
+  have nu := mul_le_mul_of_nonneg_left (discriminant_estimates_le_bound hFinalCost hMinWeight hThetaBounds) (Nat.cast_nonneg (α := ℝ) (finrank ℚ K))
   have m0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
   refine ⟨a, a', ?_⟩
   have fs : ∑ w : InfinitePlace K, w.mult * log (w (J (a w))) + ∑ w ∈ s₁ ∪ s₂ ∪ s₃ ∪ s₄, (log (w (J (a' w))) - t w) ≤
@@ -36,9 +36,9 @@ theorem log_height_bound_of_local_estimates : DiagonalAbsoluteValueBounds → Di
       by_contra r
       refine q ?_
       have r2 := h₂ w (fun e => r (by simp [e])) (a' w)
-      have hImageEq2 := fun i => h₃ w (fun e => r (by simp [e])) (a' w, i)
-      simp only at hImageEq2
-      simp only [r2, hImageEq2, log_one, ne_eq, not_true, exists_false, if_false, sub_zero]]
+      have hEntry := fun i => h₃ w (fun e => r (by simp [e])) (a' w, i)
+      simp only at hEntry
+      simp only [r2, hEntry, log_one, ne_eq, not_true, exists_false, if_false, sub_zero]]
     refine add_le_add le_rfl (Finset.sum_le_sum fun w _ => sub_le_sub_left ?_ _)
     split_ifs with q
     · obtain e | ⟨-, e⟩ := ht w

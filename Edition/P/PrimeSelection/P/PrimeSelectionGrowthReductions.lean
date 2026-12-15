@@ -7,13 +7,13 @@ import P.PrimeSelection.L.LiftBoundReductionStatementsPart2
 import P.Arithmetic.L.LevelInductionApproximationFrameworkPart2
 
 namespace ArithmeticCore.PrimeBounds
-def explicitGrowth (n m : ℕ) : ℕ := ((100 * m ^ 3) ^ 200 * 3 ^ (100 * n ^ 2)) ^ (E.PrimeLifting.levelParameter2
+def explicitGrowth (n m : ℕ) : ℕ := ((100 * m ^ 3) ^ 200 * 3 ^ (100 * n ^ 2)) ^ (E.Lifting6.levelParameter2
     n * 530)
 end ArithmeticCore.PrimeBounds
 
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
-open E AuxiliaryTheory PrimeLifting
+open E AuxiliaryTheory Lifting6
 
 def ExistsFrobeniusDataWithSizes2 : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A), d.DegreeEstimates 2000 →
     ∀ (n : ℕ) (J t : ℝ) (𝔖 : Finset ℝ), 0 < n →
@@ -33,16 +33,14 @@ def RuleLiftOfScaleAndFrame : Prop := IntermediateScaleBound → ExistsFrobenius
 def CutoffReduction : Prop := AbcCriteria.SizeBound → HeightBound → CutoffBound
 
 theorem assemble_uniform_bound (span : PolynomialElimination.GridExtension PolynomialElimination.gridBound)
-    (hAuxHeight : AuxiliaryEstimate auxiliaryHeight)
-    (hConstruction3 : scaleToLengthReduction) (loc : lengthToSelectionReduction) (of_le_const_level :
-        AbcCriteria.PrimeSelectionOfNullVanishing) {L : ℕ → ℕ → ℕ}
+    (hPresent2 : AuxiliaryEstimate auxiliaryHeight)
+    (hConstruction3 : scaleToLengthReduction) (loc : lengthToSelectionReduction) (of_le_const_level : AbcCriteria.PrimeSelectionOfNullVanishing) {L : ℕ → ℕ → ℕ}
     (rule : UniformRuleLiftBound L) :
     AbcCriteria.UniformBound PrimeSelectionBound (enlargeGrowth L) :=
-  of_le_const_level _ (loc span _ (hConstruction3 hAuxHeight L rule))
+  of_le_const_level _ (loc span _ (hConstruction3 hPresent2 L rule))
 
 section
-variable (hAboveCutoff : ∀ j, 2 ≤ j → AbcCriteria.LogRadicalLowerBoundAboveCutoff j (AbcCriteria.cutoffAt
-    (enlargeGrowth explicitGrowth) j))
+variable (hAboveCutoff : ∀ j, 2 ≤ j → AbcCriteria.LogRadicalLowerBoundAboveCutoff j (AbcCriteria.cutoffAt (enlargeGrowth explicitGrowth) j))
   (hCutoffBound : CutoffBound)
 include hAboveCutoff hCutoffBound
 

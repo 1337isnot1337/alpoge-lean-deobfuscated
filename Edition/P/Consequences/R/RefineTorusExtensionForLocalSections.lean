@@ -56,8 +56,8 @@ theorem exists_embedInterval_eq {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.d
   obtain ⟨xZero, hx₀⟩ := quotient_coord_eq_one_and_equations ρ b
   obtain ⟨P₀, hP₀⟩ := T.exists_point_of_chart_solution (hT b) xZero hx₀
   obtain ⟨s, hs, hQ⟩ := E.lift P₀
-  obtain ⟨t', htSpec, htLower⟩ := Submodule.mem_span_finite_of_mem_span ((Ideal.eq_top_iff_one _).1 hs)
-  obtain ⟨c, hc⟩ := Submodule.mem_span_finset'.1 htLower
+  obtain ⟨t', hFinSubset, hMemSpanFin⟩ := Submodule.mem_span_finite_of_mem_span ((Ideal.eq_top_iff_one _).1 hs)
+  obtain ⟨c, hc⟩ := Submodule.mem_span_finset'.1 hMemSpanFin
   let e := t'.equivFin
   refine ⟨t'.card, fun i => (Ideal.Quotient.mk_surjective (e.symm i).1).choose,
     fun i => (Ideal.Quotient.mk_surjective (c (e.symm i))).choose, ?_, ?_⟩
@@ -68,20 +68,20 @@ theorem exists_embedInterval_eq {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.d
     simp only [smul_eq_mul, map_mul]
     exact Fintype.sum_equiv e.symm _ _ fun i => rfl
   · intro i R _ _ P x hx hu
-    obtain ⟨hxb, hRhoEvalZero⟩ := T.pointLift hx
-    obtain ⟨Q, hQ'⟩ := hQ _ (htSpec (e.symm i).2)
-    have hRealization : IsUnit (chartEval4 ρ b x hxb hRhoEvalZero (e.symm i).1) := by
+    obtain ⟨hxb, hIdeal14⟩ := T.pointLift hx
+    obtain ⟨Q, hQ'⟩ := hQ _ (hFinSubset (e.symm i).2)
+    have hChartUnit : IsUnit (chartEval4 ρ b x hxb hIdeal14 (e.symm i).1) := by
       rw [← (Ideal.Quotient.mk_surjective (e.symm i).1).choose_spec, chart_eval_mk]
       exact hu
-    let φ := IsLocalization.Away.liftAlgHom (S := Localization.Away (e.symm i).1) _ hRealization
+    let φ := IsLocalization.Away.liftAlgHom (S := Localization.Away (e.symm i).1) _ hChartUnit
     have hφ : φ.comp (IsScalarTower.toAlgHom k _ (Localization.Away (e.symm i).1)) =
-        chartEval4 ρ b x hxb hRhoEvalZero := by
+        chartEval4 ρ b x hxb hIdeal14 := by
       ext a
       simp [φ, IsLocalization.Away.liftAlgHom_apply]
     refine ⟨E.map φ Q, ?_⟩
     rw [E.proj_map, hQ', T.map_map, hφ]
-    have h := T.mapsTo3 (chartEval4 ρ b x hxb hRhoEvalZero) hP₀
-    have hxx : (fun l => chartEval4 ρ b x hxb hRhoEvalZero (Ideal.Quotient.mk _ (MvPolynomial.X l))) = x :=
+    have h := T.mapsTo3 (chartEval4 ρ b x hxb hIdeal14) hP₀
+    have hxx : (fun l => chartEval4 ρ b x hxb hIdeal14 (Ideal.Quotient.mk _ (MvPolynomial.X l))) = x :=
       funext fun l => by rw [chart_eval_mk, aeval_X]
     rw [hxx] at h
     exact T.ext h hx
@@ -95,7 +95,7 @@ def transportTorusExtension (F : HomogeneousChartCover ρ) (hρ : Homogeneous2 �
   map_map := E.map_map
   proj := E.proj
   proj_map := E.proj_map
-  torusElement := E.torusElement
+  embed16 := E.embed16
   torusElementMap := E.torusElementMap
   torusElementInjective h := E.torusElementInjective h
   exact := E.exact
@@ -107,19 +107,19 @@ theorem sections_of_refined_chart_lifts (F : HomogeneousChartCover ρ) (hρ : Ho
       IsUnit (aeval x (F.Φ d)) → ∃ Q : E.CoordinateFamily R, E.proj Q = P) :
     (transportTorusExtension F hρ hT E).HasNaturalChartSections := by
   intro d
-  obtain ⟨hZAux2, hz⟩ := quotient_coord_eq_one_and_equations F.indexedChartEquation d
-  obtain ⟨P₀, hP₀⟩ := (F.group hρ T hT).exists_point_of_chart_solution trivial hZAux2 hz
+  obtain ⟨zeroPoint, hz⟩ := quotient_coord_eq_one_and_equations F.indexedChartEquation d
+  obtain ⟨P₀, hP₀⟩ := (F.group hρ T hT).exists_point_of_chart_solution trivial zeroPoint hz
   obtain ⟨-, x, u, hx, hzu⟩ := id hP₀
-  have hu : IsUnit (aeval x (F.Φ d)) := IsUnit.of_mul_eq_one_right u (by rw [← hzu d]; exact hZAux2)
-  obtain ⟨Q₀, hQ3⟩ := hE d _ P₀ x hx hu
+  have hu : IsUnit (aeval x (F.Φ d)) := IsUnit.of_mul_eq_one_right u (by rw [← hzu d]; exact zeroPoint)
+  obtain ⟨Q₀, hQ0Spec⟩ := hE d _ P₀ x hx hu
   refine ⟨fun R _ _ z => E.map (chartEval4 F.indexedChartEquation d z.1 z.2.1 z.2.2) Q₀, ?_, ?_⟩
   · intro R _ _ z
     change (F.group hρ T hT).FieldInequalityAt (E.proj (E.map _ Q₀)) d z.1
-    rw [E.proj_map, hQ3]
+    rw [E.proj_map, hQ0Spec]
     have h := (F.group hρ T hT).mapsTo3 (chartEval4 F.indexedChartEquation d z.1 z.2.1 z.2.2) hP₀
-    have hzAux : (fun l => chartEval4 F.indexedChartEquation d z.1 z.2.1 z.2.2 (Ideal.Quotient.mk _ (MvPolynomial.X l))) = z.1 :=
+    have hEvalX : (fun l => chartEval4 F.indexedChartEquation d z.1 z.2.1 z.2.2 (Ideal.Quotient.mk _ (MvPolynomial.X l))) = z.1 :=
       funext fun l => by rw [chart_eval_mk, aeval_X]
-    rw [hzAux] at h
+    rw [hEvalX] at h
     exact h
   · intro R S _ _ _ _ f z y hzy
     change E.map f (E.map _ Q₀) = E.map _ Q₀
@@ -135,8 +135,8 @@ theorem nonempty_of_chart_unit_identities {T : ProjectiveGroupFunctor ρ} {m : F
     (hga : ∀ b (R : Type) [CommRing R] [Algebra k R] (x : Fin (r + 1) → R), x b = 1 → (∀ j, aeval x (ρ j) = 0) →
       ∑ i, aeval x (a b i) * aeval x (g b i) = 1) : Nonempty (Σ b, Fin (m b)) := by
   obtain ⟨j, x, hx⟩ := T.cover (0 : T.CoordinateFamily k)
-  obtain ⟨hxj, hRhoEvalZero⟩ := T.pointLift hx
-  have h := hga j k x hxj hRhoEvalZero
+  obtain ⟨hxj, hIdeal14⟩ := T.pointLift hx
+  have h := hga j k x hxj hIdeal14
   rcases Nat.eq_zero_or_pos (m j) with h0 | h0
   · haveI : IsEmpty (Fin (m j)) := by rw [h0]; infer_instance
     rw [Finset.univ_eq_empty, Finset.sum_empty] at h

@@ -30,29 +30,29 @@ theorem deriv_weierstrass_p_order_ne_top (Λ : PeriodPair) :
   have hlim : Tendsto q (𝓝[≠] 0) (𝓝 (-2)) := by
     have := hcont.tendsto.mono_left (nhdsWithin_le_nhds (s := {0}ᶜ))
     simpa [hq] using this
-  have hZeroTerm : Tendsto q (𝓝[≠] 0) (𝓝 0) := by
+  have hTendsto26 : Tendsto q (𝓝[≠] 0) (𝓝 0) := by
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [htop, self_mem_nhdsWithin] with w hw hw0
     have hw0 : w ≠ 0 := hw0
-    have hExpansion := Λ.derivWeierstrassPExcept_def 0 w
-    simp only [ZeroMemClass.coe_zero, sub_zero] at hExpansion
+    have hDerivDef := Λ.derivWeierstrassPExcept_def 0 w
+    simp only [ZeroMemClass.coe_zero, sub_zero] at hDerivDef
     rw [hq]
     simp only
-    rw [hExpansion, hw]
+    rw [hDerivDef, hw]
     field_simp
     ring
-  have := tendsto_nhds_unique hlim hZeroTerm
+  have := tendsto_nhds_unique hlim hTendsto26
   norm_num at this
 
 theorem deriv_weierstrass_p_eventually_ne_zero (Λ : PeriodPair) (z : ℂ) :
     ∀ᶠ w in 𝓝[≠] z, Λ.derivWeierstrassP w ≠ 0 := by
-  have hMeromorphic2 : MeromorphicOn Λ.derivWeierstrassP Set.univ :=
+  have hMero : MeromorphicOn Λ.derivWeierstrassP Set.univ :=
     fun x _ => Λ.meromorphic_derivWeierstrassP x
-  have hNonzero : meromorphicOrderAt Λ.derivWeierstrassP z ≠ ⊤ :=
-    hMeromorphic2.meromorphicOrderAt_ne_top_of_isPreconnected isPreconnected_univ (Set.mem_univ 0)
+  have hOrderNeTop : meromorphicOrderAt Λ.derivWeierstrassP z ≠ ⊤ :=
+    hMero.meromorphicOrderAt_ne_top_of_isPreconnected isPreconnected_univ (Set.mem_univ 0)
       (Set.mem_univ z) (deriv_weierstrass_p_order_ne_top Λ)
   exact (meromorphicOrderAt_ne_top_iff_eventually_ne_zero (Λ.meromorphic_derivWeierstrassP z)).1
-    hNonzero
+    hOrderNeTop
 
 theorem deriv_deriv_wp_of_ne_zero (Λ : PeriodPair) {z : ℂ} (hz : z ∉ Λ.lattice)
     (h0 : Λ.derivWeierstrassP z ≠ 0) :
@@ -88,14 +88,14 @@ theorem deriv_deriv_weierstrass_p2 (Λ : PeriodPair) {z : ℂ} (hz : z ∉ Λ.la
     ((Λ.analyticOnNhd_derivWeierstrassP z hz).deriv.continuousAt).sub
       (((Λ.analyticOnNhd_weierstrassP z hz).continuousAt.pow 2).const_mul 6 |>.sub
         continuousAt_const)
-  have hZeroTerm : Tendsto h (𝓝[≠] z) (𝓝 0) := by
+  have hTendsto26 : Tendsto h (𝓝[≠] z) (𝓝 0) := by
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [deriv_weierstrass_p_eventually_ne_zero Λ z,
       eventually_nhdsWithin_of_eventually_nhds (hopen.mem_nhds hz)] with w hw hFieldL
     rw [hh]
     simp only
     rw [deriv_deriv_wp_of_ne_zero Λ hFieldL hw, sub_self]
-  have := tendsto_nhds_unique (hcont.tendsto.mono_left nhdsWithin_le_nhds) hZeroTerm
+  have := tendsto_nhds_unique (hcont.tendsto.mono_left nhdsWithin_le_nhds) hTendsto26
   exact sub_eq_zero.1 this
 
 end SecondDerivSumFormula

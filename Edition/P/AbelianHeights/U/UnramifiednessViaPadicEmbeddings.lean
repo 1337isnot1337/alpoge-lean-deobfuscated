@@ -30,8 +30,8 @@ private theorem norm_integer_le_one3 (e : AlgebraicClosure ℚ →+* PadicAlgCl 
     (RingOfIntegers.isIntegral_coe b).map e.toIntAlgHom
   have hint' : IsIntegral v.integer (e (b : AlgebraicClosure ℚ)) := hint.tower_top
   obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.mp hint'
-  have hWitness : v (e (b : AlgebraicClosure ℚ)) ≤ 1 := hy ▸ y.2
-  have h2 : ‖e (b : AlgebraicClosure ℚ)‖₊ ≤ 1 := hWitness
+  have hValLe : v (e (b : AlgebraicClosure ℚ)) ≤ 1 := hy ▸ y.2
+  have h2 : ‖e (b : AlgebraicClosure ℚ)‖₊ ≤ 1 := hValLe
   exact_mod_cast h2
 
 private def padicMaximalIdeal (e : AlgebraicClosure ℚ →+* PadicAlgCl p) :
@@ -130,13 +130,13 @@ private theorem exists_unit_denominator2 (e : AlgebraicClosure ℚ →+* PadicAl
       simp
     have h2 : (z' : M)⁻¹ = algebraMap (𝓞 M) M a * (algebraMap (𝓞 M) M s)⁻¹ := by
       rw [← hr]; exact hFrac
-    have hzPrime2 : z' ≠ 0 := fun h0 => hzNe9 (by rw [← hz', h0]; rfl)
+    have hZNe : z' ≠ 0 := fun h0 => hzNe9 (by rw [← hz', h0]; rfl)
     have h3 : algebraMap (𝓞 M) M a * z' = algebraMap (𝓞 M) M s := by
-      have h4 : z' * (z' : M)⁻¹ = 1 := mul_inv_cancel₀ hzPrime2
+      have h4 : z' * (z' : M)⁻¹ = 1 := mul_inv_cancel₀ hZNe
       rw [h2] at h4
       field_simp at h4
       linear_combination h4
-    have hQEstimate : a ∉ Q := by
+    have haNotMem : a ∉ Q := by
       intro ha
       have h5 := congrArg (fun t : M => ‖e (t : AlgebraicClosure ℚ)‖) h3
       simp only [IntermediateField.coe_mul, map_mul, norm_mul] at h5
@@ -148,7 +148,7 @@ private theorem exists_unit_denominator2 (e : AlgebraicClosure ℚ →+* PadicAl
               mul_le_mul_of_nonneg_left hz (norm_nonneg _)
           _ < 1 := by rw [mul_one]; exact ha
       linarith
-    refine ⟨ι s, ι a, hs1 a hQEstimate, ?_⟩
+    refine ⟨ι s, ι a, hs1 a haNotMem, ?_⟩
     rw [hι, hι, ← hz']
     exact congrArg (fun t : M => (t : AlgebraicClosure ℚ)) h3
 
@@ -156,7 +156,7 @@ private theorem norm_sub_lt_one_of_integers {p : ℕ} [Fact p.Prime]
     (e : AlgebraicClosure ℚ →+* PadicAlgCl p) (g : AlgebraicClosure ℚ →+* AlgebraicClosure ℚ)
     (hg : ∀ c : 𝓞 (AlgebraicClosure ℚ), ‖e (g c - c)‖ < 1) (z : AlgebraicClosure ℚ)
     (hz : ‖e z‖ ≤ 1) : ‖e (g z - z)‖ < 1 := by
-  obtain ⟨b, s, hs, hAtomCount2⟩ := exists_unit_denominator2 e z hz
+  obtain ⟨b, s, hs, hZEq⟩ := exists_unit_denominator2 e z hz
   have hb := norm_integer_le_one3 e b
   have hgs : 1 ≤ ‖e (g s)‖ := by
     have h1 := IsUltrametricDist.norm_add_le_max (e (g s)) (e (s - g s))
@@ -168,8 +168,8 @@ private theorem norm_sub_lt_one_of_integers {p : ℕ} [Fact p.Prime]
     · exact absurd h3 (not_le.mpr h2)
   have key : (s : AlgebraicClosure ℚ) * g s * (g z - z) =
       s * (g b - b) - b * (g s - s) := by
-    have hgb : g (b : AlgebraicClosure ℚ) = g s * g z := by rw [← hAtomCount2, map_mul]
-    rw [hgb, ← hAtomCount2]; ring
+    have hgb : g (b : AlgebraicClosure ℚ) = g s * g z := by rw [← hZEq, map_mul]
+    rw [hgb, ← hZEq]; ring
   have hlt : ‖e ((s : AlgebraicClosure ℚ) * g s * (g z - z))‖ < 1 := by
     rw [key, sub_eq_add_neg, map_add]
     refine lt_of_le_of_lt (IsUltrametricDist.norm_add_le_max _ _) (max_lt ?_ ?_)
@@ -356,28 +356,28 @@ private theorem unramified_aux_ramification (K L : IntermediateField ℚ (Algebr
         ∃ γ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ, (∀ x : K, γ x = x) ∧
           AbelianVariety2.IsInertiaAt2 w γ ∧ ∀ x : L, γ x = σ x := by
   let : Algebra K L := (IntermediateField.inclusion h).toRingHom.toAlgebra
-  intro P _ hGeneratedAux σ hσ
+  intro P _ hPMax σ hσ
   have : IsScalarTower K L (AlgebraicClosure ℚ) := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   obtain ⟨Q, -, hQ, hQP⟩ := Ideal.exists_ideal_over_prime_of_isIntegral P
     (⊥ : Ideal (𝓞 (AlgebraicClosure ℚ)))
     (Ideal.comap_bot_le_of_injective _ (FaithfulSMul.algebraMap_injective _ _))
   have : Q.LiesOver P := ⟨hQP.symm⟩
-  obtain ⟨p, hp, hAux3⟩ := exists_nat_prime_mem_as_ideal K w
+  obtain ⟨p, hp, hPDvd⟩ := exists_nat_prime_mem_as_ideal K w
   have : Fact p.Prime := ⟨hp⟩
   have hpQ : (p : 𝓞 (AlgebraicClosure ℚ)) ∈ Q := by
-    have h1 := (Ideal.mem_of_liesOver P w.asIdeal (p : 𝓞 K)).mp hAux3
+    have h1 := (Ideal.mem_of_liesOver P w.asIdeal (p : 𝓞 K)).mp hPDvd
     have h2 := (Ideal.mem_of_liesOver Q P _).mp h1
     simpa using h2
   obtain ⟨e, he⟩ := exists_padic_embedding_of_prime p Q hpQ
   have hcoe : ∀ {F : Type} [Field F] [Algebra F (AlgebraicClosure ℚ)]
       (g : AlgebraicClosure ℚ ≃ₐ[F] AlgebraicClosure ℚ) (b : 𝓞 (AlgebraicClosure ℚ)),
       ((g • b : 𝓞 (AlgebraicClosure ℚ)) : AlgebraicClosure ℚ) = g b := fun _ _ ↦ rfl
-  have hAlgebraMapCoe : ∀ a : 𝓞 L, ((algebraMap (𝓞 L) (𝓞 (AlgebraicClosure ℚ)) a : 𝓞 (AlgebraicClosure ℚ)) :
+  have hAlgMap : ∀ a : 𝓞 L, ((algebraMap (𝓞 L) (𝓞 (AlgebraicClosure ℚ)) a : 𝓞 (AlgebraicClosure ℚ)) :
       AlgebraicClosure ℚ) = ((a : L) : AlgebraicClosure ℚ) := fun _ ↦ rfl
   have hSmulCoe : ∀ (g : L ≃ₐ[K] L) (a : 𝓞 L), ((g • a : 𝓞 L) : L) = g a := fun _ _ ↦ rfl
   let γ₀ : AlgebraicClosure ℚ ≃ₐ[K] AlgebraicClosure ℚ := σ.liftNormal (AlgebraicClosure ℚ)
-  have hGammaProp : ∀ x : L, γ₀ x = σ x := fun x ↦ σ.liftNormal_commutes (AlgebraicClosure ℚ) x
-  have hSigmaP : ∀ a : 𝓞 L, σ⁻¹ • a ∈ P ↔ a ∈ P := by
+  have hGammaEq : ∀ x : L, γ₀ x = σ x := fun x ↦ σ.liftNormal_commutes (AlgebraicClosure ℚ) x
+  have hInvMem : ∀ a : 𝓞 L, σ⁻¹ • a ∈ P ↔ a ∈ P := by
     intro a
     have h1 := hσ (σ⁻¹ • a)
     rw [smul_inv_smul] at h1
@@ -390,15 +390,15 @@ private theorem unramified_aux_ramification (K L : IntermediateField ℚ (Algebr
       algebraMap (𝓞 L) (𝓞 (AlgebraicClosure ℚ)) (σ⁻¹ • a) := by
     intro a
     apply RingOfIntegers.ext
-    rw [hcoe, hAlgebraMapCoe, hAlgebraMapCoe, hSmulCoe]
+    rw [hcoe, hAlgMap, hAlgMap, hSmulCoe]
     change γ₀.symm _ = _
-    rw [AlgEquiv.symm_apply_eq, hGammaProp]
+    rw [AlgEquiv.symm_apply_eq, hGammaEq]
     simp [AlgEquiv.aut_inv]
   have hUnderEq : (γ₀ • Q).under (𝓞 L) = Q.under (𝓞 L) := by
     ext a
     rw [Ideal.under_def, Ideal.under_def, Ideal.mem_comap, Ideal.mem_comap,
       Ideal.mem_pointwise_smul_iff_inv_smul_mem, hinv, ← Ideal.mem_of_liesOver Q P,
-      ← Ideal.mem_of_liesOver Q P, hSigmaP]
+      ← Ideal.mem_of_liesOver Q P, hInvMem]
   obtain ⟨δ, hδ⟩ := exists_aut_smul_eq_of_under_eq L (γ₀ • Q) Q hUnderEq
   have hres : ∀ (g : AlgebraicClosure ℚ ≃ₐ[L] AlgebraicClosure ℚ)
       (I : Ideal (𝓞 (AlgebraicClosure ℚ))),
@@ -408,27 +408,27 @@ private theorem unramified_aux_ramification (K L : IntermediateField ℚ (Algebr
     rw [Ideal.mem_pointwise_smul_iff_inv_smul_mem, Ideal.mem_pointwise_smul_iff_inv_smul_mem]
     rfl
   let γ₁ : AlgebraicClosure ℚ ≃ₐ[K] AlgebraicClosure ℚ := δ.restrictScalars K * γ₀
-  have hFixQ2 : γ₁ • Q = Q := by
+  have hFixQ : γ₁ • Q = Q := by
     rw [mul_smul, hres, ← hδ]
   have hGammaOneEq : ∀ x : L, γ₁ x = σ x := by
     intro x
     change δ (γ₀ x) = _
-    rw [hGammaProp]
+    rw [hGammaEq]
     exact δ.commutes (σ x)
-  have hMapEq12 : Q = Q.map (MulSemiringAction.toRingEquiv _ (𝓞 (AlgebraicClosure ℚ)) γ₁ :
+  have hQEq : Q = Q.map (MulSemiringAction.toRingEquiv _ (𝓞 (AlgebraicClosure ℚ)) γ₁ :
       𝓞 (AlgebraicClosure ℚ) →+* 𝓞 (AlgebraicClosure ℚ)) := by
-    conv_lhs => rw [← hFixQ2]
+    conv_lhs => rw [← hFixQ]
     rw [Ideal.pointwise_smul_def]
     rfl
-  let ρ₀ := Ideal.quotientEquiv Q Q (MulSemiringAction.toRingEquiv _ _ γ₁) hMapEq12
-  have hBoundAux : ∀ b, ρ₀ (Ideal.Quotient.mk Q b) = Ideal.Quotient.mk Q (γ₁ • b) := fun _ ↦ rfl
+  let ρ₀ := Ideal.quotientEquiv Q Q (MulSemiringAction.toRingEquiv _ _ γ₁) hQEq
+  have hRhoMk : ∀ b, ρ₀ (Ideal.Quotient.mk Q b) = Ideal.Quotient.mk Q (γ₁ • b) := fun _ ↦ rfl
   have hfix : ∀ a : 𝓞 L, Ideal.Quotient.mk Q (γ₁ • algebraMap (𝓞 L) (𝓞 (AlgebraicClosure ℚ)) a) =
       Ideal.Quotient.mk Q (algebraMap (𝓞 L) (𝓞 (AlgebraicClosure ℚ)) a) := by
     intro a
     have e1 : γ₁ • algebraMap (𝓞 L) (𝓞 (AlgebraicClosure ℚ)) a =
         algebraMap (𝓞 L) (𝓞 (AlgebraicClosure ℚ)) (σ • a) := by
       apply RingOfIntegers.ext
-      rw [hcoe, hAlgebraMapCoe, hAlgebraMapCoe, hSmulCoe, hGammaOneEq]
+      rw [hcoe, hAlgMap, hAlgMap, hSmulCoe, hGammaOneEq]
     rw [e1, Ideal.Quotient.eq, ← map_sub, ← Ideal.mem_of_liesOver Q P]
     exact hσ a
   let ρ : (𝓞 (AlgebraicClosure ℚ) ⧸ Q) ≃ₐ[𝓞 L ⧸ P] (𝓞 (AlgebraicClosure ℚ) ⧸ Q) :=
@@ -436,7 +436,7 @@ private theorem unramified_aux_ramification (K L : IntermediateField ℚ (Algebr
       intro x
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
       change ρ₀ (Ideal.Quotient.mk Q (algebraMap _ _ a)) = Ideal.Quotient.mk Q (algebraMap _ _ a)
-      rw [hBoundAux, hfix])
+      rw [hRhoMk, hfix])
   obtain ⟨δ₂, -, hδ₂⟩ := exists_aut_stabilizing_prime_lifting_residue L P Q ρ
   let γ : AlgebraicClosure ℚ ≃ₐ[K] AlgebraicClosure ℚ := (δ₂.restrictScalars K)⁻¹ * γ₁
   have hγ : ∀ x : L, γ x = σ x := by
@@ -444,7 +444,7 @@ private theorem unramified_aux_ramification (K L : IntermediateField ℚ (Algebr
     change δ₂.symm (γ₁ x) = _
     rw [hGammaOneEq, AlgEquiv.symm_apply_eq]
     exact (δ₂.commutes (σ x)).symm
-  have trivialData2 : ∀ c : 𝓞 (AlgebraicClosure ℚ), ‖e (γ c - c)‖ < 1 := by
+  have hNormLt : ∀ c : 𝓞 (AlgebraicClosure ℚ), ‖e (γ c - c)‖ < 1 := by
     intro c
     have h1 : δ₂ • (γ • c) = γ₁ • c := by
       apply RingOfIntegers.ext
@@ -461,14 +461,14 @@ private theorem unramified_aux_ramification (K L : IntermediateField ℚ (Algebr
     rw [Ideal.mem_of_liesOver P w.asIdeal, Ideal.mem_of_liesOver Q P, he]
     rfl
   · intro z hz
-    exact norm_sub_lt_one_of_integers e (γ : AlgebraicClosure ℚ →+* AlgebraicClosure ℚ) trivialData2 z hz
+    exact norm_sub_lt_one_of_integers e (γ : AlgebraicClosure ℚ →+* AlgebraicClosure ℚ) hNormLt z hz
 
 public theorem isUnramifiedIn_of_fixed_condition : unramified_of_inertiaTrivial := by
   intro K L _ _ h hs w hfix
   let : Algebra K L := (IntermediateField.inclusion h).toRingHom.toAlgebra
   by_contra hn
-  obtain ⟨P, hP, hlo, σ, hσ, hBounds2⟩ := unramified_aux_residue K L h w (unramified_aux_inertia K L h hs) hn
-  obtain ⟨γ, hK, hI, hL⟩ := unramified_aux_ramification K L h w P hlo σ hBounds2
+  obtain ⟨P, hP, hlo, σ, hσ, hFrob⟩ := unramified_aux_residue K L h w (unramified_aux_inertia K L h hs) hn
+  obtain ⟨γ, hK, hI, hL⟩ := unramified_aux_ramification K L h w P hlo σ hFrob
   apply hσ
   ext x
   have h1 := hfix γ hK hI x x.2

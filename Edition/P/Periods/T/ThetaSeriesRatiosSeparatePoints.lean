@@ -47,11 +47,11 @@ private theorem translate_eq_of_proportional_values (h : CellAssignment Ω) (hM 
     translateWitt 1 (torsion_of_smooth_case M u) (thetaChar Ω) a = c * translateWitt 1 (torsion_of_smooth_case M u) (thetaChar Ω) a' := by
   have : NeZero M := ⟨hM⟩
   obtain ⟨r, hr⟩ := reduce2 (m := M) u
-  obtain ⟨v, hWitness⟩ := hr 0
+  obtain ⟨v, hv⟩ := hr 0
   have e₀ : up (0 : LayeredIndex (Fin g) M) = 0 := by ext <;> simp [up]
-  rw [e₀, zero_add, zero_add] at hWitness
+  rw [e₀, zero_add, zero_add] at hv
   have e₁ : torsion_of_smooth_case M u = point2 r + localShiftPoint v := by
-    rw [torsion_of_smooth_case, hWitness, latticePoint_add, latticePoint_zsmul, smul_add, torsionPoint_eq_inv_smul, Int.cast_natCast,
+    rw [torsion_of_smooth_case, hv, latticePoint_add, latticePoint_zsmul, smul_add, torsionPoint_eq_inv_smul, Int.cast_natCast,
       inv_smul_smul₀ (Nat.cast_ne_zero.2 hM)]
   have e₂ := translate_translate2 1 (point2 r) (localShiftPoint v) (thetaChar Ω)
   rw [h.translate_lattice_thetaChar, translate_smul] at e₂
@@ -68,7 +68,7 @@ theorem sub_eq_level_smul_of_proportional (h : CellAssignment Ω) (hM : M ≠ 0)
     (e : trivialAbelianVariety M Ω a = c • trivialAbelianVariety M Ω a') : ∃ l, a - a' = (M : ℝ) • localShiftPoint l := by
   have M₀ : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hM
   obtain ⟨j, hj⟩ := h₂
-  have cellsFromWires (u) (t : LayeredIndex (Fin g) 2) : torsion_of_smooth_case M (u + (j : ℤ) • up t) = torsion_of_smooth_case M u + point2 t := by
+  have hShift (u) (t : LayeredIndex (Fin g) 2) : torsion_of_smooth_case M (u + (j : ℤ) • up t) = torsion_of_smooth_case M u + point2 t := by
     rw [torsion_of_smooth_case, torsion_of_smooth_case, latticePoint_add, latticePoint_zsmul, smul_add, torsionPoint_eq_inv_smul, smul_smul]
     congr 2
     rw [inv_mul_eq_iff_eq_mul₀ M₀, hj]
@@ -77,7 +77,7 @@ theorem sub_eq_level_smul_of_proportional (h : CellAssignment Ω) (hM : M ≠ 0)
   have zero : torsion_of_smooth_case M (0 : (Fin g → ℤ) × (Fin g → ℤ)) = 0 := by rw [torsion_of_smooth_case, latticePoint_zero, smul_zero]
   obtain ⟨m, hm⟩ := h.exists_lattice_of_levelTwo_proportional (a := (2 : ℝ)⁻¹ • a) (a' := (2 : ℝ)⁻¹ • a') (c := c) (funext fun t => by
     have e₁ := translate_eq_of_proportional_values h hM e (0 + (j : ℤ) • up t)
-    rw [cellsFromWires, zero, zero_add] at e₁
+    rw [hShift, zero, zero_add] at e₁
     simpa only [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, Nat.cast_ofNat, smul_inv_smul₀ (two_ne_zero' ℝ), Pi.smul_apply, smul_eq_mul] using e₁)
   have ha : a = a' + localShiftPoint ((2 : ℤ) • m) := by
     rw [inv_smul_eq_iff₀ two_ne_zero, smul_add, smul_inv_smul₀ two_ne_zero] at hm
@@ -87,7 +87,7 @@ theorem sub_eq_level_smul_of_proportional (h : CellAssignment Ω) (hM : M ≠ 0)
       ex ((2 * sym (torsion_of_smooth_case M u) (localShiftPoint l) : ℝ) : ℂ) = c := by
     obtain ⟨t, ht⟩ := Function.ne_iff.1 (trivialAbelianVariety_ne_zero h even_two two_ne_zero (a' + torsion_of_smooth_case M u))
     have e₁ := translate_eq_of_proportional_values h hM e (u + (j : ℤ) • up t)
-    rw [cellsFromWires, ha, translateTheta_add_lattice h] at e₁
+    rw [hShift, ha, translateTheta_add_lattice h] at e₁
     have n₁ : translateWitt 1 (torsion_of_smooth_case M u + point2 t) (thetaChar Ω) a' ≠ 0 := by
       rw [theta_const_eq_translate h, translateWitt, add_assoc] at ht
       exact mul_ne_zero (ex_ne_zero _) (right_ne_zero_of_mul ht)
@@ -128,11 +128,11 @@ theorem theta_ratios_separate_off_null_set (h : sourceSiegel Ω) (hM : M ≠ 0) 
           z ≠ z' → ∃ c, thetaSeries M Ω z c / thetaSeries M Ω z b ≠
             thetaSeries M Ω z' c / thetaSeries M Ω z' b := by
   refine ⟨_, volume_zero_set_eq_zero (differentiable_theta_series (M := M) h b) (theta_series_ne_zero h b),
-    fun _ hz => hz, fun p q p' q' hp hp' z hz z' hz' hSplit5 hImage3 ne => ?_⟩
+    fun _ hz => hz, fun p q p' q' hp hp' z hz z' hz' hLeftEq hRightEq ne => ?_⟩
   by_contra hc
   push Not at hc
-  have hZEq9 : z = remaining_condition Ω (q, p) := hSplit5.trans (add_comm _ _)
-  have hZPrimeEq2 : z' = remaining_condition Ω (q', p') := hImage3.trans (add_comm _ _)
+  have hZEq9 : z = remaining_condition Ω (q, p) := hLeftEq.trans (add_comm _ _)
+  have hZPrimeEq2 : z' = remaining_condition Ω (q', p') := hRightEq.trans (add_comm _ _)
   obtain ⟨d, d₀, hd⟩ := exists_common_theta_series_factor (M := M) h (q, p)
   obtain ⟨d', -, hd'⟩ := exists_common_theta_series_factor (M := M) h (q', p')
   rw [← hZEq9] at hd
@@ -158,6 +158,6 @@ theorem theta_ratios_separate_off_null_set (h : sourceSiegel Ω) (hM : M ≠ 0) 
     simpa [k₀, sub_eq_zero] using e
   have e₁ : q = q' := funext fun i => key (hp i).2 (hp' i).2 (congrFun (congrArg Prod.fst hl) i)
   have e₂ : p = p' := funext fun i => key (hp i).1 (hp' i).1 (congrFun (congrArg Prod.snd hl) i)
-  exact ne (by rw [hSplit5, hImage3, e₁, e₂])
+  exact ne (by rw [hLeftEq, hRightEq, e₁, e₂])
 
 end PeriodLatticeRealization

@@ -26,7 +26,7 @@ structure RectangleRepresentation : Type 1 where
   coefficientSpace : Type
   [coeffFintype : Fintype coefficientSpace]
   wt : coefficientSpace → ℕ
-  weight_pos3 : ∀ s, 0 < wt s
+  hWeightPos10 : ∀ s, 0 < wt s
   s : Γ → Fin 3 → coefficientSpace
   sectionWeight : ∀ c j, wt (s c j) = 4
   inf : Fin 2 → coefficientSpace
@@ -42,7 +42,7 @@ def chartDegree2 : ℕ := 8 * σ.g - 8
 
 abbrev baseChart : σ.Γ := σ.base 0
 
-section EvaluationInput
+section AuxLemmas22
 
 variable {R : Type} [CommRing R] (G : σ.Γ → R[X][Y]) (N : σ.coefficientSpace → R[X][Y])
 
@@ -64,7 +64,7 @@ def infinityCoverCondition : Prop :=
   G σ.baseChart ∣ N (σ.s (σ.base 1) 0) ^ 19 - (N (σ.inf 0) * N (σ.s σ.baseChart 0) ^ 9 +
     N (σ.inf 1) * (N (σ.s σ.baseChart 0) ^ 8 * derivative (G σ.baseChart) ^ (4 * σ.chartDegree2)))
 
-end EvaluationInput
+end AuxLemmas22
 
 inductive ChartParameterIndex : Type
   | eqn (c : σ.Γ) (q : BivariateCoeffIndex σ.chartDegree2)
@@ -104,7 +104,7 @@ structure Core : Prop where
   nonzero : ∀ c, IsCoefficientDual (fun (_ : Unit) q => x (.nonzero c q)) fun _ =>
     (baseNumerator x (σ.s c 0) * σ.homogenizedDerivative (equation2 x) (baseNumerator x) c) %ₘ baseEquation x
   hDividesDiff : baseEquation x ∣ baseNumerator x (σ.s σ.baseChart 1) - C X * baseNumerator x (σ.s σ.baseChart 0)
-  scaledFamily : baseEquation x ∣ baseNumerator x (σ.s σ.baseChart 2) - Y * baseNumerator x (σ.s σ.baseChart 0)
+  hDivides6 : baseEquation x ∣ baseNumerator x (σ.s σ.baseChart 2) - Y * baseNumerator x (σ.s σ.baseChart 0)
   eqn : ∀ c, baseEquation x ∣ σ.evalHomogenizedNumerator (baseNumerator x) c σ.chartDegree2 (equation2 x c)
   transition : ∀ c s, σ.IsChartTransition (equation2 x) (baseNumerator x) c (σ.wt s) (baseNumerator x s) (chartNumerator x c s)
   cover : ∀ b j, baseEquation x ∣ baseNumerator x (σ.s (σ.base b) j) ^ (4 * σ.chartDegree2 + 1) -
@@ -127,7 +127,7 @@ structure BranchSetup (σ : RectangleRepresentation) : Type where
   wtEta : σ.wt eta + 1 = 4 * m
   top : Fin r → Fin (σ.chartDegree2 * d) → σ.coefficientSpace
   bot : Fin r → Fin (σ.chartDegree2 * d) → σ.coefficientSpace
-  eq_zero_of_large_weight : ∀ i e, σ.wt (bot i e) = σ.wt (top i e) + (e.val + 1) * σ.wt eta
+  wtRelation : ∀ i e, σ.wt (bot i e) = σ.wt (top i e) + (e.val + 1) * σ.wt eta
   mid2 : Fin r → σ.coefficientSpace
   wtMid : ∀ i, σ.wt (mid2 i) = 4 * M
   inner2 : Fin r → Fin (σ.chartDegree2 * d) → σ.coefficientSpace

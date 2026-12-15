@@ -178,15 +178,15 @@ namespace ArithmeticCore.NumberFields
 
 theorem exists_place_pow_ge_ideal_norm {F : Type*} [Field F] [NumberField F]
     {I : FractionalIdeal (𝓞 F)⁰ F} {b : F}
-    (hb : b ∈ I) (hNonneg6 : b ≠ 0) : ∃ w : InfinitePlace F, ((FractionalIdeal.absNorm I : ℚ) : ℝ) ≤
+    (hb : b ∈ I) (hbNeZero24 : b ≠ 0) : ∃ w : InfinitePlace F, ((FractionalIdeal.absNorm I : ℚ) : ℝ) ≤
         w b ^ finrank ℚ F := by
   classical
   have hI : I ≠ 0 := by
     rintro rfl
-    exact hNonneg6 ((FractionalIdeal.mem_zero_iff _).mp hb)
+    exact hbNeZero24 ((FractionalIdeal.mem_zero_iff _).mp hb)
   set S := FractionalIdeal.spanSingleton (𝓞 F)⁰ b with hS
   have hSI : S ≤ I := FractionalIdeal.spanSingleton_le_iff_mem.mpr hb
-  have hS0 : S ≠ 0 := FractionalIdeal.spanSingleton_ne_zero_iff.mpr hNonneg6
+  have hS0 : S ≠ 0 := FractionalIdeal.spanSingleton_ne_zero_iff.mpr hbNeZero24
   set J := I⁻¹ * S with hIndexJ
   have hIJ : I * J = S := by rw [hIndexJ, ← mul_assoc, mul_inv_cancel₀ hI, one_mul]
   have hJ1 : J ≤ 1 := by

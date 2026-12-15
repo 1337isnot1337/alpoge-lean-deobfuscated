@@ -21,9 +21,9 @@ theorem exists_admissible_of_powerBasis {L : AlgebraicIntermediateField2} [Numbe
     (hK : K ≤ L) {H B : ℕ} (short : ∀ z, IsHeightBounded2 H z → z ∈ L) (dim : pb.dim ≤ B)
     (coeff : ∀ i, ((minpoly ℤ pb.gen).coeff i).natAbs ≤ B)
     (coord : ∀ x : L, (∃ σ : L ≃ₐ[ℚ] L, x = σ pb.gen) ∨ (∃ i, (x : AlgebraicClosureRat) = β i) ∨ IsHeightBounded2 H x →
-      ∀ i, pb.basis.repr x i ∈ FrameGramIdentities.boundedRationals3 B) :
+      ∀ i, pb.basis.repr x i ∈ hDenominator2.boundedRationals3 B) :
     ∃ s ∈ range B, ∃ f ∈ Fintype.piFinset fun _ : Fin (s + 1) => Icc (-B : ℤ) B,
-      ∃ κ ∈ Fintype.piFinset fun _ => powerBasisCombinations f (FrameGramIdentities.boundedRationals3 B), IsAdmissible16 T H B κ := by
+      ∃ κ ∈ Fintype.piFinset fun _ => powerBasisCombinations f (hDenominator2.boundedRationals3 B), IsAdmissible16 T H B κ := by
   classical
   have deg := pb.natDegree_minpoly
   have top := pb.adjoin_gen_eq_top
@@ -50,7 +50,7 @@ theorem exists_admissible_of_powerBasis {L : AlgebraicIntermediateField2} [Numbe
     obtain ⟨b, -⟩ := exists_adapted_basis5 (f := f)
     exact ⟨.ofBijective ψ (bijective_of_surjective_of_finrank_eq b ((AlgHom.range_eq_top ψ).1 (top_unique (top.ge.trans
       (Algebra.adjoin_le (Set.singleton_subset_iff.2 ⟨_, hψ⟩))))) rank.symm), hψ⟩
-  have small (x : L) (h) : φ.symm x ∈ powerBasisCombinations f (FrameGramIdentities.boundedRationals3 B) :=
+  have small (x : L) (h) : φ.symm x ∈ powerBasisCombinations f (hDenominator2.boundedRationals3 B) :=
     mem_image.2 ⟨c.repr x, Fintype.mem_piFinset.2 (coord x h),
     φ.injective (by
       simpa only [map_sum, map_smul, map_pow, hφ, ← hc, φ.apply_symm_apply] using c.sum_repr x)⟩
@@ -75,7 +75,7 @@ theorem exists_admissible_of_powerBasis {L : AlgebraicIntermediateField2} [Numbe
         (.inl ((minpoly.exists_algEquiv_of_root' (Algebra.IsAlgebraic.isAlgebraic θ) k).imp
         fun _ => Eq.symm))
   · obtain ⟨r, hr⟩ := eval_eq_prod_of_splits (L := AlgebraicClosureRat) P₀ (IsAlgClosed.splits _)
-    have hRootSpec3 (i) : IsHeightBounded2 H (r i) := by
+    have hRSpec (i) : IsHeightBounded2 H (r i) := by
       refine ⟨ofFn (d + 1) P, fun e =>
         P₀ (congrFun (injective_ofFn _ (e.trans (map_zero _).symm)) _),
         Nat.lt_succ_iff.1 ((ofFn_natDegree_lt le_add_self _).trans_le (mem_range.1 hd)), fun k =>
@@ -87,8 +87,8 @@ theorem exists_admissible_of_powerBasis {L : AlgebraicIntermediateField2} [Numbe
         · simp [ofFn_coeff_eq_zero_of_ge _ ge]
       · simpa [ofFn_eq_sum_monomial, aeval_monomial] using
           (hr (r i)).trans (mul_eq_zero_of_right _ (prod_eq_zero (mem_univ i) (sub_self _)))
-    refine ⟨fun i => φ.symm ⟨r i, short _ (hRootSpec3 i)⟩, Fintype.mem_piFinset.2 fun i =>
-      small _ (.inr (.inr (hRootSpec3 i))), fun j _ => φ.injective (Subtype.ext ?_)⟩
+    refine ⟨fun i => φ.symm ⟨r i, short _ (hRSpec i)⟩, Fintype.mem_piFinset.2 fun i =>
+      small _ (.inr (.inr (hRSpec i))), fun j _ => φ.injective (Subtype.ext ?_)⟩
     simpa [map_intCast φ] using hr j
 
 end Reduction24.PeriodEncodingEnumeration

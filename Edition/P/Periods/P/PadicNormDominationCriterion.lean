@@ -187,7 +187,7 @@ theorem IsGaloisEmbedding2.scaled_div_iff_norm_dominated (h : IsGaloisEmbedding2
     (pow_le_pow_of_le_one (norm_nonneg _) e.le deg).trans
     (norm_pow_le_inv_of_not_dvd (root j) e (by
       simpa [(minpoly.monic int).coeff_natDegree, Int.natCast_dvd] using prime.ne_one))
-  have exists_cubic_dominant : denominatorDeterminantBound u * denominatorDeterminantBound (z i) ≤ p ^ (denominatorDeterminantBound u * ∑ i,
+  have hDetProductLePow : denominatorDeterminantBound u * denominatorDeterminantBound (z i) ≤ p ^ (denominatorDeterminantBound u * ∑ i,
     denominatorDeterminantBound (z i)) := (Nat.mul_le_mul_left _ (Finset.single_le_sum
     (f := fun i => denominatorDeterminantBound (z i)) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))).trans
       (Nat.lt_pow_self prime.one_lt).le
@@ -199,6 +199,6 @@ theorem IsGaloisEmbedding2.scaled_div_iff_norm_dominated (h : IsGaloisEmbedding2
     positivity) small _) hu (norm_nonneg _)
     (by positivity)) z₀.le).trans ?_
   rw [inv_pow, mul_left_comm, inv_mul_le_one₀ (by positivity), mul_comm]
-  exact_mod_cast exists_cubic_dominant
+  exact_mod_cast hDetProductLePow
 
 end Reduction24.PeriodEncodingEnumeration

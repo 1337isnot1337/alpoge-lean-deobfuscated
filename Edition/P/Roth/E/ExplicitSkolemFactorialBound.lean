@@ -18,7 +18,7 @@ def explicitSkolemSearchBound (N M : ℕ) : ℕ :=
       (1 + P * (M + 1) + N * R + (N + 1) * ((F + 1) * (2 * F ^ 3)) * (M + 2)) + R + 1
   (N + 1) * (P * (T + 1)) + N + P
 
-namespace ExplicitConstantsForm2
+namespace ExponentialSums
 
 theorem sum_range_succ_le_mul {f : ℕ → ℕ} {m c : ℕ} (h : ∀ i ≤ m, f i ≤ c) :
     ∑ i ∈ Finset.range (m + 1), f i ≤ (m + 1) * c := by
@@ -62,10 +62,10 @@ theorem skolem_aux_bound_mono {N' N : ℕ} (M : ℕ) (h : N' ≤ N) :
     zeroThreshold N' M ≤ zeroThreshold N M := by
   unfold zeroThreshold zeroSetConst
   have hL := skolem_period_mono h
-  have hLBound : 0 < 2 * skolemResiduePeriod N := Nat.mul_pos two_pos (Nat.factorial_pos _)
+  have hTwiceFactorialPos : 0 < 2 * skolemResiduePeriod N := Nat.mul_pos two_pos (Nat.factorial_pos _)
   exact Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.pow_le_pow_left h 2)
     (Nat.pow_le_pow_right (Nat.succ_pos M) hL))
-    (pow_le_pow_of_le_of_pos (Nat.mul_le_mul_left 2 hL) h hLBound)) (factorial_power_bound_mono M h)
+    (pow_le_pow_of_le_of_pos (Nat.mul_le_mul_left 2 hL) h hTwiceFactorialPos)) (factorial_power_bound_mono M h)
 
 theorem rec_bound_sum_le {N' N : ℕ} (h : N' ≤ N) :
     sumConstA explicitRecBound N' ≤ (N + 1) * ((N.factorial + 1) * explicitRecBound N N N.factorial) := by
@@ -115,11 +115,11 @@ theorem skolem_bound_le_explicit (N M : ℕ) :
   unfold zeroSearchCutoff
   exact Nat.add_le_add_right hs _
 
-end ExplicitConstantsForm2
+end ExponentialSums
 
 theorem first_zero_within_explicit_bound : FirstZeroWithinBound explicitSkolemSearchBound := fun N M c u0 hc hu hz => by
   obtain ⟨k, hk, h⟩ := skolem_bound_of_bounds explicitRecBound cubicDegreeBound explicit_rec_bound_valid cube_bound_valid
     N M c u0 hc hu hz
-  exact ⟨k, hk.trans (ExplicitConstantsForm2.skolem_bound_le_explicit N M), h⟩
+  exact ⟨k, hk.trans (ExponentialSums.skolem_bound_le_explicit N M), h⟩
 
 end ArithmeticCore.Roth2.Subspace2

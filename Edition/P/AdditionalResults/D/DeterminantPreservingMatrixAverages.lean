@@ -13,7 +13,7 @@ public import P.Consequences.R.RationalPrincipalPartRealizationPart2
 open ArithmeticResults UpperHalfPlane Matrix Real Module
 open scoped MatrixGroups Classical
 
-namespace LargeGaloisImages.hKPow
+namespace LargeGaloisImages.Proof10
 noncomputable section
 
 variable {p : ℕ} [Fact p.Prime]
@@ -36,15 +36,13 @@ def mapSubspace (κ : detPreservingGroup p) (U : Sub p) : Sub p := U.map (κ.1 :
 
 theorem det_equiv_apply (κ : detPreservingGroup p) (X : ModMatrix p) : (κ.1 X).det = X.det := κ.2 X
 
-theorem pairing_equiv_apply (κ : detPreservingGroup p) (X Y : ModMatrix p) : traceAdjugatePairing (κ.1 X) (κ.1 Y) =
-    traceAdjugatePairing X Y := by
+theorem pairing_equiv_apply (κ : detPreservingGroup p) (X Y : ModMatrix p) : traceAdjugatePairing (κ.1 X) (κ.1 Y) = traceAdjugatePairing X Y := by
   rw [tracePairing_eq_det_add_sub, tracePairing_eq_det_add_sub, ← map_add, det_equiv_apply, det_equiv_apply, det_equiv_apply]
 
 theorem equiv_mem_image_iff (κ : detPreservingGroup p) (U : Sub p) (X : ModMatrix p) : κ.1 X ∈ mapSubspace κ U ↔ X ∈ U := by
   simp [mapSubspace]
 
-theorem equiv_ortho_image_iff (κ : detPreservingGroup p) (U : Sub p) (X : ModMatrix p) : OrthogonalToSubspace
-    (mapSubspace κ U) (κ.1 X) ↔ OrthogonalToSubspace U X := by
+theorem equiv_ortho_image_iff (κ : detPreservingGroup p) (U : Sub p) (X : ModMatrix p) : OrthogonalToSubspace (mapSubspace κ U) (κ.1 X) ↔ OrthogonalToSubspace U X := by
   refine ⟨fun h Y hY => ?_, fun h Y hY => ?_⟩
   · rw [← pairing_equiv_apply κ]
     exact h _ ((equiv_mem_image_iff κ U Y).2 hY)
@@ -62,10 +60,8 @@ theorem mapSubspace_mul (κ σ : detPreservingGroup p) (U : Sub p) : mapSubspace
   change _ ↔ κ.1 (σ.1 Z) ∈ _
   rw [equiv_mem_image_iff, equiv_mem_image_iff]
 
-theorem sum_equiv_action_invariant {R : Type*} [AddCommMonoid R] (σ : detPreservingGroup p) (f : Sub p →
-    ModMatrix p → R) (U : Sub p) (X : ModMatrix p) :
-    ∑ κ : detPreservingGroup p, f (mapSubspace κ (mapSubspace σ U)) (κ.1 (σ.1 X)) = ∑ κ : detPreservingGroup p,
-        f (mapSubspace κ U) (κ.1 X) := by
+theorem sum_equiv_action_invariant {R : Type*} [AddCommMonoid R] (σ : detPreservingGroup p) (f : Sub p → ModMatrix p → R) (U : Sub p) (X : ModMatrix p) :
+    ∑ κ : detPreservingGroup p, f (mapSubspace κ (mapSubspace σ U)) (κ.1 (σ.1 X)) = ∑ κ : detPreservingGroup p, f (mapSubspace κ U) (κ.1 X) := by
   rw [← Equiv.sum_comp (Equiv.mulRight σ) fun κ : detPreservingGroup p => f (mapSubspace κ U) (κ.1 X)]
   refine Finset.sum_congr rfl fun κ _ => ?_
   rw [← mapSubspace_mul]
@@ -114,10 +110,10 @@ theorem hasSum_shift_iff {a : ℤ → ℂ} {q s : ℂ} (hq : q ≠ 0) {M : ℕ} 
 theorem mono_order {F : ModMatrix p → ℍ → ℂ} {A M : ℕ} {c : ℤ → ModMatrix p → ℂ} (h : HasMatrixLaurentExpansion F A c)
     (hM : ∀ (m : ℤ) X, m < -(M : ℤ) → c m X = 0) : HasMatrixLaurentExpansion F M c := by
   intro X
-  obtain ⟨⟨hd, hs⟩, hLow4, hcong⟩ := h X
+  obtain ⟨⟨hd, hs⟩, hMBound, hcong⟩ := h X
   refine ⟨⟨hd, fun τ => ?_⟩, fun m => hM m X, hcong⟩
   have hq : Function.Periodic.qParam (p : ℝ) τ ≠ 0 := Complex.exp_ne_zero _
-  have h1 := (hasSum_shift_iff (a := fun m => c m X) hq M hLow4).2 (hs τ)
+  have h1 := (hasSum_shift_iff (a := fun m => c m X) hq M hMBound).2 (hs τ)
   rw [Nat.add_comm] at h1
   exact (hasSum_shift_iff (a := fun m => c m X) hq A fun m => hM m X).1 h1
 
@@ -140,18 +136,18 @@ theorem exists_scaled_coefficient_form {i M : ℕ} {a b : ℕ → ℚ} (h0 : ∀
     by_cases hU : finrank (ZMod p) U = i
     swap
     · exact ⟨1, 0, 0, one_pos, fun h => absurd h hU⟩
-    obtain ⟨F, P, ⟨⟨-, hS⟩, A, d, c, hd, hc, hq⟩, ⟨A', c', hc', hGenCond⟩, hP⟩ := h U hU
+    obtain ⟨F, P, ⟨⟨-, hS⟩, A, d, c, hd, hc, hq⟩, ⟨A', c', hc', hAEq⟩, hP⟩ := h U hU
     obtain rfl := hc.coeffs_unique hc'
     choose z hz using hq
     obtain rfl : c = fun m X => (z m X : ℂ) / d := by funext m X; exact hz m X
     refine ⟨d, F, z, hd, fun _ => ⟨mono_order hc fun m X hm => ?_, hS, fun m X hX => ?_⟩⟩
     · obtain ⟨n, rfl⟩ : ∃ n : ℕ, m = -(n : ℤ) := ⟨(-m).toNat, by omega⟩
       by_cases hX : (n : ZMod p) = X.det
-      · have := hGenCond n X
+      · have := hAEq n X
         rw [hP n X hX, (h0 n (by omega)).1, (h0 n (by omega)).2] at this
         simpa using this
       · exact (hc X).2.2 _ (by simpa using hX)
-    · have h1 := hGenCond m X
+    · have h1 := hAEq m X
       have hd' : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
       rw [hP m X hX, div_eq_iff hd', mul_comm] at h1
       apply Complex.ofReal_injective
@@ -186,8 +182,8 @@ theorem averaged_matrix_form_properties {i y M d : ℕ} {a b : ℕ → ℚ} (ha 
       (fun U X τ => 2 * p * d * ∑ κ : detPreservingGroup p, F (mapSubspace κ U) (κ.1 X) τ) U := by
   have hκ := fun κ : detPreservingGroup p => h (mapSubspace κ U) ((finrank_equiv_image κ U).trans hU)
   have hd' : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
-  have hZero : ∀ n : ℤ, (n : ℂ) / d = 0 → n = 0 := fun n hn => by simpa [hd.ne'] using hn
-  have hVal2 : ∀ (m : ℕ) X, (m : ZMod p) = X.det →
+  have hIntDivZero : ∀ n : ℤ, (n : ℂ) / d = 0 → n = 0 := fun n hn => by simpa [hd.ne'] using hn
+  have hSumEq : ∀ (m : ℕ) X, (m : ZMod p) = X.det →
       (((2 * p : ℤ) * ∑ κ : detPreservingGroup p, z (mapSubspace κ U) (-(m : ℤ)) (κ.1 X) : ℤ) : ℝ) =
         (2 * p * d * Fintype.card (detPreservingGroup p) : ℕ) *
           ((if X ∈ U then (a m : ℝ) else 0) + if OrthogonalToSubspace U X then (b m : ℝ) else 0) := fun m X hX => by
@@ -196,7 +192,7 @@ theorem averaged_matrix_form_properties {i y M d : ℕ} {a b : ℕ → ℚ} (ha 
     simp only [equiv_mem_image_iff, equiv_ortho_image_iff, Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
     ring
   refine ⟨fun X => ⟨?_, fun τ => ?_⟩, fun X τ => ?_, fun m X => dvd_mul_right _ _,
-    fun m X hm => ?_, fun m X hm => ?_, fun X hX hXZero => ?_, fun m X hm hmM hX => ?_,
+    fun m X hm => ?_, fun m X hm => ?_, fun X hX hXProp => ?_, fun m X hm hmM hX => ?_,
     fun g h hgh m X => ?_, fun U' hU' m X => ?_⟩
   · refine mdifferentiable_const.mul ?_
     have := MDifferentiable.sum (t := Finset.univ) fun κ _ => ((hκ κ).1 (κ.1 X)).1.1
@@ -220,13 +216,13 @@ theorem averaged_matrix_form_properties {i y M d : ℕ} {a b : ℕ → ℚ} (ha 
     simp only [Finset.mul_sum]
     refine Finset.sum_congr rfl fun Y _ => Finset.sum_congr rfl fun κ _ => ?_
     ring
-  · rw [Finset.sum_eq_zero fun κ _ => hZero _ (((hκ κ).1 (κ.1 X)).2.1 m hm), mul_zero]
-  · rw [Finset.sum_eq_zero fun κ _ => hZero _ (((hκ κ).1 (κ.1 X)).2.2 m (by rwa [det_equiv_apply])), mul_zero]
-  · have := hVal2 0 X (by simp [hX])
+  · rw [Finset.sum_eq_zero fun κ _ => hIntDivZero _ (((hκ κ).1 (κ.1 X)).2.1 m hm), mul_zero]
+  · rw [Finset.sum_eq_zero fun κ _ => hIntDivZero _ (((hκ κ).1 (κ.1 X)).2.2 m (by rwa [det_equiv_apply])), mul_zero]
+  · have := hSumEq 0 X (by simp [hX])
     rw [Nat.cast_zero, neg_zero] at this
     rw [this, ha, hb]
     simp [wt]
-  · rw [hVal2 m X hX]
+  · rw [hSumEq m X hX]
     obtain ⟨⟨h1, h2⟩, h3, h4⟩ := hab m hm hmM
     generalize (2 * p * d * Fintype.card (detPreservingGroup p) : ℕ) = N
     have hN : (0 : ℝ) ≤ N := N.cast_nonneg
@@ -243,4 +239,4 @@ theorem averaged_matrix_form_properties {i y M d : ℕ} {a b : ℕ → ℚ} (ha 
     rw [← h1, sum_equiv_action_invariant σ fun V Y => z V m Y]
 
 end
-end LargeGaloisImages.hKPow
+end LargeGaloisImages.Proof10

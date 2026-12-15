@@ -84,11 +84,11 @@ theorem is_alg_closed_residue_field2 [IsAlgClosed k] (V : ValuationSubring k) :
   refine IsAlgClosed.of_exists_root _ fun p hp hirr => ?_
   have hlift : p ∈ Polynomial.lifts (IsLocalRing.residue V) :=
     Polynomial.lifts_iff_coeff_lifts _ |>.mpr fun i => IsLocalRing.residue_surjective _
-  obtain ⟨q, hq, hdeg, hqm⟩ := Polynomial.lifts_and_degree_eq_and_monic hlift hp
-  have hqPos2 : (q.map (algebraMap V k)).degree ≠ 0 := by
-    rw [hqm.degree_map, hdeg]
+  obtain ⟨q, hq, hDegreeEq, hqm⟩ := Polynomial.lifts_and_degree_eq_and_monic hlift hp
+  have hMapDegreeNeZero : (q.map (algebraMap V k)).degree ≠ 0 := by
+    rw [hqm.degree_map, hDegreeEq]
     exact (Polynomial.degree_pos_of_irreducible hirr).ne'
-  obtain ⟨x, hx⟩ := IsAlgClosed.exists_root _ hqPos2
+  obtain ⟨x, hx⟩ := IsAlgClosed.exists_root _ hMapDegreeNeZero
   have hxi : IsIntegral V x := ⟨q, hqm, by rwa [Polynomial.IsRoot, Polynomial.eval_map] at hx⟩
   obtain ⟨y, rfl⟩ := IsIntegrallyClosed.isIntegral_iff.mp hxi
   refine ⟨IsLocalRing.residue V y, ?_⟩

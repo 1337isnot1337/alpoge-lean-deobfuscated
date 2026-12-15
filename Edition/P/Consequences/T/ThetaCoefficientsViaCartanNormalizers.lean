@@ -16,7 +16,7 @@ open scoped MatrixGroups ComplexConjugate
 
 namespace CuspNonvanishingOfThetaEstimates
 
-open CenteredGaussianCombinations
+open ThetaSums
 
 namespace NormalizerCounting
 
@@ -25,17 +25,17 @@ variable {p : ℕ} [Fact p.Prime]
 
 private theorem offdiag_ne_zero_of_anisotropic {J : Matrix (Fin 2) (Fin 2) (ZMod p)} (hIndexJ : IsAnisotropicTraceless J) :
     J 1 0 ≠ 0 ∧ J 0 1 ≠ 0 := by
-  obtain ⟨hStepError, hDetAux4⟩ := hIndexJ
-  rw [Matrix.trace_fin_two] at hStepError
+  obtain ⟨hTrace16, hDetOne19⟩ := hIndexJ
+  rw [Matrix.trace_fin_two] at hTrace16
   constructor
   · intro h
-    apply hDetAux4 (J 0 0)
+    apply hDetOne19 (J 0 0)
     rw [Matrix.det_fin_two, h]
-    linear_combination (J 0 0) * hStepError
+    linear_combination (J 0 0) * hTrace16
   · intro h
-    apply hDetAux4 (J 0 0)
+    apply hDetOne19 (J 0 0)
     rw [Matrix.det_fin_two, h]
-    linear_combination (J 0 0) * hStepError
+    linear_combination (J 0 0) * hTrace16
 
 private theorem twistedForm_apply (J : Matrix (Fin 2) (Fin 2) (ZMod p)) (v : Fin 2 → ZMod p) :
     detVectorAndImage J v = v 0 * (J 1 0 * v 0 + J 1 1 * v 1) - v 1 * (J 0 0 * v 0 + J 0 1 * v 1) := by
@@ -43,93 +43,93 @@ private theorem twistedForm_apply (J : Matrix (Fin 2) (Fin 2) (ZMod p)) (v : Fin
 
 theorem eq_zero_of_twistedForm_eq_zero {J : Matrix (Fin 2) (Fin 2) (ZMod p)} (hIndexJ : IsAnisotropicTraceless J) {v : Fin 2 → ZMod p}
     (h : detVectorAndImage J v = 0) : v = 0 := by
-  have hAux2 := (offdiag_ne_zero_of_anisotropic hIndexJ).1
-  obtain ⟨hStepError, hDetAux4⟩ := hIndexJ
-  rw [Matrix.trace_fin_two] at hStepError
+  have hLowerLeft2 := (offdiag_ne_zero_of_anisotropic hIndexJ).1
+  obtain ⟨hTrace16, hDetOne19⟩ := hIndexJ
+  rw [Matrix.trace_fin_two] at hTrace16
   rw [twistedForm_apply] at h
   by_cases hv1 : v 1 = 0
-  · have hNz2 : v 0 = 0 := by
+  · have hFirstZero : v 0 = 0 := by
       have : J 1 0 * v 0 ^ 2 = 0 := by rw [hv1] at h; linear_combination h
-      simpa [hAux2] using this
-    ext i; fin_cases i <;> simp [hNz2, hv1]
+      simpa [hLowerLeft2] using this
+    ext i; fin_cases i <;> simp [hFirstZero, hv1]
   · exfalso
-    apply hDetAux4 ((J 1 0 * v 0 - J 0 0 * v 1) / v 1)
+    apply hDetOne19 ((J 1 0 * v 0 - J 0 0 * v 1) / v 1)
     rw [Matrix.det_fin_two]
     field_simp
-    linear_combination (J 1 0) * h + (J 0 0 * v 1 ^ 2 - J 1 0 * v 0 * v 1) * hStepError
+    linear_combination (J 1 0) * h + (J 0 0 * v 1 ^ 2 - J 1 0 * v 0 * v 1) * hTrace16
 
 private theorem twistedForm_mulVec_of_semicommute {J g : Matrix (Fin 2) (Fin 2) (ZMod p)} {ε : ZMod p} (hε : ε * ε = 1)
-    (hg : g * J = ε • (J * g)) (hDetAux4 : g.det = 1) (v : Fin 2 → ZMod p) :
+    (hg : g * J = ε • (J * g)) (hDetOne19 : g.det = 1) (v : Fin 2 → ZMod p) :
     detVectorAndImage J (g *ᵥ v) = ε * detVectorAndImage J v := by
-  have hLeAux4 : J * g = ε • (g * J) := by rw [hg, smul_smul, hε, one_smul]
+  have hJMulG : J * g = ε • (g * J) := by rw [hg, smul_smul, hε, one_smul]
   have key : J *ᵥ (g *ᵥ v) = ε • (g *ᵥ (J *ᵥ v)) := by
-    rw [Matrix.mulVec_mulVec, hLeAux4, Matrix.smul_mulVec, Matrix.mulVec_mulVec]
+    rw [Matrix.mulVec_mulVec, hJMulG, Matrix.smul_mulVec, Matrix.mulVec_mulVec]
   simp only [detVectorAndImage, key]
-  rw [Matrix.det_fin_two] at hDetAux4
+  rw [Matrix.det_fin_two] at hDetOne19
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  linear_combination ε * (v 0 * (J 1 0 * v 0 + J 1 1 * v 1) - v 1 * (J 0 0 * v 0 + J 0 1 * v 1)) * hDetAux4
+  linear_combination ε * (v 0 * (J 1 0 * v 0 + J 1 1 * v 1) - v 1 * (J 0 0 * v 0 + J 0 1 * v 1)) * hDetOne19
 
 private theorem eq_zero_of_semicommute_kills_vector {J h : Matrix (Fin 2) (Fin 2) (ZMod p)} (hIndexJ : IsAnisotropicTraceless J) {ε : ZMod p}
-    (hh : h * J = ε • (J * h)) {v : Fin 2 → ZMod p} (hWitness : v ≠ 0) (hScaleEq10 : h *ᵥ v = 0) : h = 0 := by
+    (hh : h * J = ε • (J * h)) {v : Fin 2 → ZMod p} (hWitness : v ≠ 0) (hMulVecZero6 : h *ᵥ v = 0) : h = 0 := by
   have hu : h *ᵥ (J *ᵥ v) = 0 := by
-    rw [Matrix.mulVec_mulVec, hh, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec, hScaleEq10,
+    rw [Matrix.mulVec_mulVec, hh, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec, hMulVecZero6,
       Matrix.mulVec_zero, smul_zero]
   have hn : detVectorAndImage J v ≠ 0 := fun h0 => hWitness (eq_zero_of_twistedForm_eq_zero hIndexJ h0)
   rw [twistedForm_apply] at hn
-  have e1 := congrFun hScaleEq10 0
-  have e2 := congrFun hScaleEq10 1
-  have e3 := congrFun hu 0
-  have hEstimate12 := congrFun hu 1
-  simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Pi.zero_apply] at e1 e2 e3 hEstimate12
+  have e1 := congrFun hMulVecZero6 0
+  have e2 := congrFun hMulVecZero6 1
+  have huAtZero := congrFun hu 0
+  have huAtOne := congrFun hu 1
+  simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Pi.zero_apply] at e1 e2 huAtZero huAtOne
   set u0 := J 0 0 * v 0 + J 0 1 * v 1
   set u1 := J 1 0 * v 0 + J 1 1 * v 1
-  have hZeroAux : h 0 0 = 0 := (mul_eq_zero.mp (by linear_combination u1 * e1 - v 1 * e3)).resolve_right hn
-  have hPair2 : h 0 1 = 0 := (mul_eq_zero.mp (by linear_combination v 0 * e3 - u0 * e1)).resolve_right hn
-  have hAux2 : h 1 0 = 0 := (mul_eq_zero.mp (by linear_combination u1 * e2 - v 1 * hEstimate12)).resolve_right hn
-  have hEleven : h 1 1 = 0 := (mul_eq_zero.mp (by linear_combination v 0 * hEstimate12 - u0 * e2)).resolve_right hn
+  have hEntryZeroZero : h 0 0 = 0 := (mul_eq_zero.mp (by linear_combination u1 * e1 - v 1 * huAtZero)).resolve_right hn
+  have hEntryTopRight2 : h 0 1 = 0 := (mul_eq_zero.mp (by linear_combination v 0 * huAtZero - u0 * e1)).resolve_right hn
+  have hLowerLeft2 : h 1 0 = 0 := (mul_eq_zero.mp (by linear_combination u1 * e2 - v 1 * huAtOne)).resolve_right hn
+  have hEntryBottomRight : h 1 1 = 0 := (mul_eq_zero.mp (by linear_combination v 0 * huAtOne - u0 * e2)).resolve_right hn
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [hZeroAux, hPair2, hAux2, hEleven]
+  fin_cases i <;> fin_cases j <;> simp [hEntryZeroZero, hEntryTopRight2, hLowerLeft2, hEntryBottomRight]
 
 theorem twistedForm_normalizer_eq_or_neg {J : Matrix (Fin 2) (Fin 2) (ZMod p)} {g : SL(2, ZMod p)} (hg : g ∈ cartanNormalizer J)
     (v : Fin 2 → ZMod p) : detVectorAndImage J (g.1 *ᵥ v) = detVectorAndImage J v ∨ detVectorAndImage J (g.1 *ᵥ v) = -detVectorAndImage J v := by
-  have hDetAux4 : g.1.det = 1 := g.2
+  have hDetOne19 : g.1.det = 1 := g.2
   rcases (Finset.mem_filter.mp hg).2 with h | h
   · left
-    simpa using twistedForm_mulVec_of_semicommute (ε := 1) (by norm_num) (by rw [one_smul]; exact h) hDetAux4 v
+    simpa using twistedForm_mulVec_of_semicommute (ε := 1) (by norm_num) (by rw [one_smul]; exact h) hDetOne19 v
   · right
-    simpa using twistedForm_mulVec_of_semicommute (ε := -1) (by norm_num) (by rw [neg_one_smul]; exact h) hDetAux4 v
+    simpa using twistedForm_mulVec_of_semicommute (ε := -1) (by norm_num) (by rw [neg_one_smul]; exact h) hDetOne19 v
 
 theorem sq_diag_eq_neg_one_of_upper_triangular {J : Matrix (Fin 2) (Fin 2) (ZMod p)} (hIndexJ : IsAnisotropicTraceless J) {g : SL(2, ZMod p)}
-    (hg : g ∈ cartanNormalizer J) (hAux2 : g 1 0 = 0) (h1 : g ≠ 1) (h2 : g ≠ -1) : g 0 0 ^ 2 = -1 := by
-  have hJSubNe := (offdiag_ne_zero_of_anisotropic hIndexJ).1
-  have hDetAux4 : (g : Matrix (Fin 2) (Fin 2) (ZMod p)).det = 1 := g.2
-  rw [Matrix.det_fin_two, hAux2] at hDetAux4
+    (hg : g ∈ cartanNormalizer J) (hLowerLeft2 : g 1 0 = 0) (h1 : g ≠ 1) (h2 : g ≠ -1) : g 0 0 ^ 2 = -1 := by
+  have hOffdiagNe := (offdiag_ne_zero_of_anisotropic hIndexJ).1
+  have hDetOne19 : (g : Matrix (Fin 2) (Fin 2) (ZMod p)).det = 1 := g.2
+  rw [Matrix.det_fin_two, hLowerLeft2] at hDetOne19
   rcases (Finset.mem_filter.mp hg).2 with h | h
   · exfalso
-    have hTopLeft := congrFun (congrFun h 0) 0
-    have hEntry2 := congrFun (congrFun h 1) 0
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, hAux2] at hTopLeft hEntry2
-    have hEleven : g 1 1 = g 0 0 := by
-      have : (g 1 1 - g 0 0) * J 1 0 = 0 := by linear_combination hEntry2
-      exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right hJSubNe)
-    have hPair2 : g 0 1 = 0 := by
-      have : g 0 1 * J 1 0 = 0 := by linear_combination hTopLeft
-      exact (mul_eq_zero.mp this).resolve_right hJSubNe
-    have hsq : (g 0 0 - 1) * (g 0 0 + 1) = 0 := by rw [hEleven] at hDetAux4; linear_combination hDetAux4
+    have hAtZeroZero := congrFun (congrFun h 0) 0
+    have hEntryBottomLeft4 := congrFun (congrFun h 1) 0
+    simp only [Matrix.mul_apply, Fin.sum_univ_two, hLowerLeft2] at hAtZeroZero hEntryBottomLeft4
+    have hEntryBottomRight : g 1 1 = g 0 0 := by
+      have : (g 1 1 - g 0 0) * J 1 0 = 0 := by linear_combination hEntryBottomLeft4
+      exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right hOffdiagNe)
+    have hEntryTopRight2 : g 0 1 = 0 := by
+      have : g 0 1 * J 1 0 = 0 := by linear_combination hAtZeroZero
+      exact (mul_eq_zero.mp this).resolve_right hOffdiagNe
+    have hsq : (g 0 0 - 1) * (g 0 0 + 1) = 0 := by rw [hEntryBottomRight] at hDetOne19; linear_combination hDetOne19
     rcases mul_eq_zero.mp hsq with h0 | h0
     · apply h1
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [hAux2, hPair2, hEleven] <;> linear_combination h0
+      fin_cases i <;> fin_cases j <;> simp [hLowerLeft2, hEntryTopRight2, hEntryBottomRight] <;> linear_combination h0
     · apply h2
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [hAux2, hPair2, hEleven] <;> linear_combination h0
-  · have hEntry2 := congrFun (congrFun h 1) 0
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, hAux2, Matrix.neg_apply] at hEntry2
-    have hEleven : g 1 1 = -g 0 0 := by
-      have : (g 1 1 + g 0 0) * J 1 0 = 0 := by linear_combination hEntry2
-      exact eq_neg_of_add_eq_zero_left ((mul_eq_zero.mp this).resolve_right hJSubNe)
-    rw [hEleven] at hDetAux4
-    linear_combination -hDetAux4
+      fin_cases i <;> fin_cases j <;> simp [hLowerLeft2, hEntryTopRight2, hEntryBottomRight] <;> linear_combination h0
+  · have hEntryBottomLeft4 := congrFun (congrFun h 1) 0
+    simp only [Matrix.mul_apply, Fin.sum_univ_two, hLowerLeft2, Matrix.neg_apply] at hEntryBottomLeft4
+    have hEntryBottomRight : g 1 1 = -g 0 0 := by
+      have : (g 1 1 + g 0 0) * J 1 0 = 0 := by linear_combination hEntryBottomLeft4
+      exact eq_neg_of_add_eq_zero_left ((mul_eq_zero.mp this).resolve_right hOffdiagNe)
+    rw [hEntryBottomRight] at hDetOne19
+    linear_combination -hDetOne19
 
 private theorem normalizer_commute_or_anticommute {J : Matrix (Fin 2) (Fin 2) (ZMod p)} {g : SL(2, ZMod p)}
     (hg : g ∈ cartanNormalizer J) :
@@ -170,22 +170,22 @@ private theorem quadratic_roots_card_le_two2 {a b k : ZMod p} (ha : a ≠ 0) :
   classical
   set P : Polynomial (ZMod p) := Polynomial.C a * Polynomial.X ^ 2 + Polynomial.C b * Polynomial.X +
     Polynomial.C k
-  have hdeg : P.natDegree = 2 := Polynomial.natDegree_quadratic ha
-  have hNonzero : P ≠ 0 := by intro h; rw [h] at hdeg; simp at hdeg
+  have hNatDegreeTwo : P.natDegree = 2 := Polynomial.natDegree_quadratic ha
+  have hNonzero : P ≠ 0 := by intro h; rw [h] at hNatDegreeTwo; simp at hNatDegreeTwo
   calc _ ≤ P.roots.toFinset.card := by
         apply Finset.card_le_card
         intro x hx
         rw [Multiset.mem_toFinset, Polynomial.mem_roots hNonzero]
         simpa [P] using (Finset.mem_filter.mp hx).2
     _ ≤ P.roots.card := Multiset.toFinset_card_le _
-    _ ≤ 2 := hdeg ▸ Polynomial.card_roots' P
+    _ ≤ 2 := hNatDegreeTwo ▸ Polynomial.card_roots' P
 
 private theorem semicommuting_card_le_two_mul_p {J : Matrix (Fin 2) (Fin 2) (ZMod p)} (hIndexJ : IsAnisotropicTraceless J) {ε : ZMod p}
     (hε : ε * ε = 1) :
     (Finset.univ.filter fun g : SL(2, ZMod p) => g.1 * J = ε • (J * g.1)).card ≤ 2 * p := by
   classical
   set S := Finset.univ.filter fun g : SL(2, ZMod p) => g.1 * J = ε • (J * g.1)
-  have hJSubNe := (offdiag_ne_zero_of_anisotropic hIndexJ).1
+  have hOffdiagNe := (offdiag_ne_zero_of_anisotropic hIndexJ).1
   have he : (![1, 0] : Fin 2 → ZMod p) ≠ 0 := by
     intro h; have := congrFun h 0; simp at this
   have hcol : ∀ g : SL(2, ZMod p), g.1 *ᵥ ![1, 0] = ![g 0 0, g 1 0] := by
@@ -211,7 +211,7 @@ private theorem semicommuting_card_le_two_mul_p {J : Matrix (Fin 2) (Fin 2) (ZMo
           simp only [Finset.mem_filter, Finset.mem_univ, true_and]
           simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at this
           linear_combination this
-      _ ≤ 2 := quadratic_roots_card_le_two2 hJSubNe
+      _ ≤ 2 := quadratic_roots_card_le_two2 hOffdiagNe
   calc S.card = ∑ c : ZMod p, (S.filter fun g => g 1 0 = c).card :=
         Finset.card_eq_sum_card_fiberwise (fun g _ => Finset.mem_univ _)
     _ ≤ ∑ _c : ZMod p, 2 := Finset.sum_le_sum fun c _ => fiber c
@@ -249,7 +249,7 @@ theorem normalizer_box_return_sum_bound (hE : AnisotropicQuadraticBoxCount) {J :
     ((∑ g ∈ cartanNormalizer J, ((scaledSwappedResidueBox p A B).filter fun v => g.1 *ᵥ v ∈ scaledSwappedResidueBox p A B).card : ℕ) : ℝ) ≤
       4 * p + 4 * (10 ^ 5 * (1 + A * B / p) * (A * B) * (1 + Real.log A) ^ 2) := by
   classical
-  have hLarge2 : (48 : ZMod p) ≠ 0 := by
+  have hFortyEightNe : (48 : ZMod p) ≠ 0 := by
     intro h
     have := (ZMod.natCast_eq_zero_iff 48 p).1 (by exact_mod_cast h)
     exact absurd (Nat.le_of_dvd (by norm_num) this) (by omega)
@@ -258,22 +258,22 @@ theorem normalizer_box_return_sum_bound (hE : AnisotropicQuadraticBoxCount) {J :
     have := (ZMod.natCast_eq_zero_iff 2 p).1 (by exact_mod_cast h)
     exact absurd (Nat.le_of_dvd (by norm_num) this) (by omega)
   set Z := Finset.Icc (-A : ℤ) A ×ˢ Finset.Icc (-B : ℤ) B with hDataZ
-  set formula_eq_zero : ℤ × ℤ → Fin 2 → ZMod p := fun z => ![(2 : ZMod p)⁻¹ * (z.2 : ZMod p), 48 * (z.1 : ZMod p)] with hzAux2
+  set bandMap : ℤ × ℤ → Fin 2 → ZMod p := fun z => ![(2 : ZMod p)⁻¹ * (z.2 : ZMod p), 48 * (z.1 : ZMod p)] with hCoordZero7
   set N := cartanNormalizer J with hN
   set Q := scaledTwistedQuadForm J with hQDef
-  have hProduct3 : scaledSwappedResidueBox p A B = Z.image formula_eq_zero := rfl
-  have hZero : ∀ z ∈ Z, formula_eq_zero z = 0 → z = 0 := by
+  have hBandImage : scaledSwappedResidueBox p A B = Z.image bandMap := rfl
+  have hBandMapZero : ∀ z ∈ Z, bandMap z = 0 → z = 0 := by
     intro z hz h
     simp only [hDataZ, Finset.mem_product, Finset.mem_Icc] at hz
     have e0 := congrFun h 0
     have e1 := congrFun h 1
-    simp [hzAux2, hLarge2, h2] at e0 e1
+    simp [hCoordZero7, hFortyEightNe, h2] at e0 e1
     have d1 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).1 e1
     have d2 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).1 e0
     have a1 : z.1 = 0 := Int.eq_zero_of_abs_lt_dvd d1 (by rw [abs_lt]; constructor <;> omega)
     have a2 : z.2 = 0 := Int.eq_zero_of_abs_lt_dvd d2 (by rw [abs_lt]; constructor <;> omega)
     exact Prod.ext a1 a2
-  have hQAux2 : ∀ z : ℤ × ℤ, Q ![(z.1 : ZMod p), (z.2 : ZMod p)] = detVectorAndImage J (formula_eq_zero z) := fun z =>
+  have hQBandMap : ∀ z : ℤ × ℤ, Q ![(z.1 : ZMod p), (z.2 : ZMod p)] = detVectorAndImage J (bandMap z) := fun z =>
     scaledTwistedQuadForm_apply J _ _
   have hQ : Q.Anisotropic := by
     intro x hx
@@ -282,24 +282,24 @@ theorem normalizer_box_return_sum_bound (hE : AnisotropicQuadraticBoxCount) {J :
     have h0 := eq_zero_of_twistedForm_eq_zero hIndexJ hx
     have c0 := congrFun h0 0
     have c1 := congrFun h0 1
-    simp [hLarge2, h2] at c0 c1
+    simp [hFortyEightNe, h2] at c0 c1
     ext i; fin_cases i <;> simp [c0, c1]
-  have pathRayCut : ∀ g : SL(2, ZMod p), ((scaledSwappedResidueBox p A B).filter fun v => g.1 *ᵥ v ∈ scaledSwappedResidueBox p A B).card ≤
-      ∑ z ∈ Z, ∑ z' ∈ Z, if g.1 *ᵥ formula_eq_zero z = formula_eq_zero z' then 1 else 0 := by
+  have hBandOverlapBound : ∀ g : SL(2, ZMod p), ((scaledSwappedResidueBox p A B).filter fun v => g.1 *ᵥ v ∈ scaledSwappedResidueBox p A B).card ≤
+      ∑ z ∈ Z, ∑ z' ∈ Z, if g.1 *ᵥ bandMap z = bandMap z' then 1 else 0 := by
     intro g
-    rw [hProduct3, Finset.filter_image]
+    rw [hBandImage, Finset.filter_image]
     refine Finset.card_image_le.trans ?_
     rw [Finset.card_filter]
     refine Finset.sum_le_sum fun z _ => ?_
     split_ifs with h
     · obtain ⟨z', hz', e⟩ := Finset.mem_image.1 h
-      refine le_trans ?_ (Finset.single_le_sum (f := fun z' => if g.1 *ᵥ formula_eq_zero z = formula_eq_zero z' then 1 else 0)
+      refine le_trans ?_ (Finset.single_le_sum (f := fun z' => if g.1 *ᵥ bandMap z = bandMap z' then 1 else 0)
         (fun _ _ => Nat.zero_le _) hz')
       simp [e]
     · exact Nat.zero_le _
   set E : ℤˣ → ℕ := fun s => ((Z ×ˢ Z).filter fun w => Q ![(w.1.1 : ZMod p), (w.1.2 : ZMod p)] =
     ((s : ℤ) : ZMod p) * Q ![(w.2.1 : ZMod p), (w.2.2 : ZMod p)]).card with hEEq
-  have step3 : ∀ z ∈ Z, ∀ z' ∈ Z, (N.filter fun g => g.1 *ᵥ formula_eq_zero z = formula_eq_zero z').card ≤
+  have step3 : ∀ z ∈ Z, ∀ z' ∈ Z, (N.filter fun g => g.1 *ᵥ bandMap z = bandMap z').card ≤
       (if z = 0 ∧ z' = 0 then N.card else 0) +
       2 * (if Q ![(z.1 : ZMod p), (z.2 : ZMod p)] = (((1 : ℤˣ) : ℤ) : ZMod p) * Q ![(z'.1 : ZMod p), (z'.2 : ZMod p)]
         then 1 else 0) +
@@ -307,47 +307,47 @@ theorem normalizer_box_return_sum_bound (hE : AnisotropicQuadraticBoxCount) {J :
         then 1 else 0) := by
     intro z hz z' hz'
     by_cases h0 : z = 0
-    · have hNz2 : formula_eq_zero z = 0 := by subst h0; ext i; fin_cases i <;> simp [hzAux2]
-      by_cases hAtZero : z' = 0
-      · subst h0 hAtZero
-        have : (N.filter fun g =>         g.1 *ᵥ formula_eq_zero 0 = formula_eq_zero 0).card ≤ N.card := Finset.card_filter_le _ _
+    · have hFirstZero : bandMap z = 0 := by subst h0; ext i; fin_cases i <;> simp [hCoordZero7]
+      by_cases hNeCond : z' = 0
+      · subst h0 hNeCond
+        have : (N.filter fun g =>         g.1 *ᵥ bandMap 0 = bandMap 0).card ≤ N.card := Finset.card_filter_le _ _
         simp only [and_self, ↓reduceIte]
         omega
-      · have hv' : formula_eq_zero z' ≠ 0 := fun  h => hAtZero (hZero z' hz' h)
-        have : (N.filter fun g =>         g.1 *ᵥ formula_eq_zero z = formula_eq_zero z') = ∅ := by
+      · have hv' : bandMap z' ≠ 0 := fun  h => hNeCond (hBandMapZero z' hz' h)
+        have : (N.filter fun g =>         g.1 *ᵥ bandMap z = bandMap z') = ∅ := by
           rw [Finset.filter_eq_empty_iff]
           intro g _
-          rw [hNz2, mulVec_zero]
+          rw [hFirstZero, mulVec_zero]
           exact fun h => hv' h.symm
         rw [this, Finset.card_empty]
         exact Nat.zero_le _
-    · have hWitness : formula_eq_zero z ≠ 0 := fun h => h0 (hZero z hz h)
-      by_cases hNonzero : (N.filter fun g => g.1 *ᵥ formula_eq_zero z = formula_eq_zero z').Nonempty
+    · have hWitness : bandMap z ≠ 0 := fun h => h0 (hBandMapZero z hz h)
+      by_cases hNonzero : (N.filter fun g => g.1 *ᵥ bandMap z = bandMap z').Nonempty
       · obtain ⟨g, hg⟩ := hNonzero
         rw [Finset.mem_filter] at hg
-        have key := twistedForm_normalizer_eq_or_neg hg.1 (formula_eq_zero z)
+        have key := twistedForm_normalizer_eq_or_neg hg.1 (bandMap z)
         rw [hg.2] at key
-        have hc : (N.filter fun g => g.1 *ᵥ formula_eq_zero z = formula_eq_zero z').card ≤ 2 := normalizer_fiber_card_le_two hIndexJ hWitness (formula_eq_zero z')
+        have hc : (N.filter fun g => g.1 *ᵥ bandMap z = bandMap z').card ≤ 2 := normalizer_fiber_card_le_two hIndexJ hWitness (bandMap z')
         rcases key with k | k
         · have : Q ![(z.1 : ZMod p), (z.2 : ZMod p)] =
               (((1 : ℤˣ) : ℤ) : ZMod p) * Q ![(z'.1 : ZMod p), (z'.2 : ZMod p)] := by
-            rw [hQAux2, hQAux2, k]; simp
+            rw [hQBandMap, hQBandMap, k]; simp
           simp only [this, ↓reduceIte]
           omega
         · have : Q ![(z.1 : ZMod p), (z.2 : ZMod p)] =
               (((-1 : ℤˣ) : ℤ) : ZMod p) * Q ![(z'.1 : ZMod p), (z'.2 : ZMod p)] := by
-            rw [hQAux2, hQAux2, k]; simp
+            rw [hQBandMap, hQBandMap, k]; simp
           simp only [this, ↓reduceIte]
           omega
       · rw [Finset.not_nonempty_iff_eq_empty.1 hNonzero, Finset.card_empty]
         exact Nat.zero_le _
-  have hZeroTerm : (0 : ℤ × ℤ) ∈ Z := by simp [hDataZ]
+  have hZeroMemZ : (0 : ℤ × ℤ) ∈ Z := by simp [hDataZ]
   have hsum : (∑ g ∈ N, ((scaledSwappedResidueBox p A B).filter fun v => g.1 *ᵥ v ∈ scaledSwappedResidueBox p A B).card) ≤
       N.card + 2 * E 1 + 2 * E (-1) := by
     calc (∑ g ∈ N, ((scaledSwappedResidueBox p A B).filter fun v => g.1 *ᵥ v ∈ scaledSwappedResidueBox p A B).card)
-        ≤ ∑ g ∈ N, ∑ z ∈ Z, ∑ z' ∈ Z, if g.1 *ᵥ formula_eq_zero z = formula_eq_zero z' then 1 else 0 :=
-          Finset.sum_le_sum fun g _ => pathRayCut g
-      _ = ∑ z ∈ Z, ∑ z' ∈ Z, (N.filter fun g => g.1 *ᵥ formula_eq_zero z = formula_eq_zero z').card := by
+        ≤ ∑ g ∈ N, ∑ z ∈ Z, ∑ z' ∈ Z, if g.1 *ᵥ bandMap z = bandMap z' then 1 else 0 :=
+          Finset.sum_le_sum fun g _ => hBandOverlapBound g
+      _ = ∑ z ∈ Z, ∑ z' ∈ Z, (N.filter fun g => g.1 *ᵥ bandMap z = bandMap z').card := by
           rw [Finset.sum_comm]
           refine Finset.sum_congr rfl fun z _ => ?_
           rw [Finset.sum_comm]
@@ -363,10 +363,10 @@ theorem normalizer_box_return_sum_bound (hE : AnisotropicQuadraticBoxCount) {J :
           simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hEEq, Finset.card_filter,
             Finset.sum_product]
           congr 2
-          simp [ite_and, Finset.sum_ite_eq', hZeroTerm]
+          simp [ite_and, Finset.sum_ite_eq', hZeroMemZ]
   have e1 := hE p Q A B 1 hQ hA hAB hB
   have e2 := hE p Q A B (-1) hQ hA hAB hB
-  have hContN : (N.card : ℝ) ≤ 4 * p := by exact_mod_cast cartanNormalizer_card_le_four_mul_p hIndexJ
+  have hNCardLe : (N.card : ℝ) ≤ 4 * p := by exact_mod_cast cartanNormalizer_card_le_four_mul_p hIndexJ
   have hcast : ((∑ g ∈ N, ((scaledSwappedResidueBox p A B).filter fun v => g.1 *ᵥ v ∈ scaledSwappedResidueBox p A B).card : ℕ) : ℝ) ≤
       (N.card : ℝ) + 2 * (E 1 : ℝ) + 2 * (E (-1) : ℝ) := by exact_mod_cast hsum
   simp only [hEEq] at hcast
@@ -420,17 +420,17 @@ theorem theta_matrix_coeff_sq_bound (hW : MatrixCoefficientAmbiguityBound) (hU :
           fun v => g.1 *ᵥ v ∈ scaledSwappedResidueBox p ⌊Real.log p * √(p / τ.im)⌋₊ ⌊100 * Real.log p * √(p * τ.im)⌋₊).card) := by
   set t : ZMod p → ℂ := fun x => unaryThetaComponent d τ x with ht
   set t' : ZMod p → ℂ := fun x => unaryThetaComponent d' τ x with ht'
-  set boxFinset := scaledSwappedResidueBox p ⌊Real.log p * √(p / τ.im)⌋₊ ⌊100 * Real.log p * √(p * τ.im)⌋₊ with hbx
+  set band := scaledSwappedResidueBox p ⌊Real.log p * √(p / τ.im)⌋₊ ⌊100 * Real.log p * √(p * τ.im)⌋₊ with hbx
   have hprime : p.Prime := Fact.out
-  have hFifth : 5 ≤ p := five_le_of_huge_threshold hp
+  have hFiveLeP : 5 ≤ p := five_le_of_huge_threshold hp
   have hp2 : (2 : ZMod p) ≠ 0 := by
     intro h
     have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
     have := Nat.le_of_dvd two_pos ((ZMod.natCast_eq_zero_iff 2 p).1 h')
     omega
   have hP : (1 : ℝ) ≤ (p : ℝ) ^ 9 := one_le_pow₀ (by exact_mod_cast hprime.one_lt.le)
-  have hWBound16 := hW p ρ hFifth hρ g t t'
-  have hUAux3 := (hU p d τ hp hτ).2 hy
+  have hWBound16 := hW p ρ hFiveLeP hρ g t t'
+  have hUAtD := (hU p d τ hp hτ).2 hy
   have hUPrime4 := (hU p d' τ hp hτ).2 hy
   refine hWBound16.trans ?_
   have hs : 0 ≤ squaredL2Norm t := Finset.sum_nonneg fun _ _ => by positivity
@@ -438,32 +438,32 @@ theorem theta_matrix_coeff_sq_bound (hW : MatrixCoefficientAmbiguityBound) (hU :
   have hss : 0 ≤ squaredL2Norm t * squaredL2Norm t' := mul_nonneg hs hs'
   have hinv : 0 ≤ 1 / (p : ℝ) ^ 9 := by positivity
   have term : ∀ v : Fin 2 → ZMod p, ‖ambiguityFunction t (v 1) (v 0)‖ * ‖ambiguityFunction t' ((g.1 *ᵥ v) 1) ((g.1 *ᵥ v) 0)‖ ≤
-      squaredL2Norm t * squaredL2Norm t' * (2 * (1 / (p : ℝ) ^ 9) + if v ∈ boxFinset.filter (fun v => g.1 *ᵥ v ∈ boxFinset) then 1 else 0) := by
+      squaredL2Norm t * squaredL2Norm t' * (2 * (1 / (p : ℝ) ^ 9) + if v ∈ band.filter (fun v => g.1 *ᵥ v ∈ band) then 1 else 0) := by
     intro v
-    have hXZero : 0 ≤ ‖ambiguityFunction t (v 1) (v 0)‖ := norm_nonneg _
-    have hYNonneg : 0 ≤ ‖ambiguityFunction t' ((g.1 *ᵥ v) 1) ((g.1 *ᵥ v) 0)‖ := norm_nonneg _
+    have hAmbiguityNormNonneg : 0 ≤ ‖ambiguityFunction t (v 1) (v 0)‖ := norm_nonneg _
+    have hMovedNormNonneg : 0 ≤ ‖ambiguityFunction t' ((g.1 *ᵥ v) 1) ((g.1 *ᵥ v) 0)‖ := norm_nonneg _
     have hXs := norm_ambiguity_le_energy t (v 1) (v 0)
-    have hYAux6 := norm_ambiguity_le_energy t' ((g.1 *ᵥ v) 1) ((g.1 *ᵥ v) 0)
-    have hi : (0 : ℝ) ≤ if v ∈ boxFinset.filter (fun v => g.1 *ᵥ v ∈ boxFinset) then 1 else 0 := by
+    have hMovedAmbiguityBound := norm_ambiguity_le_energy t' ((g.1 *ᵥ v) 1) ((g.1 *ᵥ v) 0)
+    have hi : (0 : ℝ) ≤ if v ∈ band.filter (fun v => g.1 *ᵥ v ∈ band) then 1 else 0 := by
       split_ifs <;> norm_num
     have small : squaredL2Norm t * squaredL2Norm t' * (1 / (p : ℝ) ^ 9) ≤
-        squaredL2Norm t * squaredL2Norm t' * (2 * (1 / (p : ℝ) ^ 9) + if v ∈ boxFinset.filter (fun v => g.1 *ᵥ v ∈ boxFinset) then 1 else 0) :=
+        squaredL2Norm t * squaredL2Norm t' * (2 * (1 / (p : ℝ) ^ 9) + if v ∈ band.filter (fun v => g.1 *ᵥ v ∈ band) then 1 else 0) :=
       mul_le_mul_of_nonneg_left (by linarith) hss
-    rcases hUAux3 (v 1) (v 0) with hX | ⟨a', b', h1, h0, ha, hb⟩
+    rcases hUAtD (v 1) (v 0) with hX | ⟨a', b', h1, h0, ha, hb⟩
     · refine le_trans ?_ small
-      calc _ ≤ squaredL2Norm t / (p : ℝ) ^ 9 * squaredL2Norm t' := mul_le_mul hX hYAux6 hYNonneg (by positivity)
+      calc _ ≤ squaredL2Norm t / (p : ℝ) ^ 9 * squaredL2Norm t' := mul_le_mul hX hMovedAmbiguityBound hMovedNormNonneg (by positivity)
         _ = _ := by ring
-    rcases hUPrime4 ((g.1 *ᵥ v) 1) ((g.1 *ᵥ v) 0) with hY | ⟨a'', b'', hFirst, hAtZero, ha', hb'⟩
+    rcases hUPrime4 ((g.1 *ᵥ v) 1) ((g.1 *ᵥ v) 0) with hY | ⟨a'', b'', hFirstCoord5, hNeCond, ha', hb'⟩
     · refine le_trans ?_ small
-      calc _ ≤ squaredL2Norm t * (squaredL2Norm t' / (p : ℝ) ^ 9) := mul_le_mul hXs hY hYNonneg hs
+      calc _ ≤ squaredL2Norm t * (squaredL2Norm t' / (p : ℝ) ^ 9) := mul_le_mul hXs hY hMovedNormNonneg hs
         _ = _ := by ring
-    have hWitness : v ∈ boxFinset := mem_layerBand_of_bounded_lift h1 h0 ha hb hp2
-    have hgEq : g.1 *ᵥ v ∈ boxFinset := mem_layerBand_of_bounded_lift hFirst hAtZero ha' hb' hp2
-    simp only [Finset.mem_filter, hWitness, hgEq, and_self, ↓reduceIte]
-    calc _ ≤ squaredL2Norm t * squaredL2Norm t' := mul_le_mul hXs hYAux6 hYNonneg hs
+    have hWitness : v ∈ band := mem_layerBand_of_bounded_lift h1 h0 ha hb hp2
+    have hMulVecMemBox : g.1 *ᵥ v ∈ band := mem_layerBand_of_bounded_lift hFirstCoord5 hNeCond ha' hb' hp2
+    simp only [Finset.mem_filter, hWitness, hMulVecMemBox, and_self, ↓reduceIte]
+    calc _ ≤ squaredL2Norm t * squaredL2Norm t' := mul_le_mul hXs hMovedAmbiguityBound hMovedNormNonneg hs
       _ ≤ _ := le_mul_of_one_le_right hss (by linarith)
   calc _ ≤ ∑ v : Fin 2 → ZMod p, squaredL2Norm t * squaredL2Norm t' *
-        (2 * (1 / (p : ℝ) ^ 9) + if v ∈ boxFinset.filter (fun v => g.1 *ᵥ v ∈ boxFinset) then 1 else 0) :=
+        (2 * (1 / (p : ℝ) ^ 9) + if v ∈ band.filter (fun v => g.1 *ᵥ v ∈ band) then 1 else 0) :=
         Finset.sum_le_sum fun v _ => term v
     _ = _ := by
         rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,

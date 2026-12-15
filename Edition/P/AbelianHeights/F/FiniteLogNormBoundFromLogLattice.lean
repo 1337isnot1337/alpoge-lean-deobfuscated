@@ -39,7 +39,7 @@ private theorem is_above_place_refl (w : HeightOneSpectrum (𝓞 L)) : IsAbovePl
 
 theorem fin_log_norm_bound_of_log_lattice : finLogNormBoundOfLogLattice (g := g) := by
   intro L K _ _ _ _ m hU
-  obtain ⟨c, hc, hM4⟩ := hU
+  obtain ⟨c, hc, hUProp⟩ := hU
   refine ⟨c, hc, fun w => ?_⟩
   have hsup : (⨆ (O : ValuationSubring K)
       (_ : ∀ c' : L, algebraMap L K c' ∈ O ↔ w.valuation L c' ≤ 1)
@@ -48,7 +48,7 @@ theorem fin_log_norm_bound_of_log_lattice : finLogNormBoundOfLogLattice (g := g)
       ((normalizedLogAbs2 w w c : ℝ) : EReal) := by
     refine iSup₂_le fun O hO => iSup_le fun _ => sInf_le ⟨normalizedLogAbs2 w w c, ?_, rfl⟩
     refine ⟨c, hc, ?_, rfl⟩
-    exact hM4 L K w O fun c' h => (hO c').2 h
+    exact hUProp L K w O fun c' h => (hO c').2 h
   unfold finLogNorm2
   refine le_trans ?_ hsup
   refine iInf_le_of_le L (iInf_le_of_le inferInstance (iInf_le_of_le inferInstance

@@ -64,7 +64,7 @@ theorem chartVarEmbedding_injective (M n q : ℕ) (s : Fin q → Fin n) (hs : Fu
         exact congrArg Sum.inr (hs h')
   exact congrArg ULift.up hxy
 
-def jacobianMatrix3 (k : Type u) [Field k] (M n q : ℕ)
+def sectionTransposeJacobian (k : Type u) [Field k] (M n q : ℕ)
     (F : Fin q →
       ↑((affineSpaceOverField k (ULift.{u, 0} (Fin M ⊕ Fin n))).presheaf.obj (Opposite.op ⊤)))
     (s : Fin q → Fin n) :
@@ -77,7 +77,7 @@ theorem jacobianMatrix_apply (k : Type u) [Field k] (M n q : ℕ)
     (F : Fin q →
       ↑((affineSpaceOverField k (ULift.{u, 0} (Fin M ⊕ Fin n))).presheaf.obj (Opposite.op ⊤)))
     (s : Fin q → Fin n) (i j : Fin q) :
-    jacobianMatrix3 k M n q F s i j =
+    sectionTransposeJacobian k M n q F s i j =
       (MvPolynomial.pderiv (ULift.up (Sum.inr (s i)) : ULift.{u, 0} (Fin M ⊕ Fin n)))
         (polyOfSection k M n q F j) := rfl
 
@@ -107,18 +107,18 @@ private theorem det_minor_eq_jacobian_det (k : Type u) [Field k] (M n q : ℕ)
     (F : Fin q →
       ↑((affineSpaceOverField k (ULift.{u, 0} (Fin M ⊕ Fin n))).presheaf.obj (Opposite.op ⊤)))
     (s : Fin q → Fin n) :
-    (columnMinor2 (chartCoordinates4 k M n q F) (chartVarEmbedding.{u} M n q s)).det =
-      (jacobianMatrix3 k M n q F s).det := by
-  have hInd2 : ∀ x y : Fin M ⊕ Fin n,
+    (transposeJacobian (chartCoordinates4 k M n q F) (chartVarEmbedding.{u} M n q s)).det =
+      (sectionTransposeJacobian k M n q F s).det := by
+  have hUpInj : ∀ x y : Fin M ⊕ Fin n,
       (ULift.up x : ULift.{u, 0} (Fin M ⊕ Fin n)) = ULift.up y → x = y :=
     fun _ _ h => congrArg ULift.down h
-  have hXNeZero : ∀ i j : ULift.{u, 0} (Fin M ⊕ Fin n), i ≠ j →
+  have hDistinct : ∀ i j : ULift.{u, 0} (Fin M ⊕ Fin n), i ≠ j →
       (MvPolynomial.pderiv i)
           (MvPolynomial.X j : MvPolynomial (ULift.{u, 0} (Fin M ⊕ Fin n)) k) = 0 := by
     intro i j h
     simp [MvPolynomial.pderiv_X, Ne.symm h]
   have key :
-      (columnMinor2 (chartCoordinates4 k M n q F) (chartVarEmbedding.{u} M n q s)).submatrix
+      (transposeJacobian (chartCoordinates4 k M n q F) (chartVarEmbedding.{u} M n q s)).submatrix
           ⇑(Equiv.ulift.symm : (Fin M ⊕ Fin q) ≃ ULift.{u, 0} (Fin M ⊕ Fin q))
           ⇑(Equiv.ulift.symm : (Fin M ⊕ Fin q) ≃ ULift.{u, 0} (Fin M ⊕ Fin q)) =
         Matrix.fromBlocks
@@ -126,7 +126,7 @@ private theorem det_minor_eq_jacobian_det (k : Type u) [Field k] (M n q : ℕ)
           (Matrix.of fun (a : Fin M) (j : Fin q) =>
             (MvPolynomial.pderiv (ULift.up (Sum.inl a) : ULift.{u, 0} (Fin M ⊕ Fin n)))
               (polyOfSection k M n q F j))
-          0 (jacobianMatrix3 k M n q F s) := by
+          0 (sectionTransposeJacobian k M n q F s) := by
     apply Matrix.ext
     intro x y
     simp only [Matrix.submatrix_apply, selectedJacobianMatrix_apply]
@@ -141,21 +141,21 @@ private theorem det_minor_eq_jacobian_det (k : Type u) [Field k] (M n q : ℕ)
         · subst h
           rw [MvPolynomial.pderiv_X_self, Matrix.one_apply_eq]
         · rw [Matrix.one_apply_ne h]
-          exact hXNeZero _ _ fun hc => h (Sum.inl_injective (hInd2 _ _ hc))
+          exact hDistinct _ _ fun hc => h (Sum.inl_injective (hUpInj _ _ hc))
       | inr j => rfl
     | inr i =>
       cases y with
       | inl b =>
         show (MvPolynomial.pderiv (ULift.up (Sum.inr (s i)) : ULift.{u, 0} (Fin M ⊕ Fin n)))
               (MvPolynomial.X (ULift.up (Sum.inl b) : ULift.{u, 0} (Fin M ⊕ Fin n))) = 0
-        refine hXNeZero _ _ ?_
+        refine hDistinct _ _ ?_
         intro hc
-        have hc' := hInd2 _ _ hc
+        have hc' := hUpInj _ _ hc
         simp at hc'
       | inr j => rfl
   have hDetEq23 := Matrix.det_submatrix_equiv_self
       (Equiv.ulift.symm : (Fin M ⊕ Fin q) ≃ ULift.{u, 0} (Fin M ⊕ Fin q))
-      (columnMinor2 (chartCoordinates4 k M n q F) (chartVarEmbedding.{u} M n q s))
+      (transposeJacobian (chartCoordinates4 k M n q F) (chartVarEmbedding.{u} M n q s))
   rw [key, Matrix.det_fromBlocks_zero₂₁, Matrix.det_one, one_mul] at hDetEq23
   exact hDetEq23.symm
 
@@ -164,11 +164,11 @@ theorem jacobianMinor_eq_det (k : Type u) [Field k] (M n q : ℕ)
       ↑((affineSpaceOverField k (ULift.{u, 0} (Fin M ⊕ Fin n))).presheaf.obj (Opposite.op ⊤)))
     (s : Fin q → Fin n) :
     graphJacobianMinor (chartCoordinates4 k M n q F) (chartVarEmbedding.{u} M n q s) =
-      polynomialGraphEquiv (chartCoordinates4 k M n q F) (jacobianMatrix3 k M n q F s).det := by
+      polynomialGraphEquiv (chartCoordinates4 k M n q F) (sectionTransposeJacobian k M n q F s).det := by
   have h := det_minor_eq_jacobian_det k M n q F s
   show polynomialGraphEquiv (chartCoordinates4 k M n q F)
-      (columnMinor2 (chartCoordinates4 k M n q F) (chartVarEmbedding.{u} M n q s)).det =
-    polynomialGraphEquiv (chartCoordinates4 k M n q F) (jacobianMatrix3 k M n q F s).det
+      (transposeJacobian (chartCoordinates4 k M n q F) (chartVarEmbedding.{u} M n q s)).det =
+    polynomialGraphEquiv (chartCoordinates4 k M n q F) (sectionTransposeJacobian k M n q F s).det
   rw [h]
 
 def jacobianDetSection (k : Type u) [Field k] (M n q : ℕ)
@@ -176,7 +176,7 @@ def jacobianDetSection (k : Type u) [Field k] (M n q : ℕ)
       ↑((affineSpaceOverField k (ULift.{u, 0} (Fin M ⊕ Fin n))).presheaf.obj (Opposite.op ⊤)))
     (s : Fin q → Fin n) :
     ↑((affineSpaceOverField k (ULift.{u, 0} (Fin M ⊕ Fin n))).presheaf.obj (Opposite.op ⊤)) :=
-  polynomialSectionEquiv k (ULift.{u, 0} (Fin M ⊕ Fin n)) (jacobianMatrix3 k M n q F s).det
+  polynomialSectionEquiv k (ULift.{u, 0} (Fin M ⊕ Fin n)) (sectionTransposeJacobian k M n q F s).det
 
 theorem jacobianDetSection_eq (k : Type u) [Field k] (M n q : ℕ)
     (F : Fin q →
@@ -326,15 +326,15 @@ private theorem image_basicOpen_ringEquiv {A B : Type u} [CommRing A] [CommRing 
     (RingHom.congr_fun (congrArg CommRingCat.Hom.hom
       (Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom e.symm.toRingHom))) (e a)).symm
   have h5 : (e.symm.toRingHom) (e a) = a := by simp
-  have h6 : (Spec (CommRingCat.of A)).basicOpen
+  have hBasicOpenEq : (Spec (CommRingCat.of A)).basicOpen
                ((Scheme.ΓSpecIso (CommRingCat.of A)).inv a)
       = (PrimeSpectrum.basicOpen a : Opens (PrimeSpectrum A)) :=
     basicOpen_eq_of_affine _
-  have hab2 : (Spec.map (CommRingCat.ofHom e.symm.toRingHom) ⁻¹ᵁ
+  have hPreimageEq : (Spec.map (CommRingCat.ofHom e.symm.toRingHom) ⁻¹ᵁ
         (PrimeSpectrum.basicOpen (e a) : Opens (PrimeSpectrum B)))
       = (PrimeSpectrum.basicOpen a : Opens (PrimeSpectrum A)) := by
     rw [h2, h3, h4, h5]
-    exact h6
+    exact hBasicOpenEq
   have h1 : ⇑(Spec.map (CommRingCat.ofHom e.toRingHom)).base ''
         (PrimeSpectrum.basicOpen (e a) : Set (PrimeSpectrum B))
       = ((Spec.map (CommRingCat.ofHom e.symm.toRingHom) ⁻¹ᵁ
@@ -342,7 +342,7 @@ private theorem image_basicOpen_ringEquiv {A B : Type u} [CommRing A] [CommRing 
           Set ↥(Spec (CommRingCat.of A))) :=
     image_iso_eq_preimage_inv (specIsoOfRingEquiv e) (PrimeSpectrum.basicOpen (e a))
   exact h1.trans (congrArg (fun U : (Spec (CommRingCat.of A)).Opens =>
-    (U : Set ↥(Spec (CommRingCat.of A)))) hab2)
+    (U : Set ↥(Spec (CommRingCat.of A)))) hPreimageEq)
 
 theorem range_localizationSpecMap_eq (k : Type u) [Field k] (M n q : ℕ)
     (F : Fin q →
@@ -374,30 +374,30 @@ theorem range_localizationSpecMap_eq (k : Type u) [Field k] (M n q : ℕ)
           (affineSpaceOverField k (ULift.{u, 0} (Fin M ⊕ Fin n))).Opens) :
           Set ↥(affineSpaceOverField k (ULift.{u, 0} (Fin M ⊕ Fin n)))) :=
     Scheme.Opens.range_ι _
-  have hOpen7 : (affineSpaceOverField k (ULift.{u, 0} (Fin M ⊕ Fin n))).basicOpen
+  have hBasicEq : (affineSpaceOverField k (ULift.{u, 0} (Fin M ⊕ Fin n))).basicOpen
         (jacobianDetSection k M n q F s)
       = (affineSpaceSpecIso2 k (ULift.{u, 0} (Fin M ⊕ Fin n))).hom ⁻¹ᵁ
-          (PrimeSpectrum.basicOpen (jacobianMatrix3 k M n q F s).det) :=
+          (PrimeSpectrum.basicOpen (sectionTransposeJacobian k M n q F s).det) :=
     basic_open_eq_preimage_prime_basic_open k (ULift.{u, 0} (Fin M ⊕ Fin n))
-      (jacobianMatrix3 k M n q F s).det
-  have hActionEq : ⇑(affineSpaceSpecIso2 k (ULift.{u, 0} (Fin M ⊕ Fin n))).hom.base ''
+      (sectionTransposeJacobian k M n q F s).det
+  have hImageEq : ⇑(affineSpaceSpecIso2 k (ULift.{u, 0} (Fin M ⊕ Fin n))).hom.base ''
         (((affineSpaceOverField k (ULift.{u, 0} (Fin M ⊕ Fin n))).basicOpen
             (jacobianDetSection k M n q F s) :
           (affineSpaceOverField k (ULift.{u, 0} (Fin M ⊕ Fin n))).Opens) :
           Set ↥(affineSpaceOverField k (ULift.{u, 0} (Fin M ⊕ Fin n))))
-      = (PrimeSpectrum.basicOpen (jacobianMatrix3 k M n q F s).det :
+      = (PrimeSpectrum.basicOpen (sectionTransposeJacobian k M n q F s).det :
           Set (PrimeSpectrum (MvPolynomial (ULift.{u, 0} (Fin M ⊕ Fin n)) k))) := by
-    rw [hOpen7]
+    rw [hBasicEq]
     exact image_preimage_iso (affineSpaceSpecIso2 k (ULift.{u, 0} (Fin M ⊕ Fin n)))
-      (PrimeSpectrum.basicOpen (jacobianMatrix3 k M n q F s).det)
-  have hDetEq23 : (jacobianMatrix3 k M n q F s).det
+      (PrimeSpectrum.basicOpen (sectionTransposeJacobian k M n q F s).det)
+  have hDetEq23 : (sectionTransposeJacobian k M n q F s).det
       = ((polynomialGraphEquiv (chartCoordinates4 k M n q F)).symm.toRingEquiv)
           (graphJacobianMinor (chartCoordinates4 k M n q F) (chartVarEmbedding.{u} M n q s)) := by
     rw [jacobianMinor_eq_det]
     simp
   have hSpecMapImage : ⇑(Spec.map (CommRingCat.ofHom
         ((polynomialGraphEquiv (chartCoordinates4 k M n q F)).symm.toRingEquiv.toRingHom))).base ''
-        (PrimeSpectrum.basicOpen (jacobianMatrix3 k M n q F s).det :
+        (PrimeSpectrum.basicOpen (sectionTransposeJacobian k M n q F s).det :
           Set (PrimeSpectrum (MvPolynomial (ULift.{u, 0} (Fin M ⊕ Fin n)) k)))
       = (PrimeSpectrum.basicOpen
             (graphJacobianMinor (chartCoordinates4 k M n q F) (chartVarEmbedding.{u} M n q s)) :
@@ -409,7 +409,7 @@ theorem range_localizationSpecMap_eq (k : Type u) [Field k] (M n q : ℕ)
       = (PrimeSpectrum.basicOpen
             (graphJacobianMinor (chartCoordinates4 k M n q F) (chartVarEmbedding.{u} M n q s)) :
           Set (PrimeSpectrum (PolynomialGraphAlgebra (chartCoordinates4 k M n q F)))) := by
-    rw [hR1, hD, image_comp_base, hActionEq]
+    rw [hR1, hD, image_comp_base, hImageEq]
     exact hSpecMapImage
   exact hL.trans hMorphismRange.symm
 
@@ -477,7 +477,7 @@ theorem chartMap_basicOpen_eq (k : Type u) [Field k] (M n q : ℕ)
           (jacobianDetSection k M n q F s)) =
       (basicOpenLocalizationIso k M n q F s).inv ≫ localizationToChartSpec k M n q F s ≫
         (affineSpaceSpecIso2 k (ULift.{u, 0} (Fin M ⊕ Fin q))).inv := by
-  have hSign5 : basicOpenToSpec2 k M n q F s =
+  have hDefEq : basicOpenToSpec2 k M n q F s =
       ((affineSpaceOverField k (ULift.{u, 0} (Fin M ⊕ Fin n))).basicOpen
           (jacobianDetSection k M n q F s)).ι ≫
         (affineSpaceSpecIso2 k (ULift.{u, 0} (Fin M ⊕ Fin n))).hom ≫
@@ -489,7 +489,7 @@ theorem chartMap_basicOpen_eq (k : Type u) [Field k] (M n q : ℕ)
           (algebraMap (MvPolynomial (ULift.{u, 0} (Fin M ⊕ Fin q)) k)
             (PolynomialGraphAlgebra (chartCoordinates4 k M n q F)))) :=
     graphJacobian_projection_factor (chartCoordinates4 k M n q F) (chartVarEmbedding.{u} M n q s)
-  have hTailBound : ∀ {Z : Scheme.{u}}
+  have hLift : ∀ {Z : Scheme.{u}}
       (g : Spec (CommRingCat.of (PolynomialGraphAlgebra (chartCoordinates4 k M n q F))) ⟶ Z),
       (basicOpenLocalizationIso k M n q F s).inv ≫ localizationSpecMap k M n q F s ≫ g
         = basicOpenToSpec2 k M n q F s ≫ g := by
@@ -505,7 +505,7 @@ theorem chartMap_basicOpen_eq (k : Type u) [Field k] (M n q : ℕ)
                 (algebraMap (MvPolynomial (ULift.{u, 0} (Fin M ⊕ Fin q)) k)
                   (PolynomialGraphAlgebra (chartCoordinates4 k M n q F))))) ≫
               (affineSpaceSpecIso2 k (ULift.{u, 0} (Fin M ⊕ Fin q))).inv := by
-    rw [h1, Category.assoc, hTailBound, hSign5, CommRingCat.ofHom_comp, Spec.map_comp]
+    rw [h1, Category.assoc, hLift, hDefEq, CommRingCat.ofHom_comp, Spec.map_comp]
     simp only [Category.assoc]
   have hτ : (affineSpaceSpecIso2 k (ULift.{u, 0} (Fin M ⊕ Fin q))).inv ≫
       affineSpaceProjection k (ULift.{u, 0} (Fin M ⊕ Fin q))
@@ -578,13 +578,13 @@ theorem chartMap_basicOpen_eq (k : Type u) [Field k] (M n q : ℕ)
             (algebraMap (MvPolynomial (ULift.{u, 0} (Fin M ⊕ Fin q)) k)
               (PolynomialGraphAlgebra (chartCoordinates4 k M n q F)))))))
         (MvPolynomial.X i)).symm
-    have e3 : (Scheme.Hom.appTop (affineSpaceSpecIso2 k (ULift.{u, 0} (Fin M ⊕ Fin n))).hom)
+    have hAppTop : (Scheme.Hom.appTop (affineSpaceSpecIso2 k (ULift.{u, 0} (Fin M ⊕ Fin n))).hom)
           ((Scheme.ΓSpecIso
             (CommRingCat.of (MvPolynomial (ULift.{u, 0} (Fin M ⊕ Fin n)) k))).inv
             (chartCoordinates4 k M n q F i))
         = polynomialSectionEquiv k (ULift.{u, 0} (Fin M ⊕ Fin n)) (chartCoordinates4 k M n q F i) :=
       (polynomial_section_equiv_apply k (ULift.{u, 0} (Fin M ⊕ Fin n)) (chartCoordinates4 k M n q F i)).symm
-    rw [comp_app_top_apply, comp_app_top_apply, comp_app_top_apply, e1, e2, e3]
+    rw [comp_app_top_apply, comp_app_top_apply, comp_app_top_apply, e1, e2, hAppTop]
     obtain ⟨i⟩ := i
     cases i with
     | inl a =>
@@ -605,7 +605,7 @@ theorem chartMap_smooth_on_basicOpen (k : Type u) [Field k] (M n q : ℕ)
     Smooth (coordinateEquationMap k M n q F
       ((affineSpaceOverField k (ULift.{u, 0} (Fin M ⊕ Fin n))).basicOpen
         (jacobianDetSection k M n q F s))) := by
-  have hOff2 : Smooth (localizationToChartSpec k M n q F s) :=
+  have hSmooth : Smooth (localizationToChartSpec k M n q F s) :=
     graphJacobian_projection_smooth (chartCoordinates4 k M n q F) (chartVarEmbedding.{u} M n q s)
       (chartVarEmbedding_injective M n q s hs)
   rw [chartMap_basicOpen_eq k M n q F s]

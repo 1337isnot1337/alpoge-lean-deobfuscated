@@ -72,9 +72,9 @@ theorem not_valuation_lt_one_of_coprime (w : pairConsistencyIndicator L) {q m : 
     exact w.asIdeal.add_mem (w.asIdeal.mul_mem_left _ hq.2) (w.asIdeal.mul_mem_left _ hm')
   exact w.isPrime.ne_top ((Ideal.eq_top_iff_one _).mpr h1)
 
-theorem valuation_one_sub_root_eq_one_of_coprime (w : pairConsistencyIndicator L) {q N : ℕ} (hq : Over w q) (hN : Nat.Coprime q N) (hNBound : N ≠ 0)
+theorem valuation_one_sub_root_eq_one_of_coprime (w : pairConsistencyIndicator L) {q N : ℕ} (hq : Over w q) (hN : Nat.Coprime q N) (hNe76 : N ≠ 0)
     {ω : L} (hω : ω ^ N = 1) (hOmega3 : ω ≠ 1) : w.valuation L (1 - ω) = 1 := by
-  have hWitness : w.valuation L ω = 1 := valuation_root_of_unity_eq_one w hNBound hω
+  have hWitness : w.valuation L ω = 1 := valuation_root_of_unity_eq_one w hNe76 hω
   have hle : w.valuation L (1 - ω) ≤ 1 :=
     ((w.valuation L).map_sub 1 ω).trans (max_le (by rw [map_one]) hWitness.le)
   by_contra hNonzero
@@ -101,9 +101,9 @@ theorem ord_pos_of_valuation_lt_one {w : pairConsistencyIndicator L} {y : L} (hy
 theorem normOrder_pos_of_valuation_lt_one {w : pairConsistencyIndicator L} {q : ℕ} (hq : Over w q) {y : L} (hy : y ≠ 0) (hWitness : w.valuation L y < 1) :
     0 < normalizedValue2 w q y := by
   unfold normalizedValue2
-  have hqPos2 : (q : L) ≠ 0 := Nat.cast_ne_zero.mpr hq.1.ne_zero
+  have hqNe : (q : L) ≠ 0 := Nat.cast_ne_zero.mpr hq.1.ne_zero
   have hqv : w.valuation L (q : L) < 1 := (valuation_nat_cast_lt_one_iff_mem w q).mpr hq.2
-  exact div_pos (by exact_mod_cast ord_pos_of_valuation_lt_one hy hWitness) (by exact_mod_cast ord_pos_of_valuation_lt_one hqPos2 hqv)
+  exact div_pos (by exact_mod_cast ord_pos_of_valuation_lt_one hy hWitness) (by exact_mod_cast ord_pos_of_valuation_lt_one hqNe hqv)
 
 theorem normalized_ord_pow (w : pairConsistencyIndicator L) (q : ℕ) {y : L} (hy : y ≠ 0) (n : ℕ) : normalizedValue2 w q (y ^ n) = n * normalizedValue2 w q y := by
   have h0 : w.valuation L y ≠ 0 := (Valuation.ne_zero_iff _).mpr hy
@@ -115,67 +115,67 @@ theorem normalized_ord_pow (w : pairConsistencyIndicator L) (q : ℕ) {y : L} (h
 end
 
 theorem base_frobenius_eigen : OrbitBaseOrderLowerBound := by
-  intro hFixed2 L _ _ _ d ζ x w q γ π u i k e hζ hact
-  refine ⟨zeta_pow_mul_aut_frameValue u i k hζ hact, fun hq hqAux hγ hk he hfix hint hNonzero => ?_⟩
+  intro baseRing L _ _ _ d ζ x w q γ π u i k e hζ hact
+  refine ⟨zeta_pow_mul_aut_frameValue u i k hζ hact, fun hq hqSpec hγ hk he hfix hint hNonzero => ?_⟩
   set ξ := (unshiftedOrbitIndex π u i k).base_proof ζ x with hξ
-  have hEigen5 : ζ ^ (k : ℕ) * γ ξ = ξ := zeta_pow_mul_aut_frameValue u i k hζ hact
-  have hNBound : d.factorial ≠ 0 := Nat.factorial_ne_zero d
-  have hValZeta : w.valuation L ζ = 1 := valuation_root_of_unity_eq_one w hNBound hζ.pow_eq_one
-  have hValLeOne10 : w.valuation L ξ ≤ 1 := by
+  have hGammaXi : ζ ^ (k : ℕ) * γ ξ = ξ := zeta_pow_mul_aut_frameValue u i k hζ hact
+  have hNe76 : d.factorial ≠ 0 := Nat.factorial_ne_zero d
+  have hValZeta : w.valuation L ζ = 1 := valuation_root_of_unity_eq_one w hNe76 hζ.pow_eq_one
+  have hValXi : w.valuation L ξ ≤ 1 := by
     rw [hξ, basicIndex_frameValue_eq_sum]
     refine (w.valuation L).map_sum_le fun j _ => ?_
     rw [map_mul, map_pow, hValZeta, one_pow, one_mul]
     exact hint j
-  have hRootNeOne : ζ ^ (k : ℕ) ≠ 1 := hζ.pow_ne_one_of_pos_of_lt hk k.isLt
+  have hZetaPowNe : ζ ^ (k : ℕ) ≠ 1 := hζ.pow_ne_one_of_pos_of_lt hk k.isLt
   have hcop : Nat.Coprime q d.factorial := (Nat.Prime.coprime_iff_not_dvd hq.1).mpr fun h => by
     rw [hq.1.dvd_factorial] at h
     omega
   have hPowFactorial : (ζ ^ (k : ℕ)) ^ d.factorial = 1 := by
     rw [← pow_mul, mul_comm (k : ℕ), pow_mul, hζ.pow_eq_one, one_pow]
-  have hunit := valuation_one_sub_root_eq_one_of_coprime w hq hcop hNBound hPowFactorial hRootNeOne
+  have hunit := valuation_one_sub_root_eq_one_of_coprime w hq hcop hNe76 hPowFactorial hZetaPowNe
   have hValLtOne13 : w.valuation L ξ < 1 := by
-    have h1 := hγ.1 ξ hValLeOne10
-    have h2 : (1 - ζ ^ (k : ℕ)) * ξ = ζ ^ (k : ℕ) * (γ ξ - ξ) := by linear_combination -hEigen5
+    have h1 := hγ.1 ξ hValXi
+    have h2 : (1 - ζ ^ (k : ℕ)) * ξ = ζ ^ (k : ℕ) * (γ ξ - ξ) := by linear_combination -hGammaXi
     have h3 : w.valuation L ((1 - ζ ^ (k : ℕ)) * ξ) < 1 := by
       rw [h2, map_mul, map_pow, hValZeta, one_pow, one_mul]
       exact h1
     rwa [map_mul, hunit, one_mul] at h3
-  have hPowMem14 : ∀ n : ℕ, γ ^ n ∈ Subgroup.zpowers γ := fun n =>
+  have hPowMem : ∀ n : ℕ, γ ^ n ∈ Subgroup.zpowers γ := fun n =>
     (Subgroup.zpowers γ).pow_mem (Subgroup.mem_zpowers γ) n
   have hGammaPowFix : (γ ^ e) ξ = ξ := by
     rw [hξ, basicIndex_frameValue_eq_sum, map_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [map_mul, map_pow, fixed_of_mem_zpowers hact.1 (hPowMem14 e), aut_coordinate_transform, hfix j]
+    rw [map_mul, map_pow, fixed_of_mem_zpowers hact.1 (hPowMem e), aut_coordinate_transform, hfix j]
   have hIterate : ∀ n : ℕ, ζ ^ ((k : ℕ) * n) * (γ ^ n) ξ = ξ := by
     intro n
     induction n with
     | zero => simp
     | succ n ih =>
-      have hZetaNorm : (γ ^ n) ζ = ζ := fixed_of_mem_zpowers hact.1 (hPowMem14 n)
-      have h := congrArg (γ ^ n) hEigen5
-      rw [map_mul, map_pow, hZetaNorm] at h
+      have hGammaFixZeta : (γ ^ n) ζ = ζ := fixed_of_mem_zpowers hact.1 (hPowMem n)
+      have h := congrArg (γ ^ n) hGammaXi
+      rw [map_mul, map_pow, hGammaFixZeta] at h
       rw [pow_succ γ n, AlgEquiv.mul_apply, mul_add, pow_add, mul_one, mul_assoc, h, ih]
   have hZetaPowMul : ζ ^ ((k : ℕ) * e) = 1 := by
     have h := hIterate e
     rw [hGammaPowFix] at h
     exact mul_right_cancel₀ hNonzero (h.trans (one_mul ξ).symm)
   have hGammaFixPow : γ (ξ ^ e) = ξ ^ e := by
-    have h := congrArg (· ^ e) hEigen5
+    have h := congrArg (· ^ e) hGammaXi
     rw [mul_pow, ← pow_mul, hZetaPowMul, one_mul] at h
     rw [map_pow]
     exact h
-  have hInertia4 : ∀ h, ActsTriviallyOnResidueField2 w h → h (ξ ^ e) = ξ ^ e := fun h hh =>
+  have hFixPow : ∀ h, ActsTriviallyOnResidueField2 w h → h (ξ ^ e) = ξ ^ e := fun h hh =>
     fixed_of_mem_zpowers hGammaFixPow (hγ.2 h hh)
-  obtain ⟨n, hn⟩ := hFixed2 L w q (ξ ^ e) hq hInertia4
+  obtain ⟨n, hn⟩ := baseRing L w q (ξ ^ e) hq hFixPow
   rw [normalized_ord_pow w q hNonzero e] at hn
   have hpos := normOrder_pos_of_valuation_lt_one hq hNonzero hValLtOne13
-  have heBound2 : (0 : ℝ) < e := by exact_mod_cast he
-  have hnNonneg : (0 : ℝ) < n := by rw [← hn]; positivity
+  have hePos : (0 : ℝ) < e := by exact_mod_cast he
+  have hnPos : (0 : ℝ) < n := by rw [← hn]; positivity
   have hn1 : (1 : ℤ) ≤ n := by
-    have : (0 : ℤ) < n := by exact_mod_cast hnNonneg
+    have : (0 : ℤ) < n := by exact_mod_cast hnPos
     omega
-  have hOneLeN2 : (1 : ℝ) ≤ n := by exact_mod_cast hn1
-  rw [div_le_iff₀ heBound2]
+  have hnOne : (1 : ℝ) ≤ n := by exact_mod_cast hn1
+  rw [div_le_iff₀ hePos]
   linarith
 
 end ArithmeticCore.UniformSelection.PolyNorms

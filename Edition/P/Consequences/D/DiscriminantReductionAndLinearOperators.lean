@@ -62,11 +62,11 @@ private theorem finite_dimensional_adjoin_and_minpoly {P : F[X][X]} {t y : K} (h
   have hadj : Algebra.adjoin F⟮t⟯ {y} = ⊤ := by
     rw [← adjoin_simple_toSubalgebra_of_isAlgebraic hint.isAlgebraic, htop, top_toSubalgebra]
   refine ⟨hfin, hadj, ?_⟩
-  have hRoot5 : aeval y (P.map (aeval (AdjoinSimple.gen F t)).toRingHom) = 0 := by
+  have hRootMap : aeval y (P.map (aeval (AdjoinSimple.gen F t)).toRingHom) = 0 := by
     rw [aeval_def, eval₂_map, algebraMap_comp_aeval_gen]
     exact hP.root
   refine (eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hint) (hm.map _)
-    (minpoly.dvd _ _ hRoot5) ?_).symm
+    (minpoly.dvd _ _ hRootMap) ?_).symm
   rw [hm.natDegree_map, hP.natDegree_eq, ← IntermediateField.adjoin.finrank hint, htop,
     IntermediateField.finrank_top']
 
@@ -88,7 +88,7 @@ private theorem exists_eval2_discr_mul [CharZero F] {P : F[X][X]} {t y : K} (hP 
     rw [eval₂_map, he]
     exact hP.root
   open IntermediateField.algebraAdjoinAdjoin in
-  have hDual := traceForm_dualSubmodule_adjoin (Algebra.adjoin F {t})
+  have hDualSub := traceForm_dualSubmodule_adjoin (Algebra.adjoin F {t})
     (IntermediateField.adjoin F {t}) hadj hyA
   have hc : aeval y (derivative (minpoly (IntermediateField.adjoin F {t}) y)) ≠ 0 :=
     (Algebra.IsSeparable.isSeparable _ y).aeval_derivative_ne_zero (minpoly.aeval _ y)
@@ -100,16 +100,16 @@ private theorem exists_eval2_discr_mul [CharZero F] {P : F[X][X]} {t y : K} (hP 
     have hle : Algebra.adjoin (Algebra.adjoin F {t}) {y} ≤
         integralClosure (Algebra.adjoin F {t}) K :=
       Algebra.adjoin_le (Set.singleton_subset_iff.mpr hyA)
-    have hStepError := Algebra.isIntegral_trace (L := IntermediateField.adjoin F {t}) (hz.mul (hle hw))
-    obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp hStepError
+    have hTraceInt := Algebra.isIntegral_trace (L := IntermediateField.adjoin F {t}) (hz.mul (hle hw))
+    obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp hTraceInt
     exact Submodule.mem_one.mpr ⟨a, by rw [Algebra.traceForm_apply]; exact ha⟩
-  rw [hDual] at hzDual
+  rw [hDualSub] at hzDual
   obtain ⟨w, hw, hwz⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).mp hzDual
   obtain ⟨W, rfl⟩ := exists_eval2_of_mem_adjoin_adjoin hw
-  have hGenCond : aeval y (derivative (minpoly (IntermediateField.adjoin F {t}) y)) =
+  have hDerivEval : aeval y (derivative (minpoly (IntermediateField.adjoin F {t}) y)) =
       (derivative P).eval₂ (aeval t : F[X] →ₐ[F] K).toRingHom y := by
     rw [hBelowFind, derivative_map, aeval_def, eval₂_map, algebraMap_comp_aeval_gen]
-  rw [hGenCond] at hc hwz
+  rw [hDerivEval] at hc hwz
   have hpos := hP.natDegree_pos
   obtain ⟨p, q, -, -, hpq⟩ := exists_mul_add_mul_eq_C_resultant P (derivative P) le_rfl
     (natDegree_derivative_le P) (Or.inl hpos.ne')
@@ -122,9 +122,9 @@ private theorem exists_eval2_discr_mul [CharZero F] {P : F[X][X]} {t y : K} (hP 
   set u : K := (-1) ^ (P.natDegree * (P.natDegree - 1) / 2)
   set c := (derivative P).eval₂ (aeval t : F[X] →ₐ[F] K).toRingHom y
   have hu : u * u = 1 := by rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
-  have hDerivAux5 : c * q.eval₂ (aeval t : F[X] →ₐ[F] K).toRingHom y = u * aeval t P.discr := homogeneousEvaluation
+  have hDiscrEq : c * q.eval₂ (aeval t : F[X] →ₐ[F] K).toRingHom y = u * aeval t P.discr := homogeneousEvaluation
   have hd : aeval t P.discr = u * (c * q.eval₂ (aeval t : F[X] →ₐ[F] K).toRingHom y) := by
-    rw [hDerivAux5, ← mul_assoc, hu, one_mul]
+    rw [hDiscrEq, ← mul_assoc, hu, one_mul]
   have hs : (aeval t : F[X] →ₐ[F] K).toRingHom ((-1) ^ (P.natDegree * (P.natDegree - 1) / 2)) =
       u := by simp [u]
   rw [eval₂_mul, eval₂_mul, eval₂_C, hs, ← hwz, hd, smul_eq_mul]
@@ -140,17 +140,17 @@ private theorem aeval_discr_ne_zero [CharZero F] {P : F[X][X]} {t y : K} (hP : i
     (aeval (IntermediateField.AdjoinSimple.gen F t)).toRingHom
   have hsep : (P.map φ).Separable := hBelowFind ▸ (minpoly.irreducible hint).separable
   have hpos : 0 < P.natDegree := hP.natDegree_pos
-  have hDiscr : P.discr ≠ 0 := by
+  have hDiscrNe : P.discr ≠ 0 := by
     intro h0
     have hres : resultant (P.map φ) (derivative (P.map φ)) = 0 := by
-      have hEstimate : resultant (P.map φ) (derivative (P.map φ)) =
+      have hResultantEq : resultant (P.map φ) (derivative (P.map φ)) =
           resultant (P.map φ) (derivative (P.map φ)) P.natDegree (P.natDegree - 1) := by
         rw [natDegree_derivative, hm.natDegree_map]
-      rw [hEstimate, derivative_map, resultant_map_map,
+      rw [hResultantEq, derivative_map, resultant_map_map,
         resultant_deriv (natDegree_pos_iff_degree_pos.mp hpos), h0, mul_zero, map_zero]
     exact (resultant_eq_zero_iff.mp hres).2 hsep
   intro h
-  exact hDiscr ((transcendental_iff_injective.mp hP.transcendental) (by rw [h, map_zero]))
+  exact hDiscrNe ((transcendental_iff_injective.mp hP.transcendental) (by rw [h, map_zero]))
 
 private theorem aeval_isIntegral_over_adjoin (t : K) (q : F[X]) :
     IsIntegral (Algebra.adjoin F {t}) (aeval t q) :=
@@ -177,8 +177,8 @@ private theorem exists_integral_remainder_div_discr [CharZero F] {P : F[X][X]} {
         (t ^ (p.2 : ℕ) * y ^ (p.1 : ℕ) / aeval t P.discr)) / aeval t P.discr) := by
   classical
   set δ := aeval t P.discr with hδ
-  have hDeltaNonneg : δ ≠ 0 := aeval_discr_ne_zero hP hm
-  have hDiscNeZero : P.discr ≠ 0 := fun h => hDeltaNonneg (by rw [hδ, h, map_zero])
+  have hDeltaNe20 : δ ≠ 0 := aeval_discr_ne_zero hP hm
+  have hDiscrNe2 : P.discr ≠ 0 := fun h => hDeltaNe20 (by rw [hδ, h, map_zero])
   obtain ⟨A, hA⟩ := exists_eval2_discr_mul hP hm hz
   have hP1 : P ≠ 1 := by
     intro h
@@ -191,8 +191,8 @@ private theorem exists_integral_remainder_div_discr [CharZero F] {P : F[X][X]} {
     conv_lhs => rw [← modByMonic_add_div A P]
     rw [eval₂_add, eval₂_mul, hP.root, zero_mul, add_zero]
   set rem : ℕ → F[X] := fun j => (A %ₘ P).coeff j % P.discr ^ 2 with hDiff3
-  set denominator_mul_inv_height_pow_le : ℕ → F[X] := fun j => (A %ₘ P).coeff j / P.discr ^ 2
-  have hExp : ∀ j, aeval t (rem j) =
+  set remCoeff : ℕ → F[X] := fun j => (A %ₘ P).coeff j / P.discr ^ 2
+  have hRemExpand : ∀ j, aeval t (rem j) =
       ∑ i ∈ Finset.range (2 * P.discr.natDegree), (rem j).coeff i • t ^ i := by
     intro j
     by_cases h0 : rem j = 0
@@ -206,7 +206,7 @@ private theorem exists_integral_remainder_div_discr [CharZero F] {P : F[X][X]} {
         rw [hDiff3]
         refine EuclideanDomain.mod_eq_zero.mpr ?_
         have hu : IsUnit (P.discr ^ 2) := by
-          rw [isUnit_iff_degree_eq_zero, degree_eq_natDegree (pow_ne_zero 2 hDiscNeZero), hQ, hd]
+          rw [isUnit_iff_degree_eq_zero, degree_eq_natDegree (pow_ne_zero 2 hDiscrNe2), hQ, hd]
           rfl
         exact hu.dvd
       · rw [← hQ]
@@ -217,7 +217,7 @@ private theorem exists_integral_remainder_div_discr [CharZero F] {P : F[X][X]} {
     rw [Fintype.sum_prod_type, Finset.sum_div,
       ← Fin.sum_univ_eq_sum_range (fun j => aeval t (rem j) * y ^ j / δ)]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [hExp, Finset.sum_mul, Finset.sum_div,
+    rw [hRemExpand, Finset.sum_mul, Finset.sum_div,
       ← Fin.sum_univ_eq_sum_range (fun i => (rem j).coeff i • t ^ i * y ^ (j : ℕ) / δ)]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Algebra.smul_def]
@@ -225,12 +225,12 @@ private theorem exists_integral_remainder_div_discr [CharZero F] {P : F[X][X]} {
   have h1 : δ * z = ∑ j ∈ Finset.range P.natDegree, aeval t ((A %ₘ P).coeff j) * y ^ j := by
     rw [hA, homogeneousEvaluation, eval₂_eq_sum_range' _ hModDeg]
     rfl
-  have h2 : ∀ j, aeval t ((A %ₘ P).coeff j) = δ ^ 2 * aeval t (denominator_mul_inv_height_pow_le j) + aeval t (rem j) := by
+  have h2 : ∀ j, aeval t ((A %ₘ P).coeff j) = δ ^ 2 * aeval t (remCoeff j) + aeval t (rem j) := by
     intro j
     rw [hδ, ← map_pow, ← map_mul, ← map_add]
     exact congrArg _ (EuclideanDomain.div_add_mod _ _).symm
   have h3 : ∑ j ∈ Finset.range P.natDegree, aeval t ((A %ₘ P).coeff j) * y ^ j =
-      δ ^ 2 * (∑ j ∈ Finset.range P.natDegree, aeval t (denominator_mul_inv_height_pow_le j) * y ^ j) +
+      δ ^ 2 * (∑ j ∈ Finset.range P.natDegree, aeval t (remCoeff j) * y ^ j) +
         ∑ j ∈ Finset.range P.natDegree, aeval t (rem j) * y ^ j := by
     rw [Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun j _ => ?_
@@ -239,7 +239,7 @@ private theorem exists_integral_remainder_div_discr [CharZero F] {P : F[X][X]} {
   refine ⟨fun p => (rem p.1).coeff p.2, ?_⟩
   have hB : (z - ∑ p : Fin P.natDegree × Fin (2 * P.discr.natDegree),
       algebraMap F K ((rem p.1).coeff p.2) * (t ^ (p.2 : ℕ) * y ^ (p.1 : ℕ) / δ)) / δ =
-      ∑ j ∈ Finset.range P.natDegree, aeval t (denominator_mul_inv_height_pow_le j) * y ^ j := by
+      ∑ j ∈ Finset.range P.natDegree, aeval t (remCoeff j) * y ^ j := by
     rw [hsum]
     have hz' : z = (δ * z) / δ := by field_simp
     rw [hz', h1, h3]
@@ -248,7 +248,7 @@ private theorem exists_integral_remainder_div_discr [CharZero F] {P : F[X][X]} {
   rw [hB]
   have hy : IsIntegral (Algebra.adjoin F {t}) y := model_generator_isIntegral hP hm
   refine IsIntegral.sum _ fun j _ => ?_
-  exact (aeval_isIntegral_over_adjoin t (denominator_mul_inv_height_pow_le j)).mul (hy.pow j)
+  exact (aeval_isIntegral_over_adjoin t (remCoeff j)).mul (hy.pow j)
 
 private def integralElementsSubmodule (F : Type) [Field F] [Algebra F K] (t : K) : Submodule F K where
   carrier := {x | IsIntegral (Algebra.adjoin F {t}) x}
@@ -309,19 +309,19 @@ theorem discriminant_operator_reduction : IntegralSpanFromLocalBounds := by
   intro hL F K _ _ _ _ P t y r D k M hC hP hm hD hr hk _ x hx
   classical
   set δ := aeval t P.discr with hδ
-  have hDeltaNonneg : δ ≠ 0 := aeval_discr_ne_zero hP hm
-  have hIntegral12 : IsIntegral (Algebra.adjoin F {t}) δ := by
+  have hDeltaNe20 : δ ≠ 0 := aeval_discr_ne_zero hP hm
+  have hDeltaInt : IsIntegral (Algebra.adjoin F {t}) δ := by
     have h := Polynomial.aeval_mem_adjoin_singleton F (x := t) (p := P.discr)
     exact isIntegral_algebraMap (x := (⟨δ, h⟩ : Algebra.adjoin F {t}))
   let R : Submodule F K := integralElementsSubmodule F t
   let N : Submodule F K := R.comap (LinearMap.mulRight F δ⁻¹)
-  have hMemIff : ∀ u, u ∈ R ↔ IsIntegral (Algebra.adjoin F {t}) u := fun u => Iff.rfl
-  have mem_points_of_same_image : ∀ u, u ∈ N ↔ IsIntegral (Algebra.adjoin F {t}) (u / δ) := fun u => by
+  have hMemR : ∀ u, u ∈ R ↔ IsIntegral (Algebra.adjoin F {t}) u := fun u => Iff.rfl
+  have hMemN : ∀ u, u ∈ N ↔ IsIntegral (Algebra.adjoin F {t}) (u / δ) := fun u => by
     simp [N, R, integralElementsSubmodule, div_eq_mul_inv]
-  have hNReal : ∀ u ∈ N, u ∈ R := fun u hu => by
-    rw [mem_points_of_same_image] at hu
-    have := hIntegral12.mul hu
-    rwa [mul_div_cancel₀ u hDeltaNonneg] at this
+  have hNSubR : ∀ u ∈ N, u ∈ R := fun u hu => by
+    rw [hMemN] at hu
+    have := hDeltaInt.mul hu
+    rwa [mul_div_cancel₀ u hDeltaNe20] at this
   let v : Fin P.natDegree × Fin (2 * P.discr.natDegree) → K :=
     fun p => t ^ (p.2 : ℕ) * y ^ (p.1 : ℕ) / δ
   let w := Fintype.linearCombination F v
@@ -333,29 +333,29 @@ theorem discriminant_operator_reduction : IntegralSpanFromLocalBounds := by
   let S := R.comap w
   have hS : ∀ z ∈ R, ∃ c : S, z - w c ∈ N := fun z hz => by
     obtain ⟨c, hc⟩ := exists_integral_remainder_div_discr hP hm hz
-    have hLeading : z - w c ∈ N := by rw [mem_points_of_same_image, hw]; exact hc
+    have hSubMemN : z - w c ∈ N := by rw [hMemN, hw]; exact hc
     have hcR : w c ∈ R := by
-      have := R.sub_mem hz (hNReal _ hLeading)
+      have := R.sub_mem hz (hNSubR _ hSubMemN)
       rwa [sub_sub_cancel] at this
-    exact ⟨⟨c, hcR⟩, hLeading⟩
+    exact ⟨⟨c, hcR⟩, hSubMemN⟩
   let φ := N.mkQ ∘ₗ w ∘ₗ S.subtype
   let ψ := N.mkQ ∘ₗ T ∘ₗ w ∘ₗ S.subtype
-  have hKer : LinearMap.ker φ = LinearMap.ker ψ := by
+  have hKerEq : LinearMap.ker φ = LinearMap.ker ψ := by
     ext c
     simp only [LinearMap.mem_ker, φ, ψ, LinearMap.coe_comp, Function.comp_apply,
-      Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, mem_points_of_same_image, hT]
+      Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, hMemN, hT]
     exact ((DifferentialOperatorIntegrality.operator_integral_and_discr_div_iff hL hC hP hm hD hr hk P.natDegree M c.2).2).symm
   have hrank : Module.finrank F (LinearMap.range ψ) = Module.finrank F (LinearMap.range φ) := by
     have h1 := LinearMap.finrank_range_add_finrank_ker φ
     have h2 := LinearMap.finrank_range_add_finrank_ker ψ
-    rw [hKer] at h1
+    rw [hKerEq] at h1
     omega
   have hle : LinearMap.range ψ ≤ LinearMap.range φ := by
     rintro _ ⟨c, rfl⟩
-    have hCountBound : T (w c) ∈ R := by
-      rw [hMemIff, hT]
+    have hTwMem : T (w c) ∈ R := by
+      rw [hMemR, hT]
       exact (DifferentialOperatorIntegrality.operator_integral_and_discr_div_iff hL hC hP hm hD hr hk P.natDegree M c.2).1
-    obtain ⟨c', hc'⟩ := hS _ hCountBound
+    obtain ⟨c', hc'⟩ := hS _ hTwMem
     refine ⟨c', ?_⟩
     simp only [φ, ψ, LinearMap.coe_comp, Function.comp_apply, Submodule.mkQ_apply]
     exact ((Submodule.Quotient.eq N).2 hc').symm
@@ -373,17 +373,17 @@ theorem discriminant_operator_reduction : IntegralSpanFromLocalBounds := by
     have := (Submodule.Quotient.eq N).1 hc
     rw [← neg_sub]
     exact N.neg_mem this
-  rw [mem_points_of_same_image] at hdiff
+  rw [hMemN] at hdiff
   obtain ⟨A, hA⟩ := exists_eval2_discr_mul hP hm hdiff
-  rw [mul_div_cancel₀ _ hDeltaNonneg] at hA
+  rw [mul_div_cancel₀ _ hDeltaNe20] at hA
   refine ⟨A, fun j i => if h : j < P.natDegree ∧ i < 2 * P.discr.natDegree then
     (c.1 : Fin P.natDegree × Fin (2 * P.discr.natDegree) → F) (⟨j, h.1⟩, ⟨i, h.2⟩) else 0, ?_⟩
   rw [← hA, sub_add_eq_add_sub, eq_sub_iff_add_eq, add_right_inj]
-  have hT3 : T (w c) = ∑ p, algebraMap F K (c.1 p) * poleClearingOperator D t r P.natDegree M (v p) := by
+  have hTwEq : T (w c) = ∑ p, algebraMap F K (c.1 p) * poleClearingOperator D t r P.natDegree M (v p) := by
     rw [show w c = ∑ p, c.1 p • v p by simp [w, Fintype.linearCombination_apply], map_sum]
     simp only [map_smul]
     simp only [hT, Algebra.smul_def]
-  rw [hT3, Fintype.sum_prod_type, Finset.sum_range]
+  rw [hTwEq, Fintype.sum_prod_type, Finset.sum_range]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Finset.sum_range]
   refine Finset.sum_congr rfl fun i _ => ?_

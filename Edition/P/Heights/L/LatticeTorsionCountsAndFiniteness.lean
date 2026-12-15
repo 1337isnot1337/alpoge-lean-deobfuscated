@@ -41,15 +41,15 @@ theorem left_independent_input_proof [Fintype ι] (hb : ∀ z, z ∈ Λ ↔ ∀ 
     (k : (∀ z, (z, 0) ∈ u ↔ z ∈ Λ) ∧ ∀ a, (0, a) ∈ u → a = 0) (tor : ∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ a, (z, a) ∈ u)
     {l : ℕ} (hlNe3 : l ≠ 0) : {a : G | l • a = 0}.encard = (l ^ Fintype.card ι : ℕ) := by
   classical
-  have hModLoc : (l : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hlNe3
+  have hLNe : (l : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hlNe3
   obtain ⟨z, hz⟩ : ∃ z : (ι → Fin l) → E, ∀ c i, b.repr (z c) i = ((c i : ℕ) : ℝ) / l :=
     ⟨fun c => b.equivFun.symm fun i => ((c i : ℕ) : ℝ) / l, fun c i => congrFun (b.equivFun.apply_symm_apply _) i⟩
-  have intMatrixCastLinearMap : ∀ c, l • z c ∈ Λ := fun c => (hb _).2 fun i => ⟨(c i : ℕ), by
-    rw [map_nsmul, Finsupp.smul_apply, hz, nsmul_eq_mul, mul_div_cancel₀ _ hModLoc, Int.cast_natCast]⟩
-  choose f hf using fun c => tor (z c) l hlNe3 (intMatrixCastLinearMap c)
+  have hSmulMem : ∀ c, l • z c ∈ Λ := fun c => (hb _).2 fun i => ⟨(c i : ℕ), by
+    rw [map_nsmul, Finsupp.smul_apply, hz, nsmul_eq_mul, mul_div_cancel₀ _ hLNe, Int.cast_natCast]⟩
+  choose f hf using fun c => tor (z c) l hlNe3 (hSmulMem c)
   have inj : Function.Injective f := fun c c' e => funext fun i => by
     obtain ⟨n, hn⟩ := (hb _).1 ((snd_eq_iff_sub_mem_lattice k (hf c) (hf c')).1 e) i
-    rw [map_sub, Finsupp.sub_apply, hz, hz, ← sub_div, eq_div_iff hModLoc] at hn
+    rw [map_sub, Finsupp.sub_apply, hz, hz, ← sub_div, eq_div_iff hLNe] at hn
     have h1 : n * l = ((c i : ℕ) : ℤ) - ((c' i : ℕ) : ℤ) := by exact_mod_cast hn
     have h2 := (c i).2
     have h3 := (c' i).2
@@ -75,7 +75,7 @@ theorem left_independent_input_proof [Fintype ι] (hb : ∀ z, z ∈ Λ ↔ ∀ 
       field_simp
       ring
     · rintro ⟨c, -, rfl⟩
-      exact (nsmul_eq_zero_iff_nsmul_mem_lattice k (hf c) l).2 (intMatrixCastLinearMap c)
+      exact (nsmul_eq_zero_iff_nsmul_mem_lattice k (hf c) l).2 (hSmulMem c)
   rw [eq, inj.encard_image, Set.encard_univ, ENat.card_eq_coe_fintype_card, Fintype.card_fun, Fintype.card_fin]
 
 theorem eq_zero_of_closed_under_halving (hb : ∀ z, z ∈ Λ ↔ ∀ i, ∃ n : ℤ, (n : ℝ) = b.repr z i) {S : Set E} (h : ∀ z ∈ S, z ∈ Λ ∧ ∃ w ∈ S, 2 • w = z) :
@@ -112,7 +112,7 @@ theorem both {g : ℕ} {Λ : AddSubgroup (Fin g → ℂ)} {u : AddSubgroup ((Fin
     simp [Module.finrank_pi_fintype, Complex.finrank_real_complex, mul_comm]
   have c : ∀ l : ℕ, l ≠ 0 → {a : G | l • a = 0}.encard = (l ^ (2 * g) : ℕ) := fun l hlNe3 => by
     rw [left_independent_input_proof b hb jet_block_map_eq_top k tor hlNe3, Fintype.card_fin, rk]
-  refine ⟨c, fun K U N hPos13 hU h two => (Set.finite_of_encard_eq_coe (c N hPos13)).subset fun a m => ?_⟩
+  refine ⟨c, fun K U N hN hU h two => (Set.finite_of_encard_eq_coe (c N hN)).subset fun a m => ?_⟩
   have z0 := eq_zero_of_closed_under_halving b hb (S := (U ∩ Λ : Set _)) fun z m => ⟨m.2, by
     have e : 2 • ((2 : ℂ)⁻¹ • z) = z := by
       rw [two_smul, ← add_smul]
@@ -120,13 +120,13 @@ theorem both {g : ℕ} {Λ : AddSubgroup (Fin g → ℂ)} {u : AddSubgroup ((Fin
     have hDoubleMem : 2 • ((2 : ℂ)⁻¹ • z) ∈ Λ := by
       rw [e]
       exact m.2
-    have hHalf4 := U.smul_mem (2 : ℂ)⁻¹ m.1
+    have hHalfMem := U.smul_mem (2 : ℂ)⁻¹ m.1
     obtain ⟨a, ha⟩ := tor _ 2 two_ne_zero hDoubleMem
-    exact ⟨_, ⟨hHalf4, (snd_eq_zero_iff_fst_mem_lattice k ha).1 (two a ((h _ a ha).1 hHalf4) ((nsmul_eq_zero_iff_nsmul_mem_lattice k ha 2).2 hDoubleMem))⟩, e⟩⟩
+    exact ⟨_, ⟨hHalfMem, (snd_eq_zero_iff_fst_mem_lattice k ha).1 (two a ((h _ a ha).1 hHalfMem) ((nsmul_eq_zero_iff_nsmul_mem_lattice k ha 2).2 hDoubleMem))⟩, e⟩⟩
   obtain ⟨z, hz⟩ := jet_block_map_eq_top a
-  obtain ⟨l, hWitness11, hl⟩ := (h z a hz).2 m
+  obtain ⟨l, hlMem, hl⟩ := (h z a hz).2 m
   have := hU _ hl
   rw [span_eq_bot.2 z0, mem_bot, sub_eq_zero] at this
-  exact (nsmul_eq_zero_iff_nsmul_mem_lattice k hz N).2 (this ▸ hWitness11)
+  exact (nsmul_eq_zero_iff_nsmul_mem_lattice k hz N).2 (this ▸ hlMem)
 
 end CanonicalHeights2.P.BasisChange3

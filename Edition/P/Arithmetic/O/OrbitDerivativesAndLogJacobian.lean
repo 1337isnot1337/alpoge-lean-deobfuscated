@@ -18,7 +18,7 @@ theorem orbit_derivatives_and_log_jacobian : BlockDerivativeAndJacobian := by
     have := congrArg (D j) hζ
     rw [Derivation.leibniz_pow, Derivation.map_one_eq_zero, nsmul_eq_mul, smul_eq_mul] at this
     exact (mul_eq_zero.1 ((mul_eq_zero.1 this).resolve_left (Nat.cast_ne_zero.2 hN))).resolve_left (pow_ne_zero _ h0)
-  have cusp_of_orders_11223 : ∀ j (c : Fin 3) (y : K), D j (coordinateTransform2 c y) = coordinateDerivative c y * D j y := fun j c y => by
+  have hDMul : ∀ j (c : Fin 3) (y : K), D j (coordinateTransform2 c y) = coordinateDerivative c y * D j y := fun j c y => by
     obtain rfl | rfl | rfl : c = 0 ∨ c = 1 ∨ c = 2 := by omega
     · exact (one_mul _).symm
     · show D j (1 - y) = -1 * D j y
@@ -31,7 +31,7 @@ theorem orbit_derivatives_and_log_jacobian : BlockDerivativeAndJacobian := by
       exacts [Derivation.map_one_eq_zero _, map_zero _]
     rw [OrbitIndex.base_proof, OrbitIndex.orbitDerivativeRow, map_add, shift, add_zero, map_sum, Finset.sum_apply]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Derivation.leibniz, Derivation.leibniz_pow, root, cusp_of_orders_11223]
+    rw [Derivation.leibniz, Derivation.leibniz_pow, root, hDMul]
     simp only [smul_zero, mul_zero, add_zero, Pi.smul_apply, smul_eq_mul, mul_assoc]
   refine ⟨base, fun H hH => ?_⟩
   rw [jacobian5, ← Matrix.det_mul_column]

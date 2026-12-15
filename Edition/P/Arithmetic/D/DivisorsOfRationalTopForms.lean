@@ -59,13 +59,13 @@ private theorem wedge_ne_zero_and_spans (hK : KaehlerRankEqDim) {z : Fin V.dim �
         exact (smul_one_smul V.K _ _).symm
     exact congrArg (fun F => F v) h
   refine ⟨fun h => by simp [h] at hφ, fun ω => ⟨φ ω, ?_⟩⟩
-  have auxiliaryBlockCompatibility : (LinearMap.id : ⋀[V.K]^V.dim Ω[V.K⁄k] →ₗ[V.K] _) =
+  have hIdEq : (LinearMap.id : ⋀[V.K]^V.dim Ω[V.K⁄k] →ₗ[V.K] _) =
       (LinearMap.toSpanSingleton V.K _ (wedge2 z)) ∘ₗ φ := by
     refine exteriorPower.linearMap_ext (AlternatingMap.ext fun v => ?_)
     simp only [LinearMap.compAlternatingMap_apply, LinearMap.id_apply, LinearMap.comp_apply,
       LinearMap.toSpanSingleton_apply, φ, exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
     exact key v
-  exact congrArg (fun F => F ω) auxiliaryBlockCompatibility
+  exact congrArg (fun F => F ω) hIdEq
 
 private theorem exists_common_regular_neighborhood {ι : Type} [Finite ι] {x : V.X} {c : ι → V.K}
     (hc : ∀ i, IsRegularAt2 x (c i)) :
@@ -87,10 +87,10 @@ private theorem exists_divisor_of_nonzero_form (hCE : AffineCoordinatesExist) (h
   choose I hI hgen using fun x => hCB k V (U x) (s x) (t x) x (ht x) (hxU x)
   have hreg : ∀ x, ∀ y ∈ (U x).1, ∀ j, IsRegularAt2 y (t x j) := fun x y hy j =>
     ((ht x) (t x j)).2 (Algebra.subset_adjoin ⟨j, rfl⟩) y hy
-  have homogeneous_eq_span_variable_pow := fun x => wedge_ne_zero_and_spans hK (z := t x ∘ I x) (hI x)
-  choose g hg using fun x => (homogeneous_eq_span_variable_pow x).2 ω
+  have hLocalData := fun x => wedge_ne_zero_and_spans hK (z := t x ∘ I x) (hI x)
+  choose g hg using fun x => (hLocalData x).2 ω
   have hg0 : ∀ x, g x ≠ 0 := fun x h => hω (by rw [hg x, h, zero_smul])
-  have hApproxDist : ∀ x, ∃ W : V.X.Opens, x ∈ W ∧ ∀ y ∈ W, y ∈ (U x).1 ∧ ∀ f, IsRegularAt2 y f →
+  have hNbhd : ∀ x, ∃ W : V.X.Opens, x ∈ W ∧ ∀ y ∈ W, y ∈ (U x).1 ∧ ∀ f, IsRegularAt2 y f →
       ∃ c : Fin V.dim → V.K, (∀ l, IsRegularAt2 y (c l)) ∧
         KaehlerDifferential.D k V.K f = ∑ l, c l • KaehlerDifferential.D k V.K ((t x ∘ I x) l) := by
     intro x
@@ -98,44 +98,44 @@ private theorem exists_divisor_of_nonzero_form (hCE : AffineCoordinatesExist) (h
     obtain ⟨W, hxW, hW⟩ := exists_common_regular_neighborhood (x := x)
       (c := fun p : Fin (s x) × Fin V.dim => c p.1 p.2) fun p => hc p.1 p.2
     refine ⟨W ⊓ (U x).1, ⟨hxW, hxU x⟩, fun y hy => ⟨hy.2, fun f hf => ?_⟩⟩
-    obtain ⟨J, -, hIndexJ⟩ := hCB k V (U x) (s x) (t x) y (ht x) hy.2
-    obtain ⟨e, he, hDf⟩ := hIndexJ f hf
+    obtain ⟨J, -, hJSpec⟩ := hCB k V (U x) (s x) (t x) y (ht x) hy.2
+    obtain ⟨e, he, hDf⟩ := hJSpec f hf
     refine ⟨fun l => ∑ m, e m * c (J m) l, fun l => ?_, ?_⟩
     · exact (localRing2 y).sum_mem fun m _ => (localRing2 y).mul_mem (he m) (hW y hy.1 (J m, l))
     · simp only [Function.comp_apply, Finset.sum_smul, mul_smul]
       rw [hDf, Finset.sum_comm]
       refine Finset.sum_congr rfl fun m _ => ?_
       rw [hD (J m), Finset.smul_sum]
-  choose W hxW hW using hApproxDist
-  have hApprox : ∀ x y, y ∈ W x → ∀ ω', IsRegularFormAt2 y ω' →
+  choose W hxW hW using hNbhd
+  have hRegForms : ∀ x y, y ∈ W x → ∀ ω', IsRegularFormAt2 y ω' →
       ∃ a, IsRegularAt2 y a ∧ ω' = a • wedge2 (t x ∘ I x) := fun x y hy _ h =>
     regular_form_eq_regular_smul_wedge hWedge4 (fun i => hreg x y (hW x y hy).1 (I x i)) (hW x y hy).2 h
   have hwx : ∀ x y, y ∈ (U x).1 → IsRegularFormAt2 y (wedge2 (t x ∘ I x)) := fun x y hy =>
     ⟨1, fun _ => 1, fun _ => t x ∘ I x, fun _ => (localRing2 y).one_mem,
       fun _ i => hreg x y hy (I x i), by rw [Fin.sum_univ_one, one_smul]⟩
-  have hDivBound : ∀ x y, y ∈ W x → IsRegularAt2 y (g x / g y) := by
+  have hRegQuot : ∀ x y, y ∈ W x → IsRegularAt2 y (g x / g y) := by
     intro x y hy
-    obtain ⟨a, ha, he⟩ := hApprox x y hy _ (hwx y y (hW y y (hxW y)).1)
-    have h : g x = g y * a := smul_left_injective V.K (homogeneous_eq_span_variable_pow x).1 (by
+    obtain ⟨a, ha, he⟩ := hRegForms x y hy _ (hwx y y (hW y y (hxW y)).1)
+    have h : g x = g y * a := smul_left_injective V.K (hLocalData x).1 (by
       simp only
       rw [← hg x, mul_smul, ← he, ← hg y])
     rw [h, mul_div_cancel_left₀ _ (hg0 y)]
     exact ha
-  have hQuotientRegular2 : ∀ x y, y ∈ W x → IsRegularAt2 y (g y / g x) := by
+  have hRegQuotInv : ∀ x y, y ∈ W x → IsRegularAt2 y (g y / g x) := by
     intro x y hy
-    obtain ⟨a, ha, he⟩ := hApprox y y (hxW y) _ (hwx x y (hW x y hy).1)
-    have h : g y = g x * a := smul_left_injective V.K (homogeneous_eq_span_variable_pow y).1 (by
+    obtain ⟨a, ha, he⟩ := hRegForms y y (hxW y) _ (hwx x y (hW x y hy).1)
+    have h : g y = g x * a := smul_left_injective V.K (hLocalData y).1 (by
       simp only
       rw [← hg y, mul_smul, ← he, ← hg x])
     rw [h, mul_div_cancel_left₀ _ (hg0 x)]
     exact ha
-  refine ⟨⟨g, fun x => ⟨W x, hxW x, fun y hy => ⟨div_ne_zero (hg0 x) (hg0 y), hDivBound x y hy,
-    by rw [inv_div]; exact hQuotientRegular2 x y hy⟩⟩⟩, hω, fun x f => ⟨fun h => ?_, fun h => ?_⟩⟩
-  · obtain ⟨a, ha, he⟩ := hApprox x x (hxW x) _ h
-    have hfa2 : f * g x = a := smul_left_injective V.K (homogeneous_eq_span_variable_pow x).1 (by
+  refine ⟨⟨g, fun x => ⟨W x, hxW x, fun y hy => ⟨div_ne_zero (hg0 x) (hg0 y), hRegQuot x y hy,
+    by rw [inv_div]; exact hRegQuotInv x y hy⟩⟩⟩, hω, fun x f => ⟨fun h => ?_, fun h => ?_⟩⟩
+  · obtain ⟨a, ha, he⟩ := hRegForms x x (hxW x) _ h
+    have hMulEq : f * g x = a := smul_left_injective V.K (hLocalData x).1 (by
       simp only
       rw [mul_smul, ← hg x, he])
-    exact hfa2 ▸ ha
+    exact hMulEq ▸ ha
   · refine ⟨1, fun _ => f * g x, fun _ => t x ∘ I x, fun _ => h,
       fun _ i => hreg x x (hxU x) (I x i), ?_⟩
     rw [Fin.sum_univ_one, mul_smul, ← hg x]

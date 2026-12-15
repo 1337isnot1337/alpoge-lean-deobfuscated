@@ -68,7 +68,7 @@ private lemma isIntegral_of_mul_closed_expansion (x : K) {m : ℕ} (v : Fin (m +
       N.smul_mem (⟨aeval x p, aeval_mem_adjoin_singleton F x⟩ : Algebra.adjoin F {x})
         (Submodule.subset_span ⟨a, rfl⟩ : v a ∈ N)
   obtain ⟨c, hc⟩ := hf
-  have hStep17 : ∀ a, f * v a ∈ N := fun a => by
+  have hMulVecMem : ∀ a, f * v a ∈ N := fun a => by
     rw [hc, Finset.sum_mul]
     refine N.sum_mem fun l _ => ?_
     rw [mul_assoc, hq, Finset.mul_sum]
@@ -85,18 +85,18 @@ private lemma isIntegral_of_mul_closed_expansion (x : K) {m : ℕ} (v : Fin (m +
     rw [smul_eq_mul, Finset.mul_sum]
     refine N.sum_mem fun i _ => ?_
     rw [Subalgebra.smul_def, smul_eq_mul, mul_left_comm]
-    simpa [Subalgebra.smul_def] using N.smul_mem (d i) (hStep17 i)
+    simpa [Subalgebra.smul_def] using N.smul_mem (d i) (hMulVecMem i)
 
 private lemma scaled_basis_mul_eq_reflected_sum (𝓑 : IntegralBasisData F K) (l l' : Fin (𝓑.m + 1)) :
     𝓑.ω l / 𝓑.t ^ 𝓑.d l * (𝓑.ω l' / 𝓑.t ^ 𝓑.d l') = ∑ a, aeval 𝓑.t⁻¹
       ((𝓑.table l l' a).reflect (𝓑.d l + 𝓑.d l' - 𝓑.d a)) * (𝓑.ω a / 𝓑.t ^ 𝓑.d a) := by
-  have hPos12 : 𝓑.t ≠ 0 := 𝓑.transcendental.ne_zero
-  let _ : Invertible 𝓑.t := invertibleOfNonzero hPos12
+  have htNe17 : 𝓑.t ≠ 0 := 𝓑.transcendental.ne_zero
+  let _ : Invertible 𝓑.t := invertibleOfNonzero htNe17
   rw [div_mul_div_comm, 𝓑.mul_eq, Finset.sum_div]
   refine Finset.sum_congr rfl fun a _ => ?_
   by_cases hp : 𝓑.table l l' a = 0
   · simp [hp]
-  have hle := 𝓑.tableBound l l' a hp
+  have hle := 𝓑.tableIntegral l l' a hp
   have key := eval₂_reflect_mul_pow (algebraMap F K) 𝓑.t (𝓑.d l + 𝓑.d l' - 𝓑.d a)
     (𝓑.table l l' a) (by omega)
   rw [invOf_eq_inv] at key
@@ -129,7 +129,7 @@ private lemma regular_coeff_inv_parameter {t s : K} (ht : t ≠ 0) (h : IsRegula
   field_simp
 
 private lemma scaled_derivation_inv_eq_one (𝓑 : IntegralBasisData F K) : ((-(𝓑.t ^ 2)) • 𝓑.D) 𝓑.t⁻¹ = 1 := by
-  have hPos12 : 𝓑.t ≠ 0 := 𝓑.transcendental.ne_zero
+  have htNe17 : 𝓑.t ≠ 0 := 𝓑.transcendental.ne_zero
   rw [Derivation.smul_apply, Derivation.leibniz_inv, 𝓑.hTrans4, smul_eq_mul, smul_eq_mul]
   field_simp
 
@@ -152,17 +152,17 @@ end Helpers
 
 theorem two_chart_expansions_of_regular_forms : TwoChartExpansionReduction := by
   intro hF hW F K _ _ _ _ 𝓑 P y g H hS a b
-  have hPos12 : 𝓑.t ≠ 0 := 𝓑.transcendental.ne_zero
-  have hStepError : Transcendental F 𝓑.t⁻¹ := fun h => 𝓑.transcendental (IsAlgebraic.inv_iff.1 h)
+  have htNe17 : 𝓑.t ≠ 0 := 𝓑.transcendental.ne_zero
+  have hInvTranscendental : Transcendental F 𝓑.t⁻¹ := fun h => 𝓑.transcendental (IsAlgebraic.inv_iff.1 h)
   have hfin := isIntegral_iff_exists_basis_repr 𝓑 hS.integral
   have hinf := isIntegral_inv_iff_expansion 𝓑 hS.integral_inv
-  have hRegular9 : ∀ a, IsRegularDifferentialCoeff F 𝓑.t⁻¹ (-(𝓑.t ^ 2) * 𝓑.s a) := fun a =>
-    regular_coeff_inv_parameter hPos12 (hS.smooth a)
+  have hInvScaledSpec : ∀ a, IsRegularDifferentialCoeff F 𝓑.t⁻¹ (-(𝓑.t ^ 2) * 𝓑.s a) := fun a =>
+    regular_coeff_inv_parameter htNe17 (hS.smooth a)
   refine ⟨?_, ?_, ?_, ?_⟩
   · exact exists_grid_bounds_of_expansion 𝓑 _ _ (hF F K 𝓑.t 𝓑.m 𝓑.ω 𝓑.D (𝓑.s a) hS.saturated_of_lift_base 𝓑.transcendental
       𝓑.hTrans4 hfin (hS.smooth a))
   · obtain ⟨c, hc⟩ := hF F K 𝓑.t⁻¹ 𝓑.m (fun l => 𝓑.ω l / 𝓑.t ^ 𝓑.d l) ((-(𝓑.t ^ 2)) • 𝓑.D)
-      (-(𝓑.t ^ 2) * 𝓑.s a) hS.saturated_of_lift_base hStepError (scaled_derivation_inv_eq_one 𝓑) hinf (hRegular9 a)
+      (-(𝓑.t ^ 2) * 𝓑.s a) hS.saturated_of_lift_base hInvTranscendental (scaled_derivation_inv_eq_one 𝓑) hinf (hInvScaledSpec a)
     refine exists_inv_grid_bounds_of_expansion 𝓑 _ _
       ⟨fun l i => C (-(i.elim (1 : F) fun _ => -1)) * c l i, ?_⟩
     have hneg : 𝓑.t ^ 2 * 𝓑.s a = -(-(𝓑.t ^ 2) * 𝓑.s a) := by ring
@@ -176,8 +176,8 @@ theorem two_chart_expansions_of_regular_forms : TwoChartExpansionReduction := by
   · exact exists_grid_bounds_of_expansion 𝓑 _ _ (hW F K 𝓑.t 𝓑.m 𝓑.ω 𝓑.D (𝓑.s a) (𝓑.s b) hS.saturated_of_lift_base
       𝓑.transcendental 𝓑.hTrans4 hfin (hS.smooth a) (hS.smooth b))
   · obtain ⟨c, hc⟩ := hW F K 𝓑.t⁻¹ 𝓑.m (fun l => 𝓑.ω l / 𝓑.t ^ 𝓑.d l) ((-(𝓑.t ^ 2)) • 𝓑.D)
-      (-(𝓑.t ^ 2) * 𝓑.s a) (-(𝓑.t ^ 2) * 𝓑.s b) hS.saturated_of_lift_base hStepError (scaled_derivation_inv_eq_one 𝓑) hinf (hRegular9 a)
-      (hRegular9 b)
+      (-(𝓑.t ^ 2) * 𝓑.s a) (-(𝓑.t ^ 2) * 𝓑.s b) hS.saturated_of_lift_base hInvTranscendental (scaled_derivation_inv_eq_one 𝓑) hinf (hInvScaledSpec a)
+      (hInvScaledSpec b)
     refine exists_inv_grid_bounds_of_expansion 𝓑 _ _ ⟨fun l i => C (-((i.1.elim (1 : F) fun _ => -1) *
       (i.2.1.elim (1 : F) fun _ => -1) * (i.2.2.elim (1 : F) fun _ => -1))) * c l i, ?_⟩
     rw [← neg_neg (𝓑.t ^ 6 * 𝓑.wronskian2 a b), ← wronskian_inv_parameter, hc, ← Finset.sum_neg_distrib]

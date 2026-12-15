@@ -24,7 +24,7 @@ private lemma small_rename_of_injective {ι ι' B : Type} [DecidableEq B] {β : 
     (hf : Function.Injective f) (hβ : ∀ l, β' (f l) = β l) {P : MvPolynomial ι ℤ} (hP : Small2 β n P) :
     Small2 β' n (rename f P) := by
   classical
-  obtain ⟨⟨k, hk⟩, hdeg, hc⟩ := hP
+  obtain ⟨⟨k, hk⟩, hBound148, hc⟩ := hP
   refine ⟨⟨k, fun {d} hd => ?_⟩, ?_, fun α => ?_⟩
   · rw [← MvPolynomial.mem_support_iff, support_rename_of_injective hf, Finset.mem_image] at hd
     obtain ⟨u, hu, rfl⟩ := hd
@@ -32,7 +32,7 @@ private lemma small_rename_of_injective {ι ι' B : Type} [DecidableEq B] {β : 
     convert hk (MvPolynomial.mem_support_iff.mp hu) using 3
     funext l
     simp [hβ]
-  · exact (totalDegree_rename_le f P).trans hdeg
+  · exact (totalDegree_rename_le f P).trans hBound148
   · by_cases hα : α ∈ (rename f P).support
     · rw [support_rename_of_injective hf, Finset.mem_image] at hα
       obtain ⟨u, -, rfl⟩ := hα
@@ -83,25 +83,25 @@ private lemma defect_log_sum_equiv {B : Type} (g : ι ≃ τ) (β : τ → B) (�
 end Transport
 
 theorem state_bound_of_system_bound : stateBoundFromWeightedMinorBound := by
-  intro unitEdge 𝒟 e B C hG τ F _ _ _ _ β x n S v Λ hWitness hp hcard hdeg hΛ
+  intro config 𝒟 e B C hG τ F _ _ _ _ β x n S v Λ hVal hp hcard hBound148 hΛ
   let g := split S.D
   have hG' := hG n {s // s ∉ S.D} S.D Bool (β ∘ g) (fun i => rename g.symm (S.R i.1)) (g ⁻¹' Λ)
     (hp.imp_right fun h => by simp [h]) (by rw [Fintype.card_congr g]; exact hcard)
     (fun i => small_rename_of_injective g.symm.injective (fun l => by simp) (S.small i.1 i.2)) F (x ∘ g)
-    (fun s => v s.1 ∘ g) hdeg (fun l hl => hΛ _ hl) (fun i => by rw [aeval_comp_rename_symm]; exact S.zero i.1 i.2)
+    (fun s => v s.1 ∘ g) hBound148 (fun l hl => hΛ _ hl) (fun i => by rw [aeval_comp_rename_symm]; exact S.zero i.1 i.2)
     (by
       convert S.jacobian using 2
       funext i j
       exact aeval_pderiv_rename_equiv2 g x _ _)
     (fun s t => by
-      have := (hWitness s.1 s.2).1 t.1 t.2
+      have := (hVal s.1 s.2).1 t.1 t.2
       simpa [g, split, Subtype.ext_iff] using this)
     (fun s i => by
       simp only [Function.comp_apply, aeval_pderiv_rename_equiv2]
-      exact (Equiv.sum_comp g (fun l => v s.1 l * aeval x (pderiv l (S.R i.1)))).trans ((hWitness s.1 s.2).2 i.1 i.2))
-  rcases hG' with ⟨H, hHNonneg, hHs, hHx⟩ | hle
-  · refine Or.inl ⟨rename Subtype.val H, fun h => hHNonneg (rename_injective _ Subtype.val_injective (by simpa using h)),
-      small_rename_of_injective Subtype.val_injective (fun _ => rfl) hHs, fun l hl => ?_, by rw [aeval_rename]; exact hHx⟩
+      exact (Equiv.sum_comp g (fun l => v s.1 l * aeval x (pderiv l (S.R i.1)))).trans ((hVal s.1 s.2).2 i.1 i.2))
+  rcases hG' with ⟨H, hHNeZero, hHs, hHBound⟩ | hle
+  · refine Or.inl ⟨rename Subtype.val H, fun h => hHNeZero (rename_injective _ Subtype.val_injective (by simpa using h)),
+      small_rename_of_injective Subtype.val_injective (fun _ => rfl) hHs, fun l hl => ?_, by rw [aeval_rename]; exact hHBound⟩
     obtain ⟨s, -, rfl⟩ := mem_vars_rename _ _ hl
     exact s.2
   · refine Or.inr ?_
@@ -109,12 +109,12 @@ theorem state_bound_of_system_bound : stateBoundFromWeightedMinorBound := by
         (β ∘ g) ∘ p.1 = (β ∘ g) ∘ .inl ∧ (β ∘ g) ∘ p.2 = (β ∘ g) ∘ .inl} ≃
         {p : ({s // s ∉ S.D} → τ) × ({s // s ∉ S.D} → τ) // β ∘ p.1 = β ∘ Subtype.val ∧ β ∘ p.2 = β ∘ Subtype.val} :=
       ((Equiv.arrowCongr (.refl _) g).prodCongr (Equiv.arrowCongr (.refl _) g)).subtypeEquiv fun _ => Iff.rfl
-    have hVanish : ∑ s, blockLogHeight (β ∘ g) (x ∘ g) ((β ∘ g) (.inl s)) =
+    have hSumInl : ∑ s, blockLogHeight (β ∘ g) (x ∘ g) ((β ∘ g) (.inl s)) =
         ∑ s : {s // s ∉ S.D}, blockLogHeight β x (β s.1) :=
       Finset.sum_congr rfl fun s _ => block_log_height_equiv g β x _
-    have imported_bound_spec : ∑ b, blockLogHeight (β ∘ g) (x ∘ g) b = ∑ b, blockLogHeight β x b :=
+    have hSumComp : ∑ b, blockLogHeight (β ∘ g) (x ∘ g) b = ∑ b, blockLogHeight β x b :=
       Finset.sum_congr rfl fun b _ => block_log_height_equiv g β x b
-    rw [hVanish, imported_bound_spec, defect_log_sum_equiv] at hle
+    rw [hSumInl, hSumComp, defect_log_sum_equiv] at hle
     rw [← logHeight_comp_equiv E]
     exact hle
 

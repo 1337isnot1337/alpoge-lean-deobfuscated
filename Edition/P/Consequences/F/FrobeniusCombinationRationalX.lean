@@ -162,14 +162,14 @@ private lemma exists_poly_of_negation_fixed (W : WeierstrassCurve (ZMod p)) (hΔ
     obtain ⟨h1, h2⟩ := Affine.CoordinateRing.smul_basis_eq_zero hz
     have hc : C W.a₁ * X + C W.a₃ = 0 := (mul_eq_zero.mp h1).resolve_left hb
     have h2' : (2 : (ZMod p)[X]) = 0 := (mul_eq_zero.mp h2).resolve_right hb
-    have hA7 : W.a₁ = 0 := by simpa using congrArg (coeff · 1) hc
-    have haLower2 : W.a₃ = 0 := by simpa using congrArg (coeff · 0) hc
-    have hTwoK : (2 : ZMod p) = 0 := by simpa using congrArg (coeff · 0) h2'
+    have hA1Zero : W.a₁ = 0 := by simpa using congrArg (coeff · 1) hc
+    have hA3Zero : W.a₃ = 0 := by simpa using congrArg (coeff · 0) hc
+    have hTwoZero : (2 : ZMod p) = 0 := by simpa using congrArg (coeff · 0) h2'
     apply hΔ
     simp only [WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
-      WeierstrassCurve.b₆, WeierstrassCurve.b₈, hA7, haLower2]
+      WeierstrassCurve.b₆, WeierstrassCurve.b₈, hA1Zero, hA3Zero]
     linear_combination (-8 * W.a₂ ^ 2 * (4 * W.a₂ * W.a₆ - W.a₄ ^ 2) - 32 * W.a₄ ^ 3 -
-      216 * W.a₆ ^ 2 + 144 * W.a₂ * W.a₄ * W.a₆) * hTwoK
+      216 * W.a₆ ^ 2 + 144 * W.a₂ * W.a₄ * W.a₆) * hTwoZero
   subst hb
   simp [Affine.CoordinateRing.smul]
 
@@ -251,13 +251,13 @@ private lemma exists_rational_x_of_map_neg (W : WeierstrassCurve (ZMod p)) (hΔ 
   have hg0 : g ≠ 0 := nonZeroDivisors.ne_zero hg
   have hNonzero20 : negationInvolution W g ≠ 0 := fun h0 => hg0 (by
     rw [← negationInvolution_involutive W g, h0, map_zero])
-  have haAux : algebraMap W.toAffine.CoordinateRing W.toAffine.FunctionField g ≠ 0 :=
+  have hgNeZero : algebraMap W.toAffine.CoordinateRing W.toAffine.FunctionField g ≠ 0 :=
     (map_ne_zero_iff _ hinj).mpr hg0
-  have hAlgebraMap : algebraMap W.toAffine.CoordinateRing W.toAffine.FunctionField
+  have hAlgMap2 : algebraMap W.toAffine.CoordinateRing W.toAffine.FunctionField
       (negationInvolution W g) ≠ 0 := (map_ne_zero_iff _ hinj).mpr hNonzero20
   have hrel : negationInvolution W f * g = f * negationInvolution W g := by
     apply hinj
-    rw [map_div₀, functionFieldNegation_algebraMap, functionFieldNegation_algebraMap, div_eq_div_iff hAlgebraMap haAux] at hx₁
+    rw [map_div₀, functionFieldNegation_algebraMap, functionFieldNegation_algebraMap, div_eq_div_iff hAlgMap2 hgNeZero] at hx₁
     rw [map_mul, map_mul, hx₁]
   obtain ⟨e, he⟩ := exists_poly_of_negation_fixed W hΔ (f * negationInvolution W g) (by
     rw [map_mul, negationInvolution_involutive, hrel])
@@ -273,36 +273,35 @@ private lemma exists_rational_x_of_map_neg (W : WeierstrassCurve (ZMod p)) (hΔ 
       algebraMap W.toAffine.CoordinateRing _ (AdjoinRoot.of _ e) := by
     rw [← hn, ← he, map_mul, map_mul]
     field_simp
-  have hSelection := isCoprime_div_gcd_div_gcd (p := e) hnNeZero
-  have hdNonneg : GCDMonoid.gcd e n ≠ 0 := gcd_ne_zero_of_right hnNeZero
-  have heBound2 := (EuclideanDomain.mul_div_cancel' hdNonneg (gcd_dvd_left e n)).symm
-  have hn' := (EuclideanDomain.mul_div_cancel' hdNonneg (gcd_dvd_right e n)).symm
-  generalize GCDMonoid.gcd e n = d at hSelection hdNonneg heBound2 hn'
-  refine ⟨e / d, n / d, hSelection, ?_⟩
-  have hSndZero : Function.Injective fun q : (ZMod p)[X] =>
+  have hCoprime := isCoprime_div_gcd_div_gcd (p := e) hnNeZero
+  have hGcdNeZero : GCDMonoid.gcd e n ≠ 0 := gcd_ne_zero_of_right hnNeZero
+  have hEqMul := (EuclideanDomain.mul_div_cancel' hGcdNeZero (gcd_dvd_left e n)).symm
+  have hn' := (EuclideanDomain.mul_div_cancel' hGcdNeZero (gcd_dvd_right e n)).symm
+  generalize GCDMonoid.gcd e n = d at hCoprime hGcdNeZero hEqMul hn'
+  refine ⟨e / d, n / d, hCoprime, ?_⟩
+  have hInjective : Function.Injective fun q : (ZMod p)[X] =>
       algebraMap W.toAffine.CoordinateRing W.toAffine.FunctionField
         (AdjoinRoot.of W.toAffine.polynomial q) := hinj.comp (adjoinRoot_of_injective W)
-  have hDep2 : algebraMap W.toAffine.CoordinateRing W.toAffine.FunctionField
-      (AdjoinRoot.of _ d) ≠ 0 := fun h0 => hdNonneg (hSndZero (h0.trans (by simp)))
+  have hAlgMap : algebraMap W.toAffine.CoordinateRing W.toAffine.FunctionField
+      (AdjoinRoot.of _ d) ≠ 0 := fun h0 => hGcdNeZero (hInjective (h0.trans (by simp)))
   simp only [Affine.Point.xRep_some, Matrix.cons_val_zero, Matrix.cons_val_one, one_mul]
-  apply mul_left_cancel₀ hDep2
-  rw [heBound2, hn', map_mul, map_mul, map_mul, map_mul] at key
+  apply mul_left_cancel₀ hAlgMap
+  rw [hEqMul, hn', map_mul, map_mul, map_mul, map_mul] at key
   linear_combination key
 
 theorem frobenius_combination_x_rational : FrobeniusActionRationalXRep := by
   intro p _ W hΔ i j l
-  obtain ⟨N, D, hcop, hND⟩ := exists_rational_x_of_map_neg W hΔ
+  obtain ⟨N, D, hcop, hEq⟩ := exists_rational_x_of_map_neg W hΔ
     (frobeniusQuadraticAction W (frobeniusAlgHom2 W.toAffine.FunctionField) i j l (genericPoint2 W hΔ))
     (((frobComb_map_comm W (frobeniusAlgHom2 _) (frobeniusAlgHom2 _) (functionFieldNegation W)
       (algHom_comp_frobenius _ _ (frobeniusAlgHom_apply2 _)) i j l (genericPoint2 W hΔ)).trans
         (congrArg (frobeniusQuadraticAction W (frobeniusAlgHom2 _) i j l)
           (genericPoint_map_negation W hΔ))).trans (frobComb_neg2 _ _ _ _ _ _))
   refine ⟨N, D, fun K _ _ φ hφ x y h hx => ⟨hcop, ?_⟩⟩
-  have hComposite := (frobComb_map_comm W (frobeniusAlgHom2 _) φ (functionFieldEvalHom W h.1 hx)
+  have hTrans := (frobComb_map_comm W (frobeniusAlgHom2 _) φ (functionFieldEvalHom W h.1 hx)
     (algHom_comp_frobenius _ φ hφ) i j l (genericPoint2 W hΔ)).trans
       (congrArg (frobeniusQuadraticAction W φ i j l) (genericPoint_map_eq W hΔ h hx))
-  rw [← hComposite, affine_point_map_x_rep, affine_point_map_x_rep, ← functionFieldEvalHom_of_poly W h.1 hx,
-      ← functionFieldEvalHom_of_poly W h.1 hx, ← map_mul,
-    ← map_mul, hND]
+  rw [← hTrans, affine_point_map_x_rep, affine_point_map_x_rep, ← functionFieldEvalHom_of_poly W h.1 hx, ← functionFieldEvalHom_of_poly W h.1 hx, ← map_mul,
+    ← map_mul, hEq]
 
 end ArithmeticResults

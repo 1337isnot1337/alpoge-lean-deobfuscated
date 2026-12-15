@@ -15,8 +15,8 @@ open NumberField Height Module MvPolynomial
 
 namespace NormalizedFunctionField
 
-variable {k : Type} [Field k] [NumberField k] {r : ℕ} (Z : NormalizedFunctionField k r) {Index3 : Type}
-  {ρ : Index3 → MvPolynomial (Fin (r + 1)) k}
+variable {k : Type} [Field k] [NumberField k] {r : ℕ} (Z : NormalizedFunctionField k r) {Rel2 : Type}
+  {ρ : Rel2 → MvPolynomial (Fin (r + 1)) k}
 
 def ratio_const_of_sq_eq (ω : CotangentGenerators ρ) (I₀ I : Fin Z.n → Fin ω.g) : Z.K :=
   Z.selectedRowDet (fun a i => Z.tripleForm ω a (Z.D i)) I / Z.selectedRowDet (fun a i => Z.tripleForm ω a (Z.D i)) I₀
@@ -29,7 +29,7 @@ def IsRegularFraction {ι T F : Type} [Field F] (x : ι → F) (w : ι → MvPow
 
 section Series
 
-variable {k : Type} [Field k] {r : ℕ} {Index3 : Type} {ρ : Index3 → MvPolynomial (Fin (r + 1)) k}
+variable {k : Type} [Field k] {r : ℕ} {Rel2 : Type} {ρ : Rel2 → MvPolynomial (Fin (r + 1)) k}
   (ω : CotangentGenerators ρ) (o : Fin (r + 1)) {ι T F : Type} [Field F] [Algebra k F]
   (w : ι → MvPowerSeries T F) (indexedWittVariables : Fin (r + 1) → ι)
 

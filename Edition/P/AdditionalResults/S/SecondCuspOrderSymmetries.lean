@@ -36,33 +36,33 @@ private lemma exists_coprime_lift {x : ℤ} (hx : IsCoprime x p) (y : ℤ) :
 private lemma exists_coprime_lift2 {x y : ZMod p} (h : x ≠ 0 ∨ y ≠ 0) :
     ∃ x₀ y₀ : ℤ, (x₀ : ZMod p) = x ∧ (y₀ : ZMod p) = y ∧ IsCoprime x₀ y₀ := by
   rcases h with hx | hy
-  · obtain ⟨y₀, hy₀, hSelection⟩ := exists_coprime_lift
+  · obtain ⟨y₀, hy₀, hLift70⟩ := exists_coprime_lift
       (isCoprime_of_cast_ne_zero (p := p) (x := (x.val : ℤ))
         (by rwa [Int.cast_natCast, ZMod.natCast_zmod_val])) (y.val : ℤ)
-    refine ⟨x.val, y₀, by rw [Int.cast_natCast, ZMod.natCast_zmod_val], ?_, hSelection⟩
+    refine ⟨x.val, y₀, by rw [Int.cast_natCast, ZMod.natCast_zmod_val], ?_, hLift70⟩
     rwa [Int.cast_natCast, ZMod.natCast_zmod_val] at hy₀
-  · obtain ⟨x₀, hx₀, hSelection⟩ := exists_coprime_lift
+  · obtain ⟨x₀, hx₀, hLift70⟩ := exists_coprime_lift
       (isCoprime_of_cast_ne_zero (p := p) (x := (y.val : ℤ))
         (by rwa [Int.cast_natCast, ZMod.natCast_zmod_val])) (x.val : ℤ)
-    refine ⟨x₀, y.val, ?_, by rw [Int.cast_natCast, ZMod.natCast_zmod_val], hSelection.symm⟩
+    refine ⟨x₀, y.val, ?_, by rw [Int.cast_natCast, ZMod.natCast_zmod_val], hLift70.symm⟩
     rwa [Int.cast_natCast, ZMod.natCast_zmod_val] at hx₀
 
 private lemma exists_SL2Z_lift_of_det_one {M : ModMatrix p} (hM : M.det = 1) :
     ∃ g : SL(2, ℤ), g.1.map ((↑) : ℤ → ZMod p) = M := by
-  have hAction4 : M 1 0 ≠ 0 ∨ M 1 1 ≠ 0 := by
+  have hRowNe : M 1 0 ≠ 0 ∨ M 1 1 ≠ 0 := by
     by_contra h
     push Not at h
     rw [det_fin_two, h.1, h.2] at hM
     simp at hM
-  obtain ⟨c₀, d₀, hc, hd, hSelection⟩ := exists_coprime_lift2 hAction4
+  obtain ⟨c₀, d₀, hc, hd, hLift70⟩ := exists_coprime_lift2 hRowNe
   obtain ⟨g₀, -, hg₀⟩ := ModularGroup.bottom_row_surj (R := ℤ)
-    (show ![c₀, d₀] ∈ {cd : Fin 2 → ℤ | IsCoprime (cd 0) (cd 1)} from hSelection)
-  have hAux2 : g₀.1 1 0 = c₀ := congrFun hg₀ 0
-  have hEleven : g₀.1 1 1 = d₀ := congrFun hg₀ 1
+    (show ![c₀, d₀] ∈ {cd : Fin 2 → ℤ | IsCoprime (cd 0) (cd 1)} from hLift70)
+  have hEntry10 : g₀.1 1 0 = c₀ := congrFun hg₀ 0
+  have hEntry11 : g₀.1 1 1 = d₀ := congrFun hg₀ 1
   have hN : g₀.1 0 0 * g₀.1 1 1 - g₀.1 0 1 * g₀.1 1 0 = 1 := by
     have := g₀.2
     rwa [det_fin_two] at this
-  rw [hAux2, hEleven] at hN
+  rw [hEntry10, hEntry11] at hN
   have hN' : ((g₀.1 0 0 : ℤ) : ZMod p) * M 1 1 - ((g₀.1 0 1 : ℤ) : ZMod p) * M 1 0 = 1 := by
     rw [← hc, ← hd]
     exact_mod_cast congrArg (Int.cast : ℤ → ZMod p) hN
@@ -74,7 +74,7 @@ private lemma exists_SL2Z_lift_of_det_one {M : ModMatrix p} (hM : M.det = 1) :
   ext i j
   simp only [Matrix.map_apply, Matrix.mul_apply, Fin.sum_univ_two]
   fin_cases i <;> fin_cases j <;>
-    simp [T, hAux2, hEleven, hc, hd, ZMod.intCast_cast, ZMod.cast_id']
+    simp [T, hEntry10, hEntry11, hc, hd, ZMod.intCast_cast, ZMod.cast_id']
   · linear_combination (-((g₀.1 0 0 : ℤ) : ZMod p)) * hM + M 0 0 * hN'
   · linear_combination (-((g₀.1 0 1 : ℤ) : ZMod p)) * hM + M 0 1 * hN'
 

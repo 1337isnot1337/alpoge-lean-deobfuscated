@@ -195,13 +195,13 @@ private lemma isUnit_germ_iff_not_mem (i : Fin 2) (x : projectiveLine) (hx : x �
           (asProjectiveSpectrum x).asHomogeneousIdeal.toIdeal.primeCompl) := by
     rw [← Localization.mk_eq_mk']
     rfl
-  have hWitness : IsUnit (mapId gradedPieces (Submonoid.powers_le.mpr hxi)
+  have hIsUnit : IsUnit (mapId gradedPieces (Submonoid.powers_le.mpr hxi)
         (Away.mk gradedPieces (X_mem_degree_one i) n g hg)) ↔
       g ∉ (asProjectiveSpectrum x).asHomogeneousIdeal := by
     rw [← isUnit_iff_isUnit_val, h2, IsLocalization.AtPrime.isUnit_mk'_iff]
     exact Iff.rfl
   refine (MulEquiv.isUnit_map (Proj.stalkIso' gradedPieces (asProjectiveSpectrum x))).symm.trans ?_
-  convert hWitness using 2
+  convert hIsUnit using 2
 
 private lemma mem_boundary_iff (x : projectiveLine) :
     x ∈ (exists_canonical_ncd_ample_weil : Set projectiveLine) ↔ threePointForm ∈ (asProjectiveSpectrum x).asHomogeneousIdeal :=
@@ -209,8 +209,8 @@ private lemma mem_boundary_iff (x : projectiveLine) :
     Set.singleton_subset_iff
 
 private lemma boundary_zeroLocus_radical (b : Fin 2) (h : Γ(projectiveLine, chartOpen b))
-    (hMemRadical : (Ideal.span {h}).IsRadical)
-    (hVal2 : ∀ (x : projectiveLine) (hx : x ∈ chartOpen b),
+    (hRadical12 : (Ideal.span {h}).IsRadical)
+    (hChartMap2 : ∀ (x : projectiveLine) (hx : x ∈ chartOpen b),
       algebraMap _ projectiveLine.functionField
           (projectiveLine.presheaf.germ (chartOpen b) x hx h) =
         boundaryFn b) :
@@ -221,22 +221,22 @@ private lemma boundary_zeroLocus_radical (b : Fin 2) (h : Γ(projectiveLine, cha
         algebraMap _ projectiveLine.functionField
             (projectiveLine.presheaf.germ (chartOpen b) x hx h) =
           boundaryFn b := by
-  refine ⟨?_, hMemRadical, hVal2⟩
+  refine ⟨?_, hRadical12, hChartMap2⟩
   ext q
   have hU : IsAffineOpen (chartOpen b) := (lineAffineChart b).2
   have hx : hU.fromSpec q ∈ chartOpen b := from_spec_mem_open hU q
-  have hGerm3 : projectiveLine.presheaf.germ (chartOpen b) _ hx h =
+  have hGermEq : projectiveLine.presheaf.germ (chartOpen b) _ hx h =
       projectiveLine.presheaf.germ (chartOpen b) _ hx
         (Proj.awayToSection gradedPieces (MvPolynomial.X b) (chartThreePointForm b)) := by
     apply IsFractionRing.injective (projectiveLine.presheaf.stalk _) projectiveLine.functionField
-    rw [hVal2, germ_awayToSection_eq]
+    rw [hChartMap2, germ_awayToSection_eq]
     exact (chart_boundaryFn_eq b).symm
   have hb : hU.fromSpec q ∈ projectiveLine.basicOpen h ↔ h ∉ q.asIdeal := by
     have e := congrArg (fun V : (Spec Γ(projectiveLine, chartOpen b)).Opens ↦ q ∈ V)
       (hU.fromSpec_preimage_basicOpen h)
     exact (iff_of_eq e).trans (PrimeSpectrum.mem_basicOpen _ _)
   have hA := (isUnit_germ_iff_not_mem b _ hx threePointForm_mem_degree_three).not_left.symm
-  have hG := (iff_of_eq (congrArg (fun z ↦ ¬ IsUnit z) hGerm3)).symm
+  have hG := (iff_of_eq (congrArg (fun z ↦ ¬ IsUnit z) hGermEq)).symm
   have hT : hU.fromSpec q ∈ (exists_canonical_ncd_ample_weil : Set projectiveLine) ↔ h ∈ q.asIdeal :=
     (mem_boundary_iff _).trans (hA.trans (hG.trans
       ((Scheme.mem_basicOpen _ _ _ hx).not.symm.trans (hb.not.trans not_not))))
@@ -256,16 +256,16 @@ private lemma isRadical_span_symm {R S : Type*} [CommRing R] [CommRing S] (e : R
   rwa [← Ideal.map_symm, Ideal.map_span, Set.image_singleton] at h1
 
 theorem boundary_radical_in_charts : BoundaryRadicalOfChartSections := by
-  intro hPolyBound4
+  intro hArg
   refine Fin.forall_fin_two.mpr ⟨?_, ?_⟩
-  · obtain ⟨e, he⟩ := hPolyBound4 0
+  · obtain ⟨e, he⟩ := hArg 0
     refine ⟨e.symm (Polynomial.X * (Polynomial.X - 1)), boundary_zeroLocus_radical 0 _
       (isRadical_span_symm e isRadical_X_mul_X_sub_one) fun x hx ↦ ?_⟩
     refine Eq.trans ?_ boundaryFn_zero_eq.symm
     have hX := he x hx
     simp only [map_mul, map_sub, map_one, hX]
     simp [lineCoordinates]
-  · obtain ⟨e, he⟩ := hPolyBound4 1
+  · obtain ⟨e, he⟩ := hArg 1
     refine ⟨e.symm (Polynomial.X * (1 - Polynomial.X)), boundary_zeroLocus_radical 1 _
       (isRadical_span_symm e ?_) fun x hx ↦ ?_⟩
     · rw [show (Polynomial.X * (1 - Polynomial.X) : Polynomial ℚ) =

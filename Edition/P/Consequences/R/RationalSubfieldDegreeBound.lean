@@ -65,7 +65,7 @@ theorem rational_subfield_degree_bound : rationalSubfieldDegreeBound := by
   obtain ⟨C₀, hC₀⟩ := exists_card_bound_of_independent_aeval ξ hξ hd
   refine ⟨C₀ * (d + 1) ^ d, fun D f hD hf hy => ?_⟩
   set y : Fin d → K := fun i => aeval ξ (f (some i)) / aeval ξ (f none) with hyDef
-  have hfNeZero2 : aeval ξ (f none) ≠ 0 ∨ d = 0 := by
+  have hEvalNeOrDegreeZero : aeval ξ (f none) ≠ 0 ∨ d = 0 := by
     by_contra! h
     obtain ⟨h1, h2⟩ := h
     exact hy.ne_zero ⟨0, Nat.pos_of_ne_zero h2⟩ (by simp [y, h1])
@@ -88,12 +88,12 @@ theorem rational_subfield_degree_bound : rationalSubfieldDegreeBound := by
   set A := B + 1
   set F := aeval ξ (f none) ^ (d * A)
   have hF : F ≠ 0 := by
-    rcases hfNeZero2 with h | h
+    rcases hEvalNeOrDegreeZero with h | h
     · exact pow_ne_zero _ h
     · simp [F, h]
   have hli := (linearIndependent_mul_monomials (A := A) hy hb).map' (LinearMap.mulRight κ F)
     (LinearMap.ker_eq_bot.2 (mul_left_injective₀ hF))
-  have hdeg : ∀ z : s × (Fin d → Fin A), ∃ P : MvPolynomial n κ, P.totalDegree ≤ B + d * A * D ∧
+  have hExistsDegreeBounded : ∀ z : s × (Fin d → Fin A), ∃ P : MvPolynomial n κ, P.totalDegree ≤ B + d * A * D ∧
       aeval ξ P = (LinearMap.mulRight κ F) (aeval ξ (p z.1) * ∏ k, y k ^ (z.2 k : ℕ)) := by
     rintro ⟨x, α⟩
     have hsum : ∑ k, (α k : ℕ) ≤ d * A := by
@@ -114,7 +114,7 @@ theorem rational_subfield_degree_bound : rationalSubfieldDegreeBound := by
         _ = B + d * A * D := by rw [add_assoc, ← add_mul, Nat.add_sub_cancel' hsum]
     · simp only [LinearMap.mulRight_apply, map_mul, map_prod, map_pow, F, mul_assoc]
       congr 1
-      rcases hfNeZero2 with h | h
+      rcases hEvalNeOrDegreeZero with h | h
       · have key : ∏ k, aeval ξ (f (some k)) ^ (α k : ℕ) =
             (∏ k, y k ^ (α k : ℕ)) * aeval ξ (f none) ^ (∑ k, (α k : ℕ)) := by
           rw [← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
@@ -125,7 +125,7 @@ theorem rational_subfield_degree_bound : rationalSubfieldDegreeBound := by
         rw [key, mul_assoc, ← pow_add, Nat.add_sub_cancel' hsum]
       · subst h
         simp
-  have hcard := hC₀ (B + d * A * D) _ hli hdeg
+  have hcard := hC₀ (B + d * A * D) _ hli hExistsDegreeBounded
   rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, Fintype.card_coe] at hcard
   have hA : 0 < A ^ d := by positivity
   have hle : B + d * A * D + 1 ≤ (d + 1) * D * A := by

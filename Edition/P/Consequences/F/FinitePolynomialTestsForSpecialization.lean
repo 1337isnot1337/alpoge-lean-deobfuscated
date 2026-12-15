@@ -75,54 +75,53 @@ theorem specializes_of_bounded_relation_tests {E Ω L ι : Type} [Field E] [Char
   let x' : ι → M := fun i => algebraMap L M (x i)
   have hx' : ∀ q : MvPolynomial ι E, aeval x' q = algebraMap L M (aeval x q) := fun q =>
     aeval_algebraMap_apply M x q
-  suffices homogeneous_eq_span_variable_pow : SpecializesPolynomialRelations E w x' by
+  suffices hSpec87 : SpecializesPolynomialRelations E w x' by
     intro q hq
-    have := homogeneous_eq_span_variable_pow q hq
+    have := hSpec87 q hq
     rw [hx'] at this
     exact (map_eq_zero_iff _ (algebraMap L M).injective).1 this
-  intro q0 hqPos2
+  intro q0 hq0
   by_contra hNonzero
-  have homogeneous_eq_span_variable_pow : ∀ z : ι → M, SpecializesPolynomialRelations E w z → z ≠ x' :=
-      fun z hz h => hNonzero (h ▸ hz q0 hqPos2)
+  have hSpec87 : ∀ z : ι → M, SpecializesPolynomialRelations E w z → z ≠ x' := fun z hz h => hNonzero (h ▸ hz q0 hq0)
   choose W hWAux hDense hWNeZero using hint
   let v : Fin r → M := fun k => ∑ i, algebraMap E M (ℓ k i) * x' i
   let Φ := Fintype.piFinset fun i => ((W i).map (aeval v).toRingHom).roots.toFinset
   have key : ∀ t : ι → ℕ, (∀ i, t i ≤ D ^ Fintype.card ι) →
       ∃ z ∈ Φ, z ≠ x' ∧ ∑ i, (t i : M) * z i = ∑ i, (t i : M) * x' i := by
     intro t ht
-    let evalPowerSeries := evalPolynomialOverMv (E := E) y (∑ i, (t i : Ω) * w i)
-    let evalHom11 := evalPolynomialOverMv (E := E) v (∑ i, (t i : M) * x' i)
-    have hBControl : evalHom11 (P t) = 0 := by
+    let evalY := evalPolynomialOverMv (E := E) y (∑ i, (t i : Ω) * w i)
+    let branchEval := evalPolynomialOverMv (E := E) v (∑ i, (t i : M) * x' i)
+    have hBranchZero : branchEval (P t) = 0 := by
       have := hx' (linearFormSubstitution ℓ (P t) t)
       rw [hx t ht, map_zero, aeval_linear_form_substitution] at this
       exact this
-    have hKer : ∀ a, evalPowerSeries a = 0 → evalHom11 a = 0 := fun a ha => by
+    have hKerSub : ∀ a, evalY a = 0 → branchEval a = 0 := fun a ha => by
       obtain ⟨c, rfl⟩ := (hP t).2.2 a ha
-      rw [map_mul, hBControl, zero_mul]
-    have hw : ∀ i, IsIntegral (↥evalPowerSeries.range) (w i) := fun i => by
-      let ρ : MvPolynomial (Fin r) E →+* evalPowerSeries.range := evalPowerSeries.rangeRestrict.toRingHom.comp Polynomial.C
-      have hρ : (algebraMap evalPowerSeries.range Ω).comp ρ = (aeval y).toRingHom :=
+      rw [map_mul, hBranchZero, zero_mul]
+    have hw : ∀ i, IsIntegral (↥evalY.range) (w i) := fun i => by
+      let ρ : MvPolynomial (Fin r) E →+* evalY.range := evalY.rangeRestrict.toRingHom.comp Polynomial.C
+      have hρ : (algebraMap evalY.range Ω).comp ρ = (aeval y).toRingHom :=
         RingHom.ext fun c => Polynomial.eval₂_C _ _
       refine ⟨(W i).map ρ, (hWAux i).map ρ, ?_⟩
       rw [Polynomial.eval₂_map, hρ]
       exact hWNeZero i
-    obtain ⟨z, hz⟩ := exists_integral_specialization evalPowerSeries evalHom11 hKer w hw
-    have hValNe : (fun k => ∑ i, algebraMap E M (ℓ k i) * z i) = v := funext fun k => by
-      have := hz (tripleForm ℓ k) (Polynomial.C (X k)) (by simp [evalPowerSeries, evalPolynomialOverMv, tripleForm, hℓ])
-      simpa [evalHom11, evalPolynomialOverMv, tripleForm, v] using this
-    refine ⟨z, Fintype.mem_piFinset.2 fun i => ?_, fun h => homogeneous_eq_span_variable_pow z (fun q hq => ?_) h, ?_⟩
+    obtain ⟨z, hz⟩ := exists_integral_specialization evalY branchEval hKerSub w hw
+    have hVEq : (fun k => ∑ i, algebraMap E M (ℓ k i) * z i) = v := funext fun k => by
+      have := hz (tripleForm ℓ k) (Polynomial.C (X k)) (by simp [evalY, evalPolynomialOverMv, tripleForm, hℓ])
+      simpa [branchEval, evalPolynomialOverMv, tripleForm, v] using this
+    refine ⟨z, Fintype.mem_piFinset.2 fun i => ?_, fun h => hSpec87 z (fun q hq => ?_) h, ?_⟩
     · have := hz (linearFormSubstitution ℓ (W i) (Pi.single i 1)) 0 (by
         rw [aeval_linear_form_substitution, map_zero]
         simp only [← hℓ, Pi.single_apply]
         simpa using hWNeZero i)
-      rw [aeval_linear_form_substitution, hValNe, map_zero] at this
+      rw [aeval_linear_form_substitution, hVEq, map_zero] at this
       simp only [Pi.single_apply] at this
       rw [Multiset.mem_toFinset, Polynomial.mem_roots ((hWAux i).map _).ne_zero, Polynomial.IsRoot,
         Polynomial.eval_map]
       simpa using this
     · simpa using hz q 0 (by simpa using hq)
-    · have := hz (weightedLinearForm2 t) Polynomial.X (by simp [weightedLinearForm2, evalPowerSeries, evalPolynomialOverMv])
-      simpa [weightedLinearForm2, evalHom11, evalPolynomialOverMv] using this
+    · have := hz (weightedLinearForm2 t) Polynomial.X (by simp [weightedLinearForm2, evalY, evalPolynomialOverMv])
+      simpa [weightedLinearForm2, branchEval, evalPolynomialOverMv] using this
   have hcard : Φ.card ≤ D ^ Fintype.card ι := by
     rw [Fintype.card_piFinset]
     calc ∏ i, ((W i).map (aeval v).toRingHom).roots.toFinset.card ≤ ∏ _i : ι, D :=
@@ -131,12 +130,12 @@ theorem specializes_of_bounded_relation_tests {E Ω L ι : Type} [Field E] [Char
               ((Polynomial.natDegree_map_le).trans (hDense i)))
       _ = D ^ Fintype.card ι := by rw [Finset.prod_const, Finset.card_univ]
   let H : MvPolynomial ι M := ∏ φ ∈ Φ.erase x', ∑ i, C (φ i - x' i) * X i
-  have hHNonneg : H ≠ 0 := Finset.prod_ne_zero_iff.2 fun φ hφ h0 => by
+  have hHNeZero : H ≠ 0 := Finset.prod_ne_zero_iff.2 fun φ hφ h0 => by
     obtain ⟨i, hi⟩ := Function.ne_iff.1 (Finset.ne_of_mem_erase hφ)
     have := congrArg (eval (Pi.single i 1)) h0
     simp [Pi.single_apply] at this
     exact hi (sub_eq_zero.1 this)
-  have hHAux : H.totalDegree ≤ D ^ Fintype.card ι := by
+  have hDegLe : H.totalDegree ≤ D ^ Fintype.card ι := by
     refine (totalDegree_finsetProd _ _).trans ?_
     refine (Finset.sum_le_card_nsmul _ _ 1 fun φ _ => ?_).trans ?_
     · refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun i _ => ?_)
@@ -144,11 +143,11 @@ theorem specializes_of_bounded_relation_tests {E Ω L ι : Type} [Field E] [Char
       simp only [totalDegree_C, totalDegree_X, zero_add, le_refl]
     · rw [smul_eq_mul, mul_one]
       exact (Finset.card_erase_le).trans hcard
-  obtain ⟨c, hc, hNeZero⟩ := BoundedTranslatesFromSpecialisation.exists_nat_grid_eval_ne_zero hHNonneg hHAux
-  obtain ⟨z, hzAux14, hzx, hz⟩ := key c hc
-  refine hNeZero ?_
+  obtain ⟨c, hc, hcProp⟩ := BoundedTranslatesFromSpecialisation.exists_nat_grid_eval_ne_zero hHNeZero hDegLe
+  obtain ⟨z, hzMem, hzx, hz⟩ := key c hc
+  refine hcProp ?_
   rw [map_prod]
-  refine Finset.prod_eq_zero (Finset.mem_erase.2 ⟨hzx, hzAux14⟩) ?_
+  refine Finset.prod_eq_zero (Finset.mem_erase.2 ⟨hzx, hzMem⟩) ?_
   simp only [map_sum, map_mul, eval_C, eval_X, sub_mul, Finset.sum_sub_distrib]
   rw [sub_eq_zero]
   simpa [mul_comm] using hz

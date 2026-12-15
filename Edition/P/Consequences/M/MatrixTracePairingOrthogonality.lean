@@ -66,7 +66,7 @@ theorem sum_char_trace_pairing (W : Matrix (Fin 2) (Fin 2) (ZMod p)) :
     push_cast
     ring
   · have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-    obtain ⟨Y₀, hWAuxiliary⟩ := exists_trace_pairing_ne_zero hW
+    obtain ⟨Y₀, hYProperty⟩ := exists_trace_pairing_ne_zero hW
     let f : Matrix (Fin 2) (Fin 2) (ZMod p) →+ ZMod p :=
       { toFun := fun Y => traceAdjugatePairing Y W
         map_zero' := by rw [trace_pairing_symm, trace_pairing_zero_right]
@@ -76,7 +76,7 @@ theorem sum_char_trace_pairing (W : Matrix (Fin 2) (Fin 2) (ZMod p)) :
       have h1 := congrArg (fun ψ : AddChar _ ℂ => ψ Y₀) h
       simp only [AddChar.compAddMonoidHom_apply, AddChar.one_apply] at h1
       rw [← AddChar.map_zero_eq_one (ZMod.stdAddChar (N := p))] at h1
-      exact hWAuxiliary (ZMod.injective_stdAddChar h1)
+      exact hYProperty (ZMod.injective_stdAddChar h1)
     exact AddChar.sum_eq_zero_of_ne_one hψ
 
 end ArithmeticResults

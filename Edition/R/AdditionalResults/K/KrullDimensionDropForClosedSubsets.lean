@@ -72,10 +72,10 @@ theorem krull_dim_lt_of_closed_no_component
           q.length = p.length ∧ q.last = liftIrreducibleClosed hY p.last :=
       ⟨p.map (liftIrreducibleClosed hY) (strict_mono_lift_irreducible_closed hY), rfl, rfl⟩
     obtain ⟨C, hCompMem, hCIrreducible, hClosedC, hsub⟩ := exists_component_containing2 q.last.2
-    have hSubset4 : ((q.last : IrreducibleCloseds X) : Set X)
+    have hLastSubset : ((q.last : IrreducibleCloseds X) : Set X)
         ⊆ ((⟨C, hCIrreducible, hClosedC⟩ : IrreducibleCloseds X) : Set X) := hsub
     have hlt : q.last < (⟨C, hCIrreducible, hClosedC⟩ : IrreducibleCloseds X) := by
-      refine lt_of_le_of_ne (SetLike.coe_subset_coe.mp hSubset4) ?_
+      refine lt_of_le_of_ne (SetLike.coe_subset_coe.mp hLastSubset) ?_
       intro h
       refine hcomp C hCompMem ?_
       have hc : ((⟨C, hCIrreducible, hClosedC⟩ : IrreducibleCloseds X) : Set X) ⊆ Y := by
@@ -83,16 +83,16 @@ theorem krull_dim_lt_of_closed_no_component
         exact lift_irreducible_closed_subset hY p.last
       exact hc
     have hs1 : (q.snoc (⟨C, hCIrreducible, hClosedC⟩ : IrreducibleCloseds X) hlt).length = q.length + 1 := rfl
-    have hSqrtLe4 : (q.snoc (⟨C, hCIrreducible, hClosedC⟩ : IrreducibleCloseds X) hlt).length = p.length + 1 := by
+    have hSnocLength : (q.snoc (⟨C, hCIrreducible, hClosedC⟩ : IrreducibleCloseds X) hlt).length = p.length + 1 := by
       omega
     have h1 : ((q.snoc (⟨C, hCIrreducible, hClosedC⟩ : IrreducibleCloseds X) hlt).length : WithBot ℕ∞)
         ≤ ⨆ r : LTSeries (IrreducibleCloseds X), (r.length : WithBot ℕ∞) :=
       le_iSup (fun r : LTSeries (IrreducibleCloseds X) => (r.length : WithBot ℕ∞)) _
-    rw [hSqrtLe4] at h1
+    rw [hSnocLength] at h1
     rw [krull_dim_eq_iSup_chain_length, WithBot.coe_natCast]
     exact h1
-  obtain ⟨hyPos, hy0⟩ := hNonzero
-  obtain ⟨a0⟩ := irreducible_closeds_nonempty_of_point (⟨hyPos, hy0⟩ : ↥Y)
+  obtain ⟨witness, hy0⟩ := hNonzero
+  obtain ⟨a0⟩ := irreducible_closeds_nonempty_of_point (⟨witness, hy0⟩ : ↥Y)
   have hp0 : (((1 : ℕ) : ℕ∞) : WithBot ℕ∞) ≤ topologicalKrullDim X :=
     key ⟨0, fun _ => a0, fun i => i.elim0⟩
   have hbot : topologicalKrullDim X ≠ ⊥ := by
@@ -124,9 +124,9 @@ theorem krull_dim_lt_of_closed_no_component
     rw [← WithBot.coe_natCast]
     exact WithBot.coe_le_coe.mpr (by exact_mod_cast h4)
   have h5 : N - 1 < N := by omega
-  have h6 : (((N - 1 : ℕ)) : ℕ∞) < ((N : ℕ) : ℕ∞) := by exact_mod_cast h5
+  have hPredLt : (((N - 1 : ℕ)) : ℕ∞) < ((N : ℕ) : ℕ∞) := by exact_mod_cast h5
   rw [krull_dim_eq_iSup_chain_length (Z := ↥Y), hD]
-  exact lt_of_le_of_lt hbound (WithBot.coe_lt_coe.mpr h6)
+  exact lt_of_le_of_lt hbound (WithBot.coe_lt_coe.mpr hPredLt)
 
 private def mapIrreducibleClosed {X : Type u} {Y : Type v} [TopologicalSpace X] [TopologicalSpace Y]
     (e : X ≃ₜ Y) (a : IrreducibleCloseds X) : IrreducibleCloseds Y :=

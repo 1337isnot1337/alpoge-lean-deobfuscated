@@ -149,7 +149,7 @@ lemma sum_padic_val_mul_log_le_and_eq {S : Finset ℕ} (hS : ∀ q ∈ S, q.Prim
     rw [Real.log_nat_eq_sum_factorization, Finsupp.sum, Nat.support_factorization]
     refine Finset.sum_congr rfl fun p hp => ?_
     rw [Nat.factorization_def c (Nat.prime_of_mem_primeFactors hp)]
-  have hZeroTerm : ∀ q ∈ S, q ∉ S ∩ c.primeFactors →
+  have hPadicZero : ∀ q ∈ S, q ∉ S ∩ c.primeFactors →
       (padicValNat q c : ℝ) * Real.log q = 0 := by
     intro q hq hq'
     have hq'' : q ∉ c.primeFactors := fun h => hq' (Finset.mem_inter.mpr ⟨hq, h⟩)
@@ -159,7 +159,7 @@ lemma sum_padic_val_mul_log_le_and_eq {S : Finset ℕ} (hS : ∀ q ∈ S, q.Prim
     simp [this]
   have hsplit : ∑ q ∈ S, (padicValNat q c : ℝ) * Real.log q =
       ∑ q ∈ S ∩ c.primeFactors, (padicValNat q c : ℝ) * Real.log q :=
-    (Finset.sum_subset Finset.inter_subset_left hZeroTerm).symm
+    (Finset.sum_subset Finset.inter_subset_left hPadicZero).symm
   refine ⟨?_, fun hsub => ?_⟩
   · rw [hsplit, hLogBound28]
     refine Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right fun p hp _ => ?_
@@ -261,11 +261,11 @@ lemma padic_val_norm_integer_eq_neg_sum {q : ℕ} (hq : q.Prime) {x : 𝓞 K} (h
   have hI : Ideal.span {x} ≠ ⊥ := mt Ideal.span_singleton_eq_bot.mp hx
   set a : FinitePlace K → ℕ := fun w => Ideal.absNorm w.maximalIdeal.asIdeal ^
     multiplicity w.maximalIdeal.asIdeal (Ideal.span {x}) with haDef
-  have hfa2 : (Function.mulSupport a).Finite :=
+  have hFinSupp : (Function.mulSupport a).Finite :=
     FinitePlace.hasFiniteMulSupport_fun_pow_multiplicity hI (fun I => Ideal.absNorm I)
   have hfI := FinitePlace.hasFiniteMulSupport_fun_pow_multiplicity hI (fun I : Ideal (𝓞 K) => I)
-  have hnorm : Ideal.absNorm (Ideal.span {x}) = ∏ i ∈ hfa2.toFinset, a i := by
-    rw [← finprod_eq_prod a hfa2]
+  have hnorm : Ideal.absNorm (Ideal.span {x}) = ∏ i ∈ hFinSupp.toFinset, a i := by
+    rw [← finprod_eq_prod a hFinSupp]
     conv_lhs => rw [← FinitePlace.finprod_finitePlace_pow_multiplicity hI]
     rw [map_finprod Ideal.absNorm hfI]
     simp [haDef, map_pow]
@@ -278,11 +278,11 @@ lemma padic_val_norm_integer_eq_neg_sum {q : ℕ} (hq : q.Prime) {x : 𝓞 K} (h
       Real.log_one] at h1
     linarith
   have hlhs : (padicValRat q (Algebra.norm ℚ (x : K)) : ℝ) =
-      ∑ i ∈ hfa2.toFinset, (padicValNat q (a i) : ℝ) := by
+      ∑ i ∈ hFinSupp.toFinset, (padicValNat q (a i) : ℝ) := by
     rw [← Algebra.coe_norm_int, padicValRat.of_int, padicValInt, ← Ideal.absNorm_span_singleton,
       hnorm, padic_val_nat_finset_prod q _ _ fun i _ => ha0 i]
     rw [Int.cast_natCast, Nat.cast_sum]
-  have hPointwise : ∀ w : FinitePlace K, (padicValNat q (a w) : ℝ) * Real.log q =
+  have hPadicEq : ∀ w : FinitePlace K, (padicValNat q (a w) : ℝ) * Real.log q =
       if (q : 𝓞 K) ∈ w.maximalIdeal.asIdeal then -Real.log (w x) else 0 := fun w => by
     have hN : Ideal.absNorm w.maximalIdeal.asIdeal ≠ 0 :=
       (zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm w.maximalIdeal)).ne'
@@ -292,7 +292,7 @@ lemma padic_val_norm_integer_eq_neg_sum {q : ℕ} (hq : q.Prime) {x : 𝓞 K} (h
     push_cast
     rw [mul_assoc, padic_val_norm_place_log w hq, Real.log_pow]
     split_ifs <;> simp
-  rw [hlhs, Finset.sum_mul, Finset.sum_congr rfl fun w _ => hPointwise w, ← Finset.sum_filter,
+  rw [hlhs, Finset.sum_mul, Finset.sum_congr rfl fun w _ => hPadicEq w, ← Finset.sum_filter,
     Finset.sum_neg_distrib, neg_inj]
   symm
   apply finsum_mem_eq_sum_of_inter_support_eq
@@ -312,26 +312,26 @@ lemma padic_val_norm_eq_neg_place_sum {q : ℕ} (hq : q.Prime) {β : K} (hβ : �
     (padicValRat q (Algebra.norm ℚ β) : ℝ) * Real.log q =
       -∑ᶠ (w : FinitePlace K) (_ : w ∈ finitePlacesAbove K {q}), Real.log (w β) := by
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := 𝓞 K) β
-  have hNonneg6 : b ≠ 0 := nonZeroDivisors.ne_zero hb
+  have hBNe : b ≠ 0 := nonZeroDivisors.ne_zero hb
   have ha0 : a ≠ 0 := by rintro rfl; simp at hβ
   have hfin : (finitePlacesAbove K {q}).Finite := finite_places_over_finite (by simpa using hq)
   have := Fact.mk hq
-  have haAux3 : Algebra.norm ℚ (a : K) ≠ 0 := by simpa using ha0
-  have hNAux : Algebra.norm ℚ (b : K) ≠ 0 := by simpa using hNonneg6
+  have hNormANe : Algebra.norm ℚ (a : K) ≠ 0 := by simpa using ha0
+  have hNormBNe : Algebra.norm ℚ (b : K) ≠ 0 := by simpa using hBNe
   have hwa : ∀ w : FinitePlace K, w (a : K) ≠ 0 := fun w => by simpa using ha0
-  have hwb : ∀ w : FinitePlace K, w (b : K) ≠ 0 := fun w => by simpa using hNonneg6
-  have hDivEq2 : Algebra.norm ℚ ((a : K) / b) =
+  have hwb : ∀ w : FinitePlace K, w (b : K) ≠ 0 := fun w => by simpa using hBNe
+  have hNormDiv : Algebra.norm ℚ ((a : K) / b) =
       Algebra.norm ℚ (a : K) / Algebra.norm ℚ (b : K) := by
     rw [div_eq_mul_inv, map_mul, Algebra.norm_inv, ← div_eq_mul_inv]
-  rw [hDivEq2, padicValRat.div haAux3 hNAux, Int.cast_sub, sub_mul,
-    padic_val_norm_integer_eq_neg_sum hq ha0, padic_val_norm_integer_eq_neg_sum hq hNonneg6]
+  rw [hNormDiv, padicValRat.div hNormANe hNormBNe, Int.cast_sub, sub_mul,
+    padic_val_norm_integer_eq_neg_sum hq ha0, padic_val_norm_integer_eq_neg_sum hq hBNe]
   simp_rw [map_div₀, Real.log_div (hwa _) (hwb _)]
   rw [finsum_mem_sub_distrib _ _ hfin]
   ring
 
 lemma s_part_log_norm_eq_neg {S : Finset ℕ} (hS : ∀ q ∈ S, q.Prime) {β : K} (hβ : β ≠ 0) :
     sPartLog S (Algebra.norm ℚ β) = -finitePlaceLogSum S β := by
-  have hLevelSet : finitePlacesAbove K S = ⋃ q ∈ (S : Set ℕ), finitePlacesAbove K {q} := by
+  have hUnionEq : finitePlacesAbove K S = ⋃ q ∈ (S : Set ℕ), finitePlacesAbove K {q} := by
     ext w
     simp [finitePlacesAbove]
   have hdisj : (S : Set ℕ).PairwiseDisjoint (fun q => finitePlacesAbove K {q}) := by
@@ -340,7 +340,7 @@ lemma s_part_log_norm_eq_neg {S : Finset ℕ} (hS : ∀ q ∈ S, q.Prime) {β : 
     simp only [finitePlacesAbove, Finset.mem_singleton, exists_eq_left, Set.mem_ofPred_eq] at hwp hwq
     exact prime_under_place_unique w (hS p hp) (hS q hq) hwp hwq
   unfold sPartLog finitePlaceLogSum
-  rw [hLevelSet, finsum_mem_biUnion hdisj S.finite_toSet fun q hq =>
+  rw [hUnionEq, finsum_mem_biUnion hdisj S.finite_toSet fun q hq =>
     finite_places_over_finite (by simpa using hS q hq), finsum_mem_coe_finset, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun q hq => padic_val_norm_eq_neg_place_sum (hS q hq) hβ
 

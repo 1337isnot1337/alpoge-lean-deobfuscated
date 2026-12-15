@@ -118,10 +118,10 @@ theorem IsPolarizedEndomorphismPair.exists_unit_of_isUnit_linear_sum (p : IsPola
   have : IsLocalRing A.toSubring := inferInstanceAs (IsLocalRing A)
   have r₀ : r ≠ 0 := by omega
   choose l hl using b.exists_normalizing_coordinate2 hW hr
-  obtain ⟨size2, two, pow⟩ := exists_valuation_hom A
+  obtain ⟨hBase, two, pow⟩ := exists_valuation_hom A
   obtain ⟨f, hf⟩ :
     ∃ f : RealCoordinatePair (Fin h) → _, ∀ {z ν}, IsProjectiveNormalizer A.toSubring (scaledTwistedTheta W κ (r ^ 2) z) ν →
-      size2 ν = f z :=
+      hBase ν = f z :=
         ⟨_, fun {z ν} k => le_antisymm ((two _ k.1 _ (hl z).1).2.2 (k.div_mem_regularSubalgebra (hl z).2.1))
         ((two _ (hl z).1 _ k.1).2.2 (k.2.1 _))⟩
   have le {x y z ξ η ν} (a : IsProjectiveNormalizer A.toSubring (scaledTwistedTheta W κ (r ^ 2) x) ξ)

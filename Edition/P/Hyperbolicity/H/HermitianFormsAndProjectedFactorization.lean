@@ -56,10 +56,10 @@ theorem eval_smul_of_is_homogeneous16 {N e : ℕ} {p : MvPolynomial (Fin N) ℂ}
     (y : ComplexVec N) : MvPolynomial.eval (a • y) p = a ^ e * MvPolynomial.eval y p := by
   rw [MvPolynomial.eval_eq', MvPolynomial.eval_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     rw [← Finsupp.degree_eq_sum, Finsupp.degree_apply]
     exact (hp.degree_eq_sum_deg_support hd).symm
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 section Pairing
@@ -144,7 +144,7 @@ theorem mulVec_eq_zero_of_translation_invariant {N : ℕ} {H : Matrix (Fin N) (F
     rw [sesquilinear_add_self, sesquilinear_smul_left, sesquilinear_smul_right, sesquilinear_smul_left, sesquilinear_smul_right,
       hermitian_pair_swap2 hH V y] at e
     simp only [Complex.add_re] at e
-    have hTailBound : (star a * (a * (star y ⬝ᵥ H *ᵥ y))).re = 0 := by
+    have hReZero : (star a * (a * (star y ⬝ᵥ H *ᵥ y))).re = 0 := by
       rw [← mul_assoc, show star a * a = ((‖a‖ ^ 2 : ℝ) : ℂ) by
         rw [show star a = (starRingEnd ℂ) a from rfl, Complex.conj_mul']; push_cast; ring,
         Complex.re_ofReal_mul, hy, mul_zero]
@@ -201,7 +201,7 @@ theorem exists_projected_outer_factorization {N n R : ℕ} {y : ComplexVec N} {s
   set S : Matrix (Fin N) (Fin R) ℂ := Matrix.of fun l k => s k l
   set U : Matrix (Fin N) (Fin n) ℂ := Matrix.of fun l a => (P *ᵥ V a) l
   set M : Matrix (Fin R) (Fin n) ℂ := Matrix.of fun i a => star (g i a.succ)
-  have hPIn : P * S = U * Mᴴ := by
+  have hPSEq : P * S = U * Mᴴ := by
     ext l k
     have := congrFun (hPs k) l
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at this
@@ -209,11 +209,11 @@ theorem exists_projected_outer_factorization {N n R : ℕ} {y : ComplexVec N} {s
     rw [show (∑ m, P l m * s k m) = (P *ᵥ s k) l from rfl, this]
     exact Finset.sum_congr rfl fun a _ => mul_comm _ _
   have hSP : Sᴴ * P = M * Uᴴ := by
-    have := congrArg conjTranspose hPIn
+    have := congrArg conjTranspose hPSEq
     rwa [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, hPEq, orthogonal_proj_conjTranspose,
       ← hPEq] at this
   rw [weighted_outer_sum_eq_matrix_product]
   calc P * (S * cᵀ * Sᴴ) * P = (P * S) * cᵀ * (Sᴴ * P) := by simp only [Matrix.mul_assoc]
-    _ = U * (Mᴴ * cᵀ * M) * Uᴴ := by rw [hPIn, hSP]; simp only [Matrix.mul_assoc]
+    _ = U * (Mᴴ * cᵀ * M) * Uᴴ := by rw [hPSEq, hSP]; simp only [Matrix.mul_assoc]
 
 end ArithmeticCore.Hyperbolic2.ComplexBranchEstimates.CertificateOfIdempotenceAndForms.HermitianFormsAndProjectedFactorization

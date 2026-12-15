@@ -180,26 +180,26 @@ theorem chart2 {X : Scheme.{0}} (t : X ⟶ Spec (.of O)) {R : Subalgebra O K} {S
 
 theorem exists_generic_fiber_pullback (hA : IntegralClosureOverlap) (φ : K) (G : Auxiliary3 O φ) (hφ : φ ≠ 0) :
     ∃ (G' : Auxiliary3 F φ) (i : G'.X ⟶ G.X), IsPullback i G'.t G.t (spec O.subtype) := by
-  have hcLe3 := closure_generic_fiber (O := O) φ
-  have hBEstimate2 := closure_generic_fiber (O := O) φ⁻¹
-  have sigma_mem := closure_sup_generic_fiber (O := O) hA φ hφ
-  obtain ⟨a', ha, ha'⟩ := chart2 G.t hcLe3 G.a G.leftComp
-  obtain ⟨b', hb, hb'⟩ := chart2 G.t hBEstimate2 G.b G.rightComp
-  have ad_decomp := spec_is_pullback_of_localization sigma_mem
+  have hClosure := closure_generic_fiber (O := O) φ
+  have hClosureInv := closure_generic_fiber (O := O) φ⁻¹
+  have hSigmaMem := closure_sup_generic_fiber (O := O) hA φ hφ
+  obtain ⟨a', ha, ha'⟩ := chart2 G.t hClosure G.a G.leftComp
+  obtain ⟨b', hb, hb'⟩ := chart2 G.t hClosureInv G.b G.rightComp
+  have hPullback := spec_is_pullback_of_localization hSigmaMem
   have hPullback6 := IsPullback.of_right (h₁₂ := spec (algebraMap F (integralClosureAdjoin F φ)))
     (h₂₂ := spec (algebraMap O (integralClosureAdjoin O φ)))
-    (by rw [spec_sup_left_over_base, spec_sup_left_over_base]; exact ad_decomp.flip) (generic_fiber_sup_left_commutes hcLe3 sigma_mem) (spec_is_pullback_of_localization hcLe3).flip
-  have ResidueVector := hPullback6.paste_vert G.meet
+    (by rw [spec_sup_left_over_base, spec_sup_left_over_base]; exact hPullback.flip) (generic_fiber_sup_left_commutes hClosure hSigmaMem) (spec_is_pullback_of_localization hClosure).flip
+  have hPasted := hPullback6.paste_vert G.meet
   have hw : spec (Subalgebra.inclusion
         (le_sup_right (a := integralClosureAdjoin F φ) (b := integralClosureAdjoin F φ⁻¹))).toRingHom ≫ b' =
       spec (Subalgebra.inclusion
         (le_sup_left (a := integralClosureAdjoin F φ) (b := integralClosureAdjoin F φ⁻¹))).toRingHom ≫ a' := by
     apply pullback.hom_ext
     · rw [Category.assoc, Category.assoc, hb.w, ha.w, ← Category.assoc, ← Category.assoc,
-        generic_fiber_sup_left_commutes hcLe3 sigma_mem, generic_fiber_sup_right_commutes hBEstimate2 sigma_mem, Category.assoc, Category.assoc, G.meet.w]
+        generic_fiber_sup_left_commutes hClosure hSigmaMem, generic_fiber_sup_right_commutes hClosureInv hSigmaMem, Category.assoc, Category.assoc, G.meet.w]
     · rw [Category.assoc, Category.assoc, hb', ha', spec_sup_left_over_base, spec_sup_right_over_base]
-  have top := IsPullback.of_right (h₁₂ := spec (genericFiberProjection hBEstimate2)) (h₂₂ := pullback.fst G.t (spec O.subtype))
-    (by rw [generic_fiber_sup_right_commutes hBEstimate2 sigma_mem, ha.w]; exact ResidueVector.flip) hw hb.flip
+  have top := IsPullback.of_right (h₁₂ := spec (genericFiberProjection hClosureInv)) (h₂₂ := pullback.fst G.t (spec O.subtype))
+    (by rw [generic_fiber_sup_right_commutes hClosureInv hSigmaMem, ha.w]; exact hPasted.flip) hw hb.flip
   refine ⟨⟨pullback G.t (spec O.subtype), pullback.snd _ _, a', b',
     MorphismProperty.of_isPullback ha.flip G.openImmersionLeft,
     MorphismProperty.of_isPullback hb.flip G.openImmersionRight,

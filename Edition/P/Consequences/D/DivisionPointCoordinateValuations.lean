@@ -30,8 +30,8 @@ private theorem valuation_discriminant_eq_one (M : PeriodPair) (K : Subfield ℂ
     v ((⟨M.g₂, hg₂⟩ : K) ^ 3 - 27 * ⟨M.g₃, hg₃⟩ ^ 2) = 1 := by
   have : ((⟨M.g₂, hg₂⟩ : K) ^ 3 - 27 * ⟨M.g₃, hg₃⟩ ^ 2) = 1 := by
     apply Subtype.ext
-    have hPow27 : ((27 : K) : ℂ) = 27 := by norm_cast
-    simpa [latticeDiscriminant2, hPow27] using hΔ
+    have hCast27 : ((27 : K) : ℂ) = 27 := by norm_cast
+    simpa [latticeDiscriminant2, hCast27] using hΔ
   rw [this, map_one]
 
 theorem division_point_x_valuation_le_one (M : PeriodPair) (K : Subfield ℂ) (v : Valuation K ℝ≥0) (h2 : v 2 = 1)
@@ -61,21 +61,21 @@ theorem division_point_y_is_unit (M : PeriodPair) (K : Subfield ℂ) (v : Valuat
     (hΔ : latticeDiscriminant2 M = 1) {m : ℕ} (hm : v (m : K) = 1)
     (hK : ∀ z, (m : ℂ) * z ∈ M.lattice → z ∉ M.lattice →
       M.weierstrassP z ∈ K ∧ M.derivWeierstrassP z ∈ K) {a : divisionLattice M m} (ha : (a : ℂ) ∉ M.lattice)
-    (hArith2 : 2 * (a : ℂ) ∉ M.lattice) : v (divisionPointY M K m a) = 1 := by
+    (hDouble4 : 2 * (a : ℂ) ∉ M.lattice) : v (divisionPointY M K m a) = 1 := by
   refine (division_points_coordinate_laws M K hK hg₂ hg₃).valuation_Y_eq_one v h2 hv₂ hgThreeValLe
     (valuation_discriminant_eq_one M K v hg₂ hg₃ hΔ) hm (mem_period_subgroup_iff.not.2 ha)
     (nsmul_mem_period_subgroup M m a) ?_
-  rw [mem_period_subgroup_iff]; simpa [two_mul] using hArith2
+  rw [mem_period_subgroup_iff]; simpa [two_mul] using hDouble4
 
 theorem two_torsion_cubic_deriv_is_unit (M : PeriodPair) (K : Subfield ℂ) (v : Valuation K ℝ≥0) (h2 : v 2 = 1)
     (hg₂ : M.g₂ ∈ K) (hg₃ : M.g₃ ∈ K) (hv₂ : v ⟨M.g₂, hg₂⟩ ≤ 1) (hgThreeValLe : v ⟨M.g₃, hg₃⟩ ≤ 1)
     (hΔ : latticeDiscriminant2 M = 1) {m : ℕ}
     (hK : ∀ z, (m : ℂ) * z ∈ M.lattice → z ∉ M.lattice →
       M.weierstrassP z ∈ K ∧ M.derivWeierstrassP z ∈ K) {a : divisionLattice M m}
-    (ha : (a : ℂ) ∉ M.lattice) (hArith2 : 2 * (a : ℂ) ∈ M.lattice) :
+    (ha : (a : ℂ) ∉ M.lattice) (hDouble4 : 2 * (a : ℂ) ∈ M.lattice) :
     v (12 * divisionPointX M K m a ^ 2 - ⟨M.g₂, hg₂⟩) = 1 := by
   refine (division_points_coordinate_laws M K hK hg₂ hg₃).valuation_deriv_term_eq_one v h2 hv₂ hgThreeValLe
     (valuation_discriminant_eq_one M K v hg₂ hg₃ hΔ) (mem_period_subgroup_iff.not.2 ha) ?_
-  rw [mem_period_subgroup_iff]; simpa [two_mul] using hArith2
+  rw [mem_period_subgroup_iff]; simpa [two_mul] using hDouble4
 
 end ArithmeticResults.DegreeTheory

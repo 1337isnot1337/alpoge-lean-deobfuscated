@@ -35,20 +35,20 @@ theorem exponent_pos_and_log_le (θ : 𝓞 K) (hθ : ℚ⟮(θ : K)⟯ = ⊤) {B
     Algebra.adjoin_eq_top_of_primitive_element hint.tower_top.isAlgebraic hθ
   let pb : PowerBasis ℚ K := PowerBasis.ofAdjoinEqTop hint.tower_top hgen
   have hdim : pb.dim = finrank ℚ K := pb.finrank.symm
-  have hIntegral39 : IsIntegral ℤ (Algebra.discr ℚ pb.basis) :=
+  have hDiscrIntegral : IsIntegral ℤ (Algebra.discr ℚ pb.basis) :=
     Algebra.discr_isIntegral ℚ fun i => by rw [pb.basis_eq_pow]; exact hint.pow _
-  obtain ⟨r, hr⟩ := IsIntegrallyClosed.isIntegral_iff.mp hIntegral39
+  obtain ⟨r, hr⟩ := IsIntegrallyClosed.isIntegral_iff.mp hDiscrIntegral
   have hr0 : r ≠ 0 := by
     rintro rfl
     exact Algebra.discr_not_zero_of_basis ℚ pb.basis (by rw [← hr]; simp)
-  have hnNonneg : 0 < r.natAbs := Int.natAbs_pos.mpr hr0
+  have hrAbsPos : 0 < r.natAbs := Int.natAbs_pos.mpr hr0
   have key : ∀ z : 𝓞 K, (r : K) * (z : K) ∈ Algebra.adjoin ℤ {(θ : K)} := by
     intro z
     have H := Algebra.discr_mul_isIntegral_mem_adjoin ℚ (B := pb) hint z.isIntegral_coe
     rw [← hr, Algebra.smul_def] at H
     simp only [eq_intCast, map_intCast] at H
     exact H
-  have hKey7 : ∀ z : 𝓞 K,
+  have hAdjoinMem : ∀ z : 𝓞 K,
       ((r.natAbs : ℕ) : K) * algebraMap (𝓞 K) K z ∈ Algebra.adjoin ℤ {algebraMap (𝓞 K) K θ} := by
     intro z
     rcases Int.natAbs_eq r with h | h
@@ -60,16 +60,16 @@ theorem exponent_pos_and_log_le (θ : 𝓞 K) (hθ : ℚ⟮(θ : K)⟯ = ⊤) {B
       simpa using this
   have hmem : ((r.natAbs : ℕ) : 𝓞 K) ∈ conductor ℤ θ := by
     have h1 : ((r.natAbs : ℕ) : K) ∈ IsLocalization.coeSubmodule K (conductor ℤ θ) :=
-      mem_coeSubmodule_conductor.mpr hKey7
+      mem_coeSubmodule_conductor.mpr hAdjoinMem
     obtain ⟨a, ha, hak⟩ := Submodule.mem_map.mp h1
     have : a = ((r.natAbs : ℕ) : 𝓞 K) := RingOfIntegers.ext (by simpa using hak)
     rwa [← this]
-  have mul_exp_mono : RingOfIntegers.exponent θ ≤ r.natAbs := by
+  have hExponentLe : RingOfIntegers.exponent θ ≤ r.natAbs := by
     rw [RingOfIntegers.exponent_eq_sInf]
-    exact Nat.sInf_le ⟨hnNonneg, hmem⟩
+    exact Nat.sInf_le ⟨hrAbsPos, hmem⟩
   have hExponentPos3 : 0 < RingOfIntegers.exponent θ := by
     rw [RingOfIntegers.exponent_eq_sInf]
-    exact (Nat.sInf_mem (⟨r.natAbs, hnNonneg, hmem⟩ :
+    exact (Nat.sInf_mem (⟨r.natAbs, hrAbsPos, hmem⟩ :
       {m : ℕ | 0 < m ∧ (m : 𝓞 K) ∈ conductor ℤ θ}.Nonempty)).1
   have h2B : 1 ≤ 2 * B := by linarith
   have hσ : ∀ σ : K →ₐ[ℚ] ℂ, ‖σ pb.gen‖ ≤ B := fun σ =>
@@ -100,9 +100,9 @@ theorem exponent_pos_and_log_le (θ : 𝓞 K) (hθ : ℚ⟮(θ : K)⟯ = ⊤) {B
           pow_le_pow_right₀ h2B (hdim ▸ two_mul_sum_card_Ioi_le_sq _)
   refine ⟨hExponentPos3, ?_⟩
   calc Real.log (RingOfIntegers.exponent θ) ≤ Real.log (r.natAbs) :=
-        Real.log_le_log (by exact_mod_cast hExponentPos3) (by exact_mod_cast mul_exp_mono)
+        Real.log_le_log (by exact_mod_cast hExponentPos3) (by exact_mod_cast hExponentLe)
     _ ≤ Real.log ((2 * B) ^ (finrank ℚ K ^ 2)) :=
-        Real.log_le_log (by exact_mod_cast hnNonneg) hbound
+        Real.log_le_log (by exact_mod_cast hrAbsPos) hbound
     _ = finrank ℚ K ^ 2 * Real.log (2 * B) := by
         rw [Real.log_pow]
         push_cast

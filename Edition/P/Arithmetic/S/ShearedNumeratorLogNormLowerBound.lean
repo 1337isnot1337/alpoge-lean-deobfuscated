@@ -34,9 +34,9 @@ theorem log_error_lt_heightThreshold_mul (d q r : ℕ) (L B : ℝ) (hL : 1 ≤ L
   have hn : Real.log (2 * ((d : ℝ) + q + 1)) ≤ 2 * ((d : ℝ) + q + 1) - 1 :=
     Real.log_le_sub_one_of_pos (by positivity)
   have hc : (3 * d + 2 * q + 2 : ℝ) ≤ factorizationConstant d q r := by exact_mod_cast linear_bound_le_factorization_constant d q r
-  have hcLarge : (3 * d + 2 * q + 2 : ℝ) * L ≤ factorizationConstant d q r * L :=
+  have hThresholdLe : (3 * d + 2 * q + 2 : ℝ) * L ≤ factorizationConstant d q r * L :=
     mul_le_mul_of_nonneg_right hc (by linarith)
-  have hB3 : (factorizationConstant d q r : ℝ) * L ≤ factorizationConstant d q r * (L + B) :=
+  have hThresholdMono : (factorizationConstant d q r : ℝ) * L ≤ factorizationConstant d q r * (L + B) :=
     mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
   have hL' : 0 ≤ ((d : ℝ) + q + 1) * (L - 1) := mul_nonneg (by positivity) (by linarith)
   constructor <;> nlinarith
@@ -77,8 +77,8 @@ theorem split_factor_ne_zero (hR : R.Good q G a b B) : R.auxiliary_structure_of_
     intro he
     rw [he, pow_zero] at hj
     exact one_ne_zero hj
-  have hSlice : R.part j = 0 := pow_eq_zero_iff hex |>.mp hj
-  exact hProductSqBound (Finset.prod_eq_zero (Finset.mem_univ j) (by rw [hSlice, zero_pow (by omega)]))
+  have hPartZero : R.part j = 0 := pow_eq_zero_iff hex |>.mp hj
+  exact hProductSqBound (Finset.prod_eq_zero (Finset.mem_univ j) (by rw [hPartZero, zero_pow (by omega)]))
 
 theorem height_sub_error_le_logNorm_num (hR : R.Good q G a b B) (hnum : R.num ≠ 0) :
     finrank ℚ F * (StatementData.ht ((a : F) / b) - finrank ℚ F * onePlusLogAbsDiscriminant F - Real.log (2 * (finrank ℚ F + q + 1))) ≤
@@ -97,7 +97,7 @@ open LeadNormBoundFromIntegralSize in
 theorem sheared_norm_bound_of_integral_size : LeadNormBoundFromIntegralSize := by
   intro hc F _ _ q r K' G B a b R _ _ hB hR hh
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  obtain ⟨hlt, hPointwise3⟩ := log_error_lt_heightThreshold_mul (finrank ℚ F) q r (onePlusLogAbsDiscriminant F) B (one_le_lD2 F) hB
+  obtain ⟨hlt, hUpper⟩ := log_error_lt_heightThreshold_mul (finrank ℚ F) q r (onePlusLogAbsDiscriminant F) B (one_le_lD2 F) hB
   have hnum : R.num ≠ 0 := by
     intro h0
     obtain ⟨w⟩ : Nonempty (InfinitePlace F) := inferInstance
@@ -105,20 +105,20 @@ theorem sheared_norm_bound_of_integral_size : LeadNormBoundFromIntegralSize := b
     rw [h0] at hw
     simp only [map_zero, Real.log_zero] at hw
     linarith
-  have hAux5 := split_factor_ne_zero hR
+  have hRFact := split_factor_ne_zero hR
   have hX := height_sub_error_le_logNorm_num hR hnum
   have hProductSqBound : logNorm2 (R.num ^ K' * R.auxiliary_structure_of_components) = K' * logNorm2 R.num + logNorm2 R.auxiliary_structure_of_components := by
-    rw [(hc F _ _).2.2.2.2.2.2.1 (pow_ne_zero _ hnum) hAux5, logNorm_pow]
-  have hLogHeight2 := logNorm_le_integerLogHeight_norm (R.num ^ K' * R.auxiliary_structure_of_components)
+    rw [(hc F _ _).2.2.2.2.2.2.1 (pow_ne_zero _ hnum) hRFact, logNorm_pow]
+  have hNumBound := logNorm_le_integerLogHeight_norm (R.num ^ K' * R.auxiliary_structure_of_components)
   have hg := hR.radicalLower
-  have hMemRadical := hR.radical
+  have hRadical := hR.radical
   have hgcd := hR.gcdLogLe
   set o : ℝ := (factorizationConstant (finrank ℚ F) q r : ℝ) * (onePlusLogAbsDiscriminant F + B)
   set h := StatementData.ht ((a : F) / b)
-  have hXAux2 : (finrank ℚ F : ℝ) * (h - o) ≤ logNorm2 R.num := by nlinarith
-  have hCancels2 : (K' : ℝ) * ((finrank ℚ F : ℝ) * (h - o)) ≤ K' * logNorm2 R.num :=
-    mul_le_mul_of_nonneg_left hXAux2 (Nat.cast_nonneg _)
-  have hDistO : (finrank ℚ F : ℝ) * onePlusLogAbsDiscriminant F ≤ finrank ℚ F * o := mul_le_mul_of_nonneg_left hPointwise3 hd.le
+  have hLogNormGe : (finrank ℚ F : ℝ) * (h - o) ≤ logNorm2 R.num := by nlinarith
+  have hScaledLogNorm : (K' : ℝ) * ((finrank ℚ F : ℝ) * (h - o)) ≤ K' * logNorm2 R.num :=
+    mul_le_mul_of_nonneg_left hLogNormGe (Nat.cast_nonneg _)
+  have hlDLe : (finrank ℚ F : ℝ) * onePlusLogAbsDiscriminant F ≤ finrank ℚ F * o := mul_le_mul_of_nonneg_left hUpper hd.le
   have e : (finrank ℚ F : ℝ) * ((1 - 2 / (r : ℝ)) * (logNorm2 (R.value2 G) / finrank ℚ F)) =
       (1 - 2 / (r : ℝ)) * logNorm2 (R.value2 G) := by
     field_simp

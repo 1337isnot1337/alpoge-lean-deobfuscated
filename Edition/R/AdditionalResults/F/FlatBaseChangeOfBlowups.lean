@@ -34,11 +34,11 @@ private theorem map_nonZeroDivisors_of_flat {R S : Type u} [CommRing R] [CommRin
     Module.Flat.rTensor_preserves_injective_linearMap (M := S) _ hL
   have key : ∀ t : S, φ s * t = 0 → t = 0 := by
     intro t ht
-    have hSmulCompat : s • t = 0 := by rw [← hmul t]; exact ht
+    have hSmulZero : s • t = 0 := by rw [← hmul t]; exact ht
     have e1 : TensorProduct.tmul R s t = (0 : TensorProduct R R S) := by
       have h3 : TensorProduct.tmul R s t = TensorProduct.tmul R (1 : R) (s • t) := by
         rw [← TensorProduct.smul_tmul, smul_eq_mul, mul_one]
-      rw [h3, hSmulCompat, TensorProduct.tmul_zero]
+      rw [h3, hSmulZero, TensorProduct.tmul_zero]
     have e0 : ((LinearMap.mulLeft R s).rTensor S) (TensorProduct.tmul R (1 : R) t)
         = ((LinearMap.mulLeft R s).rTensor S) 0 := by
       rw [LinearMap.rTensor_tmul, map_zero, LinearMap.mulLeft_apply, mul_one]
@@ -52,9 +52,9 @@ private theorem map_nonZeroDivisors_of_flat {R S : Type u} [CommRing R] [CommRin
 
 private theorem exists_affine_neighborhood_le {Y : Scheme.{u}} (y : Y) (W : Y.Opens) (hy : y ∈ W) :
     ∃ V : Y.affineOpens, y ∈ (V : Y.Opens) ∧ (V : Y.Opens) ≤ W := by
-  obtain ⟨V, hNotSupp, hyV, hVLeRange⟩ :=
+  obtain ⟨V, hVAffine, hyV, hVLeRange⟩ :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp Y.isBasis_affineOpens hy
-  exact ⟨⟨V, hNotSupp⟩, hyV, hVLeRange⟩
+  exact ⟨⟨V, hVAffine⟩, hyV, hVLeRange⟩
 
 theorem isEffectiveCartierIdeal.comap_of_flat2 {X Y : Scheme.{u}} {D : X.IdealSheafData}
     (hD : isEffectiveCartierIdeal D) (f : Y ⟶ X) [AlgebraicGeometry.Flat f] :
@@ -65,12 +65,12 @@ theorem isEffectiveCartierIdeal.comap_of_flat2 {X Y : Scheme.{u}} {D : X.IdealSh
   obtain ⟨V, hyV, hVLeRange⟩ :=
     exists_affine_neighborhood_le y (f ⁻¹ᵁ (U : X.Opens))
       (show y ∈ f ⁻¹ᵁ (U : X.Opens) from hxU)
-  have hScaledSum4 : IsAffineOpen (U : X.Opens) := U.2
+  have hUAffine : IsAffineOpen (U : X.Opens) := U.2
   have hV2 : IsAffineOpen (V : Y.Opens) := V.2
-  have hFlat3 : (Scheme.Hom.appLE f (U : X.Opens) (V : Y.Opens) hVLeRange).hom.Flat := by
+  have hAppLEFlat : (Scheme.Hom.appLE f (U : X.Opens) (V : Y.Opens) hVLeRange).hom.Flat := by
     apply AlgebraicGeometry.Scheme.Hom.flat_appLE <;> assumption
   refine ⟨V, (Scheme.Hom.appLE f (U : X.Opens) (V : Y.Opens) hVLeRange).hom s, hyV, ?_, ?_⟩
-  · exact map_nonZeroDivisors_of_flat _ hFlat3 hs
+  · exact map_nonZeroDivisors_of_flat _ hAppLEFlat hs
   · rw [Scheme.IdealSheafData.comap_ideal_eq_map D f U V hVLeRange, hUs, Ideal.map_span,
       Set.image_singleton]
 
@@ -111,7 +111,7 @@ theorem isBlowup.exists_isPullback_of_flat {X Y B B' : Scheme.{u}} {π : B ⟶ X
     {J : X.IdealSheafData} (h : isBlowup π J) (g : Y ⟶ X) [AlgebraicGeometry.Flat g]
     {π' : B' ⟶ Y} (h' : isBlowup π' (J.comap g)) :
     ∃ q : B' ⟶ B, q ≫ π = π' ≫ g ∧ IsPullback q π' π g := by
-  obtain ⟨e, he⟩ := h'.exists_bijective_of_openImmersion (h.pullback_snd_of_flat g)
+  obtain ⟨e, he⟩ := h'.exists_iso_over_base (h.pullback_snd_of_flat g)
   have hc : (e.hom ≫ pullback.fst π g) ≫ π = π' ≫ g := by
     rw [Category.assoc, pullback.condition, ← Category.assoc, he]
   exact ⟨e.hom ≫ pullback.fst π g, hc, IsPullback.of_iso_pullback ⟨hc⟩ e rfl he⟩

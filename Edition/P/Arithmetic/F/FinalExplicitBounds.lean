@@ -86,22 +86,22 @@ theorem thue_bound_holds_above : HoldsAbove (jump2^[6] G) UniformAffineZeroCount
     ((height_bound_implications_of_lift ⟨h, fun _ => le_rfl⟩).2 frames)).2
 
 theorem integral_point_bound_holds_above : HoldsAbove (jump2^[6] (jump2^[6] G)) IntegralPointBound :=
-  slope_one_ingredients.auxiliary_arithmetic_input exists_two_chart_integral_basis ExplicitAckermannBounds.integral_basis_corollaries.2 log_height_eq_sum_of_max_coordinates
+  slope_one_ingredients.auxiliary_arithmetic_input exists_two_chart_integral_basis AckermannBounds5.integral_basis_corollaries.2 log_height_eq_sum_of_max_coordinates
     (new_prime_bound_of_local_and_weighted local_vandermonde_order_lower weighted_prime_log_sum_le) discriminant_and_northcott_bounds (h.jump_iterate_step_bounded 6) (frame_bound_holds_above h frames) (thue_bound_holds_above h frames)
 
 theorem positive_genus_bound_holds_above : HoldsAbove (jump2^[3] (jump2^[2] (jump2^[6] G))) QuotientClosure.PositiveGenusPointBound := by
   have g := h.jump_iterate_step_bounded 6
   have fibre := frame_bound_holds_above h frames
-  have importedPlaneHeightTheorem := thue_bound_holds_above h frames
-  generalize jump2^[6] G = H at g fibre importedPlaneHeightTheorem
+  have hFrames := thue_bound_holds_above h frames
+  generalize jump2^[6] G = H at g fibre hFrames
   have j₀ : IteratedLift 1 H (jump2^[1] H) := ⟨g, fun _ => le_rfl⟩
   have j₁ : IteratedLift 1 (jump2^[1] H) (jump2^[2] H) := CountingAndHeightBounds.iterated_lift_between_jumps g 1 1 0
   have facts := discriminant_and_northcott_bounds _ _ j₀.lift
-  exact positive_genus_ingredients.positive_genus_bound_after_three_jumps ExplicitAckermannBounds.integral_basis_corollaries.2 smooth_point_branch_exists
-    (pole_space_dim_lower_bound exists_two_chart_integral_basis ExplicitAckermannBounds.integral_basis_corollaries.2) genus_le_one_dichotomy (fraction_representation_of_reduced exists_two_chart_integral_basis)
+  exact positive_genus_ingredients.positive_genus_bound_after_three_jumps AckermannBounds5.integral_basis_corollaries.2 smooth_point_branch_exists
+    (pole_space_dim_lower_bound exists_two_chart_integral_basis AckermannBounds5.integral_basis_corollaries.2) genus_le_one_dichotomy (fraction_representation_of_reduced exists_two_chart_integral_basis)
     (new_prime_bound_of_local_and_weighted local_vandermonde_order_lower weighted_prime_log_sum_le) (g.jump_iterate_step_bounded 2) (small_solution_of_lift _ _ j₁ facts (elimination_bounds_of_lift _ _ j₀.lift))
     (line_count_of_cells gradedFamily _ _ j₁.lift facts (cellEstimate_of_fibre log_height_eq_sum_of_max_coordinates _ (fibre _ (le_iterate_jump_of_growth g 1))))
-    fun _ hG => importedPlaneHeightTheorem _ fun b => (le_iterate_jump_of_growth g 2 b).trans (hG b)
+    fun _ hG => hFrames _ fun b => (le_iterate_jump_of_growth g 2 b).trans (hG b)
 
 theorem integral_point_bound_of_growth : IntegralPointBound (jump2^[7] (jump2^[6] G)) := integral_point_bound_holds_above h frames _ ((h.jump_iterate_step_bounded 6).jump_iterate_mono 6 1)
 
@@ -118,21 +118,21 @@ theorem exists_lift_integral_point_bound {W : ℕ → ℕ} (fibre : Unrestricted
 end
 
 theorem lifted_vojta_le_base_bound (b : ℕ) : liftedVojtaBound b ≤ heightThreshold5 b := by
-  have w := ExplicitAckermannBounds.lifted_vojta_lift_ack_fourteen
+  have w := AckermannBounds5.lifted_vojta_lift_ack_fourteen
   have v : ∀ b, EffectiveDiophantineBounds2.importedVojtaConst b ≤ ack 12 (b + 5) := fun b => by rw [EffectiveDiophantineBounds2.importedVojtaConst]; exact imported_vojta_le_ack_twelve b
   have d : Good fun b => ack (4 * b + 21) (b + 5) := ⟨fun _ _ h => ack_le_ack (by omega) (by omega), fun b =>
     ((imported_vojta_const_is_growth.2 b).trans (v b)).trans (ack_le_ack (by omega) le_rfl)⟩
   refine ((le_iterate_jump_of_growth w.1 1 b).trans (w.2 b)).trans ?_
-  rw [ExplicitAckermannBounds.ackFourteenBound, heightThreshold5]
+  rw [AckermannBounds5.ackFourteenBound, heightThreshold5]
   exact le_trans (ack_le_ack (by omega) le_rfl) (le_iterate_jump_of_growth d 9 b)
 
 theorem auxiliary_arithmetic_input : IntegralPointBound finalBound := by
   rw [final_bound_eq_jump_seven_six]
-  exact integral_point_bound_of_growth ExplicitAckermannBounds.base_bound_is_growth HeightBounds12.combined_bounds_at_height_threshold.1
+  exact integral_point_bound_of_growth AckermannBounds5.base_bound_is_growth HeightBounds12.combined_bounds_at_height_threshold.1
 
 theorem positive_genus_bound_after_three_jumps : QuotientClosure.PositiveGenusPointBound finalBound := by
   rw [final_bound_eq_jump_seven_six]
-  exact positive_genus_bound_of_growth ExplicitAckermannBounds.base_bound_is_growth HeightBounds12.combined_bounds_at_height_threshold.1
+  exact positive_genus_bound_of_growth AckermannBounds5.base_bound_is_growth HeightBounds12.combined_bounds_at_height_threshold.1
 
 open IntegralPointCounting2.SaturatedFiltration in
 theorem curve_point_count_final_bound : ShiftedBoxCurveCountBound finalBound :=
@@ -141,7 +141,7 @@ theorem curve_point_count_final_bound : ShiftedBoxCurveCountBound finalBound :=
 
 theorem height_bounds_of_growth_lift : ∃ G, Lift G finalBound ∧ UnrestrictedDenseHeightBound G ∧ IntegralPointBound G := by
   rw [final_bound_eq_jump_seven_six]
-  exact exists_lift_integral_point_bound ExplicitAckermannBounds.base_bound_is_growth HeightBounds12.combined_bounds_at_height_threshold.1 lifted_vojta_height_bound lifted_vojta_le_base_bound
+  exact exists_lift_integral_point_bound AckermannBounds5.base_bound_is_growth HeightBounds12.combined_bounds_at_height_threshold.1 lifted_vojta_height_bound lifted_vojta_le_base_bound
 
 theorem ternary_form_count_final_bound : IntegralPointCounting2.SphereCaps.IntegerCapCountBound finalBound :=
   have ⟨G, lift, fibre, saturated_of_lift_base⟩ := height_bounds_of_growth_lift

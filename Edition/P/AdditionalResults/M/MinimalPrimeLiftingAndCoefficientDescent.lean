@@ -45,11 +45,11 @@ theorem min {z : κ ⊕ σ → K} (i : AlgebraicIndependent k (z ∘ .inl)) {H :
       · rw [← rename_X, ← am]; exact isAlgebraic_algebraMap _
       · exact ⟨optionEquivLeft k κ (H l), by simpa using H0 l, (eval_two_optionEquivLeft _ _ _).trans
           ((aeval_rename_option_to_sum (fun i => π (X i)) l _).symm.trans ((ev _).trans (Ideal.Quotient.eq_zero_iff_mem.2 (hH l))))⟩
-  obtain ⟨r, hrZeroCond, c, hc⟩ := (al f).exists_nonzero_dvd (mem_nonZeroDivisors_of_ne_zero (mt Ideal.Quotient.eq_zero_iff_mem.1 n))
+  obtain ⟨r, hRNeZero, c, hc⟩ := (al f).exists_nonzero_dvd (mem_nonZeroDivisors_of_ne_zero (mt Ideal.Quotient.eq_zero_iff_mem.1 n))
   obtain ⟨c, rfl⟩ := Ideal.Quotient.mkₐ_surjective k p c
   have := le _ (Ideal.Quotient.eq.1 ((am r).symm.trans (hc.trans (map_mul π f c).symm)))
   rw [map_sub, map_mul, e, zero_mul, sub_zero, aeval_rename] at this
-  exact hrZeroCond (i.eq_zero_of_aeval_eq_zero r this)
+  exact hRNeZero (i.eq_zero_of_aeval_eq_zero r this)
 where evalAux {B : Type} [CommRing B] [Algebra k B] (π : MvPolynomial (κ ⊕ σ) k →ₐ[k] B) (f : MvPolynomial (κ ⊕ σ) k) :
     aeval (fun i => π (X i)) f = π f := (DFunLike.congr_fun (aeval_unique π) f).symm
 

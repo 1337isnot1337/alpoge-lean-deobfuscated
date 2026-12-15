@@ -38,9 +38,9 @@ theorem computable_pow6 {f g : ℕ → ℕ} (hf : Computable f) (hg : Computable
   primrec_pow9.to_comp.comp hf hg
 
 theorem primrec_factorial11 : Primrec Nat.factorial := by
-  have hStep17 : Primrec₂ fun (k acc : ℕ) => (k + 1) * acc :=
+  have hPrimrec : Primrec₂ fun (k acc : ℕ) => (k + 1) * acc :=
     Primrec.nat_mul.comp₂ (Primrec.nat_add.comp₂ Primrec₂.left (Primrec₂.const 1)) Primrec₂.right
-  refine (Primrec.nat_rec₁ 1 hStep17).of_eq fun n => ?_
+  refine (Primrec.nat_rec₁ 1 hPrimrec).of_eq fun n => ?_
   induction n with
   | zero => rfl
   | succ n ih => rw [Nat.factorial_succ, ← ih]

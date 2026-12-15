@@ -51,10 +51,10 @@ private lemma aeval_mem_and_val_aeval9 {k σ : Type} [Field k] [Algebra k K] (z 
     rw [aeval_def]
     exact eval₂_comp_left z.A.subtype _ xA p
   have h2 := eval₂_comp_left z.φ ((algebraMap k K).codRestrict z.A hk) xA p
-  have hWitness : ∀ y : z.A, z.val y = z.φ y := fun y => by simp [ArithmeticCore.V.RationalPoint2.val]
+  have hValEq : ∀ y : z.A, z.val y = z.φ y := fun y => by simp [ArithmeticCore.V.RationalPoint2.val]
   refine ⟨h1 ▸ (eval₂ _ xA p).2, ?_⟩
-  rw [← h1, hWitness, h2]
-  exact congrArg (fun y => eval₂ _ y p) (funext fun l => (hWitness (xA l)).symm)
+  rw [← h1, hValEq, h2]
+  exact congrArg (fun y => eval₂ _ y p) (funext fun l => (hValEq (xA l)).symm)
 
 end Values
 
@@ -64,16 +64,16 @@ private lemma finite_place_eval_le_one {k F σ : Type} [Field k] [Field F] [Numb
   rw [MvPolynomial.eval₂_eq]
   refine SimultaneousNonintegrality.finite_place_sum_le w _ _ zero_le_one fun m _ => ?_
   rw [map_mul]
-  have hMon : w (∏ l ∈ m.support, y l ^ m l) ≤ 1 := by
+  have hMonomialLe : w (∏ l ∈ m.support, y l ^ m l) ≤ 1 := by
     rw [map_prod]
     exact Finset.prod_le_one₀ (fun l _ => apply_nonneg w _)
       fun l _ => by rw [map_pow]; exact pow_le_one₀ (apply_nonneg w _) (hy l)
-  exact mul_le_one₀ (hc m) (apply_nonneg w _) hMon
+  exact mul_le_one₀ (hc m) (apply_nonneg w _) hMonomialLe
 
 private lemma exists_common_integral_multiplier {k : Type} [Field k] [NumberField k] (S : Finset k) :
     ∃ R : ℕ, 0 < R ∧ ∀ c ∈ S, IsIntegral ℤ ((R : k) * c) := by
   classical
-  have hEstimate20 : ∀ n : ℕ, IsIntegral ℤ (n : k) := fun n => by
+  have hNatIntegral : ∀ n : ℕ, IsIntegral ℤ (n : k) := fun n => by
     simpa using isIntegral_algebraMap (R := ℤ) (A := k) (x := (n : ℤ))
   induction S using Finset.induction_on with
   | empty => exact ⟨1, one_pos, by simp⟩
@@ -84,10 +84,10 @@ private lemma exists_common_integral_multiplier {k : Type} [Field k] [NumberFiel
     rcases Finset.mem_insert.1 hc with rfl | hc
     · have e : ((d * R : ℕ) : k) * c = (R : k) * ((d : k) * c) := by push_cast; ring
       rw [e]
-      exact (hEstimate20 R).mul hda
+      exact (hNatIntegral R).mul hda
     · have e : ((d * R : ℕ) : k) * c = (d : k) * ((R : k) * c) := by push_cast; ring
       rw [e]
-      exact (hEstimate20 d).mul (hRS c hc)
+      exact (hNatIntegral d).mul (hRS c hc)
 
 private lemma exists_finite_place_log_correction {F : Type} [Field F] [NumberField F] (w : FinitePlace F) {ι₀ : Type} [Finite ι₀]
     (P : ι₀ → Prop) (hFixedPair : F) (hf : hFixedPair ≠ 0) (g d : ι₀ → F) (hP : ∀ i, g i ≠ 0 → P i) (hg : ∀ i, w (g i) ≤ 1)
@@ -102,40 +102,40 @@ private lemma exists_finite_place_log_correction {F : Type} [Field F] [NumberFie
   have hSM : w hFixedPair ≤ ⨆ j : Option ι₀, w (j.elim hFixedPair g) := le_ciSup hbdd none
   by_cases hc : ∃ i, w hFixedPair < w (g i)
   · obtain ⟨i, hi⟩ := hc
-    have hMemSpan : w (g i) ≤ ⨆ j : Option ι₀, w (j.elim hFixedPair g) := le_ciSup hbdd (some i)
-    obtain ⟨j₀, hjZero⟩ := exists_eq_ciSup_of_finite (f := fun j : Option ι₀ => w (j.elim hFixedPair g))
+    have hgLeSup : w (g i) ≤ ⨆ j : Option ι₀, w (j.elim hFixedPair g) := le_ciSup hbdd (some i)
+    obtain ⟨j₀, hSupEq⟩ := exists_eq_ciSup_of_finite (f := fun j : Option ι₀ => w (j.elim hFixedPair g))
     cases j₀ with
     | none =>
-      change w hFixedPair = _ at hjZero
-      exact absurd hi (not_lt.2 (hMemSpan.trans hjZero.ge))
+      change w hFixedPair = _ at hSupEq
+      exact absurd hi (not_lt.2 (hgLeSup.trans hSupEq.ge))
     | some i₀ =>
-      change w (g i₀) = _ at hjZero
-      have hMPos : 0 < ⨆ j : Option ι₀, w (j.elim hFixedPair g) := hS.trans (hi.trans_le hMemSpan)
-      have hMAux4 : (⨆ j : Option ι₀, w (j.elim hFixedPair g)) ≤ w (d i₀) := by rw [← hjZero]; exact hgd i₀
+      change w (g i₀) = _ at hSupEq
+      have hSupPos : 0 < ⨆ j : Option ι₀, w (j.elim hFixedPair g) := hS.trans (hi.trans_le hgLeSup)
+      have hSupLeD : (⨆ j : Option ι₀, w (j.elim hFixedPair g)) ≤ w (d i₀) := by rw [← hSupEq]; exact hgd i₀
       have hg0 : g i₀ ≠ 0 := by
         intro h0
-        rw [h0, map_zero] at hjZero
+        rw [h0, map_zero] at hSupEq
         linarith
-      have hdNonneg : 0 < w (d i₀) := hMPos.trans_le hMAux4
-      have hNonzero : w hFixedPair ≠ 1 := by
-        have h1 := hi.trans_le hMemSpan
-        rw [← hjZero] at h1
+      have hDPos : 0 < w (d i₀) := hSupPos.trans_le hSupLeD
+      have hWNeOne : w hFixedPair ≠ 1 := by
+        have h1 := hi.trans_le hgLeSup
+        rw [← hSupEq] at h1
         exact (h1.trans_le (hg i₀)).ne
       refine ⟨some ⟨i₀, hP i₀ hg0⟩, ?_⟩
-      have hif : ∃ _ : Unit, w hFixedPair ≠ 1 := ⟨(), hNonzero⟩
+      have hif : ∃ _ : Unit, w hFixedPair ≠ 1 := ⟨(), hWNeOne⟩
       simp only [Option.elim_some, hif, if_true, map_div₀]
-      rw [Real.log_div hdNonneg.ne' hS.ne']
-      have := Real.log_le_log hMPos hMAux4
+      rw [Real.log_div hDPos.ne' hS.ne']
+      have := Real.log_le_log hSupPos hSupLeD
       linarith
   · push_neg at hc
-    have hMLe4 : (⨆ j : Option ι₀, w (j.elim hFixedPair g)) ≤ w hFixedPair := ciSup_le fun j => by
+    have hSupLeW : (⨆ j : Option ι₀, w (j.elim hFixedPair g)) ≤ w hFixedPair := ciSup_le fun j => by
       cases j with
       | none => exact le_rfl
       | some i => exact hc i
     refine ⟨none, ?_⟩
     simp only [Option.elim_none, map_one, Real.log_one, ne_eq, not_true_eq_false, exists_const, if_false, sub_zero,
       zero_add, add_zero]
-    rw [le_antisymm hMLe4 hSM]
+    rw [le_antisymm hSupLeW hSM]
     linarith
 
 open Classical in
@@ -158,39 +158,39 @@ end LocalReducedDivisorReduction
 open LocalReducedDivisorReduction in
 theorem local_reduced_divisor_reduction : LocalReducedDivisorReduction := by
   classical
-  intro hLocalAux2 codim_bound_aux k _ _ r ι ρ hρ ω K _ _ o ξ Φ homogeneous_eq_span_variable_pow b hb hXiAux2 s hs hMemRadical
+  intro hLocalAux hCodimBound k _ _ r ι ρ hρ ω K _ _ o ξ Φ hHomogSpan b hb hXiAux s hs hMemRadical
   set x : Fin (r + 1) → K := fun l => ξ l / ξ b
   set f : K := aeval x s
   obtain ⟨h, hh⟩ := nonempty_lift_int Φ hb
   let δ : Fin Φ.n → Derivation k (MvPolynomial (Fin (r + 1)) k) (MvPolynomial (Fin (r + 1)) k) :=
     fun i => polynomialVectorField (h i)
   have hδ : ∀ i y, aeval x (δ i y) = Φ.D i (aeval x y) := fun i y => aeval_polynomial_vector_field (Φ.D i) (hh i) y
-  obtain ⟨R, hRBound, hR⟩ := exists_common_integral_multiplier
+  obtain ⟨R, hRPos, hR⟩ := exists_common_integral_multiplier
     (Finset.univ.biUnion fun i => (δ i s).support.image fun m => (δ i s).coeff m)
-  have hWeighted2 : ∀ i m, IsIntegral ℤ ((R : k) * (δ i s).coeff m) := by
+  have hScaledIntegral : ∀ i m, IsIntegral ℤ ((R : k) * (δ i s).coeff m) := by
     intro i m
     by_cases hm : m ∈ (δ i s).support
     · exact hR _ (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, Finset.mem_image_of_mem _ hm⟩)
     · rw [MvPolynomial.notMem_support_iff.1 hm, mul_zero]
       exact isIntegral_zero
-  have hRBound2 : (R : k) ≠ 0 := by exact_mod_cast hRBound.ne'
+  have hRNeZero : (R : k) ≠ 0 := by exact_mod_cast hRPos.ne'
   let τ : Option (Fin Φ.n) → MvPolynomial (Fin (r + 1)) k := fun j => j.elim s fun i => C (R : k) * δ i s
   have hcodim : ∀ (L : Type) [Field L] [Algebra k L] (x' : Fin (r + 1) → L), SpecializesPolynomialRelations k x x' →
       (∀ j, aeval x' (τ j) = 0) → Algebra.trdeg k (IntermediateField.adjoin k (Set.range x')) + 2 ≤ Φ.n := by
     intro L _ _ x' hx' h0
-    refine trdeg_add_two_le_of_derivatives_vanish hρ Φ hb hXiAux2 hh hs hMemRadical L x' hx' (h0 none) fun i => ?_
+    refine trdeg_add_two_le_of_derivatives_vanish hρ Φ hb hXiAux hh hs hMemRadical L x' hx' (h0 none) fun i => ?_
     have e := h0 (some i)
     simp only [τ, Option.elim_some, map_mul, aeval_C] at e
-    exact (mul_eq_zero.1 e).resolve_left ((map_ne_zero (algebraMap k L)).2 hRBound2)
-  have h₁ := codim_bound_aux k r ι ρ hρ ω K o ξ Φ homogeneous_eq_span_variable_pow b hb hXiAux2 (Option (Fin Φ.n)) τ hcodim
-  have h₂ := hLocalAux2 k r ι ρ hρ ω K o ξ Φ {i : Fin Φ.n // Φ.D i f ≠ 0} (fun _ => f) Subtype.val fun β => β.2
+    exact (mul_eq_zero.1 e).resolve_left ((map_ne_zero (algebraMap k L)).2 hRNeZero)
+  have h₁ := hCodimBound k r ι ρ hρ ω K o ξ Φ hHomogSpan b hb hXiAux (Option (Fin Φ.n)) τ hcodim
+  have h₂ := hLocalAux k r ι ρ hρ ω K o ξ Φ {i : Fin Φ.n // Φ.D i f ≠ 0} (fun _ => f) Subtype.val fun β => β.2
   refine (h₁.add h₂).mono ({f, f⁻¹} ∪ (Finset.univ.image fun i => Φ.D i f) ∪ Finset.univ.image x) 0
     fun d => ⟨0, fun F _ _ _ z hz hk t ⟨T, hT, ht⟩ => ?_⟩
   have hfA : f ∈ z.A := hz f (by simp)
-  have hInvMem19 : f⁻¹ ∈ z.A := hz f⁻¹ (by simp)
+  have hfInvMem : f⁻¹ ∈ z.A := hz f⁻¹ (by simp)
   have hDA : ∀ i, Φ.D i f ∈ z.A := fun i => hz _ (by simp)
   have hxA : ∀ l, x l ∈ z.A := fun l => hz _ (by simp)
-  have hfz : z.val f ≠ 0 := val_ne_zero_of_inv_mem z hfA hInvMem19 hs
+  have hfz : z.val f ≠ 0 := val_ne_zero_of_inv_mem z hfA hfInvMem hs
   have hRA : ((R : ℕ) : K) ∈ z.A := natCast_mem z.A R
   have hτ : ∀ i, aeval x (τ (some i)) = (R : K) * Φ.D i f := by
     intro i
@@ -199,10 +199,10 @@ theorem local_reduced_divisor_reduction : LocalReducedDivisorReduction := by
     intro i
     rw [hτ, val_mul8 z hRA (hDA i), val_nat_cast3]
   have hinv : z.val f⁻¹ = (z.val f)⁻¹ :=
-    eq_inv_of_mul_eq_one_right (by rw [← val_mul8 z hfA hInvMem19, mul_inv_cancel₀ hs, val_one2])
-  have hzDist : ∀ i, z.val (Φ.D i f / f) = z.val (Φ.D i f) / z.val f := by
+    eq_inv_of_mul_eq_one_right (by rw [← val_mul8 z hfA hfInvMem, mul_inv_cancel₀ hs, val_one2])
+  have hValDiv : ∀ i, z.val (Φ.D i f / f) = z.val (Φ.D i f) / z.val f := by
     intro i
-    rw [div_eq_mul_inv, val_mul8 z (hDA i) hInvMem19, hinv, div_eq_mul_inv]
+    rw [div_eq_mul_inv, val_mul8 z (hDA i) hfInvMem, hinv, div_eq_mul_inv]
   have key : ∀ w ∈ T, ∃ c : Option {i : Fin Φ.n // Φ.D i f ≠ 0},
       -Real.log (w (z.val f)) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤
         -Real.log (⨆ j, w (z.val (aeval x (τ j)))) +
@@ -220,7 +220,7 @@ theorem local_reduced_divisor_reduction : LocalReducedDivisorReduction := by
       refine finite_place_eval_le_one w _ _ _ (fun m => ?_) fun l => hT w hw l
       simp only [τ, Option.elim_some, coeff_C_mul]
       refine SimultaneousNonintegrality.finite_place_le_one_of_is_integral5 w ?_
-      exact (hWeighted2 i m).map (z.φ.comp ((algebraMap k K).codRestrict z.A hk)).toIntAlgHom
+      exact (hScaledIntegral i m).map (z.φ.comp ((algebraMap k K).codRestrict z.A hk)).toIntAlgHom
     have hgd : ∀ i, w (z.val (aeval x (τ (some i)))) ≤ w (z.val (Φ.D i f)) := by
       intro i
       rw [hg, map_mul]
@@ -236,7 +236,7 @@ theorem local_reduced_divisor_reduction : LocalReducedDivisorReduction := by
       funext j
       cases j <;> rfl
     have e2 : (c.elim 1 fun β => z.val (Φ.D β.1 f / f)) = c.elim 1 fun β => z.val (Φ.D β.1 f) / z.val f := by
-      cases c <;> simp [hzDist]
+      cases c <;> simp [hValDiv]
     rw [e1, e2]
     exact hc
   choose! c hc using key

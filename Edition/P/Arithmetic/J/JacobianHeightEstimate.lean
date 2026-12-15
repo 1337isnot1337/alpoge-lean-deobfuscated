@@ -22,7 +22,7 @@ theorem eventually_bounded6 {σ : Type} (H : MvPolynomial σ ℤ) : ∀ᶠ g in 
 theorem setOf_bounded_finite2 (σ : Type) [Finite σ] (e : ℕ) : {H : MvPolynomial σ ℤ | Bounded2 e H}.Finite := by
   classical
   let mon : (σ → Fin (e + 1)) → σ →₀ ℕ := fun v => Finsupp.equivFunOnFinite.symm fun i => v i
-  have hMon : ∀ H : MvPolynomial σ ℤ, Bounded2 e H → ∀ a ∈ H.support, ∃ v, mon v = a :=
+  have hMonomial : ∀ H : MvPolynomial σ ℤ, Bounded2 e H → ∀ a ∈ H.support, ∃ v, mon v = a :=
     fun H hH a ha => ⟨fun i => ⟨a i, Nat.lt_succ_of_le
       ((Finsupp.le_degree i a).trans ((le_totalDegree ha).trans hH.1))⟩,
       Finsupp.ext fun i => by simp [mon]⟩
@@ -33,15 +33,15 @@ theorem setOf_bounded_finite2 (σ : Type) [Finite σ] (e : ℕ) : {H : MvPolynom
     · simp [notMem_support_iff.1 ha]
   refine Set.Finite.of_injOn (f := fun H v => H.coeff (mon v))
     (t := Set.univ.pi fun _ => Set.Icc (-(2 ^ e : ℤ)) (2 ^ e)) (fun H hH v _ => ?_)
-    (fun H hH H' hHReal h => ?_) (Set.Finite.pi fun _ => Set.finite_Icc _ _)
+    (fun H hH H' hEq h => ?_) (Set.Finite.pi fun _ => Set.finite_Icc _ _)
   · have := hcoeff H hH (mon v)
     exact abs_le.1 (by rw [Int.abs_eq_natAbs]; exact_mod_cast this)
   · ext a
     by_cases ha : a ∈ H.support
-    · obtain ⟨v, rfl⟩ := hMon H hH a ha
+    · obtain ⟨v, rfl⟩ := hMonomial H hH a ha
       exact congrFun h v
     by_cases ha' : a ∈ H'.support
-    · obtain ⟨v, rfl⟩ := hMon H' hHReal a ha'
+    · obtain ⟨v, rfl⟩ := hMonomial H' hEq a ha'
       exact congrFun h v
     rw [notMem_support_iff.1 ha, notMem_support_iff.1 ha']
 
@@ -73,10 +73,10 @@ theorem aeval_int_cast_eq_cast_eval (p : Fin 2 → ℤ) (Q : MvPolynomial (Fin 2
 
 theorem cast_eval_int (Q : MvPolynomial (Fin 2) ℤ) (z : ℤ × ℤ) :
     ((eval ![z.1, z.2] Q : ℤ) : ℚ) = eval ![(z.1 : ℚ), (z.2 : ℚ)] (map (Int.castRingHom ℚ) Q) := by
-  have hPoint4 : ![(z.1 : ℚ), (z.2 : ℚ)] = fun t => ((![z.1, z.2] t : ℤ) : ℚ) := by
+  have hVecEq2 : ![(z.1 : ℚ), (z.2 : ℚ)] = fun t => ((![z.1, z.2] t : ℤ) : ℚ) := by
     funext t
     fin_cases t <;> rfl
-  rw [hPoint4, ← aeval_int_cast_eq_cast_eval, eval_map, aeval_def, algebraMap_int_eq]
+  rw [hVecEq2, ← aeval_int_cast_eq_cast_eval, eval_map, aeval_def, algebraMap_int_eq]
 
 theorem abs_eval_le_sum_abs_coeff_mul_budget_pow (Q : MvPolynomial (Fin 2) ℤ) (z : ℤ × ℤ) :
     |((eval ![z.1, z.2] Q : ℤ) : ℝ)| ≤
@@ -98,7 +98,7 @@ theorem logHeight_int_le_of_abs_le (n : ℤ) {A s : ℝ} {D : ℕ} (hA : 0 ≤ A
     (h : |(n : ℝ)| ≤ A * s ^ D) : logHeight₁ (n : ℚ) ≤ Real.log (1 + A) + D * Real.log s := by
   rw [Rat.logHeight₁_eq_log_max]
   simp only [Rat.num_intCast, Rat.den_intCast]
-  have hD3 : 1 ≤ s ^ D := one_le_pow₀ hs
+  have hOneLePow : 1 ≤ s ^ D := one_le_pow₀ hs
   have hpos : (0 : ℝ) < ((max n.natAbs 1 : ℕ) : ℝ) := by positivity
   rw [← Real.log_pow, ← Real.log_mul (by positivity) (by positivity)]
   refine Real.log_le_log hpos ?_
@@ -176,89 +176,89 @@ end JacobianEstimate
 
 open JacobianEstimate in
 theorem jacobian_estimate_holds : JacobianEstimate := by
-  intro e ConstParams hPartition g₁ g₂ ε hε
-  set IsLieEmbedding : BinaryPolynomial2 := pderiv 0 g₁ * pderiv 1 g₂ - pderiv 1 g₁ * pderiv 0 g₂ with hJPrime
-  by_cases hJNonneg : IsLieEmbedding = 0
+  intro e heProp heAux g₁ g₂ ε hε
+  set jacDet : BinaryPolynomial2 := pderiv 0 g₁ * pderiv 1 g₂ - pderiv 1 g₁ * pderiv 0 g₂ with hgEq13
+  by_cases hgNeZero10 : jacDet = 0
   · refine ⟨1, 0, one_ne_zero, fun z _ => ?_⟩
-    rw [hJNonneg]
+    rw [hgNeZero10]
     simp [val, ev]
-  have hg₁ : g₁ ≠ 0 := fun h => hJNonneg (by simp [hJPrime, h])
-  have hg₂ : g₂ ≠ 0 := fun h => hJNonneg (by simp [hJPrime, h])
-  obtain ⟨D₁, G₁, hDBound, hG₁⟩ := exists_int_poly_eq_const_mul g₁
-  obtain ⟨D₂, G₂, hNondeg3, hG₂⟩ := exists_int_poly_eq_const_mul g₂
+  have hg₁ : g₁ ≠ 0 := fun h => hgNeZero10 (by simp [hgEq13, h])
+  have hg₂ : g₂ ≠ 0 := fun h => hgNeZero10 (by simp [hgEq13, h])
+  obtain ⟨D₁, G₁, hD1Ne, hG₁⟩ := exists_int_poly_eq_const_mul g₁
+  obtain ⟨D₂, G₂, hD2Ne, hG₂⟩ := exists_int_poly_eq_const_mul g₂
   set P := shiftedFrameSystem G₁ G₂ with hP
   let Q : Fin 2 ⊕ Fin 4 → MvPolynomial (Fin 2) ℤ := Sum.elim X P
   let A : Fin 2 ⊕ Fin 4 → ℝ := fun l => ∑ m ∈ (Q l).support, |((Q l).coeff m : ℝ)|
   let Dg : Fin 2 ⊕ Fin 4 → ℕ := fun l => (Q l).support.sup fun m => m 0 + m 1
   set K₁ : ℝ := ∑ l, Real.log (1 + A l) with hK₁
-  set Datum2 : ℕ := ∑ l, Dg l with hDNe
+  set degSum : ℕ := ∑ l, Dg l with hDNe
   have hA : ∀ l, 0 ≤ A l := fun l => Finset.sum_nonneg fun _ _ => abs_nonneg _
-  have hSumNonneg27 : 0 ≤ K₁ := Finset.sum_nonneg fun l _ => Real.log_nonneg (by linarith [hA l])
-  obtain ⟨g, hGSmall, hgB, hGEps⟩ : ∃ g : ℕ, 6 ≤ g ∧ (∀ i, Bounded2 g (evalGraphClosure P i)) ∧ (Datum2 : ℝ) ≤ ε * (g + 1) := by
+  have hK1Nonneg : 0 ≤ K₁ := Finset.sum_nonneg fun l _ => Real.log_nonneg (by linarith [hA l])
+  obtain ⟨g, hgSix, hgB, hBudget⟩ : ∃ g : ℕ, 6 ≤ g ∧ (∀ i, Bounded2 g (evalGraphClosure P i)) ∧ (degSum : ℝ) ≤ ε * (g + 1) := by
     obtain ⟨g, h1, h2, h3⟩ := ((eventually_ge_atTop 6).and ((eventually_all.2 fun i =>
-      eventually_bounded6 (evalGraphClosure P i)).and (eventually_ge_atTop ⌈(Datum2 : ℝ) / ε⌉₊))).exists
+      eventually_bounded6 (evalGraphClosure P i)).and (eventually_ge_atTop ⌈(degSum : ℝ) / ε⌉₊))).exists
     refine ⟨g, h1, h2, ?_⟩
-    have h4 : (Datum2 : ℝ) / ε ≤ g := (Nat.le_ceil _).trans (by exact_mod_cast h3)
+    have h4 : (degSum : ℝ) / ε ≤ g := (Nat.le_ceil _).trans (by exact_mod_cast h3)
     rw [div_le_iff₀ hε] at h4
     nlinarith
   have hS := setOf_bounded_finite2 (Fin 2) (e g)
   classical
   set E : BinaryPolynomial2 := ∏ R ∈ hS.toFinset.filter (· ≠ 0), map (Int.castRingHom ℚ) R with hE
-  set H : BinaryPolynomial2 := g₁ * g₂ * IsLieEmbedding * E with hH
-  set K₀ : ℝ := (ConstParams g (Module.finrank ℚ ℚ) : ℝ) * (1 + Real.log |(discr ℚ : ℝ)|) with hK₀
-  have hNonemptyAux : E ≠ 0 := Finset.prod_ne_zero_iff.2 fun R hR h =>
+  set H : BinaryPolynomial2 := g₁ * g₂ * jacDet * E with hH
+  set K₀ : ℝ := (heProp g (Module.finrank ℚ ℚ) : ℝ) * (1 + Real.log |(discr ℚ : ℝ)|) with hK₀
+  have hENe : E ≠ 0 := Finset.prod_ne_zero_iff.2 fun R hR h =>
     (Finset.mem_filter.1 hR).2 (map_injective _ Int.cast_injective (h.trans (map_zero _).symm))
   refine ⟨H, Real.exp (K₁ + K₀), ?_, fun z hz => ?_⟩
   · simp only [hH]
-    exact mul_ne_zero (mul_ne_zero (mul_ne_zero hg₁ hg₂) hJNonneg) hNonemptyAux
-  set pt : Fin 2 → ℚ := ![(z.1 : ℚ), (z.2 : ℚ)] with hPoint4
-  have hVal2 : ∀ f : BinaryPolynomial2, val f z = eval pt f := fun f => rfl
-  rw [hVal2] at hz
+    exact mul_ne_zero (mul_ne_zero (mul_ne_zero hg₁ hg₂) hgNeZero10) hENe
+  set pt : Fin 2 → ℚ := ![(z.1 : ℚ), (z.2 : ℚ)] with hVecEq2
+  have hValEval : ∀ f : BinaryPolynomial2, val f z = eval pt f := fun f => rfl
+  rw [hValEval] at hz
   simp only [hH, map_mul] at hz
-  obtain ⟨⟨⟨hGAta, hDAta⟩, hJ7⟩, hEAux3⟩ := by
+  obtain ⟨⟨⟨hGAta, hDAta⟩, hAtaAux⟩, hRest⟩ := by
     simpa only [mul_ne_zero_iff] using hz
   set x := lift P z with hx
   set v := augmentedJacobian2 P z with hWitness
   have hcard : Fintype.card (Fin 2 ⊕ Fin 4) ≤ g := by simp; omega
-  rcases hPartition g (Fin 2) (Fin 4) (evalGraphClosure P) hcard hgB ℚ x v (graph_tangent_lift P z) with
+  rcases heAux g (Fin 2) (Fin 4) (evalGraphClosure P) hcard hgB ℚ x v (graph_tangent_lift P z) with
     ⟨R, hSizePos2, hRb, hR⟩ | imported_bound_spec
   ·
     exfalso
-    apply hEAux3
+    apply hRest
     simp only [hE, map_prod]
     refine Finset.prod_eq_zero (i := R) (Finset.mem_filter.2 ⟨hS.mem_toFinset.2 hRb, hSizePos2⟩) ?_
     have h : aeval (x ∘ Sum.inl) R = aeval (lift P z) (rename Sum.inl R) := by
       rw [aeval_rename]
     rw [h, aeval_lift_rename] at hR
-    rw [hPoint4, ← cast_eval_int]
+    rw [hVecEq2, ← cast_eval_int]
     exact_mod_cast hR
-  have hGAux5 : ∀ (G : MvPolynomial (Fin 2) ℤ) (D : ℚ) (g' : BinaryPolynomial2), map (Int.castRingHom ℚ) G = C D * g' →
+  have hScaleEval : ∀ (G : MvPolynomial (Fin 2) ℤ) (D : ℚ) (g' : BinaryPolynomial2), map (Int.castRingHom ℚ) G = C D * g' →
       ((eval ![z.1, z.2] G : ℤ) : ℚ) = D * eval pt g' ∧
       ∀ s, ((eval ![z.1, z.2] (pderiv s G) : ℤ) : ℚ) = D * eval pt (pderiv s g') := by
     intro G D g' hG
-    refine ⟨by rw [cast_eval_int, hG]; simp [hPoint4], fun s => ?_⟩
+    refine ⟨by rw [cast_eval_int, hG]; simp [hVecEq2], fun s => ?_⟩
     rw [cast_eval_int, ← pderiv_map, hG, pderiv_C_mul]
-    simp [hPoint4]
-  obtain ⟨hGFirst, hDFirst2⟩ := hGAux5 G₁ D₁ g₁ hG₁
-  obtain ⟨hGSecond, hDSecond2⟩ := hGAux5 G₂ D₂ g₂ hG₂
+    simp [hVecEq2]
+  obtain ⟨hGFirst, hDFirst2⟩ := hScaleEval G₁ D₁ g₁ hG₁
+  obtain ⟨hGSecond, hDSecond2⟩ := hScaleEval G₂ D₂ g₂ hG₂
   let a : InfinitePlace ℚ → Fin 2 → Fin 2 ⊕ Fin 4 := fun _ => ![Sum.inr 2, Sum.inr 3]
-  have hApprox11 : tangentLogMinor x v ![Sum.inr 2, Sum.inr 3] = eval pt IsLieEmbedding / (eval pt g₁ * eval pt g₂) := by
+  have hMinorEq : tangentLogMinor x v ![Sum.inr 2, Sum.inr 3] = eval pt jacDet / (eval pt g₁ * eval pt g₂) := by
     have e₁ : ∀ s, v s (Sum.inr 2) = D₁ * eval pt (pderiv s g₁) := fun s => hDFirst2 s
     have e₂ : ∀ s, v s (Sum.inr 3) = D₂ * eval pt (pderiv s g₂) := fun s => hDSecond2 s
     have f₁ : x (Sum.inr 2) = D₁ * eval pt g₁ := hGFirst
     have f₂ : x (Sum.inr 3) = D₂ * eval pt g₂ := hGSecond
-    have hPosVal : eval pt IsLieEmbedding = eval pt (pderiv 0 g₁) * eval pt (pderiv 1 g₂) -
+    have hJacEval : eval pt jacDet = eval pt (pderiv 0 g₁) * eval pt (pderiv 1 g₂) -
         eval pt (pderiv 1 g₁) * eval pt (pderiv 0 g₂) := by
-      rw [hJPrime, map_sub, map_mul, map_mul]
+      rw [hgEq13, map_sub, map_mul, map_mul]
     unfold tangentLogMinor
     rw [Matrix.det_fin_two]
     show v 0 (Sum.inr 2) / x (Sum.inr 2) * (v 1 (Sum.inr 3) / x (Sum.inr 3)) -
       v 0 (Sum.inr 3) / x (Sum.inr 3) * (v 1 (Sum.inr 2) / x (Sum.inr 2)) = _
-    rw [e₁, e₁, e₂, e₂, f₁, f₂, hPosVal]
+    rw [e₁, e₁, e₂, e₂, f₁, f₂, hJacEval]
     field_simp
   let c : FinitePlace ℚ → Fin 2 → Fin 2 ⊕ Fin 4 := fun w t =>
     if w (x (Sum.inl t)) = 1 then Sum.inl t else (![Sum.inr 0, Sum.inr 1] : Fin 2 → Fin 2 ⊕ Fin 4) t
-  have hvAux2 : ∀ s t : Fin 2, v s ((![Sum.inr 0, Sum.inr 1] : Fin 2 → Fin 2 ⊕ Fin 4) t) =
+  have hCoordEval : ∀ s t : Fin 2, v s ((![Sum.inr 0, Sum.inr 1] : Fin 2 → Fin 2 ⊕ Fin 4) t) =
       if s = t then 1 else 0 := by
     intro s t
     fin_cases s <;> fin_cases t <;>
@@ -269,7 +269,7 @@ theorem jacobian_estimate_holds : JacobianEstimate := by
     · simp only [c, if_pos h]
       rfl
     · simp only [c, if_neg h]
-      exact hvAux2 s t
+      exact hCoordEval s t
   have hunit : ∀ (w : FinitePlace ℚ) (t : Fin 2), w (x (c w t)) = 1 := by
     intro w t
     simp only [c]
@@ -277,56 +277,56 @@ theorem jacobian_estimate_holds : JacobianEstimate := by
     · exact h
     · have h' := (finitePlace_eq_one_or_succ w (![z.1, z.2] t)).resolve_left (by simpa [hx, lift] using h)
       fin_cases t <;> simpa [hx, lift, hP, shiftedFrameSystem] using h'
-  have hWitness2 : ∀ w, tangentLogMinor x v (c w) = 1 / (x (c w 0) * x (c w 1)) := fun w =>
+  have hMinorInv : ∀ w, tangentLogMinor x v (c w) = 1 / (x (c w 0) * x (c w 1)) := fun w =>
     tangentLogMinor_unit (c w) (hvc w)
   have hxc : ∀ w t, x (c w t) ≠ 0 := fun w t h => by
     have := hunit w t
     rw [h, map_zero] at this
     exact zero_ne_one this
   have hsum := imported_bound_spec a c (fun _ => by
-      rw [hApprox11]; exact div_ne_zero hJ7 (mul_ne_zero hGAta hDAta))
-    (fun w => by rw [hWitness2]; exact one_div_ne_zero (mul_ne_zero (hxc w 0) (hxc w 1)))
+      rw [hMinorEq]; exact div_ne_zero hAtaAux (mul_ne_zero hGAta hDAta))
+    (fun w => by rw [hMinorInv]; exact one_div_ne_zero (mul_ne_zero (hxc w 0) (hxc w 1)))
   have hframe : ArithmeticCore.V.placeLogSum (tangentLogMinor x v) (fun I s => x (I s)) a c =
-      Real.log |((eval pt IsLieEmbedding / (eval pt g₁ * eval pt g₂) : ℚ) : ℝ)| := by
+      Real.log |((eval pt jacDet / (eval pt g₁ * eval pt g₂) : ℚ) : ℝ)| := by
     simp only [ArithmeticCore.V.placeLogSum]
     rw [finsum_eq_zero_of_forall_eq_zero fun w => ?_, add_zero]
     · simp only [a]
-      rw [hApprox11, sum_infinitePlace_log_eq_log_abs]
-    · have hNonzero : ¬ ∃ i, w (x (c w i)) ≠ 1 := by
+      rw [hMinorEq, sum_infinitePlace_log_eq_log_abs]
+    · have hNoNontriv : ¬ ∃ i, w (x (c w i)) ≠ 1 := by
         push_neg
         exact hunit w
-      rw [if_neg hNonzero, hWitness2, map_div₀, map_one, map_mul, hunit w 0, hunit w 1]
+      rw [if_neg hNoNontriv, hMinorInv, map_div₀, map_one, map_mul, hunit w 0, hunit w 1]
       simp
   rw [hframe, ← hK₀] at hsum
   have hs1 : 1 ≤ budget z := by unfold budget; linarith [abs_nonneg (z.1 : ℝ), abs_nonneg (z.2 : ℝ)]
   have hL : 0 ≤ Real.log (budget z) := Real.log_nonneg hs1
   have hxQ : ∀ l, x l = ((eval ![z.1, z.2] (Q l) : ℤ) : ℚ) := by
     rintro (t | j) <;> rfl
-  have hHeight : ∑ l, logHeight₁ (x l) ≤ K₁ + Datum2 * Real.log (budget z) := by
+  have hSumHeight : ∑ l, logHeight₁ (x l) ≤ K₁ + degSum * Real.log (budget z) := by
     calc ∑ l, logHeight₁ (x l) ≤ ∑ l, (Real.log (1 + A l) + Dg l * Real.log (budget z)) :=
           Finset.sum_le_sum fun l _ => by
             rw [hxQ]
             exact logHeight_int_le_of_abs_le _ (hA l) hs1 (abs_eval_le_sum_abs_coeff_mul_budget_pow (Q l) z)
-      _ = K₁ + Datum2 * Real.log (budget z) := by
+      _ = K₁ + degSum * Real.log (budget z) := by
           rw [Finset.sum_add_distrib, ← Finset.sum_mul, hK₁, hDNe, Nat.cast_sum]
   have hgp : (0 : ℝ) < g + 1 := by positivity
-  have hMainBound : Real.log |((eval pt IsLieEmbedding / (eval pt g₁ * eval pt g₂) : ℚ) : ℝ)| ≤
+  have hLogJac : Real.log |((eval pt jacDet / (eval pt g₁ * eval pt g₂) : ℚ) : ℝ)| ≤
       K₁ + K₀ + ε * Real.log (budget z) := by
     have h1 : (1 / (g + 1 : ℝ)) * ∑ l, logHeight₁ (x l) ≤ K₁ + ε * Real.log (budget z) := by
       rw [div_mul_eq_mul_div, one_mul, div_le_iff₀ hgp]
       have hg0 : (0 : ℝ) ≤ g := by positivity
-      nlinarith [mul_nonneg hSumNonneg27 hg0, mul_nonneg (sub_nonneg.2 hGEps) hL]
+      nlinarith [mul_nonneg hK1Nonneg hg0, mul_nonneg (sub_nonneg.2 hBudget) hL]
     linarith
-  have hq : (0 : ℝ) < |((eval pt IsLieEmbedding / (eval pt g₁ * eval pt g₂) : ℚ) : ℝ)| := by
+  have hq : (0 : ℝ) < |((eval pt jacDet / (eval pt g₁ * eval pt g₂) : ℚ) : ℝ)| := by
     apply abs_pos.2
-    exact_mod_cast div_ne_zero hJ7 (mul_ne_zero hGAta hDAta)
+    exact_mod_cast div_ne_zero hAtaAux (mul_ne_zero hGAta hDAta)
   have hgg : (0 : ℝ) < |((eval pt g₁ * eval pt g₂ : ℚ) : ℝ)| := by
     apply abs_pos.2
     exact_mod_cast mul_ne_zero hGAta hDAta
-  have hExp : Real.exp (K₁ + K₀ + ε * Real.log (budget z)) = Real.exp (K₁ + K₀) * budget z ^ ε := by
+  have hExpSplit : Real.exp (K₁ + K₀ + ε * Real.log (budget z)) = Real.exp (K₁ + K₀) * budget z ^ ε := by
     rw [Real.exp_add, Real.rpow_def_of_pos (by linarith), mul_comm ε]
-  rw [Real.log_le_iff_le_exp hq, hExp, Rat.cast_div, abs_div, div_le_iff₀ hgg] at hMainBound
-  simp only [hVal2, map_mul]
-  exact hMainBound
+  rw [Real.log_le_iff_le_exp hq, hExpSplit, Rat.cast_div, abs_div, div_le_iff₀ hgg] at hLogJac
+  simp only [hValEval, map_mul]
+  exact hLogJac
 
 end ArithmeticCore.Deduction2.BinaryValues2

@@ -12,6 +12,6 @@ namespace ArithmeticCore.V.AtlasAssembly.SubstMap
 
 theorem rationalExtension_of_components (sectionFamily_exists : BaseRelationFromZeroSubstitution) (cut : CoordinateEliminationFromRegularity) (small : EliminationCoeffNormBound) (step : ForwardStepReduction2)
     (levels : ExtensionLevelGrowth) (importedHeightGapProof : TerminalExtensionLevelBound) (hLevels : RatioConstraintReduction) (hFinalStep9 : ExtensionSelectionFromForwardStep) (final : BoundedRationalExtensionReduction) : RationalExtensionReduction :=
-  fun hEstimate reg above => final reg above (hFinalStep9 (step sectionFamily_exists (cut hEstimate) small) levels (hLevels levels importedHeightGapProof))
+  fun cutData reg above => final reg above (hFinalStep9 (step sectionFamily_exists (cut cutData) small) levels (hLevels levels importedHeightGapProof))
 
 end ArithmeticCore.V.AtlasAssembly.SubstMap

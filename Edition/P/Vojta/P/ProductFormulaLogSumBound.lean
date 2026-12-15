@@ -27,35 +27,35 @@ private theorem finsum_log_le_with_log_const (slot_optional_label_card_le : Prod
     (h : ∀ w, 0 < a w ∧ 0 < a' w ∧
       placeNorm w z * a w ≤ archimedeanFactor2 (stageFactor w) N * bound Λ w ^ n * a' w) :
     ∑ᶠ w, Real.log (a w) ≤ Real.log N + n * Λ + ∑ᶠ w, Real.log (a' w) := by
-  have hListSpec := slot_optional_label_card_le
-  obtain ⟨hVal2, -, hProdBound⟩ := slot_optional_label_card_le
-  obtain ⟨hLt, hz2, -⟩ := hProdBound z hz
+  have hLabelCard := slot_optional_label_card_le
+  obtain ⟨signBit, -, hHeightBound⟩ := slot_optional_label_card_le
+  obtain ⟨coordSupport, hz2, -⟩ := hHeightBound z hz
   classical
   set S : Finset (Option Nat.Primes) :=
-    insert none (ha.toFinset ∪ ha'.toFinset ∪ hLt.toFinset) with hS
+    insert none (ha.toFinset ∪ ha'.toFinset ∪ coordSupport.toFinset) with hS
   have sub : ∀ {g : Option Nat.Primes → ℝ} (hg : (Function.support g).Finite),
       (Function.support g) ⊆ ↑(hg.toFinset) := fun hg w hw => by simpa using hw
   have s1 : ha.toFinset ⊆ S :=
     (Finset.subset_union_left.trans Finset.subset_union_left).trans (Finset.subset_insert _ _)
   have s2 : ha'.toFinset ⊆ S :=
     (Finset.subset_union_right.trans Finset.subset_union_left).trans (Finset.subset_insert _ _)
-  have hSumEstimate3 : hLt.toFinset ⊆ S := Finset.subset_union_right.trans (Finset.subset_insert _ _)
+  have hSupportSubset : coordSupport.toFinset ⊆ S := Finset.subset_union_right.trans (Finset.subset_insert _ _)
   have e1 : ∑ᶠ w, Real.log (a w) = ∑ w ∈ S, Real.log (a w) :=
     finsum_eq_sum_of_support_subset _ ((sub ha).trans (Finset.coe_subset.2 s1))
   have e2 : ∑ᶠ w, Real.log (a' w) = ∑ w ∈ S, Real.log (a' w) :=
     finsum_eq_sum_of_support_subset _ ((sub ha').trans (Finset.coe_subset.2 s2))
-  have e3 : ∑ w ∈ S, Real.log (placeNorm w z) = 0 := by
+  have hLogSumZero : ∑ w ∈ S, Real.log (placeNorm w z) = 0 := by
     rw [← hz2]
-    exact (finsum_eq_sum_of_support_subset _ ((sub hLt).trans (Finset.coe_subset.2 hSumEstimate3))).symm
+    exact (finsum_eq_sum_of_support_subset _ ((sub coordSupport).trans (Finset.coe_subset.2 hSupportSubset))).symm
   have hnone : none ∈ S := Finset.mem_insert_self _ _
-  have hEstimate12 : ∑ w ∈ S, Real.log (archimedeanFactor2 (stageFactor w) N) = Real.log N := by
+  have hLogSumN : ∑ w ∈ S, Real.log (archimedeanFactor2 (stageFactor w) N) = Real.log N := by
     rw [Finset.sum_eq_single_of_mem none hnone]
-    · simp [LimitInequalityTransfer.component_entropy_stage_factor hListSpec]
+    · simp [LimitInequalityTransfer.component_entropy_stage_factor hLabelCard]
     · intro w _ hw
       cases w with
       | none => exact absurd rfl hw
-      | some q => simp [LimitInequalityTransfer.component_entropy_stage_factor hListSpec]
-  have hRelBound : ∑ w ∈ S, (n : ℝ) * Real.log (bound Λ w) = n * Λ := by
+      | some q => simp [LimitInequalityTransfer.component_entropy_stage_factor hLabelCard]
+  have hLogSumBound : ∑ w ∈ S, (n : ℝ) * Real.log (bound Λ w) = n * Λ := by
     rw [Finset.sum_eq_single_of_mem none hnone]
     · simp [log_bound_eq]
     · intro w _ hw
@@ -66,7 +66,7 @@ private theorem finsum_log_le_with_log_const (slot_optional_label_card_le : Prod
       Real.log (archimedeanFactor2 (stageFactor w) N) + n * Real.log (bound Λ w) + Real.log (a' w) := by
     intro w
     obtain ⟨h1, h2, h3⟩ := h w
-    have hy : 0 < placeNorm w z := by rw [← hVal2]; exact (stageFactor w).pos hz
+    have hy : 0 < placeNorm w z := by rw [← signBit]; exact (stageFactor w).pos hz
     have hb := bound_pos2 Λ w
     have hl : 0 < placeNorm w z * a w := mul_pos hy h1
     have hr := lt_of_lt_of_le hl h3
@@ -77,7 +77,7 @@ private theorem finsum_log_le_with_log_const (slot_optional_label_card_le : Prod
       Real.log_mul hs (pow_ne_zero _ hb.ne'), Real.log_pow] at this
     exact this
   have hsum := Finset.sum_le_sum fun w (_ : w ∈ S) => loc w
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib, e3, hEstimate12, hRelBound] at hsum
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib, hLogSumZero, hLogSumN, hLogSumBound] at hsum
   rw [e1, e2]
   linarith
 
@@ -96,7 +96,7 @@ theorem product_formula_sum_holds : LimitInequalityStep := by
       mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg hN (pow_pos hb n).le) h2.le
     simp only [Option.elim] at hr
     linarith
-  have hlog := Real.log_le_sub_one_of_pos hN
+  have hLogLeSub := Real.log_le_sub_one_of_pos hN
   linarith
 
 end ArithmeticCore.V.Main7.stages2

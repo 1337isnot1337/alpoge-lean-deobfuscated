@@ -31,14 +31,14 @@ theorem im_smul_le_max_im_inv (γ : SL(2, ℤ)) (z : ℍ) : (γ • z).im ≤ ma
       have h := γ.det_coe
       rw [Matrix.det_fin_two, hc, hd] at h
       simp at h
-    have hBasicBound : (1 : ℝ) ≤ (γ 1 1 : ℝ) ^ 2 := by
+    have hGammaSq : (1 : ℝ) ≤ (γ 1 1 : ℝ) ^ 2 := by
       have h1 : (1 : ℤ) ≤ γ 1 1 ^ 2 := by
         have := Int.one_le_abs hd
         nlinarith [sq_abs (γ 1 1)]
       exact_mod_cast h1
     have hN1 : 1 ≤ Complex.normSq (denom γ z) := by
       rw [hnorm, hc]
-      simpa using hBasicBound
+      simpa using hGammaSq
     exact (div_le_self hy.le hN1).trans (le_max_left _ _)
   · have hc1 : (1 : ℝ) ≤ (γ 1 0 : ℝ) ^ 2 := by
       have h1 : (1 : ℤ) ≤ γ 1 0 ^ 2 := by
@@ -63,42 +63,42 @@ theorem weightedNorm_le_of_rectangle_bound {G : Type*} [Group G] [Finite G] (π 
     weightedNorm k (F g) ζ ≤ C * max ζ.im ζ.im⁻¹ ^ k := by
   have hCNonneg : 0 ≤ C :=
     (norm_nonneg _).trans (hC g UpperHalfPlane.I (by simp) (by norm_num) (by simp))
-  have hAgreement : ∀ h h' (z w : ℍ), z.im = w.im →
+  have hNormEq : ∀ h h' (z w : ℍ), z.im = w.im →
       weightedNorm k (F h) z = weightedNorm k (F h') w → ‖F h z‖ = ‖F h' w‖ := by
-    intro h h' z w hMapAux4 he
+    intro h h' z w hImPos11 he
     unfold weightedNorm at he
-    rw [hMapAux4] at he
+    rw [hImPos11] at he
     exact mul_right_cancel₀ (Real.rpow_pos_of_pos w.im_pos k).ne' he
-  have hStepError : ∀ h (m : ℤ) (z : ℍ),
+  have hNormT : ∀ h (m : ℤ) (z : ℍ),
       ‖F h (ModularGroup.T ^ m • z)‖ = ‖F (h * π (ModularGroup.T ^ m)) z‖ := by
     intro h m z
-    refine hAgreement _ _ _ _ ?_ (hequiv h _ z)
+    refine hNormEq _ _ _ _ ?_ (hequiv h _ z)
     rw [modular_T_zpow_smul, vadd_im]
-  have hSAux : ∀ h (w : ℍ), w.im = 1 → ‖F h w‖ ≤ C := by
+  have hBoundImOne : ∀ h (w : ℍ), w.im = 1 → ‖F h w‖ ≤ C := by
     intro h w hw
     have hw' : w = ModularGroup.T ^ round w.re • (ModularGroup.T ^ (-round w.re) • w) := by
       rw [smul_smul, ← zpow_add, add_neg_cancel, zpow_zero, one_smul]
-    rw [hw', hStepError]
-    have hTailBound : (ModularGroup.T ^ (-round w.re) • w).re = w.re - round w.re := by
+    rw [hw', hNormT]
+    have hReShift : (ModularGroup.T ^ (-round w.re) • w).re = w.re - round w.re := by
       rw [modular_T_zpow_smul, vadd_re]
       push_cast
       ring
-    have hMapAux4 : (ModularGroup.T ^ (-round w.re) • w).im = w.im := by
+    have hImPos11 : (ModularGroup.T ^ (-round w.re) • w).im = w.im := by
       rw [modular_T_zpow_smul, vadd_im]
     apply hC
-    · rw [hTailBound]
+    · rw [hReShift]
       exact abs_sub_round _
-    · rw [hMapAux4, hw]
+    · rw [hImPos11, hw]
       norm_num
-    · rw [hMapAux4, hw]
-  obtain ⟨n, hn, hTPow2⟩ : ∃ n : ℕ, 0 < n ∧ π ModularGroup.T ^ n = 1 :=
+    · rw [hImPos11, hw]
+  obtain ⟨n, hn, hTPow⟩ : ∃ n : ℕ, 0 < n ∧ π ModularGroup.T ^ n = 1 :=
     ⟨_, orderOf_pos _, pow_orderOf_eq_one _⟩
   have hper : ∀ h (j : ℤ) (z : ℍ), ‖F h (ModularGroup.T ^ ((n : ℤ) * j) • z)‖ = ‖F h z‖ := by
     intro h j z
-    rw [hStepError, zpow_mul, map_zpow, map_zpow, zpow_natCast, hTPow2, one_zpow, mul_one]
+    rw [hNormT, zpow_mul, map_zpow, map_zpow, zpow_natCast, hTPow, one_zpow, mul_one]
   have hB : ∀ h, ∃ B, ∀ ζ : ℍ, 1 ≤ ζ.im → ‖F h ζ‖ ≤ B := by
     intro h
-    obtain ⟨M, A, hAddBound2⟩ := isBoundedAtImInfty_iff.mp (hbdd h)
+    obtain ⟨M, A, hBounded⟩ := isBoundedAtImInfty_iff.mp (hbdd h)
     let K : Set ℍ := {z | z.re ∈ Set.Icc 0 (n : ℝ) ∧ z.im ∈ Set.Icc 1 A}
     have hK : IsCompact K := by
       rw [isEmbedding_coe.isCompact_iff]
@@ -115,7 +115,7 @@ theorem weightedNorm_le_of_rectangle_bound {G : Type*} [Group G] [Finite G] (π 
     obtain ⟨B, hBK⟩ := hK.exists_bound_of_continuousOn (hF h).continuous.continuousOn
     refine ⟨max M B, fun ζ hζ => ?_⟩
     rcases le_total A ζ.im with hA | hA
-    · exact (hAddBound2 ζ hA).trans (le_max_left _ _)
+    · exact (hBounded ζ hA).trans (le_max_left _ _)
     · have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
       have h1 := (le_div_iff₀ hnpos).mp (Int.floor_le (ζ.re / n))
       have h2 := (div_lt_iff₀ hnpos).mp (Int.lt_floor_add_one (ζ.re / n))
@@ -128,16 +128,16 @@ theorem weightedNorm_le_of_rectangle_bound {G : Type*} [Group G] [Finite G] (π 
       rw [modular_T_zpow_smul, vadd_re, vadd_im]
       push_cast
       refine ⟨⟨?_, ?_⟩, hζ, hA⟩ <;> nlinarith
-  have hInd2 : ∀ h (ζ : ℍ), 1 ≤ ζ.im → ‖F h ζ‖ ≤ C := by
+  have hBoundAbove : ∀ h (ζ : ℍ), 1 ≤ ζ.im → ‖F h ζ‖ ≤ C := by
     intro h ζ hζ
     refine norm_le_of_horizontal_boundary (hF h) one_pos (hB h) (fun x => ?_) hζ
     have hpos : 0 < ((x : ℂ) + ((1 : ℝ) : ℂ) * ((UpperHalfPlane.I : ℍ) : ℂ)).im := by simp
     rw [ofComplex_apply_of_im_pos hpos]
-    exact hSAux h _ (by simp [UpperHalfPlane.im])
+    exact hBoundImOne h _ (by simp [UpperHalfPlane.im])
   have hfd : ∀ h (ζ' : ℍ), ζ' ∈ ModularGroup.fd → ‖F h ζ'‖ ≤ C := by
     intro h ζ' hmem
     rcases le_total 1 ζ'.im with h1 | h1
-    · exact hInd2 h ζ' h1
+    · exact hBoundAbove h ζ' h1
     · have h3 := ModularGroup.three_le_four_mul_im_sq_of_mem_fd hmem
       refine hC h ζ' hmem.2 ?_ h1
       nlinarith [ζ'.im_pos]

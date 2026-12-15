@@ -61,13 +61,13 @@ private lemma conductor_zero_left (B : ℤ) :
   exact Finset.prod_congr rfl fun p _ => by simp
 
 private lemma natAbs_dvd_radical_pow {k : ℤ} {e : ℕ} (hk : k ≠ 0)
-    (hVanish : ∀ p : ℕ, p.Prime → ¬ (p : ℤ) ^ (e + 1) ∣ k) :
+    (hPowFree : ∀ p : ℕ, p.Prime → ¬ (p : ℤ) ^ (e + 1) ∣ k) :
     k.natAbs ∣ (∏ p ∈ insert 2 (insert 3 (largePrimeRadical k).primeFactors), p) ^ e := by
   have hk' : k.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hk
   have hle : ∀ p ∈ k.natAbs.primeFactors, k.natAbs.factorization p ≤ e := by
     intro p hp
     by_contra h
-    apply hVanish p (Nat.prime_of_mem_primeFactors hp)
+    apply hPowFree p (Nat.prime_of_mem_primeFactors hp)
     have hd : p ^ (e + 1) ∣ k.natAbs := (pow_dvd_pow p (by omega)).trans (Nat.ordProj_dvd _ _)
     exact_mod_cast Int.natCast_dvd.mpr hd
   have hsub : k.natAbs.primeFactors ⊆ insert 2 (insert 3 (largePrimeRadical k).primeFactors) := by
@@ -113,8 +113,8 @@ private lemma card_le_of_fixed_largeRadical {F : Finset ℤ} {e r : ℕ}
   set D := ((∏ p ∈ Q, p) ^ e).divisors
   have hsub : F ⊆ D.image (fun d : ℕ => (d : ℤ)) ∪ D.image (fun d : ℕ => -(d : ℤ)) := by
     intro k hk
-    obtain ⟨hkReal, hVanish, hr⟩ := hF k hk
-    have hdvd := natAbs_dvd_radical_pow hkReal hVanish
+    obtain ⟨hNonzero2, hPowFree, hr⟩ := hF k hk
+    have hdvd := natAbs_dvd_radical_pow hNonzero2 hPowFree
     rw [hr] at hdvd
     have hd : k.natAbs ∈ D :=
       Nat.mem_divisors.mpr ⟨hdvd, pow_ne_zero _ (Finset.prod_ne_zero_iff.mpr fun p hp =>
@@ -135,12 +135,12 @@ private lemma divisor_count_le_rpow (hω : DistinctPrimePowerBound) (n : ℕ) {X
     ((2 * (e + 1) ^ (r.primeFactors.card + 2) : ℕ) : ℝ) ≤
       2 * ((e : ℝ) + 1) ^ 2 * (primeFactorPowerConstant (3 * n + 2) : ℝ) ^ 3 * X ^ (1 / ((n : ℝ) + 1)) := by
   have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg r
-  have hAuxBound : ((e : ℝ) + 1) ^ r.primeFactors.card ≤ ((2 : ℝ) ^ r.primeFactors.card) ^ 3 := by
+  have hPowBound : ((e : ℝ) + 1) ^ r.primeFactors.card ≤ ((2 : ℝ) ^ r.primeFactors.card) ^ 3 := by
     rw [← pow_mul, mul_comm, pow_mul]
-    have heBound2 : (e : ℝ) ≤ 7 := by exact_mod_cast he
+    have heLeSeven : (e : ℝ) ≤ 7 := by exact_mod_cast he
     exact pow_le_pow_left₀ (by positivity) (by norm_num; linarith) _
-  have hOmega := hω (3 * n + 2) r hr
-  have hExp : (1 / (((3 * n + 2 : ℕ) : ℝ) + 1)) * ((3 : ℕ) : ℝ) = 1 / ((n : ℝ) + 1) := by
+  have hOmegaBound := hω (3 * n + 2) r hr
+  have hIndexIdentity : (1 / (((3 * n + 2 : ℕ) : ℝ) + 1)) * ((3 : ℕ) : ℝ) = 1 / ((n : ℝ) + 1) := by
     push_cast
     field_simp
     ring
@@ -149,10 +149,10 @@ private lemma divisor_count_le_rpow (hω : DistinctPrimePowerBound) (n : ℕ) {X
     _ ≤ 2 * ((e : ℝ) + 1) ^ 2 * ((primeFactorPowerConstant (3 * n + 2) : ℝ) *
           (r : ℝ) ^ (1 / (((3 * n + 2 : ℕ) : ℝ) + 1))) ^ 3 := by
         gcongr
-        exact hAuxBound.trans (pow_le_pow_left₀ (by positivity) hOmega 3)
+        exact hPowBound.trans (pow_le_pow_left₀ (by positivity) hOmegaBound 3)
     _ = 2 * ((e : ℝ) + 1) ^ 2 * (primeFactorPowerConstant (3 * n + 2) : ℝ) ^ 3 *
           (r : ℝ) ^ (1 / ((n : ℝ) + 1)) := by
-        rw [mul_pow, ← Real.rpow_natCast ((r : ℝ) ^ _), ← Real.rpow_mul hr0, hExp]
+        rw [mul_pow, ← Real.rpow_natCast ((r : ℝ) ^ _), ← Real.rpow_mul hr0, hIndexIdentity]
         ring
     _ ≤ _ := by gcongr
 
@@ -162,20 +162,20 @@ private lemma card_powerfree_le_rpow (hω : DistinctPrimePowerBound) (n : ℕ) {
       ((largePrimeRadical k : ℕ) : ℝ) ^ 2 ≤ X) :
     (T.card : ℝ) ≤ 2 * ((e : ℝ) + 1) ^ 2 * (primeFactorPowerConstant (3 * n + 2) : ℝ) ^ 3 *
       X ^ ((1 : ℝ) / 2 + 1 / ((n : ℝ) + 1)) := by
-  have hXZero : 0 ≤ X := zero_le_one.trans hX
-  have hSqrtLe13 : √X ≤ X := Real.sqrt_le_iff.mpr ⟨hXZero, by nlinarith⟩
+  have hXNonneg : 0 ≤ X := zero_le_one.trans hX
+  have hSqrtLe13 : √X ≤ X := Real.sqrt_le_iff.mpr ⟨hXNonneg, by nlinarith⟩
   set t := Finset.Icc 1 ⌊√X⌋₊
   have hmaps : (T : Set ℤ).MapsTo largePrimeRadical t := by
     intro k hk
     refine Finset.mem_Icc.mpr ⟨largePrimeRadical_pos k, Nat.le_floor ?_⟩
-    exact (Real.le_sqrt (Nat.cast_nonneg _) hXZero).mpr (hT k hk).2.2
-  have hFiberSum : ∀ r ∈ t, (({k ∈ T | largePrimeRadical k = r}.card : ℕ) : ℝ) ≤
+    exact (Real.le_sqrt (Nat.cast_nonneg _) hXNonneg).mpr (hT k hk).2.2
+  have hFiberCard : ∀ r ∈ t, (({k ∈ T | largePrimeRadical k = r}.card : ℕ) : ℝ) ≤
       2 * ((e : ℝ) + 1) ^ 2 * (primeFactorPowerConstant (3 * n + 2) : ℝ) ^ 3 * X ^ (1 / ((n : ℝ) + 1)) := by
     intro r hr
     obtain ⟨hr1, hrX⟩ := Finset.mem_Icc.mp hr
     have hcard := card_le_of_fixed_largeRadical (F := {k ∈ T | largePrimeRadical k = r}) (e := e) fun k hk => by
-      obtain ⟨hkLeT, hkBound⟩ := Finset.mem_filter.mp hk
-      exact ⟨(hT k hkLeT).1, (hT k hkLeT).2.1, hkBound⟩
+      obtain ⟨hkMem, hkBound⟩ := Finset.mem_filter.mp hk
+      exact ⟨(hT k hkMem).1, (hT k hkMem).2.1, hkBound⟩
     refine (Nat.cast_le.mpr hcard).trans (divisor_count_le_rpow hω n he hr1 ?_)
     exact ((Nat.cast_le.mpr hrX).trans (Nat.floor_le (Real.sqrt_nonneg X))).trans hSqrtLe13
   have ht : (t.card : ℝ) ≤ √X := by
@@ -184,7 +184,7 @@ private lemma card_powerfree_le_rpow (hω : DistinctPrimePowerBound) (n : ℕ) {
   calc (T.card : ℝ) = ∑ r ∈ t, (({k ∈ T | largePrimeRadical k = r}.card : ℕ) : ℝ) := by
         exact_mod_cast Finset.card_eq_sum_card_fiberwise hmaps
     _ ≤ ∑ _r ∈ t, 2 * ((e : ℝ) + 1) ^ 2 * (primeFactorPowerConstant (3 * n + 2) : ℝ) ^ 3 *
-          X ^ (1 / ((n : ℝ) + 1)) := Finset.sum_le_sum hFiberSum
+          X ^ (1 / ((n : ℝ) + 1)) := Finset.sum_le_sum hFiberCard
     _ = t.card * (2 * ((e : ℝ) + 1) ^ 2 * (primeFactorPowerConstant (3 * n + 2) : ℝ) ^ 3 *
           X ^ (1 / ((n : ℝ) + 1))) := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ √X * (2 * ((e : ℝ) + 1) ^ 2 * (primeFactorPowerConstant (3 * n + 2) : ℝ) ^ 3 *
@@ -195,40 +195,40 @@ private lemma card_powerfree_le_rpow (hω : DistinctPrimePowerBound) (n : ℕ) {
 
 theorem axis_curve_count_bound : ZeroCoefficientFromPrimePowerBound := by
   intro hω n X hX S hS
-  set BoundedSubdatumReduction := S.filter (fun q => q.2 = 0)
-  set ua_mem_univ := S.filter (fun q => q.1 = 0)
-  have hsplit : S.card ≤ BoundedSubdatumReduction.card + ua_mem_univ.card := by
-    refine (Finset.card_le_card fun q hq => ?_).trans (Finset.card_union_le BoundedSubdatumReduction ua_mem_univ)
+  set zeroSecond := S.filter (fun q => q.2 = 0)
+  set zeroFirst := S.filter (fun q => q.1 = 0)
+  have hsplit : S.card ≤ zeroSecond.card + zeroFirst.card := by
+    refine (Finset.card_le_card fun q hq => ?_).trans (Finset.card_union_le zeroSecond zeroFirst)
     rcases (hS q hq).2.1 with h | h
     · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hq, h⟩)
     · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hq, h⟩)
-  have hB : (BoundedSubdatumReduction.card : ℝ) ≤ 2 * ((3 : ℕ) + 1) ^ 2 * (primeFactorPowerConstant (3 * n + 2) : ℝ) ^ 3 *
+  have hB : (zeroSecond.card : ℝ) ≤ 2 * ((3 : ℕ) + 1) ^ 2 * (primeFactorPowerConstant (3 * n + 2) : ℝ) ^ 3 *
       X ^ ((1 : ℝ) / 2 + 1 / ((n : ℝ) + 1)) := by
     rw [← Finset.card_image_of_injOn (f := Prod.fst) fun q hq q' hq' h =>
       Prod.ext h (((Finset.mem_filter.mp hq).2).trans (Finset.mem_filter.mp hq').2.symm)]
     refine card_powerfree_le_rpow hω n hX (by norm_num) fun k hk => ?_
     obtain ⟨⟨A, B⟩, hq, rfl⟩ := Finset.mem_image.mp hk
-    obtain ⟨hq2, hB0⟩ := Finset.mem_filter.mp hq
-    obtain ⟨hReductionBound, -, hD, hN⟩ := hS _ hq2
-    simp only at hB0 hReductionBound hD hN ⊢
+    obtain ⟨hqS3, hB0⟩ := Finset.mem_filter.mp hq
+    obtain ⟨hAdmissible86, -, hD, hN⟩ := hS _ hqS3
+    simp only at hB0 hAdmissible86 hD hN ⊢
     subst hB0
-    refine ⟨fun hA => hD (by simp [hA, discriminantForm]), fun p hp h => hReductionBound p hp ⟨h, dvd_zero _⟩, ?_⟩
+    refine ⟨fun hA => hD (by simp [hA, discriminantForm]), fun p hp h => hAdmissible86 p hp ⟨h, dvd_zero _⟩, ?_⟩
     rw [conductor_zero_right] at hN
     exact_mod_cast hN
-  have hA : (ua_mem_univ.card : ℝ) ≤ 2 * ((5 : ℕ) + 1) ^ 2 * (primeFactorPowerConstant (3 * n + 2) : ℝ) ^ 3 *
+  have hA : (zeroFirst.card : ℝ) ≤ 2 * ((5 : ℕ) + 1) ^ 2 * (primeFactorPowerConstant (3 * n + 2) : ℝ) ^ 3 *
       X ^ ((1 : ℝ) / 2 + 1 / ((n : ℝ) + 1)) := by
     rw [← Finset.card_image_of_injOn (f := Prod.snd) fun q hq q' hq' h =>
       Prod.ext (((Finset.mem_filter.mp hq).2).trans (Finset.mem_filter.mp hq').2.symm) h]
     refine card_powerfree_le_rpow hω n hX (by norm_num) fun k hk => ?_
     obtain ⟨⟨A, B⟩, hq, rfl⟩ := Finset.mem_image.mp hk
-    obtain ⟨hq2, hNonneg⟩ := Finset.mem_filter.mp hq
-    obtain ⟨hReductionBound, -, hD, hN⟩ := hS _ hq2
-    simp only at hNonneg hReductionBound hD hN ⊢
-    subst hNonneg
-    refine ⟨fun hB => hD (by simp [hB, discriminantForm]), fun p hp h => hReductionBound p hp ⟨dvd_zero _, h⟩, ?_⟩
+    obtain ⟨hqS3, hqFilter⟩ := Finset.mem_filter.mp hq
+    obtain ⟨hAdmissible86, -, hD, hN⟩ := hS _ hqS3
+    simp only at hqFilter hAdmissible86 hD hN ⊢
+    subst hqFilter
+    refine ⟨fun hB => hD (by simp [hB, discriminantForm]), fun p hp h => hAdmissible86 p hp ⟨dvd_zero _, h⟩, ?_⟩
     rw [conductor_zero_left] at hN
     exact_mod_cast hN
-  calc (S.card : ℝ) ≤ BoundedSubdatumReduction.card + ua_mem_univ.card := by exact_mod_cast hsplit
+  calc (S.card : ℝ) ≤ zeroSecond.card + zeroFirst.card := by exact_mod_cast hsplit
     _ ≤ _ := add_le_add hB hA
     _ = zeroCoefficientCountConstant n * X ^ ((1 : ℝ) / 2 + 1 / ((n           : ℝ) + 1)) := by
         simp only [zeroCoefficientCountConstant]

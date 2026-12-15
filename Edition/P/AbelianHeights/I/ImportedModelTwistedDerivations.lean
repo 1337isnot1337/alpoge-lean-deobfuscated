@@ -24,9 +24,9 @@ theorem imported_model_assembly : ModelPolynomialExistenceReduction := by
   have : CharP R p := charP_of_injective_algebraMap (algebraMap k R).injective p
   have : CharP M.Total p := charP_of_injective_algebraMap M.dualNumberDatum.injective p
   obtain ⟨δ, hδ⟩ := exists_base_twisted_derivation hS p M
-  have hIndexJ f := hF p M.Red2 R 𝒮.Coord _ _ (M.polynomialJacobianCoords f) M.dualNumberDatum.base δ hδ
-  choose basePoint9 hEq66 using fun f => hE p _ _ _ _ _ _ _ _ M.dualNumberDatum _ _ (hIndexJ f).1
-  choose ϖ hϖ using fun f i => hE p _ _ _ _ _ _ _ _ M.dualNumberDatum _ _ ((hIndexJ f).2.1 i)
+  have hFApp f := hF p M.Red2 R 𝒮.Coord _ _ (M.polynomialJacobianCoords f) M.dualNumberDatum.base δ hδ
+  choose basePoint9 hEq66 using fun f => hE p _ _ _ _ _ _ _ _ M.dualNumberDatum _ _ (hFApp f).1
+  choose ϖ hϖ using fun f i => hE p _ _ _ _ _ _ _ _ M.dualNumberDatum _ _ ((hFApp f).2.1 i)
   exact ⟨fun l f => M.dualFormData.polynomial l.1 l.2 (basePoint9 f) (ϖ f), δ, basePoint9, ϖ, hδ,
     fun f => ⟨hEq66 f, hϖ f⟩, fun _ _ => rfl⟩
 

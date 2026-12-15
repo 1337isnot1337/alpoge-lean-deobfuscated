@@ -64,11 +64,11 @@ theorem chart2 [Fintype σ] (A : Subalgebra k E) (e : A) (w : E) (N d : ℕ) (F 
   refine ⟨G, H', fun α hα => hd fun h0 => hα (Subtype.ext ?_), c, fun i => ?_⟩
   · rw [c, h0, mul_zero]; rfl
   · apply map_injective (A.val : A →+* E) Subtype.val_injective
-    have hWidthBound : (C w⁻¹ * C w : MvPolynomial σ E) = 1 := by rw [← C_mul, inv_mul_cancel₀ hw, C_1]
+    have hCInvMul : (C w⁻¹ * C w : MvPolynomial σ E) = 1 := by rw [← C_mul, inv_mul_cancel₀ hw, C_1]
     have e1 : (A.val : A →+* E) e = (e : E) := rfl
     simp only [map_sum, map_mul, map_pow, map_C, map_X, ← pderiv_map, hG, hHReal, pderiv_C_mul, e1]
     calc C (e : E) * C (e : E) * X i ^ N = C (e : E) * C (e : E) * C w⁻¹ * (C w * X i ^ N) := by
-          linear_combination (-(C (e : E) * C (e : E) * X i ^ N)) * hWidthBound
+          linear_combination (-(C (e : E) * C (e : E) * X i ^ N)) * hCInvMul
       _ = _ := by
           rw [h, Finset.mul_sum]
           exact Finset.sum_congr rfl fun j _ => by ring
@@ -85,12 +85,12 @@ theorem bound {p q : ℕ} (a : Fin p → ℕ) (B : Fin p → ℝ) (y : Fin (q + 
     (hg : ∀ S : ℝ, (∀ b, v b ≤ S) → g ≤ p.factorial * S ^ (2 * p)) :
     g ≤ (p.factorial * (∑ b, |B b|) ^ (2 * p)) * ∑ i, ‖y i ^ ((∑ b, a b) * p)‖ ^ 2 := by
   obtain ⟨i, hi⟩ := Finite.exists_max fun i => ‖y i‖
-  have hSizeBound8 : 1 ≤ ‖y i‖ := by simpa [hHeadOne] using hi 0
-  have importedConstantZero : 0 ≤ ∑ b, |B b| := Finset.sum_nonneg fun _ _ => abs_nonneg _
-  refine (hg ((∑ b, |B b|) * ‖y i‖ ^ ∑ b, a b) fun b => (hWitness _ hSizeBound8 hi b).trans ?_).trans ?_
+  have hOneLeNorm : 1 ≤ ‖y i‖ := by simpa [hHeadOne] using hi 0
+  have hSumAbsNonneg : 0 ≤ ∑ b, |B b| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+  refine (hg ((∑ b, |B b|) * ‖y i‖ ^ ∑ b, a b) fun b => (hWitness _ hOneLeNorm hi b).trans ?_).trans ?_
   · refine mul_le_mul ((le_abs_self _).trans (Finset.single_le_sum (f := fun b => |B b|) (fun _ _ => abs_nonneg _)
-      (Finset.mem_univ b))) (pow_le_pow_right₀ hSizeBound8 (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ b)))
-      (by positivity) importedConstantZero
+      (Finset.mem_univ b))) (pow_le_pow_right₀ hOneLeNorm (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ b)))
+      (by positivity) hSumAbsNonneg
   · rw [mul_pow, ← mul_assoc]
     refine mul_le_mul_of_nonneg_left (le_trans (le_of_eq ?_) (Finset.single_le_sum
       (f := fun i => ‖y i ^ ((∑ b, a b) * p)‖ ^ 2) (fun _ _ => by positivity) (Finset.mem_univ i))) (by positivity)

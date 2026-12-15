@@ -84,19 +84,19 @@ theorem one_le_factorial_bound_mul_norm (w : IndexSet F) {N M : ℕ} (hN : 0 < N
   cases w with
   | inl v =>
     change v.1 (N : F) ≤ archimedeanFactor2 v.1 M * v.1 x at h
-    have hAbsNLe : v.1 (N : F) = N := v.map_natCast N
-    simp only [archimedeanFactor2, infinite_place_not_nonarchimedean v, ↓reduceIte, hAbsNLe] at h
+    have hAbsN : v.1 (N : F) = N := v.map_natCast N
+    simp only [archimedeanFactor2, infinite_place_not_nonarchimedean v, ↓reduceIte, hAbsN] at h
     simp only [IndexSet.norm, IndexSet.bound, ArithmeticCore.Complete2.factorialPNat, PNat.mk_coe]
     change 1 ≤ max (v.1 (M.factorial : F) ^ v.mult) (v.1 (M.factorial : F) ^ v.mult)⁻¹ * v.1 x ^ v.mult
-    have hMove : v.1 (M.factorial : F) = M.factorial := v.map_natCast _
-    rw [hMove]
+    have hAbsFact : v.1 (M.factorial : F) = M.factorial := v.map_natCast _
+    rw [hAbsFact]
     have hM : (M : ℝ) ≤ M.factorial := by exact_mod_cast Nat.self_le_factorial M
-    have hMBound : (0 : ℝ) ≤ M := by positivity
+    have hMNonneg : (0 : ℝ) ≤ M := by positivity
     have hx0 : 0 ≤ v.1 x := v.1.nonneg x
     calc (1 : ℝ) ≤ ((M : ℝ) * v.1 x) ^ v.mult := one_le_pow₀ (hN1.trans h)
       _ = (M : ℝ) ^ v.mult * v.1 x ^ v.mult := mul_pow _ _ _
       _ ≤ (M.factorial : ℝ) ^ v.mult * v.1 x ^ v.mult :=
-          mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hMBound hM _) (pow_nonneg hx0 _)
+          mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hMNonneg hM _) (pow_nonneg hx0 _)
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_nonneg hx0 _)
   | inr v =>
     change v.1 (N : F) ≤ archimedeanFactor2 v.1 M * v.1 x at h
@@ -104,14 +104,14 @@ theorem one_le_factorial_bound_mul_norm (w : IndexSet F) {N M : ℕ} (hN : 0 < N
     simp only [IndexSet.norm, IndexSet.bound, ArithmeticCore.Complete2.factorialPNat, PNat.mk_coe]
     change 1 ≤ max (v.1 (M.factorial : F)) (v.1 (M.factorial : F))⁻¹ * v.1 x
     have hp := finitePlace_natCast_pos v M.factorial_ne_zero
-    have hDivEq2 : v.1 (M.factorial : F) ≤ v.1 (N : F) := by
+    have hFactLe : v.1 (M.factorial : F) ≤ v.1 (N : F) := by
       obtain ⟨k, hk⟩ := Nat.dvd_factorial hN hNM
       rw [hk, Nat.cast_mul, map_mul]
       exact mul_le_of_le_one_right (v.1.nonneg _) (finitePlace_natCast_le_one v k)
     have hx0 : 0 ≤ v.1 x := v.1.nonneg x
     calc (1 : ℝ) = (v.1 (M.factorial : F))⁻¹ * v.1 (M.factorial : F) := (inv_mul_cancel₀ hp.ne').symm
       _ ≤ (v.1 (M.factorial : F))⁻¹ * v.1 x :=
-          mul_le_mul_of_nonneg_left (hDivEq2.trans h) (inv_nonneg.mpr hp.le)
+          mul_le_mul_of_nonneg_left (hFactLe.trans h) (inv_nonneg.mpr hp.le)
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) hx0
 
 end ArithmeticCore.Complete2.ValuationTransferReduction

@@ -21,7 +21,7 @@ theorem transition_comp (s : BlowupSequence2 X) {i j l : ℕ} (hij : i ≤ j) (h
     s.dropUnit hjl ≫ s.dropUnit hij = s.dropUnit (hij.trans hjl) :=
   (s.expTower.map_comp (homOfLE hjl).op (homOfLE hij).op).symm
 
-theorem transition_refl (s : BlowupSequence2 X) {i : ℕ} (h : i ≤ i) : s.dropUnit h = 𝟙 (s.modelOver i) := by
+theorem transition_refl (s : BlowupSequence2 X) {i : ℕ} (h : i ≤ i) : s.dropUnit h = 𝟙 (s.obj2 i) := by
   rw [transition_eq_tower_map, show (homOfLE h).op = 𝟙 (op i) from rfl, s.expTower.map_id]
 
 theorem step_eq_transition (s : BlowupSequence2 X) (i : ℕ) :

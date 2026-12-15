@@ -433,8 +433,8 @@ variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p]
 theorem chart_tail_bounds_of_components (hN : ChartWeightNormalization p) (hU : ChartWeightUpperTailBound p) (hL : ChartWeightLowerTailBound p) :
     ChartWeightSeriesBounds p := by
   intro s l hl
-  obtain ⟨x, hx0, hx1, hxp, hNonzero, htop⟩ := hN s l hl
-  exact ⟨x, hx0, hx1, hxp, hNonzero, htop, fun i y =>
+  obtain ⟨x, hx0, hx1, hxp, hxAux, htop⟩ := hN s l hl
+  exact ⟨x, hx0, hx1, hxp, hxAux, htop, fun i y =>
       ⟨hU s l x hl hx0 hx1 hxp i y, hL s l x hl hx0 hx1 hxp i y⟩⟩
 
 end ArithmeticCore.UniformSelection.AuxVar

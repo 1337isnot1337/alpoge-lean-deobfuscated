@@ -117,9 +117,9 @@ lemma solve_dep_by_submatrix_inv [Fintype β] [DecidableEq β] (U : Matrix β ι
     (h : ∀ b, scalar6 * U b l + ∑ c, D c * U b (I c) = 0) (a : β) :
     scalar6 * ((of fun b c => U b (I c))⁻¹ * U) a l + D a = 0 := by
   set M := (of fun b c => U b (I c))⁻¹
-  have hAddBound2 : M * of (fun b c => U b (I c)) = 1 := nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hDetNe40)
+  have hInvMul : M * of (fun b c => U b (I c)) = 1 := nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hDetNe40)
   have key : ∀ c, ∑ b, M a b * U b (I c) = if a = c then 1 else 0 := fun c => by
-    simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun hAddBound2 a) c
+    simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun hInvMul a) c
   have e2 : ∑ b, ∑ c, M a b * (D c * U b (I c)) = D a := by
     rw [Finset.sum_comm]
     simp_rw [show ∀ b c, M a b * (D c * U b (I c)) = D c * (M a b * U b (I c)) from
@@ -139,26 +139,26 @@ end ImplicitSystemReduction
 open ImplicitSystemReduction in
 theorem implicit_system_reduction : ImplicitSystemReduction := by
   classical
-  intro hReductionInput2 hAnalytic4 hTypes a X L m J ι β _ _ _ x U I P ha hLimitEq hι hX hIndexJ hx hhx hI hDetNe40 hP hT hG
-  obtain ⟨hGOne, hGSq⟩ := hAnalytic4
-  have hlog : 0 < Real.log X := Real.log_pos (by exact_mod_cast (by omega : 1 < X))
-  have hJPos : 0 < J := lt_of_lt_of_le (mul_pos (by positivity) hlog) hT
+  intro hReductionInput hAnalytic hTypes a X L m J ι β _ _ _ x U I P ha hLimitEq hι hX hBound hx hhx hI hDetNe40 hP hT hG
+  obtain ⟨hAnalyticA, hAnalyticB⟩ := hAnalytic
+  have hLogXPos : 0 < Real.log X := Real.log_pos (by exact_mod_cast (by omega : 1 < X))
+  have hJPos : 0 < J := lt_of_lt_of_le (mul_pos (by positivity) hLogXPos) hT
   rcases isEmpty_or_nonempty β with hβ | hβ
   · exfalso
     have h0 : DeterminantDecayBound x (emptyRowMatrix ι) (emptyRowMatrix ι) (J / a) :=
-      hGOne ι ι Empty Empty β Empty x id (emptyRowMatrix ι) U (emptyRowMatrix ι) (emptyRowMatrix ι) 0 0 1
+      hAnalyticA ι ι Empty Empty β Empty x id (emptyRowMatrix ι) U (emptyRowMatrix ι) (emptyRowMatrix ι) 0 0 1
         (Equiv.equivOfIsEmpty Empty β) (J / a) (J / a) le_rfl (by ext i; exact i.elim)
         (by ext i; exact i.elim) (by simp) hG
-    have h1 := (hGSq ι Empty x (emptyRowMatrix ι) (J / a)).1.1 h0
+    have h1 := (hAnalyticB ι Empty x (emptyRowMatrix ι) (J / a)).1.1 h0
     have h2 : 0 < J / a := div_pos hJPos (by exact_mod_cast ha)
     linarith
   set M := (of fun b c => U b (I c))⁻¹ with hMDef
   have hM : M.det ≠ 0 := by
     rw [hMDef, det_nonsing_inv, Ring.inverse_eq_inv']
     exact inv_ne_zero hDetNe40
-  have hSubobject : One.HasHeightGap (trivialAbelianVariety x I) (identityMatrixWithZeroAugmentation (M * U)) (J / a) := by
-    refine (hGSq (β ⊕ (ι ⊕ Unit)) β (trivialAbelianVariety x I) (identityMatrixWithZeroAugmentation (M * U)) (J / a)).2 ?_
-    exact hGOne ι (β ⊕ (ι ⊕ Unit)) Empty Empty β β (trivialAbelianVariety x I) (Sum.inr ∘ Sum.inl) (emptyRowMatrix ι) U
+  have hOneProp : One.HasHeightGap (trivialAbelianVariety x I) (identityMatrixWithZeroAugmentation (M * U)) (J / a) := by
+    refine (hAnalyticB (β ⊕ (ι ⊕ Unit)) β (trivialAbelianVariety x I) (identityMatrixWithZeroAugmentation (M * U)) (J / a)).2 ?_
+    exact hAnalyticA ι (β ⊕ (ι ⊕ Unit)) Empty Empty β β (trivialAbelianVariety x I) (Sum.inr ∘ Sum.inl) (emptyRowMatrix ι) U
       (emptyRowMatrix _) (identityMatrixWithZeroAugmentation (M * U)) 0 0 M (Equiv.refl β) _ _ le_rfl (by ext i; exact i.elim)
       (by ext b l; simp [identityMatrixWithZeroAugmentation]) hM hG
   have hcard : card β + card (ι ⊕ Unit) ≤ 2 * a + 1 := by
@@ -166,9 +166,9 @@ theorem implicit_system_reduction : ImplicitSystemReduction := by
     simp only [Fintype.card_sum, Fintype.card_unit]
     omega
   refine hTypes (2 * a + 1) a (2 ^ 2 ^ L) (2 ^ 2 ^ One.towerExponent (2 * a + 1) a L) m _
-    (hReductionInput2 (2 * a + 1) a L m ha hLimitEq) β (ι ⊕ Unit) X (jacobianMatrix P) (trivialAbelianVariety x I) (identityMatrixWithZeroAugmentation (M * U)) J
+    (hReductionInput (2 * a + 1) a L m ha hLimitEq) β (ι ⊕ Unit) X (jacobianMatrix P) (trivialAbelianVariety x I) (identityMatrixWithZeroAugmentation (M * U)) J
     Fintype.card_pos (by simp) hcard hX ?_ (aeval_dependent_jacobian_det_ne_zero2 x I P fun l => (hP l).2.2.1) ?_
-    (fun b c => by simp [identityMatrixWithZeroAugmentation]) ?_ hT ?_ hSubobject
+    (fun b c => by simp [identityMatrixWithZeroAugmentation]) ?_ hT ?_ hOneProp
   · rintro (l | ⟨⟩)
     · refine ⟨small_rename_of_injective (implicit_variable_embedding_injective l) (hP l).1, ?_⟩
       simp only [jacobianMatrix, Sum.elim_inl]

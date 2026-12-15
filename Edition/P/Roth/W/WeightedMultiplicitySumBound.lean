@@ -30,12 +30,12 @@ private theorem weight_le_of_factor_weight {σ K : Type*} [Field K] {w : σ → 
   classical
   have hP0 : P ≠ 0 := left_ne_zero_of_mul h0
   have hg0 : g ≠ 0 := right_ne_zero_of_mul h0
-  obtain ⟨v, hWitness⟩ := MvPolynomial.ne_zero_iff.1 hg0
+  obtain ⟨v, hCoeffNe⟩ := MvPolynomial.ne_zero_iff.1 hg0
   have hc0 : weightedHomogeneousComponent w (Finsupp.weight w v) g ≠ 0 := by
     intro e
     have e' := WittAuxiliary.coeff_congr v e
     rw [coeff_weightedHomogeneousComponent, if_pos rfl, WittAuxiliary.coeff_zero_poly] at e'
-    exact hWitness e'
+    exact hCoeffNe e'
   obtain ⟨d, hd⟩ := MvPolynomial.ne_zero_iff.1 (mul_ne_zero hP0 hc0)
   have key : (P * weightedHomogeneousComponent w (Finsupp.weight w v) g).coeff d =
       if Finsupp.weight w d = D + Finsupp.weight w v then (P * g).coeff d else 0 := by
@@ -72,9 +72,9 @@ private theorem weight_le_of_factor_weight {σ K : Type*} [Field K] {w : σ → 
   · exact absurd rfl hd
 
 theorem weighted_multiplicity_sum_le : CoprimeFactorWeightBound := by
-  intro p _ a b w r f h δ m _ _ hfNeZero2 hf hh hrel
+  intro p _ a b w r f h δ m _ _ hArg hf hh hrel
   classical
-  have hDivEq2 : ∀ S : Finset (Fin r), ∏ s ∈ S, h s ^ m s ∣ f := by
+  have hProdDvd : ∀ S : Finset (Fin r), ∏ s ∈ S, h s ^ m s ∣ f := by
     intro S
     induction S using Finset.induction_on with
     | empty =>
@@ -84,14 +84,14 @@ theorem weighted_multiplicity_sum_le : CoprimeFactorWeightBound := by
       rw [Finset.prod_insert htS]
       refine IsRelPrime.mul_dvd ?_ (hh t).2 ih
       refine isRelPrime_prod _ _ _ (fun s hs => ?_)
-      have htSpec : t ≠ s := fun e => htS (e ▸ hs)
-      exact (hrel htSpec).pow_left.pow_right
-  obtain ⟨g, hg⟩ := hDivEq2 Finset.univ
+      have hTNeS : t ≠ s := fun e => htS (e ▸ hs)
+      exact (hrel hTNeS).pow_left.pow_right
+  obtain ⟨g, hg⟩ := hProdDvd Finset.univ
   have hP : (∏ s, h s ^ m s).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (∑ s, δ s * m s) :=
     IsWeightedHomogeneous.prod Finset.univ (fun s => h s ^ m s) (fun s => δ s * m s) (fun s _ => by
       have := ((hh s).1).pow (m s)
       rwa [smul_eq_mul, mul_comm] at this)
-  rw [hg] at hf hfNeZero2
-  exact weight_le_of_factor_weight hP hf hfNeZero2
+  rw [hg] at hf hArg
+  exact weight_le_of_factor_weight hP hf hArg
 
 end ArithmeticCore.Roth2.MonicPolynomialData

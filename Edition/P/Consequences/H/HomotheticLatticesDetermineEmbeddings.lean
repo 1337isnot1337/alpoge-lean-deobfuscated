@@ -42,10 +42,10 @@ theorem embeddings_eq_of_homothetic_lattices (f : Frame W p L) (hAdjoinJTop : In
         ring
     exact ha.trans hb.symm
   obtain ⟨g, hg⟩ := exists_smul_eq_of_scaled_lattice_eq hc hbasis
-  have hIndexJ : modularJ (f.τ a) = modularJ (f.τ b) := (j_surjective_and_orbits.2 _ _).2 ⟨g, hg⟩
+  have hJEq : modularJ (f.τ a) = modularJ (f.τ b) := (j_surjective_and_orbits.2 _ _).2 ⟨g, hg⟩
   have hj : a (jInv2 W) = b (jInv2 W) := by
     apply f.ι.injective
-    rw [jInv2, f.invariant, f.invariant, hIndexJ]
+    rw [jInv2, f.invariant, f.invariant, hJEq]
   ext x
   have hx : x ∈ IntermediateField.adjoin ℚ {jInv2 W} := hAdjoinJTop ▸ IntermediateField.mem_top
   induction hx using IntermediateField.adjoin_induction with

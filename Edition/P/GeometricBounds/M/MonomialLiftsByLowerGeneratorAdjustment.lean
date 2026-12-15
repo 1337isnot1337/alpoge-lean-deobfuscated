@@ -77,65 +77,65 @@ private theorem map_triangular_combination {g : ℕ} (C : SaturatedFiltration R 
   simp [triangularCombination, SaturatedFiltration.map, HahnSeries.coeff_sum, map_sum]
 
 theorem monomial_lift_from_series : MonomialLiftFromSeries := by
-  intro hS O _ _ g D hg hUpper hD hBadCard
-  obtain ⟨T, hT, hTPowBound⟩ := hBadCard
-  have hAuxiliary2 : (D.map (residue O)).IsStandard :=
+  intro hS O _ _ g D hg hgBound hD hExistsT
+  obtain ⟨T, hT, hTPowBound⟩ := hExistsT
+  have hResidueStd : (D.map (residue O)).IsStandard :=
     ((hS.hReduce O g D hD).2.2.2.2.2.1 (ResidueField O) (residue O)).1
-  obtain ⟨Φ₁, ⟨hΦ₁, hPhi1T⟩, -⟩ := hS.root (ResidueField O) 1 T one_pos (by simp) hT
-  have hPhi1Eq : Φ₁ T = single (-1 : ℤ) 1 := by simpa using hPhi1T
-  have hPhi1Symm : IsLeadingScaledAuto 1 Φ₁.symm := by
+  obtain ⟨Φ₁, ⟨hΦ₁, hPhiOneT⟩, -⟩ := hS.root (ResidueField O) 1 T one_pos (by simp) hT
+  have hPhiTEq : Φ₁ T = single (-1 : ℤ) 1 := by simpa using hPhiOneT
+  have hPhiSymmProp : IsLeadingScaledAuto 1 Φ₁.symm := by
     simpa using (((hS.base2 (ResidueField O)).2 1).2 Φ₁ hΦ₁).1
-  have hTEq : ∀ j : ℕ, T ^ j = Φ₁.symm (single (-(j : ℤ)) 1) := by
+  have hTPowEq : ∀ j : ℕ, T ^ j = Φ₁.symm (single (-(j : ℤ)) 1) := by
     intro j
-    rw [← single_neg_one_pow, ← hPhi1Eq, ← map_pow, AlgEquiv.symm_apply_apply]
-  have hTPowRel : ∀ j : ℕ, IsMonicPole j (T ^ j) := fun j => by
-    rw [hTEq j]
-    exact is_monic_pole_of_leading_scaled_auto_one hPhi1Symm (is_monic_pole_single_neg2 j)
-  have hPhi1Pow : ∀ j : ℕ, Φ₁ (T ^ j) = single (-(j : ℤ)) 1 := fun j => by
-    rw [hTEq j, AlgEquiv.apply_symm_apply]
-  have hPowExpansion : ∀ j, 2 * g ≤ j →
+    rw [← single_neg_one_pow, ← hPhiTEq, ← map_pow, AlgEquiv.symm_apply_apply]
+  have hTPowMonicPole : ∀ j : ℕ, IsMonicPole j (T ^ j) := fun j => by
+    rw [hTPowEq j]
+    exact is_monic_pole_of_leading_scaled_auto_one hPhiSymmProp (is_monic_pole_single_neg2 j)
+  have hPhiTPow : ∀ j : ℕ, Φ₁ (T ^ j) = single (-(j : ℤ)) 1 := fun j => by
+    rw [hTPowEq j, AlgEquiv.apply_symm_apply]
+  have hTPowExpand : ∀ j, 2 * g ≤ j →
       T ^ j = triangularCombination (D.map (residue O)) j (fun l => (T ^ j).coeff (-(l : ℤ))) := by
     intro j hj
-    have hExp := ((hS.hReduce _ g _ hAuxiliary2).1 (T ^ j)).1 (hTPowBound j hj)
-    rw [finsum_eq_sum_of_support_subset (s := Finset.range (j + 1))] at hExp
-    · conv_lhs => rw [hExp]
-      rw [Finset.sum_range_succ, (hTPowRel j).1, one_smul, add_comm]
+    have hTPowSpec := ((hS.hReduce _ g _ hResidueStd).1 (T ^ j)).1 (hTPowBound j hj)
+    rw [finsum_eq_sum_of_support_subset (s := Finset.range (j + 1))] at hTPowSpec
+    · conv_lhs => rw [hTPowSpec]
+      rw [Finset.sum_range_succ, (hTPowMonicPole j).1, one_smul, add_comm]
       rfl
     · intro l hl
       simp only [Function.mem_support, Finset.coe_range, Set.mem_Iio] at hl ⊢
       by_contra hlj
-      exact hl (by rw [(hTPowRel j).2 _ (by omega), zero_smul])
+      exact hl (by rw [(hTPowMonicPole j).2 _ (by omega), zero_smul])
   let σ := Function.surjInv (residue_surjective (R := O))
   let L : ℕ → O⸨X⸩ := fun j => triangularCombination D j (fun l => σ ((T ^ j).coeff (-(l : ℤ))))
-  have hLRed : ∀ j, 2 * g ≤ j → (L j).map (residue O) = T ^ j := by
+  have hLResidue : ∀ j, 2 * g ≤ j → (L j).map (residue O) = T ^ j := by
     intro j hj
     rw [map_triangular_combination]
     simp only [σ, Function.surjInv_eq]
-    exact (hPowExpansion j hj).symm
-  have hLSpec3 : ∀ j, 2 * g ≤ j → IsMonicPole j (L j) := fun j hj => is_monic_pole_triangular_combination hD hj _
+    exact (hTPowExpand j hj).symm
+  have hLMonicPole : ∀ j, 2 * g ≤ j → IsMonicPole j (L j) := fun j hj => is_monic_pole_triangular_combination hD hj _
   have hunit : IsUnit ((2 * g : ℕ) : O) := by
-    refine isUnit_of_dvd_unit (Nat.cast_dvd_cast (Nat.dvd_factorial (by omega) ?_)) hUpper
+    refine isUnit_of_dvd_unit (Nat.cast_dvd_cast (Nat.dvd_factorial (by omega) ?_)) hgBound
     calc 2 * g ≤ 4 * g + 2 := by omega
       _ ≤ (4 * g + 2) ^ 4 := Nat.le_self_pow (by norm_num) _
-  obtain ⟨Θ, ⟨hΘ, hThetaEq10⟩, -⟩ := hS.root O (2 * g) (L (2 * g)) (by omega) hunit (hLSpec3 _ le_rfl)
-  obtain ⟨thetaAux, hLogQ3, hThetaAux17⟩ :=
+  obtain ⟨Θ, ⟨hΘ, hThetaL⟩, -⟩ := hS.root O (2 * g) (L (2 * g)) (by omega) hunit (hLMonicPole _ le_rfl)
+  obtain ⟨thetaResidue, hThetaResProp, hThetaResEq⟩ :=
     (((hS.base2 O).2 1).2 Θ hΘ).2.2.1 (ResidueField O) (residue O)
-  rw [map_one] at hLogQ3
-  have hThetaEq8 : thetaAux = Φ₁ := by
-    have hUnitNum : IsUnit ((2 * g : ℕ) : ResidueField O) := by
+  rw [map_one] at hThetaResProp
+  have hThetaResEqPhi : thetaResidue = Φ₁ := by
+    have hTwoGUnit : IsUnit ((2 * g : ℕ) : ResidueField O) := by
       rw [← map_natCast (residue O)]
       exact hunit.map _
-    obtain ⟨Φ₀, -, huniq⟩ := hS.root (ResidueField O) (2 * g) (T ^ (2 * g)) (by omega) hUnitNum (hTPowRel _)
-    have h1 : thetaAux = Φ₀ := huniq thetaAux ⟨hLogQ3, by
-      rw [← hLRed _ le_rfl, hThetaAux17, hThetaEq10, map_single_one2]⟩
-    have h2 : Φ₁ = Φ₀ := huniq Φ₁ ⟨hΦ₁, by rw [hPhi1Pow]⟩
+    obtain ⟨Φ₀, -, huniq⟩ := hS.root (ResidueField O) (2 * g) (T ^ (2 * g)) (by omega) hTwoGUnit (hTPowMonicPole _)
+    have h1 : thetaResidue = Φ₀ := huniq thetaResidue ⟨hThetaResProp, by
+      rw [← hLResidue _ le_rfl, hThetaResEq, hThetaL, map_single_one2]⟩
+    have h2 : Φ₁ = Φ₀ := huniq Φ₁ ⟨hΦ₁, by rw [hPhiTPow]⟩
     rw [h1, h2]
-  have hReductionBound : ∀ j, 2 * g ≤ j → (Θ (L j)).map (residue O) = single (-(j : ℤ)) 1 := by
+  have hThetaLResidue : ∀ j, 2 * g ≤ j → (Θ (L j)).map (residue O) = single (-(j : ℤ)) 1 := by
     intro j hj
-    rw [← hThetaAux17, hLRed j hj, hThetaEq8, hPhi1Pow]
-  refine ⟨Θ, fun j => Θ (L j), hΘ, ⟨hThetaEq10, fun j hj => ⟨Subalgebra.mem_map.2 ⟨L j, triangular_combination_mem_ring D _ _, rfl⟩,
-    is_monic_pole_of_leading_scaled_auto_one hΘ (hLSpec3 j hj.1)⟩⟩, fun j hj n => ?_⟩
-  have hn := congrArg (fun y : (ResidueField O)⸨X⸩ => y.coeff n) (hReductionBound j hj.1)
+    rw [← hThetaResEq, hLResidue j hj, hThetaResEqPhi, hPhiTPow]
+  refine ⟨Θ, fun j => Θ (L j), hΘ, ⟨hThetaL, fun j hj => ⟨Subalgebra.mem_map.2 ⟨L j, triangular_combination_mem_ring D _ _, rfl⟩,
+    is_monic_pole_of_leading_scaled_auto_one hΘ (hLMonicPole j hj.1)⟩⟩, fun j hj n => ?_⟩
+  have hn := congrArg (fun y : (ResidueField O)⸨X⸩ => y.coeff n) (hThetaLResidue j hj.1)
   simp only [HahnSeries.map_coeff] at hn
   show (Θ (L j) - single (-(j : ℤ)) 1).coeff n ∈ maximalIdeal O
   rw [← residue_eq_zero_iff, HahnSeries.coeff_sub, map_sub, hn, ← map_single_one2 (residue O), HahnSeries.map_coeff,

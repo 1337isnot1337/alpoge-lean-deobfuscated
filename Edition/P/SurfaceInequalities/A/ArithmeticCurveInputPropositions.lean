@@ -19,16 +19,16 @@ structure CurveFoundationInputs : Prop where
   sections : SmoothCurveData.RegularFunctionsAndAffineCenters
   baseData13 : CurveValuationProperties
   basicInput : CurveMassEqEmbeddingMass
-  stepEstimate : MassChangeOfParameter
+  base24 : MassChangeOfParameter
   powers : PluriformBasis
-  initialInput3 : LocalPluriformParameterExistence
+  exists_separating_point2 : LocalPluriformParameterExistence
   separable2 : SeparatingDifferentialBasis
   standard : IntegralClosureChartProperties
-  valuationCriterion2 : DedekindOverringProperties
+  span_mem : DedekindOverringProperties
   familyData : FunctionFieldBaseChangeProperties
   rank : WeightedCopyFamily.IndependentDerivationsAtDualisingZero
   cramer : WeightedCopyFamily.BoundedLinearSystemSolution
-  weightedCopies2 : WeightedCopyFamily.JacobianIdealSelfGenerated
+  cover6 : WeightedCopyFamily.JacobianIdealSelfGenerated
   slot_optional_label_card_le : FieldProperties
   mainInputs_holds : MainInputs
   branch : SmoothCurveData.GoodReductionData

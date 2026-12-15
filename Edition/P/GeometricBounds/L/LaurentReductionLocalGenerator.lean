@@ -62,23 +62,23 @@ theorem exists_local_generator_of_kernel (c : CellDecomposition) {k L : Type} [F
     {C : SaturatedFiltration k g} (hC : C.IsStandard) (ρ : k →+* L) (χ : (C.map ρ).ring →ₐ[L] L)
     (h : ∀ u ∈ C.ring, ∀ v : (C.map ρ).ring, v.1 = seriesMapHom2 ρ u → χ v = 0 → u = 0) :
     ∃ y ∈ RingHom.ker χ, RingHom.ker χ ≤ Ideal.span {y} ⊔ RingHom.ker χ ^ 2 := by
-  obtain ⟨a, haAux, ha⟩ : ∃ a, 2 * g ≤ a ∧ ((a + 1 : ℕ) : k) ≠ 0 := by
+  obtain ⟨a, hTwoGLe, ha⟩ : ∃ a, 2 * g ≤ a ∧ ((a + 1 : ℕ) : k) ≠ 0 := by
     by_cases e : ((2 * g + 1 : ℕ) : k) = 0
     · exact ⟨2 * g + 1, by omega, by rw [Nat.cast_succ, e]; simp⟩
     · exact ⟨_, le_rfl, e⟩
-  obtain ⟨-, hm, -, -, -, hρ, -⟩ := c.polynomial_action.hReduce k g C hC
-  obtain ⟨hWitness, -, -, hρ, -⟩ := hρ L ρ
-  have hm' := (c.polynomial_action.hReduce L g _ hWitness).2.1
+  obtain ⟨-, hm, -, -, -, hρ, -⟩ := c.order_zero_constant_coeff.hReduce k g C hC
+  obtain ⟨hRhoFirst, -, -, hρ, -⟩ := hρ L ρ
+  have hm' := (c.order_zero_constant_coeff.hReduce L g _ hRhoFirst).2.1
   have mem : ∀ j, C.f j ∈ C.ring := fun j => Algebra.subset_adjoin ⟨j, rfl⟩
   have co : (a + 1).Coprime (a + 1 + 1) := by simp
-  obtain ⟨-, -, hd, hF⟩ := c.polynomial_action.relation k _ _ _ _ a.succ_pos (a + 1).succ_pos co (hm _ (by omega)) (hm _ (by omega))
+  obtain ⟨-, -, hd, hF⟩ := c.order_zero_constant_coeff.relation k _ _ _ _ a.succ_pos (a + 1).succ_pos co (hm _ (by omega)) (hm _ (by omega))
   obtain ⟨F, hF⟩ := hF g C inferInstance hC (mem _) (mem _)
   obtain ⟨y, hy⟩ : ∃ y : (C.map ρ).ring, y.1 = seriesMapHom2 ρ (C.f (a + 1)) := ⟨⟨_, hρ _ (mem _)⟩, rfl⟩
   obtain ⟨z, hz⟩ : ∃ z : (C.map ρ).ring, z.1 = seriesMapHom2 ρ (C.f (a + 1 + 1)) := ⟨⟨_, hρ _ (mem _)⟩, rfl⟩
   have hF' : IsMonicPairRelation (a + 1) (a + 1 + 1) y.1 z.1 (F.map ρ) :=
     ⟨by rw [hy, hz, ← laurent_map_aeval, hF.1, map_zero], fun m hm =>
       hF.2 m (MvPolynomial.support_map_subset ρ _ (by simpa using hm))⟩
-  refine ⟨y - algebraMap L _ (χ y), by simp, (((c.reduction_step4 L g _ _ _ y z _ hWitness a.succ_pos (a + 1).succ_pos co
+  refine ⟨y - algebraMap L _ (χ y), by simp, (((c.reduction_step4 L g _ _ _ y z _ hRhoFirst a.succ_pos (a + 1).succ_pos co
     (hy ▸ hm' (a + 1) (by omega)) (hz ▸ hm' (a + 1 + 1) (by omega)) hF').2 χ).1
       fun e => not_dvd_pderiv_of_monic_pair_relation ha hF (hd _ _ hF ?_)).2⟩
   refine h _ ?_ (MvPolynomial.aeval ![y, z] (MvPolynomial.pderiv 1 (F.map ρ))) ?_ ?_

@@ -91,14 +91,14 @@ theorem charPoly_monic (u : K) : (η.charPoly u).Monic := by
 theorem IsIntegralOverParameter.aevalAeval_charPoly_eq_zero {u : K} (hu : η.IsIntegralOverParameter u) : aevalAeval η.T u (η.charPoly u) = 0 := by
   have key : aevalAeval η.T u = ((aeval u).restrictScalars F).comp (mapAlgHom (aeval (R := F) η.T)) :=
     algHom_ext' (by ext; simp) (by simp)
-  have hMapEq12 : (η.charPoly u).map (aeval (R := F) η.T).toRingHom =
+  have hMapEq : (η.charPoly u).map (aeval (R := F) η.T).toRingHom =
       ((η.charPoly u).map (aeval (R := F) (AdjoinSimple.gen F η.T)).toRingHom).map (algebraMap F⟮η.T⟯ K) := by
     rw [Polynomial.map_map]
     congr 1
     exact Polynomial.ringHom_ext (fun a ↦ by simp) (by simp)
   rw [key]
   change aeval u ((η.charPoly u).map (aeval (R := F) η.T).toRingHom) = 0
-  rw [hMapEq12, aeval_map_algebraMap,
+  rw [hMapEq, aeval_map_algebraMap,
     hu.map_charPoly_eq_lmul_charpoly, Algebra.aeval_self_charpoly_lmul]
 
 theorem HasPoleBound2.natDegree_charPoly_coeff_le {D : ℕ} {u : K} (hu : η.HasPoleBound2 D u) (j : ℕ) :

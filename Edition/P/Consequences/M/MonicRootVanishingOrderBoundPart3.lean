@@ -18,8 +18,7 @@ private lemma order_zero5 {L : Type} [Field L] [NumberField L] (w : HeightOneSpe
   simp [projectiveVanishingOrder]
 
 private lemma order_mul10 {L : Type} [Field L] [NumberField L] (w : HeightOneSpectrum (𝓞 L))
-    {a b : L} (ha : a ≠ 0) (hb : b ≠ 0) : projectiveVanishingOrder w (a * b) = projectiveVanishingOrder w a +
-        projectiveVanishingOrder w b := by
+    {a b : L} (ha : a ≠ 0) (hb : b ≠ 0) : projectiveVanishingOrder w (a * b) = projectiveVanishingOrder w a + projectiveVanishingOrder w b := by
   have ha' : w.valuation L a ≠ 0 := (Valuation.ne_zero_iff _).2 ha
   have hb' : w.valuation L b ≠ 0 := (Valuation.ne_zero_iff _).2 hb
   simp only [projectiveVanishingOrder, map_mul, WithZero.log_mul ha' hb']
@@ -50,8 +49,8 @@ theorem monic_root_vanishing_order_ge {L : Type} [Field L] [NumberField L] (w : 
     rw [order_zero5] at hlt
     push_cast at hlt
     linarith
-  have hxNonzeroAux : x ^ P.natDegree ≠ 0 := pow_ne_zero _ hx0
-  have hNz2 : w.valuation L (x ^ P.natDegree) ≠ 0 := (Valuation.ne_zero_iff _).2 hxNonzeroAux
+  have hXPowNe : x ^ P.natDegree ≠ 0 := pow_ne_zero _ hx0
+  have hValNe : w.valuation L (x ^ P.natDegree) ≠ 0 := (Valuation.ne_zero_iff _).2 hXPowNe
   have hsum : P.eval x = ∑ i ∈ Finset.range P.natDegree, P.coeff i * x ^ i + x ^ P.natDegree := by
     rw [Polynomial.eval_eq_sum_range, Finset.sum_range_succ, hP.coeff_natDegree, one_mul]
   have hxd : x ^ P.natDegree = -∑ i ∈ Finset.range P.natDegree, P.coeff i * x ^ i := by
@@ -59,13 +58,13 @@ theorem monic_root_vanishing_order_ge {L : Type} [Field L] [NumberField L] (w : 
     linear_combination hx
   have key : w.valuation L (∑ i ∈ Finset.range P.natDegree, P.coeff i * x ^ i) <
       w.valuation L (x ^ P.natDegree) := by
-    apply Valuation.map_sum_lt _ hNz2
+    apply Valuation.map_sum_lt _ hValNe
     intro i hi
     rw [Finset.mem_range] at hi
     by_cases h0 : P.coeff i = 0
     · rw [h0, zero_mul, map_zero]
-      exact zero_lt_iff.2 hNz2
-    · apply valuation_lt_of_vanishing_order_gt w (mul_ne_zero h0 (pow_ne_zero _ hx0)) hxNonzeroAux
+      exact zero_lt_iff.2 hValNe
+    · apply valuation_lt_of_vanishing_order_gt w (mul_ne_zero h0 (pow_ne_zero _ hx0)) hXPowNe
       rw [order_mul10 w h0 (pow_ne_zero _ hx0), order_pow4, order_pow4]
       have h1 := hc i hi
       rw [Nat.cast_sub hi.le] at h1

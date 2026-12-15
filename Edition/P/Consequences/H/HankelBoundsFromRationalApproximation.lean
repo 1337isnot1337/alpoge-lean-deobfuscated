@@ -102,10 +102,10 @@ private theorem det_identity_of_truncated_approx (D : ℕ) (f : PowerSeries R) (
     split_ifs with h
     · exact congrArg (fun n => PowerSeries.coeff n f) (by omega)
     · omega
-  have hDetNeZero4 : M.det = B.det := by
+  have hDetEq : M.det = B.det := by
     rw [hM, Matrix.det_mul, Matrix.det_submatrix_equiv_self, det_shifted_coeff_matrix_eq_one _ (by simpa using hQ), hN,
       Matrix.det_fromBlocks_zero₁₂, Matrix.det_one, one_mul, mul_one]
-  rw [hH, Matrix.det_permute, hDetNeZero4]
+  rw [hH, Matrix.det_permute, hDetEq]
   rcases Int.units_eq_one_or (Equiv.Perm.sign (Fin.revPerm : Equiv.Perm (Fin D))) with h | h
   · left
     simp [h]
@@ -123,15 +123,14 @@ private theorem coeff_X_pow_mul_mem {M : Type} {L : ℕ} (S : LeveledWeightedFil
   · exact hp (c - i) (by omega)
   · exact S.zero_mem _ _ _
 
-private theorem shifted_coeff_det_mem (hSumSpec3 : SumIntDetClosure) {M : Type} {L : ℕ} (S :
-    LeveledWeightedFiltration R M L) (D l : ℕ) (ρ : ℝ)
+private theorem shifted_coeff_det_mem (hLattice17 : SumIntDetClosure) {M : Type} {L : ℕ} (S : LeveledWeightedFiltration R M L) (D l : ℕ) (ρ : ℝ)
     (P Q : R[X]) (hP : ∀ m < 2 * D, P.coeff m ∈ S.V 0 ρ l)
     (hQ : ∀ m < 2 * D, Q.coeff m ∈ S.V 0 ρ l) :
     (Matrix.of fun r c : Fin D ⊕ Fin D =>
       (Sum.elim (fun i : Fin D => X ^ (i : ℕ) * Q) (fun i : Fin D => X ^ (i : ℕ) * P) r).coeff
         (Sum.elim (fun j : Fin D => (j : ℕ)) (fun j : Fin D => D + (j : ℕ)) c)).det ∈
       S.V 0 (2 * D * ρ) (2 * D * (l + 2 * D)) := by
-  have hmem := (hSumSpec3 R M L S).2.2 (Fin D ⊕ Fin D) (Matrix.of fun r c : Fin D ⊕ Fin D =>
+  have hmem := (hLattice17 R M L S).2.2 (Fin D ⊕ Fin D) (Matrix.of fun r c : Fin D ⊕ Fin D =>
       (Sum.elim (fun i : Fin D => X ^ (i : ℕ) * Q) (fun i : Fin D => X ^ (i : ℕ) * P) r).coeff
         (Sum.elim (fun j : Fin D => (j : ℕ)) (fun j : Fin D => D + (j : ℕ)) c))
     0 0 (fun _ => ρ) 0 l (by
@@ -159,8 +158,8 @@ end HankelBoundOfClosure
 
 open HankelBoundOfClosure in
 theorem hankel_bound_of_rational_approx : HankelBoundOfClosure := by
-  intro hSumSpec3 R M _ _ L S D l ρ f P Q hQNonneg hdvd hPQ
-  have hSelection : ∀ n < 2 * D, PowerSeries.coeff n
+  intro hLattice17 R M _ _ L S D l ρ f P Q hQ2 hdvd hPQ
+  have hTruncMulCoeffEq : ∀ n < 2 * D, PowerSeries.coeff n
       ((PowerSeries.trunc (2 * D + 1) Q : PowerSeries R) * f) =
         (PowerSeries.trunc (2 * D) P).coeff n := by
     intro n hn
@@ -173,13 +172,13 @@ theorem hankel_bound_of_rational_approx : HankelBoundOfClosure := by
     have hlt : x.1 < 2 * D + 1 := by omega
     rw [Polynomial.coeff_coe, PowerSeries.coeff_trunc]
     simp [hlt]
-  have hQLower : (PowerSeries.trunc (2 * D + 1) Q).coeff 0 = 1 := by
-    simp [PowerSeries.coeff_trunc, hQNonneg]
-  have hmem := shifted_coeff_det_mem hSumSpec3 S D l ρ (PowerSeries.trunc (2 * D) P) (PowerSeries.trunc (2 * D + 1) Q)
+  have hTruncCoeffZero : (PowerSeries.trunc (2 * D + 1) Q).coeff 0 = 1 := by
+    simp [PowerSeries.coeff_trunc, hQ2]
+  have hmem := shifted_coeff_det_mem hLattice17 S D l ρ (PowerSeries.trunc (2 * D) P) (PowerSeries.trunc (2 * D + 1) Q)
     (fun m hm => by simpa [PowerSeries.coeff_trunc, hm] using (hPQ m hm).1)
     (fun m hm => by
       simpa [PowerSeries.coeff_trunc, show m < 2 * D + 1 by omega] using (hPQ m hm).2)
-  have key := det_identity_of_truncated_approx D f _ _ hQLower hSelection
+  have key := det_identity_of_truncated_approx D f _ _ hTruncCoeffZero hTruncMulCoeffEq
   dsimp only at key
   rcases key with h | h
   · rw [shiftedHankelDet, h]

@@ -13,7 +13,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 open StatementData (ht)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open ArithmeticCore.V.QuotientAndDeterminantSizeBounds (specialize IsLiftData WeightedCopyFamily hasSmallHomogeneousRelation)
-open ArithmeticCore.V.AuxiliaryTower (FrameExponentData StageSizeCondition)
+open ArithmeticCore.V.Finite2 (FrameExponentData StageSizeCondition)
 open ArithmeticCore.V.Vojta (Bounded2 ImportedModelSize QuotientHeightBound)
 open Fintype (card)
 

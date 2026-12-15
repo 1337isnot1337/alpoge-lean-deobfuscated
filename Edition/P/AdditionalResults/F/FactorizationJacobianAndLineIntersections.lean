@@ -35,7 +35,7 @@ theorem isRelPrime_map_of_integral {R S : Type} [CommRing R] [IsDomain R] [Uniqu
   letI := φ.toAlgebra
   haveI : Algebra.IsIntegral R S := ⟨hint⟩
   haveI : FaithfulSMul R S := (faithfulSMul_iff_algebraMap_injective R S).2 hi
-  obtain ⟨p, hp, hpAux2, hQp⟩ := exists_prime_factor_dvd_map φ hQ h0 hA
+  obtain ⟨p, hp, hPrime, hQp⟩ := exists_prime_factor_dvd_map φ hQ h0 hA
   haveI : (Ideal.span {Q}).IsPrime := (Ideal.span_singleton_prime hQ.ne_zero).2 hQ
   haveI : (Ideal.span {p}).IsPrime := (Ideal.span_singleton_prime hp.ne_zero).2 hp
   obtain ⟨P, hP, hPp, hlo⟩ := Ideal.exists_ideal_le_liesOver_of_le (p := Ideal.span {p})
@@ -45,7 +45,7 @@ theorem isRelPrime_map_of_integral {R S : Type} [CommRing R] [IsDomain R] [Uniqu
   obtain ⟨Q', hQPrimeMem5, hQ'⟩ := hPp.exists_mem_prime_of_ne_bot fun e =>
     (map_ne_zero_iff φ hi).2 hp.ne_zero (by simpa [e] using (hmem p).1 dvd_rfl)
   have hAssociated := hQ.associated_of_dvd hQ' (Ideal.mem_span_singleton.1 (hP hQPrimeMem5))
-  exact hp.not_unit (h hpAux2 ((hmem B).2 (P.mem_of_dvd (hAssociated.symm.dvd.trans hB) hQPrimeMem5)))
+  exact hp.not_unit (h hPrime ((hmem B).2 (P.mem_of_dvd (hAssociated.symm.dvd.trans hB) hQPrimeMem5)))
 
 theorem derivation_aeval_eq_sum_pderiv2 {σ Φ : Type} [Fintype σ] [CommRing Φ] [Algebra k Φ] (D : Derivation k Φ Φ) (y : σ → Φ)
     (A : MvPolynomial σ k) : D (aeval y A) = ∑ j, aeval y (pderiv j A) * D (y j) := by
@@ -94,9 +94,9 @@ theorem HomogeneousSelfMap.eq_of_map_proportional_jacobian_unit (g : Homogeneous
   choose m hm hm' using fun i => exists_aeval_sub_eq_sum_mul_sub r a a' h (g.F i)
   set M : Matrix (Fin (N + 1)) (Fin (N + 1)) R := Matrix.of m with hM
   set J : Matrix (Fin (N + 1)) (Fin (N + 1)) R := Matrix.of fun i j => aeval a (pderiv j (g.F i)) with hJAux2
-  have hLeJ : r.mapMatrix M = r.mapMatrix J := Matrix.ext fun i j => hm' i j
-  have hDetAux4 : J.det = aeval a g.base_scale_input := by rw [HomogeneousSelfMap.base_scale_input, AlgHom.map_det]; rfl
-  have hMBound : r M.det = r (aeval a g.base_scale_input) := by rw [AlgHom.map_det, hLeJ, ← AlgHom.map_det, hDetAux4]
+  have hMapMatrixEq : r.mapMatrix M = r.mapMatrix J := Matrix.ext fun i j => hm' i j
+  have hDetEq : J.det = aeval a g.base_scale_input := by rw [HomogeneousSelfMap.base_scale_input, AlgHom.map_det]; rfl
+  have hMapDetEq : r M.det = r (aeval a g.base_scale_input) := by rw [AlgHom.map_det, hMapMatrixEq, ← AlgHom.map_det, hDetEq]
   have h1 : M *ᵥ (p • (a' - a)) = (q - p) • g.map_mem2 a := funext fun i => by
     have e : (M *ᵥ (a' - a)) i = g.map_mem2 a' i - g.map_mem2 a i := (hm i).symm
     rw [mulVec_smul, Pi.smul_apply, e, Pi.smul_apply, smul_eq_mul, smul_eq_mul, mul_sub, hpq, sub_mul]
@@ -106,26 +106,26 @@ theorem HomogeneousSelfMap.eq_of_map_proportional_jacobian_unit (g : Homogeneous
   have h4 : (M.adjugate *ᵥ g.map_mem2 a) b ≠ 0 := fun e => hIndexJ <| by
     have e1 : (M.adjugate *ᵥ (J *ᵥ a)) b = 0 := by rw [h3, mulVec_smul, Pi.smul_apply, e, smul_zero]
     have e2 : (J.adjugate *ᵥ (J *ᵥ a)) b = aeval a g.base_scale_input := by
-      rw [mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec, Pi.smul_apply, hb, hDetAux4, smul_eq_mul, mul_one]
-    have e3 : ∀ i j, r (J.adjugate i j) = r (M.adjugate i j) := fun i j => by
-      have := (r.map_adjugate J).trans ((congrArg adjugate hLeJ.symm).trans (r.map_adjugate M).symm)
+      rw [mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec, Pi.smul_apply, hb, hDetEq, smul_eq_mul, mul_one]
+    have hAdjugateEq : ∀ i j, r (J.adjugate i j) = r (M.adjugate i j) := fun i j => by
+      have := (r.map_adjugate J).trans ((congrArg adjugate hMapMatrixEq.symm).trans (r.map_adjugate M).symm)
       exact congrFun (congrFun this i) j
     rw [← e2, ← map_zero r, ← e1]
     generalize J *ᵥ a = w
-    simp only [mulVec, dotProduct, map_sum, map_mul, e3]
+    simp only [mulVec, dotProduct, map_sum, map_mul, hAdjugateEq]
   have h5 : q - p = 0 := by
     have := congrFun h2 b
     simp only [Pi.smul_apply, Pi.sub_apply, hb, hb', sub_self, smul_eq_mul, mul_zero] at this
     exact (mul_eq_zero.1 this.symm).resolve_right h4
   rw [h5, zero_smul, smul_eq_zero, smul_eq_zero, sub_eq_zero] at h2
-  exact (h2.resolve_left fun e => hIndexJ (by rw [← hMBound, e, map_zero])).resolve_left hp
+  exact (h2.resolve_left fun e => hIndexJ (by rw [← hMapDetEq, e, map_zero])).resolve_left hp
 
 theorem binary_form_roots_finite {n : ℕ} (a : Fin (n + 1) → k) (ha : a ≠ 0) : ∃ D : Finset (k × k), D.card ≤ n ∧
     ∀ τ : k × k, τ ≠ 0 → ∑ i, a i * (τ.2 ^ (i : ℕ) * τ.1 ^ (n - i)) = 0 → ∃ δ ∈ D, ∃ c : k, τ = c • δ := by
   classical
   set π : Polynomial k := ∑ i : Fin (n + 1), Polynomial.monomial i (a i) with hπ
-  have hSelection : ∀ i : Fin (n + 1), π.coeff i = a i := fun i => by simp [hπ, Polynomial.coeff_monomial, Fin.val_inj]
-  have h0 : π ≠ 0 := fun e => ha (funext fun i => by simpa [e] using (hSelection i).symm)
+  have hCoeffEq : ∀ i : Fin (n + 1), π.coeff i = a i := fun i => by simp [hπ, Polynomial.coeff_monomial, Fin.val_inj]
+  have h0 : π ≠ 0 := fun e => ha (funext fun i => by simpa [e] using (hCoeffEq i).symm)
   have hDegreeLe16 : π.natDegree ≤ n := Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ =>
     (Polynomial.natDegree_monomial_le _).trans (Nat.lt_succ_iff.1 i.2)
   have hcard : (π.roots.toFinset.image fun t => ((1, t) : k × k)).card ≤ π.natDegree :=
@@ -142,7 +142,7 @@ theorem binary_form_roots_finite {n : ℕ} (a : Fin (n + 1) → k) (ha : a ≠ 0
     field_simp
   by_cases hn : a (Fin.last n) = 0
   · have : π.natDegree ≠ n := fun e => Polynomial.leadingCoeff_ne_zero.2 h0 (by
-      rw [Polynomial.leadingCoeff, e, ← hn]; exact hSelection (Fin.last n))
+      rw [Polynomial.leadingCoeff, e, ← hn]; exact hCoeffEq (Fin.last n))
     refine ⟨insert (0, 1) _, (Finset.card_insert_le _ _).trans ((Nat.succ_le_succ hcard).trans (by omega)),
       fun τ _ h => ?_⟩
     by_cases h1 : τ.1 = 0
@@ -163,11 +163,11 @@ theorem line_meets_curve_finitely {U : ArithmeticCompatibleForms k 2} (hU : Coor
       ∀ s t : k, eval (s • p + t • δ) U = 0 → ∃ z ∈ Z, ∃ c : k, s • p + t • δ = c • z := by
   classical
   set π : Polynomial k := aeval (fun i => Polynomial.C (p i) + Polynomial.X * Polynomial.C (δ i)) U with hπ
-  have hRealization : ∀ t : k, π.eval t = eval (p + t • δ) U := fun t => by
+  have hEvalEq : ∀ t : k, π.eval t = eval (p + t • δ) U := fun t => by
     rw [← Polynomial.coe_aeval_eq_eval, hπ, comp_aeval_apply, aeval_eq_eval]
     exact congrArg (fun y => eval y U) (funext fun i => by
       simp only [map_add, map_mul, Polynomial.aeval_C, Polynomial.aeval_X, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; rfl)
-  have h0 : π ≠ 0 := fun e => hp (by simpa [e] using (hRealization 0).symm)
+  have h0 : π ≠ 0 := fun e => hp (by simpa [e] using (hEvalEq 0).symm)
   have hDegreeLe16 : π.natDegree ≤ U.totalDegree * 1 := aeval_natDegree_le U le_rfl _ fun i => by compute_degree
   refine ⟨insert δ (π.roots.toFinset.image fun t => p + t • δ), (Finset.card_insert_le _ _).trans (Nat.succ_le_succ
     (Finset.card_image_le.trans ((Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' π).trans (by omega))))),
@@ -176,7 +176,7 @@ theorem line_meets_curve_finitely {U : ArithmeticCompatibleForms k 2} (hU : Coor
   · exact ⟨δ, Finset.mem_insert_self _ _, t, by simp [hs]⟩
   have e : s • p + t • δ = s • (p + (t / s) • δ) := by rw [smul_add, smul_smul, mul_div_cancel₀ _ hs]
   refine ⟨_, Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ ?_), s, e⟩
-  rw [Multiset.mem_toFinset, Polynomial.mem_roots h0, Polynomial.IsRoot, hRealization]
+  rw [Multiset.mem_toFinset, Polynomial.mem_roots h0, Polynomial.IsRoot, hEvalEq]
   rw [e, ← aeval_eq_eval, aeval_smul_of_is_homogeneous hU.2, aeval_eq_eval] at h
   exact (mul_eq_zero.1 h).resolve_left (pow_ne_zero _ hs)
 

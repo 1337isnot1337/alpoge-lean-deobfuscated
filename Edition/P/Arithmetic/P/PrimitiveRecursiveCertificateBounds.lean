@@ -37,11 +37,11 @@ theorem primrec_elimination_weight_bound (q : ℕ) :
   simp only [sq, id]
 
 theorem primrec_parameter_elimination_bound (q : ℕ) : Primrec (certificateSizeBound q) := by
-  have hSupport : Primrec fun l => 2 * certificateDepth q l :=
+  have hPrimrecDouble : Primrec fun l => 2 * certificateDepth q l :=
     Primrec.nat_mul.comp (.const 2) (primrec_certificate_depth q)
-  have hStep17 : Primrec₂ fun (_ : ℕ) (N : ℕ) => (N + 1) * N :=
+  have hPrimrecMul : Primrec₂ fun (_ : ℕ) (N : ℕ) => (N + 1) * N :=
     Primrec.nat_mul.comp₂ (Primrec.nat_add.comp₂ Primrec₂.right (Primrec₂.const 1)) Primrec₂.right
-  exact (Primrec.nat_iterate hSupport (primrec_elimination_weight_bound q) hStep17).of_eq fun l => rfl
+  exact (Primrec.nat_iterate hPrimrecDouble (primrec_elimination_weight_bound q) hPrimrecMul).of_eq fun l => rfl
 
 end ComputableAuxiliaryBounds
 

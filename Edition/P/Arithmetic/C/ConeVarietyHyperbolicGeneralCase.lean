@@ -20,8 +20,8 @@ theorem importedChain_mono {N : ℕ} {S S' : Set (ComplexVec N)} (h : S ⊆ S') 
     (hc : ImportedChain S L p q) : ImportedChain S' L p q := by
   induction hc with
   | refl p c hc0 => exact .refl p c hc0
-  | step L p X a c hX hSContains ha hc0 _ ih =>
-    exact .step L p X a c hX (fun z hz => h (hSContains z hz)) ha hc0 ih
+  | step L p X a c hX hSubsetMem ha hc0 _ ih =>
+    exact .step L p X a c hX (fun z hz => h (hSubsetMem z hz)) ha hc0 ih
 
 theorem hyperbolic_mono {N : ℕ} {S S' Δ Δ' : Set (ComplexVec N)} (hS : S' ⊆ S) (hΔ : Δ ⊆ Δ')
     (h : importedHyperbolicModulo S Δ) : importedHyperbolicModulo S' Δ' := by
@@ -41,11 +41,11 @@ theorem cone_of_homogeneous {q : MvPolynomial (Fin (M + 1)) k} {d : ℕ} (hq : q
   conv_lhs => rw [q.as_sum]
   conv_rhs => rw [q.as_sum]
   rw [map_sum, map_sum, map_sum, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun v hWitness => ?_
-  have hdeg : ∑ i ∈ v.support, v i = d := by
-    simpa [Finsupp.weight_apply, Finsupp.sum] using hq (mem_support_iff.mp hWitness)
+  refine Finset.sum_congr rfl fun v hv2 => ?_
+  have hWeight : ∑ i ∈ v.support, v i = d := by
+    simpa [Finsupp.weight_apply, Finsupp.sum] using hq (mem_support_iff.mp hv2)
   simp only [cone2, aeval_monomial, Finsupp.prod, mul_pow, Finset.prod_mul_distrib,
-    Finset.prod_pow_eq_pow_sum, hdeg, map_mul, map_prod, map_pow, Polynomial.algebraMap_apply]
+    Finset.prod_pow_eq_pow_sum, hWeight, map_mul, map_prod, map_pow, Polynomial.algebraMap_apply]
   ring
 
 theorem cone_homogeneousComponent (p : MvPolynomial (Fin (M + 1)) k) (i : ℕ) :
@@ -165,7 +165,7 @@ theorem exists_trdeg_adjoin : ∃ n, HasTrdeg2 k (IntermediateField.adjoin k (Se
 end HyperbolicGeneralCaseStep
 
 theorem hyperbolic_general_case_proof : HyperbolicGeneralCaseStep := by
-  intro hMod hEstimates k _ N S Δ y b e h hStage2 hb hS hh hΔ hyh
+  intro hMod hModAux k _ N S Δ y b e h hhSpec hb hS hh hΔ hyh
   obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by have := b.pos; omega⟩
   open HyperbolicGeneralCaseStep in
   obtain ⟨n, s, hs⟩ := exists_trdeg_adjoin k y
@@ -174,11 +174,11 @@ theorem hyperbolic_general_case_proof : HyperbolicGeneralCaseStep := by
   have : CharZero (HyperbolicGeneralCaseStep.coneVariety k hb).functionField2 :=
     charZero_of_injective_algebraMap (algebraMap k _).injective
   have hG : 0 < n → HasValuativeForms k (HyperbolicGeneralCaseStep.coneVariety k hb).functionField2 n :=
-    fun hnNonneg => hMod k (HyperbolicGeneralCaseStep.coneVariety k hb) n e h hnNonneg hV hh
+    fun hv => hMod k (HyperbolicGeneralCaseStep.coneVariety k hb) n e h hv hV hh
       (HyperbolicGeneralCaseStep.not_mem_ker_cone_of_eval_ne_zero k y hh hyh)
       (HyperbolicGeneralCaseStep.hyperbolic_mono
         (fun x hx => hS x hx.1 fun _ f hf hfy => hx.2 f (HyperbolicGeneralCaseStep.mem_ker_cone_of_homogeneous_root k y hf hfy))
-        (fun x hx => hΔ x hx) hStage2)
-  exact hEstimates.2 _ _ (HyperbolicGeneralCaseStep.functionFieldEquivAdjoin hb).toRingEquiv (hEstimates.1 k _ n hV hG)
+        (fun x hx => hΔ x hx) hhSpec)
+  exact hModAux.2 _ _ (HyperbolicGeneralCaseStep.functionFieldEquivAdjoin hb).toRingEquiv (hModAux.1 k _ n hV hG)
 
 end ArithmeticCore.SearchHeights2

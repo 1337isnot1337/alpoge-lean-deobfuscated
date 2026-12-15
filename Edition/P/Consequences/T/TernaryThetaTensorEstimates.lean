@@ -40,9 +40,9 @@ theorem summable_norm_quadratic_exp (p : ℕ) [Fact p.Prime] (τ : ℍ) :
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   set s : ℝ := (24 * p)⁻¹
   have hs : 0 < s := by positivity
-  have hMapAux4 : 0 < ((s : ℂ) * τ).im := by
+  have hImPos : 0 < ((s : ℂ) * τ).im := by
     rw [Complex.im_ofReal_mul]; exact mul_pos hs τ.im_pos
-  have h := summable_norm_iff.2 ((summable_jacobiTheta₂_term_iff 0 ((s : ℂ) * τ)).2 hMapAux4)
+  have h := summable_norm_iff.2 ((summable_jacobiTheta₂_term_iff 0 ((s : ℂ) * τ)).2 hImPos)
   refine h.congr fun m => ?_
   simp only [jacobiTheta₂_term, s]
   congr 2
@@ -75,15 +75,15 @@ theorem thetaComponent_eq_sum_unary_prod {p : ℕ} [Fact p.Prime] {n : ℕ} {κ 
     refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun m => ?_) (summable_norm_quadratic_exp p τ)
     simp only [F]
     split_ifs <;> simp [e]
-  have hProdBound : ∀ c, ∏ i, unaryThetaComponent (c i) τ (x i) = ∑' v : Fin 3 → ℤ, ∏ i, F c i (v i) :=
+  have hProdSum : ∀ c, ∏ i, unaryThetaComponent (c i) τ (x i) = ∑' v : Fin 3 → ℤ, ∏ i, F c i (v i) :=
     fun c => (prod_tsum_eq_tsum_pi 3 (F c) (hF c)).2
   have hsum : ∀ c, Summable fun v : Fin 3 → ℤ => (kernelOnResidues κ c : ℂ) * ∏ i, F c i (v i) :=
     fun c => ((prod_tsum_eq_tsum_pi 3 (F c) (hF c)).1.of_norm).mul_left _
-  simp_rw [hProdBound, ← tsum_mul_left]
+  simp_rw [hProdSum, ← tsum_mul_left]
   rw [← Summable.tsum_finsetSum (fun c _ => hsum c)]
   unfold thetaComponent
   refine tsum_congr fun v => ?_
-  have hCompare : ∀ c : Fin 3 → ZMod 48, ∏ i, F c i (v i) =
+  have hProdTerm : ∀ c : Fin 3 → ZMod 48, ∏ i, F c i (v i) =
       if (fun i => (v i : ZMod 48)) = c ∧ (fun i => (v i : ZMod p)) = x then
         Complex.exp (2 * π * Complex.I * τ * (v ⬝ᵥ v : ℤ) / (48 * p)) else 0 := by
     intro c
@@ -99,7 +99,7 @@ theorem thetaComponent_eq_sum_unary_prod {p : ℕ} [Fact p.Prime] {n : ℕ} {κ 
       push_cast
       ring
     · rw [if_neg h1, if_neg fun h => h1 (hiff.2 h)]
-  simp_rw [hCompare]
+  simp_rw [hProdTerm]
   by_cases hx : (fun i => (v i : ZMod p)) = x
   · simp only [hx, and_true, mul_ite, mul_zero]
     rw [Finset.sum_ite_eq]
@@ -208,14 +208,14 @@ theorem weil_inner_bound_lowerLeft_ne_zero {p : ℕ} [Fact p.Prime] {ρ : SL(2, 
     ‖hermitianSum (ρ g *ᵥ u) u'‖ * √p ≤ (∑ x, ‖u x‖) * ∑ x, ‖u' x‖ := by
   obtain ⟨C, hC⟩ := hρ.2.2.1 g hg
   have hnorm : ∀ x y, ‖ρ g x y‖ = ‖C‖ := fun x y => by rw [hC, norm_mul, norm_scaled_add_char, mul_one]
-  have hDegZero : ‖C‖ * √p = 1 := by
+  have hNormSqrt : ‖C‖ * √p = 1 := by
     have h := weil_row_norm_sq_sum hρ g 0
     simp only [hnorm, Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul] at h
     have h0 : 0 ≤ ‖C‖ * √p := by positivity
     have h1 : (‖C‖ * √p) ^ 2 = 1 ^ 2 := by
       rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]; linarith
     exact (pow_left_inj₀ h0 zero_le_one two_ne_zero).1 h1
-  have hWitness : ∀ x, ‖(ρ g *ᵥ u) x‖ ≤ ‖C‖ * ∑ y, ‖u y‖ := by
+  have hEntryBound : ∀ x, ‖(ρ g *ᵥ u) x‖ ≤ ‖C‖ * ∑ y, ‖u y‖ := by
     intro x
     simp only [mulVec, dotProduct]
     refine (norm_sum_le _ _).trans ?_
@@ -226,12 +226,12 @@ theorem weil_inner_bound_lowerLeft_ne_zero {p : ℕ} [Fact p.Prime] {ρ : SL(2, 
     refine (norm_sum_le _ _).trans ?_
     simp only [norm_mul, Complex.norm_conj]
     calc ∑ x, ‖(ρ g *ᵥ u) x‖ * ‖u' x‖ ≤ ∑ x, (‖C‖ * ∑ y, ‖u y‖) * ‖u' x‖ :=
-          Finset.sum_le_sum fun x _ => mul_le_mul_of_nonneg_right (hWitness x) (norm_nonneg _)
+          Finset.sum_le_sum fun x _ => mul_le_mul_of_nonneg_right (hEntryBound x) (norm_nonneg _)
       _ = _ := by rw [← Finset.mul_sum]
   calc ‖hermitianSum (ρ g *ᵥ u) u'‖ * √p ≤ ‖C‖ * (∑ x, ‖u x‖) * (∑ x, ‖u' x‖) * √p :=
         mul_le_mul_of_nonneg_right hs (Real.sqrt_nonneg _)
     _ = (‖C‖ * √p) * ((∑ x, ‖u x‖) * ∑ x, ‖u' x‖) := by ring
-    _ = _ := by rw [hDegZero, one_mul]
+    _ = _ := by rw [hNormSqrt, one_mul]
 
 theorem sum_norm_le_sqrt_mul_l2_norm {α : Type} [Fintype α] (u : α → ℂ) (K : ℝ) (hK : 0 ≤ K)
     (h : (∑ x, ‖u x‖) ^ 2 ≤ K * ∑ x, ‖u x‖ ^ 2) : ∑ x, ‖u x‖ ≤ √K * finiteL2Norm u := by
@@ -260,10 +260,10 @@ theorem weil_upper_triangular_inner_bound {p : ℕ} [Fact p.Prime]
     {ρ : SL(2, ZMod p) →* Matrix (ZMod p) (ZMod p) ℂ} (hρ : IsWeilRepresentation ρ) (g : SL(2, ZMod p))
     (hg : g 1 0 = 0) (u u' : ZMod p → ℂ) :
     ‖hermitianSum (ρ g *ᵥ u) u'‖ ≤ ∑ x, ‖u (g 0 0 * x)‖ * ‖u' x‖ := by
-  obtain ⟨C, hOneLe2, hC⟩ := weil_upper_triangular_action hρ g hg
+  obtain ⟨C, hCSpec, hC⟩ := weil_upper_triangular_action hρ g hg
   unfold hermitianSum
   refine (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun x _ => ?_))
-  rw [norm_mul, Complex.norm_conj, hC, norm_mul, norm_mul, hOneLe2, norm_scaled_add_char, one_mul, one_mul]
+  rw [norm_mul, Complex.norm_conj, hC, norm_mul, norm_mul, hCSpec, norm_scaled_add_char, one_mul, one_mul]
 
 theorem dilated_norm_sum_le_l2_mul_l2 {p : ℕ} [Fact p.Prime] (a : ZMod p) (ha : a ≠ 0) (u u' : ZMod p → ℂ) :
     ∑ x, ‖u (a * x)‖ * ‖u' x‖ ≤ finiteL2Norm u * finiteL2Norm u' := by

@@ -12,7 +12,7 @@ namespace ArithmeticCore.DiophantineExamples.Field
 open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
 open IsDedekindDomain GaussNorm
 
-namespace uniformizer_dvd_of_reduction_zero
+namespace FrameBounds2
 
 theorem le_exp_neg_one_of_lt_one4 (x : WithZero (Multiplicative ℤ)) (hx : x < 1) :
     x ≤ WithZero.exp (-1 : ℤ) := by
@@ -56,18 +56,18 @@ theorem valuation_div_le_one2 {K : Type} [Field K] (v : Valuation K (WithZero (M
   exact (div_le_one₀ (zero_lt_iff.mpr hφ')).mpr hx
 
 theorem valuation_alpha_le_of_relations {K : Type} [Field K] (v : Valuation K (WithZero (Multiplicative ℤ))) (n : ℕ)
-    (hFirstFamily p g h α : K) (E : Fin 4 → Fin 7 → Fin 7 → K) (l : Fin 4 → K)
-    (hF0 : hFirstFamily ≠ 0) (hWitness : v hFirstFamily < 1)
-    (hp : v p ≤ v (hFirstFamily ^ (2 * n ^ 2))) (hg : v g ≤ v (hFirstFamily ^ (2 * n ^ 2)))
-    (hh : v h ≤ v (hFirstFamily ^ (2 * n ^ 2))) (hE : ∀ i a j, v (E i a j) ≤ v (hFirstFamily ^ (2 * n ^ 2)))
+    (uniformizer10 p g h α : K) (E : Fin 4 → Fin 7 → Fin 7 → K) (l : Fin 4 → K)
+    (hF0 : uniformizer10 ≠ 0) (hWitness : v uniformizer10 < 1)
+    (hp : v p ≤ v (uniformizer10 ^ (2 * n ^ 2))) (hg : v g ≤ v (uniformizer10 ^ (2 * n ^ 2)))
+    (hh : v h ≤ v (uniformizer10 ^ (2 * n ^ 2))) (hE : ∀ i a j, v (E i a j) ≤ v (uniformizer10 ^ (2 * n ^ 2)))
     (hl : ∀ i, v (l i) = 1 ∨ v (l i) ≤ WithZero.exp (-7 : ℤ))
-    (r1 : p ^ n = hFirstFamily * g * (hFirstFamily ^ (2 * n ^ 2)) ^ (n - 1))
-    (r2 : ∑ i, ∑ a, E i a 0 = hFirstFamily ^ (2 * n ^ 2) + hFirstFamily * h)
-    (hImageEq2 : ∀ i a, a ≠ 0 →
-      E i a 0 * l i * hFirstFamily ^ (2 * n ^ 2) = p * E i a 1 + hFirstFamily * E i a 2 * hFirstFamily ^ (2 * n ^ 2))
-    (evalFour : ∀ i a, a ≠ 0 →
-      E i a 0 * p ^ (a : ℕ) = (l i * E i a 3 + hFirstFamily ^ 7 * E i a 4) * (hFirstFamily ^ (2 * n ^ 2)) ^ (a : ℕ))
-    (hRAux2 : ∀ i a, (E i a 0 * α - hFirstFamily ^ quadraticDegreeBound n * E i a 6) * (hFirstFamily ^ (2 * n ^ 2)) ^ (quadraticDegreeBound n / branchExponent a) =
+    (r1 : p ^ n = uniformizer10 * g * (uniformizer10 ^ (2 * n ^ 2)) ^ (n - 1))
+    (r2 : ∑ i, ∑ a, E i a 0 = uniformizer10 ^ (2 * n ^ 2) + uniformizer10 * h)
+    (hRelZero4 : ∀ i a, a ≠ 0 →
+      E i a 0 * l i * uniformizer10 ^ (2 * n ^ 2) = p * E i a 1 + uniformizer10 * E i a 2 * uniformizer10 ^ (2 * n ^ 2))
+    (hRelPow : ∀ i a, a ≠ 0 →
+      E i a 0 * p ^ (a : ℕ) = (l i * E i a 3 + uniformizer10 ^ 7 * E i a 4) * (uniformizer10 ^ (2 * n ^ 2)) ^ (a : ℕ))
+    (hRelScaled : ∀ i a, (E i a 0 * α - uniformizer10 ^ quadraticDegreeBound n * E i a 6) * (uniformizer10 ^ (2 * n ^ 2)) ^ (quadraticDegreeBound n / branchExponent a) =
       p ^ (quadraticDegreeBound n / branchExponent a) * E i a 5) :
     v α ≤ WithZero.exp (-(quadraticDegreeBound n : ℤ)) := by
   classical
@@ -75,49 +75,49 @@ theorem valuation_alpha_le_of_relations {K : Type} [Field K] (v : Valuation K (W
   · exfalso
     simp only [pow_zero, mul_one, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
       mul_zero, Nat.zero_sub] at r1 hg
-    have h1 : v (hFirstFamily * g) < 1 := by
+    have h1 : v (uniformizer10 * g) < 1 := by
       rw [Valuation.map_mul, map_one] at *
       exact lt_of_le_of_lt (mul_le_of_le_one_right' hg) hWitness
     rw [← r1, map_one] at h1
     exact lt_irrefl _ h1
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  set φ := hFirstFamily ^ (2 * (m + 1) ^ 2) with hPhiEq4
-  have hPhiNonneg : φ ≠ 0 := pow_ne_zero _ hF0
+  set φ := uniformizer10 ^ (2 * (m + 1) ^ 2) with hPhiEq4
+  have hPhiNe13 : φ ≠ 0 := pow_ne_zero _ hF0
   set N := quadraticDegreeBound (m + 1) with hN
   set ϖ := p / φ with hUniformizerDef
   set γ := g / φ with hGammaDef2
   set η := h / φ with hEtaDef
   set e : Fin 4 → Fin 7 → Fin 7 → K := fun i a j => E i a j / φ with heDef
-  have hγ : v γ ≤ 1 := valuation_div_le_one2 v _ _ hPhiNonneg hg
-  have hη : v η ≤ 1 := valuation_div_le_one2 v _ _ hPhiNonneg hh
-  have he : ∀ i a j, v (e i a j) ≤ 1 := fun i a j => valuation_div_le_one2 v _ _ hPhiNonneg (hE i a j)
-  have hUniformizerPow : ϖ ^ (m + 1) = hFirstFamily * γ := by
+  have hγ : v γ ≤ 1 := valuation_div_le_one2 v _ _ hPhiNe13 hg
+  have hη : v η ≤ 1 := valuation_div_le_one2 v _ _ hPhiNe13 hh
+  have he : ∀ i a j, v (e i a j) ≤ 1 := fun i a j => valuation_div_le_one2 v _ _ hPhiNe13 (hE i a j)
+  have hUniformizerPow : ϖ ^ (m + 1) = uniformizer10 * γ := by
     simp only [hUniformizerDef, hGammaDef2, div_pow, r1, Nat.add_sub_cancel]
     field_simp
     ring
-  have hsum : ∑ i, ∑ a, e i a 0 = 1 + hFirstFamily * η := by
+  have hsum : ∑ i, ∑ a, e i a 0 = 1 + uniformizer10 * η := by
     simp only [heDef, hEtaDef]
     simp_rw [← Finset.sum_div]
     rw [r2]
     field_simp
-  have h1 : ∀ i a, a ≠ 0 → e i a 0 * l i = ϖ * e i a 1 + hFirstFamily * e i a 2 := by
+  have h1 : ∀ i a, a ≠ 0 → e i a 0 * l i = ϖ * e i a 1 + uniformizer10 * e i a 2 := by
     intro i a ha
     simp only [heDef, hUniformizerDef]
     field_simp
-    linear_combination hImageEq2 i a ha
+    linear_combination hRelZero4 i a ha
   have h2 : ∀ i a, a ≠ 0 →
-      e i a 0 * ϖ ^ (a : ℕ) = l i * e i a 3 + hFirstFamily ^ 7 * e i a 4 := by
+      e i a 0 * ϖ ^ (a : ℕ) = l i * e i a 3 + uniformizer10 ^ 7 * e i a 4 := by
     intro i a ha
     simp only [heDef, hUniformizerDef, div_pow]
     field_simp
-    linear_combination evalFour i a ha
-  have h3 : ∀ i a, e i a 0 * α = ϖ ^ (N / branchExponent a) * e i a 5 + hFirstFamily ^ N * e i a 6 := by
+    linear_combination hRelPow i a ha
+  have h3 : ∀ i a, e i a 0 * α = ϖ ^ (N / branchExponent a) * e i a 5 + uniformizer10 ^ N * e i a 6 := by
     intro i a
     simp only [heDef, hUniformizerDef, div_pow]
     field_simp
-    linear_combination hRAux2 i a
-  have hvLeExpNegOne : v hFirstFamily ≤ WithZero.exp (-1 : ℤ) := le_exp_neg_one_of_lt_one4 _ hWitness
-  have hOneLeVarpi : v ϖ < 1 := by
+    linear_combination hRelScaled i a
+  have hvLeExpNegOne : v uniformizer10 ≤ WithZero.exp (-1 : ℤ) := le_exp_neg_one_of_lt_one4 _ hWitness
+  have hVarpiLt : v ϖ < 1 := by
     by_contra hc
     have hle : 1 ≤ v ϖ ^ (m + 1) := one_le_pow_of_one_le' (not_lt.mp hc) _
     rw [← map_pow, hUniformizerPow, Valuation.map_mul] at hle
@@ -128,31 +128,31 @@ theorem valuation_alpha_le_of_relations {K : Type} [Field K] (v : Valuation K (W
     have hlt : v (∑ i, ∑ a, e i a 0) < 1 :=
       Valuation.map_sum_lt v one_ne_zero fun i _ => Valuation.map_sum_lt v one_ne_zero
         fun a _ => lt_of_le_of_ne (he i a 0) (hno i a)
-    have hs : v (hFirstFamily * η) < 1 := by
+    have hs : v (uniformizer10 * η) < 1 := by
       rw [Valuation.map_mul]; exact lt_of_le_of_lt (mul_le_of_le_one_right' hη) hWitness
     rw [hsum, Valuation.map_one_add_of_lt v hs] at hlt
     exact lt_irrefl _ hlt
-  have hvPowSevenLe : v (hFirstFamily ^ 7) ≤ WithZero.exp (-7 : ℤ) := by
+  have hvPowSevenLe : v (uniformizer10 ^ 7) ≤ WithZero.exp (-7 : ℤ) := by
     rw [map_pow]
     refine (pow_le_pow_left' hvLeExpNegOne 7).trans (le_of_eq ?_)
     rw [← WithZero.exp_nsmul]; rfl
   have hm : v ϖ ≤ WithZero.exp (-(branchExponent a : ℤ)) := by
     by_cases ha : a = 0
     · subst ha
-      simpa [branchExponent] using le_exp_neg_one_of_lt_one4 _ hOneLeVarpi
-    have hLamBound2 : v (l i) < 1 := by
+      simpa [branchExponent] using le_exp_neg_one_of_lt_one4 _ hVarpiLt
+    have hAbsBound15 : v (l i) < 1 := by
       have hq := congrArg v (h1 i a ha)
       rw [Valuation.map_mul, hia, one_mul] at hq
       rw [hq]
       refine Valuation.map_add_lt v ?_ ?_
       · rw [Valuation.map_mul]
-        exact lt_of_le_of_lt (mul_le_of_le_one_right' (he i a 1)) hOneLeVarpi
+        exact lt_of_le_of_lt (mul_le_of_le_one_right' (he i a 1)) hVarpiLt
       · rw [Valuation.map_mul]
         exact lt_of_le_of_lt (mul_le_of_le_one_right' (he i a 2)) hWitness
     have hSevenBound : v (l i) ≤ WithZero.exp (-7 : ℤ) :=
-      (hl i).resolve_left (ne_of_lt hLamBound2)
-    have haPos : 0 < (a : ℕ) := Nat.pos_of_ne_zero fun h => ha (Fin.ext h)
-    apply le_exp_neg_of_pow_le_exp_neg_seven _ a (branchExponent a) haPos
+      (hl i).resolve_left (ne_of_lt hAbsBound15)
+    have hAPos : 0 < (a : ℕ) := Nat.pos_of_ne_zero fun h => ha (Fin.ext h)
+    apply le_exp_neg_of_pow_le_exp_neg_seven _ a (branchExponent a) hAPos
     · simp only [branchExponent, ha, ↓reduceIte]; exact Nat.div_mul_le_self _ _
     · have hq := congrArg v (h2 i a ha)
       rw [Valuation.map_mul, hia, one_mul, map_pow] at hq
@@ -164,7 +164,7 @@ theorem valuation_alpha_le_of_relations {K : Type} [Field K] (v : Valuation K (W
     rw [map_pow]
     refine (pow_le_pow_left' hm _).trans (le_of_eq ?_)
     rw [exp_neg_nat_pow, hN, factor_mul_div_exponent]
-  have hProj2 : v (hFirstFamily ^ N) ≤ WithZero.exp (-(N : ℤ)) := by
+  have hPowBound : v (uniformizer10 ^ N) ≤ WithZero.exp (-(N : ℤ)) := by
     rw [map_pow]
     refine (pow_le_pow_left' hvLeExpNegOne N).trans (le_of_eq ?_)
     rw [← WithZero.exp_nsmul, nsmul_eq_mul, mul_neg, mul_one]
@@ -173,7 +173,7 @@ theorem valuation_alpha_le_of_relations {K : Type} [Field K] (v : Valuation K (W
   rw [hq]
   refine Valuation.map_add_le v ?_ ?_
   · rw [Valuation.map_mul]; exact (mul_le_of_le_one_right' (he i a 5)).trans hPowBound8
-  · rw [Valuation.map_mul]; exact (mul_le_of_le_one_right' (he i a 6)).trans hProj2
+  · rw [Valuation.map_mul]; exact (mul_le_of_le_one_right' (he i a 6)).trans hPowBound
 
 theorem coeff_aeval_first_variable {F : Type} [Field F] (r : Polynomial F) (k : ℕ) :
     (Polynomial.aeval (X 0 : MvPolynomial (Fin 2) F) r).coeff (Finsupp.single 0 k) =
@@ -191,14 +191,14 @@ theorem coeff_aeval_first_variable {F : Type} [Field F] (r : Polynomial F) (k : 
   · intro hk
     simp [Polynomial.notMem_support_iff.mp hk]
 
-theorem eval_aeval_first_variable {F : Type} [Field F] (r : Polynomial F) (x0 hyPos : F) :
-    MvPolynomial.eval ![x0, hyPos] (Polynomial.aeval (X 0 : MvPolynomial (Fin 2) F) r) =
+theorem eval_aeval_first_variable {F : Type} [Field F] (r : Polynomial F) (x0 yCoord5 : F) :
+    MvPolynomial.eval ![x0, yCoord5] (Polynomial.aeval (X 0 : MvPolynomial (Fin 2) F) r) =
       r.eval x0 := by
-  have := MvPolynomial.eval_toMvPolynomial ![x0, hyPos] (0 : Fin 2) r
+  have := MvPolynomial.eval_toMvPolynomial ![x0, yCoord5] (0 : Fin 2) r
   simpa [Polynomial.toMvPolynomial] using this
 
-theorem eval_up_eq_aeval {F : Type} [Field F] (f : Polynomial ℤ) (x0 hyPos : F) :
-    MvPolynomial.eval ![x0, hyPos] (up f F) = Polynomial.aeval x0 f := by
+theorem eval_up_eq_aeval {F : Type} [Field F] (f : Polynomial ℤ) (x0 yCoord5 : F) :
+    MvPolynomial.eval ![x0, yCoord5] (up f F) = Polynomial.aeval x0 f := by
   unfold up
   rw [Polynomial.aeval_def, Polynomial.aeval_def, Polynomial.hom_eval₂]
   congr 1
@@ -228,8 +228,8 @@ theorem valuation_eval_le_of_monic_relation {F : Type} [Field F] [NumberField F]
     (hW : IntegralWithBoundedCoeffs n f Φ (fun q => v.valuation F q ≤ 1) P) (hΦ : eval ![x, y] Φ = 0)
     (hx : v.valuation F x ≤ 1) (hy : v.valuation F y ≤ 1) (hfx : Polynomial.aeval x f ≠ 0) :
     v.valuation F (eval ![x, y] P) ≤ v.valuation F (Polynomial.aeval x f ^ (2 * n ^ 2)) := by
-  obtain ⟨-, r, hrBound8, hDivEq2⟩ := hW
-  obtain ⟨q, hq⟩ := hDivEq2
+  obtain ⟨-, r, hrBound8, hDivides10⟩ := hW
+  obtain ⟨q, hq⟩ := hDivides10
   have h0 := congrArg (MvPolynomial.eval ![x, y]) hq
   rw [map_mul, hΦ, zero_mul] at h0
   simp only [map_add, map_sum, map_mul, map_pow, eval_aeval_first_variable, eval_up_eq_aeval] at h0
@@ -248,8 +248,8 @@ theorem valuation_eval_le_of_monic_relation {F : Type} [Field F] [NumberField F]
     exact mul_le_one' (hc j k) (pow_le_one' hx _)
   set p := MvPolynomial.eval ![x, y] P with hp
   set φ := Polynomial.aeval x f ^ (2 * n ^ 2) with hφ
-  have hPhiNonneg : φ ≠ 0 := pow_ne_zero _ hfx
-  have hpe : p = p / φ * φ := (div_mul_cancel₀ p hPhiNonneg).symm
+  have hPhiNe13 : φ ≠ 0 := pow_ne_zero _ hfx
+  have hpe : p = p / φ * φ := (div_mul_cancel₀ p hPhiNe13).symm
   set e := p / φ with he
   have key : φ ^ n * (e ^ n + ∑ j : Fin n, (r j).eval x * e ^ (j : ℕ)) = 0 := by
     rw [← h0, hpe, mul_add, Finset.mul_sum, mul_pow, mul_comm (φ ^ n)]
@@ -260,7 +260,7 @@ theorem valuation_eval_le_of_monic_relation {F : Type} [Field F] [NumberField F]
     ring
   have hee : v.valuation F e ≤ 1 := by
     rcases mul_eq_zero.mp key with h | h
-    · exact absurd (pow_eq_zero_iff (by omega) |>.mp h) hPhiNonneg
+    · exact absurd (pow_eq_zero_iff (by omega) |>.mp h) hPhiNe13
     · exact valuation_monic_root_le_one (v.valuation F) n hn e _ hrj h
   rw [hpe, map_mul]
   exact mul_le_of_le_one_left' hee
@@ -279,8 +279,8 @@ theorem support_card_le_degree_square {F : Type} [Field F] (D : ℕ) (P : MvPoly
         apply Finset.card_le_card
         intro p hp
         obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hp
-        have hdeg : (m.sum fun _ e => e) ≤ D := (le_totalDegree hm).trans hP
-        rw [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two] at hdeg
+        have hDegSum6 : (m.sum fun _ e => e) ≤ D := (le_totalDegree hm).trans hP
+        rw [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two] at hDegSum6
         simp only [Finset.mem_product, Finset.mem_range]
         omega
     _ = (D + 1) ^ 2 := by simp [sq]
@@ -299,7 +299,7 @@ theorem exists_finite_relation_coeffs {F : Type} [Field F] (n : ℕ) (f : Polyno
     ∃ S : Finset F, S.card ≤ (n + 1) * (auxDegreeBound3 n + 1) ^ 2 ∧ (∀ q ∈ S, Q q) ∧
       ∀ Q' : F → Prop, Q' 0 → (∀ q ∈ S, Q' q) → IntegralWithBoundedCoeffs n f Φ Q' P := by
   unfold ArithmeticCore.DiophantineExamples.Field.IntegralWithBoundedCoeffs ArithmeticCore.DiophantineExamples.ExplicitInequalities2.withinBounds at hW ⊢
-  obtain ⟨⟨hNatDegEq, hPQ⟩, r, hr, hDivEq2⟩ := hW
+  obtain ⟨⟨hPProp, hPQ⟩, r, hr, hDivides10⟩ := hW
   classical
   refine ⟨P.support.image P.coeff ∪ Finset.univ.biUnion (fun j : Fin n =>
     (Polynomial.aeval (X 0 : MvPolynomial (Fin 2) F) (r j)).support.image
@@ -309,7 +309,7 @@ theorem exists_finite_relation_coeffs {F : Type} [Field F] (n : ℕ) (f : Polyno
             (Polynomial.aeval (X 0 : MvPolynomial (Fin 2) F) (r j)).coeff)).card :=
           Finset.card_union_le _ _
       _ ≤ (auxDegreeBound3 n + 1) ^ 2 + ∑ _j : Fin n, (auxDegreeBound3 n + 1) ^ 2 := by
-          refine add_le_add (Finset.card_image_le.trans (support_card_le_degree_square _ _ hNatDegEq))
+          refine add_le_add (Finset.card_image_le.trans (support_card_le_degree_square _ _ hPProp))
             (Finset.card_biUnion_le.trans (Finset.sum_le_sum fun j _ => ?_))
           exact Finset.card_image_le.trans (support_card_le_degree_square _ _ (hr j).1)
       _ = (n + 1) * (auxDegreeBound3 n + 1) ^ 2 := by simp; ring
@@ -321,10 +321,10 @@ theorem exists_finite_relation_coeffs {F : Type} [Field F] (n : ℕ) (f : Polyno
       obtain ⟨m, -, rfl⟩ := Finset.mem_image.mp hj
       exact (hr j).2 m
   · intro Q' h0 hS
-    refine ⟨⟨hNatDegEq, coeff_predicate_of_support Q' h0 P fun m hm =>
+    refine ⟨⟨hPProp, coeff_predicate_of_support Q' h0 P fun m hm =>
       hS _ (Finset.mem_union_left _ (Finset.mem_image_of_mem _ hm))⟩, r, fun j => ⟨(hr j).1,
         coeff_predicate_of_support Q' h0 _ fun m hm => hS _ (Finset.mem_union_right _
-          (Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ _, Finset.mem_image_of_mem _ hm⟩))⟩, hDivEq2⟩
+          (Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ _, Finset.mem_image_of_mem _ hm⟩))⟩, hDivides10⟩
 
 theorem sum_exponents_fin_two (m : Fin 2 →₀ ℕ) : (m.sum fun _ e => e) = m 0 + m 1 := by
   rw [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two]
@@ -380,7 +380,7 @@ theorem valuation_int_cast_le_one3 {F : Type} [Field F] [NumberField F] (v : Hei
 
 theorem valuation_y_le_one_of_unit_coeff {F : Type} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F))
     (Ψ : MvPolynomial (Fin 2) ℤ) (x y : F)
-    (hPoint4 : aeval ![x, y] Ψ = 0) (hx : v.valuation F x ≤ 1)
+    (hRoot50 : aeval ![x, y] Ψ = 0) (hx : v.valuation F x ≤ 1)
     (hl : v.valuation F (Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) : F) = 1) :
     v.valuation F y ≤ 1 := by
   by_contra hy
@@ -388,7 +388,7 @@ theorem valuation_y_le_one_of_unit_coeff {F : Type} [Field F] [NumberField F] (v
   have hmem : Finsupp.single 1 Ψ.totalDegree ∈ Ψ.support := by
     rw [MvPolynomial.mem_support_iff]; intro h; rw [h] at hl; simp at hl
   have hsum : ∑ m ∈ Ψ.support, (Ψ.coeff m : F) * (x ^ m 0 * y ^ m 1) = 0 := by
-    rw [← hPoint4, aeval_def, eval₂_eq']
+    rw [← hRoot50, aeval_def, eval₂_eq']
     refine Finset.sum_congr rfl fun m _ => ?_
     simp [Fin.prod_univ_two]
   rw [← Finset.add_sum_erase _ _ hmem] at hsum
@@ -419,38 +419,38 @@ theorem valuation_y_le_one_of_unit_coeff {F : Type} [Field F] [NumberField F] (v
   simp at hlt
 
 theorem exists_integer_combination_eq_one {F : Type} [Field F] (c : Fin 4 → Fin 3 → ℤ)
-    (hSmallDist : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = ratio_scalar_descends c z x y) (x y : F) :
+    (hRatioSurj : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = ratio_scalar_descends c z x y) (x y : F) :
     ∃ w : Fin 3 → ℤ, ∑ k : Fin 3, (w k : F) * ratio_scalar_descends c 1 x y k.castSucc = 1 := by
   choose Z X' Y' hDataZ using fun i : Fin 3 =>
-    hSmallDist (fun k => if k = i.castSucc then 1 else if k = 3 then -1 else 0)
+    hRatioSurj (fun k => if k = i.castSucc then 1 else if k = 3 then -1 else 0)
       (by fin_cases i <;> simp [Fin.sum_univ_four])
-  have hCAux5 : (Matrix.of fun k j => c k.castSucc j : Matrix (Fin 3) (Fin 3) ℤ) *
+  have hMatMul : (Matrix.of fun k j => c k.castSucc j : Matrix (Fin 3) (Fin 3) ℤ) *
       Matrix.of (fun j i => ![Z i, X' i, Y' i] j) = 1 := by
     ext k i
     have h := congrFun (hDataZ i) k.castSucc
     simp only [ratio_scalar_descends, Int.cast_id] at h
     rw [Matrix.mul_apply, Fin.sum_univ_three]
     fin_cases k <;> fin_cases i <;> simp at h ⊢ <;> linarith
-  have hCharAux3 := mul_eq_one_comm.mp hCAux5
+  have hMulComm := mul_eq_one_comm.mp hMatMul
   have e0 : Z 0 * c 0 0 + Z 1 * c 1 0 + Z 2 * c 2 0 = 1 := by
-    have h := congrFun (congrFun hCharAux3 0) 0
+    have h := congrFun (congrFun hMulComm 0) 0
     simpa [Matrix.mul_apply, Fin.sum_univ_three] using h
   have e1 : Z 0 * c 0 1 + Z 1 * c 1 1 + Z 2 * c 2 1 = 0 := by
-    have h := congrFun (congrFun hCharAux3 0) 1
+    have h := congrFun (congrFun hMulComm 0) 1
     simpa [Matrix.mul_apply, Fin.sum_univ_three] using h
   have e2 : Z 0 * c 0 2 + Z 1 * c 1 2 + Z 2 * c 2 2 = 0 := by
-    have h := congrFun (congrFun hCharAux3 0) 2
+    have h := congrFun (congrFun hMulComm 0) 2
     simpa [Matrix.mul_apply, Fin.sum_univ_three] using h
-  have hNormEq17 : ((Z 0 * c 0 0 + Z 1 * c 1 0 + Z 2 * c 2 0 : ℤ) : F) = 1 := by rw [e0]; simp
-  have e1_2 : ((Z 0 * c 0 1 + Z 1 * c 1 1 + Z 2 * c 2 1 : ℤ) : F) = 0 := by rw [e1]; simp
-  have hGramEq2 : ((Z 0 * c 0 2 + Z 1 * c 1 2 + Z 2 * c 2 2 : ℤ) : F) = 0 := by rw [e2]; simp
-  push_cast at hNormEq17 e1_2 hGramEq2
+  have hCastOne : ((Z 0 * c 0 0 + Z 1 * c 1 0 + Z 2 * c 2 0 : ℤ) : F) = 1 := by rw [e0]; simp
+  have hCastZeroOne : ((Z 0 * c 0 1 + Z 1 * c 1 1 + Z 2 * c 2 1 : ℤ) : F) = 0 := by rw [e1]; simp
+  have hCastZeroTwo : ((Z 0 * c 0 2 + Z 1 * c 1 2 + Z 2 * c 2 2 : ℤ) : F) = 0 := by rw [e2]; simp
+  push_cast at hCastOne hCastZeroOne hCastZeroTwo
   refine ⟨Z, ?_⟩
   simp only [Fin.sum_univ_three, ratio_scalar_descends]
   have c1 : (Fin.castSucc (1 : Fin 3) : Fin 4) = 1 := rfl
   have c2 : (Fin.castSucc (2 : Fin 3) : Fin 4) = 2 := rfl
   rw [Fin.castSucc_zero, c1, c2]
-  linear_combination hNormEq17 + x * e1_2 + y * hGramEq2
+  linear_combination hCastOne + x * hCastZeroOne + y * hCastZeroTwo
 
 theorem frame_exists_bounded_unit_control {F : Type} [Field F] [NumberField F] (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ)
     (c : Fin 4 → Fin 3 → ℤ) (s : Fin 4 → F) (b x y : F) (hF : Frame n Ψ c s b x y) :
@@ -458,21 +458,21 @@ theorem frame_exists_bounded_unit_control {F : Type} [Field F] [NumberField F] (
       ∀ v : HeightOneSpectrum (𝓞 F), v.valuation F x ≤ 1 → v.valuation F (lam : F) = 1 →
         v.valuation F y ≤ 1 ∧ (∀ i, v.valuation F (ratio_scalar_descends c 1 x y i) ≤ 1) ∧
           ∃ i, v.valuation F (ratio_scalar_descends c 1 x y i) = 1 := by
-  obtain ⟨⟨⟨hdeg, hCoeffBound⟩, -⟩, hirr, ⟨hEstimate20, hsep, -⟩, -, hSmallDist, ⟨-, -, hPoint4⟩⟩ := hF
-  have hLowerBound27 : 1 ≤ Ψ.totalDegree := one_le_totalDegree_of_irreducible Ψ hirr
-  have hLowerBound : Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) ≠ 0 := by
+  obtain ⟨⟨⟨hDegSum6, hCoeffBound⟩, -⟩, hirr, ⟨hCubeBound22, hsep, -⟩, -, hRatioSurj, ⟨-, -, hRoot50⟩⟩ := hF
+  have hDegPos : 1 ≤ Ψ.totalDegree := one_le_totalDegree_of_irreducible Ψ hirr
+  have hLeadCoeffNe : Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) ≠ 0 := by
     have hNonzero : (top Ψ).leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hsep.ne_zero
-    rw [Polynomial.leadingCoeff, hEstimate20, top_coeff_eq_pure_y_coeff] at hNonzero
+    rw [Polynomial.leadingCoeff, hCubeBound22, top_coeff_eq_pure_y_coeff] at hNonzero
     exact_mod_cast hNonzero
-  have hmem : Finsupp.single 1 Ψ.totalDegree ∈ Ψ.support := MvPolynomial.mem_support_iff.mpr hLowerBound
+  have hmem : Finsupp.single 1 Ψ.totalDegree ∈ Ψ.support := MvPolynomial.mem_support_iff.mpr hLeadCoeffNe
   have hLeadingCoeffNatAbs : (Ψ.coeff (Finsupp.single 1 Ψ.totalDegree)).natAbs ≤ 2 ^ n :=
     le_trans (Finset.single_le_sum (f := fun m => (Ψ.coeff m).natAbs)
       (fun _ _ => Nat.zero_le _) hmem) hCoeffBound
-  refine ⟨le_trans hLowerBound27 hdeg, Ψ.coeff (Finsupp.single 1 Ψ.totalDegree), hLowerBound, ?_, ?_⟩
+  refine ⟨le_trans hDegPos hDegSum6, Ψ.coeff (Finsupp.single 1 Ψ.totalDegree), hLeadCoeffNe, ?_, ?_⟩
   · rw [Int.abs_eq_natAbs]; exact_mod_cast hLeadingCoeffNatAbs
   intro v hx hl
-  have hy : v.valuation F y ≤ 1 := valuation_y_le_one_of_unit_coeff v Ψ x y hPoint4 hx hl
-  have hLin2 : ∀ i, v.valuation F (ratio_scalar_descends c 1 x y i) ≤ 1 := by
+  have hy : v.valuation F y ≤ 1 := valuation_y_le_one_of_unit_coeff v Ψ x y hRoot50 hx hl
+  have hIntegral102 : ∀ i, v.valuation F (ratio_scalar_descends c 1 x y i) ≤ 1 := by
     intro i
     simp only [ratio_scalar_descends]
     refine Valuation.map_add_le _ (Valuation.map_add_le _ ?_ ?_) ?_
@@ -480,11 +480,11 @@ theorem frame_exists_bounded_unit_control {F : Type} [Field F] [NumberField F] (
       exact mul_le_one' (valuation_int_cast_le_one3 v _) (by simp)
     · rw [Valuation.map_mul]; exact mul_le_one' (valuation_int_cast_le_one3 v _) hx
     · rw [Valuation.map_mul]; exact mul_le_one' (valuation_int_cast_le_one3 v _) hy
-  refine ⟨hy, hLin2, ?_⟩
-  obtain ⟨w, hw⟩ := exists_integer_combination_eq_one c hSmallDist x y
+  refine ⟨hy, hIntegral102, ?_⟩
+  obtain ⟨w, hw⟩ := exists_integer_combination_eq_one c hRatioSurj x y
   by_contra hno
   push Not at hno
-  have hlt : ∀ i, v.valuation F (ratio_scalar_descends c 1 x y i) < 1 := fun i => lt_of_le_of_ne (hLin2 i) (hno i)
+  have hlt : ∀ i, v.valuation F (ratio_scalar_descends c 1 x y i) < 1 := fun i => lt_of_le_of_ne (hIntegral102 i) (hno i)
   have h1 : v.valuation F (∑ k : Fin 3, (w k : F) * ratio_scalar_descends c 1 x y k.castSucc) < 1 := by
     refine Valuation.map_sum_lt _ one_ne_zero fun k _ => ?_
     rw [Valuation.map_mul]
@@ -496,11 +496,11 @@ theorem frame_exists_bounded_unit_control {F : Type} [Field F] [NumberField F] (
 
 theorem valuation_dichotomy_of_ratio_gap {F : Type} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F))
     (s l : Fin 4 → F) (b : F) (hs : ∀ i, s i = b * l i) (hs0 : ∀ i, s i ≠ 0)
-    (hl : ∀ i, v.valuation F (l i) ≤ 1) (hLamBound2 : ∃ i, v.valuation F (l i) = 1)
+    (hl : ∀ i, v.valuation F (l i) ≤ 1) (hAbsBound15 : ∃ i, v.valuation F (l i) = 1)
     (hw : ¬ ∃ i j, (∀ k, v.valuation F (s k) ≤ v.valuation F (s j)) ∧
       v.valuation F (s i / s j) < 1 ∧ WithZero.exp (-7 : ℤ) < v.valuation F (s i / s j)) :
     ∀ i, v.valuation F (l i) = 1 ∨ v.valuation F (l i) ≤ WithZero.exp (-7 : ℤ) := by
-  obtain ⟨j, hj⟩ := hLamBound2
+  obtain ⟨j, hj⟩ := hAbsBound15
   have hb : b ≠ 0 := by
     intro hb
     exact hs0 0 (by rw [hs 0, hb, zero_mul])
@@ -521,28 +521,28 @@ theorem valuation_dichotomy_of_ratio_gap {F : Type} [Field F] [NumberField F] (v
   · rw [hq i]
     exact not_le.mp h7
 
-theorem eval_eq_zero_of_dvd {K : Type} [Field K] (Φ : MvPolynomial (Fin 2) K) (x0 hyPos : K)
-    (hPoint4 : MvPolynomial.eval ![x0, hyPos] Φ = 0) (P : MvPolynomial (Fin 2) K) (hP : Φ ∣ P) :
-    MvPolynomial.eval ![x0, hyPos] P = 0 := by
+theorem eval_eq_zero_of_dvd {K : Type} [Field K] (Φ : MvPolynomial (Fin 2) K) (x0 yCoord5 : K)
+    (hRoot50 : MvPolynomial.eval ![x0, yCoord5] Φ = 0) (P : MvPolynomial (Fin 2) K) (hP : Φ ∣ P) :
+    MvPolynomial.eval ![x0, yCoord5] P = 0 := by
   obtain ⟨Q, rfl⟩ := hP
-  rw [map_mul, hPoint4, zero_mul]
+  rw [map_mul, hRoot50, zero_mul]
 
-theorem eval_lifted_integer_polynomial {K : Type} [Field K] (f : Polynomial ℤ) (x0 hyPos : K) :
-    MvPolynomial.eval ![x0, hyPos] (up f K) = Polynomial.aeval x0 f := by
+theorem eval_lifted_integer_polynomial {K : Type} [Field K] (f : Polynomial ℤ) (x0 yCoord5 : K) :
+    MvPolynomial.eval ![x0, yCoord5] (up f K) = Polynomial.aeval x0 f := by
   unfold up
   rw [Polynomial.aeval_def, Polynomial.aeval_def, Polynomial.hom_eval₂]
   congr 1
   · ext; simp
   · simp
 
-theorem eval_linear_form {K : Type} [Field K] (c : Fin 4 → Fin 3 → ℤ) (x0 hyPos : K) (i : Fin 4) :
-    MvPolynomial.eval ![x0, hyPos] (ratio_scalar_descends c 1 (X 0) (X 1) i) = ratio_scalar_descends c 1 x0 hyPos i := by
+theorem eval_linear_form {K : Type} [Field K] (c : Fin 4 → Fin 3 → ℤ) (x0 yCoord5 : K) (i : Fin 4) :
+    MvPolynomial.eval ![x0, yCoord5] (ratio_scalar_descends c 1 (X 0) (X 1) i) = ratio_scalar_descends c 1 x0 yCoord5 i := by
   simp [ratio_scalar_descends]
 
-theorem eval_embedded_polynomial {K : Type} [Field K] (r : Polynomial K) (x0 hyPos : K) :
-    MvPolynomial.eval ![x0, hyPos] (Polynomial.aeval (X 0 : MvPolynomial (Fin 2) K) r) =
+theorem eval_embedded_polynomial {K : Type} [Field K] (r : Polynomial K) (x0 yCoord5 : K) :
+    MvPolynomial.eval ![x0, yCoord5] (Polynomial.aeval (X 0 : MvPolynomial (Fin 2) K) r) =
       r.eval x0 := by
-  have := MvPolynomial.eval_toMvPolynomial ![x0, hyPos] (0 : Fin 2) r
+  have := MvPolynomial.eval_toMvPolynomial ![x0, yCoord5] (0 : Fin 2) r
   simpa [Polynomial.toMvPolynomial] using this
 
 theorem mulHeight_int_div_one {F : Type} [Field F] [NumberField F] (a : ℤ) :
@@ -560,21 +560,21 @@ theorem mulHeight_int_div_one {F : Type} [Field F] [NumberField F] (a : ℤ) :
     refine le_antisymm (ciSup_le fun i => ?_) ?_
     · fin_cases i <;> simp [H]
     · exact Finite.le_ciSup_of_le 1 (by simp)
-  have hSup4 : ∀ v : InfinitePlace F, ⨆ i, v (![(a : F), ((1 : ℤ) : F)] i) =
+  have hArchBound13 : ∀ v : InfinitePlace F, ⨆ i, v (![(a : F), ((1 : ℤ) : F)] i) =
       max |(a : ℝ)| |((1 : ℤ) : ℝ)| := by
     intro v
     have e (i : Fin 2) : v (![(a : F), ((1 : ℤ) : F)] i) = ![|(a : ℝ)|, |((1 : ℤ) : ℝ)|] i := by
       fin_cases i <;> simp [InfinitePlace.map_intCast, Int.norm_eq_abs]
     simp_rw [e]
     exact eq_of_forall_ge_iff <| by simp [ciSup_le_iff, Fin.forall_fin_two]
-  simp_rw [hfin, hSup4, finprod_one, mul_one, Finset.prod_pow_eq_pow_sum,
+  simp_rw [hfin, hArchBound13, finprod_one, mul_one, Finset.prod_pow_eq_pow_sum,
     ← NumberField.totalWeight_eq_sum_mult]
 
-theorem height_inv_int_le_of_abs_le_two_pow {F : Type} [Field F] [NumberField F] (n : ℕ) (lam : ℤ) (hLamBound : lam ≠ 0)
+theorem height_inv_int_le_of_abs_le_two_pow {F : Type} [Field F] [NumberField F] (n : ℕ) (lam : ℤ) (hLeadNe17 : lam ≠ 0)
     (hle : |lam| ≤ 2 ^ n) : ht ((lam : F)⁻¹) ≤ n := by
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have h1 : (1 : ℝ) ≤ |(lam : ℝ)| := by
-    have : (1 : ℤ) ≤ |lam| := Int.one_le_abs hLamBound
+    have : (1 : ℤ) ≤ |lam| := Int.one_le_abs hLeadNe17
     exact_mod_cast this
   have hH : mulHeight₁ (lam : F) = |(lam : ℝ)| ^ finrank ℚ F := by
     have := mulHeight_int_div_one (F := F) lam
@@ -596,7 +596,7 @@ theorem height_inv_int_le_of_abs_le_two_pow {F : Type} [Field F] [NumberField F]
   nlinarith
 
 theorem exists_auxiliary_with_valuation_bound {F : Type} [Field F] [NumberField F] (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ)
-    (c : Fin 4 → Fin 3 → ℤ) (s : Fin 4 → F) (b x y : F) (hFApplied : Frame n Ψ c s b x y) (J : ℕ)
+    (c : Fin 4 → Fin 3 → ℤ) (s : Fin 4 → F) (b x y : F) (hFrame37 : Frame n Ψ c s b x y) (J : ℕ)
     (f : Polynomial ℤ) (Φ : MvPolynomial (Fin 2) F) (hΦ : eval ![x, y] Φ = 0)
     (hC : ExistsIntegralCertificate n c f Φ fun q => ht q ≤ J) (hfx : Polynomial.aeval x f ≠ 0) :
     ∃ (A : MvPolynomial (Fin 2) F) (r : Polynomial F) (S : Finset F),
@@ -609,18 +609,18 @@ theorem exists_auxiliary_with_valuation_bound {F : Type} [Field F] [NumberField 
         (¬ ∃ i j, (∀ k, v.valuation F (s k) ≤ v.valuation F (s j)) ∧
           v.valuation F (s i / s j) < 1 ∧ WithZero.exp (-7 : ℤ) < v.valuation F (s i / s j)) →
         v.valuation F (eval ![x, y] A) ≤ WithZero.exp (-(quadraticDegreeBound n : ℤ)) := by
-  obtain ⟨pp, g, h, A, U, r, E, hCompAux2, hWBound, hA, hUCondition, hdeg, hr, hrBound8, hZRight, hOneLeZ, hZ2, hZInv⟩ := hC
-  obtain ⟨_hn, lam, hLamNonneg, hExtendBound, hloc⟩ := frame_exists_bounded_unit_control n Ψ c s b x y hFApplied
+  obtain ⟨pp, g, h, A, U, r, E, hCompAux, hWBound, hA, hUCondition, hDegSum6, hr, hrBound8, hZRight, hOneLeZ, hZ2, hZInv⟩ := hC
+  obtain ⟨_hn, lam, hCoeffPos3, hLamUnit, hloc⟩ := frame_exists_bounded_unit_control n Ψ c s b x y hFrame37
   choose! T hTcard hPowLeT hPointwise22 using fun P (hP : IntegralWithBoundedCoeffs n f Φ (fun q => ht q ≤ J) P) =>
     exists_finite_relation_coeffs n f Φ P _ hP
-  have hWp : IntegralWithBoundedCoeffs n f Φ (fun q => ht q ≤ J) pp := hCompAux2 pp (by simp)
-  have hNatDeg2 : IntegralWithBoundedCoeffs n f Φ (fun q => ht q ≤ J) g := hCompAux2 g (by simp)
-  have hDerivativeSpec : IntegralWithBoundedCoeffs n f Φ (fun q => ht q ≤ J) h := hCompAux2 h (by simp)
+  have hWp : IntegralWithBoundedCoeffs n f Φ (fun q => ht q ≤ J) pp := hCompAux pp (by simp)
+  have hGControl : IntegralWithBoundedCoeffs n f Φ (fun q => ht q ≤ J) g := hCompAux g (by simp)
+  have hHControl : IntegralWithBoundedCoeffs n f Φ (fun q => ht q ≤ J) h := hCompAux h (by simp)
   set S : Finset F := ((T pp ∪ T g ∪ T h) ∪ (Finset.univ : Finset (Fin 4 × Fin 7 × Fin 7)).biUnion
-    (fun t => T (E t.1 t.2.1 t.2.2))) ∪ {(lam : F)⁻¹} with hS4
+    (fun t => T (E t.1 t.2.1 t.2.2))) ∪ {(lam : F)⁻¹} with hSetDef6
   have hsub : ∀ P, (P = pp ∨ P = g ∨ P = h ∨ ∃ i a j, P = E i a j) → ∀ q ∈ T P, q ∈ S := by
     intro P hP q hq
-    simp only [hS4, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ, true_and,
+    simp only [hSetDef6, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ, true_and,
       Finset.mem_singleton]
     rcases hP with rfl | rfl | rfl | ⟨i, a, j, rfl⟩
     · exact Or.inl (Or.inl (Or.inl (Or.inl hq)))
@@ -630,7 +630,7 @@ theorem exists_auxiliary_with_valuation_bound {F : Type} [Field F] [NumberField 
   have hu := eval_lifted_integer_polynomial (K := F) f x y
   have hl' := eval_linear_form (K := F) c x y
   have hDataZ := eval_eq_zero_of_dvd Φ x y hΦ
-  refine ⟨A, r, S, hA, hdeg, hr, hrBound8, ?_, ?_, ?_, ?_⟩
+  refine ⟨A, r, S, hA, hDegSum6, hr, hrBound8, ?_, ?_, ?_, ?_⟩
   · intro h0
     have e := hDataZ _ hZRight
     rw [map_sub, map_mul, h0, mul_zero, zero_sub, neg_eq_zero, eval_embedded_polynomial] at e
@@ -642,54 +642,54 @@ theorem exists_auxiliary_with_valuation_bound {F : Type} [Field F] [NumberField 
       {(lam : F)⁻¹}
     have c2 := Finset.card_union_le (T pp ∪ T g ∪      T h)
       ((Finset.univ : Finset (Fin 4 × Fin 7 × Fin      7)).biUnion (fun t => T (E t.1 t.2.1 t.2.2)))
-    have finiteness_branch_of_auxiliary_results := Finset.card_union_le (T pp ∪ T g) (T h)
-    have slotLabels := Finset.card_union_le (T pp) (T g)
-    have widthFactor : ((Finset.univ : Finset (Fin 4 × Fin 7 × Fin 7)).biUnion
+    have hCardUnion := Finset.card_union_le (T pp ∪ T g) (T h)
+    have hCardUnionPG := Finset.card_union_le (T pp) (T g)
+    have hBiUnionCard : ((Finset.univ : Finset (Fin 4 × Fin 7 × Fin 7)).biUnion
         (fun t => T (E t.1 t.2.1 t.2.2))).card ≤ 196   * ((n + 1) * (auxDegreeBound3 n + 1) ^ 2) := by
       refine (Finset.card_biUnion_le).trans ?_
       refine (Finset.sum_le_sum fun t _ => hTcard      _ (hWBound t.1 t.2.1 t.2.2)).trans ?_
       simp
-    have hPowerLower2 := hTcard _ hWp
-    have hLowerBound6 := hTcard _ hNatDeg2
-    have hC8Le := hTcard _ hDerivativeSpec
+    have hCardP := hTcard _ hWp
+    have hCardW := hTcard _ hGControl
+    have hCardLast := hTcard _ hHControl
     rw [Finset.card_singleton] at c1
-    rw [hS4, show 400 * (n + 1) * (auxDegreeBound3 n + 1) ^ 2 = 400 * ((n + 1) * (auxDegreeBound3 n + 1) ^ 2) by ring]
+    rw [hSetDef6, show 400 * (n + 1) * (auxDegreeBound3 n + 1) ^ 2 = 400 * ((n + 1) * (auxDegreeBound3 n + 1) ^ 2) by ring]
     omega
   · intro q hq
-    simp only [hS4, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ, true_and,
+    simp only [hSetDef6, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ, true_and,
       Finset.mem_singleton] at hq
     have hIndexJ : (J : ℝ) ≤ J + n := by simp
     rcases hq with (((hq | hq) | hq) | ⟨t, hq⟩) | rfl
     · exact (hPowLeT _ hWp q hq).trans hIndexJ
-    · exact (hPowLeT _ hNatDeg2 q hq).trans hIndexJ
-    · exact (hPowLeT _ hDerivativeSpec q hq).trans hIndexJ
+    · exact (hPowLeT _ hGControl q hq).trans hIndexJ
+    · exact (hPowLeT _ hHControl q hq).trans hIndexJ
     · exact (hPowLeT _ (hWBound t.1 t.2.1 t.2.2) q hq).trans hIndexJ
-    · exact (height_inv_int_le_of_abs_le_two_pow n lam hLamNonneg hExtendBound).trans (by simp)
+    · exact (height_inv_int_le_of_abs_le_two_pow n lam hCoeffPos3 hLamUnit).trans (by simp)
   · intro v hS hx hfv hw
-    have hinv : v.valuation F (lam : F)⁻¹ ≤ 1 := hS _ (by simp [hS4])
-    have hOneLeLam : v.valuation F (lam : F) = 1 := by
+    have hinv : v.valuation F (lam : F)⁻¹ ≤ 1 := hS _ (by simp [hSetDef6])
+    have hLamVal : v.valuation F (lam : F) = 1 := by
       have e : (lam : F) = algebraMap (𝓞 F) F (lam : 𝓞 F) := by simp
       have h1 : v.valuation F (lam : F) ≤ 1 := by
         rw [e]
         exact v.valuation_le_one _
-      have h0 : (lam : F) ≠ 0 := by exact_mod_cast hLamNonneg
+      have h0 : (lam : F) ≠ 0 := by exact_mod_cast hCoeffPos3
       have hpos : 0 < v.valuation F (lam : F) := by
         rw [zero_lt_iff]
         exact (Valuation.ne_zero_iff _).mpr h0
       rw [map_inv₀, inv_le_one₀ hpos] at hinv
       exact le_antisymm h1 hinv
-    obtain ⟨hy, hLin2, hunit⟩ := hloc v hx hOneLeLam
-    have hl := valuation_dichotomy_of_ratio_gap v s (ratio_scalar_descends c 1 x y) b hFApplied.point.2.1 hFApplied.point.1.2.1 hLin2 hunit hw
+    obtain ⟨hy, hIntegral102, hunit⟩ := hloc v hx hLamVal
+    have hl := valuation_dichotomy_of_ratio_gap v s (ratio_scalar_descends c 1 x y) b hFrame37.point.2.1 hFrame37.point.1.2.1 hIntegral102 hunit hw
     have hB : ∀ P, (P = pp ∨ P = g ∨ P = h ∨ ∃ i a j, P = E i a j) →
         IntegralWithBoundedCoeffs n f Φ (fun q => ht q ≤ J) P →
         v.valuation F (eval ![x, y] P) ≤ v.valuation F (Polynomial.aeval x f ^ (2 * n ^ 2)) := by
-      intro P hP hWP
-      refine valuation_eval_le_of_monic_relation v n f Φ P x y (hPointwise22 P hWP _ (by simp) fun q hq => hS q
+      intro P hP hPMem
+      refine valuation_eval_le_of_monic_relation v n f Φ P x y (hPointwise22 P hPMem _ (by simp) fun q hq => hS q
         (hsub P hP q hq)) hΦ hx hy hfx
     refine valuation_alpha_le_of_relations (v.valuation F) n (Polynomial.aeval x f) (eval ![x, y] pp)
       (eval ![x, y] g) (eval ![x, y] h) (eval ![x, y] A) (fun i a j => eval ![x, y] (E i a j))
-      (ratio_scalar_descends c 1 x y) hfx hfv (hB pp (Or.inl rfl) hWp) (hB g (Or.inr (Or.inl rfl)) hNatDeg2)
-      (hB h (Or.inr (Or.inr (Or.inl rfl))) hDerivativeSpec)
+      (ratio_scalar_descends c 1 x y) hfx hfv (hB pp (Or.inl rfl) hWp) (hB g (Or.inr (Or.inl rfl)) hGControl)
+      (hB h (Or.inr (Or.inr (Or.inl rfl))) hHControl)
       (fun i a j => hB _ (Or.inr (Or.inr (Or.inr ⟨i, a, j, rfl⟩))) (hWBound i a j)) hl ?_ ?_ ?_ ?_ ?_
     · have e := hDataZ _ hOneLeZ
       simp only [map_sub, map_mul, map_pow, hu] at e
@@ -831,7 +831,7 @@ theorem coeff_embedded_polynomial {K : Type} [Field K] (r : Polynomial K) (i : �
     rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]
     simp
 
-theorem degree_add_mul_le_cube (d D J : ℕ) (hd : 1 ≤ d) (hDLeMul : d ≤ D) : d + d * J ≤ (J + D) ^ 3 := by
+theorem degree_add_mul_le_cube (d D J : ℕ) (hd : 1 ≤ d) (hDegLeBound : d ≤ D) : d + d * J ≤ (J + D) ^ 3 := by
   have h1 : d + d * J ≤ D * (J + D) := by nlinarith
   have h2 : D * (J + D) ≤ (J + D) * (J + D) := Nat.mul_le_mul_right _ (by omega)
   have h3 : (J + D) * (J + D) ≤ (J + D) ^ 3 := by
@@ -842,30 +842,30 @@ theorem degree_add_mul_le_cube (d D J : ℕ) (hd : 1 ≤ d) (hDLeMul : d ≤ D) 
   omega
 
 theorem height_monic_root_le_cube {F : Type} [Field F] [NumberField F] (n J : ℕ) (r : Polynomial F) (x : F)
-    (hr : r.Monic) (hValid : withinBounds n F (fun q => ht q ≤ J) (Polynomial.aeval (X 0) r))
+    (hr : r.Monic) (hRootPoly2 : withinBounds n F (fun q => ht q ≤ J) (Polynomial.aeval (X 0) r))
     (hx : Polynomial.aeval x r = 0) : ht x ≤ (J + auxDegreeBound3 n) ^ 3 := by
   have hy : r.eval x = 0 := by simpa using hx
-  have hdNonneg : 0 < r.natDegree := natDegree_pos_of_monic_root r hr x hy
-  have hDLeMul : r.natDegree ≤ auxDegreeBound3 n := by
+  have hDegPos28 : 0 < r.natDegree := natDegree_pos_of_monic_root r hr x hy
+  have hDegLeBound : r.natDegree ≤ auxDegreeBound3 n := by
     have hmem : Finsupp.single (0 : Fin 2) r.natDegree ∈
         (Polynomial.aeval (X 0 : MvPolynomial (Fin 2) F) r).support := by
       rw [MvPolynomial.mem_support_iff, coeff_embedded_polynomial, hr.coeff_natDegree]
       exact one_ne_zero
     have h := MvPolynomial.le_totalDegree hmem
     simp only [Finsupp.sum_single_index] at h
-    exact h.trans hValid.1
+    exact h.trans hRootPoly2.1
   have hN : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hIndexJ : ∀ i, logHeight₁ (r.coeff i) ≤ J * finrank ℚ F := by
     intro i
-    have h := hValid.2 (Finsupp.single 0 i)
+    have h := hRootPoly2.2 (Finsupp.single 0 i)
     rw [coeff_embedded_polynomial] at h
     unfold ht at h
     rwa [div_le_iff₀ hN] at h
   have hm := mulHeight_monic_root_le r hr x hy
   rw [Finset.card_range, NumberField.totalWeight_eq_finrank] at hm
-  have hlog : logHeight₁ x ≤ finrank ℚ F * Real.log r.natDegree +
+  have hHeightBound71 : logHeight₁ x ≤ finrank ℚ F * Real.log r.natDegree +
       ∑ i ∈ Finset.range r.natDegree, logHeight₁ (r.coeff i) := by
-    have hpd : (0 : ℝ) < r.natDegree := by exact_mod_cast hdNonneg
+    have hpd : (0 : ℝ) < r.natDegree := by exact_mod_cast hDegPos28
     rw [Height.logHeight₁_eq_log_mulHeight₁]
     refine (Real.log_le_log (Height.mulHeight₁_pos _) hm).trans (le_of_eq ?_)
     rw [Real.log_mul (by positivity) (Finset.prod_ne_zero_iff.mpr fun i _ =>
@@ -876,13 +876,13 @@ theorem height_monic_root_le_cube {F : Type} [Field F] [NumberField F] (n J : �
       r.natDegree * (J * finrank ℚ F) := by
     refine (Finset.sum_le_sum fun i _ => hIndexJ i).trans (le_of_eq ?_)
     simp
-  have hLogDegree : Real.log r.natDegree ≤ r.natDegree := Real.log_le_self (by positivity)
-  have hEstimate20 := degree_add_mul_le_cube r.natDegree (auxDegreeBound3 n) J hdNonneg hDLeMul
-  have hNormProd : ((r.natDegree : ℕ) : ℝ) + r.natDegree * J ≤ ((J + auxDegreeBound3 n : ℕ) : ℝ) ^ 3 := by
-    exact_mod_cast hEstimate20
+  have hLogDeg : Real.log r.natDegree ≤ r.natDegree := Real.log_le_self (by positivity)
+  have hCubeBound22 := degree_add_mul_le_cube r.natDegree (auxDegreeBound3 n) J hDegPos28 hDegLeBound
+  have hDegBound : ((r.natDegree : ℕ) : ℝ) + r.natDegree * J ≤ ((J + auxDegreeBound3 n : ℕ) : ℝ) ^ 3 := by
+    exact_mod_cast hCubeBound22
   unfold ht
   rw [div_le_iff₀ hN]
-  push_cast at hNormProd
+  push_cast at hDegBound
   nlinarith
 
 theorem log_norm_mul_le_posLog_inv {F : Type} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F))
@@ -900,7 +900,7 @@ theorem log_norm_mul_le_posLog_inv {F : Type} [Field F] [NumberField F] (v : Hei
     rw [h3] at h2
     exact_mod_cast h2
   have hpos : 0 < FinitePlace.mk v α := (FinitePlace.pos_iff).mpr hα
-  have hNPos : (0 : ℝ) < ((Ideal.absNorm v.asIdeal : NNReal) : ℝ) := by
+  have hNormPos : (0 : ℝ) < ((Ideal.absNorm v.asIdeal : NNReal) : ℝ) := by
     have : (1 : ℝ) < ((Ideal.absNorm v.asIdeal : NNReal) : ℝ) := by exact_mod_cast hN
     linarith
   have h4 : Real.log (FinitePlace.mk v α) ≤ -((k : ℝ) * Real.log (Ideal.absNorm v.asIdeal)) := by
@@ -918,8 +918,8 @@ theorem mul_count_small_le_logHeight {F : Type} [Field F] [NumberField F] (R : H
     k * primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) =>
       R v ∧ v.valuation F α ≤ WithZero.exp (-(k : ℤ))) ≤ logHeight₁ α := by
   set g : HeightOneSpectrum (𝓞 F) → ℝ := fun v => Real.posLog (FinitePlace.mk v α⁻¹) with hg
-  have hgNonneg : ∀ v, 0 ≤ g v := fun v => Real.posLog_nonneg
-  have hFiniteSupport6 : (Function.support g).Finite := by
+  have hGNonneg : ∀ v, 0 ≤ g v := fun v => Real.posLog_nonneg
+  have hSuppFinite2 : (Function.support g).Finite := by
     have hfin : (Function.mulSupport fun w : FinitePlace F => w α⁻¹).Finite :=
       FinitePlace.hasFiniteMulSupport (inv_ne_zero hα)
     refine (hfin.preimage (f := FinitePlace.mk)
@@ -930,7 +930,7 @@ theorem mul_count_small_le_logHeight {F : Type} [Field F] [NumberField F] (R : H
     apply hWitness
     show Real.posLog (FinitePlace.mk v α⁻¹) = 0
     rw [h1, Real.posLog_one]
-  have hHeightBound37 : ∑ᶠ v, g v ≤ logHeight₁ α := by
+  have hSumLeHeight : ∑ᶠ v, g v ≤ logHeight₁ α := by
     rw [← logHeight₁_inv α, NumberField.logHeight₁_eq]
     have h1 : ∑ᶠ v, g v = ∑ᶠ w : FinitePlace F, Real.posLog (w α⁻¹) :=
       finsum_comp_equiv FinitePlace.equivHeightOneSpectrum.symm
@@ -948,8 +948,8 @@ theorem mul_count_small_le_logHeight {F : Type} [Field F] [NumberField F] (R : H
       apply Real.log_pos
       exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v
     exact (lt_of_lt_of_le h2 h1).ne'
-  have hsfin := hFiniteSupport6.subset hsub
-  have hsum : ∑ᶠ v, g v = ∑ v ∈ hFiniteSupport6.toFinset, g v :=
+  have hsfin := hSuppFinite2.subset hsub
+  have hsum : ∑ᶠ v, g v = ∑ v ∈ hSuppFinite2.toFinset, g v :=
     finsum_eq_sum_of_support_subset g (by simp)
   unfold primeLogNormSum
   rw [show (∑ᶠ (v : HeightOneSpectrum (𝓞 F)) (_ : R v ∧ v.valuation F α ≤ WithZero.exp (-(k : ℤ))),
@@ -960,11 +960,11 @@ theorem mul_count_small_le_logHeight {F : Type} [Field F] [NumberField F] (R : H
       ≤ ∑ v ∈ hsfin.toFinset, g v :=
         Finset.sum_le_sum fun v hWitness =>
           log_norm_mul_le_posLog_inv v α hα k ((Set.Finite.mem_toFinset _).mp hWitness).2
-    _ ≤ ∑ v ∈ hFiniteSupport6.toFinset, g v :=
+    _ ≤ ∑ v ∈ hSuppFinite2.toFinset, g v :=
         Finset.sum_le_sum_of_subset_of_nonneg
           (fun v hWitness => (Set.Finite.mem_toFinset _).mpr (hsub ((Set.Finite.mem_toFinset _).mp hWitness)))
-          (fun v _ _ => hgNonneg v)
-    _ ≤ logHeight₁ α := hsum ▸ hHeightBound37
+          (fun v _ _ => hGNonneg v)
+    _ ≤ logHeight₁ α := hsum ▸ hSumLeHeight
 
 theorem inv_le_exp_neg_one_iff (a : WithZero (Multiplicative ℤ)) (ha : a ≠ 0) :
     a⁻¹ ≤ WithZero.exp (-((1 : ℕ) : ℤ)) ↔ 1 < a := by
@@ -1099,14 +1099,14 @@ theorem count_poles_or_zeros_le_four_parts {F : Type} [Field F] [NumberField F] 
       if (1 < v.valuation F x ∨ v.valuation F z < 1) ∧ Q v then
         Real.log (Ideal.absNorm v.asIdeal) else 0).Finite := fun Q =>
     hsupp _ fun v hWitness => if_neg fun h => hWitness h.1
-  have hPairAux11 := ((hQ Q₁).union (hQ Q₂)).subset (Function.support_add _ _)
-  have hSupportTriple := (hPairAux11.union (hQ Q₃)).subset (Function.support_add _ _)
+  have hSuppFinite := ((hQ Q₁).union (hQ Q₂)).subset (Function.support_add _ _)
+  have hSupportTriple := (hSuppFinite.union (hQ Q₃)).subset (Function.support_add _ _)
   have hSupportQuad := (hSupportTriple.union (hQ Q₄)).subset (Function.support_add _ _)
   have e1 := finsum_add_distrib (hQ Q₁) (hQ Q₂)
-  have e2 := finsum_add_distrib hPairAux11 (hQ Q₃)
-  have e3 := finsum_add_distrib hSupportTriple (hQ Q₄)
-  beta_reduce at e1 e2 e3
-  rw [← e1, ← e2, ← e3]
+  have e2 := finsum_add_distrib hSuppFinite (hQ Q₃)
+  have hValFactor := finsum_add_distrib hSupportTriple (hQ Q₄)
+  beta_reduce at e1 e2 hValFactor
+  rw [← e1, ← e2, ← hValFactor]
   refine finsum_le_finsum (hsupp _ fun v hWitness => if_neg hWitness) hSupportQuad ?_
   intro v
   have hL : 0 ≤ Real.log (Ideal.absNorm v.asIdeal) := Real.log_natCast_nonneg _
@@ -1118,7 +1118,7 @@ theorem count_poles_or_zeros_le_four_parts {F : Type} [Field F] [NumberField F] 
 
 theorem mulHeight_le_of_local_bounds3 {K : Type*} [Field K] [Height.AdmissibleAbsValues K] {ι : Type*}
     (t : K) (s : Finset ι) (u : ι → K) (C : ℝ) (hC : 0 ≤ C)
-    (hSup4 : ∀ v ∈ Height.AdmissibleAbsValues.archAbsVal (K := K),
+    (hArchBound13 : ∀ v ∈ Height.AdmissibleAbsValues.archAbsVal (K := K),
       max (v t) 1 ≤ C * ∏ i ∈ s, max (v (u i)) 1)
     (hnon : ∀ v ∈ Height.AdmissibleAbsValues.nonarchAbsVal (K := K),
       max (v t) 1 ≤ ∏ i ∈ s, max (v (u i)) 1) :
@@ -1131,7 +1131,7 @@ theorem mulHeight_le_of_local_bounds3 {K : Type*} [Field K] [Height.AdmissibleAb
   gcongr
   · exact finprod_nonneg fun _ ↦ by positivity
   · exact Multiset.prod_map_nonneg fun _ h ↦ by positivity
-  · exact Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ ↦ by positivity) fun v hWitness ↦ hSup4 v hWitness
+  · exact Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ ↦ by positivity) fun v hWitness ↦ hArchBound13 v hWitness
   · exact finprod_le_finprod₀ (by fun_prop) (fun _ ↦ by positivity) (by fun_prop)
       fun v ↦ hnon v.1 v.2
 
@@ -1156,7 +1156,7 @@ theorem exponent_sum_le_totalDegree2 {R : Type*} [CommSemiring R] (A : MvPolynom
   rwa [Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_two] at h
 
 theorem card_support_le_square_of_degree {R : Type*} [CommSemiring R] (K : ℕ) (A : MvPolynomial (Fin 2) R)
-    (hdeg : A.totalDegree ≤ K) : A.support.card ≤ (K + 1) ^ 2 := by
+    (hDegSum6 : A.totalDegree ≤ K) : A.support.card ≤ (K + 1) ^ 2 := by
   have hinj : Set.InjOn (fun m : Fin 2 →₀ ℕ ↦ (m 0, m 1)) (A.support : Set (Fin 2 →₀ ℕ)) := by
     intro m _ m' _ h
     have h0 : m 0 = m' 0 := congrArg Prod.fst h
@@ -1173,7 +1173,7 @@ theorem card_support_le_square_of_degree {R : Type*} [CommSemiring R] (K : ℕ) 
     _ = (K + 1) ^ 2 := by simp [sq]
 
 theorem abs_monomial_le_of_large_y {K : Type*} [Field K] (v : AbsoluteValue K ℝ) (x y : K) (M : ℝ)
-    (D a b : ℕ) (hM : 1 ≤ M) (hx : v x ≤ M) (hy : M < v y) (hdeg : a + b ≤ D)
+    (D a b : ℕ) (hM : 1 ≤ M) (hx : v x ≤ M) (hy : M < v y) (hDegSum6 : a + b ≤ D)
     (h1 : b + 1 ≤ D) : v (x ^ a * y ^ b) ≤ M * v y ^ (D - 1) := by
   rw [map_mul, map_pow, map_pow]
   have hy1 : 1 ≤ v y := hM.trans hy.le
@@ -1201,7 +1201,7 @@ theorem coeff_top_at_totalDegree (Ψ : MvPolynomial (Fin 2) ℤ) :
     (top Ψ).coeff Ψ.totalDegree = (Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) : ℚ) := by
   rw [top, MvPolynomial.aeval_def, MvPolynomial.eval₂_eq', Polynomial.finsetSum_coeff]
   set D := Ψ.totalDegree
-  have hPointwise : ∀ d : Fin 2 →₀ ℕ, (algebraMap ℤ (Polynomial ℚ)
+  have hCoeffMap : ∀ d : Fin 2 →₀ ℕ, (algebraMap ℤ (Polynomial ℚ)
       ((homogeneousComponent D Ψ).coeff d) *
         ∏ i, (![1, Polynomial.X] : Fin 2 → Polynomial ℚ) i ^ d i).coeff D =
       if d 1 = D then ((homogeneousComponent D Ψ).coeff d : ℚ) else 0 := by
@@ -1211,13 +1211,13 @@ theorem coeff_top_at_totalDegree (Ψ : MvPolynomial (Fin 2) ℤ) :
       Polynomial.C (((homogeneousComponent D Ψ).coeff d : ℤ) : ℚ) by simp,
       Polynomial.coeff_C_mul_X_pow]
     split_ifs with h1 h2 h2 <;> first | rfl | omega
-  simp only [hPointwise]
+  simp only [hCoeffMap]
   rw [Finset.sum_ite, Finset.sum_const_zero, add_zero]
   have hs : ∀ d ∈ (homogeneousComponent D Ψ).support, d 1 = D → d = Finsupp.single 1 D := by
     intro d hd h1
     rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_homogeneousComponent] at hd
-    split_ifs at hd with hdeg
-    · rw [Finsupp.degree_eq_sum, Fin.sum_univ_two] at hdeg
+    split_ifs at hd with hDegSum6
+    · rw [Finsupp.degree_eq_sum, Fin.sum_univ_two] at hDegSum6
       ext i
       fin_cases i <;> simp <;> omega
     · exact absurd rfl hd
@@ -1241,48 +1241,48 @@ theorem frame_pure_y_coeff_ne_zero {K : Type} [Field K] (n : ℕ) (Ψ : MvPolyno
   intro h0
   have htop := coeff_top_at_totalDegree Ψ
   rw [h0, Int.cast_zero] at htop
-  have hEstimate20 := hF.inf.1
+  have hCubeBound22 := hF.inf.1
   by_cases ht : top Ψ = 0
-  · rw [ht, Polynomial.natDegree_zero] at hEstimate20
-    have hC := MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp hEstimate20.symm
-    have hZeroAux : Ψ.coeff 0 = 0 := by
-      rw [← hEstimate20, Finsupp.single_zero] at h0
+  · rw [ht, Polynomial.natDegree_zero] at hCubeBound22
+    have hC := MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp hCubeBound22.symm
+    have hCoeffZero : Ψ.coeff 0 = 0 := by
+      rw [← hCubeBound22, Finsupp.single_zero] at h0
       exact h0
-    rw [hZeroAux, map_zero] at hC
-    have hirr := hF.exists_torsion_mul_eval_ne_zero
+    rw [hCoeffZero, map_zero] at hC
+    have hirr := hF.irred2
     rw [hC, map_zero] at hirr
     exact not_irreducible_zero hirr
   · have hl := Polynomial.leadingCoeff_ne_zero.mpr ht
-    rw [Polynomial.leadingCoeff, hEstimate20, htop] at hl
+    rw [Polynomial.leadingCoeff, hCubeBound22, htop] at hl
     exact hl rfl
 
 theorem abs_y_le_of_curve_equation {K : Type*} [Field K] (v : AbsoluteValue K ℝ) (e n : ℕ)
     (hWitness : ∀ (s : Finset (Fin 2 →₀ ℕ)) (g : (Fin 2 →₀ ℕ) → K) (B : ℝ), 0 ≤ B →
       (∀ i ∈ s, v (g i) ≤ B) → v (∑ i ∈ s, g i) ≤ (s.card : ℝ) ^ e * B)
     (Ψ : MvPolynomial (Fin 2) ℤ) (hc : ∀ m, v (Ψ.coeff m : K) ≤ (2 ^ n : ℝ) ^ e)
-    (hSize21 : Ψ.totalDegree ≤ n) (x y : K)
-    (hLamBound : (Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) : K) ≠ 0) (hΨ : aeval ![x, y] Ψ = 0) :
+    (hDegLe123 : Ψ.totalDegree ≤ n) (x y : K)
+    (hLeadNe17 : (Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) : K) ≠ 0) (hΨ : aeval ![x, y] Ψ = 0) :
     max (v y) 1 ≤ (((n : ℝ) + 1) ^ 2 * 2 ^ n) ^ e * max (v x) 1 *
       max (v (Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) : K)⁻¹) 1 := by
   set D := Ψ.totalDegree with hD
   set M := max (v x) 1 with hMDef
-  set S : ℝ := (((n : ℝ) + 1) ^ 2 * 2 ^ n) ^ e with hS4
+  set S : ℝ := (((n : ℝ) + 1) ^ 2 * 2 ^ n) ^ e with hSetDef6
   have hM1 : 1 ≤ M := le_max_right _ _
   have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hS1 : 1 ≤ S := one_le_pow₀ (one_le_mul_of_one_le_of_one_le
     (one_le_pow₀ (by linarith)) (one_le_pow₀ (by norm_num)))
-  have hLBound2 : 1 ≤ max (v (Ψ.coeff (Finsupp.single 1 D) : K)⁻¹) 1 := le_max_right _ _
+  have hOneLeMax5 : 1 ≤ max (v (Ψ.coeff (Finsupp.single 1 D) : K)⁻¹) 1 := le_max_right _ _
   have hMaxValLe : M ≤ S * M * max (v (Ψ.coeff (Finsupp.single 1 D) : K)⁻¹) 1 := by
     calc M = 1 * M * 1 := by ring
       _ ≤ _ := by gcongr
-  by_cases hyAux4 : v y ≤ M
-  · exact max_le (hyAux4.trans hMaxValLe) (hM1.trans hMaxValLe)
-  push Not at hyAux4
-  have hy1 : 1 ≤ v y := hM1.trans hyAux4.le
+  by_cases hyLe4 : v y ≤ M
+  · exact max_le (hyLe4.trans hMaxValLe) (hM1.trans hMaxValLe)
+  push Not at hyLe4
+  have hy1 : 1 ≤ v y := hM1.trans hyLe4.le
   have hmem : Finsupp.single (1 : Fin 2) D ∈ Ψ.support := by
     rw [MvPolynomial.mem_support_iff]
     intro h
-    apply hLamBound
+    apply hLeadNe17
     rw [h, Int.cast_zero]
   rw [aeval_fin_two_eq_support_sum, ← Finset.add_sum_erase _ _ hmem] at hΨ
   simp only [Finsupp.single_apply, Fin.isValue, one_ne_zero, ↓reduceIte,
@@ -1290,8 +1290,8 @@ theorem abs_y_le_of_curve_equation {K : Type*} [Field K] (v : AbsoluteValue K �
   have hT : ∀ m ∈ Ψ.support.erase (Finsupp.single 1 D), m 0 + m 1 ≤ D ∧ m 1 + 1 ≤ D := by
     intro m hm
     have hNonzero := Finset.ne_of_mem_erase hm
-    have hdeg := exponent_sum_le_totalDegree2 Ψ m (Finset.mem_of_mem_erase hm)
-    refine ⟨hdeg, ?_⟩
+    have hDegSum6 := exponent_sum_le_totalDegree2 Ψ m (Finset.mem_of_mem_erase hm)
+    refine ⟨hDegSum6, ?_⟩
     by_contra hlt
     apply hNonzero
     ext i
@@ -1302,32 +1302,32 @@ theorem abs_y_le_of_curve_equation {K : Type*} [Field K] (v : AbsoluteValue K �
         (Ψ.coeff m : K) * (x ^ m 0 * y ^ m 1) = 0 :=
       Finset.sum_eq_zero fun m hm ↦ absurd (hT m hm).2 (by omega)
     rw [hR, add_zero, show D = 0 by omega, pow_zero, mul_one] at hΨ
-    exact hLamBound (by rw [show D = 0 by omega]; exact hΨ)
+    exact hLeadNe17 (by rw [show D = 0 by omega]; exact hΨ)
   have hcard : ((Ψ.support.erase (Finsupp.single 1 D)).card : ℝ) ≤ ((n : ℝ) + 1) ^ 2 := by
     have h1 := Finset.card_erase_le (s := Ψ.support) (a := Finsupp.single 1 D)
-    have h2 := card_support_le_square_of_degree n Ψ hSize21
+    have h2 := card_support_le_square_of_degree n Ψ hDegLe123
     exact_mod_cast h1.trans h2
   have hR : v (∑ m ∈ Ψ.support.erase (Finsupp.single 1 D), (Ψ.coeff m : K) * (x ^ m 0 * y ^ m 1))
       ≤ S * (M * v y ^ (D - 1)) := by
     have hB : 0 ≤ (2 ^ n : ℝ) ^ e * (M * v y ^ (D - 1)) := by positivity
     refine (hWitness _ _ _ hB fun m hm ↦ ?_).trans ?_
     · rw [map_mul]
-      exact mul_le_mul (hc m) (abs_monomial_le_of_large_y v x y M D _ _ hM1 (le_max_left _ _) hyAux4
+      exact mul_le_mul (hc m) (abs_monomial_le_of_large_y v x y M D _ _ hM1 (le_max_left _ _) hyLe4
         (hT m hm).1 (hT m hm).2) (by positivity) (by positivity)
-    · rw [hS4, mul_pow, ← mul_assoc]
+    · rw [hSetDef6, mul_pow, ← mul_assoc]
       gcongr
-  have hLamNonneg : 0 < v (Ψ.coeff (Finsupp.single 1 D) : K) := v.pos hLamBound
+  have hCoeffPos3 : 0 < v (Ψ.coeff (Finsupp.single 1 D) : K) := v.pos hLeadNe17
   have heq : v (Ψ.coeff (Finsupp.single 1 D) : K) * v y ^ D =
       v (∑ m ∈ Ψ.support.erase (Finsupp.single 1 D), (Ψ.coeff m : K) * (x ^ m 0 * y ^ m 1)) := by
     rw [← map_pow, ← map_mul, eq_neg_of_add_eq_zero_left hΨ, AbsoluteValue.map_neg]
-  have hDivisor : v y ^ D = v y * v y ^ (D - 1) := by
+  have hPowSplit : v y ^ D = v y * v y ^ (D - 1) := by
     rw [← pow_succ']
     congr 1
     omega
   have hpos : 0 < v y ^ (D - 1) := by positivity
   have key : v (Ψ.coeff (Finsupp.single 1 D) : K) * v y ≤ S * M := by
     have h := heq ▸ hR
-    rw [hDivisor] at h
+    rw [hPowSplit] at h
     nlinarith
   have hinv : v (Ψ.coeff (Finsupp.single 1 D) : K)⁻¹ = (v (Ψ.coeff (Finsupp.single 1 D) : K))⁻¹ :=
     map_inv₀ v _
@@ -1358,15 +1358,15 @@ theorem abs_eval_le_coeff_product {K : Type*} [Field K] (v : AbsoluteValue K ℝ
     refine hWitness _ _ _ hB fun m hm ↦ ?_
     simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
     rw [map_mul, map_mul, map_pow, map_pow]
-    have hdeg := exponent_sum_le_totalDegree2 A m hm
-    have hxFamily : v x ≤ N := (le_max_left _ _).trans (le_max_left _ _)
-    have hClosed3 : v y ≤ N := (le_max_right _ _).trans (le_max_left _ _)
+    have hDegSum6 := exponent_sum_le_totalDegree2 A m hm
+    have hXLeN : v x ≤ N := (le_max_left _ _).trans (le_max_left _ _)
+    have hYLeN : v y ≤ N := (le_max_right _ _).trans (le_max_left _ _)
     calc v (A.coeff m) * (v x ^ m 0 * v y ^ m 1) ≤ P * (N ^ m 0 * N ^ m 1) := by
           gcongr
           exact Finset.le_prod_max_one hm fun m ↦ v (A.coeff m)
       _ = P * N ^ (m 0 + m 1) := by rw [pow_add]
       _ ≤ P * N ^ A.totalDegree :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hN1 hdeg) (by positivity)
+          mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hN1 hDegSum6) (by positivity)
   refine max_le ?_ ?_
   · calc v (eval ![x, y] A) ≤ (A.support.card : ℝ) ^ e * (P * N ^ A.totalDegree) := hsum
       _ ≤ ((A.support.card : ℝ) + 1) ^ e * (P * N ^ A.totalDegree) := by
@@ -1387,8 +1387,8 @@ theorem abs_eval_le_of_curve_equation {K : Type*} [Field K] (v : AbsoluteValue K
     (hWitness : ∀ (s : Finset (Fin 2 →₀ ℕ)) (g : (Fin 2 →₀ ℕ) → K) (B : ℝ), 0 ≤ B →
       (∀ i ∈ s, v (g i) ≤ B) → v (∑ i ∈ s, g i) ≤ (s.card : ℝ) ^ e * B)
     (Ψ : MvPolynomial (Fin 2) ℤ) (hc : ∀ m, v (Ψ.coeff m : K) ≤ (2 ^ n : ℝ) ^ e)
-    (hSize21 : Ψ.totalDegree ≤ n) (x y : K)
-    (hLamBound : (Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) : K) ≠ 0) (hΨ : aeval ![x, y] Ψ = 0)
+    (hDegLe123 : Ψ.totalDegree ≤ n) (x y : K)
+    (hLeadNe17 : (Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) : K) ≠ 0) (hΨ : aeval ![x, y] Ψ = 0)
     (A : MvPolynomial (Fin 2) K) :
     max (v (eval ![x, y] A)) 1 ≤ (((A.support.card : ℝ) + 1) *
         (((n : ℝ) + 1) ^ 2 * 2 ^ n) ^ A.totalDegree) ^ e *
@@ -1400,12 +1400,12 @@ theorem abs_eval_le_of_curve_equation {K : Type*} [Field K] (v : AbsoluteValue K
   set T : ℝ := ((n : ℝ) + 1) ^ 2 * 2 ^ n
   set P := ∏ m ∈ A.support, max (v (A.coeff m)) 1
   have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have hT1 : 1 ≤ T ^ e := one_le_pow₀ (one_le_mul_of_one_le_of_one_le
+  have hOneLePow : 1 ≤ T ^ e := one_le_pow₀ (one_le_mul_of_one_le_of_one_le
     (one_le_pow₀ (by linarith)) (one_le_pow₀ (by norm_num)))
-  have hy := abs_y_le_of_curve_equation v e n hWitness Ψ hc hSize21 x y hLamBound hΨ
+  have hy := abs_y_le_of_curve_equation v e n hWitness Ψ hc hDegLe123 x y hLeadNe17 hΨ
   have hN : max (max (v x) (v y)) 1 ≤ T ^ e * max (v x) 1 * max (v w) 1 := by
     have hM1 : 1 ≤ max (v x) 1 := le_max_right _ _
-    have hLBound2 : 1 ≤ max (v w) 1 := le_max_right _ _
+    have hOneLeMax5 : 1 ≤ max (v w) 1 := le_max_right _ _
     have hMaxValLe : max (v x) 1 ≤ T ^ e * max (v x) 1 * max (v w) 1 := by
       calc max (v x) 1 = 1 * max (v x) 1 * 1 := by ring
         _ ≤ _ := by gcongr
@@ -1433,13 +1433,13 @@ theorem abs_eval_le_of_curve_equation {K : Type*} [Field K] (v : AbsoluteValue K
 
 theorem mulHeight_int_cast_le {K : Type*} [Field K] [Height.AdmissibleAbsValues K] (z : ℤ)
     (hz : z ≠ 0) : Height.mulHeight₁ (z : K) ≤ |(z : ℝ)| ^ Height.totalWeight K := by
-  have hLt : (1 : ℝ) ≤ |(z : ℝ)| := by
+  have hOneLeAbs : (1 : ℝ) ≤ |(z : ℝ)| := by
     rw [← Int.cast_abs]
     exact_mod_cast Int.one_le_abs hz
   have h := mulHeight_le_of_local_bounds3 (z : K) (∅ : Finset Unit) (fun _ ↦ 0) |(z : ℝ)| (abs_nonneg _)
     (fun v _ ↦ by
       rw [Finset.prod_empty, mul_one]
-      exact max_le (abs_int_cast_le v z) hLt)
+      exact max_le (abs_int_cast_le v z) hOneLeAbs)
     (fun v hWitness ↦ by
       rw [Finset.prod_empty]
       exact max_le (nonarch_abs_int_cast_le_one v (Height.AdmissibleAbsValues.isNonarchimedean v hWitness) z)
@@ -1454,13 +1454,13 @@ theorem logHeight_eval_le_of_frame {F : Type} [Field F] [NumberField F] (n : ℕ
   classical
   set k := A.totalDegree with hk
   set d := finrank ℚ F with hd
-  have hdNonneg : (0 : ℝ) < d := by exact_mod_cast Module.finrank_pos
-  have hSlotAdd : Height.totalWeight F = d := NumberField.totalWeight_eq_finrank F
+  have hDegPos28 : (0 : ℝ) < d := by exact_mod_cast Module.finrank_pos
+  have hWeightEq : Height.totalWeight F = d := NumberField.totalWeight_eq_finrank F
   have hPolyAux10 := frame_pure_y_coeff_ne_zero n Ψ c s b x y hF
   set leadingCoeff3 := Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) with hLeadingCoeffDef
-  have hLamBound : (leadingCoeff3 : F) ≠ 0 := Int.cast_ne_zero.mpr hPolyAux10
+  have hLeadNe17 : (leadingCoeff3 : F) ≠ 0 := Int.cast_ne_zero.mpr hPolyAux10
   have hΨ := hF.point.2.2
-  have hSize21 := hF.size.1.1
+  have hDegLe123 := hF.size.1.1
   have hCoeffBound : ∀ m, |(Ψ.coeff m : ℝ)| ≤ 2 ^ n := by
     intro m
     by_cases hm : m ∈ Ψ.support
@@ -1477,14 +1477,14 @@ theorem logHeight_eval_le_of_frame {F : Type} [Field F] [NumberField F] (n : ℕ
   have hCNonneg : 0 ≤ C := by positivity
   let u : Option (Option (Fin 2 →₀ ℕ)) → F := fun o ↦
     Option.elim o (x ^ k) fun o' ↦ Option.elim o' ((leadingCoeff3 : F)⁻¹ ^ k) A.coeff
-  have hProdBound : ∀ f : F → ℝ, ∏ i ∈ Finset.insertNone (Finset.insertNone A.support), f (u i) =
+  have hProdInsert : ∀ f : F → ℝ, ∏ i ∈ Finset.insertNone (Finset.insertNone A.support), f (u i) =
       f (x ^ k) * (f ((leadingCoeff3 : F)⁻¹ ^ k) * ∏ m ∈ A.support, f (A.coeff m)) := by
     intro f
     simp [Finset.prod_insertNone, u]
-  have hMainBound := mulHeight_le_of_local_bounds3 (eval ![x, y] A) (Finset.insertNone (Finset.insertNone A.support))
+  have hProdBound2 := mulHeight_le_of_local_bounds3 (eval ![x, y] A) (Finset.insertNone (Finset.insertNone A.support))
     u C hCNonneg
     (fun v _ ↦ by
-      rw [hProdBound (fun t ↦ max (v t) 1)]
+      rw [hProdInsert (fun t ↦ max (v t) 1)]
       have h := abs_eval_le_of_curve_equation v 1 n
         (fun s g B hB h ↦ by
           rw [pow_one]
@@ -1492,30 +1492,30 @@ theorem logHeight_eval_le_of_frame {F : Type} [Field F] [NumberField F] (n : ℕ
             _ ≤ ∑ _i ∈ s, B := Finset.sum_le_sum h
             _ = s.card * B := by rw [Finset.sum_const, nsmul_eq_mul])
         Ψ (fun m ↦ by rw [pow_one]; exact (abs_int_cast_le v _).trans (hCoeffBound m))
-        hSize21 x y hLamBound hΨ A
+        hDegLe123 x y hLeadNe17 hΨ A
       rwa [pow_one] at h)
     (fun v hWitness ↦ by
-      rw [hProdBound (fun t ↦ max (v t) 1)]
+      rw [hProdInsert (fun t ↦ max (v t) 1)]
       have hna := Height.AdmissibleAbsValues.isNonarchimedean v hWitness
       have h := abs_eval_le_of_curve_equation v 0 n
         (fun s g B hB h ↦ by
           rw [pow_zero, one_mul]
           exact nonarch_abs_sum_le2 v hna s g B hB h)
         Ψ (fun m ↦ by rw [pow_zero]; exact nonarch_abs_int_cast_le_one v hna _)
-        hSize21 x y hLamBound hΨ A
+        hDegLe123 x y hLeadNe17 hΨ A
       rwa [pow_zero, one_mul] at h)
-  rw [hProdBound Height.mulHeight₁, hSlotAdd, Height.mulHeight₁_pow, Height.mulHeight₁_pow,
-    Height.mulHeight₁_inv] at hMainBound
-  have hHeightLe27 : Height.mulHeight₁ (leadingCoeff3 : F) ≤ |(leadingCoeff3 : ℝ)| ^ d := by
+  rw [hProdInsert Height.mulHeight₁, hWeightEq, Height.mulHeight₁_pow, Height.mulHeight₁_pow,
+    Height.mulHeight₁_inv] at hProdBound2
+  have hHeightLead : Height.mulHeight₁ (leadingCoeff3 : F) ≤ |(leadingCoeff3 : ℝ)| ^ d := by
     have h := mulHeight_int_cast_le (K := F) leadingCoeff3 hPolyAux10
-    rwa [hSlotAdd] at h
+    rwa [hWeightEq] at h
   have hpos : ∀ t : F, 0 < Height.mulHeight₁ t := Height.mulHeight₁_pos
-  have hlog : logHeight₁ (eval ![x, y] A) ≤ d * Real.log C + (k * logHeight₁ x +
+  have hHeightBound71 : logHeight₁ (eval ![x, y] A) ≤ d * Real.log C + (k * logHeight₁ x +
       (k * Real.log (Height.mulHeight₁ (leadingCoeff3 : F)) +
         ∑ m ∈ A.support, logHeight₁ (A.coeff m))) := by
-    have hConstPos2 : 0 < C := by positivity
+    have hCPos : 0 < C := by positivity
     rw [Height.logHeight₁_eq_log_mulHeight₁]
-    refine (Real.log_le_log (hpos _) hMainBound).trans (le_of_eq ?_)
+    refine (Real.log_le_log (hpos _) hProdBound2).trans (le_of_eq ?_)
     have hp : 0 < ∏ m ∈ A.support, Height.mulHeight₁ (A.coeff m) :=
       Finset.prod_pos fun m _ ↦ hpos _
     rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity)
@@ -1524,42 +1524,42 @@ theorem logHeight_eval_le_of_frame {F : Type} [Field F] [NumberField F] (n : ℕ
       Height.logHeight₁_eq_log_mulHeight₁]
     simp only [Height.logHeight₁_eq_log_mulHeight₁]
   have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have hkReal : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  have hKNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have hcard : (A.support.card : ℝ) ≤ ((auxDegreeBound3 n : ℝ) + 1) ^ 2 := by
     exact_mod_cast card_support_le_square_of_degree (auxDegreeBound3 n) A hA.1
-  have hFactorD : (k : ℝ) ≤ auxDegreeBound3 n := by exact_mod_cast hA.1
+  have hKLe : (k : ℝ) ≤ auxDegreeBound3 n := by exact_mod_cast hA.1
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num)
     linarith
-  have hLogN2 : Real.log ((n : ℝ) + 1) ≤ n := by
+  have hLogLe : Real.log ((n : ℝ) + 1) ≤ n := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < n + 1 by linarith)
     linarith
   have hLogTLe : Real.log T ≤ 3 * n := by
     rw [hT, Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow]
     push_cast
     nlinarith
-  have hLogNe : Real.log C ≤ A.support.card + 3 * n * k := by
+  have hLogCLe : Real.log C ≤ A.support.card + 3 * n * k := by
     rw [hC, Real.log_mul (by positivity) (by positivity), Real.log_pow]
     have h1 := Real.log_le_sub_one_of_pos (show (0 : ℝ) < A.support.card + 1 by positivity)
     nlinarith
-  have hLogL : Real.log (Height.mulHeight₁ (leadingCoeff3 : F)) ≤ d * n := by
-    have hLamBound2 : (1 : ℝ) ≤ |(leadingCoeff3 : ℝ)| := by
+  have hLogHeightLead : Real.log (Height.mulHeight₁ (leadingCoeff3 : F)) ≤ d * n := by
+    have hAbsBound15 : (1 : ℝ) ≤ |(leadingCoeff3 : ℝ)| := by
       rw [← Int.cast_abs]
       exact_mod_cast Int.one_le_abs hPolyAux10
-    have hLogTwo3 : |(leadingCoeff3 : ℝ)| ≤ 2 ^ n := hCoeffBound _
+    have hLeadAbsLe : |(leadingCoeff3 : ℝ)| ≤ 2 ^ n := hCoeffBound _
     calc Real.log (Height.mulHeight₁ (leadingCoeff3 : F)) ≤ Real.log (|(leadingCoeff3 : ℝ)| ^ d) :=
-          Real.log_le_log (hpos _) hHeightLe27
+          Real.log_le_log (hpos _) hHeightLead
       _ = d * Real.log |(leadingCoeff3 : ℝ)| := Real.log_pow _ _
       _ ≤ d * Real.log (2 ^ n) := by
           gcongr
       _ = d * (n * Real.log 2) := by rw [Real.log_pow]
       _ ≤ d * n :=
           mul_le_mul_of_nonneg_left (by nlinarith) (Nat.cast_nonneg _)
-  have hSum10 : ∑ m ∈ A.support, logHeight₁ (A.coeff m) ≤ A.support.card * (d * J) := by
+  have hCoeffHeightSum : ∑ m ∈ A.support, logHeight₁ (A.coeff m) ≤ A.support.card * (d * J) := by
     have hq : ∀ m ∈ A.support, logHeight₁ (A.coeff m) ≤ d * J := by
       intro m _
       have h : logHeight₁ (A.coeff m) / d ≤ J := hA.2 m
-      rw [div_le_iff₀ hdNonneg] at h
+      rw [div_le_iff₀ hDegPos28] at h
       linarith
     calc ∑ m ∈ A.support, logHeight₁ (A.coeff m) ≤ ∑ _m ∈ A.support, (d : ℝ) * J :=
           Finset.sum_le_sum hq
@@ -1569,13 +1569,13 @@ theorem logHeight_eval_le_of_frame {F : Type} [Field F] [NumberField F] (n : ℕ
       ((auxDegreeBound3 n : ℝ) + 1) ^ 2 * (J + 2 * n + 2) := by
     have hD0 : (0 : ℝ) ≤ auxDegreeBound3 n := Nat.cast_nonneg _
     have e1 := mul_le_mul_of_nonneg_right hcard (by linarith : (0 : ℝ) ≤ J + 1)
-    have e2 := mul_le_mul_of_nonneg_left hFactorD (by linarith : (0 : ℝ) ≤ 4 * n)
-    have e3 : 4 * (auxDegreeBound3 n : ℝ) ≤ ((auxDegreeBound3 n : ℝ) + 1) ^ 2 := by nlinarith [sq_nonneg ((auxDegreeBound3 n : ℝ) - 1)]
-    have hEstimate12 := mul_le_mul_of_nonneg_left e3 hnNonneg
+    have e2 := mul_le_mul_of_nonneg_left hKLe (by linarith : (0 : ℝ) ≤ 4 * n)
+    have hValFactor : 4 * (auxDegreeBound3 n : ℝ) ≤ ((auxDegreeBound3 n : ℝ) + 1) ^ 2 := by nlinarith [sq_nonneg ((auxDegreeBound3 n : ℝ) - 1)]
+    have hMulBound := mul_le_mul_of_nonneg_left hValFactor hnNonneg
     nlinarith
-  have f1 := mul_le_mul_of_nonneg_left hLogNe hdNonneg.le
-  have f2 := mul_le_mul_of_nonneg_left hLogL hkReal
-  have hCombined3 := mul_le_mul_of_nonneg_left hX hdNonneg.le
+  have f1 := mul_le_mul_of_nonneg_left hLogCLe hDegPos28.le
+  have f2 := mul_le_mul_of_nonneg_left hLogHeightLead hKNonneg
+  have hMulBoundX := mul_le_mul_of_nonneg_left hX hDegPos28.le
   nlinarith
 
 theorem combined_error_le_sixth_power (n J : ℕ) (hn : 1 ≤ n) :
@@ -1584,7 +1584,7 @@ theorem combined_error_le_sixth_power (n J : ℕ) (hn : 1 ≤ n) :
   have hN : quadraticDegreeBound n ≤ 252 * n ^ 2 := by
     unfold quadraticDegreeBound
     nlinarith
-  have hSumBound7 : 52 * n ≤ auxDegreeBound3 n := by
+  have hFiftyTwo : 52 * n ≤ auxDegreeBound3 n := by
     unfold auxDegreeBound3
     rw [mul_pow]
     exact Nat.mul_le_mul (by norm_num) (Nat.le_self_pow (by norm_num) n)
@@ -1593,14 +1593,14 @@ theorem combined_error_le_sixth_power (n J : ℕ) (hn : 1 ≤ n) :
   have hD1 : 1 ≤ D := by omega
   have h1 : (D + 1) ^ 2 ≤ 4 * D ^ 2 := by nlinarith
   have h3 : 806400 * n ^ 3 + 4 ≤ 6 * D ^ 3 := by
-    have hc : (52 * n) ^ 3 ≤ D ^ 3 := Nat.pow_le_pow_left hSumBound7 3
+    have hc : (52 * n) ^ 3 ≤ D ^ 3 := Nat.pow_le_pow_left hFiftyTwo 3
     have hn3 : 1 ≤ n ^ 3 := Nat.one_le_pow _ _ hn
     rw [mul_pow] at hc
     norm_num at hc
     omega
   have h4 : 806400 * n ^ 4 + 8 * n + 8 ≤ D ^ 4 := by
-    have hc : (52 * n) ^ 4 ≤ D ^ 4 := Nat.pow_le_pow_left hSumBound7 4
-    have hnLarge2 : n ≤ n ^ 4 := Nat.le_self_pow (by norm_num) n
+    have hc : (52 * n) ^ 4 ≤ D ^ 4 := Nat.pow_le_pow_left hFiftyTwo 4
+    have hNLePow : n ≤ n ^ 4 := Nat.le_self_pow (by norm_num) n
     rw [mul_pow] at hc
     norm_num at hc
     omega
@@ -1608,7 +1608,7 @@ theorem combined_error_le_sixth_power (n J : ℕ) (hn : 1 ≤ n) :
     calc N * (400 * (n + 1) * (D + 1) ^ 2) ≤ (252 * n ^ 2) * (800 * n * (4 * D ^ 2)) :=
           Nat.mul_le_mul hN (Nat.mul_le_mul (by omega) h1)
       _ = 806400 * n ^ 3 * D ^ 2 := by ring
-  have hExp : (J + D) ^ 6 = D ^ 6 + 6 * J * D ^ 5 +
+  have hExpand : (J + D) ^ 6 = D ^ 6 + 6 * J * D ^ 5 +
       J ^ 2 * (15 * D ^ 4 + 20 * J * D ^ 3 + 15 * J ^ 2 * D ^ 2 + 6 * J ^ 3 * D + J ^ 4) := by
     ring
   calc N * (400 * (n + 1) * (D + 1) ^ 2) * (J + n) + (D + 1) ^ 2 * (J + 2 * n + 2)
@@ -1619,20 +1619,20 @@ theorem combined_error_le_sixth_power (n J : ℕ) (hn : 1 ≤ n) :
         Nat.add_le_add (Nat.mul_le_mul_left _ h3) (Nat.mul_le_mul_left _ h4)
     _ = 6 * J * D ^ 5 + D ^ 6 := by ring
     _ ≤ (J + D) ^ 6 := by
-        rw [hExp]
+        rw [hExpand]
         omega
 
-end uniformizer_dvd_of_reduction_zero
+end FrameBounds2
 
 theorem frame_bound_of_auxiliary_relations : FrameCountHeightInequality := by
-  intro F _ _ n Ψ c s b x y hFApplied J f Φ _hf hΦ hC hfx
-  obtain ⟨A, r, S, hAProp2, hADegree, hr, hrBound8, hr0, hCardS, hSProp, hloc⟩ :=
-    uniformizer_dvd_of_reduction_zero.exists_auxiliary_with_valuation_bound n Ψ c s b x y hFApplied J f Φ hΦ hC hfx
+  intro F _ _ n Ψ c s b x y hFrame37 J f Φ _hf hΦ hC hfx
+  obtain ⟨A, r, S, hAProp2, hCoeffBound2, hr, hrBound8, hr0, hRootCond, hRootBound, hloc⟩ :=
+    FrameBounds2.exists_auxiliary_with_valuation_bound n Ψ c s b x y hFrame37 J f Φ hΦ hC hfx
   by_cases hα : eval ![x, y] A = 0
-  · exact Or.inl (uniformizer_dvd_of_reduction_zero.height_monic_root_le_cube n J r x hr hrBound8 (hr0 hα))
+  · exact Or.inl (FrameBounds2.height_monic_root_le_cube n J r x hr hrBound8 (hr0 hα))
   right
-  have hn : 1 ≤ n := (uniformizer_dvd_of_reduction_zero.frame_exists_bounded_unit_control n Ψ c s b x y hFApplied).1
-  have hU := uniformizer_dvd_of_reduction_zero.count_poles_or_zeros_le_four_parts x (Polynomial.aeval x f) hfx
+  have hn : 1 ≤ n := (FrameBounds2.frame_exists_bounded_unit_control n Ψ c s b x y hFrame37).1
+  have hU := FrameBounds2.count_poles_or_zeros_le_four_parts x (Polynomial.aeval x f) hfx
     (fun v => ∃ q ∈ ({x} : Finset F), 1 < v.valuation F q) (fun v => ∃ q ∈ S, 1 < v.valuation F q)
     (fun v => ∃ i j, (∀ k, v.valuation F (s k) ≤ v.valuation F (s j)) ∧
       v.valuation F (s i / s j) < 1 ∧ WithZero.exp (-7 : ℤ) < v.valuation F (s i / s j))
@@ -1648,22 +1648,22 @@ theorem frame_bound_of_auxiliary_relations : FrameCountHeightInequality := by
       refine Or.inr (Or.inr (Or.inr ?_))
       push Not at h2
       exact hloc v h2 (not_lt.mp h1) (hWitness.resolve_left h1) h3)
-  have h1 := (uniformizer_dvd_of_reduction_zero.count_poles_and_ratio_gaps_le
+  have h1 := (FrameBounds2.count_poles_and_ratio_gaps_le
     (fun v => 1 < v.valuation F x ∨ v.valuation F (Polynomial.aeval x f) < 1) {x} s).1
-  have h2 := (uniformizer_dvd_of_reduction_zero.count_poles_and_ratio_gaps_le
+  have h2 := (FrameBounds2.count_poles_and_ratio_gaps_le
     (fun v => 1 < v.valuation F x ∨ v.valuation F (Polynomial.aeval x f) < 1) S s).1
-  have h3 := (uniformizer_dvd_of_reduction_zero.count_poles_and_ratio_gaps_le
-    (fun v => 1 < v.valuation F x ∨ v.valuation F (Polynomial.aeval x f) < 1) S s).2 hFApplied.point.1.2.1
-  have h4 := uniformizer_dvd_of_reduction_zero.mul_count_small_le_logHeight
+  have h3 := (FrameBounds2.count_poles_and_ratio_gaps_le
+    (fun v => 1 < v.valuation F x ∨ v.valuation F (Polynomial.aeval x f) < 1) S s).2 hFrame37.point.1.2.1
+  have h4 := FrameBounds2.mul_count_small_le_logHeight
     (fun v => 1 < v.valuation F x ∨ v.valuation F (Polynomial.aeval x f) < 1) _ hα (quadraticDegreeBound n)
-  have h5 := uniformizer_dvd_of_reduction_zero.logHeight_eval_le_of_frame n Ψ c s b x y hFApplied J A hAProp2
-  have hL := uniformizer_dvd_of_reduction_zero.combined_error_le_sixth_power n J hn
+  have h5 := FrameBounds2.logHeight_eval_le_of_frame n Ψ c s b x y hFrame37 J A hAProp2
+  have hL := FrameBounds2.combined_error_le_sixth_power n J hn
   rw [Finset.sum_singleton] at h1
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have h6 : ∑ q ∈ S, logHeight₁ q ≤ S.card * (finrank ℚ F * (J + n)) := by
+  have hSumHeight : ∑ q ∈ S, logHeight₁ q ≤ S.card * (finrank ℚ F * (J + n)) := by
     have hq : ∀ q ∈ S, logHeight₁ q ≤ finrank ℚ F * (J + n) := by
       intro q hq
-      have := hSProp q hq
+      have := hRootBound q hq
       unfold ht at this
       rw [div_le_iff₀ hd] at this
       linarith
@@ -1673,27 +1673,27 @@ theorem frame_bound_of_auxiliary_relations : FrameCountHeightInequality := by
     unfold logHeight₁
     exact Real.log_nonneg (one_le_mulHeight₁ x)
   have hN : (0 : ℝ) ≤ quadraticDegreeBound n := Nat.cast_nonneg _
-  have hK : (S.card : ℝ) ≤ 400 * (n + 1) * (auxDegreeBound3 n + 1) ^ 2 := by exact_mod_cast hCardS
-  have hdeg : ((A.totalDegree : ℕ) : ℝ) + 2 * quadraticDegreeBound n + 1 ≤ quadraticDegreeBound n * f.natDegree := by
-    exact_mod_cast hADegree
+  have hK : (S.card : ℝ) ≤ 400 * (n + 1) * (auxDegreeBound3 n + 1) ^ 2 := by exact_mod_cast hRootCond
+  have hDegSum6 : ((A.totalDegree : ℕ) : ℝ) + 2 * quadraticDegreeBound n + 1 ≤ quadraticDegreeBound n * f.natDegree := by
+    exact_mod_cast hCoeffBound2
   have hL' : ((quadraticDegreeBound n : ℕ) : ℝ) * (400 * (n + 1) * (auxDegreeBound3 n + 1) ^ 2) * (J + n) +
       (auxDegreeBound3 n + 1) ^ 2 * (J + 2 * n + 2) ≤ (J + auxDegreeBound3 n) ^ 6 := by exact_mod_cast hL
-  have hNotConstant : (0 : ℝ) ≤ J + n := by positivity
+  have hJNNonneg : (0 : ℝ) ≤ J + n := by positivity
   have m1 := mul_le_mul_of_nonneg_left hU hN
-  have rho_inv_mul_rho := mul_le_mul_of_nonneg_left h1 hN
-  have hBound2_2 := mul_le_mul_of_nonneg_left (h2.trans h6) hN
-  have hMul2 := mul_le_mul_of_nonneg_left h3 hN
-  have hStep := mul_le_mul_of_nonneg_right hdeg hH
-  have hKeyAux := mul_le_mul_of_nonneg_left hL' hd.le
-  have hMemPow : (quadraticDegreeBound n : ℝ) * (S.card * (finrank ℚ F * (J + n))) ≤
+  have hMulOne := mul_le_mul_of_nonneg_left h1 hN
+  have hMulTwo := mul_le_mul_of_nonneg_left (h2.trans hSumHeight) hN
+  have hMulThree := mul_le_mul_of_nonneg_left h3 hN
+  have hMulHom := mul_le_mul_of_nonneg_right hDegSum6 hH
+  have hMulL := mul_le_mul_of_nonneg_left hL' hd.le
+  have hFinalBound : (quadraticDegreeBound n : ℝ) * (S.card * (finrank ℚ F * (J + n))) ≤
       finrank ℚ F * ((quadraticDegreeBound n : ℝ) * (400 * (n + 1) * (auxDegreeBound3 n + 1) ^ 2) * (J + n)) := by
-    have := mul_le_mul_of_nonneg_left hK (mul_nonneg hN (mul_nonneg hd.le hNotConstant))
+    have := mul_le_mul_of_nonneg_left hK (mul_nonneg hN (mul_nonneg hd.le hJNNonneg))
     nlinarith
   have key : (quadraticDegreeBound n : ℝ) * primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) =>
       1 < v.valuation F x ∨ v.valuation F (Polynomial.aeval x f) < 1) + (quadraticDegreeBound n + 1) * logHeight₁ x ≤
       quadraticDegreeBound n * smallOrderCount s + quadraticDegreeBound n * f.natDegree * logHeight₁ x +
         finrank ℚ F * ((J + auxDegreeBound3 n) ^ 6) := by
-    beta_reduce at m1 rho_inv_mul_rho hBound2_2 hMul2 h4 ⊢
+    beta_reduce at m1 hMulOne hMulTwo hMulThree h4 ⊢
     linarith
   unfold ht
   apply le_of_mul_le_mul_right _ hd
@@ -1704,12 +1704,12 @@ theorem frame_bound_of_auxiliary_relations : FrameCountHeightInequality := by
       quadraticDegreeBound n * primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) =>
       1 < v.valuation F x ∨ v.valuation F (Polynomial.aeval x f) < 1) + (quadraticDegreeBound n + 1) * logHeight₁ x := by
     field_simp
-  have e3 : ((quadraticDegreeBound n : ℝ) * smallOrderCount s / finrank ℚ F + (J + auxDegreeBound3 n) ^ 6 +
+  have hValFactor : ((quadraticDegreeBound n : ℝ) * smallOrderCount s / finrank ℚ F + (J + auxDegreeBound3 n) ^ 6 +
       quadraticDegreeBound n * f.natDegree * (logHeight₁ x / finrank ℚ F)) * finrank ℚ F =
       quadraticDegreeBound n * smallOrderCount s + quadraticDegreeBound n * f.natDegree * logHeight₁ x + finrank ℚ F * ((J + auxDegreeBound3 n) ^ 6) := by
     field_simp
     ring
-  rw [e2, e3]
+  rw [e2, hValFactor]
   exact key
 
 end ArithmeticCore.DiophantineExamples.Field

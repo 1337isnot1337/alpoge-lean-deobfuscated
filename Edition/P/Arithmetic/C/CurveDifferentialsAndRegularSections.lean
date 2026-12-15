@@ -13,7 +13,7 @@ namespace ArithmeticCore.EffectiveSectionBounds
 
 open Polynomial IntermediateField Module V.SchemeSetting2 V.Vojta HeightTransfer2 PadicCubicGrowth PadicCubicGrowth.bounded_family_reduction
 
-section FieldEmbeddings
+section Derivations6
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
 theorem mem_valuation_subring_of_is_integral6 (O : ValuationSubring K) (hO : ∀ c : k, algebraMap k K c ∈ O) {x : K} (hx : IsIntegral k x) :
@@ -24,7 +24,7 @@ theorem mem_valuation_subring_of_is_integral6 (O : ValuationSubring K) (hO : ∀
 
 theorem curve_points_nonempty [IsAlgClosed k] (h : PadicCubicGrowth.IsCurveFunctionField k K) : (PadicCubicGrowth.points2 k K).Nonempty := by
   obtain ⟨t, ht, -⟩ := h.1
-  obtain ⟨O, hO, hOAux3⟩ : ∃ O : ValuationSubring K, (∀ c : k, algebraMap k K c ∈ O) ∧ t ∉ O := by
+  obtain ⟨O, hO, htNotMem⟩ : ∃ O : ValuationSubring K, (∀ c : k, algebraMap k K c ∈ O) ∧ t ∉ O := by
     by_contra! all
     obtain ⟨c, rfl⟩ := exists_constant_of_mem_all_valuations h t all
     exact ht (isAlgebraic_algebraMap c)
@@ -35,7 +35,7 @@ theorem curve_points_nonempty [IsAlgClosed k] (h : PadicCubicGrowth.IsCurveFunct
   have := finite_dimensional_of_transcendental2 h y fun alg => by
     obtain ⟨c, rfl⟩ := h.2 y alg
     simpa using one c
-  refine hOAux3 (mem_valuation_subring_of_is_integral6 (k := k⟮y⟯) O (fun c => ?_) (Algebra.IsIntegral.isIntegral t))
+  refine htNotMem (mem_valuation_subring_of_is_integral6 (k := k⟮y⟯) O (fun c => ?_) (Algebra.IsIntegral.isIntegral t))
   obtain ⟨r, s, e⟩ := (mem_adjoin_simple_iff k _).1 c.2
   rw [IntermediateField.algebraMap_apply, e]
   by_cases hs : s = 0
@@ -84,7 +84,7 @@ theorem exists_relation_with_bounded_coeff_degree {t φ : K} {δ : ℕ} (L : Int
     simp only [eval_finsetSum, eval_mul, eval_C, eval_map_algebraMap]
     rfl
 
-end FieldEmbeddings
+end Derivations6
 
 def TwoIndependentDifferentials : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Algebra.IsAlgebraic ℚ k] [Field K] [Algebra k K]
   (ι : Type) [Fintype ι] (x : ι → K) (i : ι) (ρ : MvPolynomial ι ℤ), IsCurveFunctionField k K → Transcendental k (x i) →
@@ -100,9 +100,9 @@ theorem exists_regular_transcendental_ratio (two : TwoIndependentDifferentials) 
       {z : Fin (M + 1) → F | Specialises2 X.x z ∧ MvPolynomial.aeval z ρ ≠ 0}.Finite) :
     ∃ s φ : X.K, s ≠ 0 ∧ Transcendental ℚ φ ∧ Regular2 X 1 s ∧ Regular2 X 1 (φ * s) := by
   let k := algebraicClosure ℚ X.K
-  have scaledBoxBudget : IsTranscendenceBasis k (X.x ∘ X.T) := (Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ k).1 X.basis
-  have ht : Transcendental k (X.x (X.T default)) := algebraicIndependent_unique_type_iff.1 scaledBoxBudget.1
-  have alg := scaledBoxBudget.isAlgebraic_field
+  have hTransBasis : IsTranscendenceBasis k (X.x ∘ X.T) := (Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ k).1 X.basis
+  have ht : Transcendental k (X.x (X.T default)) := algebraicIndependent_unique_type_iff.1 hTransBasis.1
+  have alg := hTransBasis.isAlgebraic_field
   rw [Set.range_unique] at alg
   have fd := finiteDimensional_adjoin (S := Set.range X.x) fun y _ => (alg.isAlgebraic y).isIntegral
   rw [adjoin_eq_top_of_adjoin_eq_top ℚ X.top] at fd
@@ -119,7 +119,7 @@ theorem exists_regular_transcendental_ratio (two : TwoIndependentDifferentials) 
     exact DFunLike.congr_fun e
   have reg : ∀ s, s ≠ 0 → s • KaehlerDifferential.D k X.K (X.x (X.T default)) ∈ regularDifferentials2 k X.K →
       Regular2 X 1 s := fun s s₀ hs O hO => by
-    have hValuationMem : ∀ c : k, algebraMap k X.K c ∈ O := fun c => mem_valuation_subring_of_is_integral6 O hO.1 c.2
+    have hConstMem : ∀ c : k, algebraMap k X.K c ∈ O := fun c => mem_valuation_subring_of_is_integral6 O hO.1 c.2
     have key : ∀ ω ∈ Submodule.span k {r | ∃ c ∈ O, ∃ u ∈ O, r = c • KaehlerDifferential.D k X.K u},
         ∃ u ∈ O, ∃ c ∈ O, D.liftKaehlerDifferential ω = c * D u := fun ω hω => by
       induction hω using Submodule.span_induction with
@@ -136,8 +136,8 @@ theorem exists_regular_transcendental_ratio (two : TwoIndependentDifferentials) 
         · exact ⟨u, hu, _, add_mem hc (mul_mem hc' w.2), by rw [map_add, e, e', ← hw]; ring⟩
       | smul a b _ hb =>
         obtain ⟨u, hu, c, hc, e⟩ := hb
-        exact ⟨u, hu, _, mul_mem (hValuationMem a) hc, by rw [LinearMap.map_smul_of_tower, e, Algebra.smul_def, mul_assoc]⟩
-    obtain ⟨u, hu, c, hc, e⟩ := key _ ((Submodule.mem_iInf _).1 ((Submodule.mem_iInf _).1 hs O) hValuationMem)
+        exact ⟨u, hu, _, mul_mem (hConstMem a) hc, by rw [LinearMap.map_smul_of_tower, e, Algebra.smul_def, mul_assoc]⟩
+    obtain ⟨u, hu, c, hc, e⟩ := key _ ((Submodule.mem_iInf _).1 ((Submodule.mem_iInf _).1 hs O) hConstMem)
     rw [map_smul, Derivation.liftKaehlerDifferential_comp_D, D₁, smul_eq_mul, mul_one] at e
     have jac : jacobianDet8 X (fun _ => u) = D u := (Matrix.det_unique _).trans (hD u)
     have u₀ : D u ≠ 0 := right_ne_zero_of_mul (e ▸ s₀)

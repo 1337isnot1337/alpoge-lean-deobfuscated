@@ -35,14 +35,14 @@ theorem exists_subweight_of_large_degree (m L r : ℕ) (hL : 0 < L)
       refine ⟨fun _ => 0, fun i => Nat.zero_le _, ?_⟩
       simp [weightedDegree_def]
   | succ r ih =>
-      have hWPos : 0 < weightedDegree3 m c :=
+      have hPos : 0 < weightedDegree3 m c :=
         lt_of_lt_of_le (mul_pos (Nat.succ_pos r) hL) (le_trans (Nat.le_add_right _ _) hc)
       have hm : 0 < m := by
         rcases Nat.eq_zero_or_pos m with h0 | h0
-        · rw [h0] at hWPos
-          simp [weightedDegree_def] at hWPos
+        · rw [h0] at hPos
+          simp [weightedDegree_def] at hPos
         · exact h0
-      have hStrict3 : ∀ a b : ℕ, a < b → a ≤ b - 1 := by
+      have hLtPred : ∀ a b : ℕ, a < b → a ≤ b - 1 := by
         intro a b h
         omega
       have hex : ∃ j ∈ Finset.range m, L ≤ (m - j) * c j := by
@@ -52,7 +52,7 @@ theorem exists_subweight_of_large_degree (m L r : ℕ) (hL : 0 < L)
           rw [weightedDegree_def]
           refine Finset.sum_le_sum ?_
           intro i hi
-          exact hStrict3 _ _ (hcon i hi)
+          exact hLtPred _ _ (hcon i hi)
         have h2 : ∑ _x ∈ Finset.range m, (L - 1) = m * (L - 1) := by
           rw [Finset.sum_const, Finset.card_range, smul_eq_mul]
         rw [h2] at h1
@@ -69,12 +69,12 @@ theorem exists_subweight_of_large_degree (m L r : ℕ) (hL : 0 < L)
             _ ≤ (r + 1) * L := Nat.mul_le_mul (by omega) (le_refl L)
         have key : ∀ X Y Z W mm lower3 : ℕ,
             X + Y ≤ Z → Z + mm = W → Y + lower3 = W → lower3 ≤ X → 1 ≤ mm → False := by
-          intro X Y Z W mm lower3 k1_2 k2 hLower8 hFirstTerm hMulLe18
+          intro X Y Z W mm lower3 hAdjoint hkAddTwo hLower hWeighted hDiffMem
           omega
         exact key ((r + 1) * L) ((m - 1) * L) (m * (L - 1)) (m * L) m L
           (le_trans hc h1) hA hB hC hm
-      obtain ⟨j, hjMem5, hjSpec⟩ := hex
-      have hjm : j < m := Finset.mem_range.mp hjMem5
+      obtain ⟨j, hjMem, hjSpec⟩ := hex
+      have hjm : j < m := Finset.mem_range.mp hjMem
       have hw0 : 0 < m - j := Nat.sub_pos_of_lt hjm
       have hw1 : 1 ≤ m - j := hw0
       obtain ⟨q, hq⟩ := hdvd (m - j) hw1 (Nat.sub_le m j)
@@ -82,7 +82,7 @@ theorem exists_subweight_of_large_degree (m L r : ℕ) (hL : 0 < L)
         refine Nat.le_of_mul_le_mul_left ?_ hw0
         rw [← hq]
         exact hjSpec
-      have hPointwiseLe2 : ∀ i, (if i = j then q else 0) ≤ c i := by
+      have hIndicatorLe : ∀ i, (if i = j then q else 0) ≤ c i := by
         intro i
         by_cases hij : i = j
         · rw [if_pos hij, hij]
@@ -90,10 +90,10 @@ theorem exists_subweight_of_large_degree (m L r : ℕ) (hL : 0 < L)
         · rw [if_neg hij]
           exact Nat.zero_le _
       have hu : weightedDegree3 m (fun i => if i = j then q else 0) = L := by
-        rw [weightedDegree_single2 m j q hjMem5]
+        rw [weightedDegree_single2 m j q hjMem]
         exact hq.symm
       have hd : weightedDegree3 m (fun i => c i - (if i = j then q else 0)) = weightedDegree3 m c - L := by
-        have h := weightedDegree_sub m c (fun i => if i = j then q else 0) hPointwiseLe2
+        have h := weightedDegree_sub m c (fun i => if i = j then q else 0) hIndicatorLe
         rw [hu] at h
         exact h
       have hDegreeLe17 : r * L + L + (m - 1) * L ≤ weightedDegree3 m c := by
@@ -106,11 +106,11 @@ theorem exists_subweight_of_large_degree (m L r : ℕ) (hL : 0 < L)
           intro A B C W h
           omega
         exact hSubLe9 _ _ _ _ hDegreeLe17
-      obtain ⟨e, he1, hESq⟩ := ih (fun i => c i - (if i = j then q else 0)) hc'
+      obtain ⟨e, he1, hRest⟩ := ih (fun i => c i - (if i = j then q else 0)) hc'
       refine ⟨fun i => e i + (if i = j then q else 0), ?_, ?_⟩
       · intro i
         have h1 : e i ≤ c i - (if i = j then q else 0) := he1 i
-        have h2 : (if i = j then q else 0) ≤ c i := hPointwiseLe2 i
+        have h2 : (if i = j then q else 0) ≤ c i := hIndicatorLe i
         show e i + (if i = j then q else 0) ≤ c i
         by_cases hij : i = j
         · rw [if_pos hij] at h1 h2 ⊢
@@ -120,7 +120,7 @@ theorem exists_subweight_of_large_degree (m L r : ℕ) (hL : 0 < L)
       · have hsplit : weightedDegree3 m (fun i => e i + (if i = j then q else 0))
             = weightedDegree3 m e + weightedDegree3 m (fun i => if i = j then q else 0) :=
           weightedDegree_add_fun m e (fun i => if i = j then q else 0)
-        rw [hsplit, hESq, hu]
+        rw [hsplit, hRest, hu]
         ring
 
 section Balanced
@@ -147,16 +147,16 @@ theorem coefficientIdeal_mul_eq_of_large (J : Ideal S) (m L : ℕ) (hL : 0 < L)
   intro c hc
   have hDegreeLe17 : r * L + (m - 1) * L ≤ weightedDegree3 m c :=
     le_trans (Nat.add_le_add_left ht (r * L)) hc
-  obtain ⟨c', hcPrimeBound, hcPrimeLeOne⟩ := exists_subweight_of_large_degree m L r hL hdvd c hDegreeLe17
-  have h2 : (fun j => c' j + (c j - c' j)) = c := funext fun j => Nat.add_sub_cancel' (hcPrimeBound j)
+  obtain ⟨c', hCPrimeLe, hCPrimeSpec⟩ := exists_subweight_of_large_degree m L r hL hdvd c hDegreeLe17
+  have h2 : (fun j => c' j + (c j - c' j)) = c := funext fun j => Nat.add_sub_cancel' (hCPrimeLe j)
   have hsplit : monomialIdeal k J m c' * monomialIdeal k J m (fun j => c j - c' j)
       = monomialIdeal k J m c := by
     rw [monomialIdeal_mul_fun k J m c' (fun j => c j - c' j), h2]
   rw [← hsplit]
   refine Ideal.mul_mono ?_ ?_
-  · exact monomialIdeal_le_coefficientIdeal k J m (r * L) c' (le_of_eq hcPrimeLeOne.symm)
+  · exact monomialIdeal_le_coefficientIdeal k J m (r * L) c' (le_of_eq hCPrimeSpec.symm)
   · refine monomialIdeal_le_coefficientIdeal k J m t _ ?_
-    rw [weightedDegree_sub m c c' hcPrimeBound, hcPrimeLeOne]
+    rw [weightedDegree_sub m c c' hCPrimeLe, hCPrimeSpec]
     have hSubLe9 : ∀ A B W : ℕ, A + B ≤ W → B ≤ W - A := by
       intro A B W h
       omega

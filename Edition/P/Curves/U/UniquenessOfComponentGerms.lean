@@ -33,22 +33,22 @@ theorem valuation_one_of_shared_germ {M : ImportedModel} (hG : ModelValuationPro
   have hlt : Γ'.V.valuation s < 1 :=
     lt_of_le_of_ne ((Γ'.V.valuation_le_one_iff s).2 (hA'.le hs)) hNonzero
   obtain ⟨a, ha⟩ := (hG M Γ').2.2.1 s
-  have haMemV : algebraMap M.F M.K a ∈ Γ'.V := by
+  have haMem : algebraMap M.F M.K a ∈ Γ'.V := by
     rw [← Γ'.V.valuation_le_one_iff, ← ha]
     exact hlt.le
-  obtain ⟨a0, rfl⟩ := ((hG M Γ').2.2.2.1 a).1 haMemV
+  obtain ⟨a0, rfl⟩ := ((hG M Γ').2.2.2.1 a).1 haMem
   rw [← IsScalarTower.algebraMap_apply] at ha
   have hs0 : s ≠ 0 := by
     intro h
     rw [h, map_zero] at h1
     exact zero_ne_one h1
-  have hNz2 : Γ'.V.valuation s ≠ 0 := (Valuation.ne_zero_iff _).2 hs0
-  have ha0 : algebraMap M.O M.K a0 ≠ 0 := (Valuation.ne_zero_iff _).1 (ha ▸ hNz2)
+  have hValNe : Γ'.V.valuation s ≠ 0 := (Valuation.ne_zero_iff _).2 hs0
+  have ha0 : algebraMap M.O M.K a0 ≠ 0 := (Valuation.ne_zero_iff _).1 (ha ▸ hValNe)
   obtain ⟨g, hg⟩ : ∃ g, g = s * (algebraMap M.O M.K a0)⁻¹ := ⟨_, rfl⟩
   have hsg : a0 • g = s := by
     rw [Algebra.smul_def, hg, mul_comm s, ← mul_assoc, mul_inv_cancel₀ ha0, one_mul]
   have hg1 : Γ'.V.valuation g = 1 := by
-    rw [hg, map_mul, map_inv₀, ← ha, mul_inv_cancel₀ hNz2]
+    rw [hg, map_mul, map_inv₀, ← ha, mul_inv_cancel₀ hValNe]
   have hgV : g ∈ Γ'.V := (Γ'.V.valuation_le_one_iff g).1 hg1.le
   have hgA : g ∈ A := hA'.saturated g hgV a0 (by rintro rfl; exact ha0 (map_zero _))
     (by rw [hsg]; exact hs)
@@ -65,10 +65,10 @@ theorem valuation_le_of_shared_germ {M : ImportedModel} (hG : ModelValuationProp
     {Q' : ValuationSubring Γ'.L} {A : Subalgebra M.O M.K} (hA : IsComponentGerm Γ Q A)
     (hA' : IsComponentGerm Γ' Q' A) : Γ.V ≤ Γ'.V := by
   intro f hf
-  obtain ⟨c, hc, hMemA, -⟩ := hA.chart2
-  have hVAux4 : (c.1 : Set M.K) ⊆ Γ.V := fun x hx => hA.le (hMemA hx)
-  obtain ⟨s, hs, hs1, hMulEvalBound⟩ := ((hG M Γ).2.2.2.2 c hc hVAux4).1 f hf
-  have hs' := valuation_one_of_shared_germ hG hA hA' (hMemA hs) hs1
+  obtain ⟨c, hc, hChartSub3, -⟩ := hA.chart2
+  have hCSub : (c.1 : Set M.K) ⊆ Γ.V := fun x hx => hA.le (hChartSub3 hx)
+  obtain ⟨s, hs, hs1, hsSpec⟩ := ((hG M Γ).2.2.2.2 c hc hCSub).1 f hf
+  have hs' := valuation_one_of_shared_germ hG hA hA' (hChartSub3 hs) hs1
   have hs0 : s ≠ 0 := by
     intro h
     rw [h, map_zero] at hs'
@@ -77,7 +77,7 @@ theorem valuation_le_of_shared_germ {M : ImportedModel} (hG : ModelValuationProp
     (Γ'.V.valuation_le_one_iff _).1 (le_of_eq (by rw [map_inv₀, hs', inv_one]))
   have hfe : f = s⁻¹ * (s * f) := by rw [← mul_assoc, inv_mul_cancel₀ hs0, one_mul]
   rw [hfe]
-  exact mul_mem hinv (hA'.le (hMemA hMulEvalBound))
+  exact mul_mem hinv (hA'.le (hChartSub3 hsSpec))
 
 theorem valuation_eq_one_of_unit2 {K : Type} [Field K] (W : ValuationSubring K) {s : K} (hs : s ∈ W)
     (hsi : s⁻¹ ∈ W) (hs0 : s ≠ 0) : W.valuation s = 1 := by
@@ -95,26 +95,26 @@ theorem germ_le_of_common_dominator {M : ImportedModel} {Γ Γ' : RelativeHeight
     (hA' : IsComponentGerm Γ' Q' A') (W : ValuationSubring M.K) (hW : InvClosedOnUnits W (A : Set M.K))
     (hW' : InvClosedOnUnits W (A' : Set M.K)) : A ≤ A' := by
   intro x hx
-  obtain ⟨c, hc, hMemA, hloc⟩ := hA.chart2
-  obtain ⟨c', hc', hcAux4, -⟩ := hA'.chart2
+  obtain ⟨c, hc, hChartSub3, hloc⟩ := hA.chart2
+  obtain ⟨c', hc', hcSpec, -⟩ := hA'.chart2
   obtain ⟨s, hs, hs0, hsi, hsx⟩ := hloc x hx
-  have hCoeff4 : (c.1 : Set M.K) ⊆ W := fun y hy => hW.1 (hMemA hy)
-  have hSpace3 : (c'.1 : Set M.K) ⊆ W := fun y hy => hW'.1 (hcAux4 hy)
-  obtain ⟨t, ht, htLower, htx⟩ := M.atlas.separated W c' hc' c hc hSpace3 hCoeff4 (s * x) hsx
-  obtain ⟨u, hu, hu1, hus⟩ := M.atlas.separated W c' hc' c hc hSpace3 hCoeff4 s hs
-  have hs1 : W.valuation s = 1 := valuation_eq_one_of_unit2 W (hW.1 (hMemA hs)) (hW.1 hsi) hs0
+  have hCSubW : (c.1 : Set M.K) ⊆ W := fun y hy => hW.1 (hChartSub3 hy)
+  have hCPrimeSubW : (c'.1 : Set M.K) ⊆ W := fun y hy => hW'.1 (hcSpec hy)
+  obtain ⟨t, ht, htSpec, htx⟩ := M.atlas.separated W c' hc' c hc hCPrimeSubW hCSubW (s * x) hsx
+  obtain ⟨u, hu, hu1, hus⟩ := M.atlas.separated W c' hc' c hc hCPrimeSubW hCSubW s hs
+  have hs1 : W.valuation s = 1 := valuation_eq_one_of_unit2 W (hW.1 (hChartSub3 hs)) (hW.1 hsi) hs0
   have he1 : W.valuation (u * s * t) = 1 := by
-    rw [map_mul, map_mul, hu1, hs1, htLower, one_mul, one_mul]
+    rw [map_mul, map_mul, hu1, hs1, htSpec, one_mul, one_mul]
   have he0 : u * s * t ≠ 0 := by
     intro h
     rw [h, map_zero] at he1
     exact zero_ne_one he1
-  have hExpLe8 : (u * s * t)⁻¹ ∈ A' := hW'.2 _ (hcAux4 (c'.1.mul_mem hus ht)) he1
+  have hInvMem : (u * s * t)⁻¹ ∈ A' := hW'.2 _ (hcSpec (c'.1.mul_mem hus ht)) he1
   have hxe : x = (u * s * t)⁻¹ * (u * (t * (s * x))) := by
     rw [show u * (t * (s * x)) = u * s * t * x by ring, ← mul_assoc, inv_mul_cancel₀ he0,
       one_mul]
   rw [hxe]
-  exact A'.mul_mem hExpLe8 (A'.mul_mem (hcAux4 hu) (hcAux4 htx))
+  exact A'.mul_mem hInvMem (A'.mul_mem (hcSpec hu) (hcSpec htx))
 
 end component_germ_uniqueness
 

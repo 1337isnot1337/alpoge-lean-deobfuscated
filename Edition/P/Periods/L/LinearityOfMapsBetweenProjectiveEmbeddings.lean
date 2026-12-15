@@ -27,12 +27,12 @@ theorem IsProjectiveLatticeEmbedding.proportional_of_eventually_proportional (h 
   have hc : IsClosed (interior S) := by
     refine isClosed_of_closure_subset fun u hu => ?_
     obtain ⟨u', c, e⟩ := closure_minimal interior_subset hS hu
-    obtain ⟨p, q, ap, mem_adjoin, -, hx⟩ := h'.exists_local_analytic_inverse2 u' (h.scalar_ne_zero2 e)
-    rw [← e] at ap mem_adjoin hx
-    have A_le_next_scale : AnalyticAt ℂ (fun z => f z - q (f z) • f' (p (f z))) u :=
-      (h.analyticAt2 u).sub ((mem_adjoin.comp (h.analyticAt2 u)).smul ((h'.analyticAt2 _).comp (ap.comp (h.analyticAt2 u))))
+    obtain ⟨p, q, ap, hqProp, -, hx⟩ := h'.exists_local_analytic_inverse2 u' (h.scalar_ne_zero2 e)
+    rw [← e] at ap hqProp hx
+    have hAnalytic : AnalyticAt ℂ (fun z => f z - q (f z) • f' (p (f z))) u :=
+      (h.analyticAt2 u).sub ((hqProp.comp (h.analyticAt2 u)).smul ((h'.analyticAt2 _).comp (ap.comp (h.analyticAt2 u))))
     obtain ⟨r, r₀, hr⟩ := Metric.eventually_nhds_iff_ball.1
-      (A_le_next_scale.eventually_analyticAt.and ((h.analyticAt2 u).continuousAt.eventually hx))
+      (hAnalytic.eventually_analyticAt.and ((h.analyticAt2 u).continuousAt.eventually hx))
     obtain ⟨v, hWitness, hv'⟩ := mem_closure_iff.1 hu _ Metric.isOpen_ball (Metric.mem_ball_self r₀)
     have z₀ := AnalyticOnNhd.eqOn_zero_of_preconnected_of_eventuallyEq_zero (fun y hy => (hr y hy).1)
       (convex_ball u r).isPreconnected hWitness (by
@@ -98,12 +98,12 @@ private theorem IsProjectiveLatticeEmbedding.exists_constant_derivative_lifts (h
     (k : ∀ z, ∃ z', ∃ a : ℂ, f z = a • f' z') : ∃ T : (Fin g → ℂ) →L[ℂ] Fin g → ℂ, ∀ w, ∃ P, AnalyticAt ℂ P w ∧
       (∀ᶠ z in 𝓝 w, ∃ a : ℂ, f z = a • f' (P z)) ∧ ∀ᶠ z in 𝓝 w, fderiv ℂ P z = T := by
   choose P hAnalyticP hP using h.exists_local_analytic_lift h' k
-  have controlled_approx_of_same_point (w) : (fun z => fderiv ℂ (P z) z) =ᶠ[𝓝 w] fderiv ℂ (P w) := by
+  have hFderivEq (w) : (fun z => fderiv ℂ (P z) z) =ᶠ[𝓝 w] fderiv ℂ (P w) := by
     filter_upwards [(hAnalyticP w).eventually_analyticAt, (hP w).eventually_nhds] with z z₁ z₂
     exact h.fderiv_eq_of_local_lifts h' (hAnalyticP z).continuousAt z₁.continuousAt (hP z) z₂
   have d : Differentiable ℂ fun z => fderiv ℂ (P z) z := fun w =>
-    (hAnalyticP w).fderiv.differentiableAt.congr_of_eventuallyEq (controlled_approx_of_same_point w)
-  have remaining_condition (z w) (m : z - w ∈ Λ) : fderiv ℂ (P z) z = fderiv ℂ (P w) w := by
+    (hAnalyticP w).fderiv.differentiableAt.congr_of_eventuallyEq (hFderivEq w)
+  have hFderivEq2 (z w) (m : z - w ∈ Λ) : fderiv ℂ (P z) z = fderiv ℂ (P w) w := by
     obtain ⟨v, rfl⟩ : ∃ v, z = w + v := ⟨z - w, by abel⟩
     have c : ContinuousAt (fun x => x + v) w := by fun_prop
     rw [← fderiv_comp_add_right]
@@ -115,8 +115,8 @@ private theorem IsProjectiveLatticeEmbedding.exists_constant_derivative_lifts (h
   obtain ⟨T, hT⟩ := d.exists_const_forall_eq_of_bounded ((hK.image d.continuous).isBounded.subset (by
     rintro _ ⟨z, rfl⟩
     obtain ⟨w, hw, m⟩ := cover z
-    exact ⟨w, hw, (remaining_condition z w m).symm⟩))
-  exact ⟨T, fun w => ⟨P w, hAnalyticP w, hP w, (controlled_approx_of_same_point w).mono fun z hz => hz ▸ hT z⟩⟩
+    exact ⟨w, hw, (hFderivEq2 z w m).symm⟩))
+  exact ⟨T, fun w => ⟨P w, hAnalyticP w, hP w, (hFderivEq w).mono fun z hz => hz ▸ hT z⟩⟩
 
 theorem IsProjectiveLatticeEmbedding.exists_linear_period_map (h : IsProjectiveLatticeEmbedding f Λ) (h' : IsProjectiveLatticeEmbedding f' Λ') (k : ∀ z, ∃ z', ∃ a : ℂ, f z = a • f' z')
     (k₀ : ∃ a : ℂ, f 0 = a • f' 0) : ∃ T : (Fin g → ℂ) ≃ₗ[ℂ] (Fin g → ℂ), (∀ v, T v ∈ Λ' ↔ v ∈ Λ) ∧

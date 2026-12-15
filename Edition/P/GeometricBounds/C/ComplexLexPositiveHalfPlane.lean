@@ -18,7 +18,7 @@ theorem isLexPos_neg_iff {u : ℂ} (hu : u ≠ 0) : isLexPos (-u) ↔ ¬isLexPos
   unfold isLexPos
   simp only [neg_re, neg_im, neg_pos, neg_eq_zero]
   constructor
-  · rintro (h | ⟨h0, h⟩) (h' | ⟨hAtZero, h'⟩) <;> linarith
+  · rintro (h | ⟨h0, h⟩) (h' | ⟨hZero50, h'⟩) <;> linarith
   · intro h
     rcases lt_trichotomy u.re 0 with hr | hr | hr
     · exact Or.inl hr
@@ -93,10 +93,10 @@ theorem eventually_Iic_isLexPos_iff (v : ℂ) (a : ℝ) :
   rcases eq_or_ne v 0 with rfl | hWitness
   · exact Eventually.of_forall fun _ => by simp only [mul_zero]
   obtain ⟨n, h1, h2⟩ := exists_shift_mem_Ioc_half_pi (a + arg v)
-  have hMainBound : ∀ ε : ℝ, 0 < ε → ε ≤ a + arg v - n * (2 * Real.pi) + Real.pi / 2 →
+  have hSmallEps : ∀ ε : ℝ, 0 < ε → ε ≤ a + arg v - n * (2 * Real.pi) + Real.pi / 2 →
       (Real.pi / 2 < a + arg v - n * (2 * Real.pi) → ε ≤ a + arg v - n * (2 * Real.pi) - Real.pi / 2) →
       ∀ᶠ b : ℝ in 𝓝[≤] a, (isLexPos (exp (b * I) * v) ↔ isLexPos (exp (a * I) * v)) := by
-    intro ε hε hLeOne hε2
+    intro ε hε hEpsOne hε2
     filter_upwards [Ioc_mem_nhdsLE (show a - ε < a by linarith)] with b hb
     rw [isLexPos_exp_mul_iff hWitness, isLexPos_exp_mul_iff hWitness, ← isAngleLexPos_sub_int_mul_two_pi (b + arg v) n,
       ← isAngleLexPos_sub_int_mul_two_pi (a + arg v) n, isAngleLexPos_iff_le_pi_div_two h1 h2,
@@ -109,8 +109,8 @@ theorem eventually_Iic_isLexPos_iff (v : ℂ) (a : ℝ) :
     · intro h
       linarith [hb.2]
   by_cases hψ : a + arg v - n * (2 * Real.pi) ≤ Real.pi / 2
-  · exact hMainBound _ (by linarith) le_rfl (fun h => absurd hψ (not_le.2 h))
+  · exact hSmallEps _ (by linarith) le_rfl (fun h => absurd hψ (not_le.2 h))
   · push Not at hψ
-    exact hMainBound _ (by linarith) (by linarith [Real.pi_pos]) (fun _ => le_rfl)
+    exact hSmallEps _ (by linarith) (by linarith [Real.pi_pos]) (fun _ => le_rfl)
 
 end ArithmeticCore.MilnorWood2.RootMonodromy.LexPositiveHalfPlane

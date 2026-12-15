@@ -58,18 +58,18 @@ lemma reduce (m n k : ℤ) (hmn : IsCoprime m n) (hn : n ≠ 0) (hpos : 0 < m ^ 
   have hmSqCoprime : IsCoprime (m ^ 2) n := hmn.pow_left
   have hnSqNonneg : 0 ≤ n ^ 2 := sq_nonneg n
   by_cases hodd : m % 2 = 1 ∧ n % 2 = 1
-  · obtain ⟨t1, htLower⟩ := odd_square_eq_eight_mul_add_one m hodd.1
-    obtain ⟨t2, hSq⟩ := odd_square_eq_eight_mul_add_one n hodd.2
+  · obtain ⟨t1, hMSqModEight⟩ := odd_square_eq_eight_mul_add_one m hodd.1
+    obtain ⟨t2, hNSqModEight⟩ := odd_square_eq_eight_mul_add_one n hodd.2
     obtain ⟨κ, hκ⟩ : ∃ κ, κ = t1 - t2 := ⟨_, rfl⟩
     have hMulLe33 : m ^ 2 - n ^ 2 = 8 * κ := by rw [hκ]; linarith
-    have hInvPow8 : m ^ 2 + 7 * n ^ 2 = 8 * (κ + n ^ 2) := by linarith
-    have hKappaPos2 : 0 < κ := by linarith
-    have hkBound6 : (8 : ℤ) ^ 2 ∣ k ^ 2 := ⟨κ * (κ + n ^ 2), by rw [← hk, hMulLe33, hInvPow8]; ring⟩
-    obtain ⟨k', rfl⟩ := (Int.pow_dvd_pow_iff two_ne_zero).mp hkBound6
-    have hProdBound : κ * (κ + n ^ 2) = k' ^ 2 := by
-      have hMulLe15 : (64 : ℤ) * (κ * (κ + n ^ 2)) = 64 * k' ^ 2 := by
-        rw [hMulLe33, hInvPow8] at hk; linear_combination hk
-      exact mul_left_cancel₀ (by norm_num) hMulLe15
+    have hSumSqFactorEight : m ^ 2 + 7 * n ^ 2 = 8 * (κ + n ^ 2) := by linarith
+    have hKappaPos : 0 < κ := by linarith
+    have hEightSqDvdKSq : (8 : ℤ) ^ 2 ∣ k ^ 2 := ⟨κ * (κ + n ^ 2), by rw [← hk, hMulLe33, hSumSqFactorEight]; ring⟩
+    obtain ⟨k', rfl⟩ := (Int.pow_dvd_pow_iff two_ne_zero).mp hEightSqDvdKSq
+    have hKappaProdEqSq : κ * (κ + n ^ 2) = k' ^ 2 := by
+      have hScaledKappaProdEqSq : (64 : ℤ) * (κ * (κ + n ^ 2)) = 64 * k' ^ 2 := by
+        rw [hMulLe33, hSumSqFactorEight] at hk; linear_combination hk
+      exact mul_left_cancel₀ (by norm_num) hScaledKappaProdEqSq
     have hcop : IsCoprime κ (κ + n ^ 2) := by
       have h1 : IsCoprime (8 * κ) n := by
         have := hmSqCoprime.add_mul_left_left (-n)
@@ -78,14 +78,14 @@ lemma reduce (m n k : ℤ) (hmn : IsCoprime m n) (hn : n ≠ 0) (hpos : 0 < m ^ 
       have h3 : IsCoprime κ (n ^ 2) := h2.pow_right
       have := h3.add_mul_right_right 1
       rwa [show n ^ 2 + 1 * κ = κ + n ^ 2 by ring] at this
-    obtain ⟨a0, ha0⟩ := square_of_pos_coprime_mul_square hcop hProdBound hKappaPos2
-    obtain ⟨prodB, hNonneg6⟩ := square_of_pos_coprime_mul_square hcop.symm (by rw [mul_comm]; exact hProdBound) (by positivity)
-    refine ⟨prodB, a0, n, m, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · have : IsCoprime (a0 ^ 2) (prodB ^ 2) := by rw [← ha0, ← hNonneg6]; exact hcop
+    obtain ⟨a0, ha0⟩ := square_of_pos_coprime_mul_square hcop hKappaProdEqSq hKappaPos
+    obtain ⟨sumSqRoot, hSumIsSq⟩ := square_of_pos_coprime_mul_square hcop.symm (by rw [mul_comm]; exact hKappaProdEqSq) (by positivity)
+    refine ⟨sumSqRoot, a0, n, m, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · have : IsCoprime (a0 ^ 2) (sumSqRoot ^ 2) := by rw [← ha0, ← hSumIsSq]; exact hcop
       exact ((this.of_isCoprime_of_dvd_left (dvd_pow_self a0 two_ne_zero)).of_isCoprime_of_dvd_right
-        (dvd_pow_self prodB two_ne_zero)).symm
+        (dvd_pow_self sumSqRoot two_ne_zero)).symm
     · rintro rfl; simp at ha0; linarith
-    · have := parity_and_square_mod_four a0; have := parity_and_square_mod_four prodB; have := parity_and_square_mod_four n
+    · have := parity_and_square_mod_four a0; have := parity_and_square_mod_four sumSqRoot; have := parity_and_square_mod_four n
       omega
     · linarith
     · linarith
@@ -99,23 +99,23 @@ lemma reduce (m n k : ℤ) (hmn : IsCoprime m n) (hn : n ≠ 0) (hpos : 0 < m ^ 
         have := hmSqCoprime.add_mul_left_left (-n)
         rwa [show m ^ 2 + n * -n = m ^ 2 - n ^ 2 by ring] at this
       have c2 : IsCoprime (m ^ 2 - n ^ 2) (2 ^ 3) := (coprime_two_of_odd _ hX).pow_right
-      have finiteness_branch_of_auxiliary_results : IsCoprime (m ^ 2 - n ^ 2) (2 ^ 3 * n ^ 2) := c2.mul_right c1.pow_right
-      have := finiteness_branch_of_auxiliary_results.add_mul_right_right 1
+      have hDiffCoprimeEightNSq : IsCoprime (m ^ 2 - n ^ 2) (2 ^ 3 * n ^ 2) := c2.mul_right c1.pow_right
+      have := hDiffCoprimeEightNSq.add_mul_right_right 1
       rwa [show 2 ^ 3 * n ^ 2 + 1 * (m ^ 2 - n ^ 2) = m ^ 2 + 7 * n ^ 2 by ring] at this
-    obtain ⟨d0, hdNonneg⟩ := square_of_pos_coprime_mul_square hc hk hpos
-    obtain ⟨z0, hZero⟩ := square_of_pos_coprime_mul_square hc.symm (by rw [mul_comm]; exact hk) (by positivity)
-    refine ⟨m, n, d0, z0, hmn, hn, ?_, le_refl _, hdNonneg, hZero⟩
+    obtain ⟨d0, hDiffEqSq⟩ := square_of_pos_coprime_mul_square hc hk hpos
+    obtain ⟨z0, hSumEqSq⟩ := square_of_pos_coprime_mul_square hc.symm (by rw [mul_comm]; exact hk) (by positivity)
+    refine ⟨m, n, d0, z0, hmn, hn, ?_, le_refl _, hDiffEqSq, hSumEqSq⟩
     have := parity_and_square_mod_four m; have := parity_and_square_mod_four n; have := parity_and_square_mod_four d0
     omega
 
 
-lemma coprime_of_square_add_seven_sq {X y Z : ℤ} (hMassLe : IsCoprime X y) (hDataZ : Z ^ 2 = X ^ 2 + 7 * y ^ 2) :
+lemma coprime_of_square_add_seven_sq {X y Z : ℤ} (hCoprimeXy : IsCoprime X y) (hDataZ : Z ^ 2 = X ^ 2 + 7 * y ^ 2) :
     IsCoprime X Z := by
   rw [Int.isCoprime_iff_nat_coprime]
   apply Nat.coprime_of_dvd
-  intro p hp hpX hZAux
+  intro p hp hpX hpY
   have hX : (p : ℤ) ∣ X := Int.natCast_dvd.mpr hpX
-  have hZ' : (p : ℤ) ∣ Z := Int.natCast_dvd.mpr hZAux
+  have hZ' : (p : ℤ) ∣ Z := Int.natCast_dvd.mpr hpY
   have hunit : ∀ w : ℤ, (p : ℤ) ∣ w → IsCoprime X w → False := by
     intro w hw hc
     have := hc.isUnit_of_dvd' hX hw
@@ -130,17 +130,17 @@ lemma coprime_of_square_add_seven_sq {X y Z : ℤ} (hMassLe : IsCoprime X y) (hD
     rw [this]
     exact dvd_sub (dvd_mul_of_dvd_left hZ' _) (dvd_mul_of_dvd_left hX _)
   rcases Int.Prime.dvd_mul hp h7 with h | h
-  · have hSeventh : p = 7 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_seven).mp (by simpa using h)
-    subst hSeventh
+  · have hpEqSeven : p = 7 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_seven).mp (by simpa using h)
+    subst hpEqSeven
     obtain ⟨X', rfl⟩ := hX
     obtain ⟨Z', rfl⟩ := hZ'
     have hy2 : ((7 : ℕ) : ℤ) ∣ y ^ 2 := ⟨Z' ^ 2 - X' ^ 2, by
       push_cast at hDataZ ⊢
       have h' : 7 * (y ^ 2 - 7 * (Z' ^ 2 - X' ^ 2)) = 0 := by linear_combination -hDataZ
       omega⟩
-    exact hunit y (Int.Prime.dvd_pow' hp hy2) hMassLe
+    exact hunit y (Int.Prime.dvd_pow' hp hy2) hCoprimeXy
   · have hy : (p : ℤ) ∣ y := Int.Prime.dvd_pow' hp (Int.natCast_dvd.mpr h)
-    exact hunit y hy hMassLe
+    exact hunit y hy hCoprimeXy
 
 theorem construction (N : ℕ) : ∀ m n k : ℤ, m.natAbs = N → IsCoprime m n → n ≠ 0 →
     (m ^ 2 - n ^ 2) * (m ^ 2 + 7 * n ^ 2) = k ^ 2 → m ^ 2 = n ^ 2 := by
@@ -154,59 +154,58 @@ theorem construction (N : ℕ) : ∀ m n k : ℤ, m.natAbs = N → IsCoprime m n
       have h7 : 0 < m ^ 2 + 7 * n ^ 2 := by positivity
       nlinarith [sq_nonneg k]
     · linarith
-  obtain ⟨x, y, d, z, hxy, hy0, hEventually4, hxm, hd, hz⟩ := reduce m n k hmn hn hpos hk
-  obtain ⟨X, hLiftEq⟩ : ∃ X, X = |x| := ⟨_, rfl⟩
-  have hX2 : X ^ 2 = x ^ 2 := by rw [hLiftEq]; exact sq_abs x
-  have hMassLe : IsCoprime X y := by
-    rcases abs_choice x with h | h <;> rw [hLiftEq, h]
+  obtain ⟨x, y, d, z, hxy, hy0, hReducedCondition, hxm, hd, hz⟩ := reduce m n k hmn hn hpos hk
+  obtain ⟨X, hXEqAbs⟩ : ∃ X, X = |x| := ⟨_, rfl⟩
+  have hX2 : X ^ 2 = x ^ 2 := by rw [hXEqAbs]; exact sq_abs x
+  have hCoprimeXy : IsCoprime X y := by
+    rcases abs_choice x with h | h <;> rw [hXEqAbs, h]
     exacts [hxy, hxy.neg_left]
   have hXOdd : X % 2 = 1 := by
     by_contra h
-    exact false_of_coprime_both_even hMassLe (by omega) hEventually4
-  have hXZero : 0 < X := by
-    have : 0 ≤ X := by rw [hLiftEq]; exact abs_nonneg x
+    exact false_of_coprime_both_even hCoprimeXy (by omega) hReducedCondition
+  have hXPos : 0 < X := by
+    have : 0 ≤ X := by rw [hXEqAbs]; exact abs_nonneg x
     omega
   have hdy : IsCoprime d y := by
-    have h1 : IsCoprime (X ^ 2) y := hMassLe.pow_left
+    have h1 : IsCoprime (X ^ 2) y := hCoprimeXy.pow_left
     rw [show X ^ 2 = d ^ 2 + y * y by linear_combination hX2 + hd] at h1
     exact (h1.of_add_mul_left_left).of_isCoprime_of_dvd_left (dvd_pow_self d two_ne_zero)
   have hdOdd : d % 2 = 1 := by
     have := parity_and_square_mod_four d; have := parity_and_square_mod_four X; have := parity_and_square_mod_four y
     have : d ^ 2 + y ^ 2 = X ^ 2 := by linear_combination -hX2 - hd
     omega
-  have hPoint4 : PythagoreanTriple d y X := by
+  have hTriple : PythagoreanTriple d y X := by
     unfold PythagoreanTriple; linear_combination -hX2 - hd
-  obtain ⟨g, h, third_joint_of_generation_and_bounds, hyg, hNondegenerate5, hgh, growthLabelVertex, -⟩ :=
-      PythagoreanTriple.coprime_classification' hPoint4
-    (Int.isCoprime_iff_gcd_eq_one.mp hdy) hdOdd hXZero
+  obtain ⟨g, h, hDParam, hyg, hXParam, hgh, hParity, -⟩ := PythagoreanTriple.coprime_classification' hTriple
+    (Int.isCoprime_iff_gcd_eq_one.mp hdy) hdOdd hXPos
   have hg0 : g ≠ 0 := by rintro rfl; simp at hyg; exact hy0 hyg
-  have hhNonneg2 : h ≠ 0 := by rintro rfl; simp at hyg; exact hy0 hyg
-  have hXFourth : X % 4 = 1 := by
+  have hhNeZero : h ≠ 0 := by rintro rfl; simp at hyg; exact hy0 hyg
+  have hXModFour : X % 4 = 1 := by
     have := parity_and_square_mod_four g; have := parity_and_square_mod_four h
     omega
-  obtain ⟨Z, hZDef⟩ : ∃ Z, Z = |z| := ⟨_, rfl⟩
+  obtain ⟨Z, hZEqAbs⟩ : ∃ Z, Z = |z| := ⟨_, rfl⟩
   have hZ2 : Z ^ 2 = X ^ 2 + 7 * y ^ 2 := by
-    rw [hZDef, sq_abs]; linear_combination -hz - hX2
+    rw [hZEqAbs, sq_abs]; linear_combination -hz - hX2
   have hySqPos : 0 < y ^ 2 := lt_of_le_of_ne (sq_nonneg y) (Ne.symm (pow_ne_zero 2 hy0))
-  have hZPos : 0 ≤ Z := by rw [hZDef]; exact abs_nonneg z
-  have hIndep : X < Z := by nlinarith
+  have hZNonneg : 0 ≤ Z := by rw [hZEqAbs]; exact abs_nonneg z
+  have hXLtZ : X < Z := by nlinarith
   have hZOdd : Z % 2 = 1 := by
     have := parity_and_square_mod_four Z; have := parity_and_square_mod_four X; have := parity_and_square_mod_four y
     omega
   obtain ⟨P, hP⟩ : ∃ P, Z - X = 2 * P := ⟨(Z - X) / 2, by omega⟩
   obtain ⟨Q, hQ⟩ : ∃ Q, Z + X = 2 * Q := ⟨(Z + X) / 2, by omega⟩
   have hXe : X = Q - P := by linarith
-  have hPowLe30 : Z = P + Q := by linarith
+  have hZEqSum : Z = P + Q := by linarith
   have hP0 : 0 < P := by linarith
-  have hQNonneg : 0 < Q := by linarith
+  have hQPos : 0 < Q := by linarith
   have hPQ : P * Q = 7 * (g * h) ^ 2 := by
     have h4 : 4 * (P * Q) = 4 * (7 * (g * h) ^ 2) := by
       have h' := hZ2
-      rw [hXe, hPowLe30, hyg] at h'; linear_combination h'
+      rw [hXe, hZEqSum, hyg] at h'; linear_combination h'
     exact mul_left_cancel₀ (by norm_num) h4
   have hPQCoprime : IsCoprime P Q := by
-    obtain ⟨a, b, hab⟩ := coprime_of_square_add_seven_sq hMassLe hZ2
-    exact ⟨b - a, a + b, by rw [hXe, hPowLe30] at hab; linear_combination hab⟩
+    obtain ⟨a, b, hab⟩ := coprime_of_square_add_seven_sq hCoprimeXy hZ2
+    exact ⟨b - a, a + b, by rw [hXe, hZEqSum] at hab; linear_combination hab⟩
   have h7 : Prime (7 : ℤ) := Int.prime_iff_natAbs_prime.mpr (by norm_num)
   have hsplit : ∃ i j : ℤ, X = i ^ 2 - 7 * j ^ 2 ∧ i * j = g * h ∧ IsCoprime i j ∧ i ≠ 0 := by
     rcases h7.dvd_or_dvd ⟨(g * h) ^ 2, hPQ⟩ with ⟨P', rfl⟩ | ⟨Q', rfl⟩
@@ -214,60 +213,60 @@ theorem construction (N : ℕ) : ∀ m n k : ℤ, m.natAbs = N → IsCoprime m n
         have : 7 * (P' * Q) = 7 * (g * h) ^ 2 := by linear_combination hPQ
         exact mul_left_cancel₀ (by norm_num) this
       have hc : IsCoprime P' Q := hPQCoprime.of_isCoprime_of_dvd_left (dvd_mul_left P' 7)
-      obtain ⟨hInvJNonneg, hj0⟩ := square_of_pos_coprime_mul_square hc h1 (by linarith)
-      obtain ⟨i0, hiBound3⟩ := square_of_pos_coprime_mul_square hc.symm (by rw [mul_comm]; exact h1) hQNonneg
-      have hsq : (i0 * hInvJNonneg) ^ 2 = (g * h) ^ 2 := by rw [mul_pow, ← hiBound3, ← hj0, ← h1]; ring
-      have hij : IsCoprime i0 hInvJNonneg := by
-        have : IsCoprime (i0 ^ 2) (hInvJNonneg ^ 2) := by rw [← hiBound3, ← hj0]; exact hc.symm
+      obtain ⟨jRoot, hj0⟩ := square_of_pos_coprime_mul_square hc h1 (by linarith)
+      obtain ⟨i0, hiSqEq⟩ := square_of_pos_coprime_mul_square hc.symm (by rw [mul_comm]; exact h1) hQPos
+      have hsq : (i0 * jRoot) ^ 2 = (g * h) ^ 2 := by rw [mul_pow, ← hiSqEq, ← hj0, ← h1]; ring
+      have hij : IsCoprime i0 jRoot := by
+        have : IsCoprime (i0 ^ 2) (jRoot ^ 2) := by rw [← hiSqEq, ← hj0]; exact hc.symm
         exact
           (this.of_isCoprime_of_dvd_left (dvd_pow_self i0 two_ne_zero)).of_isCoprime_of_dvd_right
-          (dvd_pow_self hInvJNonneg two_ne_zero)
-      have hPivotNeZero : i0 ≠ 0 := by rintro rfl; simp at hiBound3; linarith
+          (dvd_pow_self jRoot two_ne_zero)
+      have hIndexNeZero : i0 ≠ 0 := by rintro rfl; simp at hiSqEq; linarith
       rcases (Commute.all _ _).sq_eq_sq_iff_eq_or_eq_neg.mp hsq with he | he
-      · exact ⟨i0, hInvJNonneg, by rw [hXe, hiBound3, hj0], he, hij, hPivotNeZero⟩
-      · exact ⟨i0, -hInvJNonneg, by rw [hXe, hiBound3, hj0]; ring, by linear_combination -he, hij.neg_right, hPivotNeZero⟩
+      · exact ⟨i0, jRoot, by rw [hXe, hiSqEq, hj0], he, hij, hIndexNeZero⟩
+      · exact ⟨i0, -jRoot, by rw [hXe, hiSqEq, hj0]; ring, by linear_combination -he, hij.neg_right, hIndexNeZero⟩
     · exfalso
       have h1 : P * Q' = (g * h) ^ 2 := by
         have : 7 * (P * Q') = 7 * (g * h) ^ 2 := by linear_combination hPQ
         exact mul_left_cancel₀ (by norm_num) this
       have hc : IsCoprime P Q' := hPQCoprime.of_isCoprime_of_dvd_right (dvd_mul_left Q' 7)
-      obtain ⟨i0, hiBound3⟩ := square_of_pos_coprime_mul_square hc h1 hP0
-      obtain ⟨hInvJNonneg, hj0⟩ := square_of_pos_coprime_mul_square hc.symm (by rw [mul_comm]; exact h1) (by linarith)
-      have hXEq7 : X = 7 * hInvJNonneg ^ 2 - i0 ^ 2 := by rw [hXe, hiBound3, hj0]
-      have := parity_and_square_mod_four i0; have := parity_and_square_mod_four hInvJNonneg
+      obtain ⟨i0, hiSqEq⟩ := square_of_pos_coprime_mul_square hc h1 hP0
+      obtain ⟨jRoot, hj0⟩ := square_of_pos_coprime_mul_square hc.symm (by rw [mul_comm]; exact h1) (by linarith)
+      have hXEq7 : X = 7 * jRoot ^ 2 - i0 ^ 2 := by rw [hXe, hiSqEq, hj0]
+      have := parity_and_square_mod_four i0; have := parity_and_square_mod_four jRoot
       omega
-  obtain ⟨i, j, hXEq7, hij, -, hiBound3⟩ := hsplit
+  obtain ⟨i, j, hXEq7, hij, -, hiSqEq⟩ := hsplit
   obtain ⟨e, k, ⟨f, rfl⟩, ⟨l, rfl⟩, rfl⟩ :=
     exists_dvd_and_dvd_of_dvd_mul (show i ∣ g * h from ⟨j, hij.symm⟩)
-  have he0 : e ≠ 0 := left_ne_zero_of_mul hiBound3
+  have he0 : e ≠ 0 := left_ne_zero_of_mul hiSqEq
   have hj : j = f * l := by
     have : (e * k) * (j - f * l) = 0 := by linear_combination hij
     rcases mul_eq_zero.mp this with h' | h'
-    · exact absurd h' hiBound3
+    · exact absurd h' hiSqEq
     · linarith
   subst hj
   have heq : e ^ 2 * (k ^ 2 - f ^ 2) = l ^ 2 * (k ^ 2 + 7 * f ^ 2) := by
-    linear_combination hNondegenerate5 - hXEq7
-  have hfNeZero2 : f ≠ 0 := right_ne_zero_of_mul hg0
-  have hLowerBound : l ≠ 0 := right_ne_zero_of_mul hhNonneg2
+    linear_combination hXParam - hXEq7
+  have hfNeZero : f ≠ 0 := right_ne_zero_of_mul hg0
+  have hlNeZero : l ≠ 0 := right_ne_zero_of_mul hhNeZero
   obtain ⟨t, ht⟩ := square_of_square_mul_eq_square he0 (show e ^ 2 * ((k ^ 2 - f ^ 2) * (k ^ 2 + 7 * f ^ 2)) =
     (l * (k ^ 2 + 7 * f ^ 2)) ^ 2 by linear_combination (k ^ 2 + 7 * f ^ 2) * heq)
   have hkf : IsCoprime k f := by
     have hc : IsCoprime (e * f) (k * l) := Int.isCoprime_iff_gcd_eq_one.mpr hgh
     exact ((hc.of_isCoprime_of_dvd_left (dvd_mul_left f e)).of_isCoprime_of_dvd_right
       (dvd_mul_right k l)).symm
-  have hKH : k ^ 2 ≤ (k * l) ^ 2 :=
-    Int.natAbs_le_iff_sq_le.mp (Int.natAbs_le_of_dvd_ne_zero (dvd_mul_right k l) hhNonneg2)
+  have hKSqLeProdSq : k ^ 2 ≤ (k * l) ^ 2 :=
+    Int.natAbs_le_iff_sq_le.mp (Int.natAbs_le_of_dvd_ne_zero (dvd_mul_right k l) hhNeZero)
   have hg1 : 0 < (e * f) ^ 2 := lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2 hg0))
-  have hXAux4 : (k * l) ^ 2 < X ^ 2 := by
-    rw [hNondegenerate5]; nlinarith [sq_nonneg (k * l), sq_nonneg ((k * l) ^ 2)]
-  have hkm2 : k ^ 2 < m ^ 2 := by linarith
-  have hlt : k.natAbs < N := by rw [← hN]; exact Int.natAbs_lt_iff_sq_lt.mpr hkm2
-  have hIndEq := ih _ hlt k f t rfl hkf hfNeZero2 ht
+  have hProdSqLtXSq : (k * l) ^ 2 < X ^ 2 := by
+    rw [hXParam]; nlinarith [sq_nonneg (k * l), sq_nonneg ((k * l) ^ 2)]
+  have hKSqLtMSq : k ^ 2 < m ^ 2 := by linarith
+  have hlt : k.natAbs < N := by rw [← hN]; exact Int.natAbs_lt_iff_sq_lt.mpr hKSqLtMSq
+  have hIndEq := ih _ hlt k f t rfl hkf hfNeZero ht
   rw [hIndEq, sub_self, mul_zero] at heq
-  have hf2 : 0 < f ^ 2 := lt_of_le_of_ne (sq_nonneg f) (Ne.symm (pow_ne_zero 2 hfNeZero2))
+  have hf2 : 0 < f ^ 2 := lt_of_le_of_ne (sq_nonneg f) (Ne.symm (pow_ne_zero 2 hfNeZero))
   have : l ^ 2 * (f ^ 2 + 7 * f ^ 2) ≠ 0 :=
-    mul_ne_zero (pow_ne_zero 2 hLowerBound) (by
+    mul_ne_zero (pow_ne_zero 2 hlNeZero) (by
       have hMulLe33 : 0 < f ^ 2 + 7 * f ^ 2 := by linarith
       exact hMulLe33.ne')
   exact this heq.symm
@@ -284,27 +283,27 @@ lemma rat_sq_ne_two (t : ℚ) : t ^ 2 ≠ 2 := by
 lemma rat_quartic_sq_eq_one (t v : ℚ) (h : (t ^ 2 - 1) * (t ^ 2 + 7) = v ^ 2) : t ^ 2 = 1 := by
   obtain ⟨m, hm⟩ : ∃ m : ℤ, m = t.num := ⟨_, rfl⟩
   obtain ⟨n, hn⟩ : ∃ n : ℤ, n = t.den := ⟨_, rfl⟩
-  have hZeroAux2 : n ≠ 0 := by rw [hn]; exact_mod_cast t.den_nz
-  have hnNonneg : (n : ℚ) ≠ 0 := by exact_mod_cast hZeroAux2
+  have hnNeZero : n ≠ 0 := by rw [hn]; exact_mod_cast t.den_nz
+  have hCastNNeZero : (n : ℚ) ≠ 0 := by exact_mod_cast hnNeZero
   have hmt : (m : ℚ) = t * n := by rw [hm, hn]; push_cast; exact (Rat.mul_den_eq_num t).symm
   have hsq : IsSquare (((m ^ 2 - n ^ 2) * (m ^ 2 + 7 * n ^ 2) : ℤ) : ℚ) :=
     ⟨v * n ^ 2, by push_cast; rw [hmt]; linear_combination (n : ℚ) ^ 4 * h⟩
   obtain ⟨k, hk⟩ := Rat.isSquare_intCast_iff.mp hsq
   have hcop : IsCoprime m n := by
     rw [Int.isCoprime_iff_nat_coprime, hm, hn, Int.natAbs_natCast]; exact t.reduced
-  have hmn := construction _ m n k rfl hcop hZeroAux2 (by rw [hk]; ring)
+  have hmn := construction _ m n k rfl hcop hnNeZero (by rw [hk]; ring)
   have h' : (m : ℚ) ^ 2 = (n : ℚ) ^ 2 := by exact_mod_cast hmn
   rw [hmt] at h'
   have h2 : (n : ℚ) ^ 2 * (t ^ 2 - 1) = 0 := by linear_combination h'
   rcases mul_eq_zero.mp h2 with h1 | h1
-  · exact absurd (pow_eq_zero_iff two_ne_zero |>.mp h1) hnNonneg
+  · exact absurd (pow_eq_zero_iff two_ne_zero |>.mp h1) hCastNNeZero
   · linarith
 
 lemma parameter_ne_one_and_square (w be d n : ℚ) (hbe : be ≠ 0) (e1 : be ^ 2 = (w ^ 2 - 4 * w + 2) ^ 2 * n)
     (e2 : d ^ 2 = w * (w - 4) * (w - 2) ^ 2 * n) :
     w ≠ 1 ∧ (w ≠ 2 → ∃ r, w * (w - 4) = r ^ 2) := by
-  have hUnitBDiff : 0 < be ^ 2 := lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2 hbe))
-  refine ⟨?_, fun hWeightAux4 => ?_⟩
+  have hBeSqPos : 0 < be ^ 2 := lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2 hbe))
+  refine ⟨?_, fun hwNeTwo => ?_⟩
   · rintro rfl
     norm_num at e1 e2
     nlinarith [sq_nonneg d]
@@ -312,19 +311,19 @@ lemma parameter_ne_one_and_square (w be d n : ℚ) (hbe : be ≠ 0) (e1 : be ^ 2
       intro h0
       have : be ^ 2 = 0 := by rw [e1, h0]; ring
       exact hbe (pow_eq_zero_iff two_ne_zero |>.mp this)
-    have hTwoLeOne : (w - 2) * be ≠ 0 := mul_ne_zero (sub_ne_zero.mpr hWeightAux4) hbe
+    have hSubTwoMulBeNeZero : (w - 2) * be ≠ 0 := mul_ne_zero (sub_ne_zero.mpr hwNeTwo) hbe
     refine ⟨d * (w ^ 2 - 4 * w + 2) / ((w - 2) * be), ?_⟩
-    rw [div_pow, eq_div_iff (pow_ne_zero 2 hTwoLeOne)]
+    rw [div_pow, eq_div_iff (pow_ne_zero 2 hSubTwoMulBeNeZero)]
     linear_combination w * (w - 4) * (w - 2) ^ 2 * e1 - (w ^ 2 - 4 * w + 2) ^ 2 * e2
 
 lemma reciprocal_parameters_impossible (w be d d' n n' : ℚ) (hbe : be ≠ 0) (hw0 : w ≠ 0)
     (e1 : be ^ 2 = (w ^ 2 - 4 * w + 2) ^ 2 * n) (e2 : d ^ 2 = w * (w - 4) * (w - 2) ^ 2 * n)
-    (e1_2 : be ^ 2 = ((2 / w) ^ 2 - 4 * (2 / w) + 2) ^ 2 * n')
-    (hGramEq2 : d' ^ 2 = (2 / w) * (2 / w - 4) * (2 / w - 2) ^ 2 * n') : False := by
+    (hBeSqPrime : be ^ 2 = ((2 / w) ^ 2 - 4 * (2 / w) + 2) ^ 2 * n')
+    (hdPrimeSqEq : d' ^ 2 = (2 / w) * (2 / w - 4) * (2 / w - 2) ^ 2 * n') : False := by
   obtain ⟨h1, h2⟩ := parameter_ne_one_and_square w be d n hbe e1 e2
-  obtain ⟨hFirst, h2'⟩ := parameter_ne_one_and_square (2 / w) be d' n' hbe e1_2 hGramEq2
-  have hWeightAux4 : w ≠ 2 := by rintro rfl; norm_num at hFirst
-  obtain ⟨r, hr⟩ := h2 hWeightAux4
+  obtain ⟨hInvertedFirst, h2'⟩ := parameter_ne_one_and_square (2 / w) be d' n' hbe hBeSqPrime hdPrimeSqEq
+  have hwNeTwo : w ≠ 2 := by rintro rfl; norm_num at hInvertedFirst
+  obtain ⟨r, hr⟩ := h2 hwNeTwo
   obtain ⟨s, hs⟩ := h2' (by
     intro h
     apply h1
@@ -372,31 +371,31 @@ lemma false_of_parameter_quadratic_eight {R : Type*} [Field R] [CharZero R] (W :
   linear_combination h'
 
 lemma false_of_paired_quartic_square_relations {R : Type*} [Field R] [CharZero R] (W W' : R) (be d d' n n' : ℚ) (hbe : be ≠ 0)
-    (hEqAux2 : W * W' = 2)
+    (hWWPrimeEqTwo : W * W' = 2)
     (e1 : (be : R) ^ 2 = (W ^ 2 - 4 * W + 2) ^ 2 * n)
     (e2 : (d : R) ^ 2 = W * (W - 4) * (W - 2) ^ 2 * n)
-    (e1_2 : (be : R) ^ 2 = (W' ^ 2 - 4 * W' + 2) ^ 2 * n')
-    (hGramEq2 : (d' : R) ^ 2 = W' * (W' - 4) * (W' - 2) ^ 2 * n') : False := by
+    (hBeSqPrime : (be : R) ^ 2 = (W' ^ 2 - 4 * W' + 2) ^ 2 * n')
+    (hdPrimeSqEq : (d' : R) ^ 2 = W' * (W' - 4) * (W' - 2) ^ 2 * n') : False := by
   have hBeSqNe : (be : R) ^ 2 ≠ 0 := pow_ne_zero 2 (Rat.cast_ne_zero.mpr hbe)
-  have hWNeZero : W ≠ 0 := by rintro rfl; simp at hEqAux2
+  have hWNeZero : W ≠ 0 := by rintro rfl; simp at hWWPrimeEqTwo
   have hq : W ^ 2 - 4 * W + 2 ≠ 0 := by intro h0; apply hBeSqNe; rw [e1, h0]; ring
   have hn : (n : R) ≠ 0 := by intro h0; apply hBeSqNe; rw [e1, h0]; ring
   have hx : (W' ^ 2 - 4 * W' + 2) * W ^ 2 = 2 * (W ^ 2 - 4 * W + 2) := by
-    linear_combination (W' * W + 2 - 4 * W) * hEqAux2
-  have hRhoPos : W ^ 4 * n = 4 * n' := by
+    linear_combination (W' * W + 2 - 4 * W) * hWWPrimeEqTwo
+  have hWFourthMulNEq : W ^ 4 * n = 4 * n' := by
     have key : (W ^ 2 - 4 * W + 2) ^ 2 * (W ^ 4 * n - 4 * n') = 0 := by
-      linear_combination (-W ^ 4) * e1 + W ^ 4 * e1_2 +
+      linear_combination (-W ^ 4) * e1 + W ^ 4 * hBeSqPrime +
         (n' : R) * ((W' ^ 2 - 4 * W' + 2) * W ^ 2 + 2 * (W ^ 2 - 4 * W + 2)) * hx
     rcases mul_eq_zero.mp key with h | h
     · exact absurd (pow_eq_zero_iff two_ne_zero |>.mp h) hq
     · linear_combination h
   obtain ⟨ρ, hρ⟩ : ∃ ρ : ℚ, W ^ 4 = ρ := ⟨4 * n' / n, by
-    push_cast; rw [eq_div_iff hn]; linear_combination hRhoPos⟩
+    push_cast; rw [eq_div_iff hn]; linear_combination hWFourthMulNEq⟩
   obtain ⟨τ, hτ⟩ : ∃ τ : ℚ, (W ^ 2 - 4 * W + 2) ^ 2 = τ := ⟨be ^ 2 / n, by
     push_cast; rw [eq_div_iff hn]; linear_combination -e1⟩
   obtain ⟨c, hc⟩ : ∃ c : ℚ, 2 * W ^ 3 - 5 * W ^ 2 + 4 * W = c := ⟨(ρ + 4 - τ) / 4, by
     push_cast; linear_combination (1 / 4 : R) * hρ - (1 / 4 : R) * hτ⟩
-  have hLin2 : ((2 * c ^ 2 - 40 * c + 34 * ρ + 64 : ℚ) : R) * W +
+  have hLinearRelation : ((2 * c ^ 2 - 40 * c + 34 * ρ + 64 : ℚ) : R) * W +
       ((5 * c ^ 2 - 4 * c * ρ - 16 * c - 45 * ρ : ℚ) : R) = 0 := by
     push_cast
     linear_combination (4 * (c : R) + 45 - 34 * W) * hρ +
@@ -414,63 +413,63 @@ lemma false_of_paired_quartic_square_relations {R : Type*} [Field R] [CharZero R
         · exact false_of_parameter_sq_eq_neg_two W be d n hbe e1 e2 hf
       · exact false_of_parameter_quadratic_eight W be d n hbe e1 e2 hf
     · have hMulLe33 : (W' ^ 2 - 4 * W' + 8) * W ^ 2 = 0 := by
-        linear_combination 4 * hf + (W' * W + 2 - 4 * W) * hEqAux2
+        linear_combination 4 * hf + (W' * W + 2 - 4 * W) * hWWPrimeEqTwo
       rcases mul_eq_zero.mp hMulLe33 with hMulLe33 | hMulLe33
-      · exact false_of_parameter_quadratic_eight W' be d' n' hbe e1_2 hGramEq2 hMulLe33
+      · exact false_of_parameter_quadratic_eight W' be d' n' hbe hBeSqPrime hdPrimeSqEq hMulLe33
       · exact hWNeZero (pow_eq_zero_iff two_ne_zero |>.mp hMulLe33)
   · obtain ⟨w, hw⟩ : ∃ w : ℚ, W = w :=
       ⟨-(5 * c ^ 2 - 4 * c * ρ - 16 * c - 45 * ρ) / (2 * c ^ 2 - 40 * c + 34 * ρ + 64), by
         rw [Rat.cast_div, eq_div_iff (Rat.cast_ne_zero.mpr hL)]
-        push_cast at hLin2 ⊢
-        linear_combination hLin2⟩
+        push_cast at hLinearRelation ⊢
+        linear_combination hLinearRelation⟩
     have hw0 : w ≠ 0 := by rintro rfl; simp at hw; exact hWNeZero hw
     have hW' : W' = ((2 / w : ℚ) : R) := by
-      push_cast; rw [← hw, eq_div_iff hWNeZero]; linear_combination hEqAux2
+      push_cast; rw [← hw, eq_div_iff hWNeZero]; linear_combination hWWPrimeEqTwo
     rw [hw] at e1 e2
-    rw [hW'] at e1_2 hGramEq2
+    rw [hW'] at hBeSqPrime hdPrimeSqEq
     exact reciprocal_parameters_impossible w be d d' n n' hbe hw0 (by exact_mod_cast e1) (by exact_mod_cast e2)
-      (by exact_mod_cast e1_2) (by exact_mod_cast hGramEq2)
+      (by exact_mod_cast hBeSqPrime) (by exact_mod_cast hdPrimeSqEq)
 
 end fourth_power_obstruction
 theorem fourth_power_obstruction : RationalQuadrupleExclusion := by
   intro R _ _ u hu hY
   obtain ⟨σ, α, A, B, C, E, hα, hA, hB, hC, hE, h1, h2⟩ := hY
-  obtain ⟨hsum, hNonzero, hNondeg⟩ := hu
+  obtain ⟨hsum, hNonzero, hOffDiagonal⟩ := hu
   beta_reduce at hA hB hC hE
   have hs : u (σ 0) + u (σ 1) + u (σ 2) + u (σ 3) = 0 := by
     rw [← hsum, ← Equiv.sum_comp σ u, Fin.sum_univ_four]
-  have hsAux2 : (u (σ 0) : R) + u (σ 1) + u (σ 2) + u (σ 3) = 0 := by exact_mod_cast hs
-  have hbe : u (σ 0) + u (σ 1) ≠ 0 := hNondeg _ _ (σ.injective.ne (by decide))
-  have hNeZero : ∀ i, (u i : R) ≠ 0 := fun i => Rat.cast_ne_zero.mpr (hNonzero i)
-  have hNonneg : A ≠ 0 := by rintro rfl; apply hNeZero (σ 0); linear_combination -hA
-  have hB0 : B ≠ 0 := by rintro rfl; apply hNeZero (σ 1); linear_combination -hB
-  have hCNonneg : C ≠ 0 := by rintro rfl; apply hNeZero (σ 2); linear_combination hC
-  have hENonneg : E ≠ 0 := by rintro rfl; apply hNeZero (σ 3); linear_combination hE
-  have hAB : A ^ 2 * B ^ 2 ≠ 0 := mul_ne_zero (pow_ne_zero 2 hNonneg) (pow_ne_zero 2 hB0)
-  have hCE : C ^ 2 * E ^ 2 ≠ 0 := mul_ne_zero (pow_ne_zero 2 hCNonneg) (pow_ne_zero 2 hENonneg)
-  obtain ⟨W, hCast2⟩ : ∃ W : R, W = α ^ 2 * A ^ 2 * B ^ 2 / (C ^ 2 * E ^ 2) := ⟨_, rfl⟩
+  have hPermutedCastSumZero : (u (σ 0) : R) + u (σ 1) + u (σ 2) + u (σ 3) = 0 := by exact_mod_cast hs
+  have hbe : u (σ 0) + u (σ 1) ≠ 0 := hOffDiagonal _ _ (σ.injective.ne (by decide))
+  have hCastUNeZero : ∀ i, (u i : R) ≠ 0 := fun i => Rat.cast_ne_zero.mpr (hNonzero i)
+  have hANeZero : A ≠ 0 := by rintro rfl; apply hCastUNeZero (σ 0); linear_combination -hA
+  have hB0 : B ≠ 0 := by rintro rfl; apply hCastUNeZero (σ 1); linear_combination -hB
+  have hCNeZero : C ≠ 0 := by rintro rfl; apply hCastUNeZero (σ 2); linear_combination hC
+  have hENeZero : E ≠ 0 := by rintro rfl; apply hCastUNeZero (σ 3); linear_combination hE
+  have hAB : A ^ 2 * B ^ 2 ≠ 0 := mul_ne_zero (pow_ne_zero 2 hANeZero) (pow_ne_zero 2 hB0)
+  have hCE : C ^ 2 * E ^ 2 ≠ 0 := mul_ne_zero (pow_ne_zero 2 hCNeZero) (pow_ne_zero 2 hENeZero)
+  obtain ⟨W, hWEqRatio⟩ : ∃ W : R, W = α ^ 2 * A ^ 2 * B ^ 2 / (C ^ 2 * E ^ 2) := ⟨_, rfl⟩
   obtain ⟨W', hWPrime2⟩ : ∃ W' : R, W' = α ^ 2 * C ^ 2 * E ^ 2 / (A ^ 2 * B ^ 2) := ⟨_, rfl⟩
-  have hEqAux2 : W * W' = 2 := by
-    rw [hCast2, hWPrime2, div_mul_div_comm, div_eq_iff (mul_ne_zero hCE hAB)]
+  have hWWPrimeEqTwo : W * W' = 2 := by
+    rw [hWEqRatio, hWPrime2, div_mul_div_comm, div_eq_iff (mul_ne_zero hCE hAB)]
     linear_combination (A ^ 2 * B ^ 2 * C ^ 2 * E ^ 2) * hα
   have hxy : (C ^ 2 + E ^ 2) ^ 2 = W * C ^ 2 * E ^ 2 := by
-    rw [h2, hCast2, div_mul_eq_mul_div, div_mul_eq_mul_div, eq_div_iff hCE]; ring
+    rw [h2, hWEqRatio, div_mul_eq_mul_div, div_mul_eq_mul_div, eq_div_iff hCE]; ring
   have hab : (A ^ 2 + B ^ 2) ^ 2 = W' * A ^ 2 * B ^ 2 := by
     rw [h1, hWPrime2, div_mul_eq_mul_div, div_mul_eq_mul_div, eq_div_iff hAB]; ring
-  obtain ⟨hFirstProduct, hSecondProduct⟩ := fourth_power_obstruction.fourth_power_sum_diff_identities (C ^ 2) (E ^ 2) W hxy
-  obtain ⟨hProduct7, hTwoDiv⟩ := fourth_power_obstruction.fourth_power_sum_diff_identities (A ^ 2) (B ^ 2) W' hab
-  have hC8Le : (C ^ 2) ^ 4 = -(u (σ 2) : R) := by rw [← hC]; ring
-  have hProduct4 : (E ^ 2) ^ 4 = -(u (σ 3) : R) := by rw [← hE]; ring
-  have hNext2 : (A ^ 2) ^ 4 = (u (σ 0) : R) := by rw [← hA]; ring
-  have hBBound3 : (B ^ 2) ^ 4 = (u (σ 1) : R) := by rw [← hB]; ring
-  rw [hC8Le, hProduct4] at hFirstProduct hSecondProduct
-  rw [hNext2, hBBound3] at hProduct7 hTwoDiv
+  obtain ⟨hSumIdentity, hDiffIdentity⟩ := fourth_power_obstruction.fourth_power_sum_diff_identities (C ^ 2) (E ^ 2) W hxy
+  obtain ⟨hSumIdentity2, hDiffIdentity2⟩ := fourth_power_obstruction.fourth_power_sum_diff_identities (A ^ 2) (B ^ 2) W' hab
+  have hCSqFourth : (C ^ 2) ^ 4 = -(u (σ 2) : R) := by rw [← hC]; ring
+  have hESqFourth : (E ^ 2) ^ 4 = -(u (σ 3) : R) := by rw [← hE]; ring
+  have hASqFourth : (A ^ 2) ^ 4 = (u (σ 0) : R) := by rw [← hA]; ring
+  have hBSqFourth : (B ^ 2) ^ 4 = (u (σ 1) : R) := by rw [← hB]; ring
+  rw [hCSqFourth, hESqFourth] at hSumIdentity hDiffIdentity
+  rw [hASqFourth, hBSqFourth] at hSumIdentity2 hDiffIdentity2
   apply fourth_power_obstruction.false_of_paired_quartic_square_relations W W' (u (σ 0) + u (σ 1)) (u (σ 2) - u (σ 3)) (u (σ 0) - u (σ 1))
-    (u (σ 2) * u (σ 3)) (u (σ 0) * u (σ 1)) hbe hEqAux2
+    (u (σ 2) * u (σ 3)) (u (σ 0) * u (σ 1)) hbe hWWPrimeEqTwo
   · push_cast
-    linear_combination hFirstProduct + ((u (σ 0) : R) + u (σ 1) - u (σ 2) - u (σ 3)) * hsAux2
-  · push_cast; linear_combination hSecondProduct
-  · push_cast; linear_combination hProduct7
-  · push_cast; linear_combination hTwoDiv
+    linear_combination hSumIdentity + ((u (σ 0) : R) + u (σ 1) - u (σ 2) - u (σ 3)) * hPermutedCastSumZero
+  · push_cast; linear_combination hDiffIdentity
+  · push_cast; linear_combination hSumIdentity2
+  · push_cast; linear_combination hDiffIdentity2
 
 end ArithmeticCore.DiophantineExamples.ExplicitInequalities2

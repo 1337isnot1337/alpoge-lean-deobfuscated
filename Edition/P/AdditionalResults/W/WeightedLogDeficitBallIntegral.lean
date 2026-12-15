@@ -53,16 +53,16 @@ private lemma ball_lintegral_eq_polar (R : ℝ) {g : ℂ → ENNReal} (hg : Meas
 private lemma weightedNorm_nonneg (k : ℝ) (F : ℍ → ℂ) (ζ : ℍ) : 0 ≤ weightedNorm k F ζ :=
   mul_nonneg (norm_nonneg _) (Real.rpow_nonneg ζ.im_pos.le k)
 
-private lemma neg_log_one_sub_sq_le_log_cosh {ρ r : ℝ} (hr : 0 ≤ r) (hrSq : r < Real.tanh (ρ / 2)) :
+private lemma neg_log_one_sub_sq_le_log_cosh {ρ r : ℝ} (hr : 0 ≤ r) (hRadiusLtTanh : r < Real.tanh (ρ / 2)) :
     -Real.log (1 - r ^ 2) ≤ 2 * Real.log (Real.cosh (ρ / 2)) := by
-  have hCosh := Real.cosh_pos (ρ / 2)
+  have hCoshPos := Real.cosh_pos (ρ / 2)
   have h1 : 1 - Real.tanh (ρ / 2) ^ 2 = (Real.cosh (ρ / 2))⁻¹ ^ 2 := by
     rw [Real.tanh_eq_sinh_div_cosh]
     field_simp
     linarith [Real.cosh_sq (ρ / 2)]
   have h2 : (Real.cosh (ρ / 2))⁻¹ ^ 2 ≤ 1 - r ^ 2 := by
     rw [← h1]
-    nlinarith [pow_le_pow_left₀ hr hrSq.le 2]
+    nlinarith [pow_le_pow_left₀ hr hRadiusLtTanh.le 2]
   have h3 := Real.log_le_log (by positivity) h2
   rw [Real.log_pow, Real.log_inv] at h3
   push_cast at h3
@@ -74,7 +74,7 @@ private lemma log_deficit_bound_of_nonneg {F : ℍ → ℂ}
     ∫⁻ ζ in Metric.ball z ρ, ENNReal.ofReal (S - Real.log (weightedNorm k F ζ)) ≤
       ENNReal.ofReal ((S - Real.log (weightedNorm k F z) + 2 * k * Real.log (Real.cosh (ρ / 2))) *
         (4 * Real.pi * Real.sinh (ρ / 2) ^ 2)) := by
-  have hr0Lt : Real.tanh (ρ / 2) < 1 := Real.tanh_lt_one _
+  have hTanhLt : Real.tanh (ρ / 2) < 1 := Real.tanh_lt_one _
   have hmem : ∀ w ∈ Metric.ball (0 : ℂ) (Real.tanh (ρ / 2)),
       ofComplex (centeredCayley z w) ∈ Metric.ball z ρ := by
     intro w hw
@@ -83,7 +83,7 @@ private lemma log_deficit_bound_of_nonneg {F : ℍ → ℂ}
     obtain ⟨ζ, hζ, he⟩ := h
     rw [← he, ofComplex_apply]
     exact hζ
-  have hExpansion : ∀ ζ ∈ Metric.ball z ρ, Real.log (weightedNorm k F ζ) ≤ S := by
+  have hLogLeS : ∀ ζ ∈ Metric.ball z ρ, Real.log (weightedNorm k F ζ) ≤ S := by
     intro ζ hζ
     rcases (weightedNorm_nonneg k F ζ).eq_or_lt with h | h
     · rw [← h, Real.log_zero]
@@ -93,18 +93,18 @@ private lemma log_deficit_bound_of_nonneg {F : ℍ → ℂ}
       (circleMap 0 r θ ∈ Metric.ball (0 : ℂ) (Real.tanh (ρ / 2)) ↔ r < Real.tanh (ρ / 2)) := by
     intro r θ hr
     rw [Metric.mem_ball, dist_zero_right, norm_circleMap_zero, abs_of_pos hr]
-  have hzAux4 := hExpansion z (Metric.mem_ball_self hρ)
-  have hCNonneg : 0 ≤ S - Real.log (weightedNorm k F z) + 2 * k * Real.log (Real.cosh (ρ / 2)) := by
+  have hLogAtCenter := hLogLeS z (Metric.mem_ball_self hρ)
+  have hNonneg : 0 ≤ S - Real.log (weightedNorm k F z) + 2 * k * Real.log (Real.cosh (ρ / 2)) := by
     have := Real.log_nonneg (Real.one_le_cosh (ρ / 2))
     nlinarith
-  have hBoundary3 : ∀ r, 0 < r → r < Real.tanh (ρ / 2) →
+  have hIntegralBound : ∀ r, 0 < r → r < Real.tanh (ρ / 2) →
       ∫⁻ θ in Ioo (-Real.pi) Real.pi, ENNReal.ofReal
           (S - Real.log (weightedNorm k F (ofComplex (centeredCayley z (circleMap 0 r θ))))) ≤
         ENNReal.ofReal (2 * Real.pi *
           (S - Real.log (weightedNorm k F z) + 2 * k * Real.log (Real.cosh (ρ / 2)))) := by
-    intro r hr hrSq
-    have hr1 : r < 1 := hrSq.trans hr0Lt
-    have hL3 := circleIntegrable_log_weightedNorm hF k z hr.le hr1
+    intro r hr hRadiusLtTanh
+    have hr1 : r < 1 := hRadiusLtTanh.trans hTanhLt
+    have hCircleBound := circleIntegrable_log_weightedNorm hF k z hr.le hr1
     have hper : Function.Periodic
         (fun θ ↦ S - Real.log (weightedNorm k F (ofComplex (centeredCayley z (circleMap 0 r θ)))))
         (2 * Real.pi) := fun θ ↦ by simp only [periodic_circleMap 0 r θ]
@@ -112,12 +112,12 @@ private lemma log_deficit_bound_of_nonneg {F : ℍ → ℂ}
         (fun θ ↦ S - Real.log (weightedNorm k F (ofComplex (centeredCayley z (circleMap 0 r θ)))))
         volume 0 (0 + 2 * Real.pi) := by
       rw [zero_add]
-      exact intervalIntegrable_const.sub hL3
+      exact intervalIntegrable_const.sub hCircleBound
     have hint' := hper.intervalIntegrable Real.two_pi_pos.ne' hint (-Real.pi) Real.pi
     have hnn : ∀ θ : ℝ,
         0 ≤ S - Real.log (weightedNorm k F (ofComplex (centeredCayley z (circleMap 0 r θ)))) := by
       intro θ
-      exact sub_nonneg.2 (hExpansion _ (hmem _ ((hCircleMemIff r θ hr).2 hrSq)))
+      exact sub_nonneg.2 (hLogLeS _ (hmem _ ((hCircleMemIff r θ hr).2 hRadiusLtTanh)))
     have hpi : -Real.pi ≤ Real.pi := by linarith [Real.pi_pos]
     rw [← ofReal_integral_eq_lintegral_ofReal
       ((intervalIntegrable_iff_integrableOn_Ioo_of_le hpi).1 hint')
@@ -126,16 +126,16 @@ private lemma log_deficit_bound_of_nonneg {F : ℍ → ℂ}
     have hshift := hper.intervalIntegral_add_eq (-Real.pi) 0
     rw [show -Real.pi + 2 * Real.pi = Real.pi by ring, zero_add] at hshift
     rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hpi, hshift,
-      intervalIntegral.integral_sub intervalIntegrable_const hL3, intervalIntegral.integral_const]
-    have hCircleAverage := log_weightedNorm_le_circleAverage hF k hz hr.le hr1
-    rw [Real.circleAverage_def, smul_eq_mul] at hCircleAverage
-    have hlog := neg_log_one_sub_sq_le_log_cosh hr.le hrSq
+      intervalIntegral.integral_sub intervalIntegrable_const hCircleBound, intervalIntegral.integral_const]
+    have hCircleAvg := log_weightedNorm_le_circleAverage hF k hz hr.le hr1
+    rw [Real.circleAverage_def, smul_eq_mul] at hCircleAvg
+    have hLogCoshBound := neg_log_one_sub_sq_le_log_cosh hr.le hRadiusLtTanh
     have hpos := Real.two_pi_pos
     set J := ∫ θ in (0 : ℝ)..2 * Real.pi,
       Real.log (weightedNorm k F (ofComplex (centeredCayley z (circleMap 0 r θ))))
-    have hIndexJ : J = 2 * Real.pi * ((2 * Real.pi)⁻¹ * J) := by field_simp
-    rw [smul_eq_mul, sub_zero, hIndexJ]
-    nlinarith [mul_le_mul_of_nonneg_left hlog hk]
+    have hJEq : J = 2 * Real.pi * ((2 * Real.pi)⁻¹ * J) := by field_simp
+    rw [smul_eq_mul, sub_zero, hJEq]
+    nlinarith [mul_le_mul_of_nonneg_left hLogCoshBound hk]
   set C := S - Real.log (weightedNorm k F z) + 2 * k * Real.log (Real.cosh (ρ / 2)) with hC
   have hball := lintegral_ball_eq_disk_integral z ρ
     (fun ζ ↦ ENNReal.ofReal (S - Real.log (weightedNorm k F ζ)))
@@ -143,26 +143,26 @@ private lemma log_deficit_bound_of_nonneg {F : ℍ → ℂ}
   simp only [mul_one, setLIntegral_one, volume_hyperbolic_ball z hρ] at hball hvol
   rw [ball_lintegral_eq_polar _
     (by fun_prop : Measurable fun w : ℂ ↦ ENNReal.ofReal (4 / (1 - ‖w‖ ^ 2) ^ 2))] at hvol
-  rw [hball, ENNReal.ofReal_mul hCNonneg, hvol, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  rw [hball, ENNReal.ofReal_mul hNonneg, hvol, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   refine (ball_lintegral_le_polar _ _).trans
     (setLIntegral_mono' measurableSet_Ioi fun r hr ↦ ?_)
   rw [mem_Ioi] at hr
-  rcases lt_or_ge r (Real.tanh (ρ / 2)) with hrSq | hrSq
+  rcases lt_or_ge r (Real.tanh (ρ / 2)) with hRadiusLtTanh | hRadiusLtTanh
   · have hind : ∀ (θ : ℝ) (f : ℂ → ENNReal),
         (Metric.ball (0 : ℂ) (Real.tanh (ρ / 2))).indicator f (circleMap 0 r θ) =
-          f (circleMap 0 r θ) := fun θ f ↦ indicator_of_mem ((hCircleMemIff r θ hr).2 hrSq) f
+          f (circleMap 0 r θ) := fun θ f ↦ indicator_of_mem ((hCircleMemIff r θ hr).2 hRadiusLtTanh) f
     simp only [hind, norm_circleMap_zero, abs_of_pos hr, ← mul_assoc]
     rw [lintegral_const_mul' _ _ (by finiteness), setLIntegral_const, Real.volume_Ioo]
     calc _ ≤ ENNReal.ofReal r * ENNReal.ofReal (4 / (1 - r ^ 2) ^ 2) *
           ENNReal.ofReal (2 * Real.pi * C) := by
           gcongr
-          exact hBoundary3 r hr hrSq
+          exact hIntegralBound r hr hRadiusLtTanh
       _ = _ := by
           rw [ENNReal.ofReal_mul Real.two_pi_pos.le, show Real.pi - -Real.pi = 2 * Real.pi by ring]
           ring
   · have hind : ∀ (θ : ℝ) (f : ℂ → ENNReal),
         (Metric.ball (0 : ℂ) (Real.tanh (ρ / 2))).indicator f (circleMap 0 r θ) = 0 :=
-      fun θ f ↦ indicator_of_notMem (fun h ↦ (hCircleMemIff r θ hr).1 h |>.not_ge hrSq) f
+      fun θ f ↦ indicator_of_notMem (fun h ↦ (hCircleMemIff r θ hr).1 h |>.not_ge hRadiusLtTanh) f
     simp only [hind, mul_zero, lintegral_zero]
     exact zero_le
 
@@ -175,13 +175,13 @@ theorem weighted_log_deficit_integral_le {F : ℍ → ℂ}
   rcases le_or_gt 0 S with hS0 | hS0
   · exact log_deficit_bound_of_nonneg hF hk hz hρ hS0 hS
   set c : ℂ := (Real.exp (-S) : ℂ) with hc
-  have hComparison5 : ‖c‖ = Real.exp (-S) := by
+  have hNormC : ‖c‖ = Real.exp (-S) := by
     rw [hc, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
   have hw : ∀ ζ, weightedNorm k (c • F) ζ = Real.exp (-S) * weightedNorm k F ζ := by
     intro ζ
-    simp only [weightedNorm, Pi.smul_apply, smul_eq_mul, norm_mul, hComparison5]
+    simp only [weightedNorm, Pi.smul_apply, smul_eq_mul, norm_mul, hNormC]
     ring
-  have hlog : ∀ ζ, weightedNorm k F ζ ≠ 0 →
+  have hLogCoshBound : ∀ ζ, weightedNorm k F ζ ≠ 0 →
       Real.log (weightedNorm k (c • F) ζ) = -S + Real.log (weightedNorm k F ζ) := by
     intro ζ hζ
     rw [hw, Real.log_mul (Real.exp_pos _).ne' hζ, Real.log_exp]
@@ -196,13 +196,13 @@ theorem weighted_log_deficit_integral_le {F : ℍ → ℂ}
       _ = 1 := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
   have key := log_deficit_bound_of_nonneg (hF.const_smul c) hk
     (by simpa [Pi.smul_apply, smul_eq_mul, hc] using hz) hρ le_rfl hS'
-  rw [hlog z hwz, show (0 : ℝ) - (-S + Real.log (weightedNorm k F z)) =
+  rw [hLogCoshBound z hwz, show (0 : ℝ) - (-S + Real.log (weightedNorm k F z)) =
     S - Real.log (weightedNorm k F z) by ring] at key
   refine le_trans (lintegral_mono fun ζ ↦ ?_) key
   rcases eq_or_ne (weightedNorm k F ζ) 0 with h0 | h0
   · rw [h0, Real.log_zero, sub_zero, ENNReal.ofReal_of_nonpos hS0.le]
     exact zero_le
-  · rw [hlog ζ h0]
+  · rw [hLogCoshBound ζ h0]
     exact le_of_eq (congrArg ENNReal.ofReal (by ring))
 
 end UpperHalfPlane

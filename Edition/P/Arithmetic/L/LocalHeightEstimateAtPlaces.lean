@@ -141,49 +141,49 @@ private theorem inverse_triple_small {G : ℕ → ℕ} (hG : Good G) (hS : Size2
     have h := hA.2.2.2.2.2 1 (by simp [Nat.one_le_two_pow])
     rw [Int.cast_one] at h
     exact h
-  have hgLe : g ≤ G g := (hG.lowerTail g).le
-  have hGSq : G^[2] g = G (G g) := rfl
-  have hGCube : G^[3] g = G (G (G g)) := rfl
+  have hgLeG : g ≤ G g := (hG.lowerTail g).le
+  have hIterTwo : G^[2] g = G (G g) := rfl
+  have hIterThree : G^[3] g = G (G (G g)) := rfl
   have hu : AlgOfSize2 (G^[2] g) E.y (ChartHeightSupport.unitTriple2 (P.x (T l)) c) := by
-    rw [hGSq]
-    have ha := (hS.1 E (G g) _ _ h1 (LiftedPairHeightBounds.alg_of_size_mono2 hgLe hτ)).1
+    rw [hIterTwo]
+    have ha := (hS.1 E (G g) _ _ h1 (LiftedPairHeightBounds.alg_of_size_mono2 hgLeG hτ)).1
     have hb := (hS.1 E (G g) _ _ h1 hinv).1
-    have hc := LiftedPairHeightBounds.alg_of_size_mono2 (hgLe.trans (hG.lowerTail (G g)).le) hτ
+    have hc := LiftedPairHeightBounds.alg_of_size_mono2 (hgLeG.trans (hG.lowerTail (G g)).le) hτ
     fin_cases c
     · exact hc
     · exact ha
     · exact hb
   refine ⟨hinv, hu, ?_⟩
-  rw [hGCube]
+  rw [hIterThree]
   exact (hS.1 E (G^[2] g) _ _ hu hu).2.2.2.1
 
 private theorem exists_unit_choice (hL : ProductFormulaProperties) {K F : Type} [Field K] [Field F] [NumberField F]
     (z : RationalPoint2 K F) (w : IndexSet F) (h2 : w.bound 2 = 1) {x : K} (hx : x ∈ z.A) (hxi : x⁻¹ ∈ z.A) (hx0 : x ≠ 0) :
     ∃ c : Fin 3, w.norm (z.val (ChartHeightSupport.unitTriple2 x c)) = 1 ∧ unitTriple x c ∈ z.A ∧
       0 < w.norm (z.val (unitTriple x c)) ∧ -log (w.norm (z.val (unitTriple x c))) ≤ 2 * log⁺ (w.norm (z.val x)) := by
-  have hBase4 : w.norm (z.val 1) = 1 := by rw [val_one2, norm_one2 hL]
-  have hLabelBound : 0 ≤ log⁺ (w.norm (z.val x)) := posLog_nonneg
+  have hNormOne : w.norm (z.val 1) = 1 := by rw [val_one2, norm_one2 hL]
+  have hPosLogNonneg : 0 ≤ log⁺ (w.norm (z.val x)) := posLog_nonneg
   have hn : w.norm (z.val x) * w.norm (z.val x⁻¹) = 1 := by
     rw [← norm_mul2 hL, val_mul_inv z hx hxi hx0, norm_one2 hL]
   rcases lt_trichotomy (w.norm (z.val x)) 1 with h | h | h
-  · refine ⟨1, ?_, z.A.one_mem, by rw [show unitTriple x 1 = 1 from rfl, hBase4]; norm_num, ?_⟩
+  · refine ⟨1, ?_, z.A.one_mem, by rw [show unitTriple x 1 = 1 from rfl, hNormOne]; norm_num, ?_⟩
     · change w.norm (z.val (1 + x)) = 1
       rw [val_add_of_mem4 z z.A.one_mem hx, val_one2]
       exact norm_one_add_small hL w h2 h
-    · rw [show unitTriple x 1 = 1 from rfl, hBase4, log_one]; linarith
-  · refine ⟨0, h, z.A.one_mem, by rw [show unitTriple x 0 = 1 from rfl, hBase4]; norm_num, ?_⟩
-    rw [show unitTriple x 0 = 1 from rfl, hBase4, log_one]; linarith
+    · rw [show unitTriple x 1 = 1 from rfl, hNormOne, log_one]; linarith
+  · refine ⟨0, h, z.A.one_mem, by rw [show unitTriple x 0 = 1 from rfl, hNormOne]; norm_num, ?_⟩
+    rw [show unitTriple x 0 = 1 from rfl, hNormOne, log_one]; linarith
   · have hpos : 0 < w.norm (z.val x) := zero_lt_one.trans h
     have hi : w.norm (z.val x⁻¹) = (w.norm (z.val x))⁻¹ := eq_inv_of_mul_eq_one_right hn
-    have hIL : w.norm (z.val x⁻¹) < 1 := by rw [hi]; exact inv_lt_one_of_one_lt₀ h
+    have hNormInvLt : w.norm (z.val x⁻¹) < 1 := by rw [hi]; exact inv_lt_one_of_one_lt₀ h
     have hf : unitTriple x 2 = -(x⁻¹ * x⁻¹) := by simp [unitTriple, sq]
-    have hermitian_pairing_neg_left : w.norm (z.val (unitTriple x 2)) = (w.norm (z.val x))⁻¹ * (w.norm (z.val x))⁻¹ := by
+    have hNormSq : w.norm (z.val (unitTriple x 2)) = (w.norm (z.val x))⁻¹ * (w.norm (z.val x))⁻¹ := by
       rw [hf, val_neg2 z (z.A.mul_mem hxi hxi), norm_neg2 hL, LiftedPairHeightBounds.mem_and_val_mul z hxi hxi, norm_mul2 hL, hi]
-    refine ⟨2, ?_, by rw [hf]; exact z.A.neg_mem (z.A.mul_mem hxi hxi), by rw [hermitian_pairing_neg_left]; positivity, ?_⟩
+    refine ⟨2, ?_, by rw [hf]; exact z.A.neg_mem (z.A.mul_mem hxi hxi), by rw [hNormSq]; positivity, ?_⟩
     · change w.norm (z.val (1 + x⁻¹)) = 1
       rw [val_add_of_mem4 z z.A.one_mem hxi, val_one2]
-      exact norm_one_add_small hL w h2 hIL
-    · rw [hermitian_pairing_neg_left, log_mul (inv_ne_zero hpos.ne') (inv_ne_zero hpos.ne'), log_inv]
+      exact norm_one_add_small hL w h2 hNormInvLt
+    · rw [hNormSq, log_mul (inv_ne_zero hpos.ne') (inv_ne_zero hpos.ne'), log_inv]
       have := log_le_pos_log (x := w.norm (z.val x))
       linarith
 
@@ -208,37 +208,37 @@ private theorem exists_unit_family (hL : ProductFormulaProperties) {G : ℕ → 
   have hgLeIterThree : g ≤ G^[3] g := hG.le_growth_iterate 3 g
   have hGLeIterThree : G g ≤ G^[3] g := hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl
   have hIterTwoLeThree : G^[2] g ≤ G^[3] g := hG.iterate_growth_le_tower (by norm_num) le_rfl
-  have hTauMem12 : ∀ l, P.x (T l) ∈ z.A := fun l => hz _ (LiftedPairHeightBounds.alg_of_size_mono2 hgLeIterThree (hP.2.2.1 (T l)))
-  have hInvXMem : ∀ l, (P.x (T l))⁻¹ ∈ z.A := fun l =>
+  have hxMem : ∀ l, P.x (T l) ∈ z.A := fun l => hz _ (LiftedPairHeightBounds.alg_of_size_mono2 hgLeIterThree (hP.2.2.1 (T l)))
+  have hxInvMem : ∀ l, (P.x (T l))⁻¹ ∈ z.A := fun l =>
     hz _ (LiftedPairHeightBounds.alg_of_size_mono2 hGLeIterThree (inverse_triple_small hG hS hP l 0).1)
-  choose c hc using fun l => exists_unit_choice hL z w h2 (hTauMem12 l) (hInvXMem l) (P.x_ne (T l))
-  have hAtomCount2 := fun l => inverse_triple_small hG hS hP l (c l)
-  have hUAux : ∀ l, ChartHeightSupport.unitTriple2 (P.x (T l)) (c l) ∈ z.A := fun l =>
-    hz _ (LiftedPairHeightBounds.alg_of_size_mono2 hIterTwoLeThree (hAtomCount2 l).2.1)
-  have hInvUMem : ∀ l, (ChartHeightSupport.unitTriple2 (P.x (T l)) (c l))⁻¹ ∈ z.A := fun l => hz _ (hAtomCount2 l).2.2
-  have hNormZero2 : w.norm 0 = 0 := ((hL F).1 w 0 0).2.2.2.1.2 rfl
+  choose c hc using fun l => exists_unit_choice hL z w h2 (hxMem l) (hxInvMem l) (P.x_ne (T l))
+  have hInverseSmall := fun l => inverse_triple_small hG hS hP l (c l)
+  have hTripleMem : ∀ l, ChartHeightSupport.unitTriple2 (P.x (T l)) (c l) ∈ z.A := fun l =>
+    hz _ (LiftedPairHeightBounds.alg_of_size_mono2 hIterTwoLeThree (hInverseSmall l).2.1)
+  have hTripleInvMem : ∀ l, (ChartHeightSupport.unitTriple2 (P.x (T l)) (c l))⁻¹ ∈ z.A := fun l => hz _ (hInverseSmall l).2.2
+  have hNormZero : w.norm 0 = 0 := ((hL F).1 w 0 0).2.2.2.1.2 rfl
   have hu0 : ∀ l, ChartHeightSupport.unitTriple2 (P.x (T l)) (c l) ≠ 0 := fun l h0 => by
     have h := (hc l).1
-    rw [h0, val_zero2, hNormZero2] at h
+    rw [h0, val_zero2, hNormZero] at h
     exact zero_ne_one h
   have hfA : ∀ l, unitTriple (P.x (T l)) (c l) * (ChartHeightSupport.unitTriple2 (P.x (T l)) (c l))⁻¹ ∈ z.A :=
-    fun l => z.A.mul_mem (hc l).2.1 (hInvUMem l)
+    fun l => z.A.mul_mem (hc l).2.1 (hTripleInvMem l)
   have hnorm : w.norm (z.val (P.logJacobian2 fun l => ChartHeightSupport.unitTriple2 (P.x (T l)) (c l))) =
       ∏ l, w.norm (z.val (unitTriple (P.x (T l)) (c l))) := by
     rw [det_product_formula hD c, val_prod z _ hfA, norm_prod2 hL]
     refine Finset.prod_congr rfl fun l _ => ?_
-    rw [LiftedPairHeightBounds.mem_and_val_mul z (hc l).2.1 (hInvUMem l), norm_mul2 hL]
+    rw [LiftedPairHeightBounds.mem_and_val_mul z (hc l).2.1 (hTripleInvMem l), norm_mul2 hL]
     have hinv : w.norm (z.val (ChartHeightSupport.unitTriple2 (P.x (T l)) (c l))) *
         w.norm (z.val (ChartHeightSupport.unitTriple2 (P.x (T l)) (c l))⁻¹) = 1 := by
-      rw [← norm_mul2 hL, val_mul_inv z (hUAux l) (hInvUMem l) (hu0 l), norm_one2 hL]
+      rw [← norm_mul2 hL, val_mul_inv z (hTripleMem l) (hTripleInvMem l) (hu0 l), norm_one2 hL]
     rw [(hc l).1, one_mul] at hinv
     rw [hinv, mul_one]
   have hpos : 0 < w.norm (z.val (P.logJacobian2 fun l => ChartHeightSupport.unitTriple2 (P.x (T l)) (c l))) := by
     rw [hnorm]
     exact Finset.prod_pos fun l _ => (hc l).2.2.1
-  refine ⟨fun l => ChartHeightSupport.unitTriple2 (P.x (T l)) (c l), ⟨fun l => (hAtomCount2 l).2.1, fun h0 => ?_⟩, fun l => (hc l).1,
+  refine ⟨fun l => ChartHeightSupport.unitTriple2 (P.x (T l)) (c l), ⟨fun l => (hInverseSmall l).2.1, fun h0 => ?_⟩, fun l => (hc l).1,
     hpos, ?_⟩
-  · rw [h0, val_zero2, hNormZero2] at hpos
+  · rw [h0, val_zero2, hNormZero] at hpos
     exact lt_irrefl _ hpos
   · rw [hnorm, log_prod fun l _ => ((hc l).2.2.1).ne', ← Finset.sum_neg_distrib, Finset.mul_sum]
     exact Finset.sum_le_sum fun l _ => (hc l).2.2.2
@@ -275,53 +275,53 @@ private theorem neg_log_le_combined {β j j₀ B Λ S Q : ℝ} (e L : ℕ) (hB :
   nlinarith
 
 theorem local_height_estimate : LocalUnitHeightStep := by
-  intro hL G G' hG hS hA3 hR g P T e s t b hreg F _ _ z w hz ht
-  obtain ⟨hP, hD, hs, he, htS, hUniform, hNonneg6, hDivEq2⟩ := hreg
-  have hGood := hG.1
+  intro hL G G' hG hS hBaseCase hR g P T e s t b hreg F _ _ z w hz ht
+  obtain ⟨hP, hD, hs, he, htS, hUniform, hBaseCoordNeZero, hLogHeightLe⟩ := hreg
+  have hGFirst := hG.1
   have hg : 1 ≤ g := by obtain ⟨j, -⟩ := P.proper; have := j.pos; have := hP.1; omega
-  have hgLeG1 : g ≤ G^[2] g := hGood.le_growth_iterate 2 g
-  have hGTwo : g + 1 ≤ G^[2] g := by have := hGood.add_le_iterate 2 g; omega
+  have hgLeIterTwo : g ≤ G^[2] g := hGFirst.le_growth_iterate 2 g
+  have hGTwo : g + 1 ≤ G^[2] g := by have := hGFirst.add_le_iterate 2 g; omega
   have hIter3 : G (G^[2] g) = G^[3] g := (Function.iterate_succ_apply' G 2 g).symm
   have hGG' : G g ≤ G' g := hG.le (i := 1) le_rfl (by norm_num)
   have h3 : G^[3] g ≤ G' g := hG.le le_rfl (by norm_num)
   have hmul : (e + 1) * G (G^[2] g) ≤ G' g := by
-    have h1 : e + 1 ≤ G^[3] g := by have := hGood.add_le_iterate 3 g; omega
-    exact hG.le (hGood.val_prod_le_add h1 hIter3.le) (by norm_num)
+    have h1 : e + 1 ≤ G^[3] g := by have := hGFirst.add_le_iterate 3 g; omega
+    exact hG.le (hGFirst.val_prod_le_add h1 hIter3.le) (by norm_num)
   have hB1 : ∀ N : ℕ+, 1 ≤ w.bound N := fun N => ((hL F).2.1 w N 1).1
-  have hLogB : ∀ {N N' : ℕ+}, (N : ℕ) ∣ N' → log (w.bound N) ≤ log (w.bound N') := fun h =>
+  have hBoundMono : ∀ {N N' : ℕ+}, (N : ℕ) ∣ N' → log (w.bound N) ≤ log (w.bound N') := fun h =>
     log_le_log (zero_lt_one.trans_le (hB1 _)) (bound_mono_of_dvd hL w h)
   have hLogMono : log (w.bound (factorialPNat (G g))) ≤ log (w.bound (factorialPNat (G' g))) :=
-    hLogB (Nat.factorial_dvd_factorial hGG')
+    hBoundMono (Nat.factorial_dvd_factorial hGG')
   have hLogMonoIter : log (w.bound (factorialPNat (G g))) ≤ log (w.bound (factorialPNat (G (G^[2] g)))) :=
-    hLogB (Nat.factorial_dvd_factorial (hGood.1 hgLeG1))
+    hBoundMono (Nat.factorial_dvd_factorial (hGFirst.1 hgLeIterTwo))
   have hNB : (e + 1) * log (w.bound (factorialPNat (G (G^[2] g)))) ≤ log (w.bound (factorialPNat (G' g))) := by
-    have h := hLogB (N := factorialPNat (G (G^[2] g)) ^ (e + 1)) (N' := factorialPNat (G' g))
+    have h := hBoundMono (N := factorialPNat (G (G^[2] g)) ^ (e + 1)) (N' := factorialPNat (G' g))
       (by rw [PNat.pow_coe]
           exact (factorial_pow_dvd (G (G^[2] g)) (e + 1)).trans (Nat.factorial_dvd_factorial hmul))
     rw [bound_pow hL, log_pow] at h
     push_cast at h
     exact h
-  have hLogBoundNonneg2 : 0 ≤ log (w.bound (factorialPNat (G' g))) := log_nonneg (hB1 _)
+  have hLogBoundNonneg : 0 ≤ log (w.bound (factorialPNat (G' g))) := log_nonneg (hB1 _)
   have hS0 : 0 ≤ ∑ l, log⁺ (w.norm (z.val (P.x (T l)))) := Finset.sum_nonneg fun _ _ => posLog_nonneg
   have hQ : 0 ≤ (log⁺ (w.norm (z.val b))⁻¹ + 2 * e * ∑ l, log⁺ (w.norm (z.val (P.x (T l))))) / (g + 1) :=
     div_nonneg (add_nonneg posLog_nonneg (mul_nonneg (by positivity) hS0)) (by positivity)
-  obtain ⟨hFixed8, i₀, hsA, hExists5, hA⟩ := hA3 g P T s 1 e t (fun _ => b) hP hD hs hg he htS (fun _ => hUniform) ⟨0, hNonneg6⟩
-    (fun O hO hc => by obtain ⟨u, -, hu⟩ := hDivEq2 O hO hc; exact ⟨u, 0, hu⟩) F z w
+  obtain ⟨hFirstProp, i₀, hsA, hCoordBound, hA⟩ := hBaseCase g P T s 1 e t (fun _ => b) hP hD hs hg he htS (fun _ => hUniform) ⟨0, hBaseCoordNeZero⟩
+    (fun O hO hc => by obtain ⟨u, -, hu⟩ := hLogHeightLe O hO hc; exact ⟨u, 0, hu⟩) F z w
     (fun f hf => hz f (LiftedPairHeightBounds.alg_of_size_mono2 hGG' hf)) (fun j => (ht j).trans (hB1 _))
-  have hfin : (e : ℝ) * nonUnitLogNorm w (z.val ∘ hFixed8) + log (w.bound (factorialPNat (G g))) ≤
+  have hfin : (e : ℝ) * nonUnitLogNorm w (z.val ∘ hFirstProp) + log (w.bound (factorialPNat (G g))) ≤
       log (w.bound (factorialPNat (G' g))) +
         (log⁺ (w.norm (z.val b))⁻¹ + 2 * e * ∑ l, log⁺ (w.norm (z.val (P.x (T l))))) / (g + 1) →
       ∃ u, IsFrame2 (G' g) P T u ∧ -log (w.norm (z.val b)) ≤
         e * (log (w.norm (z.val (P.logJacobian2 u))) - nonUnitLogNorm w (z.val ∘ u)) + log (w.bound (factorialPNat (G' g))) +
           (log⁺ (w.norm (z.val b))⁻¹ + 2 * e * ∑ l, log⁺ (w.norm (z.val (P.x (T l))))) / (g + 1) :=
-    fun hc => ⟨hFixed8, ⟨fun l => LiftedPairHeightBounds.alg_of_size_mono2 hGG' (hsA l), hExists5⟩,
+    fun hc => ⟨hFirstProp, ⟨fun l => LiftedPairHeightBounds.alg_of_size_mono2 hGG' (hsA l), hCoordBound⟩,
       neg_log_le_of_lower e (zero_lt_one.trans_le (hB1 _)) hA hc⟩
-  have hΛ := local_term_bounds hL w (z.val ∘ hFixed8)
+  have hΛ := local_term_bounds hL w (z.val ∘ hFirstProp)
   have he0 : (0 : ℝ) ≤ e := Nat.cast_nonneg e
   cases w with
   | inl v =>
     apply hfin
-    have h0 : nonUnitLogNorm (Sum.inl v : IndexSet F) (z.val ∘ hFixed8) = 0 := by simp [nonUnitLogNorm, IndexSet.logNorm2]
+    have h0 : nonUnitLogNorm (Sum.inl v : IndexSet F) (z.val ∘ hFirstProp) = 0 := by simp [nonUnitLogNorm, IndexSet.logNorm2]
     rw [h0]
     linarith
   | inr v =>
@@ -330,30 +330,30 @@ theorem local_height_estimate : LocalUnitHeightStep := by
       have h2 : IndexSet.bound (.inr v) 2 = 1 := by
         refine le_antisymm ((bound_mono_of_dvd hL _ ?_).trans hN.le) (hB1 2)
         show 2 ∣ (G (G^[2] g)).factorial
-        exact Nat.dvd_factorial two_pos (by have := hGood.lowerTail (G^[2] g); omega)
-      obtain ⟨u₀, hF₀, hU₀, hJ₀, hDetNe9⟩ := exists_unit_family hL hGood hS hP hD z
+        exact Nat.dvd_factorial two_pos (by have := hGFirst.lowerTail (G^[2] g); omega)
+      obtain ⟨u₀, hF₀, hU₀, hJ₀, hu0Prop⟩ := exists_unit_family hL hGFirst hS hP hD z
         (fun f hf => hz f (LiftedPairHeightBounds.alg_of_size_mono2 h3 hf)) (.inr v) h2
-      have hPairData2 : isUnitStepSetup (G^[2] g) P T e t b := ⟨LiftedPairHeightBounds.pair_bounded_mono hgLeG1 hP, hD, hs.trans hgLeG1,
-        he.trans hgLeG1, fun j => LiftedPairHeightBounds.alg_of_size_mono2 hgLeG1 (htS j), LiftedPairHeightBounds.alg_of_size_mono2 hgLeG1 hUniform, hNonneg6, hDivEq2⟩
-      obtain ⟨u', hF', hU', hOrderCond⟩ := hR (G^[2] g) (g + 1) P T e s t b u₀ trivial hGTwo hPairData2 hF₀ F z v
+      have hRegular : isUnitStepSetup (G^[2] g) P T e t b := ⟨LiftedPairHeightBounds.pair_bounded_mono hgLeIterTwo hP, hD, hs.trans hgLeIterTwo,
+        he.trans hgLeIterTwo, fun j => LiftedPairHeightBounds.alg_of_size_mono2 hgLeIterTwo (htS j), LiftedPairHeightBounds.alg_of_size_mono2 hgLeIterTwo hUniform, hBaseCoordNeZero, hLogHeightLe⟩
+      obtain ⟨u', hF', hU', hUPrimeProp⟩ := hR (G^[2] g) (g + 1) P T e s t b u₀ trivial hGTwo hRegular hF₀ F z v
         (fun f hf => hz f (LiftedPairHeightBounds.alg_of_size_mono2 (hIter3.le.trans h3) hf)) hN (fun j => ht j) hU₀
       have hc' : nonUnitLogNorm (Sum.inr v : IndexSet F) (z.val ∘ u') = 0 := by
         unfold nonUnitLogNorm
         rw [if_neg]
         rintro ⟨i, hi⟩
         exact hi (hU' i)
-      have hShifted : IsFrame2 (G' g) P T u' :=
+      have hHeightBound : IsFrame2 (G' g) P T u' :=
         ⟨fun l => LiftedPairHeightBounds.alg_of_size_mono2 (hIter3.le.trans h3) (hF'.1 l), hF'.2⟩
-      rcases hOrderCond with h1 | h1
-      · exact ⟨u', hShifted, by rw [hc']; exact neg_log_le_trivial e hLogBoundNonneg2 hQ h1⟩
+      rcases hUPrimeProp with h1 | h1
+      · exact ⟨u', hHeightBound, by rw [hc']; exact neg_log_le_trivial e hLogBoundNonneg hQ h1⟩
       · by_cases hLogLe65 : log⁺ (IndexSet.norm (.inr v) (z.val b))⁻¹ +
             2 * e * ∑ l, log⁺ (IndexSet.norm (.inr v) (z.val (P.x (T l)))) ≤
               e * ((g + 1 : ℕ) : ℝ) * IndexSet.logNorm2 (.inr v)
-        · exact ⟨u', hShifted, by rw [hc']; exact neg_log_le_combined e (g + 1) hLogBoundNonneg2 hQ hJ₀ hDetNe9 h1 hLogLe65⟩
+        · exact ⟨u', hHeightBound, by rw [hc']; exact neg_log_le_combined e (g + 1) hLogBoundNonneg hQ hJ₀ hu0Prop h1 hLogLe65⟩
         ·
           apply hfin
           have hg0 : (0 : ℝ) < g + 1 := by positivity
-          have heAux : (e : ℝ) * IndexSet.logNorm2 (.inr v) ≤
+          have hWeightBound : (e : ℝ) * IndexSet.logNorm2 (.inr v) ≤
               (log⁺ (IndexSet.norm (.inr v) (z.val b))⁻¹ +
                 2 * e * ∑ l, log⁺ (IndexSet.norm (.inr v) (z.val (P.x (T l))))) / (g + 1) := by
             rw [le_div_iff₀ hg0]
@@ -363,8 +363,8 @@ theorem local_height_estimate : LocalUnitHeightStep := by
           linarith
     ·
       apply hfin
-      have hlog := ((hL F).2.1 (.inr v) (factorialPNat (G (G^[2] g))) 1).2.2.2 hN
-      have hScaledUpper := mul_le_mul_of_nonneg_left (hΛ.2.trans hlog) he0
+      have hNormBound := ((hL F).2.1 (.inr v) (factorialPNat (G (G^[2] g))) 1).2.2.2 hN
+      have hScaledUpper := mul_le_mul_of_nonneg_left (hΛ.2.trans hNormBound) he0
       push_cast at hNB
       nlinarith
 

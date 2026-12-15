@@ -36,39 +36,39 @@ theorem three_le_height_origin_ideal :
     apply MvPolynomial.algHom_ext
     intro i
     fin_cases i <;> simp [setFirstVariableZero2, retainLastVariable]
-  have hRealization : (aeval (0 : Fin 3 → L)).comp (retainLastVariable (L := L)) = aeval 0 := by
+  have hAevalZero : (aeval (0 : Fin 3 → L)).comp (retainLastVariable (L := L)) = aeval 0 := by
     apply MvPolynomial.algHom_ext
     intro i
     fin_cases i <;> simp [retainLastVariable]
-  set hMulBound6 : Ideal (MvPolynomial (Fin 3) L) := RingHom.ker (setFirstVariableZero2 (L := L))
-  set BinaryPolynomial2 : Ideal (MvPolynomial (Fin 3) L) := RingHom.ker (retainLastVariable (L := L))
-  have hPair2 : (⊥ : Ideal (MvPolynomial (Fin 3) L)) < hMulBound6 := by
+  set kerIdeal : Ideal (MvPolynomial (Fin 3) L) := RingHom.ker (setFirstVariableZero2 (L := L))
+  set kerMap : Ideal (MvPolynomial (Fin 3) L) := RingHom.ker (retainLastVariable (L := L))
+  have hBotLt : (⊥ : Ideal (MvPolynomial (Fin 3) L)) < kerIdeal := by
     refine SetLike.lt_iff_le_and_exists.mpr ⟨bot_le, X 0, ?_, ?_⟩
-    · simp [hMulBound6, setFirstVariableZero2]
+    · simp [kerIdeal, setFirstVariableZero2]
     · simp [X_ne_zero]
-  have h12 : hMulBound6 < BinaryPolynomial2 := by
+  have h12 : kerIdeal < kerMap := by
     refine SetLike.lt_iff_le_and_exists.mpr ⟨fun p hp => ?_, X 1, ?_, ?_⟩
     · have hp' : setFirstVariableZero2 p = 0 := hp
       show retainLastVariable p = 0
       rw [← AlgHom.congr_fun hcomp p, AlgHom.comp_apply, hp', map_zero]
-    · simp [BinaryPolynomial2, retainLastVariable]
-    · simp [hMulBound6, setFirstVariableZero2, X_ne_zero]
-  have h23 : BinaryPolynomial2 < vanishingIdeal L ({0} : Set (Fin 3 → L)) := by
+    · simp [kerMap, retainLastVariable]
+    · simp [kerIdeal, setFirstVariableZero2, X_ne_zero]
+  have h23 : kerMap < vanishingIdeal L ({0} : Set (Fin 3 → L)) := by
     refine SetLike.lt_iff_le_and_exists.mpr ⟨fun p hp => ?_, X 2, ?_, ?_⟩
     · have hp' : retainLastVariable p = 0 := hp
-      rw [mem_vanishingIdeal_singleton_iff, ← AlgHom.congr_fun hRealization p, AlgHom.comp_apply, hp',
+      rw [mem_vanishingIdeal_singleton_iff, ← AlgHom.congr_fun hAevalZero p, AlgHom.comp_apply, hp',
         map_zero]
     · simp
-    · simp [BinaryPolynomial2, retainLastVariable, X_ne_zero]
-  have : hMulBound6.IsPrime := RingHom.ker_isPrime _
-  have : BinaryPolynomial2.IsPrime := RingHom.ker_isPrime _
-  have a1 := Ideal.height_add_one_le_of_lt_of_isPrime hPair2
+    · simp [kerMap, retainLastVariable, X_ne_zero]
+  have : kerIdeal.IsPrime := RingHom.ker_isPrime _
+  have : kerMap.IsPrime := RingHom.ker_isPrime _
+  have a1 := Ideal.height_add_one_le_of_lt_of_isPrime hBotLt
   have a2 := Ideal.height_add_one_le_of_lt_of_isPrime h12
   have a3 := Ideal.height_add_one_le_of_lt_of_isPrime h23
   rw [Ideal.height_bot, zero_add] at a1
   calc (3 : ℕ∞) = 1 + 1 + 1 := by norm_num
-    _ ≤ hMulBound6.height + 1 + 1 := by gcongr
-    _ ≤ BinaryPolynomial2.height + 1 := by gcongr
+    _ ≤ kerIdeal.height + 1 + 1 := by gcongr
+    _ ≤ kerMap.height + 1 := by gcongr
     _ ≤ _ := a3
 
 theorem exists_common_nonzero_zero2 [IsAlgClosed L] {a b : ℕ} {G H : MvPolynomial (Fin 3) L} (ha : 0 < a)
@@ -81,9 +81,9 @@ theorem exists_common_nonzero_zero2 [IsAlgClosed L] {a b : ℕ} {G H : MvPolynom
   set I : Ideal (MvPolynomial (Fin 3) L) :=
     Ideal.span ((({G, H} : Finset (MvPolynomial (Fin 3) L))) : Set (MvPolynomial (Fin 3) L))
     with hI
-  have hGNonneg : eval 0 G = 0 := by
+  have hGZero : eval 0 G = 0 := by
     simpa [zero_pow ha.ne'] using eval_smul_of_homogeneous23 hG 0 0
-  have hHNonneg : eval 0 H = 0 := by
+  have hHZero : eval 0 H = 0 := by
     simpa [zero_pow hb.ne'] using eval_smul_of_homogeneous23 hH 0 0
   have hIm : I ≤ m0 := by
     rw [hI, Ideal.span_le]
@@ -92,7 +92,7 @@ theorem exists_common_nonzero_zero2 [IsAlgClosed L] {a b : ℕ} {G H : MvPolynom
       Set.mem_singleton_iff] at hp
     rcases hp with rfl | rfl <;> rw [hm0, SetLike.mem_coe, mem_vanishingIdeal_singleton_iff] <;>
       assumption
-  have hMemRadical : m0 ≤ I.radical := by
+  have hRadical : m0 ≤ I.radical := by
     rw [← vanishingIdeal_zeroLocus_eq_radical (K := L)]
     apply vanishingIdeal_anti_mono
     intro x hx
@@ -101,9 +101,9 @@ theorem exists_common_nonzero_zero2 [IsAlgClosed L] {a b : ℕ} {G H : MvPolynom
       Set.mem_singleton_iff, Set.mem_ofPred_eq, forall_eq_or_imp, forall_eq] at hx
     by_contra hx0
     exact hcon x hx0 hx.1 hx.2
-  have hMin2 : m0 ∈ I.minimalPrimes :=
-    ⟨⟨inferInstance, hIm⟩, fun q hq _ => le_trans hMemRadical (hq.1.radical_le_iff.mpr hq.2)⟩
-  have h2 := Ideal.height_le_card_of_mem_minimalPrimes_span_finset hMin2
+  have hMinimal : m0 ∈ I.minimalPrimes :=
+    ⟨⟨inferInstance, hIm⟩, fun q hq _ => le_trans hRadical (hq.1.radical_le_iff.mpr hq.2)⟩
+  have h2 := Ideal.height_le_card_of_mem_minimalPrimes_span_finset hMinimal
   have h3 := three_le_height_origin_ideal (L := L)
   have hc : (({G, H} : Finset (MvPolynomial (Fin 3) L)).card : ℕ∞) ≤ 2 := by
     exact_mod_cast Finset.card_le_two

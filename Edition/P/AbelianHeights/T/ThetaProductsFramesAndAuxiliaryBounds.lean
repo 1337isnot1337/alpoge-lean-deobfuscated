@@ -1,0 +1,121 @@
+/- Reading edition
+Combines theta function results to establish product span membership at large degrees,
+nonvanishing of frames and selected polynomial evaluations, and further conditional
+estimates.
+-/
+
+module
+public import P.AbelianHeights.S.SymplecticActionOnSiegelSpacePart2
+public import P.AbelianHeights.M.MinkowskiReductionExistencePart2
+public import P.AbelianHeights.M.MaximalImaginaryDeterminantAttained
+public import P.AbelianHeights.S.SiegelReductionByMaximalImaginaryDeterminant
+public import P.AbelianHeights.T.ThetaCharacteristicAnalyticTranslation
+public import P.AbelianHeights.F.FourierExpansionAndThetaSpanning
+public import P.AbelianHeights.T.ThetaProductGaussianAddition
+public import P.AbelianHeights.T.ThetaGaussianTailDomination
+public import P.AbelianHeights.E.EventualThetaProductSpanning
+public import P.AbelianHeights.S.SymplecticThetaLevelTransformation
+public import P.AbelianHeights.T.ThetaLevelBoundAssembly
+public import P.AbelianHeights.P.PrimitiveElementPresentationExists
+public import P.AbelianHeights.G.GenericLocusDenseInVariety
+public import P.AbelianHeights.P.PolynomialNonvanishingLocusConnected
+public import P.AbelianHeights.L.LinewisePolynomialGrowthRigidity
+public import P.AbelianHeights.L.LocalRootBranchesOfMonicFamilies
+public import P.AbelianHeights.I.ImmersionImageOpen
+public import P.AbelianHeights.T.ThetaCharacteristicTransformationPhases
+public import P.AbelianHeights.T.ThetaConstantSmoothInPeriod
+public import P.AbelianHeights.U.UniformNonvanishingThetaFrames
+public import P.AbelianHeights.F.FrameDeterminantSymplecticInvariance
+public import P.AbelianHeights.F.FirstCongruenceLevelAssembly
+public import P.AbelianHeights.T.ThetaConstantReducedBounds
+public import P.AbelianHeights.T.ThetaConstantConeClosure
+public import P.AbelianHeights.S.SiegelLineSlicesAndThetaIdeal
+public import P.AbelianHeights.T.ThetaConstantImageMainAssembly
+public import P.AbelianHeights.L.LevelTwoThetaNonvanishing
+public import P.AbelianHeights.Q.QuarterCharacteristicThetaConstants
+public import P.AbelianHeights.Q.QuotientDerivativeNonzeroMinor
+public import P.AbelianHeights.T.ThetaRatioGradientIndependence
+public import P.AbelianHeights.T.ThetaAuxiliaryImplication
+public import P.AbelianHeights.T.ThetaSeriesJointSmoothness
+public import P.AbelianHeights.N.NonvanishingThetaCoordinateAtLargeLevel
+public import P.AbelianHeights.W.WronskianNonvanishingReduction
+public import P.AbelianHeights.T.ThetaPointImageClosureRecovery
+public import P.AbelianHeights.T.ThetaIdealPrimalityFromSmoothness
+public import P.AbelianHeights.T.ThetaFunctionPairImageClosure
+public import P.AbelianHeights.T.ThetaFramePeriodDifferentiability
+public import P.AbelianHeights.T.ThetaFrameConeIdealPrimality
+public import P.AbelianHeights.W.WeightedThetaImageDimensionGrowth
+public import P.AbelianHeights.T.ThetaFrameImageClosureRecovery
+public import P.AbelianHeights.T.ThetaFrameImageGenericLocus
+public import P.AbelianHeights.T.ThetaFrameConeMonomialEvaluation
+public import P.AbelianHeights.T.ThetaProgramAssemblyTheorems
+public import P.AbelianHeights.T.ThetaJacobianImplicationWrappers
+public import P.AbelianHeights.T.ThetaZeroLocusAssembly
+public import P.AbelianHeights.T.ThetaFunctionNonvanishing
+
+@[expose] public section
+
+namespace ArithmeticCore.AbelianHeights2
+
+theorem theta_mem_product_span_large_degrees : thetaProductSurjectivity :=
+  modular_estimate_of_inputs symplectic_action_well_defined minkowski_reduction_exists
+    max_imDet_attained siegel_reduction_constant_exists theta_characteristic_analytic_laws theta_functions_spanned_by_basis
+    theta_product_addition_formula2 theta_tail_below_central_term eventual_theta_product_spanning
+    theta_level_transformation3 theta_level_bound_assembly
+
+theorem exists_nonzero_theta_frame : frameNonvanishing :=
+  frame_nonvanishing_assembly symplectic_action_well_defined minkowski_reduction_exists
+    max_imDet_attained siegel_reduction_constant_exists theta_characteristic_analytic_laws theta_functions_spanned_by_basis
+    theta_not_identically_zero theta_transform_of_characteristic_act thetaConstant_contDiff_perturbation
+    exists_eventually_nonzero_theta_frame frame_nonvanishing_invariance_proof
+    first_level_from_reduction_inputs
+
+theorem exists_nonvanishing_theta_subset : completeSystemMonomialNonzero :=
+  apply_filtration_input level_two_theta_nonvanishing monomial_nonzero_reduction
+
+theorem theta_result_of_step_aux (hAnalytic30 : thetaAlgebraicDependence) : coneFromIdealWithMonomial :=
+  algebraicity_assembly symplectic_action_well_defined minkowski_reduction_exists
+    max_imDet_attained siegel_reduction_constant_exists theta_characteristic_analytic_laws theta_functions_spanned_by_basis
+    theta_not_identically_zero theta_transform_of_characteristic_act thetaConstant_contDiff_perturbation
+    exists_eventually_nonzero_theta_frame frame_nonvanishing_invariance_proof
+    first_level_from_reduction_inputs thetaConstant_bounds_reduced theta_cone_closure_mem
+    theta_ideal_property_of_regularity hAnalytic30 primitive_element_presentation generic_locus_dense
+    nonvanishing_locus_connected polynomial_of_linewise_growth separable_cover_component_polynomial
+    immersion_image_open_in_zero_locus theta_constant_image_main
+
+theorem theta_result_of_aux_condition (hComparison20 : ThetaImageAlgebraicDependence) : ZariskiClosureCharacteristicRecovery :=
+  full_pipeline_assembly symplectic_action_well_defined minkowski_reduction_exists
+    max_imDet_attained siegel_reduction_constant_exists theta_characteristic_analytic_laws theta_functions_spanned_by_basis
+    theta_not_identically_zero theta_transform_of_characteristic_act thetaConstant_contDiff_perturbation
+    exists_eventually_nonzero_theta_frame frame_nonvanishing_invariance_proof
+    first_level_from_reduction_inputs thetaConstant_bounds_reduced level_two_theta_nonvanishing
+    thetaSeries_contDiff_joint exists_nonzero_theta_coord_large_level wronskian_nonvanishing_reduction
+    closure_recovery_reduction smoothness_implies_ideal_prime_proof hComparison20
+    primitive_element_presentation generic_locus_dense
+    nonvanishing_locus_connected polynomial_of_linewise_growth separable_cover_component_polynomial
+    immersion_image_open_in_zero_locus theta_pair_image_assembly
+
+theorem theta_estimate_of_weighted_card_bound (hUniformTheta : WeightedDimensionBound) (hSecondInput5 : thetaFrameTransformationLaw) :
+    zeroLocusOnNonvanishingLocus :=
+  zero_locus_nonvanishing_of_inputs symplectic_action_well_defined minkowski_reduction_exists
+    max_imDet_attained siegel_reduction_constant_exists theta_characteristic_analytic_laws theta_functions_spanned_by_basis
+    theta_not_identically_zero theta_transform_of_characteristic_act thetaConstant_contDiff_perturbation
+    exists_eventually_nonzero_theta_frame frame_nonvanishing_invariance_proof
+    first_level_from_reduction_inputs thetaConstant_bounds_reduced theta_frame_period_cont_diff hSecondInput5
+    theta_frame_closure_recovery theta_frame_cone_ideal_isPrime hUniformTheta dimension_growth_from_degree_bound
+    primitive_element_presentation generic_locus_dense
+    nonvanishing_locus_connected polynomial_of_linewise_growth separable_cover_component_polynomial
+    immersion_image_open_in_zero_locus theta_frame_image_assembly
+
+theorem theta_consequence_of_weighted_bound (hUniformTheta : WeightedDimensionBound) (hSecondInput5 : thetaFrameTransformationLaw) :
+    GenericPointsAreThetaValues :=
+  zero_locus_description_of_inputs (theta_estimate_of_weighted_card_bound hUniformTheta hSecondInput5) level_two_theta_nonvanishing
+    monomial_nonzero_reduction theta_cone_monomial_of_level_data
+
+theorem theta_reduction_of_first_condition (h : EvenLevelThetaFirstJetIndependence) : thetaRatioJacobianNonzero :=
+  theta_jacobian_of_gradient_indep h gradient_independence_implication
+
+theorem theta_reduction_of_second_condition (h : ThetaImageHomogeneousEquations) : idealZerosAreThetaPoints :=
+  theta_zero_locus_of_auxiliary h auxiliary_statement_implication_holds
+
+end ArithmeticCore.AbelianHeights2

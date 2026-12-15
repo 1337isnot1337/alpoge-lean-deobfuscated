@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 
 private theorem integer_solution_of_divisible_rhs {L D H : ℕ} {C' : Fin L → Fin D → ℤ} {M : ℤ}
-    (hMBound : M ≠ 0)
+    (hMNe8 : M ≠ 0)
     (hM : ∀ (v : Fin L → ℤ) (V : ℕ), (∀ r, |v r| ≤ V) →
         (∃ t : Fin D → ℚ, ∀ r, (v r : ℚ) = ∑ d, (C' r d : ℚ) * t d) →
           ∃ y : Fin D → ℤ, (∀ r, ∑ d, C' r d * y d = M * v r) ∧
@@ -24,12 +24,12 @@ private theorem integer_solution_of_divisible_rhs {L D H : ℕ} {C' : Fin L → 
       ∀ d, |y d| ≤ L * minorDeterminantBound L H * V := by
   obtain ⟨v, huv⟩ : ∃ v : Fin L → ℤ, ∀ r, u r = M * v r :=
     ⟨fun r => u r / M, fun r => (Int.mul_ediv_cancel' (hdvd r)).symm⟩
-  have hvV : ∀ r, |v r| ≤ V := by
+  have hvBound : ∀ r, |v r| ≤ V := by
     intro r
     refine le_trans ?_ (hu r)
     rw [huv r, abs_mul]
-    exact le_mul_of_one_le_left (abs_nonneg _) (Int.one_le_abs hMBound)
-  have hMq : (M : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hMBound
+    exact le_mul_of_one_le_left (abs_nonneg _) (Int.one_le_abs hMNe8)
+  have hMq : (M : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hMNe8
   have hvt : ∃ s : Fin D → ℚ, ∀ r, (v r : ℚ) = ∑ d, (C' r d : ℚ) * s d := by
     refine ⟨fun d => t d / M, fun r => ?_⟩
     have h := ht r
@@ -39,21 +39,21 @@ private theorem integer_solution_of_divisible_rhs {L D H : ℕ} {C' : Fin L → 
       _ = ∑ d, (C' r d : ℚ) * (t d / M) := by
         rw [Finset.sum_div]
         simp_rw [mul_div_assoc]
-  obtain ⟨y, hy, hyb⟩ := hM v V hvV hvt
+  obtain ⟨y, hy, hyb⟩ := hM v V hvBound hvt
   exact ⟨y, fun r => by rw [hy r, ← huv r], hyb⟩
 
 theorem bounded_integer_lattice_solution : IntegerImageOfRationalImageBounds := by
-  intro hMainBound2 hCF L D H C' hC
-  obtain ⟨M, hMBound, hMFBound, hM⟩ := hMainBound2 L D H C' hC
-  obtain ⟨f, hFSpec, hf⟩ := hCF L D H C' hC
-  refine ⟨M, f, hMBound, hMFBound, hFSpec, fun w => ⟨?_, ?_⟩, fun w W hw hz => ?_⟩
+  intro hMExists hCF L D H C' hC
+  obtain ⟨M, hMNe8, hMFBound, hM⟩ := hMExists L D H C' hC
+  obtain ⟨f, hfBound, hf⟩ := hCF L D H C' hC
+  refine ⟨M, f, hMNe8, hMFBound, hfBound, fun w => ⟨?_, ?_⟩, fun w W hw hz => ?_⟩
   · rintro ⟨z, hz⟩
     refine ⟨(hf w).mpr ⟨fun d => (z d : ℚ), fun r => ?_⟩, z, fun r => by simp [hz r]⟩
     rw [← hz r]
     push_cast
     rfl
-  · rintro ⟨hEvalEq6, z₀, hz₀⟩
-    obtain ⟨t, ht⟩ := (hf w).mp hEvalEq6
+  · rintro ⟨hwProp, z₀, hz₀⟩
+    obtain ⟨t, ht⟩ := (hf w).mp hwProp
     obtain ⟨u, hu⟩ : ∃ u : Fin L → ℤ, ∀ r, u r = w r - ∑ d, C' r d * z₀ d := ⟨_, fun _ => rfl⟩
     have huV : ∀ r, |u r| ≤ ((∑ r, (u r).natAbs : ℕ) : ℤ) := fun r => by
       rw [← Int.natCast_natAbs]
@@ -64,25 +64,25 @@ theorem bounded_integer_lattice_solution : IntegerImageOfRationalImageBounds := 
       push_cast
       rw [ht r, ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun d _ => by ring
-    obtain ⟨y, hy, -⟩ := integer_solution_of_divisible_rhs hMBound hM u _ huV
+    obtain ⟨y, hy, -⟩ := integer_solution_of_divisible_rhs hMNe8 hM u _ huV
       (fun r => by rw [hu r]; exact hz₀ r) _ hut
     refine ⟨z₀ + y, fun r => ?_⟩
     simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib, hy r, hu r]
     ring
   · obtain ⟨z, hz⟩ := hz
-    obtain ⟨z₀, k, hSizeBound18, hz₀⟩ : ∃ z₀ k : Fin D → ℤ, (∀ d, z d = z₀ d + M * k d) ∧
+    obtain ⟨z₀, k, hzDecomp, hz₀⟩ : ∃ z₀ k : Fin D → ℤ, (∀ d, z d = z₀ d + M * k d) ∧
         ∀ d, |z₀ d| ≤ minorDeterminantBound L H :=
       ⟨fun d => z d % M, fun d => z d / M, fun d => by simp only [Int.emod_def]; ring, fun d => by
-        rw [abs_of_nonneg (Int.emod_nonneg _ hMBound)]
-        exact ((Int.emod_lt_abs _ hMBound).trans_le hMFBound).le⟩
+        rw [abs_of_nonneg (Int.emod_nonneg _ hMNe8)]
+        exact ((Int.emod_lt_abs _ hMNe8).trans_le hMFBound).le⟩
     obtain ⟨u, hu⟩ : ∃ u : Fin L → ℤ, ∀ r, u r = w r - ∑ d, C' r d * z₀ d := ⟨_, fun _ => rfl⟩
-    have hUBound13 : ∀ r, u r = M * ∑ d, C' r d * k d := fun r => by
+    have huEq : ∀ r, u r = M * ∑ d, C' r d * k d := fun r => by
       rw [hu r, ← hz r, Finset.mul_sum, ← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun d _ => ?_
-      rw [hSizeBound18 d]
+      rw [hzDecomp d]
       ring
     have hut : ∀ r, (u r : ℚ) = ∑ d, (C' r d : ℚ) * ((M : ℚ) * k d) := fun r => by
-      rw [hUBound13 r]
+      rw [huEq r]
       push_cast
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun d _ => by ring
@@ -98,8 +98,8 @@ theorem bounded_integer_lattice_solution : IntegerImageOfRationalImageBounds := 
         exact abs_sub _ _
       push_cast
       nlinarith
-    obtain ⟨y, hy, hyb⟩ := integer_solution_of_divisible_rhs hMBound hM u _ huV
-      (fun r => by rw [hUBound13 r]; exact dvd_mul_right M _) _ hut
+    obtain ⟨y, hy, hyb⟩ := integer_solution_of_divisible_rhs hMNe8 hM u _ huV
+      (fun r => by rw [huEq r]; exact dvd_mul_right M _) _ hut
     refine ⟨z₀ + y, fun r => ?_, fun d => ?_⟩
     · simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib, hy r, hu r]
       ring

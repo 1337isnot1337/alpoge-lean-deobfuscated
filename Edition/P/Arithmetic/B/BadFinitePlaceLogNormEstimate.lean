@@ -27,8 +27,7 @@ theorem log_abs_norm_le_log_pos_of_one_lt (w : FinitePlace F) {x : F} (h : 1 < w
     rintro rfl
     simp at h
     linarith
-  rcases ArithmeticCore.V.AuxiliaryTower.pos_log_eq_zero_or_ge_log_abs_norm
-      ArithmeticCore.V.AuxiliaryTower.finite_place_norm_power w hx with h0 | h0
+  rcases ArithmeticCore.V.AuxiliaryTower.pos_log_eq_zero_or_ge_log_abs_norm ArithmeticCore.V.AuxiliaryTower.finite_place_norm_power w hx with h0 | h0
   · have : 0 < log⁺ (w x) := by
       rw [posLog_eq_log (by rw [abs_of_nonneg (apply_nonneg w x)]; exact h.le)]
       exact log_pos h
@@ -74,18 +73,16 @@ theorem universal_polynomial_natDegree (M : ℕ) : (genericMonicPolynomial2 M).n
   rw [genericMonicPolynomial2, natDegree_add_eq_left_of_degree_lt (by rw [degree_X_pow]; exact degree_sum_fin_lt _),
     natDegree_X_pow]
 
-theorem map_universal_polynomial {M : ℕ} (b : Fin M → F) : (genericMonicPolynomial2 M).map (coefficientSpecialization b) =
-    monicPolynomial2 b := by
+theorem map_universal_polynomial {M : ℕ} (b : Fin M → F) : (genericMonicPolynomial2 M).map (coefficientSpecialization b) = monicPolynomial2 b := by
   simp [genericMonicPolynomial2, monicPolynomial2, Polynomial.map_sum, coefficientSpecialization]
 
 theorem resultant_eq_specialized_resultant {M : ℕ} (b : Fin M → F) :
     resultant (monicPolynomial2 b) (derivative (monicPolynomial2 b)) = coefficientSpecialization b (universalResultant M) := by
-  have hdeg : (monicPolynomial2 b).natDegree = (genericMonicPolynomial2 M).natDegree := by
+  have hNatDegEq : (monicPolynomial2 b).natDegree = (genericMonicPolynomial2 M).natDegree := by
     rw [← map_universal_polynomial b, (universal_polynomial_monic M).natDegree_map]
-  have hDegBound : (derivative (monicPolynomial2 b)).natDegree = (derivative (genericMonicPolynomial2 M)).natDegree := by
-    rw [natDegree_derivative, natDegree_derivative, hdeg]
-  rw [universalResultant, ← resultant_map_map (φ := coefficientSpecialization b), ← derivative_map,
-      map_universal_polynomial, hdeg, hDegBound]
+  have hDerivDegEq : (derivative (monicPolynomial2 b)).natDegree = (derivative (genericMonicPolynomial2 M)).natDegree := by
+    rw [natDegree_derivative, natDegree_derivative, hNatDegEq]
+  rw [universalResultant, ← resultant_map_map (φ := coefficientSpecialization b), ← derivative_map, map_universal_polynomial, hNatDegEq, hDerivDegEq]
 
 theorem specialization_logHeight_bound {M : ℕ} (p : CoefficientRing2 M) : ∃ A c : ℝ, 0 ≤ A ∧
     ∀ (F : Type) [Field F] [NumberField F] (b : Fin M → F),
@@ -132,15 +129,15 @@ theorem bad_place_log_norm_bound : badPlaceLogNormBound := by
   obtain ⟨A, c, hA, hc⟩ := badPlaceLogNormBound.specialization_logHeight_bound (universalResultant M)
   refine ⟨1 + 2 * A + 2 * |c| + 2 * log ((N * M.factorial : ℕ) : ℝ), ?_⟩
   intro F _ _ b hsep
-  have hEstimate20 : (monicPolynomial2 b).natDegree = M := by
+  have hDegM : (monicPolynomial2 b).natDegree = M := by
     rw [← badPlaceLogNormBound.map_universal_polynomial b, (badPlaceLogNormBound.universal_polynomial_monic M).natDegree_map,
       badPlaceLogNormBound.universal_polynomial_natDegree]
   have hΔ : resultant (monicPolynomial2 b) (derivative (monicPolynomial2 b)) ≠ 0 :=
     resultant_ne_zero _ _ ((separable_def _).1 hsep)
-  have hnNonneg : 0 < N * M.factorial := Nat.mul_pos hN (Nat.factorial_pos M)
+  have hNMPos : 0 < N * M.factorial := Nat.mul_pos hN (Nat.factorial_pos M)
   have hK : (((N * (monicPolynomial2 b).natDegree.factorial : ℕ)) : F) ≠ 0 := by
-    rw [hEstimate20]
-    exact_mod_cast hnNonneg.ne'
+    rw [hDegM]
+    exact_mod_cast hNMPos.ne'
   set Δ := resultant (monicPolynomial2 b) (derivative (monicPolynomial2 b)) with hDeltaDef2
   set K : F := ((N * (monicPolynomial2 b).natDegree.factorial : ℕ) : F) with hKEq
   set g : FinitePlace F → ℝ := fun w => ∑ j, log⁺ (w (b j)) + (log⁺ (w Δ) + log⁺ (w Δ⁻¹)) +
@@ -153,17 +150,17 @@ theorem bad_place_log_norm_bound : badPlaceLogNormBound := by
   have hle : ∀ w : FinitePlace F,
       (if IsGoodFinitePlace N (monicPolynomial2 b) w then 0 else log (Ideal.absNorm w.maximalIdeal.asIdeal)) ≤ g w := by
     intro w
-    split_ifs with hGood
+    split_ifs with hBadPlace
     · exact hg0 w
     have hs : 0 ≤ ∑ j, log⁺ (w (b j)) := Finset.sum_nonneg fun _ _ => posLog_nonneg
     have p1 := posLog_nonneg (x := w Δ)
     have p2 := posLog_nonneg (x := w Δ⁻¹)
-    have hStep16 := posLog_nonneg (x := w K)
-    have hSucc := posLog_nonneg (x := w K⁻¹)
+    have hPosLogK := posLog_nonneg (x := w K)
+    have hPosLogInv := posLog_nonneg (x := w K⁻¹)
     simp only [hgDef]
     by_cases hb : ∀ j, w (b j) ≤ 1
     · by_cases hd : w Δ = 1
-      · have hk : w K ≠ 1 := fun hk => hGood ⟨badPlaceLogNormBound.monic_polynomial_coeff_le_one w b hb, hd, hk⟩
+      · have hk : w K ≠ 1 := fun hk => hBadPlace ⟨badPlaceLogNormBound.monic_polynomial_coeff_le_one w b hb, hd, hk⟩
         have := badPlaceLogNormBound.log_norm_le_logPos_add_inv w hK hk
         linarith
       · have := badPlaceLogNormBound.log_norm_le_logPos_add_inv w hΔ hd
@@ -178,16 +175,16 @@ theorem bad_place_log_norm_bound : badPlaceLogNormBound := by
     badPlaceLogNormBound.finite_support_finite_place_log_pos
   have fb : Function.HasFiniteSupport fun w : FinitePlace F => ∑ j, log⁺ (w (b j)) :=
     Function.HasFiniteSupport.sum (fun j => hfin (b j)) Finset.univ
-  have hDeltaSupport : Function.HasFiniteSupport fun w : FinitePlace F => log⁺ (w Δ) + log⁺ (w Δ⁻¹) :=
+  have hDeltaSupp : Function.HasFiniteSupport fun w : FinitePlace F => log⁺ (w Δ) + log⁺ (w Δ⁻¹) :=
     (hfin Δ).add (hfin Δ⁻¹)
-  have factorialBoundedForms : Function.HasFiniteSupport fun w : FinitePlace F => log⁺ (w K) + log⁺ (w K⁻¹) :=
+  have hKSupp : Function.HasFiniteSupport fun w : FinitePlace F => log⁺ (w K) + log⁺ (w K⁻¹) :=
     (hfin K).add (hfin K⁻¹)
-  have hLocalSupport : Function.HasFiniteSupport fun w : FinitePlace F =>
-      ∑ j, log⁺ (w (b j)) + (log⁺ (w Δ) + log⁺ (w Δ⁻¹)) := fb.add hDeltaSupport
-  have hFiniteSupport6 : Function.HasFiniteSupport g := hLocalSupport.add factorialBoundedForms
-  have hPreFinite : Function.HasFiniteSupport fun w : FinitePlace F =>
+  have hSupp : Function.HasFiniteSupport fun w : FinitePlace F =>
+      ∑ j, log⁺ (w (b j)) + (log⁺ (w Δ) + log⁺ (w Δ⁻¹)) := fb.add hDeltaSupp
+  have hgSupp : Function.HasFiniteSupport g := hSupp.add hKSupp
+  have hSupp2 : Function.HasFiniteSupport fun w : FinitePlace F =>
       (if IsGoodFinitePlace N (monicPolynomial2 b) w then 0 else log (Ideal.absNorm w.maximalIdeal.asIdeal)) := by
-    refine Set.Finite.subset hFiniteSupport6 fun w hw => ?_
+    refine Set.Finite.subset hgSupp fun w hw => ?_
     simp only [Function.mem_support] at hw ⊢
     intro h0
     have h1 := hle w
@@ -200,26 +197,25 @@ theorem bad_place_log_norm_bound : badPlaceLogNormBound := by
       ((∑ᶠ w : FinitePlace F, log⁺ (w Δ)) + ∑ᶠ w : FinitePlace F, log⁺ (w Δ⁻¹)) +
       ((∑ᶠ w : FinitePlace F, log⁺ (w K)) + ∑ᶠ w : FinitePlace F, log⁺ (w K⁻¹)) := by
     simp only [hgDef]
-    rw [finsum_add_distrib hLocalSupport factorialBoundedForms, finsum_add_distrib fb hDeltaSupport,
-        finsum_add_distrib (hfin Δ) (hfin Δ⁻¹),
+    rw [finsum_add_distrib hSupp hKSupp, finsum_add_distrib fb hDeltaSupp, finsum_add_distrib (hfin Δ) (hfin Δ⁻¹),
       finsum_add_distrib (hfin K) (hfin K⁻¹), finsum_sum_comm _ _ fun j _ => hfin (b j)]
   have hb : ∑ j, ∑ᶠ w : FinitePlace F, log⁺ (w (b j)) ≤ ∑ j, logHeight₁ (b j) :=
     Finset.sum_le_sum fun j _ => badPlaceLogNormBound.finsum_finite_log_pos_le_log_height_one (b j)
   have hD1 := badPlaceLogNormBound.finsum_finite_log_pos_le_log_height_one Δ
-  have hBoundD := badPlaceLogNormBound.finsum_finite_log_pos_inv_le_log_height_one Δ
+  have hDeltaBound := badPlaceLogNormBound.finsum_finite_log_pos_inv_le_log_height_one Δ
   have hK1 := badPlaceLogNormBound.finsum_finite_log_pos_le_log_height_one K
   have hK2 := badPlaceLogNormBound.finsum_finite_log_pos_inv_le_log_height_one K
-  have hDeltaBound22 : logHeight₁ Δ ≤ A * ∑ j, logHeight₁ (b j) + c * finrank ℚ F := by
+  have hHeightDelta : logHeight₁ Δ ≤ A * ∑ j, logHeight₁ (b j) + c * finrank ℚ F := by
     rw [hDeltaDef2, badPlaceLogNormBound.resultant_eq_specialized_resultant]
     exact hc F b
-  have hKEstimate : logHeight₁ K = finrank ℚ F * log ((N * M.factorial : ℕ) : ℝ) := by
-    rw [hKEq, hEstimate20]
-    exact ArithmeticCore.ProjectiveVanishingOrders.logHeight_natCast_eq F _ hnNonneg
+  have hHeightK : logHeight₁ K = finrank ℚ F * log ((N * M.factorial : ℕ) : ℝ) := by
+    rw [hKEq, hDegM]
+    exact ArithmeticCore.ProjectiveVanishingOrders.logHeight_natCast_eq F _ hNMPos
   have hS : 0 ≤ ∑ j, logHeight₁ (b j) := Finset.sum_nonneg fun j _ => zero_le_logHeight₁ _
   have hd : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   have hL : 0 ≤ log ((N * M.factorial : ℕ) : ℝ) := Real.log_natCast_nonneg _
   have hcd : c * finrank ℚ F ≤ |c| * finrank ℚ F := mul_le_mul_of_nonneg_right (le_abs_self c) hd
-  refine (finsum_le_finsum hPreFinite hFiniteSupport6 hle).trans ?_
+  refine (finsum_le_finsum hSupp2 hgSupp hle).trans ?_
   rw [hsum]
   nlinarith [mul_nonneg (abs_nonneg c) hS, mul_nonneg hL hS, mul_nonneg hA hd, mul_nonneg (abs_nonneg c) hd]
 

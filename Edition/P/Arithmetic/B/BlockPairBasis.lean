@@ -32,12 +32,12 @@ theorem sum_append_smul_blockPairTuple (j : V ≃+ V') (e : Fin r → V) (x y : 
   simp only [Fin.append_left, Fin.append_right]
 
 theorem linearIndependent_blockPairTuple {j : V ≃+ V'} {e : Fin r → V} (he : LinearIndependent Ω e)
-    (hjProp : LinearIndependent Ω (j ∘ e)) : LinearIndependent Ω (blockPairTuple j e) := by
+    (hIndep84 : LinearIndependent Ω (j ∘ e)) : LinearIndependent Ω (blockPairTuple j e) := by
   rw [Fintype.linearIndependent_iff]
   intro a ha
   rw [sum_smul_blockPairTuple] at ha
   have h1 := Fintype.linearIndependent_iff.mp he _ (congrArg Prod.fst ha)
-  have h2 := Fintype.linearIndependent_iff.mp hjProp _ (congrArg Prod.snd ha)
+  have h2 := Fintype.linearIndependent_iff.mp hIndep84 _ (congrArg Prod.snd ha)
   intro i
   induction i using Fin.addCases with
   | left i => exact h1 i
@@ -56,15 +56,15 @@ theorem span_blockPairTuple (j : V ≃+ V') (e : Fin r → V) :
       simp only [blockPairTuple, Fin.append_right]
       exact Submodule.mem_prod.mpr ⟨Submodule.zero_mem _, Submodule.subset_span ⟨i, rfl⟩⟩
   · rintro ⟨v, w⟩ hvw
-    obtain ⟨hWitness, hw⟩ := Submodule.mem_prod.mp hvw
-    obtain ⟨x, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun Ω).mp hWitness
+    obtain ⟨hvSpan, hw⟩ := Submodule.mem_prod.mp hvw
+    obtain ⟨x, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun Ω).mp hvSpan
     obtain ⟨y, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun Ω).mp hw
     rw [← sum_append_smul_blockPairTuple]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
 theorem finrank_both {j : V ≃+ V'} {e : Fin r → V} (he : LinearIndependent Ω e)
-    (hjProp : LinearIndependent Ω (j ∘ e)) : finrank Ω (both Ω j e) = r + r := by
-  rw [← span_blockPairTuple, finrank_span_eq_card (linearIndependent_blockPairTuple he hjProp), Fintype.card_fin]
+    (hIndep84 : LinearIndependent Ω (j ∘ e)) : finrank Ω (both Ω j e) = r + r := by
+  rw [← span_blockPairTuple, finrank_span_eq_card (linearIndependent_blockPairTuple he hIndep84), Fintype.card_fin]
 
 theorem isOrthonormal_blockPairTuple {b : Valuation Ω ℝ≥0} {ν : V → ℝ≥0} {ν' : V' → ℝ≥0} {j : V ≃+ V'}
     {e : Fin r → V} (h : IsOrthonormal2 b ν e) (h' : IsOrthonormal2 b ν' (j ∘ e)) :

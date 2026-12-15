@@ -118,14 +118,14 @@ theorem transition_factor_bounded : (C.eventual_base_mem (.inl A)).HasPoleBound2
   change algebraMap X.K X.L (C.scaledPolarValue A B) ∈
     combinedStageValue ((s.σ.chartDegree2 : ℤ) • (principalDivisorOfFunction X.closure2 (algebraMap X.K X.L (C.eventual_base_mem (.inl A)).T))⁻) at h2
   set a := P.ord2 (algebraMap X.K X.L (C.eventual_base_mem (.inl A)).T)
-  have hMin2 : min 0 a = -max (-a) 0 := by omega
+  have hMinZeroEq : min 0 a = -max (-a) 0 := by omega
   rcases eq_or_ne (algebraMap X.K X.L (C.scaledPolarValue A B)) 0 with h0 | h0
   · rw [h0, Place2.ord2, map_zero, WithZero.log_zero, neg_zero]
     exact mul_nonpos_of_nonneg_of_nonpos (Int.natCast_nonneg _) (min_le_left _ _)
   · have h3 := (mem_riemann_roch_iff_neg_le_order h0).1 h2 P
     rw [Finsupp.smul_apply, smul_eq_mul, negPart_def, Finsupp.sup_apply, Finsupp.neg_apply,
       Finsupp.zero_apply, principal_divisor_apply] at h3
-    rw [hMin2]
+    rw [hMinZeroEq]
     linarith
 
 theorem transition_resultant_eq {N : X.F[X][Y]} (hN : C.IsLowDegreeRep A N (C.scaledPolarValue A B * C.chartDerivative2 A)) :
@@ -133,12 +133,12 @@ theorem transition_resultant_eq {N : X.F[X][Y]} (hN : C.IsLowDegreeRep A N (C.sc
       resultant (C.G A) N s.σ.chartDegree2 s.σ.chartDegree2 := by
   have hp := C.is_plane_model A
   have hreg : (C.eventual_base_mem (.inl A)).IsIntegralOverParameter (C.scaledPolarValue A B) := (C.transition_factor_bounded A B).1
-  have hdeg : (C.eventual_base_mem (.inl A)).degree3 = s.σ.chartDegree2 := by
+  have hInlAEq : (C.eventual_base_mem (.inl A)).degree3 = s.σ.chartDegree2 := by
     rw [line_frame_degree_eq, WeightedBasisSetup.lineDegree, Sum.elim_inl, mul_one]
   have hnorm : Algebra.norm X.F⟮C.chartX3 A⟯ (C.scaledPolarValue A B) =
       (-1) ^ s.σ.chartDegree2 * aeval (AdjoinSimple.gen X.F (C.chartX3 A)) ((C.charPolyOfScaledPolar A B).coeff 0) := by
     have := hreg.norm_eq_signed_aeval_char_poly_coeff_zero
-    rw [hdeg] at this
+    rw [hInlAEq] at this
     exact this
   have hres := hp.aeval_resultant_eq_norm N (natDegree_le_of_degree_le hN.degree_lt.le)
   have hdisc := hp.aeval_resultant_eq_norm (derivative (C.G A)) (natDegree_derivative_le _)

@@ -52,12 +52,12 @@ open LogDerivPairingNoCommonZero in
 theorem log_deriv_pairing_no_common_zero : LogDerivPairingNoCommonZero := by
   intro F ι τ _ _ _ Λ ρ s z q y b hs hy hind hb t ht
   have hb' : algebraMap F (AlgebraicClosure F) (z b) ≠ 0 := (map_ne_zero _).mpr hb
-  have hZeroTerm : ∀ a c, aeval t (tangentFormPolynomial s z y c a) = 0 := by
+  have hAevalZero : ∀ a c, aeval t (tangentFormPolynomial s z y c a) = 0 := by
     intro a c
     have hg := congrArg (aeval t) (log_deriv_pairing_base_independent F ι τ Λ ρ s z q y hs hy b c a)
     rw [map_mul, map_mul, ht a, mul_zero, eq_comm, mul_eq_zero, map_pow, aeval_C] at hg
     exact hg.resolve_left (pow_ne_zero _ hb')
-  obtain ⟨u, hu⟩ := hs.free _ (is_tangent_vector_linear_combination ρ z y hy t) fun a c => by rw [← aeval_log_deriv_pairing]; exact hZeroTerm a c
+  obtain ⟨u, hu⟩ := hs.free _ (is_tangent_vector_linear_combination ρ z y hy t) fun a c => by rw [← aeval_log_deriv_pairing]; exact hAevalZero a c
   funext j
   refine (Module.forall_dual_apply_eq_zero_iff F (t j)).mp fun f => ?_
   have e : ∀ (w : AlgebraicClosure F) (c : F), f (w * algebraMap F _ c) = f w * c := fun w c => by

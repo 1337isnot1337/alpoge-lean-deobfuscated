@@ -21,23 +21,23 @@ private theorem card_le_of_pairwise_dvd_sub {m : ℕ} (hm : 0 < m) (a : ℤ) (N 
       exact Nat.div_le_div_right (by omega)
     have hinj : Set.InjOn (fun n : ℤ => (n - a - 1).toNat / m) (s : Set ℤ) := by
       intro n hn n' hn' h
-      have hnNonneg := Finset.mem_coe.mp hn
-      have hZeroAux2 := Finset.mem_coe.mp hn'
-      have h1 := Finset.mem_Ioc.mp (hs hnNonneg)
-      have h2 := Finset.mem_Ioc.mp (hs hZeroAux2)
+      have hnMem := Finset.mem_coe.mp hn
+      have hnOtherMem := Finset.mem_coe.mp hn'
+      have h1 := Finset.mem_Ioc.mp (hs hnMem)
+      have h2 := Finset.mem_Ioc.mp (hs hnOtherMem)
       simp only at h
       have hx : (((n - a - 1).toNat : ℕ) : ℤ) = n - a - 1 := Int.toNat_of_nonneg (by omega)
       have hx' : (((n' - a - 1).toNat : ℕ) : ℤ) = n' - a - 1 := Int.toNat_of_nonneg (by omega)
-      have hCongr3 : (n - a - 1).toNat % m = (n' - a - 1).toNat % m := by
-        have hmError : (n - a - 1).toNat ≡ (n' - a - 1).toNat [MOD m] := by
+      have hModEq : (n - a - 1).toNat % m = (n' - a - 1).toNat % m := by
+        have hMod : (n - a - 1).toNat ≡ (n' - a - 1).toNat [MOD m] := by
           rw [Nat.modEq_iff_dvd, hx, hx']
-          have hWeightEq := hd n' hZeroAux2 n hnNonneg
-          convert hWeightEq using 1
+          have hdApplied := hd n' hnOtherMem n hnMem
+          convert hdApplied using 1
           ring
-        exact hmError
+        exact hMod
       have e1 := Nat.div_add_mod ((n - a - 1).toNat) m
       have e2 := Nat.div_add_mod ((n' - a - 1).toNat) m
-      have heq : (n - a - 1).toNat = (n' - a - 1).toNat := by rw [← e1, ← e2, h, hCongr3]
+      have heq : (n - a - 1).toNat = (n' - a - 1).toNat := by rw [← e1, ← e2, h, hModEq]
       omega
     calc s.card ≤ (Finset.range ((N - 1) / m + 1)).card :=
           Finset.card_le_card_of_injOn _ hmaps hinj
@@ -64,18 +64,18 @@ private theorem sum_inv_pow_div_le {l e : ℕ} (hl : 2 ≤ l) (he : 1 ≤ e) (K 
         rw [Finset.mem_range] at hi
         rw [Nat.mul_add_div (by omega), Nat.div_eq_of_lt hi, Nat.add_zero]
       rw [Finset.sum_congr rfl hconst, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-  have interp : ∑ c ∈ Finset.range K, ((l : ℝ) ^ (c + 1))⁻¹ ≤ 1 / ((l : ℝ) - 1) := by
+  have hGeomSum : ∑ c ∈ Finset.range K, ((l : ℝ) ^ (c + 1))⁻¹ ≤ 1 / ((l : ℝ) - 1) := by
     have hx0 : (0 : ℝ) ≤ (l : ℝ)⁻¹ := by positivity
     have hx1 : (l : ℝ)⁻¹ < 1 := inv_lt_one_of_one_lt₀ hl'
-    have hGeom2 := geom_sum_Ico_le_of_lt_one (m := 1) (n := K + 1) hx0 hx1
-    rw [Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel] at hGeom2
-    have hNonzero : (l : ℝ) - 1 ≠ 0 := by linarith
-    have hLowerBound : (l : ℝ) ≠ 0 := by linarith
+    have hGeom := geom_sum_Ico_le_of_lt_one (m := 1) (n := K + 1) hx0 hx1
+    rw [Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel] at hGeom
+    have hlSubNe : (l : ℝ) - 1 ≠ 0 := by linarith
+    have hlNe : (l : ℝ) ≠ 0 := by linarith
     calc ∑ c ∈ Finset.range K, ((l : ℝ) ^ (c + 1))⁻¹
         = ∑ c ∈ Finset.range K, (l : ℝ)⁻¹ ^ (1 + c) := by
           refine Finset.sum_congr rfl fun c _ => ?_
           rw [inv_pow, add_comm]
-      _ ≤ (l : ℝ)⁻¹ ^ 1 / (1 - (l : ℝ)⁻¹) := hGeom2
+      _ ≤ (l : ℝ)⁻¹ ^ 1 / (1 - (l : ℝ)⁻¹) := hGeom
       _ = 1 / ((l : ℝ) - 1) := by
           field_simp
   calc ∑ j ∈ Finset.range K, ((l : ℝ) ^ (j / e + 1))⁻¹
@@ -94,7 +94,7 @@ theorem sum_valuation_le_of_dvd_sub {l e K : ℕ} (hl : 2 ≤ l) (he : 1 ≤ e) 
   set I := Finset.Ioc a (a + N) with hI
   have hsum : ∑ n ∈ I, (v n : ℝ) =
       ∑ j ∈ Finset.range K, ((I.filter (fun n => j < v n)).card : ℝ) := by
-    have hAction4 : ∀ n ∈ I, (v n : ℝ) = ∑ j ∈ Finset.range K, if j < v n then (1 : ℝ) else 0 := by
+    have hCountSum : ∀ n ∈ I, (v n : ℝ) = ∑ j ∈ Finset.range K, if j < v n then (1 : ℝ) else 0 := by
       intro n hn
       rw [Finset.sum_boole]
       have hf : (Finset.range K).filter (fun j => j < v n) = Finset.range (v n) := by
@@ -103,7 +103,7 @@ theorem sum_valuation_le_of_dvd_sub {l e K : ℕ} (hl : 2 ≤ l) (he : 1 ≤ e) 
         have := hK n hn
         omega
       rw [hf, Finset.card_range]
-    rw [Finset.sum_congr rfl hAction4, Finset.sum_comm]
+    rw [Finset.sum_congr rfl hCountSum, Finset.sum_comm]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Finset.sum_boole]
   rw [hsum]

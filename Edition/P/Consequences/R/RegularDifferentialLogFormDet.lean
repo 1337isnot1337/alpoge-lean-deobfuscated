@@ -23,11 +23,11 @@ theorem regularAt_of_mem_chart {y : P.K} (hy : y ∈ P.chart2 b) : P.RegularAt2 
 theorem regularAt_mul2 {y z : P.K} (hy : P.RegularAt2 b q y) (hz : P.RegularAt2 b q z) :
     P.RegularAt2 b q (y * z) := by
   obtain ⟨s, hs, hsy⟩ := hy
-  obtain ⟨t, ht, hStable⟩ := hz
+  obtain ⟨t, ht, htProp⟩ := hz
   refine ⟨s * t, q.isPrime.mul_notMem hs ht, ?_⟩
   have e : ((s * t : P.chart2 b) : P.K) * (y * z) = (s * y) * (t * z) := by push_cast; ring
   rw [e]
-  exact mul_mem hsy hStable
+  exact mul_mem hsy htProp
 
 theorem regularAt_prod {ι : Type*} (s : Finset ι) (f : ι → P.K) (hf : ∀ i ∈ s, P.RegularAt2 b q (f i)) :
     P.RegularAt2 b q (∏ i ∈ s, f i) :=
@@ -62,16 +62,16 @@ theorem isLogForm_det_of_local_regular (P : Pair) (h : Fin P.n → Derivation �
     hw i a (by rw [show w i a = 0 from Subtype.ext h]; exact q.asIdeal.zero_mem)
   let c : (i : Fin P.n) → Fin (t i) → P.K := fun i a => R i a * w i a
   let l : (i : Fin P.n) → Fin (t i) → Fin P.n → P.K := fun i a j => P.shiftDerivation j (w i a) / w i a
-  have hAction4 : (fun i j => h i (P.shiftDerivation j)) = fun i => ∑ a, c i a • l i a := by
+  have hEntriesExpand : (fun i j => h i (P.shiftDerivation j)) = fun i => ∑ a, c i a • l i a := by
     funext i j
     rw [hD, Finset.sum_apply]
     refine Finset.sum_congr rfl fun a _ => ?_
     simp only [Pi.smul_apply, smul_eq_mul, c, l]
     rw [← hwMem i a, mul_assoc, mul_div_cancel₀ _ (h0 i a)]
-  have hDetAux4 : (Matrix.of fun i j => h i (P.shiftDerivation j)).det =
+  have hDetExpand : (Matrix.of fun i j => h i (P.shiftDerivation j)).det =
       ∑ τ : (i : Fin P.n) → Fin (t i), (∏ i, c i (τ i)) * P.logJacobian2 fun i => (w i (τ i) : P.K) := by
     change (Matrix.detRowAlternating (n := Fin P.n) (R := P.K)).toMultilinearMap (fun i j => h i (P.shiftDerivation j)) = _
-    rw [hAction4, MultilinearMap.map_sum]
+    rw [hEntriesExpand, MultilinearMap.map_sum]
     refine Finset.sum_congr rfl fun τ _ => ?_
     rw [MultilinearMap.map_smul_univ, smul_eq_mul]
     rfl
@@ -79,7 +79,7 @@ theorem isLogForm_det_of_local_regular (P : Pair) (h : Fin P.n → Derivation �
   refine ⟨_, fun a => ∏ i, c i (e.symm a i), fun a _ i => (w i (e.symm a i) : P.K), fun a => ?_,
     fun a _ i => unitOff_of_notMem_prime (hw _ _), ?_⟩
   · exact regularAt_prod _ _ fun i _ => regularAt_mul2 (hR i _) (regularAt_of_mem_chart (w i _).2)
-  · rw [pow_zero, div_one, hDetAux4, ← e.symm.sum_comp]
+  · rw [pow_zero, div_one, hDetExpand, ← e.symm.sum_comp]
     simp
 
 end ArithmeticResults.LogCotangent2.NoNumberFieldSpecialisation

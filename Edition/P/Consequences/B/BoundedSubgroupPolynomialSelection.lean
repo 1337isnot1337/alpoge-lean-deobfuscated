@@ -71,7 +71,7 @@ private lemma unit_difference_poly_relation {K : Type} [Field K] {M : ℕ} (e e'
 private lemma exists_eval_ne_zero_of_encard_gt_degree {K : Type} [Field K] {N : ℕ} {S : Set K}
     (hS : (N : ℕ∞) < S.encard) (H : MvPolynomial Unit K) (hH : H ≠ 0) (hIndexWeightEq : H.totalDegree ≤ N) :
     ∃ x ∈ S, eval (fun _ => x) H ≠ 0 := by
-  obtain ⟨S', hSPrimeSub, hS'⟩ := Set.exists_subset_encard_eq (Order.add_one_le_of_lt hS)
+  obtain ⟨S', hSubset, hS'⟩ := Set.exists_subset_encard_eq (Order.add_one_le_of_lt hS)
   have hfin : S'.Finite := Set.finite_of_encard_eq_coe hS'
   by_contra! h
   refine hH (eq_zero_of_eval_zero_at_prod_finset H (fun _ => hfin.toFinset) (fun _ => ?_)
@@ -83,7 +83,7 @@ private lemma exists_eval_ne_zero_of_encard_gt_degree {K : Type} [Field K] {N : 
     exact Nat.lt_succ_of_le ((degreeOf_le_totalDegree H _).trans hIndexWeightEq)
   · have hy' : y = fun _ => y () := funext fun _ => rfl
     rw [hy']
-    exact h _ (hSPrimeSub ((Set.Finite.mem_toFinset hfin).mp (hy ())))
+    exact h _ (hSubset ((Set.Finite.mem_toFinset hfin).mp (hy ())))
 
 theorem bounded_subgroup_decomposition_holds : ExistsPointWithCoordinateHeightEstimate := by
   intro G g M K _ _ e e' T hG hg hK hT
@@ -100,16 +100,16 @@ theorem bounded_subgroup_decomposition_holds : ExistsPointWithCoordinateHeightEs
         _ ≤ S.encard + (Set.range e).encard := Set.encard_union_le _ _
         _ ≤ _ := by push_cast; exact add_le_add h hrange
     exact absurd hT (not_lt.mpr this)
-  obtain ⟨p, hp, hUpper⟩ := hG g _ Unit (Fin M) unitDifferencePoly
+  obtain ⟨p, hp, hpBound⟩ := hG g _ Unit (Fin M) unitDifferencePoly
     (by simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_prod, Fintype.card_unit]
         nlinarith)
     (fun a => unit_difference_poly_bounded (by nlinarith) a) K hK (fixedCoordinates e e')
     ((fun x => (movingCoordinates e x, fun _ _ => (1 : K))) '' S)
     (by rintro _ ⟨x, _, rfl⟩; exact unit_difference_poly_relation e e' x)
     (fun H hH hIndexWeightEq => by
-      obtain ⟨x, hx, hNonzero⟩ := exists_eval_ne_zero_of_encard_gt_degree hS H hH hIndexWeightEq
-      exact ⟨_, ⟨x, hx, rfl⟩, hNonzero⟩)
-  obtain ⟨x, ⟨hxScale, hxe⟩, rfl⟩ := hp
-  exact ⟨x, hxScale, fun a h => hxe ⟨a, h.symm⟩, hUpper⟩
+      obtain ⟨x, hx, hxBound⟩ := exists_eval_ne_zero_of_encard_gt_degree hS H hH hIndexWeightEq
+      exact ⟨_, ⟨x, hx, rfl⟩, hxBound⟩)
+  obtain ⟨x, ⟨hxMem, hxe⟩, rfl⟩ := hp
+  exact ⟨x, hxMem, fun a h => hxe ⟨a, h.symm⟩, hpBound⟩
 
 end ArithmeticResults.HyperellipticHeights

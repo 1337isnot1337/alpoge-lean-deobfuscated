@@ -33,21 +33,21 @@ theorem mangoldt_residue_series_lower_bound : MangoldtResidueSeriesLowerBound :=
   have hex : ∀ a ∈ S, ∃ C : ℝ, ∀ {x : ℝ} (_ : x ∈ Set.Ioc 1 2),
       (q.totient : ℝ)⁻¹ / (x - 1) - C ≤ ∑' n, residueClass (a : ZMod q) n / (n : ℝ) ^ x :=
     fun a ha => LSeries_residueClass_lower_bound ((ZMod.isUnit_iff_coprime a q).mpr (hS a ha).2)
-  choose! squareSite hCf using hex
-  refine ⟨∑ a ∈ S, squareSite a, fun x hx1 hx2 => ?_⟩
+  choose! errTerm11 hCf using hex
+  refine ⟨∑ a ∈ S, errTerm11 a, fun x hx1 hx2 => ?_⟩
   have hsum : ∀ a ∈ S, Summable fun n : ℕ => residueClass (a : ZMod q) n / (n : ℝ) ^ x := fun a _ =>
     LSeries.summable_real_of_abscissaOfAbsConv_lt <|
       (abscissaOfAbsConv_residueClass_le_one _).trans_lt <| mod_cast hx1
-  have hPoint4 : ∀ n : ℕ, ∑ a ∈ S, residueClass (a : ZMod q) n / (n : ℝ) ^ x =
+  have hSeriesEq : ∀ n : ℕ, ∑ a ∈ S, residueClass (a : ZMod q) n / (n : ℝ) ^ x =
       (if n % q ∈ S then vonMangoldt n else 0) / (n : ℝ) ^ x := fun n => by
     rw [← Finset.sum_div, sum_residue_class_eq_indicator q S (fun a ha => (hS a ha).1) n]
-  have hLow4 : ∑ a ∈ S, ((q.totient : ℝ)⁻¹ / (x - 1) - squareSite a) ≤
+  have hSumBound : ∑ a ∈ S, ((q.totient : ℝ)⁻¹ / (x - 1) - errTerm11 a) ≤
       ∑ a ∈ S, ∑' n, residueClass (a : ZMod q) n / (n : ℝ) ^ x :=
     Finset.sum_le_sum fun a ha => hCf a ha ⟨hx1, hx2⟩
-  rw [← Summable.tsum_finsetSum hsum] at hLow4
-  simp only [hPoint4, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul] at hLow4
-  calc ((S.card : ℝ) / q.totient) / (x - 1) - ∑ a ∈ S, squareSite a
-      = (S.card : ℝ) * ((q.totient : ℝ)⁻¹ / (x - 1)) - ∑ a ∈ S, squareSite a := by ring
-    _ ≤ _ := hLow4
+  rw [← Summable.tsum_finsetSum hsum] at hSumBound
+  simp only [hSeriesEq, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul] at hSumBound
+  calc ((S.card : ℝ) / q.totient) / (x - 1) - ∑ a ∈ S, errTerm11 a
+      = (S.card : ℝ) * ((q.totient : ℝ)⁻¹ / (x - 1)) - ∑ a ∈ S, errTerm11 a := by ring
+    _ ≤ _ := hSumBound
 
 end ArithmeticCore.PolynomialValues2

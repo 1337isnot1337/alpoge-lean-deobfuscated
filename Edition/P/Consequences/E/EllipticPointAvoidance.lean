@@ -38,25 +38,25 @@ theorem exists_elliptic_point_avoiding_roots [CharZero F] {a b : F} {P : F[X]} (
     intro h
     have := congrArg (fun q : F[X] => q.coeff 3) h
     simp [hf, coeff_one] at this
-  have hQNonneg : Q ≠ 0 := by
+  have hQNeZero : Q ≠ 0 := by
     simp only [hQ, ne_eq, mul_eq_zero, not_or]
     exact ⟨⟨⟨⟨⟨hP, X_ne_zero⟩, h1⟩, h2⟩, h3⟩, h4⟩
-  have hDf2 : f.natDegree ≤ 3 := by rw [hf]; compute_degree
-  have hDegSubOne : (f - 1).natDegree ≤ 3 := (natDegree_sub_le _ _).trans (by simp [hDf2])
-  have hDvd2 : Q.natDegree ≤ P.natDegree + 10 := by
+  have hfDegLe : f.natDegree ≤ 3 := by rw [hf]; compute_degree
+  have hDegSubOne : (f - 1).natDegree ≤ 3 := (natDegree_sub_le _ _).trans (by simp [hfDegLe])
+  have hQDegLe : Q.natDegree ≤ P.natDegree + 10 := by
     have e1 : (C (3 : F) * X ^ 2 + C a).natDegree ≤ 2 := by compute_degree
     have e2 : (X + 1 : F[X]).natDegree ≤ 1 := by compute_degree
     have := natDegree_mul_le_of_le (natDegree_mul_le_of_le (natDegree_mul_le_of_le
-      (natDegree_mul_le_of_le (natDegree_mul_le_of_le (le_refl P.natDegree) natDegree_X_le) e1) e2) hDf2) hDegSubOne
+      (natDegree_mul_le_of_le (natDegree_mul_le_of_le (le_refl P.natDegree) natDegree_X_le) e1) e2) hfDegLe) hDegSubOne
     omega
   by_contra hNonzero
   push Not at hNonzero
-  have hRoot5 : ∀ p ∈ T, Q.eval p.1 = 0 := by
+  have hQVanishes : ∀ p ∈ T, Q.eval p.1 = 0 := by
     intro p hp
     by_contra hq
     simp only [hQ, eval_mul, eval_X, eval_add, eval_pow, eval_C, eval_one, eval_sub,
       mul_eq_zero, not_or] at hq
-    obtain ⟨⟨⟨⟨⟨hPx, hx⟩, hLogBound33⟩, hx1⟩, hfx⟩, hqAux20⟩ := hq
+    obtain ⟨⟨⟨⟨⟨hPx, hx⟩, hxCond⟩, hx1⟩, hfx⟩, hqAux20⟩ := hq
     rw [hfe] at hfx hqAux20
     have hy := hT p hp
     have hy0 : p.2 ≠ 0 := by
@@ -65,17 +65,17 @@ theorem exists_elliptic_point_avoiding_roots [CharZero F] {a b : F} {P : F[X]} (
       intro h0
       have : p.2 = -1 := by linear_combination h0
       apply hqAux20; rw [← hy, this]; ring
-    exact hy1 (hNonzero p hp hPx hx hy0 hLogBound33 hx1)
+    exact hy1 (hNonzero p hp hPx hx hy0 hxCond hx1)
   set S : Finset (F × F) := Q.roots.toFinset.biUnion
     (fun r => ((X ^ 2 - C (f.eval r)).roots.toFinset).image (Prod.mk r)) with hS
   have hTS : T ⊆ (S : Set (F × F)) := by
     intro p hp
     simp only [hS, Finset.coe_biUnion, Finset.coe_image, Set.mem_iUnion, Set.mem_image,
       Finset.mem_coe, Multiset.mem_toFinset, exists_prop]
-    refine ⟨p.1, (mem_roots hQNonneg).2 (hRoot5 p hp), p.2, ?_, rfl⟩
+    refine ⟨p.1, (mem_roots hQNeZero).2 (hQVanishes p hp), p.2, ?_, rfl⟩
     rw [mem_roots (X_pow_sub_C_ne_zero (by norm_num) _)]
     simp [hfe, hT p hp]
-  have hCardS : S.card ≤ 2 * P.natDegree + 20 := by
+  have hSCardLe : S.card ≤ 2 * P.natDegree + 20 := by
     calc S.card ≤ ∑ r ∈ Q.roots.toFinset,
           (((X ^ 2 - C (f.eval r)).roots.toFinset).image (Prod.mk r)).card := Finset.card_biUnion_le
       _ ≤ ∑ _r ∈ Q.roots.toFinset, 2 := by
@@ -88,7 +88,7 @@ theorem exists_elliptic_point_avoiding_roots [CharZero F] {a b : F} {P : F[X]} (
       _ ≤ 2 * P.natDegree + 20 := by omega
   have := (Set.encard_le_encard hTS).trans_lt' hcard
   rw [Set.encard_coe_eq_coe_finsetCard] at this
-  exact absurd (Nat.cast_lt.1 this) (not_lt.2 hCardS)
+  exact absurd (Nat.cast_lt.1 this) (not_lt.2 hSCardLe)
 
 theorem exists_univariate_eval_eq (H : MvPolynomial Unit F) (hH : H ≠ 0) :
     ∃ P : F[X], P ≠ 0 ∧ P.natDegree ≤ H.totalDegree ∧ ∀ t, P.eval t = MvPolynomial.eval (fun _ => t) H := by

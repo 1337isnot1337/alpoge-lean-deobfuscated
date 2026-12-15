@@ -64,57 +64,57 @@ theorem alg_of_size_of_exceptional_const {K τ : Type} [CommRing K] {g : ℕ} (y
   rw [aeval_rename]
   exact hz
 
-theorem linear_bound_of_nested_estimates {y f r1 c1 s S₁ f₁ c2 D₁ finiteness_branch_of_auxiliary_results L slotLabels : ℝ} (hy : y ≤ f * (r1 * (c1 * (1 + s)))) (hfNeZero2 : 0 ≤ f)
-    (hf : f ≤ slotLabels) (hr1 : 0 ≤ r1) (hc1 : 0 ≤ c1) (hs0 : 0 ≤ s) (hs : s * f₁ ≤ S₁) (hf₁ : 1 ≤ f₁)
-    (hS₁ : S₁ ≤ c2 * (1 + D₁)) (hcBound3 : 0 ≤ c2) (hDBound : D₁ ≤ finiteness_branch_of_auxiliary_results * L) (hL : 1 ≤ L) :
-    y ≤ slotLabels * (r1 * (c1 * (1 + c2 * (1 + finiteness_branch_of_auxiliary_results)))) * L := by
-  have h1 : s ≤ c2 * (1 + finiteness_branch_of_auxiliary_results) * L := by
-    have hMulEvalBound : s ≤ s * f₁ := le_mul_of_one_le_right hs0 hf₁
-    have h2 : c2 * (1 + D₁) ≤ c2 * (1 + finiteness_branch_of_auxiliary_results * L) := mul_le_mul_of_nonneg_left (by linarith) hcBound3
-    have h3 : c2 * (1 + finiteness_branch_of_auxiliary_results * L) ≤ c2 * (1 + finiteness_branch_of_auxiliary_results) * L := by nlinarith
+theorem linear_bound_of_nested_estimates {y f r1 c1 s S₁ f₁ c2 D₁ slope4 L upper3 : ℝ} (hy : y ≤ f * (r1 * (c1 * (1 + s)))) (hfNonneg2 : 0 ≤ f)
+    (hf : f ≤ upper3) (hr1 : 0 ≤ r1) (hc1 : 0 ≤ c1) (hs0 : 0 ≤ s) (hs : s * f₁ ≤ S₁) (hf₁ : 1 ≤ f₁)
+    (hS₁ : S₁ ≤ c2 * (1 + D₁)) (hcNonneg3 : 0 ≤ c2) (hDLe26 : D₁ ≤ slope4 * L) (hL : 1 ≤ L) :
+    y ≤ upper3 * (r1 * (c1 * (1 + c2 * (1 + slope4)))) * L := by
+  have h1 : s ≤ c2 * (1 + slope4) * L := by
+    have hsLeMul : s ≤ s * f₁ := le_mul_of_one_le_right hs0 hf₁
+    have h2 : c2 * (1 + D₁) ≤ c2 * (1 + slope4 * L) := mul_le_mul_of_nonneg_left (by linarith) hcNonneg3
+    have h3 : c2 * (1 + slope4 * L) ≤ c2 * (1 + slope4) * L := by nlinarith
     linarith
-  have h4 : 1 + s ≤ (1 + c2 * (1 + finiteness_branch_of_auxiliary_results)) * L := by nlinarith
-  have h5 : f * (r1 * (c1 * (1 + s))) ≤ slotLabels * (r1 * (c1 * ((1 + c2 * (1 + finiteness_branch_of_auxiliary_results)) * L))) := by
-    have h6 : 0 ≤ r1 * (c1 * (1 + s)) := by positivity
-    calc f * (r1 * (c1 * (1 + s))) ≤ slotLabels * (r1 * (c1 * (1 + s))) := mul_le_mul_of_nonneg_right hf h6
-      _ ≤ slotLabels * (r1 * (c1 * ((1 + c2 * (1 + finiteness_branch_of_auxiliary_results)) * L))) := by
-        have hcFour : 0 ≤ slotLabels := hfNeZero2.trans hf
+  have h4 : 1 + s ≤ (1 + c2 * (1 + slope4)) * L := by nlinarith
+  have h5 : f * (r1 * (c1 * (1 + s))) ≤ upper3 * (r1 * (c1 * ((1 + c2 * (1 + slope4)) * L))) := by
+    have hFactorNonneg : 0 ≤ r1 * (c1 * (1 + s)) := by positivity
+    calc f * (r1 * (c1 * (1 + s))) ≤ upper3 * (r1 * (c1 * (1 + s))) := mul_le_mul_of_nonneg_right hf hFactorNonneg
+      _ ≤ upper3 * (r1 * (c1 * ((1 + c2 * (1 + slope4)) * L))) := by
+        have hUpperNonneg : 0 ≤ upper3 := hfNonneg2.trans hf
         gcongr
   calc y ≤ _ := hy.trans h5
-    _ = slotLabels * (r1 * (c1 * (1 + c2 * (1 + finiteness_branch_of_auxiliary_results)))) * L := by ring
+    _ = upper3 * (r1 * (c1 * (1 + c2 * (1 + slope4)))) * L := by ring
 
 set_option maxHeartbeats 1000000 in
 theorem exists_coset_with_degree_and_height_bounds {G G' G'' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G') (hJ' : IteratedLift 1 G' G'') (hT : QuantitativeInputs G)
-    (hGEstimate : BoundedGenericLift G G') (hGAux3 : BoundedUniversalPoint G) (hMLe4 : BoundedIntegerPointCombination G) (hFE : BoundedUniformFrameExistence G)
-    (hSqrtBound2 : BoundedArithmeticDifferenceMultiple G) (hGEstimate2 : BoundedDifferentialBasis G) (hApproximation : BoundedIntegralApproximation G) (hTH : SpecialisedCoordinateHeightBound G)
-    (hAEstimate : AdjoinDegreeAndDiscriminantBound G) (S : ProductCompatibility) {g : ℕ} {θ : S.k} (hS : S.DataAndLawsOfSize g θ) (hΛ : ∀ b, S.ω.Λ b = ∅)
+    (hGenericLift : BoundedGenericLift G G') (hUniversalPoint : BoundedUniversalPoint G) (hIntCombo : BoundedIntegerPointCombination G) (hFE : BoundedUniformFrameExistence G)
+    (hDiffMultiple : BoundedArithmeticDifferenceMultiple G) (hDiffBasis : BoundedDifferentialBasis G) (hIntegralApprox2 : BoundedIntegralApproximation G) (hHeightBound58 : SpecialisedCoordinateHeightBound G)
+    (hFieldDescent : AdjoinDegreeAndDiscriminantBound G) (S : ProductCompatibility) {g : ℕ} {θ : S.k} (hS : S.DataAndLawsOfSize g θ) (hΛ : ∀ b, S.ω.Λ b = ∅)
     (K : Type) [Field K] [Algebra S.k K] (o₁ : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K)
     (hgen : S.ω.IsGenericPoint2 o₁ ζ) {ι' : Type} {σ : ι' → MvPolynomial (Fin (S.r + 1)) S.k} (hσ : Homogeneous2 σ)
-    (hSigmaAux5 : ∀ i, Sized2 g θ (σ i)) (F : Type) [Field F] [NumberField F] [Algebra S.k F] [Algebra F S.E]
+    (hSized3 : ∀ i, Sized2 g θ (σ i)) (F : Type) [Field F] [NumberField F] [Algebra S.k F] [Algebra F S.E]
     [IsScalarTower S.k F S.E] [IsAlgClosure F S.E] (P : S.G.RationalPoint2 S.E) (n : ℕ) (z : Fin (S.r + 1) → F)
-    (hSigmaAction3 : P.On2 σ) (hn : n ≠ 0) (hz : (n • P).Has2 fun l => algebraMap F S.E (z l)) :
+    (hAdmissible69 : P.On2 σ) (hn : n ≠ 0) (hz : (n • P).Has2 fun l => algebraMap F S.E (z l)) :
     ∃ (H : AddSubgroup (S.G.RationalPoint2 S.E)) (Q : S.G.RationalPoint2 S.E) (F' : IntermediateField F S.E) (_ : NumberField F')
       (y : Fin (S.r + 1) → F'), S.G.SizedSubgroup2 (G'' (g + finrank ℚ F)) H ∧ Q.Has2 (fun l => (y l : S.E)) ∧
         P - Q ∈ H ∧ (∀ b ∈ H, (Q + b).On2 σ) ∧ finrank F F' ≤ G'' (g + finrank ℚ F) ∧
         logHeight y ≤ G'' (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) := by
   classical
   have hG : Good G := hIndexJ.1
-  obtain ⟨hlt, -, -, hIterate, hsum, -⟩ := growth_closure_properties_hold G hG
+  obtain ⟨hlt, -, -, hBound, hsum, -⟩ := growth_closure_properties_hold G hG
   set d := finrank ℚ F with hdDef2
   obtain ⟨o, x, hx, hPx⟩ := importedLogForms.RationalPoint2.exists_normalized_rep S.homogeneous P
-  have hSigmaX : ∀ i, aeval x (σ i) = 0 := (hPx.isOn_iff_of_chart_coordinates hσ).1 hSigmaAction3
-  obtain ⟨m, Ω, _, _, _, _, _, ξ, T, hgm, hmLe5, hξ, hFixXi, hbasis, hLinIndep11, hspec, hActionAux⟩ :=
-    exists_bounded_chart_lift hG hGEstimate S hS hSigmaAux5 hx hSigmaX (Nat.le_add_right g d)
+  have hAevalSigmaZero : ∀ i, aeval x (σ i) = 0 := (hPx.isOn_iff_of_chart_coordinates hσ).1 hAdmissible69
+  obtain ⟨m, Ω, _, _, _, _, _, ξ, T, hgm, hOmega, hξ, hFixXi, hbasis, hLinIndep, hspec, hAction2⟩ :=
+    exists_bounded_chart_lift hG hGenericLift S hS hSized3 hx hAevalSigmaZero (Nat.le_add_right g d)
   have : CharZero Ω := charZero_of_injective_algebraMap (algebraMap S.E Ω).injective
-  obtain ⟨hasCubeInputSize, hPBound2⟩ : ∃ hasCubeInputSize : S.G.RationalPoint2 Ω, hasCubeInputSize.Has2 ξ :=
+  obtain ⟨point, hHasXi⟩ : ∃ point : S.G.RationalPoint2 Ω, point.Has2 ξ :=
     importedLogForms.RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hξ.2.2 ⟨o, hξ.1, by rw [hξ.2.1]; exact one_ne_zero⟩
-  have hSP : S.PointOfSize m hasCubeInputSize o ξ T := ⟨hξ, hPBound2, hbasis.1, hLinIndep11⟩
-  have hS3 : S.DataAndLawsOfSize m θ := hS.mono ((Nat.le_add_right g d).trans hgm)
-  have CanMatch : ∀ i j, i ≤ j → G^[i] m ≤ G^[j] m := fun i j hij => hIterate i j m m hij le_rfl
-  have hGOne : m ≤ G m := (hlt m).le
-  obtain ⟨K₀, one_le_I_two, alpha_add_three_le_two_pow_I_two, one_le_second_constant, scaled_second_constant_le_aux, Z, pt0, zetaZero, T₀, hDataZ, hZNondeg⟩ := hGAux3 S m θ hS3 K o₁ ζ hgen
-  have hAStep : S.BoundedDataWithUniversalPoint (G m) θ := ⟨hS3.mono hGOne, hΛ, K₀, one_le_I_two, alpha_add_three_le_two_pow_I_two, one_le_second_constant, scaled_second_constant_le_aux, Z, pt0, zetaZero, T₀, hDataZ, hZNondeg⟩
-  obtain ⟨Ψ⟩ := hFE S m θ hS3 Ω hasCubeInputSize o ξ T hSP hbasis
+  have hSP : S.PointOfSize m point o ξ T := ⟨hξ, hHasXi, hbasis.1, hLinIndep⟩
+  have hSm : S.DataAndLawsOfSize m θ := hS.mono ((Nat.le_add_right g d).trans hgm)
+  have hIterMono2 : ∀ i j, i ≤ j → G^[i] m ≤ G^[j] m := fun i j hij => hBound i j m m hij le_rfl
+  have hmLeGm : m ≤ G m := (hlt m).le
+  obtain ⟨K₀, hK0Spec, hK0Prop, hK0Cond, hK0Hyp, Z, pt0, zetaZero, T₀, hT0Spec, hZNondeg⟩ := hUniversalPoint S m θ hSm K o₁ ζ hgen
+  have hGmSpec : S.BoundedDataWithUniversalPoint (G m) θ := ⟨hSm.mono hmLeGm, hΛ, K₀, hK0Spec, hK0Prop, hK0Cond, hK0Hyp, Z, pt0, zetaZero, T₀, hT0Spec, hZNondeg⟩
+  obtain ⟨Ψ⟩ := hFE S m θ hSm Ω point o ξ T hSP hbasis
   let F₀ : IntermediateField S.k S.E := (IsScalarTower.toAlgHom S.k F S.E).fieldRange
   have : Module.Finite S.k F := Module.Finite.of_restrictScalars_finite ℚ S.k F
   have hFinrankEq4 : finrank S.k F₀ = finrank S.k F := (AlgEquiv.ofInjectiveField (IsScalarTower.toAlgHom S.k F S.E)).toLinearEquiv.finrank_eq.symm
@@ -124,10 +124,10 @@ theorem exists_coset_with_degree_and_height_bounds {G G' G'' : ℕ → ℕ} (hIn
     have h1 : finrank S.k F ≤ d := by
       rw [hdDef2, ← Module.finrank_mul_finrank ℚ S.k F]
       exact Nat.le_mul_of_pos_left _ Module.finrank_pos
-    exact h1.trans ((Nat.le_add_left d g).trans (hgm.trans hGOne))
-  obtain ⟨V, R, hV, hVBound3, hRBound, hRBound3, hRRelation⟩ := hSqrtBound2 S (G m) θ hAStep Ω hasCubeInputSize o ξ T Ψ F₀ inferInstance hF₀
-  have hBoundedSpec : ∀ e, e ≤ G^[50] m → ImportedGeneralCase e ξ T x := fun e he => general_case_of_bounded_nonvanishing hspec hbasis.1 fun H hH hW => by
-    have h := hActionAux (rename some H) ((hH.rename _).mono he) (by rw [aeval_rename]; exact hW)
+    exact h1.trans ((Nat.le_add_left d g).trans (hgm.trans hmLeGm))
+  obtain ⟨V, R, hV, hVBound, hRSpec, hRBound4, hRRelation⟩ := hDiffMultiple S (G m) θ hGmSpec Ω point o ξ T Ψ F₀ inferInstance hF₀
+  have hLeIterProp : ∀ e, e ≤ G^[50] m → ImportedGeneralCase e ξ T x := fun e he => general_case_of_bounded_nonvanishing hspec hbasis.1 fun H hH hW => by
+    have h := hAction2 (rename some H) ((hH.rename _).mono he) (by rw [aeval_rename]; exact hW)
     rwa [aeval_rename] at h
   have hfix : ∀ τ ∈ F₀.fixingSubgroup, S.act2 τ (n • P) = n • P := by
     intro τ hτ
@@ -136,45 +136,45 @@ theorem exists_coset_with_degree_and_height_bounds {G G' G'' : ℕ → ℕ} (hIn
       funext fun l => (mem_fixingSubgroup_iff _).1 hτ _ ⟨z l, rfl⟩
     rw [e] at h
     exact h.ext hz
-  have hAction : ∀ τ ∈ F₀.fixingSubgroup, (∀ t ∈ V, τ t = t) → R • (S.act2 τ P - P) ∈ Ψ.H :=
-    hRRelation P x n hPx (hBoundedSpec _ (CanMatch 2 50 (by norm_num))) hn hfix
-  have hHalfBound : m ≤ G^[2] m := CanMatch 0 2 (by norm_num)
-  obtain ⟨o', combined, T', hWitnessSpec10, hTransBasis5, hCombinedSize⟩ := exists_bounded_nsmul_with_tr_basis hT hMLe4 hG S
-    (hS.mono (((Nat.le_add_right g d).trans hgm).trans hHalfBound)) (hSP.mono hHalfBound) hbasis hRBound hRBound3
-  have hgk : ∀ k, g ≤ G^[k] m := fun k => ((Nat.le_add_right g d).trans hgm).trans (CanMatch 0 k (Nat.zero_le k))
-  obtain ⟨C, ⟨Γ⟩⟩ := hGEstimate2 S (G^[4] m) θ (hS.mono (hgk 4)) Ω (R • hasCubeInputSize) o' combined T' hWitnessSpec10 hTransBasis5
+  have hActionMemH : ∀ τ ∈ F₀.fixingSubgroup, (∀ t ∈ V, τ t = t) → R • (S.act2 τ P - P) ∈ Ψ.H :=
+    hRRelation P x n hPx (hLeIterProp _ (hIterMono2 2 50 (by norm_num))) hn hfix
+  have hmLeGG : m ≤ G^[2] m := hIterMono2 0 2 (by norm_num)
+  obtain ⟨o', combined, T', hWitnessSpec, hTransBasis, hCombinedSize⟩ := exists_bounded_nsmul_with_tr_basis hT hIntCombo hG S
+    (hS.mono (((Nat.le_add_right g d).trans hgm).trans hmLeGG)) (hSP.mono hmLeGG) hbasis hRSpec hRBound4
+  have hgk : ∀ k, g ≤ G^[k] m := fun k => ((Nat.le_add_right g d).trans hgm).trans (hIterMono2 0 k (Nat.zero_le k))
+  obtain ⟨C, ⟨Γ⟩⟩ := hDiffBasis S (G^[4] m) θ (hS.mono (hgk 4)) Ω (R • point) o' combined T' hWitnessSpec hTransBasis
   have : IsScalarTower S.k C Ω := IsScalarTower.of_algebraMap_eq fun c => by
     rw [IsScalarTower.algebraMap_apply S.k S.E Ω, IsScalarTower.algebraMap_apply S.k S.E C,
       ← IsScalarTower.algebraMap_apply S.E C Ω]
-  obtain ⟨N, nn, oDoublePrime, y, hNLeMul, hy, hint⟩ := hApproximation S (G^[5] m) θ (hS.mono (hgk 5)) K₀ Z pt0 zetaZero T₀
-    (hDataZ.mono (CanMatch 1 5 (by norm_num))) hZNondeg Ω C (R • hasCubeInputSize) o' combined Γ
+  obtain ⟨N, nn, oNew, y, hNBound, hy, hint⟩ := hIntegralApprox2 S (G^[5] m) θ (hS.mono (hgk 5)) K₀ Z pt0 zetaZero T₀
+    (hT0Spec.mono (hIterMono2 1 5 (by norm_num))) hZNondeg Ω C (R • point) o' combined Γ
   have hN : 0 < N := by
     obtain ⟨j, -⟩ := hint ⊤ (fun _ => ValuationSubring.mem_top _)
-      ⟨o', hWitnessSpec10.1.1, by rw [hWitnessSpec10.1.2.1]; exact one_ne_zero, fun _ => ValuationSubring.mem_top _⟩
+      ⟨o', hWitnessSpec.1.1, by rw [hWitnessSpec.1.2.1]; exact one_ne_zero, fun _ => ValuationSubring.mem_top _⟩
     exact j.pos
-  obtain ⟨hAuxSpec2, hDiffSpec2, hDifferentialSpec⟩ := differential_data_of_compatible_values S C Γ hN nn oDoublePrime y (fun j => (hy j).1) (fun j => (hy j).2.2.2.2)
-  obtain ⟨A, φ, hXiMem, hPhiXiEq, hunit, hloc⟩ := nonempty_local_of_prime ξ x hspec
+  obtain ⟨hDiffWitness, hDiffSpec, hDifferentialSpec⟩ := differential_data_of_compatible_values S C Γ hN nn oNew y (fun j => (hy j).1) (fun j => (hy j).2.2.2.2)
+  obtain ⟨A, φ, hXiMem, hPhiXi, hunit, hloc⟩ := nonempty_local_of_prime ξ x hspec
   have hNonzeroBound : ∀ (a : A) (e : ℕ), e ≤ G^[50] m → AlgOfSize2 e (fun t : T => ξ t) (a : Ω) → (a : Ω) ≠ 0 →
-      φ a ≠ 0 := fun a e he hs h0 => specialisation_ne_zero_of_alg_of_size (hBoundedSpec e he) hbasis.1 φ hloc a hs h0
+      φ a ≠ 0 := fun a e he hs h0 => specialisation_ne_zero_of_alg_of_size (hLeIterProp e he) hbasis.1 φ hloc a hs h0
   let EB : IndependentParameterField := ⟨Ω, T, fun t : T => ξ t, (S.algebraic_independent_iff_rat _).1 hbasis.1⟩
-  have hMAux8 : Size2.ArithmeticSizeBounds G := hT.1.1
-  have hCompAux3 : P.Has2 fun l => φ ⟨ξ l, hXiMem l⟩ := by
+  have hGProp : Size2.ArithmeticSizeBounds G := hT.1.1
+  have hPHasPhiXi : P.Has2 fun l => φ ⟨ξ l, hXiMem l⟩ := by
     convert hPx using 1
-    exact funext hPhiXiEq
-  obtain ⟨hCombinedMem, hHasRel⟩ := specialise_normalized_nsmul_coords S φ hunit hXiMem hPBound2 hCompAux3 R hWitnessSpec10.2.1 hWitnessSpec10.1.2.1 fun a l haLe4 => by
-    have hNonzero : combined l ≠ 0 := right_ne_zero_of_mul_eq_one haLe4
-    have ha : (a : Ω) = (combined l)⁻¹ := eq_inv_of_mul_eq_one_left haLe4
-    refine hNonzeroBound a (G^[4] m) (CanMatch 4 50 (by norm_num)) ?_ (by rw [ha]; exact inv_ne_zero hNonzero)
+    exact funext hPhiXi
+  obtain ⟨hCombinedMem, hHasRel⟩ := specialise_normalized_nsmul_coords S φ hunit hXiMem hHasXi hPHasPhiXi R hWitnessSpec.2.1 hWitnessSpec.1.2.1 fun a l hal => by
+    have hNonzero : combined l ≠ 0 := right_ne_zero_of_mul_eq_one hal
+    have ha : (a : Ω) = (combined l)⁻¹ := eq_inv_of_mul_eq_one_left hal
+    refine hNonzeroBound a (G^[4] m) (hIterMono2 4 50 (by norm_num)) ?_ (by rw [ha]; exact inv_ne_zero hNonzero)
     rw [ha]
-    exact ((hMAux8 EB _ _ _ (hCombinedSize l) (hCombinedSize l)).2.2.2.1 : AlgOfSize2 (G (G^[3] m)) EB.y _)
+    exact ((hGProp EB _ _ _ (hCombinedSize l) (hCombinedSize l)).2.2.2.1 : AlgOfSize2 (G (G^[3] m)) EB.y _)
   have hsucc : ∀ k, G (G^[k] m) = G^[k + 1] m := fun k => (Function.iterate_succ_apply' G k m).symm
   have hr1 : S.r + 1 ≤ m := by
-    obtain ⟨_, hData4, -⟩ := hS
-    exact hData4.2.2.2.1.trans ((Nat.le_add_right g d).trans hgm)
+    obtain ⟨_, hBounds32, -⟩ := hS
+    exact hBounds32.2.2.2.1.trans ((Nat.le_add_right g d).trans hgm)
   let v' : Fin Γ.a ⊕ Γ.T → Ω := Sum.elim (fun i => algebraMap C Ω (Γ.u i)) fun t : Γ.T => combined t
   let EB' : IndependentParameterField := ⟨Ω, Fin Γ.a ⊕ Γ.T, v', Γ.basis.1⟩
   let W' : Option (Fin (S.r + 1)) → Ω := fun i => i.elim (algebraMap S.k Ω θ) combined
-  have hFiveLeSix : G (G^[4] m) ≤ G^[6] m := (hsucc 4).le.trans (CanMatch 5 6 (by norm_num))
+  have hG4LeG6 : G (G^[4] m) ≤ G^[6] m := (hsucc 4).le.trans (hIterMono2 5 6 (by norm_num))
   have hGradedW : EB'.StructuralData (G^[6] m) W' := by
     refine ⟨?_, ?_, fun i => ?_⟩
     · have hT' : Γ.T.card ≤ S.r + 1 := by simpa using Γ.T.card_le_univ
@@ -184,31 +184,31 @@ theorem exists_coset_with_degree_and_height_bounds {G G' G'' : ℕ → ℕ} (hIn
       omega
     · rw [Fintype.card_option, Fintype.card_fin]
       have := hlt m
-      have := CanMatch 1 6 (by norm_num)
+      have := hIterMono2 1 6 (by norm_num)
       change S.r + 1 + 1 ≤ G^[6] m
       have : G^[1] m = G m := rfl
       omega
     · rcases i with _ | l
       · exact S.algOfSize_theta (hS.mono (hgk 6)) _
-      · exact (Γ.size l).mono hFiveLeSix
+      · exact (Γ.size l).mono hG4LeG6
   have hquot : ∀ j l, QuotOfSize2 (G^[7] m) W' (algebraMap C Ω (y j l)) := fun j l =>
     (hT.1.2.2.2.2.1 EB' (G^[6] m) _ W' _ hGradedW ((alg_of_size_algebra_map_sum_left _ ((hy j).2.2.2.1 l).1).mono (hsucc 5).le)
       ((hy j).2.2.2.1 l).2) |>.mono (hsucc 6).le
-  choose auxWidth hDegBound7 hqa hqb hqNe2 hqEq using hquot
+  choose numPoly3 denPoly3 hqa hqb hDenom14 hProdEq37 using hquot
   let x' : Fin (S.r + 1) → S.E := fun l => φ ⟨combined l, hCombinedMem l⟩
-  let AlgebraicOrbits : Option (Fin (S.r + 1)) → A := fun i => i.elim (algebraMap S.E A (algebraMap S.k S.E θ)) fun l => ⟨combined l, hCombinedMem l⟩
-  let extPoint : Option (Fin (S.r + 1)) → S.E := fun i => i.elim (algebraMap S.k S.E θ) x'
-  have hWAux5 : ∀ q : MvPolynomial (Option (Fin (S.r + 1))) ℤ, ((aeval AlgebraicOrbits q : A) : Ω) = aeval W' q := fun q => by
-    have h := map_aeval_int A.val.toRingHom AlgebraicOrbits q
-    have e : A.val.toRingHom ∘ AlgebraicOrbits = W' := funext fun i => by
+  let valsA : Option (Fin (S.r + 1)) → A := fun i => i.elim (algebraMap S.E A (algebraMap S.k S.E θ)) fun l => ⟨combined l, hCombinedMem l⟩
+  let valsE : Option (Fin (S.r + 1)) → S.E := fun i => i.elim (algebraMap S.k S.E θ) x'
+  have hCoeAeval : ∀ q : MvPolynomial (Option (Fin (S.r + 1))) ℤ, ((aeval valsA q : A) : Ω) = aeval W' q := fun q => by
+    have h := map_aeval_int A.val.toRingHom valsA q
+    have e : A.val.toRingHom ∘ valsA = W' := funext fun i => by
       rcases i with _ | l
       · exact (IsScalarTower.algebraMap_apply S.k S.E Ω θ).symm
       · rfl
     rw [e] at h
     exact h
-  have hPhiAeval2 : ∀ q : MvPolynomial (Option (Fin (S.r + 1))) ℤ, φ (aeval AlgebraicOrbits q) = aeval extPoint q := fun q => by
-    have h := map_aeval_int φ.toRingHom AlgebraicOrbits q
-    have e : φ.toRingHom ∘ AlgebraicOrbits = extPoint := funext fun i => by
+  have hPhiAeval2 : ∀ q : MvPolynomial (Option (Fin (S.r + 1))) ℤ, φ (aeval valsA q) = aeval valsE q := fun q => by
+    have h := map_aeval_int φ.toRingHom valsA q
+    have e : φ.toRingHom ∘ valsA = valsE := funext fun i => by
       rcases i with _ | l
       · exact φ.commutes _
       · rfl
@@ -217,116 +217,116 @@ theorem exists_coset_with_degree_and_height_bounds {G G' G'' : ℕ → ℕ} (hIn
   have hWSize : ∀ l, AlgOfSize2 (G^[7] m) EB.y (W' l) := fun l => by
     rcases l with _ | l
     · exact S.algOfSize_theta (hS.mono (hgk 7)) _
-    · exact (hCombinedSize l).mono (CanMatch 3 7 (by norm_num))
-  have hPhiNe3 : ∀ q : MvPolynomial (Option (Fin (S.r + 1))) ℤ, Bounded2 (G^[7] m) q → aeval W' q ≠ 0 →
-      φ (aeval AlgebraicOrbits q) ≠ 0 := fun q hq h0 =>
-    hNonzeroBound _ (G^[8] m) (CanMatch 8 50 (by norm_num))
-      (by rw [hWAux5, ← hsucc 7]; exact alg_of_size_aeval_of_bounded hT.1.2.1 EB W' hWSize q hq) (by rw [hWAux5]; exact h0)
+    · exact (hCombinedSize l).mono (hIterMono2 3 7 (by norm_num))
+  have hAevalSpec : ∀ q : MvPolynomial (Option (Fin (S.r + 1))) ℤ, Bounded2 (G^[7] m) q → aeval W' q ≠ 0 →
+      φ (aeval valsA q) ≠ 0 := fun q hq h0 =>
+    hNonzeroBound _ (G^[8] m) (hIterMono2 8 50 (by norm_num))
+      (by rw [hCoeAeval, ← hsucc 7]; exact alg_of_size_aeval_of_bounded hT.1.2.1 EB W' hWSize q hq) (by rw [hCoeAeval]; exact h0)
   have hyA : ∀ j l, algebraMap C Ω (y j l) ∈ A := fun j l => by
-    obtain ⟨u, hu⟩ := hunit _ (hPhiNe3 _ (hqb j l) (hqNe2 j l))
-    have hu' : ((u : A) : Ω) = aeval W' (hDegBound7 j l) := by rw [hu, hWAux5]
-    have e : algebraMap C Ω (y j l) = ((aeval AlgebraicOrbits (auxWidth j l) * ↑u⁻¹ : A) : Ω) := by
-      rw [Subalgebra.coe_mul, hWAux5, ← hqEq j l, ← hu', mul_comm, ← mul_assoc]
+    obtain ⟨u, hu⟩ := hunit _ (hAevalSpec _ (hqb j l) (hDenom14 j l))
+    have hu' : ((u : A) : Ω) = aeval W' (denPoly3 j l) := by rw [hu, hCoeAeval]
+    have e : algebraMap C Ω (y j l) = ((aeval valsA (numPoly3 j l) * ↑u⁻¹ : A) : Ω) := by
+      rw [Subalgebra.coe_mul, hCoeAeval, ← hProdEq37 j l, ← hu', mul_comm, ← mul_assoc]
       rw [show (((u⁻¹ : Aˣ) : A) : Ω) * ((u : A) : Ω) = 1 by rw [← Subalgebra.coe_mul, Units.inv_mul]; rfl, one_mul]
     rw [e]
     exact SetLike.coe_mem _
   let t : Fin N → Fin (S.r + 1) → S.E := fun j l => φ ⟨_, hyA j l⟩
-  have ht : ∀ j l, t j l = aeval extPoint (auxWidth j l) / aeval extPoint (hDegBound7 j l) := fun j l => by
-    have hb := hPhiNe3 _ (hqb j l) (hqNe2 j l)
+  have ht : ∀ j l, t j l = aeval valsE (numPoly3 j l) / aeval valsE (denPoly3 j l) := fun j l => by
+    have hb := hAevalSpec _ (hqb j l) (hDenom14 j l)
     rw [hPhiAeval2] at hb
     rw [eq_div_iff hb, ← hPhiAeval2, ← hPhiAeval2, ← map_mul]
     congr 1
     apply Subtype.ext
-    rw [Subalgebra.coe_mul, hWAux5, hWAux5, mul_comm]
-    exact hqEq j l
+    rw [Subalgebra.coe_mul, hCoeAeval, hCoeAeval, mul_comm]
+    exact hProdEq37 j l
   let lamSet : Finset S.E := Finset.univ.image fun ib : Fin Γ.p × Fin S.ω.g => Γ.lam ib.1 ib.2
   let V₁ : Finset S.E := V ∪ lamSet
   have hg1 : S.ω.g ≤ m := by
-    obtain ⟨_, hData4, -⟩ := hS
-    exact hData4.2.2.2.2.2.1.trans ((Nat.le_add_right g d).trans hgm)
+    obtain ⟨_, hBounds32, -⟩ := hS
+    exact hBounds32.2.2.2.2.2.1.trans ((Nat.le_add_right g d).trans hgm)
   have hV₁ : BoundedExceptionalSet (G^[7] m) V₁ := by
-    have hLamBound : BoundedExceptionalSet (G^[6] m) lamSet := by
+    have hSetBound : BoundedExceptionalSet (G^[6] m) lamSet := by
       refine ⟨?_, fun c hc => ?_⟩
       · have hp : Γ.p ≤ G^[5] m := by have := Γ.card; rw [← hsucc 4]; omega
-        have hgLeIterate3 : S.ω.g ≤ G^[5] m := hg1.trans (CanMatch 0 5 (by norm_num))
+        have hgLeG5 : S.ω.g ≤ G^[5] m := hg1.trans (hIterMono2 0 5 (by norm_num))
         calc lamSet.card ≤ Fintype.card (Fin Γ.p × Fin S.ω.g) := Finset.card_image_le.trans (by simp)
           _ = Γ.p * S.ω.g := by simp
-          _ ≤ G^[6] m := (hsum 5 m _ _ hp hgLeIterate3).2.1
+          _ ≤ G^[6] m := (hsum 5 m _ _ hp hgLeG5).2.1
       · obtain ⟨ib, -, rfl⟩ := Finset.mem_image.1 hc
-        exact (Γ.lamSpec ib.1 ib.2).1.mono hFiveLeSix
-    have hVBound4 : BoundedExceptionalSet (G^[6] m) V := hV.mono (CanMatch 2 6 (by norm_num))
-    exact (hVBound4.union2 hLamBound).mono (hsum 6 m _ _ le_rfl le_rfl).1
-  obtain ⟨hBoundF2, hDegreeAux, hExtSpec⟩ := hAEstimate (G^[7] m) F S.E V₁ hV₁
+        exact (Γ.lamSpec ib.1 ib.2).1.mono hG4LeG6
+    have hVBoundG6 : BoundedExceptionalSet (G^[6] m) V := hV.mono (hIterMono2 2 6 (by norm_num))
+    exact (hVBoundG6.union2 hSetBound).mono (hsum 6 m _ _ le_rfl le_rfl).1
+  obtain ⟨witness, hWitnessProp, hExtSpec⟩ := hFieldDescent (G^[7] m) F S.E V₁ hV₁
   set F₁ : IntermediateField F S.E := IntermediateField.adjoin F (V₁ : Set S.E) with hExpansion9
-  have hH : Ψ.H ≤ S.specialisationStabilizer (R • hasCubeInputSize) := le_stabilizer_nsmul_of_divisible S Ψ.le Ψ.exists_semiabelian_pow_eq hRBound
-  have hXOne2 : x' o' = 1 := by
+  have hH : Ψ.H ≤ S.specialisationStabilizer (R • point) := le_stabilizer_nsmul_of_divisible S Ψ.le Ψ.generated4 hRSpec
+  have hxOriginEqOne : x' o' = 1 := by
     change φ ⟨combined o', hCombinedMem o'⟩ = 1
-    rw [show (⟨combined o', hCombinedMem o'⟩ : A) = 1 from Subtype.ext hWitnessSpec10.1.2.1, map_one]
+    rw [show (⟨combined o', hCombinedMem o'⟩ : A) = 1 from Subtype.ext hWitnessSpec.1.2.1, map_one]
   have hSpecializes4 : SpecializesPolynomialRelations S.E combined x' := specializes_polynomial_relations_of_alg_hom2 A φ combined hCombinedMem
   have hTMem7 : ∀ j l, t j l ∈ F₁ := fun j l => by
     refine mem_of_fixed_by_aut_over_intermediate F₁ fun τ hτ => ?_
     let tauAlg : S.E ≃ₐ[S.k] S.E := τ.restrictScalars S.k
-    have hkStep : tauAlg ∈ F₀.fixingSubgroup := (mem_fixingSubgroup_iff _).2 fun c hc => by
+    have hTauMemFix : tauAlg ∈ F₀.fixingSubgroup := (mem_fixingSubgroup_iff _).2 fun c hc => by
       obtain ⟨f, rfl⟩ := hc
       exact τ.commutes f
-    have hs := hAction tauAlg hkStep fun c hc => hτ c (IntermediateField.subset_adjoin F _ (Finset.mem_union_left _ hc))
+    have hs := hActionMemH tauAlg hTauMemFix fun c hc => hτ c (IntermediateField.subset_adjoin F _ (Finset.mem_union_left _ hc))
     have hact : S.act2 tauAlg (R • P) = R • P + R • (S.act2 tauAlg P - P) := by
       rw [map_nsmul, smul_sub]
       abel
-    have hTransformed : (R • P + R • (S.act2 tauAlg P - P)).Has2 fun l => τ (x' l) := by
+    have hHasTauX : (R • P + R • (S.act2 tauAlg P - P)).Has2 fun l => τ (x' l) := by
       rw [← hact]
       exact arithmetic_action_has_coords S tauAlg hHasRel
-    have hTauFix4 : τ (algebraMap S.k S.E θ) = algebraMap S.k S.E θ := tauAlg.commutes θ
-    have hTauAux4 : ∀ q : MvPolynomial (Option (Fin (S.r + 1))) ℤ,
+    have hTauFixTheta : τ (algebraMap S.k S.E θ) = algebraMap S.k S.E θ := tauAlg.commutes θ
+    have hPolyProp : ∀ q : MvPolynomial (Option (Fin (S.r + 1))) ℤ,
         aeval (fun i : Option (Fin (S.r + 1)) => i.elim (algebraMap S.k S.E θ) fun l => τ (x' l)) q =
-          τ (aeval extPoint q) := fun q => by
-      have h := map_aeval_int (τ : S.E →+* S.E) extPoint q
+          τ (aeval valsE q) := fun q => by
+      have h := map_aeval_int (τ : S.E →+* S.E) valsE q
       have e : (fun i : Option (Fin (S.r + 1)) => i.elim (algebraMap S.k S.E θ) fun l => τ (x' l)) =
-          (τ : S.E →+* S.E) ∘ extPoint := funext fun i => by
+          (τ : S.E →+* S.E) ∘ valsE := funext fun i => by
         rcases i with _ | l
-        · exact hTauFix4.symm
+        · exact hTauFixTheta.symm
         · rfl
-      rw [show τ (aeval extPoint q) = (τ : S.E →+* S.E) (aeval extPoint q) from rfl, h, e]
-    have hbx : aeval extPoint (hDegBound7 j l) ≠ 0 := by rw [← hPhiAeval2]; exact hPhiNe3 _ (hqb j l) (hqNe2 j l)
-    have key := aeval_div_eq_of_invariant_fibers S C Γ hH Ψ.exists_semiabelian_pow_eq (y j l).2 (by rw [mul_comm]; exact hqEq j l) hHasRel hSpecializes4
-      hs hTransformed (by rw [hXOne2, map_one]) hbx (by rw [hTauAux4]; exact (map_ne_zero _).2 hbx)
-    rw [hTauAux4, hTauAux4] at key
+      rw [show τ (aeval valsE q) = (τ : S.E →+* S.E) (aeval valsE q) from rfl, h, e]
+    have hbx : aeval valsE (denPoly3 j l) ≠ 0 := by rw [← hPhiAeval2]; exact hAevalSpec _ (hqb j l) (hDenom14 j l)
+    have key := aeval_div_eq_of_invariant_fibers S C Γ hH Ψ.generated4 (y j l).2 (by rw [mul_comm]; exact hProdEq37 j l) hHasRel hSpecializes4
+      hs hHasTauX (by rw [hxOriginEqOne, map_one]) hbx (by rw [hPolyProp]; exact (map_ne_zero _).2 hbx)
+    rw [hPolyProp, hPolyProp] at key
     rw [ht, map_div₀, ← key]
   have hu : AlgebraicIndependent ℚ Γ.u :=
     AlgebraicIndependent.of_comp (algebraMap C Ω).toRatAlgHom (Γ.basis.1.comp Sum.inl Sum.inl_injective)
   have hSizeLe12 : Γ.a + N + Γ.p ≤ G^[7] m := by
-    have h1 : Γ.a + Γ.p ≤ G^[6] m := by have := Γ.card; have := hFiveLeSix; omega
-    have h2 : N ≤ G^[6] m := hNLeMul.trans (hsucc 5).le
+    have h1 : Γ.a + Γ.p ≤ G^[6] m := by have := Γ.card; have := hG4LeG6; omega
+    have h2 : N ≤ G^[6] m := hNBound.trans (hsucc 5).le
     have : Γ.a + Γ.p + N ≤ G^[7] m := (hsum 6 m _ _ h1 h2).1
     omega
-  have hConstPowLe : G (G^[5] m) ≤ G^[7] m := (hsucc 5).le.trans (CanMatch 6 7 (by norm_num))
-  obtain ⟨hh, hBoundAux5, hHeightEq6, coordFun⟩ := hTH S (G^[7] m) θ (hS.mono (hgk 7)) C Γ.a N Γ.p Γ.u nn oDoublePrime
-    (fun i => y i.1 i.2) (fun i => Γ.lam i.1 i.2) _ hN hSizeLe12 hu (fun i => ((hy i.1).2.2.2.1 i.2).1.mono hConstPowLe)
-    (fun i => (Γ.lamSpec i.1 i.2).1.mono (hFiveLeSix.trans (CanMatch 6 7 (by norm_num))))
-    (fun j => ⟨(hy j).1, ((hy j).2.1).trans hConstPowLe, (hy j).2.2.1, fun D i => hAuxSpec2 j D i⟩) hDiffSpec2
+  have hG5LeG7 : G (G^[5] m) ≤ G^[7] m := (hsucc 5).le.trans (hIterMono2 6 7 (by norm_num))
+  obtain ⟨hh, hHhSpec, hHhProp, hHhCond⟩ := hHeightBound58 S (G^[7] m) θ (hS.mono (hgk 7)) C Γ.a N Γ.p Γ.u nn oNew
+    (fun i => y i.1 i.2) (fun i => Γ.lam i.1 i.2) _ hN hSizeLe12 hu (fun i => ((hy i.1).2.2.2.1 i.2).1.mono hG5LeG7)
+    (fun i => (Γ.lamSpec i.1 i.2).1.mono (hG4LeG6.trans (hIterMono2 6 7 (by norm_num))))
+    (fun j => ⟨(hy j).1, ((hy j).2.1).trans hG5LeG7, (hy j).2.2.1, fun D i => hDiffWitness j D i⟩) hDiffSpec
   have hYSize2 : ∀ j l, AlgOfSize2 (G^[8] m) EB.y (algebraMap C Ω (y j l)) := fun j l => by
     rw [← hsucc 7]
-    exact (hT.1.2.1 EB (G^[7] m) _).1 W' _ hWSize ⟨auxWidth j l, hDegBound7 j l, hqa j l, hqb j l, hqNe2 j l, hqEq j l⟩
+    exact (hT.1.2.1 EB (G^[7] m) _).1 W' _ hWSize ⟨numPoly3 j l, denPoly3 j l, hqa j l, hqb j l, hDenom14 j l, hProdEq37 j l⟩
   have hThetaMem12 : algebraMap S.k S.E θ ∈ F₁ := by
     rw [IsScalarTower.algebraMap_apply S.k F S.E]
     exact F₁.algebraMap_mem _
   have hLamMem4 : ∀ i b, Γ.lam i b ∈ F₁ := fun i b =>
     IntermediateField.subset_adjoin F _ (Finset.mem_union_right _ (Finset.mem_image.2 ⟨(i, b), Finset.mem_univ _, rfl⟩))
   let x₁ : Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) → F₁ := fun i =>
-    i.elim ⟨_, hThetaMem12⟩ (Sum.elim (fun ib => ⟨_, hLamMem4 ib.1 ib.2⟩) fun jacobian_eq_prod_mul_log_jacobian => ⟨_, hTMem7 jacobian_eq_prod_mul_log_jacobian.1 jacobian_eq_prod_mul_log_jacobian.2⟩)
-  let ComplexDegreeBound : Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) → C := fun i =>
+    i.elim ⟨_, hThetaMem12⟩ (Sum.elim (fun ib => ⟨_, hLamMem4 ib.1 ib.2⟩) fun idxPair => ⟨_, hTMem7 idxPair.1 idxPair.2⟩)
+  let valsC : Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) → C := fun i =>
     i.elim (algebraMap S.k C θ) (Sum.elim (fun i => algebraMap S.E C (Γ.lam i.1 i.2)) fun i => y i.1 i.2)
-  have hBoundMem : ∀ i, algebraMap C Ω (ComplexDegreeBound i) ∈ A := fun i => by
-    rcases i with _ | (ib | jacobian_eq_prod_mul_log_jacobian)
+  have hBoundMem : ∀ i, algebraMap C Ω (valsC i) ∈ A := fun i => by
+    rcases i with _ | (ib | idxPair)
     · change algebraMap C Ω (algebraMap S.k C θ) ∈ A
       rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply S.k S.E Ω]
       exact A.algebraMap_mem _
     · change algebraMap C Ω (algebraMap S.E C _) ∈ A
       rw [← IsScalarTower.algebraMap_apply]
       exact A.algebraMap_mem _
-    · exact hyA jacobian_eq_prod_mul_log_jacobian.1 jacobian_eq_prod_mul_log_jacobian.2
+    · exact hyA idxPair.1 idxPair.2
   have hPhiBound10 : ∀ i, φ ⟨_, hBoundMem i⟩ = algebraMap F₁ S.E (x₁ i) := fun i => by
-    rcases i with _ | (ib | jacobian_eq_prod_mul_log_jacobian)
+    rcases i with _ | (ib | idxPair)
     · have e : (⟨_, hBoundMem none⟩ : A) = algebraMap S.E A (algebraMap S.k S.E θ) := Subtype.ext (by
         change algebraMap C Ω (algebraMap S.k C θ) = _
         rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply S.k S.E Ω]
@@ -340,38 +340,38 @@ theorem exists_coset_with_degree_and_height_bounds {G G' G'' : ℕ → ℕ} (hIn
       rw [e, φ.commutes]
       rfl
     · rfl
-  have hSpecialises4 : Specialises2 ComplexDegreeBound x₁ := by
+  have hSpecialises4 : Specialises2 valsC x₁ := by
     intro f hf
-    refine specialises_of_common_coordinates A φ (fun i => algebraMap C Ω (ComplexDegreeBound i)) hBoundMem x₁ hPhiBound10 f ?_
-    have h := map_aeval_int (algebraMap C Ω) ComplexDegreeBound f
+    refine specialises_of_common_coordinates A φ (fun i => algebraMap C Ω (valsC i)) hBoundMem x₁ hPhiBound10 f ?_
+    have h := map_aeval_int (algebraMap C Ω) valsC f
     rw [hf, map_zero] at h
     exact h.symm
-  have hBoundSize : ∀ i, AlgOfSize2 (G^[8] m) EB.y (algebraMap C Ω (ComplexDegreeBound i)) := fun i => by
-    rcases i with _ | (ib | jacobian_eq_prod_mul_log_jacobian)
+  have hBoundSize : ∀ i, AlgOfSize2 (G^[8] m) EB.y (algebraMap C Ω (valsC i)) := fun i => by
+    rcases i with _ | (ib | idxPair)
     · change AlgOfSize2 _ _ (algebraMap C Ω (algebraMap S.k C θ))
       rw [← IsScalarTower.algebraMap_apply]
       exact S.algOfSize_theta (hS.mono (hgk 8)) _
     · change AlgOfSize2 _ _ (algebraMap C Ω (algebraMap S.E C _))
       rw [← IsScalarTower.algebraMap_apply]
       obtain ⟨H, h0, hb, hz⟩ := (Γ.lamSpec ib.1 ib.2).1
-      refine alg_of_size_of_exceptional_const _ ⟨H, h0, hb.mono (hFiveLeSix.trans (CanMatch 6 8 (by norm_num))), ?_⟩
+      refine alg_of_size_of_exceptional_const _ ⟨H, h0, hb.mono (hG4LeG6.trans (hIterMono2 6 8 (by norm_num))), ?_⟩
       have h := map_aeval_int (algebraMap S.E Ω) (fun _ : Unit => Γ.lam ib.1 ib.2) H
       rw [hz, map_zero] at h
       exact h.symm
-    · exact hYSize2 jacobian_eq_prod_mul_log_jacobian.1 jacobian_eq_prod_mul_log_jacobian.2
+    · exact hYSize2 idxPair.1 idxPair.2
   have hEvalNe10 : aeval x₁ hh ≠ 0 := by
-    have hOmegaPos : aeval (fun i => algebraMap C Ω (ComplexDegreeBound i)) hh ≠ 0 := by
-      have h := map_aeval_int (algebraMap C Ω) ComplexDegreeBound hh
-      change aeval (algebraMap C Ω ∘ ComplexDegreeBound) hh ≠ 0
+    have hAevalHhNeZero : aeval (fun i => algebraMap C Ω (valsC i)) hh ≠ 0 := by
+      have h := map_aeval_int (algebraMap C Ω) valsC hh
+      change aeval (algebraMap C Ω ∘ valsC) hh ≠ 0
       rw [← h]
-      exact (map_ne_zero _).2 hHeightEq6
-    have hmem : aeval (fun i => algebraMap C Ω (ComplexDegreeBound i)) hh ∈ A := by
-      have h : aeval (fun i => algebraMap C Ω (ComplexDegreeBound i)) hh = ((aeval (fun i => (⟨_, hBoundMem i⟩ : A)) hh : A) : Ω) :=
+      exact (map_ne_zero _).2 hHhProp
+    have hmem : aeval (fun i => algebraMap C Ω (valsC i)) hh ∈ A := by
+      have h : aeval (fun i => algebraMap C Ω (valsC i)) hh = ((aeval (fun i => (⟨_, hBoundMem i⟩ : A)) hh : A) : Ω) :=
         (map_aeval_int A.val.toRingHom (fun i => (⟨_, hBoundMem i⟩ : A)) hh).symm
       rw [h]
       exact SetLike.coe_mem _
-    have h1 := hNonzeroBound ⟨_, hmem⟩ (G^[9] m) (CanMatch 9 50 (by norm_num))
-      (by rw [← hsucc 8]; exact alg_of_size_aeval_of_bounded hT.1.2.1 EB _ hBoundSize hh (hBoundAux5.mono (hsucc 7 ▸ le_rfl))) hOmegaPos
+    have h1 := hNonzeroBound ⟨_, hmem⟩ (G^[9] m) (hIterMono2 9 50 (by norm_num))
+      (by rw [← hsucc 8]; exact alg_of_size_aeval_of_bounded hT.1.2.1 EB _ hBoundSize hh (hHhSpec.mono (hsucc 7 ▸ le_rfl))) hAevalHhNeZero
     have e : (⟨_, hmem⟩ : A) = aeval (fun i => (⟨_, hBoundMem i⟩ : A)) hh :=
       Subtype.ext (map_aeval_int A.val.toRingHom (fun i => (⟨_, hBoundMem i⟩ : A)) hh).symm
     rw [e] at h1
@@ -380,143 +380,143 @@ theorem exists_coset_with_degree_and_height_bounds {G G' G'' : ℕ → ℕ} (hIn
     have e2 : (φ.toRingHom ∘ fun i => (⟨_, hBoundMem i⟩ : A)) = ⇑(algebraMap F₁ S.E) ∘ x₁ := funext hPhiBound10
     rw [h2, e2, ← map_aeval_int] at h1
     exact fun h0 => h1 (by rw [h0, map_zero])
-  have hbound := coordFun F₁ x₁ hSpecialises4 hEvalNe10 ∅ fun v _ => ⟨⟨0, hN⟩,
-    integral_at_finite_place_of_empty hΛ v (o := oDoublePrime ⟨0, hN⟩) (Subtype.ext (by
+  have hbound := hHhCond F₁ x₁ hSpecialises4 hEvalNe10 ∅ fun v _ => ⟨⟨0, hN⟩,
+    integral_at_finite_place_of_empty hΛ v (o := oNew ⟨0, hN⟩) (Subtype.ext (by
       change φ ⟨_, hyA _ _⟩ = 1
-      rw [show (⟨_, hyA ⟨0, hN⟩ (oDoublePrime ⟨0, hN⟩)⟩ : A) = 1 from Subtype.ext (by
+      rw [show (⟨_, hyA ⟨0, hN⟩ (oNew ⟨0, hN⟩)⟩ : A) = 1 from Subtype.ext (by
         change algebraMap C Ω _ = 1
         rw [(hy ⟨0, hN⟩).2.2.1.2.1, map_one]), map_one]))⟩
   rw [Finset.sum_empty, mul_zero, zero_add] at hbound
-  have hCardLe8 : T.card + N * (S.r + 1) + 1 ≤ G^[9] m := by
-    have hT1 : T.card ≤ G^[7] m := (by simpa using T.card_le_univ : T.card ≤ S.r + 1).trans
-      (hr1.trans (CanMatch 0 7 (by norm_num)))
-    have hNLe4 : N ≤ G^[6] m := hNLeMul.trans (hsucc 5).le
-    have hRatioPowMix : S.r + 1 ≤ G^[6] m := hr1.trans (CanMatch 0 6 (by norm_num))
-    have h7 : N * (S.r + 1) ≤ G^[7] m := (hsum 6 m _ _ hNLe4 hRatioPowMix).2.1
-    have hAuxBound : T.card + N * (S.r + 1) ≤ G^[8] m := (hsum 7 m _ _ hT1 h7).1
-    have h1 : 1 ≤ G^[8] m := (Nat.zero_lt_of_lt (hlt m)).trans_le (CanMatch 1 8 (by norm_num))
-    exact (hsum 8 m _ _ hAuxBound h1).1
-  choose UniformPowerComparison hComparison28 hNonvanish3 hRadius2 using fun l => exists_bounded_frame_coord_relations hT hG S Ψ hRBound C Γ y hDifferentialSpec EB.indep hCardLe8
-    (fun j l => (hYSize2 j l).mono (CanMatch 8 9 (by norm_num))) (fun l => (Ψ.has_transfer.2.2 l).mono (CanMatch 1 9 (by norm_num))) l
-  obtain ⟨A', hAPrime, φ', hEtaMem4, hLimit4⟩ := extend_specialisation_of_alg_of_size (hBoundedSpec (G m) (CanMatch 1 50 (by norm_num))) A φ hunit hXiMem
-    hPhiXiEq EB.indep Ψ.η Ψ.has_transfer.2.2
+  have hCardSumOneLeG9 : T.card + N * (S.r + 1) + 1 ≤ G^[9] m := by
+    have hTCardLeG7 : T.card ≤ G^[7] m := (by simpa using T.card_le_univ : T.card ≤ S.r + 1).trans
+      (hr1.trans (hIterMono2 0 7 (by norm_num)))
+    have hNLeG6 : N ≤ G^[6] m := hNBound.trans (hsucc 5).le
+    have hrAddOneLeG6 : S.r + 1 ≤ G^[6] m := hr1.trans (hIterMono2 0 6 (by norm_num))
+    have h7 : N * (S.r + 1) ≤ G^[7] m := (hsum 6 m _ _ hNLeG6 hrAddOneLeG6).2.1
+    have hCardSumLeG8 : T.card + N * (S.r + 1) ≤ G^[8] m := (hsum 7 m _ _ hTCardLeG7 h7).1
+    have h1 : 1 ≤ G^[8] m := (Nat.zero_lt_of_lt (hlt m)).trans_le (hIterMono2 1 8 (by norm_num))
+    exact (hsum 8 m _ _ hCardSumLeG8 h1).1
+  choose minPoly4 hComparison28 hNonvanish3 hRadius2 using fun l => exists_bounded_frame_coord_relations hT hG S Ψ hRSpec C Γ y hDifferentialSpec EB.indep hCardSumOneLeG9
+    (fun j l => (hYSize2 j l).mono (hIterMono2 8 9 (by norm_num))) (fun l => (Ψ.has_transfer.2.2 l).mono (hIterMono2 1 9 (by norm_num))) l
+  obtain ⟨A', hAExt, φ', hEtaMem4, hPhiSpec⟩ := extend_specialisation_of_alg_of_size (hLeIterProp (G m) (hIterMono2 1 50 (by norm_num))) A φ hunit hXiMem
+    hPhiXi EB.indep Ψ.η Ψ.has_transfer.2.2
   let e : Fin (S.r + 1) → S.E := fun l => φ' ⟨Ψ.η l, hEtaMem4 l⟩
-  have hXiMemA : ∀ l, ξ l ∈ A' := fun l => hAPrime (hXiMem l)
-  have hPhiXi2 : ∀ l, φ' ⟨ξ l, hXiMemA l⟩ = x l := fun l => (hLimit4 ⟨ξ l, hXiMem l⟩).trans (hPhiXiEq l)
-  have hRelTransfer : ∀ q : MvPolynomial (Fin (S.r + 1)) S.k, aeval Ψ.η q = 0 → aeval e q = 0 := fun q hq => by
+  have hXiMemA : ∀ l, ξ l ∈ A' := fun l => hAExt (hXiMem l)
+  have hPhiXi2 : ∀ l, φ' ⟨ξ l, hXiMemA l⟩ = x l := fun l => (hPhiSpec ⟨ξ l, hXiMem l⟩).trans (hPhiXi l)
+  have hAevalZeroImp : ∀ q : MvPolynomial (Fin (S.r + 1)) S.k, aeval Ψ.η q = 0 → aeval e q = 0 := fun q hq => by
     have h := specializes_polynomial_relations_of_alg_hom2 A' φ' Ψ.η hEtaMem4 (MvPolynomial.map (algebraMap S.k S.E) q)
       (by rw [aeval_map_algebraMap]; exact hq)
     rwa [aeval_map_algebraMap] at h
-  have heO : e o = 1 := by
-    have h := hRelTransfer (X o - 1) (by simp [Ψ.has_transfer.1.2.1])
+  have heOriginEqOne : e o = 1 := by
+    have h := hAevalZeroImp (X o - 1) (by simp [Ψ.has_transfer.1.2.1])
     simpa [sub_eq_zero] using h
   obtain ⟨Q, hQ⟩ : ∃ Q : S.G.RationalPoint2 S.E, Q.Has2 e :=
-    importedLogForms.RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous (fun i => hRelTransfer _ (Ψ.has_transfer.1.2.2 i))
-      ⟨o, Ψ.has_transfer.1.1, by rw [heO]; exact one_ne_zero⟩
+    importedLogForms.RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous (fun i => hAevalZeroImp _ (Ψ.has_transfer.1.2.2 i))
+      ⟨o, Ψ.has_transfer.1.1, by rw [heOriginEqOne]; exact one_ne_zero⟩
   have hPHas : P.Has2 fun l => φ' ⟨ξ l, hXiMemA l⟩ := by
     convert hPx using 1
     exact funext hPhiXi2
-  obtain ⟨hPQ, hQEvalNeZero2⟩ := sub_mem_and_translates_on S φ' hPBound2 Ψ.has_transfer.2.1 hXiMemA hEtaMem4 Ψ.hHyp3 Ψ.le hσ ((hPBound2.isOn_iff_of_chart_coordinates hσ).2 hFixXi) hPHas hQ
-  let hTendstoF : Fin N × Fin (S.r + 1) → F₁ := fun q => ⟨t q.1 q.2, hTMem7 q.1 q.2⟩
-  let Y_eq_A : Fin N × Fin (S.r + 1) → A := fun q => ⟨_, hyA q.1 q.2⟩
-  have hValComp2 : A.val.toRingHom.comp (aeval Y_eq_A).toRingHom =
+  obtain ⟨hPQ, hQSpec⟩ := sub_mem_and_translates_on S φ' hHasXi Ψ.has_transfer.2.1 hXiMemA hEtaMem4 Ψ.hHyp3 Ψ.le hσ ((hHasXi.isOn_iff_of_chart_coordinates hσ).2 hFixXi) hPHas hQ
+  let tInF1 : Fin N × Fin (S.r + 1) → F₁ := fun q => ⟨t q.1 q.2, hTMem7 q.1 q.2⟩
+  let yInA : Fin N × Fin (S.r + 1) → A := fun q => ⟨_, hyA q.1 q.2⟩
+  have hValComp2 : A.val.toRingHom.comp (aeval yInA).toRingHom =
       (aeval fun q => algebraMap C Ω (y q.1 q.2)).toRingHom :=
-    MvPolynomial.ringHom_ext (fun c => by rw [eq_intCast (MvPolynomial.C : ℤ →+* MvPolynomial _ ℤ) c, map_intCast, map_intCast]) (fun q => by simp [Y_eq_A])
-  have hPhiComp3 : φ.toRingHom.comp (aeval Y_eq_A).toRingHom = (aeval fun q => (hTendstoF q : S.E)).toRingHom :=
-    MvPolynomial.ringHom_ext (fun c => by rw [eq_intCast (MvPolynomial.C : ℤ →+* MvPolynomial _ ℤ) c, map_intCast, map_intCast]) (fun q => by simp [Y_eq_A, hTendstoF, t])
-  have hBezout2 : ∀ l, (UniformPowerComparison l).eval₂ (aeval fun q => (hTendstoF q : S.E)).toRingHom (e l) = 0 := fun l => by
-    let liftA : Fin N × Fin (S.r + 1) → A' := fun q => ⟨_, hAPrime (hyA q.1 q.2)⟩
+    MvPolynomial.ringHom_ext (fun c => by rw [eq_intCast (MvPolynomial.C : ℤ →+* MvPolynomial _ ℤ) c, map_intCast, map_intCast]) (fun q => by simp [yInA])
+  have hPhiComp3 : φ.toRingHom.comp (aeval yInA).toRingHom = (aeval fun q => (tInF1 q : S.E)).toRingHom :=
+    MvPolynomial.ringHom_ext (fun c => by rw [eq_intCast (MvPolynomial.C : ℤ →+* MvPolynomial _ ℤ) c, map_intCast, map_intCast]) (fun q => by simp [yInA, tInF1, t])
+  have hEvalZero : ∀ l, (minPoly4 l).eval₂ (aeval fun q => (tInF1 q : S.E)).toRingHom (e l) = 0 := fun l => by
+    let liftA : Fin N × Fin (S.r + 1) → A' := fun q => ⟨_, hAExt (hyA q.1 q.2)⟩
     have h1 : A'.val.toRingHom.comp (aeval liftA).toRingHom =
         (aeval fun q => algebraMap C Ω (y q.1 q.2)).toRingHom :=
       MvPolynomial.ringHom_ext (fun c => by rw [eq_intCast (MvPolynomial.C : ℤ →+* MvPolynomial _ ℤ) c, map_intCast, map_intCast]) (fun q => by simp [liftA])
-    have h2 : φ'.toRingHom.comp (aeval liftA).toRingHom = (aeval fun q => (hTendstoF q : S.E)).toRingHom :=
+    have h2 : φ'.toRingHom.comp (aeval liftA).toRingHom = (aeval fun q => (tInF1 q : S.E)).toRingHom :=
       MvPolynomial.ringHom_ext (fun c => by rw [eq_intCast (MvPolynomial.C : ℤ →+* MvPolynomial _ ℤ) c, map_intCast, map_intCast]) (fun q => by
         simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_X]
-        exact hLimit4 ⟨_, hyA q.1 q.2⟩)
-    have h0 : (UniformPowerComparison l).eval₂ (aeval liftA).toRingHom ⟨Ψ.η l, hEtaMem4 l⟩ = 0 := Subtype.ext (by
-      have h := Polynomial.hom_eval₂ (UniformPowerComparison l) (aeval liftA).toRingHom A'.val.toRingHom ⟨Ψ.η l, hEtaMem4 l⟩
+        exact hPhiSpec ⟨_, hyA q.1 q.2⟩)
+    have h0 : (minPoly4 l).eval₂ (aeval liftA).toRingHom ⟨Ψ.η l, hEtaMem4 l⟩ = 0 := Subtype.ext (by
+      have h := Polynomial.hom_eval₂ (minPoly4 l) (aeval liftA).toRingHom A'.val.toRingHom ⟨Ψ.η l, hEtaMem4 l⟩
       rw [h1] at h
       exact h.trans (hRadius2 l))
-    have h3 := Polynomial.hom_eval₂ (UniformPowerComparison l) (aeval liftA).toRingHom φ'.toRingHom ⟨Ψ.η l, hEtaMem4 l⟩
+    have h3 := Polynomial.hom_eval₂ (minPoly4 l) (aeval liftA).toRingHom φ'.toRingHom ⟨Ψ.η l, hEtaMem4 l⟩
     rw [h0, map_zero, h2] at h3
     exact h3.symm
   have hIterEleven : G (G (G^[9] m)) ≤ G^[11] m := by rw [hsucc 9, hsucc 10]
-  have hRBound2 : ∀ l, ∃ k, aeval hTendstoF ((UniformPowerComparison l).coeff k) ≠ 0 := fun l => by
+  have hCoeffAevalNeZero : ∀ l, ∃ k, aeval tInF1 ((minPoly4 l).coeff k) ≠ 0 := fun l => by
     obtain ⟨k, hk⟩ := hNonvanish3 l
     refine ⟨k, fun h0 => ?_⟩
-    have hc : ((aeval Y_eq_A ((UniformPowerComparison l).coeff k) : A) : Ω) =
-        aeval (fun q => algebraMap C Ω (y q.1 q.2)) ((UniformPowerComparison l).coeff k) := RingHom.congr_fun hValComp2 _
+    have hc : ((aeval yInA ((minPoly4 l).coeff k) : A) : Ω) =
+        aeval (fun q => algebraMap C Ω (y q.1 q.2)) ((minPoly4 l).coeff k) := RingHom.congr_fun hValComp2 _
     have hw : ∀ q : Fin N × Fin (S.r + 1), AlgOfSize2 (G^[11] m) EB.y (algebraMap C Ω (y q.1 q.2)) :=
-      fun q => (hYSize2 q.1 q.2).mono (CanMatch 8 11 (by norm_num))
-    have hb : Bounded2 (G^[11] m) ((UniformPowerComparison l).coeff k) := ((hComparison28 l).2 k).mono hIterEleven
+      fun q => (hYSize2 q.1 q.2).mono (hIterMono2 8 11 (by norm_num))
+    have hb : Bounded2 (G^[11] m) ((minPoly4 l).coeff k) := ((hComparison28 l).2 k).mono hIterEleven
     have hsz' := alg_of_size_aeval_of_bounded hT.1.2.1 EB (fun q : Fin N × Fin (S.r + 1) => algebraMap C Ω (y q.1 q.2)) hw _ hb
-    have hAtomCount2 : AlgOfSize2 (G^[12] m) EB.y ((aeval Y_eq_A ((UniformPowerComparison l).coeff k) : A) : Ω) := by
+    have hCoeffAevalProp : AlgOfSize2 (G^[12] m) EB.y ((aeval yInA ((minPoly4 l).coeff k) : A) : Ω) := by
       rw [hc, ← hsucc 11]
       exact hsz'
-    have hNonzero := hNonzeroBound _ (G^[12] m) (CanMatch 12 50 (by norm_num)) hAtomCount2 (by rw [hc]; exact hk)
-    have hWitness : φ (aeval Y_eq_A ((UniformPowerComparison l).coeff k)) = algebraMap F₁ S.E (aeval hTendstoF ((UniformPowerComparison l).coeff k)) := by
-      have h := RingHom.congr_fun hPhiComp3 ((UniformPowerComparison l).coeff k)
-      rw [map_aeval_int (algebraMap F₁ S.E) hTendstoF]
+    have hNonzero := hNonzeroBound _ (G^[12] m) (hIterMono2 12 50 (by norm_num)) hCoeffAevalProp (by rw [hc]; exact hk)
+    have hPhiAevalCoeff : φ (aeval yInA ((minPoly4 l).coeff k)) = algebraMap F₁ S.E (aeval tInF1 ((minPoly4 l).coeff k)) := by
+      have h := RingHom.congr_fun hPhiComp3 ((minPoly4 l).coeff k)
+      rw [map_aeval_int (algebraMap F₁ S.E) tInF1]
       exact h
-    rw [hWitness, h0, map_zero] at hNonzero
+    rw [hPhiAevalCoeff, h0, map_zero] at hNonzero
     exact hNonzero rfl
-  obtain ⟨F', hNormEst, conicParam, hyv, hNewBound, hNested⟩ := exists_number_field_degree_height_le hT.2.2.2.2.2.2.1 F₁ hTendstoF e UniformPowerComparison hComparison28 hRBound2 hBezout2
-  have hQAux2 : Q.Has2 fun l => (conicParam l : S.E) := by
-    have h : (fun l => (conicParam l : S.E)) = e := funext hyv
+  obtain ⟨F', hExtF1, eLift, hyv, hNewBound, hNested⟩ := exists_number_field_degree_height_le hT.2.2.2.2.2.2.1 F₁ tInF1 e minPoly4 hComparison28 hCoeffAevalNeZero hEvalZero
+  have hQHasLift : Q.Has2 fun l => (eLift l : S.E) := by
+    have h : (fun l => (eLift l : S.E)) = e := funext hyv
     rw [h]
     exact hQ
   obtain ⟨hlt', -, -, hIterMono, -⟩ := growth_closure_properties_hold G' hJ'.1
-  have hGLe12 : ∀ b, G' b ≤ G'' b := fun b =>
+  have hGLeNext : ∀ b, G' b ≤ G'' b := fun b =>
     (hIterMono 1 (G'^[99] b) b b ((Nat.zero_lt_of_lt (hlt' b)).trans_le (hIterMono 1 99 b b (by norm_num) le_rfl))
       le_rfl).trans (hJ'.2 b)
-  have hto : ∀ i, i ≤ 50 → G^[i] m ≤ G'' (g + d) := fun i hi => ((CanMatch i 50 hi).trans hmLe5).trans (hGLe12 _)
+  have hto : ∀ i, i ≤ 50 → G^[i] m ≤ G'' (g + d) := fun i hi => ((hIterMono2 i 50 hi).trans hOmega).trans (hGLeNext _)
   have hdm : d ≤ m := (Nat.le_add_left d g).trans hgm
-  have hFinrankLe6 : finrank F F₁ ≤ G^[8] m := hDegreeAux.trans (hsucc 7).le
-  have hRankLe5 : S.r + 1 ≤ G^[11] m := hr1.trans (CanMatch 0 11 (by norm_num))
-  have hgAux : G (G (G^[9] m)) ^ (S.r + 1) ≤ G^[12] m :=
+  have hFinrankLe6 : finrank F F₁ ≤ G^[8] m := hWitnessProp.trans (hsucc 7).le
+  have hRankLe5 : S.r + 1 ≤ G^[11] m := hr1.trans (hIterMono2 0 11 (by norm_num))
+  have hPowLeG12 : G (G (G^[9] m)) ^ (S.r + 1) ≤ G^[12] m :=
     (Nat.pow_le_pow_left hIterEleven _).trans (hsum 11 m _ _ le_rfl hRankLe5).2.2.1
-  have hFinrank8 : finrank F F' ≤ G^[13] m :=
-    hNewBound.trans ((Nat.mul_le_mul_right _ (hFinrankLe6.trans (CanMatch 8 12 (by norm_num)))).trans
-      (hsum 12 m _ _ le_rfl hgAux).2.1)
-  have hSevenBound2 : m ≤ G^[7] m := CanMatch 0 7 (by norm_num)
-  have hIterNine : G (G^[7] m + d) ≤ G^[9] m := by
+  have hFinrankLeG13 : finrank F F' ≤ G^[13] m :=
+    hNewBound.trans ((Nat.mul_le_mul_right _ (hFinrankLe6.trans (hIterMono2 8 12 (by norm_num)))).trans
+      (hsum 12 m _ _ le_rfl hPowLeG12).2.1)
+  have hmLeG7 : m ≤ G^[7] m := hIterMono2 0 7 (by norm_num)
+  have hGAddDLeG9 : G (G^[7] m + d) ≤ G^[9] m := by
     rw [← hsucc 8]
-    exact hG.1 ((hsum 7 m _ _ le_rfl (hdm.trans hSevenBound2)).1)
+    exact hG.1 ((hsum 7 m _ _ le_rfl (hdm.trans hmLeG7)).1)
   have hFinrankTower2 : finrank ℚ F₁ = d * finrank F F₁ := (Module.finrank_mul_finrank ℚ F F₁).symm
   have hFinrankTowerF : finrank ℚ F' = d * finrank F F' := (Module.finrank_mul_finrank ℚ F F').symm
   have hIterFinrank : G (G^[7] m + finrank ℚ F₁) ≤ G^[11] m := by
     rw [← hsucc 10]
     refine hG.1 ?_
-    have hGrowth : finrank ℚ F₁ ≤ G^[9] m := by
+    have hFinrankF1LeG9 : finrank ℚ F₁ ≤ G^[9] m := by
       rw [hFinrankTower2]
-      exact (hsum 8 m _ _ (hdm.trans (CanMatch 0 8 (by norm_num))) hFinrankLe6).2.1
-    exact (hsum 9 m _ _ (CanMatch 7 9 (by norm_num)) hGrowth).1
-  have hOneLeM3 : 1 ≤ G^[9] m := (Nat.zero_lt_of_lt (hlt m)).trans_le (CanMatch 1 9 (by norm_num))
+      exact (hsum 8 m _ _ (hdm.trans (hIterMono2 0 8 (by norm_num))) hFinrankLe6).2.1
+    exact (hsum 9 m _ _ (hIterMono2 7 9 (by norm_num)) hFinrankF1LeG9).1
+  have hOneLeG9 : 1 ≤ G^[9] m := (Nat.zero_lt_of_lt (hlt m)).trans_le (hIterMono2 1 9 (by norm_num))
   have hIterTwelve : G (G (G (G^[9] m))) ≤ G^[12] m := by rw [hsucc 9, hsucc 10, hsucc 11]
   have hK : d * G^[13] m * ((S.r + 1) * (G (G (G (G^[9] m))) * (1 + G (G^[7] m + finrank ℚ F₁) *
       (1 + G (G^[7] m + finrank ℚ F))))) ≤ G'' (g + d) := by
-    have base_ten_dominates_ack_ten : 1 + G (G^[7] m + finrank ℚ F) ≤ G^[10] m := (hsum 9 m _ _ hOneLeM3 hIterNine).1
-    have hPair12Aux : G (G^[7] m + finrank ℚ F₁) * (1 + G (G^[7] m + finrank ℚ F)) ≤ G^[12] m :=
-      (hsum 11 m _ _ hIterFinrank (base_ten_dominates_ack_ten.trans (CanMatch 10 11 (by norm_num)))).2.1
-    have hRatio11 : 1 + G (G^[7] m + finrank ℚ F₁) * (1 + G (G^[7] m + finrank ℚ F)) ≤ G^[13] m :=
-      (hsum 12 m _ _ (hOneLeM3.trans (CanMatch 9 12 (by norm_num))) hPair12Aux).1
-    have hGrowthBaseBound : G (G (G (G^[9] m))) * (1 + G (G^[7] m + finrank ℚ F₁) * (1 + G (G^[7] m + finrank ℚ F))) ≤
-        G^[14] m := (hsum 13 m _ _ (hIterTwelve.trans (CanMatch 12 13 (by norm_num))) hRatio11).2.1
-    have hGrowthSumBound : (S.r + 1) * (G (G (G (G^[9] m))) * (1 + G (G^[7] m + finrank ℚ F₁) *
+    have hOneAddGLeG10 : 1 + G (G^[7] m + finrank ℚ F) ≤ G^[10] m := (hsum 9 m _ _ hOneLeG9 hGAddDLeG9).1
+    have hProdLeG12 : G (G^[7] m + finrank ℚ F₁) * (1 + G (G^[7] m + finrank ℚ F)) ≤ G^[12] m :=
+      (hsum 11 m _ _ hIterFinrank (hOneAddGLeG10.trans (hIterMono2 10 11 (by norm_num)))).2.1
+    have hOneAddProdLeG13 : 1 + G (G^[7] m + finrank ℚ F₁) * (1 + G (G^[7] m + finrank ℚ F)) ≤ G^[13] m :=
+      (hsum 12 m _ _ (hOneLeG9.trans (hIterMono2 9 12 (by norm_num))) hProdLeG12).1
+    have hGProdLe : G (G (G (G^[9] m))) * (1 + G (G^[7] m + finrank ℚ F₁) * (1 + G (G^[7] m + finrank ℚ F))) ≤
+        G^[14] m := (hsum 13 m _ _ (hIterTwelve.trans (hIterMono2 12 13 (by norm_num))) hOneAddProdLeG13).2.1
+    have hScaledProdLe : (S.r + 1) * (G (G (G (G^[9] m))) * (1 + G (G^[7] m + finrank ℚ F₁) *
         (1 + G (G^[7] m + finrank ℚ F)))) ≤ G^[15] m :=
-      (hsum 14 m _ _ (hr1.trans (CanMatch 0 14 (by norm_num))) hGrowthBaseBound).2.1
-    have hMulIter : d * G^[13] m ≤ G^[14] m := (hsum 13 m _ _ (hdm.trans (CanMatch 0 13 (by norm_num))) le_rfl).2.1
-    have hGrowthExtendedBound := (hsum 15 m _ _ (hMulIter.trans (CanMatch 14 15 (by norm_num))) hGrowthSumBound).2.1
-    exact hGrowthExtendedBound.trans (hto 16 (by norm_num))
-  have hHeight : ∀ {L : Type} [Field L] [NumberField L] (u : L), 0 ≤ StatementData.ht u := fun u =>
+      (hsum 14 m _ _ (hr1.trans (hIterMono2 0 14 (by norm_num))) hGProdLe).2.1
+    have hMulIter : d * G^[13] m ≤ G^[14] m := (hsum 13 m _ _ (hdm.trans (hIterMono2 0 13 (by norm_num))) le_rfl).2.1
+    have hBoundG16 := (hsum 15 m _ _ (hMulIter.trans (hIterMono2 14 15 (by norm_num))) hScaledProdLe).2.1
+    exact hBoundG16.trans (hto 16 (by norm_num))
+  have hHtNonneg : ∀ {L : Type} [Field L] [NumberField L] (u : L), 0 ≤ StatementData.ht u := fun u =>
     div_nonneg (Height.zero_le_logHeight₁ u) (Nat.cast_nonneg _)
-  have hs : (∑ q, StatementData.ht (hTendstoF q)) * (finrank ℚ F₁ : ℝ) ≤ ∑ i, logHeight₁ (x₁ i) := by
-    have hFOneNeZero : (finrank ℚ F₁ : ℝ) ≠ 0 := by exact_mod_cast (Module.finrank_pos (R := ℚ) (M := F₁)).ne'
-    have e1 : (∑ q, StatementData.ht (hTendstoF q)) * (finrank ℚ F₁ : ℝ) = ∑ q, logHeight₁ (x₁ (some (.inr q))) := by
+  have hs : (∑ q, StatementData.ht (tInF1 q)) * (finrank ℚ F₁ : ℝ) ≤ ∑ i, logHeight₁ (x₁ i) := by
+    have hFinrankF1NeZero : (finrank ℚ F₁ : ℝ) ≠ 0 := by exact_mod_cast (Module.finrank_pos (R := ℚ) (M := F₁)).ne'
+    have e1 : (∑ q, StatementData.ht (tInF1 q)) * (finrank ℚ F₁ : ℝ) = ∑ q, logHeight₁ (x₁ (some (.inr q))) := by
       rw [Finset.sum_mul]
       refine Finset.sum_congr rfl fun q _ => ?_
-      show logHeight₁ (hTendstoF q) / (finrank ℚ F₁ : ℝ) * (finrank ℚ F₁ : ℝ) = _
-      rw [div_mul_cancel₀ _ hFOneNeZero]
+      show logHeight₁ (tInF1 q) / (finrank ℚ F₁ : ℝ) * (finrank ℚ F₁ : ℝ) = _
+      rw [div_mul_cancel₀ _ hFinrankF1NeZero]
       rfl
     rw [e1, Fintype.sum_option, Fintype.sum_sum_type]
     have h1 := Height.zero_le_logHeight₁ (x₁ none)
@@ -526,13 +526,13 @@ theorem exists_coset_with_degree_and_height_bounds {G G' G'' : ℕ → ℕ} (hIn
     have h1 : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
     linarith [Real.log_nonneg h1]
   have hchain := linear_bound_of_nested_estimates hNested (Nat.cast_nonneg _)
-    (show (finrank ℚ F' : ℝ) ≤ (d * G^[13] m : ℕ) by rw [hFinrankTowerF]; exact_mod_cast Nat.mul_le_mul_left d hFinrank8)
-    (by positivity) (Nat.cast_nonneg _) (Finset.sum_nonneg fun q _ => hHeight _) hs
+    (show (finrank ℚ F' : ℝ) ≤ (d * G^[13] m : ℕ) by rw [hFinrankTowerF]; exact_mod_cast Nat.mul_le_mul_left d hFinrankLeG13)
+    (by positivity) (Nat.cast_nonneg _) (Finset.sum_nonneg fun q _ => hHtNonneg _) hs
     (by exact_mod_cast (Module.finrank_pos (R := ℚ) (M := F₁))) hbound (Nat.cast_nonneg _) hExtSpec hL
-  obtain ⟨o₂, b₂, T₂, hδ⟩ := Ψ.size_sub_le
-  refine ⟨Ψ.H, Q, F', hNormEst, conicParam, ⟨Ω, inferInstance, inferInstance, inferInstance, inferInstance, hasCubeInputSize - Ψ.Q, o₂, b₂,
+  obtain ⟨o₂, b₂, T₂, hδ⟩ := Ψ.chartExists
+  refine ⟨Ψ.H, Q, F', hExtF1, eLift, ⟨Ω, inferInstance, inferInstance, inferInstance, inferInstance, point - Ψ.Q, o₂, b₂,
     T₂, hδ.2.1, hδ.1.2.1, hδ.2.2.1, fun l => (hδ.2.2.2 l).mono (hto 1 (by norm_num)),
-    fun p => by rw [← SetLike.mem_coe, ← Ψ.hHyp3]; rfl⟩, hQAux2, hPQ, hQEvalNeZero2, hFinrank8.trans (hto 13 (by norm_num)), ?_⟩
+    fun p => by rw [← SetLike.mem_coe, ← Ψ.hHyp3]; rfl⟩, hQHasLift, hPQ, hQSpec, hFinrankLeG13.trans (hto 13 (by norm_num)), ?_⟩
   refine hchain.trans (mul_le_mul_of_nonneg_right ?_ (by linarith))
   exact_mod_cast hK
 

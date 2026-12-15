@@ -38,8 +38,7 @@ theorem tail_coord_ne_base_coord (hn : 1 ≤ n) (s : Fin n ⊕ Fin (n - 1)) : ta
   · have h' : j.1 + 1 = 0 := congrArg (fun v : CoordIndex (binaryDepth n) => v.1.2) h
     omega
 
-theorem exists_tail_coord_of_ne_base (hn : 1 ≤ n) (v : CoordIndex (binaryDepth n)) (hWitness : v ≠ baseCoord4 hn) : ∃ s,
-    tailCoord s = v := by
+theorem exists_tail_coord_of_ne_base (hn : 1 ≤ n) (v : CoordIndex (binaryDepth n)) (hWitness : v ≠ baseCoord4 hn) : ∃ s, tailCoord s = v := by
   obtain ⟨⟨l, j⟩, hj⟩ := v
   have hj' : j < n := hj
   fin_cases l
@@ -175,15 +174,14 @@ theorem restricted_indices_tilted_upper_bound (hn : 1 ≤ n) {lam : ℝ} (hLamLo
     have := mul_nonneg hLamLowerBound (Nat.cast_nonneg (α := ℝ) ν)
     have := Nat.cast_nonneg (α := ℝ) e
     linarith
-  have h1 : (restrictedWeightIndices p n e ν).ncard ≤ {b : (Fin n ⊕ Fin (n - 1)) →₀ ℕ | Finsupp.weight
-      (tiltedTailWeight p n lam) b ≤ (e : ℝ) + lam * ν}.ncard := by
+  have h1 : (restrictedWeightIndices p n e ν).ncard ≤ {b : (Fin n ⊕ Fin (n - 1)) →₀ ℕ | Finsupp.weight (tiltedTailWeight p n lam) b ≤ (e : ℝ) + lam * ν}.ncard := by
     refine Set.ncard_le_ncard_of_injOn tailIndex2 ?_ ?_ (finite_weight_le_of_pos hw _)
-    · rintro a ⟨hA7, haAux6⟩
+    · rintro a ⟨haLeft, haRight⟩
       show _ ≤ _
-      rw [weight_tail_index_eq hn, hA7]
+      rw [weight_tail_index_eq hn, haLeft]
       have h0 : 0 ≤ (a (baseCoord4 hn) : ℝ) * coordWeight p (baseCoord4 hn) :=
         mul_nonneg (Nat.cast_nonneg _) (coord_weight_pos (p := p) _).le
-      have h2 : lam * indexWeight p firstSlotWeight a ≤ lam * ν := mul_le_mul_of_nonneg_left haAux6.le hLamLowerBound
+      have h2 : lam * indexWeight p firstSlotWeight a ≤ lam * ν := mul_le_mul_of_nonneg_left haRight.le hLamLowerBound
       linarith
     · rintro a ⟨ha, -⟩ b ⟨hb, -⟩ hab
       exact eq_of_index_weight_eq_of_tail_eq hn ha hb hab
@@ -254,10 +252,10 @@ theorem volume_le_card_exact_weight_indices (hn : 1 ≤ n) (e : ℕ) (he : 0 < e
 theorem restricted_ncard_lt_of_tilted_bound (hn : 1 ≤ n) {d e ν : ℕ} {lam : ℝ} (he : 0 < e) (hLamLowerBound : 0 ≤ lam)
     (h : (d : ℝ) * ((e : ℝ) + lam * ν + 2 * (2 + lam)) ^ (2 * n) < (1 + lam) ^ n * (e : ℝ) ^ (2 * n)) :
     d * (restrictedWeightIndices p n e ν).ncard < (exactWeightIndices p n e).ncard := by
-  have hInd2 := restricted_indices_tilted_upper_bound (p := p) hn hLamLowerBound e ν
+  have hValBound := restricted_indices_tilted_upper_bound (p := p) hn hLamLowerBound e ν
   have hDegreeEstimate := volume_le_card_exact_weight_indices (p := p) hn e he
   obtain ⟨E, hE⟩ : ∃ E, E = (e : ℝ) + lam * ν + 2 * (2 + lam) := ⟨_, rfl⟩
-  rw [← hE] at h hInd2
+  rw [← hE] at h hValBound
   have hEPos : (0 : ℝ) < e := by exact_mod_cast he
   have heE : (e : ℝ) ≤ E := by
     have := mul_nonneg hLamLowerBound (Nat.cast_nonneg (α := ℝ) ν)
@@ -284,7 +282,7 @@ theorem restricted_ncard_lt_of_tilted_bound (hn : 1 ≤ n) {d e ν : ℕ} {lam :
     nlinarith
   have hfin : ((d * (restrictedWeightIndices p n e ν).ncard : ℕ) : ℝ) < (exactWeightIndices p n e).ncard := by
     push_cast
-    exact (mul_le_mul_of_nonneg_left hInd2 (Nat.cast_nonneg d)).trans_lt (hmid.trans_le hDegreeEstimate)
+    exact (mul_le_mul_of_nonneg_left hValBound (Nat.cast_nonneg d)).trans_lt (hmid.trans_le hDegreeEstimate)
   exact_mod_cast hfin
 
 end Count

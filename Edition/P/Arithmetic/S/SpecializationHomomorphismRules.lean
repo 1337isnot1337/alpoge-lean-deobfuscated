@@ -25,8 +25,8 @@ private theorem val_zero3 : z.val 0 = 0 := by rw [val_eq_of_mem6 z (zero_mem _)]
 
 theorem mem_ring_of_contains_bounded {e g : ℕ} {y : τ → K} (hz : ContainsAlgebraicElementsOfSize e y z) (hg : g ≤ e) {c : K} (hc : AlgOfSize2 g y c) :
     c ∈ z.A := by
-  obtain ⟨H, hH, ⟨hd, hs⟩, hWitness⟩ := hc
-  exact hz c ⟨H, hH, ⟨hd.trans hg, hs.trans (Nat.pow_le_pow_right (by norm_num) hg)⟩, hWitness⟩
+  obtain ⟨H, hH, ⟨hd, hs⟩, hHBound⟩ := hc
+  exact hz c ⟨H, hH, ⟨hd.trans hg, hs.trans (Nat.pow_le_pow_right (by norm_num) hg)⟩, hHBound⟩
 
 theorem mem_and_val_add {a c : K} (ha : a ∈ z.A) (hc : c ∈ z.A) : z.val (a + c) = z.val a + z.val c := by
   rw [val_eq_of_mem6 z ha, val_eq_of_mem6 z hc, val_eq_of_mem6 z (add_mem ha hc), ← map_add]; rfl

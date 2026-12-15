@@ -19,10 +19,10 @@ open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup
 
 open ResidueBasisFrames in
 theorem preliminary_estimates_of_level_bounds : StandardPairCompatibilityReduction := by
-  intro lim importedIteratedJumpAckermannBound levels hExistsConstant p _ _ W _ D S U lam m hU hI ok o ho ξ compositeMap ι pointwiseTest c t hξ hXi hReductionBound
+  intro lim hIteratedJumpAckermannBound levels hAffineReduction2 p _ _ W _ D S U lam m hU hI ok o ho ξ compositeMap ι coordHeightBlock c t hξ hXi hReductionBound
       hoff hunif
   by_cases hc : o + 1 ≤ c ∨ t = 0
-  · refine importedIteratedJumpAckermannBound p W D S U lam m hU hI ok o ho ξ compositeMap hξ hXi _ _ hunif (is_frame_pair_row3 _) fun k => ?_
+  · refine hIteratedJumpAckermannBound p W D S U lam m hU hI ok o ho ξ compositeMap hξ hXi _ _ hunif (is_frame_pair_row3 _) fun k => ?_
     cases k
     · exact ⟨1, by simp [pairRow]⟩
     · refine ⟨0, ?_⟩
@@ -35,30 +35,30 @@ theorem preliminary_estimates_of_level_bounds : StandardPairCompatibilityReducti
   have hcLe : c ≤ o := Nat.lt_succ_iff.1 hc
   set u : (PrimeFieldClosure p)ˣ := Units.mk0 t ht
   set X := coordForm ι (basisVector 1 : LevelVector p m)
-  set V := shearedPair pointwiseTest X 0 with hV
+  set V := shearedPair coordHeightBlock X 0 with hV
   set V' : Bool → SampleDomain → ZMod (p ^ (o + 1)) := fun b ω => PrimeCoordinates.reduce2 p (o + 1) (V b ω) with hV'
   set e : Unit × Fin (m + 1) → ℝ≥0 := Pi.single ((), ⟨o, ho⟩) 1
   set e' : Unit × Fin (o + 1) → ℝ≥0 := Pi.single ((), Fin.last o) 1 with hOneLeE4
   set initialMatrix : Matrix Unit Bool (ResidueClosureWittVectors p) := pairRow ((p : ResidueClosureWittVectors p) ^ c) with hw0
   have hUniform : Uniform2 fun ω b => V' b ω := nondegenerate_coord_reduction hunif (k := fun _ => o + 1) fun _ => by omega
   obtain ⟨⟨N, hN, hNLeft, hNRight⟩, N', hN', hNPrimeLeft, hNPrimeRight⟩ :=
-    levels p W D S U lam m hU hI ok o ho ξ compositeMap ι pointwiseTest hξ hXi hReductionBound hoff hunif
-  obtain ⟨C, hC⟩ := hExistsConstant p W D S U lam m hU hI ok o ho ι c u pointwiseTest N N' hcLe hReductionBound hunif hNLeft hNRight
+    levels p W D S U lam m hU hI ok o ho ξ compositeMap ι coordHeightBlock hξ hXi hReductionBound hoff hunif
+  obtain ⟨C, hC⟩ := hAffineReduction2 p W D S U lam m hU hI ok o ho ι c u coordHeightBlock N N' hcLe hReductionBound hunif hNLeft hNRight
       hNPrimeLeft hNPrimeRight
   have hint : compositeMap V' initialMatrix e' = ξ V initialMatrix e :=
-    importedIteratedJumpAckermannBound p W D S U lam m hU hI ok o ho ξ compositeMap hξ hXi V initialMatrix hunif (is_frame_pair_row3 _) fun k => by
+    hIteratedJumpAckermannBound p W D S U lam m hU hI ok o ho ξ compositeMap hξ hXi V initialMatrix hunif (is_frame_pair_row3 _) fun k => by
       cases k
       · exact ⟨1, by simp [hw0, pairRow]⟩
       · exact ⟨(p : ℤ) ^ c, by simp [hw0, pairRow]⟩
   have hy : compositeMap V' initialMatrix e' = S.G (indicatorWeight U) (o + 1) (o + 1)
-      (fun ω => PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω + (p : ZMod (p ^ (m + 1))) ^ c * X ω)) := by
+      (fun ω => PrimeCoordinates.reduce2 p (o + 1) (coordHeightBlock ω + (p : ZMod (p ^ (m + 1))) ^ c * X ω)) := by
     set L : Bool → ℤ := fun b => if b then (p : ℤ) ^ c else 1 with hL
     have hLFalse : L false = 1 := rfl
-    have hAction4 : (Matrix.of fun (_ : Unit) β => ((L β : ℤ) : ResidueClosureWittVectors p)) = initialMatrix := by
+    have hMatrixEq9 : (Matrix.of fun (_ : Unit) β => ((L β : ℤ) : ResidueClosureWittVectors p)) = initialMatrix := by
       ext _ b
       cases b <;> simp [hL, hw0, pairRow]
     have hY := ComponentAssembly.nondegenerate_integer_combination hUniform L hLFalse
-    rw [← hAction4, ComponentAssembly.combination_law_unit_row hXi.2 hUniform L hLFalse, hOneLeE4, S.weightedGeneratorSum_single ok.pf hY,
+    rw [← hMatrixEq9, ComponentAssembly.combination_law_unit_row hXi.2 hUniform L hLFalse, hOneLeE4, S.weightedGeneratorSum_single ok.pf hY,
         Fin.val_last]
     congr 1
     funext ω
@@ -71,7 +71,7 @@ theorem preliminary_estimates_of_level_bounds : StandardPairCompatibilityReducti
     ring
   have htu : ((u : (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p) = t := rfl
   have hx : HasGeometricApproximation p (fun D => unitAction2 (N.tor p D (inverseFrobeniusUnit D u)) • S.G (indicatorWeight U) (o + 1) (o + 1)
-      (fun ω => PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω + (p : ZMod (p ^ (m + 1))) ^ c * X ω)))
+      (fun ω => PrimeCoordinates.reduce2 p (o + 1) (coordHeightBlock ω + (p : ZMod (p ^ (m + 1))) ^ c * X ω)))
       (ξ V (pairRow ((p : ResidueClosureWittVectors p) ^ c * WittVector.teichmuller p t)) e) := by
     have h : HasGeometricApproximation p (fun D => unitAction2 (N.tor p D (inverseFrobeniusUnit D u)) • ξ V initialMatrix e)
         (ξ V (scaleWittColumn true u initialMatrix) e) :=
@@ -83,7 +83,7 @@ theorem preliminary_estimates_of_level_bounds : StandardPairCompatibilityReducti
     exact h
   have hx' : HasGeometricApproximation p (fun D => unitAction2 (N'.tor p D (inverseFrobeniusUnit D u⁻¹)) • S.G (indicatorWeight U)
       (o + 1) (o + 1)
-      (fun ω => PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω + (p : ZMod (p ^ (m + 1))) ^ c * X ω)))
+      (fun ω => PrimeCoordinates.reduce2 p (o + 1) (coordHeightBlock ω + (p : ZMod (p ^ (m + 1))) ^ c * X ω)))
       (compositeMap V' (pairRow ((p : ResidueClosureWittVectors p) ^ c * WittVector.teichmuller p t)) e') := by
     have h : HasGeometricApproximation p (fun D => unitAction2 (N'.tor p D (inverseFrobeniusUnit D u⁻¹)) • compositeMap V' initialMatrix e')
         (compositeMap V' (scaleWittColumn false u⁻¹ initialMatrix) e') :=
@@ -97,13 +97,13 @@ theorem preliminary_estimates_of_level_bounds : StandardPairCompatibilityReducti
         compositeMap V' (scaleWittColumn false u⁻¹ initialMatrix) e' := hXi.2.unit V' (scaleWittColumn false u⁻¹ initialMatrix) e'
             (fun _ => WittVector.teichmuller p t) hUniform hfr
       fun _ => (Ne.isUnit ht).map (WittVector.teichmuller p)
-    have hAction4 : (Matrix.of fun α l => WittVector.teichmuller p t * scaleWittColumn false u⁻¹ initialMatrix α l) =
+    have hMatrixEq9 : (Matrix.of fun α l => WittVector.teichmuller p t * scaleWittColumn false u⁻¹ initialMatrix α l) =
         pairRow ((p : ResidueClosureWittVectors p) ^ c * WittVector.teichmuller p t) := by
       ext _ b
       cases b
       · simp [scaleWittColumn, hw0, pairRow, htu, ← map_mul, mul_inv_cancel₀ ht]
       · simp [scaleWittColumn, hw0, pairRow, mul_comm]
-    rw [← hunit, hAction4, hy] at h
+    rw [← hunit, hMatrixEq9, hy] at h
     exact h
   exact ComponentAssembly.limit_eq_of_controlled_approx lim hx' hx ⟨C, hC⟩
 
@@ -181,28 +181,28 @@ namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
-theorem uniform_models_of_witt_translation (hExistsConstant : AffineTorusApproximationReduction) (unipotentGenerator : TorusPairApproximationOfShears)
+theorem uniform_models_of_witt_translation (hAffineReduction2 : AffineTorusApproximationReduction) (hTorusPair : TorusPairApproximationOfShears)
     (product : WittTranslationApproximation) (levels : EmbeddedCoordPairCompatibility) (base : EmbeddedPairLastDigitAgreement) :
     ForAllAdmissibleSchemes fun S U lam _ => WittProductLineApproximation S U lam := by
   intro p _ _ W _ Dg S U lam _ hU hI ok o ξ ι Ω X φ hφ hξ e z
   have odd : p ≠ 2 := by have := S.hScaledBound8; omega
   obtain ⟨hLevelInput, hLevelAux⟩ := levels p W Dg S U lam o hU hI ok ξ ι Ω X φ hφ hξ e
-  have T := hExistsConstant p W (o + 1) _ ξ _ (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o))
+  have T := hAffineReduction2 p W (o + 1) _ ξ _ (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o))
       (fun y => (X.importedPlaneHeightTheorem y).map hφ)
     hξ.2 hξ.1.1 hLevelInput hLevelAux
-  have hNextLevel := unipotentGenerator p W (o + 1) _ ξ _ _ odd hξ.1.1 hLevelInput T
+  have hNextLevel := hTorusPair p W (o + 1) _ ξ _ _ odd hξ.1.1 hLevelInput T
   obtain ⟨c, hc⟩ := product p W o _ ξ _ _ hξ.1.1 hLevelInput hNextLevel z 0 (Pi.single ((), Fin.last o) 1)
   refine ⟨c, hc.mono fun M hM x hx => ?_⟩
   rw [base p W Dg S U lam o hU hI ok ξ ι Ω X φ hφ hξ e]
   simpa using hM x hx
 
-theorem block_torus_of_translation_estimates (hExistsConstant : AffineTorusApproximationReduction) (unipotentGenerator : TorusPairApproximationOfShears)
+theorem block_torus_of_translation_estimates (hAffineReduction2 : AffineTorusApproximationReduction) (hTorusPair : TorusPairApproximationOfShears)
     (product : WittTranslationApproximation) (levels : EmbeddedCoordPairCompatibility) (base : EmbeddedPairLastDigitAgreement)
-    (hLocalNames : BlockTorusOfUniformModels) :
+    (hMain44 : BlockTorusOfUniformModels) :
     BlockTorusOfLevelCompatibility := by
   intro p _ _ W _ Dg S U lam m hU hI ok full agree ξ hξ
-  exact hLocalNames p W Dg S U lam m hU hI ok full agree
-    (uniform_models_of_witt_translation hExistsConstant unipotentGenerator product levels base p W Dg S U lam m hU hI ok) ξ hξ
+  exact hMain44 p W Dg S U lam m hU hI ok full agree
+    (uniform_models_of_witt_translation hAffineReduction2 hTorusPair product levels base p W Dg S U lam m hU hI ok) ξ hξ
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates
 
@@ -269,12 +269,12 @@ end AffineTorusApproximationReduction
 open AffineTorusApproximationReduction in
 theorem affine_torus_approx_of_column_compat : AffineTorusApproximationReduction := by
   intro p _ _ W n ζ ξ κ Z X L hF _ hU hL z t y a
-  have hEvalZ := nondegenerate_pair_of_nondegenerate_zero hU z
+  have hUAtZ := nondegenerate_pair_of_nondegenerate_zero hU z
   have pull : ∀ s, ξ (shearedPair Z X z) (pairRow s) a =
       ξ (shearedPair Z X 0) (pairRow ((z.val : ResidueClosureWittVectors p) + s)) a := by
     intro s
     have e := hF.pull (shearedPair Z X 0) (pairShearMatrix (z.val : ℤ)) (pairRow s) a hU
-      (by rw [shearedPair_eq_matrix_transform Z X z] at hEvalZ; exact hEvalZ) (is_frame_pair_row3 s)
+      (by rw [shearedPair_eq_matrix_transform Z X z] at hUAtZ; exact hUAtZ) (is_frame_pair_row3 s)
     rw [← shearedPair_eq_matrix_transform, residueBasisMatrix_mul_pairShear] at e
     simpa using e
   have hframe : IsFrame2 (scaleWittColumn false t (pairRow (y - (z.val : ResidueClosureWittVectors p)))) :=
@@ -287,7 +287,7 @@ theorem affine_torus_approx_of_column_compat : AffineTorusApproximationReduction
       (y - (z.val : ResidueClosureWittVectors p)))) a = ξ (shearedPair Z X z)
           (scaleWittColumn false t (pairRow (y - (z.val : ResidueClosureWittVectors p)))) a := by
     rw [← pull, ← hF.unit (shearedPair Z X z) _ a
-        (fun _ => WittVector.teichmuller p ((t⁻¹ : (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p)) hEvalZ hframe
+        (fun _ => WittVector.teichmuller p ((t⁻¹ : (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p)) hUAtZ hframe
       fun _ => (Units.isUnit _).map (WittVector.teichmuller p)]
     congr 1
     ext α β

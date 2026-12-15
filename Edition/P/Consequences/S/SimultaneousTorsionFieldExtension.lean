@@ -30,8 +30,7 @@ private lemma coordinate_substitution_ne_zero (hint : ∀ z : F, IsIntegral K z)
 
 end AuxiliaryLemmas6
 
-theorem exists_galois_field_for_two_curves (hU : CompatiblePeriodPairExists) (hKeyLe : ComplexUniformization3)
-    (hTB : GeometricTorsionProductIdentity)
+theorem exists_galois_field_for_two_curves (hU : CompatiblePeriodPairExists) (hUniformization12 : ComplexUniformization3) (hTorsionProduct6 : GeometricTorsionProductIdentity)
     (K : Type) [Field K] [NumberField K] (W : Fin 2 → WeierstrassCurve K)
     (hW : ∀ i, (W i).Δ ≠ 0) (σ₀ : K →+* ℂ) (p : ℕ) [Fact p.Prime] (hp : 3 ≤ p) :
     ∃ (L : Type) (_ : Field L) (_ : NumberField L) (_ : Algebra K L) (_ : FiniteDimensional K L)
@@ -40,7 +39,7 @@ theorem exists_galois_field_for_two_curves (hU : CompatiblePeriodPairExists) (hK
       ∀ i (x y : ℂ) (h : ((W i).map σ₀).toAffine.Nonsingular x y),
         p • WeierstrassCurve.Affine.Point.some x y h = 0 → x ∈ ι.fieldRange ∧ y ∈ ι.fieldRange := by
   classical
-  choose e he _ using fun i => hTB K (W i) p (hW i) hp
+  choose e he _ using fun i => hTorsionProduct6 K (W i) p (hW i) hp
   have hp0 : p ≠ 0 := (Fact.out : p.Prime).ne_zero
   have : NeZero p := ⟨hp0⟩
   have : NeZero (p : K) := ⟨Nat.cast_ne_zero.mpr hp0⟩
@@ -79,7 +78,7 @@ theorem exists_galois_field_for_two_curves (hU : CompatiblePeriodPairExists) (hK
     have hΔ : ((W i).map σ₀).Δ ≠ 0 := by
       rw [WeierstrassCurve.map_Δ]
       exact (map_ne_zero σ₀).mpr (hW i)
-    obtain ⟨Λ, e', -, -, -, hMemRange10, -⟩ := exists_torsion_basis_weierstrass hU hKeyLe _ hΔ p
+    obtain ⟨Λ, e', -, -, -, hMemRange10, -⟩ := exists_torsion_basis_weierstrass hU hUniformization12 _ hΔ p
     let g : (Fin 2 → ZMod p) → ((W i).map σ₀).toAffine.Point :=
       fun v => WeierstrassCurve.Affine.Point.map (W' := W i) ι₁ (e i v)
     have hg : ∀ v, p • g v = 0 := fun v => by
@@ -99,13 +98,13 @@ theorem exists_galois_field_for_two_curves (hU : CompatiblePeriodPairExists) (hK
     rw [hφ v] at hw
     simp only [g] at hw
     have hc := hCoord i v
-    cases hRealization : e i v with
+    cases hDenomEq5 : e i v with
     | zero =>
-      rw [hRealization] at hw
+      rw [hDenomEq5] at hw
       cases hw
     | some x' y' h' =>
-      rw [hRealization, WeierstrassCurve.Affine.Point.map_some] at hw
-      rw [hRealization] at hc
+      rw [hDenomEq5, WeierstrassCurve.Affine.Point.map_some] at hw
+      rw [hDenomEq5] at hc
       obtain ⟨rfl, rfl⟩ := WeierstrassCurve.Affine.Point.some.inj hw
       exact ⟨RingHom.mem_fieldRange.mpr ⟨⟨x', hL x' ((dvd_mul_right _ _).trans hc)⟩, rfl⟩,
         RingHom.mem_fieldRange.mpr ⟨⟨y', hL y' ((dvd_mul_left _ _).trans hc)⟩, rfl⟩⟩

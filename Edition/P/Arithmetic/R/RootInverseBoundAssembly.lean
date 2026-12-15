@@ -27,15 +27,15 @@ theorem aeval_aeval_option_elim2 {ι F : Type} [Field F] (T : Finset ι) (x : ι
 end RootInverseBound
 
 theorem bounded_inverse_of_components : HomogeneousLiftAssembly := by
-  intro hInvSize hDerivationAux hAnalyticOn hConstDef2 hESpec3 ι F _ _ _ _ T ρ x h g hx ⟨W, hWNeZero, hNatDeg2, hW⟩
-  obtain ⟨β, hHNonneg, hEvalBound7, hMin2⟩ := hConstDef2 ι T W g hWNeZero hNatDeg2
+  intro hInvSize hDerivationAux hAnalyticOn hConstDef hESpec ι F _ _ _ _ T ρ x h g hx ⟨W, hWNeZero, hWNatDegree, hW⟩
+  obtain ⟨β, hBetaBound, hBetaCondition, hBetaSpec⟩ := hConstDef ι T W g hWNeZero hWNatDegree
   obtain ⟨D, hD⟩ := hDerivationAux ι T ρ
-  refine ⟨(splitOptionPolynomial T W).coeff β, hHNonneg, hEvalBound7, ?_⟩
+  refine ⟨(splitOptionPolynomial T W).coeff β, hBetaBound, hBetaCondition, ?_⟩
   rw [← RootInverseBound.aeval_aeval_option_elim2]
   have key := hAnalyticOn (MvPolynomial ι ℤ) F {i // i ∉ T} (aeval x).toRingHom (fun j => ρ j) (restrictedJacobian2 T ρ).det D
     (map (aeval fun o : Option T => o.elim h fun t => X (t : ι)).toRingHom (splitOptionPolynomial T W)) β
-    (fun j => hx.1 j j.2) (hInvSize ι F T ρ x hx) (fun k j => hD k j) ((hESpec3 ι T ρ h W).trans hW)
-    (fun β' hβ' => hMin2 β' (support_map_subset _ _ hβ'))
+    (fun j => hx.1 j j.2) (hInvSize ι F T ρ x hx) (fun k j => hD k j) ((hESpec ι T ρ h W).trans hW)
+    (fun β' hβ' => hBetaSpec β' (support_map_subset _ _ hβ'))
   simpa [coeff_map] using key
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2

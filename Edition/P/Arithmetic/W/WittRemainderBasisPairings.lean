@@ -45,10 +45,10 @@ namespace WittChartRealization
 variable (C : WittChartRealization b x) (c : s.σ.Γ)
 
 private theorem reduce_chart_x_eq_affine_x : C.M.red (C.representation3.chart2 c).x = (b.filtrationRingMap x.residueMap8).chartX2 C.saturated_of_lift_base c := by
-  rw [C.representation3.red_chart_x, WittChartRealization.reduced_core_eq, C.base_val_eq_origin, C.decomp_eq_reduce]
+  rw [C.representation3.red_chart_x, WittChartRealization.reduced_core_eq, C.base_val_eq_origin, C.redEq]
 
 private theorem reduce_chart_y_eq_affine_y : C.M.red (C.representation3.chart2 c).y = (b.filtrationRingMap x.residueMap8).chartY2 C.saturated_of_lift_base c := by
-  rw [C.representation3.red_chart_y, WittChartRealization.reduced_core_eq, C.base_val_eq_origin, C.decomp_eq_reduce]
+  rw [C.representation3.red_chart_y, WittChartRealization.reduced_core_eq, C.base_val_eq_origin, C.redEq]
 
 private theorem reduce_chart_equation : reduceCoeffs2 (C.representation3.chart2 c).G = (b.filtrationRingMap x.residueMap8).equation2 c := by
   rw [C.representation3.chart_equation, RectangleRepresentation.reduce_equation, WittChartRealization.reduced_core_eq]
@@ -57,10 +57,10 @@ end WittChartRealization
 
 private theorem WittChartRealization.is_unit_transition_numerator (C : WittChartRealization b x) (c c' : s.σ.Γ) :
     IsUnit (aevalAeval (C.representation3.chart2 c).x (C.representation3.chart2 c).y ((b.filtrationRingMap x.truncatedRealization).chartNumerator c (s.σ.s c' 0))) := by
-  obtain ⟨κ, -, hWitness⟩ := C.representation3.exists_triangular_factorization c
+  obtain ⟨κ, -, hKappaSpec⟩ := C.representation3.exists_triangular_factorization c
   have hu := C.representation3.isUnit_section_zero c'
   rw [show RectangleRepresentation.evaluatedSection (b.filtrationRingMap x.truncatedRealization).core C.M.coord C.z (c', 0) =
-    aevalAeval C.M.coord C.z (RectangleRepresentation.baseNumerator (b.filtrationRingMap x.truncatedRealization).core (s.σ.s c' 0)) from rfl, hWitness] at hu
+    aevalAeval C.M.coord C.z (RectangleRepresentation.baseNumerator (b.filtrationRingMap x.truncatedRealization).core (s.σ.s c' 0)) from rfl, hKappaSpec] at hu
   exact isUnit_of_mul_isUnit_left hu
 
 theorem RationalEquationData.Valid2.witt_remainder_table_compatibility (h : P.Valid2 b c c' e) (he : 0 < e) (C : WittChartRealization b x) :
@@ -87,12 +87,12 @@ theorem RationalEquationData.Valid2.witt_remainder_table_compatibility (h : P.Va
   · rw [hn]
     exact hr.nonzero.ne_zero_of_ne_zero
   · simpa [RationalEquationData.wittRemainderData] using Polynomial.map_dvd (firstCoeff.comp x.truncatedRealization) h.hCoeffDvd2
-  · intro Q hQx hQAux6
-    rw [C.reduce_chart_x_eq_affine_x] at hQx hQAux6
-    rw [hn] at hQAux6
+  · intro Q hQx hQy
+    rw [C.reduce_chart_x_eq_affine_x] at hQx hQy
+    rw [hn] at hQy
     unfold SeparatingPlaneChart.Good
     rw [C.reduce_chart_x_eq_affine_x, C.reduce_chart_y_eq_affine_y, C.reduce_chart_equation]
-    exact hr.good_reduction_first_chart C.saturated_of_lift_base hQx hQAux6
+    exact hr.good_reduction_first_chart C.saturated_of_lift_base hQx hQy
   · intro Q hQ
     rw [C.reduce_chart_x_eq_affine_x, hn] at hQ
     unfold SeparatingPlaneChart.Good
@@ -110,14 +110,14 @@ theorem RationalEquationData.Valid2.witt_remainder_table_compatibility (h : P.Va
     rw [RationalEquationData.normalized_constant_coeff_map] at e1
     simpa [RationalEquationData.filtrationRingMap, Polynomial.map_pow, map_mul, aevalAeval_C] using e1
 
-private theorem weighted_product_cancel_denominator {K : Type} [Field K] {stateLabels sj hInfDist hSupDist d gy u hxPolar : K} {wi thetaWronskianPower m r k : ℕ}
-    (hd : d ≠ 0) (ha : hInfDist * d ^ wi = stateLabels * gy ^ (wi * k)) (hb : hSupDist * d ^ thetaWronskianPower = sj * gy ^ (thetaWronskianPower * k))
-    (mem_closure_int : gy ^ k * u = hxPolar) (hm : wi * m + thetaWronskianPower = r) :
-    stateLabels ^ m * sj / d ^ r * hxPolar ^ r = hInfDist ^ m * hSupDist * u ^ r := by
-  rw [div_mul_eq_mul_div, div_eq_iff (pow_ne_zero _ hd), ← mem_closure_int]
-  calc stateLabels ^ m * sj * (gy ^ k * u) ^ r = (stateLabels * gy ^ (wi * k)) ^ m * (sj * gy ^ (thetaWronskianPower * k)) * u ^ r := by
+private theorem weighted_product_cancel_denominator {K : Type} [Field K] {baseW sj hInfDist hSupDist d gy u hxPolar : K} {wi shiftExp2 m r k : ℕ}
+    (hd : d ≠ 0) (ha : hInfDist * d ^ wi = baseW * gy ^ (wi * k)) (hb : hSupDist * d ^ shiftExp2 = sj * gy ^ (shiftExp2 * k))
+    (hProdEq40 : gy ^ k * u = hxPolar) (hm : wi * m + shiftExp2 = r) :
+    baseW ^ m * sj / d ^ r * hxPolar ^ r = hInfDist ^ m * hSupDist * u ^ r := by
+  rw [div_mul_eq_mul_div, div_eq_iff (pow_ne_zero _ hd), ← hProdEq40]
+  calc baseW ^ m * sj * (gy ^ k * u) ^ r = (baseW * gy ^ (wi * k)) ^ m * (sj * gy ^ (shiftExp2 * k)) * u ^ r := by
         rw [← hm]; ring
-    _ = (hInfDist * d ^ wi) ^ m * (hSupDist * d ^ thetaWronskianPower) * u ^ r := by rw [ha, hb]
+    _ = (hInfDist * d ^ wi) ^ m * (hSupDist * d ^ shiftExp2) * u ^ r := by rw [ha, hb]
     _ = hInfDist ^ m * hSupDist * u ^ r * d ^ r := by rw [← hm]; ring
 
 theorem RationalEquationData.Valid2.basis_pairing_eq_remainder_value (h : P.Valid2 b c c' e) (he : 0 < e) (C : WittChartRealization b x)
@@ -149,16 +149,16 @@ theorem RationalEquationData.Valid2.basis_pairing_eq_remainder_value (h : P.Vali
   have ha := (b.filtrationRingMap x.residueMap8).basisValue_numerator_identity C.saturated_of_lift_base c i
   have hb := (b.filtrationRingMap x.residueMap8).basisValue_numerator_identity C.saturated_of_lift_base c j
   have hz := ((b.filtrationRingMap x.residueMap8).chart_plane_model C.saturated_of_lift_base c).aeval_eq_zero
-  have hCongr3 : ∀ N : (PrimeCoordinates.PrimeFieldClosure p)[X][Y],
+  have hAevalEq : ∀ N : (PrimeCoordinates.PrimeFieldClosure p)[X][Y],
       aevalAeval ((b.filtrationRingMap x.residueMap8).chartX2 C.saturated_of_lift_base c) ((b.filtrationRingMap x.residueMap8).chartY2 C.saturated_of_lift_base c)
         (N %ₘ (b.filtrationRingMap x.residueMap8).equation2 c) =
       aevalAeval ((b.filtrationRingMap x.residueMap8).chartX2 C.saturated_of_lift_base c) ((b.filtrationRingMap x.residueMap8).chartY2 C.saturated_of_lift_base c) N := by
     intro N
     rw [modByMonic_eq_sub_mul_div N ((b.filtrationRingMap x.residueMap8).equation2 c), map_sub, map_mul, hz, zero_mul, sub_zero]
-  have mem_closure_int := congrArg
+  have hProdEq40 := congrArg
     (aevalAeval ((b.filtrationRingMap x.residueMap8).chartX2 C.saturated_of_lift_base c) ((b.filtrationRingMap x.residueMap8).chartY2 C.saturated_of_lift_base c)) hq
-  simp only [map_sub, map_mul, map_pow, hz, zero_mul, sub_eq_zero, aevalAeval_C] at mem_closure_int
-  simp only [map_mul, map_pow, hCongr3]
-  exact weighted_product_cancel_denominator hd ha hb mem_closure_int hm
+  simp only [map_sub, map_mul, map_pow, hz, zero_mul, sub_eq_zero, aevalAeval_C] at hProdEq40
+  simp only [map_mul, map_pow, hAevalEq]
+  exact weighted_product_cancel_denominator hd ha hb hProdEq40 hm
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

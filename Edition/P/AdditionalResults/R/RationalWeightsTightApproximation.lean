@@ -15,7 +15,7 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 open Finset
 
-namespace ModularAction
+namespace Summation
 
 theorem exists_rational_weights_relation {V : Type*} [AddCommGroup V] [Module ℚ V]
     [FiniteDimensional ℚ V] (c₀ : V) (c : ℕ → V) {w : ℕ → ℝ} (hw : ∀ i, 0 < w i)
@@ -32,15 +32,15 @@ theorem exists_rational_weights_relation {V : Type*} [AddCommGroup V] [Module �
     intro i
     have h1 : c i ∈ S (max i M) := Submodule.subset_span ⟨i, Set.mem_Iic.mpr (le_max_left _ _), rfl⟩
     rwa [← hM (max i M) (le_max_right _ _)] at h1
-  have hcZeroMemSpan : c₀ ∈ Submodule.span ℚ (c '' Set.Iic M) := by
+  have hc0Mem : c₀ ∈ Submodule.span ℚ (c '' Set.Iic M) := by
     by_contra hx
     obtain ⟨f, hf, hfMapBot⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hx inferInstance
-    have hZeroTerm : ∀ i, f (c i) = 0 := fun i => by
+    have hfc : ∀ i, f (c i) = 0 := fun i => by
       have h1 : f (c i) ∈ (Submodule.span ℚ (c '' Set.Iic M)).map f :=
         Submodule.mem_map_of_mem (hcM i)
       rwa [hfMapBot, Submodule.mem_bot] at h1
     have h := hsum f
-    simp only [hZeroTerm, Rat.cast_zero, mul_zero] at h
+    simp only [hfc, Rat.cast_zero, mul_zero] at h
     have h2 := h.unique hasSum_zero
     exact hf (by exact_mod_cast neg_eq_zero.mp h2)
   set b := Module.finBasis ℚ V
@@ -64,9 +64,9 @@ theorem exists_rational_weights_relation {V : Type*} [AddCommGroup V] [Module �
       exact Submodule.smul_of_tower_mem _ q hy
   set T : ℕ → Fin n → ℝ := fun m => -e c₀ - ∑ i ∈ range (m + 1), w i • e (c i) with hTDef
   have hT : ∀ m, T m ∈ LinearMap.range A := fun m =>
-    sub_mem (neg_mem (hrange _ hcZeroMemSpan))
+    sub_mem (neg_mem (hrange _ hc0Mem))
       (sum_mem fun i _ => Submodule.smul_mem _ _ (hrange _ (hcM i)))
-  have hTendstoZero3 : Filter.Tendsto T Filter.atTop (nhds 0) := by
+  have hTendsto : Filter.Tendsto T Filter.atTop (nhds 0) := by
     rw [tendsto_pi_nhds]
     intro k
     have h := ((hsum (b.coord k)).tendsto_sum_nat).comp (Filter.tendsto_add_atTop_nat 1)
@@ -80,35 +80,35 @@ theorem exists_rational_weights_relation {V : Type*} [AddCommGroup V] [Module �
   obtain ⟨R, hR⟩ :=
     A.rangeRestrict.exists_rightInverse_of_surjective (LinearMap.range_rangeRestrict A)
   obtain ⟨Q, hQ⟩ := LinearMap.exists_extend R
-  have hRelation6 : ∀ x ∈ LinearMap.range A, A (Q x) = x := by
+  have hAQ : ∀ x ∈ LinearMap.range A, A (Q x) = x := by
     intro x hx
     have h1 : Q x = R ⟨x, hx⟩ := by rw [← hQ]; rfl
     have h2 := congrArg Subtype.val (LinearMap.congr_fun hR ⟨x, hx⟩)
     simpa [h1] using h2
   have hs : Filter.Tendsto (fun m => Q (T m)) Filter.atTop (nhds 0) := by
-    have h := (Q.continuous_of_finiteDimensional.tendsto 0).comp hTendstoZero3
+    have h := (Q.continuous_of_finiteDimensional.tendsto 0).comp hTendsto
     rw [map_zero] at h
     exact h
-  have hRealization : ∀ᶠ m in Filter.atTop, max m₁ M ≤ m ∧ ∀ j : Fin (M + 1), |Q (T m) j| ≤ w j / 40000 := by
+  have hEventually : ∀ᶠ m in Filter.atTop, max m₁ M ≤ m ∧ ∀ j : Fin (M + 1), |Q (T m) j| ≤ w j / 40000 := by
     refine (Filter.eventually_ge_atTop _).and (Filter.eventually_all.mpr fun j => ?_)
     have hj := ((continuous_apply j).tendsto _).comp hs
-    have hwj : 0 < w j / 40000 := by have := hw j; positivity
-    filter_upwards [Metric.tendsto_nhds.mp hj _ hwj] with m hm
+    have hEpsPos : 0 < w j / 40000 := by have := hw j; positivity
+    filter_upwards [Metric.tendsto_nhds.mp hj _ hEpsPos] with m hm
     simp only [Function.comp_apply, Pi.zero_apply, Real.dist_eq, sub_zero] at hm
     exact hm.le
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hRealization
-  obtain ⟨m, hmN, hkm2⟩ : ∃ m, N ≤ m ∧ k ∣ m + 1 := by
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hEventually
+  obtain ⟨m, hmN, hDvd⟩ : ∃ m, N ≤ m ∧ k ∣ m + 1 := by
     have hle := Nat.le_mul_of_pos_left (N + 1) hk
     refine ⟨k * (N + 1) - 1, by omega, ?_⟩
     rw [Nat.sub_add_cancel (by omega)]
     exact Dvd.intro _ rfl
-  obtain ⟨hmM, hOff2⟩ := hN m hmN
+  obtain ⟨hmM, hQSmall⟩ := hN m hmN
   set s : ℕ → ℝ := fun i => if h : i < M + 1 then Q (T m) ⟨i, h⟩ else 0 with hsDef
-  have hsb : ∀ i, |s i| ≤ w i / 40000 := by
+  have hSmallS : ∀ i, |s i| ≤ w i / 40000 := by
     intro i
     by_cases h : i < M + 1
     · simp only [hsDef, h, ↓reduceDIte]
-      exact hOff2 ⟨i, h⟩
+      exact hQSmall ⟨i, h⟩
     · have := hw i
       simp only [hsDef, h, ↓reduceDIte, abs_zero]
       positivity
@@ -117,14 +117,14 @@ theorem exists_rational_weights_relation {V : Type*} [AddCommGroup V] [Module �
       refine (Finset.sum_subset (Finset.range_subset_range.mpr (by omega)) fun i _ hi => ?_).symm
       have : ¬ i < M + 1 := fun h => hi (Finset.mem_range.mpr h)
       simp only [hsDef, this, ↓reduceDIte, zero_smul]
-    rw [h1, ← hRelation6 _ (hT m), ← Fin.sum_univ_eq_sum_range (fun i => s i • e (c i))]
+    rw [h1, ← hAQ _ (hT m), ← Fin.sum_univ_eq_sum_range (fun i => s i • e (c i))]
     simp only [A, Fintype.linearCombination_apply]
     refine Finset.sum_congr rfl fun j _ => ?_
     simp only [hsDef, j.isLt, ↓reduceDIte, Fin.eta]
   set u : ℕ → ℝ := fun i => w i + s i with huEq
-  have hUpperBound7 : ∀ i, 39999 / 40000 * w i ≤ u i ∧ u i ≤ 40001 / 40000 * w i := by
+  have hUClose : ∀ i, 39999 / 40000 * w i ≤ u i ∧ u i ≤ 40001 / 40000 * w i := by
     intro i
-    obtain ⟨h1, h2⟩ := abs_le.mp (hsb i)
+    obtain ⟨h1, h2⟩ := abs_le.mp (hSmallS i)
     exact ⟨by simp only [huEq]; linarith, by simp only [huEq]; linarith⟩
   have hrel : e c₀ + ∑ i ∈ range (m + 1), u i • e (c i) = 0 := by
     simp only [huEq, add_smul, Finset.sum_add_distrib, hsA, hTDef]
@@ -132,7 +132,7 @@ theorem exists_rational_weights_relation {V : Type*} [AddCommGroup V] [Module �
   let C : Matrix (Fin n) (Option (Fin (m + 1))) ℚ :=
     fun k j => Option.elim j (b.repr c₀ k) (fun i => b.repr (c i) k)
   let v : Option (Fin (m + 1)) → ℝ := fun j => Option.elim j 1 (fun i => u i)
-  have hWitness : Matrix.mulVec (C.map ((↑) : ℚ → ℝ)) v = 0 := by
+  have hMulVecZero : Matrix.mulVec (C.map ((↑) : ℚ → ℝ)) v = 0 := by
     funext k
     have h := congrFun hrel k
     rw [← Fin.sum_univ_eq_sum_range (fun i => u i • e (c i))] at h
@@ -143,39 +143,39 @@ theorem exists_rational_weights_relation {V : Type*} [AddCommGroup V] [Module �
     rw [← h]
     congr 1
     exact Finset.sum_congr rfl fun i _ => mul_comm _ _
-  have hNz2 : 0 ≤ v := by
+  have hvNonneg : 0 ≤ v := by
     intro j
     cases j with
     | none => simp [v]
     | some i =>
-      have := (hUpperBound7 i).1
+      have := (hUClose i).1
       have := hw i
       simp only [v, Option.elim, Pi.zero_apply]
       linarith
-  obtain ⟨N, a, hN, hCSpec, ha⟩ :=
-    Matrix.exists_int_kernel_relative_approx C hWitness hNz2 (η := 1 / 40000) (by norm_num)
-  have hNLeReal : (0 : ℝ) < N := by exact_mod_cast hN
-  obtain ⟨hZeroBound6, hEventually6⟩ := abs_le.mp (ha none)
-  simp only [v, Option.elim, mul_one] at hZeroBound6 hEventually6
-  have haPos : (0 : ℝ) < a none := by
+  obtain ⟨N, a, hN, hNBound, ha⟩ :=
+    Matrix.exists_int_kernel_relative_approx C hMulVecZero hvNonneg (η := 1 / 40000) (by norm_num)
+  have hNPos : (0 : ℝ) < N := by exact_mod_cast hN
+  obtain ⟨hNoneLower, hNoneUpper⟩ := abs_le.mp (ha none)
+  simp only [v, Option.elim, mul_one] at hNoneLower hNoneUpper
+  have hANoneReal : (0 : ℝ) < a none := by
     have h1 : (0 : ℝ) < (a none : ℝ) / N := by linarith
-    exact (div_pos_iff_of_pos_right hNLeReal).mp h1
-  have haNonePos : (0 : ℚ) < a none := by exact_mod_cast haPos
-  refine ⟨m, le_of_max_le_left hmM, hkm2,
+    exact (div_pos_iff_of_pos_right hNPos).mp h1
+  have hANonePos : (0 : ℚ) < a none := by exact_mod_cast hANoneReal
+  refine ⟨m, le_of_max_le_left hmM, hDvd,
     fun i => if h : i < m + 1 then (a (some ⟨i, h⟩) : ℚ) / a none else 0, ?_, ?_⟩
   · intro i hi
     have h : i < m + 1 := Nat.lt_succ_of_le hi
     simp only [h, ↓reduceDIte]
     push_cast
-    obtain ⟨h1l, hExpLog3⟩ := abs_le.mp (ha (some ⟨i, h⟩))
-    simp only [v, Option.elim] at h1l hExpLog3
-    obtain ⟨hul, huu2⟩ := hUpperBound7 i
+    obtain ⟨h1l, h1Upper⟩ := abs_le.mp (ha (some ⟨i, h⟩))
+    simp only [v, Option.elim] at h1l h1Upper
+    obtain ⟨hul, huUpper⟩ := hUClose i
     have hwi := hw i
     have hxy : (a (some ⟨i, h⟩) : ℝ) / (a none) =
         ((a (some ⟨i, h⟩) : ℝ) / N) / ((a none : ℝ) / N) := by
       field_simp
     rw [hxy]
-    have hy : 0 < (a none : ℝ) / N := div_pos haPos hNLeReal
+    have hy : 0 < (a none : ℝ) / N := div_pos hANoneReal hNPos
     constructor
     · rw [le_div_iff₀ hy]
       nlinarith
@@ -184,7 +184,7 @@ theorem exists_rational_weights_relation {V : Type*} [AddCommGroup V] [Module �
   · have hy : (a none : ℚ) • c₀ + ∑ i : Fin (m + 1), (a (some i) : ℚ) • c i = 0 := by
       apply b.repr.injective
       ext k
-      have h := congrFun hCSpec k
+      have h := congrFun hNBound k
       simp only [Matrix.mulVec, dotProduct, Fintype.sum_option, C, Option.elim,
         Pi.zero_apply] at h
       simp only [map_add, map_sum, map_smul, Finsupp.add_apply, Finsupp.coe_finsetSum,
@@ -198,9 +198,9 @@ theorem exists_rational_weights_relation {V : Type*} [AddCommGroup V] [Module �
     simp only [Fin.is_lt, ↓reduceDIte, Fin.eta]
     calc c₀ + ∑ i : Fin (m + 1), ((a (some i) : ℚ) / a none) • c i
         = (a none : ℚ)⁻¹ • ((a none : ℚ) • c₀ + ∑ i : Fin (m + 1), (a (some i) : ℚ) • c i) := by
-          rw [smul_add, Finset.smul_sum, smul_smul, inv_mul_cancel₀ haNonePos.ne', one_smul]
+          rw [smul_add, Finset.smul_sum, smul_smul, inv_mul_cancel₀ hANonePos.ne', one_smul]
           congr 1
           exact Finset.sum_congr rfl fun i _ => by rw [smul_smul, div_eq_inv_mul]
       _ = 0 := by rw [hy, smul_zero]
 
-end ModularAction
+end Summation

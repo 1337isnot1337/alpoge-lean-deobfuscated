@@ -29,16 +29,16 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   loc := local_power_criterion_of_different
   second := second_witt_coordinate_formulas
   cellsFromWires := homogeneous_pairs_of_witt_formulas
-  certificateOfLists := invariant_forms_of_growth_and_divisibility
+  step11 := invariant_forms_of_growth_and_divisibility
   mono := power_expansion_of_weighted_span
   step := symbol_bounds_implication
   forms2 := relation_lead_and_form_weight_bounds
   base := height_bound_of_squarefree_form
   choice := auxiliary_place_sum_bound
-  hIndependent2 := bounded_congruences_of_approximation
+  hCongruences := bounded_congruences_of_approximation
   finite := finite_place_estimate_of_auxiliary_data
   infinite := infinite_place_estimate_of_auxiliary_data
-  sums2 := number_field_order_height_formulas
+  chart7 := number_field_order_height_formulas
   cover := height_estimate_of_local_bounds
   slope := slope_two_of_arithmetic_inputs
 

@@ -12,7 +12,7 @@ import P.CoordinateModels.W.WittLimitLatticeConstruction
 open MvPolynomial
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V.WittConstruction.TruncCongr ArithmeticCore.V.WittConstruction.Affine
+open AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V.Lifts3.TruncCongr ArithmeticCore.V.Lifts3.Affine
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex pull)
 open ArithmeticCore.UniformSelection.IsSplitGadget (coordMap6)
 open ArithmeticCore.PolynomialElimination (certificateDegreeBound)
@@ -163,10 +163,10 @@ theorem elimination_reduction : FrobeniusRepresentationFromElimination := by
       (Nat.succ_pos _) hQsEval I (by push_cast at hw ⊢; linarith)
     rw [map_mul, hEdgeExpansion, Finset.sum_mul]
     refine Submodule.sum_mem _ fun J _ => ?_
-    by_cases hCoeffBound3 : cf J = 0
-    · rw [hCoeffBound3, zero_mul, zero_mul]
+    by_cases hCfZero : cf J = 0
+    · rw [hCfZero, zero_mul, zero_mul]
       exact zero_mem _
-    obtain ⟨hJI, hcF⟩ := hcf J hCoeffBound3
+    obtain ⟨hJI, hcF⟩ := hcf J hCfZero
     have hA' : A ∈ weightAtMost p _ K 1 (κ : ℝ) :=
       mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hA a ha).trans (by exact_mod_cast hDeltaLeKappa)
     have h1 : cf J ∈ weightAtMost p _ K 1 ((c : ℕ) : ℝ) := coeff_mem_weightAtMost hn hcF (hJI.trans hw)

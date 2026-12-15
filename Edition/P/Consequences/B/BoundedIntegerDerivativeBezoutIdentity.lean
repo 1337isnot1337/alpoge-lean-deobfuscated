@@ -66,9 +66,9 @@ private lemma abs_resultant_derivative_le (f : ℤ[X]) (H : ℕ) (hH : ∀ i, |f
     have h2 : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (by rintro rfl; simp at hd)
     have : (1 : ℤ) ≤ H := (Int.one_le_abs h2).trans (hH _)
     exact_mod_cast this
-  have hDetAux4 := Matrix.det_le (abv := AbsoluteValue.abs) (abs_sylvester_derivative_entry_le f H hH)
-  simp only [AbsoluteValue.abs_apply, Fintype.card_fin, nsmul_eq_mul] at hDetAux4
-  refine hDetAux4.trans ?_
+  have hDetLe := Matrix.det_le (abv := AbsoluteValue.abs) (abs_sylvester_derivative_entry_le f H hH)
+  simp only [AbsoluteValue.abs_apply, Fintype.card_fin, nsmul_eq_mul] at hDetLe
+  refine hDetLe.trans ?_
   have key : (f.natDegree + (derivative f).natDegree).factorial *
       ((f.natDegree + 1) * H) ^ (f.natDegree + (derivative f).natDegree) ≤
       univariateBezoutBound f.natDegree H := by

@@ -57,13 +57,13 @@ theorem rec {G : ℕ → ℕ} (hG : Good G) (hS : BoundedSpanReduction G) (s d L
     intro k e hk he f hf h0 hEvalEq6
     by_cases hA : ∃ l, ¬ X.SatisfiesLogAndRegularBounds L m j (e l)
     · have hst : s ≤ G^[k] s := hG.le_growth_iterate k s
-      obtain ⟨e', heBound2, hsub, hSpan⟩ :=
+      obtain ⟨e', hEProp, hsub, hERest⟩ :=
         hS (G^[k] s) d L m j N X e (graded_family_mono16 X hst hy) he hL (hs.trans hst) hA
       have he'' : X.StructuralData (G^[k + 1] s) e' := by
         rwa [Function.iterate_succ_apply']
-      obtain ⟨b, hb, hNonneg6, hbs, hba⟩ :=
-        ih (k + 1) e' (by omega) he'' f (hSpan f hf hEvalEq6) h0 hEvalEq6
-      refine ⟨b, ?_, hNonneg6, hbs, hba⟩
+      obtain ⟨b, hb, hbLe8, hbs, hba⟩ :=
+        ih (k + 1) e' (by omega) he'' f (hERest f hf hEvalEq6) h0 hEvalEq6
+      refine ⟨b, ?_, hbLe8, hbs, hba⟩
       have hle : rationalSpan e' ≤ rationalSpan e :=
         Submodule.span_le.mpr (Set.range_subset_iff.mpr hsub)
       exact hle hb
@@ -75,12 +75,12 @@ theorem rec {G : ℕ → ℕ} (hG : Good G) (hS : BoundedSpanReduction G) (s d L
 end bounded_witness_of_span_reduction
 
 theorem bounded_witness_of_span_reduction : DeriveBoundedApproxDescent := by
-  intro G G' hIndexJ hS s d L m j N X e hy he hL hs f hf h0 hEvalEq6
-  obtain ⟨b, hb, hNonneg6, hbs, hba⟩ :=
-    bounded_witness_of_span_reduction.rec hIndexJ.1 hS s d L m j X hy hL hs N 0 e (by simpa using he.1)
+  intro G G' hGMono hS s d L m j N X e hy he hL hs f hf h0 hEvalEq6
+  obtain ⟨b, hb, hbLe8, hbs, hba⟩ :=
+    bounded_witness_of_span_reduction.rec hGMono.1 hS s d L m j X hy hL hs N 0 e (by simpa using he.1)
       (by simpa using he) f hf h0 hEvalEq6
-  refine ⟨b, hb, hNonneg6, bounded_witness_of_span_reduction.alg_of_size_mono2 ?_ hbs, hba⟩
-  have h1 : s ≤ G^[99] s := hIndexJ.1.le_growth_iterate 99 s
-  exact (hIndexJ.1.iterate_growth_le_tower h1 le_rfl).trans (hIndexJ.2 s)
+  refine ⟨b, hb, hbLe8, bounded_witness_of_span_reduction.alg_of_size_mono2 ?_ hbs, hba⟩
+  have h1 : s ≤ G^[99] s := hGMono.1.le_growth_iterate 99 s
+  exact (hGMono.1.iterate_growth_le_tower h1 le_rfl).trans (hGMono.2 s)
 
 end ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm

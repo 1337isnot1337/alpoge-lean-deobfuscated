@@ -17,10 +17,10 @@ open MvPolynomial
 
 open scoped IntermediateField.algebraAdjoinAdjoin in
 private theorem adjoin_map_injective_of_independent {E Ω Ω₁ n : Type} [Field E] [Field Ω] [Algebra E Ω] [Field Ω₁]
-    [Algebra E Ω₁] (ξ : n → Ω) (pZero : n → Ω₁) (T : Finset n)
+    [Algebra E Ω₁] (ξ : n → Ω) (target10 : n → Ω₁) (T : Finset n)
     (halg : ∀ l, IsAlgebraic (IntermediateField.adjoin E (Set.range fun t : T => ξ t)) (ξ l))
-    (hind : AlgebraicIndependent E fun t : T => pZero t) (φ : Algebra.adjoin E (Set.range ξ) →ₐ[E] Ω₁)
-    (hφ : ∀ l, φ ⟨ξ l, Algebra.subset_adjoin (Set.mem_range_self l)⟩ = pZero l) :
+    (hind : AlgebraicIndependent E fun t : T => target10 t) (φ : Algebra.adjoin E (Set.range ξ) →ₐ[E] Ω₁)
+    (hφ : ∀ l, φ ⟨ξ l, Algebra.subset_adjoin (Set.mem_range_self l)⟩ = target10 l) :
     Function.Injective φ := by
   classical
   have hBA : Algebra.adjoin E (Set.range fun t : T => ξ t) ≤ Algebra.adjoin E (Set.range ξ) :=
@@ -36,10 +36,10 @@ private theorem adjoin_map_injective_of_independent {E Ω Ω₁ n : Type} [Field
     have hfb : (Subalgebra.inclusion hBA).toRingHom b = aeval y c := by
       apply Subtype.ext
       rw [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, Subalgebra.coe_inclusion, ← hc]
-      have hWitness := comp_aeval_apply (R := E) y (Algebra.adjoin E (Set.range ξ)).val c
-      rw [Subalgebra.coe_val] at hWitness
-      rw [hWitness]
-    have h0 : aeval (fun t : T => pZero t) c = 0 := by
+      have hAevalComp := comp_aeval_apply (R := E) y (Algebra.adjoin E (Set.range ξ)).val c
+      rw [Subalgebra.coe_val] at hAevalComp
+      rw [hAevalComp]
+    have h0 : aeval (fun t : T => target10 t) c = 0 := by
       rw [← RingHom.mem_ker.mp (Ideal.mem_comap.mp hb), hfb, comp_aeval_apply]
       exact congrArg (fun z => aeval z c) (funext fun t => (hφ t).symm)
     have hc0 : c = 0 := hind.eq_zero_of_aeval_eq_zero c h0
@@ -55,13 +55,13 @@ private theorem adjoin_map_injective_of_independent {E Ω Ω₁ n : Type} [Field
       (fun x hx => by
         rw [SetLike.mem_coe, IntermediateField.mem_restrictScalars]
         exact IntermediateField.subset_adjoin (IntermediateField.adjoin E (Set.range fun t : T => ξ t)) (Set.range ξ) hx) h1
-  have hAlgAdjoin2 : IsAlgebraic (IntermediateField.adjoin E (Set.range fun t : T => ξ t)) (a : Ω) := by
+  have hAlgAdjoin : IsAlgebraic (IntermediateField.adjoin E (Set.range fun t : T => ξ t)) (a : Ω) := by
     have hadj := (IntermediateField.isAlgebraic_adjoin_iff_isAlgebraic
       (F := IntermediateField.adjoin E (Set.range fun t : T => ξ t)) (S := Set.range ξ)).mpr
       (by rintro _ ⟨l, rfl⟩; exact halg l)
     exact IntermediateField.isAlgebraic_iff.mp (hadj.isAlgebraic ⟨a, hmem⟩)
   obtain ⟨p, hp0, hpa⟩ := (IsFractionRing.isAlgebraic_iff (Algebra.adjoin E (Set.range fun t : T => ξ t))
-    (IntermediateField.adjoin E (Set.range fun t : T => ξ t)) Ω).mpr hAlgAdjoin2
+    (IntermediateField.adjoin E (Set.range fun t : T => ξ t)) Ω).mpr hAlgAdjoin
   refine Ideal.comap_ne_bot_of_root_mem (f := (Subalgebra.inclusion hBA).toRingHom) (I := RingHom.ker φ) ha0
     (RingHom.mem_ker.mpr ha) hp0 ?_ hB
   apply Subtype.ext
@@ -78,22 +78,22 @@ private theorem adjoin_map_injective_of_independent {E Ω Ω₁ n : Type} [Field
 
 open scoped IntermediateField.algebraAdjoinAdjoin in
 theorem exists_alg_hom_extending_specialisation {E Ω Ω₁ n : Type} [Field E] [Field Ω] [Algebra E Ω] [Field Ω₁] [IsAlgClosed Ω₁]
-    [Algebra E Ω₁] (ξ : n → Ω) (pZero : n → Ω₁) (T : Finset n)
+    [Algebra E Ω₁] (ξ : n → Ω) (target10 : n → Ω₁) (T : Finset n)
     (halg : ∀ l, IsAlgebraic (IntermediateField.adjoin E (Set.range fun t : T => ξ t)) (ξ l))
-    (h : SpecializesPolynomialRelations E ξ pZero) (hind : AlgebraicIndependent E fun t : T => pZero t) (K : IntermediateField E Ω)
+    (h : SpecializesPolynomialRelations E ξ target10) (hind : AlgebraicIndependent E fun t : T => target10 t) (K : IntermediateField E Ω)
     (hXiMem8 : ∀ l, ξ l ∈ K) (hK : ∀ y : K, IsAlgebraic (IntermediateField.adjoin E (Set.range ξ)) (y : Ω)) :
-    ∃ f : K →ₐ[E] Ω₁, ∀ l, f ⟨ξ l, hXiMem8 l⟩ = pZero l := by
+    ∃ f : K →ₐ[E] Ω₁, ∀ l, f ⟨ξ l, hXiMem8 l⟩ = target10 l := by
   have hA : Algebra.adjoin E (Set.range ξ) = (aeval ξ : MvPolynomial n E →ₐ[E] Ω).range :=
     Algebra.adjoin_range_eq_range_aeval E ξ
-  obtain ⟨φ₀, hφ₀⟩ := SpecialisationsClosedUnderSubAdd.exists_lift_of_relations (E := E) ξ pZero h
+  obtain ⟨φ₀, hφ₀⟩ := SpecialisationsClosedUnderSubAdd.exists_lift_of_relations (E := E) ξ target10 h
   obtain ⟨φ, hφ⟩ : ∃ φ : Algebra.adjoin E (Set.range ξ) →ₐ[E] Ω₁,
-      ∀ l, φ ⟨ξ l, Algebra.subset_adjoin (Set.mem_range_self l)⟩ = pZero l := by
+      ∀ l, φ ⟨ξ l, Algebra.subset_adjoin (Set.mem_range_self l)⟩ = target10 l := by
     refine ⟨φ₀.comp (Subalgebra.equivOfEq _ _ hA).toAlgHom, fun l => ?_⟩
     simp only [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, Subalgebra.equivOfEq_apply]
     exact hφ₀ l
-  have hinj := adjoin_map_injective_of_independent ξ pZero T halg hind φ hφ
+  have hinj := adjoin_map_injective_of_independent ξ target10 T halg hind φ hφ
   obtain ⟨g, hg⟩ : ∃ g : IntermediateField.adjoin E (Set.range ξ) →ₐ[E] Ω₁,
-      ∀ l, g ⟨ξ l, IntermediateField.subset_adjoin E _ (Set.mem_range_self l)⟩ = pZero l := by
+      ∀ l, g ⟨ξ l, IntermediateField.subset_adjoin E _ (Set.mem_range_self l)⟩ = target10 l := by
     refine ⟨IsFractionRing.liftAlgHom (K := IntermediateField.adjoin E (Set.range ξ)) hinj, fun l => ?_⟩
     have e : (⟨ξ l, IntermediateField.subset_adjoin E _ (Set.mem_range_self l)⟩ :
         IntermediateField.adjoin E (Set.range ξ)) = algebraMap (Algebra.adjoin E (Set.range ξ))
@@ -104,15 +104,15 @@ theorem exists_alg_hom_extending_specialisation {E Ω Ω₁ n : Type} [Field E] 
     exact hφ l
   obtain ⟨F, hF⟩ := IntermediateField.exists_algHom_adjoin_of_splits' (F := E) (E := Ω) (K := Ω₁)
     (S := (K : Set Ω)) g fun s hs => ⟨(hK ⟨s, hs⟩).isIntegral, IsAlgClosed.splits _⟩
-  have hKUpper : K ≤ (IntermediateField.adjoin (IntermediateField.adjoin E (Set.range ξ)) (K : Set Ω)).restrictScalars E :=
+  have hKLeAdjoin : K ≤ (IntermediateField.adjoin (IntermediateField.adjoin E (Set.range ξ)) (K : Set Ω)).restrictScalars E :=
     fun y hy => by
       rw [IntermediateField.mem_restrictScalars]
       exact IntermediateField.subset_adjoin (IntermediateField.adjoin E (Set.range ξ)) (K : Set Ω) hy
-  refine ⟨F.comp (IntermediateField.inclusion hKUpper), fun l => ?_⟩
-  have hFAux5 := DFunLike.congr_fun hF ⟨ξ l, IntermediateField.subset_adjoin E _ (Set.mem_range_self l)⟩
-  simp only [AlgHom.domRestrict, AlgHom.comp_apply, IsScalarTower.coe_toAlgHom'] at hFAux5
-  change F (IntermediateField.inclusion hKUpper ⟨ξ l, hXiMem8 l⟩) = pZero l
-  rw [← hg l, ← hFAux5]
+  refine ⟨F.comp (IntermediateField.inclusion hKLeAdjoin), fun l => ?_⟩
+  have hFEval := DFunLike.congr_fun hF ⟨ξ l, IntermediateField.subset_adjoin E _ (Set.mem_range_self l)⟩
+  simp only [AlgHom.domRestrict, AlgHom.comp_apply, IsScalarTower.coe_toAlgHom'] at hFEval
+  change F (IntermediateField.inclusion hKLeAdjoin ⟨ξ l, hXiMem8 l⟩) = target10 l
+  rw [← hg l, ← hFEval]
   refine congrArg F (Subtype.ext ?_)
   rw [IntermediateField.coe_inclusion, IntermediateField.coe_algebraMap_apply, IntermediateField.algebraMap_apply]
 

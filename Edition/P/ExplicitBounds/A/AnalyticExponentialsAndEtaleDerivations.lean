@@ -48,28 +48,28 @@ theorem exists_analytic_abelian_variety_chart (A : AbelianVariety4 F) :
       (∀ P, Affine.specMap5 (starRingEnd ℂ) ≫ underlyingSchemeHom P = underlyingSchemeHom (c P)) →
       Continuous c ∧ DifferentiableAt ℂ (fun x => star (e (c (e.symm x)))) 0 := by
   obtain ⟨S, _, _, n, _, _, _, θ, _, o, ho⟩ := exists_standard_etale_chart_at_one A
-  obtain ⟨t, e₀, a1, a2, a3, hMulLeftLe⟩ := exists_etale_chart_with_detection (n := n) o
+  obtain ⟨t, e₀, a1, a2, a3, hTail⟩ := exists_etale_chart_with_detection (n := n) o
   have prodB : e₀ o = 0 := funext fun l => by simp [a2]
   have hBase75 : e₀.symm 0 = o := by rw [← prodB, e₀.left_inv a1]
-  obtain ⟨e, e1, e2, e3⟩ : ∃ e : OpenPartialHomeomorph (specOverField F ℂ ⟶ A.X) (Fin n → ℂ),
+  obtain ⟨e, e1, e2, hEChart⟩ : ∃ e : OpenPartialHomeomorph (specOverField F ℂ ⟶ A.X) (Fin n → ℂ),
     1 ∈ e.source ∧
       (∀ w, e (specOverMap2 w ≫ θ) = e₀ w) ∧ ∀ x, e.symm x = specOverMap2 (e₀.symm x) ≫ θ :=
     ⟨e₀.lift_openEmbedding (is_open_embedding_affine_chart θ), ⟨o, a1, ho.symm⟩,
       fun _ => e₀.lift_openEmbedding_apply (is_open_embedding_affine_chart θ), fun _ => rfl⟩
-  have hAnalytic2 : ∀ {V T : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] [CommRing T] [Algebra F T]
+  have hGeneral : ∀ {V T : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] [CommRing T] [Algebra F T]
       (h : specOverField F T ⟶ A.X) (Z : V → T →ₐ[F] ℂ), (∀ s, AnalyticAt ℂ (fun x => Z x s) 0) →
       specOverMap2 (Z 0) ≫ h = 1 → AnalyticAt ℂ (fun x => e (specOverMap2 (Z x) ≫ h)) 0 := by
-    intro V T _ _ _ _ h Z hDataZ h1
+    intro V T _ _ _ _ h Z hZ h1
     obtain ⟨f, g, k, h0, -, h2⟩ :=
       local_chart_fraction_formula θ h (congrArg underlyingSchemeHom (h1.trans ho))
-    refine analyticAt_pi_iff.2 fun l => ((((hDataZ (g (t l))).div ((hDataZ f).pow (k (t l)))
+    refine analyticAt_pi_iff.2 fun l => ((((hZ (g (t l))).div ((hZ f).pow (k (t l)))
       (pow_ne_zero _ h0))).sub (analyticAt_const (v := o (t l)))).congr ?_
-    filter_upwards [(hDataZ f).continuousAt.eventually_ne h0] with x hx
+    filter_upwards [(hZ f).continuousAt.eventually_ne h0] with x hx
     obtain ⟨w, h3, h4⟩ := h2 _ hx
     rw [h3, e2, a2, h4]; rfl
   have hc : IsAnalyticGroupChart e := ⟨e1, by rw [ho, e2, prodB], by
-    simp only [e3, mul_eq_product_map_comp]
-    refine hAnalytic2 _ (fun x : (Fin n → ℂ) × (Fin n → ℂ) => productMap (e₀.symm x.1) (e₀.symm x.2))
+    simp only [hEChart, mul_eq_product_map_comp]
+    refine hGeneral _ (fun x : (Fin n → ℂ) × (Fin n → ℂ) => productMap (e₀.symm x.1) (e₀.symm x.2))
       (fun s => ?_) (by
         rw [← mul_eq_product_map_comp, Prod.fst_zero, Prod.snd_zero, hBase75, ← ho, _root_.mul_one])
     induction s using TensorProduct.induction_on with
@@ -94,7 +94,7 @@ theorem exists_analytic_abelian_variety_chart (A : AbelianVariety4 F) :
         (Set.nonempty_compl.2 (mt Set.range_eq_univ.1 h1)) (Set.range_nonempty _)
       obtain ⟨f, h4, h5⟩ :=
         Affine.exists_basic_open_neighborhood (h2.preimage (underlyingSchemeHom θ).continuous) h3
-      refine h4 (hMulLeftLe hS f ?_ ▸ Ideal.zero_mem _)
+      refine h4 (hTail hS f ?_ ▸ Ideal.zero_mem _)
       filter_upwards [(continuous_affine_point_map2 θ).continuousAt.preimage_mem_nhds
         (ho ▸ power_range_mem_nhds_one hc hN)] with w hw
       obtain ⟨Q, hQ⟩ := hw
@@ -107,8 +107,8 @@ theorem exists_analytic_abelian_variety_chart (A : AbelianVariety4 F) :
     refine ⟨Over.homMk Q ?_, (hφ _).symm.trans (Over.OverMorphism.ext hQ)⟩
     rw [← Over.w φ, ← Over.w P]
     exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ A.X.hom) hQ)
-  · simp only [e3, Category.assoc]
-    exact (hAnalytic2 _ _ a3 (by rw [hBase75, ← Category.assoc, ← ho, one_comp])).differentiableAt
+  · simp only [hEChart, Category.assoc]
+    exact (hGeneral _ _ a3 (by rw [hBase75, ← Category.assoc, ← ho, one_comp])).differentiableAt
   · have h0 : ∀ P : specOverField F ℂ ⟶ A.X,
       underlyingSchemeHom P ≫ A.X.hom = Affine.specMap5 (algebraMap F ℂ) := fun P => Over.w P
     have h1 : Affine.specMap5 ((starRingEnd ℂ).comp (algebraMap F ℂ)) = Affine.specMap5
@@ -126,7 +126,7 @@ theorem exists_analytic_abelian_variety_chart (A : AbelianVariety4 F) :
     · refine differentiableAt_id.congr_of_eventuallyEq ?_
       filter_upwards [prodB ▸ e₀.eventually_right_inverse' a1] with x hx
       funext l
-      rw [e3, h2, ← Category.assoc, ← spec_over_map_comp, e2, Pi.star_apply, a2, id, ← congrFun hx l,
+      rw [hEChart, h2, ← Category.assoc, ← spec_over_map_comp, e2, Pi.star_apply, a2, id, ← congrFun hx l,
         a2,
         star_sub]
       exact congrArg₂ (· - ·) (star_star _) (DFunLike.congr_fun h3 _)
@@ -178,19 +178,19 @@ theorem exists_etale_coordinate_chart [Algebra.IsStandardEtale
   choose! m hm using h3
   obtain ⟨φ₀, f1, f2, hInverse14⟩ := Complex.exists_analytic_chart_pair_inverse P.f (z := c o)
     (h1 o _ ▸ (P.hasMap.isUnit_derivative_f.map o).ne_zero)
-  obtain ⟨φ, f1, f2, hInverse14, hConstraint⟩ : ∃ φ : OpenPartialHomeomorph ((Fin n → ℂ) × ℂ) ((Fin n → ℂ) × ℂ),
+  obtain ⟨φ, f1, f2, hInverse14, hChart⟩ : ∃ φ : OpenPartialHomeomorph ((Fin n → ℂ) × ℂ) ((Fin n → ℂ) × ℂ),
       c o ∈ φ.source ∧ (∀ y, φ y = (y.1, Complex.evalPolynomialAtPair P.f y)) ∧ AnalyticAt ℂ φ.symm (φ (c o)) ∧
       ∀ y ∈ φ.source, Complex.evalPolynomialAtPair P.g y ≠ 0 :=
     ⟨φ₀.restrOpen _ (isOpen_ne_fun (Complex.continuous_eval_polynomial_at_pair P.g) continuous_const), ⟨f1, hg o⟩,
       f2, hInverse14,
       fun _ h => h.2⟩
   let j : (Fin n → ℂ) → (Fin n → ℂ) × ℂ := fun x => (x + (c o).1, 0)
-  have hj3 : ∀ x, AnalyticAt ℂ j x :=
+  have hAnalytic : ∀ x, AnalyticAt ℂ j x :=
     fun x => (analyticAt_id.add analyticAt_const).prod analyticAt_const
-  have powAct : Continuous j := by fun_prop
+  have hCont : Continuous j := by fun_prop
   have h4 : ∀ w, j ((c w).1 - (c o).1) = φ (c w) := fun w => by simp [j, f2, hf]
   have h5 : ∀ x, j x ∈ φ.target → c (m (φ.symm (j x))) = φ.symm (j x) := fun x hx =>
-    hm _ (congrArg Prod.snd ((f2 _).symm.trans (φ.right_inv hx))) (hConstraint _ (φ.map_target hx))
+    hm _ (congrArg Prod.snd ((f2 _).symm.trans (φ.right_inv hx))) (hChart _ (φ.map_target hx))
   let e : OpenPartialHomeomorph (S →ₐ[F] ℂ) (Fin n → ℂ) :=
     { toFun w := (c w).1 - (c o).1
       invFun x := m (φ.symm (j x))
@@ -203,22 +203,22 @@ theorem exists_etale_coordinate_chart [Algebra.IsStandardEtale
         rw [h5 x hx, sub_eq_iff_eq_add]
         exact congrArg Prod.fst ((f2 _).symm.trans (φ.right_inv hx))
       open_source := φ.open_source.preimage cc
-      open_target := φ.open_target.preimage powAct
+      open_target := φ.open_target.preimage hCont
       continuousOn_toFun := (cc.fst.sub continuous_const).continuousOn
       continuousOn_invFun :=
         Complex.is_embedding_alg_hom_coe.continuousOn_iff.2 (continuousOn_pi.2 fun a => by
-        have hCont20 := φ.continuousOn_symm.comp powAct.continuousOn (Set.mapsTo_preimage _ _)
+        have hCont20 := φ.continuousOn_symm.comp hCont.continuousOn (Set.mapsTo_preimage _ _)
         exact (((Complex.continuous_eval_polynomial_at_pair (p a)).comp_continuousOn hCont20).div
           (((Complex.continuous_eval_polynomial_at_pair P.g).comp_continuousOn hCont20).pow (k a))
-          fun x hx => pow_ne_zero _ (hConstraint _ (φ.map_target hx))).congr fun x hx =>
+          fun x hx => pow_ne_zero _ (hChart _ (φ.map_target hx))).congr fun x hx =>
             (h2 _ a).trans (by rw [h5 x hx]; rfl)) }
   have e0 : e o = 0 := sub_self _
   have e1 : ∀ᶠ x in 𝓝 0, x ∈ e.target := e.open_target.mem_nhds (e0 ▸ e.map_source f1)
   refine ⟨e, f1, fun _ _ => rfl, fun a => ?_⟩
-  · have hCont20 := hInverse14.comp_of_eq (hj3 0) (by rw [← h4, sub_self])
+  · have hCont20 := hInverse14.comp_of_eq (hAnalytic 0) (by rw [← h4, sub_self])
     exact (((Complex.analytic_at_chart_pair_eval (p a) _).comp hCont20).div
       (((Complex.analytic_at_chart_pair_eval P.g _).comp hCont20).pow (k a))
-      (pow_ne_zero _ (hConstraint _ (φ.map_target e1.self_of_nhds)))).congr (e1.mono fun x hx =>
+      (pow_ne_zero _ (hChart _ (φ.map_target e1.self_of_nhds)))).congr (e1.mono fun x hx =>
         ((h2 _ a).trans (by rw [show c (e.symm x) = _ from h5 x hx]; rfl)).symm)
 
 end
@@ -253,7 +253,7 @@ theorem exists_exponential_with_lattice {G : Type} [CommGroup G] [TopologicalSpa
   have t0 : Tendsto e.symm (𝓝 0) (𝓝 1) := he.zero ▸ e.tendsto_symm he.mem
   have t1 : Tendsto e (𝓝 1) (𝓝 0) := he.zero ▸ (e.continuousAt he.mem).tendsto
   have l1 : ∀ᶠ a in 𝓝 1, e.symm (e a) = a := e.eventually_left_inverse he.mem
-  have routing_lower_bound : ∀ᶠ x in 𝓝 0, e (e.symm x) = x := he.zero ▸ e.eventually_right_inverse' he.mem
+  have hRightInv : ∀ᶠ x in 𝓝 0, e (e.symm x) = x := he.zero ▸ e.eventually_right_inverse' he.mem
   have p1 : Tendsto (Prod.fst : (Fin g → ℂ) × (Fin g → ℂ) → _) (𝓝 0) (𝓝 0) :=
     continuous_fst.tendsto 0
   have p2 : Tendsto (Prod.snd : (Fin g → ℂ) × (Fin g → ℂ) → _) (𝓝 0) (𝓝 0) :=
@@ -261,38 +261,38 @@ theorem exists_exponential_with_lattice {G : Type} [CommGroup G] [TopologicalSpa
   have tm : ∀ {f f' : (Fin g → ℂ) × (Fin g → ℂ) → Fin g → ℂ}, Tendsto f (𝓝 0) (𝓝 0) →
       Tendsto f' (𝓝 0) (𝓝 0) → Tendsto (fun z => e.symm (f z) * e.symm (f' z)) (𝓝 0) (𝓝 1) :=
     fun h h' => by simpa using (t0.comp h).mul (t0.comp h')
-  obtain ⟨l, a0, a1, a2⟩ := LocalLinearization.exists_local_logarithm2 he.law (routing_lower_bound.mono fun x h => by
+  obtain ⟨l, a0, a1, a2⟩ := LocalLinearization.exists_local_logarithm2 he.law (hRightInv.mono fun x h => by
     simp [u0, h])
-    (routing_lower_bound.mono fun x h => by simp [u0, h]) (by
+    (hRightInv.mono fun x h => by simp [u0, h]) (by
       filter_upwards [(tm p1 p2).eventually l1, (tm p1 p1).eventually l1,
         (tm p2 p2).eventually l1] with z h1 h2 h3
       simp only [h1, h2, h3]
       rw [mul_mul_mul_comm])
   replace a1 : HasStrictFDerivAt l (ContinuousLinearEquiv.refl ℝ (Fin g → ℂ) :
     (Fin g → ℂ) →L[ℝ] Fin g → ℂ) 0 := a1
-  obtain ⟨k, k1_2, k2, hLower8⟩ : ∃ k : (Fin g → ℂ) → Fin g → ℂ, (∀ᶠ x in 𝓝 0, k (l x) = x) ∧
+  obtain ⟨k, hLeftInv, hTwoAdd, hLower⟩ : ∃ k : (Fin g → ℂ) → Fin g → ℂ, (∀ᶠ x in 𝓝 0, k (l x) = x) ∧
       (∀ᶠ x in 𝓝 0, l (k x) = x) ∧ HasFDerivAt k (ContinuousLinearMap.id ℝ _) 0 :=
     ⟨_, a1.eventually_left_inverse, by simpa only [a0] using a1.eventually_right_inverse,
       by simpa only [a0] using! a1.to_localInverse.hasFDerivAt⟩
-  have hK6 : k 0 = 0 := by simpa only [a0] using k1_2.self_of_nhds
-  have t2 : Tendsto k (𝓝 0) (𝓝 0) := by simpa only [hK6] using hLower8.continuousAt.tendsto
-  have hEstimate13 : Tendsto l (𝓝 0) (𝓝 0) := by simpa only [a0] using a1.continuousAt.tendsto
+  have hk0 : k 0 = 0 := by simpa only [a0] using hLeftInv.self_of_nhds
+  have t2 : Tendsto k (𝓝 0) (𝓝 0) := by simpa only [hk0] using hLower.continuousAt.tendsto
+  have hlTendsto : Tendsto l (𝓝 0) (𝓝 0) := by simpa only [a0] using a1.continuousAt.tendsto
   have pair : ∀ {f f' : (Fin g → ℂ) × (Fin g → ℂ) → Fin g → ℂ}, Tendsto f (𝓝 0) (𝓝 0) →
       Tendsto f' (𝓝 0) (𝓝 0) → Tendsto (fun z => (f z, f' z)) (𝓝 0) (𝓝 0) :=
     fun h h' => h.prodMk_nhds h'
   obtain ⟨F, hF⟩ :=
     LocalLinearization.exists_add_hom_of_locally_additive2 (E := fun v => Additive.ofMul (e.symm (k v))) (by
     have h1 := tm (t2.comp p1) (t2.comp p2)
-    filter_upwards [(pair (t2.comp p1) (t2.comp p2)).eventually a2, p1.eventually k2,
-      p2.eventually k2, h1.eventually l1, (t1.comp h1).eventually k1_2] with z h2 h3 h4 h5 hCont20
+    filter_upwards [(pair (t2.comp p1) (t2.comp p2)).eventually a2, p1.eventually hTwoAdd,
+      p2.eventually hTwoAdd, h1.eventually l1, (t1.comp h1).eventually hLeftInv] with z h2 h3 h4 h5 hCont20
     simp only [Function.comp] at h2 h5 hCont20
     rw [h3, h4] at h2
     rw [← h2, hCont20, h5]
     rfl)
-  have zilber_pink_of_orthogonal_to_both : Tendsto (fun v => (F v).toMul) (𝓝 0) (𝓝 1) :=
+  have hFTendsto : Tendsto (fun v => (F v).toMul) (𝓝 0) (𝓝 1) :=
     (t0.comp t2).congr' (hF.mono fun v h => by simp [h])
   have hBase75 : ∀ᶠ a in 𝓝 1, F (l (e a)) = Additive.ofMul a := by
-    filter_upwards [(hEstimate13.comp t1).eventually hF, t1.eventually k1_2, l1] with a h1 h2 h3
+    filter_upwards [(hlTendsto.comp t1).eventually hF, t1.eventually hLeftInv, l1] with a h1 h2 h3
     simpa only [Function.comp, h2, h3] using h1
   have hs : Function.Surjective F := fun a => by
     let H : Subgroup G := F.range.toSubgroup'
@@ -301,10 +301,10 @@ theorem exists_exponential_with_lattice {G : Type} [CommGroup G] [TopologicalSpa
     obtain ⟨b, hb⟩ := hd H.index H.index_ne_zero_of_finite a.toMul
     have h2 : a.toMul ∈ H := hb ▸ H.pow_index_mem b
     exact h2
-  refine ⟨F, hs, ?_, ?_, ⟨k, hF.mono fun v h => congrArg Additive.toMul h, hK6,
-    hasFDerivAt_of_restrictScalars ℝ hLower8 rfl⟩, fun E _ _ w L all_statements_of_orthogonal_to_both h2 => ?_⟩
+  refine ⟨F, hs, ?_, ?_, ⟨k, hF.mono fun v h => congrArg Additive.toMul h, hk0,
+    hasFDerivAt_of_restrictScalars ℝ hLower rfl⟩, fun E _ _ w L h1_2 h2 => ?_⟩
   · have h1 : ∀ᶠ v in 𝓝 0, F v = 0 → v = 0 := by
-      filter_upwards [hF, t2.eventually routing_lower_bound, k2] with v h1 h2 h3 h4
+      filter_upwards [hF, t2.eventually hRightInv, hTwoAdd] with v h1 h2 h3 h4
       have h5 : e.symm (k v) = 1 := h1.symm.trans h4
       rw [← h3, ← h2, h5, he.zero, a0]
     obtain ⟨U, h2, h3, h4⟩ := _root_.eventually_nhds_iff.1 h1
@@ -313,7 +313,7 @@ theorem exists_exponential_with_lattice {G : Type} [CommGroup G] [TopologicalSpa
     · rintro rfl
       exact h4
   · have h1 : ∀ᶠ a in 𝓝 (1 : G), ∃ v, ‖v‖ ≤ 1 ∧ F v = Additive.ofMul a := by
-      filter_upwards [hBase75, (hEstimate13.comp t1).eventually (closedBall_mem_nhds 0 one_pos)] with a h h'
+      filter_upwards [hBase75, (hlTendsto.comp t1).eventually (closedBall_mem_nhds 0 one_pos)] with a h h'
       exact ⟨_, mem_closedBall_zero_iff.1 h', h⟩
     obtain ⟨T, hT⟩ := CompactSpace.elim_nhds_subcover
       (fun a : G => {b | ∃ v, ‖v‖ ≤ 1 ∧ F v = Additive.ofMul (a⁻¹ * b)}) fun a =>
@@ -327,12 +327,12 @@ theorem exists_exponential_with_lattice {G : Type} [CommGroup G] [TopologicalSpa
     · rw [sub_sub_cancel]
       exact (norm_add_le _ _).trans (add_le_add h3
         (Finset.single_le_sum (f := fun a => ‖s (Additive.ofMul a)‖) (fun _ _ => norm_nonneg _) h2))
-  · have hFirstProduct : Tendsto (Prod.fst : E × E → _) (𝓝 0) (𝓝 0) := continuous_fst.tendsto 0
-    have hSecondProduct : Tendsto (Prod.snd : E × E → _) (𝓝 0) (𝓝 0) := continuous_snd.tendsto 0
+  · have hFst : Tendsto (Prod.fst : E × E → _) (𝓝 0) (𝓝 0) := continuous_fst.tendsto 0
+    have hSnd : Tendsto (Prod.snd : E × E → _) (𝓝 0) (𝓝 0) := continuous_snd.tendsto 0
     obtain ⟨F', hF'⟩ :=
       LocalLinearization.exists_add_hom_of_locally_additive2 (E := fun v => l (e (w v).toMul)) (by
-      filter_upwards [((t1.comp (all_statements_of_orthogonal_to_both.comp hFirstProduct)).prodMk_nhds (t1.comp (all_statements_of_orthogonal_to_both.comp hSecondProduct))).eventually a2,
-        (all_statements_of_orthogonal_to_both.comp hFirstProduct).eventually l1, (all_statements_of_orthogonal_to_both.comp hSecondProduct).eventually l1] with z h3 h4 h5
+      filter_upwards [((t1.comp (h1_2.comp hFst)).prodMk_nhds (t1.comp (h1_2.comp hSnd))).eventually a2,
+        (h1_2.comp hFst).eventually l1, (h1_2.comp hSnd).eventually l1] with z h3 h4 h5
       simp only [Function.comp] at h3 h4 h5
       rw [← h3, h4, h5, map_add, toMul_add])
     have h3 : HasFDerivAt F' L 0 := by
@@ -341,7 +341,7 @@ theorem exists_exponential_with_lattice {G : Type} [CommGroup G] [TopologicalSpa
       exact (h4.congr_of_eventuallyEq hF').congr_fderiv (by ext; simp)
     refine LocalLinearization.add_hom_eq_of_eventually_eq (F := w) (F' :=
       F.comp L.toLinearMap.toAddMonoidHom) ?_
-    filter_upwards [hF', all_statements_of_orthogonal_to_both.eventually hBase75] with v h4 h5
+    filter_upwards [hF', h1_2.eventually hBase75] with v h4 h5
     rw [add_hom_eq_deriv_at_zero2 h3] at h4
     exact h5.symm.trans (congrArg F h4.symm)
 

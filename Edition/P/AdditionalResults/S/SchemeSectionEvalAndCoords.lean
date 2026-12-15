@@ -138,12 +138,12 @@ theorem ProjectiveCoordCover.FieldInequalityAt.exists_factor_of_surjective {F Ω
     exact congrArg (· ≫ _) (Spec.map_comp (CommRingCat.ofHom φ) (CommRingCat.ofHom ψ)).symm
   refine ⟨Over.homMk (specMap2 φ ≫ (c.isAffineOpen_chart j).fromSpec) ?_, ⟨j, hCoordEq26, ?_, fun i => ψ.injective ?_⟩, e2⟩
   · obtain ⟨g, hg⟩ := Spec.map_surjective ((specMap2 φ ≫ (c.isAffineOpen_chart j).fromSpec) ≫ X.hom)
-    have e3 : Spec.map (g ≫ CommRingCat.ofHom ψ) = specMap2 (ψ.comp e) := by
+    have hSpecMap : Spec.map (g ≫ CommRingCat.ofHom ψ) = specMap2 (ψ.comp e) := by
       rw [Spec.map_comp, hg, ← Category.assoc]
       exact (congrArg (· ≫ X.hom) e2).trans (Over.w P)
-    have hEstimate12 : g = CommRingCat.ofHom e := CommRingCat.hom_ext (RingHom.ext fun a =>
-      ψ.injective (congrArg (fun f => f.hom a) (Spec.map_injective e3)))
-    exact hg.symm.trans (congrArg Spec.map hEstimate12)
+    have hGEq : g = CommRingCat.ofHom e := CommRingCat.hom_ext (RingHom.ext fun a =>
+      ψ.injective (congrArg (fun f => f.hom a) (Spec.map_injective hSpecMap)))
+    exact hg.symm.trans (congrArg Spec.map hGEq)
   · exact Ne.isUnit fun m => h2.ne_zero (by simp [m])
   · refine (h3 i).trans ?_
     rw [map_mul, ev_eq_eval_hom h1, ← hf]

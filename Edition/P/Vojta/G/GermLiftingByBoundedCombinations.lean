@@ -185,60 +185,60 @@ private theorem weighted_simplex_sum_mul_add_int (hGerm10 : GermBasicProperties)
   simpa using h
 
 theorem assemble_germ_lift_step : BoundedReconstructionAssembly := by
-  intro hGerm10 hHoms hConstruction6 hKernel4 𝒢 a X L j h κ ν _ _ v Ψ hRInput ha hj hGridBoundary hΨ hH
-  obtain ⟨m, B, hIndepB4, hSpanEq17, hB8⟩ := hH
-  have hPowBound8 : card ν ≤ card ν ^ 2 ∧ card ν ^ 2 ≤ card ν ^ 4 := by
+  intro hGerm10 hHoms hConstruction hKernel 𝒢 a X L j h κ ν _ _ v Ψ hRInput ha hj hGridBoundary hΨ hH
+  obtain ⟨m, B, hIndepB, hBBound, hBAux⟩ := hH
+  have hCardPow : card ν ≤ card ν ^ 2 ∧ card ν ^ 2 ≤ card ν ^ 4 := by
     rcases Nat.eq_zero_or_pos (card ν) with h0 | h0
     · simp [h0]
     · exact ⟨Nat.le_self_pow (by norm_num) _, Nat.pow_le_pow_right h0 (by norm_num)⟩
-  have hna : card ν ≤ a := by linarith [hPowBound8.1, hPowBound8.2]
-  have haAux6 : a < 2 ^ a := Nat.lt_two_pow_self
+  have hna : card ν ≤ a := by linarith [hCardPow.1, hCardPow.2]
+  have hLtPow : a < 2 ^ a := Nat.lt_two_pow_self
   have hs : 𝒢.s ≤ a := hRInput.1
   have haLeL2 : a ≤ L := hRInput.2.1
   have hX : 2 ≤ X := hRInput.2.2.1
-  have hLogBound5 := lift_weight_sum_le_fifth_weight a
+  have hAck := lift_weight_sum_le_fifth_weight a
   have hRFour : 𝒢.Admissible4 a X L 4 :=
     locallyRealizable_mono4 𝒢 hRInput haLeL2 (Nat.add_le_add_left (endpointCutWeight_mono a (by norm_num)) L)
-  have hRAux3 : 𝒢.Admissible4 a X (L + endpointCutWeight a 3 + endpointCutWeight a 1) 2 := locallyRealizable_mono4 𝒢 hRInput (by omega) (by omega)
-  obtain ⟨hRSimplex2, m', ℓ, hlen, hKernelSpan, hli, hSpan⟩ := hKernel4 𝒢 a X L j κ ν v Ψ hRFour hna hj hGridBoundary hΨ
+  have hRTwo : 𝒢.Admissible4 a X (L + endpointCutWeight a 3 + endpointCutWeight a 1) 2 := locallyRealizable_mono4 𝒢 hRInput (by omega) (by omega)
+  obtain ⟨hRSimplex2, m', ℓ, hlen, hEll, hli, hSpan⟩ := hKernel 𝒢 a X L j κ ν v Ψ hRFour hna hj hGridBoundary hΨ
   have hmm : m' = m := by
     have e1 := finrank_span_eq_card hli
-    have e2 := finrank_span_eq_card hIndepB4
+    have e2 := finrank_span_eq_card hIndepB
     rw [hSpan] at e1
-    rw [hSpanEq17] at e2
+    rw [hBBound] at e2
     simpa using e1.symm.trans e2
   subst hmm
-  have hmn : m' ≤ card ν := by simpa using hIndepB4.fintype_card_le_finrank
+  have hmn : m' ≤ card ν := by simpa using hIndepB.fintype_card_le_finrank
   set R : Matrix (Fin m') ν 𝒢.K := Matrix.of fun i l => iteratedDeriv2 v (ℓ i) (Ψ l) with hRDef
-  have hRSimplex : ∀ i l, 𝒢.weightedSimplex X (L + endpointCutWeight a 3) (R i l) := fun i l => hRSimplex2 (ℓ i) (hlen i).le l
-  have hRA : ∀ i l, R i l ∈ 𝒢.z.A := fun i l => (hRSimplex i l).1
+  have hREntries : ∀ i l, 𝒢.weightedSimplex X (L + endpointCutWeight a 3) (R i l) := fun i l => hRSimplex2 (ℓ i) (hlen i).le l
+  have hRA : ∀ i l, R i l ∈ 𝒢.z.A := fun i l => (hREntries i l).1
   obtain ⟨T, hRT⟩ : ∃ T : Matrix (Fin m') (Fin m') ℚ, R.map 𝒢.z.val = T * B := by
     have hc : ∀ i, ∃ c : Fin m' → ℚ, ∑ k, c k • B.row k = (R.map 𝒢.z.val) i := fun i => by
-      rw [← Submodule.mem_span_range_iff_exists_fun, hSpanEq17, ← hSpan]
+      rw [← Submodule.mem_span_range_iff_exists_fun, hBBound, ← hSpan]
       exact Submodule.subset_span ⟨i, rfl⟩
     choose c hc using hc
     refine ⟨Matrix.of c, ?_⟩
     ext i l
     rw [← hc i]
     simp [Matrix.mul_apply, Finset.sum_apply, Matrix.row]
-  have hDetT : T.det ≠ 0 := by
+  have hDetNe : T.det ≠ 0 := by
     intro h0
-    obtain ⟨c, hc0, hCLogT⟩ := Matrix.exists_vecMul_eq_zero_iff.2 h0
+    obtain ⟨c, hc0, hcVec⟩ := Matrix.exists_vecMul_eq_zero_iff.2 h0
     refine hc0 (funext (Fintype.linearIndependent_iff.1 hli c ?_))
     have h1 : c ᵥ* R.map 𝒢.z.val = 0 := by
-      rw [hRT, ← Matrix.vecMul_vecMul, hCLogT, Matrix.zero_vecMul]
+      rw [hRT, ← Matrix.vecMul_vecMul, hcVec, Matrix.zero_vecMul]
     rw [← h1]
     ext l
     simp [Matrix.vecMul, dotProduct, Finset.sum_apply, hRDef]
-  obtain ⟨𝒬, hQSpec19, relation3, hw⟩ := hConstruction6 ν m' B hIndepB4
-  have hCongr2 : card ν ≤ 2 ^ a := by omega
+  obtain ⟨𝒬, hQSpec19, hQCard, hw⟩ := hConstruction ν m' B hIndepB
+  have hCardLe : card ν ≤ 2 ^ a := by omega
   have key : ∀ Q ∈ 𝒬, IsUnit (R * Q.map ((↑) : ℤ → 𝒢.K)).det ∧ ∀ i l,
       ((R * Q.map ((↑) : ℤ → 𝒢.K))⁻¹ * R) i l ∈ 𝒢.z.A ∧
       𝒢.z.val (((R * Q.map ((↑) : ℤ → 𝒢.K))⁻¹ * R) i l) = ((B * Q.map ((↑) : ℤ → ℚ))⁻¹ * B) i l ∧
       ∀ c : ℤ, c.natAbs ≤ 1 →
         𝒢.weightedSimplex X (L + endpointCutWeight a 5) (((R * Q.map ((↑) : ℤ → 𝒢.K))⁻¹ * R) i l + c) := by
     intro Q hQ
-    obtain ⟨hQb, hQBound21, -⟩ := relation3 Q hQ
+    obtain ⟨hQb, hQBound21, -⟩ := hQCard Q hQ
     have hsum : ∀ k, ∑ l, (Q l k).natAbs ≤ 2 ^ (L + endpointCutWeight a 3) := fun k => by
       calc ∑ l, (Q l k).natAbs ≤ ∑ _l : ν, 2 ^ (3 * card ν ^ 2) :=
             Finset.sum_le_sum fun l _ => by
@@ -248,16 +248,16 @@ theorem assemble_germ_lift_step : BoundedReconstructionAssembly := by
         _ = card ν * 2 ^ (3 * card ν ^ 2) := by simp
         _ ≤ 2 ^ card ν * 2 ^ (3 * card ν ^ 2) := Nat.mul_le_mul_right _ Nat.lt_two_pow_self.le
         _ = 2 ^ (card ν + 3 * card ν ^ 2) := (pow_add _ _ _).symm
-        _ ≤ 2 ^ (L + endpointCutWeight a 3) := Nat.pow_le_pow_right two_pos (by linarith [hPowBound8.1, hPowBound8.2])
-    have hEntries : ∀ i k, 𝒢.weightedSimplex X (L + endpointCutWeight a 3 + endpointCutWeight a 1) ((R * Q.map ((↑) : ℤ → 𝒢.K)) i k) :=
+        _ ≤ 2 ^ (L + endpointCutWeight a 3) := Nat.pow_le_pow_right two_pos (by linarith [hCardPow.1, hCardPow.2])
+    have hProdSimplex : ∀ i k, 𝒢.weightedSimplex X (L + endpointCutWeight a 3 + endpointCutWeight a 1) ((R * Q.map ((↑) : ℤ → 𝒢.K)) i k) :=
       fun i k => by
-        have h1 := weighted_simplex_int_linear_comb hGerm10 𝒢 (R i) (fun l => Q l k) hs (by omega) hX hCongr2
-          (fun l => hRSimplex i l) (hsum k)
+        have h1 := weighted_simplex_int_linear_comb hGerm10 𝒢 (R i) (fun l => Q l k) hs (by omega) hX hCardLe
+          (fun l => hREntries i l) (hsum k)
         simpa [Matrix.mul_apply] using h1
-    obtain ⟨-, hWeighted7, hMatrixSpec3⟩ :=
-      (hHoms ℚ 𝒢 a X _ hRAux3).2.1 (Fin m') _ (by simpa using hmn.trans hna) hEntries
-    have hAddBound2 : ∀ i k, (R * Q.map ((↑) : ℤ → 𝒢.K)) i k ∈ 𝒢.z.A := fun i k => (hEntries i k).1
-    have hDetMap : (R * Q.map ((↑) : ℤ → 𝒢.K)).map 𝒢.z.val =
+    obtain ⟨-, hSmall, hMatrixSpec3⟩ :=
+      (hHoms ℚ 𝒢 a X _ hRTwo).2.1 (Fin m') _ (by simpa using hmn.trans hna) hProdSimplex
+    have hProdMem : ∀ i k, (R * Q.map ((↑) : ℤ → 𝒢.K)) i k ∈ 𝒢.z.A := fun i k => (hProdSimplex i k).1
+    have hMapProd : (R * Q.map ((↑) : ℤ → 𝒢.K)).map 𝒢.z.val =
         R.map 𝒢.z.val * Q.map ((↑) : ℤ → ℚ) := by
       rw [map_val_mul 𝒢.z R (Q.map ((↑) : ℤ → 𝒢.K)) hRA (fun l k => intCast_mem _ _)]
       congr 1
@@ -265,18 +265,18 @@ theorem assemble_germ_lift_step : BoundedReconstructionAssembly := by
       simp [val_int_cast2]
     have hDetUnit17 : IsUnit (R * Q.map ((↑) : ℤ → 𝒢.K)).det := by
       refine isUnit_iff_ne_zero.2 fun h0 => ?_
-      have h1 := val_det5 𝒢.z _ hAddBound2
-      rw [h0, val_zero2, hDetMap, hRT, Matrix.mul_assoc, Matrix.det_mul] at h1
-      exact mul_ne_zero hDetT hQBound21 h1.symm
-    have hMapIdentity2 : ((R * Q.map ((↑) : ℤ → 𝒢.K))⁻¹ * R).map 𝒢.z.val =
+      have h1 := val_det5 𝒢.z _ hProdMem
+      rw [h0, val_zero2, hMapProd, hRT, Matrix.mul_assoc, Matrix.det_mul] at h1
+      exact mul_ne_zero hDetNe hQBound21 h1.symm
+    have hMapInv : ((R * Q.map ((↑) : ℤ → 𝒢.K))⁻¹ * R).map 𝒢.z.val =
         (B * Q.map ((↑) : ℤ → ℚ))⁻¹ * B := by
-      rw [map_val_mul _ _ _ (fun i k => (hWeighted7 i k).1) hRA, hMatrixSpec3, hDetMap, hRT,
+      rw [map_val_mul _ _ _ (fun i k => (hSmall i k).1) hRA, hMatrixSpec3, hMapProd, hRT,
         Matrix.mul_assoc T B, Matrix.mul_inv_rev, Matrix.mul_assoc,
-        Matrix.nonsing_inv_mul_cancel_left _ _ (isUnit_iff_ne_zero.2 hDetT)]
-    refine ⟨hDetUnit17, fun i l => ⟨?_, congrFun (congrFun hMapIdentity2 i) l, fun c hc => ?_⟩⟩
+        Matrix.nonsing_inv_mul_cancel_left _ _ (isUnit_iff_ne_zero.2 hDetNe)]
+    refine ⟨hDetUnit17, fun i l => ⟨?_, congrFun (congrFun hMapInv i) l, fun c hc => ?_⟩⟩
     · rw [Matrix.mul_apply]
-      exact Subring.sum_mem _ fun k _ => Subring.mul_mem _ (hWeighted7 i k).1 (hRA k l)
-    · have hExpFactor : card (Fin m') + c.natAbs ≤ 2 ^ (L + endpointCutWeight a 3 + endpointCutWeight a 1 + endpointCutWeight a 2) := by
+      exact Subring.sum_mem _ fun k _ => Subring.mul_mem _ (hSmall i k).1 (hRA k l)
+    · have hCardBound : card (Fin m') + c.natAbs ≤ 2 ^ (L + endpointCutWeight a 3 + endpointCutWeight a 1 + endpointCutWeight a 2) := by
         have h1 : card ν + 1 ≤ 2 ^ card ν := Nat.lt_two_pow_self
         have h2 : 2 ^ card ν ≤ 2 ^ (L + endpointCutWeight a 3 + endpointCutWeight a 1 + endpointCutWeight a 2) :=
           Nat.pow_le_pow_right two_pos (by omega)
@@ -284,15 +284,15 @@ theorem assemble_germ_lift_step : BoundedReconstructionAssembly := by
         omega
       have h1 := weighted_simplex_sum_mul_add_int hGerm10 𝒢 (fun k => (R * Q.map ((↑) : ℤ → 𝒢.K))⁻¹ i k)
         (fun k => R k l) c hs (by omega) hX
-        (by simp only [Fintype.card_fin]; linarith [hPowBound8.1, hPowBound8.2]) (fun k => hWeighted7 i k)
-        (fun k => weightedSimplex_mono hGerm10 𝒢 (by omega) (by omega) (hRSimplex k l)) hExpFactor
+        (by simp only [Fintype.card_fin]; linarith [hCardPow.1, hCardPow.2]) (fun k => hSmall i k)
+        (fun k => weightedSimplex_mono hGerm10 𝒢 (by omega) (by omega) (hREntries k l)) hCardBound
       rw [Matrix.mul_apply]
       exact weightedSimplex_mono hGerm10 𝒢 (by omega) (by omega) h1
   let e : 𝒬 × Fin m' × ν → ℚ := fun t => ((B * t.1.1.map ((↑) : ℤ → ℚ))⁻¹ * B) t.2.1 t.2.2
   let c : 𝒬 × Fin m' × ν → ℤ := fun t => if e t = 0 then 1 else 0
   let g : 𝒬 × Fin m' × ν → 𝒢.K :=
     fun t => ((R * t.1.1.map ((↑) : ℤ → 𝒢.K))⁻¹ * R) t.2.1 t.2.2 + c t
-  have hValEq5 : ∀ t, 𝒢.z.val (g t) = if e t = 0 then 1 else e t := by
+  have hValG : ∀ t, 𝒢.z.val (g t) = if e t = 0 then 1 else e t := by
     intro t
     obtain ⟨-, hSpec76⟩ := key t.1.1 t.1.2
     rw [val_add_int_cast_of_mem _ (hSpec76 _ _).1, (hSpec76 _ _).2.1]
@@ -301,46 +301,46 @@ theorem assemble_germ_lift_step : BoundedReconstructionAssembly := by
   have hc1 : ∀ t, (c t).natAbs ≤ 1 := fun t => by
     simp only [c]
     split_ifs <;> simp
-  have hDet3 : 0 ≤ maximalMinorLogHeight B := logHeight_nonneg _
+  have hLogNonneg : 0 ≤ maximalMinorLogHeight B := logHeight_nonneg _
   refine ⟨card (𝒬 × Fin m' × ν), g ∘ (Fintype.equivFin _).symm, ⟨?_, fun k => ⟨?_, ?_⟩⟩,
     fun k => ?_, fun w => ?_⟩
   · simp only [Fintype.card_fin, Fintype.card_prod, Fintype.card_coe]
     have h1 : 𝒬.card * (m' * card ν) ≤ (2 * card ν ^ 2 + 2) * (card ν * card ν) :=
       Nat.mul_le_mul hQSpec19 (Nat.mul_le_mul_right _ hmn)
-    nlinarith [hPowBound8.1, hPowBound8.2]
+    nlinarith [hCardPow.1, hCardPow.2]
   · set t := (Fintype.equivFin (𝒬 × Fin m' × ν)).symm k
     exact ((key t.1.1 t.1.2).2 t.2.1 t.2.2).2.2 (c t) (hc1 t)
-  · rw [Function.comp_apply, hValEq5]
+  · rw [Function.comp_apply, hValG]
     split_ifs with he
     · exact one_ne_zero
     · exact he
-  · rw [Function.comp_apply, hValEq5]
+  · rw [Function.comp_apply, hValG]
     split_ifs with he
     · rw [logHeight₁_one]
       have h5 : (0 : ℝ) ≤ 5 * (card ν : ℝ) ^ 3 := by positivity
-      linarith [hDet3.trans hB8]
+      linarith [hLogNonneg.trans hBAux]
     · set t := (Fintype.equivFin (𝒬 × Fin m' × ν)).symm k
-      exact ((relation3 t.1.1 t.1.2).2.2 t.2.1 t.2.2).trans (by linarith)
-  · obtain ⟨Q, hQ, hPowNonnegQ, hQWitness3⟩ := hw w
+      exact ((hQCard t.1.1 t.1.2).2.2 t.2.1 t.2.2).trans (by linarith)
+  · obtain ⟨Q, hQ, hQUnit, hQWitness3⟩ := hw w
     obtain ⟨hDetUnit17, hSpec76⟩ := key Q hQ
     refine ⟨m', (R * Q.map ((↑) : ℤ → 𝒢.K))⁻¹ * R, Q, hmn, fun x hx => ?_, fun i => ?_,
       fun i l => ?_, hQWitness3⟩
-    · rw [← hKernelSpan, Submodule.mem_span_range_iff_exists_fun] at hx
+    · rw [← hEll, Submodule.mem_span_range_iff_exists_fun] at hx
       obtain ⟨d, rfl⟩ := hx
       have hd : (∑ i, d i • (iteratedDeriv2 v (ℓ i) ∘ Ψ)) = d ᵥ* R := by
         ext l
         simp [Matrix.vecMul, dotProduct, Finset.sum_apply, hRDef]
       rw [hd, Matrix.vecMul_vecMul, Matrix.vecMul_vecMul, ← Matrix.mul_assoc R,
         Matrix.mul_nonsing_inv_cancel_left _ _ hDetUnit17]
-    · rw [← hSpanEq17, Submodule.mem_span_range_iff_exists_fun]
+    · rw [← hBBound, Submodule.mem_span_range_iff_exists_fun]
       refine ⟨fun k => (B * Q.map ((↑) : ℤ → ℚ))⁻¹ i k, ?_⟩
       ext l
       rw [Function.comp_apply, (hSpec76 i l).2.1]
       simp [Matrix.mul_apply, Finset.sum_apply, Matrix.row]
     · refine ⟨Fintype.equivFin _ (⟨Q, hQ⟩, i, l), c (⟨Q, hQ⟩, i, l), by simp [g], ?_⟩
-      rw [Function.comp_apply, Equiv.symm_apply_apply, hValEq5]
+      rw [Function.comp_apply, Equiv.symm_apply_apply, hValG]
       split_ifs with he
       · cases w <;> simp [placeNorm]
-      · exact hPowNonnegQ i l
+      · exact hQUnit i l
 
 end ArithmeticCore.V.AtlasAssembly

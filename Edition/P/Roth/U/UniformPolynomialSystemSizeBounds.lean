@@ -52,7 +52,7 @@ theorem total_degree_presentation_polynomial_le (B : Fin q → Matrix (Fin N) (F
     (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (e G r : ℕ) (x : HomRelationIndex N q d) :
     (homogeneousRelations R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ e G r x).totalDegree ≤ q * N * G + e + r + q * N + N + 2 := by
   have hX : ∀ l : HomVariableIndex N q d, (X l : MvPolynomial (HomVariableIndex N q d) R).totalDegree ≤ 1 := total_degree_X_le_one2
-  have hSqLe : ∀ l l' : HomVariableIndex N q d, (X l * X l' : MvPolynomial (HomVariableIndex N q d) R).totalDegree ≤ 2 := fun l l' =>
+  have hDegTwo : ∀ l l' : HomVariableIndex N q d, (X l * X l' : MvPolynomial (HomVariableIndex N q d) R).totalDegree ≤ 2 := fun l l' =>
     (totalDegree_mul _ _).trans (by have := hX l; have := hX l'; omega)
   have hC : ∀ a : R, (C a : MvPolynomial (HomVariableIndex N q d) R).totalDegree = 0 := fun a => totalDegree_C a
   have hxi : ∀ j : Fin N, (homSignedMinor (q := q) (d := d) R j).totalDegree ≤ N - 1 := total_degree_signed_maximal_minor_le
@@ -60,7 +60,7 @@ theorem total_degree_presentation_polynomial_le (B : Fin q → Matrix (Fin N) (F
   · refine (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ?_)
     refine (totalDegree_mul _ _).trans ?_
     have := hX (HomVariableIndex.f670928 ρ); have := total_degree_row_presentation_le (d := d) B (matrixIndex ρ) i b; omega
-  · exact (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ((hSqLe _ _).trans (by omega)))
+  · exact (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ((hDegTwo _ _).trans (by omega)))
   · fin_cases k
     · refine (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ?_)
       refine (totalDegree_mul _ _).trans ?_
@@ -94,17 +94,17 @@ theorem total_degree_presentation_polynomial_le (B : Fin q → Matrix (Fin N) (F
     · refine (totalDegree_sub _ _).trans (max_le ?_ (by rw [hC]; omega))
       refine totalDegree_finsetSum_le fun f _ => (totalDegree_mul _ _).trans ?_
       have := hX (HomVariableIndex.A f); have := total_degree_other_block_product_le (R := R) (N := N) (d := d) f; omega
-    · refine (totalDegree_sub _ _).trans (max_le ?_ ((hSqLe _ _).trans (by omega)))
+    · refine (totalDegree_sub _ _).trans (max_le ?_ ((hDegTwo _ _).trans (by omega)))
       refine (totalDegree_mul _ _).trans ?_
       have := hxi j₁; rw [hC]; omega
-    · refine (totalDegree_sub _ _).trans (max_le ?_ ((hSqLe _ _).trans (by omega)))
+    · refine (totalDegree_sub _ _).trans (max_le ?_ ((hDegTwo _ _).trans (by omega)))
       refine (totalDegree_mul _ _).trans ?_
       rw [hC, zero_add]
       refine (totalDegree_add _ _).trans (max_le ((hxi j₂).trans (by omega)) ?_)
       refine (totalDegree_mul _ _).trans ?_
       have := hxi j₁; rw [hC]; omega
     · refine (totalDegree_sub _ _).trans (max_le ?_ (by rw [hC]; omega))
-      exact (totalDegree_add _ _).trans (max_le ((hSqLe _ _).trans (by omega)) ((hSqLe _ _).trans (by omega)))
+      exact (totalDegree_add _ _).trans (max_le ((hDegTwo _ _).trans (by omega)) ((hDegTwo _ _).trans (by omega)))
 
 end
 
@@ -112,16 +112,12 @@ theorem presentation_accumulated_degree_monotone (N q d t u : ℕ) : Monotone (p
   refine monotone_nat_of_le_succ fun j => ?_
   rcases j with _ | j
   · simp [presentationAccumulatedDegree]
-  · show presentationAccumulatedDegree N q d t u (j + 1) ≤ presentationAccumulatedDegree N q d t u (j + 1) +
-      presentationDegreeGrowthBound N q d t +
-      (d - 1) * (4 * (presentationAccumulatedDegree N q d t u (j + 1) + presentationDegreeGrowthBound N q d t) +
-          2 + presentationExponentOffset N q d t u)
+  · show presentationAccumulatedDegree N q d t u (j + 1) ≤ presentationAccumulatedDegree N q d t u (j + 1) + presentationDegreeGrowthBound N q d t +
+      (d - 1) * (4 * (presentationAccumulatedDegree N q d t u (j + 1) + presentationDegreeGrowthBound N q d t) + 2 + presentationExponentOffset N q d t u)
     omega
 
 theorem exists_card_bound_base (N q d t u : ℕ) : ∃ S : ℕ, presentationParameterBound N q d t u = S ^ 8 ∧ 10 ≤ S ∧ N ≤ S ∧ q ≤ S ∧ d ≤ S ∧
-    presentationQuadraticDegree N q t ≤ S ∧ presentationUpperDegree N q t ≤ S ∧
-        presentationDegreeWeightFactor N q d t ≤ S ∧ presentationWeightDenominator N q d t ≤ S ∧
-        presentationDegreeGapProduct N q t ≤ S ∧
+    presentationQuadraticDegree N q t ≤ S ∧ presentationUpperDegree N q t ≤ S ∧ presentationDegreeWeightFactor N q d t ≤ S ∧ presentationWeightDenominator N q d t ≤ S ∧ presentationDegreeGapProduct N q t ≤ S ∧
     presentationNextExponent N q d t u (d + 1) ≤ S :=
   ⟨_, rfl, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
 
@@ -154,14 +150,12 @@ theorem presentation_size_bounds : PresentationCardinalityBounds := by
     omega
   · rcases j with _ | j
     · simp only [presentationStageExponent]; omega
-    · have hj' : presentationAccumulatedDegree N q d t u (j + 1) ≤ presentationAccumulatedDegree N q d t u d :=
-        presentation_accumulated_degree_monotone N q d t u (by omega)
+    · have hj' : presentationAccumulatedDegree N q d t u (j + 1) ≤ presentationAccumulatedDegree N q d t u d := presentation_accumulated_degree_monotone N q d t u (by omega)
       have : presentationStageExponent N q d t u (j + 1) ≤ presentationNextExponent N q d t u (d + 1) := by
         simp only [presentationStageExponent, presentationNextExponent, Nat.add_sub_cancel, show j + 2 - 1 = j + 1 by omega]; omega
       omega
   · intro R _ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x
-    refine (total_degree_presentation_polynomial_le B matrixIndex M M₀ shiftCoeff2 j₁ j₂ _ _ _ x).trans
-        (le_pow_eight_of_le_nine_mul_cube hS ?_)
+    refine (total_degree_presentation_polynomial_le B matrixIndex M M₀ shiftCoeff2 j₁ j₂ _ _ _ x).trans (le_pow_eight_of_le_nine_mul_cube hS ?_)
     have hqNGLeCube : q * N * presentationDegreeGapProduct N q t ≤ S ^ 3 :=
       (Nat.mul_le_mul (Nat.mul_le_mul hq hN) hG).trans (by rw [pow_three, mul_assoc])
     omega

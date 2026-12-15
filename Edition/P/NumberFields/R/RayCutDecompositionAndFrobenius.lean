@@ -95,11 +95,11 @@ theorem transvection_step_holds : IdentityDepthWitnessOfBlockTorus := by
   have hTeichZeroOne : rowShear α γ (WittVector.teichmuller p (0 : PrimeFieldClosure p)) (1 : Matrix A A (ResidueClosureWittVectors p)) = 1 := by
     ext x l
     simp [rowShear, inverseBasisMatrix, WittVector.teichmuller_zero]
-  have exists_homogeneous_lift2 : mapFilt (b.size2 ()) (TwistedBlockOrbits.orbitPoint2 X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) =
+  have hDimPointEq : mapFilt (b.size2 ()) (TwistedBlockOrbits.orbitPoint2 X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) =
       ξ Z 1 (adjacentPairWeights α γ j) := by
     rw [fibre, hTeichZeroOne]
   have hXiImageEq : norm2 (ThreePointModelBounds.saturated_of_lift_base X) = norm2 (ξ Z 1 (adjacentPairWeights α γ j)) := by
-    rw [← exists_homogeneous_lift2, mapFilt, norm_map_filtration, ← ThreePointModelBounds.model_generic_fiber_eq_star, LocalModels.ProjectiveFiltration.normFromZero_genericFiber]
+    rw [← hDimPointEq, mapFilt, norm_map_filtration, ← ThreePointModelBounds.model_generic_fiber_eq_star, LocalModels.ProjectiveFiltration.normFromZero_genericFiber]
   have hMapFiltPreservesPairing : ∀ x y : (b.Ω ()).F, pairing2 x y = pairing2 (mapFilt (b.size2 ()) x) (mapFilt (b.size2 ()) y) := fun x y =>
     (FiniteRankModel.inner_isoTransfer _ _ x y).symm
   obtain ⟨g₁, g₂, g₃⟩ := gram_single_depthWeight (j := j) fr hDataZ hαγ
@@ -109,7 +109,7 @@ theorem transvection_step_holds : IdentityDepthWitnessOfBlockTorus := by
         (X.coordGrading 0).down2 ≤ 0 := by
       have := inner_box_left_of_compatible (TwistedBlockOrbits.orbitPoint2 X 0 1 ∞) (X.coordGrading 0).up (X.coordGrading 0).down2
       rwa [(X.coordGrading 0).of_equiv2, inner_zero_right2] at this
-    rw [inner_comm (X.coordGrading 0).down2, hMapFiltPreservesPairing, TorusOrbits.coordGrading_up, mapped_basis_zero_eq_single b fr hDataZ, exists_homogeneous_lift2, g₁]
+    rw [inner_comm (X.coordGrading 0).down2, hMapFiltPreservesPairing, TorusOrbits.coordGrading_up, mapped_basis_zero_eq_single b fr hDataZ, hDimPointEq, g₁]
     rw [inner_comm, hMapFiltPreservesPairing (X.coordGrading 0).up, TorusOrbits.coordGrading_up, mapped_basis_zero_eq_single b fr hDataZ, fin_coord_infty_eq_basis_box, mapped_sum_eq_swapped b fr hDataZ,
         g₂] at of_equiv2
     rw [fin_coord_infty_eq_basis_box]
@@ -206,7 +206,7 @@ theorem depth_sum_bot_eq_next_tail_gap (top bot : B → σ) (hinj : Function.Inj
     (i : Fin n) : weightedAdjacentPairSum top bot a (bot β, i) = rowTailGap top bot a β ((i : ℕ) + 1) := by
   classical
   simp only [weightedAdjacentPairSum, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-  have hPointwise : ∀ x : B × Fin n, rowTailGap top bot a x.1 x.2 * adjacentPairWeights (top x.1) (bot x.1) x.2
+  have hProductEq : ∀ x : B × Fin n, rowTailGap top bot a x.1 x.2 * adjacentPairWeights (top x.1) (bot x.1) x.2
       (bot β, i) =
       if x.1 = β ∧ (i : ℕ) + 1 = x.2 then rowTailGap top bot a β ((i : ℕ) + 1) else 0 := by
     rintro ⟨β', j⟩
@@ -218,7 +218,7 @@ theorem depth_sum_bot_eq_next_tail_gap (top bot : B → σ) (hinj : Function.Inj
     · rw [ite_eq_right h, ite_eq_right, mul_zero]
       rintro ⟨hb, hj⟩
       exact h ⟨Sum.inr_injective (@hinj (.inr β') (.inr β) hb.symm), hj⟩
-  simp only [hPointwise]
+  simp only [hProductEq]
   by_cases hn : (i : ℕ) + 1 < n
   · rw [Finset.sum_eq_single (β, ⟨(i : ℕ) + 1, hn⟩)]
     · simp
@@ -254,7 +254,7 @@ theorem interlacing_tail_difference_decomposition {x y : Fin n → ℝ≥0} (hI 
   have r2 : ((level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1) : ℝ≥0) : ℝ) =
       level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1) :=
     NNReal.coe_sub hBound
-  have hImageEq2 : ((level2 y i - level2 x ((i : ℕ) + 1) : ℝ≥0) : ℝ) = level2 y i - level2 x ((i : ℕ) + 1) :=
+  have hCastDiff : ((level2 y i - level2 x ((i : ℕ) + 1) : ℝ≥0) : ℝ) = level2 y i - level2 x ((i : ℕ) + 1) :=
       NNReal.coe_sub h3
   have hx' : (level2 x i : ℝ) = x i + level2 x ((i : ℕ) + 1) := by rw [hx, NNReal.coe_add]
   have hy' : (level2 y i : ℝ) = y i + level2 y ((i : ℕ) + 1) := by rw [hy, NNReal.coe_add]
@@ -266,9 +266,9 @@ theorem interlacing_tail_difference_decomposition {x y : Fin n → ℝ≥0} (hI 
     rw [← NNReal.coe_le_coe, r2]; linarith
   refine ⟨l1, ?_, hDiffLe, ?_⟩
   · apply NNReal.eq
-    rw [NNReal.coe_sub l1, r1, hImageEq2]; linarith
+    rw [NNReal.coe_sub l1, r1, hCastDiff]; linarith
   · apply NNReal.eq
-    rw [NNReal.coe_sub hDiffLe, r2, hImageEq2]; linarith
+    rw [NNReal.coe_sub hDiffLe, r2, hCastDiff]; linarith
 
 theorem depth_sum_le_of_interlacing (top bot : B → σ) (hinj : Function.Injective (Sum.elim top bot))
     (a : σ × Fin n → ℝ≥0)
@@ -452,7 +452,7 @@ theorem adjacent_gram_bound_of_row_bound : TwoRowInterpolationGramLowerBound := 
   have law := hC Z w (adjacentLevelWeights j) (fun _ : Unit => false) (fun _ => true) k N
     (fun v => c v • ξ Z (twoRowShear (N v : ResidueClosureWittVectors p) w) (adjacentLevelWeights j)) s hDataZ hw inj
     (fun _ => adjacent_tails_interlace j) hN hs
-  have dual_final_assembly : ∀ t : ResidueClosureWittVectors p, norm2 (ξ Z (twoRowShear t w) (adjacentLevelWeights j)) =
+  have hNormXiEq : ∀ t : ResidueClosureWittVectors p, norm2 (ξ Z (twoRowShear t w) (adjacentLevelWeights j)) =
       norm2 (ξ Z w (adjacentLevelWeights j)) :=
     fun t => adjacent_norm_eq_of_frames hR Z j hDataZ (isFrame_shear t hw) hw
   refine le_trans (le_of_eq ?_) law
@@ -460,7 +460,7 @@ theorem adjacent_gram_bound_of_row_bound : TwoRowInterpolationGramLowerBound := 
   change _ = ∑ v, norm2 (ξ Z w (adjacentLevelWeights j)) * (norm2 (ξ Z w (adjacentLevelWeights j)) -
     dist (c v • ξ Z (twoRowShear (N v : ResidueClosureWittVectors p) w) (adjacentLevelWeights j))
         (ξ Z (twoRowShear (N v : ResidueClosureWittVectors p) w) (adjacentLevelWeights j))) - κ
-  simp only [dist_smul_self_of_le_one (hc _), dual_final_assembly, Finset.sum_mul]
+  simp only [dist_smul_self_of_le_one (hc _), hNormXiEq, Finset.sum_mul]
   congr 1
   refine Finset.sum_congr rfl fun v _ => ?_
   ring

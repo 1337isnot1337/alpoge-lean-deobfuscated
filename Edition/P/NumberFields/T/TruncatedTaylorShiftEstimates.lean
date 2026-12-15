@@ -88,7 +88,7 @@ private lemma aeval_preserves_truncated_eq {Φ : Fin r → MvPolynomial (Fin r) 
 
 end RingSections
 
-section TranscendenceBasisAlgSize
+section Setting2
 variable {F : Type} [Field F] [NumberField F] {r : ℕ}
 
 omit [NumberField F] in
@@ -175,7 +175,7 @@ private lemma exp_add_exp_le_of_le_sub_one {a b H : ℝ} (ha : a ≤ H - 1) (hb 
   have h4 := Real.exp_pos (H - 1)
   nlinarith
 
-end TranscendenceBasisAlgSize
+end Setting2
 
 theorem assemble_truncated_shift_estimates : taylorShiftFlagReduction := by
   intro hCompare hlift hnormal hinv hshift horder F _ _ r m s i₁ i₂ ℓ Λ δ hs h12 hδ hSurjAux hDeltaMem hFinal

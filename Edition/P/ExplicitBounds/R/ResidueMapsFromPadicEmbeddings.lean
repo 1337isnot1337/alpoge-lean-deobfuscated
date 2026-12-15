@@ -106,14 +106,14 @@ theorem exists_preimage_of_integral2 {q : ℕ} [Fact q.Prime] {F : Type} [Field 
     have := (mem_roots'.1 ha).2
     rwa [Polynomial.map_map, IsRoot, eval_map, RingHom.ext_int (RingHom.comp _ _)
       (algebraMap ℤ RationalAlgebraicClosure)] at this
-  have mem_roots_map_of_eval_eq_zero : ((p.map (Int.castRingHom AlgebraicIntegers2)).map e).IsRoot y := by
+  have hIsRoot : ((p.map (Int.castRingHom AlgebraicIntegers2)).map e).IsRoot y := by
     have := minpoly.aeval (ZMod q) y
     rw [← h1, aeval_def, eval₂_map] at this
     rwa [Polynomial.map_map, IsRoot, eval_map, RingHom.ext_int (RingHom.comp _ _)
       ((algebraMap (ZMod q) F).comp (Int.castRingHom _))]
   have ne := ((h2.map (Int.castRingHom AlgebraicIntegers2)).map e).ne_zero
-  rw [← mem_roots ne, sp.roots_map_of_ne_zero ne, Multiset.mem_map] at mem_roots_map_of_eval_eq_zero
-  exact mem_roots_map_of_eval_eq_zero.imp fun _ h => h.2
+  rw [← mem_roots ne, sp.roots_map_of_ne_zero ne, Multiset.mem_map] at hIsRoot
+  exact hIsRoot.imp fun _ h => h.2
 
 theorem exists_residue_map_with_surjective_integers {q : ℕ} [Fact q.Prime] (ε : RationalAlgebraicClosure →+* PadicAlgCl q) :
     ∃ (R : Subring RationalAlgebraicClosure) (F : Type)

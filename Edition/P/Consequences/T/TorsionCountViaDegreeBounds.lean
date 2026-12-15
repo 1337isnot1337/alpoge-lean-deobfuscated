@@ -18,14 +18,14 @@ theorem card_le_rank_of_agree {k K L : Type} [Field k] [Field K] [Field L] [Alge
     (F : IntermediateField k K) (S : Finset (K →ₐ[k] L)) (h : ∀ σ ∈ S, ∀ τ ∈ S, ∀ x ∈ F, σ x = τ x) :
     (S.card : Cardinal) ≤ Module.rank F K := by
   classical
-  rcases S.eq_empty_or_nonempty with rfl | ⟨σ₀, hSigmaZero⟩
+  rcases S.eq_empty_or_nonempty with rfl | ⟨σ₀, hSigma19⟩
   · simp
   letI : Algebra F L := (σ₀.toRingHom.comp (algebraMap F K)).toAlgebra
   let e : S → (K →ₐ[F] L) := fun σ =>
     { (σ.1 : K →ₐ[k] L).toRingHom with
       commutes' := fun x => by
         change σ.1 (algebraMap F K x) = σ₀ (algebraMap F K x)
-        exact h σ.1 σ.2 σ₀ hSigmaZero _ (by rw [IntermediateField.algebraMap_apply]; exact x.2) }
+        exact h σ.1 σ.2 σ₀ hSigma19 _ (by rw [IntermediateField.algebraMap_apply]; exact x.2) }
   have he : Function.Injective e := fun σ τ hστ =>
     Subtype.ext (AlgHom.ext fun x => DFunLike.congr_fun hστ x)
   by_cases hfin : Module.Finite F K
@@ -113,29 +113,28 @@ private theorem le_trdeg_of_independent_ratios {L : Type} [Field L] [Algebra κ 
 
 end Embedding
 
-private def GenericFibreCardBound {κ σ : Type} [Field κ] (d : ℕ) (P : Ideal (MvPolynomial σ κ)) (tailComplementSum : ℕ) : Prop :=
+private def GenericFibreCardBound {κ σ : Type} [Field κ] (d : ℕ) (P : Ideal (MvPolynomial σ κ)) (bound34 : ℕ) : Prop :=
   ∀ (D : ℕ) (f : Option (Fin d) → MvPolynomial σ κ), 0 < D → (∀ i, (f i).totalDegree ≤ D) →
     ∀ (L : Type) [Field L] [Algebra κ L] (η : Fin d → L), AlgebraicIndependent κ η →
     ∀ {ι : Type} (T : Finset ι) (ξ : ι → σ → L), Set.InjOn ξ T → (∀ t ∈ T, RingHom.ker (aeval (ξ t)) = P) →
       (∀ t ∈ T, aeval (ξ t) (f none) ≠ 0) →
-      (∀ t ∈ T, ∀ k, aeval (ξ t) (f (some k)) / aeval (ξ t) (f none) = η k) → T.card ≤ tailComplementSum * D ^ d
+      (∀ t ∈ T, ∀ k, aeval (ξ t) (f (some k)) / aeval (ξ t) (f none) = η k) → T.card ≤ bound34 * D ^ d
 
 private theorem exists_fibre_bound (hIndexWeightEq : rationalSubfieldDegreeBound) {κ σ : Type} [Field κ] [Finite σ] {d : ℕ}
     (P : Ideal (MvPolynomial σ κ)) [P.IsPrime] (h : Algebra.trdeg κ (MvPolynomial σ κ ⧸ P) = d) :
-    ∃ tailComplementSum, GenericFibreCardBound d P tailComplementSum := by
-  obtain ⟨tailComplementSum, hDegZero⟩ := hIndexWeightEq κ (FractionRing (MvPolynomial σ κ ⧸ P)) σ (gen P) (adjoin_range_gen_eq_top2 P) d
+    ∃ bound34, GenericFibreCardBound d P bound34 := by
+  obtain ⟨bound34, hBound111⟩ := hIndexWeightEq κ (FractionRing (MvPolynomial σ κ ⧸ P)) σ (gen P) (adjoin_range_gen_eq_top2 P) d
     (by rw [trdeg_fractionRing_eq, h])
-  refine ⟨tailComplementSum, fun D f hD hf L _ _ η hη ι T ξ hinj hKernelEq hnone hsome => ?_⟩
+  refine ⟨bound34, fun D f hD hf L _ _ η hη ι T ξ hinj hKernelEq hnone hsome => ?_⟩
   classical
   rcases T.eq_empty_or_nonempty with rfl | ⟨t₀, ht₀⟩
   · simp
   have he : ∀ t ∈ T, ∃ e : FractionRing (MvPolynomial σ κ ⧸ P) →ₐ[κ] L,
-      ∀ Q : MvPolynomial σ κ, e (aeval (gen P) Q) = aeval (ξ t) Q := fun t ht =>
-          exists_fraction_field_hom_of_ker_eq P (ξ t) (hKernelEq t ht)
+      ∀ Q : MvPolynomial σ κ, e (aeval (gen P) Q) = aeval (ξ t) Q := fun t ht => exists_fraction_field_hom_of_ker_eq P (ξ t) (hKernelEq t ht)
   haveI : Nonempty (FractionRing (MvPolynomial σ κ ⧸ P) →ₐ[κ] L) := ⟨(he t₀ ht₀).choose⟩
   choose! e he using he
-  have hrank := hDegZero D f hD hf (algebraicIndependent_gen_ratios P (e t₀) (ξ t₀) (he t₀ ht₀) f η hη (hsome t₀ ht₀))
-  have hInjective : Set.InjOn e T := fun t ht t' ht' htt' => hinj ht ht' (funext fun l => by
+  have hrank := hBound111 D f hD hf (algebraicIndependent_gen_ratios P (e t₀) (ξ t₀) (he t₀ ht₀) f η hη (hsome t₀ ht₀))
+  have hEInjOn : Set.InjOn e T := fun t ht t' ht' htt' => hinj ht ht' (funext fun l => by
     have h1 := he t ht (X l)
     have h2 := he t' ht' (X l)
     simp only [aeval_X] at h1 h2
@@ -143,7 +142,7 @@ private theorem exists_fibre_bound (hIndexWeightEq : rationalSubfieldDegreeBound
   have hcard := card_le_rank_of_agree
     (IntermediateField.adjoin κ (Set.range fun i => aeval (gen P) (f (some i)) / aeval (gen P) (f none)))
     (T.image e) ?_
-  · rw [Finset.card_image_of_injOn hInjective] at hcard
+  · rw [Finset.card_image_of_injOn hEInjOn] at hcard
     exact_mod_cast hcard.trans hrank
   · simp only [Finset.mem_image]
     rintro _ ⟨t, ht, rfl⟩ _ ⟨t', ht', rfl⟩ x hx
@@ -183,27 +182,27 @@ theorem exists_kernel_translation_card_bound (hIndexWeightEq : rationalSubfieldD
         Θ.card ≤ C * D ^ dim c A := by
   classical
   set d := dim c A
-  set AdmissiblePathPair : Set (Fin (r + 1) × Ideal (MvPolynomial (Fin (r + 1)) κ)) :=
+  set idealPairs : Set (Fin (r + 1) × Ideal (MvPolynomial (Fin (r + 1)) κ)) :=
     {p | p.2.IsPrime ∧ chartVanishingIdeal2 c A p.1 ≤ p.2 ∧
       (d : Cardinal) ≤ Algebra.trdeg κ (MvPolynomial (Fin (r + 1)) κ ⧸ p.2)}
-  have hfin : AdmissiblePathPair.Finite := by
+  have hfin : idealPairs.Finite := by
     refine (Set.finite_iUnion fun o => (finite_top_dim_primes c A o).image fun P => (o, P)).subset ?_
     rintro ⟨o, P⟩ hp
     exact Set.mem_iUnion.2 ⟨o, P, hp, rfl⟩
-  have hbound : ∀ P : Ideal (MvPolynomial (Fin (r + 1)) κ), ∃ tailComplementSum : ℕ,
-      P.IsPrime → Algebra.trdeg κ (MvPolynomial (Fin (r + 1)) κ ⧸ P) = d → GenericFibreCardBound d P tailComplementSum := by
+  have hbound : ∀ P : Ideal (MvPolynomial (Fin (r + 1)) κ), ∃ bound34 : ℕ,
+      P.IsPrime → Algebra.trdeg κ (MvPolynomial (Fin (r + 1)) κ ⧸ P) = d → GenericFibreCardBound d P bound34 := by
     intro P
     by_cases hP : P.IsPrime
     · by_cases h : Algebra.trdeg κ (MvPolynomial (Fin (r + 1)) κ ⧸ P) = d
-      · obtain ⟨tailComplementSum, hDegZero⟩ := exists_fibre_bound hIndexWeightEq P h
-        exact ⟨tailComplementSum, fun _ _ => hDegZero⟩
+      · obtain ⟨bound34, hBound111⟩ := exists_fibre_bound hIndexWeightEq P h
+        exact ⟨bound34, fun _ _ => hBound111⟩
       · exact ⟨0, fun _ h' => absurd h' h⟩
     · exact ⟨0, fun h => absurd h hP⟩
   choose CP hCP using hbound
   refine ⟨∑ p ∈ hfin.toFinset, CP p.2, fun D α hD hα hdim Θ hΘ hA => ?_⟩
   rcases Θ.eq_empty_or_nonempty with rfl | ⟨t₀, ht₀⟩
   · simp
-  obtain ⟨N, g, hgDegree, hExistsG, hgSpec9⟩ := hα
+  obtain ⟨N, g, hNPos, hgBound, hgSpec9⟩ := hα
   obtain ⟨o, i₀, hi₀⟩ := exists_independent_coords_dim (c := c) (A := α '' A) ⟨α t₀, t₀, (hΘ t₀ ht₀).1, rfl⟩
   set i : Fin d → Fin (r + 1) := i₀ ∘ Fin.castLE hdim
   have hi : coordsIndependent c (α '' A) o i := by
@@ -211,35 +210,35 @@ theorem exists_kernel_translation_card_bound (hIndexWeightEq : rationalSubfieldD
     apply rename_injective _ (Fin.castLE_injective hdim)
     rw [map_zero]
     apply hi₀
-    intro v hWitness x hx hxo
+    intro v hvMem x hx hxo
     rw [eval_rename]
-    exact hQ v hWitness x hx hxo
+    exact hQ v hvMem x hx hxo
   have huniq : ∀ {v : V} {y y' : Fin (r + 1) → κ}, c.Has v y → c.Has v y' → y o = 1 → y' o = 1 → y' = y := by
     intro v y y' hy hy' h h'
-    obtain ⟨u, -, rfl⟩ := (c.hasCoords_iff_importedCoordinates hy).1 hy'
+    obtain ⟨u, -, rfl⟩ := (c.unique10 hy).1 hy'
     simp only [Pi.smul_apply, smul_eq_mul, h, mul_one] at h'
     rw [h', one_smul]
   let B : MvPolynomial (Fin d) κ → Set V := fun Q =>
     {a | a ∈ A ∧ ∃ y, c.Has (α a) y ∧ y o = 1 ∧ eval (y ∘ i) Q ≠ 0}
-  have hBNe2 : ∀ Q, Q ≠ 0 → (B Q).Nonempty := by
+  have hBNonempty : ∀ Q, Q ≠ 0 → (B Q).Nonempty := by
     intro Q hQ
     by_contra hNonzero
     refine hQ (hi Q ?_)
     rintro _ ⟨a, ha, rfl⟩ x hx hxo
     by_contra hQx
     exact hNonzero ⟨a, ha, x, hx, hxo, hQx⟩
-  have hMulLe36 : ∀ Q Q', B (Q * Q') ⊆ B Q ∩ B Q' := by
+  have hBMul : ∀ Q Q', B (Q * Q') ⊆ B Q ∩ B Q' := by
     rintro Q Q' a ⟨ha, y, hy, hyo, hQ⟩
     rw [map_mul] at hQ
     exact ⟨⟨ha, y, hy, hyo, left_ne_zero_of_mul hQ⟩, ⟨ha, y, hy, hyo, right_ne_zero_of_mul hQ⟩⟩
   let F : Filter V := ⨅ Q : {Q : MvPolynomial (Fin d) κ // Q ≠ 0}, Filter.principal (B Q)
   have hF : F.NeBot := by
     haveI : Nonempty {Q : MvPolynomial (Fin d) κ // Q ≠ 0} := ⟨⟨1, one_ne_zero⟩⟩
-    refine Filter.iInf_neBot_of_directed' ?_ fun Q => Filter.principal_neBot_iff.2 (hBNe2 Q.1 Q.2)
+    refine Filter.iInf_neBot_of_directed' ?_ fun Q => Filter.principal_neBot_iff.2 (hBNonempty Q.1 Q.2)
     intro Q Q'
     refine ⟨⟨Q.1 * Q'.1, mul_ne_zero Q.2 Q'.2⟩, ?_, ?_⟩ <;> simp only [ge_iff_le, Filter.principal_mono]
-    · exact fun a ha => (hMulLe36 _ _ ha).1
-    · exact fun a ha => (hMulLe36 _ _ ha).2
+    · exact fun a ha => (hBMul _ _ ha).1
+    · exact fun a ha => (hBMul _ _ ha).2
   let U : Ultrafilter V := Ultrafilter.of F
   have hU : ∀ Q, Q ≠ 0 → B Q ∈ (U : Filter V) := fun Q hQ =>
     Ultrafilter.of_le F (Filter.mem_iInf_of_mem ⟨Q, hQ⟩ (Filter.mem_principal_self _))
@@ -252,13 +251,12 @@ theorem exists_kernel_translation_card_bound (hIndexWeightEq : rationalSubfieldD
   have hη : AlgebraicIndependent κ η := by
     rw [algebraicIndependent_iff]
     intro Q hQ
-    by_contra hQNonneg
+    by_contra hQNe16
     have h1 := aeval_germ_eq_germ_eval U (fun a => y a ∘ i) Q
     change aeval (fun k => ((fun a => (y a ∘ i) k : V → κ) : (U : Filter V).Germ κ)) Q = 0 at hQ
     rw [h1, ← Filter.Germ.coe_zero, Filter.Germ.coe_eq] at hQ
-    obtain ⟨a, ⟨-, y', hy', hyPrime2, hQa⟩, ⟨-, hya, haBQ⟩, hQ'⟩ := (Filter.Eventually.and (hU Q hQNonneg :
-        ∀ᶠ a in (U : Filter V), a ∈ B Q) (hy.and hQ)).exists
-    rw [huniq hya hy' haBQ hyPrime2] at hQa
+    obtain ⟨a, ⟨-, y', hy', hYMem, hQa⟩, ⟨-, hya, haBQ⟩, hQ'⟩ := (Filter.Eventually.and (hU Q hQNe16 : ∀ᶠ a in (U : Filter V), a ∈ B Q) (hy.and hQ)).exists
+    rw [huniq hya hy' haBQ hYMem] at hQa
     exact hQa hQ'
   have hch : ∀ t : V, ∃ (o' : Fin (r + 1)) (z : V → Fin (r + 1) → κ),
       ∀ᶠ a in (U : Filter V), c.Has (a + t) (z a) ∧ z a o' = 1 := by
@@ -268,72 +266,72 @@ theorem exists_kernel_translation_card_bound (hIndexWeightEq : rationalSubfieldD
       obtain ⟨x, hx⟩ := c.exists_point_of_equations (a + t)
       obtain ⟨l, hl⟩ := Function.ne_iff.1 (c.ne_zero hx)
       have hl' : x l ≠ 0 := hl
-      refine ⟨l, (x l)⁻¹ • x, (c.hasCoords_iff_importedCoordinates hx).2 ⟨(x l)⁻¹, inv_ne_zero hl', rfl⟩, ?_⟩
+      refine ⟨l, (x l)⁻¹ • x, (c.unique10 hx).2 ⟨(x l)⁻¹, inv_ne_zero hl', rfl⟩, ?_⟩
       simp [hl']
     obtain ⟨o', ho'⟩ := Ultrafilter.eventually_exists_iff.1 this
     exact ⟨o', fun a => Classical.epsilon fun z => c.Has (a + t) z ∧ z o' = 1,
       ho'.mono fun a h => Classical.epsilon_spec (p := fun z => c.Has (a + t) z ∧ z o' = 1) h⟩
-  choose hSmul3 seq2 hzt using hch
+  choose coordIdx3 point9 hzt using hch
   let ξ : V → Fin (r + 1) → (U : Filter V).Germ κ := fun t l =>
-    ((fun a => seq2 t a l : V → κ) : (U : Filter V).Germ κ)
+    ((fun a => point9 t a l : V → κ) : (U : Filter V).Germ κ)
   have hξ : ∀ t (Q : MvPolynomial (Fin (r + 1)) κ),
-      aeval (ξ t) Q = ((fun a => eval (seq2 t a) Q : V → κ) : (U : Filter V).Germ κ) :=
-    fun t Q => aeval_germ_eq_germ_eval U (seq2 t) Q
+      aeval (ξ t) Q = ((fun a => eval (point9 t a) Q : V → κ) : (U : Filter V).Germ κ) :=
+    fun t Q => aeval_germ_eq_germ_eval U (point9 t) Q
   have hA' : ∀ᶠ a in (U : Filter V), a ∈ A := hy.mono fun a h => h.1
-  have hRecover : ∀ t ∈ Θ, chartVanishingIdeal2 c A (hSmul3 t) ≤ RingHom.ker (aeval (R := κ) (ξ t)) := by
+  have hKerLe : ∀ t ∈ Θ, chartVanishingIdeal2 c A (coordIdx3 t) ≤ RingHom.ker (aeval (R := κ) (ξ t)) := by
     intro t ht Q hQ
     rw [RingHom.mem_ker, hξ, ← Filter.Germ.coe_zero, Filter.Germ.coe_eq]
     filter_upwards [hA', hzt t] with a ha hza
-    exact mem_vanishingIdeal_iff5.1 hQ (a + t) (hA a ha t ht) (seq2 t a) hza.1 hza.2
-  have hProp : ∀ t ∈ Θ, ∀ j, (∀ᶠ a in (U : Filter V), (fun l => eval (seq2 t a) (g j l)) ≠ 0) →
-      ∀ᶠ a in (U : Filter V), ∃ u : κ, u ≠ 0 ∧ (fun l => eval (seq2 t a) (g j l)) = u • y a := by
+    exact mem_vanishingIdeal_iff5.1 hQ (a + t) (hA a ha t ht) (point9 t a) hza.1 hza.2
+  have hEventualNe : ∀ t ∈ Θ, ∀ j, (∀ᶠ a in (U : Filter V), (fun l => eval (point9 t a) (g j l)) ≠ 0) →
+      ∀ᶠ a in (U : Filter V), ∃ u : κ, u ≠ 0 ∧ (fun l => eval (point9 t a) (g j l)) = u • y a := by
     intro t ht j hj
-    filter_upwards [hj, hy, hzt t] with a hajNe hya hza
-    have h := hgSpec9 hza.1 j hajNe
+    filter_upwards [hj, hy, hzt t] with a hjMem17 hya hza
+    have h := hgSpec9 hza.1 j hjMem17
     rw [map_add, (hΘ t ht).2, add_zero] at h
-    exact (c.hasCoords_iff_importedCoordinates hya.2.1).1 h
+    exact (c.unique10 hya.2.1).1 h
   have hex : ∀ t ∈ Θ, ∃ j, aeval (ξ t) (g j o) ≠ 0 := by
     intro t ht
-    have : ∀ᶠ a in (U : Filter V), ∃ j, (fun l => eval (seq2 t a) (g j l)) ≠ 0 :=
-      (hzt t).mono fun a h => hExistsG h.1
+    have : ∀ᶠ a in (U : Filter V), ∃ j, (fun l => eval (point9 t a) (g j l)) ≠ 0 :=
+      (hzt t).mono fun a h => hgBound h.1
     obtain ⟨j, hj⟩ := Ultrafilter.eventually_exists_iff.1 this
     refine ⟨j, ?_⟩
     rw [hξ, germ_ne_zero_iff_eventually_ne_zero]
-    filter_upwards [hProp t ht j hj, hy] with a ⟨u, hu, he⟩ hya
+    filter_upwards [hEventualNe t ht j hj, hy] with a ⟨u, hu, he⟩ hya
     have h1 := congr_fun he o
     simp only [Pi.smul_apply, smul_eq_mul, hya.2.2, mul_one] at h1
     rwa [h1]
-  have hDivBound : ∀ t ∈ Θ, ∀ j, aeval (ξ t) (g j o) ≠ 0 →
+  have hAevalNe : ∀ t ∈ Θ, ∀ j, aeval (ξ t) (g j o) ≠ 0 →
       ∀ k, aeval (ξ t) (g j (i k)) / aeval (ξ t) (g j o) = η k := by
     intro t ht j hj k
     rw [hξ, germ_ne_zero_iff_eventually_ne_zero] at hj
-    have hj' : ∀ᶠ a in (U : Filter V), (fun l => eval (seq2 t a) (g j l)) ≠ 0 :=
+    have hj' : ∀ᶠ a in (U : Filter V), (fun l => eval (point9 t a) (g j l)) ≠ 0 :=
       hj.mono fun a h he => h (congr_fun he o)
     rw [hξ, hξ, ← Filter.Germ.coe_div, Filter.Germ.coe_eq]
-    filter_upwards [hProp t ht j hj', hy] with a ⟨u, hu, he⟩ hya
+    filter_upwards [hEventualNe t ht j hj', hy] with a ⟨u, hu, he⟩ hya
     have h1 := congr_fun he o
     have h2 := congr_fun he (i k)
     simp only [Pi.smul_apply, smul_eq_mul, hya.2.2, mul_one] at h1 h2
     simp only [Pi.div_apply, h1, h2]
     field_simp
   have hinj : Set.InjOn ξ Θ := by
-    intro t _ t' _ hTMul
-    have hl : ∀ l, ∀ᶠ a in (U : Filter V), seq2 t a l = seq2 t' a l :=
-      fun l => Filter.Germ.coe_eq.1 (congr_fun hTMul l)
-    obtain ⟨a, imported_bound_spec, hza, hCoeffEq28⟩ := ((Filter.eventually_all.2 hl).and ((hzt t).and (hzt t'))).exists
-    have hz : seq2 t a = seq2 t' a := funext imported_bound_spec
+    intro t _ t' _ htEq
+    have hl : ∀ l, ∀ᶠ a in (U : Filter V), point9 t a l = point9 t' a l :=
+      fun l => Filter.Germ.coe_eq.1 (congr_fun htEq l)
+    obtain ⟨a, hlAll, hza, hzSecond⟩ := ((Filter.eventually_all.2 hl).and ((hzt t).and (hzt t'))).exists
+    have hz : point9 t a = point9 t' a := funext hlAll
     rw [hz] at hza
-    exact add_left_cancel (c.ext hza.1 hCoeffEq28.1)
-  let pair : V → Fin (r + 1) × Ideal (MvPolynomial (Fin (r + 1)) κ) := fun t => (hSmul3 t, RingHom.ker (aeval (R := κ) (ξ t)))
+    exact add_left_cancel (c.ext hza.1 hzSecond.1)
+  let pair : V → Fin (r + 1) × Ideal (MvPolynomial (Fin (r + 1)) κ) := fun t => (coordIdx3 t, RingHom.ker (aeval (R := κ) (ξ t)))
   let fj : Fin N → Option (Fin d) → MvPolynomial (Fin (r + 1)) κ := fun j k => k.elim (g j o) fun k => g j (i k)
-  have hmem : ∀ t ∈ Θ, pair t ∈ AdmissiblePathPair ∧
+  have hmem : ∀ t ∈ Θ, pair t ∈ idealPairs ∧
       Algebra.trdeg κ (MvPolynomial (Fin (r + 1)) κ ⧸ (pair t).2) = d := by
     intro t ht
     obtain ⟨j, hj⟩ := hex t ht
     haveI : (RingHom.ker (aeval (R := κ) (ξ t))).IsPrime := RingHom.ker_isPrime _
     have hle : (d : Cardinal) ≤ Algebra.trdeg κ (MvPolynomial (Fin (r + 1)) κ ⧸ RingHom.ker (aeval (R := κ) (ξ t))) :=
-      le_trdeg_of_independent_ratios (RingHom.ker (aeval (R := κ) (ξ t))) (ξ t) rfl (fj j) η hη (hDivBound t ht j hj)
-    exact ⟨⟨RingHom.ker_isPrime _, hRecover t ht, hle⟩, le_antisymm (trdeg_quotient_le_dim _ (hRecover t ht)) hle⟩
+      le_trdeg_of_independent_ratios (RingHom.ker (aeval (R := κ) (ξ t))) (ξ t) rfl (fj j) η hη (hAevalNe t ht j hj)
+    exact ⟨⟨RingHom.ker_isPrime _, hKerLe t ht, hle⟩, le_antisymm (trdeg_quotient_le_dim _ (hKerLe t ht)) hle⟩
   have hmaps : ∀ t ∈ Θ, pair t ∈ hfin.toFinset := fun t ht => hfin.mem_toFinset.2 (hmem t ht).1
   rw [Finset.card_eq_sum_card_fiberwise hmaps, Finset.sum_mul]
   refine Finset.sum_le_sum fun p _ => ?_
@@ -344,8 +342,8 @@ theorem exists_kernel_translation_card_bound (hIndexWeightEq : rationalSubfieldD
     fun t ht => by rw [← (Finset.mem_filter.1 ht).2]
   have hT1Mem2 := (Finset.mem_filter.1 ht₁).1
   obtain ⟨j, hj⟩ := hex t₁ hT1Mem2
-  have hPrime2 : p.2.IsPrime := by rw [← hKernelEq t₁ ht₁]; exact RingHom.ker_isPrime _
-  have hStepError : Algebra.trdeg κ (MvPolynomial (Fin (r + 1)) κ ⧸ p.2) = d := by
+  have hPrime : p.2.IsPrime := by rw [← hKernelEq t₁ ht₁]; exact RingHom.ker_isPrime _
+  have hTrdeg : Algebra.trdeg κ (MvPolynomial (Fin (r + 1)) κ ⧸ p.2) = d := by
     rw [← hKernelEq t₁ ht₁]; exact (hmem t₁ hT1Mem2).2
   have hnz : ∀ t ∈ Θ.filter (fun t => pair t = p), aeval (ξ t) (g j o) ≠ 0 := by
     intro t ht hz
@@ -353,9 +351,9 @@ theorem exists_kernel_translation_card_bound (hIndexWeightEq : rationalSubfieldD
     have h' : g j o ∈ RingHom.ker (aeval (R := κ) (ξ t)) := hz
     rw [hKernelEq t ht, ← hKernelEq t₁ ht₁] at h'
     exact h'
-  refine hCP p.2 hPrime2 hStepError D (fj j) hD (fun k => ?_) _ η hη _ ξ
+  refine hCP p.2 hPrime hTrdeg D (fj j) hD (fun k => ?_) _ η hη _ ξ
     (hinj.mono (Finset.coe_subset.2 (Finset.filter_subset _ _))) hKernelEq hnz
-    fun t ht => hDivBound t (Finset.mem_filter.1 ht).1 j (hnz t ht)
-  cases k <;> exact hgDegree _ _
+    fun t ht => hAevalNe t (Finset.mem_filter.1 ht).1 j (hnz t ht)
+  cases k <;> exact hNPos _ _
 
 end ArithmeticResults.LogCotangent2.nonzeroAnnihilatorOfDegreeBound

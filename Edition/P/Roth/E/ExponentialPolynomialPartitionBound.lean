@@ -55,17 +55,17 @@ private theorem vanishing_subsum_shift_exponents {ι : Type} (c : ι → ℤ) (p
 
 private theorem sum_eq_zero_of_vanishing_partition {ι : Type} [Fintype ι] [DecidableEq ι] (y : ι → ℤ)
     (P : Finset (Finset ι)) (hdisj : ∀ I ∈ P, ∀ J ∈ P, I ≠ J → Disjoint I J)
-    (hUniform2 : ∀ I ∈ P, ∑ i ∈ I, y i = 0) (hout : ∀ i, (∀ I ∈ P, i ∉ I) → y i = 0) :
+    (hBlockSum3 : ∀ I ∈ P, ∑ i ∈ I, y i = 0) (hout : ∀ i, (∀ I ∈ P, i ∉ I) → y i = 0) :
     ∑ i, y i = 0 := by
   have hsub := Finset.sum_subset (Finset.subset_univ (P.biUnion fun I => I)) (f := y) (by
     intro i _ hi
-    refine hout i fun I hI hiNotRange => hi (Finset.mem_biUnion.2 ⟨I, hI, hiNotRange⟩))
-  rw [← hsub, Finset.sum_biUnion (fun I hI J hIndexJ hIJ => hdisj I hI J hIndexJ hIJ)]
-  exact Finset.sum_eq_zero hUniform2
+    refine hout i fun I hI hiMem9 => hi (Finset.mem_biUnion.2 ⟨I, hI, hiMem9⟩))
+  rw [← hsub, Finset.sum_biUnion (fun I hI J hJMem hIJ => hdisj I hI J hJMem hIJ)]
+  exact Finset.sum_eq_zero hBlockSum3
 
 theorem exponential_polynomial_partition_bound (A : ℕ → ℕ) : SystemExponentBoundOfBlockReduction A := by
-  intro hSubobject hPow hEstimate49 hConjEq hSetAux s L D H q C C' b hq hCoeffAbs hC hC' hb n z hSolution
-  obtain ⟨M, f, hMBound, hMb, hfb, hiff, -⟩ := hSubobject L D H C' hC'
+  intro hSubobject hPow hEstimate hConjEq hSetAux s L D H q C C' b hq hCoeffAbs hC hC' hb n z hSolution
+  obtain ⟨M, f, hMSpec, hMb, hfb, hiff, -⟩ := hSubobject L D H C' hC'
   let c : Fin L → Option (Fin s) → ℤ := fun l i =>
     Option.elim i (-∑ r, f l r * b r) fun j => ∑ r, f l r * C r j
   let p : Option (Fin s) → ℕ := fun i => Option.elim i 1 q
@@ -78,38 +78,37 @@ theorem exponential_polynomial_partition_bound (A : ℕ → ℕ) : SystemExponen
   have hz : ∀ r, ∑ d, C' r d * z d = b r - ∑ j, C r j * (q j : ℤ) ^ n j := by
     intro r
     linarith [hSolution r]
-  have hForms := ((hiff _).1 ⟨z, hz⟩).1
+  have hSolutionMem := ((hiff _).1 ⟨z, hz⟩).1
   have hy : ∀ l, ∑ i, y l i = 0 := by
     intro l
     simp only [y, c, p]
     rw [option_sum_eq_neg_residual (f l) C b q e]
-    simp [e, hForms l]
-  choose P hPMinimal hPoly7 hExistAux2 using fun l => hEstimate49 ℤ (Option (Fin s)) (y l) (hy l)
+    simp [e, hSolutionMem l]
+  choose P hPMinimal hPoly7 hExistAux2 using fun l => hEstimate ℤ (Option (Fin s)) (y l) (hy l)
   have hcb : ∀ l i, |c l i| ≤ (eliminatedCoefficientBound L H : ℤ) := by
     rintro l (_ | j)
     · simp only [c, Option.elim_none, abs_neg]
       exact abs_sum_mul_le_cramer_bound _ _ (hfb l) hb
     · exact abs_sum_mul_le_cramer_bound _ _ (hfb l) fun r => hC r j
-  have hEval : ∀ I ∈ Finset.univ.biUnion P, ∀ i ∈ I, ∀ j ∈ I, i ≠ j → p i ≠ 1 →
+  have hBlockPairBound : ∀ I ∈ Finset.univ.biUnion P, ∀ i ∈ I, ∀ j ∈ I, i ≠ j → p i ≠ 1 →
       (p i ≠ p j → e i < exponentialSystemBound A s (eliminatedCoefficientBound L H) (H + 1)) ∧
         (p i = p j → e i < e j + exponentialSystemBound A s (eliminatedCoefficientBound L H) (H + 1)) := by
     intro I hI
-    obtain ⟨l, -, hMemEq2⟩ := Finset.mem_biUnion.1 hI
+    obtain ⟨l, -, hIMemPl⟩ := Finset.mem_biUnion.1 hI
     refine hConjEq s (eliminatedCoefficientBound L H) (H + 1) (Option (Fin s)) (by simp) (c l) p e I (hcb l) ?_ ?_
-      (hPMinimal l I hMemEq2)
+      (hPMinimal l I hIMemPl)
     · rintro (_ | j)
       · exact Or.inl rfl
       · exact Or.inr (hq j)
     · rintro (_ | j)
       · simp [p]
       · exact (hCoeffAbs j).trans (Nat.le_succ H)
-  obtain ⟨e', heBound2, hBounded3, hshift⟩ := hSetAux (Option (Fin s)) p e (Finset.univ.biUnion P)
-    (exponentialSystemBound A s (eliminatedCoefficientBound L H) (H + 1)) (minorDeterminantBound L H)
-        (minorDeterminantBound L H).factorial
-    (Nat.factorial_pos _) hEval
+  obtain ⟨e', hExponentSpec, hExponentBound, hshift⟩ := hSetAux (Option (Fin s)) p e (Finset.univ.biUnion P)
+    (exponentialSystemBound A s (eliminatedCoefficientBound L H) (H + 1)) (minorDeterminantBound L H) (minorDeterminantBound L H).factorial
+    (Nat.factorial_pos _) hBlockPairBound
   let n' : Fin s → ℕ := fun j => e' (some j)
   let w' : Fin L → ℤ := fun r => b r - ∑ j, C r j * (q j : ℤ) ^ n' j
-  have hRelation25 : ∀ l, ∑ r, f l r * w' r = 0 := by
+  have hLinearSumZero : ∀ l, ∑ r, f l r * w' r = 0 := by
     intro l
     have hsum : ∑ i, c l i * (p i : ℤ) ^ e' i = 0 := by
       refine sum_eq_zero_of_vanishing_partition _ (P l) (hPoly7 l) (fun I hI => ?_) (fun i hi => ?_)
@@ -117,8 +116,8 @@ theorem exponential_polynomial_partition_bound (A : ℕ → ℕ) : SystemExponen
         exact vanishing_subsum_shift_exponents (c l) p e e' I δ hp0 hδ (hPMinimal l I hI).2.2.1
       · have hyi : y l i = 0 := by
           by_contra hNonzero
-          obtain ⟨I, hI, hiNotRange⟩ := hExistAux2 l i hNonzero
-          exact hi I hI hiNotRange
+          obtain ⟨I, hI, hiMem9⟩ := hExistAux2 l i hNonzero
+          exact hi I hI hiMem9
         have hci : c l i = 0 :=
           (mul_eq_zero.1 hyi).resolve_right (pow_ne_zero _ (by exact_mod_cast hp0 i))
         simp [hci]
@@ -134,7 +133,7 @@ theorem exponential_polynomial_partition_bound (A : ℕ → ℕ) : SystemExponen
       ring
     rw [hdiff]
     refine Finset.dvd_sum fun j _ => Dvd.dvd.mul_left ?_ _
-    obtain ⟨hle, ⟨t, ht⟩, hLow4⟩ := heBound2 (some j)
+    obtain ⟨hle, ⟨t, ht⟩, hExponentAux⟩ := hExponentSpec (some j)
     rcases hle.lt_or_eq with hlt | heq
     · have hn : n j = n' j + t * (minorDeterminantBound L H).factorial := by
         have := Nat.eq_add_of_sub_eq hle ht
@@ -142,16 +141,16 @@ theorem exponential_polynomial_partition_bound (A : ℕ → ℕ) : SystemExponen
         rw [this, mul_comm]
         ring
       rw [hn]
-      exact hPow (q j) M (minorDeterminantBound L H) hMBound hMb (n' j) t (hLow4 hlt).1
+      exact hPow (q j) M (minorDeterminantBound L H) hMSpec hMb (n' j) t (hExponentAux hlt).1
     · have hn : n' j = n j := heq
       rw [hn, sub_self]
       exact dvd_zero M
-  obtain ⟨z', hz'⟩ := (hiff w').2 ⟨hRelation25, z, hres⟩
+  obtain ⟨z', hz'⟩ := (hiff w').2 ⟨hLinearSumZero, z, hres⟩
   refine ⟨n', z', fun r => ?_, fun j => ?_⟩
   · have := hz' r
     simp only [w'] at this
     linarith
-  · have h1 := hBounded3 (some j) (hq j).ne_one
+  · have h1 := hExponentBound (some j) (hq j).ne_one
     simp only [Fintype.card_option, Fintype.card_fin] at h1
     have h2 : (s + 1) * exponentialSystemBound A s (eliminatedCoefficientBound L H) (H + 1) ≤
         (s + 2) * exponentialSystemBound A s (eliminatedCoefficientBound L H) (H + 1) := Nat.mul_le_mul_right _ (by omega)

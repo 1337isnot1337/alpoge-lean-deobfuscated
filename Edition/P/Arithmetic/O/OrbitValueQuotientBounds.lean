@@ -22,7 +22,7 @@ private theorem le_partial_sum_bound (f : ℕ → ℕ) (n : ℕ) : f n ≤ parti
 
 def orbitInputBound (G : ℕ → ℕ) (b : ℕ) : ℕ := 2 * b + 1 + G b
 
-def orbitQuotientBound (PartialHomomorphisms AnalyticDeformation : ℕ → ℕ) (b : ℕ) : ℕ := PartialHomomorphisms (orbitInputBound AnalyticDeformation b)
+def orbitQuotientBound (sizeFn2 depthFn : ℕ → ℕ) (b : ℕ) : ℕ := sizeFn2 (orbitInputBound depthFn b)
 
 theorem small_of_small_two {σ : Type} {X n m : ℕ} {P : MvPolynomial σ ℤ} (hX : 2 ≤ X) (h : Small2 2 n P)
     (hnm : n ≤ m) : Small2 X m P :=
@@ -37,8 +37,8 @@ theorem integral_size_of_norm_le_one {X b s : ℕ} (hX : 2 ≤ X) {y : IntegralF
 
 private theorem has_small_quotient_mono (hH : ComplexGrowthBoundProperties) {X a b s : ℕ} (hX : 2 ≤ X) {K : IntermediateFunctionField s} {f : K} (h : HasBoundedFractionRepresentation X a f)
     (hab : a ≤ b) : HasBoundedFractionRepresentation X b f := by
-  obtain ⟨y, z, hy, hz, hyHeight, hHEval2, hZNonneg3, hf⟩ := h
-  exact ⟨y, z, hy, hz, (hH s X a b y y hX).1 hyHeight hab, (hH s X a b z z hX).1 hHEval2 hab, hZNonneg3, hf⟩
+  obtain ⟨y, z, hy, hz, hYHeight, hZHeight, hZNonneg3, hf⟩ := h
+  exact ⟨y, z, hy, hz, (hH s X a b y y hX).1 hYHeight hab, (hH s X a b z z hX).1 hZHeight hab, hZNonneg3, hf⟩
 
 private theorem has_small_quotient_one {X b s : ℕ} (hX : 2 ≤ X) (K : IntermediateFunctionField s) : HasBoundedFractionRepresentation X b (1 : K) :=
   ⟨1, 1, by simp, by simp, integral_size_of_norm_le_one hX fun χ => by simp,
@@ -87,7 +87,7 @@ theorem conjugate_has_small_quotient {X b₀ s d : ℕ} {t : Fin s → ℚ} {c :
   have hg0 : (𝔽.g₀ : FunctionFieldAlgebraicClosure s) ≠ 0 := by
     rw [← hcast]
     exact fun h => hZNonneg3 (Subtype.ext h)
-  have hGH2 : HasComplexGrowthBound X b₀ (𝔽.g₀ : IntegralFunctionRing s) := by
+  have hBasePointProperty : HasComplexGrowthBound X b₀ (𝔽.g₀ : IntegralFunctionRing s) := by
     intro χ r hr _
     rw [map_intCast, Complex.norm_intCast]
     have h1 : |(𝔽.g₀ : ℝ)| ≤ (X : ℝ) ^ b₀ := by
@@ -96,49 +96,49 @@ theorem conjugate_has_small_quotient {X b₀ s d : ℕ} {t : Fin s → ℚ} {c :
     refine h1.trans (pow_le_pow_left₀ (Nat.cast_nonneg _) ?_ _)
     have : (1 : ℝ) ≤ X := by exact_mod_cast (by omega : 1 ≤ X)
     nlinarith
-  refine ⟨𝔽.y i, 𝔽.g₀, (𝔽.hy i).1, by rw [hcast]; exact intCast_mem _ _, (𝔽.hy i).2.1, hGH2, hZNonneg3, ?_⟩
+  refine ⟨𝔽.y i, 𝔽.g₀, (𝔽.hy i).1, by rw [hcast]; exact intCast_mem _ _, (𝔽.hy i).2.1, hBasePointProperty, hZNonneg3, ?_⟩
   rw [hcast]
   simp only [IntegralSpecializationData.conj, IntermediateField.coe_div, SubringClass.coe_intCast]
   exact div_mul_cancel₀ _ hg0
 
-theorem orbit_base_and_val_small_quotient (hH : ComplexGrowthBoundProperties) (hG : CoordinateDerivationsExist) {PartialHomomorphisms AnalyticDeformation : ℕ → ℕ} (hF : BoundedFractionOperations PartialHomomorphisms)
-    (hS : BoundedBlockPolynomials AnalyticDeformation) (hGAux3 : Monotone AnalyticDeformation) {X b₀ b s d : ℕ} {t : Fin s → ℚ} {c : Fin d → ℂ}
+theorem orbit_base_and_val_small_quotient (hH : ComplexGrowthBoundProperties) (hG : CoordinateDerivationsExist) {sizeFn2 depthFn : ℕ → ℕ} (hF : BoundedFractionOperations sizeFn2)
+    (hS : BoundedBlockPolynomials depthFn) (hMono35 : Monotone depthFn) {X b₀ b s d : ℕ} {t : Fin s → ℚ} {c : Fin d → ℂ}
     (𝔽 : IntegralSpecializationData X b₀ s d t c) (hX : 2 ≤ X) (hb₀ : b₀ ≤ b) (hs : s ≤ b) (hd : d ≤ b) (a : OrbitIndex d) :
-    HasBoundedFractionRepresentation X (orbitQuotientBound PartialHomomorphisms AnalyticDeformation b) (a.base_proof 𝔽.rootOfUnity2 𝔽.conj) ∧
-      HasBoundedFractionRepresentation X (orbitQuotientBound PartialHomomorphisms AnalyticDeformation b) (a.val 𝔽.rootOfUnity2 𝔽.conj) := by
+    HasBoundedFractionRepresentation X (orbitQuotientBound sizeFn2 depthFn b) (a.base_proof 𝔽.rootOfUnity2 𝔽.conj) ∧
+      HasBoundedFractionRepresentation X (orbitQuotientBound sizeFn2 depthFn b) (a.val 𝔽.rootOfUnity2 𝔽.conj) := by
   haveI : FiniteDimensional (RationalFunctionField4 s) (ThetaField 𝔽.Θ) := adjoin.finiteDimensional (integral_over_fraction_field 𝔽.Θ)
   obtain ⟨𝒟⟩ := hG s (ThetaField 𝔽.Θ)
-  have hbBound : b ≤ orbitInputBound AnalyticDeformation b := by unfold orbitInputBound; omega
-  have hPartitionAux := hF X (orbitInputBound AnalyticDeformation b) s (ThetaField 𝔽.Θ) 𝒟 hX (hs.trans hbBound)
-    ((theta_field_finrank_le_minpoly_nat_degree 𝔽.Θ).trans (𝔽.hΘ.2.trans (hb₀.trans hbBound)))
-  obtain ⟨P, P', hP, hP', hRealization⟩ := hS d a
-  have hDerivAux5 := hRealization (ThetaField 𝔽.Θ) 𝔽.rootOfUnity2 𝔽.conj
-  have hconj : ∀ i, HasBoundedFractionRepresentation X (orbitInputBound AnalyticDeformation b) (𝔽.conj i) := fun i =>
-    has_small_quotient_mono hH hX (conjugate_has_small_quotient hX 𝔽 i) (hb₀.trans hbBound)
-  have hargs : ∀ o : Option (Fin d × Bool), HasBoundedFractionRepresentation X (orbitInputBound AnalyticDeformation b)
+  have hBLeOrbitInputBound : b ≤ orbitInputBound depthFn b := by unfold orbitInputBound; omega
+  have hOrbitInputSpec := hF X (orbitInputBound depthFn b) s (ThetaField 𝔽.Θ) 𝒟 hX (hs.trans hBLeOrbitInputBound)
+    ((theta_field_finrank_le_minpoly_nat_degree 𝔽.Θ).trans (𝔽.hΘ.2.trans (hb₀.trans hBLeOrbitInputBound)))
+  obtain ⟨P, P', hP, hP', hPairFieldSpec⟩ := hS d a
+  have hThetaFieldSpec := hPairFieldSpec (ThetaField 𝔽.Θ) 𝔽.rootOfUnity2 𝔽.conj
+  have hconj : ∀ i, HasBoundedFractionRepresentation X (orbitInputBound depthFn b) (𝔽.conj i) := fun i =>
+    has_small_quotient_mono hH hX (conjugate_has_small_quotient hX 𝔽 i) (hb₀.trans hBLeOrbitInputBound)
+  have hargs : ∀ o : Option (Fin d × Bool), HasBoundedFractionRepresentation X (orbitInputBound depthFn b)
       (o.elim 𝔽.rootOfUnity2 fun p => if p.2 then (𝔽.conj p.1)⁻¹ else 𝔽.conj p.1) := by
     rintro (_ | ⟨i, _ | _⟩)
     · exact root_of_unity_has_small_quotient hX 𝔽
     · exact hconj i
-    · exact (hPartitionAux.1 _ (hconj i)).1
-  have hcard : Fintype.card (Option (Fin d × Bool)) ≤ orbitInputBound AnalyticDeformation b := by
+    · exact (hOrbitInputSpec.1 _ (hconj i)).1
+  have hcard : Fintype.card (Option (Fin d × Bool)) ≤ orbitInputBound depthFn b := by
     simp only [Fintype.card_option, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool, orbitInputBound]
     omega
-  have hValueBound2 : AnalyticDeformation d ≤ orbitInputBound AnalyticDeformation b := (hGAux3 hd).trans (by unfold orbitInputBound; omega)
+  have hValueBound2 : depthFn d ≤ orbitInputBound depthFn b := (hMono35 hd).trans (by unfold orbitInputBound; omega)
   refine ⟨?_, ?_⟩
-  · rw [← hDerivAux5.1]
-    exact hPartitionAux.2.2 _ _ P hcard hargs (small_of_small_two hX hP hValueBound2)
-  · rw [← hDerivAux5.2]
-    exact hPartitionAux.2.2 _ _ P' hcard hargs (small_of_small_two hX hP' hValueBound2)
+  · rw [← hThetaFieldSpec.1]
+    exact hOrbitInputSpec.2.2 _ _ P hcard hargs (small_of_small_two hX hP hValueBound2)
+  · rw [← hThetaFieldSpec.2]
+    exact hOrbitInputSpec.2.2 _ _ P' hcard hargs (small_of_small_two hX hP' hValueBound2)
 
 end ArithmeticCore.UniformSelection.PolyNorms
 
 open ArithmeticCore.UniformSelection.PolyNorms in
 theorem ArithmeticCore.UniformSelection.PolyNorms.orbit_bounds_of_field_and_block_bounds : ArithmeticCore.UniformSelection.PolyNorms.FrameSmallnessReduction := by
-  rintro hH hG ⟨PartialHomomorphisms, hGBound2⟩ ⟨AnalyticDeformation, hGAux3⟩
-  refine ⟨orbitQuotientBound (partialSumBound PartialHomomorphisms) (partialSumBound AnalyticDeformation), fun G _ hGLe => ?_⟩
-  have hF := hGBound2 _ (partial_sum_bound_monotone PartialHomomorphisms) (le_partial_sum_bound PartialHomomorphisms)
-  have hS := hGAux3 _ (partial_sum_bound_monotone AnalyticDeformation) (le_partial_sum_bound AnalyticDeformation)
+  rintro hH hG ⟨sizeFn2, hLeftBound⟩ ⟨depthFn, hMono35⟩
+  refine ⟨orbitQuotientBound (partialSumBound sizeFn2) (partialSumBound depthFn), fun G _ hGroupCondition => ?_⟩
+  have hF := hLeftBound _ (partial_sum_bound_monotone sizeFn2) (le_partial_sum_bound sizeFn2)
+  have hS := hMono35 _ (partial_sum_bound_monotone depthFn) (le_partial_sum_bound depthFn)
   intro X b₀ b s d t c 𝔽 hX hb₀ hs hd a
-  obtain ⟨h1, h2⟩ := orbit_base_and_val_small_quotient hH hG hF hS (partial_sum_bound_monotone AnalyticDeformation) 𝔽 hX hb₀ hs hd a
-  exact ⟨has_small_quotient_mono hH hX (hasSmallQuotient_nonzeroOrOne hX h2) (hGLe b), has_small_quotient_mono hH hX (hasSmallQuotient_nonzeroOrOne hX h1) (hGLe b)⟩
+  obtain ⟨h1, h2⟩ := orbit_base_and_val_small_quotient hH hG hF hS (partial_sum_bound_monotone depthFn) 𝔽 hX hb₀ hs hd a
+  exact ⟨has_small_quotient_mono hH hX (hasSmallQuotient_nonzeroOrOne hX h2) (hGroupCondition b), has_small_quotient_mono hH hX (hasSmallQuotient_nonzeroOrOne hX h1) (hGroupCondition b)⟩

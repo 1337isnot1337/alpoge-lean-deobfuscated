@@ -73,7 +73,7 @@ theorem exists_unit_with_diagonal_derivative {n : ℕ} (F : DifferentialField n)
     ∃ u d : F.K, O.valuation u = 1 ∧ AlgOfSize2 4 F.τ u ∧ d ≠ 0 ∧
       (∀ a, F.D a u = if a = i then d else 0) ∧
       ∀ B, 1 ≤ B → O.valuation (F.τ i) ≤ B → (O.valuation d)⁻¹ ≤ B ^ 2 := by
-  have hTauNonneg : F.τ i ≠ 0 := F.basis.1.ne_zero i
+  have hTauNeZero : F.τ i ≠ 0 := F.basis.1.ne_zero i
   rcases lt_trichotomy (O.valuation (F.τ i)) 1 with h | h | h
   · refine ⟨1 + F.τ i, 1, Valuation.map_one_add_of_lt _ h, ?_, one_ne_zero, ?_, ?_⟩
     · refine ⟨(MvPolynomial.X none + -MvPolynomial.X (some i)) + MvPolynomial.C (-1), ?_, ?_, ?_⟩
@@ -98,11 +98,11 @@ theorem exists_unit_with_diagonal_derivative {n : ℕ} (F : DifferentialField n)
     · intro B hB _
       rw [map_one, inv_one]
       exact one_le_pow_of_one_le' hB 2
-  · have hWitness : O.valuation (F.τ i)⁻¹ < 1 := by
+  · have hValInvLtOne : O.valuation (F.τ i)⁻¹ < 1 := by
       rw [map_inv₀]
       exact inv_lt_one_of_one_lt₀ h
-    refine ⟨1 + (F.τ i)⁻¹, -((F.τ i)⁻¹ ^ 2), Valuation.map_one_add_of_lt _ hWitness, ?_,
-      neg_ne_zero.mpr (pow_ne_zero _ (inv_ne_zero hTauNonneg)), ?_, ?_⟩
+    refine ⟨1 + (F.τ i)⁻¹, -((F.τ i)⁻¹ ^ 2), Valuation.map_one_add_of_lt _ hValInvLtOne, ?_,
+      neg_ne_zero.mpr (pow_ne_zero _ (inv_ne_zero hTauNeZero)), ?_, ?_⟩
     · refine ⟨(MvPolynomial.X none * MvPolynomial.X (some i) + -MvPolynomial.X (some i)) +
         MvPolynomial.C (-1), ?_, ?_, ?_⟩
       · intro h0
@@ -160,16 +160,16 @@ theorem exists_small_factor_for_succ_pow {K : Type} [Field K] {O : ValuationSubr
       O.valuation (π ^ k * a) ≤ O.valuation (π' ^ (k + 1) * a') := by
   have ha : a ≠ 0 := right_ne_zero_of_mul hk
   obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = a / a' := ⟨_, rfl⟩
-  have hScaledRhoLower : a = ρ * a' := by rw [hρ, div_mul_cancel₀ _ ha']
-  have hRhoPos : ρ ≠ 0 := by rw [hρ]; exact div_ne_zero ha ha'
-  have hRhoIneq : O.valuation ρ < 1 := by
+  have haEq : a = ρ * a' := by rw [hρ, div_mul_cancel₀ _ ha']
+  have hRhoNeZero : ρ ≠ 0 := by rw [hρ]; exact div_ne_zero ha ha'
+  have hRhoValLt : O.valuation ρ < 1 := by
     by_contra hc
     rw [not_lt] at hc
     apply (not_le.mpr hlt)
-    rw [hScaledRhoLower, map_mul]
+    rw [haEq, map_mul]
     calc O.valuation a' = 1 * O.valuation a' := (one_mul _).symm
       _ ≤ O.valuation ρ * O.valuation a' := mul_le_mul_left hc _
-  rw [hScaledRhoLower]
+  rw [haEq]
   rcases lt_or_ge (O.valuation ρ) (O.valuation π) with h | h
   · have hπ : π ≠ 0 := by
       rintro rfl
@@ -178,7 +178,7 @@ theorem exists_small_factor_for_succ_pow {K : Type} [Field K] {O : ValuationSubr
     refine ⟨π, hPiLt2, mul_ne_zero (pow_ne_zero _ hπ) ha', ?_⟩
     rw [map_mul, map_mul, map_mul, map_pow, map_pow, pow_succ, mul_assoc]
     exact mul_le_mul_right (mul_le_mul_left h.le _) _
-  · refine ⟨ρ, hRhoIneq, mul_ne_zero (pow_ne_zero _ hRhoPos) ha', ?_⟩
+  · refine ⟨ρ, hRhoValLt, mul_ne_zero (pow_ne_zero _ hRhoNeZero) ha', ?_⟩
     rw [map_mul, map_mul, map_mul, map_pow, map_pow, pow_succ, mul_assoc]
     exact mul_le_mul_left (pow_le_pow_left' h k) _
 
@@ -194,16 +194,16 @@ end unit_alternative_of_frame_improvement
 
 open unit_alternative_of_frame_improvement in
 theorem unit_alternative_of_frame_improvement : UnitAlternativeFromImprovement := by
-  intro G G' hIndexJ hR s n L m r X t b O homogeneous_eq_span_variable_pow ht hLAux2 hms hb hO
-  have hG := hIndexJ.1
+  intro G G' hBound hR s n L m r X t b O hHomogEqSpan ht hLAux hms hb hO
+  have hG := hBound.1
   have hsG : ∀ k ≤ L + 1, G^[k + 1] s ≤ G' s := fun k hk =>
-    (hG.iterate_le_jump (by have := hG.add_le_iterate 99 s; omega)).trans (by simpa using hIndexJ.2 s)
+    (hG.iterate_le_jump (by have := hG.add_le_iterate 99 s; omega)).trans (by simpa using hBound.2 s)
   have h4 : 4 ≤ G s := by
     refine le_trans ?_ (hG.2 s)
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ (s + 2) ^ 2 := Nat.pow_le_pow_left (by omega) 2
       _ ≤ (s + 2) ^ (s + 2) := Nat.pow_le_pow_right (by omega) (by omega)
-  have hn : n ≤ G s := homogeneous_eq_span_variable_pow.2.1.trans (hG.le_growth_iterate 1 s)
+  have hn : n ≤ G s := hHomogEqSpan.2.1.trans (hG.le_growth_iterate 1 s)
   have key : ∀ k ≤ L, X.HasApproximateUnitBound O L m b ∨ X.HasBoundedValuationSeparation (G' s) b {f | X.HasUnitDivisorialBound t m f} ∨
       ∃ u : Fin n → X.K, X.StructuralData (G^[k + 1] s) u ∧ (∀ i, O.valuation (u i) = 1) ∧
         ∃ π : X.K, O.valuation π < 1 ∧ π ^ k * placeVolumeSum X.D u ≠ 0 ∧
@@ -220,15 +220,15 @@ theorem unit_alternative_of_frame_improvement : UnitAlternativeFromImprovement :
       · exact Or.inr (Or.inl h)
       have hsk : s ≤ G^[k + 1] s := hG.le_growth_iterate (k + 1) s
       have hu0 : placeVolumeSum X.D u ≠ 0 := right_ne_zero_of_mul hPiNe20
-      rcases hR (G^[k + 1] s) n m r X t b O u (has_point_expansion_mono4 hsk homogeneous_eq_span_variable_pow) (graded_family_mono11 X hsk ht)
+      rcases hR (G^[k + 1] s) n m r X t b O u (has_point_expansion_mono4 hsk hHomogEqSpan) (graded_family_mono11 X hsk ht)
           (hms.trans hsk) (alg_of_size_mono2 hsk hb) hO hu hu1 hu0 with
         hle | ⟨u', hu', hUnitAlg, hlt⟩ | hsep
       · exact Or.inl ⟨u, hu1, Or.inl hle⟩
-      · have hMeanZero : placeVolumeSum X.D u' ≠ 0 := by
+      · have hDNe : placeVolumeSum X.D u' ≠ 0 := by
           intro h
           rw [h, map_zero] at hlt
           exact not_lt_zero hlt
-        obtain ⟨π', h1, h2, h3⟩ := exists_small_factor_for_succ_pow hPiLt2 hPiNe20 hMeanZero hlt
+        obtain ⟨π', h1, h2, h3⟩ := exists_small_factor_for_succ_pow hPiLt2 hPiNe20 hDNe hlt
         refine Or.inr (Or.inr ⟨u', ?_, hUnitAlg, π', h1, h2, inverse_pole_bound_of_val_le X hPiNe20 h3 hP⟩)
         rw [Function.iterate_succ_apply']
         exact hu'

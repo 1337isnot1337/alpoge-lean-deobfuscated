@@ -9,7 +9,7 @@ public import P.Vojta.F.FirstIntegralsFromBoundedRowsAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.Main9.HasWeightedLeadingTerm
+namespace ArithmeticCore.V.AbcCriteria.Main9.Witness4
 
 variable {K : Type} [Field K] [CharZero K] {r : ℕ} (v : Fin r → Derivation ℚ K K)
 
@@ -95,9 +95,9 @@ theorem derivation_comb_comp_weighted_sum {m : ℕ} (c : Fin (m + 1) → Fin r �
   simp only [Derivation.coe_smul_linearMap, LinearMap.smul_comp, smul_smul, derivation_comp_smul]
   module
 
-end ArithmeticCore.V.AbcCriteria.Main9.HasWeightedLeadingTerm
+end ArithmeticCore.V.AbcCriteria.Main9.Witness4
 
-namespace ArithmeticCore.V.AbcCriteria.Main9.HasWeightedLeadingTerm
+namespace ArithmeticCore.V.AbcCriteria.Main9.Witness4
 
 variable {K : Type} [Field K] [CharZero K] {r : ℕ} (v : Fin r → Derivation ℚ K K)
 
@@ -122,10 +122,10 @@ theorem word_sub_leading_mem_lower_order_span (m : ℕ) (c : Fin m → Fin r →
     convert h using 1
     abel
 
-end ArithmeticCore.V.AbcCriteria.Main9.HasWeightedLeadingTerm
+end ArithmeticCore.V.AbcCriteria.Main9.Witness4
 
 namespace ArithmeticCore.V.AbcCriteria.Main9
 
-theorem weighted_leading_term_expansion : WeightedLeadingTermExpansion := fun _ _ _ _ m v c g => HasWeightedLeadingTerm.word_sub_leading_mem_lower_order_span v m c g
+theorem weighted_leading_term_expansion : WeightedLeadingTermExpansion := fun _ _ _ _ m v c g => Witness4.word_sub_leading_mem_lower_order_span v m c g
 
 end ArithmeticCore.V.AbcCriteria.Main9

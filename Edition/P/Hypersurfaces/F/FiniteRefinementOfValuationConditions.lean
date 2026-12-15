@@ -21,12 +21,12 @@ theorem finite_valuation_refinement_of_cover : ImportedLogarithmicSpecialAck.Val
       · obtain ⟨i, hi⟩ := h O hS
         refine ⟨Sum.inl i, fun a ha => hi ((hT i).mem_toFinset.1 ha), fun b hb => ?_⟩
         exact absurd hb (Finset.notMem_empty b)
-      · obtain ⟨x, hx, hXIntegral⟩ := Set.not_subset.1 hS
-        have hxNotMem2 : x ∉ O := hXIntegral
-        have hx0 : x ≠ 0 := fun e => hxNotMem2 (e ▸ O.zero_mem)
+      · obtain ⟨x, hx, hxNotMem⟩ := Set.not_subset.1 hS
+        have hxNotMemO : x ∉ O := hxNotMem
+        have hx0 : x ≠ 0 := fun e => hxNotMemO (e ▸ O.zero_mem)
         refine ⟨Sum.inr ⟨x, hx, hx0⟩, fun a ha => absurd ha (Finset.notMem_empty a), fun b hb => ?_⟩
         have hb' : b = x⁻¹ := Finset.mem_singleton.1 hb
-        have h1 : 1 < O.valuation x := not_le.1 fun h' => hxNotMem2 ((O.valuation_le_one_iff x).1 h')
+        have h1 : 1 < O.valuation x := not_le.1 fun h' => hxNotMemO ((O.valuation_le_one_iff x).1 h')
         rw [hb', map_inv₀]
         exact inv_lt_one_of_one_lt₀ h1)
   refine ⟨s.toLeft, fun O hS => ?_⟩

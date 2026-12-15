@@ -317,19 +317,19 @@ theorem resultant_derivative_ne_zero_of_squarefree2 {d : ℕ} {F : MvPolynomial 
     rfl
   have hIndexWeightEq : ((MvPolynomial.finSuccEquiv ℤ 1 F).map (MvPolynomial.map (Int.castRingHom ℚ))).natDegree ≤ d :=
     natDegree_le_iff_coeff_eq_zero.mpr fun k hk => by rw [coeff_map, finSuccEquiv_coeff_eq_zero_of_degree_lt hF hk, map_zero]
-  have hCoeffNeZero : ((MvPolynomial.finSuccEquiv ℤ 1 F).map (MvPolynomial.map (Int.castRingHom ℚ))).coeff d ≠ 0 := by
+  have hMappedCoeffNeZero : ((MvPolynomial.finSuccEquiv ℤ 1 F).map (MvPolynomial.map (Int.castRingHom ℚ))).coeff d ≠ 0 := by
     rw [hlead, Ne, map_eq_zero_iff _ (MvPolynomial.C_injective _ _)]
     exact_mod_cast ha
-  have hDvd2 : ((MvPolynomial.finSuccEquiv ℤ 1 F).map (MvPolynomial.map (Int.castRingHom ℚ))).natDegree = d :=
-    le_antisymm hIndexWeightEq (le_natDegree_of_ne_zero hCoeffNeZero)
+  have hMappedDegreeEq : ((MvPolynomial.finSuccEquiv ℤ 1 F).map (MvPolynomial.map (Int.castRingHom ℚ))).natDegree = d :=
+    le_antisymm hIndexWeightEq (le_natDegree_of_ne_zero hMappedCoeffNeZero)
   have hDerivEq : (derivative ((MvPolynomial.finSuccEquiv ℤ 1 F).map
       (MvPolynomial.map (Int.castRingHom ℚ)))).natDegree = d - 1 := by
-    rw [natDegree_derivative_eq_sub_one, hDvd2]
+    rw [natDegree_derivative_eq_sub_one, hMappedDegreeEq]
   intro h0
-  apply resultant_ne_zero_of_no_common_prime_pos_deg (fun h => hCoeffNeZero (by rw [h, coeff_zero]))
+  apply resultant_ne_zero_of_no_common_prime_pos_deg (fun h => hMappedCoeffNeZero (by rw [h, coeff_zero]))
     (not_prime_dvd_self_derivative_of_squarefree _ hSquarefree)
   have := congrArg (MvPolynomial.map (Int.castRingHom ℚ)) h0
-  rw [map_zero, ← resultant_map_map, ← derivative_map, ← hDerivEq, ← hDvd2] at this
+  rw [map_zero, ← resultant_map_map, ← derivative_map, ← hDerivEq, ← hMappedDegreeEq] at this
   exact this
 
 theorem intCast_residueClosure_ne_zero_of_not_dvd (p : ℕ) [Fact p.Prime] {c : ℤ} (hc : ¬ (p : ℤ) ∣ c) :
@@ -375,8 +375,8 @@ theorem squarefree_map_of_resultant_ne_zero {K : Type*} [Field K] (ψ : ℤ →+
   have h5 := eq_C_of_natDegree_eq_zero h4
   have hCoeffDvd : (MvPolynomial.finSuccEquiv K 1 x).coeff 0 ∣ MvPolynomial.C (ψ (evalBinary F 1 0)) := by
     rw [← hLeadCoeff]
-    have hFirst : Polynomial.C ((MvPolynomial.finSuccEquiv K 1 x).coeff 0) ∣ Q := by rw [← h5]; exact h1
-    exact (Polynomial.C_dvd_iff_dvd_coeff _ _).mp hFirst d
+    have hConstCoeffDvd : Polynomial.C ((MvPolynomial.finSuccEquiv K 1 x).coeff 0) ∣ Q := by rw [← h5]; exact h1
+    exact (Polynomial.C_dvd_iff_dvd_coeff _ _).mp hConstCoeffDvd d
   have h7 : IsUnit ((MvPolynomial.finSuccEquiv K 1 x).coeff 0) :=
     isUnit_of_dvd_unit hCoeffDvd ((Ne.isUnit ha).map MvPolynomial.C)
   have hUnit : IsUnit (MvPolynomial.finSuccEquiv K 1 x) := by rw [h5]; exact h7.map Polynomial.C
@@ -420,7 +420,7 @@ theorem abs_resultant_le_factorial_mul_pow (f g : ℤ[X]) (m n : ℕ) {B : ℝ} 
   simpa [resultant] using h
 
 theorem log_mul_le_of_factorial_bound2 {d N : ℕ} {A bound10 L : ℝ} (hd : 1 ≤ d) (hN : N ≤ 2 * d) (hA1 : 1 ≤ A) (hALeL3 : A ≤ L)
-    (hOneLe2 : 1 ≤ bound10) (hC : bound10 ≤ (N.factorial : ℝ) * ((d : ℝ) * L) ^ N) :
+    (hOneLeAbs2 : 1 ≤ bound10) (hC : bound10 ≤ (N.factorial : ℝ) * ((d : ℝ) * L) ^ N) :
     Real.log (A * bound10) ≤ (2 * (d : ℝ)) ^ 3 * (1 + Real.log L) := by
   have hOneLeL : 1 ≤ L := hA1.trans hALeL3
   have hdOne3 : (1 : ℝ) ≤ d := by exact_mod_cast hd
@@ -462,7 +462,7 @@ theorem integerLogHeight_lead_mul_resultant_coeff_le {d : ℕ} {F : MvPolynomial
     (hc : (resultant P (derivative P) d (d - 1)).coeff m0 ≠ 0) :
     integerLogHeight (evalBinary F 1 0 * (resultant P (derivative P) d (d - 1)).coeff m0) ≤
       (2 * (d : ℝ)) ^ 3 * (1 + Real.log (binaryCoeffNorm F)) := by
-  have hGeneratedAux : ∀ k : ℕ, (P.coeff k).IsWeightedHomogeneous (fun _ : Fin 1 => (1 : ℤ)) ((d : ℤ) - k) := by
+  have hHomog33 : ∀ k : ℕ, (P.coeff k).IsWeightedHomogeneous (fun _ : Fin 1 => (1 : ℤ)) ((d : ℤ) - k) := by
     intro k; rw [← hP]; exact isWeightedHomogeneous_finSuccEquiv_coeff hhom k
   generalize hf : P.map (MvPolynomial.eval fun _ : Fin 1 => (1 : ℤ)) = f
   have hcf : (resultant P (derivative P) d (d - 1)).coeff m0 = resultant f (derivative f) d (d - 1) := by
@@ -472,7 +472,7 @@ theorem integerLogHeight_lead_mul_resultant_coeff_le {d : ℕ} {F : MvPolynomial
   have hdOne3 : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hfB : ∀ k, |((f.coeff k : ℤ) : ℝ)| ≤ binaryCoeffNorm F := by
     intro k
-    obtain ⟨m, hm, -⟩ := exists_eval_one_eq_unique_coeff (P.coeff k) _ (hGeneratedAux k)
+    obtain ⟨m, hm, -⟩ := exists_eval_one_eq_unique_coeff (P.coeff k) _ (hHomog33 k)
     rw [← hf, coeff_map, hm, ← hP, MvPolynomial.finSuccEquiv_coeff_coeff]
     exact abs_coeff_le_paddedTensor F _
   have hCoeffZero : ∀ k, d < k → f.coeff k = 0 := by
@@ -494,10 +494,10 @@ theorem integerLogHeight_lead_mul_resultant_coeff_le {d : ℕ} {F : MvPolynomial
   rw [← hcf] at hres
   have hA1 : (1 : ℝ) ≤ |((evalBinary F 1 0 : ℤ) : ℝ)| := by exact_mod_cast Int.one_le_abs ha
   have hALeL3 : |((evalBinary F 1 0 : ℤ) : ℝ)| ≤ binaryCoeffNorm F := by rw [eval_one_zero_eq_coeff_of_isHomogeneous hhom]; exact abs_coeff_le_paddedTensor F _
-  have hOneLe2 : (1 : ℝ) ≤ |((c : ℤ) : ℝ)| := by exact_mod_cast Int.one_le_abs hc
+  have hOneLeAbs2 : (1 : ℝ) ≤ |((c : ℤ) : ℝ)| := by exact_mod_cast Int.one_le_abs hc
   unfold integerLogHeight
-  rw [Int.cast_mul, abs_mul, max_eq_right (one_le_mul_of_one_le_of_one_le hA1 hOneLe2)]
-  exact log_mul_le_of_factorial_bound2 hd (by omega) hA1 hALeL3 hOneLe2 hres
+  rw [Int.cast_mul, abs_mul, max_eq_right (one_le_mul_of_one_le_of_one_le hA1 hOneLeAbs2)]
+  exact log_mul_le_of_factorial_bound2 hd (by omega) hA1 hALeL3 hOneLeAbs2 hres
 
 theorem squarefree_mod_of_not_dvd_resultant_coeff (p : ℕ) [Fact p.Prime] {d : ℕ} {F : MvPolynomial (Fin 2) ℤ}
     {P : (MvPolynomial (Fin 1) ℤ)[X]} (hP : MvPolynomial.finSuccEquiv ℤ 1 F = P) (hd : 1 ≤ d)
@@ -519,11 +519,11 @@ theorem good_reduction_discriminant_exists : SquarefreeReductionBound := by
   intro d F hd hF ha
   obtain ⟨hhom, hsq⟩ := hF
   obtain ⟨P, hP⟩ : ∃ P, MvPolynomial.finSuccEquiv ℤ 1 F = P := ⟨_, rfl⟩
-  have hGeneratedAux : ∀ k : ℕ, (P.coeff k).IsWeightedHomogeneous (fun _ : Fin 1 => (1 : ℤ)) ((d : ℤ) - k) := by
+  have hHomog33 : ∀ k : ℕ, (P.coeff k).IsWeightedHomogeneous (fun _ : Fin 1 => (1 : ℤ)) ((d : ℤ) - k) := by
     intro k; rw [← hP]; exact isWeightedHomogeneous_finSuccEquiv_coeff hhom k
   have hr0 := resultant_derivative_ne_zero_of_squarefree2 hhom hsq ha
   rw [hP] at hr0
-  obtain ⟨m0, homogeneousEvaluation, huniq⟩ := exists_resultant_eval_one_eq_unique_coeff hGeneratedAux d (d - 1)
+  obtain ⟨m0, homogeneousEvaluation, huniq⟩ := exists_resultant_eval_one_eq_unique_coeff hHomog33 d (d - 1)
   have hc : (resultant P (derivative P) d (d - 1)).coeff m0 ≠ 0 := by
     obtain ⟨m, hm⟩ := MvPolynomial.ne_zero_iff.mp hr0
     rw [← huniq m hm]

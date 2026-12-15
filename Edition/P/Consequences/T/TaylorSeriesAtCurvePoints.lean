@@ -185,9 +185,9 @@ private theorem aeval_ne_zero_of_derivative_ne_zero [CharZero E] {σ : PowerSeri
     · have hd := congrArg (derivative (R := E)) h
       rw [Derivation.map_aeval, map_zero, smul_eq_mul] at hd
       have h' := (mul_eq_zero.1 hd).resolve_right hσ
-      have hnNonneg : q.natDegree ≠ 0 := hn ▸ hpos.ne'
-      exact ih _ (hn ▸ Polynomial.natDegree_derivative_lt hnNonneg) _ rfl
-        (Polynomial.derivative_ne_zero.2 hnNonneg) h'
+      have hLast : q.natDegree ≠ 0 := hn ▸ hpos.ne'
+      exact ih _ (hn ▸ Polynomial.natDegree_derivative_lt hLast) _ rfl
+        (Polynomial.derivative_ne_zero.2 hLast) h'
 
 end Order
 
@@ -230,7 +230,7 @@ end Point
 open IntermediateField in
 open scoped IntermediateField.algebraAdjoinAdjoin in
 theorem local_taylor_expansion_of_valuation : PlacePowerSeriesLiftExistence := by
-  intro hV F K _ _ _ _ 𝓑 O E _ _ _ ht σ hD hSigma
+  intro hV F K _ _ _ _ 𝓑 O E _ _ _ ht σ hD hDeltaOne
   obtain ⟨φ, hφ, hconst, -⟩ := (hV F K).1 O
   let δ : O.1 →+ O.1 :=
     { toFun := fun f => ⟨𝓑.D f, hD f f.2⟩
@@ -240,35 +240,35 @@ theorem local_taylor_expansion_of_valuation : PlacePowerSeriesLiftExistence := b
     change 𝓑.D ((f : K) * g) = (f : K) * 𝓑.D g + (g : K) * 𝓑.D f
     rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]
   have h1 : δ 1 = 0 := Subtype.ext (Derivation.map_one_eq_zero _)
-  have hDeltaT : δ ⟨_, ht⟩ = 1 := Subtype.ext 𝓑.hTrans4
+  have hLiftEqSigma : δ ⟨_, ht⟩ = 1 := Subtype.ext 𝓑.hTrans4
   let χ : O.1 →+* E := (algebraMap F E).comp φ
   have hχ : ∀ f, χ f = algebraMap F E (residueValue O f) := fun f => by simp [χ, hφ]
   have ha : constantCoeff (σ - C (χ ⟨_, ht⟩)) = 0 := by
-    rw [map_sub, constantCoeff_C, hSigma, hχ, sub_self]
-  have hAlgebraMapEq : substTaylorHom δ hδ h1 χ ha ⟨_, ht⟩ = σ := by
-    rw [subst_taylor_of_deriv_one δ hδ h1 χ ha hDeltaT, add_sub_cancel]
-  have hPsiC : ∀ c (h : algebraMap F K c ∈ O.1),
+    rw [map_sub, constantCoeff_C, hDeltaOne, hχ, sub_self]
+  have hConstLift : substTaylorHom δ hδ h1 χ ha ⟨_, ht⟩ = σ := by
+    rw [subst_taylor_of_deriv_one δ hδ h1 χ ha hLiftEqSigma, add_sub_cancel]
+  have hRingAux : ∀ c (h : algebraMap F K c ∈ O.1),
       substTaylorHom δ hδ h1 χ ha ⟨_, h⟩ = C (algebraMap F E c) := by
     intro c h
     rw [subst_taylor_of_deriv_zero δ hδ h1 χ ha (Subtype.ext (𝓑.D.map_algebraMap c)), hχ, hconst]
-  refine ⟨substTaylorHom δ hδ h1 χ ha, hAlgebraMapEq, fun f => ?_, hPsiC, fun f h => ?_, fun hσ => ?_, ?_⟩
+  refine ⟨substTaylorHom δ hδ h1 χ ha, hConstLift, fun f => ?_, hRingAux, fun f h => ?_, fun hσ => ?_, ?_⟩
   · rw [constant_coeff_subst_taylor, hχ]
   · rw [derivative_subst_taylor, map_sub, derivative_C, sub_zero]
     rfl
   · refine (injective_iff_map_eq_zero _).2 fun f hf => ?_
-    by_contra hfNeZero2
-    have hfK : (f : K) ≠ 0 := fun h => hfNeZero2 (Subtype.ext h)
+    by_contra hfNe33
+    have hfK : (f : K) ≠ 0 := fun h => hfNe33 (Subtype.ext h)
     have : Module.Finite F⟮𝓑.t⟯ K := Module.Finite.of_basis 𝓑.ω
     have halg : IsAlgebraic (Algebra.adjoin F {𝓑.t}) (f : K) :=
       (Algebra.IsAlgebraic.isAlgebraic (R := F⟮𝓑.t⟯) (f : K)).restrictScalars _
     obtain ⟨y, hy, r, hr, hyr⟩ :=
       halg.exists_nonzero_eq_adjoin_mul (mem_nonZeroDivisors_of_ne_zero hfK)
-    have hIntegral15 := adjoin_singleton_mem_point O ht r r.2
+    have hYMem := adjoin_singleton_mem_point O ht r r.2
     let A : Subalgebra (Algebra.adjoin F {𝓑.t}) K :=
       { O.1.toSubring with algebraMap_mem' := fun r => adjoin_singleton_mem_point O ht r r.2 }
-    have hY5 : y ∈ O.1 := (Algebra.adjoin_le (S := A) (Set.singleton_subset_iff.2 f.2)) hy
-    have hr0 : substTaylorHom δ hδ h1 χ ha ⟨r, hIntegral15⟩ = 0 := by
-      have : (⟨r, hIntegral15⟩ : O.1) = f * ⟨y, hY5⟩ := Subtype.ext hyr.symm
+    have hConstCoeff : y ∈ O.1 := (Algebra.adjoin_le (S := A) (Set.singleton_subset_iff.2 f.2)) hy
+    have hr0 : substTaylorHom δ hδ h1 χ ha ⟨r, hYMem⟩ = 0 := by
+      have : (⟨r, hYMem⟩ : O.1) = f * ⟨y, hConstCoeff⟩ := Subtype.ext hyr.symm
       rw [this, map_mul, hf, zero_mul]
     have hr' : (r : K) ∈ (Polynomial.aeval (R := F) 𝓑.t).range := by
       rw [← Algebra.adjoin_singleton_eq_range_aeval]
@@ -277,17 +277,17 @@ theorem local_taylor_expansion_of_valuation : PlacePowerSeriesLiftExistence := b
     have hp0 : p ≠ 0 := by
       rintro rfl
       exact hr (Subtype.ext (by simpa using hp.symm))
-    have heq := map_aeval_of_map_constants O ht (substTaylorHom δ hδ h1 χ ha) hPsiC p
-    rw [hAlgebraMapEq] at heq
+    have heq := map_aeval_of_map_constants O ht (substTaylorHom δ hδ h1 χ ha) hRingAux p
+    rw [hConstLift] at heq
     refine aeval_ne_zero_of_derivative_ne_zero hσ _ (p.map (algebraMap F E)) rfl (Polynomial.map_ne_zero hp0) ?_
     rw [← heq, ← hr0]
     congr 1
     exact Subtype.ext hp
   · intro ψ' L h0 hd hL f
-    have hAtZero : ∀ f, constantCoeff (ψ' f) = χ f := fun f => by rw [h0, hχ]
+    have hMonicData : ∀ f, constantCoeff (ψ' f) = χ f := fun f => by rw [h0, hχ]
     have hx : constantCoeff (ψ' ⟨_, ht⟩ - C (χ ⟨_, ht⟩)) = 0 := by
-      rw [map_sub, hAtZero, constantCoeff_C, sub_self]
-    have heq := taylor_hom_unique_of_derivative δ hδ h1 χ ψ' hAtZero (fun f => hd f (hD f f.2)) hx f
+      rw [map_sub, hMonicData, constantCoeff_C, sub_self]
+    have heq := taylor_hom_unique_of_derivative δ hδ h1 χ ψ' hMonicData (fun f => hd f (hD f f.2)) hx f
     rw [heq, subst_taylor_hom_apply, subst_taylor_hom_apply]
     refine pow_X_dvd_subst_sub_subst hx ha ?_ _
     rwa [sub_sub_sub_cancel_right]

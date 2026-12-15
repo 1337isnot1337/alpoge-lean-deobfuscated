@@ -28,7 +28,7 @@ end AuxiliaryNonvanishing
 
 open AuxiliaryNonvanishing in
 theorem AuxiliaryNonvanishing : NonvanishingOfAuxiliaryData := by
-  intro b segmentPoint hBase32 pair_good_reduction_iff F _ _ C x w O hO
+  intro b hInput hBase32 pair_good_reduction_iff F _ _ C x w O hO
   have first : C.HasGoodReduction2 O ↔ C.HasEtaleReduction2 {x.centre2} O := by
     constructor
     · intro h
@@ -36,7 +36,7 @@ theorem AuxiliaryNonvanishing : NonvanishingOfAuxiliaryData := by
       obtain ⟨j, hj⟩ := (b.hSectionAux3 F C).1 x
       have hg := (b.words' F C).2.2.1
       obtain ⟨μ, Φ, -, -, hn⟩ :=
-        segmentPoint F C.field C.genus2 w O j hO hg hj.1 V φ ⟨κ, L, _, _, _, ρ, hk⟩
+        hInput F C.field C.genus2 w O j hO hg hj.1 V φ ⟨κ, L, _, _, _, ρ, hk⟩
       obtain ⟨f, -, -, -, hf⟩ := hn (2 * C.genus2 + 1) (by omega)
       have hw : HasMarkedParameterReduction C.genus2 w.1 O j (valuationRingsAt ((pair2 C x).Δ : Set C.X)) := by
         have : Subsingleton (integralClosureAdjoin O f.1 ⧸ (⊤ : Ideal (integralClosureAdjoin O f.1))) :=

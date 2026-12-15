@@ -1,0 +1,28 @@
+/- Reading edition
+Combines Witt residue kernel and uniqueness assumptions with house bounds, scalar
+extension and reduction results to construct an arithmetic model with degree data.
+-/
+
+import P.NumberFields.C.CompatibleFrobeniusConeReductionsPart3
+import P.NumberFields.F.FinitePowersOfClosedMeasuredLatticesPart3
+import P.NumberFields.P.PowerActionTransportPart3
+import P.NumberFields.R.RestrictionOfScalarsConstructionPart3
+import P.NumberFields.S.ScalarExtensionToEquivariantModelPart3
+import P.NumberFields.G.GeneratedSubobjectsUnderExtensionPart3
+import P.NumberFields.L.LogNormCharacterizationByHouseBoundsPart3
+import P.NumberFields.G.GeneratedScalarLocalDefectFormulaPart3
+import P.NumberFields.S.ScalarDefectExtensionByDensityPart3
+import P.NumberFields.R.ReductionDimensionViaFrobeniusMatricesPart3
+import P.NumberFields.R.ReductionCompatibilityOfScalarExtensionPart3
+import P.NumberFields.R.ReductionDefectViaCharacterImagesPart3
+import P.NumberFields.A.ArithmeticModelFromScalarExtensionPart3
+import P.NumberFields.D.DegreeTheoryUnderRestrictionPart3
+import P.NumberFields.I.IntegralBasisHouseBounds
+
+namespace ArithmeticCore.NumberFields
+
+theorem model_with_degree_of_witt_residue (prime : WittResidueKernelAndUniqueness) : ArithmeticModelWithDegreeExistence :=
+  arithmetic_model_with_degree_exists number_field_house_bound exists_closed_power action_transports_to_power scalar_extension_exists exists_equivariant_scalar_extension log_norm_characterization prime
+    generated_extension_and_density local_multiplication_formula extend_scalar_defect_by_density reduction_dimension_of_scalar_defect scalar_extension_reduction_compatible reduction_bound_of_prime_bound arithmetic_model_of_scalar_extension2 degree_theory_exists
+
+end ArithmeticCore.NumberFields

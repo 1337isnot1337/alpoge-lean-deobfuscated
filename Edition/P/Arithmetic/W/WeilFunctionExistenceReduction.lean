@@ -44,22 +44,22 @@ private theorem exists_maximizing_chart (𝒜 : V.Atlas2 q s) {F : Type} [Field 
     (P : V.RationalPoint2 F) (w : IndexSet F) : ∃ i, 𝒜.IsMaximizingPair P w i := by
   classical
   obtain ⟨i₀, hi₀⟩ := 𝒜.covers P.pt
-  obtain ⟨i, hi, hMin2⟩ := (Finset.univ.filter fun i => P.pt ∈ (𝒜.U i).1).exists_min_image
+  obtain ⟨i, hi, hMinIdx⟩ := (Finset.univ.filter fun i => P.pt ∈ (𝒜.U i).1).exists_min_image
     (maxCoordNorm 𝒜 P w) ⟨i₀, Finset.mem_filter.2 ⟨Finset.mem_univ _, hi₀⟩⟩
   refine ⟨i, (Finset.mem_filter.1 hi).2, fun i' hi' B hB h j => ?_⟩
   exact (norm_coord_le_boxMax 𝒜 P w i j).trans
-    ((hMin2 i' (Finset.mem_filter.2 ⟨Finset.mem_univ _, hi'⟩)).trans (maxCoordNorm_le_of_forall_le 𝒜 P w i' hB h))
+    ((hMinIdx i' (Finset.mem_filter.2 ⟨Finset.mem_univ _, hi'⟩)).trans (maxCoordNorm_le_of_forall_le 𝒜 P w i' hB h))
 
 end finiteWeilFromAtlas
 
 open finiteWeilFromAtlas in
 theorem weil_function_exists_reduction : finiteWeilFromAtlas := by
-  intro hAtlas hWeil k _ _ V D
-  obtain ⟨q, s, 𝒜, -, hf⟩ := hAtlas k V Unit fun _ => D
+  intro hExistsCover hAux k _ _ V D
+  obtain ⟨q, s, 𝒜, -, hf⟩ := hExistsCover k V Unit fun _ => D
   choose f hf using hf ()
   refine ⟨fun F _ _ _ P w => -Real.log (w.norm (P.value2 (f (exists_maximizing_chart 𝒜 P w).choose))),
     ?_⟩
-  exact hWeil k V q s 𝒜 D f _ hf fun F _ _ _ P w =>
+  exact hAux k V q s 𝒜 D f _ hf fun F _ _ _ P w =>
     ⟨_, (exists_maximizing_chart 𝒜 P w).choose_spec, rfl⟩
 
 end ArithmeticCore.Complete2

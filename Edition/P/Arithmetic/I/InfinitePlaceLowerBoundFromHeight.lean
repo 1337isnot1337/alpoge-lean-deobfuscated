@@ -28,14 +28,14 @@ end PlaceLowerBoundFromHeight
 
 open PlaceLowerBoundFromHeight in
 theorem place_lower_bound_from_height : PlaceLowerBoundFromHeight := by
-  intro hP F _ _ x y hy hInd2 w
+  intro hP F _ _ x y hy hXProp w
   set h := StatementData.ht ((x : F) / y)
   set t : InfinitePlace F → ℝ := fun v => Real.log (max (v (x : F)) (v (y : F))) with ht
   have hsum := hP F x y hy
   have hN : 0 ≤ Real.log (Ideal.absNorm (Ideal.span {x, y}) : ℝ) := Real.log_natCast_nonneg _
   have hMultSum : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
-  have hExpansion : ∑ v : InfinitePlace F, (v.mult : ℝ) * (h + onePlusLogAbsDiscriminant F - t v) ≤ finrank ℚ F * onePlusLogAbsDiscriminant F := by
+  have hSumMultLe : ∑ v : InfinitePlace F, (v.mult : ℝ) * (h + onePlusLogAbsDiscriminant F - t v) ≤ finrank ℚ F * onePlusLogAbsDiscriminant F := by
     have e : ∑ v : InfinitePlace F, (v.mult : ℝ) * (h + onePlusLogAbsDiscriminant F - t v) =
         (∑ v : InfinitePlace F, (v.mult : ℝ)) * (h + onePlusLogAbsDiscriminant F) - ∑ v : InfinitePlace F, (v.mult : ℝ) * t v := by
       rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
@@ -44,7 +44,7 @@ theorem place_lower_bound_from_height : PlaceLowerBoundFromHeight := by
     simp only [ht]
     linarith
   have hw := le_weighted_sum_of_one_le (fun v : InfinitePlace F => (v.mult : ℝ)) (fun v => h + onePlusLogAbsDiscriminant F - t v)
-    (fun v => InfinitePlace.one_le_mult) (fun v => by simp only [ht]; linarith [hInd2 v]) w
+    (fun v => InfinitePlace.one_le_mult) (fun v => by simp only [ht]; linarith [hXProp v]) w
   have hL := lD_nonneg F
   simp only [ht] at hw
   linarith

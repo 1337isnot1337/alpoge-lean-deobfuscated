@@ -24,16 +24,16 @@ private lemma norm_sample_point_le_one {r : ℝ} (hr0 : 0 < r) (hr : r ≤ 1 / 2
   linarith
 
 theorem strip_interpolation_assembly : StripInterpolationAssembly := by
-  intro hRelation24 hDiscr3 Φ Y M ε r n₁ n₂ hn₁ hY hn₂ hr0 hr hMem43 hYBound26 hCurveAux hPBound9 t s ht hs
+  intro hRelation hDiscr Φ Y M ε r n₁ n₂ hn₁ hY hn₂ hr0 hr hMem43 hYBound26 hCurveAux hPBound t s ht hs
   have hN1Ge2 : (1 : ℝ) ≤ n₁ := by exact_mod_cast hn₁.pos
   have htY : |t.im| ≤ Y := by
     refine ht.trans (le_trans ?_ hY)
     rw [div_le_one (by linarith)]
     exact hN1Ge2
-  refine hDiscr3 (Φ t) r M _ n₂ hn₂ hr0 hr (hYBound26 t htY) (fun s hs => (hCurveAux t s htY hs).2) ?_ s hs
+  refine hDiscr (Φ t) r M _ n₂ hn₂ hr0 hr (hYBound26 t htY) (fun s hs => (hCurveAux t s htY hs).2) ?_ s hs
   intro j hj
   have hsj := norm_sample_point_le_one hr0 hr n₂ j
-  exact hRelation24 (fun t => Φ t _) Y M ε n₁ hn₁ hY (hMem43 _ hsj) (fun t ht => hCurveAux t _ ht hsj)
-    (fun i hi => hPBound9 i hi j hj) t ht
+  exact hRelation (fun t => Φ t _) Y M ε n₁ hn₁ hY (hMem43 _ hsj) (fun t ht => hCurveAux t _ ht hsj)
+    (fun i hi => hPBound i hi j hj) t ht
 
 end ArithmeticResults.EllipticTorsionTheory.FinalCountingInequality

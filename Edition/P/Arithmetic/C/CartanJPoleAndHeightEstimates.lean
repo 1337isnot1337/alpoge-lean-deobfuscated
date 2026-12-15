@@ -11,7 +11,7 @@ public import P.Arithmetic.P.PrimeOrderAndRamificationIndex
 
 noncomputable section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open StatementData ArithmeticResults IsDedekindDomain NumberField Real Module UpperHalfPlane Matrix
 open scoped MatrixGroups ModularForm Classical
@@ -47,21 +47,21 @@ theorem map_jInv_eq_c4_c6_ratio (W : WeierstrassCurve F) (φ : F →+* ℂ) :
 theorem map_j_mul_discriminant_eq_e4_cube (W : WeierstrassCurve F) (hΔ : W.Δ ≠ 0) (φ : F →+* ℂ) (τ : ℍ)
     (μ : ℂ) (hM : IsScaledEisensteinPair (φ W.c₄) (φ W.c₆) τ μ) :
     φ (jInv2 W) * ModularForm.discriminant τ = ModularForm.E₄ τ ^ 3 := by
-  obtain ⟨hμ, h4, h6⟩ := hM
+  obtain ⟨hμ, h4, hc6⟩ := hM
   have hD : φ W.Δ = μ ^ 12 * ModularForm.discriminant τ := by
     have h1 := map_discriminant_relation W φ
-    rw [h4, h6, ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq] at *
+    rw [h4, hc6, ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq] at *
     linear_combination h1 / 1728
-  have hDeltaAux : φ W.Δ ≠ 0 := (map_ne_zero φ).2 hΔ
+  have hDiscNe : φ W.Δ ≠ 0 := (map_ne_zero φ).2 hΔ
   have hd : ModularForm.discriminant τ ≠ 0 := by
-    intro h; rw [h, mul_zero] at hD; exact hDeltaAux hD
+    intro h; rw [h, mul_zero] at hD; exact hDiscNe hD
   rw [jInv2, map_div₀, map_pow, hD, h4]
   field_simp
 
 theorem order_prime_le_finrank (w : HeightOneSpectrum (𝓞 F)) {p : ℕ} (hp : p.Prime)
     (hWitness : w.valuation F (p : F) < 1) : projectiveVanishingOrder w (p : F) ≤ finrank ℚ F := by
-  rw [ArithmeticCore.IntegralPointXBound.ArithmeticHeightEstimates.prime_order_eq_ramification_index F w p hp hWitness]
-  have := ArithmeticCore.IntegralPointXBound.ArithmeticHeightEstimates.PrimeOrderRamificationIndex.lies_over_of_prime_valuation_lt_one w hp hWitness
+  rw [ArithmeticCore.IntegralPointXBound.Ramification2.prime_order_eq_ramification_index F w p hp hWitness]
+  have := ArithmeticCore.IntegralPointXBound.Ramification2.PrimeOrderRamificationIndex.lies_over_of_prime_valuation_lt_one w hp hWitness
   have : Fact p.Prime := ⟨hp⟩
   have : (Ideal.span {(p : ℤ)}).IsPrime :=
     (Ideal.span_singleton_prime (by exact_mod_cast hp.ne_zero)).mpr (Nat.prime_iff_prime_int.mp hp)
@@ -83,14 +83,14 @@ theorem finite_place_le_one_of_valuation_le_one {x : F} (h : ∀ w : HeightOneSp
     HeightOneSpectrum.adicAbv_def]
   exact_mod_cast (WithZeroMulInt.toNNReal_le_one_iff (HeightOneSpectrum.one_lt_absNorm_nnreal _)).2 (h _)
 
-theorem no_j_pole_above_prime (hSum2 : JPoleOrderBoundAbovePrime) (W : WeierstrassCurve F) {p : ℕ}
-    (w : HeightOneSpectrum (𝓞 F)) (hΔ : W.Δ ≠ 0) (hp : p.Prime) (hPow20 : 20 ≤ p)
+theorem no_j_pole_above_prime (hLocalBound41 : JPoleOrderBoundAbovePrime) (W : WeierstrassCurve F) {p : ℕ}
+    (w : HeightOneSpectrum (𝓞 F)) (hΔ : W.Δ ≠ 0) (hp : p.Prime) (hTwentyLe5 : 20 ≤ p)
     (hd : 2 * finrank ℚ F + 1 < p) (hN : HasCartanNormalizerImage W p)
     (hj : 1 < w.valuation F (jInv2 W)) (hWitness : w.valuation F (p : F) ≠ 1) : False := by
   have hle : w.valuation F (p : F) ≤ 1 := by
     simpa using w.valuation_le_one (K := F) (p : 𝓞 F)
   have hlt := lt_of_le_of_ne hle hWitness
-  have h1 := hSum2 F W p w hΔ hp hPow20 hd hN hlt
+  have h1 := hLocalBound41 F W p w hΔ hp hTwentyLe5 hd hN hlt
   have h2 := order_prime_le_finrank w hp hlt
   have h3 : projectiveVanishingOrder w (jInv2 W) ≤ -1 := by
     have h0 : w.valuation F (jInv2 W) ≠ 0 := ne_of_gt (lt_trans zero_lt_one hj)
@@ -98,7 +98,7 @@ theorem no_j_pole_above_prime (hSum2 : JPoleOrderBoundAbovePrime) (W : Weierstra
     rw [WithZero.log_one] at h4
     unfold projectiveVanishingOrder
     omega
-  have hp2 : (20 : ℤ) ≤ p := by exact_mod_cast hPow20
+  have hp2 : (20 : ℤ) ≤ p := by exact_mod_cast hTwentyLe5
   have hd' : 2 * (finrank ℚ F : ℤ) + 1 < p := by exact_mod_cast hd
   have hP : (0 : ℤ) ≤ (p : ℤ) ^ 2 - 1 := by nlinarith
   nlinarith [mul_le_mul_of_nonneg_left h3 hP]
@@ -130,9 +130,9 @@ private theorem two_pow_sixteen_le_two_pow (m : ℕ) (h : 16 ≤ m) : (2 : ℕ) 
 theorem two_pow_sixteen_le_huge_prime_threshold : (2 : ℕ) ^ 16 ≤ hugePrimeThreshold := two_pow_sixteen_le_two_pow (2 ^ 160) (by norm_num)
 
 theorem eight_le_log_of_huge_threshold {p : ℕ} (hp : hugePrimeThreshold ≤ p) : 8 ≤ log p := by
-  have hSixteenLe : (2 : ℝ) ^ 16 ≤ p := by
+  have hpLarge : (2 : ℝ) ^ 16 ≤ p := by
     exact_mod_cast two_pow_sixteen_le_huge_prime_threshold.trans hp
-  have h := Real.log_le_log (by positivity) hSixteenLe
+  have h := Real.log_le_log (by positivity) hpLarge
   rw [Real.log_pow] at h
   have := Real.log_two_gt_d9
   push_cast at h
@@ -159,15 +159,15 @@ theorem tensor_action_mul_const2 {p : ℕ} [Fact p.Prime] (ρ : SL(2, ZMod p) �
   simp only [tensorAction, Finset.sum_mul, mul_assoc]
 
 theorem tensor_neg_one_fixes_theta {p n s k : ℕ} [Fact p.Prime] (hMod : ThetaEtaTransformationAndExpansion) {κ : (Fin 3 → ℤ) → ℤ}
-    {ρ : SL(2, ZMod p) →* Matrix (ZMod p) (ZMod p) ℂ} (hPow20 : 20 ≤ p) (hT : admissibleParams p n s k)
+    {ρ : SL(2, ZMod p) →* Matrix (ZMod p) (ZMod p) ℂ} (hTwentyLe5 : 20 ≤ p) (hT : admissibleParams p n s k)
     (hS : IsTernaryThetaKernel n κ) (hW : IsWeilRepresentation ρ) (τ : ℍ) :
     tensorAction ρ (-1) (thetaComponent κ τ) = thetaComponent κ τ := by
   have hk : Even k := by
     rcases hT.2.2 with ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ <;> decide
   funext x
-  have h := (hMod p n s k κ ρ hPow20 hT hS hW).1 (-1) τ x
+  have h := (hMod p n s k κ ρ hTwentyLe5 hT hS hW).1 (-1) τ x
   have hη : ModularForm.eta τ ^ s ≠ 0 := pow_ne_zero _ (ModularForm.eta_ne_zero τ.2)
-  have hl : ((fun τ ↦ dual_span_cover κ s τ x) ∣[(k : ℤ)] (-1 : SL(2, ℤ))) τ = dual_span_cover κ s τ x := by
+  have hl : ((fun τ ↦ twistedForm κ s τ x) ∣[(k : ℤ)] (-1 : SL(2, ℤ))) τ = twistedForm κ s τ x := by
     have hd : denom (SpecialLinearGroup.toGL (-1 : SL(2, ℤ))) (τ : ℂ) = -1 := by
       simp [denom, SpecialLinearGroup.toGL]
     have hz : (-1 : ℂ) ^ (-(k : ℤ)) = 1 := by
@@ -186,31 +186,31 @@ end CartanJHeightAlternative
 
 open CartanJHeightAlternative in
 theorem cartan_j_height_alternative : CartanJHeightAlternative := by
-  intro truncatedSupportFiber hSum2 hCx hMod hTLeH F _ _ W p n s k _ κ ρ hΔ hPhiAux2 hd hN hT hS hW
-  have hPow20 := twenty_le_of_huge_threshold hPhiAux2
+  intro hMainLemma hLocalBound41 hCx hMod hEtaAux F _ _ W p n s k _ κ ρ hΔ hPhiAux hd hN hT hS hW
+  have hTwentyLe5 := twenty_le_of_huge_threshold hPhiAux
   have hp : p.Prime := Fact.out
-  by_cases hUpperEstimate : ∃ w : HeightOneSpectrum (𝓞 F), 1 < w.valuation F (jInv2 W)
-  · obtain ⟨w, hw⟩ := hUpperEstimate
+  by_cases hNonintegral : ∃ w : HeightOneSpectrum (𝓞 F), 1 < w.valuation F (jInv2 W)
+  · obtain ⟨w, hw⟩ := hNonintegral
     by_cases hWitness : w.valuation F (p : F) = 1
     · right
       obtain ⟨ι, -⟩ := exists_extension_to_algebraic_closure (Classical.arbitrary (InfinitePlace F)).embedding
       obtain ⟨τ, μ, hτ, hM, -, -⟩ := hMod (ι (algebraMap F _ W.c₄)) (ι (algebraMap F _ W.c₆))
         (map_c4_cube_ne_c6_sq W hΔ (ι.comp (algebraMap F _)))
-      exact ⟨ι, τ, μ, hτ, hM, fun J hIndexJ ↦ truncatedSupportFiber p n s k κ ρ J F (ι.comp (algebraMap F _)) (jInv2 W) τ w
-        hPhiAux2 hT hS hW hIndexJ (map_j_mul_discriminant_eq_e4_cube W hΔ (ι.comp (algebraMap F _)) τ μ hM) hw hWitness⟩
-    · exact (no_j_pole_above_prime hSum2 W w hΔ hp hPow20 hd hN hw hWitness).elim
-  · push Not at hUpperEstimate
-    by_cases hUpper : ∀ σ : F →+* ℂ, log (max 1 ‖σ (jInv2 W)‖) ≤ 7 * log p ^ 20 + 100
-    · exact Or.inl ((ht_le_of_finite_and_infinite_bounds hUpperEstimate hUpper).trans (seven_mul_pow_twenty_add_le_pow_twenty_one (eight_le_log_of_huge_threshold hPhiAux2)))
+      exact ⟨ι, τ, μ, hτ, hM, fun J hIndexJ ↦ hMainLemma p n s k κ ρ J F (ι.comp (algebraMap F _)) (jInv2 W) τ w
+        hPhiAux hT hS hW hIndexJ (map_j_mul_discriminant_eq_e4_cube W hΔ (ι.comp (algebraMap F _)) τ μ hM) hw hWitness⟩
+    · exact (no_j_pole_above_prime hLocalBound41 W w hΔ hp hTwentyLe5 hd hN hw hWitness).elim
+  · push Not at hNonintegral
+    by_cases hArchBound12 : ∀ σ : F →+* ℂ, log (max 1 ‖σ (jInv2 W)‖) ≤ 7 * log p ^ 20 + 100
+    · exact Or.inl ((ht_le_of_finite_and_infinite_bounds hNonintegral hArchBound12).trans (seven_mul_pow_twenty_add_le_pow_twenty_one (eight_le_log_of_huge_threshold hPhiAux)))
     · right
-      push Not at hUpper
-      obtain ⟨σ, hσ⟩ := hUpper
+      push Not at hArchBound12
+      obtain ⟨σ, hσ⟩ := hArchBound12
       obtain ⟨ι, hι⟩ := exists_extension_to_algebraic_closure σ
-      obtain ⟨τ, μ, hτ, hM, -, hlog⟩ := hMod (σ W.c₄) (σ W.c₆) (map_c4_cube_ne_c6_sq W hΔ σ)
-      rw [← map_jInv_eq_c4_c6_ratio] at hlog
-      have hMapAux4 : log p ^ 20 ≤ τ.im := by linarith
+      obtain ⟨τ, μ, hτ, hM, -, hImBound⟩ := hMod (σ W.c₄) (σ W.c₆) (map_c4_cube_ne_c6_sq W hΔ σ)
+      rw [← map_jInv_eq_c4_c6_ratio] at hImBound
+      have hImLower : log p ^ 20 ≤ τ.im := by linarith
       refine ⟨ι, τ, μ, hτ, by rw [hι, hι]; exact hM, fun J hIndexJ ↦ ?_⟩
-      exact hCx p n κ ρ J τ hPhiAux2 hT.1 hS hW (representation_neg_one_mul_self ρ) (tensor_neg_one_fixes_theta hTLeH hPow20 hT hS hW τ)
-        hIndexJ hτ hMapAux4
+      exact hCx p n κ ρ J τ hPhiAux hT.1 hS hW (representation_neg_one_mul_self ρ) (tensor_neg_one_fixes_theta hEtaAux hTwentyLe5 hT hS hW τ)
+        hIndexJ hτ hImLower
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

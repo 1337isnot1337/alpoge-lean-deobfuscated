@@ -36,18 +36,18 @@ theorem uniform_count_of_curve_dimension : WeightedHeightOfIntegralPointBound :=
     have h1 := congrFun h 1
     simp only [f, Matrix.cons_val_zero, Matrix.cons_val_one] at h0 h1
     exact Prod.ext h0 h1
-  have hdeg : ∀ F ∈ ({H} : Set BinaryPolynomial2), F.totalDegree ≤ n := by
+  have hDegH : ∀ F ∈ ({H} : Set BinaryPolynomial2), F.totalDegree ≤ n := by
     intro F hF
     rw [Set.mem_singleton_iff] at hF
     subst hF
     omega
-  have key := hK n 2 (by omega) Y hY {H} (T.map ⟨f, hf⟩) hdeg
+  have key := hK n 2 (by omega) Y hY {H} (T.map ⟨f, hf⟩) hDegH
     (krullDim_quotient_principal_le_one hH) (by
       intro x hx
       rw [Finset.mem_map] at hx
       obtain ⟨z, hz, rfl⟩ := hx
       obtain ⟨hs, h0, hnot⟩ := hT z hz
-      have hAtomCount2 : 1 + |(z.1 : ℝ)| + |(z.2 : ℝ)| ≤ Y := hs
+      have hSizeLe : 1 + |(z.1 : ℝ)| + |(z.2 : ℝ)| ≤ Y := hs
       refine ⟨fun i => ?_, fun F hF => ?_, ?_⟩
       · fin_cases i
         · simp [f]
@@ -56,13 +56,13 @@ theorem uniform_count_of_curve_dimension : WeightedHeightOfIntegralPointBound :=
           linarith [abs_nonneg (z.1 : ℝ)]
       · rw [Set.mem_singleton_iff] at hF
         subst hF
-        have hPoint4 : (fun i => (((f z) i : ℤ) : ℚ)) = ![(z.1 : ℚ), (z.2 : ℚ)] := by
+        have hCastPair : (fun i => (((f z) i : ℤ) : ℚ)) = ![(z.1 : ℚ), (z.2 : ℚ)] := by
           funext i
           fin_cases i <;> rfl
         simp only [Function.Embedding.coeFn_mk]
-        rw [hPoint4]
+        rw [hCastPair]
         exact h0
-      · rintro ⟨p, ⟨i, hi⟩, hp0, hSeriesAux⟩
+      · rintro ⟨p, ⟨i, hi⟩, hp0, hpVal⟩
         apply hnot
         refine ⟨p 0, p 1, ?_, by simpa [f] using hp0 0, by simpa [f] using hp0 1, ?_⟩
         · fin_cases i
@@ -72,7 +72,7 @@ theorem uniform_count_of_curve_dimension : WeightedHeightOfIntegralPointBound :=
             funext i
             fin_cases i <;> rfl
           rw [hp]
-          exact hSeriesAux H rfl)
+          exact hpVal H rfl)
   rw [Finset.card_map] at key
   have hε' : (1 / (n + 1 : ℝ)) ≤ ε := by
     have h1 : 1 / ε ≤ (n : ℝ) :=

@@ -90,8 +90,8 @@ theorem transfer (Φ : MvPolynomial ℕ ℤ)
     rw [aeval_selected_denominator_poly, representative_or_zero_range_restrict hT]
   have h1 := hΨ ℂ (selectCoordinates (List.range N) η) (by rw [hη]; exact hWitness.1)
   rw [hη, ← one_div, h, zero_mul] at h1
-  let auxMap : MvPolynomial (Fin N) ℤ := aeval (fun l => if h : l < N then X ⟨l, h⟩ else 0) Ψ
-  have hTransform2 : ∀ w : ℕ → ℂ, aeval (fun j : Fin N => w j) auxMap = aeval (selectCoordinates (List.range N) w) Ψ := by
+  let psiFin : MvPolynomial (Fin N) ℤ := aeval (fun l => if h : l < N then X ⟨l, h⟩ else 0) Ψ
+  have hPsiEval : ∀ w : ℕ → ℂ, aeval (fun j : Fin N => w j) psiFin = aeval (selectCoordinates (List.range N) w) Ψ := by
     intro w
     rw [aeval_aeval11]
     congr 2
@@ -99,8 +99,8 @@ theorem transfer (Φ : MvPolynomial ℕ ℤ)
     rw [representativeOrZero_range]
     split_ifs <;> simp
   have h2 : aeval (selectCoordinates (List.range N) x) Ψ = 0 := by
-    rw [← hTransform2]
-    exact hbelow auxMap (by rw [hTransform2]; exact h1.symm)
+    rw [← hPsiEval]
+    exact hbelow psiFin (by rw [hPsiEval]; exact h1.symm)
   have hd : c.1.val (selectCoordinates T (extendByZero12 y)) ≠ 0 := by
     intro e
     apply hD
@@ -110,9 +110,9 @@ theorem transfer (Φ : MvPolynomial ℕ ℤ)
   have h3 : aeval (extendByZero12 y) Ψ = 0 := by
     apply i.injective
     rw [ringHom_map_aeval, embedding_comp_zero_extension i hy, h2, map_zero]
-  have hDetNe6 : aeval (extendByZero12 y) (selectedDenominatorPoly T c.1) = c.1.val (selectCoordinates T (extendByZero12 y)) := aeval_selected_denominator_poly _ _ _
-  have h4 := hΨ F (extendByZero12 y) (by rw [hDetNe6]; exact hd)
-  rw [hDetNe6, h3, ← one_div] at h4
+  have hProjEval : aeval (extendByZero12 y) (selectedDenominatorPoly T c.1) = c.1.val (selectCoordinates T (extendByZero12 y)) := aeval_selected_denominator_poly _ _ _
+  have h4 := hΨ F (extendByZero12 y) (by rw [hProjEval]; exact hd)
+  rw [hProjEval, h3, ← one_div] at h4
   exact (mul_eq_zero.1 h4).resolve_right (pow_ne_zero _ hd)
 
 include hWitness hT hbelow hD hy in

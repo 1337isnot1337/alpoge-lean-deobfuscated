@@ -24,11 +24,11 @@ theorem exists_primitive_element_presentation2 {F : Type} [Field F] [CharZero F]
   have hinj : Function.Injective (MvPolynomial.aeval t : MvPolynomial (Fin r) ℚ →ₐ[ℚ] F) := hT.1
   let _ : Algebra (MvPolynomial (Fin r) ℚ) F :=
     (MvPolynomial.aeval t : MvPolynomial (Fin r) ℚ →ₐ[ℚ] F).toRingHom.toAlgebra
-  have hRF : ∀ p, algebraMap (MvPolynomial (Fin r) ℚ) F p = MvPolynomial.aeval t p := fun _ => rfl
+  have hAlgMapEq : ∀ p, algebraMap (MvPolynomial (Fin r) ℚ) F p = MvPolynomial.aeval t p := fun _ => rfl
   have _ : FaithfulSMul (MvPolynomial (Fin r) ℚ) F :=
     (faithfulSMul_iff_algebraMap_injective _ F).2 hinj
   let _ : Algebra (FractionRing (MvPolynomial (Fin r) ℚ)) F := FractionRing.liftAlgebra _ F
-  have hInjective10 : Function.Injective
+  have hInj : Function.Injective
       (algebraMap (MvPolynomial (Fin r) ℚ) (FractionRing (MvPolynomial (Fin r) ℚ))) :=
     IsFractionRing.injective _ _
   have _ : Algebra.IsAlgebraic (MvPolynomial (Fin r) ℚ) F := by
@@ -37,12 +37,12 @@ theorem exists_primitive_element_presentation2 {F : Type} [Field F] [CharZero F]
       hT.1.aevalEquiv.toRingHom (RingHom.id F) hT.1.aevalEquiv.surjective Function.injective_id
       (RingHom.ext fun p => hT.1.algebraMap_aevalEquiv p)
   have _ : Algebra.IsAlgebraic (FractionRing (MvPolynomial (Fin r) ℚ)) F :=
-    Algebra.IsAlgebraic.extendScalars hInjective10
+    Algebra.IsAlgebraic.extendScalars hInj
   have _ : CharZero (FractionRing (MvPolynomial (Fin r) ℚ)) :=
     ⟨fun a b h => Nat.cast_injective (R := F) (by simpa using congrArg (algebraMap _ F) h)⟩
   have _ : FiniteDimensional (FractionRing (MvPolynomial (Fin r) ℚ)) F := by
     obtain ⟨S, hS⟩ := hFG
-    have hKTop :
+    have hAdjoinTop :
         IntermediateField.adjoin (FractionRing (MvPolynomial (Fin r) ℚ)) (S : Set F) = ⊤ := by
       rw [eq_top_iff]
       intro x _
@@ -56,14 +56,14 @@ theorem exists_primitive_element_presentation2 {F : Type} [Field F] [CharZero F]
     have hfd : FiniteDimensional (FractionRing (MvPolynomial (Fin r) ℚ))
         (IntermediateField.adjoin (FractionRing (MvPolynomial (Fin r) ℚ)) (S : Set F)) :=
       IntermediateField.finiteDimensional_adjoin fun x _ => Algebra.IsIntegral.isIntegral x
-    rw [hKTop] at hfd
+    rw [hAdjoinTop] at hfd
     exact IntermediateField.topEquiv.toLinearEquiv.finiteDimensional
   obtain ⟨α, hα⟩ := Field.exists_primitive_element (FractionRing (MvPolynomial (Fin r) ℚ)) F
-  obtain ⟨y, hy0, hThetaInt⟩ :=
+  obtain ⟨y, hy0, hyIntegral⟩ :=
     (Algebra.IsAlgebraic.isAlgebraic (R := MvPolynomial (Fin r) ℚ) α).exists_integral_multiple
   set θ := y • α with hθ
   have hy : algebraMap (MvPolynomial (Fin r) ℚ) F y ≠ 0 := (map_ne_zero_iff _ hinj).2 hy0
-  have hAdjoinTop7 : IntermediateField.adjoin (FractionRing (MvPolynomial (Fin r) ℚ)) {θ} = ⊤ := by
+  have hAdjoinTop2 : IntermediateField.adjoin (FractionRing (MvPolynomial (Fin r) ℚ)) {θ} = ⊤ := by
     refine top_le_iff.1 (hα ▸ IntermediateField.adjoin_simple_le_iff.2 ?_)
     have hAlphaEq : α = (algebraMap (FractionRing (MvPolynomial (Fin r) ℚ)) F
         (algebraMap (MvPolynomial (Fin r) ℚ) _ y))⁻¹ * θ := by
@@ -72,15 +72,15 @@ theorem exists_primitive_element_presentation2 {F : Type} [Field F] [CharZero F]
     exact mul_mem (inv_mem (IntermediateField.algebraMap_mem _ _))
       (IntermediateField.mem_adjoin_simple_self _ θ)
   set P := minpoly (MvPolynomial (Fin r) ℚ) θ with hPEq
-  have hPm : P.Monic := minpoly.monic hThetaInt
-  have hNatDegEq : 0 < P.natDegree := minpoly.natDegree_pos hThetaInt
+  have hPMonic : P.Monic := minpoly.monic hyIntegral
+  have hPDegPos : 0 < P.natDegree := minpoly.natDegree_pos hyIntegral
   have hPK : minpoly (FractionRing (MvPolynomial (Fin r) ℚ)) θ =
       P.map (algebraMap (MvPolynomial (Fin r) ℚ) (FractionRing (MvPolynomial (Fin r) ℚ))) :=
-    minpoly.isIntegrallyClosed_eq_field_fractions' _ hThetaInt
+    minpoly.isIntegrallyClosed_eq_field_fractions' _ hyIntegral
   have hMapMonic2 : (P.map (algebraMap (MvPolynomial (Fin r) ℚ)
-      (FractionRing (MvPolynomial (Fin r) ℚ)))).Monic := hPm.map _
+      (FractionRing (MvPolynomial (Fin r) ℚ)))).Monic := hPMonic.map _
   have hMapIrred : (P.map (algebraMap (MvPolynomial (Fin r) ℚ)
-      (FractionRing (MvPolynomial (Fin r) ℚ)))).natDegree = P.natDegree := hPm.natDegree_map _
+      (FractionRing (MvPolynomial (Fin r) ℚ)))).natDegree = P.natDegree := hPMonic.natDegree_map _
   have hAevalZero9 : Polynomial.aeval θ (P.map (algebraMap (MvPolynomial (Fin r) ℚ)
       (FractionRing (MvPolynomial (Fin r) ℚ)))) = 0 := by
     rw [← hPK]; exact minpoly.aeval _ θ
@@ -90,7 +90,7 @@ theorem exists_primitive_element_presentation2 {F : Type} [Field F] [CharZero F]
     intro x
     have hx : x ∈
         (IntermediateField.adjoin (FractionRing (MvPolynomial (Fin r) ℚ)) {θ}).toSubalgebra := by
-      rw [hAdjoinTop7]; trivial
+      rw [hAdjoinTop2]; trivial
     rw [IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic
       (Algebra.IsAlgebraic.isAlgebraic θ),
       Algebra.adjoin_singleton_eq_range_aeval] at hx
@@ -105,7 +105,7 @@ theorem exists_primitive_element_presentation2 {F : Type} [Field F] [CharZero F]
       have := congrArg Polynomial.natDegree h
       rw [hMapIrred, Polynomial.natDegree_one] at this
       omega
-    obtain ⟨d, hd, hqPos2⟩ := IsLocalization.integerNormalization_spec
+    obtain ⟨d, hd, hNormSpec⟩ := IsLocalization.integerNormalization_spec
       (nonZeroDivisors (MvPolynomial (Fin r) ℚ)) q'
     refine ⟨fun j => (IsLocalization.integerNormalization
       (nonZeroDivisors (MvPolynomial (Fin r) ℚ)) q').coeff j, d, nonZeroDivisors.ne_zero hd, ?_⟩
@@ -116,10 +116,10 @@ theorem exists_primitive_element_presentation2 {F : Type} [Field F] [CharZero F]
     rw [Algebra.smul_def]
     congr 1
     rw [eq_div_iff hd']
-    have hc := congrArg (fun p => Polynomial.coeff p j) hqPos2
+    have hc := congrArg (fun p => Polynomial.coeff p j) hNormSpec
     rw [Polynomial.coeff_map, Polynomial.coeff_smul, Algebra.smul_def] at hc
     beta_reduce
-    rw [← hRF, ← hRF]
+    rw [← hAlgMapEq, ← hAlgMapEq]
     conv_rhs => rw [IsScalarTower.algebraMap_apply (MvPolynomial (Fin r) ℚ)
       (FractionRing (MvPolynomial (Fin r) ℚ)) F, hc]
     rw [map_mul, ← IsScalarTower.algebraMap_apply, mul_comm]
@@ -134,8 +134,8 @@ theorem exists_primitive_element_presentation2 {F : Type} [Field F] [CharZero F]
   refine ⟨θ, P, Polynomial.C c₂ * IsLocalization.integerNormalization
       (nonZeroDivisors (MvPolynomial (Fin r) ℚ)) a,
     Polynomial.C c₁ * IsLocalization.integerNormalization
-      (nonZeroDivisors (MvPolynomial (Fin r) ℚ)) b, c₁ * c₂, hPm,
-    (minpoly.prime_of_isIntegrallyClosed hThetaInt).irreducible, hNatDegEq,
+      (nonZeroDivisors (MvPolynomial (Fin r) ℚ)) b, c₁ * c₂, hPMonic,
+    (minpoly.prime_of_isIntegrallyClosed hyIntegral).irreducible, hPDegPos,
     (Polynomial.aeval_def θ P).symm.trans (minpoly.aeval _ θ), ?_,
     mul_ne_zero (nonZeroDivisors.ne_zero hc₁) (nonZeroDivisors.ne_zero hc₂), ?_, hrep⟩
   ·
@@ -153,7 +153,7 @@ theorem exists_primitive_element_presentation2 {F : Type} [Field F] [CharZero F]
     exact sum_mem fun j _ => mul_mem (div_mem (hmem _) (hmem _))
       (pow_mem (IntermediateField.subset_adjoin ℚ _ (Set.mem_insert _ _)) _)
   ·
-    apply Polynomial.map_injective _ hInjective10
+    apply Polynomial.map_injective _ hInj
     simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C, ha, hb,
       ← Polynomial.derivative_map, Algebra.smul_def, Polynomial.algebraMap_apply, map_mul]
     linear_combination (Polynomial.C (algebraMap (MvPolynomial (Fin r) ℚ)

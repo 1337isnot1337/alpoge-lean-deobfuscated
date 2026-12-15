@@ -41,50 +41,50 @@ theorem exists_integral_translate_of_cover (S : ProductCompatibility) {Ω : Type
   let i : O →ₐ[S.k] Ω :=
     { O.subtype with commutes' := fun c => (IsScalarTower.algebraMap_apply S.k S.E Ω c).symm }
   let φ : O →ₐ[S.k] IsLocalRing.ResidueField O := { π with commutes' := fun _ => rfl }
-  obtain ⟨o, hLambdaEmpty, hXiBase, hXiBall⟩ := hξ
+  obtain ⟨o, hoProp, hXiO, hXiBall⟩ := hξ
   let a : Fin (S.r + 1) → O := fun l => ⟨ξ l / ξ o, hXiBall l⟩
   have hPa : P.Has2 fun l => i (a l) := by
-    have h := hP.smul (inv_ne_zero hXiBase)
+    have h := hP.smul (inv_ne_zero hXiO)
     have he : (fun l => i (a l)) = (ξ o)⁻¹ • ξ := funext fun l => by
       show ξ l / ξ o = (ξ o)⁻¹ * ξ l
       rw [div_eq_inv_mul]
     rw [he]
     exact h
-  have hao : a o = 1 := Subtype.ext (div_self hXiBase)
+  have hao : a o = 1 := Subtype.ext (div_self hXiO)
   obtain ⟨X, hX⟩ : ∃ X : S.G.RationalPoint2 (IsLocalRing.ResidueField O), X.Has2 fun l => φ (a l) := by
-    refine importedLogForms.RationalPoint2.exists_point_of_equations S.homogeneous (fun t => ?_) ⟨o, hLambdaEmpty, by show φ (a o) ≠ 0; rw [hao, map_one]; exact one_ne_zero⟩
+    refine importedLogForms.RationalPoint2.exists_point_of_equations S.homogeneous (fun t => ?_) ⟨o, hoProp, by show φ (a o) ≠ 0; rw [hao, map_one]; exact one_ne_zero⟩
     have h0 := hPa.satisfies_equations S.homogeneous t
     rw [aeval_map_algHom i a] at h0
     rw [aeval_map_algHom φ a, (map_eq_zero_iff i Subtype.val_injective).1 h0, map_zero]
   obtain ⟨j, hj⟩ := hcov (IsLocalRing.ResidueField O) X
   refine ⟨j, fun τ => ?_⟩
-  obtain ⟨x', hx', hXOne2, hMapScale⟩ := hj τ
+  obtain ⟨x', hx', hxOne, hxSpec⟩ := hj τ
   obtain ⟨o', y, -, hy⟩ := importedLogForms.RationalPoint2.exists_normalized_rep S.homogeneous (S.act2 τ (s j))
-  have hyImage : (S.const Ω (S.act2 τ (s j))).Has2 fun l => i (f (y l)) :=
+  have hConstEval : (S.const Ω (S.act2 τ (s j))).Has2 fun l => i (f (y l)) :=
     S.G.map_has_coords S.homogeneous (IsScalarTower.toAlgHom S.k S.E Ω) hy
-  have hyAux4 : (S.const (IsLocalRing.ResidueField O) (S.act2 τ (s j))).Has2 fun l => φ (f (y l)) :=
+  have hResidueEval : (S.const (IsLocalRing.ResidueField O) (S.act2 τ (s j))).Has2 fun l => φ (f (y l)) :=
     S.G.map_has_coords S.homogeneous (IsScalarTower.toAlgHom S.k S.E (IsLocalRing.ResidueField O)) hy
-  obtain ⟨z, hInDomain, hzM⟩ := S.G.exists_common_sub_coords i Subtype.val_injective φ a (fun l => f (y l)) hPa hyImage hX hyAux4
-  obtain ⟨u, hu, hzu⟩ := hx'.exists_finite_approx_smul hzM
-  have hz4 : ∀ l, π (z l) = u * x' l := fun l => congrFun hzu l
-  have hzEq : π (z chartIndex4) = u := by rw [hz4, hXOne2, mul_one]
+  obtain ⟨z, hzSpec, hzLift⟩ := S.G.exists_common_sub_coords i Subtype.val_injective φ a (fun l => f (y l)) hPa hConstEval hX hResidueEval
+  obtain ⟨u, hu, hzu⟩ := hx'.exists_finite_approx_smul hzLift
+  have hzImage : ∀ l, π (z l) = u * x' l := fun l => congrFun hzu l
+  have hzIndex : π (z chartIndex4) = u := by rw [hzImage, hxOne, mul_one]
   obtain ⟨b, hb⟩ : ∃ b : O, z chartIndex4 * b = 1 :=
-    ((IsLocalRing.residue_ne_zero_iff_isUnit _).1 (by rw [hzEq]; exact hu)).exists_right_inv
-  have hbAux8 : (b : Ω) ≠ 0 := right_ne_zero_of_mul_eq_one (congrArg Subtype.val hb)
+    ((IsLocalRing.residue_ne_zero_iff_isUnit _).1 (by rw [hzIndex]; exact hu)).exists_right_inv
+  have hbNeZero : (b : Ω) ≠ 0 := right_ne_zero_of_mul_eq_one (congrArg Subtype.val hb)
   have hπ : ∀ l, π (z l * b) = x' l := fun l => by
-    have h1 : u * π b = 1 := by rw [← hzEq, ← map_mul, hb, map_one]
-    rw [map_mul, hz4]
+    have h1 : u * π b = 1 := by rw [← hzIndex, ← map_mul, hb, map_one]
+    rw [map_mul, hzImage]
     linear_combination x' l * h1
   obtain ⟨c, hc⟩ : ∃ c : O, aeval (fun l => z l * b) q * c = 1 := by
     refine ((IsLocalRing.residue_ne_zero_iff_isUnit _).1 ?_).exists_right_inv
     rw [← aeval_int_map_ringHom π]
     simp only [hπ]
-    exact hMapScale
-  have hCAux8 : ((aeval (fun l => z l * b) q : O) : Ω) * (c : Ω) = 1 := congrArg Subtype.val hc
+    exact hxSpec
+  have hEvalMul : ((aeval (fun l => z l * b) q : O) : Ω) * (c : Ω) = 1 := congrArg Subtype.val hc
   have hx : aeval (fun l => i (z l * b)) q = ((aeval (fun l => z l * b) q : O) : Ω) :=
     aeval_int_map_ringHom (algebraMap O Ω) _ q
   refine ⟨fun l => i (z l * b), ?_, ?_, ?_, fun l => (z l * b).2, ?_⟩
-  · have h := hInDomain.smul hbAux8
+  · have h := hzSpec.smul hbNeZero
     have he : (fun l => i (z l * b)) = (b : Ω) • fun l => i (z l) := funext fun l => by
       show (z l : Ω) * b = (b : Ω) * z l
       ring
@@ -94,8 +94,8 @@ theorem exists_integral_translate_of_cover (S : ProductCompatibility) {Ω : Type
     rw [hb]
     rfl
   · rw [hx]
-    exact left_ne_zero_of_mul_eq_one hCAux8
-  · rw [hx, inv_eq_of_mul_eq_one_right hCAux8]
+    exact left_ne_zero_of_mul_eq_one hEvalMul
+  · rw [hx, inv_eq_of_mul_eq_one_right hEvalMul]
     exact c.2
 
 end IntegralApproximationReduction

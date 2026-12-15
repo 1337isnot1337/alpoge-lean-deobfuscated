@@ -10,8 +10,8 @@ noncomputable section
 namespace ArithmeticCore.WeightedCopyFamily
 open WeightedHeightBounds StatementData NumberField Height MvPolynomial Module V V.CenteredGaussianCombinations
 
-def ExplicitInequalities2 : Prop := ∀ unitEdge 𝒟 e B C, weightedMinorHeightBound unitEdge 𝒟 e B C →
-  tangentFormHeightBound unitEdge 𝒟 (liftedBound e) (lift e B) (lift e C) ∧
-      planeCurveHeightBound2 unitEdge 𝒟 (liftedBound e) (lift e B) (lift e C)
+def ExplicitInequalities2 : Prop := ∀ premise 𝒟 e B C, weightedMinorHeightBound premise 𝒟 e B C →
+  tangentFormHeightBound premise 𝒟 (liftedBound e) (lift e B) (lift e C) ∧
+      planeCurveHeightBound2 premise 𝒟 (liftedBound e) (lift e B) (lift e C)
 
 end ArithmeticCore.WeightedCopyFamily

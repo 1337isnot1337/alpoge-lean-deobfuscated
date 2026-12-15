@@ -95,8 +95,7 @@ def denominatorEvalPoly (t : ℤ) : MvPolynomial (ParamVars3 d n) ℤ :=
 def pointRelation2 (z : Fin 2 → ℤ) : MvPolynomial (ParamVars3 d n) ℤ :=
   MvPolynomial.C (z 0) * (numeratorEvalPoly z - parameterVar (.inr (.inr 0)) * denominatorEvalPoly (z 0)) *
     (numeratorEvalPoly z - parameterVar (.inr (.inr 1)) * denominatorEvalPoly (z 0)) *
-      homogeneousEvalPoly 2 (numeratorEvalPoly z) (denominatorEvalPoly (z 0)) n - homogeneousEvalPoly 1
-          (numeratorEvalPoly z) (denominatorEvalPoly (z 0)) (n + 2)
+      homogeneousEvalPoly 2 (numeratorEvalPoly z) (denominatorEvalPoly (z 0)) n - homogeneousEvalPoly 1 (numeratorEvalPoly z) (denominatorEvalPoly (z 0)) (n + 2)
 
 def nonvanishingRelation (i₀ i₁ : Fin d) (j₀ e : Fin (n + 1)) : MvPolynomial (ParamVars3 d n) ℤ :=
   parameterVar (.inl (i₀, j₀)) * parameterVar (.inr (.inl (0, e))) -
@@ -183,7 +182,7 @@ theorem two_pole_data_of_common_zero {F : Type} [Field F] [CharZero F] (S : F �
   have hNonzero := one_ne_zero (α := F)
   rw [← hinv] at hNonzero
   simp only [mul_ne_zero_iff] at hNonzero
-  obtain ⟨⟨⟨⟨⟨-, hαβ⟩, hpα⟩, hpDvd3⟩, hbe⟩, hm⟩ := hNonzero
+  obtain ⟨⟨⟨⟨⟨-, hαβ⟩, hpα⟩, hpBeta⟩, hbe⟩, hm⟩ := hNonzero
   have hcoeff : ∀ c : Fin 3, ∀ j, S ((coeffPoly3 u c).coeff j) := fun c j => by
     rw [coeff_poly_of_bounded_coeffs]
     split_ifs
@@ -196,7 +195,7 @@ theorem two_pole_data_of_common_zero {F : Type} [Field F] [CharZero F] (S : F �
     E ∪ ((T.image fun z : Fin 2 → ℤ => z 0).filter fun t : ℤ => (coeffPoly3 u 0).eval (t : F) = 0),
     ⟨nat_degree_bivariate_poly_lt u (Nat.zero_lt_of_lt i₀.isLt), fun i => (nat_degree_bivariate_coeff_le2 u i).trans
       (by omega), hB, (natDegree_coeffPoly_le u 0).trans (by omega), fun i j => ?_, hcoeff 0⟩, ?_, sub_ne_zero.1 hαβ,
-    hpα, hpDvd3, (natDegree_coeffPoly_le u 1).trans (by omega), (natDegree_coeffPoly_le u 2).trans (by omega), hS _, hS _,
+    hpα, hpBeta, (natDegree_coeffPoly_le u 1).trans (by omega), (natDegree_coeffPoly_le u 2).trans (by omega), hS _, hS _,
     fun j => ⟨hcoeff 1 j, hcoeff 2 j⟩, ?_, ?_⟩
   · rw [coeff_coeff_bivariate_poly]
     split_ifs
@@ -223,11 +222,11 @@ theorem two_pole_data_of_common_zero {F : Type} [Field F] [CharZero F] (S : F �
       rw [Finset.mem_coe, Finset.mem_filter] at ht
       simp [Multiset.mem_toFinset, mem_roots hB, ht.2]
     omega
-  · intro z hz hNormLe6
-    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_image, not_or, not_and] at hNormLe6
-    have hb : (coeffPoly3 u 0).eval (z 0 : F) ≠ 0 := hNormLe6.2 ⟨z, hz, rfl⟩
+  · intro z hz hzCond5
+    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_image, not_or, not_and] at hzCond5
+    have hb : (coeffPoly3 u 0).eval (z 0 : F) ≠ 0 := hzCond5.2 ⟨z, hz, rfl⟩
     refine ⟨hb, ?_⟩
-    have h := hu _ (Set.mem_insert_of_mem _ ⟨z, ⟨hz, hNormLe6.1⟩, rfl⟩)
+    have h := hu _ (Set.mem_insert_of_mem _ ⟨z, ⟨hz, hzCond5.1⟩, rfl⟩)
     rw [aeval_pointRelation_eq u z hb, mul_eq_zero] at h
     exact sub_eq_zero.1 (h.resolve_left (pow_ne_zero _ hb))
 
@@ -237,8 +236,8 @@ section Zero
 variable {k : Type} [Field k]
 
 theorem exists_common_zero_of_two_pole_witness {T : Finset (Fin 2 → ℤ)} {E : Finset ℤ} {A : k[X][X]} {B p r : k[X]} {α β : k}
-    (hA : A.natDegree < d) (hCoeffAux4 : ∀ i, (A.coeff i).natDegree ≤ n) (hB : B.natDegree ≤ n) (hp : p.natDegree ≤ n)
-    (hr : r.natDegree ≤ n) (hαβ : α ≠ β) (hpα : p.eval α ≠ 0) (hpDvd3 : p.eval β ≠ 0)
+    (hA : A.natDegree < d) (hCoeffDeg9 : ∀ i, (A.coeff i).natDegree ≤ n) (hB : B.natDegree ≤ n) (hp : p.natDegree ≤ n)
+    (hr : r.natDegree ≤ n) (hαβ : α ≠ β) (hpα : p.eval α ≠ 0) (hpBeta : p.eval β ≠ 0)
     (hT : ∀ z ∈ T, z 0 ∉ E → B.eval (z 0 : k) ≠ 0 ∧
       z 0 * (evalFraction A B z - α) * (evalFraction A B z - β) * r.eval (evalFraction A B z) = p.eval (evalFraction A B z))
     {i₀ i₁ : Fin d} {j₀ e : Fin (n + 1)} (hbe : B.coeff e ≠ 0)
@@ -246,13 +245,13 @@ theorem exists_common_zero_of_two_pole_witness {T : Finset (Fin 2 → ℤ)} {E :
     ∃ u : ParamVars3 d n → k, IsCommonZero (relationSystem2 T E i₀ i₁ j₀ e) u := by
   have hNonzero : (α - β) * p.eval α * p.eval β * B.coeff e *
       ((A.coeff i₀).coeff j₀ * B.coeff e - (A.coeff i₁).coeff e * (if (i₀ : ℕ) = 0 then B.coeff j₀ else 0)) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (sub_ne_zero.2 hαβ) hpα) hpDvd3) hbe) hm
+    mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (sub_ne_zero.2 hαβ) hpα) hpBeta) hbe) hm
   obtain ⟨w, hw⟩ : ∃ w : k, 1 = w * ((α - β) * p.eval α * p.eval β * B.coeff e *
       ((A.coeff i₀).coeff j₀ * B.coeff e - (A.coeff i₁).coeff e * (if (i₀ : ℕ) = 0 then B.coeff j₀ else 0))) :=
     ⟨_, (inv_mul_cancel₀ hNonzero).symm⟩
   set u : ParamVars3 d n → k := Sum.elim (fun x => (A.coeff x.1).coeff x.2)
     (Sum.elim (fun x => (![B, p, r] x.1).coeff x.2) ![α, β, w])
-  have hPolyBound4 : ∀ c : Fin 3, coeffPoly3 u c = ![B, p, r] c := by
+  have hCoordEq : ∀ c : Fin 3, coeffPoly3 u c = ![B, p, r] c := by
     intro c
     ext j
     rw [coeff_poly_of_bounded_coeffs]
@@ -265,20 +264,20 @@ theorem exists_common_zero_of_two_pole_witness {T : Finset (Fin 2 → ℤ)} {E :
     rw [coeff_coeff_bivariate_poly]
     split_ifs with h h'
     · rfl
-    · exact (coeff_eq_zero_of_natDegree_lt ((hCoeffAux4 i).trans_lt (by omega))).symm
+    · exact (coeff_eq_zero_of_natDegree_lt ((hCoeffDeg9 i).trans_lt (by omega))).symm
     · rw [coeff_eq_zero_of_natDegree_lt (show A.natDegree < i by omega)]
       simp
-  have h0 : coeffPoly3 u 0 = B := hPolyBound4 0
-  have h1 : coeffPoly3 u 1 = p := hPolyBound4 1
-  have h2 : coeffPoly3 u 2 = r := hPolyBound4 2
+  have h0 : coeffPoly3 u 0 = B := hCoordEq 0
+  have h1 : coeffPoly3 u 1 = p := hCoordEq 1
+  have h2 : coeffPoly3 u 2 = r := hCoordEq 2
   refine ⟨u, fun f hf => ?_⟩
-  rcases hf with rfl | ⟨z, ⟨hz, hNormLe6⟩, rfl⟩
+  rcases hf with rfl | ⟨z, ⟨hz, hzCond5⟩, rfl⟩
   · rw [aeval_nonvanishing_constraint, aeval_coefficient_minor, h1]
     simp only [u, Sum.elim_inl, Sum.elim_inr, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.vecHead, Matrix.vecTail]
     rw [sub_eq_zero, hw]
     split_ifs <;> simp <;> ring
-  · obtain ⟨hb, hz'⟩ := hT z hz hNormLe6
+  · obtain ⟨hb, hz'⟩ := hT z hz hzCond5
     rw [← h0] at hb
     rw [aeval_pointRelation_eq u z hb, hnum, h0, h1, h2]
     simp [u, hz']
@@ -305,8 +304,7 @@ theorem admissible_scale_const {s : ℕ} {m : ℤ} (h : m.natAbs ≤ 2 ^ s) : Ad
 theorem admissible_scale_one (e s : ℕ) : AdmissibleScale e s (1 : MvPolynomial σ ℤ) := by
   simpa using (admissible_scale_const (σ := σ) (s := s) (m := 1) (by simp [Nat.one_le_two_pow])).mono (Nat.zero_le e) le_rfl
 
-theorem AdmissibleScale.sub2 {e s : ℕ} {P Q : MvPolynomial σ ℤ} (hP : AdmissibleScale e s P) (hQ :
-    AdmissibleScale e s Q) : AdmissibleScale e (s + 1) (P - Q) := by
+theorem AdmissibleScale.sub2 {e s : ℕ} {P Q : MvPolynomial σ ℤ} (hP : AdmissibleScale e s P) (hQ : AdmissibleScale e s Q) : AdmissibleScale e (s + 1) (P - Q) := by
   refine ⟨(MvPolynomial.totalDegree_sub _ _).trans (max_le hP.1 hQ.1), ?_⟩
   rw [sub_eq_add_neg]
   exact (polynomial_bound_properties2 σ σ s s P (-Q)).2.2.2.2.2.1 hP.2 ((polynomial_bound_properties2 σ σ s s Q 0).2.2.2.2.1 hQ.2)
@@ -316,8 +314,7 @@ theorem AdmissibleScale.mul {e e' s s' : ℕ} {P Q : MvPolynomial σ ℤ} (hP : 
   ⟨(MvPolynomial.totalDegree_mul _ _).trans (add_le_add hP.1 hQ.1),
     (polynomial_bound_properties2 σ σ s s' P Q).2.2.2.2.2.2.1 hP.2 hQ.2⟩
 
-theorem AdmissibleScale.pow {e s : ℕ} {P : MvPolynomial σ ℤ} (hP : AdmissibleScale e s P) (m : ℕ) :
-    AdmissibleScale (m * e) (m * s) (P ^ m) :=
+theorem AdmissibleScale.pow {e s : ℕ} {P : MvPolynomial σ ℤ} (hP : AdmissibleScale e s P) (m : ℕ) : AdmissibleScale (m * e) (m * s) (P ^ m) :=
   ⟨(MvPolynomial.totalDegree_pow _ _).trans (Nat.mul_le_mul_left _ hP.1),
     (polynomial_bound_properties2 σ σ s 0 P 0).2.2.2.2.2.2.2.1 hP.2 m⟩
 
@@ -330,16 +327,16 @@ theorem admissible_scale_sum {ι : Type} {e s : ℕ} (t : Finset ι) (f : ι →
 theorem AdmissibleScale.sized_of_admissibleScale {e s : ℕ} {P : MvPolynomial σ ℤ} (h : AdmissibleScale e s P) : Sized2 e s P := by
   refine ⟨h.1, ?_⟩
   have h2 : ((∑ a ∈ P.support, (P.coeff a).natAbs : ℕ) : ℝ) ≤ (2 : ℝ) ^ s := by exact_mod_cast h.2.2
-  have hExp : (2 : ℝ) ^ s ≤ exp s := by
+  have hTwoPowLe : (2 : ℝ) ^ s ≤ exp s := by
     rw [← mul_one (s : ℝ), Real.exp_nat_mul]
     exact pow_le_pow_left₀ (by norm_num) (by linarith [Real.add_one_le_exp 1]) s
-  refine le_trans (le_of_eq ?_) (h2.trans hExp)
+  refine le_trans (le_of_eq ?_) (h2.trans hTwoPowLe)
   push_cast [Nat.cast_natAbs, Int.cast_abs]
   rfl
 
 end VariableIndex
 
-section RootDifferenceSystemSizeBound
+section Bounded4
 variable {L : ℕ}
 
 theorem admissible_numerator_eval_poly (hdn : d ≤ n) {z : Fin 2 → ℤ} (hz : ∀ i, (z i).natAbs ≤ 2 ^ L) :
@@ -377,8 +374,7 @@ theorem admissible_denominator_eval_poly {t : ℤ} (ht : t.natAbs ≤ 2 ^ L) :
   simp only [Finset.card_univ, Fintype.card_fin] at this
   exact this.mono le_rfl (by nlinarith)
 
-theorem admissible_homogeneous_eval_poly {s e : ℕ} {a b : MvPolynomial (ParamVars3 d n) ℤ} (ha :
-    AdmissibleScale 1 s a) (hb : AdmissibleScale 1 s b)
+theorem admissible_homogeneous_eval_poly {s e : ℕ} {a b : MvPolynomial (ParamVars3 d n) ℤ} (ha : AdmissibleScale 1 s a) (hb : AdmissibleScale 1 s b)
     (hs : 1 ≤ s) (he : n ≤ e) (c : Fin 3) : AdmissibleScale (e + 1) ((e + 1) * s + (n + 1)) (homogeneousEvalPoly c a b e) := by
   have hValLe7 : ∀ j : Fin (n + 1), AdmissibleScale (e + 1) ((e + 1) * s)
       (parameterVar (.inr (.inl (c, j))) * a ^ (j : ℕ) * b ^ (e - j)) := by
@@ -399,28 +395,28 @@ theorem admissible_two_pole_equations {T : Finset (Fin 2 → ℤ)} {E : Finset �
   set S := (2 * n + 1) * L + 2 * n + 2 with hS
   have hX : ∀ x : ParamVars3 d n, AdmissibleScale 1 S (parameterVar x) := fun x => (admissible_scale_var x).mono le_rfl (by omega)
   have h1 : AdmissibleScale 1 S (1 : MvPolynomial (ParamVars3 d n) ℤ) := admissible_scale_one 1 S
-  rintro f (rfl | ⟨z, ⟨hzBound3, -⟩, rfl⟩)
+  rintro f (rfl | ⟨z, ⟨hzMem53, -⟩, rfl⟩)
   · have hαβ := (hX (.inr (.inr 0))).sub2 (hX (.inr (.inr 1)))
     have hpα := admissible_homogeneous_eval_poly (hX (.inr (.inr 0))) h1 (by omega) le_rfl 1
-    have hpDvd3 := admissible_homogeneous_eval_poly (hX (.inr (.inr 1))) h1 (by omega) le_rfl 1
-    have hIte : AdmissibleScale 1 S (if (i₀ : ℕ) = 0 then parameterVar (d := d) (n := n) (.inr (.inl (0, j₀))) else 0) := by
+    have hpBeta := admissible_homogeneous_eval_poly (hX (.inr (.inr 1))) h1 (by omega) le_rfl 1
+    have hBaseMem : AdmissibleScale 1 S (if (i₀ : ℕ) = 0 then parameterVar (d := d) (n := n) (.inr (.inl (0, j₀))) else 0) := by
       split_ifs
       exacts [hX _, admissible_scale_zero 1 S]
-    have hMin2 := ((hX (.inl (i₀, j₀))).mul (hX (.inr (.inl (0, e))))).sub2 ((hX (.inl (i₁, e))).mul hIte)
-    have hProdBound := (((((hX (.inr (.inr 2))).mul hαβ).mul hpα).mul hpDvd3).mul (hX (.inr (.inl (0, e))))).mul hMin2
-    exact (hProdBound.mono (by nlinarith) (by nlinarith)).sub2 (admissible_scale_one _ _)
-  · have hA := admissible_numerator_eval_poly (d := d) hdn (hz z hzBound3)
-    have hB := admissible_denominator_eval_poly (d := d) (n := n) (hz z hzBound3 0)
+    have hProdMem := ((hX (.inl (i₀, j₀))).mul (hX (.inr (.inl (0, e))))).sub2 ((hX (.inl (i₁, e))).mul hBaseMem)
+    have hProd23 := (((((hX (.inr (.inr 2))).mul hαβ).mul hpα).mul hpBeta).mul (hX (.inr (.inl (0, e))))).mul hProdMem
+    exact (hProd23.mono (by nlinarith) (by nlinarith)).sub2 (admissible_scale_one _ _)
+  · have hA := admissible_numerator_eval_poly (d := d) hdn (hz z hzMem53)
+    have hB := admissible_denominator_eval_poly (d := d) (n := n) (hz z hzMem53 0)
     have hC : AdmissibleScale 1 S (MvPolynomial.C (z 0) : MvPolynomial (ParamVars3 d n) ℤ) :=
-      (admissible_scale_const ((hz z hzBound3 0).trans (Nat.pow_le_pow_right (by norm_num) (by nlinarith)))).mono (by omega) le_rfl
+      (admissible_scale_const ((hz z hzMem53 0).trans (Nat.pow_le_pow_right (by norm_num) (by nlinarith)))).mono (by omega) le_rfl
     have hD : ∀ x, AdmissibleScale 2 (S + S + 1) (numeratorEvalPoly (d := d) (n := n) z - parameterVar x * denominatorEvalPoly (z 0)) :=
       fun x => (hA.mono (by omega) (by omega)).sub2 ((hX x).mul hB)
     have h2 := admissible_homogeneous_eval_poly hA hB (by omega) le_rfl 2
     have h3 := admissible_homogeneous_eval_poly hA hB (by omega) (by omega : n ≤ n + 2) 1
-    have hProdBound := ((hC.mul (hD (.inr (.inr 0)))).mul (hD (.inr (.inr 1)))).mul h2
-    exact (hProdBound.mono (by nlinarith) (by nlinarith)).sub2 (h3.mono (by nlinarith) (by nlinarith))
+    have hProd23 := ((hC.mul (hD (.inr (.inr 0)))).mul (hD (.inr (.inr 1)))).mul h2
+    exact (hProd23.mono (by nlinarith) (by nlinarith)).sub2 (h3.mono (by nlinarith) (by nlinarith))
 
-end RootDifferenceSystemSizeBound
+end Bounded4
 
 section Bounds
 
@@ -441,14 +437,13 @@ theorem two_pole_cost_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (n : ℕ) : 
   have g2 : (n + 3) ^ 2 ≤ G^[4] n := by
     rw [sq]
     exact hG.1.val_prod_le_add g1 g1
-  have hComp10 : G ((n + 3) ^ 2) ≤ G^[5] n := hG.1.growth_le_step g2
-  have hComp11 : n + 12 ≤ G^[12] n := hG.1.add_le_iterate 12 n
-  have hSizeBound9 : (n + 12) * (n + 12) ≤ G^[13] n := hG.1.val_prod_le_add hComp11 hComp11
-  have hGLe4 : (n + 12) * (n + 12) * (n + 12) ≤ G^[14] n := hG.1.val_prod_le_add hSizeBound9 (hG.1.up hComp11 (by norm_num))
-  have hDoubleG : 2 * scaleParameter2 n ≤ G^[14] n := le_trans (by unfold scaleParameter2; nlinarith) hGLe4
-  have hDoubleBound : G ((n + 3) ^ 2) * (2 * scaleParameter2 n) ≤ G^[15] n :=
-      hG.1.val_prod_le_add (hG.1.up hComp10 (by norm_num)) hDoubleG
-  exact hG.le hDoubleBound (by norm_num)
+  have hGSqLe : G ((n + 3) ^ 2) ≤ G^[5] n := hG.1.growth_le_step g2
+  have hAddLe : n + 12 ≤ G^[12] n := hG.1.add_le_iterate 12 n
+  have hSqLe : (n + 12) * (n + 12) ≤ G^[13] n := hG.1.val_prod_le_add hAddLe hAddLe
+  have hCubeLe : (n + 12) * (n + 12) * (n + 12) ≤ G^[14] n := hG.1.val_prod_le_add hSqLe (hG.1.up hAddLe (by norm_num))
+  have hTwoHeightLe : 2 * scaleParameter2 n ≤ G^[14] n := le_trans (by unfold scaleParameter2; nlinarith) hCubeLe
+  have hProdLe : G ((n + 3) ^ 2) * (2 * scaleParameter2 n) ≤ G^[15] n := hG.1.val_prod_le_add (hG.1.up hGSqLe (by norm_num)) hTwoHeightLe
+  exact hG.le hProdLe (by norm_num)
 
 theorem le_twoPoleHeightFactor_mul (n K : ℕ) (hK : 1 ≤ K) :
     1 + ((2 * n + 8) * ((2 * n + 1) * (2 * K) + 2 * n + 2) + 2 * n + 4) ≤ scaleParameter2 n * K := by
@@ -463,16 +458,15 @@ end Bounds
 end TwoPoleDescent
 
 open Polynomial ArithmeticCore.V.Vojta NumberField Height Real TwoPoleDescent in
-theorem bounded_descent_two_pole_data : ∀ (G G' : ℕ → ℕ) (hG : Lift G G') (zero : BoundedNumberFieldZero G),
-    NumberFieldDescendable G' TwoPoleData := by
-  intro G G' hG zero d n J T hdn hIndexJ hT hD
-  obtain ⟨A, B, p, r, α, β, E, ⟨hAConditions, hCoeffAux4, hB0, hB5, -, -⟩, hCeilBound3, hαβ, hpα, hpDvd3, hp, hr, -, -, -, hE, hTE⟩ := hD
+theorem bounded_descent_two_pole_data : ∀ (G G' : ℕ → ℕ) (hG : Lift G G') (zero : BoundedNumberFieldZero G), NumberFieldDescendable G' TwoPoleData := by
+  intro G G' hG zero d n J T hdn hJBound hT hD
+  obtain ⟨A, B, p, r, α, β, E, ⟨hPairForm, hCoeffDeg9, hB0, hB2, -, -⟩, hCeilBound, hαβ, hpα, hpBeta, hp, hr, -, -, -, hE, hTE⟩ := hD
   have hd : 0 < d := by omega
   have hbe : B.coeff B.natDegree ≠ 0 := leadingCoeff_ne_zero.2 hB0
   obtain ⟨i, j, hij⟩ : ∃ i j, (A.coeff i).coeff j ≠
       ((C (C ((A.coeff 0).coeff B.natDegree / B.coeff B.natDegree) * B)).coeff i).coeff j := by
     by_contra! h
-    exact hCeilBound3 _ (Polynomial.ext fun i => Polynomial.ext fun j => h i j)
+    exact hCeilBound _ (Polynomial.ext fun i => Polynomial.ext fun j => h i j)
   have hi : i < d := by
     by_contra hi
     refine hij ?_
@@ -480,9 +474,9 @@ theorem bounded_descent_two_pole_data : ∀ (G G' : ℕ → ℕ) (hG : Lift G G'
   have hj : j < n + 1 := by
     by_contra hj
     refine hij ?_
-    rw [coeff_eq_zero_of_natDegree_lt (p := A.coeff i) (n := j) ((hCoeffAux4 i).trans_lt (by omega)), coeff_C]
+    rw [coeff_eq_zero_of_natDegree_lt (p := A.coeff i) (n := j) ((hCoeffDeg9 i).trans_lt (by omega)), coeff_C]
     split_ifs
-    · rw [coeff_C_mul, coeff_eq_zero_of_natDegree_lt (p := B) (n := j) (hB5.trans_lt (by omega)), mul_zero]
+    · rw [coeff_C_mul, coeff_eq_zero_of_natDegree_lt (p := B) (n := j) (hB2.trans_lt (by omega)), mul_zero]
     · rfl
   have hm : (A.coeff i).coeff j * B.coeff B.natDegree -
       (A.coeff 0).coeff B.natDegree * (if i = 0 then B.coeff j else 0) ≠ 0 := by
@@ -497,15 +491,15 @@ theorem bounded_descent_two_pole_data : ∀ (G G' : ℕ → ℕ) (hG : Lift G G'
       rw [coeff_zero]
       exact h0.resolve_right hbe
   obtain ⟨u, hu⟩ := exists_common_zero_of_two_pole_witness (E := E) (i₀ := ⟨i, hi⟩) (i₁ := ⟨0, hd⟩) (j₀ := ⟨j, hj⟩)
-    (e := ⟨B.natDegree, by omega⟩) hAConditions hCoeffAux4 hB5 hp hr hαβ hpα hpDvd3 hTE hbe hm
+    (e := ⟨B.natDegree, by omega⟩) hPairForm hCoeffDeg9 hB2 hp hr hαβ hpα hpBeta hTE hbe hm
   have hz : ∀ z ∈ T, ∀ i, (z i).natAbs ≤ 2 ^ (2 * ⌈J⌉₊) := fun z hz i => natAbs_le_two_pow_ceil (hT z hz i)
   have hcard : Fintype.card (ParamVars3 d n) ≤ (n + 3) ^ 2 := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
     nlinarith
-  obtain ⟨F, _, _, v, hUpper, hWitness, hHeight⟩ := zero ((n + 3) ^ 2) _ (ParamVars3 d n) _ hcard (Nat.cast_nonneg _)
+  obtain ⟨F, _, _, v, hFDim, hWitness, hFProp⟩ := zero ((n + 3) ^ 2) _ (ParamVars3 d n) _ hcard (Nat.cast_nonneg _)
     (fun f hf => (admissible_two_pole_equations hdn hz f hf).sized_of_admissibleScale) ⟨u, hu⟩
   have hK : 1 ≤ ⌈J⌉₊ := Nat.one_le_iff_ne_zero.2 (by simp; linarith)
-  have hIdealLe : (⌈J⌉₊ : ℝ) ≤ 2 * J := by linarith [Nat.ceil_lt_add_one (show 0 ≤ J by linarith)]
+  have hCeilLe : (⌈J⌉₊ : ℝ) ≤ 2 * J := by linarith [Nat.ceil_lt_add_one (show 0 ≤ J by linarith)]
   have hN := two_pole_cost_le_lift hG n
   have key : (G ((n + 3) ^ 2) : ℝ) * (1 + (((2 * n + 8) * ((2 * n + 1) * (2 * ⌈J⌉₊) + 2 * n + 2) + 2 * n + 4 : ℕ) : ℝ)) ≤
       G' n * J := by
@@ -521,10 +515,10 @@ theorem bounded_descent_two_pole_data : ∀ (G G' : ℕ → ℕ) (hG : Lift G G'
         ≤ G ((n + 3) ^ 2) * (scaleParameter2 n * (2 * J)) := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg _)
       _ = G ((n + 3) ^ 2) * (2 * scaleParameter2 n) * J := by ring
       _ ≤ G' n * J := mul_le_mul_of_nonneg_right hN' (by linarith)
-  have hGStep : G ((n + 3) ^ 2) ≤ G' n :=
+  have hGLe : G ((n + 3) ^ 2) ≤ G' n :=
     le_trans (Nat.le_mul_of_pos_right _ (by unfold scaleParameter2; omega)) hN
-  refine ⟨F, _, _, ⟨hUpper.1.trans hGStep, hUpper.2.trans key⟩,
-    two_pole_data_of_common_zero _ ?_ (by omega) rfl v (fun x => (hHeight x).trans key) hWitness⟩
+  refine ⟨F, _, _, ⟨hFDim.1.trans hGLe, hFDim.2.trans key⟩,
+    two_pole_data_of_common_zero _ ?_ (by omega) rfl v (fun x => (hFProp x).trans key) hWitness⟩
   simp only [logHeight₁_zero]
   positivity
 

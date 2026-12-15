@@ -134,7 +134,7 @@ theorem exists_valuation_ratio_step [CharZero L] (hw : IsNonarchimedean w) (hq :
     (hρ : w ρ ≤ 1) {a₀ y₀ a₁ y₁ : L} {expA3 f : ℚ} (hNotDvdDen : ¬ q ∣ expA3.den) (hf : ¬ q ∣ f.den)
     (hyx : w y₀ ≤ w (a₀ + y₀)) (ha : w a₀ = (q : ℝ) ^ (-(expA3 : ℝ)))
     (hy : w y₀ = (q : ℝ) ^ (-(f : ℝ)))
-    (hajNe : w (a₁ / a₀ - ρ * expA3) < 1) (hYApprox2 : w (y₁ / y₀ - ρ * f) < 1) :
+    (hRatioClose : w (a₁ / a₀ - ρ * expA3) < 1) (hYApprox2 : w (y₁ / y₀ - ρ * f) < 1) :
     ∃ e : ℚ, ¬ q ∣ e.den ∧ w (a₀ + y₀) = (q : ℝ) ^ (-(e : ℝ)) ∧
         w ((a₁ + y₁) / (a₀ + y₀) - ρ * e) < 1 := by
   have hqPos2 : (0 : ℝ) < q := by exact_mod_cast hq.pos
@@ -170,12 +170,12 @@ theorem exists_valuation_ratio_step [CharZero L] (hw : IsNonarchimedean w) (hq :
     have hu' : w (a₀ / (a₀ + y₀)) < 1 := by rw [map_div₀]; exact (div_lt_one (w.pos hx0)).mpr hlt
     refine ⟨f, hf, by rw [← hValYEqValSum]; exact hy, ?_⟩
     rw [key, sub_self, mul_zero, add_zero]
-    refine three _ _ _ (abv_mul_lt_one w hu hajNe) (abv_mul_lt_one w hWitness hYApprox2) (abv_mul_lt_one w hρ ?_)
+    refine three _ _ _ (abv_mul_lt_one w hu hRatioClose) (abv_mul_lt_one w hWitness hYApprox2) (abv_mul_lt_one w hρ ?_)
     rw [mul_comm]
     exact abv_mul_lt_one w (hdiff expA3 f hNotDvdDen hf) hu'
   · refine ⟨expA3, hNotDvdDen, by rw [← heq]; exact ha, ?_⟩
     rw [key, sub_self, mul_zero, zero_add]
-    refine three _ _ _ (abv_mul_lt_one w hu hajNe) (abv_mul_lt_one w hWitness hYApprox2) (abv_mul_lt_one w hρ ?_)
+    refine three _ _ _ (abv_mul_lt_one w hu hRatioClose) (abv_mul_lt_one w hWitness hYApprox2) (abv_mul_lt_one w hρ ?_)
     rcases hyx.lt_or_eq with hylt | hValYEqValSum
     · have hv' : w (y₀ / (a₀ + y₀)) < 1 := by rw [map_div₀]; exact (div_lt_one (w.pos hx0)).mpr hylt
       rw [mul_comm]

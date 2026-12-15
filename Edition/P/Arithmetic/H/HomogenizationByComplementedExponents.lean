@@ -54,9 +54,9 @@ theorem coeff_sum_monomial_injOn {σ α : Type} {s : Finset α} {e : α → σ �
   classical
   rw [coeff_sum, Finset.sum_eq_single a]
   · simp [coeff_monomial]
-  · intro b hb hNonzero
+  · intro b hb hbNeq
     rw [coeff_monomial, ite_eq_right_iff]
-    exact fun h => absurd (he (Finset.mem_coe.2 hb) (Finset.mem_coe.2 ha) h) hNonzero
+    exact fun h => absurd (he (Finset.mem_coe.2 hb) (Finset.mem_coe.2 ha) h) hbNeq
   · exact fun h => absurd ha h
 
 theorem coeff_sum_monomial_cases {σ α : Type} {s : Finset α} {e : α → σ →₀ ℕ}
@@ -136,8 +136,8 @@ theorem homogenization_properties : HomogenizationProperties := by
       fun a ha => complementedExponent_degree k ((le_totalDegree ha).trans hF)]
     simp only [complementedExponent_some]
     conv_rhs => rw [F.as_sum]
-  · intro H x t m J hIndexJ hHNonneg hHomog hQuadLower hx0 hx hRealization
-    obtain ⟨hdeg, hcoeff⟩ := hQuadLower
+  · intro H x t m J hTorusJ hHNonneg hHomog hQuadLower hx0 hx hEval
+    obtain ⟨hLower, hcoeff⟩ := hQuadLower
     have hinj := some_injOn_support_homogeneous hHomog
     unfold ArithmeticCore.UniformSelection.Core.IsTranslationBound SmallHeight
     refine ⟨dehomogenize12 H, ?_, ⟨?_, fun a => ?_⟩, ?_⟩
@@ -153,13 +153,13 @@ theorem homogenization_properties : HomogenizationProperties := by
     · rcases (show (dehomogenize12 H).coeff a = 0 ∨ ∃ d, (dehomogenize12 H).coeff a = H.coeff d from
         coeff_sum_monomial_cases hinj (fun d => H.coeff d) a) with h | ⟨d, h⟩
       · rw [h]
-        simp [integerLogHeight, hIndexJ]
+        simp [integerLogHeight, hTorusJ]
       · rw [h]
         exact hcoeff d
     · have key := aeval_sum_homogeneous_scaled (fun o => (x o : ℚ)) t hx k H.support (fun d => d)
         (fun d => H.coeff d) fun d hd => degree_eq_of_mem_support_homogeneous hHomog hd
-      rw [← H.as_sum, aeval_intCast_eq, hRealization, Int.cast_zero] at key
-      have hxZeroEq : ((x none : ℤ) : ℚ) ^ k ≠ 0 := pow_ne_zero _ (Int.cast_ne_zero.2 hx0)
-      exact (mul_eq_zero.1 key.symm).resolve_left hxZeroEq
+      rw [← H.as_sum, aeval_intCast_eq, hEval, Int.cast_zero] at key
+      have hPowNe : ((x none : ℤ) : ℚ) ^ k ≠ 0 := pow_ne_zero _ (Int.cast_ne_zero.2 hx0)
+      exact (mul_eq_zero.1 key.symm).resolve_left hPowNe
 
 end ArithmeticCore.UniformSelection.HasSmallRelation3

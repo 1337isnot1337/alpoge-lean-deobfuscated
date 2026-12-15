@@ -30,29 +30,29 @@ theorem iterate_and_comp_le_of_iterate_le {g s : ℕ} {G : ℕ → ℕ} (hG : Sh
 end LiftedPairHeightBounds
 
 theorem lifted_pair_height_bounds2 : EffectiveTranscendence.LiftedPairHeightBounds := by
-  intro hS s N e err hC hSumLe hG3 g P T m k r f p q hB hF _ hq F _ _ y hy
-  obtain ⟨G, hG, hPIn, hHG, -, hs⟩ := hC g
+  intro hS s N e err hC hSumLe hG2 g P T m k r f p q hB hF _ hq F _ _ y hy
+  obtain ⟨G, hG, hHeight, hHG, -, hs⟩ := hC g
   obtain ⟨hsj, hss⟩ := LiftedPairHeightBounds.iterate_and_comp_le_of_iterate_le hG hs
-  have hProductBound3 : m ≤ g := by have := hB.2.1; omega
-  have hLBound := log_abs_discr_nonneg36 F
-  have hENonneg := hSumLe g (finrank ℚ F) _ hLBound
-  have hNBound : 0 ≤ Real.log ((N g : ℕ) : ℝ) := Real.log_natCast_nonneg _
-  have hlog : (4 * m + 2 : ℝ) * Real.log ((N g : ℕ) : ℝ) ≤ (4 * g + 2 : ℝ) * Real.log ((N g : ℕ) : ℝ) :=
-    mul_le_mul_of_nonneg_right (by have : (m : ℝ) ≤ g := (by exact_mod_cast hProductBound3); linarith) hNBound
-  have hMul1 : (0 : ℝ) ≤ m * err g (finrank ℚ F) (Real.log |(discr F : ℝ)|) / finrank ℚ F :=
-    div_nonneg (mul_nonneg (Nat.cast_nonneg _) hENonneg) (Nat.cast_nonneg _)
+  have hmLe : m ≤ g := by have := hB.2.1; omega
+  have hDiscNonneg := log_abs_discr_nonneg36 F
+  have hSum := hSumLe g (finrank ℚ F) _ hDiscNonneg
+  have hLogNonneg : 0 ≤ Real.log ((N g : ℕ) : ℝ) := Real.log_natCast_nonneg _
+  have hLogMono : (4 * m + 2 : ℝ) * Real.log ((N g : ℕ) : ℝ) ≤ (4 * g + 2 : ℝ) * Real.log ((N g : ℕ) : ℝ) :=
+    mul_le_mul_of_nonneg_right (by have : (m : ℝ) ≤ g := (by exact_mod_cast hmLe); linarith) hLogNonneg
+  have hErrNonneg : (0 : ℝ) ≤ m * err g (finrank ℚ F) (Real.log |(discr F : ℝ)|) / finrank ℚ F :=
+    div_nonneg (mul_nonneg (Nat.cast_nonneg _) hSum) (Nat.cast_nonneg _)
   by_cases hf : f = 0
   · right
-    have hZeroTerm : (fun i => aeval y (p i)) = 0 := funext fun i => hy _ (by rw [← hq i, hf, Pi.zero_apply, mul_zero])
-    rw [hZeroTerm, logHeight_zero, zero_div]
+    have hEvalZero : (fun i => aeval y (p i)) = 0 := funext fun i => hy _ (by rw [← hq i, hf, Pi.zero_apply, mul_zero])
+    rw [hEvalZero, logHeight_zero, zero_div]
     have h1 := LangVojtaReduction.truncCount_nonneg P y
     have h2 : (0 : ℝ) ≤ (k + 1 / (g + 1) : ℝ) * (logHeight y / finrank ℚ F) :=
       mul_nonneg (by positivity) (div_nonneg (logHeight_nonneg y) (Nat.cast_nonneg _))
     have h3 : (0 : ℝ) ≤ m * P.truncCount2 y := mul_nonneg (Nat.cast_nonneg _) h1
-    have h4 : (0 : ℝ) ≤ (4 * g + 2 : ℝ) * Real.log ((N g : ℕ) : ℝ) := mul_nonneg (by positivity) hNBound
+    have h4 : (0 : ℝ) ≤ (4 * g + 2 : ℝ) * Real.log ((N g : ℕ) : ℝ) := mul_nonneg (by positivity) hLogNonneg
     beta_reduce
     linarith
-  rcases Dual.exists_dual_basis_point_height_transfer hS hG3 hB hF F y hy with hE | ⟨b, δ, z, hδ, hT, hD, hB', hF', hzy, hz⟩
+  rcases Dual.exists_dual_basis_point_height_transfer hS hG2 hB hF F y hy with hE | ⟨b, δ, z, hδ, hT, hD, hB', hF', hzy, hz⟩
   · exact Or.inl hE
   right
   subst hzy
@@ -63,7 +63,7 @@ theorem lifted_pair_height_bounds2 : EffectiveTranscendence.LiftedPairHeightBoun
       (k + 1 / (g + 1) : ℝ) * (logHeight (z.val ∘ P.x) / finrank ℚ F) +
         (m * err g (finrank ℚ F) (Real.log |(discr F : ℝ)|) / finrank ℚ F + (4 * m + 2) * Real.log ((N g : ℕ) : ℝ) + 1) :=
     hHG g g (s g) (N g) _ (withDerivationBasis P b) T m k r _ hT hB' hD hF' hf' hsj F z hz
-  have hA := (hPIn g (withDerivationBasis P b) T m k r _ hT hB' hD).1
+  have hA := (hHeight g (withDerivationBasis P b) T m k r _ hT hB' hD).1
   have hgs : g ≤ s g := le_trans (hG.le_growth_iterate 2 g) hss
   have hxA : ∀ c, P.x c ∈ z.A := fun c => hz.generic2 _ (alg_of_size_mono2 hgs (hB.1.2.2.1 c))
   have hmem : ∀ i, f i / δ ^ m ∈ z.A :=

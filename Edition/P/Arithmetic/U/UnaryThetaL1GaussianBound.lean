@@ -9,7 +9,7 @@ public import P.Arithmetic.U.UnaryThetaConcentrationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open Real UpperHalfPlane ArithmeticResults
 open scoped Classical
@@ -52,7 +52,7 @@ theorem unary_theta_l1_bound : UnaryThetaL1Bound := by
   have hFs : ∀ x, Summable (F x) := fun x =>
     Summable.of_nonneg_of_le (fun m => by simp only [hF]; split_ifs <;> positivity)
       (fun m => by simp only [hF]; split_ifs <;> simp [hg, (exp_pos _).le]) hgs
-  have pathRayCut : ∀ x : ZMod p, ‖unaryThetaComponent c τ x‖ ≤ ∑' m, F x m := by
+  have hTermBound : ∀ x : ZMod p, ‖unaryThetaComponent c τ x‖ ≤ ∑' m, F x m := by
     intro x
     unfold unaryThetaComponent
     have hn : (fun m : ℤ => ‖if (m : ZMod 48) = c ∧ (m : ZMod p) = x then
@@ -60,7 +60,7 @@ theorem unary_theta_l1_bound : UnaryThetaL1Bound := by
       funext m; simp only [hF, hg, hBetaDef]; split_ifs <;> simp [norm_exp_theta_term]
     rw [← hn]
     exact norm_tsum_le_tsum_norm (hn ▸ hFs x)
-  have hEstimate21 : ∑ x : ZMod p, ∑' m, F x m = ∑' m : ℤ, if (m : ZMod 48) = c then g m else 0 := by
+  have hSumEq : ∑ x : ZMod p, ∑' m, F x m = ∑' m : ℤ, if (m : ZMod 48) = c then g m else 0 := by
     rw [← Summable.tsum_finsetSum (fun x _ => hFs x)]
     congr 1; funext m
     simp only [hF]
@@ -78,15 +78,15 @@ theorem unary_theta_l1_bound : UnaryThetaL1Bound := by
         rw [show (48 : ZMod 48) = 0 by decide, zero_mul, add_zero, ZMod.natCast_zmod_val]
       simp only [this, ite_true, hg]; push_cast; ring_nf
     · intro m hm
-      have aut_preserves_and_inverse : (m : ZMod 48) = c := by
+      have hmMod : (m : ZMod 48) = c := by
         by_contra h; exact hm (by simp [h])
       have hd : ((48 : ℕ) : ℤ) ∣ m - c.val := by
         rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]; push_cast
-        rw [aut_preserves_and_inverse, ZMod.natCast_zmod_val, sub_self]
+        rw [hmMod, ZMod.natCast_zmod_val, sub_self]
       obtain ⟨k, hk⟩ := hd
       exact ⟨k, by simp only; omega⟩
   calc ∑ x : ZMod p, ‖unaryThetaComponent c τ x‖ ≤ ∑ x : ZMod p, ∑' m, F x m :=
-        Finset.sum_le_sum fun x _ => pathRayCut x
-    _ = shiftedGaussianSum c β := by rw [hEstimate21, step3]
+        Finset.sum_le_sum fun x _ => hTermBound x
+    _ = shiftedGaussianSum c β := by rw [hSumEq, step3]
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

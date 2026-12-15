@@ -1,0 +1,29 @@
+/- Reading edition
+Combines auxiliary results on Witt expansions and orbit constructions to show that the
+specified action on transported orbit lines agrees with renaming their parameters.
+-/
+
+import P.NumberFields.O.OrbitLineRenamingCompatibilityPart3
+import P.NumberFields.T.TeichmullerExpansionModuloPrimePowersPart3
+import P.NumberFields.C.CoordinateHyperplaneRepresentationPart3
+import P.NumberFields.S.SwappedLineLawProofPart3
+import P.NumberFields.L.LevelVectorCoordinateSwapPart3
+import P.NumberFields.L.LiftedGeneratorActionBasicsPart3
+import P.NumberFields.F.FreshFixedCoordinateExistsPart3
+import P.NumberFields.B.BasisLineRepresentationSupportPart3
+import P.NumberFields.P.PrimitiveLineRepresentationRenamingPart3
+import P.NumberFields.W.WittCoordinateWordExpansionPart3
+import P.NumberFields.S.SwapRenamingWordDuplicatePart3
+import P.NumberFields.O.OrbitPointRenamingUnderSwapsPart3
+import P.NumberFields.D.DisjointSupportGradingCancellationPart3
+import P.NumberFields.R.RenamingPreservesGradingCancellationPart3
+import P.NumberFields.S.ShiftedLineCancellationProofPart3
+
+namespace ArithmeticCore.NumberFields
+open AuxiliaryEstimates AuxiliaryEstimates.ProjectiveLineIndex
+
+theorem orbit_line_renaming_compat : OrbitLineRenamingCompatibility :=
+  orbitLineRenaming_of_inputs swapped_line_law swap_generator_exists liftedGeneratorAction_properties exists_fixed_fresh_coordinate basis_lines_supported renaming_line_compatibility (supported_teichmuller_words_exist exists_teichmuller_expansion_mod_pow)
+    swap_renaming_word_compat renaming_orbit_point_compat coordinate_filtration_renaming supported_step_cancellation renaming_preserves_steps shifted_line_cancellation
+
+end ArithmeticCore.NumberFields

@@ -130,12 +130,12 @@ theorem clipped_floor_le_taylor_jet_height (t : ℕ) (F : Type) [Field F] [Numbe
 
 theorem weighted_place_contribution_bounds {P Q : Type} [Fintype Q] (t : ℕ) {S₀ S : Finset P} (sub : S ⊆ S₀) (o δ y : P → ℕ)
     (cls : P → RelationIndex3 (clippedFloor t)) (μ : P → ℝ) (j : Q → Fin 3) (mult hLogDiffLe : Q → ℝ) {d h ν N L : ℝ} (hμ : ∀ v, 0 ≤ μ v)
-    (hMult : ∀ v, 0 ≤ mult v) (hd : ∑ v, mult v = d) (hMain7 : ∀ v, 0 ≤ hLogDiffLe v)
+    (hMultNonneg2 : ∀ v, 0 ≤ mult v) (hd : ∑ v, mult v = d) (hNonneg68 : ∀ v, 0 ≤ hLogDiffLe v)
     (admissibleMultiplicityFamilies : ∀ v ∈ S, (cls v).e = o v ∧ y v = 1 ∨ (cls v).e = clippedFloor t ∧ y v = o v / clippedFloor t ∧ clippedFloor t ^ 2 ≤ o v)
     (dropped : ∀ v ∈ S₀, v ∉ S → o v ≤ clippedFloor t ^ 2 * δ v)
     (lower : d * (3 * h - 20) ≤ ∑ v ∈ S₀, o v * μ v + ∑ v, mult v * hLogDiffLe v)
     (upper : ∑ v ∈ S₀, o v * μ v + ∑ v, mult v * hLogDiffLe v ≤ d * (3 * (h + ν)))
-    (radius2 : ∑ v ∈ S₀, μ v ≤ d * N) (biquadratic_eval_difference_bounds : ∑ v ∈ S₀, δ v * μ v ≤ d * L) (hL : 4 * L ≤ ν) (hν : (clippedFloor t : ℝ) ≤ ν)
+    (hMassSum2 : ∑ v ∈ S₀, μ v ≤ d * N) (hWeightedSum9 : ∑ v ∈ S₀, δ v * μ v ≤ d * L) (hL : 4 * L ≤ ν) (hν : (clippedFloor t : ℝ) ≤ ν)
     (size : ratio_const_of_sq_eq t * ν ≤ h) (hN : N ≤ (1 - 1 / (t + 1)) * h) :
     let g : RelationIndex3 (clippedFloor t) → ℕ := fun f => f.auxiliary_structure_of_components (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t))
     let C : ℕ := depthScaledWeightBound (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t))
@@ -154,9 +154,9 @@ theorem weighted_place_contribution_bounds {P Q : Type} [Fintype Q] (t : ℕ) {S
   obtain ⟨n, hn⟩ : ∃ n : ℝ, n = (certificateDepth 3 (certificateLevel t) : ℝ) + 1 := ⟨_, rfl⟩
   obtain ⟨T, hT⟩ : ∃ T : ℝ, T = baseMultiplicity (certificateDepth 3 (certificateLevel t)) := ⟨_, rfl⟩
   have n₁ : 1 ≤ n := hn ▸ le_add_of_nonneg_left (Nat.cast_nonneg _)
-  have hTEq7 : T = 8 * n ^ 2 := by rw [hT, hn, baseMultiplicity]; push_cast; ring
+  have hTEq : T = 8 * n ^ 2 := by rw [hT, hn, baseMultiplicity]; push_cast; ring
   have T₁ : n + 1 ≤ T := by nlinarith
-  have tFiltered : 4 ≤ T := by nlinarith
+  have hFourLeT : 4 ≤ T := by nlinarith
   have hs : ((rootAuxiliaryOffset 3 : ℕ) : ℝ) = 61 := by rw [show rootAuxiliaryOffset 3 = 61 from rfl]; norm_num
   have hD : ((auxiliaryDegreeAllowance (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) : ℕ) : ℝ) = T * (2 * (certificateLevel t + 61)) := by
     rw [auxiliaryDegreeAllowance, hT, ← hs]; push_cast; ring
@@ -165,7 +165,7 @@ theorem weighted_place_contribution_bounds {P Q : Type} [Fintype Q] (t : ℕ) {S
       Nat.cast_mul, hD, hn]
     push_cast; ring
   have hk : 20 * (clippedFloor t : ℝ) ^ 2 * C ≤ certificateWeightBound t := by exact_mod_cast Nat.le_add_right _ _
-  have hDivBound : (ratio_const_of_sq_eq t : ℝ) = clippedFloor t * (clippedFloor t ^ 2 + n) := by rw [ratio_const_of_sq_eq, order, hn]; push_cast; ring
+  have hOrderCast : (ratio_const_of_sq_eq t : ℝ) = clippedFloor t * (clippedFloor t ^ 2 + n) := by rw [ratio_const_of_sq_eq, order, hn]; push_cast; ring
   have hg : ∀ f, T * (((f.e : ℝ) - 1) * certificateLevel t - 61 * f.e) - (f.e + n) ≤ g f ∧ (g f : ℝ) ≤ T * (f.e * certificateLevel t) :=
     fun f => by rw [hT, hn, ← hs]; exact auxiliary_exponent_bounds f _ _ _
   have hg' : ∀ v, T * (((clippedFloor t : ℝ) - 1) * certificateLevel t - 61 * clippedFloor t) - (clippedFloor t + n) ≤ g (j v, none) ∧
@@ -192,7 +192,7 @@ theorem weighted_place_contribution_bounds {P Q : Type} [Fintype Q] (t : ℕ) {S
       exact ⟨by linarith, by linarith⟩
   have drop : ∀ v ∈ S₀, v ∉ S → (o v : ℝ) ≤ clippedFloor t ^ 2 * δ v := fun v hWitness hv' => by exact_mod_cast dropped v hWitness hv'
   rw [hD]
-  rw [hDivBound] at size
+  rw [hOrderCast] at size
   rw [← hu] at hN
   simp only [Nat.cast_mul C]
   clear_value V C g
@@ -200,25 +200,25 @@ theorem weighted_place_contribution_bounds {P Q : Type} [Fintype Q] (t : ℕ) {S
   generalize (certificateLevel t : ℝ) = l at hl hC hg' fin ⊢
   have r₀ : 0 < r := by linarith
   have l₀ : 228 ≤ l := by linarith
-  have d₀ : 0 ≤ d := hd ▸ Finset.sum_nonneg fun v _ => hMult v
+  have d₀ : 0 ≤ d := hd ▸ Finset.sum_nonneg fun v _ => hMultNonneg2 v
   have C₀ : (0 : ℝ) ≤ C := Nat.cast_nonneg _
-  have Compat : 0 ≤ T * l := by positivity
+  have hTlNonneg : 0 ≤ T * l := by positivity
   have inf : ∀ v, T * (l - 228) * hLogDiffLe v - 2 * r * C ≤ V v ∧ |V v| ≤ T * l * hLogDiffLe v + 2 * r * C := fun v =>
-    hV v ▸ scaled_contribution_bounds (zero_le_one.trans n₁) T₁ (by linarith) l₀ (by linarith) (hMain7 v) C₀ (hg' v).1 (hg' v).2
+    hV v ▸ scaled_contribution_bounds (zero_le_one.trans n₁) T₁ (by linarith) l₀ (by linarith) (hNonneg68 v) C₀ (hg' v).1 (hg' v).2
   have basePoint5 : 0 ≤ ν := r₀.le.trans hν
   have h₀ : 0 ≤ h := le_trans (by positivity) size
-  clear hg hg' hV hD hDivBound hTEq7 hT hn hs hu
+  clear hg hg' hV hD hOrderCast hTEq hT hn hs hu
   constructor
   · have s₁ : ∑ v ∈ S, ((g (cls v) * y v : ℕ) : ℝ) * μ v ≤ T * l * ∑ v ∈ S₀, o v * μ v := by
       rw [Finset.mul_sum]
       refine (Finset.sum_le_sum fun v hWitness => ?_).trans (Finset.sum_le_sum_of_subset_of_nonneg sub fun v _ _ =>
-        mul_nonneg Compat (mul_nonneg (Nat.cast_nonneg _) (hμ v)))
+        mul_nonneg hTlNonneg (mul_nonneg (Nat.cast_nonneg _) (hμ v)))
       rw [← mul_assoc]
       exact mul_le_mul_of_nonneg_right (fin v hWitness).2 (hμ v)
     have s₂ : ∑ v, mult v * |V v| ≤ T * l * ∑ v, mult v * hLogDiffLe v + 2 * r * C * d := by
       rw [← hd, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-      exact Finset.sum_le_sum fun v _ => by linarith [mul_le_mul_of_nonneg_left (inf v).2 (hMult v)]
-    have s₃ := mul_le_mul_of_nonneg_left upper Compat
+      exact Finset.sum_le_sum fun v _ => by linarith [mul_le_mul_of_nonneg_left (inf v).2 (hMultNonneg2 v)]
+    have s₃ := mul_le_mul_of_nonneg_left upper hTlNonneg
     have c₁ : (certificateWeightBound t : ℝ) ≤ (certificateWeightBound t : ℝ) ^ 3 := by exact_mod_cast Nat.le_self_pow three_ne_zero _
     have c₂ := scaled_linear_terms_le_mul_theta (θ := h + ν) (by linarith) (by linarith) (by linarith) n₁ hC (hk.trans c₁) (by linarith)
     linarith [mul_le_mul_of_nonneg_left c₂ d₀]
@@ -230,7 +230,7 @@ theorem weighted_place_contribution_bounds {P Q : Type} [Fintype Q] (t : ℕ) {S
         ← Finset.sum_sdiff sub]
       refine (add_le_add (Finset.sum_nonpos fun v hWitness => ?_) (Finset.sum_le_sum fun v hWitness => ?_)).trans (zero_add _).le
       · obtain ⟨hWitness, hv'⟩ := Finset.mem_sdiff.1 hWitness
-        have a₁ := mul_le_mul_of_nonneg_left (drop v hWitness hv') Compat
+        have a₁ := mul_le_mul_of_nonneg_left (drop v hWitness hv') hTlNonneg
         have a₂ : 0 ≤ T * o v := mul_nonneg (by linarith) (Nat.cast_nonneg _)
         have a₃ : (0 : ℝ) ≤ C * δ v := by positivity
         have a₄ : T * (l - 228) * o v - T * l - (C + T * l * r ^ 2) * δ v ≤ 0 := by linarith
@@ -239,15 +239,15 @@ theorem weighted_place_contribution_bounds {P Q : Type} [Fintype Q] (t : ℕ) {S
         linarith [mul_le_mul_of_nonneg_right (fin v hWitness).1 (hμ v)]
     have s₂ : T * (l - 228) * ∑ v, mult v * hLogDiffLe v - 2 * r * C * d ≤ ∑ v, mult v * V v := by
       rw [← hd, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
-      exact Finset.sum_le_sum fun v _ => by linarith [mul_le_mul_of_nonneg_left (inf v).1 (hMult v)]
+      exact Finset.sum_le_sum fun v _ => by linarith [mul_le_mul_of_nonneg_left (inf v).1 (hMultNonneg2 v)]
     have s₃ := mul_le_mul_of_nonneg_left lower α₀
-    have s₄ := mul_le_mul_of_nonneg_left radius2 Compat
-    have s₅ := mul_le_mul_of_nonneg_left biquadratic_eval_difference_bounds β₀
+    have s₄ := mul_le_mul_of_nonneg_left hMassSum2 hTlNonneg
+    have s₅ := mul_le_mul_of_nonneg_left hWeightedSum9 β₀
     have c₁ := mul_le_mul_of_nonneg_left (height_inequality_of_parameter_bounds u₁ hr hl (by linarith) hL hν size hN) (show 0 ≤ T by linarith)
     have c₂ : (T * (2 * (l + 61)) + 4) * (h + ν) ≤
         T * (l - 228) * (3 * h - 20) - T * l * N - (C + T * l * r ^ 2) * L - 2 * r * C := by
       rw [hC]
-      linarith [mul_le_mul_of_nonneg_right tFiltered (show 0 ≤ h + ν by linarith)]
+      linarith [mul_le_mul_of_nonneg_right hFourLeT (show 0 ≤ h + ν by linarith)]
     linarith [mul_le_mul_of_nonneg_left c₂ d₀]
 
 end ArithmeticCore.Flat.One.LocalContributionBounds

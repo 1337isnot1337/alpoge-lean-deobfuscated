@@ -91,13 +91,13 @@ private theorem cubic_bound_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (g : �
 
 open scoped Classical in
 theorem galois_twisted_height_bound : ConjugatePointHeightReduction := by
-  intro G G' hG hCountable g F _ _ τ M p A B hM hp hA hB hpL z hsq hz hLinearAux2
-  have hPointwiseBound3 : ∀ ρ ∈ pointsAndConjugates τ p, ht ρ ≤ g := by
+  intro G G' hG hCountable g F _ _ τ M p A B hM hp hA hB hpL z hsq hz hzProp
+  have hHtLe : ∀ ρ ∈ pointsAndConjugates τ p, ht ρ ≤ g := by
     intro ρ hρ
     rcases Finset.mem_union.1 hρ with h | h <;> obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 h
     · exact hp i
     · exact (height_automorphism_invariant F τ (p i)).le.trans (hp i)
-  have hCardUpper : (pointsAndConjugates τ p).card ≤ 2 * g := by
+  have hCardLe : (pointsAndConjugates τ p).card ≤ 2 * g := by
     refine (Finset.card_union_le _ _).trans ?_
     have h₁ := Finset.card_image_le (s := Finset.univ) (f := p)
     have h₂ := Finset.card_image_le (s := Finset.univ) (f := fun i => τ (p i))
@@ -109,49 +109,49 @@ theorem galois_twisted_height_bound : ConjugatePointHeightReduction := by
   have hYCard : Y.card ≤ 4 * g ^ 2 + 4 * g + 2 := by
     have hD : ((pointsAndConjugates τ p ×ˢ pointsAndConjugates τ p).image fun x : F × F => x.1 - x.2).card ≤
         2 * g * (2 * g) :=
-      Finset.card_image_le.trans (Finset.card_product _ _ ▸ Nat.mul_le_mul hCardUpper hCardUpper)
+      Finset.card_image_le.trans (Finset.card_product _ _ ▸ Nat.mul_le_mul hCardLe hCardLe)
     have hC (P : F[X]) : ((Finset.range (g + 1)).image P.coeff).card ≤ g + 1 :=
       Finset.card_image_le.trans (Finset.card_range _).le
     calc Y.card ≤ 2 * g + 2 * g * (2 * g) + (g + 1) + (g + 1) :=
           (Finset.card_union_le _ _).trans (Nat.add_le_add ((Finset.card_union_le _ _).trans
-            (Nat.add_le_add ((Finset.card_union_le _ _).trans (Nat.add_le_add hCardUpper hD))
+            (Nat.add_le_add ((Finset.card_union_le _ _).trans (Nat.add_le_add hCardLe hD))
               (hC A))) (hC B))
       _ = 4 * g ^ 2 + 4 * g + 2 := by ring
-  have hYHeight3 : ∀ y ∈ Y, ht y ≤ 2 * g + 1 := by
+  have hHeightLe : ∀ y ∈ Y, ht y ≤ 2 * g + 1 := by
     have hLogTwoLtOne : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
     intro y hy
     rcases Finset.mem_union.1 hy with hy | hy
     · rcases Finset.mem_union.1 hy with hy | hy
       · rcases Finset.mem_union.1 hy with hy | hy
-        · linarith [hPointwiseBound3 y hy]
-        · obtain ⟨⟨ρ, ρ'⟩, hRhoLePrime, rfl⟩ := Finset.mem_image.1 hy
-          obtain ⟨hρ, hRhoBound2⟩ := Finset.mem_product.1 hRhoLePrime
-          linarith [ht_sub_le ρ ρ', hPointwiseBound3 ρ hρ, hPointwiseBound3 ρ' hRhoBound2]
+        · linarith [hHtLe y hy]
+        · obtain ⟨⟨ρ, ρ'⟩, hPairMem, rfl⟩ := Finset.mem_image.1 hy
+          obtain ⟨hρ, hRhoMem20⟩ := Finset.mem_product.1 hPairMem
+          linarith [ht_sub_le ρ ρ', hHtLe ρ hρ, hHtLe ρ' hRhoMem20]
       · obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hy
         linarith [hA.2 k]
     · obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hy
       linarith [hB.2 k]
-  obtain ⟨S, hUpperEstimate3, hSSpec7⟩ := hCountable F Y (2 * g + 1) hYHeight3
-  have hGood (v : HeightOneSpectrum (𝓞 F)) (hWitness : v ∉ S) :
+  obtain ⟨S, hSFirst, hSSecond⟩ := hCountable F Y (2 * g + 1) hHeightLe
+  have hUnitOutside (v : HeightOneSpectrum (𝓞 F)) (hWitness : v ∉ S) :
       (∀ ρ ∈ pointsAndConjugates τ p, v.valuation F ρ ≤ 1) ∧
       (∀ ρ ∈ pointsAndConjugates τ p, ∀ ρ' ∈ pointsAndConjugates τ p, ρ ≠ ρ' → v.valuation F (ρ - ρ') = 1) ∧
       (∀ k, v.valuation F (A.coeff k) ≤ 1) ∧ ∀ k, v.valuation F (B.coeff k) ≤ 1 := by
     have hunit (y : F) (hy : y ∈ Y) : v.valuation F y ≤ 1 := by
       by_cases h0 : y = 0
       · simp [h0]
-      · exact (hSSpec7 v hWitness y hy h0).le
+      · exact (hSSecond v hWitness y hy h0).le
     have hcoeff (P : F[X]) (hP : PolynomialHeightBound g P)
         (hmem : ∀ k ≤ g, P.coeff k ∈ Y) (k : ℕ) : v.valuation F (P.coeff k) ≤ 1 := by
       by_cases hk : k ≤ g
       · exact hunit _ (hmem k hk)
       · rw [coeff_eq_zero_of_natDegree_lt (by have := hP.1; omega)]
         simp
-    refine ⟨fun ρ hρ => hunit ρ (by rw [hY]; simp [hρ]), fun ρ hρ ρ' hRhoBound2 hNonzero => ?_,
+    refine ⟨fun ρ hρ => hunit ρ (by rw [hY]; simp [hρ]), fun ρ hρ ρ' hRhoMem20 hRhoNe => ?_,
       hcoeff A hA fun k hk => ?_, hcoeff B hB fun k hk => ?_⟩
-    · refine hSSpec7 v hWitness _ ?_ (sub_ne_zero.2 hNonzero)
+    · refine hSSecond v hWitness _ ?_ (sub_ne_zero.2 hRhoNe)
       rw [hY]
       exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _
-        (Finset.mem_image_of_mem (fun x : F × F => x.1 - x.2) (Finset.mk_mem_product hρ hRhoBound2))))
+        (Finset.mem_image_of_mem (fun x : F × F => x.1 - x.2) (Finset.mk_mem_product hρ hRhoMem20))))
     · rw [hY]
       exact Finset.mem_union_left _ (Finset.mem_union_right _
         (Finset.mem_image_of_mem _ (Finset.mem_range.2 (by omega))))
@@ -159,11 +159,11 @@ theorem galois_twisted_height_bound : ConjugatePointHeightReduction := by
       exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_range.2 (by omega)))
   have hzρ (ρ : F) (hρ : ρ ∈ pointsAndConjugates τ p) : z - ρ ≠ 0 :=
     fun h => hz (sub_eq_zero.1 h ▸ hρ)
-  have hFAux6 (i : Fin M) : z - p i ≠ 0 :=
+  have hzSubNe (i : Fin M) : z - p i ≠ 0 :=
     hzρ _ (Finset.mem_union_left _ (Finset.mem_image_of_mem p (Finset.mem_univ i)))
   have hL (v : HeightOneSpectrum (𝓞 F)) : 0 ≤ Real.log (Ideal.absNorm v.asIdeal) :=
     Real.log_natCast_nonneg _
-  have hdPos : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 finrank_pos
+  have hFinrankPos : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 finrank_pos
   have hT : {v : HeightOneSpectrum (𝓞 F) | 1 < v.valuation F z ∨ 1 < v.valuation F (τ z) ∨
       (∃ ρ ∈ pointsAndConjugates τ p, v.valuation F (z - ρ) < 1) ∨
         v.valuation F (linearFirstEval A B z (τ z)) < 1}.Finite := by
@@ -172,23 +172,23 @@ theorem galois_twisted_height_bound : ConjugatePointHeightReduction := by
       ((((pointsAndConjugates τ p).finite_toSet.biUnion fun ρ hρ =>
         finite_valuation_lt_one (hzρ ρ hρ)).subset fun v hWitness => by
           obtain ⟨ρ, hρ, h⟩ := hWitness
-          exact Set.mem_biUnion hρ h).union (finite_valuation_lt_one hLinearAux2)))
+          exact Set.mem_biUnion hρ h).union (finite_valuation_lt_one hzProp)))
   set T := hT.toFinset
-  have hKT : {v : HeightOneSpectrum (𝓞 F) |
+  have hSubset : {v : HeightOneSpectrum (𝓞 F) |
       1 < v.valuation F z ∨ ∃ ρ ∈ pointsAndConjugates τ p, v.valuation F (z - ρ) < 1} ⊆
       {v | 1 < v.valuation F z ∨ 1 < v.valuation F (τ z) ∨
         (∃ ρ ∈ pointsAndConjugates τ p, v.valuation F (z - ρ) < 1) ∨
           v.valuation F (linearFirstEval A B z (τ z)) < 1} := by
     rintro v (h | h)
     exacts [Or.inl h, Or.inr (Or.inr (Or.inl h))]
-  have hK := hT.subset hKT
+  have hK := hT.subset hSubset
   have hlocal : ∀ v ∈ hK.toFinset, v ∉ S → Real.log (Ideal.absNorm v.asIdeal) ≤
       galoisLocalWeight τ p A B v z * Real.log (Ideal.absNorm v.asIdeal) := by
-    intro v hVControl hMem
-    obtain ⟨h1, h2, h3, h4⟩ := hGood v hMem
+    intro v hvMem hMem
+    obtain ⟨h1, h2, h3, h4⟩ := hUnitOutside v hMem
     exact le_mul_of_one_le_left (hL v) (conjugate_relation_local_count_bound F τ M p A B v z h1 h2 h3 h4
-      hpL hsq hz hLinearAux2 (hK.mem_toFinset.1 hVControl))
-  have hCount : ∑ v ∈ hK.toFinset, Real.log (Ideal.absNorm v.asIdeal) ≤
+      hpL hsq hz hzProp (hK.mem_toFinset.1 hvMem))
+  have hSumLog : ∑ v ∈ hK.toFinset, Real.log (Ideal.absNorm v.asIdeal) ≤
       ∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal) +
         ∑ v ∈ T, galoisLocalWeight τ p A B v z * Real.log (Ideal.absNorm v.asIdeal) := by
     rw [← Finset.sum_filter_add_sum_filter_not hK.toFinset (· ∈ S)]
@@ -198,7 +198,7 @@ theorem galois_twisted_height_bound : ConjugatePointHeightReduction := by
       (Finset.mem_filter.1 hWitness).2).trans (Finset.sum_le_sum_of_subset_of_nonneg ?_
         fun v _ _ => mul_nonneg (galoisLocalWeight_nonneg ..) (hL v))
     intro v hWitness
-    exact hT.mem_toFinset.2 (hKT (hK.mem_toFinset.1 (Finset.mem_filter.1 hWitness).1))
+    exact hT.mem_toFinset.2 (hSubset (hK.mem_toFinset.1 (Finset.mem_filter.1 hWitness).1))
   have hsplit : ∑ v ∈ T, galoisLocalWeight τ p A B v z * Real.log (Ideal.absNorm v.asIdeal) =
       finrank ℚ F * (logDenominatorSupport z + logDenominatorSupport (τ z) +
         (∑ i, countingHeight (z - p i) + countingHeight (linearFirstEval A B z (τ z))) / 2 +
@@ -216,21 +216,21 @@ theorem galois_twisted_height_bound : ConjugatePointHeightReduction := by
     · rw [← Finset.mul_sum, ← Finset.mul_sum]
       ring
     exact Finset.mem_union_left _ (Finset.mem_image_of_mem p (Finset.mem_univ i))
-  have hHeightBound4 : logDenominatorSupport z + logDenominatorSupport (τ z) +
+  have hHeightSum : logDenominatorSupport z + logDenominatorSupport (τ z) +
       (∑ i, countingHeight (z - p i) + countingHeight (linearFirstEval A B z (τ z))) / 2 +
         ∑ ρ ∈ pointsAndConjugates τ p \ Finset.univ.image p, logNumeratorSupport (z - ρ) ≤
       ht z + ht (τ z) + ((∑ i, ht (z - p i)) + ht (linearFirstEval A B z (τ z))) / 2 +
         ∑ ρ ∈ pointsAndConjugates τ p \ Finset.univ.image p, ht (z - ρ) := by
     gcongr with i _ ρ hρ
     exacts [finite_pole_support_le_height F z, finite_pole_support_le_height F (τ z),
-      (prime_log_height_bounds F _).2 (hFAux6 i), (prime_log_height_bounds F _).2 hLinearAux2,
+      (prime_log_height_bounds F _).2 (hzSubNe i), (prime_log_height_bounds F _).2 hzProp,
       log_numerator_support_le_height F _ (hzρ ρ (Finset.mem_sdiff.1 hρ).1)]
-  have hSLeG : normalizedLogNormSum S ≤ G' g := by
+  have hSLe : normalizedLogNormSum S ≤ G' g := by
     have hN : ((2 * (4 * g ^ 2 + 4 * g + 2) * (2 * g + 1) : ℕ) : ℝ) ≤ G' g :=
       by exact_mod_cast cubic_bound_le_lift hG g
-    have hYProperty : (Y.card : ℝ) ≤ 4 * g ^ 2 + 4 * g + 2 := by exact_mod_cast hYCard
+    have hYCardReal : (Y.card : ℝ) ≤ 4 * g ^ 2 + 4 * g + 2 := by exact_mod_cast hYCard
     push_cast at hN
-    nlinarith [hUpperEstimate3, (Nat.cast_nonneg g : (0 : ℝ) ≤ g)]
+    nlinarith [hSFirst, (Nat.cast_nonneg g : (0 : ℝ) ≤ g)]
   calc rootSetPrimeSum (pointsAndConjugates τ p) z
       = (∑ v ∈ hK.toFinset, Real.log (Ideal.absNorm v.asIdeal)) / finrank ℚ F := by
         rw [← finsum_mem_eq_finite_toFinset_sum]
@@ -240,11 +240,11 @@ theorem galois_twisted_height_bound : ConjugatePointHeightReduction := by
             ht (linearFirstEval A B z (τ z))) / 2 +
               ∑ ρ ∈ pointsAndConjugates τ p \ Finset.univ.image p, ht (z - ρ))) / finrank ℚ F := by
         gcongr
-        exact hCount.trans (by rw [hsplit]; gcongr)
+        exact hSumLog.trans (by rw [hsplit]; gcongr)
     _ = normalizedLogNormSum S + (ht z + ht (τ z) + ((∑ i, ht (z - p i)) +
             ht (linearFirstEval A B z (τ z))) / 2 +
               ∑ ρ ∈ pointsAndConjugates τ p \ Finset.univ.image p, ht (z - ρ)) := by
-        rw [add_div, mul_div_cancel_left₀ _ hdPos.ne', normalizedLogNormSum]
+        rw [add_div, mul_div_cancel_left₀ _ hFinrankPos.ne', normalizedLogNormSum]
     _ ≤ _ := by linarith
 
 end ArithmeticResults.HomogeneousMap

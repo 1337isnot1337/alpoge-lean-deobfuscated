@@ -129,7 +129,7 @@ theorem certificate_factorial_bounds {N : ℕ} {y : k} {z : ℕ → k} (v : Abso
   obtain ⟨K, hK⟩ : (M + 1) ∣ (N + 1).factorial := Nat.dvd_factorial (Nat.succ_pos _) (Nat.succ_le_succ hM)
   have hfac : v ((N + 1).factorial : k) = v (K : k) * v ((M + 1 : ℕ) : k) := by
     rw [hK, Nat.cast_mul, v.map_mul, mul_comm]
-  have hKUpper : (K : ℝ) ≤ (N + 1).factorial := by
+  have hKLeFact : (K : ℝ) ≤ (N + 1).factorial := by
     have : K ≤ (N + 1).factorial := by rw [hK]; exact Nat.le_mul_of_pos_left K (Nat.succ_pos M)
     exact_mod_cast this
   have hF : ((N + 1).factorial : ℝ) * (N + 2) = (N + 2).factorial := by
@@ -154,17 +154,17 @@ theorem certificate_factorial_bounds {N : ℕ} {y : k} {z : ℕ → k} (v : Abso
         rw [map_inv₀]
         exact inv_le_one_of_one_le₀ hy.le
       | succ n => exact hz n
-    have hMainBound : v ((M + 1 : ℕ) : k) * v y = v (SearchProcedure2.val (prepend y⁻¹ z) q) := by rw [← v.map_mul, h]
+    have hValMul : v ((M + 1 : ℕ) : k) * v y = v (SearchProcedure2.val (prepend y⁻¹ z) q) := by rw [← v.map_mul, h]
     refine ⟨?_, fun hWitness => ?_⟩
     · have h1 : v (SearchProcedure2.val (prepend y⁻¹ z) q) ≤ N :=
         (abs_val_le_length v _ hx q).trans (by exact_mod_cast (length_le_encode2 q).trans hq)
-      rw [hfac, mul_assoc, hMainBound]
+      rw [hfac, mul_assoc, hValMul]
       calc v (K : k) * v (SearchProcedure2.val (prepend y⁻¹ z) q) ≤ (K : ℝ) * N :=
             mul_le_mul (absolute_value_nat_cast_le2 v K) h1 (v.nonneg _) (Nat.cast_nonneg _)
         _ ≤ (N + 1).factorial * (N + 2) :=
-            mul_le_mul hKUpper (by linarith) (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+            mul_le_mul hKLeFact (by linarith) (Nat.cast_nonneg _) (Nat.cast_nonneg _)
         _ = (N + 2).factorial := hF
-    · rw [hfac, mul_assoc, hMainBound]
+    · rw [hfac, mul_assoc, hValMul]
       calc v (K : k) * v (SearchProcedure2.val (prepend y⁻¹ z) q) ≤ 1 * 1 :=
             mul_le_mul (nat_cast_le_one_of_nonarchimedean v hWitness K) (nonarch_abs_val_le_one2 v hWitness _ hx q) (v.nonneg _) zero_le_one
         _ = 1 := one_mul 1
@@ -173,11 +173,11 @@ theorem integral_of_mem_adjoin_inv {A : Type} [CommRing A] [Algebra A k] {y : k}
     (h : y ∈ Algebra.adjoin A {y⁻¹}) : IsIntegral A y := by
   rw [Algebra.adjoin_singleton_eq_range_aeval] at h
   obtain ⟨g, hg⟩ := (AlgHom.mem_range _).1 h
-  have hGDivSub : ∀ i ∈ Finset.range (g.natDegree + 1), y ^ g.natDegree * (g.coeff i • y⁻¹ ^ i) =
+  have hTermEq : ∀ i ∈ Finset.range (g.natDegree + 1), y ^ g.natDegree * (g.coeff i • y⁻¹ ^ i) =
       algebraMap A k (g.coeff i) * y ^ (g.natDegree - i) := by
     intro i hi
-    have hBounds2 : i ≤ g.natDegree := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
-    rw [Algebra.smul_def, ← pow_sub_mul_pow y hBounds2, inv_pow]
+    have hiLe : i ≤ g.natDegree := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
+    rw [Algebra.smul_def, ← pow_sub_mul_pow y hiLe, inv_pow]
     calc y ^ (g.natDegree - i) * y ^ i * (algebraMap A k (g.coeff i) * (y ^ i)⁻¹)
         = algebraMap A k (g.coeff i) * y ^ (g.natDegree - i) * (y ^ i * (y ^ i)⁻¹) := by ring
       _ = _ := by rw [mul_inv_cancel₀ (pow_ne_zero _ hy), mul_one]
@@ -190,7 +190,7 @@ theorem integral_of_mem_adjoin_inv {A : Type} [CommRing A] [Algebra A k] {y : k}
       _ = _ := by
         rw [Finset.mul_sum]
         refine Finset.sum_congr rfl fun i hi => ?_
-        exact hGDivSub i hi
+        exact hTermEq i hi
   refine ⟨Polynomial.X ^ (g.natDegree + 1) - ∑ i ∈ Finset.range (g.natDegree + 1),
     Polynomial.C (g.coeff i) * Polynomial.X ^ (g.natDegree - i), ?_, ?_⟩
   · apply Polynomial.monic_X_pow_sub
@@ -220,11 +220,11 @@ theorem mem_adjoin_prepend_inv_of_integral {z : ℕ → k} {y : k} (hy : y ≠ 0
     rw [hp.natDegree_eq_zero] at h0
     rw [h0, Polynomial.eval₂_one] at he
     exact one_ne_zero he
-  obtain ⟨e, heBound2⟩ : ∃ e, p.natDegree = e + 1 := Nat.exists_eq_succ_of_ne_zero hd
+  obtain ⟨e, hDegSucc⟩ : ∃ e, p.natDegree = e + 1 := Nat.exists_eq_succ_of_ne_zero hd
   rw [hp.as_sum] at he
   simp only [Polynomial.eval₂_add, Polynomial.eval₂_X_pow, Polynomial.eval₂_finsetSum,
     Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_X_pow] at he
-  rw [heBound2] at he
+  rw [hDegSucc] at he
   have e1 : y ^ (e + 1) = -∑ i ∈ Finset.range (e + 1),
       algebraMap (Algebra.adjoin ℚ (Set.range z)) k (p.coeff i) * y ^ i := eq_neg_of_add_eq_zero_left he
   have e2 : y = y ^ (e + 1) * y⁻¹ ^ e := by
@@ -284,9 +284,9 @@ theorem integral_iff_exists_certificate (hc : SignedPolynomialCorrectness) (y : 
     obtain ⟨f, hf⟩ := (AlgHom.mem_range _).1 hm
     obtain ⟨-, -, -, -, -, -, hs⟩ := hc [] []
     obtain ⟨r, hr, -⟩ := hs f
-    obtain ⟨-, -, -, -, -, hVal2, -⟩ := hc r []
+    obtain ⟨-, -, -, -, -, hcProp, -⟩ := hc r []
     refine ⟨max (D - 1) (encode r), D - 1, le_max_left _ _, r, le_max_right _ _, ?_⟩
-    rw [hVal2, hr, hf, Nat.sub_add_cancel hD]
+    rw [hcProp, hr, hf, Nat.sub_add_cancel hD]
   · rintro ⟨N, M, hM, q, hq, h⟩
     rcases eq_or_ne y 0 with rfl | hy
     · exact isIntegral_zero
@@ -304,10 +304,10 @@ theorem integral_iff_exists_certificate (hc : SignedPolynomialCorrectness) (y : 
     have hinv : ((M + 1 : ℕ) : k)⁻¹ ∈ Algebra.adjoin ℚ (Set.range z) := by
       have := (Algebra.adjoin ℚ (Set.range z)).algebraMap_mem (((M + 1 : ℕ) : ℚ)⁻¹)
       rwa [map_inv₀, map_natCast] at this
-    have hMBound : ((M + 1 : ℕ) : k) ≠ 0 := Nat.cast_ne_zero.2 (Nat.succ_ne_zero M)
+    have hCastNe : ((M + 1 : ℕ) : k) ≠ 0 := Nat.cast_ne_zero.2 (Nat.succ_ne_zero M)
     have e : y = algebraMap (Algebra.adjoin ℚ (Set.range z)) k ⟨_, hinv⟩ * (((M + 1 : ℕ) : k) * y) := by
       show y = ((M + 1 : ℕ) : k)⁻¹ * (((M + 1 : ℕ) : k) * y)
-      rw [← mul_assoc, inv_mul_cancel₀ hMBound, one_mul]
+      rw [← mul_assoc, inv_mul_cancel₀ hCastNe, one_mul]
     have hm := Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem
       (Algebra.adjoin (Algebra.adjoin ℚ (Set.range z)) {y⁻¹}) (⟨_, hinv⟩ : Algebra.adjoin ℚ (Set.range z))) hWitness
     rwa [← e] at hm
@@ -317,13 +317,13 @@ end
 end IntegralityCertificates
 
 open IntegralityCertificates in
-theorem certificate_properties_of_inputs : integralityAxiomsStatement := fun jump_iterate_property _ =>
+theorem certificate_properties_of_inputs : integralityAxiomsStatement := fun ctx _ =>
   { mono := fun {_} _ {N N'} {y z} hN h => by
       unfold ApproximationCondition at *
       obtain ⟨M, hM, q, hq, h⟩ := h
       exact ⟨M, hM.trans hN, q, hq.trans hN, h⟩
     map := fun σ => map_certificate_iff σ
-    ex := fun y z => integral_iff_exists_certificate jump_iterate_property.code y z
+    ex := fun y z => integral_iff_exists_certificate ctx.code y z
     le := fun v hc hz => certificate_factorial_bounds v hc hz }
 
 end ArithmeticCore.Vojta

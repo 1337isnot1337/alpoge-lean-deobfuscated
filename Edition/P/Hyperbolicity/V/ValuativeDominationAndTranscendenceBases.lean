@@ -84,16 +84,16 @@ theorem shorten_dominating_family [CharZero k] {ι : Type} {n m : ℕ} (hK : Has
     | cast j => exact dominates_entry (w ∘ Fin.castSucc) j
   set T := w (Fin.last m) with hTDef
   let u : Fin m → K := fun j => w (Fin.castSucc j) / T
-  have hOneLe : ¬ AlgebraicIndependent k u := by
+  have hNotIndep : ¬ AlgebraicIndependent k u := by
     intro hu
     obtain ⟨s, hs⟩ := hK
     have h := hu.cardinalMk_le_trdeg
     rw [← hs.cardinalMk_eq_trdeg, Cardinal.mk_fin, Cardinal.mk_fin, Nat.cast_le] at h
     omega
   obtain ⟨P, hP0, hP⟩ : ∃ P : MvPolynomial (Fin m) k, P ≠ 0 ∧ aeval u P = 0 := by
-    rw [algebraicIndependent_iff] at hOneLe
-    push Not at hOneLe
-    obtain ⟨P, h1, h2⟩ := hOneLe
+    rw [algebraicIndependent_iff] at hNotIndep
+    push Not at hNotIndep
+    obtain ⟨P, h1, h2⟩ := hNotIndep
     exact ⟨P, h2, h1⟩
   obtain ⟨c, hc⟩ := exists_eval_ne_zero3 hP0
   let w' : Fin m → K := fun j => w (Fin.castSucc j) - c j • T
@@ -103,11 +103,11 @@ theorem shorten_dominating_family [CharZero k] {ι : Type} {n m : ℕ} (hK : Has
     push Not at hlt
     apply hc
     refine eval_eq_zero_of_valuation_lt_one2 O hO P u c (fun j => ?_) hP
-    have hTAux2 : 0 < O.valuation T := zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr hT)
+    have hValTPos : 0 < O.valuation T := zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr hT)
     have e : u j - algebraMap k K (c j) = w' j / T := by
       simp only [u, w', Algebra.smul_def]
       field_simp
-    rw [e, map_div₀, div_lt_one₀ hTAux2]
+    rw [e, map_div₀, div_lt_one₀ hValTPos]
     exact hlt j
   refine ⟨w', fun j => Submodule.sub_mem _ (hw _) (Submodule.smul_mem _ _ (hw _)),
     fun i => Dominates2.trans (fun l => ?_) (hd i)⟩
@@ -116,7 +116,7 @@ theorem shorten_dominating_family [CharZero k] {ι : Type} {n m : ℕ} (hK : Has
   | cast j =>
     intro O hO
     obtain ⟨hInvJNonneg, hj0⟩ := hDominates O hO
-    have hCLogT : O.valuation (c j • T) ≤ O.valuation T := by
+    have hValSmulLe : O.valuation (c j • T) ≤ O.valuation T := by
       rw [Algebra.smul_def, map_mul]
       exact mul_le_of_le_one_left' (O.valuation_le_one ⟨_, hO (c j)⟩)
     have e : w (Fin.castSucc j) = w' j + c j • T := by simp [w']
@@ -125,8 +125,8 @@ theorem shorten_dominating_family [CharZero k] {ι : Type} {n m : ℕ} (hK : Has
       rw [e]
       exact Valuation.map_add _ _ _
     rcases le_total (O.valuation (w' j)) (O.valuation T) with h | h
-    · exact ⟨hInvJNonneg, hsum.trans (max_le (h.trans hj0) (hCLogT.trans hj0))⟩
-    · exact ⟨j, hsum.trans (max_le le_rfl (hCLogT.trans h))⟩
+    · exact ⟨hInvJNonneg, hsum.trans (max_le (h.trans hj0) (hValSmulLe.trans hj0))⟩
+    · exact ⟨j, hsum.trans (max_le le_rfl (hValSmulLe.trans h))⟩
 
 theorem reduce_dominating_family_to_trdeg_succ [CharZero k] {ι : Type} {n : ℕ} (hK : HasTrdeg2 k K n) (z : ι → K) (m : ℕ)
     (hm : n + 1 ≤ m) :
@@ -177,7 +177,7 @@ theorem ratio_transcendence_basis_of_dominates {ι : Type} {n : ℕ} (hK : HasTr
   let L := IntermediateField.adjoin k (Set.range ξ)
   have halg : ∀ i, IsAlgebraic L (z i / ζ 0) := fun i =>
     IntermediateField.isAlgebraic_adjoin_iff.mpr (integral_ratio_of_dominates ζ h0 (z i) (hd i)).isAlgebraic
-  have hDivBound : ∀ i, IsAlgebraic L (z i / z a) := by
+  have hAlgebraic : ∀ i, IsAlgebraic L (z i / z a) := by
     intro i
     refine IsAlgebraic.of_mul (mem_nonZeroDivisors_of_ne_zero (div_ne_zero ha h0)) (halg a) ?_
     have e : z a / ζ 0 * (z i / z a) = z i / ζ 0 := by field_simp
@@ -189,7 +189,7 @@ theorem ratio_transcendence_basis_of_dominates {ι : Type} {n : ℕ} (hK : HasTr
         (algebraicClosure L K).restrictScalars k := by
       rw [IntermediateField.adjoin_le_iff]
       rintro _ ⟨i, rfl⟩
-      exact mem_algebraicClosure_iff.mpr (hDivBound i)
+      exact mem_algebraicClosure_iff.mpr (hAlgebraic i)
     rw [hgen] at hle
     exact mem_algebraicClosure_iff.mp (hle IntermediateField.mem_top)
   have : Algebra.IsAlgebraic (Algebra.adjoin k (Set.range ξ)) K :=
@@ -213,14 +213,14 @@ theorem exists_dominating_ratio_basis : ExistsDominatingTranscendenceBasisRatios
       simpa using h
   obtain ⟨w, hw, hd⟩ := reduce_dominating_family_to_trdeg_succ hK z _ (Nat.le_add_left _ _) hstart
   obtain ⟨j, hj⟩ := hd a ⊤ fun _ => ValuationSubring.mem_top _
-  have hwj : w j ≠ 0 := by
+  have hwNe : w j ≠ 0 := by
     intro h
     rw [h, map_zero] at hj
     exact ha ((Valuation.zero_iff _).mp (le_antisymm hj zero_le))
   have hd' : ∀ i, Dominates2 k (w ∘ Equiv.swap 0 j) (z i) := fun i O hO => by
     obtain ⟨l, hl⟩ := hd i O hO
     exact ⟨Equiv.swap 0 j l, by simpa using hl⟩
-  have h0 : (w ∘ Equiv.swap 0 j) 0 ≠ 0 := by simpa using hwj
+  have h0 : (w ∘ Equiv.swap 0 j) 0 ≠ 0 := by simpa using hwNe
   exact ⟨w ∘ Equiv.swap 0 j, fun l => hw _, h0,
     ratio_transcendence_basis_of_dominates hK z a ha hgen _ h0 hd', hd'⟩
 

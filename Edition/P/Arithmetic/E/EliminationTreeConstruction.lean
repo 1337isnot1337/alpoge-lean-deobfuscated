@@ -29,70 +29,70 @@ theorem exists_perm_extend_nonzero_minors (r : Fin s → Fin s → K) (π : Perm
     (h : ∀ k', k + 1 ≤ k' → (partialRowReplacementMatrix r π k').det ≠ 0) :
     ∃ π' : Perm (Fin s), ∀ k', k ≤ k' → (partialRowReplacementMatrix r π' k').det ≠ 0 := by
   classical
-  obtain ⟨levelStepCount, hKLe⟩ : ∃ levelStepCount : Fin s, levelStepCount.val = k := ⟨⟨k, hk⟩, rfl⟩
+  obtain ⟨levelIdx, hLevelVal⟩ : ∃ levelIdx : Fin s, levelIdx.val = k := ⟨⟨k, hk⟩, rfl⟩
   obtain ⟨M, hM⟩ : ∃ M : Matrix (Fin s) (Fin s) K, M = partialRowReplacementMatrix r π (k + 1) := ⟨_, rfl⟩
-  have hMBound : M.det ≠ 0 := hM ▸ h (k + 1) le_rfl
-  obtain ⟨x, hx⟩ : ∃ x : Fin s → K, x = Pi.single levelStepCount 1 := ⟨_, rfl⟩
+  have hDetNe2 : M.det ≠ 0 := hM ▸ h (k + 1) le_rfl
+  obtain ⟨x, hx⟩ : ∃ x : Fin s → K, x = Pi.single levelIdx 1 := ⟨_, rfl⟩
   have hsum : ∑ b, (x ᵥ* M⁻¹) b • M b = x := by
     have h1 : (x ᵥ* M⁻¹) ᵥ* M = x := by
-      rw [Matrix.vecMul_vecMul, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.2 hMBound), Matrix.vecMul_one]
+      rw [Matrix.vecMul_vecMul, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.2 hDetNe2), Matrix.vecMul_one]
     conv_rhs => rw [← h1]
     ext j
     simp [Matrix.vecMul, dotProduct, Finset.sum_apply]
   obtain ⟨a, hak, hca⟩ : ∃ a : Fin s, a.val < k + 1 ∧ (x ᵥ* M⁻¹) a ≠ 0 := by
     by_contra hno
     push Not at hno
-    have h1 := congrFun hsum levelStepCount
+    have h1 := congrFun hsum levelIdx
     rw [Finset.sum_apply] at h1
-    have h0 : ∑ b, ((x ᵥ* M⁻¹) b • M b) levelStepCount = 0 := by
+    have h0 : ∑ b, ((x ᵥ* M⁻¹) b • M b) levelIdx = 0 := by
       refine Finset.sum_eq_zero fun b _ => ?_
       by_cases hb : b.val < k + 1
       · simp [hno b hb]
-      · have hbAux3 : levelStepCount ≠ b := by rintro rfl; omega
-        have hMb : M b levelStepCount = 0 :=     by
-          rw [hM, partialRowReplacementMatrix, Matrix.of_apply, ite_eq_right hb, Pi.single_apply, ite_eq_right hbAux3]
+      · have hIdxNe : levelIdx ≠ b := by rintro rfl; omega
+        have hMb : M b levelIdx = 0 :=     by
+          rw [hM, partialRowReplacementMatrix, Matrix.of_apply, ite_eq_right hb, Pi.single_apply, ite_eq_right hIdxNe]
         rw [Pi.smul_apply, hMb, smul_zero]
     rw [h0, hx, Pi.single_eq_same] at h1
     exact zero_ne_one h1
-  have hDetAux4 : (M.updateRow a x).det = (x ᵥ* M⁻¹) a * M.det := by
+  have hDetUpdate : (M.updateRow a x).det = (x ᵥ* M⁻¹) a * M.det := by
     conv_lhs => rw [← hsum]
     rw [Matrix.det_updateRow_sum, smul_eq_mul]
   have hswap : ∀ k', k + 1 ≤ k' →
-      partialRowReplacementMatrix r (π * swap a levelStepCount) k' = (partialRowReplacementMatrix r π k').submatrix (swap a levelStepCount) id := by
+      partialRowReplacementMatrix r (π * swap a levelIdx) k' = (partialRowReplacementMatrix r π k').submatrix (swap a levelIdx) id := by
     intro k' hk'
     ext b j
     simp only [partialRowReplacementMatrix, Matrix.submatrix_apply, Matrix.of_apply, Perm.mul_apply, id]
     by_cases hb : b.val < k'
-    · have hsb : (swap a levelStepCount b).val < k' := by
+    · have hLt31 : (swap a levelIdx b).val < k' := by
         rcases eq_or_ne b a with h1 | h1
         · rw [h1, swap_apply_left]; omega
-        rcases eq_or_ne b levelStepCount with h2 | h2
+        rcases eq_or_ne b levelIdx with h2 | h2
         · rw [h2, swap_apply_right]; omega
         · rw [swap_apply_of_ne_of_ne h1 h2]; exact hb
-      simp [hb, hsb]
+      simp [hb, hLt31]
     · have h1 : b ≠ a := by rintro rfl; omega
-      have h2 : b ≠ levelStepCount := by rintro rfl; omega
+      have h2 : b ≠ levelIdx := by rintro rfl; omega
       rw [swap_apply_of_ne_of_ne h1 h2]
-  have hsub : partialRowReplacementMatrix r (π * swap a levelStepCount) k = (M.updateRow a x).submatrix (swap a levelStepCount) id := by
+  have hsub : partialRowReplacementMatrix r (π * swap a levelIdx) k = (M.updateRow a x).submatrix (swap a levelIdx) id := by
     ext b j
     simp only [partialRowReplacementMatrix, Matrix.submatrix_apply, Matrix.of_apply, Perm.mul_apply, id, Matrix.updateRow_apply]
-    rcases eq_or_ne b levelStepCount with rfl | hbAux3
-    · simp [hKLe, hx]
+    rcases eq_or_ne b levelIdx with rfl | hIdxNe
+    · simp [hLevelVal, hx]
     rcases eq_or_ne b a with rfl | hba
     · have hbv : b.val < k := by
-        have : b.val ≠ k := fun e => hbAux3 (Fin.ext (e.trans hKLe.symm))
+        have : b.val ≠ k := fun e => hIdxNe (Fin.ext (e.trans hLevelVal.symm))
         omega
-      simp [hbv, hM, partialRowReplacementMatrix, Ne.symm hbAux3, hKLe]
-    · have hbv : b.val ≠ k := fun e => hbAux3 (Fin.ext (e.trans hKLe.symm))
-      rw [swap_apply_of_ne_of_ne hba hbAux3]
+      simp [hbv, hM, partialRowReplacementMatrix, Ne.symm hIdxNe, hLevelVal]
+    · have hbv : b.val ≠ k := fun e => hIdxNe (Fin.ext (e.trans hLevelVal.symm))
+      rw [swap_apply_of_ne_of_ne hba hIdxNe]
       simp only [hba, ite_false, hM, partialRowReplacementMatrix, Matrix.of_apply]
       by_cases hb : b.val < k
       · simp [hb, show b.val < k + 1 by omega]
       · simp [hb, show ¬ b.val < k + 1 by omega]
-  refine ⟨π * swap a levelStepCount, fun k' hk' => ?_⟩
+  refine ⟨π * swap a levelIdx, fun k' hk' => ?_⟩
   rcases eq_or_lt_of_le hk' with rfl | hlt
   · rw [hsub]
-    exact det_submatrix_perm_ne_zero _ (by rw [hDetAux4]; exact mul_ne_zero hca hMBound)
+    exact det_submatrix_perm_ne_zero _ (by rw [hDetUpdate]; exact mul_ne_zero hca hDetNe2)
   · rw [hswap k' hlt]
     exact det_submatrix_perm_ne_zero _ (h k' hlt)
 
@@ -188,7 +188,7 @@ theorem det_cellEvaluation_none (𝒟 : CoordinateDerivations K) (v : CellAssign
   rw [h, Matrix.det_one]
 
 theorem coordVar_hasSmallQuotient {X b : ℕ} (hX : 2 ≤ X) (hb : 1 ≤ b) (i : Fin s) : HasBoundedFractionRepresentation X b (coordinateVariable2 K i) := by
-  have hXLe : ∀ r : ℝ, 1 ≤ r → (1 : ℝ) ≤ X * r := fun r hr => by
+  have hXGe : ∀ r : ℝ, 1 ≤ r → (1 : ℝ) ≤ X * r := fun r hr => by
     have : (2 : ℝ) ≤ X := by exact_mod_cast hX
     nlinarith
   have hcoe : ((integralClosureInclusion (MvPolynomial.X i) : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) =
@@ -204,10 +204,10 @@ theorem coordVar_hasSmallQuotient {X b : ℕ} (hX : 2 ≤ X) (hb : 1 ≤ b) (i :
       _ ≤ X * r := by
         have hX2 : (2 : ℝ) ≤ X := by exact_mod_cast hX
         nlinarith [mul_nonneg (sub_nonneg.2 hX2) (sub_nonneg.2 hr)]
-      _ ≤ (X * r) ^ b := le_self_pow₀ (hXLe r hr) (by omega)
+      _ ≤ (X * r) ^ b := le_self_pow₀ (hXGe r hr) (by omega)
   · intro χ r hr _
     rw [map_one, norm_one]
-    exact one_le_pow₀ (hXLe r hr)
+    exact one_le_pow₀ (hXGe r hr)
   · rw [hcoe, OneMemClass.coe_one, mul_one]
     rfl
 
@@ -219,7 +219,7 @@ theorem det_update_mul_pderiv (hC : DerivationChainRule) {F : Type} [Field F] {s
     (Matrix.of fun a i => D i (Function.update u p t a)).det * aeval (fun o => o.elim t u) (pderiv none P) =
       -(aeval (fun o => o.elim t u) (pderiv (some p) P) * (Matrix.of fun a i => D i (u a)).det) := by
   obtain ⟨M, hM⟩ : ∃ M : Matrix (Fin s) (Fin s) F, M = Matrix.of fun a i => D i (u a) := ⟨_, rfl⟩
-  have hAction4 : aeval (fun o => o.elim t u) (pderiv none P) • (fun i => D i t) =
+  have hDerivEq : aeval (fun o => o.elim t u) (pderiv none P) • (fun i => D i t) =
       ∑ a, (-aeval (fun o => o.elim t u) (pderiv (some a) P)) • M a := by
     funext i
     have h := hC F (Option (Fin s)) (D i) (fun o => o.elim t u) P
@@ -227,39 +227,39 @@ theorem det_update_mul_pderiv (hC : DerivationChainRule) {F : Type} [Field F] {s
     simp only [Option.elim_none, Option.elim_some] at h
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hM, Matrix.of_apply, neg_mul, Finset.sum_neg_distrib]
     linear_combination -h
-  have hUpdate : (Matrix.of fun a i => D i (Function.update u p t a)) = M.updateRow p (fun i => D i t) := by
+  have hMatEq : (Matrix.of fun a i => D i (Function.update u p t a)) = M.updateRow p (fun i => D i t) := by
     ext a i
     by_cases ha : a = p
     · subst ha
       simp [Matrix.updateRow_apply]
     · simp [Matrix.updateRow_apply, ha, hM]
   have hsum := Matrix.det_updateRow_sum M p fun a => -aeval (fun o => o.elim t u) (pderiv (some a) P)
-  rw [hUpdate, ← hM, mul_comm (Matrix.det _), ← Matrix.det_updateRow_smul, hAction4, hsum, smul_eq_mul]
+  rw [hMatEq, ← hM, mul_comm (Matrix.det _), ← Matrix.det_updateRow_smul, hDerivEq, hsum, smul_eq_mul]
   ring
 
 theorem elimination_tree_of_small_relations (G : ℕ → ℕ) (hC : DerivationChainRule) (hE : BoundedRelationWithNonzeroPartials G) : BoundedMinorRelations G := by
   classical
-  intro X b s CellAssignment _ _ Θ 𝒟 v hX hs hsb hΘ hdeg hWitness
+  intro X b s CellAssignment _ _ Θ 𝒟 v hX hs hLt31 hΘ hDetNe3 hWitness
   have hb1 : 1 ≤ b := by omega
   set S : Finset (Fin s → Option CellAssignment) :=
     Finset.univ.filter fun β => ∀ k, 𝒟.det (cellEvaluation v (truncateFrame k β)) ≠ 0 with hS
   have hmem : ∀ β, β ∈ S ↔ ∀ k, 𝒟.det (cellEvaluation v (truncateFrame k β)) ≠ 0 := fun β => by simp [hS]
-  have hNoneMem2 : (fun _ => none) ∈ S := (hmem _).2 fun k => by
+  have hNoneMem : (fun _ => none) ∈ S := (hmem _).2 fun k => by
     have h0 : truncateFrame k (fun _ : Fin s => (none : Option CellAssignment)) = fun _ => none := by
       funext i
       simp [truncateFrame]
     rw [h0, det_cellEvaluation_none]
     exact one_ne_zero
-  have hUpdateMem3 : ∀ β ∈ S, Function.update β (lastFilledSlot hs β) none ∈ S := fun β hβ => (hmem _).2 fun k => by
+  have hUpdateMem : ∀ β ∈ S, Function.update β (lastFilledSlot hs β) none ∈ S := fun β hβ => (hmem _).2 fun k => by
     rw [truncate_update_lastFilledSlot]
     exact (hmem β).1 hβ _
-  have hDetNeZero12 : ∀ β ∈ S, 𝒟.det (cellEvaluation v β) ≠ 0 := fun β hβ => by
+  have hDetNe : ∀ β ∈ S, 𝒟.det (cellEvaluation v β) ≠ 0 := fun β hβ => by
     have h := (hmem β).1 hβ s
     rwa [truncate_of_le le_rfl] at h
-  let root : S := ⟨fun _ => none, hNoneMem2⟩
+  let root : S := ⟨fun _ => none, hNoneMem⟩
   let pos : S → Fin s := fun β => lastFilledSlot hs β.1
-  let par : S → S := fun β => ⟨Function.update β.1 (lastFilledSlot hs β.1) none, hUpdateMem3 β.1 β.2⟩
-  have hRatioBound : ∀ (β : S) (o : Option (Fin s)), HasBoundedFractionRepresentation X b (o.elim (coordinateVariable2 _ (pos β)) (cellEvaluation v β.1)) := by
+  let par : S → S := fun β => ⟨Function.update β.1 (lastFilledSlot hs β.1) none, hUpdateMem β.1 β.2⟩
+  have hSmall : ∀ (β : S) (o : Option (Fin s)), HasBoundedFractionRepresentation X b (o.elim (coordinateVariable2 _ (pos β)) (cellEvaluation v β.1)) := by
     intro β o
     rcases o with _ | i
     · exact coordVar_hasSmallQuotient hX hb1 _
@@ -275,20 +275,20 @@ theorem elimination_tree_of_small_relations (G : ℕ → ℕ) (hC : DerivationCh
     intro β
     by_cases hβ : β = root
     · exact ⟨0, by simp [Small2, coeffNatAbsSum5], fun h => absurd hβ h⟩
-    · have hInd2 : 𝒟.det (Function.update (cellEvaluation v β.1) (pos β) (coordinateVariable2 _ (pos β))) ≠ 0 := by
+    · have hDetNe4 : 𝒟.det (Function.update (cellEvaluation v β.1) (pos β) (coordinateVariable2 _ (pos β))) ≠ 0 := by
         rw [← cellEvaluation_update_none]
-        exact hDetNeZero12 _ (par β).2
-      obtain ⟨P, hPs, hP0, hPrimePowLe, hPp⟩ := hE X b s Θ 𝒟 (fun o => o.elim (coordinateVariable2 _ (pos β)) (cellEvaluation v β.1))
-        (pos β) hX hsb hΘ hdeg (hRatioBound β) (hDetNeZero12 _ β.2) hInd2
-      exact ⟨P, hPs, fun _ => ⟨hP0, hPrimePowLe, hPp⟩⟩
+        exact hDetNe _ (par β).2
+      obtain ⟨P, hPs, hP0, hPDeg4, hPp⟩ := hE X b s Θ 𝒟 (fun o => o.elim (coordinateVariable2 _ (pos β)) (cellEvaluation v β.1))
+        (pos β) hX hLt31 hΘ hDetNe3 (hSmall β) (hDetNe _ β.2) hDetNe4
+      exact ⟨P, hPs, fun _ => ⟨hP0, hPDeg4, hPp⟩⟩
   choose P hPs hPEval using hrel
-  refine ⟨S, root, par, pos, P, rfl, fun β => ⟨hDetNeZero12 _ β.2, hPs β⟩, fun β hβ => ?_, fun H hH => ?_⟩
-  · obtain ⟨hP0, hPrimePowLe, hPp⟩ := hPEval β hβ
+  refine ⟨S, root, par, pos, P, rfl, fun β => ⟨hDetNe _ β.2, hPs β⟩, fun β hβ => ?_, fun H hH => ?_⟩
+  · obtain ⟨hP0, hPDeg4, hPp⟩ := hPEval β hβ
     have hNonzero : ∃ i, β.1 i ≠ none := by
       by_contra imported_bound_spec
       push Not at imported_bound_spec
       exact hβ (Subtype.ext (funext imported_bound_spec))
-    refine ⟨lastFilledSlot_ne_none hs hNonzero, rfl, hP0, hPrimePowLe, hPp, ?_⟩
+    refine ⟨lastFilledSlot_ne_none hs hNonzero, rfl, hP0, hPDeg4, hPp, ?_⟩
     have h := det_update_mul_pderiv hC 𝒟.D (cellEvaluation v β.1) (coordinateVariable2 _ (pos β)) (pos β) (P β) hP0
     rw [← cellEvaluation_update_none] at h
     exact h

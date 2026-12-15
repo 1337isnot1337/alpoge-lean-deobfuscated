@@ -45,9 +45,9 @@ theorem importedLogForms.baseChangeChartProperty (derivExpansion : PolynomialDer
   intro D hD b l
   by_cases h0 : ξ b = 0
   · simp [h0]
-  have hRhoBound2 : Homogeneous2 fun i => map f (ρ i) := fun i => ⟨_, ((hρ i).choose_spec).map f⟩
+  have hMapRho : Homogeneous2 fun i => map f (ρ i) := fun i => ⟨_, ((hρ i).choose_spec).map f⟩
   set x : Fin (r + 1) → K' := fun j => ξ j / ξ b
-  have hx' : (ω.baseChange2 f).InChart2 b x := in_chart_div_coord hRhoBound2 _ hξ (hΛ b) h0
+  have hx' : (ω.baseChange2 f).InChart2 b x := in_chart_div_coord hMapRho _ hξ (hΛ b) h0
   obtain ⟨d, hd⟩ := derivExpansion k r ι ρ hρ ω G hSpanning5 hClosed4 K o₁ ζ hgen b (hΛ b)
   letI : Algebra k k' := f.toAlgebra
   letI : Algebra k K' := ((algebraMap k' K').comp f).toAlgebra
@@ -58,11 +58,11 @@ theorem importedLogForms.baseChangeChartProperty (derivExpansion : PolynomialDer
   change D (ξ l / ξ b) = _ at h
   rw [h]
   refine Subalgebra.sum_mem _ fun a _ => Subalgebra.mul_mem _ ?_ ?_
-  · have hWitness : ω.value2 a b x (D.restrictScalars k) = (ω.baseChange2 f).value2 a o ξ D := by
-      rw [← value_normalize_eq hRhoBound2 _ hξ (hΛ b) h0 a D, importedLogForms.value_base_change f ω hf]
+  · have hRestrict : ω.value2 a b x (D.restrictScalars k) = (ω.baseChange2 f).value2 a o ξ D := by
+      rw [← value_normalize_eq hMapRho _ hξ (hΛ b) h0 a D, importedLogForms.value_base_change f ω hf]
       rfl
     obtain ⟨c, hc⟩ := hD a
-    rw [hWitness, ← hc]
+    rw [hRestrict, ← hc]
     exact Subalgebra.algebraMap_mem _ c
   · rw [← aeval_map_of_compatible f hf, ← MvPolynomial.aeval_range]
     exact ⟨_, rfl⟩

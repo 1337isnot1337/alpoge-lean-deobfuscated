@@ -30,20 +30,20 @@ theorem CancelsOnSteps.inv2 {I : Finset CoordSlot} {g : finiteRenamingGroup} (k 
   (congrArg (rename2 g⁻¹) k).symm.trans (funext fun ω => congrArg (restrictTo I) (g.1.symm_apply_apply ω))
 
 theorem relabel_preserves_independence : translateIndepTransfer := by
-  intro Γ E I K K' g hI hK dep swapSupport ind
-  have hWittSpec := PrimeCoordinates.Locality.restrict_dependsOn I
-  have keep : CancelsOnSteps I g := PrimeCoordinates.Renaming.rename_eq_of_disjoint (PrimeCoordinates.isInvolutiveSwap.renaming swapSupport).1 hI.symm hWittSpec
-  have maskedPushforward : Indep (rename2 g E) (restrictTo I) := keep ▸ ind.rename2 g
+  intro Γ E I K K' g hI hK dep hSep ind
+  have hLocal := PrimeCoordinates.Locality.restrict_dependsOn I
+  have keep : CancelsOnSteps I g := PrimeCoordinates.Renaming.rename_eq_of_disjoint (PrimeCoordinates.isInvolutiveSwap.renaming hSep).1 hI.symm hLocal
+  have hIndep : Indep (rename2 g E) (restrictTo I) := keep ▸ ind.rename2 g
   have both : DependsOn (pair2 (rename2 g E) (restrictTo I)) ((I ∪ K' : Finset CoordSlot) : Set CoordSlot) := fun _ _ e =>
-    Prod.ext (swapSupport.depends_on_rename hI dep e) (hWittSpec fun n hn => e n (Finset.mem_coe.2 (Finset.mem_union_left _ hn)))
-  have pairwise_first_rows_independent := PrimeCoordinates.indep_of_disjoint_supports (PrimeCoordinates.Locality.restrict_dependsOn K) both
+    Prod.ext (hSep.depends_on_rename hI dep e) (hLocal fun n hn => e n (Finset.mem_coe.2 (Finset.mem_union_left _ hn)))
+  have hBothLocal := PrimeCoordinates.indep_of_disjoint_supports (PrimeCoordinates.Locality.restrict_dependsOn K) both
     (Finset.disjoint_union_right.2 ⟨(hI.mono_right Finset.subset_union_left).symm, hK.symm⟩)
-  refine ⟨keep, (pairwise_first_rows_independent.box_assoc2 maskedPushforward).2.mono (fun _ _ e => e) fun _ _ e => funext fun n => ?_⟩
+  refine ⟨keep, (hBothLocal.box_assoc2 hIndep).2.mono (fun _ _ e => e) fun _ _ e => funext fun n => ?_⟩
   rcases Finset.mem_union.1 n.2 with h | h
   exacts [congrFun (congrArg Prod.snd e) ⟨n, h⟩, congrFun (congrArg Prod.fst e) ⟨n, h⟩]
 
 theorem slope_estimate_of_combined_bounds : ModApproxDisjointSupport := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hComponent2, -⟩ := witt_coordinate_laws
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hField, -⟩ := witt_coordinate_laws
   intro σ _ _ q _ V I I' E₀ p hVAux hSeparation hEZero
   obtain ⟨⟨J, hBound⟩, -⟩ := hEZero.1
   obtain ⟨g, K, hK, hex⟩ := PrimeCoordinates.exists_involutive_swap_disjoint (J \ I') (I ∪ I')
@@ -55,7 +55,7 @@ theorem slope_estimate_of_combined_bounds : ModApproxDisjointSupport := by
     · exact (Finset.mem_sdiff.1 hx).2 hx'
     · exact hK hx (Finset.mem_union_right _ (Finset.mem_union_right _ hx'))
   have hfix : renameFamily2 g V = V := funext fun α => PrimeCoordinates.Renaming.rename_eq_of_disjoint hRenaming hdisj (hVAux α)
-  have hRenamedEvent := hComponent2 q V E₀ p hEZero (fun α => ⟨I', hVAux α⟩) g
+  have hRenamedEvent := hField q V E₀ p hEZero (fun α => ⟨I', hVAux α⟩) g
   rw [hfix] at hRenamedEvent
   have hJ' : DependsOn (fun ω α => E₀ α ω) (((J ∩ I' ∪ J \ I' : Finset CoordSlot)) : Set CoordSlot) := by
     have e : J ∩ I' ∪ J \ I' = J := by
@@ -100,8 +100,8 @@ private theorem reduce_centered_norm {A : LocalExpansionData} (P : A.pairConsist
   rw [LocalExpansionData.degree_reduce, ← LocalExpansionData.reduce_translate, LocalExpansionData.norm_reduce]
 
 theorem good_primes_lift_holds : nearFixedRelativeStep := by
-  intro primeDensityFilter A n S 𝒜 _ _ F I₀ I g y e p m m' to_frame_control free
-  refine (primeDensityFilter S).mono ((primeDensityFilter S).and to_frame_control free) le_rfl fun P _ ⟨hx, E, hE, Γ, V, hV, fix⟩ => ?_
+  intro spec A n S 𝒜 _ _ F I₀ I g y e p m m' hMem free
+  refine (spec S).mono ((spec S).and hMem free) le_rfl fun P _ ⟨hx, E, hE, Γ, V, hV, fix⟩ => ?_
   obtain ⟨x, hfix, hd⟩ := hx E hE
   have hr : A.restrictValue P (g • y) = g • A.restrictValue P y := LocalExpansionData.reduce_action P g y
   have hd' : dist (g • A.restrictValue P y) (g • x) ≤ e := by rwa [_root_.dist_smul]

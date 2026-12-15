@@ -60,23 +60,23 @@ theorem one2 {ι : Type} [Fintype ι] {n : ℕ} (n0 : 0 < n) (u : (ι → K) ≃
     rw [map_sum, map_smul, Finset.sum_apply] at this
     simp only [map_smul, Pi.smul_apply, smul_eq_mul] at this
     rw [this]; ring
-  have e3 := abs_sum_fin_le_card_mul v (fun j => ζ j * u (ξ j) l) _ (Real.iSup_nonneg fun _ => v.nonneg _) fun j => by
+  have hSupBound := abs_sum_fin_le_card_mul v (fun j => ζ j * u (ξ j) l) _ (Real.iSup_nonneg fun _ => v.nonneg _) fun j => by
     rw [map_mul, abs_eq_one_of_isOfFinOrder v (hζ j), one_mul]
     exact le_trans (Finite.le_ciSup_of_le (f := fun i => v (u (ξ j) i)) l le_rfl) (hj j)
-  rw [e2] at e3
-  have w0 : 0 ≤ (if IsNonarchimedean v then (1 : ℝ) else n) := by split_ifs <;> positivity
+  rw [e2] at hSupBound
+  have hFactorNonneg : 0 ≤ (if IsNonarchimedean v then (1 : ℝ) else n) := by split_ifs <;> positivity
   rw [map_mul, map_pow, mul_assoc, ← mul_pow, ← map_mul]
-  refine (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (v.nonneg _) e3 3) (v.nonneg _)).trans ?_
+  refine (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (v.nonneg _) hSupBound 3) (v.nonneg _)).trans ?_
   rw [mul_pow, mul_left_comm]
-  exact mul_le_mul_of_nonneg_left (h j₀) (pow_nonneg w0 3)
+  exact mul_le_mul_of_nonneg_left (h j₀) (pow_nonneg hFactorNonneg 3)
 
 theorem height_le_of_triple_height_bound {n N N' : ℕ} {h c H : ℝ} (n0 : 0 < n) (l : n ≤ N) (l' : N ≤ N') (c0 : 0 ≤ c) (cH : c ≤ H)
     (e : ((3 : ℕ) : ℝ) * h ≤ Real.log ((n ^ 3 * N : ℕ) : ℝ) + N * c + c) : h ≤ N' * (H + 1) := by
   have a0 : (1 : ℝ) ≤ n := by exact_mod_cast n0
   have a1 : (n : ℝ) ≤ N := by exact_mod_cast l
   have a2 : (N : ℝ) ≤ N' := by exact_mod_cast l'
-  have b1 : Real.log n ≤ Real.log N := Real.log_le_log (by linarith) a1
-  have b2 : Real.log N ≤ N / 2 := by
+  have hLogLe : Real.log n ≤ Real.log N := Real.log_le_log (by linarith) a1
+  have hLogLeHalf : Real.log N ≤ N / 2 := by
     have h1 := Real.log_le_sub_one_of_pos (show (0 : ℝ) < N / 2 by linarith)
     have h2 := Real.log_le_sub_one_of_pos (two_pos (α := ℝ))
     rw [Real.log_div (by linarith) two_ne_zero] at h1
@@ -84,8 +84,8 @@ theorem height_le_of_triple_height_bound {n N N' : ℕ} {h c H : ℝ} (n0 : 0 < 
   push_cast at e
   rw [Real.log_mul (by positivity) (by linarith), Real.log_pow] at e
   push_cast at e
-  have first_index_card_le_two_pow_T : (N : ℝ) * c ≤ N' * H := mul_le_mul a2 cH c0 (by linarith)
-  have first_construction_cost_le_size : c ≤ N * c := le_mul_of_one_le_left c0 (by linarith)
+  have hNcLe : (N : ℝ) * c ≤ N' * H := mul_le_mul a2 cH c0 (by linarith)
+  have hcLeNc : c ≤ N * c := le_mul_of_one_le_left c0 (by linarith)
   nlinarith
 
 end CanonicalHeights2.P.CubicHeightLocalBounds

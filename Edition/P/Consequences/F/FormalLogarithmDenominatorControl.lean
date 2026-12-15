@@ -73,15 +73,15 @@ private lemma not_dvd_den_prime_pow_div_index {p : ℕ} (hp : p.Prime) (d : ℕ)
   · simp [hp.one_lt.ne']
   obtain ⟨v, m, hm, hdm⟩ := Nat.exists_eq_pow_mul_and_not_dvd hd.ne' p hp.one_lt.ne'
   have hm0 : m ≠ 0 := by rintro rfl; simp at hm
-  have hWitness : v < d := by
+  have hVLtD : v < d := by
     calc v < p ^ v := Nat.lt_pow_self hp.one_lt
       _ ≤ d := by rw [hdm]; exact Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero hm0)
   obtain ⟨e, he⟩ : ∃ e, d = e + v + 1 := ⟨d - 1 - v, by omega⟩
   have key : ((p : ℚ) ^ d / d) / p = (((p ^ e : ℕ) : ℤ) : ℚ) / ((m : ℤ) : ℚ) := by
     have hp0 : (p : ℚ) ≠ 0 := by exact_mod_cast hp.ne_zero
-    have hmNeZero : (m : ℚ) ≠ 0 := by exact_mod_cast hm0
-    have hqAux : (d : ℚ) = (p : ℚ) ^ v * m := by exact_mod_cast hdm
-    rw [hqAux]
+    have hMNe : (m : ℚ) ≠ 0 := by exact_mod_cast hm0
+    have hDEq : (d : ℚ) = (p : ℚ) ^ v * m := by exact_mod_cast hdm
+    rw [hDEq]
     conv_lhs => rw [he]
     push_cast
     field_simp
@@ -109,47 +109,47 @@ private lemma constant_coeff_rational_antiderivative (β : ℤ⟦X⟧) :
   simp [rationalAntiderivative]
 
 theorem formal_log_denominator_of_uniqueness : CoordinateUniquenessImpliesLogDiv := by
-  intro hU W P φ p hp hlog hdvd
+  intro hU W P φ p hp hP2 hdvd
   obtain ⟨t, w⟩ := P
-  obtain ⟨hP, hPhiNonneg, hφ⟩ := hlog
+  obtain ⟨hP, hLog, hφ⟩ := hP2
   dsimp only at hφ hdvd
   obtain ⟨w₀, hw₀, -⟩ := hU ℤ W X (by simp)
   set f := Int.castRingHom ℚ with hf
   have ht : constantCoeff t = 0 := hP.1
-  have hCeilLtSize : constantCoeff (t.map f) = 0 := by
+  have hConstMap : constantCoeff (t.map f) = 0 := by
     rw [← coeff_zero_eq_constantCoeff_apply, coeff_map, coeff_zero_eq_constantCoeff_apply, ht,
       map_zero]
-  have hs : HasSubst (t.map f) := HasSubst.of_constantCoeff_zero' hCeilLtSize
-  have hXq : IsFormalWeierstrassPoint (W.map f) (X, w₀.map f) := by
+  have hs : HasSubst (t.map f) := HasSubst.of_constantCoeff_zero' hConstMap
+  have hMapPoint : IsFormalWeierstrassPoint (W.map f) (X, w₀.map f) := by
     simpa using formal_point_map f hw₀
   have hw : w.map f = (w₀.map f).subst (t.map f) :=
-    (hU ℚ (W.map f) (t.map f) hCeilLtSize).unique (formal_point_map f hP) (formal_point_subst hXq hCeilLtSize)
+    (hU ℚ (W.map f) (t.map f) hConstMap).unique (formal_point_map f hP) (formal_point_subst hMapPoint hConstMap)
   set u₀ := formalDifferentialDenominator W (X, w₀)
-  have hAux4 : constantCoeff u₀ = ((1 : ℤˣ) : ℤ) := by
+  have hConstU : constantCoeff u₀ = ((1 : ℤˣ) : ℤ) := by
     simp [u₀, formalDifferentialDenominator, hw₀.2.1]
   set β := invOfUnit u₀ 1
-  have hUnitInv2 : u₀ * β = 1 := mul_invOfUnit u₀ 1 hAux4
+  have hUBeta : u₀ * β = 1 := mul_invOfUnit u₀ 1 hConstU
   have hunit : formalDifferentialDenominator (W.map f) (t.map f, w.map f) = (u₀.map f).subst (t.map f) := by
-    rw [hw, formal_differential_factor_subst _ hCeilLtSize]
+    rw [hw, formal_differential_factor_subst _ hConstMap]
     congr 1
     simpa using formalDifferentialFactor_map f W (X, w₀)
-  have hJointNondeg : (u₀.map f).subst (t.map f) * (β.map f).subst (t.map f) = 1 := by
-    rw [← subst_mul hs, ← map_mul, hUnitInv2, map_one]
+  have hSubstMul : (u₀.map f).subst (t.map f) * (β.map f).subst (t.map f) = 1 := by
+    rw [← subst_mul hs, ← map_mul, hUBeta, map_one]
     have := map_one (substAlgHom (R := ℚ) hs)
     rwa [coe_substAlgHom] at this
-  have hInjective5 : φ = (rationalAntiderivative β).subst (t.map f) := by
+  have hPhiEq : φ = (rationalAntiderivative β).subst (t.map f) := by
     apply derivative.ext
     · rw [derivative_subst hs, derivative_rational_antiderivative, ← hf]
       rw [hunit] at hφ
-      linear_combination (-derivative φ) * hJointNondeg + (β.map f).subst (t.map f) * hφ
-    · rw [hPhiNonneg]
-      exact (constantCoeff_subst_eq_zero hCeilLtSize _ (constant_coeff_rational_antiderivative β)).symm
-  obtain ⟨s, htSpec⟩ : ∃ s : ℤ⟦X⟧, t = C (p : ℤ) * s :=
+      linear_combination (-derivative φ) * hSubstMul + (β.map f).subst (t.map f) * hφ
+    · rw [hLog]
+      exact (constantCoeff_subst_eq_zero hConstMap _ (constant_coeff_rational_antiderivative β)).symm
+  obtain ⟨s, hTEq⟩ : ∃ s : ℤ⟦X⟧, t = C (p : ℤ) * s :=
     ⟨PowerSeries.mk fun n => coeff n t / p, by
       ext n
       rw [coeff_C_mul, coeff_mk, Int.mul_ediv_cancel' (hdvd n)]⟩
   intro n
-  rw [hInjective5, coeff_subst' hs]
+  rw [hPhiEq, coeff_subst' hs]
   apply finsum_induction (fun q : ℚ => ¬ p ∣ (q / p).den)
   · simp [hp.one_lt.ne']
   · intro x y hx hy
@@ -157,7 +157,7 @@ theorem formal_log_denominator_of_uniqueness : CoordinateUniquenessImpliesLogDiv
   · intro d
     have key : coeff d (rationalAntiderivative β) • coeff n (t.map f ^ d) =
         ((coeff (d - 1) β * coeff n (s ^ d) : ℤ) : ℚ) * ((p : ℚ) ^ d / d) := by
-      rw [← map_pow, coeff_map, htSpec, mul_pow, ← map_pow, coeff_C_mul]
+      rw [← map_pow, coeff_map, hTEq, mul_pow, ← map_pow, coeff_C_mul]
       simp only [rationalAntiderivative, coeff_mk, smul_eq_mul, hf, map_mul, map_pow, eq_intCast]
       push_cast
       ring

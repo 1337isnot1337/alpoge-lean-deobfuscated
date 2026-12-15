@@ -21,7 +21,7 @@ theorem sup_norm_of_common_basis : CommonBasisToSupNorm := by
     exact zero_ne_one h1
   classical
   let d : Fin r → Ω := fun i => if b (c i) ≤ 1 then c i else 1
-  have hdNonneg : ∀ i, d i ≠ 0 := fun i => by
+  have hDNeZero : ∀ i, d i ≠ 0 := fun i => by
     simp only [d]; split_ifs
     · exact hc0 i
     · exact one_ne_zero
@@ -40,7 +40,7 @@ theorem sup_norm_of_common_basis : CommonBasisToSupNorm := by
       exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
     · rw [← hs, Submodule.span_le]
       rintro _ ⟨i, rfl⟩
-      have : e i = (d i)⁻¹ • (d i • e i) := by rw [smul_smul, inv_mul_cancel₀ (hdNonneg i), one_smul]
+      have : e i = (d i)⁻¹ • (d i • e i) := by rw [smul_smul, inv_mul_cancel₀ (hDNeZero i), one_smul]
       rw [this]
       exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
   · intro a

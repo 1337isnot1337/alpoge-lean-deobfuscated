@@ -80,13 +80,13 @@ theorem log_power_discr_le_height : PowerDiscriminantHeightBound := by
   set d := finrank ℚ F
   let e : Fin d ≃ (F →ₐ[ℚ] ℂ) := (Fintype.equivFinOfCardEq (AlgHom.card ℚ F ℂ)).symm
   set v : Fin d → ℂ := fun i => e i α
-  have hMapEq2 : Algebra.embeddingsMatrixReindex ℚ ℂ (fun i : Fin d => α ^ (i : ℕ)) e =
+  have hEmbMatrix : Algebra.embeddingsMatrixReindex ℚ ℂ (fun i : Fin d => α ^ (i : ℕ)) e =
       (Matrix.vandermonde v).transpose := by
     ext i j
     simp [Algebra.embeddingsMatrixReindex, Algebra.embeddingsMatrix, Matrix.vandermonde, v]
   have key := Algebra.discr_eq_det_embeddingsMatrixReindex_pow_two ℚ ℂ
     (fun i : Fin d => α ^ (i : ℕ)) e
-  rw [hMapEq2, Matrix.det_transpose, Matrix.det_vandermonde] at key
+  rw [hEmbMatrix, Matrix.det_transpose, Matrix.det_vandermonde] at key
   have habs : |((Algebra.discr ℚ (fun i : Fin d => α ^ (i : ℕ)) : ℚ) : ℝ)| =
       ‖∏ i, ∏ j ∈ Ioi i, (v j - v i)‖ ^ 2 := by
     rw [← norm_pow, ← key, ← Complex.norm_ratCast]
@@ -97,7 +97,7 @@ theorem log_power_discr_le_height : PowerDiscriminantHeightBound := by
     rw [this]
     exact PowerDiscriminantHeightBound.sum_posLog_embeddings_le_logHeight α
   have hOneLeD : (1 : ℝ) ≤ d := by exact_mod_cast Module.finrank_pos
-  have hLogTwo : 0 ≤ log 2 := log_nonneg one_le_two
+  have hLog2Nonneg : 0 ≤ log 2 := log_nonneg one_le_two
   have hS0 : 0 ≤ ∑ i, log⁺ ‖v i‖ := Finset.sum_nonneg fun _ _ => posLog_nonneg
   have hmul : ((d : ℝ) - 1) * ∑ i, log⁺ ‖v i‖ ≤ ((d : ℝ) - 1) * Height.logHeight₁ α :=
     mul_le_mul_of_nonneg_left hS (by linarith)

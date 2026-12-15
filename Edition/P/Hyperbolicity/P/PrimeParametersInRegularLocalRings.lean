@@ -68,11 +68,11 @@ theorem extend_to_maximalIdeal_generators {R : Type*} [CommRing R] [IsLocalRing 
     exact hd
   let x' : maximalIdeal R := ⟨x, hx⟩
   let v : CotangentSpace R := (maximalIdeal R).toCotangent x'
-  have hWitness : v ≠ 0 := fun h ↦ hx2 ((Ideal.toCotangent_eq_zero _ _).mp h)
+  have hvNeZero : v ≠ 0 := fun h ↦ hx2 ((Ideal.toCotangent_eq_zero _ _).mp h)
   let P : Submodule (ResidueField R) (CotangentSpace R) := Submodule.span (ResidueField R) {v}
   have hP : Module.finrank (ResidueField R) (CotangentSpace R ⧸ P) = d := by
     have h1 := Submodule.finrank_quotient_add_finrank P
-    rw [finrank_span_singleton hWitness, hfin] at h1
+    rw [finrank_span_singleton hvNeZero, hfin] at h1
     omega
   let b := Module.finBasisOfFinrankEq (ResidueField R) (CotangentSpace R ⧸ P) hP
   choose u hu using fun j ↦ Submodule.Quotient.mk_surjective P (b j)
@@ -82,14 +82,14 @@ theorem extend_to_maximalIdeal_generators {R : Type*} [CommRing R] [IsLocalRing 
       ((maximalIdeal R).toCotangent '' (insert x' (Set.range y))) = ⊤ := by
     set S := Submodule.span (ResidueField R)
       ((maximalIdeal R).toCotangent '' (insert x' (Set.range y)))
-    have hPIn : P ≤ S := by
+    have hPLeS : P ≤ S := by
       rw [Submodule.span_le, Set.singleton_subset_iff]
       exact Submodule.subset_span ⟨x', Set.mem_insert _ _, rfl⟩
     have hMapEq12 : S.map P.mkQ = ⊤ := by
       rw [eq_top_iff, ← b.span_eq, Submodule.span_le]
       rintro _ ⟨j, rfl⟩
       exact ⟨u j, Submodule.subset_span ⟨y j, Set.mem_insert_of_mem _ ⟨j, rfl⟩, hy j⟩, hu j⟩
-    rw [Submodule.map_mkQ_eq_top, sup_eq_right.mpr hPIn] at hMapEq12
+    rw [Submodule.map_mkQ_eq_top, sup_eq_right.mpr hPLeS] at hMapEq12
     exact hMapEq12
   rw [CotangentSpace.span_image_eq_top_iff] at key
   have h := congrArg (Submodule.map (maximalIdeal R).subtype) key
@@ -126,18 +126,18 @@ theorem regular_quotient_by_parameter {R : Type*} [CommRing R] [IsLocalRing R] [
       Set.range_comp]
   have hSpanRank : (maximalIdeal (R ⧸ Ideal.span {x})).spanFinrank ≤ d :=
     hSpanEq29 ▸ spanFinrank_range_le _
-  have hLeOne2 := ringKrullDim_le_spanFinrank_maximalIdeal (R ⧸ Ideal.span {x})
-  have hMapLe : ringKrullDim R ≤ ringKrullDim (R ⧸ Ideal.span {x}) + 1 := by
+  have hDimLe := ringKrullDim_le_spanFinrank_maximalIdeal (R ⧸ Ideal.span {x})
+  have hDimSucc : ringKrullDim R ≤ ringKrullDim (R ⧸ Ideal.span {x}) + 1 := by
     rw [← maximalIdeal_height_eq_ringKrullDim]
     exact Ideal.height_le_ringKrullDim_quotient_add_one hxm
   obtain ⟨e, he, -⟩ := exists_nat_of_nonneg_le_nat ringKrullDim_nonneg_of_nontrivial
-    (hLeOne2.trans (by exact_mod_cast hSpanRank))
-  rw [hdim, he] at hMapLe
-  rw [he] at hLeOne2
+    (hDimLe.trans (by exact_mod_cast hSpanRank))
+  rw [hdim, he] at hDimSucc
+  rw [he] at hDimLe
   have hde : d ≤ e := by
-    have : d + 1 ≤ e + 1 := by exact_mod_cast hMapLe
+    have : d + 1 ≤ e + 1 := by exact_mod_cast hDimSucc
     omega
-  have exists_integer_log_deriv_relation : e ≤ (maximalIdeal (R ⧸ Ideal.span {x})).spanFinrank := by exact_mod_cast hLeOne2
+  have heLe : e ≤ (maximalIdeal (R ⧸ Ideal.span {x})).spanFinrank := by exact_mod_cast hDimLe
   have hed : e = d := by omega
   refine ⟨IsRegularLocalRing.of_spanFinrank_maximalIdeal_le _ ?_, by rw [he, hed], hSpanEq29⟩
   rw [he, hed]
@@ -197,10 +197,10 @@ theorem regular_local_domain_of_dim (d : ℕ) :
         exact absurd this (by norm_cast)
     obtain ⟨w, hw⟩ := extend_to_maximalIdeal_generators hSpanRank hxm hx2
     have := isLocalRing_quotient_of_mem_maximal hxm
-    obtain ⟨hreg, hDimBound, -⟩ := regular_quotient_by_parameter hd hw
+    obtain ⟨hreg, hMax, -⟩ := regular_quotient_by_parameter hd hw
     have := hreg
     have hprime : (Ideal.span {x}).IsPrime :=
-      (Ideal.Quotient.isDomain_iff_prime _).mp (ih (R ⧸ Ideal.span {x}) hDimBound)
+      (Ideal.Quotient.isDomain_iff_prime _).mp (ih (R ⧸ Ideal.span {x}) hMax)
     obtain ⟨p, hp, hpx⟩ := Ideal.exists_minimalPrimes_le (I := ⊥) (J := Ideal.span {x}) bot_le
     have hpp : p.IsPrime := hp.1.1
     have hle : p ≤ Ideal.span {x} • p := by

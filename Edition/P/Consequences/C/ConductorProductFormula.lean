@@ -24,9 +24,9 @@ private theorem prime_two_three_or_ge_five {p : ℕ} (hp : p.Prime) :
   omega
 
 theorem conductor_formula_large_primes : ConductorFromLargePrimeExponents := by
-  intro hModelBound A B hReductionBound hD
-  have hAgree : ∀ p : ℕ, p.Prime → 5 ≤ p → shortLocalConductorExponent p A B = largePrimeConductorExponent p A B :=
-    fun p hp h5 ↦ hModelBound p hp h5 A B (hReductionBound p hp) hD
+  intro hLocalEq10 A B hModel hD
+  have hExponentEq : ∀ p : ℕ, p.Prime → 5 ≤ p → shortLocalConductorExponent p A B = largePrimeConductorExponent p A B :=
+    fun p hp h5 ↦ hLocalEq10 p hp h5 A B (hModel p hp) hD
   have hD' : (discriminantForm A B).natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hD
   set T : Finset ℕ := {p ∈ (discriminantForm A B).natAbs.primeFactors | 5 ≤ p} with hT
   have hprime : ∀ p ∈ insert 2 (insert 3 T), p.Prime := by
@@ -46,21 +46,21 @@ theorem conductor_formula_large_primes : ConductorFromLargePrimeExponents := by
     by_contra hdvd
     refine hp ?_
     dsimp only
-    simp [hAgree p p.2 h5, largePrimeConductorExponent, show ¬ (p : ℕ) < 5 by omega, Int.natCast_dvd, hdvd]
-  have hTwoDivT : (2 : ℕ) ∉ insert 3 T := by simp [hT]
-  have hPowMono9 : (3 : ℕ) ∉ T := by simp [hT]
+    simp [hExponentEq p p.2 h5, largePrimeConductorExponent, show ¬ (p : ℕ) < 5 by omega, Int.natCast_dvd, hdvd]
+  have hTwoNotMem : (2 : ℕ) ∉ insert 3 T := by simp [hT]
+  have hThreeNotMem : (3 : ℕ) ∉ T := by simp [hT]
   rw [conductor_eq_finprod]
   change ∏ᶠ p : {p : ℕ // p.Prime}, (p : ℕ) ^ shortLocalConductorExponent p A B = _
   rw [finprod_eq_prod_of_mulSupport_subset _ hsupp,
     Finset.prod_subtype_eq_prod_filter (fun n : ℕ ↦ n ^ shortLocalConductorExponent n A B),
     Finset.filter_true_of_mem hprime,
-    Finset.prod_insert hTwoDivT, Finset.prod_insert hPowMono9, conductorWithLocalExponents, conductorAwayFromTwoThree,
+    Finset.prod_insert hTwoNotMem, Finset.prod_insert hThreeNotMem, conductorWithLocalExponents, conductorAwayFromTwoThree,
     ← hT, mul_assoc]
   congr 2
   refine Finset.prod_congr rfl fun p hp ↦ ?_
   simp only [hT, Finset.mem_filter, Nat.mem_primeFactors] at hp
   obtain ⟨⟨hp, hdvd, -⟩, h5⟩ := hp
   split_ifs with hA <;>
-    simp [hAgree p hp h5, largePrimeConductorExponent, show ¬ p < 5 by omega, Int.natCast_dvd, hdvd, hA]
+    simp [hExponentEq p hp h5, largePrimeConductorExponent, show ¬ p < 5 by omega, Int.natCast_dvd, hdvd, hA]
 
 end ArithmeticResults.ConductorCount2

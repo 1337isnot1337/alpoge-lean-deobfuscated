@@ -28,13 +28,11 @@ private def finiteCoeffLinearForm (l : α → Fin (c + 1)) : MvPolynomial α R :
   ∑ a, MvPolynomial.C ((l a : ℕ) : R) * MvPolynomial.X a
 
 private def homogeneousMonomial (la : Fin 3 → α → Fin (c + 1)) (n : ℕ) (p : TriangularIndex n) : MvPolynomial α R :=
-  finiteCoeffLinearForm (la 1) ^ (p.1.1 : ℕ) * finiteCoeffLinearForm (la 2) ^ (p.1.2 : ℕ) * finiteCoeffLinearForm
-      (la 0) ^ (n - p.1.1 - p.1.2)
+  finiteCoeffLinearForm (la 1) ^ (p.1.1 : ℕ) * finiteCoeffLinearForm (la 2) ^ (p.1.2 : ℕ) * finiteCoeffLinearForm (la 0) ^ (n - p.1.1 - p.1.2)
 
 private def homogeneousSubstitution3 (la : Fin 3 → α → Fin (c + 1)) (d : ℕ) (q : R[X][Y]) : MvPolynomial α R :=
   ∑ j ∈ Finset.range (d + 1), ∑ i ∈ Finset.range (d + 1 - j),
-    MvPolynomial.C ((q.coeff j).coeff i) * finiteCoeffLinearForm (la 1) ^ i * finiteCoeffLinearForm (la 2) ^ j *
-        finiteCoeffLinearForm (la 0) ^ (d - i - j)
+    MvPolynomial.C ((q.coeff j).coeff i) * finiteCoeffLinearForm (la 1) ^ i * finiteCoeffLinearForm (la 2) ^ j * finiteCoeffLinearForm (la 0) ^ (d - i - j)
 
 private def lowerTerms {n : ℕ} (f : TriangularIndex n → R) : R[X][Y] :=
   ∑ p, C (C (f p) * X ^ (p.1.1 : ℕ)) * Y ^ (p.1.2 : ℕ)
@@ -82,8 +80,7 @@ private theorem aeval_map_linear_form (φ : R →+* F') (e : α → K') (l : α 
     MvPolynomial.aeval e ((finiteCoeffLinearForm l : MvPolynomial α R).map φ) = evalLinearForm e l := by
   simp [finiteCoeffLinearForm, evalLinearForm]
 
-private theorem aeval_map_homogeneous_monomial (φ : R →+* F') (e : α → K') (la : Fin 3 → α → Fin (c + 1)) {n :
-    ℕ} (p : TriangularIndex n) :
+private theorem aeval_map_homogeneous_monomial (φ : R →+* F') (e : α → K') (la : Fin 3 → α → Fin (c + 1)) {n : ℕ} (p : TriangularIndex n) :
     MvPolynomial.aeval e ((homogeneousMonomial la n p : MvPolynomial α R).map φ) =
       evalLinearTriple e la 1 ^ (p.1.1 : ℕ) * evalLinearTriple e la 2 ^ (p.1.2 : ℕ) * evalLinearTriple e la 0 ^ (n - p.1.1 - p.1.2) := by
   simp [homogeneousMonomial, aeval_map_linear_form, evalLinearTriple]
@@ -133,8 +130,8 @@ theorem exists_uniform_monic_plane_equation (hg : 2 ≤ g) (he : ∀ o, (X o).Is
   obtain ⟨n, hn⟩ : ∃ n, n = 8 * g - 8 := ⟨_, rfl⟩
   rw [← hn]
   have hs0 : ∀ o, evalLinearTriple (e o) la 0 ≠ 0 := fun o => (hG₀ o).ne_zero_of_ne_zero.1
-  have hEstimate20 : ∀ o, (G₀ o).natDegree = n := fun o => hn ▸ (hG₀ o).natDegree_eq3 hg
-  have hDegree : ∀ o, TotalDegreeLE n (G₀ o) := fun o => hn ▸ (hG₀ o).total_degree_le hg
+  have hDegEq : ∀ o, (G₀ o).natDegree = n := fun o => hn ▸ (hG₀ o).natDegree_eq3 hg
+  have hNDeg : ∀ o, TotalDegreeLE n (G₀ o) := fun o => hn ▸ (hG₀ o).total_degree_le hg
   have hΨ : (-(finiteCoeffLinearForm (R := heightControlledRing (fun o => (X o).F) J) (la 2) ^ n)).IsHomogeneous n := by
     have := ((linear_form_homogeneous2 (R := heightControlledRing (fun o => (X o).F) J) (la 2)).pow n).neg
     rwa [one_mul] at this
@@ -142,46 +139,42 @@ theorem exists_uniform_monic_plane_equation (hg : 2 ≤ g) (he : ∀ o, (X o).Is
     (fun p : TriangularIndex n => homogeneousMonomial la n p) _ (fun p => homogeneous_monomial_degree la p) hΨ (fun o => by
       have hP := (hG₀ o).plane_model
       have hq : (G₀ o - Y ^ n).coeff n = 0 := by
-        rw [coeff_sub, coeff_X_pow_self, ← hEstimate20 o, hP.monic.coeff_natDegree, sub_self]
-      have heq : homogeneousEval4 n (G₀ o - Y ^ n) (evalLinearTriple (e o) la 0) (evalLinearTriple (e o) la 1)
-          (evalLinearTriple (e o) la 2) =
+        rw [coeff_sub, coeff_X_pow_self, ← hDegEq o, hP.monic.coeff_natDegree, sub_self]
+      have heq : homogeneousEval4 n (G₀ o - Y ^ n) (evalLinearTriple (e o) la 0) (evalLinearTriple (e o) la 1) (evalLinearTriple (e o) la 2) =
           -(evalLinearTriple (e o) la 2 ^ n) := by
         have h0 := hP.aeval_eq_zero
         simp only [chartX, chartY] at h0
-        rw [((hDegree o).sub2 (Y_pow_total_degree_le n)).homogeneous_eval_eq_pow_mul_aeval_aeval (hs0 o),
-            map_sub, h0, map_pow, aevalAeval_Y, div_pow, zero_sub, mul_neg,
+        rw [((hNDeg o).sub2 (Y_pow_total_degree_le n)).homogeneous_eval_eq_pow_mul_aeval_aeval (hs0 o), map_sub, h0, map_pow, aevalAeval_Y, div_pow, zero_sub, mul_neg,
           mul_div_cancel₀ _ (pow_ne_zero _ (hs0 o))]
-      have hWitness : MvPolynomial.aeval (e o) ((-(finiteCoeffLinearForm (R := heightControlledRing (fun o =>
-          (X o).F) J) (la 2) ^ n)).map (heightControlledRing.value2 o)) =
+      have hAevalEq : MvPolynomial.aeval (e o) ((-(finiteCoeffLinearForm (R := heightControlledRing (fun o => (X o).F) J) (la 2) ^ n)).map (heightControlledRing.value2 o)) =
           -(evalLinearTriple (e o) la 2 ^ n) := by
         simp [aeval_map_linear_form, evalLinearTriple]
       simp only [aeval_map_homogeneous_monomial]
-      rw [hWitness, ← heq]
+      rw [hAevalEq, ← heq]
       exact homogeneous_eval_mem_monomial_span _ hq _)
-  refine ⟨Y ^ n + lowerTerms c, monic_X_pow_add (lower_terms_degree_lt c), (Y_pow_total_degree_le n).add
-      (lower_terms_total_degree_le c), fun o => ?_⟩
+  refine ⟨Y ^ n + lowerTerms c, monic_X_pow_add (lower_terms_degree_lt c), (Y_pow_total_degree_le n).add (lower_terms_total_degree_le c), fun o => ?_⟩
   have hP := (hG₀ o).plane_model
-  have hMapEq12 : (Y ^ n + lowerTerms c).map (mapRingHom (heightControlledRing.value2 o)) =
+  have hMapEq : (Y ^ n + lowerTerms c).map (mapRingHom (heightControlledRing.value2 o)) =
       Y ^ n + lowerTerms fun p => (c p).1 o := by
     rw [Polynomial.map_add, Polynomial.map_pow, map_X, map_lower_terms]
     rfl
-  rw [hMapEq12]
+  rw [hMapEq]
   convert hG₀ o
   rw [← sub_eq_zero]
   refine hP.eq_zero_of_degree_lt_of_eval_zero ?_ ?_
-  · have hNonzero := hP.monic.ne_zero
-    have hdeg : (G₀ o - Y ^ n).degree < (n : WithBot ℕ) := by
+  · have hPNe := hP.monic.ne_zero
+    have hDegLt : (G₀ o - Y ^ n).degree < (n : WithBot ℕ) := by
       have := degree_sub_lt_left (p := G₀ o) (q := Y ^ n) (by
-        rw [degree_eq_natDegree hNonzero, hEstimate20 o, degree_X_pow]) hNonzero
+        rw [degree_eq_natDegree hPNe, hDegEq o, degree_X_pow]) hPNe
         (by rw [hP.monic.leadingCoeff, leadingCoeff_X_pow])
-      rwa [degree_eq_natDegree hNonzero, hEstimate20 o] at this
-    rw [hEstimate20 o, show Y ^ n + lowerTerms (fun p => (c p).1 o) - G₀ o =
+      rwa [degree_eq_natDegree hPNe, hDegEq o] at this
+    rw [hDegEq o, show Y ^ n + lowerTerms (fun p => (c p).1 o) - G₀ o =
       lowerTerms (fun p => (c p).1 o) - (G₀ o - Y ^ n) by ring]
-    exact (degree_sub_le _ _).trans_lt (max_lt (lower_terms_degree_lt _) hdeg)
+    exact (degree_sub_le _ _).trans_lt (max_lt (lower_terms_degree_lt _) hDegLt)
   · have key := scaled_aeval_lower_terms (fun p => (c p).1 o) _ (hs0 o)
-    have hSelection := hc o
-    simp only [map_neg, map_pow, aeval_map_linear_form, aeval_map_homogeneous_monomial] at hSelection
-    rw [← hSelection] at key
+    have hCo := hc o
+    simp only [map_neg, map_pow, aeval_map_linear_form, aeval_map_homogeneous_monomial] at hCo
+    rw [← hCo] at key
     have h1 : evalLinearTriple (e o) la 0 ^ n * aevalAeval (chartX (evalLinearTriple (e o) la)) (chartY (evalLinearTriple (e o) la))
         (Y ^ n + lowerTerms fun p => (c p).1 o) = 0 := by
       rw [map_add, mul_add, key, map_pow, aevalAeval_Y, chartY, div_pow,
@@ -194,37 +187,37 @@ theorem normalized_coord_mem_chart_ring (hg : 2 ≤ g) (he : ∀ o, (X o).IsHeig
     (fun o => e o a / evalLinearTriple (e o) la 0) ∈ rationalFamilyRing (fun o => (X o).F) J
       (fun o => chartX (evalLinearTriple (e o) la)) fun o => chartY (evalLinearTriple (e o) la) := by
   classical
-  obtain ⟨G, -, hGAux4, hG⟩ := exists_uniform_monic_plane_equation hg he h
+  obtain ⟨G, -, hGSpec, hG⟩ := exists_uniform_monic_plane_equation hg he h
   obtain ⟨n, hn⟩ : ∃ n, n = 8 * g - 8 := ⟨_, rfl⟩
-  rw [← hn] at hGAux4
+  rw [← hn] at hGSpec
   have hs0 : ∀ o, evalLinearTriple (e o) la 0 ≠ 0 := fun o => (hG o).ne_zero_of_ne_zero.1
-  have hVal2 : ∀ o, MvPolynomial.aeval (e o) ((MvPolynomial.X a * homogeneousSubstitution3 la (n - 1) (derivative G)).map
+  have hAevalDeriv : ∀ o, MvPolynomial.aeval (e o) ((MvPolynomial.X a * homogeneousSubstitution3 la (n - 1) (derivative G)).map
       (heightControlledRing.value2 o)) = evalLinearTriple (e o) la 0 ^ n * (e o a / evalLinearTriple (e o) la 0 *
         aevalAeval (chartX (evalLinearTriple (e o) la)) (chartY (evalLinearTriple (e o) la))
           (derivative (G.map (mapRingHom (heightControlledRing.value2 o))))) := fun o => by
     simp only [map_mul, MvPolynomial.map_X, MvPolynomial.aeval_X]
     rw [aeval_map_homogeneous_substitution, ← derivative_map,
-      ((hGAux4.map _).derivative2).homogeneous_eval_eq_pow_mul_aeval_aeval (hs0 o), ← pow_sub_one_mul (by omega : n ≠ 0)]
+      ((hGSpec.map _).derivative2).homogeneous_eval_eq_pow_mul_aeval_aeval (hs0 o), ← pow_sub_one_mul (by omega : n ≠ 0)]
     exact mul_pow_eq_mul_div (hs0 o) _ _ _
   have hΨ : (MvPolynomial.X a * homogeneousSubstitution3 la (n - 1) (derivative G)).IsHomogeneous n := by
     have := (MvPolynomial.isHomogeneous_X _ a).mul (homogeneous_substitution_degree la (n - 1) (derivative G))
     rwa [show 1 + (n - 1) = n by omega] at this
   obtain ⟨c, hc⟩ := heightControlledRing.exists_bounded_height_combination e (fun o => hn ▸ (he o).sizeBound7)
     (fun p : TriangularIndex n => homogeneousMonomial la n p) _ (fun p => homogeneous_monomial_degree la p) hΨ (fun o => by
-      obtain ⟨A, hAConditions, hApprox, hA⟩ := (hG o).exists_bounded_numerator_for_section hg (s := e o a)
+      obtain ⟨A, hAPos, hABound, hA⟩ := (hG o).exists_bounded_numerator_for_section hg (s := e o a)
         ((he o).span_eq ▸ Submodule.subset_span ⟨a, rfl⟩)
-      rw [← hn] at hAConditions hApprox
-      rw [hVal2, hA]
+      rw [← hn] at hAPos hABound
+      rw [hAevalDeriv, hA]
       simp only [chartX, chartY]
-      rw [← hApprox.homogeneous_eval_eq_pow_mul_aeval_aeval (hs0 o)]
+      rw [← hABound.homogeneous_eval_eq_pow_mul_aeval_aeval (hs0 o)]
       simpa only [aeval_map_homogeneous_monomial, evalLinearTriple] using
-        homogeneous_eval_mem_monomial_span A (coeff_eq_zero_of_degree_lt hAConditions) (evalLinearTriple (e o) la))
+        homogeneous_eval_mem_monomial_span A (coeff_eq_zero_of_degree_lt hAPos) (evalLinearTriple (e o) la))
   refine ⟨lowerTerms c, derivative G, fun o => ⟨?_, ?_⟩⟩
   · rw [evalBivariateAt_eq, ← derivative_map]
     exact (hG o).ne_zero_of_ne_zero.2.1
   · rw [evalBivariateAt_eq, evalBivariateAt_eq, ← derivative_map]
     refine mul_left_cancel₀ (pow_ne_zero n (hs0 o)) ?_
-    rw [← hVal2, hc o, map_lower_terms, scaled_aeval_lower_terms _ _ (hs0 o)]
+    rw [← hAevalDeriv, hc o, map_lower_terms, scaled_aeval_lower_terms _ _ (hs0 o)]
     simp only [aeval_map_homogeneous_monomial]
     rfl
 
@@ -245,8 +238,7 @@ theorem chart_ratios_mem_chart_ring (hg : 2 ≤ g) (he : ∀ o, (X o).IsHeightBo
     rw [this]
     exact sum_mem fun a _ => mul_mem (natCast_mem _ _) (normalized_coord_mem_chart_ring hg he h a)
   have hq : ∀ k k', (fun o => evalLinearTriple (e o) la' k / evalLinearTriple (e o) la' k') =
-      fun o => evalLinearTriple (e o) la' k / evalLinearTriple (e o) la 0 / (evalLinearTriple (e o) la' k' /
-          evalLinearTriple (e o) la 0) :=
+      fun o => evalLinearTriple (e o) la' k / evalLinearTriple (e o) la 0 / (evalLinearTriple (e o) la' k' / evalLinearTriple (e o) la 0) :=
     fun k k' => funext fun o => (div_div_div_cancel_right₀ (hs0 o) _ _).symm
   exact ⟨by simpa only [chartX, hq] using rationalFamilyRing.div_mem_regularSubalgebra (hw 1) (hw 0),
     by simpa only [chartY, hq] using rationalFamilyRing.div_mem_regularSubalgebra (hw 2) (hw 0)⟩

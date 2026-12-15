@@ -21,18 +21,18 @@ private lemma le_exp_neg_one_of_lt_one {a : WithZero (Multiplicative ℤ)} (h : 
   exact (WithZero.lt_mul_exp_iff_le WithZero.exp_ne_zero).1 (h1 ▸ h)
 
 private lemma valuation_int_cast_eq_one_of_not_dvd {K : Type} [Field K] [NumberField K] {p : ℕ}
-    (hp : p.Prime) (w : HeightOneSpectrum (𝓞 K)) (hAux3 : (p : 𝓞 K) ∈ w.asIdeal) {n : ℤ}
+    (hp : p.Prime) (w : HeightOneSpectrum (𝓞 K)) (hpMem24 : (p : 𝓞 K) ∈ w.asIdeal) {n : ℤ}
     (hn : ¬ (p : ℤ) ∣ n) : w.valuation K (n : K) = 1 := by
   have hcop : IsCoprime (p : ℤ) n := (Nat.prime_iff_prime_int.mp hp).coprime_iff_not_dvd.2 hn
   obtain ⟨a, b, hab⟩ := hcop
   have hmem : (n : 𝓞 K) ∉ w.asIdeal := by
-    intro hNormEq
+    intro hTop
     apply w.isPrime.ne_top
     rw [Ideal.eq_top_iff_one]
     have h1 : ((a * p + b * n : ℤ) : 𝓞 K) = 1 := by rw [hab]; simp
     rw [← h1]
     push_cast
-    exact w.asIdeal.add_mem (w.asIdeal.mul_mem_left _ hAux3) (w.asIdeal.mul_mem_left _ hNormEq)
+    exact w.asIdeal.add_mem (w.asIdeal.mul_mem_left _ hpMem24) (w.asIdeal.mul_mem_left _ hTop)
   have hcast : (n : K) = algebraMap (𝓞 K) K (n : 𝓞 K) := by simp
   rw [hcast]
   refine le_antisymm (w.valuation_le_one _) ?_
@@ -65,46 +65,46 @@ private lemma exists_integral_quadratic_remainder {K : Type} [Field K] [NumberFi
   simp [xs]
 
 theorem valuation_root_sub_int_of_simple_root : SquareDivisorValuationGap := by
-  intro K _ _ α f u v D m p hp hf hBezout hpAux hp2 w hAux3 hlt
+  intro K _ _ α f u v D m p hp hf hpDvdEval hpNotDvdDeriv hp2 w hpMem24 hlt
   set x := α - (m : K) with hxDef
   obtain ⟨c, hc⟩ := hp2
-  have hDerivative : ¬ (p : ℤ) ∣ f.derivative.eval m := by
+  have hNotDvdDeriv : ¬ (p : ℤ) ∣ f.derivative.eval m := by
     intro hd
-    apply hpAux
-    have hb := congrArg (Polynomial.eval m) hBezout
+    apply hpNotDvdDeriv
+    have hb := congrArg (Polynomial.eval m) hpDvdEval
     simp only [eval_add, eval_mul, eval_C] at hb
     have hfm : (p : ℤ) ∣ f.eval m := ⟨p * c, by rw [hc]; ring⟩
     exact Dvd.dvd.mul_right (hb ▸ dvd_add (Dvd.dvd.mul_left hfm _) (Dvd.dvd.mul_left hd _)) _
-  have hunit := valuation_int_cast_eq_one_of_not_dvd hp w hAux3 hDerivative
-  have hpLe : w.valuation K (p : K) ≤ WithZero.exp (-1) := by
+  have hunit := valuation_int_cast_eq_one_of_not_dvd hp w hpMem24 hNotDvdDeriv
+  have hValPLe : w.valuation K (p : K) ≤ WithZero.exp (-1) := by
     apply le_exp_neg_one_of_lt_one
     have hcast : (p : K) = algebraMap (𝓞 K) K (p : 𝓞 K) := by simp
     rw [hcast]
-    exact (w.valuation_lt_one_iff_mem _).2 hAux3
+    exact (w.valuation_lt_one_iff_mem _).2 hpMem24
   have hx1 : w.valuation K x ≤ WithZero.exp (-1) := le_exp_neg_one_of_lt_one hlt
-  have hExpAux4 : WithZero.exp (-1 : ℤ) * WithZero.exp (-1) = WithZero.exp (-2) := by
+  have hExpMul : WithZero.exp (-1 : ℤ) * WithZero.exp (-1) = WithZero.exp (-2) := by
     rw [← WithZero.exp_add]; norm_num
-  obtain ⟨k, hk, hExp⟩ := exists_integral_quadratic_remainder w f m x hlt.le
+  obtain ⟨k, hk, hkSpec⟩ := exists_integral_quadratic_remainder w f m x hlt.le
   have hα : (m : K) + x = α := by rw [hxDef]; ring
-  rw [hα, hf] at hExp
+  rw [hα, hf] at hkSpec
   have hfm : w.valuation K ((f.eval m : ℤ) : K) ≤ WithZero.exp (-2) := by
     rw [hc]; push_cast
-    rw [map_mul, map_pow, ← hExpAux4, sq]
+    rw [map_mul, map_pow, ← hExpMul, sq]
     calc w.valuation K (p : K) * w.valuation K (p : K) * w.valuation K (c : K)
         ≤ WithZero.exp (-1) * WithZero.exp (-1) * 1 := by
           gcongr
           exact valuation_int_cast_le_one w c
       _ = _ := mul_one _
   have hkx : w.valuation K (k * x ^ 2) ≤ WithZero.exp (-2) := by
-    rw [map_mul, map_pow, ← hExpAux4, sq]
+    rw [map_mul, map_pow, ← hExpMul, sq]
     calc w.valuation K k * (w.valuation K x * w.valuation K x)
         ≤ 1 * (WithZero.exp (-1) * WithZero.exp (-1)) := by gcongr
       _ = _ := one_mul _
-  have hLin2 : ((f.derivative.eval m : ℤ) : K) * x = -(((f.eval m : ℤ) : K) + k * x ^ 2) := by
-    linear_combination -hExp
-  have hVal2 : w.valuation K x = w.valuation K (((f.derivative.eval m : ℤ) : K) * x) := by
+  have hTaylor : ((f.derivative.eval m : ℤ) : K) * x = -(((f.eval m : ℤ) : K) + k * x ^ 2) := by
+    linear_combination -hkSpec
+  have hValEq : w.valuation K x = w.valuation K (((f.derivative.eval m : ℤ) : K) * x) := by
     rw [map_mul, hunit, one_mul]
-  rw [hVal2, hLin2, Valuation.map_neg]
+  rw [hValEq, hTaylor, Valuation.map_neg]
   exact (Valuation.map_add _ _ _).trans (max_le hfm hkx)
 
 end ArithmeticResults

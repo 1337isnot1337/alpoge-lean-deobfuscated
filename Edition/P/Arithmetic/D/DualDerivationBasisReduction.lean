@@ -12,9 +12,9 @@ public import P.Arithmetic.F.FiniteRelationSizeOverTranscendenceBasis
 namespace ArithmeticCore.Complete2
 
 theorem dual_derivation_basis_reduction : DualDerivationBasisReduction := by
-  intro hK hDerivationAux hDual3 k _ _ V τ hτ
-  obtain ⟨b⟩ := hDerivationAux k V.K V.dim (hK k V)
-  obtain ⟨hT, shiftDerivation, hDerivative⟩ := DualDerivationBasisReduction.transcendenceBasis_and_exists_dual_basis b hDual3 τ hτ
-  exact ⟨fun f => DualDerivationBasisReduction.exists_algOfSize_of_transcendenceBasis hT f, shiftDerivation, hDerivative⟩
+  intro hK hBasisExists hDual k _ _ V τ hτ
+  obtain ⟨b⟩ := hBasisExists k V.K V.dim (hK k V)
+  obtain ⟨hT, shiftDeriv, hShiftSpec⟩ := DualDerivationBasisReduction.transcendenceBasis_and_exists_dual_basis b hDual τ hτ
+  exact ⟨fun f => DualDerivationBasisReduction.exists_algOfSize_of_transcendenceBasis hT f, shiftDeriv, hShiftSpec⟩
 
 end ArithmeticCore.Complete2

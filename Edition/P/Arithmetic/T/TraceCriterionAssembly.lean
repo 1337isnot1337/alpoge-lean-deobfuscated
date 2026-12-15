@@ -12,7 +12,7 @@ public import Mathlib.RingTheory.Valuation.LocalSubring
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial IntermediateField
 
 namespace TraceCriterionReduction
@@ -33,22 +33,22 @@ theorem trdeg_eq_one_of_finite_dimensional_adjoin2 {t : K} (ht : Transcendental 
   have hb := (hi.isTranscendenceBasis_iff_isAlgebraic).2 this
   simpa using hb.lift_cardinalMk_eq_trdeg.symm
 
-theorem transcendental_of_valuation_lt_one {O : ValuationSubring K} (hO : ContainsConstants k K O) {π : K} (hPiNeZero : π ≠ 0)
+theorem transcendental_of_valuation_lt_one {O : ValuationSubring K} (hO : ContainsConstants k K O) {π : K} (hPiNe26 : π ≠ 0)
     (hWitness : O.valuation π < 1) : Transcendental k π := by
   intro halg
   have hint : IsIntegral k π⁻¹ := (halg.inv).isIntegral
   let f : k →+* O := (algebraMap k K).codRestrict O.toSubring hO
-  have hInt9 : IsIntegral O π⁻¹ := by
+  have hInvIntegral : IsIntegral O π⁻¹ := by
     refine ⟨(minpoly k π⁻¹).map f, (minpoly.monic hint).map f, ?_⟩
     rw [eval₂_map]
     exact minpoly.aeval k π⁻¹
-  obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.1 hInt9
-  exact inv_not_mem_of_valuation_lt_one2 hPiNeZero hWitness (hy ▸ y.2)
+  obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.1 hInvIntegral
+  exact inv_not_mem_of_valuation_lt_one2 hPiNe26 hWitness (hy ▸ y.2)
 
-theorem directionalDerivative_ne_zero [CharZero k] (hStepError : Algebra.trdeg k K = 1) {t π : K} (ht : Transcendental k t)
+theorem directionalDerivative_ne_zero [CharZero k] (hAlg21 : Algebra.trdeg k K = 1) {t π : K} (ht : Transcendental k t)
     (hπ : Transcendental k π) : differentialRatio k K t π ≠ 0 := by
-  obtain ⟨b, hb⟩ := DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hStepError t ht
-  obtain ⟨c, hc⟩ := DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hStepError π hπ
+  obtain ⟨b, hb⟩ := DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hAlg21 t ht
+  obtain ⟨c, hc⟩ := DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hAlg21 π hπ
   have h : ∃ s : K, KaehlerDifferential.D k K π = s • KaehlerDifferential.D k K t := by
     refine ⟨b.repr (KaehlerDifferential.D k K π) (), ?_⟩
     conv_lhs => rw [← b.sum_repr (KaehlerDifferential.D k K π)]
@@ -59,17 +59,17 @@ theorem directionalDerivative_ne_zero [CharZero k] (hStepError : Algebra.trdeg k
   rw [h0, zero_smul, ← hc] at hs
   exact c.ne_zero () hs
 
-theorem regular_iff_mul_poly_div_uniformizer [CharZero k] (hD : UniformizerDifferentialGeneration) (hProdAux : RegularDifferentialCriterion) (hConstBound3 : UniformizerDerivativeBound)
+theorem regular_iff_mul_poly_div_uniformizer [CharZero k] (hD : UniformizerDifferentialGeneration) (hCriterion9 : RegularDifferentialCriterion) (hDerivBound13 : UniformizerDerivativeBound)
     {t : K} {P : k[X]} (ht : Transcendental k t) (hfin : FiniteDimensional k⟮t⟯ K) (hP : Irreducible P)
     {O : ValuationSubring K} (hO : TowerMatchesFrame k K t P O) {π : K} (hπ : IsUniformizer K O π) (s : K) :
     IsIntegralDifferentialAt k K O (s • KaehlerDifferential.D k K t) ↔ s * aeval t P / π ∈ O := by
-  have hValPi : O.valuation π < 1 := (hπ.2.2 π hπ.1).2 ⟨1, O.one_mem, (mul_one π).symm⟩
+  have hPiValLt : O.valuation π < 1 := (hπ.2.2 π hπ.1).2 ⟨1, O.one_mem, (mul_one π).symm⟩
   have hd : differentialRatio k K t π ≠ 0 := directionalDerivative_ne_zero (trdeg_eq_one_of_finite_dimensional_adjoin2 ht hfin) ht
-    (transcendental_of_valuation_lt_one hO.1 hπ.2.1 hValPi)
-  have hPAux : aeval t P ≠ 0 := fun h => ht ⟨P, hP.ne_zero, h⟩
-  have hPiNeZero := hπ.2.1
-  obtain ⟨hu, hu'⟩ := hConstBound3 hD k K t P O π ht hfin hP hO hπ
-  rw [hProdAux hD k K t ht hfin O π hO.1 hπ s]
+    (transcendental_of_valuation_lt_one hO.1 hπ.2.1 hPiValLt)
+  have hEvalNe56 : aeval t P ≠ 0 := fun h => ht ⟨P, hP.ne_zero, h⟩
+  have hPiNe26 := hπ.2.1
+  obtain ⟨hu, hu'⟩ := hDerivBound13 hD k K t P O π ht hfin hP hO hπ
+  rw [hCriterion9 hD k K t ht hfin O π hO.1 hπ s]
   constructor
   · intro h
     have := mul_mem h hu
@@ -84,12 +84,12 @@ end TraceCriterionReduction
 
 open TraceCriterionReduction in
 theorem trace_criterion_assembly : TraceCriterionReduction := by
-  intro hU hD hProdAux hConstBound3 hPowLe8 hFinal20 k K _ _ _ _ t P ht hfin hP s
-  rw [hFinal20 hPowLe8 hU k K t P ht hfin hP s]
+  intro hU hD hCriterion9 hDerivBound13 hAux hFinal20 k K _ _ _ _ t P ht hfin hP s
+  rw [hFinal20 hAux hU k K t P ht hfin hP s]
   refine forall_congr' fun O => imp_congr_right fun hO => ⟨fun hreg π hπ => ?_, fun h => ?_⟩
-  · exact (regular_iff_mul_poly_div_uniformizer hD hProdAux hConstBound3 ht hfin hP hO hπ s).1 hreg
-  · have hPAux : aeval t P ≠ 0 := fun h => ht ⟨P, hP.ne_zero, h⟩
-    obtain ⟨π, hπ⟩ := hU k K t ht hfin O hO.1 ⟨_, inv_not_mem_of_valuation_lt_one2 hPAux hO.2.2⟩
-    exact (regular_iff_mul_poly_div_uniformizer hD hProdAux hConstBound3 ht hfin hP hO hπ s).2 (h π hπ)
+  · exact (regular_iff_mul_poly_div_uniformizer hD hCriterion9 hDerivBound13 ht hfin hP hO hπ s).1 hreg
+  · have hEvalNe56 : aeval t P ≠ 0 := fun h => ht ⟨P, hP.ne_zero, h⟩
+    obtain ⟨π, hπ⟩ := hU k K t ht hfin O hO.1 ⟨_, inv_not_mem_of_valuation_lt_one2 hEvalNe56 hO.2.2⟩
+    exact (regular_iff_mul_poly_div_uniformizer hD hCriterion9 hDerivBound13 ht hfin hP hO hπ s).2 (h π hπ)
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

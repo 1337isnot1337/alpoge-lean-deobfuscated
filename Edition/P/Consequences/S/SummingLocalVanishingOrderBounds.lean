@@ -15,7 +15,7 @@ open StatementData IsDedekindDomain NumberField Real Module
 
 theorem weighted_sum_le_of_local_order_bounds {L : Type} [Field L] [NumberField L] {ρ j₁ j₂ : L}
     {p N A : ℕ} {g : HeightOneSpectrum (𝓞 L) → ℝ} (hN : 0 < N)
-    (hg : ∀ w, 0 ≤ g w) (hAux5 : ∀ w, LocalOrderLowerBound p A N ρ j₁ j₂ w (g w)) :
+    (hg : ∀ w, 0 ≤ g w) (hLocalOrder : ∀ w, LocalOrderLowerBound p A N ρ j₁ j₂ w (g w)) :
     (N : ℝ) * ∑ᶠ w, g w * log (Ideal.absNorm w.asIdeal : ℝ) ≤
       ∑ᶠ w, (projectiveVanishingOrder w ρ : ℝ) * log (Ideal.absNorm w.asIdeal : ℝ) +
         (A / p : ℝ) * (∑ᶠ w, max 0 (-(projectiveVanishingOrder w j₁ : ℝ)) * log (Ideal.absNorm w.asIdeal : ℝ) +
@@ -32,7 +32,7 @@ theorem weighted_sum_le_of_local_order_bounds {L : Type} [Field L] [NumberField 
   have hg0 : ∀ w, w ∉ S → g w = 0 := by
     intro w hw
     obtain ⟨h1, h2, h3⟩ := hoff w hw
-    have h := hAux5 w
+    have h := hLocalOrder w
     simp only [LocalOrderLowerBound, weightedNegativeJOrders, h1, h2, h3, Int.cast_zero, min_self, add_zero,
       mul_zero, zero_add] at h
     have hNPos : (0 : ℝ) < N := by exact_mod_cast hN
@@ -50,7 +50,7 @@ theorem weighted_sum_le_of_local_order_bounds {L : Type} [Field L] [NumberField 
     Finset.mul_sum, ← Finset.sum_add_distrib, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun w _ => ?_
   have hl := (log_abs_norm_prime_pos w).le
-  have h := hAux5 w
+  have h := hLocalOrder w
   simp only [LocalOrderLowerBound, weightedNegativeJOrders] at h
   have hm : ∀ a : ℝ, min 0 a = -max 0 (-a) := fun a => by
     rcases le_total 0 a with ha | ha

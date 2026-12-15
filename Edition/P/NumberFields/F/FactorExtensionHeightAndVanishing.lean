@@ -12,13 +12,13 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
-namespace IsStageIndex
+namespace WittEval2
 
 theorem weight_at_most_mono29 (p : ℕ) {ι : Type} (dep : ι → ℕ) (K : Type) [CommRing K] (ω : ι → ℝ) {γ γ' : ℝ}
     (h : γ ≤ γ') : weightAtMost p dep K ω γ ≤ weightAtMost p dep K ω γ' :=
   restrictSupport_mono (R := K) fun _ ha => le_trans ha h
 
-end IsStageIndex
+end WittEval2
 
 theorem descend_factor_extension_vanishing (h₁ : NullSpaceMapCriterion) (h₂ : WeightReindexingBounds) (h₃ : RelationSpaceReindexing)
     (h₄ : FactorRelationPowerTransfer)
@@ -33,7 +33,7 @@ theorem descend_factor_extension_vanishing (h₁ : NullSpaceMapCriterion) (h₂ 
     simpa using this
   have hd' : (weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k).map ψ.toLinearMap ≤
       weightAtMost p (fun _ : ExtendedVariable ι s => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k' :=
-    hd.trans (IsStageIndex.weight_at_most_mono29 p _ _ _ (by exact_mod_cast hkLe))
+    hd.trans (WittEval2.weight_at_most_mono29 p _ _ _ (by exact_mod_cast hkLe))
   have hr : ∀ i, (fun i => eval₂ (WittVector.map C)
       (wittVariables p (fun _ : ExtendedVariable ι s => n) (PrimeCoordinates.PrimeFieldClosure p))
       (extendedRelations4 ρ u m i)) (Sum.inl i) = WittVector.map ψ.toRingHom
@@ -44,13 +44,13 @@ theorem descend_factor_extension_vanishing (h₁ : NullSpaceMapCriterion) (h₂ 
     (fun i => eval₂ (WittVector.map C) (wittVariables p (fun _ : ExtendedVariable ι s => n) (PrimeCoordinates.PrimeFieldClosure p))
         (extendedRelations4 ρ u m i))
     hkLe hr
-  have hMapEq12 := h₁ p (PrimeCoordinates.PrimeFieldClosure p) ι (ExtendedVariable ι s) κ (ExtendedRelation κ s) Unit n k k' s ψ _ _ τ
+  have hSpecialized := h₁ p (PrimeCoordinates.PrimeFieldClosure p) ι (ExtendedVariable ι s) κ (ExtendedRelation κ s) Unit n k k' s ψ _ _ τ
       (extendedWeight2 τ) γ
     (fun j => γ j / 2) (fun j _ => wittFrobeniusSubstitution p _ _ (X (u j)) ^ g j)
     (fun j _ => wittFrobeniusSubstitution p _ _ (X (extendedStageVariable u s j)) ^ g j) hd' ?_ h0 ?_
   · have hG' : ψ G ∈ wittNullSpace p n k' (extendedRelations4 ρ u m) (extendedStageVariable u s) g (extendedWeight2 τ)
         (fun j => γ j / 2) s :=
-      hMapEq12 (Submodule.mem_map_of_mem hG)
+      hSpecialized (Submodule.mem_map_of_mem hG)
     have := H (ψ G) hG'
     rw [hψ, h₅] at this
     exact this

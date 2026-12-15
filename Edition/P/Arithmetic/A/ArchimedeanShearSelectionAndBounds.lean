@@ -6,7 +6,7 @@ controls its coefficients using the sum of coefficient houses.
 import P.Arithmetic.S.SquarefreeFormHeightAndShearStatements
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open MvPolynomial NumberField Module
 
 namespace BoundedGoodShearExists
@@ -186,12 +186,12 @@ theorem exists_bounded_good_shear : BoundedGoodShearExists := by
     have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     linarith
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open MvPolynomial NumberField ArithmeticCore.HeightElimination
 
 variable {F : Type} [Field F] [NumberField F]
@@ -382,13 +382,13 @@ theorem shear_coeff_log_house_bound : ShearCoeffLogHouseBound := by
   have hOneLe : (1 : ℝ) ≤ (q + 1) * (Real.exp B * ((j : ℝ) + 1) ^ q) :=
     one_le_mul_of_one_le_of_one_le hq (one_le_mul_of_one_le_of_one_le (Real.one_le_exp hB)
         (one_le_pow₀ hj))
-  have hHouseBound : house ((((shearMatrix (j : 𝓞 F) G).coeff i : 𝓞 F)) : F) ≤
+  have hCoeffHouseLe : house ((((shearMatrix (j : 𝓞 F) G).coeff i : 𝓞 F)) : F) ≤
       (q + 1) * (Real.exp B * ((j : ℝ) + 1) ^ q) :=
     (house_coeff_le_coeff_house_sum3 _ _).trans (bivariate_house_norm_shear_le j hG hc)
   have hHeightLog : logHouse ((shearMatrix (j : 𝓞 F) G).coeff i) ≤
       Real.log ((q + 1) * (Real.exp B * ((j : ℝ) + 1) ^ q)) := by
     unfold logHouse
-    exact Real.log_le_log (by positivity) (max_le hOneLe hHouseBound)
+    exact Real.log_le_log (by positivity) (max_le hOneLe hCoeffHouseLe)
   have e : Real.log ((q + 1) * (Real.exp B * ((j : ℝ) + 1) ^ q)) =
       Real.log ((q : ℝ) + 1) + (B + q * Real.log ((j : ℝ) + 1)) := by
     rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
@@ -399,6 +399,6 @@ theorem shear_coeff_log_house_bound : ShearCoeffLogHouseBound := by
   have h3 := mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg q : (0 : ℝ) ≤ q)
   linarith
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end

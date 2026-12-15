@@ -32,7 +32,7 @@ private theorem card_prime_factors_scaled_le (hI : DiscriminantFactorizationIden
     (hd : 1 ≤ d) (hD : discriminantForm A' B' ≠ 0) :
     (conductorAwayFromTwoThree ((d : ℤ) ^ 4 * A') ((d : ℤ) ^ 6 * B')).primeFactors.card ≤
       (d * conductorAwayFromTwoThree A' B').primeFactors.card := by
-  have hDAux : discriminantForm ((d : ℤ) ^ 4 * A') ((d : ℤ) ^ 6 * B') ≠ 0 := by
+  have hDiscNe : discriminantForm ((d : ℤ) ^ 4 * A') ((d : ℤ) ^ 6 * B') ≠ 0 := by
     rw [disc_polynomial_scale]; exact mul_ne_zero (pow_ne_zero _ (by exact_mod_cast (by omega))) hD
   have hN : conductorAwayFromTwoThree A' B' ≠ 0 := by
     intro h
@@ -43,7 +43,7 @@ private theorem card_prime_factors_scaled_le (hI : DiscriminantFactorizationIden
   intro p hp
   have hpp := Nat.prime_of_mem_primeFactors hp
   have hfac : largePrimeConductorExponent p ((d : ℤ) ^ 4 * A') ((d : ℤ) ^ 6 * B') ≠ 0 := by
-    rw [← ((hI _ _ hDAux).2 p hpp).2.2.1]
+    rw [← ((hI _ _ hDiscNe).2 p hpp).2.2.1]
     exact Finsupp.mem_support_iff.mp (by rwa [Nat.support_factorization])
   obtain ⟨h5, hdvd⟩ := prime_support_of_exponent_ne_zero hfac
   rw [disc_polynomial_scale] at hdvd
@@ -56,28 +56,28 @@ private theorem card_prime_factors_scaled_le (hI : DiscriminantFactorizationIden
     exact exponent_ne_zero_of_dvd_disc h5 h
 
 theorem tail_reduction_from_scaled_support : TailReductionFromScaledSupport := by
-  intro hS hT hI f X Y hX hY A B ⟨hD, n, hYPow, hSign, hle⟩
-  obtain ⟨d, A', B', hd, rfl, rfl, hReductionBound⟩ := hS A B hD
+  intro hS hT hI f X Y hX hY A B ⟨hD, n, hnPos, hSign, hle⟩
+  obtain ⟨d, A', B', hd, rfl, rfl, hReduced⟩ := hS A B hD
   have hD' : discriminantForm A' B' ≠ 0 := by
     rw [disc_polynomial_scale] at hD; exact right_ne_zero_of_mul hD
-  have hn : 1 ≤ n := by exact_mod_cast (hY.trans_lt hYPow).le
-  obtain ⟨hdvd, hScale9⟩ := hT f d A' B' hd hReductionBound hD' n hn hSign
-  obtain ⟨hAbsNormNeZero, -⟩ := hI A' B' hD'
+  have hn : 1 ≤ n := by exact_mod_cast (hY.trans_lt hnPos).le
+  obtain ⟨hdvd, hBound⟩ := hT f d A' B' hd hReduced hD' n hn hSign
+  obtain ⟨hIndex, -⟩ := hI A' B' hD'
   set N := conductorAwayFromTwoThree A' B'
   set J := discriminantToLargeConductorRatio A' B'
-  have hIndexJ : 0 < J := Nat.pos_of_ne_zero fun h => hD' <| Int.natAbs_eq_zero.mp <| by
-    rw [← hAbsNormNeZero, h, mul_zero]
+  have hJPos : 0 < J := Nat.pos_of_ne_zero fun h => hD' <| Int.natAbs_eq_zero.mp <| by
+    rw [← hIndex, h, mul_zero]
   have habs : ((|discriminantForm ((d : ℤ) ^ 4 * A') ((d : ℤ) ^ 6 * B')| : ℤ) : ℝ) =
       (d : ℝ) ^ 12 * N * J := by
-    rw [disc_polynomial_scale, abs_mul, abs_pow, Nat.abs_cast, ← Int.natCast_natAbs, ← hAbsNormNeZero]
+    rw [disc_polynomial_scale, abs_mul, abs_pow, Nat.abs_cast, ← Int.natCast_natAbs, ← hIndex]
     push_cast; ring
-  refine ⟨d, A', B', hd, rfl, rfl, hReductionBound, hD', ?_, ?_, card_prime_factors_scaled_le hI hd hD'⟩
+  refine ⟨d, A', B', hd, rfl, rfl, hReduced, hD', ?_, ?_, card_prime_factors_scaled_le hI hd hD'⟩
   · have hJX : (d : ℝ) ^ 12 * N * J ≤ X * J := by
       rw [← habs, mul_comm X]
-      exact hle.trans (mul_le_mul_of_nonneg_right hScale9 (by linarith))
-    exact le_of_mul_le_mul_right hJX (by exact_mod_cast hIndexJ)
+      exact hle.trans (mul_le_mul_of_nonneg_right hBound (by linarith))
+    exact le_of_mul_le_mul_right hJX (by exact_mod_cast hJPos)
   · have := Nat.le_of_dvd (by positivity) hdvd
-    calc Y < n := hYPow
+    calc Y < n := hnPos
       _ ≤ 36 * (d : ℝ) * (J : ℝ) ^ 3 := by exact_mod_cast this
 
 end ArithmeticResults.ConductorCount2

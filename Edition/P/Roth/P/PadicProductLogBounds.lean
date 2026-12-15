@@ -40,7 +40,7 @@ theorem padic_product_log_bounds : PadicProductLogBounds := by
     haveI := Fact.mk (hS l hl)
     exact_mod_cast mul_pos ((padicNorm.nonneg _).lt_of_ne (padicNorm.nonzero hx').symm)
       ((padicNorm.nonneg _).lt_of_ne (padicNorm.nonzero hy').symm)
-  have hLogP : Real.log (∏ l ∈ S, ((padicNorm l (x : ℚ) * padicNorm l (y : ℚ) : ℚ) : ℝ)) =
+  have hLogProd : Real.log (∏ l ∈ S, ((padicNorm l (x : ℚ) * padicNorm l (y : ℚ) : ℚ) : ℝ)) =
       -(∑ l ∈ S, (x.natAbs.factorization l : ℝ) * Real.log l) -
         ∑ l ∈ S, (y.natAbs.factorization l : ℝ) * Real.log l := by
     rw [Real.log_prod (fun l hl => (hpos l hl).ne'), ← Finset.sum_neg_distrib, ← Finset.sum_sub_distrib]
@@ -80,11 +80,11 @@ theorem padic_product_log_bounds : PadicProductLogBounds := by
         Real.log (m.natAbs : ℝ) + Real.log (x.natAbs : ℝ) + Real.log (y.natAbs : ℝ) := by
       rw [Int.natAbs_mul, Int.natAbs_mul, Nat.cast_mul, Nat.cast_mul, Real.log_mul (mul_ne_zero hm0 hx0) hy0,
         Real.log_mul hm0 hx0]
-    rw [habs m, habs x, habs y, hLogP]
+    rw [habs m, habs x, habs y, hLogProd]
     linarith [hsplit (m * x * y)]
   · have hxr : (0 : ℝ) < |(x : ℝ)| := abs_pos.mpr (Int.cast_ne_zero.mpr hx)
     have hyr : (0 : ℝ) < |(y : ℝ)| := abs_pos.mpr (Int.cast_ne_zero.mpr hy)
-    rw [← Real.log_le_log_iff (one_div_pos.mpr (mul_pos hxr hyr)) (Finset.prod_pos hpos), hLogP, one_div,
+    rw [← Real.log_le_log_iff (one_div_pos.mpr (mul_pos hxr hyr)) (Finset.prod_pos hpos), hLogProd, one_div,
       Real.log_inv, Real.log_mul hxr.ne' hyr.ne', habs x, habs y]
     linarith [hsplit x, hsplit y, hoff x, hoff y]
 

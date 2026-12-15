@@ -11,7 +11,7 @@ import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial IntermediateField
 
 namespace RationalLatticeBasisTransfer
@@ -192,52 +192,52 @@ end RationalLatticeBasisTransfer
 
 open RationalLatticeBasisTransfer in
 theorem transfer_rational_lattice_bases : RationalLatticeBasisTransfer := by
-  intro hB k K _ _ _ _ _ t ht m e f he exists_integer_log_deriv_relation heAux14 hf hFrameEstimate hMapRel
+  intro hB k K _ _ _ _ _ t ht m e f he hLogDeriv heAux14 hf hPairingSub hMapRel
   classical
-  choose A hA using fun i => exists_rat_func_expansion_of_span ht hFrameEstimate (e i)
-  have hDetAux4 : (Matrix.of A).det ≠ 0 := by
+  choose A hA using fun i => exists_rat_func_expansion_of_span ht hPairingSub (e i)
+  have hDetNe : (Matrix.of A).det ≠ 0 := by
     intro h0
     obtain ⟨w, hw0, hw⟩ := Matrix.exists_vecMul_eq_zero_iff.mpr h0
     apply hw0
     apply rat_func_eq_zero_of_sum_eval_mul_eq_zero ht he
     rw [sum_mul_eq_vec_mul_expansion (ratFuncEval t ht) w (Matrix.of A) e f hA, hw]
     simp
-  obtain ⟨P, Q, d, hP, hQ, hQNonneg, hDegBound2, hPQ⟩ := hB k m (Matrix.of A) hDetAux4
+  obtain ⟨P, Q, d, hP, hQ, hDiagEq, hDegSpec, hPQ⟩ := hB k m (Matrix.of A) hDetNe
   set φ := ratFuncEval t ht with hφ
-  set pairConsistencyIndicator := P.map (algebraMap k[X] (RatFunc k)) with hPBound
+  set pRat := P.map (algebraMap k[X] (RatFunc k)) with hPBound
   set pInv := P⁻¹.map (algebraMap k[X] (RatFunc k)) with hPInv
-  have hPMulInv : pairConsistencyIndicator * pInv = 1 := by
+  have hPMulInv : pRat * pInv = 1 := by
     rw [hPBound, hPInv, ← Matrix.map_mul, Matrix.mul_nonsing_inv P hP]
     exact Matrix.map_one _ (map_zero _) (map_one _)
-  have hInvMulP : pInv * pairConsistencyIndicator = 1 := by
+  have hInvMulP : pInv * pRat = 1 := by
     rw [hPBound, hPInv, ← Matrix.map_mul, Matrix.nonsing_inv_mul P hP]
     exact Matrix.map_one _ (map_zero _) (map_one _)
   let ω : Fin m → K := fun i => ∑ j, φ (pInv i j) * e j
-  have heExpansion : ∀ i, e i = ∑ j, φ (pairConsistencyIndicator i j) * ω j := fun i => by
-    rw [row_expansion_eq_matrix_mul φ pairConsistencyIndicator pInv ω e (fun j => rfl) i, hPMulInv, identity_row_expansion]
-  have hOmegaEq9 : ∀ i, ω i = ∑ j, φ ((Matrix.diagonal (fun l => RatFunc.X ^ d l) * Q : Matrix (Fin m) (Fin m) (RatFunc k)) i j) * f j := by
+  have heExpansion : ∀ i, e i = ∑ j, φ (pRat i j) * ω j := fun i => by
+    rw [row_expansion_eq_matrix_mul φ pRat pInv ω e (fun j => rfl) i, hPMulInv, identity_row_expansion]
+  have hOmegaExpand : ∀ i, ω i = ∑ j, φ ((Matrix.diagonal (fun l => RatFunc.X ^ d l) * Q : Matrix (Fin m) (Fin m) (RatFunc k)) i j) * f j := by
     intro i
     show ∑ j, φ (pInv i j) * e j = _
     rw [row_expansion_eq_matrix_mul φ pInv (Matrix.of A) e f hA i, hPQ, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hInvMulP, Matrix.one_mul]
-  have hPos12 : t ≠ 0 := by
+  have hTNe : t ≠ 0 := by
     rw [← eval_rat_func_X ht]
     exact (_root_.map_ne_zero _).mpr RatFunc.X_ne_zero
   let ω' : Fin m → K := fun i => ω i * t ^ (-d i)
   have hOmegaPrimeEq3 : ∀ i, ω' i = ∑ j, φ (Q i j) * f j := by
     intro i
-    simp only [ω', hOmegaEq9 i, Matrix.diagonal_mul, map_mul, map_zpow₀, hφ, eval_rat_func_X, mul_assoc, ← Finset.mul_sum]
-    rw [mul_comm, mul_assoc, ← zpow_add₀ hPos12, neg_add_cancel, zpow_zero, mul_one]
+    simp only [ω', hOmegaExpand i, Matrix.diagonal_mul, map_mul, map_zpow₀, hφ, eval_rat_func_X, mul_assoc, ← Finset.mul_sum]
+    rw [mul_comm, mul_assoc, ← zpow_add₀ hTNe, neg_add_cancel, zpow_zero, mul_one]
   have hfExpansion2 : ∀ i, f i = ∑ j, φ (Q⁻¹ i j) * ω' j := fun i => by
-    rw [row_expansion_eq_matrix_mul φ Q⁻¹ Q ω' f hOmegaPrimeEq3 i, Matrix.nonsing_inv_mul Q (isUnit_iff_ne_zero.mpr hQNonneg), identity_row_expansion]
-  have hSpan : Submodule.span k⟮t⟯ (Set.range ω) = ⊤ := span_top_of_matrix_expansion ht exists_integer_log_deriv_relation pairConsistencyIndicator heExpansion
-  refine ⟨ω, d, ⟨?_, hSpan, fun x => ?_, fun x => ?_⟩⟩
-  · refine linearIndependent_of_top_le_span_of_card_eq_finrank hSpan.ge ?_
-    rw [Module.finrank_eq_card_basis (Module.Basis.mk he exists_integer_log_deriv_relation.ge)]
+    rw [row_expansion_eq_matrix_mul φ Q⁻¹ Q ω' f hOmegaPrimeEq3 i, Matrix.nonsing_inv_mul Q (isUnit_iff_ne_zero.mpr hDiagEq), identity_row_expansion]
+  have hSpanTop : Submodule.span k⟮t⟯ (Set.range ω) = ⊤ := span_top_of_matrix_expansion ht hLogDeriv pRat heExpansion
+  refine ⟨ω, d, ⟨?_, hSpanTop, fun x => ?_, fun x => ?_⟩⟩
+  · refine linearIndependent_of_top_le_span_of_card_eq_finrank hSpanTop.ge ?_
+    rw [Module.finrank_eq_card_basis (Module.Basis.mk he hLogDeriv.ge)]
   · refine (heAux14 x).trans ((exists_aeval_sum_iff_polynomial_subring ht e x).trans (Iff.trans ⟨fun h => ?_, fun h => ?_⟩ (exists_aeval_sum_iff_polynomial_subring ht ω x).symm))
-    · exact transfer_subring_expansion φ _ pairConsistencyIndicator (fun i j => mem_polynomial_subring_iff2.mpr ⟨P i j, rfl⟩) e ω heExpansion x h
+    · exact transfer_subring_expansion φ _ pRat (fun i j => mem_polynomial_subring_iff2.mpr ⟨P i j, rfl⟩) e ω heExpansion x h
     · exact transfer_subring_expansion φ _ pInv (fun i j => mem_polynomial_subring_iff2.mpr ⟨P⁻¹ i j, rfl⟩) ω e (fun i => rfl) x h
   · refine (hMapRel x).trans ((mem_infinity_lattice_iff ht f x).trans (Iff.trans ⟨fun h => ?_, fun h => ?_⟩ (mem_infinity_lattice_iff ht ω' x).symm))
-    · exact transfer_subring_expansion φ _ Q⁻¹ (inverse_entry_regular_at_infinity Q hQ hDegBound2) f ω' hfExpansion2 x h
+    · exact transfer_subring_expansion φ _ Q⁻¹ (inverse_entry_regular_at_infinity Q hQ hDegSpec) f ω' hfExpansion2 x h
     · exact transfer_subring_expansion φ _ Q hQ ω' f hOmegaPrimeEq3 x h
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

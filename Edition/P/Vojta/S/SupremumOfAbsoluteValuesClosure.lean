@@ -33,8 +33,8 @@ theorem fewOptimal_pi {I : P → Type} {K : (Σ π, I π) → Type} (hI : IsAdmi
     IsAdmissible8 fun π => ∀ i, K ⟨π, i⟩ := by
   have := hI.1
   have := hK.1
-  obtain ⟨c, hScaledBound, hc⟩ := hK.2.exists_uniform_sigma_size_bound
-  refine ⟨fun π => inferInstance, (hScaledBound.pow hI.2).of_le2 fun π => ?_⟩
+  obtain ⟨c, hcUnit, hc⟩ := hK.2.exists_uniform_sigma_size_bound
+  refine ⟨fun π => inferInstance, (hcUnit.pow hI.2).of_le2 fun π => ?_⟩
   have := Fintype.ofFinite (I π)
   rw [Nat.card_pi]
   calc ∏ i, Nat.card (K ⟨π, i⟩) ≤ ∏ _i : I π, c π := Finset.prod_le_prod' fun i _ => hc π i

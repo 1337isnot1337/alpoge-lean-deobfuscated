@@ -156,7 +156,7 @@ theorem segment_coefficient_filtration_bound : SegmentCoefficientFiltrationBound
   intro p _ m c d K S ι κ η _ _ _ _ _ x ν w Q I hQ hx hν
   classical
   obtain ⟨t, ht⟩ : ∃ t : ℝ, t = p / p ^ (m + 1) := ⟨_, rfl⟩
-  have hMapEq12 : ∀ (a : WittVector p S) (c' : ℕ), WittWeightBound p K (m + 1) w c' a →
+  have hWittStep : ∀ (a : WittVector p S) (c' : ℕ), WittWeightBound p K (m + 1) w c' a →
       OrderedLevels p K (m + 1) w (CoordIndex fun _ : κ => m + 1) (m + 1) c' t (WittVector.map C a) := by
     intro a c' ha j hj
     have e : ((c' * p ^ j : ℕ) : ℝ) * t = c' * p ^ (j + 1) / p ^ (m + 1) := by
@@ -169,7 +169,7 @@ theorem segment_coefficient_filtration_bound : SegmentCoefficientFiltrationBound
     simpa using variable_mem_coefficientFiltration (p := p) (K := K) (n := m + 1) (w := w) _
   have hX : ∀ l, OrderedLevels p K (m + 1) w (CoordIndex fun _ : κ => m + 1) (m + 1) c t
       (WittVector.map C (x l) + ∑ k, WittVector.map C (ν l k) * wittVariables p (fun _ : κ => m + 1) S k) := fun l =>
-    (hMapEq12 _ _ (hx l)).add (OrderedLevels.sum2 _ _ fun k _ => (hMapEq12 _ _ (hν l k)).mul (huni k))
+    (hWittStep _ _ (hx l)).add (OrderedLevels.sum2 _ _ fun k _ => (hWittStep _ _ (hν l k)).mul (huni k))
   suffices h : segmentPoint p m x ν Q ∈ coefficientFiltration2 p K (m + 1) w (CoordIndex fun _ : κ => m + 1) ((c * d : ℕ) : ℝ) from h I
   unfold segmentPoint ev
   rw [aeval_def, eval₂_eq]
@@ -179,14 +179,14 @@ theorem segment_coefficient_filtration_bound : SegmentCoefficientFiltrationBound
   have hProdMem10 := prod_mem_coefficientFiltration a.support _ (fun v => a v * ((c * p ^ v.1.2 : ℕ) * t))
     fun v _ => pow_mem_coefficientFiltration (hX v.1.1 v.1.2 v.2) (a v)
   refine coefficientFiltration_mono ?_ hProdMem10
-  have hdeg := mem_weightAtMost_iff.1 hQ a ha
+  have hQSpec := mem_weightAtMost_iff.1 hQ a ha
   calc ∑ v ∈ a.support, (a v : ℝ) * ((c * p ^ v.1.2 : ℕ) * t) = c * indexWeight p 1 a := by
         rw [indexWeight, Finsupp.weight_apply, Finsupp.sum, Finset.mul_sum]
         refine Finset.sum_congr rfl fun v _ => ?_
         rw [ht]
         simp only [coordWeight, Pi.one_apply, Nat.cast_mul, Nat.cast_pow]
         ring
-    _ ≤ c * d := mul_le_mul_of_nonneg_left hdeg (Nat.cast_nonneg c)
+    _ ≤ c * d := mul_le_mul_of_nonneg_left hQSpec (Nat.cast_nonneg c)
     _ = ((c * d : ℕ) : ℝ) := by push_cast; ring
 
 end ArithmeticCore.FixedDegree2

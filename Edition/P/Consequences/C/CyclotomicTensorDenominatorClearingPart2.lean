@@ -41,7 +41,7 @@ private theorem exists_pos_nat_multiple_cyclotomic {d : ℂ} (hd : d ∈ cycloto
     refine neg_mem ?_
     rw [aeval_eq_sum_range]
     exact sum_mem fun i _ => zsmul_mem (pow_mem hd i) _
-  have hdAux : d * -aeval d (minpoly ℤ d).divX = ((minpoly ℤ d).coeff 0 : ℂ) := by
+  have hMinpolyCoeff : d * -aeval d (minpoly ℤ d).divX = ((minpoly ℤ d).coeff 0 : ℂ) := by
     have h1 := congrArg (aeval d) (divX_mul_X_add (minpoly ℤ d))
     rw [minpoly.aeval, map_add, map_mul, aeval_X, aeval_C, algebraMap_int_eq, eq_intCast] at h1
     linear_combination -h1
@@ -51,7 +51,7 @@ private theorem exists_pos_nat_multiple_cyclotomic {d : ℂ} (hd : d ∈ cycloto
   have hz : ((((minpoly ℤ d).coeff 0).natAbs ^ 2 : ℕ) : ℤ) =
       (minpoly ℤ d).coeff 0 * (minpoly ℤ d).coeff 0 := by
     rw [Nat.cast_pow, Int.natAbs_sq, sq]
-  rw [← mul_assoc, hdAux, ← Int.cast_mul, ← hz, Int.cast_natCast]
+  rw [← mul_assoc, hMinpolyCoeff, ← Int.cast_mul, ← hz, Int.cast_natCast]
 
 private theorem exists_invertible_minor_reconstruction {r : ℕ} (β : Fin r → ℕ → ℂ) :
     ∃ (d : ℕ) (S : Fin d → Fin r) (L : Fin d → ℕ),
@@ -61,7 +61,7 @@ private theorem exists_invertible_minor_reconstruction {r : ℕ} (β : Fin r →
   let P : ℕ → Prop := fun d => ∃ (S : Fin d → Fin r) (L : Fin d → ℕ),
     (Matrix.of fun a b => β (S a) (L b)).det ≠ 0
   have hP0 : P 0 := ⟨Fin.elim0, Fin.elim0, by simp⟩
-  obtain ⟨S, L, hDetAux4⟩ : P (Nat.findGreatest P r) := Nat.findGreatest_spec (Nat.zero_le r) hP0
+  obtain ⟨S, L, hDet29⟩ : P (Nat.findGreatest P r) := Nat.findGreatest_spec (Nat.zero_le r) hP0
   have hmax : ¬ P (Nat.findGreatest P r + 1) := by
     by_cases hdr : Nat.findGreatest P r + 1 ≤ r
     · exact Nat.findGreatest_is_greatest (Nat.lt_succ_self _) hdr
@@ -70,26 +70,26 @@ private theorem exists_invertible_minor_reconstruction {r : ℕ} (β : Fin r →
         have := Fintype.card_le_of_injective S' hinj
         simp only [Fintype.card_fin] at this
         exact hdr this
-      obtain ⟨a, a', heq, hNonzero⟩ := Function.not_injective_iff.mp hni
-      exact h' (Matrix.det_zero_of_row_eq hNonzero (funext fun b => by simp [heq]))
-  refine ⟨_, S, L, hDetAux4, fun i k => ?_⟩
+      obtain ⟨a, a', heq, hNeq⟩ := Function.not_injective_iff.mp hni
+      exact h' (Matrix.det_zero_of_row_eq hNeq (funext fun b => by simp [heq]))
+  refine ⟨_, S, L, hDet29, fun i k => ?_⟩
   set M : Matrix (Fin (Nat.findGreatest P r)) (Fin (Nat.findGreatest P r)) ℂ :=
     Matrix.of fun a b => β (S a) (L b) with hM
   have hz : (Matrix.of fun a b : Fin (Nat.findGreatest P r) ⊕ Fin 1 =>
       β (Sum.elim S (fun _ => i) a) (Sum.elim L (fun _ => k) b)).det = 0 := by
-    by_contra hNonzero
+    by_contra hNeq
     refine hmax ⟨Sum.elim S (fun _ => i) ∘ finSumFinEquiv.symm,
       Sum.elim L (fun _ => k) ∘ finSumFinEquiv.symm, ?_⟩
-    rw [← Matrix.det_submatrix_equiv_self finSumFinEquiv.symm] at hNonzero
-    exact hNonzero
-  have hEval : (Matrix.of fun a b : Fin (Nat.findGreatest P r) ⊕ Fin 1 =>
+    rw [← Matrix.det_submatrix_equiv_self finSumFinEquiv.symm] at hNeq
+    exact hNeq
+  have hMatrixEq : (Matrix.of fun a b : Fin (Nat.findGreatest P r) ⊕ Fin 1 =>
       β (Sum.elim S (fun _ => i) a) (Sum.elim L (fun _ => k) b)) =
       Matrix.fromBlocks M (Matrix.of fun a (_ : Fin 1) => β (S a) k)
         (Matrix.of fun (_ : Fin 1) b => β i (L b)) (Matrix.of fun _ _ => β i k) := by
     ext (a | a) (b | b) <;> rfl
-  have : Invertible M := Matrix.invertibleOfIsUnitDet M (isUnit_iff_ne_zero.mpr hDetAux4)
-  rw [hEval, Matrix.det_fromBlocks₁₁, Matrix.invOf_eq_nonsing_inv] at hz
-  have h2 := (mul_eq_zero.mp hz).resolve_left hDetAux4
+  have : Invertible M := Matrix.invertibleOfIsUnitDet M (isUnit_iff_ne_zero.mpr hDet29)
+  rw [hMatrixEq, Matrix.det_fromBlocks₁₁, Matrix.invOf_eq_nonsing_inv] at hz
+  have h2 := (mul_eq_zero.mp hz).resolve_left hDet29
   rw [Matrix.det_unique, Matrix.sub_apply, sub_eq_zero] at h2
   simpa only [Matrix.mul_apply, Matrix.of_apply, Finset.sum_mul] using h2
 
@@ -101,16 +101,16 @@ private theorem sum_fiberwise_eq_sum {n r : ℕ} (S : Fin n → Fin r) (h : Fin 
 
 theorem exists_uniform_tensor_denominator {ι : Type} {r : ℕ} (β : Fin r → ℕ → cyclotomicIntegers p)
     (C : ι → ℕ → ℕ → cyclotomicIntegers p)
-    (hAction4 : ∀ x k, (fun l => (C x k l : ℂ)) ∈
+    (hSpan51 : ∀ x k, (fun l => (C x k l : ℂ)) ∈
       Submodule.span ℂ (Set.range fun i l => (β i l : ℂ)))
     (hcol : ∀ x l, (fun k => (C x k l : ℂ)) ∈
       Submodule.span ℂ (Set.range fun i k => (β i k : ℂ))) :
     ∃ n : ℕ, 0 < n ∧ ∃ m : ι → Fin r → Fin r → cyclotomicIntegers p, ∀ x k l,
       ∑ i, ∑ i', m x i i' * β i k * β i' l = n * C x k l := by
   classical
-  obtain ⟨d, S, L, hDetAux4, hA1⟩ := exists_invertible_minor_reconstruction fun i k => (β i k : ℂ)
+  obtain ⟨d, S, L, hDet29, hA1⟩ := exists_invertible_minor_reconstruction fun i k => (β i k : ℂ)
   set M : Matrix (Fin d) (Fin d) ℂ := Matrix.of fun a b => (β (S a) (L b) : ℂ) with hM
-  have hAAux7 : ∀ i k, (β i k : ℂ) = ∑ a, ∑ b, (β i (L b) : ℂ) * M⁻¹ b a * β (S a) k := hA1
+  have hBetaExpand : ∀ i k, (β i k : ℂ) = ∑ a, ∑ b, (β i (L b) : ℂ) * M⁻¹ b a * β (S a) k := hA1
   have hA2 : ∀ w : ℕ → ℂ, w ∈ Submodule.span ℂ (Set.range fun i l => (β i l : ℂ)) →
       ∀ k, w k = ∑ a, ∑ b, w (L b) * M⁻¹ b a * β (S a) k := by
     intro w hw k
@@ -118,7 +118,7 @@ theorem exists_uniform_tensor_denominator {ι : Type} {r : ℕ} (β : Fin r → 
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     calc ∑ i, c i * (β i k : ℂ)
         = ∑ i, c i * ∑ a, ∑ b, (β i (L b) : ℂ) * M⁻¹ b a * β (S a) k :=
-          Finset.sum_congr rfl fun i _ => by rw [← hAAux7]
+          Finset.sum_congr rfl fun i _ => by rw [← hBetaExpand]
       _ = _ := by
           simp only [Finset.mul_sum, Finset.sum_mul]
           rw [Finset.sum_comm]
@@ -129,7 +129,7 @@ theorem exists_uniform_tensor_denominator {ι : Type} {r : ℕ} (β : Fin r → 
       (C x (L b') (L b) : ℂ) * M⁻¹ b' a' * M⁻¹ b a * β (S a') k * β (S a) l := by
     intro x k l
     have h1 : (C x k l : ℂ) = ∑ a, ∑ b, (C x k (L b) : ℂ) * M⁻¹ b a * β (S a) l :=
-      hA2 _ (hAction4 x k) l
+      hA2 _ (hSpan51 x k) l
     rw [h1]
     refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
     have h2 : (C x k (L b) : ℂ) =
@@ -142,7 +142,7 @@ theorem exists_uniform_tensor_denominator {ι : Type} {r : ℕ} (β : Fin r → 
   set δ : cyclotomicIntegers p := (Matrix.of fun a b => β (S a) (L b)).det with hδ
   set A : Matrix (Fin d) (Fin d) (cyclotomicIntegers p) :=
     (Matrix.of fun a b => β (S a) (L b)).adjugate with hA
-  have hDeltaAux18 : (δ : ℂ) = M.det := RingHom.map_det (cyclotomicIntegers p).subtype _
+  have hDetEq : (δ : ℂ) = M.det := RingHom.map_det (cyclotomicIntegers p).subtype _
   have hAC : ∀ b a, (A b a : ℂ) = M.adjugate b a := fun b a =>
     congrFun (congrFun (RingHom.map_adjugate (cyclotomicIntegers p).subtype
       (Matrix.of fun a b => β (S a) (L b))) b) a
@@ -150,9 +150,9 @@ theorem exists_uniform_tensor_denominator {ι : Type} {r : ℕ} (β : Fin r → 
     rw [Matrix.inv_def, Matrix.smul_apply, smul_eq_mul, Ring.inverse_eq_inv']
   have hδ2 : ((δ ^ 2 : cyclotomicIntegers p) : ℂ) ≠ 0 := by
     push_cast
-    rw [hDeltaAux18]
-    exact pow_ne_zero 2 hDetAux4
-  obtain ⟨w, hw, N, hN, hwAux⟩ := exists_pos_nat_multiple_cyclotomic (δ ^ 2).2 hδ2
+    rw [hDetEq]
+    exact pow_ne_zero 2 hDet29
+  obtain ⟨w, hw, N, hN, hNSpec⟩ := exists_pos_nat_multiple_cyclotomic (δ ^ 2).2 hδ2
   refine ⟨N, hN, fun x i i' => ⟨w, hw⟩ *
     ∑ a ∈ Finset.univ.filter (fun a => S a = i'), ∑ a' ∈ Finset.univ.filter (fun a => S a = i),
       ∑ b, ∑ b', C x (L b') (L b) * A b' a' * A b a, fun x k l => ?_⟩
@@ -177,9 +177,9 @@ theorem exists_uniform_tensor_denominator {ι : Type} {r : ℕ} (β : Fin r → 
           Finset.sum_comm
       _ = _ := Finset.sum_congr rfl fun a _ => sum_fiberwise_eq_sum S (fun a' i => ∑ b, ∑ b',
             w * ((C x (L b') (L b) : ℂ) * A b' a' * A b a) * β i k * β (S a) l)
-  rw [hL, hC x k l, ← hwAux]
+  rw [hL, hC x k l, ← hNSpec]
   push_cast
-  rw [hDeltaAux18, Finset.mul_sum]
+  rw [hDetEq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [Finset.mul_sum, Finset.sum_comm]
   refine Finset.sum_congr rfl fun a' _ => ?_

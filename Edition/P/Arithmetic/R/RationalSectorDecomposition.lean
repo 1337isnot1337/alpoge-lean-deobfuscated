@@ -23,12 +23,11 @@ theorem source_sector_eq_union {s m t : ℝ} (h1 : s ≤ m) (h2 : m ≤ t) :
     · exact ⟨r, θ, hr, hs, ht.trans h2, rfl⟩
     · exact ⟨r, θ, hr, h1.trans hs, ht, rfl⟩
 
-theorem finite_piece_union_closed {A B : Set (ℚ × ℚ)} (hA : HasUnimodularSectorCover A) (hB :
-    HasUnimodularSectorCover B) : HasUnimodularSectorCover (A ∪ B) := by
-  obtain ⟨P, hP, hA3⟩ := hA
-  obtain ⟨Q, -, hQRelation⟩ := hB
+theorem finite_piece_union_closed {A B : Set (ℚ × ℚ)} (hA : HasUnimodularSectorCover A) (hB : HasUnimodularSectorCover B) : HasUnimodularSectorCover (A ∪ B) := by
+  obtain ⟨P, hP, hPSpec⟩ := hA
+  obtain ⟨Q, -, hQSpec⟩ := hB
   refine ⟨P ++ Q, by simp [hP], fun z => ?_⟩
-  rw [Set.mem_union, hA3, hQRelation]
+  rw [Set.mem_union, hPSpec, hQSpec]
   constructor
   · rintro (⟨p, hp, hz⟩ | ⟨p, hp, hz⟩)
     · exact ⟨p, List.mem_append_left _ hp, hz⟩
@@ -60,42 +59,42 @@ theorem mem_sector_iff_cross_nonneg {a b : ℝ} (hab : 0 < b - a) (hπ : b - a <
     have hc0 : c ≠ 0 := fun h => hz ⟨by simpa [hc] using congrArg Complex.re h,
       by simpa [hc] using congrArg Complex.im h⟩
     have hr : 0 < ‖c‖ := norm_pos_iff.2 hc0
-    obtain ⟨hThetaLe, hGAux6⟩ := toIcoMod_mem_Ico two_pi_pos a (Complex.arg c)
+    obtain ⟨hArgModLower, hArgModUpper⟩ := toIcoMod_mem_Ico two_pi_pos a (Complex.arg c)
     have hsub := self_sub_toIcoMod two_pi_pos a (Complex.arg c)
     rw [zsmul_eq_mul] at hsub
     obtain ⟨θ, hθ⟩ : ∃ θ, θ = toIcoMod two_pi_pos a (Complex.arg c) := ⟨_, rfl⟩
-    rw [← hθ] at hThetaLe hGAux6 hsub
-    have hThetaEq13 : θ = Complex.arg c - (toIcoDiv two_pi_pos a (Complex.arg c) : ℝ) * (2 * π) := by
+    rw [← hθ] at hArgModLower hArgModUpper hsub
+    have hThetaEq : θ = Complex.arg c - (toIcoDiv two_pi_pos a (Complex.arg c) : ℝ) * (2 * π) := by
       linarith
     have hx : z₁ = ‖c‖ * cos θ := by
-      rw [hThetaEq13, cos_sub_int_mul_two_pi, Complex.norm_mul_cos_arg, hc]
+      rw [hThetaEq, cos_sub_int_mul_two_pi, Complex.norm_mul_cos_arg, hc]
     have hy : z₂ = ‖c‖ * sin θ := by
-      rw [hThetaEq13, sin_sub_int_mul_two_pi, Complex.norm_mul_sin_arg, hc]
+      rw [hThetaEq, sin_sub_int_mul_two_pi, Complex.norm_mul_sin_arg, hc]
     have s1 : ‖c‖ * sin (θ - a) = cos a * z₂ - sin a * z₁ := by
       rw [sin_sub, hx, hy]
       ring
     have s2 : ‖c‖ * sin (b - θ) = z₁ * sin b - z₂ * cos b := by
       rw [sin_sub, hx, hy]
       ring
-    have htLower : θ - a ≤ π := by
+    have hThetaSubLePi : θ - a ≤ π := by
       by_contra h
       rw [not_le] at h
       have h3 : sin (θ - a - 2 * π) < 0 := sin_neg_of_neg_of_neg_pi_lt (by linarith) (by linarith)
       rw [sin_sub_two_pi] at h3
       nlinarith
-    have hSq : θ ≤ b := by
+    have hThetaLeB : θ ≤ b := by
       by_contra h
       rw [not_le] at h
       have h3 : sin (b - θ) < 0 := sin_neg_of_neg_of_neg_pi_lt (by linarith) (by linarith)
       nlinarith
-    exact ⟨‖c‖, θ, hr.le, hThetaLe, hSq, Prod.ext hx hy⟩
+    exact ⟨‖c‖, θ, hr.le, hArgModLower, hThetaLeB, Prod.ext hx hy⟩
 
 theorem exists_piece_of_primitive_ray (w₁ w₂ x y σ : ℤ) (hb : x * w₁ + y * w₂ = 1) (hσ : σ = 1 ∨ σ = -1) (v₁ v₂ : ℝ)
     (hWitness : 0 < (σ : ℝ) * (w₁ * v₂ - w₂ * v₁)) :
     ∃ p : UnimodularSectorPiece, ∀ z : ℚ × ℚ, z ∈ p.set ↔
       0 ≤ (σ : ℝ) * (w₁ * (z.2 : ℝ) - w₂ * (z.1 : ℝ)) ∧
         0 ≤ (σ : ℝ) * ((z.1 : ℝ) * v₂ - (z.2 : ℝ) * v₁) := by
-  have hbAux2 : (x : ℝ) * w₁ + y * w₂ = 1 := by exact_mod_cast hb
+  have hBezoutReal : (x : ℝ) * w₁ + y * w₂ = 1 := by exact_mod_cast hb
   obtain ⟨m, hm⟩ := exists_nat_gt (-((x : ℝ) * v₁ + y * v₂) / ((σ : ℝ) * (w₁ * v₂ - w₂ * v₁)))
   rw [div_lt_iff₀ hWitness] at hm
   have hA : 0 < ((x : ℝ) - m * σ * w₂) * v₁ + ((y : ℝ) + m * σ * w₁) * v₂ := by
@@ -103,15 +102,15 @@ theorem exists_piece_of_primitive_ray (w₁ w₂ x y σ : ℤ) (hb : x * w₁ + 
         ((x : ℝ) * v₁ + y * v₂) + m * ((σ : ℝ) * (w₁ * v₂ - w₂ * v₁)) := by ring
     rw [e]
     linarith
-  have hDetAux4 : (x - m * σ * w₂) * (σ * w₁) - (y + m * σ * w₁) * (-(σ * w₂)) = σ := by
+  have hDetEqSigma : (x - m * σ * w₂) * (σ * w₁) - (y + m * σ * w₁) * (-(σ * w₂)) = σ := by
     linear_combination σ * hb
   refine ⟨⟨x - m * σ * w₂, y + m * σ * w₁, -(σ * w₂), σ * w₁,
     ((σ : ℝ) * (w₁ * v₂ - w₂ * v₁)) / (((x : ℝ) - m * σ * w₂) * v₁ + ((y : ℝ) + m * σ * w₁) * v₂),
-    by rw [hDetAux4]; exact hσ, div_pos hWitness hA⟩, fun z => ?_⟩
+    by rw [hDetEqSigma]; exact hσ, div_pos hWitness hA⟩, fun z => ?_⟩
   have key : (σ : ℝ) * (w₁ * v₂ - w₂ * v₁) * (((x : ℝ) - m * σ * w₂) * z.1 + ((y : ℝ) + m * σ * w₁) * z.2) -
       (((x : ℝ) - m * σ * w₂) * v₁ + ((y : ℝ) + m * σ * w₁) * v₂) * (-((σ : ℝ) * w₂) * z.1 + σ * w₁ * z.2) =
       σ * ((z.1 : ℝ) * v₂ - (z.2 : ℝ) * v₁) := by
-    linear_combination (σ : ℝ) * ((z.1 : ℝ) * v₂ - (z.2 : ℝ) * v₁) * hbAux2
+    linear_combination (σ : ℝ) * ((z.1 : ℝ) * v₂ - (z.2 : ℝ) * v₁) * hBezoutReal
   simp only [UnimodularSectorPiece.set, slopeSector, Set.mem_ofPred_eq]
   rw [← Rat.cast_nonneg (K := ℝ)]
   push_cast
@@ -119,28 +118,28 @@ theorem exists_piece_of_primitive_ray (w₁ w₂ x y σ : ℤ) (hb : x * w₁ + 
   rw [div_mul_eq_mul_div, le_div_iff₀ hA]
   exact ⟨fun h => by linarith, fun h => by linarith⟩
 
-theorem exists_primitive_ray_between {u₁ secondVolume v₁ v₂ : ℝ} (hu₁ : |u₁| ≤ 1) (hu₂ : |secondVolume| ≤ 1) (hv₁ : |v₁| ≤ 1)
-    (hv₂ : |v₂| ≤ 1) (hD : 0 < u₁ * v₂ - secondVolume * v₁) :
-    ∃ w₁ w₂ x y : ℤ, x * w₁ + y * w₂ = 1 ∧ 0 < u₁ * w₂ - secondVolume * w₁ ∧ 0 < w₁ * v₂ - w₂ * v₁ := by
-  obtain ⟨N, hN⟩ := exists_nat_gt (4 / (u₁ * v₂ - secondVolume * v₁))
+theorem exists_primitive_ray_between {u₁ uSnd v₁ v₂ : ℝ} (hu₁ : |u₁| ≤ 1) (hu₂ : |uSnd| ≤ 1) (hv₁ : |v₁| ≤ 1)
+    (hv₂ : |v₂| ≤ 1) (hD : 0 < u₁ * v₂ - uSnd * v₁) :
+    ∃ w₁ w₂ x y : ℤ, x * w₁ + y * w₂ = 1 ∧ 0 < u₁ * w₂ - uSnd * w₁ ∧ 0 < w₁ * v₂ - w₂ * v₁ := by
+  obtain ⟨N, hN⟩ := exists_nat_gt (4 / (u₁ * v₂ - uSnd * v₁))
   rw [div_lt_iff₀ hD] at hN
   obtain ⟨X₁, hX₁⟩ : ∃ X : ℝ, X = N * (u₁ + v₁) := ⟨_, rfl⟩
-  obtain ⟨X₂, hX₂⟩ : ∃ X : ℝ, X = N * (secondVolume + v₂) := ⟨_, rfl⟩
+  obtain ⟨X₂, hX₂⟩ : ∃ X : ℝ, X = N * (uSnd + v₂) := ⟨_, rfl⟩
   have he₁ : |(⌊X₁⌋ : ℝ) - X₁| ≤ 1 :=
     abs_le.2 ⟨by linarith [Int.lt_floor_add_one X₁], by linarith [Int.floor_le X₁]⟩
   have he₂ : |(⌊X₂⌋ : ℝ) - X₂| ≤ 1 :=
     abs_le.2 ⟨by linarith [Int.lt_floor_add_one X₂], by linarith [Int.floor_le X₂]⟩
   have small : ∀ a e : ℝ, |a| ≤ 1 → |e| ≤ 1 → -1 ≤ a * e ∧ a * e ≤ 1 := fun a e ha he =>
     abs_le.1 (by rw [abs_mul]; exact (mul_le_mul ha he (abs_nonneg _) zero_le_one).trans_eq (one_mul 1))
-  have hW₁ : 0 < u₁ * (⌊X₂⌋ : ℝ) - secondVolume * (⌊X₁⌋ : ℝ) := by
-    have e : u₁ * (⌊X₂⌋ : ℝ) - secondVolume * (⌊X₁⌋ : ℝ) = N * (u₁ * v₂ - secondVolume * v₁) +
-        u₁ * ((⌊X₂⌋ : ℝ) - X₂) - secondVolume * ((⌊X₁⌋ : ℝ) - X₁) := by
+  have hW₁ : 0 < u₁ * (⌊X₂⌋ : ℝ) - uSnd * (⌊X₁⌋ : ℝ) := by
+    have e : u₁ * (⌊X₂⌋ : ℝ) - uSnd * (⌊X₁⌋ : ℝ) = N * (u₁ * v₂ - uSnd * v₁) +
+        u₁ * ((⌊X₂⌋ : ℝ) - X₂) - uSnd * ((⌊X₁⌋ : ℝ) - X₁) := by
       rw [hX₁, hX₂]
       ring
     rw [e]
-    linarith [small u₁ _ hu₁ he₂, small secondVolume _ hu₂ he₁]
+    linarith [small u₁ _ hu₁ he₂, small uSnd _ hu₂ he₁]
   have hW₂ : 0 < (⌊X₁⌋ : ℝ) * v₂ - (⌊X₂⌋ : ℝ) * v₁ := by
-    have e : (⌊X₁⌋ : ℝ) * v₂ - (⌊X₂⌋ : ℝ) * v₁ = N * (u₁ * v₂ - secondVolume * v₁) +
+    have e : (⌊X₁⌋ : ℝ) * v₂ - (⌊X₂⌋ : ℝ) * v₁ = N * (u₁ * v₂ - uSnd * v₁) +
         v₂ * ((⌊X₁⌋ : ℝ) - X₁) - v₁ * ((⌊X₂⌋ : ℝ) - X₂) := by
       rw [hX₁, hX₂]
       ring
@@ -153,14 +152,14 @@ theorem exists_primitive_ray_between {u₁ secondVolume v₁ v₂ : ℝ} (hu₁ 
   obtain ⟨g, w₁, w₂, hg, hgcd, h1, h2⟩ := Int.exists_gcd_one' H
   have hb := Int.gcd_eq_gcd_ab w₁ w₂
   rw [hgcd] at hb
-  have hgAux : (0 : ℝ) < g := by exact_mod_cast hg
+  have hGCastPos : (0 : ℝ) < g := by exact_mod_cast hg
   rw [h1, h2] at hW₁ hW₂
   push_cast at hW₁ hW₂
   refine ⟨w₁, w₂, w₁.gcdA w₂, w₁.gcdB w₂, by push_cast at hb; linarith, ?_, ?_⟩
-  · have h3 : 0 < (u₁ * w₂ - secondVolume * w₁) * g := by linarith
-    exact (mul_pos_iff_of_pos_right hgAux).1 h3
+  · have h3 : 0 < (u₁ * w₂ - uSnd * w₁) * g := by linarith
+    exact (mul_pos_iff_of_pos_right hGCastPos).1 h3
   · have h3 : 0 < ((w₁ : ℝ) * v₂ - w₂ * v₁) * g := by linarith
-    exact (mul_pos_iff_of_pos_right hgAux).1 h3
+    exact (mul_pos_iff_of_pos_right hGCastPos).1 h3
 
 theorem sector_decomposition_of_width_le_one {s t : ℝ} (h1 : 0 < t - s) (h2 : t - s ≤ 1) :
     HasUnimodularSectorCover {z : ℚ × ℚ | ((z.1 : ℝ), (z.2 : ℝ)) ∈ sourceSector s t} := by
@@ -180,10 +179,10 @@ theorem sector_decomposition_of_width_le_one {s t : ℝ} (h1 : 0 < t - s) (h2 : 
     Set.mem_ofPred_eq, hp₁, hp₂, mem_sector_iff_cross_nonneg h1 hπ]
   push_cast
   simp only [one_mul, neg_one_mul]
-  have rearrange : ((w₁ : ℝ) * sin t - w₂ * cos t) * (cos s * z.2 - sin s * z.1) =
+  have hFirstTrigProduct : ((w₁ : ℝ) * sin t - w₂ * cos t) * (cos s * z.2 - sin s * z.1) =
       (cos s * w₂ - sin s * w₁) * (z.1 * sin t - z.2 * cos t) +
         (w₁ * z.2 - w₂ * z.1) * (cos s * sin t - sin s * cos t) := by ring
-  have rearrange_rules : (cos s * (w₂ : ℝ) - sin s * w₁) * (z.1 * sin t - z.2 * cos t) =
+  have hSecondTrigProduct : (cos s * (w₂ : ℝ) - sin s * w₁) * (z.1 * sin t - z.2 * cos t) =
       (cos s * z.2 - sin s * z.1) * (w₁ * sin t - w₂ * cos t) +
         (cos s * sin t - sin s * cos t) * (z.1 * w₂ - z.2 * w₁) := by ring
   constructor
@@ -191,15 +190,15 @@ theorem sector_decomposition_of_width_le_one {s t : ℝ} (h1 : 0 < t - s) (h2 : 
     by_cases hw : 0 ≤ (w₁ : ℝ) * z.2 - w₂ * z.1
     · exact Or.inl ⟨hw, c2⟩
     · exact Or.inr ⟨by linarith, by linarith⟩
-  · rintro (⟨a1, c2⟩ | ⟨b1, b2⟩)
+  · rintro (⟨a1, c2⟩ | ⟨hFirst26, hSecond21⟩)
     · refine ⟨?_, c2⟩
       have h3 : 0 ≤ ((w₁ : ℝ) * sin t - w₂ * cos t) * (cos s * z.2 - sin s * z.1) := by
-        rw [rearrange]
+        rw [hFirstTrigProduct]
         exact add_nonneg (mul_nonneg hu.le c2) (mul_nonneg a1 hD.le)
       nlinarith
     · refine ⟨by linarith, ?_⟩
       have h3 : 0 ≤ (cos s * (w₂ : ℝ) - sin s * w₁) * (z.1 * sin t - z.2 * cos t) := by
-        rw [rearrange_rules]
+        rw [hSecondTrigProduct]
         exact add_nonneg (mul_nonneg (by linarith) hWitness.le) (mul_nonneg hD.le (by linarith))
       nlinarith
 

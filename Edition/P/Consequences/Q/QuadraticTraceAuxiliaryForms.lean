@@ -20,10 +20,10 @@ attribute [local instance] Matrix.seminormedAddCommGroup
 variable {K : Type} [Field K] [NumberField K]
 
 private theorem eq_zero_of_two_traces_eq_zero (h2 : finrank ℚ K = 2) {e w : K}
-    (hwAux7 : (∃ q : ℚ, e = algebraMap ℚ K q) → ∃ r : ℚ, w = algebraMap ℚ K r)
+    (hRational4 : (∃ q : ℚ, e = algebraMap ℚ K q) → ∃ r : ℚ, w = algebraMap ℚ K r)
     (h0 : Algebra.trace ℚ K w = 0) (h1 : Algebra.trace ℚ K (e * w) = 0) : w = 0 := by
   by_cases he : ∃ q : ℚ, e = algebraMap ℚ K q
-  · obtain ⟨r, rfl⟩ := hwAux7 he
+  · obtain ⟨r, rfl⟩ := hRational4 he
     rw [Algebra.trace_algebraMap, h2] at h0
     simp_all
   simp only [not_exists] at he

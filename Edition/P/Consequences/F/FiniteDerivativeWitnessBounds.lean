@@ -78,11 +78,11 @@ private theorem iterated_deriv_foldr_mem_nonunits (Φ : ω.GenericFrame o ξ) (O
   | cons D w ih =>
     have ih' := ih fun D' hD' => hw D' (List.mem_cons_of_mem _ hD')
     choose d hd using repr_mem_range_of_values_mem_range Φ D (hw D (by simp))
-    have hD2 : ∀ y, D y = ∑ j, d j • Φ.D j y := fun y => by
+    have hDDecomp : ∀ y, D y = ∑ j, d j • Φ.D j y := fun y => by
       conv_lhs => rw [← Φ.D.sum_repr D]
       simp only [sum_derivation_apply6, Derivation.smul_apply, ← hd, Algebra.smul_def, smul_eq_mul,
         Algebra.algebraMap_self, RingHom.id_apply]
-    rw [List.foldr_cons, hD2, map_sum]
+    rw [List.foldr_cons, hDDecomp, map_sum]
     exact sum_mem fun j _ => by
       rw [map_smul, ← iterated_deriv_append_singleton]
       exact smul_mem_nonunits O hk _ (ih' _)
@@ -134,27 +134,27 @@ private theorem aeval_mem_and_abs_val_le_of_coeff_bound {σ' : Type} (gen : σ' 
     aeval gen P ∈ z.A ∧ w (z.val (aeval gen P)) ≤ P.support.card * μ ∧
       (IsNonarchimedean w → w (z.val (aeval gen P)) ≤ μ) := by
   classical
-  have hMap : ∀ m ∈ P.support, ∀ v ∈ m.support, v ∈ P.vars := fun m hm v hWitness => (mem_vars v).mpr ⟨m, hm, hWitness⟩
+  have hVarsMem : ∀ m ∈ P.support, ∀ v ∈ m.support, v ∈ P.vars := fun m hm v hWitness => (mem_vars v).mpr ⟨m, hm, hWitness⟩
   set t : (σ' →₀ ℕ) → K := fun m => algebraMap k K (P.coeff m) * ∏ v ∈ m.support, gen v ^ m v with htDef
   have hP : aeval gen P = ∑ m ∈ P.support, t m := by simp only [aeval_def, eval₂_eq, t]
   have ht : ∀ m ∈ P.support, t m ∈ z.A ∧ w (z.val (t m)) ≤ μ := by
     intro m hm
-    obtain ⟨hpPow, hvAux6⟩ := regular_prod_value z m.support (fun v => gen v ^ m v)
-      fun v hWitness => pow_mem (hgen v (hMap m hm v hWitness)) _
-    refine ⟨mul_mem (hk _) hpPow, ?_⟩
-    rw [htDef, importedCharts.AdmissibleBounds.mem_and_val_mul z (hk _) hpPow, hvAux6, map_mul, map_prod]
+    obtain ⟨hValProd, hValProdSpec⟩ := regular_prod_value z m.support (fun v => gen v ^ m v)
+      fun v hWitness => pow_mem (hgen v (hVarsMem m hm v hWitness)) _
+    refine ⟨mul_mem (hk _) hValProd, ?_⟩
+    rw [htDef, importedCharts.AdmissibleBounds.mem_and_val_mul z (hk _) hValProd, hValProdSpec, map_mul, map_prod]
     refine (mul_le_mul (hcs m hm) (Finset.prod_le_one₀ (fun _ _ => w.nonneg _) fun v hWitness => ?_)
       (Finset.prod_nonneg fun _ _ => w.nonneg _) hμ).trans (mul_one μ).le
-    rw [importedCharts.AdmissibleBounds.val_pow_of_mem4 z (hgen v (hMap m hm v hWitness)), map_pow]
-    exact pow_le_one₀ (w.nonneg _) (h1 v (hMap m hm v hWitness))
-  obtain ⟨hOff2, hSqrtPos⟩ := regular_sum_value2 z P.support t fun m hm => (ht m hm).1
+    rw [importedCharts.AdmissibleBounds.val_pow_of_mem4 z (hgen v (hVarsMem m hm v hWitness)), map_pow]
+    exact pow_le_one₀ (w.nonneg _) (h1 v (hVarsMem m hm v hWitness))
+  obtain ⟨hSupp, hSuppSpec⟩ := regular_sum_value2 z P.support t fun m hm => (ht m hm).1
   rw [hP]
-  refine ⟨hOff2, ?_, fun hna => ?_⟩
-  · rw [hSqrtPos]
+  refine ⟨hSupp, ?_, fun hna => ?_⟩
+  · rw [hSuppSpec]
     calc _ ≤ ∑ m ∈ P.support, w (z.val (t m)) := w.sum_le _ _
       _ ≤ ∑ _m ∈ P.support, μ := Finset.sum_le_sum fun m hm => (ht m hm).2
       _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
-  · rw [hSqrtPos]
+  · rw [hSuppSpec]
     rcases P.support.eq_empty_or_nonempty with he | hNonzero
     · rw [he, Finset.sum_empty, map_zero]
       exact hμ
@@ -170,10 +170,10 @@ theorem exists_finite_derivative_lower_bound (Φ : ω.GenericFrame o ξ) {ι' : 
       ∃ y ∈ Y, 1 ≤ M * μ * w (z.val (iteratedDeriv3 Φ y.2 (chartEval3 ξ σ b y.1))) ∧
         (IsNonarchimedean w → 1 ≤ μ * w (z.val (iteratedDeriv3 Φ y.2 (chartEval3 ξ σ b y.1)))) := by
   classical
-  obtain ⟨T, c, hSRel, hc1⟩ := exists_derivative_linear_combination_eq_one Φ σ hσ b hb
+  obtain ⟨T, c, hSum, hc1⟩ := exists_derivative_linear_combination_eq_one Φ σ hσ b hb
   set gen := chartRatiosAndIteratedDerivatives Φ σ b
   have hP : ∀ p, ∃ P : MvPolynomial (Fin (r + 1) ⊕ (ι' × List (Fin Φ.n))) k, aeval gen P = c p := fun p => by
-    have := hSRel p
+    have := hSum p
     rw [Algebra.adjoin_range_eq_range_aeval] at this
     exact this
   choose P hP using hP
@@ -189,42 +189,42 @@ theorem exists_finite_derivative_lower_bound (Φ : ω.GenericFrame o ξ) {ι' : 
     h𝒢 _ (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨p, hp, Finset.mem_image_of_mem _ hWitness⟩))
   have hyA : ∀ p ∈ T, gen (Sum.inr p) ∈ z.A := fun p hp =>
     h𝒢 _ (Finset.mem_union_left _ (Finset.mem_image_of_mem _ hp))
-  by_cases hPowLe : ∃ p ∈ T, ∃ q ∈ (P p).vars.toRight, 1 ≤ w (z.val (gen (Sum.inr q)))
-  · obtain ⟨p, hp, q, hq, h1⟩ := hPowLe
+  by_cases hExistsLarge : ∃ p ∈ T, ∃ q ∈ (P p).vars.toRight, 1 ≤ w (z.val (gen (Sum.inr q)))
+  · obtain ⟨p, hp, q, hq, h1⟩ := hExistsLarge
     refine ⟨q, Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨p, hp, hq⟩), ?_, fun _ => ?_⟩
     · exact h1.trans (le_mul_of_one_le_left (w.nonneg _) (one_le_mul_of_one_le_of_one_le hM hμ))
     · exact h1.trans (le_mul_of_one_le_left (w.nonneg _) hμ)
-  push_neg at hPowLe
-  have hWeightLe3 : ∀ p ∈ T, ∀ v ∈ (P p).vars, w (z.val (gen v)) ≤ 1 := by
+  push_neg at hExistsLarge
+  have hGenLe : ∀ p ∈ T, ∀ v ∈ (P p).vars, w (z.val (gen v)) ≤ 1 := by
     intro p hp v hWitness
     cases v with
     | inl l => exact hξ l
-    | inr q => exact (hPowLe p hp q (Finset.mem_toRight.mpr hWitness)).le
+    | inr q => exact (hExistsLarge p hp q (Finset.mem_toRight.mpr hWitness)).le
   have hbound : ∀ p ∈ T, c p ∈ z.A ∧ w (z.val (c p)) ≤ (P p).support.card * μ ∧
       (IsNonarchimedean w → w (z.val (c p)) ≤ μ) := fun p hp => by
     rw [← hP p]
     exact aeval_mem_and_abs_val_le_of_coeff_bound gen (P p) z hk (hgA p hp) w (by linarith)
-      (fun m hm => hcs _ (Finset.mem_biUnion.mpr ⟨p, hp, Finset.mem_image_of_mem _ hm⟩)) (hWeightLe3 p hp)
+      (fun m hm => hcs _ (Finset.mem_biUnion.mpr ⟨p, hp, Finset.mem_image_of_mem _ hm⟩)) (hGenLe p hp)
   have hsum := regular_sum_value2 z T (fun p => c p * gen (Sum.inr p)) fun p hp => mul_mem (hbound p hp).1 (hyA p hp)
   rw [hc1, importedCharts.AdmissibleBounds.val_one2] at hsum
-  have hPointwise : ∀ p ∈ T, z.val (c p * gen (Sum.inr p)) = z.val (c p) * z.val (gen (Sum.inr p)) := fun p hp =>
+  have hValMul : ∀ p ∈ T, z.val (c p * gen (Sum.inr p)) = z.val (c p) * z.val (gen (Sum.inr p)) := fun p hp =>
     importedCharts.AdmissibleBounds.mem_and_val_mul z (hbound p hp).1 (hyA p hp)
   have hT : T.Nonempty := Finset.nonempty_iff_ne_empty.mpr fun h => by simp [h] at hc1
-  obtain ⟨q, hQLeT, hQMax⟩ := T.exists_max_image (fun p => w (z.val (gen (Sum.inr p)))) hT
-  have hBase4 : (1 : ℝ) = w (∑ p ∈ T, z.val (c p * gen (Sum.inr p))) := by rw [← hsum.2, map_one]
-  refine ⟨q, Finset.mem_union_left _ hQLeT, ?_, fun hna => ?_⟩
+  obtain ⟨q, hQMem, hQMax⟩ := T.exists_max_image (fun p => w (z.val (gen (Sum.inr p)))) hT
+  have hOneEq : (1 : ℝ) = w (∑ p ∈ T, z.val (c p * gen (Sum.inr p))) := by rw [← hsum.2, map_one]
+  refine ⟨q, Finset.mem_union_left _ hQMem, ?_, fun hna => ?_⟩
   · have h1 : (1 : ℝ) ≤ (∑ p ∈ T, ((P p).support.card : ℝ)) * μ * w (z.val (gen (Sum.inr q))) := by
-      rw [Finset.sum_mul, Finset.sum_mul, hBase4]
+      rw [Finset.sum_mul, Finset.sum_mul, hOneEq]
       refine (w.sum_le _ _).trans (Finset.sum_le_sum fun p hp => ?_)
-      rw [hPointwise p hp, map_mul]
+      rw [hValMul p hp, map_mul]
       exact mul_le_mul (hbound p hp).2.1 (hQMax p hp) (w.nonneg _) (by positivity)
     refine h1.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ (by linarith)) (w.nonneg _))
     push_cast
     linarith
   · obtain ⟨p, hp, hle⟩ := hna.finset_image_add_of_nonempty (fun p => z.val (c p * gen (Sum.inr p))) hT
-    rw [hBase4]
+    rw [hOneEq]
     refine hle.trans ?_
-    rw [hPointwise p hp, map_mul]
+    rw [hValMul p hp, map_mul]
     exact mul_le_mul ((hbound p hp).2.2 hna) (hQMax p hp) (w.nonneg _) (by linarith)
 
 end ValuationWitnessHeightReduction

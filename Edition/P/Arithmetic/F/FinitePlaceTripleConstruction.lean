@@ -32,23 +32,23 @@ theorem prime_multiplicity_mul3 (v : HeightOneSpectrum (𝓞 F)) {x z : 𝓞 F} 
     have h1 : x * z ∈ v.asIdeal ^ (primeMultiplicity2 v x + primeMultiplicity2 v z + 1) := (mem_prime_pow_iff_le_valuation v hxz _).2 h
     have hx1 : x ∉ v.asIdeal ^ (primeMultiplicity2 v x + 1) := fun hm => by
       have := (mem_prime_pow_iff_le_valuation v hx _).1 hm; omega
-    have hLt : z ∉ v.asIdeal ^ (primeMultiplicity2 v z + 1) := fun hm => by
+    have hZNotMem : z ∉ v.asIdeal ^ (primeMultiplicity2 v z + 1) := fun hm => by
       have := (mem_prime_pow_iff_le_valuation v hz _).1 hm; omega
     have hp := HeightOneSpectrum.prime v
     rw [← Ideal.dvd_span_singleton, ← Ideal.span_singleton_mul_span_singleton] at h1
     have hxs : ¬ v.asIdeal ^ (primeMultiplicity2 v x + 1) ∣ Ideal.span {x} := fun hd => hx1 (Ideal.dvd_span_singleton.1 hd)
-    have hzs : ¬ v.asIdeal ^ (primeMultiplicity2 v z + 1) ∣ Ideal.span {z} := fun hd => hLt (Ideal.dvd_span_singleton.1 hd)
+    have hzs : ¬ v.asIdeal ^ (primeMultiplicity2 v z + 1) ∣ Ideal.span {z} := fun hd => hZNotMem (Ideal.dvd_span_singleton.1 hd)
     have hxd : v.asIdeal ^ primeMultiplicity2 v x ∣ Ideal.span {x} := Ideal.dvd_span_singleton.2 ((mem_prime_pow_iff_le_valuation v hx _).2 le_rfl)
-    have hZAux2 : v.asIdeal ^ primeMultiplicity2 v z ∣ Ideal.span {z} := Ideal.dvd_span_singleton.2 ((mem_prime_pow_iff_le_valuation v hz _).2 le_rfl)
+    have hPowDvd : v.asIdeal ^ primeMultiplicity2 v z ∣ Ideal.span {z} := Ideal.dvd_span_singleton.2 ((mem_prime_pow_iff_le_valuation v hz _).2 le_rfl)
     obtain ⟨A, hA⟩ := hxd
-    obtain ⟨B, hB⟩ := hZAux2
+    obtain ⟨B, hB⟩ := hPowDvd
     rw [hA, hB, show primeMultiplicity2 v x + primeMultiplicity2 v z + 1 = primeMultiplicity2 v x + primeMultiplicity2 v z + 1 from rfl] at h1
     have hA' : ¬ v.asIdeal ∣ A := fun hd => hxs (by rw [hA, pow_succ]; exact mul_dvd_mul_left _ hd)
     have hB' : ¬ v.asIdeal ∣ B := fun hd => hzs (by rw [hB, pow_succ]; exact mul_dvd_mul_left _ hd)
     have h2 : v.asIdeal ^ (primeMultiplicity2 v x + primeMultiplicity2 v z) * v.asIdeal ∣ v.asIdeal ^ (primeMultiplicity2 v x + primeMultiplicity2 v z) * (A * B) := by
       rw [← pow_succ]; convert h1 using 1; ring
-    have hNonzero : v.asIdeal ^ (primeMultiplicity2 v x + primeMultiplicity2 v z) ≠ 0 := pow_ne_zero _ (by rw [Ne, Ideal.zero_eq_bot]; exact v.ne_bot)
-    have h3 := (mul_dvd_mul_iff_left hNonzero).1 h2
+    have hPowNeZero : v.asIdeal ^ (primeMultiplicity2 v x + primeMultiplicity2 v z) ≠ 0 := pow_ne_zero _ (by rw [Ne, Ideal.zero_eq_bot]; exact v.ne_bot)
+    have h3 := (mul_dvd_mul_iff_left hPowNeZero).1 h2
     rcases hp.dvd_or_dvd h3 with h4 | h4
     · exact hA' h4
     · exact hB' h4
@@ -115,9 +115,9 @@ theorem infinite_place_nonneg (w : InfinitePlace F) (x : F) : 0 ≤ w x := w.1.n
 theorem sum_order_mass_le_log_absNorm (S : Finset (HeightOneSpectrum (𝓞 F))) {z : 𝓞 F} (hz : z ≠ 0) :
     ∑ v ∈ S, (primeMultiplicity2 v z : ℝ) * mass2 v ≤ Real.log (Ideal.absNorm (Ideal.span {z})) := by
   have hs : Ideal.span {z} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
-  have hWeightEq := prod_prime_powers_dvd2 S (fun v => primeMultiplicity2 v z) _ fun v _ => prime_pow_valuation_dvd_span v hz
+  have hFinite := prod_prime_powers_dvd2 S (fun v => primeMultiplicity2 v z) _ fun v _ => prime_pow_valuation_dvd_span v hz
   have hpos : 0 < Ideal.absNorm (Ideal.span {z}) := Nat.pos_of_ne_zero (by rwa [Ne, Ideal.absNorm_eq_zero_iff])
-  have hN := Nat.le_of_dvd hpos (map_dvd Ideal.absNorm hWeightEq)
+  have hN := Nat.le_of_dvd hpos (map_dvd Ideal.absNorm hFinite)
   rw [map_prod] at hN
   simp only [map_pow] at hN
   have hWitness : ∀ v : HeightOneSpectrum (𝓞 F), (0 : ℝ) < Ideal.absNorm v.asIdeal := fun v => by
@@ -221,9 +221,9 @@ theorem finite_place_triple_reduction : FinitePlaceTripleReduction := by
     · simp at hf
     · rfl
   set l : 𝓞 F := joinedRays f.1 a b with hl
-  have hLowerBound : l ≠ 0 := hb.eq.2 f.1
+  have hlNeZero : l ≠ 0 := hb.eq.2 f.1
   obtain ⟨-, -, hDiscNeZero, hθ⟩ := hb.mem
-  have hThetaBound15 : logHouse l ≤ θ := hb.le.2 f.1
+  have hLogLeTheta : logHouse l ≤ θ := hb.le.2 f.1
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   set L := Real.log (3 * idealApproximationConstant F) with hLDef
   have hμ : 1 ≤ 3 * idealApproximationConstant F := by
@@ -233,51 +233,51 @@ theorem finite_place_triple_reduction : FinitePlaceTripleReduction := by
     nlinarith
   have hL : 0 ≤ L := Real.log_nonneg hμ
   have hP0 : 0 ≤ logHouse Δ := logHouse_nonneg2 Δ
-  have hTheta : 0 ≤ θ := by linarith
-  have hMass : ∀ v : HeightOneSpectrum (𝓞 F), 0 ≤ mass2 v := fun v => Real.log_natCast_nonneg _
+  have hThetaNonneg : 0 ≤ θ := by linarith
+  have hLogNonneg : ∀ v : HeightOneSpectrum (𝓞 F), 0 ≤ mass2 v := fun v => Real.log_natCast_nonneg _
   have hWeightedSumLe4 : ∑ v ∈ S, (y v : ℝ) * mass2 v ≤ finrank ℚ F * θ := by
     calc ∑ v ∈ S, (y v : ℝ) * mass2 v ≤ ∑ v ∈ S, (primeMultiplicity2 v l : ℝ) * mass2 v := by
-          refine Finset.sum_le_sum fun v hWitness => mul_le_mul_of_nonneg_right ?_ (hMass v)
+          refine Finset.sum_le_sum fun v hWitness => mul_le_mul_of_nonneg_right ?_ (hLogNonneg v)
           have h1 := (hS v hWitness).2.2
           have h2 : y v ≤ f.e * y v := Nat.le_mul_of_pos_left _ he1
           exact_mod_cast h2.trans h1
-      _ ≤ Real.log (Ideal.absNorm (Ideal.span {l})) := sum_order_mass_le_log_absNorm S hLowerBound
-      _ ≤ finrank ℚ F * logHouse l := log_abs_norm_span_le_finrank_mul_log_house hLowerBound
-      _ ≤ finrank ℚ F * θ := mul_le_mul_of_nonneg_left hThetaBound15 hd.le
+      _ ≤ Real.log (Ideal.absNorm (Ideal.span {l})) := sum_order_mass_le_log_absNorm S hlNeZero
+      _ ≤ finrank ℚ F * logHouse l := log_abs_norm_span_le_finrank_mul_log_house hlNeZero
+      _ ≤ finrank ℚ F * θ := mul_le_mul_of_nonneg_left hLogLeTheta hd.le
   choose c hc using fun (v : HeightOneSpectrum (𝓞 F)) (k : ℕ) => exists_mem_pow_not_mem_succ_pow2 v k
-  have hSpanDeltaNeBot2 : Ideal.span {Δ} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
-  obtain ⟨Y, hYNonneg, hYSpec18, hYLocal, hEigen2⟩ := hP F S (fun v => c v (y v)) (fun v => y v + 1) (Ideal.span {Δ}) 0
-      (2 * θ + logHouse Δ) hSpanDeltaNeBot2 (by
+  have hDeltaNeBot : Ideal.span {Δ} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
+  obtain ⟨Y, hYNeZero, hYValuation, hYLocal, hYExtra⟩ := hP F S (fun v => c v (y v)) (fun v => y v + 1) (Ideal.span {Δ}) 0
+      (2 * θ + logHouse Δ) hDeltaNeBot (by
         have h1 : ∑ v ∈ S, ((y v + 1 : ℕ) : ℝ) * mass2 v ≤ 2 * ∑ v ∈ S, (y v : ℝ) * mass2 v := by
           rw [Finset.mul_sum]
           refine Finset.sum_le_sum fun v hWitness => ?_
           have : (1 : ℝ) ≤ y v := by exact_mod_cast (hS v hWitness).1
           push_cast
-          nlinarith [hMass v]
+          nlinarith [hLogNonneg v]
         have h2 := log_abs_norm_span_le_finrank_mul_log_house hDiscNeZero
         simp only [map_zero, Real.posLog_zero, mul_zero, Finset.sum_const_zero, add_zero]
         nlinarith)
   have hValEq19 : ∀ v ∈ S, primeMultiplicity2 v Y = y v := fun v hWitness =>
-    valuation_eq_of_congruent_mod_succ v hYNonneg (hc v (y v)).1 (hc v (y v)).2 (hYSpec18 v hWitness)
-  have hYBound11 : logHouse Y ≤ L + (2 * θ + logHouse Δ) := by
+    valuation_eq_of_congruent_mod_succ v hYNeZero (hc v (y v)).1 (hc v (y v)).2 (hYValuation v hWitness)
+  have hLogYLe : logHouse Y ≤ L + (2 * θ + logHouse Δ) := by
     have hB : 1 ≤ 3 * idealApproximationConstant F * Real.exp (2 * θ + logHouse Δ) := by
       have := Real.one_le_exp (by linarith : (0 : ℝ) ≤ 2 * θ + logHouse Δ)
       nlinarith
     have := log_house_le_log_of_places_le2 hB fun w => by
-      have h := hEigen2 w
+      have h := hYExtra w
       simp only [map_zero, max_eq_left (zero_le_one' ℝ), mul_one] at h
       exact h
     rwa [Real.log_mul (by linarith) (Real.exp_pos _).ne', Real.log_exp] at this
-  have hDeltaDvdY : Δ ∣ Y := dvd_of_valuation_le hDiscNeZero hYNonneg fun v => by
+  have hDeltaDvdY : Δ ∣ Y := dvd_of_valuation_le hDiscNeZero hYNeZero fun v => by
     by_cases hWitness : v ∈ S
     · rw [hValEq19 v hWitness]; exact (hS v hWitness).2.1
-    · exact (mem_prime_pow_iff_le_valuation v hYNonneg _).1 (hYLocal v hWitness _ (prime_pow_valuation_dvd_span v hDiscNeZero))
-  have hYPowNe : Y ^ f.e ≠ 0 := pow_ne_zero _ hYNonneg
+    · exact (mem_prime_pow_iff_le_valuation v hYNeZero _).1 (hYLocal v hWitness _ (prime_pow_valuation_dvd_span v hDiscNeZero))
+  have hYPowNe : Y ^ f.e ≠ 0 := pow_ne_zero _ hYNeZero
   have hDeltaYPowNe : Δ * Y ^ f.e ≠ 0 := mul_ne_zero hDiscNeZero hYPowNe
-  have hYCast : (Y : F) ≠ 0 := by exact_mod_cast hYNonneg
+  have hYNeZeroF : (Y : F) ≠ 0 := by exact_mod_cast hYNeZero
   set η : F := (l : F) / (Y : F) ^ f.e with hη
   set ν : ℝ := 3 * θ + logHouse Δ + 2 * f.e * logHouse Y with hν
-  have hSpan15 : Ideal.span {Δ * Y ^ f.e} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
+  have hSpanNeBot : Ideal.span {Δ * Y ^ f.e} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
   have hArchSumLe2 : ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.posLog (w η) ≤
       finrank ℚ F * logHouse l + f.e * (finrank ℚ F * logHouse Y) := by
     have h1 : ∀ w : InfinitePlace F,
@@ -296,33 +296,33 @@ theorem finite_place_triple_reduction : FinitePlaceTripleReduction := by
             rw [Finset.sum_add_distrib, Finset.mul_sum]
       _ ≤ _ := by
             have := sum_posLog_places_le l
-            have := mul_le_mul_of_nonneg_left (sum_posLog_inv_places_le hYNonneg) hi
+            have := mul_le_mul_of_nonneg_left (sum_posLog_inv_places_le hYNeZero) hi
             linarith
-  obtain ⟨n, hnNonneg, hnS, hOff, hNormV⟩ := hP F S (fun v => c v (primeMultiplicity2 v Δ)) (fun v => primeMultiplicity2 v Δ + 1)
-      (Ideal.span {Δ * Y ^ f.e}) η ν hSpan15 (by
+  obtain ⟨n, hnNeZero, hnS, hnVal, hnLast⟩ := hP F S (fun v => c v (primeMultiplicity2 v Δ)) (fun v => primeMultiplicity2 v Δ + 1)
+      (Ideal.span {Δ * Y ^ f.e}) η ν hSpanNeBot (by
         have h1 : ∑ v ∈ S, ((primeMultiplicity2 v Δ + 1 : ℕ) : ℝ) * mass2 v ≤ 2 * ∑ v ∈ S, (y v : ℝ) * mass2 v := by
           rw [Finset.mul_sum]
           refine Finset.sum_le_sum fun v hWitness => ?_
           have h1 : (1 : ℝ) ≤ y v := by exact_mod_cast (hS v hWitness).1
           have h2 : (primeMultiplicity2 v Δ : ℝ) ≤ y v := by exact_mod_cast (hS v hWitness).2.1
           push_cast
-          nlinarith [hMass v]
+          nlinarith [hLogNonneg v]
         have h2 := log_abs_norm_span_le_finrank_mul_log_house hDeltaYPowNe
         have h3 : logHouse (Δ * Y ^ f.e) ≤ logHouse Δ + f.e * logHouse Y := by
           have := (ArithmeticCore.NumberFields.CoordDual.log_house_product_and_norm_bounds F Δ (Y ^ f.e)).1
           have := log_house_pow_le2 Y f.e
           linarith
         have h4 := mul_le_mul_of_nonneg_left h3 hd.le
-        have h5 := mul_le_mul_of_nonneg_left hThetaBound15 hd.le
+        have h5 := mul_le_mul_of_nonneg_left hLogLeTheta hd.le
         rw [hν]
         nlinarith)
   have hValOnS : ∀ v ∈ S, primeMultiplicity2 v n = primeMultiplicity2 v Δ := fun v hWitness =>
-    valuation_eq_of_congruent_mod_succ v hnNonneg (hc v (primeMultiplicity2 v Δ)).1 (hc v (primeMultiplicity2 v Δ)).2 (hnS v hWitness)
+    valuation_eq_of_congruent_mod_succ v hnNeZero (hc v (primeMultiplicity2 v Δ)).1 (hc v (primeMultiplicity2 v Δ)).2 (hnS v hWitness)
   have hValOffS : ∀ v ∉ S, primeMultiplicity2 v Δ + f.e * primeMultiplicity2 v Y ≤ primeMultiplicity2 v n := fun v hWitness => by
-    have := (mem_prime_pow_iff_le_valuation v hnNonneg _).1 (hOff v hWitness _ (prime_pow_valuation_dvd_span v hDeltaYPowNe))
-    rwa [prime_multiplicity_mul3 v hDiscNeZero hYPowNe, prime_multiplicity_pow2 v hYNonneg] at this
-  have hDivEq2 : Y ^ f.e ∣ n * l := dvd_of_valuation_le hYPowNe (mul_ne_zero hnNonneg hLowerBound) fun v => by
-    rw [prime_multiplicity_pow2 v hYNonneg, prime_multiplicity_mul3 v hnNonneg hLowerBound]
+    have := (mem_prime_pow_iff_le_valuation v hnNeZero _).1 (hnVal v hWitness _ (prime_pow_valuation_dvd_span v hDeltaYPowNe))
+    rwa [prime_multiplicity_mul3 v hDiscNeZero hYPowNe, prime_multiplicity_pow2 v hYNeZero] at this
+  have hYPowDvd : Y ^ f.e ∣ n * l := dvd_of_valuation_le hYPowNe (mul_ne_zero hnNeZero hlNeZero) fun v => by
+    rw [prime_multiplicity_pow2 v hYNeZero, prime_multiplicity_mul3 v hnNeZero hlNeZero]
     by_cases hWitness : v ∈ S
     · rw [hValEq19 v hWitness]
       have := (hS v hWitness).2.2
@@ -331,16 +331,16 @@ theorem finite_place_triple_reduction : FinitePlaceTripleReduction := by
     · have := hValOffS v hWitness
       generalize f.e * primeMultiplicity2 v Y = P at *
       omega
-  obtain ⟨E, hE⟩ := hDivEq2
-  have hENonneg : E ≠ 0 := by
+  obtain ⟨E, hE⟩ := hYPowDvd
+  have hENe : E ≠ 0 := by
     rintro rfl
     rw [mul_zero] at hE
-    exact mul_ne_zero hnNonneg hLowerBound hE
-  have hValBalance : ∀ v, primeMultiplicity2 v n + primeMultiplicity2 v l = f.e * primeMultiplicity2 v Y + primeMultiplicity2 v E := fun v => by
+    exact mul_ne_zero hnNeZero hlNeZero hE
+  have hValSum : ∀ v, primeMultiplicity2 v n + primeMultiplicity2 v l = f.e * primeMultiplicity2 v Y + primeMultiplicity2 v E := fun v => by
     have := congrArg (primeMultiplicity2 v) hE
-    rwa [prime_multiplicity_mul3 v hnNonneg hLowerBound, prime_multiplicity_mul3 v hYPowNe hENonneg, prime_multiplicity_pow2 v hYNonneg] at this
-  have hDelta20 : Δ ∣ E := dvd_of_valuation_le hDiscNeZero hENonneg fun v => by
-    have h1 := hValBalance v
+    rwa [prime_multiplicity_mul3 v hnNeZero hlNeZero, prime_multiplicity_mul3 v hYPowNe hENe, prime_multiplicity_pow2 v hYNeZero] at this
+  have hDeltaDvdE : Δ ∣ E := dvd_of_valuation_le hDiscNeZero hENe fun v => by
+    have h1 := hValSum v
     by_cases hWitness : v ∈ S
     · rw [hValOnS v hWitness, hValEq19 v hWitness] at h1
       have := (hS v hWitness).2.2
@@ -349,7 +349,7 @@ theorem finite_place_triple_reduction : FinitePlaceTripleReduction := by
     · have := hValOffS v hWitness
       generalize f.e * primeMultiplicity2 v Y = P at *
       omega
-  have hDelta17 : Δ ∣ n := dvd_of_valuation_le hDiscNeZero hnNonneg fun v => by
+  have hDeltaDvdN : Δ ∣ n := dvd_of_valuation_le hDiscNeZero hnNeZero fun v => by
     by_cases hWitness : v ∈ S
     · rw [hValOnS v hWitness]
     · have := hValOffS v hWitness
@@ -361,26 +361,26 @@ theorem finite_place_triple_reduction : FinitePlaceTripleReduction := by
       positivity
     have := Real.one_le_exp this
     nlinarith
-  have hLogB : Real.log (3 * idealApproximationConstant F * Real.exp ν) = L + ν := by
+  have hLogEq : Real.log (3 * idealApproximationConstant F * Real.exp ν) = L + ν := by
     rw [Real.log_mul (by linarith) (Real.exp_pos _).ne', Real.log_exp]
   have hnle : logHouse n ≤ L + ν := by
-    rw [← hLogB]
+    rw [← hLogEq]
     exact log_house_le_log_of_places_le2 hB fun w =>
-      le_trans (le_mul_of_one_le_right (infinite_place_nonneg w _) (le_max_left _ _)) (hNormV w)
+      le_trans (le_mul_of_one_le_right (infinite_place_nonneg w _) (le_max_left _ _)) (hnLast w)
   have hEF : (E : F) = (n : F) * η := by
     have h : ((n * l : 𝓞 F) : F) = ((Y ^ f.e * E : 𝓞 F) : F) := by rw [hE]
     push_cast at h
-    rw [hη, mul_div_assoc', eq_div_iff (pow_ne_zero _ hYCast), h]
+    rw [hη, mul_div_assoc', eq_div_iff (pow_ne_zero _ hYNeZeroF), h]
     ring
-  have hELe : logHouse E ≤ L + ν := by
-    rw [← hLogB]
-    refine log_house_le_log_of_places_le2 hB fun w => le_trans ?_ (hNormV w)
+  have hLogELe : logHouse E ≤ L + ν := by
+    rw [← hLogEq]
+    refine log_house_le_log_of_places_le2 hB fun w => le_trans ?_ (hnLast w)
     rw [hEF, map_mul]
     exact mul_le_mul_of_nonneg_left (le_max_right _ _) (infinite_place_nonneg w _)
-  have hiBound3 : (0 : ℝ) ≤ f.e := Nat.cast_nonneg _
-  have hProdBound : (f.e : ℝ) * logHouse Y ≤ f.e * (L + 2 * θ + logHouse Δ) := mul_le_mul_of_nonneg_left (by linarith) hiBound3
-  have hTwoFactor : (f.e : ℝ) * (L + logHouse Δ) ≤ f.e * (θ / 32) := mul_le_mul_of_nonneg_left (by linarith) hiBound3
-  have hEThetaNonneg : 0 ≤ (f.e : ℝ) * θ := mul_nonneg hiBound3 hTheta
+  have heNonneg : (0 : ℝ) ≤ f.e := Nat.cast_nonneg _
+  have hMulLogY : (f.e : ℝ) * logHouse Y ≤ f.e * (L + 2 * θ + logHouse Δ) := mul_le_mul_of_nonneg_left (by linarith) heNonneg
+  have hMulLogDelta : (f.e : ℝ) * (L + logHouse Δ) ≤ f.e * (θ / 32) := mul_le_mul_of_nonneg_left (by linarith) heNonneg
+  have hEThetaNonneg : 0 ≤ (f.e : ℝ) * θ := mul_nonneg heNonneg hThetaNonneg
   have hν' : L + ν ≤ (8 * f.e + 9) * θ := by rw [hν]; nlinarith
   refine ⟨![Y, E, n], ?_, fun v hWitness => ⟨hValEq19 v hWitness, hValOnS v hWitness⟩⟩
   unfold AdmissibleTriple
@@ -388,15 +388,15 @@ theorem finite_place_triple_reduction : FinitePlaceTripleReduction := by
   · rw [hw]
     fin_cases k
     · show Y ≠ 0 ∧ Δ ∣ Y ∧ logHouse Y ≤ ((4 : ℕ) : ℝ) * θ
-      refine ⟨hYNonneg, hDeltaDvdY, ?_⟩
+      refine ⟨hYNeZero, hDeltaDvdY, ?_⟩
       push_cast
       linarith
     · show E ≠ 0 ∧ Δ ∣ E ∧ logHouse E ≤ ((8 * f.e + 9 : ℕ) : ℝ) * θ
-      refine ⟨hENonneg, hDelta20, ?_⟩
+      refine ⟨hENe, hDeltaDvdE, ?_⟩
       push_cast
       linarith
     · show n ≠ 0 ∧ Δ ∣ n ∧ logHouse n ≤ ((12 * f.e + 8 : ℕ) : ℝ) * θ
-      refine ⟨hnNonneg, hDelta17, ?_⟩
+      refine ⟨hnNeZero, hDeltaDvdN, ?_⟩
       push_cast
       nlinarith
   · show n * joinedRays f.1 a b = Y ^ f.e * E

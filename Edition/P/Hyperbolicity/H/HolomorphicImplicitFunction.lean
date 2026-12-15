@@ -19,23 +19,23 @@ private theorem differentiableAt_of_implicit_lipschitz {F : E × ℂ → ℂ} {t
     (hμ0 : μ ≠ 0) (hZero38 : ∀ᶠ x in 𝓝 x₁, F (x, t x) = 0)
     (hlip : ∀ᶠ x in 𝓝 x₁, ‖t x - t x₁‖ ≤ K * ‖x - x₁‖) : DifferentiableAt ℂ t x₁ := by
   obtain ⟨D, hD⟩ := hF
-  have hMuBound7 : D ((0 : E), (1 : ℂ)) = μ := by
+  have hDerivEq : D ((0 : E), (1 : ℂ)) = μ := by
     have h1 : HasDerivAt (fun s : ℂ => ((x₁, s) : E × ℂ)) ((0 : E), (1 : ℂ)) (t x₁) :=
       (hasDerivAt_const (t x₁) x₁).prodMk (hasDerivAt_id (t x₁))
     exact (hD.comp_hasDerivAt (t x₁) h1).unique hμ
-  have hPowLe : (fun x => t x - t x₁) =O[𝓝 x₁] (fun x => x - x₁) := IsBigO.of_bound K hlip
+  have hTIsBigO : (fun x => t x - t x₁) =O[𝓝 x₁] (fun x => x - x₁) := IsBigO.of_bound K hlip
   have ht : Tendsto t (𝓝 x₁) (𝓝 (t x₁)) := by
     have h0 : Tendsto (fun x => x - x₁) (𝓝 x₁) (𝓝 0) := by
       simpa using (tendsto_id.sub_const x₁ : Tendsto (fun x => x - x₁) (𝓝 x₁) (𝓝 (x₁ - x₁)))
-    have := (hPowLe.trans_tendsto h0).add_const (t x₁)
+    have := (hTIsBigO.trans_tendsto h0).add_const (t x₁)
     simpa using this
   have htend : Tendsto (fun x => ((x, t x) : E × ℂ)) (𝓝 x₁) (𝓝 (x₁, t x₁)) :=
     tendsto_id.prodMk_nhds ht
-  have hNondeg : (fun x => ((x, t x) : E × ℂ) - (x₁, t x₁)) =O[𝓝 x₁] (fun x => x - x₁) := by
+  have hPairIsBigO : (fun x => ((x, t x) : E × ℂ) - (x₁, t x₁)) =O[𝓝 x₁] (fun x => x - x₁) := by
     have : (fun x => ((x - x₁, t x - t x₁) : E × ℂ)) =O[𝓝 x₁] (fun x => x - x₁) :=
-      (isBigO_refl _ _).prod_left hPowLe
+      (isBigO_refl _ _).prod_left hTIsBigO
     simpa [Prod.mk_sub_mk] using this
-  have hlo := ((hasFDerivAt_iff_isLittleO.mp hD).comp_tendsto htend).trans_isBigO hNondeg
+  have hlo := ((hasFDerivAt_iff_isLittleO.mp hD).comp_tendsto htend).trans_isBigO hPairIsBigO
   refine ⟨-(μ⁻¹) • D.comp (ContinuousLinearMap.inl ℂ E ℂ), HasFDerivAt.of_isLittleO ?_⟩
   refine (hlo.const_mul_left (-(μ⁻¹))).congr' ?_ (EventuallyEq.refl _ _)
   have h0 : F (x₁, t x₁) = 0 := hZero38.self_of_nhds
@@ -43,7 +43,7 @@ private theorem differentiableAt_of_implicit_lipschitz {F : E × ℂ → ℂ} {t
   have hsplit : D ((x, t x) - (x₁, t x₁)) = D (x - x₁, 0) + (t x - t x₁) * μ := by
     have : ((x, t x) - (x₁, t x₁) : E × ℂ) = (x - x₁, 0) + (t x - t x₁) • ((0 : E), (1 : ℂ)) := by
       ext <;> simp
-    rw [this, D.map_add, D.map_smul, hMuBound7, smul_eq_mul]
+    rw [this, D.map_add, D.map_smul, hDerivEq, smul_eq_mul]
   simp only [Function.comp_apply, hx, h0, hsplit, FunLike.coe_smul, Pi.smul_apply,
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply, smul_eq_mul]
   field_simp
@@ -58,8 +58,8 @@ theorem exists_implicit_root_quantitative {F F' : E × ℂ → ℂ} (hF : Differ
       ‖F (x, s) - F (y, s)‖ ≤ L * ‖x - y‖) :
     ∃ t : E → ℂ, DifferentiableOn ℂ t (ball x₀ r) ∧ ∀ x ∈ ball x₀ r, F (x, t x) = 0 ∧
       ‖t x - s₀‖ * ‖lam‖ ≤ 2 * ‖F (x, s₀)‖ ∧ ∀ s ∈ closedBall s₀ ρ, F (x, s) = 0 → s = t x := by
-  have hLamEq : 0 < ‖lam‖ := norm_pos_iff.mpr hLamNe2
-  have hNotExists : ∀ x ∈ ball x₀ r, ∀ s ∈ closedBall s₀ ρ, ∀ s' ∈ closedBall s₀ ρ,
+  have hLamNormPos : 0 < ‖lam‖ := norm_pos_iff.mpr hLamNe2
+  have hContract : ∀ x ∈ ball x₀ r, ∀ s ∈ closedBall s₀ ρ, ∀ s' ∈ closedBall s₀ ρ,
       ‖(lam * s - F (x, s)) - (lam * s' - F (x, s'))‖ ≤ ‖lam‖ / 2 * ‖s - s'‖ := by
     intro x hx s hs s' hs'
     refine (convex_closedBall s₀ ρ).norm_image_sub_le_of_norm_hasDerivWithin_le
@@ -75,22 +75,22 @@ theorem exists_implicit_root_quantitative {F F' : E × ℂ → ℂ} (hF : Differ
     have h : ρ < 0 := lt_of_not_ge h
     have := hstart x hx
     nlinarith [norm_nonneg (F (x, s₀))]
-  have hRoot5 : ∀ x ∈ ball x₀ r, ∃ s ∈ closedBall s₀ ρ, F (x, s) = 0 := by
+  have hExistsZero : ∀ x ∈ ball x₀ r, ∃ s ∈ closedBall s₀ ρ, F (x, s) = 0 := by
     intro x hx
     set T : ℂ → ℂ := fun s => s - F (x, s) / lam with hTDef2
     have hT : ∀ s ∈ closedBall s₀ ρ, ∀ s' ∈ closedBall s₀ ρ, ‖T s - T s'‖ ≤ 2⁻¹ * ‖s - s'‖ := by
       intro s hs s' hs'
-      have h := hNotExists x hx s hs s' hs'
+      have h := hContract x hx s hs s' hs'
       have : T s - T s' = ((lam * s - F (x, s)) - (lam * s' - F (x, s'))) / lam := by
         simp only [hTDef2]
         field_simp
-      rw [this, norm_div, div_le_iff₀ hLamEq]
+      rw [this, norm_div, div_le_iff₀ hLamNormPos]
       calc _ ≤ ‖lam‖ / 2 * ‖s - s'‖ := h
         _ = _ := by ring
     have hs₀ := hρ x hx
     have hT₀ : ‖T s₀ - s₀‖ < ρ / 2 := by
       have : T s₀ - s₀ = -(F (x, s₀) / lam) := by simp [hTDef2]
-      rw [this, norm_neg, norm_div, div_lt_iff₀ hLamEq]
+      rw [this, norm_neg, norm_div, div_lt_iff₀ hLamNormPos]
       linarith [hstart x hx]
     have hmaps : MapsTo T (closedBall s₀ ρ) (closedBall s₀ ρ) := by
       intro s hs
@@ -111,17 +111,17 @@ theorem exists_implicit_root_quantitative {F F' : E × ℂ → ℂ} (hF : Differ
     have h1 : T y = y := hfix
     simp only [hTDef2, sub_eq_self, div_eq_zero_iff] at h1
     exact h1.resolve_right hLamNe2
-  choose! t htMem12 htZero6 using hRoot5
+  choose! t htMem12 htZero6 using hExistsZero
   have huniq : ∀ x ∈ ball x₀ r, ∀ s ∈ closedBall s₀ ρ, ∀ s' ∈ closedBall s₀ ρ,
       F (x, s) = 0 → F (x, s') = 0 → s = s' := by
     intro x hx s hs s' hs' h h'
-    have h1 := hNotExists x hx s hs s' hs'
+    have h1 := hContract x hx s hs s' hs'
     rw [h, h', sub_zero, sub_zero, ← mul_sub, norm_mul] at h1
     have h2 : ‖s - s'‖ = 0 := by nlinarith [norm_nonneg (s - s')]
     exact sub_eq_zero.mp (norm_eq_zero.mp h2)
   have hScaledLipschitz : ∀ x ∈ ball x₀ r, ∀ y ∈ ball x₀ r, ‖t x - t y‖ * ‖lam‖ ≤ 2 * L * ‖x - y‖ := by
     intro x hx y hy
-    have h1 := hNotExists x hx (t x) (htMem12 x hx) (t y) (htMem12 y hy)
+    have h1 := hContract x hx (t x) (htMem12 x hx) (t y) (htMem12 y hy)
     have h2 := hlip x hx y hy (t y) (htMem12 y hy)
     rw [htZero6 y hy, sub_zero] at h2
     have h3 : (lam * t x - F (x, t x)) - (lam * t y - F (x, t y)) = lam * (t x - t y) + F (x, t y) := by
@@ -144,9 +144,9 @@ theorem exists_implicit_root_quantitative {F F' : E × ℂ → ℂ} (hF : Differ
     · filter_upwards [hnhds] with x hx
       exact htZero6 x hx
     · filter_upwards [hnhds] with x hx
-      rw [div_mul_eq_mul_div, le_div_iff₀ hLamEq]
+      rw [div_mul_eq_mul_div, le_div_iff₀ hLamNormPos]
       exact hScaledLipschitz x hx x₁ hx₁
-  · have h1 := hNotExists x hx (t x) (htMem12 x hx) s₀ (hρ x hx)
+  · have h1 := hContract x hx (t x) (htMem12 x hx) s₀ (hρ x hx)
     have h3 : (lam * t x - F (x, t x)) - (lam * s₀ - F (x, s₀)) = lam * (t x - s₀) + F (x, s₀) := by
       rw [htZero6 x hx]; ring
     rw [h3] at h1

@@ -61,7 +61,7 @@ theorem log_height_le_of_placewise_bounds {F ι : Type} [Field F] [NumberField F
     exact Or.inr ⟨c, hc, hw⟩
   let B : FinitePlace F → ℝ := fun w ↦
     m * finiteWeights w + (E + m) * ∑ a ∈ S, Real.posLog (w (y a)) + m * ∑ c ∈ T, Real.posLog (w c)
-  have hBSubsetU : B.support ⊆ U := by
+  have hSuppSub : B.support ⊆ U := by
     intro w hw
     by_contra h
     apply hw
@@ -71,9 +71,9 @@ theorem log_height_le_of_placewise_bounds {F ι : Type} [Field F] [NumberField F
     have h3 : ∀ c ∈ T, Real.posLog (w c) = 0 := fun c hc ↦
       Function.notMem_support.mp fun h' ↦ h (hcU c hc h')
     simp [B, h1, Finset.sum_eq_zero h2, Finset.sum_eq_zero h3]
-  have hMainBound := FinitePlaceCertificateBound.log_height_le_of_local_bounds hx'
-    (fun v ↦ L + E * ∑ a ∈ S, Real.posLog (v (y a)) + m * A v) B (U.finite_toSet.subset hBSubsetU) hinf hfin
-  rw [finsum_eq_sum_of_support_subset B hBSubsetU] at hMainBound
+  have hIneq := FinitePlaceCertificateBound.log_height_le_of_local_bounds hx'
+    (fun v ↦ L + E * ∑ a ∈ S, Real.posLog (v (y a)) + m * A v) B (U.finite_toSet.subset hSuppSub) hinf hfin
+  rw [finsum_eq_sum_of_support_subset B hSuppSub] at hIneq
   rw [finsum_eq_sum_of_support_subset finiteWeights hTU]
   have hd : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
@@ -98,13 +98,13 @@ theorem log_height_le_of_placewise_bounds {F ι : Type} [Field F] [NumberField F
   have e2 : ∑ w ∈ U, B w = m * ∑ w ∈ U, finiteWeights w + (E + m) * ∑ a ∈ S, J (y a) + m * ∑ c ∈ T, J c := by
     simp only [B, J, Finset.sum_add_distrib, Finset.mul_sum]
     rw [Finset.sum_comm (s := U) (t := S), Finset.sum_comm (s := U) (t := T)]
-  rw [e1, e2] at hMainBound
+  rw [e1, e2] at hIneq
   have hFinrankNonneg : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   have s1 := Finset.sum_nonneg fun a (_ : a ∈ S) ↦ hI0 (y a)
   have s2 := Finset.sum_nonneg fun a (_ : a ∈ S) ↦ hJNonneg (y a)
-  have hSumEstimate3 := Finset.sum_nonneg fun c (_ : c ∈ T) ↦ hI0 c
-  have hFrame6 := Finset.sum_nonneg fun c (_ : c ∈ T) ↦ hJNonneg c
-  nlinarith [mul_nonneg hL s1, mul_nonneg hL s2, mul_nonneg hL hSumEstimate3, mul_nonneg hL hFrame6, mul_nonneg hE hSumEstimate3,
-    mul_nonneg hE hFrame6, mul_nonneg hm s1, mul_nonneg hm hSumEstimate3, mul_nonneg hE hFinrankNonneg, mul_nonneg hm hFinrankNonneg, mul_nonneg hL hFrame6]
+  have hSumNonneg := Finset.sum_nonneg fun c (_ : c ∈ T) ↦ hI0 c
+  have hSumNonneg2 := Finset.sum_nonneg fun c (_ : c ∈ T) ↦ hJNonneg c
+  nlinarith [mul_nonneg hL s1, mul_nonneg hL s2, mul_nonneg hL hSumNonneg, mul_nonneg hL hSumNonneg2, mul_nonneg hE hSumNonneg,
+    mul_nonneg hE hSumNonneg2, mul_nonneg hm s1, mul_nonneg hm hSumNonneg, mul_nonneg hE hFinrankNonneg, mul_nonneg hm hFinrankNonneg, mul_nonneg hL hSumNonneg2]
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck.JacobianHeightComparison

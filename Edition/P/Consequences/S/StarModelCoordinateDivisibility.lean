@@ -49,7 +49,7 @@ private lemma pow_succ_dvd_linear_term_and_y (hD : PadicProductDivisibility) (hW
     (pow_dvd_mul_of_le_add (by omega) h₄ hx)).add (pow_dvd_of_le_exponent hKLe7 h₆)
 
 private lemma pow_succ_dvd_x_of_star_orders (hD : PadicProductDivisibility) (hW : HasStarOrders2 W n)
-    (h : W.toAffine.Equation x y) (hk : 2 ≤ k) (hkm2 : k + 1 ≤ (n + 3) / 2)
+    (h : W.toAffine.Equation x y) (hk : 2 ≤ k) (hkBound13 : k + 1 ≤ (n + 3) / 2)
     (hx : (p : ℤ_[p]) ^ k ∣ x) : (p : ℤ_[p]) ^ (k + 1) ∣ x := by
   obtain ⟨hc, hy⟩ := pow_succ_dvd_linear_term_and_y hD hW h (by omega) (by omega) (by omega) hx
   obtain ⟨⟨-, ⟨a, ha⟩, -, h₄, h₆⟩, h₂⟩ := hW
@@ -77,7 +77,7 @@ theorem star_coordinate_divisibility_of_split : StarCoordinatesOfDivisibility :=
     pow_succ_dvd_linear_term_and_y hD hW h le_rfl (by omega) (by omega) (k := 1) (by rwa [pow_one])
   refine ⟨hy, ?_⟩
   obtain ⟨⟨-, -, -, h₄, h₆⟩, -⟩ := id hW
-  have hxFour : (p : ℤ_[p]) ^ 4 ∣ x ^ 2 * (x + W.a₂) := by
+  have hDvdX : (p : ℤ_[p]) ^ 4 ∣ x ^ 2 * (x + W.a₂) := by
     have e : x ^ 2 * (x + W.a₂) = y * (y + (W.a₁ * x + W.a₃)) - W.a₄ * x - W.a₆ := by
       rw [affine_equation_factored h]
       ring
@@ -88,7 +88,7 @@ theorem star_coordinate_divisibility_of_split : StarCoordinatesOfDivisibility :=
   obtain ⟨x', rfl⟩ := hx
   rw [show (p : ℤ_[p]) ^ 4 = p ^ 2 * p ^ 2 by ring,
     show (p * x') ^ 2 * (p * x' + W.a₂) = p ^ 2 * (x' ^ 2 * (p * x' + W.a₂)) by ring,
-    mul_dvd_mul_iff_left (pow_ne_zero 2 hp)] at hxFour
+    mul_dvd_mul_iff_left (pow_ne_zero 2 hp)] at hDvdX
   by_cases hx' : (p : ℤ_[p]) ∣ x'
   · right
     have key : ∀ j, 2 + j ≤ (n + 3) / 2 → (p : ℤ_[p]) ^ (2 + j) ∣ p * x' := by
@@ -102,6 +102,6 @@ theorem star_coordinate_divisibility_of_split : StarCoordinatesOfDivisibility :=
     have := key ((n + 3) / 2 - 2) (by omega)
     rwa [show 2 + ((n + 3) / 2 - 2) = (n + 3) / 2 by omega] at this
   · exact .inl (PadicInt.prime_p.pow_dvd_of_dvd_mul_left _
-      (fun h' ↦ hx' (PadicInt.prime_p.dvd_of_dvd_pow h')) hxFour)
+      (fun h' ↦ hx' (PadicInt.prime_p.dvd_of_dvd_pow h')) hDvdX)
 
 end ArithmeticResults

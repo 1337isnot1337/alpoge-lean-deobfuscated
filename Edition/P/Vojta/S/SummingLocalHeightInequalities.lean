@@ -51,9 +51,9 @@ private theorem alg_of_size_one {τ K : Type} [CommRing K] (y : τ → K) {g : �
       _ = 2 := by
           rw [Finset.sum_pair (Finsupp.single_ne_zero.2 one_ne_zero)]
           simp [MvPolynomial.coeff_X, MvPolynomial.coeff_one]
-          have hNonzero : (0 : Option τ →₀ ℕ) ≠ Finsupp.single none 1 :=
+          have hZeroNeSingle : (0 : Option τ →₀ ℕ) ≠ Finsupp.single none 1 :=
             (Finsupp.single_ne_zero.2 one_ne_zero).symm
-          simp [hNonzero]
+          simp [hZeroNeSingle]
       _ ≤ 2 ^ g := Nat.le_self_pow (by omega) 2
 
 private theorem size_mono21 {X : GaussianRayAgreement} {g g' : ℕ} (h : X.Size2 g) (hg : g ≤ g') : X.Size2 g' := by
@@ -113,42 +113,42 @@ private theorem finsum_add_le_of_pointwise {A B c g e p : Option Nat.Primes → 
     (he : (support e).Finite) (hp : (support p).Finite) :
     ∑ᶠ w, A w + ∑ᶠ w, c w ≤
       ∑ᶠ w, B w + ∑ᶠ w, g w + ∑ᶠ w, e w + ∑ᶠ w, p w := by
-  have hCeilBound3 : (support fun w => A w + c w).Finite := (hA.union hc).subset (support_add _ _)
+  have hSuppAddFinite : (support fun w => A w + c w).Finite := (hA.union hc).subset (support_add _ _)
   have hBg : (support fun w => B w + g w).Finite := (hB.union hg).subset (support_add _ _)
-  have hBgeFinite : (support fun w => B w + g w + e w).Finite := (hBg.union he).subset (support_add _ _)
-  have hSupportFinite10 : (support fun w => B w + g w + e w + p w).Finite :=
-    (hBgeFinite.union hp).subset (support_add _ _)
+  have hSuppBgeFinite : (support fun w => B w + g w + e w).Finite := (hBg.union he).subset (support_add _ _)
+  have hSuppBgepFinite : (support fun w => B w + g w + e w + p w).Finite :=
+    (hSuppBgeFinite.union hp).subset (support_add _ _)
   rw [← finsum_add_distrib hA hc, ← finsum_add_distrib hB hg, ← finsum_add_distrib hBg he,
-    ← finsum_add_distrib hBgeFinite hp]
-  exact finsum_le_finsum hCeilBound3 hSupportFinite10 h
+    ← finsum_add_distrib hSuppBgeFinite hp]
+  exact finsum_le_finsum hSuppAddFinite hSuppBgepFinite h
 
 theorem global_height_bound_of_local_estimates : GlobalHeightBoundReduction := by
-  intro specialization_growth_transfer place G G' hL val volume hDualDerivations gate quot X E Φ r g v J hReduction9 hΦ hWitness
-    ⟨b, t, hSumBound, ht, htSpec, hvt⟩
+  intro specialization_growth_transfer place G G' hL val volume hVol gate quot X E Φ r g v J hJ hΦ hv
+    ⟨b, t, hbValid, ht, htSpec, hvt⟩
   have hG := hL.1
   have hIndexJ : ((G^[99] g : ℕ) : ℝ) ≤ J := by
-    obtain ⟨g', hg', hQuadLower, -⟩ := hReduction9.2.2
-    exact le_trans (by exact_mod_cast (hG.iterate_growth_le_tower le_rfl hg').trans (hL.2 g')) hQuadLower.1
+    obtain ⟨g', hg', hgPrimeBound, -⟩ := hJ.2.2
+    exact le_trans (by exact_mod_cast (hG.iterate_growth_le_tower le_rfl hg').trans (hL.2 g')) hgPrimeBound.1
   have hJNonneg : 0 ≤ J := le_trans (Nat.cast_nonneg _) hIndexJ
-  have hMapLe : g ≤ G g := (hG.lowerTail g).le
-  have hStepLe9 : G g ≤ G (G g) := (hG.lowerTail _).le
-  have hAdmissible24 : X.StronglyAdmissible G (G (G g)) J :=
-    specialization_growth_transfer G G' X g (G (G g)) 2 J hG (hMapLe.trans hStepLe9) le_rfl
-      (fun b _ => (hG.iterate_growth_le_tower (by norm_num) le_rfl).trans (hL.2 b)) hReduction9
-  have hRealizableAux := (val X (G (G g)) J).1 hAdmissible24
-  have hLocallyRealizable3 : X.Admissible4 (G g) (G (G g)) J := by
+  have hgLeGg : g ≤ G g := (hG.lowerTail g).le
+  have hGgLeGGg : G g ≤ G (G g) := (hG.lowerTail _).le
+  have hAdmissible : X.StronglyAdmissible G (G (G g)) J :=
+    specialization_growth_transfer G G' X g (G (G g)) 2 J hG (hgLeGg.trans hGgLeGGg) le_rfl
+      (fun b _ => (hG.iterate_growth_le_tower (by norm_num) le_rfl).trans (hL.2 b)) hJ
+  have hRealizableAux := (val X (G (G g)) J).1 hAdmissible
+  have hLocallyRealizable : X.Admissible4 (G g) (G (G g)) J := by
     unfold GaussianRayAgreement.Admissible4 at hRealizableAux ⊢
-    exact ⟨size_mono21 hReduction9.1 hMapLe, coordinate_height_bound_mono hReduction9.2.1 hMapLe hJNonneg, hRealizableAux.2.2.1, hRealizableAux.2.2.2⟩
-  have hGLower6 : 1 ≤ G g := le_trans (by omega) (hG.add_two_le_growth g)
-  obtain ⟨D, hDual3, hDerivations2⟩ := (hDualDerivations X g hReduction9.1).2 b t htSpec ht
-  obtain ⟨Δ, hΔ, hloc⟩ := quot X E Φ b r (G g) t D v J hLocallyRealizable3 (represents_with_opposite_mono2 hΦ hMapLe) hSumBound ht
-    (fun k => alg_of_size_mono2 (htSpec k) hMapLe) hDual3 hDerivations2 (bounded_independent_derivations_mono hWitness hMapLe) hvt
-  choose τ hTauNonneg hτ heSmall using hloc
-  obtain ⟨hFiniteBasic, hFSum⟩ := gate X b (G (G g)) t D J τ hAdmissible24 ht
-    (fun k => alg_of_size_mono2 (htSpec k) (hMapLe.trans hStepLe9)) hDual3 fun w => ⟨hTauNonneg w, hτ w⟩
-  have hPhiMap4 := represents_with_opposite_mono2 hΦ hMapLe
-  have hVolume2 := volume X E Φ (G g) (Fin X.s) X.D J hLocallyRealizable3 hPhiMap4 (bounded_independent_coord_derivations X hGLower6)
-  have hVolume := volume X E Φ (G g) (Fin r) v J hLocallyRealizable3 hPhiMap4 (bounded_independent_derivations_mono hWitness hMapLe)
+    exact ⟨size_mono21 hJ.1 hgLeGg, coordinate_height_bound_mono hJ.2.1 hgLeGg hJNonneg, hRealizableAux.2.2.1, hRealizableAux.2.2.2⟩
+  have hOneLeGg : 1 ≤ G g := le_trans (by omega) (hG.add_two_le_growth g)
+  obtain ⟨D, hDFirst, hDSecond⟩ := (hVol X g hJ.1).2 b t htSpec ht
+  obtain ⟨Δ, hΔ, hloc⟩ := quot X E Φ b r (G g) t D v J hLocallyRealizable (represents_with_opposite_mono2 hΦ hgLeGg) hbValid ht
+    (fun k => alg_of_size_mono2 (htSpec k) hgLeGg) hDFirst hDSecond (bounded_independent_derivations_mono hv hgLeGg) hvt
+  choose τ hTauSize3 hτ heSmall using hloc
+  obtain ⟨hGateFirst, hGateSecond⟩ := gate X b (G (G g)) t D J τ hAdmissible ht
+    (fun k => alg_of_size_mono2 (htSpec k) (hgLeGg.trans hGgLeGGg)) hDFirst fun w => ⟨hTauSize3 w, hτ w⟩
+  have hPhiMap := represents_with_opposite_mono2 hΦ hgLeGg
+  have hVolumeD := volume X E Φ (G g) (Fin X.s) X.D J hLocallyRealizable hPhiMap (bounded_independent_coord_derivations X hOneLeGg)
+  have hVolumeV := volume X E Φ (G g) (Fin r) v J hLocallyRealizable hPhiMap (bounded_independent_derivations_mono hv hgLeGg)
   obtain ⟨hPlaceBound5, hPlaceSpec, -⟩ := place.2.2 Δ hΔ
   obtain ⟨P, hP, hcard⟩ : ∃ P : Finset Nat.Primes,
       (∀ q : Nat.Primes, q ∈ P ↔ (q : ℕ) ≤ G (G g)) ∧ P.card ≤ G (G g) + 1 := by
@@ -159,7 +159,7 @@ theorem global_height_bound_of_local_estimates : GlobalHeightBoundReduction := b
         (Finset.card_range _).le
   obtain ⟨he, hESpec12⟩ := finsum_infinite_and_selected_primes (G (G g) : ℝ) P fun _ => (G (G g) : ℝ)
   obtain ⟨hp, hPSpec16⟩ := finsum_infinite_and_selected_primes 0 E fun q => Real.log (q : ℕ)
-  have hPoint4 : ∀ w, Real.log (X.localVolume E Φ X.D w) + Real.log (placeNorm w Δ) ≤
+  have hLogSumLe : ∀ w, Real.log (X.localVolume E Φ X.D w) + Real.log (placeNorm w Δ) ≤
       Real.log (X.localVolume E Φ v w) + placeJacobianDefect X D (τ w) w +
         (w.elim (G (G g) : ℝ) fun q => if q ∈ P then (G (G g) : ℝ) else 0) +
         (w.elim 0 fun q => if q ∈ E then Real.log (q : ℕ) else 0) := by
@@ -170,7 +170,7 @@ theorem global_height_bound_of_local_estimates : GlobalHeightBoundReduction := b
       linarith
     · simp only [Option.elim, hP] at h ⊢
       linarith
-  have hsum := finsum_add_le_of_pointwise hPoint4 hVolume2.2.1 hVolume.2.1 hPlaceBound5 hFiniteBasic he hp
+  have hsum := finsum_add_le_of_pointwise hLogSumLe hVolumeD.2.1 hVolumeV.2.1 hPlaceBound5 hGateFirst he hp
   rw [hESpec12, hPSpec16, hPlaceSpec, Finset.sum_const, nsmul_eq_mul] at hsum
   have hN2 : 2 * (g + 1) ≤ G g := by
     have := (Nat.pow_le_pow_right (by omega : 0 < g + 2) (by omega : 2 ≤ g + 2)).trans (hG.2 g)
@@ -183,12 +183,12 @@ theorem global_height_bound_of_local_estimates : GlobalHeightBoundReduction := b
     have e : 2 * (g + 1) ≤ G^[4] g := hG.up (i := 1) hN2 (by norm_num)
     exact hG.up (hG.val_prod_le_add d e) (by norm_num)
   have hg1 : (0 : ℝ) < g + 1 := by positivity
-  have hNLeReal : (2 : ℝ) * (g + 1) ≤ G (G g) + 1 := by
+  have hTwoMulLeGG : (2 : ℝ) * (g + 1) ≤ G (G g) + 1 := by
     exact_mod_cast (by omega : 2 * (g + 1) ≤ G (G g) + 1)
   have hMr : ((G (G g) : ℝ) * (G (G g) + 2)) * (2 * (g + 1)) ≤ J :=
     le_trans (by exact_mod_cast hM) hIndexJ
   have h1 : J / (G (G g) + 1) ≤ J / (2 * (g + 1)) :=
-    div_le_div_of_nonneg_left hJNonneg (by positivity) hNLeReal
+    div_le_div_of_nonneg_left hJNonneg (by positivity) hTwoMulLeGG
   have h2 : (G (G g) : ℝ) * G (G g) + 2 * G (G g) ≤ J / (2 * (g + 1)) := by
     rw [le_div_iff₀ (by positivity)]
     nlinarith [hMr]

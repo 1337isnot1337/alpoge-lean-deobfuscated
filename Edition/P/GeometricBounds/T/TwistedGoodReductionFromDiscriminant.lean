@@ -80,12 +80,12 @@ lemma exists_map_eq_prod_of_monic_splits {F K : Type} [Field F] [Field K] [Algeb
     (hs : (f.map (algebraMap F K)).Splits) :
     ∃ α : Fin f.natDegree → K, f.map (algebraMap F K) = ∏ i, (X - C (α i)) := by
   have hinj : Function.Injective (algebraMap F K) := (algebraMap F K).injective
-  have hdeg : (f.map (algebraMap F K)).natDegree = f.natDegree :=
+  have hNatDegMap : (f.map (algebraMap F K)).natDegree = f.natDegree :=
     natDegree_map_eq_of_injective hinj f
   obtain ⟨l, hl⟩ : ∃ l : List K, (l : Multiset K) = (f.map (algebraMap F K)).roots :=
     ⟨_, Multiset.coe_toList _⟩
   have hlen : l.length = f.natDegree := by
-    rw [← hdeg, hs.natDegree_eq_card_roots, ← hl, Multiset.coe_card]
+    rw [← hNatDegMap, hs.natDegree_eq_card_roots, ← hl, Multiset.coe_card]
   refine ⟨fun i => l[(Fin.cast hlen.symm i : Fin l.length)], ?_⟩
   conv_lhs => rw [hs.eq_prod_roots]
   rw [(hm.map _).leadingCoeff, C_1, one_mul]
@@ -147,7 +147,7 @@ lemma fracLinear_discr_prod_eq {K : Type} [Field K] {d : ℕ} (A δ : K) (z α �
   rw [e1, e2, mul_pow, mul_assoc, mul_div_assoc', mul_div_cancel_left₀ _ hP]
 
 lemma exists_integral_triangularizing_matrix {F : Type} [Field F] [NumberField F] (w : FinitePlace F) (a b c e : F)
-    (hDetAux4 : a * e - b * c ≠ 0) :
+    (hDetNe52 : a * e - b * c ≠ 0) :
     ∃ p q r u l : F, w p ≤ 1 ∧ w q ≤ 1 ∧ w r ≤ 1 ∧ w u ≤ 1 ∧ l ≠ 0 ∧
       a * p + b * q = l * (a * e - b * c) ∧ c * p + e * q = 0 ∧ c * r + e * u = l⁻¹ := by
   rcases le_total (w c) (w e) with hce | hce
@@ -158,7 +158,7 @@ lemma exists_integral_triangularizing_matrix {F : Type} [Field F] [NumberField F
         have := (FinitePlace.pos_iff (w := w)).mpr hc
         simp at hce
         linarith
-      apply hDetAux4; simp [hc]
+      apply hDetNe52; simp [hc]
     refine ⟨1, -c / e, 0, 1, e⁻¹, by simp, ?_, by simp, by simp, inv_ne_zero he,
       by field_simp; ring, by field_simp; ring, by simp⟩
     rw [map_div₀, map_neg_eq_map]
@@ -170,7 +170,7 @@ lemma exists_integral_triangularizing_matrix {F : Type} [Field F] [NumberField F
         have := (FinitePlace.pos_iff (w := w)).mpr he
         simp at hce
         linarith
-      apply hDetAux4; simp [he]
+      apply hDetNe52; simp [he]
     refine ⟨-e / c, 1, -1, 0, -c⁻¹, ?_, by simp, by simp, by simp, by simpa using hc,
       by field_simp; ring, by field_simp; ring, by simp⟩
     rw [map_div₀, map_neg_eq_map]
@@ -198,28 +198,28 @@ lemma finite_not_twisted_good_reduction {F : Type} [Field F] [NumberField F] (m 
   · exact (hc.1 i (Finset.mem_coe.mpr (mem_support_iff.mpr hi))).le
 
 lemma exists_integral_affine_model_unit_discr (hD : DiscrRootFormula) {F : Type} [Field F] [NumberField F] (m : ℕ) (f : F[X])
-    (hMon : f.Monic) (hMulLe : m ∣ f.natDegree) (w : FinitePlace F) (a b c e s : F) (g : F[X])
-    (hDetAux4 : a * e - b * c ≠ 0)
+    (hMonic83 : f.Monic) (hDvdDeg : m ∣ f.natDegree) (w : FinitePlace F) (a b c e s : F) (g : F[X])
+    (hDetNe52 : a * e - b * c ≠ 0)
     (hg : g = C (s ^ m) * MvPolynomial.aeval ![C a * X + C b, C c * X + C e]
       (f.homogenize f.natDegree))
-    (hgd : g.natDegree = f.natDegree) (hgi : ∀ i, w (g.coeff i) ≤ 1) (hEq3 : w g.discr = 1)
+    (hgd : g.natDegree = f.natDegree) (hgi : ∀ i, w (g.coeff i) ≤ 1) (hDiscOne : w g.discr = 1)
     (hpos : 0 < f.natDegree) :
     ∃ (a b t : F) (g : F[X]), a ≠ 0 ∧ t ≠ 0 ∧
       g = C (t ^ m / a ^ f.natDegree) * f.comp (C a * X + C b) ∧ (∀ i, w (g.coeff i) ≤ 1) ∧
         w g.discr = 1 := by
-  obtain ⟨p, q, r, u, l, hp, hq, hr, hu, hl, h1, h2, h3⟩ := exists_integral_triangularizing_matrix w a b c e hDetAux4
+  obtain ⟨p, q, r, u, l, hp, hq, hr, hu, hl, h1, h2, h3⟩ := exists_integral_triangularizing_matrix w a b c e hDetNe52
   set d := f.natDegree with hd
   set D := a * e - b * c with hDDef
   set B := a * r + b * u with hBDef
-  have hm0 : m ≠ 0 := by rintro rfl; rw [zero_dvd_iff] at hMulLe; omega
+  have hm0 : m ≠ 0 := by rintro rfl; rw [zero_dvd_iff] at hDvdDeg; omega
   have hg0 : g ≠ 0 := by rintro rfl; rw [natDegree_zero] at hgd; omega
   have hs : s ≠ 0 := by
     rintro rfl; apply hg0; rw [hg, zero_pow hm0, map_zero, zero_mul]
-  have ha' : l ^ 2 * D ≠ 0 := mul_ne_zero (pow_ne_zero _ hl) hDetAux4
+  have ha' : l ^ 2 * D ≠ 0 := mul_ne_zero (pow_ne_zero _ hl) hDetNe52
   have ht : s * (l * D) ^ (d / m) ≠ 0 :=
-    mul_ne_zero hs (pow_ne_zero _ (mul_ne_zero hl hDetAux4))
+    mul_ne_zero hs (pow_ne_zero _ (mul_ne_zero hl hDetNe52))
   have htm : (s * (l * D) ^ (d / m)) ^ m / (l ^ 2 * D) ^ d = s ^ m * l⁻¹ ^ d := by
-    rw [mul_pow, ← pow_mul, Nat.div_mul_cancel hMulLe, div_eq_iff (pow_ne_zero _ ha'), mul_assoc,
+    rw [mul_pow, ← pow_mul, Nat.div_mul_cancel hDvdDeg, div_eq_iff (pow_ne_zero _ ha'), mul_assoc,
       ← mul_pow]
     congr 2
     rw [pow_two, ← mul_assoc, ← mul_assoc, inv_mul_cancel₀ hl, one_mul]
@@ -230,15 +230,15 @@ lemma exists_integral_affine_model_unit_discr (hD : DiscrRootFormula) {F : Type}
     charZero_of_injective_algebraMap (algebraMap F (AlgebraicClosure F)).injective
   have : FaithfulSMul F (AlgebraicClosure F) :=
     (faithfulSMul_iff_algebraMap_injective F _).mpr (algebraMap F (AlgebraicClosure F)).injective
-  obtain ⟨α, hα⟩ := exists_map_eq_prod_of_monic_splits (K := AlgebraicClosure F) f hMon (IsAlgClosed.splits _)
+  obtain ⟨α, hα⟩ := exists_map_eq_prod_of_monic_splits (K := AlgebraicClosure F) f hMonic83 (IsAlgClosed.splits _)
   set ι := algebraMap F (AlgebraicClosure F) with hι
   have hinj : Function.Injective ι := ι.injective
   obtain ⟨x, hxDef⟩ : ∃ x : Fin d → AlgebraicClosure F, ∀ i, x i = ι a - α i * ι c :=
     ⟨_, fun _ => rfl⟩
-  have hLin2 : ∀ (y z : F), (C y * X + C z : F[X]).map ι = C (ι y) * X + C (ι z) := by
+  have hMapLinear : ∀ (y z : F), (C y * X + C z : F[X]).map ι = C (ι y) * X + C (ι z) := by
     intro y z; simp
-  have hKAux6 : g.map ι = C (ι (s ^ m)) * ∏ i, (C (x i) * X + C (ι b - α i * ι e)) := by
-    rw [hg, Polynomial.map_mul, map_C, map_aeval_binary_form, hLin2, hLin2,
+  have hGMap : g.map ι = C (ι (s ^ m)) * ∏ i, (C (x i) * X + C (ι b - α i * ι e)) := by
+    rw [hg, Polynomial.map_mul, map_C, map_aeval_binary_form, hMapLinear, hMapLinear,
       eval_homogenize_eq_prod_linear f d 1 α (by rw [hα, C_1, one_mul])]
     rw [C_1, one_mul]
     congr 1
@@ -247,37 +247,37 @@ lemma exists_integral_affine_model_unit_discr (hD : DiscrRootFormula) {F : Type}
     simp only [map_sub, map_mul]
     ring
   have hx : ∀ i, x i ≠ 0 := by
-    have hCoeffBound := congrArg (fun P => P.coeff d) hKAux6
-    have hProdBound : (∏ i, (C (x i) * X + C (ι b - α i * ι e))).coeff d = ∏ i, x i := by
+    have hCoeffD := congrArg (fun P => P.coeff d) hGMap
+    have hProdCoeff : (∏ i, (C (x i) * X + C (ι b - α i * ι e))).coeff d = ∏ i, x i := by
       have := coeff_prod_of_natDegree_le (s := Finset.univ)
         (fun i => C (x i) * X + C (ι b - α i * ι e)) 1 (fun i _ => natDegree_linear_le)
       simpa using this
-    simp only [coeff_map, coeff_C_mul, hProdBound] at hCoeffBound
+    simp only [coeff_map, coeff_C_mul, hProdCoeff] at hCoeffD
     have hlc : g.coeff d ≠ 0 := by
       rw [← hgd]; exact leadingCoeff_ne_zero.mpr hg0
     have : ι (s ^ m) * (∏ i, x i) ≠ 0 := by
-      rw [← hCoeffBound]; exact (map_ne_zero ι).mpr hlc
+      rw [← hCoeffD]; exact (map_ne_zero ι).mpr hlc
     intro i
     exact Finset.prod_ne_zero_iff.mp (right_ne_zero_of_mul this) i (Finset.mem_univ _)
-  obtain ⟨β, hBetaDef⟩ : ∃ β : Fin d → AlgebraicClosure F,
+  obtain ⟨β, hBetaSpec⟩ : ∃ β : Fin d → AlgebraicClosure F,
       ∀ i, β i = -(ι b - α i * ι e) / x i :=
     ⟨_, fun _ => rfl⟩
   have hMapFactorization2 : g.map ι = C (ι (s ^ m) * ∏ i, x i) * ∏ i, (X - C (β i)) := by
-    rw [hKAux6, C_mul, map_prod, mul_assoc, ← Finset.prod_mul_distrib]
+    rw [hGMap, C_mul, map_prod, mul_assoc, ← Finset.prod_mul_distrib]
     congr 1
     refine Finset.prod_congr rfl fun i _ => ?_
-    rw [hBetaDef, linear_eq_C_mul_X_sub _ _ (hx i)]
+    rw [hBetaSpec, linear_eq_C_mul_X_sub _ _ (hx i)]
   have hmonic : ∀ γ : Fin d → AlgebraicClosure F, (∏ i, (X - C (γ i))).Monic := fun γ =>
     monic_prod_of_monic _ _ fun i _ => monic_X_sub_C _
   have hLeadingCoeff8 : ι g.leadingCoeff = ι (s ^ m) * ∏ i, x i := by
     rw [← leadingCoeff_map_of_injective hinj, hMapFactorization2, leadingCoeff_mul, leadingCoeff_C,
       (hmonic β).leadingCoeff, mul_one]
-  have hgAux : IsRootFactorization g β := by
+  have hGFactor : IsRootFactorization g β := by
     show g.map ι = C (ι g.leadingCoeff) * _
     rw [hLeadingCoeff8]; exact hMapFactorization2
   have hβ : ∀ i j, β i - β j = (α i - α j) * ι D / (x i * x j) := by
     intro i j
-    rw [hBetaDef, hBetaDef, div_sub_div _ _ (hx i) (hx j)]
+    rw [hBetaSpec, hBetaSpec, div_sub_div _ _ (hx i) (hx j)]
     congr 1
     rw [hxDef, hxDef, hDDef]
     simp only [map_sub, map_mul]
@@ -287,42 +287,42 @@ lemma exists_integral_affine_model_unit_discr (hD : DiscrRootFormula) {F : Type}
     simpa only [map_add, map_mul] using congrArg ι h1
   have e2 : ι c * ι p + ι e * ι q = 0 := by
     simpa only [map_add, map_mul, map_zero] using congrArg ι h2
-  have e3 : ι c * ι r + ι e * ι u = ι l⁻¹ := by
+  have hBezout : ι c * ι r + ι e * ι u = ι l⁻¹ := by
     simpa only [map_add, map_mul] using congrArg ι h3
   have eB : ι a * ι r + ι b * ι u = ι B := by
     rw [hBDef]; simp only [map_add, map_mul]
-  have hKEstimate : h.map ι =
+  have hHMap : h.map ι =
       C (ι (s ^ m)) * ∏ i, (C (ι l * ι D) * X + C (ι B - ι l⁻¹ * α i)) := by
-    rw [hh, map_aeval_binary_form, hLin2, hLin2, eval_homogenize_eq_prod_linear g d _ β hMapFactorization2, C_mul, map_prod, mul_assoc,
+    rw [hh, map_aeval_binary_form, hMapLinear, hMapLinear, eval_homogenize_eq_prod_linear g d _ β hMapFactorization2, C_mul, map_prod, mul_assoc,
       ← Finset.prod_mul_distrib]
     congr 1
     refine Finset.prod_congr rfl fun i _ => ?_
-    have hBetaCompare : x i * β i = α i * ι e - ι b := by
-      rw [hBetaDef, mul_div_assoc', mul_div_cancel_left₀ _ (hx i)]; ring
+    have hXBeta : x i * β i = α i * ι e - ι b := by
+      rw [hBetaSpec, mul_div_assoc', mul_div_cancel_left₀ _ (hx i)]; ring
     rw [expand_scaled_linear_difference]
-    have k1_2 : x i * ι p - x i * β i * ι q = ι l * ι D := by
-      rw [hxDef] at hBetaCompare ⊢; linear_combination e1 - α i * e2 - ι q * hBetaCompare
-    have k2 : x i * ι r - x i * β i * ι u = ι B - ι l⁻¹ * α i := by
-      rw [hxDef] at hBetaCompare ⊢; linear_combination eB - α i * e3 - ι u * hBetaCompare
-    rw [k1_2, k2]
+    have hEqLD : x i * ι p - x i * β i * ι q = ι l * ι D := by
+      rw [hxDef] at hXBeta ⊢; linear_combination e1 - α i * e2 - ι q * hXBeta
+    have hEqB3 : x i * ι r - x i * β i * ι u = ι B - ι l⁻¹ * α i := by
+      rw [hxDef] at hXBeta ⊢; linear_combination eB - α i * hBezout - ι u * hXBeta
+    rw [hEqLD, hEqB3]
   have hcst : C (ι ((s * (l * D) ^ (d / m)) ^ m / (l ^ 2 * D) ^ d)) =
       C (ι (s ^ m)) * ∏ _i : Fin d, C (ι l⁻¹) := by
     rw [htm, map_mul, C_mul, Fin.prod_const, ← C_pow, ← map_pow]
-  have hKPrimeBound : g'.map ι =
+  have hGPrimeMap : g'.map ι =
       C (ι (s ^ m)) * ∏ i, (C (ι l * ι D) * X + C (ι B - ι l⁻¹ * α i)) := by
-    rw [hg', Polynomial.map_mul, map_C, Polynomial.map_comp, hLin2, hα, Polynomial.prod_comp,
+    rw [hg', Polynomial.map_mul, map_C, Polynomial.map_comp, hMapLinear, hα, Polynomial.prod_comp,
       hcst, mul_assoc, ← Finset.prod_mul_distrib]
     congr 1
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [sub_comp, X_comp, C_comp, C_mul_linear_sub_C]
-    have k1_2 : ι l⁻¹ * ι (l ^ 2 * D) = ι l * ι D := by
+    have hEqLD : ι l⁻¹ * ι (l ^ 2 * D) = ι l * ι D := by
       simp only [map_mul, map_pow]; linear_combination ι l * ι D * hk
-    have k2 : ι l⁻¹ * ι (l * B) - ι l⁻¹ * α i = ι B - ι l⁻¹ * α i := by
+    have hEqB3 : ι l⁻¹ * ι (l * B) - ι l⁻¹ * α i = ι B - ι l⁻¹ * α i := by
       simp only [map_mul]; linear_combination ι B * hk
-    rw [k1_2, k2]
-  have hIdentity3 : h = g' := map_injective ι hinj (hKEstimate.trans hKPrimeBound.symm)
+    rw [hEqLD, hEqB3]
+  have hHEq : h = g' := map_injective ι hinj (hHMap.trans hGPrimeMap.symm)
   have hint : ∀ i, w (g'.coeff i) ≤ 1 := by
-    rw [← hIdentity3]
+    rw [← hHEq]
     refine (mem_lifts_valuationSubring_iff w h).mp (aeval_mem_lifts_of_coeff_le_one w _ (fun n => ?_) _ (fun i => ?_))
     · rw [Polynomial.coeff_homogenize]
       split_ifs
@@ -333,49 +333,49 @@ lemma exists_integral_affine_model_unit_discr (hD : DiscrRootFormula) {F : Type}
       · simpa using linear_mem_lifts_of_coeff_le_one w q u hq hu
   obtain ⟨γ, hGammaDef2⟩ : ∃ γ : Fin d → AlgebraicClosure F,
       ∀ i, γ i = -(ι B - ι l⁻¹ * α i) / (ι l * ι D) := ⟨_, fun _ => rfl⟩
-  have hLD : ι l * ι D ≠ 0 := mul_ne_zero ((map_ne_zero ι).mpr hl) ((map_ne_zero ι).mpr hDetAux4)
+  have hLeadNeZero : ι l * ι D ≠ 0 := mul_ne_zero ((map_ne_zero ι).mpr hl) ((map_ne_zero ι).mpr hDetNe52)
   have hMapFactorizationPrime : g'.map ι =
       C (ι (s ^ m) * ∏ _i : Fin d, (ι l * ι D)) * ∏ i, (X - C (γ i)) := by
-    rw [hKPrimeBound, C_mul (a := ι (s ^ m)), map_prod, mul_assoc, ← Finset.prod_mul_distrib]
+    rw [hGPrimeMap, C_mul (a := ι (s ^ m)), map_prod, mul_assoc, ← Finset.prod_mul_distrib]
     congr 1
     refine Finset.prod_congr rfl fun i _ => ?_
-    rw [hGammaDef2, linear_eq_C_mul_X_sub _ _ hLD]
+    rw [hGammaDef2, linear_eq_C_mul_X_sub _ _ hLeadNeZero]
   have hLeadingCoeffPrime : ι g'.leadingCoeff = ι (s ^ m) * ∏ _i : Fin d, (ι l * ι D) := by
     rw [← leadingCoeff_map_of_injective hinj, hMapFactorizationPrime, leadingCoeff_mul, leadingCoeff_C,
       (hmonic γ).leadingCoeff, mul_one]
-  have hgZero : g' ≠ 0 := by
+  have hGPrimeNeZero : g' ≠ 0 := by
     intro h0
     rw [h0, leadingCoeff_zero, map_zero] at hLeadingCoeffPrime
     exact (mul_ne_zero ((map_ne_zero ι).mpr (pow_ne_zero _ hs))
-      (Finset.prod_ne_zero_iff.mpr fun i _ => hLD)) hLeadingCoeffPrime.symm
-  have hGPrime5 : IsRootFactorization g' γ := by
+      (Finset.prod_ne_zero_iff.mpr fun i _ => hLeadNeZero)) hLeadingCoeffPrime.symm
+  have hGPrimeFactor : IsRootFactorization g' γ := by
     show g'.map ι = C (ι g'.leadingCoeff) * _
     rw [hLeadingCoeffPrime]; exact hMapFactorizationPrime
   have hγ : ∀ i j, γ i - γ j = (α i - α j) * ι D / ((ι l * ι D) * (ι l * ι D)) := by
     intro i j
-    rw [hGammaDef2, hGammaDef2, div_sub_div _ _ hLD hLD]
+    rw [hGammaDef2, hGammaDef2, div_sub_div _ _ hLeadNeZero hLeadNeZero]
     congr 1
     linear_combination (α i - α j) * ι D * hk
-  have third_joint_of_generation_and_bounds := (hD F (AlgebraicClosure F) g d β hg0 hgAux).2
-  have hLeBound := (hD F (AlgebraicClosure F) g' d γ hgZero hGPrime5).2
-  rw [← hι] at third_joint_of_generation_and_bounds hLeBound
+  have hDBeta := (hD F (AlgebraicClosure F) g d β hg0 hGFactor).2
+  have hDGamma := (hD F (AlgebraicClosure F) g' d γ hGPrimeNeZero hGPrimeFactor).2
+  rw [← hι] at hDBeta hDGamma
   have heq : ι g'.discr = ι g.discr := by
-    rw [third_joint_of_generation_and_bounds, hLeBound, hLeadingCoeff8, hLeadingCoeffPrime, fracLinear_discr_prod_eq _ _ _ α β hx hβ,
-      fracLinear_discr_prod_eq _ _ (fun _ => ι l * ι D) α γ (fun _ => hLD) hγ]
+    rw [hDBeta, hDGamma, hLeadingCoeff8, hLeadingCoeffPrime, fracLinear_discr_prod_eq _ _ _ α β hx hβ,
+      fracLinear_discr_prod_eq _ _ (fun _ => ι l * ι D) α γ (fun _ => hLeadNeZero) hγ]
   refine ⟨l ^ 2 * D, l * B, s * (l * D) ^ (d / m), g', ha', ht, hg', hint, ?_⟩
-  rw [hinj heq]; exact hEq3
+  rw [hinj heq]; exact hDiscOne
 
 end discr_implies_twisted_reduction
 
 theorem discr_implies_twisted_reduction : discrImpliesTwistedReduction := by
-  intro hD F _ _ m f hMon hMulLe hdisc
+  intro hD F _ _ m f hMonic83 hDvdDeg hdisc
   refine ⟨discr_implies_twisted_reduction.finite_not_twisted_good_reduction m f hdisc, fun w hw => ?_⟩
-  obtain ⟨a, b, c, e, s, g, hDetAux4, hg, hgd, hgi, hEq3⟩ := hw
+  obtain ⟨a, b, c, e, s, g, hDetNe52, hg, hgd, hgi, hDiscOne⟩ := hw
   rcases Nat.eq_zero_or_pos f.natDegree with h0 | hpos
   · have hf1 : f = 1 := by
       rw [Polynomial.eq_C_of_natDegree_eq_zero h0]
       have : f.coeff 0 = 1 := by
-        have := hMon.leadingCoeff; rwa [leadingCoeff, h0] at this
+        have := hMonic83.leadingCoeff; rwa [leadingCoeff, h0] at this
       rw [this, C_1]
     refine ⟨1, 0, 1, C ((1 : F) ^ m / 1 ^ f.natDegree) * f.comp (C 1 * X + C 0), one_ne_zero,
       one_ne_zero, rfl, fun i => ?_, ?_⟩
@@ -383,7 +383,6 @@ theorem discr_implies_twisted_reduction : discrImpliesTwistedReduction := by
       split_ifs <;> simp
     · simp only [hf1, one_comp, one_pow, div_one, map_one, one_mul]
       rw [← C_1, discr_C, map_one]
-  · exact discr_implies_twisted_reduction.exists_integral_affine_model_unit_discr hD m f hMon hMulLe w a b c
-      e s g hDetAux4 hg hgd hgi hEq3 hpos
+  · exact discr_implies_twisted_reduction.exists_integral_affine_model_unit_discr hD m f hMonic83 hDvdDeg w a b c e s g hDetNe52 hg hgd hgi hDiscOne hpos
 
 end ArithmeticCore.MilnorWood2.Curves2

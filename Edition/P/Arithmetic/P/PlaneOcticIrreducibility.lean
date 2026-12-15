@@ -11,8 +11,7 @@ noncomputable section
 
 namespace ArithmeticCore.PlaneOctic2
 
-open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples
-    ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
 
 namespace plane_octic_irreducible
 
@@ -132,7 +131,7 @@ lemma ev_eq_linear_remainder_of_curve_equation (F : K[X][X]) {R : Type} [CommRin
     ev x y F = ((F %ₘ curveEquationPoly K).coeff 1).eval₂ (algebraMap K R) x * y +
       ((F %ₘ curveEquationPoly K).coeff 0).eval₂ (algebraMap K R) x := by
   have hD : (curveEquationPoly K).Monic := monic_X_pow_sub_C _ two_ne_zero
-  have hdeg : (F %ₘ curveEquationPoly K).natDegree ≤ 1 := by
+  have hDegreeBound34 : (F %ₘ curveEquationPoly K).natDegree ≤ 1 := by
     have h1 : curveEquationPoly K ≠ 1 := by
       intro h
       have := congrArg natDegree h
@@ -149,7 +148,7 @@ lemma ev_eq_linear_remainder_of_curve_equation (F : K[X][X]) {R : Type} [CommRin
     rw [curveEquationPoly, map_sub, map_pow, h1, h2, hxy, sub_self]
   conv_lhs => rw [← modByMonic_add_div F (curveEquationPoly K)]
   rw [map_add, map_mul, hz, zero_mul, add_zero]
-  conv_lhs => rw [eq_X_add_C_of_natDegree_le_one hdeg]
+  conv_lhs => rw [eq_X_add_C_of_natDegree_le_one hDegreeBound34]
   simp [ev]
 
 lemma coeffs_zero_of_quadratic_relation {L : Type} [Field L] [Algebra K L] {t y : L} (ht : Transcendental K t)
@@ -173,7 +172,7 @@ lemma coeffs_zero_of_quadratic_relation {L : Type} [Field L] [Algebra K L] {t y 
     have hy : y = -(a.eval₂ (algebraMap K L) t) / b.eval₂ (algebraMap K L) t := by
       field_simp
       linear_combination h
-    have hyAux17 : y ∈ IntermediateField.adjoin K {t} := by
+    have hyAdj : y ∈ IntermediateField.adjoin K {t} := by
       rw [hy]
       exact div_mem (neg_mem (hmem a)) (hmem b)
     have htop : IntermediateField.adjoin K {t} = ⊤ := by
@@ -181,7 +180,7 @@ lemma coeffs_zero_of_quadratic_relation {L : Type} [Field L] [Algebra K L] {t y 
       intro z hz
       rcases hz with rfl | rfl
       · exact IntermediateField.mem_adjoin_simple_self K z
-      · exact hyAux17
+      · exact hyAdj
     rw [IntermediateField.finrank_eq_one_iff_eq_top.2 htop] at hfin
     norm_num at hfin
 
@@ -202,20 +201,19 @@ lemma octic_vanishes_on_curve_image (hRightInvertible : IsRightInvertible) {L : 
   rw [e, ← map_plane_octic_form3] at h
   exact (map_eq_zero_iff φ φ.injective).1 h
 
-lemma factor_vanishes_on_curve_image (hRightInvertible : IsRightInvertible) (hPeriod4 : CurveFunctionFieldLift)
-    [CharZero K] [IsAlgClosed K]
+lemma factor_vanishes_on_curve_image (hRightInvertible : IsRightInvertible) (hPeriodRepresentation : CurveFunctionFieldLift) [CharZero K] [IsAlgClosed K]
     {f g : MvPolynomial (Fin 3) K} (hfg : planeOcticPoly K = f * g) :
     (∀ P ∈ hScale11 K, MvPolynomial.eval (curveParamPoint P.1 P.2) f = 0) ∨
       (∀ P ∈ hScale11 K, MvPolynomial.eval (curveParamPoint P.1 P.2) g = 0) := by
-  have hdeg : 0 < (X ^ 3 + X + 2 : K[X]).natDegree := by
+  have hDegreeBound34 : 0 < (X ^ 3 + X + 2 : K[X]).natDegree := by
     have : (X ^ 3 + X + 2 : K[X]).natDegree = 3 := by compute_degree!
     omega
-  obtain ⟨L, _, _, t, y, -, hd⟩ := hPeriod4 K (X ^ 3 + X + 2) squarefree_cubic_curve_rhs hdeg
+  obtain ⟨L, _, _, t, y, -, hd⟩ := hPeriodRepresentation K (X ^ 3 + X + 2) squarefree_cubic_curve_rhs hDegreeBound34
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap K L).injective
   have hy : y ^ 2 = t ^ 3 + t + 2 := by
     rw [hd.2.2.1]
     simp
-  have hSpecialization9 : MvPolynomial.aeval (curveParamPoint t y) (planeOcticPoly K) = 0 := by
+  have hCurveVanish : MvPolynomial.aeval (curveParamPoint t y) (planeOcticPoly K) = 0 := by
     rw [aeval_planeOcticPoly]
     have h := octic_vanishes_on_curve_image hRightInvertible (t, y) hy
     convert h using 2
@@ -227,7 +225,7 @@ lemma factor_vanishes_on_curve_image (hRightInvertible : IsRightInvertible) (hPe
     · simp only [curveParamPoint, ellipticToOctic]
       simp
       linear_combination (-8) * hy
-  rw [hfg, map_mul, mul_eq_zero] at hSpecialization9
+  rw [hfg, map_mul, mul_eq_zero] at hCurveVanish
   have key : ∀ h : MvPolynomial (Fin 3) K, MvPolynomial.aeval (curveParamPoint t y) h = 0 →
       ∀ P ∈ hScale11 K, MvPolynomial.eval (curveParamPoint P.1 P.2) h = 0 := by
     intro h hh P hP
@@ -247,7 +245,7 @@ lemma factor_vanishes_on_curve_image (hRightInvertible : IsRightInvertible) (hPe
     have := ev_eq_linear_remainder_of_curve_equation (MvPolynomial.aeval (curveParamPoint (C X : K[X][X]) X) h) P.1 P.2 hP'
     rw [e1, ha, hb] at this
     simpa [MvPolynomial.coe_aeval_eq_eval] using this
-  rcases hSpecialization9 with h | h
+  rcases hCurveVanish with h | h
   exacts [Or.inl (key f h), Or.inr (key g h)]
 
 variable (K) in
@@ -289,7 +287,7 @@ lemma eight_le_totalDegree_of_vanishing (hRightInvertible : IsRightInvertible) [
     · show (40 - X : K[X]).natDegree ≤ 1
       compute_degree!
     · simp [w]
-  have hRealization : ∀ (s : K) (p : MvPolynomial (Fin 3) K),
+  have hEvalSub : ∀ (s : K) (p : MvPolynomial (Fin 3) K),
       (MvPolynomial.aeval w p).eval s = MvPolynomial.eval ![s, 40 - s, -8] p := by
     intro s p
     have := ringHom_aeval_comm (Polynomial.evalRingHom s) (by simp) w p
@@ -316,17 +314,17 @@ lemma eight_le_totalDegree_of_vanishing (hRightInvertible : IsRightInvertible) [
     rw [IsAlgClosed.card_roots_eq_natDegree, octicSlicePoly_natDegree]
   by_contra hlt
   push Not at hlt
-  have height_condition_of_normalization : (MvPolynomial.aeval w f).natDegree ≤ 7 :=
+  have hDegLe : (MvPolynomial.aeval w f).natDegree ≤ 7 :=
     (natDegree_aeval_linear_le_totalDegree f w hw).trans (by omega)
   by_cases h0 : MvPolynomial.aeval w f = 0
   · have := hO 0
-    rw [← hRealization, hfg, map_mul, h0, zero_mul, eval_zero] at this
+    rw [← hEvalSub, hfg, map_mul, h0, zero_mul, eval_zero] at this
     norm_num [octicSlicePoly] at this
   · have hsub : (octicSlicePoly K).roots ≤ (MvPolynomial.aeval w f).roots := by
       rw [Multiset.le_iff_subset (nodup_roots octicSlicePoly_separable)]
       intro s hs
       rw [mem_roots hNonzero, IsRoot.def] at hs
-      rw [mem_roots h0, IsRoot.def, hRealization]
+      rw [mem_roots h0, IsRoot.def, hEvalSub]
       have hu : ∑ i, (![s, 40 - s, -8, -32] : Fin 4 → K) i = 0 ∧
           planeOcticForm (![s, 40 - s, -8, -32] : Fin 4 → K) = 0 := by
         refine ⟨?_, ?_⟩
@@ -340,18 +338,18 @@ lemma eight_le_totalDegree_of_vanishing (hRightInvertible : IsRightInvertible) [
         simp [ellipticToOctic] at h3
         have hc1 : c = 1 := h3
         subst hc1
-        have hWitness : (![s, 40 - s, -8] : Fin 3 → K) = curveParamPoint P.1 P.2 := by
+        have hParamEq : (![s, 40 - s, -8] : Fin 3 → K) = curveParamPoint P.1 P.2 := by
           funext i
           fin_cases i
           · simpa [curveParamPoint, ellipticToOctic] using congrFun hc 0
           · simpa [curveParamPoint, ellipticToOctic] using congrFun hc 1
           · simpa [curveParamPoint, ellipticToOctic] using congrFun hc 2
-        rw [hWitness]
+        rw [hParamEq]
         exact hf P hP
     have := (Multiset.card_le_card hsub).trans (card_roots' _)
     omega
 
-lemma planeOcticPoly_irreducible (hRightInvertible : IsRightInvertible) (hPeriod4 : CurveFunctionFieldLift) [CharZero K] [IsAlgClosed K] :
+lemma planeOcticPoly_irreducible (hRightInvertible : IsRightInvertible) (hPeriodRepresentation : CurveFunctionFieldLift) [CharZero K] [IsAlgClosed K] :
     Irreducible (planeOcticPoly K) := by
   have hNonzero : planeOcticPoly K ≠ 0 := by
     intro h
@@ -370,20 +368,20 @@ lemma planeOcticPoly_irreducible (hRightInvertible : IsRightInvertible) (hPeriod
       rintro rfl
       rw [mul_zero] at hfg
       exact hNonzero hfg
-    have hDegree : f.totalDegree + g.totalDegree ≤ 8 := by
+    have hDegSum : f.totalDegree + g.totalDegree ≤ 8 := by
       rw [← MvPolynomial.totalDegree_mul_of_isDomain hfNeZero2 hg0, ← hfg]
       exact planeOcticPoly_isHomogeneous.totalDegree_le
-    have det_unit_and_eq_inv_mul_vec : ∀ h : MvPolynomial (Fin 3) K, h ≠ 0 → h.totalDegree = 0 → IsUnit h := by
+    have hUnitDeg0 : ∀ h : MvPolynomial (Fin 3) K, h ≠ 0 → h.totalDegree = 0 → IsUnit h := by
       intro h h0 hd
       rw [MvPolynomial.totalDegree_eq_zero_iff_eq_C] at hd
       rw [hd] at h0 ⊢
       refine (isUnit_iff_ne_zero.2 fun hc => h0 ?_).map MvPolynomial.C
       rw [hc, map_zero]
-    rcases factor_vanishes_on_curve_image hRightInvertible hPeriod4 hfg with h | h
+    rcases factor_vanishes_on_curve_image hRightInvertible hPeriodRepresentation hfg with h | h
     · have := eight_le_totalDegree_of_vanishing hRightInvertible hfg h
-      exact Or.inr (det_unit_and_eq_inv_mul_vec g hg0 (by omega))
+      exact Or.inr (hUnitDeg0 g hg0 (by omega))
     · have := eight_le_totalDegree_of_vanishing hRightInvertible (hfg.trans (mul_comm f g)) h
-      exact Or.inl (det_unit_and_eq_inv_mul_vec f hfNeZero2 (by omega))
+      exact Or.inl (hUnitDeg0 f hfNeZero2 (by omega))
 
 lemma coordinate_slices_injective [CharZero K] : Function.Injective fun j : Fin 3 =>
     {u : Fin 4 → K | ∑ i, u i = 0 ∧ planeOcticForm (u ∘ swapOneSucc j) = 0} := by
@@ -403,8 +401,7 @@ lemma coordinate_slices_injective [CharZero K] : Function.Injective fun j : Fin 
 end plane_octic_irreducible
 
 theorem plane_octic_irreducible : OcticGeometryFromParametrization := by
-  intro hRightInvertible hPeriod4 K _ _ _
-  exact ⟨plane_octic_irreducible.planeOcticPoly_irreducible hRightInvertible hPeriod4,
-      plane_octic_irreducible.coordinate_slices_injective⟩
+  intro hRightInvertible hPeriodRepresentation K _ _ _
+  exact ⟨plane_octic_irreducible.planeOcticPoly_irreducible hRightInvertible hPeriodRepresentation, plane_octic_irreducible.coordinate_slices_injective⟩
 
 end ArithmeticCore.PlaneOctic2

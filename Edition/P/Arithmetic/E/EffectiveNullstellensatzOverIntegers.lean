@@ -35,13 +35,13 @@ theorem effective_nullstellensatz_of_lift : NullstellensatzFromSolution := by
   obtain ⟨c, hc⟩ := (Ideal.mem_span_range_iff_exists_fun).mp (one_mem_span_rat_of_no_common_zero f hf)
   let A : Matrix (Fin 1) κ (MvPolynomial σ ℤ) := Matrix.of fun _ j => f j
   let b : Fin 1 → MvPolynomial σ ℤ := fun _ => 1
-  have hUpper : Small2 (g + 1) A := ⟨by simp; omega, fun _ j => (polynomial_bound_properties2 σ σ g (g + 1) (f j) 0).1 (Nat.le_succ g) (hb j)⟩
-  have hSolution : ∃ x, A.map (castPoly2 ℚ) *ᵥ x = castPoly2 ℚ ∘ b := by
+  have hAValid : Small2 (g + 1) A := ⟨by simp; omega, fun _ j => (polynomial_bound_properties2 σ σ g (g + 1) (f j) 0).1 (Nat.le_succ g) (hb j)⟩
+  have hRatSolution : ∃ x, A.map (castPoly2 ℚ) *ᵥ x = castPoly2 ℚ ∘ b := by
     refine ⟨c, funext fun _ => ?_⟩
     simp only [mulVec, dotProduct, Matrix.map_apply, Matrix.of_apply, A, b, Function.comp_apply, map_one]
     rw [← hc]
     exact Finset.sum_congr rfl fun j _ => mul_comm _ _
-  obtain ⟨N, x, hN, hNG, -, hx⟩ := hS (g + 1) σ (Fin 1) κ A b hUpper (fun _ => by simpa using (polynomial_bound_properties2 σ σ (g + 1) (g + 1) 0 0).2.2.2.1 1 Nat.one_le_two_pow) hSolution
+  obtain ⟨N, x, hN, hxBound, -, hx⟩ := hS (g + 1) σ (Fin 1) κ A b hAValid (fun _ => by simpa using (polynomial_bound_properties2 σ σ (g + 1) (g + 1) 0 0).2.2.2.1 1 Nat.one_le_two_pow) hRatSolution
   have hmem : ((N : ℕ) : MvPolynomial σ ℤ) ∈ Ideal.span (Set.range f) := by
     have h0 := congrFun hx 0
     simp only [mulVec, dotProduct, Matrix.of_apply, A, b, Pi.smul_apply, nsmul_eq_mul, mul_one] at h0
@@ -49,7 +49,7 @@ theorem effective_nullstellensatz_of_lift : NullstellensatzFromSolution := by
     exact Ideal.sum_mem _ fun j _ => Ideal.mul_mem_right _ _ (Ideal.subset_span ⟨j, rfl⟩)
   have hle : N ≤ G' g := by
     refine hL.le (i := 2) ?_ (by norm_num)
-    exact hNG.trans (hL.1.growth_le_step (i := 1) (hL.1.add_le_iterate 1 g))
+    exact hxBound.trans (hL.1.growth_le_step (i := 1) (hL.1.add_le_iterate 1 g))
   obtain ⟨k, hk⟩ := Nat.dvd_factorial hN hle
   rw [hk, Nat.cast_mul]
   exact Ideal.mul_mem_right _ _ hmem

@@ -87,23 +87,23 @@ private theorem appLE_map_iteratedLogDerivIdeal (K : Type u) [CommRing K] [IsNoe
     (hbij : Function.Bijective (f.appLE (U : Z.Opens) (V : W.Opens) e).hom)
     (P A : Ideal Γ(Z, (U : Z.Opens))) (r : ℕ) :
     Ideal.map (f.appLE (U : Z.Opens) (V : W.Opens) e).hom
-        (@iteratedLogDerivIdeal K _ _ _ (sectionAlgebra K q (U : Z.Opens)) P r A) =
-      @iteratedLogDerivIdeal K _ _ _ (sectionAlgebra K (f ≫ q) (V : W.Opens))
+        (@iteratedLogDerivIdeal K _ _ _ (sectionsAlgebra4 K q (U : Z.Opens)) P r A) =
+      @iteratedLogDerivIdeal K _ _ _ (sectionsAlgebra4 K (f ≫ q) (V : W.Opens))
         (Ideal.map (f.appLE (U : Z.Opens) (V : W.Opens) e).hom P) r
         (Ideal.map (f.appLE (U : Z.Opens) (V : W.Opens) e).hom A) := by
   have hfp := @kaehler_finitePresentation_sections K _ _ Z q _ U
-    (sectionAlgebra K q (U : Z.Opens)) (algebraMap_sectionAlgebra K q (U : Z.Opens))
-  have hno := @isNoetherianRing_sections_of_affine K _ _ Z q _ U
-    (sectionAlgebra K q (U : Z.Opens)) (algebraMap_sectionAlgebra K q (U : Z.Opens))
+    (sectionsAlgebra4 K q (U : Z.Opens)) (algebraMap_sectionAlgebra K q (U : Z.Opens))
+  have hno := @is_noetherian_ring_affine_sections K _ _ Z q _ U
+    (sectionsAlgebra4 K q (U : Z.Opens)) (algebraMap_sectionAlgebra K q (U : Z.Opens))
   have hP : P.FG := IsNoetherian.noetherian P
   have hcomp : ∀ a : K, (f.appLE (U : Z.Opens) (V : W.Opens) e).hom
-      (@algebraMap K Γ(Z, (U : Z.Opens)) _ _ (sectionAlgebra K q (U : Z.Opens)) a) =
-      @algebraMap K Γ(W, (V : W.Opens)) _ _ (sectionAlgebra K (f ≫ q) (V : W.Opens)) a := by
+      (@algebraMap K Γ(Z, (U : Z.Opens)) _ _ (sectionsAlgebra4 K q (U : Z.Opens)) a) =
+      @algebraMap K Γ(W, (V : W.Opens)) _ _ (sectionsAlgebra4 K (f ≫ q) (V : W.Opens)) a := by
     intro a
     rw [algebraMap_sectionAlgebra, algebraMap_sectionAlgebra]
     exact appLE_baseRingHom K q f (U : Z.Opens) (V : W.Opens) e a
   exact @map_iteratedLogDerivIdeal_of_bijective K _ Γ(Z, (U : Z.Opens)) Γ(W, (V : W.Opens)) _ _
-    (sectionAlgebra K q (U : Z.Opens)) (sectionAlgebra K (f ≫ q) (V : W.Opens))
+    (sectionsAlgebra4 K q (U : Z.Opens)) (sectionsAlgebra4 K (f ≫ q) (V : W.Opens))
     (f.appLE (U : Z.Opens) (V : W.Opens) e).hom hbij hcomp hfp P hP r A
 
 variable (k : Type u) [CommRing k] [IsNoetherianRing k] {X Y : Scheme.{u}}

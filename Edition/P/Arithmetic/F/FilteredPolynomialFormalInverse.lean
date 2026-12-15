@@ -203,10 +203,10 @@ private theorem weight_sub_add_split {c k l d e : ℕ} (hk : k ≤ d) (hl : l �
   have e1 : 3 * c * (d + e) = 3 * (c * d) + 3 * (c * e) := by ring
   have e2 : 2 * c * (k + l) = 2 * (c * k) + 2 * (c * l) := by ring
   have hExpEqPow2 : 3 * c * d = 3 * (c * d) := by ring
-  have hEstimate12 : 2 * c * k = 2 * (c * k) := by ring
-  have hRelBound : 3 * c * e = 3 * (c * e) := by ring
-  have hSix2 : 2 * c * l = 2 * (c * l) := by ring
-  rw [e1, e2, hExpEqPow2, hEstimate12, hRelBound, hSix2]
+  have hAssocK : 2 * c * k = 2 * (c * k) := by ring
+  have hAssocE : 3 * c * e = 3 * (c * e) := by ring
+  have hAssocL : 2 * c * l = 2 * (c * l) := by ring
+  rw [e1, e2, hExpEqPow2, hAssocK, hAssocE, hAssocL]
   omega
 
 private theorem weight_shift_le_of_two_le {c d e : ℕ} (he : 2 ≤ e) (hed : e ≤ d) :
@@ -253,22 +253,22 @@ private theorem isControlled.prod_pow2 {u : ι → MvPolynomial ι A}
     (hu : ∀ i, isControlled Φ c 1 (u i)) (e : ι → ℕ) (s : Finset ι) :
     isControlled Φ c (∑ i ∈ s, e i) (∏ i ∈ s, u i ^ e i) := by
   classical
-  have hBase4 : isControlled Φ c 0 (1 : MvPolynomial ι A) := by
+  have hOne : isControlled Φ c 0 (1 : MvPolynomial ι A) := by
     refine ⟨mem_degreeIdeal_zero 1, fun a => ?_⟩
     rw [coeff_one]
     split_ifs with ha
     · subst ha; simpa using h1
     · exact zero_mem _
-  have hPowBound8 : ∀ i n, isControlled Φ c n (u i ^ n) := by
+  have hPow : ∀ i n, isControlled Φ c n (u i ^ n) := by
     intro i n
     induction n with
-    | zero => simpa using hBase4
+    | zero => simpa using hOne
     | succ n ih => rw [pow_succ]; exact isControlled.mul hmul ih (hu i)
   induction s using Finset.induction_on with
-  | empty => simpa using hBase4
+  | empty => simpa using hOne
   | insert i s hi ih =>
     rw [Finset.prod_insert hi, Finset.sum_insert hi]
-    exact isControlled.mul hmul (hPowBound8 i _) ih
+    exact isControlled.mul hmul (hPow i _) ih
 
 variable [Fintype ι] {h : ι → MvPolynomial ι A} (h0 : ∀ i, (h i).coeff 0 = 0)
   (hc : ∀ i a, (h i).coeff a ∈ Φ c)
@@ -312,12 +312,12 @@ include hmono h1 h0 hc in
 private theorem inverseStep_controlled {B : Matrix ι ι A} (hB : ∀ i j, B i j ∈ Φ c)
     {g : ι → MvPolynomial ι A} (hg : ∀ i, isControlled Φ c 1 (g i)) (i : ι) :
     isControlled Φ c 1 (inverseStep h B g i) := by
-  have hValEq : inverseStep h B g i ∈ degreeIdeal 1 :=
+  have hDegMem : inverseStep h B g i ∈ degreeIdeal 1 :=
     linearSubst_mem_ideal B (fun j => sub_mem (X_mem_degreeIdeal_one j) (degreeIdeal_antitone (by norm_num)
       (aeval_mem_degreeIdeal (fun l => (hg l).1) (nonlinearPart_mem_degreeIdeal_two h0 j)))) i
-  refine ⟨hValEq, fun a => ?_⟩
+  refine ⟨hDegMem, fun a => ?_⟩
   by_cases ha : a ∈ (inverseStep h B g i).support
-  · have hd := hValEq a ha
+  · have hd := hDegMem a ha
     rw [inverseStep, linearSubst, coeff_sum]
     refine AddSubgroup.sum_mem _ fun j _ => ?_
     rw [coeff_C_mul]
@@ -362,17 +362,17 @@ private theorem exists_controlled_formal_inverse [Fintype ι] [DecidableEq ι] (
     ∃ g : ι → MvPolynomial ι A, (∀ i, isControlled Φ c 1 (g i)) ∧
       (∀ i, aeval g (h i) - X i ∈ degreeIdeal (t + 1)) ∧
       ∀ i, g i - linearSubst B X i ∈ degreeIdeal 2 := by
-  have hBAux7 : linearPart h * B = 1 := mul_eq_one_comm.1 hLeftInv11
+  have hLinMul : linearPart h * B = 1 := mul_eq_one_comm.1 hLeftInv11
   obtain ⟨hbs, hdiff⟩ := inverseStep_iterate_converges hmono h1 hmul h0 hc hB t
   refine ⟨(inverseStep h B)^[t + 1] 0, (inverseStep_iterate_converges hmono h1 hmul h0 hc hB (t + 1)).1, ?_⟩
   rw [Function.iterate_succ_apply'] at hdiff ⊢
   generalize (inverseStep h B)^[t] 0 = s at hbs hdiff ⊢
   have hbg := inverseStep_controlled hmono h1 hmul h0 hc hB hbs
   refine ⟨fun i => ?_, fun i => ?_⟩
-  · have hLin2 : linearSubst (linearPart h) (inverseStep h B s) i = X i - aeval s (nonlinearPart h i) := by
+  · have hLinApply : linearSubst (linearPart h) (inverseStep h B s) i = X i - aeval s (nonlinearPart h i) := by
       rw [show inverseStep h B s = linearSubst B (fun j => X j - aeval s (nonlinearPart h j)) from rfl,
-        linearSubst_comp, hBAux7, linearSubst_one]
-    rw [eq_linear_add_nonlinear h i, map_add, aeval_linearSubst_X, hLin2]
+        linearSubst_comp, hLinMul, linearSubst_one]
+    rw [eq_linear_add_nonlinear h i, map_add, aeval_linearSubst_X, hLinApply]
     have := aeval_sub_aeval_mem_degreeIdeal (fun l => (hbg l).1) (fun l => (hbs l).1) hdiff
       (nonlinearPart_mem_degreeIdeal_two h0 i)
     have e : X i - aeval s (nonlinearPart h i) + aeval (inverseStep h B s) (nonlinearPart h i) - X i =
@@ -388,21 +388,21 @@ theorem formal_inverse_bound : FormalInverseWithGrowth := by
   intro A ι _ _ _ Φ c t h B hmono h1 hmul hh hB hLeftInv11
   have h0 : ∀ i, (h i).coeff 0 = 0 := fun i => (hh i).1
   have hc : ∀ i a, (h i).coeff a ∈ Φ c := fun i => (hh i).2
-  have hMassEstimate : B * linearPart h = 1 := hLeftInv11
-  obtain ⟨g, hgb, hIdentity3, hExpansion30⟩ := exists_controlled_formal_inverse Φ c t h B hmono h1 hmul h0 hc hB hMassEstimate
-  have hMatEqPrime : linearPart g = B := by
+  have hMulLin : B * linearPart h = 1 := hLeftInv11
+  obtain ⟨g, hgb, hG1, hG2⟩ := exists_controlled_formal_inverse Φ c t h B hmono h1 hmul h0 hc hB hMulLin
+  have hLinG : linearPart g = B := by
     ext i j
-    have := coeff_eq_zero_of_mem_degreeIdeal (hExpansion30 i) (a := Finsupp.single j 1) (by simp)
+    have := coeff_eq_zero_of_mem_degreeIdeal (hG2 i) (a := Finsupp.single j 1) (by simp)
     rw [coeff_sub, linearSubst_X_coeff_single, sub_eq_zero] at this
     exact this
   have hg0 : ∀ i, (g i).coeff 0 = 0 := fun i => coeff_eq_zero_of_mem_degreeIdeal (hgb i).1 (by simp)
-  obtain ⟨k, hKindsBound, hgk, -⟩ := exists_controlled_formal_inverse (fun _ => (⊤ : AddSubgroup A)) 0 t g (linearPart h)
+  obtain ⟨k, hK, hgk, -⟩ := exists_controlled_formal_inverse (fun _ => (⊤ : AddSubgroup A)) 0 t g (linearPart h)
     (fun _ _ _ => le_rfl) (AddSubgroup.mem_top 1) (fun _ _ _ _ _ _ => AddSubgroup.mem_top _) hg0
     (fun _ _ => AddSubgroup.mem_top _) (fun _ _ => AddSubgroup.mem_top _)
-    (by rw [hMatEqPrime]; exact mul_eq_one_comm.1 hMassEstimate)
+    (by rw [hLinG]; exact mul_eq_one_comm.1 hMulLin)
   have hg1 : ∀ i, g i ∈ degreeIdeal 1 := fun i => (hgb i).1
-  have hkBound5 : ∀ i, k i ∈ degreeIdeal 1 := fun i => (hKindsBound i).1
-  have hLower : ∀ i, h i ∈ degreeIdeal 1 := by
+  have hKMem : ∀ i, k i ∈ degreeIdeal 1 := fun i => (hK i).1
+  have hHMem : ∀ i, h i ∈ degreeIdeal 1 := by
     intro i a ha
     by_contra hlt
     have ha0 : a = 0 := (Finsupp.degree_eq_zero_iff a).1 (by omega)
@@ -410,17 +410,17 @@ theorem formal_inverse_bound : FormalInverseWithGrowth := by
     exact (mem_support_iff.1 ha) (h0 i)
   have hhk : ∀ i, h i - k i ∈ degreeIdeal (t + 1) := by
     intro i
-    have hgAux5 : ∀ j, aeval k (g j) ∈ degreeIdeal 1 := fun j => aeval_mem_degreeIdeal hkBound5 (hg1 j)
-    have e1 := aeval_sub_aeval_mem_degreeIdeal hgAux5 X_mem_degreeIdeal_one hgk (hLower i)
+    have hEvalMem : ∀ j, aeval k (g j) ∈ degreeIdeal 1 := fun j => aeval_mem_degreeIdeal hKMem (hg1 j)
+    have e1 := aeval_sub_aeval_mem_degreeIdeal hEvalMem X_mem_degreeIdeal_one hgk (hHMem i)
     rw [aeval_X_left_apply, ← aeval_aeval_comp] at e1
-    have e2 := aeval_mem_degreeIdeal hkBound5 (hIdentity3 i)
+    have e2 := aeval_mem_degreeIdeal hKMem (hG1 i)
     rw [map_sub, aeval_X] at e2
     have := sub_mem e2 e1
     rw [sub_sub_sub_cancel_left] at this
     simpa using this
   refine ⟨g, fun i => ⟨hg0 i, fun a => hmono (Nat.sub_le _ _) ((hgb i).2 a),
-    fun a ha => hIdentity3 i a ha, fun a ha => ?_⟩⟩
-  have hExpEqPow2 := aeval_sub_aeval_mem_degreeIdeal hLower hkBound5 hhk (hg1 i)
+    fun a ha => hG1 i a ha, fun a ha => ?_⟩⟩
+  have hExpEqPow2 := aeval_sub_aeval_mem_degreeIdeal hHMem hKMem hhk (hg1 i)
   have := add_mem hExpEqPow2 (hgk i)
   rw [sub_add_sub_cancel] at this
   exact (by simpa using this : _ ∈ degreeIdeal (t + 1)) a ha

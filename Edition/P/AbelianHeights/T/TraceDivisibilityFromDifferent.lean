@@ -20,7 +20,7 @@ theorem trace_divisible_of_different : traceDivisibleOfDifferent := by
     exact hD (zero_dvd_iff.mp hI)
   have key := (differentialIdeal_le_iff (K := F) (L := L) hI0).mp (Ideal.le_of_dvd hI)
   have haF : (a : F) ≠ 0 := by exact_mod_cast ha
-  have hLimitEq : algebraMap F L (a : F) ≠ 0 := (map_ne_zero _).mpr haF
+  have hMapNe : algebraMap F L (a : F) ≠ 0 := (map_ne_zero _).mpr haF
   set y : L := (s : L) / algebraMap F L (a : F) with hyDef2
   have hy : y ∈ ((I : FractionalIdeal (𝓞 L)⁰ L)⁻¹ : FractionalIdeal (𝓞 L)⁰ L) := by
     rw [FractionalIdeal.mem_inv_iff (by simpa using hI0)]
@@ -31,7 +31,7 @@ theorem trace_divisible_of_different : traceDivisibleOfDifferent := by
     refine ⟨b, ?_⟩
     have hb' := congrArg (algebraMap (𝓞 L) L) hb
     simp only [map_mul] at hb'
-    rw [hyDef2, div_mul_eq_mul_div, eq_div_iff hLimitEq]
+    rw [hyDef2, div_mul_eq_mul_div, eq_div_iff hMapNe]
     rw [← IsScalarTower.algebraMap_apply (𝓞 F) (𝓞 L) L,
       IsScalarTower.algebraMap_apply (𝓞 F) F L] at hb'
     exact hb'
@@ -40,7 +40,7 @@ theorem trace_divisible_of_different : traceDivisibleOfDifferent := by
   obtain ⟨u, hu⟩ := Submodule.mem_one.mp ht
   refine ⟨u, ?_⟩
   have hs' : (s : L) = algebraMap F L (a : F) * y := by
-    rw [hyDef2, mul_div_cancel₀ _ hLimitEq]
+    rw [hyDef2, mul_div_cancel₀ _ hMapNe]
   rw [hs', ← Algebra.smul_def, map_smul, smul_eq_mul, ← hu]
   simp
 

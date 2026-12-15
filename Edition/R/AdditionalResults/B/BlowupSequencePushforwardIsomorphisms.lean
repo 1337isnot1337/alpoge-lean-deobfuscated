@@ -40,13 +40,13 @@ theorem pushforward_ideal_comap_eq {A B : Scheme.{u}} (f : A ⟶ B) [IsIso f]
   rw [pushforward_ideal_eq_comap_inv, ← AlgebraicGeometry.Scheme.IdealSheafData.comap_comp,
     IsIso.inv_hom_id, AlgebraicGeometry.Scheme.IdealSheafData.comap_id]
 
-theorem comap_pushforward_ideal_eq {A B : Scheme.{u}} (f : A ⟶ B) [IsIso f]
+theorem comap_pushforward_ideal_of_iso {A B : Scheme.{u}} (f : A ⟶ B) [IsIso f]
     (J : A.IdealSheafData) :
     (pushforwardIdeal f J).comap f = J := by
   rw [pushforward_ideal_eq_comap_inv, ← AlgebraicGeometry.Scheme.IdealSheafData.comap_comp,
     IsIso.hom_inv_id, AlgebraicGeometry.Scheme.IdealSheafData.comap_id]
 
-theorem ker_comp_eq_pushforward {W A B : Scheme.{u}} (g : W ⟶ A) (w : A ⟶ B) :
+theorem ker_comp_eq_pushforward_ideal {W A B : Scheme.{u}} (g : W ⟶ A) (w : A ⟶ B) :
     (g ≫ w).ker = pushforwardIdeal w g.ker := by
   rw [pushforwardIdeal_eq_ker, AlgebraicGeometry.Scheme.Hom.ker_comp,
     AlgebraicGeometry.Scheme.Hom.ker_comp, AlgebraicGeometry.Scheme.IdealSheafData.ker_subschemeι]
@@ -56,10 +56,10 @@ private theorem exists_subscheme_iso_of_comap_iso {A B : Scheme.{u}} (w : A ⟶ 
     ∃ θ : (I.comap w).subscheme ≅ I.subscheme,
       θ.hom ≫ I.subschemeι = (I.comap w).subschemeι ≫ w := by
   have e1 : ((I.comap w).subschemeι ≫ w).ker = I := by
-    rw [ker_comp_eq_pushforward, AlgebraicGeometry.Scheme.IdealSheafData.ker_subschemeι,
+    rw [ker_comp_eq_pushforward_ideal, AlgebraicGeometry.Scheme.IdealSheafData.ker_subschemeι,
       pushforward_ideal_comap_eq]
   have e2 : (I.subschemeι ≫ inv w).ker = I.comap w := by
-    rw [ker_comp_eq_pushforward, AlgebraicGeometry.Scheme.IdealSheafData.ker_subschemeι,
+    rw [ker_comp_eq_pushforward_ideal, AlgebraicGeometry.Scheme.IdealSheafData.ker_subschemeι,
       pushforward_ideal_eq_comap_inv, IsIso.inv_inv]
   have h1 : I.subschemeι.ker ≤ ((I.comap w).subschemeι ≫ w).ker :=
     le_of_eq (by rw [e1, AlgebraicGeometry.Scheme.IdealSheafData.ker_subschemeι])
@@ -114,7 +114,7 @@ private theorem exists_open_iso_of_preimage_eq {A B : Scheme.{u}} (θ : A ≅ B)
       Scheme.Hom.resLE_comp_ι, Category.assoc, Iso.inv_hom_id, Category.comp_id, Category.id_comp]
   · exact Scheme.Hom.resLE_comp_ι ..
 
-private theorem ker_eq_of_iso_over {P Q T : Scheme.{u}} (c : Q ≅ P) (h₁ : P ⟶ T) (h₂ : Q ⟶ T)
+private theorem ker_eq_of_iso_comp {P Q T : Scheme.{u}} (c : Q ≅ P) (h₁ : P ⟶ T) (h₂ : Q ⟶ T)
     (hc : c.hom ≫ h₁ = h₂) : h₁.ker = h₂.ker := by
   rw [← hc, AlgebraicGeometry.Scheme.Hom.ker_comp_of_isIso]
 
@@ -127,7 +127,7 @@ theorem pushforward_strict_transform {X X₁ Y Y₁ : Scheme.{u}}
     rw [← hsq, ← Category.assoc, IsIso.inv_hom_id, Category.id_comp]
   have hmaps : ψ ≫ inv u = inv u₁ ≫ φ := by
     rw [hψ, Category.assoc, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
-  have hExpFactor : ∀ I : X.IdealSheafData,
+  have hComapPushforward : ∀ I : X.IdealSheafData,
       (pushforwardIdeal u I).comap ψ = (I.comap φ).comap (inv u₁) := by
     intro I
     rw [pushforward_ideal_eq_comap_inv,
@@ -143,23 +143,23 @@ theorem pushforward_strict_transform {X X₁ Y Y₁ : Scheme.{u}}
   obtain ⟨c, hc⟩ := exists_open_iso_of_preimage_eq θ _ _ hVPreimage
   rw [strict_transform_ideal_eq_ker, strict_transform_ideal_eq_ker, strict_transform_inclusion_eq,
     strict_transform_inclusion_eq, strict_transform_open_eq, strict_transform_open_eq,
-    hExpFactor Z, hExpFactor D, ← ker_comp_eq_pushforward]
-  refine ker_eq_of_iso_over c _ _ ?_
+    hComapPushforward Z, hComapPushforward D, ← ker_comp_eq_pushforward_ideal]
+  refine ker_eq_of_iso_comp c _ _ ?_
   simp only [Category.assoc]
   rw [← Category.assoc c.hom, hc, Category.assoc, reassoc_of% hθ]
   simp
 
 namespace IsSequencePushforward
 
-theorem of_equiv3 {S X : Scheme.{u}} (j : S ⟶ X) [IsClosedImmersion j]
+theorem of_sequence_iso {S X : Scheme.{u}} (j : S ⟶ X) [IsClosedImmersion j]
     {sourceSeq : BlowupSequence2 S} {B B' : BlowupSequence2 X}
     (h : IsSequencePushforward j sourceSeq B) (he : B.IsSequenceIso B') :
     IsSequencePushforward j sourceSeq B' := by
   obtain ⟨hlen, σ, hci, h0, hComm18, hCenterEq6, hBoundary11⟩ := h
-  obtain ⟨hLenEq, e, he0, heComm, heCenter⟩ := he
+  obtain ⟨hLenEq, e, he0, hCenterEq, heCenter⟩ := he
   have hSuccCompat : ∀ (i : ℕ) (hp : i + 1 ≤ B.length) (hq : i ≤ B.length),
       (e (i + 1) hp).hom ≫ B'.stepMap2 i = B.stepMap2 i ≫ (e i hq).hom :=
-    fun i hp _ => heComm i hp
+    fun i hp _ => hCenterEq i hp
   have hStepCompat : ∀ (i : ℕ) (hp : i < B.length) (hq : i ≤ B.length),
       (B'.center i).comap (e i hq).hom = B.center i := fun i hp _ => heCenter i hp
   refine ⟨by omega, fun i hi => σ i hi ≫ (e i (by omega)).hom, ?_, ?_, ?_, ?_, ?_⟩
@@ -184,16 +184,16 @@ theorem of_equiv3 {S X : Scheme.{u}} (j : S ⟶ X) [IsClosedImmersion j]
     exact hgoal.symm
   · intro i hi
     have hBLe5 : i < B.length := by omega
-    have hInvariant3 : pushforwardIdeal (e i hBLe5.le).hom (B.center i) = B'.center i := by
+    have hCenterMap : pushforwardIdeal (e i hBLe5.le).hom (B.center i) = B'.center i := by
       rw [← hStepCompat i hBLe5 hBLe5.le, pushforward_ideal_comap_eq]
     have hgoal : (σ (i + 1) hi ≫ (e (i + 1) hBLe5).hom).ker
         = strictTransformIdeal (B'.stepMap2 i) (B'.center i)
             ((σ i hi.le ≫ (e i hBLe5.le).hom).ker) := by
-      rw [ker_comp_eq_pushforward, hBoundary11 i hi,
+      rw [ker_comp_eq_pushforward_ideal, hBoundary11 i hi,
         pushforward_strict_transform (B.stepMap2 i) (B'.stepMap2 i)
           (e i hBLe5.le).hom (e (i + 1) hBLe5).hom (hSuccCompat i hBLe5 hBLe5.le) (B.center i)
           ((σ i hi.le).ker),
-        hInvariant3, ker_comp_eq_pushforward]
+        hCenterMap, ker_comp_eq_pushforward_ideal]
     exact hgoal
 
 theorem comp_iso {S' S X : Scheme.{u}} (e : S' ⟶ S) [IsIso e]
@@ -202,19 +202,19 @@ theorem comp_iso {S' S X : Scheme.{u}} (e : S' ⟶ S) [IsIso e]
     {sourceSequence : BlowupSequence2 S'} {sourceSeq : BlowupSequence2 S} {B : BlowupSequence2 X}
     (hpb : IsSequencePullback e sourceSequence sourceSeq) (h : IsSequencePushforward j sourceSeq B) :
     IsSequencePushforward j' sourceSequence B := by
-  obtain ⟨hLenEq, τ, hTauNonneg, hTauComm, hTauCenter⟩ := hpb
+  obtain ⟨hLenEq, τ, hTauComp, hTauComm, hTauCenter⟩ := hpb
   obtain ⟨hlen, σ, hci, h0, hComm18, hCenterEq6, hBoundary11⟩ := h
-  have hTauNonneg2 : ∀ hp : (0 : ℕ) ≤ sourceSequence.length,
-      τ 0 hp ≫ sourceSeq.isoZero.hom = sourceSequence.isoZero.hom ≫ e := fun _ => hTauNonneg
+  have hTauZero : ∀ hp : (0 : ℕ) ≤ sourceSequence.length,
+      τ 0 hp ≫ sourceSeq.isoZero.hom = sourceSequence.isoZero.hom ≫ e := fun _ => hTauComp
   have hiso : ∀ (i : ℕ) (hi : i ≤ sourceSequence.length), IsIso (τ i hi) := by
     intro i
     induction i with
     | zero =>
         intro hi
-        have hzAux : τ 0 hi = sourceSequence.isoZero.hom ≫ e ≫ sourceSeq.isoZero.inv := by
-          rw [← Category.assoc, ← hTauNonneg2 hi]
+        have hTauZeroEq : τ 0 hi = sourceSequence.isoZero.hom ≫ e ≫ sourceSeq.isoZero.inv := by
+          rw [← Category.assoc, ← hTauZero hi]
           simp
-        rw [hzAux]
+        rw [hTauZeroEq]
         infer_instance
     | succ n ih =>
         intro hi
@@ -228,7 +228,7 @@ theorem comp_iso {S' S X : Scheme.{u}} (e : S' ⟶ S) [IsIso e]
     infer_instance
   · have hgoal : (τ 0 (Nat.zero_le _) ≫ σ 0 (Nat.zero_le _)) ≫ B.isoZero.hom
         = sourceSequence.isoZero.hom ≫ j' := by
-      rw [hj, Category.assoc, h0, ← Category.assoc, hTauNonneg, Category.assoc]
+      rw [hj, Category.assoc, h0, ← Category.assoc, hTauComp, Category.assoc]
     exact hgoal
   · intro i hi
     have hiS : i < sourceSeq.length := by omega
@@ -260,8 +260,8 @@ theorem of_length_zero2 {S X : Scheme.{u}} (j : S ⟶ X) [IsClosedImmersion j]
     IsSequencePushforward j sourceSeq B := by
   have key : ∀ i : ℕ, i ≤ sourceSeq.length → i = 0 := fun i hi => by omega
   refine ⟨by omega, fun i hi =>
-      eqToHom (congrArg sourceSeq.modelOver (key i hi)) ≫ sourceSeq.isoZero.hom ≫ j ≫ B.isoZero.inv ≫
-        eqToHom (congrArg B.modelOver (key i hi).symm), ?_, ?_, ?_, ?_, ?_⟩
+      eqToHom (congrArg sourceSeq.obj2 (key i hi)) ≫ sourceSeq.isoZero.hom ≫ j ≫ B.isoZero.inv ≫
+        eqToHom (congrArg B.obj2 (key i hi).symm), ?_, ?_, ?_, ?_, ?_⟩
   · intro i hi
     infer_instance
   · simp
@@ -276,7 +276,7 @@ theorem of_target_sequence_iso {S X : Scheme.{u}} (j : S ⟶ X) [IsClosedImmersi
     {sourceSeq : BlowupSequence2 S} {B B' : BlowupSequence2 X}
     (he : B.IsSequenceIso B') (h : IsSequencePushforward j sourceSeq B) :
     IsSequencePushforward j sourceSeq B' :=
-  of_equiv3 j h he
+  of_sequence_iso j h he
 
 end IsSequencePushforward
 

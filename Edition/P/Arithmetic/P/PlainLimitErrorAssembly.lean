@@ -57,9 +57,9 @@ theorem good_system_assembly : FrobeniusDataReduction := by
   have t0 : 0 ≤ W.t := by linarith
   have t1 : 1 ≤ W.t := by linarith
   have tpos : 0 < W.t := by linarith
-  have tb : W.t ^ (10 * (W.b + 30)) ≤ W.J := hB.hTPowLargeLeJ
+  have tb : W.t ^ (10 * (W.b + 30)) ≤ W.J := hB.powLeJ
   have hTPowLeJ : ∀ i : ℕ, i ≤ 500 → W.t ^ i ≤ W.J := fun i hi =>
-    (pow_le_pow_right₀ t1 (by have := hB.hTwentyLeB; omega)).trans tb
+    (pow_le_pow_right₀ t1 (by have := hB.twentyLeB; omega)).trans tb
   have hJPos : 0 < W.J := by have := hB.powerBound3; linarith
   have hJ1 : 1 ≤ W.J := by have := hB.powerBound3; linarith
   have hJ361Sq : (361 : ℝ) ^ 2 ≤ W.J := by
@@ -144,13 +144,13 @@ theorem good_system_assembly : FrobeniusDataReduction := by
     controlled_approx_of_same_point := by
       intro P hP
       exact (fibreInterpInt W P (hsub P hP)).2.2.1
-    rhoRight2 := W.updateWeightBound
-    finalCost := by
+    sizeBound21 := W.updateWeightBound
+    mem8 := by
       intro P hP
       exact (hC W).1 P (hsub P hP)
     sizes := 𝔖
-    sqLe := fun z hz => le_trans (pow_nonneg t0 2) (h𝔖 z hz).1
-    rhoLeft := W.integerStepBound
+    hNonnegSq := fun z hz => le_trans (pow_nonneg t0 2) (h𝔖 z hz).1
+    floorLe := W.integerStepBound
     hL := W.sqrtSlack
     bounds_spec := W.certificateErrorBound
     eL := W.approxErrorBound
@@ -175,8 +175,8 @@ theorem good_system_assembly : FrobeniusDataReduction := by
       lam := ?_
       ackermannBound2 := ?_
       firstStandardForm := ?_
-      rhoRight2 := ?_
-      rhoLeft := Nat.floor_le (pow_nonneg t0 _)
+      sizeBound21 := ?_
+      floorLe := Nat.floor_le (pow_nonneg t0 _)
       hL := rfl
       bounds_spec := ?_
       eL := ?_
@@ -213,7 +213,7 @@ theorem good_system_assembly : FrobeniusDataReduction := by
     rw [eA]
     refine ⟨by positivity, ?_⟩
     have hX : 4 * W.t ^ 19 ≤ W.t ^ W.b := by
-      have hTwentyPowLe : W.t ^ 20 ≤ W.t ^ W.b := pow_le_pow_right₀ t1 (by have := hB.hTwentyLeB; omega)
+      have hTwentyPowLe : W.t ^ 20 ≤ W.t ^ W.b := pow_le_pow_right₀ t1 (by have := hB.twentyLeB; omega)
       have hT19Nonneg := pow_nonneg t0 19
       calc 4 * W.t ^ 19 ≤ 20 * W.t ^ 19 := by linarith
         _ ≤ W.t * W.t ^ 19 := mul_le_mul_of_nonneg_right hTwentyLe hT19Nonneg
@@ -231,8 +231,8 @@ theorem good_system_assembly : FrobeniusDataReduction := by
   · show W.approxErrorBound ≤ ((ceilLogPow W.b W.t : ℝ≥0) : ℝ) * (4 / W.t ^ 3 + 1 / W.t ^ 5)
     rw [hl]
     unfold Setup2.approxErrorBound
-    have hFiveLeB : 5 ≤ W.b := by have := hB.hTwentyLeB; omega
-    refine reduction_error_bound W.t _ (W.b - 5) hTwentyLe (by have := hB.hTwentyLeB; omega) ?_
+    have hFiveLeB : 5 ≤ W.b := by have := hB.twentyLeB; omega
+    refine reduction_error_bound W.t _ (W.b - 5) hTwentyLe (by have := hB.twentyLeB; omega) ?_
     rw [← pow_add, Nat.sub_add_cancel hFiveLeB]
     exact hTbLeCeil
 

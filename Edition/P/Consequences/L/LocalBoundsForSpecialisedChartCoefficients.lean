@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2.CoordinateHeightReduction
 open NumberField MvPolynomial Module StatementData ArithmeticCore.V ArithmeticCore.V.Vojta
 
-namespace IntegralAtZeroAndInftyConstant
+namespace AuxiliaryProofs
 
 theorem val_eq_phi_of_mem4 {K F : Type} [Field K] [Field F] (z : RationalPoint2 K F) {x : K} (hx : x ∈ z.A) :
     z.val x = z.φ ⟨x, hx⟩ := dif_pos hx
@@ -75,8 +75,7 @@ theorem mem_and_val_polynomial_aeval_int {K F : Type} [Field K] [Field F] (z : R
   rw [h2]
   exact (Polynomial.aeval_algHom_apply z.φ.toIntAlgHom xa μ).symm
 
-theorem coe_aeval_int_intermediate_field {C σ : Type} [Field C] [CharZero C] (K : IntermediateField ℚ C) (v : σ →
-    K) (μ : MvPolynomial σ ℤ) :
+theorem coe_aeval_int_intermediate_field {C σ : Type} [Field C] [CharZero C] (K : IntermediateField ℚ C) (v : σ → K) (μ : MvPolynomial σ ℤ) :
     ((aeval v μ : K) : C) = aeval (fun i => (v i : C)) μ :=
   MvPolynomial.comp_aeval_apply (f := v) (K.val : K →+* C).toIntAlgHom μ
 
@@ -138,16 +137,15 @@ theorem finite_place_aeval_le_pow_of_bounded {F σ : Type} [Field F] [NumberFiel
           (abs_prod_pow_le_pow_of_sum_le w.1 m ((le_totalDegree hm).trans hq.1) x hT hx) (apply_nonneg w _) zero_le_one
     _ = T ^ g := one_mul _
 
-end IntegralAtZeroAndInftyConstant
+end AuxiliaryProofs
 
-open IntegralAtZeroAndInftyConstant
+open AuxiliaryProofs
 
 variable (S : ProductCompatibility) {C : Type} [Field C] [CharZero C] [Algebra S.k C] [Algebra S.E C] [IsScalarTower S.k S.E C]
   {N p : ℕ} (θ : S.k) (lam : Fin p × Fin S.ω.g → S.E) (y : Fin N × Fin (S.r + 1) → C)
 
 theorem coordinate_mem_local_ring {F : Type} [Field F] (z : RationalPoint2 (gen (coordinateGenerators θ lam y)) F)
-    (hx : ∀ b, pairCoords (coordinateGenerators θ lam y) b ∈ z.A) (j : Fin N) (l : Fin (S.r + 1)) :
-        trivialAbelianVariety S θ lam y j l ∈ z.A := by
+    (hx : ∀ b, pairCoords (coordinateGenerators θ lam y) b ∈ z.A) (j : Fin N) (l : Fin (S.r + 1)) : trivialAbelianVariety S θ lam y j l ∈ z.A := by
   by_cases h0 : y (j, l) = 0
   · have h : trivialAbelianVariety S θ lam y j l = 0 := Subtype.ext h0
     rw [h]
@@ -158,9 +156,8 @@ theorem coordinate_mem_local_ring {F : Type} [Field F] (z : RationalPoint2 (gen 
     simp [pairCoords, paddedCoordinates, nonzeroEntry, coordinateGenerators, trivialAbelianVariety, h0]
 
 theorem exists_bounded_relation_parameter (g : ℕ) (hS : S.DataAndLawsOfSize g θ) (hθ : IntermediateField.adjoin ℚ {θ} = ⊤)
-    (hLamLowerBound : ∀ i, Exceptional2 g fun _ : Unit => lam i) {F : Type} [Field F] (z : RationalPoint2 (gen
-        (coordinateGenerators θ lam y)) F)
-    (hThetaMem : thetaInGen S θ lam y hθ ∈ z.A) (hLogDerivEq3 : ∀ ia, lambdaInGen S θ lam y ia ∈ z.A)
+    (hLamLowerBound : ∀ i, Exceptional2 g fun _ : Unit => lam i) {F : Type} [Field F] (z : RationalPoint2 (gen (coordinateGenerators θ lam y)) F)
+    (hThetaMem : thetaInGen S θ lam y hθ ∈ z.A) (hFourierMem : ∀ ia, lambdaInGen S θ lam y ia ∈ z.A)
     (q : Option (Fin p × Fin S.ω.g)) :
     ∃ μ : MvPolynomial Unit ℤ, μ ≠ 0 ∧ Bounded2 g μ ∧ aeval (fun _ => specialisedParameters S θ lam y hθ z q) μ = 0 := by
   obtain ⟨_, hD, -⟩ := hS
@@ -184,7 +181,7 @@ theorem exists_bounded_relation_parameter (g : ℕ) (hS : S.DataAndLawsOfSize g 
       rw [hμ, map_zero] at h
       exact h.symm
     show aeval (fun _ => z.val (lambdaInGen S θ lam y ia)) μ = 0
-    rw [← (aeval_int_mem_and_val_aeval z _ (fun _ => hLogDerivEq3 ia) μ).2, hc, val_zero2]
+    rw [← (aeval_int_mem_and_val_aeval z _ (fun _ => hFourierMem ia) μ).2, hc, val_zero2]
 
 theorem val_ne_zero_of_mem_log_indices (g : ℕ) (hS : S.DataAndLawsOfSize g θ) (hθ : IntermediateField.adjoin ℚ {θ} = ⊤)
     (o : Fin N → Fin (S.r + 1)) (hy : ∀ j, S.ω.InChart2 (o j) (fun l => y (j, l))) {F : Type} [Field F]
@@ -198,16 +195,15 @@ theorem val_ne_zero_of_mem_log_indices (g : ℕ) (hS : S.DataAndLawsOfSize g θ)
   have hint : IsIntegral ℚ θ := Algebra.IsIntegral.isIntegral θ
   let pb : PowerBasis ℚ S.k := (IntermediateField.adjoin.powerBasis hint).map
     ((IntermediateField.equivOfEq hθ).trans IntermediateField.topEquiv)
-  have hRoot5 : Polynomial.aeval (z.val (thetaInGen S θ lam y hθ)) (minpoly ℚ pb.gen) = 0 := by
+  have hMinpolyRoot : Polynomial.aeval (z.val (thetaInGen S θ lam y hθ)) (minpoly ℚ pb.gen) = 0 := by
     change Polynomial.aeval (z.val (thetaInGen S θ lam y hθ)) (minpoly ℚ θ) = 0
     obtain ⟨d, hd, hQ⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℤ) (minpoly ℚ θ)
     have hNormalizedMinpolyRoot : Polynomial.aeval θ (IsLocalization.integerNormalization (nonZeroDivisors ℤ) (minpoly ℚ θ)) = 0 :=
       IsLocalization.integerNormalization_aeval_eq_zero _ _ (minpoly.aeval ℚ θ)
-    have hDenPos : Polynomial.aeval (thetaInGen S θ lam y hθ)
+    have hIntNormRoot : Polynomial.aeval (thetaInGen S θ lam y hθ)
         (IsLocalization.integerNormalization (nonZeroDivisors ℤ) (minpoly ℚ θ)) = 0 := by
       apply Subtype.val_injective
-      have h1 := Polynomial.aeval_algHom_apply ((gen (coordinateGenerators θ lam y)).val :
-          gen (coordinateGenerators θ lam y) →+* C).toIntAlgHom
+      have h1 := Polynomial.aeval_algHom_apply ((gen (coordinateGenerators θ lam y)).val : gen (coordinateGenerators θ lam y) →+* C).toIntAlgHom
         (thetaInGen S θ lam y hθ) (IsLocalization.integerNormalization (nonZeroDivisors ℤ) (minpoly ℚ θ))
       have h2 := Polynomial.aeval_algHom_apply (algebraMap S.k C).toIntAlgHom θ
         (IsLocalization.integerNormalization (nonZeroDivisors ℤ) (minpoly ℚ θ))
@@ -215,17 +211,16 @@ theorem val_ne_zero_of_mem_log_indices (g : ℕ) (hS : S.DataAndLawsOfSize g θ)
       exact h1.symm.trans h2
     have hQz := (mem_and_val_polynomial_aeval_int z hThetaMem
       (IsLocalization.integerNormalization (nonZeroDivisors ℤ) (minpoly ℚ θ))).2
-    rw [hDenPos, val_zero2] at hQz
+    rw [hIntNormRoot, val_zero2] at hQz
     have h3 := hQz.symm
     rw [← Polynomial.aeval_map_algebraMap ℚ, hQ, ← algebraMap_smul ℚ d (minpoly ℚ θ), map_smul] at h3
     exact (smul_eq_zero.mp h3).resolve_left (by simpa using nonZeroDivisors.ne_zero hd)
-  letI : Algebra S.k F := (pb.lift _ hRoot5).toRingHom.toAlgebra
-  have hσ : algebraMap S.k F θ = z.val (thetaInGen S θ lam y hθ) := pb.lift_gen _ hRoot5
-  have hZeroTerm : ∀ i, aeval (fun l => z.val (trivialAbelianVariety S θ lam y j l)) (S.ρ i) = 0 := by
+  letI : Algebra S.k F := (pb.lift _ hMinpolyRoot).toRingHom.toAlgebra
+  have hσ : algebraMap S.k F θ = z.val (thetaInGen S θ lam y hθ) := pb.lift_gen _ hMinpolyRoot
+  have hRelZero : ∀ i, aeval (fun l => z.val (trivialAbelianVariety S θ lam y j l)) (S.ρ i) = 0 := by
     intro i
     obtain ⟨q, -, hq⟩ := hρ i
-    have hWitness := aeval_int_mem_and_val_aeval z (fun o : Option (Fin (S.r + 1)) =>
-        o.elim (thetaInGen S θ lam y hθ) (trivialAbelianVariety S θ lam y j))
+    have hAlgDep := aeval_int_mem_and_val_aeval z (fun o : Option (Fin (S.r + 1)) => o.elim (thetaInGen S θ lam y hθ) (trivialAbelianVariety S θ lam y j))
       (by rintro (_ | l); exacts [hThetaMem, hxA l]) q
     have h0 : aeval (fun o : Option (Fin (S.r + 1)) => o.elim (thetaInGen S θ lam y hθ) (trivialAbelianVariety S θ lam y j)) q = 0 := by
       apply Subtype.val_injective
@@ -235,22 +230,20 @@ theorem val_ne_zero_of_mem_log_indices (g : ℕ) (hS : S.DataAndLawsOfSize g θ)
       refine (aeval_congr_of_pointwise_eq (fun o => ?_) q).trans h
       cases o <;> rfl
     rw [← hq, aeval_specialise4, hσ]
-    refine (aeval_congr_of_pointwise_eq (fun o => ?_) q).trans (hWitness.2.symm.trans (by rw [h0, val_zero2]))
+    refine (aeval_congr_of_pointwise_eq (fun o => ?_) q).trans (hAlgDep.2.symm.trans (by rw [h0, val_zero2]))
     cases o <;> rfl
-  have hBounds2 : Interior2 S.ω.Λ (fun l => z.val (trivialAbelianVariety S θ lam y j l)) := by
+  have hLatticeProp : Interior2 S.ω.Λ (fun l => z.val (trivialAbelianVariety S θ lam y j l)) := by
     refine ⟨o j, (hy j).1, ?_⟩
     have h1 : trivialAbelianVariety S θ lam y j (o j) = 1 := Subtype.ext (hy j).2.1
     simp only [h1, val_one2]
     exact one_ne_zero
-  exact S.ω.unit F _ hZeroTerm hBounds2 b hb l hl
+  exact S.ω.unit F _ hRelZero hLatticeProp b hb l hl
 
 private theorem exists_val_chart_coeff_expansion (g : ℕ) (hS : S.DataAndLawsOfSize g θ) (hθ : IntermediateField.adjoin ℚ {θ} = ⊤)
     (n : Fin N → ℕ) {d : ℕ}
-    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen
-        (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
+    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
     {F : Type} [Field F] (z : RationalPoint2 (gen (coordinateGenerators θ lam y)) F)
-    (hA : ∀ t ∈ specialisationGenerators S θ lam y hθ n shiftDerivation, t ∈ z.A) (hx : ∀ b,
-        pairCoords (coordinateGenerators θ lam y) b ∈ z.A)
+    (hA : ∀ t ∈ specialisationGenerators S θ lam y hθ n shiftDerivation, t ∈ z.A) (hx : ∀ b, pairCoords (coordinateGenerators θ lam y) b ∈ z.A)
     (j : Fin N) (b : Fin (S.r + 1)) (hb : z.val (trivialAbelianVariety S θ lam y j b) ≠ 0) (i : Fin p) (l : Fin (S.r + 1)) :
     ∃ qs : Fin S.ω.g → MvPolynomial (Option (Fin (S.r + 1))) ℤ, (∀ a, Bounded2 g (qs a)) ∧
       z.val (chartCoeff S θ lam y hθ j b i l) = ∑ a, specialisedParameters S θ lam y hθ z (some (i, a)) *
@@ -263,55 +256,51 @@ private theorem exists_val_chart_coeff_expansion (g : ℕ) (hS : S.DataAndLawsOf
   choose qs hqs using hc
   refine ⟨qs, fun a => (hqs a).1, ?_⟩
   have hxA : ∀ m, trivialAbelianVariety S θ lam y j m ∈ z.A := coordinate_mem_local_ring S θ lam y z hx j
-  have hAAux6 : ∀ m, shiftedChartRatio2 S θ lam y j b m 0 ∈ z.A := fun m => hA _ (Finset.mem_union_left _
+  have hLabelMem : ∀ m, shiftedChartRatio2 S θ lam y j b m 0 ∈ z.A := fun m => hA _ (Finset.mem_union_left _
     (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
       (Finset.mem_image_of_mem _ (Finset.mem_univ (j, b, m, 0))))))))
-  have hMemA : thetaInGen S θ lam y hθ ∈ z.A := hA _ (Finset.mem_union_left _ (Finset.mem_union_left _
+  have hThetaMem2 : thetaInGen S θ lam y hθ ∈ z.A := hA _ (Finset.mem_union_left _ (Finset.mem_union_left _
     (Finset.mem_union_right _ (Finset.mem_singleton_self _))))
-  have hlAux : ∀ ia, lambdaInGen S θ lam y ia ∈ z.A := fun ia => hA _ (Finset.mem_union_left _
+  have hCoeffMem : ∀ ia, lambdaInGen S θ lam y ia ∈ z.A := fun ia => hA _ (Finset.mem_union_left _
     (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ ia))))
   have hpb : trivialAbelianVariety S θ lam y j b ≠ 0 := fun h => hb (by rw [h, val_zero2])
-  have hCoord2 : ∀ m, shiftedChartRatio2 S θ lam y j b m 0 = trivialAbelianVariety S θ lam y j m /
-      trivialAbelianVariety S θ lam y j b := fun m => by
+  have hLabelEq : ∀ m, shiftedChartRatio2 S θ lam y j b m 0 = trivialAbelianVariety S θ lam y j m / trivialAbelianVariety S θ lam y j b := fun m => by
     simp [shiftedChartRatio2]
-  have hvProp : ∀ m, z.val (shiftedChartRatio2 S θ lam y j b m 0) =
+  have hLabelValEq : ∀ m, z.val (shiftedChartRatio2 S θ lam y j b m 0) =
       z.val (trivialAbelianVariety S θ lam y j m) / z.val (trivialAbelianVariety S θ lam y j b) := by
     intro m
     refine eq_div_of_mul_eq hb ?_
-    rw [← mem_and_val_mul z (hAAux6 m) (hxA b), hCoord2, div_mul_cancel₀ _ hpb]
+    rw [← mem_and_val_mul z (hLabelMem m) (hxA b), hLabelEq, div_mul_cancel₀ _ hpb]
   let ex : Option (Fin (S.r + 1)) → gen (coordinateGenerators θ lam y) :=
     fun o => o.elim (thetaInGen S θ lam y hθ) fun m => shiftedChartRatio2 S θ lam y j b m 0
   have hCaseA : ∀ o, ex o ∈ z.A := by
     rintro (_ | m)
-    exacts [hMemA, hAAux6 m]
-  have auxiliaryBlockCompatibility : chartCoeff S θ lam y hθ j b i l = ∑ a, lambdaInGen S θ lam y (i, a) * aeval ex (qs a) := by
+    exacts [hThetaMem2, hLabelMem m]
+  have hExpand : chartCoeff S θ lam y hθ j b i l = ∑ a, lambdaInGen S θ lam y (i, a) * aeval ex (qs a) := by
     apply Subtype.val_injective
     show ∑ a, algebraMap S.E C (lam (i, a)) * aeval (fun m => y (j, m) / y (j, b)) (S.ω.c a b l) = _
-    simp only [IntermediateField.coe_sum, IntermediateField.coe_mul, coe_aeval_int_intermediate_field (gen
-        (coordinateGenerators θ lam y))]
+    simp only [IntermediateField.coe_sum, IntermediateField.coe_mul, coe_aeval_int_intermediate_field (gen (coordinateGenerators θ lam y))]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [← (hqs a).2, aeval_specialise4]
     refine congrArg₂ (· * ·) rfl (aeval_congr_of_pointwise_eq (fun o => ?_) _)
     cases o with
     | none => rfl
     | some m => simp [ex, shiftedChartRatio2, trivialAbelianVariety]
-  rw [auxiliaryBlockCompatibility, val_sum z _ _ fun a _ => mul_mem (hlAux _) (aeval_int_mem_and_val_aeval z ex hCaseA _).1]
+  rw [hExpand, val_sum z _ _ fun a _ => mul_mem (hCoeffMem _) (aeval_int_mem_and_val_aeval z ex hCaseA _).1]
   refine Finset.sum_congr rfl fun a _ => ?_
-  rw [mem_and_val_mul z (hlAux _) (aeval_int_mem_and_val_aeval z ex hCaseA _).1, (aeval_int_mem_and_val_aeval z ex hCaseA _).2]
+  rw [mem_and_val_mul z (hCoeffMem _) (aeval_int_mem_and_val_aeval z ex hCaseA _).1, (aeval_int_mem_and_val_aeval z ex hCaseA _).2]
   refine congrArg₂ (· * ·) rfl (aeval_congr_of_pointwise_eq (fun o => ?_) _)
   cases o with
   | none => rfl
-  | some m => exact hvProp m
+  | some m => exact hLabelValEq m
 
 theorem infinite_place_val_chart_coeff_le (g : ℕ) (hS : S.DataAndLawsOfSize g θ) (hθ : IntermediateField.adjoin ℚ {θ} = ⊤)
     (n : Fin N → ℕ) {d : ℕ}
-    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen
-        (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
+    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
     {F : Type} [Field F] [NumberField F] (z : RationalPoint2 (gen (coordinateGenerators θ lam y)) F)
-    (hA : ∀ t ∈ specialisationGenerators S θ lam y hθ n shiftDerivation, t ∈ z.A) (hx : ∀ b,
-        pairCoords (coordinateGenerators θ lam y) b ∈ z.A)
+    (hA : ∀ t ∈ specialisationGenerators S θ lam y hθ n shiftDerivation, t ∈ z.A) (hx : ∀ b, pairCoords (coordinateGenerators θ lam y) b ∈ z.A)
     (j : Fin N) (b : Fin (S.r + 1)) (hb : z.val (trivialAbelianVariety S θ lam y j b) ≠ 0) (v : InfinitePlace F)
-    (hwAux7 : ∀ l, v (z.val (trivialAbelianVariety S θ lam y j l) / z.val (trivialAbelianVariety S θ lam y j b)) ≤ 1) (i : Fin p)
+    (hRatioLe22 : ∀ l, v (z.val (trivialAbelianVariety S θ lam y j l) / z.val (trivialAbelianVariety S θ lam y j b)) ≤ 1) (i : Fin p)
     (l : Fin (S.r + 1)) :
     v (z.val (chartCoeff S θ lam y hθ j b i l)) ≤
       S.ω.g * 2 ^ g * weightProduct (fun x => v x) g (specialisedParameters S θ lam y hθ z) := by
@@ -329,7 +318,7 @@ theorem infinite_place_val_chart_coeff_le (g : ℕ) (hS : S.DataAndLawsOfSize g 
       (infinite_place_aeval_le_coeff_sum v (qs a) (hqs a) _ hT ?_) (apply_nonneg v _) (by positivity)).trans ?_
     · rintro (_ | m)
       · exact le_max_right _ _
-      · exact (hwAux7 m).trans hT
+      · exact (hRatioLe22 m).trans hT
     · rw [mul_left_comm]
       exact mul_le_mul_of_nonneg_left (two_factors_le_weight_product (fun x => v x) g _ (Option.some_ne_none _))
         (by positivity)
@@ -337,13 +326,11 @@ theorem infinite_place_val_chart_coeff_le (g : ℕ) (hS : S.DataAndLawsOfSize g 
 
 theorem finite_place_val_chart_coeff_le (g : ℕ) (hS : S.DataAndLawsOfSize g θ) (hθ : IntermediateField.adjoin ℚ {θ} = ⊤)
     (n : Fin N → ℕ) {d : ℕ}
-    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen
-        (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
+    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
     {F : Type} [Field F] [NumberField F] (z : RationalPoint2 (gen (coordinateGenerators θ lam y)) F)
-    (hA : ∀ t ∈ specialisationGenerators S θ lam y hθ n shiftDerivation, t ∈ z.A) (hx : ∀ b,
-        pairCoords (coordinateGenerators θ lam y) b ∈ z.A)
+    (hA : ∀ t ∈ specialisationGenerators S θ lam y hθ n shiftDerivation, t ∈ z.A) (hx : ∀ b, pairCoords (coordinateGenerators θ lam y) b ∈ z.A)
     (j : Fin N) (b : Fin (S.r + 1)) (hb : z.val (trivialAbelianVariety S θ lam y j b) ≠ 0) (w : FinitePlace F)
-    (hwAux7 : ∀ l, w (z.val (trivialAbelianVariety S θ lam y j l) / z.val (trivialAbelianVariety S θ lam y j b)) ≤ 1) (i : Fin p)
+    (hRatioLe22 : ∀ l, w (z.val (trivialAbelianVariety S θ lam y j l) / z.val (trivialAbelianVariety S θ lam y j b)) ≤ 1) (i : Fin p)
     (l : Fin (S.r + 1)) :
     w (z.val (chartCoeff S θ lam y hθ j b i l)) ≤ weightProduct (fun x => w x) g (specialisedParameters S θ lam y hθ z) := by
   obtain ⟨qs, hqs, heq⟩ := exists_val_chart_coeff_expansion S θ lam y g hS hθ n shiftDerivation z hA hx j b hb i l
@@ -360,6 +347,6 @@ theorem finite_place_val_chart_coeff_le (g : ℕ) (hS : S.DataAndLawsOfSize g θ
     (two_factors_le_weight_product (fun x => w x) g _ (Option.some_ne_none _))
   rintro (_ | m)
   · exact le_max_right _ _
-  · exact (hwAux7 m).trans hT
+  · exact (hRatioLe22 m).trans hT
 
 end ArithmeticResults.LogCotangent2.CoordinateHeightReduction

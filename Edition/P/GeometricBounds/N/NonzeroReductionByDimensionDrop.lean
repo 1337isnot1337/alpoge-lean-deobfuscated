@@ -38,8 +38,8 @@ theorem size_mono35 {n : ℕ} (P : SectionProblem n) {g g' : ℕ} (hg : g ≤ g'
     P.Size2 g' := by
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨has_point_expansion_mono7 hg h1, graded_family_mono14 P.B hg h2, h3.trans hg, fun C hC => ?_⟩
-  obtain ⟨c1, c2, finiteness_branch_of_auxiliary_results⟩ := h4 C hC
-  exact ⟨has_point_expansion_mono7 hg c1, graded_family_mono14 C.Y hg c2, alg_of_size_mono2 hg finiteness_branch_of_auxiliary_results⟩
+  obtain ⟨c1, c2, hThird⟩ := h4 C hC
+  exact ⟨has_point_expansion_mono7 hg c1, graded_family_mono14 C.Y hg c2, alg_of_size_mono2 hg hThird⟩
 
 theorem exists_ne_zero_of_ne_zero_mem_span {K : Type} [Field K] [CharZero K] {N : ℕ} {e : Fin N → K} {f : K}
     (hf : f ∈ rationalSpan e) (h0 : f ≠ 0) : ∃ l, e l ≠ 0 := by
@@ -68,13 +68,13 @@ theorem rec {G : ℕ → ℕ} (hG : Good G) (hS : BasisShrinking G) (s n L : ℕ
     intro k e hk he f hf h0 hSolution
     by_cases hA : ∃ l, ¬ P.SatisfiesLogAndRegularBounds L (e l)
     · have hst : s ≤ G^[k] s := hG.le_growth_iterate k s
-      obtain ⟨e', heBound2, hsub, hSpan⟩ :=
+      obtain ⟨e', hESpec, hsub, hEBound⟩ :=
         hS (G^[k] s) n L N P e (size_mono35 P hst hP) he (hs.trans hst) hA
       have he'' : P.B.StructuralData (G^[k + 1] s) e' := by
         rwa [Function.iterate_succ_apply']
-      obtain ⟨b, hb, hNonneg6, hbs, hba⟩ :=
-        ih (k + 1) e' (by omega) he'' f (hSpan f hf hSolution) h0 hSolution
-      refine ⟨b, ?_, hNonneg6, hbs, hba⟩
+      obtain ⟨b, hb, hbNe13, hbs, hba⟩ :=
+        ih (k + 1) e' (by omega) he'' f (hEBound f hf hSolution) h0 hSolution
+      refine ⟨b, ?_, hbNe13, hbs, hba⟩
       have hle : rationalSpan e' ≤ rationalSpan e :=
         Submodule.span_le.mpr (Set.range_subset_iff.mpr hsub)
       exact hle hb
@@ -86,12 +86,12 @@ theorem rec {G : ℕ → ℕ} (hG : Good G) (hS : BasisShrinking G) (s n L : ℕ
 end nonzero_reduction_from_dimension_drop
 
 theorem nonzero_reduction_from_dimension_drop : NonzeroReductionFromDimensionDrop := by
-  intro G G' hIndexJ hS s n L N P e hP he hL f hf h0 hSolution
-  obtain ⟨b, hb, hNonneg6, hbs, hba⟩ :=
-    nonzero_reduction_from_dimension_drop.rec hIndexJ.1 hS s n L P hP hL N 0 e (by simpa using he.1)
+  intro G G' hGRel hS s n L N P e hP he hL f hf h0 hSolution
+  obtain ⟨b, hb, hbNe13, hbs, hba⟩ :=
+    nonzero_reduction_from_dimension_drop.rec hGRel.1 hS s n L P hP hL N 0 e (by simpa using he.1)
       (by simpa using he) f hf h0 hSolution
-  refine ⟨b, hb, hNonneg6, nonzero_reduction_from_dimension_drop.alg_of_size_mono2 ?_ hbs, hba⟩
-  have h1 : s ≤ G^[99] s := hIndexJ.1.le_growth_iterate 99 s
-  exact (hIndexJ.1.iterate_growth_le_tower h1 le_rfl).trans (hIndexJ.2 s)
+  refine ⟨b, hb, hbNe13, nonzero_reduction_from_dimension_drop.alg_of_size_mono2 ?_ hbs, hba⟩
+  have h1 : s ≤ G^[99] s := hGRel.1.le_growth_iterate 99 s
+  exact (hGRel.1.iterate_growth_le_tower h1 le_rfl).trans (hGRel.2 s)
 
 end ArithmeticCore.MilnorWood2.Cone

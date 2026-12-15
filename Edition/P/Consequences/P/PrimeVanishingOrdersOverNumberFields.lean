@@ -29,17 +29,17 @@ private theorem natCast_mem_asIdeal_of_valuation_lt_one {w : HeightOneSpectrum (
 
 theorem order_natCast_eq_zero_of_not_dvd {w : HeightOneSpectrum (𝓞 L)} {l n : ℕ} (hl : l.Prime)
     (hw : w.valuation L (l : L) < 1) (hn : ¬ l ∣ n) : projectiveVanishingOrder w (n : L) = 0 := by
-  have hLogAux := natCast_mem_asIdeal_of_valuation_lt_one hw
-  have hNormEq : (n : 𝓞 L) ∉ w.asIdeal := by
-    intro hNormEq
+  have hMem := natCast_mem_asIdeal_of_valuation_lt_one hw
+  have hnNotMem : (n : 𝓞 L) ∉ w.asIdeal := by
+    intro hnNotMem
     obtain ⟨a, b, hab⟩ : IsCoprime (l : ℤ) (n : ℤ) :=
       Nat.isCoprime_iff_coprime.2 ((Nat.Prime.coprime_iff_not_dvd hl).2 hn)
     have h1 : (a : 𝓞 L) * (l : 𝓞 L) + (b : 𝓞 L) * (n : 𝓞 L) = 1 := by
       exact_mod_cast congrArg (Int.cast : ℤ → 𝓞 L) hab
     apply w.isPrime.ne_top
     rw [Ideal.eq_top_iff_one, ← h1]
-    exact add_mem (Ideal.mul_mem_left _ _ hLogAux) (Ideal.mul_mem_left _ _ hNormEq)
-  exact NumberFieldHeights.vanishingOrder_natCast_of_dvd_pow w hNormEq (dvd_pow_self n one_ne_zero)
+    exact add_mem (Ideal.mul_mem_left _ _ hMem) (Ideal.mul_mem_left _ _ hnNotMem)
+  exact NumberFieldHeights.vanishingOrder_natCast_of_dvd_pow w hnNotMem (dvd_pow_self n one_ne_zero)
 
 theorem order_natCast_pos {w : HeightOneSpectrum (𝓞 L)} {l : ℕ} (hl : l ≠ 0)
     (hw : w.valuation L (l : L) < 1) :

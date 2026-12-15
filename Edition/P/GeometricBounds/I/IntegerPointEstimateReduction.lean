@@ -30,7 +30,7 @@ theorem sub_dvd_prod_ioi_sub {d : ℕ} (y : Fin d → ℤ) {i j : Fin d} (h : i 
 end integer_estimate_reduction
 
 theorem integer_estimate_reduction : IntegerDifferencesRadicalReduction := by
-  intro sums2 points d ε hε
+  intro hSetup points d ε hε
   obtain ⟨B, hB⟩ := points d 1 ε hε
   refine ⟨Real.exp B, fun y hy hg a b => ?_⟩
   have hd : Nonempty (Fin d × Fin d) := by
@@ -40,7 +40,7 @@ theorem integer_estimate_reduction : IntegerDifferencesRadicalReduction := by
   set P : ℤ := ∏ i, ∏ j ∈ Finset.Ioi i, (y i - y j) with hMonic71
   have hP : P ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => Finset.prod_ne_zero_iff.2 fun j hj =>
     sub_ne_zero.2 (hy.ne (Finset.mem_Ioi.1 hj).ne)
-  have hMemRadical : 0 < radical3 P :=
+  have hProdPos : 0 < radical3 P :=
     Finset.prod_pos fun p hp => by exact_mod_cast Nat.pos_of_mem_primeFactors hp
   have key := hB ℚ (by simp) (fun i => (y i : ℚ)) (Int.cast_injective.comp hy)
   have hH : diffHeight2 (fun i => (y i : ℚ)) =
@@ -52,9 +52,9 @@ theorem integer_estimate_reduction : IntegerDifferencesRadicalReduction := by
     ext p
     simp
   have hS : primeSum2 (collisionPlaces fun i => (y i : ℚ)) ≤ Real.log (radical3 P) := by
-    obtain ⟨hfin, hsum⟩ := sums2.2.2.2 P hP
+    obtain ⟨hfin, hsum⟩ := hSetup.2.2.2 P hP
     rw [← hsum]
-    refine (sums2.1 ℚ _ _).2 hfin ?_
+    refine (hSetup.1 ℚ _ _).2 hfin ?_
     intro w hw
     obtain ⟨i, j, a', b', hij, hlt⟩ := hw
     obtain ⟨c, hc⟩ := integer_estimate_reduction.sub_dvd_prod_ioi_sub y hij
@@ -80,7 +80,7 @@ theorem integer_estimate_reduction : IntegerDifferencesRadicalReduction := by
     _ ≤ Real.exp B * radical3 P ^ (1 + ε) := by
       rcases le_or_gt (M : ℝ) 0 with h | h
       · exact h.trans hR
-      · rw [← Real.exp_log h, Real.rpow_def_of_pos hMemRadical, ← Real.exp_add]
+      · rw [← Real.exp_log h, Real.rpow_def_of_pos hProdPos, ← Real.exp_add]
         apply Real.exp_le_exp.2
         have := mul_le_mul_of_nonneg_left hS (by linarith : (0 : ℝ) ≤ 1 + ε)
         nlinarith

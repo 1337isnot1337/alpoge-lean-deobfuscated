@@ -28,13 +28,13 @@ theorem exists_common_specialization [IsAlgClosed k] [CharZero k] [Fintype ι] [
     (p0 : ∑ j, a i₀ j * x j ≠ 0) : ∃ (E : Type) (_ : Field E) (_ : Algebra k E) (_ : OneVariableFunctionField k E) (α : ν → E) (v v' : IndexSet k E) (s : ν → k),
       (∀ P : MvPolynomial ν k, aeval ξ P = 0 → aeval α P = 0) ∧ (∀ j, v.OrderGE (α j - algebraMap k E (x j)) 1) ∧ (∀ j, v'.OrderGE (α j - algebraMap k E (s j)) 1) ∧ ∀ i, ∑ j, a i j * s j = 0 := by
   let S := Algebra.adjoin k (range ξ)
-  let combined : ν → S := fun j => ⟨ξ j, Algebra.subset_adjoin ⟨j, rfl⟩⟩
-  have ev : ∀ P : MvPolynomial ν k, ((aeval combined P : S) : K) = aeval ξ P := fun P => comp_aeval_apply combined S.val P
-  have sj : Function.Surjective (aeval combined : MvPolynomial ν k →ₐ[k] S) := fun b => by
+  let xiSub : ν → S := fun j => ⟨ξ j, Algebra.subset_adjoin ⟨j, rfl⟩⟩
+  have ev : ∀ P : MvPolynomial ν k, ((aeval xiSub P : S) : K) = aeval ξ P := fun P => comp_aeval_apply xiSub S.val P
+  have sj : Function.Surjective (aeval xiSub : MvPolynomial ν k →ₐ[k] S) := fun b => by
     obtain ⟨P, hP⟩ := (Algebra.adjoin_range_eq_range_aeval k _).le b.2
     exact ⟨P, Subtype.ext ((ev P).trans hP)⟩
-  let g : MvPolynomial ι k →ₐ[k] S := aeval fun i => ∑ j, a i j • combined j
-  have hg : ∀ (B : Type) [CommRing B] [Algebra k B] (f : S →ₐ[k] B) G, f (g G) = aeval (fun i => ∑ j, a i j • f (combined j)) G := fun B _ _ f G => by
+  let g : MvPolynomial ι k →ₐ[k] S := aeval fun i => ∑ j, a i j • xiSub j
+  have hg : ∀ (B : Type) [CommRing B] [Algebra k B] (f : S →ₐ[k] B) G, f (g G) = aeval (fun i => ∑ j, a i j • f (xiSub j)) G := fun B _ _ f G => by
     rw [comp_aeval_apply]; simp only [map_sum, map_smul]
   let _i : Algebra (MvPolynomial ι k) S := g.toRingHom.toAlgebra
   let _i : Algebra (MvPolynomial ι k) K := ((algebraMap S K).comp (algebraMap (MvPolynomial ι k) S)).toAlgebra
@@ -50,9 +50,9 @@ theorem exists_common_specialization [IsAlgClosed k] [CharZero k] [Fintype ι] [
       refine u.mul ((isIntegral_algebraMap_iff (B := K)).1 ((hi l).map_of_comp_eq hy.aevalEquiv.symm.toRingHom (RingHom.id K) (RingHom.ext fun b => ?_)))
       obtain ⟨G, rfl⟩ := hy.aevalEquiv.surjective b
       exact (congrArg (algebraMap _ K) (hy.aevalEquiv.symm_apply_apply G)).trans ((hg K S.val G).trans (hy.algebraMap_aevalEquiv G).symm)⟩
-  obtain ⟨ex, hex⟩ : ∃ ex : S →ₐ[k] k, ∀ P, ex (aeval combined P) = aeval x P :=
+  obtain ⟨ex, hex⟩ : ∃ ex : S →ₐ[k] k, ∀ P, ex (aeval xiSub P) = aeval x P :=
     ⟨AlgHom.liftOfSurjective _ sj (aeval x) fun P m => hx P ((ev P).symm.trans (congrArg Subtype.val m)), AlgHom.liftOfSurjective_apply _ _ _ _⟩
-  have exp_neg_nat_le_one : ∀ j, ex (combined j) = x j := fun j => by have := hex (X j); rwa [aeval_X, aeval_X] at this
+  have hExCombined : ∀ j, ex (xiSub j) = x j := fun j => by have := hex (X j); rwa [aeval_X, aeval_X] at this
   obtain ⟨p, hp⟩ : ∃ p : ι → k, ∀ i, ∑ j, a i j * x j = p i := ⟨_, fun _ => rfl⟩
   rw [hp] at p0
   let φ : MvPolynomial ι k →ₐ[k] Polynomial k := aeval fun i => p i • Polynomial.X
@@ -65,23 +65,23 @@ theorem exists_common_specialization [IsAlgClosed k] [CharZero k] [Fintype ι] [
     rw [show φ G = 0 from m, map_zero] at this
     show ex (g G) = 0
     rw [hg, this]
-    simp only [exp_neg_nat_le_one, smul_eq_mul, hp, mul_one]
+    simp only [hExCombined, smul_eq_mul, hp, mul_one]
   let E := Q.ResidueField
   let f : S →ₐ[k] E := IsScalarTower.toAlgHom k S E
-  have hAtZero3 : ∀ b, f b = 0 ↔ b ∈ Q := fun b => Ideal.algebraMap_residueField_eq_zero
-  have fg : ∀ G, f (g G) = 0 ↔ φ G = 0 := fun G => (hAtZero3 _).trans (SetLike.ext_iff.1 lo.over G).symm
-  obtain ⟨T, hT⟩ : ∃ T : E, ∀ i, ∑ j, a i j • f (combined j) = p i • T := ⟨(p i₀)⁻¹ • ∑ j, a i₀ j • f (combined j), fun i => by
+  have hfZeroIff : ∀ b, f b = 0 ↔ b ∈ Q := fun b => Ideal.algebraMap_residueField_eq_zero
+  have fg : ∀ G, f (g G) = 0 ↔ φ G = 0 := fun G => (hfZeroIff _).trans (SetLike.ext_iff.1 lo.over G).symm
+  obtain ⟨T, hT⟩ : ∃ T : E, ∀ i, ∑ j, a i j • f (xiSub j) = p i • T := ⟨(p i₀)⁻¹ • ∑ j, a i₀ j • f (xiSub j), fun i => by
     have := (fg (X i - p i • (p i₀)⁻¹ • X i₀)).2 (by simp only [φ, map_sub, map_smul, aeval_X, inv_smul_smul₀ p0, sub_self])
     rwa [hg, map_sub, map_smul, map_smul, aeval_X, aeval_X, sub_eq_zero] at this⟩
-  have hUSpec3 : ∀ G, f (g G) = aeval (fun i => p i • T) G := fun G => by rw [hg, _root_.funext hT]
-  have pairGradingTwist : Transcendental k T := fun ⟨u, u0, e⟩ => u0 (by
+  have hfgEval : ∀ G, f (g G) = aeval (fun i => p i • T) G := fun G => by rw [hg, _root_.funext hT]
+  have hTTransc : Transcendental k T := fun ⟨u, u0, e⟩ => u0 (by
     have q : φ (Polynomial.aeval ((p i₀)⁻¹ • X i₀) u) = u := by
       rw [← Polynomial.aeval_algHom_apply, map_smul, aeval_X, inv_smul_smul₀ p0, Polynomial.aeval_X_left_apply]
-    rw [← q, ← fg, hUSpec3, ← hφ, q, e])
+    rw [← q, ← fg, hfgEval, ← hφ, q, e])
   have mem : ∀ B : Subring E, (∀ c, algebraMap k E c ∈ B) → T ∈ B → ∀ b, IsIntegral B (f b) := fun B o t b =>
     (Algebra.IsIntegral.isIntegral (R := MvPolynomial ι k) b).map_of_comp_eq ((f.comp g).toRingHom.codRestrict B fun G => by
       show f (g G) ∈ B
-      rw [hUSpec3]
+      rw [hfgEval]
       exact eval₂_mem (fun _ _ => o _) fun i => by rw [Algebra.smul_def]; exact B.mul_mem (o _) t) f.toRingHom rfl
   have _i : Algebra.FiniteType k S := .of_surjective _ sj
   have _i : Algebra.EssFiniteType k E := .comp k S E
@@ -93,21 +93,21 @@ theorem exists_common_specialization [IsAlgClosed k] [CharZero k] [Fintype ι] [
     obtain ⟨u, w, -, rfl⟩ := IsFractionRing.div_surjective (S ⧸ Q) z
     rw [div_eq_mul_inv]
     exact (i u).isAlgebraic.mul (i w).isAlgebraic.inv⟩
-  have hAdmissible4 : OneVariableFunctionField k E := ⟨T, pairGradingTwist, Algebra.finite_of_essFiniteType_of_isAlgebraic⟩
-  have fa : ∀ P : MvPolynomial ν k, aeval (fun j => f (combined j)) P = f (aeval combined P) := fun P => (comp_aeval_apply combined f P).symm
-  obtain ⟨v, hWitness⟩ := exists_place_specializing (fun j => f (combined j)) x (by_contra fun n => pairGradingTwist (by
+  have hEStruct : OneVariableFunctionField k E := ⟨T, hTTransc, Algebra.finite_of_essFiniteType_of_isAlgebraic⟩
+  have fa : ∀ P : MvPolynomial ν k, aeval (fun j => f (xiSub j)) P = f (aeval xiSub P) := fun P => (comp_aeval_apply xiSub f P).symm
+  obtain ⟨v, hvSpec⟩ := exists_place_specializing (fun j => f (xiSub j)) x (by_contra fun n => hTTransc (by
     rw [← inv_smul_smul₀ p0 T, ← hT]
     exact ((IsIntegral.sum _ fun j _ => (IsAlgebraic.isIntegral (by_contra fun q => n ⟨j, q⟩)).smul _).smul _).isAlgebraic))
-    fun P z => (hex P).symm.trans (le ((hAtZero3 _).1 ((fa P).symm.trans z)))
-  obtain ⟨w, hw⟩ := exists_place_specializing (fun _ : Unit => T) 0 ⟨(), pairGradingTwist⟩ fun P z => by
-    rw [(algebraicIndependent_unique_type_iff.2 pairGradingTwist).eq_zero_of_aeval_eq_zero P z, map_zero]
-  have wLift : w.OrderGE T 1 := by simpa using hw ()
-  choose s hs using fun j => w.exists_const_order_sub_ge_one (u := f (combined j)) (by
-    obtain ⟨c, hc⟩ := IsIntegrallyClosed.isIntegral_iff.1 (show IsIntegral w.val.valuationSubring (f (combined j)) from
-      mem w.val.valuationSubring.toSubring (fun c => w.ordGe_zero_iff.1 (w.ordGe_zero_algebraMap c)) (w.ordGe_zero_iff.1 (wLift.mono zero_le_one)) _)
+    fun P z => (hex P).symm.trans (le ((hfZeroIff _).1 ((fa P).symm.trans z)))
+  obtain ⟨w, hw⟩ := exists_place_specializing (fun _ : Unit => T) 0 ⟨(), hTTransc⟩ fun P z => by
+    rw [(algebraicIndependent_unique_type_iff.2 hTTransc).eq_zero_of_aeval_eq_zero P z, map_zero]
+  have hwT : w.OrderGE T 1 := by simpa using hw ()
+  choose s hs using fun j => w.exists_const_order_sub_ge_one (u := f (xiSub j)) (by
+    obtain ⟨c, hc⟩ := IsIntegrallyClosed.isIntegral_iff.1 (show IsIntegral w.val.valuationSubring (f (xiSub j)) from
+      mem w.val.valuationSubring.toSubring (fun c => w.ordGe_zero_iff.1 (w.ordGe_zero_algebraMap c)) (w.ordGe_zero_iff.1 (hwT.mono zero_le_one)) _)
     exact w.ordGe_zero_iff.2 (hc ▸ c.2))
-  refine ⟨E, inferInstance, inferInstance, hAdmissible4, _, v, w, s, fun P z => by rw [fa, show aeval combined P = 0 from Subtype.ext ((ev P).trans z), map_zero], hWitness, hs, fun i => w.ordGe_one_algebraMap_iff.1 ?_⟩
-  have := (wLift.smul (p i)).sub2 (IndexSet.OrderGE.sum2 (s := Finset.univ) fun j _ => (hs j).smul (a i j))
+  refine ⟨E, inferInstance, inferInstance, hEStruct, _, v, w, s, fun P z => by rw [fa, show aeval xiSub P = 0 from Subtype.ext ((ev P).trans z), map_zero], hvSpec, hs, fun i => w.ordGe_one_algebraMap_iff.1 ?_⟩
+  have := (hwT.smul (p i)).sub2 (IndexSet.OrderGE.sum2 (s := Finset.univ) fun j _ => (hs j).smul (a i j))
   simp only [smul_sub, Finset.sum_sub_distrib, hT, sub_sub_cancel] at this
   simpa only [map_sum, map_mul, Algebra.smul_def] using this
 end

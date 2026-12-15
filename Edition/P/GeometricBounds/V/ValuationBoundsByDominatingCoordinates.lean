@@ -20,10 +20,10 @@ open MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta CombinedExplici
 namespace valuation_bounds_of_coordinate_bounds
 
 theorem pow_mul_le_of_dominating_factor {Γ : Type*} [LinearOrderedCommGroupWithZero Γ] {a b Y V D : Γ} {m e L : ℕ}
-    (hY : 1 ≤ Y) (hA : a * (Y * b) ≤ V ^ m) (hD : D ≤ Y ^ e) (hExpAux3 : e ≤ L) :
+    (hY : 1 ≤ Y) (hA : a * (Y * b) ≤ V ^ m) (hD : D ≤ Y ^ e) (heLeL : e ≤ L) :
     a ^ L * (b ^ L * D) ≤ V ^ (m * L) :=
   calc a ^ L * (b ^ L * D) ≤ a ^ L * (b ^ L * Y ^ L) :=
-        mul_le_mul' le_rfl (mul_le_mul' le_rfl (hD.trans (pow_le_pow_right' hY hExpAux3)))
+        mul_le_mul' le_rfl (mul_le_mul' le_rfl (hD.trans (pow_le_pow_right' hY heLeL)))
     _ = (a * (Y * b)) ^ L := by rw [mul_pow, mul_pow]; ac_rfl
     _ ≤ (V ^ m) ^ L := pow_le_pow_left' hA L
     _ = V ^ (m * L) := (pow_mul _ _ _).symm
@@ -41,11 +41,11 @@ theorem pow_mul_le_of_scaled_bounds {Γ : Type*} [LinearOrderedCommGroupWithZero
     calc (1 : Γ) ≤ Y ^ (2 * n) * (p ^ (k + 1) * W) := h1
       _ = Y ^ (2 * n) * p ^ k * (p * W) := by rw [pow_succ]; ac_rfl
       _ ≤ Y ^ (2 * n) * p ^ k * W₀ := mul_le_mul' le_rfl h5
-  have hRev : Y ^ k = Y ^ e * Y ^ (2 * n * m) := by rw [hk, pow_add]
+  have hYPowSplit : Y ^ k = Y ^ e * Y ^ (2 * n * m) := by rw [hk, pow_add]
   have e1 : (Y ^ (2 * n) * p ^ k * W₀) ^ m = Y ^ (2 * n * m) * p ^ (m * k) * W₀ ^ m := by
     rw [mul_pow, mul_pow, ← pow_mul, ← pow_mul, mul_comm k m]
   have e2 : (a * (Y * b)) ^ k = a ^ k * Y ^ e * Y ^ (2 * n * m) * b ^ k := by
-    rw [mul_pow, mul_pow, hRev]; ac_rfl
+    rw [mul_pow, mul_pow, hYPowSplit]; ac_rfl
   calc a ^ (k + 1) * (b ^ (k + 1) * D) = (a * b) ^ k * (a * (D * b)) := by
         rw [pow_succ, pow_succ, mul_pow]; ac_rfl
     _ ≤ (a * b) ^ k * Y ^ e := mul_le_mul' le_rfl hD
@@ -80,36 +80,36 @@ end valuation_bounds_of_coordinate_bounds
 
 theorem valuation_bounds_of_coordinate_bounds : PoweredReductionFromVolumeFacts := by
   intro hDL n e P b Δ hb hΔ
-  refine ⟨fun C hC O hOAux4 hTMem8 => ?_, fun C hC O hOAux4 hTMem8 => ?_⟩
+  refine ⟨fun C hC O hOMem7 hOAdmissible => ?_, fun C hC O hOMem7 hOAdmissible => ?_⟩
   · obtain ⟨i, hi1, hiSpec2⟩ := valuation_bounds_of_coordinate_bounds.exists_dominating_coordinate P C O
-    obtain ⟨u, hu⟩ := (hb i).1 C hC O hOAux4 hTMem8
-    have hD := (hΔ C hC O hTMem8).1 _ hi1 hiSpec2
+    obtain ⟨u, hu⟩ := (hb i).1 C hC O hOMem7 hOAdmissible
+    have hD := (hΔ C hC O hOAdmissible).1 _ hi1 hiSpec2
     refine ⟨u, ?_⟩
     unfold DifferentialField.Le at hu ⊢
     simp only [map_mul, map_pow] at hu hD ⊢
     exact valuation_bounds_of_coordinate_bounds.pow_mul_le_of_dominating_factor hi1 hu hD (by omega)
   · obtain ⟨i, hi1, hiSpec2⟩ := valuation_bounds_of_coordinate_bounds.exists_dominating_coordinate P C O
-    have hKeyIneq := P.sub hC
-    have hD1 := (hΔ C hKeyIneq O hTMem8).1 _ hi1 hiSpec2
-    have hBoundD := (hΔ C hKeyIneq O hTMem8).2 _ hi1 hiSpec2
-    obtain ⟨u, hu, hle | ⟨π, hPiValue, hPiNeZero, hEvent⟩⟩ := (hb i).2 C hC O hTMem8
+    have hSubC := P.sub hC
+    have hD1 := (hΔ C hSubC O hOAdmissible).1 _ hi1 hiSpec2
+    have hDSecond := (hΔ C hSubC O hOAdmissible).2 _ hi1 hiSpec2
+    obtain ⟨u, hu, hle | ⟨π, hPiMem17, hPiCond, hPiBound5⟩⟩ := (hb i).2 C hC O hOAdmissible
     · refine ⟨u, hu, ?_⟩
       unfold DifferentialField.Le at hle ⊢
       simp only [map_mul, map_pow] at hle hD1 ⊢
       exact valuation_bounds_of_coordinate_bounds.pow_mul_le_of_dominating_factor hi1 hle hD1 (by omega)
-    · have hPiNe : π ≠ 0 := by
+    · have hPiNeZero2 : π ≠ 0 := by
         rintro rfl
-        simp at hPiNeZero
-      obtain ⟨u₀, hAux4, h0⟩ := (hDL n C.Y O).2.2 π hPiNe hOAux4 hPiValue
-      obtain ⟨u', hu'⟩ := (hb i).1 C hKeyIneq O hOAux4 hTMem8
-      refine ⟨u₀, hAux4, ?_⟩
+        simp at hPiCond
+      obtain ⟨u₀, hu0Mem, h0⟩ := (hDL n C.Y O).2.2 π hPiNeZero2 hOMem7 hPiMem17
+      obtain ⟨u', hu'⟩ := (hb i).1 C hSubC O hOMem7 hOAdmissible
+      refine ⟨u₀, hu0Mem, ?_⟩
       have h3 := h0 u'
       have h5 := h0 u
-      have h4 := hEvent _ hi1 hiSpec2
+      have h4 := hPiBound5 _ hi1 hiSpec2
       have hx : O.valuation (π ^ (e + 2 * n * P.m + 1) * placeVolumeSum C.Y.D u) ≠ 0 :=
-        (Valuation.ne_zero_iff _).2 hPiNeZero
+        (Valuation.ne_zero_iff _).2 hPiCond
       unfold DifferentialField.Le at hu' h3 h5 ⊢
-      simp only [map_mul, map_pow, map_inv₀, pow_one] at hu' h3 h5 h4 hx hBoundD ⊢
-      exact valuation_bounds_of_coordinate_bounds.pow_mul_le_of_scaled_bounds rfl hu' hBoundD h3 hx h4 h5
+      simp only [map_mul, map_pow, map_inv₀, pow_one] at hu' h3 h5 h4 hx hDSecond ⊢
+      exact valuation_bounds_of_coordinate_bounds.pow_mul_le_of_scaled_bounds rfl hu' hDSecond h3 hx h4 h5
 
 end ArithmeticCore.MilnorWood2.Cone

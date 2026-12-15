@@ -75,22 +75,22 @@ theorem nonvanishing_form_off_support : NonvanishingFormOffSupport := by
   intro k _ _ V D x hx
   classical
   obtain ⟨b₀, hx₀⟩ := V.covers2 x
-  have hXBound4 : x ∉ V.X.zeroLocus (U := (V.chart2 b₀).1) (D.ideal (V.chart2 b₀)) := by
+  have hxNotZero : x ∉ V.X.zeroLocus (U := (V.chart2 b₀).1) (D.ideal (V.chart2 b₀)) := by
     rwa [← D.mem_support_iff_of_mem hx₀]
-  obtain ⟨f, hDeg4, hfx⟩ : ∃ f ∈ D.ideal (V.chart2 b₀), x ∈ V.X.basicOpen f := by
+  obtain ⟨f, hfIdeal, hfx⟩ : ∃ f ∈ D.ideal (V.chart2 b₀), x ∈ V.X.basicOpen f := by
     by_contra h
     push Not at h
-    exact hXBound4 ((Scheme.mem_zeroLocus_iff _ _ _).2 h)
+    exact hxNotZero ((Scheme.mem_zeroLocus_iff _ _ _).2 h)
   have : Nonempty (V.chart2 b₀).1 := ⟨⟨x, hx₀⟩⟩
-  set factorialBoundedForms : V.K := V.X.germToFunctionField (V.chart2 b₀).1 f with hfK
-  have hGerm3 : ∀ z (hz : z ∈ (V.chart2 b₀).1),
-      algebraMap _ V.K (V.X.presheaf.germ (V.chart2 b₀).1 z hz f) = factorialBoundedForms := fun z hz =>
+  set fK : V.K := V.X.germToFunctionField (V.chart2 b₀).1 f with hfK
+  have hGermEq : ∀ z (hz : z ∈ (V.chart2 b₀).1),
+      algebraMap _ V.K (V.X.presheaf.germ (V.chart2 b₀).1 z hz f) = fK := fun z hz =>
     Scheme.algebraMap_germ_eq_germToFunctionField _ hz f
-  have hmem : factorialBoundedForms ∈ Algebra.adjoin k (Set.range fun i => V.coord i / V.coord b₀) :=
-    (V.regularIff b₀ factorialBoundedForms).1 fun z hz => ⟨_, hGerm3 z hz⟩
+  have hmem : fK ∈ Algebra.adjoin k (Set.range fun i => V.coord i / V.coord b₀) :=
+    (V.regularIff b₀ fK).1 fun z hz => ⟨_, hGermEq z hz⟩
   rw [Algebra.adjoin_range_eq_range_aeval] at hmem
   obtain ⟨P, hP⟩ := hmem
-  replace hP : aeval (fun i => V.coord i / V.coord b₀) P = factorialBoundedForms := hP
+  replace hP : aeval (fun i => V.coord i / V.coord b₀) P = fK := hP
   obtain ⟨⟨β, hβ⟩, hint⟩ :=
     IsLocalization.exist_integer_multiples_of_finset (nonZeroDivisors (𝓞 k)) P.coeffs
   obtain ⟨Q, hQ⟩ :
@@ -99,52 +99,52 @@ theorem nonvanishing_form_off_support : NonvanishingFormOffSupport := by
     refine MvPolynomial.mem_range_map_iff_coeffs_subset.2 fun a ha => ?_
     obtain ⟨α, hα, rfl⟩ := (MvPolynomial.mem_coeffs_iff).1 ha
     rw [coeff_C_mul]
-    have hNonzero : P.coeff α ≠ 0 := by
+    have hCoeffNe : P.coeff α ≠ 0 := by
       intro h0
       rw [MvPolynomial.mem_support_iff, coeff_C_mul, h0, mul_zero] at hα
       exact hα rfl
-    obtain ⟨r, hr⟩ := hint _ (MvPolynomial.coeff_mem_coeffs _ hNonzero)
+    obtain ⟨r, hr⟩ := hint _ (MvPolynomial.coeff_mem_coeffs _ hCoeffNe)
     exact ⟨r, by rw [hr, Algebra.smul_def]⟩
-  have hBeta : algebraMap (𝓞 k) k β ≠ 0 := by
+  have hBetaNe : algebraMap (𝓞 k) k β ≠ 0 := by
     rw [map_ne_zero_iff _ (IsFractionRing.injective (𝓞 k) k)]
     exact nonZeroDivisors.ne_zero hβ
-  set betaImage : V.K := algebraMap k V.K (algebraMap (𝓞 k) k β) with hAlgMapNeZero
-  have hBetaImageNeZero : betaImage ≠ 0 := (map_ne_zero _).2 hBeta
+  set betaK : V.K := algebraMap k V.K (algebraMap (𝓞 k) k β) with hAlgMapNeZero
+  have hBetaImageNeZero : betaK ≠ 0 := (map_ne_zero _).2 hBetaNe
   set n := Q.totalDegree
   have heval : ∀ m, n ≤ m → ∀ b : Fin (V.M + 1),
       aeval (fun i => V.coord i / V.coord b)
           ((homogenizeAt2 Q b₀ m).map (algebraMap (𝓞 k) k)) =
-        (V.coord b₀ / V.coord b) ^ m * (betaImage * factorialBoundedForms) := by
+        (V.coord b₀ / V.coord b) ^ m * (betaK * fK) := by
     intro m hm b
-    have hFun : (fun i => V.coord i / V.coord b) =
+    have hCoordRatio : (fun i => V.coord i / V.coord b) =
         fun i => V.coord b₀ / V.coord b * (V.coord i / V.coord b₀) := by
       funext i
       field_simp [V.coordNeZero b, V.coordNeZero b₀]
-    rw [aeval_def, eval₂_map, hFun, eval_homogenizeAt_scaled _ _ _ hm _ _
+    rw [aeval_def, eval₂_map, hCoordRatio, eval_homogenizeAt_scaled _ _ _ hm _ _
       (div_self (V.coordNeZero b₀)), ← eval₂_map, ← aeval_def, hQ, map_mul, aeval_C, hP]
   have hG : (homogenizeAt2 Q b₀ (n + 1)).IsHomogeneous (n + 1) :=
     homogenizeAt_isHomogeneous Q b₀ (Nat.le_succ n)
-  have hBetaRegular : ∀ b z, z ∈ (V.chart2 b).1 → IsRegularAt2 z betaImage := fun b z hz => by
+  have hBetaRegular : ∀ b z, z ∈ (V.chart2 b).1 → IsRegularAt2 z betaK := fun b z hz => by
     simpa [aeval_C, hAlgMapNeZero] using V.regularAt_aeval_coord_ratios b (C (algebraMap (𝓞 k) k β)) hz
   refine ⟨homogenizeAt2 Q b₀ (n + 1), n + 1, hG, ⟨⟨n + 1, hG⟩, fun z hz b hzb => ?_⟩,
     fun b hxb => ?_⟩
   · obtain ⟨cs, hcs⟩ := (V.mem_chart_iff2 b z).1 hzb b₀
-    by_cases hzMem : z ∈ (V.chart2 b₀).1
-    · have hPointSupport := (D.mem_support_iff_of_mem hzMem).1 hz
-      have hfz : V.X.presheaf.germ (V.chart2 b₀).1 z hzMem f ∈
+    by_cases hMem197 : z ∈ (V.chart2 b₀).1
+    · have hzSupp := (D.mem_support_iff_of_mem hMem197).1 hz
+      have hfz : V.X.presheaf.germ (V.chart2 b₀).1 z hMem197 f ∈
           IsLocalRing.maximalIdeal (V.X.presheaf.stalk z) := by
         rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
-          ← Scheme.mem_basicOpen _ _ z hzMem]
-        exact (Scheme.mem_zeroLocus_iff _ _ _).1 hPointSupport f hDeg4
-      obtain ⟨cβ, hBetaStep2⟩ := hBetaRegular b z hzb
-      refine ⟨cs ^ (n + 1) * cβ * V.X.presheaf.germ (V.chart2 b₀).1 z hzMem f,
+          ← Scheme.mem_basicOpen _ _ z hMem197]
+        exact (Scheme.mem_zeroLocus_iff _ _ _).1 hzSupp f hfIdeal
+      obtain ⟨cβ, hGerm14⟩ := hBetaRegular b z hzb
+      refine ⟨cs ^ (n + 1) * cβ * V.X.presheaf.germ (V.chart2 b₀).1 z hMem197 f,
         Ideal.mul_mem_left _ _ hfz, ?_⟩
-      rw [heval (n + 1) n.le_succ b, map_mul, map_mul, map_pow, hcs, hBetaStep2, hGerm3, mul_assoc]
+      rw [heval (n + 1) n.le_succ b, map_mul, map_mul, map_pow, hcs, hGerm14, hGermEq, mul_assoc]
     · have hcsMemMaximalIdeal : cs ∈ IsLocalRing.maximalIdeal (V.X.presheaf.stalk z) := by
         rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
         intro hu
         obtain ⟨d, hd⟩ := hu.exists_right_inv
-        apply hzMem
+        apply hMem197
         refine (V.mem_chart_iff2 b₀ z).2 fun i => ?_
         obtain ⟨e, he⟩ := (V.mem_chart_iff2 b z).1 hzb i
         refine ⟨e * d, ?_⟩
@@ -163,17 +163,17 @@ theorem nonvanishing_form_off_support : NonvanishingFormOffSupport := by
       rw [heval (n + 1) n.le_succ b, map_mul, hcs, hc₂, heval n le_rfl b, pow_succ]
       ring
   · obtain ⟨cs, hcs⟩ := (V.mem_chart_iff2 b x).1 hxb b₀
-    obtain ⟨cβ, hBetaStep2⟩ := hBetaRegular b x hxb
+    obtain ⟨cβ, hGerm14⟩ := hBetaRegular b x hxb
     have hus : IsUnit cs := isUnit_of_regularAt_inv hcs
       (div_ne_zero (V.coordNeZero b₀) (V.coordNeZero b)) (by
         rw [inv_div]; exact (V.mem_chart_iff2 b₀ x).1 hx₀ b)
-    have hUnitInv2 : IsUnit cβ := isUnit_of_regularAt_inv hBetaStep2 hBetaImageNeZero (by
+    have hcUnit : IsUnit cβ := isUnit_of_regularAt_inv hGerm14 hBetaImageNeZero (by
       simpa [aeval_C, hAlgMapNeZero, map_inv₀] using
         V.regularAt_aeval_coord_ratios b (C (algebraMap (𝓞 k) k β)⁻¹) hxb)
     have huf : IsUnit (V.X.presheaf.germ (V.chart2 b₀).1 x hx₀ f) :=
       (Scheme.mem_basicOpen _ _ x hx₀).1 hfx
     refine ⟨cs ^ (n + 1) * cβ * V.X.presheaf.germ (V.chart2 b₀).1 x hx₀ f,
-      ((hus.pow _).mul hUnitInv2).mul huf, ?_⟩
-    rw [heval (n + 1) n.le_succ b, map_mul, map_mul, map_pow, hcs, hBetaStep2, hGerm3, mul_assoc]
+      ((hus.pow _).mul hcUnit).mul huf, ?_⟩
+    rw [heval (n + 1) n.le_succ b, map_mul, map_mul, map_pow, hcs, hGerm14, hGermEq, mul_assoc]
 
 end ArithmeticCore.V.SchemeSetting2

@@ -28,10 +28,10 @@ namespace Frame
 private theorem is_integral_of_monic_of_integral_coeffs2 {R E : Type*} [CommRing R] [Field E] [Algebra R E] {p : E[X]}
     (hp : p.Monic) (hc : ∀ i, IsIntegral R (p.coeff i)) {v : E} (hWitness : p.eval₂ (RingHom.id E) v = 0) :
     IsIntegral R v := by
-  obtain ⟨q, hq, -, mul_le_shifted_ack_pow⟩ := lifts_and_natDegree_eq_and_monic (f := algebraMap (integralClosure R E) E)
+  obtain ⟨q, hq, -, hqMonic⟩ := lifts_and_natDegree_eq_and_monic (f := algebraMap (integralClosure R E) E)
     ((lifts_iff_coeff_lifts p).2 fun n => ⟨⟨_, hc n⟩, rfl⟩) hp
   rw [← hq, eval₂_map, RingHom.id_comp] at hWitness
-  exact isIntegral_trans v ⟨q, mul_le_shifted_ack_pow, hWitness⟩
+  exact isIntegral_trans v ⟨q, hqMonic, hWitness⟩
 
 private theorem isIntegral_adjoin_of_valuation_bound {z u : K} (hz : Transcendental F z)
     (h : ∀ P : Place2 k L, 0 ≤ P.ord2 (algebraMap K L z) → 0 ≤ P.ord2 (algebraMap K L u)) :
@@ -70,7 +70,7 @@ private theorem ord_aeval_nonneg_of_le_one (P : Place2 k L) {t : L} (ht : P.1 t 
 theorem bounded_of_ord_lower_bound {D : ℕ} {u : K}
     (h : ∀ P : Place2 k L, D * min 0 (P.ord2 (algebraMap K L η.T)) ≤ P.ord2 (algebraMap K L u)) : η.HasPoleBound2 D u := by
   have hT := η.transcendental
-  have hT0 : algebraMap K L η.T ≠ 0 := (_root_.map_ne_zero _).2 hT.ne_zero
+  have hTMapNeZero : algebraMap K L η.T ≠ 0 := (_root_.map_ne_zero _).2 hT.ne_zero
   refine ⟨isIntegral_adjoin_of_valuation_bound k L hT fun P hP => ?_, ?_⟩
   · have := h P
     rwa [min_eq_left hP, mul_zero] at this
@@ -80,7 +80,7 @@ theorem bounded_of_ord_lower_bound {D : ℕ} {u : K}
   refine isIntegral_adjoin_of_valuation_bound k L (fun c => hT (IsAlgebraic.inv_iff.1 c)) fun P hP => ?_
   rw [map_inv₀, ← zpow_neg_one, Place2.order_zpow2] at hP
   rw [map_div₀, map_pow, div_eq_mul_inv, ← zpow_natCast, ← zpow_neg,
-    P.order_mul3 ((_root_.map_ne_zero _).2 hu) (zpow_ne_zero _ hT0), Place2.order_zpow2]
+    P.order_mul3 ((_root_.map_ne_zero _).2 hu) (zpow_ne_zero _ hTMapNeZero), Place2.order_zpow2]
   have := h P
   rw [min_eq_right (by linarith)] at this
   linarith
@@ -116,20 +116,20 @@ theorem triv_bounded_of_simple_branch_points {x : K} (hx : Transcendental F x) {
   have hsep := separating_of_transcendental_map k L hT
   have : CharZero k := charZero_of_injective_algebraMap (algebraMap F k).injective
   set t := algebraMap K L η.T with ht
-  have hStepError : Transcendental k t := hsep.1
-  have hLambdaNonneg : Λ ≠ 0 := by
+  have hTranscendental : Transcendental k t := hsep.1
+  have hLambdaNeZero : Λ ≠ 0 := by
     rintro rfl
     exact η.hMuNe2 (by rw [hμ, map_zero, zero_mul])
   set lambdaMap := Λ.map (algebraMap F k)
-  have hLambdaMapNe : lambdaMap ≠ 0 := (Polynomial.map_ne_zero_iff (algebraMap F k).injective).2 hLambdaNonneg
-  have hNonzero : aeval t lambdaMap ≠ 0 := fun e => hStepError ⟨lambdaMap, hLambdaMapNe, e⟩
+  have hLambdaMapNe : lambdaMap ≠ 0 := (Polynomial.map_ne_zero_iff (algebraMap F k).injective).2 hLambdaNeZero
+  have hAevalNeZero : aeval t lambdaMap ≠ 0 := fun e => hTranscendental ⟨lambdaMap, hLambdaMapNe, e⟩
   refine triv_bounded_of_differential_bound k L hx hμ (fun P => ?_) hs
   rw [← aeval_algebraMap_apply, ← ht, ← aeval_map_algebraMap k]
   rcases le_or_gt 0 (P.ord2 t) with h0 | h0
   · rw [min_eq_left h0, mul_zero, add_zero]
     have hle : P.1 t ≤ 1 := (P.order_nonneg_iff_valuation_le_one2 t).1 h0
     have hsub : t - algebraMap k L (P.ev t) ≠ 0 := fun e =>
-      hStepError (by rw [sub_eq_zero.1 e]; exact isAlgebraic_algebraMap _)
+      hTranscendental (by rw [sub_eq_zero.1 e]; exact isAlgebraic_algebraMap _)
     have hpos : 0 < P.ord2 (t - algebraMap k L (P.ev t)) := (P.order_pos_iff_valuation_lt_one hsub).2 (P.valuation_sub_ev_lt_one hle)
     have hdx : differentialOrder k t P = P.ord2 (t - algebraMap k L (P.ev t)) - 1 := by
       have hd : derivativeWrt k P.u t = derivativeWrt k P.u (t - algebraMap k L (P.ev t)) := by
@@ -138,17 +138,17 @@ theorem triv_bounded_of_simple_branch_points {x : K} (hx : Transcendental F x) {
     rcases h P hle with h1 | h1
     · rw [hdx, h1, sub_self]
       exact ord_aeval_nonneg_of_le_one k L P hle lambdaMap
-    have hRoot5 : lambdaMap.IsRoot (P.ev t) := by rw [IsRoot, eval_map_algebraMap]; exact h1
-    obtain ⟨R, hR⟩ := dvd_iff_isRoot.2 hRoot5
+    have hIsRoot : lambdaMap.IsRoot (P.ev t) := by rw [IsRoot, eval_map_algebraMap]; exact h1
+    obtain ⟨R, hR⟩ := dvd_iff_isRoot.2 hIsRoot
     have e : aeval t lambdaMap = (t - algebraMap k L (P.ev t)) * aeval t R := by
       rw [hR, map_mul, map_sub, aeval_X, aeval_C]
-    rw [e] at hNonzero ⊢
-    rw [P.order_mul3 hsub (mul_ne_zero_iff.1 hNonzero).2, hdx]
+    rw [e] at hAevalNeZero ⊢
+    rw [P.order_mul3 hsub (mul_ne_zero_iff.1 hAevalNeZero).2, hdx]
     have := ord_aeval_nonneg_of_le_one k L P hle R
     linarith
   rw [min_eq_right h0.le]
   have hdx : differentialOrder k t P = P.ord2 t - 1 := by
-    rw [differentialOrder, (valuation_derivative_eq_sub_one P hStepError.ne_zero (by exact_mod_cast h0.ne)).2]
+    rw [differentialOrder, (valuation_derivative_eq_sub_one P hTranscendental.ne_zero (by exact_mod_cast h0.ne)).2]
   have hΛ : (Λ.natDegree : ℤ) * P.ord2 t ≤ P.ord2 (aeval t lambdaMap) := by
     rcases Nat.eq_zero_or_pos lambdaMap.natDegree with hn | hn
     · rw [← natDegree_map (algebraMap F k), hn, Nat.cast_zero, zero_mul, eq_C_of_natDegree_eq_zero hn,

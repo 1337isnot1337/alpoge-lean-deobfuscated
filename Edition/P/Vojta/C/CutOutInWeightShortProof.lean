@@ -72,16 +72,16 @@ private theorem map_iterated_pderiv {R S : Type} [CommRing R] [CommRing S] (φ :
   | cons i ℓ ih => simp only [List.foldr_cons, ← ih, pderiv_map]
 
 theorem cut2 : CutOutInWeight2 := by
-  intro ι R F _ _ _ _ _ _ T ρ x μ ⟨hZeroTerm, hinj⟩ hμ hEvalAux13
-  have hMapEq12 (Q : MvPolynomial T R) : aeval (fun t : T => x t) Q =
+  intro ι R F _ _ _ _ _ _ T ρ x μ ⟨hRhoProp, hinj⟩ hμ hMuAux
+  have hAevalEq (Q : MvPolynomial T R) : aeval (fun t : T => x t) Q =
       eval (fun t : T => x t) (map (algebraMap R F) Q) := by
     rw [aeval_def, eval_map]
-  rw [hMapEq12] at hEvalAux13
-  obtain ⟨ℓ, j, hlen, h0, h1⟩ := exists_derivative_chain_nonvanishing _ _ hμ hEvalAux13
+  rw [hAevalEq] at hMuAux
+  obtain ⟨ℓ, j, hlen, h0, h1⟩ := exists_derivative_chain_nonvanishing _ _ hμ hMuAux
   set P := ℓ.foldr (fun i Q => pderiv i Q) μ
   rw [← map_iterated_pderiv] at h0 h1
-  rw [pderiv_map, ← hMapEq12] at h1
-  rw [← hMapEq12] at h0
+  rw [pderiv_map, ← hAevalEq] at h1
+  rw [← hAevalEq] at h0
   refine ⟨ℓ, j, (hlen.trans_le (Finset.sup_mono (support_map_subset _ _))).le, ?_, ?_⟩
   · intro i hi
     by_cases hij : i = j
@@ -89,8 +89,8 @@ theorem cut2 : CutOutInWeight2 := by
       rw [Function.update_self, aeval_rename]
       exact h0
     · rw [Function.update_of_ne hij]
-      exact hZeroTerm i fun h => hi (Finset.mem_erase.mpr ⟨hij, h⟩)
-  · intro v hWitness heq
+      exact hRhoProp i fun h => hi (Finset.mem_erase.mpr ⟨hij, h⟩)
+  · intro v hvMem heq
     have hoff (l : ι) (hl : l ∉ T) : pderiv l (rename Subtype.val P) = 0 := by
       refine pderiv_eq_zero_of_notMem_vars fun h => hl ?_
       obtain ⟨t, -, rfl⟩ := Finset.mem_image.mp (vars_rename _ _ h)
@@ -102,13 +102,13 @@ theorem cut2 : CutOutInWeight2 := by
       · exact (mul_eq_zero.mp hCoeffEq37).resolve_right h1
       · intro l _ hlj
         by_cases hl : l ∈ T
-        · rw [hWitness l (Finset.mem_erase.mpr ⟨hlj, hl⟩), zero_mul]
+        · rw [hvMem l (Finset.mem_erase.mpr ⟨hlj, hl⟩), zero_mul]
         · rw [hoff l hl, map_zero, mul_zero]
       · exact fun h => absurd (Finset.mem_univ _) h
     refine hinj v (fun l hl => ?_) fun i hi => ?_
     · by_cases hlj : l = j
       · exact hlj ▸ hj
-      · exact hWitness l (Finset.mem_erase.mpr ⟨hlj, hl⟩)
+      · exact hvMem l (Finset.mem_erase.mpr ⟨hlj, hl⟩)
     · have hCoeffEq37 := heq i fun h => hi (Finset.mem_of_mem_erase h)
       rwa [Function.update_of_ne fun h : i = j => hi (h ▸ j.2)] at hCoeffEq37
 

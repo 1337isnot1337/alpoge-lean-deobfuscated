@@ -23,11 +23,11 @@ theorem le_pow_bound {a e b : ℕ} (h₁ : 9 ≤ e) (h₂ : e ≤ a) (h₃ : a +
   have k₃ : 2 ^ e ≤ 2 ^ 2 ^ a := k₂.trans Nat.lt_two_pow_self.le
   have k₄ (n : ℕ) (hn : 4 * n ≤ 2 ^ a) : 10 ^ n ≤ 2 ^ 2 ^ a :=
     (Nat.pow_le_pow_left (by norm_num) n).trans ((pow_mul 2 4 n).ge.trans (Nat.pow_le_pow_right two_pos hn))
-  have hTwoAux : 2 ^ 2 ^ a + 2 ^ e + 10 ^ 80 ≤ 2 ^ 2 ^ (a + 1) :=
+  have hTowerLe : 2 ^ 2 ^ a + 2 ^ e + 10 ^ 80 ≤ 2 ^ 2 ^ (a + 1) :=
     calc _ ≤ 2 ^ (2 ^ a + 2) := by have := k₄ 80 (by omega); rw [pow_add]; omega
       _ ≤ _ := Nat.pow_le_pow_right two_pos (by rw [pow_succ]; omega)
   calc _ ≤ (2 ^ 2 ^ (a + 1)) ^ 2 ^ (e + 35) :=
-        (Nat.pow_le_pow_left hTwoAux _).trans (Nat.pow_le_pow_right (Nat.two_pow_pos _) (by rw [pow_add]; omega))
+        (Nat.pow_le_pow_left hTowerLe _).trans (Nat.pow_le_pow_right (Nat.two_pow_pos _) (by rw [pow_add]; omega))
     _ ≤ _ := by
         rw [← pow_mul, ← pow_add]
         exact Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos (by omega))

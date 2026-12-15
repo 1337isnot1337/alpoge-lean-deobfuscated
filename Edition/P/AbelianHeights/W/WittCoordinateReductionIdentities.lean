@@ -60,13 +60,13 @@ private theorem inverse_coeff_zero_one {S : Type} [Field S] [CharP S p] (n : Wit
   have h1 : n.coeff 0 ^ p * (Ring.inverse n).coeff 1 + (Ring.inverse n).coeff 0 ^ p * n.coeff 1 =
       0 := by
     rw [← witt_mul_coeff_one_of_char_p2, h, WittVector.one_coeff_eq_of_pos _ _ _ one_pos]
-  have hNonzero : n.coeff 0 ≠ 0 := hu.ne_zero
-  have hNz2 : (Ring.inverse n).coeff 0 = (n.coeff 0)⁻¹ := eq_inv_of_mul_eq_one_right h0
-  refine ⟨hNz2, ?_⟩
-  rw [hNz2] at h1
+  have hCoeffNeZero : n.coeff 0 ≠ 0 := hu.ne_zero
+  have hInvCoeff : (Ring.inverse n).coeff 0 = (n.coeff 0)⁻¹ := eq_inv_of_mul_eq_one_right h0
+  refine ⟨hInvCoeff, ?_⟩
+  rw [hInvCoeff] at h1
   have e : (Ring.inverse n).coeff 1 =
       (n.coeff 0)⁻¹ ^ p * (n.coeff 0 ^ p * (Ring.inverse n).coeff 1) := by
-    rw [← mul_assoc, ← mul_pow, inv_mul_cancel₀ hNonzero, one_pow, one_mul]
+    rw [← mul_assoc, ← mul_pow, inv_mul_cancel₀ hCoeffNeZero, one_pow, one_mul]
   rw [e, show n.coeff 0 ^ p * (Ring.inverse n).coeff 1 = -((n.coeff 0)⁻¹ ^ p * n.coeff 1) by
     linear_combination h1]
   ring
@@ -331,30 +331,30 @@ theorem reduction_weighted_identity {p : ℕ} [Fact p.Prime] {g e a b : ℕ} {a�
   have : CharP S p :=
     charP_of_injective_algebraMap (algebraMap (PrimeCoordinates.PrimeFieldClosure p) S).injective p
   set φ := evalAuxWittPoly (PrimeCoordinates.PrimeFieldClosure p) c x (ρ.coeff 0) with hφ
-  have hRoot5 : φ (falseVariable (PrimeCoordinates.PrimeFieldClosure p)) = ρ.coeff 0 := by
+  have hPhiCoeff : φ (falseVariable (PrimeCoordinates.PrimeFieldClosure p)) = ρ.coeff 0 := by
     rw [hφ, evalAuxWittPoly, falseVariable, aeval_X]
     rfl
-  set exceptionRateNNReal := ((embeddingPoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c).map (evalAtPoint3 x)).eval ρ with hEvalEq24
+  set evalRho := ((embeddingPoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c).map (evalAtPoint3 x)).eval ρ with hEvalEq24
   have hprim : embeddingPoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c ∈
       Polynomial.lifts (agreementSubring c x (ρ.coeff 0)).subtype :=
     sum_mem_lifts_agreement hu _ fun _ => rfl
-  have hCoeffAux : φ (specializedRootExpr (PrimeCoordinates.PrimeFieldClosure p) c) = exceptionRateNNReal.coeff 0 := by
-    rw [specializedRootExpr, auxEval_polynomial_eval hprim _ _ hRoot5, coeff_zero_eval_eq_eval_map]
+  have hPhiRate : φ (specializedRootExpr (PrimeCoordinates.PrimeFieldClosure p) c) = evalRho.coeff 0 := by
+    rw [specializedRootExpr, auxEval_polynomial_eval hprim _ _ hPhiCoeff, coeff_zero_eval_eq_eval_map]
   have hPolyMem : baseMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c ∈
       Polynomial.lifts (agreementSubring c x (ρ.coeff 0)).subtype :=
     Subsemiring.add_mem _ (Polynomial.X_pow_mem_lifts _ _) (sum_mem_lifts_agreement hu _ fun _ => rfl)
   have hA : φ (minpolyDerivAtRoot (PrimeCoordinates.PrimeFieldClosure p) c) =
       ((Polynomial.derivative ((baseMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c).map (evalAtPoint3 x))).eval
-        exceptionRateNNReal).coeff 0 := by
-    rw [minpolyDerivAtRoot, auxEval_polynomial_eval (derivative_mem_lifts _ hPolyMem) _ _ hCoeffAux,
-      coeff_zero_eval_eq_eval_map (Polynomial.derivative ((baseMinpoly c).map (evalAtPoint3 x))) exceptionRateNNReal,
+        evalRho).coeff 0 := by
+    rw [minpolyDerivAtRoot, auxEval_polynomial_eval (derivative_mem_lifts _ hPolyMem) _ _ hPhiRate,
+      coeff_zero_eval_eq_eval_map (Polynomial.derivative ((baseMinpoly c).map (evalAtPoint3 x))) evalRho,
       Polynomial.derivative_map]
-  have hZeroSet2 : ((baseMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c).map (evalAtPoint3 x)).eval exceptionRateNNReal = 0 := by
+  have hEvalZeroRate : ((baseMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c).map (evalAtPoint3 x)).eval evalRho = 0 := by
     set M := (extMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c).map (evalAtPoint3 x) with hM
     set Q := ((baseMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c).comp (embeddingPoly c)).map (evalAtPoint3 x)
       with hQ
-    have hMLe3 : M.Monic := (extMinpoly_monic c).map _
-    have hMAux4 : M.natDegree = d' := by
+    have hMonic : M.Monic := (extMinpoly_monic c).map _
+    have hNatDegree : M.natDegree = d' := by
       rw [hM, (extMinpoly_monic c).natDegree_map, extMinpoly, natDegree_monic_sum]
     have hR : Q %ₘ M = 0 := by
       refine Polynomial.ext fun k => ?_
@@ -365,8 +365,8 @@ theorem reduction_weighted_identity {p : ℕ} [Fact p.Prime] {g e a b : ℕ} {a�
           Polynomial.map_modByMonic _ (extMinpoly_monic c)] at this
         simpa using this
       · apply Polynomial.coeff_eq_zero_of_degree_lt
-        refine lt_of_lt_of_le (Polynomial.degree_modByMonic_lt _ hMLe3) ?_
-        rw [Polynomial.degree_eq_natDegree hMLe3.ne_zero, hMAux4]
+        refine lt_of_lt_of_le (Polynomial.degree_modByMonic_lt _ hMonic) ?_
+        rw [Polynomial.degree_eq_natDegree hMonic.ne_zero, hNatDegree]
         exact_mod_cast not_lt.1 hk
     have hsplit := Polynomial.modByMonic_add_div Q M
     rw [hR, zero_add] at hsplit
@@ -374,7 +374,7 @@ theorem reduction_weighted_identity {p : ℕ} [Fact p.Prime] {g e a b : ℕ} {a�
       rw [← hsplit, Polynomial.eval_mul, hρ, zero_mul]
     rwa [hQ, Polynomial.map_comp, Polynomial.eval_comp] at hQEvalZero2
   have hy : ∀ a, copyPointAt c x ρ (Sum.inl a) =
-      ((thetaRepPoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c a).map (evalAtPoint3 x)).eval exceptionRateNNReal := by
+      ((thetaRepPoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c a).map (evalAtPoint3 x)).eval evalRho := by
     intro a
     simp only [copyPointAt, coordinatePolynomial2, Sum.elim_inl, baseElementPoly, thetaRepPoly, Polynomial.map_sum,
       Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_C, Polynomial.map_X,
@@ -383,30 +383,30 @@ theorem reduction_weighted_identity {p : ℕ} [Fact p.Prime] {g e a b : ℕ} {a�
   have hCoeffAux8 : ∀ a, thetaRepPoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c a ∈
       Polynomial.lifts (agreementSubring c x (ρ.coeff 0)).subtype :=
     fun a => sum_mem_lifts_agreement hu _ fun _ => rfl
-  have hConstantTerm : ∀ a, φ (thetaExprCoeffZero (PrimeCoordinates.PrimeFieldClosure p) c a) = (copyPointAt c x ρ (Sum.inl a)).coeff 0 := by
+  have hPhiInl : ∀ a, φ (thetaExprCoeffZero (PrimeCoordinates.PrimeFieldClosure p) c a) = (copyPointAt c x ρ (Sum.inl a)).coeff 0 := by
     intro a
-    rw [thetaExprCoeffZero, auxEval_polynomial_eval (hCoeffAux8 a) _ _ hCoeffAux, hy,
-      coeff_zero_eval_eq_eval_map ((thetaRepPoly c a).map (evalAtPoint3 x)) exceptionRateNNReal]
-  have hPowerEstimate3 : ∀ a, φ (thetaExprCoeffOneNum (PrimeCoordinates.PrimeFieldClosure p) p c a) =
+    rw [thetaExprCoeffZero, auxEval_polynomial_eval (hCoeffAux8 a) _ _ hPhiRate, hy,
+      coeff_zero_eval_eq_eval_map ((thetaRepPoly c a).map (evalAtPoint3 x)) evalRho]
+  have hPhiCoeffA : ∀ a, φ (thetaExprCoeffOneNum (PrimeCoordinates.PrimeFieldClosure p) p c a) =
       φ (minpolyDerivAtRoot (PrimeCoordinates.PrimeFieldClosure p) c) ^ p * (copyPointAt c x ρ (Sum.inl a)).coeff 1 := by
     intro a
-    obtain ⟨-, -, hVal2⟩ := Classical.choose_spec (exists_witt_eval_coeff_one_polynomial d₀ p)
-    set hEq7 := (baseMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c).map (evalAtPoint3 x)
+    obtain ⟨-, -, hChooseSpec⟩ := Classical.choose_spec (exists_witt_eval_coeff_one_polynomial d₀ p)
+    set mappedPoly := (baseMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c).map (evalAtPoint3 x)
     set hW := (thetaRepPoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c a).map (evalAtPoint3 x) with hHeightEq6
-    have hcd : hEq7.natDegree ≤ d₀ :=
+    have hcd : mappedPoly.natDegree ≤ d₀ :=
       Polynomial.natDegree_map_le.trans (by rw [baseMinpoly, natDegree_monic_sum])
-    have hHAux6 : hW.natDegree ≤ d₀ := Polynomial.natDegree_map_le.trans (natDegree_sum_le2 _ _)
-    have hCoeffEq7 := hVal2 S hEq7 exceptionRateNNReal hcd
-    have hEq8 := hVal2 S hW exceptionRateNNReal hHAux6
-    rw [hZeroSet2, WittVector.zero_coeff] at hCoeffEq7
+    have hDegLe : hW.natDegree ≤ d₀ := Polynomial.natDegree_map_le.trans (natDegree_sum_le2 _ _)
+    have hSignBit := hChooseSpec S mappedPoly evalRho hcd
+    have hSignBitW := hChooseSpec S hW evalRho hDegLe
+    rw [hEvalZeroRate, WittVector.zero_coeff] at hSignBit
     have hD : φ (((Polynomial.derivative (thetaRepPoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c a)).map
         (chartCoeffZeroMap (PrimeCoordinates.PrimeFieldClosure p) c)).eval (specializedRootExpr (PrimeCoordinates.PrimeFieldClosure p) c)) =
-        ((Polynomial.derivative hW).eval exceptionRateNNReal).coeff 0 := by
-      rw [auxEval_polynomial_eval (derivative_mem_lifts _ (hCoeffAux8 a)) _ _ hCoeffAux,
-        coeff_zero_eval_eq_eval_map (Polynomial.derivative hW) exceptionRateNNReal, hHeightEq6, Polynomial.derivative_map]
-    have hWitness2 : φ (minpolyEvalCoeffOne (𝒞 := 𝒞) (d₀ := d₀) (d' := d') (PrimeCoordinates.PrimeFieldClosure p) p c) =
-        MvPolynomial.aeval (Sum.elim (Sum.elim (fun k : Fin (d₀ + 1) => (hEq7.coeff k).coeff 0)
-          (fun k : Fin (d₀ + 1) => (hEq7.coeff k).coeff 1)) fun _ => exceptionRateNNReal.coeff 0)
+        ((Polynomial.derivative hW).eval evalRho).coeff 0 := by
+      rw [auxEval_polynomial_eval (derivative_mem_lifts _ (hCoeffAux8 a)) _ _ hPhiRate,
+        coeff_zero_eval_eq_eval_map (Polynomial.derivative hW) evalRho, hHeightEq6, Polynomial.derivative_map]
+    have hPhiDisc : φ (minpolyEvalCoeffOne (𝒞 := 𝒞) (d₀ := d₀) (d' := d') (PrimeCoordinates.PrimeFieldClosure p) p c) =
+        MvPolynomial.aeval (Sum.elim (Sum.elim (fun k : Fin (d₀ + 1) => (mappedPoly.coeff k).coeff 0)
+          (fun k : Fin (d₀ + 1) => (mappedPoly.coeff k).coeff 1)) fun _ => evalRho.coeff 0)
           (Classical.choose (exists_witt_eval_coeff_one_polynomial d₀ p)) := by
       rw [minpolyEvalCoeffOne, wittEvalCoeffOnePoly]
       refine (map_eval_int_poly (φ : AuxWittPoly 𝒞 d₀ d' (PrimeCoordinates.PrimeFieldClosure p) →+* S) _ _).trans
@@ -417,10 +417,10 @@ theorem reduction_weighted_identity {p : ℕ} [Fact p.Prime] {g e a b : ℕ} {a�
         exact (auxEval_minpolyCoeffZero x (ρ.coeff 0) hu k).1
       · simp only [Sum.elim_inl, Sum.elim_inr, RingHom.coe_coe]
         exact (auxEval_minpolyCoeffZero x (ρ.coeff 0) hu k).2
-      · simpa using hCoeffAux
-    have hTLeH3 : φ (thetaRepEvalCoeffOne (𝒞 := 𝒞) (d₀ := d₀) (d' := d') (PrimeCoordinates.PrimeFieldClosure p) p c a) =
+      · simpa using hPhiRate
+    have hPhiCoeffAt : φ (thetaRepEvalCoeffOne (𝒞 := 𝒞) (d₀ := d₀) (d' := d') (PrimeCoordinates.PrimeFieldClosure p) p c a) =
         MvPolynomial.aeval (Sum.elim (Sum.elim (fun k : Fin (d₀ + 1) => (hW.coeff k).coeff 0)
-          (fun k : Fin (d₀ + 1) => (hW.coeff k).coeff 1)) fun _ => exceptionRateNNReal.coeff 0)
+          (fun k : Fin (d₀ + 1) => (hW.coeff k).coeff 1)) fun _ => evalRho.coeff 0)
           (Classical.choose (exists_witt_eval_coeff_one_polynomial d₀ p)) := by
       rw [thetaRepEvalCoeffOne, wittEvalCoeffOnePoly]
       refine (map_eval_int_poly (φ : AuxWittPoly 𝒞 d₀ d' (PrimeCoordinates.PrimeFieldClosure p) →+* S) _ _).trans
@@ -431,31 +431,31 @@ theorem reduction_weighted_identity {p : ℕ} [Fact p.Prime] {g e a b : ℕ} {a�
         exact (auxEval_thetaRepCoeffZero x (ρ.coeff 0) hu a k).1
       · simp only [Sum.elim_inl, Sum.elim_inr, RingHom.coe_coe]
         exact (auxEval_thetaRepCoeffZero x (ρ.coeff 0) hu a k).2
-      · simpa using hCoeffAux
-    rw [thetaExprCoeffOneNum, map_add, map_mul, map_mul, map_pow, map_pow, map_neg, hD, hWitness2, hTLeH3, hA, hy a]
-    linear_combination (-(((Polynomial.derivative hEq7).eval exceptionRateNNReal).coeff 0 ^ p)) * hEq8 +
-      (((Polynomial.derivative hW).eval exceptionRateNNReal).coeff 0 ^ p) * hCoeffEq7
-  have hHigh : ∀ j,
+      · simpa using hPhiRate
+    rw [thetaExprCoeffOneNum, map_add, map_mul, map_mul, map_pow, map_pow, map_neg, hD, hPhiDisc, hPhiCoeffAt, hA, hy a]
+    linear_combination (-(((Polynomial.derivative mappedPoly).eval evalRho).coeff 0 ^ p)) * hSignBitW +
+      (((Polynomial.derivative hW).eval evalRho).coeff 0 ^ p) * hSignBit
+  have hPhiInr : ∀ j,
       φ (etaExpr (PrimeCoordinates.PrimeFieldClosure p) c j) = (copyPointAt c x ρ (Sum.inr j)).coeff 0 := by
     intro j
     rw [etaExpr, auxEval_polynomial_eval
       (h := polyOfCoeffs12 fun k => X (extVarCoord c j k))
-      (sum_mem_lifts_agreement hu (fun k => extVarCoord c j k) fun _ => rfl) _ _ hRoot5,
+      (sum_mem_lifts_agreement hu (fun k => extVarCoord c j k) fun _ => rfl) _ _ hPhiCoeff,
       ← coeff_zero_eval_eq_eval_map]
     rfl
-  have hBezout : ∀ f, φ (phiExpr (PrimeCoordinates.PrimeFieldClosure p) c f) =
+  have hPhiEval : ∀ f, φ (phiExpr (PrimeCoordinates.PrimeFieldClosure p) c f) =
       (((formCoeffPoly c f).map (evalAtPoint3 x)).eval ρ).coeff 0 := by
     intro f
     rw [phiExpr, auxEval_polynomial_eval
       (h := formCoeffPoly c f)
-      (sum_mem_lifts_agreement hu (fun k => formCoeffCoord c f k) fun _ => rfl) _ _ hRoot5,
+      (sum_mem_lifts_agreement hu (fun k => formCoeffCoord c f k) fun _ => rfl) _ _ hPhiCoeff,
       coeff_zero_eval_eq_eval_map]
   have hhom : ∀ f,
       φ (aeval (wittChartSubst (PrimeCoordinates.PrimeFieldClosure p) p c) (homogenizeWittWeight (PrimeCoordinates.PrimeFieldClosure p) g (P f))) =
         φ (minpolyDerivAtRoot (PrimeCoordinates.PrimeFieldClosure p) c) ^ (p * g) *
           ev (PrimeCoordinates.PrimeFieldClosure p) 𝒞.depth (copyPointAt c x ρ) (P f) := by
     intro f
-    have hdeg : ∀ m ∈ (P f).support, wittCoordWeight6 m ≤ g := by
+    have hSupportLe : ∀ m ∈ (P f).support, wittCoordWeight6 m ≤ g := by
       intro m hm
       have h1 := le_weightedTotalDegree (fun v : CoordIndex 𝒞.depth => v.1.2) hm
       have h2 := (hP.1 f).2.2
@@ -473,27 +473,27 @@ theorem reduction_weighted_identity {p : ℕ} [Fact p.Prime] {g e a b : ℕ} {a�
         · show φ (if (0 : ℕ) = 0 then thetaExprCoeffZero (PrimeCoordinates.PrimeFieldClosure p) c a
               else thetaExprCoeffOneNum (PrimeCoordinates.PrimeFieldClosure p) p c a) =
             (φ (minpolyDerivAtRoot (PrimeCoordinates.PrimeFieldClosure p) c) ^ p) ^ 0 * (copyPointAt c x ρ (Sum.inl a)).coeff 0
-          rw [ite_eq_left rfl, hConstantTerm, pow_zero, one_mul]
+          rw [ite_eq_left rfl, hPhiInl, pow_zero, one_mul]
         · show φ (if (1 : ℕ) = 0 then thetaExprCoeffZero (PrimeCoordinates.PrimeFieldClosure p) c a
               else thetaExprCoeffOneNum (PrimeCoordinates.PrimeFieldClosure p) p c a) =
             (φ (minpolyDerivAtRoot (PrimeCoordinates.PrimeFieldClosure p) c) ^ p) ^ 1 * (copyPointAt c x ρ (Sum.inl a)).coeff 1
-          rw [ite_eq_right one_ne_zero, hPowerEstimate3, pow_one]
+          rw [ite_eq_right one_ne_zero, hPhiCoeffA, pow_one]
         · exact absurd (show l + 2 < 2 from hl) (by omega)
       · rcases l with _ | l
         · show φ (etaExpr (PrimeCoordinates.PrimeFieldClosure p) c j) =
             (φ (minpolyDerivAtRoot (PrimeCoordinates.PrimeFieldClosure p) c) ^ p) ^ 0 * (copyPointAt c x ρ (Sum.inr j)).coeff 0
-          rw [hHigh, pow_zero, one_mul]
+          rw [hPhiInr, pow_zero, one_mul]
         · exact absurd (show l + 1 < 1 from hl) (by omega)
       · show φ (minpolyDerivAtRoot (PrimeCoordinates.PrimeFieldClosure p) c ^ p) = φ (minpolyDerivAtRoot (PrimeCoordinates.PrimeFieldClosure p) c) ^ p
         rw [map_pow]
-    rw [hsub, aeval_homogenize5 g (P f) hdeg, ← pow_mul]
+    rw [hsub, aeval_homogenize5 g (P f) hSupportLe, ← pow_mul]
     rfl
   have hA' : φ (minpolyDerivAtRoot (PrimeCoordinates.PrimeFieldClosure p) c) =
       (((Polynomial.derivative (baseMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c)).map (evalAtPoint3 x)).eval
-        exceptionRateNNReal).coeff 0 := by
+        evalRho).coeff 0 := by
     rw [hA, Polynomial.derivative_map]
-  rw [wittWeightedPower, map_mul, map_pow, map_pow, map_sum, hConstantTerm, rootContribution, ← hA']
-  simp only [map_mul, map_pow, hBezout, hhom,
+  rw [wittWeightedPower, map_mul, map_pow, map_pow, map_sum, hPhiInl, rootContribution, ← hA']
+  simp only [map_mul, map_pow, hPhiEval, hhom,
     mul_left_comm _ (φ (minpolyDerivAtRoot (PrimeCoordinates.PrimeFieldClosure p) c) ^ (p * g)), ← Finset.mul_sum, mul_pow,
     ← pow_mul]
 

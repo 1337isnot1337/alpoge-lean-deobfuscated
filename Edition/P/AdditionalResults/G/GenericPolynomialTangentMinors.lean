@@ -12,7 +12,7 @@ open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
 variable {ι σ K L : Type} [Fintype σ] [DecidableEq σ] [Field K] [Field L] {d n : ℕ} {f : σ → ι}
 
-private theorem eval_smul_of_isHomogeneous2 {G : MvPolynomial ι K} (hG : G.IsHomogeneous n) (κ : K) (x : ι → K) :
+private theorem eval_smul_of_homogeneous39 {G : MvPolynomial ι K} (hG : G.IsHomogeneous n) (κ : K) (x : ι → K) :
     eval (κ • x) G = κ ^ n * eval x G := by
   rw [eval_eq, eval_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun α hα => ?_
@@ -21,20 +21,20 @@ private theorem eval_smul_of_isHomogeneous2 {G : MvPolynomial ι K} (hG : G.IsHo
   ring
 
 private theorem pderiv_genericPoly_eq_zero {b l : ι} (hl : l ≠ b) (hf : l ∉ range f) (c : (Fin d → Option σ) → L) :
-    pderiv l (equation2 f b c) = 0 := by
-  have h : equation2 f b c = rename (fun o : Option σ => o.elim b f) (∑ m, C (c m) * ∏ j, X (m j)) := by
-    simp [equation2]
+    pderiv l (homogeneousForm f b c) = 0 := by
+  have h : homogeneousForm f b c = rename (fun o : Option σ => o.elim b f) (∑ m, C (c m) * ∏ j, X (m j)) := by
+    simp [homogeneousForm]
   refine pderiv_eq_zero_of_notMem_vars fun hWitness => ?_
   rw [h] at hWitness
   obtain ⟨_ | s, -, ho⟩ := mem_vars_rename _ _ hWitness
   exacts [hl ho.symm, hf ⟨s, ho⟩]
 
-theorem universalPoly_small (hn : d + 1 ≤ n) (b : ι) : Small2 Sum.isLeft n (Lemmas2 d f b) := by
+theorem universalPoly_small (hn : d + 1 ≤ n) (b : ι) : Small2 Sum.isLeft n (universalHomogeneousForm d f b) := by
   classical
   refine ⟨⟨Pi.single true 1 + ∑ _j : Fin d, Pi.single false 1, IsWeightedHomogeneous.sum _ _ _ fun m _ =>
     (isWeightedHomogeneous_X ℤ _ _).mul (IsWeightedHomogeneous.prod _ _ _ fun j _ =>
       isWeightedHomogeneous_X ℤ _ _)⟩, ?_, fun α => ?_⟩
-  · have h : (Lemmas2 d f b).IsHomogeneous (1 + ∑ _j : Fin d, 1) :=
+  · have h : (universalHomogeneousForm d f b).IsHomogeneous (1 + ∑ _j : Fin d, 1) :=
       IsHomogeneous.sum _ _ _ fun m _ =>
         (isHomogeneous_X ℤ _).mul (IsHomogeneous.prod _ _ _ fun j _ => isHomogeneous_X ℤ _)
     refine h.totalDegree_le.trans ?_
@@ -44,7 +44,7 @@ theorem universalPoly_small (hn : d + 1 ≤ n) (b : ι) : Small2 Sum.isLeft n (L
     have he : Injective e := fun m m' h => by
       by_contra hm
       simpa [e, hm, Finsupp.finsetSum_apply] using DFunLike.congr_fun h (.inl (b, m'))
-    have h : Lemmas2 d f b = ∑ m, monomial (e m) 1 := Finset.sum_congr rfl fun m _ => by
+    have h : universalHomogeneousForm d f b = ∑ m, monomial (e m) 1 := Finset.sum_congr rfl fun m _ => by
       simp only [e, X, ← monomial_sum_one, monomial_mul_monomial, mul_one]
     have h1 : (Finset.univ.filter fun m => e m = α).card ≤ 1 := Finset.card_le_one.2 fun m hm m' hm' =>
       he ((Finset.mem_filter.1 hm).2.trans (Finset.mem_filter.1 hm').2.symm)
@@ -53,27 +53,27 @@ theorem universalPoly_small (hn : d + 1 ≤ n) (b : ι) : Small2 Sum.isLeft n (L
     omega
 
 theorem specialize_universalPoly (ρ : ι → (Fin d → Option σ) → L) (b : ι) :
-    stableLead (fun s : ι × _ => ρ s.1 s.2) (Lemmas2 d f b) = equation2 f b (ρ b) := by
-  simp [stableLead, Lemmas2, equation2]
+    specialize8 (fun s : ι × _ => ρ s.1 s.2) (universalHomogeneousForm d f b) = homogeneousForm f b (ρ b) := by
+  simp [specialize8, universalHomogeneousForm, homogeneousForm]
 
-theorem genericPoly_isHomogeneous (b : ι) (c : (Fin d → Option σ) → L) : (equation2 f b c).IsHomogeneous d := by
-  have h : (equation2 f b c).IsHomogeneous (∑ _j : Fin d, 1) :=
+theorem genericPoly_isHomogeneous (b : ι) (c : (Fin d → Option σ) → L) : (homogeneousForm f b c).IsHomogeneous d := by
+  have h : (homogeneousForm f b c).IsHomogeneous (∑ _j : Fin d, 1) :=
     IsHomogeneous.sum _ _ _ fun m _ => (IsHomogeneous.prod _ _ _ fun j _ => isHomogeneous_X L _).C_mul _
   simpa using h
 
 theorem map_genericPoly (i : L →+* K) (b : ι) (c : (Fin d → Option σ) → L) :
-    map i (equation2 f b c) = equation2 f b fun m => i (c m) := by
-  simp [equation2]
+    map i (homogeneousForm f b c) = homogeneousForm f b fun m => i (c m) := by
+  simp [homogeneousForm]
 
 theorem nondegenerate_of_simple_roots [Fintype ι] {ρ : ι → (Fin d → Option σ) → L} {x : ι → L}
-    (h : ∀ b ∉ range f, eval x (equation2 f b (ρ b)) = 0 ∧ eval x (pderiv b (equation2 f b (ρ b))) ≠ 0) :
-    HasFiniteDegreeSteps f (fun b => equation2 f b (ρ b)) x := by
+    (h : ∀ b ∉ range f, eval x (homogeneousForm f b (ρ b)) = 0 ∧ eval x (pderiv b (homogeneousForm f b (ρ b))) ≠ 0) :
+    IsRegularCoordinateSystem2 f (fun b => homogeneousForm f b (ρ b)) x := by
   refine ⟨fun l hl => (h l hl).1, fun w hw hs => funext fun b => ?_⟩
   by_cases hb : b ∈ range f
   · obtain ⟨s, rfl⟩ := hb
     exact hw s
   · have h1 := hs b hb
-    rw [residueRatio, Finset.sum_eq_single b (fun l _ hl => ?_) (by simp)] at h1
+    rw [directionalDeriv6, Finset.sum_eq_single b (fun l _ hl => ?_) (by simp)] at h1
     · exact (mul_eq_zero.1 h1).resolve_right (h b hb).2
     · by_cases hl' : l ∈ range f
       · obtain ⟨s, rfl⟩ := hl'
@@ -81,17 +81,17 @@ theorem nondegenerate_of_simple_roots [Fintype ι] {ρ : ι → (Fin d → Optio
       · rw [pderiv_genericPoly_eq_zero hl hl', map_zero, mul_zero]
 
 theorem minors_eq_det_smul_tangentMinors [Fintype ι] (i : L →+* K) {ρ : ι → (Fin d → Option σ) → L} {x : ι → L} {κ : K}
-    (hκ : κ ≠ 0) (h : ∀ b ∉ range f, eval x (equation2 f b (ρ b)) = 0 ∧ eval x (pderiv b (equation2 f b (ρ b))) ≠ 0)
-    {v : σ → ι → L} (hWitness : IsPolyBasis f (fun b => equation2 f b (ρ b)) x v) (T : Matrix ι σ K)
-    (hT : ∀ b ∉ range f, ∀ j, ∑ l, eval (κ • (i ∘ x)) (pderiv l (equation2 f b fun m => i (ρ b m))) * T l j = 0) :
-    (fun I : σ → ι => (T.submatrix I id).det) = (T.submatrix f id).det • (i ∘ restrictedTuple v) := by
+    (hκ : κ ≠ 0) (h : ∀ b ∉ range f, eval x (homogeneousForm f b (ρ b)) = 0 ∧ eval x (pderiv b (homogeneousForm f b (ρ b))) ≠ 0)
+    {v : σ → ι → L} (hWitness : IsDualTangentFamily f (fun b => homogeneousForm f b (ρ b)) x v) (T : Matrix ι σ K)
+    (hT : ∀ b ∉ range f, ∀ j, ∑ l, eval (κ • (i ∘ x)) (pderiv l (homogeneousForm f b fun m => i (ρ b m))) * T l j = 0) :
+    (fun I : σ → ι => (T.submatrix I id).det) = (T.submatrix f id).det • (i ∘ coordinateMinor v) := by
   have key : ∀ {G : MvPolynomial ι L} {k : ℕ}, G.IsHomogeneous k →
       eval (κ • (i ∘ x)) (map i G) = κ ^ k * i (eval x G) := fun {G k} hG => by
-    rw [eval_smul_of_isHomogeneous2 (hG.map i), eval_map, eval₂_comp]
-  have hd : ∀ b l, eval (κ • (i ∘ x)) (pderiv l (equation2 f b fun m => i (ρ b m))) =
-      κ ^ (d - 1) * i (eval x (pderiv l (equation2 f b (ρ b)))) := fun b l => by
+    rw [eval_smul_of_homogeneous39 (hG.map i), eval_map, eval₂_comp]
+  have hd : ∀ b l, eval (κ • (i ∘ x)) (pderiv l (homogeneousForm f b fun m => i (ρ b m))) =
+      κ ^ (d - 1) * i (eval x (pderiv l (homogeneousForm f b (ρ b)))) := fun b l => by
     rw [← map_genericPoly, pderiv_map, key (genericPoly_isHomogeneous b (ρ b)).pderiv]
-  have hs : HasFiniteDegreeSteps f (fun b => equation2 f b fun m => i (ρ b m)) (κ • (i ∘ x)) :=
+  have hs : IsRegularCoordinateSystem2 f (fun b => homogeneousForm f b fun m => i (ρ b m)) (κ • (i ∘ x)) :=
     nondegenerate_of_simple_roots (ρ := fun b m => i (ρ b m)) fun b hb => ⟨by
       rw [← map_genericPoly, key (genericPoly_isHomogeneous b (ρ b)), (h b hb).1, map_zero, mul_zero], by
       rw [hd]
@@ -100,12 +100,12 @@ theorem minors_eq_det_smul_tangentMinors [Fintype ι] (i : L →+* K) {ρ : ι �
     refine sub_eq_zero.1 (congrFun (hs.unique (fun l => T l j - ∑ s, T (f s) j * i (v s l))
       (fun t => ?_) fun b hb => ?_) l)
     · simp [hWitness.dual, apply_ite i]
-    · have h1 : ∀ s, ∑ l, i (v s l) * i (eval x (pderiv l (equation2 f b (ρ b)))) = 0 := fun s => by
-        simpa [residueRatio] using congrArg i (hWitness.tangent s b hb)
+    · have h1 : ∀ s, ∑ l, i (v s l) * i (eval x (pderiv l (homogeneousForm f b (ρ b)))) = 0 := fun s => by
+        simpa [directionalDeriv6] using congrArg i (hWitness.tangent s b hb)
       have h2 := hT b hb j
-      simp only [residueRatio, aeval_eq_eval, hd] at h2 ⊢
-      calc _ = ∑ l, κ ^ (d - 1) * i (eval x (pderiv l (equation2 f b (ρ b)))) * T l j -
-            ∑ s, T (f s) j * κ ^ (d - 1) * ∑ l, i (v s l) * i (eval x (pderiv l (equation2 f b (ρ b)))) := by
+      simp only [directionalDeriv6, aeval_eq_eval, hd] at h2 ⊢
+      calc _ = ∑ l, κ ^ (d - 1) * i (eval x (pderiv l (homogeneousForm f b (ρ b)))) * T l j -
+            ∑ s, T (f s) j * κ ^ (d - 1) * ∑ l, i (v s l) * i (eval x (pderiv l (homogeneousForm f b (ρ b)))) := by
             simp only [sub_mul, Finset.sum_sub_distrib, Finset.sum_mul, Finset.mul_sum]
             rw [Finset.sum_comm]
             congr 1

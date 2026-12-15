@@ -176,17 +176,17 @@ theorem normal_height_from_bounded_weights : NormalHeightFromBoundedWeights := b
     by_contra hlt
     push_neg at hlt
     obtain ⟨b, hb⟩ := hExists9 (infiniteForms w) i
-    obtain ⟨localJetTuple, hxo⟩ := exists_integer_evalMatrixRow B (infiniteForms w) i (y b)
-    have hCoordNe3 : localJetTuple ≠ 0 := by
+    obtain ⟨intElem, hxo⟩ := exists_integer_evalMatrixRow B (infiniteForms w) i (y b)
+    have hCoordNe3 : intElem ≠ 0 := by
       rintro rfl
       exact hb (by rw [← hxo]; simp)
     have hc0 : c w i ≤ 0 := by
       have : (0 : ℝ) ≤ 2 * d * N := by positivity
       linarith
     have hcJNonpos : c w i * J ≤ 0 := by nlinarith
-    have hwx : w (localJetTuple : K) ≤ Real.exp (c w i * J) := by rw [hxo]; exact hw w i b
-    have hNormLeOne : w (localJetTuple : K) ≤ 1 := hwx.trans (Real.exp_le_one_iff.2 hcJNonpos)
-    have h1 := one_le_place_mul_pow localJetTuple hCoordNe3 hd hR1 (fun w' => by rw [hxo]; exact hconj w' (infiniteForms w) i b)
+    have hwx : w (intElem : K) ≤ Real.exp (c w i * J) := by rw [hxo]; exact hw w i b
+    have hNormLeOne : w (intElem : K) ≤ 1 := hwx.trans (Real.exp_le_one_iff.2 hcJNonpos)
+    have h1 := one_le_place_mul_pow intElem hCoordNe3 hd hR1 (fun w' => by rw [hxo]; exact hconj w' (infiniteForms w) i b)
       w hNormLeOne
     have h2 : (1 : ℝ) ≤ Real.exp (c w i * J + ((d : ℝ) + 1) * J) := by
       rw [Real.exp_add]
@@ -275,16 +275,16 @@ theorem normal_height_from_bounded_weights : NormalHeightFromBoundedWeights := b
       push_neg at h
       simp [h] at h2
     obtain ⟨b, hb⟩ := hExists9 (finiteForms v) i
-    obtain ⟨localJetTuple, hxo⟩ := exists_integer_evalMatrixRow B (finiteForms v) i (y b)
-    have hCoordNe3 : localJetTuple ≠ 0 := by
+    obtain ⟨intElem, hxo⟩ := exists_integer_evalMatrixRow B (finiteForms v) i (y b)
+    have hCoordNe3 : intElem ≠ 0 := by
       rintro rfl
       exact hb (by rw [← hxo]; simp)
     have hAbsNormPos : (0 : ℝ) < Ideal.absNorm v.maximalIdeal.asIdeal := by linarith [hOneLeAbsNorm v]
     have hai : a v i ≠ 0 := by have := haLe v i; omega
-    have hvx : v (localJetTuple : K) ≤ (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)⁻¹ := by
+    have hvx : v (intElem : K) ≤ (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)⁻¹ := by
       rw [hxo]
       exact (hWitness v hvMem2 i b).trans (inv_anti₀ hAbsNormPos (le_self_pow₀ (hOneLeAbsNorm v) hai))
-    have h1 := one_le_pow_mul_finitePlace localJetTuple hCoordNe3 hd (by linarith : (0 : ℝ) ≤ Q * Real.exp J)
+    have h1 := one_le_pow_mul_finitePlace intElem hCoordNe3 hd (by linarith : (0 : ℝ) ≤ Q * Real.exp J)
       (fun w' => by rw [hxo]; exact hconj w' (finiteForms v) i b) v
     have h3 : 1 ≤ Real.exp (((d : ℝ) + 1) * J) * (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)⁻¹ :=
       h1.trans (mul_le_mul hProductPowLeExp hvx (apply_nonneg _ _) (Real.exp_pos _).le)

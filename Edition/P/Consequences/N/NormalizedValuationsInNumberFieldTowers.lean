@@ -43,9 +43,9 @@ theorem exists_normalized_extension_valuation {M M' : Type} [Field M] [NumberFie
     have hsymm : κ'.rangeRestrictFieldEquiv.symm ⟨κ' y, y, rfl⟩ = y := by
       rw [RingEquiv.symm_apply_eq]
       exact Subtype.ext rfl
-    have hWitness : w'.valuation M' y ≠ 0 := (Valuation.ne_zero_iff _).2 hy
+    have hValYNe : w'.valuation M' y ≠ 0 := (Valuation.ne_zero_iff _).2 hy
     simp only [v', v₀, Valuation.comap_apply, RingHom.coe_coe, hsymm, Valuation.map_apply]
-    rw [WithZeroMulInt.toNNReal_neg_apply _ hWitness, WithZero.toAdd_unzero_eq_log hWitness,
+    rw [WithZeroMulInt.toNNReal_neg_apply _ hValYNe, WithZero.toAdd_unzero_eq_log hValYNe,
       ← NNReal.rpow_intCast, ← NNReal.rpow_mul]
     congr 1
     simp only [projectiveVanishingOrder, Int.cast_neg, neg_neg]

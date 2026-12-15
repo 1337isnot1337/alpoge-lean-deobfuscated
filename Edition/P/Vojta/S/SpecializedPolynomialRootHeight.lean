@@ -8,7 +8,7 @@ import P.Vojta.G.GrowthFunctionThresholdStepping
 section
 
 noncomputable section
-namespace ArithmeticCore.V.Vojta.Lang2
+namespace ArithmeticCore.V.Vojta.Implicit
 open StatementData NumberField Height MvPolynomial Module
 
 variable (G : ℕ → ℕ)
@@ -20,4 +20,4 @@ def ImplicitDerivativeHeightBound : Prop := ∀ (g : ℕ) (F τ : Type) [Field F
 
 def ImplicitDerivativeHeightFromQuotient : Prop := ∀ G G', Lift G G' → QuotientHeightBound G → ImplicitDerivativeHeightBound G'
 
-end ArithmeticCore.V.Vojta.Lang2
+end ArithmeticCore.V.Vojta.Implicit

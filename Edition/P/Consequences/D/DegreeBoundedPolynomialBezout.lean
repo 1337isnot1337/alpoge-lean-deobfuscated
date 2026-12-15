@@ -15,7 +15,7 @@ open Polynomial
 theorem exists_bezout_natDegree_le_pred : DegreeBoundedBezout := by
   intro K _ A B n hAB hn hmax
   have hA : A.natDegree ≤ n := hmax ▸ le_max_left _ _
-  have hB5 : B.natDegree ≤ n := hmax ▸ le_max_right _ _
+  have hBDeg : B.natDegree ≤ n := hmax ▸ le_max_right _ _
   obtain ⟨u₀, v₀, h⟩ := id hAB
   rcases Nat.eq_zero_or_pos B.natDegree with hB | hB
   · obtain ⟨b, rfl⟩ : ∃ b, B = C b := ⟨_, eq_C_of_natDegree_eq_zero hB⟩
@@ -34,7 +34,7 @@ theorem exists_bezout_natDegree_le_pred : DegreeBoundedBezout := by
     refine ⟨u₀ % B, v₀ + u₀ / B * A, hsum, by omega, ?_⟩
     rcases eq_or_ne (v₀ + u₀ / B * A) 0 with hWitness | hWitness
     · simp [hWitness]
-    have hdeg : (v₀ + u₀ / B * A).natDegree + B.natDegree ≤ (u₀ % B * A).natDegree := by
+    have hDegSum : (v₀ + u₀ / B * A).natDegree + B.natDegree ≤ (u₀ % B * A).natDegree := by
       rw [← natDegree_mul hWitness hB0, eq_sub_of_add_eq' hsum]
       refine (natDegree_sub_le _ _).trans (max_le (by simp) le_rfl)
     have := natDegree_mul_le (p := u₀ % B) (q := A)

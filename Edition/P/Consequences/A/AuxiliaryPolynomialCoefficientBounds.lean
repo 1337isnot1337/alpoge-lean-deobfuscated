@@ -106,32 +106,32 @@ theorem X_pow_dvd_iff_coeff_relations (P : ℕ → Polynomial ℤ) (M D : ℕ) (
     (X : K⟦X⟧) ^ M ∣ MvPolynomial.aeval ![C (j₀ : K) + X, C (j₀ : K) + φ] (bivariateOfCoeffs3 D c) ↔
       ∀ m < M, ∑ k, (c k : K) * Polynomial.aeval u (auxMonomialCoeff P M j₀ ((k.1 : ℕ), (k.2 : ℕ)) m) = 0 := by
   classical
-  have hGPos : ((factorialScale M : ℕ) : K) ≠ 0 := by
+  have hScaleNeZero : ((factorialScale M : ℕ) : K) ≠ 0 := by
     have : 0 < factorialScale M := by unfold factorialScale; positivity
     exact_mod_cast this.ne'
   set g : K := ((factorialScale M : ℕ) : K) ^ 100 with hg
-  have hg0 : g ≠ 0 := pow_ne_zero _ hGPos
+  have hg0 : g ≠ 0 := pow_ne_zero _ hScaleNeZero
   set t : K := g⁻¹ with ht
-  have hPos12 : t ≠ 0 := inv_ne_zero hg0
-  have hTagSpec : t * g = 1 := inv_mul_cancel₀ hg0
+  have htNeZero : t ≠ 0 := inv_ne_zero hg0
+  have htMulG : t * g = 1 := inv_mul_cancel₀ hg0
   have key : ∀ n, t ^ n * ((factorialScale M : ℕ) : K) ^ (100 * n) = 1 := by
     intro n
-    rw [pow_mul, ← hg, ← mul_pow, hTagSpec, one_pow]
-  set ev : Polynomial ℤ →+* K := (Polynomial.aeval u : Polynomial ℤ →ₐ[ℤ] K).toRingHom with hRealization
-  have hEvalC2 : ∀ z : ℤ, ev (Polynomial.C z) = (z : K) := by
-    intro z; simp [hRealization]
+    rw [pow_mul, ← hg, ← mul_pow, htMulG, one_pow]
+  set ev : Polynomial ℤ →+* K := (Polynomial.aeval u : Polynomial ℤ →ₐ[ℤ] K).toRingHom with hEvDef2
+  have hEvC : ∀ z : ℤ, ev (Polynomial.C z) = (z : K) := by
+    intro z; simp [hEvDef2]
   set ψ : K⟦X⟧ := PowerSeries.map ev (scaledSeries P M) with hψ
   have h1 : (X : K⟦X⟧) ^ M ∣ φ - rescale t ψ := by
     rw [PowerSeries.X_pow_dvd_iff]
     intro n hn
-    rw [map_sub, coeff_rescale, hψ, coeff_map, scaledSeries, coeff_mk, map_mul, hEvalC2]
-    have hDivEq2 : factorialScale n ∣ factorialScale M := by
+    rw [map_sub, coeff_rescale, hψ, coeff_map, scaledSeries, coeff_mk, map_mul, hEvC]
+    have hScaleDvd : factorialScale n ∣ factorialScale M := by
       simp only [factorialScale]
       exact Nat.mul_dvd_mul_left 6 (Nat.factorial_dvd_factorial (by omega))
     have hcast : ((factorialScale M / factorialScale n : ℕ) : K) * (factorialScale n : K) = factorialScale M := by
-      rw [← Nat.cast_mul, Nat.div_mul_cancel hDivEq2]
-    have hEvalEq5 : ev (P n) = Polynomial.aeval u (P n) := rfl
-    rw [hEvalEq5, ← hφ n hn]
+      rw [← Nat.cast_mul, Nat.div_mul_cancel hScaleDvd]
+    have hEvEq : ev (P n) = Polynomial.aeval u (P n) := rfl
+    rw [hEvEq, ← hφ n hn]
     have hfin : t ^ n * (((factorialScale M / factorialScale n : ℕ) : K) ^ (100 * n) *
         ((factorialScale n : K) ^ (100 * n) * coeff n φ)) = coeff n φ := by
       rw [← mul_assoc (((factorialScale M / factorialScale n : ℕ) : K) ^ (100 * n)), ← mul_pow, hcast,
@@ -166,7 +166,7 @@ theorem X_pow_dvd_iff_coeff_relations (P : ℕ → Polynomial ℤ) (M D : ℕ) (
   have hmono : ∀ k : ℕ × ℕ, PowerSeries.map ev (auxMonomialSeries P M j₀ k) =
       (C (j₀ : K) + C g * X) ^ k.1 * (C (j₀ : K) + ψ) ^ k.2 := by
     intro k
-    simp only [auxMonomialSeries, map_mul, map_pow, map_add, PowerSeries.map_C, PowerSeries.map_X, hEvalC2,
+    simp only [auxMonomialSeries, map_mul, map_pow, map_add, PowerSeries.map_C, PowerSeries.map_X, hEvC,
       hψ]
     congr 3
     simp [hg]
@@ -175,7 +175,7 @@ theorem X_pow_dvd_iff_coeff_relations (P : ℕ → Polynomial ℤ) (M D : ℕ) (
     rw [aeval_bivariateOfCoeffs, hF, map_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
     have hX : C g * (C t * X) = (X : K⟦X⟧) := by
-      rw [← mul_assoc, ← map_mul, mul_comm g t, hTagSpec, map_one, one_mul]
+      rw [← mul_assoc, ← map_mul, mul_comm g t, htMulG, map_one, one_mul]
     rw [hmono]
     simp only [map_mul, map_pow, map_add, rescale_C, rescale_X, hX]
     ring
@@ -183,7 +183,7 @@ theorem X_pow_dvd_iff_coeff_relations (P : ℕ → Polynomial ℤ) (M D : ℕ) (
   refine forall₂_congr fun m _ => ?_
   rw [coeff_rescale, hF, map_sum]
   simp only [coeff_C_mul, coeff_map]
-  rw [mul_eq_zero, or_iff_right (pow_ne_zero _ hPos12)]
+  rw [mul_eq_zero, or_iff_right (pow_ne_zero _ htNeZero)]
   rfl
 
 theorem homogenizedPoly_aeval {K : Type} [Field K] (p h : ℕ) (a b : ℤ) (w : Polynomial ℤ)
@@ -195,49 +195,49 @@ theorem homogenizedPoly_aeval {K : Type} [Field K] (p h : ℕ) (a b : ℤ) (w : 
     eq_intCast, map_intCast, map_natCast]
   refine Finset.sum_congr rfl fun i hi => ?_
   have hi' : i ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  have hPowBound8 : (p : K) ^ (h * m) = (p : K) ^ (h * (m - i)) * ((p : K) ^ h) ^ i := by
+  have hPowSplit : (p : K) ^ (h * m) = (p : K) ^ (h * (m - i)) * ((p : K) ^ h) ^ i := by
     rw [← pow_mul, ← pow_add]
     congr 1
     rw [← Nat.mul_add, Nat.sub_add_cancel hi']
   have hph : ((p : K) ^ h) ^ i ≠ 0 := pow_ne_zero _ (pow_ne_zero _ hp)
-  rw [zsmul_eq_mul, hPowBound8, div_pow, ← pow_mul, ← pow_mul]
+  rw [zsmul_eq_mul, hPowSplit, div_pow, ← pow_mul, ← pow_mul]
   field_simp
 
 theorem aeval_eq_mod_quadratic {K : Type} [CommRing K] (mp R : Polynomial ℤ)
     (hmp : mp.Monic) (hMpSpec : mp.natDegree = 2) (θ : K) (hθ : Polynomial.aeval θ mp = 0) :
     Polynomial.aeval θ R = ((R %ₘ mp).coeff 0 : K) + ((R %ₘ mp).coeff 1 : K) * θ := by
   rw [← Polynomial.aeval_modByMonic_eq_self_of_root hθ]
-  have hdeg : (R %ₘ mp).degree ≤ 1 := by
-    have hNonzero : mp ≠ 1 := by
+  have hModDeg : (R %ₘ mp).degree ≤ 1 := by
+    have hMpNeOne : mp ≠ 1 := by
       rintro rfl
       simp at hMpSpec
-    have h1 := Polynomial.natDegree_modByMonic_lt R hmp hNonzero
+    have h1 := Polynomial.natDegree_modByMonic_lt R hmp hMpNeOne
     have h2 : (R %ₘ mp).natDegree ≤ 1 := by omega
     simpa using Polynomial.degree_le_of_natDegree_le h2
-  conv_lhs => rw [Polynomial.eq_X_add_C_of_degree_le_one hdeg]
+  conv_lhs => rw [Polynomial.eq_X_add_C_of_degree_le_one hModDeg]
   simp only [map_add, map_mul, Polynomial.aeval_X, eq_intCast, map_intCast]
   ring
 
 theorem mod_coeffs_le_three_mul_norm (mp R : Polynomial ℤ) (hmp : mp.Monic)
-    (hMpSpec : mp.natDegree = 2) (thetaParam : ℂ) (hContAux : Polynomial.aeval thetaParam mp = 0)
-    (hImHalf : 1 / 2 ≤ |thetaParam.im|) (hEstimate47 : ‖thetaParam‖ = 1) :
-    |((R %ₘ mp).coeff 0 : ℝ)| ≤ 3 * ‖Polynomial.aeval thetaParam R‖ ∧
-      |((R %ₘ mp).coeff 1 : ℝ)| ≤ 3 * ‖Polynomial.aeval thetaParam R‖ := by
-  have key := aeval_eq_mod_quadratic mp R hmp hMpSpec thetaParam hContAux
-  set z := Polynomial.aeval thetaParam R
+    (hMpSpec : mp.natDegree = 2) (quadRoot : ℂ) (hRoot48 : Polynomial.aeval quadRoot mp = 0)
+    (hImHalf : 1 / 2 ≤ |quadRoot.im|) (hNormOne15 : ‖quadRoot‖ = 1) :
+    |((R %ₘ mp).coeff 0 : ℝ)| ≤ 3 * ‖Polynomial.aeval quadRoot R‖ ∧
+      |((R %ₘ mp).coeff 1 : ℝ)| ≤ 3 * ‖Polynomial.aeval quadRoot R‖ := by
+  have key := aeval_eq_mod_quadratic mp R hmp hMpSpec quadRoot hRoot48
+  set z := Polynomial.aeval quadRoot R
   set α := (R %ₘ mp).coeff 0
   set β := (R %ₘ mp).coeff 1
-  have hMapAux4 : z.im = (β : ℝ) * thetaParam.im := by rw [key]; simp
+  have hzIm : z.im = (β : ℝ) * quadRoot.im := by rw [key]; simp
   have hβ : |(β : ℝ)| ≤ 2 * ‖z‖ := by
     have h1 : |z.im| ≤ ‖z‖ := Complex.abs_im_le_norm z
-    rw [hMapAux4, abs_mul] at h1
+    rw [hzIm, abs_mul] at h1
     nlinarith [mul_le_mul_of_nonneg_left hImHalf (abs_nonneg (β : ℝ))]
   have hα : |(α : ℝ)| ≤ 3 * ‖z‖ := by
-    have hz : (α : ℂ) = z - β * thetaParam := by rw [key]; ring
+    have hz : (α : ℂ) = z - β * quadRoot := by rw [key]; ring
     calc |(α : ℝ)| = ‖(α : ℂ)‖ := (Complex.norm_intCast α).symm
-      _ = ‖z - β * thetaParam‖ := by rw [hz]
-      _ ≤ ‖z‖ + ‖(β : ℂ) * thetaParam‖ := norm_sub_le _ _
-      _ = ‖z‖ + |(β : ℝ)| := by rw [norm_mul, hEstimate47, mul_one, Complex.norm_intCast]
+      _ = ‖z - β * quadRoot‖ := by rw [hz]
+      _ ≤ ‖z‖ + ‖(β : ℂ) * quadRoot‖ := norm_sub_le _ _
+      _ = ‖z‖ + |(β : ℝ)| := by rw [norm_mul, hNormOne15, mul_one, Complex.norm_intCast]
       _ ≤ 3 * ‖z‖ := by linarith
   exact ⟨hα, hβ.trans (by linarith [norm_nonneg z])⟩
 
@@ -350,16 +350,16 @@ lemma scaled_coeff_bound_le {n M : ℕ} (hn : n ≤ M) :
 theorem norm_auxMonomialCoeff_le (P : ℕ → Polynomial ℤ)
     (hPdeg : ∀ n, (P n).natDegree ≤ n)
     (hPCoeff2 : ∀ n i, ((P n).coeff i).natAbs ≤ factorialScale n ^ (200 * n))
-    (M : ℕ) (j₀ : ℤ) (hjZero : |j₀| ≤ 1728) (D : ℕ) (k : ℕ × ℕ) (hkBound5 : k.1 ≤ D) (hkBound6 : k.2 ≤ D)
+    (M : ℕ) (j₀ : ℤ) (hJBound15 : |j₀| ≤ 1728) (D : ℕ) (k : ℕ × ℕ) (hFstLeD : k.1 ≤ D) (hSndLeD : k.2 ≤ D)
     (m : ℕ) (hm : m < M) (u : ℂ) (hu : ‖u‖ = 1) :
     ‖Polynomial.aeval u (auxMonomialCoeff P M j₀ k m)‖ ≤ (coeffHeightBound3 M : ℝ) ^ (2 * D) := by
   have hc1 : (1 : ℝ) ≤ factorialScale M := by exact_mod_cast one_le_factorialScale M
   have hc0 : (0 : ℝ) ≤ factorialScale M := zero_le_one.trans hc1
-  have hPowerAux6 := pow_nonneg hc0 100
+  have hcPowNonneg2 := pow_nonneg hc0 100
   have hcPowNonneg := pow_nonneg hc0 (300 * M)
   have hB1 : (1 : ℝ) ≤ coeffHeightBound3 M := by
     unfold coeffHeightBound3; push_cast; nlinarith
-  have hj : ‖((j₀ : ℤ) : ℂ)‖ ≤ 1728 := by rw [Complex.norm_intCast]; exact_mod_cast hjZero
+  have hj : ‖((j₀ : ℤ) : ℂ)‖ ≤ 1728 := by rw [Complex.norm_intCast]; exact_mod_cast hJBound15
   have hg : ∀ a : ℤ, (Polynomial.aeval u).toRingHom (Polynomial.C a) = (a : ℂ) := by
     intro a; simp
   have h1 : truncNormSum m (evalCoeffMap u (C (Polynomial.C j₀) +
@@ -373,13 +373,13 @@ theorem norm_auxMonomialCoeff_le (P : ℕ → Polynomial ℤ)
           push_cast; rw [norm_pow, Complex.norm_natCast]
       _ ≤ coeffHeightBound3 M := by
           unfold coeffHeightBound3; push_cast; nlinarith
-  have hPointwise : ∀ n ≤ m, ‖coeff n (evalCoeffMap u (scaledSeries P M))‖ ≤
+  have hCoeffBound : ∀ n ≤ m, ‖coeff n (evalCoeffMap u (scaledSeries P M))‖ ≤
       ((M + 1) * factorialScale M ^ (300 * M) : ℕ) := by
     intro n hn
     rw [PowerSeries.coeff_map, scaledSeries, coeff_mk]
     simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_mul, eq_intCast, Int.cast_natCast,
       norm_mul]
-    have hPrimePowLe : ‖Polynomial.aeval u (P n)‖ ≤ (n + 1) * (factorialScale n ^ (200 * n) : ℕ) := by
+    have hAevalBound : ‖Polynomial.aeval u (P n)‖ ≤ (n + 1) * (factorialScale n ^ (200 * n) : ℕ) := by
       calc _ ≤ ((P n).natDegree + 1) * ((factorialScale n ^ (200 * n) : ℕ) : ℝ) :=
             norm_aeval_le_of_coeff_bound (fun i => by
               rw [← Int.cast_abs, Int.abs_eq_natAbs]; exact_mod_cast hPCoeff2 n i) hu.le
@@ -397,7 +397,7 @@ theorem norm_auxMonomialCoeff_le (P : ℕ → Polynomial ℤ)
           gcongr
           unfold truncNormSum
           calc _ ≤ ∑ n ∈ Finset.range (m + 1), (((M + 1) * factorialScale M ^ (300 * M) : ℕ) : ℝ) :=
-                Finset.sum_le_sum fun n hn => hPointwise n (by simp at hn; omega)
+                Finset.sum_le_sum fun n hn => hCoeffBound n (by simp at hn; omega)
             _ = (m + 1) * (((M + 1) * factorialScale M ^ (300 * M) : ℕ) : ℝ) := by simp
             _ ≤ _ := by gcongr
       _ ≤ coeffHeightBound3 M := by
@@ -425,54 +425,54 @@ theorem three_mul_height_pow_le_huge (M D : ℕ) (hM : M ≤ 10 ^ 16) (hD : D �
   obtain ⟨W, hW⟩ : ∃ W : ℕ, W = 2 * 10 ^ 9 := ⟨_, rfl⟩
   rw [← hT]
   have hMN : 3 * M + 1 ≤ N := by omega
-  have hFiveAux : 3 * M + 1 ≤ 2 ^ 55 := by omega
+  have hMLe : 3 * M + 1 ≤ 2 ^ 55 := by omega
   have hf : (3 * M + 1).factorial ≤ 2 ^ (55 * N) := by
     calc (3 * M + 1).factorial ≤ (3 * M + 1) ^ (3 * M + 1) := Nat.factorial_le_pow _
-      _ ≤ (2 ^ 55) ^ (3 * M + 1) := Nat.pow_le_pow_left hFiveAux _
+      _ ≤ (2 ^ 55) ^ (3 * M + 1) := Nat.pow_le_pow_left hMLe _
       _ ≤ (2 ^ 55) ^ N := Nat.pow_le_pow_right (by positivity) hMN
       _ = 2 ^ (55 * N) := by rw [← pow_mul]
   obtain ⟨E, hE⟩ : ∃ E : ℕ, E = 3 + 55 * N := ⟨_, rfl⟩
   have hc : factorialScale M ≤ 2 ^ E := by
     unfold factorialScale
     rw [hE, pow_add]
-    have h6 : (6 : ℕ) ≤ 2 ^ 3 := by norm_num
-    exact Nat.mul_le_mul h6 hf
-  have hEBound : E * 100 ≤ E * G := Nat.mul_le_mul_left _ (by omega)
-  have hTwoLeE : E * (300 * M) ≤ E * G := Nat.mul_le_mul_left _ (by omega)
+    have hSixLe : (6 : ℕ) ≤ 2 ^ 3 := by norm_num
+    exact Nat.mul_le_mul hSixLe hf
+  have hEHundred : E * 100 ≤ E * G := Nat.mul_le_mul_left _ (by omega)
+  have hEM : E * (300 * M) ≤ E * G := Nat.mul_le_mul_left _ (by omega)
   have t1 : factorialScale M ^ 100 ≤ 2 ^ (E * G) := by
     calc factorialScale M ^ 100 ≤ (2 ^ E) ^ 100 := Nat.pow_le_pow_left hc _
       _ = 2 ^ (E * 100) := by rw [← pow_mul]
-      _ ≤ _ := Nat.pow_le_pow_right (by norm_num) hEBound
+      _ ≤ _ := Nat.pow_le_pow_right (by norm_num) hEHundred
   have t2 : factorialScale M ^ (300 * M) ≤ 2 ^ (E * G) := by
     calc factorialScale M ^ (300 * M) ≤ (2 ^ E) ^ (300 * M) := Nat.pow_le_pow_left hc _
       _ = 2 ^ (E * (300 * M)) := by rw [← pow_mul]
-      _ ≤ _ := Nat.pow_le_pow_right (by norm_num) hTwoLeE
-  have hEstimate13 : (M + 1) ^ 2 ≤ 2 ^ 108 := by
-    have hArith3 : M + 1 ≤ 2 ^ 54 := by omega
-    calc (M + 1) ^ 2 ≤ (2 ^ 54) ^ 2 := Nat.pow_le_pow_left hArith3 2
+      _ ≤ _ := Nat.pow_le_pow_right (by norm_num) hEM
+  have hMSqLe : (M + 1) ^ 2 ≤ 2 ^ 108 := by
+    have hMSuccLe : M + 1 ≤ 2 ^ 54 := by omega
+    calc (M + 1) ^ 2 ≤ (2 ^ 54) ^ 2 := Nat.pow_le_pow_left hMSuccLe 2
       _ = 2 ^ 108 := by rw [← pow_mul]
-  have zilber_pink_of_orthogonal_to_both : (1 : ℕ) ≤ 2 ^ (E * G) := Nat.one_le_two_pow
+  have hOneLe : (1 : ℕ) ≤ 2 ^ (E * G) := Nat.one_le_two_pow
   have hB : coeffHeightBound3 M ≤ 2 ^ (E * G + 110) := by
     unfold coeffHeightBound3
     rw [pow_add]
-    have all_statements_of_orthogonal_to_both : (M + 1) ^ 2 * factorialScale M ^ (300 * M) ≤ 2 ^ 108 * 2 ^ (E * G) :=
-      Nat.mul_le_mul hEstimate13 t2
-    generalize 2 ^ (E * G) = Y at t1 zilber_pink_of_orthogonal_to_both all_statements_of_orthogonal_to_both ⊢
+    have hProdLe : (M + 1) ^ 2 * factorialScale M ^ (300 * M) ≤ 2 ^ 108 * 2 ^ (E * G) :=
+      Nat.mul_le_mul hMSqLe t2
+    generalize 2 ^ (E * G) = Y at t1 hOneLe hProdLe ⊢
     have hTwoPow108 : (2 : ℕ) ^ 108 = 324518553658426726783156020576256 := by norm_num
-    have hEqAux3 : (2 : ℕ) ^ 110 = 1298074214633706907132624082305024 := by norm_num
-    rw [hTwoPow108] at all_statements_of_orthogonal_to_both
-    rw [hEqAux3]
+    have hTwoPowEq : (2 : ℕ) ^ 110 = 1298074214633706907132624082305024 := by norm_num
+    rw [hTwoPow108] at hProdLe
+    rw [hTwoPowEq]
     omega
-  have hBoundD : 2 * D ≤ W := by omega
-  have hExp : 2 + (E * G + 110) * W ≤ T := by
+  have hTwoDLe : 2 * D ≤ W := by omega
+  have hTBound : 2 + (E * G + 110) * W ≤ T := by
     rw [hT, hE, hN, hG, hW]; norm_num
   calc 3 * coeffHeightBound3 M ^ (2 * D) ≤ 2 ^ 2 * (2 ^ (E * G + 110)) ^ W := by
         have h3 : (3 : ℕ) ≤ 2 ^ 2 := by norm_num
         refine Nat.mul_le_mul h3 ?_
         calc coeffHeightBound3 M ^ (2 * D) ≤ (2 ^ (E * G + 110)) ^ (2 * D) :=
               Nat.pow_le_pow_left hB _
-          _ ≤ _ := Nat.pow_le_pow_right (by positivity) hBoundD
+          _ ≤ _ := Nat.pow_le_pow_right (by positivity) hTwoDLe
     _ = 2 ^ (2 + (E * G + 110) * W) := by rw [← pow_mul, ← pow_add]
-    _ ≤ 2 ^ T := Nat.pow_le_pow_right (by norm_num) hExp
+    _ ≤ 2 ^ T := Nat.pow_le_pow_right (by norm_num) hTBound
 
 end ArithmeticResults.AuxiliaryPolynomialBounds

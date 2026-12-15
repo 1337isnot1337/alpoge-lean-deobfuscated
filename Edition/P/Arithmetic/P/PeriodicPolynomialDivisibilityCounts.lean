@@ -59,14 +59,14 @@ theorem periodic_divisibility_count_bound : PeriodicDivisibilityCountBound := by
   have hc : divisibleValueCount f n X = Q * rootCountMod2 f n + divisibleValueCount f n R := by
     rw [hX]; exact divisibleValueCount_mul_add f n Q R
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have hXLe : (X : ℝ) = n * Q + R := by exact_mod_cast hX
+  have hXEq : (X : ℝ) = n * Q + R := by exact_mod_cast hX
   have hsplit : (X : ℝ) * rootCountMod2 f n / n = Q * rootCountMod2 f n + R * rootCountMod2 f n / n := by
-    rw [hXLe]; field_simp
+    rw [hXEq]; field_simp
   have hρ : (0 : ℝ) ≤ rootCountMod2 f n := by positivity
-  have hRStep2 : (R : ℝ) * rootCountMod2 f n / n ≤ rootCountMod2 f n := by
+  have hRemLe : (R : ℝ) * rootCountMod2 f n / n ≤ rootCountMod2 f n := by
     rw [div_le_iff₀ hn', mul_comm]
     exact mul_le_mul_of_nonneg_left (by exact_mod_cast hR) hρ
-  have hRBound : (0 : ℝ) ≤ R * rootCountMod2 f n / n := by positivity
+  have hRemNonneg : (0 : ℝ) ≤ R * rootCountMod2 f n / n := by positivity
   have hD' : (divisibleValueCount f n R : ℝ) ≤ rootCountMod2 f n := by exact_mod_cast hD
   rw [hc, hsplit]
   push_cast

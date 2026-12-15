@@ -33,8 +33,8 @@ include hx
 theorem valuation_differential_eq_mul_exp (f : F) :
     P.1 (derivativeWrt k x f) = P.1 (derivativeWrt k P.u f) * WithZero.exp (differentialDivisor k x P) := by
   have hu := uniformizer_isSeparating P
-  have hNonzero : derivativeWrt k P.u x ≠ 0 := (isSeparating_iff_derivative_ne_zero hu).1 hx
-  rw [derivative_chain_rule2 hu hx f, map_mul, Place2.v_eq_sum_V P hNonzero, differentialDivisor_apply hx, differentialOrder, mul_right_comm,
+  have hNeZero : derivativeWrt k P.u x ≠ 0 := (isSeparating_iff_derivative_ne_zero hu).1 hx
+  rw [derivative_chain_rule2 hu hx f, map_mul, Place2.v_eq_sum_V P hNeZero, differentialDivisor_apply hx, differentialOrder, mul_right_comm,
     ← WithZero.exp_add, neg_add_cancel, WithZero.exp_zero, one_mul]
 
 theorem valuation_deriv_le_of_integral {f : F} (hf : P.1 f ≤ 1) :
@@ -70,7 +70,7 @@ theorem valuation_deriv_le_of_p_multiple (p : ℕ) [Fact p.Prime] [CharP F p] {f
   have h1 := neg_order_le_of_valuation_le_exp P hfNe13 hf
   obtain ⟨-, hu1, hu0⟩ := Place2.uniformizer_spec P
   set v := f * P.u ^ ((p : ℤ) * a) with hvDef2
-  have hNz2 : v ≠ 0 := mul_ne_zero hfNe13 (zpow_ne_zero _ hu0)
+  have hVNe : v ≠ 0 := mul_ne_zero hfNe13 (zpow_ne_zero _ hu0)
   have hcp : (P.u ^ (-a)) ^ p = P.u ^ (-((p : ℤ) * a)) := by
     rw [← zpow_natCast, ← zpow_mul]
     ring_nf

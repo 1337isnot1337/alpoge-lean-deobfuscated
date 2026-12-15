@@ -30,7 +30,7 @@ theorem primePowerLogSum_le_of_two_le {x : ℝ} (hx : 2 ≤ x) :
     apply Nat.le_floor
     rw [Nat.cast_one, le_div_iff₀ (log_pos one_lt_two), one_mul]
     exact log_le_log two_pos hx
-  have hKUpper : (⌊log x / log 2⌋₊ : ℝ) ≤ log x / log 2 :=
+  have hFloorLogRatioLe : (⌊log x / log 2⌋₊ : ℝ) ≤ log x / log 2 :=
     Nat.floor_le (div_nonneg (log_nonneg (by linarith)) (log_nonneg one_le_two))
   have hsplit : ψ x - θ x = ∑ k ∈ Ioc 1 ⌊log x / log 2⌋₊, θ (x ^ ((1 : ℝ) / k)) := by
     rw [psi_eq_theta_add_sum_theta hx, add_sub_cancel_left]
@@ -45,7 +45,7 @@ theorem primePowerLogSum_le_of_two_le {x : ℝ} (hx : 2 ≤ x) :
           exact_mod_cast (mem_Ioc.mp hk).2
       _ = (⌊log x / log 2⌋₊ : ℝ) * (ψ x - θ x) := by rw [hsplit, mul_sum]
       _ ≤ log x / log 2 * (2 * √x * log x) :=
-          mul_le_mul hKUpper (psi_sub_theta_le (by linarith)) (sub_nonneg.mpr (theta_le_psi x))
+          mul_le_mul hFloorLogRatioLe (psi_sub_theta_le (by linarith)) (sub_nonneg.mpr (theta_le_psi x))
             (div_nonneg (log_nonneg (by linarith)) (log_nonneg one_le_two))
   rw [primePowerLogSum_eq_sum_theta hx0, ← add_sum_Ioc_eq_sum_Icc hK1]
   simp only [Nat.cast_one, div_one, rpow_one, one_mul]
@@ -53,8 +53,8 @@ theorem primePowerLogSum_le_of_two_le {x : ℝ} (hx : 2 ≤ x) :
 
 theorem primePowerLogSum_le_linear {x : ℝ} (hx : 0 ≤ x) :
     primePowerLogSum x ≤ (log 4 + 32 / log 2) * x := by
-  have hLogTwo3 : 0 < log 2 := log_pos one_lt_two
-  have hLogBound4 : 0 < log 4 := log_pos (by norm_num)
+  have hLogTwoPos : 0 < log 2 := log_pos one_lt_two
+  have hLogFourPos : 0 < log 4 := log_pos (by norm_num)
   rcases lt_or_ge x 2 with h | h
   · have hz : primePowerLogSum x = 0 := by
       refine sum_eq_zero fun n hn ↦ ?_
@@ -64,7 +64,7 @@ theorem primePowerLogSum_le_linear {x : ℝ} (hx : 0 ≤ x) :
       simp
     rw [hz]
     positivity
-  · have hLBound : 0 ≤ log x := log_nonneg (by linarith)
+  · have hLogXNonneg : 0 ≤ log x := log_nonneg (by linarith)
     have hL : log x ≤ 4 * x ^ ((1 : ℝ) / 4) := by
       calc log x ≤ x ^ ((1 : ℝ) / 4) / (1 / 4) := log_le_rpow_div hx (by norm_num)
         _ = 4 * x ^ ((1 : ℝ) / 4) := by ring
@@ -72,7 +72,7 @@ theorem primePowerLogSum_le_linear {x : ℝ} (hx : 0 ≤ x) :
       rw [sqrt_eq_rpow, ← rpow_natCast, ← rpow_mul hx]
       norm_num
     have hsq : log x ^ 2 ≤ 16 * √x := by
-      calc log x ^ 2 ≤ (4 * x ^ ((1 : ℝ) / 4)) ^ 2 := pow_le_pow_left₀ hLBound hL 2
+      calc log x ^ 2 ≤ (4 * x ^ ((1 : ℝ) / 4)) ^ 2 := pow_le_pow_left₀ hLogXNonneg hL 2
         _ = 16 * √x := by rw [mul_pow, h4]; norm_num
     calc primePowerLogSum x ≤ log 4 * x + log x / log 2 * (2 * √x * log x) :=
           primePowerLogSum_le_of_two_le h
@@ -98,14 +98,14 @@ noncomputable def primePowerWeight (M : ℕ) (y : ℕ × ℕ) : ℝ :=
 
 theorem sum_log_le_sum_prime_power_log_sum (T U : Finset ℕ) (M : ℕ) (hT : ∀ m ∈ T, 0 < m ∧ m ≤ M)
     (hU : ∀ m ∈ T, ∀ p, p.Prime → p ∣ m → m / p ^ m.factorization p ∈ U)
-    (hU3 : ∀ n ∈ U, 0 < n) :
+    (hPos68 : ∀ n ∈ U, 0 < n) :
     ∑ m ∈ T, log m ≤ ∑ n ∈ U, primePowerLogSum ((M : ℝ) / n) := by
   have hnn : ∀ y, 0 ≤ primePowerWeight M y := fun y ↦ by
     unfold primePowerWeight
     split_ifs
     · exact Real.log_natCast_nonneg _
     · exact le_refl 0
-  have hWitness : ∀ {m p : ℕ}, p ∈ m.primeFactors → m.factorization p ≠ 0 := fun hp ↦
+  have hFactorizationNeZero : ∀ {m p : ℕ}, p ∈ m.primeFactors → m.factorization p ≠ 0 := fun hp ↦
     Finsupp.mem_support_iff.mp (by rwa [Nat.support_factorization])
   calc ∑ m ∈ T, log m = ∑ x ∈ T.sigma fun m ↦ m.primeFactors, primePowerWeight M (splitPrimePart x) := by
         rw [sum_sigma]
@@ -118,7 +118,7 @@ theorem sum_log_le_sum_prime_power_log_sum (T U : Finset ℕ) (M : ℕ) (hT : �
         have hc : IsPrimePow (splitPrimePart ⟨m, p⟩).2 ∧
             (splitPrimePart ⟨m, p⟩).1 * (splitPrimePart ⟨m, p⟩).2 ≤ M := by
           simp only [splitPrimePart]
-          exact ⟨(Nat.prime_of_mem_primeFactors hp).isPrimePow.pow (hWitness hp), hmul.symm ▸ (hT m hm).2⟩
+          exact ⟨(Nat.prime_of_mem_primeFactors hp).isPrimePow.pow (hFactorizationNeZero hp), hmul.symm ▸ (hT m hm).2⟩
         simp only [primePowerWeight, hc, and_self, ↓reduceIte]
         simp only [splitPrimePart]
         push_cast
@@ -137,9 +137,9 @@ theorem sum_log_le_sum_prime_power_log_sum (T U : Finset ℕ) (M : ℕ) (hT : �
             _ = m' := Nat.ordProj_mul_ordCompl_eq_self m' p'
         have hpp : p = p' := by
           calc p = (p ^ m.factorization p).minFac :=
-                ((Nat.prime_of_mem_primeFactors hp).pow_minFac (hWitness hp)).symm
+                ((Nat.prime_of_mem_primeFactors hp).pow_minFac (hFactorizationNeZero hp)).symm
             _ = (p' ^ m'.factorization p').minFac := by rw [h2]
-            _ = p' := (Nat.prime_of_mem_primeFactors hp').pow_minFac (hWitness hp')
+            _ = p' := (Nat.prime_of_mem_primeFactors hp').pow_minFac (hFactorizationNeZero hp')
         subst hmm hpp
         rfl
     _ ≤ ∑ y ∈ U ×ˢ Ioc 0 M, primePowerWeight M y := by
@@ -154,13 +154,13 @@ theorem sum_log_le_sum_prime_power_log_sum (T U : Finset ℕ) (M : ℕ) (hT : �
     _ = ∑ n ∈ U, ∑ k ∈ Ioc 0 M, primePowerWeight M (n, k) := sum_product _ _ _
     _ ≤ ∑ n ∈ U, primePowerLogSum ((M : ℝ) / n) := by
         refine sum_le_sum fun n hn ↦ ?_
-        have hnNonneg := hU3 n hn
+        have hNPos47 := hPos68 n hn
         rw [primePowerLogSum, Nat.floor_div_natCast, Nat.floor_natCast]
         simp only [primePowerWeight]
         rw [← sum_filter]
         refine sum_le_sum_of_subset_of_nonneg (fun k hk ↦ ?_) fun k _ _ ↦ Real.log_natCast_nonneg k
         simp only [mem_filter, mem_Ioc] at hk ⊢
-        refine ⟨⟨hk.1.1, (Nat.le_div_iff_mul_le hnNonneg).mpr ?_⟩, hk.2.1⟩
+        refine ⟨⟨hk.1.1, (Nat.le_div_iff_mul_le hNPos47).mpr ?_⟩, hk.2.1⟩
         rw [mul_comm]
         exact hk.2.2
 
@@ -200,17 +200,17 @@ theorem count_bound_from_prime_power_sieve : HarmonicImpliesCount := by
   classical
   intro hS q χ hq hχ
   obtain ⟨C₁, hC₁⟩ := hS q χ hq hχ
-  obtain ⟨C₂, hC₂, hC2LeShift⟩ : ∃ C₂ : ℝ, 0 ≤ C₂ ∧ ∀ x : ℝ, 0 ≤ x → primePowerLogSum x ≤ C₂ * x :=
+  obtain ⟨C₂, hC₂, hLinearBound⟩ : ∃ C₂ : ℝ, 0 ≤ C₂ ∧ ∀ x : ℝ, 0 ≤ x → primePowerLogSum x ≤ C₂ * x :=
     ⟨_, add_nonneg (log_nonneg (by norm_num)) (div_nonneg (by norm_num) (log_nonneg one_le_two)),
       fun x hx ↦ primePowerLogSum_le_linear hx⟩
   refine ⟨1 + 2 * C₁ * C₂, fun Y hY T hT ↦ ?_⟩
-  have hYNonneg : 0 < Y := by linarith
+  have hYPos : 0 < Y := by linarith
   have hL : 0 < log Y := log_pos (by linarith)
   have hU : ∑ n ∈ (Icc 1 ⌊Y⌋₊).filter (IsInertEvenValuation χ), (1 / n : ℝ) ≤ C₁ * √(log Y) := by
     refine hC₁ Y hY _ fun n hn ↦ ?_
     obtain ⟨hn, hN⟩ := mem_filter.mp hn
-    exact ⟨hN, (Nat.cast_le.mpr (mem_Icc.mp hn).2).trans (Nat.floor_le hYNonneg.le)⟩
-  have hlog : ∑ m ∈ T, log m ≤ C₂ * Y * (C₁ * √(log Y)) := by
+    exact ⟨hN, (Nat.cast_le.mpr (mem_Icc.mp hn).2).trans (Nat.floor_le hYPos.le)⟩
+  have hSumLogLe : ∑ m ∈ T, log m ≤ C₂ * Y * (C₁ * √(log Y)) := by
     calc ∑ m ∈ T, log m
         ≤ ∑ n ∈ (Icc 1 ⌊Y⌋₊).filter (IsInertEvenValuation χ), primePowerLogSum ((⌊Y⌋₊ : ℝ) / n) := by
           refine sum_log_le_sum_prime_power_log_sum T _ ⌊Y⌋₊ (fun m hm ↦ ⟨(hT m hm).1.1, Nat.le_floor (hT m hm).2⟩)
@@ -220,22 +220,22 @@ theorem count_bound_from_prime_power_sieve : HarmonicImpliesCount := by
             ⟨mem_Icc.mpr ⟨h.1, (Nat.div_le_self _ _).trans (Nat.le_floor (hT m hm).2)⟩, h⟩
       _ ≤ ∑ n ∈ (Icc 1 ⌊Y⌋₊).filter (IsInertEvenValuation χ), C₂ * Y * (1 / n : ℝ) := by
           refine sum_le_sum fun n hn ↦ ?_
-          have hnNonneg : (0 : ℝ) < n := Nat.cast_pos.mpr (mem_Icc.mp (mem_filter.mp hn).1).1
+          have hNPos47 : (0 : ℝ) < n := Nat.cast_pos.mpr (mem_Icc.mp (mem_filter.mp hn).1).1
           calc primePowerLogSum ((⌊Y⌋₊ : ℝ) / n) ≤ C₂ * ((⌊Y⌋₊ : ℝ) / n) :=
-                hC2LeShift _ (by positivity)
+                hLinearBound _ (by positivity)
             _ ≤ C₂ * (Y / n) :=
-                mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right (Nat.floor_le hYNonneg.le)
-                  hnNonneg.le) hC₂
+                mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right (Nat.floor_le hYPos.le)
+                  hNPos47.le) hC₂
             _ = C₂ * Y * (1 / n) := by ring
       _ = C₂ * Y * ∑ n ∈ (Icc 1 ⌊Y⌋₊).filter (IsInertEvenValuation χ), (1 / n : ℝ) := by rw [mul_sum]
-      _ ≤ C₂ * Y * (C₁ * √(log Y)) := mul_le_mul_of_nonneg_left hU (mul_nonneg hC₂ hYNonneg.le)
-  have hcard := card_le_sqrt_add_of_sum_log_le T hY (fun m hm ↦ (hT m hm).1.1) hlog
+      _ ≤ C₂ * Y * (C₁ * √(log Y)) := mul_le_mul_of_nonneg_left hU (mul_nonneg hC₂ hYPos.le)
+  have hcard := card_le_sqrt_add_of_sum_log_le T hY (fun m hm ↦ (hT m hm).1.1) hSumLogLe
   have h1 : √Y ≤ Y / √(log Y) := by
-    rw [le_div_iff₀ (sqrt_pos.mpr hL), ← sqrt_mul hYNonneg.le]
+    rw [le_div_iff₀ (sqrt_pos.mpr hL), ← sqrt_mul hYPos.le]
     calc √(Y * log Y) ≤ √(Y * Y) := by
           gcongr
-          linarith [log_le_sub_one_of_pos hYNonneg]
-      _ = Y := sqrt_mul_self hYNonneg.le
+          linarith [log_le_sub_one_of_pos hYPos]
+      _ = Y := sqrt_mul_self hYPos.le
   have h2 : 2 * (C₂ * Y * (C₁ * √(log Y))) / log Y = 2 * C₁ * C₂ * (Y / √(log Y)) := by
     have hsq : √(log Y) * √(log Y) = log Y := mul_self_sqrt hL.le
     have hs : √(log Y) ≠ 0 := (sqrt_pos.mpr hL).ne'

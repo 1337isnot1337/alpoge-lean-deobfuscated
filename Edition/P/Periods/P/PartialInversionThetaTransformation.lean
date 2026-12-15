@@ -114,7 +114,7 @@ theorem period_map_partial_inversion2 (h : IsPeriodMatrix W) (i : ν) (a : RealC
   have e2 : complexifyVector ((partialInversionCorrespondence i).map a).2 = Function.update (complexifyVector a.2) i
     (a.1 i : ℂ) := by
     funext j; by_cases hj : j = i <;> simp [hj, complexifyVector, partialInversionCorrespondence]
-  have e3 (j : ν) :
+  have hApplied9 (j : ν) :
     (W *ᵥ Function.update (complexifyVector a.1) i 0) j = (W *ᵥ complexifyVector a.1) j - W j i * a.1
     i := by
     rw [update_eq_add_single_sub, mulVec_add]
@@ -123,9 +123,9 @@ theorem period_map_partial_inversion2 (h : IsPeriodMatrix W) (i : ν) (a : RealC
   rw [partialInversionLinearMap_mulVec, periodMap, e1, e2, partialInversionMatrix_mulVec_update W hx]
   by_cases hj : j = i
   · subst hj
-    simp only [periodMap, Pi.add_apply, Function.update_self, e3, ite_true, complexifyVector]
+    simp only [periodMap, Pi.add_apply, Function.update_self, hApplied9, ite_true, complexifyVector]
     field_simp; ring
-  · simp only [periodMap, Pi.add_apply, Function.update_of_ne hj, e3, hj, ite_false,
+  · simp only [periodMap, Pi.add_apply, Function.update_of_ne hj, hApplied9, hj, ite_false,
       complexifyVector]
     field_simp; ring
 
@@ -168,15 +168,15 @@ theorem isPeriodMatrix_partialInversionMatrix (h : IsPeriodMatrix W) (i : ν) :
     ⟨(x i - (W *ᵥ complexifyVector x') i) / W i i, by field_simp; ring⟩
   have e2 : complexifyVector (x' + Pi.single i s.re) = complexifyVector x' + Pi.single i (s.re : ℂ) := by
     funext j; by_cases hj : j = i <;> simp [hj, complexifyVector]
-  have e3 : complexifyVector x' ⬝ᵥ W *ᵥ Pi.single i (s.re : ℂ) = s.re * (W *ᵥ complexifyVector x') i := by
+  have hApplied9 : complexifyVector x' ⬝ᵥ W *ᵥ Pi.single i (s.re : ℂ) = s.re * (W *ᵥ complexifyVector x') i := by
     rw [dot_product_mul_vec_comm_of_symm h.1, single_dotProduct]
-  have hEstimate12 : (W *ᵥ Pi.single i (s.re : ℂ)) i = W i i * s.re := by simp
+  have hPowMulLe5 : (W *ᵥ Pi.single i (s.re : ℂ)) i = W i i * s.re := by simp
   have key : star x ⬝ᵥ (partialInversion i W).map im *ᵥ x =
       star (x' + Pi.single i s.re) ⬝ᵥ W.map im *ᵥ (x' + Pi.single i s.re) + s.im ^ 2 *
         (W i i).im := by
     rw [form, form, e1, partial_inversion_quadratic_form h hx, e2, mulVec_add, add_dotProduct,
-      dotProduct_add, e3,
-      single_dotProduct, Pi.add_apply, hEstimate12, hs',
+      dotProduct_add, hApplied9,
+      single_dotProduct, Pi.add_apply, hPowMulLe5, hs',
       show ((x i : ℂ) - s * W i i - x i) ^ 2 / W i i = s * s * W i i by field_simp; ring]
     simp
     ring
@@ -310,23 +310,23 @@ private theorem theta_partial_inversion_formula (h : IsPeriodMatrix W) (i : ν) 
       simp
     · simp [hj]
   have e2 : partialInversion i W i i = -1 / W i i := by simp [partialInversion]
-  have e3 : cexp (-Real.pi * I * (z i + (W *ᵥ x) i) ^ 2 / W i i) = expPiI
+  have hApplied9 : cexp (-Real.pi * I * (z i + (W *ᵥ x) i) ^ 2 / W i i) = expPiI
     (-((z i + (W *ᵥ x) i) ^ 2 / W i i)) := by
     rw [expPiI]
     congr 1
     ring
-  have hEstimate12 : x ⬝ᵥ (W *ᵥ x + 2 • z) + -((z i + (W *ᵥ x) i) ^ 2 / W i i) =
+  have hPowMulLe5 : x ⬝ᵥ (W *ᵥ x + 2 • z) + -((z i + (W *ᵥ x) i) ^ 2 / W i i) =
       -(z i ^ 2 / W i i) + x ⬝ᵥ partialInversionLinearMap i W *ᵥ (W *ᵥ x + 2 • z) := by
     rw [dotProduct_partialInversionLinearMap h, hx]
     simp only [Pi.add_apply, two_smul]
     ring
-  rw [jacobiTheta₂_functional_equation, e1, e2, e3, ← mulVec_smul, ← mulVec_add, partialInversionLinearMap_mulVec,
+  rw [jacobiTheta₂_functional_equation, e1, e2, hApplied9, ← mulVec_smul, ← mulVec_add, partialInversionLinearMap_mulVec,
     partialInversionLinearMap_mulVec,
     ite_eq_left rfl, ite_eq_left rfl, ← add_div]
-  have hRelBound := congrArg expPiI hEstimate12
-  rw [exp_pi_i_add, exp_pi_i_add] at hRelBound
+  have hCongr := congrArg expPiI hPowMulLe5
+  rw [exp_pi_i_add, exp_pi_i_add] at hCongr
   linear_combination (1 / (-I * W i i) ^ (1 / 2 : ℂ) * jacobiTheta₂ ((z i + (W *ᵥ x) i) / W i i)
-    (-1 / W i i)) * hRelBound
+    (-1 / W i i)) * hCongr
 
 theorem partial_inversion_theta_compatible (h : IsPeriodMatrix W) (i : ν) :
     (partialInversionCorrespondence i).ThetaTransforms W (partialInversion i W) (1 / (-I * W i i) ^ (1 / 2 : ℂ)) := by
@@ -350,9 +350,9 @@ theorem partial_inversion_theta_compatible (h : IsPeriodMatrix W) (i : ν) :
       · simp [complexifyVector, hj]
     have e2 : complexifyVector a.1 ⬝ᵥ periodMap W a + -(periodMap W a i ^ 2 / W i i) =
         complexifyVector ((partialInversionCorrespondence i).map a).1 ⬝ᵥ partialInversionLinearMap i W *ᵥ periodMap W a := by
-      have e3 : periodMap W a i = (W *ᵥ complexifyVector a.1) i + a.2 i := rfl
+      have hApplied9 : periodMap W a i = (W *ᵥ complexifyVector a.1) i + a.2 i := rfl
       rw [dotProduct_partialInversionLinearMap h, e1, add_dotProduct, single_dotProduct, mulVec_add, mulVec_single]
-      simp only [Pi.add_apply, Pi.single_eq_same, Pi.smul_apply, col_apply, e3, complexifyVector,
+      simp only [Pi.add_apply, Pi.single_eq_same, Pi.smul_apply, col_apply, hApplied9, complexifyVector,
         MulOpposite.smul_eq_mul_unop,
         MulOpposite.unop_op]
       field_simp

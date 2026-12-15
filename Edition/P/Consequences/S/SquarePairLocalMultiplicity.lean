@@ -55,10 +55,10 @@ private theorem log_valuation_add_of_mul_eq_sq {x y r : F} (hx : x ≠ 0) (hy : 
   exact_mod_cast hxy
 
 theorem square_pair_local_multiplicity_bound : SquarePairLocalMultiplicityBound := by
-  intro F _ _ M p q v z w hM hsep hz hw hsq hInf
+  intro F _ _ M p q v z w hM hsep hz hw hsq hZWRel
   obtain ⟨hp, hq, -, -⟩ := hsep
   obtain ⟨i, hi⟩ : ∃ i, log (v.valuation F (z - p i)) ≠ 0 ∨ log (v.valuation F (w - q i)) ≠ 0 := by
-    rcases hInf with h | h | ⟨i, h⟩ | ⟨i, h⟩
+    rcases hZWRel with h | h | ⟨i, h⟩ | ⟨i, h⟩
     · exact ⟨⟨0, hM⟩, .inl ((abs_order_le_sum_multiplicities v hp z _).2 h).ne'⟩
     · exact ⟨⟨0, hM⟩, .inr ((abs_order_le_sum_multiplicities v hq w _).2 h).ne'⟩
     · exact ⟨i, .inl (log_neg_of_ne_zero_of_lt_one ((Valuation.ne_zero_iff _).2 (sub_ne_zero.2 (hz i))) h).ne⟩

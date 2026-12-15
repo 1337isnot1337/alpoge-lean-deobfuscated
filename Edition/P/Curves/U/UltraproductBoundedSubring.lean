@@ -18,12 +18,12 @@ theorem ultraproduct_map_inv2 {𝒰 : Ultrafilter ℕ} {L : ℕ → Type} [∀ k
   · rw [h0, inv_zero, h.2]
     filter_upwards [(h.2 w).1 h0] with k hk
     simp [hk]
-  · have hNonzero : ∀ᶠ k in (𝒰 : Filter ℕ), w k ≠ 0 :=
+  · have hEventuallyNe : ∀ᶠ k in (𝒰 : Filter ℕ), w k ≠ 0 :=
       Ultrafilter.eventually_not.mpr fun h' => h0 ((h.2 w).2 h')
     have h1 : ℓ (w * fun k => (w k)⁻¹) = 1 := by
       have h2 : ℓ ((w * fun k => (w k)⁻¹) - 1) = 0 := by
         rw [h.2]
-        filter_upwards [hNonzero] with k hk
+        filter_upwards [hEventuallyNe] with k hk
         simp [hk]
       rwa [map_sub, map_one, sub_eq_zero] at h2
     rw [map_mul] at h1

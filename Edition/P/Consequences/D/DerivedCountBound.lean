@@ -20,9 +20,9 @@ private lemma rpow_mul_neg_sixth {X : ℝ} (hX : 0 < X) (ε : ℝ) :
   ring_nf
 
 theorem derived_count_assembly : ConductorCountByHeightSplit := by
-  intro C hSizeAux5 hAx hMainApp n X hX S hS
+  intro C hCPos hAx hAux n X hX S hS
   classical
-  have hXZero2 : (0 : ℝ) < X := by linarith
+  have hXPos : (0 : ℝ) < X := by linarith
   have hε : (0 : ℝ) ≤ 1 / ((n : ℝ) + 1) := by positivity
   let onAxis : ℤ × ℤ → Prop := fun q => q.1 = 0 ∨ q.2 = 0
   let low : ℤ × ℤ → Prop := fun q => (coefficientHeight q.1 q.2 : ℝ) ≤ X
@@ -36,24 +36,24 @@ theorem derived_count_assembly : ConductorCountByHeightSplit := by
   have h₁ : ((S.filter onAxis).card : ℝ) ≤
       zeroCoefficientCountConstant n * X ^ ((5 : ℝ) / 6 + 1 / ((n : ℝ) + 1)) := by
     refine (hAx n X hX _ fun q hq => ?_).trans ?_
-    · obtain ⟨hq2, hq⟩ := Finset.mem_filter.mp hq
-      obtain ⟨hr, hd, hc⟩ := hS q hq2
+    · obtain ⟨hqS2, hq⟩ := Finset.mem_filter.mp hq
+      obtain ⟨hr, hd, hc⟩ := hS q hqS2
       exact ⟨hr, hq, hd, hc⟩
     · exact mul_le_mul_of_nonneg_left
         (rpow_le_five_sixths hX (by norm_num) _) (Nat.cast_nonneg _)
   have h₂ : ((R.filter low).card : ℝ) ≤ 9 * X ^ ((5 : ℝ) / 6 + 1 / ((n : ℝ) + 1)) := by
-    refine (hMainApp X hX _ fun q hq => (Finset.mem_filter.mp hq).2).trans ?_
+    refine (hAux X hX _ fun q hq => (Finset.mem_filter.mp hq).2).trans ?_
     exact mul_le_mul_of_nonneg_left
       (Real.rpow_le_rpow_of_exponent_le hX (by linarith)) (by norm_num)
   have h₃ : ((R.filter fun q => ¬ low q).card : ℝ) ≤
       C n * X ^ ((5 : ℝ) / 6 + 1 / ((n : ℝ) + 1)) := by
-    refine (hSizeAux5 n X X hX hX _ fun q hq => ?_).trans_eq ?_
-    · obtain ⟨hQPos3, hh⟩ := Finset.mem_filter.mp hq
-      obtain ⟨hq2, hq⟩ := Finset.mem_filter.mp hQPos3
-      obtain ⟨hr, hd, hc⟩ := hS q hq2
+    refine (hCPos n X X hX hX _ fun q hq => ?_).trans_eq ?_
+    · obtain ⟨hqMem, hh⟩ := Finset.mem_filter.mp hq
+      obtain ⟨hqS2, hq⟩ := Finset.mem_filter.mp hqMem
+      obtain ⟨hr, hd, hc⟩ := hS q hqS2
       simp only [onAxis, not_or] at hq
       exact ⟨hr, hq.1, hq.2, hd, hc, (not_le.mp hh).le⟩
-    · rw [mul_assoc, rpow_mul_neg_sixth hXZero2]
+    · rw [mul_assoc, rpow_mul_neg_sixth hXPos]
   rw [hcard]
   push_cast [augmentedCountingBound]
   linarith

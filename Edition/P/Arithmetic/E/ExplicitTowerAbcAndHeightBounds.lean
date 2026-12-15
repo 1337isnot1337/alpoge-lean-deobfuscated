@@ -10,7 +10,7 @@ import P.AdditionalResults.Q.QuadrupleAbcAndTripleHeightTowers
 import P.AdditionalResults.M.MillionScaleAbcAndHeightBounds
 import P.AdditionalResults.A.AbcTripleTowerAndLogGap
 
-namespace ArithmeticCore.PrimeDefectBounds
+namespace ArithmeticCore.PolyBounds2
 open StatementData
 
 theorem tower_le_tower_of_le {h h' x y : ℕ} (hh : h ≤ h') (hx : x ≤ y) : expTower h x ≤ expTower h' y := by
@@ -65,4 +65,4 @@ theorem importedStrengthenedLargeImageExplicitBound : Uniform3 := fun ε hε d =
   exact ⟨_, fun F _ _ hF x h0 h1 => (explicit_number_field_abc d t F hF x h0 h1).trans
     (add_le_add (mul_le_mul_of_nonneg_right (by linarith) (logarithmic_radical_nonneg x)) le_rfl)⟩
 
-end ArithmeticCore.PrimeDefectBounds
+end ArithmeticCore.PolyBounds2

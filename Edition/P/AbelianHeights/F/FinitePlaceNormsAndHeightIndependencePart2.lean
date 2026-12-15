@@ -1,0 +1,50 @@
+/- Reading edition
+Combines finite place norm bounds, finite support, and scalar compatibility to establish
+existence of regular models with finite relative Faltings height and independence of the
+regular model.
+-/
+
+import P.AbelianHeights.A.AbelianHeightsAssemblyPart2
+import P.AbelianHeights.T.ThetaRatioDerivativesArePolynomialPart2
+import P.AbelianHeights.T.ThetaRatioTranscendenceByHomogenization
+import P.AbelianHeights.T.ThetaRatioAlgebraDerivations
+import P.AbelianHeights.T.ThetaRatioJetComparison
+import P.AbelianHeights.T.ThetaJetLocalDivisibility
+import P.AbelianHeights.T.ThetaChartDivisibilityDescent
+import P.AbelianHeights.H.HeightBoundAssembly
+import P.AbelianHeights.R.RegularModelHeightAssemblyPart2
+import P.AbelianHeights.N.NormalizedValuationShiftForms
+
+namespace ArithmeticCore.AbelianHeights2
+
+theorem theta_local_fraction_representation : locallyAnalyticQuotient :=
+  locally_analytic_quotient_of_theta_steps theta_ratio_derivatives_polynomial theta_ratio_transcendence_bound
+    theta_ratio_jacobian_generation jet_comparison_from_generators local_divisibility_from_jet_comparison
+    theta_conclusion_of_local_divisibility
+
+theorem fin_log_norm_ne_bot_and_eventually_nn : finLogNormNeBotStatement ∧ finLogNormEventuallyNonnegative :=
+  height_and_nonneg_of_inputs height_bound_from_inputs regular_model_height_assembly
+    finite_place_log_norm_bound algebraic_elements_in_base_eventually
+
+theorem fin_log_norm_ne_bot : finLogNormNeBotStatement := fin_log_norm_ne_bot_and_eventually_nn.1
+
+theorem fin_log_norm_bound_and_finite_support : finLogNormUpperBoundAndFiniteSupport :=
+  theta_field_input_assembly theta_local_fraction_representation fin_log_norm_ne_bot_and_eventually_nn.2
+
+theorem fin_log_norm_smul : finLogNormSmul := log_norm_inf_smul_shift form_smul_base_change
+
+theorem exists_regular_theta_model_finite_height : regularModelFiniteHeight :=
+  theta_height_finite_assembly aut_theta_transformation_and_normalization.2 aut_theta_transformation_and_normalization.1 theta_level_data_exists
+    theta_relation_zero_locus_characterized fin_log_norm_bound_and_finite_support fin_log_norm_ne_bot
+
+theorem exists_regular_model_finite_height : existsRegularModelFiniteHeight :=
+  exists_regular_model_finite_height2 aut_theta_transformation_and_normalization.2 aut_theta_transformation_and_normalization.1 theta_level_data_exists
+    theta_relation_zero_locus_characterized fin_log_norm_bound_and_finite_support fin_log_norm_ne_bot fin_log_norm_smul
+    unramified_away_from_factorial theta_realization_over_number_field theta_ideal_defined_over_field
+
+theorem regular_model_height_independent : regularModelHeightIndependent :=
+  regular_model_height_independent2 aut_theta_transformation_and_normalization.2 aut_theta_transformation_and_normalization.1 theta_level_data_exists
+    theta_relation_zero_locus_characterized fin_log_norm_bound_and_finite_support fin_log_norm_ne_bot fin_log_norm_smul
+    unramified_away_from_factorial theta_realization_over_number_field theta_ideal_defined_over_field
+
+end ArithmeticCore.AbelianHeights2

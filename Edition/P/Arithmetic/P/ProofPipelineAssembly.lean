@@ -27,13 +27,13 @@ structure AuxiliaryParameterEstimates : Prop where
   sizes : TranscendenceBasisAlgSize
   unitDrop : DerivativeUnitDrop
   fraction : ValuationIntegralityCriterion
-  exists_sum_bound : ValuationPowerRelation
+  frame7 : ValuationPowerRelation
   descend : ValuationDomination
   firstInput3 : CoordinateValuationProps
   extension6 : LogDerivativeExtension
   conductor : DerivativeClearsIntegralElements
-  exists_bad_primes : DerivationIntegrality
-  iteratedDerivatives : IteratedDerivatives
+  glue5 : DerivationIntegrality
+  fresh : IteratedDerivatives
   derivativeInput : DerivationDetCriterion
   absorb_shift : ChangeOfTranscendenceBasis
   generator : EffectiveMonicRelation
@@ -42,7 +42,7 @@ structure AuxiliaryParameterEstimates : Prop where
   jacobian3 : ValuationJacobianBound
   shadow : PlacewiseReduction
   round : UnitHeightStep
-  exists_balanced_key_coloring : PlacewiseRegularityBound
+  unique11 : PlacewiseRegularityBound
   transfer11 : LocalUnitHeightStep
   comparison11 : LocalFormBoundStep
   generic2 : SpecialisationStep
@@ -53,50 +53,50 @@ structure AuxiliaryParameterEstimates : Prop where
   importedBombieriLangProof : LangVojtaToBombieriLang
 
 theorem unit_step_holds_above (k : Complete2.CountingPrerequisites) (s : Preliminaries) (a : ProofInputs) (p : AuxiliaryParameterEstimates) {G : ℕ → ℕ} (h₀ : Good G)
-    (hTLeL : HoldsAbove G WeakArithmeticEstimates) : HoldsAbove (jump2 (jump2 G))^[99 ^ 0] fun H => UnitFrameImprovement H fun _ => True := by
-  replace hTLeL : HoldsAbove G^[99 ^ 0] WeakArithmeticEstimates := hTLeL
-  have additionLawsExistIff : ∀ i, Size2.BoxEstimates G^[99 ^ i] := fun i => (hTLeL.at h₀ i (Nat.zero_le i)).height_bounds_of_growth_lift.1
-  have un := p.exists_bad_primes p.sizes p.fraction p.exists_sum_bound (p.extension6 a.logDeriv6 a.closure) p.conductor
+    (hHolds : HoldsAbove G WeakArithmeticEstimates) : HoldsAbove (jump2 (jump2 G))^[99 ^ 0] fun H => UnitFrameImprovement H fun _ => True := by
+  replace hHolds : HoldsAbove G^[99 ^ 0] WeakArithmeticEstimates := hHolds
+  have additionLawsExistIff : ∀ i, Size2.BoxEstimates G^[99 ^ i] := fun i => (hHolds.at h₀ i (Nat.zero_le i)).height_bounds_of_growth_lift.1
+  have un := p.glue5 p.sizes p.fraction p.frame7 (p.extension6 a.logDeriv6 a.closure) p.conductor
   have ce := h₀.holds_above_succ_of_lift 0 fun _ h => k.alg_of_size_finite_card_le2 _ _ h
-  have shiftedTeich := h₀.holds_above_succ_of_lift 0 fun _ h => k.transfer _ _ h (additionLawsExistIff 0) (hTLeL.at h₀ 0).height_bounds_of_growth_lift.2.2.2.2.2.2.1
-  have normExponent := h₀.holds_above_succ_of_lift 0 fun _ h => a.monic _ _ h (additionLawsExistIff 0)
+  have shiftedTeich := h₀.holds_above_succ_of_lift 0 fun _ h => k.transfer _ _ h (additionLawsExistIff 0) (hHolds.at h₀ 0).height_bounds_of_growth_lift.2.2.2.2.2.2.1
+  have hLiftMonic := h₀.holds_above_succ_of_lift 0 fun _ h => a.monic _ _ h (additionLawsExistIff 0)
   have re := h₀.holds_above_succ_of_lift 0 fun _ h => p.absorb_shift p.sizes _ _ h (additionLawsExistIff 0)
   have pt := h₀.holds_above_succ_of_lift 1 fun _ h => s.familyData2 s.slot_optional_label_card_le _ _ h (additionLawsExistIff 1) (shiftedTeich.at h₀ 1)
-  have ge := h₀.holds_above_succ_of_lift 1 fun _ h => p.generator p.sizes a.dual _ _ h (additionLawsExistIff 1) (normExponent.at h₀ 1)
+  have ge := h₀.holds_above_succ_of_lift 1 fun _ h => p.generator p.sizes a.dual _ _ h (additionLawsExistIff 1) (hLiftMonic.at h₀ 1)
   have sh := h₀.holds_above_succ_of_lift 2 fun _ h => p.shadow _ _ h (additionLawsExistIff 2) (ce.at h₀ 2) (pt.at h₀ 2)
-  have haStep := h₀.holds_above_succ_of_lift 2 fun _ h => p.integrality3 p.sizes p.unitDrop p.fraction p.exists_sum_bound p.descend
-    p.firstInput3 un p.iteratedDerivatives _ _ h (additionLawsExistIff 2) (ge.at h₀ 2)
-  have st := h₀.holds_above_succ_of_lift 3 fun _ h => p.bounded_images_form_sublattice p.unitDrop p.derivativeInput _ _ h (additionLawsExistIff 3) (re.at h₀ 3) (haStep.at h₀ 3)
-  have isJacobianMinor := h₀.holds_above_succ_of_lift 4 fun _ h => p.jacobian3 p.derivativeInput _ _ h (additionLawsExistIff 4) (re.at h₀ 4) (st.at h₀ 4)
+  have hLiftDescend := h₀.holds_above_succ_of_lift 2 fun _ h => p.integrality3 p.sizes p.unitDrop p.fraction p.frame7 p.descend
+    p.firstInput3 un p.fresh _ _ h (additionLawsExistIff 2) (ge.at h₀ 2)
+  have st := h₀.holds_above_succ_of_lift 3 fun _ h => p.bounded_images_form_sublattice p.unitDrop p.derivativeInput _ _ h (additionLawsExistIff 3) (re.at h₀ 3) (hLiftDescend.at h₀ 3)
+  have hLiftRe := h₀.holds_above_succ_of_lift 4 fun _ h => p.jacobian3 p.derivativeInput _ _ h (additionLawsExistIff 4) (re.at h₀ 4) (st.at h₀ 4)
   have hRootHolds := h₀.holds_above_succ_of_lift (P := fun H => UnitFrameImprovement H (· = 1)) 5 fun _ h =>
-    p.round _ _ h (additionLawsExistIff 5) (sh.at h₀ 5) (isJacobianMinor.at h₀ 5)
-  exact h₀.jump2.holds_above_jump_of_iterated_lift fun _ h => p.exists_balanced_key_coloring s.slot_optional_label_card_le _ _ h ((hRootHolds.next h₀).at h₀.jump2 0)
+    p.round _ _ h (additionLawsExistIff 5) (sh.at h₀ 5) (hLiftRe.at h₀ 5)
+  exact h₀.jump2.holds_above_jump_of_iterated_lift fun _ h => p.unique11 s.slot_optional_label_card_le _ _ h ((hRootHolds.next h₀).at h₀.jump2 0)
 
 theorem two_jump_atlas_bounds (k : Complete2.CountingPrerequisites) (s : Preliminaries) (q : IdealSheafHeightBounds.IdealHeightPrerequisites) (a : ProofInputs) (p : AuxiliaryParameterEstimates) {H : ℕ → ℕ} (h₁ : Good H)
-    (hTLeL : HoldsAbove H^[99 ^ 0] WeakArithmeticEstimates) (fr : HoldsAbove H^[99 ^ 1] IdealSheafHeightBounds.BoundedValuationJacobianWitness)
+    (hHolds : HoldsAbove H^[99 ^ 0] WeakArithmeticEstimates) (fr : HoldsAbove H^[99 ^ 1] IdealSheafHeightBounds.BoundedValuationJacobianWitness)
     (hRootHolds : HoldsAbove H^[99 ^ 0] fun H => UnitFrameImprovement H fun _ => True) :
     (ImportedPairHeightWith (jump2 H) ∧ ImportedLangVojtaWith (jump2 H) ∧ SchemeSetting2.ImportedBombieriLangWith (jump2 H)) ∧
       (HoldsAbove H^[99 ^ 0] Compatibility.AdmissiblePairPlaceSumBound → ProofSteps.chartBoundsStatement (jump2 H) ∧ ImportedSharpLangVojtaWith (jump2 H)) := by
-  have additionLawsExistIff : ∀ i, Size2.BoxEstimates H^[99 ^ i] := fun i => (hTLeL.at h₁ i (Nat.zero_le i)).height_bounds_of_growth_lift.1
+  have additionLawsExistIff : ∀ i, Size2.BoxEstimates H^[99 ^ i] := fun i => (hHolds.at h₁ i (Nat.zero_le i)).height_bounds_of_growth_lift.1
   have ce := h₁.holds_above_succ_of_lift 0 fun _ h => k.alg_of_size_finite_card_le2 _ _ h
-  have shiftedTeich := h₁.holds_above_succ_of_lift 0 fun _ h => k.transfer _ _ h (additionLawsExistIff 0) (hTLeL.at h₁ 0).height_bounds_of_growth_lift.2.2.2.2.2.2.1
+  have shiftedTeich := h₁.holds_above_succ_of_lift 0 fun _ h => k.transfer _ _ h (additionLawsExistIff 0) (hHolds.at h₁ 0).height_bounds_of_growth_lift.2.2.2.2.2.2.1
   have hs := h₁.holds_above_succ_of_lift 0 fun _ h =>
-    k.sections _ _ h (additionLawsExistIff 0) (hTLeL.at h₁ 0).height_bounds_of_growth_lift.2.2.2.2.2.2.2.1 (hTLeL.at h₁ 0).hSections5
-  have hOrderAux := h₁.holds_above_succ_of_lift 0 fun _ h => p.basisSize s.slot_optional_label_card_le _ _ h (additionLawsExistIff 0) (hTLeL.at h₁ 0).height_bounds_of_growth_lift.2.2.1
+    k.sections _ _ h (additionLawsExistIff 0) (hHolds.at h₁ 0).height_bounds_of_growth_lift.2.2.2.2.2.2.2.1 (hHolds.at h₁ 0).hSections5
+  have hLiftSize := h₁.holds_above_succ_of_lift 0 fun _ h => p.basisSize s.slot_optional_label_card_le _ _ h (additionLawsExistIff 0) (hHolds.at h₁ 0).height_bounds_of_growth_lift.2.2.1
   have pt := h₁.holds_above_succ_of_lift 1 fun _ h => s.familyData2 s.slot_optional_label_card_le _ _ h (additionLawsExistIff 1) (shiftedTeich.at h₁ 1)
-  have gp := h₁.holds_above_succ_of_lift 1 fun _ h => p.generic2 _ _ h (additionLawsExistIff 1) (ce.at h₁ 1) (hTLeL.at h₁ 1).height_bounds_of_growth_lift.2.2.2.2.2.2.2.1
-  have encodedMonomial := h₁.holds_above_succ_of_lift 1 fun _ h => (s.placeLogSum s.slot_optional_label_card_le _ _ h (additionLawsExistIff 1) (ce.at h₁ 1)).2 (hTLeL.at h₁ 1).firstStep2
+  have gp := h₁.holds_above_succ_of_lift 1 fun _ h => p.generic2 _ _ h (additionLawsExistIff 1) (ce.at h₁ 1) (hHolds.at h₁ 1).height_bounds_of_growth_lift.2.2.2.2.2.2.2.1
+  have hFirstHolds := h₁.holds_above_succ_of_lift 1 fun _ h => (s.placeLogSum s.slot_optional_label_card_le _ _ h (additionLawsExistIff 1) (ce.at h₁ 1)).2 (hHolds.at h₁ 1).firstStep2
   have pa := h₁.holds_above_succ_of_lift 2 fun _ h => q.firstPart s.slot_optional_label_card_le _ _ h (additionLawsExistIff 2) (ce.at h₁ 2) (pt.at h₁ 2) (fr.at h₁ 2)
-  have hZero5 := h₁.holds_above_succ_of_lift 3 fun _ h => p.transfer11 s.slot_optional_label_card_le _ _ h (additionLawsExistIff 3) (pa.at h₁ 3) (hRootHolds.at h₁ 3)
-  have fa := h₁.holds_above_succ_of_lift 4 fun _ h => p.comparison11 s.slot_optional_label_card_le _ _ h (additionLawsExistIff 4) (hOrderAux.at h₁ 4) (pa.at h₁ 4) (hZero5.at h₁ 4)
-  have hg := h₁.holds_above_succ_of_lift 5 fun _ h => p.heightSum2 s.slot_optional_label_card_le a.count _ _ h (additionLawsExistIff 5) (hOrderAux.at h₁ 5) (fa.at h₁ 5)
-  have endpointPermutation := h₁.holds_above_succ_of_lift 6 fun _ h => (p.periodBounds_simplify _ _ h (additionLawsExistIff 6) (hOrderAux.at h₁ 6) (gp.at h₁ 6) (hg.at h₁ 6)).1 (encodedMonomial.at h₁ 6)
-  have lv := h₁.holds_above_succ_of_lift 7 fun _ h => (p.lang _ _ h (hs.at h₁ 7)).1 (endpointPermutation.at h₁ 7)
-  have shiftedVertexProduct := h₁.holds_above_succ_of_lift 8 fun _ h => p.importedBombieriLangProof a.trdeg a.basis a.evaluation q.base _ _ h (additionLawsExistIff 8) (lv.at h₁ 8)
+  have hLiftPa := h₁.holds_above_succ_of_lift 3 fun _ h => p.transfer11 s.slot_optional_label_card_le _ _ h (additionLawsExistIff 3) (pa.at h₁ 3) (hRootHolds.at h₁ 3)
+  have fa := h₁.holds_above_succ_of_lift 4 fun _ h => p.comparison11 s.slot_optional_label_card_le _ _ h (additionLawsExistIff 4) (hLiftSize.at h₁ 4) (pa.at h₁ 4) (hLiftPa.at h₁ 4)
+  have hg := h₁.holds_above_succ_of_lift 5 fun _ h => p.heightSum2 s.slot_optional_label_card_le a.count _ _ h (additionLawsExistIff 5) (hLiftSize.at h₁ 5) (fa.at h₁ 5)
+  have hLiftGp := h₁.holds_above_succ_of_lift 6 fun _ h => (p.periodBounds_simplify _ _ h (additionLawsExistIff 6) (hLiftSize.at h₁ 6) (gp.at h₁ 6) (hg.at h₁ 6)).1 (hFirstHolds.at h₁ 6)
+  have lv := h₁.holds_above_succ_of_lift 7 fun _ h => (p.lang _ _ h (hs.at h₁ 7)).1 (hLiftGp.at h₁ 7)
+  have hLiftTrdeg := h₁.holds_above_succ_of_lift 8 fun _ h => p.importedBombieriLangProof a.trdeg a.basis a.evaluation q.base _ _ h (additionLawsExistIff 8) (lv.at h₁ 8)
   have top : ∀ {i P}, i ≤ 99 → HoldsAbove H^[99 ^ i] P → P (jump2 H) := fun hi h => h _ (h₁.iterate_le_of_le_ninety_nine hi)
-  refine ⟨⟨top (by norm_num) endpointPermutation, top (by norm_num) lv, top (by norm_num) shiftedVertexProduct⟩, fun sharp_inequalities_and_all_degrees => ?_⟩
+  refine ⟨⟨top (by norm_num) hLiftGp, top (by norm_num) lv, top (by norm_num) hLiftTrdeg⟩, fun sharp_inequalities_and_all_degrees => ?_⟩
   have fs := h₁.holds_above_succ_of_lift 1 fun _ h => (s.placeLogSum s.slot_optional_label_card_le _ _ h (additionLawsExistIff 1) (ce.at h₁ 1)).1 (sharp_inequalities_and_all_degrees.at h₁ 1)
-  have shiftedTeich := h₁.holds_above_succ_of_lift 6 fun _ h => (p.periodBounds_simplify _ _ h (additionLawsExistIff 6) (hOrderAux.at h₁ 6) (gp.at h₁ 6) (hg.at h₁ 6)).2 (fs.at h₁ 6)
+  have shiftedTeich := h₁.holds_above_succ_of_lift 6 fun _ h => (p.periodBounds_simplify _ _ h (additionLawsExistIff 6) (hLiftSize.at h₁ 6) (gp.at h₁ 6) (hg.at h₁ 6)).2 (fs.at h₁ 6)
   have lt := h₁.holds_above_succ_of_lift 7 fun _ h => (p.lang _ _ h (hs.at h₁ 7)).2 (shiftedTeich.at h₁ 7)
   exact ⟨top (by norm_num) shiftedTeich, top (by norm_num) lt⟩
 

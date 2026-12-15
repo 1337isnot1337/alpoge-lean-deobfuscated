@@ -162,13 +162,13 @@ theorem eightfold_graph_self_dual2 (h : G ≤ integerLattice2 n) {m : ℕ} (m0 :
     have b₂ := fourfold_pairing_integral_left (fourfold_action_mem_subgroup A p) q'
     have b₃ := fourfold_pairing_integral_right q (fourfold_action_mem_subgroup A p')
     have b₄ := fourfold_pairing_integral_left (fun i => le (q i)) q'
-    have hIntermediateBound : fourfoldPairing (fourfoldMatrixAction A u) (fourfoldMatrixAction A u') = s * fourfoldPairing u
+    have hActionScale : fourfoldPairing (fourfoldMatrixAction A u) (fourfoldMatrixAction A u') = s * fourfoldPairing u
       u' := by
       rw [fourfold_pairing_transpose, fourfold_action_comp_of_mul_scalar a₂, map_zsmul,
         LinearMap.smul_apply, zsmul_eq_mul]
     have e' : (s : ℚ) + 1 = m * m := by exact_mod_cast e
     convert add_mem (add_mem b₁ b₂) (add_mem b₃ b₄) using 1
-    simp only [map_add, LinearMap.add_apply, map_nsmul, LinearMap.smul_apply, hIntermediateBound]
+    simp only [map_add, LinearMap.add_apply, map_nsmul, LinearMap.smul_apply, hActionScale]
     simp only [nsmul_eq_mul]
     linear_combination fourfoldPairing u u' * e'
   refine ⟨fun p u' v' => iso u v p.1 p.2 u' v', fun p => ?_⟩
@@ -176,11 +176,11 @@ theorem eightfold_graph_self_dual2 (h : G ≤ integerLattice2 n) {m : ℕ} (m0 :
     simpa using p x 0 (fun i => le (q i)) fun i => by
       rw [zero_sub]
       exact neg_mem (fourfold_action_mem_subgroup A q i)
-  have curveParamPoint := mem_dual_of_fourfold_integral (u := v) (G := G) fun x q => by
+  have hExistsVec := mem_dual_of_fourfold_integral (u := v) (G := G) fun x q => by
     simpa using p 0 x (fun i => zero_mem _) (by simpa using q)
   refine ⟨pu, fun i => ?_⟩
-  have scale2 : ∀ i, (v - fourfoldMatrixAction A u) i ∈ symplecticDual G :=
-    fun i => sub_mem (curveParamPoint i) (fourfold_action_mem_subgroup A pu i)
+  have hDiffMem : ∀ i, (v - fourfoldMatrixAction A u) i ∈ symplecticDual G :=
+    fun i => sub_mem (hExistsVec i) (fourfold_action_mem_subgroup A pu i)
   have pt := mem_dual_of_fourfold_integral (u := fourfoldMatrixAction Aᵀ (v - fourfoldMatrixAction A u))
     (G := symplecticDual G) fun x q => by
     have z : ∀ y : Fin 4 → RationalCoordinatePair n, ∀ i, (fourfoldMatrixAction A y - fourfoldMatrixAction A y) i ∈ G :=
@@ -192,7 +192,7 @@ theorem eightfold_graph_self_dual2 (h : G ≤ integerLattice2 n) {m : ℕ} (m0 :
       fourfold_pairing_transpose] at this
   have := fourfold_action_mem_subgroup A (fun i => mem_of_mem_symplectic_double_dual h m0 k (pt i)) i
   rw [fourfold_action_comp_of_mul_scalar a₁] at this
-  have := sub_mem (k _ (smul_dual_mem_integral_lattice k (scale2 i))) this
+  have := sub_mem (k _ (smul_dual_mem_integral_lattice k (hDiffMem i))) this
   rwa [Pi.smul_apply, ← mul_smul, ← natCast_zsmul, ← sub_smul, Nat.cast_mul, ← e,
     add_sub_cancel_left,
     one_smul] at this
@@ -243,7 +243,7 @@ theorem IsEightfoldSymplecticChange.conjugate_action_level_eight (h : IsCompatib
     rw [hd, p, mul_assoc, mul_comm, mul_smul, map_nsmul, q, smul_zero]
   have l1 : ∀ {a}, π a = 0 → π (N • a) = 0 := fun q => by rw [map_nsmul, q, smul_zero]
   have u1 : ∀ {a}, π a = 0 → π (U a) = 0 := fun q => by rw [← (u _ (l1 q)).1, q, smul_zero]
-  have hUnitCoeff : ∀ a, π (8 • a) = 0 → π (U a - a) = 0 := fun a q => by
+  have hEightKill : ∀ a, π (8 • a) = 0 → π (U a - a) = 0 := fun a q => by
     rw [map_sub, ← (u _ (lv ⟨m * m, by rw [hc]; ring⟩ q)).1, f.1 _ (map_nsmul π 8 a ▸ q), sub_self]
   obtain ⟨y, hy⟩ : ∃ y : RationalCoordinatePair (Fin g) →ₗ[ℚ] RationalCoordinatePair (Fin g), ∀ a, y (8 • a) = U a - a :=
     ⟨(8 : ℚ)⁻¹ • (U - LinearMap.id), fun a => by
@@ -255,7 +255,7 @@ theorem IsEightfoldSymplecticChange.conjugate_action_level_eight (h : IsCompatib
       block_projection_diagonal_map, map_nsmul T,
       map_nsmul (rationalBlockProjection i), hy]
   · obtain ⟨x, rfl⟩ := exists_nsmul_eq_rational_pair (m := 8) (by decide) x
-    exact hy x ▸ hUnitCoeff x q
+    exact hy x ▸ hEightKill x q
   obtain ⟨x, rfl⟩ := exists_nsmul_eq_rational_pair (m := 8) (by decide) x
   have x1 : π (c • x) = 0 := by
     rw [hc, mul_smul, mul_smul]
@@ -263,18 +263,18 @@ theorem IsEightfoldSymplecticChange.conjugate_action_level_eight (h : IsCompatib
       simpa only [rat_symplectic_eq_linear_map, map_nsmul, LinearMap.smul_apply,
         smul_comm m 8] using q _ (k₂ w p))
   obtain ⟨b, rfl⟩ := exists_nsmul_eq_rational_pair c0 b
-  have b1 : c • γ⁻¹ • π b = 0 := by rw [← smul_comm, ← map_nsmul, hb, smul_zero]
-  obtain ⟨s, hs⟩ := h.hSurj28 _ (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨c, Nat.pos_of_ne_zero c0, b1⟩)
-  rw [← hs, ← map_nsmul] at b1
-  have hWidthBound : π (b - U s) = 0 := by
-    rw [map_sub, ← (u _ (lv dvd_rfl b1)).1, hs, smul_inv_smul, sub_self]
-  obtain ⟨v, hWitness⟩ := exists_nsmul_eq_rational_pair (m := 8) (by decide) (c • s)
-  obtain ⟨z₁, e₁⟩ := symplectic_pairing_integral2 (k₁ (u1 x1)) (k₁ hWidthBound)
-  obtain ⟨z₂, e₂⟩ := symplectic_pairing_integral2 (k₁ x1) (k₁ hWidthBound)
-  obtain ⟨z₃, e₃⟩ := q _ (hUnitCoeff v (hWitness ▸ b1))
-  obtain ⟨hmLeZ, e₄⟩ := q _ b1
-  have e₅ := (u x (lv dvd_rfl x1)).2 _ (l1 b1)
-  have e₆ : rationalSymplecticPairing x (c • s) = hmLeZ * (1 / 8) := by
+  have hSmulZero : c • γ⁻¹ • π b = 0 := by rw [← smul_comm, ← map_nsmul, hb, smul_zero]
+  obtain ⟨s, hs⟩ := h.hSurj28 _ (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨c, Nat.pos_of_ne_zero c0, hSmulZero⟩)
+  rw [← hs, ← map_nsmul] at hSmulZero
+  have hSubZero : π (b - U s) = 0 := by
+    rw [map_sub, ← (u _ (lv dvd_rfl hSmulZero)).1, hs, smul_inv_smul, sub_self]
+  obtain ⟨v, hv⟩ := exists_nsmul_eq_rational_pair (m := 8) (by decide) (c • s)
+  obtain ⟨z₁, e₁⟩ := symplectic_pairing_integral2 (k₁ (u1 x1)) (k₁ hSubZero)
+  obtain ⟨z₂, e₂⟩ := symplectic_pairing_integral2 (k₁ x1) (k₁ hSubZero)
+  obtain ⟨z₃, e₃⟩ := q _ (hEightKill v (hv ▸ hSmulZero))
+  obtain ⟨hQ, e₄⟩ := q _ hSmulZero
+  have e₅ := (u x (lv dvd_rfl x1)).2 _ (l1 hSmulZero)
+  have e₆ : rationalSymplecticPairing x (c • s) = hQ * (1 / 8) := by
     rw [← e₄, rat_symplectic_eq_linear_map (8 • x), map_nsmul (ratSymplecticLinearMap _), LinearMap.smul_apply,
       nsmul_eq_mul, rat_symplectic_eq_linear_map]
     ring
@@ -283,16 +283,16 @@ theorem IsEightfoldSymplecticChange.conjugate_action_level_eight (h : IsCompatib
   have e₇ : ε (rationalSymplecticPairing (U x) (U (c • s)) - rationalSymplecticPairing x (c • s)) = 1 :=
     mul_right_cancel₀ (character_int_mul_and_ne_zero2 t 0 _).2
     (by rw [← t.add, sub_add_cancel, one_mul, e₅])
-  obtain ⟨hSqLeZ, e₈⟩ := (exp_two_pi_i_rat_eq_one_iff _).1 ((X.thetaRelation.ex _).symm.trans (by
+  obtain ⟨hFirstEq, e₈⟩ := (exp_two_pi_i_rat_eq_one_iff _).1 ((X.thetaRelation.ex _).symm.trans (by
     rw [two_mul, t.add, e₇, one_mul, map_one]))
-  have hCongr5 := congrArg (fun w => rationalSymplecticPairing x (U w - w)) hWitness
-  refine ⟨z₁ - z₂ - z₃ + hSqLeZ, ?_⟩
+  have hCongr := congrArg (fun w => rationalSymplecticPairing x (U w - w)) hv
+  refine ⟨z₁ - z₂ - z₃ + hFirstEq, ?_⟩
   simp only [hy]
   simp only [rat_symplectic_eq_linear_map, map_sub, map_nsmul, LinearMap.sub_apply,
-    LinearMap.smul_apply] at e₁ e₂ e₃ e₈ hCongr5 ⊢
-  simp only [nsmul_eq_mul] at e₁ e₂ e₃ e₈ hCongr5 ⊢
+    LinearMap.smul_apply] at e₁ e₂ e₃ e₈ hCongr ⊢
+  simp only [nsmul_eq_mul] at e₁ e₂ e₃ e₈ hCongr ⊢
   push_cast at *
-  linear_combination e₁ - e₂ - e₃ + e₈ - hCongr5
+  linear_combination e₁ - e₂ - e₃ + e₈ - hCongr
 
 end ArithBounds.AbelianVariety2.Abelian2
 

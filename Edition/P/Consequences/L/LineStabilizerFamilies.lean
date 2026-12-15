@@ -69,9 +69,9 @@ theorem shearValue_surjective [Fact p.Prime] {ν : Fin 2 → ZMod p} (hν : ν �
     simp [vecMulDetHom, hN]
   intro y
   by_cases h0 : ν 0 = 0
-  · have hFirst : ν 1 ≠ 0 := by
-      intro hFirst
-      exact hν (funext fun i => by fin_cases i <;> simp [h0, hFirst])
+  · have hNuOneNeZero : ν 1 ≠ 0 := by
+      intro hNuOneNeZero
+      exact hν (funext fun i => by fin_cases i <;> simp [h0, hNuOneNeZero])
     refine ⟨(-y / ν 1) • N, ?_⟩
     rw [h2, h3]
     field_simp

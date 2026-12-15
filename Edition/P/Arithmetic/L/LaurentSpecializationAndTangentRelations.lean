@@ -13,9 +13,9 @@ import P.Arithmetic.S.SubstitutionJacobianToolkit
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta
-open ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds (specialized_relation)
-open ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.CoordDualExistenceForTrivialPolynomial (aeval_subst subst_algebra_map_eq_map_subst is_regular_system_at_of_specialization)
-open ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.AuxiliaryLemmas4 (specialization_height_bound2 specialize_relation
+open ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2 (specialized_relation)
+open ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2.CoordDualExistenceForTrivialPolynomial (aeval_subst subst_algebra_map_eq_map_subst is_regular_system_at_of_specialization)
+open ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2.AuxiliaryLemmas4 (specialization_height_bound2 specialize_relation
   has_small_aux_polynomial_mono9)
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open StatementData (ht)
@@ -111,7 +111,7 @@ theorem relation_of_nonzero_series_eval {b : ℕ} {G G' : ℕ → ℕ} (hStepDis
     [NumberField k] {d g : ℕ} {𝓛 : RationalPolynomialData (Fin d) 0} {c : 𝓛.γ → k} {a : Fin d → k} (hdb : d ≤ b)
     (hsize : 𝓛.Size2 g) (hData15 : isRegularAtPoint 𝓛 c a) (γ : Fin d → PowerSeries k)
     (hγ : ∀ l, PowerSeries.coeff 0 (γ l) = a l)
-    (hZeroTerm : ∀ i ∉ Finset.univ.map 𝓛.e, aeval γ (subst c (𝓛.R i)) = 0)
+    (hRelVanish4 : ∀ i ∉ Finset.univ.map 𝓛.e, aeval γ (subst c (𝓛.R i)) = 0)
     {f : MvPolynomial (Fin d) ℤ}
     (hf : Bounded2 g f) (hEvalZero46 : aeval a f = 0) (hNe28 : aeval γ f ≠ 0) :
     HasBoundedRelation (G' g) (G' g * parameterHeight c) (a ∘ 𝓛.e) := by
@@ -136,7 +136,7 @@ theorem relation_of_nonzero_series_eval {b : ℕ} {G G' : ℕ → ℕ} (hStepDis
     exact h
   have hzero' : ∀ i ∉ Finset.univ.map 𝓛.e,
       aeval (Sum.elim (algebraMap k (LaurentSeries k) ∘ c) x') (𝓛.R i) = 0 := fun i hi => by
-    have h := congrArg ψ (hZeroTerm i hi)
+    have h := congrArg ψ (hRelVanish4 i hi)
     rw [map_zero, map_aeval_of_commutes ψ hψ] at h
     rw [← key]
     exact h
@@ -181,11 +181,11 @@ theorem tangent_relation : TangentRelation := by
   by_cases hrel : HasBoundedRelation (G' g) (G' g * parameterHeight c) (a ∘ 𝓛.e)
   · exact Or.inl hrel
   refine Or.inr fun c' => ?_
-  obtain ⟨γ, hγ, hZeroTerm⟩ := hAux k (Fin d) (Finset.univ.map 𝓛.e) (fun i => subst c (𝓛.R i)) a
+  obtain ⟨γ, hγ, hRelVanish4⟩ := hAux k (Fin d) (Finset.univ.map 𝓛.e) (fun i => subst c (𝓛.R i)) a
     (fun l => ∑ b, c' b * v b l) hData15 (tangent_combination_annihilates htan c')
   refine ⟨γ, hγ, fun i hi => ?_⟩
   by_contra hNonzero
-  exact hrel (relation_of_nonzero_series_eval hStepDistLe hSmallPoly hdb hsize hData15 γ (fun l => (hγ l).1) hZeroTerm (hξ i)
+  exact hrel (relation_of_nonzero_series_eval hStepDistLe hSmallPoly hdb hsize hData15 γ (fun l => (hγ l).1) hRelVanish4 (hξ i)
     hi hNonzero)
 
 end ArithmeticCore.UniformExplicitBoundsForm

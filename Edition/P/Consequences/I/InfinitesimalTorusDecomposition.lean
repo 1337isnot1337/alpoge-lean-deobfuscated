@@ -75,13 +75,13 @@ variable (D : E.ChartData) {n : ℕ} {ρ' : Fin n → MvPolynomial (Fin (ambient
 
 private theorem section_add_torus_has_coords {R : Type} [CommRing R] [Algebra k R] (b : Fin (r + 1))
     (x : {x : Fin (r + 1) → R // x b = 1 ∧ ∀ i, aeval x (ρ i) = 0}) (u : Fin t → Rˣ) :
-    D.FieldInequalityAt (D.sec b R x + E.torusElement (.ofMul u)) ((index r t).symm (b, b, none)) (D.liftedCoords3 b x.1 u) := by
+    D.FieldInequalityAt (D.sec b R x + E.embed16 (.ofMul u)) ((index r t).symm (b, b, none)) (D.liftedCoords3 b x.1 u) := by
   refine ⟨Or.inl (by simp [IsDiagonalChart]), ?_⟩
   have hidx : (index r t ((index r t).symm (b, b, none))).1 = b := by simp
   have key : ∀ (b' : Fin (r + 1)) (hb : b' = b) (h' : x.1 b' = 1 ∧ ∀ i, aeval x.1 (ρ i) = 0),
       D.sec b R x = D.sec b' R ⟨x.1, h'⟩ := by
     rintro _ rfl _; rfl
-  have hat : T.FieldInequalityAt (E.proj (D.sec b R x + E.torusElement (.ofMul u))) (index r t ((index r t).symm (b, b, none))).1 x.1 := by
+  have hat : T.FieldInequalityAt (E.proj (D.sec b R x + E.embed16 (.ofMul u))) (index r t ((index r t).symm (b, b, none))).1 x.1 := by
     rw [hidx, map_add, (E.exact _).2 ⟨_, rfl⟩, add_zero]
     exact D.sectionBound b R x
   refine ⟨x.1, u, hat, congrArg (· + _) (key _ hidx _), ?_⟩
@@ -96,21 +96,21 @@ private theorem exists_torus_tangent_coords (hT : ∀ j, T.degreeBound30 j) (hV 
     {o : Fin (ambientDimension r t + 1)} {e : Fin (ambientDimension r t + 1) → k}
     (h0 : (D.group hT hV hC).FieldInequalityAt (0 : E.CoordinateFamily k) o e) (j : Fin t) :
     ∃ κ : Fin (ambientDimension r t + 1) → k, (D.group hT hV hC).FieldInequalityAt
-      (E.torusElement (.ofMul (Pi.mulSingle j (infinitesimalUnit (1 : k))))) o fun a => inl (e a) + inr (κ a) := by
+      (E.embed16 (.ofMul (Pi.mulSingle j (infinitesimalUnit (1 : k))))) o fun a => inl (e a) + inr (κ a) := by
   set G := D.group hT hV hC
   have h1 : (fun i => Units.map (fstHom k k k : DualNumber k →* k) ((Pi.mulSingle j (infinitesimalUnit (1 : k)) : Fin t → (DualNumber k)ˣ) i)) = 1 := by
     funext i
     by_cases hij : i = j
     · subst hij; apply Units.ext; simp [infinitesimalUnit]
     · simp [Pi.mulSingle_apply, hij]
-  have hz : E.map (fstHom k k k) (E.torusElement (.ofMul (Pi.mulSingle j (infinitesimalUnit (1 : k))))) = 0 := by
+  have hz : E.map (fstHom k k k) (E.embed16 (.ofMul (Pi.mulSingle j (infinitesimalUnit (1 : k))))) = 0 := by
     rw [E.torusElementMap, h1, ofMul_one, map_zero]
-  have hAtZero : G.FieldInequalityAt (G.map (fstHom k k k) (E.torusElement (.ofMul (Pi.mulSingle j (infinitesimalUnit (1 : k)))))) o e := by
+  have hHeightBoundUnit : G.FieldInequalityAt (G.map (fstHom k k k) (E.embed16 (.ofMul (Pi.mulSingle j (infinitesimalUnit (1 : k)))))) o e := by
     change G.FieldInequalityAt (E.map (fstHom k k k) _) o e
     rw [hz]; exact h0
   obtain ⟨y, hy⟩ := InfinitesimalFormExistence.exists_chart_lift_of_nil_kernel G (fstHom k k k) (fun u => ⟨inl u, rfl⟩)
-    (fun s hs => InfinitesimalFormExistence.is_nilpotent_of_fst_eq_zero hs) _ ⟨e, hAtZero⟩
-  have hfst := InfinitesimalFormExistence.chart_coords_unique G (G.mapsTo3 (fstHom k k k) hy) hAtZero
+    (fun s hs => InfinitesimalFormExistence.is_nilpotent_of_fst_eq_zero hs) _ ⟨e, hHeightBoundUnit⟩
+  have hfst := InfinitesimalFormExistence.chart_coords_unique G (G.mapsTo3 (fstHom k k k) hy) hHeightBoundUnit
   refine ⟨fun a => (y a).snd, InfinitesimalFormExistence.chart_coords_congr G hy (funext fun a => ?_)⟩
   have := congrFun hfst a
   ext <;> simp_all
@@ -118,14 +118,14 @@ private theorem exists_torus_tangent_coords (hT : ∀ j, T.degreeBound30 j) (hV 
 private theorem torus_tangent_coords_linear (hT : ∀ j, T.degreeBound30 j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ')
     {o : Fin (ambientDimension r t + 1)} {e : Fin (ambientDimension r t + 1) → k}
     (h0 : (D.group hT hV hC).FieldInequalityAt (0 : E.CoordinateFamily k) o e) {κ : Fin t → Fin (ambientDimension r t + 1) → k}
-    (hκ : ∀ j, (D.group hT hV hC).FieldInequalityAt (E.torusElement (.ofMul (Pi.mulSingle j (infinitesimalUnit (1 : k))))) o
+    (hκ : ∀ j, (D.group hT hV hC).FieldInequalityAt (E.embed16 (.ofMul (Pi.mulSingle j (infinitesimalUnit (1 : k))))) o
       fun a => inl (e a) + inr (κ j a))
     {R : Type} [CommRing R] [Algebra k R] (w : Fin t → R) :
-    (D.group hT hV hC).FieldInequalityAt (E.torusElement (.ofMul fun i => infinitesimalUnit (w i))) o
+    (D.group hT hV hC).FieldInequalityAt (E.embed16 (.ofMul fun i => infinitesimalUnit (w i))) o
       fun a => inl (algebraMap k R (e a)) + inr (∑ j, algebraMap k R (κ j a) * w j) := by
   set G := D.group hT hV hC
   have ht := InfinitesimalFormExistence.additive_at_identity_of_zero_chart G h0
-  have key : ∀ s : Finset (Fin t), G.FieldInequalityAt (E.torusElement (.ofMul fun i => if i ∈ s then infinitesimalUnit (w i) else 1)) o
+  have key : ∀ s : Finset (Fin t), G.FieldInequalityAt (E.embed16 (.ofMul fun i => if i ∈ s then infinitesimalUnit (w i) else 1)) o
       fun a => inl (algebraMap k R (e a)) + inr (∑ j ∈ s, algebraMap k R (κ j a) * w j) := by
     intro s
     induction s using Finset.induction_on with
@@ -155,7 +155,7 @@ theorem exists_infinitesimal_decomposition (hT : ∀ j, T.degreeBound30 j) (hV :
     {e : Fin (ambientDimension r t + 1) → k} (h0 : (D.group hT hV hC).FieldInequalityAt (0 : E.CoordinateFamily k) o e)
     {c : Fin (ambientDimension r t + 1) → Fin (ambientDimension r t + 1) → Fin (ambientDimension r t + 1) →
       MvPolynomial (Fin (ambientDimension r t + 1)) k}
-    (hUnfold : (D.group hT hV hC).DescribesInfinitesimalDifference o e c) (a : Fin (ambientDimension r t + 1)) (l : Fin (r + 1)) :
+    (hGroupBound : (D.group hT hV hC).DescribesInfinitesimalDifference o e c) (a : Fin (ambientDimension r t + 1)) (l : Fin (r + 1)) :
     ∃ (P : Fin (r + 1) → MvPolynomial (Fin (r + 1)) k) (κ : Fin t → k),
       ∀ (R : Type) [CommRing R] [Algebra k R] (ξ compositeMap : Fin (r + 1) → R) (U : Fin t → (DualNumber R)ˣ),
         ξ l = 1 → compositeMap l = 0 → (∀ i, aeval (fun m => inl (ξ m) + inr (compositeMap m) : Fin (r + 1) → DualNumber R) (ρ i) = 0) →
@@ -170,24 +170,24 @@ theorem exists_infinitesimal_decomposition (hT : ∀ j, T.degreeBound30 j) (hV :
     fun m => X (index r t m).2.1 * D.H l (index r t m).1 (index r t m).2.2 with hY
   refine ⟨fun n => ∑ m, bind₁ Y (c a c0 m) * pderiv n (Y m), fun j => κ j a, ?_⟩
   intro R _ _ ξ compositeMap U hl hl' hρ
-  set X_dvd_sub_const : Fin (r + 1) → DualNumber R := fun m => inl (ξ m) + inr (compositeMap m) with hDualEq
-  have hxd : X_dvd_sub_const l = 1 ∧ ∀ i, aeval X_dvd_sub_const (ρ i) = 0 := ⟨by simp [X_dvd_sub_const, hl, hl'], hρ⟩
+  set dualPoint : Fin (r + 1) → DualNumber R := fun m => inl (ξ m) + inr (compositeMap m) with hDualEq
+  have hxd : dualPoint l = 1 ∧ ∀ i, aeval dualPoint (ρ i) = 0 := ⟨by simp [dualPoint, hl, hl'], hρ⟩
   let π : DualNumber R →ₐ[k] DualNumber R := (inlAlgHom k R R).comp (fstHom k R R)
   have hπ : ∀ v, π v = inl v.fst := fun v => rfl
-  have hMapEq : ∀ u : Fin t → (DualNumber R)ˣ, G.FieldInequalityAt (D.sec l _ ⟨X_dvd_sub_const, hxd⟩ + E.torusElement (.ofMul u) -
-      E.map π (D.sec l _ ⟨X_dvd_sub_const, hxd⟩ + E.torusElement (.ofMul u))) o fun a => inl (algebraMap k R (e a)) +
-        inr (∑ m, aeval (fun m => (D.liftedCoords3 l X_dvd_sub_const u m).fst) (c a c0 m) * (D.liftedCoords3 l X_dvd_sub_const u m).snd) := by
+  have hHeightBoundAll : ∀ u : Fin t → (DualNumber R)ˣ, G.FieldInequalityAt (D.sec l _ ⟨dualPoint, hxd⟩ + E.embed16 (.ofMul u) -
+      E.map π (D.sec l _ ⟨dualPoint, hxd⟩ + E.embed16 (.ofMul u))) o fun a => inl (algebraMap k R (e a)) +
+        inr (∑ m, aeval (fun m => (D.liftedCoords3 l dualPoint u m).fst) (c a c0 m) * (D.liftedCoords3 l dualPoint u m).snd) := by
     intro u
-    have hP := section_add_torus_has_coords D l ⟨X_dvd_sub_const, hxd⟩ u
-    refine hUnfold R c0 _ _ _ _ (InfinitesimalFormExistence.chart_coords_congr G hP (funext fun m => (inl_fst_add_inr_snd_eq _).symm)) ?_
+    have hP := section_add_torus_has_coords D l ⟨dualPoint, hxd⟩ u
+    refine hGroupBound R c0 _ _ _ _ (InfinitesimalFormExistence.chart_coords_congr G hP (funext fun m => (inl_fst_add_inr_snd_eq _).symm)) ?_
     exact InfinitesimalFormExistence.chart_coords_congr G (G.mapsTo3 π hP) (funext fun m => hπ _)
-  have h1 := hMapEq U
-  have hS := hMapEq 1
+  have h1 := hHeightBoundAll U
+  have hS := hHeightBoundAll 1
   rw [ofMul_one, map_zero, add_zero] at hS
-  have hB : G.FieldInequalityAt (E.torusElement (.ofMul U) - E.map π (E.torusElement (.ofMul U))) o fun a => inl (algebraMap k R (e a)) +
+  have hB : G.FieldInequalityAt (E.embed16 (.ofMul U) - E.map π (E.embed16 (.ofMul U))) o fun a => inl (algebraMap k R (e a)) +
       inr (∑ j, algebraMap k R (κ j a) *
         ((U j : DualNumber R).snd * (((U j)⁻¹ : (DualNumber R)ˣ) : DualNumber R).fst)) := by
-    have hU : E.torusElement (.ofMul U) - E.map π (E.torusElement (.ofMul U)) = E.torusElement (.ofMul fun i =>
+    have hU : E.embed16 (.ofMul U) - E.map π (E.embed16 (.ofMul U)) = E.embed16 (.ofMul fun i =>
         infinitesimalUnit ((U i : DualNumber R).snd * (((U i)⁻¹ : (DualNumber R)ˣ) : DualNumber R).fst)) := by
       rw [E.torusElementMap, ← map_sub, ← ofMul_div]
       congr 1
@@ -198,16 +198,16 @@ theorem exists_infinitesimal_decomposition (hT : ∀ j, T.degreeBound30 j) (hV :
     rw [hU]
     exact torus_tangent_coords_linear D hT hV hC h0 hκ _
   have hsum := InfinitesimalFormExistence.additive_at_identity_of_zero_chart G h0 R _ _ _ _ hS hB
-  have heq : D.sec l _ ⟨X_dvd_sub_const, hxd⟩ + E.torusElement (.ofMul U) - E.map π (D.sec l _ ⟨X_dvd_sub_const, hxd⟩ + E.torusElement (.ofMul U)) =
-      (D.sec l _ ⟨X_dvd_sub_const, hxd⟩ - E.map π (D.sec l _ ⟨X_dvd_sub_const, hxd⟩)) +
-        (E.torusElement (.ofMul U) - E.map π (E.torusElement (.ofMul U))) := by
+  have heq : D.sec l _ ⟨dualPoint, hxd⟩ + E.embed16 (.ofMul U) - E.map π (D.sec l _ ⟨dualPoint, hxd⟩ + E.embed16 (.ofMul U)) =
+      (D.sec l _ ⟨dualPoint, hxd⟩ - E.map π (D.sec l _ ⟨dualPoint, hxd⟩)) +
+        (E.embed16 (.ofMul U) - E.map π (E.embed16 (.ofMul U))) := by
     rw [map_add]; abel
   have h2 := congrArg TrivSqZeroExt.snd
     (congrFun (InfinitesimalFormExistence.chart_coords_unique G h1 ((congrArg (fun P => G.FieldInequalityAt P o _) heq).mpr hsum)) a)
   simp only [snd_add, snd_inl, snd_inr, zero_add] at h2
   rw [h2]
   congr 1
-  have hc : ∀ m, D.liftedCoords3 l X_dvd_sub_const 1 m = inl (aeval ξ (Y m)) + inr (∑ n, aeval ξ (pderiv n (Y m)) * compositeMap n) :=
+  have hc : ∀ m, D.liftedCoords3 l dualPoint 1 m = inl (aeval ξ (Y m)) + inr (∑ n, aeval ξ (pderiv n (Y m)) * compositeMap n) :=
     fun m => by rw [restrictCoordinates_one_eq_aeval, aeval_dual_number_eq_sum_pderiv]
   have hb : ∀ p, aeval (fun m => aeval ξ (Y m)) p = aeval ξ (bind₁ Y p) := fun p => (aeval_bind₁ _ _ _).symm
   simp only [hc, fst_add, fst_inl, fst_inr, add_zero, snd_add, snd_inl, snd_inr, zero_add, hb]

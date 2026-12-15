@@ -31,10 +31,10 @@ theorem ht_nat_cast (n : ℕ) : ht (n : F) = log n := by
   field_simp
 
 theorem ht_le_ht_div_nat_add_log (x : F) (n : ℕ) (hn : 1 ≤ n) : ht x ≤ ht (x / n) + log n := by
-  have hnNonneg : (n : F) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hNNeZero : (n : F) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hmul := Height.logHeight₁_mul_le (x / n) (n : F)
-  rw [div_mul_cancel₀ x hnNonneg] at hmul
+  rw [div_mul_cancel₀ x hNNeZero] at hmul
   rw [← ht_nat_cast (F := F) n]
   unfold ht
   rw [← add_div]

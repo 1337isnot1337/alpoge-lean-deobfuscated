@@ -75,9 +75,9 @@ lemma exists_affine_center_eq_valuation (hL : CurveValuationProperties) (hS : Re
 lemma exists_regular_denominator3 (hL : CurveValuationProperties) (hS : RegularFunctionsAndAffineCenters) (U : C.X.Opens) (hU : IsAffineOpen U)
     (hg : genericPoint C.X ∈ U) (f : C.field) :
     ∃ s ∈ regularFunctions U, s ≠ 0 ∧ s * f ∈ regularFunctions U := by
-  obtain ⟨s, hs, hs0, -, hMulEvalBound⟩ :=
+  obtain ⟨s, hs, hs0, -, hsSpec⟩ :=
     ((hS F C.X C.hom U hg).2.2 hU).1 _ hg f (mem_generic_local_ring C hL f)
-  exact ⟨s, hs, hs0, hMulEvalBound⟩
+  exact ⟨s, hs, hs0, hsSpec⟩
 
 def ring (hS : RegularFunctionsAndAffineCenters) (U : C.X.Opens) (hg : genericPoint C.X ∈ U) :
     Subalgebra F C.field where
@@ -146,9 +146,9 @@ lemma affine_ring_is_dedekind [PerfectField F] (hP : FieldProperties) (hL : Curv
   let P' : Ideal B := P
   have : P'.IsPrime := hPp
   let L := LocalSubring.ofPrime B P'
-  obtain ⟨W, relativeDegreeError⟩ := L.exists_le_valuationSubring
-  obtain ⟨hle, hloc⟩ := relativeDegreeError
-  have hAAux4 : ∀ a : A, (a : C.field) ∈ W := fun a => hle (LocalSubring.le_ofPrime _ _ a.2)
+  obtain ⟨W, hLocalLe⟩ := L.exists_le_valuationSubring
+  obtain ⟨hle, hloc⟩ := hLocalLe
+  have hAMemW : ∀ a : A, (a : C.field) ∈ W := fun a => hle (LocalSubring.le_ofPrime _ _ a.2)
   have hunit : ∀ a : B, a ∉ P' → (a : C.field)⁻¹ ∈ W := by
     intro a ha
     obtain ⟨u, hu⟩ := IsLocalization.map_units (R := B) (M := P'.primeCompl) L.toSubring
@@ -163,7 +163,7 @@ lemma affine_ring_is_dedekind [PerfectField F] (hP : FieldProperties) (hL : Curv
     intro a ha
     by_contra h
     have h1 : W.valuation (a : C.field) = 1 :=
-      le_antisymm ((W.valuation_le_one_iff _).2 (hAAux4 a)) (not_lt.1 h)
+      le_antisymm ((W.valuation_le_one_iff _).2 (hAMemW a)) (not_lt.1 h)
     have ha0 : (a : C.field) ≠ 0 := by
       intro h0; rw [h0, map_zero] at h1; exact zero_ne_one h1
     have hinv : (a : C.field)⁻¹ ∈ W := (W.valuation_le_one_iff _).1 (by rw [map_inv₀, h1, inv_one])
@@ -172,7 +172,7 @@ lemma affine_ring_is_dedekind [PerfectField F] (hP : FieldProperties) (hL : Curv
     have hu' := (isUnit_map_iff (Subring.inclusion hle) _).1 hu
     exact (IsLocalization.AtPrime.isUnit_to_map_iff (R := B) L.toSubring P' a).1 hu' ha
   obtain ⟨hLift55, -⟩ := hL F C
-  have hOver5 : Over F W := fun c => hAAux4 (algebraMap F A c)
+  have hOver : Over F W := fun c => hAMemW (algebraMap F A c)
   obtain ⟨p, hp, hp0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hP0
   have hWNeTop : W ≠ ⊤ := by
     rintro rfl
@@ -180,11 +180,11 @@ lemma affine_ring_is_dedekind [PerfectField F] (hP : FieldProperties) (hL : Curv
     rcases (ValuationSubring.mem_nonunits_iff_or _).1 this with h | h
     · exact hp0 (Subtype.ext h)
     · exact h (ValuationSubring.mem_top _)
-  have hDvr := (((hP F C.field hLift55).2.2.2 W hOver5).1 hWNeTop).1
-  obtain ⟨x, hx, hxW⟩ := exists_affine_center_eq_valuation C hL hS U hU hg W (fun f hf => hAAux4 ⟨f, hf⟩)
-  let φ : A →+* W := A.val.toRingHom.codRestrict W (fun a => hAAux4 a)
+  have hWSpec := (((hP F C.field hLift55).2.2.2 W hOver).1 hWNeTop).1
+  obtain ⟨x, hx, hxW⟩ := exists_affine_center_eq_valuation C hL hS U hU hg W (fun f hf => hAMemW ⟨f, hf⟩)
+  let φ : A →+* W := A.val.toRingHom.codRestrict W (fun a => hAMemW a)
   let _ : Algebra A W := φ.toAlgebra
-  have hLocalization : IsLocalization P.primeCompl W := by
+  have hIsLoc : IsLocalization P.primeCompl W := by
     refine (isLocalization_iff _ _).2 ⟨?_, ?_, ?_⟩
     · rintro ⟨s, hs⟩
       have hs0 : (s : C.field) ≠ 0 := by
@@ -250,7 +250,7 @@ theorem affine_cover_ring_properties : LocalCurveDataOfValuations := by
   have hgU := affine_cover_ring_properties.genericPoint_mem_of_mem_open C hP hL hS U V hV hUV
   have hgV := affine_cover_ring_properties.genericPoint_mem_of_mem_open C hP hL hS V U hU (by rw [sup_comm]; exact hUV)
   have hGenericInter : genericPoint C.X ∈ U ⊓ V := ⟨hgU, hgV⟩
-  have hCover3 : ∀ (O : C.X.Opens) (hO : AlgebraicGeometry.IsAffineOpen O) (hg : genericPoint C.X ∈ O),
+  have hAffine : ∀ (O : C.X.Opens) (hO : AlgebraicGeometry.IsAffineOpen O) (hg : genericPoint C.X ∈ O),
       IsAffineDedekindModel (affine_cover_ring_properties.ring C hS O hg) := fun O hO hg =>
     ⟨affine_cover_ring_properties.finite_type_of_affine_open C hS O hO hg,
       affine_cover_ring_properties.affine_ring_is_dedekind C hP hL hS O hO hg,
@@ -273,14 +273,14 @@ theorem affine_cover_ring_properties : LocalCurveDataOfValuations := by
       have := (affine_cover_ring_properties.mem_ring_iff_mem_local_rings C hS V hgV f).1 hf x h
       rw [hx] at this
       exact this
-  refine ⟨A, B, ⟨hCover3 U hU hgU, hCover3 V hV hgV, hcov⟩, affine_cover_ring_properties.regular_span_eq_ring_submodule C hS U hgU,
+  refine ⟨A, B, ⟨hAffine U hU hgU, hAffine V hV hgV, hcov⟩, affine_cover_ring_properties.regular_span_eq_ring_submodule C hS U hgU,
     affine_cover_ring_properties.regular_span_eq_ring_submodule C hS V hgV, ?_⟩
   rw [affine_cover_ring_properties.regular_span_eq_ring_submodule C hS (U ⊓ V) hGenericInter]
   congr 1
   apply le_antisymm
   · intro f hf
-    have hAD : IsDedekindDomain A.toSubring := (hCover3 U hU hgU).isDedekind
-    have hAF : IsFractionRing A.toSubring C.field := (hCover3 U hU hgU).fraction
+    have hAD : IsDedekindDomain A.toSubring := (hAffine U hU hgU).isDedekind
+    have hAF : IsFractionRing A.toSubring C.field := (hAffine U hU hgU).fraction
     refine (hO C.field A.toSubring hAD hAF).1 (A ⊔ B).toSubring
       (fun a ha => (le_sup_left : A ≤ A ⊔ B) ha) f fun W hW => ?_
     obtain ⟨x, hxU, hx⟩ := affine_cover_ring_properties.exists_affine_center_eq_valuation C hL hS U hU hgU W

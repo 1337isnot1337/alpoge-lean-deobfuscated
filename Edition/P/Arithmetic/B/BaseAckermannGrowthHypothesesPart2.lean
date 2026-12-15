@@ -24,11 +24,11 @@ theorem of_final_bound_weak : WeakExplicitBoundStatement → baseGrowthHypothese
   have hA := imported_variation_le_ack
   generalize importedBaseBound importedConstantZero importedBlockSize = G at h₀ hc hA
   have inputs : HoldsAbove (jump2^[4] G) Inputs := fun _ h => inputs_of_fourfold_lift effective_gate_of_period_bounds _ _ ⟨h₀, h⟩ hc
-  have toImportedCharts := local_of_inputs_four_jumps readCoordinate rational_extension_prerequisites (h₀.jump_iterate_step_bounded 4) (holds_above_iterate_one inputs)
+  have hReadData := local_of_inputs_four_jumps readCoordinate rational_extension_prerequisites (h₀.jump_iterate_step_bounded 4) (holds_above_iterate_one inputs)
   have h₈ := (h₀.jump_iterate_step_bounded 4).jump_iterate_step_bounded 4
   obtain ⟨hC, hle, -⟩ := rational_place_prerequisites.diagonalIteratedJump rational_extension_prerequisites.mono _ h₈
   refine ⟨⟨base_ack_monotone, fun b => (hC.2 b).trans (hA b)⟩, fun G' h => weak.2.2 G' fun b =>
-    (final_le_base_ack b).trans (h b), fun G' h => toImportedCharts G' fun b => ((hle b).trans (hA b)).trans (h b),
-    fun G' h => row_transform_of_local readCoordinate rational_extension_prerequisites rational_place_prerequisites h₈ toImportedCharts G' fun b => (hA b).trans (h b)⟩
+    (final_le_base_ack b).trans (h b), fun G' h => hReadData G' fun b => ((hle b).trans (hA b)).trans (h b),
+    fun G' h => row_transform_of_local readCoordinate rational_extension_prerequisites rational_place_prerequisites h₈ hReadData G' fun b => (hA b).trans (h b)⟩
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds

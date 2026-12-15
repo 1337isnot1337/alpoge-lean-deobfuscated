@@ -22,10 +22,10 @@ private theorem aeval_smul_of_homogeneous {R S σ : Type} [CommSemiring R] [Comm
   classical
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 private theorem aeval_alg_hom_comp {σ R A B : Type} [CommSemiring R] [CommSemiring A] [CommSemiring B]
@@ -40,11 +40,11 @@ private theorem aeval_aeval_vars_constants {E T : Type} [Field E] [Algebra k E] 
       aeval (Sum.elim t fun m => IsScalarTower.toAlgHom k E T (c m)) p := by
   have := aeval_alg_hom_comp ((aeval t).restrictScalars k : MvPolynomial (Fin (r + 1)) E →ₐ[k] T)
     (Sum.elim X fun m => C (c m)) p
-  have hFun : (fun l => ((aeval t).restrictScalars k : MvPolynomial (Fin (r + 1)) E →ₐ[k] T)
+  have hAevalEq : (fun l => ((aeval t).restrictScalars k : MvPolynomial (Fin (r + 1)) E →ₐ[k] T)
       (Sum.elim X (fun m => C (c m)) l)) = Sum.elim t fun m => IsScalarTower.toAlgHom k E T (c m) := by
     funext s
     cases s <;> simp
-  rw [hFun, AlgHom.restrictScalars_apply] at this
+  rw [hAevalEq, AlgHom.restrictScalars_apply] at this
   exact this.symm
 
 private theorem aeval_mem_valuation_subring_of_coeff_mem {R K σ : Type} [CommSemiring R] [Field K] [Algebra R K] (O : ValuationSubring K)
@@ -67,10 +67,9 @@ private theorem aeval_difference_pullback (G : ω.importedGroupLaw) {E T : Type}
   rw [differencePullback, aeval_bind₁]
   simp only [aeval_aeval_vars_constants]
 
-private theorem exists_sum_mul_aeval_translates_eq_one (G : ω.importedGroupLaw) (hρ : Homogeneous2 ρ) {E K :
-    Type} [Field E] [IsAlgClosed E]
+private theorem exists_sum_mul_aeval_translates_eq_one (G : ω.importedGroupLaw) (hρ : Homogeneous2 ρ) {E K : Type} [Field E] [IsAlgClosed E]
     [Field K] [Algebra k E] [Algebra k K] [Algebra E K] [IsScalarTower k E K] {P : G.RationalPoint2 K}
-    {ξ : Fin (r + 1) → K} (hP : P.Has2 ξ) {o : Fin (r + 1)} (ho : ω.Λ o = ∅) (hXiBase : ξ o = 1)
+    {ξ : Fin (r + 1) → K} (hP : P.Has2 ξ) {o : Fin (r + 1)} (ho : ω.Λ o = ∅) (hXiAtO : ξ o = 1)
     (S : G.RationalPoint2 E → Prop) (Q : MvPolynomial (Fin (r + 1)) E)
     (h : ∀ (p : G.RationalPoint2 E) (x : Fin (r + 1) → E), P.Specialises2 E p → p.Has2 x →
       ∃ (s : G.RationalPoint2 E) (c : Fin (r + 1) → E) (j : Fin G.n), S s ∧ s.Has2 c ∧
@@ -89,14 +88,14 @@ private theorem exists_sum_mul_aeval_translates_eq_one (G : ω.importedGroupLaw)
     have hx : ∀ q : MvPolynomial (Fin (r + 1)) E, aeval ξ q = 0 → aeval x q = 0 := fun q hq =>
       (mem_vanishingIdeal_singleton_iff x q).1 (hle (Ideal.mem_sup_left (RingHom.mem_ker.2 hq)))
     have hxo : x o = 1 := by
-      have := hx (X o - 1) (by simp [hXiBase])
+      have := hx (X o - 1) (by simp [hXiAtO])
       simpa [sub_eq_zero] using this
-    have hRhoEvalZero : ∀ i, aeval x (ρ i) = 0 := fun i => by
+    have hRhoRoot : ∀ i, aeval x (ρ i) = 0 := fun i => by
       have := hx (map (algebraMap k E) (ρ i))
         (by rw [aeval_map_algebraMap]; exact RationalPoint2.Has2.satisfies_equations hρ hP i)
       rwa [aeval_map_algebraMap] at this
-    obtain ⟨p, hp⟩ := RationalPoint2.exists_point_of_equations (ω := ω) hρ hRhoEvalZero ⟨o, ho, by rw [hxo]; exact one_ne_zero⟩
-    obtain ⟨s, c, j, hs, hc, hQ⟩ := h p x ((RationalPoint2.specialises_iff_normalized_aeval hP hp hXiBase hxo).2 hx) hp
+    obtain ⟨p, hp⟩ := RationalPoint2.exists_point_of_equations (ω := ω) hρ hRhoRoot ⟨o, ho, by rw [hxo]; exact one_ne_zero⟩
+    obtain ⟨s, c, j, hs, hc, hQ⟩ := h p x ((RationalPoint2.specialises_iff_normalized_aeval hP hp hXiAtO hxo).2 hx) hp
     apply hQ
     have hmem : F ⟨(s, c, j), hs, hc⟩ ∈ vanishingIdeal E {x} :=
       hle (Ideal.mem_sup_right (Ideal.subset_span ⟨_, rfl⟩))
@@ -106,11 +105,11 @@ private theorem exists_sum_mul_aeval_translates_eq_one (G : ω.importedGroupLaw)
       RingHom.ker (aeval ξ : MvPolynomial (Fin (r + 1)) E →ₐ[E] K) ⊔ Ideal.span (Set.range F) := by
     rw [htop]
     exact Submodule.mem_top
-  obtain ⟨a, ha, z, hz, hValMem⟩ := Submodule.mem_sup.1 h1
+  obtain ⟨a, ha, z, hz, hSum⟩ := Submodule.mem_sup.1 h1
   obtain ⟨n, f, g, rfl⟩ := Submodule.mem_span_set'.1 hz
   choose t ht using fun i => (g i).2
   refine ⟨n, f, fun i => (t i).1.1, fun i => (t i).1.2.1, fun i => (t i).1.2.2, fun i => (t i).2, ?_⟩
-  have := congrArg (aeval ξ) hValMem
+  have := congrArg (aeval ξ) hSum
   rw [map_add, RingHom.mem_ker.1 ha, zero_add, map_sum, map_one] at this
   rw [← this]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -118,22 +117,21 @@ private theorem exists_sum_mul_aeval_translates_eq_one (G : ω.importedGroupLaw)
 
 private theorem exists_finite_chart_translate_cover (G : ω.importedGroupLaw) (hρ : Homogeneous2 ρ) {E K : Type} [Field E] [IsAlgClosed E]
     [Field K] [Algebra k E] [Algebra k K] [Algebra E K] [IsScalarTower k E K] {P : G.RationalPoint2 K}
-    {ξ : Fin (r + 1) → K} (hP : P.Has2 ξ) {o : Fin (r + 1)} (ho : ω.Λ o = ∅) (hXiBase : ξ o ≠ 0)
+    {ξ : Fin (r + 1) → K} (hP : P.Has2 ξ) {o : Fin (r + 1)} (ho : ω.Λ o = ∅) (hXiAtO : ξ o ≠ 0)
     (S : G.RationalPoint2 E → Prop) (Q : MvPolynomial (Fin (r + 1)) E) {e : ℕ} (hQ : Q.IsHomogeneous e) (he : 0 < e)
     (h : ∀ (p : G.RationalPoint2 E) (x : Fin (r + 1) → E), P.Specialises2 E p → p.Has2 x →
       ∃ (s : G.RationalPoint2 E) (c : Fin (r + 1) → E) (j : Fin G.n), S s ∧ s.Has2 c ∧
         aeval (fun l => aeval (Sum.elim x c) (G.law j l)) Q ≠ 0) :
-    ∃ BoxOutputIndex : List (G.RationalPoint2 E × (Fin (r + 1) → K)),
-      (∀ t ∈ BoxOutputIndex, S t.1 ∧ (P - G.map hρ (IsScalarTower.toAlgHom k E K) t.1).Has2 t.2 ∧ aeval t.2 Q ≠ 0) ∧
+    ∃ pointList : List (G.RationalPoint2 E × (Fin (r + 1) → K)),
+      (∀ t ∈ pointList, S t.1 ∧ (P - G.map hρ (IsScalarTower.toAlgHom k E K) t.1).Has2 t.2 ∧ aeval t.2 Q ≠ 0) ∧
       ∀ O : ValuationSubring K, (∀ c, algebraMap E K c ∈ O) → (∀ l, ξ l / ξ o ∈ O) →
-        ∃ t ∈ BoxOutputIndex, (∀ l, t.2 l ∈ O) ∧ (aeval t.2 Q)⁻¹ ∈ O := by
+        ∃ t ∈ pointList, (∀ l, t.2 l ∈ O) ∧ (aeval t.2 Q)⁻¹ ∈ O := by
   classical
-  obtain ⟨combined, hP', hOrigin, hNormalizedCoords⟩ : ∃ combined : Fin (r + 1) → K, P.Has2 combined ∧
-      combined o = 1 ∧ ∀ l, combined l = ξ l / ξ o :=
-    ⟨(ξ o)⁻¹ • ξ, hP.smul (inv_ne_zero hXiBase), by simp [hXiBase], fun l => by simp [div_eq_inv_mul]⟩
-  obtain ⟨n, b, s, c, j, hFourK, hsum⟩ := exists_sum_mul_aeval_translates_eq_one G hρ hP' ho hOrigin S Q h
+  obtain ⟨normCoords, hP', hOrigin, hNormalizedCoords⟩ : ∃ normCoords : Fin (r + 1) → K, P.Has2 normCoords ∧ normCoords o = 1 ∧ ∀ l, normCoords l = ξ l / ξ o :=
+    ⟨(ξ o)⁻¹ • ξ, hP.smul (inv_ne_zero hXiAtO), by simp [hXiAtO], fun l => by simp [div_eq_inv_mul]⟩
+  obtain ⟨n, b, s, c, j, hjSpec, hsum⟩ := exists_sum_mul_aeval_translates_eq_one G hρ hP' ho hOrigin S Q h
   obtain ⟨y, hy⟩ : ∃ y : Fin n → Fin (r + 1) → K, ∀ i, y i =
-      fun l => aeval (Sum.elim combined fun m => IsScalarTower.toAlgHom k E K (c i m)) (G.law (j i) l) :=
+      fun l => aeval (Sum.elim normCoords fun m => IsScalarTower.toAlgHom k E K (c i m)) (G.law (j i) l) :=
     ⟨_, fun _ => rfl⟩
   simp only [← hy] at hsum
   have hmem : ∀ i, aeval (y i) Q ≠ 0 → (s i, y i) ∈
@@ -141,10 +139,10 @@ private theorem exists_finite_chart_translate_cover (G : ω.importedGroupLaw) (h
     List.mem_filter.2 ⟨List.mem_ofFn.2 ⟨i, rfl⟩, by simpa using h0⟩
   refine ⟨(List.ofFn fun i => (s i, y i)).filter fun t => aeval t.2 Q ≠ 0, ?_, ?_⟩
   · intro t ht
-    obtain ⟨hti, hQLe2⟩ := List.mem_filter.1 ht
+    obtain ⟨hti, hFilter⟩ := List.mem_filter.1 ht
     obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hti
-    have hQi : aeval (y i) Q ≠ 0 := by simpa using hQLe2
-    refine ⟨(hFourK i).1, ?_, hQi⟩
+    have hQi : aeval (y i) Q ≠ 0 := by simpa using hFilter
+    refine ⟨(hjSpec i).1, ?_, hQi⟩
     obtain ⟨l, hl⟩ : ∃ l, y i l ≠ 0 := by
       by_contra imported_bound_spec
       push_neg at imported_bound_spec
@@ -153,22 +151,22 @@ private theorem exists_finite_chart_translate_cover (G : ω.importedGroupLaw) (h
         funext l
         simp [imported_bound_spec l]
       rw [hy0, aeval_smul_of_homogeneous hQ, zero_pow he.ne', zero_mul]
-    have hMapEq12 := importedGroupLaw.map_has_coords G hρ (IsScalarTower.toAlgHom k E K) (hFourK i).2
+    have hAlgHom := importedGroupLaw.map_has_coords G hρ (IsScalarTower.toAlgHom k E K) (hjSpec i).2
     rw [hy i] at hl ⊢
-    exact G.sound K P _ combined _ hP' hMapEq12 (j i) l hl
-  · intro O hO hXiBall
-    have hConstantsIntegral : ∀ a : k, algebraMap k K a ∈ O := fun a => by
+    exact G.sound K P _ normCoords _ hP' hAlgHom (j i) l hl
+  · intro O hO hOSub
+    have hAlgMapMem : ∀ a : k, algebraMap k K a ∈ O := fun a => by
       rw [IsScalarTower.algebraMap_apply k E K]
       exact hO _
-    have hY5 : ∀ i l, y i l ∈ O := fun i l => by
+    have hyMem : ∀ i l, y i l ∈ O := fun i l => by
       rw [hy i]
-      refine aeval_mem_valuation_subring_of_coeff_mem O hConstantsIntegral (fun m => ?_) _
+      refine aeval_mem_valuation_subring_of_coeff_mem O hAlgMapMem (fun m => ?_) _
       cases m with
-      | inl m => simpa [hNormalizedCoords] using hXiBall m
+      | inl m => simpa [hNormalizedCoords] using hOSub m
       | inr m => simpa using hO (c i m)
-    have hbO : ∀ i, aeval combined (b i) ∈ O := fun i =>
-      aeval_mem_valuation_subring_of_coeff_mem O hO (fun l => by simpa [hNormalizedCoords] using hXiBall l) _
-    have hMemO11 : ∀ i, aeval (y i) Q ∈ O := fun i => aeval_mem_valuation_subring_of_coeff_mem O hO (hY5 i) _
+    have hbO : ∀ i, aeval normCoords (b i) ∈ O := fun i =>
+      aeval_mem_valuation_subring_of_coeff_mem O hO (fun l => by simpa [hNormalizedCoords] using hOSub l) _
+    have hEvalMem : ∀ i, aeval (y i) Q ∈ O := fun i => aeval_mem_valuation_subring_of_coeff_mem O hO (hyMem i) _
     by_contra hno
     push_neg at hno
     have hlt : ∀ i, O.valuation (aeval (y i) Q) < 1 := by
@@ -176,12 +174,12 @@ private theorem exists_finite_chart_translate_cover (G : ω.importedGroupLaw) (h
       by_cases h0 : aeval (y i) Q = 0
       · rw [h0, map_zero]
         exact zero_lt_one
-      · have hnot := hno (s i, y i) (hmem i h0) (hY5 i)
-        refine lt_of_le_of_ne ((O.valuation_le_one_iff _).2 (hMemO11 i)) fun h1 => hnot ?_
+      · have hnot := hno (s i, y i) (hmem i h0) (hyMem i)
+        refine lt_of_le_of_ne ((O.valuation_le_one_iff _).2 (hEvalMem i)) fun h1 => hnot ?_
         rw [← O.valuation_le_one_iff, map_inv₀, h1, inv_one]
-    have hWitness := congrArg O.valuation hsum
-    rw [map_one] at hWitness
-    refine (ne_of_lt ?_) hWitness
+    have hValSum := congrArg O.valuation hsum
+    rw [map_one] at hValSum
+    refine (ne_of_lt ?_) hValSum
     refine O.valuation.map_sum_lt one_ne_zero fun i _ => ?_
     rw [map_mul]
     exact lt_of_le_of_lt (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (hbO i))) (hlt i)
@@ -193,27 +191,27 @@ theorem exists_embedInterval_eq (G : ω.importedGroupLaw) (hρ : Homogeneous2 ρ
     (h : ∀ (p : G.RationalPoint2 E) (x : Fin (r + 1) → E), P.Specialises2 E p → p.Has2 x →
       ∃ (s : G.RationalPoint2 E) (c : Fin (r + 1) → E) (j : Fin G.n), S s ∧ s.Has2 c ∧
         aeval (fun l => aeval (Sum.elim x c) (G.law j l)) Q ≠ 0) :
-    ∃ BoxOutputIndex : List (G.RationalPoint2 E × (Fin (r + 1) → K)),
-      (∀ t ∈ BoxOutputIndex, S t.1 ∧ (P - G.map hρ (IsScalarTower.toAlgHom k E K) t.1).Has2 t.2 ∧ aeval t.2 Q ≠ 0) ∧
+    ∃ pointList : List (G.RationalPoint2 E × (Fin (r + 1) → K)),
+      (∀ t ∈ pointList, S t.1 ∧ (P - G.map hρ (IsScalarTower.toAlgHom k E K) t.1).Has2 t.2 ∧ aeval t.2 Q ≠ 0) ∧
       ∀ O : ValuationSubring K, (∀ c, algebraMap E K c ∈ O) → HasIntegralChartWithEmptyBoundary ω.Λ O ξ →
-        ∃ t ∈ BoxOutputIndex, (∀ l, t.2 l ∈ O) ∧ (aeval t.2 Q)⁻¹ ∈ O := by
+        ∃ t ∈ pointList, (∀ l, t.2 l ∈ O) ∧ (aeval t.2 Q)⁻¹ ∈ O := by
   classical
-  have key : ∀ o : Fin (r + 1), ∃ BoxOutputIndex : List (G.RationalPoint2 E × (Fin (r + 1) → K)),
-      (∀ t ∈ BoxOutputIndex, S t.1 ∧ (P - G.map hρ (IsScalarTower.toAlgHom k E K) t.1).Has2 t.2 ∧ aeval t.2 Q ≠ 0) ∧
+  have key : ∀ o : Fin (r + 1), ∃ pointList : List (G.RationalPoint2 E × (Fin (r + 1) → K)),
+      (∀ t ∈ pointList, S t.1 ∧ (P - G.map hρ (IsScalarTower.toAlgHom k E K) t.1).Has2 t.2 ∧ aeval t.2 Q ≠ 0) ∧
       (ω.Λ o = ∅ → ξ o ≠ 0 → ∀ O : ValuationSubring K, (∀ c, algebraMap E K c ∈ O) → (∀ l, ξ l / ξ o ∈ O) →
-        ∃ t ∈ BoxOutputIndex, (∀ l, t.2 l ∈ O) ∧ (aeval t.2 Q)⁻¹ ∈ O) := by
+        ∃ t ∈ pointList, (∀ l, t.2 l ∈ O) ∧ (aeval t.2 Q)⁻¹ ∈ O) := by
     intro o
     by_cases ho : ω.Λ o = ∅ ∧ ξ o ≠ 0
-    · obtain ⟨BoxOutputIndex, h1, h2⟩ := exists_finite_chart_translate_cover G hρ hP ho.1 ho.2 S Q hQ he h
-      exact ⟨BoxOutputIndex, h1, fun _ _ => h2⟩
+    · obtain ⟨pointList, h1, h2⟩ := exists_finite_chart_translate_cover G hρ hP ho.1 ho.2 S Q hQ he h
+      exact ⟨pointList, h1, fun _ _ => h2⟩
     · exact ⟨[], by simp, fun h1 h2 => (ho ⟨h1, h2⟩).elim⟩
-  choose BoxOutputIndex hLAux2 using key
-  refine ⟨(List.finRange (r + 1)).flatMap BoxOutputIndex, fun t ht => ?_, fun O hO hI => ?_⟩
+  choose pointList hListSpec7 using key
+  refine ⟨(List.finRange (r + 1)).flatMap pointList, fun t ht => ?_, fun O hO hI => ?_⟩
   · obtain ⟨o, -, hto⟩ := List.mem_flatMap.1 ht
-    exact (hLAux2 o).1 t hto
-  · obtain ⟨o, ho, hXiBase, hl⟩ := hI
-    obtain ⟨t, ht, htMemO⟩ := (hLAux2 o).2 ho hXiBase O hO hl
-    exact ⟨t, List.mem_flatMap.2 ⟨o, List.mem_finRange o, ht⟩, htMemO⟩
+    exact (hListSpec7 o).1 t hto
+  · obtain ⟨o, ho, hXiAtO, hl⟩ := hI
+    obtain ⟨t, ht, htSpec⟩ := (hListSpec7 o).2 ho hXiAtO O hO hl
+    exact ⟨t, List.mem_flatMap.2 ⟨o, List.mem_finRange o, ht⟩, htSpec⟩
 
 end GenericPointTranslateCover
 end ArithmeticResults.LogCotangent2

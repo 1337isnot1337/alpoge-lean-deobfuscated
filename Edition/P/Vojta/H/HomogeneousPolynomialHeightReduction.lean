@@ -39,7 +39,7 @@ private theorem bounded_of_degree_and_coeff_le_growth {n g : ℕ} (hG : Lift G G
   set D := G (2 ^ g)
   set E := G (G g)
   have hDE : D ≤ E := hG.1.1 (two_pow_le_growth2 hG.1 g)
-  have hg4 : g ≤ E := (self_le_growth hG.1 g).trans (self_le_growth hG.1 _)
+  have hGLeE : g ≤ E := (self_le_growth hG.1 g).trans (self_le_growth hG.1 _)
   have hE : G E ≤ G' g := (iterate_le_iterate_of_le_of_le5 hG.1 (by norm_num : 3 ≤ 99) le_rfl).trans (hG.2 g)
   have hsupp : H.support ⊆ (Fintype.piFinset fun _ : Fin n => Finset.range (D + 1)).map
       Finsupp.equivFunOnFinite.symm.toEmbedding := by
@@ -204,11 +204,11 @@ private theorem det_augmented_identity_minor {n : ℕ} {F : Type} [Field F] (w :
     simp
 
 theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
-  intro G G' hG hRatCase hValuationLe g n N Φ hN hΦ hb hOff2 F _ _ x hx h0
+  intro G G' hG hRatCase hOtherCase g n N Φ hN hΦ hb hAux F _ _ x hx h0
   classical
   have hPhiNeZero : Φ ≠ 0 := by
     rintro rfl
-    have := congrFun (hOff2 1 fun i => by simp) none
+    have := congrFun (hAux 1 fun i => by simp) none
     simp at this
   have hNLeG : N ≤ g := (hΦ.totalDegree hPhiNeZero).symm.le.trans hb.1
   have hg : g < 2 ^ g := Nat.lt_two_pow_self
@@ -221,25 +221,25 @@ theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
     · have : x' = x ∘ Sum.elim some fun _ => none := by funext l; cases l <;> rfl
       rw [this]; exact logHeight_comp_le _ _
     · rw [← hxPrimeComp]; exact logHeight_comp_le _ _
-  have hDerivative : ∀ o, aeval x' (pderiv (j o) (rename j Φ)) = aeval x (pderiv o Φ) := by
+  have hPderivEq : ∀ o, aeval x' (pderiv (j o) (rename j Φ)) = aeval x (pderiv o Φ) := by
     intro o; rw [pderiv_rename hj, aeval_rename, hxPrimeComp]
   set c := aeval x (pderiv none Φ) with hc
   let w : Fin n → F := fun s => -aeval x (pderiv (some s) Φ) / c
-  have hUpper : HeightFunctions.Small2 (fun _ : Fin n ⊕ Unit => ()) (2 ^ g) (rename j Φ) := by
+  have hRenameProp : HeightFunctions.Small2 (fun _ : Fin n ⊕ Unit => ()) (2 ^ g) (rename j Φ) := by
     refine ⟨⟨fun _ => N, (unit_weighted_iff_homogeneous _ _).mpr hΦ.rename_isHomogeneous⟩,
       (totalDegree_rename_le j Φ).trans (hb.1.trans hg.le), fun a => ?_⟩
     exact (nat_abs_coeff_le_sum_nat_abs_coeff _ a).trans ((sum_nat_abs_coeff_rename_of_injective3 hj Φ).le.trans hb.2)
-  obtain hH | hh := hValuationLe (2 ^ g) (Fin n) Unit Unit (fun _ => ()) (fun _ => rename j Φ)
-    (by simp; omega) (fun _ => hUpper) F x' (augmentedIdentityRow w)
+  obtain hH | hh := hOtherCase (2 ^ g) (Fin n) Unit Unit (fun _ => ()) (fun _ => rename j Φ)
+    (by simp; omega) (fun _ => hRenameProp) F x' (augmentedIdentityRow w)
     (fun _ => by rw [aeval_rename, hxPrimeComp, hx])
-    (by rw [Matrix.det_unique, Matrix.of_apply]; exact (hDerivative none).trans_ne h0)
+    (by rw [Matrix.det_unique, Matrix.of_apply]; exact (hPderivEq none).trans_ne h0)
     (fun _ _ => rfl)
     (fun s _ => by
       rw [Fintype.sum_sum_type]
       simp only [augmentedIdentityRow, Sum.elim_inl, Sum.elim_inr, ite_mul, one_mul, zero_mul,
         Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.univ_unique, Finset.sum_singleton]
-      rw [show (Sum.inl s : Fin n ⊕ Unit) = j (some s) from rfl, hDerivative,
-        show (Sum.inr default : Fin n ⊕ Unit) = j none from rfl, hDerivative]
+      rw [show (Sum.inl s : Fin n ⊕ Unit) = j (some s) from rfl, hPderivEq,
+        show (Sum.inr default : Fin n ⊕ Unit) = j none from rfl, hPderivEq]
       simp only [w]
       field_simp
       ring)
@@ -253,58 +253,58 @@ theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
     have : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
     have := Real.log_nonneg this
     linarith
-  have hUniform2 : ∀ b, HeightFunctions.blockLogHeight (fun _ : Fin n ⊕ Unit => ()) x' b = logHeight x := by
+  have hHeightEq : ∀ b, HeightFunctions.blockLogHeight (fun _ : Fin n ⊕ Unit => ()) x' b = logHeight x := by
     intro b
     rw [← hxx']
     exact logHeight_comp_equiv (Equiv.subtypeUnivEquiv fun _ => Subsingleton.elim _ _) x'
-  simp only [hUniform2, Finset.sum_const, Finset.card_univ, Fintype.card_fin, Fintype.card_unit,
+  simp only [hHeightEq, Finset.sum_const, Finset.card_univ, Fintype.card_fin, Fintype.card_unit,
     nsmul_eq_mul, Nat.cast_one, one_mul, growthValue] at hh
-  let forms2 : Option (Fin n) → MvPolynomial (Option (Fin n)) ℤ :=
+  let forms : Option (Fin n) → MvPolynomial (Option (Fin n)) ℤ :=
     fun o => o.elim (pderiv none Φ) fun s => -pderiv (some s) Φ
-  have hForms := hRatCase (3 * g) (N - 1) (Option (Fin n)) (Option (Fin n)) forms2
+  have hRatForms := hRatCase (3 * g) (N - 1) (Option (Fin n)) (Option (Fin n)) forms
     (by simp; omega)
     (fun o => by
       cases o with
       | none => exact ⟨hΦ.pderiv, bounded_pderiv_of_homogeneous hΦ hb none⟩
       | some s =>
         refine ⟨hΦ.pderiv.neg, ?_⟩
-        simpa [forms2, Bounded2, totalDegree_neg] using bounded_pderiv_of_homogeneous hΦ hb (some s))
-    (fun y hy => hOff2 y fun i => by
+        simpa [forms, Bounded2, totalDegree_neg] using bounded_pderiv_of_homogeneous hΦ hb (some s))
+    (fun y hy => hAux y fun i => by
       cases i with
       | none => exact hy none
-      | some s => simpa [forms2] using hy (some s))
+      | some s => simpa [forms] using hy (some s))
     F x
-  have hPartial : (fun o => aeval x (forms2 o)) =
+  have hFormsDet : (fun o => aeval x (forms o)) =
       c • fun o => (Matrix.of fun s t => augmentedIdentityRow w s (replaceColumnIndex o t)).det := by
     funext o
     cases o with
-    | none => simp [forms2, det_augmented_identity_minor, hc]
+    | none => simp [forms, det_augmented_identity_minor, hc]
     | some s =>
-      simp only [forms2, det_augmented_identity_minor, Pi.smul_apply, smul_eq_mul, Option.elim_some, w, map_neg]
+      simp only [forms, det_augmented_identity_minor, Pi.smul_apply, smul_eq_mul, Option.elim_some, w, map_neg]
       field_simp
-  have hInd2 : logHeight (fun o => aeval x (forms2 o)) ≤
+  have hHeightLe : logHeight (fun o => aeval x (forms o)) ≤
       logHeight fun I : {I : Fin n → Fin n ⊕ Unit //
         (fun _ : Fin n ⊕ Unit => ()) ∘ I = (fun _ => ()) ∘ (Sum.inl : Fin n → Fin n ⊕ Unit)} =>
           (Matrix.of fun s t => augmentedIdentityRow w s (I.1 t)).det := by
-    rw [hPartial, logHeight_smul_eq_logHeight _ h0]
+    rw [hFormsDet, logHeight_smul_eq_logHeight _ h0]
     exact logHeight_comp_le (ι := Option (Fin n)) (fun o => ⟨replaceColumnIndex o, rfl⟩)
       fun I : {I : Fin n → Fin n ⊕ Unit // (fun _ : Fin n ⊕ Unit => ()) ∘ I =
         (fun _ => ()) ∘ (Sum.inl : Fin n → Fin n ⊕ Unit)} =>
           (Matrix.of fun s t => augmentedIdentityRow w s (I.1 t)).det
-  have hLabelBound := hInd2.trans hh
-  change _ ≤ _ + (G (3 * g) : ℝ) * d at hForms
+  have hChain := hHeightLe.trans hh
+  change _ ≤ _ + (G (3 * g) : ℝ) * d at hRatForms
   simp only [growthValue]
-  have hEstimate20 : ((2 * G (2 ^ g + d) + 2 * G (3 * g) * d : ℕ) : ℝ) * L ≤ (G' (g + d) : ℝ) * L :=
+  have hCoeffLe : ((2 * G (2 ^ g + d) + 2 * G (3 * g) * d : ℕ) : ℝ) * L ≤ (G' (g + d) : ℝ) * L :=
     mul_le_mul_of_nonneg_right (by exact_mod_cast two_mul_growth_add_mul_le_lift hG g d) (by linarith)
-  push_cast at hEstimate20
+  push_cast at hCoeffLe
   have hx0 := logHeight_nonneg x
   have hN1 : (n : ℝ) + 1 ≤ ((N - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : n + 1 ≤ N - 1)
   have hq : 1 / (((2 ^ g : ℕ) : ℝ) + 1) ≤ 1 / 2 := by
     have : (1 : ℝ) ≤ ((2 ^ g : ℕ) : ℝ) := by exact_mod_cast Nat.one_le_two_pow
     gcongr
     linarith
-  have hSumLeHalf := mul_le_mul_of_nonneg_right hq hx0
-  have hNh := mul_le_mul_of_nonneg_right hN1 hx0
+  have hMulQ := mul_le_mul_of_nonneg_right hq hx0
+  have hMulN := mul_le_mul_of_nonneg_right hN1 hx0
   have hd : (G (3 * g) : ℝ) * d ≤ G (3 * g) * d * L :=
     le_mul_of_one_le_right (by positivity) hL
   nlinarith

@@ -140,9 +140,9 @@ private lemma exists_coords_of_nsmul {F : Type} [Field F] {W : WeierstrassCurve 
     {T : W.toAffine.Point} (hT : addOrderOf T = p) {k : ℕ} (hk : k ∈ Finset.Ico 1 p) :
     ∃ e s, ∃ h : W.toAffine.Nonsingular e s, k • T = Affine.Point.some e s h := by
   rw [Finset.mem_Ico] at hk
-  have hNonzero : k • T ≠ 0 := nsmul_ne_zero_of_lt_addOrderOf (by omega) (by omega)
-  cases hkLeT : k • T with
-  | zero => exact absurd hkLeT hNonzero
+  have hkTNeZero : k • T ≠ 0 := nsmul_ne_zero_of_lt_addOrderOf (by omega) (by omega)
+  cases hSmulEq16 : k • T with
+  | zero => exact absurd hSmulEq16 hkTNeZero
   | some e s h => exact ⟨e, s, h, rfl⟩
 
 private lemma baseChange_short_coeffs {F : Type} [Field F] {W : WeierstrassCurve F} (L : Type) [Field L]
@@ -178,7 +178,7 @@ private lemma eval_x_translate {F : Type} [Field F] [CharZero F] (W : Weierstras
             (RatFunc.X - RatFunc.C ((k • T).xRep 0)) ^ 2 -
           4 * RatFunc.C ((k • T).xRep 0 ^ 3 + W.a₄ * (k • T).xRep 0 + W.a₆) /
             (RatFunc.X - RatFunc.C ((k • T).xRep 0)) ^ 3) := by
-  obtain ⟨hLBound2, hL2, hCubeLower, hFourthLe, hLogDouble⟩ := baseChange_short_coeffs (W := W) L h₁ h₂ h₃
+  obtain ⟨hShortAOne, hL2, hShortAThree, hShortAFour, hShortASix⟩ := baseChange_short_coeffs (W := W) L h₁ h₂ h₃
   obtain ⟨e, s, h, hk'⟩ := exists_coords_of_nsmul hT hk
   have hxk : (k • T).xRep 0 = e := by rw [hk']; simp [Affine.Point.xRep]
   have hkSmulMap : k • Affine.Point.map (W' := W) (Algebra.ofId F L) T =
@@ -196,10 +196,10 @@ private lemma eval_x_translate {F : Type} [Field F] [CharZero F] (W : Weierstras
     intro hae
     apply ha (X - C e) (X_sub_C_ne_zero e)
     simp [hae]
-  obtain ⟨hOneLeF, hNormSq, hB9, hPartition3, hMulLe14⟩ := baseChange_short_coeffs (W := W) F h₁ h₂ h₃
+  obtain ⟨haOneZero, haTwoZero, haThreeZero, haFourMap, haSixMap⟩ := baseChange_short_coeffs (W := W) F h₁ h₂ h₃
   have hs : s ^ 2 = e ^ 3 + W.a₄ * e + W.a₆ := by
-    have := short_equation_of_nonsingular2 hOneLeF hNormSq hB9 h
-    rw [hPartition3, hMulLe14] at this
+    have := short_equation_of_nonsingular2 haOneZero haTwoZero haThreeZero h
+    rw [haFourMap, haSixMap] at this
     simpa using this
   have hsL : (Algebra.ofId F L s) ^ 2 =
       (Algebra.ofId F L e) ^ 3 + algebraMap F L W.a₄ * Algebra.ofId F L e +
@@ -207,23 +207,23 @@ private lemma eval_x_translate {F : Type} [Field F] [CharZero F] (W : Weierstras
     simp only [Algebra.ofId_apply]
     rw [← map_pow, hs]
     simp
-  have hb := short_equation_of_nonsingular2 hLBound2 hL2 hCubeLower hR
-  rw [hFourthLe, hLogDouble] at hb
-  have haeAux : a - Algebra.ofId F L e ≠ 0 := sub_ne_zero.mpr hae
-  rw [(add_coords_of_ne_x hLBound2 hL2 hCubeLower hR _ hae).1, (add_coords_of_ne_x hLBound2 hL2 hCubeLower hR _ hae).1,
-    (add_coords_of_ne_x hLBound2 hL2 hCubeLower hR _ hae).2, (add_coords_of_ne_x hLBound2 hL2 hCubeLower hR _ hae).2, hxk]
-  have hNegY : (W.baseChange L).toAffine.negY (Algebra.ofId F L e) (Algebra.ofId F L s) =
+  have hb := short_equation_of_nonsingular2 hShortAOne hL2 hShortAThree hR
+  rw [hShortAFour, hShortASix] at hb
+  have hSubNeZero : a - Algebra.ofId F L e ≠ 0 := sub_ne_zero.mpr hae
+  rw [(add_coords_of_ne_x hShortAOne hL2 hShortAThree hR _ hae).1, (add_coords_of_ne_x hShortAOne hL2 hShortAThree hR _ hae).1,
+    (add_coords_of_ne_x hShortAOne hL2 hShortAThree hR _ hae).2, (add_coords_of_ne_x hShortAOne hL2 hShortAThree hR _ hae).2, hxk]
+  have hNegYBaseChange : (W.baseChange L).toAffine.negY (Algebra.ofId F L e) (Algebra.ofId F L s) =
       -Algebra.ofId F L s := by
     simp [Affine.negY, h₁, h₃]
-  rw [hNegY]
-  have projectiveNumerator := x_add_add_x_add_neg _ _ a b _ _ hb hsL haeAux
-  have projectiveDenominator := y_add_add_y_add_neg _ _ a b _ _ hb hsL haeAux
+  rw [hNegYBaseChange]
+  have hXAddNeg := x_add_add_x_add_neg _ _ a b _ _ hb hsL hSubNeZero
+  have hYAddNegSum := y_add_add_y_add_neg _ _ a b _ _ hb hsL hSubNeZero
   simp only [map_add, map_sub, map_mul, map_div₀, map_neg, map_pow, map_ofNat, ratFuncLift_C,
     ratFuncLift_X]
-  simp only [Algebra.ofId_apply] at projectiveNumerator projectiveDenominator ⊢
+  simp only [Algebra.ofId_apply] at hXAddNeg hYAddNegSum ⊢
   constructor
-  · linear_combination projectiveNumerator
-  · linear_combination projectiveDenominator
+  · linear_combination hXAddNeg
+  · linear_combination hYAddNegSum
 
 private lemma eval_isogeny_x_eq_sum {F : Type} [Field F] [CharZero F] (W : WeierstrassCurve F) (p : ℕ)
     (T : (W.baseChange F).toAffine.Point) (h₁ : W.a₁ = 0) (h₂ : W.a₂ = 0) (h₃ : W.a₃ = 0)
@@ -238,10 +238,10 @@ private lemma eval_isogeny_x_eq_sum {F : Type} [Field F] [CharZero F] (W : Weier
         ∑ k ∈ Finset.range p,
           pointY (Affine.Point.some a b hR +
             k • Affine.Point.map (W' := W) (Algebra.ofId F L) T) := by
-  have hTwoLogLe : (2 : L) ≠ 0 := by
+  have hTwoNeZero : (2 : L) ≠ 0 := by
     have h := (_root_.map_ne_zero (algebraMap F L)).mpr (two_ne_zero : (2 : F) ≠ 0)
     rwa [map_ofNat] at h
-  have hNondeg := eval_x_translate W p T h₁ h₂ h₃ hT hR ha
+  have hSumIdentity := eval_x_translate W p T h₁ h₂ h₃ hT hR ha
   rw [Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot hp, Finset.sum_eq_sum_Ico_succ_bot hp]
   simp only [zero_smul, add_zero, zero_add]
   constructor
@@ -253,9 +253,9 @@ private lemma eval_isogeny_x_eq_sum {F : Type} [Field F] [CharZero F] (W : Weier
               (RatFunc.X - RatFunc.C ((k • T).xRep 0)) ^ 2)) := by
       have e1 := sum_Ico_reflect (fun k => xCoord2 (Affine.Point.some a b hR +
         k • Affine.Point.map (W' := W) (Algebra.ofId F L) T)) p
-      have e2 := Finset.sum_congr rfl fun k hk => (hNondeg k hk).1
+      have e2 := Finset.sum_congr rfl fun k hk => (hSumIdentity k hk).1
       rw [Finset.sum_add_distrib, e1, ← two_mul] at e2
-      apply mul_left_cancel₀ hTwoLogLe
+      apply mul_left_cancel₀ hTwoNeZero
       rw [e2, Finset.mul_sum]
       refine Finset.sum_congr rfl fun k _ => ?_
       ring
@@ -271,9 +271,9 @@ private lemma eval_isogeny_x_eq_sum {F : Type} [Field F] [CharZero F] (W : Weier
               (RatFunc.X - RatFunc.C ((k • T).xRep 0)) ^ 3) := by
       have e1 := sum_Ico_reflect (fun k => pointY (Affine.Point.some a b hR +
         k • Affine.Point.map (W' := W) (Algebra.ofId F L) T)) p
-      have e2 := Finset.sum_congr rfl fun k hk => (hNondeg k hk).2
+      have e2 := Finset.sum_congr rfl fun k hk => (hSumIdentity k hk).2
       rw [Finset.sum_add_distrib, e1, ← two_mul] at e2
-      apply mul_left_cancel₀ hTwoLogLe
+      apply mul_left_cancel₀ hTwoNeZero
       rw [e2, Finset.mul_sum]
       refine Finset.sum_congr rfl fun k _ => ?_
       ring
@@ -299,9 +299,9 @@ private lemma eval_isogeny_y_eq_sum {F : Type} [Field F] [CharZero F] (W : Weier
               ∑ k ∈ Finset.Ico 1 p, algebraMap F L ((k • T).xRep 0)) +
           algebraMap F L (veluCoeffB W.a₄ W.a₆ p (fun k => (k • T).xRep 0))) := by
   obtain ⟨hI, hI'⟩ := eval_isogeny_x_eq_sum W p T h₁ h₂ h₃ hT hp hR ha
-  obtain ⟨hLBound2, hL2, hCubeLower, hFourthLe, hLogDouble⟩ := baseChange_short_coeffs (W := W) L h₁ h₂ h₃
-  have hb := short_equation_of_nonsingular2 hLBound2 hL2 hCubeLower hR
-  rw [hFourthLe, hLogDouble] at hb
+  obtain ⟨hShortAOne, hL2, hShortAThree, hShortAFour, hShortASix⟩ := baseChange_short_coeffs (W := W) L h₁ h₂ h₃
+  have hb := short_equation_of_nonsingular2 hShortAOne hL2 hShortAThree hR
+  rw [hShortAFour, hShortASix] at hb
   simp only [xMapDifferentialDefect, weierstrassCubic2, map_sub, map_add, map_mul, map_pow, ratFuncLift_X, ratFuncLift_C]
   rw [hI]
   linear_combination
@@ -332,10 +332,10 @@ private lemma isogeny_x_translate_eq {F : Type} [Field F] [CharZero F] (W : Weie
           (xMapDifferentialDefect W.a₄ W.a₆ p (fun k => (k • T).xRep 0)).num *
         aeval x (xMapDifferentialDefect W.a₄ W.a₆ p (fun k => (k • T).xRep 0)).denom := by
   have hp : 0 < p := by rw [Finset.mem_Ico] at hj; omega
-  have hJLe6 : j ≤ p := by rw [Finset.mem_Ico] at hj; omega
-  obtain ⟨hLBound2, hL2, hCubeLower, hFourthLe, hLogDouble⟩ := baseChange_short_coeffs (W := W) L h₁ h₂ h₃
+  have hjLeP : j ≤ p := by rw [Finset.mem_Ico] at hj; omega
+  obtain ⟨hShortAOne, hL2, hShortAThree, hShortAFour, hShortASix⟩ := baseChange_short_coeffs (W := W) L h₁ h₂ h₃
   have hP : (W.baseChange L).toAffine.Nonsingular x y := by
-    rw [Affine.nonsingular_iff, Affine.equation_iff, hLBound2, hL2, hCubeLower, hFourthLe, hLogDouble]
+    rw [Affine.nonsingular_iff, Affine.equation_iff, hShortAOne, hL2, hShortAThree, hShortAFour, hShortASix]
     refine ⟨by linear_combination hxy, Or.inl ?_⟩
     intro h0
     have hq : (3 * X ^ 2 + C W.a₄ : F[X]) ≠ 0 := by
@@ -359,12 +359,12 @@ private lemma isogeny_x_translate_eq {F : Type} [Field F] [CharZero F] (W : Weie
       (((y + algebraMap F L s) / (x - algebraMap F L e)) ^ 2 - x - algebraMap F L e) y',
       Affine.Point.some x y hP + (p - j) • Affine.Point.map (W' := W) (Algebra.ofId F L) T =
         Affine.Point.some _ y' h' := by
-    rw [sub_nsmul _ hJLe6, hpT, zero_add, hjSmulMap, Affine.Point.neg_some, Affine.Point.add_of_X_ne hae]
+    rw [sub_nsmul _ hjLeP, hpT, zero_add, hjSmulMap, Affine.Point.neg_some, Affine.Point.add_of_X_ne hae]
     refine ⟨_, point_some_congr_x _ ?_⟩
     rw [Affine.slope_of_X_ne hae]
     simp [Affine.addX, Affine.negY, h₁, h₂, h₃]
   obtain ⟨y', h', hP'⟩ := hPQ
-  have hKPow := eval_isogeny_y_eq_sum W p T h₁ h₂ h₃ hT hp hP hx
+  have hIsogenyYAtP := eval_isogeny_y_eq_sum W p T h₁ h₂ h₃ hT hp hP hx
   have E2 := eval_isogeny_y_eq_sum W p T h₁ h₂ h₃ hT hp h' hz
   have hshift : ∀ g : (W.baseChange L).toAffine.Point → L,
       ∑ k ∈ Finset.range p, g (Affine.Point.some _ y' h' +
@@ -375,7 +375,7 @@ private lemma isogeny_x_translate_eq {F : Type} [Field F] [CharZero F] (W : Weie
     rw [← hP']
     simp_rw [add_assoc, ← add_nsmul]
     exact sum_shift_range_eq g _ _ p hpT (p - j)
-  rw [hshift xCoord2, hshift pointY, ← hKPow, eval_eq_num_div_denom, eval_eq_num_div_denom] at E2
+  rw [hshift xCoord2, hshift pointY, ← hIsogenyYAtP, eval_eq_num_div_denom, eval_eq_num_div_denom] at E2
   rw [div_eq_div_iff (hz _ (RatFunc.denom_ne_zero _)) (hx _ (RatFunc.denom_ne_zero _))] at E2
   linear_combination -E2
 

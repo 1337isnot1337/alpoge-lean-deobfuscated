@@ -40,9 +40,9 @@ theorem scaled_mem_local_of_integral_traces (hE : S.FrameBounds E k n D)
     intro t h1
     rw [show r ^ t • U • s = r⁻¹ • r ^ (t + 1) • U • s by
       rw [smul_smul r⁻¹, pow_succ', inv_mul_cancel_left₀ hr0]]
-    obtain ⟨hEBound, hint⟩ := mem_localLattice.1 h1
+    obtain ⟨hInput, hint⟩ := mem_localLattice.1 h1
     obtain ⟨x, hx, hxs⟩ := exists_locally_integral_coordinates hSpan44 hf hN h1
-    refine mem_localLattice.2 ⟨E.smul_mem _ hEBound, fun c hc => ?_⟩
+    refine mem_localLattice.2 ⟨E.smul_mem _ hInput, fun c hc => ?_⟩
     have hu := hint c hc
     rw [map_smul]
     refine Frame.inv_smul_mem_integral_closure hu hr0 hr.le (hE.degree_le c) fun j hj => ?_
@@ -53,16 +53,16 @@ theorem scaled_mem_local_of_integral_traces (hE : S.FrameBounds E k n D)
       rw [map_smul, map_smul, smul_smul]
     have hX : (S.frame c).triv k (∑ a, x a • f a) = (N₀ : F) • (S.frame c).triv k (r ^ (t + 1) • U • s) := by
       rw [← hxs, map_smul]
-    have hXLe : (S.frame c).IsIntegralOverParameter ((S.frame c).triv k (∑ a, x a • f a)) := by
+    have hTrivSumSpec : (S.frame c).IsIntegralOverParameter ((S.frame c).triv k (∑ a, x a • f a)) := by
       rw [hX]; exact IsIntegral.smul _ (Frame.integral_of_mem_order_ring hu)
-    have hPowBound8 : (S.frame c).triv k (r ^ (t + 1) • U • s) ^ (j + 1) = (((N₀ : F) ^ j)⁻¹ * (r ^ (t + 1) * U)) •
+    have hTrivSmulPow : (S.frame c).triv k (r ^ (t + 1) • U • s) ^ (j + 1) = (((N₀ : F) ^ j)⁻¹ * (r ^ (t + 1) * U)) •
         ((S.frame c).triv k s * (S.frame c).triv k (∑ a, x a • f a) ^ j) := by
       rw [hX, e1]
       simp only [_root_.smul_pow, mul_smul_comm, smul_smul, ← pow_succ']
       congr 1
       field_simp
       ring
-    rw [hPowBound8, Frame.tracePoly_smul (IsIntegral.mul hw.1 (IsIntegral.pow hXLe j)), smul_smul]
+    rw [hTrivSmulPow, Frame.tracePoly_smul (IsIntegral.mul hw.1 (IsIntegral.pow hTrivSumSpec j)), smul_smul]
     intro i
     rw [Polynomial.coeff_smul, smul_eq_mul]
     have hfac : ((j + q + 1).factorial : F) ≠ 0 := Nat.cast_ne_zero.2 (Nat.factorial_ne_zero _)
@@ -73,8 +73,8 @@ theorem scaled_mem_local_of_integral_traces (hE : S.FrameBounds E k n D)
       ring
     rw [hc', map_mul, map_mul, map_pow, map_pow]
     refine mul_le_one' (mul_le_one' (pow_le_one' hr.le _) (pow_le_one' hValLe10 _)) ?_
-    obtain ⟨γ, hγ, hCoeffBound⟩ := Frame.tracePoly_coeff_pow_sum_expand (fun a => (hg a).1) hw.1 x j i
-    rw [hCoeffBound]
+    obtain ⟨γ, hγ, hGammaSpec⟩ := Frame.tracePoly_coeff_pow_sum_expand (fun a => (hg a).1) hw.1 x j i
+    rw [hGammaSpec]
     refine Valuation.map_sum_le _ fun τ _ => ?_
     rw [map_mul, map_prod]
     refine mul_le_one' (Finset.prod_le_one fun b _ => hx _) ?_

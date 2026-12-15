@@ -15,14 +15,14 @@ namespace ArithmeticCore.TangentBounds
 open StatementData NumberField MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 open Fintype (card)
 
-namespace DerivationExtension2
+namespace AuxLemmas20
 
 theorem has_small_tangent_frame_mono {ι F : Type} [Fintype ι] [Field F] [NumberField F] {x : ι → F} {g g₁ e e₁ : ℕ} {Λ Λ₁ : ℝ}
     (hg : g ≤ g₁) (he : e₁ ≤ e) (hΛ : Λ₁ ≤ Λ) (h : HasSmallTangentFrame g₁ e₁ Λ₁ x) : HasSmallTangentFrame g e Λ x := by
-  obtain ⟨s, hs, u, htan, hSpan, heq, hinf, hfin⟩ := h
+  obtain ⟨s, hs, u, htan, hTail, heq, hinf, hfin⟩ := h
   refine ⟨s, hs.trans he, u, fun a p hp => htan a p (SpecializedDerivationEstimates.bounded_mono151 hg hp), fun n hn T => ?_, heq,
     fun v a l => (hinf v a l).trans (Real.exp_le_exp.2 hΛ), hfin⟩
-  rcases hSpan n (hn.trans hg) T with h | h
+  rcases hTail n (hn.trans hg) T with h | h
   · exact Or.inl (SpecializedDerivationEstimates.exceptional_mono he h)
   · exact Or.inr h
 
@@ -42,49 +42,49 @@ theorem small_tangent_frame_of_exceptional {ι F : Type} [Fintype ι] [Field F] 
     rw [aeval_rename]
     exact he
 
-end DerivationExtension2
+end AuxLemmas20
 
-open DerivationExtension2 in
+open AuxLemmas20 in
 theorem small_tangent_frame_reduction : ArithmeticTransferStatement := by
-  intro base hMin2 G H G' _ hGH hL adjoin deep low g ι F _ _ _ x hι hF hx0
+  intro base hHeightFn G H G' _ hGH hL adjoin deep low g ι F _ _ _ x hι hF hx0
   have hH := hL.1
-  obtain ⟨J, hIndexJ⟩ : ∃ J, J = ∑ l, ht (x l) := ⟨_, rfl⟩
-  rw [← hIndexJ]
-  have hJNonneg : 0 ≤ J := hIndexJ ▸ Finset.sum_nonneg fun l _ => ArithmeticResults.ht_nonneg (x l)
+  obtain ⟨J, hJDef⟩ : ∃ J, J = ∑ l, ht (x l) := ⟨_, rfl⟩
+  rw [← hJDef]
+  have hJNonneg : 0 ≤ J := hJDef ▸ Finset.sum_nonneg fun l _ => ArithmeticResults.ht_nonneg (x l)
   have hxJ : ∀ l, ht (x l) ≤ J := fun l =>
-    hIndexJ ▸ Finset.single_le_sum (fun l _ => ArithmeticResults.ht_nonneg (x l)) (Finset.mem_univ l)
+    hJDef ▸ Finset.single_le_sum (fun l _ => ArithmeticResults.ht_nonneg (x l)) (Finset.mem_univ l)
   obtain ⟨g₀, hg₀⟩ : ∃ g₀, g₀ = 2 * (g + 1) ^ 2 := ⟨_, rfl⟩
-  have hRootEquiv : g ≤ g₀ := by rw [hg₀]; nlinarith
+  have hgLe : g ≤ g₀ := by rw [hg₀]; nlinarith
   have h1 : g + 1 ≤ H^[1] g := Nat.succ_le_of_lt (hH.lowerTail g)
   have h2 : 2 ≤ H^[1] g := (Nat.le_add_left 2 g).trans (hH.add_two_le_growth g)
   have hIterLe11 : g₀ ≤ H^[3] g := by
     rw [hg₀]
     exact hH.val_prod_le_add (i := 2) (hH.up h2 (by norm_num)) (hH.twice_pow_le (i := 1) h1 h2)
   have hb : H (H g₀) ≤ G' g := hL.le (hH.growth_le_step (hH.growth_le_step hIterLe11)) (by norm_num)
-  by_cases hUpper : J < H g₀
+  by_cases hJLt10 : J < H g₀
   · refine has_small_tangent_frame_mono le_rfl hb le_rfl (small_tangent_frame_of_exceptional _ fun l => ?_)
-    exact (low (H g₀) F (x l)).1 (hF.trans (hRootEquiv.trans (hH.lowerTail _).le)) ((hxJ l).trans hUpper.le)
-  · have hPowLe : (H g₀ : ℝ) ≤ J := not_lt.1 hUpper
-    have hOneJ : (1 : ℝ) ≤ J := (Nat.one_le_cast.2 (Nat.one_le_of_lt (hH.lowerTail g₀))).trans hPowLe
-    have hFApplied : (finrank ℚ F : ℝ) ≤ g := by exact_mod_cast hF
+    exact (low (H g₀) F (x l)).1 (hF.trans (hgLe.trans (hH.lowerTail _).le)) ((hxJ l).trans hJLt10.le)
+  · have hHLe : (H g₀ : ℝ) ≤ J := not_lt.1 hJLt10
+    have hOneLeJ : (1 : ℝ) ≤ J := (Nat.one_le_cast.2 (Nat.one_le_of_lt (hH.lowerTail g₀))).trans hHLe
+    have hDegLe : (finrank ℚ F : ℝ) ≤ g := by exact_mod_cast hF
     have hTwoGLe2 : (2 * g : ℝ) ≤ g₀ := by rw [hg₀]; push_cast; nlinarith
-    obtain ⟨X₀, hXZero2⟩ := base
+    obtain ⟨X₀, hX0⟩ := base
     have hcard : card (ι × Fin (finrank ℚ F + 1)) ≤ g₀ := by
       rw [Fintype.card_prod, Fintype.card_fin]
       exact (Nat.mul_le_mul hι (Nat.add_le_add_right hF 1)).trans (by rw [hg₀]; nlinarith)
-    have hHeight : ∀ t : ι × Fin (finrank ℚ F + 1), ht ((minpoly ℚ (x t.1)).coeff t.2) ≤ g₀ * J := fun t =>
-      calc ht ((minpoly ℚ (x t.1)).coeff t.2) ≤ finrank ℚ F * (ht (x t.1) + 1) := hMin2 F (x t.1) t.2
-        _ ≤ g * (J + J) := mul_le_mul hFApplied (add_le_add (hxJ _) hOneJ)
+    have hCoeffBound : ∀ t : ι × Fin (finrank ℚ F + 1), ht ((minpoly ℚ (x t.1)).coeff t.2) ≤ g₀ * J := fun t =>
+      calc ht ((minpoly ℚ (x t.1)).coeff t.2) ≤ finrank ℚ F * (ht (x t.1) + 1) := hHeightFn F (x t.1) t.2
+        _ ≤ g * (J + J) := mul_le_mul hDegLe (add_le_add (hxJ _) hOneLeJ)
           (by linarith [ArithmeticResults.ht_nonneg (x t.1)]) (by positivity)
         _ = (2 * g) * J := by ring
         _ ≤ g₀ * J := mul_le_mul_of_nonneg_right hTwoGLe2 hJNonneg
-    obtain ⟨X', ε, g₁, ⟨a, ha, -⟩, hg₁, hGOneLe, hEvent⟩ :=
-      adjoin X₀ g₀ J (ι × Fin (finrank ℚ F + 1)) (fun t => (minpoly ℚ (x t.1)).coeff t.2) hcard hHeight
-        (hXZero2 H g₀ J hPowLe)
-    have hgLeG1 : g ≤ g₁ := hRootEquiv.trans hg₁
-    have hD := deep X' g₁ J ι F x (fun l k => a (l, k)) hEvent (hι.trans hgLeG1) (hF.trans hgLeG1) hx0
+    obtain ⟨X', ε, g₁, ⟨a, ha, -⟩, hg₁, hXSpec, hEstimate⟩ :=
+      adjoin X₀ g₀ J (ι × Fin (finrank ℚ F + 1)) (fun t => (minpoly ℚ (x t.1)).coeff t.2) hcard hCoeffBound
+        (hX0 H g₀ J hHLe)
+    have hgLe2 : g ≤ g₁ := hgLe.trans hg₁
+    have hD := deep X' g₁ J ι F x (fun l k => a (l, k)) hEstimate (hι.trans hgLe2) (hF.trans hgLe2) hx0
       fun l k => ha (l, k)
-    refine has_small_tangent_frame_mono hgLeG1 ((hGH g₁).trans ((hH.1 hGOneLe).trans hb)) ?_ hD
-    exact div_le_div_of_nonneg_left hJNonneg (by positivity) (by exact_mod_cast Nat.add_le_add_right hgLeG1 1)
+    refine has_small_tangent_frame_mono hgLe2 ((hGH g₁).trans ((hH.1 hXSpec).trans hb)) ?_ hD
+    exact div_le_div_of_nonneg_left hJNonneg (by positivity) (by exact_mod_cast Nat.add_le_add_right hgLe2 1)
 
 end ArithmeticCore.TangentBounds

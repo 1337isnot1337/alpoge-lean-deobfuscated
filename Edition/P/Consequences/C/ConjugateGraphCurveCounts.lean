@@ -37,7 +37,7 @@ private lemma coeffs_ne_zero_of_ne_zero {Q : K[X][X]} (hQ : DegreeLe2 Q 1) (h0 :
       (0, 0, 0, 0) := by
   intro h
   simp only [Prod.mk.injEq] at h
-  obtain ⟨hEleven, hPair2, hAux2, hZeroAux⟩ := h
+  obtain ⟨hEleven, hCoeffOne, hAux, hZeroAux⟩ := h
   refine h0 (Polynomial.ext fun i ↦ Polynomial.ext fun j ↦ ?_)
   rw [coeff_zero, coeff_zero]
   rcases lt_or_ge 1 i with hi | hi
@@ -69,7 +69,7 @@ private lemma isSquare_graph_diff {σ : K ≃ₐ[ℚ] K} {S : Set K} (hS : HasRa
   exact ⟨r, by rw [← map_sub, hr, sq]⟩
 
 private lemma graph_points_on_curve_le (hswap : BivariateSwapProperties) {B n N' : ℕ}
-    (hFew : QuantitativeCurveSquareBound n 2 N') {σ : K ≃ₐ[ℚ] K} {S : Set K} (hK : finrank ℚ K = 2)
+    (hQuadratic2 : QuantitativeCurveSquareBound n 2 N') {σ : K ≃ₐ[ℚ] K} {S : Set K} (hK : finrank ℚ K = 2)
     (hS : HasRationalSquareNormDifferences3 σ S) (hB : BoundedBilinearIntersections σ S B) {Q : K[X][X]} (hQ : Irreducible Q)
     (hIndexWeightEq : DegreeLe2 Q n) :
     {p ∈ (fun z ↦ (z, σ z)) '' S | Q.evalEval p.1 p.2 = 0}.encard ≤ (B + N' : ℕ) := by
@@ -77,12 +77,12 @@ private lemma graph_points_on_curve_le (hswap : BivariateSwapProperties) {B n N'
   obtain ⟨hiff, hss, hirr, heval⟩ := hswap K Q
   have hN' : ((N' : ℕ) : ℕ∞) ≤ (B + N' : ℕ) := by exact_mod_cast Nat.le_add_left N' B
   by_cases h2 : 2 ≤ Q.natDegree
-  · exact (hFew K Q T hK hQ h2 hIndexWeightEq (fun p hp ↦ hp.2)
+  · exact (hQuadratic2 K Q T hK hQ h2 hIndexWeightEq (fun p hp ↦ hp.2)
       fun p hp q hq ↦ isSquare_graph_diff hS hp.1 hq.1).trans hN'
   by_cases h2' : 2 ≤ (Bivariate.swap Q).natDegree
-  · have hDegBound : DegreeLe2 (Bivariate.swap Q) n := ((hswap K _).1 n).2
+  · have hSwapN : DegreeLe2 (Bivariate.swap Q) n := ((hswap K _).1 n).2
       ⟨((hiff n).1 hIndexWeightEq).2, by rw [hss]; exact ((hiff n).1 hIndexWeightEq).1⟩
-    have hT := hFew K _ (Prod.swap '' T) hK (hirr hQ) h2' hDegBound
+    have hT := hQuadratic2 K _ (Prod.swap '' T) hK (hirr hQ) h2' hSwapN
       (by rintro _ ⟨p, hp, rfl⟩; rw [Prod.fst_swap, Prod.snd_swap, heval]; exact hp.2)
       (by
         rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩
@@ -90,15 +90,15 @@ private lemma graph_points_on_curve_le (hswap : BivariateSwapProperties) {B n N'
         exact isSquare_graph_diff hS hp.1 hq.1)
     rw [Prod.swap_injective.encard_image] at hT
     exact hT.trans hN'
-  have hQLower : DegreeLe2 Q 1 := ((hiff 1).2 ⟨by omega, by omega⟩)
+  have hQOne : DegreeLe2 Q 1 := ((hiff 1).2 ⟨by omega, by omega⟩)
   refine (le_of_eq (encard_graph_filter σ S _)).trans ?_
-  refine le_trans ?_ ((hB _ _ _ _ (coeffs_ne_zero_of_ne_zero hQLower hQ.ne_zero)).trans
+  refine le_trans ?_ ((hB _ _ _ _ (coeffs_ne_zero_of_ne_zero hQOne hQ.ne_zero)).trans
     (by exact_mod_cast Nat.le_add_right B N'))
   refine Set.encard_le_encard fun z hz ↦ ⟨hz.1, ?_⟩
-  rw [← hz.2, evalEval_bidegree_one hQLower]
+  rw [← hz.2, evalEval_bidegree_one hQOne]
 
 theorem conjugate_graph_point_bound : CombinedCurvePointBoundReduction := by
-  intro hIdem hswap hImported hFactorAux3 B n N N' hReduction hFew K _ _ σ S hK hS hB
+  intro hIdem hswap hImported hFactorAux B n N N' hReduction hQuadratic2 K _ _ σ S hK hS hB
   have hle : ((N : ℕ) : ℕ∞) + (2 * n * (B + N') : ℕ) + 1 = (N + 2 * n * (B + N') + 1 : ℕ) := by
     push_cast; rfl
   rcases le_or_gt S.encard N with hN | hN
@@ -107,12 +107,12 @@ theorem conjugate_graph_point_bound : CombinedCurvePointBoundReduction := by
   obtain ⟨hinj, -, hLiftSpec17, hLiftAux24⟩ := hIdem K σ S a b c hab hac hbc
   set S' := crossRatio2 a b c '' (S \ {c})
   have hS' : HasRationalSquareNormDifferences3 σ S' := hLiftSpec17 ha hb hc hS
-  obtain ⟨G, hGNonneg, hDegreeEq, hG3⟩ := hImported K P n hP0 hPdeg
+  obtain ⟨G, hGProp, hGEq, hGBound⟩ := hImported K P n hP0 hPdeg
   have hon : {z ∈ S' | MvPolynomial.aeval ![z, σ z] P = 0}.encard ≤ (2 * n * (B + N') : ℕ) := by
-    have h := hFactorAux3 K ((fun z ↦ (z, σ z)) '' S') n (B + N')
-      (fun Q hQ hIndexWeightEq ↦ graph_points_on_curve_le hswap hFew hK hS' (hLiftAux24 B hB) hQ hIndexWeightEq) G hGNonneg hDegreeEq
+    have h := hFactorAux K ((fun z ↦ (z, σ z)) '' S') n (B + N')
+      (fun Q hQ hIndexWeightEq ↦ graph_points_on_curve_le hswap hQuadratic2 hK hS' (hLiftAux24 B hB) hQ hIndexWeightEq) G hGProp hGEq
     rw [encard_graph_filter] at h
-    simpa only [hG3] using h
+    simpa only [hGBound] using h
   have hsplit : S' ⊆ {z ∈ S' | MvPolynomial.aeval ![z, σ z] P ≠ 0} ∪
       {z ∈ S' | MvPolynomial.aeval ![z, σ z] P = 0} := fun z hz ↦
     (em (MvPolynomial.aeval ![z, σ z] P = 0)).elim (fun h ↦ Or.inr ⟨hz, h⟩)

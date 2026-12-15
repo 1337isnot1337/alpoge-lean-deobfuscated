@@ -33,6 +33,6 @@ theorem FrickeValuationApprox.mono {W : WeierstrassCurve F} {p : ℕ} [Fact p.Pr
     {Λ Λ' : ℝ} (h : FrickeValuationApprox e ν κ x g Λ) (hΛ : Λ' ≤ Λ) : FrickeValuationApprox e ν κ x g Λ' := by
   intro k a β ha hβ
   obtain ⟨D₀, hD⟩ := h k a β ha hβ
-  exact ⟨D₀, fun D hDAux => le_trans (WithTop.coe_le_coe.2 hΛ) (hD D hDAux)⟩
+  exact ⟨D₀, fun D hD2 => le_trans (WithTop.coe_le_coe.2 hΛ) (hD D hD2)⟩
 
 end ArithmeticResults

@@ -21,9 +21,9 @@ private lemma abc_cube_full_pair_bound {K : ℝ} (hK : WeightedFullTripleInequal
     (hn : IsKFull 3 n) (hn2 : IsKFull 3 (n + 2)) :
     ((n : ℝ) + 2) ^ (767 / 3000 : ℝ) ≤ K * 2 ^ (21 / 10 : ℝ) := by
   have hpos : (n : ℤ) ≠ 0 := by exact_mod_cast hn.1.ne'
-  have hProductNonneg4 : ((n + 2 : ℕ) : ℤ) ≠ 0 := by positivity
+  have hNTwoNe : ((n + 2 : ℕ) : ℤ) ≠ 0 := by positivity
   have h := hK 1 (-1) 2 ((n + 2 : ℕ) : ℤ) (n : ℤ) 1 3 3 100 (by norm_num) (by norm_num)
-    (by norm_num) (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hProductNonneg4) hpos) one_ne_zero)
+    (by norm_num) (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hNTwoNe) hpos) one_ne_zero)
     (by simp) (by rw [Int.natAbs_natCast]; exact hn2) (by simpa using hn) (by simpa using is_k_full_one 100)
     (by push_cast; ring)
   have hM : (n : ℝ) + 2 ≤ max |((1 : ℤ) : ℝ) * (((n + 2 : ℕ) : ℤ) : ℝ)|
@@ -39,13 +39,13 @@ private lemma abc_cube_full_pair_bound {K : ℝ} (hK : WeightedFullTripleInequal
   exact le_trans (Real.rpow_le_rpow (by positivity) hM (by norm_num)) h
 
 private lemma two_rpow_tenth_le : (2 : ℝ) ^ (1 / 10 : ℝ) ≤ 5 / 4 := by
-  have hAux2 : ((2 : ℝ) ^ (1 / 10 : ℝ)) ^ (10 : ℕ) = 2 := by
+  have hRootPowTen : ((2 : ℝ) ^ (1 / 10 : ℝ)) ^ (10 : ℕ) = 2 := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]
     norm_num
   by_contra hlt
   push Not at hlt
   have := pow_lt_pow_left₀ hlt (by norm_num) (by norm_num : (10 : ℕ) ≠ 0)
-  rw [hAux2] at this
+  rw [hRootPowTen] at this
   norm_num at this
 
 private lemma two_rpow_21_tenths_le_five : (2 : ℝ) ^ (21 / 10 : ℝ) ≤ 5 := by
@@ -64,7 +64,7 @@ theorem cube_full_pair_bound_proof : cubefullGapTwoFromWeightedInequality := by
   have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg K
   have h := le_trans (abc_cube_full_pair_bound hK hn hn2)
     (mul_le_mul_of_nonneg_left two_rpow_21_tenths_le_five hK0)
-  have hBase4 : (1 : ℝ) ≤ ((n : ℝ) + 2) ^ (767 / 3000 : ℝ) :=
+  have hOneLeRpow : (1 : ℝ) ≤ ((n : ℝ) + 2) ^ (767 / 3000 : ℝ) :=
     Real.one_le_rpow (by linarith) (by norm_num)
   have h5 : (1 : ℝ) ≤ 5 * (K : ℝ) := by linarith
   have h1 : (n : ℝ) + 2 ≤ (5 * (K : ℝ)) ^ (4 : ℕ) := by

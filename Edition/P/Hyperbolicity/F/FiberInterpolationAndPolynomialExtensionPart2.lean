@@ -59,18 +59,18 @@ private theorem fiber_interpolation_identity (Z : PeriodRepresentation n) (a b :
     (hab : a * Z.eqn + b * Z.eqn.derivative = Polynomial.C Z.additional_joint_input_proof) (h : ComplexVec n × ℂ → ℂ) (p : ComplexVec n × ℂ)
     (hp : p ∈ Z.periodPoints2) : ∑ j ∈ Finset.range Z.eqn.natDegree, weightedFiberRootSum Z b h j p.1 * p.2 ^ j =
       MvPolynomial.eval p.1 Z.additional_joint_input_proof * h p := by
-  have hRoot5 : (specializePolynomial3 Z.eqn p.1).IsRoot p.2 := by
+  have hRoot : (specializePolynomial3 Z.eqn p.1).IsRoot p.2 := by
     have := fiber_root_of_point_mem Z hp
     rwa [Multiset.mem_toFinset, Polynomial.mem_roots (fiber_polynomial_ne_zero Z p.1)] at this
   have hb : evalAt4 b p * (specializePolynomial3 Z.eqn p.1).derivative.eval p.2 = MvPolynomial.eval p.1 Z.additional_joint_input_proof := by
     have := congrArg (fun q => (q.map (MvPolynomial.eval p.1)).eval p.2) hab
     simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.eval_add, Polynomial.eval_mul,
       Polynomial.map_C, Polynomial.eval_C, ← Polynomial.derivative_map] at this
-    have h0 : (Z.eqn.map (MvPolynomial.eval p.1)).eval p.2 = 0 := hRoot5
+    have h0 : (Z.eqn.map (MvPolynomial.eval p.1)).eval p.2 = 0 := hRoot
     rw [h0, mul_zero, zero_add] at this
     simpa [evalAt4, specializePolynomial3, Polynomial.eval_map] using this
   have key := sum_roots_divDiffCoeff_eq_at_root (nat_degree_specialize_eqn Z p.1).le (fiber_polynomial_ne_zero Z p.1)
-    (fun r => h (p.1, r) * evalAt4 b (p.1, r)) hRoot5
+    (fun r => h (p.1, r) * evalAt4 b (p.1, r)) hRoot
   simp only [weightedFiberRootSum, eval_divided_difference_coeff]
   rw [key, mul_assoc, Prod.mk.eta, hb, mul_comm]
 
@@ -89,8 +89,8 @@ private theorem norm_sq_le_dim_mul_one_add_norm_sq (ξ : ComplexVec n) : normSq2
 
 private theorem exists_root_bound_and_local_branch (hS : RootMonodromy) (Z : PeriodRepresentation n) : ∃ a₀ : ℕ, ∀ p ∈ Z.periodPoints2,
     ‖p.2‖ ≤ (2 + normSq2 p.1) ^ a₀ ∧ ∃ t, Z.IsLocalSection (ball p.1 (Z.importedHeightGapProof a₀ p.1)) t ∧ t p.1 = p.2 := by
-  obtain ⟨-, -, hRealization⟩ := hS n 0 0 Z Fin.elim0
-  obtain ⟨a₀, ha₀⟩ := hRealization.exists
+  obtain ⟨-, -, hNonempty⟩ := hS n 0 0 Z Fin.elim0
+  obtain ⟨a₀, ha₀⟩ := hNonempty.exists
   refine ⟨a₀, fun p hp => ⟨(ha₀ p hp).2.1, ?_⟩⟩
   obtain ⟨t, ht, ht₀, -⟩ := (ha₀ p hp).2.2
   exact ⟨t, ht, ht₀⟩
@@ -121,13 +121,13 @@ private theorem fiber_coeff_polynomial_growth (hS : RootMonodromy) (Z : PeriodRe
     ∃ (K : ℝ) (k : ℕ), ∀ ξ, MvPolynomial.eval ξ Z.additional_joint_input_proof ≠ 0 → ‖weightedFiberRootSum Z b h j ξ‖ ≤ K * (1 + ‖ξ‖) ^ k := by
   obtain ⟨B, a, hB⟩ := hg
   obtain ⟨a₀, ha₀⟩ := exists_root_bound_and_local_branch hS Z
-  obtain ⟨PrimeFieldClosure, hFirstCoord2, hFieldSpec7, hKBound5⟩ := polynomial_growth_of_chart_eval b a₀
-  obtain ⟨kappa43, queryMap, hQuerySpec, hKAux5⟩ := polynomial_growth_of_chart_eval (dividedDifferenceCoeff Z.eqn j) a₀
-  set L : ℝ := |B| * (n + 1) ^ a * PrimeFieldClosure * kappa43
-  refine ⟨Z.eqn.natDegree * L, 2 * a + hFirstCoord2 + queryMap, fun ξ hξ => ?_⟩
+  obtain ⟨growthConst, growthExp, hGrowthSpec, hGrowthBound⟩ := polynomial_growth_of_chart_eval b a₀
+  obtain ⟨coeffConst, coeffExp, hCoeffSpec, hCoeffBound⟩ := polynomial_growth_of_chart_eval (dividedDifferenceCoeff Z.eqn j) a₀
+  set L : ℝ := |B| * (n + 1) ^ a * growthConst * coeffConst
+  refine ⟨Z.eqn.natDegree * L, 2 * a + growthExp + coeffExp, fun ξ hξ => ?_⟩
   have hu : 1 ≤ 1 + ‖ξ‖ := by linarith [norm_nonneg ξ]
-  have hPointwise : ∀ r ∈ (specializePolynomial3 Z.eqn ξ).roots.toFinset,
-      ‖h (ξ, r) * evalAt4 b (ξ, r) * evalAt4 (dividedDifferenceCoeff Z.eqn j) (ξ, r)‖ ≤ L * (1 + ‖ξ‖) ^ (2 * a + hFirstCoord2 + queryMap) := by
+  have hRootBound : ∀ r ∈ (specializePolynomial3 Z.eqn ξ).roots.toFinset,
+      ‖h (ξ, r) * evalAt4 b (ξ, r) * evalAt4 (dividedDifferenceCoeff Z.eqn j) (ξ, r)‖ ≤ L * (1 + ‖ξ‖) ^ (2 * a + growthExp + coeffExp) := by
     intro r hr
     have hp := point_mem_of_fiber_root Z hξ hr
     have hr₀ : ‖r‖ ≤ (2 + normSq2 ξ) ^ a₀ := (ha₀ _ hp).1
@@ -146,11 +146,11 @@ private theorem fiber_coeff_polynomial_growth (hS : RootMonodromy) (Z : PeriodRe
         _ = |B| * (n + 1) ^ a * (1 + ‖ξ‖) ^ (2 * a) := by rw [mul_pow, ← pow_mul]; ring
     rw [norm_mul, norm_mul]
     calc ‖h (ξ, r)‖ * ‖evalAt4 b (ξ, r)‖ * ‖evalAt4 (dividedDifferenceCoeff Z.eqn j) (ξ, r)‖
-        ≤ (|B| * (n + 1) ^ a * (1 + ‖ξ‖) ^ (2 * a)) * (PrimeFieldClosure * (1 + ‖ξ‖) ^ hFirstCoord2) * (kappa43 * (1 + ‖ξ‖) ^ queryMap) := by
+        ≤ (|B| * (n + 1) ^ a * (1 + ‖ξ‖) ^ (2 * a)) * (growthConst * (1 + ‖ξ‖) ^ growthExp) * (coeffConst * (1 + ‖ξ‖) ^ coeffExp) := by
           gcongr
-          · exact hKBound5 ξ r hr₀
-          · exact hKAux5 ξ r hr₀
-      _ = L * (1 + ‖ξ‖) ^ (2 * a + hFirstCoord2 + queryMap) := by simp only [L, pow_add]; ring
+          · exact hGrowthBound ξ r hr₀
+          · exact hCoeffBound ξ r hr₀
+      _ = L * (1 + ‖ξ‖) ^ (2 * a + growthExp + coeffExp) := by simp only [L, pow_add]; ring
   have hcard : ((specializePolynomial3 Z.eqn ξ).roots.toFinset.card : ℝ) ≤ Z.eqn.natDegree := by
     have := (Multiset.toFinset_card_le _).trans (Polynomial.card_roots' (specializePolynomial3 Z.eqn ξ))
     rw [nat_degree_specialize_eqn] at this
@@ -158,17 +158,17 @@ private theorem fiber_coeff_polynomial_growth (hS : RootMonodromy) (Z : PeriodRe
   have hL : 0 ≤ L := by positivity
   calc ‖weightedFiberRootSum Z b h j ξ‖ ≤ ∑ r ∈ (specializePolynomial3 Z.eqn ξ).roots.toFinset,
         ‖h (ξ, r) * evalAt4 b (ξ, r) * evalAt4 (dividedDifferenceCoeff Z.eqn j) (ξ, r)‖ := norm_sum_le _ _
-    _ ≤ ∑ _r ∈ (specializePolynomial3 Z.eqn ξ).roots.toFinset, L * (1 + ‖ξ‖) ^ (2 * a + hFirstCoord2 + queryMap) := Finset.sum_le_sum hPointwise
-    _ = (specializePolynomial3 Z.eqn ξ).roots.toFinset.card * (L * (1 + ‖ξ‖) ^ (2 * a + hFirstCoord2 + queryMap)) := by
+    _ ≤ ∑ _r ∈ (specializePolynomial3 Z.eqn ξ).roots.toFinset, L * (1 + ‖ξ‖) ^ (2 * a + growthExp + coeffExp) := Finset.sum_le_sum hRootBound
+    _ = (specializePolynomial3 Z.eqn ξ).roots.toFinset.card * (L * (1 + ‖ξ‖) ^ (2 * a + growthExp + coeffExp)) := by
       rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ Z.eqn.natDegree * (L * (1 + ‖ξ‖) ^ (2 * a + hFirstCoord2 + queryMap)) := by gcongr
-    _ = Z.eqn.natDegree * L * (1 + ‖ξ‖) ^ (2 * a + hFirstCoord2 + queryMap) := by ring
+    _ ≤ Z.eqn.natDegree * (L * (1 + ‖ξ‖) ^ (2 * a + growthExp + coeffExp)) := by gcongr
+    _ = Z.eqn.natDegree * L * (1 + ‖ξ‖) ^ (2 * a + growthExp + coeffExp) := by ring
 
 private theorem fiber_separable_of_eval_ne_zero (Z : PeriodRepresentation n) {ξ : ComplexVec n} (hξ : MvPolynomial.eval ξ Z.additional_joint_input_proof ≠ 0) :
     (specializePolynomial3 Z.eqn ξ).Separable := by
   obtain ⟨a, b, hab⟩ := Z.hBezout4
-  have hMapEq12 := congrArg (Polynomial.map (MvPolynomial.eval ξ)) hab
-  simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C, ← Polynomial.derivative_map] at hMapEq12
+  have hEvalMap := congrArg (Polynomial.map (MvPolynomial.eval ξ)) hab
+  simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C, ← Polynomial.derivative_map] at hEvalMap
   unfold Polynomial.Separable IsCoprime
   refine ⟨Polynomial.C (MvPolynomial.eval ξ Z.additional_joint_input_proof)⁻¹ * a.map (MvPolynomial.eval ξ),
     Polynomial.C (MvPolynomial.eval ξ Z.additional_joint_input_proof)⁻¹ * b.map (MvPolynomial.eval ξ), ?_⟩
@@ -178,7 +178,7 @@ private theorem fiber_separable_of_eval_ne_zero (Z : PeriodRepresentation n) {ξ
       = Polynomial.C (MvPolynomial.eval ξ Z.additional_joint_input_proof)⁻¹ * (a.map (MvPolynomial.eval ξ) * specializePolynomial3 Z.eqn ξ +
           b.map (MvPolynomial.eval ξ) * Polynomial.derivative (specializePolynomial3 Z.eqn ξ)) := by ring
     _ = Polynomial.C (MvPolynomial.eval ξ Z.additional_joint_input_proof)⁻¹ * Polynomial.C (MvPolynomial.eval ξ Z.additional_joint_input_proof) := by
-      rw [specializePolynomial3, hMapEq12]
+      rw [specializePolynomial3, hEvalMap]
     _ = 1 := by rw [← Polynomial.C_mul, inv_mul_cancel₀ hξ, Polynomial.C_1]
 
 private theorem differentiableAt_fiber_coeff (hS : RootMonodromy) (Z : PeriodRepresentation n) (b : Polynomial (MvPolynomial (Fin n) ℂ))
@@ -201,7 +201,7 @@ private theorem differentiableAt_fiber_coeff (hS : RootMonodromy) (Z : PeriodRep
   choose t ht ht₀ using hex
   have hcont : ∀ r, ContinuousAt (t r) point7 := fun r =>
     ((ht r).2.1.differentiableAt (isOpen_ball.mem_nhds (mem_ball_self hρ))).continuousAt
-  have hNonzero : ∀ᶠ ξ in 𝓝 point7, ∀ r r' : R, r ≠ r' → t r ξ ≠ t r' ξ := by
+  have hRootsSeparated : ∀ᶠ ξ in 𝓝 point7, ∀ r r' : R, r ≠ r' → t r ξ ≠ t r' ξ := by
     refine Filter.eventually_all.2 fun r => Filter.eventually_all.2 fun r' => ?_
     by_cases hNe45 : r = r'
     · exact Filter.Eventually.of_forall fun _ h' => absurd hNe45 h'
@@ -212,7 +212,7 @@ private theorem differentiableAt_fiber_coeff (hS : RootMonodromy) (Z : PeriodRep
   have hball : ∀ᶠ ξ in 𝓝 point7, ξ ∈ ball point7 ρ := isOpen_ball.mem_nhds (mem_ball_self hρ)
   have heq : weightedFiberRootSum Z b h j =ᶠ[𝓝 point7] fun ξ => ∑ r : R,
       h (ξ, t r ξ) * evalAt4 b (ξ, t r ξ) * evalAt4 (dividedDifferenceCoeff Z.eqn j) (ξ, t r ξ) := by
-    filter_upwards [hNonzero, hball] with ξ hDistinct9 hXiAux2
+    filter_upwards [hRootsSeparated, hball] with ξ hDistinct9 hXiAux2
     have hinj : Function.Injective fun r : R => t r ξ := fun r r' e => by
       by_contra hNe45; exact hDistinct9 r r' hNe45 e
     have hsub : Finset.univ.image (fun r : R => t r ξ) ⊆ (specializePolynomial3 Z.eqn ξ).roots.toFinset := by
@@ -222,18 +222,18 @@ private theorem differentiableAt_fiber_coeff (hS : RootMonodromy) (Z : PeriodRep
       show t r ξ ∈ (specializePolynomial3 Z.eqn ξ).roots.toFinset
       rw [Multiset.mem_toFinset, Polynomial.mem_roots (fiber_polynomial_ne_zero Z ξ), Polynomial.IsRoot.def]
       simpa [evalAt4, specializePolynomial3, Polynomial.eval_map] using hp.1
-    have hLevelSet : Finset.univ.image (fun r : R => t r ξ) = (specializePolynomial3 Z.eqn ξ).roots.toFinset := by
+    have hRootsImage : Finset.univ.image (fun r : R => t r ξ) = (specializePolynomial3 Z.eqn ξ).roots.toFinset := by
       refine Finset.eq_of_subset_of_card_le hsub ?_
       rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_coe, hcard]
       exact (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans (nat_degree_specialize_eqn Z ξ).le)
     unfold weightedFiberRootSum
-    rw [← hLevelSet, Finset.sum_image fun r _ r' _ e => hinj e]
+    rw [← hRootsImage, Finset.sum_image fun r _ r' _ e => hinj e]
   refine DifferentiableAt.congr_of_eventuallyEq ?_ heq
   refine DifferentiableAt.fun_sum fun r _ => ?_
   have htd : DifferentiableAt ℂ (t r) point7 := (ht r).2.1.differentiableAt (isOpen_ball.mem_nhds (mem_ball_self hρ))
-  have hHAux6 : DifferentiableAt ℂ (fun ξ => h (ξ, t r ξ)) point7 :=
+  have hDiffAt : DifferentiableAt ℂ (fun ξ => h (ξ, t r ξ)) point7 :=
     (hh _ _ (ht r)).differentiableAt (isOpen_ball.mem_nhds (mem_ball_self hρ))
-  exact (hHAux6.mul (differentiableAt_eval2_comp b htd)).mul (differentiableAt_eval2_comp _ htd)
+  exact (hDiffAt.mul (differentiableAt_eval2_comp b htd)).mul (differentiableAt_eval2_comp _ htd)
 
 private theorem differentiable_sq_mul_of_growth (f : ComplexVec n → ℂ) (D : MvPolynomial (Fin n) ℂ)
     (hd : ∀ ξ, MvPolynomial.eval ξ D ≠ 0 → DifferentiableAt ℂ f ξ) (K : ℝ) (k : ℕ)
@@ -257,23 +257,23 @@ private theorem differentiable_sq_mul_of_growth (f : ComplexVec n → ℂ) (D : 
           _ ≤ |K| * (1 + ‖ξ‖) ^ k := by gcongr; exact le_abs_self K
           _ ≤ |K| * (2 + ‖point7‖) ^ k :=
             mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) k) (abs_nonneg K)
-    have hLocal14 : (fun ξ => MvPolynomial.eval ξ D * f ξ) =O[𝓝 point7] fun ξ => MvPolynomial.eval ξ D :=
+    have hDfBigO : (fun ξ => MvPolynomial.eval ξ D * f ξ) =O[𝓝 point7] fun ξ => MvPolynomial.eval ξ D :=
       Asymptotics.IsBigO.of_bound _ hball
     have ht : Tendsto (fun ξ => MvPolynomial.eval ξ D) (𝓝 point7) (𝓝 0) := by
       simpa [h₀] using (hu point7).continuousAt.tendsto
     have ho₁ : (fun ξ => MvPolynomial.eval ξ D) =o[𝓝 point7] fun _ => (1 : ℝ) :=
       (Asymptotics.isLittleO_one_iff ℝ).2 ht
-    have hMemO : (fun ξ => MvPolynomial.eval ξ D) =O[𝓝 point7] fun ξ => ‖ξ - point7‖ := by
+    have hDBigO : (fun ξ => MvPolynomial.eval ξ D) =O[𝓝 point7] fun ξ => ‖ξ - point7‖ := by
       simpa [h₀] using (hu point7).hasFDerivAt.isBigO_sub.norm_right
-    have hMainBound : (fun ξ => MvPolynomial.eval ξ D ^ 2 * f ξ) =o[𝓝 point7] fun ξ => ‖ξ - point7‖ * 1 :=
-      (hMemO.mul_isLittleO (hLocal14.trans_isLittleO ho₁)).congr_left fun ξ => by ring
+    have hD2fLittleO : (fun ξ => MvPolynomial.eval ξ D ^ 2 * f ξ) =o[𝓝 point7] fun ξ => ‖ξ - point7‖ * 1 :=
+      (hDBigO.mul_isLittleO (hDfBigO.trans_isLittleO ho₁)).congr_left fun ξ => by ring
     have hfd : HasFDerivAt (fun ξ => MvPolynomial.eval ξ D ^ 2 * f ξ) (0 : ComplexVec n →L[ℂ] ℂ) point7 := by
       rw [hasFDerivAt_iff_isLittleO]
       simp only [h₀, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul, sub_zero,
         zero_apply]
       have h₂ : (fun ξ : ComplexVec n => ‖ξ - point7‖ * 1) =O[𝓝 point7] fun ξ => ξ - point7 := by
         simpa using (Asymptotics.isBigO_refl (fun ξ : ComplexVec n => ξ - point7) (𝓝 point7)).norm_left
-      simpa using hMainBound.trans_isBigO h₂
+      simpa using hD2fLittleO.trans_isBigO h₂
     exact hfd.differentiableAt
   · exact ((hu point7).pow 2).mul (hd point7 h₀)
 

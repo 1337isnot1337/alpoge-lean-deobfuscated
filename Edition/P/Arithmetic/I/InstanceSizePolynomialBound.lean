@@ -74,7 +74,7 @@ theorem block_size_and_card_bounds : BlockSizeAndCardBounds := by
       _ ≤ (X ^ 4) ^ 9 := e
       _ = X ^ 36 := by ring
   have hs1 : 1 ≤ s := by omega
-  have hAuxBound : s ≤ s ^ 8 := Nat.le_self_pow (by norm_num) s
+  have hSLePow : s ≤ s ^ 8 := Nat.le_self_pow (by norm_num) s
   unfold PositivelyHomogeneous.hSecondCoord
   refine ⟨by omega, by omega, ?_⟩
   have e : (10 * s) ^ 8 ≤ (X ^ 36) ^ 8 := Nat.pow_le_pow_left hX 8

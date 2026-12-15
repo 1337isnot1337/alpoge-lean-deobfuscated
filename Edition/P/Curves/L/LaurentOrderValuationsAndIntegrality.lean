@@ -110,47 +110,47 @@ theorem integral_nonneg_order_coeff_mem {F E : Type} [Field F] [Field E] [Algebr
   let e : Algebra.adjoin O {ψ} →+* P :=
     { toFun := fun x => ⟨x.1, hSP _ (hS _ x.2)⟩, map_one' := rfl, map_mul' := fun _ _ => rfl,
       map_zero' := rfl, map_add' := fun _ _ => rfl }
-  have hbData : b ∈ P := by
+  have hbMem : b ∈ P := by
     have h1 : IsIntegral P b :=
       IsIntegral.map_of_comp_eq e (RingHom.id E) (RingHom.ext fun _ => rfl) hb
     obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.1 h1
     exact hy ▸ y.2
-  have hESq : ∀ x, ev (e x) ∈ O := by
+  have hEvMem : ∀ x, ev (e x) ∈ O := by
     intro x
     obtain ⟨y, hy, hyx⟩ := hS _ x.2
     have : e x = y := Subtype.ext hyx.symm
     rw [this]
     exact hy
-  let e2 : Algebra.adjoin O {ψ} →+* O := (ev.comp e).codRestrict O hESq
-  obtain ⟨p, hpPow, hp⟩ := hb
-  have key : Polynomial.eval₂ (algebraMap O F) (ev ⟨b, hbData⟩) (p.map e2) = 0 := by
+  let e2 : Algebra.adjoin O {ψ} →+* O := (ev.comp e).codRestrict O hEvMem
+  obtain ⟨p, hMonicP, hp⟩ := hb
+  have key : Polynomial.eval₂ (algebraMap O F) (ev ⟨b, hbMem⟩) (p.map e2) = 0 := by
     rw [Polynomial.eval₂_map,
       show (algebraMap O F).comp e2 = ev.comp e from RingHom.ext fun _ => rfl,
       ← Polynomial.hom_eval₂]
-    have h0 : Polynomial.eval₂ e ⟨b, hbData⟩ p = 0 := by
+    have h0 : Polynomial.eval₂ e ⟨b, hbMem⟩ p = 0 := by
       apply Subtype.ext
-      have := Polynomial.hom_eval₂ p e P.subtype ⟨b, hbData⟩
+      have := Polynomial.hom_eval₂ p e P.subtype ⟨b, hbMem⟩
       rw [show P.subtype.comp e = algebraMap (Algebra.adjoin O {ψ}) E from RingHom.ext fun _ => rfl]
         at this
       exact this.trans hp
     rw [h0, map_zero]
-  obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.1 ⟨_, hpPow.map e2, key⟩
-  refine ⟨(hP _).1 hbData, ?_⟩
-  rw [show (j b).coeff 0 = ev ⟨b, hbData⟩ from rfl, ← hy]
+  obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.1 ⟨_, hMonicP.map e2, key⟩
+  refine ⟨(hP _).1 hbMem, ?_⟩
+  rw [show (j b).coeff 0 = ev ⟨b, hbMem⟩ from rfl, ← hy]
   exact y.2
 
 end DerivationSpace
 theorem integral_series_assembly : IntegralChartsOfPoleOrder := by
   intro hB hS F K _ _ _ _ g w O j hO hg ht V φ hφ
-  obtain ⟨⟨κ, L, _, _, _, ρ, hV, hρ, hc, hL, hTransformEq7, hdeg⟩, hoff, hValEq⟩ := hφ
+  obtain ⟨⟨κ, L, _, _, _, ρ, hV, hρ, hc, hL, hTransformEq, hMonicRel⟩, hoff, hValEq⟩ := hφ
   let D : MilnorWood2.Field.FrobeniusPointReduction F K g :=
     { w := w, O := O.toSubring, V := V, κ := κ, L := L, ρ := ρ, φ := φ,
       mem := fun a => ⟨hO a, hV a⟩, surjective_to_field := hρ, constants := hc, genus2 := ⟨hg, hL⟩,
-      regular := ⟨hTransformEq7, hdeg⟩ }
-  obtain ⟨-, -, hVal2, hint⟩ := hB.regular F K g D
-  have hVanish4 := (hint φ.1 (Set.mem_insert _ _)).2
-  obtain ⟨-, -, hClosed4⟩ := hS F K g j hg ht φ.1 (-(j φ.1).order).toNat hoff (by omega) (by omega)
-  have hAgreement : (Algebra.adjoin O {φ.1}).toSubring =
+      regular := ⟨hTransformEq, hMonicRel⟩ }
+  obtain ⟨-, -, hRegular, hint⟩ := hB.regular F K g D
+  have hIntPhi := (hint φ.1 (Set.mem_insert _ _)).2
+  obtain ⟨-, -, hSpecPhi⟩ := hS F K g j hg ht φ.1 (-(j φ.1).order).toNat hoff (by omega) (by omega)
+  have hAdjoinEq : (Algebra.adjoin O {φ.1}).toSubring =
       (Algebra.adjoin O.toSubring {φ.1}).toSubring := by
     rw [Algebra.adjoin_eq_ring_closure, Algebra.adjoin_eq_ring_closure]
     rfl
@@ -159,36 +159,36 @@ theorem integral_series_assembly : IntegralChartsOfPoleOrder := by
     have e1 : IsIntegral (Algebra.adjoin O {φ.1}) f ↔
         IsIntegral (Algebra.adjoin O.toSubring {φ.1}) f :=
       ⟨isIntegral_of_subalgebra_le3 fun x hx => by
-          rw [← Subalgebra.mem_toSubring, ← hAgreement]; exact hx,
+          rw [← Subalgebra.mem_toSubring, ← hAdjoinEq]; exact hx,
         isIntegral_of_subalgebra_le3 fun x hx => by
-          rw [← Subalgebra.mem_toSubring, hAgreement]; exact hx⟩
+          rw [← Subalgebra.mem_toSubring, hAdjoinEq]; exact hx⟩
     rw [show f ∈ integralClosureAdjoin O φ.1 ↔ IsIntegral (Algebra.adjoin O {φ.1}) f from Iff.rfl, e1]
-    exact (hVanish4 f).trans ⟨fun h => ⟨(hClosed4 f).1 h.2, h.1⟩, fun h => ⟨h.2, (hClosed4 f).2 h.1⟩⟩
+    exact (hIntPhi f).trans ⟨fun h => ⟨(hSpecPhi f).1 h.2, h.1⟩, fun h => ⟨h.2, (hSpecPhi f).2 h.1⟩⟩
   have h3 : ∀ f ∈ integralClosureAdjoin F φ.1, ∃ a : O, a ≠ 0 ∧ a • f ∈ integralClosureAdjoin O φ.1 := by
     intro f hf
-    have hfo : Field.IsRegularAwayFromCenter j f := (hClosed4 f).1 hf
-    by_cases hMapAux2 : f ∈ V
-    · exact ⟨1, one_ne_zero, by rw [one_smul]; exact (h1 f).2 ⟨hfo, hMapAux2⟩⟩
-    obtain ⟨a, ha⟩ := hVal2 f
+    have hfo : Field.IsRegularAwayFromCenter j f := (hSpecPhi f).1 hf
+    by_cases hFMem16 : f ∈ V
+    · exact ⟨1, one_ne_zero, by rw [one_smul]; exact (h1 f).2 ⟨hfo, hFMem16⟩⟩
+    obtain ⟨a, ha⟩ := hRegular f
     have hv1 : 1 < V.valuation f := by
       rw [← not_le, ValuationSubring.valuation_le_one_iff]
-      exact hMapAux2
-    have haMemV : algebraMap F K a ∉ V := by
+      exact hFMem16
+    have hNotMem : algebraMap F K a ∉ V := by
       rw [← ValuationSubring.valuation_le_one_iff, not_le]
       exact ha ▸ hv1
     have hwa : 1 < w a := by
       rw [← not_le]
-      exact fun h => haMemV ((hV a).2 h)
+      exact fun h => hNotMem ((hV a).2 h)
     have ha0 : a ≠ 0 := by
       rintro rfl
       norm_num at hwa
-    have haMemO : a⁻¹ ∈ O := by
+    have hInvMem : a⁻¹ ∈ O := by
       rw [hO, map_inv₀]
       exact inv_le_one_of_one_le₀ hwa.le
-    refine ⟨⟨a⁻¹, haMemO⟩, fun h => inv_ne_zero ha0 (congrArg Subtype.val h), (h1 _).2 ⟨?_, ?_⟩⟩
-    · intro P hPc hPy
+    refine ⟨⟨a⁻¹, hInvMem⟩, fun h => inv_ne_zero ha0 (congrArg Subtype.val h), (h1 _).2 ⟨?_, ?_⟩⟩
+    · intro P hPc hSubset
       rw [Algebra.smul_def]
-      exact mul_mem (hPc _) (hfo P hPc hPy)
+      exact mul_mem (hPc _) (hfo P hPc hSubset)
     · rw [Algebra.smul_def, ← ValuationSubring.valuation_le_one_iff, map_mul]
       show V.valuation (algebraMap F K a⁻¹) * V.valuation f ≤ 1
       rw [map_inv₀ (algebraMap F K), Valuation.map_inv, ← ha,
@@ -197,12 +197,12 @@ theorem integral_series_assembly : IntegralChartsOfPoleOrder := by
   · apply le_antisymm
     · rw [Algebra.adjoin_le_iff]
       intro x hx
-      exact (hClosed4 x).2 ((h1 x).1 hx).1
+      exact (hSpecPhi x).2 ((h1 x).1 hx).1
     · intro f hf
       obtain ⟨a, ha0, haf⟩ := h3 f hf
-      have hANeZero : (a : F) ≠ 0 := fun h => ha0 (Subtype.ext h)
+      have haNeZero : (a : F) ≠ 0 := fun h => ha0 (Subtype.ext h)
       have hf' : f = (a : F)⁻¹ • (a • f) := by
-        rw [show a • f = (a : F) • f from rfl, smul_smul, inv_mul_cancel₀ hANeZero, one_smul]
+        rw [show a • f = (a : F) • f from rfl, smul_smul, inv_mul_cancel₀ haNeZero, one_smul]
       rw [hf']
       exact Subalgebra.smul_mem _ (Algebra.subset_adjoin haf) _
   · have hψ : 0 < (j φ.1⁻¹).order := by

@@ -46,7 +46,7 @@ theorem three_pow_quadratic_below {a : ℕ} (ha : a ^ 2 ≤ 2 ^ y) : ImportedBel
     rw [pow_mul]; exact Nat.pow_le_pow_left (by norm_num) _
   have hPowLe50 : 2 ^ 20 ≤ 2 ^ y := Nat.pow_le_pow_right two_pos hy
   have e : 2 ^ (y + 3) = 8 * 2 ^ y := by ring
-  have haLe : a ≤ a ^ 2 := by nlinarith
+  have hALeSq : a ≤ a ^ 2 := by nlinarith
   have h2 : 2 * (a ^ 2 + a + 8) ≤ 2 ^ (y + 3) := by omega
   exact h1.trans (Nat.pow_le_pow_right two_pos h2)
 
@@ -101,15 +101,15 @@ theorem amplified_rule_system_threshold_below {a k : ℕ} (ha : a ^ 2 ≤ 2 ^ y)
 theorem importedBelow_enlargeGrowth {a k : ℕ} (ha : a ^ 4 ≤ 2 ^ y) (hk : ImportedBelow 1 y 0 k) : ImportedBelow 1 y 122 (enlargeGrowth a k) := by
   have n := @tower_bound_of_le_two_pow_twenty 1 y hy
   have K := ((n 1000).mul (hk.pow 8)).mono (c' := 10) (by decide)
-  have h6 : (6 * a ^ 2) ^ 2 ≤ 2 ^ (y + 10) := by
+  have hSqBound : (6 * a ^ 2) ^ 2 ≤ 2 ^ (y + 10) := by
     have e : (6 * a ^ 2) ^ 2 = 36 * (a ^ 2 * a ^ 2) := by ring
-    have hEstimate12 : a ^ 4 = a ^ 2 * a ^ 2 := by ring
+    have hAFour : a ^ 4 = a ^ 2 * a ^ 2 := by ring
     have hPowLe50 : 2 ^ 20 ≤ 2 ^ y := Nat.pow_le_pow_right two_pos hy
     have e' : 2 ^ (y + 10) = 1024 * 2 ^ y := by ring
     rw [e, e']
-    rw [hEstimate12] at ha
+    rw [hAFour] at ha
     linarith
-  have L := (amplified_rule_system_threshold_below (le_add_right hy) h6 K.absorb_shift).restore_shift
+  have L := (amplified_rule_system_threshold_below (le_add_right hy) hSqBound K.absorb_shift).restore_shift
   have A := ((n (10 ^ 4)).mul (hk.pow 8)).mono (c' := 10) (by decide)
   have B := ((A.mul (L.add (n 1))).pow 2).mono (c' := 122) (by decide)
   exact B
@@ -117,26 +117,26 @@ theorem importedBelow_enlargeGrowth {a k : ℕ} (ha : a ^ 4 ≤ 2 ^ y) (hk : Imp
 omit hy in
 theorem cutoffBound_of_scaledLogSizeBounds (h : ScaledLogSizeBounds) : CutoffBound := by
   intro d t
-  obtain ⟨-, hs, -, hDataZ⟩ := h d t
-  obtain ⟨y, hScale8⟩ : ∃ y, y = 4 * certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t + 32 := ⟨_, rfl⟩
+  obtain ⟨-, hs, -, hDT⟩ := h d t
+  obtain ⟨y, hY⟩ : ∃ y, y = 4 * certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t + 32 := ⟨_, rfl⟩
   have el : certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t = 8800 * (2 ^ d * (t + 2)) := by rw [certificateScaleIndex, LocalCertificateExistence.extendedOffset_eq_fifty_four]; ring
   have hConstEq : exponentR d t = 88 * (2 ^ d * (t + 2)) := by rw [exponentR]; ring
   have hP : 2 ^ d ≤ 2 ^ d * (t + 2) := Nat.le_mul_of_pos_right _ (by omega)
   have hdP : d < 2 ^ d := Nat.lt_two_pow_self
   have hy : 20 ≤ y := by omega
-  have hlBound3 : 2 ^ (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t + 11) ≤ 2 ^ y := Nat.pow_le_pow_right two_pos (by omega)
+  have hPowLe : 2 ^ (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t + 11) ≤ 2 ^ y := Nat.pow_le_pow_right two_pos (by omega)
   have hll : certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t < 2 ^ (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t + 11) :=
     Nat.lt_two_pow_self.trans_le (Nat.pow_le_pow_right two_pos (by omega))
-  have hsAux : rectangleParameter d t ^ 4 ≤ 2 ^ y := by
+  have hSizeFourLe : rectangleParameter d t ^ 4 ≤ 2 ^ y := by
     calc rectangleParameter d t ^ 4 ≤ (2 ^ (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t + 8)) ^ 4 := Nat.pow_le_pow_left hs 4
       _ = 2 ^ (4 * certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t + 32) := by ring
-      _ = 2 ^ y := by rw [hScale8]
-  have hAuxBound : 8 * rectangleParameter d t ≤ 2 ^ y := by
+      _ = 2 ^ y := by rw [hY]
+  have hEightSizeLe : 8 * rectangleParameter d t ≤ 2 ^ y := by
     have e : 2 ^ (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t + 11) = 8 * 2 ^ (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t + 8) := by ring
     omega
   have Z : ImportedBelow 1 y 0 (size d t) :=
-    hDataZ.trans (Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos hAuxBound))
-  have B := importedBelow_enlargeGrowth hy hsAux Z
+    hDT.trans (Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos hEightSizeLe))
+  have B := importedBelow_enlargeGrowth hy hSizeFourLe Z
   have R : ImportedBelow 0 y 0 (exponentR d t) := tower_bound_of_le_two_pow (by rw [Nat.add_zero]; omega)
   have D : ImportedBelow 0 y 0 d := tower_bound_of_le_two_pow (by rw [Nat.add_zero]; omega)
   have n₀ := @tower_bound_of_le_two_pow_twenty 0 y hy
@@ -146,9 +146,9 @@ theorem cutoffBound_of_scaledLogSizeBounds (h : ScaledLogSizeBounds) : CutoffBou
       (by decide)
   have X : abcVariantConstant d t + 1 ≤ StatementData.expTower 3 (y + 132) :=
     ((((C.up.add B).add ((B.add one).mul Z)).add one).add one).mono (c' := 132) (by decide)
-  have hRelBound : 10 ^ 5 * 2 ^ d * (t + 2) = 100000 * (2 ^ d * (t + 2)) := by ring
+  have hConstEq2 : 10 ^ 5 * 2 ^ d * (t + 2) = 100000 * (2 ^ d * (t + 2)) := by ring
   calc abcVariantConstant d t < abcVariantConstant d t + 1 := Nat.lt_succ_self _
     _ ≤ StatementData.expTower 3 (y + 132) := X
-    _ ≤ StatementData.expTower 3 (10 ^ 5 * 2 ^ d * (t + 2) - 1) := tower_mono10 3 (by rw [hRelBound]; omega)
+    _ ≤ StatementData.expTower 3 (10 ^ 5 * 2 ^ d * (t + 2) - 1) := tower_mono10 3 (by rw [hConstEq2]; omega)
 
 end ArithmeticCore.TowerConstants2

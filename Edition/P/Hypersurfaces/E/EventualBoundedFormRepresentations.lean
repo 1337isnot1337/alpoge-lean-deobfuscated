@@ -34,23 +34,23 @@ end EventualFormRepresentation
 
 open EventualFormRepresentation in
 theorem eventual_form_representation : SubstitutionLaws → UniformFrameExistence → Sized2 → HeightTransfer2 → JacobianDataOfFrames → JacobianEncodingProperties → HasEventualBound := by
-  intro _ fib sz tr toPoint2 coordGrading n d N y d3 ny
+  intro _ fib sz tr hTop hModel n d N y d3 ny
   obtain ⟨K, _, _, _, z, rfl, top⟩ := gen y
-  obtain ⟨ho, scaleChain, mp⟩ := (coordGrading n d N K).1 z
-  obtain ⟨coordForm, -, nz⟩ := mp ℂ (algebraMap K ℂ)
+  obtain ⟨ho, hDeg, mp⟩ := (hModel n d N K).1 z
+  obtain ⟨hEmbed, -, nz⟩ := mp ℂ (algebraMap K ℂ)
   have nz := nz (algebraMap K ℂ).injective ny
-  obtain ⟨p, m, τ, f, g, hActive, hAtZero3, ga, fr⟩ := fib n d ℚ K (formOfCoefficients z) {Set.range z} d3 ho (scaleChain nz) (Set.finite_singleton _) fun T e O _ l => by
+  obtain ⟨p, m, τ, f, g, hFibreP, hFibreQ, ga, fr⟩ := fib n d ℚ K (formOfCoefficients z) {Set.range z} d3 ho (hDeg nz) (Set.finite_singleton _) fun T e O _ l => by
     subst e
-    obtain ⟨-, s, q⟩ := (coordGrading n d N O).1 fun i => ⟨z i, l ⟨i, rfl⟩⟩
+    obtain ⟨-, s, q⟩ := (hModel n d N O).1 fun i => ⟨z i, l ⟨i, rfl⟩⟩
     exact ⟨_, 1, ⟨_, (q K O.subtype).1.symm, s ((q K O.subtype).2.2 Subtype.val_injective nz)⟩, (subst_one _).symm⟩
   obtain ⟨ψ, hψ⟩ : ∃ ψ : AlgebraicClosure K →+* ℂ, ψ.comp (algebraMap K _) = algebraMap K ℂ := ⟨_, (IsAlgClosed.lift : AlgebraicClosure K →ₐ[K] ℂ).comp_algebraMap⟩
   have e : subst (g.val.map ψ) (formOfCoefficients (algebraMap K ℂ ∘ z)) = MvPolynomial.map ψ (subst g.val (MvPolynomial.map (algebraMap K _) (formOfCoefficients z))) := by
-    rw [map_subst4, MvPolynomial.map_map, hψ, coordForm]
+    rw [map_subst4, MvPolynomial.map_map, hψ, hEmbed]
   have a1 := eventually_all.2 fun i => eventually_all.2 fun j => ((sz _ ℂ (algebraMap K ℂ ∘ z) _).2 (is_algebraic_map_of_base_mem (K := K) ψ
     (fun a => (RingHom.congr_fun hψ a).symm ▸ mem_hom_iff_intertwines (algebraMap K ℂ) (top.ge trivial)) (Algebra.IsAlgebraic.isAlgebraic (g.val i j)))).1
   have a2 := (eventually_all_finite (fin _)).2 (Set.forall_mem_range (p := fun c => ∀ᶠ b in atTop, HasBoundedAlgebraicRelation b (algebraMap K ℂ ∘ τ) (ψ c)).2 fun α =>
     ((sz _ ℂ (algebraMap K ℂ ∘ τ) _).2 (is_algebraic_map_of_base_mem ψ (fun a => hψ ▸ mem_hom_iff_intertwines ψ a.2) (ga α))).1)
-  filter_upwards [eventually_ge_atTop p, toPoint2 _ K p m z τ f top hActive hAtZero3 fun O o => by simpa only [Set.mem_singleton_iff, exists_eq_left, Set.range_subset_iff, SetLike.mem_coe] using fr O o,
+  filter_upwards [eventually_ge_atTop p, hTop _ K p m z τ f top hFibreP hFibreQ fun O o => by simpa only [Set.mem_singleton_iff, exists_eq_left, Set.range_subset_iff, SetLike.mem_coe] using fr O o,
     a1, a2] with b l c u v E
   exact ⟨p, l, _, ((tr _ K ℂ _ E b p z).2 _).2 ⟨τ, rfl, c E⟩, g.val.map ψ, g⁻¹.val.map ψ, by rw [← Matrix.map_mul, Units.mul_inv, Matrix.map_one _ (map_zero ψ) (map_one ψ)], u,
     fun α => by rw [e, coeff_map]; exact v _ ⟨α, rfl⟩⟩

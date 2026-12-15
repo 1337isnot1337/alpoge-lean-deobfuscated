@@ -109,7 +109,7 @@ theorem ratio_det_mul_prod_coordinates (o : Fin (k + 2)) :
     (Matrix.of fun i j => partialDerivBasis k j (coordinateRatio2 k o i) / coordinateRatio2 k o i).det * ∏ i, hyperplaneCoords k i =
       omissionSign k o * hyperplaneCoords k o := by
   have hs0 := hyperplane_coords_ne_zero k (Fin.last (k + 1))
-  have hPos12 : ∀ i : Fin k, (hyperplaneCoords k i.castSucc.succ)⁻¹ ≠ 0 :=
+  have hInvNe : ∀ i : Fin k, (hyperplaneCoords k i.castSucc.succ)⁻¹ ≠ 0 :=
     fun i => inv_ne_zero (hyperplane_coords_ne_zero k _)
   have hP := prod_middle_coordinates_ne_zero (k := k)
   rw [prod_coordinates_eq_middle_mul_last]
@@ -124,7 +124,7 @@ theorem ratio_det_mul_prod_coordinates (o : Fin (k + 2)) :
       rw [log_deriv_middle_coordinate, log_deriv_last_coordinate]
       ring
     have h0 : (0 : Fin (k + 2)) ≠ Fin.last (k + 1) := fun h => by simpa using congrArg Fin.val h
-    rw [hM, det_diagonal_add_outer_product k _ _ _ hPos12, Finset.prod_inv_distrib, omissionSign, if_neg h0, first_coordinate_eq_one]
+    rw [hM, det_diagonal_add_outer_product k _ _ _ hInvNe, Finset.prod_inv_distrib, omissionSign, if_neg h0, first_coordinate_eq_one]
     have hS : ∑ i : Fin k, 1 * ((hyperplaneCoords k (Fin.last (k + 1)))⁻¹ / (hyperplaneCoords k i.castSucc.succ)⁻¹) =
         (∑ i : Fin k, hyperplaneCoords k i.castSucc.succ) / hyperplaneCoords k (Fin.last (k + 1)) := by
       rw [Finset.sum_div]
@@ -144,7 +144,7 @@ theorem ratio_det_mul_prod_coordinates (o : Fin (k + 2)) :
         simp only [ratioIndices, Fin.cases_succ, Fin.lastCases_last]
         rw [log_deriv_middle_coordinate, deriv_first_coordinate]
         ring
-      rw [hM, det_diagonal_add_outer_product k _ _ _ hPos12, Finset.prod_inv_distrib, omissionSign, if_pos (Fin.succ_last k)]
+      rw [hM, det_diagonal_add_outer_product k _ _ _ hInvNe, Finset.prod_inv_distrib, omissionSign, if_pos (Fin.succ_last k)]
       rw [Fin.succ_last]
       simp only [zero_mul, zero_div, Finset.sum_const_zero, add_zero, mul_one, Rat.cast_one, one_mul]
       field_simp
@@ -167,9 +167,9 @@ theorem ratio_det_mul_prod_coordinates (o : Fin (k + 2)) :
         · simp only [if_neg hIM2]
           rw [log_deriv_middle_coordinate, deriv_first_coordinate]
           ring
-      have hNonzero : m.castSucc.succ ≠ Fin.last (k + 1) := by
+      have hNeLast : m.castSucc.succ ≠ Fin.last (k + 1) := by
         rw [← Fin.succ_last]; exact fun h => (Fin.castSucc_lt_last m).ne (Fin.succ_injective _ h)
-      rw [hM, det_diagonal_add_outer_product k _ _ _ hPos12, Finset.prod_inv_distrib, omissionSign, if_neg hNonzero]
+      rw [hM, det_diagonal_add_outer_product k _ _ _ hInvNe, Finset.prod_inv_distrib, omissionSign, if_neg hNeLast]
       have hS : ∑ i : Fin k, (-(hyperplaneCoords k (Fin.last (k + 1)))⁻¹ -
             if i = m then (hyperplaneCoords k m.castSucc.succ)⁻¹ else 0) *
             ((if i = m then 1 else 0) / (hyperplaneCoords k i.castSucc.succ)⁻¹) =

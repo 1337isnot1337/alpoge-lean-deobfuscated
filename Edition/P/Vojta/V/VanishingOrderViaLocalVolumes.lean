@@ -83,7 +83,7 @@ theorem exists_tensor_action_ne_zero {L : Type} [Field L] {r m : ℕ} (e : Matri
   apply ha₀
   have key := tensor_action_mul e⁻¹ e F a₀
   rw [Matrix.nonsing_inv_mul e (isUnit_iff_ne_zero.2 he)] at key
-  have hBase4 : ∑ a, (∏ j, (1 : Matrix (Fin r) (Fin r) L) (a₀ j) (a j)) * F a = F a₀ := by
+  have hIdentitySum : ∑ a, (∏ j, (1 : Matrix (Fin r) (Fin r) L) (a₀ j) (a j)) * F a = F a₀ := by
     rw [Finset.sum_eq_single a₀]
     · simp
     · intro b _ hb
@@ -93,7 +93,7 @@ theorem exists_tensor_action_ne_zero {L : Type} [Field L] {r m : ℕ} (e : Matri
         exact hb (funext hc).symm
       rw [Finset.prod_eq_zero (Finset.mem_univ j) (by simp [hj]), zero_mul]
     · simp
-  rw [← hBase4, key]
+  rw [← hIdentitySum, key]
   simp [h]
 
 theorem tensor_action_eq_scaled_derivative_sum (leading : WeightedLeadingTermExpansion) {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) {r n k m : ℕ} (t : Fin n → X.K)
@@ -107,7 +107,7 @@ theorem tensor_action_eq_scaled_derivative_sum (leading : WeightedLeadingTermExp
   have hg0 : g ≠ 0 := selected_power_product_ne_zero t ht k T
   set lead : X.K →ₗ[ℚ] X.K := ∑ a : Fin m → Fin r, (∏ j, C (κ j) (a j)) • (generated_app (v ∘ a) : X.K →ₗ[ℚ] X.K)
     with hlead
-  have pathRayCut : ∑ a : Fin m → Fin r, (∏ j, C.map X.ι (κ j) (a j)) * weightedMonomialDerivativeSum X v t y a =
+  have hProdSum : ∑ a : Fin m → Fin r, (∏ j, C.map X.ι (κ j) (a j)) * weightedMonomialDerivativeSum X v t y a =
       ∑ b, y b * X.ι (lead (power2 t b)) := by
     simp only [weightedMonomialDerivativeSum, Matrix.map_apply, hlead, LinearMap.sum_apply, LinearMap.smul_apply,
       smul_eq_mul, map_sum, map_mul, map_prod, Finset.mul_sum]
@@ -116,7 +116,7 @@ theorem tensor_action_eq_scaled_derivative_sum (leading : WeightedLeadingTermExp
   have hmem := leading X.K r m v (fun j a => C (κ j) a) g⁻¹
   set φ := (generated_app fun j => ∑ a, C (κ j) a • v a) ∘ₗ LinearMap.mulLeft ℚ g⁻¹ -
     g⁻¹ • ∑ a : Fin m → Fin r, (∏ j, C (κ j) (a j)) • (generated_app (v ∘ a) : X.K →ₗ[ℚ] X.K) with hφ
-  have hEstimate21 : ∀ b, lead (power2 t b) =
+  have hLeadEq : ∀ b, lead (power2 t b) =
       g * ((generated_app fun j => ∑ a, C (κ j) a • v a) (shiftedLaurentMonomial t k T b) - φ (power2 t b)) := by
     intro b
     have hp := power_eq_selected_mul_mixed t ht T b
@@ -124,16 +124,16 @@ theorem tensor_action_eq_scaled_derivative_sum (leading : WeightedLeadingTermExp
       smul_eq_mul, ← hlead, hp, ← mul_assoc, inv_mul_cancel₀ hg0, one_mul, ← hp]
     field_simp
     ring
-  have hZeroTerm := sum_eq_zero_of_mem_lower_order_span X t v y affine_height_le_projection_add_const hmem
-  rw [pathRayCut]
-  simp only [hEstimate21, map_mul, map_sub]
+  have hTorusEq := sum_eq_zero_of_mem_lower_order_span X t v y affine_height_le_projection_add_const hmem
+  rw [hProdSum]
+  simp only [hLeadEq, map_mul, map_sub]
   calc ∑ b, y b * (X.ι g * (X.ι ((generated_app fun j => ∑ a, C (κ j) a • v a) (shiftedLaurentMonomial t k T b)) -
         X.ι (φ (power2 t b))))
       = X.ι g * (∑ b, y b * X.ι ((generated_app fun j => ∑ a, C (κ j) a • v a) (shiftedLaurentMonomial t k T b)) -
           ∑ b, y b * X.ι (φ (power2 t b))) := by
         rw [← Finset.sum_sub_distrib, Finset.mul_sum]
         exact Finset.sum_congr rfl fun b _ => by ring
-    _ = _ := by rw [hZeroTerm, sub_zero]
+    _ = _ := by rw [hTorusEq, sub_zero]
 
 theorem tensor_action_log_deriv_expansion (leading : WeightedLeadingTermExpansion) {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) {r n k m : ℕ}
     (t : Fin n → X.K) (ht : ∀ j, t j ≠ 0) (v : Fin r → Derivation ℚ X.K X.K) (y : (Fin n → Fin k) → 𝒮.𝔸.L)
@@ -145,13 +145,13 @@ theorem tensor_action_log_deriv_expansion (leading : WeightedLeadingTermExpansio
         (X.ι (selectedPowerProduct t k T) *
           ∑ b, y b * X.ι (generated_app (fun j => ∑ a, C (κ j) a • v a) (shiftedLaurentMonomial t k T b))) := by
   set M : Matrix (Fin r) (Fin r) X.K := Matrix.of (fun a q => v a (f q) / f q) with hM
-  have hMainBound2 : M * C = 1 := mul_eq_one_comm.1 hC
+  have hMulInv : M * C = 1 := mul_eq_one_comm.1 hC
   set s : Matrix (Fin r) (Fin r) 𝒮.𝔸.L := e * M.map X.ι with hs
   have hs' : ∀ I' q, s I' q = Matrix.mulVec e (X.logDerivVector v (f q)) I' := by
     intro I' q
     simp [hs, hM, Matrix.mul_apply, Matrix.mulVec, dotProduct, ScaledEmbedding.logDerivVector]
   have he : e = s * C.map X.ι := by
-    rw [hs, Matrix.mul_assoc, ← Matrix.map_mul, hMainBound2, Matrix.map_one _ (map_zero _) (map_one _), Matrix.mul_one]
+    rw [hs, Matrix.mul_assoc, ← Matrix.map_mul, hMulInv, Matrix.map_one _ (map_zero _) (map_one _), Matrix.mul_one]
   calc ∑ a, (∏ j, e (I j) (a j)) * weightedMonomialDerivativeSum X v t y a
       = ∑ a, (∏ j, (s * C.map X.ι) (I j) (a j)) * weightedMonomialDerivativeSum X v t y a := by rw [← he]
     _ = _ := by
@@ -161,7 +161,7 @@ theorem tensor_action_log_deriv_expansion (leading : WeightedLeadingTermExpansio
       simp only [hs']
 
 theorem eventually_val_nested_sum_prod {𝒮 : ProductCompatibility}
-    (hPolyBound4 : ∀ (τ : Type) (u : τ → 𝒮.𝔸.L) (F : MvPolynomial τ ℤ), ∀ᶠ i in (𝒮.U : Filter ℕ),
+    (hEventuallyEval2 : ∀ (τ : Type) (u : τ → 𝒮.𝔸.L) (F : MvPolynomial τ ℤ), ∀ᶠ i in (𝒮.U : Filter ℕ),
       𝒮.𝔸.val i (MvPolynomial.aeval u F) = MvPolynomial.aeval (fun q => 𝒮.𝔸.val i (u q)) F)
     {m r n k : ℕ} (P : (Fin m → Fin r) → Fin m → 𝒮.𝔸.L) (G : 𝒮.𝔸.L) (Y : (Fin n → Fin k) → 𝒮.𝔸.L)
     (W : (Fin m → Fin r) → (Fin n → Fin k) → 𝒮.𝔸.L) :
@@ -175,12 +175,12 @@ theorem eventually_val_nested_sum_prod {𝒮 : ProductCompatibility}
           MvPolynomial.X (Sum.inr (Sum.inr (Sum.inr (κ, b)))))
   have h1 : MvPolynomial.aeval u F = ∑ κ, (∏ j, P κ j) * (G * ∑ b, Y b * W κ b) := by
     simp [F, u, map_sum, map_prod, map_mul]
-  filter_upwards [hPolyBound4 _ u F] with i hi
+  filter_upwards [hEventuallyEval2 _ u F] with i hi
   rw [← h1, hi]
   simp [F, u, map_sum, map_prod, map_mul]
 
 theorem eventually_val_conditional_pow_prod {𝒮 : ProductCompatibility}
-    (hPolyBound4 : ∀ (τ : Type) (u : τ → 𝒮.𝔸.L) (F : MvPolynomial τ ℤ), ∀ᶠ i in (𝒮.U : Filter ℕ),
+    (hEventuallyEval2 : ∀ (τ : Type) (u : τ → 𝒮.𝔸.L) (F : MvPolynomial τ ℤ), ∀ᶠ i in (𝒮.U : Filter ℕ),
       𝒮.𝔸.val i (MvPolynomial.aeval u F) = MvPolynomial.aeval (fun q => 𝒮.𝔸.val i (u q)) F)
     {n : ℕ} (A B : Fin n → 𝒮.𝔸.L) (T : Finset (Fin n)) (p q : Fin n → ℕ) :
     ∀ᶠ i in (𝒮.U : Filter ℕ), 𝒮.𝔸.val i (∏ j, if j ∈ T then A j ^ p j else B j ^ q j) =
@@ -194,7 +194,7 @@ theorem eventually_val_conditional_pow_prod {𝒮 : ProductCompatibility}
     simp only [F, map_prod]
     refine Finset.prod_congr rfl fun j _ => ?_
     split_ifs <;> simp
-  filter_upwards [hPolyBound4 _ u F] with i hi
+  filter_upwards [hEventuallyEval2 _ u F] with i hi
   have e1 := h1 _ u
   have e2 := h1 _ fun q => 𝒮.𝔸.val i (u q)
   simp only [u, Sum.elim_inl, Sum.elim_inr] at e1 e2
@@ -264,9 +264,9 @@ theorem bound_pow_mul_neg_eq (𝒮 : ProductCompatibility) (lam : ℝ) (m k i : 
 theorem positive_log_height_properties (slot_optional_label_card_le : ProductFormulaProperties) {x : ℚ} (hx : x ≠ 0) :
     (Function.support fun w => Real.log (max 1 (placeNorm w x))).Finite ∧ 0 ≤ positiveLogHeight x ∧
       positiveLogHeight x ≤ 2 * ht x := by
-  obtain ⟨hVal2, -, hProdBound⟩ := slot_optional_label_card_le
-  obtain ⟨hfin, -, hle⟩ := hProdBound x hx
-  have hpos : ∀ w, 0 < placeNorm w x := fun w => by rw [← hVal2]; exact (stageFactor w).pos hx
+  obtain ⟨hSlotFinite, -, hHeightProd⟩ := slot_optional_label_card_le
+  obtain ⟨hfin, -, hle⟩ := hHeightProd x hx
+  have hpos : ∀ w, 0 < placeNorm w x := fun w => by rw [← hSlotFinite]; exact (stageFactor w).pos hx
   have hsub : (Function.support fun w => Real.log (max 1 (placeNorm w x))) ⊆
       Function.support fun w => Real.log (placeNorm w x) := by
     intro w hw h0
@@ -275,8 +275,8 @@ theorem positive_log_height_properties (slot_optional_label_card_le : ProductFor
     · exact absurd h (hpos w).ne'
     · simp only [h, max_self, Real.log_one]
     · linarith [hpos w]
-  have hFinite := hfin.subset hsub
-  refine ⟨hFinite, finsum_nonneg fun w => Real.log_nonneg (le_max_left _ _), le_trans ?_ hle⟩
+  have hSuppFinite := hfin.subset hsub
+  refine ⟨hSuppFinite, finsum_nonneg fun w => Real.log_nonneg (le_max_left _ _), le_trans ?_ hle⟩
   have h1 : (Function.support fun w => Real.log (max 1 (placeNorm w x))) ⊆ hfin.toFinset := by
     rw [Set.Finite.coe_toFinset]; exact hsub
   have h2 : (Function.support fun w => |Real.log (placeNorm w x)|) ⊆ hfin.toFinset := by
@@ -294,9 +294,9 @@ theorem exists_normalized_height_limit (slot_optional_label_card_le : ProductFor
     (hx : ∀ᶠ i in (𝒮.U : Filter ℕ), 𝒮.𝔸.val i x ≠ 0) :
     ∃ h : ℝ, Tendsto (fun i => positiveLogHeight (𝒮.𝔸.val i x) / 𝒮.J i) 𝒮.U (nhds h) := by
   obtain ⟨C, hC⟩ := 𝒮.𝔸.bounded x
-  have hIndexJ : ∀ᶠ i in (𝒮.U : Filter ℕ), 0 < 𝒮.J i := 𝒮.tendsto.eventually_gt_atTop 0
+  have hJPos : ∀ᶠ i in (𝒮.U : Filter ℕ), 0 < 𝒮.J i := 𝒮.tendsto.eventually_gt_atTop 0
   have hmem : ∀ᶠ i in (𝒮.U : Filter ℕ), positiveLogHeight (𝒮.𝔸.val i x) / 𝒮.J i ∈ Set.Icc 0 (2 * C) := by
-    filter_upwards [hx, hC, hIndexJ] with i hi hConst2 hJi
+    filter_upwards [hx, hC, hJPos] with i hi hBoundI2 hJi
     obtain ⟨-, h0, h1⟩ := positive_log_height_properties slot_optional_label_card_le hi
     exact ⟨div_nonneg h0 hJi.le, (div_le_iff₀ hJi).2 (by linarith)⟩
   obtain ⟨h, -, hh⟩ := isCompact_Icc.ultrafilter_le_nhds
@@ -310,22 +310,22 @@ theorem finsum_weighted_add_sum {α : Type} {n : ℕ} (F : α → ℝ) (G : Fin 
       ∑ᶠ a, (p * F a + q * ∑ j, G j a) = p * ∑ᶠ a, F a + q * ∑ j, ∑ᶠ a, G j a := by
   classical
   let P : Finset α := hF.toFinset ∪ Finset.univ.biUnion fun j => (hG j).toFinset
-  have hFP : Function.support F ⊆ P := fun a ha => by
+  have hSuppF : Function.support F ⊆ P := fun a ha => by
     simp only [P, Finset.coe_union, Set.mem_union, Finset.mem_coe, Set.Finite.mem_toFinset]; exact Or.inl ha
-  have hG3 : ∀ j, Function.support (G j) ⊆ P := fun j a ha => by
+  have hSuppG : ∀ j, Function.support (G j) ⊆ P := fun j a ha => by
     simp only [P, Finset.coe_union, Set.mem_union, Finset.mem_coe, Finset.mem_biUnion, Finset.mem_univ,
       true_and, Set.Finite.mem_toFinset]
     exact Or.inr ⟨j, ha⟩
-  have hProductAux5 : (Function.support fun a => p * F a + q * ∑ j, G j a) ⊆ P := by
+  have hSuppComb : (Function.support fun a => p * F a + q * ∑ j, G j a) ⊆ P := by
     intro a ha
     by_contra hn
     apply ha
-    have h1 : F a = 0 := by by_contra h; exact hn (hFP h)
-    have h2 : ∀ j, G j a = 0 := fun j => by by_contra h; exact hn (hG3 j h)
+    have h1 : F a = 0 := by by_contra h; exact hn (hSuppF h)
+    have h2 : ∀ j, G j a = 0 := fun j => by by_contra h; exact hn (hSuppG j h)
     simp [h1, h2]
-  refine ⟨P.finite_toSet.subset hProductAux5, ?_⟩
-  rw [finsum_eq_sum_of_support_subset _ hProductAux5, finsum_eq_sum_of_support_subset _ hFP]
-  rw [Finset.sum_congr rfl fun j _ => finsum_eq_sum_of_support_subset _ (hG3 j)]
+  refine ⟨P.finite_toSet.subset hSuppComb, ?_⟩
+  rw [finsum_eq_sum_of_support_subset _ hSuppComb, finsum_eq_sum_of_support_subset _ hSuppF]
+  rw [Finset.sum_congr rfl fun j _ => finsum_eq_sum_of_support_subset _ (hSuppG j)]
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, Finset.sum_comm]
 
 theorem bound_pos (𝒮 : ProductCompatibility) (μ : ℝ) (i : ℕ) (w : Option Nat.Primes) : 0 < bound 𝒮 μ i w := by
@@ -337,28 +337,28 @@ open ArithmeticCore.V.AbcCriteria.Main9.Order in
 theorem vanishing_order_bound_step : VanishingOrderBoundStep := by
   intro values slot_optional_label_card_le limitData productFormula leading stationary unitEdge 𝒮 X n t ht
   classical
-  obtain ⟨-, -, hValPInv, hEvalNeZero3, -, -, hFinal16, -⟩ := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
-  have hKey2 : ∀ w x, stageFactor w x = placeNorm w x := slot_optional_label_card_le.1
+  obtain ⟨-, -, hFirstVal, hSecondVal, -, -, hFinal16, -⟩ := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
+  have hPlaceNorm : ∀ w x, stageFactor w x = placeNorm w x := slot_optional_label_card_le.1
   have htne : ∀ j, ∀ᶠ i in (𝒮.U : Filter ℕ), 𝒮.𝔸.val i (X.ι (t j)) ≠ 0 :=
-    fun j => hEvalNeZero3 _ ((map_ne_zero X.ι).2 (ht j))
+    fun j => hSecondVal _ ((map_ne_zero X.ι).2 (ht j))
   choose h hh using fun j => exists_normalized_height_limit slot_optional_label_card_le 𝒮 (htne j)
   refine ⟨1 + ∑ j, h j, ?_⟩
-  intro Φ r k m v lam y hΦ hVanish hLatticeNorm hy affine_height_le_projection_add_const hNonzero
+  intro Φ r k m v lam y hΦ hVanish hLatticeNorm hy affine_height_le_projection_add_const hPairingNeZero
   refine le_of_forall_pos_le_add fun ε hε => ?_
   have hη : (0 : ℝ) < ε / 2 ^ m := by positivity
-  obtain ⟨Φ₁, hΦ₁, hsub, hRestrict10⟩ := stationary 𝒮 X Φ r v (-lam) hΦ hVanish hLatticeNorm _ hη
-  obtain ⟨e, he, hFormula⟩ := hLatticeNorm Φ₁ hΦ₁ hsub
-  obtain ⟨I, hI⟩ := exists_tensor_action_ne_zero e he (weightedMonomialDerivativeSum X v t y) hNonzero
+  obtain ⟨Φ₁, hΦ₁, hsub, hStationary⟩ := stationary 𝒮 X Φ r v (-lam) hΦ hVanish hLatticeNorm _ hη
+  obtain ⟨e, he, hLatticeBound⟩ := hLatticeNorm Φ₁ hΦ₁ hsub
+  obtain ⟨I, hI⟩ := exists_tensor_action_ne_zero e he (weightedMonomialDerivativeSum X v t y) hPairingNeZero
   let S : Finset X.K :=
     Finset.univ.image fun p : Finset (Fin n) × (Fin n → Fin k) => shiftedLaurentMonomial t k p.1 p.2
-  obtain ⟨Φ', c, hPhiAux, hSubset4, hUpperEstimate⟩ := unitEdge 𝒮 X Φ₁ S r m v hΦ₁ hVanish
-  obtain ⟨hv₁, hPhiSpec13⟩ := limitData 𝒮 X Φ₁ (Fin r) v r v hΦ₁ hVanish hVanish rfl
-  obtain ⟨hv', hTendsto⟩ := limitData 𝒮 X Φ' (Fin r) v r v hPhiAux hVanish hVanish rfl
-  have hE := Filter.eventually_all.2 fun a => (hFormula a : _)
+  obtain ⟨Φ', c, hPhiAux, hSubset, hUpperEstimate⟩ := unitEdge 𝒮 X Φ₁ S r m v hΦ₁ hVanish
+  obtain ⟨hv₁, hLimit⟩ := limitData 𝒮 X Φ₁ (Fin r) v r v hΦ₁ hVanish hVanish rfl
+  obtain ⟨hv', hLimitPrime⟩ := limitData 𝒮 X Φ' (Fin r) v r v hPhiAux hVanish hVanish rfl
+  have hE := Filter.eventually_all.2 fun a => (hLatticeBound a : _)
   have hT := Filter.eventually_all.2 htne
   have hinv : ∀ᶠ i in (𝒮.U : Filter ℕ), ∀ j,
       𝒮.𝔸.val i (X.ι ((t j)⁻¹)) = (𝒮.𝔸.val i (X.ι (t j)))⁻¹ :=
-    Filter.eventually_all.2 fun j => by simpa only [map_inv₀] using hValPInv (X.ι (t j))
+    Filter.eventually_all.2 fun j => by simpa only [map_inv₀] using hFirstVal (X.ι (t j))
   have hx : ∀ᶠ i in (𝒮.U : Filter ℕ), ∀ p : Finset (Fin n) × (Fin n → Fin k),
       𝒮.𝔸.val i (X.ι (shiftedLaurentMonomial t k p.1 p.2)) = ∏ j, if j ∈ p.1 then
         𝒮.𝔸.val i (X.ι ((t j)⁻¹)) ^ (k - (p.2 j : ℕ)) else 𝒮.𝔸.val i (X.ι (t j)) ^ (p.2 j : ℕ) :=
@@ -395,7 +395,7 @@ theorem vanishing_order_bound_step : VanishingOrderBoundStep := by
   let N : ℝ := (Fintype.card (Fin m → Fin r) : ℝ) * Fintype.card (Fin n → Fin k)
   have hM : ∀ i w, 0 < ∏ j, max 1 (placeNorm w (𝒮.𝔸.val i (X.ι (t j)))) ^ k :=
     fun i w => Finset.prod_pos fun j _ => pow_pos (lt_of_lt_of_le one_pos (le_max_left _ _)) _
-  have hFun : ∀ i, (∀ w, 0 < determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ' (logDerivFamily X v) i w)) →
+  have hPosImplies : ∀ i, (∀ w, 0 < determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ' (logDerivFamily X v) i w)) →
       (fun w => Real.log (a' i w)) = fun w => ((2 ^ m : ℕ) : ℝ) *
         Real.log (determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ' (logDerivFamily X v) i w)) +
           (k : ℝ) * ∑ j, Real.log (max 1 (placeNorm w (𝒮.𝔸.val i (X.ι (t j))))) := by
@@ -414,54 +414,54 @@ theorem vanishing_order_bound_step : VanishingOrderBoundStep := by
     · refine hv₁.2.subset fun w hw => ?_
       simp only [a, Function.mem_support, Real.log_pow] at hw ⊢
       exact fun h0 => hw (by rw [h0, mul_zero])
-    · rw [hFun i hv'.1]
+    · rw [hPosImplies i hv'.1]
       exact (finsum_weighted_add_sum _ _ _ _ hv'.2 fun j => (positive_log_height_properties slot_optional_label_card_le (hT j)).1).1
     obtain ⟨f, hf, hcf, hW⟩ := hUpperEstimate w
     have hV₁ := hv₁.1 w
     have hV' := hv'.1 w
     refine ⟨pow_pos hV₁ _, mul_pos (pow_pos hV' _) (hM i w), ?_⟩
     let T : Finset (Fin n) := Finset.univ.filter fun j => 1 < placeNorm w (𝒮.𝔸.val i (X.ι (t j)))
-    have hMemT : ∀ j, j ∈ T ↔ 1 < placeNorm w (𝒮.𝔸.val i (X.ι (t j))) := fun j => by simp [T]
-    have hLogNonneg40 : ∀ x, 0 ≤ placeNorm w x := fun x => by rw [← hKey2]; exact (stageFactor w).nonneg _
-    have hxLe : ∀ b : Fin n → Fin k, placeNorm w (𝒮.𝔸.val i (X.ι (shiftedLaurentMonomial t k T b))) ≤ 1 := by
+    have hMemTIff : ∀ j, j ∈ T ↔ 1 < placeNorm w (𝒮.𝔸.val i (X.ι (t j))) := fun j => by simp [T]
+    have hPlaceNormNonneg : ∀ x, 0 ≤ placeNorm w x := fun x => by rw [← hPlaceNorm]; exact (stageFactor w).nonneg _
+    have hMonomialNormLe : ∀ b : Fin n → Fin k, placeNorm w (𝒮.𝔸.val i (X.ι (shiftedLaurentMonomial t k T b))) ≤ 1 := by
       intro b
-      rw [hx (T, b), ← hKey2, map_prod]
+      rw [hx (T, b), ← hPlaceNorm, map_prod]
       refine Finset.prod_le_one₀ (fun j _ => (stageFactor w).nonneg _) fun j _ => ?_
       split_ifs with hj
-      · rw [map_pow, hinv j, map_inv₀, hKey2]
-        have h1 := (hMemT j).1 hj
-        exact pow_le_one₀ (inv_nonneg.2 (hLogNonneg40 _)) (inv_le_one_of_one_le₀ h1.le)
-      · rw [map_pow, hKey2]
-        exact pow_le_one₀ (hLogNonneg40 _) (not_lt.1 fun h1 => hj ((hMemT j).2 h1))
+      · rw [map_pow, hinv j, map_inv₀, hPlaceNorm]
+        have h1 := (hMemTIff j).1 hj
+        exact pow_le_one₀ (inv_nonneg.2 (hPlaceNormNonneg _)) (inv_le_one_of_one_le₀ h1.le)
+      · rw [map_pow, hPlaceNorm]
+        exact pow_le_one₀ (hPlaceNormNonneg _) (not_lt.1 fun h1 => hj ((hMemTIff j).2 h1))
     have hG : stageFactor w (𝒮.𝔸.val i (X.ι (selectedPowerProduct t k T))) =
         ∏ j, max 1 (placeNorm w (𝒮.𝔸.val i (X.ι (t j)))) ^ k := by
       rw [hg T, map_prod]
       refine Finset.prod_congr rfl fun j _ => ?_
       split_ifs with hj
-      · rw [map_pow, hKey2, max_eq_right ((hMemT j).1 hj).le]
-      · rw [pow_zero, map_one, max_eq_left (not_lt.1 fun h1 => hj ((hMemT j).2 h1)), one_pow]
-    have hPowerEstimate : ∀ (κ : Fin m → Fin r) (b : Fin n → Fin k),
+      · rw [map_pow, hPlaceNorm, max_eq_right ((hMemTIff j).1 hj).le]
+      · rw [pow_zero, map_one, max_eq_left (not_lt.1 fun h1 => hj ((hMemTIff j).2 h1)), one_pow]
+    have hTermBound : ∀ (κ : Fin m → Fin r) (b : Fin n → Fin k),
         stageFactor w (𝒮.𝔸.val i (X.ι (generated_app (fun j => ∑ a, c f (κ j) a • v a) (shiftedLaurentMonomial t k T b)))) ≤
           determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ' (logDerivFamily X v) i w) ^ 2 ^ m /
             determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ₁ (logDerivFamily X v) i w) ^ 2 ^ m := by
       intro κ b
-      rw [le_div_iff₀ (pow_pos hV₁ _), hKey2]
-      exact hW _ (Finset.mem_image.2 ⟨(T, b), Finset.mem_univ _, rfl⟩) (hxLe b) κ
+      rw [le_div_iff₀ (pow_pos hV₁ _), hPlaceNorm]
+      exact hW _ (Finset.mem_image.2 ⟨(T, b), Finset.mem_univ _, rfl⟩) (hMonomialNormLe b) κ
     have hP : ∀ (κ : Fin m → Fin r) j,
         stageFactor w (𝒮.𝔸.val i (Matrix.mulVec e (X.logDerivVector v (f (κ j))) (I j))) ≤ bound 𝒮 lam i w := by
       intro κ j
-      rw [hKey2]
+      rw [hPlaceNorm]
       exact hE (I j) w (f (κ j)) (hf (κ j)).1 (hf (κ j)).2
     have hY : ∀ b, stageFactor w (𝒮.𝔸.val i (y b)) ≤ bound 𝒮 (-(k : ℝ)) i w := fun b => by
-      rw [hKey2]; exact hy w b
+      rw [hPlaceNorm]; exact hy w b
     have hb := abs_nested_sum_prod_le (stageFactor w)
       (fun κ j => 𝒮.𝔸.val i (Matrix.mulVec e (X.logDerivVector v (f (κ j))) (I j)))
       (𝒮.𝔸.val i (X.ι (selectedPowerProduct t k T))) (fun b => 𝒮.𝔸.val i (y b))
       (fun κ b => 𝒮.𝔸.val i (X.ι (generated_app (fun j => ∑ a, c f (κ j) a • v a) (shiftedLaurentMonomial t k T b))))
       _ _ _ (bound_pos 𝒮 lam i w).le (bound_pos 𝒮 _ i w).le
-      (div_nonneg (pow_nonneg hV'.le _) (pow_nonneg hV₁.le _)) hP hY hPowerEstimate
+      (div_nonneg (pow_nonneg hV'.le _) (pow_nonneg hV₁.le _)) hP hY hTermBound
     rw [hG] at hb
-    have hzLeExp : 𝒮.𝔸.val i (∑ α, (∏ j, e (I j) (α j)) * weightedMonomialDerivativeSum X v t y α) =
+    have hValSumEq : 𝒮.𝔸.val i (∑ α, (∏ j, e (I j) (α j)) * weightedMonomialDerivativeSum X v t y α) =
         ∑ κ : Fin m → Fin r, (∏ j, 𝒮.𝔸.val i (Matrix.mulVec e (X.logDerivVector v (f (κ j))) (I j))) *
           (𝒮.𝔸.val i (X.ι (selectedPowerProduct t k T)) * ∑ b, 𝒮.𝔸.val i (y b) *
             𝒮.𝔸.val i (X.ι (generated_app (fun j => ∑ a, c f (κ j) a • v a) (shiftedLaurentMonomial t k T b)))) :=
@@ -475,7 +475,7 @@ theorem vanishing_order_bound_step : VanishingOrderBoundStep := by
       archimedeanFactor2 (stageFactor w) N * bound 𝒮 ((m : ℝ) * lam - k) i w ^ 1 *
         (determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ' (logDerivFamily X v) i w) ^ 2 ^ m *
           ∏ j, max 1 (placeNorm w (𝒮.𝔸.val i (X.ι (t j)))) ^ k)
-    rw [← hKey2, hzLeExp, ← bound_pow_mul_neg_eq]
+    rw [← hPlaceNorm, hValSumEq, ← bound_pow_mul_neg_eq]
     calc _ ≤ _ := mul_le_mul_of_nonneg_right hb (pow_nonneg hV₁.le _)
       _ = archimedeanFactor2 (stageFactor w) N * (bound 𝒮 lam i w ^ m * bound 𝒮 (-(k : ℝ)) i w) *
           (∏ j, max 1 (placeNorm w (𝒮.𝔸.val i (X.ι (t j)))) ^ k) *
@@ -492,19 +492,19 @@ theorem vanishing_order_bound_step : VanishingOrderBoundStep := by
       rw [← mul_finsum]
       ring
     rw [e1]
-    exact hPhiSpec13.const_mul _
+    exact hLimit.const_mul _
   have ha' : Tendsto (fun i => (∑ᶠ w, Real.log (a' i w)) / 𝒮.J i) 𝒮.U
       (nhds (((2 ^ m : ℕ) : ℝ) * X.volume3 Φ' (X.logDerivVector v) + k * ∑ j, h j)) := by
-    have hSumLim := (hTendsto.const_mul (((2 ^ m : ℕ) : ℝ))).add
+    have hSumLim := (hLimitPrime.const_mul (((2 ^ m : ℕ) : ℝ))).add
       ((tendsto_finsetSum Finset.univ fun j _ => hh j).const_mul (k : ℝ))
     refine hSumLim.congr' ?_
     filter_upwards [hv', hT] with i hv' hT
-    rw [hFun i hv'.1, (finsum_weighted_add_sum _ _ _ _ hv'.2 fun j => (positive_log_height_properties slot_optional_label_card_le (hT j)).1).2]
+    rw [hPosImplies i hv'.1, (finsum_weighted_add_sum _ _ _ _ hv'.2 fun j => (positive_log_height_properties slot_optional_label_card_le (hT j)).1).2]
     simp only [placeVolumeSum, positiveLogHeight]
     rw [← Finset.sum_div]
     ring
   have key := productFormula 𝒮 a a' _ _ ((m : ℝ) * lam - k) N 1 _ hI hloc ha ha'
-  have hs := hRestrict10 Φ' hPhiAux hSubset4
+  have hs := hStationary Φ' hPhiAux hSubset
   push_cast at key
   have h2 := mul_le_mul_of_nonneg_left hs (by positivity : (0 : ℝ) ≤ 2 ^ m)
   have h3 : (2 : ℝ) ^ m * (ε / 2 ^ m) = ε := by field_simp

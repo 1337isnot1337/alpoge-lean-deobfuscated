@@ -114,7 +114,7 @@ theorem small_prime_error_mul_log_le {d s q : ℕ} (hd : 1 ≤ d) (hs : s ≤ d)
   have hSDLeDSq : (s : ℝ) * d ≤ d * d := mul_le_mul_of_nonneg_right hs' (by linarith)
   have hValLogTermLe : (s : ℝ) * d * (padicValNat q d.factorial * Real.log q) ≤ d * d * (d * d) :=
     mul_le_mul hSDLeDSq t2 (mul_nonneg hValuation12 hlq.le) (by positivity)
-  have all_statements_of_orthogonal_to_both : (s : ℝ) * d * Real.log (4 * d * 4 ^ d) ≤ d * d * (5 * d) := mul_le_mul hSDLeDSq hK hK0 (by positivity)
+  have hLogBound : (s : ℝ) * d * Real.log (4 * d * 4 ^ d) ≤ d * d * (5 * d) := mul_le_mul hSDLeDSq hK hK0 (by positivity)
   have hOneLeDSq : (1 : ℝ) ≤ d * d := by nlinarith
   have hDSqLeFourth : (d : ℝ) * d ≤ d ^ 4 := by
     calc (d : ℝ) * d = d * d * 1 := by ring
@@ -207,11 +207,11 @@ theorem height_lower_bound : TangentHeightReductionFromPlaceBounds := by
   have hDetNeZero : ∀ g, (residueRatioMatrix x₀ (ψ g) v).det ≠ 0 := fun g => by
     rw [show (residueRatioMatrix x₀ (ψ g) v).det = g M from det_residue_ratio_matrix_comp_aut x₀ (fun a => σ (A a)) v g]
     exact hMapMNeZero g
-  have hwAux6 : ∀ q : Nat.Primes, ∃ w : pairConsistencyIndicator L, Over w q := fun q => exists_over_prime q.2
-  choose w hw using hwAux6
+  have hExistsOver : ∀ q : Nat.Primes, ∃ w : pairConsistencyIndicator L, Over w q := fun q => exists_over_prime q.2
+  choose w hw using hExistsOver
   obtain ⟨τ⟩ : Nonempty (L →+* ℂ) := inferInstance
-  have hPsiPlace := fun (q : Nat.Primes) (g : L ≃ₐ[ℚ] L) (a : Fin s) => exists_range_eq_approxClosure (ψ g a) (hw q)
-  choose P hP using hPsiPlace
+  have hValBound := fun (q : Nat.Primes) (g : L ≃ₐ[ℚ] L) (a : Fin s) => exists_range_eq_approxClosure (ψ g a) (hw q)
+  choose P hP using hValBound
   have hEmbeddingXNeZero : ∀ a, σ (A a) x₀ ≠ 0 := fun a => (map_ne_zero (σ (A a))).2 hx0
   have hσ1 : ∀ a, 1 - σ (A a) x₀ ≠ 0 := fun a => by
     rw [← map_one (σ (A a)), ← map_sub]
@@ -220,61 +220,61 @@ theorem height_lower_bound : TangentHeightReductionFromPlaceBounds := by
       {q : Nat.Primes | ∃ Q : pairConsistencyIndicator F, Over Q q ∧ ord2 Q ((q : ℕ) : F) ≠ 1}).Finite :=
     ((Set.finite_iUnion fun a => (finite_prime_support (hEmbeddingXNeZero a)).union (finite_prime_support (hσ1 a))).union
       (finite_prime_support hMNeZero)).union (finite_ramified_primes F)
-  obtain ⟨S, hS4⟩ : ∃ S : Finset Nat.Primes, S = (Finset.range (d + 1)).preimage (fun q : Nat.Primes => (q : ℕ)) (fun _ _ _ _ h => Subtype.ext h) ∪ hfin.toFinset :=
+  obtain ⟨S, hSDef⟩ : ∃ S : Finset Nat.Primes, S = (Finset.range (d + 1)).preimage (fun q : Nat.Primes => (q : ℕ)) (fun _ _ _ _ h => Subtype.ext h) ∪ hfin.toFinset :=
     ⟨_, rfl⟩
   have hoff : ∀ q ∉ S, d < (q : ℕ) ∧ (∀ a, q ∉ primeSupport2 (σ (A a) x₀) ∧ q ∉ primeSupport2 (1 - σ (A a) x₀)) ∧
       q ∉ primeSupport2 M ∧ ∀ Q : pairConsistencyIndicator F, Over Q q → ord2 Q ((q : ℕ) : F) = 1 := by
     intro q hq
-    have h1 : q ∉ (Finset.range (d + 1)).preimage (fun q : Nat.Primes => (q : ℕ)) (fun _ _ _ _ h => Subtype.ext h) := fun h => hq (hS4 ▸ Finset.mem_union_left _ h)
-    have h2 : q ∉ hfin.toFinset := fun h => hq (hS4 ▸ Finset.mem_union_right _ h)
+    have h1 : q ∉ (Finset.range (d + 1)).preimage (fun q : Nat.Primes => (q : ℕ)) (fun _ _ _ _ h => Subtype.ext h) := fun h => hq (hSDef ▸ Finset.mem_union_left _ h)
+    have h2 : q ∉ hfin.toFinset := fun h => hq (hSDef ▸ Finset.mem_union_right _ h)
     replace h1 : ¬ (q : ℕ) < d + 1 := fun h => h1 (Finset.mem_preimage.2 (Finset.mem_range.2 h))
     rw [Set.Finite.mem_toFinset] at h2
     simp only [Set.mem_union, Set.mem_iUnion, Set.mem_ofPred_eq, not_or, not_exists, not_and, not_not] at h2
     exact ⟨by omega, h2.1.1, h2.1.2, h2.2⟩
   have hn : (0 : ℝ) < Nat.card (L ≃ₐ[ℚ] L) := by exact_mod_cast Nat.card_pos
-  have hArithmetic := fun q : Nat.Primes => ArithmeticCore.UniformSelection.Torsion6.normalized_order_laws2 L (w q) q (hw q)
+  have hLocal := fun q : Nat.Primes => ArithmeticCore.UniformSelection.Torsion6.normalized_order_laws2 L (w q) q (hw q)
   have hunit : ∀ q ∉ S, ∀ (g : L ≃ₐ[ℚ] L) a, (w q).valuation L (g (σ (A a) x₀)) = 1 ∧
       (w q).valuation L (1 - g (σ (A a) x₀)) = 1 := by
     intro q hq g a
     refine ⟨valuation_aut_eq_one_of_not_exceptional (hw q) ((hoff q hq).2.1 a).1 g, ?_⟩
     rw [show 1 - g (σ (A a) x₀) = g (1 - σ (A a) x₀) by simp]
     exact valuation_aut_eq_one_of_not_exceptional (hw q) ((hoff q hq).2.1 a).2 g
-  let cusp_of_orders_11223 : Nat.Primes → (L ≃ₐ[ℚ] L) → ℝ := fun q g => ∑ a, localContribution (normalizedValue2 (w q) q) (g (σ (A a) x₀))
+  let localSum : Nat.Primes → (L ≃ₐ[ℚ] L) → ℝ := fun q g => ∑ a, localContribution (normalizedValue2 (w q) q) (g (σ (A a) x₀))
   let largePrimeSum : Nat.Primes → (L ≃ₐ[ℚ] L) → ℝ := fun q g => if d < (q : ℕ) then ∑ a, localPrimeDefect (P q g a) q x₀ else
     s * (1 + d * (padicValNat q d.factorial + Real.logb q (4 * d * 4 ^ d)))
-  let normExponent : Nat.Primes → (L ≃ₐ[ℚ] L) → ℝ := fun q g => normalizedValue2 (w q) q (g M)
-  let closedInf : (L ≃ₐ[ℚ] L) → ℝ := fun g => ∑ a, localContribution (fun y => -Real.log ‖τ y‖) (g (σ (A a) x₀))
+  let localVal : Nat.Primes → (L ≃ₐ[ℚ] L) → ℝ := fun q g => normalizedValue2 (w q) q (g M)
+  let archSum : (L ≃ₐ[ℚ] L) → ℝ := fun g => ∑ a, localContribution (fun y => -Real.log ‖τ y‖) (g (σ (A a) x₀))
   let m768693 : (L ≃ₐ[ℚ] L) → ℝ := fun g => -Real.log ‖τ (g M)‖
   obtain ⟨K, hK⟩ : ∃ K : ℝ, K = s * (d * Real.log (4 * d * 4 ^ d) + 2 * Real.log 2) + Real.log s.factorial :=
     ⟨_, rfl⟩
   have hloc : ∀ (q : Nat.Primes) g (C : Matrix (Fin s) (Fin s) ℚ), C.det ≠ 0 → (∀ a, HasPadicCorrection q x ((C * V) a)) →
-      cusp_of_orders_11223 q g - largePrimeSum q g - normExponent q g ≤ padicValRat q C.det := by
+      localSum q g - largePrimeSum q g - localVal q g ≤ padicValRat q C.det := by
     intro q g C hC hPrimeMem6
-    have hb : cusp_of_orders_11223 q g - largePrimeSum q g ≤ normalizedValue2 (w q) q (residueRatioMatrix x₀ (ψ g) (C * v)).det := by
+    have hb : localSum q g - largePrimeSum q g ≤ normalizedValue2 (w q) q (residueRatioMatrix x₀ (ψ g) (C * v)).det := by
       by_cases hq : d < (q : ℕ)
       · have := hGProperty F L ι d s e x₀ v x V (ψ g) (P q g) (w q) q C hInputSpec (hw q) hq (hP q g) (hDetNeZero g) hC hPrimeMem6
-        simp only [largePrimeSum, ite_eq_left hq, cusp_of_orders_11223, ← Finset.sum_sub_distrib]
+        simp only [largePrimeSum, ite_eq_left hq, localSum, ← Finset.sum_sub_distrib]
         exact this
       · have := hL F L ι d s e x₀ v x V (ψ g) (w q) q C hInputSpec (hw q) (hDetNeZero g) hC hPrimeMem6
-        simp only [largePrimeSum, ite_eq_right hq, cusp_of_orders_11223]
+        simp only [largePrimeSum, ite_eq_right hq, localSum]
         exact this
     have hC' : ((C.det : ℚ) : L) ≠ 0 := by exact_mod_cast hC
-    rw [hDetEq, (hArithmetic q).2.1 _ _ hC' (hMapMNeZero g), (hArithmetic q).1 _ hC] at hb
-    simp only [normExponent]
+    rw [hDetEq, (hLocal q).2.1 _ _ hC' (hMapMNeZero g), (hLocal q).1 _ hC] at hb
+    simp only [localVal]
     linarith
   have hinf : ∀ g (C : Matrix (Fin s) (Fin s) ℚ), C.det ≠ 0 → (∀ a l, |(C * V) a l / x l| ≤ 1) →
-      closedInf g - K - m768693 g ≤ -Real.log |(C.det : ℝ)| := by
+      archSum g - K - m768693 g ≤ -Real.log |(C.det : ℝ)| := by
     intro g C hC hTransferCondition
     have := hKeyLe F L ι d s e x₀ v x V (ψ g) τ C hInputSpec (hDetNeZero g) hC hTransferCondition
     have h1 : |((C.det : ℚ) : ℝ)| ≠ 0 := abs_ne_zero.2 (by exact_mod_cast hC)
     have h2 : ‖τ (g M)‖ ≠ 0 := norm_ne_zero_iff.2 ((map_ne_zero τ).2 (hMapMNeZero g))
     rw [hDetEq, map_mul, map_ratCast, norm_mul, Complex.norm_ratCast, Real.log_mul h1 h2, ← hK] at this
     simp only [hψ] at this
-    simp only [closedInf, m768693]
+    simp only [archSum, m768693]
     linarith
   let o : Nat.Primes → ℝ := fun q =>
-    if q ∈ S then (∑ g, (cusp_of_orders_11223 q g - largePrimeSum q g - normExponent q g)) / Nat.card (L ≃ₐ[ℚ] L) else 0
-  let o' : ℝ := (∑ g, (closedInf g - K - m768693 g)) / Nat.card (L ≃ₐ[ℚ] L)
+    if q ∈ S then (∑ g, (localSum q g - largePrimeSum q g - localVal q g)) / Nat.card (L ≃ₐ[ℚ] L) else 0
+  let o' : ℝ := (∑ g, (archSum g - K - m768693 g)) / Nat.card (L ≃ₐ[ℚ] L)
   refine ⟨S, o, o', fun q hq => by simp [o, hq], ?_, fun C hC => ⟨fun q hPrimeMem6 => ?_, fun hTransferCondition => ?_⟩⟩
   rotate_left
   · by_cases hQMem21 : q ∈ S
@@ -283,11 +283,11 @@ theorem height_lower_bound : TangentHeightReductionFromPlaceBounds := by
     · simp only [o, ite_eq_right hQMem21]
       have h := hloc q 1 C hC hPrimeMem6
       obtain ⟨hqLeD, -, hMq, hOffAux⟩ := hoff q hQMem21
-      have hc : cusp_of_orders_11223 q 1 = 0 := by
+      have hc : localSum q 1 = 0 := by
         refine Finset.sum_eq_zero fun a _ => ?_
         have hu := hunit q hQMem21 1 a
-        have h0 := ((hArithmetic q).2.2 _ ((map_ne_zero _).2 (hEmbeddingXNeZero a))).2.1 hu.1
-        have h1 := ((hArithmetic q).2.2 _ (by simpa using hσ1 a)).2.1 hu.2
+        have h0 := ((hLocal q).2.2 _ ((map_ne_zero _).2 (hEmbeddingXNeZero a))).2.1 hu.1
+        have h1 := ((hLocal q).2.2 _ (by simpa using hσ1 a)).2.1 hu.2
         simp only [localContribution, h0, h1, max_self, neg_zero, add_zero, sub_zero]
       have hl : largePrimeSum q 1 = 0 := by
         simp only [largePrimeSum, ite_eq_left hqLeD]
@@ -303,34 +303,34 @@ theorem height_lower_bound : TangentHeightReductionFromPlaceBounds := by
           exact (hunit q hQMem21 1 a).2
         rw [local_prime_defect_eq, ite_eq_left ⟨hValuation12, hv1⟩, hOffAux _ hOver]
         simp
-      have hm : normExponent q 1 = 0 := by
-        simp only [normExponent, AlgEquiv.one_apply]
+      have hm : localVal q 1 = 0 := by
+        simp only [localVal, AlgEquiv.one_apply]
         exact normalized_ord_eq_zero_of_not_mem_support (hw q) hMq
       rw [hc, hl, hm] at h
       linarith
   · exact average_le_of_forall_le _ fun g => hinf g C hC hTransferCondition
   · have hT : ∑ q ∈ S, o q * Real.log (q : ℕ) + o' =
-        total_layout_size_le S (fun q g => cusp_of_orders_11223 q g - largePrimeSum q g - normExponent q g) (fun g => closedInf g - K - m768693 g) / Nat.card (L ≃ₐ[ℚ] L) := by
+        total_layout_size_le S (fun q g => localSum q g - largePrimeSum q g - localVal q g) (fun g => archSum g - K - m768693 g) / Nat.card (L ≃ₐ[ℚ] L) := by
       simp only [total_layout_size_le, o, o']
       rw [add_div, Finset.sum_div S]
       refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun q hq => ?_) rfl
       rw [ite_eq_left hq, div_mul_eq_mul_div, Finset.sum_mul]
-    have hsplit : total_layout_size_le S (fun q g => cusp_of_orders_11223 q g - largePrimeSum q g - normExponent q g) (fun g => closedInf g - K - m768693 g) =
-        total_layout_size_le S cusp_of_orders_11223 closedInf - ∑ q ∈ S, ∑ g, largePrimeSum q g * Real.log (q : ℕ) - Nat.card (L ≃ₐ[ℚ] L) * K -
-          total_layout_size_le S normExponent m768693 := by
+    have hsplit : total_layout_size_le S (fun q g => localSum q g - largePrimeSum q g - localVal q g) (fun g => archSum g - K - m768693 g) =
+        total_layout_size_le S localSum archSum - ∑ q ∈ S, ∑ g, largePrimeSum q g * Real.log (q : ℕ) - Nat.card (L ≃ₐ[ℚ] L) * K -
+          total_layout_size_le S localVal m768693 := by
       simp only [total_layout_size_le, sub_mul, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
         Nat.card_eq_fintype_card]
       ring
-    have h1 : (s : ℝ) * ((StatementData.ht x₀ - Real.log 2) * Nat.card (L ≃ₐ[ℚ] L)) ≤ total_layout_size_le S cusp_of_orders_11223 closedInf := by
-      have he : total_layout_size_le S cusp_of_orders_11223 closedInf = ∑ a, total_layout_size_le S (fun q g => localContribution (normalizedValue2 (w q) q) (g (σ (A a) x₀)))
+    have h1 : (s : ℝ) * ((StatementData.ht x₀ - Real.log 2) * Nat.card (L ≃ₐ[ℚ] L)) ≤ total_layout_size_le S localSum archSum := by
+      have he : total_layout_size_le S localSum archSum = ∑ a, total_layout_size_le S (fun q g => localContribution (normalizedValue2 (w q) q) (g (σ (A a) x₀)))
           (fun g => localContribution (fun y => -Real.log ‖τ y‖) (g (σ (A a) x₀))) := by
         rw [← place_sum_finset_sum S Finset.univ (fun a q g => localContribution (normalizedValue2 (w q) q) (g (σ (A a) x₀)))
           (fun a g => localContribution (fun y => -Real.log ‖τ y‖) (g (σ (A a) x₀)))]
         congr 1
         · funext q g
-          simp [cusp_of_orders_11223, Finset.sum_apply]
+          simp [localSum, Finset.sum_apply]
         · funext g
-          simp [closedInf, Finset.sum_apply]
+          simp [archSum, Finset.sum_apply]
       rw [he]
       have hper : ∀ a, (StatementData.ht x₀ - Real.log 2) * Nat.card (L ≃ₐ[ℚ] L) ≤
           total_layout_size_le S (fun q g => localContribution (normalizedValue2 (w q) q) (g (σ (A a) x₀)))
@@ -394,7 +394,7 @@ theorem height_lower_bound : TangentHeightReductionFromPlaceBounds := by
           _ ≤ (d + 1) * (Nat.card (L ≃ₐ[ℚ] L) * (7 * d ^ 4)) := by
               refine mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity)
           _ = _ := by ring
-    have h3 : total_layout_size_le S normExponent m768693 = 0 := by
+    have h3 : total_layout_size_le S localVal m768693 = 0 := by
       have := averaged_place_sum_mul_card_eq_place_sum w τ id M S fun q hq g => by
         rw [id, ← normalized_ord_comap_aut]
         exact normalized_ord_eq_zero_of_not_mem_support (over_comap_aut g (hw q)) (hoff q hq).2.2.1

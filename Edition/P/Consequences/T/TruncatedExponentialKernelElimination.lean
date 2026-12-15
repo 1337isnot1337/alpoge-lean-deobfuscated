@@ -309,7 +309,7 @@ private theorem det_mul_gamma_eq_adjugate (h : SeriesMatchingConditions c A κ �
       truncationMap R n (κ * ((1 - kernel c A n).adjugate *ᵥ initialTerm c n) p) := by
   set π := truncationMap R n
   set W := π.mapMatrix (1 - kernel c A n)
-  have hWitness : W *ᵥ (fun q => π (γ q.1 q.2)) = π κ • fun q => π (initialTerm c n q) := by
+  have hMulVecEq : W *ᵥ (fun q => π (γ q.1 q.2)) = π κ • fun q => π (initialTerm c n q) := by
     funext q
     simp only [Matrix.mulVec, dotProduct, RingHom.mapMatrix_apply, Matrix.map_apply,
       Matrix.sub_apply, Matrix.one_apply, map_sub, MonoidWithZeroHom.map_ite_one_zero, sub_mul,
@@ -317,7 +317,7 @@ private theorem det_mul_gamma_eq_adjugate (h : SeriesMatchingConditions c A κ �
       smul_eq_mul, W]
     rw [gamma_kernel_equation h q]
     ring
-  have h2 := congrFun (congrArg (W.adjugate *ᵥ ·) hWitness) p
+  have h2 := congrFun (congrArg (W.adjugate *ᵥ ·) hMulVecEq) p
   simp only [Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.mulVec_smul, Matrix.smul_mulVec,
     Matrix.one_mulVec, Pi.smul_apply, smul_eq_mul] at h2
   have hadj : (1 - kernel c A n).adjugate.map π = W.adjugate := RingHom.map_adjugate π _
@@ -363,7 +363,7 @@ private theorem sum_cut_weights_le {s n : ℕ} (hs : 0 < s) :
       have hcard : ((range n).filter fun k => k < 6 * s).card ≤ 6 * s :=
         (Finset.card_le_card fun k hk => by
           simp only [Finset.mem_filter] at hk; simpa using hk.2).trans (Finset.card_range _).le
-      have hCardCast : ((((range n).filter fun k => k < 6 * s).card : ℕ) : ℝ) ≤ 6 * (s : ℝ) := by
+      have hSmallCard : ((((range n).filter fun k => k < 6 * s).card : ℕ) : ℝ) ≤ 6 * (s : ℝ) := by
         exact_mod_cast hcard
       nlinarith
   · intro k _ hk
@@ -384,10 +384,9 @@ private theorem one_sub_kernel_entry_mem (hsum : SumIntDetClosure) {g n s : ℕ}
       A l k i j ∈ S.V (Pi.single l (k + 1 : ℤ) + Pi.single i (j : ℤ)) 6 g)
     (p q : M × Fin n) :
     (1 - kernel c A n) p q ∈
-      (truncatedSeriesRestriction hsum S s n).V (-kernelIndexWeight p + kernelIndexWeight q) (truncatedWeight s p +
-          0) (g + 4 * n + 1) := by
+      (truncatedSeriesRestriction hsum S s n).V (-kernelIndexWeight p + kernelIndexWeight q) (truncatedWeight s p + 0) (g + 4 * n + 1) := by
   refine ⟨fun h => absurd h (by omega), fun m hm => ?_⟩
-  have hLogBound5 : 0 ≤ truncatedWeight s p + 0 + (m : ℝ) / s :=
+  have hBoundNonneg : 0 ≤ truncatedWeight s p + 0 + (m : ℝ) / s :=
     add_nonneg (add_nonneg (le_max_left _ _) le_rfl) (by positivity)
   have hk := p.2.isLt
   refine S.mono _ _ _ (g + 4 * n + 1) _ le_rfl (le_truncation_level (by omega)) ?_
@@ -398,7 +397,7 @@ private theorem one_sub_kernel_entry_mem (hsum : SumIntDetClosure) {g n s : ℕ}
     · subst hpq
       rw [neg_add_cancel, coeff_one]
       split_ifs
-      · exact S.mono _ _ _ _ _ hLogBound5 (Nat.zero_le _) S.one_mem
+      · exact S.mono _ _ _ _ _ hBoundNonneg (Nat.zero_le _) S.one_mem
       · exact S.zero_mem _ _ _
     · simpa using S.zero_mem (-kernelIndexWeight p + kernelIndexWeight q) (truncatedWeight s p + 0 + m / s) (g + 4 * n)
   · simp only [kernel, Matrix.of_apply, map_sum]
@@ -501,11 +500,11 @@ private theorem fifth_power_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (b : �
   have h3 : ((b + 2) ^ 2) ^ 3 ≤ (G b + 2) ^ 3 := Nat.pow_le_pow_left (by omega) 3
   have h4 : (b + 2) ^ 5 ≤ ((b + 2) ^ 2) ^ 3 := (pow_mul (b + 2) 2 3).symm ▸ Nat.pow_le_pow_right
     (by omega) (by norm_num)
-  have hGDivE : ∀ x, x ≤ G x := fun x =>
+  have hLeG : ∀ x, x ≤ G x := fun x =>
     le_trans (by omega : x ≤ x + 2) ((Nat.le_self_pow (by omega) (x + 2)).trans (hG.1.2 x))
   calc (b + 2) ^ 5 ≤ G (G b) := h4.trans (h3.trans h2)
     _ = G^[2] b := rfl
-    _ ≤ G^[99] b := Function.monotone_iterate_of_id_le hGDivE (by norm_num : 2 ≤ 99) b
+    _ ≤ G^[99] b := Function.monotone_iterate_of_id_le hLeG (by norm_num : 2 ≤ 99) b
     _ ≤ G' b := hG.2 b
 
 end TruncatedKernelElimination

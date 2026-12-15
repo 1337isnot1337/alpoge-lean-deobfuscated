@@ -58,7 +58,7 @@ theorem IsGoodReductionOver.exists_separating_reduction [CharZero k] {K : Type} 
   obtain ⟨f, hf⟩ : ∃ f : K, derivativeWrt residueField6 (R.residueMap8 x) (R.residueMap8 (algebraMap K L f)) ≠ 0 := by
     by_contra imported_bound_spec
     push Not at imported_bound_spec
-    have hKer : ∀ b ∈ adjoin residueField6 (Set.range fun f : K => R.residueMap8 (algebraMap K L f)),
+    have hAdjoinMem : ∀ b ∈ adjoin residueField6 (Set.range fun f : K => R.residueMap8 (algebraMap K L f)),
         derivativeWrt residueField6 (R.residueMap8 x) b = 0 := by
       intro b hb
       induction hb using IntermediateField.adjoin_induction with
@@ -69,7 +69,7 @@ theorem IsGoodReductionOver.exists_separating_reduction [CharZero k] {K : Type} 
       | add a b _ _ ha hb => rw [map_add, ha, hb, add_zero]
       | inv a _ ha => rw [Derivation.leibniz_inv, ha, smul_zero]
       | mul a b _ _ ha hb => rw [Derivation.leibniz, ha, hb, smul_zero, smul_zero, add_zero]
-    have h1 := hKer (R.residueMap8 x) (by rw [h.heightBound22]; exact IntermediateField.mem_top)
+    have h1 := hAdjoinMem (R.residueMap8 x) (by rw [h.heightBound22]; exact IntermediateField.mem_top)
     rw [derivative_self hx.reductionCondition] at h1
     exact one_ne_zero h1
   exact ⟨f, hg.separating_reduction_of_residue ((isSeparating_iff_derivative_ne_zero hx.reductionCondition).2 hf)⟩

@@ -79,7 +79,7 @@ private theorem inStalkSpan_D_stalk {x : V.X} {b : Fin (V.M + 1)} (hxb : x ∈ (
   have hU : IsAffineOpen (V.chart2 b).1 := (V.chart2 b).2
   have hadj : ∀ p ∈ Algebra.adjoin k (Set.range fun i => V.coord i / V.coord b),
       IsRegularAt2 x p := fun p hp => (V.regularIff b p).2 hp x hxb
-  have hSection : ∀ r : Γ(V.X, (V.chart2 b).1), inStalkSpan x w (KaehlerDifferential.D k V.K
+  have hDiffSection : ∀ r : Γ(V.X, (V.chart2 b).1), inStalkSpan x w (KaehlerDifferential.D k V.K
       (algebraMap _ V.K (V.X.presheaf.germ _ x hxb r))) := by
     intro r
     refine inStalkSpan_D_of_adjoin hg hadj ((V.regularIff b _).1 fun z hz => ?_)
@@ -93,21 +93,21 @@ private theorem inStalkSpan_D_stalk {x : V.X} {b : Fin (V.M + 1)} (hxb : x ∈ (
   dsimp only at hrs
   have hspec := IsLocalization.mk'_spec (V.X.presheaf.stalk x) r s
   rw [hrs, RingHom.algebraMap_toAlgebra] at hspec
-  obtain ⟨v, hWitness⟩ := (IsLocalization.map_units (V.X.presheaf.stalk x) s).exists_left_inv
-  rw [RingHom.algebraMap_toAlgebra] at hWitness
-  have hAEstimate := congrArg (algebraMap (V.X.presheaf.stalk x) V.K) hspec
-  have hv' := congrArg (algebraMap (V.X.presheaf.stalk x) V.K) hWitness
-  rw [map_mul] at hAEstimate hv'
+  obtain ⟨v, hvInv⟩ := (IsLocalization.map_units (V.X.presheaf.stalk x) s).exists_left_inv
+  rw [RingHom.algebraMap_toAlgebra] at hvInv
+  have hSpecImage := congrArg (algebraMap (V.X.presheaf.stalk x) V.K) hspec
+  have hv' := congrArg (algebraMap (V.X.presheaf.stalk x) V.K) hvInv
+  rw [map_mul] at hSpecImage hv'
   rw [map_one] at hv'
   have key : KaehlerDifferential.D k V.K (algebraMap _ V.K a) = algebraMap _ V.K v •
       (KaehlerDifferential.D k V.K (algebraMap _ V.K (V.X.presheaf.germ _ x hxb r)) -
         algebraMap _ V.K a • KaehlerDifferential.D k V.K
           (algebraMap _ V.K (V.X.presheaf.germ _ x hxb s))) := by
-    rw [← hAEstimate, Derivation.leibniz, add_sub_cancel_left, smul_smul, hv', one_smul]
+    rw [← hSpecImage, Derivation.leibniz, add_sub_cancel_left, smul_smul, hv', one_smul]
   rw [key]
-  exact ((hSection r).sub2 ((hSection s).smul a)).smul v
+  exact ((hDiffSection r).sub2 ((hDiffSection s).smul a)).smul v
 
-private theorem exists_local_differential_frame [NumberField k] (hAction : RegularParamsSpanDifferentials)
+private theorem exists_local_differential_frame [NumberField k] (regularParams : RegularParamsSpanDifferentials)
     (V : SmoothProjModel k) (D : V.X.IdealSheafData) (hD : IsStrictNormalCrossingsDivisor D) (x' : V.X)
     (hClosed4 : IsClosed ({x'} : Set V.X)) :
     ∃ (U : V.X.affineOpens) (f : Fin V.dim → Γ(V.X, U.1)) (J : Finset (Fin V.dim))
@@ -116,8 +116,8 @@ private theorem exists_local_differential_frame [NumberField k] (hAction : Regul
         inStalkSpan x (fun i => KaehlerDifferential.D k V.K
           (algebraMap _ V.K (V.X.presheaf.germ U.1 x hx (f i))))
           (KaehlerDifferential.D k V.K (algebraMap _ V.K a)) := by
-  obtain ⟨-, U, hy, n, f, J, hfJ, hUProp⟩ := hD x'
-  obtain ⟨rfl, hdiff⟩ := hAction k V x' hClosed4 n _ hfJ
+  obtain ⟨-, U, hy, n, f, J, hJSpec, hSmooth42⟩ := hD x'
+  obtain ⟨rfl, hdiff⟩ := regularParams k V x' hClosed4 n _ hJSpec
   simp only [Fin.cast_eq_self] at hdiff
   obtain ⟨b, hb⟩ := V.covers2 x'
   have hreg : ∀ i, ∃ a : V.X.presheaf.stalk x', algebraMap _ V.K a = V.coord i / V.coord b :=
@@ -126,23 +126,23 @@ private theorem exists_local_differential_frame [NumberField k] (hAction : Regul
   choose e he using fun i => hdiff (a i)
   choose O hO s hs using fun i j => V.X.presheaf.exists_germ_eq (e i j)
   refine ⟨U, f, J, U.1 ∩ (V.chart2 b).1 ∩ ⋂ i, ⋂ j, (O i j : Set V.X), ?_,
-    ⟨⟨hy, hb⟩, Set.mem_iInter₂.2 hO⟩, fun z hz => hz.1.1, hUProp, ?_⟩
+    ⟨⟨hy, hb⟩, Set.mem_iInter₂.2 hO⟩, fun z hz => hz.1.1, hSmooth42, ?_⟩
   · exact (U.1.isOpen.inter (V.chart2 b).1.isOpen).inter
       (isOpen_iInter_of_finite fun i => isOpen_iInter_of_finite fun j => (O i j).isOpen)
   · intro x hxU hx a'
-    have hXIntegral : ∀ i j, x ∈ O i j := Set.mem_iInter₂.1 hx.2
-    refine inStalkSpan_D_stalk hx.1.2 (fun i => ⟨fun j => V.X.presheaf.germ (O i j) x (hXIntegral i j)
+    have hxMemO : ∀ i j, x ∈ O i j := Set.mem_iInter₂.1 hx.2
+    refine inStalkSpan_D_stalk hx.1.2 (fun i => ⟨fun j => V.X.presheaf.germ (O i j) x (hxMemO i j)
       (s i j), ?_⟩) a'
     rw [← ha i, he i]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [← hs i j, algebra_map_germ_eq_of_mem (hO i j) (hXIntegral i j), algebra_map_germ_eq_of_mem hy hxU]
+    rw [← hs i j, algebra_map_germ_eq_of_mem (hO i j) (hxMemO i j), algebra_map_germ_eq_of_mem hy hxU]
 
-theorem exists_divisor_coordinates (hCP : ClosedPointSpecialization)
-    (hAction : RegularParamsSpanDifferentials) {k : Type} [Field k] [NumberField k]
+theorem exists_divisor_coordinates (hClosedPoint : ClosedPointSpecialization)
+    (regularParams : RegularParamsSpanDifferentials) {k : Type} [Field k] [NumberField k]
     (V : SmoothProjModel k) (D : V.X.IdealSheafData) (hD : IsStrictNormalCrossingsDivisor D) :
     ∃ (t : ℕ) (u : Fin t → V.K), AdaptedDifferentialGenerators D u := by
-  choose U f J W hOpenW hxW hWU hUProp hdiff using
-    fun p : {x' : V.X // IsClosed ({x'} : Set V.X)} => exists_local_differential_frame hAction V D hD p.1 p.2
+  choose U f J W hOpen44 hxW hWU hSmooth42 hdiff using
+    fun p : {x' : V.X // IsClosed ({x'} : Set V.X)} => exists_local_differential_frame regularParams V D hD p.1 p.2
   have hcomp : IsCompact (Set.univ : Set V.X) := by
     have : (Set.univ : Set V.X) = ⋃ b, ((V.chart2 b).1 : Set V.X) := by
       ext x
@@ -151,15 +151,15 @@ theorem exists_divisor_coordinates (hCP : ClosedPointSpecialization)
     exact isCompact_iUnion fun b => (V.chart2 b).2.isCompact
   have hcov : (Set.univ : Set V.X) ⊆ ⋃ p, W p := by
     intro x _
-    obtain ⟨x', -, hxx', hClosed4⟩ := hCP k V x ⊤ (by simp)
-    exact Set.mem_iUnion.2 ⟨⟨x', hClosed4⟩, hxx'.mem_open (hOpenW _) (hxW _)⟩
-  obtain ⟨T, hT⟩ := hcomp.elim_finite_subcover W hOpenW hcov
+    obtain ⟨x', -, hxx', hClosed4⟩ := hClosedPoint k V x ⊤ (by simp)
+    exact Set.mem_iUnion.2 ⟨⟨x', hClosed4⟩, hxx'.mem_open (hOpen44 _) (hxW _)⟩
+  obtain ⟨T, hT⟩ := hcomp.elim_finite_subcover W hOpen44 hcov
   let F : T × Fin V.dim → V.K := fun q =>
     algebraMap _ V.K (V.X.presheaf.germ (U q.1.1).1 q.1.1.1 (hWU _ (hxW _)) (f q.1.1 q.2))
   refine ⟨Fintype.card (T × Fin V.dim), F ∘ (Fintype.equivFin _).symm, fun x => ?_⟩
   obtain ⟨p, hpT, hxp⟩ := Set.mem_iUnion₂.1 (hT (Set.mem_univ x))
   refine ⟨fun i => V.X.presheaf.germ (U p).1 x (hWU p hxp) (f p i), J p, U p, hWU p hxp,
-    ∏ i ∈ J p, f p i, hdiff p x (hWU p hxp) hxp, hUProp p, ⟨1, by simp [map_prod]⟩,
+    ∏ i ∈ J p, f p i, hdiff p x (hWU p hxp) hxp, hSmooth42 p, ⟨1, by simp [map_prod]⟩,
     fun i _ => ⟨Fintype.equivFin _ (⟨p, hpT⟩, i), ?_⟩⟩
   rw [Function.comp_apply, Equiv.symm_apply_apply]
   exact algebra_map_germ_eq_of_mem (X := V.X) _ _ _

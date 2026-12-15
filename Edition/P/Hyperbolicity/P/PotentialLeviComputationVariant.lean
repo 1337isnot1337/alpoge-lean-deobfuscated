@@ -63,17 +63,17 @@ private lemma contDiffAt_log_sq_norm {y : ComplexVec N} (hy : y ≠ 0) : ContDif
 
 private lemma analyticAt_weierstrassCoords (C : Pair N n) {X : ℂ → ComplexVec N} {c : ℂ → Fin n → ComplexVec C.R} {z : ℂ}
     (hX : AnalyticAt ℂ X z) (hc : AnalyticAt ℂ c z) : AnalyticAt ℂ (fun t => C.valueFrame (X t) (c t)) z := by
-  have hXCoordNondeg : ∀ i, AnalyticAt ℂ (fun t => X t i) z := analyticAt_pi_iff.1 hX
-  have hPolyBound4 : ∀ p : MvPolynomial (Fin N) ℂ, AnalyticAt ℂ (fun t => MvPolynomial.eval (X t) p) z := fun p => by
-    simpa [MvPolynomial.coe_aeval_eq_eval] using AnalyticAt.aeval_mvPolynomial (A := ℂ) hXCoordNondeg p
+  have hCompAnalytic : ∀ i, AnalyticAt ℂ (fun t => X t i) z := analyticAt_pi_iff.1 hX
+  have hPolyEvalAnalytic : ∀ p : MvPolynomial (Fin N) ℂ, AnalyticAt ℂ (fun t => MvPolynomial.eval (X t) p) z := fun p => by
+    simpa [MvPolynomial.coe_aeval_eq_eval] using AnalyticAt.aeval_mvPolynomial (A := ℂ) hCompAnalytic p
   have hci : ∀ j i, AnalyticAt ℂ (fun t => c t j i) z := fun j =>
     analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hc j)
   refine analyticAt_pi_iff.2 fun a => analyticAt_pi_iff.2 fun l => ?_
   induction a using Fin.cases with
-  | zero => simpa [Pair.valueFrame] using hPolyBound4 (C.euler l)
+  | zero => simpa [Pair.valueFrame] using hPolyEvalAnalytic (C.euler l)
   | succ j =>
     simp only [Pair.valueFrame, Fin.cons_succ, evalFieldCombination]
-    convert Finset.analyticAt_sum Finset.univ fun i _ => (hci j i).mul (hPolyBound4 (C.value i l)) using 1
+    convert Finset.analyticAt_sum Finset.univ fun i _ => (hci j i).mul (hPolyEvalAnalytic (C.value i l)) using 1
     ext t
     simp [Finset.sum_apply]
 
@@ -85,32 +85,32 @@ theorem levi_potential_eq_triple_form (hL : leviFormCalculus) (hPolyBound17 : Gr
   have hB0 := hB.self_of_nhds
   have hXNe : X z ≠ 0 := hB0.1.1
   have hXR : ContDiffAt ℝ 2 X z := (hX.contDiffAt (n := 2)).restrict_scalars ℝ
-  have hLocal26 : ContDiffAt ℝ 2 (fun t => C.valueFrame (X t) (c t)) z :=
+  have hCoordsSmooth : ContDiffAt ℝ 2 (fun t => C.valueFrame (X t) (c t)) z :=
     ((analyticAt_weierstrassCoords C.toPair hX hc).contDiffAt (n := 2)).restrict_scalars ℝ
-  have hEstimate2 : 0 < blockMinGram (C.valueFrame (X z) (c z)) := ((hPolyBound17 C.P (n + 1)).1 _).2.1.2 hB0.2
+  have hNormPos : 0 < blockMinGram (C.valueFrame (X z) (c z)) := ((hPolyBound17 C.P (n + 1)).1 _).2.1.2 hB0.2
   have h1 : ContDiffAt ℝ 2 (fun t => Real.log (blockMinGram (C.valueFrame (X t) (c t)))) z :=
-    (contDiffAt_blockMinGram hLocal26).log hEstimate2.ne'
-  have hlog : ContDiffAt ℝ 2 (fun w => Real.log (normSq2 w)) (X z) := contDiffAt_log_sq_norm hXNe
-  have h2 : ContDiffAt ℝ 2 (fun t => Real.log (normSq2 (X t))) z := hlog.comp z hXR
+    (contDiffAt_blockMinGram hCoordsSmooth).log hNormPos.ne'
+  have hLogSmooth : ContDiffAt ℝ 2 (fun w => Real.log (normSq2 w)) (X z) := contDiffAt_log_sq_norm hXNe
+  have h2 : ContDiffAt ℝ 2 (fun t => Real.log (normSq2 (X t))) z := hLogSmooth.comp z hXR
   have hφ2 : ContDiffAt ℝ 2 φ (X z) :=
     (hφ.1.contDiffAt (isOpen_compl_singleton.mem_nhds hXNe)).of_le (by simp)
   have h3 : ContDiffAt ℝ 2 (fun t => φ (X t)) z := hφ2.comp z hXR
-  have hWeightDiff : (fun t => C.weightedLogGramPotential δ φ (X t) (c t)) = fun t =>
+  have hFunEq : (fun t => C.weightedLogGramPotential δ φ (X t) (c t)) = fun t =>
       (1 + δ) * Real.log (blockMinGram (C.valueFrame (X t) (c t))) -
         (((n : ℝ) + 1) * ((C.k : ℝ) + 1) - δ) * Real.log (normSq2 (X t)) + φ (X t) := rfl
   refine ⟨?_, ?_⟩
-  · rw [hWeightDiff]
+  · rw [hFunEq]
     exact ((contDiffAt_const.mul h1).sub (contDiffAt_const.mul h2)).add h3
-  · rw [hWeightDiff, levi_linear_combination2 h1 h2 h3]
+  · rw [hFunEq, levi_linear_combination2 h1 h2 h3]
     have e1 := C.isGaussUnit.2.2 X c z hX hc hB
     have e2 : leviForm2 (fun t => Real.log (normSq2 (X t))) z 1 = projectiveMetricSq (X z) (deriv X z) := by
       rw [show (fun t => Real.log (normSq2 (X t))) = (fun w => Real.log (normSq2 w)) ∘ X from rfl,
-        hL.2.1 ℂ (ComplexVec N) _ X z 1 hlog hX]
+        hL.2.1 ℂ (ComplexVec N) _ X z 1 hLogSmooth hX]
       exact (((hPolyBound17 N 0).2 (X z) hXNe).2 _).1
-    have e3 : leviForm2 (fun t => φ (X t)) z 1 = leviForm2 φ (X z) (deriv X z) := by
+    have hLeviComp : leviForm2 (fun t => φ (X t)) z 1 = leviForm2 φ (X z) (deriv X z) := by
       rw [show (fun t => φ (X t)) = φ ∘ X from rfl, hL.2.1 ℂ (ComplexVec N) _ X z 1 hφ2 hX]
       rfl
-    rw [e1, e2, e3]
+    rw [e1, e2, hLeviComp]
     rfl
 
 end ArithmeticCore.Hyperbolic2.Log2.PotentialLeviComputation

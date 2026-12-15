@@ -50,10 +50,10 @@ theorem isIntegral_mod_scalarStableIdeal (hB : Bounded2) (hO : IsAdicComplete (I
     obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective q
     rw [Ideal.Quotient.eq_zero_iff_mem]
     intro c
-    obtain ⟨z, hz, hInput5⟩ := hq c
+    obtain ⟨z, hz, hIdeal⟩ := hq c
     have h1 : Ideal.Quotient.mk I (c • y) = Ideal.Quotient.mk I z := by
       rw [← Ideal.Quotient.mkₐ_eq_mk F, map_smul]
-      simpa using hInput5.symm
+      simpa using hIdeal.symm
     have h2 : c • y - z ∈ I := Ideal.Quotient.eq.mp h1
     simpa using C.add_mem (mem_of_mem_scalarStableIdeal C hC h2) hz
 
@@ -68,13 +68,13 @@ theorem scalarStableIdeal_coprime_of_sup_top (hB : Bounded2) (hO : IsAdicComplet
   let _ : Field (E ⧸ m) := Ideal.Quotient.field m
   have key : ∀ (D : Subalgebra O E) (hD : ∀ e : E, ∃ a : O, a ≠ 0 ∧ a • e ∈ D),
       scalarStableIdeal F D hD ≤ m → D ≤ (integralClosure O (E ⧸ m)).comap (Ideal.Quotient.mkₐ O m) := by
-    intro D hD hUpperBound2 y hy
-    have := (isIntegral_mod_scalarStableIdeal hB hO D hD y hy).map (Ideal.Quotient.factorₐ O hUpperBound2)
+    intro D hD hImageNeZero y hy
+    have := (isIntegral_mod_scalarStableIdeal hB hO D hD y hy).map (Ideal.Quotient.factorₐ O hImageNeZero)
     exact (mem_integralClosure_iff O _).mpr (by simpa using this)
   have hAllMem5 := sup_le (key C hC (le_sup_left.trans hle)) (key C' hC' (le_sup_right.trans hle))
   rw [h] at hAllMem5
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible O
-  have hVarpiPos : algebraMap O F ϖ ≠ 0 := by
+  have hIrreducible : algebraMap O F ϖ ≠ 0 := by
     intro h0; exact hϖ.ne_zero (IsFractionRing.injective O F (by rw [h0, map_zero]))
   have hx : IsIntegral O (algebraMap F (E ⧸ m) (algebraMap O F ϖ)⁻¹) := by
     have := hAllMem5 (Algebra.mem_top : algebraMap F E (algebraMap O F ϖ)⁻¹ ∈ ⊤)
@@ -85,7 +85,7 @@ theorem scalarStableIdeal_coprime_of_sup_top (hB : Bounded2) (hO : IsAdicComplet
   obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.mp hx'
   apply hϖ.not_isUnit
   refine isUnit_iff_exists_inv.mpr ⟨y, IsFractionRing.injective O F ?_⟩
-  rw [map_mul, hy, map_one, mul_inv_cancel₀ hVarpiPos]
+  rw [map_mul, hy, map_one, mul_inv_cancel₀ hIrreducible]
 
 theorem importedComplete (hB : Bounded2) (hO : IsAdicComplete (IsLocalRing.maximalIdeal O) O)
     [FiniteDimensional F E]
@@ -225,12 +225,12 @@ theorem scaleParameter (hmax : (IsLocalRing.maximalIdeal O).map (algebraMap O O'
     IsLocalRing.maximalIdeal O') {s : O'} (hs : s ≠ 0) :
     IsUnit (algebraMap O' (O' ⊗[O] E) s) := by
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible O
-  have hTwoFifthsBetaLeVarpi : Irreducible (algebraMap O O' ϖ) := by
+  have hIsUnit : Irreducible (algebraMap O O' ϖ) := by
     rw [IsDiscreteValuationRing.irreducible_iff_uniformizer, ← hmax,
       (IsDiscreteValuationRing.irreducible_iff_uniformizer ϖ).mp hϖ, Ideal.map_span,
       Set.image_singleton]
-  obtain ⟨n, u, hu⟩ := IsDiscreteValuationRing.associated_pow_irreducible hs hTwoFifthsBetaLeVarpi
-  have hUnit6 : IsUnit (algebraMap O' (O' ⊗[O] E) (algebraMap O O' ϖ)) := by
+  obtain ⟨n, u, hu⟩ := IsDiscreteValuationRing.associated_pow_irreducible hs hIsUnit
+  have htNeZero : IsUnit (algebraMap O' (O' ⊗[O] E) (algebraMap O O' ϖ)) := by
     rw [← IsScalarTower.algebraMap_apply,
       ← (Algebra.TensorProduct.includeRight : E →ₐ[O] O' ⊗[O] E).commutes]
     refine IsUnit.map _ ?_
@@ -238,7 +238,7 @@ theorem scaleParameter (hmax : (IsLocalRing.maximalIdeal O).map (algebraMap O O'
     refine IsUnit.map _ (Ne.isUnit ?_)
     intro h0
     exact hϖ.ne_zero (IsFractionRing.injective O F (by rw [h0, map_zero]))
-  have : IsUnit (algebraMap O' (O' ⊗[O] E) (s * u)) := by rw [hu, map_pow]; exact hUnit6.pow n
+  have : IsUnit (algebraMap O' (O' ⊗[O] E) (s * u)) := by rw [hu, map_pow]; exact htNeZero.pow n
   rw [map_mul] at this
   exact isUnit_of_mul_isUnit_left this
 
@@ -260,12 +260,12 @@ theorem finite_dimensional_tensor_of_fraction_ring (hinj : Function.Injective (a
       zero_mem' := by simp only [Set.mem_ofPred_eq, tmul_zero]; exact V.zero_mem
       smul_mem' := fun c e he => by
         obtain ⟨o, t, ht, hc⟩ := IsFractionRing.div_surjective O c
-        have hPos12 : t ≠ 0 := nonZeroDivisors.ne_zero ht
+        have hvMem : t ≠ 0 := nonZeroDivisors.ne_zero ht
         have htF : algebraMap O F t ≠ 0 := by
-          intro h0; exact hPos12 (IsFractionRing.injective O F (by rw [h0, map_zero]))
+          intro h0; exact hvMem (IsFractionRing.injective O F (by rw [h0, map_zero]))
         have ht' : algebraMap O' F' (algebraMap O O' t) ≠ 0 :=
           (map_ne_zero_iff _ (IsFractionRing.injective O' F')).mpr
-            ((map_ne_zero_iff _ hinj).mpr hPos12)
+            ((map_ne_zero_iff _ hinj).mpr hvMem)
         have hE : t • (c • e) = o • e := by
           rw [← algebraMap_smul F t (c • e), smul_smul, ← hc, mul_div_cancel₀ _ htF,
             algebraMap_smul]
@@ -281,8 +281,8 @@ theorem finite_dimensional_tensor_of_fraction_ring (hinj : Function.Injective (a
     intro e
     have hsP : Submodule.span F (s : Set E) ≤ P := by
       rw [Submodule.span_le]
-      intro v hWitness
-      exact Submodule.subset_span (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hWitness))
+      intro v hMaxIdeal
+      exact Submodule.subset_span (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hMaxIdeal))
     rw [hs] at hsP
     exact hsP Submodule.mem_top
   rw [eq_top_iff]
@@ -305,20 +305,20 @@ theorem exists_simultaneous_tensor_approximation (hmax : (IsLocalRing.maximalIde
   classical
   cases nonempty_fintype ι
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible O
-  have hSpan : IsLocalRing.maximalIdeal O' = Ideal.span {algebraMap O O' ϖ} := by
+  have hProdMem : IsLocalRing.maximalIdeal O' = Ideal.span {algebraMap O O' ϖ} := by
     rw [← hmax, (IsDiscreteValuationRing.irreducible_iff_uniformizer ϖ).mp hϖ, Ideal.map_span,
       Set.image_singleton]
   induction z using TensorProduct.inductionOn with
   | tmul y e =>
     choose a ha hae using fun i => hC i e
-    have hCommon2 : ∀ i, (∏ j, a j) • e ∈ C i := by
+    have b1_2 : ∀ i, (∏ j, a j) • e ∈ C i := by
       intro i
       rw [← Finset.mul_prod_erase Finset.univ a (Finset.mem_univ i), mul_comm, mul_smul]
       exact (C i).smul_mem (hae i) _
     have hNonzero : (∏ j, a j) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun j _ => ha j
     obtain ⟨n, u, hu⟩ := IsDiscreteValuationRing.associated_pow_irreducible hNonzero hϖ
     obtain ⟨x, hx⟩ := hDense2 n y
-    rw [hSpan, Ideal.span_singleton_pow, Ideal.mem_span_singleton'] at hx
+    rw [hProdMem, Ideal.span_singleton_pow, Ideal.mem_span_singleton'] at hx
     obtain ⟨w, hw⟩ := hx
     refine ⟨x • e, fun i => ?_⟩
     have h1 : (1 : O') ⊗ₜ[O] (x • e) = algebraMap O O' x ⊗ₜ[O] e := by
@@ -332,11 +332,11 @@ theorem exists_simultaneous_tensor_approximation (hmax : (IsLocalRing.maximalIde
         (w * algebraMap O O' ↑u) ⊗ₜ[O] ((∏ j, a j) • e) := by
       rw [h1, h2, ← sub_tmul, map_pow, hw]
     rw [h3]
-    exact tmul_mem_ext (C i) _ (hCommon2 i)
+    exact tmul_mem_ext (C i) _ (b1_2 i)
   | add hConstReduction hProductReduction h1 h2 =>
-    obtain ⟨b1, hb1⟩ := h1
-    obtain ⟨b2, hb2⟩ := h2
-    refine ⟨b1 + b2, fun i => ?_⟩
+    obtain ⟨b2_2, hb1⟩ := h1
+    obtain ⟨hExt, hb2⟩ := h2
+    refine ⟨b2_2 + hExt, fun i => ?_⟩
     convert add_mem (hb1 i) (hb2 i) using 1
     rw [tmul_add]
     abel
@@ -348,8 +348,8 @@ end chinese_remainder_holds
 open TensorProduct
 
 theorem chinese_remainder_holds : ValuationPowerOfCompletionBounds := by
-  intro hCAux7 hB O F _ _ _ _ _ _ E ι _ _ _ _ _ _ C hC hp e
-  obtain ⟨O', _, _, _, _, hcomp, hmax, _, hDense2⟩ := hCAux7 O
+  intro hInvariant hB O F _ _ _ _ _ _ E ι _ _ _ _ _ _ C hC hp e
+  obtain ⟨O', _, _, _, _, hcomp, hmax, _, hDense2⟩ := hInvariant O
   have hinj := chinese_remainder_holds.inj (O' := O') hmax
   let g : FractionRing O' →+* O' ⊗[O] E := IsLocalization.lift (M := nonZeroDivisors O')
     (g := algebraMap O' (O' ⊗[O] E))

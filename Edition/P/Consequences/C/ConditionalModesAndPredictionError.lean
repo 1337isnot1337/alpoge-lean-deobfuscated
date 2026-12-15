@@ -79,10 +79,10 @@ theorem conditionalProb_pos_of_weight_pos {ω : Ω} (h : ω ∈ μ.supp) (hw : 0
 omit hμ in
 theorem conditionalProb_le_one_sub_error {ω : Ω} (h : ω ∈ μ.supp) :
     conditionalProb μ x al (x ω) (al ω) ≤ 1 - conditionalModeError μ x al (al ω) := by
-  have hNonzero : (μ.supp.image x).Nonempty := ⟨x ω, mem_image_of_mem x h⟩
+  have hImageNonempty : (μ.supp.image x).Nonempty := ⟨x ω, mem_image_of_mem x h⟩
   unfold conditionalModeError conditionalMode
-  simp only [hNonzero, ↓reduceDIte, sub_sub_cancel]
-  exact (Classical.choose_spec (Finset.exists_max_image _ (fun g => conditionalProb μ x al g (al ω)) hNonzero)).2 (x ω)
+  simp only [hImageNonempty, ↓reduceDIte, sub_sub_cancel]
+  exact (Classical.choose_spec (Finset.exists_max_image _ (fun g => conditionalProb μ x al g (al ω)) hImageNonempty)).2 (x ω)
     (mem_image_of_mem x h)
 
 theorem conditionalProb_le_error_of_ne_mode {ω : Ω} (hx : x ω ≠ conditionalMode μ x al (al ω)) :

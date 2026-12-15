@@ -12,8 +12,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module StatementData ArithmeticCore.V.PeriodRepresentation ArithmeticCore.V.AuxiliaryTower
-  ArithmeticCore.V.WittConstruction
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module StatementData ArithmeticCore.V.PeriodRepresentation ArithmeticCore.V.Finite2
+  ArithmeticCore.V.Lifts3
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement2)
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex QuantitativeInputs)
 open ArithmeticCore.UniformSelection.Approximation3 (ChartTree)

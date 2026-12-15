@@ -88,12 +88,12 @@ theorem clear {x : L} (hx : Transcendental E x) {y : L} (hy0 : y ≠ 0)
   let : Algebra E[X] L := (aeval x).toRingHom.toAlgebra
   have : IsScalarTower E[X] E⟮x⟯ L :=
     IsScalarTower.of_algebraMap_eq fun p => (coe_algebraMap_eq_aeval x p).symm
-  obtain ⟨G, hG, hyEq3⟩ := (IsFractionRing.isAlgebraic_iff E[X] E⟮x⟯ L).mpr hy
+  obtain ⟨G, hG, hGEval⟩ := (IsFractionRing.isAlgebraic_iff E[X] E⟮x⟯ L).mpr hy
   obtain ⟨H, hGH, hH⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd G hG 0
   refine ⟨H, ?_, ?_⟩
   · rwa [map_zero, sub_zero, X_dvd_iff] at hH
-  · rw [hGH, map_zero, sub_zero, map_mul, map_pow, aeval_X] at hyEq3
-    have := (mul_eq_zero.mp hyEq3).resolve_left (pow_ne_zero _ hy0)
+  · rw [hGH, map_zero, sub_zero, map_mul, map_pow, aeval_X] at hGEval
+    have := (mul_eq_zero.mp hGEval).resolve_left (pow_ne_zero _ hy0)
     rw [aeval_def] at this
     exact this
 
@@ -172,13 +172,13 @@ theorem bounded_quotient_of_relation {x : L} (hx : Transcendental E x) {y : L} (
       · simp
     · intro hn
       exact absurd (Finset.mem_product.mpr ⟨by simp, hj0⟩) hn
-  have hFEq : F.eval₂ (aeval x).toRingHom y = 0 := by
+  have hEvalZero : F.eval₂ (aeval x).toRingHom y = 0 := by
     rw [← hs, hFDef3, eval₂_finsetSum, evalBivariateSum]
     refine Finset.sum_congr rfl fun ij _ => ?_
     simp [aeval_monomial]
-  obtain ⟨p, q, hqPos2, hp, hq, h⟩ := exists_bounded_degree_fraction_of_root hx hy F hF0 hD hFEq
+  obtain ⟨p, q, hpq, hp, hq, h⟩ := exists_bounded_degree_fraction_of_root hx hy F hF0 hD hEvalZero
   refine ⟨fun j => p.coeff j, fun j => q.coeff j, ⟨q.natDegree,
-    Finset.mem_range.mpr (Nat.lt_succ_of_le hq), leadingCoeff_ne_zero.mpr hqPos2⟩, ?_⟩
+    Finset.mem_range.mpr (Nat.lt_succ_of_le hq), leadingCoeff_ne_zero.mpr hpq⟩, ?_⟩
   rw [← aeval_eq_power_sum q hq, ← aeval_eq_power_sum p hp, h]
 
 end Sums

@@ -43,10 +43,10 @@ private lemma eisenstein_norm_sq_extract_prime {p x y : ℤ} (hp : Prime p)
 
 private lemma gaussian_norm_one_pow_four {K : Type} [Field K] {θ : K} (hθ : θ ^ 2 + 1 = 0)
     {k l : ℤ} (h : k ^ 2 + l ^ 2 = 1) : ((k : K) + l * θ) ^ 4 = 1 := by
-  have hkBound5 : -1 ≤ k := by nlinarith [sq_nonneg l]
-  have hkBound6 : k ≤ 1 := by nlinarith [sq_nonneg l]
-  have hLamBound2 : -1 ≤ l := by nlinarith [sq_nonneg k]
-  have hLogTwo3 : l ≤ 1 := by nlinarith [sq_nonneg k]
+  have hNegOneLeK : -1 ≤ k := by nlinarith [sq_nonneg l]
+  have hKLeOne : k ≤ 1 := by nlinarith [sq_nonneg l]
+  have hNegOneLeL : -1 ≤ l := by nlinarith [sq_nonneg k]
+  have hLLeOne : l ≤ 1 := by nlinarith [sq_nonneg k]
   interval_cases k <;> interval_cases l <;>
     first
     | (norm_num at h; done)
@@ -55,10 +55,10 @@ private lemma gaussian_norm_one_pow_four {K : Type} [Field K] {θ : K} (hθ : θ
 
 private lemma eisenstein_norm_one_pow_six {K : Type} [Field K] {θ : K} (hθ : θ ^ 2 + θ + 1 = 0)
     {k l : ℤ} (h : k ^ 2 - k * l + l ^ 2 = 1) : ((k : K) + l * θ) ^ 6 = 1 := by
-  have hkBound5 : -1 ≤ k := by nlinarith [sq_nonneg (2 * l - k), sq_nonneg (2 * k - l)]
-  have hkBound6 : k ≤ 1 := by nlinarith [sq_nonneg (2 * l - k), sq_nonneg (2 * k - l)]
-  have hLamBound2 : -1 ≤ l := by nlinarith [sq_nonneg (2 * l - k), sq_nonneg (2 * k - l)]
-  have hLogTwo3 : l ≤ 1 := by nlinarith [sq_nonneg (2 * l - k), sq_nonneg (2 * k - l)]
+  have hNegOneLeK : -1 ≤ k := by nlinarith [sq_nonneg (2 * l - k), sq_nonneg (2 * k - l)]
+  have hKLeOne : k ≤ 1 := by nlinarith [sq_nonneg (2 * l - k), sq_nonneg (2 * k - l)]
+  have hNegOneLeL : -1 ≤ l := by nlinarith [sq_nonneg (2 * l - k), sq_nonneg (2 * k - l)]
+  have hLLeOne : l ≤ 1 := by nlinarith [sq_nonneg (2 * l - k), sq_nonneg (2 * k - l)]
   interval_cases k <;> interval_cases l <;>
     first
     | (norm_num at h; done)
@@ -66,23 +66,23 @@ private lemma eisenstein_norm_one_pow_six {K : Type} [Field K] {θ : K} (hθ : �
     | (push_cast; linear_combination (θ ^ 4 - θ ^ 3 + θ - 1) * hθ)
     | (push_cast; linear_combination (θ ^ 4 + 5 * θ ^ 3 + 9 * θ ^ 2 + 6 * θ) * hθ)
 
-private lemma eq_or_inverse_of_power_products {K : Type} [Field K] {z anchor w u u' P Q : K} {n : ℕ}
-    (hz : z * anchor = P) (hP : P ≠ 0) (hu : u * Q = z ^ n) (hu' : u' * Q = w ^ n)
-    (hQ : Q ^ 2 = P ^ n) (h : anchor ^ n * w ^ n = P ^ n ∨ z ^ n * w ^ n = P ^ n) :
+private lemma eq_or_inverse_of_power_products {K : Type} [Field K] {z zBar w u u' P Q : K} {n : ℕ}
+    (hz : z * zBar = P) (hP : P ≠ 0) (hu : u * Q = z ^ n) (hu' : u' * Q = w ^ n)
+    (hQ : Q ^ 2 = P ^ n) (h : zBar ^ n * w ^ n = P ^ n ∨ z ^ n * w ^ n = P ^ n) :
     u' = u ∨ u' * u = 1 := by
-  have hPrimePowLe : P ^ n ≠ 0 := pow_ne_zero n hP
+  have hPPowNe : P ^ n ≠ 0 := pow_ne_zero n hP
   have hQNeZero : Q ≠ 0 := by
     rintro rfl
-    exact hPrimePowLe (by rw [← hQ]; ring)
+    exact hPPowNe (by rw [← hQ]; ring)
   rcases h with h | h
   · left
-    have hzb : anchor ≠ 0 := by
+    have hzb : zBar ≠ 0 := by
       rintro rfl
       exact hP (by rw [← hz]; ring)
     apply mul_right_cancel₀ (mul_ne_zero hQNeZero (pow_ne_zero n hzb))
-    calc u' * (Q * anchor ^ n) = anchor ^ n * w ^ n := by rw [← hu']; ring
-      _ = (z * anchor) ^ n := by rw [h, hz]
-      _ = u * (Q * anchor ^ n) := by rw [mul_pow, ← hu];    ring
+    calc u' * (Q * zBar ^ n) = zBar ^ n * w ^ n := by rw [← hu']; ring
+      _ = (z * zBar) ^ n := by rw [h, hz]
+      _ = u * (Q * zBar ^ n) := by rw [mul_pow, ← hu];    ring
   · right
     apply mul_right_cancel₀ (pow_ne_zero 2 hQNeZero)
     calc u' * u * Q ^ 2 = z ^ n * w ^ n := by rw [← hu, ← hu']; ring
@@ -92,71 +92,71 @@ private lemma gaussian_prime_fourth_power_products {K : Type} [Field K] {p : ℕ
     (hθ : θ ^ 2 + 1 = 0) {a b c d : ℤ} (hab : a ^ 2 + b ^ 2 = p) (hcd : c ^ 2 + d ^ 2 = p) :
     ((a : K) - b * θ) ^ 4 * ((c : K) + d * θ) ^ 4 = (p : K) ^ 4 ∨
       ((a : K) + b * θ) ^ 4 * ((c : K) + d * θ) ^ 4 = (p : K) ^ 4 := by
-  have hZAux : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-  have hBoxLeft : (a * d - b * c) * (a * d + b * c) = p * (d ^ 2 - b ^ 2) := by
+  have hPrimeInt : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
+  have hDetProduct2 : (a * d - b * c) * (a * d + b * c) = p * (d ^ 2 - b ^ 2) := by
     linear_combination d ^ 2 * hab - b ^ 2 * hcd
-  rcases hZAux.dvd_or_dvd (hBoxLeft ▸ dvd_mul_right (p : ℤ) _) with h | h
+  rcases hPrimeInt.dvd_or_dvd (hDetProduct2 ▸ dvd_mul_right (p : ℤ) _) with h | h
   · left
     have hN : (a * c + b * d) ^ 2 + (a * d - b * c) ^ 2 = (p : ℤ) ^ 2 := by
       linear_combination (c ^ 2 + d ^ 2) * hab + (p : ℤ) * hcd
-    obtain ⟨k, l, hk, hl, hCeil⟩ := gaussian_norm_sq_extract_prime hZAux hN h
+    obtain ⟨k, l, hk, hl, hKLNorm⟩ := gaussian_norm_sq_extract_prime hPrimeInt hN h
     have e : ((a : K) - b * θ) * ((c : K) + d * θ) = (p : K) * ((k : K) + l * θ) := by
       have hk' : ((a * c + b * d : ℤ) : K) = ((p * k : ℤ) : K) := by rw [hk]
       have hl' : ((a * d - b * c : ℤ) : K) = ((p * l : ℤ) : K) := by rw [hl]
       push_cast at hk' hl'
       linear_combination (-(b : K) * d) * hθ + hk' + θ * hl'
-    rw [← mul_pow, e, mul_pow, gaussian_norm_one_pow_four hθ hCeil, mul_one]
+    rw [← mul_pow, e, mul_pow, gaussian_norm_one_pow_four hθ hKLNorm, mul_one]
   · right
     have hN : (a * c - b * d) ^ 2 + (a * d + b * c) ^ 2 = (p : ℤ) ^ 2 := by
       linear_combination (c ^ 2 + d ^ 2) * hab + (p : ℤ) * hcd
-    obtain ⟨k, l, hk, hl, hCeil⟩ := gaussian_norm_sq_extract_prime hZAux hN h
+    obtain ⟨k, l, hk, hl, hKLNorm⟩ := gaussian_norm_sq_extract_prime hPrimeInt hN h
     have e : ((a : K) + b * θ) * ((c : K) + d * θ) = (p : K) * ((k : K) + l * θ) := by
       have hk' : ((a * c - b * d : ℤ) : K) = ((p * k : ℤ) : K) := by rw [hk]
       have hl' : ((a * d + b * c : ℤ) : K) = ((p * l : ℤ) : K) := by rw [hl]
       push_cast at hk' hl'
       linear_combination ((b : K) * d) * hθ + hk' + θ * hl'
-    rw [← mul_pow, e, mul_pow, gaussian_norm_one_pow_four hθ hCeil, mul_one]
+    rw [← mul_pow, e, mul_pow, gaussian_norm_one_pow_four hθ hKLNorm, mul_one]
 
 private lemma eisenstein_prime_sixth_power_products {K : Type} [Field K] {p : ℕ} (hp : p.Prime) {θ : K}
     (hθ : θ ^ 2 + θ + 1 = 0) {a b c d : ℤ} (hab : a ^ 2 - a * b + b ^ 2 = p)
     (hcd : c ^ 2 - c * d + d ^ 2 = p) :
     ((a : K) - b - b * θ) ^ 6 * ((c : K) + d * θ) ^ 6 = (p : K) ^ 6 ∨
       ((a : K) + b * θ) ^ 6 * ((c : K) + d * θ) ^ 6 = (p : K) ^ 6 := by
-  have hZAux : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-  have hBoxLeft : (a * d - b * c) * (a * d + b * c - b * d) = p * (d ^ 2 - b ^ 2) := by
+  have hPrimeInt : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
+  have hDetProduct2 : (a * d - b * c) * (a * d + b * c - b * d) = p * (d ^ 2 - b ^ 2) := by
     linear_combination d ^ 2 * hab - b ^ 2 * hcd
-  rcases hZAux.dvd_or_dvd (hBoxLeft ▸ dvd_mul_right (p : ℤ) _) with h | h
+  rcases hPrimeInt.dvd_or_dvd (hDetProduct2 ▸ dvd_mul_right (p : ℤ) _) with h | h
   · left
     have hN : (a * c - b * c + b * d) ^ 2 - (a * c - b * c + b * d) * (a * d - b * c) +
         (a * d - b * c) ^ 2 = (p : ℤ) ^ 2 := by
       linear_combination (c ^ 2 - c * d + d ^ 2) * hab + (p : ℤ) * hcd
-    obtain ⟨k, l, hk, hl, hCeil⟩ := eisenstein_norm_sq_extract_prime hZAux hN h
+    obtain ⟨k, l, hk, hl, hKLNorm⟩ := eisenstein_norm_sq_extract_prime hPrimeInt hN h
     have e : ((a : K) - b - b * θ) * ((c : K) + d * θ) = (p : K) * ((k : K) + l * θ) := by
       have hk' : ((a * c - b * c + b * d : ℤ) : K) = ((p * k : ℤ) : K) := by rw [hk]
       have hl' : ((a * d - b * c : ℤ) : K) = ((p * l : ℤ) : K) := by rw [hl]
       push_cast at hk' hl'
       linear_combination (-(b : K) * d) * hθ + hk' + θ * hl'
-    rw [← mul_pow, e, mul_pow, eisenstein_norm_one_pow_six hθ hCeil, mul_one]
+    rw [← mul_pow, e, mul_pow, eisenstein_norm_one_pow_six hθ hKLNorm, mul_one]
   · right
     have hN : (a * c - b * d) ^ 2 - (a * c - b * d) * (a * d + b * c - b * d) +
         (a * d + b * c - b * d) ^ 2 = (p : ℤ) ^ 2 := by
       linear_combination (c ^ 2 - c * d + d ^ 2) * hab + (p : ℤ) * hcd
-    obtain ⟨k, l, hk, hl, hCeil⟩ := eisenstein_norm_sq_extract_prime hZAux hN h
+    obtain ⟨k, l, hk, hl, hKLNorm⟩ := eisenstein_norm_sq_extract_prime hPrimeInt hN h
     have e : ((a : K) + b * θ) * ((c : K) + d * θ) = (p : K) * ((k : K) + l * θ) := by
       have hk' : ((a * c - b * d : ℤ) : K) = ((p * k : ℤ) : K) := by rw [hk]
       have hl' : ((a * d + b * c - b * d : ℤ) : K) = ((p * l : ℤ) : K) := by rw [hl]
       push_cast at hk' hl'
       linear_combination ((b : K) * d) * hθ + hk' + θ * hl'
-    rw [← mul_pow, e, mul_pow, eisenstein_norm_one_pow_six hθ hCeil, mul_one]
+    rw [← mul_pow, e, mul_pow, eisenstein_norm_one_pow_six hθ hKLNorm, mul_one]
 
 theorem exceptional_parameter_eq_or_inverse : LiftSlopesEqualOrReciprocal := by
   intro K _ _ p j₀ u u' hp hu hu'
   have hp0 : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
   rcases hu with ⟨a, b, θ, ⟨hj, hθ, hab, hu⟩ | ⟨hj, hθ, hab, hu⟩⟩ <;>
-    rcases hu' with ⟨c, d, θ', ⟨hj', hInt2, hcd, hu'⟩ | ⟨hj', hInt2, hcd, hu'⟩⟩ <;>
+    rcases hu' with ⟨c, d, θ', ⟨hj', hCase, hcd, hu'⟩ | ⟨hj', hCase, hcd, hu'⟩⟩ <;>
     try (exfalso; omega)
   · obtain ⟨d₁, hSumSq, hw⟩ : ∃ d₁ : ℤ, c ^ 2 + d₁ ^ 2 = p ∧ (c : K) + d * θ' = c + d₁ * θ := by
-      have : (θ' - θ) * (θ' + θ) = 0 := by linear_combination hInt2 - hθ
+      have : (θ' - θ) * (θ' + θ) = 0 := by linear_combination hCase - hθ
       rcases mul_eq_zero.mp this with h | h
       · exact ⟨d, hcd, by rw [sub_eq_zero.mp h]⟩
       · refine ⟨-d, by linear_combination hcd, ?_⟩
@@ -170,7 +170,7 @@ theorem exceptional_parameter_eq_or_inverse : LiftSlopesEqualOrReciprocal := by
     exact gaussian_prime_fourth_power_products hp hθ hab hSumSq
   · obtain ⟨c₁, d₁, hSumSq, hw⟩ : ∃ c₁ d₁ : ℤ, c₁ ^ 2 - c₁ * d₁ + d₁ ^ 2 = p ∧
         (c : K) + d * θ' = c₁ + d₁ * θ := by
-      have : (θ' - θ) * (θ' + θ + 1) = 0 := by linear_combination hInt2 - hθ
+      have : (θ' - θ) * (θ' + θ + 1) = 0 := by linear_combination hCase - hθ
       rcases mul_eq_zero.mp this with h | h
       · exact ⟨c, d, hcd, by rw [sub_eq_zero.mp h]⟩
       · refine ⟨c - d, -d, by linear_combination hcd, ?_⟩

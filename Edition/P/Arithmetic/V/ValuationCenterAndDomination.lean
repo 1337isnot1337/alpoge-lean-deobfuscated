@@ -40,8 +40,7 @@ theorem X_dvd_map_iff {σ R S : Type*} [CommRing R] [CommRing S] {f : R →+* S}
 
 variable {K : Type} [Field K] [CharZero K]
 
-theorem ring_subset_valuationSubring {n : ℕ} {O : ValuationSubring K} {z : Fin n → K} (hO : ContainsCoords O z) :
-    ∀ a ∈ ring z, a ∈ O := by
+theorem ring_subset_valuationSubring {n : ℕ} {O : ValuationSubring K} {z : Fin n → K} (hO : ContainsCoords O z) : ∀ a ∈ ring z, a ∈ O := by
   intro a ha
   induction ha using Algebra.adjoin_induction with
   | mem x hx =>
@@ -99,7 +98,7 @@ end ValuationDomination
 open ValuationDomination in
 theorem valuation_domination : ValuationDomination := by
   intro K _ _ O n z i hz hO hzi
-  have hInO := ring_subset_valuationSubring hO
+  have hOProp := ring_subset_valuationSubring hO
   let e := hz.aevalEquiv
   have he : ∀ c : MvPolynomial (Fin n) ℚ, ((e c : ring z) : K) = aeval z c := hz.algebraMap_aevalEquiv
   haveI : IsIntegrallyClosed (ring z) := IsIntegrallyClosed.of_equiv e.toRingEquiv
@@ -107,8 +106,8 @@ theorem valuation_domination : ValuationDomination := by
   haveI : Algebra.IsIntegral (ring z) B := ⟨fun x ↦ integralClosure.isIntegral x⟩
   haveI : FaithfulSMul (ring z) B := (faithfulSMul_iff_algebraMap_injective _ _).mpr fun a b h ↦
     Subtype.ext (congrArg (fun x : B ↦ (x : K)) h)
-  have hBSubset : ∀ b : B, (b : K) ∈ O := fun b ↦ mem_valuation_subring_of_is_integral7 O (ring z) hInO b.2
-  let Q : Ideal B := centerIdeal O (B.val : B →+* K) hBSubset
+  have hBMemO : ∀ b : B, (b : K) ∈ O := fun b ↦ mem_valuation_subring_of_is_integral7 O (ring z) hOProp b.2
+  let Q : Ideal B := centerIdeal O (B.val : B →+* K) hBMemO
   let P : Ideal (ring z) := Q.under (ring z)
   haveI : Q.IsPrime := Ideal.comap_isPrime _ _
   haveI : P.IsPrime := Ideal.comap_isPrime _ _
@@ -116,34 +115,34 @@ theorem valuation_domination : ValuationDomination := by
   have hpr : Prime (e (X i)) := (MulEquiv.prime_iff e).mpr X_prime
   let p : Ideal (ring z) := Ideal.span {e (X i)}
   haveI : p.IsPrime := (Ideal.span_singleton_prime hpr.ne_zero).mpr hpr
-  have hzSpec4 : ((e (X i) : ring z) : K) = z i := by rw [he, aeval_X]
+  have heX : ((e (X i) : ring z) : K) = z i := by rw [he, aeval_X]
   have hpP : p ≤ P := by
     rw [Ideal.span_le, Set.singleton_subset_iff]
-    refine (mem_centerIdeal_iff O (B.val : B →+* K) hBSubset _).mpr ?_
+    refine (mem_centerIdeal_iff O (B.val : B →+* K) hBMemO _).mpr ?_
     show O.valuation ((e (X i) : ring z) : K) < 1
-    rw [hzSpec4]
+    rw [heX]
     exact hzi
-  obtain ⟨q, hqLeQ, hq, hqp⟩ := Ideal.exists_ideal_le_liesOver_of_le (p := p) Q hpP
+  obtain ⟨q, hqLe, hq, hqp⟩ := Ideal.exists_ideal_le_liesOver_of_le (p := p) Q hpP
   have hpq : ∀ a : ring z, a ∈ p ↔ algebraMap (ring z) B a ∈ q := fun a ↦ by
     rw [hqp.over]
     exact Iff.rfl
   let q' : Ideal B.toSubring := q
   haveI : q'.IsPrime := hq
-  obtain ⟨V, hBRel2, hunit, hmax⟩ := exists_valuation_dominating_prime B.toSubring q'
-  have hAV : ∀ a : ring z, (a : K) ∈ V := fun a ↦ hBRel2 (algebraMap (ring z) B a)
+  obtain ⟨V, hBLeV, hunit, hmax⟩ := exists_valuation_dominating_prime B.toSubring q'
+  have hRingMemV : ∀ a : ring z, (a : K) ∈ V := fun a ↦ hBLeV (algebraMap (ring z) B a)
   have hmem : ∀ c : MvPolynomial (Fin n) ℤ, (e (map (algebraMap ℤ ℚ) c) ∈ p ↔ X i ∣ c) := fun c ↦ by
     rw [Ideal.mem_span_singleton, map_dvd_iff e, X_dvd_map_iff (algebraMap ℤ ℚ).injective_int]
   have hValEq14 : ∀ c : MvPolynomial (Fin n) ℤ, ((e (map (algebraMap ℤ ℚ) c) : ring z) : K) = aeval z c := fun c ↦ by
     rw [he, aeval_map_algebraMap]
   refine ⟨V, fun _ ↦ ⟨⟨fun r ↦ ?_, fun j ↦ ?_⟩, ?_, fun c _ hc ↦ ?_⟩, fun b hb hb1 ↦ ?_⟩
   · rw [← eq_ratCast (algebraMap ℚ K) r]
-    exact hAV ⟨_, (ring z).algebraMap_mem r⟩
-  · exact hAV ⟨z j, Algebra.subset_adjoin (Set.mem_range_self j)⟩
-  · rw [← hzSpec4]
+    exact hRingMemV ⟨_, (ring z).algebraMap_mem r⟩
+  · exact hRingMemV ⟨z j, Algebra.subset_adjoin (Set.mem_range_self j)⟩
+  · rw [← heX]
     exact hmax (algebraMap (ring z) B (e (X i))) ((hpq _).mp (Ideal.mem_span_singleton_self _))
   · rw [← hValEq14]
     exact hunit (algebraMap (ring z) B _) fun hq' ↦ hc ((hmem c).mp ((hpq _).mpr hq'))
   · refine hunit ⟨b, hb⟩ fun hbq ↦ ?_
-    exact (ne_of_lt ((mem_centerIdeal_iff O (B.val : B →+* K) hBSubset _).mp (hqLeQ hbq))) hb1
+    exact (ne_of_lt ((mem_centerIdeal_iff O (B.val : B →+* K) hBMemO _).mp (hqLe hbq))) hb1
 
 end ArithmeticCore.ProofSteps

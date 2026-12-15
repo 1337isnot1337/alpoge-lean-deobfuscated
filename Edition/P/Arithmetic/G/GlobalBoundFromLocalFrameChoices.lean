@@ -27,9 +27,9 @@ theorem finsum_le_of_local_frame_bounds (hPL : ProductFormulaProperties) (hG : G
   have : Finite (frames g P T) := (frames_finite_and_card_le hG hC hP).1.to_subtype
   choose c hc using h
   let c' : IndexSet F → frames g P T := fun w => ⟨c w, (hc w).1, (hc w).2.1⟩
-  have hVal2 := fun β : frames g P T => frame_values_ne_zero hG hS hP hD β.2 z hz
+  have hFrameBound := fun β : frames g P T => frame_values_ne_zero hG hS hP hD β.2 z hz
   have key := finsum_le_place_log_sum_add_error hPL (fun u : frames g P T => z.val (P.logJacobian2 u))
-    (fun u i => z.val ((u : Fin P.n → P.K) i)) (fun β => (hVal2 β).2) (fun β i => (hVal2 β).1 i) c'
+    (fun u i => z.val ((u : Fin P.n → P.K) i)) (fun β => (hFrameBound β).2) (fun β i => (hFrameBound β).1 i) c'
     (factorialPNat g) ℓ hℓ (fun w => (hc w).2.2)
   have hsum := hR (fun v => c' (.inl v)) (fun v => c' (.inr v))
   have hcast : (((factorialPNat g : ℕ+) : ℕ) : ℝ) = (g.factorial : ℝ) := rfl

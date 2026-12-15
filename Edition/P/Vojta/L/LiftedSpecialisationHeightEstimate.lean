@@ -33,7 +33,7 @@ private theorem add_mul_le_growth_iterate_succ (hG : Good G) {i b x y : ℕ} (hx
   rw [Function.iterate_succ_apply']
   have h2 : (G^[i] b + 2) ^ 2 ≤ (G^[i] b + 2) ^ (G^[i] b + 2) :=
     Nat.pow_le_pow_right (by omega) (by omega)
-  have hAux7 := hG.2 (G^[i] b)
+  have hGIter := hG.2 (G^[i] b)
   have hxy : x * y ≤ G^[i] b * G^[i] b := Nat.mul_le_mul hx hy
   constructor <;> nlinarith
 
@@ -48,8 +48,8 @@ private theorem exceptional_mono {σ F : Type} [CommRing F] {e e' : ℕ} {t : σ
 
 private theorem quot_of_size_mono {τ K : Type} [CommRing K] {g g' : ℕ} {w : τ → K} {x : K}
     (h : g ≤ g') (hx : QuotOfSize2 g w x) : QuotOfSize2 g' w x :=
-  let ⟨a, b, ha, hb, hNonneg6, hab⟩ := hx
-  ⟨a, b, bounded_mono110 h ha, bounded_mono110 h hb, hNonneg6, hab⟩
+  let ⟨a, b, ha, hb, hCoprime32, hab⟩ := hx
+  ⟨a, b, bounded_mono110 h ha, bounded_mono110 h hb, hCoprime32, hab⟩
 
 private theorem pair_bounded_mono {P : Pair} {T : Fin P.n → Fin (P.M + 1)} {g g' : ℕ} (h : g ≤ g')
     (hP : PairBounded2 g P T) : PairBounded2 g' P T :=
@@ -94,15 +94,15 @@ private theorem mul_growth_add_mul_le_lift (hGG' : Lift G G') {g d m R : ℕ} (h
     rw [Function.iterate_succ_apply']; exact hG.1 h3
   have h5 : m ≤ G^[3] (g + d) :=
     (show m ≤ G^[0] (g + d) by simp; omega).trans (growth_iterate_mono13 hG (by omega) le_rfl)
-  have h6 := (add_mul_le_growth_iterate_succ hG h5 h4).2
+  have hIterBound := (add_mul_le_growth_iterate_succ hG h5 h4).2
   have h7 : m + 2 ≤ G^[1] (g + d) := by
     have := hG.2 (g + d)
     have : g + d + 2 ≤ (g + d + 2) ^ (g + d + 2) := Nat.le_self_pow (by omega) _
     simp only [Function.iterate_one]; omega
-  have hAuxBound := (add_mul_le_growth_iterate_succ hG h7 (hR.trans h1)).2
-  have hGrowth := (add_mul_le_growth_iterate_succ hG h6
-    (hAuxBound.trans (growth_iterate_mono13 hG (show 1 + 1 ≤ 4 by omega) le_rfl))).1
-  exact hGrowth.trans ((growth_iterate_mono13 hG (show 4 + 1 ≤ 99 by omega) le_rfl).trans (hGG'.2 _))
+  have hIterR := (add_mul_le_growth_iterate_succ hG h7 (hR.trans h1)).2
+  have hIterBase := (add_mul_le_growth_iterate_succ hG hIterBound
+    (hIterR.trans (growth_iterate_mono13 hG (show 1 + 1 ≤ 4 by omega) le_rfl))).1
+  exact hIterBase.trans ((growth_iterate_mono13 hG (show 4 + 1 ≤ 99 by omega) le_rfl).trans (hGG'.2 _))
 
 private theorem mul_recip_growth_add_one_le_recip (hG : Good G) {g m : ℕ} (hm : m ≤ g) :
     (m : ℝ) * (1 / (G g + 1)) ≤ 1 / (g + 1) := by
@@ -112,62 +112,62 @@ private theorem mul_recip_growth_add_one_le_recip (hG : Good G) {g m : ℕ} (hm 
   exact_mod_cast h
 
 theorem specialised_height_of_frame_bounds : DualPeriodHeightOfChartBounds := by
-  intro hsum hCount G G' hGG' hGrowthAux3 hScale4 hcover hframe g P T m k N f 𝒞 p q hDual hBControl h𝒞 hp
+  intro hsum hCount G G' hGG' hGrowthAux hScale hcover hframe g P T m k N f 𝒞 p q hDual hBControl h𝒞 hp
     hpq F _ _ y hy
   classical
   have hG := hGG'.1
-  obtain ⟨hAlgSizeOf, hGrowthProp, -, -, -, -, -, -, hGSize, -⟩ := hGrowthAux3
+  obtain ⟨hAlgSizeOf, hGrowthSecond, -, -, -, -, -, -, hGSize, -⟩ := hGrowthAux
   have hm : m ≤ g := by have := h𝒞.1; omega
   have hlift : ∀ i, i ≤ 99 → ∀ e, e ≤ G^[i] g → e ≤ G' g := fun i hi e he =>
     he.trans ((growth_iterate_mono13 hG hi le_rfl).trans (hGG'.2 g))
-  obtain ⟨hStepError, hSqrtNonneg2, hfin⟩ := hCount P F y
+  obtain ⟨hCountBound, hCountMem, hfin⟩ := hCount P F y
   have hD : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hL : 1 ≤ 1 + Real.log |(discr F : ℝ)| := by
     have : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
     linarith [Real.log_nonneg this]
   have hh := logHeight_nonneg y
-  have hZeroTerm : (fun i => aeval y (p i)) = 0 → logHeight (fun i => aeval y (p i)) / finrank ℚ F ≤
+  have hHeightZero : (fun i => aeval y (p i)) = 0 → logHeight (fun i => aeval y (p i)) / finrank ℚ F ≤
       m * P.truncCount2 y + (k + 1 / (g + 1) : ℝ) * (logHeight y / finrank ℚ F) +
         G' (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) := fun h0 => by
     rw [h0, logHeight_zero, zero_div]
-    have := mul_nonneg (Nat.cast_nonneg m) hSqrtNonneg2
+    have := mul_nonneg (Nat.cast_nonneg m) hCountMem
     have : (0 : ℝ) ≤ (k + 1 / (g + 1) : ℝ) * (logHeight y / finrank ℚ F) := by positivity
     have : (0 : ℝ) ≤ G' (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) := by positivity
     linarith
   by_cases h0 : ∀ i, aeval P.x (p i) = 0
-  · exact .inr (hZeroTerm (funext fun i => hy _ (h0 i)))
+  · exact .inr (hHeightZero (funext fun i => hy _ (h0 i)))
   push Not at h0
   obtain ⟨i₀, hi₀⟩ := h0
   have hf₀ : f i₀ ≠ 0 := fun h => hi₀ (by rw [← hpq, h, mul_zero])
-  obtain ⟨n, R, u, mappedFamily, hnR, hMappedMem, hMemR6, hR, hu, hIndexJ, hb⟩ :=
+  obtain ⟨n, R, u, mappedFamily, hnR, hMappedMem, hMemR6, hR, hu, hTorusMul, hb⟩ :=
     hcover g P T m k N f 𝒞 (fun h => hf₀ (congrFun h i₀)) hBControl hDual h𝒞
-  have hgLe : g ≤ G g := (lt_growth hG g).le
-  obtain ⟨secondFamily2, hSecondFamily2, hfr⟩ := hframe (G g) P T (Fin n) u (pair_bounded_mono hgLe hBControl) hDual
-    (by simp only [Fintype.card_fin]; omega) (fun β i => quot_of_size_mono hgLe (hu β i)) hIndexJ
+  have hgLeG : g ≤ G g := (lt_growth hG g).le
+  obtain ⟨frameSet, hSecondFamily2, hfr⟩ := hframe (G g) P T (Fin n) u (pair_bounded_mono hgLeG hBControl) hDual
+    (by simp only [Fintype.card_fin]; omega) (fun β i => quot_of_size_mono hgLeG (hu β i)) hTorusMul
   let E : IndependentParameterField := { K := P.K, τ := Fin P.n, y := P.x ∘ T, indep := hBControl.2.1 }
-  have hxScale : ∀ l, AlgOfSize2 g E.y (P.x l) := hBControl.2.2.1
+  have hAlgOfSizeX : ∀ l, AlgOfSize2 g E.y (P.x l) := hBControl.2.2.1
   have hpx : AlgOfSize2 (G g) E.y (aeval P.x (p i₀)) :=
-    (hGrowthProp E g (Fin (P.M + 1))).1 P.x _ hxScale
+    (hGrowthSecond E g (Fin (P.M + 1))).1 P.x _ hAlgOfSizeX
       ⟨p i₀, 1, hp i₀, by simp [Bounded2, Nat.one_le_two_pow], by simp, by simp⟩
-  have hInvSize3 : AlgOfSize2 (G^[2] g) E.y (f i₀)⁻¹ :=
+  have hInvAlgSize : AlgOfSize2 (G^[2] g) E.y (f i₀)⁻¹ :=
     (hAlgSizeOf E (G g) _ _ (hMappedMem.2 _ (hMemR6 i₀)) (hMappedMem.2 _ (hMemR6 i₀))).2.2.2.1
   have hqs : AlgOfSize2 (G^[3] g) E.y q := by
     rw [(eq_div_iff hf₀).2 (hpq i₀), div_eq_mul_inv]
     exact (hAlgSizeOf E (G^[2] g) _ _
-      (exceptional_mono (growth_iterate_mono13 hG (i := 1) (by omega) le_rfl) hpx) hInvSize3).2.1
-  set 𝒢 := insert q (mappedFamily ∪ secondFamily2) with h𝒢
-  have hFewOpt : IsAdmissible8 (G^[5] g) E.y 𝒢 := by
+      (exceptional_mono (growth_iterate_mono13 hG (i := 1) (by omega) le_rfl) hpx) hInvAlgSize).2.1
+  set 𝒢 := insert q (mappedFamily ∪ frameSet) with h𝒢
+  have hFamilyProp : IsAdmissible8 (G^[5] g) E.y 𝒢 := by
     refine ⟨?_, ?_⟩
     · have a1 : mappedFamily.card ≤ G^[2] g :=
         hMappedMem.1.trans (growth_iterate_mono13 hG (i := 1) (by omega) le_rfl)
-      have a2 : secondFamily2.card ≤ G^[2] g := hSecondFamily2.1
+      have a2 : frameSet.card ≤ G^[2] g := hSecondFamily2.1
       have a3 : 1 ≤ G^[3] g := (Nat.zero_le g).trans_lt (lt_growth hG g) |>.trans_le
         (growth_iterate_mono13 hG (i := 1) (by omega) le_rfl)
-      have hMulLeftLe : _ ≤ G^[3] g := (add_mul_le_growth_iterate_succ hG a1 a2).1
-      have hMulRightLe : _ ≤ G^[4] g := (add_mul_le_growth_iterate_succ hG hMulLeftLe a3).1
-      calc 𝒢.card ≤ (mappedFamily ∪ secondFamily2).card + 1 := Finset.card_insert_le _ _
-        _ ≤ mappedFamily.card + secondFamily2.card + 1 := by gcongr; exact Finset.card_union_le _ _
-        _ ≤ G^[4] g := hMulRightLe
+      have hIterThree : _ ≤ G^[3] g := (add_mul_le_growth_iterate_succ hG a1 a2).1
+      have hIterFour : _ ≤ G^[4] g := (add_mul_le_growth_iterate_succ hG hIterThree a3).1
+      calc 𝒢.card ≤ (mappedFamily ∪ frameSet).card + 1 := Finset.card_insert_le _ _
+        _ ≤ mappedFamily.card + frameSet.card + 1 := by gcongr; exact Finset.card_union_le _ _
+        _ ≤ G^[4] g := hIterFour
         _ ≤ G^[5] g := growth_iterate_mono13 hG (by omega) le_rfl
     · intro x hx
       simp only [h𝒢, Finset.mem_insert, Finset.mem_union] at hx
@@ -175,74 +175,74 @@ theorem specialised_height_of_frame_bounds : DualPeriodHeightOfChartBounds := by
       · exact exceptional_mono (growth_iterate_mono13 hG (by omega) le_rfl) hqs
       · exact exceptional_mono (growth_iterate_mono13 hG (i := 1) (by omega) le_rfl) (hMappedMem.2 x hx)
       · exact exceptional_mono (growth_iterate_mono13 hG (i := 2) (by omega) le_rfl) (hSecondFamily2.2 x hx)
-  have product_le_saturatedFamily : E.StructuralData (G^[5] g) P.x := by
+  have hTorusProp : E.StructuralData (G^[5] g) P.x := by
     have hT : P.n ≤ P.M + 1 := by
       simpa using Fintype.card_le_of_injective T (Function.Injective.of_comp hBControl.2.1.injective)
     have : P.M + 1 ≤ G^[5] g :=
       (show P.M + 1 ≤ G^[1] g by have := lt_growth hG g; have := hBControl.1; simp; omega).trans
         (growth_iterate_mono13 hG (by omega) le_rfl)
     refine ⟨by simp only [E, Fintype.card_fin]; omega, by simp only [Fintype.card_fin]; omega,
-      fun l => exceptional_mono ((lt_growth hG g).le.trans ?_) (hxScale l)⟩
+      fun l => exceptional_mono ((lt_growth hG g).le.trans ?_) (hAlgOfSizeX l)⟩
     exact growth_iterate_mono13 hG (i := 1) (by omega) le_rfl
-  obtain ⟨h, hBoundAux5, hxh, hPoint4⟩ := hScale4 E (G^[5] g) (Fin (P.M + 1)) P.x 𝒢 product_le_saturatedFamily P.auxProof hFewOpt
+  obtain ⟨h, hScaleH, hxh, hScaleLift⟩ := hScale E (G^[5] g) (Fin (P.M + 1)) P.x 𝒢 hTorusProp P.auxProof hFamilyProp
   by_cases hyh : aeval y h = 0
   ·
-    obtain ⟨H, hH, hErrorBound, hHeightEq3⟩ := hGSize E (G (G^[5] g)) (Fin (P.M + 1)) P.x T h rfl
-      (fun l => exceptional_mono (hgLe.trans (growth_iterate_mono13 hG (i := 1) (by omega) le_rfl
-        |>.trans (le_of_lt (lt_growth hG _)))) (hxScale l)) hBoundAux5 hxh
-    refine .inl ⟨H, hH, bounded_mono110 (hlift 7 (by omega) _ ?_) hErrorBound, hHeightEq3 F y hy hyh⟩
+    obtain ⟨H, hH, hGSizeH, hGSizeLift⟩ := hGSize E (G (G^[5] g)) (Fin (P.M + 1)) P.x T h rfl
+      (fun l => exceptional_mono (hgLeG.trans (growth_iterate_mono13 hG (i := 1) (by omega) le_rfl
+        |>.trans (le_of_lt (lt_growth hG _)))) (hAlgOfSizeX l)) hScaleH hxh
+    refine .inl ⟨H, hH, bounded_mono110 (hlift 7 (by omega) _ ?_) hGSizeH, hGSizeLift F y hy hyh⟩
     simp only [← Function.iterate_succ_apply' G]; exact le_rfl
-  obtain ⟨z, hGeneratorsMem2, hzx⟩ := hPoint4 F y hy hyh
+  obtain ⟨z, hzMem, hzx⟩ := hScaleLift F y hy hyh
   have hzy : (fun b => z.val (P.x b)) = y := funext fun b => (hzx b).2
-  have hz₁ : ∀ x ∈ mappedFamily, x ∈ z.A := fun x hx => hGeneratorsMem2 x (by simp [h𝒢, hx])
-  have hz₂ : ∀ x ∈ secondFamily2, x ∈ z.A := fun x hx => hGeneratorsMem2 x (by simp [h𝒢, hx])
+  have hz₁ : ∀ x ∈ mappedFamily, x ∈ z.A := fun x hx => hzMem x (by simp [h𝒢, hx])
+  have hz₂ : ∀ x ∈ frameSet, x ∈ z.A := fun x hx => hzMem x (by simp [h𝒢, hx])
   rcases hfr F z hz₂ with hex | hfr
   · refine .inl (exceptional_mono (hlift 2 (by omega) _ le_rfl) ?_)
     rwa [show (fun i => z.val (P.x (T i))) = y ∘ T from funext fun i => (hzx (T i)).2] at hex
-  obtain ⟨hy0, hJ7, huZ, hg, archChart, hLoc2, hloc⟩ := hb F z hz₁
+  obtain ⟨hy0, hJ, huZ, hg, hPoleSupp, hLoc, hloc⟩ := hb F z hz₁
   rw [hzy] at hg hloc
   refine .inr ?_
-  have hVal2 : (fun i => aeval y (p i)) = z.val q • fun i => z.val (f i) := by
+  have hEvalScale : (fun i => aeval y (p i)) = z.val q • fun i => z.val (f i) := by
     funext i
     have := (aeval_mem_and_val_aeval24 z P.x (fun l => (hzx l).1) (p i)).2
     rw [hzy] at this
-    rw [← this, ← hpq, val_mul_of_mem5 z (hGeneratorsMem2 q (by simp [h𝒢])) (hz₁ _ (hMemR6 i))]
+    rw [← this, ← hpq, val_mul_of_mem5 z (hzMem q (by simp [h𝒢])) (hz₁ _ (hMemR6 i))]
     rfl
-  by_cases hzEq2 : z.val q = 0
-  · exact hZeroTerm (by rw [hVal2, hzEq2, zero_smul])
-  rw [hVal2, logHeight_smul_eq_logHeight _ hzEq2]
+  by_cases hValZero5 : z.val q = 0
+  · exact hHeightZero (by rw [hEvalScale, hValZero5, zero_smul])
+  rw [hEvalScale, logHeight_smul_eq_logHeight _ hValZero5]
   have hy1 : y 0 = 1 := by
     have := hy (X 0 - 1) (by simp [P.x_zero])
     simpa [sub_eq_zero] using this
   have hS := hsum F (Fin n) (Fin P.n) (Fin N) (Fin (P.M + 1)) m k R (fun i => z.val (f i)) y
-    (fun a => z.val (P.logJacobian2 (u a))) (fun a i => z.val (u a i)) (IsBadFinitePlace P y) archChart hLoc2
-    hR hy0 (fun h => one_ne_zero (hy1.symm.trans (congrFun h 0))) hJ7 huZ (hfin hg) hloc
+    (fun a => z.val (P.logJacobian2 (u a))) (fun a i => z.val (u a i)) (IsBadFinitePlace P y) hPoleSupp hLoc
+    hR hy0 (fun h => one_ne_zero (hy1.symm.trans (congrFun h 0))) hJ huZ (hfin hg) hloc
   have hSumEq : ∑ l : Fin m, placeLogSum (fun β => z.val (P.logJacobian2 (u β)))
-      (fun β i => z.val (u β i)) (archChart l) (hLoc2 l) ≤ m * ((1 / (G g + 1) : ℝ) * logHeight y +
+      (fun β i => z.val (u β i)) (hPoleSupp l) (hLoc l) ≤ m * ((1 / (G g + 1) : ℝ) * logHeight y +
         G (G g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)) := by
     calc _ ≤ ∑ _l : Fin m, ((1 / (G g + 1) : ℝ) * logHeight y +
           G (G g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)) :=
-          Finset.sum_le_sum fun l _ => by simpa [hzy] using hfr (archChart l) (hLoc2 l)
+          Finset.sum_le_sum fun l _ => by simpa [hzy] using hfr (hPoleSupp l) (hLoc l)
       _ = _ := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   have hε := mul_le_mul_of_nonneg_right (mul_recip_growth_add_one_le_recip hG hm) hh
   have hC : ((m * G (G g + finrank ℚ F) + (m + 2) * R : ℕ) : ℝ) ≤ G' (g + finrank ℚ F) := by
     exact_mod_cast mul_growth_add_mul_le_lift hGG' hm (hnR.trans' (by omega))
   push_cast at hC
-  have hLogBound3 : Real.log R ≤ R := (Real.log_le_sub_one_of_pos (by exact_mod_cast hR)).trans
+  have hLogLe : Real.log R ≤ R := (Real.log_le_sub_one_of_pos (by exact_mod_cast hR)).trans
     (by linarith)
   have hD1 : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hGAux : (0 : ℝ) ≤ m * G (G g + finrank ℚ F) := by positivity
+  have hProdNonneg : (0 : ℝ) ≤ m * G (G g + finrank ℚ F) := by positivity
   have ha : (m : ℝ) * G (G g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) ≤
       m * G (G g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) * finrank ℚ F :=
-    le_mul_of_one_le_right (mul_nonneg hGAux (by linarith)) hD1
+    le_mul_of_one_le_right (mul_nonneg hProdNonneg (by linarith)) hD1
   have hb : ((m : ℝ) + 2) * finrank ℚ F * Real.log R ≤
       ((m : ℝ) + 2) * R * (1 + Real.log |(discr F : ℝ)|) * finrank ℚ F := by
     have : Real.log R ≤ R * (1 + Real.log |(discr F : ℝ)|) :=
-      hLogBound3.trans (le_mul_of_one_le_right (by positivity) hL)
+      hLogLe.trans (le_mul_of_one_le_right (by positivity) hL)
     nlinarith [mul_le_mul_of_nonneg_left this (by positivity : (0 : ℝ) ≤ (m + 2) * finrank ℚ F)]
   have hc := mul_le_mul_of_nonneg_right hC
     (by positivity : (0 : ℝ) ≤ (1 + Real.log |(discr F : ℝ)|) * finrank ℚ F)
-  rw [hStepError, div_le_iff₀ hD]
+  rw [hCountBound, div_le_iff₀ hD]
   have e : ∀ S : ℝ, (m * (S / finrank ℚ F) + (k + 1 / (g + 1) : ℝ) * (logHeight y / finrank ℚ F) +
       G' (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)) * finrank ℚ F = m * S +
       (k + 1 / (g + 1) : ℝ) * logHeight y +

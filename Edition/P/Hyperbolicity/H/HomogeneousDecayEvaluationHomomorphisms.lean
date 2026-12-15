@@ -76,11 +76,11 @@ theorem eval_ne_zero2 {ξ : Fin n → K} {t : K} {Δ : MvPolynomial (Fin n) k} {
     rintro rfl
     exact Z.hDisc7 (by rw [hdisc, map_zero])
   have hd : P ∣ Polynomial.C Δ := (hdvd _).1 (by rw [fraction_value_C]; exact h0)
-  have hdeg : P.natDegree = Z.eqn.natDegree := by
+  have hDegEq : P.natDegree = Z.eqn.natDegree := by
     rw [hP, complexifyPolynomial, Polynomial.natDegree_map_eq_of_injective
       (MvPolynomial.map_injective _ (algebraMap k ℂ).injective)]
   have h := Polynomial.natDegree_le_of_dvd hd (Polynomial.C_ne_zero.mpr hΔ)
-  rw [Polynomial.natDegree_C, hdeg] at h
+  rw [Polynomial.natDegree_C, hDegEq] at h
   exact Z.degree_pos.ne' (Nat.le_zero.mp h)
 
 section ValuationLogChartInputs
@@ -134,7 +134,7 @@ theorem homogeneous_decay_of_model_data (Y : ImportedModel k K) {C : Cone (Y.M +
     (hNonzero43 : eval y (map (algebraMap k ℂ) (X 0 * B)) ≠ 0) : ∃ p ∈ Z.periodPoints2, y = y 0 • u.trivialAbelianVariety p := by
   rw [eval_map_algebra_map_eq_aeval] at hNonzero43
   have hy0 : y 0 ≠ 0 := fun h => hNonzero43 (by simp [h])
-  have hBAux12 : aeval y B ≠ 0 := fun h => hNonzero43 (by simp [h])
+  have hBNe : aeval y B ≠ 0 := fun h => hNonzero43 (by simp [h])
   have hFactorAux5 : aeval Y.x (X 0 * B) = aeval Y.x B := by simp [Y.x_zero]
   have hB1 : (X 0 * B).IsHomogeneous (e + 1) := by
     simpa [add_comm] using (isHomogeneous_X k (0 : Fin (Y.M + 1))).mul hB
@@ -163,7 +163,7 @@ theorem homogeneous_decay_of_model_data (Y : ImportedModel k K) {C : Cone (Y.M +
   have hwb : w b = t := by
     change aeval Y.x (F (.inr 0)) / aeval Y.x (X 0 * B) = t
     rw [hFactorAux5, ← ht, mul_div_cancel_right₀ _ hEval54]
-  have hVariance : w d = (aeval ξ Δ)⁻¹ := by
+  have hwd : w d = (aeval ξ Δ)⁻¹ := by
     change aeval Y.x (F (.inr 1)) / aeval Y.x (X 0 * B) = _
     rw [hFactorAux5, ← hd, mul_div_cancel_right₀ _ hEval54]
   have hValEq14 : ∀ P : Polynomial (MvPolynomial (Fin n) k), aeval w (lift a b P) = evalPolynomialAtParams ξ t P := fun
@@ -177,7 +177,7 @@ theorem homogeneous_decay_of_model_data (Y : ImportedModel k K) {C : Cone (Y.M +
     rwa [map_zero, hEval53] at h
   have hb' : evalAtPointHom p (Polynomial.C Δ) * w' d = 1 := by
     have h := tr (lift a b (Polynomial.C Δ) * X d) 1
-      (by rw [map_mul, hValEq14, aeval_X, hVariance, fraction_value_C, map_one, mul_inv_cancel₀ hD])
+      (by rw [map_mul, hValEq14, aeval_X, hwd, fraction_value_C, map_one, mul_inv_cancel₀ hD])
     rwa [map_mul, hEval53, aeval_X, map_one] at h
   have hdisc : eval p.1 Z.additional_joint_input_proof ≠ 0 := by
     rw [← hDataZ.point_eval_C_delta]
@@ -187,13 +187,13 @@ theorem homogeneous_decay_of_model_data (Y : ImportedModel k K) {C : Cone (Y.M +
     have hwx : w (.inr i) = Y.x i := by
       change aeval Y.x (X i * B) / aeval Y.x (X 0 * B) = _
       rw [hFactorAux5, map_mul, aeval_X, mul_div_cancel_right₀ _ hEval54]
-    have hInrRatio : w' (.inr i) = y i / y 0 := by
+    have hwInr : w' (.inr i) = y i / y 0 := by
       change aeval y (X i * B) / aeval y (X 0 * B) = _
       simp only [map_mul, aeval_X]
-      exact mul_div_mul_right _ _ hBAux12
+      exact mul_div_mul_right _ _ hBNe
     have h := tr (lift a b (S i)) (lift a b (Polynomial.C Δ) * X (.inr i))
       (by rw [hValEq14, map_mul, hValEq14, aeval_X, hwx, fraction_value_C, hS i])
-    rwa [hEval53, map_mul, hEval53, aeval_X, hInrRatio] at h
+    rwa [hEval53, map_mul, hEval53, aeval_X, hwInr] at h
   refine ⟨p, ?_, ?_⟩
   · change evalAt4 Z.eqn p = 0 ∧ eval p.1 Z.additional_joint_input_proof ≠ 0
     exact ⟨by rw [hP, ← point_eval_eq_eval_complexification]; exact ha, hdisc⟩
@@ -224,43 +224,43 @@ theorem homogeneous_decay_bound_of_degree_one (hBD : EvaluationBoundOfDomination
     ∃ c : ℝ, ∀ p ∈ Z.periodPoints2, ‖eval (u.trivialAbelianVariety p) (map (algebraMap k ℂ) A)‖ ^ 2 * normSq2 (u.trivialAbelianVariety p) ^ E ≤
       c * ‖eval (u.trivialAbelianVariety p) (map (algebraMap k ℂ) B)‖ ^ 2 * (1 + normSq2 p.1) ^ j := by
   classical
-  let affineVars : Fin (n + 1) → MvPolynomial (Fin n) k := Fin.cons 1 fun l => X l
-  let stepFiber : Fin (Y.M + 1) → Polynomial (MvPolynomial (Fin n) k) := fun b => aeval S A * S b ^ E
+  let coords : Fin (n + 1) → MvPolynomial (Fin n) k := Fin.cons 1 fun l => X l
+  let polys : Fin (Y.M + 1) → Polynomial (MvPolynomial (Fin n) k) := fun b => aeval S A * S b ^ E
   let G : Fin (n + 1) → Polynomial (MvPolynomial (Fin n) k) :=
-    fun i => aeval S B * Polynomial.C (Δ ^ E * affineVars i ^ j)
-  have hcons : ∀ i, aeval ξ (affineVars i) = (Fin.cons 1 ξ : Fin (n + 1) → K) i := by
+    fun i => aeval S B * Polynomial.C (Δ ^ E * coords i ^ j)
+  have hcons : ∀ i, aeval ξ (coords i) = (Fin.cons 1 ξ : Fin (n + 1) → K) i := by
     intro i
-    refine Fin.cases ?_ (fun l => ?_) i <;> simp [affineVars]
-  have hEvalAffineVars : ∀ (z : ComplexVec n) i, aeval z (affineVars i) = (Fin.cons 1 z : Fin (n + 1) → ℂ) i := by
+    refine Fin.cases ?_ (fun l => ?_) i <;> simp [coords]
+  have hEvalCons : ∀ (z : ComplexVec n) i, aeval z (coords i) = (Fin.cons 1 z : Fin (n + 1) → ℂ) i := by
     intro z i
-    refine Fin.cases ?_ (fun l => ?_) i <;> simp [affineVars]
-  have hdom : ∀ b, Dominates2 k (fun i => evalParamsVarsHom ξ t (G i)) (evalParamsVarsHom ξ t (stepFiber b)) := by
+    refine Fin.cases ?_ (fun l => ?_) i <;> simp [coords]
+  have hdom : ∀ b, Dominates2 k (fun i => evalParamsVarsHom ξ t (G i)) (evalParamsVarsHom ξ t (polys b)) := by
     intro b
     have h := (hRank7 b).mul_left2 (aeval ξ Δ ^ (e + E) * aeval Y.x B)
     convert h using 1
     · funext i
       simp only [G, map_mul, residueHom_aeval_homogeneous hS hB, residueHom_C, map_pow, hcons]
       ring
-    · simp only [stepFiber, map_mul, map_pow, residueHom_aeval_homogeneous hS hA, residueHom_numerator_eq hS, ← hsA]
+    · simp only [polys, map_mul, map_pow, residueHom_aeval_homogeneous hS hA, residueHom_numerator_eq hS, ← hsA]
       ring
-  choose c hc using fun b => hBD k K (Fin (n + 1)) n ξ t Δ Z (stepFiber b) G hDataZ (hdom b)
+  choose c hc using fun b => hBD k K (Fin (n + 1)) n ξ t Δ Z (polys b) G hDataZ (hdom b)
   refine ⟨(Y.M + 1 : ℝ) ^ E * (n + 1) * ∑ b, |c b|, fun p hp => ?_⟩
   have hD : eval p.1 Z.additional_joint_input_proof ≠ 0 := hp.2
-  have hPowAux3 : aeval p.1 Δ = eval p.1 Z.additional_joint_input_proof := by rw [hDataZ.1, eval_map_algebra_map_eq_aeval]
-  have hEvalAux3 : ∀ b, evalAtPointHom p (stepFiber b) = eval p.1 Z.additional_joint_input_proof ^ e * eval (u.trivialAbelianVariety p) (map (algebraMap k ℂ)
+  have hDeltaEval : aeval p.1 Δ = eval p.1 Z.additional_joint_input_proof := by rw [hDataZ.1, eval_map_algebra_map_eq_aeval]
+  have hEvalG : ∀ b, evalAtPointHom p (polys b) = eval p.1 Z.additional_joint_input_proof ^ e * eval (u.trivialAbelianVariety p) (map (algebraMap k ℂ)
       A) *
       (eval p.1 Z.additional_joint_input_proof * u.trivialAbelianVariety p b) ^ E := by
     intro b
-    simp only [stepFiber, map_mul, map_pow, pointEval_aeval_homogeneous he hnum hp hA, pointEval_numerator_eq he hnum hp]
-  have hPowPos : ∀ i, evalAtPointHom p (G i) = eval p.1 Z.additional_joint_input_proof ^ e * eval (u.trivialAbelianVariety p) (map (algebraMap k ℂ) B)
+    simp only [polys, map_mul, map_pow, pointEval_aeval_homogeneous he hnum hp hA, pointEval_numerator_eq he hnum hp]
+  have hEvalGi : ∀ i, evalAtPointHom p (G i) = eval p.1 Z.additional_joint_input_proof ^ e * eval (u.trivialAbelianVariety p) (map (algebraMap k ℂ) B)
       *
       (eval p.1 Z.additional_joint_input_proof ^ E * (Fin.cons 1 p.1 : Fin (n + 1) → ℂ) i ^ j) := by
     intro i
-    simp only [G, map_mul, pointEval_aeval_homogeneous he hnum hp hB, variable_change_point_hom_const, map_pow, hEvalAffineVars, hPowAux3]
+    simp only [G, map_mul, pointEval_aeval_homogeneous he hnum hp hB, variable_change_point_hom_const, map_pow, hEvalCons, hDeltaEval]
   obtain ⟨b, -, hbmax⟩ := Finset.exists_max_image Finset.univ (fun b => ‖u.trivialAbelianVariety p b‖ ^ 2)
       Finset.univ_nonempty
-  have hNormSqNonneg : 0 ≤ normSq2 (u.trivialAbelianVariety p) := Finset.sum_nonneg fun _ _ => sq_nonneg _
-  have hSqAux : normSq2 (u.trivialAbelianVariety p) ≤ (Y.M + 1 : ℝ) * ‖u.trivialAbelianVariety p b‖ ^ 2 := by
+  have hNormNonneg : 0 ≤ normSq2 (u.trivialAbelianVariety p) := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hNormLe : normSq2 (u.trivialAbelianVariety p) ≤ (Y.M + 1 : ℝ) * ‖u.trivialAbelianVariety p b‖ ^ 2 := by
     calc normSq2 (u.trivialAbelianVariety p) ≤ ∑ _i : Fin (Y.M + 1), ‖u.trivialAbelianVariety p b‖ ^ 2 :=
           Finset.sum_le_sum fun i _ => hbmax i (Finset.mem_univ i)
       _ = _ := by simp
@@ -268,7 +268,7 @@ theorem homogeneous_decay_bound_of_degree_one (hBD : EvaluationBoundOfDomination
   set β := ‖eval (u.trivialAbelianVariety p) (map (algebraMap k ℂ) B)‖ ^ 2
   set W := ∑ i, (‖(Fin.cons 1 p.1 : Fin (n + 1) → ℂ) i‖ ^ 2) ^ j
   have h1 := hc b p hp
-  simp only [← point_eval_eq_eval_complexification, hEvalAux3, hPowPos, normSq2] at h1
+  simp only [← point_eval_eq_eval_complexification, hEvalG, hEvalGi, normSq2] at h1
   have hX : ‖eval p.1 Z.additional_joint_input_proof ^ e * eval (u.trivialAbelianVariety p) (map (algebraMap k ℂ) A) * (eval p.1 Z.additional_joint_input_proof *
       u.trivialAbelianVariety p b) ^ E‖ ^ 2
       = (‖eval p.1 Z.additional_joint_input_proof‖ ^ 2) ^ (e + E) * (a * (‖u.trivialAbelianVariety p b‖ ^ 2) ^ E) := by
@@ -290,17 +290,17 @@ theorem homogeneous_decay_bound_of_degree_one (hBD : EvaluationBoundOfDomination
           Finset.sum_le_sum fun i _ => pow_le_pow_left₀ (sq_nonneg _) (sq_norm_cons_one_le p.1 i) j
       _ = _ := by simp
   have hβ : 0 ≤ β := sq_nonneg _
-  have hWNeZero : 0 ≤ W := Finset.sum_nonneg fun _ _ => pow_nonneg (sq_nonneg _) _
+  have hWNonneg : 0 ≤ W := Finset.sum_nonneg fun _ _ => pow_nonneg (sq_nonneg _) _
   have hcb : |c b| ≤ ∑ b, |c b| := Finset.single_le_sum (f := fun b => |c b|) (fun _ _ => abs_nonneg
       _)
     (Finset.mem_univ b)
   have h3 : c b * (β * W) ≤ |c b| * (β * ((n + 1) * (1 + normSq2 p.1) ^ j)) :=
-    (mul_le_mul_of_nonneg_right (le_abs_self _) (mul_nonneg hβ hWNeZero)).trans
+    (mul_le_mul_of_nonneg_right (le_abs_self _) (mul_nonneg hβ hWNonneg)).trans
       (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hW hβ) (abs_nonneg _))
-  have hNormSqNonneg2 : 0 ≤ normSq2 p.1 := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hNormSqNonneg3 : 0 ≤ normSq2 p.1 := Finset.sum_nonneg fun _ _ => sq_nonneg _
   have hnp : 0 ≤ (1 + normSq2 p.1) ^ j := pow_nonneg (by linarith) _
   calc a * normSq2 (u.trivialAbelianVariety p) ^ E ≤ a * ((Y.M + 1 : ℝ) * ‖u.trivialAbelianVariety p b‖ ^ 2) ^ E :=
-        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hNormSqNonneg hSqAux E) (sq_nonneg _)
+        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hNormNonneg hNormLe E) (sq_nonneg _)
     _ = (Y.M + 1 : ℝ) ^ E * (a * (‖u.trivialAbelianVariety p b‖ ^ 2) ^ E) := by rw [mul_pow]; ring
     _ ≤ (Y.M + 1 : ℝ) ^ E * (|c b| * (β * ((n + 1) * (1 + normSq2 p.1) ^ j))) :=
         mul_le_mul_of_nonneg_left (h2.trans h3) (by positivity)
@@ -315,9 +315,9 @@ namespace ArithmeticCore.Hyperbolic2
 
 open HomogeneousDecayBounds in
 theorem homogeneous_decay_bound_step : LeftTerminalInput := by
-  intro hBD hLogLeS k K _ _ _ _ n Y C ξ t Δ Z u m j s δ hC hExistsX hm hj hs hRank7
+  intro hBD hDegree k K _ _ _ _ n Y C ξ t Δ Z u m j s δ hC hC2 hm hj hs hRank7
   classical
-  obtain ⟨hDataZ, he, hnum⟩ := hExistsX
+  obtain ⟨hDataZ, he, hnum⟩ := hC2
   choose S hSData hS using hnum
   obtain ⟨e, B, F, hB, hF, hEval54, hz⟩ := exists_dual_of_linearIndependent Y
     (Sum.elim ξ ![t, (aeval ξ Δ)⁻¹, s] : Fin n ⊕ Fin 3 → K)
@@ -332,23 +332,23 @@ theorem homogeneous_decay_bound_step : LeftTerminalInput := by
   have hAB : aeval Y.x (F (.inr 2) * (X 0 * B)) ≠ 0 := by
     rw [map_mul, ← hsA, hFactorAux5]
     exact mul_ne_zero (mul_ne_zero hs hEval54) hEval54
-  obtain ⟨S₀, h₀, hh₀, hSZero⟩ := hDataZ.2.2 (aeval Y.x (F (.inr 2) * (X 0 * B)))⁻¹
-  have hProductHomogeneous : (F (.inr 2) * (X 0 * B)).IsHomogeneous ((e + 1) + (e + 1)) := (hF _).mul hB1
+  obtain ⟨S₀, h₀, hh₀, hS0⟩ := hDataZ.2.2 (aeval Y.x (F (.inr 2) * (X 0 * B)))⁻¹
+  have hHomog : (F (.inr 2) * (X 0 * B)).IsHomogeneous ((e + 1) + (e + 1)) := (hF _).mul hB1
   refine ⟨map (algebraMap k ℂ) h₀, fun h => hh₀ (map_injective _ (algebraMap k ℂ).injective (by
       simpa using h)),
-    fun p hp hph => hLogLeS Y.M n (e + 1) m j C Z u _ _ δ c ((hF _).map _) (hB1.map _) hm hj hEval53 hc p hp
+    fun p hp hph => hDegree Y.M n (e + 1) m j C Z u _ _ δ c ((hF _).map _) (hB1.map _) hm hj hEval53 hc p hp
         ?_⟩
   have hValEq14 : evalParamsVarsHom ξ t (aeval S (F (.inr 2) * (X 0 * B)) * S₀) =
       evalParamsVarsHom ξ t (Polynomial.C (Δ ^ ((e + 1) + (e + 1)) * h₀)) := by
-    rw [map_mul, residueHom_aeval_homogeneous hS hProductHomogeneous, residue_hom_eq_fraction_value ξ t S₀, ← hSZero, residueHom_C, mul_assoc,
+    rw [map_mul, residueHom_aeval_homogeneous hS hHomog, residue_hom_eq_fraction_value ξ t S₀, ← hS0, residueHom_C, mul_assoc,
       mul_inv_cancel_left₀ hAB, map_mul, map_pow]
-  have hPoint3 := hDataZ.point_eval_eq_of_residue_eq hValEq14 hp
-  rw [map_mul (evalAtPointHom p), pointEval_aeval_homogeneous he hSData hp hProductHomogeneous, variable_change_point_hom_const, map_mul (aeval p.1),
+  have hEval := hDataZ.point_eval_eq_of_residue_eq hValEq14 hp
+  rw [map_mul (evalAtPointHom p), pointEval_aeval_homogeneous he hSData hp hHomog, variable_change_point_hom_const, map_mul (aeval p.1),
       map_pow (aeval p.1),
     show aeval p.1 Δ = eval p.1 Z.additional_joint_input_proof by rw [hDataZ.1, eval_map_algebra_map_eq_aeval], ← eval_map_algebra_map_eq_aeval p.1 h₀,
-    map_mul (map (algebraMap k ℂ))] at hPoint3
+    map_mul (map (algebraMap k ℂ))] at hEval
   intro h0
-  rw [h0, mul_zero, zero_mul] at hPoint3
-  exact mul_ne_zero (pow_ne_zero _ hp.2) hph hPoint3.symm
+  rw [h0, mul_zero, zero_mul] at hEval
+  exact mul_ne_zero (pow_ne_zero _ hp.2) hph hEval.symm
 
 end ArithmeticCore.Hyperbolic2

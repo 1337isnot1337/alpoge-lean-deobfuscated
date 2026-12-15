@@ -53,8 +53,8 @@ private theorem pow_le_growth (hG : Good G) {x e : ℕ} (he : e ≤ x + 2) : x ^
 theorem size_bounds_le_four_iterates (hG : Good G) {g n k m N : ℕ} (hn : n ≤ g) (hk : k ≤ g) (hm : m ≤ g)
     (hN : N ≤ (n * m + 1) ^ n) :
     N + m ≤ G^[4] g ∧ (k * (N + m + 1) ^ n + 1) ^ 3 ≤ G^[4] g := by
-  have hEstimate12 : G^[4] g = G (G (G (G g))) := rfl
-  rw [hEstimate12]
+  have hIter : G^[4] g = G (G (G (G g))) := rfl
+  rw [hIter]
   set t := G g with ht
   set T := G t with hT
   set V := G T with hV
@@ -63,7 +63,7 @@ theorem size_bounds_le_four_iterates (hG : Good G) {g n k m N : ℕ} (hn : n ≤
     have : g + 2 ≤ (g + 2) ^ (g + 2) := Nat.le_self_pow (by omega) _
     omega
   have htT : t < T := lt_growth hG t
-  have hTAction : T < V := lt_growth hG T
+  have hTV : T < V := lt_growth hG T
   have hVW : V < G V := lt_growth hG V
   have ha : n * m + 1 ≤ t := by
     have h1 : n * m ≤ g * g := Nat.mul_le_mul hn hm
@@ -71,7 +71,7 @@ theorem size_bounds_le_four_iterates (hG : Good G) {g n k m N : ℕ} (hn : n ≤
     have h3 : (g + 2) ^ 2 ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     have := hG.2 g
     omega
-  have hUpper7 : N ≤ t ^ t :=
+  have hNLe : N ≤ t ^ t :=
     hN.trans ((Nat.pow_le_pow_left ha n).trans (Nat.pow_le_pow_right (by omega) (by omega)))
   have hb : N + m + 1 ≤ T := by
     have h1 : t ^ t ≤ (t + 2) ^ t := Nat.pow_le_pow_left (by omega) _
@@ -96,7 +96,7 @@ theorem size_bounds_le_four_iterates (hG : Good G) {g n k m N : ℕ} (hn : n ≤
     have h6 : 1 ≤ (T + 2) ^ (T + 1) := Nat.one_le_pow _ _ (by omega)
     have h7 := hG.2 T
     have hMulLe33 : (T + 2) ^ (T + 1) + 1 ≤ (T + 2) ^ (T + 1) * (T + 2) := by
-      have hGrowth : (T + 2) ^ (T + 1) * (T + 2) = (T + 2) ^ (T + 1) * T + 2 * (T + 2) ^ (T + 1) := by ring
+      have hExpand : (T + 2) ^ (T + 1) * (T + 2) = (T + 2) ^ (T + 1) * T + 2 * (T + 2) ^ (T + 1) := by ring
       omega
     omega
   refine ⟨by omega, ?_⟩
@@ -128,27 +128,27 @@ theorem height_estimate_of_step_bound : CoefficientHeightEstimate := by
       have := congrFun (h0 (fun _ => 1) fun k => by rw [hC k, h k]; simp) b
       simp at this
     set c := (f k₀).coeff 0 with hc
-    have hfNeZero : f k₀ = C c := hC k₀
+    have hfConst : f k₀ = C c := hC k₀
     have h1 : (1 : ℝ) ≤ G' g := by
       have h' : G^[1] g ≤ G^[4] g := iterate_mono_in_count hG g (by norm_num)
       have : g < G' g := (lt_growth hG g).trans_le (h'.trans h4)
       exact_mod_cast (by omega : 1 ≤ G' g)
     refine ⟨0, fun k => if k = k₀ then C c⁻¹ else 0, ?_, fun k => ?_⟩
     · simp only [ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true, pow_zero]
-      rw [hfNeZero, ← C_mul, inv_mul_cancel₀ hk₀, C_1]
+      rw [hfConst, ← C_mul, inv_mul_cancel₀ hk₀, C_1]
     · dsimp only
       split_ifs with hk
       · refine ⟨by simp, ?_⟩
         have hle : logHeight₁ c ≤ coeffHeight2 (f k₀) := by
           unfold coeffHeight2
-          rw [hfNeZero, C_apply, support_monomial, if_neg hk₀, Finset.sum_singleton, coeff_monomial, if_pos rfl]
+          rw [hfConst, C_apply, support_monomial, if_neg hk₀, Finset.sum_singleton, coeff_monomial, if_pos rfl]
         have hle' : coeffHeight2 (f k₀) ≤ ∑ j, coeffHeight2 (f j) :=
           Finset.single_le_sum (fun j _ => coeff_height_nonneg (f j)) (Finset.mem_univ k₀)
-        have hVal2 : coeffHeight2 (C c⁻¹ : MvPolynomial ι F) = logHeight₁ c := by
+        have hHeight : coeffHeight2 (C c⁻¹ : MvPolynomial ι F) = logHeight₁ c := by
           unfold coeffHeight2
           rw [C_apply, support_monomial, if_neg (inv_ne_zero hk₀), Finset.sum_singleton, coeff_monomial, if_pos rfl,
             logHeight₁_inv]
-        rw [hVal2]
+        rw [hHeight]
         have hmul := le_mul_of_one_le_left hS h1
         have hd : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
         linarith
@@ -156,12 +156,11 @@ theorem height_estimate_of_step_bound : CoefficientHeightEstimate := by
         simp only [coeffHeight2, support_zero, Finset.sum_empty]
         exact mul_nonneg (Nat.cast_nonneg _) hS
   · obtain ⟨N, -, hN, hmem⟩ := exists_X_pow_mem_span_of_only_zero f hm hf h0 b
-    have hMem7 : X b ^ (N + m) ∈ Ideal.span (Set.range f) := by
+    have hPowMem : X b ^ (N + m) ∈ Ideal.span (Set.range f) := by
       rw [pow_add]
       exact Ideal.mul_mem_right _ _ hmem
-    obtain ⟨a, ha, hab⟩ := exists_homog_repr_coeffHeight_le f hf (by omega : m ≤ N + m) b hMem7
-    obtain ⟨hb1, hb2⟩ := size_bounds_le_four_iterates (g := g) (n := Fintype.card ι) (k := Fintype.card κ) (m :=
-        m) (N := N) hG (by omega) (by omega) (by omega) hN
+    obtain ⟨a, ha, hab⟩ := exists_homog_repr_coeffHeight_le f hf (by omega : m ≤ N + m) b hPowMem
+    obtain ⟨hb1, hb2⟩ := size_bounds_le_four_iterates (g := g) (n := Fintype.card ι) (k := Fintype.card κ) (m := m) (N := N) hG (by omega) (by omega) (by omega) hN
     refine ⟨N + m, a, ha, fun k => ⟨(hab k).1.totalDegree_le.trans (by omega), (hab k).2.trans ?_⟩⟩
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast hb2.trans h4) hS
 

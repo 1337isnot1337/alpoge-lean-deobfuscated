@@ -10,8 +10,7 @@ public import P.Consequences.L.LocalBoundsPipelineStatements
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
-    ArithmeticResults.RelativeHeightBounds Finset
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds Finset
 
 private theorem exists_specialization_ne_zero2 {F K ι : Type} [Field F] [Field K] [Algebra F K]
     [Finite ι] (s : ι → K) (b : ι) (hb : s b ≠ 0) :
@@ -41,7 +40,7 @@ private theorem basis_function_ne_zero {F K : Type} [Field F] [Field K] [Algebra
   have ht : 𝓑.t ≠ 0 := fun h => 𝓑.transcendental (h ▸ isAlgebraic_zero)
   have hd : 𝓑.dual a.1 ≠ 0 := by
     intro h
-    have := 𝓑.trace_dualBasis_mul a.1 a.1
+    have := 𝓑.deltaBound a.1 a.1
     simp [h] at this
   exact mul_ne_zero (pow_ne_zero _ ht) hd
 
@@ -60,15 +59,15 @@ private theorem aeval_eq_zero_of_specialization {F K ι : Type} [Field F] [Field
   exact this.symm
 
 theorem specialize_common_zero_relations : SpecializedNonvanishingReduction := by
-  intro _ _ G hDApp F K _ _ _ _ 𝓑 P₀ y g D₀ H q P z hS hP hN hE hNonzero hD
+  intro _ _ G hDApp F K _ _ _ _ 𝓑 P₀ y g D₀ H q P z hS hP hN hE hPairingNe hD
   by_contra hcon
   push Not at hcon
-  obtain ⟨b⟩ := hNonzero
+  obtain ⟨b⟩ := hPairingNe
   obtain ⟨φ, hφ⟩ := exists_specialization_ne_zero2 (F := F) 𝓑.s b (basis_function_ne_zero 𝓑 b)
   have hs : ∀ a, 𝓑.s a ∈ Algebra.adjoin F (insert (𝓑.s b)⁻¹ (Set.range 𝓑.s)) :=
     fun a => Algebra.subset_adjoin (Set.mem_insert_of_mem _ ⟨a, rfl⟩)
-  have hWitness := hDApp F K 𝓑 P₀ y g D₀ H q P z hS hP hN hE (fun a => φ ⟨𝓑.s a, hs a⟩)
+  have hDAppInst := hDApp F K 𝓑 P₀ y g D₀ H q P z hS hP hN hE (fun a => φ ⟨𝓑.s a, hs a⟩)
     (fun e he D h₁ h₂ => aeval_eq_zero_of_specialization _ 𝓑.s hs φ _ (hcon e he D h₁ h₂))
-  exact hφ (congrFun hWitness b)
+  exact hφ (congrFun hDAppInst b)
 
 end ArithmeticResults.Curves2

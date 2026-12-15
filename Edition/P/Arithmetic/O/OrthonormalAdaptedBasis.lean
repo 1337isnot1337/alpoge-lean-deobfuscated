@@ -153,8 +153,8 @@ theorem exists_orthogonal_extension (n : ℕ) : ∀ (e : Fin n → V), IsOrthono
     by_cases hbot : W' = ⊥
     · subst hbot
       exact exists_adapted_basis_bot he
-    obtain ⟨w, hwW, hw0⟩ := exists_mem_ne_zero_of_ne_bot hbot
-    obtain ⟨a, rfl⟩ := (mem_span_range_iff_exists_fun Ω).mp (hW' hwW)
+    obtain ⟨w, hwMem, hw0⟩ := exists_mem_ne_zero_of_ne_bot hbot
+    obtain ⟨a, rfl⟩ := (mem_span_range_iff_exists_fun Ω).mp (hW' hwMem)
     obtain ⟨k, -, hk⟩ := Finset.exists_max_image Finset.univ (fun i => b (a i)) Finset.univ_nonempty
     have hak : a k ≠ 0 := by
       intro h0
@@ -173,10 +173,10 @@ theorem exists_orthogonal_extension (n : ℕ) : ∀ (e : Fin n → V), IsOrthono
       rw [hwPrimeDef, Finset.smul_sum]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [smul_smul, mul_comm]
-    have hwPrimeMem : w' ∈ W' := hw' ▸ smul_mem _ _ hwW
-    have hwAux13 : w' ∈ span Ω (range e) := sum_mem fun i _ => smul_mem _ _ (subset_span ⟨i, rfl⟩)
+    have hwPrimeMem : w' ∈ W' := hw' ▸ smul_mem _ _ hwMem
+    have hwSpan : w' ∈ span Ω (range e) := sum_mem fun i _ => smul_mem _ _ (subset_span ⟨i, rfl⟩)
     set U := span Ω (range (e ∘ k.succAbove)) with hUDef2
-    have hPowEq3 : U ≤ span Ω (range e) := span_mono (range_comp_subset_range _ _)
+    have hULeSpan : U ≤ span Ω (range e) := span_mono (range_comp_subset_range _ _)
     have hDecomp : ∀ v ∈ span Ω (range e), ∃ c : Ω, v - c • w' ∈ U := by
       intro v hWitness
       obtain ⟨p, rfl⟩ := (mem_span_range_iff_exists_fun Ω).mp hWitness
@@ -200,7 +200,7 @@ theorem exists_orthogonal_extension (n : ℕ) : ∀ (e : Fin n → V), IsOrthono
     · rw [Set.Sum.elim_range, Set.Sum.elim_range, range_const, union_assoc, ← Set.Sum.elim_range,
         span_union, h2]
       apply le_antisymm
-      · exact sup_le (span_le.mpr (singleton_subset_iff.mpr hwAux13)) hPowEq3
+      · exact sup_le (span_le.mpr (singleton_subset_iff.mpr hwSpan)) hULeSpan
       · intro v hWitness
         obtain ⟨c, hc⟩ := hDecomp v hWitness
         exact mem_sup.mpr ⟨c • w', smul_mem _ _ (mem_span_singleton_self w'), v - c • w', hc,
@@ -224,12 +224,12 @@ open OrthonormalAdaptedBasis
 
 theorem orthogonal_basis_extension : OrthogonalBasisExtension := by
   intro Ω V _ _ _ b ν W W' hW hW'
-  obtain ⟨n, e, hSpan, he⟩ := hW
-  obtain ⟨ι, κ, _, _, f, f', h1, h2, h3⟩ := exists_orthogonal_extension n e he W' (hSpan ▸ hW')
+  obtain ⟨n, e, hWEq, he⟩ := hW
+  obtain ⟨ι, κ, _, _, f, f', h1, h2, h3⟩ := exists_orthogonal_extension n e he W' (hWEq ▸ hW')
   refine ⟨Fintype.card ι, Fintype.card κ, f ∘ (Fintype.equivFin ι).symm,
     f' ∘ (Fintype.equivFin κ).symm, ?_, ?_, ?_⟩
   · rw [(Equiv.surjective _).range_comp, h1]
-  · rw [fin_append_equivFin_eq_sum_elim, (Equiv.surjective _).range_comp, h2, hSpan]
+  · rw [fin_append_equivFin_eq_sum_elim, (Equiv.surjective _).range_comp, h2, hWEq]
   · rw [fin_append_equivFin_eq_sum_elim, isOrthonormal_iff_family]
     exact h3.comp_equiv2 _
 

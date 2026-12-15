@@ -19,8 +19,7 @@ private theorem finite_order_bound_for_root_product {F : Type} [Field F] [Number
     (hp : 13 ≤ p) (x y : F) (L : Type) [Field L] [NumberField L] [Algebra F L] (r : Fin 2 → L)
     (hr : ∀ i, r i ≠ 0) (hx : algebraMap F L x = r 0 + r 1) (hy : algebraMap F L y = r 0 * r 1)
     (hloc : ∀ (P : HeightOneSpectrum (𝓞 L)) (i : Fin 2),
-        (0 ≤ projectiveVanishingOrder P (algebraMap F L (jInv2 W)) → projectiveVanishingOrder P (r i) ≤ 12 *
-            (p - 1) * projectiveVanishingOrder P (6 : L)) ∧
+        (0 ≤ projectiveVanishingOrder P (algebraMap F L (jInv2 W)) → projectiveVanishingOrder P (r i) ≤ 12 * (p - 1) * projectiveVanishingOrder P (6 : L)) ∧
         (projectiveVanishingOrder P (algebraMap F L (jInv2 W)) < 0 →
           projectiveVanishingOrder P (r i) ≤ (p - 1) * projectiveVanishingOrder P (algebraMap F L (jInv2 W)) ∨
           p * projectiveVanishingOrder P (r i) = -(p - 1) * projectiveVanishingOrder P (algebraMap F L (jInv2 W))))
@@ -32,26 +31,26 @@ private theorem finite_order_bound_for_root_product {F : Type} [Field F] [Number
     (w : HeightOneSpectrum (𝓞 F)) :
     projectiveVanishingOrder w y + ((p : ℤ) - 2) * max 0 (-projectiveVanishingOrder w (jInv2 W)) ≤
       24 * p * projectiveVanishingOrder w ((6 : ℕ) : F) + projectiveVanishingOrder w (p : F) := by
-  obtain ⟨P, e, he, hGeneratedAux⟩ := exists_place_above_with_ramification (L := L) w
+  obtain ⟨P, e, he, hPSpec⟩ := exists_place_above_with_ramification (L := L) w
   have hy0 : y ≠ 0 := by
     intro h
     rw [h, map_zero] at hy
     exact mul_ne_zero (hr 0) (hr 1) hy.symm
   have hpz : (13 : ℤ) ≤ p := by exact_mod_cast hp
-  have hEvalOne : (0 : ℤ) < e := by exact_mod_cast he
-  have h6 : 0 ≤ projectiveVanishingOrder w ((6 : ℕ) : F) := vanishingOrder_natCast_nonneg w 6
+  have hePos : (0 : ℤ) < e := by exact_mod_cast he
+  have hSixOrder : 0 ≤ projectiveVanishingOrder w ((6 : ℕ) : F) := vanishingOrder_natCast_nonneg w 6
   have hpo : 0 ≤ projectiveVanishingOrder w (p : F) := vanishingOrder_natCast_nonneg w p
   set O := projectiveVanishingOrder w (jInv2 W) with hO
   set a := projectiveVanishingOrder P (r 0) with ha
   set b := projectiveVanishingOrder P (r 1) with hb
   have hab : (e : ℤ) * projectiveVanishingOrder w y = a + b := by
-    rw [← (hGeneratedAux y).2, hy, vanishingOrder_mul2 P (hr 0) (hr 1)]
-  have hPowLeRight : projectiveVanishingOrder P (algebraMap F L (jInv2 W)) = e * O := (hGeneratedAux _).2
+    rw [← (hPSpec y).2, hy, vanishingOrder_mul2 P (hr 0) (hr 1)]
+  have hjOrder : projectiveVanishingOrder P (algebraMap F L (jInv2 W)) = e * O := (hPSpec _).2
   have hOrdSix : projectiveVanishingOrder P (6 : L) = e * projectiveVanishingOrder w ((6 : ℕ) : F) := by
-    rw [← (hGeneratedAux _).2, map_natCast]
+    rw [← (hPSpec _).2, map_natCast]
     norm_num
-  rcases le_or_gt 0 O with hProdNonneg2 | hProdNonneg2
-  · have hj0 : 0 ≤ projectiveVanishingOrder P (algebraMap F L (jInv2 W)) := by rw [hPowLeRight]; positivity
+  rcases le_or_gt 0 O with hOSign | hOSign
+  · have hj0 : 0 ≤ projectiveVanishingOrder P (algebraMap F L (jInv2 W)) := by rw [hjOrder]; positivity
     have ha' := (hloc P 0).1 hj0
     have hb' := (hloc P 1).1 hj0
     rw [hOrdSix, ← ha] at ha'
@@ -60,21 +59,21 @@ private theorem finite_order_bound_for_root_product {F : Type} [Field F] [Number
     rw [hm, mul_zero, add_zero]
     have key : (e : ℤ) * projectiveVanishingOrder w y ≤ e * (24 * (p - 1) * projectiveVanishingOrder w ((6 : ℕ) : F)) := by
       rw [hab]; nlinarith
-    have := le_of_mul_le_mul_left key hEvalOne
+    have := le_of_mul_le_mul_left key hePos
     nlinarith
   · have hOrdJNegL : projectiveVanishingOrder P (algebraMap F L (jInv2 W)) < 0 := by
-      rw [hPowLeRight]; exact mul_neg_of_pos_of_neg hEvalOne hProdNonneg2
+      rw [hjOrder]; exact mul_neg_of_pos_of_neg hePos hOSign
     have ha' := (hloc P 0).2 hOrdJNegL
     have hb' := (hloc P 1).2 hOrdJNegL
-    rw [hPowLeRight, ← ha] at ha'
-    rw [hPowLeRight, ← hb] at hb'
+    rw [hjOrder, ← ha] at ha'
+    rw [hjOrder, ← hb] at hb'
     set E := (e : ℤ) * O with hE
     have hm : max 0 (-O) = -O := max_eq_right (by linarith)
     rw [hm]
-    have hMemWitt : (e : ℤ) * O < 0 := mul_neg_of_pos_of_neg hEvalOne hProdNonneg2
-    have hUpper : (p * a = -(p - 1) * (e * O) ∧ p * b = -(p - 1) * (e * O)) →
+    have heONeg : (e : ℤ) * O < 0 := mul_neg_of_pos_of_neg hePos hOSign
+    have hBothSmall : (p * a = -(p - 1) * (e * O) ∧ p * b = -(p - 1) * (e * O)) →
         w.valuation F x < 1 ∧ w.valuation F y < 1 := by
-      rintro ⟨h0, hFirst⟩
+      rintro ⟨h0, hBound⟩
       have hpa : 0 < a := by nlinarith
       have hpb : 0 < b := by nlinarith
       have v0 := (vanishingOrder_pos_iff P (hr 0)).1 hpa
@@ -82,16 +81,15 @@ private theorem finite_order_bound_for_root_product {F : Type} [Field F] [Number
       refine ⟨?_, ?_⟩
       · have hxv : P.valuation L (algebraMap F L x) < 1 := by
           rw [hx]; exact Valuation.map_add_lt _ v0 v1
-        rw [(hGeneratedAux x).1] at hxv
+        rw [(hPSpec x).1] at hxv
         exact (pow_lt_one_iff he.ne').mp hxv
       · have : 0 < projectiveVanishingOrder w y := by
           have : 0 < (e : ℤ) * projectiveVanishingOrder w y := by rw [hab]; linarith
-          exact pos_of_mul_pos_right this hEvalOne.le
+          exact pos_of_mul_pos_right this hePos.le
         exact (vanishingOrder_pos_iff w hy0).1 this
-    have hjNe : 1 < w.valuation F (jInv2 W) := (vanishingOrder_neg_iff w _).1 hProdNonneg2
+    have hjValGt : 1 < w.valuation F (jInv2 W) := (vanishingOrder_neg_iff w _).1 hOSign
     have canon : ¬ (p * a = -(p - 1) * (e * O) ∧ p * b = -(p - 1) * (e * O)) →
-        projectiveVanishingOrder w y + (p - 2) * -O ≤ 24 * p * projectiveVanishingOrder w ((6 : ℕ) :
-            F) + projectiveVanishingOrder w (p : F) := by
+        projectiveVanishingOrder w y + (p - 2) * -O ≤ 24 * p * projectiveVanishingOrder w ((6 : ℕ) : F) + projectiveVanishingOrder w (p : F) := by
       intro hnot
       have key : (p : ℤ) * (e * projectiveVanishingOrder w y) ≤ p * ((p - 2) * (e * O)) := by
         rw [hab]
@@ -102,27 +100,27 @@ private theorem finite_order_bound_for_root_product {F : Type} [Field F] [Number
         · nlinarith [mul_le_mul_of_nonneg_left ha' hp0]
         · nlinarith [mul_le_mul_of_nonneg_left hb' hp0]
         · exact absurd ⟨ha', hb'⟩ hnot
-      have k2 := le_of_mul_le_mul_left key (by linarith)
-      have hLower8 : (e : ℤ) * projectiveVanishingOrder w y ≤ e * ((p - 2) * O) := by linarith
-      have := le_of_mul_le_mul_left hLower8 hEvalOne
+      have hOrderLe := le_of_mul_le_mul_left key (by linarith)
+      have hScaledLe20 : (e : ℤ) * projectiveVanishingOrder w y ≤ e * ((p - 2) * O) := by linarith
+      have := le_of_mul_le_mul_left hScaledLe20 hePos
       nlinarith
     rcases (valuation_natCast_le_one6 w p).lt_or_eq with hWitness | hWitness
-    · rcases h2 w hjNe hWitness with hValEq | hnc
+    · rcases h2 w hjValGt hWitness with hFirstCase | hnc
       ·
-        have haAux7 : a ≤ -(e * O) := by
+        have haLe : a ≤ -(e * O) := by
           rcases ha' with ha' | ha'
           · nlinarith
           · nlinarith
-        have hFirstCoord2 : b ≤ -(e * O) := by
+        have hbLe : b ≤ -(e * O) := by
           rcases hb' with hb' | hb'
           · nlinarith
           · nlinarith
-        have hLower8 : (e : ℤ) * projectiveVanishingOrder w y ≤ e * (-2 * O) := by rw [hab]; linarith
-        have hFirstTerm := le_of_mul_le_mul_left hLower8 hEvalOne
-        have hMulLe18 : 12 * ((p : ℤ) * -O) ≤ 12 * projectiveVanishingOrder w (p : F) := by nlinarith
+        have hScaledLe20 : (e : ℤ) * projectiveVanishingOrder w y ≤ e * (-2 * O) := by rw [hab]; linarith
+        have hOrderYLe := le_of_mul_le_mul_left hScaledLe20 hePos
+        have hpOrderLe : 12 * ((p : ℤ) * -O) ≤ 12 * projectiveVanishingOrder w (p : F) := by nlinarith
         nlinarith
-      · exact canon (fun h => hnc (hUpper h))
-    · exact canon (fun h => h1 w hjNe hWitness (hUpper h))
+      · exact canon (fun h => hnc (hBothSmall h))
+    · exact canon (fun h => h1 w hjValGt hWitness (hBothSmall h))
 private theorem log_root_product_lower_bound {F : Type} [Field F] (p : ℕ) (j x y : F)
     (hy : y ≠ 0)
     (φ : F →+* ℂ)
@@ -131,11 +129,11 @@ private theorem log_root_product_lower_bound {F : Type} [Field F] (p : ℕ) (j x
       ((p : ℝ) - 1) * (log (max 1 ‖φ j‖) - 10) ≤ log ‖r‖ + 20 * log p) :
     ((p : ℝ) - 2) * log (max 1 ‖φ j‖) - (8 * p * log p ^ 20 + 10 * p + 48 * log p + 2000) ≤
       log ‖φ y‖ := by
-  have hIndexJ : 0 ≤ log (max 1 ‖φ j‖) := Real.log_nonneg (le_max_left _ _)
+  have hLogNonneg : 0 ≤ log (max 1 ‖φ j‖) := Real.log_nonneg (le_max_left _ _)
   have hL : 0 ≤ log (p : ℝ) := Real.log_natCast_nonneg p
   have hp0 : (0 : ℝ) ≤ p := Nat.cast_nonneg p
   have hB : 0 ≤ 8 * (p : ℝ) * log p ^ 20 := by positivity
-  have hPhiRegular : φ y ≠ 0 := (map_ne_zero φ).2 hy
+  have hPhiYNe : φ y ≠ 0 := (map_ne_zero φ).2 hy
   have split : ∀ s : ℂ, s ^ 2 - φ x * s + φ y = 0 →
       log ‖φ y‖ = log ‖s‖ + log ‖φ x - s‖ ∧ (φ x - s) ^ 2 - φ x * (φ x - s) + φ y = 0 := by
     intro s hs
@@ -143,14 +141,14 @@ private theorem log_root_product_lower_bound {F : Type} [Field F] (p : ℕ) (j x
     have hs0 : s ≠ 0 := by
       rintro rfl
       rw [zero_mul] at e1
-      exact hPhiRegular e1
+      exact hPhiYNe e1
     have hs1 : φ x - s ≠ 0 := by
       intro h
       rw [h, mul_zero] at e1
-      exact hPhiRegular e1
+      exact hPhiYNe e1
     refine ⟨?_, by linear_combination hs⟩
     rw [e1, norm_mul, Real.log_mul (norm_ne_zero_iff.2 hs0) (norm_ne_zero_iff.2 hs1)]
-  rcases h4 with hUpper | ⟨s, hs, hPowLe⟩
+  rcases h4 with hBothSmall | ⟨s, hs, hsSpec11⟩
   · obtain ⟨s, hs⟩ : ∃ s : ℂ, s ^ 2 - φ x * s + φ y = 0 := by
       obtain ⟨d, hd⟩ := IsAlgClosed.exists_eq_mul_self (discrim (1 : ℂ) (-φ x) (φ y))
       obtain ⟨s, hs⟩ := exists_quadratic_eq_zero (one_ne_zero) ⟨d, hd⟩
@@ -159,7 +157,7 @@ private theorem log_root_product_lower_bound {F : Type} [Field F] (p : ℕ) (j x
     have a1 := h3 s hs
     have a2 := h3 _ hs'
     have : (p : ℝ) * log (max 1 ‖φ j‖) ≤ p * (8 * log p ^ 20) :=
-      mul_le_mul_of_nonneg_left hUpper hp0
+      mul_le_mul_of_nonneg_left hBothSmall hp0
     nlinarith
   · obtain ⟨e, hs'⟩ := split s hs
     have a2 := h3 _ hs'
@@ -186,11 +184,10 @@ private theorem height_bound_of_local_inequalities {F : Type} [Field F] [NumberF
     (c' k : ℤ)
     (m n : ℕ) (hm : m ≠ 0) (hn : n ≠ 0) (B : ℝ)
     (hfin : ∀ w : HeightOneSpectrum (𝓞 F),
-      projectiveVanishingOrder w y + c' * max 0 (-projectiveVanishingOrder w j) ≤ k * projectiveVanishingOrder w (m :
-          F) + projectiveVanishingOrder w (n : F))
+      projectiveVanishingOrder w y + c' * max 0 (-projectiveVanishingOrder w j) ≤ k * projectiveVanishingOrder w (m : F) + projectiveVanishingOrder w (n : F))
     (hinf : ∀ v : InfinitePlace F, (c' : ℝ) * log⁺ (v j) - B ≤ log (v y)) :
     (c' : ℝ) * Height.logHeight₁ j ≤ finrank ℚ F * (B + k * log m + log n) := by
-  have hNBound : ∀ w : HeightOneSpectrum (𝓞 F), 0 ≤ log (Ideal.absNorm w.asIdeal : ℝ) :=
+  have hLogNormNonneg : ∀ w : HeightOneSpectrum (𝓞 F), 0 ≤ log (Ideal.absNorm w.asIdeal : ℝ) :=
     fun w => Real.log_natCast_nonneg _
   have fin := (((finite_support_vanishing_order y).union (finite_support_vanishing_order j)).union
     ((finite_support_vanishing_order (m : F)).union (finite_support_vanishing_order (n : F))))
@@ -212,19 +209,19 @@ private theorem height_bound_of_local_inequalities {F : Type} [Field F] [NumberF
     intro w hw
     by_contra h
     exact hw (hf w h)
-  have hScale8 := sum_infinite_log_eq_sum_order_log_norm hy
-  rw [toS _ (fun w hw => by rw [out y w (Or.inl rfl) hw]; simp)] at hScale8
+  have hHeightY := sum_infinite_log_eq_sum_order_log_norm hy
+  rw [toS _ (fun w hw => by rw [out y w (Or.inl rfl) hw]; simp)] at hHeightY
   have em := sum_order_log_norm_natCast (F := F) hm
   rw [toS _ (fun w hw => by rw [out _ w (Or.inr (Or.inr (Or.inl rfl))) hw]; simp)] at em
   have en := sum_order_log_norm_natCast (F := F) hn
   rw [toS _ (fun w hw => by rw [out _ w (Or.inr (Or.inr (Or.inr rfl))) hw]; simp)] at en
-  have hEq8 := log_height_eq_place_sums j
-  rw [toS _ (fun w hw => by rw [out j w (Or.inr (Or.inl rfl)) hw]; simp)] at hEq8
+  have hHeightJ := log_height_eq_place_sums j
+  rw [toS _ (fun w hw => by rw [out j w (Or.inr (Or.inl rfl)) hw]; simp)] at hHeightJ
   have hsum : ∑ w ∈ S, ((projectiveVanishingOrder w y + c' * max 0 (-projectiveVanishingOrder w j) : ℤ) : ℝ) *
         log (Ideal.absNorm w.asIdeal : ℝ) ≤
       ∑ w ∈ S, ((k * projectiveVanishingOrder w (m : F) + projectiveVanishingOrder w (n : F) : ℤ) : ℝ) *
         log (Ideal.absNorm w.asIdeal : ℝ) :=
-    Finset.sum_le_sum fun w _ => mul_le_mul_of_nonneg_right (by exact_mod_cast hfin w) (hNBound w)
+    Finset.sum_le_sum fun w _ => mul_le_mul_of_nonneg_right (by exact_mod_cast hfin w) (hLogNormNonneg w)
   have l1 : ∑ w ∈ S, ((projectiveVanishingOrder w y + c' * max 0 (-projectiveVanishingOrder w j) : ℤ) : ℝ) *
       log (Ideal.absNorm w.asIdeal : ℝ) =
       ∑ w ∈ S, (projectiveVanishingOrder w y : ℝ) * log (Ideal.absNorm w.asIdeal : ℝ) +
@@ -241,17 +238,17 @@ private theorem height_bound_of_local_inequalities {F : Type} [Field F] [NumberF
     refine Finset.sum_congr rfl fun w _ => ?_
     push_cast
     ring
-  have hArchSum : ∑ v : InfinitePlace F, (v.mult : ℝ) * ((c' : ℝ) * log⁺ (v j) - B) ≤
+  have hSumLe : ∑ v : InfinitePlace F, (v.mult : ℝ) * ((c' : ℝ) * log⁺ (v j) - B) ≤
       ∑ v : InfinitePlace F, (v.mult : ℝ) * log (v y) :=
     Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (hinf v) (Nat.cast_nonneg _)
-  have routing_lower_bound : ∑ v : InfinitePlace F, (v.mult : ℝ) * ((c' : ℝ) * log⁺ (v j) - B) =
+  have hSumEq : ∑ v : InfinitePlace F, (v.mult : ℝ) * ((c' : ℝ) * log⁺ (v j) - B) =
       (c' : ℝ) * ∑ v : InfinitePlace F, (v.mult : ℝ) * log⁺ (v j) - B * finrank ℚ F := by
     rw [← sum_infinite_mult_eq_finrank, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun v _ => ?_
     ring
   rw [l1, r1, em, en] at hsum
-  rw [routing_lower_bound] at hArchSum
-  rw [hEq8, mul_add]
+  rw [hSumEq] at hSumLe
+  rw [hHeightJ, mul_add]
   have eq : (k : ℝ) * (finrank ℚ F * log m) + finrank ℚ F * log n + B * finrank ℚ F =
       finrank ℚ F * (B + k * log m + log n) := by ring
   linarith
@@ -259,16 +256,16 @@ private theorem height_bound_of_local_inequalities {F : Type} [Field F] [NumberF
 private theorem error_terms_le_log_power_budget {P L : ℝ} (hP : 100 ≤ P) (hL : 100 ≤ L) (hLP : L ≤ P) :
     8 * P * L ^ 20 + 10 * P + 48 * L + 2000 + 24 * P * log 6 + L ≤ (P - 2) * L ^ 21 := by
   have ht : 100 ≤ L ^ 20 := le_trans hL (le_self_pow₀ (by linarith) (by norm_num))
-  have hLogSixLe : log 6 ≤ 5 := by
+  have hLogSix : log 6 ≤ 5 := by
     have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 6)
     linarith
-  have f1 : P * log 6 ≤ P * 5 := mul_le_mul_of_nonneg_left hLogSixLe (by linarith)
+  have f1 : P * log 6 ≤ P * 5 := mul_le_mul_of_nonneg_left hLogSix (by linarith)
   have f2 : P * 100 ≤ P * L ^ 20 := mul_le_mul_of_nonneg_left ht (by linarith)
-  have hCombined3 : (P - 2) * 100 * L ^ 20 ≤ (P - 2) * L * L ^ 20 :=
+  have hMulLe : (P - 2) * 100 * L ^ 20 ≤ (P - 2) * L * L ^ 20 :=
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hL (by linarith)) (by positivity)
-  have hConstraint : 0 ≤ L ^ 20 * (90 * P - 200) := mul_nonneg (by positivity) (by linarith)
-  have third_root_sub_second_ne_zero : L ^ 21 = L * L ^ 20 := by ring
-  rw [third_root_sub_second_ne_zero]
+  have hNonnegTerm : 0 ≤ L ^ 20 * (90 * P - 200) := mul_nonneg (by positivity) (by linarith)
+  have hLPow : L ^ 21 = L * L ^ 20 := by ring
+  rw [hLPow]
   nlinarith
 
 private def doubleExponential (k : ℕ) : ℕ := 2 ^ 2 ^ k
@@ -297,13 +294,13 @@ private theorem huge_prime_and_log_lower_bounds {p : ℕ} (hp : hugePrimeThresho
     _ ≤ log p := Real.log_le_log (Real.exp_pos 100) (h3.trans h2)
 
 theorem j_height_bound_of_torsion_valuations : RootHeightBoundOfValuationBounds := by
-  intro hloc F _ _ W p T x y hΔ hp hpc hRewrite2 hxy h1 h2 h3 h4
+  intro hloc F _ _ W p T x y hΔ hp hpc hxAux hxy h1 h2 h3 h4
   obtain ⟨hPow200Le, hL⟩ := huge_prime_and_log_lower_bounds hpc
-  have hComboSwap13 : 13 ≤ p := le_trans (by norm_num) hPow200Le
+  have hp13 : 13 ≤ p := le_trans (by norm_num) hPow200Le
   have hP : (100 : ℝ) ≤ p := by
     have : (100 : ℕ) ≤ p := le_trans (by norm_num) hPow200Le
     exact_mod_cast this
-  refine with_split_torsion_products W p T x y hΔ hp (by omega) hRewrite2.1 hxy hloc _ ?_
+  refine with_split_torsion_products W p T x y hΔ hp (by omega) hxAux.1 hxy hloc _ ?_
   intro L _ _ _ r hr hx hy hlr
   have hy0 : y ≠ 0 := by
     intro h
@@ -311,7 +308,7 @@ theorem j_height_bound_of_torsion_valuations : RootHeightBoundOfValuationBounds 
     exact mul_ne_zero (hr 0) (hr 1) hy.symm
   have key := height_bound_of_local_inequalities (jInv2 W) y hy0 ((p : ℤ) - 2) (24 * p) 6 p (by norm_num)
     hp.ne_zero (8 * p * log p ^ 20 + 10 * p + 48 * log p + 2000)
-    (fun w => finite_order_bound_for_root_product W p hComboSwap13 x y L r hr hx hy hlr h1 h2 w)
+    (fun w => finite_order_bound_for_root_product W p hp13 x y L r hr hx hy hlr h1 h2 w)
     (fun v => by
       have := log_root_product_lower_bound p (jInv2 W) x y hy0 v.embedding (h3 v.embedding) (h4 v.embedding)
       rw [log_max_one_eq_posLog (norm_nonneg _), InfinitePlace.norm_embedding_eq,

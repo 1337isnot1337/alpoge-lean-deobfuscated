@@ -45,10 +45,10 @@ theorem exists_relation_with_nonzero_partial : HasRelationWithNonzeroPartial := 
     push Not at hx
     obtain ⟨P, hPx, hP0⟩ := hx
     exact ⟨_, P, hP0, hPx, rfl⟩
-  obtain ⟨P, hP0, hPx, hNatDegEq⟩ := Nat.find_spec hex
-  have hMin2 : ∀ Q : MvPolynomial τ κ, Q ≠ 0 → aeval x Q = 0 → P.totalDegree ≤ Q.totalDegree := by
+  obtain ⟨P, hP0, hPx, hPDeg⟩ := Nat.find_spec hex
+  have hDegMin : ∀ Q : MvPolynomial τ κ, Q ≠ 0 → aeval x Q = 0 → P.totalDegree ≤ Q.totalDegree := by
     intro Q hQ hQx
-    rw [hNatDegEq]
+    rw [hPDeg]
     exact Nat.find_min' hex ⟨Q, hQ, hQx, rfl⟩
   obtain ⟨s, hs, i, hi⟩ : ∃ s ∈ P.support, ∃ i, s i ≠ 0 := by
     by_contra h
@@ -74,17 +74,17 @@ theorem exists_relation_with_nonzero_partial : HasRelationWithNonzeroPartial := 
     rwa [sum_exponents_add_single_one4] at h
   have hs' : s - Finsupp.single i 1 + Finsupp.single i 1 = s :=
     tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr (Nat.one_le_iff_ne_zero.mpr hi))
-  have hPos12 : s - Finsupp.single i 1 ∈ (pderiv i P).support := by
+  have hSuppMem : s - Finsupp.single i 1 ∈ (pderiv i P).support := by
     rw [mem_support_iff, coeff_pderiv2, hs']
     exact mul_ne_zero (mem_support_iff.mp hs) (Nat.cast_add_one_ne_zero _)
-  have hpos := hbound _ hPos12
+  have hpos := hbound _ hSuppMem
   have hle : (pderiv i P).totalDegree ≤ P.totalDegree - 1 := by
     apply Finset.sup_le
     intro t ht
     have := hbound t ht
     omega
-  have hQNonneg : pderiv i P ≠ 0 := fun h => by rw [h] at hPos12; simp at hPos12
-  have := hMin2 _ hQNonneg hQx
+  have hDerivNe : pderiv i P ≠ 0 := fun h => by rw [h] at hSuppMem; simp at hSuppMem
+  have := hDegMin _ hDerivNe hQx
   omega
 
 end ArithmeticCore.V.Derivations2

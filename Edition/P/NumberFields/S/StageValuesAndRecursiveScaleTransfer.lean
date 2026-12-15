@@ -55,7 +55,7 @@ private theorem dist_le_of_common_local_approx (slotDegree : LocalApproximationL
     rw [pow_zero, mul_one] at this
     omega
   have hd := (slotDegree a hN hS).2 T T' U _ _ 3 3 h h' hc
-  have hScaleSixty : 1 / (K.Q : ℝ) ^ 60 ≤ 1 / (K.Q : ℝ) ^ 32 :=
+  have hPowLe84 : 1 / (K.Q : ℝ) ^ 60 ≤ 1 / (K.Q : ℝ) ^ 32 :=
     div_le_div_of_nonneg_left zero_le_one (hN.prime_pow_real_pos 32) (hN.pow_mono2 (by norm_num))
   have h31 : 100 * (1 / (K.Q : ℝ) ^ 32) ≤ 1 / (K.Q : ℝ) ^ 31 :=
     hN.hundred_mul_div_pow_le zero_le_one (by norm_num)
@@ -109,15 +109,15 @@ theorem stage_value_lower_bound_reduction : StageValueLowerBoundReduction := by
   have hErrorTenPos := hN.errorBound_pos 10
   have hProdPos := mul_pos hErrorTenPos hIndexJ
   change -(K.invLogPow 2 * K.J) ≤ A.constrainedValue a.q (a.mv z • a.Λ) (A.actOnSub (a.mv x.y) T₀)
-  rcases hExtra with hy | ⟨hy, hst⟩ | ⟨hZNonneg3, hOff2⟩
+  rcases hExtra with hy | ⟨hy, hst⟩ | ⟨hZNonneg3, hSmall44⟩
   · rw [hy, hinv]
     nlinarith
   · rw [hy, hTransferZero]
-    have hT1 := (hv1 (a.mv z) z x.s x.t l hW (a.hAdapted9 z (hadm z hz))).2 hst
+    have hOneLe73 := (hv1 (a.mv z) z x.s x.t l hW (a.hAdapted9 z (hadm z hz))).2 hst
     have hStepZero := (hv1 (a.mv 0) 0 x.s x.t l hW (a.hAdapted9 0 (hadm 0 hZeroAdm))).2 hst
     rw [hTransferZero] at hStepZero
     have hd : ValuedLattice.dist2 (A.actOnSub (a.mv z) T₀) T₀ ≤ 1 / (K.Q : ℝ) ^ 30 :=
-      dist_le_of_common_local_approx slotDegree a hN hS hT1 hStepZero
+      dist_le_of_common_local_approx slotDegree a hN hS hOneLe73 hStepZero
     have hc := constrained_value_sub_dist_le hL (hvol (a.mv z)) (T := A.actOnSub (a.mv z) T₀) (T' := T₀)
       (hIndexWeightEq (a.mv z)).symm
     rw [hinv] at hc
@@ -131,10 +131,10 @@ theorem stage_value_lower_bound_reduction : StageValueLowerBoundReduction := by
       exact a.distBound2
     have hm : Real.log (a.q : ℕ) * (√(ValuedLattice.dist2 (A.actOnSub (a.mv z) T₀) T₀) *
         dist (a.mv z • a.Λ) ImportedChain.o) ≤ K.invLogPow 7 * K.J := log_mul_sqrt_mul_le hN hd dist_nonneg hlip
-    clear hv1 hT1 hStepZero hlip hdist hinv hIndexWeightEq hvol hTransferZero hT0Prop
+    clear hv1 hOneLe73 hStepZero hlip hdist hinv hIndexWeightEq hvol hTransferZero hT0Prop
     linarith
   · rw [hZNonneg3, a.actOn_zero, one_smul]
-    obtain ⟨h, hSmallMove, hoff⟩ := a.small x.y hOff2
+    obtain ⟨h, hSmallMove, hoff⟩ := a.small x.y hSmall44
     have hOffFst := (hv1 h x.y x.s x.t l hW hoff).1
     have hAdmFst := (hv1 (a.mv x.y) x.y x.s x.t l hW (a.hAdapted9 x.y (hadm _ hxa))).1
     have hd : ValuedLattice.dist2 (A.actOnSub h T₀) (A.actOnSub (a.mv x.y) T₀) ≤ 1 / (K.Q : ℝ) ^ 30 :=
@@ -383,10 +383,10 @@ theorem recursive_scale_transfer_reduction : sizeGridBoundsReduction := by
   have hP₁ : 4 * (U : ℝ) ^ 4 ≤ 2 ^ p := by exact_mod_cast hp₁
   have hP₂ : (2 : ℝ) ^ p ≤ 8 * (U : ℝ) ^ 4 := by exact_mod_cast hp₂
   have hOneLeT : (1 : ℝ) ≤ t := (one_le_pow₀ hu1).trans hUt
-  have hT1 : (1 : ℝ) ≤ t ^ 2 := one_le_pow₀ hOneLeT
+  have hOneLe73 : (1 : ℝ) ≤ t ^ 2 := one_le_pow₀ hOneLeT
   have hV4 : (V : ℝ) ≤ (U : ℝ) ^ 4 := hVLeUReal.trans (le_self_pow₀ hu1 (by norm_num))
-  have hK : 4 ≤ E.PrimeLifting.levelParameter2 n * 530 := by
-    unfold E.PrimeLifting.levelParameter2
+  have hK : 4 ≤ E.Lifting6.levelParameter2 n * 530 := by
+    unfold E.Lifting6.levelParameter2
     omega
   have hTPowFourLeJ : t ^ 4 ≤ J := (pow_le_pow_right₀ hOneLeT hK).trans hKW
   have hHundredUPowFiveLeT : 100 * (U : ℝ) ^ 5 ≤ t :=
@@ -425,7 +425,7 @@ theorem recursive_scale_transfer_reduction : sizeGridBoundsReduction := by
     rcases hz with rfl | rfl | ⟨i, hi, hz'⟩
     · exact scale_bounds_of_mul_le hu0 hV4 hJNonneg le_rfl (by linarith)
     · exact scale_bounds_of_mul_le hu0 hV4 hJNonneg (by linarith) (by linarith)
-    · obtain ⟨hlo, hhi⟩ := (hL (t ^ 2) p _ hT1 (by linarith [hstart i hi])).2 z hz'
+    · obtain ⟨hlo, hhi⟩ := (hL (t ^ 2) p _ hOneLe73 (by linarith [hstart i hi])).2 z hz'
       obtain ⟨h1, h2⟩ := dyadic_rescaling_bounds (sq_nonneg t) hP₁ hP₂ (hstart i hi).1
         (hstart i hi).2 hlo hhi
       exact scale_bounds_of_mul_le hu0 hV4 hJNonneg h1 h2
@@ -436,7 +436,7 @@ theorem recursive_scale_transfer_reduction : sizeGridBoundsReduction := by
       have hb := Finset.card_biUnion_le_card_mul (Finset.range (G.r + 1))
         (fun i : ℕ => LiftParameters.preliminary_hypotheses (t ^ 2) p (V * J - (G.ℓ + 4 * t ^ 2) * i)) (2 ^ p)
         fun i hi =>
-        (hL (t ^ 2) p _ hT1 (by linarith [hstart i hi])).1
+        (hL (t ^ 2) p _ hOneLe73 (by linarith [hstart i hi])).1
       rw [Finset.card_range] at hb
       have hm : (G.r + 1) * 2 ^ p ≤ U * (8 * U ^ 4) := Nat.mul_le_mul hRAddOneLeU hp₂
       omega
@@ -450,7 +450,7 @@ theorem recursive_scale_transfer_reduction : sizeGridBoundsReduction := by
       calc 1000 * (U : ℝ) ^ 6 ≤ U * (U : ℝ) ^ 6 :=
             mul_le_mul_of_nonneg_right (by linarith) (by positivity)
         _ = (U : ℝ) ^ 7 := by ring
-    have hScaleSixty : (U : ℝ) ^ 7 ≤ (U : ℝ) ^ 60 := pow_le_pow_right₀ hu1 (by norm_num)
+    have hPowLe84 : (U : ℝ) ^ 7 ≤ (U : ℝ) ^ 60 := pow_le_pow_right₀ hu1 (by norm_num)
     have hTLeTCube : t ≤ t ^ 3 := le_self_pow₀ hOneLeT (by norm_num)
     have e : 100 * (U : ℝ) * (2 + U * (8 * (U : ℝ) ^ 4)) = 200 * U + 800 * (U : ℝ) ^ 6 := by ring
     linarith

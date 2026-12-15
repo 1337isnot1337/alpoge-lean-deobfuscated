@@ -96,13 +96,13 @@ theorem exists_power_series_root_of_simple_root {R : BivariateRatPolynomial} (hR
   have key : ∀ p : (PowerSeries ℂ)[X], PowerSeries.constantCoeff (p.eval (PowerSeries.C a)) =
       (p.map PowerSeries.constantCoeff).eval a := fun p => by
     simpa using (eval_map_apply (p := p) PowerSeries.constantCoeff (PowerSeries.C a)).symm
-  obtain ⟨η, hRoot5, hmem⟩ := HenselianRing.is_henselian (I := Ideal.span {PowerSeries.X}) f
+  obtain ⟨η, hEta, hmem⟩ := HenselianRing.is_henselian (I := Ideal.span {PowerSeries.X}) f
     (hR.map _) (PowerSeries.C a)
     (by rw [Ideal.mem_span_singleton, PowerSeries.X_dvd_iff, key, hf, h0])
     ((PowerSeries.isUnit_iff_constantCoeff.mpr (by
       rw [key, ← derivative_map, hf]
       exact h1.isUnit)).map _)
-  refine ⟨η, by rw [aevalAeval_eq_eval_map]; exact hRoot5, ?_⟩
+  refine ⟨η, by rw [aevalAeval_eq_eval_map]; exact hEta, ?_⟩
   rwa [Ideal.mem_span_singleton, PowerSeries.X_dvd_iff, map_sub, PowerSeries.constantCoeff_C,
     sub_eq_zero] at hmem
 
@@ -146,7 +146,7 @@ theorem exists_uniform_root_bound {R : BivariateRatPolynomial} (hR : R.Monic) :
     rwa [Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ => norm_nonneg _)] at this
   rcases Nat.eq_zero_or_pos R.natDegree with hd | hd
   · simp [hd] at hθ
-  have hPowBound8 : ‖θ‖ ^ R.natDegree ≤ L * ‖θ‖ ^ (R.natDegree - 1) := calc
+  have hNormPow : ‖θ‖ ^ R.natDegree ≤ L * ‖θ‖ ^ (R.natDegree - 1) := calc
     ‖θ‖ ^ R.natDegree = ‖∑ k ∈ Finset.range R.natDegree, aeval s (R.coeff k) * θ ^ k‖ := by
       rw [← norm_pow, eq_neg_of_add_eq_zero_right hθ, norm_neg]
     _ ≤ ∑ k ∈ Finset.range R.natDegree, ‖aeval s (R.coeff k)‖ * ‖θ‖ ^ k :=
@@ -157,20 +157,20 @@ theorem exists_uniform_root_bound {R : BivariateRatPolynomial} (hR : R.Monic) :
     _ ≤ L * ‖θ‖ ^ (R.natDegree - 1) := by
       rw [← Finset.sum_mul]
       exact mul_le_mul_of_nonneg_right hL' (by positivity)
-  rw [← Nat.sub_add_cancel hd, pow_succ', Nat.add_sub_cancel] at hPowBound8
-  exact (not_lt.mpr (le_of_mul_le_mul_right hPowBound8 (by positivity))) ((le_max_right _ _).trans_lt hlt)
+  rw [← Nat.sub_add_cancel hd, pow_succ', Nat.add_sub_cancel] at hNormPow
+  exact (not_lt.mpr (le_of_mul_le_mul_right hNormPow (by positivity))) ((le_max_right _ _).trans_lt hlt)
 
 theorem roots_near_stableLead_roots {R : BivariateRatPolynomial} (hR : R.Monic) {ε : ℝ} (hε : 0 < ε) :
     ∃ σ > 0, ∀ s θ : ℂ, ‖s‖ < σ → aevalAeval s θ R = 0 → ∃ a ∈ (specializeAtZero R).roots, ‖θ - a‖ < ε := by
   obtain ⟨K, -, hK⟩ := exists_uniform_root_bound hR
   have hU := ((isCompact_closedBall (0 : ℂ) 1).prod (isCompact_closedBall (0 : ℂ) K)
     ).uniformContinuousOn_of_continuous (continuous_aevalAeval R).continuousOn
-  obtain ⟨σ₀, hSigmaZero, hσ⟩ := Metric.uniformContinuousOn_iff.mp hU (ε ^ R.natDegree) (by positivity)
-  refine ⟨min 1 σ₀, lt_min one_pos hSigmaZero, fun s θ hs hθ => ?_⟩
+  obtain ⟨σ₀, hSigmaPos2, hσ⟩ := Metric.uniformContinuousOn_iff.mp hU (ε ^ R.natDegree) (by positivity)
+  refine ⟨min 1 σ₀, lt_min one_pos hSigmaPos2, fun s θ hs hθ => ?_⟩
   have hs1 : ‖s‖ ≤ 1 := (hs.trans_le (min_le_left _ _)).le
-  have hThetaMap2 := hK s θ hs1 hθ
-  have hUpper : ‖(specializeAtZero R).eval θ‖ < ε ^ R.natDegree := by
-    have := hσ (s, θ) ⟨by simpa using hs1, by simpa using hThetaMap2⟩ (0, θ) ⟨by simp, by simpa using hThetaMap2⟩
+  have hKApplied := hK s θ hs1 hθ
+  have hEvalLt : ‖(specializeAtZero R).eval θ‖ < ε ^ R.natDegree := by
+    have := hσ (s, θ) ⟨by simpa using hs1, by simpa using hKApplied⟩ (0, θ) ⟨by simp, by simpa using hKApplied⟩
       (by simpa [Prod.dist_eq] using hs.trans_le (min_le_right _ _))
     rw [stableLead_eval]
     simpa [hθ, dist_eq_norm] using this
@@ -178,15 +178,15 @@ theorem roots_near_stableLead_roots {R : BivariateRatPolynomial} (hR : R.Monic) 
   push Not at hno
   have hfac := prod_multiset_X_sub_C_of_monic_of_roots_card_eq (stableLead_monic hR)
     IsAlgClosed.card_roots_eq_natDegree
-  have hRealization : ‖(specializeAtZero R).eval θ‖ = ((specializeAtZero R).roots.map fun a => ‖θ - a‖).prod := by
+  have hEvalProd : ‖(specializeAtZero R).eval θ‖ = ((specializeAtZero R).roots.map fun a => ‖θ - a‖).prod := by
     conv_lhs => rw [← hfac]
     rw [eval_multiset_prod, ← normHom_apply, map_multiset_prod, Multiset.map_map, Multiset.map_map]
     simp
   have hle := Multiset.prod_map_le_prod_map₀ (s := (specializeAtZero R).roots) (fun _ => ε)
     (fun a => ‖θ - a‖) (fun _ _ => hε.le) hno
-  rw [← hRealization, Multiset.map_const', Multiset.prod_replicate, IsAlgClosed.card_roots_eq_natDegree,
+  rw [← hEvalProd, Multiset.map_const', Multiset.prod_replicate, IsAlgClosed.card_roots_eq_natDegree,
     stableLead_natDegree hR] at hle
-  exact (not_lt.mpr hle) hUpper
+  exact (not_lt.mpr hle) hEvalLt
 
 theorem exists_residueRatio_lower_bound {R : BivariateRatPolynomial} (hR : R.Monic) (hsep : (specializeAtZero R).Separable) :
     ∃ ρ > 0, ∀ a ∈ (specializeAtZero R).roots, ∀ s y y' : ℂ, ‖s‖ < ρ → ‖y - a‖ < ρ → ‖y' - a‖ < ρ →
@@ -202,9 +202,9 @@ theorem exists_residueRatio_lower_bound {R : BivariateRatPolynomial} (hR : R.Mon
     have hNonzero := derivative_eval_ne_zero_of_separable_root hsep ((mem_roots (stableLead_monic hR).ne_zero).mp
       (Multiset.mem_toFinset.mp ha))
     simpa [residueRatio_diag_eq_derivative] using half_lt_self (norm_pos_iff.mpr hNonzero)
-  obtain ⟨ρ, hρ, hRhoMem7⟩ := Metric.eventually_nhds_iff.mp hS
+  obtain ⟨ρ, hρ, hNear⟩ := Metric.eventually_nhds_iff.mp hS
   refine ⟨ρ, hρ, fun a ha s y y' hs hy hy' => ?_⟩
-  have := hRhoMem7 (y := (s, y - a, y' - a)) (by simp [dist_eq_norm, hs, hy, hy'])
+  have := hNear (y := (s, y - a, y' - a)) (by simp [dist_eq_norm, hs, hy, hy'])
     a (Multiset.mem_toFinset.mpr ha)
   simpa using this
 
@@ -230,8 +230,8 @@ theorem local_root_truncation_bound_and_uniqueness {R : BivariateRatPolynomial} 
       ∀ θ' : ℂ, aevalAeval s θ' R = 0 → ‖θ' - θ‖ ≤ δ → θ' = θ := by
   set T := (specializeAtZero R).roots.toFinset
   set v : ℂ → ℝ := fun a => ‖(specializeAtZero R).derivative.eval a‖
-  obtain ⟨ρ, hρ, hFactor⟩ := exists_residueRatio_lower_bound hR hsep
-  obtain ⟨σ₁, hSigmaOneApply, hApproxDist⟩ := roots_near_stableLead_roots hR (half_pos hρ)
+  obtain ⟨ρ, hρ, hRootSep⟩ := exists_residueRatio_lower_bound hR hsep
+  obtain ⟨σ₁, hSigmaPos, hApproxDist⟩ := roots_near_stableLead_roots hR (half_pos hρ)
   have hC : ∀ a, ∃ C : ℝ, 0 ≤ C ∧ (a ∈ (specializeAtZero R).roots → ∀ s : ℂ, ‖s‖ ≤ 1 →
       ‖aevalAeval s ((PowerSeries.trunc M (η a)).eval s) R‖ ≤ C * ‖s‖ ^ M) := by
     intro a
@@ -244,63 +244,63 @@ theorem local_root_truncation_bound_and_uniqueness {R : BivariateRatPolynomial} 
       exact mul_le_mul_of_nonneg_right ((hC s (mem_closedBall_zero_iff.mpr hs)).trans
         (le_max_left _ _)) (by positivity)
     · exact ⟨0, le_rfl, fun h => absurd h ha⟩
-  choose C hCNonneg hC using hC
+  choose C hCPos13 hC using hC
   obtain ⟨K, hK0, hK⟩ := exists_uniform_root_bound hR
-  have hPointwise : ∀ a, 0 ≤ 2 * C a / v a := fun a => by have := hCNonneg a; positivity
-  obtain ⟨σ₂, hPowerRelation, hSigmaTwoSpec⟩ := Metric.eventually_nhds_iff.mp (eventually_trunc_near_constantCoeff η T M hρ)
-  have hm : 0 < min (min σ₁ σ₂) (min 1 ρ) := lt_min (lt_min hSigmaOneApply hPowerRelation) (lt_min one_pos hρ)
+  have hRatioNonneg : ∀ a, 0 ≤ 2 * C a / v a := fun a => by have := hCPos13 a; positivity
+  obtain ⟨σ₂, hSigma2Pos, hSigmaTwoSpec⟩ := Metric.eventually_nhds_iff.mp (eventually_trunc_near_constantCoeff η T M hρ)
+  have hm : 0 < min (min σ₁ σ₂) (min 1 ρ) := lt_min (lt_min hSigmaPos hSigma2Pos) (lt_min one_pos hρ)
   refine ⟨K + ∑ a ∈ T, 2 * C a / v a, min (min σ₁ σ₂) (min 1 ρ) / 2, half_pos hm,
     fun s θ hs hθ => ?_⟩
-  have hOff2 : ‖s‖ < min (min σ₁ σ₂) (min 1 ρ) := hs.trans_lt (half_lt_self hm)
-  simp only [lt_min_iff] at hOff2
-  obtain ⟨⟨hs₁, hs₂⟩, hs1, hRadiusBound7⟩ := hOff2
+  have hsLt : ‖s‖ < min (min σ₁ σ₂) (min 1 ρ) := hs.trans_lt (half_lt_self hm)
+  simp only [lt_min_iff] at hsLt
+  obtain ⟨⟨hs₁, hs₂⟩, hs1, hsRho⟩ := hsLt
   have hHalfMinLe : min (min σ₁ σ₂) (min 1 ρ) / 2 ≤ ρ / 2 :=
     div_le_div_of_nonneg_right ((min_le_right _ _).trans (min_le_right _ _)) two_pos.le
-  obtain ⟨a, ha, haSpec2⟩ := hApproxDist s θ hs₁ hθ
-  have haSpec : a ∈ T := Multiset.mem_toFinset.mpr ha
-  have hWitness : 0 < v a := norm_pos_iff.mpr (derivative_eval_ne_zero_of_separable_root hsep
+  obtain ⟨a, ha, hDist⟩ := hApproxDist s θ hs₁ hθ
+  have haMemT : a ∈ T := Multiset.mem_toFinset.mpr ha
+  have hVPos : 0 < v a := norm_pos_iff.mpr (derivative_eval_ne_zero_of_separable_root hsep
     ((mem_roots (stableLead_monic hR).ne_zero).mp ha))
-  refine ⟨a, ha, ?_, fun θ' hInt2 hd => ?_⟩
+  refine ⟨a, ha, ?_, fun θ' hThetaMem hd => ?_⟩
   · rcases Nat.eq_zero_or_pos M with hM | hM
     · subst hM
       simpa using (hK s θ hs1.le hθ).trans (le_add_of_nonneg_right (Finset.sum_nonneg
-        fun b _ => hPointwise b))
+        fun b _ => hRatioNonneg b))
     set y := (PowerSeries.trunc M (η a)).eval s
     have hy : ‖y - a‖ < ρ := by
-      simpa [(hη a ha).2] using hSigmaTwoSpec (y := s) (by simpa using hs₂) a haSpec hM
-    have hsAux7 := hFactor a ha s y θ hRadiusBound7 hy (by linarith)
+      simpa [(hη a ha).2] using hSigmaTwoSpec (y := s) (by simpa using hs₂) a haMemT hM
+    have hEstimate62 := hRootSep a ha s y θ hsRho hy (by linarith)
     have heq := aevalAeval_sub_eq_ratio_mul_sub R s y θ
     rw [hθ, zero_sub] at heq
     have hnorm : ‖dividedDifference2 R s y θ‖ * ‖θ - y‖ ≤ C a * ‖s‖ ^ M := by
       rw [← norm_mul, ← heq, norm_neg]
       exact hC a ha s hs1.le
     have h1 : v a / 2 * ‖θ - y‖ ≤ C a * ‖s‖ ^ M :=
-      (mul_le_mul_of_nonneg_right hsAux7.le (norm_nonneg _)).trans hnorm
+      (mul_le_mul_of_nonneg_right hEstimate62.le (norm_nonneg _)).trans hnorm
     have h2 : ‖θ - y‖ ≤ 2 * C a / v a * ‖s‖ ^ M := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ hWitness]
+      rw [div_mul_eq_mul_div, le_div_iff₀ hVPos]
       nlinarith
     have h3 : 2 * C a / v a ≤ K + ∑ a ∈ T, 2 * C a / v a :=
-      (Finset.single_le_sum (f := fun b => 2 * C b / v b) (fun b _ => hPointwise b) haSpec).trans
+      (Finset.single_le_sum (f := fun b => 2 * C b / v b) (fun b _ => hRatioNonneg b) haMemT).trans
         (le_add_of_nonneg_left hK0)
     exact h2.trans (mul_le_mul_of_nonneg_right h3 (by positivity))
   · have hThetaPrimeNear : ‖θ' - a‖ < ρ := calc
       ‖θ' - a‖ = ‖(θ' - θ) + (θ - a)‖ := by rw [sub_add_sub_cancel]
       _ ≤ ‖θ' - θ‖ + ‖θ - a‖ := norm_add_le _ _
       _ < ρ := by linarith
-    have hsAux7 := hFactor a ha s θ θ' hRadiusBound7 (by linarith) hThetaPrimeNear
+    have hEstimate62 := hRootSep a ha s θ θ' hsRho (by linarith) hThetaPrimeNear
     have heq := aevalAeval_sub_eq_ratio_mul_sub R s θ θ'
-    rw [hθ, hInt2, sub_zero] at heq
-    have hNonzero : dividedDifference2 R s θ θ' ≠ 0 := norm_pos_iff.mp ((by positivity : 0 ≤ v a / 2).trans_lt hsAux7)
+    rw [hθ, hThetaMem, sub_zero] at heq
+    have hNonzero : dividedDifference2 R s θ θ' ≠ 0 := norm_pos_iff.mp ((by positivity : 0 ≤ v a / 2).trans_lt hEstimate62)
     exact sub_eq_zero.mp ((mul_eq_zero.mp heq.symm).resolve_left hNonzero)
 
 end LocalRootSeriesApproximation
 
 open LocalRootSeriesApproximation in
 theorem local_root_approx : LocalRootSeriesApproximation := by
-  intro R hR hSepQuarterPos
+  intro R hR hRProp
   have hsep : (specializeAtZero R).Separable := by
     rw [specialize_at_zero_eq_map_map]
-    exact hSepQuarterPos.map
+    exact hRProp.map
   have hlift : ∀ a : ℂ, ∃ η : PowerSeries ℂ, a ∈ (specializeAtZero R).roots →
       aevalAeval PowerSeries.X η R = 0 ∧ PowerSeries.constantCoeff η = a := by
     intro a

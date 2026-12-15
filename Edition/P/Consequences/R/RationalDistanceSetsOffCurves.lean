@@ -50,11 +50,11 @@ private theorem finite_of_rational_dist_two_centers {T : Set (EuclideanSpace ℝ
       ⟨rat_mem_boundedRatioSet ht₁ (Rat.cast_nonneg.mp (h₁ ▸ dist_nonneg)),
         rat_mem_boundedRatioSet ht₂ (Rat.cast_nonneg.mp (h₂ ▸ dist_nonneg))⟩
     exact Set.mem_iUnion₂.mpr ⟨_, hmem, h₁, h₂⟩
-  have hCount : T.encard ≤ (((D ×ˢ D).card * 2 : ℕ) : ℕ∞) := by
+  have hEncardLe : T.encard ≤ (((D ×ˢ D).card * 2 : ℕ) : ℕ∞) := by
     refine (Set.encard_le_encard hsub).trans ((Finset.set_encard_biUnion_le _ _).trans ?_)
     refine (Finset.sum_le_card_nsmul _ _ 2 fun r _ ↦ two_circles_inter_encard_le_two hc _ _).trans ?_
     simp
-  exact Set.finite_of_encard_le_coe hCount
+  exact Set.finite_of_encard_le_coe hEncardLe
 
 private theorem exists_uniform_rational_dist_bound {ι : Type} [Finite ι] {S : Set (EuclideanSpace ℝ (Fin 2))}
     (hS : IsRationalDistanceSet S) {v : ι → EuclideanSpace ℝ (Fin 2)} (hWitness : ∀ i, v i ∈ S) :
@@ -70,25 +70,25 @@ private theorem encard_off_curve_le_four {n : ℕ} (hn : 2 ≤ n) {B : ℕ → �
     {S Γ : Set (EuclideanSpace ℝ (Fin 2))} (hS : IsRationalDistanceSet S)
     (hB : ∀ g, FivePointDistancePropagation n g (B g) S Γ) (hinf : (S ∩ Γ).Infinite) : (S \ Γ).encard ≤ 4 := by
   by_contra! h
-  obtain ⟨W, hScale, hW⟩ := Set.exists_subset_encard_eq (Order.add_one_le_of_lt h)
-  have hWAux8 : W.Finite := Set.finite_of_encard_eq_coe hW
-  have hcard : hWAux8.toFinset.card = 5 := by
-    exact_mod_cast hWAux8.encard_eq_coe_toFinset_card.symm.trans hW
-  let e := hWAux8.toFinset.equivFinOfCardEq hcard
+  obtain ⟨W, hWSub, hW⟩ := Set.exists_subset_encard_eq (Order.add_one_le_of_lt h)
+  have hWFinite : W.Finite := Set.finite_of_encard_eq_coe hW
+  have hcard : hWFinite.toFinset.card = 5 := by
+    exact_mod_cast hWFinite.encard_eq_coe_toFinset_card.symm.trans hW
+  let e := hWFinite.toFinset.equivFinOfCardEq hcard
   let w : Fin 5 → EuclideanSpace ℝ (Fin 2) := fun j ↦ e.symm j
   have hw : Function.Injective w := Subtype.val_injective.comp e.symm.injective
-  have hwAux4 (j : Fin 5) : w j ∈ S \ Γ := hScale (hWAux8.mem_toFinset.1 (e.symm j).2)
+  have hwMem (j : Fin 5) : w j ∈ S \ Γ := hWSub (hWFinite.mem_toFinset.1 (e.symm j).2)
   let f := hinf.natEmbedding
   let u : Fin n → EuclideanSpace ℝ (Fin 2) := fun i ↦ f i
   have hu : Function.Injective u := Subtype.val_injective.comp (f.injective.comp Fin.val_injective)
-  have hScaleBound7 (i : Fin n) : u i ∈ S ∩ Γ := (f i).2
+  have huMem (i : Fin n) : u i ∈ S ∩ Γ := (f i).2
   obtain ⟨g, hg⟩ := exists_uniform_rational_dist_bound hS (v := Sum.elim u w) fun
-    | .inl i => (hScaleBound7 i).1
-    | .inr j => (hwAux4 j).1
-  have hN := hB g u w ⟨hu, hScaleBound7, fun i j ↦ hg (.inl i) (.inl j)⟩ hw hwAux4
+    | .inl i => (huMem i).1
+    | .inr j => (hwMem j).1
+  have hN := hB g u w ⟨hu, huMem, fun i j ↦ hg (.inl i) (.inl j)⟩ hw hwMem
     (by rintro _ ⟨j, rfl⟩ i; exact hg (.inr j) (.inl i))
-  have hPair2 : u ⟨0, by omega⟩ ≠ u ⟨1, by omega⟩ := hu.ne (by simp [Fin.ext_iff])
-  exact hinf (finite_of_rational_dist_two_centers hPair2 fun z hz ↦ ⟨hN z hz _, hN z hz _⟩)
+  have huNe : u ⟨0, by omega⟩ ≠ u ⟨1, by omega⟩ := hu.ne (by simp [Fin.ext_iff])
+  exact hinf (finite_of_rational_dist_two_centers huNe fun z hz ↦ ⟨hN z hz _, hN z hz _⟩)
 
 theorem off_line_or_circle_bound : LineCircleBoundConsequences := fun _ ↦
   ⟨fun hB S hS a b c hab ↦ encard_off_curve_le_four le_rfl hS fun g ↦ hB g S hS a b c hab,

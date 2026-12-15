@@ -67,10 +67,10 @@ omit [IsAlgClosed k] [hasGraphSizeBound k K] in
 theorem Core.exists_lifted_chart_data (h : Core x) {ξ υ : K} (hA : RealizesPlaneAtlas (firstCoeffs x) ξ υ) :
     ∃ (A : Type) (_ : CommRing A) (_ : Algebra (WittTwo p k) A) (M : WittCurveModel p k K A) (z : A),
       M.base_proof = ξ ∧ M.red z = υ ∧ LiftedChartData x M z := by
-  obtain ⟨hLabelBound, -, hy⟩ := hA.toIsPlaneAtlas.to_chart_system.base_chart_properties
+  obtain ⟨witness, -, hy⟩ := hA.toIsPlaneAtlas.to_chart_system.base_chart_properties
   have e := reduce_equation x σ.baseChart
   obtain ⟨A, _, _, M, z, hb, hz, h0⟩ := exists_witt_curve_model_of_simple_root (G := baseEquation x) (x := ξ) (y := υ)
-    (by rw [e]; exact hLabelBound.aeval_eq_zero) (by rw [e]; exact hy)
+    (by rw [e]; exact witness.aeval_eq_zero) (by rw [e]; exact hy)
   refine ⟨A, inferInstance, inferInstance, M, z, hb, hz, h, h0, ?_⟩
   rw [hb, hz]
   exact hA
@@ -132,12 +132,12 @@ def chart2 (h : LiftedChartData x M z) (c : σ.Γ) : SeparatingPlaneChart M (eva
   monic := equation_monic x c
   aeval_eq_zero := (h.core.chart_transition_evaluation h.aeval_eq_zero (h.section_ratio_mul_denominator c 1) (h.section_ratio_mul_denominator c 2)
     (h.isUnit_section_zero c) (h.isUnit_eval_homogenized_derivative c)).1
-  section_mem_point_ring := Submodule.subset_span ⟨(c, 0), rfl⟩
+  hSpanMem16 := Submodule.subset_span ⟨(c, 0), rfl⟩
   mulMemSpan := by
     rw [mul_assoc, Ring.inverse_mul_cancel _ (h.isUnit_section_zero c), mul_one]
     exact Submodule.subset_span ⟨(c, 1), rfl⟩
   redNeZero := h.red_section_zero_ne_zero c
-  pluricanonical_coordinate_identity := by
+  hDerivative3 := by
     obtain ⟨-, -, hU, κ, -, hκ⟩ := h.core.chart_transition_evaluation h.aeval_eq_zero (h.section_ratio_mul_denominator c 1)
       (h.section_ratio_mul_denominator c 2) (h.isUnit_section_zero c) (h.isUnit_eval_homogenized_derivative c)
     intro a
@@ -173,7 +173,7 @@ theorem base_chart_coordinates : (h.chart2 σ.baseChart).x = M.coord ∧ (h.char
     rw [← sub_eq_zero, ← map_sub, hr, map_mul, h.aeval_eq_zero, zero_mul]
   have hu := h.isUnit_section_zero σ.baseChart
   have e1 := ev h.core.hDividesDiff
-  have e2 := ev h.core.scaledFamily
+  have e2 := ev h.core.hDivides6
   rw [map_mul, aevalAeval_C, aeval_X] at e1
   rw [map_mul, aevalAeval_Y] at e2
   constructor

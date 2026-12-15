@@ -90,9 +90,9 @@ class Place2 (K : Type) [Field K] (s : Sc) {α β : Type} [FiniteCoords K α] [F
   h : ArithmeticCompatibleForms K (s.affineLineGrading j) f
 class polyQbar (K : Type) [Field K] (s : Sc) {α β : Type} [FiniteCoords K α] [FiniteCoords K β] (f : α → β) (j : outParam ℕ) : Prop where p : Place2 K s f j
 variable (K β) in
-class UniformizationHoms [AddCommGroup β] : Prop where add : ∀ x y : β, FiniteCoords.e (K := K) (x + y) = FiniteCoords.e x + FiniteCoords.e y
+class IsScaledLinearChange [AddCommGroup β] : Prop where add : ∀ x y : β, FiniteCoords.e (K := K) (x + y) = FiniteCoords.e x + FiniteCoords.e y
 variable (K E) in
-class generatedSubalgebra [CommRing E] : Prop extends UniformizationHoms K E where
+class generatedSubalgebra [CommRing E] : Prop extends IsScaledLinearChange K E where
   prod : ∀ {α ι : Type} [FiniteCoords K α] {R : ℕ}, ContainsSpecialLinear2 R → lexKey K α ≤ R → ∀ {t : Finset ι} {f : ι → α → E}, t.card ≤ R → (∀ i ∈ t, ArithmeticCompatibleForms K R (f i)) →
     ArithmeticCompatibleForms K (scale2^[28] R) fun a => ∏ i ∈ t, f i a
   al : ∀ {R : ℕ} {z : E}, ContainsSpecialLinear2 R → flagWeightsSatisfy R z → hasBoundedCoords K (scale2^[8] R) z
@@ -109,10 +109,10 @@ instance : generatedSubalgebra ℝ ℂ where
   la {R z} b h := (congrArg _ (Complex.re_add_im z)).mp (bounded_add4 (R := scale2^[4] R) (alg_bound_mono (height_bound_map Complex.ofRealHom (h (0 : Fin 2))) (ground_le_iterated_scale 4 R))
     (bounded_mul6 (height_bound_map Complex.ofRealHom (h (1 : Fin 2))) (height_bound_of_mul_fourth_pow_eq_one b 1 (by omega) (by simp)) (eq_zero_of_zsmul_eq_zero b)) ((eq_zero_of_zsmul_eq_zero b).trans (ground_le_iterated_scale 4 R)))
 section
-variable [AddCommGroup α] [AddCommGroup β] [u : UniformizationHoms K α] [v : UniformizationHoms K β] [Fintype σ] [Fintype τ]
-instance : UniformizationHoms K (α × β) := ⟨fun x y => funext (Sum.rec (congrFun (u.add x.1 y.1)) (congrFun (v.add x.2 y.2)))⟩
-instance : UniformizationHoms K (σ → α) := ⟨fun x y => funext fun j => congrFun (u.add (x j.1) (y j.1)) j.2⟩
-instance : UniformizationHoms K (Matrix σ τ α) := inferInstanceAs (UniformizationHoms K (σ → τ → α))
+variable [AddCommGroup α] [AddCommGroup β] [u : IsScaledLinearChange K α] [v : IsScaledLinearChange K β] [Fintype σ] [Fintype τ]
+instance : IsScaledLinearChange K (α × β) := ⟨fun x y => funext (Sum.rec (congrFun (u.add x.1 y.1)) (congrFun (v.add x.2 y.2)))⟩
+instance : IsScaledLinearChange K (σ → α) := ⟨fun x y => funext fun j => congrFun (u.add (x j.1) (y j.1)) j.2⟩
+instance : IsScaledLinearChange K (Matrix σ τ α) := inferInstanceAs (IsScaledLinearChange K (σ → τ → α))
 instance smallCols.topPath : smallCols K s (0 : β) 0 := ⟨fun j => (congrFun (AddMonoidHom.mk' _ v.add).map_zero j).symm ▸ bounded_zero3 (eq_zero_of_zsmul_eq_zero s.hundred_le_lam)⟩
 end
 namespace smallCols

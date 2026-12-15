@@ -16,15 +16,15 @@ namespace ArithmeticResults
 open UpperHalfPlane Function.Periodic
 open scoped MatrixGroups
 theorem orbit_polynomial_integral (h : QExpansionPolynomialInJ) : orbitPolynomialIntegral := by
-  intro A ι _ _ n N f hn hExp hinv
+  intro A ι _ _ n N f hn hfSpec hinv
   classical
   let S := qExpansionSubring A hn
-  have hMapLe2 : ∀ a, f a ∈ S := fun a => by
-    obtain ⟨β, hβ, he⟩ := hExp a
+  have hfMem : ∀ a, f a ∈ S := fun a => by
+    obtain ⟨β, hβ, he⟩ := hfSpec a
     exact hasSubringQExpansion_of_expansion hβ he
   let E := Finset.univ.filter fun e : Equiv.Perm ι => ∃ g : SL(2, ℤ), ∀ a, g • a = e a
   let Q : MvPolynomial (Option ι) S := ∏ e ∈ E, (MvPolynomial.X none -
-    ∑ a, MvPolynomial.X (some a) * MvPolynomial.C (⟨f (e a), hMapLe2 (e a)⟩ : S))
+    ∑ a, MvPolynomial.X (some a) * MvPolynomial.C (⟨f (e a), hfMem (e a)⟩ : S))
   let ev : ℍ → (S →+* ℂ) := fun τ => (Pi.evalRingHom (fun _ : ℍ => ℂ) τ).comp S.subtype
   have hQ : ∀ τ, MvPolynomial.map (ev τ) Q = ∏ e ∈ E, (MvPolynomial.X none -
       ∑ a, MvPolynomial.X (some a) * MvPolynomial.C (f (e a) τ)) := by
@@ -35,7 +35,7 @@ theorem orbit_polynomial_integral (h : QExpansionPolynomialInJ) : orbitPolynomia
     intro m τ
     rw [MvPolynomial.coeff_map]
     rfl
-  have hInvCont : ∀ m (g : SL(2, ℤ)) τ, ((Q.coeff m : S) : ℍ → ℂ) (g • τ) =
+  have hCoeffComp : ∀ m (g : SL(2, ℤ)) τ, ((Q.coeff m : S) : ℍ → ℂ) (g • τ) =
       ((Q.coeff m : S) : ℍ → ℂ) τ := by
     intro m g τ
     rw [hcoeff, hcoeff, hQ, hQ]
@@ -44,9 +44,9 @@ theorem orbit_polynomial_integral (h : QExpansionPolynomialInJ) : orbitPolynomia
       ((Q.coeff m : S) : ℍ → ℂ) τ = Polynomial.eval₂ A.subtype (modularJ τ) P := by
     intro m
     obtain ⟨K, β, hβ, hs⟩ := (Q.coeff m).2
-    obtain ⟨P, -, -, hPWeight⟩ := h A ⊤ n K (fun k => ⟨β k, hβ k⟩) _ hn (hInvCont m)
+    obtain ⟨P, -, -, hPSpec⟩ := h A ⊤ n K (fun k => ⟨β k, hβ k⟩) _ hn (hCoeffComp m)
       (fun _ => Submodule.mem_top) hs
-    exact ⟨P, fun τ => (hPWeight τ).trans (Polynomial.aeval_def _ _)⟩
+    exact ⟨P, fun τ => (hPSpec τ).trans (Polynomial.aeval_def _ _)⟩
   choose P hP using hP
   refine ⟨∑ m ∈ Q.support, MvPolynomial.monomial m (P m), fun τ => ?_⟩
   rw [← hQ τ]

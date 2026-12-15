@@ -25,9 +25,9 @@ theorem exists_factorization_through_affine_chart {π : X' ⟶ X} {J : X.IdealSh
     ∃ ρ : Spec Γ(X', W) ⟶ Spec (CommRingCat.of A'), ρ ≫ ι' = affineOpen2.fromSpec := by
   classical
   set θ : A →+* Γ(X', W) := (chartPullbackToSections π ι W hW).hom with hThetaDef
-  obtain ⟨hnz, hDivEq2⟩ := hC
+  obtain ⟨hnz, hCMem⟩ := hC
   have hmem : ∀ m, u m * (am l : K) ∈ A := fun m => by rw [hua m]; exact (am m).2
-  have hs : ∀ m, ∃ s : Γ(X', W), θ (am m) = θ (am l) * s := fun m => hDivEq2 m
+  have hs : ∀ m, ∃ s : Γ(X', W), θ (am m) = θ (am l) * s := fun m => hCMem m
   choose s hs using hs
   obtain ⟨ψ, hψ⟩ := exists_extension_of_generator_values hAPrime u hu (am l) (by exact_mod_cast ha) hmem hgen θ
     hnz s (fun m => by
@@ -42,7 +42,7 @@ theorem exists_factorization_through_affine_chart {π : X' ⟶ X} {J : X.IdealSh
     apply le_antisymm
     · rw [Ideal.span_le]
       rintro _ ⟨m, rfl⟩
-      exact Ideal.mem_span_singleton.mpr (hDivEq2 m)
+      exact Ideal.mem_span_singleton.mpr (hCMem m)
     · rw [Ideal.span_singleton_le_iff_mem]
       exact Ideal.subset_span ⟨l, rfl⟩
   refine lift_unique_of_principal_comap hπ hg ?_ rfl

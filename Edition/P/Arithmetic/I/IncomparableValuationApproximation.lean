@@ -9,7 +9,7 @@ public import P.Arithmetic.N.NearPlaceCountViaApproximation
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 
 namespace IndependentApproximation2
 
@@ -17,19 +17,19 @@ variable {K : Type} [Field K]
 
 theorem exists_valuation_lt_one_gt_one {A B : ValuationSubring K} (hAB : ¬ A ≤ B) (hBA : ¬ B ≤ A) :
     ∃ w : K, A.valuation w < 1 ∧ 1 < B.valuation w := by
-  obtain ⟨p, hpAux2, hMonic⟩ := Set.not_subset.1 hAB
-  obtain ⟨q, hQLe, hProduct⟩ := Set.not_subset.1 hBA
-  have hValLeOneA : A.valuation p ≤ 1 := (A.valuation_le_one_iff p).2 hpAux2
-  have hValGtOneB : 1 < B.valuation p := lt_of_not_ge fun h => hMonic ((B.valuation_le_one_iff p).1 h)
-  have hValGtOneA : 1 < A.valuation q := lt_of_not_ge fun h => hProduct ((A.valuation_le_one_iff q).1 h)
-  have hValLeOneB : B.valuation q ≤ 1 := (B.valuation_le_one_iff q).2 hQLe
-  have hqPos2 : q ≠ 0 := by rintro rfl; exact hProduct A.zero_mem
+  obtain ⟨p, hpA, hpNotB⟩ := Set.not_subset.1 hAB
+  obtain ⟨q, hqB, hqNotA⟩ := Set.not_subset.1 hBA
+  have hValPLeOneA : A.valuation p ≤ 1 := (A.valuation_le_one_iff p).2 hpA
+  have hValPGtOneB : 1 < B.valuation p := lt_of_not_ge fun h => hpNotB ((B.valuation_le_one_iff p).1 h)
+  have hValQGtOneA : 1 < A.valuation q := lt_of_not_ge fun h => hqNotA ((A.valuation_le_one_iff q).1 h)
+  have hValQLeOneB : B.valuation q ≤ 1 := (B.valuation_le_one_iff q).2 hqB
+  have hqNe : q ≠ 0 := by rintro rfl; exact hqNotA A.zero_mem
   refine ⟨p * q⁻¹, ?_, ?_⟩
   · rw [map_mul, map_inv₀]
-    exact lt_of_le_of_lt (mul_le_of_le_one_left' hValLeOneA) (inv_lt_one_of_one_lt₀ hValGtOneA)
+    exact lt_of_le_of_lt (mul_le_of_le_one_left' hValPLeOneA) (inv_lt_one_of_one_lt₀ hValQGtOneA)
   · rw [map_mul, map_inv₀]
-    have hqPos : B.valuation q ≠ 0 := (Valuation.ne_zero_iff _).2 hqPos2
-    exact lt_of_lt_of_le hValGtOneB (le_mul_of_one_le_right' (one_le_inv₀ (zero_lt_iff.2 hqPos) |>.2 hValLeOneB))
+    have hValQNe : B.valuation q ≠ 0 := (Valuation.ne_zero_iff _).2 hqNe
+    exact lt_of_lt_of_le hValPGtOneB (le_mul_of_one_le_right' (one_le_inv₀ (zero_lt_iff.2 hValQNe) |>.2 hValQLeOneB))
 
 
 theorem eq_of_valuation_le_one_powers {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀] {v : Valuation K Γ₀}
@@ -73,20 +73,20 @@ theorem exists_approx_element {r : ℕ} (O : Fin r → ValuationSubring K)
       Valuation.map_add_lt _ hzi (by rw [map_pow]; exact pow_lt_one₀ zero_le hwi (by omega))
     by_contra hNonzero
     push Not at hNonzero
-    have hBadCard : ∀ m : Fin (r + 1), ∃ j : Fin r,
+    have hExistsJ : ∀ m : Fin (r + 1), ∃ j : Fin r,
         j ∈ insert k s ∧ j ≠ i ∧ (O j).valuation (z + w ^ (m.val + 1)) ≤ 1 := fun m => by
       obtain ⟨j, hj, hji, hle⟩ := hNonzero _ (hsum m.val)
       exact ⟨j, hj, hji, hle⟩
-    choose f hf using hBadCard
+    choose f hf using hExistsJ
     obtain ⟨a, b, hab, hfab⟩ := Fintype.exists_ne_map_eq_of_card_lt f (by simp)
     have ha := hf a
     have hb := hf b
     rw [hfab] at ha
-    have hOrderCond : 1 < (O (f b)).valuation z ∨ 1 < (O (f b)).valuation w := by
+    have hValGtOne : 1 < (O (f b)).valuation z ∨ 1 < (O (f b)).valuation w := by
       rcases Finset.mem_insert.1 hb.1 with h | h
       · exact Or.inr (h ▸ hwk)
       · exact Or.inl (hz _ h hb.2.1)
-    have := eq_of_valuation_le_one_powers hOrderCond ha.2.2 hb.2.2
+    have := eq_of_valuation_le_one_powers hValGtOne ha.2.2 hb.2.2
     exact hab (Fin.ext (by omega))
 
 end IndependentApproximation2
@@ -101,11 +101,11 @@ theorem incomparable_valuation_approximation : IndependentApproximation2 := by
   · have : (1 + y)⁻¹ - 1 = -y * (1 + y)⁻¹ := by field_simp; ring
     rw [this, map_mul, map_inv₀, h1, inv_one, mul_one, Valuation.map_neg]
     exact hyi
-  · have hyAux6 := hy j (Finset.mem_univ j) hj
+  · have hyJ := hy j (Finset.mem_univ j) hj
     have h2 : (O j).valuation (1 + y) = (O j).valuation y :=
-      Valuation.map_add_eq_of_lt_right _ (by rw [map_one]; exact hyAux6)
+      Valuation.map_add_eq_of_lt_right _ (by rw [map_one]; exact hyJ)
     rw [map_inv₀, h2]
-    exact inv_lt_one_of_one_lt₀ hyAux6
+    exact inv_lt_one_of_one_lt₀ hyJ
 
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

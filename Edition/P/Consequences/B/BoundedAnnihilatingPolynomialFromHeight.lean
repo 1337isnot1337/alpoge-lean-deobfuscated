@@ -17,27 +17,27 @@ variable {F : Type} [Field F] [NumberField F]
 
 private lemma norm_embedding_le_mulHeight3 (hS : NumberFieldOrderAndHeightFormulas) (x : F) (σ : F →+* ℂ) :
     ‖σ x‖ ≤ mulHeight₁ x := by
-  have hlog : Real.log (max 1 ‖σ x‖) ≤ logHeight₁ x := by
+  have hLogLe73 : Real.log (max 1 ‖σ x‖) ≤ logHeight₁ x := by
     rw [(hS F x).2.2]
     refine le_add_of_nonneg_of_le (finsum_nonneg fun v ↦ ?_) ?_
     · exact mul_nonneg (le_max_right _ _) (Real.log_natCast_nonneg _)
     · exact Finset.single_le_sum (f := fun τ : F →+* ℂ ↦ Real.log (max 1 ‖τ x‖))
         (fun τ _ ↦ Real.log_nonneg (le_max_left _ _)) (Finset.mem_univ σ)
   rw [logHeight₁_eq_log_mulHeight₁,
-    Real.log_le_log_iff (by positivity) (mulHeight₁_pos x)] at hlog
-  exact (le_max_right _ _).trans hlog
+    Real.log_le_log_iff (by positivity) (mulHeight₁_pos x)] at hLogLe73
+  exact (le_max_right _ _).trans hLogLe73
 
 private lemma mul_height_le_three_pow_of_ht_le {H : ℕ} {x : F} (hx : ht x ≤ H) :
     mulHeight₁ x ≤ 3 ^ (finrank ℚ F * H) := by
   have hd : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 finrank_pos
-  have hlog : logHeight₁ x ≤ ((finrank ℚ F * H : ℕ) : ℝ) := by
+  have hLogLe73 : logHeight₁ x ≤ ((finrank ℚ F * H : ℕ) : ℝ) := by
     rw [ht, div_le_iff₀ hd] at hx
     push_cast
     linarith
   calc mulHeight₁ x = Real.exp (logHeight₁ x) := (Real.exp_log (mulHeight₁_pos x)).symm
     _ ≤ Real.exp 1 ^ (finrank ℚ F * H) := by
       rw [← Real.exp_nat_mul, mul_one]
-      exact Real.exp_le_exp.2 hlog
+      exact Real.exp_le_exp.2 hLogLe73
     _ ≤ 3 ^ (finrank ℚ F * H) := by
       gcongr
       exact Real.exp_one_lt_three.le

@@ -25,8 +25,8 @@ private lemma analyticOnNhd_j_ofComplex :
 
 private lemma exists_log_norm_j_gt (r : ℝ) : ∃ τ : ℍ, r < log⁺ ‖modularJ τ‖ := by
   set t : ℝ := max 1 (|r| + 101) with ht
-  have htLower : 1 ≤ t := le_max_left _ _
-  have hSq : |r| + 101 ≤ t := le_max_right _ _
+  have htGeOne : 1 ≤ t := le_max_left _ _
+  have htGe : |r| + 101 ≤ t := le_max_right _ _
   have hpos : 0 < (Complex.I * t).im := by simp; linarith
   let τ : ℍ := ⟨Complex.I * t, hpos⟩
   have hfd : τ ∈ ModularGroup.fd := by
@@ -36,11 +36,11 @@ private lemma exists_log_norm_j_gt (r : ℝ) : ∃ τ : ℍ, r < log⁺ ‖modul
       nlinarith
     · change |(Complex.I * t).re| ≤ 1 / 2
       simp
-  have hMapAux4 : τ.im = t := by
+  have hTauIm : τ.im = t := by
     change (Complex.I * t).im = t
     simp
   have h := log_norm_j_near_two_pi_im τ hfd
-  rw [hMapAux4] at h
+  rw [hTauIm] at h
   have hπ : 1 ≤ 2 * π := by linarith [pi_gt_three]
   refine ⟨τ, ?_⟩
   have h1 := (abs_le.1 h).1
@@ -72,7 +72,7 @@ private lemma isClosed_range_j : IsClosed (Set.range modularJ) := by
   choose τ hτ using hxS
   choose g hg using fun n => ModularGroup.exists_smul_mem_fd (τ n)
   set σ : ℕ → ℍ := fun n => g n • τ n with hσ
-  have hSigmaEq2 : ∀ n, modularJ (σ n) = x n := fun n => by rw [hσ, modular_j_smul_eq, hτ]
+  have hJSigma : ∀ n, modularJ (σ n) = x n := fun n => by rw [hσ, modular_j_smul_eq, hτ]
   obtain ⟨B, hB⟩ := hxw.norm.bddAbove_range
   have hxB : ∀ n, ‖x n‖ ≤ B := fun n => hB ⟨n, rfl⟩
   set C : ℝ := log⁺ B + 100 with hC
@@ -80,8 +80,8 @@ private lemma isClosed_range_j : IsClosed (Set.range modularJ) := by
   have hπ : 1 ≤ 2 * π := by linarith [pi_gt_three]
   have him_le : ∀ n, (σ n).im ≤ C := fun n => by
     have h := (abs_le.1 (log_norm_j_near_two_pi_im (σ n) (hg n))).1
-    have hlog : log⁺ ‖modularJ (σ n)‖ ≤ log⁺ B := by
-      rw [hSigmaEq2]
+    have hLogLe : log⁺ ‖modularJ (σ n)‖ ≤ log⁺ B := by
+      rw [hJSigma]
       exact posLog_le_posLog (by linarith [norm_nonneg (x n)]) (hxB n)
     have hpos := (σ n).im_pos
     have h2 : (σ n).im ≤ 2 * π * (σ n).im := by nlinarith
@@ -93,9 +93,9 @@ private lemma isClosed_range_j : IsClosed (Set.range modularJ) := by
   have hmem : ∀ n, (σ n : ℂ) ∈ Metric.closedBall (0 : ℂ) (1 / 2 + C) := fun n => by
     rw [mem_closedBall_zero_iff]
     refine (norm_le_abs_re_add_abs_im _).trans ?_
-    have hTailBound := (hg n).2
-    have hContRestrict : |(σ n : ℂ).re| ≤ 1 / 2 := hTailBound
-    have hImAux : |(σ n : ℂ).im| ≤ C := by
+    have hgN := (hg n).2
+    have hReLe : |(σ n : ℂ).re| ≤ 1 / 2 := hgN
+    have hImLe : |(σ n : ℂ).im| ≤ C := by
       change |(σ n).im| ≤ C
       rw [abs_of_pos (σ n).im_pos]
       exact him_le n
@@ -109,7 +109,7 @@ private lemma isClosed_range_j : IsClosed (Set.range modularJ) := by
     have hc := (hasDerivAt_j τ₀).continuousAt.tendsto.comp hlim
     simpa only [Function.comp_def, j_ofComplex_coe] using hc
   have h₂ : Tendsto (fun n => modularJ (σ (φ n))) atTop (𝓝 w) := by
-    simpa only [Function.comp_def, hSigmaEq2] using hxw.comp hφ.tendsto_atTop
+    simpa only [Function.comp_def, hJSigma] using hxw.comp hφ.tendsto_atTop
   exact ⟨τ₀, tendsto_nhds_unique h₁ h₂⟩
 
 theorem j_surjective : Function.Surjective modularJ :=

@@ -16,7 +16,7 @@ theorem last_column_choice_det_ne_zero (d : HeightSetup F s r) (V : Matrix (Fin 
     (hx : ∀ l, d.x l ≠ 0) (hV : ∀ i j, V i (.inl j) = if i = j then 1 else 0)
     {C : Matrix (Fin s) (Fin s) F} (hC : C.det ≠ 0) (hν : d.ν = logTangentMatrix d.x V * C) :
     ((d.eventual_base_mem finSumFinEquiv.symm s).submatrix finSumFinEquiv.symm id).det ≠ 0 := by
-  have hUniform2 : ((d.eventual_base_mem finSumFinEquiv.symm s).submatrix finSumFinEquiv.symm id).submatrix
+  have hSubmatrixEq : ((d.eventual_base_mem finSumFinEquiv.symm s).submatrix finSumFinEquiv.symm id).submatrix
       finSumFinEquiv finSumFinEquiv = fromBlocks (diagonal (fun i => (d.x (.inl i))⁻¹) * C) 0
         (d.ν.submatrix Sum.inr id) 1 := by
     ext (a | m) (k | m')
@@ -24,7 +24,7 @@ theorem last_column_choice_det_ne_zero (d : HeightSetup F s r) (V : Matrix (Fin 
     · simp [HeightSetup.eventual_base_mem]
     · simp [HeightSetup.eventual_base_mem]
     · simp [HeightSetup.eventual_base_mem, one_apply]
-  rw [← det_submatrix_equiv_self finSumFinEquiv, hUniform2, det_fromBlocks_zero₁₂, det_one, mul_one,
+  rw [← det_submatrix_equiv_self finSumFinEquiv, hSubmatrixEq, det_fromBlocks_zero₁₂, det_one, mul_one,
     det_mul, det_diagonal]
   exact mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ => inv_ne_zero (hx _)) hC
 

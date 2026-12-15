@@ -125,7 +125,7 @@ private theorem extract_embed_last_variable (S : Finset (Fin n))
     (p : Polynomial (MvPolynomial S ℤ)) :
     extractLastVariable n (embedLastVariable S p) =
       p.map (rename fun i : S => (i : Fin n)).toRingHom := by
-  have hVanish : ∀ a : MvPolynomial S ℤ, extractLastVariable n (liftSubsetCoefficients S a) =
+  have hEvalMap : ∀ a : MvPolynomial S ℤ, extractLastVariable n (liftSubsetCoefficients S a) =
       Polynomial.C (rename (fun i : S => (i : Fin n)) a) := by
     intro a
     induction a using MvPolynomial.induction_on with
@@ -137,7 +137,7 @@ private theorem extract_embed_last_variable (S : Finset (Fin n))
   induction p using Polynomial.induction_on' with
   | add p q hp hq => simp only [map_add, hp, hq, Polynomial.map_add]
   | monomial k a =>
-    rw [embed_last_variable_monomial, map_mul, map_pow, hVanish, Polynomial.map_monomial,
+    rw [embed_last_variable_monomial, map_mul, map_pow, hEvalMap, Polynomial.map_monomial,
       ← Polynomial.C_mul_X_pow_eq_monomial]
     simp [extractLastVariable]
 
@@ -252,7 +252,7 @@ private theorem exists_chart_of_generator_relations {L : Type} [Field L]
     (hBezout9 : U * g + B * Polynomial.derivative g = Polynomial.C D) :
     ∃ s : PrimitiveElementChart n, s.RectangleRepresentation P := by
   subst hι hw
-  have hAux : ∀ p, ψ (substituteLastLinearForm lam (embedLastVariable S p)) =
+  have hEvalComp : ∀ p, ψ (substituteLastLinearForm lam (embedLastVariable S p)) =
       p.eval₂ (ψ.comp (rename fun i : S => (i : Fin n)).toRingHom)
         (ψ (∑ l, C (lam l) * X l)) := by
     intro p
@@ -267,7 +267,7 @@ private theorem exists_chart_of_generator_relations {L : Type} [Field L]
   have hg0 : g ≠ 0 := by
     rintro rfl
     simp at hg
-  have hExpandEq : liftSubsetCoefficients S g.leadingCoeff * X (Fin.last n) ^ g.natDegree +
+  have hLeadExpand : liftSubsetCoefficients S g.leadingCoeff * X (Fin.last n) ^ g.natDegree +
       embedLastVariable S g.eraseLead = embedLastVariable S g := by
     conv_rhs => rw [← g.eraseLead_add_C_mul_X_pow]
     simp only [embedLastVariable, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_add,
@@ -281,7 +281,7 @@ private theorem exists_chart_of_generator_relations {L : Type} [Field L]
   unfold PrimitiveElementChart.RectangleRepresentation PrimitiveElementChart.CoordDual PrimitiveElementChart.mainEquation
     PrimitiveElementChart.coordinateEquation PrimitiveElementChart.isBaseVariable PrimitiveElementChart.isBaseOrLastVariable
   dsimp only
-  rw [hExpandEq]
+  rw [hLeadExpand]
   refine ⟨⟨hg, fun v hWitness => vars_lift_subset_coefficients S _ v hWitness,
     fun v hWitness => mem_supported.mp (embed_last_variable_mem_supported S _) hWitness, ?_,
     fun v hWitness => vars_lift_subset_coefficients S _ v hWitness,
@@ -295,24 +295,24 @@ private theorem exists_chart_of_generator_relations {L : Type} [Field L]
   · rw [pderiv_embed_last_variable, ← map_mul, ← map_mul, ← map_add, hBezout9]
     simp only [embedLastVariable, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_C,
       AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom]
-  · exact (hψ _).mp (by rw [hAux]; exact hEvalZero58)
+  · exact (hψ _).mp (by rw [hEvalComp]; exact hEvalZero58)
   · intro x _
     apply (hψ _).mp
-    rw [map_sub, map_mul, substitute_last_linear_form_castSucc, map_sub, map_mul, hAux,
+    rw [map_sub, map_mul, substitute_last_linear_form_castSucc, map_sub, map_mul, hEvalComp,
       substitute_last_lift_coefficients, ← hh x]
     simp
-  · intro f hf hdeg hmem
+  · intro f hf hfDeg hmem
     obtain ⟨r, rfl⟩ := exists_embed_last_of_vars S f hf
     have hr : r.natDegree < g.natDegree :=
-      (natDegree_le_degreeOf_embed_last S r).trans_lt hdeg
-    rw [hBelowFind r (by rw [← hAux]; exact (hψ _).mpr hmem) hr, map_zero]
+      (natDegree_le_degreeOf_embed_last S r).trans_lt hfDeg
+    rw [hBelowFind r (by rw [← hEvalComp]; exact (hψ _).mpr hmem) hr, map_zero]
 
 private theorem exists_chart_of_charZero_kernel {L : Type} [Field L] [CharZero L]
     (hPrimitive4 : IntegralLinearPrimitiveElement) (hGenPoly : AlgebraicGeneratorPolynomialData)
     (P : Ideal (MvPolynomial (Fin n) ℤ)) (ψ : MvPolynomial (Fin n) ℤ →+* L)
     (hψ : ∀ f, ψ f = 0 ↔ f ∈ P) : ∃ s : PrimitiveElementChart n, s.RectangleRepresentation P := by
   set x : Fin n → L := fun i => ψ (X i) with hx
-  have hPsiImage : ∀ f, ψ f = aeval x f := by
+  have hPsiEval : ∀ f, ψ f = aeval x f := by
     have h : ψ = (aeval x).toRingHom :=
       MvPolynomial.ringHom_ext (fun c => by simp) (fun i => by simp [x])
     intro f
@@ -324,7 +324,7 @@ private theorem exists_chart_of_charZero_kernel {L : Type} [Field L] [CharZero L
   have hIotaInj : Function.Injective ι := by
     intro a b hab
     apply algebraicIndependent_iff_injective_aeval.mp hind
-    simpa [ι, hPsiImage, aeval_rename, Function.comp_def] using hab
+    simpa [ι, hPsiEval, aeval_rename, Function.comp_def] using hab
   set w : L := ∑ i, (lam i : L) * x i with hwDef
   have hw : ψ (∑ l, C (lam l) * X l) = w := by simp [w, x, map_sum]
   have hK : ∀ c ∈ IntermediateField.adjoin ℚ (x '' ↑S),
@@ -339,14 +339,14 @@ private theorem exists_chart_of_charZero_kernel {L : Type} [Field L] [CharZero L
     exact hle hc
   let _ : Algebra (MvPolynomial S ℤ) L := ι.toAlgebra
   have hAlg5 : IsAlgebraic (MvPolynomial S ℤ) w := by
-    obtain ⟨p, hp0, hAux3⟩ := halg
-    obtain ⟨q, hqPos2, hqw⟩ := exists_nonzero_relation_of_clear_den ι w (p.map (algebraMap _ L))
+    obtain ⟨p, hp0, hpRoot⟩ := halg
+    obtain ⟨q, hqNe, hqw⟩ := exists_nonzero_relation_of_clear_den ι w (p.map (algebraMap _ L))
       (Polynomial.map_ne_zero hp0)
-      (by rw [Polynomial.eval_map, ← Polynomial.aeval_def]; exact hAux3)
+      (by rw [Polynomial.eval_map, ← Polynomial.aeval_def]; exact hpRoot)
       fun i => clear_denominator_of_mem_closure ι
         (by rw [Polynomial.coeff_map]; exact hK _ (p.coeff i).2)
-    exact ⟨q, hqPos2, by rw [Polynomial.aeval_def]; exact hqw⟩
-  have hRangeAux : ∀ i,
+    exact ⟨q, hqNe, by rw [Polynomial.aeval_def]; exact hqw⟩
+  have hXClosure : ∀ i,
       x i ∈ Subfield.closure (Set.range (algebraMap (MvPolynomial S ℤ) L) ∪ {w}) := by
     intro i
     have hKG : ∀ c ∈ IntermediateField.adjoin ℚ (x '' ↑S),
@@ -358,7 +358,7 @@ private theorem exists_chart_of_charZero_kernel {L : Type} [Field L] [CharZero L
       IntermediateField.adjoin_simple_le_iff.mpr (Subfield.subset_closure (Or.inr rfl))
     exact hle (hmem i)
   obtain ⟨g, hg, hEvalZero58, hRoot4, δ, h, hδ, hh, D, U, B, hD, hBezout9⟩ :=
-    hGenPoly (MvPolynomial S ℤ) L hIotaInj w hAlg5 n x hRangeAux
+    hGenPoly (MvPolynomial S ℤ) L hIotaInj w hAlg5 n x hXClosure
   rw [Polynomial.aeval_def] at hEvalZero58
   refine exists_chart_of_generator_relations P ψ hψ S lam ι rfl hIotaInj w hw g hg hEvalZero58
     (fun r hr hd => hRoot4 r (by rw [Polynomial.aeval_def]; exact hr) hd) δ h hδ

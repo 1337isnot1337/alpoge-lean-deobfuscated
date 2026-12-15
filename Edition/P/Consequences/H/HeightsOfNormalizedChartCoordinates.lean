@@ -47,10 +47,10 @@ theorem logHeight_parameter_le_of_bounded {g : ℕ} {k : Type} [Field k] {θ : k
   have ht : aeval (fun _ : Unit => t) μ = 0 := by
     rw [show (fun _ : Unit => t) = algebraMap k F ∘ fun _ => θ from rfl, aeval_algebraMap_apply,
       hθ, map_zero]
-  obtain ⟨q, hqPos2, hqt, hqs⟩ := exists_int_annihilator_coeff_sum_le hμ hb ht
+  obtain ⟨q, hQProp, hqt, hqs⟩ := exists_int_annihilator_coeff_sum_le hμ hb ht
   set c : F := (q.leadingCoeff : F)
-  have hc : c ≠ 0 := Int.cast_ne_zero.mpr (Polynomial.leadingCoeff_ne_zero.mpr hqPos2)
-  have hBounded3 := leading_coeff_and_root_abs_bounds hqPos2 hqt (B := 2 ^ g) (by exact_mod_cast hqs)
+  have hc : c ≠ 0 := Int.cast_ne_zero.mpr (Polynomial.leadingCoeff_ne_zero.mpr hQProp)
+  have hBoundApplied := leading_coeff_and_root_abs_bounds hQProp hqt (B := 2 ^ g) (by exact_mod_cast hqs)
   set Y : AbsoluteValue F ℝ → ℝ := fun v => if IsNonarchimedean v then 0 else Real.log (2 ^ g)
   have hloc : ∀ v : AbsoluteValue F ℝ, 1 * Real.log (⨆ i, v (![t, 1] i)) +
       0 * Real.log (⨆ i, v (![(1 : F)] i)) + 1 * Real.log (v c) ≤ Y v + 0 := by
@@ -65,13 +65,13 @@ theorem logHeight_parameter_le_of_bounded {g : ℕ} {k : Type} [Field k] {θ : k
       · simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero]
         rw [mul_comm, ← map_mul]
         split_ifs with hWitness
-        · exact ((hBounded3 v).2 hWitness).1
-        · exact (hBounded3 v).1.1
+        · exact ((hBoundApplied v).2 hWitness).1
+        · exact (hBoundApplied v).1.1
       · simp only [Fin.mk_one, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one, map_one,
           one_mul]
         split_ifs with hWitness
-        · exact ((hBounded3 v).2 hWitness).2
-        · exact (hBounded3 v).1.2
+        · exact ((hBoundApplied v).2 hWitness).2
+        · exact (hBoundApplied v).1.2
     have hLogBound28 := Real.log_le_log (mul_pos hsup hcpos) hle
     rw [Real.log_mul hsup.ne' hcpos.ne'] at hLogBound28
     simp only [Y]
@@ -112,7 +112,7 @@ private lemma abs_aeval_le_of_bounded {σ F : Type} [Finite σ] [Field F] (v : A
     (hy : ∀ i, v (y i) ≤ R) :
     v (aeval y P) ≤ (if IsNonarchimedean v then 1 else 2 ^ g) * R ^ g := by
   have := Fintype.ofFinite σ
-  have hPointwise : ∀ d ∈ P.support, v (∏ i, y i ^ d i) ≤ R ^ g := by
+  have hProdValLe : ∀ d ∈ P.support, v (∏ i, y i ^ d i) ≤ R ^ g := by
     intro d hd
     rw [map_prod]
     calc ∏ i, v (y i ^ d i) ≤ ∏ i, R ^ d i :=
@@ -131,14 +131,14 @@ private lemma abs_aeval_le_of_bounded {σ F : Type} [Finite σ] [Field F] (v : A
     have hc : v (algebraMap ℤ F (P.coeff d)) ≤ 1 := by
       rw [eq_intCast]
       exact hWitness.apply_intCast_le_one (by simp) v.map_one (fun b ↦ v.map_neg b)
-    calc _ ≤ 1 * R ^ g := mul_le_mul hc (hPointwise d hd) (v.nonneg _) zero_le_one
+    calc _ ≤ 1 * R ^ g := mul_le_mul hc (hProdValLe d hd) (v.nonneg _) zero_le_one
       _ = R ^ g := one_mul _
   · refine (v.sum_le _ _).trans ?_
     calc ∑ d ∈ P.support, v (algebraMap ℤ F (P.coeff d) * ∏ i, y i ^ d i)
           ≤ ∑ d ∈ P.support, ((P.coeff d).natAbs : ℝ) * R ^ g :=
             Finset.sum_le_sum fun d hd => by
               rw [map_mul, eq_intCast]
-              exact mul_le_mul (abs_int_cast_le_nat_abs2 v _) (hPointwise d hd) (v.nonneg _) (Nat.cast_nonneg _)
+              exact mul_le_mul (abs_int_cast_le_nat_abs2 v _) (hProdValLe d hd) (v.nonneg _) (Nat.cast_nonneg _)
       _ = (∑ d ∈ P.support, ((P.coeff d).natAbs : ℝ)) * R ^ g := (Finset.sum_mul ..).symm
       _ ≤ 2 ^ g * R ^ g := by
           refine mul_le_mul_of_nonneg_right ?_ (pow_nonneg (zero_le_one.trans hR) _)
@@ -153,8 +153,8 @@ private lemma finite_support_pos_log_finite_place2 {F : Type} [Field F] [NumberF
   rcases eq_or_ne t 0 with rfl | ht
   · simp
   refine (FinitePlace.hasFiniteMulSupport ht).subset fun w hw h1 => hw ?_
-  have hFirst : w.1 t = 1 := h1
-  simp [hFirst]
+  have hValOne : w.1 t = 1 := h1
+  simp [hValOne]
 
 open Classical in
 private lemma logHeight_homogeneous_pair_le {k : Type} [Field k] {θ : k} {g : ℕ}
@@ -167,7 +167,7 @@ private lemma logHeight_homogeneous_pair_le {k : Type} [Field k] {θ : k} {g : �
   set C : AbsoluteValue F ℝ → ℝ := fun v => if IsNonarchimedean v then 1 else 2 ^ g
   set Y : AbsoluteValue F ℝ → ℝ := fun v => Real.log (C v) + g * Real.posLog (v t)
   have hz : z ≠ 0 := fun h => hb (by simp [h])
-  have hOneLe2 : ∀ v, 1 ≤ C v := fun v => by
+  have hOneLeC : ∀ v, 1 ≤ C v := fun v => by
     simp only [C]; split_ifs
     · exact le_rfl
     · exact one_le_pow₀ (by norm_num)
@@ -186,42 +186,42 @@ private lemma logHeight_homogeneous_pair_le {k : Type} [Field k] {θ : k} {g : �
       simp only [y, map_div₀]
       rw [div_le_one (v.pos hzi), hi]
       exact Finite.le_ciSup_of_le l le_rfl
-    have hValNe : z = fun l => z i * y l := funext fun l => by
+    have hZFactor : z = fun l => z i * y l := funext fun l => by
       simp only [y]
       field_simp
     have hzy : aeval z (specialise2 θ qs) =
         z i ^ e * aeval (fun o : Option (Fin (r + 1)) => o.elim t y) qs := by
-      conv_lhs => rw [hValNe]
+      conv_lhs => rw [hZFactor]
       rw [hs.aeval_const_mul, aeval_specialise_option]
-    have hVal2 := abs_aeval_le_of_bounded v hq hR (y := fun o : Option (Fin (r + 1)) => o.elim t y)
+    have hValAux := abs_aeval_le_of_bounded v hq hR (y := fun o : Option (Fin (r + 1)) => o.elim t y)
       fun o => by
         cases o
         · exact le_max_right _ _
         · exact (hy _).trans hR
-    have hEval6 : 1 ≤ C v * R ^ g := one_le_mul_of_one_le_of_one_le (hOneLe2 v) (one_le_pow₀ hR)
+    have hOneLeProd : 1 ≤ C v * R ^ g := one_le_mul_of_one_le_of_one_le (hOneLeC v) (one_le_pow₀ hR)
     have hsup : ⨆ j, v (![aeval z (specialise2 θ qs), z b ^ e] j) ≤ M ^ e * (C v * R ^ g) := by
       refine ciSup_le fun j => ?_
       fin_cases j
       · simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero]
         rw [hzy, map_mul, map_pow, hi]
-        exact mul_le_mul_of_nonneg_left hVal2 (pow_nonneg hM.le _)
+        exact mul_le_mul_of_nonneg_left hValAux (pow_nonneg hM.le _)
       · simp only [Fin.mk_one, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one, map_pow]
         calc v (z b) ^ e ≤ M ^ e :=
               pow_le_pow_left₀ (v.nonneg _) (Finite.le_ciSup_of_le b le_rfl) _
-          _ ≤ M ^ e * (C v * R ^ g) := le_mul_of_one_le_right (pow_nonneg hM.le _) hEval6
+          _ ≤ M ^ e * (C v * R ^ g) := le_mul_of_one_le_right (pow_nonneg hM.le _) hOneLeProd
     have hpos : 0 < ⨆ j, v (![aeval z (specialise2 θ qs), z b ^ e] j) :=
       (v.pos (pow_ne_zero e hb)).trans_le (Finite.le_ciSup_of_le (1 : Fin 2) le_rfl)
     have hLogBound28 := Real.log_le_log hpos hsup
     rw [Real.log_mul (pow_pos hM _).ne' (by positivity),
       Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow] at hLogBound28
-    have hGSq2 : Real.log R = Real.posLog (v t) := (Real.posLog_eq_log_max_one (v.nonneg t)).symm
+    have hLogR : Real.log R = Real.posLog (v t) := (Real.posLog_eq_log_max_one (v.nonneg t)).symm
     simp only [Y]
-    rw [← hGSq2]
+    rw [← hLogR]
     linarith
   have hY : (Function.support fun w : FinitePlace F => Y w.1).Finite := by
     refine (finite_support_pos_log_finite_place2 t).subset fun w hw h0 => hw ?_
-    have hAtZero : Real.posLog (w.1 t) = 0 := h0
-    simp [Y, C, finite_place_is_nonarchimedean w, hAtZero]
+    have hPosLogZero : Real.posLog (w.1 t) = 0 := h0
+    simp [Y, C, finite_place_is_nonarchimedean w, hPosLogZero]
   have key := logHeight_bound_of_local_bounds ![aeval z (specialise2 θ qs), z b ^ e] z 1
     (fun h => pow_ne_zero e hb (by simpa using congr_fun h 1)) hz one_ne_zero 1 (-(e : ℝ)) 0 Y
     (fun _ => 0) hloc hY (by simp)
@@ -235,7 +235,7 @@ private lemma logHeight_homogeneous_pair_le {k : Type} [Field k] {θ : k} {g : �
         g * ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.posLog (w.1 t) := by
     rw [Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun w _ => ?_
-    have hCApply : Real.log (C w.1) ≤ g := by
+    have hLogCLe : Real.log (C w.1) ≤ g := by
       simp only [C]; split_ifs
       · simp
       · exact log_two_pow_le g
@@ -255,8 +255,8 @@ theorem chartPoint_section_eq {k : Type} [Field k] (θ : k)
     (b : B) (hb : z b.1 ≠ 0) :
     chartPoint θ qs e z o (ChartVariable.sectionRatio b) = aeval z (specialise2 θ qs) / z b.1 ^ e := by
   change aeval (fun l => z l / z o) (specialise2 θ qs) / (z b / z o) ^ e = _
-  have hOff2 : (fun l => z l / z o) = fun l => (z o)⁻¹ * z l := funext fun l => div_eq_inv_mul _ _
-  rw [hOff2, hs.aeval_const_mul, div_pow, inv_pow]
+  have hDivEq : (fun l => z l / z o) = fun l => (z o)⁻¹ * z l := funext fun l => div_eq_inv_mul _ _
+  rw [hDivEq, hs.aeval_const_mul, div_pow, inv_pow]
   field_simp
 
 theorem logHeight_chartPoint_le {k : Type} [Field k] {θ : k} {g : ℕ}

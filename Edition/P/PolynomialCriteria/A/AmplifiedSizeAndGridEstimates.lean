@@ -160,12 +160,12 @@ theorem scale_bounds_of_power_size [Size2] {ι κ φ : Type} [Fintype ι] [Finty
     (hak : a ≤ k)
     (hnNonneg : 0 < n) (hn : n ≤ k) (hs : s ≤ k) (hR : Size2.sz k = (2 * k + 2) ^ E)
     (hE : (4 * s + 14) * ((2 * s + 3) * a * n) + 10 * (s + 2) ≤ E)
-    (hValid2 : homogeneous_vanish_of_generic ι n s k ≤ PolynomialElimination.gridBound (Fintype.card ι) n (depthScaleCeiling k s)) :
+    (hWeightLe22 : homogeneous_vanish_of_generic ι n s k ≤ PolynomialElimination.gridBound (Fintype.card ι) n (depthScaleCeiling k s)) :
         ScaleBounds3 ι κ φ n s k := by
   have hk : 1 ≤ k := ha.trans hak
   have q := quartic_sum_le_two_mul_add_two_pow_four k
   have hX := geometric_factor_le_pow (s := s) hk le_rfl
-  have hg := hValid2.trans (elimination_grid_bound_le_pow hk (hι.trans hak) hn)
+  have hg := hWeightLe22.trans (elimination_grid_bound_le_pow hk (hι.trans hak) hn)
   have hw : s + ((n + (4 * s + 15) * n + 1) * a + 2) + n * a + 18 + 4 * s ≤ E := by
     have h₁ : a ≤ n * a := Nat.le_mul_of_pos_left a hnNonneg
     have h₂ : (4 * s + 14) * ((2 * s + 3) * a * n) = (n + (4 * s + 15) * n) * a + 2 * (n * a) +
@@ -175,7 +175,7 @@ theorem scale_bounds_of_power_size [Size2] {ι κ φ : Type} [Fintype ι] [Finty
   have he : 4 * (s + 1) + (4 * s + 11) + (4 * s + 11 + 1) * ((2 * s + 3) * a * n) < E := by
     have := Nat.mul_le_mul_right ((2 * s + 3) * a * n) (show 4 * s + 11 + 1 ≤ 4 * s + 14 by omega)
     omega
-  clear hE hValid2
+  clear hE hWeightLe22
   generalize n + (4 * s + 15) * n = G at hg hw
   have hLeMul : G + 1 ≤ (G + 1) * a := Nat.le_mul_of_pos_right _ ha
   have up : ∀ {e : ℕ}, e ≤ E → (2 * k + 2) ^ e ≤ Size2.sz k := fun h =>
@@ -213,7 +213,7 @@ theorem scale_bounds_of_power_size [Size2] {ι κ φ : Type} [Fintype ι] [Finty
     exact_mod_cast h3
   · exact lt_of_lt_of_le (by omega) (hg1.trans (up (by omega)))
   · have hkOne : (1 : ℝ) ≤ k := by exact_mod_cast hk
-    have hlog := log_grid_bound_mul_le_pow           (n := n) hk hs hι
+    have hSizeAux := log_grid_bound_mul_le_pow           (n := n) hk hs hι
     have heq : hEvalAux7 k / k * (Size2.sz k : ℝ) = (Size2.sz k : ℝ) / (12 * (k : ℝ) ^ 3) := by
       unfold hEvalAux7; field_simp
     have h₁ : (k + 1) * (2 * k + 2)   ^ (n * a + 4) ≤ (2 * k + 2) ^ (n * a + 4 + 1) := by

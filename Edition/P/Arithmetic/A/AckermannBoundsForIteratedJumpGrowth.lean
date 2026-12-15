@@ -20,9 +20,9 @@ theorem baseGrowth_isGrowthFunction : Good baseGrowth2 :=
     fun _ => le_rfl⟩
 
 theorem computable_baseGrowth : Computable baseGrowth2 := by
-  have hPowBound8 : Primrec₂ fun a b : ℕ => a ^ b := Primrec₂.unpaired'.1 Nat.Primrec.pow
-  have hAdd2 : Primrec fun b : ℕ => b + 2 := Primrec.nat_add.comp Primrec.id (Primrec.const 2)
-  exact (hPowBound8.comp hAdd2 hAdd2).to_comp
+  have hPowPrimrec : Primrec₂ fun a b : ℕ => a ^ b := Primrec₂.unpaired'.1 Nat.Primrec.pow
+  have hAddTwoPrimrec : Primrec fun b : ℕ => b + 2 := Primrec.nat_add.comp Primrec.id (Primrec.const 2)
+  exact (hPowPrimrec.comp hAddTwoPrimrec hAddTwoPrimrec).to_comp
 
 theorem computable_sixfoldJumpGrowth (h : GrowthAmplificationComputable) : Computable sixfoldJumpGrowth := by
   have hi : ∀ i, Computable (jump2^[i] baseGrowth2) := fun i => by
@@ -140,7 +140,7 @@ theorem quantitative_inputs_of_bounds (degree_preserving_coordinate_change : Deg
     intro S hS sizes degrees hJumpBounds
     have step : ∀ {Q : (ℕ → ℕ) → Prop} (i : ℕ), (∀ G', Lift (S^[99 ^ i]) G' → Q G') →
         HoldsAbove (S^[99 ^ (i + 1)]) Q := fun i h G' hG' => h G' (hS.lift_of_iterate_bound i hG')
-    have mkLabeled : ∀ {A : (ℕ → ℕ) → Prop} {j : ℕ} (i : ℕ), HoldsAbove (S^[99 ^ j]) A → j ≤ i → A (S^[99 ^ i]) :=
+    have hHoldsMono : ∀ {A : (ℕ → ℕ) → Prop} {j : ℕ} (i : ℕ), HoldsAbove (S^[99 ^ j]) A → j ≤ i → A (S^[99 ^ i]) :=
       fun i h hji => h _ fun b => hS.projective_bound_le_discr_factor hji b
     have up : ∀ {A : (ℕ → ℕ) → Prop} {j : ℕ} (i : ℕ), HoldsAbove (S^[99 ^ j]) A → j ≤ i → HoldsAbove (S^[99 ^ i]) A :=
       fun i h hji G hG => h G fun b => (hS.projective_bound_le_discr_factor hji b).trans (hG b)
@@ -149,51 +149,51 @@ theorem quantitative_inputs_of_bounds (degree_preserving_coordinate_change : Deg
     have hInitialBounds : HoldsAbove (S^[99 ^ 0]) BoundedRelativeNormalization := fun G hG =>
       hJumpBounds G fun b => by simpa using hG b
     have hFields : HoldsAbove (S^[99 ^ 1]) fun G => IntegralSyzygyStatement G fun Λ _ => IsField Λ :=
-      step 0 fun G' h => field_kernel_bound_of_lift hBaseCase4 _ G' h (mkLabeled 0 hDegrees le_rfl)
+      step 0 fun G' h => field_kernel_bound_of_lift hBaseCase4 _ G' h (hHoldsMono 0 hDegrees le_rfl)
     have solve : HoldsAbove (S^[99 ^ 1]) RationalToIntegralSolution :=
-      step 0 fun G' h => rational_solution_of_syzygy hBaseCase4 _ G' h (mkLabeled 0 hDegrees le_rfl)
+      step 0 fun G' h => rational_solution_of_syzygy hBaseCase4 _ G' h (hHoldsMono 0 hDegrees le_rfl)
     have saturation : HoldsAbove (S^[99 ^ 1]) BoundedSaturationMembership :=
-      step 0 fun G' h => saturation_membership_of_recursive_bound hBaseCase4 _ G' h (mkLabeled 0 hDegrees le_rfl)
+      step 0 fun G' h => saturation_membership_of_recursive_bound hBaseCase4 _ G' h (hHoldsMono 0 hDegrees le_rfl)
     have hDegreeStep : HoldsAbove (S^[99 ^ 1]) BoundedNonzerodivisorCombination :=
-      step 0 fun G' h => colon_ideal_bound_of_lift hBaseCase4 _ G' h (mkLabeled 0 hDegrees le_rfl)
+      step 0 fun G' h => colon_ideal_bound_of_lift hBaseCase4 _ G' h (hHoldsMono 0 hDegrees le_rfl)
     have hFirstBounds : HoldsAbove (S^[99 ^ 1]) BoundedPrimitiveElement3 := step 0 fun G' h =>
-      primitive_element_of_size_estimates _ G' h (mkLabeled 0 hSizes le_rfl).1.2.1 (mkLabeled 0 hSizes le_rfl).1.2.2.2.1
+      primitive_element_of_size_estimates _ G' h (hHoldsMono 0 hSizes le_rfl).1.2.1 (hHoldsMono 0 hSizes le_rfl).1.2.2.2.1
     have hFirstStep5 : HoldsAbove (S^[99 ^ 1]) PolynomialBoundOfEvaluationSize := step 0 fun G' h => polynomial_bound_of_lift2 _ G' h
     have conclusion_of_existence_witness : HoldsAbove (S^[99 ^ 2]) BoundedImportedModel := step 1 fun G' h =>
-      imported_model_of_size_estimates _ G' h (mkLabeled 1 hSizes (by norm_num)) (mkLabeled 1 hInitialBounds (by norm_num))
-        (mkLabeled 1 hFirstBounds le_rfl) (mkLabeled 1 hFirstStep5 le_rfl)
+      imported_model_of_size_estimates _ G' h (hHoldsMono 1 hSizes (by norm_num)) (hHoldsMono 1 hInitialBounds (by norm_num))
+        (hHoldsMono 1 hFirstBounds le_rfl) (hHoldsMono 1 hFirstStep5 le_rfl)
     have includePointVariables : HoldsAbove (S^[99 ^ 1]) BoundedRelationMatrix :=
-      step 0 fun G' h => relation_matrix_of_size_estimates _ G' h (mkLabeled 0 hSizes le_rfl)
+      step 0 fun G' h => relation_matrix_of_size_estimates _ G' h (hHoldsMono 0 hSizes le_rfl)
     have isTorsionFree_closure : HoldsAbove (S^[99 ^ 2]) TorsionClearingStatement :=
-      step 1 fun G' h => integral_solution_bound_of_lift _ G' h (mkLabeled 1 hFields le_rfl)
-    have hSolutions : HoldsAbove (S^[99 ^ 2]) FactorialIdealMembership := step 1 fun G' h => effective_nullstellensatz_of_lift _ G' h (mkLabeled 1 solve le_rfl)
+      step 1 fun G' h => integral_solution_bound_of_lift _ G' h (hHoldsMono 1 hFields le_rfl)
+    have hSolutions : HoldsAbove (S^[99 ^ 2]) FactorialIdealMembership := step 1 fun G' h => effective_nullstellensatz_of_lift _ G' h (hHoldsMono 1 solve le_rfl)
     have syzygies : HoldsAbove (S^[99 ^ 3]) UniversalSyzygyStatement :=
-      step 2 fun G' h => universal_of_field_and_torsion _ G' h (mkLabeled 2 hFields (by norm_num)) (mkLabeled 2 isTorsionFree_closure le_rfl)
+      step 2 fun G' h => universal_of_field_and_torsion _ G' h (hHoldsMono 2 hFields (by norm_num)) (hHoldsMono 2 isTorsionFree_closure le_rfl)
     have hSolutionStep : HoldsAbove (S^[99 ^ 3]) IrreducibilityUnderSpecialization :=
-      step 2 fun G' h => irreducibility_transfer_of_lift _ G' h (mkLabeled 2 hSolutions le_rfl)
+      step 2 fun G' h => irreducibility_transfer_of_lift _ G' h (hHoldsMono 2 hSolutions le_rfl)
     have hSyzygyStep : HoldsAbove (S^[99 ^ 4]) SyzygyModuloIdealStatement :=
-      step 3 fun G' h => augmented_bound_of_lift _ G' h (mkLabeled 3 syzygies le_rfl)
+      step 3 fun G' h => augmented_bound_of_lift _ G' h (hHoldsMono 3 syzygies le_rfl)
     have regular : HoldsAbove (S^[99 ^ 5]) Regular2 :=
-      step 4 fun G' h => regularity_of_lift _ G' h (mkLabeled 4 hSyzygyStep le_rfl) (mkLabeled 4 solve (by norm_num))
-    have toImportedCharts : HoldsAbove (S^[99 ^ 5]) importedCharts := step 4 fun G' h => imported_charts_of_lift _ G' h (mkLabeled 4 hSyzygyStep le_rfl)
+      step 4 fun G' h => regularity_of_lift _ G' h (hHoldsMono 4 hSyzygyStep le_rfl) (hHoldsMono 4 solve (by norm_num))
+    have hHoldsAtFive : HoldsAbove (S^[99 ^ 5]) importedCharts := step 4 fun G' h => imported_charts_of_lift _ G' h (hHoldsMono 4 hSyzygyStep le_rfl)
     have linear : HoldsAbove (S^[99 ^ 5]) PolynomialBoundProperties2 := fun G hG =>
       ⟨up 5 syzygies (by norm_num) G hG, up 5 isTorsionFree_closure (by norm_num) G hG, up 5 solve (by norm_num) G hG,
         up 5 hSolutions (by norm_num) G hG, up 5 saturation (by norm_num) G hG, up 5 hSyzygyStep (by norm_num) G hG,
-        regular G hG, up 5 hDegreeStep (by norm_num) G hG, toImportedCharts G hG⟩
+        regular G hG, up 5 hDegreeStep (by norm_num) G hG, hHoldsAtFive G hG⟩
     have relations : HoldsAbove (S^[99 ^ 6]) BoundedDifferenceChartEquations :=
-      step 5 fun G' h => bounded_relations_of_model _ G' h (mkLabeled 5 linear le_rfl) (mkLabeled 5 conclusion_of_existence_witness (by norm_num))
-    have final_consequence : HoldsAbove (S^[99 ^ 7]) EquivariantFiltrationPair := step 6 fun G' h =>
-      bounded_representation_of_relations _ G' h (mkLabeled 6 linear (by norm_num)) (mkLabeled 6 relations le_rfl) (mkLabeled 6 includePointVariables (by norm_num))
+      step 5 fun G' h => bounded_relations_of_model _ G' h (hHoldsMono 5 linear le_rfl) (hHoldsMono 5 conclusion_of_existence_witness (by norm_num))
+    have hHoldsAtSeven : HoldsAbove (S^[99 ^ 7]) EquivariantFiltrationPair := step 6 fun G' h =>
+      bounded_representation_of_relations _ G' h (hHoldsMono 6 linear (by norm_num)) (hHoldsMono 6 relations le_rfl) (hHoldsMono 6 includePointVariables (by norm_num))
     have kernel : HoldsAbove (S^[99 ^ 7]) BoundedLocalizedRelationGenerators := step 6 fun G' h =>
-      flatness_by_descent_holds _ G' h (mkLabeled 6 linear (by norm_num)) (mkLabeled 6 relations le_rfl) (mkLabeled 6 includePointVariables (by norm_num))
+      flatness_by_descent_holds _ G' h (hHoldsMono 6 linear (by norm_num)) (hHoldsMono 6 relations le_rfl) (hHoldsMono 6 includePointVariables (by norm_num))
     have hSeventhStep : HoldsAbove (S^[99 ^ 7]) SmoothnessAfterInverting := step 6 fun G' h =>
-      smoothness_of_bounded_relations _ G' h (mkLabeled 6 linear (by norm_num)) (mkLabeled 6 relations le_rfl)
+      smoothness_of_bounded_relations _ G' h (hHoldsMono 6 linear (by norm_num)) (hHoldsMono 6 relations le_rfl)
     have hFinalBounds : HoldsAbove (S^[99 ^ 8]) PrimeFiberAndRegularityTransfer := step 7 fun G' h =>
-      prime_fiber_transfer_of_model _ G' h (mkLabeled 7 hSizes (by norm_num)) (mkLabeled 7 linear (by norm_num))
-        (mkLabeled 7 conclusion_of_existence_witness (by norm_num)) (mkLabeled 7 relations (by norm_num)) (mkLabeled 7 final_consequence le_rfl)
-        (mkLabeled 7 hSolutionStep (by norm_num))
+      prime_fiber_transfer_of_model _ G' h (hHoldsMono 7 hSizes (by norm_num)) (hHoldsMono 7 linear (by norm_num))
+        (hHoldsMono 7 conclusion_of_existence_witness (by norm_num)) (hHoldsMono 7 relations (by norm_num)) (hHoldsMono 7 hHoldsAtSeven le_rfl)
+        (hHoldsMono 7 hSolutionStep (by norm_num))
     have hFinalStep3 : HoldsAbove (S^[99 ^ 8]) BoundedRadicalMultiplierGenerators := step 7 fun G' h =>
-      multiplier_bounds_of_trace_criterion trace_pderiv_criterion_holds _ G' h (mkLabeled 7 hSizes (by norm_num)) (mkLabeled 7 kernel le_rfl)
+      multiplier_bounds_of_trace_criterion trace_pderiv_criterion_holds _ G' h (hHoldsMono 7 hSizes (by norm_num)) (hHoldsMono 7 kernel le_rfl)
     have below : ∀ {A : (ℕ → ℕ) → Prop} {j : ℕ}, HoldsAbove (S^[99 ^ j]) A → j ≤ 99 → A (jump2 S) :=
       fun h hj => h _ fun b => hS.iterate_le_of_le_ninety_nine hj b
     have closure : HoldsAbove (jump2 (jump2 S)) BoundedIntegralClosureGenerators := fun G hG =>
@@ -202,7 +202,7 @@ theorem quantitative_inputs_of_bounds (degree_preserving_coordinate_change : Deg
     have top : ∀ {A : (ℕ → ℕ) → Prop} {j : ℕ}, HoldsAbove (S^[99 ^ j]) A → j ≤ 99 → HoldsAbove (jump2 (jump2 S)) A :=
       fun h hj G hG => h G fun b => ((hS.iterate_le_of_le_ninety_nine hj b).trans (hS.jump2.le_jump b)).trans (hG b)
     exact fun G hG => ⟨top hSizes (by norm_num) G hG, top linear (by norm_num) G hG,
-      ⟨top relations (by norm_num) G hG, top final_consequence (by norm_num) G hG, top kernel (by norm_num) G hG,
+      ⟨top relations (by norm_num) G hG, top hHoldsAtSeven (by norm_num) G hG, top kernel (by norm_num) G hG,
         top hSeventhStep (by norm_num) G hG, top hFinalBounds (by norm_num) G hG, closure G hG⟩⟩
   have hJumpSize := size baseGrowth2 (jump2^[3] baseGrowth2) ⟨h₀, fun _ => le_rfl⟩
   have sizes : HoldsAbove (jump2^[4] baseGrowth2) TranscendenceBasisAlgSize := fun G hG => by

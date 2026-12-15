@@ -295,7 +295,7 @@ theorem exists_equivariant_unit_bounded_form : ∀ (κ G : Type) [Fintype κ] [D
     (∀ s a, IntertwinesComplex j j a → ∃ a', IntertwinesComplex j j a' ∧ Intertwines2 (ρ s) (ρ s) a a') →
     ∃ u, IsUnit u ∧ IntertwinesComplex j j u ∧ (∀ s, Intertwines2 (ρ s) (ρ s) u u) ∧
       (jᵀ * (equivariantFormComparisonBound t • E - uᵀ * E' * u).map ((↑) : ℤ → ℝ)).PosSemidef := by
-  intro κ G _ _ _ j ρ χ E E' t hκ dual right_base_of_compatible_forms admissible_eval conj conj' lin
+  intro κ G _ _ _ j ρ χ E E' t hκ dual hDualFst hDualSnd conj conj' lin
   obtain ⟨α, hα⟩ := exists_centralizer_conjugation_action lin
   have trace (s a) : (α s a : Matrix κ κ ℤ).trace = (a : Matrix κ κ ℤ).trace := by
     refine sub_eq_zero.1 (zero_dvd_iff.1 (ProfiniteIntegers2.int_dvd_of_coe_dvd (Dvd.intro 0 ?_)))
@@ -313,7 +313,7 @@ theorem exists_equivariant_unit_bounded_form : ∀ (κ G : Type) [Fintype κ] [D
   let φ := (π.mapMatrix.toMonoidHom.comp ρ).toHomUnits
   have ker {s} (hs : s ∈ φ.ker) : π.mapMatrix (ρ s) = 1 := congrArg Units.val hs
   have one (u) (hu : u ∈ φ.ker) : α u = 1 :=
-    right_base_of_compatible_forms.aut_eq_one_of_congruent_mod_sixteen t.factorial_ne_zero (trace u) (adjoint conj u) fun a => by
+    hDualFst.aut_eq_one_of_congruent_mod_sixteen t.factorial_ne_zero (trace u) (adjoint conj u) fun a => by
       have := congrArg π.mapMatrix (hα u a)
       rw [map_mul, map_mul, ker hu, ker (inv_mem hu), one_mul, mul_one] at this
       exact this.symm
@@ -331,9 +331,9 @@ theorem exists_equivariant_unit_bounded_form : ∀ (κ G : Type) [Fintype κ] [D
     ScalesPolarization (ρ s) (χ s) F F) :
       ∀ a ∈ fixedEndomorphismSubring β, ∀ b, F * b = aᵀ * E → b ∈ fixedEndomorphismSubring β := fun a ha b e => by
     obtain ⟨ha, fix⟩ := mem_fixedEndomorphismSubring_iff.1 ha
-    refine mem_fixedEndomorphismSubring_iff.2 ⟨hPolarization2.mem_of_adjoint_relation right_base_of_compatible_forms ha e, ?_⟩
+    refine mem_fixedEndomorphismSubring_iff.2 ⟨hPolarization2.mem_of_adjoint_relation hDualFst ha e, ?_⟩
     rintro ⟨s⟩
-    have := adjoint hF s ⟨a, ha⟩ ⟨b, hPolarization2.mem_of_adjoint_relation right_base_of_compatible_forms ha e⟩ e
+    have := adjoint hF s ⟨a, ha⟩ ⟨b, hPolarization2.mem_of_adjoint_relation hDualFst ha e⟩ e
     rw [show α s ⟨a, ha⟩ = ⟨a, ha⟩ from fix s, ← e] at this
     obtain ⟨D, hD⟩ := hPolarization2.exponent
     have q := congrArg (D * ·) this
@@ -342,7 +342,7 @@ theorem exists_equivariant_unit_bounded_form : ∀ (κ G : Type) [Fintype κ] [D
       nsmul_right_injective t.factorial_ne_zero (congrFun₂ q x y))
   obtain ⟨u, hu, unit, pos⟩ := exists_unit_with_bounded_pullback κ j (fixedEndomorphismSubring β) E E' _ (hκ.trans le_self_add)
     (fun a ha => (mem_fixedEndomorphismSubring_iff.1 ha).1)
-    (right_base_of_compatible_forms.of_dvd3 d) (admissible_eval.of_dvd3 d) (closed right_base_of_compatible_forms conj) (closed admissible_eval conj') fun ψ => by
+    (hDualFst.of_dvd3 d) (hDualSnd.of_dvd3 d) (closed hDualFst conj) (closed hDualSnd conj') fun ψ => by
       obtain ⟨m, hm⟩ : Fintype.card (G ⧸ φ.ker) ^ 2 * t.factorial ∣
           (t + ((16 ^ t) ^ t) ^ 2 * t.factorial).factorial :=
         Nat.dvd_factorial (Nat.mul_pos (pow_pos Fintype.card_pos _) t.factorial_pos)

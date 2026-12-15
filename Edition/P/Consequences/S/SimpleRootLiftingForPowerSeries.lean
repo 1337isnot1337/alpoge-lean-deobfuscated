@@ -24,7 +24,7 @@ private theorem exists_root_of_is_adic_complete {R : Type*} [CommRing R] (I : Id
   classical
   let c : ℕ → R := fun n ↦ Nat.recOn n a₀ fun _ b ↦ b - f.eval b * (f.derivative.eval b)⁻¹ʳ
   have hc : ∀ n, c (n + 1) = c n - f.eval (c n) * (f.derivative.eval (c n))⁻¹ʳ := fun _ ↦ rfl
-  have hcCongr : ∀ n, c n ≡ a₀ [SMOD I] := by
+  have hCongA0 : ∀ n, c n ≡ a₀ [SMOD I] := by
     intro n
     induction n with
     | zero => rfl
@@ -40,7 +40,7 @@ private theorem exists_root_of_is_adic_complete {R : Type*} [CommRing R] (I : Id
     have := isLocalHom_of_le_jacobson_bot I (IsAdicComplete.le_jacobson_bot I)
     apply IsUnit.of_map (Ideal.Quotient.mk I)
     convert h₂ using 1
-    exact SModEq.def.mp ((hcCongr n).eval _)
+    exact SModEq.def.mp ((hCongA0 n).eval _)
   have hmem : ∀ n, f.eval (c n) ∈ I ^ (n + 1) := by
     intro n
     induction n with
@@ -65,7 +65,7 @@ private theorem exists_root_of_is_adic_complete {R : Type*} [CommRing R] (I : Id
         refine Ideal.mul_mem_left _ _ (Ideal.pow_le_pow_right hle ?_)
         rw [pow_mul']
         exact Ideal.pow_mem_pow ((Ideal.neg_mem_iff _).2 <| Ideal.mul_mem_right _ _ ih) _
-  have hCauchy2 : ∀ m n, m ≤ n → c m ≡ c n [SMOD (I ^ m • ⊤ : Ideal R)] := by
+  have hCongMono : ∀ m n, m ≤ n → c m ≡ c n [SMOD (I ^ m • ⊤ : Ideal R)] := by
     intro m n hmn
     rw [← Ideal.one_eq_top, Ideal.smul_eq_mul, mul_one]
     obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hmn
@@ -78,7 +78,7 @@ private theorem exists_root_of_is_adic_complete {R : Type*} [CommRing R] (I : Id
       rw [SModEq.zero, Ideal.neg_mem_iff]
       refine Ideal.mul_mem_right _ _ (Ideal.pow_le_pow_right ?_ (hmem _))
       omega
-  obtain ⟨a, ha⟩ := IsPrecomplete.prec' c (hCauchy2 _ _)
+  obtain ⟨a, ha⟩ := IsPrecomplete.prec' c (hCongMono _ _)
   refine ⟨a, IsHausdorff.haus' (I := I) _ fun n ↦ ?_, ?_⟩
   · have han := ha n
     rw [← Ideal.one_eq_top, Ideal.smul_eq_mul, mul_one] at han ⊢
@@ -94,12 +94,12 @@ private theorem exists_root_of_is_adic_complete {R : Type*} [CommRing R] (I : Id
 
 theorem power_series_simple_root_lift : PowerSeriesHensel := by
   intro k _ g b h₀ h₁
-  obtain ⟨s, hs, hsb⟩ := exists_root_of_is_adic_complete
+  obtain ⟨s, hs, hSEq⟩ := exists_root_of_is_adic_complete
     (Ideal.span {PowerSeries.X}) g (PowerSeries.C b)
     (by rwa [Ideal.mem_span_singleton, PowerSeries.X_dvd_iff])
     ((PowerSeries.isUnit_iff_constantCoeff.mpr (isUnit_iff_ne_zero.mpr h₁)).map _)
   refine ⟨s, ?_, hs⟩
   rwa [Ideal.mem_span_singleton, PowerSeries.X_dvd_iff, map_sub, PowerSeries.constantCoeff_C,
-    sub_eq_zero] at hsb
+    sub_eq_zero] at hSEq
 
 end ArithmeticResults.HyperellipticHeights

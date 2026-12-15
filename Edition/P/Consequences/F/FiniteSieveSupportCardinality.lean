@@ -28,40 +28,40 @@ private theorem local_support_pow_dvd_disc_bound {A B : ℤ} (hD : discriminantF
     p ^ e ∣ 36 * (discriminantForm A B).natAbs ^ 3 := by
   have := Fact.mk hp
   have hD' : (discriminantForm A B).natAbs ≠ 0 := Int.natAbs_ne_zero.2 hD
-  have hVal2 : p ^ discriminantFactorValuation p A B ∣ (discriminantForm A B).natAbs := pow_padicValNat_dvd
-  have hUpper : p < 5 → p ^ 2 ∣ 36 := fun h5 => by
+  have hPowDvd : p ^ discriminantFactorValuation p A B ∣ (discriminantForm A B).natAbs := pow_padicValNat_dvd
+  have hSmallPrime : p < 5 → p ^ 2 ∣ 36 := fun h5 => by
     rcases prime_lt_five_eq_two_or_three hp h5 with rfl | rfl <;> norm_num
   unfold localSignedWeight at hs
   by_cases h1 : e = 1
   · subst h1
-    have hSqrtPos : IsLocalCorrectionPrime p A B := by
+    have hMinimalAt : IsLocalCorrectionPrime p A B := by
       by_contra h
       simp [h] at hs
     rw [pow_one]
-    rcases hSqrtPos with h5 | ⟨h2, -⟩
-    · exact ((dvd_pow_self p two_ne_zero).trans (hUpper h5)).mul_right _
-    · have hpAux : p ∣ (discriminantForm A B).natAbs :=
+    rcases hMinimalAt with h5 | ⟨h2, -⟩
+    · exact ((dvd_pow_self p two_ne_zero).trans (hSmallPrime h5)).mul_right _
+    · have hpDvdDisc2 : p ∣ (discriminantForm A B).natAbs :=
         Int.ofNat_dvd_left.1 ((dvd_pow_self _ two_ne_zero).trans h2)
-      exact (hpAux.trans (dvd_pow_self _ three_ne_zero)).mul_left _
+      exact (hpDvdDisc2.trans (dvd_pow_self _ three_ne_zero)).mul_left _
   · simp only [he, h1, ↓reduceIte] at hs
     have hc : discriminantForm A B ≠ 0 ∧ IsLocalCorrectionPrime p A B ∧ IsLocallyFourthSixthPrimitive p A B ∧
         excessDiscriminantExponent p A B + 2 = e := by
       by_contra h
       simp [h] at hs
-    obtain ⟨-, hSqrtPos, -, hk⟩ := hc
+    obtain ⟨-, hMinimalAt, -, hk⟩ := hc
     have hle : e ≤ discriminantFactorValuation p A B + 2 := by
       rw [← hk, excessDiscriminantExponent]
       omega
-    rcases hSqrtPos with h5 | ⟨h2, -⟩
+    rcases hMinimalAt with h5 | ⟨h2, -⟩
     · calc p ^ e ∣ p ^ (2 + discriminantFactorValuation p A B) := pow_dvd_pow p (by omega)
         _ = p ^ 2 * p ^ discriminantFactorValuation p A B := pow_add _ _ _
         _ ∣ 36 * (discriminantForm A B).natAbs ^ 3 :=
-          mul_dvd_mul (hUpper h5) (hVal2.trans (dvd_pow_self _ three_ne_zero))
+          mul_dvd_mul (hSmallPrime h5) (hPowDvd.trans (dvd_pow_self _ three_ne_zero))
     · have h2' : 2 ≤ discriminantFactorValuation p A B :=
         (padicValNat_dvd_iff_le hD').1 (Int.ofNat_dvd_left.1 (by exact_mod_cast h2))
       calc p ^ e ∣ p ^ (discriminantFactorValuation p A B * 3) := pow_dvd_pow p (by omega)
         _ = (p ^ discriminantFactorValuation p A B) ^ 3 := pow_mul _ _ _
-        _ ∣ (discriminantForm A B).natAbs ^ 3 := pow_dvd_pow_of_dvd hVal2 3
+        _ ∣ (discriminantForm A B).natAbs ^ 3 := pow_dvd_pow_of_dvd hPowDvd 3
         _ ∣ 36 * (discriminantForm A B).natAbs ^ 3 := dvd_mul_left _ _
 
 private theorem sieve_support_dvd_disc_bound {A B : ℤ} (hD : discriminantForm A B ≠ 0) {n : ℕ} (hn : 1 ≤ n)
@@ -92,7 +92,7 @@ private theorem local_support_card_le_three (p K : ℕ) (A B : ℤ) :
         gcongr <;> (rw [Finset.sum_ite_eq']; split_ifs <;> norm_num)
 
 private theorem sieve_support_divisor_card_bound {A B : ℤ} (hD : discriminantForm A B ≠ 0)
-    (hfac : DiscriminantFactorizationIdentities) (hProdBound : DivisorSumEulerProduct) :
+    (hfac : DiscriminantFactorizationIdentities) (hDivisorAux : DivisorSumEulerProduct) :
     ((36 * (discriminantForm A B).natAbs ^ 3).divisors.filter fun n => signedWeight n A B ≠ 0).card ≤
       9 * 3 ^ (conductorAwayFromTwoThree A B).primeFactors.card := by
   set M := 36 * (discriminantForm A B).natAbs ^ 3 with hMDef
@@ -113,25 +113,25 @@ private theorem sieve_support_divisor_card_bound {A B : ℤ} (hD : discriminantF
         exact hs (Finsupp.prod_ne_zero_iff.2 h)
       exact (Finset.prod_eq_zero hp (by simp [hg, hp0])).symm
   have hsub : M.primeFactors ⊆ insert 2 (insert 3 (conductorAwayFromTwoThree A B).primeFactors) := by
-    intro p hpM
-    obtain ⟨hp, hpdvd, -⟩ := Nat.mem_primeFactors.1 hpM
+    intro p hpMem
+    obtain ⟨hp, hpdvd, -⟩ := Nat.mem_primeFactors.1 hpMem
     by_cases h5 : p < 5
     · rcases prime_lt_five_eq_two_or_three hp h5 with rfl | rfl <;> simp
-    · have hpAux : p ∣ (discriminantForm A B).natAbs := by
-        rcases hp.dvd_mul.1 hpdvd with hPowMono3 | hPowBound8
-        · exact absurd (prime_dvd_thirty_six_lt_five hp hPowMono3) h5
+    · have hpDvdDisc2 : p ∣ (discriminantForm A B).natAbs := by
+        rcases hp.dvd_mul.1 hpdvd with hpDvd | hPowBound8
+        · exact absurd (prime_dvd_thirty_six_lt_five hp hpDvd) h5
         · exact hp.dvd_of_dvd_pow hPowBound8
-      have hModelBound : (conductorAwayFromTwoThree A B).factorization p = largePrimeConductorExponent p A B :=
+      have hFactorization : (conductorAwayFromTwoThree A B).factorization p = largePrimeConductorExponent p A B :=
         ((hfac A B hD).2 p hp).2.2.1
       have hpos : largePrimeConductorExponent p A B ≠ 0 := by
-        simp only [largePrimeConductorExponent, h5, Int.ofNat_dvd_left.2 hpAux, ↓reduceIte]
+        simp only [largePrimeConductorExponent, h5, Int.ofNat_dvd_left.2 hpDvdDisc2, ↓reduceIte]
         split_ifs <;> norm_num
       refine Finset.mem_insert_of_mem (Finset.mem_insert_of_mem ?_)
-      rw [← Nat.support_factorization, Finsupp.mem_support_iff, hModelBound]
+      rw [← Nat.support_factorization, Finsupp.mem_support_iff, hFactorization]
       exact hpos
   calc (M.divisors.filter fun n => signedWeight n A B ≠ 0).card
       = ∏ p ∈ M.primeFactors, ∑ e ∈ Finset.range (M.factorization p + 1), g p e := by
-        rw [hcard, hProdBound ℕ g hg0 M hM]
+        rw [hcard, hDivisorAux ℕ g hg0 M hM]
     _ ≤ 3 ^ M.primeFactors.card :=
         Finset.prod_le_pow_card _ _ _ fun p _ => local_support_card_le_three p _ A B
     _ ≤ 3 ^ (2 + (conductorAwayFromTwoThree A B).primeFactors.card) := by
@@ -144,7 +144,7 @@ private theorem sieve_support_divisor_card_bound {A B : ℤ} (hD : discriminantF
         rw [pow_add]
         norm_num
 
-theorem sieve_support_and_card_bound : SupportBoundFromFactorization := fun hfac hProdBound _ _ hD =>
-  ⟨fun _ hn hs => sieve_support_dvd_disc_bound hD hn hs, sieve_support_divisor_card_bound hD hfac hProdBound⟩
+theorem sieve_support_and_card_bound : SupportBoundFromFactorization := fun hfac hDivisorAux _ _ hD =>
+  ⟨fun _ hn hs => sieve_support_dvd_disc_bound hD hn hs, sieve_support_divisor_card_bound hD hfac hDivisorAux⟩
 
 end ArithmeticResults.ConductorCount2

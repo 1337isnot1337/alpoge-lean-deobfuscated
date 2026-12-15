@@ -85,13 +85,13 @@ private theorem frobenius_var_mem_weight_one (hC : wittEvalProperties) (u : ι) 
   simpa [wittEvalZeroPow, hp] using pow_mem_weight_le h0 p
 
 theorem filtration_reduction_of_lift : DescentOfOperatorAndNullstellensatz := by
-  intro hC hRS G G' hL hNLe2 hN ι _ _ 𝒟 g hg
-  obtain ⟨hS, hrel, hJac, -⟩ := hNLe2 ι 𝒟 g hg
+  intro hC hRS G G' hL hRel hN ι _ _ 𝒟 g hg
+  obtain ⟨hS, hrel, hJac, -⟩ := hRel ι 𝒟 g hg
   refine ⟨9 * G g + 2, nine_mul_growth_add_two_le_lift hL g, fun a => ?_⟩
   obtain ⟨e, he, hNF⟩ := hN ι 𝒟 ((g + 1) * (a + 1)) (AlgebraicPresentation.sized_mono2 hg (by nlinarith))
   refine ⟨e, G ((g + 1) * (a + 1)) + (9 * G g + 2),
     (Nat.add_le_add_right he _).trans (growth_mul_succ_sum_le_lift_add hL g a),
-    fun p _ K _ _ _ hp u τ t₀ γ P R x₀ hτ hPWeight hP hR hV hx₀ hNonzero => ?_⟩
+    fun p _ K _ _ _ hp u τ t₀ γ P R x₀ hτ hTau hP hR hV hx₀ hNonzero => ?_⟩
   have hRelationAux3 : ∀ x : CoordinateFamily p ι K, isNondegenerateWittPoint (Set.range 𝒟.rel) 𝒟.E x →
       isNondegenerateWittPoint (Set.range 𝒟.rel) 𝒟.derivativeProduct x := by
     rintro x ⟨hx, hxE⟩
@@ -99,17 +99,17 @@ theorem filtration_reduction_of_lift : DescentOfOperatorAndNullstellensatz := by
     refine ⟨hx, fun h0 => hxE ?_⟩
     rw [hq, map_mul, WittVector.mul_coeff_zero, h0, zero_mul]
   have hx₁ := hRelationAux3 x₀ hx₀
-  have hInputNeZero : (wittEvalPoly p K 𝒟.derivativeProduct).coeff 0 ≠ 0 := fun h => hx₁.2 (by
+  have hCoeffNeZero : (wittEvalPoly p K 𝒟.derivativeProduct).coeff 0 ≠ 0 := fun h => hx₁.2 (by
     rw [← (hC p K ι 𝒟.derivativeProduct).2.2 K x₀ 0 two_pos, h, map_zero])
-  obtain ⟨𝒯, hT⟩ := hRS ι _ 𝒟.rel 𝒟.derivativeProduct (G g) hS (fun l => (hrel l).1) hJac.1 p K hp hInputNeZero
-  have haAux : ((a * g : ℕ) : ℝ) ≤ G ((g + 1) * (a + 1)) := by
+  obtain ⟨𝒯, hT⟩ := hRS ι _ 𝒟.rel 𝒟.derivativeProduct (G g) hS (fun l => (hrel l).1) hJac.1 p K hp hCoeffNeZero
+  have hLeG : ((a * g : ℕ) : ℝ) ≤ G ((g + 1) * (a + 1)) := by
     exact_mod_cast (by nlinarith : a * g ≤ (g + 1) * (a + 1)).trans (le_growth24 hL.1 _)
-  have hdeg : ∀ Q ∈ weightAtMost p (fun _ : ι => 2) K 1 g,
+  have hPowMem : ∀ Q ∈ weightAtMost p (fun _ : ι => 2) K 1 g,
       𝒯 (Q ^ a) ∈ weightAtMost p _ K 1 ((G ((g + 1) * (a + 1)) + (9 * G g + 2) : ℕ) : ℝ) := by
     intro Q hQ
     refine weight_at_most_mono15 p K ?_
       (hT.degree 1 1 _ zero_le_one (fun _ => by simp) _ (pow_mem_weight_le hQ a))
-    push_cast at haAux ⊢
+    push_cast at hLeG ⊢
     linarith
   have hu := frobenius_var_mem_weight_one p K hC u
   have hA : P ^ a - wittEvalZeroPow p K (X u) ^ a * R ^ a ∈
@@ -120,14 +120,14 @@ theorem filtration_reduction_of_lift : DescentOfOperatorAndNullstellensatz := by
       nlinarith [(Nat.cast_nonneg a : (0 : ℝ) ≤ a), (Nat.cast_nonneg g : (0 : ℝ) ≤ g)]
     · push_cast
       nlinarith [(Nat.cast_nonneg a : (0 : ℝ) ≤ a), (Nat.cast_nonneg g : (0 : ℝ) ≤ g)]
-  have hVanish2 := hT.null _ _ (hNF p K _ hA fun x hx => by
+  have hNull := hT.null _ _ (hNF p K _ hA fun x hx => by
     rw [map_sub, map_mul, map_pow, map_pow, map_pow, ev_witt_eval_zero_pow p K hC, aeval_X, hV x hx, mul_pow,
       sub_self])
   have key : 𝒯 (wittEvalZeroPow p K 𝒟.E ^ e * (P ^ a - wittEvalZeroPow p K (X u) ^ a * R ^ a)) =
       wittEvalZeroPow p K 𝒟.E ^ e * (𝒯 (P ^ a) - wittEvalZeroPow p K (X u) ^ a * 𝒯 (R ^ a)) := by
     rw [← frobenius_coeff_pow p K hC 𝒟.E e, hT.mapMulLeft, map_sub, ← frobenius_coeff_pow p K hC (X u) a, hT.mapMulLeft]
-  refine ⟨𝒯 (P ^ a), 𝒯 (R ^ a), hT.degree τ t₀ _ ((hτ u).1.trans (hτ u).2) hτ _ (pow_mem_weight_le hPWeight a),
-    hdeg P hP, hdeg R hR, key ▸ hVanish2, ?_⟩
+  refine ⟨𝒯 (P ^ a), 𝒯 (R ^ a), hT.degree τ t₀ _ ((hτ u).1.trans (hτ u).2) hτ _ (pow_mem_weight_le hTau a),
+    hPowMem P hP, hPowMem R hR, key ▸ hNull, ?_⟩
   rw [hT.value x₀ hx₁, map_pow]
   exact mul_ne_zero (pow_ne_zero _ hx₁.2) (pow_ne_zero _ hNonzero)
 

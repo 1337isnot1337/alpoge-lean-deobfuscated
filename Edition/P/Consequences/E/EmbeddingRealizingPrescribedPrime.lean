@@ -25,10 +25,10 @@ private theorem lies_over_span_of_prime_mem {L : Type} [Field L] [NumberField L]
 
 theorem exists_embedding_realizing_prime {F L : Type} [Field F] [NumberField F] [Field L]
     [NumberField L] [IsGalois ℚ L] {l : ℕ} (hl : l.Prime) (w : HeightOneSpectrum (𝓞 L))
-    (hw : w.valuation L (l : L) < 1) (hFAux3 : Nonempty (F →+* L)) (P : HeightOneSpectrum (𝓞 F))
+    (hw : w.valuation L (l : L) < 1) (hNonempty20 : Nonempty (F →+* L)) (P : HeightOneSpectrum (𝓞 F))
     (hP : (l : 𝓞 F) ∈ P.asIdeal) :
     ∃ a : F →+* L, ∀ x : 𝓞 F, x ∈ P.asIdeal ↔ w.valuation L (a x) < 1 := by
-  obtain ⟨a0⟩ := hFAux3
+  obtain ⟨a0⟩ := hNonempty20
   let := a0.toAlgebra
   have hinj : Function.Injective (algebraMap (𝓞 F) (𝓞 L)) := by
     intro x y hxy
@@ -42,20 +42,20 @@ theorem exists_embedding_realizing_prime {F L : Type} [Field F] [NumberField F] 
       rw [hinj h0]
       exact P.asIdeal.zero_mem)
   have := hQ
-  have hMemCriterion4 : ∀ x : 𝓞 F, x ∈ P.asIdeal ↔ algebraMap (𝓞 F) (𝓞 L) x ∈ Q := by
+  have hMemIff : ∀ x : 𝓞 F, x ∈ P.asIdeal ↔ algebraMap (𝓞 F) (𝓞 L) x ∈ Q := by
     intro x
     rw [← hQP]
     rfl
-  have hLogQ4 : (l : 𝓞 L) ∈ Q := by simpa using (hMemCriterion4 _).1 hP
-  have hLogAux : (l : 𝓞 L) ∈ w.asIdeal := by
+  have hlMemQ : (l : 𝓞 L) ∈ Q := by simpa using (hMemIff _).1 hP
+  have hlMemW : (l : 𝓞 L) ∈ w.asIdeal := by
     rw [← HeightOneSpectrum.intValuation_lt_one_iff_mem, ← HeightOneSpectrum.valuation_of_algebraMap (K := L)]
     simpa using hw
-  have := lies_over_span_of_prime_mem hl Q hLogQ4
-  have := lies_over_span_of_prime_mem hl w.asIdeal hLogAux
+  have := lies_over_span_of_prime_mem hl Q hlMemQ
+  have := lies_over_span_of_prime_mem hl w.asIdeal hlMemW
   obtain ⟨σ, hσ⟩ := Ideal.exists_smul_eq_of_isGaloisGroup (Ideal.span {(l : ℤ)}) Q w.asIdeal
     (L ≃ₐ[ℚ] L)
   refine ⟨(σ : L →+* L).comp a0, fun x => ?_⟩
-  rw [hMemCriterion4, ← Ideal.smul_mem_pointwise_smul_iff (a := σ), hσ,
+  rw [hMemIff, ← Ideal.smul_mem_pointwise_smul_iff (a := σ), hσ,
     ← HeightOneSpectrum.intValuation_lt_one_iff_mem, ← HeightOneSpectrum.valuation_of_algebraMap (K := L)]
   rfl
 

@@ -25,10 +25,10 @@ theorem exists_denominator_clearing_derivations {E A K : Type} [Field E] [CommRi
     refine (Module.forall_dual_apply_eq_zero_iff K _).mp fun f => ?_
     have := hD ((f.restrictScalars K).compDer (KaehlerDifferential.D E K))
     simpa [u, map_sum, Algebra.smul_def, KaehlerDifferential.map_D] using this
-  obtain ⟨⟨h, hh⟩, huAux6⟩ :=
+  obtain ⟨⟨h, hh⟩, hSmulZero⟩ :=
     (IsLocalizedModule.eq_zero_iff (nonZeroDivisors A) (KaehlerDifferential.map E E A K)).mp hu
   refine ⟨h, nonZeroDivisors.ne_zero hh, fun M _ _ _ _ d => ?_⟩
-  have := congrArg d.liftKaehlerDifferential huAux6
+  have := congrArg d.liftKaehlerDifferential hSmulZero
   simpa [u, map_sum, map_smul] using this
 
 theorem exists_maximal_avoiding {C A : Type} [Field C] [CommRing A] [IsDomain A] [Algebra C A]
@@ -39,7 +39,7 @@ theorem exists_maximal_avoiding {C A : Type} [Field C] [CommRing A] [IsDomain A]
   push_neg at hc
   apply hh
   rw [← Ideal.mem_bot, ← hj, Ideal.jacobson, Ideal.mem_sInf]
-  exact fun J hIndexJ => hc J hIndexJ.2
+  exact fun J hJMem => hc J hJMem.2
 
 theorem exists_descent_of_form_combinations {E C K : Type} [Field E] [Field C] [Field K] [Algebra E C] [Algebra E K]
     [Algebra C K] [IsScalarTower E C K] {n : ℕ} {ξ : Fin n → K} (hK : IntermediateField.adjoin E (Set.range ξ) = ⊤)
@@ -53,12 +53,12 @@ theorem exists_descent_of_form_combinations {E C K : Type} [Field E] [Field C] [
         ∑ l, σ (aeval x (q i l)) * D (σ (x l)) = ∑ j, algebraMap C L (t i j) * D (algebraMap C L (y j)) := by
   classical
   let A : Subalgebra C K := Algebra.adjoin C (Set.range ξ)
-  let xiSubalgebra : Fin n → A := fun l => ⟨ξ l, Algebra.subset_adjoin (Set.mem_range_self l)⟩
-  have hVal2 : ∀ f : MvPolynomial (Fin n) C, algebraMap A K (aeval xiSubalgebra f) = aeval ξ f := fun f => by
-    change A.val (aeval xiSubalgebra f) = _
+  let xiSubalg : Fin n → A := fun l => ⟨ξ l, Algebra.subset_adjoin (Set.mem_range_self l)⟩
+  have hAevalMap : ∀ f : MvPolynomial (Fin n) C, algebraMap A K (aeval xiSubalg f) = aeval ξ f := fun f => by
+    change A.val (aeval xiSubalg f) = _
     rw [comp_aeval_apply]
     rfl
-  have hXiMem : ∀ l, algebraMap A K (xiSubalgebra l) = ξ l := fun _ => rfl
+  have hXiMap : ∀ l, algebraMap A K (xiSubalg l) = ξ l := fun _ => rfl
   haveI : IsFractionRing A K := IsFractionRing.of_field A K fun z => by
     have hz : z ∈ IntermediateField.adjoin C (Set.range ξ) := by
       have hle : IntermediateField.adjoin E (Set.range ξ) ≤
@@ -69,31 +69,31 @@ theorem exists_descent_of_form_combinations {E C K : Type} [Field E] [Field C] [
     obtain ⟨a, ha, b, hb, rfl⟩ := IntermediateField.mem_adjoin_iff_div.mp hz
     exact ⟨⟨a, ha⟩, ⟨b, hb⟩, rfl⟩
   haveI : Algebra.FiniteType C A := Algebra.FiniteType.adjoin_of_finite (Set.finite_range ξ)
-  let a : Fin p → Fin n ⊕ Fin m → A := fun i => Sum.elim (fun l => aeval xiSubalgebra (q i l)) fun j => -algebraMap C A (t i j)
-  let xs : Fin n ⊕ Fin m → A := Sum.elim xiSubalgebra fun j => algebraMap C A (y j)
+  let a : Fin p → Fin n ⊕ Fin m → A := fun i => Sum.elim (fun l => aeval xiSubalg (q i l)) fun j => -algebraMap C A (t i j)
+  let xs : Fin n ⊕ Fin m → A := Sum.elim xiSubalg fun j => algebraMap C A (y j)
   have hrel : ∀ i, ∃ hi : A, hi ≠ 0 ∧ ∀ (M : Type) [AddCommGroup M] [Module A M] [Module E M] [IsScalarTower E A M]
       (d : Derivation E A M), hi • ∑ s, a i s • d (xs s) = 0 := fun i => by
       refine exists_denominator_clearing_derivations (E := E) (K := K) (a i) xs fun D => ?_
       rw [Fintype.sum_sum_type]
       simp only [a, xs, Sum.elim_inl, Sum.elim_inr]
-      have e1 : ∀ l, algebraMap A K (aeval xiSubalgebra (q i l)) * D (algebraMap A K (xiSubalgebra l)) = aeval ξ (q i l) * D (ξ l) :=
-        fun l => by rw [hVal2, hXiMem]
+      have e1 : ∀ l, algebraMap A K (aeval xiSubalg (q i l)) * D (algebraMap A K (xiSubalg l)) = aeval ξ (q i l) * D (ξ l) :=
+        fun l => by rw [hAevalMap, hXiMap]
       have e2 : ∀ j, algebraMap A K (-algebraMap C A (t i j)) * D (algebraMap A K (algebraMap C A (y j))) =
           -(algebraMap C K (t i j) * D (algebraMap C K (y j))) := fun j => by
         rw [map_neg, ← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply, neg_mul]
       rw [Finset.sum_congr rfl fun l _ => e1 l, Finset.sum_congr rfl fun j _ => e2 j, Finset.sum_neg_distrib, h D i,
         add_neg_cancel]
-  choose hd hdNonneg hVanishing5 using hrel
-  obtain ⟨μ, hμ, hMuDivPos⟩ := exists_maximal_avoiding (C := C) (Finset.prod_ne_zero_iff.mpr fun i _ => hdNonneg i)
+  choose hd hNe62 hVanishing5 using hrel
+  obtain ⟨μ, hμ, hMuSpec⟩ := exists_maximal_avoiding (C := C) (Finset.prod_ne_zero_iff.mpr fun i _ => hNe62 i)
   letI : Field (A ⧸ μ) := Ideal.Quotient.field μ
   haveI : Algebra.FiniteType C (A ⧸ μ) := inferInstance
   haveI : FiniteDimensional C (A ⧸ μ) := finite_of_finite_type_of_isJacobsonRing C (A ⧸ μ)
-  refine ⟨A ⧸ μ, inferInstance, inferInstance, inferInstance, fun l => Ideal.Quotient.mk μ (xiSubalgebra l), fun f hf => ?_,
+  refine ⟨A ⧸ μ, inferInstance, inferInstance, inferInstance, fun l => Ideal.Quotient.mk μ (xiSubalg l), fun f hf => ?_,
     fun L _ _ _ _ σ D i => ?_⟩
-  · have h0 : aeval xiSubalgebra f = 0 := by
+  · have h0 : aeval xiSubalg f = 0 := by
       apply IsFractionRing.injective A K
-      rw [hVal2, hf, map_zero]
-    change aeval (fun l => Ideal.Quotient.mkₐ C μ (xiSubalgebra l)) f = 0
+      rw [hAevalMap, hf, map_zero]
+    change aeval (fun l => Ideal.Quotient.mkₐ C μ (xiSubalg l)) f = 0
     rw [← comp_aeval_apply, h0, map_zero]
   · let ψ : A →ₐ[C] L := σ.comp (Ideal.Quotient.mkₐ C μ)
     letI : Algebra A L := ψ.toRingHom.toAlgebra
@@ -103,7 +103,7 @@ theorem exists_descent_of_form_combinations {E C K : Type} [Field E] [Field C] [
     have hψ : ψ (∏ i, hd i) ≠ 0 := by
       change σ (Ideal.Quotient.mk μ _) ≠ 0
       rw [map_ne_zero_iff σ σ.toRingHom.injective, Ne, Ideal.Quotient.eq_zero_iff_mem]
-      exact hMuDivPos
+      exact hMuSpec
     rw [map_prod] at hψ
     have key := hVanishing5 i L (D.compAlgebraMap A)
     rw [Algebra.smul_def, mul_eq_zero] at key
@@ -111,10 +111,10 @@ theorem exists_descent_of_form_combinations {E C K : Type} [Field E] [Field C] [
     · exact absurd key (Finset.prod_ne_zero_iff.mp hψ i (Finset.mem_univ i))
     rw [Fintype.sum_sum_type] at key
     simp only [a, xs, Sum.elim_inl, Sum.elim_inr] at key
-    have f1 : ∀ l, aeval xiSubalgebra (q i l) • (D.compAlgebraMap A) (xiSubalgebra l) =
-        σ (aeval (fun l => Ideal.Quotient.mk μ (xiSubalgebra l)) (q i l)) * D (σ (Ideal.Quotient.mk μ (xiSubalgebra l))) := fun l => by
+    have f1 : ∀ l, aeval xiSubalg (q i l) • (D.compAlgebraMap A) (xiSubalg l) =
+        σ (aeval (fun l => Ideal.Quotient.mk μ (xiSubalg l)) (q i l)) * D (σ (Ideal.Quotient.mk μ (xiSubalg l))) := fun l => by
       rw [Algebra.smul_def, Derivation.compAlgebraMap_apply]
-      change ψ (aeval xiSubalgebra (q i l)) * D (ψ (xiSubalgebra l)) = _
+      change ψ (aeval xiSubalg (q i l)) * D (ψ (xiSubalg l)) = _
       rw [AlgHom.comp_apply, comp_aeval_apply]
       rfl
     have f2 : ∀ j, (-algebraMap C A (t i j)) • (D.compAlgebraMap A) (algebraMap C A (y j)) =

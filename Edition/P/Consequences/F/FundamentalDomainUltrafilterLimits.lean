@@ -22,10 +22,10 @@ theorem fd_ultrafilter_tendsto_point_or_cusp {α : Type*} (U : Ultrafilter α) {
     left
     have hmem : ModularGroup.truncatedFundamentalDomain y ∈ U.map ρ :=
       Ultrafilter.mem_map.2 ((hρ.and hy).mono fun x hx => ⟨hx.1, hx.2⟩)
-    obtain ⟨τ₀, -, hTauHalf⟩ := (ModularGroup.isCompact_truncatedFundamentalDomain y).ultrafilter_le_nhds
+    obtain ⟨τ₀, -, hUltraLe⟩ := (ModularGroup.isCompact_truncatedFundamentalDomain y).ultrafilter_le_nhds
       (U.map ρ) (le_principal_iff.2 hmem)
-    rw [Ultrafilter.coe_map] at hTauHalf
-    exact ⟨τ₀, tendsto_iff_comap.2 (map_le_iff_le_comap.1 hTauHalf)⟩
+    rw [Ultrafilter.coe_map] at hUltraLe
+    exact ⟨τ₀, tendsto_iff_comap.2 (map_le_iff_le_comap.1 hUltraLe)⟩
   · right
     rw [atImInfty, tendsto_comap_iff, tendsto_atTop]
     intro y

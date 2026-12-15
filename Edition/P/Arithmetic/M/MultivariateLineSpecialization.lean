@@ -68,9 +68,9 @@ theorem exists_coprime_line_specialization {r : ℕ} (a b H : MvPolynomial (Fin 
               MvPolynomial.eval (fun k => ((Function.update t' j (n : ℤ) k : ℤ) : ℚ)) b) := by
   classical
   set φ := splitVarEquiv j
-  have hPhiNe3 : ∀ p : MvPolynomial (Fin r) ℚ, p ≠ 0 → φ p ≠ 0 := fun p hp h0 =>
+  have hPhiInj : ∀ p : MvPolynomial (Fin r) ℚ, p ≠ 0 → φ p ≠ 0 := fun p hp h0 =>
     hp (φ.injective (h0.trans (map_zero φ).symm))
-  obtain ⟨f', g', u, v, ρ, hρ, hg', huv, hfg⟩ := exists_reduced_fraction_constant_combination (φ a) (φ b) (hPhiNe3 b hb)
+  obtain ⟨f', g', u, v, ρ, hρ, hg', huv, hfg⟩ := exists_reduced_fraction_constant_combination (φ a) (φ b) (hPhiInj b hb)
   have hfg' : φ.symm f' * b = φ.symm g' * a := by
     have := congrArg φ.symm hfg
     simpa only [map_mul, AlgEquiv.symm_apply_apply] using this
@@ -80,7 +80,7 @@ theorem exists_coprime_line_specialization {r : ℕ} (a b H : MvPolynomial (Fin 
   have hPhiBDvd : φ b ∣ g' := by
     have h1 : b ∣ φ.symm g' * a := ⟨φ.symm f', by rw [← hfg', mul_comm]⟩
     simpa using map_dvd φ (hab.symm.dvd_of_dvd_mul_right h1)
-  have hFRelation : f' = 0 → a = 0 := by
+  have hAZero : f' = 0 → a = 0 := by
     intro hfZero5
     rw [hfZero5, zero_mul, eq_comm, mul_eq_zero] at hfg
     rcases hfg with hg0 | ha0
@@ -91,7 +91,7 @@ theorem exists_coprime_line_specialization {r : ℕ} (a b H : MvPolynomial (Fin 
   have hD0 : D ≠ 0 := by
     refine mul_ne_zero (mul_ne_zero (mul_ne_zero hρ ?_) ?_) ?_
     · exact Polynomial.leadingCoeff_ne_zero.mpr hg'
-    · exact Polynomial.leadingCoeff_ne_zero.mpr (hPhiNe3 H hH)
+    · exact Polynomial.leadingCoeff_ne_zero.mpr (hPhiInj H hH)
     · split_ifs with hfZero5
       · exact one_ne_zero
       · exact Polynomial.leadingCoeff_ne_zero.mpr hfZero5
@@ -100,7 +100,7 @@ theorem exists_coprime_line_specialization {r : ℕ} (a b H : MvPolynomial (Fin 
   set ev := MvPolynomial.eval s
   have hDs : ev D ≠ 0 := ht''
   simp only [hD, map_mul, mul_ne_zero_iff] at hDs
-  obtain ⟨⟨⟨hRhoAux5, hgs⟩, hHs⟩, hFrameEstimate⟩ := hDs
+  obtain ⟨⟨⟨hFs, hgs⟩, hHs⟩, hDsRest⟩ := hDs
   set t' : Fin r → ℤ := fun k => if hk : k = j then 0 else (t'' ⟨k, hk⟩ : ℤ) with ht'
   set f := f'.map ev with hf
   set g := g'.map ev with hg
@@ -110,21 +110,21 @@ theorem exists_coprime_line_specialization {r : ℕ} (a b H : MvPolynomial (Fin 
     simpa only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C] using this
   have hcop : IsCoprime f g := by
     refine ⟨Polynomial.C (ev ρ)⁻¹ * u.map ev, Polynomial.C (ev ρ)⁻¹ * v.map ev, ?_⟩
-    rw [mul_assoc, mul_assoc, ← mul_add, hBezout, ← Polynomial.C_mul, inv_mul_cancel₀ hRhoAux5,
+    rw [mul_assoc, mul_assoc, ← mul_add, hBezout, ← Polynomial.C_mul, inv_mul_cancel₀ hFs,
       Polynomial.C_1]
-  have hhNonneg2 : h ≠ 0 := by
+  have hHNeZero : h ≠ 0 := by
     intro h0
     apply hHs
     rw [← Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero ev hHs, ← hh, h0,
       Polynomial.leadingCoeff_zero]
-  obtain ⟨M, hM⟩ := ((Polynomial.finite_setOfPred_isRoot hhNonneg2).preimage
+  obtain ⟨M, hM⟩ := ((Polynomial.finite_setOfPred_isRoot hHNeZero).preimage
     (Nat.cast_injective (R := ℚ)).injOn).bddAbove
   refine ⟨t', f, g, M + 1, hcop, ?_, ?_, ?_⟩
   · by_cases hfZero5 : f' = 0
-    · rw [hFRelation hfZero5, MvPolynomial.degreeOf_zero]
+    · rw [hAZero hfZero5, MvPolynomial.degreeOf_zero]
       exact Nat.zero_le _
-    · simp only [hfZero5, ↓reduceIte] at hFrameEstimate
-      rw [hf, Polynomial.natDegree_map_of_leadingCoeff_ne_zero ev hFrameEstimate,
+    · simp only [hfZero5, ↓reduceIte] at hDsRest
+      rw [hf, Polynomial.natDegree_map_of_leadingCoeff_ne_zero ev hDsRest,
         ← split_var_equiv_nat_degree]
       exact Polynomial.natDegree_le_of_dvd hPhiADvd hfZero5
   · rw [hg, Polynomial.natDegree_map_of_leadingCoeff_ne_zero ev hgs,
@@ -132,19 +132,19 @@ theorem exists_coprime_line_specialization {r : ℕ} (a b H : MvPolynomial (Fin 
     exact Polynomial.natDegree_le_of_dvd hPhiBDvd hg'
   · intro n hn
     set y : Fin r → ℚ := fun k => ((Function.update t' j (n : ℤ) k : ℤ) : ℚ) with hy
-    have hBoundE2 : (fun k : {k // k ≠ j} => y k) = s := by
+    have hRestrict : (fun k : {k // k ≠ j} => y k) = s := by
       funext k
       simp [hy, hs, ht', k.2]
-    have hyAux6 : y j = n := by simp [hy]
+    have hYj : y j = n := by simp [hy]
     have key : ∀ p : MvPolynomial (Fin r) ℚ, MvPolynomial.eval y p = ((φ p).map ev).eval (n : ℚ) := by
       intro p
-      rw [eval_eq_split_var_eval j y p, hBoundE2, hyAux6]
+      rw [eval_eq_split_var_eval j y p, hRestrict, hYj]
     refine ⟨?_, ?_⟩
     · rw [key H]
       intro h0
-      have hMBound7 := hM (show n ∈ Nat.cast ⁻¹' {x : ℚ | h.IsRoot x} from h0)
+      have hNMem := hM (show n ∈ Nat.cast ⁻¹' {x : ℚ | h.IsRoot x} from h0)
       omega
-    · intro hOneLe12
+    · intro hEvalEq
       have hrel : f.eval (n : ℚ) * MvPolynomial.eval y b = g.eval (n : ℚ) * MvPolynomial.eval y a := by
         have := congrArg (fun p => (p.map ev).eval (n : ℚ)) hfg
         simp only [Polynomial.map_mul, Polynomial.eval_mul] at this
@@ -158,12 +158,12 @@ theorem exists_coprime_line_specialization {r : ℕ} (a b H : MvPolynomial (Fin 
         intro hg0
         rw [hg0, zero_mul, mul_eq_zero] at hrel
         rcases hrel with hfZero5 | hNonneg6
-        · apply hRhoAux5
+        · apply hFs
           rw [← hbz, hfZero5, hg0]
           ring
-        · exact hOneLe12 hNonneg6
+        · exact hEvalEq hNonneg6
       refine ⟨hgn, ?_⟩
-      rw [div_eq_div_iff hgn hOneLe12]
+      rw [div_eq_div_iff hgn hEvalEq]
       linear_combination hrel
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck.BoundedRationalFiniteness

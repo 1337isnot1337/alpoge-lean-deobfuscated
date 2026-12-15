@@ -31,7 +31,7 @@ theorem aeval_comp_eq_zero_iff {K L σ : Type} [Field K] [Field L] (ι : K →+*
 theorem projected_height_bound_of_descent (dual : SearchHeights2.DualBasisAndAlgebraicRelations) (all : generalTypeImpliesSearchCondition) {G G₁ G' : ℕ → ℕ} (hG : Good G) (le : ∀ b, G b ≤ G₁ b)
     (hL : Lift G₁ G') (additionLawsExistIff : Size2.BoxEstimates G) (sectionFamily_exists : QuantitativeMatrixDescent G G₁) (field : SpecializationHeightBound2 G) : projectedTupleHeightBound G' := by
   intro g t M N π L _ _ Y F _ _ j y hM hN ht π₀ one above gen
-  obtain ⟨s, Z, a, b, hDataZ, sp, free⟩ := sectionFamily_exists (g + 3) M L Y (by omega) one
+  obtain ⟨s, Z, a, b, hBasisData, sp, free⟩ := sectionFamily_exists (g + 3) M L Y (by omega) one
   have h₁ := hL.1
   have top : G^[9] s ≤ G₁^[3] g := b.trans (h₁.growth_le_step (le_trans (by omega)
     (h₁.val_add_le (h₁.add_two_le_growth g) (h₁.add_two_le_growth g))))
@@ -39,7 +39,7 @@ theorem projected_height_bound_of_descent (dual : SearchHeights2.DualBasisAndAlg
   have hn := Z.basis_card_le_coord_count
   have lift : ∀ P, Bounded2 (G^[5] s) P → aeval Y P = 0 → aeval Z.x P = 0 := fun P hP h => by
     by_contra o
-    obtain ⟨H, H₀, H₁, H₂⟩ := additionLawsExistIff.2.2.2.2.2.2.2.2.1 Z.independentParameterField4 _ _ Z.x Z.T P rfl (hDataZ.mono (up 5)) hP o
+    obtain ⟨H, H₀, H₁, H₂⟩ := additionLawsExistIff.2.2.2.2.2.2.2.2.1 Z.independentParameterField4 _ _ Z.x Z.T P rfl (hBasisData.mono (up 5)) hP o
     exact free ⟨H, H₀, bounded_mono141 (hG.up (hG.growth_le_step le_rfl) (by norm_num)) H₁, H₂ L Y sp h⟩
   obtain ⟨X, ι, hι⟩ := exists_site_embedding_of_normalized dual (Z.x ∘ π) (by simp [π₀, Z.one])
   have hn' := X.basis_card_le_coord_count
@@ -49,7 +49,7 @@ theorem projected_height_bound_of_descent (dual : SearchHeights2.DualBasisAndAlg
   have dep : ∀ (γ : Type) [Fintype γ] (c : γ → Fin (N + 1)), X.n < Fintype.card γ → Fintype.card γ ≤ s →
       Exceptional2 (G s) (X.x ∘ c) := fun γ _ c lt h => by
     obtain ⟨H, H₀, H₁, H₂⟩ := additionLawsExistIff.2.2.1 Z.independentParameterField4 s _ (ι ∘ X.x ∘ c) ⟨(Fintype.card_fin _).trans_le (by omega), h,
-      fun l => (congrFun hι (c l)).symm ▸ hDataZ _⟩ fun h => lt.not_ge (by
+      fun l => (congrFun hι (c l)).symm ▸ hBasisData _⟩ fun h => lt.not_ge (by
         simpa using (h.of_comp ι.toRatAlgHom).cardinalMk_le_trdeg.trans X.basis.cardinalMk_eq_trdeg.ge)
     exact ⟨H, H₀, H₁, (aeval_comp_eq_zero_iff ι _ H).1 H₂⟩
   rcases lt_or_ge X.n t with lt | ge

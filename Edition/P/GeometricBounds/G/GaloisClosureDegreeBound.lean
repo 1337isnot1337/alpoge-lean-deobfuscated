@@ -35,42 +35,42 @@ private theorem finite_dimensional_adjoin_and_finrank_le {F Ω : Type} [Field F]
   | empty => rw [adjoin_empty]; exact ⟨inferInstance, by simp⟩
   | @insert a S haS hS ih =>
     obtain ⟨hfin, hle⟩ := ih fun v hWitness => hint v (Set.mem_insert_of_mem a hWitness)
-    obtain ⟨ha, hdeg⟩ := hint a (Set.mem_insert a S)
+    obtain ⟨ha, hDegLe90⟩ := hint a (Set.mem_insert a S)
     have : Finite (insert a S : Set Ω) := (hS.insert a).to_subtype
     refine ⟨finiteDimensional_adjoin fun v hWitness => (hint v hWitness).1, ?_⟩
     rw [Set.ncard_insert_of_notMem haS hS, pow_succ]
-    exact (finrank_adjoin_insert_le S a ha).trans (Nat.mul_le_mul hle hdeg)
+    exact (finrank_adjoin_insert_le S a ha).trans (Nat.mul_le_mul hle hDegLe90)
 
 theorem adjoin_root_closed_galois_finrank_le {F Ω : Type} [Field F] [CharZero F] [Field Ω] [IsAlgClosed Ω] [Algebra F Ω]
     (V : Set Ω) (hV : V.Finite) (s : ℕ)
-    (hRoot5 : ∀ v ∈ V, ∃ q : Polynomial F, q ≠ 0 ∧ q.natDegree ≤ s ∧ Polynomial.aeval v q = 0 ∧
+    (hAlgebraic35 : ∀ v ∈ V, ∃ q : Polynomial F, q ≠ 0 ∧ q.natDegree ≤ s ∧ Polynomial.aeval v q = 0 ∧
       ∀ y : Ω, Polynomial.aeval y q = 0 → y ∈ V) :
     FiniteDimensional F (IntermediateField.adjoin F V) ∧ IsGalois F (IntermediateField.adjoin F V) ∧
       finrank F (IntermediateField.adjoin F V) ≤ s ^ V.ncard := by
   have hint : ∀ v ∈ V, IsIntegral F v := fun v hWitness => by
-    obtain ⟨q, hq, -, hqv, -⟩ := hRoot5 v hWitness
+    obtain ⟨q, hq, -, hqv, -⟩ := hAlgebraic35 v hWitness
     exact (isAlgebraic_iff_isIntegral).1 ⟨q, hq, hqv⟩
   obtain ⟨hfin, hle⟩ := finite_dimensional_adjoin_and_finrank_le s V hV fun v hWitness => by
-    obtain ⟨q, hq, hdeg, hqv, -⟩ := hRoot5 v hWitness
-    exact ⟨hint v hWitness, (Polynomial.natDegree_le_of_dvd (minpoly.dvd F v hqv) hq).trans hdeg⟩
+    obtain ⟨q, hq, hDegLe90, hqv, -⟩ := hAlgebraic35 v hWitness
+    exact ⟨hint v hWitness, (Polynomial.natDegree_le_of_dvd (minpoly.dvd F v hqv) hq).trans hDegLe90⟩
   refine ⟨hfin, ?_, hle⟩
   classical
   set p : Polynomial F := ∏ v ∈ hV.toFinset, minpoly F v with hp
   have hp0 : p ≠ 0 := Finset.prod_ne_zero_iff.2 fun v hWitness => minpoly.ne_zero (hint v (hV.mem_toFinset.1 hWitness))
-  have hLevelSet : p.rootSet Ω = V := by
+  have hRootSet : p.rootSet Ω = V := by
     ext y
     rw [Polynomial.mem_rootSet_of_ne hp0, hp, map_prod, Finset.prod_eq_zero_iff]
     constructor
     · rintro ⟨v, hWitness, hyv⟩
-      obtain ⟨q, -, -, hqv, imported_bound_spec⟩ := hRoot5 v (hV.mem_toFinset.1 hWitness)
-      exact imported_bound_spec y (Polynomial.aeval_eq_zero_of_dvd_aeval_eq_zero (minpoly.dvd F v hqv) hyv)
+      obtain ⟨q, -, -, hqv, hqSpec⟩ := hAlgebraic35 v (hV.mem_toFinset.1 hWitness)
+      exact hqSpec y (Polynomial.aeval_eq_zero_of_dvd_aeval_eq_zero (minpoly.dvd F v hqv) hyv)
     · intro hy
       exact ⟨y, hV.mem_toFinset.2 hy, minpoly.aeval F y⟩
   have hsplit : (p.map (algebraMap F Ω)).Splits := IsAlgClosed.splits _
   have := adjoin_rootSet_isSplittingField hsplit
   have : Normal F (adjoin F (p.rootSet Ω)) := Normal.of_isSplittingField p
-  rw [← hLevelSet]
-  have : FiniteDimensional F (adjoin F (p.rootSet Ω)) := by rw [hLevelSet]; exact hfin
+  rw [← hRootSet]
+  have : FiniteDimensional F (adjoin F (p.rootSet Ω)) := by rw [hRootSet]; exact hfin
   have : Algebra.IsSeparable F (adjoin F (p.rootSet Ω)) := Algebra.IsAlgebraic.isSeparable_of_perfectField
   exact isGalois_iff.2 ⟨inferInstance, inferInstance⟩
 

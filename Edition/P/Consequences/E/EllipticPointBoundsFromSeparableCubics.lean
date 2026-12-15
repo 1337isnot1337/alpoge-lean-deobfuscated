@@ -47,10 +47,10 @@ theorem elliptic_points_of_cubic_bound : EllipticPointsOfCubicBound := by
   intro A B x y hD hxy H hA hB
   set f : ℚ[X] := (shortCubic A B).map (Int.castRingHom ℚ) with hF4
   have hf : f = X ^ 3 + C (A : ℚ) * X + C (B : ℚ) := short_cubic_map_rat A B
-  have hDerivAux2 : 4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2 ≠ 0 := by exact_mod_cast hD
-  have hMon : f.Monic := by rw [hf]; monicity!
-  have hdeg : f.natDegree = 3 := by rw [hf]; compute_degree!
-  have hsq : Squarefree f := by rw [hf]; exact (separable_cubic_of_discr_ne_zero hDerivAux2).squarefree
+  have hDiscNe : 4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2 ≠ 0 := by exact_mod_cast hD
+  have hMonic : f.Monic := by rw [hf]; monicity!
+  have hNatDeg : f.natDegree = 3 := by rw [hf]; compute_degree!
+  have hsq : Squarefree f := by rw [hf]; exact (separable_cubic_of_discr_ne_zero hDiscNe).squarefree
   have hint : ∀ i, IsIntegral ℤ (f.coeff i) := by
     intro i
     rw [hF4, coeff_map, eq_intCast, ← eq_intCast (algebraMap ℤ ℚ)]
@@ -62,36 +62,36 @@ theorem elliptic_points_of_cubic_bound : EllipticPointsOfCubicBound := by
     exact v.valuation_le_one _
   have heq : (y : ℚ) ^ 2 = f.eval (x : ℚ) := by
     rw [hf]; simp only [eval_add, eval_pow, eval_X, eval_mul, eval_C]; exact_mod_cast hxy
-  have h := hc ℚ (finrank_self ℚ) f hMon hdeg hsq hint ∅ 2 x y rfl (hSI x) (hSI y) heq
+  have h := hc ℚ (finrank_self ℚ) f hMonic hNatDeg hsq hint ∅ 2 x y rfl (hSI x) (hSI y) heq
   simp only [Rat.numberField_discr, Int.cast_one, abs_one, Real.log_one, add_zero,
     normalizedLogNormSum, Finset.sum_empty, zero_div] at h
   rw [ht_intCast2] at h
   set L := Real.log (max H 2) with hL
-  have hLogTwo : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have hLogTwoPos : 0 < Real.log 2 := Real.log_pos one_lt_two
   have hL2 : Real.log 2 ≤ L := Real.log_le_log two_pos (le_max_right _ _)
   have hcoeff : ∀ i ∈ Finset.range (f.natDegree + 1), ht (f.coeff i) ≤ L := by
     intro i hi
-    rw [hdeg, Finset.mem_range] at hi
+    rw [hNatDeg, Finset.mem_range] at hi
     rw [hF4, coeff_map, eq_intCast, ht_intCast2]
     apply Real.log_le_log (lt_of_lt_of_le one_pos (le_max_right _ _))
     apply max_le _ (le_trans one_le_two (le_max_right _ _))
-    have hLogNonneg3 : |(A : ℝ)| ≤ max H 2 := le_trans hA (le_max_left _ _)
-    have hBAux8 : |(B : ℝ)| ≤ max H 2 := le_trans hB (le_max_left _ _)
+    have hALe : |(A : ℝ)| ≤ max H 2 := le_trans hA (le_max_left _ _)
+    have hBLe : |(B : ℝ)| ≤ max H 2 := le_trans hB (le_max_left _ _)
     have h2 : (0 : ℝ) ≤ max H 2 := le_trans zero_le_two (le_max_right _ _)
     have h1 : (1 : ℝ) ≤ max H 2 := le_trans one_le_two (le_max_right _ _)
     interval_cases i <;>
       simp only [shortCubic, coeff_add, coeff_X_pow, coeff_C_mul, coeff_X, coeff_C] <;>
-      norm_num [hLogNonneg3, hBAux8, h1]
+      norm_num [hALe, hBLe, h1]
   have hsum : coefficientHeightSum f ≤ 4 * L := by
     have := Finset.sum_le_card_nsmul _ _ _ hcoeff
-    simpa [coefficientHeightSum, hdeg] using this
-  have hSum : 0 ≤ coefficientHeightSum f := Finset.sum_nonneg fun i _ => ht_nonneg _
+    simpa [coefficientHeightSum, hNatDeg] using this
+  have hSumNonneg : 0 ≤ coefficientHeightSum f := Finset.sum_nonneg fun i _ => ht_nonneg _
   calc Real.log (max |(x : ℝ)| 1) ≤ c * (1 + coefficientHeightSum f) := by simpa using h
     _ ≤ |c| * (1 + coefficientHeightSum f) :=
         mul_le_mul_of_nonneg_right (le_abs_self c) (by linarith)
     _ ≤ |c| * (L / Real.log 2 + 4 * L) := by
         apply mul_le_mul_of_nonneg_left _ (abs_nonneg c)
-        have : 1 ≤ L / Real.log 2 := (one_le_div hLogTwo).2 hL2
+        have : 1 ≤ L / Real.log 2 := (one_le_div hLogTwoPos).2 hL2
         linarith
     _ = |c| * (1 / Real.log 2 + 4) * L := by ring
 

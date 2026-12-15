@@ -11,16 +11,16 @@ variable {k K σ : Type} [Field k] [Field K] [Algebra k K] {z : σ → K}
 
 theorem embed2 (h : IsTranscendenceBasis k z) {U : Submodule k K} (n : U ≠ ⊥) (a : Algebra.IsAlgebraic (adjoin k {a | ∃ g ∈ U, ∃ g' ∈ U, a = g / g'}) K) :
     ∃ (y : σ → K) (g : K), IsTranscendenceBasis k y ∧ g ≠ 0 ∧ ∀ a ∈ insert 1 (range y), g * a ∈ U := by
-  obtain ⟨g, m, hStepAux5⟩ := U.ne_bot_iff.1 n
+  obtain ⟨g, m, hgMem⟩ := U.ne_bot_iff.1 n
   have e : adjoin k {a | ∃ g ∈ U, ∃ g' ∈ U, a = g / g'} = adjoin k {a | g * a ∈ U} := le_antisymm (adjoin_le_iff.2 (by
     rintro _ ⟨a, p, b, q, rfl⟩
-    rw [← div_div_div_cancel_right₀ hStepAux5]
-    exact div_mem (subset_adjoin k _ (show g * (a / g) ∈ U by rwa [mul_div_cancel₀ _ hStepAux5])) (subset_adjoin k _ (show g * (b / g) ∈ U by rwa [mul_div_cancel₀ _ hStepAux5]))))
-    (adjoin.mono _ _ _ fun a p => ⟨_, p, g, m, (mul_div_cancel_left₀ a hStepAux5).symm⟩)
+    rw [← div_div_div_cancel_right₀ hgMem]
+    exact div_mem (subset_adjoin k _ (show g * (a / g) ∈ U by rwa [mul_div_cancel₀ _ hgMem])) (subset_adjoin k _ (show g * (b / g) ∈ U by rwa [mul_div_cancel₀ _ hgMem]))))
+    (adjoin.mono _ _ _ fun a p => ⟨_, p, g, m, (mul_div_cancel_left₀ a hgMem).symm⟩)
   rw [e, isAlgebraic_adjoin_iff_top] at a
   obtain ⟨Y, s, hY⟩ := exists_isTranscendenceBasis_subset (R := k) {a | g * a ∈ U}
   obtain ⟨ε⟩ := Cardinal.eq.1 (h.cardinalMk_eq hY)
-  refine ⟨_, g, hY.comp_equiv ε, hStepAux5, ?_⟩
+  refine ⟨_, g, hY.comp_equiv ε, hgMem, ?_⟩
   rintro _ (rfl | ⟨i, rfl⟩)
   exacts [by rwa [mul_one], s (ε i).2]
 
@@ -44,8 +44,8 @@ theorem ex (m : ℕ) {r : ℕ} (h : 0 < r) : m - m ⌈/⌉ r ≤ m - m ⌈/⌉ m
   have b : ¬ m ⌈/⌉ r ≤ 0 := fun q => p.not_ge ((ceilDiv_le_iff_le_mul h).1 q)
   omega
 
-theorem scalar_substitution (O : ValuationSubring K) {J : K} (hJ8 : J ≠ 0) (g w : K) (γ : O.ValueGroup) (m : ℕ) :
+theorem scalar_substitution (O : ValuationSubring K) {J : K} (hJNe11 : J ≠ 0) (g w : K) (γ : O.ValueGroup) (m : ℕ) :
     O.valuation (g * J⁻¹ ^ m) ≤ γ * O.valuation w ^ m ↔ O.valuation g ≤ γ * O.valuation (J * w) ^ m := by
-  rw [map_mul, map_pow, map_inv₀, inv_pow, mul_inv_le_iff₀ (pow_pos ((Valuation.pos_iff _).2 hJ8) m), map_mul, mul_pow, mul_assoc, mul_comm (_ ^ m)]
+  rw [map_mul, map_pow, map_inv₀, inv_pow, mul_inv_le_iff₀ (pow_pos ((Valuation.pos_iff _).2 hJNe11) m), map_mul, mul_pow, mul_assoc, mul_comm (_ ^ m)]
 
 end UniformPoints2.TranscendenceHeights.C

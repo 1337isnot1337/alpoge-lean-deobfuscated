@@ -11,7 +11,7 @@ namespace ArithmeticCore.HeightTransfer2
 open MvPolynomial NumberField Height Module StatementData V.Vojta
 
 theorem intermediate_height_bound_of_lift : SectionHeightTransfer := by
-  intro G₀ G G' le hL additionLawsExistIff periodBounds_simplify g M r N m k B e p X q hd hX hm ne hq hs sec F _ _ y hy
+  intro G₀ G G' le hL hGMono hGBound g M r N m k B e p X q hd hX hm ne hq hs sec F _ _ y hy
   have hG := hL.1
   have up : ∀ i, g ≤ G^[i] g := fun i => hG.le_growth_iterate i g
   have two : g + 2 ≤ G^[1] g := hG.add_two_le_growth g
@@ -24,12 +24,12 @@ theorem intermediate_height_bound_of_lift : SectionHeightTransfer := by
     obtain ⟨c, -, hc⟩ := ZeroCoordinateReplacement.exists_nonzero_coord_eq_fill X.one b
     rw [hc _ _ X.one]
     exact hX c
-  have hFirstCoord2 : ∀ {s}, Bounded2 g s → Bounded2 (G^[5] g) (ZeroCoordinateReplacement.zeroCoordSubstitution X.x s) := fun h =>
+  have hLift : ∀ {s}, Bounded2 g s → Bounded2 (G^[5] g) (ZeroCoordinateReplacement.zeroCoordSubstitution X.x s) := fun h =>
     bounded_mono141 (hG.up (hG.val_add_le (up 0) (by simp)) (by norm_num)) (ZeroCoordinateReplacement.bounded_zero_coord_substitution h)
   have quot : ∀ i, QuotOfSize2 (G^[5] g) (ZeroCoordinateReplacement.replaceZeroCoords X.x X.x) (aeval X.x (p i) * q / X.determinantValue (X.x ∘ X.T) ^ m) := by
     intro i
     have h₄ : AlgOfSize2 (G (G^[3] g)) X.independentParameterField4.y (aeval X.x (p i) * q / X.determinantValue (X.x ∘ X.T) ^ m) := by
-      refine (additionLawsExistIff.2.1 X.independentParameterField4 _ (Option (Fin (M + 1)))).1 (fun o => o.elim q X.x) _ ?_
+      refine (hGMono.2.1 X.independentParameterField4 _ (Option (Fin (M + 1)))).1 (fun o => o.elim q X.x) _ ?_
         ⟨rename some (p i) * MvPolynomial.X none * (∏ c, MvPolynomial.X (some (X.T c))) ^ m, 1, ?_, bounded_one,
           by simp, ?_⟩
       · rintro (_ | b)
@@ -41,23 +41,23 @@ theorem intermediate_height_bound_of_lift : SectionHeightTransfer := by
       · rw [X.volume_coords_eq_inv_prod]
         simp [aeval_rename, Function.comp_def]
     have h₅ : G (G (G^[3] g)) = G^[5] g := by simp only [Function.iterate_succ_apply']
-    have hundred_le_lam : g + 2 ≤ G (G^[3] g) := (hG.up two (by norm_num)).trans (hG.lowerTail _).le
+    have hGStep : g + 2 ≤ G (G^[3] g) := (hG.up two (by norm_num)).trans (hG.lowerTail _).le
     rw [← h₅]
-    exact additionLawsExistIff.2.2.2.2.1 X.independentParameterField4 _ _ _ _ ⟨(Fintype.card_fin _).trans_le (le_trans (by omega) hundred_le_lam),
-      (Fintype.card_fin _).trans_le (le_trans (by omega) hundred_le_lam), fun b => alg_of_size_mono2 (le_trans (by omega) hundred_le_lam) (size b)⟩
+    exact hGMono.2.2.2.2.1 X.independentParameterField4 _ _ _ _ ⟨(Fintype.card_fin _).trans_le (le_trans (by omega) hGStep),
+      (Fintype.card_fin _).trans_le (le_trans (by omega) hGStep), fun b => alg_of_size_mono2 (le_trans (by omega) hGStep) (size b)⟩
       h₄ (P.auxProof.ge trivial)
   have h₀ := ZeroCoordinateReplacement.specialises_coord_eq_zero hy
   have h₁ := ZeroCoordinateReplacement.specialises_first_coord_eq_one hy X.one
-  have key := periodBounds_simplify (G^[5] g) P X.T m k N (fun i => aeval X.x (p i) * q) (fun i => ZeroCoordinateReplacement.zeroCoordSubstitution X.x (p i)) q⁻¹
+  have key := hGBound (G^[5] g) P X.T m k N (fun i => aeval X.x (p i) * q) (fun i => ZeroCoordinateReplacement.zeroCoordSubstitution X.x (p i)) q⁻¹
     ⟨⟨le_trans (show M + r ≤ g by omega) (up 5), by rw [show P.x ∘ X.T = _ from comp _ _]; exact X.basis.1,
       fun b => by rw [show P.x ∘ X.T = _ from comp _ _]; exact alg_of_size_mono2 (up 5) (size b),
-      fun j => hFirstCoord2 (hd.2.1 j).2⟩, hG.up (hG.val_add_le (i := 0) hm (show N ≤ g by omega)) (by norm_num),
+      fun j => hLift (hd.2.1 j).2⟩, hG.up (hG.val_add_le (i := 0) hm (show N ≤ g by omega)) (by norm_num),
       fun i => by rw [show P.x ∘ X.T = _ from comp _ _]; exact quot i⟩
     (fun i O b hO hb => by
       obtain ⟨c, hc, e₁, e₂, e₃⟩ := ZeroCoordinateReplacement.chart2 X.one O b hb
-      obtain ⟨u, u₁, secondVolume, u₃⟩ := sec i O c hO hc e₂
-      exact ⟨u, u₁, by rwa [← e₁] at secondVolume, fun ⟨j, hj⟩ => u₃ ⟨j, by rwa [← e₃]⟩⟩)
-    (fun i => hFirstCoord2 (hd.2.2 i)) (fun i => by
+      obtain ⟨u, u₁, hu2, u₃⟩ := sec i O c hO hc e₂
+      exact ⟨u, u₁, by rwa [← e₁] at hu2, fun ⟨j, hj⟩ => u₃ ⟨j, by rwa [← e₃]⟩⟩)
+    (fun i => hLift (hd.2.2 i)) (fun i => by
       rw [show aeval P.x (ZeroCoordinateReplacement.zeroCoordSubstitution X.x (p i)) = _ from ZeroCoordinateReplacement.aeval_fill_zeroed (fun _ h => h) _]
       field_simp)
     F (ZeroCoordinateReplacement.replaceZeroCoords X.x y) (ZeroCoordinateReplacement.chartGenerators_specialise_at_point hy)

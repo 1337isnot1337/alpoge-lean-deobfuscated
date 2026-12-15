@@ -18,7 +18,7 @@ public import P.Arithmetic.U.UnaryThetaConcentrationAssembly
 
 namespace ArithmeticResults
 
-open ArithmeticCore.ExtendedVars.RationalPlaces
+open ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 theorem unary_theta_concentration_bounds2 : ArithmeticResults.UnaryThetaConcentrationBounds :=
   unary_theta_concentration_bounds

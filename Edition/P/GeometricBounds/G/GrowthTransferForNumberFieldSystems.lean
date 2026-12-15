@@ -43,8 +43,7 @@ private theorem size_mono32 {Q : System} {g g' : ℕ} (h : Q.Size2 g) (hg : g �
   ⟨h.1.trans hg, fun i => ⟨bounded_mono209 (h.2 i).1 hg, fun S => ⟨bounded_mono209 ((h.2 i).2 S).1 hg,
     bounded_mono209 ((h.2 i).2 S).2 hg⟩⟩⟩
 
-private theorem hasPointExpansion_mono2 {n g g' : ℕ} {K : Type} [Field K] [CharZero K] {z : Fin n →
-    K} (h : HasBoundedFieldGenerators g z) (hg : g ≤ g') :
+private theorem hasPointExpansion_mono2 {n g g' : ℕ} {K : Type} [Field K] [CharZero K] {z : Fin n → K} (h : HasBoundedFieldGenerators g z) (hg : g ≤ g') :
     HasBoundedFieldGenerators g' z := by
   obtain ⟨hi, hn, s, hs, w, hw, hgen⟩ := h
   exact ⟨hi, hn.trans hg, s, hs.trans hg, w, fun l => algOfSize_mono52 (hw l) hg, hgen⟩
@@ -53,15 +52,13 @@ private theorem gradedFamily_mono6 {n r s s' : ℕ} {X : DifferentialField n} {e
     X.StructuralData s' e :=
   ⟨h.1.trans hs, fun i => algOfSize_mono52 (h.2 i) hs⟩
 
-private theorem locallyRealizable_mono9 {Q : System} {n s s' : ℕ} {X : DifferentialField n} {x : Fin Q.N →
-    X.K} (h : Q.HasBoundedFrameAndFormRoots X s x)
+private theorem locallyRealizable_mono9 {Q : System} {n s s' : ℕ} {X : DifferentialField n} {x : Fin Q.N → X.K} (h : Q.HasBoundedFrameAndFormRoots X s x)
     (hs : s ≤ s') : Q.HasBoundedFrameAndFormRoots X s' x := by
-  obtain ⟨hQ, homogeneous_eq_span_variable_pow, ⟨hPoint4, hSplit7, hc, hp₀, hτ⟩, hz⟩ := h
-  refine ⟨size_mono32 hQ hs, hasPointExpansion_mono2 homogeneous_eq_span_variable_pow hs, ⟨hPoint4, hSplit7,
-      hc.trans (by exact_mod_cast hs), hp₀, hτ⟩,
+  obtain ⟨hQ, hSpec, ⟨hDeg26, hPointProp, hc, hp₀, hτ⟩, hz⟩ := h
+  refine ⟨size_mono32 hQ hs, hasPointExpansion_mono2 hSpec hs, ⟨hDeg26, hPointProp, hc.trans (by exact_mod_cast hs), hp₀, hτ⟩,
     fun z hz' => ⟨gradedFamily_mono6 (hz z hz').1 hs, fun p hp => ?_⟩⟩
-  obtain ⟨a, ha, hPowBound8⟩ := (hz z hz').2 p hp
-  exact ⟨a, algOfSize_mono52 ha hs, hPowBound8⟩
+  obtain ⟨a, ha, haSpec⟩ := (hz z hz').2 p hp
+  exact ⟨a, algOfSize_mono52 ha hs, haSpec⟩
 
 private theorem over_mono {n s s' : ℕ} {X : DifferentialField n} {E F : Type} [Field E] [Field F] [Algebra F E] {z : ScaledPoint X.K E}
     (h : X.Over z F s) (hs : s ≤ s') : X.Over z F s' := by
@@ -69,37 +66,36 @@ private theorem over_mono {n s s' : ℕ} {X : DifferentialField n} {E F : Type} 
   exact ⟨hn.trans hs, hτ, r, w, gradedFamily_mono6 hw hs, hgen, hadj⟩
 
 theorem system_bound_of_growth_transfer : UniformHeightFromModelDescent := by
-  intro hP hGM hSM G G' hG hFAuxiliary hExtension3 hMBound8 g Q hQ hL hF F _ _ hdeg x S hPoint4 hS hGood
-  obtain ⟨hbase, -, hnz, -⟩ := hL.point F x hPoint4
+  intro hP hGM hSM G G' hG hFAuxiliary hExtension hMBound g Q hQ hL hF F _ _ hFDeg x S hDeg26 hS hGood
+  obtain ⟨hbase, -, hnz, -⟩ := hL.point F x hDeg26
   obtain ⟨p₀, hp₀, hx₀⟩ := hnz _ hbase
   have hwt : 0 < Q.wt p₀ := hL.weights.2.2 p₀ hp₀
   have hN : Q.N ≤ g := by have := hQ.1; omega
-  obtain ⟨s, n, T, hgs, hnN, hTSpec10, hErrorBound3, halg⟩ :=
+  obtain ⟨s, n, T, hgs, hnN, hTSpec10, hTProp, halg⟩ :=
     hFAuxiliary g Q.N F (fun p => Q.pow x p / Q.pow x p₀) hN
   have hs1 : s ≤ G s := (self_lt_apply2 hG s).le
-  have hNotDisc : ¬ Exceptional2 (G (G^[3] s)) fun l => Q.pow x (T l) / Q.pow x p₀ := fun h =>
-    hErrorBound3 (exceptional_mono h (by
+  have hNotRel : ¬ Exceptional2 (G (G^[3] s)) fun l => Q.pow x (T l) / Q.pow x p₀ := fun h =>
+    hTProp (exceptional_mono h (by
       rw [← Function.iterate_succ_apply' G 3 s]
       exact iterate_le_iterate10 hG (by norm_num) s))
-  obtain ⟨X, E, _, _, _, z, x', hGalois, hDegreeFormula2, hOver5, hRepr2, hRInput, hUpBounds, hForms⟩ :=
-    hExtension3 s (G^[3] s) n Q F x p₀ T (size_mono32 hQ hgs) hL hPoint4 hwt hx₀ (hnN.trans (hN.trans hgs))
-      (hs1.trans ((self_lt_apply2 hG _).le.trans (self_lt_apply2 hG _).le)) hNotDisc halg
+  obtain ⟨X, E, _, _, _, z, x', hGalois, hDegreeFormula, hOver, hRepr, hRInput, hUpBounds, hForms⟩ :=
+    hExtension s (G^[3] s) n Q F x p₀ T (size_mono32 hQ hgs) hL hDeg26 hwt hx₀ (hnN.trans (hN.trans hgs))
+      (hs1.trans ((self_lt_apply2 hG _).le.trans (self_lt_apply2 hG _).le)) hNotRel halg
   have := hGalois
-  have hSqrtLe4 : G s ≤ G (G s) := (self_lt_apply2 hG (G s)).le
+  have hGsLeGGs : G s ≤ G (G s) := (self_lt_apply2 hG (G s)).le
   have hFinrankEBound : finrank ℚ E ≤ G (G s) := by
     rw [← Module.finrank_mul_finrank ℚ F E]
-    exact mul_le_growth_of_le2 hG (hdeg.trans (hgs.trans hs1)) hDegreeFormula2
-  obtain ⟨a, b, ha, hb, hfin, hle⟩ := hMBound8 (G (G s)) n Q X F E z x' S hL hF (locallyRealizable_mono9 hRInput hSqrtLe4)
-    (over_mono hOver5 hSqrtLe4) hFinrankEBound hRepr2 hS hForms fun v hWitness hW => hGM Q F E x (z.val ∘
-        x') S hL hUpBounds hGood v hWitness hW
-  obtain ⟨E₁, _, _, _, a₁, b₁, ha₁, hb₁, hFinSupp, hle₁⟩ := hSM Q F E x (z.val ∘ x') _ hL hUpBounds ⟨a, b, ha, hb, hfin, hle⟩
-  refine ⟨E₁, inferInstance, inferInstance, inferInstance, a₁, b₁, ha₁, hb₁, hFinSupp, hle₁.trans ?_⟩
+    exact mul_le_growth_of_le2 hG (hFDeg.trans (hgs.trans hs1)) hDegreeFormula
+  obtain ⟨a, b, ha, hb, hfin, hle⟩ := hMBound (G (G s)) n Q X F E z x' S hL hF (locallyRealizable_mono9 hRInput hGsLeGGs)
+    (over_mono hOver hGsLeGGs) hFinrankEBound hRepr hS hForms fun v hv hW => hGM Q F E x (z.val ∘ x') S hL hUpBounds hGood v hv hW
+  obtain ⟨E₁, _, _, _, a₁, b₁, ha₁, hb₁, hFinOne, hle₁⟩ := hSM Q F E x (z.val ∘ x') _ hL hUpBounds ⟨a, b, ha, hb, hfin, hle⟩
+  refine ⟨E₁, inferInstance, inferInstance, inferInstance, a₁, b₁, ha₁, hb₁, hFinOne, hle₁.trans ?_⟩
   have hprime : 0 ≤ primeSum2 S := (hP.1 F S S).1
   have hdisc : 0 ≤ Real.log |(discr F : ℝ)| := by
     apply Real.log_nonneg
     have h := Int.one_le_abs (discr_ne_zero F)
     exact_mod_cast h
-  have hgLe : (g : ℝ) ≤ (G (G s) : ℝ) := by exact_mod_cast hgs.trans (hs1.trans hSqrtLe4)
+  have hgLeGGs : (g : ℝ) ≤ (G (G s) : ℝ) := by exact_mod_cast hgs.trans (hs1.trans hGsLeGGs)
   have hε : (1 : ℝ) / ((G (G s) : ℕ) + 1) ≤ 1 / ((g : ℝ) + 1) :=
     one_div_le_one_div_of_le (by positivity) (by linarith)
   have hB : (G (G (G s)) : ℝ) ≤ (G' g : ℝ) := by

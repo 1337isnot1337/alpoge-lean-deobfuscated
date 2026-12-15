@@ -96,13 +96,13 @@ private theorem det_map_SL2Z_eq_one (g : SL(2, ℤ)) : (g.1.map ((↑) : ℤ →
 
 private theorem IsAdmissibleData.mul_invariant_of_det_one (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t)
     {G : ModMatrix p} (hG : G.det = 1) (X : ModMatrix p) (τ : ℍ) : F (G * ψ) (G * X) τ = F ψ X τ := by
-  have hGPsi : (G * ψ).IsAdmissible13 t := hψ.left (by simp [hG])
-  obtain ⟨hExp, -, -, -, -, -, -, hiso, -⟩ := H.2.2 ψ hψ
+  have hGPsiSupported : (G * ψ).IsAdmissible13 t := hψ.left (by simp [hG])
+  obtain ⟨hExpansion43, -, -, -, -, -, -, hiso, -⟩ := H.2.2 ψ hψ
   have hc : ∀ m, c (G * ψ) m (G * X) = c ψ m X := fun m => by
     simpa using hiso ⟨G, hG⟩ 1 m X
-  have h1 := ((H.2.2 _ hGPsi).1 (G * X)).2 τ
+  have h1 := ((H.2.2 _ hGPsiSupported).1 (G * X)).2 τ
   simp only [hc] at h1
-  exact mul_left_cancel₀ (pow_ne_zero _ (qParam_ne_zero _)) (h1.unique ((hExp X).2 τ))
+  exact mul_left_cancel₀ (pow_ne_zero _ (qParam_ne_zero _)) (h1.unique ((hExpansion43 X).2 τ))
 
 private theorem IsAdmissibleData.fourierTransformRow_mul_invariant (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t)
     {G : ModMatrix p} (hG : G.det = 1) (Y : ModMatrix p) (τ : ℍ) :
@@ -128,7 +128,7 @@ private theorem IsAdmissibleData.heckeLogCoeff_SL2Z_invariant (H : IsAdmissibleD
     heckeLogCoeff F (g.1.map ((↑) : ℤ → ZMod p) * ψ) M (g • τ) = heckeLogCoeff F ψ M τ := by
   rcases M.eq_zero_or_pos with rfl | hM
   · simp [heckeLogCoeff]
-  have hMapPsi2 : (g.1.map ((↑) : ℤ → ZMod p) * ψ).IsAdmissible13 t := by
+  have hMapSupported : (g.1.map ((↑) : ℤ → ZMod p) * ψ).IsAdmissible13 t := by
     exact hψ.left (by simp [det_map_SL2Z_eq_one])
   have hM' : (0 : ℤ) < M := by exact_mod_cast hM
   unfold heckeLogCoeff
@@ -138,18 +138,18 @@ private theorem IsAdmissibleData.heckeLogCoeff_SL2Z_invariant (H : IsAdmissibleD
   · refine Finset.sum_congr rfl fun x hx => ?_
     rw [inverse_mobius_mul_sl_left (by rwa [triangular_rep_det hx]), matrix_map_mul_intCast,
       H.fourierTransformRow_mul_invariant hψ (det_map_SL2Z_eq_one g)]
-  · intro Z hDataZ γ
-    rw [inverse_mobius_mul_sl_right (by rwa [hDataZ]), matrix_map_mul_intCast, H.fourierTransformRow_SL2Z_invariant hMapPsi2]
+  · intro Z hZ γ
+    rw [inverse_mobius_mul_sl_right (by rwa [hZ]), matrix_map_mul_intCast, H.fourierTransformRow_SL2Z_invariant hMapSupported]
 
 private theorem mdiff_comp_triangularAction {f : ℍ → ℂ} (hf : MDiff f) {M : ℕ} {x : ℕ × ℕ}
     (hx : x ∈ triangularRepIndices M) : MDiff fun τ => f (inverseMobius (triangularRep M x) τ) := by
   have hM : M ≠ 0 := (Nat.mem_divisors.1 (Finset.mem_product.1 (Finset.mem_filter.1 hx).1).1).2
-  have hDetAux4 : 0 < (triangularRep M x).det := by
+  have hDet29 : 0 < (triangularRep M x).det := by
     rw [triangular_rep_det hx]; exact_mod_cast Nat.pos_of_ne_zero hM
-  have hVal2 : ∀ z : ℂ, 0 < z.im → (inverseMobius (triangularRep M x) (ofComplex z) : ℂ) =
+  have hTriangularEval : ∀ z : ℂ, 0 < z.im → (inverseMobius (triangularRep M x) (ofComplex z) : ℂ) =
       (((M / x.1 : ℕ) : ℂ) * z - x.2) / x.1 := by
     intro z hz
-    rw [coe_inverse_mobius hDetAux4, ofComplex_apply_of_im_pos hz]
+    rw [coe_inverse_mobius hDet29, ofComplex_apply_of_im_pos hz]
     simp only [triangularRep, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_fin_one, Int.cast_natCast, Int.cast_zero, zero_mul,
       sub_zero]
@@ -157,8 +157,8 @@ private theorem mdiff_comp_triangularAction {f : ℍ → ℂ} (hf : MDiff f) {M 
   refine (hf.comp (f := fun z : ℂ => (((M / x.1 : ℕ) : ℂ) * z - x.2) / x.1) (by fun_prop)
     fun z hz => ?_).congr fun z hz => ?_
   · have h := (inverseMobius (triangularRep M x) (ofComplex z)).im_pos
-    rwa [← UpperHalfPlane.coe_im, hVal2 z hz] at h
-  · simp only [Function.comp_apply, ← hVal2 z hz, ofComplex_apply]
+    rwa [← UpperHalfPlane.coe_im, hTriangularEval z hz] at h
+  · simp only [Function.comp_apply, ← hTriangularEval z hz, ofComplex_apply]
 
 private theorem IsAdmissibleData.mdiff_heckeLogCoeff (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t) (M : ℕ) :
     MDiff (heckeLogCoeff F ψ M) := by
@@ -192,14 +192,14 @@ private theorem IsAdmissibleData.exists_im_bound_summable (H : IsAdmissibleData 
   obtain ⟨C, K₀, hc⟩ := H.coeff_abs_le_exp_sqrt
   replace hc := hc ψ hψ
   have hC : 0 ≤ C := by simpa using (abs_nonneg _).trans (hc 0 0)
-  obtain ⟨K, hK, hKAux2⟩ : ∃ K : ℝ, 0 < K ∧ K₀ ≤ K := ⟨|K₀| + 1, by positivity, by
+  obtain ⟨K, hK, hKZeroLe⟩ : ∃ K : ℝ, 0 < K ∧ K₀ ≤ K := ⟨|K₀| + 1, by positivity, by
     linarith [le_abs_self K₀]⟩
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   obtain ⟨u, hu⟩ : ∃ u, u = ‖qParam p τ₂‖ := ⟨_, rfl⟩
   have hu0 : 0 < u := hu ▸ norm_pos_iff.2 (qParam_ne_zero _)
   have hu1 : u < 1 := hu ▸ norm_qParam_lt_one hp τ₂.im_pos
   obtain ⟨r, hr⟩ : ∃ r, r = -Real.log u / (2 * K) := ⟨_, rfl⟩
-  have hlog : Real.log u < 0 := Real.log_neg hu0 hu1
+  have hLogUNeg : Real.log u < 0 := Real.log_neg hu0 hu1
   have hr0 : 0 < r := hr ▸ div_pos (by linarith) (by positivity)
   have hρ : exp (K * r) * u < 1 := by
     rw [← Real.exp_log hu0, ← Real.exp_add, Real.exp_lt_one_iff, hr]
@@ -210,7 +210,7 @@ private theorem IsAdmissibleData.exists_im_bound_summable (H : IsAdmissibleData 
   refine ⟨Y, fun τ₁ hτ => ?_⟩
   obtain ⟨s, hs⟩ : ∃ s, s = ‖qParam p τ₁‖ := ⟨_, rfl⟩
   have hs0 : 0 ≤ s := hs ▸ norm_nonneg _
-  obtain ⟨hs1, hSqrtLe4⟩ := le_min_iff.1 (hs ▸ hY τ₁ hτ)
+  obtain ⟨hs1, hsRight⟩ := le_min_iff.1 (hs ▸ hY τ₁ hτ)
   have hum : u ^ m₀ ≤ 1 := pow_le_one₀ hu0.le hu1.le
   have hn : ∀ x : ℕ × ZMod p × ℕ, ‖twistedQPower m₀ τ₂ x * qParam p τ₁ ^ (x.1 + 1)‖ =
       u ^ x.2.2 / u ^ m₀ * s ^ (x.1 + 1) := by
@@ -218,7 +218,7 @@ private theorem IsAdmissibleData.exists_im_bound_summable (H : IsAdmissibleData 
     rw [twistedQPower, norm_mul, norm_mul, norm_zpow, norm_pow, ← hu, ← hs, zpow_sub₀ hu0.ne',
       ZMod.stdAddChar_apply, Circle.norm_coe, one_mul, zpow_natCast, zpow_natCast]
   have hE : exp (K / (4 * r)) * s ≤ 1 / 2 := by
-    rw [Real.exp_neg, ← one_div, div_right_comm, le_div_iff₀ (exp_pos _)] at hSqrtLe4
+    rw [Real.exp_neg, ← one_div, div_right_comm, le_div_iff₀ (exp_pos _)] at hsRight
     linarith
   refine ⟨fun x => ?_, ?_⟩
   · rw [hn, pow_succ', div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
@@ -248,7 +248,7 @@ private theorem IsAdmissibleData.exists_im_bound_summable (H : IsAdmissibleData 
         C * (exp (K / (4 * r)) ^ (i + 1) * exp (K * r) ^ j) := by
       rw [Complex.norm_intCast, ← Real.exp_nat_mul, ← Real.exp_nat_mul, ← Real.exp_add]
       refine (hc _ _).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hC)
-      calc _ ≤ K * _ := mul_le_mul_of_nonneg_right hKAux2 (Real.sqrt_nonneg _)
+      calc _ ≤ K * _ := mul_le_mul_of_nonneg_right hKZeroLe (Real.sqrt_nonneg _)
         _ ≤ K * ((i + 1 : ℕ) / (4 * r) + r * j) := mul_le_mul_of_nonneg_left hsq hK.le
         _ = _ := by ring
     rw [hn]
@@ -310,12 +310,12 @@ private theorem IsAdmissibleData.partialProduct_eq_exp_of_hasSum (H : IsAdmissib
     (hS : HasSum (fun x : ℕ × ZMod p × ℕ => (shiftedTriangularCoeff c ψ m₀ x : ℂ) *
       Complex.log (1 - twistedQPower m₀ τ₂ x * qParam p τ₁ ^ (x.1 + 1))) S) :
     partialProduct c ψ m₀ τ₁ τ₂ = Complex.exp S := by
-  obtain ⟨-, -, -, hLow4, -⟩ := H.2.2 ψ hψ
+  obtain ⟨-, -, -, hDiffTsum, -⟩ := H.2.2 ψ hψ
   have hq : qParam p τ₂ ≠ 0 := qParam_ne_zero _
   rw [hasSum_split_triple m₀ hS fun i b j hi hj => by
     have h1 : (1 : ℤ) ≤ (m₀ : ℤ) - j := by omega
     have h2 : (m₀ : ℤ) + 1 ≤ (i + 1 : ℕ) := by omega
-    rw [shiftedTriangularCoeff, triangularCoeff, hLow4 _ _ (by nlinarith), Int.cast_zero, zero_mul], Complex.exp_add,
+    rw [shiftedTriangularCoeff, triangularCoeff, hDiffTsum _ _ (by nlinarith), Int.cast_zero, zero_mul], Complex.exp_add,
     partialProduct]
   congr 1
   · have hβ : qParam p τ₂ ^ (-exponentSum2 1 c ψ m₀) = ∏ a ∈ Finset.Icc 1 m₀,
@@ -331,9 +331,9 @@ private theorem IsAdmissibleData.partialProduct_eq_exp_of_hasSum (H : IsAdmissib
     refine Finset.prod_congr rfl fun b _ => ?_
     have hd : ((m₀ - 1 - j + 1 : ℕ) : ℤ) = (m₀ : ℤ) - j := by
       rw [Finset.mem_range] at hj; omega
-    have hNonzero : 1 - twistedQPower m₀ τ₂ (i, b, j) * qParam p τ₁ ^ (i + 1) ≠ 0 :=
+    have hFactorNeZero : 1 - twistedQPower m₀ τ₂ (i, b, j) * qParam p τ₁ ^ (i + 1) ≠ 0 :=
       fun h => absurd (sub_eq_zero.1 h ▸ hy (i, b, j)) (by norm_num)
-    rw [Complex.exp_int_mul, Complex.exp_log hNonzero, ← mul_zpow, ← zpow_natCast (qParam p τ₂), hd,
+    rw [Complex.exp_int_mul, Complex.exp_log hFactorNeZero, ← mul_zpow, ← zpow_natCast (qParam p τ₂), hd,
       mul_sub, ← zpow_add₀ hq, neg_add_cancel, zpow_zero, neg_sub, shiftedTriangularCoeff, twistedQPower]
     congr 2; ring
   · congr 2
@@ -347,13 +347,13 @@ private theorem IsAdmissibleData.partialProduct_eq_exp_of_hasSum (H : IsAdmissib
 private theorem IsAdmissibleData.hasSum_qExpansion2 (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t)
     (X : ModMatrix p) (τ : ℍ) :
     HasSum (fun m : ℤ => (c ψ m X : ℂ) * qParam p τ ^ m) (F ψ X τ) := by
-  obtain ⟨hExp, -, -, hLow4, -⟩ := H.2.2 ψ hψ
+  obtain ⟨hExpansion43, -, -, hDiffTsum, -⟩ := H.2.2 ψ hψ
   have hq : qParam p τ ≠ 0 := qParam_ne_zero _
-  have h1 := ((hExp X).2 τ).mul_left (qParam p τ ^ (-(m₀ : ℤ)))
+  have h1 := ((hExpansion43 X).2 τ).mul_left (qParam p τ ^ (-(m₀ : ℤ)))
   rw [← mul_assoc, ← zpow_natCast, ← zpow_add₀ hq, neg_add_cancel, zpow_zero, one_mul] at h1
   have hg : Function.Injective (fun n : ℕ => (n : ℤ) - m₀) := fun a b h => by simpa using h
   refine (hg.hasSum_iff fun m hm => ?_).1 (h1.congr_fun fun n => ?_)
-  · rw [hLow4 m X (by by_contra h; exact hm ⟨(m + m₀).toNat, by simp; omega⟩), Int.cast_zero,
+  · rw [hDiffTsum m X (by by_contra h; exact hm ⟨(m + m₀).toNat, by simp; omega⟩), Int.cast_zero,
       zero_mul]
   · rw [Function.comp_apply, zpow_sub₀ hq, zpow_natCast, _root_.zpow_neg, zpow_natCast]
     ring
@@ -362,10 +362,10 @@ private theorem sum_exp_root_of_unity_eq {a : ℕ} (ha : 0 < a) (s : ℤ) :
     ∑ b ∈ Finset.range a, Complex.exp (-(2 * π * Complex.I * b * s / a)) =
       if (a : ℤ) ∣ s then (a : ℂ) else 0 := by
   have hζ := Complex.isPrimitiveRoot_exp a ha.ne'
-  have hPowBound8 : ∀ b : ℕ, Complex.exp (-(2 * π * Complex.I * b * s / a)) =
+  have hExpNegEq : ∀ b : ℕ, Complex.exp (-(2 * π * Complex.I * b * s / a)) =
       (Complex.exp (2 * π * Complex.I / a) ^ (-s)) ^ b := fun b => by
     rw [← Complex.exp_int_mul, ← Complex.exp_nat_mul]; congr 1; push_cast; ring
-  simp_rw [hPowBound8, ← Int.dvd_neg (b := s), ← hζ.zpow_eq_one_iff_dvd]
+  simp_rw [hExpNegEq, ← Int.dvd_neg (b := s), ← hζ.zpow_eq_one_iff_dvd]
   split_ifs with hd
   · simp [hd]
   · rw [geom_sum_eq hd, ← zpow_natCast, ← _root_.zpow_mul, mul_comm (-s), _root_.zpow_mul,
@@ -385,8 +385,8 @@ private theorem IsAdmissibleData.exists_quotient_of_coeff_ne_zero (H : IsAdmissi
     push_cast; rw [hm, ZMod.natCast_zmod_val]; ring
   obtain ⟨s, hs⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).1 h0
   refine ⟨s, hs, ⟨fun ⟨k, hk⟩ => ?_, fun ⟨⟨n, hn⟩, hWitness⟩ => ?_⟩⟩
-  · have hAuxBound6 : m = a * (p * k - v₁.val) := by rw [hk] at hs; linear_combination hs
-    exact ⟨⟨_, hAuxBound6⟩, by rw [hAuxBound6, Int.mul_ediv_cancel_left _ ha0]; simp⟩
+  · have hmFactor : m = a * (p * k - v₁.val) := by rw [hk] at hs; linear_combination hs
+    exact ⟨⟨_, hmFactor⟩, by rw [hmFactor, Int.mul_ediv_cancel_left _ ha0]; simp⟩
   · rw [hn, Int.mul_ediv_cancel_left _ ha0] at hWitness
     have h1 : ((n + (v₁.val : ℤ) : ℤ) : ZMod p) = 0 := by
       push_cast; rw [ZMod.natCast_zmod_val, hWitness]; push_cast; ring
@@ -403,15 +403,15 @@ private theorem sum_qParam_triangular_char {a d : ℕ} (ha : 0 < a) (hd : 0 < d)
   have ha' : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
   rw [← sum_exp_root_of_unity_eq ha, Finset.mul_sum]
   refine Finset.sum_congr rfl fun b _ => ?_
-  have hMapEq2 : triangularRep (a * d) (a, b) = !![(a : ℤ), (b : ℤ); 0, (d : ℤ)] := by
+  have hTriangularRepEq : triangularRep (a * d) (a, b) = !![(a : ℤ), (b : ℤ); 0, (d : ℤ)] := by
     rw [triangularRep, Nat.mul_div_cancel_left _ ha]
-  have hDetAux4 : 0 < (triangularRep (a * d) (a, b)).det := by
-    rw [hMapEq2, Matrix.det_fin_two_of, mul_zero, sub_zero]; positivity
+  have hDet29 : 0 < (triangularRep (a * d) (a, b)).det := by
+    rw [hTriangularRepEq, Matrix.det_fin_two_of, mul_zero, sub_zero]; positivity
   have hWitness : -(v₁ * (b : ZMod p)) = ((-(v₁.val * b) : ℤ) : ZMod p) := by simp
   have hm : (m : ℂ) = p * s - a * v₁.val :=
     eq_sub_of_add_eq (by exact_mod_cast hs)
   rw [sub_eq_add_neg, AddChar.map_add_eq_mul, mul_comm v₀, ← nsmul_eq_mul, AddChar.map_nsmul_eq_pow,
-    hWitness, ZMod.stdAddChar_coe, coe_inverse_mobius hDetAux4, hMapEq2, qParam, ← Complex.exp_int_mul, mul_left_comm,
+    hWitness, ZMod.stdAddChar_coe, coe_inverse_mobius hDet29, hTriangularRepEq, qParam, ← Complex.exp_int_mul, mul_left_comm,
     mul_assoc (ZMod.stdAddChar v₀ ^ d), ← Complex.exp_add, ← Complex.exp_add]
   congr 2
   simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,

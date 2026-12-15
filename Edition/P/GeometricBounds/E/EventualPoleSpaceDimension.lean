@@ -45,28 +45,28 @@ theorem eventually_finrank_pole_space [PerfectField k] (c : CellDecomposition) (
     ∀ᶠ m in atTop, finrank k (polePowerSpace k φ m) + g = m * finrank k⟮φ⟯ K + 1 := by
   have := is_dedekind_domain_of_genus_gap c h hn
   have inj : Function.Injective ι := fun a b e => Subtype.ext (by rw [← hι, ← hι, e])
-  obtain ⟨a, b, prodB, hab⟩ := hK φ
-  have genericFiberComparison : φ ≠ 0 := fun e => hφ (e ▸ isAlgebraic_zero)
-  have b1 : ι b ≠ 0 := (map_ne_zero_iff ι inj).2 prodB
-  have a0 : a ≠ 0 := by rintro rfl; simp [genericFiberComparison, b1] at hab
+  obtain ⟨a, b, hbNeZero, hab⟩ := hK φ
+  have hPhiNeZero : φ ≠ 0 := fun e => hφ (e ▸ isAlgebraic_zero)
+  have hIotaBNeZero : ι b ≠ 0 := (map_ne_zero_iff ι inj).2 hbNeZero
+  have a0 : a ≠ 0 := by rintro rfl; simp [hPhiNeZero, hIotaBNeZero] at hab
   obtain ⟨D, hD⟩ : ∃ D : ℕ, min a.1.order b.1.order = -D :=
     ⟨(-min a.1.order b.1.order).toNat, by have := h.1 _ a.2; omega⟩
-  have tailIndices : (Ideal.span {a, b} : Ideal A) ≠ ⊥ := by simp [a0]
+  have hSpanNeBot : (Ideal.span {a, b} : Ideal A) ≠ ⊥ := by simp [a0]
   let W (m d : ℕ) : Submodule k A := (Ideal.span {a, b} ^ m : Ideal A).restrictScalars k ⊓ poleBoundedSubmodule3 A d
-  have hW (m d : ℕ) := i k g d A _ (W m d) h (pow_ne_zero m tailIndices) fun _ => Iff.rfl
-  simp only [finrank_quotient_pow_eq_mul (fun _ => finiteDimensional_quotient_nonzero c h) tailIndices] at hW
+  have hW (m d : ℕ) := i k g d A _ (W m d) h (pow_ne_zero m hSpanNeBot) fun _ => Iff.rfl
+  simp only [finrank_quotient_pow_eq_mul (fun _ => finiteDimensional_quotient_nonzero c h) hSpanNeBot] at hW
   have hL (m : ℕ) : finrank k (polePowerSpace k φ m) = finrank k (W m (m * D)) := by
-    have bounded_growth := pow_ne_zero m b1
+    have hPowNeZero := pow_ne_zero m hIotaBNeZero
     have ho : -((m * D : ℕ) : ℤ) = m * min a.1.order b.1.order := by simp [hD]
-    rw [(Submodule.equivMapOfInjective (LinearMap.mulRight k (ι b ^ m)) (mul_left_injective₀ bounded_growth) _).finrank_eq,
+    rw [(Submodule.equivMapOfInjective (LinearMap.mulRight k (ι b ^ m)) (mul_left_injective₀ hPowNeZero) _).finrank_eq,
       (Submodule.equivMapOfInjective ι.toLinearMap inj _).finrank_eq]
     refine congrArg (fun U : Submodule k K => finrank k U) (le_antisymm ?_ ?_)
     · rintro _ ⟨f, hf, rfl⟩
-      obtain ⟨z, hz, hz', e⟩ := exists_span_pow_of_mem_pole_space h hι hK a0 prodB hab hf
+      obtain ⟨z, hz, hz', e⟩ := exists_span_pow_of_mem_pole_space h hι hK a0 hbNeZero hab hf
       exact ⟨z, ⟨hz, ho.trans_le hz'⟩, e⟩
     · rintro _ ⟨z, ⟨hz, hz'⟩, rfl⟩
-      have e := div_mul_cancel₀ (ι z) bounded_growth
-      exact ⟨_, mem_pole_space_of_mem_span_pow_order c h hι hK a0 prodB hab hz (ho.symm.trans_le hz') e.symm, e⟩
+      have e := div_mul_cancel₀ (ι z) hPowNeZero
+      exact ⟨_, mem_pole_space_of_mem_span_pow_order c h hι hK a0 hbNeZero hab hz (ho.symm.trans_le hz') e.symm, e⟩
   obtain ⟨r, hr⟩ := s k K φ hφ inferInstance
   refine eventual_eq_of_bounded_slope_error finrank_pos hr (fun m hm => hL m ▸ hW m _ hm) fun hD m => ?_
   have := hW m _ le_rfl

@@ -71,27 +71,27 @@ private theorem one_le_nat_degree_of_nonunit_dvd {G A : k[X][Y]} (hm : G.Monic) 
   rw [eq_C_of_natDegree_eq_zero h0]
   exact hl.map C
 
-theorem irreducible_of_weighted_kernel {n : ℕ} {G : k[X][Y]} (hm : G.Monic) (hn : G.natDegree = n) (hnNonneg : 0 < n)
+theorem irreducible_of_weighted_kernel {n : ℕ} {G : k[X][Y]} (hm : G.Monic) (hn : G.natDegree = n) (hDegPos20 : 0 < n)
     (hX : ∀ j, (G.coeff j).natDegree ≤ n) (hchar : ∀ i : ℕ, 0 < i → i ≤ n → (i : k) ≠ 0)
-    (hKer : ∀ u : k[X][Y], u.natDegree + 2 ≤ n → (∀ j, (u.coeff j).natDegree ≤ n) →
+    (hMinimal26 : ∀ u : k[X][Y], u.natDegree + 2 ≤ n → (∀ j, (u.coeff j).natDegree ≤ n) →
       G ∣ weightedCurveOperator G (derivative G) u → u = 0) : Irreducible G := by
-  have hGNonneg : G ≠ 0 := hm.ne_zero
-  have hSwap3 : ¬IsUnit G := fun h => by
+  have hGNe : G ≠ 0 := hm.ne_zero
+  have hNotUnit : ¬IsUnit G := fun h => by
     have := natDegree_eq_zero_of_isUnit h
     omega
   by_contra hirr
-  obtain ⟨A, hIrreducible4, B, hAB⟩ := WfDvdMonoid.exists_irreducible_factor hSwap3 hGNonneg
-  have hNonneg : A ≠ 0 := hIrreducible4.ne_zero
-  have hB0 : B ≠ 0 := by rintro rfl; exact hGNonneg (by rw [hAB, mul_zero])
+  obtain ⟨A, hIrreducible4, B, hAB⟩ := WfDvdMonoid.exists_irreducible_factor hNotUnit hGNe
+  have hANe : A ≠ 0 := hIrreducible4.ne_zero
+  have hB0 : B ≠ 0 := by rintro rfl; exact hGNe (by rw [hAB, mul_zero])
   have hn1 : 1 ≤ A.natDegree := one_le_nat_degree_of_nonunit_dvd hm ⟨B, hAB⟩ hIrreducible4.not_isUnit
-  have hdeg : n = A.natDegree + B.natDegree := by rw [← hn, hAB, natDegree_mul hNonneg hB0]
-  by_cases hDivEq2 : A ∣ B
+  have hDegSum : n = A.natDegree + B.natDegree := by rw [← hn, hAB, natDegree_mul hANe hB0]
+  by_cases hDvd46 : A ∣ B
   ·
-    obtain ⟨Q, rfl⟩ := hDivEq2
-    have hQNonneg : Q ≠ 0 := by rintro rfl; exact hB0 (mul_zero A)
-    have hQAux : Q.natDegree + 2 ≤ n := by rw [natDegree_mul hNonneg hQNonneg] at hdeg; omega
-    have hQLe6 := factor_coeff_nat_degree_le (show G = Q * (A * A) by rw [hAB]; ring) hGNonneg hX
-    refine hQNonneg (hKer Q hQAux hQLe6 ⟨A ^ 2 * (partialX2 Q * derivative (derivative Q) -
+    obtain ⟨Q, rfl⟩ := hDvd46
+    have hQNe : Q ≠ 0 := by rintro rfl; exact hB0 (mul_zero A)
+    have hQDeg : Q.natDegree + 2 ≤ n := by rw [natDegree_mul hANe hQNe] at hDegSum; omega
+    have hFactor := factor_coeff_nat_degree_le (show G = Q * (A * A) by rw [hAB]; ring) hGNe hX
+    refine hQNe (hMinimal26 Q hQDeg hFactor ⟨A ^ 2 * (partialX2 Q * derivative (derivative Q) -
         derivative Q * partialX2 (derivative Q)) + A * Q * (2 * partialX2 A * derivative (derivative Q) -
         2 * derivative A * partialX2 (derivative Q) - 2 * partialX2 (derivative A) * derivative Q +
         2 * derivative (derivative A) * partialX2 Q) + A * (-4 * partialX2 A * derivative Q ^ 2 +
@@ -102,43 +102,43 @@ theorem irreducible_of_weighted_kernel {n : ℕ} {G : k[X][Y]} (hm : G.Monic) (h
     simp only [weightedCurveOperator, curveDerivation2, derivative_mul, derivative_add, partialX_mul, partialX_add]
     ring
   ·
-    have hBAux3 : ¬IsUnit B := fun h => hirr (hAB ▸ (irreducible_mul_isUnit h).mpr hIrreducible4)
-    have hn2 : 1 ≤ B.natDegree := one_le_nat_degree_of_nonunit_dvd hm ⟨A, by rw [hAB, mul_comm]⟩ hBAux3
+    have hBNotUnit : ¬IsUnit B := fun h => hirr (hAB ▸ (irreducible_mul_isUnit h).mpr hIrreducible4)
+    have hn2 : 1 ≤ B.natDegree := one_le_nat_degree_of_nonunit_dvd hm ⟨A, by rw [hAB, mul_comm]⟩ hBNotUnit
     set n1 := A.natDegree with hDegreeA
-    set hFirstBound4 := B.natDegree with hDegreeB
+    set degB := B.natDegree with hDegreeB
     obtain ⟨m, hmn⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-    set u0 : k[X][Y] := C (hFirstBound4 : k[X]) * (derivative A * B) - C (n1 : k[X]) * (A * derivative B) with hu0
-    have hMemA : (derivative A).coeff (n1 - 1) = A.leadingCoeff * (n1 : k[X]) := by
+    set u0 : k[X][Y] := C (degB : k[X]) * (derivative A * B) - C (n1 : k[X]) * (A * derivative B) with hu0
+    have hCoeffA : (derivative A).coeff (n1 - 1) = A.leadingCoeff * (n1 : k[X]) := by
       rw [coeff_derivative, Nat.sub_add_cancel hn1, ← Nat.cast_add_one, Nat.sub_add_cancel hn1]
       rfl
-    have hB3 : (derivative B).coeff (hFirstBound4 - 1) = B.leadingCoeff * (hFirstBound4 : k[X]) := by
+    have hCoeffB : (derivative B).coeff (degB - 1) = B.leadingCoeff * (degB : k[X]) := by
       rw [coeff_derivative, Nat.sub_add_cancel hn2, ← Nat.cast_add_one, Nat.sub_add_cancel hn2]
       rfl
-    have hdBound := natDegree_derivative_le A
-    have hBBound2 := natDegree_derivative_le B
+    have hDegA := natDegree_derivative_le A
+    have hDegB := natDegree_derivative_le B
     have hdu : (derivative A * B).natDegree ≤ m + 1 := natDegree_mul_le.trans (by omega)
-    have hWeightEq : (A * derivative B).natDegree ≤ m + 1 := natDegree_mul_le.trans (by omega)
+    have hDegProd : (A * derivative B).natDegree ≤ m + 1 := natDegree_mul_le.trans (by omega)
     have hDegreeU : u0.natDegree + 2 ≤ n := by
       suffices u0.natDegree ≤ m by omega
       rw [natDegree_le_iff_coeff_eq_zero]
       intro N hN
       rw [hu0, coeff_sub, coeff_C_mul, coeff_C_mul]
       rcases (Nat.succ_le_of_lt hN).eq_or_lt with h | h
-      · have hcu : (derivative A * B).coeff N = (derivative A).coeff (n1 - 1) * B.coeff hFirstBound4 := by
-          rw [show N = n1 - 1 + hFirstBound4 by omega]
-          exact coeff_mul_add_eq_of_natDegree_le hdBound le_rfl
-        have hcSpec : (A * derivative B).coeff N = A.coeff n1 * (derivative B).coeff (hFirstBound4 - 1) := by
-          rw [show N = n1 + (hFirstBound4 - 1) by omega]
-          exact coeff_mul_add_eq_of_natDegree_le le_rfl hBBound2
-        rw [hcu, hcSpec, hMemA, hB3]
+      · have hcu : (derivative A * B).coeff N = (derivative A).coeff (n1 - 1) * B.coeff degB := by
+          rw [show N = n1 - 1 + degB by omega]
+          exact coeff_mul_add_eq_of_natDegree_le hDegA le_rfl
+        have hCoeffProd : (A * derivative B).coeff N = A.coeff n1 * (derivative B).coeff (degB - 1) := by
+          rw [show N = n1 + (degB - 1) by omega]
+          exact coeff_mul_add_eq_of_natDegree_le le_rfl hDegB
+        rw [hcu, hCoeffProd, hCoeffA, hCoeffB]
         simp only [leadingCoeff]
         ring
-      · rw [coeff_eq_zero_of_natDegree_lt (hdu.trans_lt h), coeff_eq_zero_of_natDegree_lt (hWeightEq.trans_lt h)]
+      · rw [coeff_eq_zero_of_natDegree_lt (hdu.trans_lt h), coeff_eq_zero_of_natDegree_lt (hDegProd.trans_lt h)]
         ring
-    have hNondeg2 : ∀ j, (u0.coeff j).natDegree ≤ n := by
+    have hCoeffDeg : ∀ j, (u0.coeff j).natDegree ≤ n := by
       rw [← nat_degree_swap_le_iff]
-      have hGProperty := (nat_degree_swap_le_iff G n).mpr hX
-      rw [hAB, map_mul, natDegree_mul (swap_ne_zero hNonneg) (swap_ne_zero hB0)] at hGProperty
+      have hMap := (nat_degree_swap_le_iff G n).mpr hX
+      rw [hAB, map_mul, natDegree_mul (swap_ne_zero hANe) (swap_ne_zero hB0)] at hMap
       have hsA := (nat_degree_swap_le_iff _ _).mpr
         (nat_degree_coeff_derivative_le3 ((nat_degree_swap_le_iff A _).mp le_rfl))
       have hsB := (nat_degree_swap_le_iff _ _).mpr
@@ -153,7 +153,7 @@ theorem irreducible_of_weighted_kernel {n : ℕ} {G : k[X][Y]} (hm : G.Monic) (h
       rw [hu0, map_sub]
       exact (natDegree_sub_le _ _).trans (max_le ((key _ _ _).trans (by omega)) ((key _ _ _).trans (by omega)))
     have hW : G ∣ weightedCurveOperator G (derivative G) u0 := by
-      refine ⟨(C (n1 : k[X]) + C (hFirstBound4 : k[X])) * (A * derivative A * partialX2 B * derivative (derivative B) -
+      refine ⟨(C (n1 : k[X]) + C (degB : k[X])) * (A * derivative A * partialX2 B * derivative (derivative B) -
         A * derivative A * derivative B * partialX2 (derivative B) +
         A * partialX2 (derivative A) * derivative B ^ 2 -
         A * derivative (derivative A) * partialX2 B * derivative B +
@@ -166,27 +166,27 @@ theorem irreducible_of_weighted_kernel {n : ℕ} {G : k[X][Y]} (hm : G.Monic) (h
       simp only [weightedCurveOperator, curveDerivation2, derivative_mul, derivative_add, derivative_sub, derivative_C,
         partialX_mul, partialX_add, partialX_sub, partialX_C, derivative_natCast, C_0]
       ring
-    have h0 := hKer u0 hDegreeU hNondeg2 hW
+    have h0 := hMinimal26 u0 hDegreeU hCoeffDeg hW
     rw [hu0, sub_eq_zero] at h0
-    have hdvd : A ∣ C (hFirstBound4 : k[X]) * (derivative A * B) := by
+    have hdvd : A ∣ C (degB : k[X]) * (derivative A * B) := by
       rw [h0]
       exact ⟨C (n1 : k[X]) * derivative B, by ring⟩
-    have hcast : ∀ i : ℕ, 0 < i → i ≤ n → (i : k[X]) ≠ 0 := fun i hi hBounds2 => by
+    have hcast : ∀ i : ℕ, 0 < i → i ≤ n → (i : k[X]) ≠ 0 := fun i hi hLe => by
       rw [← map_natCast C i]
-      exact C_ne_zero.mpr (hchar i hi hBounds2)
-    have hunit : IsUnit (C (hFirstBound4 : k[X]) : k[X][Y]) := by
-      rw [← map_natCast C hFirstBound4]
-      exact isUnit_C.mpr (isUnit_C.mpr (hchar hFirstBound4 (by omega) (by omega)).isUnit)
+      exact C_ne_zero.mpr (hchar i hi hLe)
+    have hunit : IsUnit (C (degB : k[X]) : k[X][Y]) := by
+      rw [← map_natCast C degB]
+      exact isUnit_C.mpr (isUnit_C.mpr (hchar degB (by omega) (by omega)).isUnit)
     rcases hIrreducible4.prime.dvd_or_dvd hdvd with h | h
     · exact hIrreducible4.not_isUnit (isUnit_of_dvd_unit h hunit)
     rcases hIrreducible4.prime.dvd_or_dvd h with h | h
-    · have hDerivAux8 : derivative A ≠ 0 := by
+    · have hDerivNe : derivative A ≠ 0 := by
         intro h'
-        rw [h', coeff_zero] at hMemA
-        exact mul_ne_zero (leadingCoeff_ne_zero.mpr hNonneg) (hcast n1 (by omega) (by omega)) hMemA.symm
-      have h1 := natDegree_le_of_dvd h hDerivAux8
+        rw [h', coeff_zero] at hCoeffA
+        exact mul_ne_zero (leadingCoeff_ne_zero.mpr hANe) (hcast n1 (by omega) (by omega)) hCoeffA.symm
+      have h1 := natDegree_le_of_dvd h hDerivNe
       have h2 := natDegree_derivative_lt (p := A) (by omega)
       omega
-    · exact hDivEq2 h
+    · exact hDvd46 h
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

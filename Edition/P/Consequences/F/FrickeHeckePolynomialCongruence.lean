@@ -15,7 +15,7 @@ namespace ArithmeticResults
 open UpperHalfPlane
 
 theorem fricke_hecke_poly_congruence_mod_l (hE : frickeIntegralExpansion) (hG : frickeGaloisAction) (k : Fin 3)
-    (p l : ℕ) [Fact p.Prime] (hl : l.Prime) (hLogHeight2 : l ≠ p) :
+    (p l : ℕ) [Fact p.Prime] (hl : l.Prime) (hlNe7 : l ≠ p) :
     HasCoeffQExpansionsIn p (multipleSubgroup (cyclotomicIntegers p) l) fun τ =>
       (MvPolynomial.X none - ∑ a ∈ Finset.univ.filter (fun a : Fin 2 → ZMod p => a ≠ 0),
           MvPolynomial.X (some a) * MvPolynomial.C (scaledFrickeFunction k p
@@ -23,11 +23,11 @@ theorem fricke_hecke_poly_congruence_mod_l (hE : frickeIntegralExpansion) (hG : 
         (MvPolynomial.X none - ∑ a ∈ Finset.univ.filter (fun a : Fin 2 → ZMod p => a ≠ 0),
           MvPolynomial.X (some a) * MvPolynomial.C (scaledFrickeFunction k p a τ ^ l)) := by
   have hpPos2 : 0 < p := (Fact.out : p.Prime).pos
-  have hLogAux5 : ((l : ℕ) : ZMod p) ≠ 0 := by
+  have hlNe : ((l : ℕ) : ZMod p) ≠ 0 := by
     rw [Ne, ZMod.natCast_eq_zero_iff]
     intro h
-    exact hLogHeight2 ((Nat.prime_dvd_prime_iff_eq Fact.out hl).mp h).symm
-  obtain ⟨σ, hσ⟩ := exists_aut_root_of_unity_pow p l ((Nat.coprime_primes hl Fact.out).mpr hLogHeight2)
+    exact hlNe7 ((Nat.prime_dvd_prime_iff_eq Fact.out hl).mp h).symm
+  obtain ⟨σ, hσ⟩ := exists_aut_root_of_unity_pow p l ((Nat.coprime_primes hl Fact.out).mpr hlNe7)
   have hσ' : σ (rootOfUnity p) = rootOfUnity p ^ ((l : ZMod p)).val := by
     rw [hσ, ZMod.val_natCast]
     refine pow_eq_pow_mod l ?_
@@ -52,12 +52,12 @@ theorem fricke_hecke_poly_congruence_mod_l (hE : frickeIntegralExpansion) (hG : 
       have h1 := congrFun h 1
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Pi.zero_apply] at h0 h1
       fin_cases i
-      · exact (mul_eq_zero.mp h0).resolve_left hLogAux5
+      · exact (mul_eq_zero.mp h0).resolve_left hlNe
       · exact h1
     obtain ⟨β, hβ, hf⟩ := hE k p a ha
     obtain ⟨β', -, hf'⟩ := hE k p _ ha'
     have hββ' : (fun n => σ (β n)) = β' :=
-      funext (hG k p a (l : ZMod p) σ β β' ha hLogAux5 hσ' hf hf')
+      funext (hG k p a (l : ZMod p) σ β β' ha hlNe hσ' hf hf')
     exact HasQExpansionIn.pow_sub_twist_of_shifted_qexp p l hl hσ hβ hf (hββ' ▸ hf')
   have H : HasCoeffQExpansionsIn p (multipleSubgroup (cyclotomicIntegers p) l) fun τ =>
       ∑ a ∈ Finset.univ.filter (fun a : Fin 2 → ZMod p => a ≠ 0),

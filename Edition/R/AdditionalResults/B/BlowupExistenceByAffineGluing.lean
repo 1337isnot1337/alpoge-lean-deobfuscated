@@ -23,7 +23,7 @@ private theorem ideal_map_inv_map_hom {A B : CommRingCat.{u}} (e : A ≅ B) (K :
     Ideal.map e.inv.hom (Ideal.map e.hom.hom K) = K := by
   rw [Ideal.map_map, ← CommRingCat.hom_comp, e.hom_inv_id, CommRingCat.hom_id, Ideal.map_id]
 
-theorem isBlowup.nonempty_lift_int {X X' : Scheme.{u}} {π : X' ⟶ X} {I : X.IdealSheafData}
+theorem isBlowup.exists_lift13 {X X' : Scheme.{u}} {π : X' ⟶ X} {I : X.IdealSheafData}
     (h : isBlowup π I) {W : Scheme.{u}} (g : W ⟶ X)
     (hg : isEffectiveCartierIdeal (I.comap g)) :
     ∃ a : W ⟶ X', a ≫ π = g :=
@@ -34,21 +34,21 @@ noncomputable section
 noncomputable def isBlowup.lift {X X' : Scheme.{u}} {π : X' ⟶ X} {I : X.IdealSheafData}
     (h : isBlowup π I) {W : Scheme.{u}} (g : W ⟶ X)
     (hg : isEffectiveCartierIdeal (I.comap g)) : W ⟶ X' :=
-  (h.nonempty_lift_int g hg).choose
+  (h.exists_lift13 g hg).choose
 
-theorem isBlowup.closed_immersion_lift_comp {X X' : Scheme.{u}} {π : X' ⟶ X} {I : X.IdealSheafData}
+theorem isBlowup.lift_comp2 {X X' : Scheme.{u}} {π : X' ⟶ X} {I : X.IdealSheafData}
     (h : isBlowup π I) {W : Scheme.{u}} (g : W ⟶ X)
     (hg : isEffectiveCartierIdeal (I.comap g)) :
     h.lift g hg ≫ π = g :=
-  (h.nonempty_lift_int g hg).choose_spec
+  (h.exists_lift13 g hg).choose_spec
 
 end
 
-theorem isBlowup.lift_injective3 {X X' : Scheme.{u}} {π : X' ⟶ X} {I : X.IdealSheafData}
+theorem isBlowup.lift_unique4 {X X' : Scheme.{u}} {π : X' ⟶ X} {I : X.IdealSheafData}
     (h : isBlowup π I) {W : Scheme.{u}} {g : W ⟶ X}
     (hg : isEffectiveCartierIdeal (I.comap g)) {a b : W ⟶ X'}
     (ha : a ≫ π = g) (hb : b ≫ π = g) : a = b :=
-  h.generic_point_ext hg ha hb
+  h.lift_unique3 hg ha hb
 
 theorem isBlowup.comp_iso2 {X X' Y : Scheme.{u}} {π : X' ⟶ X} {I : X.IdealSheafData}
     (h : isBlowup π I) (e : X ≅ Y) :
@@ -95,13 +95,13 @@ theorem isBlowup.pullback_openImmersion {X X' U : Scheme.{u}} {π : X' ⟶ X} {I
 private theorem exists_blowup_spec_of_ring (R : Type u) [CommRing R]
     (I : (Spec (CommRingCat.of R)).IdealSheafData) :
     ∃ (Y : Scheme.{u}) (π : Y ⟶ Spec (CommRingCat.of R)), isBlowup π I := by
-  obtain ⟨J, hIndexJ⟩ : ∃ J : Ideal R, specIdealSheaf J = I := by
+  obtain ⟨J, hJEq⟩ : ∃ J : Ideal R, specIdealSheaf J = I := by
     refine ⟨Ideal.map (Scheme.ΓSpecIso (CommRingCat.of R)).hom.hom
       (I.ideal ⟨⊤, isAffineOpen_top _⟩), ?_⟩
     refine Scheme.IdealSheafData.ext_of_isAffine ?_
     rw [spec_ideal_sheaf_ideal_top, ideal_map_inv_map_hom]
   refine ⟨blowup J, ReesBlowup.structureMap3 J, ?_⟩
-  rw [← hIndexJ]
+  rw [← hJEq]
   exact rees_blowup_is_blowup J
 
 theorem exists_blowup_spec (R : CommRingCat.{u}) (I : (Spec R).IdealSheafData) :
@@ -193,9 +193,9 @@ private theorem isBlowupOverOpen_of_blowup {X Z : Scheme.{u}} {I : X.IdealSheafD
     · intro b hb
       have hbComp2 : b ≫ (p ≫ W.ι) = y := hb
       refine hu b ?_
-      have hMixedPrime : (b ≫ p) ≫ W.ι = IsOpenImmersion.lift W.ι y hr ≫ W.ι := by
+      have hCompEq : (b ≫ p) ≫ W.ι = IsOpenImmersion.lift W.ι y hr ≫ W.ι := by
         rw [Category.assoc, hbComp2, hfac]
-      exact (cancel_mono W.ι).mp hMixedPrime
+      exact (cancel_mono W.ι).mp hCompEq
 
 private theorem isBlowupOverOpen_inf {X Z : Scheme.{u}} {I : X.IdealSheafData} {S : X.Opens}
     {z : Z ⟶ X} (hz : IsBlowupOverOpen I S z) (T : X.Opens) :
@@ -500,12 +500,12 @@ private theorem chartToBase_pullback_compat {X : Scheme.{u}} (I : X.IdealSheafDa
     (x y : X.affineOpens) :
     pullback.fst (chartInclusion2 I x) (chartInclusion2 I y) ≫ chartToBase I x
       = pullback.snd (chartInclusion2 I x) (chartInclusion2 I y) ≫ chartToBase I y := by
-  obtain ⟨m, hm1, hHalfBound⟩ := PullbackCone.IsLimit.lift' ((blowupGlueData I).vPullbackConeIsLimit x y)
+  obtain ⟨m, hm1, hmSnd⟩ := PullbackCone.IsLimit.lift' ((blowupGlueData I).vPullbackConeIsLimit x y)
     (pullback.fst (chartInclusion2 I x) (chartInclusion2 I y))
     (pullback.snd (chartInclusion2 I x) (chartInclusion2 I y)) pullback.condition
   have e1 : m ≫ overlapInclusion I x y = pullback.fst (chartInclusion2 I x) (chartInclusion2 I y) := hm1
   have e2 : m ≫ (overlapTransition I x y ≫ overlapInclusion I y x)
-      = pullback.snd (chartInclusion2 I x) (chartInclusion2 I y) := hHalfBound
+      = pullback.snd (chartInclusion2 I x) (chartInclusion2 I y) := hmSnd
   have key : overlapInclusion I x y ≫ chartToBase I x
       = (overlapTransition I x y ≫ overlapInclusion I y x) ≫ chartToBase I y := by
     rw [Category.assoc]
@@ -631,7 +631,7 @@ private theorem chartLift_overlap_compat {X W : Scheme.{u}} (I : X.IdealSheafDat
   have hxy : pullback.fst (affineOpenPreimage g x).ι (affineOpenPreimage g y).ι ≫ restrictedBaseMap g x
       = pullback.snd (affineOpenPreimage g x).ι (affineOpenPreimage g y).ι ≫ restrictedBaseMap g y := by
     rw [restrictedBaseMap_eq, restrictedBaseMap_eq, ← Category.assoc, ← Category.assoc, pullback.condition]
-  have hCenterAux : isEffectiveCartierIdeal (I.comap
+  have hPullProp : isEffectiveCartierIdeal (I.comap
       (pullback.fst (affineOpenPreimage g x).ι (affineOpenPreimage g y).ι ≫ restrictedBaseMap g x)) := by
     have h : pullback.fst (affineOpenPreimage g x).ι (affineOpenPreimage g y).ι ≫ restrictedBaseMap g x
         = (pullback.fst (affineOpenPreimage g x).ι (affineOpenPreimage g y).ι ≫ (affineOpenPreimage g x).ι) ≫ g := by
@@ -651,7 +651,7 @@ private theorem chartLift_overlap_compat {X W : Scheme.{u}} (I : X.IdealSheafDat
     exact range_restrictedBaseMap_subset g y (Set.mem_range_self _)
   rw [← Category.assoc, ← Category.assoc]
   refine chart_lifts_agree_in_gluedBlowup I x y
-    (pullback.fst (affineOpenPreimage g x).ι (affineOpenPreimage g y).ι ≫ restrictedBaseMap g x) hCenterAux hrx hRangeSubset8 ?_ ?_
+    (pullback.fst (affineOpenPreimage g x).ι (affineOpenPreimage g y).ι ≫ restrictedBaseMap g x) hPullProp hrx hRangeSubset8 ?_ ?_
   · rw [Category.assoc, chartLift_comp_chartToBase]
   · rw [Category.assoc, chartLift_comp_chartToBase, hxy]
 
@@ -684,13 +684,13 @@ private theorem gluedLift_unique {X W : Scheme.{u}} (I : X.IdealSheafData) (g : 
   have := isOpenImmersion_chartInclusion I i
   have hc : IsOpenImmersion.lift (chartInclusion2 I i) ((affineOpenPreimage g i).ι ≫ b) hr ≫ chartInclusion2 I i
       = (affineOpenPreimage g i).ι ≫ b := IsOpenImmersion.lift_fac _ _ _
-  have hcBound3 : IsOpenImmersion.lift (chartInclusion2 I i) ((affineOpenPreimage g i).ι ≫ b) hr ≫ chartToBase I i
+  have hLiftComp : IsOpenImmersion.lift (chartInclusion2 I i) ((affineOpenPreimage g i).ι ≫ b) hr ≫ chartToBase I i
       = restrictedBaseMap g i := by
     rw [← chartInclusion_comp_gluedProjection I i, ← Category.assoc, hc, Category.assoc, hb, restrictedBaseMap_eq]
   have hc3 : IsOpenImmersion.lift (chartInclusion2 I i) ((affineOpenPreimage g i).ι ≫ b) hr
       = chartLift2 I g hg i :=
     open_lift_unique (chartToBase_isBlowupOverOpen I i) (restrictedBaseMap g i) (cartier_comap_restrictedBaseMap I g hg i)
-      (range_restrictedBaseMap_subset g i) hcBound3 (chartLift_comp_chartToBase I g hg i)
+      (range_restrictedBaseMap_subset g i) hLiftComp (chartLift_comp_chartToBase I g hg i)
   rw [← hc, hc3]
 
 private theorem gluedProjection_isBlowup {X : Scheme.{u}} (I : X.IdealSheafData) :
@@ -716,16 +716,16 @@ theorem exists_blowup (X : Scheme.{u}) (I : X.IdealSheafData) :
 
 noncomputable section
 
-noncomputable def exists_tangent_cone {X : Scheme.{u}} (I : X.IdealSheafData) : Scheme.{u} :=
+noncomputable def blowup2 {X : Scheme.{u}} (I : X.IdealSheafData) : Scheme.{u} :=
   (exists_blowup X I).choose
 
-noncomputable def exists_tangent_cone.proj {X : Scheme.{u}} (I : X.IdealSheafData) : exists_tangent_cone I ⟶ X :=
+noncomputable def blowup2.proj {X : Scheme.{u}} (I : X.IdealSheafData) : blowup2 I ⟶ X :=
   (exists_blowup X I).choose_spec.choose
 
 end
 
-theorem exists_tangent_cone.proj_isBlowup {X : Scheme.{u}} (I : X.IdealSheafData) :
-    isBlowup (exists_tangent_cone.proj I) I :=
+theorem blowup2.proj_isBlowup {X : Scheme.{u}} (I : X.IdealSheafData) :
+    isBlowup (blowup2.proj I) I :=
   (exists_blowup X I).choose_spec.choose_spec
 
 end SchemeGeometry

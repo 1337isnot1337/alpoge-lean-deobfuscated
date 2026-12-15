@@ -20,9 +20,9 @@ namespace ArithmeticResults.Curves2
 
 theorem embedInterval : PeriodRepresentation := by
   intro k K _ _ _ _ D t hK hD A _ s hs
-  exact ArithmeticCore.forAllCurveFunctionFields.construct_differential_charts
-    (ArithmeticCore.forAllCurveFunctionFields.derivation_integrality_assembly ArithmeticCore.forAllCurveFunctionFields.uniformizer_exists ArithmeticCore.forAllCurveFunctionFields.d_mem_uniformizer_span
-      ArithmeticCore.forAllCurveFunctionFields.regular_differential_criterion ArithmeticCore.forAllCurveFunctionFields.curve_is_function_field)
-    ArithmeticCore.forAllCurveFunctionFields.valuation_cover_reduction k K hK D t hD A s hs
+  exact ArithmeticCore.hData34.construct_differential_charts
+    (ArithmeticCore.hData34.derivation_integrality_assembly ArithmeticCore.hData34.uniformizer_exists ArithmeticCore.hData34.d_mem_uniformizer_span
+      ArithmeticCore.hData34.regular_differential_criterion ArithmeticCore.hData34.curve_is_function_field)
+    ArithmeticCore.hData34.valuation_cover_reduction k K hK D t hD A s hs
 
 end ArithmeticResults.Curves2

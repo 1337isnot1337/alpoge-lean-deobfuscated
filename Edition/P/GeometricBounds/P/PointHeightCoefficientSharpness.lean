@@ -1,0 +1,42 @@
+/- Reading edition
+Combines arithmetic inputs to establish both obstructions to lowering the exceptional
+place and discriminant coefficients in uniform point height bounds.
+-/
+
+import P.GeometricBounds.F.FinalTheoremAssembly
+import P.GeometricBounds.S.ShiftedPowerProductSeparability
+import P.GeometricBounds.G.GenusTwoValuationReduction
+import P.GeometricBounds.S.SexticCoverSpecializationAndReduction
+import P.GeometricBounds.G.GenusTwoReductionForRadicalExtensions
+import P.GeometricBounds.I.ImplicitRootCoareaBound
+import P.GeometricBounds.D.DiscriminantCoefficientLowerBound
+import P.GeometricBounds.O.OcticFunctionFieldConstruction
+import P.GeometricBounds.D.DifferentialExpansionsOnDoubleCovers
+import P.GeometricBounds.Q.QuadraticTwistOfEllipticGenus
+import P.GeometricBounds.O.OcticCurveHeightBound
+import P.GeometricBounds.G.GenusExistenceFromPoleOrders
+import P.GeometricBounds.H.HyperellipticReductionFromPrerequisites
+import P.GeometricBounds.C.CyclicCoverGenusFormula
+import P.GeometricBounds.L.LaurentValuationAndDifferentialSpan
+import P.GeometricBounds.L.LogDerivativeBoundForPointExpansions
+import P.GeometricBounds.C.ComplexPolynomialMassIntegrability
+import P.GeometricBounds.V.ValuesAtPlacesAndImplicitDerivative
+import P.GeometricBounds.R.RadicalIntegralityCriterion
+import P.GeometricBounds.L.LaurentExpansionValuationComparison
+import P.GeometricBounds.E.ExplicitFamilyCoefficientBound
+import P.GeometricBounds.R.RadicalExtensionGoodReduction
+import P.GeometricBounds.R.RadicalExtensionExistence
+import P.GeometricBounds.L.LaurentRootLiftingAndFieldEmbedding
+import P.GeometricBounds.P.ProductFormulaAndFiniteLogSupport
+import P.GeometricBounds.T.TwoPointPoleSpaceDimensions
+
+namespace ArithmeticCore.MilnorWood2.Algebra3
+
+theorem point_height_coefficient_lower_bounds : ExceptionalPlaceCoefficientLowerBound ∧ DiscriminantCoefficientLowerBound :=
+  coefficient_and_discriminant_bounds before genus_existence_of_pole_bounds radical_extension_exists extend_embedding_by_laurent_root scaled_level_estimates two_point_dimension_from_inputs form_bounds_imply_genus_formula
+    hyperelliptic_reduction_from_inputs radical_reduction_genus_holds auxiliary_from_valuation_reductions log_deriv_bound_of_point_expansion root_coarea_integral_bound fiber_value_integral_bound
+    measure_and_span_facts_holds differential_bound_of_product_formula main_reduction_holds2 genus_two_reduction sextic_cover_from_prerequisites exceptional_coefficient_bound_holds
+    separable_product_away_from_integer quadratic_twist_genus_holds double_cover_expansions_of_separable octic_function_field_holds octic_height_bound_holds
+    discriminant_coefficient_bound_holds intermediate_field_membership
+
+end ArithmeticCore.MilnorWood2.Algebra3

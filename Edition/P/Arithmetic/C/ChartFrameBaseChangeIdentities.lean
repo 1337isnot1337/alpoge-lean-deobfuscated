@@ -84,7 +84,7 @@ theorem chart_coordinates_eq_algebra_map {Nf : s.σ.coefficientSpace → X.F[X][
     (hW : ∀ u, W u ∈ X.indexedComponent (s.σ.wt u))
     (hN : ∀ u, X.PluricanonicalNumerator (C.chartX3 s.σ.baseChart) (C.chartY3 s.σ.baseChart) (C.G s.σ.baseChart) (s.σ.wt u)
       (W u) (Nf u))
-    (hRecover : ∀ c j, W (s.σ.s c j) = t • evalLinearTriple e (la c) j) :
+    (hWEq20 : ∀ c j, W (s.σ.s c j) = t • evalLinearTriple e (la c) j) :
     s.σ.IsPlaneAtlas (algebraMap X.K X.L (C.chartX3 s.σ.baseChart)) (algebraMap X.K X.L (C.chartY3 s.σ.baseChart))
         (fun c => (C.G c).map (mapRingHom (algebraMap X.F X.closure2)))
         (fun u => (Nf u).map (mapRingHom (algebraMap X.F X.closure2))) ∧
@@ -95,14 +95,14 @@ theorem chart_coordinates_eq_algebra_map {Nf : s.σ.coefficientSpace → X.F[X][
         (fun c => (C.G c).map (mapRingHom (algebraMap X.F X.closure2)))
         (fun u => (Nf u).map (mapRingHom (algebraMap X.F X.closure2))) c = algebraMap X.K X.L (C.chartY3 c) := by
   have hu0 := C.shifted_weierstrass_x_transcendental s.σ.baseChart
-  have hContN : ∀ c j, s.σ.chartTriple (algebraMap X.K X.L (C.chartX3 s.σ.baseChart))
+  have hCoeffEq : ∀ c j, s.σ.chartTriple (algebraMap X.K X.L (C.chartX3 s.σ.baseChart))
       (algebraMap X.K X.L (C.chartY3 s.σ.baseChart)) (fun c => (C.G c).map (mapRingHom (algebraMap X.F X.closure2)))
       (fun u => (Nf u).map (mapRingHom (algebraMap X.F X.closure2))) c j =
       algebraMap X.F X.closure2 t • (algebraMap X.K X.L (evalLinearTriple e (la c) j) *
         derivativeWrt X.closure2 (algebraMap X.K X.L (C.chartX3 s.σ.baseChart)) (algebraMap X.K X.L X.x) ^ 4) := by
     intro c j
     have h := C.section_value_map_of_numerator (s.σ.s c j) (hN (s.σ.s c j))
-    rw [s.σ.sectionWeight c j, hRecover c j] at h
+    rw [s.σ.sectionWeight c j, hWEq20 c j] at h
     rw [RectangleRepresentation.chartTriple, ← s.σ.sectionWeight c j]
     refine h.trans ?_
     rw [s.σ.sectionWeight c j, Algebra.smul_def, Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply,
@@ -118,7 +118,7 @@ theorem chart_coordinates_eq_algebra_map {Nf : s.σ.coefficientSpace → X.F[X][
   have key := RectangleRepresentation.atlas_of_separating_charts (k := X.closure2) (K := X.L) (σ := s.σ) X.genusEq
     (separating_of_transcendental_map X.closure2 X.L X.transcendental) (s := fun c j => algebraMap X.K X.L (evalLinearTriple e (la c) j))
     (fun c => C.localCharts c) (chart_x_algebra_map _).symm (chart_y_algebra_map _).symm
-    ((_root_.map_ne_zero _).2 ht) hContN hmem
+    ((_root_.map_ne_zero _).2 ht) hCoeffEq hmem
     (fun P => by simpa only [chart_x_algebra_map, chart_y_algebra_map] using C.covers P) (fun P => C.simple P)
   refine ⟨key.1, fun c => (key.2.1 c).trans (chart_x_algebra_map _), fun c => (key.2.2 c).trans (chart_y_algebra_map _)⟩
 
@@ -127,9 +127,9 @@ theorem coordinate_numerator_eval_identity {x' : s.σ.ChartParameterIndex → X.
     (hG : ∀ c, RectangleRepresentation.equation2 x' c = (C.G c).map (mapRingHom (algebraMap X.F X.closure2)))
     (hcx : ∀ c, s.σ.chartX3 (algebraMap X.K X.L (C.chartX3 s.σ.baseChart)) (algebraMap X.K X.L (C.chartY3 s.σ.baseChart))
       (RectangleRepresentation.equation2 x') (RectangleRepresentation.baseNumerator x') c = algebraMap X.K X.L (C.chartX3 c))
-    (hCoeff3 : ∀ c, s.σ.chartY3 (algebraMap X.K X.L (C.chartX3 s.σ.baseChart)) (algebraMap X.K X.L (C.chartY3 s.σ.baseChart))
+    (hWeierEq : ∀ c, s.σ.chartY3 (algebraMap X.K X.L (C.chartX3 s.σ.baseChart)) (algebraMap X.K X.L (C.chartY3 s.σ.baseChart))
       (RectangleRepresentation.equation2 x') (RectangleRepresentation.baseNumerator x') c = algebraMap X.K X.L (C.chartY3 c))
-    {u : s.σ.coefficientSpace} {w : X.K} {Nf : X.F[X][Y]} (hNSpec2 : RectangleRepresentation.baseNumerator x' u = Nf.map (mapRingHom (algebraMap X.F X.closure2)))
+    {u : s.σ.coefficientSpace} {w : X.K} {Nf : X.F[X][Y]} (hMapEq64 : RectangleRepresentation.baseNumerator x' u = Nf.map (mapRingHom (algebraMap X.F X.closure2)))
     (hN : X.PluricanonicalNumerator (C.chartX3 s.σ.baseChart) (C.chartY3 s.σ.baseChart) (C.G s.σ.baseChart) (s.σ.wt u) w Nf)
     (c : s.σ.Γ) {M : X.F[X][Y]} (hM : RectangleRepresentation.chartNumerator x' c u = M.map (mapRingHom (algebraMap X.F X.closure2))) :
     aevalAeval (C.chartX3 c) (C.chartY3 c) M * derivativeWrt X.F X.x (C.chartX3 c) ^ s.σ.wt u =
@@ -139,10 +139,10 @@ theorem coordinate_numerator_eval_identity {x' : s.σ.ChartParameterIndex → X.
       algebraMap X.K X.L w *
         derivativeWrt X.closure2 (algebraMap X.K X.L (C.chartX3 s.σ.baseChart)) (algebraMap X.K X.L X.x) ^ s.σ.wt u := by
     simp only [RectangleRepresentation.sectionValue3, RectangleRepresentation.baseSectionEval]
-    rw [hNSpec2, hG]
+    rw [hMapEq64, hG]
     exact C.section_eval_map_of_numerator _ hN
   have h := hx.pluricanonical_coordinate_identity c u
-  rw [hns, hcx, hCoeff3, hM, hG, derivative_map, aeval_aeval_map_eq_algebra_map, aeval_aeval_map_eq_algebra_map] at h
+  rw [hns, hcx, hWeierEq, hM, hG, derivative_map, aeval_aeval_map_eq_algebra_map, aeval_aeval_map_eq_algebra_map] at h
   have hx0 := separating_of_transcendental_map X.closure2 X.L X.transcendental
   have hξ := separating_of_transcendental_map X.closure2 X.L (C.shifted_weierstrass_x_transcendental s.σ.baseChart)
   rw [derivative_chain_rule2 hξ hx0 (algebraMap X.K X.L (C.chartX3 c)),

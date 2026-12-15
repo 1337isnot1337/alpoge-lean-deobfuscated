@@ -14,8 +14,8 @@ open IsDedekindDomain NumberField Module Polynomial
 
 private lemma abs_root_of_unity_eq_one {K : Type*} [Field K] (v : AbsoluteValue K ℝ) {μ : K}
     {n : ℕ} (hn : n ≠ 0) (h : μ ^ n = 1) : v μ = 1 := by
-  have hPowBound8 : v μ ^ n = 1 := by rw [← v.map_pow, h, v.map_one]
-  exact (pow_eq_one_iff_of_nonneg (v.nonneg μ) hn).mp hPowBound8
+  have hValMuPow : v μ ^ n = 1 := by rw [← v.map_pow, h, v.map_one]
+  exact (pow_eq_one_iff_of_nonneg (v.nonneg μ) hn).mp hValMuPow
 
 private lemma abs_one_sub_pow_le {K : Type*} [Field K] {v : AbsoluteValue K ℝ}
     (hWitness : IsNonarchimedean v) {μ : K} (hμ : v μ = 1) (k : ℕ) : v (1 - μ ^ k) ≤ v (1 - μ) := by
@@ -45,11 +45,11 @@ private lemma abs_prime_eq_one_sub_root_pow {K : Type*} [Field K] {v : AbsoluteV
     (hWitness : IsNonarchimedean v) {p : ℕ} (hp : p.Prime) {ζ : K} (hζ : IsPrimitiveRoot ζ p) :
     v (p : K) = v (1 - ζ) ^ (p - 1) := by
   have := Fact.mk hp
-  have hProdBound : (p : K) = ∏ μ ∈ primitiveRoots p K, (1 - μ) := by
+  have hPrimeProd : (p : K) = ∏ μ ∈ primitiveRoots p K, (1 - μ) := by
     rw [← eval_one_cyclotomic_prime (R := K) (p := p), cyclotomic_eq_prod_X_sub_primitiveRoots hζ,
       eval_prod]
     simp
-  rw [hProdBound, map_prod, Finset.prod_congr rfl fun μ hμ =>
+  rw [hPrimeProd, map_prod, Finset.prod_congr rfl fun μ hμ =>
       abs_one_sub_primitive_root_eq hWitness hp.ne_zero hζ ((mem_primitiveRoots hp.pos).mp hμ),
     Finset.prod_const, hζ.card_primitiveRoots, Nat.totient_prime hp]
 
@@ -62,27 +62,27 @@ private lemma one_lt_absNorm4 {F : Type} [Field F] [NumberField F] (w : HeightOn
 private lemma one_le_order_of_valuation_lt_one {F : Type} [Field F] [NumberField F] (w : HeightOneSpectrum (𝓞 F))
     {x : F} (hx : x ≠ 0) (h : w.valuation F x < 1) : 1 ≤ projectiveVanishingOrder w x := by
   have hx0 : w.valuation F x ≠ 0 := by simpa using hx
-  have hlog := (WithZero.log_lt_log hx0 one_ne_zero).mpr h
-  rw [WithZero.log_one] at hlog
+  have hLogValBound := (WithZero.log_lt_log hx0 one_ne_zero).mpr h
+  rw [WithZero.log_one] at hLogValBound
   simp only [projectiveVanishingOrder]
   omega
 
 private lemma order_prime_le_finrank {F : Type} [Field F] [NumberField F]
     (w : HeightOneSpectrum (𝓞 F)) {p : ℕ} (hp : p.Prime) : projectiveVanishingOrder w (p : F) ≤ finrank ℚ F := by
-  have hVal2 : w.valuation F (p : F) = w.intValuation (p : 𝓞 F) := by
+  have hValuationIntP : w.valuation F (p : F) = w.intValuation (p : 𝓞 F) := by
     rw [← w.valuation_of_algebraMap (K := F)]
     simp
   have hx0 : w.valuation F (p : F) ≠ 0 := by simpa using hp.ne_zero
-  have hx1 : w.valuation F (p : F) ≤ 1 := hVal2 ▸ w.intValuation_le_one _
-  have hlog := (WithZero.log_le_log hx0 one_ne_zero).mpr hx1
-  rw [WithZero.log_one] at hlog
+  have hx1 : w.valuation F (p : F) ≤ 1 := hValuationIntP ▸ w.intValuation_le_one _
+  have hLogValBound := (WithZero.log_le_log hx0 one_ne_zero).mpr hx1
+  rw [WithZero.log_one] at hLogValBound
   obtain ⟨k, hk⟩ : ∃ k : ℕ, projectiveVanishingOrder w (p : F) = k :=
     ⟨(projectiveVanishingOrder w (p : F)).toNat, (Int.toNat_of_nonneg (by simp only [projectiveVanishingOrder]; omega)).symm⟩
   have hxk : w.valuation F (p : F) = WithZero.exp (-(k : ℤ)) := by
     rw [← hk]
     simp only [projectiveVanishingOrder, neg_neg, WithZero.exp_log hx0]
   have hdvd : w.asIdeal ^ k ∣ Ideal.span {(p : 𝓞 F)} :=
-    (w.intValuation_le_pow_iff_dvd _ k).mp (hVal2 ▸ hxk.le)
+    (w.intValuation_le_pow_iff_dvd _ k).mp (hValuationIntP ▸ hxk.le)
   have hnorm : Algebra.norm ℤ (p : 𝓞 F) = (p : ℤ) ^ finrank ℚ F := by
     rw [show (p : 𝓞 F) = algebraMap ℤ (𝓞 F) (p : ℤ) by simp, Algebra.norm_algebraMap,
       RingOfIntegers.rank]
@@ -107,12 +107,12 @@ private lemma order_prime_le_finrank {F : Type} [Field F] [NumberField F]
   exact_mod_cast this.trans hle
 
 theorem primitive_root_local_orbit_bound : CyclotomicDecompositionBound := by
-  intro F _ _ w p v D ζ hp hLimit4 hw hζ
-  obtain ⟨hna, hOneMem5, hF, hD, hProdBound⟩ := hLimit4
+  intro F _ _ w p v D ζ hp hSetup hw hζ
+  obtain ⟨hna, hOneMem, hF, hD, hPrimeProd⟩ := hSetup
   have hζ1 : ζ ≠ 1 := hζ.ne_one hp.one_lt
   have hr0 : 0 < v (1 - ζ) := v.pos (sub_ne_zero.mpr (Ne.symm hζ1))
-  obtain ⟨s, c, hs, hc⟩ := hProdBound (1 - ζ)
-  have hImageEq16 : {y | ∃ σ ∈ D, σ ζ = y} = (fun z => 1 - z) '' (s : Set (AlgebraicClosure F)) := by
+  obtain ⟨s, c, hs, hc⟩ := hPrimeProd (1 - ζ)
+  have hImageEq : {y | ∃ σ ∈ D, σ ζ = y} = (fun z => 1 - z) '' (s : Set (AlgebraicClosure F)) := by
     ext y
     simp only [Set.mem_ofPred_eq, Set.mem_image, Finset.mem_coe, hs]
     constructor
@@ -121,15 +121,15 @@ theorem primitive_root_local_orbit_bound : CyclotomicDecompositionBound := by
     · rintro ⟨z, ⟨σ, hσ, rfl⟩, rfl⟩
       exact ⟨σ, hσ, by simp⟩
   have hcard : {y | ∃ σ ∈ D, σ ζ = y}.ncard = s.card := by
-    rw [hImageEq16, Set.ncard_image_of_injective _ sub_right_injective, Set.ncard_coe_finset]
-  have hSqrtPos : v (∏ y ∈ s, y) = v (1 - ζ) ^ s.card := by
+    rw [hImageEq, Set.ncard_image_of_injective _ sub_right_injective, Set.ncard_coe_finset]
+  have hValProdPow : v (∏ y ∈ s, y) = v (1 - ζ) ^ s.card := by
     rw [map_prod, Finset.prod_congr rfl fun y hy => ?_, Finset.prod_const]
     obtain ⟨σ, hσ, rfl⟩ := (hs y).mp hy
     exact hD σ hσ _
-  have hs1 : 1 ≤ s.card := Finset.card_pos.mpr ⟨1 - ζ, (hs _).mpr ⟨1, hOneMem5, rfl⟩⟩
+  have hs1 : 1 ≤ s.card := Finset.card_pos.mpr ⟨1 - ζ, (hs _).mpr ⟨1, hOneMem, rfl⟩⟩
   have hc0 : c ≠ 0 := by
     rintro rfl
-    have h0 : v (1 - ζ) ^ s.card = 0 := by rw [← hSqrtPos, hc, map_zero, map_zero]
+    have h0 : v (1 - ζ) ^ s.card = 0 := by rw [← hValProdPow, hc, map_zero, map_zero]
     exact (pow_pos hr0 _).ne' h0
   have hp0 : (p : F) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
   have hvp : v (algebraMap F _ (p : F)) = v (1 - ζ) ^ (p - 1) := by
@@ -138,16 +138,16 @@ theorem primitive_root_local_orbit_bound : CyclotomicDecompositionBound := by
   have hN1 : (1 : ℝ) < Ideal.absNorm w.asIdeal := by exact_mod_cast one_lt_absNorm4 w
   have key : (Ideal.absNorm w.asIdeal : ℝ) ^ (-projectiveVanishingOrder w (p : F) * (s.card : ℤ)) =
       (Ideal.absNorm w.asIdeal : ℝ) ^ (-projectiveVanishingOrder w c * ((p - 1 : ℕ) : ℤ)) := by
-    rw [zpow_mul, zpow_mul, zpow_natCast, zpow_natCast, ← hF _ hp0, ← hF _ hc0, hvp, ← hc, hSqrtPos,
+    rw [zpow_mul, zpow_mul, zpow_natCast, zpow_natCast, ← hF _ hp0, ← hF _ hc0, hvp, ← hc, hValProdPow,
       ← pow_mul, ← pow_mul, mul_comm]
   rw [zpow_right_inj₀ (by linarith) hN1.ne'] at key
-  have hA7 := one_le_order_of_valuation_lt_one w hp0 hw
+  have hValP := one_le_order_of_valuation_lt_one w hp0 hw
   have han := order_prime_le_finrank w hp
   have hP : (1 : ℤ) ≤ ((p - 1 : ℕ) : ℤ) := by have := hp.two_le; omega
-  have hSupport7 : (1 : ℤ) ≤ (s.card : ℤ) := by exact_mod_cast hs1
+  have hCardOneLe : (1 : ℤ) ≤ (s.card : ℤ) := by exact_mod_cast hs1
   have hb : 1 ≤ projectiveVanishingOrder w c := by
     by_contra hb
-    have hNonneg6 : projectiveVanishingOrder w c ≤ 0 := by omega
+    have hOrderCNonpos : projectiveVanishingOrder w c ≤ 0 := by omega
     nlinarith
   rw [hcard]
   have : ((p - 1 : ℕ) : ℤ) ≤ (finrank ℚ F : ℤ) * (s.card : ℤ) := by nlinarith

@@ -9,26 +9,25 @@ import P.Arithmetic.P.PairHeightTransferPreliminaries
 
 noncomputable section
 namespace ArithmeticCore.ExplicitTowerBounds
-open NumberField ArithmeticCore.Complete2 ArithmeticCore.Complete2.IdealSheafHeightBounds ArithmeticCore.V.AtlasAssembly
-    ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds
+open NumberField ArithmeticCore.Complete2 ArithmeticCore.Complete2.IdealSheafHeightBounds ArithmeticCore.V.AtlasAssembly ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds
 
 namespace InequalityConsequences
 
 theorem placeBound_mono {e e' : ℕ → ℕ → ℕ → ℕ} {err err' : ℕ → ℕ → ℕ → ℝ → ℝ} (h : ParameterizedAtlasPlaceBound e err)
-    (he : ∀ g n d, e g n d ≤ e' g n d) (hSumLe : ∀ g n d L, 0 ≤ L → err g n d L ≤ err' g n d L) :
+    (he : ∀ g n d, e g n d ≤ e' g n d) (hErrLe21 : ∀ g n d L, 0 ≤ L → err g n d L ≤ err' g n d L) :
     ParameterizedAtlasPlaceBound e' err' := by
   intro g n k _ _ V q s 𝒜 K A φ κ a m σ hS hK hφ hκ hA hm hσ ha F _ _ _ P hP
   exact (h g n k V q s 𝒜 K A φ κ a m σ hS hK hφ hκ hA hm hσ ha F P hP).imp (exceptional_mono (he _ _ _))
     fun hb b T Y W c u v hCoprimeBound hc => (hb b T Y W c u v hCoprimeBound hc).trans
-      (add_le_add le_rfl (hSumLe _ _ _ _ (log_abs_discr_nonneg36 F)))
+      (add_le_add le_rfl (hErrLe21 _ _ _ _ (log_abs_discr_nonneg36 F)))
 
 theorem restrict_diagonal_bound {e : ℕ → ℕ → ℕ → ℕ} {err : ℕ → ℕ → ℕ → ℝ → ℝ} {e' : ℕ → ℕ → ℕ} {err' : ℕ → ℕ → ℝ → ℝ}
-    (h : ParameterizedAtlasPlaceBound e err) (he : ∀ g d, e g g d ≤ e' g d) (hSumLe : ∀ g d L, 0 ≤ L → err g g d L ≤ err' g d L) :
+    (h : ParameterizedAtlasPlaceBound e err) (he : ∀ g d, e g g d ≤ e' g d) (hErrLe21 : ∀ g d L, 0 ≤ L → err g g d L ≤ err' g d L) :
     IdealSheafHeightBounds.AtlasHeightInequality e' err' := by
   intro g k _ _ V q s 𝒜 K A φ κ a m σ hS hK hφ hκ hA hm hσ ha F _ _ _ P hP
   exact (h g g k V q s 𝒜 K A φ κ a m σ hS hK hφ hκ hA hm hσ ha F P hP).imp (exceptional_mono (he _ _))
     fun hb b T Y W c u v hCoprimeBound hc => (hb b T Y W c u v hCoprimeBound hc).trans
-      (add_le_add le_rfl (hSumLe _ _ _ (log_abs_discr_nonneg36 F)))
+      (add_le_add le_rfl (hErrLe21 _ _ _ (log_abs_discr_nonneg36 F)))
 
 theorem add_nat_cast_mono {a b : ℕ} (L : ℝ) (h : a ≤ b) : L + a ≤ L + b := by
   gcongr
@@ -97,8 +96,7 @@ theorem growth_error_le_of_le {X Y s N d : ℕ} {L : ℝ} (hL : 0 ≤ L) (h : X 
   linarith
 
 theorem first_bound_of_inequality (hB : TowerBoundsForTransferCosts)
-    (h : ParameterizedAtlasPlaceBound (fun g n d => tangentMinorTowerBound (g + d) (adjustedLevel g n) +
-        size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3))
+    (h : ParameterizedAtlasPlaceBound (fun g n d => tangentMinorTowerBound (g + d) (adjustedLevel g n) + size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3))
       fun g n d L => L + tangentMinorTowerBound (g + d) (adjustedLevel g n) + d * (1 + 2 * Real.log (combinedTransferCost g : ℕ))) :
     ExplicitTowerBounds.ExplicitAtlasPlaceBound :=
   placeBound_mono h (fun g n d => add_le_of_weighted_le (hB g n d).2.1) fun g n d _ _ => log_error_le_of_le (hB g n d).2.1
@@ -108,8 +106,7 @@ theorem tower_bound_of_inequality {F : ℕ → ℕ → ℕ} {G : ℕ → ℕ} (h
   restrict_diagonal_bound h hFG fun g d L _ => add_nat_cast_mono L (hFG g d)
 
 theorem extracted_bound_of_inequality (hB : TowerBoundsForTransferCosts)
-    (h : ParameterizedAtlasPlaceBound (fun g n _ => finalTowerBound g n + size (exists_basis_rank_le_card_sq g +
-        endpointCutWeight (exists_basis_rank_le_card_sq g) 3)) fun g n d L =>
+    (h : ParameterizedAtlasPlaceBound (fun g n _ => finalTowerBound g n + size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3)) fun g n d L =>
       finalTowerBound g n * (d * (1 + Real.log d) ^ finalTowerBound g n + L) + d + d * (1 + 2 * Real.log (combinedTransferCost g : ℕ))) :
     DegreeUniformAtlasHeightBound :=
   placeBound_mono h (fun g n d => add_le_of_padded_le (hB g n d).1) fun g n d _ hL => growth_error_le_of_le hL (hB g n d).1
@@ -119,7 +116,6 @@ end InequalityConsequences
 open InequalityConsequences in
 theorem inequality_consequences : InequalityConsequences := fun hB =>
   ⟨fun h => have hS := first_bound_of_inequality hB h
-    ⟨hS, tower_bound_of_inequality (F := atlasTowerBound) (G := uniformTowerBound) (fun g d => (hB g g d).2.2) hS⟩,
-        extracted_bound_of_inequality hB⟩
+    ⟨hS, tower_bound_of_inequality (F := atlasTowerBound) (G := uniformTowerBound) (fun g d => (hB g g d).2.2) hS⟩, extracted_bound_of_inequality hB⟩
 
 end ArithmeticCore.ExplicitTowerBounds

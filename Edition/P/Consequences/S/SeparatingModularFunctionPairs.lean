@@ -19,8 +19,8 @@ lemma integral_qexp_add_nat_mul {w w' : ℍ → ℂ} (hw : hasIntegralMeromorphi
     (hw' : hasIntegralMeromorphicQExpansion w') (t : ℕ) :
     hasIntegralMeromorphicQExpansion fun τ => w τ + t * w' τ := by
   obtain ⟨u, b, hu, hwu, hb⟩ := hw
-  obtain ⟨u', b', hu', hStep28, hb'⟩ := hw'
-  refine ⟨fun q => u q + t * u' q, fun n => b n + t * b' n, ?_, fun τ => by simp [hwu, hStep28], ?_⟩
+  obtain ⟨u', b', hu', hwuEq, hb'⟩ := hw'
+  refine ⟨fun q => u q + t * u' q, fun n => b n + t * b' n, ?_, fun τ => by simp [hwu, hwuEq], ?_⟩
   · exact hu.add ((MeromorphicOn.const (t : ℂ)).mul hu')
   · filter_upwards [hb, hb'] with q h h'
     convert h.add (h'.mul_left (t : ℂ)) using 1

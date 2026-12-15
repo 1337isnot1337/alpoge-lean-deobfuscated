@@ -57,14 +57,14 @@ theorem lifted_deriv_free_coord_eq_coeff (hx : ArithmeticCore.V.Vojta.IsRegularS
   congr 1
   apply Subtype.ext
   change ∑ s, coeffMatrix17 j s * MvPowerSeries.pderiv s (w t) = coeffMatrix17 j t
-  have hPartial2 : ∀ s : T, MvPowerSeries.pderiv s (w t) = if t = s then 1 else 0 := by
+  have hPderiv : ∀ s : T, MvPowerSeries.pderiv s (w t) = if t = s then 1 else 0 := by
     intro s
     rw [hShiftX3 t, map_add, Derivation.map_algebraMap, zero_add]
     split_ifs with h
     · subst h
       exact MvPowerSeries.pderiv_X_self
     · exact MvPowerSeries.pderiv_X_of_ne h
-  simp only [hPartial2, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  simp only [hPderiv, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 theorem specialized_jacobian_det_ne_zero (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T polys5 x)
     (hw0 : ∀ i, MvPowerSeries.constantCoeff (w i) = x i)
@@ -84,7 +84,7 @@ theorem specialized_jacobian_det_ne_zero (hx : ArithmeticCore.V.Vojta.IsRegularS
     rw [show (M.det : MvPowerSeries T F) = (regularSubalgebra x w).val.toRingHom M.det from rfl,
       RingHom.map_det]
     exact hQMu
-  have hNonzero : ψ M.det ≠ 0 := by
+  have hDetNe : ψ M.det ≠ 0 := by
     intro h0
     have hinv : IsRegularFraction x w (M.det : MvPowerSeries T F)⁻¹ := IsRegularFraction.inv2 hw0 M.det.2 hM
     have hunit : M.det * ⟨_, hinv⟩ = 1 := Subtype.ext (MvPowerSeries.mul_inv_cancel _ hM)

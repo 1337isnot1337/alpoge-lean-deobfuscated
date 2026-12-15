@@ -77,24 +77,24 @@ theorem exists_standard_smooth_chart (hS : SmoothLocusOfJacobianDerivation) (hC 
     ∃ (U : Φ.T.Opens) (_ : IsAffineOpen U) (O : Φ.X.Opens) (_ : IsAffineOpen O)
       (e : O ≤ Φ.π ⁻¹ᵁ U), z ∈ O ∧
         IsStandardSmoothOfRelativeDimension 1 (Φ.π.appLE U O e).hom := by
-  obtain ⟨χ, hChi2⟩ := Φ.exists_chart_containing z
-  obtain ⟨a, ha⟩ := ((hC Φ).2.2 χ z hChi2).mp hz
+  obtain ⟨χ, hChi⟩ := Φ.exists_chart_containing z
+  obtain ⟨a, ha⟩ := ((hC Φ).2.2 χ z hChi).mp hz
   have hmem : ∀ b : Γ(Φ.X, χ.U), z ∈ Φ.X.basicOpen b ↔
-      b ∉ (χ.affine.primeIdealOf ⟨z, hChi2⟩).asIdeal := fun b => by
+      b ∉ (χ.affine.primeIdealOf ⟨z, hChi⟩).asIdeal := fun b => by
     have e1 := SetLike.ext_iff.mp (χ.affine.fromSpec_preimage_basicOpen b)
-      (χ.affine.primeIdealOf ⟨z, hChi2⟩)
-    have e2 : χ.affine.fromSpec (χ.affine.primeIdealOf ⟨z, hChi2⟩) ∈ Φ.X.basicOpen b ↔
-        χ.affine.primeIdealOf ⟨z, hChi2⟩ ∈ PrimeSpectrum.basicOpen b := e1
+      (χ.affine.primeIdealOf ⟨z, hChi⟩)
+    have e2 : χ.affine.fromSpec (χ.affine.primeIdealOf ⟨z, hChi⟩) ∈ Φ.X.basicOpen b ↔
+        χ.affine.primeIdealOf ⟨z, hChi⟩ ∈ PrimeSpectrum.basicOpen b := e1
     rw [χ.affine.fromSpec_primeIdealOf] at e2
     exact e2.trans (PrimeSpectrum.mem_basicOpen _ _)
-  obtain ⟨r, hr, hOff2⟩ := hS χ.A χ.B χ.δ χ.dualising _
-    (χ.affine.primeIdealOf ⟨z, hChi2⟩).isPrime ⟨a, (hmem _).mp ha⟩
+  obtain ⟨r, hr, hRSpec⟩ := hS χ.A χ.B χ.δ χ.dualising _
+    (χ.affine.primeIdealOf ⟨z, hChi⟩).isPrime ⟨a, (hmem _).mp ha⟩
   refine ⟨χ.V, χ.affineV, _, χ.affine.basicOpen r, (Φ.X.basicOpen_le r).trans χ.le,
     (hmem r).mpr hr, ?_⟩
   let _ : Algebra χ.B Γ(Φ.X, Φ.X.basicOpen r) :=
     (Φ.X.presheaf.map (homOfLE (Φ.X.basicOpen_le r)).op).hom.toAlgebra
   have : IsLocalization.Away r Γ(Φ.X, Φ.X.basicOpen r) := χ.affine.isLocalization_basicOpen r
-  have key := standardSmooth_comp_localization_away (A := χ.A) (C := Γ(Φ.X, Φ.X.basicOpen r)) r hOff2
+  have key := standardSmooth_comp_localization_away (A := χ.A) (C := Γ(Φ.X, Φ.X.basicOpen r)) r hRSpec
   have heq : (Φ.π.appLE χ.V (Φ.X.basicOpen r) ((Φ.X.basicOpen_le r).trans χ.le)).hom =
       (algebraMap χ.B Γ(Φ.X, Φ.X.basicOpen r)).comp (algebraMap χ.A χ.B) := by
     rw [← Scheme.Hom.appLE_map _ χ.le (homOfLE (Φ.X.basicOpen_le r)).op]

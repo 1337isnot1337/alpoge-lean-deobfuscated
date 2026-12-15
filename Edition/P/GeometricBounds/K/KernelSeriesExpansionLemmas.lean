@@ -26,36 +26,36 @@ def IsCompatibleExpansion (j : K →ₐ[F] F⸨X⸩) (Φ : F⸨X⸩ ≃ₐ[F] F�
 variable {D} {j : K →ₐ[F] F⸨X⸩} {Φ : F⸨X⸩ ≃ₐ[F] F⸨X⸩} {τ : D.O →+* D.κ} {j' : D.L →ₐ[D.κ] D.κ⸨X⸩}
 
 variable (D) in
-private theorem exists_smul_valuation_one_regular_off (hFlatRep : LocalAlgebraProperties) {f : K} (hf : IsRegularAwayFromCenter j f) (h0 : f ≠ 0) :
+private theorem exists_smul_valuation_one_regular_off (hRegular54 : LocalAlgebraProperties) {f : K} (hf : IsRegularAwayFromCenter j f) (h0 : f ≠ 0) :
     ∃ a ≠ (0 : F), ∃ h : D.V, h.1 = a • f ∧ D.V.valuation h.1 = 1 ∧ IsRegularAwayFromCenter j h.1 := by
-  obtain ⟨a, ha⟩ := (hFlatRep F K g D).2.2.1 f
-  have hWitness : D.V.valuation f ≠ 0 := (map_ne_zero _).2 h0
+  obtain ⟨a, ha⟩ := (hRegular54 F K g D).2.2.1 f
+  have hValNe : D.V.valuation f ≠ 0 := (map_ne_zero _).2 h0
   have h1 : D.V.valuation (a⁻¹ • f) = 1 := by
-    rw [Algebra.smul_def, map_mul, map_inv₀, map_inv₀, ← ha, inv_mul_cancel₀ hWitness]
-  refine ⟨a⁻¹, inv_ne_zero (by rintro rfl; simp [ha] at hWitness), ⟨_, (D.V.valuation_le_one_iff _).1 h1.le⟩, rfl, h1,
+    rw [Algebra.smul_def, map_mul, map_inv₀, map_inv₀, ← ha, inv_mul_cancel₀ hValNe]
+  refine ⟨a⁻¹, inv_ne_zero (by rintro rfl; simp [ha] at hValNe), ⟨_, (D.V.valuation_le_one_iff _).1 h1.le⟩, rfl, h1,
     fun P hP h => ?_⟩
   change a⁻¹ • f ∈ P
   rw [Algebra.smul_def]
   exact P.mul_mem _ _ (hP _) (hf P hP h)
 
-theorem IsCompatibleExpansion.exists_nonzero_smul_supported (hE : D.IsCompatibleExpansion j Φ τ j') (hFlatRep : LocalAlgebraProperties) {f : K} (hf : IsRegularAwayFromCenter j f) :
+theorem IsCompatibleExpansion.exists_nonzero_smul_supported (hE : D.IsCompatibleExpansion j Φ τ j') (hRegular54 : LocalAlgebraProperties) {f : K} (hf : IsRegularAwayFromCenter j f) :
     ∃ a ≠ (0 : F), SupportedIn (algebraMap D.O F).range (a • Φ (j f)) := by
   obtain rfl | h0 := eq_or_ne f 0
   · exact ⟨1, one_ne_zero, fun n => ⟨0, by simp⟩⟩
-  obtain ⟨a, ha, h, e, -, hh⟩ := exists_smul_valuation_one_regular_off D hFlatRep hf h0
+  obtain ⟨a, ha, h, e, -, hh⟩ := exists_smul_valuation_one_regular_off D hRegular54 hf h0
   obtain ⟨-, y, hy, -⟩ := hE h hh
   refine ⟨a, ha, fun n => ⟨y.coeff n, ?_⟩⟩
   rw [← algEquiv_smul, ← map_smul9, ← e, ← hy]
   rfl
 
-theorem IsCompatibleExpansion.map_mem_of_generators (hE : D.IsCompatibleExpansion j Φ τ j') (hFlatRep : LocalAlgebraProperties) (hτ : Function.Surjective τ) {f : K} (hf : IsRegularAwayFromCenter j f)
+theorem IsCompatibleExpansion.map_mem_of_generators (hE : D.IsCompatibleExpansion j Φ τ j') (hRegular54 : LocalAlgebraProperties) (hτ : Function.Surjective τ) {f : K} (hf : IsRegularAwayFromCenter j f)
     {y : D.O⸨X⸩} (hy : y.map D.O.subtype = Φ (j f)) : y.map τ ∈ regularOff2 j' := by
   by_cases hV : f ∈ D.V
   · obtain ⟨h1, z, hz, e⟩ := hE ⟨f, hV⟩ hf
     obtain rfl : y = z := HahnSeries.ext (funext fun n =>
       Subtype.ext (congrArg (fun x : F⸨X⸩ => x.coeff n) (hy.trans hz.symm)))
     exact e ▸ Algebra.subset_adjoin ⟨_, h1, rfl⟩
-  obtain ⟨a, ha, h, e, h1, hh⟩ := exists_smul_valuation_one_regular_off D hFlatRep hf (by rintro rfl; exact hV D.V.zero_mem)
+  obtain ⟨a, ha, h, e, h1, hh⟩ := exists_smul_valuation_one_regular_off D hRegular54 hf (by rintro rfl; exact hV D.V.zero_mem)
   have hn : a⁻¹ ∉ D.O := fun H => hV <| by
     have := D.V.mul_mem _ _ ((D.algebra_map_mem_iff2 _).2 H) h.2
     rwa [e, ← Algebra.smul_def, inv_smul_smul₀ ha] at this

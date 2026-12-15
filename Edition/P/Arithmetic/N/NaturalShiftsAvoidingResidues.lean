@@ -37,22 +37,22 @@ theorem exists_shift_weighted_dist_le (O : ValuationSubring E) (hk : ∀ a : k, 
   obtain ⟨c, hc⟩ := hfin.exists_notMem
   refine ⟨c, fun z hz => ?_⟩
   have hnot : ¬ O.valuation (z - c) < 1 := fun h => hc (Set.mem_biUnion (x := z) hz h)
-  have hControl4 : 1 ≤ O.valuation (z - c) := not_lt.1 hnot
+  have hValGe : 1 ≤ O.valuation (z - c) := not_lt.1 hnot
   have hc1 : O.valuation (c : E) ≤ 1 := (O.valuation_le_one_iff _).2 (natCast_mem O c)
-  have hNonzero : z - c ≠ 0 := by
-    intro h; rw [h, map_zero] at hControl4; exact not_le.2 zero_lt_one hControl4
-  have hpos : 0 < O.valuation (z - c) := lt_of_lt_of_le zero_lt_one hControl4
-  have hinv : O.valuation (z - c)⁻¹ ≤ 1 := by rw [map_inv₀]; exact inv_le_one_of_one_le₀ hControl4
+  have hSubNe : z - c ≠ 0 := by
+    intro h; rw [h, map_zero] at hValGe; exact not_le.2 zero_lt_one hValGe
+  have hpos : 0 < O.valuation (z - c) := lt_of_lt_of_le zero_lt_one hValGe
+  have hinv : O.valuation (z - c)⁻¹ ≤ 1 := by rw [map_inv₀]; exact inv_le_one_of_one_le₀ hValGe
   by_cases hValLe22 : O.valuation z ≤ 1
-  · have heq : O.valuation (z - c) = 1 := le_antisymm (Valuation.map_sub_le _ hValLe22 hc1) hControl4
+  · have heq : O.valuation (z - c) = 1 := le_antisymm (Valuation.map_sub_le _ hValLe22 hc1) hValGe
     refine ⟨fun _ => heq, hinv, ?_, fun h => absurd h (not_lt.2 hValLe22)⟩
     rw [map_mul, map_inv₀, heq, inv_one, mul_one]; exact hValLe22
   · have hlt : 1 < O.valuation z := not_le.1 hValLe22
     have heq : O.valuation (z - c) = O.valuation z :=
       Valuation.map_sub_eq_of_lt_left _ (lt_of_le_of_lt hc1 hlt)
-    have hZero : O.valuation z ≠ 0 := ne_of_gt (lt_trans zero_lt_one hlt)
+    have hValNe : O.valuation z ≠ 0 := ne_of_gt (lt_trans zero_lt_one hlt)
     refine ⟨fun h => absurd h hValLe22, hinv, ?_, fun _ => ?_⟩
-    · rw [map_mul, map_inv₀, heq, mul_inv_cancel₀ hZero]
+    · rw [map_mul, map_inv₀, heq, mul_inv_cancel₀ hValNe]
     · rw [map_inv₀, heq]; exact inv_lt_one_of_one_lt₀ hlt
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck.DecompositionLogDescent

@@ -60,7 +60,7 @@ theorem norm_mean_axioms_of_foundations (s : AdelicFoundations) (c : FunctionFie
   have hGlue2 : SiegelLemmaUniform := s.glue3 hSpaceStep hFieldStep3 c hSetup7 hNormalize3 hCompare8
   have hAssemble3 : RankTwoVectorNearAverage := s.assemble8 hSpaceStep hFieldStep3 c hSetup7 hNormalize3 hCompare8 hExtendData hGlue2
   have hConclude : ExistsVectorNearAverage := s.conclude hSpaceStep hFieldStep3 hSetup7 hNormalize3 hCompare8 hEstimate41 hLocalize hCombine5 hAssemble3
-  have hFinal17 : SlopeBoundOfBilinear := s.residueKernelDifferential hSpaceStep hFieldStep3 hSetup7 hNormalize3 hCompare8 hEstimate41 hRefine hLocalize hConclude
+  have hFinal17 : SlopeBoundOfBilinear := s.step10 hSpaceStep hFieldStep3 hSetup7 hNormalize3 hCompare8 hEstimate41 hRefine hLocalize hConclude
   refine ⟨hSpaceStep, hFieldStep3, ?_⟩
   intro L Ω _ _ _ t hb V V' V'' _ _ _ _ _ _
   exact ⟨hSetup7 L Ω t hb V V' V'', hNormalize3 L Ω t hb V V' V'', hCompare8 L Ω t hb V V' V'',

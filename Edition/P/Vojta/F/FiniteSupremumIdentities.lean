@@ -29,11 +29,11 @@ theorem ciSup_prod_mul {K L : Type} [Finite K] [Finite L] (a : K → ℝ) (b : L
     (hb : ∀ l, 0 ≤ b l) : ⨆ q : K × L, a q.1 * b q.2 = (⨆ k, a k) * ⨆ l, b l := by
   refine iSup_eq_of_le_of_attained_or_zero _ (fun q => mul_nonneg (ha _) (hb _))
     (fun q => mul_le_mul (le_ciSup_finite a _) (le_ciSup_finite b _) (hb _) (Real.iSup_nonneg ha)) ?_
-  rcases ciSup_attained_or_zero a with ⟨k, hRewrite7⟩ | hRewrite7
+  rcases ciSup_attained_or_zero a with ⟨k, haCase⟩ | haCase
   · rcases ciSup_attained_or_zero b with ⟨l, el⟩ | el
-    · exact .inl ⟨(k, l), by rw [hRewrite7, el]⟩
+    · exact .inl ⟨(k, l), by rw [haCase, el]⟩
     · exact .inr (by rw [el, mul_zero])
-  · exact .inr (by rw [hRewrite7, zero_mul])
+  · exact .inr (by rw [haCase, zero_mul])
 
 theorem ciSup_sum_elim {K L : Type} [Finite K] [Finite L] (a : K → ℝ) (b : L → ℝ) (ha : ∀ k, 0 ≤ a k)
     (hb : ∀ l, 0 ≤ b l) : ⨆ q : K ⊕ L, Sum.elim a b q = max (⨆ k, a k) (⨆ l, b l) := by
@@ -64,10 +64,10 @@ theorem ciSup_pi_prod {ι : Type} [Fintype ι] {K : ι → Type} [∀ i, Finite 
     (hg : ∀ i k, 0 ≤ g i k) : ⨆ h : (∀ i, K i), ∏ i, g i (h i) = ∏ i, ⨆ k, g i k := by
   refine iSup_eq_of_le_of_attained_or_zero _ (fun h => Finset.prod_nonneg fun i _ => hg _ _)
     (fun h => Finset.prod_le_prod₀ (fun i _ => hg _ _) fun i _ => le_ciSup_finite (g i) (h i)) ?_
-  by_cases imported_bound_spec : ∀ i, ∃ k, g i k = ⨆ k, g i k
-  · choose h hh using imported_bound_spec
+  by_cases hAttained2 : ∀ i, ∃ k, g i k = ⨆ k, g i k
+  · choose h hh using hAttained2
     exact .inl ⟨h, Finset.prod_congr rfl fun i _ => hh i⟩
-  · obtain ⟨i, hi⟩ := not_forall.1 imported_bound_spec
+  · obtain ⟨i, hi⟩ := not_forall.1 hAttained2
     simp only [not_exists] at hi
     rcases ciSup_attained_or_zero (g i) with ⟨k, e⟩ | e
     · exact absurd e (hi k)

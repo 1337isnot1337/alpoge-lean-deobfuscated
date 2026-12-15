@@ -69,9 +69,9 @@ theorem eval_eq_pow_mul_dehomogenize {D : MvPolynomial (Fin 2) F} {n : ℕ} (hD 
     (hy : y 1 ≠ 0) : eval y D = y 1 ^ n * (binaryCoeffPolynomial D n (n + 1)).eval (y 0 / y 1) := by
   rw [eval_eq_sum_binaryCoeff hD, binaryCoeffPolynomial, Polynomial.eval_finsetSum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  have hPowBound8 : y 1 ^ n = y 1 ^ (i : ℕ) * y 1 ^ (n - i) := by
+  have hPowSplit : y 1 ^ n = y 1 ^ (i : ℕ) * y 1 ^ (n - i) := by
     rw [← pow_add, Nat.add_sub_cancel' (Nat.lt_succ_iff.mp i.2)]
-  rw [hPowBound8]
+  rw [hPowSplit]
   simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X, div_pow]
   field_simp
 
@@ -99,13 +99,13 @@ theorem binary_form_vanishing : BinaryFormVanishing := by
     exact ratios_ne_of_det_ne_zero (Finset.mem_filter.mp hj).2 (Finset.mem_filter.mp hk).2 (hx j k hNonzero) hjk
   have heval : ∀ k ∈ s, (binaryCoeffPolynomial D n (n + 1)).eval (x k 0 / x k 1) = 0 := by
     intro k hk
-    have hkBound5 := (Finset.mem_filter.mp hk).2
+    have hkProp := (Finset.mem_filter.mp hk).2
     have := hz k
-    rw [eval_eq_pow_mul_dehomogenize hD _ hkBound5] at this
-    exact (mul_eq_zero.mp this).resolve_left (pow_ne_zero _ hkBound5)
+    rw [eval_eq_pow_mul_dehomogenize hD _ hkProp] at this
+    exact (mul_eq_zero.mp this).resolve_left (pow_ne_zero _ hkProp)
   by_cases hinf : ∃ k, x k 1 = 0
   · obtain ⟨k₀, hk₀⟩ := hinf
-    have hOther : ∀ j, j ≠ k₀ → x k₀ 0 ≠ 0 ∧ x j 1 ≠ 0 := by
+    have hNonzeroCoords : ∀ j, j ≠ k₀ → x k₀ 0 ≠ 0 ∧ x j 1 ≠ 0 := by
       intro j hj
       have h := hx k₀ j (Ne.symm hj)
       simp only [wedge3, hk₀, zero_mul, sub_zero] at h
@@ -113,40 +113,40 @@ theorem binary_form_vanishing : BinaryFormVanishing := by
     have hlast : binaryCoeff2 D n n = 0 := by
       have h := hz k₀
       rw [eval_eq_sum_binaryCoeff hD, Fin.sum_univ_castSucc] at h
-      have hSumBound4 : ∀ i : Fin n, binaryCoeff2 D n (Fin.castSucc i) *
+      have hCoeffZero : ∀ i : Fin n, binaryCoeff2 D n (Fin.castSucc i) *
           (x k₀ 0 ^ ((Fin.castSucc i : Fin (n + 1)) : ℕ) * x k₀ 1 ^ (n - (Fin.castSucc i : Fin (n + 1)))) = 0 := by
         intro i
         rw [hk₀, zero_pow (by simp; omega), mul_zero, mul_zero]
-      rw [Finset.sum_eq_zero (fun i _ => hSumBound4 i), zero_add] at h
+      rw [Finset.sum_eq_zero (fun i _ => hCoeffZero i), zero_add] at h
       simp only [Fin.val_last, Nat.sub_self, pow_zero, mul_one] at h
       rcases Nat.eq_zero_or_pos n with hn | hn
       · subst hn; simpa using h
       · have : Nontrivial (Fin (n + 1)) := Fin.nontrivial_iff_two_le.mpr (by omega)
         obtain ⟨j, hj⟩ := exists_ne k₀
-        have : x k₀ 0 ≠ 0 := (hOther j hj).1
+        have : x k₀ 0 ≠ 0 := (hNonzeroCoords j hj).1
         exact (mul_eq_zero.mp h).resolve_right (pow_ne_zero _ this)
-    have hZeroTerm : binaryCoeffPolynomial D n n = 0 := by
+    have hEvalZero92 : binaryCoeffPolynomial D n n = 0 := by
       rw [← dehomogenize_drop_zero_top_coeff hlast]
       refine Polynomial.eq_zero_of_degree_lt_of_eval_index_eq_zero s hinj ?_ heval
       rw [dehomogenize_drop_zero_top_coeff hlast]
       refine (Polynomial.degree_sum_fin_lt _).trans_le ?_
       have hcard : (Finset.univ.erase k₀).card ≤ s.card :=
         Finset.card_le_card fun j hj => Finset.mem_filter.mpr
-          ⟨Finset.mem_univ _, (hOther j (Finset.ne_of_mem_erase hj)).2⟩
+          ⟨Finset.mem_univ _, (hNonzeroCoords j (Finset.ne_of_mem_erase hj)).2⟩
       rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin,
         Nat.add_sub_cancel] at hcard
       exact_mod_cast hcard
     intro i
     rcases Fin.eq_castSucc_or_eq_last i with ⟨i', rfl⟩ | rfl
-    · rw [Fin.val_castSucc, ← coeff_binaryCoeffPolynomial D n n i', hZeroTerm, Polynomial.coeff_zero]
+    · rw [Fin.val_castSucc, ← coeff_binaryCoeffPolynomial D n n i', hEvalZero92, Polynomial.coeff_zero]
     · simpa using hlast
   · push Not at hinf
     have hUniv2 : s = Finset.univ := Finset.filter_true_of_mem fun k _ => hinf k
-    have hZeroTerm : binaryCoeffPolynomial D n (n + 1) = 0 := by
+    have hEvalZero92 : binaryCoeffPolynomial D n (n + 1) = 0 := by
       refine Polynomial.eq_zero_of_degree_lt_of_eval_index_eq_zero s hinj ?_ heval
       rw [hUniv2, Finset.card_univ, Fintype.card_fin]
       exact Polynomial.degree_sum_fin_lt _
     intro i
-    rw [← coeff_binaryCoeffPolynomial D n (n + 1) i, hZeroTerm, Polynomial.coeff_zero]
+    rw [← coeff_binaryCoeffPolynomial D n (n + 1) i, hEvalZero92, Polynomial.coeff_zero]
 
 end ArithmeticCore.UniformDegreeBound2

@@ -134,8 +134,8 @@ theorem natDegree_eq_card_and_discr_ne_zero {k : Type} [Field k] {p : k[X]} (hp 
     p.natDegree = S.card ∧ resultant p (derivative p) p.natDegree p.natDegree ≠ 0 := by
   have hr := roots_eq_of_natDegree_le_card_of_ne_zero hS hc hp.ne_zero
   have hd : p.natDegree = S.card := le_antisymm hc (by simpa [hr] using card_roots' p)
-  have homogeneous_eq_span_variable_pow : p.Splits := splits_iff_card_roots.2 (by simp [hr, hd])
-  have hsep : p.Separable := (nodup_roots_iff_of_splits hp.ne_zero homogeneous_eq_span_variable_pow).1 (hr ▸ S.nodup)
+  have hSplits : p.Splits := splits_iff_card_roots.2 (by simp [hr, hd])
+  have hsep : p.Separable := (nodup_roots_iff_of_splits hp.ne_zero hSplits).1 (hr ▸ S.nodup)
   refine ⟨hd, ?_⟩
   obtain ⟨j, hj⟩ := Nat.exists_eq_add_of_le ((natDegree_derivative_le p).trans (Nat.sub_le _ 1))
   have := resultant_add_right_deg p (derivative p) p.natDegree (derivative p).natDegree j le_rfl
@@ -145,8 +145,8 @@ theorem natDegree_eq_card_and_discr_ne_zero {k : Type} [Field k] {p : k[X]} (hp 
 
 theorem leading_coeff_eq_reciprocal_constant {f : L} (hf : Transcendental K f) {D D' : K[X]} {M : ℕ} (h0 : D'.coeff 0 ≠ 0)
     (e : aeval f D = f ^ M * aeval f⁻¹ D') : D.leadingCoeff = D'.coeff 0 := by
-  have hAtZero3 : f ≠ 0 := fun e => hf (e ▸ isAlgebraic_zero)
-  let _ : Invertible f⁻¹ := invertibleOfNonzero (inv_ne_zero hAtZero3)
+  have hfNe : f ≠ 0 := fun e => hf (e ▸ isAlgebraic_zero)
+  let _ : Invertible f⁻¹ := invertibleOfNonzero (inv_ne_zero hfNe)
   have r := eval₂_reverse_mul_pow (algebraMap K L) f⁻¹ D'
   rw [invOf_eq_inv, inv_inv, ← aeval_def, ← aeval_def] at r
   have : D * X ^ D'.natDegree = reverse D' * X ^ M := transcendental_iff_injective.1 hf (by

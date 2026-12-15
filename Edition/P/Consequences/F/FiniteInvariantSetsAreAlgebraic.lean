@@ -50,14 +50,14 @@ private theorem exists_endomorphism_shift_basis [IsAlgClosed E] {B : Set E}
   simp [g, IsFractionRing.lift_algebraMap]
 
 theorem isAlgebraic_of_finite_aut_stable : FiniteStableSetAlgebraic := by
-  intro K E _ _ _ _ _ S hS hStable5 x hx
+  intro K E _ _ _ _ _ S hS hTrans x hx
   by_contra hxt
   have hind : AlgebraicIndepOn K id {x} :=
     (algebraicIndependent_singleton_iff (⟨x, rfl⟩ : ({x} : Set E))).2 hxt
   obtain ⟨B, hxB, hB⟩ := exists_isTranscendenceBasis_superset hind
   have hmem (n : ℕ) : x + n ∈ S := by
     obtain ⟨f, hf⟩ := exists_endomorphism_shift_basis hB n
-    simpa [hf x (hxB rfl)] using hStable5 f x hx
+    simpa [hf x (hxB rfl)] using hTrans f x hx
   exact Set.infinite_of_injective_forall_mem (fun m n h ↦ by simpa using h) hmem hS
 
 end ArithmeticResults

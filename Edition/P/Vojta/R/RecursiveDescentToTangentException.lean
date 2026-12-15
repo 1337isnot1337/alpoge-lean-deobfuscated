@@ -112,19 +112,19 @@ private lemma initial_state_height_conductor_bound2 {σ F : Type} [Fintype σ] [
       fun _ hWitness _ ↦ funext fun l ↦ hWitness l (Finset.mem_univ l)⟩⟩
 
 theorem tangent_exception_of_recursive_step : TangentExceptionOfRecursiveStep := by
-  intro G G' hIndexJ level g σ ν _ _ _ _ ρ hcard hρ F _ _ x v hx hNoPair hPowLe
+  intro G G' hIndexJ level g σ ν _ _ _ _ ρ hcard hρ F _ _ x v hx hVProp hBound
   have hG := hIndexJ.1
   obtain ⟨K, hK⟩ : ∃ K, Fintype.card σ = K := ⟨_, rfl⟩
-  have hGrowthBound7 : K ≤ g := by
+  have hKLe : K ≤ g := by
     have : Fintype.card (σ ⊕ ν) = Fintype.card σ + Fintype.card ν := Fintype.card_sum
     omega
   obtain ⟨E, hE⟩ : ∃ E, G^[K + 1] g = E := ⟨_, rfl⟩
-  have hELe6 : E ≤ G' g := by
+  have hELe : E ≤ G' g := by
     have h₁ := three_mul_add_three_le_growth hG g
     have h₂ : G g ≤ G^[99] g := iterate_le_iterate_of_le27 hG (by norm_num : 1 ≤ 99) g
     rw [← hE]
     exact (iterate_le_iterate_of_le27 hG (by omega : K + 1 ≤ G^[99] g) g).trans (hIndexJ.2 g)
-  have hlog : 0 ≤ 1 + Real.log |(discr F : ℝ)| := by
+  have hLogNonneg : 0 ≤ 1 + Real.log |(discr F : ℝ)| := by
     have : (1 : ℝ) ≤ |(discr F : ℝ)| := by
       rw [← Int.cast_abs]
       exact_mod_cast Int.one_le_abs (discr_ne_zero F)
@@ -135,32 +135,32 @@ theorem tangent_exception_of_recursive_step : TangentExceptionOfRecursiveStep :=
   have hmono := descent_bound_mono hG E (finrank ℚ F)
   have htop : descentBound G E (finrank ℚ F) (K + 1) ≤ G' (g + finrank ℚ F) := by
     rw [← hE]
-    exact descent_bound_le_lift hIndexJ hGrowthBound7
+    exact descent_bound_le_lift hIndexJ hKLe
   generalize descentBound G E (finrank ℚ F) = m at hsucc hpos hmono htop
   have step : ∀ s a (S : SumProductState σ) (c : S.γ → F), s ≤ K → g ≤ a → G^[s + 1] a ≤ E → S.Size2 a →
       S.FieldInequalityAt c (x ∘ .inl) → (∀ j, (m (s + 1) : ℝ) * ht (c j) ≤ ∑ l, ht (x l)) →
       Exceptional2 (G' g) (x ∘ .inl) ∨ ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G a) ∧
         S'.FieldInequalityAt c' (x ∘ .inl) ∧ (∀ j, (m s : ℝ) * ht (c' j) ≤ ∑ l, ht (x l)) ∧
         S'.T.card < S.T.card := by
-    intro s a S c hs hga hAMem2 hS hc hCoeffBound
+    intro s a S c hs hga hSize33 hS hc hCoeffBound
     rw [hsucc] at hCoeffBound
     have hm : (0 : ℝ) < m s := by exact_mod_cast hpos s
-    have haLe6 : a ≤ E := (iterate_le_iterate_of_le27 hG (Nat.zero_le _) a).trans hAMem2
+    have hALe : a ≤ E := (iterate_le_iterate_of_le27 hG (Nat.zero_le _) a).trans hSize33
     have hr : (1 : ℝ) ≤ ((E + finrank ℚ F + m s : ℕ) : ℝ) * (1 / m s) := by
       rw [mul_one_div, one_le_div hm]
       exact_mod_cast Nat.le_add_left _ _
     have hdisc : (G (E + finrank ℚ F + m s) : ℝ) * (1 + Real.log |(discr F : ℝ)|) ≤
         ∑ l, ht (x l) := by
-      refine (mul_le_mul_of_nonneg_right ?_ hlog).trans hPowLe
+      refine (mul_le_mul_of_nonneg_right ?_ hLogNonneg).trans hBound
       rw [← hsucc]
       exact_mod_cast (hmono (by omega : s + 1 ≤ K + 1)).trans htop
     rcases level a σ ν ρ S (by omega) (fun i ↦ bounded_mono104 (hρ i) hga) hS F
-        (E + finrank ℚ F + m s) (1 / m s) (by omega) hr x v c hx hc (tangent_control_mono hNoPair hga)
-        hdisc hCoeffBound with h | ⟨S', c', hS', hc', hHeight, hT⟩
+        (E + finrank ℚ F + m s) (1 / m s) (by omega) hr x v c hx hc (tangent_control_mono hVProp hga)
+        hdisc hCoeffBound with h | ⟨S', c', hS', hc', hCoeffBoundNext, hT⟩
     · exact .inl (exceptional_mono h
-        ((iterate_le_iterate_of_le27 hG (by omega : 1 ≤ s + 1) a).trans (hAMem2.trans hELe6)))
+        ((iterate_le_iterate_of_le27 hG (by omega : 1 ≤ s + 1) a).trans (hSize33.trans hELe)))
     · refine .inr ⟨S', c', hS', hc', fun j ↦ ?_, hT⟩
-      calc (m s : ℝ) * ht (c' j) ≤ m s * (1 / m s * ∑ l, ht (x l)) := by gcongr; exact hHeight j
+      calc (m s : ℝ) * ht (c' j) ≤ m s * (1 / m s * ∑ l, ht (x l)) := by gcongr; exact hCoeffBoundNext j
         _ = ∑ l, ht (x l) := by field_simp
   have key : ∀ s a (S : SumProductState σ) (c : S.γ → F), S.T.card ≤ s → s ≤ K → g ≤ a →
       G^[s + 1] a ≤ E → S.Size2 a → S.FieldInequalityAt c (x ∘ .inl) →
@@ -168,17 +168,17 @@ theorem tangent_exception_of_recursive_step : TangentExceptionOfRecursiveStep :=
     intro s
     induction s with
     | zero =>
-      intro a S c hT hs hga hAMem2 hS hc hCoeffBound
-      obtain h | ⟨S', c', -, -, -, hT'⟩ := step 0 a S c hs hga hAMem2 hS hc hCoeffBound
+      intro a S c hT hs hga hSize33 hS hc hCoeffBound
+      obtain h | ⟨S', c', -, -, -, hT'⟩ := step 0 a S c hs hga hSize33 hS hc hCoeffBound
       · exact h
       · omega
     | succ s ih =>
-      intro a S c hT hs hga hAMem2 hS hc hCoeffBound
-      obtain h | ⟨S', c', hS', hc', hHeight, hT'⟩ := step (s + 1) a S c hs hga hAMem2 hS hc hCoeffBound
+      intro a S c hT hs hga hSize33 hS hc hCoeffBound
+      obtain h | ⟨S', c', hS', hc', hCoeffBoundNext, hT'⟩ := step (s + 1) a S c hs hga hSize33 hS hc hCoeffBound
       · exact h
-      rw [Function.iterate_succ_apply] at hAMem2
+      rw [Function.iterate_succ_apply] at hSize33
       have := three_mul_add_three_le_growth hG a
-      exact ih (G a) S' c' (by omega) (by omega) (by omega) hAMem2 hS' hc' hHeight
+      exact ih (G a) S' c' (by omega) (by omega) (by omega) hSize33 hS' hc' hCoeffBoundNext
   exact key K g (initialState2 σ) Empty.elim (by rw [← hK]; exact Finset.card_le_univ _) le_rfl
     le_rfl hE.le (initial_state_size σ g) (initial_state_height_conductor_bound2 _) nofun
 

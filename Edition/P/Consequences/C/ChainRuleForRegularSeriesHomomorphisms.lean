@@ -85,7 +85,7 @@ theorem derivation_map_regular_fraction {ι F L : Type} [Fintype ι] [Field F] [
     apply Subtype.ext
     rw [hb, ZeroMemClass.coe_zero]
     exact (MvPolynomial.aeval_map_algebraMap F w (polys5 i)).trans (hw i hi)
-  have hRealization : ∀ q : MvPolynomial ι ℤ,
+  have hEvalMap : ∀ q : MvPolynomial ι ℤ,
       eval x (MvPolynomial.map (algebraMap ℤ F) q) = aeval x q := by
     intro q
     rw [eval_map, aeval_def]
@@ -94,7 +94,7 @@ theorem derivation_map_regular_fraction {ι F L : Type} [Fintype ι] [Field F] [
     simpa using
       constant_coeff_mul_eval_eq (x := x) hw0 (f := aeval w P) (G := P) (H := 1)
         (by simp)
-  have hNonzero : ∀ g : regularSubalgebra x w,
+  have hUnitNe : ∀ g : regularSubalgebra x w,
       MvPowerSeries.constantCoeff (g : MvPowerSeries T F) ≠ 0 → ψ g ≠ 0 := by
     intro g hg h0
     have hi : IsRegularFraction x w (g : MvPowerSeries T F)⁻¹ := IsRegularFraction.inv2 hw0 g.2 hg
@@ -116,13 +116,13 @@ theorem derivation_map_regular_fraction {ι F L : Type} [Fintype ι] [Field F] [
   have hJacobian3 : (Matrix.of fun i l : ι => if i ∈ T then (if i = l then (1 : F) else 0) else
       eval x (MvPolynomial.pderiv l (mappedPolynomials i))).det ≠ 0 := by
     intro h
-    obtain ⟨v, hWitness, hMove⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h
+    obtain ⟨v, hWitness, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h
     apply hWitness
     refine hx.2 v (fun l hl => ?_) (fun i hi => ?_)
-    · simpa [Matrix.mulVec, dotProduct, hl] using congrFun hMove l
-    · have := congrFun hMove i
+    · simpa [Matrix.mulVec, dotProduct, hl] using congrFun hMulVecZero l
+    · have := congrFun hMulVecZero i
       simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, hi, ite_false, Pi.zero_apply, mappedPolynomials,
-        MvPolynomial.pderiv_map, hRealization] at this
+        MvPolynomial.pderiv_map, hEvalMap] at this
       rw [← this]
       exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
   have hDerivGenerators : ∀ l, D (ψ (b l)) = δ (b l) := by
@@ -145,12 +145,12 @@ theorem derivation_map_regular_fraction {ι F L : Type} [Fintype ι] [Field F] [
       · simp
       · simp
       · exact (congrArg MvPowerSeries.constantCoeff (hb _)).trans (hc _)
-    have hDetAux4 : (M.map ψ).det ≠ 0 := by
+    have hDetNe : (M.map ψ).det ≠ 0 := by
       rw [show M.map ψ = (ψ : regularSubalgebra x w →+* L).mapMatrix M from rfl,
         ← RingHom.map_det]
-      exact hNonzero _ hM
+      exact hUnitNe _ hM
     by_contra hWitness
-    apply hDetAux4
+    apply hDetNe
     refine Matrix.exists_mulVec_eq_zero_iff.mp ⟨v, hWitness, ?_⟩
     ext i
     simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, Matrix.of_apply, M, Pi.zero_apply]
@@ -197,15 +197,15 @@ theorem derivation_map_regular_fraction {ι F L : Type} [Fintype ι] [Field F] [
       simp only [hpd, Subalgebra.coe_add, Subalgebra.coe_mul, Derivation.leibniz, smul_eq_mul])
     simp only [δ, hPdMul, map_add, map_mul, mul_add, Finset.sum_add_distrib, Finset.mul_sum]
     congr 1 <;> exact Finset.sum_congr rfl fun _ _ => by ring
-  obtain ⟨G, H, hH, hFractionEq⟩ := mem_regular_subalgebra_iff.mp f.2
+  obtain ⟨G, H, hH, hGH⟩ := mem_regular_subalgebra_iff.mp f.2
   have hS : f * aeval b H = aeval b G :=
-    Subtype.ext (by rw [Subalgebra.coe_mul, hb, hb]; exact hFractionEq)
+    Subtype.ext (by rw [Subalgebra.coe_mul, hb, hb]; exact hGH)
   have h1 := congrArg (fun g => D (ψ g)) hS
   have h2 := congrArg δ hS
   simp only [map_mul, Derivation.leibniz, smul_eq_mul, hDerivAeval3] at h1
   rw [hDeltaMul6, ← hDerivAeval3] at h2
   have key : ψ (aeval b H) * D (ψ f) = ψ (aeval b H) * δ f := by
     linear_combination h1 - h2 + ψ f * hDerivAeval3 H
-  exact mul_left_cancel₀ (hNonzero _ (by rw [hb, hc]; exact hH)) key
+  exact mul_left_cancel₀ (hUnitNe _ (by rw [hb, hc]; exact hH)) key
 
 end ArithmeticResults.GeneratedCotangent2

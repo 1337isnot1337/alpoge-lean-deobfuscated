@@ -36,7 +36,7 @@ theorem transition_comp2 (d : BlowupSequenceData X) {i j l : ℕ} (hij : i ≤ j
     d.dropUnit hjl ≫ d.dropUnit hij = d.dropUnit (hij.trans hjl) :=
   d.toBlowupSequence.transition_comp hij hjl
 
-theorem transition_refl3 (d : BlowupSequenceData X) (i : ℕ) : d.dropUnit (le_refl i) = 𝟙 (d.obj i) := by
+theorem transition_map_refl (d : BlowupSequenceData X) (i : ℕ) : d.dropUnit (le_refl i) = 𝟙 (d.obj i) := by
   exact d.toBlowupSequence.transition_refl2 (le_refl i)
 
 theorem transition_succ_eq_map (d : BlowupSequenceData X) (i : ℕ) : d.dropUnit (Nat.le_succ i) = d.map i := by
@@ -116,7 +116,7 @@ theorem append_tail_iso_transition (s : BlowupSequenceData X) (t : BlowupSequenc
       (appendTailIso s t i').hom ≫ t.dropUnit h := by
   induction i', h using Nat.le_induction with
   | base =>
-      rw [transition_refl3, transition_refl3, Category.id_comp, Category.comp_id]
+      rw [transition_map_refl, transition_map_refl, Category.id_comp, Category.comp_id]
   | succ n hn ih =>
       have e1 : (s.append4 t).dropUnit (Nat.le_succ (s.length + n)) ≫
             (s.append4 t).dropUnit (Nat.add_le_add_left hn s.length) =
@@ -152,7 +152,7 @@ end BlowupSequenceData
 structure ReindexedPullbackData {X X' : Scheme.{u}} (φ : X' ⟶ X) (s' : BlowupSequence2 X')
     (s : BlowupSequence2 X) where
   idx : ℕ → ℕ
-  map : ∀ j : ℕ, j ≤ s'.length → (s'.modelOver j ⟶ s.modelOver (idx j))
+  map : ∀ j : ℕ, j ≤ s'.length → (s'.obj2 j ⟶ s.obj2 (idx j))
   lenEq : idx s'.length = s.length
   idxZero : ∀ j : ℕ, j < s'.length → idx j < s.length
   monoStep : ∀ j : ℕ, j < s'.length → idx j < idx (j + 1)
@@ -163,9 +163,9 @@ structure ReindexedPullbackData {X X' : Scheme.{u}} (φ : X' ⟶ X) (s' : Blowup
       map (j + 1) hj ≫ s.dropUnit (le_of_lt (monoStep j hj))
   centerComap : ∀ (j : ℕ) (hj : j < s'.length),
     s'.center j = (s.center (idx j)).comap (map j (le_of_lt hj))
-  center_ne_top_of_open_compat : ∀ j : ℕ, j < s'.length → s'.center j ≠ ⊤
+  center_ne_top : ∀ j : ℕ, j < s'.length → s'.center j ≠ ⊤
   omitted : ∀ (i : ℕ), i < s.length → (∀ j : ℕ, j < s'.length → idx j ≠ i) →
-    ∀ z : ↥(s.modelOver i), z ∈ (s.center i).support → ∀ x' : ↥X',
+    ∀ z : ↥(s.obj2 i), z ∈ (s.center i).support → ∀ x' : ↥X',
       φ.base x' ≠ (s.structureMap2 i).base z
 
 namespace ReindexedPullbackData
@@ -173,13 +173,13 @@ namespace ReindexedPullbackData
 variable {X X' : Scheme.{u}} {φ : X' ⟶ X}
 
 def finalMap {s' : BlowupSequence2 X'} {s : BlowupSequence2 X} (c : ReindexedPullbackData φ s' s) :
-    s'.modelOver s'.length ⟶ s.modelOver s.length :=
-  c.map s'.length le_rfl ≫ eqToHom (congrArg s.modelOver c.lenEq)
+    s'.obj2 s'.length ⟶ s.obj2 s.length :=
+  c.map s'.length le_rfl ≫ eqToHom (congrArg s.obj2 c.lenEq)
 
 private theorem is_pullback_of_model_index_eq {A B Y : Scheme.{u}} {ψ : B ⟶ A} {t : BlowupSequence2 A}
-    {n m : ℕ} (hn : n = m) (f : Y ⟶ t.modelOver n) (g : Y ⟶ B)
+    {n m : ℕ} (hn : n = m) (f : Y ⟶ t.obj2 n) (g : Y ⟶ B)
     (h : IsPullback f g (t.structureMap2 n) ψ) :
-    IsPullback (f ≫ eqToHom (congrArg t.modelOver hn)) g (t.structureMap2 m) ψ := by
+    IsPullback (f ≫ eqToHom (congrArg t.obj2 hn)) g (t.structureMap2 m) ψ := by
   subst hn
   rw [eqToHom_refl, Category.comp_id]
   exact h
@@ -187,7 +187,7 @@ private theorem is_pullback_of_model_index_eq {A B Y : Scheme.{u}} {ψ : B ⟶ A
 theorem is_pullback_final_map {s' : BlowupSequence2 X'} {s : BlowupSequence2 X}
     (c : ReindexedPullbackData φ s' s) :
     IsPullback c.finalMap (s'.structureMap2 s'.length) (s.structureMap2 s.length) φ := by
-  show IsPullback (c.map s'.length le_rfl ≫ eqToHom (congrArg s.modelOver c.lenEq))
+  show IsPullback (c.map s'.length le_rfl ≫ eqToHom (congrArg s.obj2 c.lenEq))
       (s'.structureMap2 s'.length) (s.structureMap2 s.length) φ
   exact is_pullback_of_model_index_eq c.lenEq _ _ (c.isPullback s'.length le_rfl)
 
@@ -224,7 +224,7 @@ private theorem exists_mem_support_of_ne_top {Y : Scheme.{u}} (J : Y.IdealSheafD
   exact h ((AlgebraicGeometry.Scheme.IdealSheafData.support_eq_bot_iff J).mp hb)
 
 private def modelPullbackIso {s' : BlowupSequence2 X'} {s : BlowupSequence2 X} (c : ReindexedPullbackData φ s' s)
-    (i : ℕ) (hi : i ≤ s'.length) : s'.modelOver i ≅ pullback φ (s.structureMap2 (c.idx i)) :=
+    (i : ℕ) (hi : i ≤ s'.length) : s'.obj2 i ≅ pullback φ (s.structureMap2 (c.idx i)) :=
   ((c.isPullback i hi).flip).isoPullback
 
 private theorem model_pullback_iso_hom_fst {s' : BlowupSequence2 X'} {s : BlowupSequence2 X}
@@ -251,7 +251,7 @@ theorem is_reindexed_pullback {s' : BlowupSequence2 X'} {s : BlowupSequence2 X}
     · rintro ⟨j, hj, rfl⟩
       refine exists_mem_support_of_ne_top _ ?_
       intro htop
-      refine c.center_ne_top_of_open_compat j hj ?_
+      refine c.center_ne_top j hj ?_
       rw [c.centerComap j hj, ← model_pullback_iso_hom_snd c j (le_of_lt hj),
         Scheme.IdealSheafData.comap_comp, htop,
         AlgebraicGeometry.Scheme.IdealSheafData.comap_top]
@@ -468,7 +468,7 @@ private theorem append_proj_tail_succ {Y : Scheme.{u}} (a : BlowupSequenceData Y
   have hgt : a.length < a.length + (n + 1) := by omega
   have hsub : a.length + (n + 1) - a.length = n + 1 := by omega
   have h1 := BlowupSequenceData.proj_append_of_gt a b hgt
-  have h2 := BlowupSequenceData.proj_eq_of_inner_eq_on_subcone b hsub
+  have h2 := BlowupSequenceData.proj_eq_eq_to_hom_comp b hsub
   have h3 : (BlowupSequenceData.appendTailIso a b (n + 1)).hom =
       eqToHom (BlowupSequenceData.append_obj_length_add_succ a b n) := rfl
   rw [h1, h2, h3]
@@ -649,7 +649,7 @@ private theorem append_transition_prefix {Y : Scheme.{u}} (s : BlowupSequenceDat
   induction b, hab using Nat.le_induction with
   | base =>
       intro hb
-      rw [BlowupSequenceData.transition_refl3, BlowupSequenceData.transition_refl3]
+      rw [BlowupSequenceData.transition_map_refl, BlowupSequenceData.transition_map_refl]
       simp
   | succ m hm ih =>
       intro hb
@@ -1025,20 +1025,20 @@ private theorem append_source_center_ne_top (s : BlowupSequenceData X) (t : Blow
   show (s'.append4 t').center j ≠ ⊤
   rcases lt_trichotomy j s'.length with h | h | h
   · have hNonzero : s'.center j ≠ ⊤ :=
-      c.center_ne_top_of_open_compat j (by rw [BlowupSequenceData.toBlowupSequence_length]; exact h)
+      c.center_ne_top j (by rw [BlowupSequenceData.toBlowupSequence_length]; exact h)
     rw [BlowupSequenceData.append_center_of_lt s' t' h]
     exact comap_eq_to_hom_ne_top _ _ hNonzero
   · subst h
     have ht : 0 < t'.length := by omega
     have h0 : t'.center 0 ≠ ⊤ :=
-      e.center_ne_top_of_open_compat 0 (by rw [BlowupSequenceData.toBlowupSequence_length]; exact ht)
+      e.center_ne_top 0 (by rw [BlowupSequenceData.toBlowupSequence_length]; exact ht)
     have h2' : (t'.center 0).comap t'.isoZero.inv ≠ ⊤ :=
       comap_iso_ne_top t'.isoZero.symm (t'.center 0) h0
     rw [BlowupSequenceData.append_center_at_length s' t']
     exact comap_eq_to_hom_ne_top _ _ h2'
   · have hsub : j - s'.length < t'.length := by omega
     have hNonzero : t'.center (j - s'.length) ≠ ⊤ :=
-      e.center_ne_top_of_open_compat (j - s'.length) (by rw [BlowupSequenceData.toBlowupSequence_length]; exact hsub)
+      e.center_ne_top (j - s'.length) (by rw [BlowupSequenceData.toBlowupSequence_length]; exact hsub)
     rw [BlowupSequenceData.append_center_of_gt s' t' h]
     exact comap_eq_to_hom_ne_top _ _ hNonzero
 
@@ -1058,7 +1058,7 @@ private theorem exists_pullback_point_over_left {A A' Z Z' : Scheme.{u}} {p : A'
     _ = a := hw1
 
 private theorem mem_underlying_center_support {Y : Scheme.{u}} (d : BlowupSequenceData Y) (i : ℕ)
-    (w : ↥(d.toBlowupSequence.modelOver i)) (hw : w ∈ (d.center i).support) :
+    (w : ↥(d.toBlowupSequence.obj2 i)) (hw : w ∈ (d.center i).support) :
     w ∈ (d.toBlowupSequence.center i).support := by
   rw [BlowupSequenceData.toBlowupSequence_center]
   exact hw
@@ -1093,7 +1093,7 @@ private theorem append_omitted_center_avoids_image (s : BlowupSequenceData X) (t
     (e : ReindexedPullbackData c.finalMap t'.toBlowupSequence t.toBlowupSequence) (i : ℕ)
     (hi : i < s.length + t.length)
     (hGapIdx : ∀ j : ℕ, j < s'.length + t'.length → appendIndex s t s' t' c e j ≠ i)
-    (z : ↥((s.append4 t).toBlowupSequence.modelOver i)) (hz : z ∈ ((s.append4 t).toBlowupSequence.center i).support)
+    (z : ↥((s.append4 t).toBlowupSequence.obj2 i)) (hz : z ∈ ((s.append4 t).toBlowupSequence.center i).support)
     (x' : ↥X') :
     φ.base x' ≠ ((s.append4 t).toBlowupSequence.structureMap2 i).base z := by
   intro heq
@@ -1101,7 +1101,7 @@ private theorem append_omitted_center_avoids_image (s : BlowupSequenceData X) (t
     rw [BlowupSequenceData.toBlowupSequence_center] at hz
     exact hz
   have hBaseEq : φ.base x' = ((s.append4 t).proj i).base z :=
-    heq.trans (congrArg (fun m : (s.append4 t).toBlowupSequence.modelOver i ⟶ X => m.base z)
+    heq.trans (congrArg (fun m : (s.append4 t).toBlowupSequence.obj2 i ⟶ X => m.base z)
       (BlowupSequenceData.toBlowupSequence_proj (s.append4 t) i))
   by_cases hlt : i < s.length
   · have hobj : (s.append4 t).obj i = s.obj i := BlowupSequenceData.append_obj_of_le s t (le_of_lt hlt)
@@ -1163,7 +1163,7 @@ def append4 (s : BlowupSequenceData X) (t : BlowupSequenceData (s.obj s.length))
   isPullback := is_pullback_append_map s t s' t' c e
   step := append_underlying_sequence_step s t s' t' c e
   centerComap := append_center_eq_comap2 s t s' t' c e
-  center_ne_top_of_open_compat := append_source_center_ne_top s t s' t' c e
+  center_ne_top := append_source_center_ne_top s t s' t' c e
   omitted := append_omitted_center_avoids_image s t s' t' c e
 
 end SequenceComposition
@@ -1183,7 +1183,7 @@ theorem isPullbackAfterOmittingEmptyCenters.nonempty_reindexed_pullback_data {X 
     isPullback := ?_
     step := ?_
     centerComap := ?_
-    center_ne_top_of_open_compat := ?_
+    center_ne_top := ?_
     omitted := ?_ }⟩
   · intro j hj
     have hp : IsPullback ((e j hj).hom ≫ pullback.snd φ (s.structureMap2 (idx j)))
@@ -1220,7 +1220,7 @@ theorem isPullbackAfterOmittingEmptyCenters.nonempty_reindexed_pullback_data {X 
     have h2 : ((s.center (idx j)).comap
           ((e j (le_of_lt hj)).hom ≫ pullback.snd φ (s.structureMap2 (idx j)))).comap
           (e j (le_of_lt hj)).inv =
-        (⊤ : (s'.modelOver j).IdealSheafData).comap (e j (le_of_lt hj)).inv := by
+        (⊤ : (s'.obj2 j).IdealSheafData).comap (e j (le_of_lt hj)).inv := by
       rw [h1]
     rw [← Scheme.IdealSheafData.comap_comp, Iso.inv_hom_id_assoc,
       AlgebraicGeometry.Scheme.IdealSheafData.comap_top] at h2

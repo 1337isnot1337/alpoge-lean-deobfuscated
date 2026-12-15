@@ -32,14 +32,14 @@ theorem j_inv_ne_zero_of_no_cm {F : Type} [Field F] [NumberField F] {W : Weierst
   have hc₄ : W.c₄ = 0 := by
     rw [jInv2, div_eq_zero_iff] at hj
     exact pow_eq_zero_iff three_ne_zero |>.mp (hj.resolve_right hΔ)
-  have hC6 : W.c₆ ≠ 0 := by
-    intro h6
+  have hCSix2 : W.c₆ ≠ 0 := by
+    intro hCurveCondition
     have hrel := W.c_relation
-    rw [hc₄, h6] at hrel
+    rw [hc₄, hCurveCondition] at hrel
     have h0 : (1728 : F) * W.Δ = 0 := by simpa using hrel
     exact hΔ ((mul_eq_zero.mp h0).resolve_left (by norm_num))
   let σ : F →+* ℂ := Classical.arbitrary _
-  have hσ : σ W.c₆ ≠ 0 := (map_ne_zero σ).mpr hC6
+  have hσ : σ W.c₆ ≠ 0 := (map_ne_zero σ).mpr hCSix2
   have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   set c : ℂ := (2 * (Real.pi : ℂ)) ^ 6 * ModularForm.E₆ UpperHalfPlane.ρ / σ W.c₆ with hc
   have hc0 : c ≠ 0 :=
@@ -66,14 +66,14 @@ theorem j_inv_ne_zero_of_no_cm {F : Type} [Field F] [NumberField F] {W : Weierst
     push_cast
     linear_combination (-(n : ℂ) * μ) * UpperHalfPlane.ρ_sq
   obtain ⟨k, hk⟩ := h σ L hper _ hmul
-  have hMapAux4 : (UpperHalfPlane.ρ : ℂ).im = 0 := by rw [hk]; simp
-  exact UpperHalfPlane.ρ.im_pos.ne' hMapAux4
+  have hIm6 : (UpperHalfPlane.ρ : ℂ).im = 0 := by rw [hk]; simp
+  exact UpperHalfPlane.ρ.im_pos.ne' hIm6
 
 theorem j_inv_ne_1728_of_no_cm {F : Type} [Field F] [NumberField F] {W : WeierstrassCurve F}
     (hΔ : W.Δ ≠ 0) (h : NoComplexMultiplication W) : jInv2 W ≠ 1728 := by
   intro hj
   rw [jInv2, div_eq_iff hΔ] at hj
-  have hC6 : W.c₆ = 0 := by
+  have hCSix2 : W.c₆ = 0 := by
     have hrel := W.c_relation
     have h2 : W.c₆ ^ 2 = 0 := by linear_combination hj + hrel
     exact pow_eq_zero_iff two_ne_zero |>.mp h2
@@ -98,7 +98,7 @@ theorem j_inv_ne_1728_of_no_cm {F : Type} [Field F] [NumberField F] {W : Weierst
     · rw [hL, scaled_lattice_g2_eq_eisenstein, WeierstrassCurve.map_c₄, hμ, hc]
       have hE := eisenstein_four_at_i_ne_zero
       field_simp
-    · rw [hL, scaled_lattice_g3_eq_eisenstein, eisenstein_six_at_i_eq_zero, WeierstrassCurve.map_c₆, hC6, map_zero]
+    · rw [hL, scaled_lattice_g3_eq_eisenstein, eisenstein_six_at_i_eq_zero, WeierstrassCurve.map_c₆, hCSix2, map_zero]
       simp
   have hmul : ∀ ω ∈ L.lattice, Complex.I * ω ∈ L.lattice := by
     intro ω hω
@@ -110,7 +110,7 @@ theorem j_inv_ne_1728_of_no_cm {F : Type} [Field F] [NumberField F] {W : Weierst
     push_cast
     linear_combination -(n : ℂ) * μ * Complex.I_sq
   obtain ⟨k, hk⟩ := h σ L hper Complex.I hmul
-  have hMapAux4 := congrArg Complex.im hk
-  simp at hMapAux4
+  have hIm6 := congrArg Complex.im hk
+  simp at hIm6
 
 end ArithmeticResults.DegreeTheory

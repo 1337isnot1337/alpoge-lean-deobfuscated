@@ -29,15 +29,15 @@ variable {p : ℕ} [Fact p.Prime]
 
 private lemma satisfiesOpt_neg_iff (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (i : ℕ)
     (X : Matrix (Fin 2) (Fin 2) (ZMod p)) : SlotMatrixCondition ψ i (-X) ↔ SlotMatrixCondition ψ i X := by
-  have hDetAux4 : (-X).det = X.det := by simp [Matrix.det_neg]
-  have hNondeg : traceAdjugatePairing (-X) ψ = -traceAdjugatePairing X ψ := by simp [traceAdjugatePairing, Matrix.trace_neg]
-  have hSAux : (∃ k : ZMod p, -X = k • ψ) ↔ ∃ k : ZMod p, X = k • ψ := by
+  have hDetNeg : (-X).det = X.det := by simp [Matrix.det_neg]
+  have hPairingNeg : traceAdjugatePairing (-X) ψ = -traceAdjugatePairing X ψ := by simp [traceAdjugatePairing, Matrix.trace_neg]
+  have hNegScalarIff : (∃ k : ZMod p, -X = k • ψ) ↔ ∃ k : ZMod p, X = k • ψ := by
     constructor
     · rintro ⟨k, hk⟩
       exact ⟨-k, by rw [_root_.neg_smul, ← hk, neg_neg]⟩
     · rintro ⟨k, hk⟩
       exact ⟨-k, by rw [_root_.neg_smul, hk]⟩
-  simp only [SlotMatrixCondition, hDetAux4, hNondeg, neg_eq_zero, ne_eq, hSAux]
+  simp only [SlotMatrixCondition, hDetNeg, hPairingNeg, neg_eq_zero, ne_eq, hNegScalarIff]
 
 open Classical in
 private lemma auxCoeff_apply (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (i m : ℕ)
@@ -67,29 +67,28 @@ private lemma auxCoeff_neg (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (i m : ℕ)
 
 end Classes
 
-theorem twisted_form_construction (hL : MatrixFourierIdentities) (hW : frickeInvariance) (hE :
-    frickeIntegralExpansion) (hG : frickeGaloisAction)
-    (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ) (hR : frickeRelations) (hGen4 : jSurjectiveOrbits) (hO : jRamificationOrder)
+theorem twisted_form_construction (hL : MatrixFourierIdentities) (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG : frickeGaloisAction)
+    (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ) (hR : frickeRelations) (hSurjective6 : jSurjectiveOrbits) (hO : jRamificationOrder)
     (hT : RationalWeightApproximation) : AuxiliaryFunctionExists := by
   intro p _ t hp ht
   obtain ⟨a, ha0, ha⟩ := exists_integral_j_fourier_expansion
   have : FiniteDimensional ℚ (MatrixPrincipalPartQuotient p) :=
-    finite_dimensional_principal_part_quotient hW hE hG hS hIndexJ hGen4 ha ha0
+    finite_dimensional_principal_part_quotient hW hE hG hS hIndexJ hSurjective6 ha ha0
   have hp2 : p ≠ 2 := by omega
   have hsum := dual_aux_coeff_has_sum_neg_base hL hp2
-    (fun lam hLamBound => exists_dual_matrix_form_of_annihilator hL hW hE hG hS hIndexJ hR hGen4 hO hp ha ha0 lam hLamBound) ht
+    (fun lam hLamSpec => exists_dual_matrix_form_of_annihilator hL hW hE hG hS hIndexJ hR hSurjective6 hO hp ha ha0 lam hLamSpec) ht
   obtain ⟨m₀, hm₀, hk, w', hw', hrel⟩ := hT (MatrixPrincipalPartQuotient p)
     (Submodule.Quotient.mk (optInitialSum (diagonalWithDet t)))
     (fun i => Submodule.Quotient.mk (optMatrixSum (diagonalWithDet t) i)) (optExponentialWeight p)
     (aux_weight_pos p) hsum (3 * p ^ 2) 3 (by norm_num)
-  obtain ⟨M₀, hM5⟩ := hk
+  obtain ⟨M₀, hMZeroSpec⟩ := hk
   have hM : p ^ 2 ≤ M₀ := by
     generalize p ^ 2 = x at hm₀ ⊢
     omega
   have hw'' : ∀ i < 3 * M₀, optExponentialWeight p i / 2 ≤ (w' i : ℝ) ∧ (w' i : ℝ) ≤ 2 * optExponentialWeight p i :=
     fun i hi => hw' i (by omega)
   have hmem : primePowerPart (diagonalWithDet t) (3 * M₀) w' ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p := by
-    rw [← Submodule.Quotient.mk_eq_zero, ← hM5, ← hrel, primePowerPart, Submodule.Quotient.mk_add]
+    rw [← Submodule.Quotient.mk_eq_zero, ← hMZeroSpec, ← hrel, primePowerPart, Submodule.Quotient.mk_add]
     congr 1
     exact (map_sum (matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p).mkQ _ _).trans (by simp)
   have heven : ∀ m X, primePowerPart (diagonalWithDet t) (3 * M₀) w' (m, -X) = primePowerPart (diagonalWithDet t) (3 * M₀) w' (m, X) := by
@@ -97,10 +96,10 @@ theorem twisted_form_construction (hL : MatrixFourierIdentities) (hW : frickeInv
     classical
     simp only [primePowerPart, Finsupp.coe_add, Pi.add_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
       auxCoeff_neg, coeffFunction_neg]
-  have hEq2 : ∀ m X, primePowerPart (diagonalWithDet t) (3 * M₀) w' (m, X) ≠ 0 → (m : ZMod p) = X.det := by
-    intro m X hNonzero
+  have hCastEqDetOfNeZero : ∀ m X, primePowerPart (diagonalWithDet t) (3 * M₀) w' (m, X) ≠ 0 → (m : ZMod p) = X.det := by
+    intro m X hCoeffNeZero
     by_contra hc
-    apply hNonzero
+    apply hCoeffNeZero
     classical
     simp only [primePowerPart, Finsupp.coe_add, Pi.add_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
       auxCoeff_apply, coeffFunction_apply]
@@ -114,7 +113,7 @@ theorem twisted_form_construction (hL : MatrixFourierIdentities) (hW : frickeInv
       rintro ⟨rfl, rfl⟩
       exact hc (by simp)
     simp only [hz, h1, h2, ↓reduceIte, smul_zero, Finset.sum_const_zero, add_zero]
-  obtain ⟨F, hF, hP⟩ := exists_realization_of_even_det_support hL heven hEq2 hmem
+  obtain ⟨F, hF, hP⟩ := exists_realization_of_even_det_support hL heven hCastEqDetOfNeZero hmem
   obtain ⟨N₀, c, F', h⟩ := exists_family_of_principal_part ht hp hM hw'' hF hP
   exact ⟨N₀, M₀, c, F', h⟩
 

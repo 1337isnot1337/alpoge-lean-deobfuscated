@@ -160,67 +160,65 @@ theorem valuation_mul_pow_div {F : Type} [Field F] (w : Valuation F Γ) (P x y :
 
 theorem admissible_value_bounds {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hNSpec2 :
-        AdmissibleValueEstimates) (hSum7 : RadiusProperties)
+    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hAdmissibleEstimates2 : AdmissibleValueEstimates) (hIndexPermInvariance2 : RadiusProperties)
     (hDataZ : ¬ HasSubmaximalPairing D w u) :
     pairingRadiusBase D w δ u ≠ 0 ∧ ∀ (σ : Equiv.Perm (Fin 4)) (E : F), IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E →
       w ((∏ i, u i) ^ 2 * E ^ 7 / u (σ 0)) ≤ pairingRadiusBase D w δ u ^ 2 ∧
       (IsActiveIndex D w δ q u (σ 0) → w ((∏ i, u i) ^ 2 * E ^ 7 / u (σ 0)) = pairingRadiusBase D w δ u ^ 2) ∧
       (¬ IsActiveIndex D w δ q u (σ 0) → w ((∏ i, u i) ^ 2 * E ^ 7 / u (σ 0)) < pairingRadiusBase D w δ u ^ 2) := by
   have hS : ∀ σ : Equiv.Perm (Fin 4), ArithmeticCore.DiophantineExamples.NondegenerateSolution D (u ∘ σ) := matchedBasic_comp_perm3 D u hu
-  have hPowerAux8 := hSum7 K F D u hu w δ q h2 hA hF
-  have hRadius : ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u = pairingRadiusBase D w δ u ^ 14 := by
+  have hPowerAux8 := hIndexPermInvariance2 K F D u hu w δ q h2 hA hF
+  have hRadiusPow : ArithmeticCore.DiophantineExamples.pairingGrowth D w δ u = pairingRadiusBase D w δ u ^ 14 := by
     unfold ArithmeticCore.DiophantineExamples.pairingGrowth
     simp only [hDataZ, ↓reduceDIte]
     rfl
-  have hFour : pairingRadiusBase D w δ u ^ 14 = (pairingRadiusBase D w δ u ^ 2) ^ 7 := by rw [← pow_mul]
+  have hPowRegroup : pairingRadiusBase D w δ u ^ 14 = (pairingRadiusBase D w δ u ^ 2) ^ 7 := by rw [← pow_mul]
   have hM : pairingRadiusBase D w δ u ≠ 0 := by
     intro h
     apply hPowerAux8.1
-    rw [hRadius, h]
+    rw [hRadiusPow, h]
     exact zero_pow (by norm_num)
   have hM2 : pairingRadiusBase D w δ u ^ 2 ≠ 0 := pow_ne_zero _ hM
-  have hR : ∀ τ : Equiv.Perm (Fin 4), ArithmeticCore.DiophantineExamples.pairingGrowth D w δ (u ∘ τ) =
-      (pairingRadiusBase D w δ u ^ 2) ^ 7 := by
+  have hR : ∀ τ : Equiv.Perm (Fin 4), ArithmeticCore.DiophantineExamples.pairingGrowth D w δ (u ∘ τ) = (pairingRadiusBase D w δ u ^ 2) ^ 7 := by
     intro τ
-    rw [hPowerAux8.2.1 τ, hRadius, hFour]
+    rw [hPowerAux8.2.1 τ, hRadiusPow, hPowRegroup]
   have hle : ∀ (σ : Equiv.Perm (Fin 4)) (E : F), IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E →
       w ((∏ i, u i) ^ 2 * E ^ 7 / u (σ 0)) ≤ pairingRadiusBase D w δ u ^ 2 := by
     intro σ E hE
-    have h := ((hNSpec2 K F D (u ∘ σ) (hS σ) w δ q h2 hA hF).2 E hE).1
+    have h := ((hAdmissibleEstimates2 K F D (u ∘ σ) (hS σ) w δ q h2 hA hF).2 E hE).1
     rw [nu_comp_perm2, hR] at h
     exact pow_seven_le_iff.1 h
   refine ⟨hM, fun σ E hE => ⟨hle σ E hE, fun hr => ?_, fun hr => ?_⟩⟩
-  · obtain ⟨τ, E', hτ, hEPrime, hUnit⟩ := hr
+  · obtain ⟨τ, E', hτ, hSwapValueBound, hWeightedEq⟩ := hr
     have hT' : w ((∏ i, u i) ^ 2 * E' ^ 7 / u (τ 0)) = pairingRadiusBase D w δ u ^ 2 := by
-      rw [nu_comp_perm2, hRadius, hFour] at hUnit
-      exact le_antisymm (pow_seven_le_iff.1 hUnit.le) (pow_seven_le_iff.1 hUnit.ge)
-    have hRhoPos : (τ⁻¹ * σ : Equiv.Perm (Fin 4)) 0 = 0 := by
+      rw [nu_comp_perm2, hRadiusPow, hPowRegroup] at hWeightedEq
+      exact le_antisymm (pow_seven_le_iff.1 hWeightedEq.le) (pow_seven_le_iff.1 hWeightedEq.ge)
+    have hPermZero : (τ⁻¹ * σ : Equiv.Perm (Fin 4)) 0 = 0 := by
       simp [Equiv.Perm.mul_apply, ← hτ]
     have hcomp : (u ∘ τ) ∘ (τ⁻¹ * σ : Equiv.Perm (Fin 4)) = u ∘ σ := by
       funext x
       simp
-    have hTwoLeE : IsAdmissibleAuxiliaryValue D w δ q ((u ∘ τ) ∘ (τ⁻¹ * σ : Equiv.Perm (Fin 4))) E := hcomp ▸ hE
-    have hd := ((hNSpec2 K F D (u ∘ τ) (hS τ) w δ q h2 hA hF).2 E' hEPrime).2 _ E hRhoPos hTwoLeE
+    have hEPerm : IsAdmissibleAuxiliaryValue D w δ q ((u ∘ τ) ∘ (τ⁻¹ * σ : Equiv.Perm (Fin 4))) E := hcomp ▸ hE
+    have hd := ((hAdmissibleEstimates2 K F D (u ∘ τ) (hS τ) w δ q h2 hA hF).2 E' hSwapValueBound).2 _ E hPermZero hEPerm
     rw [nu_comp_perm2, hR, show w 2 ^ 49 = (w 2 ^ 7) ^ 7 by rw [← pow_mul], ← mul_pow] at hd
     have hd' := pow_seven_le_iff.1 hd
     rw [hτ] at hT' hd'
     set C := w ((∏ i, u i) ^ 2) / w (u (σ 0)) with hC
     rw [valuation_mul_pow_div] at hT' hd' ⊢
-    have hPow27 : w 2 ^ 7 < 1 := pow_lt_one₀ zero_le h2 (by norm_num)
+    have hW2Lt : w 2 ^ 7 < 1 := pow_lt_one₀ zero_le h2 (by norm_num)
     have hlt : C * w (E' - E) ^ 7 < C * w E' ^ 7 := by
       rw [hT']
-      refine lt_of_le_of_lt hd' (mul_lt_of_lt_one_left ?_ hPow27)
+      refine lt_of_le_of_lt hd' (mul_lt_of_lt_one_left ?_ hW2Lt)
       exact lt_of_le_of_ne zero_le (Ne.symm hM2)
     have hlt' : w (E' - E) < w E' := by
-      refine pow_seven_lt_iff.1 (lt_of_not_ge fun hControl4 => ?_)
-      exact absurd (mul_le_mul_right hControl4 C) (not_le.2 hlt)
+      refine pow_seven_lt_iff.1 (lt_of_not_ge fun hGe => ?_)
+      exact absurd (mul_le_mul_right hGe C) (not_le.2 hlt)
     have hw : w E = w E' := by
       have := Valuation.map_sub_eq_of_lt_left w hlt'
       rwa [sub_sub_cancel] at this
     rw [hw, hT']
   · refine lt_of_le_of_ne (hle σ E hE) fun h => hr ⟨σ, E, rfl, hE, ?_⟩
-    rw [nu_comp_perm2, h, hRadius, hFour]
+    rw [nu_comp_perm2, h, hRadiusPow, hPowRegroup]
 
 theorem logDeriv_mul3 {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (g h : F) (hg : g ≠ 0) (hh : h ≠ 0) : logDeriv2 D (g * h) = logDeriv2 D g + logDeriv2 D h := by
@@ -234,14 +232,14 @@ theorem pairing_lt_max_of_low {K F : Type} [Field K] [Field F] [Algebra K F] (D 
     (hi : w (u i) < n746359 w u) (hj : w (u j) < n746359 w u) : pp D w u i j < f670928 D w u := by
   classical
   have hNonzero : ∀ m, u m ≠ 0 := hu.ne
-  have hNBound : n746359 w u ≠ 0 := by
+  have hMaxNeZero5 : n746359 w u ≠ 0 := by
     intro h0
     have := hi
     rw [h0] at this
     exact (not_lt_of_ge zero_le) this
   obtain ⟨k, -, hk⟩ :=
     Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun m => w (u m)
-  have hkLe : w (u k) = n746359 w u := hk.symm
+  have hWuk : w (u k) = n746359 w u := hk.symm
   have hom : logDeriv2 D (u i / u j) = logDeriv2 D (u i / u k) - logDeriv2 D (u j / u k) := by
     have hq : u i / u k = (u i / u j) * (u j / u k) := by
       field_simp [hNonzero i, hNonzero j, hNonzero k]
@@ -252,23 +250,23 @@ theorem pairing_lt_max_of_low {K F : Type} [Field K] [Field F] [Algebra K F] (D 
     ring
   have hle : ∀ c : Fin 4 × Fin 4, pp D w u c.1 c.2 ≤ f670928 D w u := fun c =>
     Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) (Finset.mem_univ c)
-  have hN2 : (0 : Γ) < n746359 w u ^ 2 := lt_of_le_of_ne zero_le (pow_ne_zero 2 hNBound).symm
+  have hN2 : (0 : Γ) < n746359 w u ^ 2 := lt_of_le_of_ne zero_le (pow_ne_zero 2 hMaxNeZero5).symm
   rcases eq_or_ne (w (logDeriv2 D (u i / u j))) 0 with h0 | h0
   ·
-    have hProdNe4 : pp D w u i j = 0 := by
+    have hPpZero : pp D w u i j = 0 := by
       unfold pp
       rw [map_mul, map_pow, h0, zero_pow (by norm_num), mul_zero, zero_div]
-    rw [hProdNe4]
+    rw [hPpZero]
     obtain ⟨a, b, hab⟩ := hu.exists_nondegenerate_index
     have hpab : pp D w u a b ≠ 0 := by
       unfold pp
-      refine div_ne_zero ?_ (pow_ne_zero 2 hNBound)
+      refine div_ne_zero ?_ (pow_ne_zero 2 hMaxNeZero5)
       rw [map_ne_zero]
       refine mul_ne_zero (mul_ne_zero (hNonzero a) (hNonzero b)) (pow_ne_zero 7 ?_)
       unfold logDeriv2
       exact div_ne_zero hab (div_ne_zero (hNonzero a) (hNonzero b))
     exact lt_of_lt_of_le (lt_of_le_of_ne zero_le hpab.symm) (hle (a, b))
-  · have hWlEq : w (logDeriv2 D (u i / u j)) ≤ max (w (logDeriv2 D (u i / u k))) (w (logDeriv2 D (u j / u k))) := by
+  · have hUltra : w (logDeriv2 D (u i / u j)) ≤ max (w (logDeriv2 D (u i / u k))) (w (logDeriv2 D (u j / u k))) := by
       rw [hom]; exact Valuation.map_sub _ _ _
     have key : ∀ a b : Fin 4, w (u b) < n746359 w u →
         w (logDeriv2 D (u i / u j)) ≤ w (logDeriv2 D (u a / u k)) →
@@ -276,22 +274,22 @@ theorem pairing_lt_max_of_low {K F : Type} [Field K] [Field F] [Algebra K F] (D 
       intro a b hb hx hab
       unfold pp
       rw [div_lt_div_iff_of_pos_right hN2, map_mul, map_mul, map_mul, map_mul, map_pow, map_pow,
-        ← hab, hkLe]
+        ← hab, hWuk]
       have hx0 : (0 : Γ) < w (logDeriv2 D (u i / u j)) ^ 7 :=
         lt_of_le_of_ne zero_le (pow_ne_zero 7 h0).symm
-      have hXPowLt : w (logDeriv2 D (u i / u j)) ^ 7 ≤ w (logDeriv2 D (u a / u k)) ^ 7 :=
+      have hPowLe : w (logDeriv2 D (u i / u j)) ^ 7 ≤ w (logDeriv2 D (u a / u k)) ^ 7 :=
         pow_le_pow_left₀ zero_le hx 7
       have ha0 : (0 : Γ) < w (u a) := lt_of_le_of_ne zero_le ((map_ne_zero w).2 (hNonzero a)).symm
       calc w (u a) * w (u b) * w (logDeriv2 D (u i / u j)) ^ 7
           < w (u a) * n746359 w u * w (logDeriv2 D (u i / u j)) ^ 7 :=
             mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left hb ha0) hx0
-        _ ≤ w (u a) * n746359 w u * w (logDeriv2 D (u a / u k)) ^ 7 := mul_le_mul_of_nonneg_left hXPowLt zero_le
+        _ ≤ w (u a) * n746359 w u * w (logDeriv2 D (u a / u k)) ^ 7 := mul_le_mul_of_nonneg_left hPowLe zero_le
     rcases le_total (w (logDeriv2 D (u j / u k))) (w (logDeriv2 D (u i / u k))) with hxy | hxy
     · have hx : w (logDeriv2 D (u i / u j)) ≤ w (logDeriv2 D (u i / u k)) := by
-        simpa [max_eq_left hxy] using hWlEq
+        simpa [max_eq_left hxy] using hUltra
       exact lt_of_lt_of_le (key i j hj hx rfl) (hle (i, k))
     · have hx : w (logDeriv2 D (u i / u j)) ≤ w (logDeriv2 D (u j / u k)) := by
-        simpa [max_eq_right hxy] using hWlEq
+        simpa [max_eq_right hxy] using hUltra
       exact lt_of_lt_of_le (key j i hi hx (mul_comm _ _)) (hle (j, k))
 
 theorem prod_eq_perm_prod {F : Type} [Field F] (u : Fin 4 → F) (σ : Equiv.Perm (Fin 4)) :
@@ -304,14 +302,14 @@ theorem extremal_pairing_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D : 
     (h0 : w (u (σ 0)) < n746359 w u) (h2 : w (u (σ 2)) = n746359 w u) (h3 : w (u (σ 3)) = n746359 w u)
     (hE : w ((∏ i, u i) ^ 2 * ((u ∘ σ) 0 * auxiliaryExpression D δ q ((u ∘ σ) ∘ Equiv.swap 0 2) / (u ∘ σ) 2 ^ 2 +
       logDeriv2 D ((u ∘ σ) 1 / (u ∘ σ) 3) * sumLogDerivRatios D (u ∘ σ) / (u ∘ σ) 2) ^ 7 / u (σ 0)) = M ^ 2)
-    (hEPrime : w ((∏ i, u i) ^ 2 * (auxiliaryExpression D δ q ((u ∘ σ) ∘ Equiv.swap 0 2) / u (σ 2)) ^ 7 / u (σ 2)) ≤
+    (hSwapValueBound : w ((∏ i, u i) ^ 2 * (auxiliaryExpression D δ q ((u ∘ σ) ∘ Equiv.swap 0 2) / u (σ 2)) ^ 7 / u (σ 2)) ≤
       M ^ 2) :
     pp D w u (σ 0) (σ 1) = M ∧ w ((∏ i, u i) * sumLogDerivRatios D (u ∘ σ) ^ 7) / n746359 w u ^ 4 = M := by
   have hP := prod_eq_perm_prod u σ
   have hle : ∀ i, w (u i) ≤ n746359 w u := fun i =>
     Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
   have hg : sumLogDerivRatios D (u ∘ σ) = logDeriv2 D (u (σ 0) / u (σ 1)) + logDeriv2 D (u (σ 2) / u (σ 3)) := rfl
-  generalize hH : auxiliaryExpression D δ q ((u ∘ σ) ∘ Equiv.swap 0 2) = H at hE hEPrime
+  generalize hH : auxiliaryExpression D δ q ((u ∘ σ) ∘ Equiv.swap 0 2) = H at hE hSwapValueBound
   simp only [Function.comp_apply] at hE
   rw [hg] at hE ⊢
   have hk := hu (σ 0); have hs := hu (σ 1); have hr := hu (σ 2); have ht := hu (σ 3)
@@ -320,61 +318,61 @@ theorem extremal_pairing_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D : 
   have hM' : (0 : Γ) < M := zero_lt_iff.2 hM
   set P := ∏ i, u i with hPEq
   set o := logDeriv2 D (u (σ 1) / u (σ 3)) with ho
-  set one_le_I_one := logDeriv2 D (u (σ 0) / u (σ 1)) with hoLeOne
-  set three_le_two_pow_I_one := logDeriv2 D (u (σ 2) / u (σ 3)) with hScaledBound3
+  set termA := logDeriv2 D (u (σ 0) / u (σ 1)) with hoLeOne
+  set termB := logDeriv2 D (u (σ 2) / u (σ 3)) with hScaledBound3
   set N := n746359 w u with hNSpec
   set C : F := P ^ 2 / (u (σ 0) * u (σ 2)) with hC
-  have hCNonneg : w C ≠ 0 := by
+  have hWCNe : w C ≠ 0 := by
     rw [Valuation.ne_zero_iff, hC, hP]
     exact div_ne_zero (pow_ne_zero _ (by simp [hk, hs, hr, ht])) (mul_ne_zero hk hr)
-  set X : F := u (σ 2) * (u (σ 0) * H / u (σ 2) ^ 2 + o * (one_le_I_one + three_le_two_pow_I_one) / u (σ 2)) with hX
+  set X : F := u (σ 2) * (u (σ 0) * H / u (σ 2) ^ 2 + o * (termA + termB) / u (σ 2)) with hX
   set Y : F := u (σ 0) * (H / u (σ 2)) with hY
-  set Z : F := o * (one_le_I_one + three_le_two_pow_I_one) with hDataZ
+  set Z : F := o * (termA + termB) with hDataZ
   have hSubEq5 : X - Y = Z := by
     rw [hX, hY, hDataZ]; field_simp; ring
-  have firstStandardForm : C * X ^ 7 =
-      P ^ 2 * (u (σ 0) * H / u (σ 2) ^ 2 + o * (one_le_I_one + three_le_two_pow_I_one) / u (σ 2)) ^ 7 / u (σ 0) *
+  have hCX7 : C * X ^ 7 =
+      P ^ 2 * (u (σ 0) * H / u (σ 2) ^ 2 + o * (termA + termB) / u (σ 2)) ^ 7 / u (σ 0) *
         u (σ 2) ^ 6 := by
     rw [hC, hX]; field_simp; ring
-  have secondStandardForm : C * Y ^ 7 = P ^ 2 * (H / u (σ 2)) ^ 7 / u (σ 2) * u (σ 0) ^ 6 := by
+  have hCY7 : C * Y ^ 7 = P ^ 2 * (H / u (σ 2)) ^ 7 / u (σ 2) * u (σ 0) ^ 6 := by
     rw [hC, hY]; field_simp
-  have eZ : C * Z ^ 7 = (u (σ 1) * u (σ 3) * o ^ 7) * (P * (one_le_I_one + three_le_two_pow_I_one) ^ 7) := by
+  have eZ : C * Z ^ 7 = (u (σ 1) * u (σ 3) * o ^ 7) * (P * (termA + termB) ^ 7) := by
     rw [hC, hDataZ, hP]; field_simp
-  have hFiberSubset : w (C * X ^ 7) = M ^ 2 * N ^ 6 := by
-    rw [firstStandardForm, map_mul, hE, map_pow, h2]
-  have hYVal : w (C * Y ^ 7) < M ^ 2 * N ^ 6 := by
-    rw [secondStandardForm, map_mul, map_pow]
-    calc _ ≤ M ^ 2 * w (u (σ 0)) ^ 6 := mul_le_mul_of_nonneg_right hEPrime zero_le
+  have hValCX : w (C * X ^ 7) = M ^ 2 * N ^ 6 := by
+    rw [hCX7, map_mul, hE, map_pow, h2]
+  have hValCYLt : w (C * Y ^ 7) < M ^ 2 * N ^ 6 := by
+    rw [hCY7, map_mul, map_pow]
+    calc _ ≤ M ^ 2 * w (u (σ 0)) ^ 6 := mul_le_mul_of_nonneg_right hSwapValueBound zero_le
       _ < M ^ 2 * N ^ 6 := mul_lt_mul_of_pos_left (pow_lt_pow_left₀ h0 zero_le (by norm_num))
           (pow_pos hM' _)
   have hYX : w Y < w X := by
-    have h := hYVal
-    rw [← hFiberSubset, map_mul, map_mul, map_pow, map_pow] at h
+    have h := hValCYLt
+    rw [← hValCX, map_mul, map_mul, map_pow, map_pow] at h
     exact lt_of_pow_lt_pow_left₀ 7 zero_le (lt_of_mul_lt_mul_left h zero_le)
-  have coneImage : w (u (σ 1) * u (σ 3) * o ^ 7) * w (P * (one_le_I_one + three_le_two_pow_I_one) ^ 7) = M ^ 2 * N ^ 6 := by
+  have hValProd : w (u (σ 1) * u (σ 3) * o ^ 7) * w (P * (termA + termB) ^ 7) = M ^ 2 * N ^ 6 := by
     rw [← map_mul, ← eZ, ← hSubEq5, map_mul, map_pow, Valuation.map_sub_eq_of_lt_left w hYX, ← map_pow,
-      ← map_mul, hFiberSubset]
-  have hAux7 : pp D w u (σ 1) (σ 3) * (w (P * (one_le_I_one + three_le_two_pow_I_one) ^ 7) / N ^ 4) = M ^ 2 := by
+      ← map_mul, hValCX]
+  have hPpMul : pp D w u (σ 1) (σ 3) * (w (P * (termA + termB) ^ 7) / N ^ 4) = M ^ 2 := by
     unfold pp
-    rw [div_mul_div_comm, coneImage, ← pow_add, mul_div_assoc, div_self (pow_ne_zero _ hN), mul_one]
-  have hMLe7 : M ≤ w (P * (one_le_I_one + three_le_two_pow_I_one) ^ 7) / N ^ 4 := by
+    rw [div_mul_div_comm, hValProd, ← pow_add, mul_div_assoc, div_self (pow_ne_zero _ hN), mul_one]
+  have hMLe : M ≤ w (P * (termA + termB) ^ 7) / N ^ 4 := by
     refine le_of_mul_le_mul_left ?_ hM'
     calc M * M = M ^ 2 := (sq M).symm
-      _ = _ := hAux7.symm
+      _ = _ := hPpMul.symm
       _ ≤ _ := mul_le_mul_of_nonneg_right (hpp _ _) zero_le
   have hN2 : (0 : Γ) < N ^ 2 := pow_pos hN' _
-  have hNFourth : (0 : Γ) < N ^ 4 := pow_pos hN' _
-  have hFourLe2 : N ^ 4 = N ^ 2 * N ^ 2 := by rw [← pow_add]
-  have e1 : w (P * one_le_I_one ^ 7) / N ^ 4 = pp D w u (σ 0) (σ 1) := by
+  have hN4Pos : (0 : Γ) < N ^ 4 := pow_pos hN' _
+  have hN4Split : N ^ 4 = N ^ 2 * N ^ 2 := by rw [← pow_add]
+  have e1 : w (P * termA ^ 7) / N ^ 4 = pp D w u (σ 0) (σ 1) := by
     unfold pp
-    rw [← hNSpec, hP, show u (σ 0) * u (σ 1) * u (σ 2) * u (σ 3) * one_le_I_one ^ 7 =
-      u (σ 0) * u (σ 1) * one_le_I_one ^ 7 * (u (σ 2) * u (σ 3)) by ring, map_mul, map_mul w (u (σ 2)),
+    rw [← hNSpec, hP, show u (σ 0) * u (σ 1) * u (σ 2) * u (σ 3) * termA ^ 7 =
+      u (σ 0) * u (σ 1) * termA ^ 7 * (u (σ 2) * u (σ 3)) by ring, map_mul, map_mul w (u (σ 2)),
       h2, h3,
-      ← sq, hFourLe2, mul_div_mul_right _ _ (pow_ne_zero 2 hN)]
-  have e2 : w (P * three_le_two_pow_I_one ^ 7) / N ^ 4 =
+      ← sq, hN4Split, mul_div_mul_right _ _ (pow_ne_zero 2 hN)]
+  have e2 : w (P * termB ^ 7) / N ^ 4 =
       pp D w u (σ 2) (σ 3) * (w (u (σ 0)) * w (u (σ 1)) / N ^ 2) := by
     unfold pp
-    rw [← hNSpec, div_mul_div_comm, ← hFourLe2, ← map_mul, ← map_mul, hP]
+    rw [← hNSpec, div_mul_div_comm, ← hN4Split, ← map_mul, ← map_mul, hP]
     congr 2
     ring
   have hx : w (u (σ 0)) * w (u (σ 1)) / N ^ 2 < 1 := by
@@ -382,22 +380,22 @@ theorem extremal_pairing_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D : 
     calc _ ≤ w (u (σ 0)) * N := mul_le_mul_of_nonneg_left (hle _) zero_le
       _ < N * N := mul_lt_mul_of_pos_right h0 hN'
       _ = N ^ 2 := (sq N).symm
-  have hlt : w (P * three_le_two_pow_I_one ^ 7) / N ^ 4 < M := by
+  have hlt : w (P * termB ^ 7) / N ^ 4 < M := by
     rw [e2]
     calc _ ≤ M * (w (u (σ 0)) * w (u (σ 1)) / N ^ 2) := mul_le_mul_of_nonneg_right (hpp _ _) zero_le
       _ < M := mul_lt_of_lt_one_right hM' hx
-  have hsum := w.map_add one_le_I_one three_le_two_pow_I_one
-  rcases le_total (w three_le_two_pow_I_one) (w one_le_I_one) with h | h
+  have hsum := w.map_add termA termB
+  rcases le_total (w termB) (w termA) with h | h
   · rw [max_eq_left h] at hsum
-    have hLeOne2 : w (P * (one_le_I_one + three_le_two_pow_I_one) ^ 7) / N ^ 4 ≤ pp D w u (σ 0) (σ 1) := by
-      rw [← e1, div_le_div_iff_of_pos_right hNFourth, map_mul, map_mul, map_pow, map_pow]
+    have hLePp01 : w (P * (termA + termB) ^ 7) / N ^ 4 ≤ pp D w u (σ 0) (σ 1) := by
+      rw [← e1, div_le_div_iff_of_pos_right hN4Pos, map_mul, map_mul, map_pow, map_pow]
       exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ zero_le hsum 7) zero_le
-    exact ⟨le_antisymm (hpp _ _) (hMLe7.trans hLeOne2), le_antisymm (hLeOne2.trans (hpp _ _)) hMLe7⟩
+    exact ⟨le_antisymm (hpp _ _) (hMLe.trans hLePp01), le_antisymm (hLePp01.trans (hpp _ _)) hMLe⟩
   · rw [max_eq_right h] at hsum
-    have hMapLe : w (P * (one_le_I_one + three_le_two_pow_I_one) ^ 7) / N ^ 4 ≤ w (P * three_le_two_pow_I_one ^ 7) / N ^ 4 := by
-      rw [div_le_div_iff_of_pos_right hNFourth, map_mul, map_mul, map_pow, map_pow]
+    have hLeTermB : w (P * (termA + termB) ^ 7) / N ^ 4 ≤ w (P * termB ^ 7) / N ^ 4 := by
+      rw [div_le_div_iff_of_pos_right hN4Pos, map_mul, map_mul, map_pow, map_pow]
       exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ zero_le hsum 7) zero_le
-    exact absurd (hMLe7.trans_lt (hMapLe.trans_lt hlt)) (lt_irrefl _)
+    exact absurd (hMLe.trans_lt (hLeTermB.trans_lt hlt)) (lt_irrefl _)
 
 theorem delta_mul_defect_le {F : Type} [Field F] (w : Valuation F Γ) (δ : F → F) (hA : IsApproximateDerivation2 2 w δ)
     (g h : F) (hg : g ≠ 0) (hh : h ≠ 0) :
@@ -437,45 +435,45 @@ theorem halfSymbol_inv_le_max {K F : Type} [Field K] [Field F] [Algebra K F] (D 
     (w : Valuation F Γ) (δ : F → F) (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (x y : F) (hx : x ≠ 0)
     (hy : y ≠ 0) :
     w (halfSymbol D δ (1 / y) (x / y)) ≤ max (w (halfSymbol D δ x y)) (max (w (logDeriv2 D (x / y))) (w (logDeriv2 D y))) := by
-  by_cases hzAux7 : (2 : F) = 0
-  · have : halfSymbol D δ (1 / y) (x / y) = 0 := by simp [halfSymbol, hzAux7]
+  by_cases hTwoZero2 : (2 : F) = 0
+  · have : halfSymbol D δ (1 / y) (x / y) = 0 := by simp [halfSymbol, hTwoZero2]
     rw [this, map_zero]
     exact zero_le
-  have hEvalNe := D.leibniz (x / y) y
-  rw [div_mul_cancel₀ x hy, smul_eq_mul, smul_eq_mul] at hEvalNe
-  have hDBound6 := D.leibniz (1 / y) y
-  rw [one_div_mul_cancel hy, Derivation.map_one_eq_zero, smul_eq_mul, smul_eq_mul] at hDBound6
-  have hDeriv16 : D (x / y) = (D x - x / y * D y) / y := by
+  have hLeibnizDiv := D.leibniz (x / y) y
+  rw [div_mul_cancel₀ x hy, smul_eq_mul, smul_eq_mul] at hLeibnizDiv
+  have hLeibnizInv := D.leibniz (1 / y) y
+  rw [one_div_mul_cancel hy, Derivation.map_one_eq_zero, smul_eq_mul, smul_eq_mul] at hLeibnizInv
+  have hDDiv : D (x / y) = (D x - x / y * D y) / y := by
     rw [eq_div_iff hy]
-    linear_combination -hEvalNe
-  have hDerivInv2 : D (1 / y) = -(1 / y * D y) / y := by
+    linear_combination -hLeibnizDiv
+  have hDInv : D (1 / y) = -(1 / y * D y) / y := by
     rw [eq_div_iff hy]
-    linear_combination -hDBound6
-  set e2 := δ (1 / y) / (1 / y) + δ y / y with hESq
-  set e3 := δ (x / y) / (x / y) - δ x / x + δ y / y with hSmallE
-  have auxiliaryBlockCompatibility : halfSymbol D δ (1 / y) (x / y) =
-      halfSymbol D δ x y + e2 / 2 * logDeriv2 D (x / y) + e3 / 2 * logDeriv2 D y := by
-    simp only [halfSymbol, symbol, logDeriv2, hESq, hSmallE]
-    rw [hDeriv16, hDerivInv2]
+    linear_combination -hLeibnizInv
+  set e2 := δ (1 / y) / (1 / y) + δ y / y with hInvErrorDef
+  set ratioError2 := δ (x / y) / (x / y) - δ x / x + δ y / y with hRatioErrorDef
+  have hJetDiv : halfSymbol D δ (1 / y) (x / y) =
+      halfSymbol D δ x y + e2 / 2 * logDeriv2 D (x / y) + ratioError2 / 2 * logDeriv2 D y := by
+    simp only [halfSymbol, symbol, logDeriv2, hInvErrorDef, hRatioErrorDef]
+    rw [hDDiv, hDInv]
     field_simp
     ring
-  have b2 : w e2 ≤ w 2 := by
+  have hE2Le : w e2 ≤ w 2 := by
     have h1 := delta_mul_defect_le w δ hA (1 / y) y (one_div_ne_zero hy) hy
     rw [one_div_mul_cancel hy, div_one] at h1
-    have e : e2 = δ 1 - (δ 1 - δ (1 / y) / (1 / y) - δ y / y) := by rw [hESq]; ring
+    have e : e2 = δ 1 - (δ 1 - δ (1 / y) / (1 / y) - δ y / y) := by rw [hInvErrorDef]; ring
     rw [e]
     exact Valuation.map_sub_le w (delta_one_le w δ hA) h1
-  have first_index_card_le_two_pow_T : w e3 ≤ w 2 := by
+  have hCoeffLe : w ratioError2 ≤ w 2 := by
     have h1 := delta_mul_defect_le w δ hA (x / y) y (div_ne_zero hx hy) hy
     rw [div_mul_cancel₀ x hy] at h1
-    have e : e3 = -(δ x / x - δ (x / y) / (x / y) - δ y / y) := by rw [hSmallE]; ring
+    have e : ratioError2 = -(δ x / x - δ (x / y) / (x / y) - δ y / y) := by rw [hRatioErrorDef]; ring
     rw [e, Valuation.map_neg]
     exact h1
-  rw [auxiliaryBlockCompatibility]
+  rw [hJetDiv]
   refine Valuation.map_add_le w (Valuation.map_add_le w (le_max_left _ _) ?_) ?_
-  · exact (valuation_mul_le_of_le_one w _ _ (div_two_le_one2 w hzAux7 e2 b2)).trans
+  · exact (valuation_mul_le_of_le_one w _ _ (div_two_le_one2 w hTwoZero2 e2 hE2Le)).trans
       ((le_max_left _ _).trans (le_max_right _ _))
-  · exact (valuation_mul_le_of_le_one w _ _ (div_two_le_one2 w hzAux7 e3 first_index_card_le_two_pow_T)).trans
+  · exact (valuation_mul_le_of_le_one w _ _ (div_two_le_one2 w hTwoZero2 ratioError2 hCoeffLe)).trans
       ((le_max_right _ _).trans (le_max_right _ _))
 
 theorem pow_seven_le_of_le_max (c X A B E M : Γ) (hX : X ≤ max A (max B E)) (hA : c * A ^ 7 ≤ M)
@@ -506,37 +504,37 @@ theorem valuation_halfSymbol_comm {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem halfSymbol_term_le {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (u : Fin 4 → F) (hu : ∀ i, u i ≠ 0) (h2 : w 2 < 1)
     (hA : IsApproximateDerivation2 2 w δ) (M : Γ) (hpp : ∀ i j, pp D w u i j ≤ M)
-    (hjk : ∀ k, normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k) ≤ M) (i j l : Fin 4) (hij : i ≠ j) (hIL : i ≠ l)
+    (hjk : ∀ k, normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k) ≤ M) (i j l : Fin 4) (hij : i ≠ j) (hilNe : i ≠ l)
     (hjl : j ≠ l) (hN : ∀ m, m ≠ i → w (u m) = n746359 w u) :
     w (u i) / n746359 w u * w (halfSymbol D δ (u l / u j) (u i / u j)) ^ 7 ≤ M := by
-  have hNBound : n746359 w u ≠ 0 := by
+  have hMaxNeZero5 : n746359 w u ≠ 0 := by
     rw [← hN j (Ne.symm hij)]
     exact (Valuation.ne_zero_iff w).2 (hu j)
   have hle : w (u i) ≤ n746359 w u := Finset.le_sup (f := fun k => w (u k)) (Finset.mem_univ i)
   have hc : w (u i) / n746359 w u ≤ 1 := by
     rw [div_eq_mul_inv]
     calc w (u i) * (n746359 w u)⁻¹ ≤ n746359 w u * (n746359 w u)⁻¹ := mul_le_mul_left hle _
-      _ = 1 := mul_inv_cancel₀ hNBound
-  have hProdBound : w (∏ k, u k) = w (u i) * n746359 w u ^ 3 := by
+      _ = 1 := mul_inv_cancel₀ hMaxNeZero5
+  have hProdVal : w (∏ k, u k) = w (u i) * n746359 w u ^ 3 := by
     have e : ∏ k ∈ Finset.univ.erase i, w (u k) = ∏ _k ∈ Finset.univ.erase i, n746359 w u :=
       Finset.prod_congr rfl fun k hk => hN k (Finset.ne_of_mem_erase hk)
     rw [map_prod, ← Finset.mul_prod_erase _ _ (Finset.mem_univ i), e, Finset.prod_const,
       Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
-  have hRatioBound3 : ∀ p q, p ≠ q → w (u i) / n746359 w u * w (logDeriv2 D (u p / u q)) ^ 7 ≤ M := by
+  have hPairBound : ∀ p q, p ≠ q → w (u i) / n746359 w u * w (logDeriv2 D (u p / u q)) ^ 7 ≤ M := by
     intro p q hpq
     have h := hpp p q
     unfold pp at h
     rw [map_mul, map_mul, map_pow] at h
     by_cases hp : p = i
     · rw [hp] at h ⊢
-      rw [hN q (fun hq => hpq (hp.trans hq.symm)), mul_div_sq _ _ _ hNBound] at h
+      rw [hN q (fun hq => hpq (hp.trans hq.symm)), mul_div_sq _ _ _ hMaxNeZero5] at h
       exact h
     · rw [hN p hp] at h
       by_cases hq : q = i
       · rw [hq] at h ⊢
-        rw [mul_comm (n746359 w u) (w (u i)), mul_div_sq _ _ _ hNBound] at h
+        rw [mul_comm (n746359 w u) (w (u i)), mul_div_sq _ _ _ hMaxNeZero5] at h
         exact h
-      · rw [hN q hq, ← pow_two (n746359 w u), mul_div_right_comm, div_self (pow_ne_zero 2 hNBound),
+      · rw [hN q hq, ← pow_two (n746359 w u), mul_div_right_comm, div_self (pow_ne_zero 2 hMaxNeZero5),
           one_mul] at h
         exact le_trans (mul_le_of_le_one_left' hc) h
   have base : ∀ m a b d : Fin 4, Equiv.swap 0 m 1 = a → Equiv.swap 0 m 2 = b →
@@ -546,70 +544,70 @@ theorem halfSymbol_term_le {K F : Type} [Field K] [Field F] [Algebra K F] (D : D
     unfold normalizedRankWeight at h
     rw [coord_max_comp_perm5] at h
     simp only [Function.comp_apply] at h
-    rw [Equiv.prod_comp (Equiv.swap 0 m) u, map_mul, map_pow, hProdBound,
-      mul_pow_div_pow_succ _ _ _ hNBound 3 4 rfl, ha, hb, hd] at h
+    rw [Equiv.prod_comp (Equiv.swap 0 m) u, map_mul, map_pow, hProdVal,
+      mul_pow_div_pow_succ _ _ _ hMaxNeZero5 3 4 rfl, ha, hb, hd] at h
     exact h
-  have swapLabel : ∀ a b d : Fin 4, w (u i) / n746359 w u * w (halfSymbol D δ (u a / u d) (u b / u d)) ^ 7 ≤ M →
+  have hJetBoundImp : ∀ a b d : Fin 4, w (u i) / n746359 w u * w (halfSymbol D δ (u a / u d) (u b / u d)) ^ 7 ≤ M →
       w (u i) / n746359 w u * w (halfSymbol D δ (u b / u d) (u a / u d)) ^ 7 ≤ M := by
     intro a b d h
     rwa [valuation_halfSymbol_comm]
-  have liftArgumentPerm : ∀ a b d : Fin 4, a ≠ b → b ≠ d →
+  have hJetBoundImpNe : ∀ a b d : Fin 4, a ≠ b → b ≠ d →
       w (u i) / n746359 w u * w (halfSymbol D δ (u a / u d) (u b / u d)) ^ 7 ≤ M →
       w (u i) / n746359 w u * w (halfSymbol D δ (u d / u b) (u a / u b)) ^ 7 ≤ M := by
-    intro a b d hab hBounded3 h
+    intro a b d hab hBD h
     have e := halfSymbol_inv_le_max D w δ h2 hA (u a / u d) (u b / u d) (div_ne_zero (hu a) (hu d))
       (div_ne_zero (hu b) (hu d))
     rw [one_div_div, div_div_div_cancel_right₀ (hu d)] at e
-    exact pow_seven_le_of_le_max _ _ _ _ _ _ e h (hRatioBound3 a b hab) (hRatioBound3 b d hBounded3)
-  clear hpp hjk hProdBound hc hle
+    exact pow_seven_le_of_le_max _ _ _ _ _ _ e h (hPairBound a b hab) (hPairBound b d hBD)
+  clear hpp hjk hProdVal hc hle
   fin_cases i <;> fin_cases j <;> fin_cases l <;>
     first
       | exact absurd rfl hij
-      | exact absurd rfl hIL
+      | exact absurd rfl hilNe
       | exact absurd rfl hjl
       | exact base 0 _ _ _ (by decide) (by decide) (by decide)
-      | exact swapLabel _ _ _ <|
+      | exact hJetBoundImp _ _ _ <|
           base 0 _ _ _ (by decide) (by decide) (by decide)
-      | exact liftArgumentPerm _ _ _ (by decide) (by decide) <|
+      | exact hJetBoundImpNe _ _ _ (by decide) (by decide) <|
           base 0 _ _ _ (by decide) (by decide) (by decide)
-      | exact liftArgumentPerm _ _ _ (by decide) (by decide) <| liftArgumentPerm _ _ _ (by decide) (by decide) <|
+      | exact hJetBoundImpNe _ _ _ (by decide) (by decide) <| hJetBoundImpNe _ _ _ (by decide) (by decide) <|
           base 0 _ _ _ (by decide) (by decide) (by decide)
-      | exact swapLabel _ _ _ <| liftArgumentPerm _ _ _ (by decide) (by decide) <|
+      | exact hJetBoundImp _ _ _ <| hJetBoundImpNe _ _ _ (by decide) (by decide) <|
           base 0 _ _ _ (by decide) (by decide) (by decide)
-      | exact liftArgumentPerm _ _ _ (by decide) (by decide) <| swapLabel _ _ _ <|
+      | exact hJetBoundImpNe _ _ _ (by decide) (by decide) <| hJetBoundImp _ _ _ <|
           base 0 _ _ _ (by decide) (by decide) (by decide)
       | exact base 1 _ _ _ (by decide) (by decide) (by decide)
-      | exact swapLabel _ _ _ <|
+      | exact hJetBoundImp _ _ _ <|
           base 1 _ _ _ (by decide) (by decide) (by decide)
-      | exact liftArgumentPerm _ _ _ (by decide) (by decide) <|
+      | exact hJetBoundImpNe _ _ _ (by decide) (by decide) <|
           base 1 _ _ _ (by decide) (by decide) (by decide)
-      | exact liftArgumentPerm _ _ _ (by decide) (by decide) <| liftArgumentPerm _ _ _ (by decide) (by decide) <|
+      | exact hJetBoundImpNe _ _ _ (by decide) (by decide) <| hJetBoundImpNe _ _ _ (by decide) (by decide) <|
           base 1 _ _ _ (by decide) (by decide) (by decide)
-      | exact swapLabel _ _ _ <| liftArgumentPerm _ _ _ (by decide) (by decide) <|
+      | exact hJetBoundImp _ _ _ <| hJetBoundImpNe _ _ _ (by decide) (by decide) <|
           base 1 _ _ _ (by decide) (by decide) (by decide)
-      | exact liftArgumentPerm _ _ _ (by decide) (by decide) <| swapLabel _ _ _ <|
+      | exact hJetBoundImpNe _ _ _ (by decide) (by decide) <| hJetBoundImp _ _ _ <|
           base 1 _ _ _ (by decide) (by decide) (by decide)
       | exact base 2 _ _ _ (by decide) (by decide) (by decide)
-      | exact swapLabel _ _ _ <|
+      | exact hJetBoundImp _ _ _ <|
           base 2 _ _ _ (by decide) (by decide) (by decide)
-      | exact liftArgumentPerm _ _ _ (by decide) (by decide) <|
+      | exact hJetBoundImpNe _ _ _ (by decide) (by decide) <|
           base 2 _ _ _ (by decide) (by decide) (by decide)
-      | exact liftArgumentPerm _ _ _ (by decide) (by decide) <| liftArgumentPerm _ _ _ (by decide) (by decide) <|
+      | exact hJetBoundImpNe _ _ _ (by decide) (by decide) <| hJetBoundImpNe _ _ _ (by decide) (by decide) <|
           base 2 _ _ _ (by decide) (by decide) (by decide)
-      | exact swapLabel _ _ _ <| liftArgumentPerm _ _ _ (by decide) (by decide) <|
+      | exact hJetBoundImp _ _ _ <| hJetBoundImpNe _ _ _ (by decide) (by decide) <|
           base 2 _ _ _ (by decide) (by decide) (by decide)
-      | exact liftArgumentPerm _ _ _ (by decide) (by decide) <| swapLabel _ _ _ <|
+      | exact hJetBoundImpNe _ _ _ (by decide) (by decide) <| hJetBoundImp _ _ _ <|
           base 2 _ _ _ (by decide) (by decide) (by decide)
       | exact base 3 _ _ _ (by decide) (by decide) (by decide)
-      | exact swapLabel _ _ _ <|
+      | exact hJetBoundImp _ _ _ <|
           base 3 _ _ _ (by decide) (by decide) (by decide)
-      | exact liftArgumentPerm _ _ _ (by decide) (by decide) <|
+      | exact hJetBoundImpNe _ _ _ (by decide) (by decide) <|
           base 3 _ _ _ (by decide) (by decide) (by decide)
-      | exact liftArgumentPerm _ _ _ (by decide) (by decide) <| liftArgumentPerm _ _ _ (by decide) (by decide) <|
+      | exact hJetBoundImpNe _ _ _ (by decide) (by decide) <| hJetBoundImpNe _ _ _ (by decide) (by decide) <|
           base 3 _ _ _ (by decide) (by decide) (by decide)
-      | exact swapLabel _ _ _ <| liftArgumentPerm _ _ _ (by decide) (by decide) <|
+      | exact hJetBoundImp _ _ _ <| hJetBoundImpNe _ _ _ (by decide) (by decide) <|
           base 3 _ _ _ (by decide) (by decide) (by decide)
-      | exact liftArgumentPerm _ _ _ (by decide) (by decide) <| swapLabel _ _ _ <|
+      | exact hJetBoundImpNe _ _ _ (by decide) (by decide) <| hJetBoundImp _ _ _ <|
           base 3 _ _ _ (by decide) (by decide) (by decide)
 
 theorem matchedBasic_comp_perm4 {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
@@ -630,13 +628,12 @@ theorem max_pow_seven_le {c B a b : Γ} (ha : c * a ^ 7 ≤ B) (hb : c * b ^ 7 �
 
 theorem pairing_mul_lt_sq_low_first {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hScaleBound13 :
-        WeightedSymbolSumBounds) (M : Γ) (hM : M ≠ 0)
+    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hAuxiliaryEstimate2 : WeightedSymbolSumBounds) (M : Γ) (hM : M ≠ 0)
     (hpp : ∀ i j, pp D w u i j ≤ M) (hjk : ∀ k, normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k) ≤ M)
     (hu1 : w (u 1) = n746359 w u) (hu2 : w (u 2) = n746359 w u) (hu3 : w (u 3) = n746359 w u)
-    (hUpperBound : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 2 →
+    (hPermTwoEq : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 2 →
       w ((∏ i, u i) ^ 2 * (auxiliaryExpression D δ q (u ∘ σ) / u (σ 0)) ^ 7 / u (σ 0)) < M ^ 2)
-    (hTCube : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 3 →
+    (hPermValue : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 3 →
       w ((∏ i, u i) ^ 2 * (auxiliaryExpression D δ q (u ∘ σ) / u (σ 0)) ^ 7 / u (σ 0)) < M ^ 2) :
     pp D w u 0 1 * (w ((∏ i, u i) * sumLogDerivRatios D u ^ 7) / n746359 w u ^ 4) < M ^ 2 := by
   have hNonzero : ∀ i, u i ≠ 0 := hu.ne
@@ -647,25 +644,25 @@ theorem pairing_mul_lt_sq_low_first {K F : Type} [Field K] [IsAlgClosed K] [Char
   have ha0 : w (u 0) ≤ n746359 w u := by
     unfold n746359
     exact Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 0)
-  have hRewrite12 : ∀ m, m ≠ (0 : Fin 4) → w (u m) = n746359 w u := by
+  have hOthersMax : ∀ m, m ≠ (0 : Fin 4) → w (u m) = n746359 w u := by
     intro m hm
     fin_cases m
     · exact absurd rfl hm
     · exact hu1
     · exact hu2
     · exact hu3
-  have hJ3 : ∀ l : Fin 4, l ≠ 0 → l ≠ 1 →
+  have hJetCoeffBound : ∀ l : Fin 4, l ≠ 0 → l ≠ 1 →
       w (u 0) * w (halfSymbol D δ (u l / u 1) (u 0 / u 1)) ^ 7 ≤ M * n746359 w u := by
-    intro l hLowerBound hLamBound2
-    have h := halfSymbol_term_le D w δ u hNonzero h2 hA M hpp hjk 0 1 l (by decide) (Ne.symm hLowerBound)
-      (Ne.symm hLamBound2) hRewrite12
+    intro l hlNeZero6 hLamBound2
+    have h := halfSymbol_term_le D w δ u hNonzero h2 hA M hpp hjk 0 1 l (by decide) (Ne.symm hlNeZero6)
+      (Ne.symm hLamBound2) hOthersMax
     rwa [div_mul_eq_mul_div, div_le_iff₀ hNPos] at h
   have hom : ∀ l : Fin 4, l ≠ 0 → l ≠ 1 →
       w (u 0) * w (logDeriv2 D (u l / u 1)) ^ 7 ≤ M * n746359 w u := by
-    intro l hLowerBound hLamBound2
+    intro l hlNeZero6 hLamBound2
     have h := hpp l 1
     unfold pp at h
-    rw [div_le_iff₀ (pow_pos hNPos 2), map_mul, map_mul, map_pow, hRewrite12 l hLowerBound, hu1] at h
+    rw [div_le_iff₀ (pow_pos hNPos 2), map_mul, map_mul, map_pow, hOthersMax l hlNeZero6, hu1] at h
     refine (mul_le_mul_iff_of_pos_right hNPos).mp ?_
     calc w (u 0) * w (logDeriv2 D (u l / u 1)) ^ 7 * n746359 w u
         ≤ n746359 w u * w (logDeriv2 D (u l / u 1)) ^ 7 * n746359 w u := by
@@ -686,28 +683,28 @@ theorem pairing_mul_lt_sq_low_first {K F : Type} [Field K] [IsAlgClosed K] [Char
     (w (logDeriv2 D (u 0 / u 1))) with hm
   have hmM : w (u 0) * m ^ 7 ≤ M * n746359 w u := by
     refine max_pow_seven_le (max_pow_seven_le ?_ ?_) hBlock01
-    · exact max_pow_seven_le (hJ3 3 (by decide) (by decide))
+    · exact max_pow_seven_le (hJetCoeffBound 3 (by decide) (by decide))
         (max_pow_seven_le (hom 3 (by decide) (by decide)) hBlock01)
-    · exact max_pow_seven_le (hJ3 2 (by decide) (by decide))
+    · exact max_pow_seven_le (hJetCoeffBound 2 (by decide) (by decide))
         (max_pow_seven_le (hom 2 (by decide) (by decide)) hBlock01)
   set σ : Equiv.Perm (Fin 4) := Equiv.swap 0 2 * Equiv.swap 1 3 with hσ
   have s0 : σ 0 = 2 := by rw [hσ]; decide
   have s1 : σ 1 = 3 := by rw [hσ]; decide
   have s2 : σ 2 = 0 := by rw [hσ]; decide
-  have hSumEstimate3 : σ 3 = 1 := by rw [hσ]; decide
+  have hSigma3 : σ 3 = 1 := by rw [hσ]; decide
   have hSwapZero3 : (σ * Equiv.swap 0 1 : Equiv.Perm (Fin 4)) 0 = 3 := by rw [hσ]; decide
   have v0 : (u ∘ σ) 0 = u 2 := by simp only [Function.comp_apply, s0]
   have v1 : (u ∘ σ) 1 = u 3 := by simp only [Function.comp_apply, s1]
   have v2 : (u ∘ σ) 2 = u 0 := by simp only [Function.comp_apply, s2]
-  have v3 : (u ∘ σ) 3 = u 1 := by simp only [Function.comp_apply, hSumEstimate3]
-  have hK := (hScaleBound13 K F D (u ∘ σ) (matchedBasic_comp_perm4 D u hu σ) w δ q h2 hA hF
+  have v3 : (u ∘ σ) 3 = u 1 := by simp only [Function.comp_apply, hSigma3]
+  have hK := (hAuxiliaryEstimate2 K F D (u ∘ σ) (matchedBasic_comp_perm4 D u hu σ) w δ q h2 hA hF
     (by rw [coord_max_comp_perm5, v3]; exact hu1)).2
   simp only [sumLogDerivRatios, v0, v1, v2, v3] at hK
   set A := auxiliaryExpression D δ q (u ∘ σ) with hADef
   set B := auxiliaryExpression D δ q ((u ∘ σ) ∘ Equiv.swap 0 1) with hBDef
-  have hHundredLeTSq := hUpperBound σ s0
+  have hHundredLeTSq := hPermTwoEq σ s0
   rw [s0] at hHundredLeTSq
-  have hOutsideT := hTCube (σ * Equiv.swap 0 1 : Equiv.Perm (Fin 4)) hSwapZero3
+  have hOutsideT := hPermValue (σ * Equiv.swap 0 1 : Equiv.Perm (Fin 4)) hSwapZero3
   have hc : u ∘ ⇑(σ * Equiv.swap 0 1 : Equiv.Perm (Fin 4)) = (u ∘ σ) ∘ Equiv.swap 0 1 := rfl
   rw [hc, hSwapZero3] at hOutsideT
   set K0 := u 3 ^ 2 * A + u 2 ^ 2 * B -
@@ -720,13 +717,13 @@ theorem pairing_mul_lt_sq_low_first {K F : Type} [Field K] [IsAlgClosed K] [Char
     · exact le_max_of_le_left (le_max_right _ _)
     · exact le_max_right _ _
   set T := logDeriv2 D (u 0 / u 1) * sumLogDerivRatios D u with hT
-  have hETBound : T = u 3 * (A / u 2) + u 2 * (B / u 3) - K0 / (u 2 * u 3) := by
+  have hTExpand : T = u 3 * (A / u 2) + u 2 * (B / u 3) - K0 / (u 2 * u 3) := by
     rw [hT, hK0, sumLogDerivRatios]
     field_simp [hNonzero 2, hNonzero 3]
     ring
-  have hTLe3 : w T ≤
+  have hWTLe : w T ≤
       max (max (w (u 3 * (A / u 2))) (w (u 2 * (B / u 3)))) (w (K0 / (u 2 * u 3))) := by
-    rw [hETBound]
+    rw [hTExpand]
     exact (w.map_sub _ _).trans (max_le_max (w.map_add _ _) le_rfl)
   set C := u 0 ^ 2 * u 1 ^ 2 * u 2 * u 3 with hC
   unfold pp
@@ -741,9 +738,9 @@ theorem pairing_mul_lt_sq_low_first {K F : Type} [Field K] [IsAlgClosed K] [Char
     refine lt_of_le_of_lt ?_ h
     rw [map_mul w C (T ^ 7), map_mul w C (Y ^ 7), map_pow, map_pow]
     exact mul_le_mul' le_rfl (pow_le_pow_left₀ zero_le hTY 7)
-  have hNLe4 : n746359 w u ^ 2 * n746359 w u ^ 4 = n746359 w u ^ 6 := by rw [← pow_add]
-  rw [hNLe4] at hY ⊢
-  rcases le_max_iff.mp hTLe3 with h | h
+  have hNPowSix : n746359 w u ^ 2 * n746359 w u ^ 4 = n746359 w u ^ 6 := by rw [← pow_add]
+  rw [hNPowSix] at hY ⊢
+  rcases le_max_iff.mp hWTLe with h | h
   · rcases le_max_iff.mp h with h | h
     · refine hY _ h ?_
       have e : C * (u 3 * (A / u 2)) ^ 7 = (∏ i, u i) ^ 2 * (A / u 2) ^ 7 / u 2 * u 3 ^ 6 := by
@@ -860,13 +857,12 @@ theorem halfSymbol_term_rotate_le {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem pairing_mul_lt_sq_low_second {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hScaleBound13 :
-        WeightedSymbolSumBounds) (M : Γ) (hM : M ≠ 0)
+    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hAuxiliaryEstimate2 : WeightedSymbolSumBounds) (M : Γ) (hM : M ≠ 0)
     (hpp : ∀ i j, pp D w u i j ≤ M) (hjk : ∀ k, normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k) ≤ M)
     (hu0 : w (u 0) = n746359 w u) (hu2 : w (u 2) = n746359 w u) (hu3 : w (u 3) = n746359 w u)
-    (hUpperBound : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 2 →
+    (hPermTwoEq : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 2 →
       w ((∏ i, u i) ^ 2 * (auxiliaryExpression D δ q (u ∘ σ) / u (σ 0)) ^ 7 / u (σ 0)) < M ^ 2)
-    (hTCube : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 3 →
+    (hPermValue : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 3 →
       w ((∏ i, u i) ^ 2 * (auxiliaryExpression D δ q (u ∘ σ) / u (σ 0)) ^ 7 / u (σ 0)) < M ^ 2) :
     pp D w u 1 0 * (w ((∏ i, u i) * sumLogDerivRatios D (u ∘ ⇑(Equiv.swap 0 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4))) ^ 7) /
       n746359 w u ^ 4) < M ^ 2 := by
@@ -874,7 +870,7 @@ theorem pairing_mul_lt_sq_low_second {K F : Type} [Field K] [IsAlgClosed K] [Cha
   have e0 : τ 0 = 1 := by rw [hτ]; decide
   have e1 : τ 1 = 0 := by rw [hτ]; decide
   have e2 : τ 2 = 3 := by rw [hτ]; decide
-  have e3 : τ 3 = 2 := by rw [hτ]; decide
+  have ratioError2 : τ 3 = 2 := by rw [hτ]; decide
   have hNonzero := hu.ne
   have hP : ∏ i, (u ∘ τ) i = ∏ i, u i := Equiv.prod_comp τ u
   have hN : n746359 w (u ∘ τ) = n746359 w u := coord_max_comp_perm5 w u τ
@@ -883,71 +879,70 @@ theorem pairing_mul_lt_sq_low_second {K F : Type} [Field K] [IsAlgClosed K] [Cha
     unfold pp at this ⊢
     rw [hN]
     exact this
-  have hProductNonneg2 : ∀ a b c e : Fin 4, ∏ i, u i = u a * u b * (u c * u e) →
+  have hProdSplit : ∀ a b c e : Fin 4, ∏ i, u i = u a * u b * (u c * u e) →
       w ((∏ i, u i) * logDeriv2 D (u a / u b) ^ 7) / n746359 w u ^ 4 ≤ M := fun a b c e h =>
     (logDeriv_term_le_pairing D w u hNonzero a b c e h).trans (hpp a b)
-  have hK6 : w ((∏ i, u i) * halfSymbol D δ (u 1 / u 3) (u 2 / u 3) ^ 7) / n746359 w u ^ 4 ≤ M := by
+  have hBound123 : w ((∏ i, u i) * halfSymbol D δ (u 1 / u 3) (u 2 / u 3) ^ 7) / n746359 w u ^ 4 ≤ M := by
     have := hjk 0
     rw [auxTerm_comp_perm] at this
     exact this
-  have k1_2 : w ((∏ i, u i) * halfSymbol D δ (u 0 / u 3) (u 2 / u 3) ^ 7) / n746359 w u ^ 4 ≤ M := by
+  have hBound023 : w ((∏ i, u i) * halfSymbol D δ (u 0 / u 3) (u 2 / u 3) ^ 7) / n746359 w u ^ 4 ≤ M := by
     have := hjk 1
     rw [auxTerm_comp_perm] at this
     exact this
-  have k2 : w ((∏ i, u i) * halfSymbol D δ (u 0 / u 3) (u 1 / u 3) ^ 7) / n746359 w u ^ 4 ≤ M := by
+  have hBound013 : w ((∏ i, u i) * halfSymbol D δ (u 0 / u 3) (u 1 / u 3) ^ 7) / n746359 w u ^ 4 ≤ M := by
     have := hjk 2
     rw [auxTerm_comp_perm, halfSymbol_term_comm] at this
     exact this
-  have hLower8 : w ((∏ i, u i) * halfSymbol D δ (u 1 / u 0) (u 2 / u 0) ^ 7) / n746359 w u ^ 4 ≤ M := by
+  have hBound120 : w ((∏ i, u i) * halfSymbol D δ (u 1 / u 0) (u 2 / u 0) ^ 7) / n746359 w u ^ 4 ≤ M := by
     have := hjk 3
     rw [auxTerm_comp_perm] at this
     exact this
-  have hIndexBound4 : ∀ k, normalizedRankWeight D w δ ((u ∘ τ) ∘ Equiv.swap 0 k) ≤ M := by
+  have hSwapBound : ∀ k, normalizedRankWeight D w δ ((u ∘ τ) ∘ Equiv.swap 0 k) ≤ M := by
     intro k
     rw [show (u ∘ ⇑τ) ∘ ⇑(Equiv.swap 0 k) = u ∘ ⇑(τ * Equiv.swap 0 k) from rfl, auxTerm_comp_perm]
     fin_cases k
     · show w ((∏ i, u i) * halfSymbol D δ (u 0 / u 2) (u 3 / u 2) ^ 7) / n746359 w u ^ 4 ≤ M
       rw [halfSymbol_term_comm]
-      exact halfSymbol_term_rotate_le D w δ h2 hA u hNonzero _ _ M 0 2 3 k1_2
-        (hProductNonneg2 0 2 1 3 (by rw [Fin.prod_univ_four]; ring))
-        (hProductNonneg2 2 3 0 1 (by rw [Fin.prod_univ_four]; ring))
+      exact halfSymbol_term_rotate_le D w δ h2 hA u hNonzero _ _ M 0 2 3 hBound023
+        (hProdSplit 0 2 1 3 (by rw [Fin.prod_univ_four]; ring))
+        (hProdSplit 2 3 0 1 (by rw [Fin.prod_univ_four]; ring))
     · show w ((∏ i, u i) * halfSymbol D δ (u 1 / u 2) (u 3 / u 2) ^ 7) / n746359 w u ^ 4 ≤ M
       rw [halfSymbol_term_comm]
-      exact halfSymbol_term_rotate_le D w δ h2 hA u hNonzero _ _ M 1 2 3 hK6
-        (hProductNonneg2 1 2 0 3 (by rw [Fin.prod_univ_four]; ring))
-        (hProductNonneg2 2 3 0 1 (by rw [Fin.prod_univ_four]; ring))
+      exact halfSymbol_term_rotate_le D w δ h2 hA u hNonzero _ _ M 1 2 3 hBound123
+        (hProdSplit 1 2 0 3 (by rw [Fin.prod_univ_four]; ring))
+        (hProdSplit 2 3 0 1 (by rw [Fin.prod_univ_four]; ring))
     · show w ((∏ i, u i) * halfSymbol D δ (u 0 / u 2) (u 1 / u 2) ^ 7) / n746359 w u ^ 4 ≤ M
-      exact halfSymbol_term_rotate_le D w δ h2 hA u hNonzero _ _ M 1 2 0 hLower8
-        (hProductNonneg2 1 2 0 3 (by rw [Fin.prod_univ_four]; ring))
-        (hProductNonneg2 2 0 1 3 (by rw [Fin.prod_univ_four]; ring))
+      exact halfSymbol_term_rotate_le D w δ h2 hA u hNonzero _ _ M 1 2 0 hBound120
+        (hProdSplit 1 2 0 3 (by rw [Fin.prod_univ_four]; ring))
+        (hProdSplit 2 0 1 3 (by rw [Fin.prod_univ_four]; ring))
     · show w ((∏ i, u i) * halfSymbol D δ (u 0 / u 1) (u 3 / u 1) ^ 7) / n746359 w u ^ 4 ≤ M
       rw [halfSymbol_term_comm]
-      exact halfSymbol_term_rotate_le D w δ h2 hA u hNonzero _ _ M 0 1 3 k2
-        (hProductNonneg2 0 1 2 3 (by rw [Fin.prod_univ_four]; ring))
-        (hProductNonneg2 1 3 0 2 (by rw [Fin.prod_univ_four]; ring))
+      exact halfSymbol_term_rotate_le D w δ h2 hA u hNonzero _ _ M 0 1 3 hBound013
+        (hProdSplit 0 1 2 3 (by rw [Fin.prod_univ_four]; ring))
+        (hProdSplit 1 3 0 2 (by rw [Fin.prod_univ_four]; ring))
   have hHundredLeTSq : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 2 →
       w ((∏ i, (u ∘ τ) i) ^ 2 * (auxiliaryExpression D δ q ((u ∘ τ) ∘ σ) / (u ∘ τ) (σ 0)) ^ 7 / (u ∘ τ) (σ 0)) <
         M ^ 2 := by
     intro σ hσ
-    have := hTCube (τ * σ) (by rw [Equiv.Perm.mul_apply, hσ, e2])
+    have := hPermValue (τ * σ) (by rw [Equiv.Perm.mul_apply, hσ, e2])
     rw [hP]
     exact this
   have hOutsideT : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 3 →
       w ((∏ i, (u ∘ τ) i) ^ 2 * (auxiliaryExpression D δ q ((u ∘ τ) ∘ σ) / (u ∘ τ) (σ 0)) ^ 7 / (u ∘ τ) (σ 0)) <
         M ^ 2 := by
     intro σ hσ
-    have := hUpperBound (τ * σ) (by rw [Equiv.Perm.mul_apply, hσ, e3])
+    have := hPermTwoEq (τ * σ) (by rw [Equiv.Perm.mul_apply, hσ, ratioError2])
     rw [hP]
     exact this
   have hv1 : w ((u ∘ τ) 1) = n746359 w (u ∘ τ) := by
     rw [hN, Function.comp_apply, e1]; exact hu0
-  have hVSpec3 : w ((u ∘ τ) 2) = n746359 w (u ∘ τ) := by
+  have hU2Max : w ((u ∘ τ) 2) = n746359 w (u ∘ τ) := by
     rw [hN, Function.comp_apply, e2]; exact hu3
-  have hVal : w ((u ∘ τ) 3) = n746359 w (u ∘ τ) := by
-    rw [hN, Function.comp_apply, e3]; exact hu2
-  have f := pairing_mul_lt_sq_low_first D (u ∘ τ) (matchedBasic_comp_perm5 D u hu τ) w δ q h2 hA hF hScaleBound13
-      M hM hpp' hIndexBound4 hv1 hVSpec3
-    hVal hHundredLeTSq hOutsideT
+  have hU3Max : w ((u ∘ τ) 3) = n746359 w (u ∘ τ) := by
+    rw [hN, Function.comp_apply, ratioError2]; exact hu2
+  have f := pairing_mul_lt_sq_low_first D (u ∘ τ) (matchedBasic_comp_perm5 D u hu τ) w δ q h2 hA hF hAuxiliaryEstimate2 M hM hpp' hSwapBound hv1 hU2Max
+    hU3Max hHundredLeTSq hOutsideT
   have hp : pp D w (u ∘ τ) 0 1 = pp D w u 1 0 := by
     unfold pp
     rw [hN, Function.comp_apply, Function.comp_apply, e0, e1]
@@ -973,9 +968,9 @@ theorem matchedBasic_comp_perm6 {K F : Type} [Field K] [Field F] [Algebra K F] (
 theorem valuation_scaled_term_eq {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
     (hu : ∀ i, u i ≠ 0) (hN : ∀ i, w (u i) = n746359 w u) (k : Fin 4) (E : F) :
     w ((∏ i, u i) ^ 2 * (E / u k) ^ 7 / u k) = w E ^ 7 := by
-  have hkReal : w (u k) ≠ 0 := (Valuation.ne_zero_iff w).2 (hu k)
+  have hWukNe : w (u k) ≠ 0 := (Valuation.ne_zero_iff w).2 (hu k)
   have h1 : ∀ i, w (u i / u k) = 1 := fun i => by
-    rw [map_div₀, hN i, ← hN k, div_self hkReal]
+    rw [map_div₀, hN i, ← hN k, div_self hWukNe]
   have h2 : (∏ i, u i) ^ 2 * (E / u k) ^ 7 / u k = E ^ 7 * (∏ i, (u i / u k)) ^ 2 := by
     rw [Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     have := hu k
@@ -988,108 +983,106 @@ theorem max_pow_seven_le_of_le (a b c : Γ) (ha : a ^ 7 ≤ c) (hb : b ^ 7 ≤ c
 
 theorem pairing_mul_eq_sq_balanced {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
-    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hScaleBound13 :
-        WeightedSymbolSumBounds) (M : Γ) (hM : M ≠ 0)
+    (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hAuxiliaryEstimate2 : WeightedSymbolSumBounds) (M : Γ) (hM : M ≠ 0)
     (hpp : ∀ i j, pp D w u i j ≤ M) (hjk : ∀ k, normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k) ≤ M)
     (hN : ∀ i, w (u i) = n746359 w u)
-    (hT1 : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 1 →
+    (hPermOneEq : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 1 →
       w ((∏ i, u i) ^ 2 * (auxiliaryExpression D δ q (u ∘ σ) / u (σ 0)) ^ 7 / u (σ 0)) = M ^ 2)
-    (hUpperBound : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 2 →
+    (hPermTwoEq : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 2 →
       w ((∏ i, u i) ^ 2 * (auxiliaryExpression D δ q (u ∘ σ) / u (σ 0)) ^ 7 / u (σ 0)) < M ^ 2) :
     pp D w u 0 3 * (w ((∏ i, u i) * sumLogDerivRatios D u ^ 7) / n746359 w u ^ 4) = M ^ 2 := by
   have hNonzero : ∀ i, u i ≠ 0 := hu.ne
-  have hNBound : n746359 w u ≠ 0 := by rw [← hN 0]; exact (Valuation.ne_zero_iff w).2 (hNonzero 0)
-  have hMBound : 0 < M := zero_lt_iff.2 hM
+  have hMaxNeZero5 : n746359 w u ≠ 0 := by rw [← hN 0]; exact (Valuation.ne_zero_iff w).2 (hNonzero 0)
+  have hMPos2 : 0 < M := zero_lt_iff.2 hM
   have hppEq : ∀ i j, pp D w u i j = w (logDeriv2 D (u i / u j)) ^ 7 := fun i j => by
     unfold pp
     rw [map_mul, map_mul, map_pow, hN i, hN j, ← sq, mul_comm]
-    exact mul_div_cancel_right₀ _ (pow_ne_zero 2 hNBound)
+    exact mul_div_cancel_right₀ _ (pow_ne_zero 2 hMaxNeZero5)
   have hom : ∀ i j, w (logDeriv2 D (u i / u j)) ^ 7 ≤ M := fun i j => by rw [← hppEq]; exact hpp i j
-  have hJ3 : ∀ l : Fin 4, l ≠ 0 → l ≠ 3 → w (halfSymbol D δ (u l / u 3) (u 0 / u 3)) ^ 7 ≤ M := by
-    intro l hLowerBound hLogBound9
-    have := halfSymbol_term_le D w δ u hNonzero h2 hA M hpp hjk 0 3 l (by decide) (Ne.symm hLowerBound) (Ne.symm hLogBound9)
+  have hJetCoeffBound : ∀ l : Fin 4, l ≠ 0 → l ≠ 3 → w (halfSymbol D δ (u l / u 3) (u 0 / u 3)) ^ 7 ≤ M := by
+    intro l hlNeZero6 hlNeThree
+    have := halfSymbol_term_le D w δ u hNonzero h2 hA M hpp hjk 0 3 l (by decide) (Ne.symm hlNeZero6) (Ne.symm hlNeThree)
       (fun m _ => hN m)
-    rwa [hN 0, div_self hNBound, one_mul] at this
-  have hAtomCount2 : ∀ l : Fin 4, l ≠ 0 → l ≠ 3 → size D w δ (u l / u 3) (u 0 / u 3) ^ 7 ≤ M :=
-    fun l hLowerBound hLogBound9 => max_pow_seven_le_of_le _ _ _ (hJ3 l hLowerBound hLogBound9)
-        (max_pow_seven_le_of_le _ _ _ (hom _ _) (hom _ _))
+    rwa [hN 0, div_self hMaxNeZero5, one_mul] at this
+  have hSizeBound : ∀ l : Fin 4, l ≠ 0 → l ≠ 3 → size D w δ (u l / u 3) (u 0 / u 3) ^ 7 ≤ M :=
+    fun l hlNeZero6 hlNeThree => max_pow_seven_le_of_le _ _ _ (hJetCoeffBound l hlNeZero6 hlNeThree) (max_pow_seven_le_of_le _ _ _ (hom _ _) (hom _ _))
   have hs0 : (Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) 0 = 1 := by decide
   have hs1 : (Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) 1 = 2 := by decide
-  have hSqrtLe4 : (Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) 2 = 0 := by decide
-  have hAuxBound2 : (Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) 3 = 3 := by decide
-  have hPos12 : (Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 0 1 : Equiv.Perm (Fin 4)) 0 = 2 := by
+  have hSwap2 : (Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) 2 = 0 := by decide
+  have hSwap3 : (Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) 3 = 3 := by decide
+  have hSwap0 : (Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 0 1 : Equiv.Perm (Fin 4)) 0 = 2 := by
     decide
-  have hK := (hScaleBound13 K F D (u ∘ ⇑(Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)))
+  have hK := (hAuxiliaryEstimate2 K F D (u ∘ ⇑(Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)))
     (matchedBasic_comp_perm6 D u hu _) w δ q h2 hA hF (by rw [coord_max_comp_perm5]; exact hN _)).2
-  have hInvTLe2 := hT1 (Equiv.swap 0 1 * Equiv.swap 1 2) hs0
-  have hHundredLeTSq := hUpperBound (Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 0 1) hPos12
-  rw [hs0, valuation_scaled_term_eq w u hNonzero hN] at hInvTLe2
-  rw [hPos12, valuation_scaled_term_eq w u hNonzero hN] at hHundredLeTSq
+  have hSwapApp := hPermOneEq (Equiv.swap 0 1 * Equiv.swap 1 2) hs0
+  have hHundredLeTSq := hPermTwoEq (Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 0 1) hSwap0
+  rw [hs0, valuation_scaled_term_eq w u hNonzero hN] at hSwapApp
+  rw [hSwap0, valuation_scaled_term_eq w u hNonzero hN] at hHundredLeTSq
   have e2 : auxiliaryExpression D δ q (u ∘ ⇑(Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 0 1 :
       Equiv.Perm (Fin 4))) =
       auxiliaryExpression D δ q ((u ∘ ⇑(Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4))) ∘
         ⇑(Equiv.swap 0 1)) :=
     rfl
   rw [e2] at hHundredLeTSq
-  simp only [Function.comp_apply, hs0, hs1, hSqrtLe4, hAuxBound2, sumLogDerivRatios] at hK
-  generalize auxiliaryExpression D δ q (u ∘ ⇑(Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4))) = A1 at hK hInvTLe2
+  simp only [Function.comp_apply, hs0, hs1, hSwap2, hSwap3, sumLogDerivRatios] at hK
+  generalize auxiliaryExpression D δ q (u ∘ ⇑(Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4))) = A1 at hK hSwapApp
   generalize auxiliaryExpression D δ q ((u ∘ ⇑(Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 4))) ∘
     ⇑(Equiv.swap 0 1)) = A2 at hK hHundredLeTSq
   have hT : max (max (w (u 2) * size D w δ (u 2 / u 3) (u 0 / u 3))
       (w (u 1) * size D w δ (u 1 / u 3) (u 0 / u 3))) (w (u 3 * logDeriv2 D (u 0 / u 3))) ^ 7 ≤
       n746359 w u ^ 7 * M := by
     refine max_pow_seven_le_of_le _ _ _ (max_pow_seven_le_of_le _ _ _ ?_ ?_) ?_
-    · rw [mul_pow, hN]; exact mul_le_mul_right (hAtomCount2 2 (by decide) (by decide)) _
-    · rw [mul_pow, hN]; exact mul_le_mul_right (hAtomCount2 1 (by decide) (by decide)) _
+    · rw [mul_pow, hN]; exact mul_le_mul_right (hSizeBound 2 (by decide) (by decide)) _
+    · rw [mul_pow, hN]; exact mul_le_mul_right (hSizeBound 1 (by decide) (by decide)) _
     · rw [map_mul, mul_pow, hN]; exact mul_le_mul_right (hom 0 3) _
-  have hWeightAux4 : w 2 ^ 7 < 1 := pow_lt_one₀ zero_le h2 (by norm_num)
-  have hNM : 0 < n746359 w u ^ 7 * M := mul_pos (pow_pos (zero_lt_iff.2 hNBound) 7) hMBound
+  have hTwoPowSmall : w 2 ^ 7 < 1 := pow_lt_one₀ zero_le h2 (by norm_num)
+  have hNM : 0 < n746359 w u ^ 7 * M := mul_pos (pow_pos (zero_lt_iff.2 hMaxNeZero5) 7) hMPos2
   have hX : w (u 2 ^ 2 * A1 + u 1 ^ 2 * A2 -
       u 1 * u 2 * logDeriv2 D (u 0 / u 3) * (logDeriv2 D (u 1 / u 2) + logDeriv2 D (u 0 / u 3))) <
       n746359 w u ^ 2 * w A1 := by
     refine lt_of_pow_lt_pow_left' 7 (lt_of_le_of_lt (pow_le_pow_left' hK 7) ?_)
     rw [mul_pow, ← pow_mul, mul_comm 2 7, pow_mul]
     calc _ ≤ w 2 ^ 7 * (n746359 w u ^ 7 * M) ^ 2 := mul_le_mul_right (pow_le_pow_left' hT 2) _
-      _ < (n746359 w u ^ 7 * M) ^ 2 := mul_lt_of_lt_one_left (pow_pos hNM 2) hWeightAux4
-      _ = (n746359 w u ^ 2 * w A1) ^ 7 := by rw [mul_pow, mul_pow, hInvTLe2, ← pow_mul, ← pow_mul]
-  have hSecondTerm : w (u 1 ^ 2 * A2) < n746359 w u ^ 2 * w A1 := by
+      _ < (n746359 w u ^ 7 * M) ^ 2 := mul_lt_of_lt_one_left (pow_pos hNM 2) hTwoPowSmall
+      _ = (n746359 w u ^ 2 * w A1) ^ 7 := by rw [mul_pow, mul_pow, hSwapApp, ← pow_mul, ← pow_mul]
+  have hSmallLt : w (u 1 ^ 2 * A2) < n746359 w u ^ 2 * w A1 := by
     rw [map_mul, map_pow, hN]
-    exact mul_lt_mul_of_pos_left (lt_of_pow_lt_pow_left' 7 (hInvTLe2 ▸ hHundredLeTSq))
-      (pow_pos (zero_lt_iff.2 hNBound) 2)
+    exact mul_lt_mul_of_pos_left (lt_of_pow_lt_pow_left' 7 (hSwapApp ▸ hHundredLeTSq))
+      (pow_pos (zero_lt_iff.2 hMaxNeZero5) 2)
   have hsplit : u 1 * u 2 * logDeriv2 D (u 0 / u 3) * (logDeriv2 D (u 1 / u 2) + logDeriv2 D (u 0 / u 3)) =
       u 2 ^ 2 * A1 + (u 1 ^ 2 * A2 - (u 2 ^ 2 * A1 + u 1 ^ 2 * A2 -
         u 1 * u 2 * logDeriv2 D (u 0 / u 3) * (logDeriv2 D (u 1 / u 2) + logDeriv2 D (u 0 / u 3)))) := by ring
-  have hSplitAux4 := congrArg w hsplit
+  have hSplitVal := congrArg w hsplit
   rw [Valuation.map_add_eq_of_lt_left]
-    at hSplitAux4
+    at hSplitVal
   swap
-  · rw [map_mul, map_pow, hN]; exact Valuation.map_sub_lt w hSecondTerm hX
-  simp only [map_mul, map_pow, hN] at hSplitAux4
-  rw [← sq, mul_assoc] at hSplitAux4
-  have hBlockInv : w (logDeriv2 D (u 0 / u 3)) * w (logDeriv2 D (u 1 / u 2) + logDeriv2 D (u 0 / u 3)) = w A1 :=
-    mul_left_cancel₀ (pow_ne_zero 2 hNBound) hSplitAux4
+  · rw [map_mul, map_pow, hN]; exact Valuation.map_sub_lt w hSmallLt hX
+  simp only [map_mul, map_pow, hN] at hSplitVal
+  rw [← sq, mul_assoc] at hSplitVal
+  have hValProdA1 : w (logDeriv2 D (u 0 / u 3)) * w (logDeriv2 D (u 1 / u 2) + logDeriv2 D (u 0 / u 3)) = w A1 :=
+    mul_left_cancel₀ (pow_ne_zero 2 hMaxNeZero5) hSplitVal
   have hProductSq : w (logDeriv2 D (u 0 / u 3)) ^ 7 * w (logDeriv2 D (u 1 / u 2) + logDeriv2 D (u 0 / u 3)) ^ 7 = M ^ 2 := by
-    rw [← mul_pow, hBlockInv, hInvTLe2]
+    rw [← mul_pow, hValProdA1, hSwapApp]
   have hg' : M ≤ w (logDeriv2 D (u 1 / u 2) + logDeriv2 D (u 0 / u 3)) ^ 7 := by
     by_contra hlt
     rw [not_le] at hlt
-    have := lt_of_le_of_lt (mul_le_mul_left (hom 0 3) _) (mul_lt_mul_of_pos_left hlt hMBound)
+    have := lt_of_le_of_lt (mul_le_mul_left (hom 0 3) _) (mul_lt_mul_of_pos_left hlt hMPos2)
     rw [hProductSq, ← sq] at this
     exact lt_irrefl _ this
-  have hZeroOff : sumLogDerivRatios D u = (logDeriv2 D (u 1 / u 2) + logDeriv2 D (u 0 / u 3)) - 2 * logDeriv2 D (u 1 / u 2) := by
+  have hDecomp : sumLogDerivRatios D u = (logDeriv2 D (u 1 / u 2) + logDeriv2 D (u 0 / u 3)) - 2 * logDeriv2 D (u 1 / u 2) := by
     unfold sumLogDerivRatios
     rw [logDeriv_div3 D _ _ (hNonzero 0) (hNonzero 1), logDeriv_div3 D _ _ (hNonzero 2) (hNonzero 3),
       logDeriv_div3 D _ _ (hNonzero 1) (hNonzero 2), logDeriv_div3 D _ _ (hNonzero 0) (hNonzero 3)]
     ring
-  have hUpper : w (2 * logDeriv2 D (u 1 / u 2)) < w (logDeriv2 D (u 1 / u 2) + logDeriv2 D (u 0 / u 3)) := by
+  have hTwoLt : w (2 * logDeriv2 D (u 1 / u 2)) < w (logDeriv2 D (u 1 / u 2) + logDeriv2 D (u 0 / u 3)) := by
     refine lt_of_pow_lt_pow_left' 7 (lt_of_lt_of_le ?_ hg')
     rw [map_mul, mul_pow]
-    exact lt_of_le_of_lt (mul_le_mul_right (hom 1 2) _) (mul_lt_of_lt_one_left hMBound hWeightAux4)
-  have hGauge : w (sumLogDerivRatios D u) = w (logDeriv2 D (u 1 / u 2) + logDeriv2 D (u 0 / u 3)) := by
-    rw [hZeroOff]; exact Valuation.map_sub_eq_of_lt_left w hUpper
+    exact lt_of_le_of_lt (mul_le_mul_right (hom 1 2) _) (mul_lt_of_lt_one_left hMPos2 hTwoPowSmall)
+  have hValEqSum : w (sumLogDerivRatios D u) = w (logDeriv2 D (u 1 / u 2) + logDeriv2 D (u 0 / u 3)) := by
+    rw [hDecomp]; exact Valuation.map_sub_eq_of_lt_left w hTwoLt
   have hP : w (∏ i, u i) = n746359 w u ^ 4 := by
     rw [map_prod]; simp [hN]
-  rw [hppEq 0 3, map_mul, map_pow, hP, hGauge, mul_div_cancel_left₀ _ (pow_ne_zero 4 hNBound)]
+  rw [hppEq 0 3, map_mul, map_pow, hP, hValEqSum, mul_div_cancel_left₀ _ (pow_ne_zero 4 hMaxNeZero5)]
   exact hProductSq
 
 theorem logDeriv_lt_of_pairing_lt {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
@@ -1113,10 +1106,10 @@ theorem logDeriv_lt_of_pairing_lt {K F : Type} [Field K] [Field F] [Algebra K F]
 end PairExclusionProof
 
 theorem admissible_pair_exclusion_holds : AdmissiblePairExclusion := by
-  intro hLoc K F _ _ _ _ _ D u hu w δ q hWeightAux4 hA hF hDataZ hrZeroCond r1 hInvMem4 huThreeBound
-  obtain ⟨⟨_, _, hScaleBound13, _⟩, hSum7, _, hNSpec2, _, _⟩ := hLoc
-  have hNLeReal := PairExclusionProof.not_controlled_comp_perm D w u hDataZ
-  obtain ⟨hM, hB⟩ := PairExclusionProof.admissible_value_bounds D u hu w δ q hWeightAux4 hA hF hNSpec2 hSum7 hDataZ
+  intro hPrev K F _ _ _ _ _ D u hu w δ q hTwoPowSmall hA hF hDataZ hFrameAux r1 hRBound huThreeBound
+  obtain ⟨⟨_, _, hAuxiliaryEstimate2, _⟩, hIndexPermInvariance2, _, hAdmissibleEstimates2, _, _⟩ := hPrev
+  have hPairExcl := PairExclusionProof.not_controlled_comp_perm D w u hDataZ
+  obtain ⟨hM, hB⟩ := PairExclusionProof.admissible_value_bounds D u hu w δ q hTwoPowSmall hA hF hAdmissibleEstimates2 hIndexPermInvariance2 hDataZ
   have hNonzero : ∀ i, u i ≠ 0 := hu.ne
   have hle : ∀ i, w (u i) ≤ n746359 w u := fun i => Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
   have hep : f670928 D w u ≤ PairExclusionProof.pairingRadiusBase D w δ u := le_max_left _ _
@@ -1125,32 +1118,29 @@ theorem admissible_pair_exclusion_holds : AdmissiblePairExclusion := by
   have hjk : ∀ k, normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k) ≤ PairExclusionProof.pairingRadiusBase D w δ u := fun k =>
     le_trans (Finset.le_sup (f := fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) (Finset.mem_univ k))
       (le_max_right _ _)
-  have hControl := PairExclusionProof.coord_max_comp_perm5 w u
+  have hMaxVal := PairExclusionProof.coord_max_comp_perm5 w u
   have ty1 : ∀ σ : Equiv.Perm (Fin 4), w (u (σ 0)) = n746359 w u →
       IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) (auxiliaryExpression D δ q (u ∘ σ) / u (σ 0)) := fun σ h =>
-    Or.inr ⟨fun i => hNLeReal (σ * Equiv.swap 1 i.succ : Equiv.Perm (Fin 4)), Or.inl ⟨by rw [hControl]; exact h, rfl⟩⟩
+    Or.inr ⟨fun i => hPairExcl (σ * Equiv.swap 1 i.succ : Equiv.Perm (Fin 4)), Or.inl ⟨by rw [hMaxVal]; exact h, rfl⟩⟩
   have lo : ∀ k : Fin 4, w (u k) = n746359 w u → ¬ IsActiveIndex D w δ q u k → ∀ σ : Equiv.Perm (Fin 4), σ 0 = k →
-      w ((∏ i, u i) ^ 2 * (auxiliaryExpression D δ q (u ∘ σ) / u (σ 0)) ^ 7 / u (σ 0)) <
-          PairExclusionProof.pairingRadiusBase D w δ u ^ 2 := by
+      w ((∏ i, u i) ^ 2 * (auxiliaryExpression D δ q (u ∘ σ) / u (σ 0)) ^ 7 / u (σ 0)) < PairExclusionProof.pairingRadiusBase D w δ u ^ 2 := by
     intro k hk hr σ hσ
     subst hσ
     exact ((hB σ _ (ty1 σ hk)).2.2) hr
-  have hApproxE2 : ∀ σ : Equiv.Perm (Fin 4), w (u (σ 0)) < n746359 w u → w (u (σ 2)) = n746359 w u →
+  have hSigmaTwoMax : ∀ σ : Equiv.Perm (Fin 4), w (u (σ 0)) < n746359 w u → w (u (σ 2)) = n746359 w u →
       w (u (σ 3)) = n746359 w u → IsActiveIndex D w δ q u (σ 0) →
       pp D w u (σ 0) (σ 1) = PairExclusionProof.pairingRadiusBase D w δ u ∧
         w ((∏ i, u i) * sumLogDerivRatios D (u ∘ σ) ^ 7) / n746359 w u ^ 4 = PairExclusionProof.pairingRadiusBase D w δ u := by
     intro σ h0 h2 h3 hr
-    have hIs : IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) ((u ∘ σ) 0 * auxiliaryExpression D δ q ((u ∘ σ) ∘
-        Equiv.swap 0 2) / (u ∘ σ) 2 ^ 2 +
+    have hIs : IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) ((u ∘ σ) 0 * auxiliaryExpression D δ q ((u ∘ σ) ∘ Equiv.swap 0 2) / (u ∘ σ) 2 ^ 2 +
         logDeriv2 D ((u ∘ σ) 1 / (u ∘ σ) 3) * sumLogDerivRatios D (u ∘ σ) / (u ∘ σ) 2) :=
-      Or.inr ⟨fun i => hNLeReal (σ * Equiv.swap 1 i.succ : Equiv.Perm (Fin 4)), Or.inr ⟨by rw [hControl]; exact h0,
-        by rw [hControl]; exact h2, by rw [hControl]; exact h3, rfl⟩⟩
+      Or.inr ⟨fun i => hPairExcl (σ * Equiv.swap 1 i.succ : Equiv.Perm (Fin 4)), Or.inr ⟨by rw [hMaxVal]; exact h0,
+        by rw [hMaxVal]; exact h2, by rw [hMaxVal]; exact h3, rfl⟩⟩
     have e2 : (σ * Equiv.swap 0 2 : Equiv.Perm (Fin 4)) 0 = σ 2 := by simp [Equiv.Perm.mul_apply]
-    have hEPrime := (hB (σ * Equiv.swap 0 2 : Equiv.Perm (Fin 4)) _ (ty1 (σ * Equiv.swap 0 2 : Equiv.Perm (Fin 4))
-        (by rw [e2]; exact h2))).1
-    rw [e2] at hEPrime
-    exact PairExclusionProof.extremal_pairing_eq D w δ q u hNonzero _ hM hpp σ h0 h2 h3 ((hB σ _ hIs).2.1 hr) hEPrime
-  have hOtherIndices2 : ∀ σ : Equiv.Perm (Fin 4), ∀ j, j ≠ σ 0 → j = σ 1 ∨ j = σ 2 ∨ j = σ 3 := by
+    have hSwapValueBound := (hB (σ * Equiv.swap 0 2 : Equiv.Perm (Fin 4)) _ (ty1 (σ * Equiv.swap 0 2 : Equiv.Perm (Fin 4)) (by rw [e2]; exact h2))).1
+    rw [e2] at hSwapValueBound
+    exact PairExclusionProof.extremal_pairing_eq D w δ q u hNonzero _ hM hpp σ h0 h2 h3 ((hB σ _ hIs).2.1 hr) hSwapValueBound
+  have hPermCover : ∀ σ : Equiv.Perm (Fin 4), ∀ j, j ≠ σ 0 → j = σ 1 ∨ j = σ 2 ∨ j = σ 3 := by
     intro σ j hj
     obtain ⟨i, rfl⟩ := σ.surjective j
     fin_cases i
@@ -1158,48 +1148,48 @@ theorem admissible_pair_exclusion_holds : AdmissiblePairExclusion := by
     · exact Or.inl rfl
     · exact Or.inr (Or.inl rfl)
     · exact Or.inr (Or.inr rfl)
-  have hundred_le_lam : ∀ k : Fin 4, w (u k) < n746359 w u → IsActiveIndex D w δ q u k → ∀ j, j ≠ k → w (u j) = n746359 w u := by
+  have hSmallUnique : ∀ k : Fin 4, w (u k) < n746359 w u → IsActiveIndex D w δ q u k → ∀ j, j ≠ k → w (u j) = n746359 w u := by
     intro k hk hr j hj
-    obtain ⟨σ, E, hσ, hIs, hUnit⟩ := hr
+    obtain ⟨σ, E, hσ, hIs, hWeightedEq⟩ := hr
     subst hσ
-    have hr' : IsActiveIndex D w δ q u (σ 0) := ⟨σ, E, rfl, hIs, hUnit⟩
+    have hr' : IsActiveIndex D w δ q u (σ 0) := ⟨σ, E, rfl, hIs, hWeightedEq⟩
     rcases hIs with ⟨hn, -⟩ | ⟨-, ⟨h1, -⟩ | ⟨-, h2, h3, -⟩⟩
-    · exact absurd hn (hNLeReal σ)
-    · rw [hControl] at h1; exact absurd h1 hk.ne
-    · rw [hControl] at h2 h3
-      have hp := (hApproxE2 σ hk h2 h3 hr').1
+    · exact absurd hn (hPairExcl σ)
+    · rw [hMaxVal] at h1; exact absurd h1 hk.ne
+    · rw [hMaxVal] at h2 h3
+      have hp := (hSigmaTwoMax σ hk h2 h3 hr').1
       have h1 : w (u (σ 1)) = n746359 w u := by
         refine le_antisymm (hle _) (not_lt.1 fun hlt => ?_)
         have hc := PairExclusionProof.pairing_lt_max_of_low D w u hu (σ 0) (σ 1) (σ.injective.ne (by decide)) hk hlt
         rw [hp] at hc
         exact absurd hc (not_lt.2 hep)
-      rcases hOtherIndices2 σ j hj with rfl | rfl | rfl
+      rcases hPermCover σ j hj with rfl | rfl | rfl
       · exact h1
       · exact h2
       · exact h3
   have hu0 : w (u 0) = n746359 w u := by
     refine le_antisymm (hle 0) (not_lt.1 fun h0 => ?_)
-    have hb := hundred_le_lam 0 h0 hrZeroCond
-    have p := hApproxE2 1 h0 (hb 2 (by decide)) (hb 3 (by decide)) hrZeroCond
+    have hb := hSmallUnique 0 h0 hFrameAux
+    have p := hSigmaTwoMax 1 h0 (hb 2 (by decide)) (hb 3 (by decide)) hFrameAux
     have p1 : pp D w u 0 1 = PairExclusionProof.pairingRadiusBase D w δ u := p.1
     have p2 : w ((∏ i, u i) * sumLogDerivRatios D u ^ 7) / n746359 w u ^ 4 = PairExclusionProof.pairingRadiusBase D w δ u := p.2
-    have f := PairExclusionProof.pairing_mul_lt_sq_low_first D u hu w δ q hWeightAux4 hA hF hScaleBound13 _ hM hpp hjk (hb 1 (by decide))
-      (hb 2 (by decide)) (hb 3 (by decide)) (lo 2 (hb 2 (by decide)) hInvMem4) (lo 3 (hb 3 (by decide)) huThreeBound)
+    have f := PairExclusionProof.pairing_mul_lt_sq_low_first D u hu w δ q hTwoPowSmall hA hF hAuxiliaryEstimate2 _ hM hpp hjk (hb 1 (by decide))
+      (hb 2 (by decide)) (hb 3 (by decide)) (lo 2 (hb 2 (by decide)) hRBound) (lo 3 (hb 3 (by decide)) huThreeBound)
     rw [p1, p2, ← sq] at f
     exact lt_irrefl _ f
   have hu1 : w (u 1) = n746359 w u := by
     refine le_antisymm (hle 1) (not_lt.1 fun h1 => ?_)
-    have hb := hundred_le_lam 1 h1 r1
+    have hb := hSmallUnique 1 h1 r1
     have t0 : (Equiv.swap 0 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4)) 0 = 1 := by decide
     have t1 : (Equiv.swap 0 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4)) 1 = 0 := by decide
     have t2 : (Equiv.swap 0 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4)) 2 = 3 := by decide
-    have hEstimate13 : (Equiv.swap 0 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4)) 3 = 2 := by decide
-    have p := hApproxE2 (Equiv.swap 0 1 * Equiv.swap 2 3) (by rw [t0]; exact h1) (by rw [t2]; exact hb 3 (by decide))
-      (by rw [hEstimate13]; exact hb 2 (by decide)) (by rw [t0]; exact r1)
+    have hSwapPair3 : (Equiv.swap 0 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4)) 3 = 2 := by decide
+    have p := hSigmaTwoMax (Equiv.swap 0 1 * Equiv.swap 2 3) (by rw [t0]; exact h1) (by rw [t2]; exact hb 3 (by decide))
+      (by rw [hSwapPair3]; exact hb 2 (by decide)) (by rw [t0]; exact r1)
     obtain ⟨p1, p2⟩ := p
     rw [t0, t1] at p1
-    have g := PairExclusionProof.pairing_mul_lt_sq_low_second D u hu w δ q hWeightAux4 hA hF hScaleBound13 _ hM hpp hjk hu0
-      (hb 2 (by decide)) (hb 3 (by decide)) (lo 2 (hb 2 (by decide)) hInvMem4) (lo 3 (hb 3 (by decide)) huThreeBound)
+    have g := PairExclusionProof.pairing_mul_lt_sq_low_second D u hu w δ q hTwoPowSmall hA hF hAuxiliaryEstimate2 _ hM hpp hjk hu0
+      (hb 2 (by decide)) (hb 3 (by decide)) (lo 2 (hb 2 (by decide)) hRBound) (lo 3 (hb 3 (by decide)) huThreeBound)
     rw [p1, p2, ← sq] at g
     exact lt_irrefl _ g
   refine ⟨hu0, hu1, fun hu2 hu3 => ?_⟩
@@ -1209,11 +1199,10 @@ theorem admissible_pair_exclusion_holds : AdmissiblePairExclusion := by
     · exact hu1
     · exact hu2
     · exact hu3
-  have f := PairExclusionProof.pairing_mul_lt_sq_low_first D u hu w δ q hWeightAux4 hA hF hScaleBound13 _ hM
-      hpp hjk hu1 hu2 hu3 (lo 2 hu2 hInvMem4)
+  have f := PairExclusionProof.pairing_mul_lt_sq_low_first D u hu w δ q hTwoPowSmall hA hF hAuxiliaryEstimate2 _ hM hpp hjk hu1 hu2 hu3 (lo 2 hu2 hRBound)
     (lo 3 hu3 huThreeBound)
-  have h := PairExclusionProof.pairing_mul_eq_sq_balanced D u hu w δ q hWeightAux4 hA hF hScaleBound13 _ hM hpp hjk hN
-    (fun σ hσ => (hB σ _ (ty1 σ (by rw [hσ]; exact hu1))).2.1 (by rw [hσ]; exact r1)) (lo 2 hu2 hInvMem4)
+  have h := PairExclusionProof.pairing_mul_eq_sq_balanced D u hu w δ q hTwoPowSmall hA hF hAuxiliaryEstimate2 _ hM hpp hjk hN
+    (fun σ hσ => (hB σ _ (ty1 σ (by rw [hσ]; exact hu1))).2.1 (by rw [hσ]; exact r1)) (lo 2 hu2 hRBound)
   exact PairExclusionProof.logDeriv_lt_of_pairing_lt D w u hN hNonzero _ (by rw [h]; exact f)
 
 end ArithmeticCore.DiophantineExamples

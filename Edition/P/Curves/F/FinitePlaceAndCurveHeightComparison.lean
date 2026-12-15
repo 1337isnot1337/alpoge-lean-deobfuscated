@@ -34,9 +34,9 @@ theorem ExplicitBoundsAndTwoVarietyInputs.pointed_curve_field_realization (T : E
       IsExpansion2 x j ∧ regularOff2 j = A ∧ ∀ w : FinitePlace F, HasSmoothIntegralModel g A w.1 → HasGoodGenusReduction C.field g w.1 := by
   obtain ⟨K, _, _, j, gen, ⟨t, ht⟩, rfl, red⟩ := back F g A pos h
   obtain ⟨C, ⟨e⟩⟩ := T.reduction_input F K (((T.classes_input F K).1 g).1 gen).1
-  obtain ⟨up, hLabelInv, off⟩ := T.transport F _ K e g
+  obtain ⟨up, hUp, off⟩ := T.transport F _ K e g
   obtain ⟨x, hx⟩ := (T.curve_model_input F C).2.1 (j.comp (e : _ →ₐ[F] K)) ⟨e.symm t, by simpa using ht⟩
-  refine ⟨C, x, _, ?_, hx, off j, fun w hw => hLabelInv _ (red w hw)⟩
+  refine ⟨C, x, _, ?_, hx, off j, fun w hw => hUp _ (red w hw)⟩
   exact (((T.classes_input F _).1 _).1 (T.curveFieldComparison F C).2.2.1).2.symm.trans (((T.classes_input F _).1 g).1 (up gen)).2
 
 theorem expansion_height_of_heightWith (T : ExplicitBoundsAndTwoVarietyInputs) (back : PoleBoundedDimension.PointedCurveFieldRealization) {g r : ℕ} {a b B : ℝ} (pos : 0 < g)

@@ -78,13 +78,13 @@ theorem height_bound_of_local_bounds : LocalToGlobalHeightBound2 := by
   intro K _ _ ι _ x c N C hN hC hinf hfin
   set y : Option ι → K := fun i => i.elim 1 x with hy
   have hy0 : y ≠ 0 := fun h => one_ne_zero (congrFun h none)
-  have hNLeReal : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hNGeOne : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hI : ∏ v : InfinitePlace K, (⨆ i, v (y i)) ^ v.mult ≤
       ∏ v : InfinitePlace K, (C * N ^ 3 * max 1 (v c) ^ 2) ^ v.mult :=
     Finset.prod_le_prod₀ (fun v _ => pow_nonneg (zero_le_one.trans (one_le_iSup_with_one (map_one v) x)) _)
       fun v _ => pow_le_pow_left₀ (zero_le_one.trans (one_le_iSup_with_one (map_one v) x))
         (iSup_with_one_le (map_one v) (one_le_mul_of_one_le_of_one_le
-          (one_le_mul_of_one_le_of_one_le hC (one_le_pow₀ hNLeReal)) (one_le_pow₀ (le_max_left _ _)))
+          (one_le_mul_of_one_le_of_one_le hC (one_le_pow₀ hNGeOne)) (one_le_pow₀ (le_max_left _ _)))
           (hinf v)) _
   have hbound : ∀ v : FinitePlace K, (⨆ i, v (y i)) ≤ (v (N : K))⁻¹ ^ 3 * max 1 (v c) ^ 2 :=
     fun v => iSup_with_one_le (map_one v) (one_le_mul_of_one_le_of_one_le
@@ -92,8 +92,8 @@ theorem height_bound_of_local_bounds : LocalToGlobalHeightBound2 := by
       (one_le_pow₀ (le_max_left _ _))) (hfin v)
   have hF : ∏ᶠ v : FinitePlace K, (⨆ i, v (y i)) ≤
       ∏ᶠ v : FinitePlace K, (v (N : K))⁻¹ ^ 3 * max 1 (v c) ^ 2 :=
-    finprod_le_finprod₀ ((finite_mul_support_local_bound hN c).subset fun v hWitness hg =>
-        hWitness (le_antisymm (hg ▸ hbound v) (one_le_iSup_with_one (map_one v) x)))
+    finprod_le_finprod₀ ((finite_mul_support_local_bound hN c).subset fun v hvMem hg =>
+        hvMem (le_antisymm (hg ▸ hbound v) (one_le_iSup_with_one (map_one v) x)))
       (fun v => zero_le_one.trans (one_le_iSup_with_one (map_one v) x)) (finite_mul_support_local_bound hN c)
       hbound
   have hM : mulHeight y ≤ C ^ finrank ℚ K * (N : ℝ) ^ (6 * finrank ℚ K) * mulHeight₁ c ^ 2 := by
@@ -102,8 +102,8 @@ theorem height_bound_of_local_bounds : LocalToGlobalHeightBound2 := by
       (one_le_iSup_with_one (map_one v) x)) (Finset.prod_nonneg fun v _ => by positivity)).trans_eq ?_
     rw [prod_infinite_coordinate_bound, finprod_finite_coordinate_bound hN]
     ring
-  have hCNonneg : 0 < C := zero_lt_one.trans_le hC
-  have hNBound : (0 : ℝ) < N := zero_lt_one.trans_le hNLeReal
+  have hCPos : 0 < C := zero_lt_one.trans_le hC
+  have hNPos : (0 : ℝ) < N := zero_lt_one.trans_le hNGeOne
   calc logHeight y = log (mulHeight y) := rfl
     _ ≤ log (C ^ finrank ℚ K * (N : ℝ) ^ (6 * finrank ℚ K) * mulHeight₁ c ^ 2) :=
       log_le_log (mulHeight_pos y) hM

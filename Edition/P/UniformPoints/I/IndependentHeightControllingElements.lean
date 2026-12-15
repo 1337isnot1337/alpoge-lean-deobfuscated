@@ -25,12 +25,12 @@ theorem drop [Infinite k] {m : ℕ} (y : Fin (m + 1) → K) (h : ¬ AlgebraicInd
   classical
   obtain ⟨P, z, P0⟩ : ∃ P : MvPolynomial (Fin (m + 1)) k, aeval y P = 0 ∧ P ≠ 0 := by simpa [algebraicIndependent_iff] using h
   obtain ⟨c, c0, hc⟩ : ∃ c : Fin (m + 1) → k, c 0 ≠ 0 ∧ ∑ α ∈ P.support, P.coeff α * 0 ^ (P.totalDegree - ∑ j, α j) * ∏ j, c j ^ α j ≠ 0 := by
-    obtain ⟨β, hMeasB, hIdentity5⟩ := Finset.exists_mem_eq_sup P.support (support_nonempty.2 P0) fun α => α.sum fun _ e => e
+    obtain ⟨β, hBetaMem, hBetaSup⟩ := Finset.exists_mem_eq_sup P.support (support_nonempty.2 P0) fun α => α.sum fun _ e => e
     have q : ∑ α ∈ P.support, monomial α (P.coeff α * 0 ^ (P.totalDegree - ∑ j, α j)) ≠ 0 := fun e => by
       have := congrArg (·.coeff β) e
-      simp only [coeff_sum, coeff_monomial, Finset.sum_ite_eq', if_pos hMeasB] at this
-      rw [totalDegree, hIdentity5, Finsupp.sum_fintype _ _ (fun _ => rfl), Nat.sub_self, pow_zero, mul_one] at this
-      exact mem_support_iff.1 hMeasB this
+      simp only [coeff_sum, coeff_monomial, Finset.sum_ite_eq', if_pos hBetaMem] at this
+      rw [totalDegree, hBetaSup, Finsupp.sum_fintype _ _ (fun _ => rfl), Nat.sub_self, pow_zero, mul_one] at this
+      exact mem_support_iff.1 hBetaMem this
     obtain ⟨c, hc⟩ := not_forall.1 fun e => mul_ne_zero (X_ne_zero 0) q (MvPolynomial.funext (q := 0) e)
     refine ⟨c, ?_⟩
     simpa only [map_mul, eval_X, map_zero, mul_eq_zero, not_or, map_sum, eval_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _)] using hc
@@ -41,11 +41,11 @@ theorem drop [Infinite k] {m : ℕ} (y : Fin (m + 1) → K) (h : ¬ AlgebraicInd
   have : O.valuation t ≤ γ := not_lt.1 fun l => hc <| by
     have p : 0 < O.valuation t := zero_le.trans_lt l
     have t0 : t ≠ 0 := (Valuation.pos_iff _).1 p
-    have scaleChain : ∀ x, O.valuation x ≤ γ → ∃ x' : O, (x' : K) = x / t ∧ IsLocalRing.residue O x' = 0 := fun x hx => by
+    have hDivResidue : ∀ x, O.valuation x ≤ γ → ∃ x' : O, (x' : K) = x / t ∧ IsLocalRing.residue O x' = 0 := fun x hx => by
       have : O.valuation (x / t) < 1 := by rw [map_div₀, div_lt_one₀ p]; exact hx.trans_lt l
       exact ⟨⟨_, (O.valuation_le_one_iff _).1 this.le⟩, rfl, (IsLocalRing.residue_eq_zero_iff _).2 ((O.valuation_lt_one_iff _).2 this)⟩
-    obtain ⟨s, hNegS, project2⟩ := scaleChain 1 (by rwa [map_one])
-    choose w hEvalSingle scaledEntry2 using fun j => scaleChain _ (hy' j)
+    obtain ⟨s, hSSpec, hSEq⟩ := hDivResidue 1 (by rwa [map_one])
+    choose w hEvalSingle scaledEntry2 using fun j => hDivResidue _ (hy' j)
     let φ : k →+* O := (algebraMap k K).codRestrict O.toSubring hO
     have e : ∑ α ∈ P.support, φ (P.coeff α) * s ^ (P.totalDegree - ∑ j, α j) * ∏ j, (w j + φ (c j)) ^ α j = 0 := by
       refine Subtype.ext (show O.subtype _ = 0 from mul_left_cancel₀ (pow_ne_zero P.totalDegree t0) ?_)
@@ -58,11 +58,11 @@ theorem drop [Infinite k] {m : ℕ} (y : Fin (m + 1) → K) (h : ¬ AlgebraicInd
         ring
       obtain ⟨u, hu⟩ := Nat.exists_eq_add_of_le d
       simp only [map_mul, map_pow, map_prod, a, div_pow, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum, hu, Nat.add_sub_cancel_left]
-      rw [show O.subtype s = _ from hNegS, show O.subtype (φ (P.coeff α)) = algebraMap k K (P.coeff α) from rfl, pow_add, div_pow, one_pow]
+      rw [show O.subtype s = _ from hSSpec, show O.subtype (φ (P.coeff α)) = algebraMap k K (P.coeff α) from rfl, pow_add, div_pow, one_pow]
       field_simp
     refine ((IsLocalRing.residue O).comp φ).injective ?_
     have := congrArg (IsLocalRing.residue O) e
-    simpa only [map_sum, map_mul, map_pow, map_prod, map_add, project2, scaledEntry2, zero_add, map_zero, RingHom.comp_apply] using this
+    simpa only [map_sum, map_mul, map_pow, map_prod, map_add, hSEq, scaledEntry2, zero_add, map_zero, RingHom.comp_apply] using this
   intro i
   rw [← sub_add_cancel (y i) (c i • t)]
   exact O.valuation.map_add_le (hy' i) (valuation_le_of_mem_span O hO (y := fun _ : Unit => t) (fun _ => this) (Submodule.smul_mem _ _ (Submodule.subset_span ⟨(), rfl⟩)))

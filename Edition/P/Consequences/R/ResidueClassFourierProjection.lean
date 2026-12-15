@@ -15,10 +15,10 @@ open scoped MatrixGroups ModularForm
 
 private lemma slash_upper_right_eq_translate (F : ℍ → ℂ) (x : ℝ) (τ : ℍ) :
     (F ∣[(2 : ℤ)] upperRightHom x) τ = F (x +ᵥ τ) := by
-  have hSmulCompat : upperRightHom x • τ = x +ᵥ τ := by
+  have hTranslate : upperRightHom x • τ = x +ᵥ τ := by
     ext
     simp [σ, num, denom, coe_vadd, UpperHalfPlane.coe_smul, add_comm]
-  simp_rw [ModularForm.slash_def, hSmulCompat]
+  simp_rw [ModularForm.slash_def, hTranslate]
   simp [σ, denom, val_det_apply]
 
 private lemma one_mem_gamma_zero_strict_periods (M : ℕ) :
@@ -69,7 +69,7 @@ theorem residue_class_series_eq_slash_average : ResidueClassCharacterExpansion :
   intro M h _ f a x hM ha
   have : NeZero M := ⟨by omega⟩
   funext τ
-  have hPointwise : ∀ j : ZMod h, HasSum (fun n : ℕ ↦ ZMod.stdAddChar (-(j * x)) *
+  have hHasSum4 : ∀ j : ZMod h, HasSum (fun n : ℕ ↦ ZMod.stdAddChar (-(j * x)) *
       ((a n : ℂ) * Function.Periodic.qParam 1 τ ^ n * ZMod.stdAddChar (j * (n : ZMod h))))
       (ZMod.stdAddChar (-(j * x)) *
         ((f : ℍ → ℂ) ∣[(2 : ℤ)] upperRightHom ((j.val : ℝ) / h)) τ) := by
@@ -79,7 +79,7 @@ theorem residue_class_series_eq_slash_average : ResidueClassCharacterExpansion :
     have hs := has_sum_q_expansion_of_coefficients f ha (((j.val : ℝ) / h) +ᵥ τ)
     simp_rw [q_param_pow_rat_vadd_eq_mul_std_add_char, ← mul_assoc] at hs
     exact hs
-  have hsum := (hasSum_sum (s := Finset.univ) fun j _ ↦ hPointwise j).mul_left (h : ℂ)⁻¹
+  have hsum := (hasSum_sum (s := Finset.univ) fun j _ ↦ hHasSum4 j).mul_left (h : ℂ)⁻¹
   simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul]
   rw [residueClassSeries]
   refine HasSum.tsum_eq ?_

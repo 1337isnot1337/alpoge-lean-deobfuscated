@@ -101,9 +101,9 @@ theorem exists_iterate_deriv_simple_root {p : Polynomial ℂ} {a : ℂ} (hp : p 
 theorem dependence_bound_of_not_nodup (s : ℕ) {T : List ℕ} (x : ℕ → ℂ) (h : ¬ T.Nodup) : IsExceptionalOn (s * s + s + 1) T x := by
   rw [List.nodup_iff_injective_get] at h
   simp only [Function.Injective, not_forall] at h
-  obtain ⟨a, b, hab, hNonzero⟩ := h
+  obtain ⟨a, b, hab, habEq⟩ := h
   simp only [List.get_eq_getElem] at hab
-  refine ⟨X a - X b, fun h0 => hNonzero (X_injective (sub_eq_zero.1 h0)), ⟨?_, ?_⟩, by simp [hab]⟩
+  refine ⟨X a - X b, fun h0 => habEq (X_injective (sub_eq_zero.1 h0)), ⟨?_, ?_⟩, by simp [hab]⟩
   · exact (totalDegree_sub _ _).trans (by simp [totalDegree_X])
   · show coeffNorm (X a - X b) ≤ _
     have h1 := coeffNorm_add_le8 (X a : MvPolynomial (Fin T.length) ℤ) (-X b)

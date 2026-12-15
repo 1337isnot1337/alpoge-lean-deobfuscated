@@ -28,7 +28,7 @@ private theorem det_aeval_eq_resultant_alg_closed {K ι : Type} [Field K] [IsAlg
         resultant M.charpoly (g₁ * g₂) (Fintype.card ι) (g₁ * g₂).natDegree := by
     intro g₁ g₂ h₁ h₂ e₁ e₂
     rw [natDegree_mul h₁ h₂, resultant_mul_right _ _ _ _ hf, map_mul, Matrix.det_mul, e₁, e₂]
-  have hProdBound : ∀ s : Multiset K, (aeval M (s.map (X - C ·)).prod).det =
+  have hDetProd : ∀ s : Multiset K, (aeval M (s.map (X - C ·)).prod).det =
       resultant M.charpoly (s.map (X - C ·)).prod (Fintype.card ι)
         (s.map (X - C ·)).prod.natDegree := by
     intro s
@@ -47,7 +47,7 @@ private theorem det_aeval_eq_resultant_alg_closed {K ι : Type} [Field K] [IsAlg
     rw [zero_smul, Matrix.det_one, mul_one] at h0
     simpa using h0
   rw [(IsAlgClosed.splits g).eq_prod_roots, natDegree_C_mul (leadingCoeff_ne_zero.2 hg),
-    resultant_C_mul_right, ← smul_eq_C_mul, map_smul, Matrix.det_smul, hProdBound]
+    resultant_C_mul_right, ← smul_eq_C_mul, map_smul, Matrix.det_smul, hDetProd]
 
 private theorem det_aeval_eq_resultant {K ι : Type} [Field K] [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι K) (g : K[X]) {m : ℕ} (hg : g.natDegree ≤ m) :
@@ -88,7 +88,7 @@ theorem IsPlaneModel.good_reduction_on_same_fiber (h : IsPlaneModel x y G) {P Q 
     (hP : P.1 (x - algebraMap k L a) < 1) (hQ : Q.1 (x - algebraMap k L a) < 1)
     (hN : P.1 (aeval x (derivativeResultant2 G.natDegree G)) = 1) : IsRegularChartAt x y G Q := by
   set N := derivativeResultant2 G.natDegree G
-  have hApproxDist : ∀ R : Place2 k L, R.1 (x - algebraMap k L a) < 1 →
+  have hCloseVal : ∀ R : Place2 k L, R.1 (x - algebraMap k L a) < 1 →
       R.1 x ≤ 1 ∧ R.1 (aeval x N - algebraMap k L (N.eval a)) < 1 := by
     intro R hR
     have hc : R.1 (algebraMap k L a) ≤ 1 := by
@@ -101,19 +101,19 @@ theorem IsPlaneModel.good_reduction_on_same_fiber (h : IsPlaneModel x y G) {P Q 
     obtain ⟨q, hq⟩ := dvd_iff_isRoot.2 (by simp : (N - C (N.eval a)).IsRoot a)
     have hq' : aeval x N - algebraMap k L (N.eval a) = (x - algebraMap k L a) * aeval x q := by
       simpa using congrArg (aeval x) hq
-    have hqLower : R.1 (aeval x q) ≤ 1 := by
+    have hEvalLeOne : R.1 (aeval x q) ≤ 1 := by
       simpa using valuation_aevalAeval_le_one R hx
         (valuation_root_le_one_of_monic R h.monic h.aeval_eq_zero hx) (C q)
     refine ⟨hx, ?_⟩
     rw [hq', map_mul]
-    exact (mul_le_of_le_one_right' hqLower).trans_lt hR
-  obtain ⟨-, hPs⟩ := hApproxDist P hP
-  obtain ⟨hxQ, hQs⟩ := hApproxDist Q hQ
-  have haAux3 : N.eval a ≠ 0 := by
+    exact (mul_le_of_le_one_right' hEvalLeOne).trans_lt hR
+  obtain ⟨-, hPs⟩ := hCloseVal P hP
+  obtain ⟨hxQ, hQs⟩ := hCloseVal Q hQ
+  have hNEvalNe : N.eval a ≠ 0 := by
     intro h0
     rw [h0, map_zero, sub_zero, hN] at hPs
     exact lt_irrefl _ hPs
-  have hc := Q.2.2 _ haAux3
+  have hc := Q.2.2 _ hNEvalNe
   refine h.good_reduction_of_resultant_unit hxQ ?_
   rw [← sub_add_cancel (aeval x N) (algebraMap k L (N.eval a)),
     Valuation.map_add_eq_of_lt_right _ (hQs.trans_eq hc.symm), hc]

@@ -83,14 +83,14 @@ private theorem is_unit_two_mul_genus_of_small (hg : 0 < g) (h : IsUnit (small g
 
 private theorem coeff_f_eq_zero_of_le_neg_two_mul_genus (C : SaturatedFiltration R g) (hC : C.IsStandard) {h : ℕ} (hh : h < 2 * g) {n : ℤ}
     (hn : n ≤ -(2 * g : ℕ)) : (C.f h).coeff n = 0 := by
-  by_cases hGapLe : h ∈ C.order_nonpos_and_gap_encard_eq
-  · rw [hC.zero h hGapLe]
+  by_cases hhMem2 : h ∈ C.order_nonpos_and_gap_encard_eq
+  · rw [hC.zero h hhMem2]
     simp
   obtain ⟨i, rfl⟩ : ∃ i : ℕ, n = -(i : ℤ) := ⟨(-n).toNat, by omega⟩
   have hi : i ∉ C.order_nonpos_and_gap_encard_eq := fun hi => by
     have := (hC.range i hi).2
     omega
-  rw [hC.coeffSingle h hGapLe i hi, ite_eq_right_iff.2 fun e => absurd e (by omega)]
+  rw [hC.coeffSingle h hhMem2 i hi, ite_eq_right_iff.2 fun e => absurd e (by omega)]
 
 private theorem is_monic_pole_subst_computed_inputs2 (C : SaturatedFiltration R g) (hC : C.IsStandard)
     (h2g : C.f (2 * g) = single (-(2 * g : ℕ) : ℤ) 1) (b : Fin (2 * g) → R) : IsMonicPole (2 * g) (C.subst_computed_inputs b) := by
@@ -113,19 +113,19 @@ private theorem shift_sub_single_mem_coeff_ideal (C : SaturatedFiltration R g) (
     exact I.mul_mem_right _ (hb h)
 
 private theorem normalizing_auto_congruent_id (hS : FiltrationProperties) (C : SaturatedFiltration R g) (hg : 0 < g)
-    (hUpper : IsUnit (small g : R)) (h2g : C.f (2 * g) = single (-(2 * g : ℕ) : ℤ) 1) {I : Ideal R}
+    (hUnit24 : IsUnit (small g : R)) (h2g : C.f (2 * g) = single (-(2 * g : ℕ) : ℤ) 1) {I : Ideal R}
     {b : Fin (2 * g) → R} (hb : ∀ h, b h ∈ I) {Φ : R⸨X⸩ ≃ₐ[R] R⸨X⸩} (hΦ : IsLeadingScaledAuto 1 Φ)
-    (hImageSpec4 : Φ (C.subst_computed_inputs b) = single (-(2 * g : ℕ) : ℤ) 1) (y : R⸨X⸩) : Φ y - y ∈ laurentCoeffIdeal I := by
+    (hPull3 : Φ (C.subst_computed_inputs b) = single (-(2 * g : ℕ) : ℤ) 1) (y : R⸨X⸩) : Φ y - y ∈ laurentCoeffIdeal I := by
   classical
   set ρ := Ideal.Quotient.mk I
-  obtain ⟨Φ', hPhiAux, hPhiCompat4⟩ := (((hS.base2 R).2 1).2 Φ hΦ).2.2.1 (R ⧸ I) ρ
-  rw [map_one] at hPhiAux
-  have hSingle : (single (-(2 * g : ℕ) : ℤ) (1 : R)).map ρ = single (-(2 * g : ℕ) : ℤ) 1 := by
+  obtain ⟨Φ', hLiftSpec, hLiftEq⟩ := (((hS.base2 R).2 1).2 Φ hΦ).2.2.1 (R ⧸ I) ρ
+  rw [map_one] at hLiftSpec
+  have hMapSingle : (single (-(2 * g : ℕ) : ℤ) (1 : R)).map ρ = single (-(2 * g : ℕ) : ℤ) 1 := by
     ext n
     simp only [HahnSeries.map_coeff, HahnSeries.coeff_single]
     split_ifs <;> simp
   have hy0 : (C.subst_computed_inputs b).map ρ = single (-(2 * g : ℕ) : ℤ) 1 := by
-    rw [← hSingle]
+    rw [← hMapSingle]
     ext n
     simp only [HahnSeries.map_coeff]
     exact Ideal.Quotient.eq.2 (by simpa [HahnSeries.coeff_sub] using shift_sub_single_mem_coeff_ideal C h2g hb n)
@@ -133,12 +133,12 @@ private theorem normalizing_auto_congruent_id (hS : FiltrationProperties) (C : S
     rw [hy0]
     refine ⟨HahnSeries.coeff_single_same _ _, fun n hn => HahnSeries.coeff_single_of_ne hn.ne⟩
   have hunit : IsUnit ((2 * g : ℕ) : R ⧸ I) := by
-    have := (is_unit_two_mul_genus_of_small hg hUpper).map ρ
+    have := (is_unit_two_mul_genus_of_small hg hUnit24).map ρ
     rwa [map_natCast] at this
   have hrefl : Φ' = AlgEquiv.refl :=
     (hS.root (R ⧸ I) (2 * g) ((C.subst_computed_inputs b).map ρ) (by omega) hunit hmonic).unique
-      ⟨hPhiAux, by rw [hPhiCompat4, hImageSpec4, hSingle]⟩ ⟨(hS.base2 (R ⧸ I)).1, hy0⟩
-  have hMapEq12 : (Φ y).map ρ = y.map ρ := by rw [← hPhiCompat4, hrefl]; rfl
+      ⟨hLiftSpec, by rw [hLiftEq, hPull3, hMapSingle]⟩ ⟨(hS.base2 (R ⧸ I)).1, hy0⟩
+  have hMapEq12 : (Φ y).map ρ = y.map ρ := by rw [← hLiftEq, hrefl]; rfl
   intro n
   have := congrArg (fun z : (R ⧸ I)⸨X⸩ => z.coeff n) hMapEq12
   simp only [HahnSeries.map_coeff] at this
@@ -149,7 +149,7 @@ private theorem gap_minor_unit_of_congruent_id (C : SaturatedFiltration R g) (hC
   classical
   set ρ := Ideal.Quotient.mk I
   have hinf : {n : ℕ | n ∉ C.order_nonpos_and_gap_encard_eq}.Infinite := C.order_nonpos_and_gap_encard_eq.finite_toSet.infinite_compl
-  have hDetAux4 : ρ (C.gapMinorDet Φ C.order_nonpos_and_gap_encard_eq) = ρ 1 := by
+  have hRhoOne : ρ (C.gapMinorDet Φ C.order_nonpos_and_gap_encard_eq) = ρ 1 := by
     unfold SaturatedFiltration.gapMinorDet
     rw [RingHom.map_det, map_one, ← Matrix.det_one (n := Fin g) (R := R ⧸ I)]
     congr 1
@@ -162,14 +162,14 @@ private theorem gap_minor_unit_of_congruent_id (C : SaturatedFiltration R g) (hC
     by_cases h : a = a'
     · subst h
       simp
-    · have hNonzero : Nat.nth (· ∉ C.order_nonpos_and_gap_encard_eq) a' ≠ Nat.nth (· ∉ C.order_nonpos_and_gap_encard_eq) a :=
+    · have hNthNe : Nat.nth (· ∉ C.order_nonpos_and_gap_encard_eq) a' ≠ Nat.nth (· ∉ C.order_nonpos_and_gap_encard_eq) a :=
         fun e => h (Fin.ext (Nat.nth_injective hinf e).symm)
-      simp [hNonzero, h]
-  have hmem : C.gapMinorDet Φ C.order_nonpos_and_gap_encard_eq - 1 ∈ Ideal.jacobson ⊥ := hI (Ideal.Quotient.eq.1 hDetAux4)
+      simp [hNthNe, h]
+  have hmem : C.gapMinorDet Φ C.order_nonpos_and_gap_encard_eq - 1 ∈ Ideal.jacobson ⊥ := hI (Ideal.Quotient.eq.1 hRhoOne)
   simpa using Ideal.mem_jacobson_bot.1 hmem 1
 
 private theorem basis_change_coeff_sub_mem (hS : FiltrationProperties) (C C' : SaturatedFiltration R g) (hC : C.IsStandard) (hC' : C'.IsStandard)
-    (hData3 : C'.order_nonpos_and_gap_encard_eq = C.order_nonpos_and_gap_encard_eq) {I : Ideal R} {Φ : R⸨X⸩ ≃ₐ[R] R⸨X⸩} (hiso : C.EquivariantBasisChanges C' 1 Φ)
+    (hCorners : C'.order_nonpos_and_gap_encard_eq = C.order_nonpos_and_gap_encard_eq) {I : Ideal R} {Φ : R⸨X⸩ ≃ₐ[R] R⸨X⸩} (hiso : C.EquivariantBasisChanges C' 1 Φ)
     (hΦ : ∀ y, Φ y - y ∈ laurentCoeffIdeal I) (j : ℕ) (w : ℤ) : C'.c j w - C.c j w ∈ I := by
   classical
   set ρ := Ideal.Quotient.mk I
@@ -179,43 +179,43 @@ private theorem basis_change_coeff_sub_mem (hS : FiltrationProperties) (C C' : S
     exact Ideal.Quotient.eq.2 (by simpa [HahnSeries.coeff_sub] using hΦ y n)
   obtain ⟨hvalid, -, -, -, hMapSpec6⟩ := (hS.hReduce R g C hC).2.2.2.2.2.1 (R ⧸ I) ρ
   have hvalid' := ((hS.hReduce R g C' hC').2.2.2.2.2.1 (R ⧸ I) ρ).1
-  have hRefl2 : IsLeadingScaledAuto (Units.map (ρ : R →* R ⧸ I) 1) AlgEquiv.refl := by
+  have hRefl : IsLeadingScaledAuto (Units.map (ρ : R →* R ⧸ I) 1) AlgEquiv.refl := by
     rw [map_one]
     exact (hS.base2 (R ⧸ I)).1
-  have hMulEq := (hMapSpec6 C' 1 Φ AlgEquiv.refl hC' hiso hRefl2 fun y => (hMapEq12 y).symm).2
+  have hIso := (hMapSpec6 C' 1 Φ AlgEquiv.refl hC' hiso hRefl fun y => (hMapEq12 y).symm).2
   have hRingEq2 : (C'.map ρ).ring = (C.map ρ).ring := by
-    rw [← hMulEq]
+    rw [← hIso]
     ext z
     simp
   have heq := (hS.hReduce (R ⧸ I) g (C.map ρ) hvalid).2.2.1 (C'.map ρ) hvalid'
-    (by simp only [SaturatedFiltration.map, hData3]) hRingEq2
+    (by simp only [SaturatedFiltration.map, hCorners]) hRingEq2
   have := congrArg (fun D : SaturatedFiltration (R ⧸ I) g => (D.f j).coeff (w - j)) heq
   simp only [SaturatedFiltration.map, HahnSeries.map_coeff] at this
   exact Ideal.Quotient.eq.1 this
 
 private theorem uniformizer_first_order_formula (hS : FiltrationProperties) (C : SaturatedFiltration R g) (h2g : C.f (2 * g) = single (-(2 * g : ℕ) : ℤ) 1)
     {I : Ideal R} {b : Fin (2 * g) → R} (hb : ∀ h, b h ∈ I) {Φ : R⸨X⸩ ≃ₐ[R] R⸨X⸩} (hΦ : IsLeadingScaledAuto 1 Φ)
-    (hCompat23 : ∀ y, Φ y - y ∈ laurentCoeffIdeal I) (hImageSpec4 : Φ (C.subst_computed_inputs b) = single (-(2 * g : ℕ) : ℤ) 1) :
+    (hCompat23 : ∀ y, Φ y - y ∈ laurentCoeffIdeal I) (hPull3 : Φ (C.subst_computed_inputs b) = single (-(2 * g : ℕ) : ℤ) 1) :
     (2 * g : ℕ) • (Φ (single 1 1) - single 1 1) - single (2 * g + 1 : ℤ) 1 * ∑ h, b h • C.f h ∈
       laurentCoeffIdeal (I ^ 2) := by
   set ε := Φ (single 1 1) - single 1 1
   set B := ∑ h, b h • C.f h
-  set hInvol := LaurentSeries.derivative R (single (-(2 * g : ℕ) : ℤ) (1 : R))
+  set derivSingle := LaurentSeries.derivative R (single (-(2 * g : ℕ) : ℤ) (1 : R))
   have hy0 : C.subst_computed_inputs b = single (-(2 * g : ℕ) : ℤ) 1 + B := by rw [SaturatedFiltration.subst_computed_inputs, h2g]
-  have hDataZ := ((((hS.base2 R).2 1).2 Φ hΦ).2.2.2 I (hCompat23 (single 1 1)) (C.subst_computed_inputs b)).2
-  rw [hImageSpec4, hy0, map_add] at hDataZ
+  have hDerivMem := ((((hS.base2 R).2 1).2 Φ hΦ).2.2.2 I (hCompat23 (single 1 1)) (C.subst_computed_inputs b)).2
+  rw [hPull3, hy0, map_add] at hDerivMem
   have hB : B ∈ laurentCoeffIdeal I := (laurentCoeffIdeal I).sum_mem fun h _ n => by
     rw [HahnSeries.coeff_smul, smul_eq_mul]
     exact I.mul_mem_right _ (hb h)
   have hB' : LaurentSeries.derivative R B ∈ laurentCoeffIdeal I := fun n => by
     rw [LaurentSeries.derivative_apply, LaurentSeries.hasseDeriv_coeff]
     exact zsmul_mem (hB _) _
-  have hEpsBound15 : ε * LaurentSeries.derivative R B ∈ laurentCoeffIdeal (I ^ 2) := by
+  have hEpsMem : ε * LaurentSeries.derivative R B ∈ laurentCoeffIdeal (I ^ 2) := by
     rw [sq]
     exact mul_mem_laurent_coeff_ideal (hCompat23 _) hB'
-  have hs2 : single (2 * g + 1 : ℤ) 1 * hInvol = -((2 * g : ℕ) : R⸨X⸩) := by
+  have hSingleMul : single (2 * g + 1 : ℤ) 1 * derivSingle = -((2 * g : ℕ) : R⸨X⸩) := by
     rw [← HahnSeries.single_zero_natCast, ← HahnSeries.single_neg]
-    simp only [hInvol, LaurentSeries.derivative_apply, LaurentSeries.hasseDeriv_single,
+    simp only [derivSingle, LaurentSeries.derivative_apply, LaurentSeries.hasseDeriv_single,
       HahnSeries.single_mul_single, Ring.choose_one_right, one_mul]
     congr 1
     · congr 1
@@ -224,15 +224,15 @@ private theorem uniformizer_first_order_formula (hS : FiltrationProperties) (C :
     · simp
   have key : (2 * g : ℕ) • ε - single (2 * g + 1 : ℤ) 1 * B =
       single (2 * g + 1 : ℤ) 1 * (single (-(2 * g : ℕ) : ℤ) 1 - (single (-(2 * g : ℕ) : ℤ) 1 + B) -
-        ε * (hInvol + LaurentSeries.derivative R B)) + single (2 * g + 1 : ℤ) 1 * (ε * LaurentSeries.derivative R B) := by
+        ε * (derivSingle + LaurentSeries.derivative R B)) + single (2 * g + 1 : ℤ) 1 * (ε * LaurentSeries.derivative R B) := by
     rw [nsmul_eq_mul]
-    linear_combination ε * hs2
+    linear_combination ε * hSingleMul
   rw [key]
-  exact (laurentCoeffIdeal (I ^ 2)).add_mem ((laurentCoeffIdeal (I ^ 2)).mul_mem_left _ hDataZ)
-    ((laurentCoeffIdeal (I ^ 2)).mul_mem_left _ hEpsBound15)
+  exact (laurentCoeffIdeal (I ^ 2)).add_mem ((laurentCoeffIdeal (I ^ 2)).mul_mem_left _ hDerivMem)
+    ((laurentCoeffIdeal (I ^ 2)).mul_mem_left _ hEpsMem)
 
 private theorem top_gap_coeff_first_order_formula (hS : FiltrationProperties) (C C' : SaturatedFiltration R g) (hC : C.IsStandard) (hC' : C'.IsStandard)
-    (hData3 : C'.order_nonpos_and_gap_encard_eq = C.order_nonpos_and_gap_encard_eq) {I : Ideal R} {Φ : R⸨X⸩ ≃ₐ[R] R⸨X⸩} (hiso : C.EquivariantBasisChanges C' 1 Φ)
+    (hCorners : C'.order_nonpos_and_gap_encard_eq = C.order_nonpos_and_gap_encard_eq) {I : Ideal R} {Φ : R⸨X⸩ ≃ₐ[R] R⸨X⸩} (hiso : C.EquivariantBasisChanges C' 1 Φ)
     (hΦ : ∀ y, Φ y - y ∈ laurentCoeffIdeal I) (k : ℕ) :
     (C'.f k).coeff (-(C.top : ℤ)) - (C.f k).coeff (-(C.top : ℤ)) - C.partner_orientation_spec C.top (Φ (C.f k) - C.f k) ∈
       I ^ 2 := by
@@ -243,26 +243,26 @@ private theorem top_gap_coeff_first_order_formula (hS : FiltrationProperties) (C
   have hy : y ∈ C'.ring := by
     rw [← hiso.2]
     exact Subalgebra.mem_map.2 ⟨C.f k, Algebra.subset_adjoin ⟨k, rfl⟩, rfl⟩
-  have hExp := ((hS.hReduce R g C' hC').1 y).1 hy
-  have hCoeffBound : y.coeff (-(t : ℤ)) = ∑ᶠ l : ℕ, y.coeff (-(l : ℤ)) * (C'.f l).coeff (-(t : ℤ)) := by
+  have hyCoeff := ((hS.hReduce R g C' hC').1 y).1 hy
+  have hCoeffExpand : y.coeff (-(t : ℤ)) = ∑ᶠ l : ℕ, y.coeff (-(l : ℤ)) * (C'.f l).coeff (-(t : ℤ)) := by
     have hs : (Function.support fun l : ℕ => y.coeff (-(l : ℤ)) • C'.f l).Finite :=
       (finite_nonpositive_coeff_support y).subset fun l hl h0 => hl (by simp only [h0, zero_smul])
     have := (HahnSeries.coeff.addMonoidHom (R := R) (-(t : ℤ))).map_finsum hs
     simp only [HahnSeries.coeff.addMonoidHom_apply, HahnSeries.coeff_smul, smul_eq_mul] at this
-    rw [← this, ← hExp]
+    rw [← this, ← hyCoeff]
   have hA : ∑ᶠ l : ℕ, (C.f k).coeff (-(l : ℤ)) * (C'.f l).coeff (-(t : ℤ)) = (C'.f k).coeff (-(t : ℤ)) := by
     rw [finsum_eq_single _ k]
     · by_cases hk : k ∈ C.order_nonpos_and_gap_encard_eq
-      · simp [hC.zero k hk, hC'.zero k (hData3 ▸ hk)]
+      · simp [hC.zero k hk, hC'.zero k (hCorners ▸ hk)]
       · simp [hC.coeffSingle k hk k hk]
     · intro l hl
       by_cases hlg : l ∈ C.order_nonpos_and_gap_encard_eq
-      · simp [hC'.zero l (hData3 ▸ hlg)]
+      · simp [hC'.zero l (hCorners ▸ hlg)]
       by_cases hk : k ∈ C.order_nonpos_and_gap_encard_eq
       · simp [hC.zero k hk]
       · simp [hC.coeffSingle k hk l hlg, hl]
   have hdiff : ∀ l : ℕ, (C'.f l).coeff (-(t : ℤ)) - (C.f l).coeff (-(t : ℤ)) ∈ I := fun l => by
-    have := basis_change_coeff_sub_mem hS C C' hC hC' hData3 hiso hΦ l ((l : ℤ) - t)
+    have := basis_change_coeff_sub_mem hS C C' hC hC' hCorners hiso hΦ l ((l : ℤ) - t)
     simpa only [SaturatedFiltration.c, sub_sub_cancel_left] using this
   have h1 : ∑ᶠ l : ℕ, y.coeff (-(l : ℤ)) * (C'.f l).coeff (-(t : ℤ)) =
       ∑ᶠ l : ℕ, (C.f k).coeff (-(l : ℤ)) * (C'.f l).coeff (-(t : ℤ)) +
@@ -283,26 +283,26 @@ private theorem top_gap_coeff_first_order_formula (hS : FiltrationProperties) (C
       -∑ᶠ l : ℕ, (y - C.f k).coeff (-(l : ℤ)) * ((C'.f l).coeff (-(t : ℤ)) - (C.f l).coeff (-(t : ℤ))) := by
     unfold SaturatedFiltration.partner_orientation_spec
     rw [HahnSeries.coeff_sub]
-    linear_combination (-1 : R) * hCoeffBound - h1 - hA + h2
+    linear_combination (-1 : R) * hCoeffExpand - h1 - hA + h2
   rw [hE]
   exact (I ^ 2).neg_mem hmem
 
 theorem first_order_normalization_lift : FirstOrderLiftFromSeries := by
-  intro hS R _ g C I b hg hUpper hC h2g hI hB7 hCValid
-  obtain ⟨Φ, ⟨hΦ, hImageSpec4⟩, -⟩ :=
-    hS.root R (2 * g) (C.subst_computed_inputs b) (by omega) (is_unit_two_mul_genus_of_small hg hUpper) (is_monic_pole_subst_computed_inputs2 C hC h2g b)
-  have hCompat23 := normalizing_auto_congruent_id hS C hg hUpper h2g hB7 hΦ hImageSpec4
-  obtain ⟨C', hC', hData3, hiso⟩ :=
+  intro hS R _ g C I b hg hUnit24 hC h2g hI hIdeal hCValid
+  obtain ⟨Φ, ⟨hΦ, hPull3⟩, -⟩ :=
+    hS.root R (2 * g) (C.subst_computed_inputs b) (by omega) (is_unit_two_mul_genus_of_small hg hUnit24) (is_monic_pole_subst_computed_inputs2 C hC h2g b)
+  have hCompat23 := normalizing_auto_congruent_id hS C hg hUnit24 h2g hIdeal hΦ hPull3
+  obtain ⟨C', hC', hCorners, hiso⟩ :=
     (hS.move R g C 1 Φ C.order_nonpos_and_gap_encard_eq hC hΦ ⟨hC.card, hC.range⟩).1 (gap_minor_unit_of_congruent_id C hC hI hCompat23)
-  refine ⟨C', ⟨hCValid, hC', hData3, Φ, hiso, hImageSpec4⟩, basis_change_coeff_sub_mem hS C C' hC hC' hData3 hiso hCompat23, ?_⟩
+  refine ⟨C', ⟨hCValid, hC', hCorners, Φ, hiso, hPull3⟩, basis_change_coeff_sub_mem hS C C' hC hC' hCorners hiso hCompat23, ?_⟩
   intro h _
-  have htop : C'.top = C.top := by simp only [SaturatedFiltration.top, hData3]
+  have htop : C'.top = C.top := by simp only [SaturatedFiltration.top, hCorners]
   set k := C.top + 2 * g - h
   set P := minorPairingAddHom C C.top
   set ε := Φ (single 1 1) - single 1 1
   set d := LaurentSeries.derivative R (C.f k)
-  have h1 := top_gap_coeff_first_order_formula hS C C' hC hC' hData3 hiso hCompat23 k
-  have h2 := uniformizer_first_order_formula hS C h2g hB7 hΦ hCompat23 hImageSpec4
+  have h1 := top_gap_coeff_first_order_formula hS C C' hC hC' hCorners hiso hCompat23 k
+  have h2 := uniformizer_first_order_formula hS C h2g hIdeal hΦ hCompat23 hPull3
   have h3 : P (Φ (C.f k) - C.f k - ε * d) ∈ I ^ 2 :=
     minor_pairing_mem_ideal C C.top ((((hS.base2 R).2 1).2 Φ hΦ).2.2.2 I (hCompat23 (single 1 1)) (C.f k)).2
   have h4 : P (((2 * g : ℕ) • ε - single (2 * g + 1 : ℤ) 1 * ∑ h', b h' • C.f h') * d) ∈ I ^ 2 :=

@@ -93,20 +93,20 @@ end Points
 private theorem elevenCurve_point_singular_reduction [Fact (Nat.Prime 11)] :
     HasSingularReduction (elevenCurve.baseChange ℤ_[11]) 5 5 := by
   have hdvd (n : ℕ) (h : 11 ∣ n) : ‖(n : ℚ_[11])‖ < 1 := Padic.norm_natCast_lt_one_iff.2 h
-  have hAux2 : ((10 : ℤ_[11]) : ℚ_[11]) = 10 := PadicInt.coe_natCast 10
+  have hTenCast : ((10 : ℤ_[11]) : ℚ_[11]) = 10 := PadicInt.coe_natCast 10
   refine ⟨by simpa using Padic.norm_int_le_one (p := 11) 5, ?_, ?_⟩
   · convert hdvd 11 dvd_rfl using 2
     simp [baseChange]
     norm_num
   · rw [← norm_neg]
     convert hdvd 55 (by norm_num) using 2
-    simp [baseChange, hAux2]
+    simp [baseChange, hTenCast]
     norm_num
 
 private theorem elevenCurve_local_index_eq_five [Fact (Nat.Prime 11)] (hclosed : NonsingularPointsSubgroup)
-    (growthLabelNode : MultiplicativeTamagawaBound) : importedLocalIndex (elevenCurve.baseChange ℤ_[11]) = 5 := by
+    (hReductionData6 : MultiplicativeTamagawaBound) : importedLocalIndex (elevenCurve.baseChange ℤ_[11]) = 5 := by
   classical
-  obtain ⟨h₁, h₅⟩ := growthLabelNode 11 _ 5 elevenCurve_type_I_five_at_eleven
+  obtain ⟨h₁, h₅⟩ := hReductionData6 11 _ 5 elevenCurve_type_I_five_at_eleven
   set W := elevenCurve.baseChange ℤ_[11]
   set H := AddSubgroup.closure (importedNonsingularPoints W)
   have hΔ : W.Δ ≠ 0 := by simp [W, elevenCurve_padic_disc]
@@ -116,29 +116,29 @@ private theorem elevenCurve_local_index_eq_five [Fact (Nat.Prime 11)] (hclosed :
       some_mem_iff_not_singular_reduction W (elevenCurve_nonsingular_five_five elevenCurve_baseChange_padic_eleven)]
     exact not_not.2 elevenCurve_point_singular_reduction
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hValEq : addOrderOf (P : _ ⧸ H) = 5 := by
+  have hOrderFive : addOrderOf (P : _ ⧸ H) = 5 := by
     apply addOrderOf_eq_prime
     · rw [← QuotientAddGroup.mk_nsmul, elevenCurve_five_smul_point_eq_zero elevenCurve_baseChange_padic_eleven,
         QuotientAddGroup.mk_zero]
     · rwa [Ne, QuotientAddGroup.eq_zero_iff]
-  have hdvd : 5 ∣ importedLocalIndex W := hValEq ▸ addOrderOf_dvd_natCard _
+  have hdvd : 5 ∣ importedLocalIndex W := hOrderFive ▸ addOrderOf_dvd_natCard _
   have := Nat.le_of_dvd h₁ hdvd
   simp only [le_max_iff] at h₅
   omega
 
 theorem elevenCurve_local_indices : ExampleProductOfLocalCriteria := by
-  intro hclosed growthLabelNode
+  intro hclosed hReductionData6
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
-  have hNonzero (p : ℕ) [Fact p.Prime] (h : p ≠ 11) :
+  have hTamagawaOne (p : ℕ) [Fact p.Prime] (h : p ≠ 11) :
       importedLocalIndex (elevenCurve.baseChange ℤ_[p]) = 1 := by
-    have := growthLabelNode p _ 0 (elevenCurve_type_I_zero_away p h)
+    have := hReductionData6 p _ 0 (elevenCurve_type_I_zero_away p h)
     simp only [le_max_iff] at this
     omega
   unfold ExampleTamagawaProductFive importedTamagawaProduct
   rw [finprod_eq_single _ ⟨11, by norm_num⟩]
-  · exact elevenCurve_local_index_eq_five hclosed growthLabelNode
-  · rintro ⟨q, hq⟩ hNe14
+  · exact elevenCurve_local_index_eq_five hclosed hReductionData6
+  · rintro ⟨q, hq⟩ hqDvd
     have : Fact q.Prime := ⟨hq⟩
-    exact hNonzero q fun h => hNe14 (Subtype.ext h)
+    exact hTamagawaOne q fun h => hqDvd (Subtype.ext h)
 
 end ArithmeticResults

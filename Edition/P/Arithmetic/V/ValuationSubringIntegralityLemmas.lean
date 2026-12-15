@@ -53,11 +53,11 @@ theorem uniformizer_and_log_deriv_bounds : v t < 1 ∧ v g = v t ^ m ∧ (m = 0 
   have t1 : v t < 1 := lt_of_not_ge fun z => by
     have := (valuation_le_iff_order_ge3 hWitness one_ne_zero t0).1 (by rwa [map_one])
     rw [ht, map_one, valuation_order_one5] at this; omega
-  have hOAux3 : t ∈ v.valuationSubring := t1.le
+  have hTMem26 : t ∈ v.valuationSubring := t1.le
   have e : v g = v t ^ m := eq_of_dim_eq_of_valuation_order_eq4 (by simpa) (by simp [t0]) (by rw [← map_pow, hWitness.1, hWitness.1])
     (by rw [valuation_order_pow16 (by simpa), hm, ht, mul_one])
   obtain ⟨f, hf⟩ : ∃ f, g = t ^ m * f := ⟨g / t ^ m, (mul_div_cancel₀ _ (pow_ne_zero m t0)).symm⟩
-  have hAtZero3 : f ≠ 0 := right_ne_zero_of_mul (hf ▸ normalized_ratio_properties)
+  have hfNe : f ≠ 0 := right_ne_zero_of_mul (hf ▸ normalized_ratio_properties)
   have f1 : v f = 1 := by
     rw [hf, map_mul, map_pow] at e
     exact mul_left_cancel₀ (pow_ne_zero m (v.ne_zero_iff.2 t0)) (e.trans (mul_one _).symm)
@@ -70,8 +70,8 @@ theorem uniformizer_and_log_deriv_bounds : v t < 1 ∧ v g = v t ^ m ∧ (m = 0 
   have e2 := congrArg E e1
   simp only [map_add, Derivation.leibniz, smul_eq_mul, Derivation.map_natCast, mul_zero, add_zero] at e2
   have r2 := hE _ r1
-  have hImageEq2 := hE _ hOAux3
-  have evalFour := hE _ hImageEq2
+  have hE1 := hE _ hTMem26
+  have hE2 := hE _ hE1
   refine ⟨t1, e, fun z => ?_, by rw [e1]; vr, ?_⟩
   · rw [hf, z, pow_zero, one_mul]; exact r1
   · rw [show t * (m * E (logDeriv2 E g) + logDeriv2 E g ^ 2) = m * (m * E (E t) + t * E (logDeriv2 E f) + 2 * logDeriv2 E f * E t) + t * logDeriv2 E f ^ 2 by
@@ -81,7 +81,7 @@ omit [CharZero F] in
 theorem valuation_mul_affine_pow_le_one {β β' : F} (h1 : β ∈ v.valuationSubring) (h2 : β' ∈ v.valuationSubring) {n : ℕ} (hn : m = 0 ∨ n ≤ m) :
     v (g * (β * logDeriv2 E g + β') ^ n) ≤ 1 := by
   obtain ⟨t1, e, a0, a1, -⟩ := uniformizer_and_log_deriv_bounds hWitness ht hE normalized_ratio_properties hm
-  have hOAux3 : t ∈ v.valuationSubring := t1.le
+  have hTMem26 : t ∈ v.valuationSubring := t1.le
   rw [map_mul, e]
   rcases hn with rfl | hn
   · have := a0 rfl
@@ -95,14 +95,14 @@ theorem lead {X α β β' : F} (h0 : α ∈ v.valuationSubring) (h1 : β ∈ v.v
     v (g * X ^ 4) ≤ 1 ∧ (m ≠ 0 → v (g * X ^ 4) = 1 → m = 8) ∧ (m = 8 → v (g * (α * logDeriv2 E g ^ 2 / 56) ^ 4) = 1 ∨
       v (g * X ^ 4) = 1 → v (X - α * logDeriv2 E g ^ 2 / 56) < v (α * logDeriv2 E g ^ 2 / 56) ∧ v α = 1 ∧ 1 < v (logDeriv2 E g)) := by
   obtain ⟨t1, e, a0, a1, a2⟩ := uniformizer_and_log_deriv_bounds hWitness ht hE normalized_ratio_properties hm
-  have hOAux3 : t ∈ v.valuationSubring := t1.le
-  have inv_seven_mem_valuation_subring : (7 : F)⁻¹ ∈ v.valuationSubring := by simpa using natCast_inv_mem_valuationSubring hWitness 7
+  have hTMem26 : t ∈ v.valuationSubring := t1.le
+  have hSevenInvMem : (7 : F)⁻¹ ∈ v.valuationSubring := by simpa using natCast_inv_mem_valuationSubring hWitness 7
   rcases hn with rfl | hn
   · have valuation_second_log_deriv_diff_eq_one := a0 rfl
-    have b2 := hE _ valuation_second_log_deriv_diff_eq_one
+    have hSwapFix := hE _ valuation_second_log_deriv_diff_eq_one
     refine ⟨?_, fun z => (z rfl).elim, fun z => by omega⟩
     rw [map_mul, e, pow_zero, one_mul, hX, div_eq_mul_inv]; exact (show _ ∈ v.valuationSubring by vr)
-  have scaleChain := natCast_inv_mem_valuationSubring hWitness m
+  have hApplied := natCast_inv_mem_valuationSubring hWitness m
   have m0 : (m : F) ≠ 0 := by exact_mod_cast (by omega : m ≠ 0)
   have valuation_second_log_deriv_diff_eq_one : t * (X - α * logDeriv2 E g ^ 2 * (7⁻¹ - (m : F)⁻¹)) ∈ v.valuationSubring := by
     rw [show t * (X - α * logDeriv2 E g ^ 2 * (7⁻¹ - (m : F)⁻¹)) = α * (m : F)⁻¹ * (t * (m * E (logDeriv2 E g) + logDeriv2 E g ^ 2)) +
@@ -111,18 +111,18 @@ theorem lead {X α β β' : F} (h0 : α ∈ v.valuationSubring) (h1 : β ∈ v.v
   have sh : ∀ {k : ℕ} {Y : F}, Y ∈ v.valuationSubring → v (g * X ^ 4) = v (t ^ k * Y ^ 4) →
       v (g * X ^ 4) ≤ 1 ∧ (v (g * X ^ 4) = 1 → k = 0) := fun {k Y} hY z => by
     rw [z]
-    refine ⟨show _ ∈ v.valuationSubring by vr, fun z' => by_contra fun hK6 => ?_⟩
+    refine ⟨show _ ∈ v.valuationSubring by vr, fun z' => by_contra fun hNotMem => ?_⟩
     rw [map_mul, map_pow] at z'
-    exact (mul_lt_one_of_lt_of_le (pow_lt_one₀ zero_le' t1 hK6) (pow_mem hY 4)).ne z'
+    exact (mul_lt_one_of_lt_of_le (pow_lt_one₀ zero_le' t1 hNotMem) (pow_mem hY 4)).ne z'
   rcases hn.eq_or_lt with rfl | hn
   · rw [Nat.cast_ofNat, sub_self, mul_zero, sub_zero] at valuation_second_log_deriv_diff_eq_one
     obtain ⟨c1, c2⟩ := sh (k := 3) valuation_second_log_deriv_diff_eq_one (by rw [map_mul, e, ← map_pow, ← map_mul]; congr 1; ring)
     exact ⟨c1, fun _ z => by have := c2 z; omega, fun z => by omega⟩
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hn
-  have b2 : t ^ 2 * X ∈ v.valuationSubring := by
-    have := add_mem (mul_mem hOAux3 valuation_second_log_deriv_diff_eq_one) (mul_mem (mul_mem h0 (pow_mem a1 2)) (sub_mem inv_seven_mem_valuation_subring scaleChain))
+  have hSwapFix : t ^ 2 * X ∈ v.valuationSubring := by
+    have := add_mem (mul_mem hTMem26 valuation_second_log_deriv_diff_eq_one) (mul_mem (mul_mem h0 (pow_mem a1 2)) (sub_mem hSevenInvMem hApplied))
     convert this using 1; ring
-  obtain ⟨c1, c2⟩ := sh (k := k) b2 (by rw [map_mul, e, ← map_pow, ← map_mul]; congr 1; rw [pow_add]; ring)
+  obtain ⟨c1, c2⟩ := sh (k := k) hSwapFix (by rw [map_mul, e, ← map_pow, ← map_mul]; congr 1; rw [pow_add]; ring)
   refine ⟨c1, fun _ z => by rw [c2 z], fun z h => ?_⟩
   rw [z] at e valuation_second_log_deriv_diff_eq_one
   rw [show α * logDeriv2 E g ^ 2 * (7⁻¹ - ((8 : ℕ) : F)⁻¹) = α * logDeriv2 E g ^ 2 / 56 by push_cast; ring] at valuation_second_log_deriv_diff_eq_one

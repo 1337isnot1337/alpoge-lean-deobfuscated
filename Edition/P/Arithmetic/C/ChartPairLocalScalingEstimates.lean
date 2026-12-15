@@ -32,7 +32,7 @@ include h
 private theorem part_and_quotient_abv_le_one {w : AbsoluteValue X.F ℝ} {g : φ} {u : X.F}
     (hu : t.small c g = u) (hs : ScaledDifferenceBounds w u C.a (c.raise g) (c.lower g)) (i j : Fin s.β.r) :
     w (t.part g i j) ≤ 1 ∧ w (t.complement2 g i j) ≤ 1 := by
-  rw [h.ratioEq, h.multiplicity_slice_apply, hu]
+  rw [h.ratioEq, h.partEq, hu]
   by_cases hij : i = j
   · subst hij
     simp [rescaleByPowers]
@@ -43,35 +43,35 @@ theorem finite_place_selective_stack_le_one (l : HeightOneSpectrum (𝓞 X.F)) :
     ∀ z ∈ t.selectiveStack c (F.finiteLabel l), FinitePlace.mk l z ≤ 1 := by
   by_cases hl : l ∈ X.S
   swap
-  · obtain ⟨p, hp, hNondeg⟩ := F.good l hl
+  · obtain ⟨p, hp, hpSpec⟩ := F.good l hl
     rw [hp]
-    exact h.pair p l hl hNondeg
+    exact h.pair p l hl hpSpec
   obtain ⟨g, hg, hε, hq, hsplit⟩ := F.badLocus l hl
   rw [hg]
-  have hUpper : t.small c g = (F.U : X.F) := by simp [ChartPairTables.small, hε, h.U_eq]
-  have hpc := fun i j => part_and_quotient_abv_le_one F h (w := (FinitePlace.mk l).1) hUpper hsplit i j
+  have hSmallEq2 : t.small c g = (F.U : X.F) := by simp [ChartPairTables.small, hε, h.U_eq]
+  have hpc := fun i j => part_and_quotient_abv_le_one F h (w := (FinitePlace.mk l).1) hSmallEq2 hsplit i j
   intro z hz
   simp only [ChartPairTables.selectiveStack, Set.mem_insert_iff, Set.mem_union, Set.mem_image, Set.mem_range] at hz
   rcases hz with rfl | (((hz | ⟨q', hq', rfl⟩) | ⟨ij, rfl⟩) | ⟨ij, rfl⟩)
-  · rw [hUpper, FinitePlace.mk_apply, FinitePlace.norm_embedding]
+  · rw [hSmallEq2, FinitePlace.mk_apply, FinitePlace.norm_embedding]
     exact HeightOneSpectrum.adicAbv_natCast_le_one (K := X.F) (v := l) _
   · simp only [ScaledChartTables.selectiveStack, Set.mem_insert_iff, Set.mem_iUnion] at hz
     rcases hz with rfl | ⟨η, hη, hz⟩
     · rw [hε, pow_zero, map_one]
-    · have hEta13 : η ∈ selectedBranchLines (C.finitePlaceQuadruples l) := by rw [← hq, ← hc]; exact hη
+    · have hEtaMem : η ∈ selectedBranchLines (C.finitePlaceQuadruples l) := by rw [← hq, ← hc]; exact hη
       refine (h.canonical g η).finite_place_le_one (fun j => ?_) z hz
       rcases j with i | (_ | _)
       · have hmem : C.extendedFrameValues f η (.inl i) ∈ (C.eventual_base_mem η).localIntegralClosure l := by
           have hb := FrameSystem.mem_unit_sublattice_iff.1 ((hf i.1).mem  i.2) l
-          exact hb.2 η (by simp only [ChartFrameData.selectedLineFrames, hl, ↓reduceIte]; exact hEta13)
+          exact hb.2 η (by simp only [ChartFrameData.selectedLineFrames, hl, ↓reduceIte]; exact hEtaMem)
         simp only [ChartPairSelection.scale_transfer_props, hε, mul_zero, pow_zero]
         split_ifs <;> rw [one_smul] <;> exact hmem
       · simp only [ChartPairSelection.scale_transfer_props, zero_smul]
         exact zero_mem _
       · simp only [ChartPairSelection.scale_transfer_props, one_smul, ChartFrameData.extendedFrameValues]
-        exact C.line_multiplier_mem_at_finite_place hEta13
+        exact C.line_multiplier_mem_at_finite_place hEtaMem
   · have hq'' : q' ∈ C.finitePlaceQuadruples l := hq ▸ hq'
-    rw [h.isProjective.branch_ratio_eq_of_ne hq''.1]
+    rw [h.compat16.branch_ratio_eq_of_ne hq''.1]
     exact hq''.2
   · exact (hpc _ _).1
   · exact (hpc _ _).2
@@ -81,33 +81,33 @@ theorem infinite_place_selective_stack_le (v : InfinitePlace X.F) :
     ∀ z ∈ t.selectiveStack c (.inr (F.infiniteLabel v)), v z ≤ s.frameScalingBound := by
   obtain ⟨hε, hq, hsplit⟩ := F.infinite v
   set g := F.infiniteLabel v
-  have hUpper : t.small c g = (F.U : X.F)⁻¹ := by simp [ChartPairTables.small, hε, h.baseInvU]
-  have hpc := fun i j => part_and_quotient_abv_le_one F h (w := v.1) hUpper hsplit i j
-  have hqPos2 : (0 : ℝ) < F.q := by have := F.hqGe3; positivity
-  have hvAux : v (F.q : X.F) = F.q := InfinitePlace.map_natCast v F.q
+  have hSmallEq2 : t.small c g = (F.U : X.F)⁻¹ := by simp [ChartPairTables.small, hε, h.baseInvU]
+  have hpc := fun i j => part_and_quotient_abv_le_one F h (w := v.1) hSmallEq2 hsplit i j
+  have hqPos : (0 : ℝ) < F.q := by have := F.hqGe3; positivity
+  have hvNatCast : v (F.q : X.F) = F.q := InfinitePlace.map_natCast v F.q
   have hvU : v (F.U : X.F) = F.U := InfinitePlace.map_natCast v F.U
   have hr : (0 : ℝ) ≤ s.β.r + 2 := by positivity
   have hM : (1 : ℝ) ≤ ((s.β.r : ℝ) + 2) ^ s.β.r := one_le_pow₀ (by linarith)
-  have hBaseTerm : (0 : ℝ) ≤ lagrangeCoeffConstant s.nodeErrorBound * 2 ^ (s.σ.chartDegree2 * s.β.d) *
+  have hBoundNonneg : (0 : ℝ) ≤ lagrangeCoeffConstant s.nodeErrorBound * 2 ^ (s.σ.chartDegree2 * s.β.d) *
       (((s.β.r : ℝ) + 2) ^ s.β.r) ^ (s.σ.chartDegree2 * s.β.d + Fintype.card (ExtendedBasisIndex s.σ.g) * s.traceExponentCount) :=
     mul_nonneg (mul_nonneg (zero_le_one.trans (one_le_lagrangeCoeffConstant _)) (by positivity)) (by positivity)
   have h1 : (1 : ℝ) ≤ s.frameScalingBound := by
     unfold WeightedBasisSetup.frameScalingBound
     linarith
-  have hR5 : (s.β.r : ℝ) + 2 ≤ s.frameScalingBound := by
+  have hrAddTwoLe : (s.β.r : ℝ) + 2 ≤ s.frameScalingBound := by
     unfold WeightedBasisSetup.frameScalingBound
     linarith
   intro z hz
   simp only [ChartPairTables.selectiveStack, Set.mem_insert_iff, Set.mem_union, Set.mem_image, Set.mem_range] at hz
   rcases hz with rfl | (((hz | ⟨q', hq', rfl⟩) | ⟨ij, rfl⟩) | ⟨ij, rfl⟩)
-  · rw [hUpper, map_inv₀, hvU]
+  · rw [hSmallEq2, map_inv₀, hvU]
     exact (inv_le_one_of_one_le₀ (by exact_mod_cast (by have := F.hUGe3; omega : 1 ≤ F.U))).trans h1
   · simp only [ScaledChartTables.selectiveStack, Set.mem_insert_iff, Set.mem_iUnion] at hz
     rcases hz with rfl | ⟨η, hη, hz⟩
-    · rw [hε, pow_one, h.baseInvQ, map_inv₀, hvAux]
+    · rw [hε, pow_one, h.baseInvQ, map_inv₀, hvNatCast]
       exact (inv_le_one_of_one_le₀ (by exact_mod_cast (by have := F.hqGe3; omega : 1 ≤ F.q))).trans h1
-    · have hValLeOne : η ∈ selectedBranchLines (C.infinitePlaceQuadruples v) := by rw [← hq, ← hc]; exact hη
-      have hEtaLe4 : η ∈ (C.selectedLineFrames hT).parameterData v := hValLeOne
+    · have hEtaMemV : η ∈ selectedBranchLines (C.infinitePlaceQuadruples v) := by rw [← hq, ← hc]; exact hη
+      have hEtaFrame : η ∈ (C.selectedLineFrames hT).parameterData v := hEtaMemV
       have hfMem2 : ∀ i, f i ∈ X.indexedComponent i.1.1 := fun i => FrameSystem.mem_of_mem_unit_sublattice ((hf i.1).mem i.2)
       have hcard : 1 ≤ Fintype.card (ExtendedBasisIndex s.σ.g) := Fintype.card_pos_iff.2 ⟨.inr true⟩
       refine ((h.canonical g η).infinite_place_constraint_coeff_bound (B := s.nodeErrorBound) (D := (8 * s.σ.chartDegree2 + 2) * s.degreeSquaredAddRank)
@@ -118,29 +118,29 @@ theorem infinite_place_selective_stack_le (v : InfinitePlace X.F) :
       · rw [Frame.matrixHeight_smul]
         rcases j with i | (_ | _)
         · have hn : (C.eventual_base_mem η).matrixHeight v s.nodeErrorBound ((C.eventual_base_mem η).triv i.1.1 (f i)) ≤ lam i :=
-            (FrameSystem.frame_norm_le_norm hEtaLe4 _).trans ((hf i.1).norm_le v i.2)
-          have hnNonneg := Frame.matrixHeight_nonneg (η := C.eventual_base_mem η) (v := v) (B := s.nodeErrorBound)
+            (FrameSystem.frame_norm_le_norm hEtaFrame _).trans ((hf i.1).norm_le v i.2)
+          have hFrameBound := Frame.matrixHeight_nonneg (η := C.eventual_base_mem η) (v := v) (B := s.nodeErrorBound)
             ((C.eventual_base_mem η).triv i.1.1 (f i))
           simp only [ChartPairSelection.scale_transfer_props, hε, mul_one, ChartFrameData.extendedFrameValues]
           split_ifs with hi
           · subst hi
-            rw [map_pow, hvAux]
+            rw [map_pow, hvNatCast]
             calc _ ≤ Real.exp B * Real.exp (-B) :=
-                  mul_le_mul F.pow_le (hn.trans F.hLamBound6) hnNonneg (Real.exp_pos _).le
+                  mul_le_mul F.pow_le (hn.trans F.hLamBound6) hFrameBound (Real.exp_pos _).le
               _ = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
               _ ≤ _ := hM
-          · rw [map_pow, map_inv₀, hvAux]
+          · rw [map_pow, map_inv₀, hvNatCast]
             calc _ ≤ ((F.q : ℝ)⁻¹) ^ c.A * (F.q : ℝ) ^ c.A :=
                   mul_le_mul_of_nonneg_left (hn.trans (F.lam_four_le_exp i)) (by positivity)
-              _ = 1 := by rw [← mul_pow, inv_mul_cancel₀ hqPos2.ne', one_pow]
+              _ = 1 := by rw [← mul_pow, inv_mul_cancel₀ hqPos.ne', one_pow]
               _ ≤ _ := hM
         · simp only [ChartPairSelection.scale_transfer_props, map_zero, zero_mul]
           exact zero_le_one.trans hM
         · simp only [ChartPairSelection.scale_transfer_props, map_one, one_mul, ChartFrameData.extendedFrameValues]
-          exact C.line_multiplier_infinite_place_bound hValLeOne _
+          exact C.line_multiplier_infinite_place_bound hEtaMemV _
   · have hq'' : q' ∈ C.infinitePlaceQuadruples v := hq ▸ hq'
-    rw [h.isProjective.branch_ratio_eq_of_ne hq''.1]
-    refine hq''.2.trans (le_trans ?_ hR5)
+    rw [h.compat16.branch_ratio_eq_of_ne hq''.1]
+    refine hq''.2.trans (le_trans ?_ hrAddTwoLe)
     simp
   · exact (hpc _ _).1.trans h1
   · exact (hpc _ _).2.trans h1

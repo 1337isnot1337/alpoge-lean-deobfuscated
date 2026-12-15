@@ -180,11 +180,11 @@ private theorem log_house_le_of_house_le_exp4 {x : 𝓞 F} {H : ℝ} (hH : 0 ≤
         Real.log_le_log (lt_max_of_lt_left one_pos) (max_le (Real.one_le_exp hH) hx)
     _ = H := Real.log_exp H
 
-theorem bounded_sheared_pair_of_components (hB : BalancedIntegralPairExists) (hC : NumberFieldConstantBounds) (hSC : ArithmeticCore.SquarefreeHomogeneousForm.BoundedGoodShearExists)
-    (hSA : ArithmeticCore.SquarefreeHomogeneousForm.ShearIdentities) (hSK : ArithmeticCore.SquarefreeHomogeneousForm.ShearCoeffLogHouseBound)
-    (hV : ArithmeticCore.SquarefreeHomogeneousForm.HomogeneousEvalLogHouseBound)
-    (hR : ArithmeticCore.SquarefreeHomogeneousForm.EvaluationRadicalBound) (hTS : ArithmeticCore.SquarefreeHomogeneousForm.ProjectiveLossInvariance)
-    (hRel17 : ArithmeticCore.SquarefreeHomogeneousForm.ShearLossInvariance) : BoundedShearedPairExists := by
+theorem bounded_sheared_pair_of_components (hB : BalancedIntegralPairExists) (hC : NumberFieldConstantBounds) (hSC : ArithmeticCore.Poly3.BoundedGoodShearExists)
+    (hSA : ArithmeticCore.Poly3.ShearIdentities) (hSK : ArithmeticCore.Poly3.ShearCoeffLogHouseBound)
+    (hV : ArithmeticCore.Poly3.HomogeneousEvalLogHouseBound)
+    (hR : ArithmeticCore.Poly3.EvaluationRadicalBound) (hTS : ArithmeticCore.Poly3.ProjectiveLossInvariance)
+    (hRel17 : ArithmeticCore.Poly3.ShearLossInvariance) : BoundedShearedPairExists := by
   intro F _ _ q G H a b hG hH hcoeff hb hWitness hL
   obtain ⟨-, hμ, -, -, -⟩ := hC F
   obtain ⟨a₁, b₁, hb₁, hab, hSpan2, hnorm⟩ := hB F a b hb
@@ -215,14 +215,14 @@ theorem bounded_sheared_pair_of_components (hB : BalancedIntegralPairExists) (hC
   have hjBound : ((j : ℝ) + 1) ≤ finrank ℚ F + q + 1 := by exact_mod_cast Nat.succ_le_succ hj
   have hFinrankPos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hCoeffHouse : ∀ i, logHouse (G.coeff i) ≤ H := fun i => log_house_le_of_house_le_exp4 hH (hcoeff i)
-  have hUpper : ∀ c : 𝓞 F, (∀ w : InfinitePlace F, w (c : F) ≤ 3 * μ * Real.exp h) → logHouse c ≤
+  have hLogHouseOfPlaceBound : ∀ c : 𝓞 F, (∀ w : InfinitePlace F, w (c : F) ≤ 3 * μ * Real.exp h) → logHouse c ≤
       h + logApproximationFactor F :=
     fun c hc => (logHouse_le_log_of_places_le hB1 hc).trans hLogExp.le |>.trans (by linarith)
-  have ha₁ : logHouse a₁ ≤ h + logApproximationFactor F := hUpper a₁ fun w => (le_max_left _ _).trans (hSpan2 w).2
-  have hb1House : logHouse b₁ ≤ h + logApproximationFactor F := hUpper b₁ fun w => (le_max_right _ _).trans (hSpan2 w).2
+  have ha₁ : logHouse a₁ ≤ h + logApproximationFactor F := hLogHouseOfPlaceBound a₁ fun w => (le_max_left _ _).trans (hSpan2 w).2
+  have hb1House : logHouse b₁ ≤ h + logApproximationFactor F := hLogHouseOfPlaceBound b₁ fun w => (le_max_right _ _).trans (hSpan2 w).2
   refine ⟨j, a₁ + j * b₁, b₁, hj, by linear_combination hab, hb₁, ?_, ?_, ?_, ?_, hb1House, ?_,
       ?_, ?_, ?_⟩
-  · show ArithmeticCore.SquarefreeHomogeneousForm.evalBinaryForm (ArithmeticCore.SquarefreeHomogeneousForm.shearMatrix (j : 𝓞 F) G) 0 1 ≠ 0
+  · show ArithmeticCore.Poly3.evalBinaryForm (ArithmeticCore.Poly3.shearMatrix (j : 𝓞 F) G) 0 1 ≠ 0
     rw [hIdealShift]
     exact hjSpec
   · rw [hEvalEq]; exact hv₁
@@ -253,13 +253,13 @@ theorem bounded_sheared_pair_of_components (hB : BalancedIntegralPairExists) (hC
     refine (hV F q G H a₁ b₁ hG hH hCoeffHouse).trans ?_
     have hq : (0 : ℝ) ≤ q := q.cast_nonneg
     nlinarith [max_le ha₁ hb1House]
-  · have hMemRadical := hR F q (ArithmeticCore.SquarefreeHomogeneousForm.shearMatrix (j : 𝓞 F) G) _ _ hb₁
-      (show ArithmeticCore.SquarefreeHomogeneousForm.evalBinaryForm _ _ _ ≠ 0 by rw [hEvalShift]; exact hv₁)
-    rw [hRel17, hTS F q G a b a₁ b₁ hG hb hb₁ hab, hSpanEq] at hMemRadical
+  · have hValue4 := hR F q (ArithmeticCore.Poly3.shearMatrix (j : 𝓞 F) G) _ _ hb₁
+      (show ArithmeticCore.Poly3.evalBinaryForm _ _ _ ≠ 0 by rw [hEvalShift]; exact hv₁)
+    rw [hRel17, hTS F q G a b a₁ b₁ hG hb hb₁ hab, hSpanEq] at hValue4
     rw [div_le_iff₀ hFinrankPos]
-    have : binaryFormRadical q G a b = ArithmeticCore.SquarefreeHomogeneousForm.normalizedValuationLoss q G a b := rfl
+    have : binaryFormRadical q G a b = ArithmeticCore.Poly3.normalizedValuationLoss q G a b := rfl
     rw [this]
-    exact hMemRadical.trans (by linarith)
+    exact hValue4.trans (by linarith)
   · intro i
     refine (hSK F q G H j hG hH hCoeffHouse i).trans ?_
     have hq : (0 : ℝ) ≤ q := q.cast_nonneg
@@ -304,7 +304,7 @@ private theorem le_log_norm_of_le_log_places (hL : LogNormProperties) {F : Type}
     rw [InfinitePlace.prod_eq_abs_norm, ← Algebra.coe_norm_int]
     push_cast
     rfl
-  have hlog : Real.log |((Algebra.norm ℤ x : ℤ) : ℝ)| = ∑ w : InfinitePlace F,
+  have hLogAbsNormSum : Real.log |((Algebra.norm ℤ x : ℤ) : ℝ)| = ∑ w : InfinitePlace F,
       w.mult * Real.log (w (x : F)) := by
     rw [hnorm, Real.log_prod (fun w _ => (pow_pos (hpos w) _).ne')]
     simp [Real.log_pow]
@@ -312,13 +312,13 @@ private theorem le_log_norm_of_le_log_places (hL : LogNormProperties) {F : Type}
     rw [← InfinitePlace.sum_mult_eq, Nat.cast_sum, Finset.sum_mul]
     exact Finset.sum_le_sum fun w _ => mul_le_mul_of_nonneg_left (hc w) (Nat.cast_nonneg _)
   have key := (hL F x x hx hx).2.2.2.2
-  rw [hlog] at key
+  rw [hLogAbsNormSum] at key
   nlinarith
 
 theorem integral_graph_data_of_components : ∀ (_ : NumberFieldConstantBounds) (_ : LogNormProperties) (_ : BoundedShearedPairExists) (_ : PowerScalingExists)
     (_ : BoundedPowerDecomposition) (_ : BoundedProductRelation) (_ : BoundedLinearCombination), IntegralGraphDataExists := by
   intro _ hL hP hN hU hS hB F _ _ q r K G H a b hr hG hH hAProp hb hab hh
-  obtain ⟨j, x, y, hj, -, -, hlead, hY, hw, hLogX, hlBound, hnorm, hYBound, hMemRadical, hClosureAux⟩ :=
+  obtain ⟨j, x, y, hj, -, -, hlead, hY, hw, hLogX, hlBound, hnorm, hYBound, hValue4, hClosureAux⟩ :=
     hP F q G H a b hG hH hAProp hb hab hh
   set Y := eval ![x, y] (shearPolynomial j G) with hYDef
   obtain ⟨β, ζ, s₀, hZetaMul, hs₀, hSizeZeta, hBetaAux, hSplit⟩ := hN F r (by omega) Y hY
@@ -345,7 +345,7 @@ theorem integral_graph_data_of_components : ∀ (_ : NumberFieldConstantBounds) 
     { rel := ?_
       shift := hj
       lead := hlead
-      value_ne_zero_iff_isUnitAt2 := hY
+      hFormNe2 := hY
       ne := ⟨hs₀, hn₀, hMBound, hx0, hProdNeZero⟩
       coeff := hClosureAux
       const := ⟨hSizeZeta, hFacBound, hLogMax⟩

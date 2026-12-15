@@ -12,9 +12,9 @@ public import P.Roth.E.ExplicitConstantDefinitions
 
 noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
-open NumberField Matrix ReducedBasis
+open NumberField Matrix ScalarHeightBounds
 
-namespace ReducedBasis
+namespace ScalarHeightBounds
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
@@ -76,8 +76,7 @@ theorem exists_reduced_family_with_minima_bounds (A : LocalFormMatrices K n) (a 
           ∀ i, ‖(weightedArchimedeanMatrix A b w *ᵥ (embedVector2 w (x J) + ∑ l, τ l • embedVector2 w (G l))) (π w i)‖ ≤
             (1 + 2 ^ n * n) * lam J := by
         intro w
-        obtain ⟨u, hu, huJacobian, huBound⟩ := exists_initial_span_correction_with_bound
-            (is_unit_weighted_archimedean_matrix A b w (hA w))
+        obtain ⟨u, hu, huJacobian, huBound⟩ := exists_initial_span_correction_with_bound (is_unit_weighted_archimedean_matrix A b w (hA w))
           (linear_independent_embed_vector hx.1 w) (hπ w) J (hLamNonneg J) (fun r => hMulVecNormLeLam w r J)
         obtain ⟨Y, hY⟩ : ∃ Y : Fin n → Fin n → ℂ, ∀ l,
             Y l = if l.val < j then embedVector2 w (G l) else embedVector2 w (x l) := ⟨_, fun _ => rfl⟩
@@ -86,9 +85,9 @@ theorem exists_reduced_family_with_minima_bounds (A : LocalFormMatrices K n) (a 
           intro l
           by_cases hl : l.val < j
           · rw [hY l, if_pos hl]
-            obtain ⟨t, -, hPos12, ht⟩ := (hG l hl).2.1
+            obtain ⟨t, -, htBound9, ht⟩ := (hG l hl).2.1
             rw [← embed_vector_sub, ht, embed_vector_sum_smul]
-            exact sum_smul_mem_initial_span _ _ fun i hi => by rw [hPos12 i hi, map_zero]
+            exact sum_smul_mem_initial_span _ _ fun i hi => by rw [htBound9 i hi, map_zero]
           · rw [hY l, if_neg hl, sub_self]; exact Submodule.zero_mem _
         obtain ⟨τ, hTauSupport, hτ⟩ :=
           exists_sum_smul_of_mem_initial_span (initial_span_le_of_sub_mem_initial_span _ Y hDiffMemSpan j hu)
@@ -211,9 +210,9 @@ theorem exists_reduced_family_with_minima_bounds (A : LocalFormMatrices K n) (a 
   obtain ⟨G, hG⟩ := main n le_rfl
   exact ⟨G, fun l => hG l l.isLt⟩
 
-end ReducedBasis
+end ScalarHeightBounds
 
-namespace ReducedBasis
+namespace ScalarHeightBounds
 
 theorem one_le_abs_discr (K : Type) [Field K] [NumberField K] : (1 : ℝ) ≤ |(discr K : ℝ)| := by
   have h := Int.one_le_abs (NumberField.discr_ne_zero K)
@@ -253,7 +252,7 @@ theorem reduction_factor_le_exp_kappa33_mul (C : ℕ → ℕ) (n R d : ℕ) (K :
         mul_le_mul_of_nonneg_left hLogDiscrBound (by positivity)
       nlinarith [a1, a2]
 
-end ReducedBasis
+end ScalarHeightBounds
 
 theorem triangular_minima_basis_bound {C : ℕ → ℕ} (hP : PermutedCoordinateBound2) (hC : ArchimedeanIntegerApproximation C) :
     TriangularMinimaBasisBound (reducedBasisConstant C) := by
@@ -265,8 +264,8 @@ theorem triangular_minima_basis_bound {C : ℕ → ℕ} (hP : PermutedCoordinate
   obtain ⟨g, hg⟩ := exists_reduced_family_with_minima_bounds (LocalFormMatrices.ofPlacewiseRows L T hTSpec hTAux) a b x lam hx π hπ hA _
     (Real.exp_pos _).le (hC d K hd)
   refine ⟨g, π, fun j => (hg j).1, fun j => ?_, fun w i j => ?_⟩
-  · obtain ⟨t, ht, hPos12, htEq⟩ := (hg j).2.1
-    exact ⟨t, ht, fun i hi => hPos12 i (Fin.le_def.mp hi), by rw [← htEq]; abel⟩
+  · obtain ⟨t, ht, htBound9, htEq⟩ := (hg j).2.1
+    exact ⟨t, ht, fun i hi => htBound9 i (Fin.le_def.mp hi), by rw [← htEq]; abel⟩
   · rw [← norm_weighted_matrix_mul_vec_apply]
     refine ((hg j).2.2 w i).trans (mul_le_mul_of_nonneg_right ?_ (le_min ?_ ?_))
     · exact reduction_factor_le_exp_kappa33_mul C n R d K h₁ hh₁

@@ -52,41 +52,40 @@ private theorem other_pd_zero_on_single_copy {i i' : M} (h : i' ≠ i) {u : P.L}
     rcases hp with rfl | ⟨a, rfl⟩
     · simpa using h
     · simp
-  simp only [P.pd_apply_x, hNonzero, ↓reduceIte]
+  simp only [P.pdOnVars, hNonzero, ↓reduceIte]
 
 open Classical in
-private def augmentedCandidates [Fintype M] (r : M → ℕ) (exceptionalSets : M → Finset P.L) (candidates : Finset K)
+private def augmentedCandidates [Fintype M] (r : M → ℕ) (localCandidates : M → Finset P.L) (candidates : Finset K)
     (R : M → Finset P.L) (i : M) :
     Finset P.L :=
-  exceptionalSets i ∪ candidates.map ⟨P.x (.inr i), (P.x (.inr i)).injective⟩ ∪
+  localCandidates i ∪ candidates.map ⟨P.x (.inr i), (P.x (.inr i)).injective⟩ ∪
     (Finset.univ.filter fun l => r l < r i).image
       (fun l => P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t) ∪ R i
 
 open Classical in
-private theorem base_union_image_subset_stage [Fintype M] (r : M → ℕ) (exceptionalSets : M → Finset P.L) (candidates : Finset K)
+private theorem base_union_image_subset_stage [Fintype M] (r : M → ℕ) (localCandidates : M → Finset P.L) (candidates : Finset K)
     (R : M → Finset P.L) (i : M) :
-    exceptionalSets i ∪ candidates.map ⟨P.x (.inr i), (P.x (.inr i)).injective⟩ ⊆ augmentedCandidates P r
-        exceptionalSets candidates R i :=
+    localCandidates i ∪ candidates.map ⟨P.x (.inr i), (P.x (.inr i)).injective⟩ ⊆ augmentedCandidates P r localCandidates candidates R i :=
   fun _ hx => Finset.mem_union_left _ (Finset.mem_union_left _ hx)
 
 open Classical in
-private theorem earlier_parameter_diff_mem_stage [Fintype M] (r : M → ℕ) (exceptionalSets : M → Finset P.L) (candidates : Finset K)
+private theorem earlier_parameter_diff_mem_stage [Fintype M] (r : M → ℕ) (localCandidates : M → Finset P.L) (candidates : Finset K)
     (R : M → Finset P.L)
-    {i l : M} (h : r l < r i) : P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t ∈ augmentedCandidates P r exceptionalSets candidates R i := by
+    {i l : M} (h : r l < r i) : P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t ∈ augmentedCandidates P r localCandidates candidates R i := by
   unfold augmentedCandidates
   refine Finset.mem_union_left _ (Finset.mem_union_right _ ?_)
   exact Finset.mem_image.mpr ⟨l, by simpa using h, rfl⟩
 
 open Classical in
-private theorem extra_mem_stage [Fintype M] (r : M → ℕ) (exceptionalSets : M → Finset P.L) (candidates : Finset K)
+private theorem extra_mem_stage [Fintype M] (r : M → ℕ) (localCandidates : M → Finset P.L) (candidates : Finset K)
     (R : M → Finset P.L)
-    {i : M} {u : P.L} (h : u ∈ R i) : u ∈ augmentedCandidates P r exceptionalSets candidates R i :=
+    {i : M} {u : P.L} (h : u ∈ R i) : u ∈ augmentedCandidates P r localCandidates candidates R i :=
   Finset.mem_union_right _ h
 
 open Classical in
-private theorem mem_stage_cases [Fintype M] (r : M → ℕ) (exceptionalSets : M → Finset P.L) (candidates : Finset K)
-    (R : M → Finset P.L) {i : M} {u : P.L} (hu : u ∈ augmentedCandidates P r exceptionalSets candidates R i) :
-    u ∈ exceptionalSets i ∨ (∃ f ∈ candidates, u = P.x (.inr i) f) ∨
+private theorem mem_stage_cases [Fintype M] (r : M → ℕ) (localCandidates : M → Finset P.L) (candidates : Finset K)
+    (R : M → Finset P.L) {i : M} {u : P.L} (hu : u ∈ augmentedCandidates P r localCandidates candidates R i) :
+    u ∈ localCandidates i ∨ (∃ f ∈ candidates, u = P.x (.inr i) f) ∨
       (∃ l, l ≠ i ∧ u = P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t) ∨ u ∈ R i := by
   simp only [augmentedCandidates, Finset.mem_union, Finset.mem_map, Function.Embedding.coeFn_mk,
     Finset.mem_image,
@@ -99,12 +98,12 @@ private theorem mem_stage_cases [Fintype M] (r : M → ℕ) (exceptionalSets : M
 
 open Classical in
 private theorem stage_family_derivative_conditions [Fintype M] (r : M → ℕ) (hr : Function.Injective r)
-    (exceptionalSets : M → Finset P.L)
+    (localCandidates : M → Finset P.L)
     (candidates : Finset K) (R : M → Finset P.L)
-    (hc : ∀ i, ∀ u ∈ exceptionalSets i, u ∈ P.sub2 (insert (.inr i) (Set.range Sum.inl)) ∧ P.pd (.inr i) u ≠ 0)
+    (hc : ∀ i, ∀ u ∈ localCandidates i, u ∈ P.sub2 (insert (.inr i) (Set.range Sum.inl)) ∧ P.pd (.inr i) u ≠ 0)
     (h₀ : ∀ u ∈ candidates, 𝓑.D u ≠ 0)
     (hR : ∀ i, ∀ u ∈ R i, P.pd (.inr i) u ≠ 0 ∧ ∀ i', r i < r i' → P.pd (.inr i') u = 0) :
-    Basic2 (P.pd ∘ Sum.inr) (augmentedCandidates P r exceptionalSets candidates R) := by
+    Basic2 (P.pd ∘ Sum.inr) (augmentedCandidates P r localCandidates candidates R) := by
   refine ⟨r, hr, fun i u hu => ?_⟩
   simp only [Function.comp_apply]
   simp only [augmentedCandidates, Finset.mem_union, Finset.mem_map, Function.Embedding.coeFn_mk,
@@ -115,25 +114,25 @@ private theorem stage_family_derivative_conditions [Fintype M] (r : M → ℕ) (
     rintro rfl
     exact lt_irrefl _ hi'
   · refine ⟨?_, fun i' hi' => ?_⟩
-    · simp only [P.pd_apply_x, ↓reduceIte]
+    · simp only [P.pdOnVars, ↓reduceIte]
       intro h
       exact h₀ f hf ((P.x (.inr i)).injective (h.trans (map_zero _).symm))
     · have hNonzero : (Sum.inr i' : 𝓑.Index2 ⊕ M) ≠ .inr i := by
         rintro ⟨⟩
         exact lt_irrefl _ hi'
-      simp only [P.pd_apply_x, hNonzero, ↓reduceIte]
+      simp only [P.pdOnVars, hNonzero, ↓reduceIte]
   · have hli : (Sum.inr i : 𝓑.Index2 ⊕ M) ≠ .inr l := by
       rintro ⟨⟩
       exact lt_irrefl _ hl
     refine ⟨?_, fun i' hi' => ?_⟩
-    · simp [P.pd_apply_x, hli, 𝓑.hTrans4]
+    · simp [P.pdOnVars, hli, 𝓑.hTrans4]
     · have h1 : (Sum.inr i' : 𝓑.Index2 ⊕ M) ≠ .inr i := by
         rintro ⟨⟩
         exact lt_irrefl _ hi'
       have h2 : (Sum.inr i' : 𝓑.Index2 ⊕ M) ≠ .inr l := by
         rintro ⟨⟩
         exact lt_irrefl _ (hl.trans hi')
-      simp only [map_sub, P.pd_apply_x, h1, h2, ↓reduceIte, sub_zero]
+      simp only [map_sub, P.pdOnVars, h1, h2, ↓reduceIte, sub_zero]
   · exact hR i u hu
 
 section Order
@@ -172,9 +171,9 @@ end OrderedDerivativeFamilies
 
 open Classical OrderedDerivativeFamilies in
 theorem assemble_ordered_derivative_families : OrderedDerivativeFamilies := by
-  intro hMapMem2 k K _ _ _ _ hK 𝓑 _ M _ _ P j o a₀ a₁ ho ha exceptionalSets candidates auxSet hc h₀ h₁
-  have h₀₁ : ∀ u ∈ candidates ∪ auxSet, 𝓑.D u ≠ 0 := fun u hu => (Finset.mem_union.mp hu).elim (h₀ u) (h₁ u)
-  have hgen := (hMapMem2 k K hK 𝓑 M P j).2 o ho a₀ a₁ ha
+  intro hStep k K _ _ _ _ hK 𝓑 _ M _ _ P j o a₀ a₁ ho ha localCandidates candidates hAux hc h₀ h₁
+  have h₀₁ : ∀ u ∈ candidates ∪ hAux, 𝓑.D u ≠ 0 := fun u hu => (Finset.mem_union.mp hu).elim (h₀ u) (h₁ u)
+  have hgen := (hStep k K hK 𝓑 M P j).2 o ho a₀ a₁ ha
   let r : M → ℕ := priorityRank (insert o (Set.range j))
   have hr : Function.Injective r := priority_rank_injective _
   let r' : M → ℕ := fun x => 2 * Fintype.card M - r x
@@ -191,9 +190,8 @@ theorem assemble_ordered_derivative_families : OrderedDerivativeFamilies := by
     have h2 := (hReverseOrder y x).not.mp (by omega)
     omega
   let R : M → Finset P.L := fun i => if i ∈ insert o (Set.range j) then ∅ else {ratio_const_of_sq_eq P j o a₀ a₁ i}
-  refine ⟨augmentedCandidates P r exceptionalSets (candidates ∪ auxSet) R, augmentedCandidates P r' exceptionalSets
-      (candidates ∪ auxSet) fun _ => ∅, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · refine stage_family_derivative_conditions P r hr exceptionalSets _ R hc h₀₁ fun i u hu => ?_
+  refine ⟨augmentedCandidates P r localCandidates (candidates ∪ hAux) R, augmentedCandidates P r' localCandidates (candidates ∪ hAux) fun _ => ∅, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · refine stage_family_derivative_conditions P r hr localCandidates _ R hc h₀₁ fun i u hu => ?_
     by_cases hi : i ∈ insert o (Set.range j)
     · simp only [R, hi, ↓reduceIte] at hu
       simp at hu
@@ -204,21 +202,20 @@ theorem assemble_ordered_derivative_families : OrderedDerivativeFamilies := by
     · have hiNotMem3 : i' ∉ insert o (Set.range j) := fun h =>
         lt_asymm hi' (priority_rank_lt_of_mem_not_mem _ h hi)
       exact (hgen i hi).2 i' hiNotMem3 (by rintro rfl; exact lt_irrefl _ hi')
-  · exact stage_family_derivative_conditions P r' hr' exceptionalSets _ _ hc h₀₁ fun i u hu => by simp at hu
-  · exact fun i => Finset.subset_inter (base_union_image_subset_stage P r exceptionalSets _ R i)
-      (base_union_image_subset_stage P r' exceptionalSets _ _ i)
+  · exact stage_family_derivative_conditions P r' hr' localCandidates _ _ hc h₀₁ fun i u hu => by simp at hu
+  · exact fun i => Finset.subset_inter (base_union_image_subset_stage P r localCandidates _ R i) (base_union_image_subset_stage P r' localCandidates _ _ i)
   · intro i l hli
     rcases lt_or_gt_of_ne (hr.ne hli) with h | h
-    · exact Finset.mem_union_left _ (earlier_parameter_diff_mem_stage P r exceptionalSets _ R h)
-    · exact Finset.mem_union_right _ (earlier_parameter_diff_mem_stage P r' exceptionalSets _ _ ((hReverseOrder l i).mpr h))
+    · exact Finset.mem_union_left _ (earlier_parameter_diff_mem_stage P r localCandidates _ R h)
+    · exact Finset.mem_union_right _ (earlier_parameter_diff_mem_stage P r' localCandidates _ _ ((hReverseOrder l i).mpr h))
   · intro i hi
-    exact extra_mem_stage P r exceptionalSets _ R (by simp only [R, hi, ↓reduceIte, Finset.mem_singleton])
+    exact extra_mem_stage P r localCandidates _ R (by simp only [R, hi, ↓reduceIte, Finset.mem_singleton])
   · intro i u hu
-    have hcases : u ∈ exceptionalSets i ∨ (∃ f ∈ candidates ∪ auxSet, u = P.x (.inr i) f) ∨
+    have hcases : u ∈ localCandidates i ∨ (∃ f ∈ candidates ∪ hAux, u = P.x (.inr i) f) ∨
         (∃ l, l ≠ i ∧ u = P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t) ∨ u ∈ R i := by
       rcases Finset.mem_union.mp hu with hu | hu
-      · exact mem_stage_cases P r exceptionalSets _ R hu
-      · rcases mem_stage_cases P r' exceptionalSets _ _ hu with h | h | h | h
+      · exact mem_stage_cases P r localCandidates _ R hu
+      · rcases mem_stage_cases P r' localCandidates _ _ hu with h | h | h | h
         · exact Or.inl h
         · exact Or.inr (Or.inl h)
         · exact Or.inr (Or.inr (Or.inl h))

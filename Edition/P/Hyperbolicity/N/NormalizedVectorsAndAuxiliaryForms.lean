@@ -140,7 +140,7 @@ private theorem continuous_sq_norm {P : ℕ} : Continuous (normSq2 (ι := Fin P)
 theorem aux_poly_exists_step : CertificateOfIdempotenceAndForms := by
   intro hInitial hIdem hPairing formHeight N n C δ φ hsup
   obtain ⟨hCompact, -, -⟩ := hIdem N n C.toPair.toCone
-  obtain ⟨⟨H, hHEstimate, hH⟩, ⟨prodB, hNonneg6⟩, -, -⟩ := formHeight N n C δ φ hsup.1
+  obtain ⟨⟨H, hHom, hH⟩, ⟨hHCont, hHProp⟩, -, -⟩ := formHeight N n C δ φ hsup.1
   set S : Set (ComplexVec N) := {y ∈ C.periodPoints2 | normSq2 y = 1} with hS4
   have hcf : ∀ y c, evalFieldCombination C.field y c = ∑ i, c i • fieldVector C.toPair y i := fun y c => eval_combination_eq_sum _ _ _
   have hShiftedSum : ∀ y c, evalFieldCombination C.value y c = ∑ i, c i • valueVector C.toPair y i := fun y c => eval_combination_eq_sum _ _ _
@@ -149,10 +149,10 @@ theorem aux_poly_exists_step : CertificateOfIdempotenceAndForms := by
     intro y c
     simp only [Pair.valueFrame, hShiftedSum]
     rfl
-  have hHeightEq3 : ∀ y ∈ C.periodPoints2, Matrix.of (H y) *ᵥ y = 0 := by
+  have hKernel : ∀ y ∈ C.periodPoints2, Matrix.of (H y) *ᵥ y = 0 := by
     intro y hy
     refine mulVec_eq_zero_of_translation_invariant ((hH y hy).1) fun V a => ?_
-    have := ((hNonneg6 y hy).2 V).2.2 1 a one_ne_zero
+    have := ((hHProp y hy).2 V).2.2 1 a one_ne_zero
     rw [one_smul, one_smul, (hH y hy).2, (hH y hy).2] at this
     exact this
   have hu0 : ∀ y ∈ S, eulerVector C.toPair y ≠ 0 := by
@@ -191,7 +191,7 @@ theorem aux_poly_exists_step : CertificateOfIdempotenceAndForms := by
       rw [hDegPos14]
       rfl
     · simp only [Pi.smul_apply, smul_eq_mul, mul_smul, ← Finset.smul_sum]
-      rw [hDegEq20, Matrix.mulVec_smul, hHeightEq3 y hy.1, smul_zero]
+      rw [hDegEq20, Matrix.mulVec_smul, hKernel y hy.1, smul_zero]
   have hConvexity : ∀ y ∈ C.periodPoints2, ∀ (h : Matrix (Fin C.R) (Fin C.R) ℂ) (c : Fin n → ComplexVec C.R), y ∈ S → h.IsHermitian →
       (∀ ξ : ComplexVec C.P, ξ ⬝ᵥ normalizeVector (eulerVector C.toPair y) = 0 →
         normSq2 (fun j => ξ ⬝ᵥ ∑ i, c j i • valueVector C.toPair y i) = realQuadraticForm h fun i => ξ ⬝ᵥ valueVector C.toPair y i) →
@@ -257,15 +257,15 @@ theorem aux_poly_exists_step : CertificateOfIdempotenceAndForms := by
         fun c hc => by rw [hUMSpec c, minor_sum_congruence_eq_det_mul_gram hInitial U hc]
       have hP₁ := hX c₁ hh₁ ⟨m₁, hm₁, hMatrixOne⟩
       have hP₂ := hX c₂ hh₂ ⟨m₂, hm₂, hMatrixTwo⟩
-      have hGammaOne := hPosSemidefImp c₁ hP₁ ▸ hFirstStage
-      have hGammaTwo := hPosSemidefImp c₂ hP₂ ▸ hSecondStage
-      have hDetNeZero2 : 0 ≤ (Mᴴ * c₁ᵀ * M).det.re := by
+      have hFirstPsd := hPosSemidefImp c₁ hP₁ ▸ hFirstStage
+      have hSecondPsd := hPosSemidefImp c₂ hP₂ ▸ hSecondStage
+      have hDetNonneg : 0 ≤ (Mᴴ * c₁ᵀ * M).det.re := by
         have := hP₁.det_nonneg
         exact (Complex.nonneg_iff.1 this).1
       have hg : 0 < blockMinGram (N := C.P) (fun a l => U l a) := by
         by_contra hg
         push Not at hg
-        have := mul_nonpos_of_nonneg_of_nonpos hDetNeZero2 hg
+        have := mul_nonpos_of_nonneg_of_nonpos hDetNonneg hg
         linarith
       have hsum : Mᴴ * (a • c₁ + b • c₂)ᵀ * M = ∑ i : Fin 2, ![a, b] i • ![Mᴴ * c₁ᵀ * M, Mᴴ * c₂ᵀ * M] i := by
         simp [Matrix.transpose_add, Matrix.transpose_smul, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul,
@@ -275,14 +275,14 @@ theorem aux_poly_exists_step : CertificateOfIdempotenceAndForms := by
         (fun i _ => by fin_cases i <;> simp [hP₁, hP₂]) (div_pos hpos hg)
         (fun i _ => by
           fin_cases i
-          · simpa using (div_lt_iff₀ hg).2 hGammaOne
-          · simpa using (div_lt_iff₀ hg).2 hGammaTwo)
-      have hEvalP : (Mᴴ * (a • c₁ + b • c₂)ᵀ * M).PosSemidef := hsum ▸ by
+          · simpa using (div_lt_iff₀ hg).2 hFirstPsd
+          · simpa using (div_lt_iff₀ hg).2 hSecondPsd)
+      have hSumPsd : (Mᴴ * (a • c₁ + b • c₂)ᵀ * M).PosSemidef := hsum ▸ by
         simpa using (hP₁.smul ha).add (hP₂.smul hb)
       show Real.exp (-φ y) / normSq2 (eulerVector C.toPair y) < principalMinorSum n
         (orthogonalProj (normalizeVector (eulerVector C.toPair y)) * weightedOuterSum (valueVector C.toPair y) (a • c₁ + b • c₂) *
           orthogonalProj (normalizeVector (eulerVector C.toPair y)))
-      rw [hPosSemidefImp _ hEvalP, hsum]
+      rw [hPosSemidefImp _ hSumPsd, hsum]
       exact (div_lt_iff₀ hg).1 hlt
   have hopen : ∀ y ∈ S, ∀ h, IsGoodAt2 C.toPair H φ y h →
       ∀ᶠ p in 𝓝 (y, h), p.1 ∈ S → IsGoodAt2 C.toPair H φ p.1 p.2 := by
@@ -303,8 +303,8 @@ theorem aux_poly_exists_step : CertificateOfIdempotenceAndForms := by
     have hT : ∀ p ∈ {p : ComplexVec N × Matrix (Fin C.R) (Fin C.R) ℂ | p.1 ∈ S}, p.1 ∈ C.periodPoints2 := fun p hp => hp.1
     have hHContWithin : ContinuousWithinAt (fun p : ComplexVec N × Matrix (Fin C.R) (Fin C.R) ℂ => Matrix.of (H p.1))
         {p | p.1 ∈ S} (y, h) :=
-      ContinuousWithinAt.comp (f := Prod.fst) (x := (y, h)) (hHEstimate y hy) continuous_fst.continuousWithinAt hT
-    have hCoeMul : Continuous fun q : Matrix (Fin N) (Fin N) ℂ × Matrix (Fin N) (Fin N) ℂ =>
+      ContinuousWithinAt.comp (f := Prod.fst) (x := (y, h)) (hHom y hy) continuous_fst.continuousWithinAt hT
+    have hMulCont : Continuous fun q : Matrix (Fin N) (Fin N) ℂ × Matrix (Fin N) (Fin N) ℂ =>
         (q.1 * q.2).trace.re :=
       Complex.continuous_re.comp ((continuous_fst.matrix_mul continuous_snd).matrix_trace)
     have hProdContWithin : ContinuousWithinAt (fun p : ComplexVec N × Matrix (Fin C.R) (Fin C.R) ℂ =>
@@ -312,7 +312,7 @@ theorem aux_poly_exists_step : CertificateOfIdempotenceAndForms := by
       ContinuousAt.comp_continuousWithinAt (x := (y, h))
         (f := fun p : ComplexVec N × Matrix (Fin C.R) (Fin C.R) ℂ =>
           ((Matrix.of (H p.1) : Matrix (Fin N) (Fin N) ℂ), weightedOuterSum (fieldVector C.toPair p.1) p.2))
-        hCoeMul.continuousAt (hHContWithin.prodMk hF.continuousWithinAt)
+        hMulCont.continuousAt (hHContWithin.prodMk hF.continuousWithinAt)
     have hφw : ContinuousWithinAt (fun p : ComplexVec N × Matrix (Fin C.R) (Fin C.R) ℂ =>
         Real.exp (-φ p.1) / normSq2 (eulerVector C.toPair p.1)) {p | p.1 ∈ S} (y, h) := by
       have : ContinuousWithinAt φ C.periodPoints2 y :=
@@ -383,10 +383,10 @@ theorem aux_poly_exists_step : CertificateOfIdempotenceAndForms := by
         continuous_principal_minor_sum.comp ((continuous_const.matrix_mul
           (continuous_weighted_outer_sum.comp (continuous_const.prodMk hcont))).matrix_mul continuous_const)
       exact continuousAt_const.eventually_lt this.continuousAt (by simpa using hExpLtMinor)
-    have hRealization : ∀ᶠ t in 𝓝[>] (0 : ℝ), _ := nhdsWithin_le_nhds (hTraceLt.and hExpLtEventually)
-    obtain ⟨t, ⟨htEval, htMem3⟩, ht⟩ := (hRealization.and self_mem_nhdsWithin).exists
+    have hEventually : ∀ᶠ t in 𝓝[>] (0 : ℝ), _ := nhdsWithin_le_nhds (hTraceLt.and hExpLtEventually)
+    obtain ⟨t, ⟨hTraceAt, hExpAt⟩, ht⟩ := (hEventually.and self_mem_nhdsWithin).exists
     refine ⟨S'ᴴ * S' + t • 1, hHerm3.add (isHermitian_real_smul Matrix.isHermitian_one t), ⟨t, ht, fun x => ?_⟩,
-      htEval, htMem3⟩
+      hTraceAt, hExpAt⟩
     have := gram_form_eq_norm_sq S' x
     unfold realQuadraticForm at this
     have hx : 0 ≤ normSq2 (S' *ᵥ x) := Finset.sum_nonneg fun _ _ => by positivity
@@ -414,16 +414,16 @@ theorem aux_poly_exists_step : CertificateOfIdempotenceAndForms := by
       funext l
       simp [eulerVector, eval_smul_of_is_homogeneous16 (hde l) a y, smul_eq_mul]
     have hae : ∀ m : ℕ, ‖a ^ m‖ = 1 := fun m => by rw [norm_pow, ha, one_pow]
-    have hHLocal : Matrix.of (H (a • y)) = Matrix.of (H y) := by
+    have hHInv : Matrix.of (H (a • y)) = Matrix.of (H y) := by
       refine hermitian_eq_of_quadratic_form_eq (hH _ hay).1 (hH y hy).1 fun V => ?_
       rw [← (hH _ hay).2, ← (hH y hy).2]
-      have := ((hNonneg6 y hy).2 (a⁻¹ • V)).2.2 a 0 ha0
+      have := ((hHProp y hy).2 (a⁻¹ • V)).2.2 a 0 ha0
       rw [zero_smul, add_zero, smul_smul, mul_inv_cancel₀ ha0, one_smul] at this
       rw [this, (hH y hy).2, (hH y hy).2, hermitian_form_smul, norm_inv, ha, inv_one, one_pow, one_mul]
     have hφa : φ (a • y) = φ y := hsup.1.2 a y ha0
     refine ⟨hMSpec9, ?_, ?_⟩
     · show (Matrix.of (H (a • y)) * weightedOuterSum (fieldVector C.toPair (a • y)) h).trace.re < n
-      rw [hHLocal, hsa, weighted_outer_sum_unit_smul _ _ (hae _)]
+      rw [hHInv, hsa, weighted_outer_sum_unit_smul _ _ (hae _)]
       exact hΦ
     · show Real.exp (-φ (a • y)) / normSq2 (eulerVector C.toPair (a • y)) < principalMinorSum n
         (orthogonalProj (normalizeVector (eulerVector C.toPair (a • y))) * weightedOuterSum (valueVector C.toPair (a • y)) h *

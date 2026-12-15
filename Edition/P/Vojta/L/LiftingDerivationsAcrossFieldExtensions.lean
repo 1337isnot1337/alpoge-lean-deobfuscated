@@ -39,13 +39,13 @@ private theorem algOfSize_zero5 {τ K : Type} [CommRing K] (y : τ → K) {g : �
 private theorem algOfSize_one2 {τ K : Type} [CommRing K] (y : τ → K) {g : ℕ} (hg : 1 ≤ g) :
     AlgOfSize2 g y 1 := by
   classical
-  have hNonzero : (Finsupp.single (none : Option τ) 1) ≠ 0 := Finsupp.single_ne_zero.2 one_ne_zero
+  have hSingleNe : (Finsupp.single (none : Option τ) 1) ≠ 0 := Finsupp.single_ne_zero.2 one_ne_zero
   set P : MvPolynomial (Option τ) ℤ := MvPolynomial.X none - 1 with hP
   have hc : ∀ a, P.coeff a = (if Finsupp.single none 1 = a then 1 else 0) - if 0 = a then 1 else 0 :=
     fun a => by rw [hP, MvPolynomial.coeff_sub, MvPolynomial.coeff_X, MvPolynomial.coeff_one]
   refine ⟨P, fun h => ?_, ⟨?_, ?_⟩, by simp [hP]⟩
   · have h0 := hc 0
-    rw [h, if_neg hNonzero, if_pos rfl] at h0
+    rw [h, if_neg hSingleNe, if_pos rfl] at h0
     simp at h0
   · refine (MvPolynomial.totalDegree_sub _ _).trans ?_
     rw [MvPolynomial.totalDegree_X, MvPolynomial.totalDegree_one]
@@ -59,7 +59,7 @@ private theorem algOfSize_one2 {τ K : Type} [CommRing K] (y : τ → K) {g : �
           rw [if_neg (Ne.symm h.1), if_neg (Ne.symm h.2)] at ha
           exact ha (sub_self 0)
       _ = 2 := by
-          rw [Finset.sum_pair hNonzero, hc, hc, if_pos rfl, if_neg hNonzero.symm, if_neg hNonzero, if_pos rfl]
+          rw [Finset.sum_pair hSingleNe, hc, hc, if_pos rfl, if_neg hSingleNe.symm, if_neg hSingleNe, if_pos rfl]
           norm_num
       _ ≤ 2 ^ g := by simpa using Nat.pow_le_pow_right two_pos hg
 
@@ -99,22 +99,22 @@ private theorem exists_complement_basis_derivations (expansion : DerivationBasis
   have hst : Set.range v ⊆ Set.range v ∪ Set.range X.D := Set.subset_union_left
   have hbt := hs.extend_subset hst
   have hvb := hs.subset_extend hst
-  have htBound5 := hs.subset_span_extend hst
-  have hLinearIndependent3 := hs.linearIndepOn_extend hst
+  have hSubsetSpan := hs.subset_span_extend hst
+  have hLinIndepOn := hs.linearIndepOn_extend hst
   set b := hs.extend hst
   have hfin : (b \ Set.range v).Finite :=
     ((Set.finite_range v).union (Set.finite_range X.D)).subset (Set.sdiff_subset.trans hbt)
-  have hTPow3 : Set.range v ∪ Set.range X.D ⊆ Submodule.span X.K (Set.range X.D) := by
+  have hRangeSub : Set.range v ∪ Set.range X.D ⊆ Submodule.span X.K (Set.range X.D) := by
     rintro _ (⟨a, rfl⟩ | ⟨l, rfl⟩)
     · exact mem_span_of_vanishes_on_constants expansion X (hKappaVal3 a)
     · exact Submodule.subset_span ⟨l, rfl⟩
   let d : ↥(b \ Set.range v) → Derivation ℚ X.K X.K := fun x => x.1
-  have hDLeMul : ∀ x : ↥(b \ Set.range v), ∃ l, X.D l = x.1 := fun x => by
+  have hExistsD : ∀ x : ↥(b \ Set.range v), ∃ l, X.D l = x.1 := fun x => by
     rcases hbt x.2.1 with h | h
     · exact absurd h x.2.2
     · exact h
-  choose ι hι using hDLeMul
-  have hDEq8 : X.D ∘ ι = d := funext hι
+  choose ι hι using hExistsD
+  have hDComp : X.D ∘ ι = d := funext hι
   have hrange : b ⊆ Set.range (Sum.elim v d) := by
     intro y hy
     by_cases h : y ∈ Set.range v
@@ -132,31 +132,31 @@ private theorem exists_complement_basis_derivations (expansion : DerivationBasis
     · exact absurd ⟨a', h.symm⟩ x.2.2
     · exact congrArg _ (Subtype.ext h)
   have hli : LinearIndependent X.K (Sum.elim v d) :=
-    hLinearIndependent3.comp (fun k => (⟨Sum.elim v d k, hsub ⟨k, rfl⟩⟩ : b)) fun k k' h => hinj (congrArg Subtype.val h)
-  have hmem : ∀ k, Sum.elim v d k ∈ Submodule.span X.K (Set.range X.D) := fun k => hTPow3 (hbt (hsub ⟨k, rfl⟩))
-  refine ⟨↥(b \ Set.range v), hfin.fintype, ι, ?_, ?_⟩ <;> rw [hDEq8]
+    hLinIndepOn.comp (fun k => (⟨Sum.elim v d k, hsub ⟨k, rfl⟩⟩ : b)) fun k k' h => hinj (congrArg Subtype.val h)
+  have hmem : ∀ k, Sum.elim v d k ∈ Submodule.span X.K (Set.range X.D) := fun k => hRangeSub (hbt (hsub ⟨k, rfl⟩))
+  refine ⟨↥(b \ Set.range v), hfin.fintype, ι, ?_, ?_⟩ <;> rw [hDComp]
   · exact hli
   · refine le_antisymm ?_ ?_
     · exact Submodule.span_le.2 (by rintro _ ⟨k, rfl⟩; exact hmem k)
     · rw [Submodule.span_le]
       intro y hy
-      exact Submodule.span_mono hrange (htBound5 (Or.inr hy))
+      exact Submodule.span_mono hrange (hSubsetSpan (Or.inr hy))
 
 private theorem mapped_derivation_coeffs_eq_zero (expansion : DerivationBasisExpansion) (X : GaussianRayAgreement) {K' : Type} [Field K']
     (j : X.K →+* K') {κ : Type} [Fintype κ] [DecidableEq κ] (u : κ → Derivation ℚ X.K X.K)
     (hu : LinearIndependent X.K u) (hκ : ∀ k, ∀ x ∈ X.κ, u k x = 0)
-    (hSpan : Submodule.span X.K (Set.range u) = Submodule.span X.K (Set.range X.D)) (g : κ → K')
+    (hSpanEq50 : Submodule.span X.K (Set.range u) = Submodule.span X.K (Set.range X.D)) (g : κ → K')
     (hg : ∀ x, ∑ k, g k * j (u k x) = 0) : g = 0 := by
   have hD : ∀ l, ∃ c : κ → X.K, ∑ k, c k • u k = X.D l := fun l => by
-    rw [← Submodule.mem_span_range_iff_exists_fun, hSpan]
+    rw [← Submodule.mem_span_range_iff_exists_fun, hSpanEq50]
     exact Submodule.subset_span ⟨l, rfl⟩
   choose F hF using hD
-  have hExp : ∀ k, u k = ∑ m, u k (X.T m) • X.D m := fun k =>
+  have hExpand : ∀ k, u k = ∑ m, u k (X.T m) • X.D m := fun k =>
     expansion X.K X.κ X.s X.T X.D X.basis ⟨fun i x hx => X.vertical i x hx, X.dual⟩ (u k) (hκ k)
   have key : ∀ k i, ∑ m, u k (X.T m) * F m i = if k = i then 1 else 0 := by
     intro k
     have h2 : ∑ i, (∑ m, u k (X.T m) * F m i) • u i = u k := by
-      conv_rhs => rw [hExp k]
+      conv_rhs => rw [hExpand k]
       simp only [← hF, Finset.smul_sum, smul_smul, Finset.sum_smul]
       exact Finset.sum_comm
     have h1 : ∑ i, ((∑ m, u k (X.T m) * F m i) - if k = i then 1 else 0) • u i = 0 := by
@@ -259,8 +259,8 @@ private theorem ht_nonneg4 (x : ℚ) : 0 ≤ ht x := by
 
 private theorem locallyRealizable_of_le2 {Y : GaussianRayAgreement} {g e e' : ℕ} {J : ℝ} (h : Y.Admissible4 g e J) (he : e' ≤ e) :
     Y.Admissible4 g e' J := by
-  obtain ⟨hs, hT, ⟨hIndexJ, hc⟩, hgen⟩ := h
-  refine ⟨hs, hT, ⟨le_trans (by exact_mod_cast he) hIndexJ, fun k => le_trans ?_ (hc k)⟩,
+  obtain ⟨hs, hT, ⟨heLe, hc⟩, hgen⟩ := h
+  refine ⟨hs, hT, ⟨le_trans (by exact_mod_cast he) heLe, fun k => le_trans ?_ (hc k)⟩,
     fun f hf => hgen f (algOfSize_mono7 hf he)⟩
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast he) (ht_nonneg4 _)
 
@@ -277,13 +277,13 @@ private def completedLiftedDerivations {r : ℕ} (v : Fin r → Derivation ℚ X
 omit ε in
 theorem derivation_extension_bounds : ExtensionMonotoneStep := by
   intro expansion ext productFormula G G' hGG' additionLawsExistIff iterDerivsUpTo limitData quotient X X' ε E Φ Φ' r r' g g' v v' J hgg' hXZero
-    hXAux14 hΦ hPhiAux hMapMem11 hWitness hv' hP
+    hXAux14 hΦ hPhiSpec28 hMapMem11 hWitness hv' hP
   classical
   have hG : Good G := hGG'.1
   have hGLe : ∀ b, G b ≤ G' b := fun b => hGG'.le (i := 1) (by rw [Function.iterate_one]) (by norm_num)
   have hX : X.Admissible4 g (G g) J := locallyRealizable_of_le2 hXZero (hGLe g)
   have hX' : X'.Admissible4 g' (G g') J := locallyRealizable_of_le2 hXAux14 (hGLe g')
-  obtain ⟨μ, _, ι, hli, hSpan⟩ := exists_complement_basis_derivations expansion X hWitness.1 hWitness.2.1
+  obtain ⟨μ, _, ι, hli, hSpanEq50⟩ := exists_complement_basis_derivations expansion X hWitness.1 hWitness.2.1
   have hSumVanish : ∀ k, ∀ x ∈ X.κ, Sum.elim v (X.D ∘ ι) k x = 0 := by
     rintro (a | b)
     exacts [hWitness.1 a, X.vertical _]
@@ -297,7 +297,7 @@ theorem derivation_extension_bounds : ExtensionMonotoneStep := by
   have f1 : ∀ a y, completedLiftedDerivations ε v ι (.inl (.inl a)) (ε.j y) = ε.j (v a y) := hlm
   have f2 : ∀ (i : NewCoordinate ε) y, completedLiftedDerivations ε v ι (.inl (.inr i)) (ε.j y) = 0 := fun i y =>
     new_derivation_zero_on_image ε ext i.2 y
-  have hCombined3 : ∀ b y, completedLiftedDerivations ε v ι (.inr b) (ε.j y) = ε.j (X.D (ι b) y) := fun b y =>
+  have hLiftInr : ∀ b y, completedLiftedDerivations ε v ι (.inr b) (ε.j y) = ε.j (X.D (ι b) y) := fun b y =>
     embedded_coordinate_derivation_apply ε ext (ι b) y
   have hLiftVanish : ∀ k, ∀ x ∈ X'.κ, completedLiftedDerivations ε v ι k x = 0 := by
     rintro ((a | i) | b)
@@ -313,29 +313,29 @@ theorem derivation_extension_bounds : ExtensionMonotoneStep := by
           show X'.D k.1 (X'.T i.1) = _
           rw [X'.dual]
           simp [Subtype.ext_iff]
-      have e3 : ∀ b, completedLiftedDerivations ε v ι (.inr b) (X'.T i.1) = 0 := fun b => by
+      have hLiftInrZero : ∀ b, completedLiftedDerivations ε v ι (.inr b) (X'.T i.1) = 0 := fun b => by
         show X'.D (ε.e (ι b)) (X'.T i.1) = 0
         rw [X'.dual, if_neg (i.2 (ι b))]
       have h := congrArg (fun F : Derivation ℚ X'.K X'.K => F (X'.T i.1)) hc
-      simpa [derivation_finset_sum_apply2, Fintype.sum_sum_type, e1, e2, e3] using h
-    have hRest : (Sum.elim (fun a => c (.inl (.inl a))) fun b => c (.inr b) : Fin r ⊕ μ → X'.K) = 0 := by
-      refine mapped_derivation_coeffs_eq_zero expansion X ε.j _ hli hSumVanish hSpan _ fun y => ?_
+      simpa [derivation_finset_sum_apply2, Fintype.sum_sum_type, e1, e2, hLiftInrZero] using h
+    have hElimZero : (Sum.elim (fun a => c (.inl (.inl a))) fun b => c (.inr b) : Fin r ⊕ μ → X'.K) = 0 := by
+      refine mapped_derivation_coeffs_eq_zero expansion X ε.j _ hli hSumVanish hSpanEq50 _ fun y => ?_
       have h := congrArg (fun F : Derivation ℚ X'.K X'.K => F (ε.j y)) hc
       simp only [Fintype.sum_sum_type, Derivation.add_apply, derivation_finset_sum_apply2, Derivation.smul_apply,
         smul_eq_mul, Derivation.zero_apply] at h
-      have k1_2 : ∑ a, c (.inl (.inl a)) * completedLiftedDerivations ε v ι (.inl (.inl a)) (ε.j y) =
+      have hSumInl : ∑ a, c (.inl (.inl a)) * completedLiftedDerivations ε v ι (.inl (.inl a)) (ε.j y) =
           ∑ a, c (.inl (.inl a)) * ε.j (v a y) := Finset.sum_congr rfl fun a _ => by rw [f1]
-      have k2 : ∑ i, c (.inl (.inr i)) * completedLiftedDerivations ε v ι (.inl (.inr i)) (ε.j y) = 0 :=
+      have hSumInlInr : ∑ i, c (.inl (.inr i)) * completedLiftedDerivations ε v ι (.inl (.inr i)) (ε.j y) = 0 :=
         Finset.sum_eq_zero fun i _ => by rw [f2, mul_zero]
-      have hLower8 : ∑ b, c (.inr b) * completedLiftedDerivations ε v ι (.inr b) (ε.j y) =
-          ∑ b, c (.inr b) * ε.j (X.D (ι b) y) := Finset.sum_congr rfl fun b _ => by rw [hCombined3]
-      rw [k1_2, k2, hLower8, add_zero] at h
+      have hSumInr : ∑ b, c (.inr b) * completedLiftedDerivations ε v ι (.inr b) (ε.j y) =
+          ∑ b, c (.inr b) * ε.j (X.D (ι b) y) := Finset.sum_congr rfl fun b _ => by rw [hLiftInr]
+      rw [hSumInl, hSumInlInr, hSumInr, add_zero] at h
       rw [Fintype.sum_sum_type]
       simpa using h
     rintro ((a | i) | b)
-    · exact congrFun hRest (.inl a)
+    · exact congrFun hElimZero (.inl a)
     · exact hnew i
-    · exact congrFun hRest (.inr b)
+    · exact congrFun hElimZero (.inr b)
   have hLiftSize : ∀ k i, AlgOfSize2 g' X'.y (completedLiftedDerivations ε v ι k (X'.T i)) := by
     rintro ((a | k) | b) i
     · show AlgOfSize2 g' X'.y (lift ε (v a) (X'.T i))
@@ -381,22 +381,22 @@ theorem derivation_extension_bounds : ExtensionMonotoneStep := by
         show X'.D i.1 (ε.j x) = _
         rw [new_derivation_zero_on_image ε ext i.2]
         simp
-  have hSBound : Submodule.span X'.K (Set.range (completedLiftedDerivations ε v ι)) = Submodule.span X'.K (Set.range X'.D) := by
+  have hSpanEq : Submodule.span X'.K (Set.range (completedLiftedDerivations ε v ι)) = Submodule.span X'.K (Set.range X'.D) := by
     refine le_antisymm (Submodule.span_le.2 ?_) (Submodule.span_le.2 ?_)
     · rintro _ ⟨k, rfl⟩
       exact mem_span_of_vanishes_on_constants expansion X' (hLiftVanish k)
     · rintro _ ⟨i, rfl⟩
       by_cases hi : ∃ l, ε.e l = i
       · obtain ⟨l, rfl⟩ := hi
-        have hDEstimate2 : X.D l ∈ Submodule.span X.K (Set.range (Sum.elim v (X.D ∘ ι))) := by
-          rw [hSpan]
+        have hDMem : X.D l ∈ Submodule.span X.K (Set.range (Sum.elim v (X.D ∘ ι))) := by
+          rw [hSpanEq50]
           exact Submodule.subset_span ⟨l, rfl⟩
-        obtain ⟨F, hF⟩ := (Submodule.mem_span_range_iff_exists_fun X.K).1 hDEstimate2
+        obtain ⟨F, hF⟩ := (Submodule.mem_span_range_iff_exists_fun X.K).1 hDMem
         let up : Fin r ⊕ μ → Derivation ℚ X'.K X'.K :=
           Sum.elim (fun a => completedLiftedDerivations ε v ι (.inl (.inl a))) fun b => completedLiftedDerivations ε v ι (.inr b)
-        have hInd2 : ∀ k y, up k (ε.j y) = ε.j (Sum.elim v (X.D ∘ ι) k y) := by
+        have hUp : ∀ k y, up k (ε.j y) = ε.j (Sum.elim v (X.D ∘ ι) k y) := by
           rintro (a | b) y
-          exacts [f1 a y, hCombined3 b y]
+          exacts [f1 a y, hLiftInr b y]
         have hUpVanish : ∀ k, ∀ x ∈ X'.κ, up k x = 0 := by
           rintro (a | b)
           exacts [hLiftVanish (.inl (.inl a)), hLiftVanish (.inr b)]
@@ -410,7 +410,7 @@ theorem derivation_extension_bounds : ExtensionMonotoneStep := by
             simp [X'.vertical _ x hx, hk]
           · rw [ε.coord, Derivation.sub_apply, embedded_coordinate_derivation_apply ε ext, derivation_finset_sum_apply2, ← hF,
               derivation_finset_sum_apply2]
-            simp [hInd2, map_sum]
+            simp [hUp, map_sum]
         have hsub : Submodule.span X'.K (Set.range fun i : NewCoordinate ε => X'.D i.1) ≤
             Submodule.span X'.K (Set.range (completedLiftedDerivations ε v ι)) :=
           Submodule.span_mono (by rintro _ ⟨i, rfl⟩; exact ⟨.inl (.inr i), rfl⟩)
@@ -419,47 +419,47 @@ theorem derivation_extension_bounds : ExtensionMonotoneStep := by
         simpa using Submodule.add_mem _ (hsub hE) h2
       · push_neg at hi
         exact Submodule.subset_span ⟨.inl (.inr ⟨i, hi⟩), rfl⟩
-  obtain ⟨hLimit6, hLimitAux3, -, hHtShift⟩ := limitData X E Φ g (Fin r ⊕ μ) (Sum.elim v (X.D ∘ ι)) J hX hΦ hSumDerivations
-  obtain ⟨hProdAux14, hInvSize3, -, -⟩ := limitData X E Φ g (Fin r) v J hX hΦ hWitness
-  obtain ⟨hLimitShift, hLogFinite, -, hVolumeShiftEq⟩ := limitData X' E Φ' g' _ (liftedDerivations ε v) J hX' hPhiAux hShiftDerivations
-  obtain ⟨hLimitLift, hSupportBound9, -, hInvSum⟩ := limitData X' E Φ' g' _ (completedLiftedDerivations ε v ι) J hX' hPhiAux hLiftDerivations
-  have hVolume2 : X.volume3 E Φ X.D = X.volume3 E Φ (Sum.elim v (X.D ∘ ι)) :=
-    hHtShift (Fin X.s) X.D (coordinate_derivations_bounded X hX.1) hSpan.symm
+  obtain ⟨hLimit, hLimitAux, -, hLimitTail⟩ := limitData X E Φ g (Fin r ⊕ μ) (Sum.elim v (X.D ∘ ι)) J hX hΦ hSumDerivations
+  obtain ⟨hLimitBase, hLimitBaseAux, -, -⟩ := limitData X E Φ g (Fin r) v J hX hΦ hWitness
+  obtain ⟨hLimitShift, hLimitShiftAux, -, hVolumeShiftEq⟩ := limitData X' E Φ' g' _ (liftedDerivations ε v) J hX' hPhiSpec28 hShiftDerivations
+  obtain ⟨hLimitLift, hLiftAux, -, hLiftTail⟩ := limitData X' E Φ' g' _ (completedLiftedDerivations ε v ι) J hX' hPhiSpec28 hLiftDerivations
+  have hEqElim : X.volume3 E Φ X.D = X.volume3 E Φ (Sum.elim v (X.D ∘ ι)) :=
+    hLimitTail (Fin X.s) X.D (coordinate_derivations_bounded X hX.1) hSpanEq50.symm
   have hVolumeShift : X'.volume3 E Φ' v' = X'.volume3 E Φ' (liftedDerivations ε v) := hVolumeShiftEq (Fin r') v' hv' hS2
   have hVolumeLift : X'.volume3 E Φ' X'.D = X'.volume3 E Φ' (completedLiftedDerivations ε v ι) :=
-    hInvSum (Fin X'.s) X'.D (coordinate_derivations_bounded X' hX'.1) hSBound.symm
+    hLiftTail (Fin X'.s) X'.D (coordinate_derivations_bounded X' hX'.1) hSpanEq.symm
   have hmem : ∀ x ∈ Φ, x ∈ X.z.A ∧ X.z.val x ≠ 0 ∧ ∀ k, Sum.elim v (X.D ∘ ι) k x / x ∈ X.z.A := by
     intro x hx
     have hxs : AlgOfSize2 g X.y x := hΦ.1.2 x hx
     have hxA : x ∈ X.z.A := hX.2.2.2 x (algOfSize_mono7 hxs (hG.lowerTail g).le)
     let B : IndependentParameterField := { K := X.K, τ := Fin X.m ⊕ Fin X.s, y := X.y, indep := hX.1.indep }
     have hinv : AlgOfSize2 (G g) X.y x⁻¹ := (additionLawsExistIff.1 B g x x hxs hxs).2.2.2.1
-    have hInvMem18 : x⁻¹ ∈ X.z.A := hX.2.2.2 _ hinv
+    have hInvMem : x⁻¹ ∈ X.z.A := hX.2.2.2 _ hinv
     have hx0 : x ≠ 0 := hΦ.2.1 x hx
-    have hVal2 : X.z.val x ≠ 0 := by
+    have hValNe : X.z.val x ≠ 0 := by
       intro h0
-      have h1 := mem_and_val_mul X.z hxA hInvMem18
+      have h1 := mem_and_val_mul X.z hxA hInvMem
       rw [mul_inv_cancel₀ hx0, val_one2, h0, zero_mul] at h1
       exact one_ne_zero h1
-    refine ⟨hxA, hVal2, fun k => ?_⟩
+    refine ⟨hxA, hValNe, fun k => ?_⟩
     have hk : Sum.elim v (X.D ∘ ι) k x ∈ X.z.A := hX.2.2.2 _ ((iterDerivsUpTo X g _ _ hX.1 hSumDerivations).2.1 k x hxs)
-    exact (div_mem_and_val_div5 X.z X.isLocal hk hxA hVal2).1
-  set sizeCeiling := card ↥Φ + card ↥Φ' + card (Fin r) + card (Fin r ⊕ NewCoordinate ε) + card μ with hSizeCeilingEq
+    exact (div_mem_and_val_div5 X.z X.isLocal hk hxA hValNe).1
+  set totalCard := card ↥Φ + card ↥Φ' + card (Fin r) + card (Fin r ⊕ NewCoordinate ε) + card μ with hSizeCeilingEq
   have hloc : ∀ w, X.localVolume E Φ (Sum.elim v (X.D ∘ ι)) w * X'.localVolume E Φ' (liftedDerivations ε v) w ≤
-      archimedeanFactor2 (stageFactor w) (G sizeCeiling) * (X'.localVolume E Φ' (completedLiftedDerivations ε v ι) w * X.localVolume E Φ v w) := by
+      archimedeanFactor2 (stageFactor w) (G totalCard) * (X'.localVolume E Φ' (completedLiftedDerivations ε v ι) w * X.localVolume E Φ v w) := by
     intro w
     let A : ↥Φ → (Fin r ⊕ μ) → ℚ :=
       fun f => if X.admissibleTermAssignment E w f then X.row (Sum.elim v (X.D ∘ ι)) f else 0
     let A' : ↥Φ' → (Fin r ⊕ NewCoordinate ε) ⊕ μ → ℚ :=
       fun f => if X'.admissibleTermAssignment E w f then X'.row (completedLiftedDerivations ε v ι) f else 0
     let m : Fin r → Fin r ⊕ NewCoordinate ε → ℚ := fun a => Sum.elim (fun b => if a = b then 1 else 0) fun _ => 0
-    have imported_bound_spec : ∀ f : ↥Φ, X'.admissibleTermAssignment E w (ε.j f) ↔ X.admissibleTermAssignment E w f := fun f => by
+    have hIff : ∀ f : ↥Φ, X'.admissibleTermAssignment E w (ε.j f) ↔ X.admissibleTermAssignment E w f := fun f => by
       unfold GaussianRayAgreement.admissibleTermAssignment
       rw [(ε.val f.1 (hmem f.1 f.2).1).2]
-    have hAction4 : ∀ (f : ↥Φ) k, X'.z.val (ε.j (Sum.elim v (X.D ∘ ι) k f.1 / f.1)) =
+    have hValEq : ∀ (f : ↥Φ) k, X'.z.val (ε.j (Sum.elim v (X.D ∘ ι) k f.1 / f.1)) =
         X.z.val (Sum.elim v (X.D ∘ ι) k f.1 / f.1) := fun f k => (ε.val _ ((hmem f.1 f.2).2.2 k)).2
     have h := quotient (↥Φ) (↥Φ') (Fin r) (Fin r ⊕ NewCoordinate ε) μ ℚ (stageFactor w) A A'
-      (fun f => ⟨ε.j f, hMapMem11 f f.2⟩) m (hLimit6 w).1 (hLimitLift w).1 ?_ ?_
+      (fun f => ⟨ε.j f, hMapMem11 f f.2⟩) m (hLimit w).1 (hLimitLift w).1 ?_ ?_
     · have e1 : (fun α => A α ∘ Sum.inl) = fun f : ↥Φ => if X.admissibleTermAssignment E w f then X.row v f else 0 := by
         funext f
         simp only [A]
@@ -474,53 +474,53 @@ theorem derivation_extension_bounds : ExtensionMonotoneStep := by
     · intro f a'
       dsimp only [A, A']
       by_cases hf : X.admissibleTermAssignment E w f
-      · rw [if_pos ((imported_bound_spec f).2 hf), if_pos hf]
+      · rw [if_pos ((hIff f).2 hf), if_pos hf]
         rcases a' with b | i
-        · have h1 := hAction4 f (.inl b)
+        · have h1 := hValEq f (.inl b)
           simp only [Sum.elim_inl, map_div₀] at h1
           simpa [GaussianRayAgreement.row, f1, m] using h1
         · simp [GaussianRayAgreement.row, f2, m, val_zero2]
-      · rw [if_neg (mt (imported_bound_spec f).1 hf), if_neg hf]
+      · rw [if_neg (mt (hIff f).1 hf), if_neg hf]
         simp
     · intro f b
       dsimp only [A, A']
       by_cases hf : X.admissibleTermAssignment E w f
-      · rw [if_pos ((imported_bound_spec f).2 hf), if_pos hf]
-        have h1 := hAction4 f (.inr b)
+      · rw [if_pos ((hIff f).2 hf), if_pos hf]
+        have h1 := hValEq f (.inr b)
         simp only [Sum.elim_inr, map_div₀] at h1
-        simpa [GaussianRayAgreement.row, hCombined3] using h1
-      · rw [if_neg (mt (imported_bound_spec f).1 hf), if_neg hf]
+        simpa [GaussianRayAgreement.row, hLiftInr] using h1
+      · rw [if_neg (mt (hIff f).1 hf), if_neg hf]
         rfl
-  obtain ⟨hfa2, hsa⟩ := ArithmeticCore.V.AbcCriteria.stages2.CuspCoefficientGrowthBudget.finite_support_and_log_sum_mul (fun w => (hLimit6 w).1) (fun w => (hLimitShift w).1) hLimitAux3 hLogFinite
-  obtain ⟨hfa', hSLeA⟩ := ArithmeticCore.V.AbcCriteria.stages2.CuspCoefficientGrowthBudget.finite_support_and_log_sum_mul (fun w => (hLimitLift w).1) (fun w => (hProdAux14 w).1) hSupportBound9 hInvSize3
+  obtain ⟨hfa3, hsa⟩ := ArithmeticCore.V.AbcCriteria.stages2.Support3.finite_support_and_log_sum_mul (fun w => (hLimit w).1) (fun w => (hLimitShift w).1) hLimitAux hLimitShiftAux
+  obtain ⟨hfa', hsaLift⟩ := ArithmeticCore.V.AbcCriteria.stages2.Support3.finite_support_and_log_sum_mul (fun w => (hLimitLift w).1) (fun w => (hLimitBase w).1) hLiftAux hLimitBaseAux
   have hsum := productFormula
     (fun w => X.localVolume E Φ (Sum.elim v (X.D ∘ ι)) w * X'.localVolume E Φ' (liftedDerivations ε v) w)
-    (fun w => X'.localVolume E Φ' (completedLiftedDerivations ε v ι) w * X.localVolume E Φ v w) 0 (G sizeCeiling) 0 1 one_ne_zero hfa2 hfa'
-    fun w => ⟨mul_pos (hLimit6 w).1 (hLimitShift w).1, mul_pos (hLimitLift w).1 (hProdAux14 w).1, by
+    (fun w => X'.localVolume E Φ' (completedLiftedDerivations ε v ι) w * X.localVolume E Φ v w) 0 (G totalCard) 0 1 one_ne_zero hfa3 hfa'
+    fun w => ⟨mul_pos (hLimit w).1 (hLimitShift w).1, mul_pos (hLimitLift w).1 (hLimitBase w).1, by
       rw [placeNorm_one, one_mul, pow_zero, mul_one]
       exact hloc w⟩
   have key : X.volume3 E Φ (Sum.elim v (X.D ∘ ι)) + X'.volume3 E Φ' (liftedDerivations ε v) ≤
-      X'.volume3 E Φ' (completedLiftedDerivations ε v ι) + X.volume3 E Φ v + G sizeCeiling := by
-    rw [hsa, hSLeA] at hsum
+      X'.volume3 E Φ' (completedLiftedDerivations ε v ι) + X.volume3 E Φ v + G totalCard := by
+    rw [hsa, hsaLift] at hsum
     simp only [Nat.cast_zero, zero_mul, add_zero] at hsum
     exact hsum
   have hCardSum7 := (iterDerivsUpTo X g _ _ hX.1 hSumDerivations).1
-  have hCardShift := (iterDerivsUpTo X' g' _ _ hX'.1 hShiftDerivations).1
+  have hDerivs := (iterDerivsUpTo X' g' _ _ hX'.1 hShiftDerivations).1
   have hs := dimension_le_size hX.1
   have hs' := dimension_le_size hX'.1
-  have hPhiCont : card ↥Φ ≤ g := by rw [Fintype.card_coe]; exact hΦ.1.1
-  have hCardPhiPrime : card ↥Φ' ≤ g' := by rw [Fintype.card_coe]; exact hPhiAux.1.1
+  have hCardLe : card ↥Φ ≤ g := by rw [Fintype.card_coe]; exact hΦ.1.1
+  have hCardPhiPrime : card ↥Φ' ≤ g' := by rw [Fintype.card_coe]; exact hPhiSpec28.1.1
   rw [Fintype.card_sum, Fintype.card_fin] at hCardSum7
-  have hNLeMul : sizeCeiling ≤ 4 * g' := by
+  have hTotalLe : totalCard ≤ 4 * g' := by
     rw [hSizeCeilingEq, Fintype.card_fin]
     omega
-  have hN : (G sizeCeiling : ℝ) ≤ G' g' := by
+  have hN : (G totalCard : ℝ) ≤ G' g' := by
     have h4 : 4 * g' ≤ G^[3] g' :=
       hG.val_prod_le_add (by have := hG.thousand_le_iterate g'; omega) (hG.le_growth_iterate 2 g')
-    have h5 : G sizeCeiling ≤ G^[4] g' := (hG.1 hNLeMul).trans (hG.growth_le_step h4)
+    have h5 : G totalCard ≤ G^[4] g' := (hG.1 hTotalLe).trans (hG.growth_le_step h4)
     exact_mod_cast hGG'.le h5 (by norm_num)
   show X.volume3 E Φ X.D - X.volume3 E Φ v ≤ X'.volume3 E Φ' X'.D - X'.volume3 E Φ' v' + G' g'
-  rw [hVolume2, hVolumeLift, hVolumeShift]
+  rw [hEqElim, hVolumeLift, hVolumeShift]
   linarith
 
 end ArithmeticCore.V.Main7.stages2

@@ -17,7 +17,7 @@ theorem exists_pow_X_mem_span_of_only_zero (f : κ → MvPolynomial ι ℤ)
     (h : ∀ x : ι → AlgebraicClosure ℚ, (∀ k, aeval x (f k) = 0) → x = 0) :
     ∃ N, ∀ i, X i ^ N ∈ Ideal.span (Set.range fun k => map (Int.castRingHom ℚ) (f k)) := by
   have := Fintype.ofFinite ι
-  have hMemRadical : ∀ i, X i ∈
+  have hXRadical : ∀ i, X i ∈
       (Ideal.span (Set.range fun k => map (Int.castRingHom ℚ) (f k))).radical := by
     intro i
     rw [← vanishingIdeal_zeroLocus_eq_radical (K := AlgebraicClosure ℚ), mem_vanishingIdeal_iff]
@@ -26,7 +26,7 @@ theorem exists_pow_X_mem_span_of_only_zero (f : κ → MvPolynomial ι ℤ)
       have := (mem_zeroLocus_iff.1 hx) _ (Ideal.subset_span ⟨k, rfl⟩)
       rwa [← algebraMap_int_eq, aeval_map_algebraMap] at this
     simp [hx0]
-  choose N hN using hMemRadical
+  choose N hN using hXRadical
   refine ⟨∑ i, N i, fun i => ?_⟩
   rw [← Nat.sub_add_cancel (Finset.single_le_sum (fun j _ => Nat.zero_le (N j))
     (Finset.mem_univ i)), pow_add]
@@ -56,12 +56,12 @@ theorem isIntegral_X_of_pow_mem_span [Finite κ] {K : Type} [Field K] (f : κ �
     induction n using Nat.strong_induction_on with
     | _ n ih =>
     intro a ha
-    by_cases hUpper : ∀ j, a j < N + m
-    · refine Submodule.subset_span ⟨fun j => ⟨a j, hUpper j⟩, ?_⟩
+    by_cases hBelow4 : ∀ j, a j < N + m
+    · refine Submodule.subset_span ⟨fun j => ⟨a j, hBelow4 j⟩, ?_⟩
       ext j
       simp
-    push Not at hUpper
-    obtain ⟨j, hj⟩ := hUpper
+    push Not at hBelow4
+    obtain ⟨j, hj⟩ := hBelow4
     have hmn : m ≤ n := ha ▸ (by omega : m ≤ a j).trans (Finsupp.le_degree j a)
     have hmem : monomial a (1 : K) ∈ Ideal.span (Set.range f) := by
       have : monomial a (1 : K) = monomial (a - Finsupp.single j N) 1 * X j ^ N := by
@@ -75,9 +75,9 @@ theorem isIntegral_X_of_pow_mem_span [Finite κ] {K : Type} [Field K] (f : κ �
         homogeneousComponent_eq_self (isHomogeneous_monomial _ ha)]
     rw [hhom]
     refine Submodule.sum_mem _ fun k _ => ?_
-    have hfNeZero : f k ∈ A := Algebra.subset_adjoin ⟨k, rfl⟩
+    have hFMem : f k ∈ A := Algebra.subset_adjoin ⟨k, rfl⟩
     have : homogeneousComponent (n - m) (c k) * f k =
-        (⟨f k, hfNeZero⟩ : A) • homogeneousComponent (n - m) (c k) := by
+        (⟨f k, hFMem⟩ : A) • homogeneousComponent (n - m) (c k) := by
       rw [Subalgebra.smul_def, smul_eq_mul, mul_comm]
     rw [this]
     refine Submodule.smul_mem _ _ (hsum _ fun b hb => ih (n - m) (by omega) b ?_)

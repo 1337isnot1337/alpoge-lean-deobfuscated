@@ -9,7 +9,7 @@ public import P.Arithmetic.P.PlaneModelReductionChain
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial IntermediateField Module
 
 namespace PrimitiveElementBound2
@@ -70,8 +70,8 @@ theorem primitive_element_bound : PrimitiveElementBound2 := by
     have hQ : Q (φ, ψ) ≠ 0 := by
       intro h0
       apply hNonzero
-      have hGenAux2 := (adjoin_eq_top_iff (F := k⟮t⟯)).mp hσ
-      refine AlgHom.ext_of_adjoin_eq_top hGenAux2 ?_
+      have hAdjoinTop := (adjoin_eq_top_iff (F := k⟮t⟯)).mp hσ
+      refine AlgHom.ext_of_adjoin_eq_top hAdjoinTop ?_
       rintro _ ⟨a, rfl⟩
       have := congrArg (fun q => q.coeff a) h0
       simpa [Q, coeff_finPolynomial, sub_eq_zero] using this
@@ -83,4 +83,4 @@ theorem primitive_element_bound : PrimitiveElementBound2 := by
   have := congrArg (restrictScalars k) hprim
   rwa [adjoin_adjoin_left, restrictScalars_top, Set.singleton_union] at this
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

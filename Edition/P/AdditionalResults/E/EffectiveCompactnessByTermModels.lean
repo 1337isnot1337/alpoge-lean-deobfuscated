@@ -156,14 +156,14 @@ end EffectiveCompactness.OracleCoding
 namespace EffectiveCompactness
 open OracleCoding
 theorem computable_bound_principle : ComputableBoundPrinciple := by
-  rintro σ sortCarrier _ n z sc lt badLocus ⟨φ, hφ, h0, H⟩
+  rintro σ sortCarrier _ n z sc lt hLt ⟨φ, hφ, h0, H⟩
   obtain ⟨P, a, b⟩ := exists_oracle_formula_code hφ
-  obtain ⟨c, D, A, g, h1, h2⟩ := ((b.conj2 ((encode_binary_application sc).conj2 (encode_constant z))).conj2 ((encode_relation lt).conj2 (encode_relation badLocus))).exists_oracle_constraints
+  obtain ⟨c, D, A, g, h1, h2⟩ := ((b.conj2 ((encode_binary_application sc).conj2 (encode_constant z))).conj2 ((encode_relation lt).conj2 (encode_relation hLt))).exists_oracle_constraints
   let nm : ℕ → ℕ := fun k => (fun x => binaryTermCode (c (binaryFunctionSymbol sc)) x x)^[k] (encodeCons (c (oracleFunctionSymbol fun _ => z)) 0)
-  have dominanceTransferBound : Primrec nm := Primrec.nat_iterate (h := fun (_ : ℕ) x => binaryTermCode (c (binaryFunctionSymbol sc)) x x) .id (.const _)
+  have hPrimrec : Primrec nm := Primrec.nat_iterate (h := fun (_ : ℕ) x => binaryTermCode (c (binaryFunctionSymbol sc)) x x) .id (.const _)
     ((primrec_term_code _ (primrec_binary_args .id .id)).comp .snd)
-  obtain ⟨G, hG, h⟩ := (((g.comp primrec_unpair_right).conj2 ((a c).comp (.const 0))).conj2 ((Good.relationCode (c (relationSymbol lt)) (dominanceTransferBound.comp primrec_unpair_right) (.const 0)).conj2
-    (Good.relationCode (c (relationSymbol badLocus)) (dominanceTransferBound.comp (primrec_decodeArg 0)) (.const 0)))).exists_computable_counterexample_bound fun k t => by
+  obtain ⟨G, hG, h⟩ := (((g.comp primrec_unpair_right).conj2 ((a c).comp (.const 0))).conj2 ((Good.relationCode (c (relationSymbol lt)) (hPrimrec.comp primrec_unpair_right) (.const 0)).conj2
+    (Good.relationCode (c (relationSymbol hLt)) (hPrimrec.comp (primrec_decodeArg 0)) (.const 0)))).exists_computable_counterexample_bound fun k t => by
       by_contra hNonzero
       simp only [not_exists, not_not, Nat.unpair_pair, decodeArg_pair_zero] at hNonzero
       obtain ⟨⟨r1, r2, -⟩, hValEq39, hValRel⟩ := h1 t fun e => (hNonzero e).1.1
@@ -175,12 +175,12 @@ theorem computable_bound_principle : ComputableBoundPrinciple := by
       · rw [e]; exact (hValRel _ _).2 (hNonzero 0).2.2
   refine ⟨G, hG, fun k B hB hb => ?_⟩
   obtain ⟨j, hj, hn⟩ := h k (atomicTruth D (extendAtSort B))
-  obtain ⟨hrZeroCond, ⟨r1, r2, hRAux2⟩, hValEq39, hValRel⟩ := h2 (extendAtSort B)
+  obtain ⟨hRel0, ⟨r1, r2, hRBound⟩, hValEq39, hValRel⟩ := h2 (extendAtSort B)
   have e : ∀ j, val D (extendAtSort B) (nm j) n = (standardInterpretation sortCarrier).interpretedNumeral z sc j := fun j =>
     ((show Function.Semiconj (fun x => val D (extendAtSort B) x n) (fun x => binaryTermCode (c (binaryFunctionSymbol sc)) x x) fun x => sc x x from
-      fun x => r2 x x).iterate_right j _).trans (congrArg (fun x => sc x x)^[j] hRAux2)
+      fun x => r2 x x).iterate_right j _).trans (congrArg (fun x => sc x x)^[j] hRBound)
   simp only [Nat.unpair_pair, decodeArg_pair_zero] at hn
-  refine hn ⟨⟨hrZeroCond j, (r1 0).1 h0⟩, (hValEq39 _ _).2 ?_, (hValRel _ _).2 ?_⟩
+  refine hn ⟨⟨hRel0 j, (r1 0).1 h0⟩, (hValEq39 _ _).2 ?_, (hValRel _ _).2 ?_⟩
   · rw [e, val_zero2, slice_self]; exact hB j hj
   · rw [e, val_zero2, slice_self]; exact hb
 end EffectiveCompactness

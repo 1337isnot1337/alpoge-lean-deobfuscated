@@ -37,8 +37,8 @@ theorem finrank_le_card_of_span {R S M L : Type} [CommRing R] [CommRing S] [Alge
     FiniteDimensional M L ∧ Module.finrank M L ≤ G.card := by
   classical
   set V : Submodule M L := Submodule.span M ((G.image ρ : Finset L) : Set L) with hV
-  have hVFinite2 : FiniteDimensional M V := FiniteDimensional.span_finset M _
-  have hSpan : ∀ x ∈ Submodule.span R (G : Set S), ρ x ∈ V := by
+  have hFinDim : FiniteDimensional M V := FiniteDimensional.span_finset M _
+  have hSpanMem : ∀ x ∈ Submodule.span R (G : Set S), ρ x ∈ V := by
     intro x hx
     induction hx using Submodule.span_induction with
     | mem y hy => exact Submodule.subset_span (Finset.mem_coe.2 (Finset.mem_image_of_mem ρ hy))
@@ -52,21 +52,21 @@ theorem finrank_le_card_of_span {R S M L : Type} [CommRing R] [CommRing S] [Alge
       rw [this]
       exact V.smul_mem _ hy
   set B : Subalgebra M L := Algebra.adjoin M (ρ '' (S' : Set S)) with hB
-  have hBRel2 : Subalgebra.toSubmodule B ≤ V := by
+  have hBLe : Subalgebra.toSubmodule B ≤ V := by
     rw [hB, Algebra.adjoin_eq_span, Submodule.span_le]
     intro y hy
-    have hClosed4 : Submonoid.closure (ρ '' (S' : Set S)) ≤ S'.toSubmonoid.map ρ := by
+    have hClosureLe : Submonoid.closure (ρ '' (S' : Set S)) ≤ S'.toSubmonoid.map ρ := by
       rw [Submonoid.closure_le]
       rintro _ ⟨x, hx, rfl⟩
       exact ⟨x, hx, rfl⟩
-    obtain ⟨x, hx, rfl⟩ := Submonoid.mem_map.1 (hClosed4 hy)
-    exact hSpan x (hG x hx)
-  have hFG8 : (Subalgebra.toSubmodule B).FG := by
-    have := Submodule.finiteDimensional_of_le hBRel2
+    obtain ⟨x, hx, rfl⟩ := Submonoid.mem_map.1 (hClosureLe hy)
+    exact hSpanMem x (hG x hx)
+  have hBFG : (Subalgebra.toSubmodule B).FG := by
+    have := Submodule.finiteDimensional_of_le hBLe
     exact Module.Finite.iff_fg.1 inferInstance
   have hinv : ∀ x ∈ B, x⁻¹ ∈ B := fun x hx =>
     Subalgebra.inv_mem_of_algebraic (A := B) (x := ⟨x, hx⟩)
-      (IsIntegral.of_mem_of_fg B hFG8 x hx).isAlgebraic
+      (IsIntegral.of_mem_of_fg B hBFG x hx).isAlgebraic
   have hsub : ∀ s : S, ρ s ∈ B := by
     intro s
     obtain ⟨s', hs', n, k, h⟩ := hloc s
@@ -76,19 +76,19 @@ theorem finrank_le_card_of_span {R S M L : Type} [CommRing R] [CommRing S] [Alge
     have : ρ s = ρ s' * (ρ r ^ n)⁻¹ := by
       rw [← h3, mul_inv_cancel_right₀ (pow_ne_zero _ hρr)]
     rw [this]
-    have hRatio7 : ρ r ∈ B := Algebra.subset_adjoin ⟨r, hr, rfl⟩
-    exact B.mul_mem (Algebra.subset_adjoin ⟨s', hs', rfl⟩) (hinv _ (B.pow_mem hRatio7 n))
+    have hRhoMem : ρ r ∈ B := Algebra.subset_adjoin ⟨r, hr, rfl⟩
+    exact B.mul_mem (Algebra.subset_adjoin ⟨s', hs', rfl⟩) (hinv _ (B.pow_mem hRhoMem n))
   have htop : B.toIntermediateField hinv = ⊤ := by
     rw [eq_top_iff, ← hρ.2, IntermediateField.adjoin_le_iff]
     rintro _ ⟨s, rfl⟩
     exact hsub s
-  have hEqTop : V = ⊤ := by
+  have hVTop : V = ⊤ := by
     rw [eq_top_iff]
     intro y _
     have hy : y ∈ B.toIntermediateField hinv := htop ▸ IntermediateField.mem_top
-    exact hBRel2 hy
-  refine ⟨Module.Finite.equiv (LinearEquiv.ofTop V hEqTop), ?_⟩
-  rw [← (LinearEquiv.ofTop V hEqTop).finrank_eq]
+    exact hBLe hy
+  refine ⟨Module.Finite.equiv (LinearEquiv.ofTop V hVTop), ?_⟩
+  rw [← (LinearEquiv.ofTop V hVTop).finrank_eq]
   exact (finrank_span_finset_le_card (R := M) (G.image ρ)).trans Finset.card_image_le
 
 theorem exists_finite_cover_bounded_span (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
@@ -115,8 +115,8 @@ theorem exists_finite_cover_bounded_span (R S : Type) [CommRing R] [CommRing S] 
       exists_pow_mul_mem_of_awayMap_surjective S' r hbij.2⟩))
     rw [hG]
     exact hx
-  obtain ⟨F, hCover, hF⟩ := (Ideal.span_eq_top_iff_finite U).1 hU
-  have hex : ∀ r : F, ∃ N, P r N := fun r => hCover r.2
+  obtain ⟨F, hFSub, hF⟩ := (Ideal.span_eq_top_iff_finite U).1 hU
+  have hex : ∀ r : F, ∃ N, P r N := fun r => hFSub r.2
   choose N hN using hex
   refine ⟨F, Finset.univ.sup N, hF, fun r hr => ?_⟩
   obtain ⟨S', G, hc, h⟩ := hN ⟨r, hr⟩
@@ -133,8 +133,8 @@ theorem determinant_bound_step : DeterminantBoundStep2 := by
       Ideal.span_le.2 fun r hr => (RingHom.mem_ker).2 (h r hr)
     rw [hF] at hle
     exact one_ne_zero ((RingHom.mem_ker).1 (hle Submodule.mem_top) ▸ (map_one ρ).symm)
-  obtain ⟨r, hrMap, hρr⟩ := this
-  obtain ⟨S', G, hc, hG, hr, hloc⟩ := hN r hrMap
+  obtain ⟨r, hrMem, hρr⟩ := this
+  obtain ⟨S', G, hc, hG, hr, hloc⟩ := hN r hrMem
   obtain ⟨h1, h2⟩ := finrank_le_card_of_span S' G hG r hr hloc t ρ hρ hρr
   exact ⟨h1, h2.trans hc⟩
 

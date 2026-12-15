@@ -1,0 +1,25 @@
+/- Reading edition
+Combines quotient factorisation, substituted equation and bounded kernel lemmas to show
+tangent systems either vanish on a small auxiliary polynomial or admit bounded scaled
+generators.
+-/
+
+import P.Arithmetic.P.PointBoundsFromEmbeddingEstimatesPart2
+import P.Arithmetic.B.BoundedAdjunctionByMonicLiftingPart2
+import P.Arithmetic.P.ParameterSubstitutionAndMappedSolutionsPart2
+import P.Arithmetic.V.VanishingTransferByMonicRemainderPart2
+import P.Arithmetic.A.ApproximationAndSubstitutedEquationsPart2
+import P.Arithmetic.S.SpecializationAndCoefficientBoundsPart2
+import P.Arithmetic.S.SpecializedRelationHeightBoundsPart2
+import P.Arithmetic.D.DualNumberEvaluationAndDerivativesPart2
+import P.Arithmetic.G.GrowthStepForRegularEmbeddingsPart2
+import P.Arithmetic.R.RegularSpecializationViaVanishingTransferPart2
+
+namespace ArithmeticCore.PointBounds2
+open ExtendedVars.PointBounds2.PointBoundReduction
+
+theorem kernel_alternative_holds : PointBoundReduction :=
+  point_bounds_from_hypotheses monic_relation_vanishing_transfer mapped_solution_transfer relation_bound_of_quotient_height (regular_specialization_of_transfer monic_relation_vanishing_transfer) substituted_equations_of_approx
+    (coordinate_derivative_of_approx substituted_equations_of_approx) growth_implies_bounded_adjunction specialization_bound_of_growth embedding_bound_of_third_iterate
+
+end ArithmeticCore.PointBounds2

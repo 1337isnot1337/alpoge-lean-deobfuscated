@@ -25,15 +25,15 @@ theorem const_coeff_pow_in_relation_space_holds : ConstCoeffPowInRelationSpace :
   intro p _ K _ _ n k ι κ r q hn hk
   classical
   let v : CoordIndex fun _ : κ => n := ⟨(q, 0), hn⟩
-  have hdeg := indexWeight_single_zeroth_coord p hn v rfl
+  have hFrobMem := indexWeight_single_zeroth_coord p hn v rfl
   refine Submodule.mem_map.2 ⟨X v ^ p ^ (n - 1), ?_, ?_⟩
   · rw [X_pow_eq_monomial]
     refine ⟨?_, ?_⟩
     · rw [weightAtLeast, SetLike.mem_coe, mem_restrictSupport_iff]
-      simp [support_monomial, hdeg]
+      simp [support_monomial, hFrobMem]
     · rw [weightAtMost, SetLike.mem_coe, mem_restrictSupport_iff]
       simp only [support_monomial, one_ne_zero, ite_false, Finset.coe_singleton, Set.singleton_subset_iff,
-        Set.mem_ofPred_eq, hdeg]
+        Set.mem_ofPred_eq, hFrobMem]
       exact_mod_cast hk
   · rw [AlgHom.toLinearMap_apply, map_pow, ev, aeval_X]
 

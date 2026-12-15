@@ -25,8 +25,8 @@ private theorem two_cubic_shift_eq_deriv_p_sq {W : WeierstrassCurve ℂ} {L : Pe
   ring
 
 theorem uniformization_to_cyclic_identity : UniformizationToCyclicIdentity := by
-  intro hUniformization4 hGSize hFiber W L p T hΔ hL hp hp3 hT
-  obtain ⟨φ, hsurj, hKer, hx⟩ := hUniformization4 W L hL
+  intro hUniformization hGSize hFiber W L p T hΔ hL hp hp3 hT
+  obtain ⟨φ, hsurj, hKer, hx⟩ := hUniformization W L hL
   obtain ⟨t, rfl⟩ := hsurj T
   have hmem (k : ℤ) : (k : ℂ) * t ∈ L.lattice ↔ (p : ℤ) ∣ k := by
     rw [← hKer, ← zsmul_eq_mul, map_zsmul, ← hT, addOrderOf_dvd_iff_zsmul_eq_zero]
@@ -34,15 +34,15 @@ theorem uniformization_to_cyclic_identity : UniformizationToCyclicIdentity := by
     simpa [zsmul_eq_mul] using zsmul_mem hx k
   have ht : t ∉ L.lattice := fun h ↦ hp.one_lt.ne'
     (Nat.dvd_one.1 (by exact_mod_cast (hmem 1).1 (by simpa using h)))
-  have hPoint4 : (p : ℂ) * t ∈ L.lattice := by simpa using (hmem p).2 dvd_rfl
+  have hpTMem : (p : ℂ) * t ∈ L.lattice := by simpa using (hmem p).2 dvd_rfl
   have hnot {k : ℕ} (hk : k ∈ Finset.Ico 1 p) : (k : ℂ) * t ∉ L.lattice := by
     rw [← Int.cast_natCast, hmem]
     norm_cast
     exact Nat.not_dvd_of_pos_of_lt (Finset.mem_Ico.1 hk).1 (Finset.mem_Ico.1 hk).2
-  obtain ⟨L', hL'⟩ := hFiber L p t hp ht hPoint4
+  obtain ⟨L', hL'⟩ := hFiber L p t hp ht hpTMem
   refine ⟨L', fun ω hω ↦ ?_, ?_⟩
   · obtain ⟨k, hk⟩ := (hL' ω).1 hω
-    have h := add_mem (hmul p hk) (hmul k hPoint4)
+    have h := add_mem (hmul p hk) (hmul k hpTMem)
     push_cast at h
     convert h using 1
     ring
@@ -71,8 +71,8 @@ theorem uniformization_to_cyclic_identity : UniformizationToCyclicIdentity := by
       refine Or.inr ⟨((k % p).toNat : ℂ) * t, Finset.mem_image_of_mem _ ?_, ?_⟩
       · have h0 := Int.emod_nonneg k hp0
         have hlt := Int.emod_lt_of_pos k (by exact_mod_cast hp.pos : (0 : ℤ) < p)
-        have hNonzero : k % p ≠ 0 := fun h ↦ hdvd (Int.dvd_of_emod_eq_zero h)
-        generalize k % (p : ℤ) = r at h0 hlt hNonzero ⊢
+        have hkMod : k % p ≠ 0 := fun h ↦ hdvd (Int.dvd_of_emod_eq_zero h)
+        generalize k % (p : ℤ) = r at h0 hlt hkMod ⊢
         rw [Finset.mem_Ico]
         omega
       · rw [← Int.cast_natCast, Int.toNat_of_nonneg (Int.emod_nonneg k hp0)]
@@ -82,13 +82,13 @@ theorem uniformization_to_cyclic_identity : UniformizationToCyclicIdentity := by
         ring)
   rw [← latticeDiscriminant2, ← latticeDiscriminant2, lattice_discriminant_eq_delta hL, hcard,
     Nat.sub_add_cancel hp.one_le, Finset.prod_image fun a _ b _ h ↦ hinj h] at H
-  have hProdBound : ∏ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • φ t).xRep 0) =
+  have hProd : ∏ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • φ t).xRep 0) =
       ∏ k ∈ Finset.Ico 1 p, L.derivWeierstrassP (k * t) ^ 2 := by
     refine Finset.prod_congr rfl fun k hk ↦ ?_
     rw [← map_nsmul, hx _ (by rw [nsmul_eq_mul]; exact hnot hk), nsmul_eq_mul,
       two_cubic_shift_eq_deriv_p_sq hL (hnot hk)]
-  have hPowBound8 : W.Δ ^ p = W.Δ ^ (p - 1) * W.Δ := by rw [← pow_succ, Nat.sub_add_cancel hp.one_le]
-  rw [normalizedTorsionProduct, hProdBound, Finset.prod_pow, ← pow_mul, ← mul_div_assoc, H, hPowBound8,
+  have hDeltaPow : W.Δ ^ p = W.Δ ^ (p - 1) * W.Δ := by rw [← pow_succ, Nat.sub_add_cancel hp.one_le]
+  rw [normalizedTorsionProduct, hProd, Finset.prod_pow, ← pow_mul, ← mul_div_assoc, H, hDeltaPow,
     mul_div_cancel_left₀ _ (pow_ne_zero _ hΔ)]
 
 end ArithmeticResults

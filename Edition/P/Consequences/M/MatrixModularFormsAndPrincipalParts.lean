@@ -77,8 +77,8 @@ noncomputable def twistedFrickeOrbitSum
     (τ : ℍ) : ℂ :=
   ∑ h : GL (Fin 2) (ZMod p), if Y = Y₀ * (h : Matrix (Fin 2) (Fin 2) (ZMod p)) then
     ZMod.stdAddChar (k * (h : Matrix (Fin 2) (Fin 2) (ZMod p)).det) *
-      MvPolynomial.aeval (fun lift2 : Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0} =>
-        frickeFunction lift2.1 p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate.mulVec lift2.2.1) τ) f
+      MvPolynomial.aeval (fun idx : Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0} =>
+        frickeFunction idx.1 p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate.mulVec idx.2.1) τ) f
   else 0
 
 noncomputable def fourierFrickeOrbitSum

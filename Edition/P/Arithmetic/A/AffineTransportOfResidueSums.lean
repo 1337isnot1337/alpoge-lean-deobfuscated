@@ -24,7 +24,7 @@ private lemma transcendental_affine_rescale {t : K} (ht : Transcendental k t) (b
     (hρ : ρ ≠ 0) : Transcendental k ((t - algebraMap k K b) / algebraMap k K ρ) := by
   intro h
   refine ht ?_
-  have hRhoBound2 : algebraMap k K ρ ≠ 0 := (_root_.map_ne_zero _).2 hρ
+  have hRhoNe8 : algebraMap k K ρ ≠ 0 := (_root_.map_ne_zero _).2 hρ
   have ht' : t = ρ • ((t - algebraMap k K b) / algebraMap k K ρ) + algebraMap k K b := by
     rw [Algebra.smul_def]
     field_simp
@@ -35,7 +35,7 @@ private lemma transcendental_affine_rescale {t : K} (ht : Transcendental k t) (b
 private lemma affine_rescale_sub_point (t : K) (a b : k) {ρ : k} (hρ : ρ ≠ 0) :
     (t - algebraMap k K b) / algebraMap k K ρ - algebraMap k K ((a - b) / ρ) =
       (t - algebraMap k K a) / algebraMap k K ρ := by
-  have hRhoBound2 : algebraMap k K ρ ≠ 0 := (_root_.map_ne_zero _).2 hρ
+  have hRhoNe8 : algebraMap k K ρ ≠ 0 := (_root_.map_ne_zero _).2 hρ
   rw [map_div₀, map_sub]
   field_simp
   ring
@@ -53,7 +53,7 @@ private lemma sum_residue_inv_pow_eq_single {res : k → K →ₗ[k] k} {t : K}
 
 theorem residue_functional_affine_sum : affineResidueSum := by
   intro k K _ _ _ ι res t hres a s b ρ ha hρ
-  have hRhoBound2 : algebraMap k K ρ ≠ 0 := (_root_.map_ne_zero _).2 hρ
+  have hRhoNe8 : algebraMap k K ρ ≠ 0 := (_root_.map_ne_zero _).2 hρ
   refine ⟨transcendental_affine_rescale (hres 0).transcendental b hρ, fun G D hD => ?_, ?_, ?_⟩
   · rw [aeval_affine_eq_aeval_comp, aeval_affine_eq_aeval_comp, LinearMap.smul_apply, LinearMap.sum_apply,
       Finset.sum_eq_zero fun i hi => (hres (a i)).reg _ _ ?_, smul_zero]

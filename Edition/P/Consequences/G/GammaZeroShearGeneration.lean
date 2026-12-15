@@ -59,10 +59,10 @@ private lemma translation_mem_gamma_zero (M : ℕ) : ModularGroup.T ∈ Gamma0 M
 
 private lemma translation_mul_top_left_ne_zero (p : ℕ) [Fact p.Prime] (g : SL(2, ℤ))
     (ha : ((g 0 0 : ℤ) : ZMod p) = 0) : (((ModularGroup.T * g) 0 0 : ℤ) : ZMod p) ≠ 0 := by
-  have hDetAux4 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
+  have hDet : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
     have := g.det_coe
     rwa [Matrix.det_fin_two] at this
-  have hcast := congrArg (Int.cast : ℤ → ZMod p) hDetAux4
+  have hcast := congrArg (Int.cast : ℤ → ZMod p) hDet
   change (((((ModularGroup.T : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) *
     (g : Matrix (Fin 2) (Fin 2) ℤ)) 0 0 : ℤ) : ZMod p) ≠ 0
   rw [ModularGroup.coe_T]
@@ -87,21 +87,21 @@ theorem gamma_zero_shear_generation : GammaZeroShearGeneration := by
       simp
   · intro g hg
     set H := Gamma0 (p * N) ⊔ Subgroup.zpowers (lowerUnipotent3 N)
-    have hWitness : ∀ n : ℕ, lowerUnipotent3 N ^ n ∈ H := fun n =>
+    have hPowMem : ∀ n : ℕ, lowerUnipotent3 N ^ n ∈ H := fun n =>
       Subgroup.mem_sup_right (Subgroup.npow_mem_zpowers _ n)
     have hG : ∀ x ∈ Gamma0 (p * N), x ∈ H := fun x hx => Subgroup.mem_sup_left hx
     by_cases ha : ((g 0 0 : ℤ) : ZMod p) = 0
-    · have hDegreeEstimate : ModularGroup.T * g ∈ Gamma0 N :=
+    · have hTMul : ModularGroup.T * g ∈ Gamma0 N :=
         (Gamma0 N).mul_mem (translation_mem_gamma_zero N) hg
-      obtain ⟨n, hn⟩ := exists_shear_pow_mul_mem_gamma_zero N p _ hDegreeEstimate (translation_mul_top_left_ne_zero p g ha)
+      obtain ⟨n, hn⟩ := exists_shear_pow_mul_mem_gamma_zero N p _ hTMul (translation_mul_top_left_ne_zero p g ha)
       have hg' : g = ModularGroup.T⁻¹ *
           ((lowerUnipotent3 N ^ n)⁻¹ * (lowerUnipotent3 N ^ n * (ModularGroup.T * g))) := by group
       rw [hg']
       exact H.mul_mem (H.inv_mem (hG _ (translation_mem_gamma_zero _)))
-        (H.mul_mem (H.inv_mem (hWitness n)) (hG _ hn))
+        (H.mul_mem (H.inv_mem (hPowMem n)) (hG _ hn))
     · obtain ⟨n, hn⟩ := exists_shear_pow_mul_mem_gamma_zero N p g hg ha
       have hg' : g = (lowerUnipotent3 N ^ n)⁻¹ * (lowerUnipotent3 N ^ n * g) := by group
       rw [hg']
-      exact H.mul_mem (H.inv_mem (hWitness n)) (hG _ hn)
+      exact H.mul_mem (H.inv_mem (hPowMem n)) (hG _ hn)
 
 end ArithmeticResults

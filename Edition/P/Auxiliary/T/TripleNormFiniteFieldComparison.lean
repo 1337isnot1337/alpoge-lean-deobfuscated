@@ -50,12 +50,12 @@ theorem exists_independent_pair_approximation {Z : Fin 2 → IntegerProcess} {z}
     filter_upwards [GrowthScale.tendsto_scale_atTop.eventually_gt_atTop 0] with i h
     have : 0 < R.P₀ i := Nat.ceil_pos.2 (by positivity)
     exact hq i (by positivity)
-  have hFinMod : S.AsympMonotone q l₁ l₂ (11 * R.n + 2) := by
+  have hQGood : S.AsympMonotone q l₁ l₂ (11 * R.n + 2) := by
     refine ⟨by positivity, ?_⟩
     filter_upwards [hq, GrowthScale.eventually_log_q_le_log_J_mul (hq.mono fun i h => h.2.2), S.eventually_lambda_bounds] with i h lq ⟨hIndexJ, _⟩
     exact ⟨h.1, odd i, hl i, lq.trans (by gcongr)⟩
   refine ⟨q, l₁, l₂, E, hE, hq.mono fun i h => ⟨hl i, h.2⟩, hI.mono fun p hp => ?_,
-    hFinMod.residue_zero_iff_exists_nsmul adm hd (fun i v => hI' v i _ ?_) (S.controlledApprox_form_reduction hDataZ hz hE)⟩
+    hQGood.residue_zero_iff_exists_nsmul adm hd (fun i v => hI' v i _ ?_) (S.controlledApprox_form_reduction hDataZ hz hE)⟩
   · exact PrimeCoordinates.indep_of_disjoint_supports hp pair_dependsOn_support ((hd p.1).mono_left Finset.subset_union_left)
   · exact (Finset.subset_biUnion_of_mem (fun v => I' v i) (Finset.mem_univ v)).trans Finset.subset_union_right
 
@@ -66,13 +66,13 @@ theorem tendsto_interpolation_norm {Z : Fin 2 → IntegerProcess} {z} (hDataZ : 
       (𝓝 (S.tripleNormLimit (S.exists_geometric_base_change.ζ 1 (Z 0)) (S.exists_geometric_base_change.ζ 1 (Z 0 + Z 1)) (S.exists_geometric_base_change.ζ 1 (Z 1)))) := by
   have rep := fun v => S.rep_spec2 (S.processSumTriple Z v)
   have lim := (S.tendsto_tripleNormLimit (rep 0) (rep 1) (rep 2)).comp R.tendsto_fst_primesFilter
-  have profile_le_add_abs : S.ControlledApprox (fun p => residueTripleFiltration S.A p.2 fun v => S.A.restrictValue p.2 (S.rep (S.processSumTriple Z v) p.1))
+  have hSpecRep : S.ControlledApprox (fun p => residueTripleFiltration S.A p.2 fun v => S.A.restrictValue p.2 (S.rep (S.processSumTriple Z v) p.1))
       fun p => residueTripleFiltration S.A p.2 (zetaSumTriple (S.ζ p) (E p)) :=
     IsBigO.trans_isLittleO (IsBigO.of_bound 1 (.of_forall fun p => by
       rw [one_mul, Real.norm_of_nonneg dist_nonneg]
       exact (dist_and_norm_charPGlued_le (S.A.res p.2).mass p.2 standardThreePoints_injective _ _ _).1.trans (le_abs_self _)))
       (IsLittleO.fun_sum (s := Finset.univ) fun v _ => S.controlledApprox_form_reduction hDataZ hz hE v)
-  refine ((S.controlled_triple_filtration_reduction fun v => (rep v).1).trans profile_le_add_abs).tendsto_scaled_norm ?_
+  refine ((S.controlled_triple_filtration_reduction fun v => (rep v).1).trans hSpecRep).tendsto_scaled_norm ?_
   simp only [ArithmeticModel.norm_reduce]
   exact lim
 
@@ -93,23 +93,23 @@ theorem posHyp (hn : 0 < R.n) : ∀ (Z : Fin 2 → IntegerProcess) z, R.JointBox
     (2 * √(Real.log 2)))).add (((g.mul a).add g).const_mul 30)
   simp only [zero_add, zero_mul, mul_zero, add_zero] at right
   refine le_of_tendsto_of_tendsto left right ?_
-  have conditionalEntropy_le_error_bound := S.eventually_entropy_error_bounds (by positivity) (GrowthScale.eventually_log_q_le_log_J_mul (hq.mono fun i h => h.2.2))
+  have hSBound := S.eventually_entropy_error_bounds (by positivity) (GrowthScale.eventually_log_q_le_log_J_mul (hq.mono fun i h => h.2.2))
   filter_upwards [S.scheme_tensor_admissible, hE.1, hi, tendsto_comap.eventually R.eventually_mem_primeWindow, R.tendsto_fst_primesFilter.eventually
-    (hq.and (conditionalEntropy_le_error_bound.and ((GrowthScale.tendsto_scale_atTop.eventually_ge_atTop 2).and (S.tendsto_lambda_ultrafilter.eventually_gt_atTop 0))))] with
+    (hq.and (hSBound.and ((GrowthScale.tendsto_scale_atTop.eventually_ge_atTop 2).and (S.tendsto_lambda_ultrafilter.eventually_gt_atTop 0))))] with
     p hζ hu hi hw ⟨⟨hl, q₁, _⟩, ⟨f₁, f₂⟩, hLambdaBounds, relativeMass⟩
-  have hJ8 : 0 < R.J p.1 := by linarith
+  have hJPos : 0 < R.J p.1 := by linarith
   have P : ((p.2 : ℕ) : ℝ) ^ R.n ≤ (2 * R.P₀ p.1) ^ R.n := by
     gcongr
     exact_mod_cast (R.mem_coefficient_window_iff hw (by linarith)).2.2.2
-  have hMulBound6 : (1 : ℝ) ≤ ((p.2 : ℕ) : ℝ) ^ R.n := one_le_pow₀ (by exact_mod_cast p.2.2.one_le)
-  have hSecondProduct : 2 ≤ q p.1 := by
+  have hOneLePow : (1 : ℝ) ≤ ((p.2 : ℕ) : ℝ) ^ R.n := one_le_pow₀ (by exact_mod_cast p.2.2.one_le)
+  have hTwoLeQ : 2 ≤ q p.1 := by
     have : (2 : ℝ) ≤ q p.1 := le_trans (by nlinarith) q₁
     exact_mod_cast this
   have hε : ((p.2 : ℕ) : ℝ) ^ R.n ≤ 1 / R.J p.1 * q p.1 := by
-    rw [one_div, ← div_eq_inv_mul, le_div_iff₀' hJ8]
+    rw [one_div, ← div_eq_inv_mul, le_div_iff₀' hJPos]
     exact le_trans (by gcongr) q₁
   have one := Real.le_sqrt_of_sq_le (weighted_pair_of_combination_laws hζ hu)
-  refine normalize_prime_power_inequality relativeMass f₁ f₂ (prime_power_shift_inequality hζ hu hSecondProduct hl hi hε (one_div_le_one_div_of_le two_pos hLambdaBounds) ?_)
+  refine normalize_prime_power_inequality relativeMass f₁ f₂ (prime_power_shift_inequality hζ hu hTwoLeQ hl hi hε (one_div_le_one_div_of_le two_pos hLambdaBounds) ?_)
   refine (dist_triangle _ _ _).trans (add_le_add le_rfl ((dist_box_eq_of_compatible _ _ _ _).trans ?_))
   rwa [dist_self, add_zero]
 end FinitePlace2

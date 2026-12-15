@@ -54,7 +54,7 @@ theorem exists_cutoff_with_weighted_sum_lower_bound {p n₁ n₂ : ℕ} (hp : 37
   have hK1 : 1 ≤ K := by
     rw [hK]
     exact Nat.le_findGreatest (P := fun k => (k ^ 2 * n₁ * n₂) ^ 2 ≤ p ^ 3) (by omega) h1
-  have hKAux12 : K < p :=
+  have hKLtP : K < p :=
     lt_of_le_of_lt (Nat.le_mul_of_pos_right K hn₂) (mul_lt_of_square_bound hn₁ h₂ hKP)
   have hnext : ¬((K + 1) ^ 2 * n₁ * n₂) ^ 2 ≤ p ^ 3 := by
     have := Nat.findGreatest_is_greatest (P := fun k => (k ^ 2 * n₁ * n₂) ^ 2 ≤ p ^ 3)
@@ -62,11 +62,11 @@ theorem exists_cutoff_with_weighted_sum_lower_bound {p n₁ n₂ : ℕ} (hp : 37
     exact this
   refine ⟨K, fun k hk => ?_, ?_⟩
   · have hk' := Finset.mem_Icc.mp hk
-    have hkLe4 : (k ^ 2 * n₁ * n₂) ^ 2 ≤ p ^ 3 := le_trans (by gcongr; exact hk'.2) hKP
-    exact ⟨mul_lt_of_square_bound hn₁ h₂ hkLe4, hkLe4⟩
+    have hSqLePCube : (k ^ 2 * n₁ * n₂) ^ 2 ≤ p ^ 3 := le_trans (by gcongr; exact hk'.2) hKP
+    exact ⟨mul_lt_of_square_bound hn₁ h₂ hSqLePCube, hSqLePCube⟩
   · obtain ⟨S, hS⟩ : ∃ S, S = ∑ k ∈ Finset.Icc 1 K, k := ⟨_, rfl⟩
     have hS2 : 2 * S = K * (K + 1) := hS ▸ two_mul_sum_Icc_eq K
-    have hEstimate20 : p ^ 3 < 16 * S ^ 2 * (n₁ * n₂) ^ 2 := by
+    have hPCubeLt : p ^ 3 < 16 * S ^ 2 * (n₁ * n₂) ^ 2 := by
       have h4 : (K + 1) ^ 2 ≤ 4 * S := by nlinarith
       calc p ^ 3 < ((K + 1) ^ 2 * n₁ * n₂) ^ 2 := not_le.mp hnext
         _ = ((K + 1) ^ 2) ^ 2 * (n₁ * n₂) ^ 2 := by ring
@@ -74,18 +74,18 @@ theorem exists_cutoff_with_weighted_sum_lower_bound {p n₁ n₂ : ℕ} (hp : 37
         _ = 16 * S ^ 2 * (n₁ * n₂) ^ 2 := by ring
     have hsum : ∑ k ∈ Finset.Icc 1 K, (k : ℝ) * n₂ * n₁ / p = (S : ℝ) * n₂ * n₁ / p := by
       rw [← Finset.sum_div, ← Finset.sum_mul, ← Finset.sum_mul, hS, Nat.cast_sum]
-    have hpAux3 : (0 : ℝ) < p := by exact_mod_cast hp0
-    have hNormProd : (p : ℝ) ^ 3 < 16 * (S : ℝ) ^ 2 * ((n₁ : ℝ) * n₂) ^ 2 := by
-      exact_mod_cast hEstimate20
+    have hpPos : (0 : ℝ) < p := by exact_mod_cast hp0
+    have hPCubeLtReal : (p : ℝ) ^ 3 < 16 * (S : ℝ) ^ 2 * ((n₁ : ℝ) * n₂) ^ 2 := by
+      exact_mod_cast hPCubeLt
     have hsq : (√(p : ℝ) * p) ^ 2 = (p : ℝ) ^ 3 := by
-      rw [mul_pow, Real.sq_sqrt hpAux3.le]
+      rw [mul_pow, Real.sq_sqrt hpPos.le]
       ring
     have hlt : √(p : ℝ) * p < 4 * ((S : ℝ) * n₂ * n₁) := by
       apply lt_of_pow_lt_pow_left₀ 2 (by positivity)
       rw [hsq]
       nlinarith
     have hnn : (0 : ℝ) ≤ (S : ℝ) * n₂ * n₁ := by positivity
-    rw [← Real.sqrt_eq_rpow, hsum, div_le_div_iff₀ (by norm_num) hpAux3]
+    rw [← Real.sqrt_eq_rpow, hsum, div_le_div_iff₀ (by norm_num) hpPos]
     linarith
 
 end ArithmeticResults

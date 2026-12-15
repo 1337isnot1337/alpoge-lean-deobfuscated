@@ -14,7 +14,7 @@ import Mathlib.Algebra.Polynomial.BigOperators
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial
 
 namespace RationalMatrixFactorization
@@ -48,7 +48,7 @@ def leadingRowMatrix (B : Matrix (Fin m) (Fin m) k[X]) : Matrix (Fin m) (Fin m) 
 theorem det_natDegree_le_and_coeff (B : Matrix (Fin m) (Fin m) k[X]) :
     B.det.natDegree ≤ ∑ i, rowDegree B i ∧
       B.det.coeff (∑ i, rowDegree B i) = (leadingRowMatrix B).det := by
-  have hPointwise : ∀ σ : Equiv.Perm (Fin m), (∏ i, B (σ i) i).natDegree ≤ ∑ i, rowDegree B i ∧
+  have hDegCoeff : ∀ σ : Equiv.Perm (Fin m), (∏ i, B (σ i) i).natDegree ≤ ∑ i, rowDegree B i ∧
       (∏ i, B (σ i) i).coeff (∑ i, rowDegree B i) = ∏ i, leadingRowMatrix B (σ i) i := by
     intro σ
     have h := prod_natDegree_le_and_coeff Finset.univ (fun i => B (σ i) i) (fun i => rowDegree B (σ i))
@@ -56,10 +56,10 @@ theorem det_natDegree_le_and_coeff (B : Matrix (Fin m) (Fin m) k[X]) :
     rw [Equiv.sum_comp σ (rowDegree B)] at h
     simpa [leadingRowMatrix] using h
   rw [Matrix.det_apply, Matrix.det_apply]
-  refine ⟨natDegree_sum_le_of_forall_le _ _ fun σ _ => (natDegree_smul_le _ _).trans (hPointwise σ).1, ?_⟩
+  refine ⟨natDegree_sum_le_of_forall_le _ _ fun σ _ => (natDegree_smul_le _ _).trans (hDegCoeff σ).1, ?_⟩
   rw [finsetSum_coeff]
   refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [Units.smul_def, Units.smul_def, coeff_smul, (hPointwise σ).2]
+  rw [Units.smul_def, Units.smul_def, coeff_smul, (hDegCoeff σ).2]
 
 theorem exists_unimodular_row_reduction (B : Matrix (Fin m) (Fin m) k[X]) (hB : B.det ≠ 0)
     (hlt : B.det.natDegree < ∑ i, rowDegree B i) :
@@ -77,7 +77,7 @@ theorem exists_unimodular_row_reduction (B : Matrix (Fin m) (Fin m) k[X]) (hB : 
   set d := rowDegree B with hd
   set w : Fin m → k[X] := fun i => C (c i) * X ^ (d i₀ - d i) with hw
   set r : Fin m → k[X] := ∑ i, w i • B i with hr
-  have hAvoid3 : (1 : Matrix (Fin m) (Fin m) k[X]).updateRow i₀ w * B = B.updateRow i₀ r := by
+  have hMatEq4 : (1 : Matrix (Fin m) (Fin m) k[X]).updateRow i₀ w * B = B.updateRow i₀ r := by
     ext i j
     by_cases hi : i = i₀
     · subst hi
@@ -86,7 +86,7 @@ theorem exists_unimodular_row_reduction (B : Matrix (Fin m) (Fin m) k[X]) (hB : 
   have hDetUpdate : (B.updateRow i₀ r).det = C (c i₀) * B.det := by
     rw [hr, Matrix.det_updateRow_sum, hw]
     simp
-  have hPointwise : ∀ j i, (w i * B i j).natDegree ≤ d i₀ ∧
+  have hDegCoeff : ∀ j i, (w i * B i j).natDegree ≤ d i₀ ∧
       (w i * B i j).coeff (d i₀) = c i * leadingRowMatrix B i j := by
     intro j i
     by_cases hci : c i = 0
@@ -100,48 +100,48 @@ theorem exists_unimodular_row_reduction (B : Matrix (Fin m) (Fin m) k[X]) (hB : 
       omega
     · rw [hw, mul_assoc, coeff_C_mul, coeff_X_pow_mul', ite_eq_left (Nat.sub_le _ _), Nat.sub_sub_self hdi]
       rfl
-  have hAction4 : ∀ j, (r j).natDegree ≤ d i₀ ∧ (r j).coeff (d i₀) = 0 := by
+  have hRowDeg : ∀ j, (r j).natDegree ≤ d i₀ ∧ (r j).coeff (d i₀) = 0 := by
     intro j
     have hrj : r j = ∑ i, w i * B i j := by simp [hr, Finset.sum_apply]
     rw [hrj]
-    refine ⟨natDegree_sum_le_of_forall_le _ _ fun i _ => (hPointwise j i).1, ?_⟩
-    rw [finsetSum_coeff, Finset.sum_congr rfl fun i _ => (hPointwise j i).2]
+    refine ⟨natDegree_sum_le_of_forall_le _ _ fun i _ => (hDegCoeff j i).1, ?_⟩
+    rw [finsetSum_coeff, Finset.sum_congr rfl fun i _ => (hDegCoeff j i).2]
     simpa [Matrix.vecMul, dotProduct] using congrFun hc j
   have hpos : 0 < d i₀ := by
     by_contra h0
-    have hZeroTerm : r = 0 := funext fun j => by
-      have h1 := hAction4 j
+    have hrZero : r = 0 := funext fun j => by
+      have h1 := hRowDeg j
       rw [eq_C_of_natDegree_le_zero (by omega : (r j).natDegree ≤ 0)]
       simpa [show d i₀ = 0 by omega] using h1.2
     have : (B.updateRow i₀ r).det = 0 :=
-      Matrix.det_eq_zero_of_row_eq_zero i₀ fun j => by simp [hZeroTerm]
+      Matrix.det_eq_zero_of_row_eq_zero i₀ fun j => by simp [hrZero]
     rw [hDetUpdate] at this
     exact mul_ne_zero (C_ne_zero.mpr hcNe4) hB this
-  have hLow4 : rowDegree (B.updateRow i₀ r) i₀ < d i₀ := by
+  have hRowDegLt : rowDegree (B.updateRow i₀ r) i₀ < d i₀ := by
     have hle : rowDegree (B.updateRow i₀ r) i₀ ≤ d i₀ - 1 := by
       unfold rowDegree
       refine Finset.sup_le fun j _ => ?_
       simp only [Matrix.updateRow_self]
       by_cases hz : r j = 0
       · simp [hz]
-      · have h1 := hAction4 j
+      · have h1 := hRowDeg j
         have hNonzero : (r j).natDegree ≠ d i₀ := fun h =>
           hz (leadingCoeff_eq_zero.mp (by rw [leadingCoeff, h]; exact h1.2))
         omega
     omega
-  have hCData : IsUnit (C (c i₀)) := isUnit_C.mpr (Ne.isUnit hcNe4)
+  have hCUnit : IsUnit (C (c i₀)) := isUnit_C.mpr (Ne.isUnit hcNe4)
   refine ⟨(1 : Matrix (Fin m) (Fin m) k[X]).updateRow i₀ w, ?_, ?_, ?_⟩
   · have h := Matrix.det_mul ((1 : Matrix (Fin m) (Fin m) k[X]).updateRow i₀ w) B
-    rw [hAvoid3, hDetUpdate] at h
+    rw [hMatEq4, hDetUpdate] at h
     rw [mul_right_cancel₀ hB h.symm]
-    exact hCData
-  · rw [hAvoid3, hDetUpdate]
-    exact mul_ne_zero hCData.ne_zero hB
-  · rw [hAvoid3]
-    refine Finset.sum_lt_sum (fun i _ => ?_) ⟨i₀, Finset.mem_univ _, hLow4⟩
+    exact hCUnit
+  · rw [hMatEq4, hDetUpdate]
+    exact mul_ne_zero hCUnit.ne_zero hB
+  · rw [hMatEq4]
+    refine Finset.sum_lt_sum (fun i _ => ?_) ⟨i₀, Finset.mem_univ _, hRowDegLt⟩
     by_cases hi : i = i₀
     · subst hi
-      exact hLow4.le
+      exact hRowDegLt.le
     · show rowDegree _ i ≤ rowDegree B i
       simp [rowDegree, Matrix.updateRow_ne hi]
 
@@ -151,8 +151,8 @@ theorem exists_row_reduced_form (n : ℕ) (B : Matrix (Fin m) (Fin m) k[X]) (hB 
   induction n using Nat.strong_induction_on generalizing B with
   | _ n ih =>
   rcases (det_natDegree_le_and_coeff B).1.lt_or_eq with hlt | heq
-  · obtain ⟨V, hV, hAvoid3, hlt'⟩ := exists_unimodular_row_reduction B hB hlt
-    obtain ⟨U, hU, hJointNondeg⟩ := ih _ (hn ▸ hlt') (V * B) hAvoid3 rfl
+  · obtain ⟨V, hV, hMatEq4, hlt'⟩ := exists_unimodular_row_reduction B hB hlt
+    obtain ⟨U, hU, hUSpec⟩ := ih _ (hn ▸ hlt') (V * B) hMatEq4 rfl
     exact ⟨U * V, by rw [Matrix.det_mul]; exact hU.mul hV, by rwa [Matrix.mul_assoc]⟩
   · exact ⟨1, by simp, by simpa using heq⟩
 
@@ -176,18 +176,18 @@ theorem polynomial_matrix_factorization (A : Matrix (Fin m) (Fin m) k[X]) (hA : 
       IsUnit P.det ∧ (∀ i j, (Q i j).intDegree ≤ 0) ∧ Q.det ≠ 0 ∧ Q.det.intDegree = 0 ∧
         A.map (algebraMap k[X] (RatFunc k)) =
           P.map (algebraMap k[X] (RatFunc k)) * Matrix.diagonal (fun l => (RatFunc.X : RatFunc k) ^ d l) * Q := by
-  obtain ⟨U, hU, hReductionBound⟩ := exists_row_reduced_form _ A hA rfl
+  obtain ⟨U, hU, hUSpec2⟩ := exists_row_reduced_form _ A hA rfl
   set B := U * A with hBDef
   have hB : B.det ≠ 0 := by
     rw [hBDef, Matrix.det_mul]
     exact mul_ne_zero hU.ne_zero hA
   set φ := algebraMap k[X] (RatFunc k) with hφ
-  have hXBound2 : ∀ n : ℕ, φ (X ^ n) ≠ 0 := fun n => RatFunc.algebraMap_ne_zero (pow_ne_zero _ X_ne_zero)
+  have hPhiXPowNe : ∀ n : ℕ, φ (X ^ n) ≠ 0 := fun n => RatFunc.algebraMap_ne_zero (pow_ne_zero _ X_ne_zero)
   set e : Fin m → RatFunc k := fun i => (φ (X ^ rowDegree B i))⁻¹ with he
-  have hProdBound : ∏ i, e i = (φ (X ^ ∑ i, rowDegree B i))⁻¹ := by
+  have hProdE : ∏ i, e i = (φ (X ^ ∑ i, rowDegree B i))⁻¹ := by
     rw [he, Finset.prod_inv_distrib, ← map_prod, Finset.prod_pow_eq_pow_sum]
-  have hDetQNe : (Matrix.diagonal e * B.map φ).det = (φ (X ^ ∑ i, rowDegree B i))⁻¹ * φ B.det := by
-    rw [Matrix.det_mul, Matrix.det_diagonal, hProdBound, RingHom.map_det]
+  have hDetEq : (Matrix.diagonal e * B.map φ).det = (φ (X ^ ∑ i, rowDegree B i))⁻¹ * φ B.det := by
+    rw [Matrix.det_mul, Matrix.det_diagonal, hProdE, RingHom.map_det]
     rfl
   refine ⟨U⁻¹, Matrix.diagonal e * B.map φ, fun l => (rowDegree B l : ℤ), Matrix.isUnit_nonsing_inv_det U hU,
     fun i j => ?_, ?_, ?_, ?_⟩
@@ -197,17 +197,17 @@ theorem polynomial_matrix_factorization (A : Matrix (Fin m) (Fin m) k[X]) (hA : 
     · rw [he, intDegree_inv_mul (pow_ne_zero _ X_ne_zero) hij, natDegree_X_pow]
       have := natDegree_le_rowDegree B i j
       omega
-  · rw [hDetQNe]
-    exact mul_ne_zero (inv_ne_zero (hXBound2 _)) (RatFunc.algebraMap_ne_zero hB)
-  · rw [hDetQNe, intDegree_inv_mul (pow_ne_zero _ X_ne_zero) hB, natDegree_X_pow, hReductionBound]
+  · rw [hDetEq]
+    exact mul_ne_zero (inv_ne_zero (hPhiXPowNe _)) (RatFunc.algebraMap_ne_zero hB)
+  · rw [hDetEq, intDegree_inv_mul (pow_ne_zero _ X_ne_zero) hB, natDegree_X_pow, hUSpec2]
     ring
-  · have hScoreEq : Matrix.diagonal (fun l => (RatFunc.X : RatFunc k) ^ (rowDegree B l : ℤ)) * Matrix.diagonal e = 1 := by
+  · have hDiagMul : Matrix.diagonal (fun l => (RatFunc.X : RatFunc k) ^ (rowDegree B l : ℤ)) * Matrix.diagonal e = 1 := by
       rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
       congr 1
       funext l
       simp only [he, zpow_natCast, map_pow, hφ, RatFunc.algebraMap_X]
       exact mul_inv_cancel₀ (pow_ne_zero _ RatFunc.X_ne_zero)
-    rw [← Matrix.mul_assoc, Matrix.mul_assoc (U⁻¹.map φ), hScoreEq, Matrix.mul_one, ← Matrix.map_mul, hBDef,
+    rw [← Matrix.mul_assoc, Matrix.mul_assoc (U⁻¹.map φ), hDiagMul, Matrix.mul_one, ← Matrix.map_mul, hBDef,
       Matrix.nonsing_inv_mul_cancel_left U A hU]
 
 theorem exists_common_denominator14 (A : Matrix (Fin m) (Fin m) (RatFunc k)) :
@@ -233,29 +233,29 @@ theorem ratFunc_matrix_factorization : RationalMatrixFactorization := by
   obtain ⟨c, hc, hex⟩ := exists_common_denominator14 A
   choose A' hA' using hex
   have hφc : φ c ≠ 0 := RatFunc.algebraMap_ne_zero hc
-  have hMapEq12 : (Matrix.of A').map φ = φ c • A := by
+  have hMapEq : (Matrix.of A').map φ = φ c • A := by
     ext i j
     simp only [Matrix.map_apply, Matrix.of_apply, Matrix.smul_apply, smul_eq_mul]
     exact hA' i j
-  have hDetAux4 : (Matrix.of A').det ≠ 0 := by
+  have hDetNe : (Matrix.of A').det ≠ 0 := by
     intro h0
     have h := RingHom.map_det φ (Matrix.of A')
-    rw [h0, map_zero, RingHom.mapMatrix_apply, hMapEq12, Matrix.det_smul] at h
+    rw [h0, map_zero, RingHom.mapMatrix_apply, hMapEq, Matrix.det_smul] at h
     exact mul_ne_zero (pow_ne_zero _ hφc) hA h.symm
-  obtain ⟨P, Q, d, hP, hQLower, hQBound, hPCubeBound, hQFourth⟩ := polynomial_matrix_factorization (Matrix.of A') hDetAux4
+  obtain ⟨P, Q, d, hP, hQLower, hQBound, hPCubeBound, hQFourth⟩ := polynomial_matrix_factorization (Matrix.of A') hDetNe
   set u : RatFunc k := (φ c)⁻¹ * φ (X ^ c.natDegree) with hu
   have hu0 : u ≠ 0 := mul_ne_zero (inv_ne_zero hφc) (RatFunc.algebraMap_ne_zero (pow_ne_zero _ X_ne_zero))
-  have hdeg : u.intDegree = 0 := by
+  have huIntDeg : u.intDegree = 0 := by
     rw [hu, intDegree_inv_mul hc (pow_ne_zero _ X_ne_zero), natDegree_X_pow, sub_self]
   refine ⟨P, u • Q, fun l => d l - c.natDegree, hP, fun i j => ?_, ?_, ?_, ?_⟩
   · rw [Matrix.smul_apply, smul_eq_mul]
     by_cases h : Q i j = 0
     · simp [h]
-    · rw [RatFunc.intDegree_mul hu0 h, hdeg, zero_add]
+    · rw [RatFunc.intDegree_mul hu0 h, huIntDeg, zero_add]
       exact hQLower i j
   · rw [Matrix.det_smul]
     exact mul_ne_zero (pow_ne_zero _ hu0) hQBound
-  · rw [Matrix.det_smul, RatFunc.intDegree_mul (pow_ne_zero _ hu0) hQBound, hPCubeBound, intDegree_pow hu0, hdeg]
+  · rw [Matrix.det_smul, RatFunc.intDegree_mul (pow_ne_zero _ hu0) hQBound, hPCubeBound, intDegree_pow hu0, huIntDeg]
     simp
   · have hD : Matrix.diagonal (fun l => (RatFunc.X : RatFunc k) ^ (d l - c.natDegree)) * (u • Q) =
         (φ c)⁻¹ • (Matrix.diagonal (fun l => (RatFunc.X : RatFunc k) ^ d l) * Q) := by
@@ -265,5 +265,5 @@ theorem ratFunc_matrix_factorization : RationalMatrixFactorization := by
       field_simp
       rw [div_eq_div_iff (mul_ne_zero (pow_ne_zero _ RatFunc.X_ne_zero) hφc) hφc]
       ring
-    rw [Matrix.mul_assoc, hD, Matrix.mul_smul, ← Matrix.mul_assoc, ← hQFourth, hMapEq12, inv_smul_smul₀ hφc]
-end ArithmeticCore.forAllCurveFunctionFields
+    rw [Matrix.mul_assoc, hD, Matrix.mul_smul, ← Matrix.mul_assoc, ← hQFourth, hMapEq, inv_smul_smul₀ hφc]
+end ArithmeticCore.hData34

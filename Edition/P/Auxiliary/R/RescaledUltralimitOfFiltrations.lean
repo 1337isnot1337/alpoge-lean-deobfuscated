@@ -1,0 +1,314 @@
+/- Reading edition
+Builds the ultralimit of filtrations rescaled by an admissible scale and shows that step
+sets, pairings, first moments, convolution and restricted volume sums converge to the
+matching quantities of the limit.
+-/
+
+module
+
+public import P.Auxiliary.S.StageRepresentativePlaceConstruction
+public import P.Auxiliary.A.AdjustedDegreeDefectEstimates
+public import P.Auxiliary.I.IntegerStepFiltrationBounds
+public import P.Auxiliary.L.LaurentStageRepresentatives
+
+@[expose] public section
+
+open MeasureTheory Filter Topology
+open scoped NNReal ENNReal BigOperators
+noncomputable section
+namespace AuxiliaryTheory
+open MetricCone CompleteCATZeroSpace
+namespace StageRepresentative
+open ArithmeticModel
+variable {A : ArithmeticModel} {σ : UltrafilterScale} {d : DegreeTheory A} (R : (rankStructure d σ).Real)
+  {𝔏 : Type} [CompleteValuedLattice 𝔏] (𝔘 : CompleteValuedLattice.UltraLimit σ.𝒰 (fun _ => A.M.Sub Unit) 𝔏)
+
+theorem mass_le_one (A : ArithmeticModel) (_J : ℕ) : mass2 (A.M.Sub Unit) ≤ 1 := A.mass.le
+def weightLevelSet (lam : ℕ → ℕ) (y : ℕ → A.M.F) : Filtration2 𝔏 :=
+  (𝔘.exists_filtration_ultralimit 1 (mass_le_one A)).choose fun J => (lam J : ℝ≥0)⁻¹ • y J
+
+structure AdmissibleScale (σ : UltrafilterScale) (lam : ℕ → ℕ) : Prop where
+  tendstoAtTop : Tendsto lam σ.𝒰 atTop
+  le : ∃ c : ℝ, ∀ᶠ J in (σ.𝒰 : Filter ℕ), (lam J : ℝ) ^ 3 ≤ c * σ.u J
+
+variable {lam : ℕ → ℕ} {c : ℕ} {y z : ℕ → A.M.F}
+theorem AdmissibleScale.ne_zero_of_ne_zero (hl : AdmissibleScale σ lam) : ∀ᶠ J in (σ.𝒰 : Filter ℕ), lam J ≠ 0 :=
+  hl.tendstoAtTop.eventually_ne_atTop 0
+private theorem truncate_rescaled_eq_self (hy : A.UniformlyBounded lam c y) (J : ℕ) :
+    ((lam J : ℝ≥0)⁻¹ • y J).truncate2 c = (lam J : ℝ≥0)⁻¹ • y J :=
+  Filtration2.SupportedIn.truncate_eq_self (by rw [NNReal.coe_natCast]; exact hy.bounded2 J)
+private theorem scaled_ultralimit_properties (hy : A.UniformlyBounded lam c y) (hz : A.UniformlyBounded lam c z) :
+    pairing2 (weightLevelSet 𝔘 lam y) (weightLevelSet 𝔘 lam z) =
+             exists_ultrafilter_limit σ.𝒰 (fun J => pairing2 ((lam J : ℝ≥0)⁻¹ • y J) ((lam J : ℝ≥0)⁻¹ • z J)) ∧
+      (𝔘.exists_filtration_ultralimit 1 (mass_le_one A)).choose
+          (fun J => (lam J : ℝ≥0)⁻¹ • y J ⊞₂ (lam J : ℝ≥0)⁻¹ • z J) =
+        weightLevelSet 𝔘 lam y ⊞₂ weightLevelSet 𝔘 lam z ∧
+      ∀ a, (weightLevelSet 𝔘 lam y).step a =
+        ⨅ b ∈ Set.Iio a, 𝔘.cls fun J => ((lam J : ℝ≥0)⁻¹ • y J).step b :=
+  (𝔘.exists_filtration_ultralimit 1 (mass_le_one A)).choose_spec _ _ fun ε hε =>
+    ⟨c, .of_forall fun J => by simp [truncate_rescaled_eq_self hy, truncate_rescaled_eq_self hz, hε.le]⟩
+private theorem inverseScaled_converges (hy : A.UniformlyBounded lam c y) : Filtration2.uniformlyApproximableAlong σ.𝒰 fun J => (lam J : ℝ≥0)⁻¹ • y J :=
+  .of_abs_le c (.of_forall (truncate_rescaled_eq_self hy))
+private theorem rescaled_limit_eq_ultralimit (hy : A.UniformlyBounded lam c y) :
+    weightLevelSet 𝔘 lam y = 𝔘.ultralimitFiltration fun J => (lam J : ℝ≥0)⁻¹ • y J :=
+  Filtration2.ext (funext fun a => ((scaled_ultralimit_properties 𝔘 hy hy).2.2 a).trans (𝔘.ultraproduct_step (inverseScaled_converges hy) a).symm)
+theorem scaled_ultralimit_step (hl : AdmissibleScale σ lam) (hy : A.UniformlyBounded lam c y) (β : ℝ) :
+    (weightLevelSet 𝔘 lam y).step β = ⨅ b ∈ Set.Iio β, 𝔘.cls fun J => (y J).step (b * lam J) := by
+  rw [(scaled_ultralimit_properties 𝔘 hy hy).2.2]
+  refine iInf_congr fun b => iInf_congr fun _ => 𝔘.class_eq_of_eventually_eq ?_
+  filter_upwards [hl.ne_zero_of_ne_zero] with J hIndexJ using Filtration2.step_inv_smul hIndexJ _ _
+theorem scaled_step_le_class_of_lt (hl : AdmissibleScale σ lam) (hy : A.UniformlyBounded lam c y) {b β : ℝ} (h : b < β) :
+    (weightLevelSet 𝔘 lam y).step β ≤ 𝔘.cls fun J => (y J).step (b * lam J) := by
+  rw [scaled_ultralimit_step 𝔘 hl hy]
+  exact iInf₂_le b h
+theorem class_le_scaled_step (hl : AdmissibleScale σ lam) (hy : A.UniformlyBounded lam c y) (β : ℝ) :
+    (𝔘.cls fun J => (y J).step (β * lam J)) ≤ (weightLevelSet 𝔘 lam y).step β := by
+  rw [scaled_ultralimit_step 𝔘 hl hy]
+  exact le_iInf₂ fun b hb => OrderHomClass.mono 𝔘.cls fun J =>
+    (y J).anti (mul_le_mul_of_nonneg_right (le_of_lt hb) (Nat.cast_nonneg _))
+theorem weightLevelSet_isBounded (hl : AdmissibleScale σ lam) (hy : A.UniformlyBounded lam c y) : (weightLevelSet 𝔘 lam y).SupportedIn c := by
+  have w := Filtration2.truncate_supportedIn (weightLevelSet 𝔘 lam y) c
+  rw [NNReal.coe_natCast, rescaled_limit_eq_ultralimit 𝔘 hy, ← 𝔘.ultraproduct_truncate (inverseScaled_converges hy)] at w
+  rw [rescaled_limit_eq_ultralimit 𝔘 hy]
+  simpa only [truncate_rescaled_eq_self hy] using w
+theorem tendsto_scaled_inner2 (hl : AdmissibleScale σ lam) (hy : A.UniformlyBounded lam c y) (hz : A.UniformlyBounded lam c z) :
+    Tendsto (fun J => pairing2 (y J) (z J) / (lam J : ℝ) ^ 2) σ.𝒰
+      (𝓝 (pairing2 (weightLevelSet 𝔘 lam y) (weightLevelSet 𝔘 lam z))) := by
+  rw [rescaled_limit_eq_ultralimit 𝔘 hy, rescaled_limit_eq_ultralimit 𝔘 hz]
+  refine (𝔘.tendsto_scaled_inner (inverseScaled_converges hy) (inverseScaled_converges hz)).congr fun J => ?_
+  rw [MetricCone.inner_smul_left2, MetricCone.inner_comm, MetricCone.inner_smul_left2, MetricCone.inner_comm (z J)]
+  push_cast
+  ring
+theorem tendsto_scaled_degree (hl : AdmissibleScale σ lam) (hy : A.UniformlyBounded lam c y) :
+    Tendsto (fun J => (y J).mean2 / lam J) σ.𝒰 (𝓝 (weightLevelSet 𝔘 lam y).mean2) := by
+  rw [rescaled_limit_eq_ultralimit 𝔘 hy]
+  refine (𝔘.tendsto_degree_ultraproduct (inverseScaled_converges hy)).congr fun J => ?_
+  rw [Filtration2.degree_smul]
+  push_cast
+  ring
+theorem scaled_ultralimit_add (hl : AdmissibleScale σ lam) (hy : A.UniformlyBounded lam c y) (hz : A.UniformlyBounded lam c z) :
+    weightLevelSet 𝔘 lam (fun J => y J ⊞₂ z J) = weightLevelSet 𝔘 lam y ⊞₂ weightLevelSet 𝔘 lam z := by
+  rw [← (scaled_ultralimit_properties 𝔘 hy hz).2.1]
+  exact congrArg (𝔘.exists_filtration_ultralimit 1 (mass_le_one A)).choose (funext fun J => MetricCone.smul_box _ _ _)
+theorem tendsto_scaled_dist_smul (hl : AdmissibleScale σ lam) (hy : A.UniformlyBounded lam c y) (hz : A.UniformlyBounded lam c z) (ξ : ℝ≥0) :
+    Tendsto (fun J => dist (ξ • y J) (z J) / lam J) σ.𝒰
+      (𝓝 (dist (ξ • weightLevelSet 𝔘 lam y) (weightLevelSet 𝔘 lam z))) := by
+  have hξ := 𝔘.ultraproduct_smul (inverseScaled_converges hy) (t := fun _ => ξ) tendsto_const_nhds
+  rw [rescaled_limit_eq_ultralimit 𝔘 hy, rescaled_limit_eq_ultralimit 𝔘 hz, ← hξ.2]
+  refine (𝔘.tendsto_dist_ultraproduct hξ.1 (inverseScaled_converges hz)).congr fun J => ?_
+  rw [smul_smul, mul_comm, ← smul_smul, MetricCone.dist_smul_smul]
+  push_cast
+  ring
+theorem scaled_ultralimit_action_step (hl : AdmissibleScale σ lam) (hy : A.UniformlyBounded lam c y) (g : ℕ → finiteRenamingGroup CoordSlot) {γ₀ : 𝔏 → 𝔏}
+    (h : ∀ S, γ₀ (𝔘.cls S) = 𝔘.cls fun J => (A.act.hom (g J)).app Unit (S J)) (β : ℝ) :
+    (weightLevelSet 𝔘 lam fun J => A.toEquivariantModel.modularAction (g J) (y J)).step β = γ₀ ((weightLevelSet 𝔘 lam y).step β) := by
+  have size2 : ∀ J (S : A.M.Sub Unit), val ((A.act.hom (g J)).app Unit S) = val S :=
+    fun J => A.hActDim (g J) Unit
+  obtain ⟨F, hF, -⟩ := 𝔘.exists_hom_of_kernel_preserving 𝔘 (fun J S => (A.act.hom (g J)).app Unit S) 1
+    (.of_forall fun J => ⟨fun _ _ => (A.act.hom (g J)).mono, fun a b _ => by rw [size2, size2, one_mul]⟩)
+  have hValFEq : ∀ S, val (F S) = val S := fun S => by
+    obtain ⟨S, rfl⟩ := 𝔘.surj S
+    simp only [hF, 𝔘.bounded7, size2]
+  have ht : F ⊤ = ⊤ := by
+    rw [← 𝔘.class_top, hF]
+    exact congrArg 𝔘.cls (funext fun J => (A.act.hom (g J)).app_top)
+  have e := 𝔘.map_ultraproduct 𝔘 (fun J => ⟨(A.act.hom (g J)).app Unit, OrderHomClass.mono _⟩)
+    (fun J => A.hActDim (g J) Unit) (fun J => (A.act.hom (g J)).app_top) F hValFEq ht hF (inverseScaled_converges hy)
+  simp only [Filtration2.map_smul2] at e
+  obtain ⟨S, hS⟩ := 𝔘.surj ((weightLevelSet 𝔘 lam y).step β)
+  rw [rescaled_limit_eq_ultralimit 𝔘 (hy.modularAction g), ← hS, h, ← hF, hS, rescaled_limit_eq_ultralimit 𝔘 hy, ← Filtration2.step_map F hValFEq ht, e]
+  rfl
+theorem of_integral_support_bound {r : ℕ → ℕ}
+    (hy : ∀ J, A.isFiniteBasic (y J) ∧ LocalModels.IsIntegerStep (y J) (r J) ∧ r J ≤ c * lam J) : A.UniformlyBounded lam c y :=
+  fun J => ⟨(hy J).1, (hy J).2.1.of_le2 (hy J).2.2⟩
+theorem tendsto_degree_mul_log_div (hl : AdmissibleScale σ lam) (hz : A.UniformlyBounded lam c z) {x : ℕ → ℚ} {ξ : ℝ≥0}
+    (hx : Tendsto (fun J => lam J * Real.log |(x J : ℝ)| / σ.u J) σ.𝒰 (𝓝 ξ)) :
+    Tendsto (fun J => (z J).mean2 * Real.log |(x J : ℝ)| / σ.u J) σ.𝒰
+      (𝓝 (ξ • weightLevelSet 𝔘 lam z).mean2) := by
+  rw [Filtration2.degree_smul, mul_comm (ξ : ℝ)]
+  refine ((tendsto_scaled_degree 𝔘 hl hz).mul hx).congr' ?_
+  filter_upwards [hl.ne_zero_of_ne_zero] with J hIndexJ
+  rw [div_mul_div_comm, mul_left_comm, mul_div_mul_left _ _ (Nat.cast_ne_zero.2 hIndexJ)]
+theorem exists_stage_representative_of_log (hl : AdmissibleScale σ lam) {r : ℕ → ℕ} {x : ℕ → ℚ} {ξ : ℝ≥0}
+    (hz : ∀ J, A.isFiniteBasic (z J) ∧ LocalModels.IsIntegerStep (z J) (r J) ∧ r J ≤ c * lam J ∧ 1 ≤ |x J|)
+    (hx : Tendsto (fun J => lam J * Real.log |(x J : ℝ)| / σ.u J) σ.𝒰 (𝓝 ξ)) :
+    ∃ l : StageRepresentative A σ, l.BoundedBelowByShift ∧ R.U l = ((stageFactor R 𝔘).lubMap (ξ • weightLevelSet 𝔘 lam z)).pt.1 ∧
+      ∀ J U, A.Generated U →
+        d.restrictedVolume (l.S J) (l.t J) U = d.restrictedVolume (stepTensor (z J) (r J)) (laurentEvaluation (x J) (r J)) U := by
+  have h : LaurentStageData σ lam c z r x ξ := ⟨hl.le, fun J => (hz J).1, fun J => (hz J).2.1,
+    fun J => (hz J).2.2.1, fun J => (hz J).2.2.2, hx⟩
+  have hy : A.UniformlyBounded lam c z := of_integral_support_bound fun J => ⟨(hz J).1, (hz J).2.1, (hz J).2.2.1⟩
+  have hU := (h.laurentRepresentative_boundedBelow.U R).1
+  refine ⟨h.laurentRepresentative, h.laurentRepresentative_boundedBelow, (Closed2.eq_of_le_of_volume_le ((stageFactor R 𝔘).lubMap _).pt.2 hU ?_
+    ((h.volume_le_image_dim_log_add_cost R (tendsto_degree_mul_log_div 𝔘 hl hy hx)).trans ((stageFactor R 𝔘).height_map2 _).ge)).symm,
+    fun _ _ _ => rfl⟩
+  refine (stageFactor R 𝔘).lift_point_le ((weightLevelSet_isBounded 𝔘 hl hy).smul ξ) hU fun β =>
+    Closed2.le_of_forall_shift hU fun ε hε => ?_
+  by_cases hbot : ξ = 0 ∧ 0 < β
+  · obtain ⟨rfl, h0⟩ := hbot
+    rw [MetricCone.zero_smul2, Filtration2.zero_step, if_neg (not_le.2 h0), IndexSet.lift_bot, Closed2.shift_bot]
+    exact bot_le
+  obtain ⟨b₀, b, hb, hβ, hs⟩ : ∃ b₀ b : ℝ, b < b₀ ∧ β ≤ ε + ξ * b ∧
+      (ξ • weightLevelSet 𝔘 lam z).step β ≤ (weightLevelSet 𝔘 lam z).step b₀ := by
+    rcases eq_or_ne ξ 0 with rfl | hξ
+    · refine ⟨-c, -c - 1, by linarith, ?_,
+        le_top.trans_eq ((weightLevelSet_isBounded 𝔘 hl hy).low _ le_rfl).symm⟩
+      simp only [NNReal.coe_zero, zero_mul, add_zero]
+      linarith [not_lt.1 fun h => hbot ⟨rfl, h⟩]
+    · have hp : (0 : ℝ) < ξ := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hξ)
+      refine ⟨β / ξ, (β - ε) / ξ, (div_lt_div_iff_of_pos_right hp).2 (by linarith), ?_,
+        (Filtration2.smul_step_of_ne_zero hξ _ _).le⟩
+      rw [mul_div_cancel₀ _ hp.ne']
+      linarith
+  have w : ∀ J, A.Generated ((z J).step (b * lam J)) := fun J => (hz J).1.2 _
+  have hY := (saturated_and_tendsto_val R _ w).1.1
+  calc R.C.scale2 (-β) ((stageFactor R 𝔘).placeImage ((ξ • weightLevelSet 𝔘 lam z).step β))
+    _ ≤ R.C.scale2 (-β) (R.U (sub2 _ w)) := (Closed2.shift_le_shift_iff _ ((stageFactor R 𝔘).pure _).1 hY).2
+        (((stageFactor R 𝔘).placeImage.mono (hs.trans (scaled_step_le_class_of_lt 𝔘 hl hy hb))).trans (stageFactor_lift_cls R 𝔘 _ w).le)
+    _ ≤ R.C.scale2 (-ε + -(ξ * b)) (R.U (sub2 _ w)) := Closed2.shift_antitone (by linarith) hY
+    _ = R.C.scale2 (-ε) (R.U (shift2 (ξ * b) (sub2 _ w))) := by
+      rw [Closed2.shift_add5 _ _ hY]; exact congrArg _ (R.shift4 _ _).symm
+    _ ≤ R.C.scale2 (-ε) (R.U h.laurentRepresentative) :=
+      (Closed2.shift_le_shift_iff _ (R.mem _) (R.C.closure3 _ hU)).2 (R.mono (h.shift_sub_le_laurentRepresentative b w fun _ => le_rfl))
+theorem tendsto_normalized_height {l : StageRepresentative A σ} (h : l.BoundedBelowByShift) (U : ℕ → A.M.Sub Unit)
+    (hU : ∀ J, A.Generated (U J)) :
+    Tendsto (fun J => d.restrictedVolume (l.S J) (l.t J) (U J) / σ.u J) σ.𝒰
+      (𝓝 (R.C.heightAt (R.U (sub2 U hU)) (R.U l))) := by
+  obtain ⟨mem, ⟨φ₀, hφ₀⟩, volume3⟩ := h.U R
+  obtain ⟨pure, rk⟩ := saturated_and_tendsto_val R U hU
+  obtain ⟨C, hC⟩ := l.norm
+  obtain ⟨φ, h₀, h₁, h₂⟩ : ∃ φ : ℝ, 0 ≤ φ ∧ φ₀ ≤ φ ∧ C ≤ φ :=
+    ⟨max 0 (max φ₀ C), by simp, by simp, by simp⟩
+  have value := (Closed2.mem_and_eq_volume_diff pure mem φ).2
+  rw [← Closed2.heightAt_eq_of_le pure mem (Closed2.Bounded2.mono hφ₀ h₁).2, Closed2.pow_unit] at value
+  have err := ((UltrafilterScale.CubicGrowthBound.const_mul2 l.rank 2).add σ.cubicGrowthBound_one).tendsto_rank_error_div_zero.const_mul 3
+  rw [mul_zero] at err
+  rw [value, mul_comm φ]
+  refine ((volume3.sub (tendsto_rationalVolume_join_shift R h hU φ)).add (rk.mul (σ.tendsto_log_rationalExp_div φ))).congr_dist
+    (squeeze_zero' (.of_forall fun _ => dist_nonneg) ?_ err)
+  filter_upwards [hC, h.eventually_map_eq_top, σ.eventually_pos_scale] with J hIndexJ top hu
+  have norm : entriesBoundedBy (l.t J) (rationalExp (σ.u J) φ) := fun k i => (hIndexJ k i).trans <| by
+    rw [rationalExp, if_pos h₀, Rat.cast_intCast]
+    exact (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right h₂ hu.le)).trans (Int.le_ceil _)
+  have app := d.restrictedHeight_block_error_le (l.word J) top (hU J) (scaleFactor_pos (σ.u J) φ) norm
+  rw [Fintype.card_fin] at app
+  rw [Real.dist_eq, ← mul_div_assoc, ← mul_div_assoc, ← sub_div, ← add_div, ← sub_div, abs_div,
+    abs_of_pos hu, abs_sub_comm]
+  exact div_le_div_of_nonneg_right app hu.le
+section Sum
+variable {v : IndexSet 𝔏} {n : v.T.toMeasuredLattice.X} {φ : ℝ} {χ : ℕ → A.M.Sub Unit → ℝ}
+  (lim : ∀ U : ℕ → A.M.Sub Unit, (∀ J, A.Generated (U J)) →
+    Tendsto (fun J => χ J (U J)) σ.𝒰 (𝓝 (v.T.heightAt (v.placeImage (𝔘.cls U)) n.pt.1)))
+include lim
+
+theorem eventually_step_variation_le (hy : ∀ J, A.isFiniteBasic (y J)) (hb : v.T.Bounded2 n.pt.1 φ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ J in (σ.𝒰 : Filter ℕ), ∀ a b, a ≤ b → |χ J ((y J).step a) - χ J ((y J).step b)| ≤
+      φ * (val ((y J).step a) - val ((y J).step b)) + ε := by
+  let E J a b := |χ J ((y J).step a) - χ J ((y J).step b)| ≤
+    φ * (val ((y J).step a) - val ((y J).step b)) + ε
+  have pick : ∀ J, ∃ a b, a ≤ b ∧ (E J a b → ∀ a b, a ≤ b → E J a b) := fun J => by
+    by_contra! h
+    obtain ⟨a, b, hab, hImp⟩ := (h 0 0 le_rfl).2
+    exact hImp (h a b hab).1
+  choose a b hab hp using pick
+  have lhs := ((lim _ fun J => (hy J).2 (a J)).sub (lim _ fun J => (hy J).2 (b J))).abs
+  have rhs := (((𝔘.tendsto_val_of_dist_tendsto_zero fun J => (y J).step (a J)).sub
+    (𝔘.tendsto_val_of_dist_tendsto_zero fun J => (y J).step (b J))).const_mul φ).add_const ε
+  have lt := (v.abs_heightAt_lift_sub hb
+    (OrderHomClass.mono 𝔘.cls fun J => (y J).anti (hab J))).trans_lt (lt_add_of_pos_right _ hε)
+  filter_upwards [lhs.eventually_lt rhs lt] with J hIndexJ using hp J hIndexJ.le
+theorem tendsto_scaled_step_integral (hl : AdmissibleScale σ lam) (hy : A.UniformlyBounded lam c y) (hφ : 0 ≤ φ)
+    (hb : v.T.Bounded2 n.pt.1 φ) (h0 : v.volume3 n = 0) (bot : ∀ J, χ J ⊥ = 0) (top : ∀ J, χ J ⊤ = 0) :
+    Tendsto (fun J => ∫ a, χ J (((lam J : ℝ≥0)⁻¹ • y J).step a)) σ.𝒰
+      (𝓝 (v.b (weightLevelSet 𝔘 lam y) n)) := by
+  refine Metric.tendsto_nhds.2 fun ε hε => ?_
+  obtain ⟨δ, hδ, hDeltaMulLt⟩ := exists_pos_mul_lt (div_pos hε three_pos) (2 * dist n ImportedChain.o + 2 * φ)
+  obtain ⟨K, hK⟩ := exists_nat_ge ((c + δ) / δ)
+  rw [div_le_iff₀ hδ] at hK
+  have hDeltaKPos : (0 : ℝ) < δ * (2 * K) := by linarith [c.cast_nonneg (α := ℝ)]
+  obtain ⟨η, hη, e⟩ : ∃ η : ℝ, 0 < η ∧ δ * (2 * K) * η = ε / 3 :=
+    ⟨ε / 3 / (δ * (2 * K)), by positivity, mul_div_cancel₀ _ hDeltaKPos.ne'⟩
+  have hStepFamily := v.pairing_riemann_sum (weightLevelSet_isBounded 𝔘 hl hy) hδ hφ h0 hb
+    (C := fun i => 𝔘.cls fun J => (y J).step (i * δ * lam J))
+    (fun i => scaled_step_le_class_of_lt 𝔘 hl hy (by push_cast; linarith)) (fun i => class_le_scaled_step 𝔘 hl hy _) hK
+  have hSumTendsto := (tendsto_finsetSum (Finset.Ioc (-(K : ℤ)) K) fun i _ =>
+    lim _ fun J => (hy J).1.2 (i * δ * lam J)).const_mul δ
+  filter_upwards [Metric.tendsto_nhds.1 hSumTendsto (ε / 3) (by positivity), hl.ne_zero_of_ne_zero,
+    eventually_step_variation_le 𝔘 lim (fun J => (hy J).1.smul (lam J : ℝ≥0)⁻¹) hb hη] with J h₁ ne distBound2
+  have h₂ := (hy.bounded2 J).integral_step_sub_sum_bound ((hy J).1.smul _).1 hδ hφ (χ J) (bot J) (top J)
+    distBound2 (K := K) (by linarith)
+  simp only [Filtration2.step_inv_smul ne _ (_ * δ), show mass2 (A.M.Sub Unit) = 1 from A.mass, mul_one,
+    mul_add δ] at h₂
+  rw [Real.dist_eq, abs_lt] at h₁ ⊢
+  rw [abs_le] at h₂ hStepFamily
+  constructor <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2, hStepFamily.1, hStepFamily.2, e]
+end Sum
+
+theorem tendsto_weighted_step_sum_zero (hl : AdmissibleScale σ lam) {r : ℕ → ℕ} (hr : ∀ J, r J ≤ c * lam J) {a : ℕ → ℝ}
+    (ha : Tendsto (fun J => a J / σ.u J) σ.𝒰 (𝓝 0)) : Tendsto (fun J =>
+      (∑ i ∈ Finset.Ioc (-(r J : ℤ)) (r J), FiniteRankModel.size2 ((y J).step i) * a J) / (lam J * σ.u J))
+      σ.𝒰 (𝓝 0) := by
+  have lim := ha.abs.const_mul (2 * c : ℝ)
+  rw [abs_zero, mul_zero] at lim
+  refine squeeze_zero_norm' ?_ lim
+  filter_upwards [hl.ne_zero_of_ne_zero, σ.eventually_pos_scale] with J hIndexJ hu
+  have hp : (0 : ℝ) < lam J * σ.u J := mul_pos (Nat.cast_pos.2 (Nat.pos_of_ne_zero hIndexJ)) hu
+  have hs := Finset.sum_le_card_nsmul (Finset.Ioc (-(r J : ℤ)) (r J))
+    (fun i => FiniteRankModel.size2 ((y J).step i)) 1 fun i _ =>
+      (CompleteValuedLattice.val_le_total ((y J).step i)).trans_eq A.mass
+  rw [Int.card_Ioc, show ((r J : ℤ) - -(r J : ℤ)).toNat = 2 * r J by omega, nsmul_eq_mul,
+    mul_one] at hs
+  rw [Real.norm_eq_abs, abs_div, abs_of_pos hp, ← Finset.sum_mul, abs_mul, div_le_iff₀ hp, abs_div,
+    abs_of_pos hu, abs_of_nonneg (Finset.sum_nonneg fun (i : ℤ) _ =>
+      show (0 : ℝ) ≤ FiniteRankModel.size2 ((y J).step i) from CompleteValuedLattice.val_nonneg ((y J).step i))]
+  have hr' : (r J : ℝ) ≤ c * lam J := by exact_mod_cast hr J
+  calc _ ≤ 2 * c * lam J * |a J| := by gcongr; push_cast at hs; linarith
+    _ = _ := by field_simp
+theorem tendsto_centered_height_sum (hl : AdmissibleScale σ lam) {l : StageRepresentative A σ} (h : l.BoundedBelowByShift) {r : ℕ → ℕ}
+    (hy : ∀ J, A.isFiniteBasic (y J) ∧ LocalModels.IsIntegerStep (y J) (r J) ∧ r J ≤ c * lam J) (n : R.C.X)
+    (hn : n.pt.1 = R.C.scale2 (R.C.toMeasuredLattice.volume3 (R.U l)) (R.U l)) {a : ℕ → ℝ}
+    (ha : Tendsto (fun J => a J / σ.u J) σ.𝒰 (𝓝 (R.C.toMeasuredLattice.volume3 (R.U l)))) :
+    Tendsto (fun J => (∑ i ∈ Finset.Ioc (-(r J : ℤ)) (r J), (d.restrictedVolume (l.S J) (l.t J) ((y J).step i) -
+      FiniteRankModel.size2 ((y J).step i) * a J)) / (lam J * σ.u J)) σ.𝒰
+      (𝓝 ((stageFactor R 𝔘).b (weightLevelSet 𝔘 lam y) n)) := by
+  obtain ⟨mem, ⟨φ, hφ⟩, volume3⟩ := h.U R
+  let χ : ℕ → A.M.Sub Unit → ℝ := fun J U =>
+    (d.restrictedVolume (l.S J) (l.t J) U - FiniteRankModel.size2 U * d.rationalVolume (l.S J) (l.t J)) / σ.u J
+  have bot : ∀ J, χ J ⊥ = 0 := fun J => by simp [χ, d.restrictedHeight_bot (l.word J), FiniteRankModel.dim_bot]
+  have top : ∀ J, χ J ⊤ = 0 := fun J => by
+    simp [χ, d.restrictedHeight_top, show FiniteRankModel.size2 (⊤ : A.M.Sub Unit) = 1 from A.mass]
+  have lim : ∀ U : ℕ → A.M.Sub Unit, (∀ J, A.Generated (U J)) →
+      Tendsto (fun J => χ J (U J)) σ.𝒰 (𝓝 (R.C.heightAt ((stageFactor R 𝔘).placeImage (𝔘.cls U)) n.pt.1)) :=
+    fun U hU => by
+      obtain ⟨pure, rk⟩ := saturated_and_tendsto_val R U hU
+      rw [stageFactor_lift_cls R 𝔘 U hU, hn, ← neg_neg (R.C.toMeasuredLattice.volume3 _), Closed2.heightAt_shift pure mem,
+        neg_mul, mul_comm, ← sub_eq_add_neg]
+      exact ((tendsto_normalized_height R h U hU).sub (rk.mul volume3)).congr fun J => by simp only [χ]; ring
+  have h0 : (stageFactor R 𝔘).volume3 n = 0 := by
+    change R.C.toMeasuredLattice.volume3 n.pt.1 = 0
+    rw [hn, Closed2.volume_shift _ mem]
+    simp
+  have main := tendsto_scaled_step_integral 𝔘 (v := stageFactor R 𝔘) lim hl (of_integral_support_bound hy) (by positivity)
+    (hn ▸ (Closed2.Bounded2.mono hφ (le_abs_self φ)).scale2 (R.mem l) _) h0 bot top
+  have diff : Tendsto (fun J => (d.rationalVolume (l.S J) (l.t J) - a J) / σ.u J) σ.𝒰 (𝓝 0) := by
+    simpa only [sub_div, sub_self] using volume3.sub ha
+  have sum := main.add (tendsto_weighted_step_sum_zero (y := y) hl (fun J => (hy J).2.2) diff)
+  rw [add_zero] at sum
+  refine sum.congr' ?_
+  filter_upwards [hl.ne_zero_of_ne_zero, σ.eventually_pos_scale] with J hIndexJ hu
+  have hLamNeZero : (lam J : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hIndexJ
+  simp only [Filtration2.step_inv_smul hIndexJ]
+  rw [Measure.integral_comp_mul_right (fun a => χ J ((y J).step a)),
+    (hy J).2.1.integral_eq_sum _ (bot J) (top J), abs_of_nonneg (inv_nonneg.2 (Nat.cast_nonneg _)),
+    smul_eq_mul, Finset.mul_sum, Finset.sum_div, Finset.sum_div, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun i _ => by simp only [χ]; field_simp; ring
+theorem tendsto_volume_centered_height_sum (hl : AdmissibleScale σ lam) {l : StageRepresentative A σ} (h : l.BoundedBelowByShift) {r : ℕ → ℕ}
+    (hy : ∀ J, A.isFiniteBasic (y J) ∧ LocalModels.IsIntegerStep (y J) (r J) ∧ r J ≤ c * lam J) (n : R.C.X)
+    (hn : n.pt.1 = R.C.scale2 (R.C.toMeasuredLattice.volume3 (R.U l)) (R.U l)) :
+    Tendsto (fun J => (∑ i ∈ Finset.Ioc (-(r J : ℤ)) (r J), (d.restrictedVolume (l.S J) (l.t J) ((y J).step i) -
+      FiniteRankModel.size2 ((y J).step i) * (R.C.toMeasuredLattice.volume3 (R.U l) * σ.u J))) / (lam J * σ.u J)) σ.𝒰
+      (𝓝 ((stageFactor R 𝔘).b (weightLevelSet 𝔘 lam y) n)) :=
+  tendsto_centered_height_sum R 𝔘 hl h hy n hn (tendsto_const_nhds.congr'
+    (σ.eventually_pos_scale.mono fun J hu => (mul_div_cancel_right₀ _ hu.ne').symm))
+end StageRepresentative
+end AuxiliaryTheory

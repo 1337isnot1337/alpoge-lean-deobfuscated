@@ -157,7 +157,7 @@ private theorem ev_monomial2 {K S : Type} [Field K] [CommRing S] [Algebra K S]
     (b : WittMultiIndex fun _ : ι × κ => m + 1) (c : K) :
     ev K _ z (monomial b c) =
       monomial (columnMultiIndex k b) (monomial (shiftedChains k b) (algebraMap K S c)) := by
-  have hProdBound : b.prod (fun v n => ((z v.1.1).coeff v.1.2) ^ n) =
+  have hProdEq : b.prod (fun v n => ((z v.1.1).coeff v.1.2) ^ n) =
       monomial (columnMultiIndex k b) (monomial (shiftedChains k b) (1 : S)) := by
     induction b using Finsupp.induction with
     | zero =>
@@ -175,7 +175,7 @@ private theorem ev_monomial2 {K S : Type} [Field K] [CommRing S] [Algebra K S]
         rw [← C_pow, X_pow_eq_monomial, C_mul_monomial,
           monomial_mul_monomial, zero_add, one_mul]
   simp only [ev, aeval_monomial]
-  rw [hProdBound, MvPolynomial.algebraMap_apply, MvPolynomial.algebraMap_apply, C_mul_monomial,
+  rw [hProdEq, MvPolynomial.algebraMap_apply, MvPolynomial.algebraMap_apply, C_mul_monomial,
     C_mul_monomial, mul_one]
 
 end GaussianRayData
@@ -244,18 +244,18 @@ private theorem weight_le_of_shift_coeff_ne_zero {K S ι : Type} [Field K] [Comm
   rw [coeff_shift_eq_ev] at h
   have hD : D p K I Q ≠ 0 := fun h0 => h (by rw [h0, map_zero])
   obtain ⟨a, ha⟩ := ne_zero_iff.1 hD
-  obtain ⟨b, hb, hSlotAdd⟩ := slot_degree_of_mem_diff_support (mem_support_iff.2 ha)
-  have hdeg := mem_weightAtMost_iff.1 hQ b hb
+  obtain ⟨b, hb, hbSpec⟩ := slot_degree_of_mem_diff_support (mem_support_iff.2 ha)
+  have hbWeight := mem_weightAtMost_iff.1 hQ b hb
   have hp : (0 : ℝ) < (p : ℝ) ^ m := by
     have : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
     positivity
-  rw [indexWeight_one_eq_weight_div, div_le_iff₀ hp] at hdeg
+  rw [indexWeight_one_eq_weight_div, div_le_iff₀ hp] at hbWeight
   have h1 : Finsupp.weight (fun v : CoordIndex fun _ : ι => m + 1 => p ^ v.1.2) I ≤
       Finsupp.weight (fun v : CoordIndex fun _ : ι => m + 1 => p ^ v.1.2) b := by
-    rw [← sum_slotDegree_eq_weight4, ← sum_slotDegree_eq_weight4, hSlotAdd]
+    rw [← sum_slotDegree_eq_weight4, ← sum_slotDegree_eq_weight4, hbSpec]
     exact Finset.sum_le_sum fun l _ => by rw [Pi.add_apply]; exact Nat.le_add_left _ _
   have h2 : Finsupp.weight (fun v : CoordIndex fun _ : ι => m + 1 => p ^ v.1.2) b ≤ d * p ^ m := by
-    exact_mod_cast hdeg
+    exact_mod_cast hbWeight
   exact h1.trans h2
 
 variable {K S ι κ : Type} [Field K] [CommRing S] [Algebra K S] [Fintype κ] [DecidableEq κ]
@@ -282,7 +282,7 @@ private theorem segment_coeff_eq_ev_variable_column (Q : JetCoeffIndex K (m + 1)
       (CoordinateFamily.map (C : S →+* CoordPolynomial S fun _ : ι => m + 1) x l).coeff j := by
     intro l j hj
     simp [CoordinateFamily.map, WittVector.map_coeff, mapAlgHom_apply, hφ, ev_C7]
-  have hLower3 : ∀ l k', ∀ j < m + 1, mapAlgHom (φ.restrictScalars K)
+  have hMapCoeff : ∀ l k', ∀ j < m + 1, mapAlgHom (φ.restrictScalars K)
       ((translatedColumnMatrix p m 0 k (universalWittMatrix p m S ι κ) l k').coeff j) = (ν₁ l k').coeff j := by
     intro l k' j hj
     by_cases h : k' = k
@@ -296,11 +296,11 @@ private theorem segment_coeff_eq_ev_variable_column (Q : JetCoeffIndex K (m + 1)
       exact ev_X (K := S) (fun q : ι × κ => ν q.1 q.2) _
   have h1 := map_segment_point (mapAlgHom (mapAlgHom (φ.restrictScalars K)))
     (mapAlgHom (φ.restrictScalars K)) (fun s => by simp [mapAlgHom_apply])
-    (fun v => by simp [mapAlgHom_apply]) hx1 hLower3 Q
+    (fun v => by simp [mapAlgHom_apply]) hx1 hMapCoeff Q
   have hx2 : ∀ l, ∀ j < m + 1, (ψ.restrictScalars K) ((CoordinateFamily.map C x l).coeff j) = (x l).coeff j := by
     intro l j hj
     simp [CoordinateFamily.map, WittVector.map_coeff, hψ, ev_C7]
-  have hNuSq : ∀ l k', ∀ j < m + 1, (ψ.restrictScalars K) ((ν₁ l k').coeff j) = (ν l k').coeff j := by
+  have hRestrictCoeff : ∀ l k', ∀ j < m + 1, (ψ.restrictScalars K) ((ν₁ l k').coeff j) = (ν l k').coeff j := by
     intro l k' j hj
     by_cases h : k' = k
     · subst h
@@ -308,7 +308,7 @@ private theorem segment_coeff_eq_ev_variable_column (Q : JetCoeffIndex K (m + 1)
       exact ev_X (K := S) (fun l => ν l k') _
     · simp [hν₁, h, WittVector.map_coeff, hψ, ev_C7]
   have h2 := map_segment_point (mapAlgHom (ψ.restrictScalars K)) (ψ.restrictScalars K)
-    (fun s => by simp [mapAlgHom_apply]) (fun v => by simp [mapAlgHom_apply]) hx2 hNuSq Q
+    (fun s => by simp [mapAlgHom_apply]) (fun v => by simp [mapAlgHom_apply]) hx2 hRestrictCoeff Q
   have e1 : ((segmentPoint p m (CoordinateFamily.map C (CoordinateFamily.map C x)) (translatedColumnMatrix p m 0 k (universalWittMatrix p m S ι κ))
       Q).coeff I).map φ.toRingHom = (segmentPoint p m (CoordinateFamily.map C x) ν₁ Q).coeff I := by
     rw [← h1, mapAlgHom_apply, coeff_map]
@@ -333,7 +333,7 @@ private theorem weight_eq_of_row_slot_degree_sums {ι κ : Type} [Fintype ι] [F
   exact Finset.sum_congr rfl fun i _ => h i
 
 theorem segment_column_coeff_weight_bounds : UniversalColumnCoeffReduction := by
-  intro hL4 p _ m Γ θ d K S ι κ _ _ _ _ _ _ _ Q x 𝔅 I k hΓ hQ hSetAux hI
+  intro hL p _ m Γ θ d K S ι κ _ _ _ _ _ _ _ Q x 𝔅 I k hΓ hQ hRelCond hI
   classical
   set x' : CoordinateFamily p ι (CoordPolynomial (CoordPolynomial S fun _ : ι × κ => m + 1) fun _ : ι => m + 1) :=
     CoordinateFamily.map C (CoordinateFamily.map C x) with hx'
@@ -359,12 +359,12 @@ theorem segment_column_coeff_weight_bounds : UniversalColumnCoeffReduction := by
       (fun s => by simp [mapAlgHom_apply]) (fun v => by simp [mapAlgHom_apply]) hx hν Q
     rw [← h, mapAlgHom_apply, coeff_map]
     rfl
-  obtain ⟨M, hM, hMCoeff⟩ := hL4 p m Γ K ι κ hΓ
+  obtain ⟨M, hM, hMSpec⟩ := hL p m Γ K ι κ hΓ
   have hsum : (segmentPoint p m x' (translatedColumnMatrix p m 0 k (universalWittMatrix p m S ι κ)) Q).coeff I =
       ∑ I' ∈ (shift p m x' Q).support, ∑ b ∈ (M I' I).support,
         monomial (columnMultiIndex k b) (monomial (shiftedChains k b)
           ((shift p m x Q).coeff I' * algebraMap K S ((M I' I).coeff b))) := by
-    have hFormula : ∀ I', (shift p m x' Q).coeff I' = C (C ((shift p m x Q).coeff I')) := by
+    have hShiftCoeff : ∀ I', (shift p m x' Q).coeff I' = C (C ((shift p m x Q).coeff I')) := by
       intro I'
       have h := map_shift4 (mapAlgHom (IsScalarTower.toAlgHom K S
           (CoordPolynomial (CoordPolynomial S fun _ : ι × κ => m + 1) fun _ : ι => m + 1)))
@@ -385,9 +385,9 @@ theorem segment_column_coeff_weight_bounds : UniversalColumnCoeffReduction := by
       · rw [if_neg h]
         simp only [translatedColumnMatrix, h, ↓reduceIte, universalWittMatrix, WittVector.map_coeff, wittVariables_coeff2 _ v.2]
         rfl
-    rw [(hMCoeff _ (translatedColumnMatrix p m 0 k (universalWittMatrix p m S ι κ)) I).2 x' Q]
+    rw [(hMSpec _ (translatedColumnMatrix p m 0 k (universalWittMatrix p m S ι κ)) I).2 x' Q]
     refine Finset.sum_congr rfl fun I' _ => ?_
-    rw [hFormula I']
+    rw [hShiftCoeff I']
     conv_lhs => rw [(M I' I).as_sum, map_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun b _ => ?_
     rw [ev_monomial2 k _ hz b, C_mul_monomial, C_mul_monomial]
@@ -398,8 +398,8 @@ theorem segment_column_coeff_weight_bounds : UniversalColumnCoeffReduction := by
       rw [mul_comm, ← Algebra.smul_def]; exact 𝔅.smul_mem _ h)
     have hs0 : (shift p m x Q).coeff I' ≠ 0 := fun h => hs (h ▸ 𝔅.zero_mem)
     have hidx : θ * p ^ m ≤ index p m Γ I' := by
-      by_contra hlt; exact hs (hSetAux I' (not_le.1 hlt))
-    obtain ⟨hMinor, -, hShift15⟩ := hM I' I b hb
+      by_contra hlt; exact hs (hRelCond I' (not_le.1 hlt))
+    obtain ⟨hMinor, -, hbCoeff⟩ := hM I' I b hb
     have h1 := column_weight_add_off_column_weight k (fun j => j * p ^ j) b
     have h2 := column_weight_add_off_column_weight k (fun j => p ^ j) b
     have h3 := weight_eq_of_row_slot_degree_sums hMinor

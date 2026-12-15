@@ -23,11 +23,11 @@ private lemma pow_mem_zero_weight2 {R M : Type} [CommRing R] [Algebra ℚ R] {L 
 
 theorem weighted_restriction_pow : PowerCoeffLocalBound := by
   intro _ hc F M J A _ _ _ L S wt u H ρ l n p hcard hcoeff β
-  obtain ⟨S', -, -, hBounds2, hout⟩ := hc F M L S n J wt
+  obtain ⟨S', -, -, hSProp, hout⟩ := hc F M L S n J wt
   have hmem : segmentPoint u H ∈ S'.V 0 ρ (l + n) :=
-    hBounds2 0 ρ l (segmentPoint u H) (fun β => by simpa using hcoeff β) hcard
-  have hPowBound8 : segmentPoint u (H ^ p) ∈ S'.V 0 (p * ρ) (p * (l + n)) := by
+    hSProp 0 ρ l (segmentPoint u H) (fun β => by simpa using hcoeff β) hcard
+  have hPowMem : segmentPoint u (H ^ p) ∈ S'.V 0 (p * ρ) (p * (l + n)) := by
     simpa [segmentPoint, map_pow] using pow_mem_zero_weight2 S' hmem p
-  simpa using hout 0 (p * ρ) (p * (l + n)) (segmentPoint u (H ^ p)) hPowBound8 β
+  simpa using hout 0 (p * ρ) (p * (l + n)) (segmentPoint u (H ^ p)) hPowMem β
 
 end ArithmeticResults.Curves2

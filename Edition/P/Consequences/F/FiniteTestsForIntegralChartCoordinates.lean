@@ -97,16 +97,16 @@ theorem exists_integral_chart_test (T : ProjectiveGroupFunctor ρ) {B : Type} [C
   have hc : ∀ i, ψ (c i) ∈ O := fun i => hF _ (by simp)
   have hh : ∀ i, ψ (h i) ∈ O := fun i => hF _ (by simp)
   have ha' : ∀ i l, ψ (a i l) ∈ O := fun i l => hF _ (by simp)
-  obtain ⟨i, hiBound3, hiSpec⟩ := exists_unit_of_sum_mul_eq_one O hc hh (by simpa using congrArg ψ hch)
+  obtain ⟨i, hiMem, hiSpec⟩ := exists_unit_of_sum_mul_eq_one O hc hh (by simpa using congrArg ψ hch)
   let ψ' : Localization.Away (h i) →ₐ[k] L :=
-    IsLocalization.Away.liftAlgHom (S := Localization.Away (h i)) (h i) (f := ψ) (isUnit_iff_ne_zero.2 hiBound3)
+    IsLocalization.Away.liftAlgHom (S := Localization.Away (h i)) (h i) (f := ψ) (isUnit_iff_ne_zero.2 hiMem)
   have hcomp : ∀ b, ψ' (algebraMap B _ b) = ψ b := fun b => by
     simp [ψ', IsLocalization.Away.lift_eq]
-  have hMapEq12 : T.map ψ' (T.map (IsScalarTower.toAlgHom k B _) Q) = T.map ψ Q := by
+  have hMapComp : T.map ψ' (T.map (IsScalarTower.toAlgHom k B _) Q) = T.map ψ Q := by
     rw [T.map_map, show ψ'.comp (IsScalarTower.toAlgHom k B (Localization.Away (h i))) = ψ from
       AlgHom.ext fun b => hcomp b]
   have hat := T.mapsTo3 ψ' (hz i)
-  rw [hMapEq12] at hat
+  rw [hMapComp] at hat
   refine ⟨j i, _, T.chartOf2 hat, hat, fun l => ha i l L O ψ'.toRingHom ?_ ?_⟩
   · simpa [hcomp] using ha' i l
   · simpa [hcomp] using hiSpec

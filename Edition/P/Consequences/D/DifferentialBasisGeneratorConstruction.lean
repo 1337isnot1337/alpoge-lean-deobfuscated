@@ -35,21 +35,21 @@ theorem exists_differential_basis_generators {G : ℕ → ℕ} (hG : Good G) (hT
   have hS' := hS
   obtain ⟨_, hD, -⟩ := hS
   haveI : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
-  obtain ⟨n, D, e, σ, hδ, heOmega, hLogDerivativeEq, hEst, hStepBound15⟩ := exists_partition_chain_coordinates S Γ
+  obtain ⟨n, D, e, σ, hδ, heOmega, hLogDerivEq, hEst, hStepBound⟩ := exists_partition_chain_coordinates S Γ
   let omegaData : Option (Fin Γ.a ⊕ Fin Γ.p × Fin S.ω.g) → Ω := fun j => j.elim (algebraMap S.k Ω θ)
     (Sum.elim (fun i => algebraMap C Ω (Γ.u i)) fun x => algebraMap S.E Ω (Γ.lam x.1 x.2))
   let k' : IntermediateField ℚ Ω := IntermediateField.adjoin ℚ (Set.range omegaData)
-  have hHeightBound : ∀ j, omegaData j ∈ k' := fun j => IntermediateField.subset_adjoin _ _ ⟨j, rfl⟩
-  have hkAux5 : ∀ a : S.k, algebraMap S.k Ω a ∈ k' := by
+  have hOmegaMem : ∀ j, omegaData j ∈ k' := fun j => IntermediateField.subset_adjoin _ _ ⟨j, rfl⟩
+  have hAlgebraMapMem : ∀ a : S.k, algebraMap S.k Ω a ∈ k' := by
     intro a
     let φ₀ := IsScalarTower.toAlgHom ℚ S.k Ω
     have h : φ₀ a ∈ (IntermediateField.adjoin ℚ {θ}).map φ₀ :=
       (IntermediateField.mem_map _).2 ⟨a, hD.1 ▸ IntermediateField.mem_top, rfl⟩
     rw [IntermediateField.adjoin_map, Set.image_singleton] at h
-    exact IntermediateField.adjoin_le_iff.2 (Set.singleton_subset_iff.2 (hHeightBound none)) h
-  let f : S.k →+* k' := (algebraMap S.k Ω).codRestrict k' hkAux5
+    exact IntermediateField.adjoin_le_iff.2 (Set.singleton_subset_iff.2 (hOmegaMem none)) h
+  let f : S.k →+* k' := (algebraMap S.k Ω).codRestrict k' hAlgebraMapMem
   have hf : ∀ a, (f a : Ω) = algebraMap S.k Ω a := fun a => rfl
-  have hAuxiliary2 : ∀ i, ∀ x ∈ k', D i x = 0 := by
+  have hDerivVanish : ∀ i, ∀ x ∈ k', D i x = 0 := by
     intro i x hx
     refine FieldDerivations.derivation_zero_of_algebraic_adjoin ((D i).restrictScalars ℚ) (S := Set.range omegaData) ?_
       (isAlgebraic_algebraMap (⟨x, hx⟩ : k'))
@@ -59,58 +59,58 @@ theorem exists_differential_basis_generators {G : ℕ → ℕ} (hG : Good G) (hT
     · exact hEst i j
     · exact (D i).map_algebraMap _
   have he : ∀ i a, algebraMap S.E Ω (e i a) ∈ k' := fun i a =>
-    IntermediateField.adjoin_le_iff.2 (by rintro _ ⟨x, rfl⟩; exact hHeightBound (some (Sum.inr x))) (heOmega i a)
-  have hSpan : ∀ D' : Derivation S.E Ω Ω, (∀ x ∈ k', D' x = 0) → D' = ∑ s, S.logDerivative D' P (σ s) • D s :=
-    fun D' h => hStepBound15 D' fun j => h _ (hHeightBound (some (Sum.inl j)))
-  obtain ⟨Φ, a', ha', hPhiSpec3⟩ := exists_generic_frame_over_adjoin S k' ξ derivExpansion hΛ K o₁ ζ hgen Γ.inChart Γ.has_transfer f hf D e σ hδ
-    he hLogDerivativeEq hAuxiliary2 hSpan
+    IntermediateField.adjoin_le_iff.2 (by rintro _ ⟨x, rfl⟩; exact hOmegaMem (some (Sum.inr x))) (heOmega i a)
+  have hDerivSpan : ∀ D' : Derivation S.E Ω Ω, (∀ x ∈ k', D' x = 0) → D' = ∑ s, S.logDerivative D' P (σ s) • D s :=
+    fun D' h => hStepBound D' fun j => h _ (hOmegaMem (some (Sum.inl j)))
+  obtain ⟨Φ, a', ha', hPhiSpec⟩ := exists_generic_frame_over_adjoin S k' ξ derivExpansion hΛ K o₁ ζ hgen Γ.inChart Γ.has_transfer f hf D e σ hδ
+    he hLogDerivEq hDerivVanish hDerivSpan
   let K' := IntermediateField.adjoin k' (Set.range ξ)
   let compositeMap := adjoinedCoordinates S k' ξ
-  let c : Option (Fin Γ.a ⊕ Fin Γ.p × Fin S.ω.g) → k' := fun j => ⟨omegaData j, hHeightBound j⟩
+  let c : Option (Fin Γ.a ⊕ Fin Γ.p × Fin S.ω.g) → k' := fun j => ⟨omegaData j, hOmegaMem j⟩
   let U : Finset (Option (Fin Γ.a ⊕ Fin Γ.p × Fin S.ω.g)) :=
     Finset.univ.map ⟨fun i => some (Sum.inl i), fun i j h => by simpa using h⟩
   have hU : ∀ i, some (Sum.inl i) ∈ U := fun i => Finset.mem_map_of_mem _ (Finset.mem_univ i)
-  let coordValue : Fin Γ.a ≃ U := Equiv.ofBijective (fun i => ⟨_, hU i⟩) ⟨fun i j h => by simpa using h, fun j => by
+  let indexEquiv : Fin Γ.a ≃ U := Equiv.ofBijective (fun i => ⟨_, hU i⟩) ⟨fun i j h => by simpa using h, fun j => by
     obtain ⟨i, -, hi⟩ := Finset.mem_map.1 j.2
     exact ⟨i, Subtype.ext hi⟩⟩
-  let E : U ⊕ Γ.T ≃ Fin Γ.a ⊕ Γ.T := Equiv.sumCongr coordValue.symm (Equiv.refl _)
+  let E : U ⊕ Γ.T ≃ Fin Γ.a ⊕ Γ.T := Equiv.sumCongr indexEquiv.symm (Equiv.refl _)
   let y : Fin Γ.a ⊕ Γ.T → Ω := Sum.elim (fun i => algebraMap C Ω (Γ.u i)) fun t : Γ.T => ξ t
-  have hVanish : ∀ x, K'.val (combinedParameters c U compositeMap Γ.T x) = y (E x) := by
+  have hValEq : ∀ x, K'.val (combinedParameters c U compositeMap Γ.T x) = y (E x) := by
     rintro (j | t)
-    · change omegaData j.1 = algebraMap C Ω (Γ.u (coordValue.symm j))
-      have hj : j.1 = some (Sum.inl (coordValue.symm j)) := congrArg Subtype.val (coordValue.apply_symm_apply j).symm
+    · change omegaData j.1 = algebraMap C Ω (Γ.u (indexEquiv.symm j))
+      have hj : j.1 = some (Sum.inl (indexEquiv.symm j)) := congrArg Subtype.val (indexEquiv.apply_symm_apply j).symm
       rw [hj]
       rfl
     · rfl
-  have hAtomCount2 : ∀ {z : K'} {m : ℕ}, AlgOfSize2 m y (K'.val z) → AlgOfSize2 m (combinedParameters c U compositeMap Γ.T) z := by
+  have hSizeTransfer : ∀ {z : K'} {m : ℕ}, AlgOfSize2 m y (K'.val z) → AlgOfSize2 m (combinedParameters c U compositeMap Γ.T) z := by
     intro z m h
     have h3 := alg_of_size_comp_equiv E h
-    have h4 : (y ∘ E) = fun t => K'.val.toRingHom (combinedParameters c U compositeMap Γ.T t) := funext fun t => (hVanish t).symm
+    have h4 : (y ∘ E) = fun t => K'.val.toRingHom (combinedParameters c U compositeMap Γ.T t) := funext fun t => (hValEq t).symm
     rw [h4] at h3
     exact alg_of_size_of_injective_map K'.val.toRingHom.injective h3
-  have hIntegrable : ∀ b, b ≤ G b := fun b =>
+  have hSelfLeG : ∀ b, b ≤ G b := fun b =>
     le_trans (by omega) (le_trans (Nat.le_self_pow (by omega) (b + 2)) (hG.2 b))
-  have hGCube : ∀ b, G b ≤ G^[3] b := fun b => by
+  have hIterLe : ∀ b, G b ≤ G^[3] b := fun b => by
     rw [Function.iterate_succ_apply]
-    exact Function.id_le_iterate_of_id_le hIntegrable 2 _
-  have hg3 : g ≤ G^[3] g := (hIntegrable g).trans (hGCube g)
+    exact Function.id_le_iterate_of_id_le hSelfLeG 2 _
+  have hg3 : g ≤ G^[3] g := (hSelfLeG g).trans (hIterLe g)
   have h23 : 2 ≤ G^[3] g := by
-    refine le_trans ?_ (hGCube g)
+    refine le_trans ?_ (hIterLe g)
     exact le_trans (by omega) (le_trans (Nat.le_self_pow (by omega) (g + 2)) (hG.2 g))
-  have hCoeff3 : ∀ j, AlgOfSize2 (G^[3] g) y (omegaData j) := by
+  have hOmegaSize : ∀ j, AlgOfSize2 (G^[3] g) y (omegaData j) := by
     rintro (_ | i | x)
     · exact (alg_of_size_map_of_exceptional_singleton (algebraMap S.k Ω) hD.2.1 y).mono hg3
     · exact (alg_of_size_two_coord y (Sum.inl i)).mono h23
     · exact (alg_of_size_map_of_exceptional_singleton (algebraMap S.E Ω) (Γ.lamSpec x.1 x.2).1 y).mono hg3
-  have hSigmaEval3 : ∀ i j, S.logDerivative (D i) P (σ j) = if i = j then 1 else 0 := fun i j => by
-    rw [hLogDerivativeEq i]
+  have hLogDerivDelta : ∀ i j, S.logDerivative (D i) P (σ j) = if i = j then 1 else 0 := fun i j => by
+    rw [hLogDerivEq i]
     change algebraMap S.E Ω (e i (σ j)) = _
     rw [hδ i j]
     split_ifs <;> simp
   refine ⟨Option (Fin Γ.a ⊕ Fin Γ.p × Fin S.ω.g), inferInstance, k', K', inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, f, c, none, compositeMap, K'.val.toRingHom, Φ, U, Γ.T,
     ⟨?_, ?_, ?_, ⟨a', ha'⟩, ?_, ?_, fun l => ⟨?_, fun i => ?_⟩⟩, rfl, fun l => rfl, fun a => rfl,
-    fun j => hAtomCount2 (hCoeff3 j), ?_, ?_⟩
+    fun j => hSizeTransfer (hOmegaSize j), ?_, ?_⟩
   ·
     exact adjoin_eq_top_of_map_mem_adjoin k'.val c fun z => z.2
   ·
@@ -119,12 +119,12 @@ theorem exists_differential_basis_generators {G : ℕ → ℕ} (hG : Good G) (hT
     change Fintype.card _ + S.r + S.ω.g + 1 ≤ G^[3] g
     rw [hcard]
     have hc := Γ.card
-    have hGenusLe := hD.2.2.2.2.2.1
-    have hpg : Γ.p * S.ω.g ≤ g * g := Nat.mul_le_mul (by omega) hGenusLe
+    have hPLe := hD.2.2.2.2.2.1
+    have hpg : Γ.p * S.ω.g ≤ g * g := Nat.mul_le_mul (by omega) hPLe
     have hsq : (g + 2) ^ 2 ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
-    have hSqrtNonneg : (g + 2) ^ 2 = g * g + 4 * g + 4 := by ring
+    have hSqExpand : (g + 2) ^ 2 = g * g + 4 * g + 4 := by ring
     have hGSq := hG.2 g
-    have hgAux15 := hGCube g
+    have hgAux15 := hIterLe g
     linarith
   ·
     intro a b l
@@ -150,20 +150,20 @@ theorem exists_differential_basis_generators {G : ℕ → ℕ} (hG : Good G) (hT
     have h1 := Γ.basis.1.comp E E.injective
     convert h1 using 1
     funext x
-    exact hVanish x
+    exact hValEq x
   ·
     intro j
     refine alg_of_size_of_injective_map (φ := k'.val.toRingHom) k'.val.toRingHom.injective ?_
     rcases j with _ | i | x
     · exact (alg_of_size_map_of_exceptional_singleton (algebraMap S.k Ω) hD.2.1 _).mono hg3
-    · have h := (alg_of_size_two_coord (fun j : U => k'.val.toRingHom (c j)) (coordValue i)).mono h23
+    · have h := (alg_of_size_two_coord (fun j : U => k'.val.toRingHom (c j)) (indexEquiv i)).mono h23
       exact h
     · exact (alg_of_size_map_of_exceptional_singleton (algebraMap S.E Ω) (Γ.lamSpec x.1 x.2).1 _).mono hg3
-  · exact hAtomCount2 ((Γ.size l).mono hg3)
-  · obtain ⟨j, hj⟩ := hPhiSpec3 i l
-    refine hAtomCount2 ?_
+  · exact hSizeTransfer ((Γ.size l).mono hg3)
+  · obtain ⟨j, hj⟩ := hPhiSpec i l
+    refine hSizeTransfer ?_
     rw [show K'.val (Φ.D i (compositeMap l)) = D j (ξ l) from hj]
-    exact alg_of_size_coord_derivative hG hT S hS' Γ D σ hSigmaEval3 hEst hStepBound15 j l
+    exact alg_of_size_coord_derivative hG hT S hS' Γ D σ hLogDerivDelta hEst hStepBound j l
   ·
     refine adjoin_eq_top_of_map_mem_adjoin (K'.val : K' →+* Ω).toRatAlgHom _ fun z => ?_
     have hr : (Set.range fun i => (K'.val : K' →+* Ω).toRatAlgHom

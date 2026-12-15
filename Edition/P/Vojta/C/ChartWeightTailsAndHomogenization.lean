@@ -242,7 +242,7 @@ private theorem tsum_half_pow_nat_abs_le (s k : ℕ) :
     _ = _ := mul_comm _ _
 
 private theorem chart_weight_series_bound_of_row_tails {s l : ℕ} {x Z : ℝ≥0∞}
-    (hInd2 : ∀ (i : Fin s) (y : ℕ), 2 ^ (y / 2) *
+    (hTailBound9 : ∀ (i : Fin s) (y : ℕ), 2 ^ (y / 2) *
       chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) ≤ 4 * Z)
     (k : ℕ) :
     ∑' w, x ^ w * ((∑ᶠ (e : Fin s → ℤ) (i₀ : Fin s),
@@ -254,7 +254,7 @@ private theorem chart_weight_series_bound_of_row_tails {s l : ℕ} {x Z : ℝ≥
       (fun b => (l + 2 * k + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i₀) b) ≤
         4 * Z * 2⁻¹ ^ ((2 * k + ∑ i, (e i).natAbs) / 2) := by
     intro e i₀
-    have h := le_mul_inv_two_pow (hInd2 i₀ (2 * k + ∑ i, (e i).natAbs))
+    have h := le_mul_inv_two_pow (hTailBound9 i₀ (2 * k + ∑ i, (e i).natAbs))
     rwa [← add_assoc] at h
   calc _ ≤ ∑' w, x ^ w * ∑' e : Fin s → ℤ, ∑ i₀ : Fin s,
           count2 {b : Fin s × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w ∧
@@ -318,8 +318,8 @@ private theorem chart_weight_series_bound_of_low_tails {s l y H : ℕ} {x Z : �
         ring
 
 private theorem chart_weight_series_bound_of_finite_total {s l : ℕ} {x Z : ℝ≥0∞}
-    (hDataZ : chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) = Z) (hExpZ : Z ≠ ⊤)
-    (hInd2 : ∀ (i : Fin s) (y : ℕ), 2 ^ (y / 2) *
+    (hDataZ : chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) = Z) (hZNeTop3 : Z ≠ ⊤)
+    (hTailBound9 : ∀ (i : Fin s) (y : ℕ), 2 ^ (y / 2) *
       chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) ≤ 4 * Z)
     (k : ℕ) (hk : s * 4 * 2 ≤ 2 ^ k) :
     2⁻¹ * (Z * (1 - x)⁻¹) ≤ ∑' w, x ^ w * (({b : Fin s × Fin (2 ^ l) →₀ ℕ |
@@ -339,7 +339,7 @@ private theorem chart_weight_series_bound_of_finite_total {s l : ℕ} {x Z : ℝ
     have h2 : ∑ i : Fin s, chartWeightSeries p (m := 2 ^ l) x
         (fun b => (l + 2 * k) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) ≤ 2⁻¹ * Z := by
       calc _ ≤ ∑ _i : Fin s, 4 * Z * 2⁻¹ ^ k := Finset.sum_le_sum fun i _ => by
-              have h := le_mul_inv_two_pow (hInd2 i (2 * k))
+              have h := le_mul_inv_two_pow (hTailBound9 i (2 * k))
               rwa [Nat.mul_div_cancel_left k two_pos] at h
         _ = ((s * 4 : ℕ) : ℝ≥0∞) * 2⁻¹ ^ k * Z := by
             simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -353,7 +353,7 @@ private theorem chart_weight_series_bound_of_finite_total {s l : ℕ} {x Z : ℝ
         ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + 2 * k) * p ^ 2 ^ l) + 2⁻¹ * Z := by
       rw [← add_mul, ENNReal.inv_two_add_inv_two, one_mul]
       exact h1.trans (add_le_add le_rfl h2)
-    exact ENNReal.le_of_add_le_add_right (ENNReal.mul_ne_top (by norm_num) hExpZ) h4
+    exact ENNReal.le_of_add_le_add_right (ENNReal.mul_ne_top (by norm_num) hZNeTop3) h4
   calc 2⁻¹ * (Z * (1 - x)⁻¹) = 2⁻¹ * Z * (1 - x)⁻¹ := (mul_assoc _ _ _).symm
     _ ≤ chartWeightSeries p x (fun b : Fin s × Fin (2 ^ l) →₀ ℕ =>
           ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + 2 * k) * p ^ 2 ^ l) * (1 - x)⁻¹ :=
@@ -387,7 +387,7 @@ private theorem mul_eight_pow_le_two_pow (s : ℕ) : s * 4 * 8 ^ s * 2 ^ 3 ≤ 1
 theorem counting_from_chart_weight_tails : ChartCountFromTailBounds := by
   intro hM hD p _ s l y H hs hl hH
   obtain ⟨x, hx0, hx1, hxScale, hZPos, hComapTop, htail⟩ := hM p s l hl
-  have hInd2 := fun (i : Fin s) (y : ℕ) => (htail i y).1
+  have hTailBound9 := fun (i : Fin s) (y : ℕ) => (htail i y).1
   have affine_height_le_projection_add_const := fun i : Fin s => hD p s l x hl hx0 hx1 hxScale i y
   rw [show l + 10 * s + 10 = l + 2 * (5 * s + 5) by ring]
   have hMulInvNeZero : chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) * (1 - x)⁻¹ ≠ 0 :=
@@ -397,7 +397,7 @@ theorem counting_from_chart_weight_tails : ChartCountFromTailBounds := by
   refine exists_lt_of_weighted_sum_bounds (x := x)
     (Q := chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) * (1 - x)⁻¹)
     (a := ((3 : ℕ) : ℝ≥0∞) * 2⁻¹ ^ 3) (b := 2⁻¹) _ _ hMulInvNeZero hMulInvNeTop ?_ ?_ ?_
-  · refine (tsum_pow_mul_add_le2 (chart_weight_series_bound_of_row_tails p hInd2 (5 * s + 5)) (chart_weight_series_bound_of_low_tails p (H := H) affine_height_le_projection_add_const)).trans ?_
+  · refine (tsum_pow_mul_add_le2 (chart_weight_series_bound_of_row_tails p hTailBound9 (5 * s + 5)) (chart_weight_series_bound_of_low_tails p (H := H) affine_height_le_projection_add_const)).trans ?_
     have c1 : ((s * 4 * 8 ^ s : ℕ) : ℝ≥0∞) * 2⁻¹ ^ (5 * s + 5) ≤ ((1 : ℕ) : ℝ≥0∞) * 2⁻¹ ^ 3 :=
       dyadic_le_of_cross_mul_le (mul_eight_pow_le_two_pow s)
     have c2 : ((H * s * 16 : ℕ) : ℝ≥0∞) * 2⁻¹ ^ 2 ^ y ≤ ((2 : ℕ) : ℝ≥0∞) * 2⁻¹ ^ 3 := by
@@ -408,8 +408,8 @@ theorem counting_from_chart_weight_tails : ChartCountFromTailBounds := by
     calc _ ≤ ((1 : ℕ) : ℝ≥0∞) * 2⁻¹ ^ 3 * Z' + ((2 : ℕ) : ℝ≥0∞) * 2⁻¹ ^ 3 * Z' :=
           add_le_add (mul_le_mul_right_ennreal c1 _) (mul_le_mul_right_ennreal c2 _)
       _ = _ := by push_cast; ring
-  · refine chart_weight_series_bound_of_finite_total p rfl hComapTop hInd2 (5 * s + 5) ?_
-    have hSqrtLe4 : s ≤ 2 ^ s := Nat.lt_two_pow_self.le
+  · refine chart_weight_series_bound_of_finite_total p rfl hComapTop hTailBound9 (5 * s + 5) ?_
+    have hPowBound50 : s ≤ 2 ^ s := Nat.lt_two_pow_self.le
     calc s * 4 * 2 ≤ 2 ^ s * 2 ^ 3 := by omega
       _ = 2 ^ (s + 3) := (pow_add _ _ _).symm
       _ ≤ 2 ^ (5 * s + 5) := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -452,7 +452,7 @@ theorem positive_char_polynomial_statement : positiveCharPolynomialStatement := 
     (fun v _ => (isWeightedHomogeneous_X K w _).pow _)
   have hFirstSupportBound := hM1 (mem_support_iff.mp h2)
   have hM2Supp := hM2 (mem_support_iff.mp h3)
-  have hSqrtLe4 : (∑ i, (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b) • w (zeroCoordIdx5 m (e.symm i))) =
+  have hPowBound50 : (∑ i, (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b) • w (zeroCoordIdx5 m (e.symm i))) =
       D * p ^ m - Finsupp.weight (rowPrimePowerWeight p (e l)) b := by
     have : ∀ i, (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b) • w (zeroCoordIdx5 m (e.symm i)) =
         if i = e l then D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b else 0 := by
@@ -488,7 +488,7 @@ theorem positive_char_polynomial_statement : positiveCharPolynomialStatement := 
           split_ifs <;> simp
       _ ≤ p ^ m := hle
   have hbl := ht b hb (e l)
-  rw [map_add, map_add, hFirstSupportBound, hM2Supp, hSqrtLe4, hSupportWeightSumEq]
+  rw [map_add, map_add, hFirstSupportBound, hM2Supp, hPowBound50, hSupportWeightSumEq]
   rw [add_mul, one_mul]
   omega
 

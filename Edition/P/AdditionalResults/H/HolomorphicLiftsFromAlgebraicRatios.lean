@@ -107,7 +107,7 @@ theorem exists_open_differentiable_root {W : Set E} (hW : IsOpen W) {r : E → �
       rw [← a, derivative_apply, sum_over_range _ (by simp), eval₂_finsetSum]
       refine Finset.sum_congr rfl fun n _ => ?_
       simp [geom_sum₂_self, mul_assoc])
-    have ThetaBoundsFromHalfPeriods : ∀ w, D w * (r w - r y) = f.eval₂ (Pi.evalRingHom _ w) (r w) -
+    have hDiffEval : ∀ w, D w * (r w - r y) = f.eval₂ (Pi.evalRingHom _ w) (r w) -
         f.eval₂ (Pi.evalRingHom _ w) (r y) := fun w => by
       rw [eval₂_eq_sum_range, eval₂_eq_sum_range, ← Finset.sum_sub_distrib, Finset.sum_mul]
       refine Finset.sum_congr rfl fun n _ => ?_
@@ -119,7 +119,7 @@ theorem exists_open_differentiable_root {W : Set E} (hW : IsOpen W) {r : E → �
       (h4 y hy.1) (D1.inv₀ D2)).const_sub (r y)
     refine this.congr_of_eventuallyEq ?_
     filter_upwards [hW.mem_nhds hy.1, D1.eventually_ne D2] with w hMem115 hNotMemRange
-    have := ThetaBoundsFromHalfPeriods w
+    have := hDiffEval w
     rw [h4 w hMem115] at this
     rw [Pi.inv_apply]
     field_simp
@@ -166,7 +166,7 @@ theorem exists_local_holomorphic_lift (h : HasBihomogeneousAdditionLaw 2 p) (G :
       ∀ a, (z, a) ∈ G → ∃ c : ℂ, p a = c • q z := by
   classical
   choose α hα using tot
-  have huSpec3 : ∀ {z a b}, (z, a) ∈ G → (z, b) ∈ G → a - b ∈ L := fun ha hb =>
+  have hSubMem : ∀ {z a b}, (z, a) ∈ G → (z, b) ∈ G → a - b ∈ L := fun ha hb =>
     ker _ (by simpa using sub_mem ha hb)
   let Γ : Set (E × (I → ℂ)) := {y | ∃ a, (y.1, a) ∈ G ∧ ∃ c : ℂ, y.2 = c • p a}
   have g1 : ∀ {z a}, (z, a) ∈ G → (z, p a) ∈ closure Γ := fun ha =>
@@ -186,7 +186,7 @@ theorem exists_local_holomorphic_lift (h : HasBihomogeneousAdditionLaw 2 p) (G :
       add_mem' := fun ha hb => by simpa using (g2 ha hb).1
       neg_mem' := fun ha => by simpa using (g2 (g1 G.zero_mem) ha).2 }
   obtain ⟨z₀, hz⟩ := h₀
-  have hComp10 : ∀ i k a, (z₀, p a) ∈ closure Γ → p a i ≠ 0 →
+  have hClosureNe : ∀ i k a, (z₀, p a) ∈ closure Γ → p a i ≠ 0 →
       (f i k).eval₂ (Pi.evalRingHom _ z₀) (p a k / p a i) = 0 := fun i k a ha hi => by
     have ci : ∀ l, ContinuousAt (fun y : E × (I → ℂ) => y.2 l) (z₀, p a) := fun l => by fun_prop
     refine isClosed_singleton.mem_of_frequently_of_tendsto ?_ (continuousAt_parametric_poly_eval hW (f₁ i k)
@@ -199,7 +199,7 @@ theorem exists_local_holomorphic_lift (h : HasBihomogeneousAdditionLaw 2 p) (G :
   obtain ⟨n, n0, hn⟩ := exists_uniform_nsmul_of_finite_ratios h.ne (K := K) (fun a b => (par a b).1) (α z₀)
     (fun i k => ((f i k).map (Pi.evalRingHom _ z₀)).roots.toFinset) fun a ha i k hi => by
       rw [Multiset.mem_toFinset, mem_roots (f₂ i k _ hz), IsRoot, ← eval₂_eq_eval_map]
-      exact hComp10 i k _ (by simpa using (g2 ha (g1 (hα z₀))).1) hi
+      exact hClosureNe i k _ (by simpa using (g2 ha (g1 (hα z₀))).1) hi
   have nn : ∀ z : E, (z, n • α ((n : ℂ)⁻¹ • z)) ∈ G := fun z => by
     have := nsmul_mem (hα ((n : ℂ)⁻¹ • z)) n
     rwa [Prod.smul_mk, ← Nat.cast_smul_eq_nsmul ℂ, smul_inv_smul₀ (Nat.cast_ne_zero.2 n0)] at this
@@ -207,7 +207,7 @@ theorem exists_local_holomorphic_lift (h : HasBihomogeneousAdditionLaw 2 p) (G :
     fun i c v e => by
       rw [Pi.smul_apply, smul_eq_mul, smul_smul, mul_inv_rev,
         inv_mul_cancel_right₀ (left_ne_zero_of_smul e)]
-  have height_bound_of_offdiag : ∀ i z, p (α z) i ≠ 0 → ContinuousAt (fun z => (p (α z) i)⁻¹ • p (α z)) z := by
+  have hNormCont : ∀ i z, p (α z) i ≠ 0 → ContinuousAt (fun z => (p (α z) i)⁻¹ • p (α z)) z := by
     intro i z hi
     refine (tendsto_iff_ultrafilter _ _ _).2 fun U hU => ?_
     obtain ⟨v, v1, v2⟩ := (isCompact_sphere (0 : I → ℂ) 1).ultrafilter_le_nhds'
@@ -217,7 +217,7 @@ theorem exists_local_holomorphic_lift (h : HasBihomogeneousAdditionLaw 2 p) (G :
     have c0 : c ≠ 0 := by rintro rfl; simp at v1
     have v3 := Tendsto.const_smul v2 c⁻¹
     simp only [inv_smul_smul₀ c0, smul_smul] at v3
-    have hInitialBound4 : ∀ k : ℕ, ∃ d : E → ℂ, Tendsto (fun w => d w • p (k • α ((n : ℂ)⁻¹ • w))) U
+    have hScaledTendsto : ∀ k : ℕ, ∃ d : E → ℂ, Tendsto (fun w => d w • p (k • α ((n : ℂ)⁻¹ • w))) U
         (𝓝 (p (k • a))) := fun k => by
       induction k with
       | zero => exact ⟨fun _ => 1, by simp⟩
@@ -228,60 +228,60 @@ theorem exists_local_holomorphic_lift (h : HasBihomogeneousAdditionLaw 2 p) (G :
         refine ⟨d', ?_⟩
         simp only [succ_nsmul, ← hd', ← e1]
         exact (c1.tendsto _).comp (hd.prodMk_nhds v3)
-    obtain ⟨d, hd⟩ := hInitialBound4 n
-    have hValBound5 : ((n : ℂ)⁻¹ • z, p a) ∈ closure Γ := mem_closure_of_tendsto
+    obtain ⟨d, hd⟩ := hScaledTendsto n
+    have hMemClosure : ((n : ℂ)⁻¹ • z, p a) ∈ closure Γ := mem_closure_of_tendsto
       ((Tendsto.const_smul hU _).prodMk_nhds v3) (.of_forall fun w => ⟨_, hα _, _, rfl⟩)
     obtain ⟨e, he⟩ := (par (α z) (n • a)).2 (by
       have := hn (α _ - a) (show (0, _) ∈ closure Γ by
-        simpa using (g2 (g1 (hα ((n : ℂ)⁻¹ • z))) hValBound5).2)
-      simpa [smul_sub] using add_mem (huSpec3 (hα z) (nn z)) this)
+        simpa using (g2 (g1 (hα ((n : ℂ)⁻¹ • z))) hMemClosure).2)
+      simpa [smul_sub] using add_mem (hSubMem (hα z) (nn z)) this)
     rw [he] at hi
     beta_reduce
     rw [he, sc _ _ _ (he ▸ h.ne _)]
     refine ((((continuous_apply i).continuousAt.inv₀ (right_ne_zero_of_mul hi)).smul
       continuousAt_id).tendsto.comp hd).congr' ((hd.eventually_ne (h.ne _)).mono fun w hw => ?_)
-    obtain ⟨e', heBound2⟩ := (par _ _).2 (huSpec3 (hα w) (nn w))
+    obtain ⟨e', hEquiv⟩ := (par _ _).2 (hSubMem (hα w) (nn w))
     beta_reduce
-    rw [heBound2, sc _ _ _ (heBound2 ▸ h.ne _)]
+    rw [hEquiv, sc _ _ _ (hEquiv ▸ h.ne _)]
     exact sc _ _ _ hw
   obtain ⟨i, hi⟩ := Function.ne_iff.1 (h.ne (α z₀))
   have o : IsOpen {z | p (α z) i ≠ 0} := isOpen_iff_mem_nhds.2 fun z e =>
-    ((((continuous_apply i).continuousAt.comp (height_bound_of_offdiag i z e)).eventually_ne (y := 0)
+    ((((continuous_apply i).continuousAt.comp (hNormCont i z e)).eventually_ne (y := 0)
       (by simpa using e)).mono fun w hw => by simpa using hw :)
-  obtain ⟨W', hMem115, hNotMemRange, ⟨z₁, hMul7⟩, hScaleLe4⟩ : ∃ W' ⊆ W ∩ {z | p (α z) i ≠ 0}, IsOpen W' ∧ W'.Nonempty ∧
+  obtain ⟨W', hMem115, hNotMemRange, ⟨z₁, hZ1Mem⟩, hWProp⟩ : ∃ W' ⊆ W ∩ {z | p (α z) i ≠ 0}, IsOpen W' ∧ W'.Nonempty ∧
       ∀ k ∈ Finset.univ, DifferentiableOn ℂ (fun z => ((p (α z) i)⁻¹ • p (α z)) k) W' := by
     induction (Finset.univ : Finset I) using Finset.induction_on with
     | empty => exact ⟨_, subset_rfl, hW.inter o, ⟨z₀, hz, hi⟩, by simp⟩
     | insert k s _ ih =>
-      obtain ⟨W₁, a1, a2, ⟨y, a3⟩, hMulLeftLe⟩ := ih
-      obtain ⟨W₂, b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := exists_open_differentiable_root a2 (r := fun z => ((p (α z) i)⁻¹ • p (α z)) k)
-        (fun z e => (continuous_apply k).continuousAt.comp (height_bound_of_offdiag i z (a1 e).2)) _ (f i k) le_rfl
+      obtain ⟨W₁, a1, a2, ⟨y, a3⟩, hW1Prop⟩ := ih
+      obtain ⟨W₂, hW2Sub, hW2Open, hW2Nonempty, hW2Root⟩ := exists_open_differentiable_root a2 (r := fun z => ((p (α z) i)⁻¹ • p (α z)) k)
+        (fun z e => (continuous_apply k).continuousAt.comp (hNormCont i z (a1 e).2)) _ (f i k) le_rfl
         (fun n => (f₁ i k n).mono fun z e => (a1 e).1) ⟨y, a3, f₂ i k y (a1 a3).1⟩
         fun z e => by simpa [div_eq_inv_mul] using f₃ i k z _ (a1 e).1 (hα z) (a1 e).2
-      exact ⟨W₂, b1.trans a1, b2, first_index_card_le_two_pow_T, Finset.forall_mem_insert .. |>.2
-        ⟨first_construction_cost_le_size, fun k hk => (hMulLeftLe k hk).mono b1⟩⟩
+      exact ⟨W₂, hW2Sub.trans a1, hW2Open, hW2Nonempty, Finset.forall_mem_insert .. |>.2
+        ⟨hW2Root, fun k hk => (hW1Prop k hk).mono hW2Sub⟩⟩
   obtain ⟨Φ, h1, h2⟩ := exists_holomorphic_add_sub_products h
   obtain ⟨i', hi'⟩ := Function.ne_iff.1 (h.ne (α z₁ - α (x - z₁)))
   let q : E → I → ℂ := fun z k => Φ k i' ((p (α (z - (x - z₁))) i)⁻¹ • p (α (z - (x - z₁))),
     (1 : ℂ) • p (α (x - z₁)))
-  have hFirstProduct : ∀ z, q z = ((p (α (z - (x - z₁))) i)⁻¹ ^ 2 * p (α (z - (x - z₁)) - α (x - z₁)) i') •
+  have hQFormula : ∀ z, q z = ((p (α (z - (x - z₁))) i)⁻¹ ^ 2 * p (α (z - (x - z₁)) - α (x - z₁)) i') •
       p (α (z - (x - z₁)) + α (x - z₁)) := fun z => funext fun k => by
     simp only [q, h2, Pi.smul_apply, smul_eq_mul]
     ring
-  have hSecondProduct : ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ q z := by
+  have hQDiff : ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ q z := by
     have : ∀ᶠ z in 𝓝 x, z - (x - z₁) ∈ W' := (continuousAt_id.sub continuousAt_const).eventually
-      (hNotMemRange.mem_nhds (by simpa using hMul7))
+      (hNotMemRange.mem_nhds (by simpa using hZ1Mem))
     refine this.mono fun z e => differentiableAt_pi.2 fun k => (h1 k i' _).comp z (.prodMk
       (differentiableAt_pi.2 fun l => ?_) (differentiableAt_const _))
-    exact ((hScaleLe4 l (Finset.mem_univ l)).differentiableAt (hNotMemRange.mem_nhds e)).comp z
+    exact ((hWProp l (Finset.mem_univ l)).differentiableAt (hNotMemRange.mem_nhds e)).comp z
       (differentiableAt_id.sub_const _)
-  refine ⟨q, (hSecondProduct.and (hSecondProduct.self_of_nhds.continuousAt.eventually_ne (y := 0) ?_)).mono
+  refine ⟨q, (hQDiff.and (hQDiff.self_of_nhds.continuousAt.eventually_ne (y := 0) ?_)).mono
     fun z e => ⟨e.1, fun a ha => ?_⟩⟩
-  · rw [hFirstProduct, sub_sub_cancel]
-    exact smul_ne_zero (mul_ne_zero (pow_ne_zero _ (inv_ne_zero (hMem115 hMul7).2)) hi') (h.ne _)
-  · obtain ⟨c, hc⟩ := (par _ _).2 (huSpec3 ha (by simpa using add_mem (hα (z - (x - z₁))) (hα (x - z₁))))
+  · rw [hQFormula, sub_sub_cancel]
+    exact smul_ne_zero (mul_ne_zero (pow_ne_zero _ (inv_ne_zero (hMem115 hZ1Mem).2)) hi') (h.ne _)
+  · obtain ⟨c, hc⟩ := (par _ _).2 (hSubMem ha (by simpa using add_mem (hα (z - (x - z₁))) (hα (x - z₁))))
     have := e.2
-    rw [hFirstProduct] at this ⊢
+    rw [hQFormula] at this ⊢
     exact ⟨c * _⁻¹, by rw [mul_smul, inv_smul_smul₀ (left_ne_zero_of_smul this), hc]⟩
 
 end ThetaArithmetic.T

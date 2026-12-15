@@ -45,7 +45,7 @@ private theorem eval_slice_eq_update (H : MvPolynomial (Fin r × ι) K) (x : Fin
       simp
     · simp [update_of_ne (Ne.symm hWitness)]
 
-theorem IsBlockHomogeneous.eval_smul_eq_zero [Fintype B] {β : ι → B} {H : MvPolynomial ι K} (h : IsBlockHomogeneous β H) {κ : B → K}
+theorem IsBlockHomogeneous.eval_scale_eq_zero_iff [Fintype B] {β : ι → B} {H : MvPolynomial ι K} (h : IsBlockHomogeneous β H) {κ : B → K}
     (hκ : ∀ b, κ b ≠ 0) (x : ι → K) : eval (fun l => κ (β l) * x l) H = 0 ↔ eval x H = 0 := by
   obtain ⟨k, hk⟩ := h
   have key : eval (fun l => κ (β l) * x l) H = (∏ b, κ b ^ k b) * eval x H := by
@@ -94,7 +94,7 @@ theorem IsBlockHomogeneous.eval_eq_zero_of_homogeneous_transfer {S T : Set (ι �
             exact h2 i (by simp [hij, hi])
   exact key Finset.univ x (fun j _ => hx j) fun j hj => absurd (Finset.mem_univ j) hj
 
-theorem IsBlockHomogeneous.exists_nonvanishing_point_nonzero [Infinite K] {A : Type} {p : A → ι → K}
+theorem IsBlockHomogeneous.exists_eval_ne_zero_of_homogeneous_dense [Infinite K] {A : Type} {p : A → ι → K}
     (hp : ∀ (Q : MvPolynomial ι K) (n : ℕ), Q.IsHomogeneous n → (∀ a, eval (p a) Q = 0) → Q = 0)
     {H : MvPolynomial (Fin r × ι) K} (h : IsBlockHomogeneous Prod.fst H) (h0 : H ≠ 0) :
     ∃ a : Fin r → A, eval (fun v => p (a v.1) v.2) H ≠ 0 := by

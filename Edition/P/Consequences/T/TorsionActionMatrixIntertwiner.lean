@@ -33,16 +33,16 @@ private lemma modulus_smul_vec_eq_zero {p : ℕ} (v : Fin 2 → ZMod p) : p • 
 private lemma torsion_mem_range_of_base_change {W : WeierstrassCurve F} {p : ℕ} [NeZero p] {K : Type} [Field K]
     [Algebra F K] (ι : L →ₐ[F] K) {e : (Fin 2 → ZMod p) →+ (W.baseChange L).toAffine.Point}
     (he : Function.Injective e) {e' : (Fin 2 → ZMod p) →+ (W.baseChange K).toAffine.Point}
-    (heBound2 : ∀ T, p • T = 0 → T ∈ e'.range) (T : (W.baseChange K).toAffine.Point) (hT : p • T = 0) :
+    (hTorsionRange : ∀ T, p • T = 0 → T ∈ e'.range) (T : (W.baseChange K).toAffine.Point) (hT : p • T = 0) :
     T ∈ ((WeierstrassCurve.Affine.Point.map (W' := W) ι).comp e).range := by
   set A := (WeierstrassCurve.Affine.Point.map (W' := W) ι).comp e
   have hA : Function.Injective A := (WeierstrassCurve.Affine.Point.map_injective ι).comp he
   have hex : ∀ v, ∃ a, e' a = A v := fun v =>
-    heBound2 (A v) (by rw [← map_nsmul, modulus_smul_vec_eq_zero, map_zero])
+    hTorsionRange (A v) (by rw [← map_nsmul, modulus_smul_vec_eq_zero, map_zero])
   choose φ hφ using hex
-  have hVanish4 : Function.Injective φ := fun v w h => hA (by rw [← hφ, ← hφ, h])
-  obtain ⟨a, rfl⟩ := heBound2 T hT
-  obtain ⟨v, rfl⟩ := (Finite.injective_iff_surjective.mp hVanish4) a
+  have hInj44 : Function.Injective φ := fun v w h => hA (by rw [← hφ, ← hφ, h])
+  obtain ⟨a, rfl⟩ := hTorsionRange T hT
+  obtain ⟨v, rfl⟩ := (Finite.injective_iff_surjective.mp hInj44) a
   exact ⟨v, (hφ v).symm⟩
 
 end Helpers
@@ -53,8 +53,8 @@ variable {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algeb
 theorem exists_torsion_action_intertwiner {W₁ W₂ : WeierstrassCurve F} {p : ℕ} [Fact p.Prime]
     (h : HasCompatibleTorsionBases W₁ W₂ p) (e₁ : (Fin 2 → ZMod p) →+ (W₁.baseChange L).toAffine.Point)
     (e₂ : (Fin 2 → ZMod p) →+ (W₂.baseChange L).toAffine.Point) (he₁ : Function.Injective e₁)
-    (he₂ : Function.Injective e₂) (heOneEq : ∀ T, p • T = 0 → T ∈ e₁.range)
-    (hRange10 : ∀ T, p • T = 0 → T ∈ e₂.range) :
+    (he₂ : Function.Injective e₂) (hRangeFirst : ∀ T, p • T = 0 → T ∈ e₁.range)
+    (hRangeSecond : ∀ T, p • T = 0 → T ∈ e₂.range) :
     ∃ ψ : Matrix (Fin 2) (Fin 2) (ZMod p), ψ.det ≠ 0 ∧ ∀ (σ : L ≃ₐ[F] L) (M₁ M₂ : Matrix (Fin 2) (Fin 2) (ZMod p)),
       RepresentsTorsionAction e₁ σ M₁ → RepresentsTorsionAction e₂ σ M₂ → ψ * M₁ = M₂ * ψ := by
   obtain ⟨f₁, f₂, ⟨hf₁, hf₁'⟩, ⟨hf₂, hf₂'⟩, hc⟩ := h
@@ -65,14 +65,14 @@ theorem exists_torsion_action_intertwiner {W₁ W₂ : WeierstrassCurve F} {p : 
   have h₁ : ∀ v, ∃ a, f₁ a = A₁ v := fun v =>
     hf₁' (A₁ v) (by rw [← map_nsmul, modulus_smul_vec_eq_zero, map_zero])
   choose φ hφ using h₁
-  have hVanish4 : Function.Injective φ := fun v w hvw =>
+  have hInj44 : Function.Injective φ := fun v w hvw =>
     ((WeierstrassCurve.Affine.Point.map_injective ι).comp he₁) (by
       change A₁ v = A₁ w
       rw [← hφ, ← hφ, hvw])
   have h₂ : ∀ v, ∃ w, A₂ w = f₂ (φ v) := fun v =>
     torsion_mem_range_of_base_change ι he₂ hf₂' _ (by rw [← map_nsmul, modulus_smul_vec_eq_zero, map_zero])
   choose g hg using h₂
-  have hAdd5 : ∀ v w, g (v + w) = g v + g w := fun v w => hA₂ (by
+  have hGAdd : ∀ v w, g (v + w) = g v + g w := fun v w => hA₂ (by
     rw [map_add, hg, hg, hg, ← map_add]
     congr 1
     exact hf₁ (by rw [map_add, hφ, hφ, hφ, map_add]))
@@ -80,8 +80,8 @@ theorem exists_torsion_action_intertwiner {W₁ W₂ : WeierstrassCurve F} {p : 
     { toFun := g, map_zero' := hA₂ (by
         rw [hg, map_zero]
         have : φ 0 = 0 := hf₁ (by rw [hφ, map_zero, map_zero])
-        rw [this, map_zero]), map_add' := hAdd5 }
-  have hIntegrable : Function.Injective G := fun v w hvw => hVanish4 (hf₂ (by
+        rw [this, map_zero]), map_add' := hGAdd }
+  have hGInjective : Function.Injective G := fun v w hvw => hInj44 (hf₂ (by
     rw [← hg, ← hg]
     exact congrArg A₂ hvw))
   set ψ := LinearMap.toMatrix' (G.toZModLinearMap p) with hPsiEq
@@ -89,7 +89,7 @@ theorem exists_torsion_action_intertwiner {W₁ W₂ : WeierstrassCurve F} {p : 
     rw [hPsiEq, LinearMap.toMatrix'_mulVec]
     rfl
   refine ⟨ψ, ?_, ?_⟩
-  · have hinj : Function.Injective ψ.mulVec := fun v w hvw => hIntegrable (by
+  · have hinj : Function.Injective ψ.mulVec := fun v w hvw => hGInjective (by
       change g v = g w
       rw [← hψ, ← hψ, hvw])
     exact ((Matrix.isUnit_iff_isUnit_det ψ).mp (Matrix.mulVec_injective_iff_isUnit.mp hinj)).ne_zero

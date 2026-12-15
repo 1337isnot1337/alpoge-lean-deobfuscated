@@ -69,9 +69,8 @@ theorem abs_sub_le_of_sq_sum_eq {a b p q u v ρ : ℝ} (hsum : a ^ 2 + p ^ 2 + u
     have := abs_add_le u v
     calc |u - v| * |u + v| ≤ ρ * |u + v| := mul_le_mul_of_nonneg_right huv.le (abs_nonneg _)
       _ ≤ ρ * (|a| + |b|) := mul_le_mul_of_nonneg_left (by linarith) hρ.le
-  have e3 : |a - b| * (|a| + |b|) ≤ 2 * ρ * (|a| + |b|) := by
-    rw [show |a - b| * (|a| + |b|) = |(a - b) * (a + b)| by rw [abs_mul, hs], show (a - b) * (a + b) =
-        (q ^ 2 - p ^ 2) + (v ^ 2 - u ^ 2) by linear_combination hsum]
+  have hDiffMulSum : |a - b| * (|a| + |b|) ≤ 2 * ρ * (|a| + |b|) := by
+    rw [show |a - b| * (|a| + |b|) = |(a - b) * (a + b)| by rw [abs_mul, hs], show (a - b) * (a + b) = (q ^ 2 - p ^ 2) + (v ^ 2 - u ^ 2) by linear_combination hsum]
     calc |(q ^ 2 - p ^ 2) + (v ^ 2 - u ^ 2)| ≤ |q ^ 2 - p ^ 2| + |v ^ 2 - u ^ 2| := abs_add_le _ _
       _ = |p ^ 2 - q ^ 2| + |u ^ 2 - v ^ 2| := by rw [abs_sub_comm (q ^ 2), abs_sub_comm (v ^ 2)]
       _ ≤ 2 * ρ * (|a| + |b|) := by linarith
@@ -80,7 +79,7 @@ theorem abs_sub_le_of_sq_sum_eq {a b p q u v ρ : ℝ} (hsum : a ^ 2 + p ^ 2 + u
     have hb : b = 0 := abs_eq_zero.1 (by linarith [abs_nonneg a, abs_nonneg b])
     rw [ha, hb, sub_zero, abs_zero]
     linarith
-  · exact le_of_mul_le_mul_right e3 hpos
+  · exact le_of_mul_le_mul_right hDiffMulSum hpos
 
 theorem coloring_coords_close {m : ℕ} {ρ : ℝ} (hρ : 0 < ρ) {x y : Fin 3 → ℤ} (hx : normSq4 x = m)
     (hy : normSq4 y = m) (h : capColor ρ x = capColor ρ y) (l : Fin 3) : |((x l - y l : ℤ) : ℝ)| ≤ 4 * ρ := by
@@ -93,15 +92,15 @@ theorem coloring_coords_close {m : ℕ} {ρ : ℝ} (hρ : 0 < ρ) {x y : Fin 3 �
     exact_mod_cast this
   have hxp : ∀ l, |(x l : ℝ)| ≤ |(x i : ℝ)| := fun l => by exact_mod_cast abs_le_maxCoord x l
   rw [← hi] at hd h1 h2
-  have hSign : (0 ≤ x i ↔ 0 ≤ y i) := by simpa using hd
+  have hSignIff : (0 ≤ x i ↔ 0 ≤ y i) := by simpa using hd
   have hmul : (0 : ℝ) ≤ (x i : ℝ) * (y i : ℝ) := by
     have : 0 ≤ x i * y i := by
       rcases lt_or_ge (x i) 0 with hn | hn
       · have : y i < 0 := by
           by_contra h'
-          exact absurd (hSign.2 (not_lt.1 h')) (not_le.2 hn)
+          exact absurd (hSignIff.2 (not_lt.1 h')) (not_le.2 hn)
         nlinarith
-      · exact mul_nonneg hn (hSign.1 hn)
+      · exact mul_nonneg hn (hSignIff.1 hn)
     exact_mod_cast this
   have d1 := abs_sub_lt_of_floor_div_eq hρ h1
   have d2 := abs_sub_lt_of_floor_div_eq hρ h2
@@ -121,16 +120,16 @@ theorem floor_image_card_le {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 ≤ r) (S : Fins
   have hsub : A ⊆ Finset.Icc (A.min' hNonzero) (A.max' hNonzero) := fun z hz =>
     Finset.mem_Icc.2 ⟨A.min'_le z hz, A.le_max' z hz⟩
   obtain ⟨x, hx, hxe⟩ := Finset.mem_image.1 (A.min'_mem hNonzero)
-  obtain ⟨y, hy, hyEq2⟩ := Finset.mem_image.1 (A.max'_mem hNonzero)
+  obtain ⟨y, hy, hyMax⟩ := Finset.mem_image.1 (A.max'_mem hNonzero)
   have hle : A.min' hNonzero ≤ A.max' hNonzero := A.min'_le _ (A.max'_mem hNonzero)
   have hc := Finset.card_le_card hsub
   rw [Int.card_Icc] at hc
   have hcard : (A.card : ℤ) ≤ A.max' hNonzero + 1 - A.min' hNonzero := by
     have := Int.toNat_of_nonneg (by omega : 0 ≤ A.max' hNonzero + 1 - A.min' hNonzero)
     omega
-  have hCardCast : (A.card : ℝ) ≤ ((A.max' hNonzero + 1 - A.min' hNonzero : ℤ) : ℝ) := by exact_mod_cast hcard
+  have hCardLeSpan : (A.card : ℝ) ≤ ((A.max' hNonzero + 1 - A.min' hNonzero : ℤ) : ℝ) := by exact_mod_cast hcard
   have key : ((A.max' hNonzero : ℤ) : ℝ) - ((A.min' hNonzero : ℤ) : ℝ) < r / ρ + 1 := by
-    rw [← hxe, ← hyEq2]
+    rw [← hxe, ← hyMax]
     have f1 := Int.floor_le ((y l : ℝ) / ρ)
     have f2 := Int.lt_floor_add_one ((x l : ℝ) / ρ)
     have hd : ((y l : ℝ) - x l) / ρ ≤ r / ρ := by
@@ -140,7 +139,7 @@ theorem floor_image_card_le {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 ≤ r) (S : Fins
       exact (le_abs_self _).trans this
     rw [sub_div] at hd
     linarith
-  push_cast at hCardCast
+  push_cast at hCardLeSpan
   linarith
 
 theorem coloring_image_subset (ρ : ℝ) (S : Finset (Fin 3 → ℤ)) :

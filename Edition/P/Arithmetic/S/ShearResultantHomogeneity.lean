@@ -10,7 +10,7 @@ public import P.Arithmetic.T.TaylorHankelAndResultantStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial
 
 private theorem det_twisted_scaling {R S : Type*} [CommRing R] [CommRing S] {N : ℕ}
@@ -31,11 +31,11 @@ private theorem eval_mul_of_isHomogeneous {R S ι : Type*} [CommSemiring R] [Com
     MvPolynomial.eval₂ φ (fun i => c * y i) H = c ^ n * MvPolynomial.eval₂ φ y H := by
   rw [MvPolynomial.eval₂_eq', MvPolynomial.eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : d.degree = n := by
+  have hDegEq : d.degree = n := by
     by_contra hNonzero
     exact (MvPolynomial.mem_support_iff.mp hd) (hH.coeff_eq_zero hNonzero)
-  rw [Finsupp.degree_eq_sum] at hdeg
-  simp_rw [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  rw [Finsupp.degree_eq_sum] at hDegEq
+  simp_rw [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegEq]
   ring
 
 private def homogeneousGrading (k : Type) [Field k] (g : ℕ) : MvPolynomial (Fin g) k →+* (MvPolynomial (Fin g) k)[X] :=
@@ -128,4 +128,4 @@ theorem shear_resultant_isHomogeneous : DirectionalResultantHomogeneity := by
     C (sylvester (shiftAlongDirection v H₁) (shiftAlongDirection v H₂) n n).det * X ^ (n * n)
   exact mul_left_cancel₀ (pow_ne_zero _ X_ne_zero) (key.trans (by ring))
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

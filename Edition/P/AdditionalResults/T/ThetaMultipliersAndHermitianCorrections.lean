@@ -72,7 +72,7 @@ theorem normalize_with_positions {ρ : G → G → ℂ} {L : AddSubgroup G} (r�
     | succ k ih => rw [succ_nsmul, r₁, ih, pow_succ]
   have p2 : ∀ (k : ℕ) a b, ρ a (k • b) = ρ a b ^ k := fun k a b => by
     rw [eq_inv_of_mul_eq_one_left (r₂ a _), p1, eq_inv_of_mul_eq_one_left (r₂ a b), inv_pow]
-  have hFailure : ∀ a b, ρ a (-b) = ρ b a := fun a b => by
+  have hRhoNegSwap : ∀ a b, ρ a (-b) = ρ b a := fun a b => by
     rw [eq_inv_of_mul_eq_one_left (r₂ a _), inv_eq_iff_eq_inv]
     exact eq_inv_of_mul_eq_one_left (by rw [← r₁, neg_add_cancel, z])
   generalize hK : n * (4 * n) = K at ha hb
@@ -87,7 +87,7 @@ theorem normalize_with_positions {ρ : G → G → ℂ} {L : AddSubgroup G} (r�
   · have k : ∀ a b, K • b ∈ L → ρ a b ^ K = (c (a + b) / c (a - b)) ^ K * ρ b a ^ K :=
       fun a b hb => by
         have e := pow c0 q a b K
-        rw [remaining_condition a _ hb, sub_eq_add_neg a (K • b), remaining_condition a _ (neg_mem hb), hFailure, p1, p2,
+        rw [remaining_condition a _ hb, sub_eq_add_neg a (K • b), remaining_condition a _ (neg_mem hb), hRhoNegSwap, p1, p2,
           ← mul_assoc] at e
         exact mul_right_cancel₀ (c0 a) e
     have e1 := k a b hb
@@ -96,8 +96,8 @@ theorem normalize_with_positions {ρ : G → G → ℂ} {L : AddSubgroup G} (r�
     have hCoordEq19 : ρ a b ^ K * ρ b a ^ K = 1 := by rw [← mul_pow, r₂, one_pow]
     rw [p1, p2, ← pow_mul, show 4 * n * (4 * n) = K * 4 by rw [← hK]; ring, pow_mul]
     generalize ρ a b ^ K = x, ρ b a ^ K = y, (c (a + b) / c (a - b)) ^ K = t at *
-    have hEstimate12 : x * x = y * y := by linear_combination x * e1 - y * e2
-    linear_combination x ^ 2 * hEstimate12 + (x * y + 1) * hCoordEq19
+    have hSqEq : x * x = y * y := by linear_combination x * e1 - y * e2
+    linear_combination x ^ 2 * hSqEq + (x * y + 1) * hCoordEq19
 
 end
 
@@ -185,7 +185,7 @@ theorem holomorphic (hPos22 : CellAssignment Ω) (h : H.IsHermitian)
   let v : (Fin g → ℂ) → Fin g → ℂ := fun y => star y ᵥ* H + (32 * Complex.I) • hcLe2 (P.symm y).1
   have e : ∀ a b, v (P b) ⬝ᵥ P a = hermitianForm H (P a) (P b) + 32 * Complex.I * (hcLe2 b.1 ⬝ᵥ P a) :=
     fun a b => by simp [v, hermitianForm, dotProduct_mulVec]
-  have hyPolar : ∀ y z, v y ⬝ᵥ z = v z ⬝ᵥ y := fun y z => by
+  have hDotSymm : ∀ y z, v y ⬝ᵥ z = v z ⬝ᵥ y := fun y z => by
     obtain ⟨b, rfl⟩ := P.surjective y
     obtain ⟨a, rfl⟩ := P.surjective z
     have e1 := Complex.sub_conj (hermitianForm H (P a) (P b))
@@ -203,7 +203,7 @@ theorem holomorphic (hPos22 : CellAssignment Ω) (h : H.IsHermitian)
   · simp only [dotProduct]
     fun_prop
   · rw [← hP, ← e]
-    simp only [hyPolar (Pi.single _ 1), dotProduct_single, mul_one]
+    simp only [hDotSymm (Pi.single _ 1), dotProduct_single, mul_one]
     exact dotProduct_comm _ _
 
 end ThetaMultiplierCorrection

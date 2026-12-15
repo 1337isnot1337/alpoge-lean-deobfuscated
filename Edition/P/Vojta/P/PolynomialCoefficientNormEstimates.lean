@@ -163,15 +163,15 @@ theorem Bounded2.rename {τ : Type} (f : σ → τ) (hP : Bounded2 g P) :
 theorem Bounded2.pderiv2 (i : σ) (hP : Bounded2 g P) :
     Bounded2 (2 * g) (MvPolynomial.pderiv i P) := by
   classical
-  obtain ⟨hdeg, hsum⟩ := hP
-  have hExpansion23 : MvPolynomial.pderiv i P =
+  obtain ⟨hPDeg, hsum⟩ := hP
+  have hPderivEq : MvPolynomial.pderiv i P =
       ∑ a ∈ P.support, monomial (a - Finsupp.single i 1) (P.coeff a * a i) := by
     conv_lhs => rw [P.as_sum]
     rw [map_sum]
     simp only [pderiv_monomial]
   have hSupportDegree2 : ∀ a ∈ P.support, Finsupp.degree a ≤ g :=
-    fun a ha => (le_totalDegree ha).trans hdeg
-  rw [hExpansion23]
+    fun a ha => (le_totalDegree ha).trans hPDeg
+  rw [hPderivEq]
   refine ⟨totalDegree_finsetSum_le fun a ha => ?_, ?_⟩
   · refine (totalDegree_monomial_le _ _).trans ((Finsupp.degree_mono tsub_le_self).trans ?_)
     exact (hSupportDegree2 a ha).trans (Nat.le_mul_of_pos_left g two_pos)
@@ -188,22 +188,22 @@ theorem Bounded2.det {n : Type} [Fintype n] [DecidableEq n] (M : Matrix n n (MvP
     (h : ∀ i j, Bounded2 g (M i j)) : Bounded2 (Fintype.card n * (g + Fintype.card n)) M.det := by
   classical
   set N := Fintype.card n with hN
-  have hProdBound : ∀ τ : Equiv.Perm n, Bounded2 (N * g) (∏ i, M (τ i) i) := fun τ => by
+  have hTermBound : ∀ τ : Equiv.Perm n, Bounded2 (N * g) (∏ i, M (τ i) i) := fun τ => by
     simpa using Bounded2.abelianProd Finset.univ (fun i => M (τ i) i) fun i _ => h _ _
-  have hPointwise : ∀ τ : Equiv.Perm n,
+  have hSignedTerm : ∀ τ : Equiv.Perm n,
       Bounded2 (N * g) (Equiv.Perm.sign τ • ∏ i, M (τ i) i) := fun τ => by
     rcases Int.units_eq_one_or (Equiv.Perm.sign τ) with hs | hs <;> rw [hs]
-    · simpa using hProdBound τ
-    · simpa [Units.neg_smul] using (hProdBound τ).neg2
+    · simpa using hTermBound τ
+    · simpa [Units.neg_smul] using (hTermBound τ).neg2
   have hfac : N.factorial ≤ 2 ^ (N * N) :=
     calc N.factorial ≤ N ^ N := Nat.factorial_le_pow _
       _ ≤ (2 ^ N) ^ N := Nat.pow_le_pow_left Nat.lt_two_pow_self.le _
       _ = 2 ^ (N * N) := by rw [← pow_mul]
   rw [Matrix.det_apply]
   refine ⟨totalDegree_finsetSum_le fun τ _ => ?_, ?_⟩
-  · exact (hPointwise τ).1.trans (Nat.mul_le_mul_left _ (Nat.le_add_right _ _))
+  · exact (hSignedTerm τ).1.trans (Nat.mul_le_mul_left _ (Nat.le_add_right _ _))
   · refine (coeff_l1_norm_sum_le _ _).trans ?_
-    calc _ ≤ ∑ tau3 : Equiv.Perm n, 2 ^ (N * g) := Finset.sum_le_sum fun τ _ => (hPointwise τ).2
+    calc _ ≤ ∑ perm10 : Equiv.Perm n, 2 ^ (N * g) := Finset.sum_le_sum fun τ _ => (hSignedTerm τ).2
       _ = N.factorial * 2 ^ (N * g) := by simp [hN, Fintype.card_perm]
       _ ≤ 2 ^ (N * N) * 2 ^ (N * g) := Nat.mul_le_mul_right _ hfac
       _ = 2 ^ (N * (g + N)) := by rw [← pow_add, mul_add, add_comm]
@@ -212,13 +212,13 @@ theorem Bounded2.coeff_option_equiv_left {R : MvPolynomial (Option σ) ℤ} (hR 
     (k : ℕ) : Bounded2 g ((optionEquivLeft ℤ σ R).coeff k) := by
   classical
   refine ⟨(totalDegree_coeff_optionEquivLeft_le (p := R) (i := k)).trans hR.1, ?_⟩
-  set TaggedMatrixRank := (optionEquivLeft ℤ σ R).coeff k
+  set coeffMap := (optionEquivLeft ℤ σ R).coeff k
   have hinj : Function.Injective fun d : σ →₀ ℕ => d.optionElim k :=
     Function.LeftInverse.injective (g := Finsupp.some) fun d => Finsupp.some_optionElim k d
-  calc ∑ d ∈ TaggedMatrixRank.support, (TaggedMatrixRank.coeff d).natAbs
-        = ∑ d ∈ TaggedMatrixRank.support, (R.coeff (d.optionElim k)).natAbs :=
+  calc ∑ d ∈ coeffMap.support, (coeffMap.coeff d).natAbs
+        = ∑ d ∈ coeffMap.support, (R.coeff (d.optionElim k)).natAbs :=
           Finset.sum_congr rfl fun d _ => by rw [optionEquivLeft_coeff_coeff]
-    _ = ∑ e ∈ TaggedMatrixRank.support.image fun d => d.optionElim k, (R.coeff e).natAbs :=
+    _ = ∑ e ∈ coeffMap.support.image fun d => d.optionElim k, (R.coeff e).natAbs :=
           (Finset.sum_image (f := fun e => (R.coeff e).natAbs) fun a _ b _ hab => hinj hab).symm
     _ ≤ ∑ e ∈ R.support, (R.coeff e).natAbs := by
           refine Finset.sum_le_sum_of_subset fun e he => ?_
@@ -257,8 +257,8 @@ theorem AlgOfSize2.mono {τ K : Type} [CommRing K] {y : τ → K} {x : K} (h : g
 
 theorem QuotOfSize2.mono {τ K : Type} [CommRing K] {w : τ → K} {x : K} (h : g ≤ g')
     (hx : QuotOfSize2 g w x) : QuotOfSize2 g' w x := by
-  obtain ⟨p, q, hp, hq, hNonzero, heq⟩ := hx
-  exact ⟨p, q, hp.mono h, hq.mono h, hNonzero, heq⟩
+  obtain ⟨p, q, hp, hq, hPQ, heq⟩ := hx
+  exact ⟨p, q, hp.mono h, hq.mono h, hPQ, heq⟩
 
 end Mono
 

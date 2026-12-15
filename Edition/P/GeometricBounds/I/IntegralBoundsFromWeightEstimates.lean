@@ -26,8 +26,8 @@ theorem alg_of_size_mono2 {g g' : ℕ} (h : g ≤ g') {ι L : Type} [CommRing L]
 
 theorem valuation_subring_bound_mono {L : Type} [Field L] [CharZero L] {n s s' : ℕ} {τ : Fin n → L}
     {O : ValuationSubring L} (h : s ≤ s') (hs : IsBoundedDivisorial s τ O) : IsBoundedDivisorial s' τ O := by
-  obtain ⟨z, hz, hAtomCount2, hp⟩ := hs
-  exact ⟨z, hz, fun i => alg_of_size_mono2 h (hAtomCount2 i), hp⟩
+  obtain ⟨z, hz, hSizeEach, hp⟩ := hs
+  exact ⟨z, hz, fun i => alg_of_size_mono2 h (hSizeEach i), hp⟩
 
 theorem div_pow_two_mul_add_two {L : Type} [Field L] (x a : L) (s : ℕ) :
     x / a ^ (2 * s + 2) = x / a ^ s * a⁻¹ ^ (s + 2) := by
@@ -47,25 +47,25 @@ theorem upper_bound2 {G G' : ℕ → ℕ} (hL : Lift G G') (s : ℕ) : G (2 * s 
 end integral_bounds_from_weight_estimates
 
 theorem integral_bounds_from_weight_estimates : IntegralBoundsFromWeightEstimates := by
-  intro hGridEval G G' hL hU5 hPIn hPBound2 hCut s n X hs
+  intro hGridEval G G' hL hU hPIn hPBound hCut s n X hs
   obtain ⟨-, hP⟩ := hGridEval n X
-  obtain ⟨d, y, T, hinj, h0, h1, htop, hyT, hFrameCond⟩ := hP s hs
+  obtain ⟨d, y, T, hinj, h0, h1, htop, hyT, hTSpec⟩ := hP s hs
   let C : CombinedExplicitBoundsForm.DifferentialFieldPresentation d :=
     { K := X.K, n := n, y := y, T := T, D := X.D, injective := hinj, zero := h0, one := h1,
       top := htop, basis := hyT ▸ X.basis, dual := hyT ▸ X.dual }
   have hG : G (2 * s + 2) ≤ G' s := integral_bounds_from_weight_estimates.upper_bound2 hL s
-  have hAevalY : C.StructuralData (2 * s + 2) C.y := ⟨hFrameCond.1, fun i => by
+  have hGoodC : C.StructuralData (2 * s + 2) C.y := ⟨hTSpec.1, fun i => by
     show AlgOfSize2 _ (y ∘ T) _
-    rw [hyT]; exact hFrameCond.2 i⟩
+    rw [hyT]; exact hTSpec.2 i⟩
   have hτ : C.τ = X.τ := hyT
   refine ⟨?_, ?_, ?_⟩
-  · obtain ⟨H, hH, hB, hO⟩ := hU5 (2 * s + 2) d C hAevalY
+  · obtain ⟨H, hH, hB, hO⟩ := hU (2 * s + 2) d C hGoodC
     rw [hτ] at hO
     exact ⟨H, hH, (polynomial_bound_properties2 _ Unit _ _ H H).1 hG hB,
-      fun O hc hWitness x hx j => (hO O hc hWitness).2 x hx j⟩
-  · obtain ⟨N, e, he, homogeneous_eq_span_variable_pow⟩ := hPIn (2 * s + 2) d C hAevalY
-    rw [hτ] at homogeneous_eq_span_variable_pow
-    refine ⟨N, e, ⟨he.1.trans hG, fun i => ?_⟩, fun x hx hinf => homogeneous_eq_span_variable_pow x hx fun l O hO => ?_⟩
+      fun O hc hPhiO x hx j => (hO O hc hPhiO).2 x hx j⟩
+  · obtain ⟨N, e, he, heSpec⟩ := hPIn (2 * s + 2) d C hGoodC
+    rw [hτ] at heSpec
+    refine ⟨N, e, ⟨he.1.trans hG, fun i => ?_⟩, fun x hx hinf => heSpec x hx fun l O hO => ?_⟩
     · have h := integral_bounds_from_weight_estimates.alg_of_size_mono2 hG (he.2 i)
       rw [hτ] at h
       exact h
@@ -79,14 +79,14 @@ theorem integral_bounds_from_weight_estimates : IntegralBoundsFromWeightEstimate
       have h := integral_bounds_from_weight_estimates.alg_of_size_mono2 (by omega : s ≤ 2 * s + 2) (hw.2 i)
       rw [← hτ] at h
       exact h⟩
-    refine ⟨fun hgen hc φ hφ => ?_, fun hOff2 hl => ?_⟩
+    refine ⟨fun hgen hc φ hφ => ?_, fun hNotGen hl => ?_⟩
     · rw [← hτ] at hgen
-      obtain ⟨O', hFirst, h2', hTLe⟩ := hPBound2 (2 * s + 2) d N C w φ O hAevalY hw' hgen hc hφ
+      obtain ⟨O', hFirst, h2', hTLe⟩ := hPBound (2 * s + 2) d N C w φ O hGoodC hw' hgen hc hφ
       rw [hτ] at hFirst
       exact ⟨O', integral_bounds_from_weight_estimates.valuation_subring_bound_mono hG hFirst, h2', hTLe⟩
-    · have hStep3 := integral_bounds_from_weight_estimates.valuation_subring_bound_mono (by omega : s ≤ 2 * s + 2) hOff2
-      rw [← hτ] at hStep3
-      obtain ⟨a, ha, hab, hc⟩ := hCut (2 * s + 2) d N C w O hAevalY hw' hStep3 hl
+    · have hMono := integral_bounds_from_weight_estimates.valuation_subring_bound_mono (by omega : s ≤ 2 * s + 2) hNotGen
+      rw [← hτ] at hMono
+      obtain ⟨a, ha, hab, hc⟩ := hCut (2 * s + 2) d N C w O hGoodC hw' hMono hl
       exact ⟨a, ha, fun i => (hab i).trans (Nat.pow_le_pow_right (by norm_num) hG), hc⟩
 
 end ArithmeticCore.MilnorWood2.Cone

@@ -19,14 +19,14 @@ variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
   {m M : ℕ} {E : Submodule F K} {Λ : Submodule (𝓞 F) K} {N : InfinitePlace F → K → ℝ} {b : Fin m → K}
 
 omit [NumberField F] in
-private theorem norm_nonneg_of_add_le_smul (hAdd2 : ∀ v s t, N v (s + t) ≤ N v s + N v t)
-    (hSmulCompat : ∀ v (a : F) s, N v (a • s) = v a * N v s) (v : InfinitePlace F) (s : K) : 0 ≤ N v s := by
-  have h0 : N v 0 = 0 := by simpa using hSmulCompat v 0 s
+private theorem norm_nonneg_of_add_le_smul (hTriangle6 : ∀ v s t, N v (s + t) ≤ N v s + N v t)
+    (hSmul20 : ∀ v (a : F) s, N v (a • s) = v a * N v s) (v : InfinitePlace F) (s : K) : 0 ≤ N v s := by
+  have h0 : N v 0 = 0 := by simpa using hSmul20 v 0 s
   have h1 : v (-1 : F) = 1 := by
     show v.1 (-1) = 1
     simp
-  have hneg : N v (-s) = N v s := by simpa [h1] using hSmulCompat v (-1) s
-  have := hAdd2 v s (-s)
+  have hneg : N v (-s) = N v s := by simpa [h1] using hSmul20 v (-1) s
+  have := hTriangle6 v s (-s)
   rw [add_neg_cancel, h0, hneg] at this
   linarith
 
@@ -46,15 +46,15 @@ private theorem eq_sum_repr_smul (h : BoundedLatticeBasis E Λ N M b) (s : E) :
         rw [(basisOfBounds h).sum_repr]
     _ = _ := by simp only [Submodule.coe_sum, Submodule.coe_smul, basis_of_bounds_apply]
 
-private def infinitePlaceNormsOfBounds (h : BoundedLatticeBasis E Λ N M b) (hAdd2 : ∀ v s t, N v (s + t) ≤ N v s + N v t)
-    (hSmulCompat : ∀ v (a : F) s, N v (a • s) = v a * N v s) : ReducedBasisEstimates.PlaceNorm F E where
+private def infinitePlaceNormsOfBounds (h : BoundedLatticeBasis E Λ N M b) (hTriangle6 : ∀ v s t, N v (s + t) ≤ N v s + N v t)
+    (hSmul20 : ∀ v (a : F) s, N v (a • s) = v a * N v s) : ReducedBasisEstimates.PlaceNorm F E where
   toFun v s := N v s
-  add_le v s t := hAdd2 v s t
-  smul v a s := hSmulCompat v a s
+  add_le v s t := hTriangle6 v s t
+  smul v a s := hSmul20 v a s
   bounded f w := by
     set e := basisOfBounds h
     refine ⟨M * ∑ i, w (f (e i)), fun s => ?_⟩
-    have hN := norm_nonneg_of_add_le_smul hAdd2 hSmulCompat w s
+    have hN := norm_nonneg_of_add_le_smul hTriangle6 hSmul20 w s
     have hf : f s = ∑ i, e.repr s i * f (e i) := by
       conv_lhs => rw [← e.sum_repr s]
       rw [map_sum]
@@ -66,7 +66,7 @@ private def infinitePlaceNormsOfBounds (h : BoundedLatticeBasis E Λ N M b) (hAd
       _ ≤ ∑ i, (M * N w s) * w (f (e i)) := by
           refine Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right ?_ (by positivity)
           rw [eq_sum_repr_smul h s]
-          exact h.abs_le_inv_diag_add w _ i
+          exact h.coordBound2 w _ i
       _ = (M * ∑ i, w (f (e i))) * N w s := by
           rw [Finset.mul_sum, Finset.sum_mul]
           exact Finset.sum_congr rfl fun i _ => by ring
@@ -78,8 +78,8 @@ private theorem restricted_lattice_fg (h : BoundedLatticeBasis E Λ N M b) : (re
   set e := basisOfBounds h
   have hM : (M : F) ≠ 0 := Nat.cast_ne_zero.mpr h.pos.ne'
   refine (Submodule.fg_span (Set.finite_range fun a => (M : F)⁻¹ • e a)).of_le fun s hs => ?_
-  have hLatticeSum : ∑ i, e.repr s i • b i ∈ Λ := eq_sum_repr_smul h s ▸ hs
-  choose z hz using h.integral (e.repr s) hLatticeSum
+  have hSumReprMem : ∑ i, e.repr s i • b i ∈ Λ := eq_sum_repr_smul h s ▸ hs
+  choose z hz using h.integral (e.repr s) hSumReprMem
   have hs' : s = ∑ a, z a • ((M : F)⁻¹ • e a) := by
     conv_lhs => rw [← e.sum_repr s]
     refine Finset.sum_congr rfl fun a _ => ?_
@@ -112,18 +112,17 @@ theorem exists_integral_basis_pair_of_bounds : ∃ c : ℕ → ℕ → ℕ,
       ∃ (f : Fin m → K) (lam : Fin m → ℝ), IsReducedBasis E Λ N
         (c m (finrank ℚ F) * ((discr F).natAbs : ℝ) ^ c m (finrank ℚ F)) f lam := by
   obtain ⟨c₀, hc₀⟩ := ReducedBasisEstimates.reduced_basis_exists
-  refine ⟨c₀, fun F K _ _ _ _ m M E Λ N b h hAdd2 hSmulCompat => ?_⟩
+  refine ⟨c₀, fun F K _ _ _ _ m M E Λ N b h hTriangle6 hSmul20 => ?_⟩
   have : FiniteDimensional F E := Module.Finite.of_basis (basisOfBounds h)
   have hm : finrank F E = m := by simpa using Module.finrank_eq_card_basis (basisOfBounds h)
-  obtain ⟨b', lam, N₀, C, hmem, -, hN₀, hint, hnorm, hCoord, hNLe11, hUpperBound3⟩ :=
-    hc₀ F E (infinitePlaceNormsOfBounds h hAdd2 hSmulCompat) (restrictedLattice E Λ) (restricted_lattice_fg h)
-        (span_restricted_lattice_eq_top h)
+  obtain ⟨b', lam, N₀, C, hmem, -, hN₀, hint, hnorm, hCondLeft, hCondMid, hCondRight⟩ :=
+    hc₀ F E (infinitePlaceNormsOfBounds h hTriangle6 hSmul20) (restrictedLattice E Λ) (restricted_lattice_fg h) (span_restricted_lattice_eq_top h)
   subst hm
   refine ⟨fun a => (b' a : K), lam, ⟨?_, ?_, fun a => hmem a, ?_, fun v a => hnorm a v, ?_⟩⟩
   · exact b'.linearIndependent.map' E.subtype (Submodule.ker_subtype E)
   · have he : (fun a => (b' a : K)) = E.subtype ∘ b' := rfl
     rw [he, Set.range_comp, Submodule.span_image, b'.span_eq, Submodule.map_subtype_top]
-  · refine ⟨N₀, hN₀, hNLe11, fun s hs => ?_⟩
+  · refine ⟨N₀, hN₀, hCondMid, fun s hs => ?_⟩
     set s' : E := ⟨s, h.subset s hs⟩
     have hs' : s' ∈ restrictedLattice E Λ := hs
     refine ⟨fun a => ⟨(N₀ : F) * b'.repr s' a, hint s' hs' a⟩, ?_⟩
@@ -135,12 +134,12 @@ theorem exists_integral_basis_pair_of_bounds : ∃ c : ℕ → ℕ → ℕ,
         rw [Submodule.coe_smul, smul_smul]
         rfl
   · intro v x a
-    have key := hCoord a v (∑ i, x i • b' i)
+    have key := hCondLeft a v (∑ i, x i • b' i)
     rw [b'.repr_sum_self] at key
     have hsum : ((∑ i, x i • b' i : E) : K) = ∑ i, x i • (b' i : K) := by
       rw [Submodule.coe_sum]
       rfl
     calc v (x a) * lam a ≤ C * N v (∑ i, x i • (b' i : K)) := by rw [← hsum]; exact key
-      _ ≤ _ := mul_le_mul_of_nonneg_right hUpperBound3 (norm_nonneg_of_add_le_smul hAdd2 hSmulCompat v _)
+      _ ≤ _ := mul_le_mul_of_nonneg_right hCondRight (norm_nonneg_of_add_le_smul hTriangle6 hSmul20 v _)
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

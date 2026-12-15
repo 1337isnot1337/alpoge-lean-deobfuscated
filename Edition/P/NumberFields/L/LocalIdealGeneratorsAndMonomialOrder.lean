@@ -68,8 +68,8 @@ private theorem exists_local_prime_generators {R : Type*} [CommRing R] [IsNoethe
     have : (t - ∑ i, b i * c i) * π ∈ I := key ▸ I.sum_mem fun i _ ↦ I.mul_mem_left _ (hc i)
     exact (hI.mem_or_mem this).resolve_right hPiNotMem
   obtain ⟨j, hj⟩ : ∃ j, c j ∉ M := by
-    by_contra! imported_bound_spec
-    have hs : ∑ i, b i * c i ∈ M := M.sum_mem fun i _ ↦ M.mul_mem_left _ (imported_bound_spec i)
+    by_contra! hMem224
+    have hs : ∑ i, b i * c i ∈ M := M.sum_mem fun i _ ↦ M.mul_mem_left _ (hMem224 i)
     exact ht (by simpa using M.add_mem (hIM hDiffMem) hs)
   have hgjNotMem : g j ∉ I := by
     intro hcjMem
@@ -299,9 +299,9 @@ private lemma card_exponentsAtMost_le (r k : ℕ) : (exponentsAtMost r k).card �
       by_cases hk : μ.degree ≤ k
       · exact ⟨(none, μ), mem_product.2 ⟨mem_univ _, mem_exponentsAtMost_iff.2 hk⟩, by simp⟩
       · have hNonzero : ∃ i, μ i ≠ 0 := by
-          by_contra imported_bound_spec
-          simp only [not_exists, not_not] at imported_bound_spec
-          rw [Finsupp.degree_eq_sum, sum_eq_zero fun i _ => imported_bound_spec i] at hk
+          by_contra hMem224
+          simp only [not_exists, not_not] at hMem224
+          rw [Finsupp.degree_eq_sum, sum_eq_zero fun i _ => hMem224 i] at hk
           omega
         obtain ⟨i, hi⟩ := hNonzero
         have hle : Finsupp.single i 1 ≤ μ := Finsupp.single_le_iff.2 (Nat.one_le_iff_ne_zero.2 hi)
@@ -393,18 +393,18 @@ namespace ArithmeticCore.NumberFields
 
 theorem encoding_and_denominator_properties : WeightedPresentationInputs where
   code := exists_bounded_squarefree_trace_duals
-  auxiliaryNumerator2 := assemble_approximation_count_bound house_count_lower_bound exists_bounded_trace_integral_cover ideal_box_count_upper_bound
+  codeBound2 := assemble_approximation_count_bound house_count_lower_bound exists_bounded_trace_integral_cover ideal_box_count_upper_bound
       trace_approx_count_le_cover_mul (trace_multiplier_ideal_of_house_bound trace_integral_house_lower_bound)
   denominator := bounded_denominator_clearing
   finite := exists_bounded_residue_encoding
   infinite := exists_bounded_squarefree_remainder
   kernel := integer_kernel_approximation
   jacobianMatrix := parameter_choice_assembly2
-  dual_final_assembly := weighted_polynomial_estimates
+  shrink2 := weighted_polynomial_estimates
   extend := bounded_presentation_of_shift
   value := bounded_value_lift_of_presentation
   generators := bounded_kernel_relations
-  not_dvd_different_of_not_mem := weighted_relations_of_taylor_bounds exists_bounded_trace_dual_basis linear_taylor_relation
+  conclusion7 := weighted_relations_of_taylor_bounds exists_bounded_trace_dual_basis linear_taylor_relation
       polynomial_weight_bound_laws
   conductor := taylor_generation_cubic_scaling
   maximal := maximal_generators_over_prime

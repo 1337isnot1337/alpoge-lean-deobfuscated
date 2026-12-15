@@ -11,8 +11,7 @@ public import P.Arithmetic.L.LocalRingsAndPointEvaluation
 
 noncomputable section
 namespace ArithmeticCore.Complete2.AtlasMainInequalityReduction
-open NumberField Module TopologicalSpace ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2
-    ArithmeticCore.Complete2 Variety2
+open NumberField Module TopologicalSpace ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 Variety2
 
 private theorem value_pow {k F : Type} [Field k] [Field F] [Algebra k F] {V : Variety2 k} (P : V.RationalPoint2 F) {f : V.K}
     (hf : IsRegularAt2 P.pt f) (n : ℕ) : P.value2 (f ^ n) = P.value2 f ^ n := by
@@ -32,13 +31,11 @@ private theorem norm_pow4 (hL : ProductFormulaProperties) {F : Type} [Field F] [
     exact mul_left_cancel₀ h1 (h2.symm.trans (mul_one _).symm)
   | succ n ih => rw [pow_succ, pow_succ, ((hL F).1 w _ _).1, ih]
 
-private theorem norm_pos_of_ne_zero (hL : ProductFormulaProperties) {F : Type} [Field F] [NumberField F] (w :
-    IndexSet F) {x : F} (hx : x ≠ 0) :
+private theorem norm_pos_of_ne_zero (hL : ProductFormulaProperties) {F : Type} [Field F] [NumberField F] (w : IndexSet F) {x : F} (hx : x ≠ 0) :
     0 < w.norm x :=
   lt_of_le_of_ne ((hL F).1 w x x).2.2.1 fun h => hx ((((hL F).1 w x x).2.2.2.1).1 h.symm)
 
-private theorem place_bound_le_prod_bound (hL : ProductFormulaProperties) {F ι : Type} [Field F] [NumberField F]
-    [Fintype ι] [DecidableEq ι]
+private theorem place_bound_le_prod_bound (hL : ProductFormulaProperties) {F ι : Type} [Field F] [NumberField F] [Fintype ι] [DecidableEq ι]
     (w : IndexSet F) (N : ι → ℕ+) (i : ι) : w.bound (N i) ≤ w.bound (∏ j, N j) := by
   rw [← Finset.mul_prod_erase Finset.univ N (Finset.mem_univ i), ((hL F).2.1 w _ _).2.1]
   exact le_mul_of_one_le_right (zero_le_one.trans ((hL F).2.1 w (N i) 1).1) ((hL F).2.1 w _ 1).1
@@ -60,20 +57,20 @@ theorem local_equation_sum_lower_bound (hL : ProductFormulaProperties) (hP : Adj
       rw [h]
       exact (localRing2 x).mul_mem (hσ x) ((localRing2 x).pow_mem (ha i x hx).2.1 m)
   choose N' hN' using fun i => hP k V (Fin s) (𝒜.t i) _ (hmem i) N
-  refine ⟨∏ i, N' i, fun F _ _ _ P c hc hA hSigmaP ht => ?_⟩
+  refine ⟨∏ i, N' i, fun F _ _ _ P c hc hA hCond ht => ?_⟩
   have hunit : ∀ w, IsUnitAt2 P.pt (a (c w)) := fun w => by
     have h2 : IsUnitAt2 P.pt (A.eqn P.pt) := by
       by_contra h
       exact hA h
     have h3 := (ha (c w) P.pt (hc w)).mul h2
     rwa [div_mul_cancel₀ _ (A.eqn_ne_zero _)] at h3
-  have hx0 : P.value2 σ₀ ≠ 0 := P.value_ne_zero_iff_isUnitAt.2 hSigmaP
+  have hx0 : P.value2 σ₀ ≠ 0 := P.value_ne_zero_iff_isUnitAt.2 hCond
   have key : ∀ w : IndexSet F, Real.log (w.norm (P.value2 σ₀)) - Real.log (w.bound (∏ i, N' i)) ≤
       m * -Real.log (w.norm (P.value2 (a (c w)))) := fun w => by
     have hreg : ∀ j, IsRegularAt2 P.pt (𝒜.t (c w) j) := fun j =>
       (𝒜.embedCoordVars (c w) _).2 (Algebra.subset_adjoin ⟨j, rfl⟩) _ (hc w)
     obtain ⟨-, hle⟩ := hN' (c w) F P w hreg (ht w)
-    rw [P.value_mul7 hSigmaP.2.1 ((localRing2 P.pt).pow_mem (hunit w).2.1 m), value_pow P (hunit w).2.1,
+    rw [P.value_mul7 hCond.2.1 ((localRing2 P.pt).pow_mem (hunit w).2.1 m), value_pow P (hunit w).2.1,
       ((hL F).1 w _ _).1, norm_pow4 hL] at hle
     have hx := norm_pos_of_ne_zero hL w hx0
     have hy := norm_pos_of_ne_zero hL w (P.value_ne_zero_iff_isUnitAt.2 (hunit w))
@@ -81,19 +78,19 @@ theorem local_equation_sum_lower_bound (hL : ProductFormulaProperties) (hP : Adj
     rw [Real.log_mul hx.ne' (by positivity), Real.log_pow] at h
     rw [mul_neg]
     linarith
-  have hHas2 : ∀ i, {w : IndexSet F | P.value2 (a i) ≠ 0 ∧ w.norm (P.value2 (a i)) ≠ 1}.Finite := fun i => by
+  have hBadPlacesFinite : ∀ i, {w : IndexSet F | P.value2 (a i) ≠ 0 ∧ w.norm (P.value2 (a i)) ≠ 1}.Finite := fun i => by
     by_cases h : P.value2 (a i) = 0
     · exact Set.finite_empty.subset fun w hw => hw.1 h
     · exact ((hL F).2.2.1 _ h).1.subset fun w hw => hw.2
   have hfin : (fun w : IndexSet F ↦ -Real.log (w.norm (P.value2 (a (c w))))).support.Finite := by
-    refine (Set.finite_iUnion hHas2).subset fun w hw => Set.mem_iUnion.2 ⟨c w, ?_⟩
+    refine (Set.finite_iUnion hBadPlacesFinite).subset fun w hw => Set.mem_iUnion.2 ⟨c w, ?_⟩
     refine ⟨P.value_ne_zero_iff_isUnitAt.2 (hunit w), fun h1 => hw ?_⟩
     simp [h1]
   have h1 : (fun w : IndexSet F ↦ Real.log (w.norm (P.value2 σ₀))).support.Finite :=
     ((hL F).2.2.1 _ hx0).1.subset fun w hw h => hw (by simp [h])
-  have hNBound : (((∏ i, N' i : ℕ+) : ℕ) : F) ≠ 0 := Nat.cast_ne_zero.2 (PNat.ne_zero _)
+  have hProdCastNeZero : (((∏ i, N' i : ℕ+) : ℕ) : F) ≠ 0 := Nat.cast_ne_zero.2 (PNat.ne_zero _)
   have h2 : (fun w : IndexSet F ↦ Real.log (w.bound (∏ i, N' i))).support.Finite :=
-    ((hL F).2.2.1 _ hNBound).1.subset fun w hw h => hw (by simp only [IndexSet.bound, h, inv_one, max_self, Real.log_one])
+    ((hL F).2.2.1 _ hProdCastNeZero).1.subset fun w hw h => hw (by simp only [IndexSet.bound, h, inv_one, max_self, Real.log_one])
   have hsum := finsum_le_finsum ((h1.union h2).subset (Function.support_sub _ _))
     (hfin.subset (Function.support_mul_subset_right _ _)) key
   rw [finsum_sub_distrib h1 h2, ((hL F).2.2.1 _ hx0).2, (hL F).2.2.2.1, ← mul_finsum] at hsum

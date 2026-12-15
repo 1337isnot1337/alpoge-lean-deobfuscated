@@ -20,9 +20,9 @@ variable {p : ℕ}
 private theorem vec_mul_injective_of_is_unit {g : Matrix (Fin 2) (Fin 2) (ZMod p)} (hg : IsUnit g) :
     Function.Injective (· ᵥ* g) := by
   intro x y hxy
-  have hDetAux4 : IsUnit g.det := (Matrix.isUnit_iff_isUnit_det g).mp hg
+  have hDetUnit : IsUnit g.det := (Matrix.isUnit_iff_isUnit_det g).mp hg
   have h := congrArg (· ᵥ* g⁻¹) hxy
-  simpa [Matrix.vecMul_vecMul, Matrix.mul_nonsing_inv g hDetAux4] using h
+  simpa [Matrix.vecMul_vecMul, Matrix.mul_nonsing_inv g hDetUnit] using h
 
 private theorem mul_row_eq_vec_mul (m g : Matrix (Fin 2) (Fin 2) (ZMod p)) (i : Fin 2) :
     (m * g) i = m i ᵥ* g := by

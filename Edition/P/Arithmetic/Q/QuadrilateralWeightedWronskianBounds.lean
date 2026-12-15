@@ -98,7 +98,7 @@ theorem exists_nonzero_cross_ratio_deriv (hb : ∀ i, b i ≠ 0) (h : ∃ i j, D
     exacts [rfl, z.2.2.symm.trans z.2.1, z.1, z.2.1]
   exact h ((e i j).2 ((a i).trans (a j).symm))
 
-theorem scaled_local_value_eq_weighted_fourth (hb : ∀ i, b i ≠ 0) (relativeMass : lam D b ≠ 0) : derivativeFourthPowerValue D w b * w (lam D b) ^ 12 =
+theorem scaled_local_value_eq_weighted_fourth (hb : ∀ i, b i ≠ 0) (hLamNe12 : lam D b ≠ 0) : derivativeFourthPowerValue D w b * w (lam D b) ^ 12 =
     w (wt b * differentialForm D b (if w (b 0) < w (b 1) then 1 / 7 else 1) ^ 4) := by
   have e : ∀ c, quadraticCorrection2 D b c = differentialForm D b c / lam D b ^ 3 := fun c => by
     rw [quadraticCorrection2, normalizedLogDerivRatio, D.leibniz_div, differentialForm, firstPairLogDeriv]; simp only [smul_eq_mul]; field_simp
@@ -272,46 +272,46 @@ theorem weighted_correction_fourth_power_le (hb : ∀ i, b i ≠ 0) (h2 : w 2 < 
 
 omit [CharZero F] in
 theorem log_deriv_ratio_le_lam (hb : ∀ i, b i ≠ 0) (e : b 0 + b 1 + b 2 + b 3 = 0) (h2 : w 2 < 1) {N : Γ} (z : PairedMaxima w b N)
-    (hPair2 : w (b 0) ≤ w (b 1)) (e3 : w (b 3) = N) (relativeMass : lam D b ≠ 0) (h1 : Θ ≤ 1) (h : LocalRadiusBounds D w δ b Θ) :
+    (hBZeroLeBOne : w (b 0) ≤ w (b 1)) (hValFactor : w (b 3) = N) (hLamNe12 : lam D b ≠ 0) (h1 : Θ ≤ 1) (h : LocalRadiusBounds D w δ b Θ) :
     w (logDeriv2 D (b 2 / b 3)) ≤ w (lam D b) := by
-  obtain ⟨c1, -, finiteness_branch_of_auxiliary_results, -⟩ := h (e3.trans z.sup_eq2.symm)
+  obtain ⟨c1, -, hFineThree, -⟩ := h (hValFactor.trans z.sup_eq2.symm)
   have n0 := hb 0
   have n1 := hb 1
-  have sampleDegrees := hb 3
-  have hxBound3 : D (b 1 / b 3) = b 1 / b 3 * lam D b := by rw [lam, logDeriv2]; field_simp
+  have hb3 := hb 3
+  have hDerivRatio : D (b 1 / b 3) = b 1 / b 3 * lam D b := by rw [lam, logDeriv2]; field_simp
   have dA : D (b 0 / b 1) = b 0 / b 1 * lam D b * normalizedLogDerivRatio D b := by rw [normalizedLogDerivRatio, logDeriv2]; field_simp
   have d2 : D (b 2 / b 3) = -(lam D b * (b 1 / b 3 * (1 + b 0 / b 1 + b 0 / b 1 * normalizedLogDerivRatio D b))) := by
     rw [show b 2 / b 3 = -(1 + b 1 / b 3 * (1 + b 0 / b 1)) by field_simp; linear_combination e, map_neg, map_add,
-      D.map_one_eq_zero, D.leibniz, map_add, D.map_one_eq_zero, dA, hxBound3, smul_eq_mul, smul_eq_mul]
+      D.map_one_eq_zero, D.leibniz, map_add, D.map_one_eq_zero, dA, hDerivRatio, smul_eq_mul, smul_eq_mul]
     ring
-  rw [map_mul, map_pow] at finiteness_branch_of_auxiliary_results
-  have a := low (valuation_div_le_one_of_le hPair2) h2.le h1 c1 finiteness_branch_of_auxiliary_results (n := 1) (by norm_num)
+  rw [map_mul, map_pow] at hFineThree
+  have a := low (valuation_div_le_one_of_le hBZeroLeBOne) h2.le h1 c1 hFineThree (n := 1) (by norm_num)
   rw [pow_one, ← map_mul] at a
-  rw [logDeriv2, map_div₀, valuation_div_eq_one_of_eq sampleDegrees ((z.t2.2 e3).trans e3.symm), div_one, d2, w.map_neg, map_mul, map_mul]
-  exact drop rfl (mul_le_one' (valuation_div_le_one_of_le (e3 ▸ z.le 1)) (w.map_add_le (w.map_add_le w.map_one.le (valuation_div_le_one_of_le hPair2)) a))
+  rw [logDeriv2, map_div₀, valuation_div_eq_one_of_eq hb3 ((z.t2.2 hValFactor).trans hValFactor.symm), div_one, d2, w.map_neg, map_mul, map_mul]
+  exact drop rfl (mul_le_one' (valuation_div_le_one_of_le (hValFactor ▸ z.le 1)) (w.map_add_le (w.map_add_le w.map_one.le (valuation_div_le_one_of_le hBZeroLeBOne)) a))
 
-theorem local_bound_of_corrected_fourth_bound (hb : ∀ i, b i ≠ 0) (h2 : w 2 < 1) {N : Γ} (z : PairedMaxima w b N) (s : w (b 0) < w (b 1)) (hNonneg2 : L ≠ 0)
+theorem local_bound_of_corrected_fourth_bound (hb : ∀ i, b i ≠ 0) (h2 : w 2 < 1) {N : Γ} (z : PairedMaxima w b N) (s : w (b 0) < w (b 1)) (hLNe8 : L ≠ 0)
     (hl : w (lam D b) = L) (h1 : Θ ≤ 1) (h : LocalRadiusBounds D w δ b Θ) (hk : w κ ≤ L)
     (hp : w (weightedCorrectedFourthPower D b κ) ≤ w 2 ^ 12 * Θ ^ 2 * L ^ 12) : derivativeFourthPowerValue D w b ≤ w 2 ^ 4 * Θ ^ 2 := by
-  obtain ⟨-, e2, e3⟩ := z.pair_maxima_of_strict_lt s
-  obtain ⟨c1, -, finiteness_branch_of_auxiliary_results, -, widthFactor⟩ := h (e3.trans z.sup_eq2.symm)
-  rw [if_neg (Valuation.map_add_eq_of_lt_right _ s).not_lt] at widthFactor
-  have relativeMass : lam D b ≠ 0 := fun e => hNonneg2 (by rw [← hl, e, map_zero])
-  refine cancel_mul_bound (pow_ne_zero 12 hNonneg2) ?_
-  have e := scaled_local_value_eq_weighted_fourth (w := w) hb relativeMass
+  obtain ⟨-, e2, hValFactor⟩ := z.pair_maxima_of_strict_lt s
+  obtain ⟨c1, -, hFineThree, -, hConclusion⟩ := h (hValFactor.trans z.sup_eq2.symm)
+  rw [if_neg (Valuation.map_add_eq_of_lt_right _ s).not_lt] at hConclusion
+  have hLamNe12 : lam D b ≠ 0 := fun e => hLNe8 (by rw [← hl, e, map_zero])
+  refine cancel_mul_bound (pow_ne_zero 12 hLNe8) ?_
+  have e := scaled_local_value_eq_weighted_fourth (w := w) hb hLamNe12
   rw [hl, if_pos s, show differentialForm D b (1 / 7) = differentialForm D b 1 - quadraticCorrection D b κ + 6 / 7 * lam D b * κ * (2 * firstPairLogDeriv D b + κ) by
     simp only [differentialForm, quadraticCorrection]; ring] at e
-  rw [map_mul, map_pow] at finiteness_branch_of_auxiliary_results
+  rw [map_mul, map_pow] at hFineThree
   refine e.trans_le ((valuation_weighted_add_pow_le w _ _ _ 4).trans (max_le (hp.trans (mul_le_mul' (mul_le_mul'
     (pow_le_pow_of_le_one zero_le' h2.le (by norm_num)) le_rfl) le_rfl)) ?_))
   rw [wt, map_mul, map_mul, map_div₀ w (_ ^ 2), map_pow, map_pow, map_pow, map_mul, map_mul, map_mul,
-    valuation_div_eq_one_of_eq (hb 3) (e2.trans e3.symm), (valuation_seven_and_six_div_seven h2).2, one_pow, div_one, widthFactor, hl]
+    valuation_div_eq_one_of_eq (hb 3) (e2.trans hValFactor.symm), (valuation_seven_and_six_div_seven h2).2, one_pow, div_one, hConclusion, hl]
   refine weighted_fourth_power_le_of_mul_le hk ?_
   rw [← map_pow, ← map_mul]
   refine (valuation_weighted_add_pow_le w _ _ _ 4).trans (max_le ?_ ?_)
   · rw [show b 0 / b 1 * (2 * firstPairLogDeriv D b) ^ 4 = lam D b ^ 4 * (2 ^ 4 * (b 0 / b 1 * normalizedLogDerivRatio D b ^ 4)) by
       rw [normalizedLogDerivRatio, firstPairLogDeriv]; field_simp, map_mul, map_mul, map_mul, map_pow, map_pow, map_pow, hl]
-    exact drop rfl (mul_le_one' (pow_le_one₀ zero_le' h2.le) (low (valuation_div_le_one_of_le s.le) h2.le h1 c1 finiteness_branch_of_auxiliary_results (by norm_num)))
+    exact drop rfl (mul_le_one' (pow_le_one₀ zero_le' h2.le) (low (valuation_div_le_one_of_le s.le) h2.le h1 c1 hFineThree (by norm_num)))
   · rw [map_mul, map_pow]
     exact (drop (mul_comm _ _) (valuation_div_le_one_of_le s.le)).trans (scale2 hk 4)
 

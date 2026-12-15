@@ -92,27 +92,27 @@ private theorem natDegree_finSuccEquiv_le2 {n e H : ℕ}
 
 open scoped Classical in
 theorem box_induction_step_of_elimination : CommonPrimeStepFromElimination := by
-  intro hExists6 hPrimeDivisors n hIAux3 s G e H hG hsize a z hz X hX lo up hIntegralBound5
-  obtain ⟨_, R, hR, hsum, hSumSize⟩ := hExists6 n s G e H hG hsize
+  intro hExists hPrimeDivisors n hIAux s G e H hG hsize a z hz X hX lo up hIntegralBound
+  obtain ⟨_, R, hR, hsum, hRBound⟩ := hExists n s G e H hG hsize
   have hd : ∀ i, (MvPolynomial.finSuccEquiv ℤ n (G i)).natDegree ≤ e := fun i =>
     natDegree_finSuccEquiv_le2 (G i) (hsize i)
   set c : Fin (s * (e + 1)) → MvPolynomial (Fin n) ℤ := fun k =>
     (MvPolynomial.finSuccEquiv ℤ n (G (finProdFinEquiv.symm k).1)).coeff
       (finProdFinEquiv.symm k).2
-  have hSizeBound39 : ∀ k, DegreeHeightBound e H (c k) := fun k => degree_height_bound_fin_succ_equiv_coeff _ (hsize _) _
-  have hPhiAux2 : (commonPrimeSieveThreshold (n + 1) s e H a z : ℝ) =
+  have hCSize : ∀ k, DegreeHeightBound e H (c k) := fun k => degree_height_bound_fin_succ_equiv_coeff _ (hsize _) _
+  have hCountEq : (commonPrimeSieveThreshold (n + 1) s e H a z : ℝ) =
       (commonPrimeSieveThreshold n (s * (e + 1)) e H a z : ℝ) +
         (fiberSieveThreshold n (familyEliminationDegree s e) (familyEliminationHeight s n e H) a z : ℝ) := by
     rw [← Nat.cast_add]
     rfl
   have hX1 : (commonPrimeSieveThreshold n (s * (e + 1)) e H a z : ℝ) ≤ X := by
-    rw [hPhiAux2] at hX
+    rw [hCountEq] at hX
     linarith [(Nat.cast_nonneg (fiberSieveThreshold n (familyEliminationDegree s e) (familyEliminationHeight s n e H) a z) :
       (0 : ℝ) ≤ _)]
   have hX2 : (fiberSieveThreshold n (familyEliminationDegree s e) (familyEliminationHeight s n e H) a z : ℝ) ≤ X := by
-    rw [hPhiAux2] at hX
+    rw [hCountEq] at hX
     linarith [(Nat.cast_nonneg (commonPrimeSieveThreshold n (s * (e + 1)) e H a z) : (0 : ℝ) ≤ _)]
-  have hBounds9 : IsAdmissibleBox2 X (1 / ((a : ℝ) + 1)) (Fin.tail lo) (Fin.tail up) := fun i => hIntegralBound5 i.succ
+  have hTailBound : IsAdmissibleBox2 X (1 / ((a : ℝ) + 1)) (Fin.tail lo) (Fin.tail up) := fun i => hIntegralBound i.succ
   set A := {x ∈ Icc lo up | (fun y : Fin n → ℤ => ∃ p : ℕ, p.Prime ∧ z < p ∧
     ∀ k, (p : ℤ) ∣ MvPolynomial.eval y (c k)) (Fin.tail x)}
   set B : Fin s → Finset (Fin (n + 1) → ℤ) := fun i => {x ∈ Icc lo up | ∃ p : ℕ, p.Prime ∧
@@ -124,27 +124,27 @@ theorem box_induction_step_of_elimination : CommonPrimeStepFromElimination := by
       ∀ i, (p : ℤ) ∣ MvPolynomial.eval x (G i)} ⊆ A ∪ univ.biUnion B := by
     intro x hx
     rw [mem_filter] at hx
-    obtain ⟨hxB, p, hp, hFAux6, hDivEq2⟩ := hx
-    by_cases imported_bound_spec : ∀ k, (p : ℤ) ∣ MvPolynomial.eval (Fin.tail x) (c k)
-    · exact mem_union_left _ (mem_filter.2 ⟨hxB, p, hp, hFAux6, imported_bound_spec⟩)
-    · obtain ⟨k, hk⟩ := not_forall.1 imported_bound_spec
-      have hRescale : MvPolynomial.eval x (MvPolynomial.rename Fin.succ R) =
+    obtain ⟨hxB, p, hp, hPDvd, hPAux⟩ := hx
+    by_cases hAllDvd : ∀ k, (p : ℤ) ∣ MvPolynomial.eval (Fin.tail x) (c k)
+    · exact mem_union_left _ (mem_filter.2 ⟨hxB, p, hp, hPDvd, hAllDvd⟩)
+    · obtain ⟨k, hk⟩ := not_forall.1 hAllDvd
+      have hEvalRename : MvPolynomial.eval x (MvPolynomial.rename Fin.succ R) =
           MvPolynomial.eval (Fin.tail x) R := by
         rw [MvPolynomial.eval_rename]
         rfl
-      have hDvdEval2 : (p : ℤ) ∣ MvPolynomial.eval (Fin.tail x) R := by
-        rw [← hRescale, ← hsum, map_sum]
+      have hPDvdR : (p : ℤ) ∣ MvPolynomial.eval (Fin.tail x) R := by
+        rw [← hEvalRename, ← hsum, map_sum]
         exact dvd_sum fun i _ => by
           rw [map_mul]
-          exact dvd_mul_of_dvd_right (hDivEq2 i) _
+          exact dvd_mul_of_dvd_right (hPAux i) _
       refine mem_union_right _ (mem_biUnion.2 ⟨(finProdFinEquiv.symm k).1, mem_univ _, ?_⟩)
-      exact mem_filter.2 ⟨hxB, p, hp, hFAux6, hDvdEval2, ⟨_, hk⟩, hDivEq2 _⟩
+      exact mem_filter.2 ⟨hxB, p, hp, hPDvd, hPDvdR, ⟨_, hk⟩, hPAux _⟩
   have hA : (#A : ℝ) ≤ #(Icc (lo 0) (up 0)) *
       ((commonPrimeSieveConstant n (s * (e + 1)) e H a : ℝ) / z * #(Icc (Fin.tail lo) (Fin.tail up))) := by
     have h1 := card_filter_tail_le_card_mul lo up (fun y : Fin n → ℤ => ∃ p : ℕ, p.Prime ∧ z < p ∧
       ∀ k, (p : ℤ) ∣ MvPolynomial.eval y (c k))
-    have h2 := hIAux3 (s * (e + 1)) c e H (no_common_factor_coeff_family G hG hd) hSizeBound39 a z hz X hX1
-      _ _ hBounds9
+    have h2 := hIAux (s * (e + 1)) c e H (no_common_factor_coeff_family G hG hd) hCSize a z hz X hX1
+      _ _ hTailBound
     unfold largeCommonPrimeCount at h2
     calc (#A : ℝ) ≤ (#(Icc (lo 0) (up 0)) : ℝ) *
           (#{y ∈ Icc (Fin.tail lo) (Fin.tail up) | ∃ p : ℕ, p.Prime ∧ z < p ∧
@@ -152,15 +152,15 @@ theorem box_induction_step_of_elimination : CommonPrimeStepFromElimination := by
       _ ≤ _ := mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg _)
   have hB : ∀ i, (#(B i) : ℝ) ≤
       (fiberSieveConstant n (familyEliminationDegree s e) (familyEliminationHeight s n e H) e a : ℝ) / z * #(Icc lo up) :=
-    fun i => hPrimeDivisors n R (G i) (familyEliminationDegree s e) (familyEliminationHeight s n e H) e hR hSumSize (hsize i).1
-      a z hz X hX2 lo up hIntegralBound5
+    fun i => hPrimeDivisors n R (G i) (familyEliminationDegree s e) (familyEliminationHeight s n e H) e hR hRBound (hsize i).1
+      a z hz X hX2 lo up hIntegralBound
   unfold largeCommonPrimeCount
   have hcard : (#{x ∈ Icc lo up | ∃ p : ℕ, p.Prime ∧ z < p ∧
       ∀ i, (p : ℤ) ∣ MvPolynomial.eval x (G i)} : ℝ) ≤ #A + ∑ i, (#(B i) : ℝ) := by
     have := (card_le_card hcover).trans ((card_union_le _ _).trans
       (Nat.add_le_add_left card_biUnion_le _))
     exact_mod_cast this
-  have hProduct3 : (#(Icc lo up) : ℝ) =
+  have hCardIcc : (#(Icc lo up) : ℝ) =
       #(Icc (lo 0) (up 0)) * #(Icc (Fin.tail lo) (Fin.tail up)) := by
     rw [card_box_eq_head_mul_tail]
     push_cast
@@ -175,7 +175,7 @@ theorem box_induction_step_of_elimination : CommonPrimeStepFromElimination := by
         ∑ _i : Fin s,
           (fiberSieveConstant n (familyEliminationDegree s e) (familyEliminationHeight s n e H) e a : ℝ) / z * #(Icc lo up) := by
         refine add_le_add (hA.trans (le_of_eq ?_)) (sum_le_sum fun i _ => hB i)
-        rw [hProduct3]
+        rw [hCardIcc]
         ring
     _ = (commonPrimeSieveConstant (n + 1) s e H a : ℝ) / z * #(Icc lo up) := by
         rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, hconst]

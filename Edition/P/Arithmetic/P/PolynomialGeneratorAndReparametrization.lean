@@ -54,13 +54,13 @@ theorem exists_polynomial_lift_minpoly {E : IntermediateField K (RatFunc K)} {u 
   have hE : E ≠ ⊥ := fun h => nonconstant_polynomial_not_mem_bot hu (h ▸ huMem)
   have hint : IsIntegral E (RatFunc.X : RatFunc K) :=
     (RatFunc.IntermediateField.isAlgebraic_X hE).isIntegral
-  set evenLinearForm : E[X] := Polynomial.C (algebraMap K E u.leadingCoeff⁻¹) *
+  set monicFactor : E[X] := Polynomial.C (algebraMap K E u.leadingCoeff⁻¹) *
     (u.map (algebraMap K E) - Polynomial.C ⟨_, huMem⟩) with hfE
-  have hRoot5 : Polynomial.aeval (RatFunc.X : RatFunc K) evenLinearForm = 0 := by
+  have hAevalZero26 : Polynomial.aeval (RatFunc.X : RatFunc K) monicFactor = 0 := by
     have hX : Polynomial.aeval (RatFunc.X : RatFunc K) u = algebraMap K[X] (RatFunc K) u := by
       rw [← RatFunc.algebraMap_X, aeval_rat_func_eq_map_comp, Polynomial.comp_X]
     simp [hfE, Polynomial.aeval_map_algebraMap, hX]
-  have hdvd : minpoly E (RatFunc.X : RatFunc K) ∣ evenLinearForm := minpoly.dvd E _ hRoot5
+  have hdvd : minpoly E (RatFunc.X : RatFunc K) ∣ monicFactor := minpoly.dvd E _ hAevalZero26
   set f : K[X][X] := Polynomial.C (Polynomial.C u.leadingCoeff⁻¹) *
     (u.map Polynomial.C - Polynomial.C u) with hf
   have hlead :
@@ -71,17 +71,17 @@ theorem exists_polynomial_lift_minpoly {E : IntermediateField K (RatFunc K)} {u 
     refine lt_of_le_of_lt Polynomial.degree_C_le ?_
     rw [Polynomial.degree_eq_natDegree (Polynomial.ne_zero_of_natDegree_gt hu)]
     exact_mod_cast hu
-  have hMon : f.Monic := by
+  have hfMonic : f.Monic := by
     apply Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one
     rw [hlead, ← Polynomial.C_mul, inv_mul_cancel₀ (Polynomial.leadingCoeff_ne_zero.2
       (Polynomial.ne_zero_of_natDegree_gt hu)), Polynomial.C_1]
-  have hMapEq12 : evenLinearForm.map (algebraMap E (RatFunc K)) = f.map (algebraMap K[X] (RatFunc K)) := by
+  have hMapEq : monicFactor.map (algebraMap E (RatFunc K)) = f.map (algebraMap K[X] (RatFunc K)) := by
     simp only [hfE, hf, Polynomial.map_mul, Polynomial.map_sub, Polynomial.map_C,
       Polynomial.map_map]
     congr 2
-  have hDvd8 : (minpoly E (RatFunc.X : RatFunc K)).map (algebraMap E (RatFunc K)) ∣
-      f.map (algebraMap K[X] (RatFunc K)) := hMapEq12 ▸ Polynomial.map_dvd _ hdvd
-  obtain ⟨g, hg⟩ := IsIntegrallyClosed.eq_map_mul_C_of_dvd (RatFunc K) hMon hDvd8
+  have hMinpolyDvd : (minpoly E (RatFunc.X : RatFunc K)).map (algebraMap E (RatFunc K)) ∣
+      f.map (algebraMap K[X] (RatFunc K)) := hMapEq ▸ Polynomial.map_dvd _ hdvd
+  obtain ⟨g, hg⟩ := IsIntegrallyClosed.eq_map_mul_C_of_dvd (RatFunc K) hfMonic hMinpolyDvd
   refine ⟨g, ?_⟩
   rw [← hg, ((minpoly.monic hint).map _).leadingCoeff, Polynomial.C_1, mul_one]
 
@@ -99,7 +99,7 @@ theorem exists_polynomial_field_generator {p q : K[X]} (hpq : 0 < p.natDegree �
     (RatFunc.IntermediateField.isAlgebraic_X hE).isIntegral
   have hinj : Function.Injective (algebraMap K[X] (RatFunc K)) := IsFractionRing.injective _ _
   obtain ⟨Φ, hΦ⟩ := exists_polynomial_lift_minpoly hu huMem
-  have hMono6 : Φ.Monic := Polynomial.monic_of_injective hinj (hΦ ▸ (minpoly.monic hint).map _)
+  have hPhiMonic : Φ.Monic := Polynomial.monic_of_injective hinj (hΦ ▸ (minpoly.monic hint).map _)
   have hcoeff : ∀ i, algebraMap K[X] (RatFunc K) (Φ.coeff i) =
       ((minpoly E (RatFunc.X : RatFunc K)).coeff i : RatFunc K) := fun i => by
     rw [← Polynomial.coeff_map, hΦ, Polynomial.coeff_map]
@@ -111,48 +111,48 @@ theorem exists_polynomial_field_generator {p q : K[X]} (hpq : 0 < p.natDegree �
       ext1 n
       rw [Polynomial.coeff_map, Polynomial.coeff_map, Polynomial.constantCoeff_apply]
       exact (Polynomial.eq_C_of_natDegree_eq_zero (Nat.le_zero.1 (h n))).symm
-    have hAtZero2 : Ψ ≠ 0 := by
+    have hPsiNeZero : Ψ ≠ 0 := by
       intro h0
       rw [h0, Polynomial.map_zero] at hΨ
-      exact hMono6.ne_zero hΨ.symm
+      exact hPhiMonic.ne_zero hΨ.symm
     apply RatFunc.transcendental_X (K := K)
-    refine ⟨Ψ, hAtZero2, ?_⟩
+    refine ⟨Ψ, hPsiNeZero, ?_⟩
     have h0 := minpoly.aeval E (RatFunc.X : RatFunc K)
     rw [← Polynomial.eval_map_algebraMap, ← hΦ, ← hΨ, Polynomial.map_map,
       ← Polynomial.algebraMap_eq, ← IsScalarTower.algebraMap_eq,
       Polynomial.eval_map_algebraMap] at h0
     exact h0
   set c := Φ.coeff i
-  have hcBound : algebraMap K[X] (RatFunc K) c ∈ E := by
+  have hcMem : algebraMap K[X] (RatFunc K) c ∈ E := by
     rw [hcoeff]
     exact SetLike.coe_mem _
-  have hRoot5 : Polynomial.aeval (RatFunc.X : RatFunc K)
-      (c.map (algebraMap K E) - Polynomial.C ⟨_, hcBound⟩) = 0 := by
+  have hAevalZero26 : Polynomial.aeval (RatFunc.X : RatFunc K)
+      (c.map (algebraMap K E) - Polynomial.C ⟨_, hcMem⟩) = 0 := by
     have hX : Polynomial.aeval (RatFunc.X : RatFunc K) c = algebraMap K[X] (RatFunc K) c := by
       rw [← RatFunc.algebraMap_X, aeval_rat_func_eq_map_comp, Polynomial.comp_X]
     simp [Polynomial.aeval_map_algebraMap, hX]
   have hdvd : Φ ∣ c.map Polynomial.C - Polynomial.C c := by
-    rw [← Polynomial.map_dvd_map (algebraMap K[X] (RatFunc K)) hinj hMono6, hΦ]
-    have hm := Polynomial.map_dvd (algebraMap E (RatFunc K)) (minpoly.dvd E _ hRoot5)
+    rw [← Polynomial.map_dvd_map (algebraMap K[X] (RatFunc K)) hinj hPhiMonic, hΦ]
+    have hm := Polynomial.map_dvd (algebraMap E (RatFunc K)) (minpoly.dvd E _ hAevalZero26)
     convert hm using 1
     simp only [Polynomial.map_sub, Polynomial.map_C, Polynomial.map_map]
     congr 1
-  have hdeg : c.natDegree ≤ Φ.natDegree := coeff_degree_le_of_dvd_difference rfl hi hdvd
-  have hDegLe17 : Φ.natDegree = Module.finrank E (RatFunc K) := by
+  have hNatDeg15 : c.natDegree ≤ Φ.natDegree := coeff_degree_le_of_dvd_difference rfl hi hdvd
+  have hPhiDeg : Φ.natDegree = Module.finrank E (RatFunc K) := by
     rw [← Polynomial.natDegree_map_eq_of_injective hinj, hΦ,
       Polynomial.natDegree_map_eq_of_injective (algebraMap E (RatFunc K)).injective,
       ← (RatFunc.IntermediateField.adjoinXEquiv E).toLinearEquiv.finrank_eq,
       IntermediateField.adjoin.finrank hint]
-  have hcDegree2 : Module.finrank (IntermediateField.adjoin K {algebraMap K[X] (RatFunc K) c})
+  have hFinrank : Module.finrank (IntermediateField.adjoin K {algebraMap K[X] (RatFunc K) c})
       (RatFunc K) = c.natDegree := by
     rw [RatFunc.finrank_eq_max_natDegree, RatFunc.num_algebraMap, RatFunc.denom_algebraMap,
       Polynomial.natDegree_one, max_eq_left (Nat.zero_le _)]
   have : FiniteDimensional (IntermediateField.adjoin K {algebraMap K[X] (RatFunc K) c})
-      (RatFunc K) := Module.finite_of_finrank_pos (by rw [hcDegree2]; exact hi)
+      (RatFunc K) := Module.finite_of_finrank_pos (by rw [hFinrank]; exact hi)
   refine ⟨c, hi, (IntermediateField.eq_of_le_of_finrank_le'
-    (IntermediateField.adjoin_simple_le_iff.mpr hcBound) ?_).symm⟩
-  rw [hcDegree2, ← hDegLe17]
-  exact hdeg
+    (IntermediateField.adjoin_simple_le_iff.mpr hcMem) ?_).symm⟩
+  rw [hFinrank, ← hPhiDeg]
+  exact hNatDeg15
 
 theorem exists_comp_of_quotient_comp {u r s c : K[X]} (hc : 0 < c.natDegree)
     (h : u * s.comp c = r.comp c) (hs : s.comp c ≠ 0) : ∃ u₁ : K[X], u = u₁.comp c := by
@@ -170,15 +170,15 @@ theorem exists_comp_of_quotient_comp {u r s c : K[X]} (hc : 0 < c.natDegree)
   set r' := r / g
   set s' := s / g
   rw [hr, hs', Polynomial.mul_comp, Polynomial.mul_comp] at h
-  have hSign5 : g.comp c ≠ 0 := fun h0 => hg0 (eq_zero_of_comp_eq_zero hc h0)
-  have h' : u * s'.comp c = r'.comp c := mul_left_cancel₀ hSign5 (by rw [← h]; ring)
-  have hCoprime : IsCoprime (r'.comp c) (s'.comp c) := hcop.map (Polynomial.compRingHom c)
-  have hunit : IsUnit (s'.comp c) := hCoprime.isUnit_of_dvd' ⟨u, by rw [← h']; ring⟩ dvd_rfl
-  have hdeg : s'.natDegree = 0 := by
+  have hgCompNeZero : g.comp c ≠ 0 := fun h0 => hg0 (eq_zero_of_comp_eq_zero hc h0)
+  have h' : u * s'.comp c = r'.comp c := mul_left_cancel₀ hgCompNeZero (by rw [← h]; ring)
+  have hCompCoprime : IsCoprime (r'.comp c) (s'.comp c) := hcop.map (Polynomial.compRingHom c)
+  have hunit : IsUnit (s'.comp c) := hCompCoprime.isUnit_of_dvd' ⟨u, by rw [← h']; ring⟩ dvd_rfl
+  have hNatDeg15 : s'.natDegree = 0 := by
     have h0 := Polynomial.natDegree_eq_zero_of_isUnit hunit
     rw [Polynomial.natDegree_comp] at h0
     exact (mul_eq_zero.1 h0).resolve_right hc.ne'
-  obtain ⟨e, he⟩ : ∃ e : K, s' = Polynomial.C e := ⟨_, Polynomial.eq_C_of_natDegree_eq_zero hdeg⟩
+  obtain ⟨e, he⟩ : ∃ e : K, s' = Polynomial.C e := ⟨_, Polynomial.eq_C_of_natDegree_eq_zero hNatDeg15⟩
   have he0 : e ≠ 0 := by
     intro h0
     rw [h0, Polynomial.C_0] at he
@@ -205,13 +205,13 @@ theorem exists_common_right_factor_with_inverse {p q : K[X]} (hpq : 0 < p.natDeg
       exact ⟨0, by rw [Polynomial.zero_comp]; exact hinj (by rw [hrs, map_zero])⟩
     · refine exists_comp_of_quotient_comp (r := r) hc (hinj ?_) hs
       rw [map_mul, hrs, div_mul_cancel₀ _ ((map_ne_zero_iff _ hinj).2 hs)]
-  have hMem37 : algebraMap K[X] (RatFunc K) c ∈ polynomialPairField p q := by
+  have hcMemField : algebraMap K[X] (RatFunc K) c ∈ polynomialPairField p q := by
     rw [hE]
     exact IntermediateField.mem_adjoin_simple_self K _
-  rw [IntermediateField.mem_adjoin_range_iff] at hMem37
-  obtain ⟨A, B, hAB⟩ := hMem37
+  rw [IntermediateField.mem_adjoin_range_iff] at hcMemField
+  obtain ⟨A, B, hAB⟩ := hcMemField
   rw [aeval_pair_rat_func_eq_map, aeval_pair_rat_func_eq_map] at hAB
-  have hBNe2 : aeval ![p, q] B ≠ 0 := by
+  have hEvalNeZero : aeval ![p, q] B ≠ 0 := by
     intro h0
     rw [h0, map_zero, div_zero] at hAB
     have hc0 : c = 0 := hinj (by rw [hAB, map_zero])
@@ -219,13 +219,13 @@ theorem exists_common_right_factor_with_inverse {p q : K[X]} (hpq : 0 < p.natDeg
     exact lt_irrefl 0 hc
   have hAB' : aeval ![p, q] A = c * aeval ![p, q] B := by
     apply hinj
-    rw [map_mul, hAB, div_mul_cancel₀ _ ((map_ne_zero_iff _ hinj).2 hBNe2)]
+    rw [map_mul, hAB, div_mul_cancel₀ _ ((map_ne_zero_iff _ hinj).2 hEvalNeZero)]
   obtain ⟨p₁, hp₁⟩ := hfac p (IntermediateField.subset_adjoin _ _ ⟨0, rfl⟩)
   obtain ⟨q₁, hq₁⟩ := hfac q (IntermediateField.subset_adjoin _ _ ⟨1, rfl⟩)
   subst hp₁ hq₁
   refine ⟨c, p₁, q₁, A, B, hc, rfl, rfl, ?_, ?_⟩
   · intro h0
-    apply hBNe2
+    apply hEvalNeZero
     rw [aeval_comp_pair_eq_comp_aeval, h0, Polynomial.zero_comp]
   · rw [← sub_eq_zero]
     apply eq_zero_of_comp_eq_zero hc

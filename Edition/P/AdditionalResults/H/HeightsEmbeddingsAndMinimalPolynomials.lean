@@ -216,7 +216,7 @@ theorem discr_le_of_bounded_generator {a : K} (ha : IsIntegral ℤ a) (hg : ℚ�
     rwa [minpoly.isIntegrallyClosed_eq_field_fractions' ℚ ha, derivative_map,
       aeval_map_algebraMap, ← h3] at this
   set C := (n + 1) * ((B * 2) ^ n * (n + 1) * B ^ n) with hC
-  have hOneLe2 : 1 ≤ C := Nat.pos_of_ne_zero (by positivity)
+  have hOneLeC : 1 ≤ C := Nat.pos_of_ne_zero (by positivity)
   have h5 : ∀ φ : K →+* ℂ, ‖φ y‖ ≤ C := fun φ => by
     rw [h3, aeval_eq_sum_range' (n := n + 1)
       (Nat.lt_succ_of_le ((natDegree_derivative_le _).trans
@@ -236,22 +236,22 @@ theorem discr_le_of_bounded_generator {a : K} (ha : IsIntegral ℤ a) (hg : ℚ�
     · rw [Nat.cast_pow]
       exact (pow_le_pow_left₀ (norm_nonneg _) (h φ) _).trans
         (pow_le_pow_right₀ (by exact_mod_cast hB) hi)
-  have hLeadNe7 := mulHeight_le_pow_of_integral_bound y.isIntegral_coe (by exact_mod_cast hOneLe2) h5
+  have hLeadNe7 := mulHeight_le_pow_of_integral_bound y.isIntegral_coe (by exact_mod_cast hOneLeC) h5
   obtain ⟨d, hd, hle, hint⟩ := exists_nat_le_mulHeight₁ (y : K)⁻¹
   rw [mulHeight₁_inv] at hle
   have h7 : d ≤ C ^ n := by
     have : d ≤ C ^ finrank ℚ K := by exact_mod_cast hle.trans hLeadNe7
-    exact this.trans (Nat.pow_le_pow_right hOneLe2 hn)
-  have hAuxBound : (d : 𝓞 K) = y * ⟨_, hint⟩ := by
+    exact this.trans (Nat.pow_le_pow_right hOneLeC hn)
+  have hDEq : (d : 𝓞 K) = y * ⟨_, hint⟩ := by
     apply RingOfIntegers.ext
     change ((d : 𝓞 K) : K) = y * (d * (y : K)⁻¹)
     rw [show ((d : 𝓞 K) : K) = d from map_natCast (algebraMap (𝓞 K) K) d]
     field_simp
-  have hGrowth := Ideal.absNorm_dvd_absNorm_of_le
-    ((Ideal.span_singleton_le_iff_mem _).2 (hAuxBound ▸ Ideal.mul_mem_right _ _ h1 :
+  have hNormDvd := Ideal.absNorm_dvd_absNorm_of_le
+    ((Ideal.span_singleton_le_iff_mem _).2 (hDEq ▸ Ideal.mul_mem_right _ _ h1 :
       (d : 𝓞 K) ∈ differentIdeal ℤ (𝓞 K)))
-  rw [absNorm_differentIdeal K, Ideal.absNorm_span_natCast, RingOfIntegers.rank] at hGrowth
-  exact (Nat.le_of_dvd (by positivity) hGrowth).trans ((Nat.pow_le_pow_left h7 _).trans
+  rw [absNorm_differentIdeal K, Ideal.absNorm_span_natCast, RingOfIntegers.rank] at hNormDvd
+  exact (Nat.le_of_dvd (by positivity) hNormDvd).trans ((Nat.pow_le_pow_left h7 _).trans
     (Nat.pow_le_pow_right (by positivity) hn))
 
 open MeasureTheory mixedEmbedding InfinitePlace NNReal ENNReal in

@@ -59,8 +59,8 @@ theorem leading_coeff_vanishes_of_unbounded_roots : UnboundedRootLeadingCoeffZer
     rw [reversed_eval_at_zero]
     exact hNonzero
   obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.mp (hcont (hopen.mem_nhds hmem))
-  obtain ⟨u, y, hu, hy, hZeroTerm⟩ := h δ hδ (2 / δ)
-  have hPosT : 0 < 2 / δ := by positivity
+  obtain ⟨u, y, hu, hy, huyBound⟩ := h δ hδ (2 / δ)
+  have hTwoDivPos : 0 < 2 / δ := by positivity
   have hu0 : u ≠ 0 := by
     rintro rfl
     rw [norm_zero] at hu
@@ -76,7 +76,7 @@ theorem leading_coeff_vanishes_of_unbounded_roots : UnboundedRootLeadingCoeffZer
     rw [Prod.dist_eq, max_lt_iff, dist_eq_norm, dist_zero_right]
     exact ⟨hy, hinv⟩
   have hne' := hball hd
-  rw [eval_map_eq_pow_mul_reversed P y u hu0] at hZeroTerm
-  exact hne' ((mul_eq_zero.mp hZeroTerm).resolve_left (pow_ne_zero _ hu0))
+  rw [eval_map_eq_pow_mul_reversed P y u hu0] at huyBound
+  exact hne' ((mul_eq_zero.mp huyBound).resolve_left (pow_ne_zero _ hu0))
 
 end ArithmeticCore.Roth2.Subspace2

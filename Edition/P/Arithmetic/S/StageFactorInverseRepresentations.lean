@@ -51,11 +51,11 @@ private theorem bounded_renamed_jacobian_det {g : ℕ} (hFamily15 : 𝓛.Size2 g
   have hd : ∀ i (k : Fin r), Bounded2 (2 * g)
       (pderiv (.inr k) (rename (Equiv.sumAssoc 𝓛.γ (Fin s) (Fin r)).symm (𝓛.ρ i))) := fun i k =>
     (polynomial_bound_properties2 ((𝓛.γ ⊕ Fin s) ⊕ Fin r) Unit g g _ 0).2.2.2.2.2.2.2.2.1 (hρ i) _
-  have hDetAux4 := (polynomial_bound_properties2 ((𝓛.γ ⊕ Fin s) ⊕ Fin r) (Fin r) (2 * g) 1 0 0).2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have hDegBound := (polynomial_bound_properties2 ((𝓛.γ ⊕ Fin s) ⊕ Fin r) (Fin r) (2 * g) 1 0 0).2.2.2.2.2.2.2.2.2.2.2.2.2.1
     (Matrix.of fun i k => pderiv (.inr k) (rename (Equiv.sumAssoc 𝓛.γ (Fin s) (Fin r)).symm (𝓛.ρ i)))
     (fun i k => hd i k)
-  rw [Fintype.card_fin] at hDetAux4
-  exact (polynomial_bound_properties2 ((𝓛.γ ⊕ Fin s) ⊕ Fin r) (𝓛.γ ⊕ SectionInputIndex s r φ) _ 1 _ 0).2.2.2.2.2.2.2.2.2.1 hDetAux4 _
+  rw [Fintype.card_fin] at hDegBound
+  exact (polynomial_bound_properties2 ((𝓛.γ ⊕ Fin s) ⊕ Fin r) (𝓛.γ ⊕ SectionInputIndex s r φ) _ 1 _ 0).2.2.2.2.2.2.2.2.2.1 hDegBound _
 
 private theorem bounded_stage_factor [Fintype φ] {D W T θ e t g : ℕ} (hStageData4 : StageParameterHypotheses D W T θ e t g P 𝓛)
     (i : FactorIndex s r φ) : Bounded2 ((g + 2) ^ 4) (stageFactorPoly P 𝓛 i) := by
@@ -124,12 +124,12 @@ private theorem exists_bounded_stage_factor_inverse [DecidableEq φ] (hFE : Comp
     split_ifs <;> omega
   have h := hFE R (FactorIndex s r φ) (fun i => evaluationHom2 c x (stageFactorPoly P 𝓛 i)) (weight13 g)
     (of_single i 1) E 1 hk hRenamed
-  have hProdBound : ∏ i', evaluationHom2 c x (stageFactorPoly P 𝓛 i') ^ of_single i 1 i' = evaluationHom2 c x (stageFactorPoly P 𝓛 i) := by
+  have hProdEval : ∏ i', evaluationHom2 c x (stageFactorPoly P 𝓛 i') ^ of_single i 1 i' = evaluationHom2 c x (stageFactorPoly P 𝓛 i) := by
     rw [Finset.prod_eq_single i]
     · simp [of_single]
     · intro b _ hb; simp [of_single, hb]
     · simp
-  rw [hProdBound] at h
+  rw [hProdEval] at h
   refine ⟨E * evaluationHom2 c x (scaledPoly P 𝓛 g (of_single i 1) 1), ?_,
     scaledPoly P 𝓛 g (of_single i 1) 1, (hScaledBounded _ 1 (bounded_mono159 (Nat.one_le_pow _ _ (by omega)) bounded_one)).1, rfl⟩
   rw [eval_cleared_numerator, map_one]
@@ -139,11 +139,11 @@ end StageFactorBoundsTransfer
 
 open StageFactorBoundsTransfer in
 theorem stage_factor_bounds_transfer : StageFactorBoundsTransfer := by
-  intro hFE hFApplied hIndexJ s r D W T θ e t g φ _ _ P 𝓛 hStageData4 hScaledBounded R _ c x E hE q q' z
+  intro hFE hPrev hBoundAux s r D W T θ e t g φ _ _ P 𝓛 hStageData4 hScaledBounded R _ c x E hE q q' z
   have key : ∀ i, q' (evaluationHom2 c x (stageFactorPoly P 𝓛 i)) := fun i =>
     ⟨exists_bounded_degree_eval_factorization P 𝓛 c x hFE hScaledBounded E hE _ (bounded_stage_factor P 𝓛 hStageData4 i),
       exists_bounded_stage_factor_inverse P 𝓛 c x hFE hScaledBounded E hE i⟩
-  have hBase4 : q' 1 := by
+  have hqOne : q' 1 := by
     have h1 : Bounded2 ((g + 2) ^ 4) (1 : Poly 𝓛.γ s r φ) :=
       bounded_mono159 (Nat.one_le_pow _ _ (by omega)) bounded_one
     obtain ⟨A, hA, hA'⟩ := exists_bounded_degree_eval_factorization P 𝓛 c x hFE hScaledBounded E hE 1 h1
@@ -154,12 +154,12 @@ theorem stage_factor_bounds_transfer : StageFactorBoundsTransfer := by
   · cases a
     · show q' (evaluationHom2 c x (size false))
       simp only [size, Bool.false_eq_true, ↓reduceIte, map_one]
-      exact hBase4
+      exact hqOne
     · exact key (.inr (.inr (.inl ())))
-  · rw [← (hFApplied s r φ 𝓛.γ R P c x z (fun _ _ => rfl)).2 j]
+  · rw [← (hPrev s r φ 𝓛.γ R P c x z (fun _ _ => rfl)).2 j]
     exact key (.inr (.inr (.inr (.inl j))))
   · show q' (eval (fun l => evaluationHom2 c x (coord2 l)) _)
-    rw [hIndexJ s r φ R 𝓛 c x]
+    rw [hBoundAux s r φ R 𝓛 c x]
     exact key (.inr (.inr (.inr (.inr (.inr ())))))
 
 end ArithmeticCore.FixedDegree2

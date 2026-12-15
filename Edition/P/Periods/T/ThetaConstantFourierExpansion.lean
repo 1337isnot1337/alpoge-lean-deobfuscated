@@ -55,7 +55,7 @@ theorem hasFourierExpansion_thetaConstant (hM : M ≠ 0) (b : ThetaCharacteristi
     field_simp
   have hinj : Function.Injective v := fun l l' h => funext fun i =>
     mul_left_cancel₀ (Nat.cast_ne_zero.2 hM : (M : ℤ) ≠ 0) (add_right_cancel (congrFun h i))
-  have hPointwise : ∀ l, thetaCharacteristicPhase b * term (periodMatrixOfCoords M ξ) (point2 b) l = F (v l) := fun l => by
+  have hTermEq : ∀ l, thetaCharacteristicPhase b * term (periodMatrixOfCoords M ξ) (point2 b) l = F (v l) := fun l => by
     have hd : ∀ i, (M : ℤ) ∣ v l i - (b.1 i : ℕ) := fun i => ⟨l i, add_sub_cancel_right _ _⟩
     simp only [F, c, ite_eq_left hd]
     rw [ex_pow_mod_level_sq hM, term, quadratic_form_eq_exponent_sum (hWitness l), ex_add2, mul_left_comm, mul_comm, thetaCharacteristicPhase,
@@ -69,22 +69,22 @@ theorem hasFourierExpansion_thetaConstant (hM : M ≠ 0) (b : ThetaCharacteristi
   have h1 : HasSum (F ∘ v) (thetaConstant M (periodMatrixOfCoords M ξ) b) := by
     have h := (summable_jet_term hξ.2 (point2 b) none).of_norm.hasSum.mul_left (thetaCharacteristicPhase b)
     rw [theta_constant_eq_phase_mul_char hξ.1, ← jets_none_eq_theta hξ.1]
-    simpa only [Option.elim_none, one_mul, jet_eq_truncatedFamily_split, Function.comp_def, ← hPointwise] using h
+    simpa only [Option.elim_none, one_mul, jet_eq_truncatedFamily_split, Function.comp_def, ← hTermEq] using h
   have h2 : HasSum F (thetaConstant M (periodMatrixOfCoords M ξ) b) := (hinj.hasSum_iff fun x hx => ite_eq_right fun hd => by
     choose l hl using hd
     exact hx ⟨l, funext fun i => (sub_eq_iff_eq_add.1 (hl i)).symm⟩).1 h1
-  have hExp : ∀ {d : Sym2 (Fin g) →₀ ℕ} {x : Fin g → ℤ}, (∀ i j, d s(i, j) = (x i + x j).natAbs ^ 2) →
+  have hSymBound : ∀ {d : Sym2 (Fin g) →₀ ℕ} {x : Fin g → ℤ}, (∀ i j, d s(i, j) = (x i + x j).natAbs ^ 2) →
       slotWeight3 x = d := fun h => Finsupp.ext fun s => Sym2.ind (fun i j => (h i j).symm) s
   have h3 := hasSum_sum_fiberwise h2 slotWeight3 (fun d => {x ∈ Fintype.piFinset fun _ : Fin g =>
       Finset.Icc (-d.degree : ℤ) d.degree | (∀ i, (M : ℤ) ∣ x i - (b.1 i : ℕ)) ∧
         ∀ i j, d s(i, j) = (x i + x j).natAbs ^ 2})
-    (fun d x hx => hExp (Finset.mem_filter.1 hx).2.2) fun x hx => ite_eq_right fun hd => hx
+    (fun d x hx => hSymBound (Finset.mem_filter.1 hx).2.2) fun x hx => ite_eq_right fun hd => hx
       (Finset.mem_filter.2 ⟨Fintype.mem_piFinset.2 fun i => Finset.mem_Icc.2 (abs_le.1 (abs_coord_le_jet_degree x i)),
         hd, fun _ _ => rfl⟩)
   convert h3 using 2 with d
   rw [MvPowerSeries.coeff_apply, formalThetaConstant, Finset.sum_mul]
   refine Finset.sum_congr rfl fun x hx => ?_
   obtain ⟨-, hd, he⟩ := Finset.mem_filter.1 hx
-  simp only [F, c, ite_eq_left hd, hExp he]
+  simp only [F, c, ite_eq_left hd, hSymBound he]
 
 end PeriodLatticeRealization

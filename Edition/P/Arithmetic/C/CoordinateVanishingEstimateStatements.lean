@@ -41,12 +41,12 @@ def TupleRuleSystemsWellFormed : Prop := ∀ (ι κ φ : Type) [Fintype ι] [Fin
 
 def BalancedTupleSelection : Prop := ∀ (ι φ : Type) [Fintype ι] [Fintype φ] (s k : ℕ), Fintype.card ι ≤ k →
     Fintype.card φ ≤ k → 1 ≤ k →
-  s ≤ k → ∀ (g : ℕ → φ → ℕ) (τ : ι → ℝ) (γ : ℕ → ℝ) (weight4 : ℕ → φ → ℝ),
+  s ≤ k → ∀ (g : ℕ → φ → ℕ) (τ : ι → ℝ) (γ : ℕ → ℝ) (weights23 : ℕ → φ → ℝ),
       (∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4) →
-    (∀ j < s, (∀ f, g j f ≤ k ∧ 0 ≤ weight4 j f ∧ weight4 j f ≤ 1 / 4) ∧ 0 ≤ γ j ∧ γ j + 1 / k ≤ ∑ f,
-        g j f * weight4 j f) →
-    ∃ x : RuleParameters2 ι φ s k, RoundedParameters x g τ γ ∧ StageWeightedGapBounds x (fun i f => weight4 i f) ∧
-      ∀ (i : Fin s) (f : φ), x.2.2.2 i f = true ↔ (1 ≤ g i f ∧ 1 / (Size2.sz k : ℝ) ≤ weight4 i f)
+    (∀ j < s, (∀ f, g j f ≤ k ∧ 0 ≤ weights23 j f ∧ weights23 j f ≤ 1 / 4) ∧ 0 ≤ γ j ∧ γ j + 1 / k ≤ ∑ f,
+        g j f * weights23 j f) →
+    ∃ x : RuleParameters2 ι φ s k, RoundedParameters x g τ γ ∧ StageWeightedGapBounds x (fun i f => weights23 i f) ∧
+      ∀ (i : Fin s) (f : φ), x.2.2.2 i f = true ↔ (1 ≤ g i f ∧ 1 / (Size2.sz k : ℝ) ≤ weights23 i f)
 
 def StageProductWeightEstimate : Prop := ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ),
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →

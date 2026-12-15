@@ -44,8 +44,8 @@ theorem data_of_size_restrict [NumberField k] {g : ℕ} {θ : k} [Fintype ι] [F
     {σ : ι' → MvPolynomial (Fin (r + 1)) k} (h : DataOfSize2 g θ ρ ω)
     (hcard : Fintype.card ι + Fintype.card ι' ≤ g) (hσ : ∀ i, Sized2 g θ (σ i)) :
     DataOfSize2 g θ (Sum.elim ρ σ) (restrict2 ω σ) := by
-  obtain ⟨h1, h2, -, h4, h5, h6, h7, hAuxBound⟩ := h
-  refine ⟨h1, h2, by rwa [Fintype.card_sum], h4, h5, h6, ?_, hAuxBound⟩
+  obtain ⟨h1, h2, -, h4, h5, hValArchBounds, h7, hAuxBound⟩ := h
+  refine ⟨h1, h2, by rwa [Fintype.card_sum], h4, h5, hValArchBounds, ?_, hAuxBound⟩
   rintro (i | i)
   exacts [h7 i, hσ i]
 

@@ -113,18 +113,18 @@ def DescentFromProductChain : Prop := IsGrowthBound → BasicRelationMemberships
 
 theorem witt_determinant_vanishing_reduction_of_steps (hPlaceBound4 : ConstCoeffPowInRelationSpace) (placeEmbedding : BasicRelationsFromConstCoeff) (one : InitialStageFromBasicRelations)
     (descend : DescentFromProductChain) (last : NonvanishingProductSelection) : wittDeterminantVanishingReduction := by
-  intro jump_iterate_property construction d N n k a a' κ E hn
-  have hb := placeEmbedding jump_iterate_property hPlaceBound4
-  obtain ⟨c₁, hc₁⟩ := one jump_iterate_property hb d N n k a a' κ E hn
-  obtain ⟨c₀, hc₀⟩ := descend construction hb d N n a' κ E c₁ hn
+  intro hIterRegular hPlaceBound d N n k a a' κ E hn
+  have hb := placeEmbedding hIterRegular hPlaceBound4
+  obtain ⟨c₁, hc₁⟩ := one hIterRegular hb d N n k a a' κ E hn
+  obtain ⟨c₀, hc₀⟩ := descend hPlaceBound hb d N n a' κ E c₁ hn
   refine ⟨c₀, fun G => ?_⟩
   obtain ⟨k₀, hk₀⟩ := hc₀ G
-  refine ⟨max k₀ c₁, fun k' hk' p _ K α β σ μ _ _ _ _ _ _ den num e u mon τ γ' t s γ hden hMon hsurj hτ hs hVanish2 hGamma
+  refine ⟨max k₀ c₁, fun k' hk' p _ K α β σ μ _ _ _ _ _ _ den num e u mon τ γ' t s γ hden hMon hsurj hτ hs hVanish hGamma
     hγ x hx => ?_⟩
   by_contra hNonzero
   push Not at hNonzero
   obtain ⟨h, hh, hstart⟩ :=
-    hc₁ k' (le_of_max_le_right hk') p K α β σ μ den num e u mon τ γ' t γ G hden hτ hVanish2 hGamma
+    hc₁ k' (le_of_max_le_right hk') p K α β σ μ den num e u mon τ γ' t γ G hden hτ hVanish hGamma
   obtain ⟨b, hb'⟩ := last p K α β σ μ n d κ a' E den mon h G x hn hMon hsurj hh hNonzero
   exact hb' (hx _ (hk₀ k' (le_of_max_le_left hk') p K α β σ μ den num e u a mon h τ t s γ hden hMon hsurj
     (fun i => (hh i).2) hτ hs hγ hstart b))

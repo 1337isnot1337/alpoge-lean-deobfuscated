@@ -42,31 +42,31 @@ theorem three_le_genus_of_forms (hb : CurveArithmeticPrerequisites) (C : SmoothC
     simpa using hl.fintype_card_le_finrank
   have hK' := ((hfg ℚ K).1 (Module.finrank ℚ (regularFormsAtAllValuationRings ℚ K))).2 ⟨hK, rfl⟩
   have hC := (hb.hCoefficients ℚ C.field K e _).1 hK'
-  have hC4 := ((hfg ℚ C.field).1 _).1 hC
+  have hWordsSpec := ((hfg ℚ C.field).1 _).1 hC
   have hw := (hb.words' ℚ C).2.1
   unfold SmoothCurveData.genus2
-  rw [hw, hC4.2]
+  rw [hw, hWordsSpec.2]
   exact h3
 
 theorem genus_bound_assembly : ModelAtOneNotZeroReduction := by
-  intro hb hRecover hField hWitnessData hCurveAux3
-  obtain ⟨O, hDVR, a, hO, h2, hMon, hdeg, hSqLe11, hsq, hRangeMem, hunr, hcop, hRoot5, hc0, hc1⟩ := hWitnessData
+  intro hb hRecover hField hWitnessData hCurveAux
+  obtain ⟨O, hDVR, a, hO, h2, hMon, hHomogMonic, hSqLe11, hsq, hRangeMem, hunr, hcop, hRoot, hc0, hc1⟩ := hWitnessData
   have hinj : Function.Injective O.subtype := Subtype.val_injective
   obtain ⟨K, _, _, x, y, hd, hdr, hK, hli, hreg⟩ :=
-    hField (a.map O.subtype) hSqLe11 (by rw [hMon.natDegree_map, hdeg])
+    hField (a.map O.subtype) hSqLe11 (by rw [hMon.natDegree_map, hHomogMonic])
   have hn1 : NodalClosureChart O x a := hRecover ℚ K O x y a h2 hd hsq
     ⟨a.natDegree, by rw [hMon.coeff_natDegree]; exact isUnit_one⟩ hunr
   have hn2 : NodalClosureChart O x⁻¹ a.reverse := hRecover ℚ K O x⁻¹ (y / x ^ 4) a.reverse h2
     (by rw [← reverse_map hinj]; exact hdr) hRangeMem
     ⟨0, by rw [coeff_zero_reverse, hMon.leadingCoeff]; exact isUnit_one⟩
     (formallyUnramified_quotient_deriv _ hcop)
-  obtain ⟨C, 𝒳, hCurve, t, i, ⟨e⟩, hiff⟩ := hCurveAux3 ℚ K O x a a.reverse hK hd.1 hn1 hn2 hcop
-  refine ⟨C, O, 𝒳, hCurve, t, i, hO, three_le_genus_of_forms hb C K e hK _ hli hreg, ?_, ?_⟩
+  obtain ⟨C, 𝒳, hCurveModel, t, i, ⟨e⟩, hiff⟩ := hCurveAux ℚ K O x a a.reverse hK hd.1 hn1 hn2 hcop
+  refine ⟨C, O, 𝒳, hCurveModel, t, i, hO, three_le_genus_of_forms hb C K e hK _ hli hreg, ?_, ?_⟩
   · rw [hiff]
     intro k _ _
     rw [Nat.cast_one, Set.encard_le_one_iff]
-    rintro c d ⟨hCLe2, hcBound2⟩ ⟨hTranslatedDist, hDAux11⟩
-    rw [hRoot5 k c hCLe2 hcBound2, hRoot5 k d hTranslatedDist hDAux11]
+    rintro c d ⟨hcLe, hcBound⟩ ⟨hdLe, hdBound⟩
+    rw [hRoot k c hcLe hcBound, hRoot k d hdLe hdBound]
   · rw [hiff]
     intro h
     have h0 : (0 : IsLocalRing.ResidueField O) ∈

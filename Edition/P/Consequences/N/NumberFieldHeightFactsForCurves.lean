@@ -13,6 +13,6 @@ noncomputable section
 namespace ArithmeticResults.Curves2
 
 theorem number_field_height_facts : NumberFieldHeightFacts :=
-  ArithmeticCore.forAllCurveFunctionFields.ExplicitBoundsAndTwoVarietyInputs.number_field_height_facts
+  ArithmeticCore.hData34.PlaneModels.number_field_height_facts
 
 end ArithmeticResults.Curves2

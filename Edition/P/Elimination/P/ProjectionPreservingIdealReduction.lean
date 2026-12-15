@@ -29,7 +29,7 @@ open MvPolynomial Finsupp Submodule Module
 noncomputable section
 namespace ArithmeticCore.PolynomialElimination
 
-section BasicProperties
+section Auxiliary72
 
 variable {L A : Type*} [Field L] [CommRing A] [Algebra L A]
 
@@ -101,7 +101,7 @@ private lemma compose_power_reductions {E E₁ E₂ : Submodule L A} (h₁ : E�
     _ ≤ E₂ * E ^ b * E ^ a := mul_le_mul' (mul_le_mul' le_rfl (pow_le_pow_left' h₁ b)) le_rfl
     _ = E₂ * E ^ (a + b) := by rw [mul_assoc, ← pow_add, add_comm b]
 
-end BasicProperties
+end Auxiliary72
 
 section Auxiliary21
 
@@ -207,7 +207,7 @@ private lemma exists_smaller_submodule_map_eq_pow_le (t : ℕ) (V : Submodule K 
     rw [h0, aeval_C] at hAevalGZero
     rw [h0, (algebraMap L A).injective (hAevalGZero.trans (map_zero _).symm), C_0]
   have hF : homogeneousComponent (n + 1) G ≠ 0 := by
-    obtain ⟨d, hd, hdeg⟩ := Finset.exists_mem_eq_sup G.support (support_nonempty.2 hGNeZero) fun d =>
+    obtain ⟨d, hd, hSupEq⟩ := Finset.exists_mem_eq_sup G.support (support_nonempty.2 hGNeZero) fun d =>
         d.degree
     intro hF0
     have hc : (homogeneousComponent (n + 1) G).coeff d = 0 := by
@@ -216,7 +216,7 @@ private lemma exists_smaller_submodule_map_eq_pow_le (t : ℕ) (V : Submodule K 
     rw [coeff_homogeneousComponent] at hc
     split_ifs at hc with h
     · exact (MvPolynomial.mem_support_iff.1 hd) hc
-    · exact h (by rw [← hdeg, ← hn, totalDegree]; rfl)
+    · exact h (by rw [← hSupEq, ← hn, totalDegree]; rfl)
   set F := homogeneousComponent (n + 1) G
   obtain ⟨u, hPiUZero, hu0⟩ : ∃ u : V, π u = 0 ∧ u ≠ 0 := by
     by_contra! hcon

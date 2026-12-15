@@ -128,26 +128,26 @@ theorem quadratic_pair_and_sq_split_relations {S f g m d u u' v v' y y' : κ} (h
     (hy' : G.H t 3 y')
     (e1 : t * ((m ^ 4 + d) * t ^ 4 + f * (t ^ 2 + t ^ 4 * f) + g * (t ^ 4 + g ^ 3 + g)) = t ^ 7 * u + u')
     (e2 : t * ((m ^ 4 + d) * t ^ 4 + f * (t ^ 2 + f ^ 3 + t ^ 4 * f) + g * (t ^ 4 + g)) = t ^ 7 * v + v')
-    (e3 : t * (d * t ^ 4 + (t ^ 4 * g + t ^ 2 * f + t ^ 4 * f ^ 2 + g ^ 2)) = t ^ 7 * y + y') :
+    (hValFactor : t * (d * t ^ 4 + (t ^ 4 * g + t ^ 2 * f + t ^ 4 * f ^ 2 + g ^ 2)) = t ^ 7 * y + y') :
     ∃ j ∈ G.C, ∃ a ∈ G.C, ∃ b ∈ G.C, f = j * t ^ 2 + b ∧ g = a * t ^ 2 + (j + d + a ^ 2 + b ^ 2) ∧
       a ^ 2 ^ 1 = y ^ 2 + t ^ 2 * (v + y) ∧ a ^ 2 ^ 2 * t ^ 9 = t * g ^ 4 + (u' + y') ∧
       b ^ 2 ^ 2 = f ^ 4 + t ^ 6 * (v + y) ∧ b ^ 2 ^ 1 * t ^ 6 = y' ^ 2 + t * (u' + y') := by
   have two := G.two
-  have b1 : (f + m * t) ^ 4 * t = t ^ 7 * (v + y) + (v' + y') := by c2 two, e2 + e3
-  have b2 : (g + m * t) ^ 4 * t = t ^ 7 * (u + y) + (u' + y') := by c2 two, e1 + e3
+  have hQuartF : (f + m * t) ^ 4 * t = t ^ 7 * (v + y) + (v' + y') := by c2 two, e2 + hValFactor
+  have hQuartG : (g + m * t) ^ 4 * t = t ^ 7 * (u + y) + (u' + y') := by c2 two, e1 + hValFactor
   obtain ⟨j, hj, i, hi, a, ha, b, hb, rfl, rfl⟩ := quadratic_pair_of_three_splits ht hS hf hg hm hm hd (hWitness.add hy) (hv'.add hy') (hu.add hy)
-    (hu'.add hy') hy hy' b1 b2 (by linear_combination e3)
+    (hu'.add hy') hy hy' hQuartF hQuartG (by linear_combination hValFactor)
   obtain ⟨-, c1, -⟩ := seventh_pow_decomposition_unique (z := j ^ 4 * t ^ 2) (z' := b ^ 4 * t) ht (pow_mem hm 4) (hWitness.add hy) (hv'.add hy') (by hh)
-    (by hh) (by c2 two, b1)
-  obtain ⟨-, -, finiteness_branch_of_auxiliary_results⟩ := seventh_pow_decomposition_unique (z := a ^ 4 * t ^ 2) (z' := i ^ 4 * t) ht (pow_mem hm 4) (hu.add hy) (hu'.add hy') (by hh)
-    (by hh) (by c2 two, b2)
-  obtain ⟨slotLabels, widthFactor, hPowerLower2⟩ := seventh_pow_decomposition_unique (z := a + j ^ 2 * t ^ 2) (z' := b * t ^ 3 + i ^ 2 * t) ht
-    (add_mem (add_mem (add_mem (add_mem hi hj) hd) (pow_mem ha 2)) (pow_mem hb 2)) hy hy' (by hh) (by hh) (by c2 two, e3)
-  refine ⟨j, hj, a, ha, b, hb, rfl, by c2 two, slotLabels, ?_, ?_, ?_, ?_⟩
-  · rw [c1, widthFactor]; c2 two, two
-  · rw [finiteness_branch_of_auxiliary_results]; c2 two, two
+    (by hh) (by c2 two, hQuartF)
+  obtain ⟨-, -, hMulVecEq⟩ := seventh_pow_decomposition_unique (z := a ^ 4 * t ^ 2) (z' := i ^ 4 * t) ht (pow_mem hm 4) (hu.add hy) (hu'.add hy') (by hh)
+    (by hh) (by c2 two, hQuartG)
+  obtain ⟨hPeriodOne, hPeriodTwo, hPeriodThree⟩ := seventh_pow_decomposition_unique (z := a + j ^ 2 * t ^ 2) (z' := b * t ^ 3 + i ^ 2 * t) ht
+    (add_mem (add_mem (add_mem (add_mem hi hj) hd) (pow_mem ha 2)) (pow_mem hb 2)) hy hy' (by hh) (by hh) (by c2 two, hValFactor)
+  refine ⟨j, hj, a, ha, b, hb, rfl, by c2 two, hPeriodOne, ?_, ?_, ?_, ?_⟩
+  · rw [c1, hPeriodTwo]; c2 two, two
+  · rw [hMulVecEq]; c2 two, two
   · rw [c1]; c2 two, two
-  · rw [finiteness_branch_of_auxiliary_results, hPowerLower2]; c2 two, two
+  · rw [hMulVecEq, hPeriodThree]; c2 two, two
 theorem quadratic_pair_and_split_components {f g m u u' : κ} (hf : G.H t 2 f) (hg : G.H t 2 g) (hm : m ∈ G.C) (hu : G.H t 3 u) (hu' : G.H t 3 u')
     (e : t ^ 3 * (m * t ^ 2 + f + t ^ 2 * g) = t ^ 7 * u + u') : ∃ j ∈ G.C, ∃ a ∈ G.C, ∃ b ∈ G.C,
       f = j * t ^ 2 + b ∧ g = a * t ^ 2 + (j + m) ∧ u = a ∧ u' = b * t ^ 3 := by

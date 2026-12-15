@@ -11,22 +11,22 @@ noncomputable section
 namespace ArithmeticCore.MilnorWood2.Cone
 open MvPolynomial NumberField ArithmeticModel
 
-section KernelLocalData
+section NumberFieldExtension
 variable {E E₁ : Type} [Field E] [NumberField E] [Field E₁] [NumberField E₁] [Algebra E E₁]
 
 private theorem exists_finite_place_above (v : FinitePlace E) :
     ∃ v₁ : FinitePlace E₁, v₁.maximalIdeal.asIdeal.under (𝓞 E) = v.maximalIdeal.asIdeal := by
   have hinj : Function.Injective (algebraMap (𝓞 E) (𝓞 E₁)) := FaithfulSMul.algebraMap_injective _ _
-  obtain ⟨P, hP, hPEq2⟩ := Ideal.exists_ideal_over_prime_of_isIntegral_of_isDomain (S := 𝓞 E₁)
+  obtain ⟨P, hP, hPOver⟩ := Ideal.exists_ideal_over_prime_of_isIntegral_of_isDomain (S := 𝓞 E₁)
     v.maximalIdeal.asIdeal (by rw [(RingHom.injective_iff_ker_eq_bot _).1 hinj]; exact bot_le)
-  have hNonzero : P ≠ ⊥ := by
+  have hPNeBot : P ≠ ⊥ := by
     rintro rfl
     apply v.maximalIdeal.ne_bot
-    rw [← hPEq2]
+    rw [← hPOver]
     exact Ideal.comap_bot_of_injective _ hinj
-  refine ⟨FinitePlace.mk ⟨P, hP, hNonzero⟩, ?_⟩
+  refine ⟨FinitePlace.mk ⟨P, hP, hPNeBot⟩, ?_⟩
   rw [FinitePlace.maximalIdeal_mk]
-  exact hPEq2
+  exact hPOver
 
 private theorem not_mem_places_above_of_restrict {F : Type} [Field F] [NumberField F] [Algebra F E] [Algebra F E₁]
     [IsScalarTower F E E₁] (S : Set (FinitePlace F)) (v : FinitePlace E) (v₁ : FinitePlace E₁)
@@ -38,13 +38,13 @@ private theorem not_mem_places_above_of_restrict {F : Type} [Field F] [NumberFie
 private theorem exists_pos_pow_of_place_above (hR : UniformizerAndRestrictionFacts) (v : FinitePlace E) (v₁ : FinitePlace E₁)
     (h : v₁.maximalIdeal.asIdeal.under (𝓞 E) = v.maximalIdeal.asIdeal) :
     ∃ k : ℕ, 0 < k ∧ ∀ y : E, v₁ (algebraMap E E₁ y) = v y ^ k := by
-  obtain ⟨w, k, hk, ⟨w', hw', hw⟩, hPowBound8⟩ := (hR E₁ v₁).2 E
+  obtain ⟨w, k, hk, ⟨w', hw', hw⟩, hPowEq37⟩ := (hR E₁ v₁).2 E
   rw [Set.mem_singleton_iff] at hw'
   subst hw'
   obtain rfl : w' = v :=
     (FinitePlace.maximalIdeal_inj _ _).1 (IsDedekindDomain.HeightOneSpectrum.ext (hw.symm.trans h))
-  exact ⟨k, hk, hPowBound8⟩
-end KernelLocalData
+  exact ⟨k, hk, hPowEq37⟩
+end NumberFieldExtension
 
 section Integers
 variable {L : Type} [Field L] [NumberField L]
@@ -95,41 +95,41 @@ private theorem valuation_eq_one_iff_place_eq_one (v : FinitePlace L) (y : L) :
 end Integers
 
 theorem place_transfer_of_scaling_simple_root : GoodReductionFromPlaceFacts := by
-  intro _ hScale2 hFirstStep hTransfer34 Q F E _ _ _ _ _ x x' S hL hM hG v hWitness hW
-  obtain ⟨hPoint3, hExtensionSpec8, E₁, _, _, _, _, _, _, ν, hν, hx⟩ := hM
+  intro _ hScaleProp hSecondProp hTransfer34 Q F E _ _ _ _ _ x x' S hL hM hG v hWitness hW
+  obtain ⟨hBaseProp, hExtensionSpec8, E₁, _, _, _, _, _, _, ν, hν, hx⟩ := hM
   obtain ⟨v₁, hv₁⟩ := exists_finite_place_above (E₁ := E₁) v
-  obtain ⟨k, hk, hPowBound8⟩ := exists_pos_pow_of_place_above hFirstStep v v₁ hv₁
+  obtain ⟨k, hk, hPowEq37⟩ := exists_pos_pow_of_place_above hSecondProp v v₁ hv₁
   have hPlaceExtension := not_mem_places_above_of_restrict S v v₁ hv₁ hWitness
   set ρ := algebraMap E E₁ with hρ
-  have hValW : v₁ (Q.W : E₁) = 1 := by rw [← map_natCast ρ, hPowBound8, hW, one_pow]
-  obtain ⟨-, -, hS⟩ := hScale2 Q E E₁ ρ x' ν hL hPoint3 hν
+  have hValW : v₁ (Q.W : E₁) = 1 := by rw [← map_natCast ρ, hPowEq37, hW, one_pow]
+  obtain ⟨-, -, hS⟩ := hScaleProp Q E E₁ ρ x' ν hL hBaseProp hν
   obtain ⟨hsplit, -, -⟩ := hS hExtensionSpec8
-  have hxRelation : algebraMap F E₁ ∘ x = Q.scale_transfer_props ν (ρ ∘ x') := hx
-  rw [← hxRelation] at hsplit
-  obtain ⟨μ, hμ, z₁, hz₁, hint, hδ, hAgreement⟩ := hG E₁ hsplit v₁ hPlaceExtension hValW
+  have hxEq : algebraMap F E₁ ∘ x = Q.scale_transfer_props ν (ρ ∘ x') := hx
+  rw [← hxEq] at hsplit
+  obtain ⟨μ, hμ, z₁, hz₁, hint, hδ, hValSpec⟩ := hG E₁ hsplit v₁ hPlaceExtension hValW
   set μ' := algebraMap F E₁ μ * ν with hScaleRewrite
   have hμ' : μ' ≠ 0 := mul_ne_zero ((map_ne_zero _).2 hμ) hν
-  have hScale9 : algebraMap F E₁ ∘ Q.scale_transfer_props μ x = Q.scale_transfer_props μ' (ρ ∘ x') := by
+  have hScaleEq : algebraMap F E₁ ∘ Q.scale_transfer_props μ x = Q.scale_transfer_props μ' (ρ ∘ x') := by
     funext q
-    have hq := congrFun hxRelation q
+    have hq := congrFun hxEq q
     simp only [Function.comp_apply, System.scale_transfer_props] at hq ⊢
     rw [map_mul, map_zpow₀, hq, hScaleRewrite, mul_zpow, mul_assoc]
-  rw [hScale9] at hz₁
-  obtain ⟨hUnitHyp, -, hS₁⟩ := hScale2 Q E E₁ ρ x' μ' hL hPoint3 hμ'
-  obtain ⟨-, hForms, -⟩ := hS₁ hExtensionSpec8
-  rw [hForms] at hz₁
+  rw [hScaleEq] at hz₁
+  obtain ⟨hSubset, -, hS₁⟩ := hScaleProp Q E E₁ ρ x' μ' hL hBaseProp hμ'
+  obtain ⟨-, hzEq, -⟩ := hS₁ hExtensionSpec8
+  rw [hzEq] at hz₁
   obtain ⟨z, hz, rfl⟩ := hz₁
   set O := finitePlaceValuationRing v₁
-  have hVal2 : ∀ y, O.valuation y = 1 ↔ v₁ y = 1 := valuation_eq_one_iff_place_eq_one v₁
-  obtain ⟨⟨p, hpd, hp1⟩, hunit⟩ := hL.unit E₁ _ O hUnitHyp ((hVal2 _).2 hValW) _
-    (by rw [hForms]; exact ⟨z, hz, rfl⟩)
-    (fun q => (mem_finite_place_valuation_ring v₁ _).2 (hint q)) (by obtain ⟨l, hl⟩ := hδ; exact ⟨l, (hVal2 _).2 hl⟩)
-  rw [hVal2] at hp1
-  simp only at hp1 hint hAgreement hunit
+  have hValOneIff : ∀ y, O.valuation y = 1 ↔ v₁ y = 1 := valuation_eq_one_iff_place_eq_one v₁
+  obtain ⟨⟨p, hpd, hp1⟩, hunit⟩ := hL.unit E₁ _ O hSubset ((hValOneIff _).2 hValW) _
+    (by rw [hzEq]; exact ⟨z, hz, rfl⟩)
+    (fun q => (mem_finite_place_valuation_ring v₁ _).2 (hint q)) (by obtain ⟨l, hl⟩ := hδ; exact ⟨l, (hValOneIff _).2 hl⟩)
+  rw [hValOneIff] at hp1
+  simp only at hp1 hint hValSpec hunit
   have hwp : 0 < Q.wt p := hL.weights.2.2 p hpd
   obtain ⟨n, hn⟩ : ∃ n : ℕ, Q.wt p = n := ⟨(Q.wt p).toNat, (Int.toNat_of_nonneg hwp.le).symm⟩
-  have hnNonneg : n ≠ 0 := by rintro rfl; simp at hn; omega
-  have hvSpec : v₁ (n : E₁) = 1 := by
+  have hnNeZero : n ≠ 0 := by rintro rfl; simp at hn; omega
+  have hValNatOne : v₁ (n : E₁) = 1 := by
     have hdvd : (n : ℤ) ∣ (Q.W : ℤ) := hn ▸ hL.weights.2.1 p hwp.ne'
     obtain ⟨m, hm⟩ := Int.natCast_dvd_natCast.1 hdvd
     have hna : IsNonarchimedean (v₁ : E₁ → ℝ) := FinitePlace.add_le v₁
@@ -146,63 +146,62 @@ theorem place_transfer_of_scaling_simple_root : GoodReductionFromPlaceFacts := b
   refine ⟨z, hz, p, hpd, fun h0 => ?_, fun a ha => ?_⟩
   · rw [System.scale_transfer_props, Function.comp_apply, h0, map_zero, mul_zero, map_zero] at hp1
     exact zero_ne_one hp1
-  set η := μ' * ρ a with hEtaDef
-  have hEtaAux10 : η ^ n = Q.scale_transfer_props μ' (ρ ∘ z.2) p := by
-    rw [System.scale_transfer_props, Function.comp_apply, ← ha, hn, zpow_natCast, zpow_natCast, hEtaDef, mul_pow, map_pow]
-  have hEtaLe : v₁ η = 1 := by
+  set η := μ' * ρ a with haEq10
+  have hEtaPow : η ^ n = Q.scale_transfer_props μ' (ρ ∘ z.2) p := by
+    rw [System.scale_transfer_props, Function.comp_apply, ← ha, hn, zpow_natCast, zpow_natCast, haEq10, mul_pow, map_pow]
+  have hValEtaOne : v₁ η = 1 := by
     have h := hp1
-    rw [← hEtaAux10, map_pow] at h
-    exact (pow_eq_one_iff_of_nonneg (by positivity) hnNonneg).1 h
-  have hEta : η ≠ 0 := fun h => by simp [h] at hEtaLe
-  have hRho7 : ρ a ≠ 0 := by
-    intro h; apply hEta; rw [hEtaDef, h, mul_zero]
+    rw [← hEtaPow, map_pow] at h
+    exact (pow_eq_one_iff_of_nonneg (by positivity) hnNeZero).1 h
+  have hEtaNeZero : η ≠ 0 := fun h => by simp [h] at hValEtaOne
+  have hRhoNeZero : ρ a ≠ 0 := by
+    intro h; apply hEtaNeZero; rw [haEq10, h, mul_zero]
   have hz' : ρ ∘ Q.scale_transfer_props a⁻¹ z.2 = Q.scale_transfer_props η⁻¹ (Q.scale_transfer_props μ' (ρ ∘ z.2)) := by
     funext q
     simp only [Function.comp_apply, System.scale_transfer_props, map_mul, map_zpow₀, map_inv₀]
-    rw [hEtaDef, ← mul_assoc, ← mul_zpow]
+    rw [haEq10, ← mul_assoc, ← mul_zpow]
     congr 2
     field_simp
-  obtain ⟨l, hl⟩ := hunit η⁻¹ ((hVal2 _).2 (by rw [map_inv₀, hEtaLe, inv_one]))
-  rw [hVal2] at hl
-  have hScaleEq17 : ∀ q, v₁ (Q.scale_transfer_props η⁻¹ (Q.scale_transfer_props μ' (ρ ∘ z.2)) q) =
-      v₁ (Q.scale_transfer_props μ' (ρ ∘ z.2) q) := by
+  obtain ⟨l, hl⟩ := hunit η⁻¹ ((hValOneIff _).2 (by rw [map_inv₀, hValEtaOne, inv_one]))
+  rw [hValOneIff] at hl
+  have hValScaleEq : ∀ q, v₁ (Q.scale_transfer_props η⁻¹ (Q.scale_transfer_props μ' (ρ ∘ z.2)) q) = v₁ (Q.scale_transfer_props μ' (ρ ∘ z.2) q) := by
     intro q
     show v₁ (η⁻¹ ^ Q.wt q * Q.scale_transfer_props μ' (ρ ∘ z.2) q) = _
-    rw [map_mul, map_zpow₀, map_inv₀, hEtaLe, inv_one, one_zpow, one_mul]
+    rw [map_mul, map_zpow₀, map_inv₀, hValEtaOne, inv_one, one_zpow, one_mul]
   refine ⟨fun q => ?_, ⟨l, ?_⟩, ?_⟩
   · have h1 : v₁ (ρ (Q.scale_transfer_props a⁻¹ z.2 q)) ≤ 1 := by
-      rw [show ρ (Q.scale_transfer_props a⁻¹ z.2 q) = (ρ ∘ Q.scale_transfer_props a⁻¹ z.2) q from rfl, hz', hScaleEq17]
+      rw [show ρ (Q.scale_transfer_props a⁻¹ z.2 q) = (ρ ∘ Q.scale_transfer_props a⁻¹ z.2) q from rfl, hz', hValScaleEq]
       exact hint q
-    rw [hPowBound8] at h1
+    rw [hPowEq37] at h1
     exact (pow_le_one_iff_of_nonneg (by positivity) hk.ne').1 h1
   · have h1 : v₁ (ρ (aeval (Q.scale_transfer_props a⁻¹ z.2) (Q.δ z.1 l))) = 1 := by
       rw [hρ, ← MvPolynomial.aeval_algebraMap_apply, ← hρ, hz']
       exact hl
-    rw [hPowBound8] at h1
+    rw [hPowEq37] at h1
     exact (pow_eq_one_iff_of_nonneg (by positivity) hk.ne').1 h1
   have hc : Q.scale_transfer_props μ' (ρ ∘ z.2) p ∈ IntermediateField.adjoin F (Set.range (Q.scale_transfer_props μ' (ρ ∘ z.2))) :=
     IntermediateField.subset_adjoin _ _ ⟨p, rfl⟩
   have hT : HasBaseFieldValues F v₁ (insert η (Set.range (Q.scale_transfer_props μ' (ρ ∘ z.2)))) := by
-    refine hTransfer34 F E₁ v₁ _ η (Polynomial.X ^ n - Polynomial.C (Q.scale_transfer_props μ' (ρ ∘ z.2) p)) hAgreement
-      (Polynomial.monic_X_pow_sub_C _ hnNonneg) (fun i => ?_) ?_ ?_
+    refine hTransfer34 F E₁ v₁ _ η (Polynomial.X ^ n - Polynomial.C (Q.scale_transfer_props μ' (ρ ∘ z.2) p)) hValSpec
+      (Polynomial.monic_X_pow_sub_C _ hnNeZero) (fun i => ?_) ?_ ?_
     · rw [Polynomial.coeff_sub, Polynomial.coeff_X_pow, Polynomial.coeff_C]
       split_ifs with h1 h2 h2
-      · exact absurd (h1.symm.trans h2) hnNonneg
+      · exact absurd (h1.symm.trans h2) hnNeZero
       · rw [sub_zero]
         exact ⟨one_mem _, by rw [map_one]⟩
       · rw [zero_sub]
         exact ⟨neg_mem hc, by rw [map_neg_eq_map, hp1]⟩
       · rw [sub_zero]
         exact ⟨zero_mem _, by rw [map_zero]; exact zero_le_one⟩
-    · rw [Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C, hEtaAux10, sub_self]
+    · rw [Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C, hEtaPow, sub_self]
     · rw [Polynomial.derivative_sub, Polynomial.derivative_C, sub_zero, Polynomial.derivative_X_pow,
-        Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X, map_mul, map_pow, hEtaLe, one_pow,
-        mul_one, hvSpec]
+        Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X, map_mul, map_pow, hValEtaOne, one_pow,
+        mul_one, hValNatOne]
   intro b hb
-  have hEtaAux11 : η ∈ IntermediateField.adjoin F (insert η (Set.range (Q.scale_transfer_props μ' (ρ ∘ z.2)))) :=
+  have hEtaMem : η ∈ IntermediateField.adjoin F (insert η (Set.range (Q.scale_transfer_props μ' (ρ ∘ z.2)))) :=
     IntermediateField.subset_adjoin _ _ (Set.mem_insert _ _)
   have hμ0 : algebraMap F E₁ μ ≠ 0 := (map_ne_zero _).2 hμ
-  have hMapEq12 : IsScalarTower.toAlgHom F E E₁ b ∈
+  have hbMem : IsScalarTower.toAlgHom F E E₁ b ∈
       IntermediateField.adjoin F (insert η (Set.range (Q.scale_transfer_props μ' (ρ ∘ z.2)))) := by
     have hb' : IsScalarTower.toAlgHom F E E₁ b ∈ (IntermediateField.adjoin F
         (Set.range (Fin.append (Q.scale_transfer_props a⁻¹ x') (Q.scale_transfer_props a⁻¹ z.2)))).map (IsScalarTower.toAlgHom F E E₁) :=
@@ -212,29 +211,28 @@ theorem place_transfer_of_scaling_simple_root : GoodReductionFromPlaceFacts := b
     rintro _ ⟨_, ⟨q, rfl⟩, rfl⟩
     refine Fin.addCases (fun q => ?_) (fun q => ?_) q
     · rw [Fin.append_left]
-      have hq := congrFun hxRelation q
+      have hq := congrFun hxEq q
       simp only [Function.comp_apply, System.scale_transfer_props] at hq
-      have hMapScale : IsScalarTower.toAlgHom F E E₁ (Q.scale_transfer_props a⁻¹ x' q) =
+      have hScaleMapEq : IsScalarTower.toAlgHom F E E₁ (Q.scale_transfer_props a⁻¹ x' q) =
           η⁻¹ ^ Q.wt q * algebraMap F E₁ (μ ^ Q.wt q * x q) := by
         rw [IsScalarTower.toAlgHom_apply, System.scale_transfer_props, map_mul, map_mul, map_zpow₀, map_zpow₀, ← hρ, hq, map_inv₀,
           ← mul_assoc, ← mul_assoc, ← mul_zpow, ← mul_zpow]
         congr 2
-        rw [hEtaDef, hScaleRewrite]
+        rw [haEq10, hScaleRewrite]
         field_simp
-      rw [hMapScale]
-      exact mul_mem (zpow_mem (inv_mem hEtaAux11) _) (IntermediateField.algebraMap_mem _ _)
+      rw [hScaleMapEq]
+      exact mul_mem (zpow_mem (inv_mem hEtaMem) _) (IntermediateField.algebraMap_mem _ _)
     · rw [Fin.append_right]
-      have hMapScaleZ : IsScalarTower.toAlgHom F E E₁ (Q.scale_transfer_props a⁻¹ z.2 q) =
-          Q.scale_transfer_props η⁻¹ (Q.scale_transfer_props μ' (ρ ∘ z.2)) q := by
+      have hMapScaleZ : IsScalarTower.toAlgHom F E E₁ (Q.scale_transfer_props a⁻¹ z.2 q) = Q.scale_transfer_props η⁻¹ (Q.scale_transfer_props μ' (ρ ∘ z.2)) q := by
         rw [IsScalarTower.toAlgHom_apply, ← hρ]
         exact congrFun hz' q
       rw [hMapScaleZ]
       show η⁻¹ ^ Q.wt q * Q.scale_transfer_props μ' (ρ ∘ z.2) q ∈ _
-      exact mul_mem (zpow_mem (inv_mem hEtaAux11) _)
+      exact mul_mem (zpow_mem (inv_mem hEtaMem) _)
         (IntermediateField.subset_adjoin _ _ (Set.mem_insert_of_mem _ ⟨q, rfl⟩))
-  obtain ⟨c, hc⟩ := hT _ hMapEq12
+  obtain ⟨c, hc⟩ := hT _ hbMem
   refine ⟨c, ?_⟩
-  rw [IsScalarTower.toAlgHom_apply, IsScalarTower.algebraMap_apply F E E₁, ← hρ, hPowBound8, hPowBound8] at hc
+  rw [IsScalarTower.toAlgHom_apply, IsScalarTower.algebraMap_apply F E E₁, ← hρ, hPowEq37, hPowEq37] at hc
   exact (pow_left_inj₀ (by positivity) (by positivity) hk.ne').1 hc
 
 end ArithmeticCore.MilnorWood2.Cone

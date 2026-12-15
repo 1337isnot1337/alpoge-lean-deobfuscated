@@ -49,47 +49,47 @@ private theorem infinite_place_nonneg2 (v : InfinitePlace F) (x : F) : 0 ≤ v x
 
 theorem product_height_of_integral_basis_pairs {n n' : ℕ} {E E' : Submodule F K} {Λ Λ' : Submodule (𝓞 F) K}
     {N N' : InfinitePlace F → K → ℝ} {B : ℝ} (hB : 0 ≤ B) {f : Fin n → K} {lam : Fin n → ℝ} {f' : Fin n' → K}
-    {alpha2 : Fin n' → ℝ} (hf : IsReducedBasis E Λ N (Real.exp B) f lam)
-    (hf' : IsReducedBasis E' Λ' N' (Real.exp B) f' alpha2)
+    {lamPrime : Fin n' → ℝ} (hf : IsReducedBasis E Λ N (Real.exp B) f lam)
+    (hf' : IsReducedBasis E' Λ' N' (Real.exp B) f' lamPrime)
     (hΛ : ∀ s : Fin m → K, (∀ i, s i ∈ Λ) → ∏ i, s i ∈ Λ') (hN : ∀ v, ∀ s ∈ E, 0 ≤ N v s)
     (hmul : ∀ v (s : Fin m → K), (∀ i, s i ∈ E) → N' v (∏ i, s i) ≤ Real.exp B * ∏ i, N v (s i))
-    (hLamBound : ∀ a, lam a ≤ Real.exp B) (hLamEq : ∀ a, Real.exp (-B) ≤ alpha2 a) :
+    (hLamUpper2 : ∀ a, lam a ≤ Real.exp B) (hLamPrimeLower : ∀ a, Real.exp (-B) ≤ lamPrime a) :
     HasBoundedProductCoordinates F m f ((2 * m + 8) * B) := by
-  obtain ⟨N₀, hN₀, hSpanEq16, hidx⟩ := hf'.index
+  obtain ⟨N₀, hN₀, hCombo, hidx⟩ := hf'.index
   refine ⟨n', f', hf'.linearIndependent, fun τ => ?_⟩
   obtain ⟨c, hc⟩ := hidx _ (hΛ _ fun i => hf.mem (τ i))
   have hN0Ne : (N₀ : F) ≠ 0 := by exact_mod_cast hN₀.ne'
-  have hSqrtBound : ∏ i, f (τ i) = ∑ j, ((N₀ : F)⁻¹ * c j) • f' j := by
+  have hProdEq : ∏ i, f (τ i) = ∑ j, ((N₀ : F)⁻¹ * c j) • f' j := by
     rw [← one_smul F (∏ i, f (τ i)), ← inv_mul_cancel₀ hN0Ne, ← smul_smul, hc, Finset.smul_sum]
     simp_rw [smul_smul]
-  refine ⟨fun j => (N₀ : F)⁻¹ * c j, fun j => ?_, hSqrtBound⟩
+  refine ⟨fun j => (N₀ : F)⁻¹ * c j, fun j => ?_, hProdEq⟩
   have hE : ∀ a, f a ∈ E := fun a => hf.span_eq ▸ Submodule.subset_span ⟨a, rfl⟩
-  have hNBound3 : ∀ v, N' v (∏ i, f (τ i)) ≤ Real.exp B * Real.exp (m * B) := by
+  have hProdLe : ∀ v, N' v (∏ i, f (τ i)) ≤ Real.exp B * Real.exp (m * B) := by
     intro v
     refine (hmul v _ fun i => hE _).trans (mul_le_mul_of_nonneg_left ?_ (Real.exp_pos B).le)
     have := Finset.prod_le_prod₀ (s := Finset.univ) (fun i _ => hN v _ (hE (τ i)))
-      fun i _ => (hf.norm_le v (τ i)).trans (hLamBound _)
+      fun i _ => (hf.norm_le v (τ i)).trans (hLamUpper2 _)
     rwa [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← Real.exp_nat_mul] at this
-  have hTAux2 : ∀ v : InfinitePlace F, v ((N₀ : F)⁻¹ * c j) ≤ Real.exp ((m + 3) * B) := by
+  have hCoeffLe : ∀ v : InfinitePlace F, v ((N₀ : F)⁻¹ * c j) ≤ Real.exp ((m + 3) * B) := by
     intro v
-    have h1 := hf'.abs_le_inv_diag_add v (fun j => (N₀ : F)⁻¹ * c j) j
-    rw [← hSqrtBound] at h1
+    have h1 := hf'.coordBound2 v (fun j => (N₀ : F)⁻¹ * c j) j
+    rw [← hProdEq] at h1
     have h2 : v ((N₀ : F)⁻¹ * c j) * Real.exp (-B) ≤ Real.exp B * (Real.exp B * Real.exp (m * B)) :=
-      (mul_le_mul_of_nonneg_left (hLamEq j) (infinite_place_nonneg2 v _)).trans
-        (h1.trans (mul_le_mul_of_nonneg_left (hNBound3 v) (Real.exp_pos B).le))
+      (mul_le_mul_of_nonneg_left (hLamPrimeLower j) (infinite_place_nonneg2 v _)).trans
+        (h1.trans (mul_le_mul_of_nonneg_left (hProdLe v) (Real.exp_pos B).le))
     rw [← Real.exp_add, ← Real.exp_add, ← le_div_iff₀ (Real.exp_pos _), ← Real.exp_sub] at h2
     exact h2.trans_eq (by ring_nf)
-  have hcSpec : ∀ v : InfinitePlace F, v (c j : F) ≤ Real.exp ((m + 4) * B) := by
+  have hcLe : ∀ v : InfinitePlace F, v (c j : F) ≤ Real.exp ((m + 4) * B) := by
     intro v
     rw [← mul_inv_cancel_left₀ hN0Ne (c j : F), map_mul, infinite_place_nat_cast7]
     calc (N₀ : ℝ) * v ((N₀ : F)⁻¹ * c j) ≤ Real.exp B * Real.exp ((m + 3) * B) :=
-          mul_le_mul hSpanEq16 (hTAux2 v) (infinite_place_nonneg2 v _) (Real.exp_pos B).le
+          mul_le_mul hCombo (hCoeffLe v) (infinite_place_nonneg2 v _) (Real.exp_pos B).le
       _ = Real.exp ((m + 4) * B) := by rw [← Real.exp_add]; ring_nf
-  have hc1 := ht_integer_le_log (c j) (Real.one_le_exp (by positivity)) hcSpec
+  have hc1 := ht_integer_le_log (c j) (Real.one_le_exp (by positivity)) hcLe
   rw [Real.log_exp] at hc1
-  have hlog : Real.log N₀ ≤ B := by
+  have hLogN0Le : Real.log N₀ ≤ B := by
     rw [Real.log_le_iff_le_exp (by exact_mod_cast hN₀)]
-    exact hSpanEq16
+    exact hCombo
   have h3 : 0 ≤ ((m : ℝ) + 3) * B := by positivity
   have := ht_mul_le (N₀ : F)⁻¹ (c j : F)
   rw [ht_inv] at this

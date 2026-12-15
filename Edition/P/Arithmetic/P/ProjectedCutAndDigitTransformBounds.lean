@@ -10,7 +10,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone TowerApproximation
 
 namespace ProjectedCutComparison
@@ -156,7 +156,7 @@ theorem control_fourth_term : ProjectedCutComparison := by
   have hNondegComboE : ∀ s, Uniform2 (linearCombo E₁ E₂ s) := fun s => (nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hE s)).1
   have fL : ∀ s, determinedBy (linearCombo A₁ A₂ s) (pair2 A₁ A₂) := line_point_factors_through (fst_factors_through_pair _ _) (snd_factors_through_pair _ _)
   have fL' : ∀ s, determinedBy (linearCombo E₁ E₂ s) (pair2 E₁ E₂) := line_point_factors_through (fst_factors_through_pair _ _) (snd_factors_through_pair _ _)
-  have hLinePairNondeg : ∀ s, Uniform2 (pair2 (linearCombo A₁ A₂ s) (linearCombo E₁ E₂ s)) :=
+  have hPairLin : ∀ s, Uniform2 (pair2 (linearCombo A₁ A₂ s) (linearCombo E₁ E₂ s)) :=
       fun s => nondegenerate_pair_linear_forms (hNondegenerate9 s) (hNondegComboE s) (hi.mono (fL s) (fL' s))
   have hNondegComboPair : ∀ s, Uniform2 (pair2 (linearCombo E₁ E₂ s) (linearCombo A₁ A₂ s)) := fun s =>
     nondegenerate_pair_linear_forms (hNondegComboE s) (hNondegenerate9 s) (hi.symm.mono (fL' s) (fL s))
@@ -166,10 +166,10 @@ theorem control_fourth_term : ProjectedCutComparison := by
   have u₂' : Uniform2 (pair2 (reduce2 p j ∘ E₂) (reduce2 p j ∘ A₂)) :=
       RowInterpolation.nondegenerate_pair_reduce (Nat.le_succ j) (Nat.le_succ j)
     (nondegenerate_pair_linear_forms hNondegE hAFirst (hi.symm.mono (snd_factors_through_pair _ _) (snd_factors_through_pair _ _)))
-  have hUpAE : ∀ z : LevelFunction W j, z.up (j + 1) (fun ω => A₂ ω + E₂ ω) = z fun ω =>
+  have hUpSum : ∀ z : LevelFunction W j, z.up (j + 1) (fun ω => A₂ ω + E₂ ω) = z fun ω =>
       (reduce2 p j ∘ A₂) ω + (reduce2 p j ∘ E₂) ω :=
     fun z => congrArg z (RowInterpolation.reduce_comp_add (Nat.le_succ j) _ _)
-  have hUpEA : ∀ z : LevelFunction W j, z.up (j + 1) (fun ω => E₂ ω + A₂ ω) = z fun ω =>
+  have hUpSumComm : ∀ z : LevelFunction W j, z.up (j + 1) (fun ω => E₂ ω + A₂ ω) = z fun ω =>
       (reduce2 p j ∘ E₂) ω + (reduce2 p j ∘ A₂) ω :=
     fun z => congrArg z (RowInterpolation.reduce_comp_add (Nat.le_succ j) _ _)
   refine ⟨fun h₁ h₂ => ?_, fun h₁ h₂ => ?_⟩
@@ -203,11 +203,11 @@ theorem control_fourth_term : ProjectedCutComparison := by
       intro v
       rw [smul_box2, smul_box2, smul_box2, smul_comm σ l, smul_comm σ l, (eqv_up_succ hd.symmetric2.2.1.eqv) σ _ hAFirst,
           hx.eqv σ _ (hNondegenerate9 _),
-        hRenameComboA, σ₂, (eqv_up_succ hy').perm_apply_eq_of_fixes_torsion hNondegE σ hRenameE, hy.perm_apply_eq_of_fixes_torsion (hNondegComboE _) σ (hRenameComboE _), hUpAE]
-      exact (dist_box_eq_of_compatible _ _ _ _).trans ((add_le_add (h₂ _ _ secondVolume) (h₁ _ _ (hLinePairNondeg _))).trans_eq (by ring))
+        hRenameComboA, σ₂, (eqv_up_succ hy').perm_apply_eq_of_fixes_torsion hNondegE σ hRenameE, hy.perm_apply_eq_of_fixes_torsion (hNondegComboE _) σ (hRenameComboE _), hUpSum]
+      exact (dist_box_eq_of_compatible _ _ _ _).trans ((add_le_add (h₂ _ _ secondVolume) (h₁ _ _ (hPairLin _))).trans_eq (by ring))
     have main := projected_cut_approx_rename hp hd hy hy' hr ht hπ hA hE hi σ keep hPairDeterminedByRename hσ
     rw [smul_box2, hq.eqv σ _ (hNondegenerate9 6), hRenameComboA, hr.1.perm_apply_eq_of_fixes_torsion (hNondegComboE 6) σ (hRenameComboE 6)] at main
-    exact approx_le_of_one_uniform_pair hq.eqv hr.1 (hLinePairNondeg 6) (main.trans_eq (by ring))
+    exact approx_le_of_one_uniform_pair hq.eqv hr.1 (hPairLin 6) (main.trans_eq (by ring))
   ·
     obtain ⟨σ, σ₁, σ₂, σA⟩ := exists_rename_add_independent_pair hE hi.symm (fst_factors_through_pair A₁ A₂) (snd_factors_through_pair A₁ A₂)
     have hRenameComboE : ∀ s, rename2 σ (linearCombo E₁ E₂ s) = fun ω => linearCombo E₁ E₂ s ω + linearCombo A₁ A₂ s ω := fun s => by
@@ -237,7 +237,7 @@ theorem control_fourth_term : ProjectedCutComparison := by
               (l • x (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ y (linearCombo E₁ E₂ (sampleDegrees v)))) ≤ 2 * d := by
       intro v
       rw [smul_box2, smul_box2, smul_box2, smul_comm σ l, smul_comm σ l, (eqv_up_succ hd.symmetric2.2.1.eqv).perm_apply_eq_of_fixes_torsion hAFirst σ hRenameA,
-        hx.eqv.perm_apply_eq_of_fixes_torsion (hNondegenerate9 _) σ (hRenameComboA _), (eqv_up_succ hy') σ _ hNondegE, hy σ _ (hNondegComboE _), σ₂, hRenameComboE, hUpEA]
+        hx.eqv.perm_apply_eq_of_fixes_torsion (hNondegenerate9 _) σ (hRenameComboA _), (eqv_up_succ hy') σ _ hNondegE, hy σ _ (hNondegComboE _), σ₂, hRenameComboE, hUpSumComm]
       refine (dist_box_eq_of_compatible _ _ _ _).trans ((add_le_add ?_ ?_).trans_eq (two_mul d).symm)
       · rw [box_comm (l • _), box_comm (l • _)]
         exact h₂ _ _ u₂'
@@ -248,7 +248,7 @@ theorem control_fourth_term : ProjectedCutComparison := by
         box_comm (q _)] at main
     exact approx_le_of_one_uniform_pair hr.1 hq.eqv (hNondegComboPair 6) (main.trans_eq (by ring))
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -258,7 +258,7 @@ section
 
 open scoped NNReal
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 namespace VarianceDistanceBound
@@ -302,7 +302,7 @@ theorem compare_scales : VarianceDistanceBound := by
   rw [mul_sub, ← ha, ← hb]
   nlinarith
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -312,7 +312,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions AuxiliaryTheory.PrimeCoordinates.DigitPartitionGeometry MetricCone
 
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ}
@@ -372,19 +372,19 @@ theorem pre_addition : PreLineDecomposition := by
   set basePair := pair2 (slotCompression p 0 ∘ A₁) (slotCompression p 0 ∘ A₂)
   set H := linearCombo (down3 p j ∘ A₁) (down3 p j ∘ A₂) s
   have uH : Uniform2 H := (nondegenerate_pair_iff.1 (nondegenerate_line_point_pair high s)).1
-  have hHDetermined : determinedBy H (pair2 (down3 p j ∘ A₁) (down3 p j ∘ A₂)) :=
+  have hDownPair : determinedBy H (pair2 (down3 p j ∘ A₁) (down3 p j ∘ A₂)) :=
       line_point_factors_through (fst_factors_through_pair _ _) (snd_factors_through_pair _ _) s
   have hDownEq : down3 p j ∘ linearCombo A₁ A₂ s = fun ω => H ω + κ (basePair ω) := funext fun ω => hκ (A₁ ω) (A₂ ω)
   have carry : c • partitionValue W basePair ⊞₂ x (fun ω => H ω + κ (basePair ω)) = c • partitionValue W basePair ⊞₂ x H := by
-    rw [box_comm, shift_eq_of_le_partition hx.eqv hxF uH (ind.symm.mono hHDetermined fun _ _ e => e) κ, box_comm]
+    rw [box_comm, shift_eq_of_le_partition hx.eqv hxF uH (ind.symm.mono hDownPair fun _ _ e => e) κ, box_comm]
   show (c • partitionValue W (slotCompression p 0 ∘ linearCombo A₁ A₂ s) ⊞₂ x (down3 p j ∘ linearCombo A₁ A₂ s)) ⊞₂
       (c • partitionValue W (slotCompression p 0 ∘ A₂) ⊞₂ x' (down3 p j ∘ A₂)) = _
   rw [s₁, s₂, first_digit_partition_line_invariant, hDownEq, carry]
   exact (dist_box_and_assoc_of_indep ind ((polar_partitionElement low.1).smul c) (fixed_smul (partitionElement_fixedByStabilizer low.1) c)
-      ((hx.eqv.perm_apply_eq_of_fixes_torsion uH).mono hHDetermined)
+      ((hx.eqv.perm_apply_eq_of_fixes_torsion uH).mono hDownPair)
     ((hx'.eqv.perm_apply_eq_of_fixes_torsion hAFirst).mono (snd_factors_through_pair _ _))).2.symm
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -394,7 +394,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone AuxiliaryTheory.PrimeCoordinates.DigitPartitionGeometry
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {j : ℕ}
@@ -432,12 +432,12 @@ private theorem pre_smul_partition (c : ℝ≥0) {L : SampleDomain → ZMod (p ^
   simp only [pre]
   rw [split, smul_box]
 
-private theorem pre_mono (hMainApp : PreLineDecomposition) {c : ℝ≥0} {x x' : LevelFunction W j} (hx : EquivariantPolarFamily x)
+private theorem pre_mono (evalLinear : PreLineDecomposition) {c : ℝ≥0} {x x' : LevelFunction W j} (hx : EquivariantPolarFamily x)
     (hF : Le x fun E => c • partitionValue W E)
     (hx' : EquivariantPolarFamily x') (h : Le x x') : Le (pre c x) (pre c x') := by
   intro L L' hL
-  have one := hMainApp hx hF hx' L L' hL 1
-  have zero := hMainApp hx hF hx' L L' hL 0
+  have one := evalLinear hx hF hx' L L' hL 1
+  have zero := evalLinear hx hF hx' L L' hL 0
   rw [linePoint_one, linePoint_one, h _ _ (nondegenerate_pair_comp_balanced hL (balanced_down j) (balanced_down j))] at one
   rw [linePoint_zero2, linePoint_zero2] at zero
   rw [one, zero]
@@ -448,7 +448,7 @@ theorem pre_bounds_of_addition (hPreLineDecomposition : PreLineDecomposition) : 
   have := pre_mono hPreLineDecomposition hx hF (symmetric_smul_partition c) hF L L' hL
   rwa [pre_smul_partition c (nondegenerate_pair_iff.1 hL).2.1] at this
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 

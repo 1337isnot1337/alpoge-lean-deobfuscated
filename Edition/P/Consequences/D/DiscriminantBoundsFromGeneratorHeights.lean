@@ -51,13 +51,13 @@ private lemma abs_discr_le_integral_basis_discr {ι : Type*} [Fintype ι] [Decid
   have hZNeZero : z ≠ 0 := by
     rintro rfl
     exact Algebra.discr_not_zero_of_basis ℚ b (by simpa using key)
-  have hLt : (1 : ℚ) ≤ (z : ℚ) ^ 2 := by
+  have hOneLeZSq : (1 : ℚ) ≤ (z : ℚ) ^ 2 := by
     have : (1 : ℤ) ≤ z ^ 2 := by
       have := sq_pos_of_ne_zero hZNeZero
       omega
     exact_mod_cast this
   rw [key, abs_mul, abs_of_nonneg (sq_nonneg (z : ℚ))]
-  exact le_mul_of_one_le_left (abs_nonneg _) hLt
+  exact le_mul_of_one_le_left (abs_nonneg _) hOneLeZSq
 
 private lemma abs_discr_le_of_embedding_bound {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι ℚ K)
     (hb : ∀ i, IsIntegral ℤ (b i)) {M : ℝ} (hM : ∀ i (σ : K →+* ℂ), ‖σ (b i)‖ ≤ M) :
@@ -66,7 +66,7 @@ private lemma abs_discr_le_of_embedding_bound {ι : Type*} [Fintype ι] [Decidab
   have hcard : Fintype.card ι = finrank ℚ K := (finrank_eq_card_basis b).symm
   let eq : ι ≃ (K →ₐ[ℚ] ℂ) := Fintype.equivOfCardEq (by rw [AlgHom.card, hcard])
   have h := Algebra.discr_eq_det_embeddingsMatrixReindex_pow_two ℚ ℂ (⇑b) eq
-  have hDetAux4 : ‖(Algebra.embeddingsMatrixReindex ℚ ℂ (⇑b) eq).det‖ ≤
+  have hDetNormLe : ‖(Algebra.embeddingsMatrixReindex ℚ ℂ (⇑b) eq).det‖ ≤
       (finrank ℚ K).factorial * M ^ finrank ℚ K := by
     have := Matrix.det_le (abv := NormedField.toAbsoluteValue ℂ)
       (A := Algebra.embeddingsMatrixReindex ℚ ℂ (⇑b) eq) (x := M) ?_
@@ -80,7 +80,7 @@ private lemma abs_discr_le_of_embedding_bound {ι : Type*} [Fintype ι] [Decidab
   calc |(discr K : ℝ)| = ((|(discr K : ℚ)| : ℚ) : ℝ) := by push_cast; rfl
     _ ≤ |(Algebra.discr ℚ b : ℝ)| := by exact_mod_cast h1
     _ = _ := h2
-    _ ≤ _ := pow_le_pow_left₀ (norm_nonneg _) hDetAux4 2
+    _ ≤ _ := pow_le_pow_left₀ (norm_nonneg _) hDetNormLe 2
 
 omit [NumberField K] in
 private lemma products_up_to_mono {k : ℕ} (v : Fin k → K) {m n : ℕ} (h : m ≤ n) :
@@ -172,12 +172,12 @@ private lemma span_products_finrank_sub_one {k : ℕ} (v : Fin k → K) (hWitnes
       · exact Or.inl htop
       right
       have hmono := Submodule.span_mono (R := ℚ) (products_up_to_mono v n.le_succ)
-      have hNonzero : Submodule.span ℚ (productsUpTo v n) ≠ ⊤ := fun h' =>
+      have hSpanNeTop : Submodule.span ℚ (productsUpTo v n) ≠ ⊤ := fun h' =>
         htop (eq_top_iff.2 (h' ▸ hmono))
       rcases ih with ih | ih
-      · exact absurd ih hNonzero
+      · exact absurd ih hSpanNeTop
       have hlt : Submodule.span ℚ (productsUpTo v n) < Submodule.span ℚ (productsUpTo v (n + 1)) :=
-        lt_of_le_of_ne hmono fun h' => hNonzero (span_eq_top_of_stabilization hWitness h'.symm)
+        lt_of_le_of_ne hmono fun h' => hSpanNeTop (span_eq_top_of_stabilization hWitness h'.symm)
       have := Submodule.finrank_lt_finrank_of_lt hlt
       omega
   rcases step (finrank ℚ K - 1) with h | h
@@ -193,9 +193,9 @@ private theorem log_discr_le_with_factorial (r : ℕ) (K : Type) [Field K] [Numb
     Real.log |(discr K : ℝ)| ≤ finrank ℚ K * (4 * r ^ 2 * T + 2 * Real.log r.factorial) := by
   classical
   set d := finrank ℚ K with hd
-  have hdNonneg : 0 < d := finrank_pos
-  have hdR : (0 : ℝ) < d := by exact_mod_cast hdNonneg
-  choose n hnNonneg hnle hScaledIntegral using fun j => exists_nat_le_mulHeight₁ (u j)
+  have hdPos : 0 < d := finrank_pos
+  have hdR : (0 : ℝ) < d := by exact_mod_cast hdPos
+  choose n hnPos13 hnle hHeightLe48 using fun j => exists_nat_le_mulHeight₁ (u j)
   set v : Fin k → K := fun j => (n j : K) * u j with hvDef
   have hH : ∀ j, mulHeight₁ (u j) ≤ Real.exp (d * T) := by
     intro j
@@ -222,46 +222,46 @@ private theorem log_discr_le_with_factorial (r : ℕ) (K : Type) [Field K] [Numb
     rw [eq_top_iff, ← htop]
     refine Algebra.adjoin_le ?_
     rintro _ ⟨j, rfl⟩
-    have hnj : (n j : K) ≠ 0 := by exact_mod_cast hnNonneg j
+    have hnj : (n j : K) ≠ 0 := by exact_mod_cast hnPos13 j
     have : u j = ((n j : ℚ)⁻¹ : ℚ) • v j := by
       rw [Algebra.smul_def, hvDef]
       simp only [map_inv₀, map_natCast]
       field_simp
     rw [this]
     exact Subalgebra.smul_mem _ (Algebra.subset_adjoin (Set.mem_range_self j)) _
-  obtain ⟨t, htSpec, hSpan, hli⟩ := exists_linearIndependent ℚ (productsUpTo v (d - 1))
-  have hSpanEq : ⊤ ≤ Submodule.span ℚ (Set.range ((↑) : t → K)) := by
-    rw [Subtype.range_coe, hSpan, span_products_finrank_sub_one v hadj]
-  let b := Basis.mk hli hSpanEq
+  obtain ⟨t, htSubset, hSpanEq2, hli⟩ := exists_linearIndependent ℚ (productsUpTo v (d - 1))
+  have hTopLeSpan : ⊤ ≤ Submodule.span ℚ (Set.range ((↑) : t → K)) := by
+    rw [Subtype.range_coe, hSpanEq2, span_products_finrank_sub_one v hadj]
+  let b := Basis.mk hli hTopLeSpan
   have : Finite t := Module.Finite.finite_basis b
   let : Fintype t := Fintype.ofFinite t
-  have hbIntegral : ∀ i, IsIntegral ℤ (b i) := fun i => by
+  have hIntegral : ∀ i, IsIntegral ℤ (b i) := fun i => by
     rw [Basis.mk_apply]
-    exact is_integral_of_mem_products_up_to (fun j => hScaledIntegral j) (htSpec i.2)
-  have hEmbeddingBound : ∀ i (σ : K →+* ℂ), ‖σ (b i)‖ ≤ R ^ d := fun i σ => by
+    exact is_integral_of_mem_products_up_to (fun j => hHeightLe48 j) (htSubset i.2)
+  have hEmbedNormLe : ∀ i (σ : K →+* ℂ), ‖σ (b i)‖ ≤ R ^ d := fun i σ => by
     rw [Basis.mk_apply]
-    exact (norm_embedding_product_le_pow hR σ (hWitness σ) (htSpec i.2)).trans (pow_le_pow_right₀ hR (Nat.sub_le d 1))
-  have hdisc := abs_discr_le_of_embedding_bound b hbIntegral hEmbeddingBound
+    exact (norm_embedding_product_le_pow hR σ (hWitness σ) (htSubset i.2)).trans (pow_le_pow_right₀ hR (Nat.sub_le d 1))
+  have hdisc := abs_discr_le_of_embedding_bound b hIntegral hEmbedNormLe
   have hpos : 0 < |(discr K : ℝ)| := abs_pos.2 (by exact_mod_cast discr_ne_zero K)
-  have hlog := Real.log_le_log hpos hdisc
+  have hLogLe := Real.log_le_log hpos hdisc
   have e1 : Real.log (((d.factorial : ℝ) * (R ^ d) ^ d) ^ 2) =
       2 * (Real.log d.factorial + d * d * (2 * d * T)) := by
     rw [Real.log_pow, Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow,
       hRDef, Real.log_exp]
     push_cast
     ring
-  rw [e1] at hlog
+  rw [e1] at hLogLe
   have hdr : (d : ℝ) ≤ r := by exact_mod_cast hr
   have hfac : Real.log d.factorial ≤ Real.log r.factorial :=
     Real.log_le_log (by positivity) (by exact_mod_cast Nat.factorial_le hr)
-  have hFactorialAux : 0 ≤ Real.log r.factorial :=
+  have hLogFactNonneg : 0 ≤ Real.log r.factorial :=
     Real.log_nonneg (by exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.factorial_ne_zero r))
-  have hBasicBound : (1 : ℝ) ≤ d := by exact_mod_cast hdNonneg
+  have hOneLeD : (1 : ℝ) ≤ d := by exact_mod_cast hdPos
   have hsq : (d : ℝ) ^ 2 ≤ (r : ℝ) ^ 2 := pow_le_pow_left₀ hdR.le hdr 2
   have hA : 4 * d * T * (d : ℝ) ^ 2 ≤ 4 * d * T * (r : ℝ) ^ 2 :=
     mul_le_mul_of_nonneg_left hsq (by positivity)
-  have hB : 0 ≤ ((d : ℝ) - 1) * Real.log r.factorial := mul_nonneg (by linarith) hFactorialAux
-  calc Real.log |(discr K : ℝ)| ≤ 2 * (Real.log d.factorial + d * d * (2 * d * T)) := hlog
+  have hB : 0 ≤ ((d : ℝ) - 1) * Real.log r.factorial := mul_nonneg (by linarith) hLogFactNonneg
+  calc Real.log |(discr K : ℝ)| ≤ 2 * (Real.log d.factorial + d * d * (2 * d * T)) := hLogLe
     _ ≤ d * (4 * r ^ 2 * T + 2 * Real.log r.factorial) := by nlinarith
 
 private theorem log_factorial_le_sq (r : ℕ) : Real.log r.factorial ≤ (r : ℝ) ^ 2 := by

@@ -237,8 +237,8 @@ theorem signed_minor_auxiliary_exists (hMN : SignedMinorProportionality) (hSepar
     exact mul_ne_zero (Int.cast_ne_zero.2 hMBound) hResNeZero hr1
   refine ⟨j₁, j₂, haBound, M₀, a, cc, g, s₀, t₀, H / J, ?_⟩
   exact
-    { derivation_det_ne_zero := hj
-      hDegreeLe5 := hJ
+    { hjNe6 := hj
+      hCountLe5 := hJ
       hMNe := hMBound
       hMHeight := by
         rw [hc, ← hP']

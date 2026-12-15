@@ -12,7 +12,7 @@ namespace ArithmeticResults
 
 open ArithmeticResults.ConductorCount2 WeierstrassCurve
 
-section Aux8
+section AuxEstimates4
 
 variable {R : Type*} [CommRing R] {q x y : R} {k l m : ℕ}
 
@@ -36,13 +36,13 @@ private lemma exact_pow_dvd_mul (hq : Prime q) (hx : q ^ m ∣ x ∧ ¬ q ^ (m +
     (hy : q ^ k ∣ y ∧ ¬ q ^ (k + 1) ∣ y) :
     q ^ (m + k) ∣ x * y ∧ ¬ q ^ (m + k + 1) ∣ x * y := by
   obtain ⟨⟨u, rfl⟩, hu⟩ := hx
-  obtain ⟨⟨v, rfl⟩, hWitness⟩ := hy
-  rw [pow_succ_dvd_pow_mul_iff hq] at hu hWitness
+  obtain ⟨⟨v, rfl⟩, hvSpec⟩ := hy
+  rw [pow_succ_dvd_pow_mul_iff hq] at hu hvSpec
   rw [show q ^ m * u * (q ^ k * v) = q ^ (m + k) * (u * v) by ring,
     pow_succ_dvd_pow_mul_iff hq]
-  exact ⟨dvd_mul_right _ _, fun h ↦ (hq.dvd_or_dvd h).elim hu hWitness⟩
+  exact ⟨dvd_mul_right _ _, fun h ↦ (hq.dvd_or_dvd h).elim hu hvSpec⟩
 
-end Aux8
+end AuxEstimates4
 
 private lemma pow_seven_dvd_disc_sub_cubic {p : ℕ} [Fact p.Prime] {W : WeierstrassCurve ℤ_[p]}
     (hW : HasCoefficientOrders2 W 1 1 2 2 3) : (p : ℤ_[p]) ^ 7 ∣ W.Δ - 16 * cubicDisc2 W := by
@@ -68,35 +68,35 @@ private lemma three_prime_not_dvd_four_or_sixteen : Prime ((3 : ℕ) : ℤ_[3]) 
     exact (dvd_add_right (dvd_mul_right _ _)).1 h
 
 theorem three_adic_star_disc_of_b8_order : ThreeTypeIStarBoundsOfB8 := by
-  intro hbEightVal n W hW h
-  obtain ⟨hq, h4, hSixteenLe⟩ := three_prime_not_dvd_four_or_sixteen
+  intro hThreePrime n W hW h
+  obtain ⟨hq, h4, hNotDvd⟩ := three_prime_not_dvd_four_or_sixteen
   rcases n with _ | n
   · obtain ⟨hc, hd⟩ := hW
-    refine hd (hq.pow_dvd_of_dvd_mul_left 7 hSixteenLe ?_)
+    refine hd (hq.pow_dvd_of_dvd_mul_left 7 hNotDvd ?_)
     simpa using dvd_sub ((pow_dvd_pow _ (by omega)).trans h) (pow_seven_dvd_disc_sub_cubic hc)
-  obtain ⟨⟨⟨h₁, h₂, h₃, h₄, h₆⟩, h₂'⟩, hActionAux⟩ := hW
-  obtain ⟨hAuxBound, hInvPow8⟩ := hbEightVal 3 W (n + 1) (by omega) ⟨⟨h₁, h₂, h₃, h₄, h₆⟩, h₂'⟩ hActionAux
+  obtain ⟨⟨⟨h₁, h₂, h₃, h₄, h₆⟩, h₂'⟩, hExtra⟩ := hW
+  obtain ⟨hAuxBound, hInvPow8⟩ := hThreePrime 3 W (n + 1) (by omega) ⟨⟨h₁, h₂, h₃, h₄, h₆⟩, h₂'⟩ hExtra
   set q : ℤ_[3] := ((3 : ℕ) : ℤ_[3])
   have hb2 : q ^ 1 ∣ W.b₂ ∧ ¬ q ^ (1 + 1) ∣ W.b₂ := by
     rw [b₂, sq]
     refine ⟨dvd_add (dvd_mul_of_dvd_left h₁ W.a₁) (dvd_mul_of_dvd_right h₂ 4),
       fun h ↦ h₂' (hq.pow_dvd_of_dvd_mul_left 2 h4 ?_)⟩
     simpa using dvd_sub h (pow_add_dvd_mul h₁ h₁)
-  have hProductEstimate : q ^ ((n + 6) / 2) ∣ W.b₄ :=
+  have hb4Dvd : q ^ ((n + 6) / 2) ∣ W.b₄ :=
     dvd_add (dvd_mul_of_dvd_right h₄ 2) (pow_dvd_mul_of_le_add (by omega) h₁ h₃)
-  have hLeMul : q ^ (n + 4) ∣ W.b₆ := by
+  have hb6Dvd : q ^ (n + 4) ∣ W.b₆ := by
     rw [b₆, sq]
     exact dvd_add (pow_dvd_mul_of_le_add (by omega) h₃ h₃) (dvd_mul_of_dvd_right h₆ 4)
-  have hMainBound := exact_pow_dvd_mul hq (exact_pow_dvd_mul hq hb2 hb2) ⟨hAuxBound, hInvPow8⟩
-  rw [show 1 + 1 + (n + 1 + 4) = n + 7 by omega] at hMainBound
+  have hProdDvd := exact_pow_dvd_mul hq (exact_pow_dvd_mul hq hb2 hb2) ⟨hAuxBound, hInvPow8⟩
+  rw [show 1 + 1 + (n + 1 + 4) = n + 7 by omega] at hProdDvd
   have hΔ : ¬ q ^ (n + 7 + 1) ∣ W.Δ := by
     rw [show W.Δ = -(W.b₂ * W.b₂ * W.b₈) +
         (9 * (W.b₂ * W.b₄ * W.b₆) - 8 * (W.b₄ * (W.b₄ * W.b₄)) - 27 * (W.b₆ * W.b₆)) by
       rw [Δ]; ring]
-    refine pow_not_dvd_add_of_dvd_right (by rw [dvd_neg]; exact hMainBound.2) (dvd_sub (dvd_sub ?_ ?_) ?_)
-    · exact dvd_mul_of_dvd_right (pow_dvd_mul_of_le_add (by omega) (pow_add_dvd_mul hb2.1 hProductEstimate) hLeMul) 9
-    · exact dvd_mul_of_dvd_right (pow_dvd_mul_of_le_add (by omega) hProductEstimate (pow_add_dvd_mul hProductEstimate hProductEstimate)) 8
-    · exact dvd_mul_of_dvd_right (pow_dvd_mul_of_le_add (by omega) hLeMul hLeMul) 27
+    refine pow_not_dvd_add_of_dvd_right (by rw [dvd_neg]; exact hProdDvd.2) (dvd_sub (dvd_sub ?_ ?_) ?_)
+    · exact dvd_mul_of_dvd_right (pow_dvd_mul_of_le_add (by omega) (pow_add_dvd_mul hb2.1 hb4Dvd) hb6Dvd) 9
+    · exact dvd_mul_of_dvd_right (pow_dvd_mul_of_le_add (by omega) hb4Dvd (pow_add_dvd_mul hb4Dvd hb4Dvd)) 8
+    · exact dvd_mul_of_dvd_right (pow_dvd_mul_of_le_add (by omega) hb6Dvd hb6Dvd) 27
   exact hΔ ((pow_dvd_pow _ (by omega)).trans h)
 
 end ArithmeticResults

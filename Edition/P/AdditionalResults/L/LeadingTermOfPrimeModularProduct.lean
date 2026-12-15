@@ -93,7 +93,7 @@ private lemma qExpansion_mul2 {N a b : ℕ} {c d : ℕ → ℂ} {f g : ℍ → �
   have hfSummable := sf τ
   have hgSummable := sg τ
   set z := Function.Periodic.qParam N τ
-  have hPointwise : ∀ n, ∑ p ∈ Finset.antidiagonal n, c p.1 * z ^ p.1 * (d p.2 * z ^ p.2) =
+  have hConvTerm : ∀ n, ∑ p ∈ Finset.antidiagonal n, c p.1 * z ^ p.1 * (d p.2 * z ^ p.2) =
       (∑ p ∈ Finset.antidiagonal n, c p.1 * d p.2) * z ^ n := by
     intro n
     rw [Finset.sum_mul]
@@ -102,11 +102,11 @@ private lemma qExpansion_mul2 {N a b : ℕ} {c d : ℕ → ℂ} {f g : ℍ → �
     rw [← hp, pow_add]
     ring
   have key : Summable fun n ↦ ‖(∑ p ∈ Finset.antidiagonal n, c p.1 * d p.2) * z ^ n‖ := by
-    simpa only [hPointwise] using summable_norm_sum_mul_antidiagonal_of_summable_norm hfSummable hgSummable
+    simpa only [hConvTerm] using summable_norm_sum_mul_antidiagonal_of_summable_norm hfSummable hgSummable
   have e : (z ^ a * f τ) * (z ^ b * g τ) =
       ∑' n, (∑ p ∈ Finset.antidiagonal n, c p.1 * d p.2) * z ^ n := by
     rw [← (hf τ).tsum_eq, ← (hg τ).tsum_eq]
-    simpa only [hPointwise] using tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hfSummable hgSummable
+    simpa only [hConvTerm] using tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hfSummable hgSummable
   convert key.of_norm.hasSum using 1
   rw [← e, pow_add]
   ring
@@ -131,12 +131,12 @@ private lemma exists_qExpansion_prod {ι : Type*} {N : ℕ} (hN : 0 < N) (s : Fi
     exact ⟨fun n ↦ if n = 0 then (1 : ℂ) else 0, by simp, by simpa using qExpansion_one2 N⟩
   | insert i s hi ih =>
     obtain ⟨c, hc0, hc⟩ := h i (Finset.mem_insert_self i s)
-    obtain ⟨d, hdNonneg, hd⟩ := ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj)
+    obtain ⟨d, hCoeffNeZero9, hd⟩ := ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj)
     refine ⟨fun n ↦ ∑ p ∈ Finset.antidiagonal n, c p.1 * d p.2, ?_, ?_⟩
     rotate_left
     · simpa only [Finset.prod_insert hi, Finset.sum_insert hi] using
         qExpansion_mul2 hN hc hd
-    · simp [Finset.prod_insert hi, hc0, hdNonneg]
+    · simp [Finset.prod_insert hi, hc0, hCoeffNeZero9]
 
 private lemma exists_qExpansion_j_comp {N k : ℕ} (hk : 0 < k) (w : ℍ → ℍ)
     (u : ℂ) (hu : u ≠ 0)
@@ -188,21 +188,21 @@ private lemma qParam_one_add_div (hl : l ≠ 0) (b : ℕ) (z : ℂ) :
 private lemma coe_transform_dilation (hl : 0 < l) (τ : ℍ) :
     (heckeAct (l, 0, 1) τ : ℂ) = l * τ := by
   have h : ((l : ℂ) * τ + ((0 : ℕ) : ℂ)) / ((1 : ℕ) : ℂ) = l * τ := by simp
-  have hMapAux4 : 0 < ((l : ℂ) * τ).im := by
+  have hImPos11 : 0 < ((l : ℂ) * τ).im := by
     simpa using mul_pos (Nat.cast_pos.mpr hl : (0 : ℝ) < l) τ.im_pos
   simp only [heckeAct]
-  rw [h, ofComplex_apply_of_im_pos hMapAux4]
+  rw [h, ofComplex_apply_of_im_pos hImPos11]
 
 private lemma coe_transform_shift_div (hl : 0 < l) (b : ℕ) (τ : ℍ) :
     (heckeAct (1, b, l) τ : ℂ) = (τ + b) / l := by
   have h : (((1 : ℕ) : ℂ) * τ + (b : ℂ)) / (l : ℂ) = (τ + b) / l := by simp
-  have hMapAux4 : 0 < (((τ : ℂ) + b) / l).im := by
+  have hImPos11 : 0 < (((τ : ℂ) + b) / l).im := by
     have : (0 : ℝ) < l := Nat.cast_pos.mpr hl
     have hτ := τ.im_pos
     simp only [Complex.div_natCast_im, Complex.add_im, coe_im, Complex.natCast_im, add_zero]
     positivity
   simp only [heckeAct]
-  rw [h, ofComplex_apply_of_im_pos hMapAux4]
+  rw [h, ofComplex_apply_of_im_pos hImPos11]
 
 private lemma prime_representatives_eq_insert (hl : l.Prime) :
     heckeReps l = insert (l, 0, 1) ((Finset.range l).image fun b ↦ (1, b, l)) := by
@@ -210,10 +210,10 @@ private lemma prime_representatives_eq_insert (hl : l.Prime) :
   simp only [heckeReps, Finset.mem_biUnion, Finset.mem_image, Finset.mem_range,
     Nat.mem_divisorsAntidiagonal, Finset.mem_insert, Prod.mk.injEq, Prod.exists]
   constructor
-  · rintro ⟨a', d', ⟨hDep2, -⟩, x, hx, rfl, rfl, rfl⟩
-    rcases hl.eq_one_or_self_of_dvd a' ⟨d', hDep2.symm⟩ with rfl | rfl
+  · rintro ⟨a', d', ⟨haPrime, -⟩, x, hx, rfl, rfl, rfl⟩
+    rcases hl.eq_one_or_self_of_dvd a' ⟨d', haPrime.symm⟩ with rfl | rfl
     · exact Or.inr ⟨x, by omega, rfl, rfl, by omega⟩
-    · have : d' = 1 := Nat.eq_of_mul_eq_mul_left hl.pos (hDep2.trans (mul_one a').symm)
+    · have : d' = 1 := Nat.eq_of_mul_eq_mul_left hl.pos (haPrime.trans (mul_one a').symm)
       subst this
       exact Or.inl ⟨rfl, by omega, rfl⟩
   · rintro (⟨rfl, rfl, rfl⟩ | ⟨x, hx, rfl, rfl, rfl⟩)
@@ -223,33 +223,33 @@ private lemma prime_representatives_eq_insert (hl : l.Prime) :
 private lemma exists_qExpansion_j_sub_dilation (hl : 1 < l) :
     ∃ c : ℕ → ℂ, c 0 = -1 ∧ HasQExpansionWithPole l (l * l) c
       fun τ ↦ jInvariant τ - jInvariant (heckeAct (l, 0, 1) τ) := by
-  have hLowerBound : 0 < l := by omega
-  obtain ⟨c, -, hc⟩ := exists_qExpansion_j_comp (N := l) hLowerBound (fun τ ↦ τ) 1
-    one_ne_zero fun τ ↦ by rw [one_mul, qParam_one_eq_pow hLowerBound.ne']
-  obtain ⟨d, hdNonneg, hd⟩ := exists_qExpansion_j_comp (N := l) (k := l * l)
-    (Nat.mul_pos hLowerBound hLowerBound) (heckeAct (l, 0, 1)) 1 one_ne_zero fun τ ↦ by
-      rw [one_mul, coe_transform_dilation hLowerBound, qParam_one_nat_mul hLowerBound.ne']
+  have hLevelPos6 : 0 < l := by omega
+  obtain ⟨c, -, hc⟩ := exists_qExpansion_j_comp (N := l) hLevelPos6 (fun τ ↦ τ) 1
+    one_ne_zero fun τ ↦ by rw [one_mul, qParam_one_eq_pow hLevelPos6.ne']
+  obtain ⟨d, hCoeffNeZero9, hd⟩ := exists_qExpansion_j_comp (N := l) (k := l * l)
+    (Nat.mul_pos hLevelPos6 hLevelPos6) (heckeAct (l, 0, 1)) 1 one_ne_zero fun τ ↦ by
+      rw [one_mul, coe_transform_dilation hLevelPos6, qParam_one_nat_mul hLevelPos6.ne']
   have hlt : l < l * l := Nat.lt_mul_self_iff.mpr hl
   refine ⟨_, ?_, qExpansion_sub2 (qExpansion_raise_shift hc (Nat.le_mul_self l)) hd⟩
-  simp [Nat.sub_ne_zero_of_lt hlt, hdNonneg]
+  simp [Nat.sub_ne_zero_of_lt hlt, hCoeffNeZero9]
 
 private lemma exists_qExpansion_j_sub_shift_div (hl : 1 < l) (b : ℕ) :
     ∃ c : ℕ → ℂ, c 0 = 1 ∧ HasQExpansionWithPole l l c
       fun τ ↦ jInvariant τ - jInvariant (heckeAct (1, b, l) τ) := by
-  have hLowerBound : 0 < l := by omega
-  obtain ⟨c, hc0, hc⟩ := exists_qExpansion_j_comp (N := l) hLowerBound (fun τ ↦ τ) 1
-    one_ne_zero fun τ ↦ by rw [one_mul, qParam_one_eq_pow hLowerBound.ne']
+  have hLevelPos6 : 0 < l := by omega
+  obtain ⟨c, hc0, hc⟩ := exists_qExpansion_j_comp (N := l) hLevelPos6 (fun τ ↦ τ) 1
+    one_ne_zero fun τ ↦ by rw [one_mul, qParam_one_eq_pow hLevelPos6.ne']
   obtain ⟨d, -, hd⟩ := exists_qExpansion_j_comp (N := l) (k := 1) one_pos
     (heckeAct (1, b, l)) _ (Function.Periodic.qParam_ne_zero _) fun τ ↦ by
-      rw [coe_transform_shift_div hLowerBound, qParam_one_add_div hLowerBound.ne']
-  refine ⟨_, ?_, qExpansion_sub2 hc (qExpansion_raise_shift hd hLowerBound)⟩
+      rw [coe_transform_shift_div hLevelPos6, qParam_one_add_div hLevelPos6.ne']
+  refine ⟨_, ?_, qExpansion_sub2 hc (qExpansion_raise_shift hd hLevelPos6)⟩
   simp [show l - 1 ≠ 0 by omega, hc0]
 
 theorem exists_prime_product_qExpansion (hl : l.Prime) :
     ∃ c : ℕ → ℂ, c 0 = -1 ∧ HasQExpansionWithPole 1 (2 * l) c
       fun τ ↦ ∏ x ∈ heckeReps l, (jInvariant τ - jInvariant (heckeAct x τ)) := by
-  have hLowerBound : 0 < l := hl.pos
-  have hLamBound2 : 1 < l := hl.one_lt
+  have hLevelPos6 : 0 < l := hl.pos
+  have hOneLtLevel : 1 < l := hl.one_lt
   set F : ℍ → ℂ := fun τ ↦ ∏ x ∈ heckeReps l, (jInvariant τ - jInvariant (heckeAct x τ))
   obtain ⟨e, he0, he⟩ : ∃ e : ℕ → ℂ, e 0 = -1 ∧ HasQExpansionWithPole l (l * (2 * l)) e F := by
     have hnot : (l, 0, 1) ∉ (Finset.range l).image fun b ↦ (1, b, l) := by
@@ -263,23 +263,23 @@ theorem exists_prime_product_qExpansion (hl : l.Prime) :
       ext τ
       simp only [F, prime_representatives_eq_insert hl, Finset.prod_insert hnot, Finset.prod_image
         fun b _ b' _ h ↦ hinj h]
-    obtain ⟨c, hc0, hc⟩ := exists_qExpansion_j_sub_dilation hLamBound2
-    obtain ⟨d, hdNonneg, hd⟩ := exists_qExpansion_prod hLowerBound (Finset.range l) (fun _ ↦ l)
+    obtain ⟨c, hc0, hc⟩ := exists_qExpansion_j_sub_dilation hOneLtLevel
+    obtain ⟨d, hCoeffNeZero9, hd⟩ := exists_qExpansion_prod hLevelPos6 (Finset.range l) (fun _ ↦ l)
       (fun _ ↦ 1) (fun b τ ↦ jInvariant τ - jInvariant (heckeAct (1, b, l) τ))
-      fun b _ ↦ exists_qExpansion_j_sub_shift_div hLamBound2 b
-    have hUpperEstimate : l * l + ∑ _b ∈ Finset.range l, l = l * (2 * l) := by
+      fun b _ ↦ exists_qExpansion_j_sub_shift_div hOneLtLevel b
+    have hSum : l * l + ∑ _b ∈ Finset.range l, l = l * (2 * l) := by
       simp only [Finset.sum_const, Finset.card_range, smul_eq_mul]
       ring
-    rw [hF, ← hUpperEstimate]
-    refine ⟨_, ?_, qExpansion_mul2 hLowerBound hc hd⟩
-    simp [hc0, hdNonneg]
+    rw [hF, ← hSum]
+    refine ⟨_, ?_, qExpansion_mul2 hLevelPos6 hc hd⟩
+    simp [hc0, hCoeffNeZero9]
   have hT : ∀ τ, F (ModularGroup.T • τ) = F τ := by
     have hP : ∀ τ, F τ = (modularPoly l τ).eval (jInvariant τ) := fun τ ↦ by
       simp [F, modularPoly, Polynomial.eval_prod]
     intro τ
     rw [hP, hP, modularPoly_smul_invariant, jInvariant_smul]
-  have hq := he.level_one_of_translation_invariant2 hLowerBound hT
-  rw [Nat.mul_div_cancel_left _ hLowerBound] at hq
+  have hq := he.level_one_of_translation_invariant2 hLevelPos6 hT
+  rw [Nat.mul_div_cancel_left _ hLevelPos6] at hq
   exact ⟨_, by simp [he0], hq⟩
 
 end ModularInvariant

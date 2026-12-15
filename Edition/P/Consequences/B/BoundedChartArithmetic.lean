@@ -75,14 +75,14 @@ theorem exists_chart_sub_bounded_mono {G : ℕ → ℕ} (hG : Size2.QuotientClos
     (hs' : ∀ l, AlgOfSize2 m y (x' l)) :
     ∃ o z, S.ω.InChart2 o z ∧ (P - Q).Has2 z ∧ ∀ l, AlgOfSize2 (G m) y (z l) := by
   obtain ⟨j, l₀, hj⟩ := S.G.complete L P Q x x' hx hx'
-  obtain ⟨_, -, hGrowthAux3⟩ := id hS
-  choose q hq hqBound2 using hGrowthAux3 j
+  obtain ⟨_, -, hSRel⟩ := id hS
+  choose q hq hEvalRel2 using hSRel j
   have hsub : (P - Q).Has2 fun l => aeval (Sum.elim x x') (S.G.law j l) := S.G.sound L P Q x x' hx hx' j l₀ hj
-  have hSubset4 : (P - Q).Has2 fun l =>
+  have hPQVanish : (P - Q).Has2 fun l =>
       aeval (fun o : Option (Fin (S.r + 1) ⊕ Fin (S.r + 1)) => o.elim (algebraMap S.k L θ) (Sum.elim x x')) (q l) := by
     convert hsub using 2 with l
-    rw [← hqBound2 l, aeval_theta_subst]
-  refine exists_chart_of_poly_coords S hG hy _ (fun o => ?_) q (fun l => (hq l).mono hgm) hSubset4
+    rw [← hEvalRel2 l, aeval_theta_subst]
+  refine exists_chart_of_poly_coords S hG hy _ (fun o => ?_) q (fun l => (hq l).mono hgm) hPQVanish
   rcases o with _ | i | i
   · exact (algOfSize_theta S hS y).mono hgm
   · exact hs i
@@ -100,8 +100,8 @@ private theorem exists_chart_neg_bounded_mono {G : ℕ → ℕ} (hG : Size2.Quot
     ∃ o z, S.ω.InChart2 o z ∧ (-P).Has2 z ∧ ∀ l, AlgOfSize2 (G^[2] m) y (z l) := by
   obtain ⟨-, z, -, hz, hzs⟩ := exists_chart_sub_bounded_mono S hG hgm hS hy hx hx hs hs
   have hm : m ≤ G m := (hG'.lowerTail m).le
-  obtain ⟨o, w, hw, hGeneratedAux, hws⟩ := exists_chart_sub_bounded_mono S hG (hgm.trans hm) hS hy hz hx hzs fun l => (hs l).mono hm
-  exact ⟨o, w, hw, by simpa using hGeneratedAux, hws⟩
+  obtain ⟨o, w, hw, hwSpec14, hws⟩ := exists_chart_sub_bounded_mono S hG (hgm.trans hm) hS hy hz hx hzs fun l => (hs l).mono hm
+  exact ⟨o, w, hw, by simpa using hwSpec14, hws⟩
 
 private theorem exists_chart_add_bounded_mono {G : ℕ → ℕ} (hG : Size2.QuotientClosure G) (hG' : Good G) {g m : ℕ} (hgm : g ≤ m)
     {θ : S.k} (hS : S.DataAndLawsOfSize g θ) {y : τ → L} (hy : AlgebraicIndependent ℚ y) {P Q : S.G.RationalPoint2 L}
@@ -110,8 +110,8 @@ private theorem exists_chart_add_bounded_mono {G : ℕ → ℕ} (hG : Size2.Quot
     ∃ o z, S.ω.InChart2 o z ∧ (P + Q).Has2 z ∧ ∀ l, AlgOfSize2 (G^[3] m) y (z l) := by
   obtain ⟨-, z, -, hz, hzs⟩ := exists_chart_neg_bounded_mono S hG hG' hgm hS hy hx' hs'
   have hm : m ≤ G^[2] m := hG'.le_growth_iterate 2 m
-  obtain ⟨o, w, hw, hGeneratedAux, hws⟩ := exists_chart_sub_bounded_mono S hG (hgm.trans hm) hS hy hx hz (fun l => (hs l).mono hm) hzs
-  exact ⟨o, w, hw, by simpa [sub_eq_add_neg] using hGeneratedAux, hws⟩
+  obtain ⟨o, w, hw, hwSpec14, hws⟩ := exists_chart_sub_bounded_mono S hG (hgm.trans hm) hS hy hx hz (fun l => (hs l).mono hm) hzs
+  exact ⟨o, w, hw, by simpa [sub_eq_add_neg] using hwSpec14, hws⟩
 
 theorem exists_chart_neg_bounded {G : ℕ → ℕ} (hG : Size2.QuotientClosure G) (hG' : Good G) {g : ℕ} {θ : S.k}
     (hS : S.DataAndLawsOfSize g θ) {y : τ → L} (hy : AlgebraicIndependent ℚ y) {P : S.G.RationalPoint2 L} {x : Fin (S.r + 1) → L}
@@ -139,9 +139,9 @@ private theorem exists_chart_sum_bounded_succ {G : ℕ → ℕ} (hG : Size2.Quot
   | succ n ih =>
     obtain ⟨-, z, -, hz, hzs⟩ := ih (fun i => P i.castSucc) (fun i => x i.castSucc) (fun i => hx _) fun i => hs _
     have hm : g ≤ G^[3 * (n + 1)] g := hG'.le_growth_iterate _ g
-    obtain ⟨o, w, hw, hGeneratedAux, hws⟩ := exists_chart_add_bounded_mono S hG hG' hm hS hy hz (hx (Fin.last _)) hzs
+    obtain ⟨o, w, hw, hwSpec14, hws⟩ := exists_chart_add_bounded_mono S hG hG' hm hS hy hz (hx (Fin.last _)) hzs
       fun l => (hs _ l).mono hm
-    refine ⟨o, w, hw, by rw [Fin.sum_univ_castSucc]; exact hGeneratedAux, fun l => ?_⟩
+    refine ⟨o, w, hw, by rw [Fin.sum_univ_castSucc]; exact hwSpec14, fun l => ?_⟩
     have e : 3 * (n + 1 + 1) = 3 + 3 * (n + 1) := by ring
     rw [e, Function.iterate_add_apply]
     exact hws l
@@ -190,10 +190,10 @@ theorem exists_bounded_transcendence_basis {G : ℕ → ℕ} (hG : Size2.HasTran
     · rcases o with _ | t
       · exact hs l
       · exact hs t
-    · have hStepError := (AlgebraicIndependent.option_iff.1 hind).2
-      have hInsert : AlgebraicIndepOn ℚ x (insert l (T : Set (Fin (S.r + 1)))) :=
+    · have hIndepX := (AlgebraicIndependent.option_iff.1 hind).2
+      have hIndepInsert : AlgebraicIndepOn ℚ x (insert l (T : Set (Fin (S.r + 1)))) :=
         hTi.insert (by rwa [Set.image_eq_range])
-      have := hmax (insert l T) (Finset.mem_filter.2 ⟨Finset.mem_univ _, by simpa using hInsert⟩)
+      have := hmax (insert l T) (Finset.mem_filter.2 ⟨Finset.mem_univ _, by simpa using hIndepInsert⟩)
       rw [Finset.card_insert_of_notMem hl] at this
       omega
 

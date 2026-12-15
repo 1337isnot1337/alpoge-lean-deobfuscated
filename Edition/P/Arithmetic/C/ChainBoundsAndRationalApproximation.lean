@@ -11,7 +11,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 namespace ChainShiftAndLowerBounds
@@ -68,7 +68,7 @@ theorem exists_generated_preimage {p : ℕ} [Fact p.Prime] [NeZero p] {W : Resid
     obtain ⟨γ, hGamma9, hGenerated8, hGammaFixesX, hPreimage3⟩ := ih (by omega)
     set k := n - (r + 1) with hk
     have hKLtN : k < n := by omega
-    have hkBound5 : n - r = k + 1 := by omega
+    have hDiff33 : n - r = k + 1 := by omega
     let i : Fin n := ⟨k, hKLtN⟩
     let B := c.box i
     have firstIndex : B.firstIndex = c.idx k := (c.top_and_neg_decomposition i).1
@@ -136,7 +136,7 @@ theorem exists_generated_preimage {p : ℕ} [Fact p.Prime] [NeZero p] {W : Resid
           (mul_nonneg (by positivity : (0 : ℝ) ≤ (p : ℝ) ^ r) (abs_nonneg ((S (T ω) : ℝ))))
         linarith
       have hIndicatorAtTau := hPreimage3 T S τ hT hS' hRenameRestrict hRenaming
-      rw [hkBound5] at hIndicatorAtTau
+      rw [hDiff33] at hIndicatorAtTau
       have hYNondegenerate : Uniform2 Y := (FiniteProbability.nondegenerate_coord (hTwoLe7 (k + 1)) _).rename2 γ
       have hYRestrictionCondition : determinedBy Y (restrictTo (insert (c.name n) I)) := by
         have hBounds2 : c.name (k + 1) ∈ insert (c.name n) I := by
@@ -198,23 +198,23 @@ theorem approx_prime_shift_of_chain {p : ℕ} [Fact p.Prime] [NeZero p] {W : Res
   obtain ⟨γ, hGamma9, hGenerated8, -, hPreimage3⟩ := exists_generated_preimage c hIndexJ hq hTwoLe7 hI he hm (n - i) (by omega)
   rw [hBounds2] at hPreimage3
   set S' : Γ → ℤ := fun g => S g / (p : ℤ) ^ (n - (i : ℕ))
-  have hDivEq2 : ∀ ω, (p : ℤ) ^ (n - (i : ℕ)) * S' (T ω) = S (T ω) :=
+  have hScaledSumEq : ∀ ω, (p : ℤ) ^ (n - (i : ℕ)) * S' (T ω) = S (T ω) :=
       fun ω => Int.mul_ediv_cancel' (hS ω).2
-  have hZNondegenerate : Uniform2 Z := coordinate_restriction_nondegenerate _
-  have hIndepTranslate : Indep (rename2 γ Z) T := Indep.mono hT.symm (rename_restriction_determinedBy_self hGamma9)
+  have hNondegZ : Uniform2 Z := coordinate_restriction_nondegenerate _
+  have hIndepRename : Indep (rename2 γ Z) T := Indep.mono hT.symm (rename_restriction_determinedBy_self hGamma9)
       (Locality.factors_through_self T)
-  obtain ⟨γ₁, hGammaOneZ, hGammaOneT⟩ := Locality.conj_pair (hZNondegenerate.1.pair2 hT.1)
-      ((hZNondegenerate.rename2 γ).1.pair2 hT.1)
-    (Locality.same_law_pair_of_indep hT.symm hIndepTranslate
-        (Locality.same_law_of_nondegenerate hZNondegenerate (hZNondegenerate.rename2 γ)) fun _ => rfl)
-  have hIndepXI : Indep (c.X n) (restrictTo I) :=
+  obtain ⟨γ₁, hGammaOneMem, hGammaOneSpec⟩ := Locality.conj_pair (hNondegZ.1.pair2 hT.1)
+      ((hNondegZ.rename2 γ).1.pair2 hT.1)
+    (Locality.same_law_pair_of_indep hT.symm hIndepRename
+        (Locality.same_law_of_nondegenerate hNondegZ (hNondegZ.rename2 γ)) fun _ => rfl)
+  have hIndepCylinder : Indep (c.X n) (restrictTo I) :=
     indep_of_disjoint_supports (coord_dependsOn_singleton _ _) (Locality.restrict_dependsOn I)
         (Finset.disjoint_singleton_left.2 hnI)
   have hIndepPairXNRestrictT : Indep (pair2 (c.X n) (restrictTo I)) T :=
     Indep.mono hT.symm (TowerApproximation.pair_determinedBy_restrict_union (coord_determinedBy_restriction (Finset.mem_insert_self _ _))
       (SupportedStabilizerProjections.pair_index_mutual_dependence (Finset.subset_insert _ _))) (Locality.factors_through_self T)
   have hIndepXNPairTRestrict : Indep (c.X n) (pair2 T (restrictTo I)) :=
-    Indep.mono (indep_pair_of_pair_indep hIndepXI hIndepPairXNRestrictT) (Locality.factors_through_self _)
+    Indep.mono (indep_pair_of_pair_indep hIndepCylinder hIndepPairXNRestrictT) (Locality.factors_through_self _)
       fun ω ω' e => Prod.ext (congrArg Prod.snd e) (congrArg Prod.fst e)
   obtain ⟨τ, hRenaming, hTauPairEq⟩ := exists_rename_add_independent (f := fun ω => ((S' (T ω) : ℤ) : ZMod (q n)))
     (FiniteProbability.nondegenerate_coord (hTwoLe7 n) _) hIndepXNPairTRestrict
@@ -223,16 +223,16 @@ theorem approx_prime_shift_of_chain {p : ℕ} [Fact p.Prime] [NeZero p] {W : Res
   have hTauFixesT : rename2 τ T = T := funext fun ω => congrArg Prod.fst (congrFun hTauPairEq ω)
   have hRenameRestrict : rename2 τ (restrictTo I) = restrictTo I := funext fun ω => congrArg Prod.snd (congrFun hTauPairEq ω)
   have hGammaOneInvFixesT : rename2 γ₁⁻¹ T = T := by
-    calc rename2 γ₁⁻¹ T = rename2 γ₁⁻¹ (rename2 γ₁ T) := by rw [hGammaOneT]
+    calc rename2 γ₁⁻¹ T = rename2 γ₁⁻¹ (rename2 γ₁ T) := by rw [hGammaOneSpec]
       _ = T := inv_rename_cancel γ₁ T
   have h1 : rename2 γ₁ (c.X i) = rename2 γ (c.X i) := by
     rw [← hx]
     show x ∘ rename2 γ₁ Z = x ∘ rename2 γ Z
-    rw [hGammaOneZ]
+    rw [hGammaOneMem]
   have hXiNondegenerate : Uniform2 (c.X i) := FiniteProbability.nondegenerate_coord (hTwoLe7 i) _
   have hJPos3 : (0 : ℝ) < J := by linarith
   refine ⟨γ₁⁻¹ * τ * γ₁, ⟨?_, ?_⟩, ?_⟩
-  · rw [RenamingInvariance.rename_mul, RenamingInvariance.rename_mul, hGammaOneT, hTauFixesT, hGammaOneInvFixesT]
+  · rw [RenamingInvariance.rename_mul, RenamingInvariance.rename_mul, hGammaOneSpec, hTauFixesT, hGammaOneInvFixesT]
   · have hShiftEqRenameInv : shift2 (c.X i) (S ∘ T) = rename2 γ₁⁻¹ (shift2 (rename2 γ₁ (c.X i)) (S ∘ T)) := by
       calc shift2 (c.X i) (S ∘ T) = shift2 (rename2 γ₁⁻¹ (rename2 γ₁ (c.X i))) (S ∘ rename2 γ₁⁻¹ T) := by
             rw [inv_rename_cancel, hGammaOneInvFixesT]
@@ -246,9 +246,9 @@ theorem approx_prime_shift_of_chain {p : ℕ} [Fact p.Prime] [NeZero p] {W : Res
       rename2 γ₁⁻¹ (fun ω => rename2 τ (rename2 γ₁ (c.X i)) ω ≠ shift2 (rename2 γ₁ (c.X i)) (S ∘ T) ω) from rfl,
       prob_rename γ₁⁻¹ hMismatchLoc, h1]
     have hS' : ∀ ω, |(((p : ℤ) ^ (n - (i : ℕ)) * S' (T ω) : ℤ) : ℝ)| ≤ m := fun ω => by
-      rw [hDivEq2]; exact (hS ω).1
+      rw [hScaledSumEq]; exact (hS ω).1
     have key := hPreimage3 T S' τ hT hS' hRenameRestrict hRenaming
-    rw [show (fun ω => (p : ℤ) ^ (n - (i : ℕ)) * S' (T ω)) = S ∘ T from funext hDivEq2] at key
+    rw [show (fun ω => (p : ℤ) ^ (n - (i : ℕ)) * S' (T ω)) = S ∘ T from funext hScaledSumEq] at key
     refine key.trans ?_
     have hc : ((n - (i : ℕ) : ℕ) : ℝ) ≤ J := (Nat.cast_le.2 (Nat.sub_le _ _)).trans hNLeJ
     calc ((n - (i : ℕ) : ℕ) : ℝ) * J⁻¹ ^ 5 ≤ J * J⁻¹ ^ 5 :=
@@ -258,7 +258,7 @@ theorem approx_prime_shift_of_chain {p : ℕ} [Fact p.Prime] [NeZero p] {W : Res
           (by norm_num)
   · have hFixedByZ2 : Invariant2 Z u := hu.mono (SupportedStabilizerProjections.pair_index_mutual_dependence (Finset.subset_insert _ _))
     have hGammaOneSmulEqGamma : γ₁ • u = γ • u := by
-      have := hFixedByZ2 (γ⁻¹ * γ₁) (by rw [RenamingInvariance.rename_mul, hGammaOneZ, inv_rename_cancel])
+      have := hFixedByZ2 (γ⁻¹ * γ₁) (by rw [RenamingInvariance.rename_mul, hGammaOneMem, inv_rename_cancel])
       rwa [mul_smul, inv_smul_eq_iff] at this
     have hTauFixesU : τ • u = u := hu τ hRenameRestrict
     have e0 : 0 ≤ e := dist_nonneg.trans (he ⟨0, by omega⟩)
@@ -274,7 +274,7 @@ theorem approx_prime_shift_of_chain {p : ℕ} [Fact p.Prime] [NeZero p] {W : Res
       linarith
     rw [smul_comm _ a u, MetricCone.dist_smul_smul]
     have a0 : (0 : ℝ) ≤ a := a.2
-    have hNE : 0 ≤ (n : ℝ) * e := by positivity
+    have hNonnegScale : 0 ≤ (n : ℝ) * e := by positivity
     calc (a : ℝ) * dist ((γ₁⁻¹ * τ * γ₁) • u) u ≤ a * (2 * (n * e)) :=
           mul_le_mul_of_nonneg_left hd a0
       _ ≤ 2 * (2 * (n * e)) := mul_le_mul_of_nonneg_right ha (by positivity)
@@ -335,15 +335,15 @@ theorem lower_of_chain_transfer {p : ℕ} [Fact p.Prime] [NeZero p] {W : Residue
     rw [peel, proj_pair_box_of_indep hNondegAt hIndepPair (Locality.factors_through_self Z) (hxs hE i).1
         (hxs hE i).2 outputNode hNondegRest hFixedByZ2,
       hFixedProjectionEqU]
-  have hFactors : determinedBy (fun ω (k : Fin n) => project2 (p ^ n) (lift2 (c.X k)) ω) Z :=
+  have hJointIndep : determinedBy (fun ω (k : Fin n) => project2 (p ^ n) (lift2 (c.X k)) ω) Z :=
       fun ω ω' e => funext fun k => by
     have hk : c.X k ω = c.X k ω' := coord_determinedBy_restriction (Finset.mem_insert_of_mem (hI k k.2)) ω ω' e
     simp only [project2, lift2]
     rw [hk]
-  obtain ⟨hF₀, hFShift⟩ := TowerApproximation.shift hENondegenerate2 hEIndep hFactors
+  obtain ⟨hF₀, hFShift⟩ := TowerApproximation.shift hENondegenerate2 hEIndep hJointIndep
   have hF : Uniform2 fun ω (k : Fin n) => E' ω k + project2 (p ^ n) (lift2 (c.X k)) ω := hF₀
   have hIndepShifted : Indep (fun ω (k : Fin n) => E' ω k + project2 (p ^ n) (lift2 (c.X k)) ω) Z := hFShift
-  have hDetLiftI : determinedBy (fun ω => project2 (p ^ n) (lift2 (c.X i)) ω) Z := fun ω ω' e => congrFun (hFactors ω ω' e) i
+  have hDetLiftI : determinedBy (fun ω => project2 (p ^ n) (lift2 (c.X i)) ω) Z := fun ω ω' e => congrFun (hJointIndep ω ω' e) i
   have congr : ∀ w : W.M.F, stabilizerProj (pair2 (fun ω => E' ω i + project2 (p ^ n) (lift2 (c.X i)) ω) Z) w =
       stabilizerProj (pair2 (fun ω => E' ω i) Z) w := fun w => stabilizer_proj_eq_of_mutual_dep
     (fun ω ω' e => by
@@ -378,10 +378,10 @@ theorem lower_of_chain_transfer {p : ℕ} [Fact p.Prime] [NeZero p] {W : Residue
     rw [reduce_add (Nat.sub_le _ _), RowInterpolation.reduce_nat_cast (Nat.sub_le _ _)]
   obtain ⟨errZero, hEZero2⟩ := lower_scale_pos_and_ratio_le_two growthLabelVertex
   have hENondegenerate : Uniform2 E₀ := RowInterpolation.nondegenerate_reduce (Nat.sub_le _ _) (comp hENondegenerate2 i)
-  have hIndepBase : Indep E₀ Z :=
+  have hIndepZeroZ : Indep E₀ Z :=
     Indep.mono hEIndep (fun ω ω' e => by simp only [hApproximation7, Function.comp_apply, e])
         (Locality.factors_through_self Z)
-  refine approx_shift_of_one_input (eqv_smul (L.good _).symmetric2.eqv l) (fixed_smul hFixedByZ2 _) hENondegenerate hIndepBase ?_
+  refine approx_shift_of_one_input (eqv_smul (L.good _).symmetric2.eqv l) (fixed_smul hFixedByZ2 _) hENondegenerate hIndepZeroZ ?_
   have scale : ∀ y : W.M.F, l • y ⊞₂ (l / lowerScaleNN η l) • u = (l / lowerScaleNN η l) • (lowerScaleNN η l • y ⊞₂ u) :=
       fun y => by
     rw [smul_box, smul_smul, div_mul_cancel₀ _ errZero.ne']
@@ -405,7 +405,7 @@ theorem initial_box_comparison (hIndependentSumSplit : IndependentSumSplit) : Ch
       (ChainShiftAndLowerBounds.lower_scale_pos_and_ratio_le_two growthLabelVertex).2,
     ChainShiftAndLowerBounds.lower_of_chain_transfer L c growthLabelVertex hI hu hA hIndependentSumSplit i x hx⟩
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -415,9 +415,9 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions AuxiliaryTheory.PrimeCoordinates.ImportedChain MetricCone
-open ArithmeticCore.Scales (logT encoding_of_combined_input)
+open ArithmeticCore.Scale3 (logT encoding_of_combined_input)
 
 namespace RationalApproximation
 
@@ -432,17 +432,17 @@ theorem prime_power_approx_reduce {p : ℕ} [Fact p.Prime] [NeZero p] {s : Sc} {
 end RationalApproximation
 
 theorem rational_approximation (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : ScaleBounds)
-    (hIndependentExtension : IndependentExtension) (hSumEstimate : ShiftLevelApproximation) : RationalApproximation := by
-  intro K A d C n a s _ _ _ 𝒮 Δ k j Q _ Z x v R B ς e δ b Y hA hs hkBound5 _ hj hQ hV2 hR hB hsrc hY hper
+    (hIndependentExtension : IndependentExtension) (hShiftApprox : ShiftLevelApproximation) : RationalApproximation := by
+  intro K A d C n a s _ _ _ 𝒮 Δ k j Q _ Z x v R B ς e δ b Y hA hs hDiff33 _ hj hQ hV2 hR hB hsrc hY hper
   have ok := hs.ok
-  have hL : ArithmeticCore.Scales.ScaleBounds3 s := ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_scale_bounds s ok
-  obtain ⟨C₁, rfl, hProduct3⟩ := ArithmeticCore.Scales.exists_rat_partition_sum_approx (C₀ := 10) hA le_rfl 2
-      (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₂, rfl, hSecondApproxBound⟩ := ArithmeticCore.Scales.exists_rational_projection_approx (n := n) (C₀ := 10) hA le_rfl 3
-    (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  have hcop := ArithmeticCore.Scales.eventually_scale_iff.1
-    (ArithmeticCore.Scales.wittAdditionPullback (n := n) (C₀ := 10) hA le_rfl 3 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))) s ok
-  rw [ArithmeticCore.Scales.eventually_scale_iff] at hProduct3 hSecondApproxBound
+  have hL : ArithmeticCore.Scale3.ScaleBounds3 s := ArithmeticCore.Scale3.eventually_scale_iff.1 ArithmeticCore.Scale3.eventually_scale_bounds s ok
+  obtain ⟨C₁, rfl, hConstantBound⟩ := ArithmeticCore.Scale3.exists_rat_partition_sum_approx (C₀ := 10) hA le_rfl 2
+      (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, rfl, hSecondApproxBound⟩ := ArithmeticCore.Scale3.exists_rational_projection_approx (n := n) (C₀ := 10) hA le_rfl 3
+    (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))
+  have hcop := ArithmeticCore.Scale3.eventually_scale_iff.1
+    (ArithmeticCore.Scale3.wittAdditionPullback (n := n) (C₀ := 10) hA le_rfl 3 (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))) s ok
+  rw [ArithmeticCore.Scale3.eventually_scale_iff] at hConstantBound hSecondApproxBound
   have hUpEqv : ∀ p, Eqv ((Y p).up n) := fun p g E hE => (hY p).1 g _ (hE.comp (balanced_reduce hj))
   have hJ2 : s.J ≤ s.J ^ 2 := le_self_pow₀ (hL.one_le_height.trans hL.J) two_ne_zero
   have hLamPowLeJ : s.lam ^ 138 ≤ s.J := (hL.twice_pow_le (by have := K.be_lower_bound; omega)).trans ok.2.2.1
@@ -452,7 +452,7 @@ theorem rational_approximation (hPrimeBounds : PrimeParameterBounds) (hScaleBoun
   have hScaleAux := hL.exceptionRate_le_one 3
   have key : ∀ V, SizeParams s n 10 V → (∀ ω, |(V ω : ℝ)| ≤ s.budget n 10 k) →
       ∃ u, IsRat d u (R + s.lam * encoding_of_combined_input s ^ 2 + 2) (B + s.lam ^ 138) ∧
-        ArithmeticCore.Scales.GoodApprox 𝒮 (ς + 2 * s.invLambdaPow 1) (e + δ + 4) u (fun p => (Y p).up n) V := by
+        ArithmeticCore.Scale3.GoodApprox 𝒮 (ς + 2 * s.invLambdaPow 1) (e + δ + 4) u (fun p => (Y p).up n) V := by
     intro V hConstantCase2 hV
     rcases isEmpty_or_nonempty (PowerOfTwoConstraints 10 s.J) with hP | ⟨⟨p₀⟩⟩
     · exact ⟨v, hV2.mono (by nlinarith [mul_nonneg hL.eventually_lam_pos.le (sq_nonneg (encoding_of_combined_input s))])
@@ -465,25 +465,25 @@ theorem rational_approximation (hPrimeBounds : PrimeParameterBounds) (hScaleBoun
     have hLocVPrime : Loc V' := hConstantCase2.1.rename2 g
     have hW : Uniform2 (shift2 (x ∘ Z) V') := nondegenerate_shift_of_indep (hsrc p₀).exists_uniform_multiplier_of_lifts
         (FiniteProbability.indep_of_determined_left hIndepVZ.symm fun _ _ e => congrArg x e)
-    have hQCondition : ArithmeticCore.Scales.Small2 s Q := by
+    have hQCondition : ArithmeticCore.Scale3.Small2 s Q := by
       have hScaleBound := (hScaleBounds hs).2.2.2.2.2.2.2
       have hQPos : (0 : ℝ) < Q := by exact_mod_cast NeZero.pos Q
       have hLogQLeLogSize : Real.log Q ≤ Real.log (size n s 0) := Real.log_le_log hQPos (by exact_mod_cast hQ)
       have hLogQNonneg : 0 ≤ Real.log Q := Real.log_nonneg (by exact_mod_cast NeZero.one_le)
       have hn : (1 : ℝ) ≤ n := by exact_mod_cast hs.order
-      unfold ArithmeticCore.Scales.Small2
+      unfold ArithmeticCore.Scale3.Small2
       nlinarith
-    obtain ⟨v₁, hv₁, -, hVApprox⟩ := hProduct3 s ok _ v R B hW hQCondition hV2 (by linarith [hL.one_le_lam_pow 2]) hB
+    obtain ⟨v₁, hv₁, -, hVApprox⟩ := hConstantBound s ok _ v R B hW hQCondition hV2 (by linarith [hL.one_le_lam_pow 2]) hB
     rw [show 3 * 2 + 11 = 17 from rfl] at hv₁
-    obtain ⟨w, hw, -, hUpAE⟩ := hSecondApproxBound s ok 𝒮 V' v₁ _ _
+    obtain ⟨w, hw, -, hWitness2⟩ := hSecondApproxBound s ok 𝒮 V' v₁ _ _
         (fun p => b p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W (shift2 (x ∘ Z) V')) hLocVPrime hv₁
       (by linarith) (by linarith [hL.twice_pow_le (show 17 ≤ 138 by omega)])
     rw [show 30 * 3 + 47 = 137 from rfl] at hw
-    have lift : ArithmeticCore.Scales.GoodApprox 𝒮 (ς + 2 * s.invLambdaPow 1) (e + δ + 4) w (fun p => (Y p).up n) V' := by
-      refine ForMostGoodPrimes.mono ((hper.conj2 hVApprox).conj2 hUpAE) (by linarith) ?_
+    have lift : ArithmeticCore.Scale3.GoodApprox 𝒮 (ς + 2 * s.invLambdaPow 1) (e + δ + 4) w (fun p => (Y p).up n) V' := by
+      refine ForMostGoodPrimes.mono ((hper.conj2 hVApprox).conj2 hWitness2) (by linarith) ?_
       rintro p ⟨⟨⟨hpe, hpd⟩, hp₁⟩, hp₂⟩ E hE
       obtain ⟨hReducedApprox, hSumEstimate2⟩ := RationalApproximation.prime_power_approx_reduce hj hE
-      have hSumBound := hSumEstimate ((hPrimeBounds hs) p).1 hj (hsrc p) (hY p) hpd V' hIndepVZ
+      have hSumBound := hShiftApprox ((hPrimeBounds hs) p).1 hj (hsrc p) (hY p) hpd V' hIndepVZ
         (fun ω => by have := hV (g.1.symm ω); simp only [V', rename2, Function.comp_apply];
                        linarith) _ hReducedApprox hSumEstimate2
       have hPartitionSumEq : (𝒮 p).shiftIncrement (b p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W (shift2 (x ∘ Z) V')) =
@@ -508,13 +508,13 @@ theorem rational_approximation (hPrimeBounds : PrimeParameterBounds) (hScaleBoun
       simpa only [back] using lift.g hUpEqv hLocVPrime g⁻¹
   refine ⟨?_, key⟩
   have : NeZero (s.budget n 10 k) := ⟨by have := s.two_le_budget n 10 k; omega⟩
-  have hConstantCase2 := (ArithmeticCore.Scales.eventually_scale_iff.1 (ArithmeticCore.Scales.eventually_sizeParams_integerLift (C₀ := 10) n le_rfl)) s
-      ok k 0 hkBound5
+  have hConstantCase2 := (ArithmeticCore.Scale3.eventually_scale_iff.1 (ArithmeticCore.Scale3.eventually_sizeParams_integerLift (C₀ := 10) n le_rfl)) s
+      ok k 0 hDiff33
   obtain ⟨u, hu, lift⟩ := key _ hConstantCase2 fun ω => by
     have := ZMod.val_lt (coord2 (s.budget n 10 k) 0 ω)
     rw [lift2, abs_of_nonneg (by positivity)]
     exact_mod_cast this.le
-  choose E₀ hApproximation7 using ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_exists_prime_power_approx s ok hConstantCase2
+  choose E₀ hApproximation7 using ArithmeticCore.Scale3.eventually_scale_iff.1 ArithmeticCore.Scale3.eventually_exists_prime_power_approx s ok hConstantCase2
   have wittAdditionPullback := hcop 𝒮 u _ _ (fun p => (Y p).up n (E₀ p)) hu h3 (by linarith)
   refine (lift.conj2 wittAdditionPullback).mono (by linarith) fun p hp E hE => ?_
   obtain ⟨hReducedApprox, -⟩ := RationalApproximation.prime_power_approx_reduce hj (hApproximation7 p)
@@ -524,7 +524,7 @@ theorem rational_approximation (hPrimeBounds : PrimeParameterBounds) (hScaleBoun
   have := hp.2
   linarith
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 

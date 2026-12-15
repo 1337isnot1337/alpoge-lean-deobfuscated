@@ -65,17 +65,17 @@ private lemma cube_tuple_subsum_pos {m : ℕ} (hm : 1 ≤ m) (t : Finset (Fin 4)
 
 private lemma cube_tuple_no_vanishing_subsum {m : ℕ} (hm : 1 ≤ m) :
     ArithmeticResults.NoVanishingSubsum (consecutiveCubeTuple m) := by
-  intro s hs hsu
+  intro s hs hsCond
   by_cases h3 : (3 : Fin 4) ∈ s
   · have hc : sᶜ.Nonempty := by
       rw [Finset.nonempty_iff_ne_empty]
       intro h
-      exact hsu ((Finset.compl_eq_empty_iff s).mp h)
+      exact hsCond ((Finset.compl_eq_empty_iff s).mp h)
     have hpos := cube_tuple_subsum_pos hm sᶜ hc (fun h => (Finset.mem_compl.mp h) h3)
-    have hAdd2 := Finset.sum_compl_add_sum s (consecutiveCubeTuple m)
-    rw [cube_tuple_sum_eq_zero] at hAdd2
+    have hSumSplit := Finset.sum_compl_add_sum s (consecutiveCubeTuple m)
+    rw [cube_tuple_sum_eq_zero] at hSumSplit
     intro h0
-    rw [h0] at hAdd2
+    rw [h0] at hSumSplit
     linarith
   · exact (cube_tuple_subsum_pos hm s hs h3).ne'
 
@@ -111,16 +111,16 @@ theorem four_term_bound_fails_below_three : FourTermExponentLowerBound := by
   have hδ : 0 < 3 - κ' := by
     have := max_lt hκ (by norm_num : (0 : ℝ) < 3)
     linarith
-  have hScaleAux2 : Tendsto (fun k : ℕ => ((4 ^ k - 1 : ℕ) : ℝ)) atTop atTop := by
+  have hTendsto : Tendsto (fun k : ℕ => ((4 ^ k - 1 : ℕ) : ℝ)) atTop atTop := by
     refine tendsto_atTop_mono (fun k => ?_) tendsto_natCast_atTop_atTop
     have : k < 4 ^ k := Nat.lt_pow_self (by norm_num : 1 < 4)
     exact_mod_cast (by omega : k ≤ 4 ^ k - 1)
-  obtain ⟨k, hkBound5, hPowLe⟩ := ((eventually_ge_atTop 1).and
-    (((tendsto_rpow_atTop hδ).comp hScaleAux2).eventually_gt_atTop (C' * 6 ^ κ'))).exists
-  simp only [Function.comp_apply] at hPowLe
+  obtain ⟨k, hOneLeK, hkLarge⟩ := ((eventually_ge_atTop 1).and
+    (((tendsto_rpow_atTop hδ).comp hTendsto).eventually_gt_atTop (C' * 6 ^ κ'))).exists
+  simp only [Function.comp_apply] at hkLarge
   have h4 : 4 ≤ 4 ^ k := le_self_pow (by norm_num : (1 : ℕ) ≤ 4) (by omega : k ≠ 0)
   have hm1 : 1 ≤ 4 ^ k - 1 := by omega
-  have hMemRadical := cube_tuple_radical_le hkBound5
+  have hKBound := cube_tuple_radical_le hOneLeK
   have h := hN (consecutiveCubeTuple (4 ^ k - 1)) (cube_tuple_sum_eq_zero _) (cube_tuple_gcd_eq_one _)
     (cube_tuple_no_vanishing_subsum hm1) 1
   rw [cube_tuple_one] at h
@@ -128,28 +128,28 @@ theorem four_term_bound_fails_below_three : FourTermExponentLowerBound := by
   set R : ℝ := (abcRadical (∏ j, consecutiveCubeTuple m j).natAbs : ℝ) with hR
   have hx0 : (0 : ℝ) < m := by exact_mod_cast hm1
   have hR1 : (1 : ℝ) ≤ R := by rw [hR]; exact Nat.one_le_cast.mpr (natural_radical_pos _)
-  have hScaleIdentity : R ≤ 6 * (m : ℝ) := by rw [hR]; exact_mod_cast hMemRadical
-  have hOneLe2 : (1 : ℝ) ≤ C' := le_max_right _ _
+  have hRLe : R ≤ 6 * (m : ℝ) := by rw [hR]; exact_mod_cast hKBound
+  have hOneLeC : (1 : ℝ) ≤ C' := le_max_right _ _
   have habs : |(((m : ℤ) ^ 3 : ℤ) : ℝ)| = (m : ℝ) ^ 3 := by
     push_cast
     exact abs_of_nonneg (by positivity)
   rw [habs] at h
   have e1 : R ^ κ ≤ R ^ κ' := Real.rpow_le_rpow_of_exponent_le hR1 (le_max_left _ _)
-  have e2 : R ^ κ' ≤ (6 * (m : ℝ)) ^ κ' := Real.rpow_le_rpow (by linarith) hScaleIdentity (le_max_right _ _)
-  have e3 : (6 * (m : ℝ)) ^ κ' = 6 ^ κ' * (m : ℝ) ^ κ' := Real.mul_rpow (by norm_num) hx0.le
-  have hEstimate12 : C * R ^ κ ≤ C' * R ^ κ :=
+  have e2 : R ^ κ' ≤ (6 * (m : ℝ)) ^ κ' := Real.rpow_le_rpow (by linarith) hRLe (le_max_right _ _)
+  have hMulRpow : (6 * (m : ℝ)) ^ κ' = 6 ^ κ' * (m : ℝ) ^ κ' := Real.mul_rpow (by norm_num) hx0.le
+  have hCLeC : C * R ^ κ ≤ C' * R ^ κ :=
     mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg (by linarith) _)
-  have hRelBound : (m : ℝ) ^ 3 = (m : ℝ) ^ (3 - κ') * (m : ℝ) ^ κ' := by
+  have hCubeSplit : (m : ℝ) ^ 3 = (m : ℝ) ^ (3 - κ') * (m : ℝ) ^ κ' := by
     rw [← Real.rpow_add hx0, sub_add_cancel, ← Real.rpow_natCast]
     norm_num
   have hpos : 0 < (m : ℝ) ^ κ' := Real.rpow_pos_of_pos hx0 _
   have key : (m : ℝ) ^ (3 - κ') * (m : ℝ) ^ κ' ≤ (C' * 6 ^ κ') * (m : ℝ) ^ κ' := by
-    calc (m : ℝ) ^ (3 - κ') * (m : ℝ) ^ κ' = (m : ℝ) ^ 3 := hRelBound.symm
+    calc (m : ℝ) ^ (3 - κ') * (m : ℝ) ^ κ' = (m : ℝ) ^ 3 := hCubeSplit.symm
       _ ≤ C * R ^ κ := h
-      _ ≤ C' * R ^ κ := hEstimate12
+      _ ≤ C' * R ^ κ := hCLeC
       _ ≤ C' * R ^ κ' := mul_le_mul_of_nonneg_left e1 (by linarith)
       _ ≤ C' * ((6 * (m : ℝ)) ^ κ') := mul_le_mul_of_nonneg_left e2 (by linarith)
-      _ = (C' * 6 ^ κ') * (m : ℝ) ^ κ' := by rw [e3]; ring
+      _ = (C' * 6 ^ κ') * (m : ℝ) ^ κ' := by rw [hMulRpow]; ring
   have := le_of_mul_le_mul_right key hpos
   linarith
 

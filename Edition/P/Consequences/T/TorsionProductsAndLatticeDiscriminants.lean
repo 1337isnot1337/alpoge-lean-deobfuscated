@@ -17,21 +17,21 @@ private lemma scaled_periods_linear_independent (τ : ℍ) (μ : ℂ) (hμ : μ 
     LinearIndependent ℝ ![2 * π / μ * (τ : ℂ), 2 * π / μ] := by
   rw [LinearIndependent.pair_iff]
   intro s t hst
-  have hLamBound : (2 * π / μ : ℂ) ≠ 0 := div_ne_zero (mul_ne_zero two_ne_zero
+  have hRatioNeZero : (2 * π / μ : ℂ) ≠ 0 := div_ne_zero (mul_ne_zero two_ne_zero
     (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)) hμ
   have h1 : (2 * π / μ : ℂ) * ((s : ℂ) * τ + t) = 0 := by
     rw [← hst]; simp only [Complex.real_smul]; ring
-  have h2 : (s : ℂ) * τ + t = 0 := (mul_eq_zero.mp h1).resolve_left hLamBound
-  have hMapAux4 := congrArg Complex.im h2
+  have h2 : (s : ℂ) * τ + t = 0 := (mul_eq_zero.mp h1).resolve_left hRatioNeZero
+  have hIm := congrArg Complex.im h2
   simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
-    add_zero, Complex.zero_im] at hMapAux4
+    add_zero, Complex.zero_im] at hIm
   have hs : s = 0 := by
-    rcases mul_eq_zero.mp hMapAux4 with h | h
+    rcases mul_eq_zero.mp hIm with h | h
     · exact h
     · exact absurd h τ.im_pos.ne'
   refine ⟨hs, ?_⟩
-  have hTailBound := congrArg Complex.re h2
-  simpa [hs] using hTailBound
+  have hReEq := congrArg Complex.re h2
+  simpa [hs] using hReEq
 
 private noncomputable def scaledPeriodPair5 (τ : ℍ) (μ : ℂ) (hμ : μ ≠ 0) : PeriodPair :=
   ⟨2 * π / μ * τ, 2 * π / μ, scaled_periods_linear_independent τ μ hμ⟩
@@ -59,14 +59,14 @@ private lemma eq_zero_of_torsion_period_mem_lattice {L : PeriodPair} {p : ℕ} [
     have h0 : 0 ≤ q := by positivity
     have h1 : q < 1 := by rw [hq, div_lt_one hp]; exact hlt
     have hn : q.num = 0 := by
-      have b1 : (0 : ℚ) ≤ q.num := by rw [hnum]; exact h0
-      have b2 : (q.num : ℚ) < 1 := by rw [hnum]; exact h1
-      have c1 : 0 ≤ q.num := by exact_mod_cast b1
-      have c2 : q.num < 1 := by exact_mod_cast b2
+      have hNumNonneg : (0 : ℚ) ≤ q.num := by rw [hnum]; exact h0
+      have hNumLtOne : (q.num : ℚ) < 1 := by rw [hnum]; exact h1
+      have c1 : 0 ≤ q.num := by exact_mod_cast hNumNonneg
+      have c2 : q.num < 1 := by exact_mod_cast hNumLtOne
       omega
-    have hqPos2 : q = 0 := by rw [← hnum, hn]; simp
-    rw [hq, div_eq_zero_iff] at hqPos2
-    rcases hqPos2 with h | h
+    have hqZero : q = 0 := by rw [← hnum, hn]; simp
+    rw [hq, div_eq_zero_iff] at hqZero
+    rcases hqZero with h | h
     · exact (ZMod.val_eq_zero x).mp (by exact_mod_cast h)
     · exact absurd h hp.ne'
   funext i
@@ -107,36 +107,36 @@ private lemma torsion_prod_eq_discr_ratio (hD : LatticeDiscriminantProduct) (hML
     (a : Fin 2 → ZMod p) (X : ℕ → ℂ) (hp : 3 ≤ p) (hM : IsScaledEisensteinPair W.c₄ W.c₆ τ μ)
     (h1 : L.ω₁ = 2 * π / μ * τ) (h2 : L.ω₂ = 2 * π / μ) (ha : a ≠ 0)
     (hX : ∀ k ∈ Finset.Ico 1 p, X k = L.weierstrassP (torsionPeriodRepresentative L p (k • a)) - W.b₂ / 12)
-    (τ' : ℍ) (μ' : ℂ) (L' : PeriodPair) (hμ' : μ' ≠ 0) (hFirst : L'.ω₁ = 2 * π / μ' * τ')
+    (τ' : ℍ) (μ' : ℂ) (L' : PeriodPair) (hμ' : μ' ≠ 0) (hOmegaEq20 : L'.ω₁ = 2 * π / μ' * τ')
     (h2' : L'.ω₂ = 2 * π / μ') (hle : L.lattice ≤ L'.lattice)
-    (hBounds2 : ∀ c : ZMod p, torsionPeriodRepresentative L p (c • a) ∈ L'.lattice)
+    (hSmulMem17 : ∀ c : ZMod p, torsionPeriodRepresentative L p (c • a) ∈ L'.lattice)
     (hcov : ∀ w ∈ L'.lattice, ∃ c : ZMod p, w - torsionPeriodRepresentative L p (c • a) ∈ L.lattice) :
     (∏ k ∈ Finset.Ico 1 p, importedTwoCubic W (X k)) ^ 2 / W.Δ ^ (p - 1) =
       μ ^ 12 * ModularForm.discriminant τ / (μ' ^ 12 * ModularForm.discriminant τ') := by
   have hμ := hM.1
   obtain ⟨hg₂, hg₃⟩ := hML τ μ L hμ h1 h2
-  obtain ⟨hgTwo2, hgThree⟩ := hML τ' μ' L' hμ' hFirst h2'
+  obtain ⟨hMLLeft, hMLRight⟩ := hML τ' μ' L' hμ' hOmegaEq20 h2'
   have hDL : L.g₂ ^ 3 - 27 * L.g₃ ^ 2 = μ ^ 12 * ModularForm.discriminant τ := by
     rw [hg₂, hg₃, ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq]; ring
-  have hDiscEq2 : L'.g₂ ^ 3 - 27 * L'.g₃ ^ 2 = μ' ^ 12 * ModularForm.discriminant τ' := by
-    rw [hgTwo2, hgThree, ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq]; ring
-  have hDiscNe5 : W.Δ = μ ^ 12 * ModularForm.discriminant τ := by
+  have hDiscScaled : L'.g₂ ^ 3 - 27 * L'.g₃ ^ 2 = μ' ^ 12 * ModularForm.discriminant τ' := by
+    rw [hMLLeft, hMLRight, ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq]; ring
+  have hDeltaEq : W.Δ = μ ^ 12 * ModularForm.discriminant τ := by
     have hc := W.c_relation
     rw [hM.2.1, hM.2.2] at hc
     rw [ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq]
     linear_combination hc / 1728
-  have hNonzero : μ ^ 12 * ModularForm.discriminant τ ≠ 0 :=
+  have hDeltaNe : μ ^ 12 * ModularForm.discriminant τ ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ hμ) (ModularForm.discriminant_ne_zero τ)
   have hne' : μ' ^ 12 * ModularForm.discriminant τ' ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ hμ') (ModularForm.discriminant_ne_zero τ')
   set t : ℕ → ℂ := fun k => torsionPeriodRepresentative L p (k • a) with ht
-  have hSmulCompat : ∀ k : ℕ, k • a = (k : ZMod p) • a := fun k =>
+  have hNsmulCast : ∀ k : ℕ, k • a = (k : ZMod p) • a := fun k =>
     (Nat.cast_smul_eq_nsmul (ZMod p) k a).symm
-  have htBound4 : ∀ k ∈ Finset.Ico 1 p, t k ∉ L.lattice := fun k hk h =>
+  have hNotInLattice : ∀ k ∈ Finset.Ico 1 p, t k ∉ L.lattice := fun k hk h =>
     nsmul_ne_zero_of_mem_Ico_prime a ha k hk (eq_zero_of_torsion_period_mem_lattice h)
-  have hApply3 : ∀ k ∈ Finset.Ico 1 p, importedTwoCubic W (X k) = L.derivWeierstrassP (t k) ^ 2 := by
+  have hXSqEq : ∀ k ∈ Finset.Ico 1 p, importedTwoCubic W (X k) = L.derivWeierstrassP (t k) ^ 2 := by
     intro k hk
-    rw [hX k hk, L.derivWeierstrassP_sq _ (htBound4 k hk), hg₂, hg₃, ← hM.2.1, ← hM.2.2]
+    rw [hX k hk, L.derivWeierstrassP_sq _ (hNotInLattice k hk), hg₂, hg₃, ← hM.2.1, ← hM.2.2]
     simp only [importedTwoCubic, WeierstrassCurve.c₄, WeierstrassCurve.c₆, WeierstrassCurve.b₂,
       WeierstrassCurve.b₄, WeierstrassCurve.b₆]
     ring
@@ -147,11 +147,11 @@ private lemma torsion_prod_eq_discr_ratio (hD : LatticeDiscriminantProduct) (hML
       have := L.lattice.sub_mem h h3
       simpa [ht] using this
     have h5 := eq_zero_of_torsion_period_mem_lattice h4
-    rw [hSmulCompat k, hSmulCompat k', ← sub_smul, smul_eq_zero] at h5
-    have h6 : (k : ZMod p) = k' := sub_eq_zero.mp (h5.resolve_right ha)
-    rw [ZMod.natCast_eq_natCast_iff'] at h6
+    rw [hNsmulCast k, hNsmulCast k', ← sub_smul, smul_eq_zero] at h5
+    have hkEq : (k : ZMod p) = k' := sub_eq_zero.mp (h5.resolve_right ha)
+    rw [ZMod.natCast_eq_natCast_iff'] at hkEq
     simp only [Finset.mem_Ico] at hk hk'
-    rwa [Nat.mod_eq_of_lt hk.2, Nat.mod_eq_of_lt hk'.2] at h6
+    rwa [Nat.mod_eq_of_lt hk.2, Nat.mod_eq_of_lt hk'.2] at hkEq
   have hInjOn : Set.InjOn t (Finset.Ico 1 p) := by
     intro k hk k' hk' h
     exact hinj k hk k' hk' (by rw [h, sub_self]; exact L.lattice.zero_mem)
@@ -164,9 +164,9 @@ private lemma torsion_prod_eq_discr_ratio (hD : LatticeDiscriminantProduct) (hML
   have hmem : ∀ x ∈ s, x ∈ L'.lattice ∧ x ∉ L.lattice := by
     intro x hx
     obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hx
-    refine ⟨?_, htBound4 k hk⟩
-    have h := hBounds2 (k : ZMod p)
-    rw [← hSmulCompat k] at h
+    refine ⟨?_, hNotInLattice k hk⟩
+    have h := hSmulMem17 (k : ZMod p)
+    rw [← hNsmulCast k] at h
     exact h
   have hdist : ∀ x ∈ s, ∀ x' ∈ s, x - x' ∈ L.lattice → x = x' := by
     intro x hx x' hx' h
@@ -183,35 +183,35 @@ private lemma torsion_prod_eq_discr_ratio (hD : LatticeDiscriminantProduct) (hML
       refine ⟨t c.val, Finset.mem_image_of_mem _ ?_, ?_⟩
       · simp only [Finset.mem_Ico]
         exact ⟨Nat.one_le_iff_ne_zero.mpr ((ZMod.val_ne_zero c).mpr hc0), ZMod.val_lt c⟩
-      · simpa [ht, hSmulCompat, ZMod.natCast_zmod_val] using hc
+      · simpa [ht, hNsmulCast, ZMod.natCast_zmod_val] using hc
   have hN := hD L L' s hle heven hmem hdist hcover
-  rw [hcard, hDL, hDiscEq2] at hN
-  have hProdBound : (∏ k ∈ Finset.Ico 1 p, importedTwoCubic W (X k)) ^ 2 =
+  rw [hcard, hDL, hDiscScaled] at hN
+  have hProdSq : (∏ k ∈ Finset.Ico 1 p, importedTwoCubic W (X k)) ^ 2 =
       (∏ x ∈ s, L.derivWeierstrassP x) ^ 4 := by
-    rw [Finset.prod_congr rfl hApply3, hs, Finset.prod_image (fun k hk k' hk' h => hInjOn hk hk' h),
+    rw [Finset.prod_congr rfl hXSqEq, hs, Finset.prod_image (fun k hk k' hk' h => hInjOn hk hk' h),
       Finset.prod_pow, ← pow_mul]
-  rw [hProdBound, hDiscNe5, div_eq_div_iff (pow_ne_zero _ hNonzero) hne']
+  rw [hProdSq, hDeltaEq, div_eq_div_iff (pow_ne_zero _ hDeltaNe) hne']
   set D := μ ^ 12 * ModularForm.discriminant τ with hDDef
   set D' := μ' ^ 12 * ModularForm.discriminant τ' with hDPrimeDef
   clear_value D D'
   have hp1 : p - 1 + 1 = p := by omega
   rw [hp1] at hN
-  have hPowBound8 : D ^ p = D ^ (p - 1) * D := by
+  have hDPow : D ^ p = D ^ (p - 1) * D := by
     rw [← pow_succ, hp1]
-  linear_combination hN + hPowBound8
+  linear_combination hN + hDPow
 
 
 theorem torsion_product : torsionProductOfLatticeIdentity := by
   intro hD hML W p _ τ μ L a X hp hM h1 h2 ha hX
   have hμ : μ ≠ 0 := hM.1
-  have hCp : (p : ℂ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
+  have hpNe : (p : ℂ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   by_cases h0 : a 0 = 0
-  · have hAuxNeZero : a 1 ≠ 0 := fun h => ha (by funext i; fin_cases i <;> simp [h0, h])
+  · have hA1Ne : a 1 ≠ 0 := fun h => ha (by funext i; fin_cases i <;> simp [h0, h])
     set τ' : ℍ := positivePrime p • τ with hTauDef
     have hτ' : (τ' : ℂ) = p * τ := by
       rw [hTauDef, UpperHalfPlane.coe_pos_real_smul]
       simp [positivePrime, Complex.real_smul]
-    have hμ' : μ * p ≠ 0 := mul_ne_zero hμ hCp
+    have hμ' : μ * p ≠ 0 := mul_ne_zero hμ hpNe
     set L' := scaledPeriodPair5 τ' (μ * p) hμ' with hL'
     have e1 : L'.ω₁ = L.ω₁ := by
       simp only [hL', scaledPeriodPair5, h1, hτ']; field_simp
@@ -222,10 +222,10 @@ theorem torsion_product : torsionProductOfLatticeIdentity := by
       rintro x (rfl | rfl)
       · exact PeriodPair.mem_lattice.mpr ⟨1, 0, by rw [e1]; simp⟩
       · exact PeriodPair.mem_lattice.mpr ⟨0, p, by rw [← e2]; push_cast; ring⟩
-    have hBounds2 : ∀ c : ZMod p, torsionPeriodRepresentative L p (c • a) ∈ L'.lattice := by
+    have hSmulMem17 : ∀ c : ZMod p, torsionPeriodRepresentative L p (c • a) ∈ L'.lattice := by
       intro c
       refine PeriodPair.mem_lattice.mpr ⟨0, (c * a 1).val, ?_⟩
-      rw [torsionPeriodRepresentative, eq_div_iff hCp]
+      rw [torsionPeriodRepresentative, eq_div_iff hpNe]
       simp only [Pi.smul_apply, smul_eq_mul, h0, mul_zero, ZMod.val_zero, Nat.cast_zero,
         zero_mul, Int.cast_zero, zero_add, Int.cast_natCast]
       linear_combination ((c * a 1).val : ℂ) * e2
@@ -239,12 +239,12 @@ theorem torsion_product : torsionProductOfLatticeIdentity := by
       obtain ⟨k, hk⟩ := exists_complex_multiple_of_cast_zero (p := p) (n - ((n : ZMod p).val : ℤ))
         (by push_cast; simp)
       refine ⟨c, PeriodPair.mem_lattice.mpr ⟨m, k, ?_⟩⟩
-      rw [eq_sub_iff_add_eq, ← eq_sub_iff_add_eq', torsionPeriodRepresentative, div_eq_iff hCp, c0, c1]
+      rw [eq_sub_iff_add_eq, ← eq_sub_iff_add_eq', torsionPeriodRepresentative, div_eq_iff hpNe, c0, c1]
       simp only [ZMod.val_zero, Nat.cast_zero, zero_mul, zero_add]
       push_cast at hk
       linear_combination (-(m : ℂ) * p) * e1 - (n : ℂ) * e2 - L.ω₂ * hk
     rw [torsion_prod_eq_discr_ratio hD hML W p τ μ L a X hp hM h1 h2 ha hX τ' (μ * p) L' hμ' rfl rfl
-      hle hBounds2 hcov, discriminantRatio2, ← hTauDef]
+      hle hSmulMem17 hcov, discriminantRatio2, ← hTauDef]
     simp only [h0, ↓reduceIte]
     have hΔ := ModularForm.discriminant_ne_zero τ'
     field_simp
@@ -267,7 +267,7 @@ theorem torsion_product : torsionProductOfLatticeIdentity := by
         push_cast
         linear_combination e1 - (b : ℂ) * e2
       · exact PeriodPair.mem_lattice.mpr ⟨0, 1, by rw [e2]; simp⟩
-    have hBounds2 : ∀ c : ZMod p, torsionPeriodRepresentative L p (c • a) ∈ L'.lattice := by
+    have hSmulMem17 : ∀ c : ZMod p, torsionPeriodRepresentative L p (c • a) ∈ L'.lattice := by
       intro c
       obtain ⟨k, hk⟩ := exists_complex_multiple_of_cast_zero (p := p)
         (((c * a 1).val : ℤ) - ((c * a 0).val : ℤ) * b) (by
@@ -276,7 +276,7 @@ theorem torsion_product : torsionProductOfLatticeIdentity := by
           field_simp
           ring)
       refine PeriodPair.mem_lattice.mpr ⟨(c * a 0).val, k, ?_⟩
-      rw [torsionPeriodRepresentative, eq_div_iff hCp]
+      rw [torsionPeriodRepresentative, eq_div_iff hpNe]
       simp only [Pi.smul_apply, smul_eq_mul, Int.cast_natCast]
       push_cast at hk
       linear_combination ((c * a 0).val : ℂ) * e1 + ((k : ℂ) * p) * e2 - L.ω₂ * hk
@@ -295,11 +295,11 @@ theorem torsion_product : torsionProductOfLatticeIdentity := by
           field_simp
           ring)
       refine ⟨c, PeriodPair.mem_lattice.mpr ⟨k₁, k₂, ?_⟩⟩
-      rw [eq_sub_iff_add_eq, ← eq_sub_iff_add_eq', torsionPeriodRepresentative, div_eq_iff hCp, c0]
+      rw [eq_sub_iff_add_eq, ← eq_sub_iff_add_eq', torsionPeriodRepresentative, div_eq_iff hpNe, c0]
       push_cast at hk₁ hk₂
       linear_combination (-(m : ℂ)) * e1 - ((n : ℂ) * p) * e2 - L.ω₁ * hk₁ - L.ω₂ * hk₂
     rw [torsion_prod_eq_discr_ratio hD hML W p τ μ L a X hp hM h1 h2 ha hX τ' μ L' hμ rfl rfl
-      hle hBounds2 hcov, discriminantRatio2, ← hTauDef]
+      hle hSmulMem17 hcov, discriminantRatio2, ← hTauDef]
     simp only [h0, ↓reduceIte]
     have hΔ := ModularForm.discriminant_ne_zero τ'
     field_simp

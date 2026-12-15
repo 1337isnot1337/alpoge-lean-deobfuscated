@@ -193,7 +193,7 @@ private theorem subst_rename_extra_parameters {γ δ ι F : Type} [CommRing F] (
   funext k
   rcases k with k | k <;> rfl
 
-private theorem power_sum_bounds_of_le {g s d : ℕ} (hs : 1 ≤ s) (hs2 : s ≤ d) :
+private theorem power_sum_bounds_of_le {g s d : ℕ} (hs : 1 ≤ s) (hSLeD : s ≤ d) :
     g + (g + 1) ^ s ≤ (g + 2) ^ (d + 3) ∧ (g + 1) ^ s + (s * g + 1) * (g + 1) ≤
         (g + 2) ^ (d + 3) := by
   set m := g + 2 with hm
@@ -230,10 +230,10 @@ theorem cut_step_of_universal_polynomial : StateReductionOfLift := by
   rw [← hEjEq] at hCutProp
   have hlen : ℓ.length ≤ g := hℓ.trans ((totalDegree_rename_le _ _).trans hHBound)
   have hs1 : 1 ≤ 𝓛.s := Fin.pos j₀
-  have hs2 : 𝓛.s ≤ d := by
+  have hSLeD : 𝓛.s ≤ d := by
     have := Fintype.card_le_of_embedding 𝓛.e
     rwa [Fintype.card_fin, Fintype.card_fin] at this
-  obtain ⟨hSubCond, hSubBound⟩ := power_sum_bounds_of_le (g := g) hs1 hs2
+  obtain ⟨hSubCond, hSubBound⟩ := power_sum_bounds_of_le (g := g) hs1 hSLeD
   set J := (Finset.univ : Finset (Fin 𝓛.s)).erase j₀
   let index : Fin J.card → Fin 𝓛.s := fun m => (J.equivFin.symm m : Fin 𝓛.s)
   have hIndexInj : Function.Injective index :=
@@ -307,7 +307,7 @@ theorem cut_step_of_universal_polynomial : StateReductionOfLift := by
       simp
     have h2 : ((g + 1 : ℝ)) ^ 𝓛.s * h ≤ ((g : ℝ) + 1) ^ d * h :=
       mul_le_mul_of_nonneg_right (pow_le_pow_right₀
-          (by linarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)]) hs2) h0
+          (by linarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)]) hSLeD) h0
     linarith
 
 end ArithmeticCore.UniformExplicitBoundsForm

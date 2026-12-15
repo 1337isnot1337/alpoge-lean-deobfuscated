@@ -87,8 +87,8 @@ private theorem root_norm_le_rootBoundConstant {σ : Type*} {q : Polynomial (MvP
     (hz : q.eval₂ (aeval u).toRingHom z = 0) : ‖z‖ ≤ rootBoundConstant q := by
   set q' := q.map (aeval u).toRingHom
   have hq' : q'.Monic := hq.map _
-  have hRoot5 : q'.IsRoot z := by rw [Polynomial.IsRoot.def, Polynomial.eval_map]; exact hz
-  have h := Polynomial.IsRoot.norm_lt_cauchyBound hq'.ne_zero hRoot5
+  have hIsRoot : q'.IsRoot z := by rw [Polynomial.IsRoot.def, Polynomial.eval_map]; exact hz
+  have h := Polynomial.IsRoot.norm_lt_cauchyBound hq'.ne_zero hIsRoot
   rw [Polynomial.cauchyBound, hq'.leadingCoeff, nnnorm_one, div_one, hq.natDegree_map] at h
   have hsup : (Finset.range q.natDegree).sup (fun k => ‖q'.coeff k‖₊) ≤
       ∑ k ∈ Finset.range q.natDegree, ‖q'.coeff k‖₊ :=
@@ -108,11 +108,11 @@ private theorem norm_le_of_scaled_bound {ι : Type*} [Finite ι] (v : ι → ℂ
     {K : ℝ} (hK : 1 ≤ K) (h : ∀ c : ℂ, (∀ a, ‖c * v a‖ ≤ 1) → ‖c ^ w * z‖ ≤ K) :
     ‖z‖ ≤ K * (⨆ a, ‖v a‖) ^ w := by
   set M := ⨆ a, ‖v a‖
-  have hMBound : 0 ≤ M := Real.iSup_nonneg fun a => norm_nonneg _
+  have hMNonneg : 0 ≤ M := Real.iSup_nonneg fun a => norm_nonneg _
   have hWitness : ∀ a, ‖v a‖ ≤ M := fun a => le_ciSup (f := fun a => ‖v a‖) (Finite.bddAbove_range _) a
-  rcases hMBound.eq_or_lt with hM | hM
-  · have hNz2 : ∀ a, v a = 0 := fun a => norm_le_zero_iff.mp (hM ▸ hWitness a)
-    have h' : ∀ c : ℂ, ‖c ^ w * z‖ ≤ K := fun c => h c fun a => by simp [hNz2 a]
+  rcases hMNonneg.eq_or_lt with hM | hM
+  · have hvZero : ∀ a, v a = 0 := fun a => norm_le_zero_iff.mp (hM ▸ hWitness a)
+    have h' : ∀ c : ℂ, ‖c ^ w * z‖ ≤ K := fun c => h c fun a => by simp [hvZero a]
     rcases Nat.eq_zero_or_pos w with hw | hw
     · simpa [hw] using h' 1
     · rw [← hM, zero_pow hw.ne', mul_zero]

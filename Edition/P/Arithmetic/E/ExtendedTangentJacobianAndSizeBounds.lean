@@ -187,13 +187,13 @@ theorem auxiliary_jacobian_det_ne_zero (c : 𝓛.γ → k) (hS : isRegularAtPoin
   have hLowerRightEqOne : (auxiliaryJacobian (a := a) ξ c).toBlocks₂₂ = 1 := by
     ext ε ε'
     rw [Matrix.toBlocks₂₂, Matrix.of_apply, aux_jacobian_extra_block, Matrix.one_apply]
-  have hEleven : (auxiliaryJacobian (a := a) ξ c).toBlocks₁₁ = Matrix.of fun u u' : ComplementCoord 𝓛 =>
+  have hTopLeftBlock : (auxiliaryJacobian (a := a) ξ c).toBlocks₁₁ = Matrix.of fun u u' : ComplementCoord 𝓛 =>
       evalParamsVars c a (pderiv (.inr u'.1) (𝓛.R u.1)) := by
     ext u u'
     exact aux_jacobian_complement_block ξ c u u'
   rw [← Matrix.fromBlocks_toBlocks (auxiliaryJacobian (a := a) ξ c), h12, Matrix.det_fromBlocks_zero₁₂,
       hLowerRightEqOne, Matrix.det_one, mul_one,
-    hEleven]
+    hTopLeftBlock]
   exact complement_jacobian_det_ne_zero c hS
 
 theorem aeval_pderiv_subst_equation (c : 𝓛.γ → k) (i j : Fin (exists_basis_rank_le_card_sq 𝓛 a ξ)) :

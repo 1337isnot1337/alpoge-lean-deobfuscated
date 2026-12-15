@@ -27,10 +27,10 @@ theorem exists_integral_qExpansion_heckeJ {m : ℕ} {x : ℕ × ℕ × ℕ}
     ∃ c : ℕ → integralClosure ℤ ℂ,
       HasQExpansionWithPole m (m ^ 2) c fun τ ↦ jInvariant (heckeAct x τ) := by
   obtain ⟨a, b, d⟩ := x
-  obtain ⟨hDep2, hm, -⟩ := mem_heckeReps_iff.1 hx
-  have hd : 0 < d := Nat.pos_of_ne_zero fun h ↦ hm (by simp [← hDep2, h])
-  have ha : 0 < a := Nat.pos_of_ne_zero fun h ↦ hm (by simp [← hDep2, h])
-  have ham : a ≤ m := hDep2 ▸ Nat.le_mul_of_pos_right a hd
+  obtain ⟨hmEq, hm, -⟩ := mem_heckeReps_iff.1 hx
+  have hd : 0 < d := Nat.pos_of_ne_zero fun h ↦ hm (by simp [← hmEq, h])
+  have ha : 0 < a := Nat.pos_of_ne_zero fun h ↦ hm (by simp [← hmEq, h])
+  have ham : a ≤ m := hmEq ▸ Nat.le_mul_of_pos_right a hd
   obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le (Nat.pow_le_pow_left ham 2)
   obtain ⟨c, -, -, hc⟩ := exists_integral_q_times_j_expansion
   set ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I / d) with hZetaDef2
@@ -43,17 +43,17 @@ theorem exists_integral_qExpansion_heckeJ {m : ℕ} {x : ℕ × ℕ × ℕ}
     fun τ ↦ ?_⟩
   set T := Function.Periodic.qParam (m : ℝ) (τ : ℂ) with hT
   have hQ : Function.Periodic.qParam 1 (heckeAct (a, b, d) τ : ℂ) = ζ ^ b * T ^ (a ^ 2) := by
-    have aut_preserves_and_inverse : (m : ℂ) = a * d := by exact_mod_cast hDep2.symm
+    have hmCast : (m : ℂ) = a * d := by exact_mod_cast hmEq.symm
     have hdc : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
     have hac : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
     rw [coe_heckeAct hx, hZetaDef2, hT]
     simp only [Function.Periodic.qParam, ← Complex.exp_nat_mul, ← Complex.exp_add]
     congr 1
     push_cast
-    rw [aut_preserves_and_inverse]
+    rw [hmCast]
     field_simp
     ring
-  have hZetaBaseNeZero : ζ ^ (b * (d - 1)) * ζ ^ b = 1 := by
+  have hZetaPow : ζ ^ (b * (d - 1)) * ζ ^ b = 1 := by
     rw [← pow_add, ← Nat.mul_succ, Nat.succ_eq_add_one, Nat.sub_add_cancel hd, pow_mul',
       hζ.pow_eq_one, one_pow]
   have hsum := (hc (heckeAct (a, b, d) τ)).mul_left (ζ ^ (b * (d - 1)) * T ^ r)
@@ -64,6 +64,6 @@ theorem exists_integral_qExpansion_heckeJ {m : ℕ} {x : ℕ × ℕ × ℕ}
     simp [pow_add, pow_mul, mul_pow]
     ring
   · rw [hQ, hr, pow_add]
-    linear_combination -(T ^ (a ^ 2) * T ^ r * jInvariant (heckeAct (a, b, d) τ)) * hZetaBaseNeZero
+    linear_combination -(T ^ (a ^ 2) * T ^ r * jInvariant (heckeAct (a, b, d) τ)) * hZetaPow
 
 end ModularInvariant

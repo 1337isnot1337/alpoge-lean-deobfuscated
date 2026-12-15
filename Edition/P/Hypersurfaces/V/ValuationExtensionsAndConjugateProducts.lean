@@ -30,13 +30,12 @@ theorem pm (O : ValuationSubring L) (c : L) (M : Multiset L) (h : ∀ t ∈ M, t
 theorem norm [IsAlgClosed L] [Normal K L] {s : L} (s0 : s ≠ 0) : ∃ (M : Multiset L) (f : K), f ≠ 0 ∧ (∀ t ∈ M, ∃ σ : L ≃ₐ[K] L, σ s = t) ∧
     algebraMap K L f = -s * (M.map fun t => -t).prod := by
   have a : IsAlgebraic K s := Algebra.IsAlgebraic.isAlgebraic s
-  have normExponent := (minpoly.monic a.isIntegral).map (algebraMap K L)
-  obtain ⟨M, e⟩ := Multiset.exists_cons_of_mem ((mem_roots normExponent.ne_zero).2 (show eval s _ =
-      0 by rw [eval_map_algebraMap, minpoly.aeval]))
+  have hMinpolyMonic := (minpoly.monic a.isIntegral).map (algebraMap K L)
+  obtain ⟨M, e⟩ := Multiset.exists_cons_of_mem ((mem_roots hMinpolyMonic.ne_zero).2 (show eval s _ = 0 by rw [eval_map_algebraMap, minpoly.aeval]))
   refine ⟨M, _, minpoly.coeff_zero_ne_zero a.isIntegral s0, fun t m => minpoly.exists_algEquiv_of_root' a ?_, ?_⟩
   · rw [← eval_map_algebraMap]
-    exact (mem_roots normExponent.ne_zero).1 (e ▸ Multiset.mem_cons_of_mem m)
-  · rw [← coeff_map, coeff_zero_eq_eval_zero, (IsAlgClosed.splits _).eq_prod_roots_of_monic normExponent, e, eval_multiset_prod]
+    exact (mem_roots hMinpolyMonic.ne_zero).1 (e ▸ Multiset.mem_cons_of_mem m)
+  · rw [← coeff_map, coeff_zero_eq_eval_zero, (IsAlgClosed.splits _).eq_prod_roots_of_monic hMinpolyMonic, e, eval_multiset_prod]
     simp
 
 end SmoothHypersurfaces2.ValuationExtensionsAndNorms

@@ -47,7 +47,7 @@ theorem translated_product_qexp_congruence {ι : Type*} (p l : ℕ) [Fact p.Prim
           ∑ i ∈ s, MvPolynomial.X (some i) ^ l * MvPolynomial.C (H i τ)) := by
   classical
   have hp : 0 < p := (Fact.out : p.Prime).pos
-  have hLowerBound : 0 < l := hl.pos
+  have hlPos : 0 < l := hl.pos
   have hR : ∀ x ∈ cyclotomicIntegers p, ∀ y ∈ (cyclotomicIntegers p).toAddSubgroup,
       x * y ∈ (cyclotomicIntegers p).toAddSubgroup := fun x hx y hy => (cyclotomicIntegers p).mul_mem hx hy
   have hM : ∀ x ∈ cyclotomicIntegers p, ∀ y ∈ multipleSubgroup (cyclotomicIntegers p) l,
@@ -62,7 +62,7 @@ theorem translated_product_qexp_congruence {ι : Type*} (p l : ℕ) [Fact p.Prim
     by_cases hi : i ∈ s
     · rw [hgs i hi]
       exact ⟨A, fun n => c i (l * n + r), fun n => hc i hi _,
-        residue_component_q_expansion hp hLowerBound (hF i hi) r⟩
+        residue_component_q_expansion hp hlPos (hF i hi) r⟩
     · simp only [hg, hi, ↓reduceIte]
       exact HasQExpansionIn.const (zero_mem _)
   obtain ⟨G, hG⟩ : ∃ G : ℍ → Fin l → MvPolynomial ι ℂ,
@@ -75,15 +75,15 @@ theorem translated_product_qexp_congruence {ι : Type*} (p l : ℕ) [Fact p.Prim
       ∑ r : Fin l, Function.Periodic.qParam p τ ^ (r : ℕ) *
         (g i r τ ^ l - residueClassQSeries p A l r (fun n => σ (c i n)) (heckeAction l none τ)) :=
     ⟨_, fun _ _ => rfl⟩
-  have hGAtX : ∀ r, HasCoeffQExpansionsIn p (cyclotomicIntegers p).toAddSubgroup fun τ => G τ r := by
+  have hGQExpansions : ∀ r, HasCoeffQExpansionsIn p (cyclotomicIntegers p).toAddSubgroup fun τ => G τ r := by
     intro r
     simp only [hG]
     exact HasCoeffQExpansionsIn.sum2 s fun i _ =>
       HasCoeffQExpansionsIn.mul hp hR (coeffwise_X i) (coeffwise_C (hgx i r))
-  have hEvalQ2 : HasCoeffQExpansionsIn p (cyclotomicIntegers p).toAddSubgroup fun τ =>
+  have hQParamExpansion : HasCoeffQExpansionsIn p (cyclotomicIntegers p).toAddSubgroup fun τ =>
       (MvPolynomial.C (Function.Periodic.qParam p τ) : MvPolynomial ι ℂ) :=
     coeffwise_C (qParam_integral _)
-  have hAux6 : HasCoeffQExpansionsIn p (cyclotomicIntegers p).toAddSubgroup fun τ =>
+  have hSupportSumExpansion : HasCoeffQExpansionsIn p (cyclotomicIntegers p).toAddSubgroup fun τ =>
       ∑ n ∈ Q.support, MvPolynomial.rename some (MvPolynomial.eval₂ (Int.castRingHom _)
         (fun k => Option.elim k (MvPolynomial.C (Function.Periodic.qParam p τ)) (G τ))
         (Q.coeff n)) *
@@ -93,17 +93,17 @@ theorem translated_product_qexp_congruence {ι : Type*} (p l : ℕ) [Fact p.Prim
     refine HasCoeffQExpansionsIn.rename (Option.some_injective _) (HasCoeffQExpansionsIn.eval₂ hp (Q.coeff n)
       (h := fun k τ => Option.elim k (MvPolynomial.C (Function.Periodic.qParam p τ)) (G τ)) ?_)
     rintro (_ | r)
-    · exact hEvalQ2
-    · exact hGAtX r
-  have hMulLe2 : HasCoeffQExpansionsIn p (cyclotomicIntegers p).toAddSubgroup fun τ =>
+    · exact hQParamExpansion
+    · exact hGQExpansions r
+  have hRenameSumExpansion : HasCoeffQExpansionsIn p (cyclotomicIntegers p).toAddSubgroup fun τ =>
       MvPolynomial.rename some (∑ r : Fin l,
         MvPolynomial.C (Function.Periodic.qParam p τ) ^ (r : ℕ) * Ψ τ r) := by
     refine HasCoeffQExpansionsIn.rename (Option.some_injective _) (HasCoeffQExpansionsIn.sum2 _ fun r _ =>
-      HasCoeffQExpansionsIn.mul hp hR (HasCoeffQExpansionsIn.pow hp hEvalQ2 r) ?_)
+      HasCoeffQExpansionsIn.mul hp hR (HasCoeffQExpansionsIn.pow hp hQParamExpansion r) ?_)
     simp only [hΨ]
     exact HasCoeffQExpansionsIn.eval₂ hp Φ fun i =>
       HasCoeffQExpansionsIn.mul hp hR (coeffwise_X i) (coeffwise_C (hgx i r))
-  have hExistsE : ∀ i ∈ s, HasQExpansionIn p (multipleSubgroup (cyclotomicIntegers p) l) (E i) := by
+  have hESpec : ∀ i ∈ s, HasQExpansionIn p (multipleSubgroup (cyclotomicIntegers p) l) (E i) := by
     intro i hi
     have : E i = fun τ => E i τ := rfl
     rw [this]
@@ -113,52 +113,52 @@ theorem translated_product_qexp_congruence {ι : Type*} (p l : ℕ) [Fact p.Prim
       (HasQExpansionIn.pow hp (qParam_integral _) r) ?_
     rw [hgs i hi]
     exact HasQExpansionIn.pow_sub_twist_of_shifted_qexp p l hl hσ (fun n => hc i hi (l * n + r))
-      (residue_component_q_expansion hp hLowerBound (hF i hi) r) (residue_component_q_expansion hp hLowerBound (hH i hi) r)
-  have hfin := (((HasCoeffQExpansionsIn.natCast_mul2 l (hAux6.sub2 hMulLe2)).sub2 (HasCoeffQExpansionsIn.sum2 s fun i hi =>
+      (residue_component_q_expansion hp hlPos (hF i hi) r) (residue_component_q_expansion hp hlPos (hH i hi) r)
+  have hfin := (((HasCoeffQExpansionsIn.natCast_mul2 l (hSupportSumExpansion.sub2 hRenameSumExpansion)).sub2 (HasCoeffQExpansionsIn.sum2 s fun i hi =>
     HasCoeffQExpansionsIn.mul hp hM (HasCoeffQExpansionsIn.pow hp (coeffwise_X (some i)) l)
-      (coeffwise_C (hExistsE i hi)))))
+      (coeffwise_C (hESpec i hi)))))
   convert hfin using 1
   funext τ
-  have hProdBound := prod_translates_eq_charpoly hp hLowerBound s hF τ
-  have hPolyFamily : (fun r : Fin l => ∑ i ∈ s, MvPolynomial.X i *
+  have hSumAux := prod_translates_eq_charpoly hp hlPos s hF τ
+  have hSumEq : (fun r : Fin l => ∑ i ∈ s, MvPolynomial.X i *
       MvPolynomial.C (residueClassQSeries p A l r (c i) τ)) = G τ := by
     funext r
     rw [hG]
     exact Finset.sum_congr rfl fun i hi => by rw [hgs i hi]
-  rw [hPolyFamily, power_basis_charpoly_of_universal hQ] at hProdBound
-  have hPowBound8 : ∀ r : Fin l, G τ r ^ l =
+  rw [hSumEq, power_basis_charpoly_of_universal hQ] at hSumAux
+  have hGPowEq : ∀ r : Fin l, G τ r ^ l =
       ∑ i ∈ s, MvPolynomial.X i ^ l * MvPolynomial.C (g i r τ ^ l) + l * Ψ τ r := by
     intro r
     have := congrArg (MvPolynomial.eval₂Hom (Int.castRingHom (MvPolynomial ι ℂ))
       fun i => MvPolynomial.X i * MvPolynomial.C (g i r τ)) hΦ
     simpa [hG, hΨ, map_sum, mul_pow] using this
   have hk : ((heckeAction l none τ : ℍ) : ℂ) = l * τ := by
-    have hMapAux4 : 0 < ((l : ℂ) * τ).im := by
-      simpa [Complex.mul_im] using mul_pos (Nat.cast_pos.mpr hLowerBound : (0 : ℝ) < l) τ.im_pos
+    have hMulImPos : 0 < ((l : ℂ) * τ).im := by
+      simpa [Complex.mul_im] using mul_pos (Nat.cast_pos.mpr hlPos : (0 : ℝ) < l) τ.im_pos
     simp only [heckeAction]
-    rw [ofComplex_apply_of_im_pos hMapAux4]
-  have hHTau : ∀ i ∈ s, H i τ = ∑ r : Fin l, Function.Periodic.qParam p τ ^ (r : ℕ) *
+    rw [ofComplex_apply_of_im_pos hMulImPos]
+  have hHExpansion : ∀ i ∈ s, H i τ = ∑ r : Fin l, Function.Periodic.qParam p τ ^ (r : ℕ) *
       residueClassQSeries p A l r (fun n => σ (c i n)) (heckeAction l none τ) := by
     intro i hi
-    have h1 := (hH i hi).eval_add_mul_div_eq_residue_sum hp hLowerBound (heckeAction l none τ) 0
+    have h1 := (hH i hi).eval_add_mul_div_eq_residue_sum hp hlPos (heckeAction l none τ) 0
     have h2 : ofComplex ((((heckeAction l none τ : ℍ) : ℂ) + p * ((0 : ℕ) : ℂ)) / l) = τ := by
-      simp [hk, hLowerBound.ne', ofComplex_apply]
+      simp [hk, hlPos.ne', ofComplex_apply]
     have h3 : Function.Periodic.qParam ((l : ℝ) * p) (heckeAction l none τ) =
         Function.Periodic.qParam p τ := by
       simp only [Function.Periodic.qParam, hk]
       congr 1
       push_cast
-      have hl' : (l : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hLowerBound.ne'
+      have hl' : (l : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hlPos.ne'
       have hp' : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne'
       rw [div_eq_div_iff (mul_ne_zero hl' hp') hp']
       ring
     rw [h2] at h1
     rw [h1]
     simp [h3]
-  have hEFamily : ∀ i ∈ s, E i τ = ∑ r : Fin l, Function.Periodic.qParam p τ ^ (r : ℕ) * g i r τ ^ l -
+  have hEExpansion : ∀ i ∈ s, E i τ = ∑ r : Fin l, Function.Periodic.qParam p τ ^ (r : ℕ) * g i r τ ^ l -
       H i τ := by
     intro i hi
-    rw [hE, hHTau i hi, ← Finset.sum_sub_distrib]
+    rw [hE, hHExpansion i hi, ← Finset.sum_sub_distrib]
     simp only [mul_sub]
   have hsum : MvPolynomial.rename some (∑ r : Fin l,
       MvPolynomial.C (Function.Periodic.qParam p τ) ^ (r : ℕ) * G τ r ^ l) =
@@ -166,21 +166,21 @@ theorem translated_product_qexp_congruence {ι : Type*} (p l : ℕ) [Fact p.Prim
         Function.Periodic.qParam p τ ^ (r : ℕ) * g i r τ ^ l) +
       (l : MvPolynomial (Option ι) ℂ) * MvPolynomial.rename some (∑ r : Fin l,
         MvPolynomial.C (Function.Periodic.qParam p τ) ^ (r : ℕ) * Ψ τ r) := by
-    simp only [hPowBound8, mul_add, Finset.sum_add_distrib, map_add, Finset.mul_sum, map_sum, map_mul,
+    simp only [hGPowEq, mul_add, Finset.sum_add_distrib, map_add, Finset.mul_sum, map_sum, map_mul,
       map_pow, map_natCast, MvPolynomial.rename_X, MvPolynomial.rename_C]
     rw [Finset.sum_comm]
     refine congrArg₂ (· + ·) ?_ ?_
     · exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun r _ => by ring
     · exact Finset.sum_congr rfl fun r _ => by ring
-  rw [hProdBound, map_add, map_sub, map_mul, map_pow, map_natCast, MvPolynomial.optionEquivLeft_symm_X,
+  rw [hSumAux, map_add, map_sub, map_mul, map_pow, map_natCast, MvPolynomial.optionEquivLeft_symm_X,
     option_equiv_symm_C_eq_rename, hsum, option_equiv_symm_map_eq_sum, MvPolynomial.coe_eval₂Hom]
-  have hSumPoly : ∑ i ∈ s, MvPolynomial.X (some i) ^ l * MvPolynomial.C (E i τ) =
+  have hWeightedSumEq : ∑ i ∈ s, MvPolynomial.X (some i) ^ l * MvPolynomial.C (E i τ) =
       ∑ i ∈ s, MvPolynomial.X (some i) ^ l * MvPolynomial.C (∑ r : Fin l,
         Function.Periodic.qParam p τ ^ (r : ℕ) * g i r τ ^ l) -
       ∑ i ∈ s, MvPolynomial.X (some i) ^ l * MvPolynomial.C (H i τ) := by
     rw [← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun i hi => by rw [hEFamily i hi, map_sub, mul_sub]
-  rw [hSumPoly]
+    exact Finset.sum_congr rfl fun i hi => by rw [hEExpansion i hi, map_sub, mul_sub]
+  rw [hWeightedSumEq]
   ring
 
 end ArithmeticResults

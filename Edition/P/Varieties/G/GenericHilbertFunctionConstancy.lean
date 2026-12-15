@@ -43,7 +43,7 @@ theorem linearIndependent_of_leading_monomials {L ι : Type} [Field L] (m : Mono
     (h1 : ∀ i, ∀ β ∈ (v i).support, m.toSyn β ≤ m.toSyn (a i)) : LinearIndependent L v := by
   classical
   refine linearIndependent_iff'.2 fun s c hc i hi => by_contra fun ci => ?_
-  obtain ⟨j, hj, hMax2⟩ := (s.filter fun j => c j ≠ 0).exists_max_image (fun j => m.toSyn (a j))
+  obtain ⟨j, hj, hMaxDegree⟩ := (s.filter fun j => c j ≠ 0).exists_max_image (fun j => m.toSyn (a j))
     ⟨i, Finset.mem_filter.2 ⟨hi, ci⟩⟩
   rw [Finset.mem_filter] at hj
   have e : (∑ i ∈ s, c i • v i).coeff (a j) = 0 := by rw [hc]; rfl
@@ -52,7 +52,7 @@ theorem linearIndependent_of_leading_monomials {L ι : Type} [Field L] (m : Mono
   intro l hl ne
   rw [coeff_smul, smul_eq_mul]
   refine by_contra fun z => ne (ha (m.toSyn.injective (le_antisymm
-    (hMax2 l (Finset.mem_filter.2 ⟨hl, left_ne_zero_of_mul z⟩)) (h1 l _ (mem_support_iff.2 (right_ne_zero_of_mul z))))))
+    (hMaxDegree l (Finset.mem_filter.2 ⟨hl, left_ne_zero_of_mul z⟩)) (h1 l _ (mem_support_iff.2 (right_ne_zero_of_mul z))))))
 
 theorem ext {L : Type} [Field L] (φ : A →+* L) (I : Ideal (MvPolynomial (Fin N) A))
     (W : Submodule L (MvPolynomial (Fin N) L)) (h : ∀ f ∈ I, map φ f ∈ W) : ∀ w ∈ I.map (map φ), w ∈ W := by
@@ -101,16 +101,16 @@ theorem exists_generic_hilbertFunction [IsDomain A] (I : Ideal (MvPolynomial (Fi
     · rw [hFZero7, map_zero]; exact W.zero_mem
     obtain ⟨α, hα⟩ : ∃ α, m.degree f = α := ⟨_, rfl⟩
     have p : P α := (hP α).2 ⟨f, hf, hFZero7, hα⟩
-    have chainDim : α.degree = k := by_contra fun z =>
+    have hDegreeEq : α.degree = k := by_contra fun z =>
       (m.coeff_degree_ne_zero_iff (f := f)).2 hFZero7 (by rw [hα]; exact hk.coeff_eq_zero z)
-    have gamma3 : map φ (g α) ∈ W := hW ▸ Submodule.subset_span ⟨⟨α, p, chainDim⟩, rfl⟩
+    have hImageMem : map φ (g α) ∈ W := hW ▸ Submodule.subset_span ⟨⟨α, p, hDegreeEq⟩, rfl⟩
     obtain ⟨f', e⟩ : ∃ f', f' = C ((g α).coeff α) * f - C (f.coeff α) * g α := ⟨_, rfl⟩
     have w : map φ f' ∈ W := by
       by_cases z : f' = 0
       · rw [z, map_zero]; exact W.zero_mem
       have nz := (m.coeff_degree_ne_zero_iff (f := f')).2 z
       refine ih _ ?_ f' (e ▸ I.sub_mem (I.mul_mem_left _ hf) (I.mul_mem_left _ (g1 α p)))
-        (e ▸ (hk.C_mul _).sub ((chainDim ▸ g2 α p).C_mul _)) rfl
+        (e ▸ (hk.C_mul _).sub ((hDegreeEq ▸ g2 α p).C_mul _)) rfl
       generalize m.degree f' = β at nz
       rw [e, coeff_sub, coeff_C_mul, coeff_C_mul] at nz
       refine lt_of_le_of_ne (by_contra fun y => nz ?_) fun y => nz ?_
@@ -118,7 +118,7 @@ theorem exists_generic_hilbertFunction [IsDomain A] (I : Ideal (MvPolynomial (Fi
           mul_zero, mul_zero, sub_zero]
       · rw [m.toSyn.injective y, hα, mul_comm, sub_self]
     rw [e, map_sub, map_mul, map_mul, map_C, map_C, C_mul', C_mul'] at w
-    exact (W.smul_mem_iff (c0 α p)).1 ((W.sub_mem_iff_left (W.smul_mem _ gamma3)).1 w)
+    exact (W.smul_mem_iff (c0 α p)).1 ((W.sub_mem_iff_left (W.smul_mem _ hImageMem)).1 w)
   refine congrArg (fun V : Submodule L (MvPolynomial (Fin N) L) => finrank L V) (le_antisymm (fun w hw => ?_) ?_)
   · have := ext φ I (W.comap (homogeneousComponent k)) (fun f hf => ?_) w hw.1
     · rwa [Submodule.mem_comap, homogeneousComponent_of_mem hw.2, ite_eq_left rfl] at this

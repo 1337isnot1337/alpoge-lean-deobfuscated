@@ -16,13 +16,13 @@ variable {N : ℕ} {I J K : AddSubgroup ℂ} {f g : ℍ → ℂ}
 
 theorem HasQExpansionIn.mul (hN : 0 < N) (hIJ : ∀ x ∈ I, ∀ y ∈ J, x * y ∈ K) (hf : HasQExpansionIn N I f)
     (hg : HasQExpansionIn N J g) : HasQExpansionIn N K fun τ => f τ * g τ := by
-  obtain ⟨A, β, hβ, hfd, hFrameEstimate⟩ := hf
+  obtain ⟨A, β, hβ, hfd, hSupport⟩ := hf
   obtain ⟨B, γ, hγ, hgd, hgs⟩ := hg
   refine ⟨A + B,
     fun n => ∑ kl ∈ Finset.HasAntidiagonal.antidiagonal n, β kl.1 * γ kl.2,
     fun n => K.sum_mem fun kl _ => hIJ _ (hβ _) _ (hγ _), hfd.mul hgd, fun τ => ?_⟩
-  have hsa := HasShiftedQExpansion2.summable_norm_terms hN ⟨hfd, hFrameEstimate⟩ τ
-  have hsb := HasShiftedQExpansion2.summable_norm_terms hN ⟨hgd, hgs⟩ τ
+  have hsa := HasShiftedQExpansion2.summable_norm_terms hN ⟨hfd, hSupport⟩ τ
+  have hAux := HasShiftedQExpansion2.summable_norm_terms hN ⟨hgd, hgs⟩ τ
   set q := Function.Periodic.qParam N τ
   have key :
       (fun n => (∑ kl ∈ Finset.HasAntidiagonal.antidiagonal n, β kl.1 * γ kl.2) * q ^ n) =
@@ -35,8 +35,8 @@ theorem HasQExpansionIn.mul (hN : 0 < N) (hIJ : ∀ x ∈ I, ∀ y ∈ J, x * y 
     rw [← hCeil, pow_add]
     ring
   rw [key]
-  convert (summable_norm_sum_mul_antidiagonal_of_summable_norm hsa hsb).of_norm.hasSum using 1
-  rw [← tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hsa hsb, (hFrameEstimate τ).tsum_eq,
+  convert (summable_norm_sum_mul_antidiagonal_of_summable_norm hsa hAux).of_norm.hasSum using 1
+  rw [← tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hsa hAux, (hSupport τ).tsum_eq,
     (hgs τ).tsum_eq, pow_add]
   ring
 

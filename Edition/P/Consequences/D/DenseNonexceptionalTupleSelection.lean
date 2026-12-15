@@ -60,7 +60,7 @@ private theorem total_degree_partial_eval_left_le {α σ F : Type} [Fintype α] 
   obtain ⟨b, hb⟩ := ne_zero_iff.1 (mem_support_iff.1 hn)
   rw [PolynomialBoundProperties.coeff_coeff_sum_alg_equiv8] at hb
   have hle := le_totalDegree (mem_support_iff.2 hb)
-  have hRename := totalDegree_rename_le Sum.swap H
+  have hDegSwap := totalDegree_rename_le Sum.swap H
   rw [Finsupp.sum_fintype _ _ (fun _ => rfl), Fintype.sum_sum_type] at hle
   rw [Finsupp.sum_fintype _ _ (fun _ => rfl)]
   simp only [Finsupp.sumElim_apply, Sum.elim_inl, Sum.elim_inr] at hle
@@ -132,8 +132,7 @@ private theorem exists_nonexceptional_extension_of_dense {α σ ν F : Type} [Fi
     ∃ p ∈ T, ¬ Exceptional2 e (Sum.elim y fun s => p.1 (.inl s)) := by
   classical
   let Q : MvPolynomial σ F := ∏ c : (α ⊕ σ → Fin (e + 1)) → Finset.Icc (-(2 ^ e : ℤ)) (2 ^ e),
-    if polynomialOfBoundedCoefficients e c ≠ 0 ∧ Bounded2 e (polynomialOfBoundedCoefficients e c) then partialEvalLeft y
-        (polynomialOfBoundedCoefficients e c) else 1
+    if polynomialOfBoundedCoefficients e c ≠ 0 ∧ Bounded2 e (polynomialOfBoundedCoefficients e c) then partialEvalLeft y (polynomialOfBoundedCoefficients e c) else 1
   have hQ : Q ≠ 0 := Finset.prod_ne_zero_iff.2 fun c _ => by
     split_ifs with h
     exacts [partial_eval_left_ne_zero hy h.1 h.2, one_ne_zero]
@@ -142,11 +141,11 @@ private theorem exists_nonexceptional_extension_of_dense {α σ ν F : Type} [Fi
     · split_ifs with h
       exacts [(total_degree_partial_eval_left_le y _).trans h.2.1, by simp]
     · rw [Finset.card_univ, card_coeff_tables, smul_eq_mul, mul_comm, Fintype.card_sum]
-  obtain ⟨p, hp, hNonzero⟩ := hT Q hQ hIndexWeightEq
+  obtain ⟨p, hp, hpSpec⟩ := hT Q hQ hIndexWeightEq
   refine ⟨p, hp, ?_⟩
   rintro ⟨H, hH, hb, hz⟩
   obtain ⟨c, rfl⟩ := exists_coeff_table_of_bounded hb
-  apply hNonzero
+  apply hpSpec
   rw [map_prod]
   refine Finset.prod_eq_zero (Finset.mem_univ c) ?_
   simp only [ne_eq, hH, not_false_eq_true, hb, and_self, ite_true, eval_partial_eval_left]

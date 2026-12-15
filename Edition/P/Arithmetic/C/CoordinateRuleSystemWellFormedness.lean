@@ -14,7 +14,7 @@ open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
 variable [Size2]
 
-namespace StageExpressionBounds
+namespace SizeBounds4
 
 theorem atom_count_inf4 {α : Type} (a b : LatticeExpression α) : atomCount (a ⊓ b) = atomCount a + atomCount b := rfl
 theorem atom_count_atom3 {α : Type} (a : α) : atomCount (LatticeExpression.atom a) = 1 := rfl
@@ -366,7 +366,7 @@ end SizeEstimates
 
 end Auxiliary4
 
-end StageExpressionBounds
+end SizeBounds4
 
 theorem tuple_rule_systems_well_formed : TupleRuleSystemsWellFormed := by
   intro ι κ φ _ _ _ n s k hι hκ hφ hn hnk hL
@@ -391,23 +391,23 @@ theorem tuple_rule_systems_well_formed : TupleRuleSystemsWellFormed := by
     exacts [⟨hn, le_rfl⟩, ⟨hn, le_rfl⟩, ⟨Nat.one_pos, hn⟩, ⟨hn, le_rfl⟩, ⟨hn, le_rfl⟩]
   · intro l
     show 2 / ((Size2.sz k : ℕ) : ℝ) ≤ (baseWeight3 x l : ℝ) ∧ (baseWeight3 x l : ℝ) ≤ 2 - 1 / ((Size2.sz k : ℕ) : ℝ)
-    have h := StageExpressionBounds.base_weight_bounds2 hThreeLeSize2 x l
+    have h := SizeBounds4.base_weight_bounds2 hThreeLeSize2 x l
     have hSizePos2 : (1 : ℝ) ≤ Size2.sz k := by exact_mod_cast (show 1 ≤ Size2.sz k by omega)
     have : 1 / ((Size2.sz k : ℕ) : ℝ) ≤ 1 := by rw [div_le_one (by linarith)]; exact hSizePos2
     exact ⟨h.1, by linarith [h.2]⟩
-  · exact StageExpressionBounds.origin_mem_allowed_vertices _
+  · exact SizeBounds4.origin_mem_allowed_vertices _
   · show (((List.finRange s).map fun i => stageRule2 κ n x i (prefixExpression2 κ n x i)).map
       fun r => atomCount (r.K (Sum.inl ()))).sum ≤ Size2.sz k
     rw [List.map_map]
-    exact StageExpressionBounds.sum_atom_count_stage_rule_k_le_size2 hL hφ x
+    exact SizeBounds4.sum_atom_count_stage_rule_k_le_size2 hL hφ x
   · intro r hr
     obtain ⟨i, -, rfl⟩ := List.mem_map.1 hr
-    refine ⟨?_, StageExpressionBounds.every_atom_stage_rule_k2 hk hs hSqLeSz hThreeLeSize2 x i _ (StageExpressionBounds.every_atom_prefix_expression2 hk hs hSqLeSz hThreeLeSize2 x i), ?_⟩
+    refine ⟨?_, SizeBounds4.every_atom_stage_rule_k2 hk hs hSqLeSz hThreeLeSize2 x i _ (SizeBounds4.every_atom_prefix_expression2 hk hs hSqLeSz hThreeLeSize2 x i), ?_⟩
     · show Constraint.withinBounds (Size2.sz k) (Constraint.t (Sum.inr (Sum.inl i) : VertexInputIndex ι s (b_le_T2 ι n s k)) (stageSlots2 κ i) (errorThreshold2 k s))
-      exact (StageExpressionBounds.within_bounds_t_iff3 _ _ _ _).2 ⟨⟨_, StageExpressionBounds.unit_mem_cover2 i⟩, StageExpressionBounds.complex_equality_nonneg2 hk,
-        by nlinarith [StageExpressionBounds.complex_equality_le_one2 (s := s) hk]⟩
+      exact (SizeBounds4.within_bounds_t_iff3 _ _ _ _).2 ⟨⟨_, SizeBounds4.unit_mem_cover2 i⟩, SizeBounds4.complex_equality_nonneg2 hk,
+        by nlinarith [SizeBounds4.complex_equality_le_one2 (s := s) hk]⟩
     · intro f hf
-      obtain ⟨-, f', hϖ, j, hgf⟩ := StageExpressionBounds.stage_rule_piece_spec3 x i _ hf
+      obtain ⟨-, f', hϖ, j, hgf⟩ := SizeBounds4.stage_rule_piece_spec3 x i _ hf
       refine ⟨?_, ?_⟩
       · show coordinateDepth ι κ φ n s f.ϖ = 1
         rw [hϖ]

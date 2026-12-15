@@ -26,42 +26,40 @@ private theorem coeffs_eq_of_sum_smul_eq {L V : Type} [Field L] [AddCommGroup V]
 
 private theorem exists_bounded_expansion_coords (hG : Good G) (hα : Nat.card α ≤ G^[i] b) (hm : m ≤ G^[i] b) {M : ℕ}
     {β : Fin M → K} {T : (Fin m → α) → Fin M → F} (hT : ∀ τ j, ht (T τ j) ≤ J)
-    (hETBound : ∀ τ, ∏ l, e (τ l) = ∑ j, T τ j • β j) {w : K} (hw : HasBoundedHomogeneousExpansion F J e m (G^[i] b) w) :
+    (hProdExpansion2 : ∀ τ, ∏ l, e (τ l) = ∑ j, T τ j • β j) {w : K} (hw : HasBoundedHomogeneousExpansion F J e m (G^[i] b) w) :
     ∃ y : Fin M → F, (∀ j, (scaledHeightSize F J).size (y j) ≤ G^[i + 3] b) ∧ w = ∑ j, y j • β j := by
   obtain ⟨c, hc, rfl⟩ := hw
   refine ⟨fun j => ∑ τ, c τ * T τ j, fun j => ?_, ?_⟩
   · have hcard : (Finset.univ : Finset (Fin m → α)).card ≤ G^[i + 2] b :=
       hG.up (hG.card_univ_le_iterate (hG.natCard_fun_le_iterate (hG.natCard_fin_le_iterate hm) hα)) (by omega)
-    refine (scaledHeightSize F J).val_sum_le_log_card hG hcard fun τ _ => (scaledHeightSize F J).val_prod_le_add hG
-        (hG.up (hc τ) (by omega)) ?_
-    have hT1 : (scaledHeightSize F J).size (T τ j) ≤ 1 :=
+    refine (scaledHeightSize F J).val_sum_le_log_card hG hcard fun τ _ => (scaledHeightSize F J).val_prod_le_add hG (hG.up (hc τ) (by omega)) ?_
+    have hSizeLe : (scaledHeightSize F J).size (T τ j) ≤ 1 :=
       scaled_height_size_le_iff.mpr (by rw [Nat.cast_one, one_mul]; exact (hT τ j).trans (le_max_right 1 J))
-    exact hT1.trans hG.one_le_bound3
-  · simp only [hETBound, Finset.smul_sum, Finset.sum_smul, smul_smul]
+    exact hSizeLe.trans hG.one_le_bound3
+  · simp only [hProdExpansion2, Finset.smul_sum, Finset.sum_smul, smul_smul]
     exact Finset.sum_comm
 
-theorem HasBoundedProductCoordinates.exists_bounded_span_coeffs (hG : Good G) (he : HasBoundedProductCoordinates F m e J)
-    (hα : Nat.card α ≤ G^[i] b)
+theorem HasBoundedProductCoordinates.exists_bounded_span_coeffs (hG : Good G) (he : HasBoundedProductCoordinates F m e J) (hα : Nat.card α ≤ G^[i] b)
     (hm : m ≤ G^[i] b) {ι : Type*} [Fintype ι] (hι : Nat.card ι ≤ G^[i] b) {u : ι → K} {w : K}
     (hu : ∀ a, HasBoundedHomogeneousExpansion F J e m (G^[i] b) (u a)) (hw : HasBoundedHomogeneousExpansion F J e m (G^[i] b) w)
     (h : w ∈ Submodule.span F (Set.range u)) :
     ∃ c : ι → F, (∀ a, (scaledHeightSize F J).size (c a) ≤ G^[i + 10] b) ∧ w = ∑ a, c a • u a := by
   classical
   obtain ⟨M, β, hβ, hT⟩ := he
-  choose T hTLe3 hETBound using hT
-  choose y hy hyComb using fun a => exists_bounded_expansion_coords hG hα hm hTLe3 hETBound (hu a)
-  obtain ⟨z, hz, hzeq⟩ := exists_bounded_expansion_coords hG hα hm hTLe3 hETBound hw
+  choose T hBasis27 hProdExpansion2 using hT
+  choose y hy hyComb using fun a => exists_bounded_expansion_coords hG hα hm hBasis27 hProdExpansion2 (hu a)
+  obtain ⟨z, hz, hzeq⟩ := exists_bounded_expansion_coords hG hα hm hBasis27 hProdExpansion2 hw
   set A : Matrix (Fin M) ι F := Matrix.of fun j a => y a j
-  have hAAux2 : ∀ d : ι → F, ∑ a, d a • u a = ∑ j, (A.mulVec d) j • β j := by
+  have hSumEq : ∀ d : ι → F, ∑ a, d a • u a = ∑ j, (A.mulVec d) j • β j := by
     intro d
     simp only [hyComb, Finset.smul_sum, smul_smul, Matrix.mulVec, dotProduct, Finset.sum_smul, A, Matrix.of_apply]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun a _ => by rw [mul_comm]
   obtain ⟨d, hd⟩ := (Submodule.mem_span_range_iff_exists_fun F).mp h
-  have hSolvable : ∃ c, A.mulVec c = z := ⟨d, coeffs_eq_of_sum_smul_eq hβ (by rw [← hAAux2 d, hd, hzeq])⟩
-  obtain ⟨c, hc, hMemA⟩ := exists_bounded_solution hG (i := i + 3) (A := A)
+  have hSolvable : ∃ c, A.mulVec c = z := ⟨d, coeffs_eq_of_sum_smul_eq hβ (by rw [← hSumEq d, hd, hzeq])⟩
+  obtain ⟨c, hc, hCBound⟩ := exists_bounded_solution hG (i := i + 3) (A := A)
     (hG.up hι (by omega)) (fun k l => hy l k) hz hSolvable
   refine ⟨c, fun a => hG.up (hc a) (by omega), ?_⟩
-  rw [hAAux2, hMemA, ← hzeq]
+  rw [hSumEq, hCBound, ← hzeq]
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

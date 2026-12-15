@@ -29,18 +29,18 @@ variable (slope : LatticeRealizationOfStageHypotheses)
 include slope
 
 theorem nonzero_vanishing_bound_of_slope : nonzeroVanishingBound vanishingBoundParameter := by
-  intro F _ _ ι κ _ _ n s k J hι hκ hn hnk hs hIndexJ
+  intro F _ _ ι κ _ _ n s k J hι hκ hn hnk hs hJSpec
   have one : k ≤ 2 ^ (k + 20) := Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_right two_pos (by omega))
-  have hundred_le_lam : 36 * (k + 20) + 460 ≤ 2 ^ (4 * k + 160) := by
+  have hLinLePow : 36 * (k + 20) + 460 ≤ 2 ^ (4 * k + 160) := by
     have := Nat.lt_two_pow_self (n := 4 * k)
     rw [pow_add]
     omega
   have factor : nonzeroVanishingCoefficient n k k ≤ vanishingBoundParameter k := HasUniformCoordinateApproximation.below_absorb_offset
-    (projective_constant_growth (by omega) hn (hnk.trans one) one (HasUniformCoordinateApproximation.imported_below_of_le_two_pow_of_le one (by omega))) hundred_le_lam
+    (projective_constant_growth (by omega) hn (hnk.trans one) one (HasUniformCoordinateApproximation.imported_below_of_le_two_pow_of_le one (by omega))) hLinLePow
   have exponent : projectiveExponent n ≤ vanishingBoundParameter k :=
     HasUniformCoordinateApproximation.imported_below_of_le_two_pow_of_le (y := 2 ^ (4 * k + 160)) (projective_exponent_le_pow hn (hnk.trans one)) (by omega)
   refine Constants2.ExplicitInequalities2.PrimeSelectionGrowthOfVanishing.nonzero_witt_vanishing_mono (projective_estimate_of_slope slope hn hnk F ι κ s k J hι hκ hs le_rfl ?_) factor
-  exact (((imported_projective_level_bound_properties _ F).2.1 _ _ factor).trans ((height_recursion_properties F).2.2.2.1 _ _ exponent)).trans hIndexJ
+  exact (((imported_projective_level_bound_properties _ F).2.1 _ _ factor).trans ((height_recursion_properties F).2.2.2.1 _ _ exponent)).trans hJSpec
 
 theorem uniform_curve_height_of_slope : uniformCurveHeightBound curveHeightParameter :=
   uniform_curve_height_of_vanishing (nonzero_vanishing_bound_of_slope slope)

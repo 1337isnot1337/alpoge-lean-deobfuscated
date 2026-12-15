@@ -20,7 +20,7 @@ noncomputable def imHermitianForm (H : Matrix (Fin g) (Fin g) ℂ) : LinearMap.B
   LinearMap.mk₂ ℝ (fun a b => (hermitianForm H a b).im) (fun _ _ _ => by simp [hermitianForm, mulVec_add])
     (fun _ _ _ => by simp [hermitianForm, mulVec_smul]) (fun _ _ _ => by simp [hermitianForm]) fun _ _ _ => by simp [hermitianForm]
 
-theorem posDef_integral_of_theta_data (h : sameValueAt Ω σ Λ (standardLattice2 g) G) (t : AuxIndex2 Λ H ϑ)
+theorem posDef_integral_of_theta_data (h : ConjugateThetaData Ω σ Λ (standardLattice2 g) G) (t : AuxIndex2 Λ H ϑ)
     (k : ∀ z a, (z, a) ∈ G → ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω a b)) = c • ϑ z) :
     H.PosDef ∧ ∀ l ∈ Λ, ∀ l' ∈ Λ, ∃ n : ℤ, imHermitianForm H l l' = n := by
   obtain ⟨c₀, h₀⟩ := k 0 0 (zero_mem _)
@@ -28,17 +28,17 @@ theorem posDef_integral_of_theta_data (h : sameValueAt Ω σ Λ (standardLattice
     simpa using congrFun (h₀.trans e) b)
   obtain ⟨a1, a2, a3⟩ := t.scaled_adjoint_product_nonneg h.localShiftPoint fun e => x0 (by simp [e])
   refine ⟨a1.posDef_iff_isUnit.2 (mulVec_injective_iff_isUnit.1
-    ((injective_iff_map_eq_zero H.mulVecLin).2 fun v hWitness => ?_)), a2⟩
-  obtain ⟨L, l1, routing_lower_bound⟩ := exists_level_four_parametrization h.sg
+    ((injective_iff_map_eq_zero H.mulVecLin).2 fun v hMulZero => ?_)), a2⟩
+  obtain ⟨L, l1, hLattice⟩ := exists_level_four_parametrization h.sg
   have m : ∀ r : ℝ, r • v ∈ Λ := fun r => by
     obtain ⟨a, ha⟩ := h.left (r • v)
     obtain ⟨c, hc⟩ := k _ _ ha
-    rw [← zero_add (r • v), a3 _ (by rw [mulVec_smul, show H *ᵥ v = 0 from hWitness, smul_zero]),
+    rw [← zero_add (r • v), a3 _ (by rw [mulVec_smul, show H *ᵥ v = 0 from hMulZero, smul_zero]),
       ← inv_smul_smul₀ (left_ne_zero_of_smul x0) (ϑ 0), ← h₀, smul_smul] at hc
     have e : mul_vec_eq_of_cm_fixed_torsion 4 Ω a = σ.symm (c * c₀⁻¹) • mul_vec_eq_of_cm_fixed_torsion 4 Ω 0 := funext fun b => σ.injective (by
       simpa using congrFun hc b)
     rw [h.sg.shifted_eq_exp_smul, h.sg.shifted_eq_exp_smul, smul_smul, ← eq_inv_smul_iff₀ (ex_ne_zero _), smul_smul] at e
-    have := (routing_lower_bound.inj _ _).1 ⟨_, e⟩
+    have := (hLattice.inj _ _).1 ⟨_, e⟩
     rw [show remaining_condition Ω 0 = 0 by ext; simp [remaining_condition, hcLe2, mulVec, dotProduct], sub_zero, l1, ← h.snd] at this
     simpa [h.fst] using sub_mem ha this
   have := h.localShiftPoint.1
@@ -49,7 +49,7 @@ theorem nsmul_inv_smul_cancel {E : Type} [AddCommGroup E] [Module ℝ E] {n : �
     n • (n : ℝ)⁻¹ • x = x := by
   rw [← Nat.cast_smul_eq_nsmul ℝ, smul_inv_smul₀ (Nat.cast_ne_zero.2 hn)]
 
-theorem lift_maps_lattice_onto_mod_n (h : sameValueAt Ω σ Λ (standardLattice2 g) G) {n : ℕ} (hn : n ≠ 0) {U : V (Fin g) →ₗ[ℝ] Fin g → ℂ}
+theorem lift_maps_lattice_onto_mod_n (h : ConjugateThetaData Ω σ Λ (standardLattice2 g) G) {n : ℕ} (hn : n ≠ 0) {U : V (Fin g) →ₗ[ℝ] Fin g → ℂ}
     (k : ∀ a, n • a ∈ standardLattice2 g → (U a, a) ∈ G) : (∀ l ∈ standardLattice2 g, U l ∈ Λ) ∧
       ∀ x ∈ Λ, ∃ l ∈ standardLattice2 g, ∃ y ∈ Λ, x = U l + n • y := by
   refine ⟨fun l hl => by simpa [h.fst] using sub_mem (k l (nsmul_mem hl n)) ((h.snd l).2 hl),
@@ -151,18 +151,18 @@ theorem exists_conjugate_theta_with_lift (s : CellAssignment Ω) (σ : RingAut �
     (∀ l ∈ standardLattice2 g, ∀ x, F (x + 4 • l) = ex (4 * sym x l) * F x) ∧ (∀ x, (x, 0) ∈ Γ → x ∈ standardLattice2 g) ∧
     ∀ n, n ≠ 0 → ∃ (U : _) (d : ℂ), IsThetaGaloisLift Ω σ (d • F) n U ∧ ∀ a, n • a ∈ standardLattice2 g → (U a, a) ∈ Γ := by
   obtain ⟨Λ, G, h⟩ := exists_conjugate_theta_data2 s σ
-  obtain ⟨H, ϑ, t, hHomogeneous15, hUnitNe2, hDeltaLe4⟩ := h.normalize_to_quadric
+  obtain ⟨H, ϑ, t, hHomogeneous15, hUnitNe2, hData⟩ := h.normalize_to_quadric
   obtain ⟨pd, it⟩ := posDef_integral_of_theta_data h t hUnitNe2
   have sc : ∀ z y, (hermitianForm ((16⁻¹ : ℝ) • H) z y).im = 16⁻¹ * imHermitianForm H z y := fun z y => by
     simp [hermitianForm, imHermitianForm, smul_mulVec]
-  obtain ⟨Ω', N, m, x, s', n0, -, b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := exists_normalized_periods_of_riemann_form h.localShiftPoint
+  obtain ⟨Ω', N, m, x, s', n0, -, hScaledLe, hTagCap, hFirstCard, hCostLe⟩ := exists_normalized_periods_of_riemann_form h.localShiftPoint
     (pd.smul (show (0 : ℝ) < 16⁻¹ by norm_num)) fun l hl l' hl' => by
-      obtain ⟨U, d, hU⟩ := hDeltaLe4 (16 * 1) (by omega)
+      obtain ⟨U, d, hU⟩ := hData (16 * 1) (by omega)
       obtain ⟨u1, huMem14⟩ := lift_maps_lattice_onto_mod_n h (by omega) fun a ha => (hU a ha).1
       obtain ⟨a, a1, b, a2, rfl⟩ := huMem14 l hl
       obtain ⟨i, hi⟩ := it b a2 l' hl'
-      obtain ⟨a', a3, b', hMulLeftLe, e⟩ := huMem14 l' hl'
-      obtain ⟨j, hj⟩ := it _ (u1 a a1) b' hMulLeftLe
+      obtain ⟨a', a3, b', hBMem, e⟩ := huMem14 l' hl'
+      obtain ⟨j, hj⟩ := it _ (u1 a a1) b' hBMem
       obtain ⟨k, hk⟩ := (divisible_pairing_iff_transferred one_ne_zero (fun a ha => (hU a ha).2.2) a1 a3).1
         (by simpa using sym_integral_on_lattice a1 a3)
       refine ⟨i + j + k, ?_⟩
@@ -171,8 +171,8 @@ theorem exists_conjugate_theta_with_lift (s : CellAssignment Ω) (σ : RingAut �
       simp only [nsmul_eq_mul]
       push_cast
       ring
-  obtain ⟨rfl, rfl⟩ := first_construction_cost_le_size fun p hp l hl k => by
-    obtain ⟨U, d, hU⟩ := hDeltaLe4 (16 * p) (by have := hp.pos; omega)
+  obtain ⟨rfl, rfl⟩ := hCostLe fun p hp l hl k => by
+    obtain ⟨U, d, hU⟩ := hData (16 * p) (by have := hp.pos; omega)
     obtain ⟨u1, huMem14⟩ := lift_maps_lattice_onto_mod_n h (by have := hp.pos; omega) fun a ha => (hU a ha).1
     obtain ⟨a, a1, b, a2, rfl⟩ := huMem14 l hl
     obtain ⟨a', a3, rfl⟩ := exists_div_of_pairing_divisible (p := p) a1 fun l' hl' => by
@@ -189,29 +189,29 @@ theorem exists_conjugate_theta_with_lift (s : CellAssignment Ω) (σ : RingAut �
     ⟨P.toLinearEquiv.trans ((N.toLinearEquiv' (N.invertibleOfIsUnitDet n0.isUnit)).restrictScalars
       ℝ), fun a => hP ▸ rfl⟩
   have c1 : ∀ a b, imHermitianForm H (N *ᵥ remaining_condition Ω' a) (N *ᵥ remaining_condition Ω' b) = 16 * sym a b := fun a b => by
-    rw [first_index_card_le_two_pow_T, sc]
+    rw [hFirstCard, sc]
     ring
   have ho := rescaled_gaussian_theta_holomorphic s' t.hHerm2 c1 (differentiable_pi.1 t.diff 0)
-  simp only [hΨ, one_smul] at ho c1 b1 b2
+  simp only [hΨ, one_smul] at ho c1 hScaledLe hTagCap
   have four : ∀ x : V (Fin g), (4⁻¹ : ℝ) • 4 • x = x := fun x => by
     rw [smul_comm]
     exact nsmul_inv_smul_cancel four_ne_zero x
   refine ⟨Ω', _, G.comap (Ψ.toAddEquiv.toAddMonoidHom.prodMap (AddMonoidHom.id _)), s', ho,
-    fun l hl x => ?_, fun x hx => b1 x ((h.fst _).1 hx), fun n hn => ?_⟩
-  · rw [smul_add, four, map_add, hHomogeneous15 _ (b2 l hl), Pi.smul_apply, smul_eq_mul, ← mul_assoc,
+    fun l hl x => ?_, fun x hx => hScaledLe x ((h.fst _).1 hx), fun n hn => ?_⟩
+  · rw [smul_add, four, map_add, hHomogeneous15 _ (hTagCap l hl), Pi.smul_apply, smul_eq_mul, ← mul_assoc,
       gaussian_factor_translate t.hHerm2, c1, sym_smul_left, mul_assoc]
     congr 2
     push_cast
     ring
-  obtain ⟨U, d, hU⟩ := hDeltaLe4 (4 * n) (by omega)
+  obtain ⟨U, d, hU⟩ := hData (4 * n) (by omega)
   obtain ⟨u1, huMem14⟩ := lift_maps_lattice_onto_mod_n h (by omega) fun a ha => (hU a ha).1
   have r : ∀ a, n • a ∈ standardLattice2 g → (4 * n) • (4⁻¹ : ℝ) • a ∈ standardLattice2 g := fun a ha => by
     rwa [smul_comm, mul_smul, four]
-  refine ⟨Ψ.symm.toLinearMap ∘ₗ U, d, ⟨fun l hl => b1 _ (by simpa using u1 l hl), fun x hx => ?_,
+  refine ⟨Ψ.symm.toLinearMap ∘ₗ U, d, ⟨fun l hl => hScaledLe _ (by simpa using u1 l hl), fun x hx => ?_,
     fun a ha => ⟨?_, fun b hb => ?_⟩⟩, fun a ha => by
       simpa using (hU a (by rw [mul_smul]; exact nsmul_mem ha 4)).1⟩
-  · obtain ⟨l, l1, y, one_le_y, e⟩ := huMem14 _ (b2 x hx)
-    exact ⟨l, l1, Ψ.symm y, b1 _ (by simpa using one_le_y), Ψ.injective (by
+  · obtain ⟨l, l1, y, hYMem, e⟩ := huMem14 _ (hTagCap x hx)
+    exact ⟨l, l1, Ψ.symm y, hScaledLe _ (by simpa using hYMem), Ψ.injective (by
       simpa [-nsmul_eq_mul] using e)⟩
   · have := congrFun (hU _ (r a ha)).2.1 0
     rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, show point2 (0 : LayeredIndex (Fin g) 4) = 0 by ext <;> simp [point2], smul_smul] at this

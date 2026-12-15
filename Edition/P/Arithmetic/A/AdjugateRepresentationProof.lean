@@ -23,8 +23,8 @@ theorem mem_degree_exponents_of_degree_eq {q D : ℕ} (ν : Fin q →₀ ℕ) (h
 end AdjugateRepresentation
 
 theorem adjugate_representation_holds : AdjugateRepresentation := by
-  intro F _ q D β e selectionMatrix he g hg
-  set M : Matrix (degreeExponents3 q D) (degreeExponents3 q D) F := Matrix.of fun μ ν => (e (selectionMatrix μ)).coeff ν with hM
+  intro F _ q D β e indexMap he g hg
+  set M : Matrix (degreeExponents3 q D) (degreeExponents3 q D) F := Matrix.of fun μ ν => (e (indexMap μ)).coeff ν with hM
   set r : degreeExponents3 q D → F := fun ν => g.coeff ν with hr
   ext ν
   rw [coeff_C_mul, coeff_sum]
@@ -35,6 +35,6 @@ theorem adjugate_representation_holds : AdjugateRepresentation := by
     simpa [Matrix.vecMul, dotProduct, hM, hr] using key.symm
   · rw [hg.coeff_eq_zero hν, mul_zero]
     refine (Finset.sum_eq_zero fun μ _ => ?_).symm
-    rw [(he (selectionMatrix μ)).coeff_eq_zero hν, mul_zero]
+    rw [(he (indexMap μ)).coeff_eq_zero hν, mul_zero]
 
 end ArithmeticCore.WeightedCopyFamily.MapsToProj

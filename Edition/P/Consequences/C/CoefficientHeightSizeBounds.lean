@@ -140,18 +140,18 @@ theorem IsSizeBounded.mul (hs : (finrank ℚ F : ℝ) ≤ s) (hp : IsSizeBounded
   have hs0 : 0 ≤ s := hw0.trans hs
   set t := p.support ×ˢ q.support with htDef
   have ht : t.card ≤ C * C' := by rw [Finset.card_product]; exact Nat.mul_le_mul hp2 hDeg25
-  have hBase4 : ∀ x : (τ →₀ ℕ) × (τ →₀ ℕ),
+  have hSupportCard : ∀ x : (τ →₀ ℕ) × (τ →₀ ℕ),
       (monomial (x.1 + x.2) (p.coeff x.1 * q.coeff x.2)).support.card ≤ 1 := fun x =>
     (Finset.card_le_card support_monomial_subset).trans (by simp)
   have hcs : ∑ x ∈ t, (monomial (x.1 + x.2) (p.coeff x.1 * q.coeff x.2)).support.card ≤ t.card :=
-    (Finset.sum_le_sum fun x _ => hBase4 x).trans (by simp)
+    (Finset.sum_le_sum fun x _ => hSupportCard x).trans (by simp)
   have hcard : (p * q).support.card ≤ C * C' := by
     rw [mul_eq_sum_monomial_support_product]
     exact ((Finset.card_le_card support_sum).trans Finset.card_biUnion_le).trans (hcs.trans ht)
   have hN : (t.card : ℝ) ≤ C * C' := by exact_mod_cast ht
   have hSupportCardSum : ∑ x ∈ t, ((monomial (x.1 + x.2) (p.coeff x.1 * q.coeff x.2)).support.card : ℝ) ≤ t.card := by
     exact_mod_cast hcs
-  have hNondeg : ∑ x ∈ t, coeffHeight2 (monomial (x.1 + x.2) (p.coeff x.1 * q.coeff x.2)) ≤
+  have hSumHeightLe : ∑ x ∈ t, coeffHeight2 (monomial (x.1 + x.2) (p.coeff x.1 * q.coeff x.2)) ≤
       q.support.card * coeffHeight2 p + p.support.card * coeffHeight2 q := by
     calc ∑ x ∈ t, coeffHeight2 (monomial (x.1 + x.2) (p.coeff x.1 * q.coeff x.2))
           ≤ ∑ x ∈ t, (logHeight₁ (p.coeff x.1) + logHeight₁ (q.coeff x.2)) :=
@@ -179,7 +179,7 @@ theorem IsSizeBounded.mul (hs : (finrank ℚ F : ℝ) ≤ s) (hp : IsSizeBounded
     calc (C * C') ^ 2 + 2 * (C * C') ≤ (C * C' + 1) ^ 2 := by nlinarith
       _ ≤ ((C + C' + 1) ^ 2) ^ 2 := Nat.pow_le_pow_left h1 2
       _ = (C + C' + 1) ^ 4 := by ring
-  have hGrowthLe3 : C + C' + 1 ≤ (C + C' + 1) ^ 4 := Nat.le_self_pow (by norm_num) _
+  have hLeSelfPow : C + C' + 1 ≤ (C + C' + 1) ^ 4 := Nat.le_self_pow (by norm_num) _
   refine ⟨(totalDegree_mul p q).trans (by omega), hcard.trans (by nlinarith), hH.trans ?_⟩
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast hBound102) hs0
 
@@ -250,14 +250,14 @@ theorem IsSizeBounded.pderiv2 (hs : (finrank ℚ F : ℝ) ≤ s) (h : IsSizeBoun
     exact hmem m hm
   have hcard : S.card ≤ C :=
     ((Finset.card_image_of_injOn hinj).symm.le.trans (Finset.card_le_card himage)).trans h2
-  have hDegree12 : ∀ m ∈ S, m.degree + 1 ≤ C := fun m hm => by
+  have hDegreeBound : ∀ m ∈ S, m.degree + 1 ≤ C := fun m hm => by
     have hle : (m + e).degree ≤ C := (le_totalDegree (hmem m hm)).trans h1
     rwa [map_add, he, Finsupp.degree_single] at hle
-  have hPointwise : ∀ m ∈ S, logHeight₁ ((MvPolynomial.pderiv i p).coeff m) ≤
+  have hDerivCoeffHeight : ∀ m ∈ S, logHeight₁ ((MvPolynomial.pderiv i p).coeff m) ≤
       logHeight₁ (p.coeff (m + e)) + finrank ℚ F * C := fun m hm => by
     rw [coeff_pderiv]
     refine (logHeight₁_mul_le _ _).trans (add_le_add le_rfl ?_)
-    have hmi : m i + 1 ≤ C := (Nat.add_le_add_right (Finsupp.le_degree i m) 1).trans (hDegree12 m hm)
+    have hmi : m i + 1 ≤ C := (Nat.add_le_add_right (Finsupp.le_degree i m) 1).trans (hDegreeBound m hm)
     have hBound102 : logHeight₁ ((m i : F) + 1) ≤ finrank ℚ F * Real.log ((m i + 1 : ℕ) : ℝ) := by
       simpa using log_height_natCast_le (F := F) (m i + 1)
     refine hBound102.trans (mul_le_mul_of_nonneg_left ((log_natCast_le_self _).trans ?_) hw0)
@@ -267,7 +267,7 @@ theorem IsSizeBounded.pderiv2 (hs : (finrank ℚ F : ℝ) ≤ s) (h : IsSizeBoun
     exact sum_log_height_coeff_le_coeff_height2 _ _
   have hH : coeffHeight2 (MvPolynomial.pderiv i p) ≤ C * s + S.card * (finrank ℚ F * C) := by
     calc coeffHeight2 (MvPolynomial.pderiv i p)
-          ≤ ∑ m ∈ S, (logHeight₁ (p.coeff (m + e)) + finrank ℚ F * C) := Finset.sum_le_sum hPointwise
+          ≤ ∑ m ∈ S, (logHeight₁ (p.coeff (m + e)) + finrank ℚ F * C) := Finset.sum_le_sum hDerivCoeffHeight
       _ = ∑ m ∈ S, logHeight₁ (p.coeff (m + e)) + S.card * (finrank ℚ F * C) := by
           rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
       _ ≤ _ := add_le_add (hshift.trans h3) le_rfl
@@ -277,7 +277,7 @@ theorem IsSizeBounded.pderiv2 (hs : (finrank ℚ F : ℝ) ≤ s) (h : IsSizeBoun
   refine ⟨?_, hcard.trans (by nlinarith), hH.trans ?_⟩
   · unfold totalDegree
     refine Finset.sup_le fun m hm => ?_
-    have := hDegree12 m hm
+    have := hDegreeBound m hm
     change m.degree ≤ (C + 1) ^ 2
     nlinarith
   · push_cast
@@ -308,7 +308,7 @@ theorem IsSizeBounded.diagonal2 {r : ℕ} (hs : (finrank ℚ F : ℝ) ≤ s) {p 
     exact ((Finset.card_le_card support_sum).trans Finset.card_biUnion_le).trans (hcs.trans h2)
   have hsum := coeff_height_sum_le p.support f
   rw [hf, ← diagonal_eq_sum_monomial, ← hf] at hsum
-  have hMon : ∑ α ∈ p.support, coeffHeight2 (f α) ≤ coeffHeight2 p :=
+  have hSupportSumLe : ∑ α ∈ p.support, coeffHeight2 (f α) ≤ coeffHeight2 p :=
     Finset.sum_le_sum fun α _ => coeff_height_monomial_le _ _
   have hSupportCardSum : ∑ α ∈ p.support, ((f α).support.card : ℝ) ≤ C := by exact_mod_cast hcs.trans h2
   have hLogBound28 : (finrank ℚ F : ℝ) * Real.log p.support.card ≤ s * C :=

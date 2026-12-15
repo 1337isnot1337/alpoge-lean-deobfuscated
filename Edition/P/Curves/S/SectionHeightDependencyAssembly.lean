@@ -11,8 +11,7 @@ structure ArithmeticPrerequisites : Prop extends CurveArithmeticPrerequisites, A
   wordSpec : PoleOrderDegreeAndClosure
   vanishing_of_vanishing_on_generators : LocalCharacterization
 
-theorem MainHypotheses2.second_effective_companion (s : MainHypotheses2) (b : CurveArithmeticPrerequisites) :
-    ArithmeticPrerequisites := ⟨b, s.top b, s.inputAlpha b, s.inputUpsilon b⟩
+theorem MainHypotheses2.second_effective_companion (s : MainHypotheses2) (b : CurveArithmeticPrerequisites) : ArithmeticPrerequisites := ⟨b, s.top b, s.inputAlpha b, s.inputUpsilon b⟩
 
 def ComplexBranchesOfJacobian : Prop := ArithmeticPrerequisites → GoodReductionData
 def CommonPointwiseOfComplexBranches : Prop := ArithmeticPrerequisites → GoodReductionData → ComplexParametrization
@@ -20,28 +19,21 @@ def IntegralChangeOfPointwiseData : Prop := ArithmeticPrerequisites → ComplexP
 def ParameterDataOfJacobian : Prop := ArithmeticPrerequisites → CurveMassEqEmbeddingMass
 def DifferentialPowersOfJacobian : Prop := ArithmeticPrerequisites → PluriformBasis
 def MainImplication : Prop := ArithmeticPrerequisites → LocalCriterion
-def IntegralComparisonOfDerivativeBounds : Prop := ArithmeticPrerequisites → MassChangeOfParameter →
-    LocalCriterion → UnitMassIffEmbeddingMassLeOne
+def IntegralComparisonOfDerivativeBounds : Prop := ArithmeticPrerequisites → MassChangeOfParameter → LocalCriterion → UnitMassIffEmbeddingMassLeOne
 def DifferentialBoundsOfImportedChain : Prop := ArithmeticPrerequisites → PluriformBasis → LocalCriterion → IntegralFormIffLogarithmic
 def LocalDifferentialGenerators : Prop := ArithmeticPrerequisites → PluriformBasis → LocalPluriformParameterExistence
-def RegularityOfLocalGenerators : Prop := ArithmeticPrerequisites → PluriformBasis → LocalCriterion →
-    LocalPluriformParameterExistence → PluriformRegularityCriterion
-def PolarExpansionOfRegularity : Prop := ArithmeticPrerequisites → PluriformBasis → LocalCriterion →
-    LocalPluriformParameterExistence → PluriformRegularityCriterion → PolarFormIffRegularAway
+def RegularityOfLocalGenerators : Prop := ArithmeticPrerequisites → PluriformBasis → LocalCriterion → LocalPluriformParameterExistence → PluriformRegularityCriterion
+def PolarExpansionOfRegularity : Prop := ArithmeticPrerequisites → PluriformBasis → LocalCriterion → LocalPluriformParameterExistence → PluriformRegularityCriterion → PolarFormIffRegularAway
 def MassDataOfJacobian : Prop := ArithmeticPrerequisites → ExpansionParameterAndValueCriteria
 def BaseChangeInputOfJacobian : Prop := ArithmeticPrerequisites → IntegralClosureBaseChange
 def BaseChangeConsequenceOfInput : Prop := ArithmeticPrerequisites → IntegralClosureBaseChange → LaurentExpansionBaseChange
 def CurveTransportOfJacobian : Prop := ArithmeticPrerequisites → CurveFunctionFieldBaseChange
 def RationalCentresOfJacobian : Prop := ArithmeticPrerequisites → RationalPointEnumerationCriterion
-def ParameterAndMassOfIntegralChange : Prop := ArithmeticPrerequisites → MassChangeOfParameter →
-    CurveMassEqEmbeddingMass → PluriformBasis → ExpansionParameterAndValueCriteria → ParameterAndMassInvariance
-def CurveBaseChangeOfRationalCentres : Prop := ArithmeticPrerequisites → LaurentExpansionBaseChange →
-    CurveFunctionFieldBaseChange → RationalPointEnumerationCriterion → CurveBaseChangeProperties2
-def SectionHeightOfPolarExpansion : Prop := ArithmeticPrerequisites → CurveMassEqEmbeddingMass → LocalCriterion →
-    UnitMassIffEmbeddingMassLeOne → IntegralFormIffLogarithmic → PolarFormIffRegularAway →
+def ParameterAndMassOfIntegralChange : Prop := ArithmeticPrerequisites → MassChangeOfParameter → CurveMassEqEmbeddingMass → PluriformBasis → ExpansionParameterAndValueCriteria → ParameterAndMassInvariance
+def CurveBaseChangeOfRationalCentres : Prop := ArithmeticPrerequisites → LaurentExpansionBaseChange → CurveFunctionFieldBaseChange → RationalPointEnumerationCriterion → CurveBaseChangeProperties2
+def SectionHeightOfPolarExpansion : Prop := ArithmeticPrerequisites → CurveMassEqEmbeddingMass → LocalCriterion → UnitMassIffEmbeddingMassLeOne → IntegralFormIffLogarithmic → PolarFormIffRegularAway →
   ExpansionParameterAndValueCriteria → SectionHeightIffPolarForms
-def HeightEquivalencesOfBaseChange : Prop := ArithmeticPrerequisites → RationalPointEnumerationCriterion →
-    CurveBaseChangeProperties2 → SectionHeightIffPolarForms → SectionHeightEquivalences
+def HeightEquivalencesOfBaseChange : Prop := ArithmeticPrerequisites → RationalPointEnumerationCriterion → CurveBaseChangeProperties2 → SectionHeightIffPolarForms → SectionHeightEquivalences
 
 structure SectionHeightReductions : Prop where
   alpha3 : ComplexBranchesOfJacobian
@@ -78,12 +70,12 @@ theorem SectionHeightReductions.top (s : SectionHeightReductions) (b : Arithmeti
   have hBranchData := s.gamma9 b hBranch2
   have hBase28 := s.delta9 b
   have hStage6 := s.epsilon5 b
-  have hChain4 := s.zeta5 b
-  have hBranchChain := s.eta3 b hBranchData hChain4
-  have hStageChain := s.theta5 b hStage6 hChain4
+  have hSbProp := s.zeta5 b
+  have hBranchChain := s.eta3 b hBranchData hSbProp
+  have hStageChain := s.theta5 b hStage6 hSbProp
   have hStageStep2 := s.iota b hStage6
-  have hChainStep := s.kappa44 b hStage6 hChain4 hStageStep2
-  have hChainResult := s.lambdaData b hStage6 hChain4 hStageStep2 hChainStep
+  have hChainStep := s.kappa44 b hStage6 hSbProp hStageStep2
+  have hChainResult := s.lambdaData b hStage6 hSbProp hStageStep2 hChainStep
   have hBaseAux5 := s.mu4 b
   have hInput14 := s.nu5 b
   have hInputStep2 := s.xi2 b hInput14
@@ -91,7 +83,7 @@ theorem SectionHeightReductions.top (s : SectionHeightReductions) (b : Arithmeti
   have hRight8 := s.piData b
   have hBranchResult := s.rho9 b hBranchData hBase28 hStage6 hBaseAux5
   have hCombined10 := s.sigma3 b hInputStep2 hLeft8 hRight8
-  have hChainConclusion := s.tau6 b hBase28 hChain4 hBranchChain hStageChain hChainResult
+  have hChainConclusion := s.tau6 b hBase28 hSbProp hBranchChain hStageChain hChainResult
     hBaseAux5
   have hConclusion7 := s.upsilon b hRight8 hCombined10 hChainConclusion
   ⟨hBranchResult, hCombined10, hChainConclusion, hConclusion7, hRight8⟩

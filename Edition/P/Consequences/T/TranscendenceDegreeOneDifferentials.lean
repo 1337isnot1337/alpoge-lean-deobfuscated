@@ -27,11 +27,11 @@ private theorem trdeg_eq_one_of_finite_over_transcendental (t : K) (ht : Transce
     infer_instance
   simpa using hb.cardinalMk_eq_trdeg.symm
 
-private theorem algebraic_over_adjoin_of_trdeg_one (hStepError : Algebra.trdeg k K = 1) {π : K} (hπ : Transcendental k π) :
+private theorem algebraic_over_adjoin_of_trdeg_one (hTrdeg10 : Algebra.trdeg k K = 1) {π : K} (hπ : Transcendental k π) :
     Algebra.IsAlgebraic k⟮π⟯ K := by
   have hb : IsTranscendenceBasis k ![π] :=
     (algebraicIndependent_iff_transcendental.mpr hπ).isTranscendenceBasis_of_trdeg_le_of_finite
-      (by rw [hStepError]; simp)
+      (by rw [hTrdeg10]; simp)
   have halg := hb.isAlgebraic_field
   have hr : Set.range ![π] = {π} := by simp
   rw [hr] at halg
@@ -71,7 +71,7 @@ open Polynomial IntermediateField RegularCoefficientExpansion
 open scoped IntermediateField.algebraAdjoinAdjoin
 
 theorem integral_differential_expansion : RegularCoefficientExpansion := by
-  intro k K _ _ _ _ t m ω D s hK ht hDNe hω hs
+  intro k K _ _ _ _ t m ω D s hK ht hmProp hω hs
   classical
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap k K).injective
   have : FiniteDimensional k⟮t⟯ K := finiteDimensional_of_transcendental hK ht
@@ -84,38 +84,38 @@ theorem integral_differential_expansion : RegularCoefficientExpansion := by
     integralClosure.isDedekindDomain (Algebra.adjoin k ({t} : Set K)) k⟮t⟯ K
   have : IsFractionRing (integralClosure (Algebra.adjoin k ({t} : Set K)) K) K :=
     integralClosure.isFractionRing_of_finite_extension k⟮t⟯ K
-  have hMemIff : ∀ x : K, x ∈ integralClosure (Algebra.adjoin k ({t} : Set K)) K ↔
+  have hMemIntClosure : ∀ x : K, x ∈ integralClosure (Algebra.adjoin k ({t} : Set K)) K ↔
       IsIntegral (Algebra.adjoin k ({t} : Set K)) x := fun x => mem_integralClosure_iff _ _
-  have hPolyBound4 : ∀ q : k[X], aeval t q ∈ integralClosure (Algebra.adjoin k ({t} : Set K)) K :=
+  have hPolyInt : ∀ q : k[X], aeval t q ∈ integralClosure (Algebra.adjoin k ({t} : Set K)) K :=
     fun q =>
-    (hMemIff _).2 (isIntegral_algebraMap (R := Algebra.adjoin k ({t} : Set K)) (A := K)
+    (hMemIntClosure _).2 (isIntegral_algebraMap (R := Algebra.adjoin k ({t} : Set K)) (A := K)
       (x := ⟨aeval t q, aeval_mem_adjoin_singleton k t⟩))
-  have hOmegaMem8 : ∀ l, ω l ∈ integralClosure (Algebra.adjoin k ({t} : Set K)) K := fun l =>
-    (hMemIff _).2 ((hω (ω l)).2 ⟨fun l' => if l' = l then 1 else 0, by simp [apply_ite]⟩)
-  have hRInvariant : ∀ r ∈ integralClosure (Algebra.adjoin k ({t} : Set K)) K,
-      ∃ c : Fin (m + 1) → k[X], r = ∑ l, aeval t (c l) * ω l := fun r hr => (hω r).1 ((hMemIff r).1 hr)
+  have hOmegaInt : ∀ l, ω l ∈ integralClosure (Algebra.adjoin k ({t} : Set K)) K := fun l =>
+    (hMemIntClosure _).2 ((hω (ω l)).2 ⟨fun l' => if l' = l then 1 else 0, by simp [apply_ite]⟩)
+  have hClosureMem : ∀ r ∈ integralClosure (Algebra.adjoin k ({t} : Set K)) K,
+      ∃ c : Fin (m + 1) → k[X], r = ∑ l, aeval t (c l) * ω l := fun r hr => (hω r).1 ((hMemIntClosure r).1 hr)
   obtain ⟨g, hg⟩ : ∃ g : Option (Fin (m + 1)) → K, g = fun i => i.elim 1 fun l' => D (ω l') :=
     ⟨_, rfl⟩
   set R := integralClosure (Algebra.adjoin k ({t} : Set K)) K with hR
   let N : Submodule R K := Submodule.span R (Set.range g)
-  have hMulMem8 : ∀ r ∈ R, ∀ x ∈ N, r * x ∈ N := fun r hr x hx => by
+  have hMulMem : ∀ r ∈ R, ∀ x ∈ N, r * x ∈ N := fun r hr x hx => by
     simpa [Subalgebra.smul_def] using N.smul_mem ⟨r, hr⟩ hx
-  have hRatio : ∀ r ∈ R, r ∈ N := fun r hr => by
+  have hRSubN : ∀ r ∈ R, r ∈ N := fun r hr => by
     have h1 : g none ∈ N := Submodule.subset_span ⟨none, rfl⟩
     have h2 : g none = 1 := by rw [hg]; rfl
-    simpa [h2] using hMulMem8 r hr _ h1
-  have hgEq2 : ∀ l, D (ω l) ∈ N := fun l => by
+    simpa [h2] using hMulMem r hr _ h1
+  have hDOmegaMem : ∀ l, D (ω l) ∈ N := fun l => by
     have h1 : g (some l) ∈ N := Submodule.subset_span ⟨some l, rfl⟩
     have h2 : g (some l) = D (ω l) := by rw [hg]; rfl
     rwa [h2] at h1
   have hDN : ∀ r ∈ R, D r ∈ N := by
     intro r hr
-    obtain ⟨c, rfl⟩ := hRInvariant r hr
+    obtain ⟨c, rfl⟩ := hClosureMem r hr
     rw [map_sum]
     refine N.sum_mem fun l _ => ?_
-    rw [Derivation.leibniz, Derivation.map_aeval, hDNe]
+    rw [Derivation.leibniz, Derivation.map_aeval, hmProp]
     simp only [smul_eq_mul, mul_one]
-    exact N.add_mem (hMulMem8 _ (hPolyBound4 _) _ (hgEq2 l)) (hRatio _ (mul_mem (hOmegaMem8 l) (hPolyBound4 _)))
+    exact N.add_mem (hMulMem _ (hPolyInt _) _ (hDOmegaMem l)) (hRSubN _ (mul_mem (hOmegaInt l) (hPolyInt _)))
   have hRNotField : ¬ IsField R := by
     intro h
     have hinj : Function.Injective (algebraMap (Algebra.adjoin k ({t} : Set K)) R) := by
@@ -130,22 +130,22 @@ theorem integral_differential_expansion : RegularCoefficientExpansion := by
     let S := Localization.subalgebra.ofField K p.primeCompl p.primeCompl_le_nonZeroDivisors
     have : IsDiscreteValuationRing S :=
       IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain R hp0 S
-    have hLocal26 := (ValuationRing.iff_isInteger_or_isInteger S K).1 inferInstance
+    have hValRing := (ValuationRing.iff_isInteger_or_isInteger S K).1 inferInstance
     let O : ValuationSubring K :=
       { S.toSubring with
         mem_or_inv_mem' := fun x =>
-          (hLocal26 x).imp (fun ⟨y, hy⟩ => hy ▸ y.2) (fun ⟨y, hy⟩ => hy ▸ y.2) }
-    have hMemSIff : ∀ x ∈ O, ∃ a b : R, b ∈ p.primeCompl ∧ x = (a : K) * (b : K)⁻¹ := by
+          (hValRing x).imp (fun ⟨y, hy⟩ => hy ▸ y.2) (fun ⟨y, hy⟩ => hy ▸ y.2) }
+    have hFracRepr : ∀ x ∈ O, ∃ a b : R, b ∈ p.primeCompl ∧ x = (a : K) * (b : K)⁻¹ := by
       intro x hx
       obtain ⟨a, b, hb, rfl⟩ := hx
       exact ⟨a, b, hb, rfl⟩
-    have hIndepAux : ∀ r ∈ R, r ∈ O := fun r hr => Subalgebra.algebraMap_mem S (⟨r, hr⟩ : R)
-    have hConstantsIntegral : ∀ c : k, algebraMap k K c ∈ O := fun c => by
-      simpa using hIndepAux _ (hPolyBound4 (C c))
-    have hBase4 : (1 : R) ∉ p := (Ideal.ne_top_iff_one p).1 hp.ne_top
+    have hRSubO : ∀ r ∈ R, r ∈ O := fun r hr => Subalgebra.algebraMap_mem S (⟨r, hr⟩ : R)
+    have hAlgMapMem : ∀ c : k, algebraMap k K c ∈ O := fun c => by
+      simpa using hRSubO _ (hPolyInt (C c))
+    have hOneNotMem : (1 : R) ∉ p := (Ideal.ne_top_iff_one p).1 hp.ne_top
     have hmul : ∀ b₁ b₂ : R, b₁ ∉ p → b₂ ∉ p → b₁ * b₂ ∉ p := fun b₁ b₂ h₁ h₂ h =>
       (hp.isPrime.mem_or_mem h).elim h₁ h₂
-    have hNonzero : ∀ b : R, b ∉ p → (b : K) ≠ 0 := fun b hb h0 =>
+    have hCastNe : ∀ b : R, b ∉ p → (b : K) ≠ 0 := fun b hb h0 =>
       hb (by rw [show b = 0 from Subtype.ext h0]; exact p.zero_mem)
     have key : ∀ w ∈ Submodule.span k
         {w | ∃ c ∈ O, ∃ u ∈ O, w = c • KaehlerDifferential.D k K u},
@@ -154,8 +154,8 @@ theorem integral_differential_expansion : RegularCoefficientExpansion := by
       induction hw using Submodule.span_induction with
       | mem w hw =>
         obtain ⟨c, hc, u, hu, rfl⟩ := hw
-        obtain ⟨a₁, b₁, hb₁, rfl⟩ := hMemSIff c hc
-        obtain ⟨a₂, b₂, hb₂, rfl⟩ := hMemSIff u hu
+        obtain ⟨a₁, b₁, hb₁, rfl⟩ := hFracRepr c hc
+        obtain ⟨a₂, b₂, hb₂, rfl⟩ := hFracRepr u hu
         refine ⟨b₁ * b₂ * b₂, hmul _ _ (hmul _ _ hb₁ hb₂) hb₂, ?_⟩
         have e : ((b₁ * b₂ * b₂ : R) : K) *
             D.liftKaehlerDifferential (((a₁ : K) * (b₁ : K)⁻¹) •
@@ -163,15 +163,15 @@ theorem integral_differential_expansion : RegularCoefficientExpansion := by
             ((a₁ * b₂ : R) : K) * D a₂ - ((a₁ * a₂ : R) : K) * D b₂ := by
           rw [map_smul, Derivation.liftKaehlerDifferential_comp_D, Derivation.leibniz,
             Derivation.leibniz_inv]
-          have h1 := hNonzero b₁ hb₁
-          have h2 := hNonzero b₂ hb₂
+          have h1 := hCastNe b₁ hb₁
+          have h2 := hCastNe b₂ hb₂
           push_cast
           simp only [smul_eq_mul]
           field_simp
           ring
         rw [e]
-        exact N.sub_mem (hMulMem8 _ (a₁ * b₂).2 _ (hDN _ a₂.2)) (hMulMem8 _ (a₁ * a₂).2 _ (hDN _ b₂.2))
-      | zero => exact ⟨1, hBase4, by simp⟩
+        exact N.sub_mem (hMulMem _ (a₁ * b₂).2 _ (hDN _ a₂.2)) (hMulMem _ (a₁ * a₂).2 _ (hDN _ b₂.2))
+      | zero => exact ⟨1, hOneNotMem, by simp⟩
       | add x y _ _ hx hy =>
         obtain ⟨b₁, hb₁, h₁⟩ := hx
         obtain ⟨b₂, hb₂, h₂⟩ := hy
@@ -181,7 +181,7 @@ theorem integral_differential_expansion : RegularCoefficientExpansion := by
               (b₁ : K) * ((b₂ : K) * D.liftKaehlerDifferential y) := by
           rw [map_add]; push_cast; ring
         rw [e]
-        exact N.add_mem (hMulMem8 _ b₂.2 _ h₁) (hMulMem8 _ b₁.2 _ h₂)
+        exact N.add_mem (hMulMem _ b₂.2 _ h₁) (hMulMem _ b₁.2 _ h₂)
       | smul a x _ hx =>
         obtain ⟨b, hb, h⟩ := hx
         refine ⟨b, hb, ?_⟩
@@ -189,25 +189,25 @@ theorem integral_differential_expansion : RegularCoefficientExpansion := by
             algebraMap k K a * ((b : K) * D.liftKaehlerDifferential x) := by
           rw [LinearMap.map_smul_of_tower, Algebra.smul_def]; ring
         rw [e]
-        exact hMulMem8 _ (by simpa using hPolyBound4 (C a)) _ h
-    have hsMem : s • KaehlerDifferential.D k K t ∈ Submodule.span k
+        exact hMulMem _ (by simpa using hPolyInt (C a)) _ h
+    have hSmulMem : s • KaehlerDifferential.D k K t ∈ Submodule.span k
         {w | ∃ c ∈ O, ∃ u ∈ O, w = c • KaehlerDifferential.D k K u} := by
       simp only [IsRegularDifferentialCoeff, regularDifferentials, Submodule.mem_iInf] at hs
-      exact hs O hConstantsIntegral
-    obtain ⟨b, hb, hbAux⟩ := key _ hsMem
+      exact hs O hAlgMapMem
+    obtain ⟨b, hb, hbProp2⟩ := key _ hSmulMem
     refine ⟨b, hb, ?_⟩
-    rwa [map_smul, Derivation.liftKaehlerDifferential_comp_D, hDNe, smul_eq_mul, mul_one] at hbAux
+    rwa [map_smul, Derivation.liftKaehlerDifferential_comp_D, hmProp, smul_eq_mul, mul_one] at hbProp2
   let I : Ideal R := N.comap (LinearMap.toSpanSingleton R K s)
   have hI : I = ⊤ := by
-    by_contra hNonzero
-    obtain ⟨p, hp, hle⟩ := Ideal.exists_le_maximal I hNonzero
-    obtain ⟨b, hb, hbAux⟩ := hlocal p hp (Ring.ne_bot_of_isMaximal_of_not_isField hp hRNotField)
-    exact hb (hle (by simpa [I, Subalgebra.smul_def] using hbAux))
+    by_contra hCastNe
+    obtain ⟨p, hp, hle⟩ := Ideal.exists_le_maximal I hCastNe
+    obtain ⟨b, hb, hbProp2⟩ := hlocal p hp (Ring.ne_bot_of_isMaximal_of_not_isField hp hRNotField)
+    exact hb (hle (by simpa [I, Subalgebra.smul_def] using hbProp2))
   have hsN : s ∈ N := by
     have h1 : (1 : R) ∈ I := hI ▸ Submodule.mem_top
     simpa [I] using h1
   obtain ⟨r, hr⟩ := (Submodule.mem_span_range_iff_exists_fun R).1 hsN
-  choose c hc using fun i => hRInvariant (r i) (r i).2
+  choose c hc using fun i => hClosureMem (r i) (r i).2
   refine ⟨fun l i => c i l, ?_⟩
   rw [← hr]
   subst hg

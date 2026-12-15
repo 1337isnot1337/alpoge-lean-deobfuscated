@@ -47,7 +47,7 @@ theorem nonarch_poly_perturbation_holds : NonarchPolyPerturbation := by
   have pos : ∀ k ∈ T.erase x, 0 < w (x - k) := fun k hk =>
     FinitePlace.pos_iff.2 (sub_ne_zero.2 (ne_of_mem_erase hk).symm)
   have P0 : 0 < ∏ k ∈ T.erase x, w (x - k) := prod_pos pos
-  have ternaryWittCoeff : 0 < w (G.eval x) := FinitePlace.pos_iff.2 (h0 x hx)
+  have hwPos : 0 < w (G.eval x) := FinitePlace.pos_iff.2 (h0 x hx)
   have cl : ∀ k ∈ T.erase x, w (f x - k - (x - k)) < w (x - k) := fun k hk => by
     rw [sub_sub_sub_cancel_right]; exact hf x hx k (mem_of_mem_erase hk) (ne_of_mem_erase hk).symm
   have e : G.eval (f x) - G.eval x = ∑ j ∈ T, (G.eval j / ∏ k ∈ T.erase j, (j - k)) *
@@ -56,14 +56,14 @@ theorem nonarch_poly_perturbation_holds : NonarchPolyPerturbation := by
     exact sum_congr rfl fun j _ => (mul_sub _ _ _).symm
   rw [e]
   refine sum_induction _ (fun t => w t < w (G.eval x)) (fun a b ha hb => (w.add_le a b).trans_lt (max_lt ha hb))
-    (by simpa using ternaryWittCoeff) fun j hj => ?_
+    (by simpa using hwPos) fun j hj => ?_
   have k₁ : w (∏ k ∈ T.erase j, (f x - k) - ∏ k ∈ T.erase j, (x - k)) < ∏ k ∈ T.erase x, w (x - k) := by
     by_cases hjNe4 : j = x
     · rw [hjNe4]; exact abs_prod_sub_prod_lt_prod_abs w _ _ _ cl
-    · have hMax2 : x ∈ T.erase j := mem_erase.2 ⟨fun h => hjNe4 h.symm, hx⟩
-      have metric_and_inverse_scale_bounds : j ∈ T.erase x := mem_erase.2 ⟨hjNe4, hj⟩
-      rw [prod_eq_zero (f := fun k => x - k) hMax2 (sub_self x), sub_zero, map_prod, ← mul_prod_erase _ _ hMax2,
-        ← mul_prod_erase _ _ metric_and_inverse_scale_bounds, erase_right_comm]
+    · have hxMemErase : x ∈ T.erase j := mem_erase.2 ⟨fun h => hjNe4 h.symm, hx⟩
+      have hjMemErase : j ∈ T.erase x := mem_erase.2 ⟨hjNe4, hj⟩
+      rw [prod_eq_zero (f := fun k => x - k) hxMemErase (sub_self x), sub_zero, map_prod, ← mul_prod_erase _ _ hxMemErase,
+        ← mul_prod_erase _ _ hjMemErase, erase_right_comm]
       refine mul_lt_mul_of_lt_of_le_of_nonneg_of_pos (hf x hx j hj fun h => hjNe4 h.symm)
         (prod_le_prod₀ (fun k _ => apply_nonneg w _) fun k hk => ?_) (apply_nonneg w _)
         (prod_pos fun k hk => pos k (mem_of_mem_erase hk))
@@ -74,41 +74,41 @@ theorem nonarch_poly_perturbation_holds : NonarchPolyPerturbation := by
     rw [map_div₀, map_prod]
   simp only [k₃] at k₂
   rw [map_mul, ← div_mul_cancel₀ (w (G.eval x)) P0.ne']
-  exact mul_lt_mul' k₂ k₁ (apply_nonneg w _) (div_pos ternaryWittCoeff P0)
+  exact mul_lt_mul' k₂ k₁ (apply_nonneg w _) (div_pos hwPos P0)
 
 theorem related_pairs_lower_bound_holds : RelatedPairsLowerBound := by
   intro α Y rel n c hc hn hY h
-  set pairConsistencyIndicator := (Y ×ˢ Y).filter fun z => z.1 ≠ z.2 ∧ rel z.1 z.2 with hPBound
-  let d : α → ℕ := fun a => (pairConsistencyIndicator.filter fun z => z.1 = a).card + (pairConsistencyIndicator.filter fun z => z.2 = a).card
-  have tot : ∑ a ∈ Y, d a = 2 * pairConsistencyIndicator.card := by
+  set edgeSet := (Y ×ˢ Y).filter fun z => z.1 ≠ z.2 ∧ rel z.1 z.2 with hPBound
+  let d : α → ℕ := fun a => (edgeSet.filter fun z => z.1 = a).card + (edgeSet.filter fun z => z.2 = a).card
+  have tot : ∑ a ∈ Y, d a = 2 * edgeSet.card := by
     rw [sum_add_distrib,
-      ← card_eq_sum_card_fiberwise (f := Prod.fst) (s := pairConsistencyIndicator) (t := Y) fun z hz => (mem_product.1 (mem_filter.1 hz).1).1,
-      ← card_eq_sum_card_fiberwise (f := Prod.snd) (s := pairConsistencyIndicator) (t := Y) fun z hz => (mem_product.1 (mem_filter.1 hz).1).2,
+      ← card_eq_sum_card_fiberwise (f := Prod.fst) (s := edgeSet) (t := Y) fun z hz => (mem_product.1 (mem_filter.1 hz).1).1,
+      ← card_eq_sum_card_fiberwise (f := Prod.snd) (s := edgeSet) (t := Y) fun z hz => (mem_product.1 (mem_filter.1 hz).1).2,
       two_mul]
   set ActiveKeysBounded := Y.filter fun a => 8 * c * d a < n with hSetAux
   obtain ⟨ind, hi⟩ : ∃ ind : Finset α → Prop, ∀ I, ind I ↔ ∀ x ∈ I, ∀ a ∈ I, ¬ (x ≠ a ∧ rel x a) := ⟨_, fun _ => Iff.rfl⟩
   obtain ⟨I, hI, hmax⟩ := exists_max_image (ActiveKeysBounded.powerset.filter ind) card ⟨∅, by simp [hi]⟩
-  obtain ⟨hIntAux, hind⟩ := mem_filter.1 hI
-  rw [mem_powerset] at hIntAux
+  obtain ⟨hISubset, hind⟩ := mem_filter.1 hI
+  rw [mem_powerset] at hISubset
   rw [hi] at hind
   have hIc : I.card ≤ c := by
     by_contra hc'
-    obtain ⟨T, hT, hCountBound⟩ := exists_subset_card_eq (show c + 1 ≤ I.card by omega)
-    obtain ⟨x, hx, a, ha, hr⟩ := h T (hT.trans (hIntAux.trans (filter_subset _ _))) hCountBound
+    obtain ⟨T, hT, hTCard⟩ := exists_subset_card_eq (show c + 1 ≤ I.card by omega)
+    obtain ⟨x, hx, a, ha, hr⟩ := h T (hT.trans (hISubset.trans (filter_subset _ _))) hTCard
     exact hind x (hT hx) a (hT ha) hr
   have cover : ActiveKeysBounded ⊆ I ∪ I.biUnion fun a =>
-      (pairConsistencyIndicator.filter fun z => z.1 = a).image Prod.snd ∪ (pairConsistencyIndicator.filter fun z => z.2 = a).image Prod.fst := by
+      (edgeSet.filter fun z => z.1 = a).image Prod.snd ∪ (edgeSet.filter fun z => z.2 = a).image Prod.fst := by
     intro y hy
     by_contra hn'
     simp only [mem_union, mem_biUnion, not_or, not_exists, not_and] at hn'
-    have hMemFilter := (mem_filter.1 hy).1
-    have := hmax (insert y I) (mem_filter.2 ⟨mem_powerset.2 (insert_subset hy hIntAux), (hi _).2 fun x hx' a ha' hr => by
+    have hyMem := (mem_filter.1 hy).1
+    have := hmax (insert y I) (mem_filter.2 ⟨mem_powerset.2 (insert_subset hy hISubset), (hi _).2 fun x hx' a ha' hr => by
       rcases mem_insert.1 hx' with rfl | hx <;> rcases mem_insert.1 ha' with rfl | ha
       · exact hr.1 rfl
       · exact (hn'.2 a ha).2 (mem_image.2 ⟨(x, a), mem_filter.2 ⟨mem_filter.2
-          ⟨mem_product.2 ⟨hMemFilter, (mem_filter.1 (hIntAux ha)).1⟩, hr⟩, rfl⟩, rfl⟩)
+          ⟨mem_product.2 ⟨hyMem, (mem_filter.1 (hISubset ha)).1⟩, hr⟩, rfl⟩, rfl⟩)
       · exact (hn'.2 x hx).1 (mem_image.2 ⟨(x, a), mem_filter.2 ⟨mem_filter.2
-          ⟨mem_product.2 ⟨(mem_filter.1 (hIntAux hx)).1, hMemFilter⟩, hr⟩, rfl⟩, rfl⟩)
+          ⟨mem_product.2 ⟨(mem_filter.1 (hISubset hx)).1, hyMem⟩, hr⟩, rfl⟩, rfl⟩)
       · exact hind x hx a ha hr⟩)
     rw [card_insert_of_notMem hn'.1] at this
     omega
@@ -118,19 +118,19 @@ theorem related_pairs_lower_bound_holds : RelatedPairsLowerBound := by
   have a₂ : 8 * ∑ a ∈ I, d a ≤ n := by
     refine Nat.le_of_mul_le_mul_left ?_ hc
     calc c * (8 * ∑ a ∈ I, d a) = ∑ a ∈ I, 8 * c * d a := by rw [← mul_sum]; ring
-      _ ≤ ∑ _a ∈ I, n := sum_le_sum fun a ha => (mem_filter.1 (hIntAux ha)).2.le
+      _ ≤ ∑ _a ∈ I, n := sum_le_sum fun a ha => (mem_filter.1 (hISubset ha)).2.le
       _ ≤ c * n := by rw [sum_const, smul_eq_mul]; exact Nat.mul_le_mul_right _ hIc
   have a₃ := card_filter_add_card_filter_not (s := Y) fun a => 8 * c * d a < n
   rw [← hSetAux] at a₃
   set HasLargeHeight2 := Y.filter fun a => ¬ 8 * c * d a < n with hLargeHeight
-  have a₄ : HasLargeHeight2.card * n ≤ 8 * c * (2 * pairConsistencyIndicator.card) :=
+  have a₄ : HasLargeHeight2.card * n ≤ 8 * c * (2 * edgeSet.card) :=
     calc HasLargeHeight2.card * n = ∑ _a ∈ HasLargeHeight2, n := by rw [sum_const, smul_eq_mul]
       _ ≤ ∑ a ∈ HasLargeHeight2, 8 * c * d a := sum_le_sum fun a ha => not_lt.1 (mem_filter.1 ha).2
       _ ≤ ∑ a ∈ Y, 8 * c * d a := sum_le_sum_of_subset (filter_subset _ _)
       _ = _ := by rw [← mul_sum, tot]
   calc n ^ 2 = n * n := sq n
     _ ≤ 4 * HasLargeHeight2.card * n := Nat.mul_le_mul_right _ (by omega)
-    _ ≤ 4 * (8 * c * (2 * pairConsistencyIndicator.card)) := by rw [mul_assoc]; exact Nat.mul_le_mul_left _ a₄
+    _ ≤ 4 * (8 * c * (2 * edgeSet.card)) := by rw [mul_assoc]; exact Nat.mul_le_mul_left _ a₄
     _ = _ := by ring
 
 theorem padic_ratio_count_bound_holds : hMulBound6 → PadicRatioCountBound := by
@@ -141,7 +141,7 @@ theorem padic_ratio_count_bound_holds : hMulBound6 → PadicRatioCountBound := b
   have M0 : (0 : ℝ) < M := by exact_mod_cast hM
   let a : ι → ℝ := fun i => D * Real.log (w (t i)) / l
   have wt : ∀ i ∈ I, 0 < w (t i) := fun i hi => FinitePlace.pos_iff.2 (h0 i hi)
-  have importedHeightGapProof : ∀ i ∈ I, ∀ j ∈ I, w (t i) < w (t j) → a i + 1 ≤ a j := by
+  have hMono : ∀ i ∈ I, ∀ j ∈ I, w (t i) < w (t j) → a i + 1 ≤ a j := by
     intro i hi j hj hlt
     have h := (p1 L w p hp hw).2 D _ (hD i hi j hj) (by rw [map_div₀, div_lt_one (wt j hj)]; exact hlt)
     rw [map_div₀] at h
@@ -150,7 +150,7 @@ theorem padic_ratio_count_bound_holds : hMulBound6 → PadicRatioCountBound := b
     simp only [a]
     rw [div_add_one hl.ne', div_le_div_iff_of_pos_right hl]
     linarith
-  have controlled_approx_of_same_point : (I.filter fun i => |a i| ≤ M).card ≤ ν * (2 * M + 1) := by
+  have hSmallCard : (I.filter fun i => |a i| ≤ M).card ≤ ν * (2 * M + 1) := by
     refine (card_le_mul_card_image_of_maps_to (f := fun i => ⌊a i⌋) (t := Icc (-M : ℤ) M) (fun i hi => ?_) ν
       fun b _ => ?_).trans (le_of_eq ?_)
     · obtain ⟨h₁, h₂⟩ := abs_le.1 (mem_filter.1 hi).2
@@ -162,10 +162,10 @@ theorem padic_ratio_count_bound_holds : hMulBound6 → PadicRatioCountBound := b
         have hj' := (mem_filter.1 (mem_filter.1 hj).1).1
         have := abs_lt.1 (Int.abs_sub_lt_one_of_floor_eq_floor ((mem_filter.1 hj).2.trans (mem_filter.1 hi).2.symm))
         refine mem_filter.2 ⟨hj', le_antisymm (not_lt.1 fun h => ?_) (not_lt.1 fun h => ?_)⟩
-        · linarith [importedHeightGapProof i hi' j hj' h]
-        · linarith [importedHeightGapProof j hj' i hi' h]
+        · linarith [hMono i hi' j hj' h]
+        · linarith [hMono j hj' i hi' h]
     · rw [Int.card_Icc]; congr 1; omega
-  have eventually_low_gap_top : ((I.filter fun i => ¬ |a i| ≤ M).card : ℝ) * l ≤ D / M * ∑ i ∈ I, |Real.log (w (t i))| := by
+  have hLargeCard : ((I.filter fun i => ¬ |a i| ≤ M).card : ℝ) * l ≤ D / M * ∑ i ∈ I, |Real.log (w (t i))| := by
     rw [mul_sum, ← nsmul_eq_mul, ← sum_const]
     refine (sum_le_sum fun i hi => ?_).trans
       (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun _ _ _ => by positivity)
@@ -176,13 +176,13 @@ theorem padic_ratio_count_bound_holds : hMulBound6 → PadicRatioCountBound := b
     linarith
   have sp : (I.card : ℝ) = (I.filter fun i => |a i| ≤ M).card + (I.filter fun i => ¬ |a i| ≤ M).card := by
     exact_mod_cast (card_filter_add_card_filter_not (s := I) fun i => |a i| ≤ M).symm
-  have hApproxBound2 : ((I.filter fun i => |a i| ≤ M).card : ℝ) ≤ ν * (2 * M + 1) := by exact_mod_cast controlled_approx_of_same_point
+  have hSmallCardReal : ((I.filter fun i => |a i| ≤ M).card : ℝ) ≤ ν * (2 * M + 1) := by exact_mod_cast hSmallCard
   rw [sp]
   nlinarith
 
 theorem finite_place_log_sum_le_height : FinitePlaceLogSumHeightBound := by
   intro L _ _ S t
-  have cellsFromWires : ∀ t : L, t ≠ 0 → ∑ w ∈ S, Real.posLog (w t) ≤ logHeight₁ t := by
+  have hPosLogLe : ∀ t : L, t ≠ 0 → ∑ w ∈ S, Real.posLog (w t) ≤ logHeight₁ t := by
     intro t ht
     have fin := FinitePlace.hasFiniteMulSupport (K := L) ht
     rw [NumberField.logHeight₁_eq, finsum_eq_sum_of_support_subset (s := S ∪ fin.toFinset)]
@@ -194,8 +194,8 @@ theorem finite_place_log_sum_le_height : FinitePlaceLogSumHeightBound := by
       rw [h, Real.posLog_one]
   by_cases ht : t = 0
   · simp [ht]
-  have a := cellsFromWires t ht
-  have b := cellsFromWires t⁻¹ (inv_ne_zero ht)
+  have a := hPosLogLe t ht
+  have b := hPosLogLe t⁻¹ (inv_ne_zero ht)
   rw [logHeight₁_inv] at b
   have : ∑ w ∈ S, |Real.log (w t)| ≤ ∑ w ∈ S, (Real.posLog (w t) + Real.posLog (w t⁻¹)) := sum_le_sum fun w _ => by
     rw [map_inv₀, ← Real.posLog_sub_posLog_inv (x := w t)]

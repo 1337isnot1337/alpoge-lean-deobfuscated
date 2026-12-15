@@ -107,7 +107,7 @@ theorem lifted_charts_cover {π : X' ⟶ X} {J : X.IdealSheafData} (hπ : Scheme
   have : ∀ b, IsOpenImmersion (ι b) := hopen
   obtain ⟨i, q, hq⟩ := hcov (π.base x')
   have hx : x' ∈ π ⁻¹ᵁ (ι i ''ᵁ ⊤) := ⟨q, trivial, hq⟩
-  obtain ⟨l, W, hW7, hW, hxW, hC, -⟩ := exists_regular_dividing_generator hπ (hG i) hx
+  obtain ⟨l, W, hlW, hW, hxW, hC, -⟩ := exists_regular_dividing_generator hπ (hG i) hx
   have tr : ∀ (i' : Fin (Y.M + 1)) (l' : Fin (G.R + 1)) (j : Fin (G.productModel.M + 1))
       (_ : G.baseIndex9 j = i') (_ : G.generatorIndex j = l') (hW' : W ≤ π ⁻¹ᵁ (ι i' ''ᵁ ⊤)),
       IsRegularDividingGenerator π (ι i') (G.a i') l' W hW' → ∃ q, (chartLift3 hπ ι G hG j).base q = x' := by
@@ -115,7 +115,7 @@ theorem lifted_charts_cover {π : X' ⟶ X} {J : X.IdealSheafData} (hπ : Scheme
     subst hj1 hj2
     exact ⟨_, (exists_preimage_of_ratio_chart hπ (G.chart_le_transport_chart j) (hG _) _ (G.generator_ratio_mem_transport_chart j) _
       (fun m => G.generator_ratio_mul_chart_generator _ _ _) (G.transport_chart_mem_adjoin_ratios j) (chart_coeff_ne_zero G _ _)
-      (lifted_chart_map_comp_projection hπ ι G hG j) hW7 hW' hC' hxW).choose_spec⟩
+      (lifted_chart_map_comp_projection hπ ι G hG j) hlW hW' hC' hxW).choose_spec⟩
   exact ⟨_, tr i l (G.index (i, l)) (by simp) (by simp) hW hC⟩
 
 end ArithmeticCore.Hyperbolic2.ControlledModelTransport

@@ -99,9 +99,9 @@ theorem sum_residue_character {r : ℕ} (hr : r ≠ 0) (w : n → ℤ) :
     ∑ b : n → Fin r, expPiI (∑ j, 2 * (w j : ℂ) / r * (b j : ℕ)) =
       if ∀ j, (r : ℤ) ∣ w j then (r : ℂ) ^ Fintype.card n else 0 := by
   have hDivNe : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hr
-  have scale2 : ∀ (t : ℂ) (k : ℕ), expPiI (t * k) = expPiI t ^ k := fun t k => by
+  have hPowMul : ∀ (t : ℂ) (k : ℕ), expPiI (t * k) = expPiI t ^ k := fun t k => by
     rw [expPiI, expPiI, ← Complex.exp_nat_mul]; congr 1; ring
-  simp only [exp_pi_i_sum, scale2]
+  simp only [exp_pi_i_sum, hPowMul]
   rw [← Fintype.prod_sum fun j (k : Fin r) => expPiI (2 * (w j : ℂ) / r) ^ (k : ℕ)]
   split_ifs with H
   · rw [← Finset.card_univ, ← Finset.prod_const]
@@ -111,7 +111,7 @@ theorem sum_residue_character {r : ℕ} (hr : r ≠ 0) (w : n → ℤ) :
     simp
   · obtain ⟨j, hj⟩ := not_forall.1 H
     refine Finset.prod_eq_zero (Finset.mem_univ j) ?_
-    rw [Fin.sum_univ_eq_sum_range (fun k => expPiI (2 * (w j : ℂ) / r) ^ k), geom_sum_eq, ← scale2,
+    rw [Fin.sum_univ_eq_sum_range (fun k => expPiI (2 * (w j : ℂ) / r) ^ k), geom_sum_eq, ← hPowMul,
       div_mul_cancel₀ _ hDivNe, exp_pi_i_two_mul_int, sub_self, zero_div]
     intro e
     obtain ⟨u, hu⟩ := Complex.exp_eq_one_iff.1 e
@@ -335,7 +335,7 @@ theorem int_vector_cast_mulVec (A : Matrix (Fin g) (Fin g) ℤ) (u : Fin g → �
 theorem theta_matrix_reflection_identity (h : IsPeriodMatrix Ω) {r m : ℕ} (hr : r ≠ 0) (S : Fin m →
     Matrix (Fin g) (Fin g) ℤ)
     (hS : ∑ i, S i * S i = (2 * r : ℤ) • 1)
-    (stabilizer_proj_eq_of_cond_indep : ∀ i, Ω * (S i).map (↑) = (S i)ᵀ.map (↑) * Ω) (a : Fin m →
+    (hOmegaComm2 : ∀ i, Ω * (S i).map (↑) = (S i)ᵀ.map (↑) * Ω) (a : Fin m →
       RationalCoordinatePair (Fin g)) (τ : RationalCoordinatePair (Fin g))
     (hτ : r • τ = ∑ i, matrixTransposeAction (S i) (a i)) :
     r ^ Fintype.card (Fin g) * ∏ i, theta7 Ω (rationalToRealPair (a i - matrixTransposeAction (S i) τ)) =
@@ -364,7 +364,7 @@ theorem theta_matrix_reflection_identity (h : IsPeriodMatrix Ω) {r m : ℕ} (hr
       ∑ i, thetaExponent3 Ω (u i - A i *ᵥ μ) (y i - (A i)ᵀ *ᵥ η) (x i - A i *ᵥ ξ) =
         ∑ i, thetaExponent3 Ω (u i) (y i) (x i) := fun hu hy hx => by
     have o₁ := sum_bilinear_matrix_reflection Ω A A (fun i u v => by
-      rw [mulVec_dotProduct_transpose, mulVec_mulVec, mulVec_mulVec, stabilizer_proj_eq_of_cond_indep]; rfl) s₁ hu hu
+      rw [mulVec_dotProduct_transpose, mulVec_mulVec, mulVec_mulVec, hOmegaComm2]; rfl) s₁ hu hu
     have o := fun {u μ} hu => sum_bilinear_matrix_reflection 1 A (fun i => (A i)ᵀ) (fun i u v => by
       rw [mulVec_dotProduct_transpose, one_mulVec, one_mulVec]) s₂ (u := u) (μ := μ) hu hy
     simp only [one_mulVec] at o

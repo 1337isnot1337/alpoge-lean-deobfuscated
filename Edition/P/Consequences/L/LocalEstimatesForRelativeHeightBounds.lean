@@ -121,7 +121,7 @@ theorem sum_local_pos_logs_eq_sum_heights {ι : Type} (T : Finset ι) (g : ι �
 
 theorem log_height_ratio_le {ι : Type} {x₁ x₂ : F} (h₂ : x₂ ≠ 0) (T : Finset ι) (g : ι → F) (Q : Finset F) (hQ : 0 ∉ Q) (a : InfinitePlace F → F)
     (b : FinitePlace F → F) (hb : ∀ w, b w ∈ Q) {L B : ℝ}
-    (hSup4 : ∀ v : InfinitePlace F, v x₁ ≤ Real.exp (L + B * ∑ c ∈ T, Real.posLog (v (g c))) * v (a v) ∧
+    (hArchBound10 : ∀ v : InfinitePlace F, v x₁ ≤ Real.exp (L + B * ∑ c ∈ T, Real.posLog (v (g c))) * v (a v) ∧
       v x₂ ≤ Real.exp (L + B * ∑ c ∈ T, Real.posLog (v (g c))) * v (a v))
     (hfin : ∀ w : FinitePlace F, w x₁ ≤ Real.exp (B * ∑ c ∈ T, Real.posLog (w (g c))) * w (b w) ∧
       w x₂ ≤ Real.exp (B * ∑ c ∈ T, Real.posLog (w (g c))) * w (b w)) :
@@ -134,27 +134,27 @@ theorem log_height_ratio_le {ι : Type} {x₁ x₂ : F} (h₂ : x₂ ≠ 0) (T :
     have hq : 0 < q := pos_of_mul_pos_right (hu2.trans_le h2) (Real.exp_pos e).le
     rw [map_div₀, ← log_max_eq_pos_log_div_add_log (u.nonneg _) hu2, ← Real.log_exp e, ← Real.log_mul (Real.exp_pos e).ne' hq.ne']
     exact Real.log_le_log (lt_max_of_lt_right hu2) (max_le h1 h2)
-  have hProdBound := log_product_formula h₂
-  have hFinSupp4 : (fun w : FinitePlace F => Real.posLog (w (x₁ / x₂))).HasFiniteSupport :=
+  have hXTwoProp := log_product_formula h₂
+  have hPosLogFin : (fun w : FinitePlace F => Real.posLog (w (x₁ / x₂))).HasFiniteSupport :=
     finite_support_pos_log_finite_place _
-  have hFinSupp2 : (fun w : FinitePlace F => Real.log (w x₂)).HasFiniteSupport := finite_support_log_finite_place2 h₂
-  have hFinSupp5 : (fun w : FinitePlace F => B * ∑ c ∈ T, Real.posLog (w (g c))).HasFiniteSupport :=
+  have hLogFinSupp2 : (fun w : FinitePlace F => Real.log (w x₂)).HasFiniteSupport := finite_support_log_finite_place2 h₂
+  have hSumFinSupp : (fun w : FinitePlace F => B * ∑ c ∈ T, Real.posLog (w (g c))).HasFiniteSupport :=
     Function.HasFiniteSupport.mul_right (fun _ => B)
       (finite_support_finset_sum T (fun c (w : FinitePlace F) => Real.posLog (w (g c))) fun c _ =>
         finite_support_pos_log_finite_place (g c))
-  have hLogFinSupp : (fun w : FinitePlace F => Real.log (w (b w))).HasFiniteSupport := by
+  have hLogBFin : (fun w : FinitePlace F => Real.log (w (b w))).HasFiniteSupport := by
     refine (Q.finite_toSet.biUnion fun q hq => finite_support_log_finite_place2 (fun h => hQ (h ▸ hq))).subset ?_
     intro w hw
     exact Set.mem_biUnion (hb w) hw
-  have hFiniteSum : ∑ᶠ w : FinitePlace F, (Real.posLog (w (x₁ / x₂)) + Real.log (w x₂)) ≤
+  have hFinSumLe : ∑ᶠ w : FinitePlace F, (Real.posLog (w (x₁ / x₂)) + Real.log (w x₂)) ≤
       ∑ᶠ w : FinitePlace F, (B * ∑ c ∈ T, Real.posLog (w (g c)) + Real.log (w (b w))) :=
-    finsum_le_finsum (hFinSupp4.add hFinSupp2) (hFinSupp5.add hLogFinSupp) fun w => key w.1 _ _ (hfin w).1 (hfin w).2
-  have hInfiniteSum2 : ∑ v : InfinitePlace F, v.mult * (Real.posLog (v (x₁ / x₂)) + Real.log (v x₂)) ≤
+    finsum_le_finsum (hPosLogFin.add hLogFinSupp2) (hSumFinSupp.add hLogBFin) fun w => key w.1 _ _ (hfin w).1 (hfin w).2
+  have hInfSumLe : ∑ v : InfinitePlace F, v.mult * (Real.posLog (v (x₁ / x₂)) + Real.log (v x₂)) ≤
       ∑ v : InfinitePlace F, v.mult * (L + B * ∑ c ∈ T, Real.posLog (v (g c)) + Real.log (v (a v))) :=
-    Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (key v.1 _ _ (hSup4 v).1 (hSup4 v).2) (by positivity)
-  rw [finsum_add_distrib (hFinSupp4) (hFinSupp2)] at hFiniteSum
-  rw [finsum_add_distrib hFinSupp5 hLogFinSupp, ← mul_finsum] at hFiniteSum
-  simp only [mul_add, Finset.sum_add_distrib] at hInfiniteSum2
+    Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (key v.1 _ _ (hArchBound10 v).1 (hArchBound10 v).2) (by positivity)
+  rw [finsum_add_distrib (hPosLogFin) (hLogFinSupp2)] at hFinSumLe
+  rw [finsum_add_distrib hSumFinSupp hLogBFin, ← mul_finsum] at hFinSumLe
+  simp only [mul_add, Finset.sum_add_distrib] at hInfSumLe
   have hd : ∑ v : InfinitePlace F, (v.mult : ℝ) * L = finrank ℚ F * L := by
     rw [← Finset.sum_mul]
     exact_mod_cast congrArg (fun n : ℕ => (n : ℝ) * L) InfinitePlace.sum_mult_eq
@@ -164,7 +164,7 @@ theorem log_height_ratio_le {ι : Type} {x₁ x₂ : F} (h₂ : x₂ ≠ 0) (T :
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun v _ => by ring
   rw [logHeight₁_eq, ← hΛ]
-  nlinarith [hFiniteSum, hInfiniteSum2, hProdBound, hd, hB]
+  nlinarith [hFinSumLe, hInfSumLe, hXTwoProp, hd, hB]
 
 end NumberFields2
 
@@ -172,10 +172,10 @@ end NumberFields2
 section Algebra
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
-theorem exists_nonproportional_differentials [CharZero k] (hSpan : DifferentialBasisProperties) (𝓑 : IntegralBasisData k K) (hg : 2 ≤ genus2 k K) :
+theorem exists_nonproportional_differentials [CharZero k] (hBasisProps2 : DifferentialBasisProperties) (𝓑 : IntegralBasisData k K) (hg : 2 ≤ genus2 k K) :
     ∃ s₁ s₂ : K, IsRegularDifferentialCoeff k 𝓑.t s₁ ∧ IsRegularDifferentialCoeff k 𝓑.t s₂ ∧ s₁ ≠ 0 ∧ s₂ ≠ 0 ∧
       ∀ c : k, s₁ ≠ algebraMap k K c * s₂ := by
-  obtain ⟨-, -, -, -, hbij⟩ := hSpan k K 𝓑
+  obtain ⟨-, -, -, -, hbij⟩ := hBasisProps2 k K 𝓑
   have hpos : 0 < finrank k (regularDifferentials k K) := lt_of_lt_of_le (by norm_num) hg
   have := Module.finite_of_finrank_pos hpos
   set bs := Module.finBasis k (regularDifferentials k K)
@@ -232,22 +232,22 @@ variable {K : Type} [Field K] [CharZero K]
 
 theorem is_algebraic_of_field_inclusion {k : Type} [Field k] [Algebra k K] {A : IntermediateField k K} {B : IntermediateField ℚ K}
     (h : ∀ x ∈ A, x ∈ B) {f : K} (hf : IsAlgebraic A f) : IsAlgebraic B f := by
-  obtain ⟨p, hp, hRoot5⟩ := hf
+  obtain ⟨p, hp, hpSpec⟩ := hf
   let φ : A →+* B :=
     { toFun := fun x => ⟨x.1, h x.1 x.2⟩, map_one' := rfl, map_mul' := fun _ _ => rfl, map_zero' := rfl,
       map_add' := fun _ _ => rfl }
   have hinj : Function.Injective φ := fun x y hxy => Subtype.ext (congrArg (fun u : B => (u : K)) hxy)
   refine ⟨p.map φ, (Polynomial.map_ne_zero_iff hinj).2 hp, ?_⟩
   rw [Polynomial.aeval_def, Polynomial.eval₂_map]
-  exact hRoot5
+  exact hpSpec
 
 theorem algebra_map_mem_adjoin_of_base_mem {σ : Type} (X : Base σ) [Algebra X.k K] {T : Set K}
     (hT : ∀ s, algebraMap X.k K (X.b s) ∈ T) (c : X.k) : algebraMap X.k K c ∈ IntermediateField.adjoin ℚ T := by
   set φ := (algebraMap X.k K).toRatAlgHom
   have hc : c ∈ IntermediateField.adjoin ℚ (Set.range X.b) := by rw [X.adjoin_eq]; trivial
-  have hMapEq12 : φ c ∈ (IntermediateField.adjoin ℚ (Set.range X.b)).map φ := ⟨c, hc, rfl⟩
-  rw [IntermediateField.adjoin_map] at hMapEq12
-  refine IntermediateField.adjoin.mono ℚ _ _ ?_ hMapEq12
+  have hPhiMem : φ c ∈ (IntermediateField.adjoin ℚ (Set.range X.b)).map φ := ⟨c, hc, rfl⟩
+  rw [IntermediateField.adjoin_map] at hPhiMem
+  refine IntermediateField.adjoin.mono ℚ _ _ ?_ hPhiMem
   rintro _ ⟨_, ⟨s, rfl⟩, rfl⟩
   exact hT s
 
@@ -289,10 +289,10 @@ theorem exists_local_log_derivative_bound [NumberField F] (D : Derivation k K K)
       Real.exp ((Real.log (N + 1) / Real.log 2 + (N + 1)) * localConstantLogSum z S w.1) * w (z.val (D u / u))) ∧
         ((∀ c ∈ S, w (z.val (algebraMap k K c)) ≤ 1) → w (z.val u) = 1) := by
   set B := Real.log (N + 1) / Real.log 2 + (N + 1)
-  have hLogTwo3 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  have hLevelParam : 0 ≤ Real.log (N + 1) := Real.log_nonneg (by linarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)])
-  have hNB : (N : ℝ) + 1 ≤ B := le_add_of_nonneg_left (div_nonneg hLevelParam hLogTwo3.le)
-  have hNBound : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+  have hLogTwoPos6 : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have hLogNonneg73 : 0 ≤ Real.log (N + 1) := Real.log_nonneg (by linarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)])
+  have hNB : (N : ℝ) + 1 ≤ B := le_add_of_nonneg_left (div_nonneg hLogNonneg73 hLogTwoPos6.le)
+  have hNNonneg : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   have first : ∀ (w : AbsoluteValue F ℝ), ∃ u ∈ Ξ, ∀ a, w (z.val (s a)) ≤
       Real.exp (Real.log (N + 1) + N * localConstantLogSum z S w) * w (z.val (D u / u)) := by
     intro w
@@ -307,28 +307,28 @@ theorem exists_local_log_derivative_bound [NumberField F] (D : Derivation k K K)
     refine ⟨u, hu, fun a => (hb a).trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (v.1.nonneg _))⟩
     have := local_constant_log_sum_nonneg z S v.1
     nlinarith
-  · by_cases hGood : ∀ c ∈ S, w (z.val (algebraMap k K c)) ≤ 1
+  · by_cases hAllLeOne2 : ∀ c ∈ S, w (z.val (algebraMap k K c)) ≤ 1
     · have hΛ : localConstantLogSum z S w.1 = 0 := Finset.sum_eq_zero fun c hc => (Real.posLog_eq_zero_iff _).2
-        (by rw [abs_of_nonneg (w.1.nonneg _)]; exact hGood c hc)
-      obtain ⟨u, hu, hVal2, hDivEq2, -⟩ := h₂ (finitePlaceSubring w) fun c hc => mem_finite_place_subring.2 (hGood c hc)
-      obtain ⟨hu₁, hu₂, hu₃, hu₄, hEst⟩ := hA u hu
-      have hu0 : u ≠ 0 := by rintro rfl; exact hEst (map_zero D)
-      have hzuNe : z.val u ≠ 0 := (val_inv_and_ne_zero z hu₁ hu₂ hu0).2
-      have hzDuNe : z.val (D u) ≠ 0 := (val_inv_and_ne_zero z hu₃ hu₄ hEst).2
+        (by rw [abs_of_nonneg (w.1.nonneg _)]; exact hAllLeOne2 c hc)
+      obtain ⟨u, hu, huMem, hLogLe71, -⟩ := h₂ (finitePlaceSubring w) fun c hc => mem_finite_place_subring.2 (hAllLeOne2 c hc)
+      obtain ⟨hu₁, hu₂, hu₃, hu₄, hDuNe⟩ := hA u hu
+      have hu0 : u ≠ 0 := by rintro rfl; exact hDuNe (map_zero D)
+      have hValUNe : z.val u ≠ 0 := (val_inv_and_ne_zero z hu₁ hu₂ hu0).2
+      have hzDuNe : z.val (D u) ≠ 0 := (val_inv_and_ne_zero z hu₃ hu₄ hDuNe).2
       have hunit : w (z.val u) = 1 := by
-        have hm : z.val u ∈ finitePlaceSubring w := (ValuationSubring.valuation_le_one_iff _ _).1 hVal2.le
+        have hm : z.val u ∈ finitePlaceSubring w := (ValuationSubring.valuation_le_one_iff _ _).1 huMem.le
         have hm' : (z.val u)⁻¹ ∈ finitePlaceSubring w :=
-          (ValuationSubring.valuation_le_one_iff _ _).1 (by rw [map_inv₀, hVal2, inv_one])
+          (ValuationSubring.valuation_le_one_iff _ _).1 (by rw [map_inv₀, huMem, inv_one])
         rw [mem_finite_place_subring] at hm hm'
         rw [map_inv₀] at hm'
-        exact le_antisymm hm ((inv_le_one₀ ((FinitePlace.pos_iff).2 hzuNe)).1 hm')
+        exact le_antisymm hm ((inv_le_one₀ ((FinitePlace.pos_iff).2 hValUNe)).1 hm')
       refine ⟨u, hu, fun a => ?_, fun _ => hunit⟩
-      have ha := mem_finite_place_subring.1 (hDivEq2 a)
-      rw [val_div_of_inv_mem z (hs a) hu₃ hu₄ hEst, map_div₀, div_le_one ((FinitePlace.pos_iff).2 hzDuNe)] at ha
+      have ha := mem_finite_place_subring.1 (hLogLe71 a)
+      rw [val_div_of_inv_mem z (hs a) hu₃ hu₄ hDuNe, map_div₀, div_le_one ((FinitePlace.pos_iff).2 hzDuNe)] at ha
       rw [hΛ, mul_zero, Real.exp_zero, one_mul, val_div_of_inv_mem z hu₃ hu₁ hu₂ hu0, map_div₀, hunit, div_one]
       exact ha
-    · push Not at hGood
-      obtain ⟨c, hc, hc1⟩ := hGood
+    · push Not at hAllLeOne2
+      obtain ⟨c, hc, hc1⟩ := hAllLeOne2
       have h2 : Real.log 2 ≤ localConstantLogSum z S w.1 := by
         have hx := two_le_of_one_lt_finite_place hc1
         calc Real.log 2 ≤ Real.log (w (z.val (algebraMap k K c))) := Real.log_le_log two_pos hx
@@ -339,9 +339,9 @@ theorem exists_local_log_derivative_bound [NumberField F] (D : Derivation k K K)
       obtain ⟨u, hu, hb⟩ := first w.1
       refine ⟨u, hu, fun a => (hb a).trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (w.1.nonneg _)),
         fun h => absurd (h c hc) (not_le.2 hc1)⟩
-      have hDivEq2 : Real.log (N + 1) ≤ Real.log (N + 1) / Real.log 2 * localConstantLogSum z S w.1 := by
-        rw [div_mul_eq_mul_div, le_div_iff₀ hLogTwo3]
-        exact mul_le_mul_of_nonneg_left h2 hLevelParam
+      have hLogLe71 : Real.log (N + 1) ≤ Real.log (N + 1) / Real.log 2 * localConstantLogSum z S w.1 := by
+        rw [div_mul_eq_mul_div, le_div_iff₀ hLogTwoPos6]
+        exact mul_le_mul_of_nonneg_left h2 hLogNonneg73
       have := local_constant_log_sum_nonneg z S w.1
       simp only [B]
       nlinarith
@@ -353,10 +353,10 @@ end PointHeightBoundReduction
 open PointHeightBoundReduction in
 theorem pointHeightBound_reduction : PointHeightBoundReduction := by
   classical
-  intro hSpan hcover hHeightBound4 σ _ X K _ _ 𝓑 y hK hg
+  intro hBasisProps2 hcover hCoverAux σ _ X K _ _ 𝓑 y hK hg
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap X.k K).injective
-  obtain ⟨s₁, s₂, hr₁, hr₂, hs₁, hs₂, hNonzero⟩ := exists_nonproportional_differentials hSpan 𝓑 hg
-  have halg : Algebra.IsAlgebraic X.k⟮s₁ / s₂⟯ K := algebraic_over_adjoin_of_transcendental hK (transcendental_div_of_nonproportional hK hs₂ hNonzero)
+  obtain ⟨s₁, s₂, hr₁, hr₂, hs₁, hs₂, hPairSpec⟩ := exists_nonproportional_differentials hBasisProps2 𝓑 hg
+  have halg : Algebra.IsAlgebraic X.k⟮s₁ / s₂⟯ K := algebraic_over_adjoin_of_transcendental hK (transcendental_div_of_nonproportional hK hs₂ hPairSpec)
   let Y : Option σ → K := fun i => i.elim (s₁ / s₂) fun s => algebraMap X.k K (X.b s)
   let Y₀ : σ → K := fun s => algebraMap X.k K (X.b s)
   have hsub : ∀ x ∈ X.k⟮s₁ / s₂⟯, x ∈ IntermediateField.adjoin ℚ (Set.range Y) := by
@@ -373,31 +373,31 @@ theorem pointHeightBound_reduction : PointHeightBoundReduction := by
     exact Subfield.closure_le.2 key hx'
   have hY : ∀ f : K, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range Y)) f :=
     fun f => is_algebraic_of_field_inclusion hsub (halg.isAlgebraic f)
-  obtain ⟨hApprox30, hGrowthLe2, hkSqMul, hbt⟩ := hHeightBound4 K (Option σ) Y 𝓑.t (hY _)
-  obtain ⟨Target4, LayoutOutputIndex, hCLe12, hby⟩ := hHeightBound4 K (Option σ) Y y (hY _)
+  obtain ⟨hApprox30, tConst, hTConstLe, hbt⟩ := hCoverAux K (Option σ) Y 𝓑.t (hY _)
+  obtain ⟨Target4, yGens, yConst, hby⟩ := hCoverAux K (Option σ) Y y (hY _)
   have hc : ∀ c : X.k, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range Y₀)) (algebraMap X.k K c) := fun c =>
     isAlgebraic_algebraMap (⟨_, algebra_map_mem_adjoin_of_base_mem X (T := Set.range Y₀)
       (fun s => Set.mem_range_self s) c⟩ : IntermediateField.adjoin ℚ (Set.range Y₀))
-  choose BlockCoords GateVarIndex hCAux hbc using fun c => hHeightBound4 K σ Y₀ (algebraMap X.k K c) (hc c)
-  obtain ⟨Ξ, XSpace, S, N, hXiSpec, hcov⟩ := hcover X.k K 𝓑.D 𝓑.t hK 𝓑.hTrans4 (Fin 2) ![s₁, s₂] (by
+  choose supportSet4 coeffWeight hWeightNonneg21 hbc using fun c => hCoverAux K σ Y₀ (algebraMap X.k K c) (hc c)
+  obtain ⟨Ξ, XSpace, S, N, hNBound2, hcov⟩ := hcover X.k K 𝓑.D 𝓑.t hK 𝓑.hTrans4 (Fin 2) ![s₁, s₂] (by
     intro a
     fin_cases a
     exacts [hr₁, hr₂])
   set B : ℝ := Real.log (N + 1) / Real.log 2 + (N + 1) with hBDef
-  set P : ℝ := ∑ c ∈ S, GateVarIndex c with hPEq
-  have hLogTwo3 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  have hLevelParam : 0 ≤ Real.log (N + 1) := Real.log_nonneg (by linarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)])
+  set P : ℝ := ∑ c ∈ S, coeffWeight c with hPEq
+  have hLogTwoPos6 : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have hLogNonneg73 : 0 ≤ Real.log (N + 1) := Real.log_nonneg (by linarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)])
   have hB : 0 ≤ B := by positivity
-  have hP : 0 ≤ P := Finset.sum_nonneg fun c _ => hCAux c
-  refine ⟨Ξ, XSpace ∪ hApprox30 ∪ Target4 ∪ S.biUnion BlockCoords ∪ {s₁, s₂, s₂⁻¹} ∪
-    Ξ.biUnion (fun u => {u, u⁻¹, 𝓑.D u, (𝓑.D u)⁻¹}), S.erase 0, (hGrowthLe2 + LayoutOutputIndex) * (2 + Real.log (N + 1) + B * P), hXiSpec,
+  have hP : 0 ≤ P := Finset.sum_nonneg fun c _ => hWeightNonneg21 c
+  refine ⟨Ξ, XSpace ∪ hApprox30 ∪ Target4 ∪ S.biUnion supportSet4 ∪ {s₁, s₂, s₂⁻¹} ∪
+    Ξ.biUnion (fun u => {u, u⁻¹, 𝓑.D u, (𝓑.D u)⁻¹}), S.erase 0, (tConst + yGens) * (2 + Real.log (N + 1) + B * P), hNBound2,
     Finset.notMem_erase 0 S, by positivity, ?_⟩
-  intro F _ _ z E S' hz hE hS' hUpper
-  have hmem : ∀ g, g ∈ XSpace ∪ hApprox30 ∪ Target4 ∪ S.biUnion BlockCoords ∪ {s₁, s₂, s₂⁻¹} ∪
+  intro F _ _ z E S' hz hE hS' hGood2
+  have hmem : ∀ g, g ∈ XSpace ∪ hApprox30 ∪ Target4 ∪ S.biUnion supportSet4 ∪ {s₁, s₂, s₂⁻¹} ∪
       Ξ.biUnion (fun u => {u, u⁻¹, 𝓑.D u, (𝓑.D u)⁻¹}) → g ∈ z.A := hz.1
   have hA : ∀ u ∈ Ξ, u ∈ z.A ∧ u⁻¹ ∈ z.A ∧ 𝓑.D u ∈ z.A ∧ (𝓑.D u)⁻¹ ∈ z.A ∧ 𝓑.D u ≠ 0 := by
     intro u hu
-    refine ⟨hmem _ ?_, hmem _ ?_, hmem _ ?_, hmem _ ?_, hXiSpec u hu⟩ <;>
+    refine ⟨hmem _ ?_, hmem _ ?_, hmem _ ?_, hmem _ ?_, hNBound2 u hu⟩ <;>
       exact Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨u, hu, by simp⟩)
   have hs1Mem : s₁ ∈ z.A := hmem _ (by simp)
   have hs2Mem : s₂ ∈ z.A := hmem _ (by simp)
@@ -408,10 +408,10 @@ theorem pointHeightBound_reduction : PointHeightBoundReduction := by
     exacts [hs1Mem, hs2Mem]
   obtain ⟨h₁, h₂⟩ := hcov F z fun g hg => hmem g (by simp only [Finset.mem_union]; exact Or.inl (Or.inl (Or.inl
     (Or.inl (Or.inl hg)))))
-  obtain ⟨hSup4, hfin⟩ := exists_local_log_derivative_bound 𝓑.D ![s₁, s₂] Ξ S N z h₁ h₂ hA hsA
-  choose hFixed8 hUAux hScaleEq using hSup4
-  choose hShiftNondeg2 huF hbF hunit using hfin
-  have hOff2 := hUpper (fun _ v => hFixed8 v) (fun _ w => hShiftNondeg2 w) (fun _ v => hUAux v) (fun _ w => huF w) (by
+  obtain ⟨hArchBound10, hfin⟩ := exists_local_log_derivative_bound 𝓑.D ![s₁, s₂] Ξ S N z h₁ h₂ hA hsA
+  choose archChoice hArchChoiceMem hArchMem using hArchBound10
+  choose finChoice3 huF hbF hunit using hfin
+  have hUpperBound := hGood2 (fun _ v => archChoice v) (fun _ w => finChoice3 w) (fun _ v => hArchChoiceMem v) (fun _ w => huF w) (by
     intro w hw _
     apply hunit w
     intro c hc
@@ -420,41 +420,41 @@ theorem pointHeightBound_reduction : PointHeightBoundReduction := by
       rw [map_zero, val_zero2, map_zero]
       exact zero_le_one
     · exact (hw _ (hS' c (Finset.mem_erase.2 ⟨h0, hc⟩))).le)
-  simp only [Finset.univ_unique, Finset.sum_singleton, normalizedPlaceLogSum] at hOff2
+  simp only [Finset.univ_unique, Finset.sum_singleton, normalizedPlaceLogSum] at hUpperBound
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  rw [div_le_iff₀ hd] at hOff2
+  rw [div_le_iff₀ hd] at hUpperBound
   have hz₂ : z.val s₂ ≠ 0 := (val_inv_and_ne_zero z hs2Mem hs2InvMem hs₂).2
   have hQ : (0 : F) ∉ Ξ.image fun u => z.val (𝓑.D u / u) := by
     rw [Finset.mem_image]
     rintro ⟨u, hu, h0⟩
-    obtain ⟨hu₁, hu₂, hu₃, hu₄, hEst⟩ := hA u hu
+    obtain ⟨hu₁, hu₂, hu₃, hu₄, hDuNe⟩ := hA u hu
     have hu0 : u ≠ 0 := by
       rintro rfl
-      exact hEst (map_zero _)
+      exact hDuNe (map_zero _)
     rw [val_div_of_inv_mem z hu₃ hu₁ hu₂ hu0] at h0
-    exact div_ne_zero (val_inv_and_ne_zero z hu₃ hu₄ hEst).2 (val_inv_and_ne_zero z hu₁ hu₂ hu0).2 h0
-  have hDivBound := log_height_ratio_le hz₂ S (fun c => z.val (algebraMap X.k K c)) _ hQ
-    (fun v => z.val (𝓑.D (hFixed8 v) / hFixed8 v)) (fun w => z.val (𝓑.D (hShiftNondeg2 w) / hShiftNondeg2 w))
+    exact div_ne_zero (val_inv_and_ne_zero z hu₃ hu₄ hDuNe).2 (val_inv_and_ne_zero z hu₁ hu₂ hu0).2 h0
+  have hSumBound := log_height_ratio_le hz₂ S (fun c => z.val (algebraMap X.k K c)) _ hQ
+    (fun v => z.val (𝓑.D (archChoice v) / archChoice v)) (fun w => z.val (𝓑.D (finChoice3 w) / finChoice3 w))
     (fun w => Finset.mem_image_of_mem _ (huF w)) (L := Real.log (N + 1)) (B := B)
-    (fun v => ⟨hScaleEq v 0, hScaleEq v 1⟩) (fun w => ⟨hbF w 0, hbF w 1⟩)
-  replace hDivBound : Height.logHeight₁ (z.val (s₁ / s₂)) ≤ finrank ℚ F * Real.log (N + 1) +
+    (fun v => ⟨hArchMem v 0, hArchMem v 1⟩) (fun w => ⟨hbF w 0, hbF w 1⟩)
+  replace hSumBound : Height.logHeight₁ (z.val (s₁ / s₂)) ≤ finrank ℚ F * Real.log (N + 1) +
       B * ∑ c ∈ S, Height.logHeight₁ (z.val (algebraMap X.k K c)) +
-      (∑ v : InfinitePlace F, v.mult * Real.log (v (z.val (𝓑.D (hFixed8 v) / hFixed8 v))) +
-        ∑ᶠ w : FinitePlace F, Real.log (w (z.val (𝓑.D (hShiftNondeg2 w) / hShiftNondeg2 w)))) := by
+      (∑ v : InfinitePlace F, v.mult * Real.log (v (z.val (𝓑.D (archChoice v) / archChoice v))) +
+        ∑ᶠ w : FinitePlace F, Real.log (w (z.val (𝓑.D (finChoice3 w) / finChoice3 w)))) := by
     rw [val_div_of_inv_mem z hs1Mem hs2Mem hs2InvMem hs₂]
-    exact hDivBound
-  have hHeight : ∀ x : F, Height.logHeight₁ x = finrank ℚ F * ht x := by
+    exact hSumBound
+  have hLogHeightEq : ∀ x : F, Height.logHeight₁ x = finrank ℚ F * ht x := by
     intro x
     simp only [ht]
     field_simp
-  simp only [hHeight, ← Finset.mul_sum] at hDivBound
+  simp only [hLogHeightEq, ← Finset.mul_sum] at hSumBound
   have hR : ht (z.val (s₁ / s₂)) ≤ Real.log (N + 1) + B * ∑ c ∈ S, ht (z.val (algebraMap X.k K c)) + E := by
     refine le_of_mul_le_mul_left ?_ hd
-    nlinarith [hDivBound, hOff2]
+    nlinarith [hSumBound, hUpperBound]
   have hHtNonneg : ∀ x : F, 0 ≤ ht x := fun x => div_nonneg (Height.zero_le_logHeight₁ x) (Nat.cast_nonneg _)
   set H := ∑ s, ht (z.val (algebraMap X.k K (X.b s))) with hHDef
   have hH : 0 ≤ H := Finset.sum_nonneg fun s _ => hHtNonneg _
-  have hSRel : ∑ c ∈ S, ht (z.val (algebraMap X.k K c)) ≤ P * (1 + H) := by
+  have hSumHtLe : ∑ c ∈ S, ht (z.val (algebraMap X.k K c)) ≤ P * (1 + H) := by
     rw [hPEq, Finset.sum_mul]
     refine Finset.sum_le_sum fun c hc => hbc c F z ⟨fun g hg => hmem g ?_, hz.2⟩
     simp only [Finset.mem_union]
@@ -464,16 +464,16 @@ theorem pointHeightBound_reduction : PointHeightBoundReduction := by
     rfl
   have hBtBound := hbt F z ⟨fun g hg => hmem g (by simp only [Finset.mem_union]; exact Or.inl (Or.inl (Or.inl
     (Or.inl (Or.inr hg))))), hz.2⟩
-  have hbyAux := hby F z ⟨fun g hg => hmem g (by simp only [Finset.mem_union]; exact Or.inl (Or.inl (Or.inl
+  have hYBound := hby F z ⟨fun g hg => hmem g (by simp only [Finset.mem_union]; exact Or.inl (Or.inl (Or.inl
     (Or.inr hg)))), hz.2⟩
-  rw [hHtSum3] at hBtBound hbyAux
-  have hBTau : 0 ≤ B * P := mul_nonneg hB hP
-  have hBalance : 1 + (ht (z.val (s₁ / s₂)) + H) ≤ (2 + Real.log (N + 1) + B * P) * (1 + H + E) := by
-    have h1 : B * ∑ c ∈ S, ht (z.val (algebraMap X.k K c)) ≤ B * (P * (1 + H)) := mul_le_mul_of_nonneg_left hSRel hB
-    nlinarith [mul_nonneg hLevelParam (add_nonneg hH hE), mul_nonneg hBTau hE]
-  calc ht (z.val 𝓑.t) + ht (z.val y) ≤ (hGrowthLe2 + LayoutOutputIndex) * (1 + (ht (z.val (s₁ / s₂)) + H)) := by nlinarith
-    _ ≤ (hGrowthLe2 + LayoutOutputIndex) * ((2 + Real.log (N + 1) + B * P) * (1 + H + E)) :=
-        mul_le_mul_of_nonneg_left hBalance (add_nonneg hkSqMul hCLe12)
-    _ = (hGrowthLe2 + LayoutOutputIndex) * (2 + Real.log (N + 1) + B * P) * (1 + H + E) := by ring
+  rw [hHtSum3] at hBtBound hYBound
+  have hBPNonneg : 0 ≤ B * P := mul_nonneg hB hP
+  have hRatioBound : 1 + (ht (z.val (s₁ / s₂)) + H) ≤ (2 + Real.log (N + 1) + B * P) * (1 + H + E) := by
+    have h1 : B * ∑ c ∈ S, ht (z.val (algebraMap X.k K c)) ≤ B * (P * (1 + H)) := mul_le_mul_of_nonneg_left hSumHtLe hB
+    nlinarith [mul_nonneg hLogNonneg73 (add_nonneg hH hE), mul_nonneg hBPNonneg hE]
+  calc ht (z.val 𝓑.t) + ht (z.val y) ≤ (tConst + yGens) * (1 + (ht (z.val (s₁ / s₂)) + H)) := by nlinarith
+    _ ≤ (tConst + yGens) * ((2 + Real.log (N + 1) + B * P) * (1 + H + E)) :=
+        mul_le_mul_of_nonneg_left hRatioBound (add_nonneg hTConstLe yConst)
+    _ = (tConst + yGens) * (2 + Real.log (N + 1) + B * P) * (1 + H + E) := by ring
 
 end ArithmeticResults.Curves2

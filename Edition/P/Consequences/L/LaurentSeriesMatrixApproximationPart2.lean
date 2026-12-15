@@ -21,9 +21,9 @@ private theorem coeff_mul_eq_zero_of_lt_add {K : Type*} [Field K] {x y : Laurent
     (hx : ∀ n < a, x.coeff n = 0) (hy : ∀ n < b, y.coeff n = 0) {n : ℤ} (hn : n < a + b) :
     (x * y).coeff n = 0 := by
   rw [HahnSeries.coeff_mul]
-  refine Finset.sum_eq_zero fun ij hij => ?_
+  refine Finset.sum_eq_zero fun pair23 hij => ?_
   simp only [Finset.mem_antidiagonal] at hij
-  by_cases ha : ij.1 < a
+  by_cases ha : pair23.1 < a
   · rw [hx _ ha, zero_mul]
   · rw [hy _ (by omega), mul_zero]
 
@@ -31,12 +31,12 @@ private theorem coeff_mul_at_sum_of_lower_bounds {K : Type*} [Field K] {x y : La
     (hx : ∀ n < a, x.coeff n = 0) (hy : ∀ n < b, y.coeff n = 0) :
     (x * y).coeff (a + b) = x.coeff a * y.coeff b := by
   rw [HahnSeries.coeff_mul]
-  refine Finset.sum_eq_single (f := fun ij : ℤ × ℤ => x.coeff ij.1 * y.coeff ij.2) (a, b)
-    (fun ij hij hNonzero => ?_) (fun hab => ?_)
+  refine Finset.sum_eq_single (f := fun pair23 : ℤ × ℤ => x.coeff pair23.1 * y.coeff pair23.2) (a, b)
+    (fun pair23 hij hMem => ?_) (fun hab => ?_)
   · simp only [Finset.mem_antidiagonal] at hij
-    rcases lt_trichotomy ij.1 a with h | h | h
+    rcases lt_trichotomy pair23.1 a with h | h | h
     · rw [hx _ h, zero_mul]
-    · exact absurd (Prod.ext h (by omega)) hNonzero
+    · exact absurd (Prod.ext h (by omega)) hMem
     · rw [hy _ (by omega), mul_zero]
   · simp only [Finset.mem_antidiagonal, HahnSeries.mem_support, ne_eq, and_true, not_and,
       not_not] at hab
@@ -85,7 +85,7 @@ theorem exists_uniform_laurent_approximation {K : Type*} [Field K] {r : ℕ}
       n < -(N : ℤ) → (v i - ∑ l, Polynomial.aeval J (P l) * Φ l i).coeff n = 0 := by
   classical
   refine ⟨∑ l, ∑ i, (Φ l i).order.natAbs, fun v => ?_⟩
-  have hWitness : ∀ i, v i = ∑ l, Matrix.vecMul v Φ⁻¹ l * Φ l i := by
+  have hDecomp : ∀ i, v i = ∑ l, Matrix.vecMul v Φ⁻¹ l * Φ l i := by
     intro i
     have h : Matrix.vecMul (Matrix.vecMul v Φ⁻¹) Φ = v := by
       rw [Matrix.vecMul_vecMul, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hΦ),
@@ -95,7 +95,7 @@ theorem exists_uniform_laurent_approximation {K : Type*} [Field K] {r : ℕ}
     (1 - (Matrix.vecMul v Φ⁻¹ l).order).toNat (Matrix.vecMul v Φ⁻¹ l)
     fun n hn => HahnSeries.coeff_eq_zero_of_lt_order (by omega)
   refine ⟨P, fun i n hn => ?_⟩
-  rw [hWitness i, ← Finset.sum_sub_distrib, HahnSeries.coeff_sum]
+  rw [hDecomp i, ← Finset.sum_sub_distrib, HahnSeries.coeff_sum]
   refine Finset.sum_eq_zero fun l _ => ?_
   have hle : (Φ l i).order.natAbs ≤ ∑ l, ∑ i, (Φ l i).order.natAbs :=
     (Finset.single_le_sum (f := fun i => (Φ l i).order.natAbs) (fun _ _ => Nat.zero_le _)

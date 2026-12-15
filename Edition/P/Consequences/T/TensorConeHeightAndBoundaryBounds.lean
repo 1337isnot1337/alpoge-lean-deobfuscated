@@ -50,87 +50,87 @@ private theorem exists_large_factor_of_new_boundary {k : Type} [Field k] {ι ι'
     ∃ s, 1 < w (c s) ∨ 1 < w (c s)⁻¹ ∨ 1 < w (1 - c s)⁻¹ := by
   push_neg at hz
   obtain ⟨o, ho, hmax⟩ := hz
-  have hLambdaBound : ω'.Λ (leadingCoefficientSpace S r (o, none)) = ∅ := by
+  have hLambdaNoneEmpty : ω'.Λ (leadingCoefficientSpace S r (o, none)) = ∅ := by
     rw [hΛ]
     ext j'
     simp [liftedLambda, ho]
-  obtain ⟨j, hj⟩ := hY _ hLambdaBound
-  have hvSpec : mul_vec_eq_of_cm_fixed_torsion c (none : ExtendedCoeffIndex S) = 1 := rfl
-  simp only [extendedCoordinates2, Equiv.symm_apply_apply, hvSpec, mul_one, map_mul] at hj
-  have hWitness : 1 < w (mul_vec_eq_of_cm_fixed_torsion c ((leadingCoefficientSpace S r).symm j).2) := by
+  obtain ⟨j, hj⟩ := hY _ hLambdaNoneEmpty
+  have hNoneEqOne : mul_vec_eq_of_cm_fixed_torsion c (none : ExtendedCoeffIndex S) = 1 := rfl
+  simp only [extendedCoordinates2, Equiv.symm_apply_apply, hNoneEqOne, mul_one, map_mul] at hj
+  have hOneLtPlaceValue : 1 < w (mul_vec_eq_of_cm_fixed_torsion c ((leadingCoefficientSpace S r).symm j).2) := by
     by_contra h
     push_neg at h
     have := mul_le_mul (hmax ((leadingCoefficientSpace S r).symm j).1) h (by positivity) (by positivity)
     linarith
-  generalize ((leadingCoefficientSpace S r).symm j).2 = κ at hWitness
+  generalize ((leadingCoefficientSpace S r).symm j).2 = κ at hOneLtPlaceValue
   rcases κ with _ | ⟨s, t⟩
-  · simp [mul_vec_eq_of_cm_fixed_torsion] at hWitness
+  · simp [mul_vec_eq_of_cm_fixed_torsion] at hOneLtPlaceValue
   refine ⟨s, ?_⟩
   fin_cases t
-  · simp [mul_vec_eq_of_cm_fixed_torsion] at hWitness
-    exact Or.inl hWitness
-  · simp [mul_vec_eq_of_cm_fixed_torsion] at hWitness
-    exact Or.inr (Or.inl (by simpa using hWitness))
-  · simp [mul_vec_eq_of_cm_fixed_torsion] at hWitness
+  · simp [mul_vec_eq_of_cm_fixed_torsion] at hOneLtPlaceValue
+    exact Or.inl hOneLtPlaceValue
+  · simp [mul_vec_eq_of_cm_fixed_torsion] at hOneLtPlaceValue
+    exact Or.inr (Or.inl (by simpa using hOneLtPlaceValue))
+  · simp [mul_vec_eq_of_cm_fixed_torsion] at hOneLtPlaceValue
     have hle := FinitePlace.add_le w 1 (-c s)
     rw [← sub_eq_add_neg, map_one, map_neg_eq_map] at hle
-    rcases lt_max_iff.1 (lt_of_lt_of_le hWitness hle) with h | h
+    rcases lt_max_iff.1 (lt_of_lt_of_le hOneLtPlaceValue hle) with h | h
     · exact absurd h (lt_irrefl 1)
     · exact Or.inl h
-  · simp [mul_vec_eq_of_cm_fixed_torsion] at hWitness
-    exact Or.inr (Or.inr (by simpa using hWitness))
+  · simp [mul_vec_eq_of_cm_fixed_torsion] at hOneLtPlaceValue
+    exact Or.inr (Or.inr (by simpa using hOneLtPlaceValue))
 
-private theorem boundary_sum_le_of_height_cover {ι : Type} [Fintype ι] (liftedPlaceFamily isIntPolyFamily : FinitePlace F → Prop)
-    {hDependsY : DecidablePred liftedPlaceFamily} {hDist7 : DecidablePred isIntPolyFamily} (x : ι → F) (hx : ∀ i, x i ≠ 0)
-    (hZIm : ∀ w, isIntPolyFamily w → liftedPlaceFamily w) (hNegQuotNe : ∀ w, liftedPlaceFamily w → isIntPolyFamily w ∨ ∃ i, 1 < w (x i)) {B : ℝ}
+private theorem boundary_sum_le_of_height_cover {ι : Type} [Fintype ι] (TargetPred BasePred : FinitePlace F → Prop)
+    {decTarget : DecidablePred TargetPred} {decBase : DecidablePred BasePred} (x : ι → F) (hx : ∀ i, x i ≠ 0)
+    (hPreserve5 : ∀ w, BasePred w → TargetPred w) (hCover68 : ∀ w, TargetPred w → BasePred w ∨ ∃ i, 1 < w (x i)) {B : ℝ}
     (hB : ∑ i, logHeight₁ (x i) ≤ B) :
-    ∑ᶠ w, (if liftedPlaceFamily w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) ≤
-      ∑ᶠ w, (if isIntPolyFamily w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) + B := by
+    ∑ᶠ w, (if TargetPred w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) ≤
+      ∑ᶠ w, (if BasePred w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) + B := by
   have hN : ∀ w : FinitePlace F, 0 < Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) := fun w =>
     Real.log_pos <| by exact_mod_cast HeightOneSpectrum.one_lt_absNorm w.maximalIdeal
-  have hBase4 : ∀ i, {w : FinitePlace F | 1 < w (x i)}.Finite := fun i =>
+  have hFinitePlacesAboveOne : ∀ i, {w : FinitePlace F | 1 < w (x i)}.Finite := fun i =>
     (FinitePlace.hasFiniteMulSupport (hx i)).subset fun w hw => ne_of_gt hw
   have hH : 0 ≤ ∑ i, logHeight₁ (x i) := Finset.sum_nonneg fun i _ => zero_le_logHeight₁ _
-  by_cases hfin : {w | isIntPolyFamily w}.Finite
+  by_cases hfin : {w | BasePred w}.Finite
   swap
   · have hinf : (Function.support fun w : FinitePlace F =>
-        if liftedPlaceFamily w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0).Infinite := fun h =>
+        if TargetPred w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0).Infinite := fun h =>
       hfin (h.subset fun w hw => by
         simp only [Function.mem_support]
-        rw [if_pos (hZIm w hw)]
+        rw [if_pos (hPreserve5 w hw)]
         exact (hN w).ne')
     rw [finsum_of_infinite_support hinf]
     exact add_nonneg (finsum_nonneg fun w => ite_nonneg (hN w).le le_rfl) (hH.trans hB)
-  have hAuxEstimate5 : ({w | isIntPolyFamily w} ∪ ⋃ i, {w : FinitePlace F | 1 < w (x i)}).Finite :=
-    hfin.union (Set.finite_iUnion hBase4)
+  have hFiniteUnion : ({w | BasePred w} ∪ ⋃ i, {w : FinitePlace F | 1 < w (x i)}).Finite :=
+    hfin.union (Set.finite_iUnion hFinitePlacesAboveOne)
   have hsub : ∀ (Q : FinitePlace F → Prop) [DecidablePred Q],
-      (∀ w, Q w → w ∈ {w | isIntPolyFamily w} ∪ ⋃ i, {w : FinitePlace F | 1 < w (x i)}) →
+      (∀ w, Q w → w ∈ {w | BasePred w} ∪ ⋃ i, {w : FinitePlace F | 1 < w (x i)}) →
       (Function.support fun w => if Q w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) ⊆
-        hAuxEstimate5.toFinset := by
+        hFiniteUnion.toFinset := by
     intro Q _ hQ w hw
     rw [Set.Finite.coe_toFinset]
     by_contra h
     exact hw (if_neg fun hq => h (hQ w hq))
-  have hTLeY : ∀ w, liftedPlaceFamily w → w ∈ {w | isIntPolyFamily w} ∪ ⋃ i, {w : FinitePlace F | 1 < w (x i)} := fun w hw =>
-    (hNegQuotNe w hw).elim Or.inl fun ⟨i, hi⟩ => Or.inr (Set.mem_iUnion.2 ⟨i, hi⟩)
-  have hi : ∀ i, ∑ w ∈ hAuxEstimate5.toFinset,
+  have hMemUnion : ∀ w, TargetPred w → w ∈ {w | BasePred w} ∪ ⋃ i, {w : FinitePlace F | 1 < w (x i)} := fun w hw =>
+    (hCover68 w hw).elim Or.inl fun ⟨i, hi⟩ => Or.inr (Set.mem_iUnion.2 ⟨i, hi⟩)
+  have hi : ∀ i, ∑ w ∈ hFiniteUnion.toFinset,
       (if 1 < w (x i) then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) ≤ logHeight₁ (x i) := by
     intro i
     rw [← finsum_eq_sum_of_support_subset _ (hsub (fun w => 1 < w (x i)) fun w hw => Or.inr (Set.mem_iUnion.2 ⟨i, hw⟩))]
     exact sum_log_norm_denominator_le_log_height (x i)
-  rw [finsum_eq_sum_of_support_subset _ (hsub liftedPlaceFamily hTLeY),
-    finsum_eq_sum_of_support_subset _ (hsub isIntPolyFamily fun w hw => Or.inl hw)]
-  calc ∑ w ∈ hAuxEstimate5.toFinset, (if liftedPlaceFamily w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0)
-      ≤ ∑ w ∈ hAuxEstimate5.toFinset, ((if isIntPolyFamily w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) +
+  rw [finsum_eq_sum_of_support_subset _ (hsub TargetPred hMemUnion),
+    finsum_eq_sum_of_support_subset _ (hsub BasePred fun w hw => Or.inl hw)]
+  calc ∑ w ∈ hFiniteUnion.toFinset, (if TargetPred w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0)
+      ≤ ∑ w ∈ hFiniteUnion.toFinset, ((if BasePred w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) +
           ∑ i, (if 1 < w (x i) then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0)) := by
         refine Finset.sum_le_sum fun w _ => ?_
         have hs : 0 ≤ ∑ i, (if 1 < w (x i) then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) :=
           Finset.sum_nonneg fun i _ => ite_nonneg (hN w).le le_rfl
-        have hZero : 0 ≤ if isIntPolyFamily w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0 :=
+        have hLogNormTermNonneg : 0 ≤ if BasePred w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0 :=
           ite_nonneg (hN w).le le_rfl
-        by_cases hY : liftedPlaceFamily w
+        by_cases hY : TargetPred w
         · rw [if_pos hY]
-          rcases hNegQuotNe w hY with hz | ⟨i, hxi⟩
+          rcases hCover68 w hY with hz | ⟨i, hxi⟩
           · rw [if_pos hz]
             linarith
           · have h1 := Finset.single_le_sum
@@ -139,9 +139,9 @@ private theorem boundary_sum_le_of_height_cover {ι : Type} [Fintype ι] (lifted
             simp only [if_pos hxi] at h1
             linarith
         · rw [if_neg hY]
-          exact add_nonneg hZero hs
-    _ = ∑ w ∈ hAuxEstimate5.toFinset, (if isIntPolyFamily w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) +
-          ∑ i, ∑ w ∈ hAuxEstimate5.toFinset,
+          exact add_nonneg hLogNormTermNonneg hs
+    _ = ∑ w ∈ hFiniteUnion.toFinset, (if BasePred w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) +
+          ∑ i, ∑ w ∈ hFiniteUnion.toFinset,
             (if 1 < w (x i) then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) := by
         rw [Finset.sum_add_distrib, Finset.sum_comm]
     _ ≤ _ := add_le_add le_rfl ((Finset.sum_le_sum fun i _ => hi i).trans hB)
@@ -152,7 +152,7 @@ theorem boundary_count_tensor_cone_le {k : Type} [Field k] {ι ι'' : Type} {ρ 
     ω'.boundaryCount2 (extendedCoordinates2 z c) ≤
       ω.boundaryCount2 z + ∑ s, (3 * logHeight₁ (c s) + finrank ℚ F * Real.log 2) := by
   have hc' : ∀ s, 1 - c s ≠ 0 := fun s h => hc1 s (sub_eq_zero.1 h).symm
-  have hZIm : ∀ w : FinitePlace F, (∀ o, ω.Λ o = ∅ → ∃ j, w (z o) < w (z j)) →
+  have hPreserve5 : ∀ w : FinitePlace F, (∀ o, ω.Λ o = ∅ → ∃ j, w (z o) < w (z j)) →
       ∀ o, ω'.Λ o = ∅ → ∃ j, w (extendedCoordinates2 z c o) < w (extendedCoordinates2 z c j) := by
     intro w hw o' ho'
     rw [hΛ] at ho'
@@ -174,7 +174,7 @@ theorem boundary_count_tensor_cone_le {k : Type} [Field k] {ι ι'' : Type} {ρ 
   rw [LocalHeightEstimates.boundary_count_eq_sum_finite_places ω', LocalHeightEstimates.boundary_count_eq_sum_finite_places ω]
   refine boundary_sum_le_of_height_cover (fun w => ∀ o, ω'.Λ o = ∅ → ∃ j, w (extendedCoordinates2 z c o) < w (extendedCoordinates2 z c j))
     (fun w => ∀ o, ω.Λ o = ∅ → ∃ j, w (z o) < w (z j))
-    (fun p : S × Fin 3 => ![c p.1, (c p.1)⁻¹, (1 - c p.1)⁻¹] p.2) ?_ hZIm ?_ ?_
+    (fun p : S × Fin 3 => ![c p.1, (c p.1)⁻¹, (1 - c p.1)⁻¹] p.2) ?_ hPreserve5 ?_ ?_
   · rintro ⟨s, i⟩
     fin_cases i <;> simp [hc0 s, hc' s]
   · intro w hw

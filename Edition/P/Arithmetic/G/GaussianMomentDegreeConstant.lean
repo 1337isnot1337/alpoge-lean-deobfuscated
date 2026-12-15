@@ -9,7 +9,7 @@ import P.Auxiliary.G.GaussianEvenMomentBounds
 section
 
 noncomputable section
-namespace ArithmeticCore.E.DegreeConstants
+namespace ArithmeticCore.E.Estimates34
 open AuxiliaryTheory
 
 theorem gaussian_fourth_moment_eq_three : gaussianFourthMoment = 3 := by
@@ -29,4 +29,4 @@ theorem gaussian_moment_constant_le_two_thousand : (3 + 4 * √gaussianFourthMom
 theorem degree_estimates_two_thousand {A : ArithmeticModel} (d : DegreeTheory A) : d.DegreeEstimates 2000 :=
   degree_estimates_of_constant_bounds d gaussian_moment_constant_le_two_thousand (by norm_num)
 
-end ArithmeticCore.E.DegreeConstants
+end ArithmeticCore.E.Estimates34

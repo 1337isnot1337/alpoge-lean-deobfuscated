@@ -33,15 +33,15 @@ private lemma logTameCond_le_sum {S : Finset (HeightOneSpectrum (𝓞 F))}
   · refine Finset.sum_le_sum fun v _ ↦ ?_
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast conductorExp_le_two v W)
       (log_natCast_nonneg _)
-  · intro v hWitness
+  · intro v hv
     by_contra hMem
-    exact hWitness (by simp [conductorExp_zero_of_good (hS v hMem)])
+    exact hv (by simp [conductorExp_zero_of_good (hS v hMem)])
 
 theorem height_conductor_bound_assembly : SecondaryThirdOfSharpCompanion := by
   intro A hH d F _ _ hd S W hΔ hS
-  have hIndexJ := hH d 0 F hd W hΔ
+  have hHApplied := hH d 0 F hd W hΔ
   have hSixAddOne : (6 + 1 / (((0 : ℕ) : ℝ) + 1)) = 7 := by norm_num
-  rw [hSixAddOne] at hIndexJ
+  rw [hSixAddOne] at hHApplied
   have hT := logTameCond_le_sum hS
   rw [hd, ← Finset.mul_sum] at hT
   have hconst : ((goodReductionConstant A d : ℕ) : ℝ) = (jHeightConstant A d 0 : ℝ) := rfl

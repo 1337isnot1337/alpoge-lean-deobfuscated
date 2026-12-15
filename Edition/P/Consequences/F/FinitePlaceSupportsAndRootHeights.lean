@@ -89,16 +89,16 @@ theorem exists_uniform_root_height_bound (hH : RationalFunctionHeightEstimate) {
   obtain ⟨c, hc⟩ := hH q 1 isCoprime_one_right
   refine ⟨c, fun F _ _ x hx => ?_⟩
   have h := hc F x (by simp)
-  have hqPos2 : q.natDegree ≠ 0 := by
+  have hqDegNe : q.natDegree ≠ 0 := by
     intro h0
     rw [eq_C_of_natDegree_eq_zero h0, aeval_C] at hx
     exact hq (by rw [eq_C_of_natDegree_eq_zero h0, (map_eq_zero_iff _ (algebraMap ℚ F).injective).1 hx,
       C_0])
-  have hHeight : 0 ≤ ht x := div_nonneg (Height.zero_le_logHeight₁ x) (Nat.cast_nonneg _)
+  have hHtNonneg : 0 ≤ ht x := div_nonneg (Height.zero_le_logHeight₁ x) (Nat.cast_nonneg _)
   have h0 : ht (0 : F) = 0 := by simp [ht, Height.logHeight₁_zero]
   simp only [hx, map_one, div_one, h0, natDegree_one, Nat.zero_le, max_eq_left, zero_sub, abs_neg] at h
   calc ht x ≤ q.natDegree * ht x :=
-        le_mul_of_one_le_left hHeight (by exact_mod_cast Nat.one_le_iff_ne_zero.2 hqPos2)
+        le_mul_of_one_le_left hHtNonneg (by exact_mod_cast Nat.one_le_iff_ne_zero.2 hqDegNe)
     _ ≤ |q.natDegree * ht x| := le_abs_self _
     _ ≤ c := h
 

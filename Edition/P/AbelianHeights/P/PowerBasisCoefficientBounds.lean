@@ -129,14 +129,14 @@ private lemma abs_power_basis_coeff_le {L : Type*} [Field L] [NumberField L] {d 
   have heval : ∀ φ : L →+* ℂ, P.eval (v φ) = φ α := by
     intro φ
     simp [hP, hWitness, hc, eval_finsetSum, map_sum]
-  have hInterp4 := Lagrange.eq_interpolate hinj (f := P)
+  have hInterp := Lagrange.eq_interpolate hinj (f := P)
     (by rw [hcard]; exact degree_sum_fin_lt _)
   have hcoeff : ((c k : ℚ) : ℂ) = ∑ φ ∈ s, φ α * (Lagrange.basis s v φ).coeff k := by
     have h1 : P.coeff k = (c k : ℂ) := by
       simp [hP, Fin.val_inj]
-    rw [← h1, hInterp4]
+    rw [← h1, hInterp]
     simp [Lagrange.interpolate_apply, coeff_C_mul, heval]
-  have hPointwise : ∀ φ ∈ s, ‖φ α * (Lagrange.basis s v φ).coeff k‖ ≤
+  have hTermBound : ∀ φ ∈ s, ‖φ α * (Lagrange.basis s v φ).coeff k‖ ≤
       Real.exp B * (2 ^ d * Real.exp (2 * D * d)) := by
     intro φ hφ
     rw [norm_mul]
@@ -147,7 +147,7 @@ private lemma abs_power_basis_coeff_le {L : Type*} [Field L] [NumberField L] {d 
   calc ‖∑ φ ∈ s, φ α * (Lagrange.basis s v φ).coeff k‖
       ≤ ∑ φ ∈ s, ‖φ α * (Lagrange.basis s v φ).coeff k‖ := norm_sum_le _ _
     _ ≤ s.card • (Real.exp B * (2 ^ d * Real.exp (2 * D * d))) :=
-        Finset.sum_le_card_nsmul _ _ _ hPointwise
+        Finset.sum_le_card_nsmul _ _ _ hTermBound
     _ = (s.card : ℝ) * (2 ^ d * Real.exp (2 * D * d) * Real.exp B) := by
         rw [nsmul_eq_mul]; ring
     _ ≤ (d + 1) * (2 ^ d * Real.exp (2 * D * d) * Real.exp B) := by
@@ -168,9 +168,9 @@ private lemma exists_bounded_power_basis_expansion2 (d : ℕ) (C₁ : ℝ) (L : 
   have hD : 0 ≤ max C₁ 0 := le_max_right _ _
   have hsize' : ∀ φ : L →+* ℂ, ‖φ θ‖ ≤ Real.exp (max C₁ 0) :=
     fun φ => (hsize φ).trans (Real.exp_le_exp.mpr (le_max_left _ _))
-  have hDerivNe3 : ∀ φ ψ : L →+* ℂ, φ ≠ ψ → Real.exp (-max C₁ 0) ≤ ‖φ θ - ψ θ‖ :=
+  have hSepLower : ∀ φ ψ : L →+* ℂ, φ ≠ ψ → Real.exp (-max C₁ 0) ≤ ‖φ θ - ψ θ‖ :=
     fun φ ψ h => (Real.exp_le_exp.mpr (neg_le_neg (le_max_left _ _))).trans (hsep φ ψ h)
-  refine (abs_power_basis_coeff_le hd hD hsize' hDerivNe3 hα c hc k).trans (le_of_eq ?_)
+  refine (abs_power_basis_coeff_le hd hD hsize' hSepLower hα c hc k).trans (le_of_eq ?_)
   rw [Real.exp_add, Real.exp_add, Real.exp_log (by positivity)]
   ring
 
@@ -225,8 +225,8 @@ private lemma exists_prime_coprime_denominator {L : Type*} [Field L] [NumberFiel
     ∃ b : ℕ, ¬ (q : ℕ) ∣ b ∧ ∃ y : 𝓞 L, (y : L) = b * α := by
   obtain ⟨⟨N, hN⟩, hint⟩ := IsIntegral.exists_multiple_integral_of_isLocalization
     (nonZeroDivisors ℤ) (Rₘ := ℚ) α (Algebra.IsIntegral.isIntegral α)
-  have hNBound : N ≠ 0 := nonZeroDivisors.ne_zero hN
-  have hIntegral29 : IsIntegral ℤ ((N.natAbs : L) * α) := by
+  have hNNe : N ≠ 0 := nonZeroDivisors.ne_zero hN
+  have hIntMul : IsIntegral ℤ ((N.natAbs : L) * α) := by
     have h : IsIntegral ℤ ((N : L) * α) := by
       simpa [Submonoid.smul_def, zsmul_eq_mul] using hint
     rcases Int.natAbs_eq N with hN' | hN'
@@ -234,13 +234,13 @@ private lemma exists_prime_coprime_denominator {L : Type*} [Field L] [NumberFiel
       simpa using h
     · rw [hN'] at h
       simpa using h.neg
-  obtain ⟨e, b, hb, hNAux⟩ := Nat.exists_eq_pow_mul_and_not_dvd (Int.natAbs_ne_zero.mpr hNBound)
+  obtain ⟨e, b, hb, hNotDvd⟩ := Nat.exists_eq_pow_mul_and_not_dvd (Int.natAbs_ne_zero.mpr hNNe)
     (q : ℕ) q.prop.ne_one
   refine ⟨b, hb, ?_⟩
-  suffices hVal2 : ∀ w : IsDedekindDomain.HeightOneSpectrum (𝓞 L),
+  suffices hValuation : ∀ w : IsDedekindDomain.HeightOneSpectrum (𝓞 L),
       w.valuation L ((b : L) * α) ≤ 1 by
     obtain ⟨y, hy⟩ := IsDedekindDomain.HeightOneSpectrum.mem_integers_of_valuation_le_one
-      (R := 𝓞 L) (K := L) ((b : L) * α) hVal2
+      (R := 𝓞 L) (K := L) ((b : L) * α) hValuation
     exact ⟨y, hy⟩
   intro w
   by_cases hq : ((q : ℕ) : 𝓞 L) ∈ w.asIdeal
@@ -248,11 +248,11 @@ private lemma exists_prime_coprime_denominator {L : Type*} [Field L] [NumberFiel
     have hb1 : w.valuation L (b : L) ≤ 1 := by
       simpa using w.valuation_le_one (K := L) (b : 𝓞 L)
     exact mul_le_one' hb1 (hα w hq)
-  · have hqLower : w.valuation L ((q : ℕ) : L) = 1 := by
+  · have hValOne : w.valuation L ((q : ℕ) : L) = 1 := by
       simpa using (w.valuation_eq_one_iff_notMem (K := L)).mpr hq
     have hM : w.valuation L ((N.natAbs : L) * α) ≤ 1 := by
-      simpa using w.valuation_le_one (K := L) (⟨_, hIntegral29⟩ : 𝓞 L)
-    rw [hNAux, Nat.cast_mul, Nat.cast_pow, mul_assoc, map_mul, map_pow, hqLower, one_pow,
+      simpa using w.valuation_le_one (K := L) (⟨_, hIntMul⟩ : 𝓞 L)
+    rw [hNotDvd, Nat.cast_mul, Nat.cast_pow, mul_assoc, map_mul, map_pow, hValOne, one_pow,
       one_mul] at hM
     exact hM
 
@@ -282,18 +282,18 @@ private lemma exists_power_basis_padic_bound {L : Type*} [Field L] [NumberField 
       exact congrArg _ hp
     rw [this, mul_assoc, ← hy, nsmul_eq_mul]
     simp
-  have hIntegral21 : IsIntegral ℤ (θ : L) := RingOfIntegers.isIntegral_coe θ
+  have hThetaInt : IsIntegral ℤ (θ : L) := RingOfIntegers.isIntegral_coe θ
   have hIndexWeightEq : (minpoly ℤ (θ : L)).natDegree = finrank ℚ L := by
     rw [← nat_degree_minpoly_eq_finrank_of_adjoin_top hθ,
-      minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hIntegral21,
-      (minpoly.monic hIntegral21).natDegree_map]
-  rw [aeval_eq_sum_modByMonic_coeff (minpoly.monic hIntegral21) (minpoly.aeval ℤ _) hIndexWeightEq finrank_pos]
+      minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hThetaInt,
+      (minpoly.monic hThetaInt).natDegree_map]
+  rw [aeval_eq_sum_modByMonic_coeff (minpoly.monic hThetaInt) (minpoly.aeval ℤ _) hIndexWeightEq finrank_pos]
     at hpL
   obtain ⟨a, ha⟩ : ∃ a : Fin (finrank ℚ L) → ℤ,
       ∑ k, (a k : L) * (θ : L) ^ (k : ℕ) = (m : L) * b * α :=
     ⟨fun k => (p %ₘ minpoly ℤ (θ : L)).coeff k, by simpa using hpL⟩
-  have hQBound2 : (m : ℚ) ≠ 0 := by exact_mod_cast hm0
-  have hqAux5 : (b : ℚ) ≠ 0 := by exact_mod_cast hBNeZero
+  have hMNe : (m : ℚ) ≠ 0 := by exact_mod_cast hm0
+  have hBNe : (b : ℚ) ≠ 0 := by exact_mod_cast hBNeZero
   refine ⟨fun k => (a k : ℚ) / ((m : ℚ) * b), ?_, ?_⟩
   · have hmb : ((m : L) * b) ≠ 0 :=
       mul_ne_zero (Nat.cast_ne_zero.mpr hm0) (Nat.cast_ne_zero.mpr hBNeZero)
@@ -310,7 +310,7 @@ private lemma exists_power_basis_padic_bound {L : Type*} [Field L] [NumberField 
       intro h
       apply hk
       simp [h]
-    rw [padicValRat.div hak (mul_ne_zero hQBound2 hqAux5), padicValRat.mul hQBound2 hqAux5, padicValRat.of_int,
+    rw [padicValRat.div hak (mul_ne_zero hMNe hBNe), padicValRat.mul hMNe hBNe, padicValRat.of_int,
       padicValRat.of_nat, padicValRat.of_nat, padicValNat.eq_zero_of_not_dvd hb]
     have h0 : (0 : ℤ) ≤ (padicValInt (q : ℕ) (a k) : ℤ) := Nat.cast_nonneg _
     push_cast

@@ -221,7 +221,7 @@ private theorem weighted_error_le_affine_height_margin (h : K.Admissible6) {ℓ 
   have hP : 0 ≤ N * (K.lam * K.J) := mul_nonneg hNNonneg (mul_nonneg hLamBound.le hIndexJ.le)
   have hQPow8InvLog : (K.Q : ℝ) ^ 8 * K.invLogPow 50 = K.invLogPow 42 :=
     h.Q_pow_mul_invLogPow (a := 8) (i := 42) (j := 50) (by norm_num)
-  have hScaleThirtyOne : (K.Q : ℝ) ^ 31 * K.invLogPow 73 = K.invLogPow 42 :=
+  have hPowEq46 : (K.Q : ℝ) ^ 31 * K.invLogPow 73 = K.invLogPow 42 :=
     h.Q_pow_mul_invLogPow (a := 31) (i := 42) (j := 73) (by norm_num)
   have eL : K.L * K.invLogPow 60 = K.invLogPow 73 * K.J := ValueContext.Admissible6.L_mul_invLogPow 60
   have b₁ : ℓ * (N * K.invLogPow 50 * X₀) ≤ K.invLogPow 42 * (N * (K.lam * K.J)) / 2 := by
@@ -252,7 +252,7 @@ private theorem weighted_error_le_affine_height_margin (h : K.Admissible6) {ℓ 
             (K.L * K.invLogPow 60) * ((K.Q : ℝ) + 2) * (N * K.lam) by ring, eL]; ring
       _ ≤ (K.invLogPow 73 * (K.Q : ℝ) ^ 31) * (N * (K.lam * K.J)) :=
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hQAddTwoLe hErrorSeventyThree) hP
-      _ = K.invLogPow 42 * (N * (K.lam * K.J)) := by rw [← hScaleThirtyOne]; ring
+      _ = K.invLogPow 42 * (N * (K.lam * K.J)) := by rw [← hPowEq46]; ring
   have b₃ : ℓ ≤ K.invLogPow 42 * (N * (K.lam * K.J)) := by
     have hLLeJ : K.L ≤ K.J := div_le_self hIndexJ.le (h.one_le_lam_pow 13)
     have h1 : 1 ≤ K.invLogPow 42 * N * K.lam :=
@@ -302,7 +302,7 @@ theorem step_scale_estimate_reduction : expansionLowerBoundReduction := by
     have h2 := h.one_le_Q_pow 10
     omega
   have dst := (secondConsequence K h R.Z (K.importedIteratedJumpAckermannBound (LayeredIndex K dep)) a (initialWeight2 K dep τ) y R.y₀ (N * K.invLogPow 50) (K.invLogPow 60)
-    10 100 (K.Q ^ 10) 1 hTenPi hStage10 R.initial2 le_rfl (by norm_num) hc).2.1
+    10 100 (K.Q ^ 10) 1 hTenPi hStage10 R.hBaseWitness le_rfl (by norm_num) hc).2.1
   have hSmulY0 := ((A.bracket2 q).inner_le_busemann y ((m : ℝ≥0) • R.y₀)).1
   rw [Filtration2.truncation_smul, MetricCone.inner_smul_right2, NNReal.coe_natCast] at hSmulY0
   have hb : Real.log ((q : ℕ) : ℝ) * ((m : ℝ) * pairing2 y.center2 R.y₀.center2) ≤
@@ -364,7 +364,7 @@ theorem small_shear_displacement_reduction : SmallShearDisplacementReduction := 
           mul_le_mul_of_nonneg_right (hy _ _) (Real.exp_pos _).le
       _ = Real.exp (K.J / (K.Q : ℝ) ^ 12 + 2 * K.hXAux + 2 * K.x * K.r) := by
           rw [← Real.exp_add]; congr 1; ring
-      _ ≤ Real.exp K.zInW := Real.exp_le_exp.2 (by linarith [hN.xs2.1, hN.xs2.2.2.2.1])
+      _ ≤ Real.exp K.offset26 := Real.exp_le_exp.2 (by linarith [hN.xs2.1, hN.xs2.2.2.2.1])
   obtain ⟨gamma, hGammaSpec⟩ := ((hMainApp K hN).2 R.Z (budget K dep) R.hCoordFamily hInit.card.1).2.2
     (fun β : SignedDigitExpansion dep => (Sum.inr (β, false) : LayeredIndex K dep)) (fun β => .inr (β, true))
     (fun β => y (G.SignedDigitExpansion.slot β)) hInjPair hCoordBound
@@ -375,7 +375,7 @@ theorem small_shear_displacement_reduction : SmallShearDisplacementReduction := 
   have hFunEq : (fun (x : ChainLayerIndex K dep × K.C) (ω : SampleDomain) => map_mem2 (baseLayerShear K dep y) R.Z (.inl x.1, x.2) ω) =
       R.Z ∘ Prod.map Sum.inl id := by
     funext x ω
-    exact hInputApp.map_inl2 y _ x.1 x.2
+    exact hInputApp.hShearInl3 y _ x.1 x.2
   rw [hFunEq] at hAdaptedRename
   have hDistLe : dist (gamma • R.point2 q m) (R.point2 q m) ≤ m * (3 * K.invLogPow 60) :=
     hSetup gamma (le_trans hAdaptedRename (by linarith))
@@ -399,7 +399,7 @@ theorem small_shear_displacement_reduction : SmallShearDisplacementReduction := 
       rw [ValueContext.Admissible6.invLogPow_zero] at h1
       calc K.L * ((K.Q : ℝ) ^ 2 * K.lam) = (K.Q : ℝ) ^ 2 * (K.L * K.lam) := by ring
         _ = K.invLogPow 11 * K.J := by rw [h1, ← mul_assoc, h2]
-    have hScaleThirtyOne : K.L * K.invLogPow 60 = K.invLogPow 73 * K.J := ValueContext.Admissible6.L_mul_invLogPow 60
+    have hPowEq46 : K.L * K.invLogPow 60 = K.invLogPow 73 * K.J := ValueContext.Admissible6.L_mul_invLogPow 60
     have hErrorSeventyThree : K.invLogPow 73 ≤ K.invLogPow 11 := hN.errorBound_antitone (by norm_num)
     have hHundredLe : 100 * K.invLogPow 11 ≤ K.invLogPow 10 := hN.hundred_mul_invLogPow_le (by norm_num)
     have hInvLogPos := hN.errorBound_pos 11
@@ -413,7 +413,7 @@ theorem small_shear_displacement_reduction : SmallShearDisplacementReduction := 
           ring
       _ ≤ K.L * (4 * ((K.Q : ℝ) ^ 2 * K.lam) + 3 * K.invLogPow 60) := mul_le_mul_of_nonneg_right hMLogLe hB
       _ = (4 * K.invLogPow 11 + 3 * K.invLogPow 73) * K.J := by
-          linear_combination 4 * hLQLam + 3 * hScaleThirtyOne
+          linear_combination 4 * hLQLam + 3 * hPowEq46
       _ ≤ K.invLogPow 10 * K.J := mul_le_mul_of_nonneg_right (by linarith) hIndexJ.le
   ·
     have hAdaptedPerm : IsAdapted (renameFamily2 perm R.F) (fun (x : IsPlaneNorm dep × K.C) (ω : SampleDomain) =>
@@ -440,7 +440,7 @@ theorem small_shear_displacement_reduction : SmallShearDisplacementReduction := 
           (fun (x : IsPlaneNorm dep × K.C) (ω : SampleDomain) =>
             hSumEstimate4 (chainPowerSum K dep τ (((q : ℕ) : ℤ) ^ m)) (fun α => R.Z α ω) (base_proof K dep τ x.1, x.2)) := by
       funext x ω
-      have h := congrFun (hInputApp.compBaseMap (((q : ℕ) : ℤ) ^ m) y fun α => R.Z α ω) x
+      have h := congrFun (hInputApp.hShearCompose (((q : ℕ) : ℤ) ^ m) y fun α => R.Z α ω) x
       simp only [pow_mul]
       exact h
     rw [hFunEqPerm] at hAdaptedGamma

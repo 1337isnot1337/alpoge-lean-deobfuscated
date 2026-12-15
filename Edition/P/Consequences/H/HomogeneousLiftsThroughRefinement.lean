@@ -47,10 +47,10 @@ theorem degree_D_le_homogeneous_image_one : homogeneousSubmodule (Fin (r + 1)) k
   rw [mem_homogeneousSubmodule] at hq
   rw [q.as_sum]
   refine Submodule.sum_mem _ fun ν hν => ?_
-  have hdeg : ν.degree = F.D := by
+  have hDegEq : ν.degree = F.D := by
     rw [Finsupp.degree_eq_weight_one]
     exact hq (mem_support_iff.mp hν)
-  obtain ⟨p, hp, h⟩ := F.coeffs_eq_zero ν hdeg
+  obtain ⟨p, hp, h⟩ := F.existsLinearRep ν hDegEq
   have hm : monomial ν (q.coeff ν) = q.coeff ν • monomial ν (1 : k) := by
     rw [smul_monomial, smul_eq_mul, mul_one]
   rw [hm]
@@ -70,14 +70,14 @@ theorem exists_homogeneous_lift (n : ℕ) {q : MvPolynomial (Fin (r + 1)) k}
       aeval F.Φ p - q ∈ Ideal.span (Set.range ρ) := by
   have hle : homogeneousSubmodule (Fin (r + 1)) k (n * F.D) ≤ F.homogeneousImage n := by
     rw [← homogeneousSubmodule_one_pow, mul_comm, pow_mul, homogeneousSubmodule_one_pow]
-    have hPowBound8 : ∀ m : ℕ, homogeneousSubmodule (Fin (r + 1)) k F.D ^ m ≤ F.homogeneousImage 1 ^ m := by
+    have hPowLe : ∀ m : ℕ, homogeneousSubmodule (Fin (r + 1)) k F.D ^ m ≤ F.homogeneousImage 1 ^ m := by
       intro m
       induction m with
       | zero => exact le_rfl
       | succ m ih =>
         rw [pow_succ, pow_succ]
         exact mul_le_mul' ih F.degree_D_le_homogeneous_image_one
-    exact (hPowBound8 n).trans (F.homogeneous_image_one_pow_le n)
+    exact (hPowLe n).trans (F.homogeneous_image_one_pow_le n)
   exact hle hq
 
 end HomogeneousChartCover

@@ -82,14 +82,14 @@ variable {K : Type} [Field K] [Algebra ℂ K] (z : Fin 2 → K) (G : MvPolynomia
 theorem transcendental_snd_and_finite_dimensional (hG : Irreducible G) (hKernel18 : ∀ f, aeval z f = 0 ↔ G ∣ f)
     (htop : adjoin ℂ (Set.range z) = ⊤) (hDegPos16 : 0 < G.degreeOf 0) :
     Transcendental ℂ (z 1) ∧ FiniteDimensional ℂ⟮z 1⟯ K := by
-  have hStepError : Transcendental ℂ (z 1) := by
+  have hTranscendental : Transcendental ℂ (z 1) := by
     intro ha
     obtain ⟨c, hc⟩ := exists_eq_algebra_map_of_is_algebraic ha
     have hd : G ∣ X 1 - MvPolynomial.C c := (hKernel18 _).1 (by simp [hc])
     have := degree_of_le_of_dvd3 hd (second_var_sub_const_ne_zero c) 0
     rw [degree_first_second_var_sub_const] at this
     omega
-  refine ⟨hStepError, ?_⟩
+  refine ⟨hTranscendental, ?_⟩
   let F := ℂ⟮z 1⟯
   let w : F := ⟨z 1, mem_adjoin_simple_self ℂ (z 1)⟩
   let φ : MvPolynomial (Fin 1) ℂ →+* F := (aeval fun _ : Fin 1 => w).toRingHom
@@ -99,7 +99,7 @@ theorem transcendental_snd_and_finite_dimensional (hG : Irreducible G) (hKernel1
     · intro i; simp [φ, w]
   have hinj : Function.Injective ((algebraMap F K).comp φ) := by
     rw [hcomp]
-    have h := (algebraicIndependent_unique_type_iff (ι := Fin 1) (x := fun _ : Fin 1 => z 1)).2 hStepError
+    have h := (algebraicIndependent_unique_type_iff (ι := Fin 1) (x := fun _ : Fin 1 => z 1)).2 hTranscendental
     exact algebraicIndependent_iff_injective_aeval.1 h
   have hφ : Function.Injective φ := fun a b h => hinj (by simp only [RingHom.comp_apply, h])
   let P := (finSuccEquiv ℂ 1 G).map φ
@@ -143,7 +143,7 @@ theorem is_curve_model_of_principal_kernel (hG : Irreducible G) (hKernel18 : ∀
       have := degreeOf_rename_of_injective (Equiv.injective swapCoords4) (p := G) 1
       rw [show swapCoords4 1 = 0 from rfl] at this
       rw [this]; exact h1
-    have hKerEq : ∀ f, aeval (z ∘ swapCoords4) f = 0 ↔ rename swapCoords4 G ∣ f := by
+    have hKerIff : ∀ f, aeval (z ∘ swapCoords4) f = 0 ↔ rename swapCoords4 G ∣ f := by
       intro f
       rw [← aeval_rename, hKernel18]
       constructor
@@ -151,7 +151,7 @@ theorem is_curve_model_of_principal_kernel (hG : Irreducible G) (hKernel18 : ∀
       · intro h; have := map_dvd (rename swapCoords4 : MvPolynomial (Fin 2) ℂ →ₐ[ℂ] _) h; rwa [rename_swap_swap2] at this
     have hAdjoinTop28 : adjoin ℂ (Set.range (z ∘ swapCoords4)) = ⊤ := by
       rw [Set.range_comp, Equiv.range_eq_univ, Set.image_univ, htop]
-    exact ⟨z 0, transcendental_snd_and_finite_dimensional (z ∘ swapCoords4) (rename swapCoords4 G) (irreducible_rename_swap hG) hKerEq hAdjoinTop28 hd⟩
+    exact ⟨z 0, transcendental_snd_and_finite_dimensional (z ∘ swapCoords4) (rename swapCoords4 G) (irreducible_rename_swap hG) hKerIff hAdjoinTop28 hd⟩
 end
 
 section

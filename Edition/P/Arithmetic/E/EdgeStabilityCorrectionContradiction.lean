@@ -155,7 +155,7 @@ theorem edge_values_eq_constant_unit (val : (Σ x, (C.S x).Dir) → Γ) (b : ℝ
       ((∀ d', 0 ≤ secondaryOrder (val ⟨x, d'⟩)) → ∀ d', secondaryOrder (val ⟨x, d'⟩) = 0))
     (h2 : ∀ e e', C.Edge e e' → val e ≠ 0 → val e' ≠ 0 ∧ ∃ l : ℝ, 0 < l ∧ size2 (val e') = size2 (val e) -
         l * secondaryOrder (val e))
-    (h3 : ∀ e, (∃ e', C.Edge e e') ∨ 0 ≤ secondaryOrder (val e)) {e0} (n0 : val e0 ≠ 0) (prodB : b (size2 (val e0))) :
+    (h3 : ∀ e, (∃ e', C.Edge e e') ∨ 0 ≤ secondaryOrder (val e)) {e0} (n0 : val e0 ≠ 0) (hBase89 : b (size2 (val e0))) :
     ∃ Y, Y ≠ 0 ∧ secondaryOrder Y = 0 ∧ ∀ e, val e = Y := by
   have := C.finite
   let A : Set C.V := {x | ∃ d, val ⟨x, d⟩ ≠ 0 ∧ b (size2 (val ⟨x, d⟩))}
@@ -164,7 +164,7 @@ theorem edge_values_eq_constant_unit (val : (Σ x, (C.S x).Dir) → Γ) (b : ℝ
     have h : x ∈ A := ⟨d, n, c⟩
     simp only [m, dif_pos h]
     exact ((h1 x d n c).1 _).2
-  obtain ⟨x0, ⟨d0, n1, valuation_second_log_deriv_diff_eq_one⟩, hx⟩ := Set.exists_max_image A m (Set.toFinite _) ⟨e0.1, e0.2, n0, prodB⟩
+  obtain ⟨x0, ⟨d0, n1, valuation_second_log_deriv_diff_eq_one⟩, hx⟩ := Set.exists_max_image A m (Set.toFinite _) ⟨e0.1, e0.2, n0, hBase89⟩
   rw [hm x0 d0 n1 valuation_second_log_deriv_diff_eq_one] at hx
   set M := size2 (val ⟨x0, d0⟩)
   have top : ∀ x, (∃ d, val ⟨x, d⟩ ≠ 0 ∧ size2 (val ⟨x, d⟩) = M) →
@@ -177,8 +177,8 @@ theorem edge_values_eq_constant_unit (val : (Σ x, (C.S x).Dir) → Γ) (b : ℝ
       by_contra hn
       have : (secondaryOrder (val ⟨x, d'⟩) : ℝ) < 0 := by exact_mod_cast not_le.1 hn
       have lt : M < size2 (val e') := by rw [el, (p d').2, c]; nlinarith
-      have scaleK := hb _ _ valuation_second_log_deriv_diff_eq_one lt.le
-      exact absurd (hm e'.1 e'.2 n' scaleK ▸ hx e'.1 ⟨e'.2, n', scaleK⟩) (not_le.2 lt)
+      have hDimNonneg3 := hb _ _ valuation_second_log_deriv_diff_eq_one lt.le
+      exact absurd (hm e'.1 e'.2 n' hDimNonneg3 ▸ hx e'.1 ⟨e'.2, n', hDimNonneg3⟩) (not_le.2 lt)
     · exact h
   have all := induction_on_edges C (fun x => ∃ d, val ⟨x, d⟩ ≠ 0 ∧ size2 (val ⟨x, d⟩) = M) (fun e e' he h =>
       by
@@ -186,9 +186,9 @@ theorem edge_values_eq_constant_unit (val : (Σ x, (C.S x).Dir) → Γ) (b : ℝ
     obtain ⟨n', l, -, el⟩ := h2 _ _ he n
     exact ⟨e'.2, n', by rw [el, show secondaryOrder (val e) = 0 from o, show size2 (val e) = M from c]; simp⟩) ⟨d0,
         n1, rfl⟩
-  have hUnitPoint := (top _ (all x0) d0).2.2
-  exact ⟨_, n1, hUnitPoint, fun e => have ⟨n, c, o⟩ := top _ (all e.1) e.2; eq_of_dim_eq_of_order_eq n n1 c (o.trans
-      hUnitPoint.symm)⟩
+  have hOrderZero14 := (top _ (all x0) d0).2.2
+  exact ⟨_, n1, hOrderZero14, fun e => have ⟨n, c, o⟩ := top _ (all e.1) e.2; eq_of_dim_eq_of_order_eq n n1 c (o.trans
+      hOrderZero14.symm)⟩
 
 theorem edge_preserves_nonzero_dim_shift {e e'} (he : C.Edge e e') {g : F} (hg : g ∈ T ((C.S e.1).δ e.2) (C.q e.1 e.2))
     (n : (C.S e.1).w e.2 g ≠ 0) : (C.S e'.1).w e'.2 g ≠ 0 ∧ ∃ l : ℝ, 0 < l ∧
@@ -303,18 +303,18 @@ theorem shift_relation_mul {len : ℝ} {a a' b b' : Γ}
     (a * b = 0 ↔ a' * b' = 0) ∧ secondaryOrder (a' * b') = -secondaryOrder (a * b) ∧
       size2 (a' * b') = size2 (a * b) - len * secondaryOrder (a * b) := by
   by_cases h0 : a = 0 ∨ b = 0
-  · have hAtZero : a' = 0 ∨ b' = 0 := h0.imp ha.1.1 hb.1.1
+  · have hZeroCase5 : a' = 0 ∨ b' = 0 := h0.imp ha.1.1 hb.1.1
     have e1 : a * b = 0 := mul_eq_zero.2 h0
-    have e2 : a' * b' = 0 := mul_eq_zero.2 hAtZero
+    have e2 : a' * b' = 0 := mul_eq_zero.2 hZeroCase5
     rw [e1, e2]
     simp [secondaryOrder, size2]
   · rw [not_or] at h0
     have na' : a' ≠ 0 := fun h => h0.1 (ha.1.2 h)
-    have nonzero2 : b' ≠ 0 := fun h => h0.2 (hb.1.2 h)
+    have hBPrimeNe2 : b' ≠ 0 := fun h => h0.2 (hb.1.2 h)
     refine ⟨⟨fun h => absurd h (mul_ne_zero h0.1 h0.2),
-      fun h => absurd h (mul_ne_zero na' nonzero2)⟩, ?_, ?_⟩
-    · rw [valuationOrder_mul3 na' nonzero2, valuationOrder_mul3 h0.1 h0.2, ha.2.1, hb.2.1]; ring
-    · rw [dim_mul18 na' nonzero2, dim_mul18 h0.1 h0.2, valuationOrder_mul3 h0.1 h0.2, ha.2.2, hb.2.2]; push_cast; ring
+      fun h => absurd h (mul_ne_zero na' hBPrimeNe2)⟩, ?_, ?_⟩
+    · rw [valuationOrder_mul3 na' hBPrimeNe2, valuationOrder_mul3 h0.1 h0.2, ha.2.1, hb.2.1]; ring
+    · rw [dim_mul18 na' hBPrimeNe2, dim_mul18 h0.1 h0.2, valuationOrder_mul3 h0.1 h0.2, ha.2.2, hb.2.2]; push_cast; ring
 
 theorem shift_relation_pow {len : ℝ} {a a' : Γ}
     (ha : (a = 0 ↔ a' = 0) ∧ secondaryOrder a' = -secondaryOrder a ∧ size2 a' = size2 a - len * secondaryOrder a) (n : ℕ) :
@@ -329,7 +329,7 @@ theorem shift_relation_div {len : ℝ} {a a' b b' : Γ}
     (hb : (b = 0 ↔ b' = 0) ∧ secondaryOrder b' = -secondaryOrder b ∧ size2 b' = size2 b - len * secondaryOrder b) (nb : b ≠ 0) :
     (a / b = 0 ↔ a' / b' = 0) ∧ secondaryOrder (a' / b') = -secondaryOrder (a / b) ∧
       size2 (a' / b') = size2 (a / b) - len * secondaryOrder (a / b) := by
-  have nonzero2 : b' ≠ 0 := fun h => nb (hb.1.2 h)
+  have hBPrimeNe2 : b' ≠ 0 := fun h => nb (hb.1.2 h)
   have inv : ∀ c : Γ, c ≠ 0 → secondaryOrder c⁻¹ = -secondaryOrder c ∧ size2 c⁻¹ = -size2 c := fun c hc => by
     have h1 := valuationOrder_mul3 (inv_ne_zero hc) hc
     have h2 := dim_mul18 (inv_ne_zero hc) hc
@@ -338,9 +338,9 @@ theorem shift_relation_div {len : ℝ} {a a' b b' : Γ}
     exact ⟨by linarith, by linarith⟩
   have hi : (b⁻¹ = 0 ↔ b'⁻¹ = 0) ∧ secondaryOrder b'⁻¹ = -secondaryOrder b⁻¹ ∧
       size2 b'⁻¹ = size2 b⁻¹ - len * secondaryOrder b⁻¹ := by
-    refine ⟨by simp [nb, nonzero2], ?_, ?_⟩
-    · rw [(inv b nb).1, (inv b' nonzero2).1, hb.2.1]
-    · rw [(inv b nb).2, (inv b' nonzero2).2, (inv b nb).1, hb.2.2]; push_cast; ring
+    refine ⟨by simp [nb, hBPrimeNe2], ?_, ?_⟩
+    · rw [(inv b nb).1, (inv b' hBPrimeNe2).1, hb.2.1]
+    · rw [(inv b nb).2, (inv b' hBPrimeNe2).2, (inv b nb).1, hb.2.2]; push_cast; ring
   rw [div_eq_mul_inv, div_eq_mul_inv]
   exact shift_relation_mul ha hi
 
@@ -370,7 +370,7 @@ theorem correctionValue_shift_relation {K F : Type} [Field K] [Field F] [Algebra
     · exact ⟨1, rfl⟩
     · refine ⟨swap 0 2 * swap 1 3, funext fun i => ?_⟩
       fin_cases i <;> simp [swapPairs3, Equiv.swap_apply_def]
-  have hRangeAux6 : reindex_eq_ordered_or_swapped w (u ∘ ρ) = reindex_eq_ordered_or_swapped w' (u ∘ ρ) := by
+  have hReindex12 : reindex_eq_ordered_or_swapped w (u ∘ ρ) = reindex_eq_ordered_or_swapped w' (u ∘ ρ) := by
     simp only [reindex_eq_ordered_or_swapped, Function.comp_apply, hA]
   obtain ⟨τ, hτ⟩ : ∃ τ : Perm (Fin 4), reindex_eq_ordered_or_swapped w (u ∘ ρ) = u ∘ τ := by
     unfold reindex_eq_ordered_or_swapped
@@ -380,7 +380,7 @@ theorem correctionValue_shift_relation {K F : Type} [Field K] [Field F] [Algebra
     · exact ⟨ρ * 1 * swap 2 3, rfl⟩
     · exact ⟨ρ * 1 * 1, rfl⟩
   unfold orderedDeltaFourthPowerValue
-  rw [← hRangeAux6, hτ]
+  rw [← hReindex12, hτ]
   obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     fun i => w ((u ∘ τ) i)
   have hn : n746359 w (u ∘ τ) = w (u (τ k)) := hk
@@ -429,21 +429,21 @@ theorem correction_order_nonneg_of_subalgebra {K F : Type} [Field K] [Field F] [
   have h2' : (2 : F)⁻¹ ∈ R := by have := hc 2⁻¹; rwa [map_inv₀, map_ofNat] at this
   have hd : ∀ a b : F, a ∈ R → b⁻¹ ∈ R → a / b ∈ R := fun a b ha hb => by
     rw [div_eq_mul_inv]; exact R.mul_mem ha hb
-  have hDivEq2 : ∀ i j, s i / s j ∈ R ∧ (s i / s j)⁻¹ ∈ R := fun i j => by
+  have hRatioMem15 : ∀ i j, s i / s j ∈ R ∧ (s i / s j)⁻¹ ∈ R := fun i j => by
     rw [inv_div]
     exact ⟨hd _ _ (hs i).1 (hs j).2, hd _ _ (hs j).1 (hs i).2⟩
-  have hom : ∀ i j, logDeriv2 D (s i / s j) ∈ R := fun i j => hd _ _ (hR _ (hDivEq2 i j).1).1 (hDivEq2 i j).2
+  have hom : ∀ i j, logDeriv2 D (s i / s j) ∈ R := fun i j => hd _ _ (hR _ (hRatioMem15 i j).1).1 (hRatioMem15 i j).2
   have htA : normalizedLogDerivRatio D s ∈ R := hd _ _ (hom 0 1) hl
-  have hValMem2 : normalizedHalfSymbol D δ s ∈ R := by
-    have a := hDivEq2 0 1
-    have b := hDivEq2 1 3
+  have hEvalMem17 : normalizedHalfSymbol D δ s ∈ R := by
+    have a := hRatioMem15 0 1
+    have b := hRatioMem15 1 3
     refine hd _ _ (hd _ _ (hd _ _ (R.sub_mem (R.mul_mem (hR _ a.1).2.1 (hR _ b.1).1)
       (R.mul_mem (hR _ b.1).2.1 (hR _ a.1).1)) ?_) h2') hl
     rw [mul_inv]; exact R.mul_mem a.2 b.2
   have hyc : ∀ c : F, c ∈ R → mixedQuadraticCorrection D δ s c ∈ R := fun c hc' => by
-    have b := hDivEq2 1 3
+    have b := hRatioMem15 1 3
     exact R.add_mem (R.sub_mem (hR _ htA).2.1 (hd _ _ (R.mul_mem (hd _ _ (hR _ b.1).2.1 b.2)
-      (hR _ htA).1) hl)) (R.mul_mem (R.mul_mem (R.mul_mem hc' htA) h2) hValMem2)
+      (hR _ htA).1) hl)) (R.mul_mem (R.mul_mem (R.mul_mem hc' htA) h2) hEvalMem17)
   obtain ⟨j, -, hj⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun i => w (s i)
   unfold hTripleLeQuadruple
   rw [show n746359 w s = w (s j) from hj, ← map_pow, ← map_div₀]
@@ -457,7 +457,7 @@ theorem leaf_correctionValue_order_nonneg {K F : Type} [Field K] [IsAlgClosed K]
     {D : Derivation K F F} {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) (hu : AtNormalizedPlaces K u fun _ e => e = 0
         ∨ 7 ≤ e)
     {B : Set F} (hB : fourthPowerBaseSet D u ⊆ B) (C : SquareStepGraph D B fun δ _ => fourthPowerComparisonSet D δ u) {L Θ : Γ}
-    (hN : ∀ x, UniformValuationHypotheses u (C.S x) L Θ) (hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ) (hEZ : DirectionalOrderEstimates) (x : C.V) (d : (C.S
+    (hN : ∀ x, UniformValuationHypotheses u (C.S x) L Θ) (hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ) (hDirEst : DirectionalOrderEstimates) (x : C.V) (d : (C.S
         x).Dir)
     (hd : ¬ ∃ e', C.Edge ⟨x, d⟩ e') : ∀ b ∈ [u, swapPairs3 u], 0 ≤ secondaryOrder (orderedDeltaFourthPowerValue D ((C.S x).w d) ((C.S x).δ d)
         b) := by
@@ -472,18 +472,18 @@ theorem leaf_correctionValue_order_nonneg {K F : Type} [Field K] [IsAlgClosed K]
       · fin_cases i
         exacts [⟨2, by simp [swapPairs3]⟩, ⟨3, by simp [swapPairs3]⟩, ⟨0, by simp [swapPairs3]⟩,
           ⟨1, by simp [swapPairs3]⟩]
-    have hRangeAux6 : ∀ i, ∃ k, reindex_eq_ordered_or_swapped ((C.S x).w d) b i = u k := fun i => by
+    have hReindex12 : ∀ i, ∃ k, reindex_eq_ordered_or_swapped ((C.S x).w d) b i = u k := fun i => by
       simp only [reindex_eq_ordered_or_swapped, Function.comp_apply]; exact hlist _
     have hu' : ∀ k, u k ∈ R ∧ (u k)⁻¹ ∈ R := fun k =>
       hB' _ (hB (Set.mem_union_left _ (Or.inl ⟨k, rfl⟩)))
-    obtain ⟨a, ha⟩ := hRangeAux6 1
-    obtain ⟨c, hc⟩ := hRangeAux6 3
+    obtain ⟨a, ha⟩ := hReindex12 1
+    obtain ⟨c, hc⟩ := hReindex12 3
     have hl : lam D (reindex_eq_ordered_or_swapped ((C.S x).w d) b) = logDeriv2 D (u a / u c) := by unfold lam; rw [ha, hc]
     refine correction_order_nonneg_of_subalgebra R _ _ (fun g hg => ⟨(hR g hg).1, (hR g hg).2.1, (hR g hg).2.2.2⟩) _
       (fun i => ?_) ?_
-    · obtain ⟨k, hk⟩ := hRangeAux6 i; rw [hk]; exact hu' k
+    · obtain ⟨k, hk⟩ := hReindex12 i; rw [hk]; exact hu' k
     · rw [hl]; exact (hB' _ (hB (Set.mem_union_right _ (Or.inl ⟨a, c, rfl⟩)))).2
-  · have h2 := hEZ K F D u hs (C.S x) L Θ (hN x) hu d (C.q x d) h
+  · have h2 := hDirEst K F D u hs (C.S x) L Θ (hN x) hu d (C.q x d) h
     unfold orderedDeltaFourthPowerValue
     rcases hb' with rfl | rfl
     · exact (h2 _ (by simp)).2.1
@@ -539,24 +539,24 @@ theorem maximizer_satisfies_bound {K F : Type} [Field K] [IsAlgClosed K] [CharZe
     {D : Derivation K F F} {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) (hu : AtNormalizedPlaces K u fun _ e => e = 0
         ∨ 7 ≤ e)
     {B : Set F} (hB : fourthPowerBaseSet D u ⊆ B) (C : SquareStepGraph D B fun δ _ => fourthPowerComparisonSet D δ u) {L Θ : Γ}
-    (hN : ∀ x, UniformValuationHypotheses u (C.S x) L Θ) (hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ) (hNonneg10 : TruncatedValuationStability) (hEZ : DirectionalOrderEstimates) (x : C.V)
+    (hN : ∀ x, UniformValuationHypotheses u (C.S x) L Θ) (hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ) (hStability2 : TruncatedValuationStability) (hDirEst : DirectionalOrderEstimates) (x : C.V)
     (hx : ∀ y, maxSwappedBound D (C.S y).projectedUnitValuation (C.S y).δ0 u ≤ maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u) : DeltaMaximumBounds u (C.S x) Θ := by
   have h2 := two_ne_zero_of_charZero (K := K) (F := F)
   have hw := base_two_constant_across_vertices C
   have hΘ : Θ ≠ 0 := (hN x).2.2.1
-  have hT0 : (C.S x).projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≠ 0 :=
+  have hTwoThetaProductNeZero2 : (C.S x).projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ (by simpa using h2)) (pow_ne_zero _ hΘ)
-  have hySpec3 : ∀ y, (C.S y).projectedUnitValuation 2 ^ 4 * Θ ^ 2 = (C.S x).projectedUnitValuation 2 ^ 4 * Θ ^ 2 := fun y => by rw [hw y x]
+  have hTwoThetaProductConst : ∀ y, (C.S y).projectedUnitValuation 2 ^ 4 * Θ ^ 2 = (C.S x).projectedUnitValuation 2 ^ 4 * Θ ^ 2 := fun y => by rw [hw y x]
   obtain ⟨z, hz⟩ := exists_labelSymmetric_vertex hs hB C
-  have hTLower : (C.S x).projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≤ maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u :=
-    (hySpec3 z).symm.le.trans (((hNonneg10 K F D u hs (C.S z) L Θ (hN z) (hDataZ z)).1 hz).trans (hx z))
-  have hMBound : maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u ≠ 0 := ((zero_lt_iff.2 hT0).trans_le hTLower).ne'
-  have hZero4 := order_coordFunction_eq_zero (C.S x) u
+  have hCoordLower2 : (C.S x).projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≤ maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u :=
+    (hTwoThetaProductConst z).symm.le.trans (((hStability2 K F D u hs (C.S z) L Θ (hN z) (hDataZ z)).1 hz).trans (hx z))
+  have hMNe10 : maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u ≠ 0 := ((zero_lt_iff.2 hTwoThetaProductNeZero2).trans_le hCoordLower2).ne'
+  have hBaseUSpec := order_coordFunction_eq_zero (C.S x) u
   have key : ∀ y, ∃ Y : Γ, Y ≠ 0 ∧ ∀ d, ∀ b ∈ [u, swapPairs3 u],
       size2 (max (orderedDeltaFourthPowerValue D ((C.S y).w d) ((C.S y).δ d) b) Y) ≤ size2 (maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u) := by
     intro y
-    obtain ⟨Y, hYNonneg, -, hStrictUpper2, hY⟩ := (hNonneg10 K F D u hs (C.S y) L Θ (hN y) (hDataZ y)).2
-    refine ⟨Y, hYNonneg, fun d b hb => ?_⟩
+    obtain ⟨Y, hValNe27, -, hStrictUpper2, hY⟩ := (hStability2 K F D u hs (C.S y) L Θ (hN y) (hDataZ y)).2
+    refine ⟨Y, hValNe27, fun d b hb => ?_⟩
     rw [hY d b hb]
     have hyb : orderedDeltaFourthPowerValue D (C.S y).projectedUnitValuation (C.S y).δ0 b ≤ maxSwappedBound D (C.S y).projectedUnitValuation (C.S y).δ0 u := by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
@@ -564,13 +564,13 @@ theorem maximizer_satisfies_bound {K F : Type} [Field K] [IsAlgClosed K] [CharZe
       · exact le_max_left _ _
       · exact le_max_right _ _
     have hle : max (orderedDeltaFourthPowerValue D (C.S y).projectedUnitValuation (C.S y).δ0 b) Y ≤ maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u :=
-      max_le (hyb.trans (hx y)) (hStrictUpper2.le.trans (max_le (hx y) ((hySpec3 y).le.trans hTLower)))
+      max_le (hyb.trans (hx y)) (hStrictUpper2.le.trans (max_le (hx y) ((hTwoThetaProductConst y).le.trans hCoordLower2)))
     have hm0 : max (orderedDeltaFourthPowerValue D (C.S y).projectedUnitValuation (C.S y).δ0 b) Y ≠ 0 :=
-      ((zero_lt_iff.2 hYNonneg).trans_le (le_max_right _ _)).ne'
-    rcases (le_iff_dim_lt_or_dim_eq_and_order_le hm0 hMBound).1 hle with h | h
+      ((zero_lt_iff.2 hValNe27).trans_le (le_max_right _ _)).ne'
+    rcases (le_iff_dim_lt_or_dim_eq_and_order_le hm0 hMNe10).1 hle with h | h
     · exact h.le
     · exact h.1.le
-  refine ⟨hTLower, fun d => ?_⟩
+  refine ⟨hCoordLower2, fun d => ?_⟩
   have hb : ∀ b ∈ [u, swapPairs3 u],
       orderedDeltaFourthPowerValue D ((C.S x).w d) ((C.S x).δ d) b ≤ maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u := by
     intro b hb
@@ -579,12 +579,12 @@ theorem maximizer_satisfies_bound {K F : Type} [Field K] [IsAlgClosed K] [CharZe
     have ha : orderedDeltaFourthPowerValue D ((C.S x).w d) ((C.S x).δ d) b ≠ 0 := (zero_le.trans_lt hlt).ne'
     obtain ⟨Y, -, hY⟩ := key x
     have l1 := (dim_le_dim_max (Y := Y) ha).trans (hY d b hb)
-    rcases (lt_iff_dim_lt_or_order_gt hMBound ha).1 hlt with h | ⟨heq, ho⟩
+    rcases (lt_iff_dim_lt_or_order_gt hMNe10 ha).1 hlt with h | ⟨heq, ho⟩
     · linarith
-    rw [hZero4] at ho
+    rw [hBaseUSpec] at ho
     by_cases he : ∃ e', C.Edge ⟨x, d⟩ e'
-    · obtain ⟨e', heBound2⟩ := he
-      obtain ⟨len, hlen, hB'⟩ := edge_correctionValue_shift hs C ⟨x, d⟩ e' heBound2
+    · obtain ⟨e', hEdge6⟩ := he
+      obtain ⟨len, hlen, hB'⟩ := edge_correctionValue_shift hs C ⟨x, d⟩ e' hEdge6
       obtain ⟨ho', hl'⟩ := hB' b hb
       dsimp only at ho' hl'
       have ha' : orderedDeltaFourthPowerValue D ((C.S e'.1).w e'.2) ((C.S e'.1).δ e'.2) b ≠ 0 := by
@@ -592,11 +592,11 @@ theorem maximizer_satisfies_bound {K F : Type} [Field K] [IsAlgClosed K] [CharZe
         rw [h0, show secondaryOrder (0 : Γ) = 0 by simp [secondaryOrder]] at ho'
         omega
       obtain ⟨Y', -, hY'⟩ := key e'.1
-      have routing_lower_bound := (dim_le_dim_max (Y := Y') ha').trans (hY' e'.2 b hb)
+      have hCaseB2 := (dim_le_dim_max (Y := Y') ha').trans (hY' e'.2 b hb)
       have hr : ((secondaryOrder (orderedDeltaFourthPowerValue D ((C.S x).w d) ((C.S x).δ d) b) : ℤ) : ℝ) < 0 := by exact_mod_cast ho
       have := mul_neg_of_pos_of_neg hlen hr
       linarith
-    · exact absurd (leaf_correctionValue_order_nonneg hs hu hB C hN hDataZ hEZ x d he b hb) (not_le.2 ho)
+    · exact absurd (leaf_correctionValue_order_nonneg hs hu hB C hN hDataZ hDirEst x d he b hb) (not_le.2 ho)
   exact max_le (hb u (by simp)) (hb (swapPairs3 u) (by simp))
 
 theorem correctionValue_eq_valuation {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
@@ -615,11 +615,11 @@ theorem correctionValue_ne_zero_of_same_order {K F : Type} [Field K] [Field F] [
     (hc : ∀ i j, w (b i) < w (b j) ↔ w' (b i) < w' (b j)) (h : orderedDeltaFourthPowerValue D w δ b ≠ 0) :
     orderedDeltaFourthPowerValue D w' δ b ≠ 0 := by
   have hs : reindex_eq_ordered_or_swapped w b = reindex_eq_ordered_or_swapped w' b := by unfold reindex_eq_ordered_or_swapped; simp only [hc 1 0, hc 3 2]
-  obtain ⟨hK6, e0⟩ : ∃ k, reindex_eq_ordered_or_swapped w' b 0 = b k := ⟨_, rfl⟩
-  obtain ⟨k1_2, e1⟩ : ∃ k, reindex_eq_ordered_or_swapped w' b 1 = b k := ⟨_, rfl⟩
+  obtain ⟨firstIdx, e0⟩ : ∃ k, reindex_eq_ordered_or_swapped w' b 0 = b k := ⟨_, rfl⟩
+  obtain ⟨secondIdx, e1⟩ : ∃ k, reindex_eq_ordered_or_swapped w' b 1 = b k := ⟨_, rfl⟩
   unfold orderedDeltaFourthPowerValue hTripleLeQuadruple at h ⊢
   rw [hs, e0, e1] at h
-  simp only [hc hK6 k1_2] at h
+  simp only [hc firstIdx secondIdx] at h
   rw [e0, e1]
   refine div_ne_zero (fun h0 => h ?_) (pow_ne_zero _ ?_)
   · rw [map_eq_zero] at h0
@@ -627,13 +627,13 @@ theorem correctionValue_ne_zero_of_same_order {K F : Type} [Field K] [Field F] [
   · unfold n746359
     refine (lt_of_lt_of_le ?_
       (Finset.le_sup (f := fun i => w' (reindex_eq_ordered_or_swapped w' b i)) (Finset.mem_univ 0))).ne'
-    simpa [e0, zero_lt_iff] using hb hK6
+    simpa [e0, zero_lt_iff] using hb firstIdx
 
 theorem coordFunction_eq_along_edge_of_maximal {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] {D : Derivation K F F} {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u)
     (hu : AtNormalizedPlaces K u fun _ e => e = 0 ∨ 7 ≤ e) {B : Set F} (hB : fourthPowerBaseSet D u ⊆ B)
     (C : SquareStepGraph D B fun δ _ => fourthPowerComparisonSet D δ u) {L Θ : Γ} (hN : ∀ x, UniformValuationHypotheses u (C.S x) L Θ)
-    (hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ) (hNonneg10 : TruncatedValuationStability) (hYCast : MaximizerPersistsWithoutSymmetry) (hEZ : DirectionalOrderEstimates)
+    (hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ) (hStability2 : TruncatedValuationStability) (hYCast : MaximizerPersistsWithoutSymmetry) (hDirEst : DirectionalOrderEstimates)
     (e e' : Σ x, (C.S x).Dir) (he : C.Edge e e')
     (hx : ∀ y, maxSwappedBound D (C.S y).projectedUnitValuation (C.S y).δ0 u ≤ maxSwappedBound D (C.S e.1).projectedUnitValuation (C.S e.1).δ0 u)
     (hnm : ¬ HasNonconstantReduction u (C.S e.1)) :
@@ -642,40 +642,40 @@ theorem coordFunction_eq_along_edge_of_maximal {K F : Type} [Field K] [IsAlgClos
   obtain ⟨y, d'⟩ := e'
   dsimp only at hx hnm ⊢
   set M := maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u with hM
-  have hT := maximizer_satisfies_bound hs hu hB C hN hDataZ hNonneg10 hEZ x hx
+  have hT := maximizer_satisfies_bound hs hu hB C hN hDataZ hStability2 hDirEst x hx
   have h2 : (2 : F) ≠ 0 := by
     rw [← map_ofNat (algebraMap K F) 2]
     exact (map_ne_zero _).2 two_ne_zero
-  have hWeightAux4 : ∀ w : Valuation F Γ, w 2 ≠ 0 := fun w => (map_ne_zero w).2 h2
+  have hTwoNe9 : ∀ w : Valuation F Γ, w 2 ≠ 0 := fun w => (map_ne_zero w).2 h2
   have hΘ : Θ ≠ 0 := (hN x).2.2.1
-  have hPhiAux2 : (C.S x).projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≤ M := hT.1
-  have hMBound : M ≠ 0 := fun h0 => mul_ne_zero (pow_ne_zero 4 (hWeightAux4 _)) (pow_ne_zero 2 hΘ)
-    (le_antisymm (h0 ▸ hPhiAux2) zero_le')
-  have exists_period_representation2 : ∀ z : C.V, ∀ b, secondaryOrder (orderedDeltaFourthPowerValue D (C.S z).projectedUnitValuation (C.S z).δ0 b) = 0 := fun z b => by
+  have hLowerLeM : (C.S x).projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≤ M := hT.1
+  have hMNe10 : M ≠ 0 := fun h0 => mul_ne_zero (pow_ne_zero 4 (hTwoNe9 _)) (pow_ne_zero 2 hΘ)
+    (le_antisymm (h0 ▸ hLowerLeM) zero_le')
+  have hOrderZero15 : ∀ z : C.V, ∀ b, secondaryOrder (orderedDeltaFourthPowerValue D (C.S z).projectedUnitValuation (C.S z).δ0 b) = 0 := fun z b => by
     obtain ⟨g, hg⟩ := correctionValue_eq_valuation D (C.S z).projectedUnitValuation (C.S z).δ0 b
     rw [hg]
     exact (C.S z).real2 g
-  obtain ⟨b, hSizeEq2, hb⟩ : ∃ b ∈ [u, swapPairs3 u], orderedDeltaFourthPowerValue D (C.S x).projectedUnitValuation (C.S x).δ0 b = M := by
+  obtain ⟨b, hbMem47, hb⟩ : ∃ b ∈ [u, swapPairs3 u], orderedDeltaFourthPowerValue D (C.S x).projectedUnitValuation (C.S x).δ0 b = M := by
     rcases max_choice (orderedDeltaFourthPowerValue D (C.S x).projectedUnitValuation (C.S x).δ0 u) (orderedDeltaFourthPowerValue D (C.S x).projectedUnitValuation (C.S x).δ0 (swapPairs3 u))
       with h | h
     · exact ⟨u, by simp, by simp only [hM, maxSwappedBound]; exact h.symm⟩
     · exact ⟨swapPairs3 u, by simp, by simp only [hM, maxSwappedBound]; exact h.symm⟩
-  have hMod : secondaryOrder M = 0 := hb ▸ exists_period_representation2 x b
-  have hFlat3 := hYCast K F D u hs (C.S x) L Θ (hN x) (hDataZ x) hT hnm b hSizeEq2 hb d
+  have hMod : secondaryOrder M = 0 := hb ▸ hOrderZero15 x b
+  have hEstimate63 := hYCast K F D u hs (C.S x) L Θ (hN x) (hDataZ x) hT hnm b hbMem47 hb d
   obtain ⟨len, -, hBe⟩ := edge_correctionValue_shift hs C ⟨x, d⟩ ⟨y, d'⟩ he
-  obtain ⟨hOrderCoord, hNormAux3⟩ := hBe b hSizeEq2
-  dsimp only at hOrderCoord hNormAux3
-  rw [hFlat3, hMod] at hOrderCoord hNormAux3
-  simp only [neg_zero, Int.cast_zero, mul_zero, sub_zero] at hOrderCoord hNormAux3
+  obtain ⟨hOrderNe5, hNormAux3⟩ := hBe b hbMem47
+  dsimp only at hOrderNe5 hNormAux3
+  rw [hEstimate63, hMod] at hOrderNe5 hNormAux3
+  simp only [neg_zero, Int.cast_zero, mul_zero, sub_zero] at hOrderNe5 hNormAux3
   obtain ⟨hδ, -, l, -, hg⟩ := C.edge ⟨x, d⟩ ⟨y, d'⟩ he
-  have hDeltaPos : (C.S x).δ d = (C.S y).δ d' := hδ
+  have hDeltaEq18 : (C.S x).δ d = (C.S y).δ d' := hδ
   have hbu : ∀ i, ∃ k, b i = u k := by
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hSizeEq2
-    rcases hSizeEq2 with rfl | rfl
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hbMem47
+    rcases hbMem47 with rfl | rfl
     · exact fun i => ⟨i, rfl⟩
     · intro i; fin_cases i
       exacts [⟨2, rfl⟩, ⟨3, rfl⟩, ⟨0, rfl⟩, ⟨1, rfl⟩]
-  have hbNeZero : ∀ i, b i ≠ 0 := fun i => by
+  have hNonzero73 : ∀ i, b i ≠ 0 := fun i => by
     obtain ⟨k, hk⟩ := hbu i
     rw [hk]
     exact hs.ne k
@@ -689,37 +689,37 @@ theorem coordFunction_eq_along_edge_of_maximal {K F : Type} [Field K] [IsAlgClos
       (C.S y).w d' (b i) < (C.S y).w d' (b j) := fun i j => by
     have := (hg _ (hmem i j)).2.2
     dsimp only at this
-    rw [map_div₀, map_div₀, div_le_one₀ (zero_lt_iff.2 (by simpa using hbNeZero i)),
-      div_le_one₀ (zero_lt_iff.2 (by simpa using hbNeZero i))] at this
+    rw [map_div₀, map_div₀, div_le_one₀ (zero_lt_iff.2 (by simpa using hNonzero73 i)),
+      div_le_one₀ (zero_lt_iff.2 (by simpa using hNonzero73 i))] at this
     rw [← not_le, ← not_le, this]
   have hne' : orderedDeltaFourthPowerValue D ((C.S y).w d') ((C.S y).δ d') b ≠ 0 := by
-    rw [← hDeltaPos]
-    exact correctionValue_ne_zero_of_same_order D _ hbNeZero hcmp (hFlat3 ▸ hMBound)
-  have hExpBound : (C.S y).projectedUnitValuation 2 = (C.S x).projectedUnitValuation 2 := by
-    have hTwoM : (2 : F) ∈ fourthPowerComparisonSet D ((C.S x).δ d) u :=
+    rw [← hDeltaEq18]
+    exact correctionValue_ne_zero_of_same_order D _ hNonzero73 hcmp (hEstimate63 ▸ hMNe10)
+  have hBaseTwoEq : (C.S y).projectedUnitValuation 2 = (C.S x).projectedUnitValuation 2 := by
+    have hTwoMemComparisonSet : (2 : F) ∈ fourthPowerComparisonSet D ((C.S x).δ d) u :=
       mem_combos_of_mem (by norm_num) (List.mem_append_left _ (by unfold DiophantineExamples.comparisonList; simp))
-    obtain ⟨-, hLogTwo3, -⟩ := hg 2 hTwoM
-    dsimp only at hLogTwo3
-    have hc : ∀ z (hInvol : (C.S z).Dir), secondaryOrder ((C.S z).w hInvol 2) = 0 := fun z hInvol => by
-      have := (C.S z).const hInvol 2
+    obtain ⟨-, hTwoComparison, -⟩ := hg 2 hTwoMemComparisonSet
+    dsimp only at hTwoComparison
+    have hc : ∀ z (dir4 : (C.S z).Dir), secondaryOrder ((C.S z).w dir4 2) = 0 := fun z dir4 => by
+      have := (C.S z).const dir4 2
       rwa [map_ofNat] at this
-    rw [hc] at hLogTwo3
-    simp only [Int.cast_zero, mul_zero, sub_zero] at hLogTwo3
-    apply eq_of_dim_eq_of_order_eq (hWeightAux4 _) (hWeightAux4 _)
-    · rw [← (C.S y).size d' 2, hLogTwo3, (C.S x).size d 2]
+    rw [hc] at hTwoComparison
+    simp only [Int.cast_zero, mul_zero, sub_zero] at hTwoComparison
+    apply eq_of_dim_eq_of_order_eq (hTwoNe9 _) (hTwoNe9 _)
+    · rw [← (C.S y).size d' 2, hTwoComparison, (C.S x).size d 2]
     · rw [(C.S y).real2, (C.S x).real2]
-  obtain ⟨-, Y, hYNonneg, hYBound25, hStrictUpper2, hYOrder2⟩ := hNonneg10 K F D u hs (C.S y) L Θ (hN y) (hDataZ y)
-  have hYComparison : Y < M := lt_of_lt_of_le hStrictUpper2 (max_le (hx y) (by rw [hExpBound]; exact hPhiAux2))
+  obtain ⟨-, Y, hValNe27, hYBound25, hStrictUpper2, hYOrder2⟩ := hStability2 K F D u hs (C.S y) L Θ (hN y) (hDataZ y)
+  have hYLtM : Y < M := lt_of_lt_of_le hStrictUpper2 (max_le (hx y) (by rw [hBaseTwoEq]; exact hLowerLeM))
   have hDimEq14 : size2 Y < size2 M := by
-    rcases (lt_iff_dim_lt_or_order_gt hYNonneg hMBound).1 hYComparison with h | ⟨-, h⟩
+    rcases (lt_iff_dim_lt_or_order_gt hValNe27 hMNe10).1 hYLtM with h | ⟨-, h⟩
     · exact h
     · rw [hMod, hYBound25] at h
       exact absurd h (lt_irrefl _)
-  have heEstimate2 : max (orderedDeltaFourthPowerValue D ((C.S y).w d') ((C.S y).δ d') b) Y =
+  have hMaxOrderedValueEq : max (orderedDeltaFourthPowerValue D ((C.S y).w d') ((C.S y).δ d') b) Y =
       orderedDeltaFourthPowerValue D ((C.S y).w d') ((C.S y).δ d') b :=
-    max_eq_left ((lt_iff_dim_lt_or_order_gt hYNonneg hne').2 (.inl (hNormAux3 ▸ hDimEq14))).le
-  have hy := hYOrder2 d' b hSizeEq2
-  rw [heEstimate2, hNormAux3] at hy
+    max_eq_left ((lt_iff_dim_lt_or_order_gt hValNe27 hne').2 (.inl (hNormAux3 ▸ hDimEq14))).le
+  have hy := hYOrder2 d' b hbMem47
+  rw [hMaxOrderedValueEq, hNormAux3] at hy
   have hy0 : Y < orderedDeltaFourthPowerValue D (C.S y).projectedUnitValuation (C.S y).δ0 b := by
     rcases lt_or_ge Y (orderedDeltaFourthPowerValue D (C.S y).projectedUnitValuation (C.S y).δ0 b) with h | hle
     · exact h
@@ -727,18 +727,18 @@ theorem coordFunction_eq_along_edge_of_maximal {K F : Type} [Field K] [IsAlgClos
     linarith
   rw [max_eq_left hy0.le] at hy
   have heq : orderedDeltaFourthPowerValue D (C.S y).projectedUnitValuation (C.S y).δ0 b = M :=
-    eq_of_dim_eq_of_order_eq (zero_le'.trans_lt hy0).ne' hMBound hy.symm (by rw [exists_period_representation2, hMod])
+    eq_of_dim_eq_of_order_eq (zero_le'.trans_lt hy0).ne' hMNe10 hy.symm (by rw [hOrderZero15, hMod])
   refine le_antisymm (hx y) ?_
   rw [← heq]
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hSizeEq2
-  rcases hSizeEq2 with h | h <;> rw [h] <;> unfold maxSwappedBound
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hbMem47
+  rcases hbMem47 with h | h <;> rw [h] <;> unfold maxSwappedBound
   exacts [le_max_left _ _, le_max_right _ _]
 
 theorem exists_symmetric_maximizer {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) (hu : AtNormalizedPlaces K u fun _ e => e = 0
         ∨ 7 ≤ e)
     {B : Set F} (hB : fourthPowerBaseSet D u ⊆ B) (C : SquareStepGraph D B fun δ _ => fourthPowerComparisonSet D δ u) {L Θ : Γ}
-    (hN : ∀ x, UniformValuationHypotheses u (C.S x) L Θ) (hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ) (hNonneg10 : TruncatedValuationStability) (hYCast : MaximizerPersistsWithoutSymmetry) (hEZ :
+    (hN : ∀ x, UniformValuationHypotheses u (C.S x) L Θ) (hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ) (hStability2 : TruncatedValuationStability) (hYCast : MaximizerPersistsWithoutSymmetry) (hDirEst :
         DirectionalOrderEstimates) :
     ∃ x, HasNonconstantReduction u (C.S x) ∧ ∀ y, maxSwappedBound D (C.S y).projectedUnitValuation (C.S y).δ0 u ≤ maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u := by
   have := C.finite
@@ -755,12 +755,12 @@ theorem exists_symmetric_maximizer {K F : Type} [Field K] [IsAlgClosed K] [CharZ
     have hnm : ¬ HasNonconstantReduction u (C.S e.1) := fun hm => by
       obtain ⟨y, hy⟩ := hNonzero _ hm
       exact absurd (hx y) (not_le.2 hy)
-    rw [coordFunction_eq_along_edge_of_maximal hs hu hB C hN hDataZ hNonneg10 hYCast hEZ e e' he hx hnm, h]
-  obtain ⟨originalWittFamily, hm⟩ := exists_labelSymmetric_vertex hs hB C
-  have imported_bound_spec := induction_on_edges C (fun y => maxSwappedBound D (C.S y).projectedUnitValuation (C.S y).δ0 u =
-    maxSwappedBound D (C.S x0).projectedUnitValuation (C.S x0).δ0 u) step rfl originalWittFamily
-  obtain ⟨y, hy⟩ := hNonzero originalWittFamily hm
-  exact absurd (imported_bound_spec ▸ hx0 y trivial) (not_le.2 hy)
+    rw [coordFunction_eq_along_edge_of_maximal hs hu hB C hN hDataZ hStability2 hYCast hDirEst e e' he hx hnm, h]
+  obtain ⟨maximizer, hm⟩ := exists_labelSymmetric_vertex hs hB C
+  have hEdge5 := induction_on_edges C (fun y => maxSwappedBound D (C.S y).projectedUnitValuation (C.S y).δ0 u =
+    maxSwappedBound D (C.S x0).projectedUnitValuation (C.S x0).δ0 u) step rfl maximizer
+  obtain ⟨y, hy⟩ := hNonzero maximizer hm
+  exact absurd (hEdge5 ▸ hx0 y trivial) (not_le.2 hy)
 
 theorem mem_pair_entries_perm {F : Type} {u b : Fin 4 → F} (hb : b ∈ [u, swapPairs3 u]) (i : Fin 4) :
     (∃ k, b i = u k) ∧ ∃ k, u i = b k := by
@@ -781,17 +781,17 @@ theorem valuation_pair_sums_eq {F : Type} [Field F] {u b : Fin 4 → F} (hsum : 
   · rw [List.mem_singleton.1 h]; exact ⟨e, rfl⟩
 
 theorem small_pair_forces_large_pair {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F) (N : Γ)
-    (hle : ∀ i, w (a i) ≤ N) (hex : ∃ i, w (a i) = N) (hPair2 : w (a 0 + a 1) < N)
+    (hle : ∀ i, w (a i) ≤ N) (hex : ∃ i, w (a i) = N) (hPairLt2 : w (a 0 + a 1) < N)
     (h23 : w (a 2 + a 3) < N) (h : w (a 0) < N ∨ w (a 1) < N) :
     w (a 0) < N ∧ w (a 1) < N ∧ w (a 2) = N ∧ w (a 3) = N := by
   have h0 : w (a 0) < N ∧ w (a 1) < N := by
     rcases h with h | h
     · refine ⟨h, lt_of_le_of_ne (hle 1) fun e => ?_⟩
       have := Valuation.map_add_eq_of_lt_right w (show w (a 0) < w (a 1) by rw [e]; exact h)
-      exact absurd hPair2 (by rw [this, e]; exact lt_irrefl _)
+      exact absurd hPairLt2 (by rw [this, e]; exact lt_irrefl _)
     · refine ⟨lt_of_le_of_ne (hle 0) fun e => ?_, h⟩
       have := Valuation.map_add_eq_of_lt_left w (show w (a 1) < w (a 0) by rw [e]; exact h)
-      exact absurd hPair2 (by rw [this, e]; exact lt_irrefl _)
+      exact absurd hPairLt2 (by rw [this, e]; exact lt_irrefl _)
   obtain ⟨i, hi⟩ := hex
   have hi' : w (a 2) = N ∨ w (a 3) = N := by
     fin_cases i
@@ -805,28 +805,28 @@ theorem small_pair_forces_large_pair {F : Type} [Field F] (w : Valuation F Γ) (
     exact absurd h23 (by rw [this, hi]; exact lt_irrefl _)
 
 theorem rearranged_small_pair_forces_large {F : Type} [Field F] (w : Valuation F Γ) {u b : Fin 4 → F}
-    (hsum : ∑ i, u i = 0) (hb : b ∈ [u, swapPairs3 u]) (hPair2 : w (u 0 + u 1) < n746359 w u)
+    (hsum : ∑ i, u i = 0) (hb : b ∈ [u, swapPairs3 u]) (hPairLt2 : w (u 0 + u 1) < n746359 w u)
     (h : w (b 0) < n746359 w u ∨ w (b 1) < n746359 w u) :
     w (b 0) < n746359 w u ∧ w (b 1) < n746359 w u ∧ w (b 2) = n746359 w u ∧ w (b 3) = n746359 w u := by
   have hle : ∀ i, w (u i) ≤ n746359 w u := fun i =>
     Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
   obtain ⟨j, -, hj⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun i => w (u i)
-  obtain ⟨hInvBounds, hPP23Le⟩ := valuation_pair_sums_eq hsum hb w
+  obtain ⟨hFirstPairSumVal, hSecondPairSumVal⟩ := valuation_pair_sums_eq hsum hb w
   obtain ⟨k, hk⟩ := (mem_pair_entries_perm hb j).2
   exact small_pair_forces_large_pair w b _
     (fun i => by obtain ⟨l, hl⟩ := (mem_pair_entries_perm hb i).1; rw [hl]; exact hle l)
-    ⟨k, by rw [← hk]; exact hj.symm⟩ (by rw [hInvBounds]; exact hPair2) (by rw [hPP23Le]; exact hPair2) h
+    ⟨k, by rw [← hk]; exact hj.symm⟩ (by rw [hFirstPairSumVal]; exact hPairLt2) (by rw [hSecondPairSumVal]; exact hPairLt2) h
 
 theorem not_labelSymmetry_of_small_pair {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
-    {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) (hPair2 : S.projectedUnitValuation (u 0 + u 1) < n746359 S.projectedUnitValuation u)
+    {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) (hPairLt2 : S.projectedUnitValuation (u 0 + u 1) < n746359 S.projectedUnitValuation u)
     (h : (S.projectedUnitValuation (u 0) < n746359 S.projectedUnitValuation u ∧ S.projectedUnitValuation (u 1) < n746359 S.projectedUnitValuation u) ∨
       (S.projectedUnitValuation (u 2) < n746359 S.projectedUnitValuation u ∧ S.projectedUnitValuation (u 3) < n746359 S.projectedUnitValuation u)) : ¬ HasNonconstantReduction u S := by
   rintro ⟨i, j, hi, hj⟩
   have hsum := hs.eq
   rw [Fin.sum_univ_four] at hsum
   have h23 : S.projectedUnitValuation (u 2 + u 3) < n746359 S.projectedUnitValuation u := by
-    rw [show u 2 + u 3 = -(u 0 + u 1) by linear_combination hsum, Valuation.map_neg]; exact hPair2
-  have hAux2 : S.projectedUnitValuation (u 1 + u 0) < n746359 S.projectedUnitValuation u := by rw [add_comm]; exact hPair2
+    rw [show u 2 + u 3 = -(u 0 + u 1) by linear_combination hsum, Valuation.map_neg]; exact hPairLt2
+  have hReversedPairSumLtMax : S.projectedUnitValuation (u 1 + u 0) < n746359 S.projectedUnitValuation u := by rw [add_comm]; exact hPairLt2
   have h32 : S.projectedUnitValuation (u 3 + u 2) < n746359 S.projectedUnitValuation u := by rw [add_comm]; exact h23
   have hNonzero : ∀ k, u k ≠ 0 := hs.ne
   have pos : 0 < S.projectedUnitValuation (u i) := zero_lt_iff.2 ((map_ne_zero S.projectedUnitValuation).2 (hNonzero i))
@@ -838,28 +838,28 @@ theorem not_labelSymmetry_of_small_pair {K F : Type} [Field K] [Field F] [Algebr
   have c2 : S.projectedUnitValuation (u j + u i) < n746359 S.projectedUnitValuation u → False := fun c => hj (-1) (by
     rw [map_neg, map_one, sub_neg_eq_add, div_add_one (hNonzero i), map_div₀, div_lt_one₀ pos, hi]
     exact c)
-  rcases h with ⟨relativeMass, l1⟩ | ⟨routing_lower_bound, routing_index_count_le_two_pow_T⟩
+  rcases h with ⟨hLeftFirst, l1⟩ | ⟨hCaseB2, hCaseAux⟩
   · fin_cases i <;> fin_cases j <;>
       first
         | exact c1 rfl
-        | exact no relativeMass
+        | exact no hLeftFirst
         | exact no l1
-        | exact c0 relativeMass
+        | exact c0 hLeftFirst
         | exact c0 l1
         | exact c2 h23
         | exact c2 h32
   · fin_cases i <;> fin_cases j <;>
       first
         | exact c1 rfl
-        | exact no routing_lower_bound
-        | exact no routing_index_count_le_two_pow_T
-        | exact c0 routing_lower_bound
-        | exact c0 routing_index_count_le_two_pow_T
-        | exact c2 hPair2
-        | exact c2 hAux2
+        | exact no hCaseB2
+        | exact no hCaseAux
+        | exact c0 hCaseB2
+        | exact c0 hCaseAux
+        | exact c2 hPairLt2
+        | exact c2 hReversedPairSumLtMax
 
 theorem all_entries_max_of_symmetry {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
-    {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) (hPair2 : S.projectedUnitValuation (u 0 + u 1) < n746359 S.projectedUnitValuation u)
+    {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) (hPairLt2 : S.projectedUnitValuation (u 0 + u 1) < n746359 S.projectedUnitValuation u)
     (hM : HasNonconstantReduction u S) (k : Fin 4) : S.projectedUnitValuation (u k) = n746359 S.projectedUnitValuation u := by
   have hle : ∀ i, S.projectedUnitValuation (u i) ≤ n746359 S.projectedUnitValuation u := fun i =>
     Finset.le_sup (f := fun i => S.projectedUnitValuation (u i)) (Finset.mem_univ i)
@@ -867,26 +867,26 @@ theorem all_entries_max_of_symmetry {K F : Type} [Field K] [Field F] [Algebra K 
   have ha : swapPairs3 u ∈ [u, swapPairs3 u] := List.mem_cons_of_mem _ (List.mem_singleton.2 rfl)
   by_contra hk
   have lt := lt_of_le_of_ne (hle k) hk
-  apply not_labelSymmetry_of_small_pair hs S hPair2 _ hM
+  apply not_labelSymmetry_of_small_pair hs S hPairLt2 _ hM
   fin_cases k
-  · have r := rearranged_small_pair_forces_large S.projectedUnitValuation hs.eq hu hPair2 (.inl lt); exact .inl ⟨r.1, r.2.1⟩
-  · have r := rearranged_small_pair_forces_large S.projectedUnitValuation hs.eq hu hPair2 (.inr lt); exact .inl ⟨r.1, r.2.1⟩
-  · have r := rearranged_small_pair_forces_large S.projectedUnitValuation hs.eq ha hPair2 (.inl lt); exact .inr ⟨r.1, r.2.1⟩
-  · have r := rearranged_small_pair_forces_large S.projectedUnitValuation hs.eq ha hPair2 (.inr lt); exact .inr ⟨r.1, r.2.1⟩
+  · have r := rearranged_small_pair_forces_large S.projectedUnitValuation hs.eq hu hPairLt2 (.inl lt); exact .inl ⟨r.1, r.2.1⟩
+  · have r := rearranged_small_pair_forces_large S.projectedUnitValuation hs.eq hu hPairLt2 (.inr lt); exact .inl ⟨r.1, r.2.1⟩
+  · have r := rearranged_small_pair_forces_large S.projectedUnitValuation hs.eq ha hPairLt2 (.inl lt); exact .inr ⟨r.1, r.2.1⟩
+  · have r := rearranged_small_pair_forces_large S.projectedUnitValuation hs.eq ha hPairLt2 (.inr lt); exact .inr ⟨r.1, r.2.1⟩
 
 theorem not_symmetry_and_eq_of_lt {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
-    {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) (hPair2 : S.projectedUnitValuation (u 0 + u 1) < n746359 S.projectedUnitValuation u)
+    {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) (hPairLt2 : S.projectedUnitValuation (u 0 + u 1) < n746359 S.projectedUnitValuation u)
     {b : Fin 4 → F} (hb : b ∈ [u, swapPairs3 u]) (hlt : S.projectedUnitValuation (b 1) < S.projectedUnitValuation (b 3)) :
     ¬ HasNonconstantReduction u S ∧ S.projectedUnitValuation (b 2) = S.projectedUnitValuation (b 3) := by
-  have hStepLe9 : S.projectedUnitValuation (b 3) ≤ n746359 S.projectedUnitValuation u := by
+  have hBThreeLeMax : S.projectedUnitValuation (b 3) ≤ n746359 S.projectedUnitValuation u := by
     obtain ⟨l, hl⟩ := (mem_pair_entries_perm hb 3).1
     rw [hl]; exact Finset.le_sup (f := fun i => S.projectedUnitValuation (u i)) (Finset.mem_univ l)
-  obtain ⟨hrZeroCond, r1, r2, hImageEq2⟩ :=
-    rearranged_small_pair_forces_large S.projectedUnitValuation hs.eq hb hPair2 (.inr (lt_of_lt_of_le hlt hStepLe9))
-  refine ⟨not_labelSymmetry_of_small_pair hs S hPair2 ?_, r2.trans hImageEq2.symm⟩
+  obtain ⟨hRearrangedZero, r1, r2, hRearrangedThree⟩ :=
+    rearranged_small_pair_forces_large S.projectedUnitValuation hs.eq hb hPairLt2 (.inr (lt_of_lt_of_le hlt hBThreeLeMax))
+  refine ⟨not_labelSymmetry_of_small_pair hs S hPairLt2 ?_, r2.trans hRearrangedThree.symm⟩
   rcases List.mem_cons.1 hb with rfl | h
-  · exact .inl ⟨hrZeroCond, r1⟩
-  · rw [List.mem_singleton.1 h] at hrZeroCond r1; exact .inr ⟨hrZeroCond, r1⟩
+  · exact .inl ⟨hRearrangedZero, r1⟩
+  · rw [List.mem_singleton.1 h] at hRearrangedZero r1; exact .inr ⟨hRearrangedZero, r1⟩
 
 theorem order_correction_eq_zero {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) (δ : F → F) (a : Fin 4 → F) : secondaryOrder (hTripleLeQuadruple D S.projectedUnitValuation δ a) = 0 := by
@@ -976,15 +976,15 @@ theorem base_two_eq_along_edge {K F : Type} [Field K] [CharZero K] [Field F] [Al
 
 theorem correctionValue_ne_zero_of_entries {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w w' : Valuation F Γ) (δ : F → F) {u b : Fin 4 → F} (hu : ∀ i, u i ≠ 0)
-    (hMul3 : ∀ i, ∃ k, b i = u k) (hcmp : ∀ k l, (w (u k) < w (u l) ↔ w' (u k) < w' (u l)))
+    (hPerm8 : ∀ i, ∃ k, b i = u k) (hcmp : ∀ k l, (w (u k) < w (u l) ↔ w' (u k) < w' (u l)))
     (h : orderedDeltaFourthPowerValue D w δ b ≠ 0) : orderedDeltaFourthPowerValue D w' δ b ≠ 0 := by
   have hb' : ∀ i j, (w (b i) < w (b j) ↔ w' (b i) < w' (b j)) := fun i j => by
-    obtain ⟨k, hk⟩ := hMul3 i; obtain ⟨l, hl⟩ := hMul3 j; rw [hk, hl]; exact hcmp k l
-  have hAMem2 : ∀ i, ∃ k, reindex_eq_ordered_or_swapped w' b i = u k := fun i => by unfold reindex_eq_ordered_or_swapped; exact hMul3 _
+    obtain ⟨k, hk⟩ := hPerm8 i; obtain ⟨l, hl⟩ := hPerm8 j; rw [hk, hl]; exact hcmp k l
+  have hReindexedEntriesMem : ∀ i, ∃ k, reindex_eq_ordered_or_swapped w' b i = u k := fun i => by unfold reindex_eq_ordered_or_swapped; exact hPerm8 _
   have ha' : ∀ i j, (w (reindex_eq_ordered_or_swapped w' b i) < w (reindex_eq_ordered_or_swapped w' b j) ↔ w' (reindex_eq_ordered_or_swapped w' b i) < w' (reindex_eq_ordered_or_swapped w' b j)) :=
     fun i j => by
-      obtain ⟨k, hk⟩ := hAMem2 i; obtain ⟨l, hl⟩ := hAMem2 j; rw [hk, hl]; exact hcmp k l
-  have ha0 : ∀ i, reindex_eq_ordered_or_swapped w' b i ≠ 0 := fun i => by obtain ⟨k, hk⟩ := hAMem2 i; rw [hk]; exact hu k
+      obtain ⟨k, hk⟩ := hReindexedEntriesMem i; obtain ⟨l, hl⟩ := hReindexedEntriesMem j; rw [hk, hl]; exact hcmp k l
+  have ha0 : ∀ i, reindex_eq_ordered_or_swapped w' b i ≠ 0 := fun i => by obtain ⟨k, hk⟩ := hReindexedEntriesMem i; rw [hk]; exact hu k
   unfold orderedDeltaFourthPowerValue hTripleLeQuadruple at h ⊢
   rw [sortPairs_eq_of_same_comparisons w w' b hb'] at h
   simp only [ha' 0 1] at h
@@ -994,66 +994,66 @@ theorem correctionValue_ne_zero_of_entries {K F : Type} [Field K] [Field F] [Alg
       (Finset.le_sup (f := fun i => w' (reindex_eq_ordered_or_swapped w' b i)) (Finset.mem_univ 0))).ne'
 
 theorem base_correction_eq_of_directional_max {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F]
-    [Algebra K F] {D : Derivation K F F} {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) (hNonneg10 : TruncatedValuationStability) {L Θ :
+    [Algebra K F] {D : Derivation K F F} {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) (hStability2 : TruncatedValuationStability) {L Θ :
         Γ}
-    (S : DirectionalValuationSystem 2 K F D) (hN : UniformValuationHypotheses u S L Θ) (hDataZ : UniformFourthPowerBound u S Θ) {M : Γ} (hMBound : M ≠ 0)
-    (hMod : secondaryOrder M = 0) (hPhiAux2 : S.projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≤ M) (hYY : maxSwappedBound D S.projectedUnitValuation S.δ0 u ≤ M)
+    (S : DirectionalValuationSystem 2 K F D) (hN : UniformValuationHypotheses u S L Θ) (hDataZ : UniformFourthPowerBound u S Θ) {M : Γ} (hMNe10 : M ≠ 0)
+    (hMod : secondaryOrder M = 0) (hLowerLeM : S.projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≤ M) (hCoordLe4 : maxSwappedBound D S.projectedUnitValuation S.δ0 u ≤ M)
     {b : Fin 4 → F} (hb : b ∈ [u, swapPairs3 u]) (d : S.Dir) (hd : orderedDeltaFourthPowerValue D (S.w d) (S.δ d) b = M) :
     orderedDeltaFourthPowerValue D S.projectedUnitValuation S.δ0 b = M := by
-  obtain ⟨-, Y, hYNonneg, hYBound25, hStrictUpper2, hYOrder2⟩ := hNonneg10 K F D u hs S L Θ hN hDataZ
-  have hYComparison : Y < M := lt_of_lt_of_le hStrictUpper2 (max_le hYY hPhiAux2)
+  obtain ⟨-, Y, hValNe27, hYBound25, hStrictUpper2, hYOrder2⟩ := hStability2 K F D u hs S L Θ hN hDataZ
+  have hYLtM : Y < M := lt_of_lt_of_le hStrictUpper2 (max_le hCoordLe4 hLowerLeM)
   have hDimEq14 : size2 Y < size2 M := by
-    rcases (lt_iff_dim_lt_or_order_gt hYNonneg hMBound).1 hYComparison with h | h
+    rcases (lt_iff_dim_lt_or_order_gt hValNe27 hMNe10).1 hYLtM with h | h
     · exact h
     · rw [hMod, hYBound25] at h; exact absurd h.2 (lt_irrefl _)
   have e := hYOrder2 d b hb
-  rw [hd, max_eq_left hYComparison.le] at e
+  rw [hd, max_eq_left hYLtM.le] at e
   have hz : secondaryOrder (orderedDeltaFourthPowerValue D S.projectedUnitValuation S.δ0 b) = 0 := order_correction_eq_zero S S.δ0 _
   rcases le_or_gt (orderedDeltaFourthPowerValue D S.projectedUnitValuation S.δ0 b) Y with c | c
   · rw [max_eq_right c] at e; linarith
   · rw [max_eq_left c.le] at e
-    exact eq_of_dim_eq_of_order_eq (lt_of_le_of_lt zero_le c).ne' hMBound e.symm (by rw [hz, hMod])
+    exact eq_of_dim_eq_of_order_eq (lt_of_le_of_lt zero_le c).ne' hMNe10 e.symm (by rw [hz, hMod])
 
 theorem order_sorted_ratio_ne_zero {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] {D : Derivation K F F} {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u)
-    (hu : AtNormalizedPlaces K u fun _ e => e = 0 ∨ 7 ≤ e) {L Θ : Γ} (hEZ : DirectionalOrderEstimates) (S : DirectionalValuationSystem 2 K F D)
-    (hN : UniformValuationHypotheses u S L Θ) (d : S.Dir) (q : F → F) (productConfig : HasCompatibleBoundaryPlace S q (fourthPowerComparisonSet D (S.δ d) u) d)
+    (hu : AtNormalizedPlaces K u fun _ e => e = 0 ∨ 7 ≤ e) {L Θ : Γ} (hDirEst : DirectionalOrderEstimates) (S : DirectionalValuationSystem 2 K F D)
+    (hN : UniformValuationHypotheses u S L Θ) (d : S.Dir) (q : F → F) (hBoundary14 : HasCompatibleBoundaryPlace S q (fourthPowerComparisonSet D (S.δ d) u) d)
     {b : Fin 4 → F} (hb : b ∈ [u, swapPairs3 u]) (hpos : 0 < secondaryOrder (S.w d (b 1 / b 3)))
     (hlg : size2 (S.w d (b 2)) = size2 (S.w d (b 3))) :
     secondaryOrder (S.w d (reindex_eq_ordered_or_swapped (S.w d) b 0 / reindex_eq_ordered_or_swapped (S.w d) b 1)) ≠ 0 := by
-  have hNonneg6 : ∀ i, b i ≠ 0 := fun i => by
+  have hEntryNe6 : ∀ i, b i ≠ 0 := fun i => by
     obtain ⟨k, hk⟩ := (mem_pair_entries_perm hb i).1; rw [hk]; exact hs.ne k
   have hmem : reindex_eq_ordered_or_swapped (S.w d) b ∈ [reindex_eq_ordered_or_swapped (S.w d) u, swapPairs3 (reindex_eq_ordered_or_swapped (S.w d) u)] := by
     rcases List.mem_cons.1 hb with rfl | h
     · exact List.mem_cons_self ..
     · rw [List.mem_singleton.1 h, sortPairs_comm_swapHalves]
       exact List.mem_cons_of_mem _ (List.mem_singleton.2 rfl)
-  have h13 := ((hEZ K F D u hs S L Θ hN hu d q productConfig) _ hmem).1
+  have h13 := ((hDirEst K F D u hs S L Θ hN hu d q hBoundary14) _ hmem).1
   obtain ⟨v0, v1, v3⟩ := sortPairs_entries (S.w d) b
   rw [v1, v3] at h13
   rw [v0, v1]
-  have one_le_Co : secondaryOrder (S.w d (if S.w d (b 3) < S.w d (b 2) then b 2 else b 3)) ≤ secondaryOrder (S.w d (b 3)) := by
+  have hSelectedOrderLeThree : secondaryOrder (S.w d (if S.w d (b 3) < S.w d (b 2) then b 2 else b 3)) ≤ secondaryOrder (S.w d (b 3)) := by
     split_ifs with h
-    · rcases (lt_iff_dim_lt_or_order_gt ((map_ne_zero _).2 (hNonneg6 3)) ((map_ne_zero _).2 (hNonneg6 2))).1 h with h' | h'
+    · rcases (lt_iff_dim_lt_or_order_gt ((map_ne_zero _).2 (hEntryNe6 3)) ((map_ne_zero _).2 (hEntryNe6 2))).1 h with h' | h'
       · exact absurd hlg (ne_of_gt h')
       · exact h'.2.le
     · exact le_refl _
-  have sampleDegrees : (if S.w d (b 3) < S.w d (b 2) then b 2 else b 3) ≠ 0 := by
-    split_ifs <;> exact hNonneg6 _
-  generalize hc3 : (if S.w d (b 3) < S.w d (b 2) then b 2 else b 3) = finiteness_branch_of_auxiliary_results at h13 one_le_Co sampleDegrees
-  rw [order_valuation_div _ (hNonneg6 1) (hNonneg6 3)] at hpos
-  by_cases hPair2 : S.w d (b 1) < S.w d (b 0)
-  · rw [if_pos hPair2, if_pos hPair2, order_valuation_div _ (hNonneg6 1) (hNonneg6 0)]
-    rw [if_pos hPair2, order_valuation_div _ (hNonneg6 0) sampleDegrees] at h13
+  have hSelectedNeZero : (if S.w d (b 3) < S.w d (b 2) then b 2 else b 3) ≠ 0 := by
+    split_ifs <;> exact hEntryNe6 _
+  generalize hc3 : (if S.w d (b 3) < S.w d (b 2) then b 2 else b 3) = hFineThree at h13 hSelectedOrderLeThree hSelectedNeZero
+  rw [order_valuation_div _ (hEntryNe6 1) (hEntryNe6 3)] at hpos
+  by_cases hPairLt2 : S.w d (b 1) < S.w d (b 0)
+  · rw [if_pos hPairLt2, if_pos hPairLt2, order_valuation_div _ (hEntryNe6 1) (hEntryNe6 0)]
+    rw [if_pos hPairLt2, order_valuation_div _ (hEntryNe6 0) hSelectedNeZero] at h13
     omega
-  · rw [if_neg hPair2, order_valuation_div _ (hNonneg6 1) sampleDegrees] at h13
+  · rw [if_neg hPairLt2, order_valuation_div _ (hEntryNe6 1) hSelectedNeZero] at h13
     omega
 
 theorem maximizer_reaches_large_correction {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) (hu : AtNormalizedPlaces K u fun _ e => e = 0
         ∨ 7 ≤ e)
     {B : Set F} (hB : fourthPowerBaseSet D u ⊆ B) (C : SquareStepGraph D B fun δ _ => fourthPowerComparisonSet D δ u) {L Θ : Γ}
-    (hN : ∀ x, UniformValuationHypotheses u (C.S x) L Θ) (hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ) (hNonneg10 : TruncatedValuationStability) (hYCast : MaximizerPersistsWithoutSymmetry) (hEZ :
+    (hN : ∀ x, UniformValuationHypotheses u (C.S x) L Θ) (hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ) (hStability2 : TruncatedValuationStability) (hYCast : MaximizerPersistsWithoutSymmetry) (hDirEst :
         DirectionalOrderEstimates) (x : C.V) (hM : HasNonconstantReduction u (C.S x))
     (hx : ∀ y, maxSwappedBound D (C.S y).projectedUnitValuation (C.S y).δ0 u ≤ maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u) (b : Fin 4 → F) (hb : b
         ∈ [u, swapPairs3 u]) (d : (C.S x).Dir)
@@ -1067,22 +1067,22 @@ theorem maximizer_reaches_large_correction {K F : Type} [Field K] [IsAlgClosed K
       secondaryOrder ((C.S y).w d' (reindex_eq_ordered_or_swapped ((C.S y).w d') b 0 / reindex_eq_ordered_or_swapped ((C.S y).w d') b 1)) ≠ 0 := by
   have hfin := C.finite
   have hu0 : ∀ i, u i ≠ 0 := hs.ne
-  have hMul3 := mem_pair_entries_perm hb
-  have hNonneg6 : ∀ i, b i ≠ 0 := fun i => by obtain ⟨k, hk⟩ := (hMul3 i).1; rw [hk]; exact hu0 k
+  have hPerm8 := mem_pair_entries_perm hb
+  have hEntryNe6 : ∀ i, b i ≠ 0 := fun i => by obtain ⟨k, hk⟩ := (hPerm8 i).1; rw [hk]; exact hu0 k
   have hg : ∀ δ, b 1 / b 3 ∈ fourthPowerComparisonSet D δ u := fun δ => by
-    obtain ⟨k, hk⟩ := (hMul3 1).1; obtain ⟨l, hl⟩ := (hMul3 3).1
+    obtain ⟨k, hk⟩ := (hPerm8 1).1; obtain ⟨l, hl⟩ := (hPerm8 3).1
     rw [hk, hl]; exact ratio_mem_boundedSet D δ hu0 k l
-  have hgne : b 1 / b 3 ≠ 0 := div_ne_zero (hNonneg6 1) (hNonneg6 3)
-  have hAux10 : ∀ y, (C.S y).projectedUnitValuation (u 0 + u 1) < n746359 (C.S y).projectedUnitValuation u := fun y => (hN y).2.2.2.2.2.1.2.1
-  have hTMul2 := maximizer_satisfies_bound hs hu hB C hN hDataZ hNonneg10 hEZ x hx
+  have hgne : b 1 / b 3 ≠ 0 := div_ne_zero (hEntryNe6 1) (hEntryNe6 3)
+  have hSmallSum3 : ∀ y, (C.S y).projectedUnitValuation (u 0 + u 1) < n746359 (C.S y).projectedUnitValuation u := fun y => (hN y).2.2.2.2.2.1.2.1
+  have hMaximizerBound2 := maximizer_satisfies_bound hs hu hB C hN hDataZ hStability2 hDirEst x hx
   set M := maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u with hMDef
-  have hThetaProductNeZero : (C.S x).projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≠ 0 :=
+  have hTwoThetaProductNeZero : (C.S x).projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ ((map_ne_zero _).2 (two_ne_zero_of_algebra2 K)))
       (pow_ne_zero _ (hN x).2.2.1)
-  have hMBound : M ≠ 0 := (lt_of_lt_of_le (zero_lt_iff.2 hThetaProductNeZero) hTMul2.1).ne'
+  have hMNe10 : M ≠ 0 := (lt_of_lt_of_le (zero_lt_iff.2 hTwoThetaProductNeZero) hMaximizerBound2.1).ne'
   have hMod : secondaryOrder M = 0 := order_coordFunction_eq_zero_general _ _ _
   have hTop : ∀ y, maxSwappedBound D (C.S y).projectedUnitValuation (C.S y).δ0 u = M → DeltaMaximumBounds u (C.S y) Θ := fun y hy =>
-    maximizer_satisfies_bound hs hu hB C hN hDataZ hNonneg10 hEZ y (fun z => (hx z).trans hy.ge)
+    maximizer_satisfies_bound hs hu hB C hN hDataZ hStability2 hDirEst y (fun z => (hx z).trans hy.ge)
   have key : ∀ n : ℕ, ∀ (y : C.V) (e : (C.S y).Dir),
       {z | size2 ((C.S z).projectedUnitValuation (b 1 / b 3)) < size2 ((C.S y).projectedUnitValuation (b 1 / b 3))}.ncard < n →
       maxSwappedBound D (C.S y).projectedUnitValuation (C.S y).δ0 u = M → size2 ((C.S y).projectedUnitValuation (b 2)) = size2 ((C.S y).projectedUnitValuation (b 3)) →
@@ -1098,43 +1098,43 @@ theorem maximizer_reaches_large_correction {K F : Type} [Field K] [IsAlgClosed K
     induction n with
     | zero => intro y e hn; exact absurd hn (Nat.not_lt_zero _)
     | succ n ih =>
-      intro y e hn hYY hlg hya hpos hP
-      rcases Classical.em (∃ e', C.Edge ⟨y, e⟩ e') with ⟨⟨y', d'⟩, he⟩ | hNormBound7
+      intro y e hn hCoordLe4 hlg hya hpos hP
+      rcases Classical.em (∃ e', C.Edge ⟨y, e⟩ e') with ⟨⟨y', d'⟩, he⟩ | hNotCase
       ·
         obtain ⟨hδ, -, len, hlen, hT⟩ := C.edge _ _ he
-        obtain ⟨hOrderCoord, hNormAux3, -⟩ := hT _ (hg _)
-        dsimp only at hδ hOrderCoord hNormAux3
+        obtain ⟨hOrderNe5, hNormAux3, -⟩ := hT _ (hg _)
+        dsimp only at hδ hOrderNe5 hNormAux3
         have hRatioOrderRealPos : (0 : ℝ) < secondaryOrder ((C.S y).w e (b 1 / b 3)) := by exact_mod_cast hpos
         have hlt : size2 ((C.S y').projectedUnitValuation (b 1 / b 3)) < size2 ((C.S y).projectedUnitValuation (b 1 / b 3)) := by
           rw [← (C.S y').size d', ← (C.S y).size e, hNormAux3]
           have := mul_pos hlen hRatioOrderRealPos
           linarith
-        have hStrict3 : (C.S y').projectedUnitValuation (b 1 / b 3) < 1 :=
+        have hRatioLt3 : (C.S y').projectedUnitValuation (b 1 / b 3) < 1 :=
           (lt_iff_dim_lt_or_order_gt ((map_ne_zero _).2 hgne) one_ne_zero).2 (.inl (by rw [dim_one13]; linarith))
-        rw [map_div₀, div_lt_one₀ (zero_lt_iff.2 ((map_ne_zero _).2 (hNonneg6 3)))] at hStrict3
-        obtain ⟨hFirstPair2, h23⟩ := not_symmetry_and_eq_of_lt hs (C.S y') (hAux10 y') hb hStrict3
+        rw [map_div₀, div_lt_one₀ (zero_lt_iff.2 ((map_ne_zero _).2 (hEntryNe6 3)))] at hRatioLt3
+        obtain ⟨hFirstPair2, h23⟩ := not_symmetry_and_eq_of_lt hs (C.S y') (hSmallSum3 y') hb hRatioLt3
         have hValueEq9 : orderedDeltaFourthPowerValue D ((C.S y').w d') ((C.S y').δ d') b = M := by
           obtain ⟨len', -, hB'⟩ := edge_correctionValue_shift hs C ⟨y, e⟩ ⟨y', d'⟩ he
-          obtain ⟨one_le_I_one, l1⟩ := hB' b hb
-          dsimp only at one_le_I_one l1
-          rw [hya] at one_le_I_one l1
+          obtain ⟨hFirstProp2, l1⟩ := hB' b hb
+          dsimp only at hFirstProp2 l1
+          rw [hya] at hFirstProp2 l1
           have ne : orderedDeltaFourthPowerValue D ((C.S y').w d') ((C.S y').δ d') b ≠ 0 := by
             rw [← hδ]
-            exact correctionValue_ne_zero_of_entries D _ _ _ hu0 (fun i => (hMul3 i).1)
-              (fun k l => edge_preserves_comparisons C hu0 he k l) (by rw [hya]; exact hMBound)
-          exact eq_of_dim_eq_of_order_eq ne hMBound (by rw [l1, hMod]; simp) (by rw [one_le_I_one, hMod]; simp)
-        have hThetaLeM : (C.S y').projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≤ M := by
-          rw [base_two_eq_along_edge C he]; exact (hTop y hYY).1.trans hYY.le
-        have hLocalEq := base_correction_eq_of_directional_max hs hNonneg10 (C.S y') (hN y') (hDataZ y') hMBound hMod hThetaLeM
+            exact correctionValue_ne_zero_of_entries D _ _ _ hu0 (fun i => (hPerm8 i).1)
+              (fun k l => edge_preserves_comparisons C hu0 he k l) (by rw [hya]; exact hMNe10)
+          exact eq_of_dim_eq_of_order_eq ne hMNe10 (by rw [l1, hMod]; simp) (by rw [hFirstProp2, hMod]; simp)
+        have hTwoThetaProductLeM : (C.S y').projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≤ M := by
+          rw [base_two_eq_along_edge C he]; exact (hTop y hCoordLe4).1.trans hCoordLe4.le
+        have hLocalBound := base_correction_eq_of_directional_max hs hStability2 (C.S y') (hN y') (hDataZ y') hMNe10 hMod hTwoThetaProductLeM
           (hx y') hb d' hValueEq9
         have hyy' : maxSwappedBound D (C.S y').projectedUnitValuation (C.S y').δ0 u = M :=
-          le_antisymm (hx y') ((le_of_eq hLocalEq.symm).trans (correctionValue_le_coordFunction _ _ hb))
-        have hFlat3 := hYCast K F D u hs (C.S y') L Θ (hN y') (hDataZ y') (hTop y' hyy') hFirstPair2 b hb
-          (hLocalEq.trans hyy'.symm)
-        obtain ⟨d'', hdAux4⟩ : ∃ d'', 0 < secondaryOrder ((C.S y').w d'' (b 1 / b 3)) := by
-          by_contra hZeroCase2
+          le_antisymm (hx y') ((le_of_eq hLocalBound.symm).trans (correctionValue_le_coordFunction _ _ hb))
+        have hEstimate63 := hYCast K F D u hs (C.S y') L Θ (hN y') (hDataZ y') (hTop y' hyy') hFirstPair2 b hb
+          (hLocalBound.trans hyy'.symm)
+        obtain ⟨d'', hRatioOrderPos3⟩ : ∃ d'', 0 < secondaryOrder ((C.S y').w d'' (b 1 / b 3)) := by
+          by_contra hNoDir
           have hcon : ∀ d, secondaryOrder ((C.S y').w d (b 1 / b 3)) ≤ 0 := fun d =>
-            not_lt.1 fun h => hZeroCase2 ⟨d, h⟩
+            not_lt.1 fun h => hNoDir ⟨d, h⟩
           have z := finsum_nonneg_eq_zero (f := fun d => -secondaryOrder ((C.S y').w d (b 1 / b 3)))
             (by simpa [Function.support] using (C.S y').fin (b 1 / b 3))
             (fun d => by linarith [hcon d]) (by rw [finsum_neg_distrib, (C.S y').sum]; simp) d'
@@ -1144,41 +1144,41 @@ theorem maximizer_reaches_large_correction {K F : Type} [Field K] [IsAlgClosed K
           (Set.ssubset_iff_of_subset fun z hz => lt_trans hz hlt).2
             ⟨y', hlt, fun h => lt_irrefl (size2 ((C.S y').projectedUnitValuation (b 1 / b 3))) h⟩
         exact ih y' d'' (lt_of_lt_of_le (Set.ncard_lt_ncard hsub) (Nat.lt_succ_iff.1 hn)) hyy'
-          (congrArg size2 h23) ((hFlat3 d'').trans hyy') hdAux4 (by linarith)
-      rcases C.kinds y e with hEPrime | hVanish | productConfig
-      · exact absurd hEPrime hNormBound7
+          (congrArg size2 h23) ((hEstimate63 d'').trans hyy') hRatioOrderPos3 (by linarith)
+      rcases C.kinds y e with hFirstKind | hCompat95 | hBoundary14
+      · exact absurd hFirstKind hNotCase
       ·
         exfalso
-        obtain ⟨R, hR, hSqBound⟩ := hVanish
+        obtain ⟨R, hR, hRingSpec⟩ := hCompat95
         have hB1 : ∀ i, b i ∈ B := fun i => by
-          obtain ⟨k, hk⟩ := (hMul3 i).1; exact hB (Or.inl (Or.inl ⟨k, hk⟩))
+          obtain ⟨k, hk⟩ := (hPerm8 i).1; exact hB (Or.inl (Or.inl ⟨k, hk⟩))
         have m1 : b 1 / b 3 ∈ R := by
           rw [div_eq_mul_inv]; exact mul_mem (hR _ (hB1 1)).1 (hR _ (hB1 3)).2
-        have rho_inv_mul_rho : b 3 / b 1 ∈ R := by
+        have hRatioThreeOneMem : b 3 / b 1 ∈ R := by
           rw [div_eq_mul_inv]; exact mul_mem (hR _ (hB1 3)).1 (hR _ (hB1 1)).2
-        have one_le_I_one := (hSqBound _ m1).2.2.2
-        have three_le_two_pow_I_one := (hSqBound _ rho_inv_mul_rho).2.2.2
-        rw [order_valuation_div _ (hNonneg6 1) (hNonneg6 3)] at one_le_I_one hpos
-        rw [order_valuation_div _ (hNonneg6 3) (hNonneg6 1)] at three_le_two_pow_I_one
+        have hFirstProp2 := (hRingSpec _ m1).2.2.2
+        have hRatioAux := (hRingSpec _ hRatioThreeOneMem).2.2.2
+        rw [order_valuation_div _ (hEntryNe6 1) (hEntryNe6 3)] at hFirstProp2 hpos
+        rw [order_valuation_div _ (hEntryNe6 3) (hEntryNe6 1)] at hRatioAux
         omega
       ·
-        refine ⟨y, e, productConfig, hNormBound7, hya, ?_, by rw [hya]; exact hMod, ?_⟩
-        · rw [hya, directional_two_eq_base]; exact (hTop y hYY).1.trans hYY.le
-        · exact order_sorted_ratio_ne_zero hs hu hEZ (C.S y) (hN y) e (C.q y e) productConfig hb hpos
+        refine ⟨y, e, hBoundary14, hNotCase, hya, ?_, by rw [hya]; exact hMod, ?_⟩
+        · rw [hya, directional_two_eq_base]; exact (hTop y hCoordLe4).1.trans hCoordLe4.le
+        · exact order_sorted_ratio_ne_zero hs hu hDirEst (C.S y) (hN y) e (C.q y e) hBoundary14 hb hpos
             (by rw [(C.S y).size, (C.S y).size]; exact hlg)
-  have hDistBound := all_entries_max_of_symmetry hs (C.S x) (hAux10 x) hM
+  have hMaxCoordSpec := all_entries_max_of_symmetry hs (C.S x) (hSmallSum3 x) hM
   have hBaseCoordEqMax : ∀ i, (C.S x).projectedUnitValuation (b i) = n746359 (C.S x).projectedUnitValuation u := fun i => by
-    obtain ⟨k, hk⟩ := (hMul3 i).1; rw [hk]; exact hDistBound k
-  have hDimFamily : ∀ i, size2 ((C.S x).w d (b i)) = size2 ((C.S x).projectedUnitValuation (b 3)) := fun i => by
+    obtain ⟨k, hk⟩ := (hPerm8 i).1; rw [hk]; exact hMaxCoordSpec k
+  have hDirDimEqBaseThree : ∀ i, size2 ((C.S x).w d (b i)) = size2 ((C.S x).projectedUnitValuation (b 3)) := fun i => by
     rw [(C.S x).size, hBaseCoordEqMax, hBaseCoordEqMax]
   have hRatioOrderPos : 0 < secondaryOrder ((C.S x).w d (b 1 / b 3)) := by
-    rw [order_valuation_div _ (hNonneg6 1) (hNonneg6 3)]
-    rcases (lt_iff_dim_lt_or_order_gt ((map_ne_zero _).2 (hNonneg6 1)) ((map_ne_zero _).2 (hNonneg6 3))).1 hlt with h | h
-    · rw [hDimFamily 1, hDimFamily 3] at h; exact absurd h (lt_irrefl _)
+    rw [order_valuation_div _ (hEntryNe6 1) (hEntryNe6 3)]
+    rcases (lt_iff_dim_lt_or_order_gt ((map_ne_zero _).2 (hEntryNe6 1)) ((map_ne_zero _).2 (hEntryNe6 3))).1 hlt with h | h
+    · rw [hDirDimEqBaseThree 1, hDirDimEqBaseThree 3] at h; exact absurd h (lt_irrefl _)
     · exact sub_pos.2 h.2
   have hPx : size2 ((C.S x).projectedUnitValuation (b 1 / b 3)) ≤ 0 := le_of_eq (by
     rw [map_div₀, hBaseCoordEqMax, hBaseCoordEqMax,
-      div_self (by rw [← hBaseCoordEqMax 3]; exact (map_ne_zero _).2 (hNonneg6 3)), dim_one13])
+      div_self (by rw [← hBaseCoordEqMax 3]; exact (map_ne_zero _).2 (hEntryNe6 3)), dim_one13])
   exact key _ x d (Nat.lt_succ_self _) rfl (by rw [hBaseCoordEqMax, hBaseCoordEqMax]) hya hRatioOrderPos hPx
 
 namespace CorrectionChain
@@ -1287,85 +1287,85 @@ theorem not_symmetry_of_unequal_dims {K F : Type} [Field K] [IsAlgClosed K] [Cha
     (hN : UniformValuationHypotheses u S L Θ) (b : Fin 4 → F) (hb : b ∈ [u, swapPairs3 u])
     (hQ : size2 (S.projectedUnitValuation (b 0)) ≠ size2 (S.projectedUnitValuation (b 1))) :
     ¬ HasNonconstantReduction u S ∧ ∀ d, reindex_eq_ordered_or_swapped (S.w d) b = reindex_eq_ordered_or_swapped S.projectedUnitValuation b := by
-  obtain ⟨hbu, hUpperBound7, hsum, hpPow⟩ := pair_entries_sum_properties hs hb
-  have hbNeZero : ∀ k, b k ≠ 0 := fun k => by obtain ⟨j, hj⟩ := hbu k; rw [hj]; exact hs.ne j
+  obtain ⟨hbu, hUEntriesInB, hsum, hPairSumAux⟩ := pair_entries_sum_properties hs hb
+  have hNonzero73 : ∀ k, b k ≠ 0 := fun k => by obtain ⟨j, hj⟩ := hbu k; rw [hj]; exact hs.ne j
   have hO : S.projectedUnitValuation (u 0 + u 1) < n746359 S.projectedUnitValuation u := hN.2.2.2.2.2.1.2.1
   have hle : ∀ k, S.projectedUnitValuation (b k) ≤ n746359 S.projectedUnitValuation u := fun k => by
     obtain ⟨j, hj⟩ := hbu k
     rw [hj]
     exact Finset.le_sup (f := fun i => S.projectedUnitValuation (u i)) (Finset.mem_univ j)
-  obtain ⟨hInvJNonneg, -, hj0⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
+  obtain ⟨supIndex, -, hj0⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     fun i => S.projectedUnitValuation (u i)
   have hM : ∃ k, S.projectedUnitValuation (b k) = n746359 S.projectedUnitValuation u := by
-    obtain ⟨k, hk⟩ := hUpperBound7 hInvJNonneg
+    obtain ⟨k, hk⟩ := hUEntriesInB supIndex
     exact ⟨k, by rw [← hk]; exact hj0.symm⟩
-  have hPair2 : S.projectedUnitValuation (b 0 + b 1) < n746359 S.projectedUnitValuation u := by
-    rcases hpPow with h | h <;> rw [h]
+  have hPairLt2 : S.projectedUnitValuation (b 0 + b 1) < n746359 S.projectedUnitValuation u := by
+    rcases hPairSumAux with h | h <;> rw [h]
     · exact hO
     · rwa [Valuation.map_neg]
   have hNonzero : S.projectedUnitValuation (b 0) ≠ S.projectedUnitValuation (b 1) := fun h => hQ (by rw [h])
   have hmax : S.projectedUnitValuation (b 0 + b 1) = max (S.projectedUnitValuation (b 0)) (S.projectedUnitValuation (b 1)) :=
     Valuation.map_add_of_distinct_val _ hNonzero
-  have hNonneg6 : S.projectedUnitValuation (b 0) < n746359 S.projectedUnitValuation u := lt_of_le_of_lt (hmax ▸ le_max_left _ _) hPair2
-  have hb1 : S.projectedUnitValuation (b 1) < n746359 S.projectedUnitValuation u := lt_of_le_of_lt (hmax ▸ le_max_right _ _) hPair2
-  have hSqrtLe4 : (b 0 + b 1) + b 3 + b 2 = 0 := by linear_combination hsum
-  have hAuxBound2 : (b 0 + b 1) + b 2 + b 3 = 0 := by linear_combination hsum
+  have hEntryNe6 : S.projectedUnitValuation (b 0) < n746359 S.projectedUnitValuation u := lt_of_le_of_lt (hmax ▸ le_max_left _ _) hPairLt2
+  have hb1 : S.projectedUnitValuation (b 1) < n746359 S.projectedUnitValuation u := lt_of_le_of_lt (hmax ▸ le_max_right _ _) hPairLt2
+  have hSumSwapLastZero : (b 0 + b 1) + b 3 + b 2 = 0 := by linear_combination hsum
+  have hSumZero : (b 0 + b 1) + b 2 + b 3 = 0 := by linear_combination hsum
   have h23 : S.projectedUnitValuation (b 2) = n746359 S.projectedUnitValuation u ∧ S.projectedUnitValuation (b 3) = n746359 S.projectedUnitValuation u := by
     obtain ⟨k, hk⟩ := hM
     revert hk
     fin_cases k <;> intro hk
-    · exact absurd hk hNonneg6.ne
+    · exact absurd hk hEntryNe6.ne
     · exact absurd hk hb1.ne
-    · exact ⟨hk, (valuation_eq_of_sum_zero_lt _ hAuxBound2 (hk ▸ hPair2)).trans hk⟩
-    · exact ⟨(valuation_eq_of_sum_zero_lt _ hSqrtLe4 (hk ▸ hPair2)).trans hk, hk⟩
-  have hProdLt : S.projectedUnitValuation (b 0 + b 1) < S.projectedUnitValuation (b 3) := h23.2 ▸ hPair2
+    · exact ⟨hk, (valuation_eq_of_sum_zero_lt _ hSumZero (hk ▸ hPairLt2)).trans hk⟩
+    · exact ⟨(valuation_eq_of_sum_zero_lt _ hSumSwapLastZero (hk ▸ hPairLt2)).trans hk, hk⟩
+  have hFirstPairSumLtThree : S.projectedUnitValuation (b 0 + b 1) < S.projectedUnitValuation (b 3) := h23.2 ▸ hPairLt2
   have htop : ∀ k, S.projectedUnitValuation (b k) = n746359 S.projectedUnitValuation u → b k = b 2 ∨ b k = b 3 := fun k hk => by
     revert hk
     fin_cases k <;> intro hk
-    · exact absurd hk hNonneg6.ne
+    · exact absurd hk hEntryNe6.ne
     · exact absurd hk hb1.ne
     · exact .inl rfl
     · exact .inr rfl
-  have hpos : 0 < n746359 S.projectedUnitValuation u := lt_of_le_of_lt zero_le' hNonneg6
+  have hpos : 0 < n746359 S.projectedUnitValuation u := lt_of_le_of_lt zero_le' hEntryNe6
   refine ⟨?_, fun d => ?_⟩
   · rintro ⟨i, j, hi, hj⟩
-    obtain ⟨killing_inv_mul, hki⟩ := hUpperBound7 i
+    obtain ⟨indexForI, hki⟩ := hUEntriesInB i
     rw [hki] at hi
-    obtain ⟨mul_eq_add_pred_mul, hkj⟩ := hUpperBound7 j
+    obtain ⟨indexForJ, hkj⟩ := hUEntriesInB j
     by_cases hjl : S.projectedUnitValuation (u j) < n746359 S.projectedUnitValuation u
     · refine hj 0 ?_
       rw [map_zero, sub_zero, map_div₀, hki, hi, div_lt_one₀ hpos]
       exact hjl
-    · have hjProp : S.projectedUnitValuation (b mul_eq_add_pred_mul) = n746359 S.projectedUnitValuation u := le_antisymm (hle mul_eq_add_pred_mul) (hkj ▸ not_lt.1 hjl)
-      have hLeftNeZero := hbNeZero 2
-      have huThreeVal := hbNeZero 3
-      have hOff2 : S.projectedUnitValuation (b 2 + b 3) < n746359 S.projectedUnitValuation u := by
+    · have hMatchedEntryEqMax : S.projectedUnitValuation (b indexForJ) = n746359 S.projectedUnitValuation u := le_antisymm (hle indexForJ) (hkj ▸ not_lt.1 hjl)
+      have hBTwoNeZero := hNonzero73 2
+      have hBThreeNeZero := hNonzero73 3
+      have hPairSumLt2 : S.projectedUnitValuation (b 2 + b 3) < n746359 S.projectedUnitValuation u := by
         rw [show b 2 + b 3 = -(b 0 + b 1) by linear_combination hsum, Valuation.map_neg]
-        exact hPair2
+        exact hPairLt2
       rw [hki, hkj] at hj
-      rcases htop killing_inv_mul hi with e1 | e1 <;> rcases htop mul_eq_add_pred_mul hjProp with e2 | e2 <;> rw [e1, e2] at hj
-      · exact hj 1 (by rw [div_self hLeftNeZero, map_one, sub_self, map_zero]; exact zero_lt_one)
+      rcases htop indexForI hi with e1 | e1 <;> rcases htop indexForJ hMatchedEntryEqMax with e2 | e2 <;> rw [e1, e2] at hj
+      · exact hj 1 (by rw [div_self hBTwoNeZero, map_one, sub_self, map_zero]; exact zero_lt_one)
       · refine hj (-1) ?_
         rw [show b 3 / b 2 - algebraMap K F (-1) = (b 2 + b 3) / b 2 by
           rw [map_neg, map_one]; field_simp; ring]
         rw [map_div₀, h23.1, div_lt_one₀ hpos]
-        exact hOff2
+        exact hPairSumLt2
       · refine hj (-1) ?_
         rw [show b 2 / b 3 - algebraMap K F (-1) = (b 2 + b 3) / b 3 by
           rw [map_neg, map_one]; field_simp; ring]
         rw [map_div₀, h23.2, div_lt_one₀ hpos]
-        exact hOff2
-      · exact hj 1 (by rw [div_self huThreeVal, map_one, sub_self, map_zero]; exact zero_lt_one)
-  · have e2_zero : ¬ S.projectedUnitValuation (b 3) < S.projectedUnitValuation (b 2) := by rw [h23.1, h23.2]; exact lt_irrefl _
+        exact hPairSumLt2
+      · exact hj 1 (by rw [div_self hBThreeNeZero, map_one, sub_self, map_zero]; exact zero_lt_one)
+  · have hNotBThreeLtBTwo : ¬ S.projectedUnitValuation (b 3) < S.projectedUnitValuation (b 2) := by rw [h23.1, h23.2]; exact lt_irrefl _
     have hNotLt32_2 : ¬ S.w d (b 3) < S.w d (b 2) := by
-      rw [valuation_eq_of_sum_zero_lt _ hSqrtLe4 (directional_lt_of_base_lt                          S d hProdLt)]
+      rw [valuation_eq_of_sum_zero_lt _ hSumSwapLastZero (directional_lt_of_base_lt                          S d hFirstPairSumLtThree)]
       exact lt_irrefl _
     by_cases h : S.projectedUnitValuation (b 1) < S.projectedUnitValuation (b 0)
     · have h' : S.w d (b 1) < S.w d (b 0) := directional_lt_of_base_lt          S d h
-      simp only [reindex_eq_ordered_or_swapped, if_pos h, if_pos h', if_neg         hNotLt32_2, if_neg e2_zero]
+      simp only [reindex_eq_ordered_or_swapped, if_pos h, if_pos h', if_neg         hNotLt32_2, if_neg hNotBThreeLtBTwo]
     · have h'' : S.projectedUnitValuation (b 0) < S.projectedUnitValuation (b 1) := lt_of_le_of_ne (not_lt.1 h) hNonzero
       have h' : ¬ S.w d (b 1) < S.w d (b 0) := not_lt.2       (directional_lt_of_base_lt S d h'').le
-      simp only [reindex_eq_ordered_or_swapped, if_neg h, if_neg h', if_neg         hNotLt32_2, if_neg e2_zero]
+      simp only [reindex_eq_ordered_or_swapped, if_neg h, if_neg h', if_neg         hNotLt32_2, if_neg hNotBThreeLtBTwo]
 
 theorem shift_rel_mul {len : ℝ} {a a' b b' : Γ}
     (ha : (a = 0 ↔ a' = 0) ∧ secondaryOrder a' = -secondaryOrder a ∧ size2 a' = size2 a - len * secondaryOrder a)
@@ -1373,18 +1373,18 @@ theorem shift_rel_mul {len : ℝ} {a a' b b' : Γ}
     (a * b = 0 ↔ a' * b' = 0) ∧ secondaryOrder (a' * b') = -secondaryOrder (a * b) ∧
       size2 (a' * b') = size2 (a * b) - len * secondaryOrder (a * b) := by
   by_cases h0 : a = 0 ∨ b = 0
-  · have hAtZero : a' = 0 ∨ b' = 0 := h0.imp ha.1.1 hb.1.1
+  · have hZeroCase5 : a' = 0 ∨ b' = 0 := h0.imp ha.1.1 hb.1.1
     have e1 : a * b = 0 := mul_eq_zero.2 h0
-    have e2 : a' * b' = 0 := mul_eq_zero.2 hAtZero
+    have e2 : a' * b' = 0 := mul_eq_zero.2 hZeroCase5
     rw [e1, e2]
     simp [secondaryOrder, size2]
   · rw [not_or] at h0
     have na' : a' ≠ 0 := fun h => h0.1 (ha.1.2 h)
-    have nonzero2 : b' ≠ 0 := fun h => h0.2 (hb.1.2 h)
+    have hBPrimeNe2 : b' ≠ 0 := fun h => h0.2 (hb.1.2 h)
     refine ⟨⟨fun h => absurd h (mul_ne_zero h0.1 h0.2),
-      fun h => absurd h (mul_ne_zero na' nonzero2)⟩, ?_, ?_⟩
-    · rw [valuationOrder_mul3 na' nonzero2, valuationOrder_mul3 h0.1 h0.2, ha.2.1, hb.2.1]; ring
-    · rw [dim_mul18 na' nonzero2, dim_mul18 h0.1 h0.2, valuationOrder_mul3 h0.1 h0.2, ha.2.2, hb.2.2]; push_cast; ring
+      fun h => absurd h (mul_ne_zero na' hBPrimeNe2)⟩, ?_, ?_⟩
+    · rw [valuationOrder_mul3 na' hBPrimeNe2, valuationOrder_mul3 h0.1 h0.2, ha.2.1, hb.2.1]; ring
+    · rw [dim_mul18 na' hBPrimeNe2, dim_mul18 h0.1 h0.2, valuationOrder_mul3 h0.1 h0.2, ha.2.2, hb.2.2]; push_cast; ring
 
 theorem shift_rel_pow {len : ℝ} {a a' : Γ}
     (ha : (a = 0 ↔ a' = 0) ∧ secondaryOrder a' = -secondaryOrder a ∧ size2 a' = size2 a - len * secondaryOrder a) (n : ℕ) :
@@ -1402,7 +1402,7 @@ theorem shift_rel_div {len : ℝ} {a a' b b' : Γ}
   by_cases nb : b = 0
   · rw [nb, hb.1.1 nb, div_zero, div_zero]
     simp [secondaryOrder, size2]
-  have nonzero2 : b' ≠ 0 := fun h => nb (hb.1.2 h)
+  have hBPrimeNe2 : b' ≠ 0 := fun h => nb (hb.1.2 h)
   have inv : ∀ c : Γ, c ≠ 0 → secondaryOrder c⁻¹ = -secondaryOrder c ∧ size2 c⁻¹ = -size2 c := fun c hc => by
     have h1 := valuationOrder_mul3 (inv_ne_zero hc) hc
     have h2 := dim_mul18 (inv_ne_zero hc) hc
@@ -1411,9 +1411,9 @@ theorem shift_rel_div {len : ℝ} {a a' b b' : Γ}
     exact ⟨by linarith, by linarith⟩
   have hi : (b⁻¹ = 0 ↔ b'⁻¹ = 0) ∧ secondaryOrder b'⁻¹ = -secondaryOrder b⁻¹ ∧
       size2 b'⁻¹ = size2 b⁻¹ - len * secondaryOrder b⁻¹ := by
-    refine ⟨by simp [nb, nonzero2], ?_, ?_⟩
-    · rw [(inv b nb).1, (inv b' nonzero2).1, hb.2.1]
-    · rw [(inv b nb).2, (inv b' nonzero2).2, (inv b nb).1, hb.2.2]; push_cast; ring
+    refine ⟨by simp [nb, hBPrimeNe2], ?_, ?_⟩
+    · rw [(inv b nb).1, (inv b' hBPrimeNe2).1, hb.2.1]
+    · rw [(inv b nb).2, (inv b' hBPrimeNe2).2, (inv b nb).1, hb.2.2]; push_cast; ring
   rw [div_eq_mul_inv, div_eq_mul_inv]
   exact shift_rel_mul ha hi
 
@@ -1451,7 +1451,7 @@ theorem sorted_shift_relation {K F : Type} [Field K] [Field F] [Algebra K F]
     · exact ⟨1, rfl⟩
     · refine ⟨swap 0 2 * swap 1 3, funext fun i => ?_⟩
       fin_cases i <;> simp [swapPairs3, Equiv.swap_apply_def]
-  have hRangeAux6 : reindex_eq_ordered_or_swapped w (u ∘ ρ) = reindex_eq_ordered_or_swapped w' (u ∘ ρ) := by
+  have hReindex12 : reindex_eq_ordered_or_swapped w (u ∘ ρ) = reindex_eq_ordered_or_swapped w' (u ∘ ρ) := by
     simp only [reindex_eq_ordered_or_swapped, Function.comp_apply, hA]
   obtain ⟨τ, hτ⟩ : ∃ τ : Perm (Fin 4), reindex_eq_ordered_or_swapped w (u ∘ ρ) = u ∘ τ := by
     unfold reindex_eq_ordered_or_swapped
@@ -1460,23 +1460,23 @@ theorem sorted_shift_relation {K F : Type} [Field K] [Field F] [Algebra K F]
     · exact ⟨ρ * swap 0 1 * 1, rfl⟩
     · exact ⟨ρ * 1 * swap 2 3, rfl⟩
     · exact ⟨ρ * 1 * 1, rfl⟩
-  refine ⟨hRangeAux6.symm, ?_⟩
+  refine ⟨hReindex12.symm, ?_⟩
   rw [hτ]
   have hBlockRatioMem : ∀ i j, logDeriv2 D (u i / u j) ∈ fourthPowerComparisonSet D δ u := fun i j =>
     mem_combos_of_mem (by norm_num) (List.mem_append_left _ (blockVector_ratio_mem_coneGenerators D δ u i j))
   have gj : normalizedHalfSymbol D δ (u ∘ τ) ∈ fourthPowerComparisonSet D δ u :=
     mem_combos_of_mem (by norm_num) (List.mem_append_right _ (List.mem_flatMap.2 ⟨⇑τ, by simp, by simp⟩))
-  have hPowBound2 := shift_rel_div (G _ (mu (τ 0))) (G _ (mu (τ 1)))
+  have hShiftMuRatio := shift_rel_div (G _ (mu (τ 0))) (G _ (mu (τ 1)))
   have htA := shift_rel_div (G _ (hBlockRatioMem (τ 0) (τ 1))) (G _ (hBlockRatioMem (τ 1) (τ 3)))
   intro g hg
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with rfl | rfl | rfl
   · simp only [Function.comp_apply, map_div₀]
-    exact hPowBound2.2
+    exact hShiftMuRatio.2
   · simp only [normalizedLogDerivRatio, lam, Function.comp_apply, map_mul, map_pow, map_div₀]
-    exact (shift_rel_mul hPowBound2 (shift_rel_pow htA 8)).2
+    exact (shift_rel_mul hShiftMuRatio (shift_rel_pow htA 8)).2
   · simp only [Function.comp_apply, map_mul, map_pow, map_div₀]
-    exact (shift_rel_mul hPowBound2 (shift_rel_pow (G _ gj) 8)).2
+    exact (shift_rel_mul hShiftMuRatio (shift_rel_pow (G _ gj) 8)).2
 
 theorem edge_sorted_shift_relation {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K
     F]
@@ -1503,18 +1503,18 @@ theorem correction_terms_mem_subalgebra {K F : Type} [Field K] [Field F] [Algebr
   have h2' : (2 : F)⁻¹ ∈ R := by have := hc 2⁻¹; rwa [map_inv₀, map_ofNat] at this
   have hd : ∀ a b : F, a ∈ R → b⁻¹ ∈ R → a / b ∈ R := fun a b ha hb => by
     rw [div_eq_mul_inv]; exact R.mul_mem ha hb
-  have hDivEq2 : ∀ i j, s i / s j ∈ R ∧ (s i / s j)⁻¹ ∈ R := fun i j => by
+  have hRatioMem15 : ∀ i j, s i / s j ∈ R ∧ (s i / s j)⁻¹ ∈ R := fun i j => by
     rw [inv_div]
     exact ⟨hd _ _ (hs i).1 (hs j).2, hd _ _ (hs j).1 (hs i).2⟩
-  have hom : ∀ i j, logDeriv2 D (s i / s j) ∈ R := fun i j => hd _ _ (hR _ (hDivEq2 i j).1).1 (hDivEq2 i j).2
+  have hom : ∀ i j, logDeriv2 D (s i / s j) ∈ R := fun i j => hd _ _ (hR _ (hRatioMem15 i j).1).1 (hRatioMem15 i j).2
   have htA : normalizedLogDerivRatio D s ∈ R := hd _ _ (hom 0 1) hl
-  have hValMem2 : normalizedHalfSymbol D δ s ∈ R := by
-    have a := hDivEq2 0 1
-    have b := hDivEq2 1 3
+  have hEvalMem17 : normalizedHalfSymbol D δ s ∈ R := by
+    have a := hRatioMem15 0 1
+    have b := hRatioMem15 1 3
     refine hd _ _ (hd _ _ (hd _ _ (R.sub_mem (R.mul_mem (hR _ a.1).2 (hR _ b.1).1)
       (R.mul_mem (hR _ b.1).2 (hR _ a.1).1)) ?_) h2') hl
     rw [mul_inv]; exact R.mul_mem a.2 b.2
-  exact ⟨R.mul_mem (hDivEq2 0 1).1 (R.pow_mem htA 8), R.mul_mem (hDivEq2 0 1).1 (R.pow_mem hValMem2 8)⟩
+  exact ⟨R.mul_mem (hRatioMem15 0 1).1 (R.pow_mem htA 8), R.mul_mem (hRatioMem15 0 1).1 (R.pow_mem hEvalMem17 8)⟩
 
 theorem correction_terms_order_nonneg {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K
     F]
@@ -1531,15 +1531,15 @@ theorem correction_terms_order_nonneg {K F : Type} [Field K] [IsAlgClosed K] [Ch
     · fin_cases i
       exacts [⟨2, by simp [swapPairs3]⟩, ⟨3, by simp [swapPairs3]⟩, ⟨0, by simp [swapPairs3]⟩,
         ⟨1, by simp [swapPairs3]⟩]
-  have hRangeAux6 : ∀ i, ∃ k, reindex_eq_ordered_or_swapped (S.w d) b i = u k := fun i => by
+  have hReindex12 : ∀ i, ∃ k, reindex_eq_ordered_or_swapped (S.w d) b i = u k := fun i => by
     simp only [reindex_eq_ordered_or_swapped, Function.comp_apply]; exact hlist _
   have hu' : ∀ k, u k ∈ R ∧ (u k)⁻¹ ∈ R := fun k =>
     hB' _ (hB (Set.mem_union_left _ (Or.inl ⟨k, rfl⟩)))
-  obtain ⟨a, ha⟩ := hRangeAux6 1
-  obtain ⟨c, hc⟩ := hRangeAux6 3
+  obtain ⟨a, ha⟩ := hReindex12 1
+  obtain ⟨c, hc⟩ := hReindex12 3
   have hl : lam D (reindex_eq_ordered_or_swapped (S.w d) b) = logDeriv2 D (u a / u c) := by unfold lam; rw [ha, hc]
   have hm := correction_terms_mem_subalgebra R (S.δ d) (fun g hg => ⟨(hR g hg).1, (hR g hg).2.1⟩)
-    (reindex_eq_ordered_or_swapped (S.w d) b) (fun i => by obtain ⟨k, hk⟩ := hRangeAux6 i; rw [hk]; exact hu' k)
+    (reindex_eq_ordered_or_swapped (S.w d) b) (fun i => by obtain ⟨k, hk⟩ := hReindex12 i; rw [hk]; exact hu' k)
     (by rw [hl]; exact (hB' _ (hB (Set.mem_union_right _ (Or.inl ⟨a, c, rfl⟩)))).2)
   exact ⟨(hR _ hm.1).2.2.2, (hR _ hm.2).2.2.2⟩
 
@@ -1547,8 +1547,8 @@ theorem correction_terms_order_nonneg_of_frob {K F : Type} [Field K] [IsAlgClose
     F]
     {D : Derivation K F F} {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) (hu : AtNormalizedPlaces K u fun _ e => e = 0
         ∨ 7 ≤ e)
-    {L Θ : Γ} (S : DirectionalValuationSystem 2 K F D) (hN : UniformValuationHypotheses u S L Θ) (hEZ : DirectionalOrderEstimates) (d : S.Dir) (q : F → F)
-    (productConfig : HasCompatibleBoundaryPlace S q (fourthPowerComparisonSet D (S.δ d) u) d) (b : Fin 4 → F) (hb : b ∈ [u, swapPairs3 u])
+    {L Θ : Γ} (S : DirectionalValuationSystem 2 K F D) (hN : UniformValuationHypotheses u S L Θ) (hDirEst : DirectionalOrderEstimates) (d : S.Dir) (q : F → F)
+    (hBoundary14 : HasCompatibleBoundaryPlace S q (fourthPowerComparisonSet D (S.δ d) u) d) (b : Fin 4 → F) (hb : b ∈ [u, swapPairs3 u])
     (hy : orderedDeltaFourthPowerValue D (S.w d) (S.δ d) b ≠ 0) (hy0 : secondaryOrder (orderedDeltaFourthPowerValue D (S.w d) (S.δ d) b) = 0) :
     0 ≤ secondaryOrder (S.w d (reindex_eq_ordered_or_swapped (S.w d) b 0 / reindex_eq_ordered_or_swapped (S.w d) b 1 * normalizedLogDerivRatio D (reindex_eq_ordered_or_swapped (S.w d) b) ^ 8)) ∧
     0 ≤ secondaryOrder (S.w d (reindex_eq_ordered_or_swapped (S.w d) b 0 / reindex_eq_ordered_or_swapped (S.w d) b 1 * normalizedHalfSymbol D (S.δ d) (reindex_eq_ordered_or_swapped (S.w d) b) ^ 8)) := by
@@ -1557,13 +1557,13 @@ theorem correction_terms_order_nonneg_of_frob {K F : Type} [Field K] [IsAlgClose
     rcases hb with rfl | rfl
     · exact .inl rfl
     · exact .inr (sortPairs_swapHalves_eq _ _)
-  have hE := (hEZ K F D u hs S L Θ hN hu d q productConfig) _ hb'
+  have hE := (hDirEst K F D u hs S L Θ hN hu d q hBoundary14) _ hb'
   have hy' : hTripleLeQuadruple D (S.w d) (S.δ d) (reindex_eq_ordered_or_swapped (S.w d) b) ≠ 0 := hy
-  have hValNeZero : secondaryOrder (hTripleLeQuadruple D (S.w d) (S.δ d) (reindex_eq_ordered_or_swapped (S.w d) b)) = 0 := hy0
+  have hReindexedOrderZero : secondaryOrder (hTripleLeQuadruple D (S.w d) (S.δ d) (reindex_eq_ordered_or_swapped (S.w d) b)) = 0 := hy0
   apply hE.2.2.1
   by_cases h0 : secondaryOrder (S.w d (reindex_eq_ordered_or_swapped (S.w d) b 0 / reindex_eq_ordered_or_swapped (S.w d) b 1)) = 0
   · rw [h0]; exact dvd_zero 8
-  · have hMulLe33 := (hE.2.2.2 h0 hy' hValNeZero).1
+  · have hMulLe33 := (hE.2.2.2 h0 hy' hReindexedOrderZero).1
     rw [hMulLe33]
 
 theorem dim_le_of_le12 {a b : Γ} (ha : a ≠ 0) (h : a ≤ b) : size2 a ≤ size2 b := by
@@ -1607,18 +1607,18 @@ theorem correction_terms_lt_one {K F : Type} [Field K] [IsAlgClosed K] [CharZero
     (h0 : size2 (S.w d (reindex_eq_ordered_or_swapped (S.w d) b 0 / reindex_eq_ordered_or_swapped (S.w d) b 1)) = 0) :
     S.w d (reindex_eq_ordered_or_swapped (S.w d) b 0 / reindex_eq_ordered_or_swapped (S.w d) b 1 * normalizedLogDerivRatio D (reindex_eq_ordered_or_swapped (S.w d) b) ^ 8) < 1 ∧
     S.w d (reindex_eq_ordered_or_swapped (S.w d) b 0 / reindex_eq_ordered_or_swapped (S.w d) b 1 * normalizedHalfSymbol D (S.δ d) (reindex_eq_ordered_or_swapped (S.w d) b) ^ 8) < 1 := by
-  obtain ⟨-, -, hThetaPos, hThetaUpper2, hThetaOne, -, imported_bound_spec⟩ := hN
-  obtain ⟨-, hsum, hMatrixH, hHLocal⟩ := imported_bound_spec d
-  have hNonneg6 : ∀ i, b i ≠ 0 := by
+  obtain ⟨-, -, hThetaNe21, hBoundL3, hThetaLtOne, -, hEdge5⟩ := hN
+  obtain ⟨-, hsum, hDirThird, hDirLocal⟩ := hEdge5 d
+  have hEntryNe6 : ∀ i, b i ≠ 0 := by
     rcases List.mem_cons.1 hb with rfl | h
     · exact hs.ne
     · rw [List.mem_singleton.1 h]
       intro i; fin_cases i <;> simp [swapPairs3, hs.ne]
-  have hErrorBound : LocalRadiusBounds D (S.w d) (S.δ d) (reindex_eq_ordered_or_swapped (S.w d) b) Θ ∧ S.w d (b 0 + b 1) < n746359 (S.w d) b := by
+  have hFiltrationAndPairSumLt : LocalRadiusBounds D (S.w d) (S.δ d) (reindex_eq_ordered_or_swapped (S.w d) b) Θ ∧ S.w d (b 0 + b 1) < n746359 (S.w d) b := by
     rcases List.mem_cons.1 hb with rfl | h
-    · exact ⟨hMatrixH, hsum⟩
+    · exact ⟨hDirThird, hsum⟩
     · rw [List.mem_singleton.1 h, CorrectionChain.sortPairs_swapHalves_eq]
-      refine ⟨hHLocal, ?_⟩
+      refine ⟨hDirLocal, ?_⟩
       have h4 := hs.eq
       simp only [Fin.sum_univ_four] at h4
       have e1 : swapPairs3 u 0 + swapPairs3 u 1 = -(u 0 + u 1) := by
@@ -1627,54 +1627,54 @@ theorem correction_terms_lt_one {K F : Type} [Field K] [IsAlgClosed K] [CharZero
         (maxEntry_le_of_subset _ _ _ fun i => ⟨![2, 3, 0, 1] i, by fin_cases i <;> rfl⟩)
         (maxEntry_le_of_subset _ _ _ fun i => ⟨![2, 3, 0, 1] i, by fin_cases i <;> rfl⟩)
       rw [e1, Valuation.map_neg, e2]; exact hsum
-  obtain ⟨hH, hsb⟩ := hErrorBound
+  obtain ⟨hH, hReindexNe⟩ := hFiltrationAndPairSumLt
   set w := S.w d with hw
   set b' := reindex_eq_ordered_or_swapped w b with hb'
-  have hbNe : ∀ i, b' i ≠ 0 := fun i => by
+  have hReindexedBNeZero : ∀ i, b' i ≠ 0 := fun i => by
     obtain ⟨j, hj⟩ := (CorrectionChain.sortPairs_perm_entries w b i).1
-    rw [hb', hj]; exact hNonneg6 j
+    rw [hb', hj]; exact hEntryNe6 j
   have hnA : n746359 w b' = n746359 w b := le_antisymm
     (maxEntry_le_of_subset w _ _ fun i => (CorrectionChain.sortPairs_perm_entries w b i).1)
     (maxEntry_le_of_subset w _ _ fun i => by
       obtain ⟨j, hj⟩ := (CorrectionChain.sortPairs_perm_entries w b i).2; exact ⟨j, hj.symm⟩)
   have hMax01Lt : w (b' 0) < w (b' 1) := by
-    have hFirst := h1
-    rw [map_div₀] at hFirst
-    exact (div_lt_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 (hbNe 1)))).1 hFirst
-  have hC1_2 : w (b' 1) < n746359 w b' := by
+    have hValDivExpanded := h1
+    rw [map_div₀] at hValDivExpanded
+    exact (div_lt_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 (hReindexedBNeZero 1)))).1 hValDivExpanded
+  have hReindexedOneLtMax : w (b' 1) < n746359 w b' := by
     rw [← Valuation.map_add_eq_of_lt_right w hMax01Lt, hb', sortPairs_first_sum, ← hb', hnA]
-    exact hsb
+    exact hReindexNe
   have h3 : w (b' 3) = n746359 w b' := by
     by_contra hNonzero
     have hle : w (b' 3) ≤ n746359 w b' := Finset.le_sup (f := fun i => w (b' i)) (Finset.mem_univ 3)
-    have hThreeLt := lt_of_le_of_ne hle hNonzero
+    have hStrictLt := lt_of_le_of_ne hle hNonzero
     have : n746359 w b' < n746359 w b' := by
-      refine (Finset.sup_lt_iff (lt_of_le_of_lt bot_le hC1_2)).2 fun i _ => ?_
+      refine (Finset.sup_lt_iff (lt_of_le_of_lt bot_le hReindexedOneLtMax)).2 fun i _ => ?_
       fin_cases i
-      · exact lt_trans hMax01Lt hC1_2
-      · exact hC1_2
-      · exact lt_of_le_of_lt (sortPairs_second_le w b) hThreeLt
-      · exact hThreeLt
+      · exact lt_trans hMax01Lt hReindexedOneLtMax
+      · exact hReindexedOneLtMax
+      · exact lt_of_le_of_lt (sortPairs_second_le w b) hStrictLt
+      · exact hStrictLt
     exact lt_irrefl _ this
-  obtain ⟨hc1, -, hc3, hcFour, -⟩ := hH h3
-  have hValTwo2 : S.projectedUnitValuation 2 ≠ 0 := (map_ne_zero _).2 (two_ne_zero_of_charZero (K := K))
-  have hTwoNe2 : (2 : F) ≠ 0 := fun h => hValTwo2 (by rw [h, map_zero])
-  have hWeightAux4 : w 2 ≠ 0 := (Valuation.ne_zero_iff w).2 hTwoNe2
+  obtain ⟨hc1, -, hc3, hFiltrationFourth, -⟩ := hH h3
+  have hBaseTwoNeZero : S.projectedUnitValuation 2 ≠ 0 := (map_ne_zero _).2 (two_ne_zero_of_charZero (K := K))
+  have hTwoNeZero5 : (2 : F) ≠ 0 := fun h => hBaseTwoNeZero (by rw [h, map_zero])
+  have hTwoNe9 : w 2 ≠ 0 := (Valuation.ne_zero_iff w).2 hTwoNeZero5
   have hDimTwoNeg : size2 (w 2) < 0 := by
     rw [hw, S.size]
-    have hOff2 := S.small
+    have hPairSumLt2 := S.small
     have ho := S.real2 2
-    simp only [Nat.cast_ofNat] at hOff2
-    rcases (lt_iff_dim_lt_or_order_gt hValTwo2 one_ne_zero).1 hOff2 with h | h
+    simp only [Nat.cast_ofNat] at hPairSumLt2
+    rcases (lt_iff_dim_lt_or_order_gt hBaseTwoNeZero one_ne_zero).1 hPairSumLt2 with h | h
     · rwa [dim_one13] at h
     · rw [valuationOrder_one3, ho] at h; exact absurd h.2 (lt_irrefl 0)
   have hDimThetaNeg2 : size2 Θ < 0 := by
-    rcases (lt_iff_dim_lt_or_order_gt hThetaPos one_ne_zero).1 hThetaOne with h | h
+    rcases (lt_iff_dim_lt_or_order_gt hThetaNe21 one_ne_zero).1 hThetaLtOne with h | h
     · rwa [dim_one13] at h
-    · rw [valuationOrder_one3, hThetaUpper2] at h; exact absurd h.2 (lt_irrefl 0)
-  have hNonneg : w (b' 0 / b' 1) ≠ 0 := (Valuation.ne_zero_iff w).2 (div_ne_zero (hbNe 0) (hbNe 1))
+    · rw [valuationOrder_one3, hBoundL3] at h; exact absurd h.2 (lt_irrefl 0)
+  have hRatioValNe : w (b' 0 / b' 1) ≠ 0 := (Valuation.ne_zero_iff w).2 (div_ne_zero (hReindexedBNeZero 0) (hReindexedBNeZero 1))
   have hRatioOrderPos2 : 0 < secondaryOrder (w (b' 0 / b' 1)) := by
-    rcases (lt_iff_dim_lt_or_order_gt hNonneg one_ne_zero).1 h1 with h | h
+    rcases (lt_iff_dim_lt_or_order_gt hRatioValNe one_ne_zero).1 h1 with h | h
     · rw [dim_one13, h0] at h; exact absurd h (lt_irrefl 0)
     · exact h.2
   constructor
@@ -1686,20 +1686,20 @@ theorem correction_terms_lt_one {K F : Type} [Field K] [IsAlgClosed K] [CharZero
     have hT : w (b' 0 / b' 1 * normalizedLogDerivRatio D b' ^ 7) ≠ 0 := fun h => by
       have k := key
       rw [h, zero_pow (by norm_num)] at k
-      exact mul_ne_zero (pow_ne_zero _ hX) hNonneg k.symm
+      exact mul_ne_zero (pow_ne_zero _ hX) hRatioValNe k.symm
     have hl := congrArg size2 key
-    rw [dim_pow hT, dim_mul18 (pow_ne_zero _ hX) hNonneg, dim_pow hX, h0] at hl
-    have hRBound : w (b' 1 / b' 3) ≠ 0 :=
-      (Valuation.ne_zero_iff w).2 (div_ne_zero (hbNe 1) (hbNe 3))
-    have hReal : size2 Θ ≤ size2 (w (b' 1 / b' 3)) := dim_le_of_le12 hThetaPos hc1
+    rw [dim_pow hT, dim_mul18 (pow_ne_zero _ hX) hRatioValNe, dim_pow hX, h0] at hl
+    have hValRatioOneThreeNeZero : w (b' 1 / b' 3) ≠ 0 :=
+      (Valuation.ne_zero_iff w).2 (div_ne_zero (hReindexedBNeZero 1) (hReindexedBNeZero 3))
+    have hDimThetaLeRatio : size2 Θ ≤ size2 (w (b' 1 / b' 3)) := dim_le_of_le12 hThetaNe21 hc1
     have hM : size2 (max (w 2 ^ 7 * Θ ^ 4 / w (b' 1 / b' 3) ^ 3) (Θ ^ 7)) < 0 := by
       rcases max_choice (w 2 ^ 7 * Θ ^ 4 / w (b' 1 / b' 3) ^ 3) (Θ ^ 7) with h | h <;> rw [h]
-      · rw [dim_div_eq_sub2 (mul_ne_zero (pow_ne_zero _ hWeightAux4) (pow_ne_zero _ hThetaPos))
-          (pow_ne_zero _ hRBound), dim_mul18 (pow_ne_zero _ hWeightAux4) (pow_ne_zero _ hThetaPos), dim_pow hWeightAux4,
-          dim_pow hThetaPos, dim_pow hRBound]
+      · rw [dim_div_eq_sub2 (mul_ne_zero (pow_ne_zero _ hTwoNe9) (pow_ne_zero _ hThetaNe21))
+          (pow_ne_zero _ hValRatioOneThreeNeZero), dim_mul18 (pow_ne_zero _ hTwoNe9) (pow_ne_zero _ hThetaNe21), dim_pow hTwoNe9,
+          dim_pow hThetaNe21, dim_pow hValRatioOneThreeNeZero]
         push_cast; linarith
-      · rw [dim_pow hThetaPos]; push_cast; linarith
-    have hTLower := dim_le_of_le12 hT hc3
+      · rw [dim_pow hThetaNe21]; push_cast; linarith
+    have hCoordLower2 := dim_le_of_le12 hT hc3
     push_cast at hl
     exact CorrectionChain.lt_one_of_dim_neg4 (by linarith)
   · by_cases hY : w (b' 0 / b' 1 * normalizedHalfSymbol D (S.δ d) b' ^ 8) = 0
@@ -1710,27 +1710,27 @@ theorem correction_terms_lt_one {K F : Type} [Field K] [IsAlgClosed K] [CharZero
     have hIndexJ : w ((b' 0 / b' 1) ^ 2 * normalizedHalfSymbol D (S.δ d) b' ^ 14) ≠ 0 := fun h => by
       have k := key
       rw [h, zero_pow (by norm_num)] at k
-      exact mul_ne_zero (pow_ne_zero _ hY) hNonneg k.symm
+      exact mul_ne_zero (pow_ne_zero _ hY) hRatioValNe k.symm
     have hl := congrArg size2 key
-    rw [dim_pow hIndexJ, dim_mul18 (pow_ne_zero _ hY) hNonneg, dim_pow hY, h0] at hl
+    rw [dim_pow hIndexJ, dim_mul18 (pow_ne_zero _ hY) hRatioValNe, dim_pow hY, h0] at hl
     push_cast at hl
-    rcases max_choice (w 2 ^ 7) (w (b' 0 / b' 1) ^ 2) with h | h <;> rw [h] at hcFour
-    · have hJLog := dim_le_of_le12 hIndexJ hcFour
-      rw [dim_pow hWeightAux4] at hJLog
-      push_cast at hJLog
+    rcases max_choice (w 2 ^ 7) (w (b' 0 / b' 1) ^ 2) with h | h <;> rw [h] at hFiltrationFourth
+    · have hDimJLe := dim_le_of_le12 hIndexJ hFiltrationFourth
+      rw [dim_pow hTwoNe9] at hDimJLe
+      push_cast at hDimJLe
       exact CorrectionChain.lt_one_of_dim_neg4 (by linarith)
     · have hMulLe33 : w (b' 0 / b' 1 * normalizedHalfSymbol D (S.δ d) b' ^ 8) ^ 7 * w (b' 0 / b' 1) ≤
           w (b' 0 / b' 1) ^ 8 := by
         rw [← key, show w (b' 0 / b' 1) ^ 8 = (w (b' 0 / b' 1) ^ 2) ^ 4 by rw [← pow_mul]]
-        exact pow_le_pow_left' hcFour 4
-      rcases (le_iff_dim_lt_or_dim_eq_and_order_le (mul_ne_zero (pow_ne_zero _ hY) hNonneg) (pow_ne_zero _ hNonneg)).1 hMulLe33 with h | h
-      · rw [dim_mul18 (pow_ne_zero _ hY) hNonneg, dim_pow hY, dim_pow hNonneg, h0] at h
+        exact pow_le_pow_left' hFiltrationFourth 4
+      rcases (le_iff_dim_lt_or_dim_eq_and_order_le (mul_ne_zero (pow_ne_zero _ hY) hRatioValNe) (pow_ne_zero _ hRatioValNe)).1 hMulLe33 with h | h
+      · rw [dim_mul18 (pow_ne_zero _ hY) hRatioValNe, dim_pow hY, dim_pow hRatioValNe, h0] at h
         push_cast at h
         exact CorrectionChain.lt_one_of_dim_neg4 (by linarith)
-      · obtain ⟨hlg, reduction_main2⟩ := h
-        rw [valuationOrder_mul3 (pow_ne_zero _ hY) hNonneg, valuationOrder_pow2 hY, valuationOrder_pow2 hNonneg] at reduction_main2
-        rw [dim_mul18 (pow_ne_zero _ hY) hNonneg, dim_pow hY, dim_pow hNonneg, h0] at hlg
-        push_cast at reduction_main2 hlg
+      · obtain ⟨hlg, hOrderNe4⟩ := h
+        rw [valuationOrder_mul3 (pow_ne_zero _ hY) hRatioValNe, valuationOrder_pow2 hY, valuationOrder_pow2 hRatioValNe] at hOrderNe4
+        rw [dim_mul18 (pow_ne_zero _ hY) hRatioValNe, dim_pow hY, dim_pow hRatioValNe, h0] at hlg
+        push_cast at hOrderNe4 hlg
         refine (lt_iff_dim_lt_or_order_gt hY one_ne_zero).2 (.inr ⟨?_, ?_⟩)
         · rw [dim_one13]; linarith
         · rw [valuationOrder_one3]; linarith
@@ -1746,7 +1746,7 @@ theorem correction_difference_formula {K F : Type} [Field K] [Field F] [Algebra 
   simp only [normalizedHalfSymbol, halfSymbol, symbol, normalizedLogDerivRatio, lam, logDeriv2] at hl ⊢
   generalize u 0 / u 1 = g at hg hl ⊢
   generalize u 1 / u 3 = h at hh hl ⊢
-  have hDEstimate : D h ≠ 0 := by
+  have hDerivativeHNeZero : D h ≠ 0 := by
     intro e
     simp [e] at hl
   field_simp
@@ -1757,25 +1757,25 @@ theorem valuation_div_two_mul_le_one {F : Type} [Field F] (v : Valuation F Γ) (
   rw [map_div₀, map_mul]
   exact div_le_one_of_le₀ h zero_le
 
-theorem dim_lt_of_correction_bounds {X T A J : Γ} (hX : X ≠ 0) (hSizeBound2 : X ≤ max 1 T) (hNonneg : A ≠ 0)
-    (hAOpen : secondaryOrder A = 0) (hLeT : secondaryOrder (A * T ^ 8) = 0) (hA : A < 1) (ht : A * T ^ 8 < 1)
+theorem dim_lt_of_correction_bounds {X T A J : Γ} (hX : X ≠ 0) (hSizeBound2 : X ≤ max 1 T) (hRatioValNe : A ≠ 0)
+    (hAOpen : secondaryOrder A = 0) (hOrderProd3 : secondaryOrder (A * T ^ 8) = 0) (hA : A < 1) (ht : A * T ^ 8 < 1)
     (hj : 1 ≤ A * J ^ 8) : size2 X < size2 J := by
   have hIndexJ : J ≠ 0 := by
     rintro rfl
     simp at hj
-  have hlAux : size2 A < 0 := by
-    rcases (lt_iff_dim_lt_or_order_gt hNonneg one_ne_zero).1 hA with c | ⟨_, c⟩
+  have hDim17 : size2 A < 0 := by
+    rcases (lt_iff_dim_lt_or_order_gt hRatioValNe one_ne_zero).1 hA with c | ⟨_, c⟩
     · simpa [dim_one13] using c
     · rw [valuationOrder_one3, hAOpen] at c
       exact absurd c (lt_irrefl 0)
-  have hDvd : A * J ^ 8 ≠ 0 := mul_ne_zero hNonneg (pow_ne_zero _ hIndexJ)
+  have hAMulJPowNeZero : A * J ^ 8 ≠ 0 := mul_ne_zero hRatioValNe (pow_ne_zero _ hIndexJ)
   have hDimJPow := dim_pow hIndexJ 8
   push_cast at hDimJPow
   have hDimAJNonneg : 0 ≤ size2 A + 8 * size2 J := by
-    rcases (le_iff_dim_lt_or_dim_eq_and_order_le one_ne_zero hDvd).1 hj with c | ⟨c, _⟩
-    · rw [dim_one13, dim_mul18 hNonneg (pow_ne_zero _ hIndexJ), hDimJPow] at c
+    rcases (le_iff_dim_lt_or_dim_eq_and_order_le one_ne_zero hAMulJPowNeZero).1 hj with c | ⟨c, _⟩
+    · rw [dim_one13, dim_mul18 hRatioValNe (pow_ne_zero _ hIndexJ), hDimJPow] at c
       linarith
-    · rw [dim_one13, dim_mul18 hNonneg (pow_ne_zero _ hIndexJ), hDimJPow] at c
+    · rw [dim_one13, dim_mul18 hRatioValNe (pow_ne_zero _ hIndexJ), hDimJPow] at c
       linarith
   have hX1 : X ≤ 1 → size2 X ≤ 0 := by
     intro h
@@ -1789,14 +1789,14 @@ theorem dim_lt_of_correction_bounds {X T A J : Γ} (hX : X ≠ 0) (hSizeBound2 :
     rw [max_eq_left zero_le] at hSizeBound2
     have := hX1 hSizeBound2
     linarith
-  · have hATPowNe : A * T ^ 8 ≠ 0 := mul_ne_zero hNonneg (pow_ne_zero _ hT)
+  · have hATPowNe : A * T ^ 8 ≠ 0 := mul_ne_zero hRatioValNe (pow_ne_zero _ hT)
     have hDimTPow := dim_pow hT 8
     push_cast at hDimTPow
     have hDimATNeg : size2 A + 8 * size2 T < 0 := by
       rcases (lt_iff_dim_lt_or_order_gt hATPowNe one_ne_zero).1 ht with c | ⟨_, c⟩
-      · rw [dim_one13, dim_mul18 hNonneg (pow_ne_zero _ hT), hDimTPow] at c
+      · rw [dim_one13, dim_mul18 hRatioValNe (pow_ne_zero _ hT), hDimTPow] at c
         exact c
-      · rw [valuationOrder_one3, hLeT] at c
+      · rw [valuationOrder_one3, hOrderProd3] at c
         exact absurd c (lt_irrefl 0)
     rcases le_max_iff.1 hSizeBound2 with h | h
     · have := hX1 h
@@ -1818,7 +1818,7 @@ theorem directional_correction_eq {K F : Type} [Field K] [CharZero K] [Field F] 
     rw [map_mul, map_mul, map_pow, map_pow, key]
   by_cases hab : normalizedHalfSymbol D (S.δ d) u = normalizedHalfSymbol D (S.δ d') u
   · rw [hab]
-  have hTwoNe2 : (2 : F) ≠ 0 := by
+  have hTwoNeZero5 : (2 : F) ≠ 0 := by
     have e : (2 : F) = algebraMap K F 2 := (map_ofNat (algebraMap K F) 2).symm
     rw [e]
     exact (map_ne_zero (algebraMap K F)).2 two_ne_zero
@@ -1826,8 +1826,8 @@ theorem directional_correction_eq {K F : Type} [Field K] [CharZero K] [Field F] 
     intro hl
     apply hab
     simp [normalizedHalfSymbol, hl]
-  have hd := correction_difference_formula D (S.δ d) (S.δ d') (φ - φ') u hu hTwoNe2 hl
-  have hBounded3 : ∀ g, S.projectedUnitValuation (S.δ d g - S.δ d' g - (φ - φ') * D g) ≤ S.projectedUnitValuation 2 * S.projectedUnitValuation g := by
+  have hd := correction_difference_formula D (S.δ d) (S.δ d') (φ - φ') u hu hTwoNeZero5 hl
+  have hDeltaDiffErrorBound : ∀ g, S.projectedUnitValuation (S.δ d g - S.δ d' g - (φ - φ') * D g) ≤ S.projectedUnitValuation 2 * S.projectedUnitValuation g := by
     intro g
     have e : S.δ d g - S.δ d' g - (φ - φ') * D g =
         (S.δ d g - S.δ0 g - φ * D g) - (S.δ d' g - S.δ0 g - φ' * D g) := by ring
@@ -1836,15 +1836,15 @@ theorem directional_correction_eq {K F : Type} [Field K] [CharZero K] [Field F] 
   have hX : S.projectedUnitValuation (normalizedHalfSymbol D (S.δ d) u - normalizedHalfSymbol D (S.δ d') u) ≤ max 1 (S.projectedUnitValuation (normalizedLogDerivRatio D u)) := by
     rw [hd]
     refine (Valuation.map_sub _ _ _).trans (max_le_max ?_ ?_)
-    · exact valuation_div_two_mul_le_one _ _ _ (hBounded3 _)
+    · exact valuation_div_two_mul_le_one _ _ _ (hDeltaDiffErrorBound _)
     · rw [map_mul]
       exact mul_le_of_le_one_left'
-        (valuation_div_two_mul_le_one _ _ _ (hBounded3 _))
+        (valuation_div_two_mul_le_one _ _ _ (hDeltaDiffErrorBound _))
   have hNonzero : normalizedHalfSymbol D (S.δ d) u - normalizedHalfSymbol D (S.δ d') u ≠ 0 := sub_ne_zero.2 hab
-  have hNonneg : S.projectedUnitValuation (u 0 / u 1) ≠ 0 := (Valuation.ne_zero_iff _).2 (div_ne_zero (hu 0) (hu 1))
-  have hLeT := S.real2 (u 0 / u 1 * normalizedLogDerivRatio D u ^ 8)
-  rw [map_mul, map_pow] at hLeT ht hj
-  have hlt := dim_lt_of_correction_bounds ((Valuation.ne_zero_iff _).2 hNonzero) hX hNonneg (S.real2 _) hLeT hA ht hj
+  have hRatioValNe : S.projectedUnitValuation (u 0 / u 1) ≠ 0 := (Valuation.ne_zero_iff _).2 (div_ne_zero (hu 0) (hu 1))
+  have hOrderProd3 := S.real2 (u 0 / u 1 * normalizedLogDerivRatio D u ^ 8)
+  rw [map_mul, map_pow] at hOrderProd3 ht hj
+  have hlt := dim_lt_of_correction_bounds ((Valuation.ne_zero_iff _).2 hNonzero) hX hRatioValNe (S.real2 _) hOrderProd3 hA ht hj
   have ha0 : normalizedHalfSymbol D (S.δ d) u ≠ 0 := by
     intro e
     rw [e, map_zero] at hj
@@ -1889,29 +1889,29 @@ theorem dim_neg_inside_region {K F : Type} [Field K] [Field F] [Algebra K F] {D 
     obtain ⟨p, q⟩ := h1 x hxP d n (by rw [c]; exact valuation_second_log_deriv_diff_eq_one)
     refine fun d' => ⟨(p d').1, (p d').2.trans c, q (fun d' => ?_) d'⟩
     by_cases hE : ∃ e', C.Edge ⟨x, d'⟩ e'
-    · obtain ⟨e', heBound2⟩ := hE
-      obtain ⟨n', -, l, hl, el⟩ := h2 _ _ heBound2 hxP (p d').1
+    · obtain ⟨e', hEdge6⟩ := hE
+      obtain ⟨n', -, l, hl, el⟩ := h2 _ _ hEdge6 hxP (p d').1
       by_contra hn
       have : (secondaryOrder (val ⟨x, d'⟩) : ℝ) < 0 := by exact_mod_cast not_le.1 hn
       have lt : M < size2 (val e') := by rw [el, (p d').2, c]; nlinarith
       by_cases hP' : e'.1 ∈ P
-      · have scaleK : 0 ≤ size2 (val ⟨e'.1, e'.2⟩) := valuation_second_log_deriv_diff_eq_one.trans lt.le
-        exact absurd (hm e'.1 hP' e'.2 n' scaleK ▸ hx e'.1 ⟨hP', e'.2, n', scaleK⟩) (not_le.2 lt)
-      · have hOneLt3 : 1 < val e' := (lt_iff_dim_lt_or_order_gt one_ne_zero n').2 (.inl (by rw [dim_one13]; linarith))
-        exact absurd (h4 _ _ heBound2 hxP hP') (not_lt.2 hOneLt3.le)
+      · have hDimNonneg3 : 0 ≤ size2 (val ⟨e'.1, e'.2⟩) := valuation_second_log_deriv_diff_eq_one.trans lt.le
+        exact absurd (hm e'.1 hP' e'.2 n' hDimNonneg3 ▸ hx e'.1 ⟨hP', e'.2, n', hDimNonneg3⟩) (not_le.2 lt)
+      · have hOneLtNextVal : 1 < val e' := (lt_iff_dim_lt_or_order_gt one_ne_zero n').2 (.inl (by rw [dim_one13]; linarith))
+        exact absurd (h4 _ _ hEdge6 hxP hP') (not_lt.2 hOneLtNextVal.le)
     · exact h3 x hxP d' hE
   have all := induction_on_edges C (fun x => x ∈ P ∧ ∃ d, val ⟨x, d⟩ ≠ 0 ∧ size2 (val ⟨x, d⟩) = M)
-    (fun e e' heBound2 h => by
+    (fun e e' hEdge6 h => by
       obtain ⟨n, c, o⟩ := top _ h.1 h.2 e.2
-      obtain ⟨n', o', l, -, el⟩ := h2 _ _ heBound2 h.1 n
-      have eq_zero_of_vanishing_on_point_tower : size2 (val e') = M := by
+      obtain ⟨n', o', l, -, el⟩ := h2 _ _ hEdge6 h.1 n
+      have hNextValDimEqM : size2 (val e') = M := by
         rw [el, show secondaryOrder (val e) = 0 from o, show size2 (val e) = M from c]; simp
       have hP' : e'.1 ∈ P := by
         by_contra hP'
-        have hUnitPoint : secondaryOrder (val e') = 0 := by rw [o', show secondaryOrder (val e) = 0 from o]; simp
-        exact absurd (h4 _ _ heBound2 h.1 hP')
-          (not_lt.2 (one_le_of_dim_nonneg_order_zero n' (by rw [eq_zero_of_vanishing_on_point_tower]; exact valuation_second_log_deriv_diff_eq_one) hUnitPoint))
-      exact ⟨hP', e'.2, n', eq_zero_of_vanishing_on_point_tower⟩) ⟨hx0, d0, n1, rfl⟩
+        have hOrderZero14 : secondaryOrder (val e') = 0 := by rw [o', show secondaryOrder (val e) = 0 from o]; simp
+        exact absurd (h4 _ _ hEdge6 h.1 hP')
+          (not_lt.2 (one_le_of_dim_nonneg_order_zero n' (by rw [hNextValDimEqM]; exact valuation_second_log_deriv_diff_eq_one) hOrderZero14))
+      exact ⟨hP', e'.2, n', hNextValDimEqM⟩) ⟨hx0, d0, n1, rfl⟩
   obtain ⟨y, hy⟩ := hout
   exact hy (all y).1
 
@@ -1972,11 +1972,11 @@ theorem correctionValue_ne_zero_transfer {K F : Type} [Field K] [Field F] [Algeb
     (hb : ∀ i, b i ≠ 0) (hc : ∀ i j, w (b i) < w (b j) ↔ w' (b i) < w' (b j))
     (h : orderedDeltaFourthPowerValue D w δ b ≠ 0) : orderedDeltaFourthPowerValue D w' δ b ≠ 0 := by
   have hs : reindex_eq_ordered_or_swapped w b = reindex_eq_ordered_or_swapped w' b := by unfold reindex_eq_ordered_or_swapped; simp only [hc 1 0, hc 3 2]
-  obtain ⟨hK6, e0⟩ : ∃ k, reindex_eq_ordered_or_swapped w' b 0 = b k := ⟨_, rfl⟩
-  obtain ⟨k1_2, e1⟩ : ∃ k, reindex_eq_ordered_or_swapped w' b 1 = b k := ⟨_, rfl⟩
+  obtain ⟨firstIdx, e0⟩ : ∃ k, reindex_eq_ordered_or_swapped w' b 0 = b k := ⟨_, rfl⟩
+  obtain ⟨secondIdx, e1⟩ : ∃ k, reindex_eq_ordered_or_swapped w' b 1 = b k := ⟨_, rfl⟩
   unfold orderedDeltaFourthPowerValue hTripleLeQuadruple at h ⊢
   rw [hs, e0, e1] at h
-  simp only [hc hK6 k1_2] at h
+  simp only [hc firstIdx secondIdx] at h
   rw [e0, e1]
   refine div_ne_zero (fun h0 => h ?_) (pow_ne_zero _ ?_)
   · rw [map_eq_zero] at h0
@@ -1984,27 +1984,27 @@ theorem correctionValue_ne_zero_transfer {K F : Type} [Field K] [Field F] [Algeb
   · unfold n746359
     refine (lt_of_lt_of_le ?_
       (Finset.le_sup (f := fun i => w' (reindex_eq_ordered_or_swapped w' b i)) (Finset.mem_univ 0))).ne'
-    simpa [e0, zero_lt_iff] using hb hK6
+    simpa [e0, zero_lt_iff] using hb firstIdx
 
 theorem correctionValue_preserved_along_edge {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] {D : Derivation K F F} {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) {B : Set F}
     (C : SquareStepGraph D B fun δ _ => fourthPowerComparisonSet D δ u) (e e' : Σ x, (C.S x).Dir) (he : C.Edge e e')
-    (b : Fin 4 → F) (hSizeEq2 : b ∈ [u, swapPairs3 u]) {M : Γ} (hMBound : M ≠ 0) (hMod : secondaryOrder M = 0)
+    (b : Fin 4 → F) (hbMem47 : b ∈ [u, swapPairs3 u]) {M : Γ} (hMNe10 : M ≠ 0) (hMod : secondaryOrder M = 0)
     (h : orderedDeltaFourthPowerValue D ((C.S e.1).w e.2) ((C.S e.1).δ e.2) b = M) :
     orderedDeltaFourthPowerValue D ((C.S e'.1).w e'.2) ((C.S e'.1).δ e'.2) b = M := by
   obtain ⟨len, -, hBe⟩ := edge_correctionValue_shift hs C e e' he
-  obtain ⟨hOrderCoord, hNormAux3⟩ := hBe b hSizeEq2
-  rw [h, hMod] at hOrderCoord hNormAux3
-  simp only [neg_zero, Int.cast_zero, mul_zero, sub_zero] at hOrderCoord hNormAux3
+  obtain ⟨hOrderNe5, hNormAux3⟩ := hBe b hbMem47
+  rw [h, hMod] at hOrderNe5 hNormAux3
+  simp only [neg_zero, Int.cast_zero, mul_zero, sub_zero] at hOrderNe5 hNormAux3
   obtain ⟨hδ, -, l, -, hg⟩ := C.edge e e' he
-  have hDeltaPos : (C.S e.1).δ e.2 = (C.S e'.1).δ e'.2 := hδ
+  have hDeltaEq18 : (C.S e.1).δ e.2 = (C.S e'.1).δ e'.2 := hδ
   have hbu : ∀ i, ∃ k, b i = u k := by
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hSizeEq2
-    rcases hSizeEq2 with rfl | rfl
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hbMem47
+    rcases hbMem47 with rfl | rfl
     · exact fun i => ⟨i, rfl⟩
     · intro i; fin_cases i
       exacts [⟨2, rfl⟩, ⟨3, rfl⟩, ⟨0, rfl⟩, ⟨1, rfl⟩]
-  have hbNeZero : ∀ i, b i ≠ 0 := fun i => by
+  have hNonzero73 : ∀ i, b i ≠ 0 := fun i => by
     obtain ⟨k, hk⟩ := hbu i
     rw [hk]
     exact hs.ne k
@@ -2017,54 +2017,54 @@ theorem correctionValue_preserved_along_edge {K F : Type} [Field K] [IsAlgClosed
   have hcmp : ∀ i j, (C.S e.1).w e.2 (b i) < (C.S e.1).w e.2 (b j) ↔
       (C.S e'.1).w e'.2 (b i) < (C.S e'.1).w e'.2 (b j) := fun i j => by
     have := (hg _ (hmem i j)).2.2
-    rw [map_div₀, map_div₀, div_le_one₀ (zero_lt_iff.2 (by simpa using hbNeZero i)),
-      div_le_one₀ (zero_lt_iff.2 (by simpa using hbNeZero i))] at this
+    rw [map_div₀, map_div₀, div_le_one₀ (zero_lt_iff.2 (by simpa using hNonzero73 i)),
+      div_le_one₀ (zero_lt_iff.2 (by simpa using hNonzero73 i))] at this
     rw [← not_le, ← not_le, this]
   have hne' : orderedDeltaFourthPowerValue D ((C.S e'.1).w e'.2) ((C.S e'.1).δ e'.2) b ≠ 0 := by
-    rw [← hDeltaPos]
-    exact correctionValue_ne_zero_transfer D _ hbNeZero hcmp (by rw [h]; exact hMBound)
-  exact eq_of_dim_eq_of_order_eq hne' hMBound hNormAux3 (hOrderCoord.trans hMod.symm)
+    rw [← hDeltaEq18]
+    exact correctionValue_ne_zero_transfer D _ hNonzero73 hcmp (by rw [h]; exact hMNe10)
+  exact eq_of_dim_eq_of_order_eq hne' hMNe10 hNormAux3 (hOrderNe5.trans hMod.symm)
 
 theorem correctionValue_constant_on_component {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] {D : Derivation K F F} {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u)
     (hu : AtNormalizedPlaces K u fun _ e => e = 0 ∨ 7 ≤ e) {B : Set F} (hB : fourthPowerBaseSet D u ⊆ B)
     (C : SquareStepGraph D B fun δ _ => fourthPowerComparisonSet D δ u) {L Θ : Γ} (hN : ∀ x, UniformValuationHypotheses u (C.S x) L Θ)
-    (hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ) (hNonneg10 : TruncatedValuationStability) (hYCast : MaximizerPersistsWithoutSymmetry) (hEZ : DirectionalOrderEstimates) (x : C.V)
+    (hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ) (hStability2 : TruncatedValuationStability) (hYCast : MaximizerPersistsWithoutSymmetry) (hDirEst : DirectionalOrderEstimates) (x : C.V)
     (hx : ∀ y, maxSwappedBound D (C.S y).projectedUnitValuation (C.S y).δ0 u ≤ maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u) (b : Fin 4 → F)
     (hb : b ∈ [u, swapPairs3 u]) (z : C.V) (d0 : (C.S z).Dir)
     (h0 : orderedDeltaFourthPowerValue D ((C.S z).w d0) ((C.S z).δ d0) b = maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u)
     (hQ : size2 ((C.S z).projectedUnitValuation (b 0)) ≠ size2 ((C.S z).projectedUnitValuation (b 1))) :
     ∀ d, orderedDeltaFourthPowerValue D ((C.S z).w d) ((C.S z).δ d) b = maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u := by
   set M := maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u with hM
-  have hT := maximizer_satisfies_bound hs hu hB C hN hDataZ hNonneg10 hEZ x hx
+  have hT := maximizer_satisfies_bound hs hu hB C hN hDataZ hStability2 hDirEst x hx
   have h2 := two_ne_zero_charZero (K := K) (F := F)
   have hΘ : Θ ≠ 0 := (hN x).2.2.1
-  have hPhiAux2 : (C.S x).projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≤ M := hT.1
-  have hMBound : M ≠ 0 := fun h0 => mul_ne_zero (pow_ne_zero 4 (by simpa using h2))
-    (pow_ne_zero 2 hΘ) (le_antisymm (h0 ▸ hPhiAux2) zero_le')
+  have hLowerLeM : (C.S x).projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≤ M := hT.1
+  have hMNe10 : M ≠ 0 := fun h0 => mul_ne_zero (pow_ne_zero 4 (by simpa using h2))
+    (pow_ne_zero 2 hΘ) (le_antisymm (h0 ▸ hLowerLeM) zero_le')
   have hMod : secondaryOrder M = 0 := order_coordFunction_zero _ u
-  obtain ⟨-, Y, hYNonneg, hYBound25, hStrictUpper2, hYOrder2⟩ := hNonneg10 K F D u hs (C.S z) L Θ (hN z) (hDataZ z)
-  have hYComparison : Y < M := lt_of_lt_of_le hStrictUpper2
-    (max_le (hx z) (by rw [base_two_eq_all_vertices C z x]; exact hPhiAux2))
+  obtain ⟨-, Y, hValNe27, hYBound25, hStrictUpper2, hYOrder2⟩ := hStability2 K F D u hs (C.S z) L Θ (hN z) (hDataZ z)
+  have hYLtM : Y < M := lt_of_lt_of_le hStrictUpper2
+    (max_le (hx z) (by rw [base_two_eq_all_vertices C z x]; exact hLowerLeM))
   have hDimEq14 : size2 Y < size2 M := by
-    rcases (lt_iff_dim_lt_or_order_gt hYNonneg hMBound).1 hYComparison with h | ⟨-, h⟩
+    rcases (lt_iff_dim_lt_or_order_gt hValNe27 hMNe10).1 hYLtM with h | ⟨-, h⟩
     · exact h
     · rw [hMod, hYBound25] at h
       exact absurd h (lt_irrefl _)
   have hy := hYOrder2 d0 b hb
-  rw [h0, max_eq_left hYComparison.le] at hy
+  rw [h0, max_eq_left hYLtM.le] at hy
   have hy0 : Y < orderedDeltaFourthPowerValue D (C.S z).projectedUnitValuation (C.S z).δ0 b := by
     rcases lt_or_ge Y (orderedDeltaFourthPowerValue D (C.S z).projectedUnitValuation (C.S z).δ0 b) with h | hle
     · exact h
     rw [max_eq_right hle] at hy
     linarith
   rw [max_eq_left hy0.le] at hy
-  have exists_period_representation2 : secondaryOrder (orderedDeltaFourthPowerValue D (C.S z).projectedUnitValuation (C.S z).δ0 b) = 0 := by
+  have hOrderZero15 : secondaryOrder (orderedDeltaFourthPowerValue D (C.S z).projectedUnitValuation (C.S z).δ0 b) = 0 := by
     obtain ⟨g, hg⟩ := correctionValue_is_valuation D (C.S z).projectedUnitValuation (C.S z).δ0 b
     rw [hg]
     exact (C.S z).real2 g
   have heq : orderedDeltaFourthPowerValue D (C.S z).projectedUnitValuation (C.S z).δ0 b = M :=
-    eq_of_dim_eq_of_order_eq (zero_le'.trans_lt hy0).ne' hMBound hy.symm (by rw [exists_period_representation2, hMod])
+    eq_of_dim_eq_of_order_eq (zero_le'.trans_lt hy0).ne' hMNe10 hy.symm (by rw [hOrderZero15, hMod])
   have hyz : maxSwappedBound D (C.S z).projectedUnitValuation (C.S z).δ0 u = M := by
     refine le_antisymm (hx z) ?_
     rw [← heq]
@@ -2074,18 +2074,18 @@ theorem correctionValue_constant_on_component {K F : Type} [Field K] [IsAlgClose
     exacts [le_max_left _ _, le_max_right _ _]
   have hxz : ∀ y', maxSwappedBound D (C.S y').projectedUnitValuation (C.S y').δ0 u ≤ maxSwappedBound D (C.S z).projectedUnitValuation (C.S z).δ0 u :=
     fun y' => (hx y').trans hyz.ge
-  have hSpecialization := maximizer_satisfies_bound hs hu hB C hN hDataZ hNonneg10 hEZ z hxz
+  have hMaximizerBound := maximizer_satisfies_bound hs hu hB C hN hDataZ hStability2 hDirEst z hxz
   have hnm := (not_symmetry_of_unequal_dims hs (C.S z) (hN z) b hb hQ).1
   intro d
   rw [← hyz]
-  exact hYCast K F D u hs (C.S z) L Θ (hN z) (hDataZ z) hSpecialization hnm b hb (heq.trans hyz.symm) d
+  exact hYCast K F D u hs (C.S z) L Θ (hN z) (hDataZ z) hMaximizerBound hnm b hb (heq.trans hyz.symm) d
 
 theorem correctionValue_constant_on_chain {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K
     F]
     {D : Derivation K F F} {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) (hu : AtNormalizedPlaces K u fun _ e => e = 0
         ∨ 7 ≤ e)
     {B : Set F} (hB : fourthPowerBaseSet D u ⊆ B) (C : SquareStepGraph D B fun δ _ => fourthPowerComparisonSet D δ u) {L Θ : Γ}
-    (hN : ∀ x, UniformValuationHypotheses u (C.S x) L Θ) (hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ) (hNonneg10 : TruncatedValuationStability) (hYCast : MaximizerPersistsWithoutSymmetry) (hEZ :
+    (hN : ∀ x, UniformValuationHypotheses u (C.S x) L Θ) (hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ) (hStability2 : TruncatedValuationStability) (hYCast : MaximizerPersistsWithoutSymmetry) (hDirEst :
         DirectionalOrderEstimates)
     (x : C.V) (hx : ∀ y, maxSwappedBound D (C.S y).projectedUnitValuation (C.S y).δ0 u ≤ maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u) (b : Fin 4 →
         F)
@@ -2096,20 +2096,20 @@ theorem correctionValue_constant_on_chain {K F : Type} [Field K] [IsAlgClosed K]
     ∀ z, Relation.ReflTransGen (fun z z' : C.V => size2 ((C.S z).projectedUnitValuation (b 0)) ≠ size2 ((C.S z).projectedUnitValuation (b 1)) ∧
       size2 ((C.S z').projectedUnitValuation (b 0)) ≠ size2 ((C.S z').projectedUnitValuation (b 1)) ∧ ∃ d d'', C.Edge ⟨z, d⟩ ⟨z', d''⟩) y z →
     ∀ d, orderedDeltaFourthPowerValue D ((C.S z).w d) ((C.S z).δ d) b = maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u := by
-  have hT := maximizer_satisfies_bound hs hu hB C hN hDataZ hNonneg10 hEZ x hx
+  have hT := maximizer_satisfies_bound hs hu hB C hN hDataZ hStability2 hDirEst x hx
   have h2 := two_ne_zero_charZero (K := K) (F := F)
   have hΘ : Θ ≠ 0 := (hN x).2.2.1
-  have hMBound : maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u ≠ 0 := fun h0 =>
+  have hMNe10 : maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u ≠ 0 := fun h0 =>
     mul_ne_zero (pow_ne_zero 4 (by simpa using h2)) (pow_ne_zero 2 hΘ)
       (le_antisymm (h0 ▸ hT.1) zero_le')
   have hMod := order_coordFunction_zero (C.S x) u
-  refine ⟨hMBound, hMod, fun z hz => ?_⟩
+  refine ⟨hMNe10, hMod, fun z hz => ?_⟩
   induction hz with
-  | refl => exact correctionValue_constant_on_component hs hu hB C hN hDataZ hNonneg10 hYCast hEZ x hx b hb y d' hya hQ
+  | refl => exact correctionValue_constant_on_component hs hu hB C hN hDataZ hStability2 hYCast hDirEst x hx b hb y d' hya hQ
   | tail _ hr ih =>
     obtain ⟨-, hQ', d, d'', he⟩ := hr
-    exact correctionValue_constant_on_component hs hu hB C hN hDataZ hNonneg10 hYCast hEZ x hx b hb _ d''
-      (correctionValue_preserved_along_edge hs C _ _ he b hb hMBound hMod (ih d)) hQ'
+    exact correctionValue_constant_on_component hs hu hB C hN hDataZ hStability2 hYCast hDirEst x hx b hb _ d''
+      (correctionValue_preserved_along_edge hs C _ _ he b hb hMNe10 hMod (ih d)) hQ'
 
 end CorrectionChain
 
@@ -2118,110 +2118,110 @@ theorem symmetric_maximizer_correction_lt_one {K F : Type} [Field K] [IsAlgClose
     {D : Derivation K F F} {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) (hu : AtNormalizedPlaces K u fun _ e => e = 0
         ∨ 7 ≤ e)
     {B : Set F} (hB : fourthPowerBaseSet D u ⊆ B) (C : SquareStepGraph D B fun δ _ => fourthPowerComparisonSet D δ u) {L Θ : Γ}
-    (hN : ∀ x, UniformValuationHypotheses u (C.S x) L Θ) (hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ) (hNonneg10 : TruncatedValuationStability) (hYCast : MaximizerPersistsWithoutSymmetry) (hEZ :
+    (hN : ∀ x, UniformValuationHypotheses u (C.S x) L Θ) (hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ) (hStability2 : TruncatedValuationStability) (hYCast : MaximizerPersistsWithoutSymmetry) (hDirEst :
         DirectionalOrderEstimates) (x : C.V) (hM : HasNonconstantReduction u (C.S x))
     (hx : ∀ y, maxSwappedBound D (C.S y).projectedUnitValuation (C.S y).δ0 u ≤ maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u) (b : Fin 4 → F) (hb : b
         ∈ [u, swapPairs3 u]) (y : C.V) (d' : (C.S y).Dir)
-    (productConfig : HasCompatibleBoundaryPlace (C.S y) (C.q y d') (fourthPowerComparisonSet D ((C.S y).δ d') u) d')
+    (hBoundary14 : HasCompatibleBoundaryPlace (C.S y) (C.q y d') (fourthPowerComparisonSet D ((C.S y).δ d') u) d')
     (hya : orderedDeltaFourthPowerValue D ((C.S y).w d') ((C.S y).δ d') b = maxSwappedBound D (C.S x).projectedUnitValuation (C.S x).δ0 u)
-    (reduction_main2 : secondaryOrder ((C.S y).w d' (reindex_eq_ordered_or_swapped ((C.S y).w d') b 0 / reindex_eq_ordered_or_swapped ((C.S y).w d') b 1)) ≠ 0) :
+    (hOrderNe4 : secondaryOrder ((C.S y).w d' (reindex_eq_ordered_or_swapped ((C.S y).w d') b 0 / reindex_eq_ordered_or_swapped ((C.S y).w d') b 1)) ≠ 0) :
     (C.S y).w d' (reindex_eq_ordered_or_swapped ((C.S y).w d') b 0 / reindex_eq_ordered_or_swapped ((C.S y).w d') b 1 * normalizedHalfSymbol D ((C.S y).δ d') (reindex_eq_ordered_or_swapped ((C.S
         y).w d') b) ^ 8) < 1 := by
-  have hNonneg6 : ∀ i, b i ≠ 0 := by
+  have hEntryNe6 : ∀ i, b i ≠ 0 := by
     rcases List.mem_cons.1 hb with rfl | h
     · exact hs.ne
     · rw [List.mem_singleton.1 h]
       intro i; fin_cases i <;> simp [swapPairs3, hs.ne]
-  have hsb : ∀ (w : Valuation F Γ) i, reindex_eq_ordered_or_swapped w b i ≠ 0 := fun w i => by
+  have hReindexNe : ∀ (w : Valuation F Γ) i, reindex_eq_ordered_or_swapped w b i ≠ 0 := fun w i => by
     obtain ⟨j, hj⟩ := (CorrectionChain.sortPairs_perm_entries w b i).1
-    rw [hj]; exact hNonneg6 j
-  have pairedRowProduct : ∀ z (d : (C.S z).Dir), size2 ((C.S z).w d (reindex_eq_ordered_or_swapped ((C.S z).w d) b 0 / reindex_eq_ordered_or_swapped ((C.S z).w d) b 1))
+    rw [hj]; exact hEntryNe6 j
+  have hDirRatioZeroOneDim : ∀ z (d : (C.S z).Dir), size2 ((C.S z).w d (reindex_eq_ordered_or_swapped ((C.S z).w d) b 0 / reindex_eq_ordered_or_swapped ((C.S z).w d) b 1))
       =
       -|size2 ((C.S z).projectedUnitValuation (b 0)) - size2 ((C.S z).projectedUnitValuation (b 1))| := fun z d => by
-    rw [(CorrectionChain.sorted_ratio_le_one_dim_abs _ b (hNonneg6 0) (hNonneg6 1)).2, (C.S z).size, (C.S z).size]
-  have hStrict3 : ∀ z (d : (C.S z).Dir), secondaryOrder ((C.S z).w d (reindex_eq_ordered_or_swapped ((C.S z).w d) b 0 / reindex_eq_ordered_or_swapped ((C.S z).w d) b
+    rw [(CorrectionChain.sorted_ratio_le_one_dim_abs _ b (hEntryNe6 0) (hEntryNe6 1)).2, (C.S z).size, (C.S z).size]
+  have hRatioLt3 : ∀ z (d : (C.S z).Dir), secondaryOrder ((C.S z).w d (reindex_eq_ordered_or_swapped ((C.S z).w d) b 0 / reindex_eq_ordered_or_swapped ((C.S z).w d) b
       1)) ≠ 0 →
       (C.S z).w d (reindex_eq_ordered_or_swapped ((C.S z).w d) b 0 / reindex_eq_ordered_or_swapped ((C.S z).w d) b 1) < 1 := fun z d h =>
-    lt_of_le_of_ne (CorrectionChain.sorted_ratio_le_one_dim_abs _ b (hNonneg6 0) (hNonneg6 1)).1 fun e => h (by rw [e,
+    lt_of_le_of_ne (CorrectionChain.sorted_ratio_le_one_dim_abs _ b (hEntryNe6 0) (hEntryNe6 1)).1 fun e => h (by rw [e,
         valuationOrder_one3])
-  by_cases hQLe8 : size2 ((C.S y).projectedUnitValuation (b 0)) = size2 ((C.S y).projectedUnitValuation (b 1))
-  · refine (CorrectionChain.correction_terms_lt_one hs (C.S y) (hN y) d' b hb (hStrict3 y d' reduction_main2) ?_).2
-    rw [pairedRowProduct, hQLe8, sub_self, abs_zero, neg_zero]
-  obtain ⟨hYNonneg, hYBound25, hCoverFst⟩ := CorrectionChain.correctionValue_constant_on_chain hs hu hB C hN hDataZ hNonneg10 hYCast hEZ x
-      hx b hb y d' hya hQLe8
+  by_cases hDimEq22 : size2 ((C.S y).projectedUnitValuation (b 0)) = size2 ((C.S y).projectedUnitValuation (b 1))
+  · refine (CorrectionChain.correction_terms_lt_one hs (C.S y) (hN y) d' b hb (hRatioLt3 y d' hOrderNe4) ?_).2
+    rw [hDirRatioZeroOneDim, hDimEq22, sub_self, abs_zero, neg_zero]
+  obtain ⟨hValNe27, hYBound25, hCorrectionThird⟩ := CorrectionChain.correctionValue_constant_on_chain hs hu hB C hN hDataZ hStability2 hYCast hDirEst x
+      hx b hb y d' hya hDimEq22
   set R : C.V → C.V → Prop := fun z z' => size2 ((C.S z).projectedUnitValuation (b 0)) ≠ size2 ((C.S z).projectedUnitValuation (b 1)) ∧
     size2 ((C.S z').projectedUnitValuation (b 0)) ≠ size2 ((C.S z').projectedUnitValuation (b 1)) ∧ ∃ d d'', C.Edge ⟨z, d⟩ ⟨z', d''⟩ with hR
   set P : Set C.V := {z | Relation.ReflTransGen R y z} with hP
   have hPQ : ∀ z ∈ P, size2 ((C.S z).projectedUnitValuation (b 0)) ≠ size2 ((C.S z).projectedUnitValuation (b 1)) := fun z hz => by
     induction hz with
-    | refl => exact hQLe8
+    | refl => exact hDimEq22
     | tail _ h _ => exact h.2.1
   have hxP : x ∉ P := fun h => (CorrectionChain.not_symmetry_of_unequal_dims hs (C.S x) (hN x) b hb (hPQ x
       h)).1 hM
-  let isScalar_apply_comp : (Σ z, (C.S z).Dir) → Γ := fun e => (C.S e.1).w e.2
+  let dirValuation2 : (Σ z, (C.S z).Dir) → Γ := fun e => (C.S e.1).w e.2
     (reindex_eq_ordered_or_swapped ((C.S e.1).w e.2) b 0 / reindex_eq_ordered_or_swapped ((C.S e.1).w e.2) b 1 * normalizedLogDerivRatio D (reindex_eq_ordered_or_swapped ((C.S e.1).w e.2) b) ^ 8)
   let dirValuation : (Σ z, (C.S z).Dir) → Γ := fun e => (C.S e.1).w e.2
     (reindex_eq_ordered_or_swapped ((C.S e.1).w e.2) b 0 / reindex_eq_ordered_or_swapped ((C.S e.1).w e.2) b 1 *
       normalizedHalfSymbol D ((C.S e.1).δ e.2) (reindex_eq_ordered_or_swapped ((C.S e.1).w e.2) b) ^ 8)
-  have hTwoDivT : ∀ e e', C.Edge e e' → e.1 ∈ P → isScalar_apply_comp e ≠ 0 → isScalar_apply_comp e' ≠ 0 ∧ secondaryOrder (isScalar_apply_comp e') = -secondaryOrder (isScalar_apply_comp e)
+  have hEdgePreservesNeNegOrder : ∀ e e', C.Edge e e' → e.1 ∈ P → dirValuation2 e ≠ 0 → dirValuation2 e' ≠ 0 ∧ secondaryOrder (dirValuation2 e') = -secondaryOrder (dirValuation2 e)
       ∧
-      ∃ l : ℝ, 0 < l ∧ size2 (isScalar_apply_comp e') = size2 (isScalar_apply_comp e) - l * secondaryOrder (isScalar_apply_comp e) := fun e e' he _ hNonzero => by
-    obtain ⟨hRangeAux6, -, l, hl, hg⟩ := CorrectionChain.edge_sorted_shift_relation hs C e e' he b hb
+      ∃ l : ℝ, 0 < l ∧ size2 (dirValuation2 e') = size2 (dirValuation2 e) - l * secondaryOrder (dirValuation2 e) := fun e e' he _ hNonzero => by
+    obtain ⟨hReindex12, -, l, hl, hg⟩ := CorrectionChain.edge_sorted_shift_relation hs C e e' he b hb
     have := hg _ (List.mem_cons_of_mem _ (List.mem_cons_self ..))
-    simp only [isScalar_apply_comp] at hNonzero ⊢
-    rw [hRangeAux6]
+    simp only [dirValuation2] at hNonzero ⊢
+    rw [hReindex12]
     exact ⟨by simpa using hNonzero, this.1, l, hl, this.2⟩
-  have hDoubleJ : ∀ e e', C.Edge e e' → e.1 ∈ P → dirValuation e ≠ 0 → dirValuation e' ≠ 0 ∧ secondaryOrder (dirValuation e') = -secondaryOrder (dirValuation e)
+  have hDirEdgeNeNegOrder : ∀ e e', C.Edge e e' → e.1 ∈ P → dirValuation e ≠ 0 → dirValuation e' ≠ 0 ∧ secondaryOrder (dirValuation e') = -secondaryOrder (dirValuation e)
       ∧
       ∃ l : ℝ, 0 < l ∧ size2 (dirValuation e') = size2 (dirValuation e) - l * secondaryOrder (dirValuation e) := fun e e' he _ hNonzero => by
-    obtain ⟨hRangeAux6, hδ, l, hl, hg⟩ := CorrectionChain.edge_sorted_shift_relation hs C e e' he b hb
+    obtain ⟨hReindex12, hδ, l, hl, hg⟩ := CorrectionChain.edge_sorted_shift_relation hs C e e' he b hb
     have := hg _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)))
     simp only [dirValuation] at hNonzero ⊢
-    rw [hRangeAux6, hδ]
+    rw [hReindex12, hδ]
     exact ⟨by simpa using hNonzero, this.1, l, hl, this.2⟩
-  have h3 : ∀ z ∈ P, ∀ d, (¬ ∃ e', C.Edge ⟨z, d⟩ e') → 0 ≤ secondaryOrder (isScalar_apply_comp ⟨z, d⟩) ∧ 0 ≤ secondaryOrder (dirValuation ⟨z, d⟩)
+  have h3 : ∀ z ∈ P, ∀ d, (¬ ∃ e', C.Edge ⟨z, d⟩ e') → 0 ≤ secondaryOrder (dirValuation2 ⟨z, d⟩) ∧ 0 ≤ secondaryOrder (dirValuation ⟨z, d⟩)
       :=
       fun z hz d hno => by
     rcases C.kinds z d with h | h | h
     · exact absurd h hno
     · exact CorrectionChain.correction_terms_order_nonneg hs hB (C.S z) (C.q z d) d h b hb
-    · exact CorrectionChain.correction_terms_order_nonneg_of_frob hs hu (C.S z) (hN z) hEZ d (C.q z d) h b hb
-        (by rw [hCoverFst z hz d]; exact hYNonneg) (by rw [hCoverFst z hz d]; exact hYBound25)
-  have h4 : ∀ e e', C.Edge e e' → e.1 ∈ P → e'.1 ∉ P → isScalar_apply_comp e' < 1 ∧ dirValuation e' < 1 := fun e e' he hP1
+    · exact CorrectionChain.correction_terms_order_nonneg_of_frob hs hu (C.S z) (hN z) hDirEst d (C.q z d) h b hb
+        (by rw [hCorrectionThird z hz d]; exact hValNe27) (by rw [hCorrectionThird z hz d]; exact hYBound25)
+  have h4 : ∀ e e', C.Edge e e' → e.1 ∈ P → e'.1 ∉ P → dirValuation2 e' < 1 ∧ dirValuation e' < 1 := fun e e' he hP1
       hP2 => by
     have hQ' : size2 ((C.S e'.1).projectedUnitValuation (b 0)) = size2 ((C.S e'.1).projectedUnitValuation (b 1)) := by
       by_contra hNonzero
       exact hP2 (Relation.ReflTransGen.tail hP1 ⟨hPQ _ hP1, hNonzero, e.2, e'.2, he⟩)
-    obtain ⟨hRangeAux6, -, l, hl, hg⟩ := CorrectionChain.edge_sorted_shift_relation hs C e e' he b hb
+    obtain ⟨hReindex12, -, l, hl, hg⟩ := CorrectionChain.edge_sorted_shift_relation hs C e e' he b hb
     obtain ⟨ho, hlg⟩ := hg _ (List.mem_cons_self ..)
     have h0 : size2 ((C.S e'.1).w e'.2 (reindex_eq_ordered_or_swapped ((C.S e'.1).w e'.2) b 0 / reindex_eq_ordered_or_swapped ((C.S e'.1).w e'.2) b 1)) = 0
         := by
-      rw [pairedRowProduct, hQ', sub_self, abs_zero, neg_zero]
+      rw [hDirRatioZeroOneDim, hQ', sub_self, abs_zero, neg_zero]
     have hneg : size2 ((C.S e.1).w e.2 (reindex_eq_ordered_or_swapped ((C.S e.1).w e.2) b 0 / reindex_eq_ordered_or_swapped ((C.S e.1).w e.2) b 1)) < 0 :=
         by
-      rw [pairedRowProduct]; exact neg_neg_iff_pos.2 (abs_pos.2 (sub_ne_zero.2 (hPQ _ hP1)))
-    have hOrderCoord : secondaryOrder ((C.S e'.1).w e'.2 (reindex_eq_ordered_or_swapped ((C.S e'.1).w e'.2) b 0 / reindex_eq_ordered_or_swapped ((C.S e'.1).w e'.2) b 1)) ≠
+      rw [hDirRatioZeroOneDim]; exact neg_neg_iff_pos.2 (abs_pos.2 (sub_ne_zero.2 (hPQ _ hP1)))
+    have hOrderNe5 : secondaryOrder ((C.S e'.1).w e'.2 (reindex_eq_ordered_or_swapped ((C.S e'.1).w e'.2) b 0 / reindex_eq_ordered_or_swapped ((C.S e'.1).w e'.2) b 1)) ≠
         0 := by
-      rw [hRangeAux6, ho]
+      rw [hReindex12, ho]
       intro h
       rw [neg_eq_zero] at h
-      have hAtZero := h0
-      rw [hRangeAux6, hlg, h] at hAtZero
-      simp only [Int.cast_zero, mul_zero, sub_zero] at hAtZero
+      have hZeroCase5 := h0
+      rw [hReindex12, hlg, h] at hZeroCase5
+      simp only [Int.cast_zero, mul_zero, sub_zero] at hZeroCase5
       linarith
-    exact CorrectionChain.correction_terms_lt_one hs (C.S e'.1) (hN e'.1) e'.2 b hb (hStrict3 _ _ hOrderCoord) h0
-  have hT : ∀ e : Σ z, (C.S z).Dir, e.1 ∈ P → isScalar_apply_comp e ≠ 0 → size2 (isScalar_apply_comp e) < 0 := by
-    refine CorrectionChain.dim_neg_inside_region C P isScalar_apply_comp (fun z hz d hNonzero _ => ?_) hTwoDivT (fun z hz d hno
+    exact CorrectionChain.correction_terms_lt_one hs (C.S e'.1) (hN e'.1) e'.2 b hb (hRatioLt3 _ _ hOrderNe5) h0
+  have hT : ∀ e : Σ z, (C.S z).Dir, e.1 ∈ P → dirValuation2 e ≠ 0 → size2 (dirValuation2 e) < 0 := by
+    refine CorrectionChain.dim_neg_inside_region C P dirValuation2 (fun z hz d hNonzero _ => ?_) hEdgePreservesNeNegOrder (fun z hz d hno
         => (h3 z hz d hno).1)
       (fun e e' he h1 h2 => (h4 e e' he h1 h2).1) ⟨x, hxP⟩
     have hc := (CorrectionChain.not_symmetry_of_unequal_dims hs (C.S z) (hN z) b hb (hPQ z hz)).2
-    have hWitness : ∀ d', isScalar_apply_comp ⟨z, d'⟩ = (C.S z).w d' (reindex_eq_ordered_or_swapped (C.S z).projectedUnitValuation b 0 / reindex_eq_ordered_or_swapped (C.S z).projectedUnitValuation b 1 *
-        normalizedLogDerivRatio D (reindex_eq_ordered_or_swapped (C.S z).projectedUnitValuation b) ^ 8) := fun d' => by simp only [isScalar_apply_comp]; rw [hc d']
+    have hWitness : ∀ d', dirValuation2 ⟨z, d'⟩ = (C.S z).w d' (reindex_eq_ordered_or_swapped (C.S z).projectedUnitValuation b 0 / reindex_eq_ordered_or_swapped (C.S z).projectedUnitValuation b 1 *
+        normalizedLogDerivRatio D (reindex_eq_ordered_or_swapped (C.S z).projectedUnitValuation b) ^ 8) := fun d' => by simp only [dirValuation2]; rw [hc d']
     simp only [hWitness] at hNonzero ⊢
     exact ⟨fun d' => ⟨by simpa using hNonzero, by rw [(C.S z).size, (C.S z).size]⟩,
       fun h => CorrectionChain.order_eq_zero_of_all_nonneg (C.S z) _ h⟩
   have hIndexJ : ∀ e : Σ z, (C.S z).Dir, e.1 ∈ P → dirValuation e ≠ 0 → size2 (dirValuation e) < 0 := by
-    refine CorrectionChain.dim_neg_inside_region C P dirValuation (fun z hz d hNonzero hlg => ?_) hDoubleJ (fun z hz d
+    refine CorrectionChain.dim_neg_inside_region C P dirValuation (fun z hz d hNonzero hlg => ?_) hDirEdgeNeNegOrder (fun z hz d
         hno => (h3 z hz d hno).2)
       (fun e e' he h1 h2 => (h4 e e' he h1 h2).2) ⟨x, hxP⟩
     have hc := (CorrectionChain.not_symmetry_of_unequal_dims hs (C.S z) (hN z) b hb (hPQ z hz)).2
@@ -2231,30 +2231,30 @@ theorem symmetric_maximizer_correction_lt_one {K F : Type} [Field K] [IsAlgClose
       simp only [dirValuation]; rw [hc d']
     have hA : (C.S z).projectedUnitValuation (b' 0 / b' 1) < 1 := by
       refine CorrectionChain.lt_one_of_dim_neg4 ?_
-      rw [(CorrectionChain.sorted_ratio_le_one_dim_abs _ b (hNonneg6 0) (hNonneg6 1)).2]
+      rw [(CorrectionChain.sorted_ratio_le_one_dim_abs _ b (hEntryNe6 0) (hEntryNe6 1)).2]
       exact neg_neg_iff_pos.2 (abs_pos.2 (sub_ne_zero.2 (hPQ _ hz)))
     have ht : (C.S z).projectedUnitValuation (b' 0 / b' 1 * normalizedLogDerivRatio D b' ^ 8) < 1 := by
       by_cases h0 : b' 0 / b' 1 * normalizedLogDerivRatio D b' ^ 8 = 0
       · rw [h0, map_zero]; exact zero_lt_one
-      have hVZero : isScalar_apply_comp ⟨z, d⟩ = (C.S z).w d (b' 0 / b' 1 * normalizedLogDerivRatio D b' ^ 8) := by simp only [isScalar_apply_comp]; rw
+      have hValEqRatioMulTermPow : dirValuation2 ⟨z, d⟩ = (C.S z).w d (b' 0 / b' 1 * normalizedLogDerivRatio D b' ^ 8) := by simp only [dirValuation2]; rw
           [hc d]
-      have := hT ⟨z, d⟩ hz (by rw [hVZero]; simpa using h0)
-      rw [hVZero, (C.S z).size] at this
+      have := hT ⟨z, d⟩ hz (by rw [hValEqRatioMulTermPow]; simpa using h0)
+      rw [hValEqRatioMulTermPow, (C.S z).size] at this
       exact CorrectionChain.lt_one_of_dim_neg4 this
     rw [hWitness] at hNonzero hlg
     have hj : 1 ≤ (C.S z).projectedUnitValuation (b' 0 / b' 1 * normalizedHalfSymbol D ((C.S z).δ d) b' ^ 8) :=
       CorrectionChain.one_le_of_dim_nonneg_order_zero (by simpa using hNonzero) (by rw [← (C.S z).size d]; exact
           hlg) ((C.S z).real2 _)
-    have hu' : ∀ i, b' i ≠ 0 := hsb _
+    have hu' : ∀ i, b' i ≠ 0 := hReindexNe _
     have key := CorrectionChain.directional_correction_eq (C.S z) b' hu' hA ht d hj
     simp only [hWitness, key]
     exact ⟨fun d' => ⟨by simpa using hNonzero, by rw [(C.S z).size, (C.S z).size]⟩,
       fun h => CorrectionChain.order_eq_zero_of_all_nonneg (C.S z) _ h⟩
-  have hyAux2 : y ∈ P := Relation.ReflTransGen.refl
+  have hYMemP : y ∈ P := Relation.ReflTransGen.refl
   show dirValuation ⟨y, d'⟩ < 1
   by_cases h0 : dirValuation ⟨y, d'⟩ = 0
   · rw [h0]; exact zero_lt_one
-  · exact CorrectionChain.lt_one_of_dim_neg4 (hIndexJ ⟨y, d'⟩ hyAux2 h0)
+  · exact CorrectionChain.lt_one_of_dim_neg4 (hIndexJ ⟨y, d'⟩ hYMemP h0)
 
 theorem dim_div_sub {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) : size2 (a / b) = size2 a - size2 b := by
   have := dim_mul18 (div_ne_zero ha hb) hb
@@ -2267,61 +2267,61 @@ theorem order_div5 {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) : secondaryOrder (a 
   omega
 
 theorem false_of_correction_size_bounds {a0 a1 a3 T J t Θ Y Z : Γ} (h0 : a0 ≠ 0) (h1 : a1 ≠ 0) (h3 : a3 ≠ 0)
-    (hT : T ≠ 0) (hIndexJ : J ≠ 0) (ht : t ≠ 0) (hΘ : Θ ≠ 0) (hOrderNonpos2 : secondaryOrder t = 0) (hThetaOrderZero : secondaryOrder Θ = 0)
+    (hT : T ≠ 0) (hIndexJ : J ≠ 0) (ht : t ≠ 0) (hΘ : Θ ≠ 0) (hOrderT3 : secondaryOrder t = 0) (hThetaOrderZero : secondaryOrder Θ = 0)
     (hY : Y = a0 * a1 * (T * J / t ^ 2) ^ 4 / a3 ^ 2)
     (hDataZ : Z = a0 * a1 * (T ^ 2 / t ^ 3) ^ 4 / a3 ^ 2)
     (hq : a1 / a3 = Θ) (hj : a0 / a1 * J ^ 8 < 1) (hZLePow : Z ≤ (t ^ 3) ^ 4 * Θ ^ 2)
-    (hProd : t ^ 4 * Θ ^ 2 ≤ Y) (hYOrderZero : secondaryOrder Y = 0) : False := by
+    (hLowerLe4 : t ^ 4 * Θ ^ 2 ≤ Y) (hYOrderZero : secondaryOrder Y = 0) : False := by
   have nz : ∀ {x : Γ}, x ≠ 0 → ∀ n : ℕ, x ^ n ≠ 0 := fun h n => pow_ne_zero n h
-  have hYBound2 : size2 Y = size2 a0 + size2 a1 + 4 * (size2 T + size2 J - 2 * size2 t) - 2 * size2 a3 := by
+  have hDimYExpansion : size2 Y = size2 a0 + size2 a1 + 4 * (size2 T + size2 J - 2 * size2 t) - 2 * size2 a3 := by
     rw [hY]
     simp (disch := simp [h0, h1, h3, hT, hIndexJ, ht]) only [dim_div_sub, dim_mul18, dim_pow]
     push_cast; ring
-  have hOrderY : secondaryOrder Y = secondaryOrder a0 + secondaryOrder a1 + 4 * (secondaryOrder T + secondaryOrder J - 2 * secondaryOrder t) - 2 * secondaryOrder a3 := by
+  have hOrderYExpansion : secondaryOrder Y = secondaryOrder a0 + secondaryOrder a1 + 4 * (secondaryOrder T + secondaryOrder J - 2 * secondaryOrder t) - 2 * secondaryOrder a3 := by
     rw [hY]
     simp (disch := simp [h0, h1, h3, hT, hIndexJ, ht]) only [order_div5, valuationOrder_mul3, valuationOrder_pow2]
     push_cast; ring
-  have hLogAux5 : size2 Z = size2 a0 + size2 a1 + 4 * (2 * size2 T - 3 * size2 t) - 2 * size2 a3 := by
+  have hDimZExpansion : size2 Z = size2 a0 + size2 a1 + 4 * (2 * size2 T - 3 * size2 t) - 2 * size2 a3 := by
     rw [hDataZ]
     simp (disch := simp [h0, h1, h3, hT, hIndexJ, ht]) only [dim_div_sub, dim_mul18, dim_pow]
     push_cast; ring
-  have hOrderZ : secondaryOrder Z = secondaryOrder a0 + secondaryOrder a1 + 4 * (2 * secondaryOrder T - 3 * secondaryOrder t) - 2 * secondaryOrder a3 := by
+  have hOrderZExpansion : secondaryOrder Z = secondaryOrder a0 + secondaryOrder a1 + 4 * (2 * secondaryOrder T - 3 * secondaryOrder t) - 2 * secondaryOrder a3 := by
     rw [hDataZ]
     simp (disch := simp [h0, h1, h3, hT, hIndexJ, ht]) only [order_div5, valuationOrder_mul3, valuationOrder_pow2]
     push_cast; ring
   have hlq : size2 Θ = size2 a1 - size2 a3 := by rw [← hq, dim_div_sub h1 h3]
-  have hLogAux4 : secondaryOrder Θ = secondaryOrder a1 - secondaryOrder a3 := by rw [← hq, order_div5 h1 h3]
-  have hNonneg : a0 / a1 * J ^ 8 ≠ 0 := mul_ne_zero (div_ne_zero h0 h1) (nz hIndexJ _)
-  have hlAux : size2 (a0 / a1 * J ^ 8) = size2 a0 - size2 a1 + 8 * size2 J := by
+  have hOrderThetaEqDiff : secondaryOrder Θ = secondaryOrder a1 - secondaryOrder a3 := by rw [← hq, order_div5 h1 h3]
+  have hRatioValNe : a0 / a1 * J ^ 8 ≠ 0 := mul_ne_zero (div_ne_zero h0 h1) (nz hIndexJ _)
+  have hDim17 : size2 (a0 / a1 * J ^ 8) = size2 a0 - size2 a1 + 8 * size2 J := by
     simp (disch := simp [h0, h1, h3, hT, hIndexJ, ht]) only [dim_div_sub, dim_mul18, dim_pow]
     push_cast; ring
-  have hRatio01Estimate : secondaryOrder (a0 / a1 * J ^ 8) = secondaryOrder a0 - secondaryOrder a1 + 8 * secondaryOrder J := by
+  have hOrderRatioMulJPow : secondaryOrder (a0 / a1 * J ^ 8) = secondaryOrder a0 - secondaryOrder a1 + 8 * secondaryOrder J := by
     simp (disch := simp [h0, h1, h3, hT, hIndexJ, ht]) only [order_div5, valuationOrder_mul3, valuationOrder_pow2]
     push_cast; ring
-  have hCNonneg : (t ^ 3) ^ 4 * Θ ^ 2 ≠ 0 := mul_ne_zero (nz (nz ht _) _) (nz hΘ _)
+  have hCubePowThetaNeZero : (t ^ 3) ^ 4 * Θ ^ 2 ≠ 0 := mul_ne_zero (nz (nz ht _) _) (nz hΘ _)
   have hB0 : t ^ 4 * Θ ^ 2 ≠ 0 := mul_ne_zero (nz ht _) (nz hΘ _)
-  have hYNonneg : Y ≠ 0 := by
+  have hValNe27 : Y ≠ 0 := by
     rw [hY]
     exact div_ne_zero (mul_ne_zero (mul_ne_zero h0 h1)
       (nz (div_ne_zero (mul_ne_zero hT hIndexJ) (nz ht _)) _)) (nz h3 _)
-  have hZPos : Z ≠ 0 := by
+  have hZNeZero : Z ≠ 0 := by
     rw [hDataZ]
     exact div_ne_zero (mul_ne_zero (mul_ne_zero h0 h1)
       (nz (div_ne_zero (nz hT _) (nz ht _)) _)) (nz h3 _)
-  have hCastNe : size2 ((t ^ 3) ^ 4 * Θ ^ 2) = 12 * size2 t + 2 * size2 Θ := by
+  have hDimCubePowTheta : size2 ((t ^ 3) ^ 4 * Θ ^ 2) = 12 * size2 t + 2 * size2 Θ := by
     simp (disch := simp [ht, hΘ]) only [dim_mul18, dim_pow]
     push_cast; ring
-  have hMem6 : secondaryOrder ((t ^ 3) ^ 4 * Θ ^ 2) = 12 * secondaryOrder t + 2 * secondaryOrder Θ := by
+  have hOrderCubePowTheta : secondaryOrder ((t ^ 3) ^ 4 * Θ ^ 2) = 12 * secondaryOrder t + 2 * secondaryOrder Θ := by
     simp (disch := simp [ht, hΘ]) only [valuationOrder_mul3, valuationOrder_pow2]
     push_cast; ring
-  have hMuAux2 : size2 (t ^ 4 * Θ ^ 2) = 4 * size2 t + 2 * size2 Θ := by
+  have hDimFourthPowTheta : size2 (t ^ 4 * Θ ^ 2) = 4 * size2 t + 2 * size2 Θ := by
     simp (disch := simp [ht, hΘ]) only [dim_mul18, dim_pow]
     push_cast; ring
-  have e1 := (le_iff_dim_lt_or_dim_eq_and_order_le hZPos hCNonneg).1 hZLePow
-  have e2 := (le_iff_dim_lt_or_dim_eq_and_order_le hB0 hYNonneg).1 hProd
-  have e3 := (lt_iff_dim_lt_or_order_gt hNonneg one_ne_zero).1 hj
-  rw [dim_one13, valuationOrder_one3] at e3
-  rcases e1 with e1 | ⟨e1, f1⟩ <;> rcases e2 with e2 | ⟨e2, -⟩ <;> rcases e3 with e3 | ⟨e3, hCombined3⟩ <;>
+  have e1 := (le_iff_dim_lt_or_dim_eq_and_order_le hZNeZero hCubePowThetaNeZero).1 hZLePow
+  have e2 := (le_iff_dim_lt_or_dim_eq_and_order_le hB0 hValNe27).1 hLowerLe4
+  have hValFactor := (lt_iff_dim_lt_or_order_gt hRatioValNe one_ne_zero).1 hj
+  rw [dim_one13, valuationOrder_one3] at hValFactor
+  rcases e1 with e1 | ⟨e1, f1⟩ <;> rcases e2 with e2 | ⟨e2, -⟩ <;> rcases hValFactor with hValFactor | ⟨hValFactor, hBranch15⟩ <;>
     linarith
 
 theorem sortPairs_swapHalves_commute {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F) :
@@ -2347,26 +2347,26 @@ theorem sortPairs_ordered {F : Type} [Field F] (w : Valuation F Γ) (b : Fin 4 �
 theorem false_of_large_correction_bound {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} (hs : DiophantineExamples.NondegenerateSolution D u) (hu : AtNormalizedPlaces K u fun _ e => e = 0
         ∨ 7 ≤ e)
-    {L Θ : Γ} (S : DirectionalValuationSystem 2 K F D) (hN : UniformValuationHypotheses u S L Θ) (hEZ : DirectionalOrderEstimates)
-    (b : Fin 4 → F) (hb : b ∈ [u, swapPairs3 u]) (d : S.Dir) (q : F → F) (productConfig : HasCompatibleBoundaryPlace S q (fourthPowerComparisonSet D (S.δ
+    {L Θ : Γ} (S : DirectionalValuationSystem 2 K F D) (hN : UniformValuationHypotheses u S L Θ) (hDirEst : DirectionalOrderEstimates)
+    (b : Fin 4 → F) (hb : b ∈ [u, swapPairs3 u]) (d : S.Dir) (q : F → F) (hBoundary14 : HasCompatibleBoundaryPlace S q (fourthPowerComparisonSet D (S.δ
         d) u) d)
-    (hAddOneLeExp2 : OrderEightDirectionBound u S Θ d)
-    (hProd : S.w d 2 ^ 4 * Θ ^ 2 ≤ orderedDeltaFourthPowerValue D (S.w d) (S.δ d) b) (exists_period_representation2 : secondaryOrder (orderedDeltaFourthPowerValue D (S.w d) (S.δ d) b) = 0)
-    (reduction_main2 : secondaryOrder (S.w d (reindex_eq_ordered_or_swapped (S.w d) b 0 / reindex_eq_ordered_or_swapped (S.w d) b 1)) ≠ 0)
+    (hLocal73 : OrderEightDirectionBound u S Θ d)
+    (hLowerLe4 : S.w d 2 ^ 4 * Θ ^ 2 ≤ orderedDeltaFourthPowerValue D (S.w d) (S.δ d) b) (hOrderZero15 : secondaryOrder (orderedDeltaFourthPowerValue D (S.w d) (S.δ d) b) = 0)
+    (hOrderNe4 : secondaryOrder (S.w d (reindex_eq_ordered_or_swapped (S.w d) b 0 / reindex_eq_ordered_or_swapped (S.w d) b 1)) ≠ 0)
     (hj : S.w d (reindex_eq_ordered_or_swapped (S.w d) b 0 / reindex_eq_ordered_or_swapped (S.w d) b 1 * normalizedHalfSymbol D (S.δ d) (reindex_eq_ordered_or_swapped (S.w d) b) ^ 8) < 1) : False
         := by
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
   have hN' := hN
-  obtain ⟨-, -, hThetaPos, hThetaUpper2, -, -, hAux10⟩ := hN'
-  obtain ⟨-, hMax01Lt, hH, hHReal⟩ := hAux10 d
-  have hE := (hEZ K F D u hs S L Θ hN hu d q productConfig)
-  have hInvPow8 : S.projectedUnitValuation 8 = S.w d 8 := by
-    have hDenomNeZero : (8 : F) ≠ 0 := by norm_num
-    refine eq_of_dim_eq_of_order_eq (by simp [hDenomNeZero]) (by simp [hDenomNeZero]) (S.size d 8).symm ?_
+  obtain ⟨-, -, hThetaNe21, hBoundL3, -, -, hSmallSum3⟩ := hN'
+  obtain ⟨-, hMax01Lt, hH, hDirAuxFourth⟩ := hSmallSum3 d
+  have hE := (hDirEst K F D u hs S L Θ hN hu d q hBoundary14)
+  have hBaseEightEqDir : S.projectedUnitValuation 8 = S.w d 8 := by
+    have hEightNeZero : (8 : F) ≠ 0 := by norm_num
+    refine eq_of_dim_eq_of_order_eq (by simp [hEightNeZero]) (by simp [hEightNeZero]) (S.size d 8).symm ?_
     have := S.const d 8
     rw [map_ofNat] at this
     rw [S.real2, this]
-  have hOrderVal : secondaryOrder (S.w d 2) = 0 := by
+  have hDirTwoOrderZero : secondaryOrder (S.w d 2) = 0 := by
     have := S.const d 2
     rwa [map_ofNat] at this
   set w := S.w d with hw
@@ -2376,7 +2376,7 @@ theorem false_of_large_correction_bound {K F : Type} [Field K] [IsAlgClosed K] [
     rcases List.mem_pair.1 hb with h | h
     · rw [hc, h]; exact List.mem_cons_self
     · rw [hc, h, sortPairs_swapHalves_commute]; simp
-  have hFiltration4 : LocalRadiusBounds D w δ c Θ := by
+  have hFiltrationC : LocalRadiusBounds D w δ c Θ := by
     rcases List.mem_pair.1 hmem with h | h <;> rw [h] <;> assumption
   have hRangeSubset6 : ∀ i, ∃ k, c i = u k := fun i => by
     obtain ⟨j, hj⟩ := (sortPairs_entries_perm w b i).1
@@ -2395,11 +2395,11 @@ theorem false_of_large_correction_bound {K F : Type} [Field K] [IsAlgClosed K] [
     obtain ⟨k, hk⟩ := hRangeSubset6 i
     rw [hk, Valuation.ne_zero_iff]
     exact hs.ne k
-  obtain ⟨hPair2, h23, hsum⟩ := sortPairs_ordered w b
+  obtain ⟨hPairLt2, h23, hsum⟩ := sortPairs_ordered w b
   have hlt : w (c 0) < w (c 1) := by
-    refine lt_of_le_of_ne hPair2 fun h => reduction_main2 ?_
+    refine lt_of_le_of_ne hPairLt2 fun h => hOrderNe4 ?_
     rw [map_div₀, h, div_self (hNonzero 1), valuationOrder_one3]
-  have hAdd2 : w (c 0 + c 1) = w (c 1) := Valuation.map_add_eq_of_lt_right _ hlt
+  have hValSumEqOneCoord : w (c 0 + c 1) = w (c 1) := Valuation.map_add_eq_of_lt_right _ hlt
   have hsum' : w (c 0 + c 1) = w (u 0 + u 1) := by
     rw [hc, hsum]
     rcases List.mem_pair.1 hb with h | h <;> rw [h]
@@ -2416,50 +2416,50 @@ theorem false_of_large_correction_bound {K F : Type} [Field K] [IsAlgClosed K] [
       obtain ⟨i, hi⟩ := hRangeSuperset k
       rw [← hi]
       fin_cases i
-      exacts [hPair2, le_rfl, h23.trans h.le, h.le]
-    rw [← hsum', hAdd2] at hMax01Lt
+      exacts [hPairLt2, le_rfl, h23.trans h.le, h.le]
+    rw [← hsum', hValSumEqOneCoord] at hMax01Lt
     exact absurd (hMax01Lt.trans_le hmax) (lt_irrefl _)
   have h3 : w (c 3) = n746359 w c :=
     le_antisymm (Finset.le_sup (f := fun i => w (c i)) (Finset.mem_univ 3))
-      (Finset.sup_le fun i _ => by fin_cases i; exacts [hPair2.trans h13, h13, h23, le_rfl])
+      (Finset.sup_le fun i _ => by fin_cases i; exacts [hPairLt2.trans h13, h13, h23, le_rfl])
   have hq : w (c 1 / c 3) = Θ := by
-    have := (hFiltration4 h3).2.2.2.2
-    rwa [if_neg (by rw [hAdd2]; exact lt_irrefl _)] at this
+    have := (hFiltrationC h3).2.2.2.2
+    rwa [if_neg (by rw [hValSumEqOneCoord]; exact lt_irrefl _)] at this
   have h2 : w 2 ≠ 0 := by
     rw [Valuation.ne_zero_iff]
     exact two_ne_zero
-  have hYNonneg : hTripleLeQuadruple D w δ c ≠ 0 :=
-    (lt_of_lt_of_le (zero_lt_iff.2 (mul_ne_zero (pow_ne_zero _ h2) (pow_ne_zero _ hThetaPos))) hProd).ne'
+  have hValNe27 : hTripleLeQuadruple D w δ c ≠ 0 :=
+    (lt_of_lt_of_le (zero_lt_iff.2 (mul_ne_zero (pow_ne_zero _ h2) (pow_ne_zero _ hThetaNe21))) hLowerLe4).ne'
   obtain ⟨-, -, -, hMulLe33⟩ := hE c hmem
-  obtain ⟨hYLower4, hYEq7⟩ := hMulLe33 reduction_main2 hYNonneg exists_period_representation2
-  have hZProp2 := hAddOneLeExp2 c hmem hYLower4
+  obtain ⟨hYLower4, hYSecond⟩ := hMulLe33 hOrderNe4 hValNe27 hOrderZero15
+  have hPairMemberBound := hLocal73 c hmem hYLower4
   have h4 : w 4 = w 2 ^ 2 := by rw [← map_pow]; norm_num
   have hValEight : w 8 = w 2 ^ 3 := by rw [← map_pow]; norm_num
-  have hT : w (normalizedLogDerivRatio D c) ≠ 0 := fun h => hYNonneg (by rw [hYEq7]; simp [h])
-  have hIndexJ : w (normalizedHalfSymbol D δ c) ≠ 0 := fun h => hYNonneg (by rw [hYEq7]; simp [h])
+  have hT : w (normalizedLogDerivRatio D c) ≠ 0 := fun h => hValNe27 (by rw [hYSecond]; simp [h])
+  have hIndexJ : w (normalizedHalfSymbol D δ c) ≠ 0 := fun h => hValNe27 (by rw [hYSecond]; simp [h])
   refine false_of_correction_size_bounds (Y := hTripleLeQuadruple D w δ c) (Z := w (c 0 * c 1 * (normalizedLogDerivRatio D c ^ 2 / 8) ^ 4 / c 3 ^ 2))
-      (hNonzero 0) (hNonzero 1) (hNonzero 3) hT hIndexJ h2 hThetaPos
-    hOrderVal hThetaUpper2 ?_ ?_
-    (by rw [← map_div₀]; exact hq) ?_ ?_ hProd exists_period_representation2
-  · rw [hYEq7]; simp only [map_mul, map_div₀, map_pow, h4]
+      (hNonzero 0) (hNonzero 1) (hNonzero 3) hT hIndexJ h2 hThetaNe21
+    hDirTwoOrderZero hBoundL3 ?_ ?_
+    (by rw [← map_div₀]; exact hq) ?_ ?_ hLowerLe4 hOrderZero15
+  · rw [hYSecond]; simp only [map_mul, map_div₀, map_pow, h4]
   · simp only [map_mul, map_div₀, map_pow, hValEight]
   · simpa only [map_mul, map_div₀, map_pow] using hj
-  · rwa [hInvPow8, hValEight] at hZProp2
+  · rwa [hBaseEightEqDir, hValEight] at hPairMemberBound
 
 
 end EdgeStability
 
 theorem stability_implies_edge_contradiction : StabilityImpliesEdgeContradiction := by
-  intro hNonneg10 hYCast hValuationAux10 hEZ K F _ _ _ _ _ D u hs hu B hB C L Θ imported_bound_spec
-  have hN : ∀ x, UniformValuationHypotheses u (C.S x) L Θ := fun x => (imported_bound_spec x).1
-  have hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ := fun x => (imported_bound_spec x).2.1
-  obtain ⟨x, hM, hx⟩ := EdgeStability.exists_symmetric_maximizer hs hu hB C hN hDataZ hNonneg10 hYCast hEZ
-  have hT := EdgeStability.maximizer_satisfies_bound hs hu hB C hN hDataZ hNonneg10 hEZ x hx
-  obtain ⟨b, hb, d, hlt, hya⟩ := hValuationAux10 K F D u hs (C.S x) L Θ (hN x) (hDataZ x) hT hM
-  obtain ⟨y, d', productConfig, hNormBound7, hValueEq9, hProd, exists_period_representation2, reduction_main2⟩ :=
-    EdgeStability.maximizer_reaches_large_correction hs hu hB C hN hDataZ hNonneg10 hYCast hEZ x hM hx b hb d hlt hya
-  exact EdgeStability.false_of_large_correction_bound hs hu (C.S y) (hN y) hEZ b hb d' (C.q y d') productConfig
-    (((imported_bound_spec y).2.2 d').resolve_left hNormBound7) hProd exists_period_representation2 reduction_main2
-    (EdgeStability.symmetric_maximizer_correction_lt_one hs hu hB C hN hDataZ hNonneg10 hYCast hEZ x hM hx b hb y d' productConfig hValueEq9 reduction_main2)
+  intro hStability2 hYCast hAuxInput hDirEst K F _ _ _ _ _ D u hs hu B hB C L Θ hEdge5
+  have hN : ∀ x, UniformValuationHypotheses u (C.S x) L Θ := fun x => (hEdge5 x).1
+  have hDataZ : ∀ x, UniformFourthPowerBound u (C.S x) Θ := fun x => (hEdge5 x).2.1
+  obtain ⟨x, hM, hx⟩ := EdgeStability.exists_symmetric_maximizer hs hu hB C hN hDataZ hStability2 hYCast hDirEst
+  have hT := EdgeStability.maximizer_satisfies_bound hs hu hB C hN hDataZ hStability2 hDirEst x hx
+  obtain ⟨b, hb, d, hlt, hya⟩ := hAuxInput K F D u hs (C.S x) L Θ (hN x) (hDataZ x) hT hM
+  obtain ⟨y, d', hBoundary14, hNotCase, hValueEq9, hLowerLe4, hOrderZero15, hOrderNe4⟩ :=
+    EdgeStability.maximizer_reaches_large_correction hs hu hB C hN hDataZ hStability2 hYCast hDirEst x hM hx b hb d hlt hya
+  exact EdgeStability.false_of_large_correction_bound hs hu (C.S y) (hN y) hDirEst b hb d' (C.q y d') hBoundary14
+    (((hEdge5 y).2.2 d').resolve_left hNotCase) hLowerLe4 hOrderZero15 hOrderNe4
+    (EdgeStability.symmetric_maximizer_correction_lt_one hs hu hB C hN hDataZ hStability2 hYCast hDirEst x hM hx b hb y d' hBoundary14 hValueEq9 hOrderNe4)
 
 end ArithmeticCore.QuadrilateralBound

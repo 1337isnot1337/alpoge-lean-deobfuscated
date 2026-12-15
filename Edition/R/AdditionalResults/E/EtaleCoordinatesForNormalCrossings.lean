@@ -25,7 +25,7 @@ theorem restrict_ideal_eq_top_iff {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.Opens) :
     restrictIdeal2 I U = ⊤ ↔ ∀ x : X, x ∈ U → x ∉ I.support := by
   have hbot : ((⊥ : TopologicalSpace.Closeds U.toScheme) : Set U.toScheme) = ∅ := rfl
-  have hClosedAll : ∀ A : TopologicalSpace.Closeds U.toScheme,
+  have hClosedBot : ∀ A : TopologicalSpace.Closeds U.toScheme,
       (A = ⊥ ↔ ∀ y : U.toScheme, y ∉ A) := by
     intro A
     constructor
@@ -33,9 +33,9 @@ theorem restrict_ideal_eq_top_iff {X : Scheme.{u}} (I : X.IdealSheafData)
       have hy' : y ∈ ((⊥ : TopologicalSpace.Closeds U.toScheme) : Set U.toScheme) := hy
       rw [hbot] at hy'
       exact hy'
-    · intro imported_bound_spec
+    · intro hBot
       have hA : (A : Set U.toScheme) = ∅ :=
-        Set.Subset.antisymm (fun y hy => absurd hy (imported_bound_spec y)) (Set.empty_subset _)
+        Set.Subset.antisymm (fun y hy => absurd hy (hBot y)) (Set.empty_subset _)
       exact SetLike.coe_injective (hA.trans hbot.symm)
   have key : ∀ (x : X) (hx : x ∈ U),
       ((⟨x, hx⟩ : U.toScheme) ∈ (I.comap U.ι).support ↔ x ∈ I.support) := by
@@ -43,7 +43,7 @@ theorem restrict_ideal_eq_top_iff {X : Scheme.{u}} (I : X.IdealSheafData)
     simp only [Scheme.IdealSheafData.support_comap]
     rfl
   rw [restrict_ideal_eq_comap]
-  rw [← Scheme.IdealSheafData.support_eq_bot_iff, hClosedAll]
+  rw [← Scheme.IdealSheafData.support_eq_bot_iff, hClosedBot]
   constructor
   · intro h x hx hmem
     exact h ⟨x, hx⟩ ((key x hx).mpr hmem)
@@ -111,7 +111,7 @@ abbrev affineSpaceProjection2 (k : Type u) [Field k] (m : ℕ) :
     affineCoordinateSpace k m ⟶ Spec (CommRingCat.of k) :=
   (affineCoordinateSpace k m ↘ Spec (CommRingCat.of k))
 
-structure JacobianChart {X : Scheme.{u}} {k : Type u} [Field k]
+structure EtaleCoordinateChart {X : Scheme.{u}} {k : Type u} [Field k]
     (p : X ⟶ Spec (CommRingCat.of k)) (U : X.Opens) (m : ℕ) : Type u where
   map : U.toScheme ⟶ affineCoordinateSpace k m
   map_comp2 : map ≫ affineSpaceProjection2 k m = U.ι ≫ p
@@ -131,19 +131,19 @@ theorem coordinate_subspace_ideal_eq (k : Type u) [Field k] (m : ℕ) (S : Finse
           ((fun i : Fin m => AffineSpace.coord (Spec (CommRingCat.of k)) (ULift.up i)) ''
             (S : Set (Fin m)))) := rfl
 
-def JacobianChart.coordinateIdeal {X : Scheme.{u}} {k : Type u} [Field k]
+def EtaleCoordinateChart.coordinateIdeal {X : Scheme.{u}} {k : Type u} [Field k]
     {p : X ⟶ Spec (CommRingCat.of k)} {U : X.Opens} {m : ℕ}
-    (c : JacobianChart p U m) (S : Finset (Fin m)) : U.toScheme.IdealSheafData :=
+    (c : EtaleCoordinateChart p U m) (S : Finset (Fin m)) : U.toScheme.IdealSheafData :=
   (coordinateSubspaceIdeal k m S).comap c.map
 
-theorem JacobianChart.coordinate_ideal_eq_comap {X : Scheme.{u}} {k : Type u} [Field k]
+theorem EtaleCoordinateChart.coordinate_ideal_eq_comap {X : Scheme.{u}} {k : Type u} [Field k]
     {p : X ⟶ Spec (CommRingCat.of k)} {U : X.Opens} {m : ℕ}
-    (c : JacobianChart p U m) (S : Finset (Fin m)) :
+    (c : EtaleCoordinateChart p U m) (S : Finset (Fin m)) :
     c.coordinateIdeal S = (coordinateSubspaceIdeal k m S).comap c.map := rfl
 
 def HasNormalCrossingsAt {X : Scheme.{u}} {k : Type u} [Field k]
     (p : X ⟶ Spec (CommRingCat.of k)) (E : List X.IdealSheafData) (x : X) : Prop :=
-  ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : JacobianChart p U m) (a : ℕ → Option (Fin m)),
+  ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : EtaleCoordinateChart p U m) (a : ℕ → Option (Fin m)),
     (∀ i < E.length, ∀ j < E.length, ∀ t : Fin m, a i = some t → a j = some t → i = j) ∧
     (∀ i, ∀ h : i < E.length, a i = none → restrictIdeal2 (E[i]'h) U = ⊤) ∧
     (∀ i, ∀ h : i < E.length, ∀ t : Fin m, a i = some t →
@@ -163,7 +163,7 @@ def CenterHasNormalCrossings {X : Scheme.{u}} {k : Type u} [Field k]
     (p : X ⟶ Spec (CommRingCat.of k)) (Z : X.IdealSheafData)
     (E : List X.IdealSheafData) : Prop :=
   ∀ x ∈ Z.support,
-    ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : JacobianChart p U m) (a : ℕ → Option (Fin m))
+    ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : EtaleCoordinateChart p U m) (a : ℕ → Option (Fin m))
       (S : Finset (Fin m)),
       (∀ i < E.length, ∀ j < E.length, ∀ t : Fin m, a i = some t → a j = some t → i = j) ∧
       (∀ i, ∀ h : i < E.length, a i = none → restrictIdeal2 (E[i]'h) U = ⊤) ∧
@@ -176,7 +176,7 @@ theorem center_has_normal_crossings_iff {X : Scheme.{u}} {k : Type u} [Field k]
     (E : List X.IdealSheafData) :
     CenterHasNormalCrossings p Z E ↔
       ∀ x ∈ Z.support,
-        ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : JacobianChart p U m) (a : ℕ → Option (Fin m))
+        ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : EtaleCoordinateChart p U m) (a : ℕ → Option (Fin m))
           (S : Finset (Fin m)),
           (∀ i < E.length, ∀ j < E.length, ∀ t : Fin m, a i = some t → a j = some t → i = j) ∧
           (∀ i, ∀ h : i < E.length, a i = none → restrictIdeal2 (E[i]'h) U = ⊤) ∧
@@ -185,10 +185,10 @@ theorem center_has_normal_crossings_iff {X : Scheme.{u}} {k : Type u} [Field k]
           restrictIdeal2 Z U = c.coordinateIdeal S :=
   Iff.rfl
 
-theorem CenterHasNormalCrossings.local_model_log_estimate {X : Scheme.{u}} {k : Type u} [Field k]
+theorem CenterHasNormalCrossings.exists_adapted_coordinates {X : Scheme.{u}} {k : Type u} [Field k]
     {p : X ⟶ Spec (CommRingCat.of k)} {Z : X.IdealSheafData}
     {E : List X.IdealSheafData} (h : CenterHasNormalCrossings p Z E) {x : X} (hx : x ∈ Z.support) :
-    ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : JacobianChart p U m) (a : ℕ → Option (Fin m))
+    ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : EtaleCoordinateChart p U m) (a : ℕ → Option (Fin m))
       (S : Finset (Fin m)),
       (∀ i < E.length, ∀ j < E.length, ∀ t : Fin m, a i = some t → a j = some t → i = j) ∧
       (∀ i, ∀ h : i < E.length, a i = none → restrictIdeal2 (E[i]'h) U = ⊤) ∧
@@ -202,7 +202,7 @@ theorem center_normal_crossings_iff_coords {X : Scheme.{u}} {k : Type u} [Field 
     (E : List X.IdealSheafData) :
     CenterHasNormalCrossings p Z E ↔
       ∀ x ∈ Z.support,
-        ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : JacobianChart p U m) (S : Finset (Fin m)),
+        ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : EtaleCoordinateChart p U m) (S : Finset (Fin m)),
           restrictIdeal2 Z U = c.coordinateIdeal S ∧
           ∃ a : ℕ → Option (Fin m),
             (∀ i < E.length, ∀ j < E.length, ∀ t : Fin m, a i = some t → a j = some t → i = j) ∧
@@ -221,7 +221,7 @@ theorem center_normal_crossings_of_charts {X : Scheme.{u}} {k : Type u} [Field k
     {p : X ⟶ Spec (CommRingCat.of k)} {Z : X.IdealSheafData}
     {E : List X.IdealSheafData}
     (h : ∀ x ∈ Z.support,
-      ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : JacobianChart p U m) (a : ℕ → Option (Fin m))
+      ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : EtaleCoordinateChart p U m) (a : ℕ → Option (Fin m))
         (S : Finset (Fin m)),
         (∀ i < E.length, ∀ j < E.length, ∀ t : Fin m, a i = some t → a j = some t → i = j) ∧
         (∀ i, ∀ h : i < E.length, a i = none → restrictIdeal2 (E[i]'h) U = ⊤) ∧
@@ -233,7 +233,7 @@ theorem center_normal_crossings_of_charts {X : Scheme.{u}} {k : Type u} [Field k
 
 theorem normal_crossings_at_of_chart {X : Scheme.{u}} {k : Type u} [Field k]
     {p : X ⟶ Spec (CommRingCat.of k)} {E : List X.IdealSheafData} {x : X}
-    (h : ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : JacobianChart p U m) (a : ℕ → Option (Fin m)),
+    (h : ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : EtaleCoordinateChart p U m) (a : ℕ → Option (Fin m)),
       (∀ i < E.length, ∀ j < E.length, ∀ t : Fin m, a i = some t → a j = some t → i = j) ∧
       (∀ i, ∀ h : i < E.length, a i = none → restrictIdeal2 (E[i]'h) U = ⊤) ∧
       (∀ i, ∀ h : i < E.length, ∀ t : Fin m, a i = some t →
@@ -241,10 +241,10 @@ theorem normal_crossings_at_of_chart {X : Scheme.{u}} {k : Type u} [Field k]
     HasNormalCrossingsAt p E x :=
   h
 
-theorem HasNormalCrossingsAt.local_model_log_estimate {X : Scheme.{u}} {k : Type u} [Field k]
+theorem HasNormalCrossingsAt.exists_adapted_coordinates {X : Scheme.{u}} {k : Type u} [Field k]
     {p : X ⟶ Spec (CommRingCat.of k)} {E : List X.IdealSheafData} {x : X}
     (h : HasNormalCrossingsAt p E x) :
-    ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : JacobianChart p U m) (a : ℕ → Option (Fin m)),
+    ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : EtaleCoordinateChart p U m) (a : ℕ → Option (Fin m)),
       (∀ i < E.length, ∀ j < E.length, ∀ t : Fin m, a i = some t → a j = some t → i = j) ∧
       (∀ i, ∀ h : i < E.length, a i = none → restrictIdeal2 (E[i]'h) U = ⊤) ∧
       (∀ i, ∀ h : i < E.length, ∀ t : Fin m, a i = some t →
@@ -255,7 +255,7 @@ theorem CenterHasNormalCrossings.exists_chart_of_cons {X : Scheme.{u}} {k : Type
     {p : X ⟶ Spec (CommRingCat.of k)} {Z : X.IdealSheafData}
     {H : X.IdealSheafData} {E : List X.IdealSheafData}
     (h : CenterHasNormalCrossings p Z (H :: E)) {x : X} (hx : x ∈ Z.support) :
-    ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : JacobianChart p U m) (S : Finset (Fin m))
+    ∃ (U : X.Opens) (_ : x ∈ U) (m : ℕ) (c : EtaleCoordinateChart p U m) (S : Finset (Fin m))
       (aH : Option (Fin m)) (a : ℕ → Option (Fin m)),
       restrictIdeal2 Z U = c.coordinateIdeal S ∧
       (aH = none → restrictIdeal2 H U = ⊤) ∧
@@ -297,7 +297,7 @@ theorem CenterHasNormalCrossings.exists_chart_of_cons {X : Scheme.{u}} {k : Type
     have := h1 (i + 1) hi' (j + 1) hj' t hti htNe6
     omega
 
-theorem HasNormalCrossingsAt.galois_image_input_of_components {X : Scheme.{u}} {k : Type u} [Field k]
+theorem HasNormalCrossingsAt.singleton_of_cons {X : Scheme.{u}} {k : Type u} [Field k]
     {p : X ⟶ Spec (CommRingCat.of k)} {D : X.IdealSheafData} {L : List X.IdealSheafData}
     {x : X} (h : HasNormalCrossingsAt p (D :: L) x) : HasNormalCrossingsAt p [D] x := by
   obtain ⟨U, hU, m, c, a, h1, h2, h3⟩ := h
@@ -319,10 +319,10 @@ theorem HasNormalCrossingsAt.galois_image_input_of_components {X : Scheme.{u}} {
     have := h3 0 hResidualZero t ht
     simpa using this
 
-theorem IsSimpleNormalCrossings.galois_image_input_of_components {X : Scheme.{u}} {k : Type u} [Field k]
+theorem IsSimpleNormalCrossings.singleton_of_cons {X : Scheme.{u}} {k : Type u} [Field k]
     {p : X ⟶ Spec (CommRingCat.of k)} {D : X.IdealSheafData} {L : List X.IdealSheafData}
     (h : IsSimpleNormalCrossings p (D :: L)) : IsSimpleNormalCrossings p [D] := by
-  refine ⟨?_, fun x => (h.2 x).galois_image_input_of_components⟩
+  refine ⟨?_, fun x => (h.2 x).singleton_of_cons⟩
   intro D' hD'
   simp only [List.mem_singleton] at hD'
   subst hD'

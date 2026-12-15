@@ -21,11 +21,11 @@ theorem number_field_form_eval_identity : NumberFieldFormEvalIdentity := by
   rw [aeval_eq_sum_range, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i hi => ?_
   have hi' : i ≤ g.natDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  have hPowBound8 : (b : F) ^ (g.natDegree + 1) = b * b ^ (g.natDegree - i) * b ^ i := by
+  have hPowSplit : (b : F) ^ (g.natDegree + 1) = b * b ^ (g.natDegree - i) * b ^ i := by
     rw [mul_assoc, ← pow_add, ← pow_succ']
     congr 1
     omega
-  rw [Algebra.smul_def, div_pow, hPowBound8]
+  rw [Algebra.smul_def, div_pow, hPowSplit]
   field_simp
 
 end ArithmeticCore.PolynomialValues2

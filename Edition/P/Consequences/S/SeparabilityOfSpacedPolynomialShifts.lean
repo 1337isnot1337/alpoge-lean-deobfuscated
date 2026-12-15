@@ -41,9 +41,9 @@ private theorem norm_root_lt_height_add_one {f : ℤ[X]} (hf : f ≠ 0) {H : ℕ
     ‖w‖ < H + 1 := by
   set h : ℂ[X] := f.map (Int.castRingHom ℂ) with hHDef2
   have hinj : Function.Injective (Int.castRingHom ℂ) := Int.cast_injective
-  have hhNonneg2 : h ≠ 0 := (Polynomial.map_ne_zero_iff hinj).2 hf
+  have hhNeZero : h ≠ 0 := (Polynomial.map_ne_zero_iff hinj).2 hf
   have hlt : (‖w‖₊ : ℝ) < (cauchyBound h : ℝ) := by
-    exact_mod_cast IsRoot.norm_lt_cauchyBound hhNonneg2 hw
+    exact_mod_cast IsRoot.norm_lt_cauchyBound hhNeZero hw
   have hcoeff : ∀ i, ‖h.coeff i‖ ≤ H := by
     intro i
     rw [hHDef2, coeff_map, eq_intCast, Complex.norm_intCast]
@@ -70,21 +70,21 @@ private theorem norm_root_lt_height_add_one {f : ℤ[X]} (hf : f ≠ 0) {H : ℕ
 theorem shifted_product_separable : ShiftedProductSeparability := by
   intro f H J hf hH
   set h : ℂ[X] := f.map (Int.castRingHom ℂ) with hHDef2
-  have hMapEq9 : (f.map (Int.castRingHom ℚ)).map (algebraMap ℚ ℂ) = h := by
+  have hMapEq : (f.map (Int.castRingHom ℚ)).map (algebraMap ℚ ℂ) = h := by
     rw [Polynomial.map_map,
       RingHom.ext_int ((algebraMap ℚ ℂ).comp (Int.castRingHom ℚ)) (Int.castRingHom ℂ)]
-  have hsep : h.Separable := hMapEq9 ▸ hf.map
+  have hsep : h.Separable := hMapEq ▸ hf.map
   have hfNe : f ≠ 0 := by
     rintro rfl
     exact hsep.ne_zero (by simp [h])
   set l := translationStep H with hlEq2
   have hl : 2 * ((H : ℝ) + 1) < l := by
     rw [hlEq2, translationStep]; push_cast; linarith
-  have hgAux6 : (translatedPolynomialProduct f J l).map (Int.castRingHom ℂ) =
+  have hMapProd : (translatedPolynomialProduct f J l).map (Int.castRingHom ℂ) =
       ∏ i ∈ range J, h.comp (X + C ((i : ℂ) * l)) := by
     simp [translatedPolynomialProduct, h, Polynomial.map_prod, Polynomial.map_comp]
   rw [← separable_map (algebraMap ℚ ℂ), Polynomial.map_map,
-    RingHom.ext_int ((algebraMap ℚ ℂ).comp (Int.castRingHom ℚ)) (Int.castRingHom ℂ), hgAux6]
+    RingHom.ext_int ((algebraMap ℚ ℂ).comp (Int.castRingHom ℚ)) (Int.castRingHom ℂ), hMapProd]
   apply separable_prod'
   · intro x _ y _ hxy
     apply coprime_translates_of_root_bound (R := (H : ℝ) + 1)
@@ -94,7 +94,7 @@ theorem shifted_product_separable : ShiftedProductSeparability := by
       exact_mod_cast this
     have heq : (x : ℂ) * l - (y : ℂ) * l = (((x : ℝ) - y) * l : ℝ) := by push_cast; ring
     rw [heq, Complex.norm_real, Real.norm_eq_abs, abs_mul, Nat.abs_cast]
-    have hLowerBound : (0 : ℝ) ≤ l := Nat.cast_nonneg _
+    have hlNonneg : (0 : ℝ) ≤ l := Nat.cast_nonneg _
     nlinarith
   · intro x _
     exact separable_comp_X_add_C hsep _

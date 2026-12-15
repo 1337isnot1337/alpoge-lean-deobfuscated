@@ -19,11 +19,11 @@ theorem aeval_smul_of_is_homogeneous12 {L : Type} [CommRing L] [Algebra F L]
     (v : Fin (M + 1) → L) : aeval (c • v) φ = c ^ d * aeval v φ := by
   rw [aeval_def, aeval_def, eval₂_eq, eval₂_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun s hs => ?_
-  have hdeg : ∑ i ∈ s.support, s i = d := by
+  have hSumEqD : ∑ i ∈ s.support, s i = d := by
     have := hφ (mem_support_iff.mp hs)
     simpa [Finsupp.weight_apply, Finsupp.sum] using this
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib,
-    Finset.prod_pow_eq_pow_sum, hdeg]
+    Finset.prod_pow_eq_pow_sum, hSumEqD]
   ring
 
 theorem aeval_scaled_zero_iff_components [Infinite F] (p : MvPolynomial (Fin (M + 1)) F)
@@ -130,14 +130,14 @@ theorem vanishingIdeal_isPrime_of_minimal [Infinite F] {Q : Set (Projectivizatio
     simpa using (homogeneous_mem_vanishingIdeal_iff (isHomogeneous_one _ _)).1 h1 x hx
   · rintro a b ⟨d₁, ha⟩ ⟨d₂, hb⟩ hab
     rw [mem_homogeneousSubmodule] at ha hb
-    have hWitness := (homogeneous_mem_vanishingIdeal_iff (ha.mul hb)).1 hab
+    have hHomMem := (homogeneous_mem_vanishingIdeal_iff (ha.mul hb)).1 hab
     rw [homogeneous_mem_vanishingIdeal_iff ha, homogeneous_mem_vanishingIdeal_iff hb]
     by_cases hA : {x ∈ Q | aeval x.rep a = 0}.Infinite
     · exact Or.inl (vanish_all_of_vanish_infinite hmax ha hA)
     · refine Or.inr (vanish_all_of_vanish_infinite hmax hb ?_)
       have hcov : Q ⊆ {x ∈ Q | aeval x.rep a = 0} ∪ {x ∈ Q | aeval x.rep b = 0} := by
         intro x hx
-        have h := hWitness x hx
+        have h := hHomMem x hx
         rw [map_mul, mul_eq_zero] at h
         rcases h with h | h
         exacts [Or.inl ⟨hx, h⟩, Or.inr ⟨hx, h⟩]
@@ -195,7 +195,7 @@ abbrev varietyOfVanishingIdeal (Q : Set (Projectivization F (Fin (M + 1) → F))
 
 theorem functionField_fg (V : ImportedProjVariety F) : V.functionField2.FG := by
   have hfin : {y | ∃ i j, X j ∉ V.ideal ∧ y = V.coord2 i / V.coord2 j}.Finite :=
-    (Set.finite_range fun ij : Fin (V.M + 1) × Fin (V.M + 1) => V.coord2 ij.1 / V.coord2 ij.2).subset
+    (Set.finite_range fun indexPair : Fin (V.M + 1) × Fin (V.M + 1) => V.coord2 indexPair.1 / V.coord2 indexPair.2).subset
       fun _ ⟨i, j, _, hy⟩ => ⟨(i, j), hy.symm⟩
   exact ⟨hfin.toFinset, by rw [Set.Finite.coe_toFinset]; rfl⟩
 
@@ -226,7 +226,7 @@ theorem finite_of_algebraic_functionField {Q : Set (Projectivization F (Fin (M +
     refine (mem_ideal_iff_aeval_coord_eq_zero (varietyOfVanishingIdeal Q hp hh b hb) (homogenizeAt7 (q i) i b)).2 ?_
     rw [aeval_homogenize_at_ratio _ _ _ _ hcb]
     exact mul_eq_zero_of_right _ h
-  have hRoot5 : ∀ x ∈ Q, x.rep b ≠ 0 → ∀ i, x.rep i / x.rep b ∈ (q i).roots.toFinset := by
+  have hRatioRoots : ∀ x ∈ Q, x.rep b ≠ 0 → ∀ i, x.rep i / x.rep b ∈ (q i).roots.toFinset := by
     intro x hx hxb i
     have h := (homogeneous_mem_vanishingIdeal_iff (is_homogeneous_homogenize_at _ _ _)).1 (hG i) x hx
     rw [aeval_homogenize_at_ratio _ _ _ _ hxb, mul_eq_zero] at h
@@ -238,7 +238,7 @@ theorem finite_of_algebraic_functionField {Q : Set (Projectivization F (Fin (M +
     · refine (Set.Finite.pi (t := fun i => ((q i).roots.toFinset : Set F))
         fun i => Finset.finite_toSet _).subset ?_
       rintro _ ⟨x, ⟨hx, hxb⟩, rfl⟩ i _
-      exact hRoot5 x hx hxb i
+      exact hRatioRoots x hx hxb i
     · rintro x ⟨_, hxb⟩ y ⟨_, hyb⟩ hxy
       calc x = Projectivization.mk F x.rep x.rep_nonzero := (Projectivization.mk_rep x).symm
         _ = Projectivization.mk F y.rep y.rep_nonzero := by
@@ -267,18 +267,18 @@ theorem infinite_projective_set_variety : InfiniteProjectiveSubsetExtraction := 
   obtain ⟨x₀, hx₀⟩ := hQ.nonempty
   obtain ⟨b, hb⟩ : ∃ b, x₀.rep b ≠ 0 := by
     simpa using Function.ne_iff.1 x₀.rep_nonzero
-  have hBAux2 : X b ∉ vanishingIdeal2 Q := fun h => hb (by
+  have hXNotMem : X b ∉ vanishingIdeal2 Q := fun h => hb (by
     simpa using (homogeneous_mem_vanishingIdeal_iff (isHomogeneous_X F b)).1 h x₀ hx₀)
   have hp := vanishingIdeal_isPrime_of_minimal hQ hmax
   have hh : ∀ p ∈ vanishingIdeal2 Q, ∀ d, homogeneousComponent d p ∈ vanishingIdeal2 Q :=
     fun _ hp d => homogeneousComponent_mem_vanishingIdeal hp d
   have hFinite14 : {x ∈ Q | x.rep b = 0}.Finite := by
     by_contra hinf
-    refine hBAux2 ((homogeneous_mem_vanishingIdeal_iff (isHomogeneous_X F b)).2 ?_)
+    refine hXNotMem ((homogeneous_mem_vanishingIdeal_iff (isHomogeneous_X F b)).2 ?_)
     exact vanish_all_of_vanish_infinite hmax (isHomogeneous_X F b) (by simpa using hinf)
-  obtain ⟨n, hStepError, h0⟩ := exists_trdeg_functionField (varietyOfVanishingIdeal Q hp hh b hBAux2)
-  refine ⟨varietyOfVanishingIdeal Q hp hh b hBAux2, rfl, n, Q,
-    Nat.pos_of_ne_zero fun hn => hQ (finite_of_algebraic_functionField hp hh b hBAux2 hFinite14 (h0 hn)), hStepError, hQP,
+  obtain ⟨n, hNPos, h0⟩ := exists_trdeg_functionField (varietyOfVanishingIdeal Q hp hh b hXNotMem)
+  refine ⟨varietyOfVanishingIdeal Q hp hh b hXNotMem, rfl, n, Q,
+    Nat.pos_of_ne_zero fun hn => hQ (finite_of_algebraic_functionField hp hh b hXNotMem hFinite14 (h0 hn)), hNPos, hQP,
     fun g e hg => ⟨?_, vanish_all_of_vanish_infinite hmax hg, hQ⟩⟩
   change _ ↔ rename (fun i : Fin (M + 1) => i) g ∈ vanishingIdeal2 Q
   rw [show (fun i : Fin (M + 1) => i) = id from rfl, rename_id, AlgHom.id_apply]

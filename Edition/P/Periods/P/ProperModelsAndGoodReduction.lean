@@ -75,8 +75,8 @@ theorem good_reduction_of_proper_model : GoodReductionOfModel := by
   let ρ : padicValuationSubring E.e →+* padicValuationSubring E.e := ((g.1 : AlgNumbers →+* AlgNumbers).comp (padicValuationSubring E.e).subtype).codRestrict _ fun z => by
     simpa using add_mem (mem_padicValuationSubring_iff.2 (hg z z.2).le) z.2
   have hρ : ρ.comp a = a := RingHom.ext fun z => Subtype.ext (g.2 _ z.1.2)
-  obtain ⟨j, ⟨inj, exists_real_period_pair⟩, nat⟩ := exists_equivariant_point_bijection φ (a := a) rfl
-  obtain ⟨x, hx⟩ := exists_real_period_pair P.hom
+  obtain ⟨j, ⟨inj, hjProp⟩, nat⟩ := exists_equivariant_point_bijection φ (a := a) rfl
+  obtain ⟨x, hx⟩ := hjProp P.hom
   have e : j (specOverMap ρ hρ ≫ x / x) = (g • P - P).hom := by
     rw [map_div, nat ρ g.1 hρ (galois_comp_algebra_map g) rfl, hx]
     rfl

@@ -18,7 +18,7 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2.UniformArithmeticBoundsReduction
 open MvPolynomial ArithmeticCore.V.Vojta
 
-namespace InvariantFibers
+namespace FrameReduction3
 
 variable (S : ProductCompatibility)
 
@@ -68,12 +68,12 @@ theorem preserves_form_image_of_extension {K₀ Ω : Type} [Field K₀] [Algebra
   obtain ⟨V', hV'⟩ := (S.derivation_values_span_iff ι (fun _ : Unit => P₀) _).2 (key _ hV)
   exact ⟨V', funext fun a => (congrFun (hV' ()) a).symm⟩
 
-end InvariantFibers
+end FrameReduction3
 
 theorem aeval_div_eq_of_invariant_fibers (S : ProductCompatibility) {g : ℕ} {θ : S.k} {Ω : Type} [Field Ω] [CharZero Ω] [IsAlgClosed Ω]
     [Algebra S.k Ω] [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] {P : S.G.RationalPoint2 Ω} {o : Fin (S.r + 1)}
     {ξ : Fin (S.r + 1) → Ω} (C : IntermediateField S.E Ω) (Γ : S.DifferentialBasisData g θ P o ξ C)
-    {H : AddSubgroup (S.G.RationalPoint2 S.E)} (hH : H ≤ S.specialisationStabilizer P) (hDivEq2 : isDivisibleSubgroup H)
+    {H : AddSubgroup (S.G.RationalPoint2 S.E)} (hH : H ≤ S.specialisationStabilizer P) (hDivisible7 : isDivisibleSubgroup H)
     {a b : MvPolynomial (Option (Fin (S.r + 1))) ℤ} {f : Ω} (hf : f ∈ C)
     (hab : f * aeval (fun i => i.elim (algebraMap S.k Ω θ) ξ) b = aeval (fun i => i.elim (algebraMap S.k Ω θ) ξ) a)
     {p : S.G.RationalPoint2 S.E} {x y : Fin (S.r + 1) → S.E} (hp : p.Has2 x) (hx : SpecializesPolynomialRelations S.E ξ x)
@@ -84,75 +84,75 @@ theorem aeval_div_eq_of_invariant_fibers (S : ProductCompatibility) {g : ℕ} {�
       aeval (fun i => i.elim (algebraMap S.k S.E θ) y) a / aeval (fun i => i.elim (algebraMap S.k S.E θ) y) b := by
   classical
   obtain ⟨K₀, P₀, hgen, hP₀⟩ := S.exists_generating_model P
-  have hGenAux2 := hgen
-  obtain ⟨o', combined, hSelection4, hCombined11, -⟩ := hGenAux2
-  have hPBound10 : P.Has2 fun l => K₀.val (combined l) := by
+  have hGen := hgen
+  obtain ⟨o', combined, hSelection, hCombined, -⟩ := hGen
+  have hPRep : P.Has2 fun l => K₀.val (combined l) := by
     rw [← hP₀]
-    exact S.G.map_has_coords S.homogeneous (K₀.val.restrictScalars S.k) hCombined11
-  obtain ⟨u, -, hAdmissibleWidth⟩ := hPBound10.exists_finite_approx_smul Γ.has_transfer
+    exact S.G.map_has_coords S.homogeneous (K₀.val.restrictScalars S.k) hCombined
+  obtain ⟨u, -, hu2⟩ := hPRep.exists_finite_approx_smul Γ.has_transfer
   have hu1 : 1 = u * K₀.val (combined o) := by
-    have h := congrFun hAdmissibleWidth o
+    have h := congrFun hu2 o
     rwa [Γ.inChart.2.1] at h
-  have hOrigin : combined o ≠ 0 := fun h0 => by simp [h0] at hu1
-  set pZero : Fin (S.r + 1) → K₀ := fun l => combined l / combined o with hNormalizeEq
-  have hGen2 : (fun l => K₀.val (pZero l)) = ξ := by
+  have hBaseNe : combined o ≠ 0 := fun h0 => by simp [h0] at hu1
+  set normalized : Fin (S.r + 1) → K₀ := fun l => combined l / combined o with hNormalizeEq
+  have hValNormEq : (fun l => K₀.val (normalized l)) = ξ := by
     funext l
-    have h1 : ξ l = u * K₀.val (combined l) := congrFun hAdmissibleWidth l
-    have hNonzero : K₀.val (combined o) ≠ 0 := (map_ne_zero _).2 hOrigin
-    rw [hNormalizeEq, map_div₀, div_eq_iff hNonzero, h1]
+    have h1 : ξ l = u * K₀.val (combined l) := congrFun hu2 l
+    have hValBaseNe : K₀.val (combined o) ≠ 0 := (map_ne_zero _).2 hBaseNe
+    rw [hNormalizeEq, map_div₀, div_eq_iff hValBaseNe, h1]
     linear_combination K₀.val (combined l) * hu1
-  have hPZeroValid : P₀.Has2 pZero := by
-    convert hCombined11.smul (inv_ne_zero hOrigin) using 1
+  have hPZeroValid : P₀.Has2 normalized := by
+    convert hCombined.smul (inv_ne_zero hBaseNe) using 1
     funext l
     simp [hNormalizeEq, div_eq_inv_mul]
-  have hPZeroOrigin : pZero o = 1 := div_self hOrigin
-  have hcoe : ∀ q : MvPolynomial (Fin (S.r + 1)) S.E, K₀.val (aeval pZero q) = aeval ξ q := fun q => by
-    rw [comp_aeval_apply, hGen2]
-  set a' := InvariantFibers.specialise2 S θ a
-  set b' := InvariantFibers.specialise2 S θ b
-  have hDual2 : aeval ξ b' ≠ 0 := fun h => hbx (by rw [← InvariantFibers.aeval_specialise3]; exact hx _ h)
+  have hNormOne : normalized o = 1 := div_self hBaseNe
+  have hcoe : ∀ q : MvPolynomial (Fin (S.r + 1)) S.E, K₀.val (aeval normalized q) = aeval ξ q := fun q => by
+    rw [comp_aeval_apply, hValNormEq]
+  set a' := FrameReduction3.specialise2 S θ a
+  set b' := FrameReduction3.specialise2 S θ b
+  have hbEvalNe : aeval ξ b' ≠ 0 := fun h => hbx (by rw [← FrameReduction3.aeval_specialise3]; exact hx _ h)
   have hfab : f = aeval ξ a' / aeval ξ b' := by
-    rw [eq_div_iff hDual2, InvariantFibers.aeval_specialise3, InvariantFibers.aeval_specialise3]
+    rw [eq_div_iff hbEvalNe, FrameReduction3.aeval_specialise3, FrameReduction3.aeval_specialise3]
     exact hab
-  set f₀ : K₀ := aeval pZero a' / aeval pZero b' with hfZeroEq
+  set f₀ : K₀ := aeval normalized a' / aeval normalized b' with hfZeroEq
   have hf₀ : K₀.val f₀ = f := by rw [hfZeroEq, map_div₀, hcoe, hcoe, hfab]
   obtain ⟨CK, hN, hCK⟩ :=
-    ExactFormsToStableDerivations.exists_field_of_range_preservers (k := S.k) (ω := S.ω) (E := S.E) (K := K₀) S.closed hSelection4
-  have hLogDerivativeEq : ∀ U : Derivation S.E K₀ K₀, S.logDerivative U P₀ = ExactFormsToStableDerivations.logFormLinearMap (E := S.E) S.ω o' combined U :=
-    fun U => funext fun a => S.G.sum_term_eq_triple_form S.homogeneous a _ hCombined11 hSelection4
-  have hVanish2 : ∀ D : Derivation S.E K₀ K₀,
+    ExactFormsToStableDerivations.exists_field_of_range_preservers (k := S.k) (ω := S.ω) (E := S.E) (K := K₀) S.closed hSelection
+  have hDerivEq : ∀ U : Derivation S.E K₀ K₀, S.logDerivative U P₀ = ExactFormsToStableDerivations.logFormLinearMap (E := S.E) S.ω o' combined U :=
+    fun U => funext fun a => S.G.sum_term_eq_triple_form S.homogeneous a _ hCombined hSelection
+  have hAnnihil : ∀ D : Derivation S.E K₀ K₀,
       PreservesFormImage (ExactFormsToStableDerivations.logFormLinearMap (E := S.E) S.ω o' combined) D → D f₀ = 0 := by
     intro D hD
-    have hDSpec : PreservesFormImage (fun U : Derivation S.E K₀ K₀ => S.logDerivative U P₀) D := by
+    have hRelD : PreservesFormImage (fun U : Derivation S.E K₀ K₀ => S.logDerivative U P₀) D := by
       intro U
       obtain ⟨U', hU'⟩ := hD U
-      exact ⟨U', by simpa only [hLogDerivativeEq] using hU'⟩
+      exact ⟨U', by simpa only [hDerivEq] using hU'⟩
     obtain ⟨D', hD'⟩ := FieldDerivations.exists_derivation_extension (E := S.E) (C := K₀) (K := Ω) D
-    have hst := InvariantFibers.preserves_form_image_of_extension S K₀.val P₀ hDSpec (D' := D') fun c => hD' c
+    have hst := FrameReduction3.preserves_form_image_of_extension S K₀.val P₀ hRelD (D' := D') fun c => hD' c
     rw [hP₀] at hst
     have hu : ∀ i, D' (algebraMap C Ω (Γ.u i)) = 0 := (Γ.stationary D').1 hst
-    have hCNonneg : D' f = 0 :=
+    have hDfZero : D' f = 0 :=
       FieldDerivations.derivation_zero_of_algebraic_adjoin (D'.restrictScalars ℚ)
         (by rintro _ ⟨j, rfl⟩; exact hu j) ((Γ.closure f).1 ⟨⟨f, hf⟩, rfl⟩)
     have h1 := hD' f₀
-    rw [show algebraMap K₀ Ω f₀ = K₀.val f₀ from rfl, hf₀, hCNonneg] at h1
+    rw [show algebraMap K₀ Ω f₀ = K₀.val f₀ from rfl, hf₀, hDfZero] at h1
     exact (algebraMap K₀ Ω).injective (h1.symm.trans (map_zero _).symm)
-  have hfZeroMem2 : f₀ ∈ CK := hCK f₀ hVanish2
+  have hfZeroMem2 : f₀ ∈ CK := hCK f₀ hAnnihil
   have hstab : S.specialisationStabilizer P = S.specialisationStabilizer P₀ := by
     rw [← hP₀, ProductCompatibility.specialisationStabilizer, ProductCompatibility.specialisationStabilizer, S.locus_map_eq]
   have hHs : H ≤ S.specialisationStabilizer P₀ := hstab ▸ hH
   obtain ⟨T, hT⟩ := ProductCompatibility.Generates2.exists_stabilizer_galois_action S hgen
   set τ : K₀ →ₐ[S.E] K₀ := (T (.ofAdd ⟨s, hHs hs⟩) : K₀ →ₐ[S.E] K₀)
   have hτ : S.G.map S.homogeneous (τ.restrictScalars S.k) P₀ = P₀ + S.const K₀ s := hT ⟨s, hHs hs⟩
-  have hRegular20 : τ f₀ = f₀ :=
-    IntegralSelfStepsReduction.translation_fixes_intermediate_field S hgen hHs hDivEq2 hSelection4 hCombined11 CK hN hs τ hτ f₀ hfZeroMem2
-  have hrel : ∀ q : MvPolynomial (Fin (S.r + 1)) S.E, aeval pZero q = 0 → eval x q = 0 := fun q hq => by
+  have hTauFix : τ f₀ = f₀ :=
+    IntegralSelfStepsReduction.translation_fixes_intermediate_field S hgen hHs hDivisible7 hSelection hCombined CK hN hs τ hτ f₀ hfZeroMem2
+  have hrel : ∀ q : MvPolynomial (Fin (S.r + 1)) S.E, aeval normalized q = 0 → eval x q = 0 := fun q hq => by
     rw [← aeval_eq_eval]
     exact hx q (by rw [← hcoe, hq, map_zero])
-  have hScaleEq18 : eval x b' ≠ 0 := by rwa [← aeval_eq_eval, InvariantFibers.aeval_specialise3]
-  have hbyAux : eval y b' ≠ 0 := by rwa [← aeval_eq_eval, InvariantFibers.aeval_specialise3]
-  have key := IntegralSelfStepsReduction.specialized_ratio_eq_of_translation S hPZeroValid hPZeroOrigin τ hτ hRegular20 hp hrel hy hyo hScaleEq18 hbyAux
-  simp only [← aeval_eq_eval, a', b', InvariantFibers.aeval_specialise3] at key
+  have hbxNe : eval x b' ≠ 0 := by rwa [← aeval_eq_eval, FrameReduction3.aeval_specialise3]
+  have hbyNe : eval y b' ≠ 0 := by rwa [← aeval_eq_eval, FrameReduction3.aeval_specialise3]
+  have key := IntegralSelfStepsReduction.specialized_ratio_eq_of_translation S hPZeroValid hNormOne τ hτ hTauFix hp hrel hy hyo hbxNe hbyNe
+  simp only [← aeval_eq_eval, a', b', FrameReduction3.aeval_specialise3] at key
   exact key
 
 end ArithmeticResults.LogCotangent2.UniformArithmeticBoundsReduction

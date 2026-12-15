@@ -50,7 +50,7 @@ theorem alg_closed_points_very_dense [IsDomain A] [Fintype σ] [Fintype τ] [Fin
     (n : card τ + card κ ≤ G) (s : card τ < card σ) (s' : card σ ≤ G) :
     ∃ μ : MvPolynomial σ k, μ ≠ 0 ∧ μ.totalDegree ≤ Control G ∧ aeval (fun i => aeval (Sum.elim y w) (u i)) μ = 0 := by
   classical
-  obtain ⟨f, hAtZero3, f1⟩ : ∃ f : (τ ⊕ κ → ℕ) → A, f 0 = 1 ∧ ∀ β i j, f (β + Pi.single i j) = Sum.elim y w i ^ j * f β :=
+  obtain ⟨f, hfZero, f1⟩ : ∃ f : (τ ⊕ κ → ℕ) → A, f 0 = 1 ∧ ∀ β i j, f (β + Pi.single i j) = Sum.elim y w i ^ j * f β :=
     ⟨fun β => ∏ i, Sum.elim y w i ^ β i, by simp, fun β i j => by
       simp only [Pi.add_apply, pow_add, Finset.prod_mul_distrib, Pi.single_apply, pow_ite, pow_zero, Finset.prod_ite_eq', Finset.mem_univ,
         ite_true, mul_comm]⟩
@@ -61,15 +61,15 @@ theorem alg_closed_points_very_dense [IsDomain A] [Fintype σ] [Fintype τ] [Fin
     (Submodule.span_le (p := (V (N + e)).comap (LinearMap.mulLeft k z))).2 fun _ m => by
       obtain ⟨β, o, rfl⟩ := Finset.mem_image.1 m
       exact q N β (Finset.mem_Iic.1 o)
-  have one_le_I_one : ∀ e, 1 ∈ multiplierSubmodule2 V e := fun e => v2 fun N β m => (one_mul (f β)).symm ▸ v1 (m.trans (by rintro (i | i) <;> simp [b]))
-  have hySpec : ∀ t, y t ∈ multiplierSubmodule2 V 1 := fun t => v2 fun N β m => by
+  have hOneMem : ∀ e, 1 ∈ multiplierSubmodule2 V e := fun e => v2 fun N β m => (one_mul (f β)).symm ▸ v1 (m.trans (by rintro (i | i) <;> simp [b]))
+  have hyMem : ∀ t, y t ∈ multiplierSubmodule2 V 1 := fun t => v2 fun N β m => by
     rw [← pow_one (y t), ← Sum.elim_inl y w, ← f1]
     refine v1 fun i => ?_
     have := m i
     rcases i with i | i <;> simp [b, Pi.single_apply] at this ⊢ <;> [split_ifs <;> omega; exact this]
-  have tower_three_point_movement : ∀ l i, aeval y ((H l).coeff i) ∈ multiplierSubmodule2 V G := fun l i => by
-    simpa using pow_mul_aeval_mem3 (one_le_I_one 1) (fun t => (one_mul (y t)).symm ▸ hySpec t) ((h l).2.1 i)
-  have inverseEndpoint : ∀ l, aeval y (H l).leadingCoeff * w l ∈ multiplierSubmodule2 V G := fun l => v2 fun N β m => by
+  have hCoeffMem : ∀ l i, aeval y ((H l).coeff i) ∈ multiplierSubmodule2 V G := fun l i => by
+    simpa using pow_mul_aeval_mem3 (hOneMem 1) (fun t => (one_mul (y t)).symm ▸ hyMem t) ((h l).2.1 i)
+  have hLeadMem : ∀ l, aeval y (H l).leadingCoeff * w l ∈ multiplierSubmodule2 V G := fun l => v2 fun N β m => by
     have r : ∀ j ≤ G, w l ^ j * f (β - Pi.single (.inr l) (β (.inr l))) ∈ V N := fun j q => by
       rw [← Sum.elim_inr y w, ← f1]
       refine v1 fun i => ?_
@@ -78,24 +78,24 @@ theorem alg_closed_points_very_dense [IsDomain A] [Fintype σ] [Fintype τ] [Fin
     rw [← tsub_add_cancel_of_le (show Pi.single (.inr l) (β (.inr l)) ≤ β from fun i => by by_cases e : i = .inr l <;> simp [e]), f1,
       Sum.elim_inr, mul_assoc, ← mul_assoc (w l), ← pow_succ']
     obtain q | q := (show β (.inr l) ≤ G from m _).lt_or_eq
-    · exact tower_three_point_movement l _ _ _ (r _ q)
+    · exact hCoeffMem l _ _ _ (r _ q)
     obtain ⟨j, e⟩ := Nat.exists_eq_add_of_le (h l).1
     have := (h l).2.2.2
     rw [Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ, add_eq_zero_iff_neg_eq] at this
     rw [show β (.inr l) + 1 = (H l).natDegree + (j + 1) by omega, pow_add, mul_assoc, ← mul_assoc]
     refine (congrArg (· * _) this).subst (motive := (· ∈ V _)) ?_
     simp only [neg_mul, Finset.sum_mul, mul_assoc, ← mul_assoc (w l ^ _), ← pow_add]
-    exact neg_mem (sum_mem fun i m => tower_three_point_movement l _ _ _ (r _ (by have := Finset.mem_range.1 m; omega)))
+    exact neg_mem (sum_mem fun i m => hCoeffMem l _ _ _ (r _ (by have := Finset.mem_range.1 m; omega)))
   have up : ∀ {z e}, z ∈ multiplierSubmodule2 V e → e ≤ G * G + 1 → z ∈ multiplierSubmodule2 V (G * G + 1) := fun {z e} q l => by
-    simpa [Nat.add_sub_cancel' l] using mul_mem_add q (one_le_I_one (G * G + 1 - e))
-  have hGBound : card κ * G ≤ G * G := Nat.mul_le_mul_right _ (by omega)
-  have planeOcticPoly := prod_mem_sum3 (s := Finset.univ) fun l _ => tower_three_point_movement l (H l).natDegree
-  rw [Finset.sum_const, smul_eq_mul, Finset.card_univ] at planeOcticPoly
-  have key := fun p => pow_mul_aeval_mem3 (D := Control G * G) (x := Sum.elim y w) (p := p) (up planeOcticPoly (by omega)) (by
+    simpa [Nat.add_sub_cancel' l] using mul_mem_add q (hOneMem (G * G + 1 - e))
+  have hCardLe : card κ * G ≤ G * G := Nat.mul_le_mul_right _ (by omega)
+  have hDegSum := prod_mem_sum3 (s := Finset.univ) fun l _ => hCoeffMem l (H l).natDegree
+  rw [Finset.sum_const, smul_eq_mul, Finset.card_univ] at hDegSum
+  have key := fun p => pow_mul_aeval_mem3 (D := Control G * G) (x := Sum.elim y w) (p := p) (up hDegSum (by omega)) (by
     rintro (t | l)
-    · exact up (mul_mem_add planeOcticPoly (hySpec t)) (by omega)
+    · exact up (mul_mem_add hDegSum (hyMem t)) (by omega)
     · rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ l), mul_assoc]
-      exact up (mul_mem_add (prod_mem_sum3 fun l _ => tower_three_point_movement l _) (inverseEndpoint l)) (by
+      exact up (mul_mem_add (prod_mem_sum3 fun l _ => hCoeffMem l _) (hLeadMem l)) (by
         rw [Finset.sum_erase_add _ (fun _ => G) (Finset.mem_univ l), Finset.sum_const, smul_eq_mul, Finset.card_univ]; omega))
   by_contra! no
   have sp : range (basisMonomials σ k ∘ fun α : σ → Fin ((G ^ 6) ^ G + 1) => Finsupp.equivFunOnFinite.symm fun i => (α i).1) ⊆
@@ -111,7 +111,7 @@ theorem alg_closed_points_very_dense [IsDomain A] [Fintype σ] [Fintype τ] [Fin
     ((Finset.Iic (b (Control G * G * (G * G + 1)))).image f : Finset A) (range_subset_iff.2 fun α => by
       have := key _ ((totalDegree_aeval_le_mul3 d _).trans (Nat.mul_le_mul_right _ ((mem_restrictTotalDegree _ _ _).1 (sp ⟨α, rfl⟩))))
         0 _ (v1 (β := 0) zero_le)
-      rwa [comp_aeval_apply, hAtZero3, mul_one, zero_add] at this)
+      rwa [comp_aeval_apply, hfZero, mul_one, zero_add] at this)
   replace := this.trans ((Fintype.card_coe _).trans_le Finset.card_image_le)
   simp only [Fintype.card_fun, Fintype.card_fin, Pi.card_Iic, Nat.card_Iic, Fintype.prod_sum_type, b, Sum.elim_inl, Sum.elim_inr,
     Finset.prod_const, Finset.card_univ, Control] at this

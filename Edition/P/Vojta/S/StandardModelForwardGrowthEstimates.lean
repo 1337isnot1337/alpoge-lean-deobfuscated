@@ -9,7 +9,7 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.WittConstruction
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Lifts3
 open ArithmeticCore.V.FourPointHypotheses.PowerBasisExpansionToBaseMultiple
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
@@ -181,7 +181,7 @@ theorem base_multiple_from_root_expansion : PowerBasisExpansionToBaseMultiple :=
       have : IsDomain (Localization.Away δ) :=
         IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors hDeltaZero2)
       have hpu := hWittFamilySpec _ truncVars hThetaLe hValUnit hThetaSpecTwo
-      have hAction4 : ∀ i : Fin d, ((evalParamsVars (fun g => WittVector.map
+      have hCoeffSum3 : ∀ i : Fin d, ((evalParamsVars (fun g => WittVector.map
           (algebraMap (PrimeFieldClosure p) (AdjoinRoot (localizedPolynomial2 𝓜 hm1 c))) (c g)) truncVars 𝓜.dl).coeff 0 ^
             (E * p ^ m) *
             ev (PrimeFieldClosure p) _ hValUnit P) * AdjoinRoot.root _ ^ (i : ℕ) =
@@ -195,7 +195,7 @@ theorem base_multiple_from_root_expansion : PowerBasisExpansionToBaseMultiple :=
       generalize hCoeffDef5 : ((evalParamsVars (fun g => WittVector.map
           (algebraMap (PrimeFieldClosure p) (AdjoinRoot (localizedPolynomial2 𝓜 hm1 c))) (c g)) truncVars 𝓜.dl).coeff 0 ^
             (E * p ^ m) *
-            ev (PrimeFieldClosure p) _ hValUnit P) = primitiveElt at hAction4
+            ev (PrimeFieldClosure p) _ hValUnit P) = primitiveElt at hCoeffSum3
       have hRootPoly := localizedPolynomial_monic 𝓜 hm1 c
       have hdim : (AdjoinRoot.powerBasis' hRootPoly).dim = d := by
         rw [AdjoinRoot.powerBasis'_dim, localizedPolynomial2, (𝓜.monic.1.map _).natDegree_map,
@@ -206,7 +206,7 @@ theorem base_multiple_from_root_expansion : PowerBasisExpansionToBaseMultiple :=
       have hLeftMulMatrixEq : Algebra.leftMulMatrix bs primitiveElt =
           (coordMatrix.map (algebraMap _ (Localization.Away δ))).transpose := by
         ext k j
-        rw [Algebra.leftMulMatrix_eq_repr_mul, hbs j, hAction4 j]
+        rw [Algebra.leftMulMatrix_eq_repr_mul, hbs j, hCoeffSum3 j]
         have : ∑ l : Fin d, algebraMap (Localization.Away δ) (AdjoinRoot (localizedPolynomial2 𝓜 hm1 c))
               (algebraMap _ _ (coordMatrix j l)) * AdjoinRoot.root _ ^ (l : ℕ) =
             ∑ l, (algebraMap _ (Localization.Away δ) (coordMatrix j l)) • bs l := by
@@ -247,7 +247,7 @@ theorem base_multiple_from_root_expansion : PowerBasisExpansionToBaseMultiple :=
         (evalParamsVars (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)) T 𝓜.dl).coeff 0 ^
           (E * p ^ m) := by
       rw [hDNe, map_pow, hScaleFirst, hδ, ev_residueCoordHom_eq_coeff_zero]
-    have hAction4 : ∀ i : Fin d, ∑ j, ev (PrimeFieldClosure p) _ T (coordMatrix i j) * Θ.coeff 0 ^ (j : ℕ) =
+    have hCoeffSum3 : ∀ i : Fin d, ∑ j, ev (PrimeFieldClosure p) _ T (coordMatrix i j) * Θ.coeff 0 ^ (j : ℕ) =
         ((evalParamsVars (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)) T 𝓜.dl).coeff 0 ^
           (E * p ^ m) *
           ev (PrimeFieldClosure p) _ v P) * Θ.coeff 0 ^ (i : ℕ) := fun i => by
@@ -255,7 +255,7 @@ theorem base_multiple_from_root_expansion : PowerBasisExpansionToBaseMultiple :=
       ring
     generalize (evalParamsVars (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)) T 𝓜.dl).coeff 0 ^
         (E * p ^ m) = D
-      at hAction4 hEvalEq
+      at hCoeffSum3 hEvalEq
     rcases Nat.eq_zero_or_pos d with hDZero | hdPos
     · have hWOne : 𝓜.W = 1 := (Polynomial.Monic.natDegree_eq_zero 𝓜.monic.1).1 hDZero
       have h1 := congrArg (fun z : WittVector p S => z.coeff 0) hSpecData.2.1
@@ -269,7 +269,7 @@ theorem base_multiple_from_root_expansion : PowerBasisExpansionToBaseMultiple :=
       funext i
       simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, Pi.smul_apply, smul_eq_mul,
         AlgHom.toRingHom_eq_coe, RingHom.coe_coe, hw']
-      exact hAction4 i
+      exact hCoeffSum3 i
     have hCharpoly := aeval_mulVec_of_mulVec_eq_smul _ w' _ hEvalMatrixMulVec
       (coordMatrix.map (ev (PrimeFieldClosure p) (fun _ : Fin s => m + 1) T).toRingHom).charpoly
     rw [Matrix.aeval_self_charpoly, Matrix.zero_mulVec, Matrix.charpoly_map] at hCharpoly

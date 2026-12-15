@@ -78,8 +78,8 @@ private lemma bounded_linear_reduction_add {k : ℕ} {p p' : MvPolynomial ι R}
     hasBoundedLinearReduction X' δ h s k (p + p') := by
   classical
   obtain ⟨hpk, q₁, e, hWitness, hq, he, heq⟩ := hp
-  obtain ⟨hpBound2, q₁', e', hv', hq', hOneLeE4, heq'⟩ := hp'
-  refine ⟨(totalDegree_add p p').trans (max_le hpk hpBound2), q₁ + q₁', fun x => e x + e' x, ?_,
+  obtain ⟨firstPoly2, q₁', e', hv', hq', hOneLeE4, heq'⟩ := hp'
+  refine ⟨(totalDegree_add p p').trans (max_le hpk firstPoly2), q₁ + q₁', fun x => e x + e' x, ?_,
     (totalDegree_add _ _).trans (max_le hq hq'),
     fun x => (totalDegree_add _ _).trans (max_le (he x) (hOneLeE4 x)), ?_⟩
   · intro v hv''
@@ -94,11 +94,11 @@ private lemma bounded_linear_reduction_mul (hDegLe58 : δ.totalDegree ≤ s) {k 
     hasBoundedLinearReduction X' δ h s (k + l) (p * p') := by
   classical
   obtain ⟨hpk, q₁, e, hWitness, hq, he, heq⟩ := hp
-  obtain ⟨hLabelBound, q₁', e', hv', hq', hOneLeE4, heq'⟩ := hp'
+  obtain ⟨firstPoly, q₁', e', hv', hq', hOneLeE4, heq'⟩ := hp'
   have hB : (δ ^ l * p').totalDegree ≤ l * s + l :=
     (totalDegree_mul _ _).trans
-      (add_le_add ((totalDegree_pow _ _).trans (Nat.mul_le_mul_left _ hDegLe58)) hLabelBound)
-  refine ⟨(totalDegree_mul p p').trans (add_le_add hpk hLabelBound), q₁ * q₁',
+      (add_le_add ((totalDegree_pow _ _).trans (Nat.mul_le_mul_left _ hDegLe58)) firstPoly)
+  refine ⟨(totalDegree_mul p p').trans (add_le_add hpk firstPoly), q₁ * q₁',
     fun x => e x * (δ ^ l * p') + q₁ * e' x, ?_, ?_, ?_, ?_⟩
   · intro v hv''
     rcases Finset.mem_union.mp (vars_mul _ _ hv'') with hv'' | hv''

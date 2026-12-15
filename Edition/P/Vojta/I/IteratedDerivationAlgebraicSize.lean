@@ -80,10 +80,10 @@ private theorem alg_of_size_iterated_derivation {G : ℕ → ℕ} (hG : Good G) 
       (alg_of_size_iterated_derivation hG hD X hX n (fun j => u j.succ) x (fun a => hu a.succ) hx)
 
 theorem iterated_derivation_size_of_box : IteratedSizeStep := by
-  intro G G' hIndexJ hL X g m u x hX hm hu hx
+  intro G G' hGLe hL X g m u x hX hm hu hx
   have hD : Size2.DerivationSizeBound G := hL.2.2.2.2.2.2.2.1
-  refine alg_of_size_mono2 (alg_of_size_iterated_derivation hIndexJ.1 hD X hX m u x hu hx) ?_
-  calc G^[m] g ≤ jump2 G g := hIndexJ.1.iterate_le_jump (hm.trans (hIndexJ.1.le_growth_iterate 99 g))
-    _ ≤ G' g := hIndexJ.2 g
+  refine alg_of_size_mono2 (alg_of_size_iterated_derivation hGLe.1 hD X hX m u x hu hx) ?_
+  calc G^[m] g ≤ jump2 G g := hGLe.1.iterate_le_jump (hm.trans (hGLe.1.le_growth_iterate 99 g))
+    _ ≤ G' g := hGLe.2 g
 
 end ArithmeticCore.V.Main7.Main9

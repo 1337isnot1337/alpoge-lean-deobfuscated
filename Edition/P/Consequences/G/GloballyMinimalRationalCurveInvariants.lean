@@ -49,9 +49,9 @@ private lemma valuation_eq_padicValuation (x : ℚ) :
     rw [map_mul, map_zpow₀, hw, Rat.padicValuation_self, ← WithZero.exp_zsmul,
       ← WithZero.exp_add]
     simp
-  have hWitness : v.valuation ℚ (x * (natGenerator v : ℚ) ^ (-m)) = 1 := (h.eq_one_iff_eq_one).2 hy
-  rw [map_mul, map_zpow₀, valuation_natGenerator, ← WithZero.exp_zsmul] at hWitness
-  rw [hw, eq_inv_of_mul_eq_one_left hWitness, ← WithZero.exp_neg]
+  have hValOne : v.valuation ℚ (x * (natGenerator v : ℚ) ^ (-m)) = 1 := (h.eq_one_iff_eq_one).2 hy
+  rw [map_mul, map_zpow₀, valuation_natGenerator, ← WithZero.exp_zsmul] at hValOne
+  rw [hw, eq_inv_of_mul_eq_one_left hValOne, ← WithZero.exp_neg]
   simp
 
 private lemma valuation_int_le_iff_pow_dvd (z : ℤ) (n : ℕ) :
@@ -163,52 +163,52 @@ private lemma integral_variable_change_parameters (v : HeightOneSpectrum (𝓞 �
     (hW : IntegralAt2 v W) (C : VariableChange ℚ) (hC : IntegralAt2 v (C • W))
     (hu : v.valuation ℚ (C.u : ℚ) ≤ 1) :
     v.valuation ℚ C.r ≤ 1 ∧ v.valuation ℚ C.s ≤ 1 ∧ v.valuation ℚ C.t ≤ 1 := by
-  obtain ⟨hb₂, hB4, hB6_2, hbEight⟩ := integral_b_invariants v W hW
-  obtain ⟨-, -, hbSix, hbEight2⟩ := integral_b_invariants v _ hC
+  obtain ⟨hb₂, hb4Int, hb6Int2, hb8Int2⟩ := integral_b_invariants v W hW
+  obtain ⟨-, -, hb6Int, hb8Int⟩ := integral_b_invariants v _ hC
   obtain ⟨h1, h2, h3, h4, h6⟩ := hW
-  obtain ⟨-, h2', -, -, hProduct2⟩ := hC
+  obtain ⟨-, h2', -, -, hA6Mem⟩ := hC
   simp only [DivAt2, CharP.cast_eq_zero, neg_zero, WithZero.exp_zero,
-    ← Valuation.mem_integer_iff] at h1 h2 h3 h4 h6 h2' hProduct2 hu
+    ← Valuation.mem_integer_iff] at h1 h2 h3 h4 h6 h2' hA6Mem hu
   set O := (v.valuation ℚ).integer
-  have hBoxEq (k : ℕ) (x : ℚ) : (C.u : ℚ) ^ k * ((C.u⁻¹ : ℚˣ) : ℚ) ^ k * x = x := by
+  have hUnitCancel (k : ℕ) (x : ℚ) : (C.u : ℚ) ^ k * ((C.u⁻¹ : ℚˣ) : ℚ) ^ k * x = x := by
     rw [← mul_pow, Units.mul_inv, one_pow, one_mul]
   have hr : v.valuation ℚ C.r ≤ 1 := by
     have h23 : v.valuation ℚ 2 = 1 ∨ v.valuation ℚ 3 = 1 := by
       by_contra h
       push Not at h
-      have hTwoPow4 := lt_of_le_of_ne ((Valuation.mem_integer_iff _ _).1 (ofNat_mem O 2)) h.1
-      have hThreeBound2 := lt_of_le_of_ne ((Valuation.mem_integer_iff _ _).1 (ofNat_mem O 3)) h.2
-      have := Valuation.map_add_lt _ hThreeBound2 (by rwa [Valuation.map_neg] : v.valuation ℚ (-2) < 1)
+      have hTwoLt := lt_of_le_of_ne ((Valuation.mem_integer_iff _ _).1 (ofNat_mem O 2)) h.1
+      have hThreeLt := lt_of_le_of_ne ((Valuation.mem_integer_iff _ _).1 (ofNat_mem O 3)) h.2
+      have := Valuation.map_add_lt _ hThreeLt (by rwa [Valuation.map_neg] : v.valuation ℚ (-2) < 1)
       norm_num at this
-    rcases h23 with hTwoVal | hvAux11
+    rcases h23 with hTwoUnit | hvAux11
     · refine integral_of_unit_leading_eval v (c := 4) (by norm_num) ![W.b₆, 2 * W.b₄, W.b₂]
-        (by rw [show (4 : ℚ) = 2 ^ 2 by norm_num, map_pow, hTwoVal, one_pow]) ?_ ?_
-      · intro k; fin_cases k; exacts [hB6_2, mul_mem (ofNat_mem O 2) hB4, hb₂]
-      · convert mul_mem (pow_mem hu 6) hbSix using 1
-        rw [variableChange_b₆, ← mul_assoc, hBoxEq]; simp [Fin.sum_univ_succ]; ring
+        (by rw [show (4 : ℚ) = 2 ^ 2 by norm_num, map_pow, hTwoUnit, one_pow]) ?_ ?_
+      · intro k; fin_cases k; exacts [hb6Int2, mul_mem (ofNat_mem O 2) hb4Int, hb₂]
+      · convert mul_mem (pow_mem hu 6) hb6Int using 1
+        rw [variableChange_b₆, ← mul_assoc, hUnitCancel]; simp [Fin.sum_univ_succ]; ring
     · refine integral_of_unit_leading_eval v (c := 3) (by norm_num)
         ![W.b₈, 3 * W.b₆, 3 * W.b₄, W.b₂] hvAux11 ?_ ?_
       · intro k; fin_cases k
-        exacts [hbEight, mul_mem (ofNat_mem O 3) hB6_2, mul_mem (ofNat_mem O 3) hB4, hb₂]
-      · convert mul_mem (pow_mem hu 8) hbEight2 using 1
-        rw [variableChange_b₈, ← mul_assoc, hBoxEq]; simp [Fin.sum_univ_succ]; ring
-  have hIntegral15 : C.r ∈ O := (Valuation.mem_integer_iff _ _).2 hr
+        exacts [hb8Int2, mul_mem (ofNat_mem O 3) hb6Int2, mul_mem (ofNat_mem O 3) hb4Int, hb₂]
+      · convert mul_mem (pow_mem hu 8) hb8Int using 1
+        rw [variableChange_b₈, ← mul_assoc, hUnitCancel]; simp [Fin.sum_univ_succ]; ring
+  have hrMem : C.r ∈ O := (Valuation.mem_integer_iff _ _).2 hr
   refine ⟨hr, ?_, ?_⟩
   · refine integral_of_unit_leading_eval v (c := 1) two_ne_zero
       ![(C.u : ℚ) ^ 2 * (C • W).a₂ - W.a₂ - 3 * C.r, W.a₁] (map_one _) ?_ ?_
     · intro k; fin_cases k
-      exacts [sub_mem (sub_mem (mul_mem (pow_mem hu 2) h2') h2) (mul_mem (ofNat_mem O 3) hIntegral15), h1]
+      exacts [sub_mem (sub_mem (mul_mem (pow_mem hu 2) h2') h2) (mul_mem (ofNat_mem O 3) hrMem), h1]
     · convert zero_mem O using 1
-      rw [variableChange_a₂, ← mul_assoc, hBoxEq]; simp [Fin.sum_univ_succ]; ring
+      rw [variableChange_a₂, ← mul_assoc, hUnitCancel]; simp [Fin.sum_univ_succ]; ring
   · refine integral_of_unit_leading_eval v (c := 1) two_ne_zero
       ![(C.u : ℚ) ^ 6 * (C • W).a₆ - W.a₆ - C.r * W.a₄ - C.r ^ 2 * W.a₂ - C.r ^ 3,
         W.a₃ + C.r * W.a₁] (map_one _) ?_ ?_
     · intro k; fin_cases k
-      exacts [sub_mem (sub_mem (sub_mem (sub_mem (mul_mem (pow_mem hu 6) hProduct2) h6)
-        (mul_mem hIntegral15 h4)) (mul_mem (pow_mem hIntegral15 2) h2)) (pow_mem hIntegral15 3),
-        add_mem h3 (mul_mem hIntegral15 h1)]
+      exacts [sub_mem (sub_mem (sub_mem (sub_mem (mul_mem (pow_mem hu 6) hA6Mem) h6)
+        (mul_mem hrMem h4)) (mul_mem (pow_mem hrMem 2) h2)) (pow_mem hrMem 3),
+        add_mem h3 (mul_mem hrMem h1)]
     · convert zero_mem O using 1
-      rw [variableChange_a₆, ← mul_assoc, hBoxEq]; simp [Fin.sum_univ_succ]; ring
+      rw [variableChange_a₆, ← mul_assoc, hUnitCancel]; simp [Fin.sum_univ_succ]; ring
 
 private def valuationPowerIdeal (v : HeightOneSpectrum (𝓞 ℚ)) (n : ℕ) :
     Ideal (v.valuation ℚ).integer where
@@ -302,30 +302,30 @@ private lemma one_le_scale_of_globally_minimal (v : HeightOneSpectrum (𝓞 ℚ)
     rw [WeierstrassCurve.baseChange, algebraMap_int_eq]
   have hbase := hbc W
   set W₀ := W.baseChange ℚ
-  have hWZero : IntegralAt2 v W₀ := integralAt_int_baseChange v W
-  obtain ⟨hr, hs, ht⟩ := integral_variable_change_parameters v W₀ hWZero C hC hlt.le
+  have hIntegral : IntegralAt2 v W₀ := integralAt_int_baseChange v W
+  obtain ⟨hr, hs, ht⟩ := integral_variable_change_parameters v W₀ hIntegral C hC hlt.le
   obtain ⟨r', hr'⟩ := exists_integer_valuation_approx v C.r hr 6
   obtain ⟨s', hs'⟩ := exists_integer_valuation_approx v C.s hs 6
   obtain ⟨t', ht'⟩ := exists_integer_valuation_approx v C.t ht 6
   let D : VariableChange ℤ := ⟨1, r', s', t'⟩
   let N := D • W
   let R := (v.valuation ℚ).integer
-  let right2 : VariableChange R := ⟨1, ⟨C.r, hr⟩, ⟨C.s, hs⟩, ⟨C.t, ht⟩⟩
-  let wittSubring := W.map (Int.castRingHom R)
-  obtain ⟨e1, e2, e3, hEstimate12, hSix2⟩ := variableChange_coeffs_congr (valuationPowerIdeal v 6) wittSubring right2
-    (D.map (Int.castRingHom R)) (by simp [right2, D])
-    ((mem_valuationPowerIdeal_iff v 6 _).2 (by simpa [right2, D] using hr'))
-    ((mem_valuationPowerIdeal_iff v 6 _).2 (by simpa [right2, D] using hs'))
-    ((mem_valuationPowerIdeal_iff v 6 _).2 (by simpa [right2, D] using ht'))
-  have hWAux4 : wittSubring.map R.subtype = W₀ := by rw [hbase, map_map]; congr 1
-  have hE : (right2 • wittSubring).map R.subtype = (⟨1, C.r, C.s, C.t⟩ : VariableChange ℚ) • W₀ := by
-    rw [← map_variableChange, hWAux4]; congr 1
-  have hEPrime : (D.map (Int.castRingHom R) • wittSubring).map R.subtype =
-      (⟨1, r', s', t'⟩ : VariableChange ℚ) • W₀ := by rw [← map_variableChange, hWAux4]; congr 1
+  let varChange : VariableChange R := ⟨1, ⟨C.r, hr⟩, ⟨C.s, hs⟩, ⟨C.t, ht⟩⟩
+  let baseCurve := W.map (Int.castRingHom R)
+  obtain ⟨e1, e2, hCoeffA1, hCoeffA2, hCoeffA3⟩ := variableChange_coeffs_congr (valuationPowerIdeal v 6) baseCurve varChange
+    (D.map (Int.castRingHom R)) (by simp [varChange, D])
+    ((mem_valuationPowerIdeal_iff v 6 _).2 (by simpa [varChange, D] using hr'))
+    ((mem_valuationPowerIdeal_iff v 6 _).2 (by simpa [varChange, D] using hs'))
+    ((mem_valuationPowerIdeal_iff v 6 _).2 (by simpa [varChange, D] using ht'))
+  have hMapEq2 : baseCurve.map R.subtype = W₀ := by rw [hbase, map_map]; congr 1
+  have hE : (varChange • baseCurve).map R.subtype = (⟨1, C.r, C.s, C.t⟩ : VariableChange ℚ) • W₀ := by
+    rw [← map_variableChange, hMapEq2]; congr 1
+  have hMapSmul : (D.map (Int.castRingHom R) • baseCurve).map R.subtype =
+      (⟨1, r', s', t'⟩ : VariableChange ℚ) • W₀ := by rw [← map_variableChange, hMapEq2]; congr 1
   have hN : N.map (Int.castRingHom ℚ) = (⟨1, r', s', t'⟩ : VariableChange ℚ) • W₀ := by
     rw [← map_variableChange, hbase]; congr 1
-  obtain ⟨hc1, hcBound3, hc3, hcFour, hSixAux⟩ := hC
-  obtain ⟨s1, s2, hSumEstimate3, hFrame6, hFrame8⟩ := variableChange_coeffs_scaling W₀ C ⟨1, C.r, C.s, C.t⟩ rfl rfl rfl rfl
+  obtain ⟨hc1, hSMem, hc3, hTMem, hRestMem⟩ := hC
+  obtain ⟨s1, s2, hScaleA1, hScaleA2, hT⟩ := variableChange_coeffs_scaling W₀ C ⟨1, C.r, C.s, C.t⟩ rfl rfl rfl rfl
   have hu0 : (C.u : ℚ) ≠ 0 := C.u.ne_zero
   have hd (i : ℕ) (hi : i ≤ 6) {a b : ℚ} (x y : R) (n : ℤ) (ha : DivAt2 v a 0)
       (hab : a = (C.u : ℚ)⁻¹ ^ i * b) (hb : b = x) (hn : (n : ℚ) = y)
@@ -334,41 +334,41 @@ private lemma one_le_scale_of_globally_minimal (v : HeightOneSpectrum (𝓞 ℚ)
       (by simpa [DivAt2] using ha) hab ?_)
     rw [hb, hn]
     exact (mem_valuationPowerIdeal_iff v 6 _).1 hxy
-  have hBasicBound := hd 1 (by norm_num) (right2 • wittSubring).a₁ _ N.a₁ hc1 (by simpa using s1)
-    (congrArg a₁ hE).symm ((congrArg a₁ hN).trans (congrArg a₁ hEPrime).symm) e1
-  have hDistLe5 := hd 2 (by norm_num) (right2 • wittSubring).a₂ _ N.a₂ hcBound3 s2
-    (congrArg a₂ hE).symm ((congrArg a₂ hN).trans (congrArg a₂ hEPrime).symm) e2
-  have hCubeLe2 := hd 3 (by norm_num) (right2 • wittSubring).a₃ _ N.a₃ hc3 hSumEstimate3
-    (congrArg a₃ hE).symm ((congrArg a₃ hN).trans (congrArg a₃ hEPrime).symm) e3
-  have hBoundAux3 := hd 4 (by norm_num) (right2 • wittSubring).a₄ _ N.a₄ hcFour hFrame6
-    (congrArg a₄ hE).symm ((congrArg a₄ hN).trans (congrArg a₄ hEPrime).symm) hEstimate12
-  have hDLeIter := hd 6 (by norm_num) (right2 • wittSubring).a₆ _ N.a₆ hSixAux hFrame8
-    (congrArg a₆ hE).symm ((congrArg a₆ hN).trans (congrArg a₆ hEPrime).symm) hSix2
+  have hA1 := hd 1 (by norm_num) (varChange • baseCurve).a₁ _ N.a₁ hc1 (by simpa using s1)
+    (congrArg a₁ hE).symm ((congrArg a₁ hN).trans (congrArg a₁ hMapSmul).symm) e1
+  have hA2 := hd 2 (by norm_num) (varChange • baseCurve).a₂ _ N.a₂ hSMem s2
+    (congrArg a₂ hE).symm ((congrArg a₂ hN).trans (congrArg a₂ hMapSmul).symm) e2
+  have hA3 := hd 3 (by norm_num) (varChange • baseCurve).a₃ _ N.a₃ hc3 hScaleA1
+    (congrArg a₃ hE).symm ((congrArg a₃ hN).trans (congrArg a₃ hMapSmul).symm) hCoeffA1
+  have hA4 := hd 4 (by norm_num) (varChange • baseCurve).a₄ _ N.a₄ hTMem hScaleA2
+    (congrArg a₄ hE).symm ((congrArg a₄ hN).trans (congrArg a₄ hMapSmul).symm) hCoeffA2
+  have hA6 := hd 6 (by norm_num) (varChange • baseCurve).a₆ _ N.a₆ hRestMem hT
+    (congrArg a₆ hE).symm ((congrArg a₆ hN).trans (congrArg a₆ hMapSmul).symm) hCoeffA3
   let W'' : WeierstrassCurve ℤ :=
     ⟨N.a₁ / (p : ℤ) ^ 1, N.a₂ / (p : ℤ) ^ 2, N.a₃ / (p : ℤ) ^ 3, N.a₄ / (p : ℤ) ^ 4,
       N.a₆ / (p : ℤ) ^ 6⟩
   let C'' : VariableChange ℚ := ⟨Units.mk0 (p : ℚ) hp0, r', s', t'⟩
-  have hFourK := variableChange_coeffs_scaling W₀ C'' ⟨1, r', s', t'⟩ rfl rfl rfl rfl
-  rw [← hN] at hFourK
+  have hChange := variableChange_coeffs_scaling W₀ C'' ⟨1, r', s', t'⟩ rfl rfl rfl rfl
+  rw [← hN] at hChange
   have heq : W''.baseChange ℚ = C'' • W₀ := by
     rw [hbc]
     ext
-    · rw [hFourK.1]; exact (cast_div_pow_eq_inv_pow_mul hp.ne_zero hBasicBound).trans (by rw [pow_one]; rfl)
-    · rw [hFourK.2.1]; exact cast_div_pow_eq_inv_pow_mul hp.ne_zero hDistLe5
-    · rw [hFourK.2.2.1]; exact cast_div_pow_eq_inv_pow_mul hp.ne_zero hCubeLe2
-    · rw [hFourK.2.2.2.1]; exact cast_div_pow_eq_inv_pow_mul hp.ne_zero hBoundAux3
-    · rw [hFourK.2.2.2.2]; exact cast_div_pow_eq_inv_pow_mul hp.ne_zero hDLeIter
-  have hDiscrEq : W''.Δ * (p : ℤ) ^ 12 = W.Δ := by
+    · rw [hChange.1]; exact (cast_div_pow_eq_inv_pow_mul hp.ne_zero hA1).trans (by rw [pow_one]; rfl)
+    · rw [hChange.2.1]; exact cast_div_pow_eq_inv_pow_mul hp.ne_zero hA2
+    · rw [hChange.2.2.1]; exact cast_div_pow_eq_inv_pow_mul hp.ne_zero hA3
+    · rw [hChange.2.2.2.1]; exact cast_div_pow_eq_inv_pow_mul hp.ne_zero hA4
+    · rw [hChange.2.2.2.2]; exact cast_div_pow_eq_inv_pow_mul hp.ne_zero hA6
+  have hDiscScale : W''.Δ * (p : ℤ) ^ 12 = W.Δ := by
     have h := congrArg WeierstrassCurve.Δ heq
     rw [variableChange_Δ, hbc, hbase, map_Δ, map_Δ] at h
     have h' : (W''.Δ : ℚ) = (p : ℚ)⁻¹ ^ 12 * (W.Δ : ℚ) := h
     exact_mod_cast (show ((W''.Δ * (p : ℤ) ^ 12 : ℤ) : ℚ) = (W.Δ : ℚ) by
       push_cast; rw [h']; field_simp)
   have hle := hIntegralMin C'' W'' heq
-  have hNonzero : W''.Δ ≠ 0 := fun h0 => hΔ (by rw [← hDiscrEq, h0, zero_mul])
+  have hDiscNeZero : W''.Δ ≠ 0 := fun h0 => hΔ (by rw [← hDiscScale, h0, zero_mul])
   have hp2 : (1 : ℤ) < (p : ℤ) ^ 12 := one_lt_pow₀ (by exact_mod_cast hp.one_lt) (by norm_num)
-  rw [← hDiscrEq, abs_mul, abs_of_nonneg (by positivity : (0 : ℤ) ≤ (p : ℤ) ^ 12)] at hle
-  nlinarith [abs_pos.mpr hNonzero]
+  rw [← hDiscScale, abs_mul, abs_of_nonneg (by positivity : (0 : ℤ) ≤ (p : ℤ) ^ 12)] at hle
+  nlinarith [abs_pos.mpr hDiscNeZero]
 
 private lemma discriminant_int_baseChange (W : WeierstrassCurve ℤ) : (W.baseChange ℚ).Δ = (W.Δ : ℚ) := by
   simp [WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ]
@@ -429,8 +429,8 @@ private lemma condExp_eq_of_globally_minimal (v : HeightOneSpectrum (𝓞 ℚ)) 
       simp only [DivAt2, not_le, valuation_discriminant_change, hValDelta, hk] at hn
       rw [← WithZero.exp_neg, ← WithZero.exp_nsmul, ← WithZero.exp_add,
         WithZero.exp_lt_exp] at hn
-      have hkReal : k = 0 := by simp only [smul_neg, nsmul_eq_mul] at hn; push_cast at hn; omega
-      simp only [DivAt2, valuation_c4_change, hk, hkReal, WithZero.exp_zero, inv_one, one_pow,
+      have hkZero : k = 0 := by simp only [smul_neg, nsmul_eq_mul] at hn; push_cast at hn; omega
+      simp only [DivAt2, valuation_c4_change, hk, hkZero, WithZero.exp_zero, inv_one, one_pow,
         one_mul, c4_int_baseChange]
       exact (valuation_int_le_iff_pow_dvd v _ 1).2 (by simpa using hpc)
     · simp only [hpc, ↓reduceIte]
@@ -467,12 +467,12 @@ private lemma curve_area_pos_of_integrable (hInt : ComplexPeriodIntegrability) (
 private lemma rational_invariants_of_integrable (hInt : ComplexPeriodIntegrability) : MinimalModelHeightSpecialization := by
   intro W hΔ hIntegralMin
   have hfin : (finrank ℚ ℚ : ℝ) = 1 := by simp
-  have hDelta17 : W.Δ.natAbs ≠ 0 := Int.natAbs_ne_zero.2 hΔ
+  have hNatAbsNeZero : W.Δ.natAbs ≠ 0 := Int.natAbs_ne_zero.2 hΔ
   have habs : |(W.Δ : ℝ)| = (W.Δ.natAbs : ℝ) := by rw [Nat.cast_natAbs, Int.cast_abs]
   have hprime : ∀ p ∈ W.Δ.natAbs.primeFactors, p.Prime := fun _ ↦ Nat.prime_of_mem_primeFactors
-  have hNotDvd2 : ∀ p, p.Prime → p ∉ W.Δ.natAbs.primeFactors → ¬ (p : ℤ) ∣ W.Δ :=
-    fun p hp hs h => hs (Nat.mem_primeFactors.2 ⟨hp, Int.natCast_dvd.1 h, hDelta17⟩)
-  have hDEq : logMinDisc2 (W.baseChange ℚ) = log |(W.Δ : ℝ)| := by
+  have hNotDvdDisc : ∀ p, p.Prime → p ∉ W.Δ.natAbs.primeFactors → ¬ (p : ℤ) ∣ W.Δ :=
+    fun p hp hs h => hs (Nat.mem_primeFactors.2 ⟨hp, Int.natCast_dvd.1 h, hNatAbsNeZero⟩)
+  have hFaltingsHeight : logMinDisc2 (W.baseChange ℚ) = log |(W.Δ : ℝ)| := by
     set g : ℕ → ℝ := fun p => (W.Δ.natAbs.factorization p : ℝ) * log p with hg
     have hf : ∀ v : HeightOneSpectrum (𝓞 ℚ), (minDiscOrd2 v (W.baseChange ℚ) : ℝ) *
         log (Ideal.absNorm v.asIdeal) = g (natGenerator v) := fun v => by
@@ -480,8 +480,8 @@ private lemma rational_invariants_of_integrable (hInt : ComplexPeriodIntegrabili
     rw [logMinDisc2, hfin, div_one, habs, log_eq_sum_primeFactors, finsum_congr hf,
       finsum_places_eq_sum_primes g _ hprime]
     intro p hp hs
-    simp [hg, Nat.factorization_eq_zero_of_not_dvd fun h => hNotDvd2 p hp hs (Int.natCast_dvd.2 h)]
-  refine ⟨hDEq, ?_, ?_⟩
+    simp [hg, Nat.factorization_eq_zero_of_not_dvd fun h => hNotDvdDisc p hp hs (Int.natCast_dvd.2 h)]
+  refine ⟨hFaltingsHeight, ?_, ?_⟩
   · set g : ℕ → ℝ := fun p => ((if (p : ℤ) ∣ W.Δ then
         (if (p : ℤ) ∣ W.c₄ then 2 else 1) else 0 : ℕ) : ℝ) * log p with hg
     have hf : ∀ v : HeightOneSpectrum (𝓞 ℚ), (condExp2 v (W.baseChange ℚ) : ℝ) *
@@ -496,17 +496,17 @@ private lemma rational_invariants_of_integrable (hInt : ComplexPeriodIntegrabili
       have hDvdDisc : (p : ℤ) ∣ W.Δ := Int.natCast_dvd.2 (Nat.dvd_of_mem_primeFactors hp)
       simp only [hg, hDvdDisc, ↓reduceIte]
       split_ifs <;> push_cast [Real.log_pow] <;> ring
-    · exact fun p hp hs ↦ by simp [hg, hNotDvd2 p hp hs]
+    · exact fun p hp hs ↦ by simp [hg, hNotDvdDisc p hp hs]
   · have hA := curve_area_pos_of_integrable hInt (W.map (Int.castRingHom ℂ))
       (by rw [WeierstrassCurve.map_Δ]; simpa using hΔ)
     have : Subsingleton (ℚ →+* ℂ) := ⟨fun f g => RingHom.ext_rat f g⟩
-    have hMapEq12 : (W.baseChange ℚ).map (Rat.castHom ℂ) = W.map (Int.castRingHom ℂ) := by
+    have hMapEq : (W.baseChange ℚ).map (Rat.castHom ℂ) = W.map (Int.castRingHom ℂ) := by
       rw [WeierstrassCurve.baseChange, WeierstrassCurve.map_map]; congr 1
-    rw [faltingsHeight, importedFaltingsHeightInt, hDEq, hfin, div_one,
-      Fintype.sum_subsingleton _ (Rat.castHom ℂ), hMapEq12, discriminant_int_baseChange]
+    rw [faltingsHeight, importedFaltingsHeightInt, hFaltingsHeight, hfin, div_one,
+      Fintype.sum_subsingleton _ (Rat.castHom ℂ), hMapEq, discriminant_int_baseChange]
     have hn : ‖Rat.castHom ℂ (W.Δ : ℚ)‖ = |(W.Δ : ℝ)| := by simp [Complex.norm_intCast]
-    have hDeltaAux : |(W.Δ : ℝ)| ≠ 0 := abs_ne_zero.2 (Int.cast_ne_zero.2 hΔ)
-    rw [hn, Real.log_mul hDeltaAux (pow_ne_zero _ hA.ne'), Real.log_pow]
+    have hAbsNeZero : |(W.Δ : ℝ)| ≠ 0 := abs_ne_zero.2 (Int.cast_ne_zero.2 hΔ)
+    rw [hn, Real.log_mul hAbsNeZero (pow_ne_zero _ hA.ne'), Real.log_pow]
     ring
 
 theorem globally_minimal_rational_invariants : MinimalModelHeightSpecialization :=

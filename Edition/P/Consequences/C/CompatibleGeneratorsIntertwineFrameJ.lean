@@ -92,8 +92,8 @@ private theorem commute_anticommute_contradiction (hp : p ≠ 2) {A J : Matrix (
     rw [two_smul]
     nth_rewrite 1 [← h₁]
     rw [h₂, neg_add_cancel]
-  have hExists5 : J * A = 0 := (smul_eq_zero.mp h0).resolve_left h2
-  have h' := congrArg Matrix.det hExists5
+  have hJAZero : J * A = 0 := (smul_eq_zero.mp h0).resolve_left h2
+  have h' := congrArg Matrix.det hJAZero
   rw [Matrix.det_mul, Matrix.det_zero] at h'
   exact mul_ne_zero hIndexJ hA h'
 
@@ -101,9 +101,9 @@ private theorem intertwiner_conjugates_signed_commute {T Y g J : Matrix (Fin 2) 
     (hT : T.det ≠ 0) (hY : Y.det ≠ 0) (h : T * Y = k • (Y * g))
     (hn : T * J = J * T ∨ T * J = -(J * T)) :
     g * (Y⁻¹ * J * Y) = Y⁻¹ * J * Y * g ∨ g * (Y⁻¹ * J * Y) = -(Y⁻¹ * J * Y * g) := by
-  have hNondegB2 : IsUnit Y.det := isUnit_iff_ne_zero.mpr hY
-  have hYPos : Y⁻¹ * Y = 1 := Matrix.nonsing_inv_mul Y hNondegB2
-  have hIndep45 : Y * Y⁻¹ = 1 := Matrix.mul_nonsing_inv Y hNondegB2
+  have hUnit33 : IsUnit Y.det := isUnit_iff_ne_zero.mpr hY
+  have hInvMul10 : Y⁻¹ * Y = 1 := Matrix.nonsing_inv_mul Y hUnit33
+  have hYInv : Y * Y⁻¹ = 1 := Matrix.mul_nonsing_inv Y hUnit33
   have hk : k ≠ 0 := by
     rintro rfl
     rw [zero_smul] at h
@@ -111,12 +111,12 @@ private theorem intertwiner_conjugates_signed_commute {T Y g J : Matrix (Fin 2) 
     rw [Matrix.det_mul, Matrix.det_zero] at h'
     exact mul_ne_zero hT hY h'
   have hg : g = k⁻¹ • (Y⁻¹ * T * Y) := by
-    rw [Matrix.mul_assoc, h, Matrix.mul_smul, ← Matrix.mul_assoc, hYPos, Matrix.one_mul, smul_smul,
+    rw [Matrix.mul_assoc, h, Matrix.mul_smul, ← Matrix.mul_assoc, hInvMul10, Matrix.one_mul, smul_smul,
       inv_mul_cancel₀ hk, one_smul]
   have hc : ∀ X Z : Matrix (Fin 2) (Fin 2) (ZMod p), Y⁻¹ * X * Y * (Y⁻¹ * Z * Y) = Y⁻¹ * (X * Z) * Y := by
     intro X Z
     rw [show Y⁻¹ * X * Y * (Y⁻¹ * Z * Y) = Y⁻¹ * X * (Y * Y⁻¹) * Z * Y by simp only [Matrix.mul_assoc],
-      hIndep45, Matrix.mul_one]
+      hYInv, Matrix.mul_one]
     simp only [Matrix.mul_assoc]
   rw [hg, Matrix.smul_mul, Matrix.mul_smul, hc, hc]
   rcases hn with hn | hn
@@ -131,7 +131,7 @@ private theorem exists_commuting_subgroup_index_le_two (hp : p ≠ 2) {Γ : Type
     (hmul : ∀ s t, ∃ ε : ZMod p, (ε = 1 ∨ ε = -1) ∧ g (s * t) = ε • (g s * g t))
     (hn : ∀ s, g s * J = J * g s ∨ g s * J = -(J * g s)) :
     ∃ K : Subgroup Γ, K.index ≤ 2 ∧ ∀ s ∈ K, g s * J = J * g s := by
-  have hCReal : ∀ A C : Matrix (Fin 2) (Fin 2) (ZMod p), A * J = J * A → C * J = J * C →
+  have hCommComm : ∀ A C : Matrix (Fin 2) (Fin 2) (ZMod p), A * J = J * A → C * J = J * C →
       A * C * J = J * (A * C) := by
     intro A C hA hC
     rw [Matrix.mul_assoc, hC, ← Matrix.mul_assoc, hA, Matrix.mul_assoc]
@@ -140,11 +140,11 @@ private theorem exists_commuting_subgroup_index_le_two (hp : p ≠ 2) {Γ : Type
     intro A C hA hC
     rw [Matrix.mul_assoc, hC, Matrix.mul_neg, ← Matrix.mul_assoc, hA, Matrix.neg_mul, neg_neg,
       Matrix.mul_assoc]
-  have hScaled : ∀ A C : Matrix (Fin 2) (Fin 2) (ZMod p), A * J = J * A → C * J = -(J * C) →
+  have hCommAnti : ∀ A C : Matrix (Fin 2) (Fin 2) (ZMod p), A * J = J * A → C * J = -(J * C) →
       A * C * J = -(J * (A * C)) := by
     intro A C hA hC
     rw [Matrix.mul_assoc, hC, Matrix.mul_neg, ← Matrix.mul_assoc, hA, Matrix.mul_assoc]
-  have hConeValue : ∀ A C : Matrix (Fin 2) (Fin 2) (ZMod p), A * J = -(J * A) → C * J = J * C →
+  have hAntiComm : ∀ A C : Matrix (Fin 2) (Fin 2) (ZMod p), A * J = -(J * A) → C * J = J * C →
       A * C * J = -(J * (A * C)) := by
     intro A C hA hC
     rw [Matrix.mul_assoc, hC, ← Matrix.mul_assoc, hA, Matrix.neg_mul, Matrix.mul_assoc]
@@ -158,29 +158,29 @@ private theorem exists_commuting_subgroup_index_le_two (hp : p ≠ 2) {Γ : Type
     rw [Matrix.smul_mul, Matrix.mul_smul, hA, smul_neg]
   have hex : ∀ s, g s * J = J * g s → g s * J = -(J * g s) → False := fun s h₁ h₂ =>
     commute_anticommute_contradiction hp (hg s) hIndexJ h₁ h₂
-  have hMul12 : ∀ s t, (g s * J = J * g s ↔ g t * J = J * g t) → g (s * t) * J = J * g (s * t) := by
+  have hMulComm : ∀ s t, (g s * J = J * g s ↔ g t * J = J * g t) → g (s * t) * J = J * g (s * t) := by
     intro s t hst
     obtain ⟨ε, -, h⟩ := hmul s t
     rw [h]
     rcases hn s with hs | hs
-    · exact hsC ε _ (hCReal _ _ hs (hst.mp hs))
+    · exact hsC ε _ (hCommComm _ _ hs (hst.mp hs))
     · rcases hn t with ht | ht
       · exact (hex s (hst.mpr ht) hs).elim
       · exact hsC ε _ (hNN _ _ hs ht)
-  have hMulMem8 : ∀ s t, g s * J = J * g s → g t * J = -(J * g t) →
+  have hMulAnti : ∀ s t, g s * J = J * g s → g t * J = -(J * g t) →
       g (s * t) * J = -(J * g (s * t)) := by
     intro s t hs ht
     obtain ⟨ε, -, h⟩ := hmul s t
     rw [h]
-    exact hsN ε _ (hScaled _ _ hs ht)
+    exact hsN ε _ (hCommAnti _ _ hs ht)
   have hAntiMulComm : ∀ s t, g s * J = -(J * g s) → g t * J = J * g t →
       g (s * t) * J = -(J * g (s * t)) := by
     intro s t hs ht
     obtain ⟨ε, -, h⟩ := hmul s t
     rw [h]
-    exact hsN ε _ (hConeValue _ _ hs ht)
+    exact hsN ε _ (hAntiComm _ _ hs ht)
   have h1 : g 1 * J = J * g 1 := by
-    have h := hMul12 1 1 Iff.rfl
+    have h := hMulComm 1 1 Iff.rfl
     rwa [one_mul] at h
   have hinv : ∀ s, g s⁻¹ * J = J * g s⁻¹ ↔ g s * J = J * g s := by
     intro s
@@ -188,7 +188,7 @@ private theorem exists_commuting_subgroup_index_le_two (hp : p ≠ 2) {Γ : Type
     · intro h
       rcases hn s with hs | hs
       · exact hs
-      · have h' := hMulMem8 s⁻¹ s h hs
+      · have h' := hMulAnti s⁻¹ s h hs
         rw [inv_mul_cancel] at h'
         exact (hex 1 h1 h').elim
     · intro h
@@ -199,15 +199,15 @@ private theorem exists_commuting_subgroup_index_le_two (hp : p ≠ 2) {Γ : Type
         exact (hex 1 h1 h').elim
   let K : Subgroup Γ :=
     { carrier := {s | g s * J = J * g s}
-      mul_mem' := fun {s t} hs ht => hMul12 s t (iff_of_true hs ht)
+      mul_mem' := fun {s t} hs ht => hMulComm s t (iff_of_true hs ht)
       one_mem' := h1
       inv_mem' := fun {s} hs => (hinv s).mpr hs }
   refine ⟨K, ?_, fun s hs => hs⟩
-  by_cases imported_bound_spec : ∀ s, g s * J = J * g s
-  · rw [show K = ⊤ from eq_top_iff.mpr fun s _ => imported_bound_spec s, Subgroup.index_top]
+  by_cases hCommute39 : ∀ s, g s * J = J * g s
+  · rw [show K = ⊤ from eq_top_iff.mpr fun s _ => hCommute39 s, Subgroup.index_top]
     norm_num
-  push Not at imported_bound_spec
-  obtain ⟨x, hx⟩ := imported_bound_spec
+  push Not at hCommute39
+  obtain ⟨x, hx⟩ := hCommute39
   have hsurj : Function.Surjective fun c : Bool => cond c (x : Γ ⧸ K) ((1 : Γ) : Γ ⧸ K) := by
     intro q
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
@@ -217,32 +217,32 @@ private theorem exists_commuting_subgroup_index_le_two (hp : p ≠ 2) {Γ : Type
       rw [inv_one, one_mul]
       exact hy
     · refine ⟨true, QuotientGroup.eq.mpr ?_⟩
-      exact hMul12 _ _ (iff_of_false (fun h => hx ((hinv x).mp h)) hy)
+      exact hMulComm _ _ (iff_of_false (fun h => hx ((hinv x).mp h)) hy)
   rw [Subgroup.index_eq_card]
   calc Nat.card (Γ ⧸ K) ≤ Nat.card Bool := Nat.card_le_card_of_surjective _ hsurj
     _ = 2 := by simp
 
 private theorem intertwiner_respects_frame_j_up_to_sign {B : ℕ → ℕ} (hB : stableCyclicTorsionBound B) (f : Frame W p L)
-    (hΔ : W.Δ ≠ 0) (hj : jInv2 W ≠ 0) (hj' : jInv2 W ≠ 1728) (hExpFactor : NoComplexMultiplication W) {d : ℕ}
-    (hd : finrank ℚ F ≤ d) (hp : 1000 ≤ p) (hMonic : 1000 * B (60 * d ^ 2) < p) (a b : F →+* L)
+    (hΔ : W.Δ ≠ 0) (hj : jInv2 W ≠ 0) (hj' : jInv2 W ≠ 1728) (hNoCM2 : NoComplexMultiplication W) {d : ℕ}
+    (hd : finrank ℚ F ≤ d) (hp : 1000 ≤ p) (hpLarge4 : 1000 * B (60 * d ^ 2) < p) (a b : F →+* L)
     {Y : Matrix (Fin 2) (Fin 2) (ZMod p)} (hY : Y.det ≠ 0)
     (hrel : ∀ s ∈ embeddingPairStabilizer a b, ∃ k : ZMod p, f.S s b * Y = k • (Y * f.S s a)) :
     Y * f.J a = f.J b * Y ∨ Y * f.J a = -(f.J b * Y) := by
-  have := f.twoVarietyResultProof
+  have := f.witness22
   have hp2 : p ≠ 2 := by omega
-  have hNondegB2 : IsUnit Y := (Matrix.isUnit_iff_isUnit_det Y).mpr (isUnit_iff_ne_zero.mpr hY)
-  have hYPos : Y * Y⁻¹ = 1 := Matrix.mul_nonsing_inv Y (isUnit_iff_ne_zero.mpr hY)
-  have hDetNe18 : (f.J b).det = (f.J a).det := by
+  have hUnit33 : IsUnit Y := (Matrix.isUnit_iff_isUnit_det Y).mpr (isUnit_iff_ne_zero.mpr hY)
+  have hInvMul10 : Y * Y⁻¹ = 1 := Matrix.mul_nonsing_inv Y (isUnit_iff_ne_zero.mpr hY)
+  have hDetEq : (f.J b).det = (f.J a).det := by
     obtain ⟨s₀, rfl⟩ := exists_galois_comp_eq a b
     exact frame_j_det_galois_invariant f s₀ a
-  have hIndexJ : ∀ c, (f.J c).det ≠ 0 := fun c => by simpa using (f.height_radical_prime_bounds_hold c).2 0
-  have hConjDet : (Y⁻¹ * f.J b * Y).det = (f.J a).det := by rw [Matrix.det_conj' hNondegB2, hDetNe18]
+  have hIndexJ : ∀ c, (f.J c).det ≠ 0 := fun c => by simpa using (f.integral6 c).2 0
+  have hConjDet : (Y⁻¹ * f.J b * Y).det = (f.J a).det := by rw [Matrix.det_conj' hUnit33, hDetEq]
   have hConjAnisotropic : IsAnisotropicTraceless (Y⁻¹ * f.J b * Y) := by
     refine ⟨?_, fun x => ?_⟩
-    · rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hYPos, Matrix.one_mul]
-      exact (f.height_radical_prime_bounds_hold b).1
-    · rw [Matrix.det_conj' hNondegB2]
-      exact (f.height_radical_prime_bounds_hold b).2 x
+    · rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hInvMul10, Matrix.one_mul]
+      exact (f.integral6 b).1
+    · rw [Matrix.det_conj' hUnit33]
+      exact (f.integral6 b).2 x
   have hG : ∀ s : embeddingPairStabilizer a b, (s : L →+* L).comp a = a ∧ (s : L →+* L).comp b = b :=
     fun s => mem_embedding_pair_stabilizer_iff.mp s.2
   have hmul : ∀ s t : embeddingPairStabilizer a b, ∃ ε : ZMod p, (ε = 1 ∨ ε = -1) ∧
@@ -261,46 +261,44 @@ private theorem intertwiner_respects_frame_j_up_to_sign {B : ℕ → ℕ} (hB : 
       have h := f.semilinear s b
       rw [(hG s).2] at h
       exact intertwiner_conjugates_signed_commute (frame_s_det_ne_zero f s b) hY hk h
-  have hIntegralInv2 : ((K₁ ⊓ K₂).map (embeddingPairStabilizer a b).subtype).index ≤ 4 * d ^ 2 := by
+  have hIndexLe : ((K₁ ⊓ K₂).map (embeddingPairStabilizer a b).subtype).index ≤ 4 * d ^ 2 := by
     rw [Subgroup.index_map_subtype]
     calc (K₁ ⊓ K₂).index * (embeddingPairStabilizer a b).index ≤ (2 * 2) * d ^ 2 :=
           Nat.mul_le_mul (Subgroup.index_inf_le.trans (Nat.mul_le_mul hK₁ hK₂))
             (embedding_pair_stabilizer_index_le a b hd)
       _ = 4 * d ^ 2 := by norm_num
-  have hdeg : finrank ℚ (IntermediateField.fixedField ((K₁ ⊓ K₂).map (embeddingPairStabilizer a b).subtype)) ≤
+  have hFinrankLe : finrank ℚ (IntermediateField.fixedField ((K₁ ⊓ K₂).map (embeddingPairStabilizer a b).subtype)) ≤
       60 * d ^ 2 := by
     rw [fixed_field_finrank_eq_index]
     omega
-  by_cases hFourK : ∀ s ∈ (K₁ ⊓ K₂).map (embeddingPairStabilizer a b).subtype, IsScalarMatrix (f.S s a)
+  by_cases hAllS : ∀ s ∈ (K₁ ⊓ K₂).map (embeddingPairStabilizer a b).subtype, IsScalarMatrix (f.S s a)
   · exfalso
-    have h := prime_le_bound_of_scalar_subgroup hB f hΔ hj hj' hExpFactor hp a _
-      (fun s hs => ⟨(mem_embedding_pair_stabilizer_iff.mp (Subgroup.map_subtype_le _ hs)).1, hFourK s hs⟩) hdeg
+    have h := prime_le_bound_of_scalar_subgroup hB f hΔ hj hj' hNoCM2 hp a _
+      (fun s hs => ⟨(mem_embedding_pair_stabilizer_iff.mp (Subgroup.map_subtype_le _ hs)).1, hAllS s hs⟩) hFinrankLe
     omega
-  push Not at hFourK
-  obtain ⟨_, hs, hns⟩ := hFourK
+  push Not at hAllS
+  obtain ⟨_, hs, hns⟩ := hAllS
   obtain ⟨t, ⟨ht₁, ht₂⟩, rfl⟩ := Subgroup.mem_map.mp hs
-  rcases eq_or_neg_of_common_centralizer hp2 (f.height_radical_prime_bounds_hold a) hConjAnisotropic hConjDet
-      (hCommFirst t ht₁) (hCommSecond t ht₂)
+  rcases eq_or_neg_of_common_centralizer hp2 (f.integral6 a) hConjAnisotropic hConjDet (hCommFirst t ht₁) (hCommSecond t ht₂)
     hns with h | h
   · left
-    rw [← h, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hYPos, Matrix.one_mul]
+    rw [← h, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hInvMul10, Matrix.one_mul]
   · right
-    rw [← neg_neg (f.J a), ← h, Matrix.mul_neg, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hYPos,
+    rw [← neg_neg (f.J a), ← h, Matrix.mul_neg, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hInvMul10,
       Matrix.one_mul]
 
 theorem generator_intertwines_frame_j {B : ℕ → ℕ} (hB : stableCyclicTorsionBound B) (f : Frame W p L) (hΔ : W.Δ ≠ 0)
-    (hj : jInv2 W ≠ 0) (hj' : jInv2 W ≠ 1728) (hExpFactor : NoComplexMultiplication W) {d : ℕ} (hd : finrank ℚ F ≤ d)
-    (hp : 1000 ≤ p) (hMonic : 1000 * B (60 * d ^ 2) < p) (a b : F →+* L) {X₀ : Matrix (Fin 2) (Fin 2) ℤ}
-    (hXZero2 : IsMobiusTransform X₀ (f.τ a) (f.τ b)) (hgen : ∀ X, IsMobiusTransform X (f.τ a) (f.τ b) → ∃ k : ℤ, X = k • X₀)
+    (hj : jInv2 W ≠ 0) (hj' : jInv2 W ≠ 1728) (hNoCM2 : NoComplexMultiplication W) {d : ℕ} (hd : finrank ℚ F ≤ d)
+    (hp : 1000 ≤ p) (hpLarge4 : 1000 * B (60 * d ^ 2) < p) (a b : F →+* L) {X₀ : Matrix (Fin 2) (Fin 2) ℤ}
+    (hCompat89 : IsMobiusTransform X₀ (f.τ a) (f.τ b)) (hgen : ∀ X, IsMobiusTransform X (f.τ a) (f.τ b) → ∃ k : ℤ, X = k • X₀)
     (hY : (X₀.map ((↑) : ℤ → ZMod p)).det ≠ 0) :
-    X₀.map ((↑) : ℤ → ZMod p) * f.J a = f.J b * X₀.map ((↑) : ℤ → ZMod p) ∨ X₀.map ((↑) : ℤ → ZMod p) * f.J a =
-        -(f.J b * X₀.map ((↑) : ℤ → ZMod p)) := by
-  refine intertwiner_respects_frame_j_up_to_sign hB f hΔ hj hj' hExpFactor hd hp hMonic a b hY fun s hs => ?_
-  obtain ⟨hsa, hsb⟩ := mem_embedding_pair_stabilizer_iff.mp hs
+    X₀.map ((↑) : ℤ → ZMod p) * f.J a = f.J b * X₀.map ((↑) : ℤ → ZMod p) ∨ X₀.map ((↑) : ℤ → ZMod p) * f.J a = -(f.J b * X₀.map ((↑) : ℤ → ZMod p)) := by
+  refine intertwiner_respects_frame_j_up_to_sign hB f hΔ hj hj' hNoCM2 hd hp hpLarge4 a b hY fun s hs => ?_
+  obtain ⟨hsa, hStab⟩ := mem_embedding_pair_stabilizer_iff.mp hs
   have hX' : IsMobiusTransform X₀ (f.τ ((s : L →+* L).comp a)) (f.τ ((s : L →+* L).comp b)) := by
-    rw [hsa, hsb]
-    exact hXZero2
-  obtain ⟨k, hk⟩ := galois_transport_compatible_matrix f hΔ hj hj' hp s a b hXZero2 (by rw [hsa, hsb]; exact hgen)
+    rw [hsa, hStab]
+    exact hCompat89
+  obtain ⟨k, hk⟩ := galois_transport_compatible_matrix f hΔ hj hj' hp s a b hCompat89 (by rw [hsa, hStab]; exact hgen)
   exact ⟨k, hk⟩
 
 end ArithmeticResults.DegreeTheory

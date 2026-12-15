@@ -13,13 +13,13 @@ open NumberField Polynomial AuxiliaryTheory ArithmeticCore.D HeightElimination
 theorem false_of_large_integral_root_lift2 {cd cp : ℕ → ℕ → ℕ} {B : ℕ → ℕ} (hD : nondegenerateReductionBound cd) (hS : liftNonvanishingReductionBound cp)
     (hA : AuxPolynomialModPStatement) (hC : nonzeroVanishingBound B) {a N : ℕ} {F : Type} [Field F] [NumberField F] (ha : 1 ≤ a) (hN : 2 ≤ N)
     {G : (MvPolynomial (Fin 2) (𝓞 F))[X]} {α β : 𝓞 F} {lam : MvPolynomial (Fin 2) (𝓞 F)} {Λ L h : ℝ} {m₀ : 𝓞 F}
-    {z : Fin 5 → 𝓞 F} (hID : BoundedIntegralCurveData a N Λ G α β lam) (hΛ : Λ ≤ L) (hLBound2 : 1 ≤ L)
-    (hPAux : IntegralRootLifting a N L G h m₀ z)
+    {z : Fin 5 → 𝓞 F} (hID : BoundedIntegralCurveData a N Λ G α β lam) (hΛ : Λ ≤ L) (hLGeOne3 : 1 ≤ L)
+    (hLifting3 : IntegralRootLifting a N L G h m₀ z)
     (hh : 4 * ((hCompat8 a N : ℝ) * ((cd a N : ℝ) + cp a N + 1) * ((B (hCompat8 a N) : ℝ) + 1)) * L ≤ h)
-    (hPhiAux2 : parameterBound4 (B (hCompat8 a N)) F ≤ 2 * h) : False := by
-  have hKFive := five_le_curve_bound a N
-  have hnNonneg := curve_bound_succ_le a N
-  have hSizeLower9 : 16 * a ≤ hCompat8 a N := by
+    (hBLe22 : parameterBound4 (B (hCompat8 a N)) F ≤ 2 * h) : False := by
+  have hThreshold13 := five_le_curve_bound a N
+  have hPrimeAux := curve_bound_succ_le a N
+  have hSixteenALe : 16 * a ≤ hCompat8 a N := by
     have h1 : 1 ≤ N ^ 4 := Nat.one_le_pow _ _ (by omega)
     have h2 : a ≤ a ^ 2 := Nat.le_self_pow (by norm_num) a
     unfold hCompat8
@@ -31,38 +31,38 @@ theorem false_of_large_integral_root_lift2 {cd cp : ℕ → ℕ → ℕ} {B : �
     nlinarith
   have hB0 : (0 : ℝ) ≤ B (hCompat8 a N) := Nat.cast_nonneg _
   have hD0 : (0 : ℝ) ≤ (cd a N : ℝ) + cp a N := by positivity
-  obtain ⟨hIndexJ, hLSuccEq, hB2, hca, hγ, hLeJ⟩ := parameter_inequalities_of_large_height (w := a * N ^ 2 + 1) (h := h) (L := L)
-    (B := (B (hCompat8 a N) : ℝ)) (D := (cd a N : ℝ) + cp a N) ha hSizeLower9 hnNonneg hwk hB0 hD0 hLBound2 hh
-  obtain ⟨J, hJAux2⟩ : ∃ J : ℝ, J = 8 * a * h := ⟨_, rfl⟩
+  obtain ⟨hJPos, hLSuccEq, hB, hca, hγ, hLeJ⟩ := parameter_inequalities_of_large_height (w := a * N ^ 2 + 1) (h := h) (L := L)
+    (B := (B (hCompat8 a N) : ℝ)) (D := (cd a N : ℝ) + cp a N) ha hSixteenALe hPrimeAux hwk hB0 hD0 hLGeOne3 hh
+  obtain ⟨J, hJDef⟩ : ∃ J : ℝ, J = 8 * a * h := ⟨_, rfl⟩
   obtain ⟨c, hc⟩ : ∃ c : ℝ, c = (h + L) / J := ⟨_, rfl⟩
-  rw [← hJAux2] at hIndexJ hB2 hLeJ hca hγ
+  rw [← hJDef] at hJPos hB hLeJ hca hγ
   rw [← hc] at hca hγ
-  have hc0 : 0 ≤ c := by rw [hc]; exact div_nonneg (by linarith) hIndexJ.le
-  have hCoeffBound3 : c * J = h + L := by rw [hc]; exact div_mul_cancel₀ _ hIndexJ.ne'
-  have hBaseLeJ : parameterBound4 (B (hCompat8 a N)) F ≤ J := by
+  have hc0 : 0 ≤ c := by rw [hc]; exact div_nonneg (by linarith) hJPos.le
+  have hcJEq : c * J = h + L := by rw [hc]; exact div_mul_cancel₀ _ hJPos.ne'
+  have hHeightRecursionLeJ : parameterBound4 (B (hCompat8 a N)) F ≤ J := by
     have ha' : (1 : ℝ) ≤ a := by exact_mod_cast ha
-    have hhNonneg2 : 0 ≤ h := by linarith
-    rw [hJAux2]
+    have hhNonneg : 0 ≤ h := by linarith
+    rw [hJDef]
     nlinarith
-  obtain ⟨E₁, hWithin, hEOneAux, hEOneSpec⟩ := hD a N F G α β lam Λ hID
-  obtain ⟨E₂, hESecond, hETwoAux, hETwoSpec2⟩ := hS a N F G L h m₀ z (hID.toBoundedIntegralForm.mono hΛ) hPAux
-  have hCApplied := hC F (Fin 5) (Fin 2) 2 1 (hCompat8 a N) J (by simp; omega) (by simp; omega) (by norm_num) (by omega)
-    (by omega) hBaseLeJ
+  obtain ⟨E₁, hEOneLe, hEOneAux, hEOneSpec⟩ := hD a N F G α β lam Λ hID
+  obtain ⟨E₂, hETwoLe, hETwoAux, hETwoSpec⟩ := hS a N F G L h m₀ z (hID.toBoundedIntegralForm.mono hΛ) hLifting3
+  have hSpecializedBound := hC F (Fin 5) (Fin 2) 2 1 (hCompat8 a N) J (by simp; omega) (by simp; omega) (by norm_num) (by omega)
+    (by omega) hHeightRecursionLeJ
   have hz : ∀ l, logHouse (z l) ≤ c * wt a l * J ∧ c * wt a l ≤ 1 / 4 := fun l => by
     refine ⟨?_, ?_⟩
-    · calc logHouse (z l) ≤ wt a l * (h + L) := hPAux.size l
-        _ = c * wt a l * J := by rw [← hCoeffBound3]; ring
+    · calc logHouse (z l) ≤ wt a l * (h + L) := hLifting3.size l
+        _ = c * wt a l * J := by rw [← hcJEq]; ring
     · have := mul_le_mul_of_nonneg_left (weaken_factorial_parameter ha l) hc0
       linarith
   have hρ : ∀ i, hasDegreeAndHeightBound (hCompat8 a N) (B (hCompat8 a N)) J (rho2 G m₀ i) ∧ MvPolynomial.eval z (rho2 G m₀ i) = 0 :=
-    fun i => ⟨⟨(hPAux.rel i).1, fun m => le_trans (mul_le_mul_of_nonneg_left ((hPAux.rel i).2.1 m) hB0) hB2⟩,
-      (hPAux.rel i).2.2⟩
-  have hKey2 : ∀ j < 1, (fun _ => degreeBound17 a N + 1) j ≤ hCompat8 a N ∧ z ((fun _ => (0 : Fin 5)) j) ≠ 0 ∧
+    fun i => ⟨⟨(hLifting3.rel i).1, fun m => le_trans (mul_le_mul_of_nonneg_left ((hLifting3.rel i).2.1 m) hB0) hB⟩,
+      (hLifting3.rel i).2.2⟩
+  have hIndexBound : ∀ j < 1, (fun _ => degreeBound17 a N + 1) j ≤ hCompat8 a N ∧ z ((fun _ => (0 : Fin 5)) j) ≠ 0 ∧
       0 ≤ (fun _ => c * degreeBound17 a N) j ∧ (fun _ => c * degreeBound17 a N) j + 1 / (hCompat8 a N : ℝ) ≤
         ((fun _ => degreeBound17 a N + 1) j : ℕ) * (logNorm2 (z ((fun _ => (0 : Fin 5)) j)) / J) := fun j _ => by
-    refine ⟨hnNonneg, hPAux.ne.2, by positivity, le_trans hγ ?_⟩
+    refine ⟨hPrimeAux, hLifting3.ne.2, by positivity, le_trans hγ ?_⟩
     gcongr
-    exact hPAux.norm
+    exact hLifting3.norm
   have hMk : logNorm2 (E₁ * E₂) ≤ hCompat8 a N * J := by
     have h1 := log_norm_le_log_house (E₁ * E₂)
     have h2 := ArithmeticCore.F.LogHouse.logHouse_mul_le2 E₁ E₂
@@ -70,43 +70,43 @@ theorem false_of_large_integral_root_lift2 {cd cp : ℕ → ℕ → ℕ} {B : �
     have h3 : (cd a N : ℝ) * (1 + Λ) ≤ cd a N * (1 + L) := mul_le_mul_of_nonneg_left h4 (Nat.cast_nonneg _)
     push_cast at hLeJ hETwoAux
     linarith
-  obtain ⟨p, hp, σ, hu, hkp, hVanish2⟩ := hCApplied z (rho2 G m₀) (fun _ => 0) (fun _ => degreeBound17 a N + 1)
-    (fun l => c * wt a l) (fun _ => c * degreeBound17 a N) (E₁ * E₂) hz hρ hKey2 (mul_ne_zero hWithin hESecond) hMk
+  obtain ⟨p, hp, σ, hu, hkp, hNonvanish⟩ := hSpecializedBound z (rho2 G m₀) (fun _ => 0) (fun _ => degreeBound17 a N + 1)
+    (fun l => c * wt a l) (fun _ => c * degreeBound17 a N) (E₁ * E₂) hz hρ hIndexBound (mul_ne_zero hEOneLe hETwoLe) hMk
   rw [map_mul, IsUnit.mul_iff] at hu
-  have hDAux4 := hEOneSpec p σ hu.1 hkp
-  obtain ⟨hFBound, hPair2, hxz, hx0, hm0⟩ := hETwoSpec2 p σ hu.2
+  have hEOneApplied := hEOneSpec p σ hu.1 hkp
+  obtain ⟨pointX, hxMem, hxz, hx0, hm0⟩ := hETwoSpec p σ hu.2
   obtain ⟨Q, hQLower, hPowNonnegQ, hMemQ, hNeZeroQ⟩ := hA a N p hkp (G.map (MvPolynomial.map σ)) (σ m₀) (fun l => σ (z l))
-    _ _ _ hFBound hDAux4 hPair2 hxz hx0 hm0 fun q => eval_rho_map_eq_zero σ m₀ z q (hPAux.rel q).2.2
+    _ _ _ pointX hEOneApplied hxMem hxz hx0 hm0 fun q => eval_rho_map_eq_zero σ m₀ z q (hLifting3.rel q).2.2
   apply hNeZeroQ
-  apply hVanish2 Q
+  apply hNonvanish Q
   simp only [map_eval_coeff] at hMemQ
   exact mem_witt_null_space_one hQLower (mem_weight_at_most_scale hc0 hPowNonnegQ) hMemQ
 
 theorem uniform_curve_height_reduction : uniformCurveHeightReduction := by
-  intro cm countable_algebraicClosure_rat cd cp B hT hM hQ hD hS hA hC a N F _ _ G α β lam hData6 s t hst
+  intro cm countParam cd cp B hT hM hQ hD hS hA hC a N F _ _ G α β lam hData s t hst
   by_contra hlt
   rw [not_le] at hlt
   obtain ⟨hrd, hmono, -, habs, -⟩ := hT F
-  have hKFive := five_le_curve_bound a N
-  have hBC : B (hCompat8 a N) + 1 ≤ auxiliary_arithmetic_input cm countable_algebraicClosure_rat cd cp B a N := by
+  have hThreshold13 := five_le_curve_bound a N
+  have hBC : B (hCompat8 a N) + 1 ≤ auxiliary_arithmetic_input cm countParam cd cp B a N := by
     unfold auxiliary_arithmetic_input
     exact Nat.le_mul_of_pos_left _ (by positivity)
   have hfe := (one_le_field_constant2 (F := F))
-  have hDerivAux := curve_data_height_nonneg G α β lam
+  have hFieldAux := curve_data_height_nonneg G α β lam
   obtain ⟨X, hX⟩ : ∃ X, X = inputHeight G α β lam + fieldConstant2 F := ⟨_, rfl⟩
-  obtain ⟨L, hL⟩ : ∃ L, L = ((countable_algebraicClosure_rat a N : ℝ) + 1) * ((cm a N : ℝ) + 1) * X := ⟨_, rfl⟩
+  obtain ⟨L, hL⟩ : ∃ L, L = ((countParam a N : ℝ) + 1) * ((cm a N : ℝ) + 1) * X := ⟨_, rfl⟩
   obtain ⟨P, hP⟩ : ∃ P : ℝ, P = (hCompat8 a N : ℝ) * ((cd a N : ℝ) + cp a N + 1) * ((B (hCompat8 a N) : ℝ) + 1) := ⟨_, rfl⟩
   have hX1 : 1 ≤ X := by linarith
-  have hExpFactor : (0 : ℝ) ≤ cm a N := Nat.cast_nonneg _
-  have hcAux : (0 : ℝ) ≤ countable_algebraicClosure_rat a N := Nat.cast_nonneg _
-  have hLBound2 : 1 ≤ L := by
+  have hCmNonneg : (0 : ℝ) ≤ cm a N := Nat.cast_nonneg _
+  have hClosureNonneg : (0 : ℝ) ≤ countParam a N := Nat.cast_nonneg _
+  have hLGeOne3 : 1 ≤ L := by
     rw [hL]
-    have : (1 : ℝ) ≤ ((countable_algebraicClosure_rat a N : ℝ) + 1) * ((cm a N : ℝ) + 1) :=
+    have : (1 : ℝ) ≤ ((countParam a N : ℝ) + 1) * ((cm a N : ℝ) + 1) :=
       one_le_mul_of_one_le_of_one_le (by linarith) (by linarith)
     nlinarith
   have hP1 : 1 ≤ P := by
     rw [hP]
-    have h1 : (5 : ℝ) ≤ hCompat8 a N := by exact_mod_cast hKFive
+    have h1 : (5 : ℝ) ≤ hCompat8 a N := by exact_mod_cast hThreshold13
     have h2 : (1 : ℝ) ≤ (cd a N : ℝ) + cp a N + 1 := by
       have := (Nat.cast_nonneg (cd a N) : (0 : ℝ) ≤ _)
       have := (Nat.cast_nonneg (cp a N) : (0 : ℝ) ≤ _)
@@ -114,35 +114,35 @@ theorem uniform_curve_height_reduction : uniformCurveHeightReduction := by
     have h3 : (1 : ℝ) ≤ (B (hCompat8 a N) : ℝ) + 1 := by linarith [(Nat.cast_nonneg (B (hCompat8 a N)) : (0 : ℝ) ≤ _)]
     have h4 := one_le_mul_of_one_le_of_one_le (by linarith : (1 : ℝ) ≤ hCompat8 a N) h2
     exact one_le_mul_of_one_le_of_one_le h4 h3
-  have hLBound9 : (cm a N : ℝ) * X ≤ L := by
+  have hCmXLeL : (cm a N : ℝ) * X ≤ L := by
     rw [hL]
     nlinarith
-  have hScaledXLeL : (countable_algebraicClosure_rat a N : ℝ) * ((cm a N : ℝ) * X + fieldConstant2 F) ≤ L := by
+  have hClosureLeL : (countParam a N : ℝ) * ((cm a N : ℝ) * X + fieldConstant2 F) ≤ L := by
     rw [hL]
     have : fieldConstant2 F ≤ X := by linarith
     nlinarith
-  have hCX : (auxiliary_arithmetic_input cm countable_algebraicClosure_rat cd cp B a N : ℝ) * X = 8 * P * L := by
+  have hCX : (auxiliary_arithmetic_input cm countParam cd cp B a N : ℝ) * X = 8 * P * L := by
     rw [hP, hL]
     unfold auxiliary_arithmetic_input
     push_cast
     ring
-  have hFieldTermLe : (auxiliary_arithmetic_input cm countable_algebraicClosure_rat cd cp B a N : ℝ) * fieldConstant2 F ≤ parameterBound4 (auxiliary_arithmetic_input cm countable_algebraicClosure_rat cd cp B a N) F := by
-    have := habs (auxiliary_arithmetic_input cm countable_algebraicClosure_rat cd cp B a N) 1 (le_trans (Nat.le_add_left 1 _) hBC)
+  have hInputMulLeHeightRecursion : (auxiliary_arithmetic_input cm countParam cd cp B a N : ℝ) * fieldConstant2 F ≤ parameterBound4 (auxiliary_arithmetic_input cm countParam cd cp B a N) F := by
+    have := habs (auxiliary_arithmetic_input cm countParam cd cp B a N) 1 (le_trans (Nat.le_add_left 1 _) hBC)
     unfold fieldConstant2
     simpa only [pow_one] using this
-  have hCNonneg : (0 : ℝ) ≤ auxiliary_arithmetic_input cm countable_algebraicClosure_rat cd cp B a N := Nat.cast_nonneg _
-  have hDerivTermNonneg : (0 : ℝ) ≤ auxiliary_arithmetic_input cm countable_algebraicClosure_rat cd cp B a N * inputHeight G α β lam := mul_nonneg hCNonneg hDerivAux
-  have hPowLe : 8 * P * L < StatementData.ht t := by
+  have hParameterInputNonneg : (0 : ℝ) ≤ auxiliary_arithmetic_input cm countParam cd cp B a N := Nat.cast_nonneg _
+  have hInputProductNonneg : (0 : ℝ) ≤ auxiliary_arithmetic_input cm countParam cd cp B a N * inputHeight G α β lam := mul_nonneg hParameterInputNonneg hFieldAux
+  have hHeightGt : 8 * P * L < StatementData.ht t := by
     rw [← hCX, hX, mul_add]
     linarith
-  have hFieldTermLtHeight : parameterBound4 (auxiliary_arithmetic_input cm countable_algebraicClosure_rat cd cp B a N) F < StatementData.ht t := by linarith
+  have hHeightRecursionLtHeight : parameterBound4 (auxiliary_arithmetic_input cm countParam cd cp B a N) F < StatementData.ht t := by linarith
   have hPL : L ≤ P * L := le_mul_of_one_le_left (by linarith) hP1
-  rcases hM a N F G α β lam ((cm a N : ℝ) * X) hData6 (by rw [hX]) s t hst with
+  rcases hM a N F G α β lam ((cm a N : ℝ) * X) hData (by rw [hX]) s t hst with
     aeval_smul_of_isHomogeneous25 | ⟨G', α', β', bivariatePoly3, s', t', hID, hres, hst', hHeightEq7, hinf⟩
   · linarith
-  obtain ⟨m₀, z, hPAux⟩ := hQ a N F G' s' t' ((cm a N : ℝ) * X) hData6.a1 hData6.N2 hID.toBoundedIntegralForm hres hst' hinf
-  have hMonoBC := hmono _ _ (le_trans (Nat.le_succ _) hBC)
-  exact false_of_large_integral_root_lift2 hD hS hA hC hData6.a1 hData6.N2 hID hLBound9 hLBound2 (hPAux.mono hScaledXLeL)
+  obtain ⟨m₀, z, hLifting3⟩ := hQ a N F G' s' t' ((cm a N : ℝ) * X) hData.a1 hData.N2 hID.toBoundedIntegralForm hres hst' hinf
+  have hMonoBound := hmono _ _ (le_trans (Nat.le_succ _) hBC)
+  exact false_of_large_integral_root_lift2 hD hS hA hC hData.a1 hData.N2 hID hCmXLeL hLGeOne3 (hLifting3.mono hClosureLeL)
     (by rw [← hP]; linarith) (by linarith)
 
 end ArithmeticCore.NumberFields

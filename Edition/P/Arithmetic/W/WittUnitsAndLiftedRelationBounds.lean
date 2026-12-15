@@ -58,9 +58,9 @@ theorem ev_frobenius_X {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι : Type}
   simp
 
 theorem eval_lifted_relation_eq_zero {ι κ F : Type} [Field F] [NumberField F] (ρ : κ → MvPolynomial ι ℤ)
-    (E : MvPolynomial ι ℤ) (u : ι) (a e : ℕ) (x : ι → 𝓞 F) (algRoot M : 𝓞 F)
-    (hρ : ∀ i, aeval x (ρ i) = 0) (hM : M = aeval x E * algRoot) (q : κ ⊕ Fin 2) :
-    eval (Sum.elim x ![algRoot, M, x u ^ a * M ^ e]) (map (Int.castRingHom (𝓞 F)) (augmentedRelations2 ρ E u a e q))
+    (E : MvPolynomial ι ℤ) (u : ι) (a e : ℕ) (x : ι → 𝓞 F) (cofactor7 M : 𝓞 F)
+    (hρ : ∀ i, aeval x (ρ i) = 0) (hM : M = aeval x E * cofactor7) (q : κ ⊕ Fin 2) :
+    eval (Sum.elim x ![cofactor7, M, x u ^ a * M ^ e]) (map (Int.castRingHom (𝓞 F)) (augmentedRelations2 ρ E u a e q))
       = 0 := by
   rw [eval_map]
   rcases q with i | j
@@ -83,25 +83,24 @@ theorem bounded_lifted_relation {ι κ : Type} {ρ : κ → MvPolynomial ι ℤ}
     exact (L _ 0 _ _).2.2.2.2.2.1 hP ((L _ 0 _ 0).2.2.2.2.1 hQ)
   have mul : ∀ {b b' : ℕ} {P Q : MvPolynomial (ι ⊕ Fin 3) ℤ}, Bounded2 b P → Bounded2 b' Q →
       Bounded2 (b + b') (P * Q) := fun hP hQ => (L _ _ _ _).2.2.2.2.2.2.1 hP hQ
-  have hRename : ∀ {b : ℕ} {P : MvPolynomial ι ℤ}, Bounded2 b P →
+  have hBoundedMap : ∀ {b : ℕ} {P : MvPolynomial ι ℤ}, Bounded2 b P →
       Bounded2 b (rename Sum.inl P : MvPolynomial (ι ⊕ Fin 3) ℤ) :=
     fun hP => (polynomial_bound_properties2 ι (ι ⊕ Fin 3) _ 0 _ 0).2.2.2.2.2.2.2.2.2.1 hP Sum.inl
-  have hPowBound8 : ∀ (v : ι ⊕ Fin 3) (n : ℕ), Bounded2 n (X v ^ n : MvPolynomial (ι ⊕ Fin 3) ℤ) :=
+  have hPowBounded : ∀ (v : ι ⊕ Fin 3) (n : ℕ), Bounded2 n (X v ^ n : MvPolynomial (ι ⊕ Fin 3) ℤ) :=
     fun v n => by simpa using (L 1 0 (X v) 0).2.2.2.2.2.2.2.1 (hX v) n
   rcases q with i | j
-  · exact mono (by omega) (hRename (hρ i))
+  · exact mono (by omega) (hBoundedMap (hρ i))
   · fin_cases j
-    · exact mono (by omega) (sub (mono (by omega) (hX (.inr 1))) (mul (hX (.inr 0)) (hRename hE)))
+    · exact mono (by omega) (sub (mono (by omega) (hX (.inr 1))) (mul (hX (.inr 0)) (hBoundedMap hE)))
     · exact mono (by omega) (sub (b := a + e + 1) (mono (by omega) (hX (.inr 2)))
-        (mono (by omega) (mul (hPowBound8 (.inl u) a) (hPowBound8 (.inr 1) e))))
+        (mono (by omega) (mul (hPowBounded (.inl u) a) (hPowBounded (.inr 1) e))))
 
-theorem exists_norm_cofactor_logHouse_bound (hH : ArithmeticCore.V.QuotientClosure.HouseBoundsStatement) {F :
-    Type} [Field F] [NumberField F]
+theorem exists_norm_cofactor_logHouse_bound (hH : ArithmeticCore.V.QuotientClosure.HouseBoundsStatement) {F : Type} [Field F] [NumberField F]
     {y : 𝓞 F} (hy : y ≠ 0) {L : ℝ} (hL : logHouse y ≤ L) :
-    ∃ algRoot : 𝓞 F, ((Algebra.norm ℤ y : ℤ) : 𝓞 F) = y * algRoot ∧ Algebra.norm ℤ y ≠ 0 ∧
+    ∃ cofactor7 : 𝓞 F, ((Algebra.norm ℤ y : ℤ) : 𝓞 F) = y * cofactor7 ∧ Algebra.norm ℤ y ≠ 0 ∧
       logHouse ((Algebra.norm ℤ y : ℤ) : 𝓞 F) = integerLogHeight (Algebra.norm ℤ y) ∧
-      integerLogHeight (Algebra.norm ℤ y) ≤ finrank ℚ F * L ∧ logHouse algRoot ≤ 2 * finrank ℚ F * L := by
-  obtain ⟨algRoot, hzE⟩ : y ∣ ((Algebra.norm ℤ y : ℤ) : 𝓞 F) := by
+      integerLogHeight (Algebra.norm ℤ y) ≤ finrank ℚ F * L ∧ logHouse cofactor7 ≤ 2 * finrank ℚ F * L := by
+  obtain ⟨cofactor7, hNormEq⟩ : y ∣ ((Algebra.norm ℤ y : ℤ) : 𝓞 F) := by
     have := Algebra.dvd_algebraMap_intNorm_self ℤ (𝓞 F) y
     rwa [Algebra.intNorm_eq_norm, algebraMap_int_eq, eq_intCast] at this
   have hlh : logHouse ((Algebra.norm ℤ y : ℤ) : 𝓞 F) = integerLogHeight (Algebra.norm ℤ y) :=
@@ -110,9 +109,9 @@ theorem exists_norm_cofactor_logHouse_bound (hH : ArithmeticCore.V.QuotientClosu
   have hy0 : 0 ≤ logHouse y := ((hH F).2 y y).2.2.2.1
   have hN : integerLogHeight (Algebra.norm ℤ y) ≤ finrank ℚ F * L :=
     ((hH F).2 y 0).2.2.2.2.2.2.1.trans (mul_le_mul_of_nonneg_left hL hd)
-  have hProductEstimate3 := ((hH F).2 algRoot y).2.2.2.2.1 hy
-  rw [mul_comm, ← hzE, hlh] at hProductEstimate3
-  refine ⟨algRoot, hzE, Algebra.norm_ne_zero_iff.mpr hy, hlh, hN, ?_⟩
+  have hRootSpec := ((hH F).2 cofactor7 y).2.2.2.2.1 hy
+  rw [mul_comm, ← hNormEq, hlh] at hRootSpec
+  refine ⟨cofactor7, hNormEq, Algebra.norm_ne_zero_iff.mpr hy, hlh, hN, ?_⟩
   have h1 : ((finrank ℚ F : ℝ) - 1) * logHouse y ≤ finrank ℚ F * L := by
     nlinarith [mul_le_mul_of_nonneg_left hL hd]
   linarith

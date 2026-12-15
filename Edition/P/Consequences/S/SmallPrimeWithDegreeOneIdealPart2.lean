@@ -12,9 +12,9 @@ public import P.AdditionalResults.B.BoundedDegreeOnePrimeAvoidance
 namespace ArithmeticResults
 
 theorem exists_small_prime_with_norm_eq : SmallSplitPrimeOutsideSet := by
-  intro K _ _ S S₀ hS hSZero hsum
-  obtain ⟨_, _, _, l, hl, hLogS, _, hlb, q, hq, hlq, hnorm, _⟩ :=
-    exists_generator_and_small_prime (K := K) hS hSZero hsum
-  exact ⟨l, hl, hLogS, hlb, q, hq, hlq, hnorm⟩
+  intro K _ _ S S₀ hS hS0 hsum
+  obtain ⟨_, _, _, l, hl, hlSpec, _, hlb, q, hq, hlq, hnorm, _⟩ :=
+    exists_generator_and_small_prime (K := K) hS hS0 hsum
+  exact ⟨l, hl, hlSpec, hlb, q, hq, hlq, hnorm⟩
 
 end ArithmeticResults

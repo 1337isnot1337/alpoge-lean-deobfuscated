@@ -117,11 +117,11 @@ private theorem excess_add_shift_le (D D₀ : ℕ) (t f : ℤ) (hf : |f| ≤ D�
 private theorem measure_sub_twice_side_lt {s : ℕ} (D : ℕ) (hD : 1 ≤ D) (v : Fin s → ℤ)
     (j : Fin s) (hj : (D : ℤ) ≤ v j) :
     reductionMeasure D (v + Pi.single j (-(2 * D : ℤ))) < reductionMeasure D v := by
-  by_cases hIdentity : 2 * (D : ℤ) ≤ v j
+  by_cases hLargeVal : 2 * (D : ℤ) ≤ v j
   · apply measure_lt_of_total_excess_drop
     have := total_excess_le_of_coord_bounds D v (v + Pi.single j (-(2 * D : ℤ))) j 1 0 (fun l => by
       by_cases hl : l = j
-      · subst hl; simpa using excess_sub_twice_side_drop D (v l) hD hIdentity
+      · subst hl; simpa using excess_sub_twice_side_drop D (v l) hD hLargeVal
       · simp [hl])
     linarith
   · have hΦ := total_excess_le_of_coord_bounds D v (v + Pi.single j (-(2 * D : ℤ))) j 0 0 (fun l => by
@@ -149,11 +149,11 @@ private theorem measure_sub_twice_side_lt {s : ℕ} (D : ℕ) (hD : 1 ≤ D) (v 
 private theorem measure_add_twice_side_lt {s : ℕ} (D : ℕ) (hD : 1 ≤ D) (v : Fin s → ℤ)
     (j : Fin s) (hj : v j < -(D : ℤ)) :
     reductionMeasure D (v + Pi.single j (2 * D : ℤ)) < reductionMeasure D v := by
-  by_cases hIdentity : v j < -(2 * D : ℤ)
+  by_cases hLargeVal : v j < -(2 * D : ℤ)
   · apply measure_lt_of_total_excess_drop
     have := total_excess_le_of_coord_bounds D v (v + Pi.single j (2 * D : ℤ)) j 1 0 (fun l => by
       by_cases hl : l = j
-      · subst hl; simpa using excess_add_twice_side_drop D (v l) hD hIdentity
+      · subst hl; simpa using excess_add_twice_side_drop D (v l) hD hLargeVal
       · simp [hl])
     linarith
   · have hΦ := total_excess_le_of_coord_bounds D v (v + Pi.single j (2 * D : ℤ)) j 0 0 (fun l => by
@@ -203,7 +203,7 @@ private theorem shifted_box_measure_lt_total_bound {s : ℕ} (D₀ : ℕ)
     reductionMeasure (exponentRange s D₀) (centeredIntegerVector (exponentRange s D₀) a + f) <
       (monomialCountBound s D₀ : ℤ) := by
   have hD : ((exponentRange s D₀ : ℕ) : ℤ) = 2 * s * D₀ + 1 := by simp [exponentRange]
-  have hPoint4 : ∀ l, coordinateExcess (exponentRange s D₀) ((centeredIntegerVector (exponentRange s D₀) a + f) l) ≤
+  have hCoordBound : ∀ l, coordinateExcess (exponentRange s D₀) ((centeredIntegerVector (exponentRange s D₀) a + f) l) ≤
       (exponentRange s D₀ : ℤ) + 2 * D₀ := by
     intro l
     have h1 := (a l).isLt
@@ -214,7 +214,7 @@ private theorem shifted_box_measure_lt_total_bound {s : ℕ} (D₀ : ℕ)
   have hΦ : totalExcess (exponentRange s D₀) (centeredIntegerVector (exponentRange s D₀) a + f) ≤
       s * ((exponentRange s D₀ : ℤ) + 2 * D₀) := by
     unfold totalExcess
-    calc _ ≤ ∑ _l : Fin s, ((exponentRange s D₀ : ℤ) + 2 * D₀) := Finset.sum_le_sum fun l _ => hPoint4 l
+    calc _ ≤ ∑ _l : Fin s, ((exponentRange s D₀ : ℤ) + 2 * D₀) := Finset.sum_le_sum fun l _ => hCoordBound l
       _ = _ := by simp
   have hout := outside_box_count_le_dim (exponentRange s D₀) (centeredIntegerVector (exponentRange s D₀) a + f)
   unfold reductionMeasure
@@ -283,10 +283,10 @@ private theorem eval_reduction_eq_laurent_monomial {K : Type} [Field K] {s m : �
       have h0 : (0 : ℤ) ≤ 2 * s * D₀ := by positivity
       have h1 : (1 : ℤ) ≤ D := by linarith
       exact_mod_cast h1
-    have hvSpec : reductionMeasure D v ≤ n := by push_cast at hWitness; omega
+    have hDegreeLeN : reductionMeasure D v ≤ n := by push_cast at hWitness; omega
     rw [reductionPolynomial]
-    split_ifs with hBounds2 hu hd
-    · rw [Finset.sum_eq_single (boxIndex D v hBounds2)]
+    split_ifs with hBound137 hu hd
+    · rw [Finset.sum_eq_single (boxIndex D v hBound137)]
       · simp [exp_to_finsupp_box_index]
       · intro b _ hb
         simp [Pi.single_eq_of_ne hb]
@@ -294,11 +294,11 @@ private theorem eval_reduction_eq_laurent_monomial {K : Type} [Field K] {s m : �
     · rw [eval_reduction_step_sum]
       have hj : (D : ℤ) ≤ v hu.choose := hu.choose_spec
       generalize hu.choose = j at hj ⊢
-      have hMainBound := measure_sub_twice_side_lt D hD1 v j hj
-      have hValid2 := fun i => measure_sub_side_add_shift_lt D D₀ hD v (e i) j hj (he i)
-      rw [ih _ (lt_of_lt_of_le hMainBound hvSpec)]
-      have hSection := fun i => ih _ (lt_of_lt_of_le (hValid2 i) hvSpec)
-      simp only [hSection]
+      have hMeasureLt := measure_sub_twice_side_lt D hD1 v j hj
+      have hShiftLt := fun i => measure_sub_side_add_shift_lt D D₀ hD v (e i) j hj (he i)
+      rw [ih _ (lt_of_lt_of_le hMeasureLt hDegreeLeN)]
+      have hRec4 := fun i => ih _ (lt_of_lt_of_le (hShiftLt i) hDegreeLeN)
+      simp only [hRec4]
       have hP : monomialEval x v =
           monomialEval x (v + Pi.single j (-(D : ℤ))) * x j ^ (D : ℤ) := by
         rw [← laurent_monomial_single x j, ← laurent_monomial_add hx, add_assoc, ← Pi.single_add]
@@ -319,11 +319,11 @@ private theorem eval_reduction_eq_laurent_monomial {K : Type} [Field K] {s m : �
     · rw [eval_reduction_step_sum]
       have hj : v hd.choose < -(D : ℤ) := hd.choose_spec
       generalize hd.choose = j at hj ⊢
-      have hMainBound := measure_add_twice_side_lt D hD1 v j hj
-      have hValid2 := fun i => measure_add_side_add_shift_lt D D₀ hD v (e i) j hj (he i)
-      rw [ih _ (lt_of_lt_of_le hMainBound hvSpec)]
-      have hSection := fun i => ih _ (lt_of_lt_of_le (hValid2 i) hvSpec)
-      simp only [hSection]
+      have hMeasureLt := measure_add_twice_side_lt D hD1 v j hj
+      have hShiftLt := fun i => measure_add_side_add_shift_lt D D₀ hD v (e i) j hj (he i)
+      rw [ih _ (lt_of_lt_of_le hMeasureLt hDegreeLeN)]
+      have hRec4 := fun i => ih _ (lt_of_lt_of_le (hShiftLt i) hDegreeLeN)
+      simp only [hRec4]
       have hP : monomialEval x v =
           monomialEval x (v + Pi.single j (D : ℤ)) * x j ^ (-(D : ℤ)) := by
         rw [← laurent_monomial_single x j, ← laurent_monomial_add hx, add_assoc, ← Pi.single_add]
@@ -342,7 +342,7 @@ private theorem eval_reduction_eq_laurent_monomial {K : Type} [Field K] {s m : �
       congr 1
       exact Finset.sum_congr rfl fun i _ => by ring
     · exfalso
-      apply hBounds2
+      apply hBound137
       intro j
       constructor
       · by_contra h
@@ -368,7 +368,7 @@ private theorem reduction_polynomial_nat_degree_le {K : Type} [Field K] {s m : �
   | succ n ih =>
     intro v b
     rw [reductionPolynomial]
-    split_ifs with hBounds2 hu hd
+    split_ifs with hBound137 hu hd
     · rw [Pi.single_apply]
       split_ifs <;> simp
     · exact nat_degree_reduction_step_le n _ _ _ (ih _ _) fun i => ih _ _
@@ -400,12 +400,12 @@ private theorem reduction_step_coeff_height_le {K : Type} [Field K] [NumberField
     (ha : ∀ i, scalarHeight (a i) ≤ A) (l : ℕ) :
     scalarHeight ((P + ∑ i, C (a i) * X * Q i).coeff l) ≤ (m + 1) * (F + A + 1) := by
   have hmul := fun y z : K => (scalar_height_bounds_of_identities normalized_log_height_identities) K y z
-  have hXLe3 : ∀ i, scalarHeight ((X * Q i).coeff l) ≤ F := fun i => by
+  have hXQCoeffLe : ∀ i, scalarHeight ((X * Q i).coeff l) ≤ F := fun i => by
     cases l with
     | zero => rw [coeff_X_mul_zero]; exact scalar_height_zero_le_zero.trans hF
     | succ l => rw [coeff_X_mul]; exact hQ i l
-  have hPointwise : ∀ i, scalarHeight (a i * (X * Q i).coeff l) ≤ A + F := fun i =>
-    (hmul _ _).1.trans (add_le_add (ha i) (hXLe3 i))
+  have hCoeffHeight10 : ∀ i, scalarHeight (a i * (X * Q i).coeff l) ≤ A + F := fun i =>
+    (hmul _ _).1.trans (add_le_add (ha i) (hXQCoeffLe i))
   have hsum := (scalar_height_basic_facts K).1 (Fin m) Finset.univ
     (fun i => a i * (X * Q i).coeff l)
   simp only [Finset.card_univ, Fintype.card_fin] at hsum
@@ -415,10 +415,10 @@ private theorem reduction_step_coeff_height_le {K : Type} [Field K] [NumberField
   rw [hcoeff]
   have h1 := (hmul (P.coeff l) (∑ i, a i * (X * Q i).coeff l)).2
   have h2 : ∑ i, scalarHeight (a i * (X * Q i).coeff l) ≤ m * (A + F) := by
-    have := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hPointwise i
+    have := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hCoeffHeight10 i
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at this
     linarith
-  have hlog := log_two_le_one2
+  have hLogTwoLeOne := log_two_le_one2
   have h3 : (m : ℝ) * Real.log 2 ≤ m := mul_le_of_le_one_right (Nat.cast_nonneg m) log_two_le_one2
   have h4 := hP l
   nlinarith
@@ -435,7 +435,7 @@ private theorem reduction_coeff_height_le {K : Type} [Field K] [NumberField K] {
     intro v b l
     have hF : (0 : ℝ) ≤ n * ((m : ℝ) + 1) ^ n * (h + D₀ + 1) := by positivity
     have hB : (0 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) * ((m : ℝ) + 1) ^ (n + 1) * (h + D₀ + 1) := by positivity
-    have hStep17 : ((m : ℝ) + 1) * (n * ((m : ℝ) + 1) ^ n * (h + D₀ + 1) + (D₀ + h) + 1) ≤
+    have hProductBound : ((m : ℝ) + 1) * (n * ((m : ℝ) + 1) ^ n * (h + D₀ + 1) + (D₀ + h) + 1) ≤
         ((n + 1 : ℕ) : ℝ) * ((m : ℝ) + 1) ^ (n + 1) * (h + D₀ + 1) := by
       have h1 : (1 : ℝ) ≤ ((m : ℝ) + 1) ^ n :=
         one_le_pow₀ (by linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)])
@@ -445,7 +445,7 @@ private theorem reduction_coeff_height_le {K : Type} [Field K] [NumberField K] {
       rw [pow_succ]
       nlinarith [mul_le_mul_of_nonneg_left h1 (mul_nonneg h3 h2)]
     rw [reductionPolynomial]
-    split_ifs with hBounds2 hu hd
+    split_ifs with hBound137 hu hd
     · rw [Pi.single_apply]
       split_ifs
       · rw [coeff_one]
@@ -455,12 +455,12 @@ private theorem reduction_coeff_height_le {K : Type} [Field K] [NumberField K] {
       · rw [coeff_zero]
         exact scalar_height_zero_le_zero.trans hB
     · refine (reduction_step_coeff_height_le _ _ _ _ (D₀ + h) hF (by positivity) (fun l => ih _ _ l)
-        (fun i l => ih _ _ l) (fun i => ?_) l).trans hStep17
+        (fun i l => ih _ _ l) (fun i => ?_) l).trans hProductBound
       have := scalar_height_int_mul_le (-e i hu.choose) D₀ (by rw [abs_neg]; exact he _ _) (c i)
       push_cast at this
       linarith [hc i]
     · refine (reduction_step_coeff_height_le _ _ _ _ (D₀ + h) hF (by positivity) (fun l => ih _ _ l)
-        (fun i l => ih _ _ l) (fun i => ?_) l).trans hStep17
+        (fun i l => ih _ _ l) (fun i => ?_) l).trans hProductBound
       have := scalar_height_int_mul_le (e i hd.choose) D₀ (he _ _) (c i)
       linarith [hc i]
     · rw [Pi.zero_apply, coeff_zero]
@@ -477,7 +477,7 @@ theorem exists_bounded_laurent_mul_matrix : CriticalValueEigenmatrixSpec := by
   · intro a b l
     have hR := reduction_coeff_height_le (exponentRange s D₀) D₀ h c e he hc (monomialCountBound s D₀)
     simp only [finsetSum_coeff, coeff_C_mul]
-    have hPointwise : ∀ i, scalarHeight (c i * (reductionPolynomial (exponentRange s D₀) c e (monomialCountBound s D₀)
+    have hCoeffHeight10 : ∀ i, scalarHeight (c i * (reductionPolynomial (exponentRange s D₀) c e (monomialCountBound s D₀)
         (centeredIntegerVector (exponentRange s D₀) a + e i) b).coeff l) ≤
         h + monomialCountBound s D₀ * ((m : ℝ) + 1) ^ monomialCountBound s D₀ * (h + D₀ + 1) :=
       fun i => ((scalar_height_bounds_of_identities normalized_log_height_identities) K _ _).1.trans
@@ -486,15 +486,15 @@ theorem exists_bounded_laurent_mul_matrix : CriticalValueEigenmatrixSpec := by
       (reductionPolynomial (exponentRange s D₀) c e (monomialCountBound s D₀)
         (centeredIntegerVector (exponentRange s D₀) a + e i) b).coeff l)
     simp only [Finset.card_univ, Fintype.card_fin] at hsum
-    have h2 := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hPointwise i
+    have h2 := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hCoeffHeight10 i
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h2
     have h3 : (m : ℝ) * Real.log 2 ≤ m :=
       mul_le_of_le_one_right (Nat.cast_nonneg m) log_two_le_one2
     have hP : (0 : ℝ) ≤ ((m : ℝ) + 1) ^ monomialCountBound s D₀ := by positivity
-    have hBounds2 : (h : ℝ) + monomialCountBound s D₀ * ((m : ℝ) + 1) ^ monomialCountBound s D₀ * (h + D₀ + 1)
+    have hBound137 : (h : ℝ) + monomialCountBound s D₀ * ((m : ℝ) + 1) ^ monomialCountBound s D₀ * (h + D₀ + 1)
         + 1 ≤ ((m : ℝ) + 1) ^ monomialCountBound s D₀ * (monomialCountBound s D₀ * (h + D₀ + 1) + 1)
           + h + 1 := by nlinarith
-    have hout := mul_le_mul_of_nonneg_left hBounds2 (Nat.cast_nonneg (α := ℝ) m)
+    have hout := mul_le_mul_of_nonneg_left hBound137 (Nat.cast_nonneg (α := ℝ) m)
     unfold coeffHeightBound
     push_cast
     nlinarith

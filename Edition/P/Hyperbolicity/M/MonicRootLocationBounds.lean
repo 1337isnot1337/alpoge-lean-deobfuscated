@@ -30,20 +30,20 @@ theorem exists_root_near_of_eval_lt_pow {P : ℂ[X]} (hP : P.Monic) (w : ℂ) {�
   by_contra hcon
   simp only [not_exists, not_and, not_lt] at hcon
   have hcard : Multiset.card P.roots = P.natDegree := IsAlgClosed.card_roots_eq_natDegree
-  have hProdBound := prod_multiset_X_sub_C_of_monic_of_roots_card_eq hP hcard
+  have hProdRoots := prod_multiset_X_sub_C_of_monic_of_roots_card_eq hP hcard
   have heval : P.eval w = (P.roots.map fun a => w - a).prod := by
-    conv_lhs => rw [← hProdBound]
+    conv_lhs => rw [← hProdRoots]
     rw [eval_multiset_prod, Multiset.map_map]
     simp
   have hnorm : ‖P.eval w‖ = (P.roots.map fun a => ‖w - a‖).prod := by
     have hm := map_multiset_prod (normHom : ℂ →*₀ ℝ) (P.roots.map fun a => w - a)
     rw [heval]
     simpa [Multiset.map_map, Function.comp_def] using hm
-  have hControl4 : (P.roots.map fun _ => δ).prod ≤ (P.roots.map fun a => ‖w - a‖).prod :=
+  have hProdLe : (P.roots.map fun _ => δ).prod ≤ (P.roots.map fun a => ‖w - a‖).prod :=
     Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ => hδ.le) fun a ha => by
       rw [norm_sub_rev]
       exact hcon a ((mem_roots hP.ne_zero).mp ha)
-  rw [Multiset.map_const', Multiset.prod_replicate, hcard, ← hnorm] at hControl4
-  exact absurd h (not_lt.mpr hControl4)
+  rw [Multiset.map_const', Multiset.prod_replicate, hcard, ← hnorm] at hProdLe
+  exact absurd h (not_lt.mpr hProdLe)
 
 end ArithmeticCore.Hyperbolic2.ComplexPointApproximation

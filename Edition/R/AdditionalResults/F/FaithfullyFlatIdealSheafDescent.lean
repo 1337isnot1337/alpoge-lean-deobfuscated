@@ -23,7 +23,7 @@ private theorem one_mem_map_colon_of_flat {R S : Type u} [CommRing R] [CommRing 
   have hex : Function.Exact (Submodule.subtype (Submodule.comap (LinearMap.lsmul R R a) L))
       ((L.mkQ).comp (LinearMap.lsmul R R a)) := by
     rw [LinearMap.exact_iff, LinearMap.ker_comp, Submodule.ker_mkQ, Submodule.range_subtype]
-  have hExact2 := Module.Flat.lTensor_exact (M := S) hex
+  have hExact := Module.Flat.lTensor_exact (M := S) hex
   have key : ∀ s : S, s ∈ L.map φ → s ⊗ₜ[R] (L.mkQ (1 : R)) = 0 := by
     intro s hs
     let ψ : S →ₗ[S] S ⊗[R] (R ⧸ L) :=
@@ -41,9 +41,9 @@ private theorem one_mem_map_colon_of_flat {R S : Type u} [CommRing R] [CommRing 
       simp only [Ideal.mem_comap, LinearMap.mem_ker, hψ]
       rw [show φ l = l • (1 : S) from by rw [Algebra.smul_def, halg, mul_one],
         TensorProduct.smul_tmul, h0, TensorProduct.tmul_zero]
-    have hKer := LinearMap.mem_ker.mp (hsub hs)
-    rwa [hψ] at hKer
-  have hZeroTerm : (LinearMap.lTensor S ((L.mkQ).comp (LinearMap.lsmul R R a)))
+    have hKerMem := LinearMap.mem_ker.mp (hsub hs)
+    rwa [hψ] at hKerMem
+  have hTensorEq : (LinearMap.lTensor S ((L.mkQ).comp (LinearMap.lsmul R R a)))
       ((1 : S) ⊗ₜ[R] (1 : R)) = 0 := by
     rw [LinearMap.lTensor_tmul]
     show (1 : S) ⊗ₜ[R] (L.mkQ (a * (1 : R))) = 0
@@ -53,7 +53,7 @@ private theorem one_mem_map_colon_of_flat {R S : Type u} [CommRing R] [CommRing 
     rw [h1, ← TensorProduct.smul_tmul,
       show a • (1 : S) = φ a from by rw [Algebra.smul_def, halg, mul_one]]
     exact key _ h
-  obtain ⟨v, hWitness⟩ := (hExact2 ((1 : S) ⊗ₜ[R] (1 : R))).mp hZeroTerm
+  obtain ⟨v, hvEq⟩ := (hExact ((1 : S) ⊗ₜ[R] (1 : R))).mp hTensorEq
   have hrange : ∀ u : S ⊗[R] (Submodule.comap (LinearMap.lsmul R R a) L),
       (TensorProduct.rid R S) (LinearMap.lTensor S
         (Submodule.subtype (Submodule.comap (LinearMap.lsmul R R a) L)) u)
@@ -68,13 +68,13 @@ private theorem one_mem_map_colon_of_flat {R S : Type u} [CommRing R] [CommRing 
         rw [map_add, map_add]
         exact Submodule.add_mem _ h₁ h₂
   have hfin := hrange v
-  rw [hWitness, TensorProduct.rid_tmul, one_smul] at hfin
+  rw [hvEq, TensorProduct.rid_tmul, one_smul] at hfin
   exact hfin
 
 private theorem exists_point_vanishing_on_proper_ideal2 {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U)
     (C : Ideal Γ(X, U)) (hC : C ≠ ⊤) :
     ∃ x ∈ U, ∀ c ∈ C, x ∉ X.basicOpen c := by
-  obtain ⟨m, hm, hCBound2⟩ := C.exists_le_maximal hC
+  obtain ⟨m, hm, hCLeM⟩ := C.exists_le_maximal hC
   let p : PrimeSpectrum Γ(X, U) := ⟨m, hm.isPrime⟩
   refine ⟨hU.fromSpec.base p, ?_, ?_⟩
   · have hr : hU.fromSpec.base p ∈ Set.range hU.fromSpec.base := ⟨p, rfl⟩
@@ -84,7 +84,7 @@ private theorem exists_point_vanishing_on_proper_ideal2 {X : Scheme.{u}} {U : X.
     have h1 : p ∈ hU.fromSpec ⁻¹ᵁ X.basicOpen c := hmem
     rw [hU.fromSpec_preimage_basicOpen] at h1
     have h2 : c ∉ m := h1
-    exact h2 (hCBound2 hc)
+    exact h2 (hCLeM hc)
 
 private theorem exists_basic_open_of_span_top {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U)
     (s : Set Γ(X, U)) (hs : Ideal.span s = ⊤) (x : X) (hx : x ∈ U) :
@@ -124,35 +124,35 @@ private theorem colon_eq_top_of_comap_le (g : W ⟶ Y) [AlgebraicGeometry.Flat g
   by_contra hTopEq6
   obtain ⟨x, hxU, hx⟩ := exists_point_vanishing_on_proper_ideal2 U.2 C hTopEq6
   obtain ⟨w, hw⟩ := AlgebraicGeometry.Surjective.surj (f := g) x
-  have hUnitAt : w ∈ g ⁻¹ᵁ (U : Y.Opens) := by
+  have hwMem : w ∈ g ⁻¹ᵁ (U : Y.Opens) := by
     show g.base w ∈ (U : Y.Opens)
     rw [hw]; exact hxU
   obtain ⟨V, hV, hwV, hVU⟩ :=
-    (TopologicalSpace.Opens.isBasis_iff_nbhd.mp W.isBasis_affineOpens) hUnitAt
+    (TopologicalSpace.Opens.isBasis_iff_nbhd.mp W.isBasis_affineOpens) hwMem
   have hV' : IsAffineOpen V := hV
   have hIdealLe7 := Scheme.IdealSheafData.le_def.mp h ⟨V, hV'⟩
   rw [Scheme.IdealSheafData.comap_ideal_eq_map I g U ⟨V, hV'⟩ hVU,
     Scheme.IdealSheafData.comap_ideal_eq_map J g U ⟨V, hV'⟩ hVU] at hIdealLe7
   have hcomap : Ideal.map (g.appLE (U : Y.Opens) V hVU).hom (I.ideal U) ≤
       Ideal.map (g.appLE (U : Y.Opens) V hVU).hom (J.ideal U) := hIdealLe7
-  have hFlat3 : RingHom.Flat (g.appLE (U : Y.Opens) V hVU).hom := flat_app_le_affine_opens g U ⟨V, hV'⟩ hVU
-  have hBase4 := one_mem_map_colon_of_flat (g.appLE (U : Y.Opens) V hVU).hom hFlat3 (J.ideal U) a
+  have hFlat : RingHom.Flat (g.appLE (U : Y.Opens) V hVU).hom := flat_app_le_affine_opens g U ⟨V, hV'⟩ hVU
+  have hSpan2 := one_mem_map_colon_of_flat (g.appLE (U : Y.Opens) V hVU).hom hFlat (J.ideal U) a
     (hcomap (Ideal.mem_map_of_mem _ ha))
-  rw [← hCEq] at hBase4
+  rw [← hCEq] at hSpan2
   have htop : Ideal.map (g.appLE (U : Y.Opens) V hVU).hom C = ⊤ :=
-    (Ideal.eq_top_iff_one _).mpr hBase4
-  have hSpan : Ideal.span (((g.appLE (U : Y.Opens) V hVU).hom) ''
+    (Ideal.eq_top_iff_one _).mpr hSpan2
+  have hSpanEq : Ideal.span (((g.appLE (U : Y.Opens) V hVU).hom) ''
       (C : Set Γ(Y, (U : Y.Opens)))) = ⊤ := by
     rw [← Ideal.map_span, Ideal.span_eq]
     exact htop
-  obtain ⟨f, hf, hwf⟩ := exists_basic_open_of_span_top hV' _ hSpan w hwV
+  obtain ⟨f, hf, hwf⟩ := exists_basic_open_of_span_top hV' _ hSpanEq w hwV
   obtain ⟨c, hc, hcf⟩ := hf
   have hwb : w ∈ W.basicOpen ((g.appLE (U : Y.Opens) V hVU).hom c) := by
     rw [hcf]; exact hwf
-  have hMapAux : W.basicOpen ((g.appLE (U : Y.Opens) V hVU).hom c) ≤ g ⁻¹ᵁ (Y.basicOpen c) := by
+  have hBasicLe : W.basicOpen ((g.appLE (U : Y.Opens) V hVU).hom c) ≤ g ⁻¹ᵁ (Y.basicOpen c) := by
     rw [Scheme.preimage_basicOpen]
     simp [Scheme.Hom.appLE]
-  have hmem := hMapAux hwb
+  have hmem := hBasicLe hwb
   exact hx c hc (by rw [← hw]; exact hmem)
 
 theorem ideal_le_of_locally_open_comap_le (g : W ⟶ Y) [AlgebraicGeometry.Flat g]

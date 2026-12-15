@@ -52,86 +52,86 @@ lemma smooth_at_of_maximal_eq_bot (m : Ideal A) [m.IsMaximal] (hbot : m = ⊥) :
 
 lemma smooth_at_of_maximal_ne_bot (m : Ideal A) [hm : m.IsMaximal] (hbot : m ≠ ⊥) : Algebra.IsSmoothAt k m := by
   classical
-  set matchesActivity := Localization.AtPrime m
+  set locRing := Localization.AtPrime m
   set κ := m.ResidueField
-  have : IsDiscreteValuationRing matchesActivity :=
-    IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain A hbot matchesActivity
-  have hmax : m.map (algebraMap A matchesActivity) = maximalIdeal matchesActivity := Localization.AtPrime.map_eq_maximalIdeal
-  have hmem : ∀ x ∈ m, algebraMap A matchesActivity x ∈ maximalIdeal matchesActivity := fun x hx =>
+  have : IsDiscreteValuationRing locRing :=
+    IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain A hbot locRing
+  have hmax : m.map (algebraMap A locRing) = maximalIdeal locRing := Localization.AtPrime.map_eq_maximalIdeal
+  have hmem : ∀ x ∈ m, algebraMap A locRing x ∈ maximalIdeal locRing := fun x hx =>
     hmax ▸ Ideal.mem_map_of_mem _ hx
-  obtain ⟨π, hPiMemMaximal2, hπ⟩ : ∃ π ∈ m, algebraMap A matchesActivity π ∉ maximalIdeal matchesActivity ^ 2 := by
+  obtain ⟨π, hPiMem, hπ⟩ : ∃ π ∈ m, algebraMap A locRing π ∉ maximalIdeal locRing ^ 2 := by
     by_contra! H
-    have hle : maximalIdeal matchesActivity ≤ maximalIdeal matchesActivity ^ 2 := by
+    have hle : maximalIdeal locRing ≤ maximalIdeal locRing ^ 2 := by
       conv_lhs => rw [← hmax]
       rw [Ideal.map_le_iff_le_comap]
       exact fun x hx => H x hx
-    have hParamBound2 : ¬ IsField matchesActivity := fun h =>
-      IsDiscreteValuationRing.not_a_field matchesActivity (IsLocalRing.isField_iff_maximalIdeal_eq.mp h)
-    exact ((IsLocalRing.maximalIdeal_sq_lt_maximalIdeal matchesActivity).mpr hParamBound2).not_ge hle
+    have hNotField : ¬ IsField locRing := fun h =>
+      IsDiscreteValuationRing.not_a_field locRing (IsLocalRing.isField_iff_maximalIdeal_eq.mp h)
+    exact ((IsLocalRing.maximalIdeal_sq_lt_maximalIdeal locRing).mpr hNotField).not_ge hle
   have : Module.Finite k κ := finite_residue_field_of_maximal m
   have : Algebra.IsSeparable k κ := Algebra.IsAlgebraic.isSeparable_of_perfectField
   obtain ⟨α, hα⟩ := Field.exists_primitive_element k κ
   obtain ⟨a, ha⟩ := Ideal.algebraMap_residueField_surjective m α
   set h := minpoly k α
   have hsep : h.Separable := Algebra.IsSeparable.isSeparable k α
-  have hRoot5 : aeval α h = 0 := minpoly.aeval k α
+  have hAevalZero : aeval α h = 0 := minpoly.aeval k α
   have hres : ∀ (x : A) (f : k[X]), algebraMap A κ (aeval x f) = aeval (algebraMap A κ x) f :=
     fun x f => (Polynomial.aeval_algHom_apply (IsScalarTower.toAlgHom k A κ) x f).symm
-  have hKer : ∀ x : A, algebraMap A κ x = 0 ↔ x ∈ m := fun x => by
+  have hKerIff : ∀ x : A, algebraMap A κ x = 0 ↔ x ∈ m := fun x => by
     rw [← RingHom.mem_ker, Ideal.ker_algebraMap_residueField]
-  obtain ⟨z, hZPow4, hz⟩ : ∃ z : A, algebraMap A κ z = α ∧
-      algebraMap A matchesActivity (aeval z h) ∉ maximalIdeal matchesActivity ^ 2 := by
-    by_cases haAux6 : algebraMap A matchesActivity (aeval a h) ∈ maximalIdeal matchesActivity ^ 2
+  obtain ⟨z, hzLift, hz⟩ : ∃ z : A, algebraMap A κ z = α ∧
+      algebraMap A locRing (aeval z h) ∉ maximalIdeal locRing ^ 2 := by
+    by_cases hNotSq2 : algebraMap A locRing (aeval a h) ∈ maximalIdeal locRing ^ 2
     · refine ⟨a + π, ?_, ?_⟩
-      · rw [map_add, ha, (hKer π).mpr hPiMemMaximal2, add_zero]
+      · rw [map_add, ha, (hKerIff π).mpr hPiMem, add_zero]
       · intro hc
-        set g : A →ₐ[k] matchesActivity ⧸ maximalIdeal matchesActivity ^ 2 :=
-          (Ideal.Quotient.mkₐ k (maximalIdeal matchesActivity ^ 2)).comp (IsScalarTower.toAlgHom k A matchesActivity)
-        have hg : ∀ x, g x = 0 ↔ algebraMap A matchesActivity x ∈ maximalIdeal matchesActivity ^ 2 := fun x =>
+        set g : A →ₐ[k] locRing ⧸ maximalIdeal locRing ^ 2 :=
+          (Ideal.Quotient.mkₐ k (maximalIdeal locRing ^ 2)).comp (IsScalarTower.toAlgHom k A locRing)
+        have hg : ∀ x, g x = 0 ↔ algebraMap A locRing x ∈ maximalIdeal locRing ^ 2 := fun x =>
           Ideal.Quotient.eq_zero_iff_mem
         have e2 : g π ^ 2 = 0 := by
           rw [← map_pow, hg, map_pow]
-          exact Ideal.pow_mem_pow (hmem π hPiMemMaximal2) 2
+          exact Ideal.pow_mem_pow (hmem π hPiMem) 2
         have key := Polynomial.aeval_add_of_sq_eq_zero h (g a) (g π) e2
         rw [Polynomial.aeval_algHom_apply, Polynomial.aeval_algHom_apply, ← map_add,
-          Polynomial.aeval_algHom_apply, (hg _).mpr hc, (hg _).mpr haAux6, zero_add,
+          Polynomial.aeval_algHom_apply, (hg _).mpr hc, (hg _).mpr hNotSq2, zero_add,
           ← map_mul, eq_comm, hg, map_mul] at key
-        have hu : IsUnit (algebraMap A matchesActivity (aeval a (derivative h))) := by
-          rw [IsLocalization.AtPrime.isUnit_to_map_iff matchesActivity m]
-          intro hMem7
-          apply hsep.aeval_derivative_ne_zero hRoot5
+        have hu : IsUnit (algebraMap A locRing (aeval a (derivative h))) := by
+          rw [IsLocalization.AtPrime.isUnit_to_map_iff locRing m]
+          intro hDerivZero
+          apply hsep.aeval_derivative_ne_zero hAevalZero
           rw [← ha, ← hres]
-          exact (hKer _).mpr hMem7
+          exact (hKerIff _).mpr hDerivZero
         exact hπ ((Ideal.unit_mul_mem_iff_mem _ hu).mp key)
-    · exact ⟨a, ha, haAux6⟩
-  have hZeroTerm : aeval z h ∈ m := (hKer _).mp (by rw [hres, hZPow4, hRoot5])
-  have hZero : aeval z h ≠ 0 := fun h0 => hz (by rw [h0, map_zero]; exact zero_mem _)
+    · exact ⟨a, ha, hNotSq2⟩
+  have hEvalMem : aeval z h ∈ m := (hKerIff _).mp (by rw [hres, hzLift, hAevalZero])
+  have hEvalNe : aeval z h ≠ 0 := fun h0 => hz (by rw [h0, map_zero]; exact zero_mem _)
   let : Algebra k[X] A := (aeval z).toRingHom.toAlgebra
   have halg : ∀ f, algebraMap k[X] A f = aeval z f := fun _ => rfl
   have : IsScalarTower k k[X] A := IsScalarTower.of_algebraMap_eq fun c => by
     rw [halg, Polynomial.algebraMap_apply, Polynomial.aeval_C]
     rfl
-  have : IsScalarTower k k[X] matchesActivity := IsScalarTower.of_algebraMap_eq fun c => by
-    rw [IsScalarTower.algebraMap_apply k A matchesActivity, IsScalarTower.algebraMap_apply k k[X] A,
-      ← IsScalarTower.algebraMap_apply k[X] A matchesActivity]
+  have : IsScalarTower k k[X] locRing := IsScalarTower.of_algebraMap_eq fun c => by
+    rw [IsScalarTower.algebraMap_apply k A locRing, IsScalarTower.algebraMap_apply k k[X] A,
+      ← IsScalarTower.algebraMap_apply k[X] A locRing]
   set p := m.under k[X]
   have hp : p = Ideal.span {h} := by
     ext f
     change algebraMap k[X] A f ∈ m ↔ _
-    rw [halg, ← hKer, hres, hZPow4, ← RingHom.mem_ker]
+    rw [halg, ← hKerIff, hres, hzLift, ← RingHom.mem_ker]
     exact SetLike.ext_iff.mp (minpoly.ker_aeval_eq_span_minpoly k α) f
   have hinj : Function.Injective (algebraMap k[X] A) := by
     rw [RingHom.injective_iff_ker_eq_bot]
     by_contra hIndexJ
-    have hJ4 := (RingHom.ker_isPrime (algebraMap k[X] A)).isMaximal hIndexJ
-    have hUpper6 : RingHom.ker (algebraMap k[X] A) ≤ p := fun f hf => by
+    have hKerMax := (RingHom.ker_isPrime (algebraMap k[X] A)).isMaximal hIndexJ
+    have hKerLe : RingHom.ker (algebraMap k[X] A) ≤ p := fun f hf => by
       change algebraMap k[X] A f ∈ m
       rw [RingHom.mem_ker.mp hf]
       exact zero_mem _
-    have hPoint4 : p ≠ ⊤ := Ideal.IsPrime.ne_top inferInstance
-    have hProdSpec : h ∈ p := hp ▸ Ideal.subset_span rfl
-    rw [← hJ4.eq_of_le hPoint4 hUpper6, RingHom.mem_ker, halg] at hProdSpec
-    exact hZero hProdSpec
+    have hpNeTop : p ≠ ⊤ := Ideal.IsPrime.ne_top inferInstance
+    have hhMem : h ∈ p := hp ▸ Ideal.subset_span rfl
+    rw [← hKerMax.eq_of_le hpNeTop hKerLe, RingHom.mem_ker, halg] at hhMem
+    exact hEvalNe hhMem
   have : Module.IsTorsionFree k[X] A := Module.isTorsionFree_iff_algebraMap_injective.mpr hinj
   have : Algebra.FiniteType k[X] A := .of_restrictScalars_finiteType k k[X] A
   have : Algebra.FinitePresentation k[X] A :=
@@ -141,11 +141,11 @@ lemma smooth_at_of_maximal_ne_bot (m : Ideal A) [hm : m.IsMaximal] (hbot : m ≠
     rw [Algebra.isUnramifiedAt_iff_map_eq k[X] p m]
     refine ⟨?_, ?_⟩
     · exact Algebra.isSeparable_tower_top_of_isSeparable k p.ResidueField κ
-    · rw [hp, Ideal.map_span, Set.image_singleton, IsScalarTower.algebraMap_apply k[X] A matchesActivity, halg]
-      exact (maximal_ideal_eq_span_of_not_mem_sq (hmem _ hZeroTerm) hz).symm
+    · rw [hp, Ideal.map_span, Set.image_singleton, IsScalarTower.algebraMap_apply k[X] A locRing, halg]
+      exact (maximal_ideal_eq_span_of_not_mem_sq (hmem _ hEvalMem) hz).symm
   have : Algebra.IsEtaleAt k[X] m := Algebra.IsEtaleAt.of_isUnramifiedAt_of_flat m
-  have : Algebra.FormallySmooth k[X] matchesActivity := inferInstance
-  exact Algebra.FormallySmooth.comp k k[X] matchesActivity
+  have : Algebra.FormallySmooth k[X] locRing := inferInstance
+  exact Algebra.FormallySmooth.comp k k[X] locRing
 
 lemma contDiff_mollify : Algebra.Smooth k A := by
   have : Algebra.FinitePresentation k A :=
@@ -158,8 +158,8 @@ lemma contDiff_mollify : Algebra.Smooth k A := by
     by_cases hb : m = ⊥
     · exact smooth_at_of_maximal_eq_bot m hb
     · exact smooth_at_of_maximal_ne_bot m hb
-  obtain ⟨f, hf, hOff2⟩ := Algebra.IsSmoothAt.exists_notMem_smooth k m
-  exact (Algebra.basicOpen_subset_smoothLocus_iff_smooth.mpr hOff2) (fun h => hf (hqm h))
+  obtain ⟨f, hf, hSmooth41⟩ := Algebra.IsSmoothAt.exists_notMem_smooth k m
+  exact (Algebra.basicOpen_subset_smoothLocus_iff_smooth.mpr hSmooth41) (fun h => hf (hqm h))
 
 omit [PerfectField k] [Algebra.FiniteType k A] in
 lemma rank_differentials_localization_away_eq_one {K : Type} [Field K] [Algebra k K] [Algebra A K] [IsScalarTower k A K]
@@ -183,21 +183,21 @@ lemma rank_differentials_localization_away_eq_one {K : Type} [Field K] [Algebra 
 end dedekind_curve_algebra_smoothness
 
 theorem dedekind_curve_algebra_smoothness : SmoothChartsOfLocalData := by
-  intro hsep _ _ k K _ _ _ _ hBase4 A hA
+  intro hsep _ _ k K _ _ _ _ hExt A hA
   have := hA.isDedekind
   have := hA.finiteType
   have := hA.fraction
-  obtain ⟨-, ⟨t, ht⟩, hbij⟩ := hsep k K hBase4
+  obtain ⟨-, ⟨t, ht⟩, hbij⟩ := hsep k K hExt
   have hK : Module.rank K Ω[K⁄k] = 1 := by
     rw [← (LinearEquiv.ofBijective (LinearMap.toSpanSingleton K _ (KaehlerDifferential.D k K t))
       (hbij t ht)).rank_eq, Module.rank_self]
-  have hOff2 : Algebra.Smooth k A := dedekind_curve_algebra_smoothness.contDiff_mollify
-  refine ⟨hOff2, ?_⟩
-  obtain ⟨S, hS, hDerivAux3⟩ := Algebra.Smooth.exists_span_eq_top_isStandardSmooth k A
+  have hSmooth41 : Algebra.Smooth k A := dedekind_curve_algebra_smoothness.contDiff_mollify
+  refine ⟨hSmooth41, ?_⟩
+  obtain ⟨S, hS, hStdSmooth⟩ := Algebra.Smooth.exists_span_eq_top_isStandardSmooth k A
   refine ⟨S \ {0}, by rwa [Ideal.span_sdiff_singleton_zero], fun x hx => ?_⟩
   dsimp only
   rw [← IsScalarTower.algebraMap_eq, RingHom.isStandardSmoothOfRelativeDimension_algebraMap]
-  have := hDerivAux3 x hx.1
+  have := hStdSmooth x hx.1
   have hx0 : x ≠ 0 := hx.2
   have : Nontrivial (Localization.Away x) := (IsLocalization.injective (Localization.Away x)
     (powers_le_nonZeroDivisors_of_noZeroDivisors hx0)).nontrivial

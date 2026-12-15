@@ -112,10 +112,10 @@ private theorem mulVec_eq_iff_polynomial_system {κ ι : Type} [Fintype ι] {D :
     · have := congrFun h (e, ⟨i, hb.1⟩, ⟨j, hb.2⟩)
       simp only [Matrix.mulVec, dotProduct, coeffMatrix10, coefficientVector3] at this
       exact this.symm
-    · have hQNonneg : ((Q e).coeff j).coeff i = 0 := by
+    · have hCoeffZero : ((Q e).coeff j).coeff i = 0 := by
         by_contra hNonzero
         exact hb (hQ e i j hNonzero)
-      rw [hQNonneg]
+      rw [hCoeffZero]
       refine (Finset.sum_eq_zero fun l _ => ?_).symm
       have hP0 : ((P e l).coeff j).coeff i = 0 := by
         by_contra hNonzero
@@ -201,7 +201,7 @@ theorem exists_simultaneous_linear_congruences {ι κ : Type} [Fintype ι] [Fini
   obtain ⟨D, hD⟩ := exists_uniform_support_box fun p : κ × Option ι => p.2.elim (c p.1 %ₘ G p.1) fun l => v p.1 l %ₘ G p.1
   have hP : ∀ e l, HasBoxSupport D (v e l %ₘ G e) := fun e l => hD (e, some l)
   have hQ : ∀ e, HasBoxSupport D (c e %ₘ G e) := fun e => hD (e, none)
-  have hField : ∀ o, ∃ x : ι → k o, ((coeffMatrix10 D fun e l => v e l %ₘ G e).map (ev o)).mulVec x =
+  have hSolvable6 : ∀ o, ∃ x : ι → k o, ((coeffMatrix10 D fun e l => v e l %ₘ G e).map (ev o)).mulVec x =
       fun r => ev o (coefficientVector3 D (fun e => c e %ₘ G e) r) := by
     intro o
     obtain ⟨t, ht⟩ := h o
@@ -210,7 +210,7 @@ theorem exists_simultaneous_linear_congruences {ι κ : Type} [Fintype ι] [Fini
     intro e
     have := (dvd_sub_sum_iff_remainders_eq ((hG e).map _) _ t _).1 (ht e)
     simpa only [map_modByMonic _ (hG e)] using this
-  obtain ⟨t, ht⟩ := hB.solve _ _ _ _ hField
+  obtain ⟨t, ht⟩ := hB.solve _ _ _ _ hSolvable6
   exact ⟨t, fun e => (dvd_sub_sum_iff_remainders_eq (hG e) _ _ _).2 ((mulVec_eq_iff_polynomial_system hP hQ t).1 ht e)⟩
 
 theorem exists_congruence_solution_avoiding {ι κ : Type} [Fintype ι] [Finite κ] {G : κ → B[X][Y]} (hG : ∀ e, (G e).Monic)
@@ -222,7 +222,7 @@ theorem exists_congruence_solution_avoiding {ι κ : Type} [Fintype ι] [Finite 
   have := Fintype.ofFinite κ
   obtain ⟨D, hD⟩ := exists_uniform_support_box fun p : κ × ι => v p.1 p.2 %ₘ G p.1
   have hP : ∀ e l, HasBoxSupport D (v e l %ₘ G e) := fun e l => hD (e, l)
-  have hSolution : ∀ o (x : ι → k o), ((coeffMatrix10 D fun e l => v e l %ₘ G e).map (ev o)).mulVec x = 0 ↔
+  have hMulVecIff : ∀ o (x : ι → k o), ((coeffMatrix10 D fun e l => v e l %ₘ G e).map (ev o)).mulVec x = 0 ↔
       ∀ e, (G e).map (mapRingHom (ev o)) ∣ ∑ l, x l • (v e l).map (mapRingHom (ev o)) := by
     intro o x
     rw [map_coeff_matrix, mulVec_zero_iff_polynomial_system (fun e l => (hP e l).map _)]
@@ -234,20 +234,20 @@ theorem exists_congruence_solution_avoiding {ι κ : Type} [Fintype ι] [Finite 
     intro o i
     obtain ⟨t, htU, ht⟩ := h o i
     obtain ⟨f, hft, hfU⟩ := Submodule.exists_dual_map_eq_bot_of_notMem htU inferInstance
-    refine ⟨f, fun y hy => ?_, t, (hSolution o t).2 ht, hft⟩
+    refine ⟨f, fun y hy => ?_, t, (hMulVecIff o t).2 ht, hft⟩
     have : f y ∈ (U o i).map f := Submodule.mem_map_of_mem hy
     rwa [hfU, Submodule.mem_bot] at this
-  choose φ hPhiMap5 hPhi3 using hl
-  obtain ⟨t, ht, htComp⟩ := hB.avoid _ _ (coeffMatrix10 D fun e l => v e l %ₘ G e) c γ φ hγ hPhi3
+  choose φ hPhiSpec27 hPhi3 using hl
+  obtain ⟨t, ht, hAvoid⟩ := hB.avoid _ _ (coeffMatrix10 D fun e l => v e l %ₘ G e) c γ φ hγ hPhi3
   exact ⟨t, fun e => (dvd_sum_iff_remainders_sum_zero (hG e) _ _).2 ((mulVec_zero_iff_polynomial_system hP t).1 ht e),
-    fun o i hmem => htComp o i (hPhiMap5 o i _ hmem)⟩
+    fun o i hmem => hAvoid o i (hPhiSpec27 o i _ hmem)⟩
 
 theorem exists_bounded_linear_congruence {d : ℕ} {G c : B[X][Y]} (hG : G.Monic) (T : B[X][Y] →ₗ[B] B[X][Y])
     (T' : ∀ o, (k o)[X][Y] →ₗ[k o] (k o)[X][Y])
     (hT : ∀ o q, (T q).map (mapRingHom (ev o)) = T' o (q.map (mapRingHom (ev o))))
     (h : ∀ o, ∃ q : (k o)[X][Y], TotalDegreeLE d q ∧ G.map (mapRingHom (ev o)) ∣ c.map (mapRingHom (ev o)) - T' o q) :
     ∃ A : BivariateCoeffIndex d → B, G ∣ c - T (bivariateOfCoeffs2 A) := by
-  have hField : ∀ o, ∃ t : BivariateCoeffIndex d → k o, ∀ _ : Unit, G.map (mapRingHom (ev o)) ∣
+  have hSolvable6 : ∀ o, ∃ t : BivariateCoeffIndex d → k o, ∀ _ : Unit, G.map (mapRingHom (ev o)) ∣
       c.map (mapRingHom (ev o)) -
         ∑ l, t l • (T (monomial l.1.2.val (monomial l.1.1.val 1))).map (mapRingHom (ev o)) := by
     intro o
@@ -262,9 +262,8 @@ theorem exists_bounded_linear_congruence {d : ℕ} {G c : B[X][Y]} (hG : G.Monic
       simp [map_monomial]
     rw [← hq']
     exact hdvd
-  obtain ⟨t, ht⟩ := hB.exists_simultaneous_linear_congruences (ι := BivariateCoeffIndex d) (κ := Unit) (G :=
-      fun _ => G) (c := fun _ => c) (fun _ => hG)
-    (fun _ l => T (monomial l.1.2.val (monomial l.1.1.val 1))) hField
+  obtain ⟨t, ht⟩ := hB.exists_simultaneous_linear_congruences (ι := BivariateCoeffIndex d) (κ := Unit) (G := fun _ => G) (c := fun _ => c) (fun _ => hG)
+    (fun _ l => T (monomial l.1.2.val (monomial l.1.1.val 1))) hSolvable6
   refine ⟨t, ?_⟩
   convert ht () using 2
   rw [bivariate_of_coeffs_eq_sum_smul, map_sum]
@@ -274,24 +273,24 @@ theorem exists_dual_of_fibre_independent {α : Type} [Fintype α] [DecidableEq �
     (hd : TotalDegreeLE G.natDegree G) {v : α → B[X][Y]} (hWitness : ∀ a, TotalDegreeLE d (v a))
     (h : ∀ o (t : α → k o), G.map (mapRingHom (ev o)) ∣ ∑ a, t a • (v a).map (mapRingHom (ev o)) → t = 0) :
     ∃ L : α → BivariateCoeffIndex d → B, IsCoefficientDual L fun a => v a %ₘ G := by
-  have hField : ∀ a o, ∃ x : BivariateCoeffIndex d → k o,
+  have hSolvable6 : ∀ a o, ∃ x : BivariateCoeffIndex d → k o,
       (Matrix.map (fun b q => bivariateCoeff3 d (v b %ₘ G) q : Matrix α (BivariateCoeffIndex d) B) (ev o)).mulVec x =
         fun b => ev o (if a = b then 1 else 0) := by
     intro a o
-    have hGAux2 : (G.map (mapRingHom (ev o))).Monic := hG.map _
+    have hMonic : (G.map (mapRingHom (ev o))).Monic := hG.map _
     obtain ⟨w, hw⟩ : ∃ w : α → BivariateCoeffIndex d → k o, ∀ b q,
         w b q = bivariateCoeff3 d ((v b).map (mapRingHom (ev o)) %ₘ G.map (mapRingHom (ev o))) q :=
       ⟨_, fun _ _ => rfl⟩
     have hIndexWeightEq : ∀ b, TotalDegreeLE d ((v b).map (mapRingHom (ev o)) %ₘ G.map (mapRingHom (ev o))) := by
       intro b
-      refine TotalDegreeLE.modByMonic2 hGAux2 ?_ ((hWitness b).map _)
+      refine TotalDegreeLE.modByMonic2 hMonic ?_ ((hWitness b).map _)
       rw [hG.natDegree_map]
       exact hd.map _
     have hinj : LinearMap.ker (Fintype.linearCombination (k o) w) = ⊥ := by
       rw [LinearMap.ker_eq_bot']
       intro t ht
       apply h o t
-      rw [dvd_sum_iff_remainders_sum_zero hGAux2]
+      rw [dvd_sum_iff_remainders_sum_zero hMonic]
       rw [Fintype.linearCombination_apply] at ht
       have hsum : TotalDegreeLE d (∑ b, t b • ((v b).map (mapRingHom (ev o)) %ₘ G.map (mapRingHom (ev o)))) :=
         TotalDegreeLE.sum2 _ fun b _ => (hIndexWeightEq b).smul (t b)
@@ -308,16 +307,16 @@ theorem exists_dual_of_fibre_independent {α : Type} [Fintype α] [DecidableEq �
       rw [hw, ← map_modByMonic _ hG, bivariate_coeff_map]
     have e2 : w b = Fintype.linearCombination (k o) w (Pi.single b 1) := by
       rw [Fintype.linearCombination_apply_single, one_smul]
-    have e3 : ∑ q, w b q • (Pi.single q 1 : BivariateCoeffIndex d → k o) = w b := by
+    have hSumSingle : ∑ q, w b q • (Pi.single q 1 : BivariateCoeffIndex d → k o) = w b := by
       funext q'
       simp [Finset.sum_apply, Pi.single_apply]
     simp only [Matrix.mulVec, dotProduct, Matrix.map, Matrix.of_apply, e1]
     calc ∑ q, w b q * g (Pi.single q 1) a = g (∑ q, w b q • Pi.single q 1) a := by
           simp [map_sum, map_smul, Finset.sum_apply]
       _ = ev o (if a = b then 1 else 0) := by
-          rw [e3, e2, ← LinearMap.comp_apply, hg, LinearMap.id_apply, Pi.single_apply]
+          rw [hSumSingle, e2, ← LinearMap.comp_apply, hg, LinearMap.id_apply, Pi.single_apply]
           split_ifs <;> simp
-  choose x hx using fun a => hB.solve α (BivariateCoeffIndex d) _ _ (hField a)
+  choose x hx using fun a => hB.solve α (BivariateCoeffIndex d) _ _ (hSolvable6 a)
   refine ⟨x, fun a b => ?_⟩
   have := congrFun (hx a) b
   simp only [Matrix.mulVec, dotProduct] at this

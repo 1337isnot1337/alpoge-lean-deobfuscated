@@ -66,8 +66,8 @@ theorem exists_chart_lift_of_nil_kernel {R S : Type} [CommRing R] [Algebra k R] 
     (h : ∃ y, T.FieldInequalityAt (T.map π P) j y) : ∃ y, T.FieldInequalityAt P j y := by
   obtain ⟨I, hI⟩ := T.isOpen P j
   have h1 : I.map π = ⊤ := (hI R π).1 h
-  obtain ⟨a, ha, hA7⟩ := (Ideal.mem_map_iff_of_surjective π hπ).1 (h1 ▸ Submodule.mem_top : (1 : R) ∈ I.map π)
-  have hn : IsNilpotent (a - 1) := hnil _ (by simp [hA7])
+  obtain ⟨a, ha, haEq⟩ := (Ideal.mem_map_iff_of_surjective π hπ).1 (h1 ▸ Submodule.mem_top : (1 : R) ∈ I.map π)
+  have hn : IsNilpotent (a - 1) := hnil _ (by simp [haEq])
   have hu : IsUnit a := by simpa using hn.isUnit_one_add
   have hI' : I = ⊤ := Ideal.eq_top_of_isUnit_mem I ha hu
   obtain ⟨y, hy⟩ := (hI S (AlgHom.id k S)).2 (by simp [hI'])

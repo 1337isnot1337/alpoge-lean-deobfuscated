@@ -34,20 +34,20 @@ theorem exists_embedding_of_transcendental : QuadraticEllipseStep := by
   have : Module.IsTorsionFree F Ω := DivisionSemiring.to_moduleIsTorsionFree
   have : Module.IsTorsionFree F L := DivisionSemiring.to_moduleIsTorsionFree
   have : Algebra.IsAlgebraic F L := Algebra.IsAlgebraic.of_finite _ _
-  let liftMap : L →ₐ[F] Ω := IsAlgClosed.lift
-  refine ⟨liftMap.toRingHom, ?_, ?_⟩
+  let embedding : L →ₐ[F] Ω := IsAlgClosed.lift
+  refine ⟨embedding.toRingHom, ?_, ?_⟩
   · ext a
     have ha : algebraMap E L a = algebraMap F L (algebraMap E F a) :=
       IsScalarTower.algebraMap_apply E F L a
     simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, ha,
-      liftMap.commutes]
+      embedding.commutes]
     change φ₁ (e.symm (algebraMap E F a)) = _
     rw [AlgEquiv.commutes, IsScalarTower.algebraMap_apply E (Polynomial E) (RatFunc E),
       RatFunc.liftRingHom_algebraMap]
     simp [φ₀, σ']
   · have hg : x = algebraMap F L (IntermediateField.AdjoinSimple.gen E x) :=
       (IntermediateField.AdjoinSimple.algebraMap_gen E x).symm
-    rw [AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, hg, liftMap.commutes]
+    rw [AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, hg, embedding.commutes]
     change φ₁ (e.symm (IntermediateField.AdjoinSimple.gen E x)) = x'
     rw [RatFunc.algEquivOfTranscendental_symm_gen, RatFunc.liftRingHom_X]
     simp [φ₀]

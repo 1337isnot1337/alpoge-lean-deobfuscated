@@ -52,14 +52,14 @@ private lemma strict_change_parameter_orders {W : WeierstrassCurve ℤ_[p]} {r s
     (p : ℤ_[p]) ∣ r ∧ (p : ℤ_[p]) ∣ s ∧ (p : ℤ_[p]) ^ 2 ∣ t := by
   obtain ⟨h₁, h₂, h₃, h₄, h₆⟩ := strict_change_coefficients W r s t
   obtain ⟨⟨A₁, hA₁⟩, ⟨A₂, hA₂⟩, ⟨A₃, hAThree2⟩, ⟨A₄, hAFour3⟩, ⟨derivValues, hASix⟩⟩ := hW
-  obtain ⟨⟨B₁, hB₁⟩, ⟨B₂, hB₂⟩, ⟨B₃, hBoundG⟩, ⟨B₄, hB4_3⟩, ⟨tBadSet, hBadSet⟩⟩ := hW'
+  obtain ⟨⟨B₁, hB₁⟩, ⟨B₂, hB₂⟩, ⟨B₃, hB3⟩, ⟨B₄, hB4_3⟩, ⟨hValLower2, hBadSet⟩⟩ := hW'
   rw [h₁, hA₁] at hB₁
   rw [h₂, hA₁, hA₂] at hB₂
-  rw [h₃, hA₁, hAThree2] at hBoundG
+  rw [h₃, hA₁, hAThree2] at hB3
   rw [h₄, hA₁, hA₂, hAThree2, hAFour3] at hB4_3
   rw [h₆, hA₁, hA₂, hAThree2, hAFour3, hASix] at hBadSet
   have e₁ := congrArg toZMod hB₁
-  have e₃ := congrArg toZMod hBoundG
+  have e₃ := congrArg toZMod hB3
   have e₄ := congrArg toZMod hB4_3
   have e₆ := congrArg toZMod hBadSet
   simp only [map_add, map_sub, map_mul, map_pow, map_ofNat, toZMod_prime_eq_zero] at e₁ e₃ e₄ e₆
@@ -78,7 +78,7 @@ private lemma strict_change_parameter_orders {W : WeierstrassCurve ℤ_[p]} {r s
     linear_combination -e₆
   obtain ⟨z, rfl⟩ := ht
   have hz : (p : ℤ_[p]) ∣ z ^ 2 := dvd_of_pow_mul_eq_succ_pow_mul 2
-    (v := derivValues + x * A₄ + x ^ 2 * A₂ + x ^ 3 - z * A₃ - x * z * A₁ - tBadSet) (by linear_combination -hBadSet)
+    (v := derivValues + x * A₄ + x ^ 2 * A₂ + x ^ 3 - z * A₃ - x * z * A₁ - hValLower2) (by linear_combination -hBadSet)
   rw [← toZMod_eq_zero_iff_dvd, map_pow, pow_eq_zero_iff two_ne_zero,
     toZMod_eq_zero_iff_dvd] at hz
   exact ⟨dvd_mul_right _ _, hs, by rw [pow_two]; exact mul_dvd_mul_left _ hz⟩
@@ -125,13 +125,13 @@ private lemma strict_change_preserves_a2_test {W : WeierstrassCurve ℤ_[p]} {r 
   obtain ⟨⟨x, rfl⟩, ⟨y, rfl⟩, ⟨z, rfl⟩⟩ := strict_change_parameter_orders (weaken hW) (weaken hW')
   obtain ⟨_, h₂, _, h₄, h₆⟩ := strict_change_coefficients W (p * x) (p * y) (p ^ 2 * z)
   obtain ⟨⟨A₁, hA₁⟩, ⟨A₂, hA₂⟩, ⟨A₃, hAThree2⟩, ⟨A₄, hAFour3⟩, ⟨derivValues, hASix⟩⟩ := hW
-  obtain ⟨-, -, -, ⟨B₄, hB4_3⟩, ⟨tBadSet, hBadSet⟩⟩ := hW'
+  obtain ⟨-, -, -, ⟨B₄, hB4_3⟩, ⟨hValLower2, hBadSet⟩⟩ := hW'
   rw [h₄, hA₁, hA₂, hAThree2, hAFour3] at hB4_3
   rw [h₆, hA₁, hA₂, hAThree2, hAFour3, hASix] at hBadSet
   have e₄ := dvd_of_pow_mul_eq_succ_pow_mul 2 (u := 2 * x * A₂ + 3 * x ^ 2)
     (v := B₄ - A₄ + y * A₃ + (z + x * y) * A₁ + 2 * y * z) (by linear_combination hB4_3)
   have e₆ := dvd_of_pow_mul_eq_succ_pow_mul 3 (u := x ^ 2 * A₂ + x ^ 3)
-    (v := tBadSet - derivValues - x * A₄ + z * A₃ + z ^ 2 + x * z * A₁) (by linear_combination hBadSet)
+    (v := hValLower2 - derivValues - x * A₄ + z * A₃ + z ^ 2 + x * z * A₁) (by linear_combination hBadSet)
   rw [← toZMod_eq_zero_iff_dvd] at e₄ e₆
   simp only [map_add, map_mul, map_pow, map_ofNat] at e₄ e₆
   have hx : (p : ℤ_[p]) ∣ x := by

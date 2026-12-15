@@ -58,7 +58,7 @@ private theorem locally_realizable_of_budget_le {F : Type} [Field F] {𝒢 : Ger
     (h : 𝒢.Admissible4 a X L k) (hL : L ≤ L') (hc : L' + endpointCutWeight a k' ≤ L + endpointCutWeight a k) :
     𝒢.Admissible4 a X L' k' := by
   obtain ⟨hs, ha, hX, hH⟩ := h
-  refine ⟨hs, ha.trans hL, hX, fun H hNonzero hS => hH H hNonzero ⟨hS.1.trans (size_mono11 hc), ?_⟩⟩
+  refine ⟨hs, ha.trans hL, hX, fun H hHMem hS => hH H hHMem ⟨hS.1.trans (size_mono11 hc), ?_⟩⟩
   exact hS.2.trans (Nat.pow_le_pow_right (by omega) (size_mono11 hc))
 
 private theorem log_jacobian_det_eq_det_mul_inv_prod {K : Type} [Field K] [CharZero K] {s : ℕ} (D : Fin s → Derivation ℚ K K)
@@ -73,30 +73,30 @@ end GermJacobianPlaceSumAssembly
 
 open GermJacobianPlaceSumAssembly in
 theorem transfer_log_jacobian_estimates : GermJacobianPlaceSumAssembly := by
-  intro hPL hSizeAux hPairNondeg hSize5 e err hDF F _ _ 𝒢 n a L β Φ hsn hR hβ hΦ hreg
+  intro hPL hSizeBound hPairNondeg hRegular e err hDF F _ _ 𝒢 n a L β Φ hsn hR hβ hΦ hreg
   classical
-  obtain ⟨hcBound3, hc3⟩ := second_weight_bounds_for_transfer a
+  obtain ⟨hc2, hc3⟩ := second_weight_bounds_for_transfer a
   have hsa : 𝒢.s ≤ a := hR.1
-  have hSqBound : 𝒢.Admissible4 a 2 L 2 :=
+  have hLocTwo : 𝒢.Admissible4 a 2 L 2 :=
     locally_realizable_of_budget_le hR le_rfl (by have := endpointCutWeight_mono_right a (show 2 ≤ 3 by norm_num); omega)
-  have hRBound : 𝒢.Admissible4 a 2 L 0 := locally_realizable_of_budget_le hR le_rfl (by simp only [endpointCutWeight_zero]; omega)
-  have hLocalTwo : 𝒢.Admissible4 a 2 (L + endpointCutWeight a 2) 2 := locally_realizable_of_budget_le hR (by omega) (by omega)
-  have hRNe : 𝒢.Admissible4 a 2 (L + endpointCutWeight a 2 + endpointCutWeight a 2) 0 :=
+  have hLocZero : 𝒢.Admissible4 a 2 L 0 := locally_realizable_of_budget_le hR le_rfl (by simp only [endpointCutWeight_zero]; omega)
+  have hLocShiftTwo : 𝒢.Admissible4 a 2 (L + endpointCutWeight a 2) 2 := locally_realizable_of_budget_le hR (by omega) (by omega)
+  have hLocDoubleShift : 𝒢.Admissible4 a 2 (L + endpointCutWeight a 2 + endpointCutWeight a 2) 0 :=
     locally_realizable_of_budget_le hR (by omega) (by simp only [endpointCutWeight_zero]; omega)
-  have hSizeSpec3 := hSizeAux F 𝒢 a 2 L
-  have hSimplex : ∀ i, 𝒢.weightedSimplex 2 L (𝒢.T i) := (hSizeSpec3.2.1 le_rfl).2
-  have hDT : ∀ s i, 𝒢.weightedSimplex 2 L (𝒢.D s (𝒢.T i)) := (hSizeSpec3.2.1 le_rfl).1.2
-  have hT4 : ∀ i, 𝒢.T i ∈ 𝒢.z.A := 𝒢.mem
+  have hSizeSpec := hSizeBound F 𝒢 a 2 L
+  have hTWeighted : ∀ i, 𝒢.weightedSimplex 2 L (𝒢.T i) := (hSizeSpec.2.1 le_rfl).2
+  have hDTWeighted : ∀ s i, 𝒢.weightedSimplex 2 L (𝒢.D s (𝒢.T i)) := (hSizeSpec.2.1 le_rfl).1.2
+  have hTMem : ∀ i, 𝒢.T i ∈ 𝒢.z.A := 𝒢.mem
   have hDerivWeighted : ∀ s (f : 𝒢.K), 𝒢.weightedSimplex 2 L f → 𝒢.weightedSimplex 2 (L + endpointCutWeight a 2) (𝒢.D s f) :=
-    fun s f hf => hSizeSpec3.2.2.2.2.2.1 f (𝒢.D s) hSqBound hf (hDT s)
-  have hPolyBound4 : ∀ u : Φ, ∃ P : MvPolynomial (Option (Fin 𝒢.s)) ℤ, Small2 2 (size (L + endpointCutWeight a 2)) P ∧
+    fun s f hf => hSizeSpec.2.2.2.2.2.1 f (𝒢.D s) hLocTwo hf (hDTWeighted s)
+  have hPolyExists : ∀ u : Φ, ∃ P : MvPolynomial (Option (Fin 𝒢.s)) ℤ, Small2 2 (size (L + endpointCutWeight a 2)) P ∧
       aeval (fun o : Option (Fin 𝒢.s) => o.elim (u : 𝒢.K) 𝒢.T) P = 0 ∧
       aeval (fun o : Option (Fin 𝒢.s) => 𝒢.z.val (o.elim (u : 𝒢.K) 𝒢.T)) (pderiv none P) ≠ 0 := by
     intro u
-    refine (hSize5 F 𝒢 (Fin 𝒢.s) 𝒢.T).2 a 2 L u hSqBound 𝒢.basis.1 hSimplex (hreg u u.2) fun d hd => ?_
-    rw [hSizeSpec3.2.2.1 d]
+    refine (hRegular F 𝒢 (Fin 𝒢.s) 𝒢.T).2 a 2 L u hLocTwo 𝒢.basis.1 hTWeighted (hreg u u.2) fun d hd => ?_
+    rw [hSizeSpec.2.2.1 d]
     simp [hd]
-  choose P hPBound15 hPRel hEach3 using hPolyBound4
+  choose P hPBound15 hPRel hEach3 using hPolyExists
   let x : Fin 𝒢.s ⊕ Φ → F := Sum.elim (fun i => 𝒢.z.val (𝒢.T i)) fun u => 𝒢.z.val (u : 𝒢.K)
   let v : Fin 𝒢.s → Fin 𝒢.s ⊕ Φ → F := fun s =>
     Sum.elim (fun t => if s = t then 1 else 0) fun u => 𝒢.z.val (𝒢.D s (u : 𝒢.K))
@@ -117,8 +117,8 @@ theorem transfer_log_jacobian_estimates : GermJacobianPlaceSumAssembly := by
     intro l o
     cases o with
     | none => exact (hreg l l.2).1
-    | some t => exact hT4 t
-  have hVal2 : ∀ (l : Φ) (Q : MvPolynomial (Option (Fin 𝒢.s)) ℤ), aeval (x ∘ f l) Q =
+    | some t => exact hTMem t
+  have hAevalComp : ∀ (l : Φ) (Q : MvPolynomial (Option (Fin 𝒢.s)) ℤ), aeval (x ∘ f l) Q =
       𝒢.z.val (aeval (fun o : Option (Fin 𝒢.s) => o.elim (l : 𝒢.K) 𝒢.T) Q) := by
     intro l Q
     rw [hxf, (aeval_mem_and_val_aeval12 𝒢.z _ (hgA l) Q).2]
@@ -126,7 +126,7 @@ theorem transfer_log_jacobian_estimates : GermJacobianPlaceSumAssembly := by
   have hdiag : ∀ l, off_lines_criterion P l = rename (f l) (P l) := fun _ => rfl
   have hpd : ∀ l o, pderiv (f l o) (off_lines_criterion P l) = rename (f l) (pderiv o (P l)) :=
     fun l o => by rw [hdiag, pderiv_rename (hf l)]
-  have hOffDiagPderiv : ∀ (l j : Φ), j ≠ l → pderiv (.inr j) (off_lines_criterion P l) = 0 := by
+  have hPderivZero : ∀ (l j : Φ), j ≠ l → pderiv (.inr j) (off_lines_criterion P l) = 0 := by
     intro l j hjl
     apply pderiv_eq_zero_of_notMem_vars
     intro hm
@@ -134,10 +134,10 @@ theorem transfer_log_jacobian_estimates : GermJacobianPlaceSumAssembly := by
     cases o with
     | none => exact hjl (Sum.inr_injective ho).symm
     | some t => cases ho
-  have hZeroTerm : 𝒢.z.val 0 = 0 := val_zero2 𝒢.z
+  have hzZero : 𝒢.z.val 0 = 0 := val_zero2 𝒢.z
   have htan : IsTangentData (off_lines_criterion P) x v := by
     refine ⟨fun l => ?_, ?_, fun _ _ => rfl, fun s l => ?_⟩
-    · rw [hdiag, aeval_rename, hVal2, hPRel, hZeroTerm]
+    · rw [hdiag, aeval_rename, hAevalComp, hPRel, hzZero]
     · have hM : (Matrix.of fun i j : Φ => aeval x (pderiv (.inr j) (off_lines_criterion P i))) =
           Matrix.diagonal fun i => aeval (x ∘ f i) (pderiv none (P i)) := by
         ext i j
@@ -145,32 +145,32 @@ theorem transfer_log_jacobian_estimates : GermJacobianPlaceSumAssembly := by
         · subst hij
           simp only [Matrix.of_apply, Matrix.diagonal_apply_eq]
           rw [show (Sum.inr i : Fin 𝒢.s ⊕ Φ) = f i none from rfl, hpd, aeval_rename]
-        · rw [Matrix.of_apply, Matrix.diagonal_apply_ne _ hij, hOffDiagPderiv i j (Ne.symm hij), map_zero]
+        · rw [Matrix.of_apply, Matrix.diagonal_apply_ne _ hij, hPderivZero i j (Ne.symm hij), map_zero]
       rw [hM, Matrix.det_diagonal]
       refine Finset.prod_ne_zero_iff.mpr fun i _ => ?_
       rw [hxf]
       exact hEach3 i
     · rw [Fintype.sum_sum_type,
-        Finset.sum_eq_single l (fun j _ hj => by rw [hOffDiagPderiv l j hj, map_zero, mul_zero]) (by simp)]
+        Finset.sum_eq_single l (fun j _ hj => by rw [hPderivZero l j hj, map_zero, mul_zero]) (by simp)]
       have hinl : ∀ t, pderiv (Sum.inl t) (off_lines_criterion P l) = rename (f l) (pderiv (some t) (P l)) :=
         fun t => hpd l (some t)
       have hinr : pderiv (Sum.inr l) (off_lines_criterion P l) = rename (f l) (pderiv none (P l)) := hpd l none
-      simp only [hinl, hinr, aeval_rename, hVal2]
+      simp only [hinl, hinr, aeval_rename, hAevalComp]
       simp only [v, Sum.elim_inl, Sum.elim_inr, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
         Finset.mem_univ, ite_true]
       set g : Option (Fin 𝒢.s) → 𝒢.K := fun o => o.elim (l : 𝒢.K) 𝒢.T
       have hchain := derivation_aeval_eq_sum_pderiv14 (𝒢.D s) g (P l)
       rw [hPRel l, map_zero, Fintype.sum_option] at hchain
-      have hDual7 : ∀ t, 𝒢.D s (𝒢.T t) = if s = t then 1 else 0 := 𝒢.dual s
+      have hDual : ∀ t, 𝒢.D s (𝒢.T t) = if s = t then 1 else 0 := 𝒢.dual s
       have hg0 : g none = l := rfl
       have hgs : ∀ t, g (some t) = 𝒢.T t := fun _ => rfl
-      simp only [hg0, hgs, hDual7, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ,
+      simp only [hg0, hgs, hDual, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ,
         ite_true] at hchain
       have hA1 := (aeval_mem_and_val_aeval12 𝒢.z g (hgA l) (pderiv none (P l))).1
       have hA2 := (aeval_mem_and_val_aeval12 𝒢.z g (hgA l) (pderiv (some s) (P l))).1
       have hDA : 𝒢.D s (l : 𝒢.K) ∈ 𝒢.z.A := (hDerivWeighted s _ (hreg l l.2)).1
       have := congrArg 𝒢.z.val hchain
-      rw [hZeroTerm, mem_and_val_add 𝒢.z (mul_mem hA1 hDA) hA2, mem_and_val_mul 𝒢.z hA1 hDA] at this
+      rw [hzZero, mem_and_val_add 𝒢.z (mul_mem hA1 hDA) hA2, mem_and_val_mul 𝒢.z hA1 hDA] at this
       linear_combination -this
   rcases hDF n β (Fin 𝒢.s) Φ P (by simpa using hsn) (by simpa using hΦ)
     (fun l => ⟨(hPBound15 l).1.trans (le_trans (by rfl) (by
@@ -182,44 +182,44 @@ theorem transfer_log_jacobian_estimates : GermJacobianPlaceSumAssembly := by
   · exact Or.inl hE
   refine Or.inr fun N ℓ hℓ hfr => ?_
   choose U hUMem4 hUNonzero2 hUSpec9 using hfr
-  have hAux : ∀ (u : Fin 𝒢.s → 𝒢.K) (hu : ∀ i, u i ∈ Φ), logJacobianDet 𝒢.D u ≠ 0 →
+  have hNonvanish : ∀ (u : Fin 𝒢.s → 𝒢.K) (hu : ∀ i, u i ∈ Φ), logJacobianDet 𝒢.D u ≠ 0 →
       tangentLogMinor x v (fun t => .inr ⟨u t, hu t⟩) = 𝒢.z.val (logJacobianDet 𝒢.D u) ∧
         tangentLogMinor x v (fun t => .inr ⟨u t, hu t⟩) ≠ 0 := by
-    intro u hu hIndexJ
+    intro u hu hDetNe
     have hUWeighted : ∀ i, 𝒢.weightedSimplex 2 L (u i) := fun i => hreg _ (hu i)
     have hu0 : ∀ i, u i ≠ 0 := by
       intro i h0
-      apply hIndexJ
+      apply hDetNe
       unfold logJacobianDet
       exact Matrix.det_eq_zero_of_column_eq_zero i fun a => by simp [h0]
-    have hinv : ∀ i, 𝒢.weightedSimplex 2 (L + 1) (u i)⁻¹ := fun i => (hSizeSpec3.2.2.2.2.1 (u i) hRBound (hUWeighted i)).2
-    have hValZero : ∀ i, 𝒢.z.val (u i) ≠ 0 := fun i => (hSizeSpec3.2.2.2.2.1 (u i) hRBound (hUWeighted i)).1 (hu0 i)
-    have hEst : ∀ b i, 𝒢.weightedSimplex 2 (L + endpointCutWeight a 2) (𝒢.D b (u i)) := fun b i => hDerivWeighted b _ (hUWeighted i)
-    have hAddBound2 : ∀ b i, (Matrix.of fun b i => 𝒢.D b (u i) / u i) b i ∈ 𝒢.z.A := fun b i => by
+    have hinv : ∀ i, 𝒢.weightedSimplex 2 (L + 1) (u i)⁻¹ := fun i => (hSizeSpec.2.2.2.2.1 (u i) hLocZero (hUWeighted i)).2
+    have huValNe : ∀ i, 𝒢.z.val (u i) ≠ 0 := fun i => (hSizeSpec.2.2.2.2.1 (u i) hLocZero (hUWeighted i)).1 (hu0 i)
+    have hDuWeighted : ∀ b i, 𝒢.weightedSimplex 2 (L + endpointCutWeight a 2) (𝒢.D b (u i)) := fun b i => hDerivWeighted b _ (hUWeighted i)
+    have hRatioMem : ∀ b i, (Matrix.of fun b i => 𝒢.D b (u i) / u i) b i ∈ 𝒢.z.A := fun b i => by
       rw [Matrix.of_apply, div_eq_mul_inv]
-      exact mul_mem (hEst b i).1 (hinv i).1
+      exact mul_mem (hDuWeighted b i).1 (hinv i).1
     have heq : tangentLogMinor x v (fun t => .inr ⟨u t, hu t⟩) = 𝒢.z.val (logJacobianDet 𝒢.D u) := by
       unfold tangentLogMinor logJacobianDet
-      rw [(det_mem_and_val_det4 𝒢.z _ hAddBound2).2]
+      rw [(det_mem_and_val_det4 𝒢.z _ hRatioMem).2]
       congr 1
       ext b i
       simp only [Matrix.of_apply, Matrix.map_apply, v, x, Sum.elim_inr, div_eq_mul_inv]
-      rw [mem_and_val_mul 𝒢.z (hEst b i).1 (hinv i).1, val_inv_of_mem_of_ne_zero 𝒢.z (hUWeighted i).1 (hinv i).1 (hu0 i)]
+      rw [mem_and_val_mul 𝒢.z (hDuWeighted b i).1 (hinv i).1, val_inv_of_mem_of_ne_zero 𝒢.z (hUWeighted i).1 (hinv i).1 (hu0 i)]
     refine ⟨heq, ?_⟩
     let M : Matrix (Fin 𝒢.s) (Fin 𝒢.s) 𝒢.K := Matrix.of fun b i => 𝒢.D b (u i)
-    have hDetAux4 := (hPairNondeg F 𝒢 a 2 (L + endpointCutWeight a 2) hLocalTwo).2.1 (Fin 𝒢.s) M (by simpa using hsa)
-      fun b i => hEst b i
-    have hJ' := hIndexJ
+    have hNondeg := (hPairNondeg F 𝒢 a 2 (L + endpointCutWeight a 2) hLocShiftTwo).2.1 (Fin 𝒢.s) M (by simpa using hsa)
+      fun b i => hDuWeighted b i
+    have hJ' := hDetNe
     rw [log_jacobian_det_eq_det_mul_inv_prod] at hJ'
-    have hDetAux : 𝒢.z.val M.det ≠ 0 :=
-      ((hSizeAux F 𝒢 a 2 (L + endpointCutWeight a 2 + endpointCutWeight a 2)).2.2.2.2.1 _ hRNe hDetAux4.1).1 (left_ne_zero_of_mul hJ')
-    have hProdBound := prod_mem_and_val_prod2 𝒢.z Finset.univ (fun i => (u i)⁻¹) fun i _ => (hinv i).1
-    rw [heq, log_jacobian_det_eq_det_mul_inv_prod, mem_and_val_mul 𝒢.z hDetAux4.1.1 hProdBound.1, hProdBound.2]
-    refine mul_ne_zero hDetAux (Finset.prod_ne_zero_iff.mpr fun i _ => ?_)
+    have hDetValNe : 𝒢.z.val M.det ≠ 0 :=
+      ((hSizeBound F 𝒢 a 2 (L + endpointCutWeight a 2 + endpointCutWeight a 2)).2.2.2.2.1 _ hLocDoubleShift hNondeg.1).1 (left_ne_zero_of_mul hJ')
+    have hProdInv := prod_mem_and_val_prod2 𝒢.z Finset.univ (fun i => (u i)⁻¹) fun i _ => (hinv i).1
+    rw [heq, log_jacobian_det_eq_det_mul_inv_prod, mem_and_val_mul 𝒢.z hNondeg.1.1 hProdInv.1, hProdInv.2]
+    refine mul_ne_zero hDetValNe (Finset.prod_ne_zero_iff.mpr fun i _ => ?_)
     rw [val_inv_of_mem_of_ne_zero 𝒢.z (hUWeighted i).1 (hinv i).1 (hu0 i)]
-    exact inv_ne_zero (hValZero i)
+    exact inv_ne_zero (huValNe i)
   let B := {I : Fin 𝒢.s → Fin 𝒢.s ⊕ Φ // tangentLogMinor x v I ≠ 0}
-  let c : IndexSet F → B := fun w => ⟨fun t => .inr ⟨U w t, hUMem4 w t⟩, (hAux (U w) (hUMem4 w) (hUNonzero2 w)).2⟩
+  let c : IndexSet F → B := fun w => ⟨fun t => .inr ⟨U w t, hUMem4 w t⟩, (hNonvanish (U w) (hUMem4 w) (hUNonzero2 w)).2⟩
   have hxB : ∀ (I : B) t, x (I.1 t) ≠ 0 := by
     intro I t h0
     apply I.2
@@ -228,12 +228,12 @@ theorem transfer_log_jacobian_estimates : GermJacobianPlaceSumAssembly := by
   have key := PairInequalityTransfer.finsum_le_place_log_sum_add_error hPL (fun I : B => tangentLogMinor x v I.1)
     (fun (I : B) t => x (I.1 t)) (fun I => I.2) hxB c N ℓ hℓ fun w => by
       have h := hUSpec9 w
-      rw [← (hAux (U w) (hUMem4 w) (hUNonzero2 w)).1] at h
+      rw [← (hNonvanish (U w) (hUMem4 w) (hUNonzero2 w)).1] at h
       exact h
   have hF := hCase11 (fun w => (c (.inl w)).1) (fun w => (c (.inr w)).1) (fun w => (c _).2)
     fun w => (c _).2
   change _ ≤ 1 / 2 ^ β * ∑ i, logHeight₁ (𝒢.z.val (𝒢.T i)) + _ at hF
-  have hFrameEstimate : placeLogSum (fun I : B => tangentLogMinor x v I.1) (fun (I : B) t => x (I.1 t))
+  have hSystem : placeLogSum (fun I : B => tangentLogMinor x v I.1) (fun (I : B) t => x (I.1 t))
       (fun w => c (.inl w)) (fun w => c (.inr w)) = placeLogSum (tangentLogMinor x v) (fun I s => x (I s))
       (fun w => (c (.inl w)).1) (fun w => (c (.inr w)).1) := rfl
   linarith

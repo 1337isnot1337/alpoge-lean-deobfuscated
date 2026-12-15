@@ -49,22 +49,22 @@ private theorem neg_log_norm_le_of_log_sum_le (hL : ProductFormulaProperties) {F
     linarith
   have hb := hnz b (left_ne_zero_of_mul hbjNeZero)
   have hj := hnz j (right_ne_zero_of_mul hbjNeZero)
-  have hProdBound : Real.log (∏ i, w.norm (u i)) = ∑ i, Real.log (w.norm (u i)) :=
+  have hLogProd : Real.log (∏ i, w.norm (u i)) = ∑ i, Real.log (w.norm (u i)) :=
     Real.log_prod fun i _ => (hnz _ (hu i)).ne'
-  have hProdPos4 : 0 < ∏ i, w.norm (u i) := Finset.prod_pos fun i _ => hnz _ (hu i)
-  have hlog : 0 ≤ Real.log (w.bound N) + Real.log (w.norm b) + Real.log (w.norm j) := by
+  have hProdPos : 0 < ∏ i, w.norm (u i) := Finset.prod_pos fun i _ => hnz _ (hu i)
+  have hLogNonneg : 0 ≤ Real.log (w.bound N) + Real.log (w.norm b) + Real.log (w.norm j) := by
     rw [← Real.log_mul hN.ne' hb.ne', ← Real.log_mul (mul_pos hN hb).ne' hj.ne', mul_assoc, ← (h1 w b j).1]
     exact Real.log_nonneg hbj
-  rw [Real.log_div hj.ne' hProdPos4.ne', hProdBound, log_bound_pow_succ_mul hL]
+  rw [Real.log_div hj.ne' hProdPos.ne', hLogProd, log_bound_pow_succ_mul hL]
   linarith
 
 private theorem finitePlace_one_add_of_lt_one {F : Type} [Field F] [NumberField F] (v : FinitePlace F) {y : F}
     (hy : v y < 1) : v (1 + y) = 1 := by
-  have hInd2 : v (1 + y) ≤ 1 := (FinitePlace.add_le v 1 y).trans (max_le (map_one v).le hy.le)
+  have hNormLe : v (1 + y) ≤ 1 := (FinitePlace.add_le v 1 y).trans (max_le (map_one v).le hy.le)
   have h := FinitePlace.add_le v (1 + y) (-y)
   rw [add_neg_cancel_right, map_one, map_neg_eq_map] at h
   rcases le_max_iff.mp h with h' | h'
-  · exact le_antisymm hInd2 h'
+  · exact le_antisymm hNormLe h'
   · exact absurd h' (not_le.mpr hy)
 
 theorem exists_shift_weighted_dist_le (hL : ProductFormulaProperties) {F : Type} [Field F] [NumberField F] (w : IndexSet F) {n : ℕ} (y : Fin n → F)
@@ -76,12 +76,12 @@ theorem exists_shift_weighted_dist_le (hL : ProductFormulaProperties) {F : Type}
   obtain ⟨h1, h2, -, -, -⟩ := hL F
   have hnz : ∀ x : F, x ≠ 0 → 0 < w.norm x := fun x hx =>
     lt_of_le_of_ne (h1 w x x).2.2.1 fun h => hx ((h1 w x x).2.2.2.1.mp h.symm)
-  have hMBound : 0 ≤ Real.log (w.bound M) := Real.log_nonneg (h2 w M M).1
-  have hLogEstimate2 : ∑ i, Real.log (w.norm (y i)) ≤ n * Real.log (w.bound M) := by
+  have hLogBound : 0 ≤ Real.log (w.bound M) := Real.log_nonneg (h2 w M M).1
+  have hLogSumLe : ∑ i, Real.log (w.norm (y i)) ≤ n * Real.log (w.bound M) := by
     calc ∑ i, Real.log (w.norm (y i)) ≤ ∑ _i : Fin n, Real.log (w.bound M) :=
           Finset.sum_le_sum fun i _ => Real.log_le_log (hnz _ (hy0 i)) (hy i)
       _ = n * Real.log (w.bound M) := by simp
-  have hClosed4 : nonUnitLogNorm w y ≤ w.logNorm2 := by
+  have hLogNormLe : nonUnitLogNorm w y ≤ w.logNorm2 := by
     unfold nonUnitLogNorm
     split_ifs
     · exact le_rfl
@@ -94,7 +94,7 @@ theorem exists_shift_weighted_dist_le (hL : ProductFormulaProperties) {F : Type}
     simp only [Finset.notMem_empty, ↓reduceIte]
     exact neg_log_norm_le_of_log_sum_le hL w y j b M N hy0 hbj (by linarith)
   cases w with
-  | inl v => exact hempty (hClosed4.trans hMBound)
+  | inl v => exact hempty (hLogNormLe.trans hLogBound)
   | inr v =>
     by_cases hM1 : IndexSet.bound (Sum.inr v) M = 1
     · have hy1 : ∀ i, v (y i) ≤ 1 := fun i => (hy i).trans_eq hM1
@@ -105,9 +105,9 @@ theorem exists_shift_weighted_dist_le (hL : ProductFormulaProperties) {F : Type}
         split_ifs with hi
         · exact finitePlace_one_add_of_lt_one v ((hS i).mp hi)
         · exact le_antisymm (hy1 i) (not_lt.mp fun h => hi ((hS i).mpr h))
-      have huOne2 : ∀ i, IndexSet.norm (Sum.inr v) (if i ∈ S then 1 + y i else y i) = 1 := hu1
+      have hNormEqOne : ∀ i, IndexSet.norm (Sum.inr v) (if i ∈ S then 1 + y i else y i) = 1 := hu1
       have hc : nonUnitLogNorm (Sum.inr v) (fun i => if i ∈ S then 1 + y i else y i) = 0 := by
-        simp only [nonUnitLogNorm, huOne2, ne_eq, not_true_eq_false, exists_false, ↓reduceIte]
+        simp only [nonUnitLogNorm, hNormEqOne, ne_eq, not_true_eq_false, exists_false, ↓reduceIte]
       refine ⟨S, fun i hi h => ?_, neg_log_norm_le_of_log_sum_le hL _ _ j b M N (fun i h => ?_) hbj ?_⟩
       · have := hu1 i
         simp only [hi, ↓reduceIte] at this
@@ -116,7 +116,7 @@ theorem exists_shift_weighted_dist_le (hL : ProductFormulaProperties) {F : Type}
       · have := hu1 i
         rw [h, map_zero] at this
         exact zero_ne_one this
-      · simp only [huOne2, Real.log_one, Finset.sum_const_zero, hc, hM1, mul_zero, add_zero, le_refl]
-    · exact hempty (hClosed4.trans ((h2 _ M M).2.2.2 hM1))
+      · simp only [hNormEqOne, Real.log_one, Finset.sum_const_zero, hc, hM1, mul_zero, add_zero, le_refl]
+    · exact hempty (hLogNormLe.trans ((h2 _ M M).2.2.2 hM1))
 
 end ArithmeticCore.Complete2.TruncatedLogJacobianTransfer

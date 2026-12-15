@@ -13,9 +13,9 @@ variable {k S T : Type*} [CommRing k] [CommRing S] [CommRing T]
 theorem map_deriv_eq_of_map_eq (f : S →ₐ[k] T) (D : Derivation k S S)
     (hD : ∀ s ∈ RingHom.ker f.toRingHom, D s ∈ RingHom.ker f.toRingHom)
     {s s' : S} (h : f s = f s') : f (D s) = f (D s') := by
-  have hKer : s - s' ∈ RingHom.ker f.toRingHom := by
+  have hSubKer : s - s' ∈ RingHom.ker f.toRingHom := by
     simp [RingHom.mem_ker, h]
-  have hD' := hD _ hKer
+  have hD' := hD _ hSubKer
   rw [RingHom.mem_ker, map_sub D s s'] at hD'
   have h2 : f (D s) - f (D s') = 0 := by
     rw [← map_sub f (D s) (D s')]

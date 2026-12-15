@@ -34,8 +34,7 @@ private theorem hundred_mul_cube_le_baseGrowth (b : ℕ) : 100 * (b + 1) ^ 3 ≤
   calc 100 * (b + 1) ^ 3 ≤ (b + 2) ^ 97 * (b + 2) ^ 3 := Nat.mul_le_mul h2 h1
     _ = baseGrowth 0 b := by simp only [baseGrowth]; ring
 
-private theorem baseGrowth_le_importedBound (hF : GrowthIterationProperties) (b : ℕ) : baseGrowth 0 b ≤
-    importedProjectiveLevelBound 0 2 b := by
+private theorem baseGrowth_le_importedBound (hF : GrowthIterationProperties) (b : ℕ) : baseGrowth 0 b ≤ importedProjectiveLevelBound 0 2 b := by
   have h := ((hF 0).2.2 (baseGrowth 0) (hF 0).1).1 1 (9 ^ 2) b b (by norm_num) le_rfl
   rw [Function.iterate_one] at h
   exact h
@@ -51,7 +50,7 @@ private theorem hundred_mul_sq_le_importedBound (hF : GrowthIterationProperties)
     _ ≤ importedProjectiveLevelBound 0 2 g := baseGrowth_le_importedBound hF g
 
 theorem field_constant_bound_from_growth : FieldConstantBoundFromGrowth := by
-  intro hF F _ _ K W g γ _ c J hK hW hIndexJ
+  intro hF F _ _ K W g γ _ c J hK hW hGBound
   have hN : ((100 * (K + 1) * (W + 1) ^ 2 : ℕ) : ℝ) ≤ (importedProjectiveLevelBound 0 2 g : ℝ) := by
     exact_mod_cast hundred_mul_sq_le_importedBound hF hK hW
   have he := fieldHeightConstant_nonneg2 F
@@ -61,6 +60,6 @@ theorem field_constant_bound_from_growth : FieldConstantBoundFromGrowth := by
       ≤ (importedProjectiveLevelBound 0 2 g : ℝ) * fieldConstant2 F := mul_le_mul_of_nonneg_right hN he
     _ ≤ (importedProjectiveLevelBound 0 2 g : ℝ) * (height2 c + fieldConstant2 F) :=
         mul_le_mul_of_nonneg_left (by linarith) hL
-    _ ≤ J := hIndexJ
+    _ ≤ J := hGBound
 
 end ArithmeticCore.FixedDegree2

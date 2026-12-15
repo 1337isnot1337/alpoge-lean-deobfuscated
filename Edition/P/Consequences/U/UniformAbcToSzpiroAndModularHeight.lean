@@ -78,7 +78,7 @@ private lemma szpiro_bound_of_uniform (hN : PointwiseAbcCurveHeightBound) (hU : 
     have h2 : A * (1 + log |(discr F : ℝ)|) ≤ max A 0 * (1 + log |(discr F : ℝ)|) :=
       mul_le_mul_of_nonneg_right hm (by linarith)
     linarith
-  have hGrowth : 9 * (6 + δ) ≤ 9 * (6 + δ) * (1 + log |(discr F : ℝ)|) := by nlinarith
+  have hScaleLe : 9 * (6 + δ) ≤ 9 * (6 + δ) * (1 + log |(discr F : ℝ)|) := by nlinarith
   linarith
 
 private lemma szpiro_discr_bound_of_uniform (hN : PointwiseAbcCurveHeightBound) (hU : UniformNumberFieldAbc) :

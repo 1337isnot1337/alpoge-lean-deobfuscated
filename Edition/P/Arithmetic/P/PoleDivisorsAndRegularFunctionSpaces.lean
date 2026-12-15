@@ -66,13 +66,13 @@ theorem exists_section_attaining_orders {D : Divisor3 k L} (hD : 2 * (genus2 k L
     ∃ f ∈ combinedStageValue D, f ≠ 0 ∧ ∀ P ∈ S, P.ord2 f = -D P := by
   classical
   obtain ⟨P₀⟩ := (inferInstance : Nonempty (Place2 k L))
-  have hDrop (P : Place2 k L) : ¬combinedStageValue D ≤ combinedStageValue (D - point2 P) := fun hle => by
+  have hStageDrop (P : Place2 k L) : ¬combinedStageValue D ≤ combinedStageValue (D - point2 P) := fun hle => by
     have e := riemann_roch_eq_of_degree_ge (D := D) (by omega)
     have e' := riemann_roch_eq_of_degree_ge (D := D - point2 P) (by rw [map_sub, Finsupp.degree_single]; omega)
     have hm : divisorSpaceDimension D ≤ divisorSpaceDimension (D - point2 P) := Submodule.finrank_mono hle
     rw [map_sub, Finsupp.degree_single] at e'
     omega
-  obtain ⟨f, hf, hS⟩ := exists_simultaneous_valuation_eq le_rfl (insert P₀ S) fun P _ => hDrop P
+  obtain ⟨f, hf, hS⟩ := exists_simultaneous_valuation_eq le_rfl (insert P₀ S) fun P _ => hStageDrop P
   refine ⟨f, hf, fun h => ?_, fun P hP => ord_eq_neg_of_valuation_eq_exp (hS P (Finset.mem_insert_of_mem hP))⟩
   have := hS P₀ (Finset.mem_insert_self _ _)
   rw [h, map_zero] at this
@@ -99,8 +99,7 @@ theorem regular_iff_eventually_mem_pole_space {t f : L} :
   · intro hf
     rcases eq_or_ne f 0 with rfl | hfNeZero3
     · exact ⟨0, fun _ _ => zero_mem _⟩
-    refine ⟨∑ P ∈ (principalDivisorOfFunction k t)⁻.support, (-P.ord2 f).toNat, fun m hm =>
-        (mem_riemann_roch_iff_neg_le_order hfNeZero3).2 fun P => ?_⟩
+    refine ⟨∑ P ∈ (principalDivisorOfFunction k t)⁻.support, (-P.ord2 f).toNat, fun m hm => (mem_riemann_roch_iff_neg_le_order hfNeZero3).2 fun P => ?_⟩
     rw [Finsupp.smul_apply, nsmul_eq_mul, pole_divisor_apply]
     by_cases hP : P.1 t ≤ 1
     · have h1 := (P.order_nonneg_iff_valuation_le_one2 f).2 (hf P hP)
@@ -122,36 +121,33 @@ theorem regular_iff_eventually_mem_pole_space {t f : L} :
     rwa [Finsupp.smul_apply, pole_divisor_eq_zero_iff.2 hP, smul_zero, WithZero.exp_zero] at this
 
 theorem mem_pole_space_iff_regular_both {t f : L} (ht : t ≠ 0) (m : ℕ) :
-    f ∈ combinedStageValue (m • (principalDivisorOfFunction k t)⁻) ↔ f ∈ affineRegularRing k t ∧
-        f * t⁻¹ ^ m ∈ affineRegularRing k t⁻¹ := by
+    f ∈ combinedStageValue (m • (principalDivisorOfFunction k t)⁻) ↔ f ∈ affineRegularRing k t ∧ f * t⁻¹ ^ m ∈ affineRegularRing k t⁻¹ := by
   rcases eq_or_ne f 0 with rfl | hfNeZero3
   · simp only [zero_mem, zero_mul, and_self]
   have hu : t⁻¹ ^ m ≠ 0 := pow_ne_zero _ (inv_ne_zero ht)
-  have hValEq (P : Place2 k L) : P.ord2 (f * t⁻¹ ^ m) = P.ord2 f - m * P.ord2 t := by
+  have hOrderMulInvPow (P : Place2 k L) : P.ord2 (f * t⁻¹ ^ m) = P.ord2 f - m * P.ord2 t := by
     rw [P.order_mul3 hfNeZero3 hu, inv_pow, ← zpow_natCast, ← zpow_neg, P.order_zpow2]
     ring
-  simp only [mem_riemann_roch_iff_neg_le_order hfNeZero3, mem_affine_regular_ring,
-      ← Place2.order_nonneg_iff_valuation_le_one2, order_inv7, hValEq, Finsupp.smul_apply,
+  simp only [mem_riemann_roch_iff_neg_le_order hfNeZero3, mem_affine_regular_ring, ← Place2.order_nonneg_iff_valuation_le_one2, order_inv7, hOrderMulInvPow, Finsupp.smul_apply,
     nsmul_eq_mul, pole_divisor_apply, ← forall_and]
   exact forall_congr' fun P => neg_mul_max_iff m _ _
 
 theorem eventually_exists_simple_zero_section {t : L} (ht : Transcendental k t) {Q : Place2 k L} (hQ : Q.1 t ≤ 1) :
-    ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ S : Finset (Place2 k L), ∃ b ∈ combinedStageValue (m • (principalDivisorOfFunction k t)⁻),
-        b ≠ 0 ∧ Q.ord2 b = 1 ∧
+    ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ S : Finset (Place2 k L), ∃ b ∈ combinedStageValue (m • (principalDivisorOfFunction k t)⁻), b ≠ 0 ∧ Q.ord2 b = 1 ∧
       ∀ Q' ∈ S, Q' ≠ Q → Q'.ord2 b = -(m • (principalDivisorOfFunction k t)⁻) Q' := by
   classical
   refine ⟨2 * genus2 k L + 1, fun m hm S => ?_⟩
   have hH : 0 < (principalDivisorOfFunction k t)⁻.degree := pole_divisor_degree_pos ht
-  have hQNonneg : (principalDivisorOfFunction k t)⁻ Q = 0 := pole_divisor_eq_zero_iff.2 hQ
+  have hNegPartZero : (principalDivisorOfFunction k t)⁻ Q = 0 := pole_divisor_eq_zero_iff.2 hQ
   have hm' : 2 * (genus2 k L : ℤ) + 1 ≤ m := by exact_mod_cast hm
   obtain ⟨f, hf, hfNeZero3, hS⟩ := exists_section_attaining_orders (D := m • (principalDivisorOfFunction k t)⁻ - point2 Q)
     (by rw [map_sub, map_nsmul, Finsupp.degree_single, nsmul_eq_mul]; nlinarith) (insert Q S)
   refine ⟨f, divisor_space_mono (sub_le_self _ (Finsupp.single_nonneg.2 zero_le_one)) hf, hfNeZero3, ?_,
-    fun Q' hQ' hNonzero => ?_⟩
-  · rw [hS Q (Finset.mem_insert_self _ _), Finsupp.sub_apply, Finsupp.smul_apply, hQNonneg, smul_zero,
+    fun Q' hQ' hCoeffZero => ?_⟩
+  · rw [hS Q (Finset.mem_insert_self _ _), Finsupp.sub_apply, Finsupp.smul_apply, hNegPartZero, smul_zero,
       Finsupp.single_eq_same]
     norm_num
-  · rw [hS Q' (Finset.mem_insert_of_mem hQ'), Finsupp.sub_apply, Finsupp.single_eq_of_ne hNonzero,
+  · rw [hS Q' (Finset.mem_insert_of_mem hQ'), Finsupp.sub_apply, Finsupp.single_eq_of_ne hCoeffZero,
       sub_zero]
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

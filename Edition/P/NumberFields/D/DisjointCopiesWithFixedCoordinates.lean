@@ -22,7 +22,7 @@ structure admissibleDefect (A : LocalExpansionData) (n : ℕ) (𝒮 : Type) wher
   fintypeV : Fintype V
   decEqV : DecidableEq V
   fintypeR : Fintype R
-  instFintype8 : DecidableEq R
+  decEq3 : DecidableEq R
   Z : V → IntegerObservable
   z : V → ℝ
   w : R → 𝒮 ⊕ V → A.CoordPolynomial
@@ -32,7 +32,7 @@ structure admissibleDefect (A : LocalExpansionData) (n : ℕ) (𝒮 : Type) wher
   c : ℕ
   I : Finset CoordSlot
 
-attribute [local instance] admissibleDefect.fintypeV admissibleDefect.decEqV admissibleDefect.fintypeR admissibleDefect.instFintype8
+attribute [local instance] admissibleDefect.fintypeV admissibleDefect.decEqV admissibleDefect.fintypeR admissibleDefect.decEq3
 
 variable {A : LocalExpansionData} {n : ℕ} {𝒮 : Type} [Fintype 𝒮] [DecidableEq 𝒮]
 
@@ -76,7 +76,7 @@ def next (K : ValueContext A n) (Z₀ : 𝒮 → IntegerObservable) (z₀ : 𝒮
   fintypeV := inferInstance
   decEqV := inferInstance
   fintypeR := inferInstance
-  instFintype8 := inferInstance
+  decEq3 := inferInstance
   Z := Sum.elim s.Z (representativeOrZero K Z₀ z₀ I₀ s).2.1
   z := Sum.elim s.z s.z
   w := splitDoubledWeights s.w
@@ -119,10 +119,10 @@ theorem iteration_invariant_next {K : ValueContext A n} (hK : K.Admissible6) (hD
     have h₂ := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 60) (by norm_num)
     have h₃ : 2 ^ (l + 1 + 1) = 2 * 2 ^ (l + 1) := by rw [pow_succ, mul_comm]
     linarith [I.left_independent_input_proof]
-  obtain ⟨g', Z', I', hk, hdisj, hCoordinateDependence, hframe, hBaseRelation, hrep, hEstimate2⟩ :=
+  obtain ⟨g', Z', I', hk, hdisj, hCoordinateDependence, hframe, hFrame36, hrep, hFrameRep⟩ :=
     hD K hK Z₀ s.Z z₀ s.z I₀ s.I s.w s.a s.y s.e 100 s.c I.hCoordFamily I.hDisjoint7 hSumNonneg21 I.dep I.frame I.rep hc
   obtain ⟨_, d₁, e₁, f₁, c₁, r₁, g₁⟩ :=
-    representative_or_zero_spec ⟨(g', Z', I'), hk, hdisj, hCoordinateDependence, hframe, hBaseRelation, hrep, hEstimate2⟩
+    representative_or_zero_spec ⟨(g', Z', I'), hk, hdisj, hCoordinateDependence, hframe, hFrame36, hrep, hFrameRep⟩
   refine ⟨c₁, ?_, ?_, d₁, e₁, f₁, r₁, ?_, ?_, ?_⟩
   · rintro (α | α) <;> exact I.size α
   · change Fintype.card (s.V ⊕ s.V) ≤ 2 ^ (l + 1) * N
@@ -157,9 +157,9 @@ theorem target_and_centered_norm_bounds {K : ValueContext A n} (hK : K.Admissibl
   have hIProp := I.left_independent_input_proof
   refine ⟨(hM K hK).mono s.c _ s.y I.rep.1 (by linarith), ?_⟩
   have hcard : Fintype.card (𝒮 ⊕ s.V) ≤ K.Q ^ 60 * 2 ^ K.r := by
-    have hSetMem : Fintype.card s.V ≤ 2 ^ l * (K.Q ^ 15 * 2 ^ K.r) :=
+    have hCardVLe : Fintype.card s.V ≤ 2 ^ l * (K.Q ^ 15 * 2 ^ K.r) :=
       I.card.trans (Nat.mul_le_mul_left _ hN)
-    have hBase4 : K.Q ^ 15 * 2 ^ K.r ≤ 2 ^ l * (K.Q ^ 15 * 2 ^ K.r) :=
+    have hCardLeScaled : K.Q ^ 15 * 2 ^ K.r ≤ 2 ^ l * (K.Q ^ 15 * 2 ^ K.r) :=
       Nat.le_mul_of_pos_left _ (by positivity)
     calc Fintype.card (𝒮 ⊕ s.V) = Fintype.card 𝒮 + Fintype.card s.V := Fintype.card_sum
       _ ≤ 2 ^ (l + 1) * (K.Q ^ 15 * 2 ^ K.r) := by rw [pow_succ]; nlinarith
@@ -171,16 +171,16 @@ theorem target_and_centered_norm_bounds {K : ValueContext A n} (hK : K.Admissibl
     rintro (α | α)
     · exact hz₀ α
     · exact I.size α
-  have hFrameCond := ((hB K hK).1 (Sum.elim Z₀ s.Z) (Sum.elim z₀ s.z) 10 I.hCoordFamily hsize hcard
+  have hBoundApply := ((hB K hK).1 (Sum.elim Z₀ s.Z) (Sum.elim z₀ s.z) 10 I.hCoordFamily hsize hcard
     (by norm_num)).1
-  have hNormBound := (hR K hK (Sum.elim Z₀ s.Z) s.w s.a s.a s.y s.y s.e s.e 100 100 s.c s.c hFrameCond I.rep
+  have hRelApply := (hR K hK (Sum.elim Z₀ s.Z) s.w s.a s.a s.y s.y s.e s.e 100 100 s.c s.c hBoundApply I.rep
     I.rep (by norm_num) (by norm_num) (by linarith)).2.2.1
   have hKBound := hK.one_le_invLogPow (i := 60) le_rfl
   have h2 : (0 : ℝ) ≤ 2 ^ l := by positivity
   have hmul := mul_le_mul_of_nonneg_left hKBound h2
   have hErr := I.err
-  rw [I.gram] at hNormBound
-  linarith [(abs_sub_le_iff.1 hNormBound).1]
+  rw [I.gram] at hRelApply
+  linarith [(abs_sub_le_iff.1 hRelApply).1]
 
 section Split
 variable {K : ValueContext A n} {σ : Type} [Fintype σ] [DecidableEq σ] [IndexIntegrality σ]
@@ -200,7 +200,7 @@ theorem empty_coordinate_frame (P : A.pairConsistencyIndicator) :
   have h := congrFun hg ⟨(α, ∅), by simp⟩
   have hr : ∀ β, K.importedIteratedJumpAckermannBound σ β (α, ∅) = if α = β then 1 else 0 := fun β => by
     simp only [ValueContext.importedIteratedJumpAckermannBound, ValueContext.row]
-    split_ifs <;> simp_all [K.unitSection]
+    split_ifs <;> simp_all [K.monEmpty]
   simp only [Finset.sum_apply, Pi.smul_apply, Matrix.of_apply, hr] at h
   rw [Finset.sum_eq_single α (fun β _ hβ => by simp [Ne.symm hβ]) (by simp)] at h
   simpa using h
@@ -229,39 +229,39 @@ end DisjointCopySystem
 
 open DisjointCopySystem in
 theorem disjoint_copy_system_of_inputs : DisjointSupportSwaps := by
-  intro hM hRK hB hR hD A n K hK σ _ _ _ Z z I₀ I a y hBaseRelation hcard hdisj hDepthBound3 hCoordinateDependence hrep
+  intro hM hRK hB hR hD A n K hK σ _ _ _ Z z I₀ I a y hFrame36 hcard hdisj hDepthBound3 hCoordinateDependence hrep
   let e := split K σ
   let Z₀ : {l : σ × K.C // l.2 ≠ ∅} → IntegerObservable := fun s => Z s.1
   let z₀ : {l : σ × K.C // l.2 ≠ ∅} → ℝ := fun s => K.flipFirstBlock z s.1
   let s₀ : admissibleDefect A n {l : σ × K.C // l.2 ≠ ∅} :=
     ⟨{l : σ × K.C // ¬l.2 ≠ ∅}, σ, inferInstance, inferInstance, inferInstance, inferInstance,
       fun x => Z x.1, fun x => K.flipFirstBlock z x.1, fun α => K.importedIteratedJumpAckermannBound σ α ∘ e, a, y, K.invLogPow 60, 1, I⟩
-  have hPowLe30 : Sum.elim Z₀ s₀.Z = Z ∘ e := by
+  have hElimZEq : Sum.elim Z₀ s₀.Z = Z ∘ e := by
     funext x
     cases x <;> rfl
-  have hzE : Sum.elim z₀ s₀.z = K.flipFirstBlock z ∘ e := by
+  have hElimSmallZEq : Sum.elim z₀ s₀.z = K.flipFirstBlock z ∘ e := by
     funext x
     cases x <;> rfl
-  have hM5 : Fintype.card σ * 2 ^ K.r ≤ K.Q ^ 15 * 2 ^ K.r := Nat.mul_le_mul_right _ hcard
+  have hCardMulLe : Fintype.card σ * 2 ^ K.r ≤ K.Q ^ 15 * 2 ^ K.r := Nat.mul_le_mul_right _ hcard
   have hSumNonneg21 : ∀ s, DependsOn (Z₀ s) (I₀ : Set CoordSlot) := by
     rintro ⟨⟨α, c⟩, hc⟩
     exact hDepthBound3 α c hc
-  have hGeodesic : JointLawApproximation (Sum.elim Z₀ s₀.Z) (Sum.elim z₀ s₀.z) 0 := by
-    rw [hPowLe30, hzE]
-    exact ArithmeticCore.E.CoordIndex.box_approx_restrict Z (K.flipFirstBlock z) 0 hBaseRelation e.toEmbedding
-  have hInitialNetwork : K.WittRepresentable (Sum.elim Z₀ s₀.Z) s₀.w a y (K.invLogPow 60) 100 1 := by
-    rw [hPowLe30]
+  have hStageZero : JointLawApproximation (Sum.elim Z₀ s₀.Z) (Sum.elim z₀ s₀.z) 0 := by
+    rw [hElimZEq, hElimSmallZEq]
+    exact ArithmeticCore.E.CoordIndex.box_approx_restrict Z (K.flipFirstBlock z) 0 hFrame36 e.toEmbedding
+  have hStepHolds : K.WittRepresentable (Sum.elim Z₀ s₀.Z) s₀.w a y (K.invLogPow 60) 100 1 := by
+    rw [hElimZEq]
     have h := (hRK K hK Z (K.importedIteratedJumpAckermannBound σ)).carry (Z ∘ e) (fun v => v ∘ e.symm)
-      (fun α => K.importedIteratedJumpAckermannBound σ α ∘ e) 1 a y (K.invLogPow 60) 100 0 1 hBaseRelation.1 (adapted_reindex_equiv e Z) (coordinate_rows_intertwine_reindex e)
+      (fun α => K.importedIteratedJumpAckermannBound σ α ∘ e) 1 a y (K.invLogPow 60) 100 0 1 hFrame36.1 (adapted_reindex_equiv e Z) (coordinate_rows_intertwine_reindex e)
       (by simpa using hrep)
     simpa using h
   have h₀ : IterationInvariant K Z₀ z₀ I₀ (K.Q ^ 15 * 2 ^ K.r) (hRelation3 K.S a 0) 0 s₀ :=
-    { hCoordFamily := hGeodesic
+    { hCoordFamily := hStageZero
       size := fun _ => le_max_left _ _
       card := by
         show Fintype.card {l : σ × K.C // ¬l.2 ≠ ∅} ≤ 2 ^ 0 * (K.Q ^ 15 * 2 ^ K.r)
         rw [_root_.pow_zero, one_mul]
-        exact (card_coordinate_subtype_le (K := K) (fun l : σ × K.C => ¬l.2 ≠ ∅)).trans hM5
+        exact (card_coordinate_subtype_le (K := K) (fun l : σ × K.C => ¬l.2 ≠ ∅)).trans hCardMulLe
       hDisjoint7 := hdisj
       dep := by
         rintro ⟨⟨α, c⟩, hc⟩
@@ -269,7 +269,7 @@ theorem disjoint_copy_system_of_inputs : DisjointSupportSwaps := by
         subst hc
         exact hCoordinateDependence α
       frame := empty_coordinate_frame
-      rep := hInitialNetwork
+      rep := hStepHolds
       err := by simp [s₀]
       left_independent_input_proof := by simp [s₀]
       gram := by simp [s₀] }
@@ -277,7 +277,7 @@ theorem disjoint_copy_system_of_inputs : DisjointSupportSwaps := by
     fun l => chosen_renaming_cancels_on_base K Z₀ z₀ I₀ _, rfl, fun _ => rfl, ?_⟩
   intro l hl
   exact target_and_centered_norm_bounds hK hM hB hR (fun _ => le_max_left _ _)
-    ((card_coordinate_subtype_le (K := K) (fun l : σ × K.C => l.2 ≠ ∅)).trans hM5) le_rfl hl
+    ((card_coordinate_subtype_le (K := K) (fun l : σ × K.C => l.2 ≠ ∅)).trans hCardMulLe) le_rfl hl
     (iteration_invariant_of_le hK hD hSumNonneg21 h₀ l hl)
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

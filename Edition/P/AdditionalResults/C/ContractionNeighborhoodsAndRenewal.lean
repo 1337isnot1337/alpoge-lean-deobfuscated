@@ -19,21 +19,21 @@ def InvariantNeighborhoodForContractions : Prop := ∀ N (Γ : ℕ → Set ((Fin
 def RenewalReturnDistributionSummable : Prop := ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (A : ℕ → Set Ω) (u P : ℕ → ℝ) (c : ℝ), 0 < c →
   (∀ j, MeasurableSet (A j) ∧ c ≤ μ.real (A j) ∧ ∀ m, μ.real (A j ∩ A (j + m)) ≤ u m) → u 0 = 1 → P 0 = 0 → (∀ m, 0 ≤ P m ∧ ∑ j ∈ Finset.range m, P j ≤ 1) →
   (∀ n > 0, u n ≤ ∑ m ∈ Finset.range (n + 1), P m * u (n - m)) → HasSum P 1 ∧ Summable fun m => m * P m
-def BlockDiagonalCompat : Prop := ∀ (ι : Type) [Fintype ι] (M : Set (ι → ℂ)) (π σ h : (ι → ℂ) → ℂ) (q : Polynomial ℂ) (e K : ℝ) (F : Finset ℂ), 0 < e → q ≠ 0 →
+def BadSectionCountLeRootCount : Prop := ∀ (ι : Type) [Fintype ι] (M : Set (ι → ℂ)) (π σ h : (ι → ℂ) → ℂ) (q : Polynomial ℂ) (e K : ℝ) (F : Finset ℂ), 0 < e → q ≠ 0 →
   Continuous π → Continuous σ → Continuous h → IsCompact (M ∩ π ⁻¹' closedBall 0 e) → (∀ x ∈ M, σ x ≠ 0 → ∃ s, AnalyticAt ℂ s (π x) ∧ s (π x) = x ∧
     map s (𝓝 (π x)) = 𝓝[M] x ∧ (∀ᶠ τ in 𝓝 (π x), π (s τ) = τ) ∧ HasDerivAt (fun τ => σ (s τ) ^ 2) (h x) (π x)) →
   (∀ τ ∉ F, ‖τ‖ ≤ e → ∀ T : Finset (ι → ℂ), (∀ x ∈ T, x ∈ M ∧ π x = τ) → ‖q.eval τ‖ ≤ K * ∏ x ∈ T, ‖σ x‖ ^ 2) →
   {x ∈ M | π x = 0 ∧ σ x ≠ 0 ∧ ¬ ∃ s, AnalyticOnNhd ℂ s (ball 0 e) ∧ s 0 = x ∧ ∀ τ ∈ ball (0 : ℂ) e, s τ ∈ M ∧ π (s τ) = τ ∧ σ (s τ) ≠ 0}.encard ≤
     (q.roots.filter (‖·‖ ≤ e)).card
-def UnipotentGaussianSplitting : Prop := ∀ k (R e : ℝ) (D : ℕ) (b : (Fin k → ℂ) × (Fin k → ℂ) → ℝ≥0∞), Measurable b → (∀ᵐ p : (Fin k → ℂ) × (Fin k → ℂ), ∃ T : Multiset ℂ, T.card ≤ D ∧
+def LineCountIntegralBound : Prop := ∀ k (R e : ℝ) (D : ℕ) (b : (Fin k → ℂ) × (Fin k → ℂ) → ℝ≥0∞), Measurable b → (∀ᵐ p : (Fin k → ℂ) × (Fin k → ℂ), ∃ T : Multiset ℂ, T.card ≤ D ∧
   ∀ᵐ τ : ℂ, b (p.1 + τ • p.2, p.2) ≤ (T.filter (‖· - τ‖ ≤ e)).card) →
     ∫⁻ p in ball 0 R ×ˢ ball 0 1, b p ≤ D * .ofReal (e ^ 2) * volume (ball (0 : (Fin k → ℂ)) (R + 1) ×ˢ ball (0 : (Fin k → ℂ)) 1)
-def hasMonomialDominance (ι : Type) : Type := Submodule ℂ (ι → ℂ)
-def hasMonomialDominance.s {ι : Type} (J : hasMonomialDominance ι) : Submodule ℂ (ι → ℂ) := J
-def hasMonomialDominance.d {ι : Type} [Fintype ι] (J : hasMonomialDominance ι) (v : ι → ℂ) : ℝ := infDist v (J.s : Set (ι → ℂ))
-instance (ι : Type) [Fintype ι] : TopologicalSpace (hasMonomialDominance ι) := .induced hasMonomialDominance.d inferInstance
-instance (ι : Type) [Fintype ι] : MeasurableSpace (hasMonomialDominance ι) := .comap hasMonomialDominance.d inferInstance
-def FiniteGrowthAlgebra : Prop := ∀ (ι : Type) [Fintype ι], CompactSpace (hasMonomialDominance ι) ∧ PolishSpace (hasMonomialDominance ι) ∧ BorelSpace (hasMonomialDominance ι) ∧
-  IsLocallyConstant fun J : hasMonomialDominance ι => Module.finrank ℂ J.s
+def ComplexSubspace (ι : Type) : Type := Submodule ℂ (ι → ℂ)
+def ComplexSubspace.s {ι : Type} (J : ComplexSubspace ι) : Submodule ℂ (ι → ℂ) := J
+def ComplexSubspace.d {ι : Type} [Fintype ι] (J : ComplexSubspace ι) (v : ι → ℂ) : ℝ := infDist v (J.s : Set (ι → ℂ))
+instance (ι : Type) [Fintype ι] : TopologicalSpace (ComplexSubspace ι) := .induced ComplexSubspace.d inferInstance
+instance (ι : Type) [Fintype ι] : MeasurableSpace (ComplexSubspace ι) := .comap ComplexSubspace.d inferInstance
+def ComplexSubspaceTopology : Prop := ∀ (ι : Type) [Fintype ι], CompactSpace (ComplexSubspace ι) ∧ PolishSpace (ComplexSubspace ι) ∧ BorelSpace (ComplexSubspace ι) ∧
+  IsLocallyConstant fun J : ComplexSubspace ι => Module.finrank ℂ J.s
 
 end Bound2.Z

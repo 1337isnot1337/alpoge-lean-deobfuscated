@@ -46,7 +46,7 @@ theorem boundary_center_blowup_obj_zero (s : MarkedBlowupSequenceData p I m E) (
 
 @[simp]
 theorem boundary_center_blowup_obj_succ (s : MarkedBlowupSequenceData p I m E) (h : BoundaryCenterAdmissible s) (i : ℕ) :
-    (boundaryCenterBlowup s h).obj (i + 1) = exists_tangent_cone (terminalBoundaryCenter s) :=
+    (boundaryCenterBlowup s h).obj (i + 1) = blowup2 (terminalBoundaryCenter s) :=
   singleBlowupMarked_obj_succ h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2 i
 
 @[simp]
@@ -56,27 +56,27 @@ theorem boundary_center_blowup_center_zero (s : MarkedBlowupSequenceData p I m E
 
 @[simp]
 theorem boundary_center_blowup_map_zero (s : MarkedBlowupSequenceData p I m E) (h : BoundaryCenterAdmissible s) :
-    (boundaryCenterBlowup s h).map 0 = exists_tangent_cone.proj (terminalBoundaryCenter s) :=
+    (boundaryCenterBlowup s h).map 0 = blowup2.proj (terminalBoundaryCenter s) :=
   singleBlowupMarked_map_zero h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2
 
 @[simp]
 theorem boundary_center_blowup_proj_one (s : MarkedBlowupSequenceData p I m E) (h : BoundaryCenterAdmissible s) :
-    (boundaryCenterBlowup s h).proj 1 = exists_tangent_cone.proj (terminalBoundaryCenter s) :=
+    (boundaryCenterBlowup s h).proj 1 = blowup2.proj (terminalBoundaryCenter s) :=
   singleBlowupMarked_proj_one h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2
 
 @[simp]
 theorem boundary_center_blowup_ideal_one (s : MarkedBlowupSequenceData p I m E) (h : BoundaryCenterAdmissible s) :
     (boundaryCenterBlowup s h).ideal 1 =
-      frobeniusRootMatrix ((s.ideal s.length).comap (exists_tangent_cone.proj (terminalBoundaryCenter s)))
-        ((terminalBoundaryCenter s).comap (exists_tangent_cone.proj (terminalBoundaryCenter s))) m :=
+      divideByIdealPower ((s.ideal s.length).comap (blowup2.proj (terminalBoundaryCenter s)))
+        ((terminalBoundaryCenter s).comap (blowup2.proj (terminalBoundaryCenter s))) m :=
   singleBlowupMarked_ideal_one h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2
 
 @[simp]
 theorem boundary_center_blowup_boundary_one (s : MarkedBlowupSequenceData p I m E) (h : BoundaryCenterAdmissible s) :
     (boundaryCenterBlowup s h).boundary 1 =
-      List.map (strictTransformIdeal (exists_tangent_cone.proj (terminalBoundaryCenter s)) (terminalBoundaryCenter s))
+      List.map (strictTransformIdeal (blowup2.proj (terminalBoundaryCenter s)) (terminalBoundaryCenter s))
           (s.boundary s.length) ++
-        [exceptionalIdeal (exists_tangent_cone.proj (terminalBoundaryCenter s)) (terminalBoundaryCenter s)] :=
+        [exceptionalIdeal (blowup2.proj (terminalBoundaryCenter s)) (terminalBoundaryCenter s)] :=
   singleBlowupMarked_boundary_one h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2
 
 theorem boundary_center_blowup_iso_zero_hom (s : MarkedBlowupSequenceData p I m E) (h : BoundaryCenterAdmissible s) :
@@ -115,7 +115,7 @@ theorem length_stable_iff_not_admissible (hinv : IsoTransportAxioms.{u}) (s : Ma
 
 theorem boundary_center_step_obj_succ (hinv : IsoTransportAxioms.{u}) (s : MarkedBlowupSequenceData p I m E)
     (h : BoundaryCenterAdmissible s) :
-    (boundaryCenterStep hinv s).obj (s.length + 1) = exists_tangent_cone (terminalBoundaryCenter s) := by
+    (boundaryCenterStep hinv s).obj (s.length + 1) = blowup2 (terminalBoundaryCenter s) := by
   have hlt : s.length < s.length + 1 := Nat.lt_succ_self s.length
   rw [boundary_center_step_eq_append hinv s h, append_obj_of_gt s (boundaryCenterBlowup s h) hinv hlt]
   have he : s.length + 1 - s.length = 0 + 1 := by omega
@@ -124,14 +124,14 @@ theorem boundary_center_step_obj_succ (hinv : IsoTransportAxioms.{u}) (s : Marke
 theorem boundary_center_step_ideal_succ (hinv : IsoTransportAxioms.{u}) (s : MarkedBlowupSequenceData p I m E)
     (h : BoundaryCenterAdmissible s) :
     (boundaryCenterStep hinv s).ideal (s.length + 1) =
-      (frobeniusRootMatrix ((s.ideal s.length).comap (exists_tangent_cone.proj (terminalBoundaryCenter s)))
-          ((terminalBoundaryCenter s).comap (exists_tangent_cone.proj (terminalBoundaryCenter s))) m).comap
+      (divideByIdealPower ((s.ideal s.length).comap (blowup2.proj (terminalBoundaryCenter s)))
+          ((terminalBoundaryCenter s).comap (blowup2.proj (terminalBoundaryCenter s))) m).comap
         (eqToHom (boundary_center_step_obj_succ hinv s h)) := by
   have key : ∀ d : MarkedBlowupSequenceData p I m E, d = s.append4 (boundaryCenterBlowup s h) hinv →
-      ∀ hobj : d.obj (s.length + 1) = exists_tangent_cone (terminalBoundaryCenter s),
+      ∀ hobj : d.obj (s.length + 1) = blowup2 (terminalBoundaryCenter s),
         d.ideal (s.length + 1) =
-          (frobeniusRootMatrix ((s.ideal s.length).comap (exists_tangent_cone.proj (terminalBoundaryCenter s)))
-              ((terminalBoundaryCenter s).comap (exists_tangent_cone.proj (terminalBoundaryCenter s))) m).comap (eqToHom hobj) := by
+          (divideByIdealPower ((s.ideal s.length).comap (blowup2.proj (terminalBoundaryCenter s)))
+              ((terminalBoundaryCenter s).comap (blowup2.proj (terminalBoundaryCenter s))) m).comap (eqToHom hobj) := by
     rintro d rfl hobj
     rewrite [append_ideal, appendIdeal_length_succ, boundary_center_blowup_ideal_one]
     rfl
@@ -141,26 +141,26 @@ theorem boundary_center_step_ideal_succ (hinv : IsoTransportAxioms.{u}) (s : Mar
 private theorem append_center_blowup_boundary_succ (hinv : IsoTransportAxioms.{u})
     (s : MarkedBlowupSequenceData p I m E) (h : BoundaryCenterAdmissible s) (d : MarkedBlowupSequenceData p I m E)
     (hd : d = s.append4 (boundaryCenterBlowup s h) hinv)
-    (e : d.obj (s.length + 1) = exists_tangent_cone (terminalBoundaryCenter s)) :
+    (e : d.obj (s.length + 1) = blowup2 (terminalBoundaryCenter s)) :
     d.boundary (s.length + 1) =
       List.map (fun D => D.comap (eqToHom e))
-        (List.map (strictTransformIdeal (exists_tangent_cone.proj (terminalBoundaryCenter s)) (terminalBoundaryCenter s))
+        (List.map (strictTransformIdeal (blowup2.proj (terminalBoundaryCenter s)) (terminalBoundaryCenter s))
             (s.boundary s.length) ++
-          [exceptionalIdeal (exists_tangent_cone.proj (terminalBoundaryCenter s)) (terminalBoundaryCenter s)]) := by
+          [exceptionalIdeal (blowup2.proj (terminalBoundaryCenter s)) (terminalBoundaryCenter s)]) := by
   subst hd
   refine Eq.trans (append_boundary s (boundaryCenterBlowup s h) hinv (s.length + 1)) ?_
   refine Eq.trans (appendBoundary_length_succ s (boundaryCenterBlowup s h)) ?_
   exact congrArg
-    (List.map (fun D : (exists_tangent_cone (terminalBoundaryCenter s)).IdealSheafData => D.comap (eqToHom e)))
+    (List.map (fun D : (blowup2 (terminalBoundaryCenter s)).IdealSheafData => D.comap (eqToHom e)))
     (boundary_center_blowup_boundary_one s h)
 
 theorem boundary_center_step_boundary_succ (hinv : IsoTransportAxioms.{u}) (s : MarkedBlowupSequenceData p I m E)
     (h : BoundaryCenterAdmissible s) :
     (boundaryCenterStep hinv s).boundary (s.length + 1) =
       List.map (fun D => D.comap (eqToHom (boundary_center_step_obj_succ hinv s h)))
-        (List.map (strictTransformIdeal (exists_tangent_cone.proj (terminalBoundaryCenter s)) (terminalBoundaryCenter s))
+        (List.map (strictTransformIdeal (blowup2.proj (terminalBoundaryCenter s)) (terminalBoundaryCenter s))
             (s.boundary s.length) ++
-          [exceptionalIdeal (exists_tangent_cone.proj (terminalBoundaryCenter s)) (terminalBoundaryCenter s)]) :=
+          [exceptionalIdeal (blowup2.proj (terminalBoundaryCenter s)) (terminalBoundaryCenter s)]) :=
   append_center_blowup_boundary_succ hinv s h (boundaryCenterStep hinv s)
     (boundary_center_step_eq_append hinv s h) (boundary_center_step_obj_succ hinv s h)
 
@@ -175,11 +175,11 @@ private theorem append_proj_of_length_lt (s : MarkedBlowupSequenceData p I m E)
 theorem boundary_center_step_proj_succ (hinv : IsoTransportAxioms.{u}) (s : MarkedBlowupSequenceData p I m E)
     (h : BoundaryCenterAdmissible s) :
     (boundaryCenterStep hinv s).proj (s.length + 1) =
-      eqToHom (boundary_center_step_obj_succ hinv s h) ≫ exists_tangent_cone.proj (terminalBoundaryCenter s) ≫ s.proj s.length := by
+      eqToHom (boundary_center_step_obj_succ hinv s h) ≫ blowup2.proj (terminalBoundaryCenter s) ≫ s.proj s.length := by
   have key : ∀ d : MarkedBlowupSequenceData p I m E, d = s.append4 (boundaryCenterBlowup s h) hinv →
-      ∀ hobj : d.obj (s.length + 1) = exists_tangent_cone (terminalBoundaryCenter s),
+      ∀ hobj : d.obj (s.length + 1) = blowup2 (terminalBoundaryCenter s),
         d.proj (s.length + 1) =
-          eqToHom hobj ≫ exists_tangent_cone.proj (terminalBoundaryCenter s) ≫ s.proj s.length := by
+          eqToHom hobj ≫ blowup2.proj (terminalBoundaryCenter s) ≫ s.proj s.length := by
     rintro d rfl hobj
     rewrite [append_proj,
       append_proj_of_length_lt s (boundaryCenterBlowup s h) (s.length + 1) 1 (by omega) (by omega)
@@ -415,24 +415,24 @@ theorem boundary_center_sequence_ideal (hinv : IsoTransportAxioms.{u}) (p : X �
     (MarkedBlowupSequenceData.iterateBoundaryCenterStep hinv (trivialMarkedData p I m E) n)
     (boundaryCenterSequence hinv p I m E) n hlen hpre (boundary_center_sequence_obj hinv p I m E n hn)
 
-private theorem comap_eqToHom_self {Y : Scheme.{u}} (q : Y = Y) (Z : Y.IdealSheafData) :
+private theorem comap_eq_to_hom_self {Y : Scheme.{u}} (q : Y = Y) (Z : Y.IdealSheafData) :
     Z.comap (eqToHom q) = Z := by
   simp
 
-private theorem map_comap_eqToHom_self {Y : Scheme.{u}} (q : Y = Y) (L : List Y.IdealSheafData) :
+private theorem map_comap_eq_to_hom_self {Y : Scheme.{u}} (q : Y = Y) (L : List Y.IdealSheafData) :
     List.map (fun D => D.comap (eqToHom q)) L = L := by
   induction L with
   | nil => rfl
-  | cons a l ih => rw [List.map_cons, ih, comap_eqToHom_self]
+  | cons a l ih => rw [List.map_cons, ih, comap_eq_to_hom_self]
 
 private theorem comap_comp_eqToHom {A B C : Scheme.{u}} (hAB : A = B) (hBC : B = C) (hAC : A = C)
     (D : C.IdealSheafData) :
     (D.comap (eqToHom hBC)).comap (eqToHom hAB) = D.comap (eqToHom hAC) := by
   cases hAB
   cases hBC
-  simp only [comap_eqToHom_self]
+  simp only [comap_eq_to_hom_self]
 
-private theorem map_comap_comp_eqToHom {A B C : Scheme.{u}} (hAB : A = B) (hBC : B = C)
+private theorem map_comap_eq_to_hom_trans {A B C : Scheme.{u}} (hAB : A = B) (hBC : B = C)
     (hAC : A = C) (L : List C.IdealSheafData) :
     List.map (fun D : B.IdealSheafData => D.comap (eqToHom hAB))
         (List.map (fun D : C.IdealSheafData => D.comap (eqToHom hBC)) L)
@@ -468,7 +468,7 @@ private theorem iterate_boundary_of_le_of_admissible (hinv : IsoTransportAxioms.
   induction d with
   | zero =>
       intro _ ho
-      exact (map_comap_eqToHom_self ho (s.boundary i)).symm
+      exact (map_comap_eq_to_hom_self ho (s.boundary i)).symm
   | succ d ih =>
       intro hMarked ho
       have h2 : MarkedBlowupSequenceData.BoundaryCenterAdmissible (MarkedBlowupSequenceData.iterateBoundaryCenterStep hinv s d) :=
@@ -487,7 +487,7 @@ private theorem iterate_boundary_of_le_of_admissible (hinv : IsoTransportAxioms.
       have hIh := ih (fun j hj => hMarked j (Nat.lt_succ_of_lt hj)) hPrefixObj
       exact Eq.trans hStep
         (Eq.trans (congrArg (List.map (fun D => D.comap (eqToHom hReversedObj))) hIh)
-          (map_comap_comp_eqToHom hReversedObj hPrefixObj ho (s.boundary i)))
+          (map_comap_eq_to_hom_trans hReversedObj hPrefixObj ho (s.boundary i)))
 
 private theorem boundary_transport_of_index_eq
     {p : X ⟶ Spec (CommRingCat.of k)} {I : X.IdealSheafData} {m : ℕ} {E : List X.IdealSheafData}
@@ -579,7 +579,7 @@ private theorem boundary_center_step_center_of_lt {p : X ⟶ Spec (CommRingCat.o
     have key : ∀ D : MarkedBlowupSequenceData p I m E, D = d →
         ∀ hObjEq2 : D.obj i = d.obj i, D.center i = (d.center i).comap (eqToHom hObjEq2) := by
       rintro D rfl hObjEq2
-      exact (comap_eqToHom_self hObjEq2 _).symm
+      exact (comap_eq_to_hom_self hObjEq2 _).symm
     exact key (MarkedBlowupSequenceData.boundaryCenterStep hinv d) hs e
 
 private theorem iterate_center_of_lt_length {p : X ⟶ Spec (CommRingCat.of k)}
@@ -590,7 +590,7 @@ private theorem iterate_center_of_lt_length {p : X ⟶ Spec (CommRingCat.of k)}
   induction j with
   | zero =>
       intro e
-      exact (comap_eqToHom_self e (d.center i)).symm
+      exact (comap_eq_to_hom_self e (d.center i)).symm
   | succ j ih =>
       intro e
       have e2 : (MarkedBlowupSequenceData.iterateBoundaryCenterStep hinv d j).obj i = d.obj i :=

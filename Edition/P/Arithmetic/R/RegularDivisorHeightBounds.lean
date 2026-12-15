@@ -11,8 +11,7 @@ public import P.Arithmetic.L.LocalRingsAndPointEvaluation
 
 noncomputable section
 namespace ArithmeticCore.Complete2.RegularDivisorHeightBound
-open AlgebraicGeometry NumberField TopologicalSpace ArithmeticCore.V.SchemeSetting2 ArithmeticCore.V.Vojta
-    ArithmeticCore.Complete2.Variety2
+open AlgebraicGeometry NumberField TopologicalSpace ArithmeticCore.V.SchemeSetting2 ArithmeticCore.V.Vojta ArithmeticCore.Complete2.Variety2
 
 variable {k : Type} [Field k] {V : Variety2 k}
 
@@ -185,7 +184,7 @@ private theorem setOf_bounded_finite5 (e : ℕ) (σ : Type) [Finite σ] :
       rw [← Int.natCast_natAbs]
       exact_mod_cast h1
     exact abs_le.1 h2
-  · intro H hH H' hHReal h
+  · intro H hH H' hHEq h
     ext m
     by_cases hm : ∀ i, m i ≤ e
     · have := congrFun h (fun i => ⟨m i, Nat.lt_succ_of_le (hm i)⟩)
@@ -193,7 +192,7 @@ private theorem setOf_bounded_finite5 (e : ℕ) (σ : Type) [Finite σ] :
     · push Not at hm
       obtain ⟨i, hi⟩ := hm
       rw [MvPolynomial.notMem_support_iff.1 (fun h' => absurd (hsupp H hH m h' i) (not_le.2 hi)),
-        MvPolynomial.notMem_support_iff.1 (fun h' => absurd (hsupp H' hHReal m h' i) (not_le.2 hi))]
+        MvPolynomial.notMem_support_iff.1 (fun h' => absurd (hsupp H' hHEq m h' i) (not_le.2 hi))]
 
 private theorem aeval_ne_zero_of_algebraicIndependent3 [NumberField k] {n : ℕ} {τ : Fin n → V.K}
     (hτ : AlgebraicIndependent ℚ τ)
@@ -209,8 +208,8 @@ private theorem exists_isMaximizingPair3 [NumberField k] {q s : ℕ} (𝒜 : V.A
     ∃ i, 𝒜.IsMaximizingPair P w i := by
   let M : Fin (q + 1) → ℝ := fun i => Finset.univ.fold max 1 fun j => w.norm (P.value2 (𝒜.t i j))
   obtain ⟨i, -, hi⟩ := Finset.exists_min_image Finset.univ M Finset.univ_nonempty
-  refine ⟨i, hP i, fun i' _ B hB hBounded3 j => ?_⟩
-  have h1 : M i' ≤ B := (Finset.fold_max_le B).2 ⟨hB, fun j _ => hBounded3 j⟩
+  refine ⟨i, hP i, fun i' _ B hB hLeBound6 j => ?_⟩
+  have h1 : M i' ≤ B := (Finset.fold_max_le B).2 ⟨hB, fun j _ => hLeBound6 j⟩
   exact ((Finset.le_fold_max _).2 (Or.inr ⟨j, Finset.mem_univ j, le_rfl⟩)).trans
     ((hi i' (Finset.mem_univ _)).trans h1)
 
@@ -248,20 +247,20 @@ private theorem exists_proper_closed_generic_conditions [NumberField k] (hU : Ge
     rintro (h | ⟨H, hH, h⟩)
     · exact hf h.symm
     · exact aeval_ne_zero_of_algebraicIndependent3 𝒜.independent hH.1 h
-  obtain ⟨Z₁, hFirst2, hZSub⟩ := h1 Φ hΦ h0
+  obtain ⟨Z₁, hZOneProper, hZSub⟩ := h1 Φ hΦ h0
   choose Z₂ hZNondeg3 hZMem5 using fun a => h2 (D a)
   let Z₃ : Closeds V.X := ⟨(⋂ i, ((𝒜.U i).1 : Set V.X))ᶜ,
     (isOpen_iInter_of_finite fun i => (𝒜.U i).1.isOpen).isClosed_compl⟩
-  have hNeTop7 : Z₃ ≠ ⊤ := by
+  have hZThreeNeTop : Z₃ ≠ ⊤ := by
     intro h
     have hg : genericPoint V.X ∈ Z₃ := by rw [h]; exact trivial
     exact hg (Set.mem_iInter.2 fun i => genericPoint_mem_of_mem (hNonzero i).choose_spec)
   obtain ⟨Z, hDataZ, hle⟩ := h3 (Option (Option ι)) (fun o => o.elim Z₁ fun o' => o'.elim Z₃ Z₂) (by
     rintro (_ | _ | a)
-    exacts [hFirst2, hNeTop7, hZNondeg3 a])
+    exacts [hZOneProper, hZThreeNeTop, hZNondeg3 a])
   refine ⟨Z, hDataZ, fun x hx => ⟨?_, ?_, ?_, ?_⟩⟩
-  · have hLogBound33 : x ∉ Z₃ := fun h => hx (hle (some none) h)
-    exact Set.mem_iInter.1 (not_not.1 hLogBound33)
+  · have hxNotMemZThree : x ∉ Z₃ := fun h => hx (hle (some none) h)
+    exact Set.mem_iInter.1 (not_not.1 hxNotMemZThree)
   · exact hZSub x (fun h => hx (hle none h)) f (Set.mem_insert f _)
   · exact fun a h => hx (hle (some (some a)) (hZMem5 a h))
   · exact fun H hH hb => hZSub x (fun h => hx (hle none h)) _
@@ -273,61 +272,61 @@ namespace ArithmeticCore.Complete2
 open NumberField ArithmeticCore.V.SchemeSetting2 ArithmeticCore.V.Vojta Variety2 RegularDivisorHeightBound
 
 theorem regular_divisor_height_bound : RegularDivisorHeightBound := by
-  intro hL hApprox hDual3 hHeight6 hWeil hBase8 G hIteratedEstimate k _ _ V ι _ D l n f hl hf hreg
+  intro hL hApprox hDual hHeight hWeil hBase G hIteratedEstimate k _ _ V ι _ D l n f hl hf hreg
   obtain ⟨q, s, 𝒜, hNonzero, heq⟩ := hApprox k V ι D
   choose h hh using heq
   obtain ⟨g, hg⟩ : ∃ g, 𝒜.Size2 g := by
-    choose equalityExponent hgs using fun i j => (hDual3 k V 𝒜.τ 𝒜.independent).1 (𝒜.t i j)
-    refine ⟨q + s + ∑ i, ∑ j, equalityExponent i j, Nat.le_add_right _ _, fun i j => algOfSize_mono36 ?_ (hgs i j)⟩
-    have h1 : equalityExponent i j ≤ ∑ j, equalityExponent i j :=
+    choose stepBound9 hgs using fun i j => (hDual k V 𝒜.τ 𝒜.independent).1 (𝒜.t i j)
+    refine ⟨q + s + ∑ i, ∑ j, stepBound9 i j, Nat.le_add_right _ _, fun i j => algOfSize_mono36 ?_ (hgs i j)⟩
+    have h1 : stepBound9 i j ≤ ∑ j, stepBound9 i j :=
       Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
-    have h2 : ∑ j, equalityExponent i j ≤ ∑ i, ∑ j, equalityExponent i j :=
-      Finset.single_le_sum (f := fun i => ∑ j, equalityExponent i j) (fun _ _ => Nat.zero_le _)
+    have h2 : ∑ j, stepBound9 i j ≤ ∑ i, ∑ j, stepBound9 i j :=
+      Finset.single_le_sum (f := fun i => ∑ j, stepBound9 i j) (fun _ _ => Nat.zero_le _)
         (Finset.mem_univ i)
     omega
   have hmem : ∀ i, f * ∏ a, h a i ^ n a ∈ Algebra.adjoin k (Set.range (𝒜.t i)) := fun i =>
     ((𝒜.embedCoordVars i) _).1
       (regular_mul_prod_local_equations D n f hreg (𝒜.U i) (fun a => h a i) fun a => hh a i)
-  choose N₁ hN₁ using fun i => hHeight6 k V (Fin s) (𝒜.t i) _ (hmem i) (factorialPNat (G g))
+  choose N₁ hN₁ using fun i => hHeight k V (Fin s) (𝒜.t i) _ (hmem i) (factorialPNat (G g))
   choose N₂ hN₂ using fun a i =>
     hWeil k V (D a) (l a) (𝒜.U i) (h a i) s (𝒜.t i) (hl a) (hh a i) (𝒜.embedCoordVars i)
       (factorialPNat (G g))
-  obtain ⟨Z, hDataZ, hZPow⟩ := exists_proper_closed_generic_conditions hBase8 𝒜 hNonzero (G g) D f hf
+  obtain ⟨Z, hDataZ, hZPow⟩ := exists_proper_closed_generic_conditions hBase 𝒜 hNonzero (G g) D f hf
   refine ⟨Z, ∏ i, (N₁ i * ∏ a, N₂ a i ^ (n a).natAbs), hDataZ, ?_⟩
   intro F _ _ _ P w hP
-  obtain ⟨hU4, hPf, hPs, hPointMem2⟩ := hZPow P.pt hP
+  obtain ⟨hU2, hPf, hPs, hPointSpec⟩ := hZPow P.pt hP
   have htRegular : ∀ i j, IsRegularAt2 P.pt (𝒜.t i j) := fun i j =>
-    ((𝒜.embedCoordVars i) (𝒜.t i j)).2 (Algebra.subset_adjoin ⟨j, rfl⟩) P.pt (hU4 i)
-  rcases hIteratedEstimate g k V q s 𝒜 hg F P hU4 with ⟨H, hHNonneg, hErrorBound, hEstimate11⟩ | hb
+    ((𝒜.embedCoordVars i) (𝒜.t i j)).2 (Algebra.subset_adjoin ⟨j, rfl⟩) P.pt (hU2 i)
+  rcases hIteratedEstimate g k V q s 𝒜 hg F P hU2 with ⟨H, hHNonneg, hErrorBound, hEstimate⟩ | hb
   · exfalso
-    have hWitness := (isRegularAt_aeval_and_value_aeval4 P 𝒜.τ (fun j => htRegular 0 (𝒜.base j)) H).2
-    rw [hEstimate11] at hWitness
-    exact (P.value_ne_zero_iff_isUnitAt.2 (hPointMem2 H hHNonneg hErrorBound)) hWitness
-  obtain ⟨i, hi⟩ := exists_isMaximizingPair3 𝒜 P hU4 w
-  have hBounded3 := hb w i hi
-  have h1 := (hN₁ i F P w (htRegular i) hBounded3).2
+    have hTauBound := (isRegularAt_aeval_and_value_aeval4 P 𝒜.τ (fun j => htRegular 0 (𝒜.base j)) H).2
+    rw [hEstimate] at hTauBound
+    exact (P.value_ne_zero_iff_isUnitAt.2 (hPointSpec H hHNonneg hErrorBound)) hTauBound
+  obtain ⟨i, hi⟩ := exists_isMaximizingPair3 𝒜 P hU2 w
+  have hLeBound6 := hb w i hi
+  have h1 := (hN₁ i F P w (htRegular i) hLeBound6).2
   have h2 : ∀ a, |l a F P w + Real.log (w.norm (P.value2 (h a i)))| ≤ Real.log (w.bound (N₂ a i)) :=
-    fun a => hN₂ a i F P w (hU4 i) (hPs a) hBounded3
+    fun a => hN₂ a i F P w (hU2 i) (hPs a) hLeBound6
   have hu : ∀ a, IsUnitAt2 P.pt (h a i) := fun a => by
     have he : IsUnitAt2 P.pt ((D a).eqn P.pt) := not_not.1 (hPs a)
-    have := (hh a i P.pt (hU4 i)).mul he
+    have := (hh a i P.pt (hU2 i)).mul he
     rwa [div_mul_cancel₀ _ ((D a).eqn_ne_zero P.pt)] at this
   have hne' : ∀ a, P.value2 (h a i) ≠ 0 := fun a => P.value_ne_zero_iff_isUnitAt.2 (hu a)
-  have hfNeZero2 : P.value2 f ≠ 0 := P.value_ne_zero_iff_isUnitAt.2 hPf
-  have hVal2 : P.value2 (f * ∏ a, h a i ^ n a) = P.value2 f * ∏ a, P.value2 (h a i) ^ n a := by
+  have hValueFNeZero : P.value2 f ≠ 0 := P.value_ne_zero_iff_isUnitAt.2 hPf
+  have hValueMulProd : P.value2 (f * ∏ a, h a i ^ n a) = P.value2 f * ∏ a, P.value2 (h a i) ^ n a := by
     rw [P.value_mul7 hPf.2.1 (isUnitAt_prod _ _ fun a _ => is_unit_at_zpow (hu a) (n a)).2.1,
       value_finset_prod P _ _ fun a _ => is_unit_at_zpow (hu a) (n a)]
     exact congrArg _ (Finset.prod_congr rfl fun a _ => value_zpow P (hu a) (n a))
-  have hlog : Real.log (w.norm (P.value2 (f * ∏ a, h a i ^ n a))) =
+  have hLogNormMulProd : Real.log (w.norm (P.value2 (f * ∏ a, h a i ^ n a))) =
       Real.log (w.norm (P.value2 f)) + ∑ a, (n a : ℝ) * Real.log (w.norm (P.value2 (h a i))) := by
-    rw [hVal2, log_norm_mul hL w hfNeZero2 (Finset.prod_ne_zero_iff.2 fun a _ => zpow_ne_zero _ (hne' a)),
+    rw [hValueMulProd, log_norm_mul hL w hValueFNeZero (Finset.prod_ne_zero_iff.2 fun a _ => zpow_ne_zero _ (hne' a)),
       log_norm_finset_prod hL w _ _ fun a _ => zpow_ne_zero _ (hne' a)]
     exact congrArg _ (Finset.sum_congr rfl fun a _ => log_norm_zpow hL w (hne' a) (n a))
   have hF : Real.log (w.norm (P.value2 (f * ∏ a, h a i ^ n a))) ≤ Real.log (w.bound (N₁ i)) := by
     refine Real.log_le_log (norm_pos_of_ne_zero2 hL w ?_) h1
-    rw [hVal2]
-    exact mul_ne_zero hfNeZero2 (Finset.prod_ne_zero_iff.2 fun a _ => zpow_ne_zero _ (hne' a))
-  have hPointwise : ∀ a, -((n a : ℝ) * Real.log (w.norm (P.value2 (h a i)))) ≤
+    rw [hValueMulProd]
+    exact mul_ne_zero hValueFNeZero (Finset.prod_ne_zero_iff.2 fun a _ => zpow_ne_zero _ (hne' a))
+  have hNegLogTermLe : ∀ a, -((n a : ℝ) * Real.log (w.norm (P.value2 (h a i)))) ≤
       (n a : ℝ) * l a F P w + ((n a).natAbs : ℝ) * Real.log (w.bound (N₂ a i)) := by
     intro a
     have habs : -((n a : ℝ) * (l a F P w + Real.log (w.norm (P.value2 (h a i))))) ≤
@@ -346,7 +345,7 @@ theorem regular_divisor_height_bound : RegularDivisorHeightBound := by
     exact Finset.single_le_sum
       (f := fun i => Real.log (w.bound (N₁ i * ∏ a, N₂ a i ^ (n a).natAbs)))
       (fun _ _ => log_bound_nonneg2 hL w _) (Finset.mem_univ i)
-  have hsum := Finset.sum_le_sum fun a (_ : a ∈ Finset.univ) => hPointwise a
+  have hsum := Finset.sum_le_sum fun a (_ : a ∈ Finset.univ) => hNegLogTermLe a
   rw [Finset.sum_add_distrib, Finset.sum_neg_distrib] at hsum
   linarith
 

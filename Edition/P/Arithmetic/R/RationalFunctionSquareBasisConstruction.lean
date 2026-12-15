@@ -111,10 +111,10 @@ omit [IsAlgClosed K] in
 theorem sq_sum_max_of_order_generator (w : Valuation (RatFunc K) Γ) (t : RatFunc K) (e : ℤ) (he : e ≠ 0)
     (ht : secondaryOrder (w t) = e) (hd : ∀ g, g ≠ 0 → e ∣ secondaryOrder (w g)) (A B : RatFunc K) :
     w (A ^ 2 + t * B ^ 2) = max (w A ^ 2) (w t * w B ^ 2) := by
-  have exists_period_representation2 : secondaryOrder (w 0) = 0 := by simp [secondaryOrder]
+  have hOrderZero23 : secondaryOrder (w 0) = 0 := by simp [secondaryOrder]
   have hTNeZero : t ≠ 0 := by
     rintro rfl
-    exact he (ht.symm.trans exists_period_representation2)
+    exact he (ht.symm.trans hOrderZero23)
   by_cases hA : A = 0
   · simp [hA]
   by_cases hB : B = 0
@@ -139,8 +139,7 @@ theorem sq_sum_max_of_order_generator (w : Valuation (RatFunc K) Γ) (t : RatFun
   · omega
 
 omit [IsAlgClosed K] in
-theorem exists_bounded_away_from_constants (S : DirectionalValuationSystem 2 K (RatFunc K) D) (hR :
-    S.HasGaussParameterWithApproximation) :
+theorem exists_bounded_away_from_constants (S : DirectionalValuationSystem 2 K (RatFunc K) D) (hR : S.HasGaussParameterWithApproximation) :
     ∃ s : RatFunc K, S.projectedUnitValuation s ≤ 1 ∧ ∀ c : K, 1 ≤ S.projectedUnitValuation (s - algebraMap K (RatFunc K) c) := by
   obtain ⟨s, hs, -⟩ := hR
   refine ⟨s, ?_, fun c => ?_⟩
@@ -162,7 +161,7 @@ theorem exists_bounded_away_from_constants (S : DirectionalValuationSystem 2 K (
 theorem exists_closest_center (S : DirectionalValuationSystem 2 K (RatFunc K) D) (hR : S.HasGaussParameterWithApproximation) :
     ∃ a : K, ∀ c : K, S.projectedUnitValuation (RatFunc.X - algebraMap K (RatFunc K) a) ≤
       S.projectedUnitValuation (RatFunc.X - algebraMap K (RatFunc K) c) := by
-  obtain ⟨s, hs1, hFourK⟩ := exists_bounded_away_from_constants S hR
+  obtain ⟨s, hs1, hAway2⟩ := exists_bounded_away_from_constants S hR
   by_contra hNonzero
   push Not at hNonzero
   set w := S.projectedUnitValuation
@@ -177,9 +176,9 @@ theorem exists_closest_center (S : DirectionalValuationSystem 2 K (RatFunc K) D)
       refine ⟨c - b, ?_⟩
       rw [RingHom.map_sub, sub_sub_sub_cancel_right]
       exact hc
-    · rintro g h hg0 hhNonneg2 ⟨c1, h1⟩ ⟨c2, h2⟩
+    · rintro g h hg0 hhNe ⟨c1, h1⟩ ⟨c2, h2⟩
       have hg : w g ≠ 0 := (Valuation.ne_zero_iff w).mpr hg0
-      have hh : w h ≠ 0 := (Valuation.ne_zero_iff w).mpr hhNonneg2
+      have hh : w h ≠ 0 := (Valuation.ne_zero_iff w).mpr hhNe
       have e2 : w (algebraMap K (RatFunc K) c2) = w h :=
         Valuation.map_eq_of_sub_lt w (by rw [Valuation.map_sub_swap]; exact h2)
       refine ⟨c1 * c2, ?_⟩
@@ -215,10 +214,10 @@ theorem exists_closest_center (S : DirectionalValuationSystem 2 K (RatFunc K) D)
         _ = w g⁻¹ := by rw [← mul_assoc, mul_inv_cancel₀ hg, one_mul, map_inv₀]
   have hs0 : s ≠ 0 := by
     rintro rfl
-    have h := hFourK 0
+    have h := hAway2 0
     simp at h
   obtain ⟨c, hc⟩ := hA s hs0
-  exact absurd (lt_of_lt_of_le hc hs1) (not_lt.mpr (hFourK c))
+  exact absurd (lt_of_lt_of_le hc hs1) (not_lt.mpr (hAway2 c))
 
 theorem deriv_mul_minimizing_shift_le (w : Valuation (RatFunc K) Γ) (hD : D RatFunc.X = 1) (a : K)
     (ha : ∀ c : K, w (RatFunc.X - algebraMap K (RatFunc K) a) ≤
@@ -252,7 +251,7 @@ theorem deriv_mul_minimizing_shift_le (w : Valuation (RatFunc K) Γ) (hD : D Rat
 
 omit [IsAlgClosed K] in
 theorem sq_sum_max_of_derivative_bound (w : Valuation (RatFunc K) Γ) (h2 : w 2 < 1) (t : RatFunc K)
-    (hDNe : D t = 1) (hb : ∀ g, w (D g * t) ≤ w g) (A B : RatFunc K) :
+    (hDOne7 : D t = 1) (hb : ∀ g, w (D g * t) ≤ w g) (A B : RatFunc K) :
     w (A ^ 2 + t * B ^ 2) = max (w A ^ 2) (w t * w B ^ 2) := by
   have e1 : w (A ^ 2) = w A ^ 2 := map_pow w A 2
   have e2 : w (t * B ^ 2) = w t * w B ^ 2 := by rw [map_mul, map_pow]
@@ -263,23 +262,23 @@ theorem sq_sum_max_of_derivative_bound (w : Valuation (RatFunc K) Γ) (h2 : w 2 
     set M := max (w A ^ 2) (w t * w B ^ 2) with hMDef
     have hM1 : w A ^ 2 = M := by rw [hMDef, hNonzero, max_self]
     have hM2 : w t * w B ^ 2 = M := by rw [hMDef, hNonzero, max_self]
-    by_cases hMBound : M = 0
-    · rw [hMBound]
+    by_cases hMZero3 : M = 0
+    · rw [hMZero3]
       exact zero_le
     set e := A ^ 2 + t * B ^ 2 with he
-    have hScoreEq : D e = 2 * A * D A + B ^ 2 + 2 * t * B * D B := by
-      simp only [he, pow_two, map_add, Derivation.leibniz, smul_eq_mul, hDNe]
+    have hDe : D e = 2 * A * D A + B ^ 2 + 2 * t * B * D B := by
+      simp only [he, pow_two, map_add, Derivation.leibniz, smul_eq_mul, hDOne7]
       ring
     have key : t * B ^ 2 = D e * t - 2 * (A * (D A * t) + t * B * (D B * t)) := by
-      rw [hScoreEq]
+      rw [hDe]
       ring
-    have hUpper : w (A * (D A * t) + t * B * (D B * t)) ≤ M := by
+    have hBoundM : w (A * (D A * t) + t * B * (D B * t)) ≤ M := by
       refine Valuation.map_add_le w ?_ ?_
       · rw [map_mul, ← hM1, pow_two]
         exact mul_le_mul_right (hb A) _
       · rw [map_mul, map_mul, ← hM2, pow_two, mul_assoc]
         exact mul_le_mul_right (mul_le_mul_right (hb B) _) _
-    have hlt : w 2 * M < M := mul_lt_of_lt_one_left (zero_lt_iff.mpr hMBound) h2
+    have hlt : w 2 * M < M := mul_lt_of_lt_one_left (zero_lt_iff.mpr hMZero3) h2
     have hle : M ≤ max (w e) (w 2 * M) := by
       calc M = w (t * B ^ 2) := by rw [e2, hM2]
         _ ≤ max (w (D e * t)) (w (2 * (A * (D A * t) + t * B * (D B * t)))) := by
@@ -288,18 +287,17 @@ theorem sq_sum_max_of_derivative_bound (w : Valuation (RatFunc K) Γ) (h2 : w 2 
         _ ≤ max (w e) (w 2 * M) := by
           refine max_le_max (hb e) ?_
           rw [map_mul]
-          exact mul_le_mul_right hUpper _
+          exact mul_le_mul_right hBoundM _
     rcases le_max_iff.mp hle with h | h
     · exact h
     · exact absurd h (not_le.mpr hlt)
   · rw [Valuation.map_add_of_distinct_val w (by rwa [e1, e2]), e1, e2]
 
-theorem exists_direction_square_basis (S : DirectionalValuationSystem 2 K (RatFunc K) D) (hR :
-    S.HasGaussParameterWithApproximation) (d : S.Dir) :
+theorem exists_direction_square_basis (S : DirectionalValuationSystem 2 K (RatFunc K) D) (hR : S.HasGaussParameterWithApproximation) (d : S.Dir) :
     ∃ t, IsApproximateSquareBasis (S.w d) t := by
-  obtain ⟨s, hs1, hFourK⟩ := exists_bounded_away_from_constants S hR
+  obtain ⟨s, hs1, hAway2⟩ := exists_bounded_away_from_constants S hR
   set w := S.w d
-  have exists_period_representation2 : secondaryOrder (w 0) = 0 := by simp [secondaryOrder]
+  have hOrderZero23 : secondaryOrder (w 0) = 0 := by simp [secondaryOrder]
   obtain ⟨c0, hc0⟩ : ∃ c0 : K, secondaryOrder (w (RatFunc.X - algebraMap K (RatFunc K) c0)) ≠ 0 := by
     by_contra hNonzero
     push Not at hNonzero
@@ -318,9 +316,9 @@ theorem exists_direction_square_basis (S : DirectionalValuationSystem 2 K (RatFu
         (S.size d g) (by rw [hz g hg, S.real2 g])
     obtain ⟨c, hc⟩ := S.value d s (by rw [hw]; exact hs1)
     rw [hw] at hc
-    exact absurd (hFourK c) (not_le.mpr hc)
+    exact absurd (hAway2 c) (not_le.mpr hc)
   set e := secondaryOrder (w (RatFunc.X - algebraMap K (RatFunc K) c0)) with he
-  have hLin2 : ∀ c : K, e ∣ secondaryOrder (w (RatFunc.X - algebraMap K (RatFunc K) c)) := by
+  have hDvd : ∀ c : K, e ∣ secondaryOrder (w (RatFunc.X - algebraMap K (RatFunc K) c)) := by
     intro c
     have hx : RatFunc.X - algebraMap K (RatFunc K) c =
         (RatFunc.X - algebraMap K (RatFunc K) c0) + algebraMap K (RatFunc K) (c0 - c) := by
@@ -338,7 +336,7 @@ theorem exists_direction_square_basis (S : DirectionalValuationSystem 2 K (RatFu
     · rw [h, S.const d]
       exact dvd_zero _
   have hdvd : ∀ g, g ≠ 0 → e ∣ secondaryOrder (w g) := by
-    refine ratfunc_induction_on_linear_factors _ (fun c _ => by rw [S.const d c]; exact dvd_zero _) hLin2 ?_ ?_
+    refine ratfunc_induction_on_linear_factors _ (fun c _ => by rw [S.const d c]; exact dvd_zero _) hDvd ?_ ?_
     · intro g h hg hh e1 e2
       rw [map_mul, valuationOrder_mul5 ((Valuation.ne_zero_iff w).mpr hg) ((Valuation.ne_zero_iff w).mpr hh)]
       exact dvd_add e1 e2
@@ -350,7 +348,7 @@ theorem exists_direction_square_basis (S : DirectionalValuationSystem 2 K (RatFu
   intro h
   apply hc0
   rw [he, h]
-  exact exists_period_representation2
+  exact hOrderZero23
 
 end ratfunc_square_basis_existence
 
@@ -358,17 +356,16 @@ theorem ratfunc_square_basis_existence : RatFuncSquareBasisExistence := by
   intro K _ _ _ D S hD hR
   refine ⟨?_, fun d => ratfunc_square_basis_existence.exists_direction_square_basis S hR d⟩
   obtain ⟨a, ha⟩ := ratfunc_square_basis_existence.exists_closest_center S hR
-  have hDNe : D (RatFunc.X - algebraMap K (RatFunc K) a) = 1 := by
+  have hDOne7 : D (RatFunc.X - algebraMap K (RatFunc K) a) = 1 := by
     rw [map_sub, D.map_algebraMap, hD, sub_zero]
   have hb := ratfunc_square_basis_existence.deriv_mul_minimizing_shift_le S.projectedUnitValuation hD a ha
   have h2 : S.projectedUnitValuation 2 < 1 := by simpa using S.small
   refine ⟨RatFunc.X - algebraMap K (RatFunc K) a,
-    ⟨?_, ratfunc_square_basis_existence.sq_sum_max_of_derivative_bound S.projectedUnitValuation h2 _ hDNe hb,
-        ratfunc_square_basis_existence.exists_sq_decomposition_le S.projectedUnitValuation a⟩, fun g => ?_⟩
+    ⟨?_, ratfunc_square_basis_existence.sq_sum_max_of_derivative_bound S.projectedUnitValuation h2 _ hDOne7 hb, ratfunc_square_basis_existence.exists_sq_decomposition_le S.projectedUnitValuation a⟩, fun g => ?_⟩
   · intro h
-    rw [h, map_zero] at hDNe
-    exact zero_ne_one hDNe
-  · rw [hDNe, map_one, mul_one]
+    rw [h, map_zero] at hDOne7
+    exact zero_ne_one hDOne7
+  · rw [hDOne7, map_one, mul_one]
     exact hb g
 
 end ArithmeticCore.DiophantineExamples

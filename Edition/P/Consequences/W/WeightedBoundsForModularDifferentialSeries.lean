@@ -29,7 +29,7 @@ private def HasWeightedCoeffBound (H N M : ℕ) (d c : ℤ) (A : (Polynomial ℚ
 private noncomputable def intConstSeries (k : ℤ) : (Polynomial ℚ)⟦X⟧ :=
   C (Polynomial.C (k : ℚ))
 
-section Main2
+section VeluSeries
 
 variable {H N M : ℕ} (hW : ScaledCoeffBoundRules) (hH : 2 ≤ H)
 include hW hH
@@ -47,9 +47,9 @@ private lemma HasWeightedCoeffBound.mul (hM : M + 1 ≤ H) {d d' c c' : ℤ}
     {A B : (Polynomial ℚ)⟦X⟧} (hA : HasWeightedCoeffBound H N M d c A)
     (hB : HasWeightedCoeffBound H N M d' c' B) :
     HasWeightedCoeffBound H N M (d + d') (c + c' + 1) (A * B) := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, hSeriesSpec, -⟩ := hW H hH
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, hStructureFact, -⟩ := hW H hH
   intro k hk
-  have := hSeriesSpec A B (fun i => coefficientWeight N ((i : ℤ) - d) + c)
+  have := hStructureFact A B (fun i => coefficientWeight N ((i : ℤ) - d) + c)
     (fun j => coefficientWeight N ((j : ℤ) - d') + c')
     (fun k => coefficientWeight N ((k : ℤ) - (d + d')) + (c + c')) M hM hA hB
     (fun i j _ => by
@@ -60,58 +60,58 @@ private lemma HasWeightedCoeffBound.mul (hM : M + 1 ≤ H) {d d' c c' : ℤ}
       omega) k hk
   simpa only [add_assoc] using this
 
-private lemma HasWeightedCoeffBound.add {dA hMAux combinedOffset modelInst : ℤ} (d c : ℤ) {A B : (Polynomial ℚ)⟦X⟧}
-    (hA : HasWeightedCoeffBound H N M dA combinedOffset A) (hB : HasWeightedCoeffBound H N M hMAux modelInst B)
-    (hdBound : d ≤ dA) (hBBound2 : d ≤ hMAux) (hMemA : combinedOffset ≤ c) (hB3 : modelInst ≤ c) :
+private lemma HasWeightedCoeffBound.add {dA dB2 cA cB : ℤ} (d c : ℤ) {A B : (Polynomial ℚ)⟦X⟧}
+    (hA : HasWeightedCoeffBound H N M dA cA A) (hB : HasWeightedCoeffBound H N M dB2 cB B)
+    (hdLeA : d ≤ dA) (hdLeB2 : d ≤ dB2) (hcALe : cA ≤ c) (hcBLe : cB ≤ c) :
     HasWeightedCoeffBound H N M d (c + 1) (A + B) := by
-  have hA' := hA.mono hW hH hdBound hMemA
-  have hB' := hB.mono hW hH hBBound2 hB3
-  obtain ⟨-, -, -, -, -, hAdd2, -⟩ := hW H hH
+  have hA' := hA.mono hW hH hdLeA hcALe
+  have hB' := hB.mono hW hH hdLeB2 hcBLe
+  obtain ⟨-, -, -, -, -, hCoeffBound62, -⟩ := hW H hH
   intro n hn
   rw [map_add, ← add_assoc]
-  exact hAdd2 _ _ _ (hA' n hn) (hB' n hn)
+  exact hCoeffBound62 _ _ _ (hA' n hn) (hB' n hn)
 
-private lemma HasWeightedCoeffBound.sub2 {dA hMAux combinedOffset modelInst : ℤ} (d c : ℤ) {A B : (Polynomial ℚ)⟦X⟧}
-    (hA : HasWeightedCoeffBound H N M dA combinedOffset A) (hB : HasWeightedCoeffBound H N M hMAux modelInst B)
-    (hdBound : d ≤ dA) (hBBound2 : d ≤ hMAux) (hMemA : combinedOffset ≤ c) (hB3 : modelInst ≤ c) :
+private lemma HasWeightedCoeffBound.sub2 {dA dB2 cA cB : ℤ} (d c : ℤ) {A B : (Polynomial ℚ)⟦X⟧}
+    (hA : HasWeightedCoeffBound H N M dA cA A) (hB : HasWeightedCoeffBound H N M dB2 cB B)
+    (hdLeA : d ≤ dA) (hdLeB2 : d ≤ dB2) (hcALe : cA ≤ c) (hcBLe : cB ≤ c) :
     HasWeightedCoeffBound H N M d (c + 1) (A - B) := by
-  have hA' := hA.mono hW hH hdBound hMemA
-  have hB' := hB.mono hW hH hBBound2 hB3
-  obtain ⟨-, -, -, -, -, hAdd2, hneg, -⟩ := hW H hH
+  have hA' := hA.mono hW hH hdLeA hcALe
+  have hB' := hB.mono hW hH hdLeB2 hcBLe
+  obtain ⟨-, -, -, -, -, hCoeffBound62, hneg, -⟩ := hW H hH
   intro n hn
   rw [map_sub, sub_eq_add_neg, ← add_assoc]
-  exact hAdd2 _ _ _ (hA' n hn) (hneg _ _ (hB' n hn))
+  exact hCoeffBound62 _ _ _ (hA' n hn) (hneg _ _ (hB' n hn))
 
 private lemma HasWeightedCoeffBound.intConstSeries {k : ℤ} (hk : k.natAbs ≤ H) :
     HasWeightedCoeffBound H N M 0 1 (intConstSeries k) := by
-  obtain ⟨-, hZeroTerm, -, hconst, -⟩ := hW H hH
+  obtain ⟨-, hDegBound54, -, hconst, -⟩ := hW H hH
   intro n hn
   rw [ArithmeticResults.intConstSeries, coeff_C]
   split_ifs with h
   · subst h
     simpa [coefficientWeight] using hconst k hk
-  · exact hZeroTerm _
+  · exact hDegBound54 _
 
 private lemma HasWeightedCoeffBound.X : HasWeightedCoeffBound H N M 1 1 (X : (Polynomial ℚ)⟦X⟧) := by
-  obtain ⟨-, hZeroTerm, -, hconst, -⟩ := hW H hH
+  obtain ⟨-, hDegBound54, -, hconst, -⟩ := hW H hH
   intro n hn
   rw [coeff_X]
   split_ifs with h
   · subst h
     simpa [coefficientWeight] using hconst 1 (by omega)
-  · exact hZeroTerm _
+  · exact hDegBound54 _
 
 private lemma HasWeightedCoeffBound.derivative2 {d c : ℤ} {A : (Polynomial ℚ)⟦X⟧}
     (hA : HasWeightedCoeffBound H N M d c A) (hWitness : ∀ n, N ≤ n → coeff n A = 0) (hNM : N ≤ M)
-    (hIndexBound : N ≤ H) :
+    (hNLe36 : N ≤ H) :
     HasWeightedCoeffBound H N M (d - 1) (c + 1) (derivative A) := by
-  obtain ⟨-, hZeroTerm, -, -, -, -, -, hMul9, -⟩ := hW H hH
+  obtain ⟨-, hDegBound54, -, -, -, -, -, hCoeffGrowth, -⟩ := hW H hH
   intro n hn
   rw [coeff_derivative]
   by_cases h : N ≤ n + 1
   · rw [hWitness _ h, zero_mul]
-    exact hZeroTerm _
-  · have hb := hMul9 _ ((n + 1 : ℕ) : ℤ) _ (by rw [Int.natAbs_natCast]; omega)
+    exact hDegBound54 _
+  · have hb := hCoeffGrowth _ ((n + 1 : ℕ) : ℤ) _ (by rw [Int.natAbs_natCast]; omega)
       (hA (n + 1) (by omega))
     have e : (((n + 1 : ℕ) : ℤ) - d) = ((n : ℤ) - (d - 1)) := by push_cast; ring
     rw [e] at hb
@@ -121,7 +121,7 @@ private lemma HasWeightedCoeffBound.derivative2 {d c : ℤ} {A : (Polynomial ℚ
     congr 1
     simp
 
-end Main2
+end VeluSeries
 
 private lemma derivative_coeff_zero_of_cutoff {N : ℕ} {A : (Polynomial ℚ)⟦X⟧}
     (hWitness : ∀ n, N ≤ n → coeff n A = 0) : ∀ n, N ≤ n → coeff n (derivative A) = 0 := by
@@ -147,9 +147,9 @@ private lemma modular_differential_expr_expand (j₀ a b g : ℤ)
     simp only [map_ofNat, map_neg, map_zero, zero_add] <;> ring
 
 theorem weighted_bound_of_polynomial_bounds : ResidualBoundOfCoeffRules := by
-  intro hW H N j₀ φ hj hN hH hIndexBound h0 h1 hk
-  have hEntropyLe : 2 ≤ H := by omega
-  obtain ⟨hmono, hZeroTerm, hBAux2, -⟩ := hW H hEntropyLe
+  intro hW H N j₀ φ hj hN hH hNLe36 h0 h1 hk
+  have hTwoLeH : 2 ≤ H := by omega
+  obtain ⟨hmono, hDegBound54, hDegreeBound, -⟩ := hW H hTwoLeH
   set ψ : (Polynomial ℚ)⟦X⟧ := (trunc N φ : (Polynomial ℚ)⟦X⟧) with hPsiEq
   have hWitness : ∀ n, N ≤ n → coeff n ψ = 0 := by
     intro n hn
@@ -163,21 +163,21 @@ theorem weighted_bound_of_polynomial_bounds : ResidualBoundOfCoeffRules := by
     split_ifs with hnN
     · rcases (show n = 0 ∨ n = 1 ∨ 2 ≤ n by omega) with rfl | rfl | h2
       · rw [coeff_zero_eq_constantCoeff_apply, h0]
-        exact hZeroTerm _
+        exact hDegBound54 _
       · rw [h1]
-        simpa [coefficientWeight] using hBAux2
+        simpa [coefficientWeight] using hDegreeBound
       · have := hk n h2 hnN
         convert this using 2
         unfold coefficientWeight
         split_ifs <;> omega
-    · exact hZeroTerm _
+    · exact hDegBound54 _
   have hM : N + 1 + 1 ≤ H := by omega
   have hNM : N ≤ N + 1 := by omega
-  have hNLe17 : N ≤ H := by omega
-  have hDerivAux9 := hψ.derivative2 hW hEntropyLe hWitness hNM hNLe17
+  have hNLeH : N ≤ H := by omega
+  have hDerivPsi := hψ.derivative2 hW hTwoLeH hWitness hNM hNLeH
   have hv1 := derivative_coeff_zero_of_cutoff hWitness
-  have hTwoPow := hDerivAux9.derivative2 hW hEntropyLe hv1 hNM hNLe17
-  have hThree2 := hTwoPow.derivative2 hW hEntropyLe (derivative_coeff_zero_of_cutoff hv1) hNM hNLe17
+  have hDerivSecond := hDerivPsi.derivative2 hW hTwoLeH hv1 hNM hNLeH
+  have hDerivThird := hDerivSecond.derivative2 hW hTwoLeH (derivative_coeff_zero_of_cutoff hv1) hNM hNLeH
   obtain ⟨a, b, g, hCases11⟩ : ∃ a b g : ℤ,
       (j₀ = 0 ∧ a = -1728 ∧ b = -1968 ∧ g = 1536) ∨
         (j₀ = 1728 ∧ a = 1728 ∧ b = 1488 ∧ g = 1296) := by
@@ -190,43 +190,43 @@ theorem weighted_bound_of_polynomial_bounds : ResidualBoundOfCoeffRules := by
     rcases hCases11 with ⟨-, -, rfl, -⟩ | ⟨-, -, rfl, -⟩ <;> norm_num <;> omega
   have hg : g.natAbs ≤ H := by
     rcases hCases11 with ⟨-, -, -, rfl⟩ | ⟨-, -, -, rfl⟩ <;> norm_num <;> omega
-  have hXs : HasWeightedCoeffBound H N (N + 1) 1 1 X := HasWeightedCoeffBound.X hW hEntropyLe
-  have hA : HasWeightedCoeffBound H N (N + 1) 0 1 (intConstSeries a) := HasWeightedCoeffBound.intConstSeries hW hEntropyLe ha
-  have hB : HasWeightedCoeffBound H N (N + 1) 0 1 (intConstSeries b) := HasWeightedCoeffBound.intConstSeries hW hEntropyLe hb
-  have hG : HasWeightedCoeffBound H N (N + 1) 0 1 (intConstSeries g) := HasWeightedCoeffBound.intConstSeries hW hEntropyLe hg
+  have hXs : HasWeightedCoeffBound H N (N + 1) 1 1 X := HasWeightedCoeffBound.X hW hTwoLeH
+  have hA : HasWeightedCoeffBound H N (N + 1) 0 1 (intConstSeries a) := HasWeightedCoeffBound.intConstSeries hW hTwoLeH ha
+  have hB : HasWeightedCoeffBound H N (N + 1) 0 1 (intConstSeries b) := HasWeightedCoeffBound.intConstSeries hW hTwoLeH hb
+  have hG : HasWeightedCoeffBound H N (N + 1) 0 1 (intConstSeries g) := HasWeightedCoeffBound.intConstSeries hW hTwoLeH hg
   have h1728 : HasWeightedCoeffBound H N (N + 1) 0 1 (intConstSeries 1728) :=
-    HasWeightedCoeffBound.intConstSeries hW hEntropyLe (by norm_num; omega)
+    HasWeightedCoeffBound.intConstSeries hW hTwoLeH (by norm_num; omega)
   have h2 : HasWeightedCoeffBound H N (N + 1) 0 1 (intConstSeries 2) :=
-    HasWeightedCoeffBound.intConstSeries hW hEntropyLe (by norm_num; omega)
+    HasWeightedCoeffBound.intConstSeries hW hTwoLeH (by norm_num; omega)
   have h3 : HasWeightedCoeffBound H N (N + 1) 0 1 (intConstSeries 3) :=
-    HasWeightedCoeffBound.intConstSeries hW hEntropyLe (by norm_num; omega)
-  have hD := HasWeightedCoeffBound.sub2 hW hEntropyLe (-2) 7
-    (h2.mul hW hEntropyLe hM (hDerivAux9.mul hW hEntropyLe hM hThree2))
-    (h3.mul hW hEntropyLe hM (hTwoPow.mul hW hEntropyLe hM hTwoPow)) (by omega) (by omega) (by omega) (by omega)
-  have hRestriction2 := hXs.mul hW hEntropyLe hM
-    (HasWeightedCoeffBound.add hW hEntropyLe 0 1 hA hXs (by omega) (by omega) (by omega) (by omega))
-  have hPLeY := hψ.mul hW hEntropyLe hM
-    (HasWeightedCoeffBound.add hW hEntropyLe 0 1 hA hψ (by omega) (by omega) (by omega) (by omega))
-  have hRestrictionSq := hRestriction2.mul hW hEntropyLe hM hRestriction2
-  have hPAux11 := hPLeY.mul hW hEntropyLe hM hPLeY
-  have hT1 := (hD.mul hW hEntropyLe hM hRestrictionSq).mul hW hEntropyLe hM hPAux11
-  have hGAux := h1728.mul hW hEntropyLe hM hG
-  have hQLe8 := HasWeightedCoeffBound.add hW hEntropyLe 0 4
-    (HasWeightedCoeffBound.add hW hEntropyLe 0 3 hGAux (hB.mul hW hEntropyLe hM hψ)
+    HasWeightedCoeffBound.intConstSeries hW hTwoLeH (by norm_num; omega)
+  have hD := HasWeightedCoeffBound.sub2 hW hTwoLeH (-2) 7
+    (h2.mul hW hTwoLeH hM (hDerivPsi.mul hW hTwoLeH hM hDerivThird))
+    (h3.mul hW hTwoLeH hM (hDerivSecond.mul hW hTwoLeH hM hDerivSecond)) (by omega) (by omega) (by omega) (by omega)
+  have hXsProduct := hXs.mul hW hTwoLeH hM
+    (HasWeightedCoeffBound.add hW hTwoLeH 0 1 hA hXs (by omega) (by omega) (by omega) (by omega))
+  have hPsiProduct := hψ.mul hW hTwoLeH hM
+    (HasWeightedCoeffBound.add hW hTwoLeH 0 1 hA hψ (by omega) (by omega) (by omega) (by omega))
+  have hRestrictionSq := hXsProduct.mul hW hTwoLeH hM hXsProduct
+  have hPSquared := hPsiProduct.mul hW hTwoLeH hM hPsiProduct
+  have hTripleProduct := (hD.mul hW hTwoLeH hM hRestrictionSq).mul hW hTwoLeH hM hPSquared
+  have hConstProduct := h1728.mul hW hTwoLeH hM hG
+  have hSumBound := HasWeightedCoeffBound.add hW hTwoLeH 0 4
+    (HasWeightedCoeffBound.add hW hTwoLeH 0 3 hConstProduct (hB.mul hW hTwoLeH hM hψ)
       (by omega) (by omega) (by omega) (by omega))
-    (hψ.mul hW hEntropyLe hM hψ) (by omega) (by omega) (by omega) (by omega)
-  have hQx := HasWeightedCoeffBound.add hW hEntropyLe 0 4
-    (HasWeightedCoeffBound.add hW hEntropyLe 0 3 hGAux (hB.mul hW hEntropyLe hM hXs)
+    (hψ.mul hW hTwoLeH hM hψ) (by omega) (by omega) (by omega) (by omega)
+  have hQx := HasWeightedCoeffBound.add hW hTwoLeH 0 4
+    (HasWeightedCoeffBound.add hW hTwoLeH 0 3 hConstProduct (hB.mul hW hTwoLeH hM hXs)
       (by omega) (by omega) (by omega) (by omega))
-    (hXs.mul hW hEntropyLe hM hXs) (by omega) (by omega) (by omega) (by omega)
-  have hEleven := hDerivAux9.mul hW hEntropyLe hM hDerivAux9
-  have hUpperBound := ((hEleven.mul hW hEntropyLe hM hEleven).mul hW hEntropyLe hM hQLe8).mul hW hEntropyLe hM hRestrictionSq
-  have hTCube := (hEleven.mul hW hEntropyLe hM hQx).mul hW hEntropyLe hM hPAux11
-  have imported_bound_spec := HasWeightedCoeffBound.sub2 hW hEntropyLe 2 27
-    (HasWeightedCoeffBound.add hW hEntropyLe 2 26 hT1 hUpperBound (by omega) (by omega) (by omega) (by omega))
-    hTCube (by omega) (by omega) (by omega) (by omega)
+    (hXs.mul hW hTwoLeH hM hXs) (by omega) (by omega) (by omega) (by omega)
+  have hDerivSquared := hDerivPsi.mul hW hTwoLeH hM hDerivPsi
+  have hElevenProduct := ((hDerivSquared.mul hW hTwoLeH hM hDerivSquared).mul hW hTwoLeH hM hSumBound).mul hW hTwoLeH hM hRestrictionSq
+  have hMixedProduct := (hDerivSquared.mul hW hTwoLeH hM hQx).mul hW hTwoLeH hM hPSquared
+  have hCombinedBound := HasWeightedCoeffBound.sub2 hW hTwoLeH 2 27
+    (HasWeightedCoeffBound.add hW hTwoLeH 2 26 hTripleProduct hElevenProduct (by omega) (by omega) (by omega) (by omega))
+    hMixedProduct (by omega) (by omega) (by omega) (by omega)
   rw [modular_differential_expr_expand j₀ a b g hCases11 ψ]
-  refine hmono _ _ _ ?_ (imported_bound_spec (N + 1) le_rfl)
+  refine hmono _ _ _ ?_ (hCombinedBound (N + 1) le_rfl)
   unfold coefficientWeight
   split_ifs <;> omega
 

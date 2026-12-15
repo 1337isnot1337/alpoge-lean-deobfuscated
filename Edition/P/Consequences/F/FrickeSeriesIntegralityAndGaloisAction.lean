@@ -17,7 +17,7 @@ public import P.Consequences.T.TorsionSeriesConjugationPart2
 
 @[expose] public section
 
-namespace ArithmeticResults.recursiveStep
+namespace ArithmeticResults.Modular2
 
 open UpperHalfPlane Complex Real
 open scoped MatrixGroups Manifold
@@ -161,9 +161,9 @@ theorem fricke_galois_action : frickeGaloisAction := by
     intro h
     have h0 : s * v 0 = 0 := by simpa using congrFun h 0
     have h1 : v 1 = 0 := by simpa using congrFun h 1
-    have hAtZero : v 0 = 0 := by
+    have hV0 : v 0 = 0 := by
       simpa using (hs.mul_right_eq_zero).1 h0
-    exact hWitness (funext fun i => by fin_cases i <;> simp [hAtZero, h1])
+    exact hWitness (funext fun i => by fin_cases i <;> simp [hV0, h1])
   have toQ : ∀ (f : ℍ → ℂ) (γ : ℕ → ℂ), HasShiftedQExpansion p p f γ →
       hasShiftedQExpansion p p f (PowerSeries.mk γ) := fun f γ h τ => by
     simpa only [PowerSeries.coeff_mk] using h.2 τ
@@ -175,4 +175,4 @@ theorem fricke_galois_action : frickeGaloisAction := by
   rw [c₁, c₂, ← map_scaled_wp_series p v s σ hσ, ← map_fricke_series, PowerSeries.coeff_map]
   rfl
 
-end ArithmeticResults.recursiveStep
+end ArithmeticResults.Modular2

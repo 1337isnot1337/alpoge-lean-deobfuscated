@@ -49,14 +49,14 @@ theorem tangent_restrict_aux_coords [Fintype σ] [DecidableEq σ] [Fintype ν] [
     [Field F] (R : ν → MvPolynomial (Option σ) ℤ) {k : μ → ν} (hk : Function.Injective k)
     (x : σ ⊕ ν → F) (v : σ → σ ⊕ ν → F) (h : IsTangentData (off_lines_criterion R) x v) :
     IsTangentData (off_lines_criterion (R ∘ k)) (x ∘ Sum.map id k) (fun s => v s ∘ Sum.map id k) := by
-  obtain ⟨h0, hDetAux4, hWitness, hsum⟩ := h
+  obtain ⟨h0, hNonsing, hv, hsum⟩ := h
   have hdiag : ∀ l, aeval x (pderiv (.inr l) (off_lines_criterion R l)) ≠ 0 := by
     have := restricted_aux_jacobian_eq_diagonal R Function.injective_id x
     simp only [Function.comp_id, Sum.map_id_id] at this
     rw [show (Matrix.of fun i j => aeval x (pderiv (.inr j) (off_lines_criterion R i))) = _ from this,
-      Matrix.det_diagonal] at hDetAux4
-    exact fun l => Finset.prod_ne_zero_iff.1 hDetAux4 l (Finset.mem_univ l)
-  refine ⟨fun l => ?_, ?_, fun s t => hWitness s t, fun s l => ?_⟩
+      Matrix.det_diagonal] at hNonsing
+    exact fun l => Finset.prod_ne_zero_iff.1 hNonsing l (Finset.mem_univ l)
+  refine ⟨fun l => ?_, ?_, fun s t => hv s t, fun s l => ?_⟩
   · rw [← aeval_rename, rename_restricted_equation]
     exact h0 (k l)
   · rw [restricted_aux_jacobian_eq_diagonal R hk, Matrix.det_diagonal]
@@ -65,8 +65,8 @@ theorem tangent_restrict_aux_coords [Fintype σ] [DecidableEq σ] [Fintype ν] [
     refine Fintype.sum_of_injective (Sum.map id k) (Function.injective_id.sumMap hk) _ _ ?_ ?_
     · rintro (t | l') hl'
       · exact absurd ⟨.inl t, rfl⟩ hl'
-      · have hNonzero : l' ≠ k l := fun h => hl' ⟨.inr l, by rw [h]; rfl⟩
-        rw [pderiv_other_aux_coord_eq_zero R hNonzero, map_zero, mul_zero]
+      · have hLNe : l' ≠ k l := fun h => hl' ⟨.inr l, by rw [h]; rfl⟩
+        rw [pderiv_other_aux_coord_eq_zero R hLNe, map_zero, mul_zero]
     · intro m
       exact congrArg (v s (Sum.map id k m) * ·) (aeval_pderiv_restricted_equation R hk x m l)
 
@@ -96,14 +96,14 @@ end FinalBoundAssembly
 
 open FinalBoundAssembly in
 theorem assemble_final_tangent_minor_bound : FinalBoundAssembly := by
-  intro hPrimeBound8 hLocal19 hAdm3 n β σ ν _ _ _ _ R hσ hν hR F _ _ x v hT
+  intro hMain hAux hAdm3 n β σ ν _ _ _ _ R hσ hν hR F _ _ x v hT
   dsimp only
   set m := n + finrank ℚ F
   set J := ∑ i, logHeight₁ (x (.inl i)) with hIndexJ
   have hJNonneg : 0 ≤ J := Finset.sum_nonneg fun i _ => Real.log_nonneg (one_le_mulHeight₁ _)
-  have hRoot5 : 0 < baseBudget m β := by unfold baseBudget; positivity
+  have hPos : 0 < baseBudget m β := by unfold baseBudget; positivity
   have hE : 2 ^ size (heightThreshold6 m β) ≤ tangentMinorTowerBound m β :=
-    (Nat.le_add_left _ 1).trans ((Nat.le_mul_of_pos_left _ hRoot5).trans (hAdm3 m β))
+    (Nat.le_add_left _ 1).trans ((Nat.le_mul_of_pos_left _ hPos).trans (hAdm3 m β))
   by_cases hSomeZero : ∃ i, x (.inl i) = 0
   · left
     obtain ⟨i, hi⟩ := hSomeZero
@@ -125,9 +125,9 @@ theorem assemble_final_tangent_minor_bound : FinalBoundAssembly := by
     · exact (e j).2
   have hN : (baseBudget m β : ℝ) * (1 + ((2 ^ size (heightThreshold6 m β) : ℕ) : ℝ)) ≤ tangentMinorTowerBound m β := by
     exact_mod_cast hAdm3 m β
-  have hScale9 : 0 ≤ (1 / 2 ^ β : ℝ) * J := by positivity
+  have hScaledNonneg : 0 ≤ (1 / 2 ^ β : ℝ) * J := by positivity
   by_cases hPowLeJ : ((2 ^ size (heightThreshold6 m β) : ℕ) : ℝ) ≤ J
-  · rcases hPrimeBound8 F σ m β _ (R ∘ k) _ _ hP hPowLeJ with hex | hfb
+  · rcases hMain F σ m β _ (R ∘ k) _ _ hP hPowLeJ with hex | hfb
     · left
       obtain ⟨H, hH, ⟨hd, hc⟩, h0⟩ := hex
       exact ⟨H, hH, ⟨hd.trans hE, hc.trans (Nat.pow_le_pow_right two_pos hE)⟩, h0⟩
@@ -140,7 +140,7 @@ theorem assemble_final_tangent_minor_bound : FinalBoundAssembly := by
       linarith
   · right
     intro a b ha hb
-    have h1 := local_pair_bound_of_restriction x v hx _ (hLocal19 F σ m β _ (R ∘ k) _ _ hP) a b ha hb
+    have h1 := local_pair_bound_of_restriction x v hx _ (hAux F σ m β _ (R ∘ k) _ _ hP) a b ha hb
     change _ ≤ _ + (baseBudget m β : ℝ) * (1 + J) at h1
     have h2 : (baseBudget m β : ℝ) * (1 + J) ≤ baseBudget m β * (1 + ((2 ^ size (heightThreshold6 m β) : ℕ) : ℝ)) :=
       mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)

@@ -29,13 +29,13 @@ theorem importedDegreeBound_le_iterate (h : Good G) (n g : ℕ) : recursiveDegre
     exact h.up (hs.trans (h.iterate_mono_step (5 * n + 1) (ten_mul_cube_le_four_iterates h g))) (by omega)
 
 theorem degree_bound_of_growth : LiftDominatesImportedBound := by
-  intro G G' hIndexJ n g hn
-  have h := hIndexJ.1
+  intro G G' hGrowth n g hn
+  have h := hGrowth.1
   have h₅ : 5 * g ≤ G^[99] g :=
     h.up (h.val_prod_le_add (i := 2) (le_trans (by norm_num) (h.thousand_le_iterate g)) (h.le_growth_iterate 2 g)) (by norm_num)
   calc recursiveDegreeBound n g ≤ G^[5 * n] g := importedDegreeBound_le_iterate h n g
     _ ≤ G^[5 * g] g := h.iterate_growth_le_tower (by omega) le_rfl
     _ ≤ jump2 G g := h.iterate_le_jump h₅
-    _ ≤ G' g := by simpa using hIndexJ.2 g
+    _ ≤ G' g := by simpa using hGrowth.2 g
 
 end ArithmeticCore.Specialization12

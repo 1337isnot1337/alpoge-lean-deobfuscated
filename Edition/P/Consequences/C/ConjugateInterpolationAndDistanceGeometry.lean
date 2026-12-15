@@ -46,8 +46,7 @@ def ConjugateRelationTruncCountBound : Prop :=
               ∑ ρ ∈ pointsAndConjugates τ p \ Finset.univ.image p, ht (z - ρ) + C
 
 def LocalToConjugateTruncCount : Prop :=
-  ConjugateRelationLocalCountBound → PrimeLogHeightBounds → NumeratorSupportHeightBound → DenominatorSupportHeightBound →
-      QuadraticMinpolyProductFactorization →
+  ConjugateRelationLocalCountBound → PrimeLogHeightBounds → NumeratorSupportHeightBound → DenominatorSupportHeightBound → QuadraticMinpolyProductFactorization →
     ConjugateRelationTruncCountBound
 
 def LinearFirstEvalHeightBound : Prop :=
@@ -64,14 +63,13 @@ def HeightBoundOffConjugateRelation : Prop :=
             z ∉ pointsAndConjugates τ p → linearFirstEval A B z (τ z) ≠ 0 → ht z ≤ C
 
 def ConjugateHeightBoundAssembly : Prop :=
-  AllQuadraticFieldsSatisfy → ConjugateRelationTruncCountBound → LinearFirstEvalHeightBound →
-      QuadraticMinpolyProductFactorization → HeightAutomorphismInvariant →
+  AllQuadraticFieldsSatisfy → ConjugateRelationTruncCountBound → LinearFirstEvalHeightBound → QuadraticMinpolyProductFactorization → HeightAutomorphismInvariant →
     HeightSubBound → HeightNonneg → HeightBoundOffConjugateRelation
 
 def LinearFirstInterpolation : Prop :=
-  ∀ (K : Type) [Field K] (M n : ℕ) (periodPoints2 : Fin M → K × K), M < 2 * (n + 1) →
+  ∀ (K : Type) [Field K] (M n : ℕ) (points11 : Fin M → K × K), M < 2 * (n + 1) →
     ∃ A B : K[X], (A ≠ 0 ∨ B ≠ 0) ∧ A.natDegree ≤ n ∧ B.natDegree ≤ n ∧
-      ∀ i, linearFirstEval A B (periodPoints2 i).1 (periodPoints2 i).2 = 0
+      ∀ i, linearFirstEval A B (points11 i).1 (points11 i).2 = 0
 
 def InfiniteCoprimeConjugateRelation : Prop :=
   ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = 2 → ∀ τ : F ≃ₐ[ℚ] F,
@@ -97,8 +95,7 @@ def InfiniteRelationDegreeAtMostOne : Prop :=
     IsCoprime A B → {z ∈ T | linearFirstEval A B z (τ z) = 0}.Infinite →
       A.natDegree ≤ 1 ∧ B.natDegree ≤ 1
 
-def RationalHeightToRelationDegree : Prop := RationalFunctionHeightLowerBound → HeightAutomorphismInvariant →
-    InfiniteRelationDegreeAtMostOne
+def RationalHeightToRelationDegree : Prop := RationalFunctionHeightLowerBound → HeightAutomorphismInvariant → InfiniteRelationDegreeAtMostOne
 
 def BilinearLocusToLineOrCircle : Prop :=
   ∀ (S : Set ℂ) (a b α β γ δ : ℂ), a ≠ 0 → (α ≠ 0 ∨ β ≠ 0 ∨ γ ≠ 0 ∨ δ ≠ 0) →
@@ -113,8 +110,7 @@ def ComplexInfiniteLineOrCircle : Prop :=
       ∃ (c : ℂ) (r : ℝ), 0 < r ∧ (S ∩ Metric.sphere c r).Infinite
 
 def ComplexLineOrCircleAssembly : Prop :=
-  CollinearOrImaginaryQuadraticSimilarity → InfiniteCoprimeConjugateRelation → InfiniteRelationDegreeAtMostOne →
-      BilinearLocusToLineOrCircle →
+  CollinearOrImaginaryQuadraticSimilarity → InfiniteCoprimeConjugateRelation → InfiniteRelationDegreeAtMostOne → BilinearLocusToLineOrCircle →
     ComplexInfiniteLineOrCircle
 
 def ComplexToEuclideanLineOrCircle : Prop := ComplexInfiniteLineOrCircle → EuclideanInfiniteLineOrCircle

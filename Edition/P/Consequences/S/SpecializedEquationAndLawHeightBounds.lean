@@ -48,15 +48,14 @@ private theorem exists_bounded_univariate_polynomial {g : ℕ} {H : MvPolynomial
       MvPolynomial.algHom_ext fun _ => by simp [MvPolynomial.pUnitAlgEquiv]
     exact (AlgHom.congr_fun h H).symm
 
-theorem finrank_le_of_exceptional_generator {g : ℕ} {θ : k} (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (hex :
-    Exceptional2 g fun _ : Unit => θ) :
+theorem finrank_le_of_exceptional_generator {g : ℕ} {θ : k} (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (hex : Exceptional2 g fun _ : Unit => θ) :
     finrank ℚ k ≤ g := by
-  obtain ⟨H, hHNonneg, hErrorBound, hHNonneg2⟩ := hex
-  obtain ⟨p, hp0, hpd, -, homogeneousEvaluation⟩ := exists_bounded_univariate_polynomial hHNonneg hErrorBound
+  obtain ⟨H, hHMem12, hHBound11, hHProp3⟩ := hex
+  obtain ⟨p, hp0, hpd, -, homogeneousEvaluation⟩ := exists_bounded_univariate_polynomial hHMem12 hHBound11
   set P := p.map (Int.castRingHom ℚ)
   have hP0 : P ≠ 0 := (Polynomial.map_ne_zero_iff (Int.castRingHom ℚ).injective_int).2 hp0
   have hP : Polynomial.aeval θ P = 0 := by
-    rw [show P = p.map (algebraMap ℤ ℚ) from rfl, Polynomial.aeval_map_algebraMap, ← homogeneousEvaluation, hHNonneg2]
+    rw [show P = p.map (algebraMap ℤ ℚ) from rfl, Polynomial.aeval_map_algebraMap, ← homogeneousEvaluation, hHProp3]
   have hint : IsIntegral ℚ θ := Algebra.IsIntegral.isIntegral θ
   calc finrank ℚ k = finrank ℚ (⊤ : IntermediateField ℚ k) := IntermediateField.finrank_top'.symm
     _ = finrank ℚ (IntermediateField.adjoin ℚ {θ}) := by rw [hθ]
@@ -65,20 +64,19 @@ theorem finrank_le_of_exceptional_generator {g : ℕ} {θ : k} (hθ : Intermedia
     _ ≤ p.natDegree := Polynomial.natDegree_map_le
     _ ≤ g := hpd
 
-theorem log_height_one_le_of_exceptional {G : ℕ → ℕ} (hR : Lang2.ImplicitDerivativeHeightBound G) {g : ℕ} {θ :
-    k} (hex : Exceptional2 g fun _ : Unit => θ) :
+theorem log_height_one_le_of_exceptional {G : ℕ → ℕ} (hR : Lang2.ImplicitDerivativeHeightBound G) {g : ℕ} {θ : k} (hex : Exceptional2 g fun _ : Unit => θ) :
     logHeight₁ θ ≤ finrank ℚ k * G g := by
   classical
-  obtain ⟨H, hHNonneg, hErrorBound, hHNonneg2⟩ := hex
-  obtain ⟨p, hp0, hpd, hpc, homogeneousEvaluation⟩ := exists_bounded_univariate_polynomial hHNonneg hErrorBound
+  obtain ⟨H, hHMem12, hHBound11, hHProp3⟩ := hex
+  obtain ⟨p, hp0, hpd, hpc, homogeneousEvaluation⟩ := exists_bounded_univariate_polynomial hHMem12 hHBound11
   set R : Polynomial (MvPolynomial Empty ℤ) := p.map MvPolynomial.C
-  have hWeighted2 : ∀ j, R.coeff j = monomial 0 (p.coeff j) := fun j => by
+  have hCoeffMonomial : ∀ j, R.coeff j = monomial 0 (p.coeff j) := fun j => by
     simp only [R, Polynomial.coeff_map, MvPolynomial.C_apply]
-  have hBTau : UnivariateCoefficientBound g R := by
+  have hBoundedPoly : UnivariateCoefficientBound g R := by
     refine ⟨Polynomial.natDegree_map_le.trans hpd, fun j => ⟨?_, ?_⟩⟩
-    · rw [hWeighted2, ← C_apply, totalDegree_C]
+    · rw [hCoeffMonomial, ← C_apply, totalDegree_C]
       exact Nat.zero_le _
-    · rw [hWeighted2, support_monomial]
+    · rw [hCoeffMonomial, support_monomial]
       split_ifs
       · simp
       · rw [Finset.sum_singleton, coeff_monomial, if_pos rfl]
@@ -89,11 +87,11 @@ theorem log_height_one_le_of_exceptional {G : ℕ → ℕ} (hR : Lang2.ImplicitD
       push_neg at h
       exact hp0 (Polynomial.ext fun j => by simpa using h j)
     exact ⟨j, by simpa [R, Polynomial.coeff_map] using hj⟩
-  have hRoot5 : R.eval₂ (aeval (Empty.elim : Empty → k)).toRingHom θ = 0 := by
+  have hEvalZero : R.eval₂ (aeval (Empty.elim : Empty → k)).toRingHom θ = 0 := by
     rw [Polynomial.eval₂_map]
     have : (aeval (Empty.elim : Empty → k)).toRingHom.comp MvPolynomial.C = algebraMap ℤ k := RingHom.ext_int _ _
-    rw [this, ← Polynomial.aeval_def, ← homogeneousEvaluation, hHNonneg2]
-  have h := hR g k Empty Empty.elim θ R hBTau hNonzero hRoot5
+    rw [this, ← Polynomial.aeval_def, ← homogeneousEvaluation, hHProp3]
+  have h := hR g k Empty Empty.elim θ R hBoundedPoly hNonzero hEvalZero
   simp only [Finset.univ_eq_empty, Finset.sum_empty, add_zero, mul_one] at h
   have hpos : (0 : ℝ) < finrank ℚ k := by exact_mod_cast Module.finrank_pos
   unfold StatementData.ht at h
@@ -156,19 +154,19 @@ theorem coeff_height_specialise_le {τ : Type} {g : ℕ} (θ : k) {q : MvPolynom
   have hT : (0 : ℝ) ≤ logHeight₁ θ := zero_le_logHeight₁ θ
   have hcoeff : ∀ d ∈ q.support, (q.coeff d).natAbs ≤ 2 ^ g := fun d hd =>
     (Finset.single_le_sum (f := fun a => (q.coeff a).natAbs) (fun _ _ => Nat.zero_le _) hd).trans hq.2
-  have hCardBound7 : q.support.card ≤ 2 ^ g := by
+  have hSupportCard : q.support.card ≤ 2 ^ g := by
     calc q.support.card = ∑ d ∈ q.support, 1 := by simp
       _ ≤ ∑ d ∈ q.support, (q.coeff d).natAbs :=
           Finset.sum_le_sum fun d hd => Int.natAbs_pos.2 (mem_support_iff.1 hd)
       _ ≤ 2 ^ g := hq.2
-  have hLogTwo : ∀ {N : ℕ}, N ≤ 2 ^ g → Real.log N ≤ g := fun {N} hN => by
+  have hLogLe : ∀ {N : ℕ}, N ≤ 2 ^ g → Real.log N ≤ g := fun {N} hN => by
     rcases Nat.eq_zero_or_pos N with rfl | hNBound
     · simp
     calc Real.log N ≤ Real.log ((2 : ℝ) ^ g) := Real.log_le_log (by exact_mod_cast hNBound) (by exact_mod_cast hN)
       _ = g * Real.log 2 := Real.log_pow _ _
       _ ≤ g * 1 := mul_le_mul_of_nonneg_left (by linarith [Real.log_two_lt_d9]) (Nat.cast_nonneg _)
       _ = g := mul_one _
-  have hPointwise : ∀ d ∈ q.support, coeffHeight2 (monomial d.some ((q.coeff d : k) * θ ^ d none)) ≤
+  have hTermHeight : ∀ d ∈ q.support, coeffHeight2 (monomial d.some ((q.coeff d : k) * θ ^ d none)) ≤
       finrank ℚ k * g + g * logHeight₁ θ := fun d hd => by
     refine (coeff_height_monomial_le _ _).trans ((logHeight₁_mul_le _ _).trans ?_)
     rw [logHeight₁_pow]
@@ -187,11 +185,11 @@ theorem coeff_height_specialise_le {τ : Type} {g : ℕ} (θ : k) {q : MvPolynom
       rw [h1]
       have hNonzero : (q.coeff d).natAbs ≠ 0 := Int.natAbs_ne_zero.2 (mem_support_iff.1 hd)
       exact (ArithmeticCore.V.AuxiliaryTower.log_height_nat_cast_le_finrank_mul_log2 k _ hNonzero).trans
-        (mul_le_mul_of_nonneg_left (hLogTwo (hcoeff d hd)) hF)
+        (mul_le_mul_of_nonneg_left (hLogLe (hcoeff d hd)) hF)
     have : (d none : ℝ) * logHeight₁ θ ≤ g * logHeight₁ θ :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast he) hT
     linarith
-  have hcard : (q.support.card : ℝ) ≤ 2 ^ g := by exact_mod_cast hCardBound7
+  have hcard : (q.support.card : ℝ) ≤ 2 ^ g := by exact_mod_cast hSupportCard
   rw [hp]
   refine (coeff_height_sum_le _ _).trans ?_
   have h1 : (∑ d ∈ q.support, ((monomial d.some ((q.coeff d : k) * θ ^ d none)).support.card : ℝ)) ≤
@@ -201,10 +199,10 @@ theorem coeff_height_specialise_le {τ : Type} {g : ℕ} (θ : k) {q : MvPolynom
     simpa using Finset.sum_le_sum this
   have h2 : ∑ d ∈ q.support, coeffHeight2 (monomial d.some ((q.coeff d : k) * θ ^ d none)) ≤
       q.support.card * (finrank ℚ k * g + g * logHeight₁ θ) := by
-    refine (Finset.sum_le_sum hPointwise).trans ?_
+    refine (Finset.sum_le_sum hTermHeight).trans ?_
     rw [Finset.sum_const, nsmul_eq_mul]
   have h3 : (finrank ℚ k : ℝ) * Real.log q.support.card ≤ finrank ℚ k * g :=
-    mul_le_mul_of_nonneg_left (hLogTwo hCardBound7) hF
+    mul_le_mul_of_nonneg_left (hLogLe hSupportCard) hF
   have hc0 : (0 : ℝ) ≤ q.support.card := Nat.cast_nonneg _
   have hg0 : (0 : ℝ) ≤ g := Nat.cast_nonneg _
   calc _ ≤ (q.support.card : ℝ) * (finrank ℚ k * g) + q.support.card * (finrank ℚ k * g + g * logHeight₁ θ) := by
@@ -231,15 +229,15 @@ theorem total_degree_specialise_le {τ : Type} (θ : k) (q : MvPolynomial (Optio
 theorem equations_law_coeff_height_sum_le {G : ℕ → ℕ} (hG : Good G) (hR : Lang2.ImplicitDerivativeHeightBound G) {g r m n : ℕ} {θ : k}
     (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (hex : Exceptional2 g fun _ : Unit => θ) (hmn : m + n + r ≤ g)
     {ρ₁ : Fin m → MvPolynomial (Fin (r + 1)) k}
-    {law : Fin n → Fin (r + 1) → MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) k} (hRhoAux5 : ∀ i, Sized2 g θ (ρ₁ i))
+    {law : Fin n → Fin (r + 1) → MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) k} (hRhoBounded2 : ∀ i, Sized2 g θ (ρ₁ i))
     (hls : ∀ j l, ∃ q, Bounded2 g q ∧ aeval (fun o : Option (Fin (r + 1) ⊕ Fin (r + 1)) => o.elim (C θ) X) q = law j l) :
     ∑ i, coeffHeight2 (ρ₁ i) + ∑ j, ∑ l, coeffHeight2 (law j l) + (finrank ℚ k : ℝ) ≤
       ((G^[2] g : ℕ) : ℝ) ^ (G^[2] g + 12) := by
   set A := G^[2] g with hA
   have hgA : g + 2 ≤ A := (hG.add_two_le_growth g).trans (le_trans (by omega) (hG.add_two_le_growth (G g)))
-  have hG0 : G g + 2 ≤ A := hG.add_two_le_growth (G g)
+  have hGAddTwo : G g + 2 ≤ A := hG.add_two_le_growth (G g)
   have hfin : finrank ℚ k ≤ g := finrank_le_of_exceptional_generator hθ hex
-  have hHeightBound5 : logHeight₁ θ ≤ finrank ℚ k * G g := log_height_one_le_of_exceptional hR hex
+  have hLogHeightLe : logHeight₁ θ ≤ finrank ℚ k * G g := log_height_one_le_of_exceptional hR hex
   have hK : m + n * (r + 1) ≤ A ^ 3 := by
     have h1 : m + n * (r + 1) ≤ A + A * A := add_le_add (by omega) (Nat.mul_le_mul (by omega) (by omega))
     have h2 : A + A * A ≤ A ^ 3 := by nlinarith
@@ -258,10 +256,10 @@ theorem equations_law_coeff_height_sum_le {G : ℕ → ℕ} (hG : Good G) (hR : 
       nlinarith
     have h3 : (finrank ℚ k : ℝ) ≤ A := by exact_mod_cast (by omega : finrank ℚ k ≤ A)
     linarith
-  have hT0 : (0 : ℝ) ≤ finrank ℚ k + logHeight₁ θ := add_nonneg (Nat.cast_nonneg _) (zero_le_logHeight₁ θ)
+  have hDegHeightNonneg : (0 : ℝ) ≤ finrank ℚ k + logHeight₁ θ := add_nonneg (Nat.cast_nonneg _) (zero_le_logHeight₁ θ)
   set C₀ : ℝ := ((g * 2 ^ (g + 1) : ℕ) : ℝ) * (finrank ℚ k + logHeight₁ θ) with hC₀
   have hRhoHeight : ∀ i, coeffHeight2 (ρ₁ i) ≤ C₀ := fun i => by
-    obtain ⟨q, hq, he⟩ := hRhoAux5 i
+    obtain ⟨q, hq, he⟩ := hRhoBounded2 i
     rw [← he]
     unfold GeneratedCotangent2.specialise2
     refine (coeff_height_specialise_le θ hq).trans (le_of_eq ?_)
@@ -272,19 +270,19 @@ theorem equations_law_coeff_height_sum_le {G : ℕ → ℕ} (hG : Good G) (hR : 
     obtain ⟨q, hq, he⟩ := hls j l
     rw [← he]
     simpa [hC₀] using coeff_height_specialise_le θ hq
-  have hPAux3 : ∑ i, coeffHeight2 (ρ₁ i) ≤ m * C₀ := by
+  have hSumRhoHeight : ∑ i, coeffHeight2 (ρ₁ i) ≤ m * C₀ := by
     refine (Finset.sum_le_sum fun i _ => hRhoHeight i).trans ?_
     simp
-  have hCancelSum : ∑ j, ∑ l, coeffHeight2 (law j l) ≤ n * ((r + 1) * C₀) := by
+  have hSumLawHeight : ∑ j, ∑ l, coeffHeight2 (law j l) ≤ n * ((r + 1) * C₀) := by
     refine (Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun l _ => hlh j l).trans ?_
     simp
-  have hCZeroBound : C₀ ≤ (A : ℝ) ^ (A + 1) * (A : ℝ) ^ 3 :=
-    mul_le_mul (by exact_mod_cast hB) hs0 hT0 (by positivity)
-  have hCastEq : (m : ℝ) + n * (r + 1) ≤ (A : ℝ) ^ 3 := by exact_mod_cast hK
+  have hC0Bound : C₀ ≤ (A : ℝ) ^ (A + 1) * (A : ℝ) ^ 3 :=
+    mul_le_mul (by exact_mod_cast hB) hs0 hDegHeightNonneg (by positivity)
+  have hCountBound : (m : ℝ) + n * (r + 1) ≤ (A : ℝ) ^ 3 := by exact_mod_cast hK
   have hA2 : (2 : ℝ) ≤ A := by exact_mod_cast (by omega : 2 ≤ A)
-  have hCNonneg : 0 ≤ C₀ := by positivity
-  have hFiniteBound3 : (finrank ℚ k : ℝ) ≤ A := by exact_mod_cast (by omega : finrank ℚ k ≤ A)
-  have hAMem : (A : ℝ) ≤ (A : ℝ) ^ (A + 7) := le_self_pow₀ (by linarith) (by omega)
+  have hC0Nonneg : 0 ≤ C₀ := by positivity
+  have hFinrankLe : (finrank ℚ k : ℝ) ≤ A := by exact_mod_cast (by omega : finrank ℚ k ≤ A)
+  have hALePow : (A : ℝ) ≤ (A : ℝ) ^ (A + 7) := le_self_pow₀ (by linarith) (by omega)
   calc ∑ i, coeffHeight2 (ρ₁ i) + ∑ j, ∑ l, coeffHeight2 (law j l) + (finrank ℚ k : ℝ)
       ≤ ((m : ℝ) + n * (r + 1)) * C₀ + A := by nlinarith
     _ ≤ (A : ℝ) ^ 3 * ((A : ℝ) ^ (A + 1) * (A : ℝ) ^ 3) + A := by gcongr

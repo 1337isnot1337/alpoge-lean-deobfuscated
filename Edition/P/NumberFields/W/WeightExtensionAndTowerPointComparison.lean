@@ -97,7 +97,7 @@ theorem stein_error_single {K : ValueContext A n} {dep : ι → ℕ} {τ : ι �
   have hL : K.J / (K.Q : ℝ) ^ 60 ≤ K.L :=
     div_le_div_of_nonneg_left hIndexJ (hK.prime_pow_real_pos 13) (hK.pow_mono2 (by norm_num))
   have hEllNonneg : 0 ≤ ℓ := by linarith
-  have hWeightNonneg3 : 0 ≤ ∑ y, blockMinGram (LayeredIndex K dep) n K.S.κ (Prod.map (base_proof K dep τ) id p) y *
+  have hGramSumNonneg : 0 ≤ ∑ y, blockMinGram (LayeredIndex K dep) n K.S.κ (Prod.map (base_proof K dep τ) id p) y *
       (initialWeight2 K dep τ y : ℝ) := by
     refine Finset.sum_nonneg fun y _ => mul_nonneg ?_ (initialWeight2 K dep τ y).2
     unfold blockMinGram
@@ -135,16 +135,16 @@ theorem stein_error_single {K : ValueContext A n} {dep : ι → ℕ} {τ : ι �
       have := hK.xs2.2.1
       linarith
     have := mul_kappa_height_error_le hK hm0 hm (zero_le_one.trans hK.xs2.1) hz
-    have := mul_nonneg hEllNonneg hWeightNonneg3
+    have := mul_nonneg hEllNonneg hGramSumNonneg
     linarith
   | false =>
-    have hSlot := R.mem_ker_of_span (G.SignedDigitExpansion.slot β)
-    have hBudgetFalse : budget K dep (base_proof K dep τ (β, false)) = K.zInW + (scaledCeiling K τ (G.SignedDigitExpansion.slot β) : ℝ) * K.L :=
-      R.budgetChainIndex β _ hSlot.2.1
+    have hSlot := R.tagBounds (G.SignedDigitExpansion.slot β)
+    have hBudgetFalse : budget K dep (base_proof K dep τ (β, false)) = K.offset26 + (scaledCeiling K τ (G.SignedDigitExpansion.slot β) : ℝ) * K.L :=
+      R.hLevelStep3 β _ hSlot.2.1
     rw [hBudgetFalse]
     set r : ℝ := (scaledCeiling K τ (G.SignedDigitExpansion.slot β) : ℝ) with hr
     have hr0 : 0 ≤ r := Nat.cast_nonneg _
-    have hPointwise : (((j : ℕ) : ℝ) + 1) * K.S.κ * r ≤
+    have hGramSumLower : (((j : ℕ) : ℝ) + 1) * K.S.κ * r ≤
         ∑ y, blockMinGram (LayeredIndex K dep) n K.S.κ (Prod.map (base_proof K dep τ) id ((β, false), j)) y *
             (initialWeight2 K dep τ y : ℝ) := by
       have hy := Finset.single_le_sum (f := fun y => blockMinGram (LayeredIndex K dep) n K.S.κ
@@ -162,15 +162,15 @@ theorem stein_error_single {K : ValueContext A n} {dep : ι → ℕ} {τ : ι �
     have hScaledLower : (K.L - K.J / (K.Q : ℝ) ^ 60) * ((((j : ℕ) : ℝ) + 1) * K.S.κ * r) ≤
         ℓ * ∑ y, blockMinGram (LayeredIndex K dep) n K.S.κ (Prod.map (base_proof K dep τ) id ((β, false), j)) y *
             (initialWeight2 K dep τ y : ℝ) :=
-      mul_le_mul hℓ hPointwise (mul_nonneg (mul_nonneg hm0 hκ) hr0) hEllNonneg
-    have hZNonneg3 : 0 ≤ K.zInW + r * (K.J / (K.Q : ℝ) ^ 60) := by
+      mul_le_mul hℓ hGramSumLower (mul_nonneg (mul_nonneg hm0 hκ) hr0) hEllNonneg
+    have hZNonneg3 : 0 ≤ K.offset26 + r * (K.J / (K.Q : ℝ) ^ 60) := by
       have := hK.xs2.2.2.2.1
       have hxr : 0 ≤ 2 * K.x * K.r := mul_nonneg (mul_nonneg zero_le_two hK.xs2.2.2.2.2.2)
           (Nat.cast_nonneg _)
       have := hK.xs2.1
       have := mul_nonneg hr0 (div_nonneg hIndexJ (hK.prime_pow_real_pos 60).le)
       linarith
-    have hz : K.zInW + r * (K.J / (K.Q : ℝ) ^ 60) ≤ 5 / 2 * (K.J / (K.Q : ℝ) ^ 12) := by
+    have hz : K.offset26 + r * (K.J / (K.Q : ℝ) ^ 60) ≤ 5 / 2 * (K.J / (K.Q : ℝ) ^ 12) := by
       have hW := hK.xs2.2.2.2.2.1
       have hrLe : r ≤ 2 * (K.Q : ℝ) ^ 13 := by
         have : (scaledCeiling K τ (G.SignedDigitExpansion.slot β) : ℝ) ≤ (K.Q : ℝ) ^ 13 + 1 := by exact_mod_cast hSlot.2.1
@@ -187,9 +187,9 @@ theorem stein_error_single {K : ValueContext A n} {dep : ι → ℕ} {τ : ι �
           hK.hundred_mul_div_pow_le hIndexJ (by norm_num)
       linarith
     have hc := mul_kappa_height_error_le hK hm0 hm hZNonneg3 hz
-    have hsplit : (((j : ℕ) : ℝ) + 1) * K.S.κ * (K.zInW + r * K.L) =
+    have hsplit : (((j : ℕ) : ℝ) + 1) * K.S.κ * (K.offset26 + r * K.L) =
         (K.L - K.J / (K.Q : ℝ) ^ 60) * ((((j : ℕ) : ℝ) + 1) * K.S.κ * r) +
-          (((j : ℕ) : ℝ) + 1) * K.S.κ * (K.zInW + r * (K.J / (K.Q : ℝ) ^ 60)) := by ring
+          (((j : ℕ) : ℝ) + 1) * K.S.κ * (K.offset26 + r * (K.J / (K.Q : ℝ) ^ 60)) := by ring
     rw [hsplit]
     linarith
 
@@ -201,7 +201,7 @@ open AuxiliaryLemmas13 in
 theorem supported_weight_extension_reduction : SupportedWeightExtensionReduction := by
   intro _ hAux hAuxBound A n ι _ _ K dep τ hK hS N s t ℓ hst hℓ
   have R := hAux K dep τ hK hS
-  have hG := (hAuxBound K dep τ hK hS).digitWeightEstimate N s t hst
+  have hG := (hAuxBound K dep τ hK hS).weightBound11 N s t hst
   have hF : Injective (Prod.map (base_proof K dep τ) (id : Fin n → Fin n)) :=
       R.injective8.prodMap injective_id
   refine ⟨Function.extend (Prod.map (base_proof K dep τ) id) ((N : ℝ≥0) • G.wt dep s t) 0, fun α j => ?_,
@@ -305,7 +305,7 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
   have hSBound : K.S.StructuralData R.F ((10 : ℕ) * K.π) :=
     ((hStageReduction K hK).2 R.F (budget K dep ∘ base_proof K dep τ) R.hFrameFixed2 hR.card.2.2).1
       (fun α => (hR.size (base_proof K dep τ α)).2) 10 (by norm_num)
-  have hΘ : K.WittRepresentable R.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (exceptionRateNNReal K dep τ ω) (R.Θ ω) (K.invLogPow 60) 100 1 := R.nonneg3 ω
+  have hΘ : K.WittRepresentable R.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (exceptionRateNNReal K dep τ ω) (R.Θ ω) (K.invLogPow 60) 100 1 := R.hNetwork2 ω
   have hSmulQ := L.smul _ _ _ _ _ (K.Q ^ 13) hx
   have hQPowSumLe : 1 + (K.Q ^ 13 + 1) * K.Q ^ 10 ≤ K.Q ^ 59 := by
     have h₁ := hK.hundred_mul_pow_le_pow_nat (i := 23) (j := 59) (by norm_num)
@@ -326,9 +326,9 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
     refine ⟨zero_le_one, ?_⟩
     rcases hω (G.SignedDigitExpansion.slot β) with h | h <;> rw [h]
     exacts [hS.tau _, zero_le_one]
-  have hFirstEstimate := (hG.digitWeightEstimate 1 0 (fun β => ω (G.SignedDigitExpansion.slot β)) hWeightBounds).1
+  have hFirstEstimate := (hG.weightBound11 1 0 (fun β => ω (G.SignedDigitExpansion.slot β)) hWeightBounds).1
   simp only [Nat.cast_one, one_smul, one_mul] at hFirstEstimate
-  have hGSpec := hG.restrictedWeightEstimate ω hω
+  have hGSpec := hG.hWeightLe23 ω hω
   have hExceptionRate := hG.hExceptionBound2 ω
   have hQ := hK.hundred_le_Q
   have hLamOneLe := hK.eventually_one_le_lam
@@ -406,7 +406,7 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
     have g1 := K.S.additionLawsExistIff.twist.upperRay q ((m : ℝ≥0) • R.y₀) ((m : ℝ≥0) • R.Θ ω) v
     rw [Filtration2.truncation_smul, MetricCone.inner_smul_right2, NNReal.coe_natCast] at g1
     have my : K.HasScaledBounds 1 R.y₀ := R.hInitial2.1
-    have mΘ : K.HasScaledBounds 1 (R.Θ ω) := (R.nonneg3 ω).1
+    have mΘ : K.HasScaledBounds 1 (R.Θ ω) := (R.hNetwork2 ω).1
     have g2 := K.S.additionLawsExistIff.twist.cross q R.y₀ (R.Θ ω) (1 * K.ρ) (K.Q ^ 24) (m : ℝ≥0) my.1 mΘ.1
       my.2.1 mΘ.2.1 (pow_pos (by linarith [hK.Q_lower_bound]) _)
     rw [NNReal.coe_natCast] at g2

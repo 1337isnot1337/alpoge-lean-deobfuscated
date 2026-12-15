@@ -79,18 +79,18 @@ private theorem exists_tracePoly_lift (hn : 0 < n) (hm : 0 < m) (hL : L.Generato
     fun o => (hPQ o).1
   refine exists_poly_of_fibrewise_quotient D ((iteratedPolynomialTrace n m L.G L.π (P * U)).comp (C L.ρ * X + C L.b)) hD _ fun o => ?_
   have hG : aevalAeval (x o) (y o) (L.G.map (mapRingHom (value2 o))) = 0 := (hxy o).aeval_eq_zero
-  have hEvalEq32 := congrArg (fun p => aevalAeval (x o) (y o) (p.map (mapRingHom (value2 o)))) hW
-  simp only [Polynomial.map_sub, Polynomial.map_mul, map_sub, map_mul, hG, zero_mul] at hEvalEq32
-  rw [show C L.leadingCoeff2 * (L.π - C L.b) = L.coordPoly3 from rfl, aeval_coordinateSubstitution, sub_eq_zero] at hEvalEq32
+  have hAevalEq := congrArg (fun p => aevalAeval (x o) (y o) (p.map (mapRingHom (value2 o)))) hW
+  simp only [Polynomial.map_sub, Polynomial.map_mul, map_sub, map_mul, hG, zero_mul] at hAevalEq
+  rw [show C L.leadingCoeff2 * (L.π - C L.b) = L.coordPoly3 from rfl, aeval_coordinateSubstitution, sub_eq_zero] at hAevalEq
   have hmul : aeval ((η o).T) (D.map (value2 o)) * u o =
       aevalAeval (x o) (y o) ((P * U).map (mapRingHom (value2 o))) := by
     have h2 := (hPQ o).2
     rw [evalBivariateAt_eq, evalBivariateAt_eq] at h2
-    rw [hη o, ← hEvalEq32, Polynomial.map_mul, map_mul, ← h2]
+    rw [hη o, ← hAevalEq, Polynomial.map_mul, map_mul, ← h2]
     ring
-  have hStepError := Frame.tracePoly_aeval_mul (hreg o) (D.map (value2 o))
-  rw [hmul, tracePoly_aevalAeval_change_generator (hL.map (value2 o)) hn hm (hxy o) _ (hη o)] at hStepError
-  rw [mul_comm, ← hStepError, Polynomial.map_comp, ← iterated_polynomial_trace_map (value2 o) hm hL.hGSpec13.monic3 hL.hPiSpec5]
+  have hFrameMap := Frame.tracePoly_aeval_mul (hreg o) (D.map (value2 o))
+  rw [hmul, tracePoly_aevalAeval_change_generator (hL.map (value2 o)) hn hm (hxy o) _ (hη o)] at hFrameMap
+  rw [mul_comm, ← hFrameMap, Polynomial.map_comp, ← iterated_polynomial_trace_map (value2 o) hm hL.hGSpec13.monic3 hL.hPiSpec5]
   simp [PlaneCoordinateData.filtrationRingMap]
 
 theorem tracePoly_coeff_mem (hn : 0 < n) (hm : 0 < m) (hL : L.GeneratorChangeConditions n m)
@@ -152,24 +152,24 @@ theorem exists_compatible_equation_trace_table [Fintype κ] (N : ℕ) (hn : 0 < 
     convert h using 1
     funext o
     simp [Finset.prod_apply]
-  have hProdBound : ∀ (γ : κ → Fin N) o,
+  have hMonoProd : ∀ (γ : κ → Fin N) o,
       (η o).IsIntegralOverParameter (∏ c, (L.filtrationRingMap (value2 o)).value2 (x o) (y o) c ^ (γ c : ℕ)) := fun γ o =>
     IsIntegral.prod _ fun c _ => ((hreg o c).1).pow _
-  choose τ hτ using fun γ : κ → Fin N => exists_tracePoly_lift hn hm hL hxy hη (hmem γ) (hProdBound γ)
+  choose τ hτ using fun γ : κ → Fin N => exists_tracePoly_lift hn hm hL hxy hη (hmem γ) (hMonoProd γ)
   have hIndexWeightEq := frame_degree_eq_mul hn hm hL hxy hη
   refine ⟨⟨χ, τ⟩, fun o => ⟨?_, fun c => hχ c o, fun γ => hτ γ o⟩⟩
-  have hMon : ∀ c, MonicOfDegree (n * m) ((η o).charPoly ((L.filtrationRingMap (value2 o)).value2 (x o) (y o) c)) := fun c =>
+  have hCoordSize : ∀ c, MonicOfDegree (n * m) ((η o).charPoly ((L.filtrationRingMap (value2 o)).value2 (x o) (y o) c)) := fun c =>
     monic_of_degree_of_natDegree_eq (Frame.charPoly_monic _) (by rw [Frame.natDegree_charPoly, hIndexWeightEq o])
   refine (EquationTraceTable.table_valid_iff (hL.map (value2 o)) hn hm (hxy o) (hD o)).2
     ⟨fun c => ?_, fun c => ?_, fun γ => ?_⟩
   · show MonicOfDegree _ ((χ c).map (mapRingHom (value2 o)))
     rw [hχ c o]
-    exact hMon c
+    exact hCoordSize c
   · show aevalAeval _ _ ((χ c).map (mapRingHom (value2 o))) = 0
     rw [hχ c o, ← hη o]
     exact (hreg o c).1.aevalAeval_charPoly_eq_zero
   · show _ = aeval _ ((τ γ).map (value2 o))
     rw [hτ γ o]
-    exact trace_eq_aeval_tracePoly_of_param (hη o) (hProdBound γ o)
+    exact trace_eq_aeval_tracePoly_of_param (hη o) (hMonoProd γ o)
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

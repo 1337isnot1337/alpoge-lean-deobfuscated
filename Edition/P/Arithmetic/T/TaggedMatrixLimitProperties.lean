@@ -11,7 +11,7 @@ section
 open Filter Topology MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation.LocalConstruction
+namespace ArithmeticCore.E.Admissible9.LocalConstruction
 open AuxiliaryTheory MetricCone CompleteCATZeroSpace PrimeCoordinates PrimeCoordinates.DigitPartitions
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {η l η' l' : ℝ} {D : WeightedSupportSystem W} {G : LevelFunction W j}
 variable [K : MeasurableCutSet]
@@ -28,7 +28,7 @@ theorem HasTaggedMatrixLimit.swap_tagged_limit_box (hΦ : HasTaggedMatrixLimit O
   have cone := (isSubcone_and_isClosed h hG (1 : LinearGroup p j)).1
   have mG := fun a => cone.smul (upperThreshold η' l') _ (up_mem_growth_closure h hG O 1 a)
   have hScaledMemCone := fun a => O.Z.isFibreClosedCone_cancelled.cone.smul (upperThreshold η' l') _ (O.cancelled_growth_of_reduce_ne_zero h hG (reduceCoeffs_basis_ne_zero a))
-  have hCone2 := fun a b => O.Z.isFibreClosedCone_cancelled.cone.smul (upperThreshold η' l') _
+  have hConeSmul := fun a b => O.Z.isFibreClosedCone_cancelled.cone.smul (upperThreshold η' l') _
       (cancelled_generator_pair O h hG (reduceCoeffs_basis_ne_zero a) (reduceCoeffs_basis_ne_zero b))
   have V : ∀ a b c, (O.G' (basisVector a) ⊞₂ O.G' (basisVector b)) ⊞₂ O.G' (basisVector c) =
       O.inducedMap ((G.up (j + 1) (inputCoord p j a) ⊞₂ G.up (j + 1) (inputCoord p j b)) ⊞₂ G.up (j + 1) (inputCoord p j c)) :=
@@ -50,8 +50,8 @@ theorem HasTaggedMatrixLimit.swap_tagged_limit_box (hΦ : HasTaggedMatrixLimit O
       O.T.transfer_smul2,
     dist_eq_zero]
   change O.inducedMap _ ⊞₂ _ • O.G' (basisVector 2) = O.inducedMap _ ⊞₂ _ • O.G' (basisVector 1)
-  rw [hΦ.inducedMap, inducedMap, s₀, s₁, limitPair, limitPair, box_comm_of_cancelled (energy_admissible η' l') (hCone2 0 1) (hScaledMemCone 2) (reduceCoeffs_basis_ne_zero 0),
-    box_comm_of_cancelled (energy_admissible η' l') (hCone2 0 2) (hScaledMemCone 1) (reduceCoeffs_basis_ne_zero 0), ← smul_box, ← smul_box, V, V,
+  rw [hΦ.inducedMap, inducedMap, s₀, s₁, limitPair, limitPair, box_comm_of_cancelled (energy_admissible η' l') (hConeSmul 0 1) (hScaledMemCone 2) (reduceCoeffs_basis_ne_zero 0),
+    box_comm_of_cancelled (energy_admissible η' l') (hConeSmul 0 2) (hScaledMemCone 1) (reduceCoeffs_basis_ne_zero 0), ← smul_box, ← smul_box, V, V,
         ← assoc f₁ f₂,
     ← assoc f₂ f₁, box_comm (G.up _ (inputCoord p j 1))]
 
@@ -206,4 +206,4 @@ theorem HasTaggedMatrixLimit.lift (hΦ : HasTaggedMatrixLimit O η' l' u Φ) (h'
     exact ((lipschitz_proj ((stabilizer_fixed_closed_subcone (inputCoord p j 0)).1.closed_convex_nonempty (stabilizer_fixed_closed_subcone _).2)).dist_le_mul _ _).trans_eq
         (one_mul _)
 
-end ArithmeticCore.E.PreliminaryApproximation.LocalConstruction
+end ArithmeticCore.E.Admissible9.LocalConstruction

@@ -34,20 +34,20 @@ theorem jacobianDet_rename_perm {A : Type} [CommRing A] {n : ℕ}
 theorem derivation_kernel_step : DerivationKernelStep := by
   intro _ A B _ _ _ δ n x e ⟨P, hPx, hP⟩
   let Q := P.reindex e (Equiv.refl _)
-  have hQAux2 : Q.val = x ∘ e := by rw [← hPx]; rfl
+  have hQValEq : Q.val = x ∘ e := by rw [← hPx]; rfl
   have hQ : ∀ q, MvPolynomial.aeval Q.val (jacobianDet2 Q.relation q) =
       ((Equiv.Perm.sign e : ℤ) : B) * δ (MvPolynomial.aeval Q.val q) := by
     intro q
     have hq : q = MvPolynomial.rename e.symm (MvPolynomial.rename e q) := by
       simp [MvPolynomial.rename_rename]
     have hrel : Q.relation = MvPolynomial.rename e.symm ∘ P.relation := rfl
-    have hVal2 : Q.val = P.val ∘ e := rfl
-    rw [hrel, hq, jacobianDet_rename_perm, hVal2, MvPolynomial.aeval_rename,
+    have hQValComp : Q.val = P.val ∘ e := rfl
+    rw [hrel, hq, jacobianDet_rename_perm, hQValComp, MvPolynomial.aeval_rename,
       MvPolynomial.aeval_rename, map_mul, map_intCast]
     have hc : (P.val ∘ e) ∘ e.symm = P.val := by ext; simp
     rw [hc, hP]
   rcases Int.units_eq_one_or (Equiv.Perm.sign e) with h | h
-  · exact Or.inl ⟨Q, hQAux2, fun q => by rw [hQ, h]; simp⟩
-  · exact Or.inr ⟨Q, hQAux2, fun q => by rw [hQ, h]; simp⟩
+  · exact Or.inl ⟨Q, hQValEq, fun q => by rw [hQ, h]; simp⟩
+  · exact Or.inr ⟨Q, hQValEq, fun q => by rw [hQ, h]; simp⟩
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

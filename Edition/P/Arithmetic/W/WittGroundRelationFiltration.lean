@@ -176,12 +176,12 @@ theorem GroundRelation.eval_of_totalDegree_le [CharP K p] (hSub : WittFiltration
   rw [F.as_sum, eval₂_sum]
   refine GroundRelation.sum2 hSub hΦ _ _ fun s hs => ?_
   rw [eval₂_monomial]
-  have hProdBound : GroundRelation p m Φ ω (∑ i ∈ s.support, ((s i : ℕ) : ℤ) * (-1))
+  have hGround : GroundRelation p m Φ ω (∑ i ∈ s.support, ((s i : ℕ) : ℤ) * (-1))
       (∏ i ∈ s.support, z i ^ s i) :=
     GroundRelation.abelianProd hSub hΦ s.support _ (fun i => z i ^ s i) fun i _ => GroundRelation.pow hSub hΦ (hz i) (s i)
-  have hmul := GroundRelation.mul hSub hΦ (hf (F.coeff s)) hProdBound
+  have hmul := GroundRelation.mul hSub hΦ (hf (F.coeff s)) hGround
   refine GroundRelation.mono hΦ ?_ hmul
-  have hdeg : (s.sum fun _ e => e) ≤ F.totalDegree := le_totalDegree hs
+  have hSumLe : (s.sum fun _ e => e) ≤ F.totalDegree := le_totalDegree hs
   have hsum : (∑ i ∈ s.support, ((s i : ℕ) : ℤ)) = ((s.sum fun _ e => e : ℕ) : ℤ) := by
     simp [Finsupp.sum]
   simp only [mul_neg, mul_one, Finset.sum_neg_distrib, zero_add, hsum]
@@ -241,11 +241,11 @@ theorem GroundRelation.ev_add_taylor [CharP K p] (hSub : WittFiltrationCriterion
     have a2 := GroundRelation.mul hSub hΦ hPx (hy n)
     rw [add_zero] at a1
     rw [zero_add] at a2
-    have b1 := GroundRelation.mul hSub hΦ hP.2 (hx n)
-    have b2 := GroundRelation.mul hSub hΦ hP.1 (hy n)
-    rw [add_zero] at b1
-    rw [← two_mul] at b2
-    exact ⟨(GroundRelation.add hSub hΦ a1 a2).1, (GroundRelation.add hSub hΦ b1 b2).1⟩
+    have hGroundX := GroundRelation.mul hSub hΦ hP.2 (hx n)
+    have hGroundY := GroundRelation.mul hSub hΦ hP.1 (hy n)
+    rw [add_zero] at hGroundX
+    rw [← two_mul] at hGroundY
+    exact ⟨(GroundRelation.add hSub hΦ a1 a2).1, (GroundRelation.add hSub hΦ hGroundX hGroundY).1⟩
 end GroundRelation
 
 section SeparableAlgebra
@@ -280,9 +280,9 @@ theorem coeffwiseFiltration_isMultiplicative {p m : ℕ} {Ψ : ℤ → ℕ → S
   · rw [Submodule.mul_le]
     intro f hf g hg d
     rw [MvPolynomial.coeff_mul]
-    refine Submodule.sum_mem _ fun unflatten2 huv => ?_
+    refine Submodule.sum_mem _ fun uvPair huv => ?_
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at huv
-    have := hmul a b _ _ (Submodule.mul_mem_mul (hf unflatten2.1) (hg unflatten2.2))
+    have := hmul a b _ _ (Submodule.mul_mem_mul (hf uvPair.1) (hg uvPair.2))
     rwa [← map_add, huv] at this
 end SeparableAlgebra
 

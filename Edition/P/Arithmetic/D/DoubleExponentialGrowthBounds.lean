@@ -33,11 +33,11 @@ private lemma arith_bound_two_pow (m d k : ℕ) (hm : 1 ≤ m) :
     rw [pow_succ]; omega
   have e2 : (d + 11) ^ k ≤ 2 ^ (k * (d + 11)) :=
     (Nat.pow_le_pow_left Nat.lt_two_pow_self.le _).trans_eq (pow_mul' 2 k (d + 11)).symm
-  have e3 : d + 3 ≤ 2 ^ (d + 11) :=
+  have hDLePow : d + 3 ≤ 2 ^ (d + 11) :=
     le_trans (by omega) (Nat.lt_two_pow_self (n := d + 11)).le
   calc (2 ^ m + 2) * ((d + 11) ^ k * (d + 3))
       ≤ 2 ^ (m + 1) * (2 ^ (k * (d + 11)) * 2 ^ (d + 11)) :=
-        Nat.mul_le_mul e1 (Nat.mul_le_mul e2 e3)
+        Nat.mul_le_mul e1 (Nat.mul_le_mul e2 hDLePow)
     _ = 2 ^ (m + 1 + k * (d + 11) + (d + 11)) := by
         rw [← pow_add, ← pow_add]; congr 1; omega
     _ ≤ 2 ^ (m + (k + 2) * (d + 11)) := Nat.pow_le_pow_right (by norm_num) (by nlinarith)
@@ -56,7 +56,7 @@ theorem iteration_size_upper_bound : DescentLevelBoundFromGrowth := by
   have h1 := add_two_le_four_mul_pow _ _ _ _ (iteration_size_le_power hF d L) hB (hX 1458)
   have h4 : 4 * 2 ^ 2 ^ (L + 8 * (d + 3)) = 2 ^ (2 ^ (L + 8 * (d + 3)) + 2) := by
     rw [pow_add]; ring
-  have hGapLe : L + 8 * (d + 3) + (1458 + 2) * (d + 11) = L + descentLevelIncrement d := by
+  have hSumEq : L + 8 * (d + 3) + (1458 + 2) * (d + 11) = L + descentLevelIncrement d := by
     simp only [descentLevelIncrement]; omega
   calc (descentProjectiveBound d L + 2) ^ (d + 3)
       ≤ ((4 * 2 ^ 2 ^ (L + 8 * (d + 3))) ^ ((d + 11) ^ 1458)) ^ (d + 3) :=
@@ -65,6 +65,6 @@ theorem iteration_size_upper_bound : DescentLevelBoundFromGrowth := by
         rw [h4, ← pow_mul, ← pow_mul]
     _ ≤ 2 ^ 2 ^ (L + 8 * (d + 3) + (1458 + 2) * (d + 11)) :=
         Nat.pow_le_pow_right (by norm_num) (arith_bound_two_pow _ d 1458 (by omega))
-    _ = 2 ^ 2 ^ (L + descentLevelIncrement d) := by rw [hGapLe]
+    _ = 2 ^ 2 ^ (L + descentLevelIncrement d) := by rw [hSumEq]
 
 end ArithmeticCore.FixedDegree2

@@ -43,7 +43,7 @@ theorem local_log_size_sum_bound (hSetup26 : FinitePlaceRamificationDiscriminant
     have h1 := hpos w
     rw [h, map_zero] at h1
     exact lt_irrefl _ h1
-  have hBase4 : ∀ w : FinitePlace F, w (V (lw w.1) / D.x (lw w.1)) = 1 → w (D.x (lw w.1)) = 1 →
+  have hPlaceBound : ∀ w : FinitePlace F, w (V (lw w.1) / D.x (lw w.1)) = 1 → w (D.x (lw w.1)) = 1 →
       D.localLogSize V b k w.1 = 0 := fun w h1 h2 => by
     unfold localLogSize
     rcases hCover61 w.1 with ⟨h3, -⟩ | ⟨j, -, h3⟩
@@ -57,7 +57,7 @@ theorem local_log_size_sum_bound (hSetup26 : FinitePlaceRamificationDiscriminant
     refine (finite_places_nonunit_support (Sum.elim (fun l => V l / D.x l) D.x)).subset fun w hw => ?_
     by_contra hcon
     simp only [Set.mem_setOf_eq, not_exists, not_and, not_not] at hcon
-    exact hw (hBase4 w (hcon (.inl (lw w.1)) (hr0 w.1)) (hcon (.inr (lw w.1)) (D.x_ne_zero _)))
+    exact hw (hPlaceBound w (hcon (.inl (lw w.1)) (hr0 w.1)) (hcon (.inr (lw w.1)) (D.x_ne_zero _)))
   refine ⟨hS, fun v => lw v.1, fun w => lw w.1, val_sum_le_log_card (D.localLogSize V b k)
     (fun w => ∑ᶠ (_ : ∃ j, ∀ k', ∃ a, w (aeval D.y (D.p j k')) < w (D.y a) ^ D.e j), importedCharts.logNorm2 w)
     _ _ _ _ ?_ ?_ hS ?_ ?_⟩
@@ -72,7 +72,7 @@ theorem local_log_size_sum_bound (hSetup26 : FinitePlaceRamificationDiscriminant
     · rw [h1]
   · intro w
     have hx0 : 0 < w.1 (D.x (lw w.1)) := w.1.pos (D.x_ne_zero _)
-    have hGramLower : 0 ≤ ∑ᶠ (_ : ∃ j, ∀ k', ∃ a, w (aeval D.y (D.p j k')) < w (D.y a) ^ D.e j), importedCharts.logNorm2 w :=
+    have hSumNonneg : 0 ≤ ∑ᶠ (_ : ∃ j, ∀ k', ∃ a, w (aeval D.y (D.p j k')) < w (D.y a) ^ D.e j), importedCharts.logNorm2 w :=
       finsum_nonneg fun _ => Real.log_natCast_nonneg _
     change Real.log (localLogDerivativeSize w.1 D.y (D.v V) (b w.1) (fun j => D.p j (k w.1 j)) D.e) ≤ _
     rcases hCover61 w.1 with ⟨h1, h2⟩ | ⟨j, hj, h1⟩
@@ -85,10 +85,10 @@ theorem local_log_size_sum_bound (hSetup26 : FinitePlaceRamificationDiscriminant
         change Real.log (w.1 (V (lw w.1) / D.x (lw w.1))) + Real.log (w.1 (D.x (lw w.1))) ≤
           Real.log (w.1 (V (lw w.1) / D.x (lw w.1))) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) + _
         linarith
-      · have hFirst : w.1 (D.x (lw w.1)) = 1 := by
+      · have hxOne : w.1 (D.x (lw w.1)) = 1 := by
           push_neg at h
           exact h ()
-        rw [hFirst, Real.log_one]
+        rw [hxOne, Real.log_one]
         change Real.log (w.1 (V (lw w.1) / D.x (lw w.1))) + 0 ≤ Real.log (w.1 (V (lw w.1) / D.x (lw w.1))) - 0 + _
         linarith
     · rw [h1]
@@ -100,16 +100,16 @@ theorem local_log_size_sum_bound (hSetup26 : FinitePlaceRamificationDiscriminant
           rw [hj]
           simp [Data2.numerator5, Data2.den]
         have hP := finite_place_aeval_homogeneous_le w (hp j (k w.1 j)) D.y (b w.1) (hb w.1)
-        have hPos4 : 0 < w.1 (D.y (b w.1)) ^ D.e j := pow_pos hyb _
-        have hLeOne2 : w.1 (D.x (lw w.1)) ≤ 1 := by
-          rw [hxl, map_div₀, map_pow, div_le_one hPos4]
+        have hPowPos : 0 < w.1 (D.y (b w.1)) ^ D.e j := pow_pos hyb _
+        have hxLeOne : w.1 (D.x (lw w.1)) ≤ 1 := by
+          rw [hxl, map_div₀, map_pow, div_le_one hPowPos]
           exact hP
         have hlt : w.1 (aeval D.y (D.p j (k w.1 j))) < w.1 (D.y (b w.1)) ^ D.e j := by
-          have h3 := lt_of_le_of_ne hLeOne2 hne1
-          rwa [hxl, map_div₀, map_pow, div_lt_one hPos4] at h3
-        have hInf : ∃ j, ∀ k', ∃ a, w (aeval D.y (D.p j k')) < w (D.y a) ^ D.e j :=
+          have h3 := lt_of_le_of_ne hxLeOne hne1
+          rwa [hxl, map_div₀, map_pow, div_lt_one hPowPos] at h3
+        have hExistsJ : ∃ j, ∀ k', ∃ a, w (aeval D.y (D.p j k')) < w (D.y a) ^ D.e j :=
           ⟨j, fun k' => ⟨b w.1, lt_of_le_of_lt (hk w.1 j k') hlt⟩⟩
-        rw [finsum_eq_if, if_pos hInf]
+        rw [finsum_eq_if, if_pos hExistsJ]
         unfold importedCharts.logNorm2
         change Real.log (w.1 (V (lw w.1) / D.x (lw w.1))) ≤
           Real.log (w.1 (V (lw w.1) / D.x (lw w.1))) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) +
@@ -141,8 +141,8 @@ theorem local_log_size_sum_bound (hSetup26 : FinitePlaceRamificationDiscriminant
       exact pow_le_one₀ le_rfl zero_le_one
     · refine ⟨.inl (j, a), div_ne_zero (hk₀ j) (pow_ne_zero _ hya), ne_of_lt ?_⟩
       change w (aeval D.y (D.p j (k₀ j)) / D.y a ^ D.e j) < 1
-      have hAux3 : 0 < w (D.y a) ^ D.e j := pow_pos (w.1.pos hya) _
-      rw [map_div₀, map_pow, div_lt_one hAux3]
+      have hPowPosA : 0 < w (D.y a) ^ D.e j := pow_pos (w.1.pos hya) _
+      rw [map_div₀, map_pow, div_lt_one hPowPosA]
       exact ha
 
 end Data2

@@ -83,12 +83,12 @@ theorem extend2 {R S F L : Type} [CommRing R] [IsDomain R] [CommRing S] [Algebra
       ∀ O : ValuationSubring L, (∀ x, φ x ∈ O) → (φ f)⁻¹ ∈ O → ∀ y, ψ y ∈ O := by
   classical
   let A := Localization.Away f
-  have hFSpec : IsUnit (algebraMap R F f) := ((map_ne_zero_iff _ hRF).2 hf).isUnit
-  letI : Algebra A F := (IsLocalization.Away.lift f hFSpec : A →+* F).toAlgebra
+  have hfUnit : IsUnit (algebraMap R F f) := ((map_ne_zero_iff _ hRF).2 hf).isUnit
+  letI : Algebra A F := (IsLocalization.Away.lift f hfUnit : A →+* F).toAlgebra
   haveI : IsScalarTower R A F :=
-    IsScalarTower.of_algebraMap_eq fun r => (IsLocalization.Away.lift_eq f hFSpec r).symm
-  let liftHom5 : A →+* L := IsLocalization.Away.lift f (Ne.isUnit hPhiFNe)
-  have hφA : ∀ r, liftHom5 (algebraMap R A r) = φ r := IsLocalization.Away.lift_eq f _
+    IsScalarTower.of_algebraMap_eq fun r => (IsLocalization.Away.lift_eq f hfUnit r).symm
+  let liftHom : A →+* L := IsLocalization.Away.lift f (Ne.isUnit hPhiFNe)
+  have hφA : ∀ r, liftHom (algebraMap R A r) = φ r := IsLocalization.Away.lift_eq f _
   let B := integralClosure A F
   have hB : ∀ y, χ y ∈ B := by
     intro y
@@ -100,54 +100,54 @@ theorem extend2 {R S F L : Type} [CommRing R] [IsDomain R] [CommRing S] [Algebra
     rw [mem_integralClosure_iff, e]
     exact isIntegral_algebraMap.mul hn.tower_top
   let χ' : S →+* B := RingHom.codRestrict (χ : S →+* F) B hB
-  have hKer : ∀ a : A, algebraMap A F a = 0 → a = 0 := by
+  have hInjective : ∀ a : A, algebraMap A F a = 0 → a = 0 := by
     intro a ha
     obtain ⟨⟨r, s⟩, rfl⟩ := IsLocalization.mk'_surjective (Submonoid.powers f) a
     have h2 := congrArg (algebraMap A F) (IsLocalization.mk'_spec A r s)
     rw [map_mul, ha, zero_mul, ← IsScalarTower.algebraMap_apply] at h2
     rw [hRF (h2.symm.trans (map_zero _).symm)]
     exact IsLocalization.mk'_zero _
-  have hle : (⊥ : Ideal B).under A ≤ RingHom.ker liftHom5 := by
+  have hle : (⊥ : Ideal B).under A ≤ RingHom.ker liftHom := by
     intro a ha
     have ha' : algebraMap A B a = 0 := by simpa using ha
-    rw [RingHom.mem_ker, hKer a (congrArg Subtype.val ha'), map_zero]
-  haveI : (RingHom.ker liftHom5).IsPrime := RingHom.ker_isPrime liftHom5
-  obtain ⟨Q, -, hQ, hQp⟩ := Ideal.exists_ideal_over_prime_of_isIntegral (RingHom.ker liftHom5) (⊥ : Ideal B) hle
-  haveI : Q.LiesOver (RingHom.ker liftHom5) := ⟨hQp.symm⟩
-  letI : Algebra (A ⧸ RingHom.ker liftHom5) L := (RingHom.kerLift liftHom5).toAlgebra
-  haveI : Module.IsTorsionFree (A ⧸ RingHom.ker liftHom5) L :=
-    Module.isTorsionFree_iff_algebraMap_injective.2 (RingHom.kerLift_injective liftHom5)
-  haveI : Module.IsTorsionFree (A ⧸ RingHom.ker liftHom5) (B ⧸ Q) :=
+    rw [RingHom.mem_ker, hInjective a (congrArg Subtype.val ha'), map_zero]
+  haveI : (RingHom.ker liftHom).IsPrime := RingHom.ker_isPrime liftHom
+  obtain ⟨Q, -, hQ, hQp⟩ := Ideal.exists_ideal_over_prime_of_isIntegral (RingHom.ker liftHom) (⊥ : Ideal B) hle
+  haveI : Q.LiesOver (RingHom.ker liftHom) := ⟨hQp.symm⟩
+  letI : Algebra (A ⧸ RingHom.ker liftHom) L := (RingHom.kerLift liftHom).toAlgebra
+  haveI : Module.IsTorsionFree (A ⧸ RingHom.ker liftHom) L :=
+    Module.isTorsionFree_iff_algebraMap_injective.2 (RingHom.kerLift_injective liftHom)
+  haveI : Module.IsTorsionFree (A ⧸ RingHom.ker liftHom) (B ⧸ Q) :=
     Module.isTorsionFree_iff_faithfulSMul.2 inferInstance
-  haveI : IsDomain (A ⧸ RingHom.ker liftHom5) := Ideal.Quotient.isDomain _
+  haveI : IsDomain (A ⧸ RingHom.ker liftHom) := Ideal.Quotient.isDomain _
   haveI : IsDomain (B ⧸ Q) := Ideal.Quotient.isDomain Q
-  haveI : Algebra.IsIntegral (A ⧸ RingHom.ker liftHom5) (B ⧸ Q) :=
-    Ideal.Quotient.algebra_isIntegral_of_liesOver (p := RingHom.ker liftHom5) (P := Q)
-  haveI : Algebra.IsAlgebraic (A ⧸ RingHom.ker liftHom5) (B ⧸ Q) := Algebra.IsIntegral.isAlgebraic
-  let σ : (B ⧸ Q) →ₐ[A ⧸ RingHom.ker liftHom5] L := IsAlgClosed.lift
-  have key : ∀ a : A, σ (Ideal.Quotient.mk Q (algebraMap A B a)) = liftHom5 a := by
+  haveI : Algebra.IsIntegral (A ⧸ RingHom.ker liftHom) (B ⧸ Q) :=
+    Ideal.Quotient.algebra_isIntegral_of_liesOver (p := RingHom.ker liftHom) (P := Q)
+  haveI : Algebra.IsAlgebraic (A ⧸ RingHom.ker liftHom) (B ⧸ Q) := Algebra.IsIntegral.isAlgebraic
+  let σ : (B ⧸ Q) →ₐ[A ⧸ RingHom.ker liftHom] L := IsAlgClosed.lift
+  have key : ∀ a : A, σ (Ideal.Quotient.mk Q (algebraMap A B a)) = liftHom a := by
     intro a
-    show σ (algebraMap (A ⧸ RingHom.ker liftHom5) (B ⧸ Q) (Ideal.Quotient.mk _ a)) = _
+    show σ (algebraMap (A ⧸ RingHom.ker liftHom) (B ⧸ Q) (Ideal.Quotient.mk _ a)) = _
     rw [σ.commutes]
-    exact RingHom.kerLift_mk liftHom5 a
-  have hInO : ∀ O : ValuationSubring L, (∀ x, φ x ∈ O) → (φ f)⁻¹ ∈ O → ∀ a : A, liftHom5 a ∈ O := by
-    intro O hO carryDigits a
+    exact RingHom.kerLift_mk liftHom a
+  have hValSubring : ∀ O : ValuationSubring L, (∀ x, φ x ∈ O) → (φ f)⁻¹ ∈ O → ∀ a : A, liftHom a ∈ O := by
+    intro O hO hOMem5 a
     obtain ⟨⟨r, s⟩, rfl⟩ := IsLocalization.mk'_surjective (Submonoid.powers f) a
     obtain ⟨k, hk⟩ := s.2
-    have h2 := congrArg liftHom5 (IsLocalization.mk'_spec A r s)
+    have h2 := congrArg liftHom (IsLocalization.mk'_spec A r s)
     rw [map_mul, hφA, hφA, ← hk, map_pow] at h2
-    show liftHom5 (IsLocalization.mk' A r s) ∈ O
+    show liftHom (IsLocalization.mk' A r s) ∈ O
     rw [(eq_mul_inv_iff_mul_eq₀ (pow_ne_zero k hPhiFNe)).2 h2, ← inv_pow]
-    exact mul_mem (hO r) (pow_mem carryDigits k)
-  refine ⟨σ.toRingHom.comp ((Ideal.Quotient.mk Q).comp χ'), RingHom.ext fun r => ?_, fun O hO carryDigits y => ?_⟩
+    exact mul_mem (hO r) (pow_mem hOMem5 k)
+  refine ⟨σ.toRingHom.comp ((Ideal.Quotient.mk Q).comp χ'), RingHom.ext fun r => ?_, fun O hO hOMem5 y => ?_⟩
   · have e : χ' (algebraMap R S r) = algebraMap A B (algebraMap R A r) :=
       Subtype.ext ((χ.commutes r).trans (IsScalarTower.algebraMap_apply R A F r))
     show σ (Ideal.Quotient.mk Q (χ' (algebraMap R S r))) = φ r
     rw [e, key, hφA]
   · have hb : IsIntegral A (χ' y) := integralClosure.isIntegral _
-    have hOAux := hb.map_of_comp_eq (liftHom5.codRestrict O (hInO O hO carryDigits)) (σ.toRingHom.comp (Ideal.Quotient.mk Q))
+    have hMapComp := hb.map_of_comp_eq (liftHom.codRestrict O (hValSubring O hO hOMem5)) (σ.toRingHom.comp (Ideal.Quotient.mk Q))
       (RingHom.ext fun a => (key a).symm)
-    obtain ⟨z, hz⟩ := IsIntegrallyClosed.isIntegral_iff.1 hOAux
+    obtain ⟨z, hz⟩ := IsIntegrallyClosed.isIntegral_iff.1 hMapComp
     show (σ.toRingHom.comp (Ideal.Quotient.mk Q)) (χ' y) ∈ O
     rw [← hz]
     exact z.2

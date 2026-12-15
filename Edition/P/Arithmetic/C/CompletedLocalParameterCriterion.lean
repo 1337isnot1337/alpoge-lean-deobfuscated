@@ -24,9 +24,9 @@ private theorem associated_of_span_singleton_eq {R : Type} [CommRing R] [IsLocal
       apply IsLocalRing.isUnit_one_sub_self_of_mem_nonunits
       exact mul_mem_nonunits_right hu'
     have hb : b * (1 - v * u) = 0 := by linear_combination (-1 : R) * hWitness - v * hu
-    have hNonneg6 : b = 0 := hvu.mul_left_eq_zero.mp hb
-    have ha0 : a = 0 := by rw [← hu, hNonneg6, mul_zero]
-    rw [ha0, hNonneg6]
+    have hbZero : b = 0 := hvu.mul_left_eq_zero.mp hb
+    have ha0 : a = 0 := by rw [← hu, hbZero, mul_zero]
+    rw [ha0, hbZero]
 
 private theorem coeff_mem_maximal_of_parameter_sum {R : Type} [CommRing R] [IsRegularLocalRing R]
     {n : ℕ} {g : Fin n → R} (hg : isRegularSystemOfParameters R n g) {r : ℕ} {e : Fin r → Fin n}
@@ -51,7 +51,7 @@ private theorem coeff_mem_maximal_of_parameter_sum {R : Type} [CommRing R] [IsRe
     exact_mod_cast h1.symm
   have hli : LinearIndependent (ResidueField R) v :=
     linearIndependent_of_top_le_span_of_card_eq_finrank hWitness.ge hrank
-  have hLinIndep := hli.comp e he
+  have hLinIndComp := hli.comp e he
   have hsum : ∑ k, residue R (a k) • (v ∘ e) k = 0 := by
     have : ∑ k, residue R (a k) • (v ∘ e) k =
         (maximalIdeal R).toCotangent (∑ k, a k • g' (e k)) := by
@@ -61,7 +61,7 @@ private theorem coeff_mem_maximal_of_parameter_sum {R : Type} [CommRing R] [IsRe
       rfl
     rw [this, Ideal.toCotangent_eq_zero]
     simpa [g'] using h
-  have := linearIndependent_iff'.mp hLinIndep Finset.univ (fun k ↦ residue R (a k)) hsum j
+  have := linearIndependent_iff'.mp hLinIndComp Finset.univ (fun k ↦ residue R (a k)) hsum j
     (Finset.mem_univ j)
   simpa [residue_eq_zero_iff] using this
 
@@ -130,11 +130,11 @@ namespace ArithmeticCore.Complete2
 open AlgebraicGeometry CategoryTheory IsLocalRing ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2.CompletedParameterCriterion
 
 theorem derive_completed_parameter_criterion : CompletedParameterCriterion := by
-  intro k _ V D Y π _ I hsurj hCenter2 hyp x _
+  intro k _ V D Y π _ I hsurj hProp hyp x _
   obtain ⟨y, rfl⟩ := hsurj x
-  obtain ⟨h, W, hyAux8, heq, hI⟩ := hyp y
+  obtain ⟨h, W, hMemW, heq, hI⟩ := hyp y
   refine ⟨h, heq, ?_⟩
-  obtain ⟨hreg, U, hyU, n, f, J, hfJ, hCells2⟩ := hCenter2 y
+  obtain ⟨hreg, U, hyU, n, f, J, hPresent, hEtale⟩ := hProp y
   algebraize [(π.stalkMap y).hom]
   have hloc : IsLocalHom (algebraMap (V.X.presheaf.stalk (π y)) (Y.presheaf.stalk y)) :=
     inferInstanceAs <| IsLocalHom (π.stalkMap y).hom
@@ -144,24 +144,24 @@ theorem derive_completed_parameter_criterion : CompletedParameterCriterion := by
   have hunr : Algebra.FormallyUnramified (V.X.presheaf.stalk (π y)) (Y.presheaf.stalk y) := by
     rw [← RingHom.formallyUnramified_algebraMap, RingHom.algebraMap_toAlgebra]
     exact FormallyUnramified.stalkMap π y
-  have hFlat3 : Module.Flat (V.X.presheaf.stalk (π y)) (Y.presheaf.stalk y) := Flat.stalkMap π y
-  have hOff2 : Algebra.FormallySmooth (V.X.presheaf.stalk (π y)) (Y.presheaf.stalk y) :=
+  have hFlat : Module.Flat (V.X.presheaf.stalk (π y)) (Y.presheaf.stalk y) := Flat.stalkMap π y
+  have hSmooth : Algebra.FormallySmooth (V.X.presheaf.stalk (π y)) (Y.presheaf.stalk y) :=
     Scheme.Hom.mem_smoothLocus.mp (by rw [π.smoothLocus_eq_top]; trivial)
   let g : Fin n → Y.presheaf.stalk y := fun i ↦ Y.presheaf.germ U.1 y hyU (f i)
   let e : Fin J.card → Fin n := fun j ↦ (J.equivFin.symm j : Fin n)
   have he : Function.Injective e := Subtype.val_injective.comp J.equivFin.symm.injective
-  have hSpan : Ideal.span {(π.stalkMap y).hom h} = Ideal.span {∏ i ∈ J, g i} := by
-    have := mapped_stalk_ideal_eq I U W hyU hyAux8
-    rw [hCells2, Ideal.map_span, Set.image_singleton, map_prod] at this
+  have hSpanEq : Ideal.span {(π.stalkMap y).hom h} = Ideal.span {∏ i ∈ J, g i} := by
+    have := mapped_stalk_ideal_eq I U W hyU hMemW
+    rw [hEtale, Ideal.map_span, Set.image_singleton, map_prod] at this
     exact hI.symm.trans this.symm
-  refine ⟨Y.presheaf.stalk y, inferInstance, inferInstance, inferInstance, inferInstance, hFlat3,
-    hOff2, Algebra.FormallyUnramified.map_maximalIdeal, J.card,
+  refine ⟨Y.presheaf.stalk y, inferInstance, inferInstance, inferInstance, inferInstance, hFlat,
+    hSmooth, Algebra.FormallyUnramified.map_maximalIdeal, J.card,
     fun j ↦ algebraMap _ (AdicCompletion (maximalIdeal (Y.presheaf.stalk y)) _) (g (e j)),
-    completed_parameters_independent hfJ he, ?_⟩
-  have hProdBound : ∏ j, g (e j) = ∏ i ∈ J, g i := by
+    completed_parameters_independent hPresent he, ?_⟩
+  have hProdEq : ∏ j, g (e j) = ∏ i ∈ J, g i := by
     rw [← Finset.prod_coe_sort J g]
     exact Fintype.prod_equiv J.equivFin.symm _ _ fun _ ↦ rfl
-  rw [← map_prod, hProdBound]
-  exact (associated_of_span_singleton_eq hSpan).map _
+  rw [← map_prod, hProdEq]
+  exact (associated_of_span_singleton_eq hSpanEq).map _
 
 end ArithmeticCore.Complete2

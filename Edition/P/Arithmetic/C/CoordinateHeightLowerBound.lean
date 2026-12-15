@@ -7,8 +7,7 @@ import P.Arithmetic.S.SmallTangentAndLogSumStatements
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta
-    ArithmeticCore.NumberFields ArithmeticCore.UniformExplicitBoundsForm
+open NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.NumberFields ArithmeticCore.UniformExplicitBoundsForm
 open StatementData (ht)
 
 namespace LargeCoordinateOfNoSmallTangent
@@ -42,7 +41,7 @@ theorem nested_quartic_le_base_growth_zero (X : ℕ) : X * (X * (X * (X + 1) + 1
 theorem scaled_level_one_le_level_two {k N g : ℕ} (hk : k ≤ g) (hN : N ≤ g) :
     k * (N * (importedProjectiveLevelBound 0 1 ((g + 1) ^ 3) * (N + 1) + 1) + 2) ≤ importedProjectiveLevelBound 0 2 g := by
   set X := (baseGrowth 0)^[10] g with hX
-  have hXAction : g ≤ X := base_growth_iterate_mono (i := 0) g (Nat.zero_le 10)
+  have hgLeX : g ≤ X := base_growth_iterate_mono (i := 0) g (Nat.zero_le 10)
   have h₁ : importedProjectiveLevelBound 0 1 ((g + 1) ^ 3) ≤ X := level_one_cube_le_ten_iterates g
   calc k * (N * (importedProjectiveLevelBound 0 1 ((g + 1) ^ 3) * (N + 1) + 1) + 2)
       ≤ X * (X * (X * (X + 1) + 1) + 2) := by gcongr <;> omega
@@ -84,13 +83,13 @@ end LargeCoordinateOfNoSmallTangent
 
 open LargeCoordinateOfNoSmallTangent in
 theorem exists_coordinate_height_lower_bound : LargeCoordinateOfNoSmallTangent := by
-  intro _ exists_common_denominator3 hQuot F _ _ k s r g 𝓛 c x V A J hk hs hkLeG2 hsr _ hV hIndexJ hUpper
+  intro _ commonDenominator hQuot F _ _ k s r g 𝓛 c x V A J hk hs hkLeG hsr _ hV hBound hUpper
   by_contra hcon
   simp only [not_exists, not_le] at hcon
   apply hUpper
-  have hkLe4 : (k : ℝ) * (((s + r : ℕ) : ℝ) * ((importedProjectiveLevelBound 0 1 ((g + 1) ^ 3) : ℕ) * ((s + r : ℕ) + 1) + 1)
-      + 2) ≤ (importedProjectiveLevelBound 0 2 g : ℕ) := by exact_mod_cast scaled_level_one_le_level_two hkLeG2 hsr
-  have hGPos : 0 < ((importedProjectiveLevelBound 0 2 g : ℕ) : ℝ) := by
+  have hkBound : (k : ℝ) * (((s + r : ℕ) : ℝ) * ((importedProjectiveLevelBound 0 1 ((g + 1) ^ 3) : ℕ) * ((s + r : ℕ) + 1) + 1)
+      + 2) ≤ (importedProjectiveLevelBound 0 2 g : ℕ) := by exact_mod_cast scaled_level_one_le_level_two hkLeG hsr
+  have hBoundPos : 0 < ((importedProjectiveLevelBound 0 2 g : ℕ) : ℝ) := by
     have h₁ : 0 < baseGrowth 0 g := by unfold baseGrowth; positivity
     exact_mod_cast lt_of_lt_of_le h₁ (base_growth_iterate_mono (i := 1) g (by norm_num : 1 ≤ 9 ^ 2))
   set G : ℝ := ((importedProjectiveLevelBound 0 2 g : ℕ) : ℝ) with hGEq2
@@ -100,12 +99,12 @@ theorem exists_coordinate_height_lower_bound : LargeCoordinateOfNoSmallTangent :
   have hN : 0 ≤ N := Nat.cast_nonneg _
   clear_value G G₁ N
   have hfe := number_field_constant_nonneg2 F
-  have hFunAux : 1 ≤ height2 c := by
+  have hHeightGeOne : 1 ≤ height2 c := by
     unfold height2
     linarith [Finset.sum_nonneg fun k (_ : k ∈ Finset.univ) => ht_nonneg (c k)]
-  rw [mul_add] at hIndexJ
-  have hHeightLeJ : G * height2 c ≤ J := by nlinarith
-  have hProductLeJ : G * fieldConstant2 F ≤ J := by nlinarith
+  rw [mul_add] at hBound
+  have hGHeight : G * height2 c ≤ J := by nlinarith
+  have hGField : G * fieldConstant2 F ≤ J := by nlinarith
   have hJNonneg : 0 ≤ J := by nlinarith
   have hS : G * ∑ l, ht (x l) ≤ N * J := by
     rw [Finset.mul_sum]
@@ -120,7 +119,7 @@ theorem exists_coordinate_height_lower_bound : LargeCoordinateOfNoSmallTangent :
     rw [← hRewrite14] at h
     calc ht (V i₀ l) ≤ _ := h
       _ = G₁ * (height2 c + ∑ l, ht (x l)) := by unfold height2; ring
-  have general_type_specialization_of_inputs : ∀ l, G * ht (V i₀ l / x l) ≤ (G₁ * (N + 1) + 1) * J := by
+  have hHtBound : ∀ l, G * ht (V i₀ l / x l) ≤ (G₁ * (N + 1) + 1) * J := by
     intro l
     have h₁ := ht_div_le (V i₀ l) (x l)
     have h₂ := hVl l
@@ -133,27 +132,27 @@ theorem exists_coordinate_height_lower_bound : LargeCoordinateOfNoSmallTangent :
   have hsum : G * ∑ l, ht (V i₀ l / x l) ≤ N * ((G₁ * (N + 1) + 1) * J) := by
     rw [Finset.mul_sum]
     calc ∑ l, G * ht (V i₀ l / x l) ≤ ∑ _l : Fin s ⊕ Fin r, (G₁ * (N + 1) + 1) * J :=
-          Finset.sum_le_sum fun l _ => general_type_specialization_of_inputs l
+          Finset.sum_le_sum fun l _ => hHtBound l
       _ = N * ((G₁ * (N + 1) + 1) * J) := by simp [hNDef4]
   have hB : (k : ℝ) * (∑ l, ht (V i₀ l / x l) + 2 * fieldConstant2 F) ≤ J := by
-    have hGEstimate3 : G * (∑ l, ht (V i₀ l / x l) + 2 * fieldConstant2 F) ≤
+    have hHtSum : G * (∑ l, ht (V i₀ l / x l) + 2 * fieldConstant2 F) ≤
         (N * (G₁ * (N + 1) + 1) + 2) * J := by
       calc G * (∑ l, ht (V i₀ l / x l) + 2 * fieldConstant2 F)
           = G * ∑ l, ht (V i₀ l / x l) + 2 * (G * fieldConstant2 F) := by ring
         _ ≤ N * ((G₁ * (N + 1) + 1) * J) + 2 * J := by gcongr
         _ = (N * (G₁ * (N + 1) + 1) + 2) * J := by ring
-    have hkReal : (0 : ℝ) ≤ k := Nat.cast_nonneg _
-    refine le_of_mul_le_mul_left ?_ hGPos
+    have hkNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg _
+    refine le_of_mul_le_mul_left ?_ hBoundPos
     calc G * ((k : ℝ) * (∑ l, ht (V i₀ l / x l) + 2 * fieldConstant2 F))
         = k * (G * (∑ l, ht (V i₀ l / x l) + 2 * fieldConstant2 F)) := by ring
       _ ≤ k * ((N * (G₁ * (N + 1) + 1) + 2) * J) := by gcongr
       _ = (k * (N * (G₁ * (N + 1) + 1) + 2)) * J := by ring
       _ ≤ G * J := by gcongr
-  have hkMul : ∑ l, ht (V i₀ l / x l) + 2 * fieldConstant2 F ≤ J / k := by
+  have hSumLeDiv : ∑ l, ht (V i₀ l / x l) + 2 * fieldConstant2 F ≤ J / k := by
     rw [le_div_iff₀ (by exact_mod_cast hk), mul_comm]
     exact hB
-  obtain ⟨m, y, hm0, -, hy⟩ := exists_common_denominator3 F (Fin s ⊕ Fin r) Finset.univ fun l => V i₀ l / x l
-  have hCoord : ∀ l, Matrix.vecMul (Pi.single i₀ (m : F)) V l / x l = (y l : F) := by
+  obtain ⟨m, y, hm0, -, hy⟩ := commonDenominator F (Fin s ⊕ Fin r) Finset.univ fun l => V i₀ l / x l
+  have hVecMul : ∀ l, Matrix.vecMul (Pi.single i₀ (m : F)) V l / x l = (y l : F) := by
     intro l
     rw [Matrix.single_vecMul, (hy l (Finset.mem_univ _)).1]
     simp [Matrix.row, mul_div_assoc]
@@ -164,11 +163,11 @@ theorem exists_coordinate_height_lower_bound : LargeCoordinateOfNoSmallTangent :
     simpa using h'
   · intro w
     refine ⟨0, by simp, fun l => ?_⟩
-    rw [hCoord, zero_mul, sub_zero]
+    rw [hVecMul, zero_mul, sub_zero]
     exact finite_place_integer_le_one w _
   · intro w l
-    rw [hCoord]
+    rw [hVecMul]
     exact le_trans (infinite_place_le_exp_log_house6 w _)
-      (Real.exp_le_exp.mpr (le_trans (hy l (Finset.mem_univ _)).2 hkMul))
+      (Real.exp_le_exp.mpr (le_trans (hy l (Finset.mem_univ _)).2 hSumLeDiv))
 
 end ArithmeticCore.FixedDegree2

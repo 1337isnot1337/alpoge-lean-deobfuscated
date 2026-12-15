@@ -69,7 +69,7 @@ theorem exists_enumeration_of_small {G G' : ℕ → ℕ} (hL : Lift G G') (addit
   set s := hfin.toFinset
   have hs : s.card ≤ G (G (G (G g))) := by
     rw [← Set.ncard_eq_toFinset_card _ hfin]; exact hcard
-  have hFrameCond : E.StructuralData (G (G (G g))) P.x :=
+  have hGoodAtG3 : E.StructuralData (G (G (G g))) P.x :=
     ⟨hn, by simpa using hM, fun l => algOfSize_mono43 ((self_le_growth6 hG _).trans ((self_le_growth6 hG _).trans (self_le_growth6 hG _)))
       (hP.2.2.1 l)⟩
   have h4 : G (G (G (G g))) ≤ G' g := (iterate_mono9 hG g (by norm_num : 4 ≤ 99)).trans (hL.2 g)
@@ -81,7 +81,7 @@ theorem exists_enumeration_of_small {G G' : ℕ → ℕ} (hL : Lift G G') (addit
     Fin.append (chartCoord P) fun i => (s.equivFin.symm i).1
   refine ⟨2 * (P.M + 1) ^ 2 + s.card, ?_, u, ?_, ⟨Fin.castAdd _, fun l => Fin.append_left _ _ l⟩, ?_⟩
   · have h5 : 2 * G (G (G (G g))) ≤ G (G (G (G (G g)))) := two_mul_le_growth2 hG _
-    have hIterate2 : G (G (G (G (G g)))) ≤ G' g := (iterate_mono9 hG g (by norm_num : 5 ≤ 99)).trans (hL.2 g)
+    have hIterFiveLe : G (G (G (G (G g)))) ≤ G' g := (iterate_mono9 hG g (by norm_num : 5 ≤ 99)).trans (hL.2 g)
     omega
   · intro l
     refine Fin.addCases (fun i => ?_) (fun i => ?_) l
@@ -93,7 +93,7 @@ theorem exists_enumeration_of_small {G G' : ℕ → ℕ} (hL : Lift G G') (addit
       have hgen : ((s.equivFin.symm i).1) ∈ gen P.x := by
         show _ ∈ IntermediateField.adjoin ℚ (Set.range P.x)
         rw [P.auxProof]; exact IntermediateField.mem_top
-      exact quotOfSize_mono7 h4 (additionLawsExistIff.2.2.2.2.1 E _ (Fin (P.M + 1)) P.x _ hFrameCond hmem hgen)
+      exact quotOfSize_mono7 h4 (additionLawsExistIff.2.2.2.2.1 E _ (Fin (P.M + 1)) P.x _ hGoodAtG3 hmem hgen)
   · intro a ha
     have hmem : a ∈ s := hfin.mem_toFinset.mpr ha
     refine ⟨Fin.natAdd _ (s.equivFin ⟨a, hmem⟩), ?_⟩

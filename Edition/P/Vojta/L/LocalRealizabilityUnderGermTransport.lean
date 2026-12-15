@@ -29,18 +29,18 @@ theorem locally_realizable_of_surjective : RealizabilityTransfer := by
   classical
   let σ : Fin 𝒢.s ≃ Fin 𝒢'.s := Equiv.ofBijective ε.e ⟨ε.e.injective, he⟩
   have hs : 𝒢'.s = 𝒢.s := by simpa using (Fintype.card_congr σ).symm
-  have hVal2 : ∀ i, 𝒢'.z.val (𝒢'.T (σ i)) = algebraMap ℚ F (𝒢.z.val (𝒢.T i)) := fun i => by
+  have hZValEq : ∀ i, 𝒢'.z.val (𝒢'.T (σ i)) = algebraMap ℚ F (𝒢.z.val (𝒢.T i)) := fun i => by
     change 𝒢'.z.val (𝒢'.T (ε.e i)) = _
     rw [ε.coord]
     exact (ε.val _ (𝒢.mem i)).2
   have hcomp : 𝒢'.z.val ∘ 𝒢'.T = algebraMap ℚ F ∘ ((𝒢.z.val ∘ 𝒢.T) ∘ σ.symm) := by
     funext i'
     obtain ⟨i, rfl⟩ := σ.surjective i'
-    simp [hVal2]
-  refine ⟨hs ▸ h.1, h.2.1, h.2.2.1, fun H hH hOff2 h0 => ?_⟩
-  have hHReal : rename σ.symm H ≠ 0 := fun h' =>
+    simp [hZValEq]
+  refine ⟨hs ▸ h.1, h.2.1, h.2.2.1, fun H hH hHDeg h0 => ?_⟩
+  have hRenameNeZero : rename σ.symm H ≠ 0 := fun h' =>
     hH (rename_injective _ σ.symm.injective (by rw [h', map_zero]))
-  refine h.2.2.2 _ hHReal (RealizabilityTransfer.small_rename_of_injective hOff2 σ.symm.injective) ?_
+  refine h.2.2.2 _ hRenameNeZero (RealizabilityTransfer.small_rename_of_injective hHDeg σ.symm.injective) ?_
   apply (algebraMap ℚ F).injective
   rw [map_zero, aeval_rename, ← h0, hcomp]
   exact MvPolynomial.comp_aeval_apply _ (algebraMap ℚ F).toIntAlgHom H

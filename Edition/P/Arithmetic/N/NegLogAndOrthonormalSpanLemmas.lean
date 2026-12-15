@@ -173,8 +173,8 @@ theorem HasGaloisOrthonormalBasis.congr {ν ν' : NormalizedPlace L t → V → 
   have hm : ∀ a : Fin r → Ω, ∑ i, a i • e i ∈ W := fun a =>
     hs ▸ Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
   refine ⟨fun b => (hl b).congr (hν b), N, r, e, hs, ?_, ?_⟩
-  · intro γ b b' hMapEq a
-    rw [← hν b' _ (hm a), ← hν b _ (hm _), hr γ b b' hMapEq a]
+  · intro γ b b' hRel a
+    rw [← hν b' _ (hm a), ← hν b _ (hm _), hr γ b b' hRel a]
   · obtain ⟨c, hc, hp⟩ := ha
     exact ⟨c, hc, fun b hb => (hp b hb).congr fun v hWitness => hν b v (hs ▸ hWitness)⟩
 

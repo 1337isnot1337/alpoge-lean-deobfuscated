@@ -10,8 +10,7 @@ noncomputable section
 
 namespace ArithmeticCore.DiophantineExamples.Field
 
-open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
-    ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
+open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
 open IsDedekindDomain GaussNorm
 
 namespace frame_reduction
@@ -56,8 +55,7 @@ theorem coeffAbsSum_finset_sum_le {ι : Type*} (s : Finset ι) (g : ι → Polyn
   Finset.le_sum_of_subadditive absCoeffSum (by simp [absCoeffSum]) coeffAbsSum_add_le5 s g
 
 theorem coeffAbsSum_add_mul_neg (p q : Polynomial ℤ) :
-    absCoeffSum (p + q) ≤ absCoeffSum p + absCoeffSum q ∧ absCoeffSum (p * q) ≤ absCoeffSum p * absCoeffSum q ∧
-        absCoeffSum (-p) = absCoeffSum p := by
+    absCoeffSum (p + q) ≤ absCoeffSum p + absCoeffSum q ∧ absCoeffSum (p * q) ≤ absCoeffSum p * absCoeffSum q ∧ absCoeffSum (-p) = absCoeffSum p := by
   refine ⟨coeffAbsSum_add_le5 p q, ?_, ?_⟩
   · rw [Polynomial.mul_eq_sum_sum]
     refine (coeffAbsSum_finset_sum_le _ _).trans ?_
@@ -107,14 +105,14 @@ theorem det_coeffAbsSum_and_degree_le (k B e : ℕ) (M : Matrix (Fin k) (Fin k) 
   constructor
   · rw [Matrix.det_apply]
     refine (coeffAbsSum_sum_le4 _ _).trans ?_
-    have hPointwise : ∀ σ : Equiv.Perm (Fin k),
+    have hTermBound : ∀ σ : Equiv.Perm (Fin k),
         absCoeffSum (Equiv.Perm.sign σ • ∏ i, M (σ i) i) ≤ (B : ℤ) ^ k := by
       intro σ
       rw [coeffAbsSum_units_smul]
       have := coeffAbsSum_prod_le_pow Finset.univ (fun i => M (σ i) i) (B : ℤ)
         (fun i _ => (h (σ i) i).1)
       simpa using this
-    refine (Finset.sum_le_sum fun σ _ => hPointwise σ).trans ?_
+    refine (Finset.sum_le_sum fun σ _ => hTermBound σ).trans ?_
     simp [Finset.card_univ, Fintype.card_perm, Fintype.card_fin]
   · rw [Matrix.det_apply]
     refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun σ _ => ?_
@@ -142,14 +140,14 @@ theorem abs_coeff_le_of_dvd (f H : Polynomial ℤ) (hd : f ∣ H) (hH : H ≠ 0)
     rw [Polynomial.coeff_map, eq_intCast, Complex.norm_intCast]
   have hch : ((f.natDegree.choose i : ℕ) : ℝ) ≤ 2 ^ f.natDegree := by
     exact_mod_cast Nat.choose_le_two_pow _ _
-  have hMBound := Polynomial.mahlerMeasure_nonneg ((f * q).map (Int.castRingHom ℂ))
+  have hMahlerNonneg := Polynomial.mahlerMeasure_nonneg ((f * q).map (Int.castRingHom ℂ))
   have hc : ‖(Int.castRingHom ℂ) (f.coeff i)‖ = ((|f.coeff i| : ℤ) : ℝ) := by
     rw [eq_intCast, Complex.norm_intCast, Int.cast_abs]
   have key : ((|f.coeff i| : ℤ) : ℝ) ≤ ((2 ^ f.natDegree * absCoeffSum (f * q) : ℤ) : ℝ) := by
     calc ((|f.coeff i| : ℤ) : ℝ) = ‖(Int.castRingHom ℂ) (f.coeff i)‖ := hc.symm
       _ ≤ _ := h1
       _ ≤ 2 ^ f.natDegree * ((f * q).map (Int.castRingHom ℂ)).mahlerMeasure :=
-        mul_le_mul_of_nonneg_right hch hMBound
+        mul_le_mul_of_nonneg_right hch hMahlerNonneg
       _ ≤ 2 ^ f.natDegree * ((absCoeffSum (f * q) : ℤ) : ℝ) :=
         mul_le_mul_of_nonneg_left (h2.trans h3.le) (by positivity)
       _ = ((2 ^ f.natDegree * absCoeffSum (f * q) : ℤ) : ℝ) := by push_cast; ring
@@ -159,16 +157,16 @@ theorem exists_separable_divisor_same_roots (H : Polynomial ℤ) (hH : H ≠ 0) 
     (f.map (Int.castRingHom ℚ)).Separable ∧ f ∣ H ∧
       ∀ x : ℂ, Polynomial.aeval x H = 0 → Polynomial.aeval x f = 0 := by
   have e : algebraMap ℤ ℚ = Int.castRingHom ℚ := RingHom.ext_int _ _
-  have hHAux3 : H.map (Int.castRingHom ℚ) ≠ 0 :=
+  have hMapNe : H.map (Int.castRingHom ℚ) ≠ 0 :=
     (Polynomial.map_ne_zero_iff (RingHom.injective_int (Int.castRingHom ℚ))).mpr hH
   have hrs : (UniqueFactorizationMonoid.radical (H.map (Int.castRingHom ℚ))).Separable :=
     PerfectField.separable_iff_squarefree.mpr UniqueFactorizationMonoid.squarefree_radical
-  have hRadAux : UniqueFactorizationMonoid.radical (H.map (Int.castRingHom ℚ)) ∣
+  have hRadDvd : UniqueFactorizationMonoid.radical (H.map (Int.castRingHom ℚ)) ∣
       H.map (Int.castRingHom ℚ) := UniqueFactorizationMonoid.radical_dvd_self
   obtain ⟨b, hb, hg⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℤ)
     (UniqueFactorizationMonoid.radical (H.map (Int.castRingHom ℚ)))
-  have hNonneg6 : (b : ℚ) ≠ 0 := by exact_mod_cast nonZeroDivisors.ne_zero hb
-  have hgAux6 : (IsLocalization.integerNormalization (nonZeroDivisors ℤ)
+  have hbNe : (b : ℚ) ≠ 0 := by exact_mod_cast nonZeroDivisors.ne_zero hb
+  have hIntNorm : (IsLocalization.integerNormalization (nonZeroDivisors ℤ)
       (UniqueFactorizationMonoid.radical (H.map (Int.castRingHom ℚ)))).map (Int.castRingHom ℚ) =
       Polynomial.C (b : ℚ) * UniqueFactorizationMonoid.radical (H.map (Int.castRingHom ℚ)) := by
     rw [e] at hg
@@ -176,34 +174,34 @@ theorem exists_separable_divisor_same_roots (H : Polynomial ℤ) (hH : H ≠ 0) 
     rfl
   have hr0 : UniqueFactorizationMonoid.radical (H.map (Int.castRingHom ℚ)) ≠ 0 := by
     intro h0
-    rw [h0, zero_dvd_iff] at hRadAux
-    exact hHAux3 hRadAux
+    rw [h0, zero_dvd_iff] at hRadDvd
+    exact hMapNe hRadDvd
   have hg0 : IsLocalization.integerNormalization (nonZeroDivisors ℤ)
       (UniqueFactorizationMonoid.radical (H.map (Int.castRingHom ℚ))) ≠ 0 := by
     intro h0
-    rw [h0, Polynomial.map_zero] at hgAux6
-    exact mul_ne_zero (Polynomial.C_ne_zero.mpr hNonneg6) hr0 hgAux6.symm
+    rw [h0, Polynomial.map_zero] at hIntNorm
+    exact mul_ne_zero (Polynomial.C_ne_zero.mpr hbNe) hr0 hIntNorm.symm
   refine ⟨(IsLocalization.integerNormalization (nonZeroDivisors ℤ)
     (UniqueFactorizationMonoid.radical (H.map (Int.castRingHom ℚ)))).primPart, ?_, ?_, ?_⟩
   · refine Polynomial.Separable.of_dvd ?_ (Polynomial.map_dvd _ (Polynomial.primPart_dvd _))
-    rw [hgAux6]
-    exact Polynomial.Separable.unit_mul (Polynomial.isUnit_C.mpr (IsUnit.mk0 _ hNonneg6)) hrs
+    rw [hIntNorm]
+    exact Polynomial.Separable.unit_mul (Polynomial.isUnit_C.mpr (IsUnit.mk0 _ hbNe)) hrs
   · refine (Polynomial.IsPrimitive.Int.dvd_iff_map_cast_dvd_map_cast _ _
       (Polynomial.isPrimitive_primPart _)).mpr ?_
     have hu : Polynomial.C (b : ℚ) * H.map (Int.castRingHom ℚ) ∣ H.map (Int.castRingHom ℚ) :=
       ⟨Polynomial.C (b : ℚ)⁻¹, by
-        rw [mul_right_comm, ← Polynomial.C_mul, mul_inv_cancel₀ hNonneg6, Polynomial.C_1, one_mul]⟩
+        rw [mul_right_comm, ← Polynomial.C_mul, mul_inv_cancel₀ hbNe, Polynomial.C_1, one_mul]⟩
     refine ((Polynomial.map_dvd _ (Polynomial.primPart_dvd _)).trans ?_).trans hu
-    rw [hgAux6]
-    exact mul_dvd_mul_left _ hRadAux
+    rw [hIntNorm]
+    exact mul_dvd_mul_left _ hRadDvd
   · intro x hx
     have hxq : Polynomial.aeval x (H.map (Int.castRingHom ℚ)) = 0 := by
       rw [← e, Polynomial.aeval_map_algebraMap]
       exact hx
-    have hint : IsIntegral ℚ x := (show IsAlgebraic ℚ x from ⟨_, hHAux3, hxq⟩).isIntegral
+    have hint : IsIntegral ℚ x := (show IsAlgebraic ℚ x from ⟨_, hMapNe, hxq⟩).isIntegral
     have hm : minpoly ℚ x ∣ UniqueFactorizationMonoid.radical (H.map (Int.castRingHom ℚ)) :=
       (UniqueFactorizationMonoid.dvd_radical_iff_of_irreducible (minpoly.irreducible hint)
-        hHAux3).mpr (minpoly.dvd ℚ x hxq)
+        hMapNe).mpr (minpoly.dvd ℚ x hxq)
     have hrx : Polynomial.aeval x
         (UniqueFactorizationMonoid.radical (H.map (Int.castRingHom ℚ))) = 0 := by
       obtain ⟨q, hq⟩ := hm
@@ -285,7 +283,7 @@ theorem frame_degree_and_leadingCoeff (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) 
     1 ≤ Ψ.totalDegree ∧ Ψ.totalDegree ≤ n ∧ (toIteratedPolynomial Ψ).natDegree = Ψ.totalDegree ∧
       Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) ≠ 0 ∧
       (toIteratedPolynomial Ψ).leadingCoeff = Polynomial.C (Ψ.coeff (Finsupp.single 1 Ψ.totalDegree)) := by
-  have hirr := h.exists_torsion_mul_eval_ne_zero
+  have hirr := h.irred2
   have hinf := h.inf.1
   have hD1 : 1 ≤ Ψ.totalDegree := by
     rcases Nat.eq_zero_or_pos Ψ.totalDegree with h0 | h0
@@ -315,7 +313,7 @@ theorem frame_degree_and_leadingCoeff (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) 
     · intro hnot
       rw [MvPolynomial.notMem_support_iff.mp hnot]
       simp
-  have hcAux : (Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) : ℚ) ≠ 0 := by
+  have hLeadNe : (Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) : ℚ) ≠ 0 := by
     rw [← htop]
     have hNonzero : top Ψ ≠ 0 := by
       intro h0
@@ -323,8 +321,8 @@ theorem frame_degree_and_leadingCoeff (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) 
       omega
     have := Polynomial.leadingCoeff_ne_zero.mpr hNonzero
     rwa [Polynomial.leadingCoeff, hinf] at this
-  have hc : Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) ≠ 0 := by exact_mod_cast hcAux
-  have hDivisor : (toIteratedPolynomial Ψ).coeff Ψ.totalDegree =
+  have hc : Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) ≠ 0 := by exact_mod_cast hLeadNe
+  have hLeadCoeff : (toIteratedPolynomial Ψ).coeff Ψ.totalDegree =
       Polynomial.C (Ψ.coeff (Finsupp.single 1 Ψ.totalDegree)) := by
     rw [asPolynomialInY_coeff_eq_sum, Finset.sum_eq_single (Finsupp.single 1 Ψ.totalDegree)]
     · rw [if_pos (by simp)]
@@ -343,13 +341,13 @@ theorem frame_degree_and_leadingCoeff (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) 
     rw [if_neg]
     have := support_exponent_sum_le_totalDegree Ψ m hm
     omega
-  have hEstimate20 : (toIteratedPolynomial Ψ).natDegree = Ψ.totalDegree := by
+  have hNatDeg : (toIteratedPolynomial Ψ).natDegree = Ψ.totalDegree := by
     apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
     · exact Polynomial.natDegree_le_iff_coeff_eq_zero.mpr hyk
-    · rw [hDivisor]
+    · rw [hLeadCoeff]
       exact Polynomial.C_ne_zero.mpr hc
-  refine ⟨hD1, h.size.1.1, hEstimate20, hc, ?_⟩
-  rw [Polynomial.leadingCoeff, hEstimate20, hDivisor]
+  refine ⟨hD1, h.size.1.1, hNatDeg, hc, ?_⟩
+  rw [Polynomial.leadingCoeff, hNatDeg, hLeadCoeff]
 
 theorem lineIntersection_vanishes (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 4 → Fin 3 → ℤ) (i : Fin 4)
     (x y : ℂ) (hΨ : MvPolynomial.aeval ![x, y] Ψ = 0) (hl : ratio_scalar_descends c 1 x y i = 0) :
@@ -425,7 +423,7 @@ theorem derivativeResultant_ne_zero (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (c
       · intro i; fin_cases i <;> simp [φ]
     exact congrArg (fun F => F Ψ) key
   have hirr : Irreducible ((toIteratedPolynomial Ψ).map φ) := by
-    rw [hPQ]; exact (MulEquiv.irreducible_iff e).2 h.exists_torsion_mul_eval_ne_zero
+    rw [hPQ]; exact (MulEquiv.irreducible_iff e).2 h.irred2
   have hprim : ((toIteratedPolynomial Ψ).map φ).IsPrimitive := by
     rw [Polynomial.isPrimitive_iff_isUnit_of_C_dvd]
     intro r hr
@@ -435,12 +433,12 @@ theorem derivativeResultant_ne_zero (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (c
     simp only [φ, Polynomial.coe_mapRingHom, Polynomial.map_C]
     have hq : ((Ψ.coeff (Finsupp.single 1 Ψ.totalDegree) : ℤ) : ℚ) ≠ 0 := Int.cast_ne_zero.2 hc0
     exact Polynomial.isUnit_C.2 hq.isUnit
-  have hIrredMap := (hprim.irreducible_iff_irreducible_map_fraction_map (K := RatFunc ℚ)).1 hirr
+  have hIrrMap := (hprim.irreducible_iff_irreducible_map_fraction_map (K := RatFunc ℚ)).1 hirr
   let ι : Polynomial ℤ →+* RatFunc ℚ := (algebraMap (Polynomial ℚ) (RatFunc ℚ)).comp φ
   have hι : Function.Injective ι :=
     (IsFractionRing.injective (Polynomial ℚ) (RatFunc ℚ)).comp hφ
-  rw [Polynomial.map_map] at hIrredMap
-  have hsep : ((toIteratedPolynomial Ψ).map ι).Separable := hIrredMap.separable
+  rw [Polynomial.map_map] at hIrrMap
+  have hsep : ((toIteratedPolynomial Ψ).map ι).Separable := hIrrMap.separable
   have hNonzero := Polynomial.resultant_ne_zero _ _ hsep
   rw [Polynomial.derivative_map, Polynomial.natDegree_map_eq_of_injective hι,
     Polynomial.natDegree_map_eq_of_injective hι, Polynomial.resultant_map_map] at hNonzero
@@ -470,12 +468,12 @@ theorem exponent_sum_le_totalDegree3 (Ψ : MvPolynomial (Fin 2) ℤ) (m : Fin 2 
   simpa [Finsupp.sum_fintype, Fin.sum_univ_two] using this
 
 theorem lineIntersection_top_coeff_sum (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 4 → Fin 3 → ℤ) (i : Fin 4)
-    (hcBound3 : c i 2 ≠ 0) :
+    (hCoeffNe25 : c i 2 ≠ 0) :
     (lineIntersectionPolynomial Ψ c i).coeff Ψ.totalDegree = ∑ m ∈ Ψ.support,
       Ψ.coeff m * c i 2 ^ (Ψ.totalDegree - m 1) *
         (if m 0 + m 1 = Ψ.totalDegree then (-c i 1) ^ m 1 else 0) := by
   unfold lineIntersectionPolynomial
-  rw [if_neg hcBound3, Polynomial.finsetSum_coeff]
+  rw [if_neg hCoeffNe25, Polynomial.finsetSum_coeff]
   refine Finset.sum_congr rfl fun m hm => ?_
   have e : Polynomial.C (Ψ.coeff m) * Polynomial.X ^ (m 0) *
       (-(Polynomial.C (c i 0) + Polynomial.C (c i 1) * Polynomial.X)) ^ (m 1) *
@@ -487,18 +485,18 @@ theorem lineIntersection_top_coeff_sum (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 
   rw [e, Polynomial.coeff_C_mul, coeff_X_pow_mul_linear_pow _ _ _ _ _ (exponent_sum_le_totalDegree3 Ψ m hm)]
 
 theorem lineIntersection_top_coeff_eval (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 4 → Fin 3 → ℤ) (i : Fin 4)
-    (hcBound3 : c i 2 ≠ 0) :
+    (hCoeffNe25 : c i 2 ≠ 0) :
     (((lineIntersectionPolynomial Ψ c i).coeff Ψ.totalDegree : ℤ) : ℚ) =
       (c i 2 : ℚ) ^ Ψ.totalDegree * (top Ψ).eval (-(c i 1 : ℚ) / c i 2) := by
-  have hCoeffNe12 : (c i 2 : ℚ) ≠ 0 := by exact_mod_cast hcBound3
-  rw [lineIntersection_top_coeff_sum Ψ c i hcBound3]
+  have hCoeffNe12 : (c i 2 : ℚ) ≠ 0 := by exact_mod_cast hCoeffNe25
+  rw [lineIntersection_top_coeff_sum Ψ c i hCoeffNe25]
   unfold top
   rw [homogeneousComponent_apply, map_sum, Polynomial.eval_finsetSum, Finset.sum_filter,
     Finset.mul_sum, Int.cast_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
   have hle := exponent_sum_le_totalDegree3 Ψ m hm
-  have hdeg : m.degree = m 0 + m 1 := by rw [Finsupp.degree_eq_sum, Fin.sum_univ_two]
-  rw [hdeg, aeval_monomial, Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_two]
+  have hDegEq35 : m.degree = m 0 + m 1 := by rw [Finsupp.degree_eq_sum, Fin.sum_univ_two]
+  rw [hDegEq35, aeval_monomial, Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_two]
   split_ifs with hMD
   · obtain ⟨k, hk⟩ : ∃ k, Ψ.totalDegree = k + m 1 := ⟨Ψ.totalDegree - m 1, by omega⟩
     simp
@@ -512,37 +510,37 @@ theorem lineIntersectionPolynomial_ne_zero (n : ℕ) (Ψ : MvPolynomial (Fin 2) 
   obtain ⟨hD1, -, -, -, -⟩ := frame_degree_and_leadingCoeff n Ψ c s b x₀ y₀ h
   have hcop := h.inf.2.2 i
   have htop := h.inf.1
-  by_cases hcBound3 : c i 2 = 0
+  by_cases hCoeffNe25 : c i 2 = 0
   · have hc1 : c i 1 ≠ 0 := by
       intro hc1
       have h0 : ratio_scalar_descends c (0 : Polynomial ℚ) 1 Polynomial.X i = 0 := by
-        simp [ratio_scalar_descends, hc1, hcBound3]
+        simp [ratio_scalar_descends, hc1, hCoeffNe25]
       rw [h0, isCoprime_zero_right] at hcop
       have := Polynomial.natDegree_eq_zero_of_isUnit hcop
       omega
     unfold lineIntersectionPolynomial
-    rw [if_pos hcBound3]
+    rw [if_pos hCoeffNe25]
     intro h0
     have := congrArg (fun p => Polynomial.coeff p 1) h0
     simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul_X, Polynomial.coeff_C] at this
     simp at this
     exact hc1 this
-  · have hCoeffNe12 : (c i 2 : ℚ) ≠ 0 := by exact_mod_cast hcBound3
-    have hLin2 : (ratio_scalar_descends c (0 : Polynomial ℚ) 1 Polynomial.X i).eval (-(c i 1 : ℚ) / c i 2) = 0 := by
+  · have hCoeffNe12 : (c i 2 : ℚ) ≠ 0 := by exact_mod_cast hCoeffNe25
+    have hRootEval13 : (ratio_scalar_descends c (0 : Polynomial ℚ) 1 Polynomial.X i).eval (-(c i 1 : ℚ) / c i 2) = 0 := by
       simp [ratio_scalar_descends]
       field_simp
       ring
-    have hStepError : (top Ψ).eval (-(c i 1 : ℚ) / c i 2) ≠ 0 := by
+    have hTopEvalNe : (top Ψ).eval (-(c i 1 : ℚ) / c i 2) ≠ 0 := by
       obtain ⟨u, v, huv⟩ := hcop
       intro h0
       have := congrArg (Polynomial.eval   (-(c i 1 : ℚ) / c i 2)) huv
-      simp only [Polynomial.eval_add, Polynomial.eval_mul, h0, hLin2, mul_zero, add_zero,
+      simp only [Polynomial.eval_add, Polynomial.eval_mul, h0, hRootEval13, mul_zero, add_zero,
         Polynomial.eval_one] at this
       exact zero_ne_one this
-    have hCoeffBound := lineIntersection_top_coeff_eval Ψ c i         hcBound3
+    have hAux := lineIntersection_top_coeff_eval Ψ c i         hCoeffNe25
     intro h0
-    rw [h0, Polynomial.coeff_zero, Int.cast_zero] at hCoeffBound
-    exact (mul_ne_zero (pow_ne_zero _ hCoeffNe12) hStepError) hCoeffBound.symm
+    rw [h0, Polynomial.coeff_zero, Int.cast_zero] at hAux
+    exact (mul_ne_zero (pow_ne_zero _ hCoeffNe12) hTopEvalNe) hAux.symm
 
 theorem coeffAbsSum_eq_sum_of_support_subset3 (p : Polynomial ℤ) (S : Finset ℕ) (hS : p.support ⊆ S) :
     absCoeffSum p = ∑ i ∈ S, |p.coeff i| := by
@@ -656,12 +654,12 @@ theorem factorial_mul_pow_le_two_pow (n k : ℕ) (hn : 1 ≤ n) (hk : k ≤ 2 * 
 theorem derivativeResultant_bounds (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 4 → Fin 3 → ℤ) {κ : Type} [Field κ]
     (s : Fin 4 → κ) (b x₀ y₀ : κ) (h : ArithmeticCore.DiophantineExamples.Field.Frame n Ψ c s b x₀ y₀) :
     (derivativeResultant Ψ).natDegree ≤ 2 * n ^ 2 ∧ absCoeffSum (derivativeResultant Ψ) ≤ 2 ^ (6 * n ^ 2 + 2 * n) := by
-  obtain ⟨hD1, hSumBound7, hdeg, -, -⟩ := frame_degree_and_leadingCoeff n Ψ c s b x₀ y₀ h
+  obtain ⟨hD1, hLeadCoeff12, hDegEq35, -, -⟩ := frame_degree_and_leadingCoeff n Ψ c s b x₀ y₀ h
   have hb := h.size.1
-  have hn : 1 ≤ n := hD1.trans hSumBound7
-  have hNatDegEq : (toIteratedPolynomial Ψ).natDegree ≤ n := hdeg ▸ hSumBound7
-  have hQAux := Polynomial.natDegree_derivative_le (toIteratedPolynomial Ψ)
-  have hEntryBound : ∀ i j, absCoeffSum (Polynomial.sylvester (toIteratedPolynomial Ψ) (Polynomial.derivative (toIteratedPolynomial Ψ))
+  have hn : 1 ≤ n := hD1.trans hLeadCoeff12
+  have hDegLe : (toIteratedPolynomial Ψ).natDegree ≤ n := hDegEq35 ▸ hLeadCoeff12
+  have hDerivDeg := Polynomial.natDegree_derivative_le (toIteratedPolynomial Ψ)
+  have hSylBound : ∀ i j, absCoeffSum (Polynomial.sylvester (toIteratedPolynomial Ψ) (Polynomial.derivative (toIteratedPolynomial Ψ))
       (toIteratedPolynomial Ψ).natDegree (Polynomial.derivative (toIteratedPolynomial Ψ)).natDegree i j) ≤ n * 2 ^ n ∧
       (Polynomial.sylvester (toIteratedPolynomial Ψ) (Polynomial.derivative (toIteratedPolynomial Ψ))
       (toIteratedPolynomial Ψ).natDegree (Polynomial.derivative (toIteratedPolynomial Ψ)).natDegree i j).natDegree ≤ n := by
@@ -672,16 +670,16 @@ theorem derivativeResultant_bounds (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (c 
     · obtain ⟨h1, h2⟩ := asPolynomialInY_coeff_bounds n Ψ hb t
       refine ⟨h1.trans ?_, h2⟩
       exact_mod_cast Nat.le_mul_of_pos_left _ hn
-    · exact_mod_cast derivative_coeff_bounds n Ψ hb hNatDegEq t
-  obtain ⟨hDetOne6, hDetMod⟩ := det_coeffAbsSum_and_degree_le _ (n * 2 ^ n) n _ hEntryBound
+    · exact_mod_cast derivative_coeff_bounds n Ψ hb hDegLe t
+  obtain ⟨hDetCoeff, hDetDeg⟩ := det_coeffAbsSum_and_degree_le _ (n * 2 ^ n) n _ hSylBound
   have hk : (toIteratedPolynomial Ψ).natDegree + (Polynomial.derivative (toIteratedPolynomial Ψ)).natDegree ≤ 2 * n := by
     omega
   unfold derivativeResultant Polynomial.resultant
   constructor
-  · refine hDetMod.trans ?_
+  · refine hDetDeg.trans ?_
     calc _ ≤ 2 * n * n := Nat.mul_le_mul_right _ hk
       _ = 2 * n ^ 2 := by ring
-  · refine hDetOne6.trans ?_
+  · refine hDetCoeff.trans ?_
     exact_mod_cast factorial_mul_pow_le_two_pow n _ hn hk
 
 theorem coeffAbsSum_eq_sum_over_superset (p : Polynomial ℤ) (t : Finset ℕ) (ht : p.support ⊆ t) :
@@ -719,12 +717,12 @@ theorem weighted_exponent_sum_le (n D m : ℕ) (hm : m ≤ D) (hD : D ≤ n) :
 theorem lineIntersectionPolynomial_bounds (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 4 → Fin 3 → ℤ) {κ : Type} [Field κ]
     (s : Fin 4 → κ) (b x₀ y₀ : κ) (h : ArithmeticCore.DiophantineExamples.Field.Frame n Ψ c s b x₀ y₀) (i : Fin 4) :
     (lineIntersectionPolynomial Ψ c i).natDegree ≤ n ∧ absCoeffSum (lineIntersectionPolynomial Ψ c i) ≤ 2 ^ (n ^ 2 + 2 * n) := by
-  obtain ⟨hD1, hSumBound7, -, -, -⟩ := frame_degree_and_leadingCoeff n Ψ c s b x₀ y₀ h
+  obtain ⟨hD1, hLeadCoeff12, -, -, -⟩ := frame_degree_and_leadingCoeff n Ψ c s b x₀ y₀ h
   have hc : ∀ j, |c i j| ≤ 2 ^ n := fun j => by
     have := h.size.2 i j
     rw [Int.abs_eq_natAbs]
     exact_mod_cast this
-  have hLin2 : absCoeffSum (Polynomial.C (c i 0) + Polynomial.C (c i 1) * Polynomial.X) ≤ 2 ^ (n + 1) := by
+  have hRootEval13 : absCoeffSum (Polynomial.C (c i 0) + Polynomial.C (c i 1) * Polynomial.X) ≤ 2 ^ (n + 1) := by
     calc _ ≤ absCoeffSum (Polynomial.C (c i 0)) + absCoeffSum (Polynomial.C (c i 1) * Polynomial.X) :=
           (coeffAbsSum_add_mul_neg _ _).1
       _ ≤ 2 ^ n + 2 ^ n * 1 := by
@@ -737,7 +735,7 @@ theorem lineIntersectionPolynomial_bounds (n : ℕ) (Ψ : MvPolynomial (Fin 2) �
     exact Polynomial.natDegree_linear_le
   unfold lineIntersectionPolynomial
   split_ifs with h2
-  · refine ⟨hdl.trans hD1 |>.trans hSumBound7, hLin2.trans ?_⟩
+  · refine ⟨hdl.trans hD1 |>.trans hLeadCoeff12, hRootEval13.trans ?_⟩
     exact pow_le_pow_right₀ (by norm_num) (by nlinarith)
   · refine ⟨Polynomial.natDegree_sum_le_of_forall_le _ _ fun m hm => ?_, ?_⟩
     · have hm' := MvPolynomial.le_totalDegree hm
@@ -751,7 +749,7 @@ theorem lineIntersectionPolynomial_bounds (n : ℕ) (Ψ : MvPolynomial (Fin 2) �
       rw [Polynomial.natDegree_neg]
       have := Nat.mul_le_mul_left (m 1) hdl
       omega
-    · have hAtomCount2 : ∑ m ∈ Ψ.support, |Ψ.coeff m| ≤ 2 ^ n := by
+    · have hCoeffSum : ∑ m ∈ Ψ.support, |Ψ.coeff m| ≤ 2 ^ n := by
         have := h.size.1.2
         simp only [Int.abs_eq_natAbs]
         exact_mod_cast this
@@ -761,14 +759,14 @@ theorem lineIntersectionPolynomial_bounds (n : ℕ) (Ψ : MvPolynomial (Fin 2) �
             Finset.le_sum_of_subadditive absCoeffSum (by simp [absCoeffSum]) (fun p q => (coeffAbsSum_add_mul_neg p q).1) _ _
         _ ≤ ∑ m ∈ Ψ.support, |Ψ.coeff m| * 2 ^ (n ^ 2 + n) := Finset.sum_le_sum fun m hm => ?_
         _ = (∑ m ∈ Ψ.support, |Ψ.coeff m|) * 2 ^ (n ^ 2 + n) := (Finset.sum_mul _ _ _).symm
-        _ ≤ 2 ^ n * 2 ^ (n ^ 2 + n) := mul_le_mul_of_nonneg_right hAtomCount2 (by positivity)
+        _ ≤ 2 ^ n * 2 ^ (n ^ 2 + n) := mul_le_mul_of_nonneg_right hCoeffSum (by positivity)
         _ = 2 ^ (n ^ 2 + 2 * n) := by rw [← pow_add]; ring_nf
       have hm' := MvPolynomial.le_totalDegree hm
       rw [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_two] at hm'
       have hL : absCoeffSum (-(Polynomial.C (c i 0) + Polynomial.C (c i 1) * Polynomial.X)) ≤
           2 ^ (n + 1) := by
         rw [(coeffAbsSum_add_mul_neg _ 0).2.2]
-        exact hLin2
+        exact hRootEval13
       have ht := coeffAbsSum_mul_le_of_le _ _ _ _ (coeffAbsSum_mul_le_of_le _ _ _ _
         (coeffAbsSum_mul_le_of_le _ _ _ _ (coeffAbsSum_C2 (Ψ.coeff m)).le (coeffAbsSum_X_pow (m 0)).le)
         ((coeffAbsSum_pow_le2 _ (m 1)).trans (pow_le_pow_left₀ (absCoeffSum_nonneg _) hL (m 1))))
@@ -777,7 +775,7 @@ theorem lineIntersectionPolynomial_bounds (n : ℕ) (Ψ : MvPolynomial (Fin 2) �
       refine ht.trans ?_
       rw [mul_one, mul_assoc, ← pow_mul, ← pow_mul, ← pow_add]
       exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by norm_num)
-        (by have := weighted_exponent_sum_le n Ψ.totalDegree (m 1) (by omega) hSumBound7; linarith))
+        (by have := weighted_exponent_sum_le n Ψ.totalDegree (m 1) (by omega) hLeadCoeff12; linarith))
         (abs_nonneg _)
 
 theorem map_resultant_eq_zero_of_common_root {K : Type} [CommRing K] (φ : Polynomial ℤ →+* K) (y : K)
@@ -796,7 +794,7 @@ theorem exceptionalProjection_vanishes (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ)
     (hΨ : MvPolynomial.aeval ![x, y] Ψ = 0)
     (hc : MvPolynomial.aeval ![x, y] (pderiv 1 Ψ) = 0 ∨ ∃ i, ratio_scalar_descends c 1 x y i = 0) :
     Polynomial.aeval x (exceptionalProjectionPolynomial Ψ c) = 0 := by
-  obtain ⟨hD1, -, hdeg, -, -⟩ := frame_degree_and_leadingCoeff n Ψ c s b x₀ y₀ h
+  obtain ⟨hD1, -, hDegEq35, -, -⟩ := frame_degree_and_leadingCoeff n Ψ c s b x₀ y₀ h
   unfold exceptionalProjectionPolynomial
   rw [map_mul]
   rcases hc with hc | ⟨i, hi⟩
@@ -804,7 +802,7 @@ theorem exceptionalProjection_vanishes (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ)
     have e2 := (asPolynomialInY_eval_and_derivative _ (pderiv 1 Ψ) x y).1
     rw [(asPolynomialInY_eval_and_derivative _ Ψ x y).2] at e2
     have h1 := map_resultant_eq_zero_of_common_root (Polynomial.eval₂RingHom (Int.castRingHom (ℂ)) x) y
-      (toIteratedPolynomial Ψ) (Polynomial.derivative (toIteratedPolynomial Ψ)) (by rw [hdeg]; omega) (by rw [← e1]; exact hΨ)
+      (toIteratedPolynomial Ψ) (Polynomial.derivative (toIteratedPolynomial Ψ)) (by rw [hDegEq35]; omega) (by rw [← e1]; exact hΨ)
       (by rw [← e2]; exact hc)
     have h2 : Polynomial.aeval x (derivativeResultant Ψ) = 0 := by
       have e : algebraMap ℤ (ℂ) = Int.castRingHom _ := RingHom.ext_int _ _
@@ -814,8 +812,7 @@ theorem exceptionalProjection_vanishes (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ)
 
 theorem exceptionalProjection_bounds (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 4 → Fin 3 → ℤ) {κ : Type} [Field κ]
     (s : Fin 4 → κ) (b x₀ y₀ : κ) (h : ArithmeticCore.DiophantineExamples.Field.Frame n Ψ c s b x₀ y₀) :
-    (exceptionalProjectionPolynomial Ψ c).natDegree ≤ 2 * n ^ 2 + 4 * n ∧
-        absCoeffSum (exceptionalProjectionPolynomial Ψ c) ≤ 2 ^ (10 * n ^ 2 + 10 * n) := by
+    (exceptionalProjectionPolynomial Ψ c).natDegree ≤ 2 * n ^ 2 + 4 * n ∧ absCoeffSum (exceptionalProjectionPolynomial Ψ c) ≤ 2 ^ (10 * n ^ 2 + 10 * n) := by
   obtain ⟨hd, hl⟩ := derivativeResultant_bounds n Ψ c s b x₀ y₀ h
   have hk := fun i => lineIntersectionPolynomial_bounds n Ψ c s b x₀ y₀ h i
   have m := fun p q => (coeffAbsSum_add_mul_neg p q).2.1
@@ -823,18 +820,16 @@ theorem exceptionalProjection_bounds (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (
   rw [Fin.prod_univ_four]
   constructor
   · have e0 := Polynomial.natDegree_mul_le (p := derivativeResultant Ψ)
-      (q := lineIntersectionPolynomial Ψ c 0 * lineIntersectionPolynomial Ψ c 1 * lineIntersectionPolynomial Ψ c 2 *
-          lineIntersectionPolynomial Ψ c 3)
+      (q := lineIntersectionPolynomial Ψ c 0 * lineIntersectionPolynomial Ψ c 1 * lineIntersectionPolynomial Ψ c 2 * lineIntersectionPolynomial Ψ c 3)
     have e1 := Polynomial.natDegree_mul_le
-      (p := lineIntersectionPolynomial Ψ c 0 * lineIntersectionPolynomial Ψ c 1 * lineIntersectionPolynomial Ψ c 2) (q :=
-          lineIntersectionPolynomial Ψ c 3)
+      (p := lineIntersectionPolynomial Ψ c 0 * lineIntersectionPolynomial Ψ c 1 * lineIntersectionPolynomial Ψ c 2) (q := lineIntersectionPolynomial Ψ c 3)
     have e2 := Polynomial.natDegree_mul_le
       (p := lineIntersectionPolynomial Ψ c 0 * lineIntersectionPolynomial Ψ c 1) (q := lineIntersectionPolynomial Ψ c 2)
-    have e3 := Polynomial.natDegree_mul_le (p := lineIntersectionPolynomial Ψ c 0) (q := lineIntersectionPolynomial Ψ c 1)
+    have hMulDeg := Polynomial.natDegree_mul_le (p := lineIntersectionPolynomial Ψ c 0) (q := lineIntersectionPolynomial Ψ c 1)
     have := (hk 0).1; have := (hk 1).1; have := (hk 2).1; have := (hk 3).1
     omega
-  · have ad_mem_grade := (m _ _).trans (mul_le_mul (hk 0).2 (hk 1).2 (absCoeffSum_nonneg _) (by positivity))
-    have hBoundTwo := (m _ _).trans (mul_le_mul ad_mem_grade (hk 2).2 (absCoeffSum_nonneg _) (by positivity))
+  · have hProdBound := (m _ _).trans (mul_le_mul (hk 0).2 (hk 1).2 (absCoeffSum_nonneg _) (by positivity))
+    have hBoundTwo := (m _ _).trans (mul_le_mul hProdBound (hk 2).2 (absCoeffSum_nonneg _) (by positivity))
     have hBoundThree := (m _ _).trans (mul_le_mul hBoundTwo (hk 3).2 (absCoeffSum_nonneg _) (by positivity))
     refine ((m _ _).trans (mul_le_mul hl hBoundThree (absCoeffSum_nonneg _) (by positivity))).trans (le_of_eq ?_)
     simp only [← pow_add]
@@ -843,31 +838,31 @@ theorem exceptionalProjection_bounds (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (
 end frame_reduction
 theorem frame_reduction : ExistsSmallCoverPolynomial := by
   intro F _ _ n Ψ c s b x₀ y₀ h
-  obtain ⟨hD1, hSumBound7, -, -, -⟩ := frame_reduction.frame_degree_and_leadingCoeff n Ψ c s b x₀ y₀ h
-  have hHNonneg : frame_reduction.exceptionalProjectionPolynomial Ψ c ≠ 0 := by
+  obtain ⟨hD1, hLeadCoeff12, -, -, -⟩ := frame_reduction.frame_degree_and_leadingCoeff n Ψ c s b x₀ y₀ h
+  have hExcNe : frame_reduction.exceptionalProjectionPolynomial Ψ c ≠ 0 := by
     unfold frame_reduction.exceptionalProjectionPolynomial
     refine mul_ne_zero (frame_reduction.derivativeResultant_ne_zero n Ψ c s b x₀ y₀ h) ?_
     exact Finset.prod_ne_zero_iff.mpr fun i _ => frame_reduction.lineIntersectionPolynomial_ne_zero n Ψ c s b x₀ y₀ h i
-  obtain ⟨hdeg, hLamBound2⟩ := frame_reduction.exceptionalProjection_bounds n Ψ c s b x₀ y₀ h
-  obtain ⟨f, hsep, hdvd, hRoot5⟩ := frame_reduction.exists_separable_divisor_same_roots _ hHNonneg
-  have hfDegree : f.natDegree ≤ 2 * n ^ 2 + 4 * n :=
-    (Polynomial.natDegree_le_of_dvd hdvd hHNonneg).trans hdeg
-  have hn : 1 ≤ n := hD1.trans hSumBound7
+  obtain ⟨hDegEq35, hBound⟩ := frame_reduction.exceptionalProjection_bounds n Ψ c s b x₀ y₀ h
+  obtain ⟨f, hsep, hdvd, hfSpec⟩ := frame_reduction.exists_separable_divisor_same_roots _ hExcNe
+  have hfDeg : f.natDegree ≤ 2 * n ^ 2 + 4 * n :=
+    (Polynomial.natDegree_le_of_dvd hdvd hExcNe).trans hDegEq35
+  have hn : 1 ≤ n := hD1.trans hLeadCoeff12
   refine ⟨f, ⟨hsep, ?_, ?_⟩, ?_⟩
   · nlinarith
   · intro i
-    have h1 := frame_reduction.abs_coeff_le_of_dvd f _ hdvd hHNonneg i
+    have h1 := frame_reduction.abs_coeff_le_of_dvd f _ hdvd hExcNe i
     have h2 : (2 : ℤ) ^ f.natDegree ≤ 2 ^ (2 * n ^ 2 + 4 * n) :=
-      pow_le_pow_right₀ (by norm_num) hfDegree
+      pow_le_pow_right₀ (by norm_num) hfDeg
     calc |f.coeff i| ≤ 2 ^ f.natDegree * frame_reduction.absCoeffSum (frame_reduction.exceptionalProjectionPolynomial Ψ c) := h1
       _ ≤ 2 ^ (2 * n ^ 2 + 4 * n) * 2 ^ (10 * n ^ 2 + 10 * n) :=
-        mul_le_mul h2 hLamBound2 (frame_reduction.absCoeffSum_nonneg _) (by positivity)
+        mul_le_mul h2 hBound (frame_reduction.absCoeffSum_nonneg _) (by positivity)
       _ = 2 ^ (12 * n ^ 2 + 14 * n) := by rw [← pow_add]; ring_nf
       _ ≤ 2 ^ ((5 * n + 5) ^ 2) := pow_le_pow_right₀ (by norm_num) (by nlinarith)
       _ = ((coeffHeightBound2 n : ℕ) : ℤ) := by simp [coeffHeightBound2]
   · intro x y hΨ hc
     have e : algebraMap ℤ ℂ = Int.castRingHom ℂ := RingHom.ext_int _ _
-    have hTransform2 : MvPolynomial.aeval ![x, y] Ψ = 0 := by
+    have hEvalZero : MvPolynomial.aeval ![x, y] Ψ = 0 := by
       rw [MvPolynomial.aeval_def, e, ← MvPolynomial.eval_map]; exact hΨ
     have hc' : MvPolynomial.aeval ![x, y] (pderiv 1 Ψ) = 0 ∨ ∃ i, ratio_scalar_descends c 1 x y i = 0 := by
       rcases hc with hc | hc
@@ -875,6 +870,6 @@ theorem frame_reduction : ExistsSmallCoverPolynomial := by
         rw [MvPolynomial.aeval_def, e, ← MvPolynomial.eval_map, ← MvPolynomial.pderiv_map]
         exact hc
       · exact Or.inr hc
-    exact hRoot5 x (frame_reduction.exceptionalProjection_vanishes n Ψ c s b x₀ y₀ h x y hTransform2 hc')
+    exact hfSpec x (frame_reduction.exceptionalProjection_vanishes n Ψ c s b x₀ y₀ h x y hEvalZero hc')
 
 end ArithmeticCore.DiophantineExamples.Field

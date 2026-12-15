@@ -11,9 +11,9 @@ open NumberField Module IntermediateField
 open StatementData (ht)
 
 theorem ht_eq_affine_height_pair {K : Type} [Field K] [NumberField K] (x : K) : ht x =
-    ArithmeticCore.Roth2.Subspace2.absoluteLogProjectiveHeight ![x, 1] := by
+    ArithmeticCore.Geometry3.Minkowski.absoluteLogProjectiveHeight ![x, 1] := by
   have h1 : (![x, 1] : Fin 2 → K) ≠ 0 := fun h => one_ne_zero (congrFun h 1)
-  rw [ht, ArithmeticCore.Roth2.Subspace2.absoluteLogProjectiveHeight, ArithmeticCore.Roth2.Subspace2.relative_log_height_eq_mul_height2 h1,
+  rw [ht, ArithmeticCore.Geometry3.Minkowski.absoluteLogProjectiveHeight, ArithmeticCore.Geometry3.Minkowski.relative_log_height_eq_mul_height2 h1,
       Height.logHeight₁_eq_log_mulHeight₁,
     Height.mulHeight₁_eq_mulHeight]
 
@@ -23,7 +23,7 @@ theorem ht_map {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] 
   have hMapVec : (fun i => φ ((![x, 1] : Fin 2 → K) i)) = ![φ x, 1] := by
     funext i
     fin_cases i <;> simp
-  rw [ht_eq_affine_height_pair, ht_eq_affine_height_pair, ← hMapVec, ArithmeticCore.Roth2.Subspace2.affine_height_embedding_invariant2 K L φ 2 ![x, 1]]
+  rw [ht_eq_affine_height_pair, ht_eq_affine_height_pair, ← hMapVec, ArithmeticCore.Geometry3.Minkowski.affine_height_embedding_invariant2 K L φ 2 ![x, 1]]
 
 theorem ht_eq_of_minpoly_root {k F L : Type} [Field k] [NumberField k] [Field F] [NumberField F]
     [Algebra k F]

@@ -117,8 +117,7 @@ variable {η : ℂ →ₗ[ℝ] ℂ} {θ : ℂ → ℂ}
 theorem analyticAt_theta_comp_mul (hθ : IsLatticeTheta Λ η θ) (x : ℂ) : AnalyticAt ℂ (fun w => θ (p * w)) x :=
   (hθ.differentiable.analyticAt _).comp (analyticAt_const.mul analyticAt_id)
 
-theorem meromorphicOn_weierstrassThetaSqRaw (hθ : IsLatticeTheta Λ η θ) (t : ℂ) :
-    MeromorphicOn (weierstrassThetaSqRaw Λ θ p t) Set.univ := by
+theorem meromorphicOn_weierstrassThetaSqRaw (hθ : IsLatticeTheta Λ η θ) (t : ℂ) : MeromorphicOn (weierstrassThetaSqRaw Λ θ p t) Set.univ := by
   intro x _
   have h1 : MeromorphicAt (fun w => Λ.weierstrassP (w + t)) x :=
     (meromorphicAt_comp_add_const_iff_meromorphicAt (c := t)).2 (Λ.meromorphic_weierstrassP (x + t))
@@ -144,11 +143,11 @@ theorem meromorphicOrderAt_raw_eq_zero {t x : ℂ} (hθ : IsLatticeTheta Λ η �
     exact smul_ne_zero (by exact_mod_cast hp) (hθ.simple _ hpx)
   have h2 : analyticOrderAt (fun w => θ (p * w)) x = 1 :=
     hA.analyticOrderAt_eq_one_of_zero_deriv_ne_zero ((hθ.zero_iff _).2 hpx) hd
-  have hOneLeM3 : MeromorphicAt (fun w => Λ.weierstrassP (w + t)) x :=
+  have hMeromorphic : MeromorphicAt (fun w => Λ.weierstrassP (w + t)) x :=
     (meromorphicAt_comp_add_const_iff_meromorphicAt (c := t)).2 (Λ.meromorphic_weierstrassP (x + t))
   rw [show weierstrassThetaSqRaw Λ θ p t =
     (fun w => Λ.weierstrassP (w + t)) * (fun w => θ (p * w)) ^ 2 from rfl,
-    meromorphicOrderAt_mul hOneLeM3 (hA.meromorphicAt.pow 2), meromorphicOrderAt_pow hA.meromorphicAt,
+    meromorphicOrderAt_mul hMeromorphic (hA.meromorphicAt.pow 2), meromorphicOrderAt_pow hA.meromorphicAt,
     hA.meromorphicOrderAt_eq, h2, h1]
   rfl
 
@@ -189,7 +188,7 @@ theorem term_eq_zero_at_torsion {t x : ℂ} (hθ : IsLatticeTheta Λ η θ) (hx 
   ring
 
 theorem term_translate_by_torsion {t t' δ : ℂ} (hθ : IsLatticeTheta Λ η θ) (hp : p ≠ 0) (ht : (p : ℂ) * t ∈ Λ.lattice)
-    (ht' : (p : ℂ) * t' ∈ Λ.lattice) (hδ : (p : ℂ) * δ ∈ Λ.lattice) (hTMul : t + δ - t' ∈ Λ.lattice)
+    (ht' : (p : ℂ) * t' ∈ Λ.lattice) (hδ : (p : ℂ) * δ ∈ Λ.lattice) (hDiffMem15 : t + δ - t' ∈ Λ.lattice)
     (w : ℂ) : term Λ θ p t (w + δ) =
       Complex.exp (η (p * δ) * (2 * (p * w) + p * δ)) * term Λ θ p t' w := by
   have hc := (differentiable_term_of_torsion hθ hp ht).continuous
@@ -200,16 +199,16 @@ theorem term_translate_by_torsion {t t' δ : ℂ} (hθ : IsLatticeTheta Λ η θ
   have hw' : w + δ + t ∉ Λ.lattice := by
     intro hm
     apply hw
-    have := sub_mem hm hTMul
+    have := sub_mem hm hDiffMem15
     rwa [show w + δ + t - (t + δ - t') = w + t' by ring] at this
   rw [term_eq_weierstrass_p_mul_theta_sq hθ hw', term_eq_weierstrass_p_mul_theta_sq hθ hw]
   obtain ⟨s, hs⟩ := hθ.period _ hδ
   have hP : Λ.weierstrassP (w + δ + t) = Λ.weierstrassP (w + t') := by
-    rw [show w + δ + t = w + t' + ((⟨t + δ - t', hTMul⟩ : Λ.lattice) : ℂ) by simp; ring,
+    rw [show w + δ + t = w + t' + ((⟨t + δ - t', hDiffMem15⟩ : Λ.lattice) : ℂ) by simp; ring,
       Λ.weierstrassP_add_coe]
-  have hSqrtLe4 : ((s : ℤ) : ℂ) ^ 2 = 1 := by
+  have hUnitSq : ((s : ℤ) : ℂ) ^ 2 = 1 := by
     rcases Int.units_eq_one_or s with h | h <;> simp [h]
-  rw [hP, show (p : ℂ) * (w + δ) = p * w + p * δ by ring, hs, mul_pow, mul_pow, hSqrtLe4,
+  rw [hP, show (p : ℂ) * (w + δ) = p * w + p * δ by ring, hs, mul_pow, mul_pow, hUnitSq,
     ← Complex.exp_nat_mul]
   push_cast
   ring_nf
@@ -217,9 +216,9 @@ theorem term_translate_by_torsion {t t' δ : ℂ} (hθ : IsLatticeTheta Λ η θ
 theorem term_isSection {t : ℂ} (hθ : IsLatticeTheta Λ η θ) (hp : p ≠ 0) (ht : (p : ℂ) * t ∈ Λ.lattice) :
     IsThetaSection Λ η (p ^ 2) (term Λ θ p t) := by
   refine ⟨differentiable_term_of_torsion hθ hp ht, fun ω hω z => ?_⟩
-  have hpOmega : (p : ℂ) * ω ∈ Λ.lattice := by
+  have hpOmegaMem : (p : ℂ) * ω ∈ Λ.lattice := by
     simpa [zsmul_eq_mul] using Submodule.smul_mem Λ.lattice (p : ℤ) hω
-  rw [term_translate_by_torsion hθ hp ht ht hpOmega (by simpa using hω) z]
+  rw [term_translate_by_torsion hθ hp ht ht hpOmegaMem (by simpa using hω) z]
   have hη : η (p * ω) = p * η ω := by
     rw [show (p : ℂ) * ω = (p : ℝ) • ω by simp [Complex.real_smul], map_smul, Complex.real_smul]
     simp
@@ -259,7 +258,7 @@ theorem torsionSectionSum_ne_zero (hθ : IsLatticeTheta Λ η θ) {c : Matrix (F
     weightedThetaTermProductSum Λ θ p c ≠ 0 := by
   obtain ⟨m', hm'⟩ := Function.ne_iff.1 hc
   intro hf
-  have hVal2 : weightedThetaTermProductSum Λ θ p c ![-torsionLift Λ (m' 0), -torsionLift Λ (m' 1)] =
+  have hTorsionEq : weightedThetaTermProductSum Λ θ p c ![-torsionLift Λ (m' 0), -torsionLift Λ (m' 1)] =
       c m' * (term Λ θ p (torsionLift Λ (m' 0)) (-torsionLift Λ (m' 0)) *
         term Λ θ p (torsionLift Λ (m' 1)) (-torsionLift Λ (m' 1))) := by
     rw [weightedThetaTermProductSum, Finset.sum_eq_single m']
@@ -276,8 +275,8 @@ theorem torsionSectionSum_ne_zero (hθ : IsLatticeTheta Λ η θ) {c : Matrix (F
       · simp [term_neg_torsion_eq_zero_of_ne hθ h]
       · simp [term_neg_torsion_eq_zero_of_ne hθ h]
     · simp
-  rw [hf] at hVal2
-  exact mul_ne_zero hm' (mul_ne_zero (term_neg_torsion_ne_zero hθ _) (term_neg_torsion_ne_zero hθ _)) hVal2.symm
+  rw [hf] at hTorsionEq
+  exact mul_ne_zero hm' (mul_ne_zero (term_neg_torsion_ne_zero hθ _) (term_neg_torsion_ne_zero hθ _)) hTorsionEq.symm
 
 theorem torsionSectionSum_unit_translation (hθ : IsLatticeTheta Λ η θ) {A : AddSubgroup (Matrix (Fin 2) (Fin 2) (ZMod p))}
     {c : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} (hA : ∀ a ∈ A, ∀ m, c (m + a) = c m) :
@@ -327,7 +326,7 @@ theorem torsionSectionSum_eq_product_mul_theta (hθ : IsLatticeTheta Λ η θ) (
   ring
 
 theorem torsionSectionSum_iteratedDeriv_zero (hθ : IsLatticeTheta Λ η θ) (hodd : p % 2 = 1) {c : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ}
-    {T : ℕ} (hInitial : ∀ v, ∀ k < T, torsionDirectionalDeriv Λ c v k = 0) (v : Fin 2 → ℂ) (k : ℕ) (hk : k < T) :
+    {T : ℕ} (hVanish77 : ∀ v, ∀ k < T, torsionDirectionalDeriv Λ c v k = 0) (v : Fin 2 → ℂ) (k : ℕ) (hk : k < T) :
     iteratedDeriv k (fun t : ℂ => weightedThetaTermProductSum Λ θ p c (![Λ.ω₁ / 2, Λ.ω₂ / 2] + t • v)) 0 = 0 := by
   set h₀ : Fin 2 → ℂ := ![Λ.ω₁ / 2, Λ.ω₂ / 2] with hh₀
   have hCoordAnalytic : ∀ i, AnalyticAt ℂ (fun t : ℂ => (h₀ + t • v) i) 0 := fun i => by
@@ -335,7 +334,7 @@ theorem torsionSectionSum_iteratedDeriv_zero (hθ : IsLatticeTheta Λ η θ) (ho
   have hnot : ∀ i (g : Fin 2 → ZMod p), (h₀ + (0 : ℂ) • v) i + torsionLift Λ g ∉ Λ.lattice := by
     intro i g
     simpa [hh₀] using half_period_add_torsion_not_mem (Λ := Λ) hodd g i
-  have hApproxDist : ∀ᶠ t in 𝓝 (0 : ℂ), ∀ i (g : Fin 2 → ZMod p),
+  have hEventually : ∀ᶠ t in 𝓝 (0 : ℂ), ∀ i (g : Fin 2 → ZMod p),
       (h₀ + t • v) i + torsionLift Λ g ∉ Λ.lattice := by
     simp only [eventually_all]
     intro i g
@@ -345,7 +344,7 @@ theorem torsionSectionSum_iteratedDeriv_zero (hθ : IsLatticeTheta Λ η θ) (ho
   set S : ℂ → ℂ := fun t => weightedWeierstrassPProductSum Λ c (h₀ + t • v) with hSDef
   set Θ : ℂ → ℂ := fun t => θ (p * (h₀ + t • v) 0) ^ 2 * θ (p * (h₀ + t • v) 1) ^ 2 with hThetaDef2
   have heq : (fun t : ℂ => weightedThetaTermProductSum Λ θ p c (h₀ + t • v)) =ᶠ[𝓝 0] S * Θ := by
-    filter_upwards [hApproxDist] with t ht
+    filter_upwards [hEventually] with t ht
     exact torsionSectionSum_eq_product_mul_theta hθ c ht
   have hP : ∀ i (g : Fin 2 → ZMod p),
       AnalyticAt ℂ (fun t : ℂ => Λ.weierstrassP ((h₀ + t • v) i + torsionLift Λ g)) 0 := fun i g =>
@@ -357,13 +356,13 @@ theorem torsionSectionSum_iteratedDeriv_zero (hθ : IsLatticeTheta Λ η θ) (ho
   have hT : ∀ i, AnalyticAt ℂ (fun t : ℂ => θ (p * (h₀ + t • v) i)) 0 := fun i =>
     (hθ.differentiable.analyticAt _).comp (analyticAt_const.mul (hCoordAnalytic i))
   have hΘ : AnalyticAt ℂ Θ 0 := ((hT 0).pow 2).mul ((hT 1).pow 2)
-  have hValEq : (T : ℕ∞) ≤ analyticOrderAt S 0 :=
-    (natCast_le_analyticOrderAt_iff_iteratedDeriv_eq_zero hS).2 fun i hi => hInitial v i hi
-  have hOrderBound4 : (T : ℕ∞) ≤ analyticOrderAt (S * Θ) 0 := by
+  have hOrderS : (T : ℕ∞) ≤ analyticOrderAt S 0 :=
+    (natCast_le_analyticOrderAt_iff_iteratedDeriv_eq_zero hS).2 fun i hi => hVanish77 v i hi
+  have hOrderSTheta : (T : ℕ∞) ≤ analyticOrderAt (S * Θ) 0 := by
     rw [analyticOrderAt_mul hS hΘ]
-    exact hValEq.trans le_self_add
+    exact hOrderS.trans le_self_add
   rw [Filter.EventuallyEq.iteratedDeriv_eq k heq]
-  exact (natCast_le_analyticOrderAt_iff_iteratedDeriv_eq_zero (hS.mul hΘ)).1 hOrderBound4 k hk
+  exact (natCast_le_analyticOrderAt_iff_iteratedDeriv_eq_zero (hS.mul hΘ)).1 hOrderSTheta k hk
 
 end ArithmeticResults.EllipticTorsionTheory.TorsionSectionConstruction
 
@@ -371,10 +370,9 @@ namespace ArithmeticResults.EllipticTorsionTheory
 open TorsionSectionConstruction
 
 theorem torsion_section_construction_holds : TorsionSectionConstruction := by
-  intro Λ η θ hθ p _ A c T hp hc hA hInitial
+  intro Λ η θ hθ p _ A c T hp hc hA hVanish77
   have hodd : p % 2 = 1 := Nat.odd_iff.1 ((Fact.out : p.Prime).odd_of_ne_two (by omega))
-  exact ⟨weightedThetaTermProductSum Λ θ p c, torsionSectionSum_mem_regular hθ c, torsionSectionSum_ne_zero hθ hc,
-      torsionSectionSum_unit_translation hθ hA,
-    fun v k hk => torsionSectionSum_iteratedDeriv_zero hθ hodd hInitial v k hk⟩
+  exact ⟨weightedThetaTermProductSum Λ θ p c, torsionSectionSum_mem_regular hθ c, torsionSectionSum_ne_zero hθ hc, torsionSectionSum_unit_translation hθ hA,
+    fun v k hk => torsionSectionSum_iteratedDeriv_zero hθ hodd hVanish77 v k hk⟩
 
 end ArithmeticResults.EllipticTorsionTheory

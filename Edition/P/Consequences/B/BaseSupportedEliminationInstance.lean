@@ -25,17 +25,17 @@ namespace ArithmeticResults.EllipticTorsionTheory
 theorem base_supported_elimination_power : VanishingOrderSubgroupBound :=
   torsion_multiplicity_of_inputs
     { order := binary_series_order_criteria
-      specialisationStabilizer := formal_dichotomy_of_order
+      degreeBound33 := formal_dichotomy_of_order
       count := filtration_surjectivity_holds
-      towerCombinationSystem := entire_jet_laws
+      jetLaws := entire_jet_laws
       core6 := formal_translation_from_jets
       theta := exists_theta_function
       zeros := section_zero_bound
-      additionLawsExistIff := section_space_laws_of_zero_bound
+      finiteZeros := section_space_laws_of_zero_bound
       translation := translation_expansion_of_section_laws
-      coefficient_descent_from_points := jet_separation_holds
-      transfer_truncated_sum_bound := main_reduction_holds
-      exists_generator_small_norm := torsion_section_construction_holds
+      jetEstimates := jet_separation_holds
+      sectionDichotomy := main_reduction_holds
+      torsionSection := torsion_section_construction_holds
       line := integral_projection_bound
       distinct := torsion_point_injective }
 

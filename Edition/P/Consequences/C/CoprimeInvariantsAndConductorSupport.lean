@@ -40,11 +40,11 @@ private theorem valuation_eq_one_or_of_coprime (v : HeightOneSpectrum (𝓞 ℚ)
 
 theorem conductor_support_zero_of_unit_bound : CoprimeSupportZeroFromUnitBound := by
   intro hunit W hΔ hcop
-  have hDeltaAux : (W.baseChange ℚ).Δ ≠ 0 := by simpa [baseChange, map_Δ] using hΔ
-  have hExp (v : HeightOneSpectrum (𝓞 ℚ)) : condExp2 v (W.baseChange ℚ) ≠ 2 := by
-    have := hunit ℚ v _ hDeltaAux (integralAt_baseChange v W) (by
+  have hDeltaQNeZero : (W.baseChange ℚ).Δ ≠ 0 := by simpa [baseChange, map_Δ] using hΔ
+  have hRedNe (v : HeightOneSpectrum (𝓞 ℚ)) : condExp2 v (W.baseChange ℚ) ≠ 2 := by
+    have := hunit ℚ v _ hDeltaQNeZero (integralAt_baseChange v W) (by
       simpa [baseChange, map_Δ, map_c₄] using valuation_eq_one_or_of_coprime v hcop)
     omega
-  simp [logConductorTwoSupport, hExp]
+  simp [logConductorTwoSupport, hRedNe]
 
 end ArithmeticResults.EllipticArithmetic

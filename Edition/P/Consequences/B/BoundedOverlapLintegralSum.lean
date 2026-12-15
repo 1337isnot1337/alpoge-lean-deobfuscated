@@ -35,9 +35,9 @@ theorem tsum_lintegral_le_mul_of_bounded_overlap {α ι : Type*} [MeasurableSpac
           calc (ENat.card {i | x ∈ C i} : ℝ≥0∞) = (({i | x ∈ C i}.encard : ℕ∞) : ℝ≥0∞) := rfl
             _ ≤ ((k : ℕ∞) : ℝ≥0∞) := ENat.toENNReal_le.mpr hx
             _ = k := by simp
-        · have hZeroTerm : ∀ i, (C i).indicator f x = 0 := fun i =>
+        · have hIndicatorZero : ∀ i, (C i).indicator f x = 0 := fun i =>
             Set.indicator_of_notMem (fun h => hxS (hCS i h)) f
-          simp only [hZeroTerm, tsum_zero]
+          simp only [hIndicatorZero, tsum_zero]
           exact zero_le
     _ = k * ∫⁻ x in S, f x ∂μ := by
         rw [lintegral_const_mul' _ _ (by simp), lintegral_indicator hS]

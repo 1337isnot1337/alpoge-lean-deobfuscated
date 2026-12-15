@@ -18,14 +18,14 @@ private lemma add_two_pow_four_le_geometric (n : ℕ) : ((n : ℝ) + 2) ^ 4 ≤ 
   | zero => norm_num
   | succ n ih =>
     have h0 : (0 : ℝ) ≤ n := n.cast_nonneg
-    have hPolyBound4 : 6 * ((n : ℝ) + 2) ^ 4 - ((n : ℝ) + 1 + 2) ^ 4 =
+    have hPolyId : 6 * ((n : ℝ) + 2) ^ 4 - ((n : ℝ) + 1 + 2) ^ 4 =
         5 * (n : ℝ) ^ 4 + 36 * (n : ℝ) ^ 3 + 90 * (n : ℝ) ^ 2 + 84 * n + 15 := by ring
-    have hStep17 : ((n : ℝ) + 1 + 2) ^ 4 ≤ 6 * ((n : ℝ) + 2) ^ 4 := by
+    have hPowLe : ((n : ℝ) + 1 + 2) ^ 4 ≤ 6 * ((n : ℝ) + 2) ^ 4 := by
       have : 0 ≤ 5 * (n : ℝ) ^ 4 + 36 * (n : ℝ) ^ 3 + 90 * (n : ℝ) ^ 2 + 84 * n + 15 := by
         positivity
       linarith
     push_cast
-    calc ((n : ℝ) + 1 + 2) ^ 4 ≤ 6 * ((n : ℝ) + 2) ^ 4 := hStep17
+    calc ((n : ℝ) + 1 + 2) ^ 4 ≤ 6 * ((n : ℝ) + 2) ^ 4 := hPowLe
       _ ≤ 6 * (16 * 6 ^ n) := by gcongr
       _ = 16 * 6 ^ (n + 1) := by ring
 
@@ -35,12 +35,12 @@ private lemma norm_sigma_three_series_le (q : ℂ) (hq : ‖q‖ ≤ 1 / 20)
       ‖q‖ + 23 * ‖q‖ ^ 2 := by
   have hr0 : 0 ≤ ‖q‖ := norm_nonneg q
   rw [hs.tsum_eq_zero_add]
-  have hGeom2 : HasSum (fun n : ℕ ↦ 16 * ‖q‖ ^ 2 * (6 * ‖q‖) ^ n)
+  have hHasSum : HasSum (fun n : ℕ ↦ 16 * ‖q‖ ^ 2 * (6 * ‖q‖) ^ n)
       (16 * ‖q‖ ^ 2 * (1 - 6 * ‖q‖)⁻¹) :=
     (hasSum_geometric_of_lt_one (by positivity) (by linarith)).mul_left _
   have htail : ‖∑' n : ℕ, (ArithmeticFunction.sigma 3 (n + 1 + 1) : ℂ) * q ^ (n + 1 + 1)‖ ≤
       16 * ‖q‖ ^ 2 * (1 - 6 * ‖q‖)⁻¹ := by
-    refine tsum_of_norm_bounded hGeom2 fun n ↦ ?_
+    refine tsum_of_norm_bounded hHasSum fun n ↦ ?_
     rw [norm_mul, norm_pow, Complex.norm_natCast]
     have hσ : (ArithmeticFunction.sigma 3 (n + 1 + 1) : ℝ) ≤ ((n : ℝ) + 2) ^ 4 := by
       have h := ArithmeticFunction.sigma_le_pow_succ 3 (n + 1 + 1)
@@ -52,14 +52,14 @@ private lemma norm_sigma_three_series_le (q : ℂ) (hq : ‖q‖ ≤ 1 / 20)
         ≤ ((n : ℝ) + 2) ^ 4 * ‖q‖ ^ (n + 1 + 1) := by gcongr
       _ ≤ 16 * 6 ^ n * ‖q‖ ^ (n + 1 + 1) := by gcongr; exact add_two_pow_four_le_geometric n
       _ = 16 * ‖q‖ ^ 2 * (6 * ‖q‖) ^ n := by ring
-  have hAbsBound : ‖(ArithmeticFunction.sigma 3 (0 + 1) : ℂ) * q ^ (0 + 1)‖ = ‖q‖ := by simp
+  have hFirstTerm : ‖(ArithmeticFunction.sigma 3 (0 + 1) : ℂ) * q ^ (0 + 1)‖ = ‖q‖ := by simp
   have hqTailLe : 16 * ‖q‖ ^ 2 * (1 - 6 * ‖q‖)⁻¹ ≤ 23 * ‖q‖ ^ 2 := by
     rw [← div_eq_mul_inv, div_le_iff₀ (by linarith)]
     nlinarith [mul_nonneg (sq_nonneg ‖q‖) (by linarith : (0 : ℝ) ≤ 7 - 138 * ‖q‖)]
   calc _ ≤ ‖(ArithmeticFunction.sigma 3 (0 + 1) : ℂ) * q ^ (0 + 1)‖ +
         ‖∑' n : ℕ, (ArithmeticFunction.sigma 3 (n + 1 + 1) : ℂ) * q ^ (n + 1 + 1)‖ :=
         norm_add_le _ _
-    _ ≤ ‖q‖ + 23 * ‖q‖ ^ 2 := by rw [hAbsBound]; linarith
+    _ ≤ ‖q‖ + 23 * ‖q‖ ^ 2 := by rw [hFirstTerm]; linarith
 
 private lemma e_four_sub_one_eq_tsum (τ : ℍ) :
     ModularForm.E₄ τ - 1 = 240 * ∑' n : ℕ,

@@ -19,31 +19,31 @@ theorem exists_valuation_preserving_embeddings (hB : FunctionFieldBase L t) (hM 
       (∀ j (c : N.1), b.1 (f j c) = b.1 c) ∧ 1 ≤ m * b.positiveOrderInf N := by
   classical
   obtain ⟨M, hNM, -, hG⟩ := hM.level N ∅
-  obtain ⟨-, ⟨w, hw, hLogAux⟩, -⟩ := hM.exists_local_uniformizer_pow_factorization FiniteIntermediateField.baseField9 b
-  obtain ⟨e, u, ζ, γ, he, -, -, hMapEq, -, hPowBound8, -, -, happ⟩ := hM.components2 FiniteIntermediateField.baseField9 M b w hw hLogAux
+  obtain ⟨-, ⟨w, hw, hwVal⟩, -⟩ := hM.exists_local_uniformizer_pow_factorization FiniteIntermediateField.baseField9 b
+  obtain ⟨e, u, ζ, γ, he, -, -, hGammaProp, -, hGammaOrder, -, -, happ⟩ := hM.components2 FiniteIntermediateField.baseField9 M b w hw hwVal
   let γ' : Ω ≃ₐ[L⟮t⟯] Ω := γ.restrictScalars L⟮t⟯
   have hcoe : ∀ j (a : Ω), (γ' ^ j) a = (⇑γ')^[j] a := fun j a => by rw [AlgEquiv.coe_pow]
   have hgb : ∀ j (a : Ω), b.1 ((⇑γ')^[j] a) = b.1 a := by
     intro j
     induction j with
     | zero => intro a; rfl
-    | succ j ih => intro a; rw [Function.iterate_succ_apply']; exact (hMapEq _).symm.trans (ih a)
-  have hMemSpan : ∀ j, ∀ a ∈ M.1, (⇑γ')^[j] a ∈ M.1 := by
+    | succ j ih => intro a; rw [Function.iterate_succ_apply']; exact (hGammaProp _).symm.trans (ih a)
+  have hIterMem : ∀ j, ∀ a ∈ M.1, (⇑γ')^[j] a ∈ M.1 := by
     intro j
     induction j with
     | zero => intro a ha; exact ha
     | succ j ih => intro a ha; rw [Function.iterate_succ_apply']; exact galois_map_mem hB M hG γ' (ih a ha)
   have hex : ∃ j, 0 < j ∧ ∀ c ∈ N.1, (⇑γ')^[j] c = c :=
-    ⟨e, he, fun c hc => by have h := hPowBound8 c (hNM hc); rw [AlgEquiv.coe_pow] at h; exact h⟩
+    ⟨e, he, fun c hc => by have h := hGammaOrder c (hNM hc); rw [AlgEquiv.coe_pow] at h; exact h⟩
   set m := Nat.find hex with hValMul
   have hm : 0 < m ∧ ∀ c ∈ N.1, (⇑γ')^[m] c = c := Nat.find_spec hex
-  have hMin2 : ∀ j, 0 < j → j < m → ¬∀ c ∈ N.1, (⇑γ')^[j] c = c :=
+  have hNotFixed : ∀ j, 0 < j → j < m → ¬∀ c ∈ N.1, (⇑γ')^[j] c = c :=
     fun j hj hjm h => Nat.find_min hex hjm ⟨hj, h⟩
-  obtain ⟨hpos, ⟨π, hπ, hPiSize⟩, -⟩ := hM.exists_local_uniformizer_pow_factorization N b
-  have hPiNeZero : π ≠ 0 := by rintro rfl; rw [map_zero, neg_log_zero] at hPiSize; linarith
+  obtain ⟨hpos, ⟨π, hπ, hPiVal⟩, -⟩ := hM.exists_local_uniformizer_pow_factorization N b
+  have hPiNe : π ≠ 0 := by rintro rfl; rw [map_zero, neg_log_zero] at hPiVal; linarith
   set P := ∏ j ∈ Finset.range m, (⇑γ')^[j] π with hPDef4
-  have hTwoPLe : P ∈ M.1 := prod_mem fun j _ => hMemSpan j π (hNM hπ)
-  have hgAux2 : γ' P = P := by
+  have hPMem : P ∈ M.1 := prod_mem fun j _ => hIterMem j π (hNM hπ)
+  have hPFixed : γ' P = P := by
     have h1 : γ' P = ∏ j ∈ Finset.range m, (⇑γ')^[j + 1] π := by
       rw [hPDef4, map_prod]
       exact Finset.prod_congr rfl fun j _ => (Function.iterate_succ_apply' _ j π).symm
@@ -53,29 +53,29 @@ theorem exists_valuation_preserving_embeddings (hB : FunctionFieldBase L t) (hM 
       simp only [Function.iterate_zero, id_eq] at h3
       rw [← h3, h4, hm.2 π hπ]
     rw [h1]
-    exact mul_right_cancel₀ hPiNeZero h2
-  have hbData : b.1 P = b.1 π ^ m := by
+    exact mul_right_cancel₀ hPiNe h2
+  have hValP : b.1 P = b.1 π ^ m := by
     rw [hPDef4, map_prod]
     simp only [hgb, Finset.prod_const, Finset.card_range]
-  have hbProp : b.1 π ≠ 0 := (Valuation.ne_zero_iff _).2 hPiNeZero
-  have hbPPos : 0 < b.1 P := by rw [hbData]; exact pow_pos (pos_iff_ne_zero.2 hbProp) m
-  obtain ⟨a', ha', hlt⟩ := happ P hTwoPLe hgAux2 (b.1 P) hbPPos
+  have hValPiNe : b.1 π ≠ 0 := (Valuation.ne_zero_iff _).2 hPiNe
+  have hbPPos : 0 < b.1 P := by rw [hValP]; exact pow_pos (pos_iff_ne_zero.2 hValPiNe) m
+  obtain ⟨a', ha', hlt⟩ := happ P hPMem hPFixed (b.1 P) hbPPos
   have hba : b.1 a' = b.1 P := by
     apply Valuation.map_eq_of_sub_lt
     rw [Valuation.map_sub_swap]
     exact hlt
   obtain ⟨n, hn⟩ := exists_int_negLog_of_mem hB b (mem_of_mem_bot ha')
-  have hmAux : (m : ℝ) * b.positiveOrderInf N = n := by rw [← hn, hba, hbData, neg_log_pow, hPiSize]
-  have hnNonneg : (0 : ℝ) < n := by rw [← hmAux]; exact mul_pos (by exact_mod_cast hm.1) hpos
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (show (0 : ℤ) < n by exact_mod_cast hnNonneg)
-  refine ⟨m, fun j => (γ' ^ (j : ℕ)).toAlgHom.comp N.1.val, ?_, ?_, by rw [hmAux]; exact hn1⟩
+  have hMulEq : (m : ℝ) * b.positiveOrderInf N = n := by rw [← hn, hba, hValP, neg_log_pow, hPiVal]
+  have hNPos : (0 : ℝ) < n := by rw [← hMulEq]; exact mul_pos (by exact_mod_cast hm.1) hpos
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (show (0 : ℤ) < n by exact_mod_cast hNPos)
+  refine ⟨m, fun j => (γ' ^ (j : ℕ)).toAlgHom.comp N.1.val, ?_, ?_, by rw [hMulEq]; exact hn1⟩
   · intro i j hij
     have hc : ∀ c ∈ N.1, (⇑γ')^[(i : ℕ)] c = (⇑γ')^[(j : ℕ)] c := fun c hc => by
       have h : (γ' ^ (i : ℕ)) c = (γ' ^ (j : ℕ)) c := DFunLike.congr_fun hij ⟨c, hc⟩
       rwa [hcoe, hcoe] at h
     have key : ∀ i j : ℕ, i < j → j < m → (∀ c ∈ N.1, (⇑γ')^[i] c = (⇑γ')^[j] c) → False := by
       intro i j hij hjm h
-      refine hMin2 (j - i) (Nat.sub_pos_of_lt hij) (by omega) fun c hc => ?_
+      refine hNotFixed (j - i) (Nat.sub_pos_of_lt hij) (by omega) fun c hc => ?_
       have h1 := h c hc
       rw [show j = i + (j - i) by omega, Function.iterate_add_apply] at h1
       exact (Function.Injective.iterate γ'.injective i h1).symm

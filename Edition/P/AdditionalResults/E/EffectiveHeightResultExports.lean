@@ -1,0 +1,16 @@
+/- Reading edition
+Exports two effective conditions, the Szpiro and counting statements, and the two
+corresponding effective companion results.
+-/
+
+import P.AdditionalResults.Q.QuantitativeHeightResultExportsPart2
+import P.Hypersurfaces.E.EffectiveHeightBoundAssembly
+
+namespace EffectiveHeightResults
+theorem first_effective_condition : SmoothHypersurfaces2.EffectiveCase2.SIntegralFormHeightBound := SmoothHypersurfaces2.EffectiveCase2.first_effective_condition
+theorem second_effective_condition : SmoothHypersurfaces2.EffectiveCase2.IntegerFormCoefficientBound := SmoothHypersurfaces2.EffectiveCase2.second_effective_condition
+theorem importedHypersurfaceSzpiroProof : SmoothHypersurfaces2.EffectiveCase2.Szpiro2 := SmoothHypersurfaces2.EffectiveCase2.importedHypersurfaceSzpiroProof
+theorem count2 : SmoothHypersurfaces2.EffectiveCase2.Count2 := SmoothHypersurfaces2.EffectiveCase2.count2
+theorem first_effective_companion : SmoothHypersurfaces2.EffectiveCase2.CountIntegralOrbits := SmoothHypersurfaces2.EffectiveCase2.first_effective_companion
+theorem second_effective_companion : SmoothHypersurfaces2.EffectiveCase2.FiniteOrbitsOfJacobianCondition := SmoothHypersurfaces2.EffectiveCase2.second_effective_companion
+end EffectiveHeightResults

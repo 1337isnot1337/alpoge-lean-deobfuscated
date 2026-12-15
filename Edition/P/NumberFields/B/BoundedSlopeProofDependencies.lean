@@ -118,8 +118,8 @@ structure AuxiliaryParameterEstimates : Prop where
   transferStep3 : ScaleAssemblyReduction
   intermediate : CenteredLiftEstimateReduction
   finalStep2 : witnessReduction
-  hStepFinish : heightReductionStatement
-  omega_exists : monomialBasisReduction
+  slope_finish_step : heightReductionStatement
+  spanning_basis_exists : monomialBasisReduction
   stepLimit : weightVectorGramStatement
   exponentStep : weightVectorGramConsequence
   swapAt : swapAtStep
@@ -135,9 +135,9 @@ structure AuxiliaryParameterEstimates : Prop where
   finishStep : liftDoublingStep
   pairedProcess : liftIterationStep
   pairStep2 : orderedLiftStep
-  hOrderConclusion : liftMergeStep
+  shift_order_step : liftMergeStep
   baseProperty : consequenceOfDecrementAndBasicLifts
-  hFinalOrder : chainPrimeSelectionReduction
+  bounded_coeff_row_lift : chainPrimeSelectionReduction
   relabel_preserves_independence : translateIndepTransfer
   slope_estimate_of_combined_bounds : ModApproxDisjointSupport
   structureProperty : nearFixedRelativeStep
@@ -155,7 +155,7 @@ structure AuxiliaryParameterEstimates : Prop where
   expansionInput2 : BoundedWittRepresentativesReduction
   slopeStep : muBoundReduction
   integralRep2 : primeSelectionInputReduction
-  slope_transfer : heightTransferConsequence2
+  filtration_slope_step : heightTransferConsequence2
   replicate2 : DisjointSupportSwaps
   upperBound : upperLengthBoundStatement
   initialData10 : localLiouvilleStatement
@@ -203,7 +203,7 @@ structure AuxiliaryParameterEstimates : Prop where
   presentation2 : parameterConsequenceStep
   auxSizes : gridBaseReduction
   liftCondition : parameterAssemblyStep
-  hPullbackInput : houseReduction
-  hStepConclusion3 : contextLawsReduction2
+  house_norm_step : houseReduction
+  frame_representation_conditions : contextLawsReduction2
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

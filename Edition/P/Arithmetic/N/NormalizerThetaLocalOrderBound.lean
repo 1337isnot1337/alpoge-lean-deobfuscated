@@ -8,7 +8,7 @@ public import P.Arithmetic.A.AveragedThetaValueStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open StatementData ArithmeticResults IsDedekindDomain NumberField UpperHalfPlane
 open scoped MatrixGroups ModularForm Classical
@@ -100,10 +100,10 @@ private theorem exists_integral_cyclotomic_preimage {p : ℕ} [Fact p.Prime] (ι
     unfold cyclotomicIntegers
     rw [Subring.closure_le, Set.singleton_subset_iff]
     have hι := hζ.map_of_injective ι.injective
-    have hPowBound8 : (ZMod.stdAddChar (1 : ZMod p) : ℂ) ^ p = 1 := by
+    have hCharPow : (ZMod.stdAddChar (1 : ZMod p) : ℂ) ^ p = 1 := by
       rw [← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, ZMod.natCast_self, zero_mul,
         AddChar.map_zero_eq_one]
-    obtain ⟨i, -, hi⟩ := hι.eq_pow_of_pow_eq_one hPowBound8
+    obtain ⟨i, -, hi⟩ := hι.eq_pow_of_pow_eq_one hCharPow
     refine ⟨hζ.toInteger ^ i, ?_⟩
     simp only [RingHom.comp_apply, map_pow, ← hi]
     rfl
@@ -119,86 +119,86 @@ private theorem normalizer_sum_eta_theta {p : ℕ} [Fact p.Prime] (ρ : SL(2, ZM
   refine Finset.sum_congr rfl fun g _ => Finset.sum_congr rfl fun y _ => by ring
 
 theorem normalizer_order_bound_of_modular : NonarchimedeanBoundAssembly := by
-  intro hLocalIdeal hPAux2 F _ _ W p n s k _ κ ρ J L _ _ _ z hΔ hp hT hS hW hcyc hz w x
+  intro hLocalIdeal hPolyAux F _ _ W p n s k _ κ ρ J L _ _ _ z hΔ hp hT hS hW hcyc hz w x
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  obtain ⟨ι, τ, μ, hCongr3, hCoordMapEq2⟩ := hz
-  obtain ⟨g, hg, hCoeffBound⟩ := hPAux2 p n s k κ ρ J x hp hT hS hW
+  obtain ⟨ι, τ, μ, hEmbedProp, hModularProp⟩ := hz
+  obtain ⟨g, hg, hCoeffBound⟩ := hPolyAux p n s k κ ρ J x hp hT hS hW
   have hk : 2 * k = s + 3 := by rcases hT with ⟨-, -, ⟨-, rfl, rfl⟩ | ⟨-, rfl, rfl⟩⟩ <;> rfl
-  have hDeltaMapNe : algebraMap F L W.Δ ≠ 0 := (map_ne_zero _).mpr hΔ
+  have hDeltaNe : algebraMap F L W.Δ ≠ 0 := (map_ne_zero _).mpr hΔ
   have hpL : (p : L) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
   by_cases hzx : z x = 0
   · rw [hzx, zero_pow (by norm_num), zero_div, projective_vanishing_order_zero]
     have h1 := projective_vanishing_order_nat_cast_nonneg2 w p
     have h2 := min_le_left (0 : ℤ) (projectiveVanishingOrder w (algebraMap F L (jInv2 W)))
     omega
-  have hDiscFormula : ι (algebraMap F L W.Δ) = μ ^ 12 * ModularForm.discriminant τ := by
+  have hDeltaEq : ι (algebraMap F L W.Δ) = μ ^ 12 * ModularForm.discriminant τ := by
     have h1 := congrArg (fun t => ι (algebraMap F L t)) W.c_relation
     simp only [map_mul, map_sub, map_pow, map_ofNat] at h1
-    rw [hCongr3.2.1, hCongr3.2.2] at h1
+    rw [hEmbedProp.2.1, hEmbedProp.2.2] at h1
     rw [ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq]
     linear_combination h1 / 1728
   have hy : ι ((p : L) ^ 144 * z x ^ 24 / algebraMap F L W.Δ ^ s) = μ ^ (12 * 3) * g τ := by
     have hd : ModularForm.discriminant τ = ModularForm.eta τ ^ 24 := rfl
     have hden : μ ^ 12 * ModularForm.eta τ ^ 24 ≠ 0 := by
-      rw [← hd, ← hDiscFormula]
-      exact (map_ne_zero ι).mpr hDeltaMapNe
+      rw [← hd, ← hDeltaEq]
+      exact (map_ne_zero ι).mpr hDeltaNe
     have hμ : (μ ^ k) ^ 24 = (μ ^ 12) ^ s * μ ^ 36 := by
       rw [← pow_mul, ← pow_mul, ← pow_add]
       congr 1
       omega
-    rw [map_div₀, map_mul, map_pow, map_pow, map_pow, map_natCast, hCoordMapEq2, normalizer_sum_eta_theta, hDiscFormula, hd,
+    rw [map_div₀, map_mul, map_pow, map_pow, map_pow, map_natCast, hModularProp, normalizer_sum_eta_theta, hDeltaEq, hd,
       hg, div_eq_iff (pow_ne_zero _ hden), mul_pow, mul_pow, hμ]
     ring
   have hb : (1 : NNReal) < 2 := by norm_num
-  obtain ⟨v, hWitness, hValE⟩ := exists_nonarchimedean_on_field_range ι (w.adicAbv hb) (w.isNonarchimedean_adicAbv hb)
+  obtain ⟨v, hv, hvExtends⟩ := exists_nonarchimedean_on_field_range ι (w.adicAbv hb) (w.isNonarchimedean_adicAbv hb)
   have hcoe : ∀ t, ((ι.rangeRestrictFieldEquiv t : ι.fieldRange) : ℂ) = ι t := fun t => rfl
-  obtain ⟨hRangeBound7, -⟩ := hLocalIdeal p 3 g ι.fieldRange v τ μ (ι.rangeRestrictFieldEquiv (algebraMap F L W.c₄ ^ 3))
-    (ι.rangeRestrictFieldEquiv (algebraMap F L W.Δ)) (Fact.out : p.Prime).one_lt.le hWitness hCongr3.1
-    (by rw [hcoe, map_pow, hCongr3.2.1]; ring) (by rw [hcoe, hDiscFormula]) (by
+  obtain ⟨hLocalVal, -⟩ := hLocalIdeal p 3 g ι.fieldRange v τ μ (ι.rangeRestrictFieldEquiv (algebraMap F L W.c₄ ^ 3))
+    (ι.rangeRestrictFieldEquiv (algebraMap F L W.Δ)) (Fact.out : p.Prime).one_lt.le hv hEmbedProp.1
+    (by rw [hcoe, map_pow, hEmbedProp.2.1]; ring) (by rw [hcoe, hDeltaEq]) (by
       intro γ i
       obtain ⟨r, hr⟩ := exists_integral_cyclotomic_preimage ι (IsCyclotomicExtension.zeta_spec p F L) (hCoeffBound γ i)
       refine ⟨ι.rangeRestrictFieldEquiv (algebraMap _ L r), by rw [hcoe, hr], ?_⟩
-      rw [hValE, HeightOneSpectrum.adicAbv_of_algebraMap]
+      rw [hvExtends, HeightOneSpectrum.adicAbv_of_algebraMap]
       exact w.intAdicAbv_le_one hb r)
-  have hle := hRangeBound7 (ι.rangeRestrictFieldEquiv ((p : L) ^ 144 * z x ^ 24 / algebraMap F L W.Δ ^ s))
+  have hle := hLocalVal (ι.rangeRestrictFieldEquiv ((p : L) ^ 144 * z x ^ 24 / algebraMap F L W.Δ ^ s))
     (by rw [hcoe, hy])
-  rw [hValE, hValE, hValE] at hle
+  rw [hvExtends, hvExtends, hvExtends] at hle
   have hV := valuation_cube_bound_of_adic_bound w hb hle
-  have hyNeZero : (p : L) ^ 144 * z x ^ 24 / algebraMap F L W.Δ ^ s ≠ 0 :=
-    div_ne_zero (mul_ne_zero (pow_ne_zero _ hpL) (pow_ne_zero _ hzx)) (pow_ne_zero _ hDeltaMapNe)
-  have hyBound : projectiveVanishingOrder w ((p : L) ^ 144 * z x ^ 24 / algebraMap F L W.Δ ^ s) =
+  have hRatioNe : (p : L) ^ 144 * z x ^ 24 / algebraMap F L W.Δ ^ s ≠ 0 :=
+    div_ne_zero (mul_ne_zero (pow_ne_zero _ hpL) (pow_ne_zero _ hzx)) (pow_ne_zero _ hDeltaNe)
+  have hOrderRatio : projectiveVanishingOrder w ((p : L) ^ 144 * z x ^ 24 / algebraMap F L W.Δ ^ s) =
       144 * projectiveVanishingOrder w (p : L) + 24 * projectiveVanishingOrder w (z x) - s * projectiveVanishingOrder w (algebraMap F L W.Δ) := by
-    rw [projective_vanishing_order_div w (mul_ne_zero (pow_ne_zero _ hpL) (pow_ne_zero _ hzx)) (pow_ne_zero _ hDeltaMapNe),
+    rw [projective_vanishing_order_div w (mul_ne_zero (pow_ne_zero _ hpL) (pow_ne_zero _ hzx)) (pow_ne_zero _ hDeltaNe),
       projective_vanishing_order_mul6 w (pow_ne_zero _ hpL) (pow_ne_zero _ hzx), projective_vanishing_order_pow4, projective_vanishing_order_pow4, projective_vanishing_order_pow4]
     push_cast
     ring
-  have hOpenEmbedding : projectiveVanishingOrder w (z x ^ 24 / algebraMap F L W.Δ ^ (2 * k)) =
+  have hOrderZDelta : projectiveVanishingOrder w (z x ^ 24 / algebraMap F L W.Δ ^ (2 * k)) =
       24 * projectiveVanishingOrder w (z x) - (s + 3) * projectiveVanishingOrder w (algebraMap F L W.Δ) := by
-    rw [projective_vanishing_order_div w (pow_ne_zero _ hzx) (pow_ne_zero _ hDeltaMapNe), projective_vanishing_order_pow4, projective_vanishing_order_pow4, hk]
+    rw [projective_vanishing_order_div w (pow_ne_zero _ hzx) (pow_ne_zero _ hDeltaNe), projective_vanishing_order_pow4, projective_vanishing_order_pow4, hk]
     push_cast
     ring
-  rw [hOpenEmbedding]
-  by_cases hcFour : W.c₄ = 0
+  rw [hOrderZDelta]
+  by_cases hCFourZero2 : W.c₄ = 0
   · have hj : projectiveVanishingOrder w (algebraMap F L (jInv2 W)) = 0 := by
-      simp [jInv2, hcFour, projective_vanishing_order_zero]
-    have h0 : w.valuation L (algebraMap F L W.c₄ ^ 3) = 0 := by simp [hcFour]
+      simp [jInv2, hCFourZero2, projective_vanishing_order_zero]
+    have h0 : w.valuation L (algebraMap F L W.c₄ ^ 3) = 0 := by simp [hCFourZero2]
     rw [h0, max_eq_right zero_le, ← max_self (w.valuation L (algebraMap F L W.Δ))] at hV
-    have h := neg_order_le_three_mul_max w hyNeZero hDeltaMapNe hDeltaMapNe hV
-    rw [hyBound, max_self] at h
+    have h := neg_order_le_three_mul_max w hRatioNe hDeltaNe hDeltaNe hV
+    rw [hOrderRatio, max_self] at h
     rw [hj, min_self]
     linarith
-  · have hC4Map : algebraMap F L W.c₄ ≠ 0 := (map_ne_zero _).mpr hcFour
+  · have hC4Ne : algebraMap F L W.c₄ ≠ 0 := (map_ne_zero _).mpr hCFourZero2
     have hj : projectiveVanishingOrder w (algebraMap F L (jInv2 W)) =
         3 * projectiveVanishingOrder w (algebraMap F L W.c₄) - projectiveVanishingOrder w (algebraMap F L W.Δ) := by
-      rw [jInv2, map_div₀, map_pow, projective_vanishing_order_div w (pow_ne_zero _ hC4Map) hDeltaMapNe, projective_vanishing_order_pow4]
+      rw [jInv2, map_div₀, map_pow, projective_vanishing_order_div w (pow_ne_zero _ hC4Ne) hDeltaNe, projective_vanishing_order_pow4]
       push_cast
       ring
-    have h := neg_order_le_three_mul_max w hyNeZero (pow_ne_zero _ hC4Map) hDeltaMapNe hV
-    rw [hyBound, projective_vanishing_order_pow4, max_neg_neg] at h
+    have h := neg_order_le_three_mul_max w hRatioNe (pow_ne_zero _ hC4Ne) hDeltaNe hV
+    rw [hOrderRatio, projective_vanishing_order_pow4, max_neg_neg] at h
     rw [hj]
     push_cast at h
     rcases min_cases (3 * projectiveVanishingOrder w (algebraMap F L W.c₄)) (projectiveVanishingOrder w (algebraMap F L W.Δ)) with h1 | h1 <;>
       rcases min_cases (0 : ℤ) (3 * projectiveVanishingOrder w (algebraMap F L W.c₄) - projectiveVanishingOrder w (algebraMap F L W.Δ))
         with h2 | h2 <;> nlinarith [h1.1, h1.2, h2.1, h2.2]
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

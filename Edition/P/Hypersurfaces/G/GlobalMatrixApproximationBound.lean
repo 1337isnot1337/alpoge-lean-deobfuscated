@@ -11,8 +11,8 @@ namespace SmoothHypersurfaces2
 
 theorem global_matrix_approximation_bound : BoundedMatrixApproximation := by
   refine fun n r => ⟨(2 ^ r) ^ n + n, fun K _ _ h S g hg => ?_⟩
-  obtain ⟨γ, b, prodB, b1, hb⟩ := BoundedLatticeApproximation.exists_gl_bounded_lattice_approximation (BoundedLatticeApproximation.exists_ideal_element_dvd_bounded_multiple K) S g hg
-  rw [h] at b1
-  exact ⟨γ, b, prodB, b1.trans (BoundedLatticeApproximation.bound n r (by exact_mod_cast Int.one_le_abs (NumberField.discr_ne_zero K))), hb⟩
+  obtain ⟨γ, b, hProdB, hScaledLe, hb⟩ := BoundedLatticeApproximation.exists_gl_bounded_lattice_approximation (BoundedLatticeApproximation.exists_ideal_element_dvd_bounded_multiple K) S g hg
+  rw [h] at hScaledLe
+  exact ⟨γ, b, hProdB, hScaledLe.trans (BoundedLatticeApproximation.bound n r (by exact_mod_cast Int.one_le_abs (NumberField.discr_ne_zero K))), hb⟩
 
 end SmoothHypersurfaces2

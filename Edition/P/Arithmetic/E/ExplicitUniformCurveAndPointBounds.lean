@@ -52,7 +52,7 @@ structure UniformCurveAndPointBounds (B : ℕ → ℕ) : Prop where
   thue_int_family_ack_fourteen : Integral.numberFieldThueBoundWith B
   line : ConjugateSquareBounds.RationalDistanceStructureAt (B 0)
   importedLogarithmicGeneralBound : ConjugateSquareBounds.GeneralPositionBoundAt (B 0)
-  hExceptionBound : HyperellipticHeights.lineOrCircleExceptionBound (B 0)
+  lineOrCircleBound : HyperellipticHeights.lineOrCircleExceptionBound (B 0)
 
 theorem uniform_bounds_of_jump_seven {G B : ℕ → ℕ} (hB : B = jump2^[7] G) (h : Good G) (all : CombinedArithmeticBounds G) : UniformCurveAndPointBounds B := by
   subst hB
@@ -64,10 +64,10 @@ theorem uniform_bounds_of_jump_seven {G B : ℕ → ℕ} (hB : B = jump2^[7] G) 
   have first : ∀ n, 1 ≤ n → BoundedDegreeDenseHeightBound (jump2^[n] G) := fun n hn =>
     (height_bound_implications_of_lift (by simpa only [Function.iterate_zero_apply] using up 0 1 n hn)).2 frames
   have c₆ := (Curves2.quantitative_bounds_of_pipeline _ _ (up 1 5 6 le_rfl)).2 (first 1 le_rfl)
-  have hC7 := (Curves2.quantitative_bounds_of_pipeline _ _ (up 1 5 7 (by norm_num))).2 (first 1 le_rfl)
+  have hUp := (Curves2.quantitative_bounds_of_pipeline _ _ (up 1 5 7 (by norm_num))).2 (first 1 le_rfl)
   have f₆ := first 6 (by norm_num)
-  have hFinalBound := HyperellipticHeights.quantitative_conjugate_square_bounds _ _ (up 6 1 7 le_rfl) f₆ c₆.1 c₆.2
-  exact ⟨hC7.1, hC7.2, (ExplicitAckermannBounds.quantitative_bounds_of_pipeline _ _ (up 6 1 7 le_rfl)).2.2 c₆.2, hFinalBound.1, hFinalBound.2,
+  have hF6 := HyperellipticHeights.quantitative_conjugate_square_bounds _ _ (up 6 1 7 le_rfl) f₆ c₆.1 c₆.2
+  exact ⟨hUp.1, hUp.2, (ExplicitAckermannBounds.quantitative_bounds_of_pipeline _ _ (up 6 1 7 le_rfl)).2.2 c₆.2, hF6.1, hF6.2,
     HyperellipticHeights.sharp_concentration (up 6 (0 + 1) 7 le_rfl).lift f₆ c₆.1 c₆.2⟩
 
 theorem sharp_inequalities_and_all_degrees : UniformCurveAndPointBounds sixteenJumpPointBound :=
@@ -83,7 +83,7 @@ theorem line_bound : ConjugateSquareBounds.RationalDistanceStructureAt (sixteenJ
 
 theorem general_position_bound : ConjugateSquareBounds.GeneralPositionBoundAt (sixteenJumpPointBound 0) := sharp_inequalities_and_all_degrees.importedLogarithmicGeneralBound
 
-theorem line_or_circle_exception_bound : HyperellipticHeights.lineOrCircleExceptionBound (sixteenJumpPointBound 0) := sharp_inequalities_and_all_degrees.hExceptionBound
+theorem line_or_circle_exception_bound : HyperellipticHeights.lineOrCircleExceptionBound (sixteenJumpPointBound 0) := sharp_inequalities_and_all_degrees.lineOrCircleBound
 
 theorem squarefree_model_of_integral_basis : HyperellipticGenusFormula := ExplicitAckermannBounds.integral_basis_corollaries.1
 

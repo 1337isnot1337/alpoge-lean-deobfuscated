@@ -26,23 +26,23 @@ private theorem prod_prime_norms_dvd_natAbs_pow {F : Type} [Field F] [NumberFiel
 
 theorem integer_prime_sum_le_log_abs : IntegerNumeratorSupportBound := by
   intro F _ _ n hn
-  have hSpan : Ideal.span {(n : 𝓞 F)} ≠ 0 := by simpa using hn
-  have hfin := Ideal.finite_factors hSpan
-  have hLevelSet : {v : HeightOneSpectrum (𝓞 F) | v.valuation F (n : F) < 1} =
+  have hSpanNe : Ideal.span {(n : 𝓞 F)} ≠ 0 := by simpa using hn
+  have hfin := Ideal.finite_factors hSpanNe
+  have hSupportEq : {v : HeightOneSpectrum (𝓞 F) | v.valuation F (n : F) < 1} =
       {v | v.asIdeal ∣ Ideal.span {(n : 𝓞 F)}} := by
     ext v
     simp only [Set.mem_ofPred_eq, ← HeightOneSpectrum.valuation_lt_one_iff_dvd (K := F),
       map_intCast]
   have hd : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.mpr finrank_pos
-  have hNonzero : ∀ v : HeightOneSpectrum (𝓞 F), (Ideal.absNorm v.asIdeal : ℝ) ≠ 0 := fun v =>
+  have hNormNe : ∀ v : HeightOneSpectrum (𝓞 F), (Ideal.absNorm v.asIdeal : ℝ) ≠ 0 := fun v =>
     Nat.cast_ne_zero.mpr (Ideal.absNorm_eq_zero_iff.not.mpr v.ne_bot)
   change (∑ᶠ v ∈ {v : HeightOneSpectrum (𝓞 F) | v.valuation F (n : F) < 1},
     Real.log (Ideal.absNorm v.asIdeal)) / finrank ℚ F ≤ _
-  rw [hLevelSet, finsum_mem_eq_finite_toFinset_sum _ hfin, div_le_iff₀' hd,
-    ← Real.log_prod fun v _ => hNonzero v, ← Real.log_pow]
-  refine Real.log_le_log (Finset.prod_pos fun v _ => (hNonzero v).symm.lt_of_le (Nat.cast_nonneg _)) ?_
+  rw [hSupportEq, finsum_mem_eq_finite_toFinset_sum _ hfin, div_le_iff₀' hd,
+    ← Real.log_prod fun v _ => hNormNe v, ← Real.log_pow]
+  refine Real.log_le_log (Finset.prod_pos fun v _ => (hNormNe v).symm.lt_of_le (Nat.cast_nonneg _)) ?_
   have h := Nat.le_of_dvd (by positivity) (prod_prime_norms_dvd_natAbs_pow n hfin.toFinset
-    fun v hWitness => hfin.mem_toFinset.mp hWitness)
+    fun v hvMem => hfin.mem_toFinset.mp hvMem)
   rw [← Nat.cast_le (α := ℝ), Nat.cast_prod, Nat.cast_pow, Nat.cast_natAbs, Int.cast_abs] at h
   exact h
 

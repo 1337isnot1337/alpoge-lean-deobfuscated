@@ -194,13 +194,13 @@ theorem log_three_mul_constant_le : Real.log (3 * idealApproximationConstant F) 
   have hd : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
   have hl := Real.log_nonneg hd
   have hr := log_root_discriminant_nonneg (F := F)
-  have hdNonneg : (finrank ℚ F : ℝ) ≠ 0 := by linarith
+  have hFinrankNeZero : (finrank ℚ F : ℝ) ≠ 0 := by linarith
   have : Real.log (3 * idealApproximationConstant F) = Real.log 6 + 2 * Real.log
       (finrank ℚ F) + logRootDiscriminant F := by
     rw [idealApproximationConstant, show (3 : ℝ) * (2 * (finrank ℚ F : ℝ) ^ 2 * Real.exp (logRootDiscriminant F)) =
       6 * (finrank ℚ F : ℝ) ^ 2 * Real.exp (logRootDiscriminant F) by ring,
       Real.log_mul (by positivity) (Real.exp_pos _).ne',
-          Real.log_mul (by norm_num) (pow_ne_zero 2 hdNonneg),
+          Real.log_mul (by norm_num) (pow_ne_zero 2 hFinrankNeZero),
       Real.log_pow, Real.log_exp]
     push_cast
     ring
@@ -306,9 +306,9 @@ theorem scaled_pair_holds : scaledPairOfPlacement := by
     rw [symmetricTowerExcess_eq_one hWitness, Real.log_one, sub_zero] at h
     have hpos : 0 < idealApproximationConstant F * Real.exp (ν - Real.log (3 * idealApproximationConstant F)) :=
         mul_pos hμ0 (Real.exp_pos _)
-    have hlog := Real.log_le_log hpos h
+    have hLogLe := Real.log_le_log hpos h
     rw [Real.log_mul hμ0.ne' (Real.exp_pos _).ne', Real.log_exp,
-        Real.log_mul (by norm_num) hμ0.ne'] at hlog
+        Real.log_mul (by norm_num) hμ0.ne'] at hLogLe
     have h3 : Real.log 3 ≤ 2 := (Real.log_le_log (by norm_num) (by norm_num : (3 : ℝ) ≤ 6)).trans
         log_six_le_two
     linarith
@@ -321,7 +321,7 @@ theorem scaled_pair_holds : scaledPairOfPlacement := by
       ⟨_, rfl⟩
     have hSU : S ⊆ U := by rw [hU]; intro v hWitness; simp [hWitness]
     have hTU : T ⊆ U := by rw [hU]; intro v hWitness; simp [hWitness]
-    have hProdBound : ∑ v ∈ U, Real.log (v u₀) = -∑ w : InfinitePlace F,
+    have hLogSumEqNeg : ∑ v ∈ U, Real.log (v u₀) = -∑ w : InfinitePlace F,
         (w.mult : ℝ) * Real.log (w u₀) := by
       have h := prod_abs_eq_one hUZeroNeZero
       rw [finprod_eq_prod_of_mulSupport_subset _ (s := U) fun v hWitness => by
@@ -364,7 +364,7 @@ theorem scaled_pair_holds : scaledPairOfPlacement := by
           rw [Real.log_mul (hpos v).ne' (symmetricTowerExcess_pos _ _).ne']
           ring
       _ ≤ finrank ℚ F * (2 * fieldConstant2 F) := by
-          rw [hProdBound, hLogASum, neg_neg]
+          rw [hLogSumEqNeg, hLogASum, neg_neg]
           nlinarith [mul_le_mul_of_nonneg_left hcov hd.le]
 
 end ArithmeticCore.NumberFields.Constants2

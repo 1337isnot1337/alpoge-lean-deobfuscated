@@ -65,7 +65,7 @@ private lemma fderiv_holo_deriv_real {φ : ComplexVec n → ℝ} (hφ : ContDiff
       ((fderiv ℝ (fderiv ℝ φ) y b w : ℂ) - I * (fderiv ℝ (fderiv ℝ φ) y b (I • w) : ℂ)) / 2 := by
   have h1 : ∀ z, fderiv ℝ (fun x => (φ x : ℂ)) z = ofRealCLM.comp (fderiv ℝ φ z) := fun z =>
     (ofRealCLM.hasFDerivAt.comp z ((hφ.differentiable (by simp)) z).hasFDerivAt).fderiv
-  have hFun : (fun z => exists_conjugating (fun x => (φ x : ℂ)) z w) =
+  have hFunEq : (fun z => exists_conjugating (fun x => (φ x : ℂ)) z w) =
       fun z => (2 : ℂ)⁻¹ * ((fderiv ℝ φ z w : ℂ) - I * (fderiv ℝ φ z (I • w) : ℂ)) := by
     funext z; simp [exists_conjugating, h1]; ring
   have hD : HasFDerivAt (fderiv ℝ φ) (fderiv ℝ (fderiv ℝ φ) y) y :=
@@ -75,7 +75,7 @@ private lemma fderiv_holo_deriv_real {φ : ComplexVec n → ℝ} (hφ : ContDiff
     ofRealCLM.hasFDerivAt.comp y (hD.clm_apply (hasFDerivAt_const v y))
   have hh : HasFDerivAt (fun z => (2 : ℂ)⁻¹ * ((fderiv ℝ φ z w : ℂ) - I * (fderiv ℝ φ z (I • w) : ℂ))) _ y :=
     ((hw w).sub ((hw (I • w)).const_mul I)).const_mul (2 : ℂ)⁻¹
-  rw [hFun, hh.fderiv]
+  rw [hFunEq, hh.fderiv]
   simp
   ring
 

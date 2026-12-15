@@ -16,8 +16,8 @@ open Finset Real
 variable {Ω α α' β γ : Type}
 
 theorem cond_entropy_eq_of_mutual_condition (hL : EntropyBasics) {μ : FiniteDistribution Ω} (hμ : μ.IsProbability) (X : Ω → α) (Y : Ω → β)
-    (Z : Ω → γ) (hZ3 : μ.IsDeterminedBy Y Z) (hScaledBound12 : μ.IsDeterminedBy Z Y) : μ.condEntropy X Y = μ.condEntropy X Z :=
-  le_antisymm ((hL μ X Z Y hμ).2.2.2.1 hZ3) ((hL μ X Y Z hμ).2.2.2.1 hScaledBound12)
+    (Z : Ω → γ) (hYZ2 : μ.IsDeterminedBy Y Z) (hZY2 : μ.IsDeterminedBy Z Y) : μ.condEntropy X Y = μ.condEntropy X Z :=
+  le_antisymm ((hL μ X Z Y hμ).2.2.2.1 hYZ2) ((hL μ X Y Z hμ).2.2.2.1 hZY2)
 
 theorem cond_entropy_pair_swap (μ : FiniteDistribution Ω) (X : Ω → α) (X' : Ω → α') (Y : Ω → β) :
     μ.condEntropy (fun ω => (X ω, X' ω)) Y = μ.condEntropy (fun ω => (X' ω, X ω)) Y := by

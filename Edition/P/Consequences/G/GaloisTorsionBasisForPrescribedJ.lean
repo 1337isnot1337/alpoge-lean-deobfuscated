@@ -22,10 +22,10 @@ private lemma compatible_basis_j_eq {F M : Type} [Field F] [Field M] [Algebra F 
     (P : CompatibleTorsionBasis F M W p κ ζ) :
     modularJ P.τ = κ (algebraMap F M (jInv2 W)) := by
   obtain ⟨Λ, hΛ, hτ, -⟩ := P.lattice
-  have hDeltaAux : (W.map (κ.comp (algebraMap F M))).Δ ≠ 0 := by
+  have hMapDeltaNe : (W.map (κ.comp (algebraMap F M))).Δ ≠ 0 := by
     rw [WeierstrassCurve.map_Δ]
     exact (map_ne_zero _).2 hΔ
-  rw [jFunction_eq_jInvariant_of_ratio j_invariant_core_facts.2.2.2.1 _ hDeltaAux Λ hΛ P.τ hτ]
+  rw [jFunction_eq_jInvariant_of_ratio j_invariant_core_facts.2.2.2.1 _ hMapDeltaNe Λ hΛ P.τ hτ]
   simp [jInv2, WeierstrassCurve.map_c₄, WeierstrassCurve.map_Δ]
 
 theorem exists_galois_basis_of_prescribed_j {L : Type} [Field L] [NumberField L] (ι : L →+* ℂ) (p : ℕ)
@@ -39,22 +39,22 @@ theorem exists_galois_basis_of_prescribed_j {L : Type} [Field L] [NumberField L]
   have hΔ : (WeierstrassCurve.ofJNe0Or1728 j).Δ ≠ 0 := by
     rw [WeierstrassCurve.ofJNe0Or1728_Δ]
     exact mul_ne_zero (pow_ne_zero _ h0) (pow_ne_zero _ hjm)
-  have hJInv : jInv2 (WeierstrassCurve.ofJNe0Or1728 j) = j := by
+  have hJInvOfJ : jInv2 (WeierstrassCurve.ofJNe0Or1728 j) = j := by
     rw [jInv2, WeierstrassCurve.ofJNe0Or1728_c₄, WeierstrassCurve.ofJNe0Or1728_Δ]
     field_simp
-  obtain ⟨M, hInt3, iN, iA, totalDepth, hGenMem2, κ, ζ, CanRouteEqualities, e, τ', hWNeZero, -, hζ, hκ, -, he, hM4, hcyc, -⟩ :=
+  obtain ⟨M, hIntegral, iN, iA, hScalarTower, hGenMem, κ, ζ, curves, e, τ', hCurveZero, -, hζ, hκ, -, he, hMapComm, hcyc, -⟩ :=
     modular_relation_over_number_field L _ _ ι p hΔ hΔ hp
-  let P : CompatibleTorsionBasis L M (CanRouteEqualities 0) p κ ζ :=
+  let P : CompatibleTorsionBasis L M (curves 0) p κ ζ :=
     { e := e 0
-      embed_injective2 := (he 0).1
+      hInjective45 := (he 0).1
       torsionMemRange := (he 0).2
       τ := τ' 0
-      lattice := hM4 0
+      lattice := hMapComm 0
       cyclotomic := fun σ A hA => hcyc σ 0 A hA }
-  have hDiscNeZero : (CanRouteEqualities 0).Δ ≠ 0 := by rw [hWNeZero]; exact hΔ
-  have hPowLeRight : modularJ τ = modularJ P.τ := by
-    rw [compatible_basis_j_eq hDiscNeZero P, hWNeZero, hJInv, ← RingHom.comp_apply, hκ, hj]
-  obtain ⟨γ, hγ⟩ := (j_invariant_core_facts.1.2 τ P.τ).1 hPowLeRight
-  exact ⟨M, hInt3, iN, iA, totalDepth, hGenMem2, κ, ζ, CanRouteEqualities 0, P, γ, hκ, hζ, hDiscNeZero, by rw [hWNeZero]; exact hJInv, hγ.symm⟩
+  have hCurveZeroDelta : (curves 0).Δ ≠ 0 := by rw [hCurveZero]; exact hΔ
+  have hJEq : modularJ τ = modularJ P.τ := by
+    rw [compatible_basis_j_eq hCurveZeroDelta P, hCurveZero, hJInvOfJ, ← RingHom.comp_apply, hκ, hj]
+  obtain ⟨γ, hγ⟩ := (j_invariant_core_facts.1.2 τ P.τ).1 hJEq
+  exact ⟨M, hIntegral, iN, iA, hScalarTower, hGenMem, κ, ζ, curves 0, P, γ, hκ, hζ, hCurveZeroDelta, by rw [hCurveZero]; exact hJInvOfJ, hγ.symm⟩
 
 end ArithmeticResults.DegreeTheory

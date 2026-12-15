@@ -46,24 +46,24 @@ theorem reverse_natDegree_discr (hD : DiscrRootFormula) {f : ℤ[X]} (hm : f.Mon
     f.reverse.natDegree = f.natDegree ∧ f.reverse.discr = f.discr := by
   have hinj : Function.Injective (algebraMap ℤ ℂ) := (algebraMap ℤ ℂ).injective_int
   obtain ⟨α, hα⟩ := exists_prod_linear_of_monic_splits (hm.map (algebraMap ℤ ℂ)) (IsAlgClosed.splits _) (hm.natDegree_map _)
-  have hNonzero : ∀ i, α i ≠ 0 := fun i => root_ne_zero_of_coeff_zero h₀ <| mem_rootSet.2 ⟨hm.ne_zero, by
+  have hAlphaNe : ∀ i, α i ≠ 0 := fun i => root_ne_zero_of_coeff_zero h₀ <| mem_rootSet.2 ⟨hm.ne_zero, by
     rw [← eval_map_algebraMap, hα, eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)⟩
   have hg : f.reverse.map (algebraMap ℤ ℂ) = C (∏ i, -α i) * ∏ i, (X - C (α i)⁻¹) := by
-    rw [← reverse_prod_X_sub_C _ α hNonzero, ← hα, reverse, reverse, reflect_map, hm.natDegree_map]
+    rw [← reverse_prod_X_sub_C _ α hAlphaNe, ← hα, reverse, reverse, reflect_map, hm.natDegree_map]
   have hl : algebraMap ℤ ℂ f.reverse.leadingCoeff = ∏ i, -α i := by
     rw [← leadingCoeff_map_of_injective hinj, hg, leadingCoeff_mul, leadingCoeff_C,
       (monic_prod_of_monic _ _ fun i _ => monic_X_sub_C _).leadingCoeff, mul_one]
-  obtain ⟨hdeg, hdisc⟩ := hD ℤ ℂ f.reverse _ (fun i => (α i)⁻¹) (fun h => hm.ne_zero (reverse_eq_zero.1 h))
+  obtain ⟨hDegree42, hdisc⟩ := hD ℤ ℂ f.reverse _ (fun i => (α i)⁻¹) (fun h => hm.ne_zero (reverse_eq_zero.1 h))
     (by rw [IsRootFactorization, hl, hg])
-  refine ⟨hdeg, hinj ?_⟩
+  refine ⟨hDegree42, hinj ?_⟩
   rw [hdisc, (hD ℤ ℂ f _ α hm.ne_zero (isRootList_of_map_eq_prod hm hα)).2, hl, hm.leadingCoeff, map_one, one_pow, one_mul,
     ← transform_reduction.prod_pairs_sq_eq_pow, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun j _ => ?_
-  have := hNonzero i
-  have := hNonzero j
+  have := hAlphaNe i
+  have := hAlphaNe j
   field_simp
   ring
 
@@ -79,14 +79,14 @@ theorem approximation_step : ApproximationStep := by
   rintro hD hF d hd ⟨e, rfl⟩
   obtain ⟨B, hB, H⟩ := hF e (by omega)
   refine ⟨B ^ 2, fun M => ?_⟩
-  obtain ⟨t, f, ht, hm, hdeg, h₀, hs, h₁, h₂, α, hα, β, hβ, h₃, h₄⟩ := H (B * |M|)
+  obtain ⟨t, f, ht, hm, hDegree42, h₀, hs, h₁, h₂, α, hα, β, hβ, h₃, h₄⟩ := H (B * |M|)
   obtain ⟨hgd, hdisc⟩ := ApproximationSharp.reverse_natDegree_discr hD hm h₀
   have hα₀ := ApproximationSharp.root_ne_zero_of_coeff_zero h₀ hα
   have hβ₀ := ApproximationSharp.root_ne_zero_of_coeff_zero h₀ hβ
   have hB₀ : 0 < B := by linarith
   have ha := norm_pos_iff.2 hα₀
   have hb := norm_pos_iff.2 hβ₀
-  refine ⟨f.reverse, hgd.trans hdeg, ?_, α⁻¹, ApproximationSharp.inv_mem_rootSet_reverse hα hα₀, β⁻¹,
+  refine ⟨f.reverse, hgd.trans hDegree42, ?_, α⁻¹, ApproximationSharp.inv_mem_rootSet_reverse hα hα₀, β⁻¹,
     ApproximationSharp.inv_mem_rootSet_reverse hβ hβ₀, 0, ?_, ?_, ?_, ?_⟩
   · rw [hdisc]
     exact (le_abs_self M).trans (le_of_mul_le_mul_left (ht.trans h₁) hB₀)

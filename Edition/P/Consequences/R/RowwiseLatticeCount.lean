@@ -42,7 +42,7 @@ private lemma ncard_box_eq_sum_rows {σ : ℤ} {X Z : ℝ} (hDataZ : 0 ≤ Z)
     exact (abs_cube_le_iff_mem_Icc hDataZ q.1).1 (hfin.mem_toFinset.1 hq).2.2
 
 theorem box_count_from_row_counts : LatticeEstimateFromSlices := by
-  intro hVectorCard hSumAux truncatedSupportFiber σ hσ X Z hX hDataZ
+  intro hVectorCard hSumAux hFiberSum σ hσ X Z hX hDataZ
   set N := ⌊Z ^ ((1 : ℝ) / 3)⌋₊
   have hrows : |∑ A ∈ Finset.Icc (-(N : ℤ)) N,
       (({B : ℤ | 0 < σ * discriminantForm A B ∧ ((σ * discriminantForm A B : ℤ) : ℝ) ≤ X}.ncard : ℕ) : ℝ) -
@@ -55,9 +55,9 @@ theorem box_count_from_row_counts : LatticeEstimateFromSlices := by
     push_cast
     linarith
   have hN : (N : ℝ) ≤ Z ^ ((1 : ℝ) / 3) := Nat.floor_le (by positivity)
-  have hFirst2 : 1 ≤ Z ^ ((1 : ℝ) / 3) := Real.one_le_rpow hDataZ (by norm_num)
-  have hXZero2 : 0 ≤ X ^ ((1 : ℝ) / 2) := by positivity
-  rw [ncard_box_eq_sum_rows (by linarith) (truncatedSupportFiber σ X Z), Nat.cast_sum]
+  have hZRootOne : 1 ≤ Z ^ ((1 : ℝ) / 3) := Real.one_le_rpow hDataZ (by norm_num)
+  have hXSqrtNonneg : 0 ≤ X ^ ((1 : ℝ) / 2) := by positivity
+  rw [ncard_box_eq_sum_rows (by linarith) (hFiberSum σ X Z), Nat.cast_sum]
   refine (abs_sub_le _ (∑ A ∈ Finset.Icc (-(N : ℤ)) N, verticalSliceLength σ X A) _).trans ?_
   linarith [hSumAux σ hσ X Z hX hDataZ]
 

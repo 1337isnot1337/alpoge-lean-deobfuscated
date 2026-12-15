@@ -110,7 +110,7 @@ theorem exists_trace_coeff_inverse (hE : S.FrameBounds E k n D) (hli : LinearInd
       M * (Matrix.of fun e a => ((S.frame c).tracePoly ((S.frame c).triv k (f a) * y ^ j e)).coeff (i e)) = 1 ∧
       ∀ a e, l.valuation F (N₀ * M a e) ≤ 1 := by
   have hfE := mem_of_span_eq hSpan44
-  have hLin2 : ∀ (x : Fin m → F) (j i : ℕ),
+  have hCoeffFormula : ∀ (x : Fin m → F) (j i : ℕ),
       ((S.frame c).tracePoly ((S.frame c).triv k (∑ a, x a • f a) * y ^ j)).coeff i =
         ∑ a, x a * ((S.frame c).tracePoly ((S.frame c).triv k (f a) * y ^ j)).coeff i := by
     intro x j i
@@ -131,7 +131,7 @@ theorem exists_trace_coeff_inverse (hE : S.FrameBounds E k n D) (hli : LinearInd
       have h0 := congrFun hx (⟨j, hj⟩, ⟨i, by omega⟩)
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Matrix.col, Matrix.transpose_apply, A,
         Matrix.of_apply, Pi.zero_apply] at h0
-      rw [hLin2]
+      rw [hCoeffFormula]
       simp_rw [mul_assoc, ← Finset.mul_sum, h0, mul_zero, map_zero]
       exact zero_le_one
     obtain ⟨π, hπ⟩ := l.valuation_exists_uniformizer F
@@ -140,14 +140,14 @@ theorem exists_trace_coeff_inverse (hE : S.FrameBounds E k n D) (hli : LinearInd
       rw [map_zero] at hπ
       exact WithZero.exp_ne_zero hπ.symm
     have h := scaled_coord_valuation_le_one hli hSpan44 hf hN (hz ((N₀ * x a * π)⁻¹)) a
-    have hNBound : (N₀ : F) ≠ 0 := Nat.cast_ne_zero.2 hN₀
+    have hN0NeZero : (N₀ : F) ≠ 0 := Nat.cast_ne_zero.2 hN₀
     rw [show (N₀ : F) * ((N₀ * x a * π)⁻¹ * x a) = π⁻¹ by field_simp, map_inv₀, hπ] at h
     simp at h
   obtain ⟨I, M, hMinorBound3, hM⟩ := exists_minor_inverse_abs_le_one (FinitePlace.mk l).1 A hA
   refine ⟨fun e => (I e).1, fun e => (I e).2, M, fun e => ⟨(I e).1.2, Nat.le_of_lt_succ (I e).2.2⟩, hMinorBound3,
     fun a e => scaled_coord_valuation_le_one hli hSpan44 hf hN
       (local_mem_of_trace_coeff_bounds hE hc hW hy (sum_smul_mem_of_span_eq hSpan44 fun b => M b e) fun j hj i hi => ?_) a⟩
-  rw [hLin2]
+  rw [hCoeffFormula]
   have := (mk_le_one_iff_valuation_le_one l _).1 (hM (⟨j, hj⟩, ⟨i, by omega⟩) e)
   simpa only [Matrix.mul_apply, A, Matrix.of_apply, mul_comm] using this
 

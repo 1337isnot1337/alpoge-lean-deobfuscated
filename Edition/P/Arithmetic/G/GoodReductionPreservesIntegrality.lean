@@ -54,7 +54,7 @@ omit [IsAlgClosed residueField6] in
 theorem IsGoodReductionParameter.exists_monic_aeval_aeval_eq_zero (ht : R.IsGoodReductionParameter t) (hf : f ∈ affineRegularRing k t) (hW : f ∈ R.W) :
     ∃ p : R.baseValuationSubring[X][X], p.Monic ∧ aevalAeval t f p = 0 := by
   classical
-  have hStepError : Transcendental k t := transcendental_of_residue_transcendental ht.transcendental
+  have hTrans : Transcendental k t := transcendental_of_residue_transcendental ht.transcendental
   obtain ⟨n, y, hy⟩ := ht.exists_frame2
   let _ : Algebra k[X] L := (aeval t : k[X] →ₐ[k] L).toRingHom.toAlgebra
   let _ : Algebra k[X] k⟮t⟯ := (aeval (AdjoinSimple.gen k t) : k[X] →ₐ[k] k⟮t⟯).toRingHom.toAlgebra
@@ -64,25 +64,25 @@ theorem IsGoodReductionParameter.exists_monic_aeval_aeval_eq_zero (ht : R.IsGood
     rfl
   have : IsFractionRing k[X] k⟮t⟯ :=
     IsLocalization.isLocalization_of_algEquiv (nonZeroDivisors k[X])
-      (AlgEquiv.ofRingEquiv (f := (RatFunc.algEquivOfTranscendental t hStepError).toRingEquiv) fun q => by
-        change RatFunc.algEquivOfTranscendental t hStepError (algebraMap k[X] (RatFunc k) q) = _
+      (AlgEquiv.ofRingEquiv (f := (RatFunc.algEquivOfTranscendental t hTrans).toRingEquiv) fun q => by
+        change RatFunc.algEquivOfTranscendental t hTrans (algebraMap k[X] (RatFunc k) q) = _
         rw [RatFunc.algEquivOfTranscendental_algebraMap]
         rfl)
   have hint : IsIntegral k[X] f := by
     let A : Subalgebra k L := (aeval t : k[X] →ₐ[k] L).range
     have htA : t ∈ A := ⟨X, aeval_X t⟩
-    obtain ⟨q, hqm, hq⟩ := isIntegral_of_valuation_bounds A (fun P hP => hf P (hP t htA)) ⟨t, htA, hStepError⟩
+    obtain ⟨q, hqm, hq⟩ := isIntegral_of_valuation_bounds A (fun P hP => hf P (hP t htA)) ⟨t, htA, hTrans⟩
     let φ : k[X] →+* A := ((aeval t : k[X] →ₐ[k] L).rangeRestrict : k[X] →+* A)
     have hl : q ∈ lifts φ := (lifts_iff_coeff_lifts q).2 fun i =>
       (aeval t : k[X] →ₐ[k] L).rangeRestrict_surjective (q.coeff i)
-    obtain ⟨q', hMapEq19, -, hMonic3⟩ := lifts_and_natDegree_eq_and_monic hl hqm
-    refine ⟨q', hMonic3, ?_⟩
-    rw [← hMapEq19, eval₂_map] at hq
+    obtain ⟨q', hLifts, -, hMonic⟩ := lifts_and_natDegree_eq_and_monic hl hqm
+    refine ⟨q', hMonic, ?_⟩
+    rw [← hLifts, eval₂_map] at hq
     exact hq
-  have hMin2 := minpoly.isIntegrallyClosed_eq_field_fractions' k⟮t⟯ hint
+  have hMinpoly := minpoly.isIntegrallyClosed_eq_field_fractions' k⟮t⟯ hint
   have hcoeff : ∀ i j, ((minpoly k[X] f).coeff i).coeff j ∈ R.baseValuationSubring := fun i j => by
     have h1 := hy.minpoly_coeff_mem hW i
-    rw [hMin2, coeff_map] at h1
+    rw [hMinpoly, coeff_map] at h1
     have h2 : ((algebraMap k[X] k⟮t⟯ ((minpoly k[X] f).coeff i) : k⟮t⟯) : L) =
         aeval t ((minpoly k[X] f).coeff i) := (IsScalarTower.algebraMap_apply k[X] k⟮t⟯ L _).symm
     rw [h2] at h1
@@ -92,8 +92,8 @@ theorem IsGoodReductionParameter.exists_monic_aeval_aeval_eq_zero (ht : R.IsGood
     (lifts_iff_coeff_lifts _).2 fun i => by
       obtain ⟨c, hc, -⟩ := exists_poly_lift_of_coeff_mem (hcoeff i)
       exact ⟨c, hc⟩
-  obtain ⟨p, hMaxIdeal2, -, hpPow⟩ := lifts_and_natDegree_eq_and_monic hl (minpoly.monic hint)
-  refine ⟨p, hpPow, ?_⟩
+  obtain ⟨p, hLifts2, -, hMonic86⟩ := lifts_and_natDegree_eq_and_monic hl (minpoly.monic hint)
+  refine ⟨p, hMonic86, ?_⟩
   have hE : ((aevalAeval t f : R.baseValuationSubring[X][X] →ₐ[R.baseValuationSubring] L) : R.baseValuationSubring[X][X] →+* L) =
       (eval₂RingHom (algebraMap k[X] L) f).comp (mapRingHom (mapRingHom (algebraMap R.baseValuationSubring k))) := by
     refine ringHom_ext (fun a => ?_) ?_
@@ -104,18 +104,18 @@ theorem IsGoodReductionParameter.exists_monic_aeval_aeval_eq_zero (ht : R.IsGood
     · simp
   have h3 := congrArg (fun φ : R.baseValuationSubring[X][X] →+* L => φ p) hE
   simp only [RingHom.coe_coe, RingHom.comp_apply, coe_mapRingHom, coe_eval₂RingHom] at h3
-  rw [h3, hMaxIdeal2, ← aeval_def, minpoly.aeval]
+  rw [h3, hLifts2, ← aeval_def, minpoly.aeval]
 
 omit [IsAlgClosed residueField6] in
 theorem IsGoodReductionParameter.reduce_mem_integral_closure (ht : R.IsGoodReductionParameter t) (hf : f ∈ affineRegularRing k t) :
     R.residueMap8 f ∈ affineRegularRing residueField6 (R.residueMap8 t) := by
   by_cases hW : f ∈ R.W
-  · obtain ⟨p, hpPow, hp⟩ := ht.exists_monic_aeval_aeval_eq_zero hf hW
+  · obtain ⟨p, hMonic86, hp⟩ := ht.exists_monic_aeval_aeval_eq_zero hf hW
     have h := (aevalAeval_mem_and_reduce ht.mem hW p).2
     rw [hp, reduce_zero2] at h
     intro P hP
     rw [aeval_aeval_eq_eval_map6] at h
-    refine valuation_monic_root_le_one2 P.1 ((hpPow.map _).map _) (fun i => ?_) h.symm
+    refine valuation_monic_root_le_one2 P.1 ((hMonic86.map _).map _) (fun i => ?_) h.symm
     rw [coeff_map]
     exact valuation_aeval_le_one11 P hP _
   · rw [reduce_of_not_mem hW]
@@ -124,7 +124,7 @@ theorem IsGoodReductionParameter.reduce_mem_integral_closure (ht : R.IsGoodReduc
 omit [IsAlgClosed residueField6] in
 theorem IsGoodReductionParameter.ev_mem_base_valuation_subring (ht : R.IsGoodReductionParameter t) (hf : f ∈ affineRegularRing k t) (hW : f ∈ R.W) {P : Place2 k L}
     (hP : P.1 t ≤ 1) (hWitness : P.ev t ∈ R.baseValuationSubring) : P.ev f ∈ R.baseValuationSubring := by
-  obtain ⟨p, hpPow, hp⟩ := ht.exists_monic_aeval_aeval_eq_zero hf hW
+  obtain ⟨p, hMonic86, hp⟩ := ht.exists_monic_aeval_aeval_eq_zero hf hW
   obtain ⟨φ, hφ⟩ := P.exists_residue_ring_hom
   let ι : k →+* P.1.valuationSubring :=
     (algebraMap k L).codRestrict P.1.valuationSubring fun a => (Valuation.mem_valuationSubring_iff _ _).2 (by
@@ -143,7 +143,7 @@ theorem IsGoodReductionParameter.ev_mem_base_valuation_subring (ht : R.IsGoodRed
       rw [aeval_def, hom_eval₂]
       rfl
     exact fun u => congrArg (fun φ : R.baseValuationSubring[X][X] →+* L => φ u) h
-  have hPhiCompat5 : φ.comp E = (eval₂RingHom (algebraMap R.baseValuationSubring k) (P.ev f)).comp (mapRingHom (evalRingHom a)) := by
+  have hCompEq : φ.comp E = (eval₂RingHom (algebraMap R.baseValuationSubring k) (P.ev f)).comp (mapRingHom (evalRingHom a)) := by
     refine ringHom_ext (fun b => ?_) ?_
     · simp only [RingHom.comp_apply, E, coe_eval₂RingHom, eval₂_C, coe_mapRingHom, map_C, coe_evalRingHom]
       rw [hom_eval₂]
@@ -153,11 +153,11 @@ theorem IsGoodReductionParameter.ev_mem_base_valuation_subring (ht : R.IsGoodRed
       exact eval₂_at_apply (algebraMap R.baseValuationSubring k) a
     · simp [E, hφ]
   have h0 : eval₂ (algebraMap R.baseValuationSubring k) (P.ev f) (p.map (evalRingHom a)) = 0 := by
-    have h := congrArg (fun g : R.baseValuationSubring[X][X] →+* k => g p) hPhiCompat5
+    have h := congrArg (fun g : R.baseValuationSubring[X][X] →+* k => g p) hCompEq
     simp only [RingHom.comp_apply, coe_eval₂RingHom, coe_mapRingHom] at h
     rw [← h, hφ, hE, hp]
     exact P.ev_eq_of_residue (by simp)
-  obtain ⟨b, hb⟩ := IsIntegrallyClosed.isIntegral_iff.mp ⟨_, hpPow.map _, h0⟩
+  obtain ⟨b, hb⟩ := IsIntegrallyClosed.isIntegral_iff.mp ⟨_, hMonic86.map _, h0⟩
   rw [← hb]
   exact b.2
 

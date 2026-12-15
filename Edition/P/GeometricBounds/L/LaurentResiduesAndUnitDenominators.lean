@@ -52,26 +52,26 @@ theorem order_pos_iff_ne_zero_and_coeff_zero {y : k⸨X⸩} (h : 0 ≤ y.order) 
     fun h' => h.lt_of_ne fun h0 => h'.1 (HahnSeries.coeff_order_eq_zero.1 (h0 ▸ h'.2))⟩
 
 theorem exists_fraction_with_unit_residue (j : K →ₐ[k] k⸨X⸩) (R : Subring K) {s u : K} (hR : ∀ f ∈ R, 0 ≤ (j f).order)
-    (hRatioBound : ∀ y : K, ∃ a ∈ R, ∃ b ∈ R, b ≠ 0 ∧ y = a / b) (hs : 0 < (j s).order) (hu : u ∈ R)
-    (hu0 : (j u).coeff 0 ≠ 0) (hDivEq2 : ∀ f ∈ R, (j f).coeff 0 = 0 → u * f / s ∈ R) {y : K} (hy : 0 ≤ (j y).order) :
+    (hFraction3 : ∀ y : K, ∃ a ∈ R, ∃ b ∈ R, b ≠ 0 ∧ y = a / b) (hs : 0 < (j s).order) (hu : u ∈ R)
+    (hu0 : (j u).coeff 0 ≠ 0) (hDivides5 : ∀ f ∈ R, (j f).coeff 0 = 0 → u * f / s ∈ R) {y : K} (hy : 0 ≤ (j y).order) :
     ∃ a ∈ R, ∃ b ∈ R, (j b).coeff 0 ≠ 0 ∧ y = a / b := by
   rcases eq_or_ne y 0 with rfl | hy0
   · exact ⟨0, R.zero_mem, 1, R.one_mem, by simp, by simp⟩
-  obtain ⟨a, ha, b, hb, hNonneg6, hab⟩ := hRatioBound y
+  obtain ⟨a, ha, b, hb, hProdEq, hab⟩ := hFraction3 y
   have hs0 : s ≠ 0 := fun h => by simp [h] at hs
   have hu1 : u ≠ 0 := fun h => by simp [h] at hu0
   have huo : (j u).order = 0 := (HahnSeries.order_le_of_coeff_ne_zero hu0).antisymm (hR u hu)
   induction hn : (j b).order.toNat using Nat.strong_induction_on generalizing a b with
   | _ n ih =>
     by_cases h : (j b).coeff 0 = 0
-    · have hpos := (order_pos_iff_ne_zero_and_coeff_zero (hR b hb)).2 ⟨(map_ne_zero j).2 hNonneg6, h⟩
+    · have hpos := (order_pos_iff_ne_zero_and_coeff_zero (hR b hb)).2 ⟨(map_ne_zero j).2 hProdEq, h⟩
       have ha' : (j a).coeff 0 = 0 := HahnSeries.coeff_eq_zero_of_lt_order <| by
-        rw [← (eq_div_iff hNonneg6).1 hab, order_map_mul j hy0 hNonneg6]
+        rw [← (eq_div_iff hProdEq).1 hab, order_map_mul j hy0 hProdEq]
         omega
       have hlt : (j (u * b / s)).order = (j b).order - (j s).order := by
-        rw [div_eq_mul_inv, order_map_mul j (mul_ne_zero hu1 hNonneg6) (inv_ne_zero hs0), order_map_mul j hu1 hNonneg6,
+        rw [div_eq_mul_inv, order_map_mul j (mul_ne_zero hu1 hProdEq) (inv_ne_zero hs0), order_map_mul j hu1 hProdEq,
           order_map_inv, huo, zero_add, sub_eq_add_neg]
-      exact ih _ (by omega) _ (hDivEq2 a ha ha') _ (hDivEq2 b hb h) (div_ne_zero (mul_ne_zero hu1 hNonneg6) hs0)
+      exact ih _ (by omega) _ (hDivides5 a ha ha') _ (hDivides5 b hb h) (div_ne_zero (mul_ne_zero hu1 hProdEq) hs0)
         (by rw [hab]; field_simp) rfl
     · exact ⟨a, ha, b, hb, h, hab⟩
 

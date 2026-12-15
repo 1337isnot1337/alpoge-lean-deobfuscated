@@ -102,20 +102,20 @@ private theorem component_data_eq_of_reachable {i j : ι} (h : (equalBaseGraph p
 
 private theorem shift_eq_of_reachable {m₀ P : ℕ} {i j : ι} (h : (equalBaseGraph p 𝓑).Reachable i j) :
     componentExponentShift p e 𝓑 m₀ P i = componentExponentShift p e 𝓑 m₀ P j := by
-  obtain ⟨hMin2, hMinEq⟩ := component_data_eq_of_reachable (e := e) h
+  obtain ⟨hMinSpec4, hMinEq⟩ := component_data_eq_of_reachable (e := e) h
   have hl : isReducibleComponent p 𝓑 i ↔ isReducibleComponent p 𝓑 j := by
     rw [isReducibleComponent, isReducibleComponent, base_eq_of_reachable h, hMinEq]
   by_cases hi : isReducibleComponent p 𝓑 i
-  · simp only [componentExponentShift, hi, hl.1 hi, ↓reduceIte, hMin2]
+  · simp only [componentExponentShift, hi, hl.1 hi, ↓reduceIte, hMinSpec4]
   · simp only [componentExponentShift, hi, mt hl.2 hi, ↓reduceIte]
 
 private theorem component_min_exponent_spec (i : ι) :
     (∃ j, (equalBaseGraph p 𝓑).Reachable i j ∧ e j = componentMinExponent p e 𝓑 i) ∧
       ∀ j, (equalBaseGraph p 𝓑).Reachable i j → componentMinExponent p e 𝓑 i ≤ e j := by
   refine ⟨?_, fun j hj => Nat.sInf_le ⟨j, hj, rfl⟩⟩
-  obtain ⟨j, hj, hjProp⟩ := Nat.sInf_mem (s := e '' {j | (equalBaseGraph p 𝓑).Reachable i j})
+  obtain ⟨j, hj, hjMin⟩ := Nat.sInf_mem (s := e '' {j | (equalBaseGraph p 𝓑).Reachable i j})
     ⟨e i, i, SimpleGraph.Reachable.refl _, rfl⟩
-  exact ⟨j, hj, hjProp⟩
+  exact ⟨j, hj, hjMin⟩
 
 private theorem component_exponent_shift_spec {m₀ P : ℕ} (hP : 0 < P) (i : ι) :
     P ∣ componentExponentShift p e 𝓑 m₀ P i ∧ componentExponentShift p e 𝓑 m₀ P i ≤ componentMinExponent p e 𝓑 i - m₀ ∧
@@ -153,7 +153,7 @@ public theorem bounded_blockwise_exponent_reduction : BlockwiseExponentReduction
       by_contra h
       have := h4 h
       omega
-    have hMin2 := (component_min_exponent_spec (p := p) (e := e) (𝓑 := 𝓑) i).2 i (SimpleGraph.Reachable.refl _)
+    have hMinSpec4 := (component_min_exponent_spec (p := p) (e := e) (𝓑 := 𝓑) i).2 i (SimpleGraph.Reachable.refl _)
     exact ⟨by omega, hl.1⟩
   · by_cases ha : reachesMixedBlock p 𝓑 i
     · have h1 := exponent_bound_of_reaches_mixed_block hB hp ha
@@ -162,20 +162,20 @@ public theorem bounded_blockwise_exponent_reduction : BlockwiseExponentReduction
     · have hl : isReducibleComponent p 𝓑 i := ⟨hp, ha⟩
       obtain ⟨-, -, h3, -⟩ := component_exponent_shift_spec (e := e) (m₀ := m₀) hP i
       have h3 := h3 hl
-      obtain ⟨j, hj, hjProp⟩ := (component_min_exponent_spec (e := e) i).1
+      obtain ⟨j, hj, hjMin⟩ := (component_min_exponent_spec (e := e) i).1
       have h4 := exponent_bound_of_reachable hB hj hp
       have h5 : (Fintype.card ι - 1) * B ≤ Fintype.card ι * B :=
         Nat.mul_le_mul_right _ (Nat.sub_le _ _)
       omega
-  · by_cases hLow4 : ∃ i ∈ I, isReducibleComponent p 𝓑 i
-    · obtain ⟨i₀, hi₀, hl₀⟩ := hLow4
+  · by_cases hExistsReducible : ∃ i ∈ I, isReducibleComponent p 𝓑 i
+    · obtain ⟨i₀, hi₀, hl₀⟩ := hExistsReducible
       refine ⟨componentExponentShift p e 𝓑 m₀ P i₀, fun i hi => ⟨?_, fun _ j hj => ?_⟩⟩
       · rw [shift_eq_of_reachable (same_component_of_reducible_block hI hi₀ hi hl₀).2]
         have := hle i
         omega
       · rw [(same_component_of_reducible_block hI hi₀ hj hl₀).1, (same_component_of_reducible_block hI hi₀ hi hl₀).1]
     · refine ⟨0, fun i hi => ⟨?_, fun h => absurd h (lt_irrefl 0)⟩⟩
-      rw [(component_exponent_shift_spec (e := e) (m₀ := m₀) hP i).2.2.2 fun hl => hLow4 ⟨i, hi, hl⟩]
+      rw [(component_exponent_shift_spec (e := e) (m₀ := m₀) hP i).2.2.2 fun hl => hExistsReducible ⟨i, hi, hl⟩]
       simp
 
 end ArithmeticCore.Roth2.Subspace2

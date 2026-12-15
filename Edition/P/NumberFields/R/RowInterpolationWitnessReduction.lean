@@ -166,8 +166,8 @@ theorem sum_ite_top_eq {R : Type} [AddCommMonoid R] (hinj : Function.Injective (
     (∑ β', if top β' = top β then f β' else 0) = f β := by
   rw [Finset.sum_eq_single β]
   · simp
-  · intro β' _ hNonzero
-    have h : top β' ≠ top β := fun h => hNonzero (Sum.inl_injective (@hinj (.inl β') (.inl β) h))
+  · intro β' _ hBetaNe
+    have h : top β' ≠ top β := fun h => hBetaNe (Sum.inl_injective (@hinj (.inl β') (.inl β) h))
     simp [h]
   · simp
 

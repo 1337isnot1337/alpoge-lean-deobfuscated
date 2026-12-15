@@ -148,10 +148,10 @@ theorem transport_dual_and_theta_translate (hF : X.IsThetaForm3 F) {n : ℕ} (n�
     ∃ l, X.map l = 0 ∧ U a = a' + l :=
     ⟨U a - a', by rw [map_sub, ← (hU a ha).1, e, sub_self], by simp⟩
   obtain ⟨μ, μ₀, hμ⟩ := sub hβ e
-  have hIdentityBlock (l) (hl : X.map l = 0) : ∃ z : ℤ, 16 * symplecticPairing3 (32 • β') l = z := by
+  have hIntegral (l) (hl : X.map l = 0) : ∃ z : ℤ, 16 * symplecticPairing3 (32 • β') l = z := by
     obtain ⟨y, hy⟩ := X.exists_action_preimage σ ((n : ℝ)⁻¹ • l)
     have y₀ : X.map (n • y) = 0 := by rw [← torsion_iff_of_action hy, nsmul_inv_smul2 n₀, hl]
-    obtain ⟨ν, originData, hν⟩ := sub y₀ hy
+    obtain ⟨ν, hNuSpec5, hν⟩ := sub y₀ hy
     obtain ⟨z, hz⟩ := dual _ y₀
     have h₁ := (hU _ (mul (mul hβ 32) 2)).2.2 _ (mul y₀ n)
     rw [symplectic_pairing_nsmul_left, exp_pi_i_eq_of_add_two_int (t := 0) z (by norm_cast; push_cast; linarith),
@@ -159,18 +159,18 @@ theorem transport_dual_and_theta_translate (hF : X.IsThetaForm3 F) {n : ℕ} (n�
     obtain ⟨z₁, h₂⟩ :=
       is_integer_of_exp_two_pi_i_eq_one (r := 8 * symplecticPairing3 (U (2 • 32 • β)) (U (n • y))) (by
         rw [h₁]; congr 1; push_cast; ring)
-    obtain ⟨z₂, h₃⟩ := GaloisThetaSystem2.pairing_integral_of_mem_kernel ((torsion_iff_of_action e n).2 hβ) originData
+    obtain ⟨z₂, h₃⟩ := GaloisThetaSystem2.pairing_integral_of_mem_kernel ((torsion_iff_of_action e n).2 hβ) hNuSpec5
     obtain ⟨z₃, h₄⟩ := GaloisThetaSystem2.pairing_integral_of_mem_kernel μ₀ hl
-    obtain ⟨hmLeZ, h₅⟩ := GaloisThetaSystem2.pairing_integral_of_mem_kernel μ₀ originData
+    obtain ⟨hMu, h₅⟩ := GaloisThetaSystem2.pairing_integral_of_mem_kernel μ₀ hNuSpec5
     simp only [map_nsmul, hμ, hν, smul_add, nsmul_inv_smul2 n₀, symplectic_add_left,
       symplectic_add_right, symplectic_pairing_nsmul_left,
       symplectic_pairing_nsmul_right, h₄, h₅] at h₂ h₃ ⊢
-    exact ⟨z₁ - 512 * (z₂ + z₃ + n * hmLeZ), by push_cast at h₂ ⊢; linear_combination h₂ - 512 * h₃⟩
-  refine ⟨hIdentityBlock, fun m a a' hm ha e' => ?_⟩
+    exact ⟨z₁ - 512 * (z₂ + z₃ + n * hMu), by push_cast at h₂ ⊢; linear_combination h₂ - 512 * h₃⟩
+  refine ⟨hIntegral, fun m a a' hm ha e' => ?_⟩
   have a₀ := map_nsmul_eq_zero_of_dvd ha hm
-  obtain ⟨ν, originData, hν⟩ := sub a₀ e'
-  obtain ⟨z, hz⟩ := hIdentityBlock μ μ₀
-  obtain ⟨w, hw⟩ := GaloisThetaSystem2.pairing_integral_of_mem_kernel originData ((torsion_iff_of_action e' _).2 ha)
+  obtain ⟨ν, hNuSpec5, hν⟩ := sub a₀ e'
+  obtain ⟨z, hz⟩ := hIntegral μ μ₀
+  obtain ⟨w, hw⟩ := GaloisThetaSystem2.pairing_integral_of_mem_kernel hNuSpec5 ((torsion_iff_of_action e' _).2 ha)
   have h₁ : twisted_translate 1 (32 • β') F = twisted_translate 1 (32 • U β) F := by
     conv_lhs => rw [← hF.2 (2 • μ) (by rw [map_nsmul, μ₀, smul_zero])]
     rw [twisted_translate_comp, symplectic_skew, symplectic_pairing_nsmul_right,
@@ -179,8 +179,8 @@ theorem transport_dual_and_theta_translate (hF : X.IsThetaForm3 F) {n : ℕ} (n�
     rfl
   have h₂ := (hU ((4 * m) • a + 8 • β) (by rw [smul_add, map_add, mul a₀, mul hβ, add_zero])).2.1
   have h₃ := (hU _ (mul hβ 32)).2.2 _ (mul a₀ m)
-  rw [← (hF.twisted_translate hIdentityBlock).periodic2 (l := m • ν) (z := 128 * w) (by
-    rw [map_nsmul, originData, smul_zero])
+  rw [← (hF.twisted_translate hIntegral).periodic2 (l := m • ν) (z := 128 * w) (by
+    rw [map_nsmul, hNuSpec5, smul_zero])
     (by
       rw [symplectic_pairing_nsmul_right] at hw ⊢
       rw [symplectic_pairing_nsmul_left]

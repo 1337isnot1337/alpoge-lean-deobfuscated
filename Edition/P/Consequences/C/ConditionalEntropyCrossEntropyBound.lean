@@ -41,40 +41,40 @@ theorem cond_entropy_eq_sum_log_diff2 (μ : FiniteDistribution Ω) (X : Ω → �
 
 theorem cond_entropy_le_cross_entropy (μ : FiniteDistribution Ω) (X : Ω → α) (Y : Ω → β) (Q : α → Ω → ℝ) (hμ : μ.IsProbability)
     (hQ : ∀ ω ∈ μ.supp, ∀ ω' ∈ μ.supp, Y ω = Y ω' → ∀ a, Q a ω = Q a ω')
-    (hTermNonneg3 : ∀ ω ∈ μ.supp, ∀ a, 0 ≤ Q a ω)
+    (hQNonneg5 : ∀ ω ∈ μ.supp, ∀ a, 0 ≤ Q a ω)
     (hsum : ∀ ω ∈ μ.supp, ∑ a ∈ (μ.supp.filter fun ω' => Y ω' = Y ω).image X, Q a ω ≤ 1)
     (hpos : ∀ ω ∈ μ.supp, 0 < μ.w ω → 0 < Q (X ω) ω) :
     μ.condEntropy X Y ≤ ∑ ω ∈ μ.supp, μ.w ω * -Real.log (Q (X ω) ω) := by
   have hw := hμ.1
-  set hOrth3 : Ω → ℝ := fun ω => μ.hProb2 fun ω' => Y ω' = Y ω with hTerm6
+  set fiberMass : Ω → ℝ := fun ω => μ.hProb2 fun ω' => Y ω' = Y ω with hTerm6
   set jointMass : Ω → ℝ := fun ω => μ.hProb2 fun ω' => X ω' = X ω ∧ Y ω' = Y ω with hJointMassDef
-  have hPoint4 : ∀ ω ∈ μ.supp, μ.w ω * (Real.log (hOrth3 ω) - Real.log (jointMass ω)) ≤
-      μ.w ω * -Real.log (Q (X ω) ω) + (μ.w ω * (Q (X ω) ω * hOrth3 ω / jointMass ω) - μ.w ω) := by
+  have hLogTerm : ∀ ω ∈ μ.supp, μ.w ω * (Real.log (fiberMass ω) - Real.log (jointMass ω)) ≤
+      μ.w ω * -Real.log (Q (X ω) ω) + (μ.w ω * (Q (X ω) ω * fiberMass ω / jointMass ω) - μ.w ω) := by
     intro ω hω
     rcases (hw ω).eq_or_lt with h0 | hwp
     · rw [← h0]; simp
     have h1 : 0 < jointMass ω := lt_of_lt_of_le hwp
       (Finset.single_le_sum (f := μ.w) (fun i _ => hw i) (by simp [hω]))
-    have h2 : jointMass ω ≤ hOrth3 ω := Finset.sum_le_sum_of_subset_of_nonneg
+    have h2 : jointMass ω ≤ fiberMass ω := Finset.sum_le_sum_of_subset_of_nonneg
       (fun ω' h => by simp only [Finset.mem_filter] at h ⊢; exact ⟨h.1, h.2.2⟩) (fun i _ _ => hw i)
     have h3 := hpos ω hω hwp
-    have ht : 0 < Q (X ω) ω * hOrth3 ω / jointMass ω := div_pos (mul_pos h3 (h1.trans_le h2)) h1
+    have ht : 0 < Q (X ω) ω * fiberMass ω / jointMass ω := div_pos (mul_pos h3 (h1.trans_le h2)) h1
     have hl := Real.log_le_sub_one_of_pos ht
     rw [Real.log_div (mul_pos h3 (h1.trans_le h2)).ne' h1.ne', Real.log_mul h3.ne' (h1.trans_le h2).ne'] at hl
     nlinarith
-  have hFiberSum : ∑ ω ∈ μ.supp, μ.w ω * (Q (X ω) ω * hOrth3 ω / jointMass ω) ≤ 1 := by
+  have hSumLeOne : ∑ ω ∈ μ.supp, μ.w ω * (Q (X ω) ω * fiberMass ω / jointMass ω) ≤ 1 := by
     rw [← Finset.sum_fiberwise_of_maps_to (g := Y) (t := μ.supp.image Y)
       (fun ω hω => Finset.mem_image_of_mem Y hω)]
     calc _ ≤ ∑ b ∈ μ.supp.image Y, ∑ ω ∈ μ.supp with Y ω = b, μ.w ω := by
           refine Finset.sum_le_sum fun b hb => ?_
-          obtain ⟨pt2, hOmegaAux8, rfl⟩ := Finset.mem_image.mp hb
-          set s := μ.supp.filter fun ω => Y ω = Y pt2 with hs
+          obtain ⟨basePoint, hBaseMem, rfl⟩ := Finset.mem_image.mp hb
+          set s := μ.supp.filter fun ω => Y ω = Y basePoint with hs
           set c : α → ℝ := fun a => ∑ ω ∈ s with X ω = a, μ.w ω with hc
-          have hPointwise : ∀ ω ∈ s, μ.w ω * (Q (X ω) ω * hOrth3 ω / jointMass ω) =
-              (∑ ω ∈ s, μ.w ω) * (μ.w ω * (Q (X ω) pt2 / c (X ω))) := by
-            intro ω hOmegaMem10
-            obtain ⟨hω, hY⟩ := Finset.mem_filter.mp hOmegaMem10
-            have e1 : hOrth3 ω = ∑ ω ∈ s, μ.w ω := by
+          have hTermEq : ∀ ω ∈ s, μ.w ω * (Q (X ω) ω * fiberMass ω / jointMass ω) =
+              (∑ ω ∈ s, μ.w ω) * (μ.w ω * (Q (X ω) basePoint / c (X ω))) := by
+            intro ω hOmegaMem
+            obtain ⟨hω, hY⟩ := Finset.mem_filter.mp hOmegaMem
+            have e1 : fiberMass ω = ∑ ω ∈ s, μ.w ω := by
               simp only [hTerm6, FiniteDistribution.hProb2, hs, hY]
             have e2 : jointMass ω = c (X ω) := by
               simp only [hJointMassDef, FiniteDistribution.hProb2, hc, hs, Finset.filter_filter, hY]
@@ -82,30 +82,29 @@ theorem cond_entropy_le_cross_entropy (μ : FiniteDistribution Ω) (X : Ω → �
               ext ω'
               simp only [Finset.mem_filter]
               tauto
-            rw [e1, e2, hQ ω hω pt2 hOmegaAux8 hY]
+            rw [e1, e2, hQ ω hω basePoint hBaseMem hY]
             ring
-          rw [Finset.sum_congr rfl hPointwise, ← Finset.mul_sum]
+          rw [Finset.sum_congr rfl hTermEq, ← Finset.mul_sum]
           have hP : 0 ≤ ∑ ω ∈ s, μ.w ω := Finset.sum_nonneg fun i _ => hw i
           refine mul_le_of_le_one_right hP ?_
-          rw [← sum_weighted_fibres_eq s μ.w X (fun a => Q a pt2 / c a)]
-          refine le_trans (Finset.sum_le_sum fun a _ => ?_) (hsum pt2 hOmegaAux8)
+          rw [← sum_weighted_fibres_eq s μ.w X (fun a => Q a basePoint / c a)]
+          refine le_trans (Finset.sum_le_sum fun a _ => ?_) (hsum basePoint hBaseMem)
           rcases eq_or_ne (c a) 0 with h | h
           · rw [show (∑ ω ∈ s with X ω = a, μ.w ω) = c a from rfl, h, mul_zero]
-            exact hTermNonneg3 pt2 hOmegaAux8 a
+            exact hQNonneg5 basePoint hBaseMem a
           · rw [show (∑ ω ∈ s with X ω = a, μ.w ω) = c a from rfl, div_mul_cancel₀ _ h]
       _ = 1 := by
           rw [Finset.sum_fiberwise_of_maps_to (fun ω hω => Finset.mem_image_of_mem Y hω)]
           exact hμ.2
   rw [cond_entropy_eq_sum_log_diff2]
   calc _ ≤ ∑ ω ∈ μ.supp, (μ.w ω * -Real.log (Q (X ω) ω) +
-        (μ.w ω * (Q (X ω) ω * hOrth3 ω / jointMass ω) - μ.w ω)) := Finset.sum_le_sum hPoint4
+        (μ.w ω * (Q (X ω) ω * fiberMass ω / jointMass ω) - μ.w ω)) := Finset.sum_le_sum hLogTerm
     _ = ∑ ω ∈ μ.supp, μ.w ω * -Real.log (Q (X ω) ω) +
-        (∑ ω ∈ μ.supp, μ.w ω * (Q (X ω) ω * hOrth3 ω / jointMass ω) - ∑ ω ∈ μ.supp, μ.w ω) := by
+        (∑ ω ∈ μ.supp, μ.w ω * (Q (X ω) ω * fiberMass ω / jointMass ω) - ∑ ω ∈ μ.supp, μ.w ω) := by
         rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
     _ ≤ _ := by rw [hμ.2]; linarith
 
-theorem prod_is_probability {μ₁ : FiniteDistribution Ω₁} {μ₂ : FiniteDistribution Ω₂} (h₁ : μ₁.IsProbability)
-    (h₂ : μ₂.IsProbability) : (μ₁.abelianProd μ₂).IsProbability := by
+theorem prod_is_probability {μ₁ : FiniteDistribution Ω₁} {μ₂ : FiniteDistribution Ω₂} (h₁ : μ₁.IsProbability) (h₂ : μ₂.IsProbability) : (μ₁.abelianProd μ₂).IsProbability := by
   refine ⟨fun ω => mul_nonneg (h₁.1 _) (h₂.1 _), ?_⟩
   show ∑ p ∈ μ₁.supp ×ˢ μ₂.supp, μ₁.w p.1 * μ₂.w p.2 = 1
   rw [Finset.sum_product, ← Finset.sum_mul_sum, h₁.2, h₂.2, one_mul]

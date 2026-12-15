@@ -50,17 +50,17 @@ theorem pushforward_sequence_pullback
       ((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence) :=
     is_sequence_pullback_flat_pullback ((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence) h
   have hN : ∀ i : ℕ, i ≤ ((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).length →
-      AlgebraicGeometry.IsLocallyNoetherian (((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).modelOver i) := by
+      AlgebraicGeometry.IsLocallyNoetherian (((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).obj2 i) := by
     intro i hi
-    have : AlgebraicGeometry.IsNoetherian (((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).modelOver i) :=
+    have : AlgebraicGeometry.IsNoetherian (((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).obj2 i) :=
       pushforward_stage_is_noetherian ι s hres hno hs i hi
     infer_instance
   have hN' : ∀ i : ℕ, i ≤ (((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).flatPullback h).length →
       AlgebraicGeometry.IsLocallyNoetherian
-        ((((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).flatPullback h).modelOver i) := by
+        ((((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).flatPullback h).obj2 i) := by
     intro i hi
     have : AlgebraicGeometry.IsNoetherian
-        ((((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).flatPullback h).modelOver i) :=
+        ((((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).flatPullback h).obj2 i) :=
       noetherian_model_over
         (((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).flatPullback h) i hi
     infer_instance
@@ -99,17 +99,17 @@ theorem pushforward_reindexed_pullback
       ((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence) :=
     is_sequence_pullback_flat_pullback ((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence) h
   have hN : ∀ i : ℕ, i ≤ ((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).length →
-      AlgebraicGeometry.IsLocallyNoetherian (((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).modelOver i) := by
+      AlgebraicGeometry.IsLocallyNoetherian (((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).obj2 i) := by
     intro i hi
-    have : AlgebraicGeometry.IsNoetherian (((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).modelOver i) :=
+    have : AlgebraicGeometry.IsNoetherian (((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).obj2 i) :=
       pushforward_stage_is_noetherian ι s hres hno hs i hi
     infer_instance
   have hN' : ∀ i : ℕ, i ≤ (((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).flatPullback h).length →
       AlgebraicGeometry.IsLocallyNoetherian
-        ((((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).flatPullback h).modelOver i) := by
+        ((((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).flatPullback h).obj2 i) := by
     intro i hi
     have : AlgebraicGeometry.IsNoetherian
-        ((((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).flatPullback h).modelOver i) :=
+        ((((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).flatPullback h).obj2 i) :=
       noetherian_model_over
         (((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).flatPullback h) i hi
     infer_instance
@@ -124,7 +124,7 @@ theorem pushforward_reindexed_pullback
     trim_unit_centers_pushforward ι' (s.toBlowupSequence.flatPullback h')
       (((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).flatPullback h) hN' hRestrictCompat
   have heq : ((s.toBlowupSequence.flatPullback h').trimUnitCenters).IsSequenceIso s'.toBlowupSequence :=
-    isPullbackAfterOmittingEmptyCenters.equiv_reindex hRestrictedTower.trim_unit_centers hpb
+    isPullbackAfterOmittingEmptyCenters.unique_up_to_iso2 hRestrictedTower.trim_unit_centers hpb
   have hTowerCompat : IsSequencePushforward ι' s'.toBlowupSequence
       ((((pushforwardBlowupSequence ι s hres hno hs).toBlowupSequence).flatPullback h)).trimUnitCenters :=
     IsSequencePushforward.of_iso_left ι' heq hTruncateCompat
@@ -132,6 +132,6 @@ theorem pushforward_reindexed_pullback
       ((pushforwardBlowupSequence ι' s' hres hno hs').toBlowupSequence) :=
     IsSequencePushforward.unique_up_to_sequence_iso ι' hTowerCompat
       (pushforward_blowup_sequence_spec ι' s' hres hno hs')
-  exact isPullbackAfterOmittingEmptyCenters.of_equiv3 hstrict.trim_unit_centers hTruncatedTowerSpec
+  exact isPullbackAfterOmittingEmptyCenters.of_sequence_iso hstrict.trim_unit_centers hTruncatedTowerSpec
 
 end SchemeGeometry

@@ -166,7 +166,7 @@ theorem exists_bounded_X_mul_decomposition [Fintype κ] (P : MvPolynomial κ ℤ
   obtain ⟨k₀⟩ := not_isEmpty_iff.1 hκ
   let pick : (κ →₀ ℕ) → κ := fun a => if h : ∃ k, a k ≠ 0 then h.choose else k₀
   let T := P.support.filter (· ≠ 0)
-  have hPick : ∀ a ∈ T, X (pick a) * monomial (a - Finsupp.single (pick a) 1) (P.coeff a) =
+  have hTermEq : ∀ a ∈ T, X (pick a) * monomial (a - Finsupp.single (pick a) 1) (P.coeff a) =
       monomial a (P.coeff a) := by
     intro a ha
     have ha0 : a ≠ 0 := (Finset.mem_filter.1 ha).2
@@ -186,8 +186,8 @@ theorem exists_bounded_X_mul_decomposition [Fintype κ] (P : MvPolynomial κ ℤ
       intro k
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun a ha => ?_
-      obtain ⟨haSpec, rfl⟩ := Finset.mem_filter.1 ha
-      exact hPick a haSpec
+      obtain ⟨haMem, rfl⟩ := Finset.mem_filter.1 ha
+      exact hTermEq a haMem
     rw [Finset.sum_congr rfl fun k _ => hk k,
       show ∑ k, ∑ a ∈ T with pick a = k, monomial a (P.coeff a) =
         ∑ a ∈ T, monomial a (P.coeff a) from Finset.sum_fiberwise T pick _]
@@ -195,8 +195,8 @@ theorem exists_bounded_X_mul_decomposition [Fintype κ] (P : MvPolynomial κ ℤ
     rw [add_comm]
     congr 1
     rw [Finset.sum_eq_single 0, C_apply]
-    · intro b hb hNonneg6
-      exact absurd (Finset.mem_filter.1 hb).2 (not_not.2 hNonneg6)
+    · intro b hb hbCond
+      exact absurd (Finset.mem_filter.1 hb).2 (not_not.2 hbCond)
     · intro h0
       rw [notMem_support_iff.1 fun h => h0 (Finset.mem_filter.2 ⟨h, not_not.2 rfl⟩)]
       simp
@@ -204,10 +204,10 @@ theorem exists_bounded_X_mul_decomposition [Fintype κ] (P : MvPolynomial κ ℤ
     simp_rw [coeff_l1_norm_monomial7]
     exact Finset.sum_le_sum_of_subset ((Finset.filter_subset _ _).trans (Finset.filter_subset _ _))
   · refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun a ha => ?_)
-    have haAux4 : a ∈ P.support := Finset.mem_of_mem_filter a (Finset.mem_of_mem_filter a ha)
+    have haSupport : a ∈ P.support := Finset.mem_of_mem_filter a (Finset.mem_of_mem_filter a ha)
     calc (monomial (a - Finsupp.single k 1) (P.coeff a)).totalDegree
         ≤ (a - Finsupp.single k 1).degree := totalDegree_monomial_le _ _
       _ ≤ a.degree := Finsupp.degree_mono tsub_le_self
-      _ ≤ P.totalDegree := le_totalDegree haAux4
+      _ ≤ P.totalDegree := le_totalDegree haSupport
 
 end ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.polynomialFamilyBounds

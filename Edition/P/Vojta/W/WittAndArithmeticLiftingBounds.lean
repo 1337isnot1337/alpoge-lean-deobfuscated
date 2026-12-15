@@ -88,54 +88,54 @@ private theorem integralRootLifting_mono {γ α β F : Type} [Field F] [NumberFi
   modulus := ⟨h.modulus.1, h.modulus.2.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hk) hIndexJ)⟩
 
 theorem lifting_bound_of_transfer_ingredients : WeightedCopiesToRelationOfBounds := by
-  intro G G' hGG' hForward bound slope_one_ingredients γ α β σ _ _ _ _ den num e u n k d κ g r hn hk hg hden hnum
+  intro G G' hGG' hBound bound hExists γ α β σ _ _ _ _ den num e u n k d κ g r hn hk hg hden hnum
     hr
   classical
   have hG := hGG'.1
-  obtain ⟨t, ht, htSpec⟩ := hForward n g hn
+  obtain ⟨t, ht, htSpec⟩ := hBound n g hn
   set a : ℕ := k * (d * k * t + 1) with ha
-  obtain ⟨E, k', hExpPow2, hk'⟩ := htSpec k κ a
+  obtain ⟨E, k', hEK, hk'⟩ := htSpec k κ a
   set g₁ : ℕ := g + a + a + (E + k') with hg₁
-  have hgLeG1 : g ≤ g₁ := by omega
+  have hGLe : g ≤ g₁ := by omega
   have hsize : n + max k k' + d + a + a + κ + E + card γ + card α + card β + card σ ≤ g₁ := by
     have : max k k' ≤ k + k' := max_le (by omega) (by omega)
     omega
   have hr0 : 0 < r := pos_of_mul_pos_right (one_pos.trans_le hr) (Nat.cast_nonneg g)
   have hr₁ : 1 ≤ (g₁ : ℝ) * r :=
-    hr.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hgLeG1) hr0.le)
-  obtain ⟨ρ, hρ, hMainBound⟩ := slope_one_ingredients γ α β σ den num e u n (max k k') d a a κ E g₁ r hn hsize
-    (bounded_mono96 hden hgLeG1) (fun l => bounded_mono96 (hnum l) hgLeG1) hr₁
+    hr.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hGLe) hr0.le)
+  obtain ⟨ρ, hρ, hRhoSpec⟩ := hExists γ α β σ den num e u n (max k k') d a a κ E g₁ r hn hsize
+    (bounded_mono96 hden hGLe) (fun l => bounded_mono96 (hnum l) hGLe) hr₁
   have hRhoPos : 0 < ρ := pos_of_mul_pos_right (one_pos.trans_le hρ) (Nat.cast_nonneg _)
   have hbound : G g₁ ≤ G' g := by
     have hgi : ∀ i, g ≤ G^[i] g := fun i => iterate_le_iterate_of_le22 hG (Nat.zero_le i) g
     have up : ∀ {x} i, x ≤ g → x ≤ G^[i] g := fun i hx => hx.trans (hgi i)
     have lift : ∀ {x i} j, x ≤ G^[i] g → i ≤ j → x ≤ G^[j] g := fun _ hx hij =>
       hx.trans (iterate_le_iterate_of_le22 hG hij g)
-    have hSq : t ≤ G^[2] g :=
+    have hTLe : t ≤ G^[2] g :=
       ht.trans (apply_le_iterate_succ_of_le2 hG (add_le_iterate_succ8 hG (up 0 (by omega)) (hgi 0)))
-    have haSix2 : a ≤ G^[6] g :=
+    have hALe : a ≤ G^[6] g :=
       mul_le_iterate_succ8 hG (up 5 (by omega)) (add_le_iterate_succ8 hG (mul_le_iterate_succ8 hG
-        (mul_le_iterate_succ8 hG (up 2 (by omega)) (up 2 (by omega))) (lift 3 hSq (by norm_num)))
+        (mul_le_iterate_succ8 hG (up 2 (by omega)) (up 2 (by omega))) (lift 3 hTLe (by norm_num)))
         (up 4 (by omega)))
     have hs : n + g + k + κ + a ≤ G^[7] g :=
       (show n + g + k + κ + a ≤ (g + g) + a by omega).trans
-        (add_le_iterate_succ8 hG (lift 6 (add_le_iterate_succ8 hG (hgi 0) (hgi 0)) (by norm_num)) haSix2)
-    have hGIterate : g₁ ≤ G^[9] g :=
-      add_le_iterate_succ8 hG (add_le_iterate_succ8 hG (lift 7 (add_le_iterate_succ8 hG (hgi 6) haSix2) le_rfl)
-        (lift 7 haSix2 (by norm_num))) (hExpPow2.trans (apply_le_iterate_succ_of_le2 hG hs))
-    exact (apply_le_iterate_succ_of_le2 hG hGIterate).trans ((iterate_le_iterate_of_le22 hG (by norm_num) g).trans
+        (add_le_iterate_succ8 hG (lift 6 (add_le_iterate_succ8 hG (hgi 0) (hgi 0)) (by norm_num)) hALe)
+    have hG1Le : g₁ ≤ G^[9] g :=
+      add_le_iterate_succ8 hG (add_le_iterate_succ8 hG (lift 7 (add_le_iterate_succ8 hG (hgi 6) hALe) le_rfl)
+        (lift 7 hALe (by norm_num))) (hEK.trans (apply_le_iterate_succ_of_le2 hG hs))
+    exact (apply_le_iterate_succ_of_le2 hG hG1Le).trans ((iterate_le_iterate_of_le22 hG (by norm_num) g).trans
       (hGG'.2 g))
   refine ⟨ρ, hρ.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hbound) hRhoPos.le),
-    fun F _ _ hd J γ' c z τ M hP hγ hnorm hFrameCond => ?_⟩
+    fun F _ _ hd J γ' c z τ M hP hγ hnorm hNorm => ?_⟩
   have hIndexJ : 0 < J :=
     pos_of_mul_pos_right ((one_pos.trans_le (one_le_discrLogBound F)).trans_le hP.discr) hRhoPos.le
   have hτ : ∀ l, 0 ≤ τ l ∧ τ l ≤ (k : ℝ) := fun l =>
     ⟨(mul_nonneg_iff_of_pos_right hIndexJ).1 ((logHouse_nonneg2 _).trans (hP.size l).1), (hP.size l).2⟩
-  refine hMainBound F hd J ((a : ℝ) * γ' + (k : ℝ) * (t : ℝ)) c z τ M
+  refine hRhoSpec F hd J ((a : ℝ) * γ' + (k : ℝ) * (t : ℝ)) c z τ M
     (integralRootLifting_mono hP (le_max_left _ _) hIndexJ.le) (by positivity) ?_ ?_
   · have key : ((d : ℝ) * ((a : ℝ) * γ' + (k : ℝ) * (t : ℝ)) + 1) * J =
         (a : ℝ) * (((d : ℝ) * γ' + 1 / (k : ℝ)) * J) := by
-      have hkReal : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hk.ne'
+      have hKNe : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hk.ne'
       rw [ha]
       push_cast
       field_simp
@@ -146,6 +146,6 @@ theorem lifting_bound_of_transfer_ingredients : WeightedCopiesToRelationOfBounds
     exact hasWeightedAuxiliarySubspace_mono (hk' p (PrimeCoordinates.PrimeFieldClosure p) α β σ (specialize (s ∘ c) den)
       (fun l => specialize (s ∘ c) (num l)) e u τ γ' (k : ℝ) ((bound γ α den g hden).1 _ _)
       (fun l => (bound γ α (num l) g (hnum l)).1 _ _) hs2 hτ
-      (hFrameCond p (lt_of_le_of_lt (le_max_left _ _) hp) hpBound s)) (le_max_right _ _)
+      (hNorm p (lt_of_le_of_lt (le_max_left _ _) hp) hpBound s)) (le_max_right _ _)
 
 end ArithmeticCore.V.Vojta.TransferCertificate

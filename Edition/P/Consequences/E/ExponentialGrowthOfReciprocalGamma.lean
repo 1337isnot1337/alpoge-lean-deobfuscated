@@ -27,8 +27,8 @@ private theorem norm_gamma_le_shift_of_large_im {w : ℂ} (hw : 1 ≤ |w.im|) (n
   | zero => simp
   | succ n ih =>
     refine ih.trans ?_
-    have hMapAux4 : (w + n).im = w.im := by simp
-    have h1 : 1 ≤ ‖w + n‖ := hw.trans (hMapAux4 ▸ Complex.abs_im_le_norm (w + n))
+    have hImLower3 : (w + n).im = w.im := by simp
+    have h1 : 1 ≤ ‖w + n‖ := hw.trans (hImLower3 ▸ Complex.abs_im_le_norm (w + n))
     have hNonzero : w + n ≠ 0 := by
       intro h
       rw [h, norm_zero] at h1
@@ -48,15 +48,15 @@ private theorem norm_sin_le_exp_abs_im2 (z : ℂ) : ‖Complex.sin z‖ ≤ Real
   linarith
 
 private theorem norm_inv_gamma_le_exp_of_large_im {s : ℂ} (h0 : 0 ≤ s.re) (h12 : s.re ≤ 12)
-    (hMapAux4 : 1 ≤ |s.im|) :
+    (hImLower3 : 1 ≤ |s.im|) :
     ‖(Complex.Gamma s)⁻¹‖ ≤ Real.Gamma 14 * Real.exp (π * |s.im|) := by
   have hNonzero : s.im ≠ 0 := by
     intro h
-    rw [h, abs_zero] at hMapAux4
-    norm_num at hMapAux4
+    rw [h, abs_zero] at hImLower3
+    norm_num at hImLower3
   have hG : Complex.Gamma s ≠ 0 := Complex.Gamma_ne_zero fun m hm => hNonzero (by simp [hm])
   have hpi : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-  have hsAux5 : Complex.sin (π * s) ≠ 0 := by
+  have hSinNeZero : Complex.sin (π * s) ≠ 0 := by
     rw [Complex.sin_ne_zero_iff]
     intro k hk
     apply hNonzero
@@ -73,13 +73,13 @@ private theorem norm_inv_gamma_le_exp_of_large_im {s : ℂ} (h0 : 0 ≤ s.re) (h
     rw [h1]
     field_simp
   have hshift : ‖Complex.Gamma (1 - s)‖ ≤ Real.Gamma 14 := by
-    have hw : 1 ≤ |(1 - s).im| := by simpa using hMapAux4
+    have hw : 1 ≤ |(1 - s).im| := by simpa using hImLower3
     refine (norm_gamma_le_shift_of_large_im hw 13).trans ?_
-    have hTailBound : (1 - s + (13 : ℕ)).re = 14 - s.re := by
+    have hReEq : (1 - s + (13 : ℕ)).re = 14 - s.re := by
       simp
       ring
-    refine (norm_Gamma_le_Gamma_re (by rw [hTailBound]; linarith)).trans ?_
-    rw [hTailBound]
+    refine (norm_Gamma_le_Gamma_re (by rw [hReEq]; linarith)).trans ?_
+    rw [hReEq]
     exact Real.Gamma_strictMonoOn_Ici.monotoneOn (by simp; linarith) (by simp; norm_num)
       (by linarith)
   have hSinBound : ‖Complex.sin (π * s)‖ ≤ Real.exp (π * |s.im|) := by
@@ -88,12 +88,12 @@ private theorem norm_inv_gamma_le_exp_of_large_im {s : ℂ} (h0 : 0 ≤ s.re) (h
     simp [abs_mul, abs_of_pos Real.pi_pos]
   rw [hinv, norm_div, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
   rw [div_le_iff₀ Real.pi_pos]
-  have hFourteenBound : 0 ≤ Real.Gamma 14 := (Real.Gamma_pos_of_pos (by norm_num)).le
+  have hGammaNonneg : 0 ≤ Real.Gamma 14 := (Real.Gamma_pos_of_pos (by norm_num)).le
   calc ‖Complex.Gamma (1 - s)‖ * ‖Complex.sin (π * s)‖
-      ≤ Real.Gamma 14 * Real.exp (π * |s.im|) := mul_le_mul hshift hSinBound (norm_nonneg _) hFourteenBound
+      ≤ Real.Gamma 14 * Real.exp (π * |s.im|) := mul_le_mul hshift hSinBound (norm_nonneg _) hGammaNonneg
     _ ≤ Real.Gamma 14 * Real.exp (π * |s.im|) * π := by
       have := Real.pi_gt_three
-      have : 0 ≤ Real.Gamma 14 * Real.exp (π * |s.im|) := mul_nonneg hFourteenBound (Real.exp_pos _).le
+      have : 0 ≤ Real.Gamma 14 * Real.exp (π * |s.im|) := mul_nonneg hGammaNonneg (Real.exp_pos _).le
       nlinarith
 
 private theorem exists_inv_gamma_rectangle_bound :
@@ -121,7 +121,7 @@ theorem exists_inv_gamma_strip_exp_bound : ReciprocalGammaStripBound := by
   set K : ℝ := max (max B (Real.Gamma 14)) 1 with hK
   have hK1 : 1 ≤ K := le_max_right _ _
   have hKPos : 0 < K := by linarith
-  have hLogBound7 : 0 ≤ Real.log K := Real.log_nonneg hK1
+  have hLogKNonneg : 0 ≤ Real.log K := Real.log_nonneg hK1
   refine ⟨π + Real.log K, fun s h0 h12 => ?_⟩
   have ht := abs_nonneg s.im
   have hpi := Real.pi_pos

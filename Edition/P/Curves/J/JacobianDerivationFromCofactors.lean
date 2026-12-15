@@ -60,7 +60,7 @@ theorem exists_jacobian_derivation : PresentationDerivationStep := by
     intro y hy
     rw [P.span_range_relation_eq_ker, P.ker_eq_ker_aeval_val] at hy
     exact hy
-  have hSpan : ∀ x ∈ Ideal.span (Set.range P.relation),
+  have hShiftSpanZero : ∀ x ∈ Ideal.span (Set.range P.relation),
       MvPolynomial.aeval P.val (exists_jacobian_derivation.jacobianDerivation P.relation x) = 0 := by
     intro x hx
     induction hx using Submodule.span_induction with
@@ -77,13 +77,13 @@ theorem exists_jacobian_derivation : PresentationDerivationStep := by
       rw [smul_eq_mul, Derivation.leibniz, map_add, smul_eq_mul, smul_eq_mul, map_mul, map_mul,
         ihy, hK y hy]
       simp
-  have hKer : ∀ x, MvPolynomial.aeval P.val x = 0 →
+  have hShiftAevalZero : ∀ x, MvPolynomial.aeval P.val x = 0 →
       MvPolynomial.aeval P.val (exists_jacobian_derivation.jacobianDerivation P.relation x) = 0 := by
     intro x hx
-    refine hSpan x ?_
+    refine hShiftSpanZero x ?_
     rw [P.span_range_relation_eq_ker, P.ker_eq_ker_aeval_val]
     exact hx
-  exact ⟨Derivation.liftOfSurjective hsurj hKer, fun p => by
+  exact ⟨Derivation.liftOfSurjective hsurj hShiftAevalZero, fun p => by
     rw [Derivation.liftOfSurjective_apply, exists_jacobian_derivation.jacobian_derivation_eq_jacobian_det]⟩
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

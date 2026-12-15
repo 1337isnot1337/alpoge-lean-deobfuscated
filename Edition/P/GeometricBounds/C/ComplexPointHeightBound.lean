@@ -37,25 +37,25 @@ open ArithmeticModel
 namespace derive_complex_point_bound
 
 lemma three_pow_growth_succ_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') (g : ℕ) : 3 ^ G (g + 1) ≤ G' g := by
-  obtain ⟨⟨hmono, hLinearGrowth⟩, CanMatch⟩ := hL
-  have hGrowthLe3 : ∀ b, b + 2 ≤ G b := fun b =>
-    le_trans (Nat.le_self_pow (by omega) (b + 2)) (hLinearGrowth b)
-  have auxiliaryBlockCompatibility : id ≤ G := fun b => le_trans (by simp) (hGrowthLe3 b)
+  obtain ⟨⟨hmono, hPowLeG⟩, hLiftProp⟩ := hL
+  have hAddTwoLe : ∀ b, b + 2 ≤ G b := fun b =>
+    le_trans (Nat.le_self_pow (by omega) (b + 2)) (hPowLeG b)
+  have hIdLe : id ≤ G := fun b => le_trans (by simp) (hAddTwoLe b)
   have h3 : ∀ b, 3 ^ b ≤ G b := by
     intro b
-    refine le_trans ?_ (hLinearGrowth b)
+    refine le_trans ?_ (hPowLeG b)
     rcases Nat.eq_zero_or_pos b with rfl | hb
     · norm_num
     · exact le_trans (Nat.pow_le_pow_left (by omega) b)
         (Nat.pow_le_pow_right (by omega) (by omega))
-  have hA : G (g + 1) ≤ G (G g) := hmono (by have := hGrowthLe3 g; omega)
+  have hA : G (g + 1) ≤ G (G g) := hmono (by have := hAddTwoLe g; omega)
   have hB : G (G (G g)) ≤ G^[99] g := by
-    have := Function.monotone_iterate_of_id_le auxiliaryBlockCompatibility (show 3 ≤ 99 by norm_num) g
+    have := Function.monotone_iterate_of_id_le hIdLe (show 3 ≤ 99 by norm_num) g
     simpa [Function.iterate_succ_apply'] using this
   calc 3 ^ G (g + 1) ≤ 3 ^ G (G g) := Nat.pow_le_pow_right (by norm_num) hA
     _ ≤ G (G (G g)) := h3 _
     _ ≤ G^[99] g := hB
-    _ ≤ G' g := CanMatch g
+    _ ≤ G' g := hLiftProp g
 
 lemma exp_nat_le_three_pow2 (n : ℕ) : Real.exp n ≤ 3 ^ n := by
   have h := Real.exp_one_lt_d9
@@ -69,11 +69,11 @@ lemma one_le_prime_factor_prod (m : ℤ) : 1 ≤ radical3 m :=
 end derive_complex_point_bound
 
 theorem derive_complex_point_bound : RootsHeightToScaledRootDifference := by
-  intro G G' hL hP g d third_joint_of_generation_and_bounds f N q hd hD hN hq hw hOneLeZ2 hLt topGram hz2
-  have hDivEq2 := hP (g + 1) d (by omega)
+  intro G G' hL hP g d thirdJoint f N q hd hD hN hq hw traceBounds heightBoundCoord topGram hz2
+  have hPNext := hP (g + 1) d (by omega)
   set ε' : ℝ := 1 / (((g + 1 : ℕ) : ℝ) + 1) with hε'
   have hε0 : 0 < ε' := by positivity
-  have hUpperBound12 : ε' ≤ 1 / ((g : ℝ) + 1) := by
+  have hEpsLeInv : ε' ≤ 1 / ((g : ℝ) + 1) := by
     rw [hε']
     apply one_div_le_one_div_of_le (by positivity)
     push_cast
@@ -86,17 +86,17 @@ theorem derive_complex_point_bound : RootsHeightToScaledRootDifference := by
         RingHom.ext_int _ _, ← Polynomial.map_map]
     exact SplittingField.splits _
   have hb := ArithmeticModel.complex_bound_reduction.bound discr_root_formula finite_place_facts ε'
-    (G (g + 1) : ℝ) hε0 f N q (fun hFixedSmul α => hDivEq2 ℚ E (by simp) hFixedSmul α) hD hN hq (hw E) hs
-    hOneLeZ2 topGram hLt hz2
+    (G (g + 1) : ℝ) hε0 f N q (fun emb α => hPNext ℚ E (by simp) emb α) hD hN hq (hw E) hs
+    traceBounds topGram heightBoundCoord hz2
   refine hb.trans ?_
-  have hMemRadical := derive_complex_point_bound.one_le_prime_factor_prod (f.leadingCoeff * f.discr)
-  have hExp : Real.exp (G (g + 1) : ℝ) ≤ (G' g : ℝ) := by
+  have hDiscrBound := derive_complex_point_bound.one_le_prime_factor_prod (f.leadingCoeff * f.discr)
+  have hExpLe : Real.exp (G (g + 1) : ℝ) ≤ (G' g : ℝ) := by
     refine (derive_complex_point_bound.exp_nat_le_three_pow2 _).trans ?_
     exact_mod_cast derive_complex_point_bound.three_pow_growth_succ_le_lift hL g
-  have hPowBound8 : radical3 (f.leadingCoeff * f.discr) ^ (1 + ε') ≤
+  have hPowBound : radical3 (f.leadingCoeff * f.discr) ^ (1 + ε') ≤
       radical3 (f.leadingCoeff * f.discr) ^ (1 + 1 / ((g : ℝ) + 1)) :=
-    Real.rpow_le_rpow_of_exponent_le hMemRadical (by linarith)
+    Real.rpow_le_rpow_of_exponent_le hDiscrBound (by linarith)
   refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg (abs_nonneg _) _)
-  exact mul_le_mul hExp hPowBound8 (Real.rpow_nonneg (by linarith) _) (Nat.cast_nonneg _)
+  exact mul_le_mul hExpLe hPowBound (Real.rpow_nonneg (by linarith) _) (Nat.cast_nonneg _)
 
 end ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm

@@ -62,23 +62,22 @@ end IntegralTangentGeneratorAssembly
 
 open IntegralTangentGeneratorAssembly in
 theorem assemble_integral_tangent_generators : IntegralTangentGeneratorAssembly := by
-  intro hIndep9 hDegree13 hGaloisCompat γ σ _ _ _ s r N 𝒮 ρ c h hh hRealization3
-  obtain ⟨E, _, _, n, y, z, q, t₀, theta2, hW, hE, hy, hn, hyh, hzy, hq⟩ := hRealization3
-  obtain ⟨D, hD, hLogNonneg5, hD2⟩ := hIndep9 E N h y hE hy hh hyh
+  intro hIndep hDegree hGaloisCompat γ σ _ _ _ s r N 𝒮 ρ c h hh hRealization
+  obtain ⟨E, _, _, n, y, z, q, t₀, ht0Spec, hW, hE, hy, hn, hyh, hzy, hq⟩ := hRealization
+  obtain ⟨D, hD, hDProp, hDAux⟩ := hIndep E N h y hE hy hh hyh
   have hb := one_le_add_two_pow_four_mul N hh
-  have hhNonneg2 : (0 : ℝ) ≤ h := by linarith
-  obtain ⟨ω, i, z', hz', hSpan⟩ := hDegree13 γ σ E s r N 𝒮 (algebraMap ℚ E ∘ c) (fun i k => (D : E) * z i k) t₀ theta2
-    _ hb hE (fun i k => hD2 _ (hzy i k)) (spanning_natCast_mul 𝒮 hD hW.2.2.1)
-  refine ⟨z', fun p k => ((hz' p).2 k).2.trans (two_mul_add_one_height_le N hhNonneg2), ⟨E, inferInstance, inferInstance, t₀, theta2,
-    hW.2.1, hSpan⟩, fun F _ _ t ϑ hreg p => ?_⟩
+  have hhNonneg : (0 : ℝ) ≤ h := by linarith
+  obtain ⟨ω, i, z', hz', hzSpec⟩ := hDegree γ σ E s r N 𝒮 (algebraMap ℚ E ∘ c) (fun i k => (D : E) * z i k) t₀ ht0Spec
+    _ hb hE (fun i k => hDAux _ (hzy i k)) (spanning_natCast_mul 𝒮 hD hW.2.2.1)
+  refine ⟨z', fun p k => ((hz' p).2 k).2.trans (two_mul_add_one_height_le N hhNonneg), ⟨E, inferInstance, inferInstance, t₀, ht0Spec,
+    hW.2.1, hzSpec⟩, fun F _ _ t ϑ hreg p => ?_⟩
   have hcoeff : ∀ I l k α, IsIntegralWithHouseBound2 (((N : ℝ) + 2) ^ 4 * h) ((D : E) * (q (i p) I l k).coeff α) := by
     intro I l k α
     rcases Set.mem_insert_iff.1 (hq (i p) I l k α) with h0 | hmem
     · rw [h0, mul_zero]
       exact integral_with_house_bound_zero _
-    · exact hD2 _ hmem
-  exact bounded_scaled_tangent_mono (hGaloisCompat F γ σ E s r n N D 𝒮 ρ c z q t₀ theta2 _ (ω p) (i p)
-      (z' p) t ϑ hW hE hn hb hD hLogNonneg5
-    hcoeff (hz' p).1 (fun k => ((hz' p).2 k).1) hreg) (three_mul_add_three_height_le N hhNonneg2)
+    · exact hDAux _ hmem
+  exact bounded_scaled_tangent_mono (hGaloisCompat F γ σ E s r n N D 𝒮 ρ c z q t₀ ht0Spec _ (ω p) (i p) (z' p) t ϑ hW hE hn hb hD hDProp
+    hcoeff (hz' p).1 (fun k => ((hz' p).2 k).1) hreg) (three_mul_add_three_height_le N hhNonneg)
 
 end ArithmeticCore.V.AtlasAssembly

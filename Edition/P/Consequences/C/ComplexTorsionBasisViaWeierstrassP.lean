@@ -46,10 +46,10 @@ private lemma compatible_negFirst {W : WeierstrassCurve ℂ} {L : PeriodPair}
 private lemma period_ratio_im_ne_zero (L : PeriodPair) : (L.ω₁ / L.ω₂).im ≠ 0 := by
   intro h
   have hω₂ : L.ω₂ ≠ 0 := by simpa using L.indep.ne_zero 1
-  have hTailBound : (((L.ω₁ / L.ω₂).re : ℝ) : ℂ) = L.ω₁ / L.ω₂ :=
+  have hRatioReal : (((L.ω₁ / L.ω₂).re : ℝ) : ℂ) = L.ω₁ / L.ω₂ :=
     Complex.ext (Complex.ofReal_re _) (by rw [Complex.ofReal_im, h])
   have := LinearIndependent.pair_iff.1 L.indep 1 (-(L.ω₁ / L.ω₂).re) (by
-    rw [one_smul, Complex.real_smul, Complex.ofReal_neg, hTailBound, neg_mul, div_mul_cancel₀ _ hω₂,
+    rw [one_smul, Complex.real_smul, Complex.ofReal_neg, hRatioReal, neg_mul, div_mul_cancel₀ _ hω₂,
       add_neg_cancel])
   exact one_ne_zero this.1
 
@@ -97,17 +97,17 @@ private lemma torsion_mem_lattice_iff (Λ : PeriodPair) {p : ℕ} [Fact p.Prime]
     ← ZMod.intCast_zmod_eq_zero_iff_dvd]
   simp only [Int.cast_sub, Int.cast_natCast, ZMod.natCast_zmod_val, sub_eq_zero]
 
-theorem exists_torsion_basis_weierstrass (hU : CompatiblePeriodPairExists) (hKeyLe : ComplexUniformization3) (W : WeierstrassCurve ℂ)
+theorem exists_torsion_basis_weierstrass (hU : CompatiblePeriodPairExists) (hUniformization12 : ComplexUniformization3) (W : WeierstrassCurve ℂ)
     (hW : W.Δ ≠ 0) (p : ℕ) [Fact p.Prime] :
     ∃ (Λ : PeriodPair) (e : (Fin 2 → ZMod p) →+ W.toAffine.Point), IsCompatiblePeriodPair W Λ ∧
       0 < (Λ.ω₁ / Λ.ω₂).im ∧ Function.Injective e ∧ (∀ T, p • T = 0 → T ∈ e.range) ∧
       ∀ v, v ≠ 0 → (e v).xRep 0 = Λ.weierstrassP (torsionPeriodArgument p Λ v) - W.b₂ / 12 := by
   have hp := (Fact.out : p.Prime).ne_zero
   have : NeZero p := ⟨hp⟩
-  have hCp : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hp
-  obtain ⟨Λ, hΛ, hMapAux4⟩ := exists_compatible_upper hU hW
-  obtain ⟨φ, hPhiSpec, hPhiNonneg, hPhi3⟩ := hKeyLe W Λ hΛ
-  have hPhiEq13 : ∀ a b, a - b ∈ Λ.lattice → φ a = φ b := fun a b h => by
+  have hPNeZero : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hp
+  obtain ⟨Λ, hΛ, hLatticeSpec⟩ := exists_compatible_upper hU hW
+  obtain ⟨φ, hPhiSpec, hPhiNonneg, hPhi⟩ := hUniformization12 W Λ hΛ
+  have hPhiPeriodic : ∀ a b, a - b ∈ Λ.lattice → φ a = φ b := fun a b h => by
     rw [← sub_eq_zero, ← map_sub]
     exact (hPhiNonneg _).mpr h
   let e : (Fin 2 → ZMod p) →+ W.toAffine.Point :=
@@ -115,7 +115,7 @@ theorem exists_torsion_basis_weierstrass (hU : CompatiblePeriodPairExists) (hKey
       map_zero' := by simp [torsionPeriodArgument]
       map_add' := fun v w => by
         rw [← map_add]
-        apply hPhiEq13
+        apply hPhiPeriodic
         have key := (torsion_mem_lattice_iff Λ (v + w) ((v 0).val + (w 0).val : ℤ)
           ((v 1).val + (w 1).val : ℤ)).mpr ⟨by simp, by simp⟩
         have hsum : torsionPeriodArgument p Λ v + torsionPeriodArgument p Λ w =
@@ -126,7 +126,7 @@ theorem exists_torsion_basis_weierstrass (hU : CompatiblePeriodPairExists) (hKey
           ring
         rw [hsum]
         exact key }
-  have hKer : ∀ v, φ (torsionPeriodArgument p Λ v) = 0 → v = 0 := fun v h => by
+  have hPhiInj : ∀ v, φ (torsionPeriodArgument p Λ v) = 0 → v = 0 := fun v h => by
     have hWitness := (torsion_mem_lattice_iff Λ v 0 0).mp (by simpa using (hPhiNonneg _).mp h)
     funext i
     fin_cases i
@@ -142,14 +142,14 @@ theorem exists_torsion_basis_weierstrass (hU : CompatiblePeriodPairExists) (hKey
     rw [AddMonoidHom.mem_range]
     refine ⟨![(n : ZMod p), ((-m : ℤ) : ZMod p)], ?_⟩
     change φ _ = φ z
-    apply hPhiEq13
+    apply hPhiPeriodic
     have hz' : z = ((n : ℂ) * Λ.ω₂ - ((-m : ℤ) : ℂ) * Λ.ω₁) / p := by
-      rw [eq_div_iff hCp]
+      rw [eq_div_iff hPNeZero]
       push_cast
       linear_combination -hmn
     rw [hz']
     exact (torsion_mem_lattice_iff Λ _ n (-m)).mpr ⟨rfl, rfl⟩
-  exact ⟨Λ, e, hΛ, hMapAux4, (injective_iff_map_eq_zero e).mpr hKer, hsurj,
-    fun v hWitness => hPhi3 _ fun h => hWitness (hKer v ((hPhiNonneg _).mpr h))⟩
+  exact ⟨Λ, e, hΛ, hLatticeSpec, (injective_iff_map_eq_zero e).mpr hPhiInj, hsurj,
+    fun v hWitness => hPhi _ fun h => hWitness (hPhiInj v ((hPhiNonneg _).mpr h))⟩
 
 end ArithmeticResults

@@ -67,18 +67,18 @@ theorem exists_two_sided_gram_pairing_bound (hG : GramExistenceAndDeterminantCha
   refine ⟨max (∑ p : Fin (M + 1) × (Fin (n + 1) → Fin (M + 1)), |B p.1 p.2|)
     ((∑ i, ∑ p : Fin (M + 1) × (Fin (n + 1) → Fin (M + 1)), ‖c i p.1 p.2‖ ^ 2) *
       ((n + 1).factorial : ℝ)), ?_⟩
-  intro y importedIteratedJumpAckermannBound v z hNz2 hc hB
+  intro y importedIteratedJumpAckermannBound v z hz2 hc hB
   obtain ⟨hfac, -, -⟩ := (hG (M + 1) (n + 1)).1 importedIteratedJumpAckermannBound
   have hK : (1 : ℝ) ≤ ((n + 1).factorial : ℝ) := by
     exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hz : partner_orientation_spec (c 0) y importedIteratedJumpAckermannBound = z := by rw [hc 0, hNz2, one_mul]
-  have hzAux2 : normSq2 (fun i => v i * z) = ‖z‖ ^ 2 * normSq2 v := by
+  have hz : partner_orientation_spec (c 0) y importedIteratedJumpAckermannBound = z := by rw [hc 0, hz2, one_mul]
+  have hNormSqSmul : normSq2 (fun i => v i * z) = ‖z‖ ^ 2 * normSq2 v := by
     simp only [normSq2, norm_mul, mul_pow, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ => mul_comm _ _
   have hS : normSq2 y * normSq2 (columnMinor importedIteratedJumpAckermannBound) = ((n + 1).factorial : ℝ) * (normSq2 y * blockMinGram importedIteratedJumpAckermannBound) := by
     rw [← hfac]; ring
   have hy := norm_sq_nonneg y
-  have hEstimate2 : 0 ≤ blockMinGram importedIteratedJumpAckermannBound := by
+  have hNonneg : 0 ≤ blockMinGram importedIteratedJumpAckermannBound := by
     by_contra hneg
     have := mul_neg_of_pos_of_neg (by positivity : (0 : ℝ) < ((n + 1).factorial : ℝ))
       (not_le.mp hneg)
@@ -91,10 +91,10 @@ theorem exists_two_sided_gram_pairing_bound (hG : GramExistenceAndDeterminantCha
         (∑ p : Fin (M + 1) × (Fin (n + 1) → Fin (M + 1)), |B p.1 p.2|) * (‖z‖ ^ 2 * normSq2 v) := by
       rw [norm_sq_mul_minor_norm_sq_eq_sum, Finset.sum_mul]
       refine Finset.sum_le_sum fun p _ => (hB p.1 p.2).trans ?_
-      rw [hzAux2]
+      rw [hNormSqSmul]
       exact mul_le_mul_of_nonneg_right (le_abs_self _) hX
     calc normSq2 y * blockMinGram importedIteratedJumpAckermannBound ≤ ((n + 1).factorial : ℝ) * (normSq2 y * blockMinGram importedIteratedJumpAckermannBound) :=
-          le_mul_of_one_le_left (mul_nonneg hy hEstimate2) hK
+          le_mul_of_one_le_left (mul_nonneg hy hNonneg) hK
       _ = normSq2 y * normSq2 (columnMinor importedIteratedJumpAckermannBound) := hS.symm
       _ ≤ _ := h1
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_left _ _) hX
@@ -102,12 +102,12 @@ theorem exists_two_sided_gram_pairing_bound (hG : GramExistenceAndDeterminantCha
     have h2 : ‖z‖ ^ 2 * normSq2 v ≤
         (∑ i, ∑ p : Fin (M + 1) × (Fin (n + 1) → Fin (M + 1)), ‖c i p.1 p.2‖ ^ 2)      *
           (normSq2 y * normSq2 (columnMinor importedIteratedJumpAckermannBound)) := by
-      rw [← hzAux2, hsum, Finset.sum_mul]
+      rw [← hNormSqSmul, hsum, Finset.sum_mul]
       exact Finset.sum_le_sum fun i _ => norm_minor_pairing_sq_le (c i) y importedIteratedJumpAckermannBound
     calc ‖z‖ ^ 2 * normSq2 v ≤ _ := h2
       _ = ((∑ i, ∑ p : Fin (M + 1) × (Fin (n + 1) → Fin (M + 1)), ‖c i p.1 p.2‖        ^ 2) *
             ((n + 1).factorial : ℝ)) * (normSq2 y * blockMinGram importedIteratedJumpAckermannBound) := by
           rw [hS]; ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (mul_nonneg hy hEstimate2)
+      _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (mul_nonneg hy hNonneg)
 
 end ArithmeticCore.Hyperbolic2.TerminalPointwiseAssembly

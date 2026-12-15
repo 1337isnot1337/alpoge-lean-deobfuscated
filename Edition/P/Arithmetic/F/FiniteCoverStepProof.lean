@@ -11,9 +11,9 @@ open scoped NNReal
 
 theorem finite_cover_step : FiniteCoverStep := by
   classical
-  intro hC rescaledSupportFiber hR L Ω _ _ _ t hb N p ⟨a, ha0, hp⟩
-  obtain ⟨N', hNN', hParamEq2, -⟩ := rescaledSupportFiber L Ω t hb N {a}
-  have haN : a ∈ N'.1 := hParamEq2 a (Finset.mem_singleton_self a)
+  intro hC hClosure hR L Ω _ _ _ t hb N p ⟨a, ha0, hp⟩
+  obtain ⟨N', hNN', hMemN, -⟩ := hClosure L Ω t hb N {a}
+  have haN : a ∈ N'.1 := hMemN a (Finset.mem_singleton_self a)
   obtain ⟨hReduction, π, hsurj, hAgreement, hValEq⟩ := hR L Ω t hb N'
   have ha' : (⟨a, haN⟩ : N'.1) ≠ 0 := fun h => ha0 (congrArg Subtype.val h)
   have hfin := hC.finiteSupport2 L N'.1 ⟨a, haN⟩ ha'
@@ -27,13 +27,13 @@ theorem finite_cover_step : FiniteCoverStep := by
       apply h1
       have hlg := hValEq b ⟨a, haN⟩
       rw [h0, Int.cast_zero, zero_mul] at hlg
-      have hNonzero : (b.1 a : ℝ) ≠ 0 := by
+      have hAbsNeZero : (b.1 a : ℝ) ≠ 0 := by
         rw [NNReal.coe_ne_zero]
         exact (Valuation.ne_zero_iff _).2 ha0
-      have hlog : Real.log (b.1 a : ℝ) = 0 := by
+      have hLogZero : Real.log (b.1 a : ℝ) = 0 := by
         simpa [size2] using hlg
-      rcases Real.log_eq_zero.1 hlog with h | h | h
-      · exact absurd h hNonzero
+      rcases Real.log_eq_zero.1 hLogZero with h | h | h
+      · exact absurd h hAbsNeZero
       · exact_mod_cast h
       · exact absurd h (by have := (b.1 a).2; linarith)
     refine ⟨_, Finset.mem_image_of_mem _ hP, fun x hx => ?_⟩

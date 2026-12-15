@@ -24,8 +24,8 @@ private theorem bounded_rename5 {σ τ : Type} {g : ℕ} {P : MvPolynomial σ �
 
 private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {g g' : ℕ} {y : τ → K} {x : K} (h : g ≤ g')
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
-  obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hx
-  exact ⟨H, hHNonneg, bounded_mono19 h hErrorBound, hHx⟩
+  obtain ⟨H, hHNe10, hHSize, hHEval6⟩ := hx
+  exact ⟨H, hHNe10, bounded_mono19 h hHSize, hHEval6⟩
 
 private theorem aeval_comp_ringHom {σ K₁ K₂ : Type} [CommRing K₁] [CommRing K₂] (f : K₁ →+* K₂)
     (u : σ → K₁) (H : MvPolynomial σ ℤ) : aeval (f ∘ u) H = f (aeval u H) := by
@@ -37,13 +37,13 @@ private theorem alg_of_size_map_of_injective_reindex {σ τ K₁ K₂ : Type} [C
     (e : σ → τ) (he : Function.Injective e) {g : ℕ} {v : σ → K₁} {w : τ → K₂}
     (hw : ∀ i, w (e i) = f (v i)) {x : K₁}
     (h : AlgOfSize2 g v x) : AlgOfSize2 g w (f x) := by
-  obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := h
-  refine ⟨rename (Option.map e) H, ?_, bounded_rename5 hErrorBound _, ?_⟩
-  · exact (rename_injective _ (Option.map_injective he)).ne_iff.2 hHNonneg
+  obtain ⟨H, hHNe10, hHSize, hHEval6⟩ := h
+  refine ⟨rename (Option.map e) H, ?_, bounded_rename5 hHSize _, ?_⟩
+  · exact (rename_injective _ (Option.map_injective he)).ne_iff.2 hHNe10
   · rw [aeval_rename]
     have : (fun o : Option τ => o.elim (f x) w) ∘ Option.map e = f ∘ fun o : Option σ => o.elim x v := by
       funext o; cases o <;> simp [hw]
-    rw [this, aeval_comp_ringHom, hHx, map_zero]
+    rw [this, aeval_comp_ringHom, hHEval6, map_zero]
 
 private theorem alg_of_size_coord {τ K : Type} [CommRing K] (y : τ → K) (i : τ) : AlgOfSize2 2 y (y i) := by
   refine ⟨X none - X (some i), sub_ne_zero.2 ((X_injective (R := ℤ)).ne (by simp)), ?_, by simp⟩
@@ -75,19 +75,19 @@ private theorem totalDegree_eval2Hom_le {R S σ τ : Type} [CommSemiring R] [Com
 
 private theorem aeval_ne_zero_of_trailingCoeff {E K n : Type} [Field E] [Field K] [Algebra E K] (ζ : n → K) (T : Finset n)
     (P : MvPolynomial n E) (L : MvPolynomial T E) (W : Polynomial (MvPolynomial T E))
-    (hRoot5 : W.eval₂ (aeval fun t : T => ζ t).toRingHom (aeval (fun t : T => ζ t) L * aeval ζ P) = 0)
+    (hEvalZero80 : W.eval₂ (aeval fun t : T => ζ t).toRingHom (aeval (fun t : T => ζ t) L * aeval ζ P) = 0)
     (hx : aeval (fun t : T => ζ t) L * aeval ζ P ≠ 0) (L' : Type) [Field L'] [Algebra E L'] (y : n → L')
     (hy : SpecializesPolynomialRelations E ζ y) (hH : aeval (fun t : T => y t) W.trailingCoeff ≠ 0) : aeval y P ≠ 0 := by
   intro hP
   obtain ⟨m, hm⟩ : ∃ m, m = W.natTrailingDegree := ⟨_, rfl⟩
   obtain ⟨q, hq⟩ : Polynomial.X ^ m ∣ W :=
     Polynomial.X_pow_dvd_iff.2 fun _ hd => Polynomial.coeff_eq_zero_of_lt_natTrailingDegree (hm ▸ hd)
-  have hqPos2 : q.coeff 0 = W.trailingCoeff := by
+  have hCoeffZero : q.coeff 0 = W.trailingCoeff := by
     rw [Polynomial.trailingCoeff, ← hm, hq]
     simp [Polynomial.coeff_X_pow_mul']
-  have hEvalQ2 : q.eval₂ (aeval fun t : T => ζ t).toRingHom (aeval (fun t : T => ζ t) L * aeval ζ P) = 0 := by
-    rw [hq, Polynomial.eval₂_mul, Polynomial.eval₂_X_pow] at hRoot5
-    exact (mul_eq_zero.1 hRoot5).resolve_left (pow_ne_zero _ hx)
+  have hEvalZero : q.eval₂ (aeval fun t : T => ζ t).toRingHom (aeval (fun t : T => ζ t) L * aeval ζ P) = 0 := by
+    rw [hq, Polynomial.eval₂_mul, Polynomial.eval₂_X_pow] at hEvalZero80
+    exact (mul_eq_zero.1 hEvalZero80).resolve_left (pow_ne_zero _ hx)
   have key : ∀ {A : Type} [CommRing A] [Algebra E A] (v : n → A),
       aeval v ((q.map (rename (Subtype.val : T → n)).toRingHom).eval (rename Subtype.val L * P)) =
         q.eval₂ (aeval fun t : T => v t).toRingHom (aeval v (rename Subtype.val L * P)) := by
@@ -97,8 +97,8 @@ private theorem aeval_ne_zero_of_trailingCoeff {E K n : Type} [Field E] [Field K
     exact MvPolynomial.ringHom_ext (fun r => by simp) fun i => by simp
   have h1 := key ζ
   rw [map_mul, aeval_rename] at h1
-  have h2 := hy _ (h1.trans hEvalQ2)
-  rw [key, map_mul, hP, mul_zero, Polynomial.eval₂_at_zero, hqPos2] at h2
+  have h2 := hy _ (h1.trans hEvalZero)
+  rw [key, map_mul, hP, mul_zero, Polynomial.eval₂_at_zero, hCoeffZero] at h2
   exact hH h2
 
 private theorem exponent_le_sum_exponents {n : Type} (s : n →₀ ℕ) (l : n) : s l ≤ s.sum fun _ e => e := by
@@ -132,8 +132,8 @@ private theorem exists_monic_annihilator {G : ℕ → ℕ} (hG : Good G) (hL : S
   classical
   set b := g + d + 1
   have hgb : g ≤ b := by omega
-  have hIndep4 : AlgebraicIndependent ℚ fun t : T => ζ t := hind.restrictScalars (algebraMap ℚ E).injective
-  have hIndependent8 : AlgebraicIndependent ℤ fun t : T => ζ t := hind.restrictScalars (algebraMap ℤ E).injective_int
+  have hIndepQ : AlgebraicIndependent ℚ fun t : T => ζ t := hind.restrictScalars (algebraMap ℚ E).injective
+  have hIndepZ : AlgebraicIndependent ℤ fun t : T => ζ t := hind.restrictScalars (algebraMap ℤ E).injective_int
   have hrel : ∀ l, ∃ R : MvPolynomial (Option T) ℤ, R ≠ 0 ∧ Bounded2 g R ∧
       aeval (fun o : Option T => o.elim (ζ l) fun t : T => ζ t) R = 0 := hsize
   choose R hSizePos2 hRb hRescale using hrel
@@ -143,11 +143,11 @@ private theorem exists_monic_annihilator {G : ℕ → ℕ} (hG : Good G) (hL : S
     have hNonzero : c l ≠ 0 := by
       simp only [hc, ne_eq, Polynomial.leadingCoeff_eq_zero]
       exact fun h => hSizePos2 l ((optionEquivLeft ℤ T).injective (h.trans (map_zero _).symm))
-    exact hNonzero ((injective_iff_map_eq_zero _).1 hIndependent8 _ h)
+    exact hNonzero ((injective_iff_map_eq_zero _).1 hIndepZ _ h)
   have hcb : ∀ l, Bounded2 g (c l) := fun l =>
     ((polynomial_bound_properties2 T T g g 0 0).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 (R l) (hRb l)).2 _
-  set termValue : MvPolynomial T ℤ := (∏ l, c l) ^ d with hLinearAux2
-  have hEvalNeZero22 : aeval (fun t : T => ζ t) termValue ≠ 0 := by
+  set denomProd : MvPolynomial T ℤ := (∏ l, c l) ^ d with hLinearAux2
+  have hEvalNeZero22 : aeval (fun t : T => ζ t) denomProd ≠ 0 := by
     simp only [hLinearAux2, map_pow, map_prod]
     exact pow_ne_zero _ (Finset.prod_ne_zero_iff.2 fun l _ => hc0 l)
   let A := MvPolynomial P.support K
@@ -156,7 +156,7 @@ private theorem exists_monic_annihilator {G : ℕ → ℕ} (hG : Good G) (hL : S
   haveI : CharZero K' := (RingHom.charZero_iff hι).1 inferInstance
   let y : P.support ⊕ T → K' := Sum.elim (fun s => ι (X s)) fun t => ι (C (ζ t))
   have hy : AlgebraicIndependent ℚ y := by
-    have h1 := AlgebraicIndependent.sumElim_comp hIndep4 (MvPolynomial.algebraicIndependent_X P.support K)
+    have h1 := AlgebraicIndependent.sumElim_comp hIndepQ (MvPolynomial.algebraicIndependent_X P.support K)
     have key : ∀ p : MvPolynomial (P.support ⊕ T) ℚ,
         aeval y p = ι (aeval (Sum.elim X (algebraMap K A ∘ fun t : T => ζ t)) p) := by
       intro p
@@ -168,24 +168,24 @@ private theorem exists_monic_annihilator {G : ℕ → ℕ} (hG : Good G) (hL : S
     show Function.Injective (aeval y)
     intro p q hpq
     exact h1 (hι (by rw [← key, ← key]; exact hpq))
-  let BoundedEntries2 : IndependentParameterField := { K := K', τ := P.support ⊕ T, y := y, indep := hy }
+  let towerData : IndependentParameterField := { K := K', τ := P.support ⊕ T, y := y, indep := hy }
   let w : n ⊕ P.support → K' := Sum.elim (fun l => ι (C (ζ l))) fun s => ι (X s)
-  have hIter6 : 2 ≤ G^[3] b := le_trans (by norm_num) ((hG.thousand_le_iterate b).trans (hG.iterate_growth_le_tower (by norm_num) le_rfl))
-  have hw : ∀ i, AlgOfSize2 (G^[3] b) BoundedEntries2.y (w i) := by
+  have hTwoLe : 2 ≤ G^[3] b := le_trans (by norm_num) ((hG.thousand_le_iterate b).trans (hG.iterate_growth_le_tower (by norm_num) le_rfl))
+  have hw : ∀ i, AlgOfSize2 (G^[3] b) towerData.y (w i) := by
     rintro (l | s)
     · exact alg_of_size_mono2 (hgb.trans (hG.le_growth_iterate 3 b))
         (alg_of_size_map_of_injective_reindex (ι.comp C) Sum.inr Sum.inr_injective (fun _ => rfl) (hsize l))
-    · exact alg_of_size_mono2 hIter6 (alg_of_size_coord y (Sum.inl s))
-  set xA : A := C (aeval (fun t : T => ζ t) termValue) *
+    · exact alg_of_size_mono2 hTwoLe (alg_of_size_coord y (Sum.inl s))
+  set xA : A := C (aeval (fun t : T => ζ t) denomProd) *
     ∑ s : P.support, X s * C (aeval ζ (monomial (s : n →₀ ℕ) (1 : E)))
     with hxA
-  let a : MvPolynomial (n ⊕ P.support) ℤ := rename (fun t : T => (Sum.inl t.1 : n ⊕ P.support)) termValue *
+  let a : MvPolynomial (n ⊕ P.support) ℤ := rename (fun t : T => (Sum.inl t.1 : n ⊕ P.support)) denomProd *
     ∑ s : P.support, X (Sum.inr s) * rename Sum.inl (monomial (s : n →₀ ℕ) (1 : ℤ))
   have haw : aeval w a = ι xA := by
-    have e1 : aeval w (rename (fun t : T => (Sum.inl t.1 : n ⊕ P.support)) termValue) =
-        ι (C (aeval (fun t : T => ζ t) termValue)) := by
+    have e1 : aeval w (rename (fun t : T => (Sum.inl t.1 : n ⊕ P.support)) denomProd) =
+        ι (C (aeval (fun t : T => ζ t) denomProd)) := by
       rw [aeval_rename]
-      exact aeval_comp_ringHom (ι.comp C) (fun t : T => ζ t) termValue
+      exact aeval_comp_ringHom (ι.comp C) (fun t : T => ζ t) denomProd
     have e2 : ∀ s : P.support, aeval w (X (Sum.inr s) * rename Sum.inl (monomial (s : n →₀ ℕ) (1 : ℤ))) =
         ι (X s * C (aeval ζ (monomial (s : n →₀ ℕ) (1 : E)))) := by
       intro s
@@ -197,9 +197,9 @@ private theorem exists_monic_annihilator {G : ℕ → ℕ} (hG : Good G) (hL : S
   have hS := card_support_le_of_card_total_degree_le P hn hd
   have hab : Bounded2 (G^[3] b) a := by
     have hProdBound := ((polynomial_bound_properties2 T n g g 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1 Finset.univ c fun l _ => hcb l).2
-    have hPowBound8 := (polynomial_bound_properties2 T T (Finset.univ.card * g) 0 (∏ l, c l) 0).2.2.2.2.2.2.2.1 hProdBound d
-    have hRename := bounded_rename5 hPowBound8 fun t : T => (Sum.inl t.1 : n ⊕ P.support)
-    have hPointwise : ∀ s : P.support, Bounded2 (1 + d)
+    have hPowBound := (polynomial_bound_properties2 T T (Finset.univ.card * g) 0 (∏ l, c l) 0).2.2.2.2.2.2.2.1 hProdBound d
+    have hRename := bounded_rename5 hPowBound fun t : T => (Sum.inl t.1 : n ⊕ P.support)
+    have hMonomBounded : ∀ s : P.support, Bounded2 (1 + d)
         (X (Sum.inr s) * rename Sum.inl (monomial (s : n →₀ ℕ) (1 : ℤ)) :
           MvPolynomial (n ⊕ P.support) ℤ) := by
       intro s
@@ -209,7 +209,7 @@ private theorem exists_monic_annihilator {G : ℕ → ℕ} (hG : Good G) (hL : S
       exact (polynomial_bound_properties2 (n ⊕ P.support) n 1 d _ _).2.2.2.2.2.2.1
         ((polynomial_bound_properties2 (n ⊕ P.support) n 1 1 0 0).2.2.1 _) (bounded_rename5 hm Sum.inl)
     have hsum := ((polynomial_bound_properties2 (n ⊕ P.support) P.support (1 + d) 0 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1 Finset.univ _
-      fun s _ => hPointwise s).1
+      fun s _ => hMonomBounded s).1
     have hmul := (polynomial_bound_properties2 (n ⊕ P.support) n _ _ _ _).2.2.2.2.2.2.1 hRename hsum
     refine bounded_mono19 ?_ hmul
     simp only [Finset.card_univ]
@@ -221,7 +221,7 @@ private theorem exists_monic_annihilator {G : ℕ → ℕ} (hG : Good G) (hL : S
     exact hG.val_add_le h2 h4
   have hq : QuotOfSize2 (G^[3] b) w (ι xA) :=
     ⟨a, 1, hab, ⟨by simp, by simp [Nat.one_le_two_pow]⟩, by simp, by simp [haw]⟩
-  have hx := (hL.2.1 BoundedEntries2 (G^[3] b) (n ⊕ P.support)).1 w (ι xA) hw hq
+  have hx := (hL.2.1 towerData (G^[3] b) (n ⊕ P.support)).1 w (ι xA) hw hq
   rw [← Function.iterate_succ_apply' G 3 b] at hx
   let c₀ : Empty → K' := fun i => i.elim
   have hcard : Fintype.card (P.support ⊕ T) ≤ G^[4] b := by
@@ -229,39 +229,39 @@ private theorem exists_monic_annihilator {G : ℕ → ℕ} (hG : Good G) (hL : S
     have hT : Fintype.card T ≤ G^[1] b :=
       ((Fintype.card_subtype_le _).trans (hn.trans hgb)).trans (hG.le_growth_iterate 1 b)
     exact hG.up (hG.val_add_le (hS.trans (hG.twice_pow_le (i := 0) (by omega : d + 1 ≤ b) hgb)) hT) (by norm_num)
-  have hFrameCond : BoundedEntries2.StructuralData (G^[4] b) y :=
-    ⟨hcard, hcard, fun i => alg_of_size_mono2 (hIter6.trans (hG.iterate_growth_le_tower (by norm_num) le_rfl)) (alg_of_size_coord y i)⟩
-  have hGraded8 : BoundedEntries2.StructuralData (G^[4] b) c₀ := ⟨hcard, by simp, fun i => i.elim⟩
+  have hYFamily : towerData.StructuralData (G^[4] b) y :=
+    ⟨hcard, hcard, fun i => alg_of_size_mono2 (hTwoLe.trans (hG.iterate_growth_le_tower (by norm_num) le_rfl)) (alg_of_size_coord y i)⟩
+  have hCFamily : towerData.StructuralData (G^[4] b) c₀ := ⟨hcard, by simp, fun i => i.elim⟩
   have hint : IsIntegral (Algebra.adjoin (gen c₀) (Set.range y)) (ι xA) := by
-    set upperThreshold := Algebra.adjoin (gen c₀) (Set.range y)
-    let θ : MvPolynomial T ℤ →+* upperThreshold :=
-      eval₂Hom (Int.castRingHom upperThreshold) fun t => ⟨y (Sum.inr t), Algebra.subset_adjoin ⟨_, rfl⟩⟩
-    have hθ : ∀ p, ((θ p : upperThreshold) : K') = ι (C (aeval (fun t : T => ζ t) p)) := by
+    set adjoinRing := Algebra.adjoin (gen c₀) (Set.range y)
+    let θ : MvPolynomial T ℤ →+* adjoinRing :=
+      eval₂Hom (Int.castRingHom adjoinRing) fun t => ⟨y (Sum.inr t), Algebra.subset_adjoin ⟨_, rfl⟩⟩
+    have hθ : ∀ p, ((θ p : adjoinRing) : K') = ι (C (aeval (fun t : T => ζ t) p)) := by
       intro p
-      have e : (upperThreshold.val.toRingHom.comp θ) = (ι.comp C).comp (aeval fun t : T => ζ t).toRingHom :=
+      have e : (adjoinRing.val.toRingHom.comp θ) = (ι.comp C).comp (aeval fun t : T => ζ t).toRingHom :=
         MvPolynomial.ringHom_ext (fun r => by simp [θ]) fun t => by simp [θ, y]
       exact RingHom.congr_fun e p
-    have hζ : ∀ l, IsIntegral upperThreshold ((θ (c l) : K') * ι (C (ζ l))) := by
+    have hζ : ∀ l, IsIntegral adjoinRing ((θ (c l) : K') * ι (C (ζ l))) := by
       intro l
       have hNonzero : θ (c l) ≠ 0 := fun h => hc0 l (C_injective P.support K (hι
         (show ι (C (aeval (fun t : T => ζ t) (c l))) = ι (C 0) by rw [← hθ, h]; simp)))
-      have homogeneousEvaluation : ((optionEquivLeft ℤ T (R l)).map θ).eval₂ (algebraMap upperThreshold K') (ι (C (ζ l))) = 0 := by
+      have homogeneousEvaluation : ((optionEquivLeft ℤ T (R l)).map θ).eval₂ (algebraMap adjoinRing K') (ι (C (ζ l))) = 0 := by
         rw [Polynomial.eval₂_map]
-        have e : (algebraMap upperThreshold K').comp θ = (ι.comp C).comp (aeval fun t : T => ζ t).toRingHom :=
+        have e : (algebraMap adjoinRing K').comp θ = (ι.comp C).comp (aeval fun t : T => ζ t).toRingHom :=
           RingHom.ext hθ
         rw [e, show ι (C (ζ l)) = (ι.comp C) (ζ l) from rfl, ← Polynomial.hom_eval₂, ← aeval_option_eq_eval_option_equiv_left3,
           hRescale l, map_zero]
-      have h := (algebraMap upperThreshold K').isIntegralElem_leadingCoeff_mul _ _ homogeneousEvaluation
+      have h := (algebraMap adjoinRing K').isIntegralElem_leadingCoeff_mul _ _ homogeneousEvaluation
       rw [Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero θ (p := optionEquivLeft ℤ T (R l)) hNonzero] at h
       exact h
-    have hℓ : ∀ l, IsIntegral upperThreshold ((∏ l', (θ (c l') : K')) * ι (C (ζ l))) := by
+    have hℓ : ∀ l, IsIntegral adjoinRing ((∏ l', (θ (c l') : K')) * ι (C (ζ l))) := by
       intro l
       rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ l), mul_comm (θ (c l) : K'), mul_assoc]
-      exact (IsIntegral.prod _ fun l' _ => isIntegral_algebraMap (R := upperThreshold) (x := θ (c l'))).mul (hζ l)
-    have hxRep : ι xA = ∑ s : P.support, ι (X s) *
+      exact (IsIntegral.prod _ fun l' _ => isIntegral_algebraMap (R := adjoinRing) (x := θ (c l'))).mul (hζ l)
+    have hXExpand : ι xA = ∑ s : P.support, ι (X s) *
         ((∏ l, (θ (c l) : K')) ^ (d - (s : n →₀ ℕ).sum fun _ e => e) *
         ∏ l ∈ (s : n →₀ ℕ).support, ((∏ l', (θ (c l') : K')) * ι (C (ζ l))) ^ (s : n →₀ ℕ) l) := by
-      have hDenEval2 : ι (C (aeval (fun t : T => ζ t) termValue)) = (∏ l, (θ (c l) : K')) ^ d := by
+      have hDenEval2 : ι (C (aeval (fun t : T => ζ t) denomProd)) = (∏ l, (θ (c l) : K')) ^ d := by
         simp only [hLinearAux2, map_pow, map_prod, hθ]
       rw [hxA, map_mul, hDenEval2, map_sum, Finset.mul_sum]
       refine Finset.sum_congr rfl fun s _ => ?_
@@ -278,14 +278,14 @@ private theorem exists_monic_annihilator {G : ℕ → ℕ} (hG : Good G) (hL : S
       rw [hs']
       congr 1
       simp [aeval_monomial, Finsupp.prod, map_prod]
-    rw [hxRep]
+    rw [hXExpand]
     refine IsIntegral.sum _ fun s _ => ?_
-    refine (isIntegral_algebraMap (R := upperThreshold)
-      (x := (⟨ι (X s), Algebra.subset_adjoin ⟨Sum.inl s, rfl⟩⟩ : upperThreshold))).mul ?_
-    exact ((IsIntegral.prod _ fun l _ => isIntegral_algebraMap (R := upperThreshold) (x := θ (c l))).pow _).mul
+    refine (isIntegral_algebraMap (R := adjoinRing)
+      (x := (⟨ι (X s), Algebra.subset_adjoin ⟨Sum.inl s, rfl⟩⟩ : adjoinRing))).mul ?_
+    exact ((IsIntegral.prod _ fun l _ => isIntegral_algebraMap (R := adjoinRing) (x := θ (c l))).pow _).mul
       (IsIntegral.prod _ fun l _ => (hℓ l).pow _)
-  obtain ⟨W₀, hWMonic2, -, hWZero4, hWMinimal⟩ :=
-    hL.2.2.2.2.2.2.2.2.2.2.1 BoundedEntries2 (G^[4] b) Empty (P.support ⊕ T) c₀ y (ι xA) hGraded8 hFrameCond hx hint
+  obtain ⟨W₀, hW0Spec, -, hWZero4, hWMinimal⟩ :=
+    hL.2.2.2.2.2.2.2.2.2.2.1 towerData (G^[4] b) Empty (P.support ⊕ T) c₀ y (ι xA) hCFamily hYFamily hx hint
   have hbot : gen c₀ ≤ ⊥ := IntermediateField.adjoin_le_iff.2 (by rintro _ ⟨i, _⟩; exact i.elim)
   let ρ : gen c₀ →+* ℚ :=
     (IntermediateField.botEquiv ℚ K').toRingHom.comp (IntermediateField.inclusion hbot).toRingHom
@@ -295,10 +295,10 @@ private theorem exists_monic_annihilator {G : ℕ → ℕ} (hG : Good G) (hL : S
     rw [IntermediateField.botEquiv_symm] at e
     have e' := congrArg (fun z : (⊥ : IntermediateField ℚ K') => (z : K')) e
     simpa [ρ] using e'.symm
-  refine ⟨W₀.map (MvPolynomial.map ρ), termValue, hWMonic2.map _, fun k => ?_, hEvalNeZero22, ?_⟩
-  · have hMapEq12 : (MvPolynomial.map ρ : MvPolynomial (P.support ⊕ T) (gen c₀) →+* _) =
+  refine ⟨W₀.map (MvPolynomial.map ρ), denomProd, hW0Spec.map _, fun k => ?_, hEvalNeZero22, ?_⟩
+  · have hMapEq : (MvPolynomial.map ρ : MvPolynomial (P.support ⊕ T) (gen c₀) →+* _) =
         eval₂Hom (C.comp ρ) X := MvPolynomial.ringHom_ext (fun r => by simp) fun i => by simp
-    rw [Polynomial.coeff_map, hMapEq12]
+    rw [Polynomial.coeff_map, hMapEq]
     have h5 : G (G^[4] b) = G^[5] b := (Function.iterate_succ_apply' G 4 b).symm
     exact (totalDegree_eval2Hom_le (C.comp ρ) (fun r => by simp) X (fun i => by simp) _).trans
       (h5 ▸ (hWZero4 k).1)
@@ -310,7 +310,7 @@ private theorem exists_monic_annihilator {G : ℕ → ℕ} (hG : Good G) (hL : S
         RingHom.coe_coe, aeval_C]
       rw [IntermediateField.algebraMap_apply, hρ r]
       exact RingHom.congr_fun (RingHom.ext_rat ((ι.comp C).comp (algebraMap ℚ K)) (algebraMap ℚ K')) (ρ r)
-    · cases i <;> simp [y, BoundedEntries2]
+    · cases i <;> simp [y, towerData]
 
 theorem exists_nonvanishing_witness {G : ℕ → ℕ} (hG : Good G) (hL : Size2.BoxEstimates G) {E K n : Type} [Field E] [CharZero E]
     [Field K] [Algebra E K] [Fintype n] (ζ : n → K) (T : Finset n) {g d : ℕ} (hn : Fintype.card n ≤ g)
@@ -320,7 +320,7 @@ theorem exists_nonvanishing_witness {G : ℕ → ℕ} (hG : Good G) (hL : Size2.
       ∀ (L : Type) [Field L] [Algebra E L] (y : n → L), SpecializesPolynomialRelations E ζ y →
         aeval (fun t : T => y t) H ≠ 0 → aeval y P ≠ 0 := by
   haveI : CharZero K := charZero_of_injective_algebraMap (algebraMap E K).injective
-  obtain ⟨W, L, hW, hTotalDegLe, hLBound, hWx⟩ := exists_monic_annihilator hG hL ζ T hn hind hsize P hd
+  obtain ⟨W, L, hW, hWBound, hLBound, hWx⟩ := exists_monic_annihilator hG hL ζ T hn hind hsize P hd
   let φ : MvPolynomial (P.support ⊕ T) ℚ →+* MvPolynomial T E :=
     eval₂Hom ((C : E →+* MvPolynomial T E).comp (algebraMap ℚ E)) (Sum.elim (fun s => C (P.coeff s)) X)
   let L₁ : MvPolynomial T E := MvPolynomial.map (algebraMap ℤ E) L
@@ -328,7 +328,7 @@ theorem exists_nonvanishing_witness {G : ℕ → ℕ} (hG : Good G) (hL : Size2.
   refine ⟨(W.map φ).trailingCoeff, mt Polynomial.trailingCoeff_eq_zero.1 (hW.map φ).ne_zero, ?_, ?_⟩
   · rw [Polynomial.trailingCoeff, Polynomial.coeff_map]
     refine (totalDegree_eval2Hom_le _ (fun r => by simp) _ (by rintro (_ | _) <;> simp) _).trans ?_
-    exact (hTotalDegLe _).trans (hG.iterate_growth_le_tower (by norm_num) le_rfl)
+    exact (hWBound _).trans (hG.iterate_growth_le_tower (by norm_num) le_rfl)
   · intro L' _ _ y hy hH
     refine aeval_ne_zero_of_trailingCoeff ζ T P L₁ (W.map φ) ?_ (by rw [hL₁]; exact mul_ne_zero hLBound hP) L' y hy hH
     let ev : MvPolynomial P.support K →+* K := (aeval fun s : P.support => algebraMap E K (P.coeff s)).toRingHom
@@ -339,7 +339,7 @@ theorem exists_nonvanishing_witness {G : ℕ → ℕ} (hG : Good G) (hL : Size2.
       refine MvPolynomial.ringHom_ext (fun r => ?_) fun i => ?_
       · simp [ev, φ]
       · cases i <;> simp [ev, φ]
-    have hVal2 : ev (C (aeval (fun t : T => ζ t) L) *
+    have hEvalEq : ev (C (aeval (fun t : T => ζ t) L) *
         ∑ s : P.support, X s * C (aeval ζ (monomial (s : n →₀ ℕ) (1 : E)))) =
           aeval (fun t : T => ζ t) L₁ * aeval ζ P := by
       simp only [ev, hL₁, map_mul, map_sum, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_C, aeval_X]
@@ -347,7 +347,7 @@ theorem exists_nonvanishing_witness {G : ℕ → ℕ} (hG : Good G) (hL : Size2.
       conv_rhs => rw [P.as_sum, map_sum, ← Finset.sum_coe_sort P.support]
       refine Finset.sum_congr rfl fun s _ => ?_
       simp [aeval_monomial, mul_comm]
-    rw [Polynomial.eval₂_map, ← hcomp, ← hVal2]
+    rw [Polynomial.eval₂_map, ← hcomp, ← hEvalEq]
     exact homogeneousEvaluation
 
 end ArithmeticResults.LogCotangent2.BoundedTranslatesFromSpecialisation

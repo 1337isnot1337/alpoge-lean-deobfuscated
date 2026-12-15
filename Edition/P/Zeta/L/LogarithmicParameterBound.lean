@@ -13,7 +13,7 @@ noncomputable section
 
 namespace ZetaTheory.Probabilistic.LogBound
 
-theorem graded_piece_map_le (logCoeff : ℝ) {k radius8 a H : ℕ} (hk : 1 ≤ k) (hOneLeRadius2 : 1 ≤ radius8) (ha : 1 ≤ a) (hH : 1 ≤ H) {SL : ℝ}
+theorem log_cost_le_quadratic_bound (logCoeff : ℝ) {k radius8 a H : ℕ} (hk : 1 ≤ k) (hOneLeRadius2 : 1 ≤ radius8) (ha : 1 ≤ a) (hH : 1 ≤ H) {SL : ℝ}
     (hSLBound : SL ≤ k * (k * Real.log (2 * H))) :
     (k * (2 * radius8 : ℕ) ^ 2 * Real.log 4 + logCoeff * (k * (2 * radius8) : ℕ) * Real.log (2 * (k * (2 * radius8) : ℕ))) +
         Real.log a * (k * radius8) + 2 * (2 * radius8 : ℕ) * SL +

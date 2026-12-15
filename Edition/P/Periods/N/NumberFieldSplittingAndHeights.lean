@@ -44,12 +44,12 @@ variable {n : ℕ} {K : AlgebraicIntermediateField2} [NumberField K] {β : Modul
 include table
 
 theorem coords_mem_bounded_of_height {H : ℕ} {v : Fin n → ℚ} (h : IsHeightBounded2 H (∑ i, v i • β i : K)) :
-    v ∈ FrameGramIdentities.boundedRationalCoordinates T ((H + 1) ^ (3 * n)) := by
+    v ∈ hDenominator2.boundedRationalCoordinates T ((H + 1) ^ (3 * n)) := by
   obtain ⟨P, P₀, -, size, zero⟩ := h
   obtain ⟨d, d₀, le, int, conj⟩ := exists_denominator_of_small_root (z := ∑ i, v i • β i) P₀ size
     ((algebraMap K AlgebraicClosureRat).injective (((aeval_algebraMap_apply AlgebraicClosureRat _ P).symm.trans zero).trans
       (map_zero _).symm))
-  refine FrameGramIdentities.mem_coordinate_bounds_of_mul_height table ((mul_height_le_of_integral_mul d₀ (by exact_mod_cast H.succ_pos) (by
+  refine hDenominator2.mem_coordinate_bounds_of_mul_height table ((mul_height_le_of_integral_mul d₀ (by exact_mod_cast H.succ_pos) (by
     exact_mod_cast le.trans H.le_succ)
     int conj).trans_eq ?_)
   rw [Module.finrank_eq_card_basis β, Fintype.card_fin, Nat.cast_pow]

@@ -36,9 +36,9 @@ private theorem wp_and_deriv_double (M : PeriodPair) {z : ℂ} (hz : z ∉ M.lat
   have hw : ∀ᶠ w in 𝓝[≠] z, w ∉ M.lattice :=
     nhdsWithin_le_nhds (M.isClosed_lattice.isOpen_compl.mem_nhds hz)
   have hNonzero : ∀ᶠ w in 𝓝[≠] z, w ≠ z := self_mem_nhdsWithin
-  have hsAux7 : ∀ᶠ w in 𝓝[≠] z, slope M.weierstrassP z w ≠ 0 := hs.eventually_ne hY
-  have hGood : ∀ᶠ w in 𝓝[≠] z, w ∉ M.lattice ∧ w ≠ z ∧ M.weierstrassP z ≠ M.weierstrassP w := by
-    filter_upwards [hw, hNonzero, hsAux7] with w h₁ h₂ h₃
+  have hSlopeNe : ∀ᶠ w in 𝓝[≠] z, slope M.weierstrassP z w ≠ 0 := hs.eventually_ne hY
+  have hEventNe : ∀ᶠ w in 𝓝[≠] z, w ∉ M.lattice ∧ w ≠ z ∧ M.weierstrassP z ≠ M.weierstrassP w := by
+    filter_upwards [hw, hNonzero, hSlopeNe] with w h₁ h₂ h₃
     refine ⟨h₁, h₂, fun h ↦ h₃ ?_⟩
     rw [slope_def_field, h, sub_self, zero_div]
   have hl : Tendsto (fun w ↦ weierstrassSecantSlope M z w) (𝓝[≠] z)
@@ -47,15 +47,15 @@ private theorem wp_and_deriv_double (M : PeriodPair) {z : ℂ} (hz : z ∉ M.lat
     filter_upwards [hNonzero] with w hwz
     simp only [Pi.div_apply, slope_def_field, weierstrassSecantSlope]
     rw [div_div_div_cancel_right₀ (sub_ne_zero.2 hwz), ← neg_div_neg_eq, neg_sub, neg_sub]
-  have hAdd2 : Tendsto (fun w ↦ z + w) (𝓝[≠] z) (𝓝 (z + z)) :=
+  have hTendAdd : Tendsto (fun w ↦ z + w) (𝓝[≠] z) (𝓝 (z + z)) :=
     ((continuous_const.add continuous_id).tendsto' z (z + z) rfl).mono_left nhdsWithin_le_nhds
   have hPz : Tendsto M.weierstrassP (𝓝[≠] z) (𝓝 (M.weierstrassP z)) :=
     hP.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-  have hGeneratedAux : Tendsto (fun w ↦ M.weierstrassP (z + w)) (𝓝[≠] z) (𝓝 (M.weierstrassP (z + z))) :=
-    hQ.continuousAt.tendsto.comp hAdd2
-  have hPowNonnegQ : Tendsto (fun w ↦ M.derivWeierstrassP (z + w)) (𝓝[≠] z)
+  have hTendP : Tendsto (fun w ↦ M.weierstrassP (z + w)) (𝓝[≠] z) (𝓝 (M.weierstrassP (z + z))) :=
+    hQ.continuousAt.tendsto.comp hTendAdd
+  have hTendDeriv : Tendsto (fun w ↦ M.derivWeierstrassP (z + w)) (𝓝[≠] z)
       (𝓝 (M.derivWeierstrassP (z + z))) :=
-    hQ'.continuousAt.tendsto.comp hAdd2
+    hQ'.continuousAt.tendsto.comp hTendAdd
   have hl' : (12 * M.weierstrassP z ^ 2 - M.g₂) / (2 * M.derivWeierstrassP z) =
       (6 * M.weierstrassP z ^ 2 - M.g₂ / 2) / M.derivWeierstrassP z := by
     field_simp
@@ -64,15 +64,15 @@ private theorem wp_and_deriv_double (M : PeriodPair) {z : ℂ} (hz : z ∉ M.lat
   have hx : M.weierstrassP (z + z) = ((6 * M.weierstrassP z ^ 2 - M.g₂ / 2) /
       M.derivWeierstrassP z) ^ 2 / 4 - 2 * M.weierstrassP z := by
     have hlim := (((hl.pow 2).div_const 4).sub (tendsto_const_nhds (x := M.weierstrassP z))).sub hPz
-    refine (tendsto_nhds_unique (hGeneratedAux.congr' ?_) hlim).trans (by ring)
-    filter_upwards [hGood] with w hg
+    refine (tendsto_nhds_unique (hTendP.congr' ?_) hlim).trans (by ring)
+    filter_upwards [hEventNe] with w hg
     exact weierstrassP_add_of_fiber_deriv_pole weierstrassP_surjective_and_fibers weierstrassP_derivative_identities
       weierstrass_pole_limits M z w hz hg.1 hg.2.2
   refine ⟨hx, ?_⟩
   have hlim := ((tendsto_const_nhds (x := M.derivWeierstrassP z)).add
-    (hl.mul (hGeneratedAux.sub (tendsto_const_nhds (x := M.weierstrassP z))))).neg
-  refine tendsto_nhds_unique (hPowNonnegQ.congr' ?_) hlim
-  filter_upwards [hGood] with w hg
+    (hl.mul (hTendP.sub (tendsto_const_nhds (x := M.weierstrassP z))))).neg
+  refine tendsto_nhds_unique (hTendDeriv.congr' ?_) hlim
+  filter_upwards [hEventNe] with w hg
   exact addition_to_derivative_addition weierstrassP_derivative_identities
     (weierstrassP_add_of_fiber_deriv_pole weierstrassP_surjective_and_fibers weierstrassP_derivative_identities
       weierstrass_pole_limits) M z w hz hg.1 hg.2.2

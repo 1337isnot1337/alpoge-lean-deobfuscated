@@ -22,10 +22,10 @@ private theorem finite_root_and_pole_places (R : Finset F) {x : F} (hx : x ∉ R
   have hρ : ∀ ρ ∈ (R : Set F),
       {v : HeightOneSpectrum (𝓞 F) | v.valuation F (x - ρ) < 1}.Finite := by
     intro ρ hρ
-    have hNonzero : x - ρ ≠ 0 := sub_ne_zero.mpr fun h => hx (h ▸ hρ)
+    have hSubRootNeZero : x - ρ ≠ 0 := sub_ne_zero.mpr fun h => hx (h ▸ hρ)
     refine (HeightOneSpectrum.Support.finite (𝓞 F) (x - ρ)⁻¹).subset fun v hWitness => ?_
     change 1 < v.valuation F (x - ρ)⁻¹
-    rwa [Valuation.one_lt_val_iff _ (inv_ne_zero hNonzero), inv_inv]
+    rwa [Valuation.one_lt_val_iff _ (inv_ne_zero hSubRootNeZero), inv_inv]
   refine ((HeightOneSpectrum.Support.finite (𝓞 F) x).union
     (R.finite_toSet.biUnion hρ)).subset ?_
   rintro v (hWitness | ⟨ρ, hρ, hWitness⟩)
@@ -61,15 +61,15 @@ private theorem product_radical_le_root_radical (R : Finset F) {x : F} (hx : x �
     · exact Real.log_natCast_nonneg _
     · exact le_rfl
 
-private theorem root_height_bound_aux {G : ℕ → ℕ} {g₀ g g₁ : ℕ} (hProdBound : RootProductCoefficientHeightBound)
-    (hSAux : NumberFieldPolynomialGapBound F G g₀) (hg : g₀ ≤ g) (hgg : g ≤ g₁) (hg₁ : 2 ^ g * (g + 1) ≤ g₁)
+private theorem root_height_bound_aux {G : ℕ → ℕ} {g₀ g g₁ : ℕ} (hRootProd : RootProductCoefficientHeightBound)
+    (hGap11 : NumberFieldPolynomialGapBound F G g₀) (hg : g₀ ≤ g) (hgg : g ≤ g₁) (hg₁ : 2 ^ g * (g + 1) ≤ g₁)
     (R : Finset F) (hcard : R.card ≤ g) (hR : ∀ ρ ∈ R, ht ρ ≤ g) {x : F} (hx : x ∉ R) :
     ((R.card : ℝ) - 1 - 1 / ((g : ℝ) + 1)) * ht x ≤ rootSetPrimeSum R x + G g₁ := by
-  have hdeg : (∏ ρ ∈ R, (X - C ρ)).natDegree = R.card := by
+  have hProdDegree : (∏ ρ ∈ R, (X - C ρ)).natDegree = R.card := by
     rw [Finset.prod_eq_multiset_prod, natDegree_multiset_prod_X_sub_C_eq_card, Finset.card_val]
   have hP : PolynomialHeightBound g₁ (∏ ρ ∈ R, (X - C ρ)) := by
-    refine ⟨hdeg.le.trans (hcard.trans hgg), fun k => ?_⟩
-    have hk := hProdBound F R.val g (Nat.cast_nonneg g) (fun r hr => hR r hr) k
+    refine ⟨hProdDegree.le.trans (hcard.trans hgg), fun k => ?_⟩
+    have hk := hRootProd F R.val g (Nat.cast_nonneg g) (fun r hr => hR r hr) k
     rw [← Finset.prod_eq_multiset_prod, Finset.card_val] at hk
     refine hk.trans ?_
     calc (2 : ℝ) ^ R.card * ((g : ℝ) + 1) ≤ 2 ^ g * ((g : ℝ) + 1) := by
@@ -84,8 +84,8 @@ private theorem root_height_bound_aux {G : ℕ → ℕ} {g₀ g g₁ : ℕ} (hPr
     rw [eval_sub, eval_X, eval_C, sub_ne_zero]
     rintro rfl
     exact hx hρ
-  have key := hSAux g₁ _ (hg.trans hgg) hP hsep x heval
-  rw [hdeg] at key
+  have key := hGap11 g₁ _ (hg.trans hgg) hP hsep x heval
+  rw [hProdDegree] at key
   have hε : 1 / ((g₁ : ℝ) + 1) ≤ 1 / ((g : ℝ) + 1) :=
     one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.add_le_add_right hgg 1)
   calc ((R.card : ℝ) - 1 - 1 / ((g : ℝ) + 1)) * ht x
@@ -97,14 +97,14 @@ private theorem root_height_bound_aux {G : ℕ → ℕ} {g₀ g g₁ : ℕ} (hPr
         linarith
 
 theorem derive_root_set_height_bound : RootSetGapFromPolynomialGap := by
-  intro G G' hG hProdBound F _ _ g₀ hSAux g R hg hcard hR x hx
+  intro G G' hG hRootProd F _ _ g₀ hGap11 g R hg hcard hR x hx
   have hgg : g ≤ 2 ^ g * (g + 1) :=
     Nat.lt_two_pow_self.le.trans (Nat.le_mul_of_pos_right _ g.succ_pos)
   have h₁ : g + 1 ≤ G^[1] g := hG.1.lowerTail g
   have h₂ : 2 ^ g ≤ G^[1] g := hG.1.two_pow_le_growth (i := 0) le_rfl
-  have hgGrowth : G (2 ^ g * (g + 1)) ≤ G' g := hG.le (hG.1.growth_le_step (hG.1.val_prod_le_add h₂ h₁)) (by norm_num)
-  have := root_height_bound_aux hProdBound hSAux hg hgg le_rfl R hcard hR hx
-  have hcast : (G (2 ^ g * (g + 1)) : ℝ) ≤ G' g := by exact_mod_cast hgGrowth
+  have hGLeGPrime : G (2 ^ g * (g + 1)) ≤ G' g := hG.le (hG.1.growth_le_step (hG.1.val_prod_le_add h₂ h₁)) (by norm_num)
+  have := root_height_bound_aux hRootProd hGap11 hg hgg le_rfl R hcard hR hx
+  have hcast : (G (2 ^ g * (g + 1)) : ℝ) ≤ G' g := by exact_mod_cast hGLeGPrime
   linarith
 
 end ArithmeticResults.HomogeneousMap

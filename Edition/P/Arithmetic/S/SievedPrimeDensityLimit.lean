@@ -25,11 +25,11 @@ theorem sieved_prime_count_eq_sum (f : ℤ[X]) (z X : ℕ) :
     (fun p hp => (Finset.mem_filter.mp hp).2.2)]
   push_cast
   refine Finset.sum_congr rfl fun a ha => ?_
-  have hQEstimate : a % sieveModulus z = a :=
+  have haMod : a % sieveModulus z = a :=
     Nat.mod_eq_of_lt (Finset.mem_range.mp (Finset.mem_filter.mp ha).1)
   congr 2
   ext p
-  simp only [Finset.mem_filter, hQEstimate]
+  simp only [Finset.mem_filter, haMod]
   constructor
   · rintro ⟨⟨hp, hpr, -⟩, h⟩
     exact ⟨hp, hpr, h⟩

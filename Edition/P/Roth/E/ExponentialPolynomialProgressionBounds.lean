@@ -52,7 +52,7 @@ end
 
 theorem exp_poly_progression_bound : ExpPolyNondegenSubseqSpec := by
   classical
-  intro K _ _ N M L R n α P hn hinj hNonzero hα hd hc hL hVanish2 r hr
+  intro K _ _ N M L R n α P hn hinj hDegBound hα hd hc hL hLBound r hr
   let lin : K[X] := C (L : K) * X + C (r : K)
   let G : K → K[X] := fun b => ∑ i ∈ Finset.univ.filter (fun i => α i ^ L = b), C (α i ^ r) * (P i).comp lin
   let S : Finset K := (Finset.univ.image fun i => α i ^ L).filter fun b => G b ≠ 0
@@ -63,13 +63,13 @@ theorem exp_poly_progression_bound : ExpPolyNondegenSubseqSpec := by
   have hM : (1 : ℝ) ≤ M + 1 := le_add_of_nonneg_left (Nat.cast_nonneg M)
   refine ⟨S.card, fun s => e s, fun s => G (e s), ?_, ⟨?_, ?_⟩, fun s => (hS s).2, ?_, ?_, ?_, ?_⟩
   · exact (Finset.card_filter_le _ _).trans (Finset.card_image_le.trans (by simp))
-  · intro s; obtain ⟨i, hi⟩ := (hS s).1; simp only [← hi]; exact pow_ne_zero _ (hNonzero i)
+  · intro s; obtain ⟨i, hi⟩ := (hS s).1; simp only [← hi]; exact pow_ne_zero _ (hDegBound i)
   · intro s t hst m hm h
     obtain ⟨i, hi⟩ := (hS s).1
     obtain ⟨j, hj⟩ := (hS t).1
     simp only [← hi, ← hj, ← div_pow, ← pow_mul] at h
-    have := hVanish2 _ ⟨_, Nat.mul_pos hL hm, h⟩
-    rw [div_pow, hi, hj, div_eq_one_iff_eq (by rw [← hj]; exact pow_ne_zero _ (hNonzero j))] at this
+    have := hLBound _ ⟨_, Nat.mul_pos hL hm, h⟩
+    rw [div_pow, hi, hj, div_eq_one_iff_eq (by rw [← hj]; exact pow_ne_zero _ (hDegBound j))] at this
     exact hst (e.injective (Subtype.ext this))
   · intro s
     obtain ⟨i, -⟩ := (hS s).1
@@ -87,7 +87,7 @@ theorem exp_poly_progression_bound : ExpPolyNondegenSubseqSpec := by
     simp only [← hi]; push_cast; exact is_integral_with_house_bound_pow (hα i) L
   · intro s t
     simp only [G, finsetSum_coeff]
-    have hPointwise : ∀ i, IsIntegralWithHouseBound ((M + 1 : ℝ) ^ L * (N * (R * (2 * L) ^ N)))
+    have hPosBound : ∀ i, IsIntegralWithHouseBound ((M + 1 : ℝ) ^ L * (N * (R * (2 * L) ^ N)))
         ((C (α i ^ r) * (P i).comp lin).coeff t) := by
       intro i
       rw [coeff_C_mul]
@@ -104,7 +104,7 @@ theorem exp_poly_progression_bound : ExpPolyNondegenSubseqSpec := by
             (Nat.pow_le_pow_right (by omega) (Finset.mem_range.1 hj).le))
           exact_mod_cast this)
       simpa using this
-    refine is_integral_with_house_bound_mono (integral_embedding_bound_sum _ fun i _ => hPointwise i) ?_
+    refine is_integral_with_house_bound_mono (integral_embedding_bound_sum _ fun i _ => hPosBound i) ?_
     have hcard : (((Finset.univ.filter (fun i => α i ^ L = e s)).card : ℕ) : ℝ) ≤ N := by
       exact_mod_cast (Finset.card_filter_le _ _).trans (by simpa using hn)
     unfold zeroSetConst

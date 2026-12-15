@@ -128,7 +128,7 @@ theorem isMonicPole_scaled_pderiv_snd {a b : ℕ} {y z : R⸨X⸩} {F : MvPolyno
   classical
   set G := F - MvPolynomial.X 1 ^ a + MvPolynomial.X 0 ^ b with hG
   have hFG : F = G + MvPolynomial.X 1 ^ a - MvPolynomial.X 0 ^ b := by rw [hG]; ring
-  have hDLeG : ∀ n ≤ -(((a - 1) * b : ℕ) : ℤ),
+  have hCoeffZero : ∀ n ≤ -(((a - 1) * b : ℕ) : ℤ),
       (MvPolynomial.aeval ![y, z] (MvPolynomial.pderiv 1 G)).coeff n = 0 := by
     intro n hn
     conv_lhs => rw [G.as_sum, map_sum, map_sum]
@@ -145,8 +145,8 @@ theorem isMonicPole_scaled_pderiv_snd {a b : ℕ} {y z : R⸨X⸩} {F : MvPolyno
     rw [Finset.mem_singleton] at hm'
     subst hm'
     have h0 : (m - Finsupp.single (1 : Fin 2) 1 : Fin 2 →₀ ℕ) 0 = m 0 := by simp
-    have hFirst : (m - Finsupp.single (1 : Fin 2) 1 : Fin 2 →₀ ℕ) 1 = m 1 - 1 := by simp
-    rw [h0, hFirst]
+    have hSubSingleApply : (m - Finsupp.single (1 : Fin 2) 1 : Fin 2 →₀ ℕ) 1 = m 1 - 1 := by simp
+    rw [h0, hSubSingleApply]
     have e1 : (m 1 - 1) * b + b = m 1 * b := by
       rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.2 h1)]
     have e2 : (a - 1) * b + b = a * b := by
@@ -162,15 +162,15 @@ theorem isMonicPole_scaled_pderiv_snd {a b : ℕ} {y z : R⸨X⸩} {F : MvPolyno
       MvPolynomial.pderiv_X_of_ne (by decide : (0 : Fin 2) ≠ 1)]
     simp
   have hza := is_monic_pole_pow3 hz (a - 1)
-  have hRealization : MvPolynomial.aeval ![y, z] (MvPolynomial.pderiv 1 F) =
+  have hDerivEval : MvPolynomial.aeval ![y, z] (MvPolynomial.pderiv 1 F) =
       MvPolynomial.aeval ![y, z] (MvPolynomial.pderiv 1 G) + a • z ^ (a - 1) := by
     rw [hpd, map_add, map_nsmul, map_pow, MvPolynomial.aeval_X]
     simp
   refine ⟨?_, fun n hn => ?_⟩
-  · rw [HahnSeries.coeff_smul, hRealization, HahnSeries.coeff_add, hDLeG _ le_rfl, HahnSeries.coeff_nsmul, Pi.smul_apply, hza.1,
+  · rw [HahnSeries.coeff_smul, hDerivEval, HahnSeries.coeff_add, hCoeffZero _ le_rfl, HahnSeries.coeff_nsmul, Pi.smul_apply, hza.1,
       zero_add, nsmul_eq_mul, mul_one, smul_eq_mul]
     exact hu.val_inv_mul
-  · rw [HahnSeries.coeff_smul, hRealization, HahnSeries.coeff_add, hDLeG _ hn.le, HahnSeries.coeff_nsmul, Pi.smul_apply, hza.2 n hn]
+  · rw [HahnSeries.coeff_smul, hDerivEval, HahnSeries.coeff_add, hCoeffZero _ hn.le, HahnSeries.coeff_nsmul, Pi.smul_apply, hza.2 n hn]
     simp
 
 end ArithmeticCore.MilnorWood2.Genus2.PerturbedPoleGenerators

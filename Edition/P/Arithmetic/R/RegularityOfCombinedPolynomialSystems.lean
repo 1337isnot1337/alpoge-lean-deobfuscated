@@ -47,33 +47,33 @@ private theorem pderiv_specialize_params2 {γ σ F : Type} [Field F] (c : γ →
     · by_cases h : i = s <;> simp [hp, h]
 
 theorem combined_system_regular : CombinedSystemRegularity := by
-  intro σ ν F _ _ _ _ _ ρ S x c hρ hDetAux4 hApprox
+  intro σ ν F _ _ _ _ _ ρ S x c hρ hDetLe hSecond
   classical
   have memU : ∀ j, (Sum.inl j : S.γ ⊕ (σ ⊕ ν)) ∈ combinedFreeIndices3 ν S ↔ j ∈ S.U := by simp [combinedFreeIndices3]
-  have hMemT3 : ∀ i, (Sum.inr (Sum.inl i) : S.γ ⊕ (σ ⊕ ν)) ∈ combinedFreeIndices3 ν S ↔ i ∈ S.T := by simp [combinedFreeIndices3]
-  have hMemCriterion : ∀ k, (Sum.inr (Sum.inr k) : S.γ ⊕ (σ ⊕ ν)) ∉ combinedFreeIndices3 ν S := by simp [combinedFreeIndices3]
+  have hMemFree : ∀ i, (Sum.inr (Sum.inl i) : S.γ ⊕ (σ ⊕ ν)) ∈ combinedFreeIndices3 ν S ↔ i ∈ S.T := by simp [combinedFreeIndices3]
+  have hNotMemFree : ∀ k, (Sum.inr (Sum.inr k) : S.γ ⊕ (σ ⊕ ν)) ∉ combinedFreeIndices3 ν S := by simp [combinedFreeIndices3]
   have hinj : Function.Injective (Sum.elim Sum.inl (Sum.inr ∘ Sum.inl) : S.γ ⊕ σ → S.γ ⊕ (σ ⊕ ν)) := by
     rintro (a | a) (b | b) h <;> simp_all
   have hcomp : (Sum.elim c x ∘ Sum.elim Sum.inl (Sum.inr ∘ Sum.inl) : S.γ ⊕ σ → F) =
       Sum.elim c (x ∘ Sum.inl) := by
     ext (a | a) <;> rfl
-  refine ⟨fun l hl => ?_, fun v hWitness hsum => ?_⟩
+  refine ⟨fun l hl => ?_, fun v hv hsum => ?_⟩
   · rcases l with j | i | k
     · simp only [combinedEquations, Sum.elim_inl, aeval_rename, Sum.elim_comp_inl]
-      exact hApprox.1.1 j fun h => hl ((memU j).2 h)
+      exact hSecond.1.1 j fun h => hl ((memU j).2 h)
     · simp only [combinedEquations, Sum.elim_inr, Sum.elim_inl, aeval_rename, hcomp, ← aeval_aeval_sum_elim2]
-      exact hApprox.2.1 i fun h => hl ((hMemT3 i).2 h)
+      exact hSecond.2.1 i fun h => hl ((hMemFree i).2 h)
     · simp only [combinedEquations, Sum.elim_inr, aeval_rename, Sum.elim_comp_inr]
       exact hρ k
   have hc : (fun j => v (.inl j)) = 0 := by
-    refine hApprox.1.2 _ (fun j hj => hWitness _ ((memU j).2 hj)) fun j hj => ?_
+    refine hSecond.1.2 _ (fun j hj => hv _ ((memU j).2 hj)) fun j hj => ?_
     have := hsum (.inl j) fun h => hj ((memU j).1 h)
     simp only [combinedEquations, Sum.elim_inl] at this
     rwa [sum_mul_aeval_pderiv_rename5 Sum.inl_injective, Sum.elim_comp_inl] at this
   have hc' : ∀ j, v (.inl j) = 0 := fun j => congrFun hc j
   have hs : (fun i => v (.inr (.inl i))) = 0 := by
-    refine hApprox.2.2 _ (fun i hi => hWitness _ ((hMemT3 i).2 hi)) fun i hi => ?_
-    have := hsum (.inr (.inl i)) fun h => hi ((hMemT3 i).1 h)
+    refine hSecond.2.2 _ (fun i hi => hv _ ((hMemFree i).2 hi)) fun i hi => ?_
+    have := hsum (.inr (.inl i)) fun h => hi ((hMemFree i).1 h)
     simp only [combinedEquations, Sum.elim_inr, Sum.elim_inl] at this
     rw [sum_mul_aeval_pderiv_rename5 hinj, hcomp, Fintype.sum_sum_type] at this
     simp only [Sum.elim_inl, Sum.elim_inr, Function.comp_apply, hc', zero_mul, Finset.sum_const_zero,
@@ -81,8 +81,8 @@ theorem combined_system_regular : CombinedSystemRegularity := by
     simpa only [pderiv_specialize_params2, aeval_aeval_sum_elim2] using this
   have hs' : ∀ i, v (.inr (.inl i)) = 0 := fun i => congrFun hs i
   have hν : (fun k => v (.inr (.inr k))) = 0 := by
-    refine Matrix.eq_zero_of_mulVec_eq_zero hDetAux4 (funext fun k => ?_)
-    have := hsum (.inr (.inr k)) (hMemCriterion k)
+    refine Matrix.eq_zero_of_mulVec_eq_zero hDetLe (funext fun k => ?_)
+    have := hsum (.inr (.inr k)) (hNotMemFree k)
     simp only [combinedEquations, Sum.elim_inr] at this
     rw [sum_mul_aeval_pderiv_rename5 Sum.inr_injective, Sum.elim_comp_inr, Fintype.sum_sum_type] at this
     simp only [hs', zero_mul, Finset.sum_const_zero, zero_add] at this

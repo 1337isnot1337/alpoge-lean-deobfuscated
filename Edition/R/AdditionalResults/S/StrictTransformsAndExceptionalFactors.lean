@@ -163,10 +163,10 @@ private theorem le_ker_off_support_of_mul_le_ker {X S : Scheme.{u}} (ι : S ⟶ 
     exists_basic_open_of_not_mem_support Z' U ((W.ι ≫ ι).base w) hw (hW w)
   have hmul : a * x ∈ (Z' * J).ideal U := mul_mem_product_ideal_on_affine Z' J U haI hx
   have hax : a * x ∈ (Scheme.Hom.ker ι).ideal U := ideal_on_affine_mono h U hmul
-  have hAtZero : a * x ∈ RingHom.ker (((W.ι ≫ ι).app U.1).hom) :=
+  have haxMemKer : a * x ∈ RingHom.ker (((W.ι ≫ ι).app U.1).hom) :=
     Scheme.IdealSheafData.ideal_ofIdeals_le _ U
       (ideal_on_affine_mono (Scheme.Hom.le_ker_comp W.ι ι) U hax)
-  have h0 : ((W.ι ≫ ι).app U.1).hom (a * x) = 0 := RingHom.mem_ker.mp hAtZero
+  have h0 : ((W.ι ≫ ι).app U.1).hom (a * x) = 0 := RingHom.mem_ker.mp haxMemKer
   have h2 : ((W.ι ≫ ι).stalkMap w).hom
       ((X.presheaf.germ U.1 ((W.ι ≫ ι).base w) hw).hom (a * x)) = 0 := by
     rw [← germ_app_eq_stalk_map_germ (W.ι ≫ ι) U.1 (a * x) w hw, h0, map_zero]

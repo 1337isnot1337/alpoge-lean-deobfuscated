@@ -23,8 +23,8 @@ theorem aeval_det3 {τ ν L : Type} [Fintype ν] [DecidableEq ν] [CommRing L] (
 end JacobianSpecialization
 
 theorem jacobian_ne_zero_of_specialization : JacobianNonvanishingLift := by
-  intro σ ν K F _ _ _ _ _ ρ x' x hx hDetAux4 h0
-  apply hDetAux4
+  intro σ ν K F _ _ _ _ _ ρ x' x hx hMain h0
+  apply hMain
   rw [← JacobianSpecialization.aeval_det3] at h0 ⊢
   exact hx _ h0
 

@@ -24,7 +24,7 @@ private def boundedHeightSubring (U : Ultrafilter ℕ) (J : ℕ → ℝ) (F : �
   mul_mem' := by
     rintro a b ⟨C, hC⟩ ⟨D, hD⟩
     refine ⟨C + D, ?_⟩
-    filter_upwards [hC, hD] with i hConst2 hNondeg4
+    filter_upwards [hC, hD] with i hCi hDi2
     have := ((hL.1 (F i)).2.2 (a i) (b i)).2.2.1
     simp only [Pi.mul_apply]
     linarith
@@ -32,7 +32,7 @@ private def boundedHeightSubring (U : Ultrafilter ℕ) (J : ℕ → ℝ) (F : �
   add_mem' := by
     rintro a b ⟨C, hC⟩ ⟨D, hD⟩
     refine ⟨C + D + 1, ?_⟩
-    filter_upwards [hC, hD, hIndexJ] with i hConst2 hNondeg4 hJi
+    filter_upwards [hC, hD, hIndexJ] with i hCi hDi2 hJi
     have := ((hL.1 (F i)).2.2 (a i) (b i)).2.1
     simp only [Pi.add_apply]
     linarith
@@ -40,8 +40,8 @@ private def boundedHeightSubring (U : Ultrafilter ℕ) (J : ℕ → ℝ) (F : �
   neg_mem' := by
     rintro a ⟨C, hC⟩
     refine ⟨C, ?_⟩
-    filter_upwards [hC] with i hConst2
-    simpa [((hL.1 (F i)).2.2 (a i) (a i)).2.2.2.1] using hConst2
+    filter_upwards [hC] with i hCi
+    simpa [((hL.1 (F i)).2.2 (a i) (a i)).2.2.2.1] using hCi
 
 private def eventuallyZeroIdeal (hL : DegreeEstimates) (hIndexJ : ∀ᶠ i in U, 1 ≤ J i) : Ideal (boundedHeightSubring U J F hL hIndexJ) where
   carrier := {a | ∀ᶠ i in U, (a : ∀ i, F i) i = 0}
@@ -74,9 +74,9 @@ private lemma isField_boundedHeightQuotient (hL : DegreeEstimates) (hIndexJ : �
     obtain ⟨C, hC⟩ := a.2
     have hb : HasBoundedHeight U J (fun i => ((a : ∀ i, F i) i)⁻¹) := by
       refine ⟨C, ?_⟩
-      filter_upwards [hC] with i hConst2
+      filter_upwards [hC] with i hCi
       rw [((hL.1 (F i)).2.2 ((a : ∀ i, F i) i) 0).2.2.2.2]
-      exact hConst2
+      exact hCi
     refine ⟨Ideal.Quotient.mk _ ⟨_, hb⟩, ?_⟩
     rw [← map_mul, ← map_one (Ideal.Quotient.mk _), Ideal.Quotient.eq, mem_eventuallyZeroIdeal_dichotomy]
     filter_upwards [hna] with i hi

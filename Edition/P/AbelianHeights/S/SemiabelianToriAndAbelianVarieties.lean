@@ -45,9 +45,9 @@ def splitTorusBaseChangeIso (k K : Type) [Field k] [Field K] [Algebra k K] (r : 
   let e1 := (pullbackSymmetry _ _ ≪≫ pullbackSpecIso' k K A).asOver (Spec (.of K))
   haveI : IsMonHom e1.hom := inferInstanceAs
     (IsMonHom ((pullbackSymmetry _ _ ≪≫ pullbackSpecIso' k K A).hom.asOver (Spec (.of K))))
-  let hSqLeCube := Mon.mkIso' e1
+  let monIso := Mon.mkIso' e1
   let M2 := (bialgSpec (.of K)).mapIso (CommBialgCat.isoMk (torusBialgebraBaseChangeEquiv k K r)).op
-  exact (Grp.fullyFaithfulForget₂Mon _).preimageIso (hSqLeCube ≪≫ M2)
+  exact (Grp.fullyFaithfulForget₂Mon _).preimageIso (monIso ≪≫ M2)
 
 abbrev trivialAbelianVariety (k : Type) [Field k] : AbelianVariety2 k where
   toOver := 𝟙_ (Over (Spec (.of k)))

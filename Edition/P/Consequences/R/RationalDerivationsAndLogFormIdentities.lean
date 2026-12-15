@@ -28,11 +28,10 @@ def derivationOverNumberField {K : Type} [Field K] [CharZero K] [Algebra k K] (�
 theorem derivationOverNumberField_apply {K : Type} [Field K] [CharZero K] [Algebra k K] (δ : Derivation ℚ K K) (y : K) :
     derivationOverNumberField (k := k) δ y = δ y := rfl
 
-theorem importedLogForms.tripleForm_span_eq_top (ω : importedLogForms ρ) (homogeneous_eq_span_variable_pow :
-    ω.Spanning2) (Z : NormalizedFunctionField k r) (hDataZ : ω.InChart2 Z.o Z.ξ) :
+theorem importedLogForms.tripleForm_span_eq_top (ω : importedLogForms ρ) (hLinearity : ω.Spanning2) (Z : NormalizedFunctionField k r) (hDataZ : ω.InChart2 Z.o Z.ξ) :
     Submodule.span Z.K (Set.range fun a i => Z.tripleForm ω.Interface a (Z.D i)) = ⊤ := by
   by_contra hNonzero
-  obtain ⟨f, hfNeZero2, hle⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.mpr hNonzero)
+  obtain ⟨f, hFNeZero, hle⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.mpr hNonzero)
   set v : Fin Z.n → Z.K := fun i => f fun j => if i = j then 1 else 0
   have hf : ∀ w, f w = ∑ i, v i * w i := by
     intro w
@@ -41,7 +40,7 @@ theorem importedLogForms.tripleForm_span_eq_top (ω : importedLogForms ρ) (homo
   have hδ : ∀ u, (∑ i, v i • Z.D i) u = ∑ i, v i * Z.D i u := by
     intro u
     simp
-  have hEvalEq6 : ∀ a, Z.tripleForm ω.Interface a (∑ i, v i • Z.D i) = 0 := by
+  have hDerivZero : ∀ a, Z.tripleForm ω.Interface a (∑ i, v i • Z.D i) = 0 := by
     intro a
     have h : Z.tripleForm ω.Interface a (∑ i, v i • Z.D i) = f (fun i => Z.tripleForm ω.Interface a (Z.D i)) := by
       rw [hf]
@@ -50,17 +49,16 @@ theorem importedLogForms.tripleForm_span_eq_top (ω : importedLogForms ρ) (homo
       exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun l _ => by ring
     rw [h]
     exact LinearMap.mem_ker.mp (hle (Submodule.subset_span ⟨a, rfl⟩))
-  have hVanish2 := homogeneous_eq_span_variable_pow Z.K Z.o Z.ξ hDataZ (derivationOverNumberField (∑ i, v i • Z.D i)) fun a => hEvalEq6 a
-  have hDeltaNonneg : ∑ i, v i • Z.D i = 0 :=
-    derivation_eq_zero_of_generators2 Z.ξ Z.adjoin _ fun l => hVanish2 l
-  have hNz2 : ∀ i, v i = 0 := Fintype.linearIndependent_iff.mp Z.D.linearIndependent v hDeltaNonneg
-  exact hfNeZero2 (LinearMap.ext fun w => by simp [hf, hNz2])
+  have hZero := hLinearity Z.K Z.o Z.ξ hDataZ (derivationOverNumberField (∑ i, v i • Z.D i)) fun a => hDerivZero a
+  have hSumZero : ∑ i, v i • Z.D i = 0 :=
+    derivation_eq_zero_of_generators2 Z.ξ Z.adjoin _ fun l => hZero l
+  have hVZero : ∀ i, v i = 0 := Fintype.linearIndependent_iff.mp Z.D.linearIndependent v hSumZero
+  exact hFNeZero (LinearMap.ext fun w => by simp [hf, hVZero])
 
-theorem importedLogForms.tripleForm_lie_bracket (ω : importedLogForms ρ) (hClosed4 : ω.Closed2) (Z :
-    NormalizedFunctionField k r) (hDataZ : ω.InChart2 Z.o Z.ξ)
+theorem importedLogForms.tripleForm_lie_bracket (ω : importedLogForms ρ) (hCommutator3 : ω.Closed2) (Z : NormalizedFunctionField k r) (hDataZ : ω.InChart2 Z.o Z.ξ)
     (a : Fin ω.g) (δ δ' : Derivation ℚ Z.K Z.K) :
     δ (Z.tripleForm ω.Interface a δ') - δ' (Z.tripleForm ω.Interface a δ) = Z.tripleForm ω.Interface a ⁅δ, δ'⁆ := by
-  have h := hClosed4 Z.K Z.o Z.ξ hDataZ a (derivationOverNumberField δ) (derivationOverNumberField δ')
+  have h := hCommutator3 Z.K Z.o Z.ξ hDataZ a (derivationOverNumberField δ) (derivationOverNumberField δ')
   simpa [importedLogForms.value2, NormalizedFunctionField.tripleForm, Derivation.commutator_apply] using h
 
 end ArithmeticResults.LogCotangent2

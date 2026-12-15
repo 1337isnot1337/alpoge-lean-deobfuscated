@@ -49,18 +49,18 @@ theorem exists_primitive_smul (h : X.det ≠ 0) : ∃ (k : ℤ) (Y : EntrywiseBo
   simp only [IsPrimitiveMatrix, not_forall] at c
   obtain ⟨k, Y, rfl, u⟩ := c
   rw [det_smul, Fintype.card_fin] at h e
-  have hK6 : k ≠ 0 := fun z => h (by simp [z])
+  have hkNe6 : k ≠ 0 := fun z => h (by simp [z])
   obtain ⟨l, Z, a, b, rfl⟩ := ih _ (by
     rw [← e, Int.natAbs_mul, Int.natAbs_pow]
     exact lt_mul_of_one_lt_left (Int.natAbs_pos.2 (right_ne_zero_of_mul h))
       (Nat.one_lt_pow two_ne_zero (by rw [Int.isUnit_iff] at u; omega))) (right_ne_zero_of_mul h) rfl
-  exact ⟨k * l, Z, mul_ne_zero hK6 a, b, smul_smul _ _ _⟩
+  exact ⟨k * l, Z, mul_ne_zero hkNe6 a, b, smul_smul _ _ _⟩
 
 theorem exists_smul_of_compatible_primitive (c : WithoutComplexMultiplication2 τ) (pr : IsPrimitiveMatrix X) (h : IsMobiusTransform X τ τ') (h' : IsMobiusTransform Y τ τ') : ∃ k : ℤ, k ≠ 0 ∧ Y = k • X := by
   obtain ⟨k, e⟩ := c _ (affineCompatible_mul (affineCompatible_adjugate2 h) h')
   have e2 : X.det • Y = k • X := by rw [← smul_one_mul, ← mul_adjugate, Matrix.mul_assoc, e, mul_smul_one]
-  obtain ⟨g, a, b, hStepAux5, co, hFactorEq2, hIdentity5⟩ := Int.exists_gcd_one' (Int.gcd_pos_of_ne_zero_left k h.1.ne')
-  rw [hFactorEq2, hIdentity5, mul_comm a, mul_comm b, mul_smul, mul_smul, smul_right_inj (by positivity)] at e2
+  obtain ⟨g, a, b, hGPos, co, hMEq, hNEq⟩ := Int.exists_gcd_one' (Int.gcd_pos_of_ne_zero_left k h.1.ne')
+  rw [hMEq, hNEq, mul_comm a, mul_comm b, mul_smul, mul_smul, smul_right_inj (by positivity)] at e2
   obtain ⟨s, t, st⟩ := Int.isCoprime_iff_gcd_eq_one.2 co
   obtain ⟨u, rfl⟩ := pr a (s • X + t • Y) (by
     rw [smul_add, smul_comm a t, e2, smul_smul, smul_smul, ← add_smul, mul_comm a, st, one_smul])
@@ -128,25 +128,25 @@ theorem convolveMatrix_eq_zero_of_no_compat (h : ∀ X, ¬IsMobiusTransform X τ
   have : IsEmpty {X // IsMobiusTransform X τ τ'} := ⟨fun X => h _ X.2⟩
   exact tsum_empty
 
-theorem convolveMatrix_le_of_affineCompatible (c : WithoutComplexMultiplication2 τ) (pr : IsPrimitiveMatrix X) (h : IsMobiusTransform X τ τ') (one_le_y : 1 ≤ y) (y2 : y ≤ p ^ (4 - i)) :
+theorem convolveMatrix_le_of_affineCompatible (c : WithoutComplexMultiplication2 τ) (pr : IsPrimitiveMatrix X) (h : IsMobiusTransform X τ τ') (hImPos12 : 1 ≤ y) (y2 : y ≤ p ^ (4 - i)) :
     weightedIsogenySum i y U τ τ' ≤ 12 + (if reduceMod p X ∈ U then 6 / √(X.det / √y) else 0) +
       y / p ^ (4 - i) * if OrthogonalToSubspace U (reduceMod p X) then 6 / √(X.det * √y / p ^ 2) else 0 := by
   have p1 : (1 : ℝ) ≤ p := Nat.one_le_cast.2 (Fact.out : p.Prime).pos
   have D : (1 : ℝ) ≤ X.det := by exact_mod_cast h.1
-  have s1 : 1 ≤ √(y : ℝ) := one_le_sqrt.2 (Nat.one_le_cast.2 one_le_y)
-  have hCubeAux : (y : ℝ) ≤ p ^ (4 - i) := by exact_mod_cast y2
-  have s2 : √(y : ℝ) ≤ p ^ 2 := sqrt_le_iff.2 ⟨by positivity, hCubeAux.trans (by
+  have s1 : 1 ≤ √(y : ℝ) := one_le_sqrt.2 (Nat.one_le_cast.2 hImPos12)
+  have hYLe : (y : ℝ) ≤ p ^ (4 - i) := by exact_mod_cast y2
+  have s2 : √(y : ℝ) ≤ p ^ 2 := sqrt_le_iff.2 ⟨by positivity, hYLe.trans (by
     rw [← pow_mul]; exact pow_le_pow_right₀ p1 (by omega))⟩
   refine Real.tsum_le_of_sum_le (fun _ => by unfold wt; positivity) fun s => ?_
-  choose k hK6 hk using fun Y : {Y // IsMobiusTransform Y τ τ'} => exists_smul_of_compatible_primitive c pr h Y.2
-  have n : 0 ∉ s.image k := by simp [hK6]
+  choose k hkNe6 hk using fun Y : {Y // IsMobiusTransform Y τ τ'} => exists_smul_of_compatible_primitive c pr h Y.2
+  have n : 0 ∉ s.image k := by simp [hkNe6]
   have a := filtered_gaussian_sum_le (p := p) (t := X.det / √y) (by rw [mul_div_assoc', le_div_iff₀ (by linarith)]; nlinarith) _ n
     (reduceMod p X ∈ U) (fun k => (k : ZMod p) • reduceMod p X ∈ U) fun k a b => (U.smul_mem_iff b).1 a
   have b := mul_le_mul_of_nonneg_left (filtered_gaussian_sum_le (p := p) (t := X.det * √y / p ^ 2)
     (by rw [mul_div_cancel₀ _ (by positivity)]; nlinarith) _ n
     (OrthogonalToSubspace U (reduceMod p X)) (fun k => OrthogonalToSubspace U ((k : ZMod p) • reduceMod p X)) fun k a b => isOrthoToGenerators_of_smul b a)
     (by positivity : 0 ≤ (y : ℝ) / p ^ (4 - i))
-  have := (div_le_one (by positivity)).2 hCubeAux
+  have := (div_le_one (by positivity)).2 hYLe
   refine le_trans (le_of_eq ?_) ((add_le_add a b).trans (by linarith))
   rw [Finset.mul_sum, ← Finset.sum_add_distrib, Finset.sum_image fun a _ b _ e => Subtype.ext (by rw [hk a, hk b, e])]
   refine Finset.sum_congr rfl fun Y _ => ?_
@@ -155,9 +155,9 @@ theorem convolveMatrix_le_of_affineCompatible (c : WithoutComplexMultiplication2
   push_cast; ring_nf
 
 theorem le_lo_of_small_multiples (c : WithoutComplexMultiplication2 τ) (h : IsMobiusTransform X τ τ') (a : reduceMod p X ≠ 0) (b : reduceMod p X ∈ U) {n : ℕ} (n1 : n < p)
-    (hFirstBound4 : (n ^ 2 * X.det) ^ 2 ≤ y) : n ≤ lo y U τ τ' := by
-  obtain ⟨l, Z, relativeMass, pr, e⟩ := exists_primitive_smul h.1.ne'
-  have hz := (affineCompatible_smul_iff relativeMass).1 (e ▸ h)
+    (hSquareLe : (n ^ 2 * X.det) ^ 2 ≤ y) : n ≤ lo y U τ τ' := by
+  obtain ⟨l, Z, hLCond, pr, e⟩ := exists_primitive_smul h.1.ne'
+  have hz := (affineCompatible_smul_iff hLCond).1 (e ▸ h)
   have f : {X | IsMobiusTransform X τ τ' ∧ IsSmallMatrix y U X}.Finite := ((Set.finite_Icc (-y : ℤ) y).image (· • Z)).subset
     fun Y hY => by
       obtain ⟨k, -, rfl⟩ := exists_smul_of_compatible_primitive c pr hz hY.1
@@ -168,10 +168,10 @@ theorem le_lo_of_small_multiples (c : WithoutComplexMultiplication2 τ) (h : IsM
   have x0 : X ≠ 0 := fun z => h.1.ne' (by simp [z])
   refine le_of_eq_of_le (by simp) (Set.ncard_le_ncard_of_injOn (s := Finset.Icc 1 n) (fun k : ℕ => (k : ℤ) • X)
     (fun k hk => ?_) (fun a _ b _ e => Nat.cast_injective (smul_left_injective ℤ x0 e)) f)
-  obtain ⟨k1_2, k2⟩ := Finset.mem_Icc.1 hk
-  refine ⟨(affineCompatible_smul_iff (by omega)).2 h, ?_, reduce_smul3 p k X ▸ U.smul_mem _ b, le_trans ?_ hFirstBound4⟩
+  obtain ⟨hKLo, hKHi⟩ := Finset.mem_Icc.1 hk
+  refine ⟨(affineCompatible_smul_iff (by omega)).2 h, ?_, reduce_smul3 p k X ▸ U.smul_mem _ b, le_trans ?_ hSquareLe⟩
   · rw [reduce_smul3, Int.cast_natCast]
-    exact smul_ne_zero (mt (ZMod.natCast_eq_zero_iff _ _).1 (Nat.not_dvd_of_pos_of_lt k1_2 (by omega))) a
+    exact smul_ne_zero (mt (ZMod.natCast_eq_zero_iff _ _).1 (Nat.not_dvd_of_pos_of_lt hKLo (by omega))) a
   · have := h.1
     rw [det_smul, Fintype.card_fin]; gcongr
 

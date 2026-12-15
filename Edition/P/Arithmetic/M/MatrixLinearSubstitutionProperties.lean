@@ -54,7 +54,7 @@ theorem aeval_linear_subst (A : Matrix (Fin n) (Fin n) K) (f : MvPolynomial (Fin
 theorem eval_single_eq_pure_power_coeff {h : MvPolynomial (Fin n) K} {m : ℕ} (hh : h.IsHomogeneous m) (i : Fin n) :
     eval (Pi.single i 1) h = h.coeff (Finsupp.single i m) := by
   rw [eval_eq']
-  have hProdBound : ∀ d : Fin n →₀ ℕ, ∏ j, (Pi.single i (1 : K) : Fin n → K) j ^ d j =
+  have hProdSingle : ∀ d : Fin n →₀ ℕ, ∏ j, (Pi.single i (1 : K) : Fin n → K) j ^ d j =
       if ∀ j, j ≠ i → d j = 0 then 1 else 0 := by
     intro d
     split_ifs with hd
@@ -65,22 +65,22 @@ theorem eval_single_eq_pure_power_coeff {h : MvPolynomial (Fin n) K} {m : ℕ} (
     · obtain ⟨j, hj⟩ := not_forall.mp hd
       obtain ⟨hj, hdj⟩ := Classical.not_imp.mp hj
       exact Finset.prod_eq_zero (Finset.mem_univ j) (by simp [hj, hdj])
-  simp only [hProdBound, mul_ite, mul_one, mul_zero]
+  simp only [hProdSingle, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_eq_single (Finsupp.single i m)]
   · refine ite_eq_left_iff.mpr fun hn => absurd ?_ hn
     intro j hj
     simp [Ne.symm hj]
-  · intro d hd hNonzero
-    refine ite_eq_right_iff.mpr fun imported_bound_spec => (hNonzero ?_).elim
+  · intro d hd hNe
+    refine ite_eq_right_iff.mpr fun hCond => (hNe ?_).elim
     have hdi : d = Finsupp.single i (d i) := by
       ext j
       by_cases hj : j = i
       · subst hj; simp
-      · simp [Ne.symm hj, imported_bound_spec j hj]
-    have hdeg := hh (mem_support_iff.mp hd)
-    rw [hdi, Finsupp.weight_single] at hdeg
-    simp only [smul_eq_mul, Pi.one_apply, mul_one] at hdeg
-    rw [hdi, hdeg]
+      · simp [Ne.symm hj, hCond j hj]
+    have hWeight := hh (mem_support_iff.mp hd)
+    rw [hdi, Finsupp.weight_single] at hWeight
+    simp only [smul_eq_mul, Pi.one_apply, mul_one] at hWeight
+    rw [hdi, hWeight]
   · intro hm
     rw [notMem_support_iff.mp hm, ite_self]
 

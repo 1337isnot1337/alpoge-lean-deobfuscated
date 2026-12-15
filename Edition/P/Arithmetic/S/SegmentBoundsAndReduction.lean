@@ -30,20 +30,20 @@ def LocalRelationBoundOfStepInclusion : Prop := SectionsLeTranslatedSymPowTensor
 def IntervalBoundOfLocalAndGlobalBounds : Prop := TotalLocalDefectLogSumBound → ValuativeCertificate → growthStatement
 
 structure AdmissibleZetaLaws : Prop where
-  hPowerLower2 : growthStatement
+  intervalBound : growthStatement
   t1 : RenamingInvariance3
   t2 : ConstrainedValueMetricBounds
-  hEstimate13 : hBetaLe5
-  zilber_pink_of_orthogonal_to_both : ConstrainedValueSupermodularityBound
-  all_statements_of_orthogonal_to_both : IntegerStepCompressionEstimate
-  both_finiteness_of_orthogonality : relationAxioms
+  torsionValues3 : hBetaLe5
+  valuationBounds4 : ConstrainedValueSupermodularityBound
+  complexSubstBounds2 : IntegerStepCompressionEstimate
+  kernelLevelBound2 : relationAxioms
   t8 : hTLarge2
   g1 : BAddLowerBound
   g2 : ScaledLexKeyUpperBound
 
-theorem iterated_reduction_of_segment_bounds (c1 : TotalLocalDefectLogSumBound) (c2 : SectionsLeTranslatedSymPowTensor) (widthFactor : LocalRelationBoundOfStepInclusion) (hPowerLower2 : IntervalBoundOfLocalAndGlobalBounds) (t1 : RenamingInvariance3) (t2 : ConstrainedValueMetricBounds) (hEstimate13 : hBetaLe5) (zilber_pink_of_orthogonal_to_both : ConstrainedValueSupermodularityBound)
-    (all_statements_of_orthogonal_to_both : IntegerStepCompressionEstimate) (both_finiteness_of_orthogonality : relationAxioms)
+theorem iterated_reduction_of_segment_bounds (c1 : TotalLocalDefectLogSumBound) (c2 : SectionsLeTranslatedSymPowTensor) (localRelationBound : LocalRelationBoundOfStepInclusion) (intervalBound : IntervalBoundOfLocalAndGlobalBounds) (t1 : RenamingInvariance3) (t2 : ConstrainedValueMetricBounds) (torsionValues3 : hBetaLe5) (valuationBounds4 : ConstrainedValueSupermodularityBound)
+    (complexSubstBounds2 : IntegerStepCompressionEstimate) (kernelLevelBound2 : relationAxioms)
     (t8 : hTLarge2) (g1 : BAddLowerBound) (g2 : ScaledLexKeyUpperBound) : AdmissibleZetaLaws :=
-  ⟨hPowerLower2 c1 (widthFactor c2), t1, t2, hEstimate13, zilber_pink_of_orthogonal_to_both, all_statements_of_orthogonal_to_both, both_finiteness_of_orthogonality, t8, g1, g2⟩
+  ⟨intervalBound c1 (localRelationBound c2), t1, t2, torsionValues3, valuationBounds4, complexSubstBounds2, kernelLevelBound2, t8, g1, g2⟩
 
 end ArithmeticCore.E.IsAdmissibleZeta

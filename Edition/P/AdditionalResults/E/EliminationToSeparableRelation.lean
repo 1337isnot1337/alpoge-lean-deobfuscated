@@ -13,15 +13,15 @@ open HeightFunctions MvPolynomial NumberField Height Module Function Set
 variable {α τ F : Type} [Field F] [CharZero F] {a : ℕ}
 
 private theorem coeff_coeff_specialize_X (H : MvPolynomial (α ⊕ τ) ℤ) (β : α →₀ ℕ) (γ : τ →₀ ℕ) :
-    ((stableLead (X : α → MvPolynomial α ℤ) H).coeff γ).coeff β = H.coeff (β.sumElim γ) := by
+    ((specialize8 (X : α → MvPolynomial α ℤ) H).coeff γ).coeff β = H.coeff (β.sumElim γ) := by
   classical
   induction H using MvPolynomial.induction_on' with
-  | add p q hp hq => simp [← hp, ← hq, stableLead]
+  | add p q hp hq => simp [← hp, ← hq, specialize8]
   | monomial m c =>
     obtain ⟨β', γ', rfl⟩ : ∃ (β' : α →₀ ℕ) (γ' : τ →₀ ℕ), m = β'.sumElim γ' :=
       ⟨_, _, (Finsupp.comapDomain_sumElim_comapDomain m).symm⟩
-    have e : stableLead (X : α → MvPolynomial α ℤ) (monomial (β'.sumElim γ') c) = monomial γ' (monomial β' c) := by
-      rw [stableLead, aeval_monomial, Finsupp.prod_sumElim, monomial_eq, monomial_eq, map_mul, map_finsuppProd, mul_assoc]
+    have e : specialize8 (X : α → MvPolynomial α ℤ) (monomial (β'.sumElim γ') c) = monomial γ' (monomial β' c) := by
+      rw [specialize8, aeval_monomial, Finsupp.prod_sumElim, monomial_eq, monomial_eq, map_mul, map_finsuppProd, mul_assoc]
       simp [comp_def]
     have i : β'.sumElim γ' = β.sumElim γ ↔ β' = β ∧ γ' = γ := by simp [Finsupp.ext_iff]
     simp only [e, coeff_monomial, i]
@@ -29,14 +29,14 @@ private theorem coeff_coeff_specialize_X (H : MvPolynomial (α ⊕ τ) ℤ) (β 
 
 omit [CharZero F] in
 private theorem coeff_specialize_eq_aeval (z : α → F) (H : MvPolynomial (α ⊕ τ) ℤ) (γ : τ →₀ ℕ) :
-    (stableLead z H).coeff γ = aeval z ((stableLead (X : α → MvPolynomial α ℤ) H).coeff γ) := by
-  have e : stableLead z H =
-      map (aeval z : MvPolynomial α ℤ →ₐ[ℤ] F).toRingHom (stableLead (X : α → MvPolynomial α ℤ) H) := by
+    (specialize8 z H).coeff γ = aeval z ((specialize8 (X : α → MvPolynomial α ℤ) H).coeff γ) := by
+  have e : specialize8 z H =
+      map (aeval z : MvPolynomial α ℤ →ₐ[ℤ] F).toRingHom (specialize8 (X : α → MvPolynomial α ℤ) H) := by
     induction H using MvPolynomial.induction_on with
-    | C c => simp [stableLead]
-    | add p q hp hq => simp only [stableLead, map_add] at hp hq ⊢; rw [hp, hq]
+    | C c => simp [specialize8]
+    | add p q hp hq => simp only [specialize8, map_add] at hp hq ⊢; rw [hp, hq]
     | mul_X p l hp =>
-      simp only [stableLead, map_mul] at hp ⊢
+      simp only [specialize8, map_mul] at hp ⊢
       rw [hp]
       cases l <;> simp
   rw [e, coeff_map]
@@ -79,20 +79,20 @@ private theorem exists_low_derivative_nonvanishing {z : α → F} (k : ℕ) (hk 
 
 omit [CharZero F] in
 theorem exists_small_relation_of_specialize_zero {z : α → F} {H : MvPolynomial (α ⊕ τ) ℤ} (h0 : H ≠ 0) (hs : Small2 (fun _ => ()) a H)
-    (hz : stableLead z H = 0) : ∃ G : MvPolynomial α ℤ, G ≠ 0 ∧ Small2 (fun _ => ()) a G ∧ aeval z G = 0 := by
+    (hz : specialize8 z H = 0) : ∃ G : MvPolynomial α ℤ, G ≠ 0 ∧ Small2 (fun _ => ()) a G ∧ aeval z G = 0 := by
   obtain ⟨m, hm⟩ := exists_coeff_ne_zero h0
   obtain ⟨β, γ, rfl⟩ : ∃ (β : α →₀ ℕ) (γ : τ →₀ ℕ), m = β.sumElim γ :=
     ⟨_, _, (Finsupp.comapDomain_sumElim_comapDomain m).symm⟩
   obtain ⟨k, hk⟩ := blockHomogeneous_unit_iff.1 hs.1
   have deg (n : α →₀ ℕ) : (n.sumElim γ).degree = n.degree + γ.degree := by
     simp [Finsupp.sumElim_eq_add]
-  have hom : ((stableLead (X : α → MvPolynomial α ℤ) H).coeff γ).IsHomogeneous β.degree := fun n hn => by
+  have hom : ((specialize8 (X : α → MvPolynomial α ℤ) H).coeff γ).IsHomogeneous β.degree := fun n hn => by
     rw [coeff_coeff_specialize_X] at hn
     have h₁ : (n.sumElim γ).degree = k := by_contra fun d => hn (hk.coeff_eq_zero d)
     have h₂ : (β.sumElim γ).degree = k := by_contra fun d => hm (hk.coeff_eq_zero d)
     rw [deg] at h₁ h₂
     exact (DFunLike.congr_fun Finsupp.degree_eq_weight_one n).symm.trans (by omega)
-  refine ⟨(stableLead X H).coeff γ, fun n => hm (by rw [← coeff_coeff_specialize_X, n]; rfl),
+  refine ⟨(specialize8 X H).coeff γ, fun n => hm (by rw [← coeff_coeff_specialize_X, n]; rfl),
     ⟨blockHomogeneous_unit_iff.2 ⟨_, hom⟩, hom.totalDegree_le.trans ?_, fun n => ?_⟩, by rw [← coeff_specialize_eq_aeval, hz]; rfl⟩
   · have h₂ : (β.sumElim γ).degree = k := by_contra fun d => hm (hk.coeff_eq_zero d)
     have := hs.2.1

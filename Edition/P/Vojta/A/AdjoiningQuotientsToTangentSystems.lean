@@ -224,7 +224,7 @@ theorem quotient_jacobian_of_tangent_bound : QuotientJacobianOfTangentBound := b
   set L := 1 + Real.log |(discr F : ℝ)|
   have hdPos : (0 : ℝ) < d := by exact_mod_cast Module.finrank_pos
   have hS0 : 0 ≤ S := Finset.sum_nonneg fun l _ => zero_le_logHeight₁ _
-  have hLBound2 : 1 ≤ L := by
+  have hOneLeL : 1 ≤ L := by
     refine le_add_of_nonneg_right (Real.log_nonneg ?_)
     rw [← Int.cast_abs]
     exact_mod_cast Int.one_le_abs (discr_ne_zero F)
@@ -275,6 +275,6 @@ theorem quotient_jacobian_of_tangent_bound : QuotientJacobianOfTangentBound := b
           add_le_add (mul_le_mul_of_nonneg_right h1 hS0) (mul_le_mul_of_nonneg_right h2 hdPos.le)
       _ = 1 / ((g : ℝ) + 1) * S + d := by ring
   unfold growthValue
-  nlinarith [mul_le_mul_of_nonneg_left hLBound2 (by positivity : (0 : ℝ) ≤ d)]
+  nlinarith [mul_le_mul_of_nonneg_left hOneLeL (by positivity : (0 : ℝ) ≤ d)]
 
 end ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs

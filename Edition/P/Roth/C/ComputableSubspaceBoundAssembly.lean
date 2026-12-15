@@ -145,15 +145,15 @@ theorem computable_subspace_bound_of_minima
     (hC3Comp : Computable fun p : ℕ × ℕ × ℕ => degreeBound9 p.1 p.2.1 p.2.2)
     (hC7Comp : Computable fun p : ℕ × ℕ × ℕ => C₇ p.1 p.2.1 p.2.2)
     (hCsComp : Computable fun p : ℕ × ℕ × ℕ => Cₛ p.1 p.2.1 p.2.2) (hExpComp : Computable exponentFn)
-    (hH : OrthogonalHeightBoundWith boundFun) (hLAux3 : WedgeHeightBoundReduction) (hGlobal : SubspaceBoundFromMinima) (h₁ : SuccessiveMinimaExist) (h₃ : SuccessiveMinimaProductBound C₃)
-    (h₄ : TriangularMinimaBasisBound degreeBound9) (hCB : CompoundMatrixIdentities) (hDAux6 : DeterminantMinProductBound) (hUProp : UltrametricDeterminantBound)
-    (hWLe2 : ComplementaryWedgeNormal) (h₇ : MinimaGapImpliesWedgeRigidity C₇) (hBalance : RigidSubspaceHeightBound) (hN : SmallNormalToProperSubspace) (hS : IntegralFormScalingBound Cₛ)
+    (hH : OrthogonalHeightBoundWith boundFun) (hWedgeRed : WedgeHeightBoundReduction) (hSubspaceMinima : SubspaceBoundFromMinima) (h₁ : SuccessiveMinimaExist) (h₃ : SuccessiveMinimaProductBound C₃)
+    (h₄ : TriangularMinimaBasisBound degreeBound9) (hCB : CompoundMatrixIdentities) (hDetMinProd : DeterminantMinProductBound) (hUltraDet : UltrametricDeterminantBound)
+    (hComplNormal : ComplementaryWedgeNormal) (h₇ : MinimaGapImpliesWedgeRigidity C₇) (hRigid4 : RigidSubspaceHeightBound) (hN : SmallNormalToProperSubspace) (hS : IntegralFormScalingBound Cₛ)
     (hP : IntegralVectorScalingBound exponentFn) : SubspaceGapEffective :=
   ⟨fun p => assembledSubspaceThreshold boundFun C₃ degreeBound9 C₇ Cₛ exponentFn p.1 p.2.1 p.2.2.1 p.2.2.2,
     computable_subspace_constant hGrowthComp c₃ hC3Comp hC7Comp hCsComp hExpComp Computable.fst (Computable.fst.comp Computable.snd)
       (Computable.fst.comp (Computable.snd.comp Computable.snd))
       (Computable.snd.comp (Computable.snd.comp Computable.snd)),
-    subspace_bound_of_auxiliary_estimates hH hLAux3 hGlobal h₁ h₃ h₄ hCB hDAux6 hUProp hWLe2 h₇ hBalance hN hS hP⟩
+    subspace_bound_of_auxiliary_estimates hH hWedgeRed hSubspaceMinima h₁ h₃ h₄ hCB hDetMinProd hUltraDet hComplNormal h₇ hRigid4 hN hS hP⟩
 
 theorem computable_rational_bound_of_descent
     (hGrowthComp : Computable fun p : ℕ × ℕ × ℕ × ℕ × ℕ => boundFun p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2)
@@ -161,16 +161,16 @@ theorem computable_rational_bound_of_descent
     (hC3Comp : Computable fun p : ℕ × ℕ × ℕ => degreeBound9 p.1 p.2.1 p.2.2)
     (hC7Comp : Computable fun p : ℕ × ℕ × ℕ => C₇ p.1 p.2.1 p.2.2)
     (hCsComp : Computable fun p : ℕ × ℕ × ℕ => Cₛ p.1 p.2.1 p.2.2) (hExpComp : Computable exponentFn)
-    (hComputable2 : Computable shiftFn)
-    (hH : OrthogonalHeightBoundWith boundFun) (hLAux3 : WedgeHeightBoundReduction) (hGlobal : SubspaceBoundFromMinima) (h₁ : SuccessiveMinimaExist) (h₃ : SuccessiveMinimaProductBound C₃)
-    (h₄ : TriangularMinimaBasisBound degreeBound9) (hCB : CompoundMatrixIdentities) (hDAux6 : DeterminantMinProductBound) (hUProp : UltrametricDeterminantBound)
-    (hWLe2 : ComplementaryWedgeNormal) (h₇ : MinimaGapImpliesWedgeRigidity C₇) (hBalance : RigidSubspaceHeightBound) (hN : SmallNormalToProperSubspace) (hS : IntegralFormScalingBound Cₛ)
+    (hComp40 : Computable shiftFn)
+    (hH : OrthogonalHeightBoundWith boundFun) (hWedgeRed : WedgeHeightBoundReduction) (hSubspaceMinima : SubspaceBoundFromMinima) (h₁ : SuccessiveMinimaExist) (h₃ : SuccessiveMinimaProductBound C₃)
+    (h₄ : TriangularMinimaBasisBound degreeBound9) (hCB : CompoundMatrixIdentities) (hDetMinProd : DeterminantMinProductBound) (hUltraDet : UltrametricDeterminantBound)
+    (hComplNormal : ComplementaryWedgeNormal) (h₇ : MinimaGapImpliesWedgeRigidity C₇) (hRigid4 : RigidSubspaceHeightBound) (hN : SmallNormalToProperSubspace) (hS : IntegralFormScalingBound Cₛ)
     (hP : IntegralVectorScalingBound exponentFn) (hQ : RationalSubspaceBoundReduction) (hG : GaloisExtensionDiscriminantBound shiftFn) (hB : AffineHeightEmbeddingInvariant)
     (hGH : AffineHeightAutomorphismInvariant) (hT : IntegerRelationDescentBound) : IntegerSubspaceGapEffective :=
   ⟨fun p => assembledRationalSubspaceConstant boundFun C₃ degreeBound9 C₇ Cₛ exponentFn shiftFn p.1 p.2.1 p.2.2.1 p.2.2.2,
-    computable_rational_subspace_constant hGrowthComp c₃ hC3Comp hC7Comp hCsComp hExpComp hComputable2 Computable.fst (Computable.fst.comp Computable.snd)
+    computable_rational_subspace_constant hGrowthComp c₃ hC3Comp hC7Comp hCsComp hExpComp hComp40 Computable.fst (Computable.fst.comp Computable.snd)
       (Computable.fst.comp (Computable.snd.comp Computable.snd))
       (Computable.snd.comp (Computable.snd.comp Computable.snd)),
-    rational_subspace_bound_of_estimates hH hLAux3 hGlobal h₁ h₃ h₄ hCB hDAux6 hUProp hWLe2 h₇ hBalance hN hS hP hQ hG hB hGH hT⟩
+    rational_subspace_bound_of_estimates hH hWedgeRed hSubspaceMinima h₁ h₃ h₄ hCB hDetMinProd hUltraDet hComplNormal h₇ hRigid4 hN hS hP hQ hG hB hGH hT⟩
 
 end ArithmeticCore.Roth2.Subspace2

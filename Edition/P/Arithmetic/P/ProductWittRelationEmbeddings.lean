@@ -78,7 +78,7 @@ open ProductWittRelations
 
 theorem exists_null_witt_polynomial_of_local_bounds {d k p n c : ℕ} [Fact p.Prime] {R : Type} [CommRing R]
     (σ : Fin d → (R →+* WittVector p (PrimeFieldClosure p))) (ρ : Fin 2 → MvPolynomial (Fin 5) R) (z : Fin 5 → R) (ω : Fin 5 → ℝ)
-    {epsilon6 : ℝ} (hτ : 0 ≤ epsilon6) (hkLe4 : n + 1 ≤ c) (hk : 2 * d * c ≤ k)
+    {epsilon6 : ℝ} (hτ : 0 ≤ epsilon6) (hSuccLe9 : n + 1 ≤ c) (hk : 2 * d * c ≤ k)
     (hP : ∀ i, ∃ P : CoordPolynomial (PrimeFieldClosure p) depthTwo, P ∈ weightAtMost p depthTwo (PrimeFieldClosure p) 1 c ∧ P ∈ weightAtMost p depthTwo (PrimeFieldClosure p) ω n ∧
       P ∈ (Submodule.span (PrimeFieldClosure p) {wittFrobeniusSubstitution p depthTwo (PrimeFieldClosure p) (X 0) ^ (n + 1)} ⊔ relationSpace p (PrimeFieldClosure p) 2 c (relationWittFamily2 σ ρ i)) *
         weightAtMost p depthTwo (PrimeFieldClosure p) 1 c ∧
@@ -88,23 +88,23 @@ theorem exists_null_witt_polynomial_of_local_bounds {d k p n c : ℕ} [Fact p.Pr
       ev (PrimeFieldClosure p) (fun _ : Fin 5 × Fin d => 2) (fun q => σ q.2 (z q.1)) TaggedIndex ≠ 0 := by
   classical
   choose P hP1 hP2 hPProp3 hPNeZero3 using hP
-  have hdMulLe : (d : ℝ) * c ≤ k := by
+  have hDCLe : (d : ℝ) * c ≤ k := by
     have : d * c ≤ k := (Nat.mul_le_mul_right c (by omega : d ≤ 2 * d)).trans hk
     exact_mod_cast this
-  have hdMulDoubleLe : (d : ℝ) * (2 * c) ≤ k := by
+  have hDTwoCLe : (d : ℝ) * (2 * c) ≤ k := by
     have : d * (2 * c) ≤ k := by rw [← mul_assoc, mul_comm d 2]; exact hk
     exact_mod_cast this
   refine ⟨∏ i, embedAtIndex (PrimeFieldClosure p) i (P i), ?_, ?_⟩
-  · have hProdMem : ∏ i, embedAtIndex (PrimeFieldClosure p) i (P i) ∈ weightAtMost p (productDepth d) (PrimeFieldClosure p) 1 k := by
+  · have hProdMem2 : ∏ i, embedAtIndex (PrimeFieldClosure p) i (P i) ∈ weightAtMost p (productDepth d) (PrimeFieldClosure p) 1 k := by
       refine mem_weight_at_most_mono4 (prod_mem_weight_at_most6 _ _ (fun _ => (c : ℝ)) fun i _ => embed_at_index_mem_weight_at_most (ω := 1) i (hP1 i)) ?_
-      simpa using hdMulLe
+      simpa using hDCLe
     have hwt : ∏ i, embedAtIndex (PrimeFieldClosure p) i (P i) ∈
         weightAtMost p (productDepth d) (PrimeFieldClosure p) (fun q => epsilon6 * ω q.1) (d * n * epsilon6) := by
       refine mem_weight_at_most_mono4 (prod_mem_weight_at_most6 _ _ (fun _ => epsilon6 * (n : ℝ)) fun i _ =>
         embed_at_index_mem_weight_at_most (ω := fun q => epsilon6 * ω q.1) i (mem_weight_at_most_scale hτ (hP2 i))) ?_
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       exact le_of_eq (by ring)
-    have hMainBound : ∏ i, embedAtIndex (PrimeFieldClosure p) i (P i) ∈
+    have hProdMem : ∏ i, embedAtIndex (PrimeFieldClosure p) i (P i) ∈
         (Submodule.span (PrimeFieldClosure p) {(∏ i : Fin d, wittFrobeniusSubstitution p (productDepth d) (PrimeFieldClosure p) (X (0, i))) ^ (n + 1)} ⊔
           relationSpace p (PrimeFieldClosure p) 2 k (productRelationFamily σ ρ)) * weightAtMost p (productDepth d) (PrimeFieldClosure p) 1 k := by
       have hA : ∀ i : Fin d, Submodule.span (PrimeFieldClosure p) {wittFrobeniusSubstitution p (productDepth d) (PrimeFieldClosure p) (X (0, i)) ^ (n + 1)} ≤
@@ -119,18 +119,18 @@ theorem exists_null_witt_polynomial_of_local_bounds {d k p n c : ℕ} [Fact p.Pr
       have hc : ∀ i : Fin d, embedAtIndex (PrimeFieldClosure p) i (P i) ∈ weightAtMost p (productDepth d) (PrimeFieldClosure p) 1 (c : ℝ) :=
         fun i => embed_at_index_mem_weight_at_most (ω := 1) i (hP1 i)
       have h0 : (0 : ℝ) ≤ c := Nat.cast_nonneg _
-      have hBetaLe : ((n + 1 : ℕ) : ℝ) + c ≤ 2 * c := by
-        have : ((n + 1 : ℕ) : ℝ) ≤ c := by exact_mod_cast hkLe4
+      have hNCLe : ((n + 1 : ℕ) : ℝ) + c ≤ 2 * c := by
+        have : ((n + 1 : ℕ) : ℝ) ≤ c := by exact_mod_cast hSuccLe9
         linarith
-      have key := (prod_weight_bound_and_mem_sup4 _ _ _ hBetaLe (by linarith : (c : ℝ) ≤ 2 * c)
+      have key := (prod_weight_bound_and_mem_sup4 _ _ _ hNCLe (by linarith : (c : ℝ) ≤ 2 * c)
         (by linarith : (c : ℝ) ≤ 2 * c) hA hy hc Finset.univ).2
       rw [Finset.card_univ, Fintype.card_fin, Submodule.prod_span_singleton, Finset.prod_pow] at key
       exact SetLike.le_def.1 (sup_le
-        (Submodule.mul_le.2 fun u hu v hWitness => Submodule.mul_mem_mul (Submodule.mem_sup_left hu) (weight_at_most_mono13 hdMulLe hWitness))
+        (Submodule.mul_le.2 fun u hu v hWitness => Submodule.mul_mem_mul (Submodule.mem_sup_left hu) (weight_at_most_mono13 hDCLe hWitness))
         (Submodule.mul_le.2 fun u hu v hWitness => Submodule.mul_mem_mul (Submodule.mem_sup_right hu)
-          (weight_at_most_mono13 hdMulDoubleLe hWitness))) key
+          (weight_at_most_mono13 hDTwoCLe hWitness))) key
     simp only [null, bot_sup_eq, sup_bot_eq]
-    exact Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨hProdMem, hwt⟩, Submodule.mem_iInf _ |>.2 fun _ => hMainBound⟩
+    exact Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨hProdMem2, hwt⟩, Submodule.mem_iInf _ |>.2 fun _ => hProdMem⟩
   · rw [map_prod]
     exact Finset.prod_ne_zero_iff.2 fun i _ => by rw [ev_embed_at_index]; exact hPNeZero3 i
 

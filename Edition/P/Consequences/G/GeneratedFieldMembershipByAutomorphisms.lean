@@ -45,20 +45,20 @@ theorem mem_gen_of_algebraic_of_fixed {k Ω ι : Type} [Field k] [Field Ω] [Cha
     have h1 := IsAlgClosure.equivOfEquiv_algebraMap Ω Ω e (algebraMap L A l)
     rw [he] at h1
     simpa using h1
-  have hSigmaF : ∀ y : F, σ (y : Ω) = y := by
+  have hSigmaFixesF : ∀ y : F, σ (y : Ω) = y := by
     intro y
     have hyL : (y : Ω) ∈ L := L.algebraMap_mem y
     have h2 : (⟨(y : Ω), hyL⟩ : L) = algebraMap F L y := rfl
     have h3 := hσ ⟨y, hyL⟩
     rw [h2, τ.commutes] at h3
     exact h3
-  let sigmaAlg : Ω ≃ₐ[k] Ω := AlgEquiv.ofRingEquiv (f := σ) fun c => hSigmaF ⟨_, hk c⟩
-  have hSigmaAux15 : ∀ i, sigmaAlg (w i) = w i := fun i =>
-    hSigmaF ⟨w i, IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩⟩
+  let sigmaAlgEquiv : Ω ≃ₐ[k] Ω := AlgEquiv.ofRingEquiv (f := σ) fun c => hSigmaFixesF ⟨_, hk c⟩
+  have hSigmaFixesW : ∀ i, sigmaAlgEquiv (w i) = w i := fun i =>
+    hSigmaFixesF ⟨w i, IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩⟩
   apply hτ
   apply Subtype.ext
   rw [← hσ]
-  exact hfix sigmaAlg hSigmaAux15
+  exact hfix sigmaAlgEquiv hSigmaFixesW
 
 end IntegralApproximationReduction
 

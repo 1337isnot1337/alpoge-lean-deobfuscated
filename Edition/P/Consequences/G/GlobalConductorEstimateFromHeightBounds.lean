@@ -354,7 +354,7 @@ private lemma logarithmicRadical_neg_one_le : logarithmicRadical2 (-1 : F) ≤ l
 
 private lemma max_disc_j_bound_of_estimates (ε E h G I logCFour logCSix logDisc2 O D J : ℝ) (hε0 : 0 < ε) (hε : ε < 1 / 5)
     (hG : 0 ≤ G) (hO : O ≤ log 6) (hloc : I + G ≤ logCFour + logCSix + logDisc2 + 4 * O) (hD : D ≤ h + G)
-    (hA : 3 * logCFour ≤ h + G) (hB : 2 * logCSix ≤ h + G + log 2) (hApprox : h ≤ (1 + ε) * I + E)
+    (hA : 3 * logCFour ≤ h + G) (hB : 2 * logCSix ≤ h + G + log 2) (hHeightLe52 : h ≤ (1 + ε) * I + E)
     (hIndexJ : J ≤ h) (hLogConst2 : log 2 / 2 + 4 * log 6 ≤ 8) :
     (1 - 5 * ε) / 6 * max D J ≤ (1 + ε) * (logDisc2 + 8) + E := by
   have hmax : max D J ≤ h + G := max_le hD (by linarith)
@@ -379,7 +379,7 @@ private lemma half_log_two_add_four_log_six_le : log 2 / 2 + 4 * log 6 ≤ 8 := 
   nlinarith
 
 theorem disc_j_height_bound_of_aux : UniformAbcImpliesJointEstimate := by
-  intro d ε A hε0 hε hApprox hL2 hZNonneg hJAux F _ _ hd W hΔ
+  intro d ε A hε0 hε hHeightLe52 hL2 hZNonneg hJAux F _ _ hd W hΔ
   have hLogConst2 := half_log_two_add_four_log_six_le
   have hLogTwoPos : 0 < log 2 := Real.log_pos (by norm_num)
   have hLogTwoLeSix : log 2 ≤ log 6 := Real.log_le_log (by norm_num) (by norm_num)
@@ -391,7 +391,7 @@ theorem disc_j_height_bound_of_aux : UniformAbcImpliesJointEstimate := by
   by_cases hCZero3 : W.c₄ = 0 ∨ W.c₆ = 0
   · have hS := hJAux F W hΔ hCZero3
     have hE : -((1 + ε) * log 2) ≤ A * (1 + log |(discr F : ℝ)|) := by
-      have h1 := hApprox F hd (-1) (by norm_num) (by norm_num)
+      have h1 := hHeightLe52 F hd (-1) (by norm_num) (by norm_num)
       have h0 : ht (-1 : F) = 0 := by simp [ht, Height.logHeight₁_neg]
       have h2 := logarithmicRadical_neg_one_le (F := F)
       nlinarith
@@ -426,7 +426,7 @@ theorem disc_j_height_bound_of_aux : UniformAbcImpliesJointEstimate := by
     intro h
     rw [h, sub_self] at hJSubEq
     exact div_ne_zero (pow_ne_zero 2 h6) (mul_ne_zero (by norm_num) hΔ) hJSubEq.symm
-  have hApproxAt := hApprox F hd _ hx0 hx1
+  have hApproxAt := hHeightLe52 F hd _ hx0 hx1
   obtain ⟨hD, hA, hB⟩ := hZNonneg F W hΔ h4 h6
   obtain ⟨S, hS⟩ := exists_finite_exceptional_places W hΔ h4 h6
   have conv : ∀ f : HeightOneSpectrum (𝓞 F) → ℝ, (∀ v ∉ S, f v = 0) →

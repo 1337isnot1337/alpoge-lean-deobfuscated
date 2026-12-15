@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.One
 open MvPolynomial AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.V.PeriodRepresentation
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
-open ArithmeticCore.V.WittConstruction (IsPoint2)
+open ArithmeticCore.V.Lifts3 (IsPoint2)
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement2)
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (evalWittPolynomial)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
@@ -278,7 +278,7 @@ noncomputable section
 namespace ArithmeticCore.One
 open MvPolynomial AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.V.PeriodRepresentation
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
-open ArithmeticCore.V.WittConstruction (IsPoint2)
+open ArithmeticCore.V.Lifts3 (IsPoint2)
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement2)
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (evalWittPolynomial)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)

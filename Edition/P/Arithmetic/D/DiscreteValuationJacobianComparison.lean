@@ -68,13 +68,13 @@ theorem exists_ne_zero_aeval_valuation_lt_one (hO : ∀ q : ℚ, algebraMap ℚ 
     ∃ P : MvPolynomial (Fin n) ℚ, P ≠ 0 ∧ O.valuation (aeval w P) < 1 := by
   by_contra hcon
   push Not at hcon
-  have hVal2 : ∀ P : MvPolynomial (Fin n) ℚ, P ≠ 0 → O.valuation (aeval w P) = 1 := fun P hP =>
+  have hValAevalOne : ∀ P : MvPolynomial (Fin n) ℚ, P ≠ 0 → O.valuation (aeval w P) = 1 := fun P hP =>
     le_antisymm ((O.valuation_le_one_iff _).2 (aeval_mem_valuation_subring12 O hO hw P)) (hcon P hP)
   have hind : AlgebraicIndependent ℚ w := by
     rw [algebraicIndependent_iff]
     intro P hP
     by_contra hP0
-    have h1 := hVal2 P hP0
+    have h1 := hValAevalOne P hP0
     rw [hP, map_zero] at h1
     exact zero_ne_one h1
   have hbasis : IsTranscendenceBasis ℚ w :=
@@ -88,7 +88,7 @@ theorem exists_ne_zero_aeval_valuation_lt_one (hO : ∀ q : ℚ, algebraMap ℚ 
     show aeval w P / aeval w Q ∈ O
     by_cases hQ : Q = 0
     · simp [hQ]
-    · rw [← O.valuation_le_one_iff, map_div₀, hVal2 Q hQ, div_one, O.valuation_le_one_iff]
+    · rw [← O.valuation_le_one_iff, map_div₀, hValAevalOne Q hQ, div_one, O.valuation_le_one_iff]
       exact aeval_mem_valuation_subring12 O hO hw P
   let L := IntermediateField.adjoin ℚ (Set.range w)
   have halg : Algebra.IsAlgebraic L K := hbasis.isAlgebraic_field
@@ -104,9 +104,9 @@ theorem exists_ne_zero_aeval_valuation_lt_one (hO : ∀ q : ℚ, algebraMap ℚ 
 theorem total_degree_pderiv_lt_of_ne_zero8 {P : MvPolynomial (Fin n) ℚ} {i : Fin n} (h : pderiv i P ≠ 0) :
     (pderiv i P).totalDegree < P.totalDegree := by
   classical
-  obtain ⟨m, hm, hdeg⟩ := Finset.exists_mem_eq_sup _ (Finset.nonempty_iff_ne_empty.2
+  obtain ⟨m, hm, hmSup⟩ := Finset.exists_mem_eq_sup _ (Finset.nonempty_iff_ne_empty.2
     (mt support_eq_empty.1 h)) fun s : Fin n →₀ ℕ => s.sum fun _ e => e
-  rw [totalDegree, hdeg]
+  rw [totalDegree, hmSup]
   have hc : P.coeff (m + Finsupp.single i 1) ≠ 0 := by
     have h1 := mem_support_iff.1 hm
     rw [coeff_pderiv] at h1
@@ -139,19 +139,19 @@ theorem exists_aeval_lt_one_pderiv_eq_one (hO : ∀ q : ℚ, algebraMap ℚ K q 
   classical
   have hS : ∃ d, ∃ P : MvPolynomial (Fin n) ℚ, P ≠ 0 ∧ O.valuation (aeval w P) < 1 ∧ P.totalDegree = d :=
     ⟨_, P₀, hP₀, hv₀, rfl⟩
-  obtain ⟨P, hP, hPApply, hNatDegEq⟩ := Nat.find_spec hS
-  have hMin2 : ∀ Q : MvPolynomial (Fin n) ℚ, Q ≠ 0 → Q.totalDegree < P.totalDegree →
+  obtain ⟨P, hP, hPNe4, hPSpec⟩ := Nat.find_spec hS
+  have hMinimal : ∀ Q : MvPolynomial (Fin n) ℚ, Q ≠ 0 → Q.totalDegree < P.totalDegree →
       O.valuation (aeval w Q) = 1 := fun Q hQ hlt =>
     le_antisymm ((O.valuation_le_one_iff _).2 (aeval_mem_valuation_subring12 O hO hw Q))
-      (not_lt.1 fun h => Nat.find_min hS (by rw [← hNatDegEq]; exact hlt) ⟨Q, hQ, h, rfl⟩)
+      (not_lt.1 fun h => Nat.find_min hS (by rw [← hPSpec]; exact hlt) ⟨Q, hQ, h, rfl⟩)
   obtain ⟨i, hi⟩ : ∃ i, pderiv i P ≠ 0 := by
     by_contra h
     push Not at h
     have hc := eq_const_of_pderiv_eq_zero h
     have hc0 : P.coeff 0 ≠ 0 := fun h0 => hP (by rw [hc, h0, C_0])
-    rw [hc, aeval_C, valuation_rat_cast_eq_one4 O hO hc0] at hPApply
-    exact lt_irrefl _ hPApply
-  exact ⟨P, i, hPApply, hMin2 _ hi (total_degree_pderiv_lt_of_ne_zero8 hi)⟩
+    rw [hc, aeval_C, valuation_rat_cast_eq_one4 O hO hc0] at hPNe4
+    exact lt_irrefl _ hPNe4
+  exact ⟨P, i, hPNe4, hMinimal _ hi (total_degree_pderiv_lt_of_ne_zero8 hi)⟩
 
 variable (D : Fin n → Derivation ℚ K K)
 
@@ -161,34 +161,34 @@ theorem exists_log_det_uniformizer_bound (hO : ∀ q : ℚ, algebraMap ℚ K q �
     ∃ u : Fin n → K, volume3 D u ≠ 0 ∧ O.valuation (base_scale_input D w) ≤ O.valuation (π : K) * O.valuation (volume3 D u) := by
   classical
   obtain ⟨P₀, hP₀, hv₀⟩ := exists_ne_zero_aeval_valuation_lt_one O hO htop hz hw
-  obtain ⟨P, i, hPApply, hci⟩ := exists_aeval_lt_one_pderiv_eq_one O hO hw hP₀ hv₀
+  obtain ⟨P, i, hPNe4, hci⟩ := exists_aeval_lt_one_pderiv_eq_one O hO hw hP₀ hv₀
   let c : Fin n → K := fun k => aeval w (pderiv k P)
   let u := Function.update w i (aeval w P)
   let A : Matrix (Fin n) (Fin n) K := Matrix.of fun a j => D j (w a)
-  have hAction4 : (Matrix.of fun a j => D j (u a)) = A.updateRow i (∑ k, c k • A k) := by
+  have hMatrixRow : (Matrix.of fun a j => D j (u a)) = A.updateRow i (∑ k, c k • A k) := by
     ext a j
     by_cases hai : a = i
     · subst hai
       simp [u, A, c, derivation_aeval_eq_sum_pderiv24, Finset.sum_apply]
     · simp [u, A, hai]
-  have hJPow : base_scale_input D u = c i * base_scale_input D w := by
-    rw [base_scale_input, hAction4, Matrix.det_updateRow_sum, smul_eq_mul]
+  have hDetScale : base_scale_input D u = c i * base_scale_input D w := by
+    rw [base_scale_input, hMatrixRow, Matrix.det_updateRow_sum, smul_eq_mul]
     rfl
-  have hEvalNe16 : base_scale_input D u ≠ 0 := by
-    rw [hJPow]
+  have hDetNe : base_scale_input D u ≠ 0 := by
+    rw [hDetScale]
     refine mul_ne_zero (fun h0 => ?_) hIndexJ
     change aeval w (pderiv i P) = 0 at h0
     rw [h0, map_zero] at hci
     exact zero_ne_one hci
   have hu0 : ∀ l, u l ≠ 0 := by
     intro l hl
-    exact hEvalNe16 (Matrix.det_eq_zero_of_row_eq_zero l fun j => by simp [hl])
-  have hProdBound : ∏ l, u l ≠ 0 := Finset.prod_ne_zero_iff.2 fun l _ => hu0 l
-  have hvol : base_scale_input D u = volume3 D u * ∏ l, u l := by rw [log_det_eq_det_mul_prod_inv, inv_mul_cancel_right₀ hProdBound]
-  refine ⟨u, by rw [log_det_eq_det_mul_prod_inv]; exact mul_ne_zero hEvalNe16 (inv_ne_zero hProdBound), ?_⟩
+    exact hDetNe (Matrix.det_eq_zero_of_row_eq_zero l fun j => by simp [hl])
+  have hProdNe : ∏ l, u l ≠ 0 := Finset.prod_ne_zero_iff.2 fun l _ => hu0 l
+  have hvol : base_scale_input D u = volume3 D u * ∏ l, u l := by rw [log_det_eq_det_mul_prod_inv, inv_mul_cancel_right₀ hProdNe]
+  refine ⟨u, by rw [log_det_eq_det_mul_prod_inv]; exact mul_ne_zero hDetNe (inv_ne_zero hProdNe), ?_⟩
   have hs : aeval w P ∈ O := aeval_mem_valuation_subring12 O hO hw P
-  have hCompat27 : O.valuation (aeval w P) ≤ O.valuation (π : K) := by
-    have hmax : (⟨aeval w P, hs⟩ : O) ∈ IsLocalRing.maximalIdeal O := (O.valuation_lt_one_iff _).2 hPApply
+  have hValLe : O.valuation (aeval w P) ≤ O.valuation (π : K) := by
+    have hmax : (⟨aeval w P, hs⟩ : O) ∈ IsLocalRing.maximalIdeal O := (O.valuation_lt_one_iff _).2 hPNe4
     rw [(IsDiscreteValuationRing.irreducible_iff_uniformizer π).1 hπ, Ideal.mem_span_singleton'] at hmax
     obtain ⟨t, ht⟩ := hmax
     have ht' : (t : K) * π = aeval w P := by simpa using congrArg Subtype.val ht
@@ -196,13 +196,13 @@ theorem exists_log_det_uniformizer_bound (hO : ∀ q : ℚ, algebraMap ℚ K q �
     exact mul_le_of_le_one_left' (O.valuation_le_one t)
   have hP : O.valuation (∏ l, u l) ≤ O.valuation (π : K) := by
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), map_mul]
-    have hRest : ∏ l ∈ Finset.univ.erase i, u l ∈ O :=
+    have hProdMem : ∏ l ∈ Finset.univ.erase i, u l ∈ O :=
       prod_mem fun l hl => by
         rw [show u l = w l from Function.update_of_ne (Finset.ne_of_mem_erase hl) _ _]
         exact hw l
-    refine (mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 hRest)).trans ?_
-    simpa [u] using hCompat27
-  calc O.valuation (base_scale_input D w) = O.valuation (base_scale_input D u) := by rw [hJPow, map_mul, hci, one_mul]
+    refine (mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 hProdMem)).trans ?_
+    simpa [u] using hValLe
+  calc O.valuation (base_scale_input D w) = O.valuation (base_scale_input D u) := by rw [hDetScale, map_mul, hci, one_mul]
     _ = O.valuation (∏ l, u l) * O.valuation (volume3 D u) := by    rw [hvol, map_mul, mul_comm]
     _ ≤ O.valuation (π : K) * O.valuation (volume3 D u) := mul_le_mul_left hP _
 

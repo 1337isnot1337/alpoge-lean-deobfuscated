@@ -38,19 +38,19 @@ theorem norm_embedding_le_exp_of_height_le {F : Type*} [Field F] [NumberField F]
     (hz : logHeight₁ z ≤ B) (φ : F →+* ℂ) : ‖φ z‖ ≤ Real.exp B := by
   rw [NumberField.logHeight₁_eq] at hz
   set v := InfinitePlace.mk φ
-  have hWitness : (v z).posLog ≤ ∑ w : InfinitePlace F, (w.mult : ℝ) * (w z).posLog := by
+  have hPosLogLeSum : (v z).posLog ≤ ∑ w : InfinitePlace F, (w.mult : ℝ) * (w z).posLog := by
     calc (v z).posLog ≤ (v.mult : ℝ) * (v z).posLog := by
           have : (1 : ℝ) ≤ v.mult := by exact_mod_cast v.one_le_mult
           nlinarith [Real.posLog_nonneg (x := v z)]
       _ ≤ _ := Finset.single_le_sum (f := fun w : InfinitePlace F => (w.mult : ℝ) * (w z).posLog)
           (fun w _ => mul_nonneg (by positivity) Real.posLog_nonneg) (Finset.mem_univ v)
   have hfin : 0 ≤ ∑ᶠ w : FinitePlace F, (w z).posLog := finsum_nonneg fun w => Real.posLog_nonneg
-  have hlog : Real.log ‖φ z‖ ≤ B := by
+  have hLogNormLe : Real.log ‖φ z‖ ≤ B := by
     rw [← InfinitePlace.apply]
     exact (Real.posLog_apply ▸ le_max_right _ _ : Real.log _ ≤ _).trans (by linarith)
   rcases eq_or_lt_of_le (norm_nonneg (φ z)) with h | h
   · rw [← h]; positivity
-  · exact (Real.log_le_iff_le_exp h).1 hlog
+  · exact (Real.log_le_iff_le_exp h).1 hLogNormLe
 
 theorem mem_scaled_roots_of_height_le2 {F : Type*} [Field F] [NumberField F] [DecidableEq F] {z : F} {B : ℝ}
     (hz : logHeight₁ z ≤ B) :
@@ -58,12 +58,12 @@ theorem mem_scaled_roots_of_height_le2 {F : Type*} [Field F] [NumberField F] [De
         ⌈max (Real.exp B * Real.exp B) 1 ^ finrank ℚ F *
           ((finrank ℚ F).choose (finrank ℚ F / 2) : ℝ)⌉,
       z ∈ ((p.map (algebraMap ℤ F)).roots.toFinset.image fun w => w / (n : F)) := by
-  obtain ⟨n, hnNonneg, hnle, hint⟩ := NumberField.exists_nat_le_mulHeight₁ z
+  obtain ⟨n, hnPos, hnle, hint⟩ := NumberField.exists_nat_le_mulHeight₁ z
   have hmul : mulHeight₁ z ≤ Real.exp B := by
     rw [logHeight₁_eq_log_mulHeight₁] at hz
     exact (Real.log_le_iff_le_exp (mulHeight₁_pos z)).1 hz
   have hnB : (n : ℝ) ≤ Real.exp B := hnle.trans hmul
-  refine ⟨n, Finset.mem_Icc.2 ⟨Nat.one_le_iff_ne_zero.2 hnNonneg, Nat.le_floor hnB⟩, minpoly ℤ ((n : F) * z),
+  refine ⟨n, Finset.mem_Icc.2 ⟨Nat.one_le_iff_ne_zero.2 hnPos, Nat.le_floor hnB⟩, minpoly ℤ ((n : F) * z),
     ?_, ?_⟩
   · set w := (n : F) * z
     have hnorm : ∀ φ : F →+* ℂ, ‖φ w‖ ≤ Real.exp B * Real.exp B := fun φ => by
@@ -71,8 +71,8 @@ theorem mem_scaled_roots_of_height_le2 {F : Type*} [Field F] [NumberField F] [De
       exact mul_le_mul hnB (norm_embedding_le_exp_of_height_le hz φ) (norm_nonneg _) (Real.exp_pos B).le
     have hMinpolyEq := minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hint
     refine mem_bounded_int_polynomials ?_ fun i => ?_
-    · have hdeg := minpoly.natDegree_le (A := ℚ) w
-      rwa [hMinpolyEq, natDegree_map_eq_of_injective (RingHom.injective_int (algebraMap ℤ ℚ))] at hdeg
+    · have hMinpolyDegLe := minpoly.natDegree_le (A := ℚ) w
+      rwa [hMinpolyEq, natDegree_map_eq_of_injective (RingHom.injective_int (algebraMap ℤ ℚ))] at hMinpolyDegLe
     · have hc := NumberField.Embeddings.coeff_bdd_of_norm_le (A := ℂ) hnorm i
       rw [hMinpolyEq, coeff_map] at hc
       have hc' : ((|(minpoly ℤ w).coeff i| : ℤ) : ℝ) ≤
@@ -83,7 +83,7 @@ theorem mem_scaled_roots_of_height_le2 {F : Type*} [Field F] [NumberField F] [De
   · refine Finset.mem_image.2 ⟨(n : F) * z, Multiset.mem_toFinset.2 ?_, ?_⟩
     · rw [mem_roots ((minpoly.monic hint).map _).ne_zero, IsRoot, eval_map, ← aeval_def]
       exact minpoly.aeval ℤ _
-    · exact mul_div_cancel_left₀ z (Nat.cast_ne_zero.2 hnNonneg)
+    · exact mul_div_cancel_left₀ z (Nat.cast_ne_zero.2 hnPos)
 
 theorem uniform_height_count_bound_holds : UniformHeightCountBound := by
   intro d B
@@ -95,8 +95,8 @@ theorem uniform_height_count_bound_holds : UniformHeightCountBound := by
   set S : Finset F := (Finset.Icc 1 ⌊Real.exp B⌋₊ ×ˢ boundedIntPolynomials (finrank ℚ F) M).biUnion
     fun q => (q.2.map (algebraMap ℤ F)).roots.toFinset.image fun w => w / (q.1 : F)
   have hsub : {z : F | logHeight₁ z ≤ B} ⊆ S := fun z hz => by
-    obtain ⟨n, hn, p, hp, hFAux6⟩ := mem_scaled_roots_of_height_le2 hz
-    exact Finset.mem_biUnion.2 ⟨(n, p), Finset.mem_product.2 ⟨hn, hp⟩, hFAux6⟩
+    obtain ⟨n, hn, p, hp, hFiberMem⟩ := mem_scaled_roots_of_height_le2 hz
+    exact Finset.mem_biUnion.2 ⟨(n, p), Finset.mem_product.2 ⟨hn, hp⟩, hFiberMem⟩
   have hcard : S.card ≤ ⌊Real.exp B⌋₊ * (2 * M.toNat + 1) ^ (finrank ℚ F + 1) * finrank ℚ F := by
     refine Finset.card_biUnion_le.trans ?_
     have hq : ∀ q ∈ Finset.Icc 1 ⌊Real.exp B⌋₊ ×ˢ boundedIntPolynomials (finrank ℚ F) M,

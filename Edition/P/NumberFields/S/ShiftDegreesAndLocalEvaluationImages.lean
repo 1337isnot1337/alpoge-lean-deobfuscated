@@ -108,9 +108,9 @@ theorem local_height_map_coprime_shift (hM : EvalShiftChangeOfBasis) (hL : Model
   obtain ⟨u, u', w, w', hu, hw, hl⟩ := exists_triangular_factorization A hM hc e
   obtain ⟨r, hr⟩ := standard_shift_has_int_left_inverse e
   rw [hl, univariateOver_mul, univariateOver_mul, ← SubmoduleModel.Sub.map_map2, ← SubmoduleModel.Sub.map_map2,
-    hL.hDetUnit q u' u _ n (mul_eq_one_comm.1 hu) hn, ArithmeticModel2.localHeight, frobenius_lift_map_standard_shift,
+    hL.hInverseSub q u' u _ n (mul_eq_one_comm.1 hu) hn, ArithmeticModel2.localHeight, frobenius_lift_map_standard_shift,
     Closed2.heightAt_map_invertible hr (A.B.pure2 q _).1 n.pt.2, ← ArithmeticModel2.localHeight,
-        hL.hDetUnit q w w' S n hw hn]
+        hL.hInverseSub q w w' S n hw hn]
 
 omit [Fintype ι] in
 theorem intMatrixCast_smul_one [DecidableEq ι] (c : ℤ) :
@@ -179,9 +179,9 @@ theorem sum_log_mul_valuation_pow {Q : ℕ} (hQ : 0 < Q) (e : ℕ) :
 theorem logHouse_monomial_le2 {s : A.CoordPolynomial} {Q : ℕ} (hQ : 0 < Q) (hs : house (s : A.F) ≤ Q) {e : ℕ} {x : A.CoordPolynomial}
     (hx : x = 0 ∨ ∃ a < e, x = s ^ a * (Q : A.CoordPolynomial) ^ (e - 1 - a)) : logHouse x ≤
         ((e - 1 : ℕ) : ℝ) * Real.log Q := by
-  have hQLower : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
+  have hOneLeQ14 : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
   have key : max 1 (house (x : A.F)) ≤ (Q : ℝ) ^ (e - 1) := by
-    refine max_le (one_le_pow₀ hQLower) ?_
+    refine max_le (one_le_pow₀ hOneLeQ14) ?_
     rcases hx with rfl | ⟨a, ha, rfl⟩
     · simp [NumberField.house]
     · have e' : ((s ^ a * (Q : A.CoordPolynomial) ^ (e - 1 - a) : A.CoordPolynomial) : A.F) =
@@ -209,9 +209,9 @@ open ShiftDegreeReduction in
 theorem shift_degree_reduction : ShiftDegreeReduction := by
   intro hM hD A q n s Q e S hSubspace hn hQ hc hs hS
   obtain ⟨r, hr, hRSpec⟩ := hD A.CoordPolynomial s (Q : A.CoordPolynomial) e
-  have hQLower : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
+  have hOneLeQ14 : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
   have hc0 : (0 : ℝ) ≤ ((e - 1 : ℕ) : ℝ) * Real.log Q :=
-      mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg hQLower)
+      mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg hOneLeQ14)
   obtain ⟨-, K⟩ := hSubspace.2 r (S.map (toFieldMatrix (LocalModels.shiftMatrix (Q : A.CoordPolynomial) (-s) e))) _ (primesUpTo2 Q)
     (SubmoduleModel.Generated.map _ hS) hc0 fun k i => logHouse_monomial_le2 A hQ hs (hRSpec k i)
   have hsum : ∑ ℓ ∈ primesUpTo2 Q, Real.log ℓ *
@@ -233,7 +233,7 @@ theorem shift_degree_reduction : ShiftDegreeReduction := by
   rw [Fintype.card_fin] at hlg
   have hDimNonneg := FiniteRankModel.dim_nonneg S
   have hσ : 0 ≤ degreeErrorConstant2 A.F := by unfold degreeErrorConstant2; positivity
-  have hlog := Real.log_nonneg hQLower
+  have hLogQNonneg := Real.log_nonneg hOneLeQ14
   have hmid : FiniteRankModel.size2 S * Real.log Q ≤ e * Real.log Q * FiniteRankModel.size2 S - FiniteRankModel.size2 S *
       (((e - 1 : ℕ) : ℝ) * Real.log Q) := by
     rcases e with _ | e
@@ -393,7 +393,7 @@ theorem eval_lift_le_weighted_sup : EvalLiftLeWeightedSup := by
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [Matrix.smul_mul, const_unit_matrix_mul]
   have hm' : ∀ i : ℕ, ¬ (ℓ : ℕ) ∣ m ^ i := fun i h => hm (ℓ.2.dvd_of_dvd_pow h)
-  have hExpFactor : ∀ i : ℕ, ((m ^ i : ℕ) : A.CoordPolynomial) * (u ^ i * (Q : A.CoordPolynomial) ^ (e - 1 - i)) =
+  have hCastPowMul : ∀ i : ℕ, ((m ^ i : ℕ) : A.CoordPolynomial) * (u ^ i * (Q : A.CoordPolynomial) ^ (e - 1 - i)) =
       a ^ i * (b ^ i * (Q : A.CoordPolynomial) ^ (e - 1 - i)) := by
     intro i
     rw [Nat.cast_pow, ← mul_assoc, ← mul_pow, hb, mul_pow, mul_assoc]
@@ -406,7 +406,7 @@ theorem eval_lift_le_weighted_sup : EvalLiftLeWeightedSup := by
     exact le_sup_of_le_right (op_mono A ℓ _ (op_frobeniusLift_le A ℓ _ _))
   rw [A.B.op_mul]
   refine (op_mono A ℓ _ (coef i)).trans ?_
-  rw [scalar_op_eq_of_unit_multiple A ℓ _ _ (hm' i) (hExpFactor i)]
+  rw [scalar_op_eq_of_unit_multiple A ℓ _ _ (hm' i) (hCastPowMul i)]
   rcases lt_or_ge (i : ℕ) (2 * R) with hi | hi
   · rw [const_unit_matrix_mul_const, A.B.op_mul]
     refine le_sup_of_le_left ((op_mono A ℓ _ (scalar_op_frobenius_lift_le A ℓ _ _)).trans ?_)

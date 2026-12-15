@@ -73,13 +73,13 @@ def LargePrimeFactorReduction : Prop :=
     LargePrimeFactorBound (largePrimeThreshold2 K)
 
 theorem effective_bounds_of_reductions (hG : FactorialGrowthBound) (hD : PolynomialPowerApproximation) (hV : PolynomialEvaluationBounds)
-    (hF : FactorialEquationReduction) (hW : NonWieferichCountReduction) (hFiniteFibre : FibonacciSimplePrimeReduction)
+    (hF : FactorialEquationReduction) (hW : NonWieferichCountReduction) (hFib2 : FibonacciSimplePrimeReduction)
     (hτ : DivisorCountPowerBound2) (hL : LargePrimeFactorReduction) {K : ℕ → ℕ}
     (hK : ∀ n : ℕ, AbcInequalityAt (1 / ((n : ℝ) + 1)) (K n)) : EffectiveArithmeticBounds K := by
   have hpos (n : ℕ) : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
   have hcf (n : ℕ) : IntegerAbcInequalityAt (1 / ((n : ℝ) + 1)) (K n) :=
     integer_abc_of_natural_abc naturalRadical_properties _ _ (hpos n) (hK n)
-  have hBase4 (n : ℕ) : (1 : ℝ) ≤ K n := by
+  have hOneLeK (n : ℕ) : (1 : ℝ) ≤ K n := by
     rcases Nat.eq_zero_or_pos (K n) with h | h
     · have := hK n 1 1 2 one_pos one_pos (by simp) rfl
       rw [h] at this
@@ -87,8 +87,8 @@ theorem effective_bounds_of_reductions (hG : FactorialGrowthBound) (hD : Polynom
     · exact_mod_cast h
   exact ⟨fun e => hF hG hD hV e _
       (factorial_bound_of_triple_bound naturalRadical_properties natural_radical_le_four_pow_of_smooth _ _ (hpos _) (hcf _)),
-    hW _ (powerful_part_bound_of_natural_abc naturalRadical_properties radical_pow_le_of_multiplicity _ _ (hpos _) (hBase4 _) (hK _)),
-    hFiniteFibre _ (fibonacci_bound_of_integer_abc naturalRadical_properties fibonacci_lucas_square_identity _ _ (hpos _) (hcf _)),
+    hW _ (powerful_part_bound_of_natural_abc naturalRadical_properties radical_pow_le_of_multiplicity _ _ (hpos _) (hOneLeK _) (hK _)),
+    hFib2 _ (fibonacci_bound_of_integer_abc naturalRadical_properties fibonacci_lucas_square_identity _ _ (hpos _) (hcf _)),
     hL hτ _ (shifted_power_bound_of_integer_abc naturalRadical_properties _ _ (hpos _) (hcf _))⟩
 
 end ArithmeticResults.EffectiveArithmeticCorollaries

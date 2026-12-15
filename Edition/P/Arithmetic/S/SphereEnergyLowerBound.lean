@@ -60,8 +60,8 @@ private theorem natAbs_coord_le_sqrt {n : ℕ} {x : Fin 4 → ℤ} (hx : x ∈ s
 private theorem sumset_card_le (n : ℕ) : (sphereSumset n).card ≤ (4 * Nat.sqrt n + 1) ^ 4 := by
   have hsub : sphereSumset n ⊆ Fintype.piFinset fun _ : Fin 4 =>
       Icc (-(2 * (Nat.sqrt n : ℤ))) (2 * Nat.sqrt n) := by
-    intro v hWitness
-    obtain ⟨⟨x, y⟩, hxy, rfl⟩ := mem_image.1 hWitness
+    intro v hvImage
+    obtain ⟨⟨x, y⟩, hxy, rfl⟩ := mem_image.1 hvImage
     obtain ⟨hx, hy⟩ := mem_product.1 hxy
     dsimp only at hx hy
     rw [Fintype.mem_piFinset]
@@ -92,12 +92,12 @@ theorem sphere_energy_lower_bound_holds : SphereEnergyLowerBound := by
   have hcs : ((spherePoints 4 n).card ^ 2) ^ 2 ≤ (sphereSumset n).card * ∑ v ∈ sphereSumset n, repCount n v ^ 2 := by
     rw [card_sq_eq_sum_rep]
     exact sq_sum_le_card_mul_sum_sq
-  have hEstimate20 : (spherePoints 4 n).card ^ 4 ≤ 625 * n ^ 2 * ∑ v ∈ sphereSumset n, repCount n v ^ 2 := by
+  have hCardPow : (spherePoints 4 n).card ^ 4 ≤ 625 * n ^ 2 * ∑ v ∈ sphereSumset n, repCount n v ^ 2 := by
     calc (spherePoints 4 n).card ^ 4 = ((spherePoints 4 n).card ^ 2) ^ 2 := by ring
       _ ≤ _ := hcs
       _ ≤ 625 * n ^ 2 * ∑ v ∈ sphereSumset n, repCount n v ^ 2 :=
         Nat.mul_le_mul_right _ ((sumset_card_le n).trans (sqrt_box_card_le n hn))
   rw [energy_const_eq_sum_rep_sq]
-  exact_mod_cast hEstimate20
+  exact_mod_cast hCardPow
 
 end ArithmeticCore.IntegralPointCounting2.LevelBounds

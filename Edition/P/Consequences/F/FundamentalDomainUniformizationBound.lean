@@ -78,10 +78,10 @@ private lemma discriminant_norm_ge (τ : ℍ) (h : Real.exp (-2 * π * τ.im) �
     Real.exp (-2 * π * τ.im) / 2 ≤ ‖ModularForm.discriminant τ‖ := by
   set r := Real.exp (-2 * π * τ.im) with hr
   have hr0 : 0 ≤ r := (Real.exp_pos _).le
-  have hImage2 : ∀ n, ‖eta_q n τ‖ = r ^ (n + 1) := by
+  have hEtaQNorm : ∀ n, ‖eta_q n τ‖ = r ^ (n + 1) := by
     intro n; rw [eta_q_eq_pow, norm_pow, norm_qParam_eq]
   have hS : HasSum (fun n : ℕ ↦ ‖eta_q n τ‖) (r / (1 - r)) := by
-    simp_rw [hImage2]
+    simp_rw [hEtaQNorm]
     convert (hasSum_geometric_of_lt_one hr0 (by linarith)).mul_left r using 1
     · ext n; ring
     · rw [div_eq_mul_inv]
@@ -90,11 +90,11 @@ private lemma discriminant_norm_ge (τ : ℍ) (h : Real.exp (-2 * π * τ.im) �
   have hx : r / (1 - r) ≤ 1 / 99 := by
     rw [div_le_iff₀ (by linarith)]; linarith
   have hx0 : 0 ≤ r / (1 - r) := div_nonneg hr0 (by linarith)
-  have hExp : Real.exp (r / (1 - r)) - 1 ≤ 2 / 99 := by
+  have hExpSubOneLe : Real.exp (r / (1 - r)) - 1 ≤ 2 / 99 := by
     have := Real.abs_exp_sub_one_le (x := r / (1 - r)) (by rw [abs_of_nonneg hx0]; linarith)
     rw [abs_of_nonneg hx0] at this
     linarith [le_abs_self (Real.exp (r / (1 - r)) - 1)]
-  have hPrimePowLe : 97 / 99 ≤ ‖∏' n, (1 - eta_q n τ)‖ := by
+  have hProductNormLower : 97 / 99 ≤ ‖∏' n, (1 - eta_q n τ)‖ := by
     have := norm_sub_norm_le (1 : ℂ) (∏' n, (1 - eta_q n τ))
     rw [norm_sub_rev] at this
     simp only [norm_one] at this
@@ -104,8 +104,8 @@ private lemma discriminant_norm_ge (τ : ℍ) (h : Real.exp (-2 * π * τ.im) �
   have hq : ‖Function.Periodic.qParam 1 (τ : ℂ)‖ = r := by
     rw [Function.Periodic.qParam, Complex.ofReal_one, div_one, norm_qParam_eq]
   rw [hq]
-  have hTwentyFour : (1 : ℝ) / 2 ≤ ‖∏' n, (1 - eta_q n τ)‖ ^ 24 :=
-    le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) hPrimePowLe 24)
+  have hProductPowLower : (1 : ℝ) / 2 ≤ ‖∏' n, (1 - eta_q n τ)‖ ^ 24 :=
+    le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) hProductNormLower 24)
   nlinarith
 
 private lemma exists_scaling_of_same_j {c₄ c₆ e₄ e₆ : ℂ} (hD : c₄ ^ 3 ≠ c₆ ^ 2) (he : e₄ ^ 3 ≠ e₆ ^ 2)
@@ -113,35 +113,35 @@ private lemma exists_scaling_of_same_j {c₄ c₆ e₄ e₆ : ℂ} (hD : c₄ ^ 
   by_cases h4 : c₄ = 0
   · subst h4
     have h6 : c₆ ≠ 0 := by rintro rfl; simp at hD
-    have hEpsilonFour : e₄ = 0 := by simpa [h6] using hK
-    have hETPow : e₆ ≠ 0 := by rintro rfl; simp [hEpsilonFour] at he
+    have hEFour : e₄ = 0 := by simpa [h6] using hK
+    have hESix : e₆ ≠ 0 := by rintro rfl; simp [hEFour] at he
     obtain ⟨μ, hμ⟩ := IsAlgClosed.exists_pow_nat_eq (c₆ / e₆) (by norm_num : 0 < 6)
-    refine ⟨μ, ?_, by simp [hEpsilonFour], by rw [hμ]; field_simp⟩
-    rintro rfl; exact div_ne_zero h6 hETPow (by simpa using hμ.symm)
+    refine ⟨μ, ?_, by simp [hEFour], by rw [hμ]; field_simp⟩
+    rintro rfl; exact div_ne_zero h6 hESix (by simpa using hμ.symm)
   by_cases h6 : c₆ = 0
   · subst h6
-    have hETPow : e₆ = 0 := by simpa [h4] using hK.symm
-    have hEpsilonFour : e₄ ≠ 0 := by rintro rfl; simp [hETPow] at he
+    have hESix : e₆ = 0 := by simpa [h4] using hK.symm
+    have hEFour : e₄ ≠ 0 := by rintro rfl; simp [hESix] at he
     obtain ⟨μ, hμ⟩ := IsAlgClosed.exists_pow_nat_eq (c₄ / e₄) (by norm_num : 0 < 4)
-    refine ⟨μ, ?_, by rw [hμ]; field_simp, by simp [hETPow]⟩
-    rintro rfl; exact div_ne_zero h4 hEpsilonFour (by simpa using hμ.symm)
-  have hEpsilonFour : e₄ ≠ 0 := by
+    refine ⟨μ, ?_, by rw [hμ]; field_simp, by simp [hESix]⟩
+    rintro rfl; exact div_ne_zero h4 hEFour (by simpa using hμ.symm)
+  have hEFour : e₄ ≠ 0 := by
     rintro rfl
     have : e₆ = 0 := by simpa [h4] using hK.symm
     simp [this] at he
-  have hETPow : e₆ ≠ 0 := by
+  have hESix : e₆ ≠ 0 := by
     rintro rfl
     have : e₄ = 0 := by simpa [h6] using hK
-    simp [this] at hEpsilonFour
+    simp [this] at hEFour
   obtain ⟨μ, hμ⟩ := IsAlgClosed.exists_pow_nat_eq (c₆ * e₄ / (c₄ * e₆)) (by norm_num : 0 < 2)
   refine ⟨μ, ?_, ?_, ?_⟩
   · rintro rfl
-    exact div_ne_zero (mul_ne_zero h6 hEpsilonFour) (mul_ne_zero h4 hETPow) (by simpa using hμ.symm)
+    exact div_ne_zero (mul_ne_zero h6 hEFour) (mul_ne_zero h4 hESix) (by simpa using hμ.symm)
   · rw [show μ ^ 4 = (μ ^ 2) ^ 2 by ring, hμ, eq_comm, div_pow, div_mul_eq_mul_div,
-      div_eq_iff (pow_ne_zero 2 (mul_ne_zero h4 hETPow))]
+      div_eq_iff (pow_ne_zero 2 (mul_ne_zero h4 hESix))]
     linear_combination hK
   · rw [show μ ^ 6 = (μ ^ 2) ^ 3 by ring, hμ, eq_comm, div_pow, div_mul_eq_mul_div,
-      div_eq_iff (pow_ne_zero 3 (mul_ne_zero h4 hETPow))]
+      div_eq_iff (pow_ne_zero 3 (mul_ne_zero h4 hESix))]
     linear_combination c₆ * e₆ * hK
 
 private lemma exp_le_of_mem_fd {τ : ℍ} (hτ : τ ∈ ModularGroup.fd) : Real.exp (-2 * π * τ.im) ≤ 1 / 100 := by
@@ -184,7 +184,7 @@ private lemma eisCubeSubDisc_apply (c : ℂ) (τ : ℍ) : eisCubeSubDisc c τ = 
 
 private lemma exists_zero_eisCubeSubDisc (c : ℂ) : ∃ τ : ℍ, eisCubeSubDisc c τ = 0 := by
   by_contra! h
-  have hSlash2 : ∀ γ : SL(2, ℤ), (⇑CuspForm.discriminant / ⇑(eisCubeSubDisc c)) ∣[(0:ℤ)] γ =
+  have hSlashInv2 : ∀ γ : SL(2, ℤ), (⇑CuspForm.discriminant / ⇑(eisCubeSubDisc c)) ∣[(0:ℤ)] γ =
       ⇑CuspForm.discriminant / ⇑(eisCubeSubDisc c) := by
     intro γ
     have hγ : (γ : GL (Fin 2) ℝ) ∈ 𝒮ℒ := ⟨γ, rfl⟩
@@ -201,13 +201,13 @@ private lemma exists_zero_eisCubeSubDisc (c : ℂ) : ∃ τ : ℍ, eisCubeSubDis
     simpa using h1.div h2 one_ne_zero
   let g : ModularForm 𝒮ℒ 0 :=
     { toFun := ⇑CuspForm.discriminant / ⇑(eisCubeSubDisc c)
-      slash_action_eq' := fun _ ⟨γ, hγ⟩ ↦ hγ ▸ hSlash2 γ
+      slash_action_eq' := fun _ ⟨γ, hγ⟩ ↦ hγ ▸ hSlashInv2 γ
       holo' := CuspForm.discriminant.holo'.div (eisCubeSubDisc c).holo' h
       bdd_at_cusps' := fun {c'} hc ↦ by
         rw [Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z] at hc
         rw [isBoundedAt_iff_forall_SL2Z hc]
         intro γ _
-        rw [hSlash2 γ]
+        rw [hSlashInv2 γ]
         exact hlim.isBigO_one ℝ }
   obtain ⟨a, ha⟩ := ModularFormClass.levelOne_weight_zero_const g
   have hg : (⇑g : ℍ → ℂ) = ⇑CuspForm.discriminant / ⇑(eisCubeSubDisc c) := rfl
@@ -242,41 +242,41 @@ theorem bounded_fundamental_domain_modulus : BoundedFundamentalDomainModulus := 
   · set r := Real.exp (-2 * π * τ.im) with hr
     have hSizeLower8 := exp_le_of_mem_fd hγ
     have hr0 : 0 < r := Real.exp_pos _
-    have hMFourth2 : ‖c₄‖ ^ 3 ≤ max (‖c₄‖ ^ 3) (‖c₆‖ ^ 2) := le_max_left _ _
-    have hGIter : ‖c₆‖ ^ 2 ≤ max (‖c₄‖ ^ 3) (‖c₆‖ ^ 2) := le_max_right _ _
-    have hMBound : 0 ≤ max (‖c₄‖ ^ 3) (‖c₆‖ ^ 2) := le_trans (by positivity) hMFourth2
+    have hC4CubeLeMax : ‖c₄‖ ^ 3 ≤ max (‖c₄‖ ^ 3) (‖c₆‖ ^ 2) := le_max_left _ _
+    have hC6SqLeMax : ‖c₆‖ ^ 2 ≤ max (‖c₄‖ ^ 3) (‖c₆‖ ^ 2) := le_max_right _ _
+    have hMaxNonneg : 0 ≤ max (‖c₄‖ ^ 3) (‖c₆‖ ^ 2) := le_trans (by positivity) hC4CubeLeMax
     have hm0 : 0 ≤ ‖μ‖ ^ 12 := by positivity
-    have hFourthAux : ‖c₄‖ ^ 3 = ‖μ‖ ^ 12 * ‖E₄ τ‖ ^ 3 := by rw [h4, norm_mul, norm_pow]; ring
-    have hSumBound7 : ‖μ‖ ^ 12 * (1728 * ‖ModularForm.discriminant τ‖) = ‖c₄ ^ 3 - c₆ ^ 2‖ := by
+    have hC4NormCube : ‖c₄‖ ^ 3 = ‖μ‖ ^ 12 * ‖E₄ τ‖ ^ 3 := by rw [h4, norm_mul, norm_pow]; ring
+    have hScaledDiscrNorm : ‖μ‖ ^ 12 * (1728 * ‖ModularForm.discriminant τ‖) = ‖c₄ ^ 3 - c₆ ^ 2‖ := by
       have : c₄ ^ 3 - c₆ ^ 2 = μ ^ 12 * (1728 * ModularForm.discriminant τ) := by
         rw [h4, h6, hΔ]; ring
       rw [this, norm_mul, norm_pow, norm_mul]; norm_num
-    have hDBound2 : ‖c₄ ^ 3 - c₆ ^ 2‖ ≤ 2 * max (‖c₄‖ ^ 3) (‖c₆‖ ^ 2) := by
+    have hDiffNormLeTwiceMax : ‖c₄ ^ 3 - c₆ ^ 2‖ ≤ 2 * max (‖c₄‖ ^ 3) (‖c₆‖ ^ 2) := by
       calc _ ≤ ‖c₄ ^ 3‖ + ‖c₆ ^ 2‖ := norm_sub_le _ _
         _ ≤ _ := by rw [norm_pow, norm_pow]; linarith
     by_cases hy : 2 ≤ τ.im
-    · have hrUpper := exp_le_of_two_le_im hy
+    · have hHeightBound := exp_le_of_two_le_im hy
       have hE := norm_E4_sub_one_le τ (by linarith)
       have hq : 16 * r / (1 - 16 * r) ≤ 1 / 480 := by
         rw [div_le_iff₀ (by linarith)]; linarith
-      have hEAux2 : 1 / 2 ≤ ‖E₄ τ‖ := by
+      have hNormBound57 : 1 / 2 ≤ ‖E₄ τ‖ := by
         have := norm_sub_norm_le (1 : ℂ) (E₄ τ)
         rw [norm_sub_rev, norm_one] at this
         linarith
-      have hAuxBound : 1 / 8 ≤ ‖E₄ τ‖ ^ 3 := by
-        have := pow_le_pow_left₀ (by norm_num) hEAux2 3
+      have hE4CubeLower : 1 / 8 ≤ ‖E₄ τ‖ ^ 3 := by
+        have := pow_le_pow_left₀ (by norm_num) hNormBound57 3
         norm_num at this ⊢; linarith
-      have := mul_le_mul_of_nonneg_left hAuxBound hm0
+      have := mul_le_mul_of_nonneg_left hE4CubeLower hm0
       nlinarith
     · replace hy := not_le.mp hy
-      have hLow4 := exp_ge_of_im_lt_two hy
-      have hDelta17 := discriminant_norm_ge τ hSizeLower8
-      have hEstimateAux16 : 1 / (2 * 3 ^ 13) ≤ ‖ModularForm.discriminant τ‖ := by
-        rw [← hr] at hDelta17
+      have hTauBound := exp_ge_of_im_lt_two hy
+      have hBound141 := discriminant_norm_ge τ hSizeLower8
+      have hDiscrNormLower : 1 / (2 * 3 ^ 13) ≤ ‖ModularForm.discriminant τ‖ := by
+        rw [← hr] at hBound141
         calc (1 : ℝ) / (2 * 3 ^ 13) = (1 / 3 ^ 13) / 2 := by ring
           _ ≤ r / 2 := by linarith
-          _ ≤ _ := hDelta17
-      have := mul_le_mul_of_nonneg_left hEstimateAux16 hm0
+          _ ≤ _ := hBound141
+      have := mul_le_mul_of_nonneg_left hDiscrNormLower hm0
       nlinarith
   · set r := Real.exp (-2 * π * τ.im) with hr
     have hSizeLower8 := exp_le_of_mem_fd hγ
@@ -284,19 +284,19 @@ theorem bounded_fundamental_domain_modulus : BoundedFundamentalDomainModulus := 
     have hE := norm_E4_sub_one_le τ (by linarith)
     have hq : 16 * r / (1 - 16 * r) ≤ 46 / 240 := by
       rw [div_le_iff₀ (by linarith)]; linarith
-    have hEAux2 : ‖E₄ τ‖ ≤ 47 := by
+    have hNormBound57 : ‖E₄ τ‖ ≤ 47 := by
       have := norm_le_norm_sub_add (E₄ τ) 1
       rw [norm_one] at this
       linarith
-    have hDelta17 := discriminant_norm_ge τ hSizeLower8
+    have hBound141 := discriminant_norm_ge τ hSizeLower8
     have hjn : ‖j‖ * ‖ModularForm.discriminant τ‖ = ‖E₄ τ‖ ^ 3 := by
       rw [← norm_mul, ← norm_pow, hτ]
-    have hJLe4 : ‖j‖ * (r / 2) ≤ 47 ^ 3 := by
+    have hJNormMulHalfRLe : ‖j‖ * (r / 2) ≤ 47 ^ 3 := by
       calc ‖j‖ * (r / 2) ≤ ‖j‖ * ‖ModularForm.discriminant τ‖ :=
-            mul_le_mul_of_nonneg_left hDelta17 (norm_nonneg _)
+            mul_le_mul_of_nonneg_left hBound141 (norm_nonneg _)
         _ = ‖E₄ τ‖ ^ 3 := hjn
-        _ ≤ 47 ^ 3 := pow_le_pow_left₀ (norm_nonneg _) hEAux2 3
-    have hrSq : r * Real.exp (2 * π * τ.im) = 1 := by
+        _ ≤ 47 ^ 3 := pow_le_pow_left₀ (norm_nonneg _) hNormBound57 3
+    have hRMulExpEqOne : r * Real.exp (2 * π * τ.im) = 1 := by
       rw [hr, ← Real.exp_add]; ring_nf; exact Real.exp_zero
     have hy0 := τ.im_pos
     have h7 : Real.exp (2 * π * τ.im) ≤ Real.exp (7 * τ.im) :=
@@ -310,10 +310,10 @@ theorem bounded_fundamental_domain_modulus : BoundedFundamentalDomainModulus := 
     have hj2 : ‖j‖ ≤ Real.exp 100 * Real.exp (7 * τ.im) := by
       have e0 : 0 < Real.exp (2 * π * τ.im) := Real.exp_pos _
       have : ‖j‖ = ‖j‖ * (r / 2) * (2 * Real.exp (2 * π * τ.im)) := by
-        linear_combination (-‖j‖) * hrSq
+        linear_combination (-‖j‖) * hRMulExpEqOne
       rw [this]
       calc ‖j‖ * (r / 2) * (2 * Real.exp (2 * π * τ.im)) ≤ 47 ^ 3 * (2 * Real.exp (2 * π * τ.im)) :=
-            mul_le_mul_of_nonneg_right hJLe4 (by positivity)
+            mul_le_mul_of_nonneg_right hJNormMulHalfRLe (by positivity)
         _ = (2 * 47 ^ 3) * Real.exp (2 * π * τ.im) := by ring
         _ ≤ Real.exp 100 * Real.exp (7 * τ.im) :=
             mul_le_mul h13 h7 (by positivity) (Real.exp_pos _).le

@@ -12,8 +12,8 @@ open MvPolynomial ArithmeticCore.V
 open ArithmeticCore.V.QuotientAndDeterminantSizeBounds (specialize)
 open ArithmeticCore.V.Vojta (Bounded2)
 open ArithmeticCore.V.Vojta.TransferCertificate.ClearedMonomialBounds (bounded_X bounded_sub)
-open ArithmeticCore.V.Vojta.Size2.MonicRootAddMulBound (bounded_add2 bounded_mul26 bounded_mono92)
-open ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.HypersurfaceHeightBound (bounded_rename22)
+open ArithmeticCore.V.Vojta.Size2.SizeBounds5 (bounded_add2 bounded_mul26 bounded_mono92)
+open ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.Encoding4 (bounded_rename22)
 open ArithmeticCore.V.QuotientAndDeterminantSizeBounds.AuxiliaryPolynomials2 (specialize_rename)
 open ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2.ClearedSubstitutionBounds (bounded_one)
 
@@ -39,15 +39,15 @@ theorem specialize_augmented_graph_equations {R : Type} [CommRing R] (den : MvPo
   have hsub : ∀ P Q : MvPolynomial (γ ⊕ ((α ⊕ β) ⊕ Bool)) ℤ, specialize c (P - Q) =
       specialize c P - specialize c Q :=
     fun P Q => map_sub _ P Q
-  have hAdd2 : ∀ P Q : MvPolynomial (γ ⊕ ((α ⊕ β) ⊕ Bool)) ℤ, specialize c (P + Q) =
+  have hSpecializeAdd : ∀ P Q : MvPolynomial (γ ⊕ ((α ⊕ β) ⊕ Bool)) ℤ, specialize c (P + Q) =
       specialize c P + specialize c Q :=
     fun P Q => map_add _ P Q
   have hmul : ∀ P Q : MvPolynomial (γ ⊕ ((α ⊕ β) ⊕ Bool)) ℤ, specialize c (P * Q) =
       specialize c P * specialize c Q :=
     fun P Q => map_mul _ P Q
-  have hBase4 : specialize c (1 : MvPolynomial (γ ⊕ ((α ⊕ β) ⊕ Bool)) ℤ) = 1 := map_one _
+  have hSpecOne : specialize c (1 : MvPolynomial (γ ⊕ ((α ⊕ β) ⊕ Bool)) ℤ) = 1 := map_one _
   rcases i with _ | l | i
-  · simp only [parametricAugmentedGraphEquations, augmentedGraphEquations, hsub, hAdd2, hmul, hBase4, hX, specialize_rename]
+  · simp only [parametricAugmentedGraphEquations, augmentedGraphEquations, hsub, hSpecializeAdd, hmul, hSpecOne, hX, specialize_rename]
   · simp only [parametricAugmentedGraphEquations, augmentedGraphEquations, hsub, hmul, hX, specialize_rename]
   · simp only [parametricAugmentedGraphEquations, augmentedGraphEquations, specialize_rename]
 

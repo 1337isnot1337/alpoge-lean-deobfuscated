@@ -123,14 +123,14 @@ lemma finite_mul_support_prime_norm_factor {M : ℕ} {e : Fin M → K} {x : K}
     (hp : ∀ Q, p Q → ∃ a, Q.valuation K (x - e a) ≠ 1) :
     (fun v : FinitePlace K ↦ primeNormFactor p (FinitePlace.maximalIdeal v)).HasFiniteMulSupport := by
   refine (Set.finite_iUnion fun a ↦
-    FinitePlace.hasFiniteMulSupport (sub_ne_zero.mpr (hx a))).subset fun v hWitness ↦ ?_
+    FinitePlace.hasFiniteMulSupport (sub_ne_zero.mpr (hx a))).subset fun v hvMem ↦ ?_
   have h : p (FinitePlace.maximalIdeal v) := by
     by_contra h
-    exact hWitness (prime_norm_factor_of_false h)
+    exact hvMem (prime_norm_factor_of_false h)
   obtain ⟨a, ha⟩ := hp _ h
-  have hNonzero := finite_place_ne_one_of_valuation _ (sub_ne_zero.mpr (hx a)) ha
-  rw [FinitePlace.mk_maximalIdeal] at hNonzero
-  exact Set.mem_iUnion.mpr ⟨a, hNonzero⟩
+  have hMaxIdeal := finite_place_ne_one_of_valuation _ (sub_ne_zero.mpr (hx a)) ha
+  rw [FinitePlace.mk_maximalIdeal] at hMaxIdeal
+  exact Set.mem_iUnion.mpr ⟨a, hMaxIdeal⟩
 
 omit [NumberField K] in
 lemma infinite_pair_sup_le_twice_sup {M : ℕ} [NeZero M] (e : Fin M → K) (x : K)
@@ -168,60 +168,60 @@ private lemma finite_pair_sup_le_triple_max {M : ℕ} [NeZero M] (e : Fin M → 
 
 
 private lemma reciprocal_mul_norm_le_one_of_pole {M : ℕ} {e : Fin M → K} {x : K} (hx : ∀ a, x ≠ e a)
-    (Q : HeightOneSpectrum (𝓞 K)) (hGood : IsGoodPlace e Q) (hUpperEstimate : 1 < Q.valuation K x)
+    (Q : HeightOneSpectrum (𝓞 K)) (hPrimeStep : IsGoodPlace e Q) (hValGtOne : 1 < Q.valuation K x)
     (a : Fin M) : FinitePlace.mk Q (invDiffVector e x a) * Ideal.absNorm Q.asIdeal ≤ 1 := by
   have hValEq14 : Q.valuation K (x - e a) = Q.valuation K x :=
-    Valuation.map_sub_eq_of_lt_left _ (by rw [(hGood a).1]; exact hUpperEstimate)
+    Valuation.map_sub_eq_of_lt_left _ (by rw [(hPrimeStep a).1]; exact hValGtOne)
   have hn : 0 < WithZero.log (Q.valuation K (x - e a)) := by
-    rw [hValEq14, WithZero.lt_log_iff_exp_lt (zero_lt_one.trans hUpperEstimate).ne', WithZero.exp_zero]
-    exact hUpperEstimate
+    rw [hValEq14, WithZero.lt_log_iff_exp_lt (zero_lt_one.trans hValGtOne).ne', WithZero.exp_zero]
+    exact hValGtOne
   have hN : (Ideal.absNorm Q.asIdeal : ℝ) ≠ 0 := (zero_lt_one.trans (one_lt_abs_norm_real Q)).ne'
   change FinitePlace.mk Q (x - e a)⁻¹ * _ ≤ 1
   rw [map_inv₀, finite_place_eq_norm_pow_log Q (sub_ne_zero.mpr (hx a)), ← zpow_neg, ← zpow_add_one₀ hN]
   exact zpow_le_one_of_nonpos₀ (one_lt_abs_norm_real Q).le (by omega)
 
 private lemma finite_reciprocal_difference_eq_mul {M : ℕ} {e : Fin M → K} {x : K} (hx : ∀ a, x ≠ e a)
-    (Q : HeightOneSpectrum (𝓞 K)) (hGood : IsGoodPlace e Q) {a c : Fin M} (hac : a ≠ c) :
+    (Q : HeightOneSpectrum (𝓞 K)) (hPrimeStep : IsGoodPlace e Q) {a c : Fin M} (hac : a ≠ c) :
     FinitePlace.mk Q (invDiffVector e x a - invDiffVector e x c) =
       FinitePlace.mk Q (invDiffVector e x a) * FinitePlace.mk Q (invDiffVector e x c) := by
   rw [show invDiffVector e x a - invDiffVector e x c =
       (e a - e c) * invDiffVector e x a * invDiffVector e x c from inv_sub_inv_factorization (hx a) (hx c),
-    map_mul, map_mul, finite_place_eq_one_of_valuation Q ((hGood a).2 c hac), one_mul]
+    map_mul, map_mul, finite_place_eq_one_of_valuation Q ((hPrimeStep a).2 c hac), one_mul]
 
 private lemma pair_sup_mul_norm_le_sup_of_pole {M : ℕ} [NeZero M] (hM : 3 ≤ M) {e : Fin M → K}
-    {x : K} (hx : ∀ a, x ≠ e a) (Q : HeightOneSpectrum (𝓞 K)) (hGood : IsGoodPlace e Q)
-    (hUpperEstimate : 1 < Q.valuation K x) (k : Fin M) :
+    {x : K} (hx : ∀ a, x ≠ e a) (Q : HeightOneSpectrum (𝓞 K)) (hPrimeStep : IsGoodPlace e Q)
+    (hValGtOne : 1 < Q.valuation K x) (k : Fin M) :
     (⨆ j, FinitePlace.mk Q (cyclicDifferencePair e x k j)) * Ideal.absNorm Q.asIdeal ≤
       ⨆ a, FinitePlace.mk Q (invDiffVector e x a) := by
   have hbound : ∀ c, k ≠ c → FinitePlace.mk Q (invDiffVector e x k - invDiffVector e x c) *
       Ideal.absNorm Q.asIdeal ≤ ⨆ a, FinitePlace.mk Q (invDiffVector e x a) := by
     intro c hc
-    rw [finite_reciprocal_difference_eq_mul hx Q hGood hc, mul_assoc]
+    rw [finite_reciprocal_difference_eq_mul hx Q hPrimeStep hc, mul_assoc]
     calc _ ≤ FinitePlace.mk Q (invDiffVector e x k) * 1 :=
-          mul_le_mul_of_nonneg_left (reciprocal_mul_norm_le_one_of_pole hx Q hGood hUpperEstimate c)
+          mul_le_mul_of_nonneg_left (reciprocal_mul_norm_le_one_of_pole hx Q hPrimeStep hValGtOne c)
             (apply_nonneg _ _)
       _ ≤ _ := by rw [mul_one]; exact Finite.le_ciSup_of_le k le_rfl
-  obtain ⟨hkBound5, hkBound6, -⟩ := cyclic_triple_distinct hM k
+  obtain ⟨hOneLeK, hDominance, -⟩ := cyclic_triple_distinct hM k
   rw [Real.iSup_mul_of_nonneg (Nat.cast_nonneg _)]
   refine ciSup_le fun j ↦ ?_
   fin_cases j
-  · exact hbound _ hkBound6
-  · exact hbound _ hkBound5
+  · exact hbound _ hDominance
+  · exact hbound _ hOneLeK
 
 private lemma collision_max_and_pair_product_le {M : ℕ} [NeZero M] {e : Fin M → K} {x : K}
-    (hx : ∀ a, x ≠ e a) (Q : HeightOneSpectrum (𝓞 K)) (hGood : IsGoodPlace e Q) {i : Fin M}
+    (hx : ∀ a, x ≠ e a) (Q : HeightOneSpectrum (𝓞 K)) (hPrimeStep : IsGoodPlace e Q) {i : Fin M}
     (hi : Q.valuation K (x - e i) < 1) :
     (∀ a, FinitePlace.mk Q (invDiffVector e x a) ≤ FinitePlace.mk Q (invDiffVector e x i)) ∧
       ∏ k, ⨆ j, FinitePlace.mk Q (cyclicDifferencePair e x k j) ≤
         FinitePlace.mk Q (invDiffVector e x i) ^ 3 := by
   classical
   set R := FinitePlace.mk Q (invDiffVector e x i)
-  have hBase4 : ∀ a, a ≠ i → FinitePlace.mk Q (invDiffVector e x a) = 1 := by
+  have hOtherOne : ∀ a, a ≠ i → FinitePlace.mk Q (invDiffVector e x a) = 1 := by
     intro a ha
     have hValEq14 : Q.valuation K (x - e a) = 1 := by
       rw [show x - e a = (e i - e a) + (x - e i) by ring,
-        Valuation.map_add_eq_of_lt_left _ (by rw [(hGood i).2 a (Ne.symm ha)]; exact hi),
-        (hGood i).2 a (Ne.symm ha)]
+        Valuation.map_add_eq_of_lt_left _ (by rw [(hPrimeStep i).2 a (Ne.symm ha)]; exact hi),
+        (hPrimeStep i).2 a (Ne.symm ha)]
     change FinitePlace.mk Q (x - e a)⁻¹ = 1
     rw [map_inv₀, finite_place_eq_one_of_valuation Q hValEq14, inv_one]
   have hR : 1 ≤ R := by
@@ -236,7 +236,7 @@ private lemma collision_max_and_pair_product_le {M : ℕ} [NeZero M] {e : Fin M 
   have hle : ∀ a, FinitePlace.mk Q (invDiffVector e x a) ≤ R := fun a ↦ by
     rcases eq_or_ne a i with rfl | ha
     · exact le_rfl
-    · rw [hBase4 a ha]
+    · rw [hOtherOne a ha]
       exact hR
   refine ⟨hle, ?_⟩
   set T : Finset (Fin M) := {i, i - 1, i - 2}
@@ -247,8 +247,8 @@ private lemma collision_max_and_pair_product_le {M : ℕ} [NeZero M] {e : Fin M 
         · exact max_le (hle _) (max_le (hle _) (hle _))
         · simp only [T, Finset.mem_insert, Finset.mem_singleton, not_or] at hk
           obtain ⟨h0, h1, h2⟩ := hk
-          rw [hBase4 k h0, hBase4 (k + 1) fun h ↦ h1 (eq_sub_of_add_eq h),
-            hBase4 (k + 2) fun h ↦ h2 (eq_sub_of_add_eq h), max_self, max_self]
+          rw [hOtherOne k h0, hOtherOne (k + 1) fun h ↦ h1 (eq_sub_of_add_eq h),
+            hOtherOne (k + 2) fun h ↦ h2 (eq_sub_of_add_eq h), max_self, max_self]
     _ = R ^ T.card := by rw [Finset.prod_ite_mem, Finset.univ_inter, Finset.prod_const]
     _ ≤ R ^ 3 := pow_le_pow_right₀ hR Finset.card_le_three
 
@@ -258,68 +258,68 @@ lemma finite_pair_product_norm_bound {M : ℕ} [NeZero M] (hM : 6 ≤ M)
     (∏ k, ⨆ j, FinitePlace.mk Q (cyclicDifferencePair e x k j)) * primeNormFactor (IsPoleOrCollisionPrime e e' x) Q ^ M ≤
       (⨆ a, FinitePlace.mk Q (invDiffVector e x a)) ^ M *
         primeNormFactor (IsSimpleCollisionPrime e e' x) Q ^ 3 := by
-  set pathValue := ⨆ a, FinitePlace.mk Q (invDiffVector e x a)
+  set supValue := ⨆ a, FinitePlace.mk Q (invDiffVector e x a)
   set N : ℝ := (Ideal.absNorm Q.asIdeal : ℝ)
   have hN : 1 < N := one_lt_abs_norm_real Q
   have hSupNonneg2 : ∀ k, 0 ≤ ⨆ j, FinitePlace.mk Q (cyclicDifferencePair e x k j) :=
     fun k ↦ Real.iSup_nonneg fun _ ↦ apply_nonneg _ _
-  have hValueNonneg3 : 0 ≤ pathValue := Real.iSup_nonneg fun _ ↦ apply_nonneg _ _
-  have hle : ∀ a, FinitePlace.mk Q (invDiffVector e x a) ≤ pathValue :=
+  have hSupNonneg : 0 ≤ supValue := Real.iSup_nonneg fun _ ↦ apply_nonneg _ _
+  have hle : ∀ a, FinitePlace.mk Q (invDiffVector e x a) ≤ supValue :=
     fun a ↦ Finite.le_ciSup_of_le a le_rfl
-  have hS : pathValue ^ M ≤ pathValue ^ M * primeNormFactor (IsSimpleCollisionPrime e e' x) Q ^ 3 :=
-    le_mul_of_one_le_right (pow_nonneg hValueNonneg3 _) (one_le_pow₀ (one_le_prime_norm_factor _ _))
+  have hS : supValue ^ M ≤ supValue ^ M * primeNormFactor (IsSimpleCollisionPrime e e' x) Q ^ 3 :=
+    le_mul_of_one_le_right (pow_nonneg hSupNonneg _) (one_le_pow₀ (one_le_prime_norm_factor _ _))
   by_cases hG : IsPoleOrCollisionPrime e e' x Q
   swap
   · rw [prime_norm_factor_of_false hG, one_pow, mul_one]
     refine le_trans ?_ hS
-    calc ∏ k, ⨆ j, FinitePlace.mk Q (cyclicDifferencePair e x k j) ≤ ∏ _k : Fin M, pathValue :=
+    calc ∏ k, ⨆ j, FinitePlace.mk Q (cyclicDifferencePair e x k j) ≤ ∏ _k : Fin M, supValue :=
           Finset.prod_le_prod₀ (fun k _ ↦ hSupNonneg2 k) fun k _ ↦ (finite_pair_sup_le_triple_max e x _ k).trans
             (max_le (hle _) (max_le (hle _) (hle _)))
-      _ = pathValue ^ M := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+      _ = supValue ^ M := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   rw [prime_norm_factor_of_true hG]
-  obtain ⟨hGood, hGenericAux3, hUpperEstimate | ⟨i, hi⟩⟩ := hG
+  obtain ⟨hPrimeStep, hSmall, hValGtOne | ⟨i, hi⟩⟩ := hG
   · refine le_trans ?_ hS
     calc (∏ k, ⨆ j, FinitePlace.mk Q (cyclicDifferencePair e x k j)) * N ^ M =
           ∏ k, (⨆ j, FinitePlace.mk Q (cyclicDifferencePair e x k j)) * N := by
           rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-      _ ≤ ∏ _k : Fin M, pathValue :=
+      _ ≤ ∏ _k : Fin M, supValue :=
           Finset.prod_le_prod₀ (fun k _ ↦ mul_nonneg (hSupNonneg2 k) (by positivity)) fun k _ ↦
-            pair_sup_mul_norm_le_sup_of_pole (by omega) hx Q hGood hUpperEstimate k
-      _ = pathValue ^ M := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  obtain ⟨hRAux4, hProdBound⟩ := collision_max_and_pair_product_le hx Q hGood hi
+            pair_sup_mul_norm_le_sup_of_pole (by omega) hx Q hPrimeStep hValGtOne k
+      _ = supValue ^ M := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  obtain ⟨hCollision, hPairProd⟩ := collision_max_and_pair_product_le hx Q hPrimeStep hi
   set R := FinitePlace.mk Q (invDiffVector e x i)
   have h0 : Q.valuation K (x - e i) ≠ 0 := by simpa using sub_ne_zero.mpr (hx i)
   set n := WithZero.log (Q.valuation K (x - e i)) with hnDef
   have hn : n < 0 := by
     rw [hnDef, WithZero.log_lt_iff_lt_exp h0, WithZero.exp_zero]
     exact hi
-  have hRStep2 : R = N ^ (-n) := by
+  have hRDef : R = N ^ (-n) := by
     change FinitePlace.mk Q (x - e i)⁻¹ = _
     rw [map_inv₀, finite_place_eq_norm_pow_log Q (sub_ne_zero.mpr (hx i)), zpow_neg]
-  have hRBound : 0 ≤ R := apply_nonneg _ _
-  have hSqrtBound2 : R ^ M ≤ pathValue ^ M := pow_le_pow_left₀ hRBound (hle i) M
-  have hProdAux : (∏ k, ⨆ j, FinitePlace.mk Q (cyclicDifferencePair e x k j)) * N ^ M ≤ R ^ 3 * N ^ M :=
-    mul_le_mul_of_nonneg_right hProdBound (by positivity)
+  have hRNonneg : 0 ≤ R := apply_nonneg _ _
+  have hRPowLe : R ^ M ≤ supValue ^ M := pow_le_pow_left₀ hRNonneg (hle i) M
+  have hProdLe : (∏ k, ⨆ j, FinitePlace.mk Q (cyclicDifferencePair e x k j)) * N ^ M ≤ R ^ 3 * N ^ M :=
+    mul_le_mul_of_nonneg_right hPairProd (by positivity)
   by_cases h1 : n = -1
   · have hs : IsSimpleCollisionPrime e e' x Q :=
-      ⟨hGood, hGenericAux3, i, (WithZero.exp_log h0).symm.trans (congrArg WithZero.exp h1)⟩
-    have hRatio : R = N := by rw [hRStep2, h1, neg_neg, zpow_one]
+      ⟨hPrimeStep, hSmall, i, (WithZero.exp_log h0).symm.trans (congrArg WithZero.exp h1)⟩
+    have hREqN : R = N := by rw [hRDef, h1, neg_neg, zpow_one]
     rw [prime_norm_factor_of_true hs]
-    calc _ ≤ R ^ 3 * N ^ M := hProdAux
-      _ = R ^ M * N ^ 3 := by rw [hRatio, mul_comm]
-      _ ≤ pathValue ^ M * N ^ 3 := mul_le_mul_of_nonneg_right hSqrtBound2 (by positivity)
+    calc _ ≤ R ^ 3 * N ^ M := hProdLe
+      _ = R ^ M * N ^ 3 := by rw [hREqN, mul_comm]
+      _ ≤ supValue ^ M * N ^ 3 := mul_le_mul_of_nonneg_right hRPowLe (by positivity)
   · have hNSqLeR : N ^ 2 ≤ R := by
-      rw [hRStep2, ← zpow_natCast]
+      rw [hRDef, ← zpow_natCast]
       exact zpow_le_zpow_right₀ hN.le (by omega)
     obtain ⟨m, rfl⟩ : ∃ m, M = m + 6 := ⟨M - 6, by omega⟩
     refine le_trans ?_ hS
-    calc _ ≤ R ^ 3 * N ^ (m + 6) := hProdAux
+    calc _ ≤ R ^ 3 * N ^ (m + 6) := hProdLe
       _ ≤ R ^ 3 * (N ^ 2) ^ (m + 3) := by
           rw [← pow_mul]
           exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hN.le (by omega)) (by positivity)
       _ ≤ R ^ 3 * R ^ (m + 3) :=
           mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hNSqLeR _) (by positivity)
       _ = R ^ (m + 6) := by ring
-      _ ≤ pathValue ^ (m + 6) := hSqrtBound2
+      _ ≤ supValue ^ (m + 6) := hRPowLe
 
 end ArithmeticResults.ConjugateSquareBounds.ReciprocalDifferenceEstimates

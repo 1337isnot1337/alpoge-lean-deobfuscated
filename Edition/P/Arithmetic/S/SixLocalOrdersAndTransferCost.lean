@@ -14,15 +14,14 @@ namespace FinitePlaceTripleReduction
 
 variable {F : Type} [Field F] [NumberField F]
 
-theorem six_orders_compatible_and_sum_le {r : ℕ} (f : RelationIndex3 r) {m δ y u w hOne budget3 : ℕ} (hMemAll :
-    AdmissibleScale f m δ y) (o : Fin 6 → ℝ)
-    (ho : o = ![((u + m : ℕ) : ℝ), (u : ℝ), (w : ℝ), ((f.e * y : ℕ) : ℝ), (hOne : ℝ), ((δ + 1 : ℕ) : ℝ)])
+theorem six_orders_compatible_and_sum_le {r : ℕ} (f : RelationIndex3 r) {m δ y u w excess budget3 : ℕ} (hBound133 : AdmissibleScale f m δ y) (o : Fin 6 → ℝ)
+    (ho : o = ![((u + m : ℕ) : ℝ), (u : ℝ), (w : ℝ), ((f.e * y : ℕ) : ℝ), (excess : ℝ), ((δ + 1 : ℕ) : ℝ)])
     (habc : 2 * u + m ≤ budget3) (hOneLe32 : 1 ≤ budget3) (hDeltaLeN2 : 3 * δ ≤ budget3)
-    (hL : if f.shift then u + 1 ≤ w ∧ w ≤ u + δ + 1 ∧ hOne + u = δ + w
-      else w = u + m ∧ hOne + f.k * y = δ + 1 + m) :
+    (hL : if f.shift then u + 1 ≤ w ∧ w ≤ u + δ + 1 ∧ excess + u = δ + w
+      else w = u + m ∧ excess + f.k * y = δ + 1 + m) :
     f.OrderConditions o (o 0 + o 1 - transferCost f m δ y) ∧ ∑ s, o s ≤ 6 * (budget3 : ℝ) + 3 * (transferCost f m δ y : ℝ) := by
   subst ho
-  obtain ⟨-, hLoc5, -, hShiftLift2⟩ := hMemAll
+  obtain ⟨-, hLoc5, -, hShiftLift2⟩ := hBound133
   unfold transferCost
   cases hs : f.shift
   · simp only [hs, Bool.false_eq_true, if_false] at hShiftLift2 hL ⊢
@@ -33,9 +32,9 @@ theorem six_orders_compatible_and_sum_le {r : ℕ} (f : RelationIndex3 r) {m δ 
     rw [hQ] at hShiftLift2 hE ⊢
     rw [hP] at hLoc5 ⊢
     have hPl : (P : ℝ) ≤ ((max P (δ + 1 + m - Q) : ℕ) : ℝ) := by exact_mod_cast le_max_left _ _
-    have hELocal : (hOne : ℝ) ≤ ((max P (δ + 1 + m - Q) : ℕ) : ℝ) := by exact_mod_cast (by omega : hOne ≤ max P (δ + 1 + m - Q))
+    have hELocal : (excess : ℝ) ≤ ((max P (δ + 1 + m - Q) : ℕ) : ℝ) := by exact_mod_cast (by omega : excess ≤ max P (δ + 1 + m - Q))
     have hd : ((δ : ℝ) + 1) ≤ P := by exact_mod_cast hLoc5
-    have hRenamed : (hOne : ℝ) + Q = δ + 1 + m := by exact_mod_cast hE
+    have hRenamed : (excess : ℝ) + Q = δ + 1 + m := by exact_mod_cast hE
     have hEstimate46 : (2 * u + m : ℝ) ≤ budget3 := by exact_mod_cast habc
     refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩
     · intro s; fin_cases s <;> simp <;> positivity
@@ -55,7 +54,7 @@ theorem six_orders_compatible_and_sum_le {r : ℕ} (f : RelationIndex3 r) {m δ 
     obtain ⟨hw1, hWeightAux4, hE⟩ := hL
     have hYw : (u : ℝ) + 1 ≤ w := by exact_mod_cast hw1
     have hTwoLeOne : (w : ℝ) ≤ u + δ + 1 := by exact_mod_cast hWeightAux4
-    have hRenamed : (hOne : ℝ) + u = δ + w := by exact_mod_cast hE
+    have hRenamed : (excess : ℝ) + u = δ + w := by exact_mod_cast hE
     have hEstimate46 : (2 * u : ℝ) ≤ budget3 := by exact_mod_cast (by omega : 2 * u ≤ budget3)
     have hfin : (3 * u + 2 * δ + 4 : ℝ) ≤ 6 * budget3 := by exact_mod_cast (by omega : 3 * u + 2 * δ + 4 ≤ 6 * budget3)
     refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩
@@ -82,8 +81,7 @@ end FinitePlaceTripleReduction
 open FinitePlaceTripleReduction in
 theorem finite_place_estimate_of_auxiliary_data : FinitePlaceTripleReduction := by
   intro hR hT hL hP F _ _ x θ a b r f S m y hB hf hS
-  obtain ⟨π, A, n, E, L, hπ, hn, hE, hLBound, hLDef, hNonneg, hrel, hBoundedPi, hComm4, hCount5, hcLe3, hf3,
-      hFixQ, evenLinearForm, fn, hFixPair, hValEq⟩ :=
+  obtain ⟨π, A, n, E, L, hπ, hn, hE, hLBound, hLDef, hNonneg, hrel, hBoundedPi, hComm4, hCount5, hcLe3, hf3, hFixQ, evenLinearForm, fn, hFixPair, hValEq⟩ :=
     exists_left_auxiliary_integers hR hT hL hP hB hf hS
   obtain ⟨hLowerBound, hlNonempty, hThetaBound15, hTailBound5, hsum⟩ := pair_ne_zero_and_log_house_and_order_bounds hB f.eventual_base_mem
   have hθ := theta_nonneg_of_level_downward_closed hB
@@ -139,27 +137,25 @@ theorem finite_place_estimate_of_auxiliary_data : FinitePlaceTripleReduction := 
       simp only [RelationIndex3.formWeight, hw]
       simpa using hCount5
   · intro v hWitness
-    obtain ⟨hSMem5, hm, hMemAll⟩ := hS v hWitness
+    obtain ⟨hSMem5, hm, hBound133⟩ := hS v hWitness
     obtain ⟨hValPi, hNormV, hvProp⟩ := hValEq v hWitness
     have hpo : finiteOrders f a b ![π ^ f.e, E, n, 1, A] v =
-        ![((primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + m v : ℕ) : ℝ), (primeMultiplicity2 v (![b,
-            a, a] f.eventual_base_mem) : ℝ), (primeMultiplicity2 v L : ℝ),
+        ![((primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + m v : ℕ) : ℝ), (primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) : ℝ), (primeMultiplicity2 v L : ℝ),
           ((f.e * y v : ℕ) : ℝ), (primeMultiplicity2 v E : ℝ), ((differentOrder v + 1 : ℕ) : ℝ)] := by
       funext s
       unfold finiteOrders
       rw [hEvalEq6]
       fin_cases s <;> simp [hm, order_pow6 v hπ, hValPi, hNormV]
-    have hValSum : primeMultiplicity2 v n + primeMultiplicity2 v L = f.k * primeMultiplicity2 v π +
-        (primeMultiplicity2 v E + primeMultiplicity2 v (![b, a, a] f.eventual_base_mem)) := by
+    have hValSum : primeMultiplicity2 v n + primeMultiplicity2 v L = f.k * primeMultiplicity2 v π + (primeMultiplicity2 v E + primeMultiplicity2 v (![b, a, a] f.eventual_base_mem)) := by
       have := congrArg (primeMultiplicity2 v) hrel
       rwa [order_mul12 v hn hLBound, order_mul12 v (pow_ne_zero _ hπ) (mul_ne_zero hE hlNonempty), order_pow6 v hπ,
         order_mul12 v hE hlNonempty] at this
     have hOneLe32 : 1 ≤ primeMultiplicity2 v (a * b * (a + b)) := (mem_ideal_pow_iff_le_order v hB.eq.2 1).1 (by rwa [pow_one])
-    refine six_orders_compatible_and_sum_le f hMemAll _ hpo ?_ hOneLe32 (three_mul_le_valuation_triple_product hB v) ?_
+    refine six_orders_compatible_and_sum_le f hBound133 _ hpo ?_ hOneLe32 (three_mul_le_valuation_triple_product hB v) ?_
     · have := hsum v
       rw [hm] at this
       omega
-    · obtain ⟨-, -, -, hShiftLift2⟩ := hMemAll
+    · obtain ⟨-, -, -, hShiftLift2⟩ := hBound133
       cases hs : f.shift
       · simp only [hs, Bool.false_eq_true, if_false] at hLDef hShiftLift2 ⊢
         subst hLDef

@@ -84,7 +84,7 @@ open FieldEmbeddingTransfer
 theorem field_embedding_transfer : HeightTransfer2 := by
   intro ι K L _ _ _ φ E b p y
   have z : ∀ {s : K}, φ s ≠ 0 ↔ s ≠ 0 := map_ne_zero φ
-  have hInvJNonneg : ∀ (u : Fin p → K) (v : Fin p → Fin p → K), base_scale_input (φ ∘ u) (fun a i => φ (v a i)) ≠ 0 ↔ base_scale_input u v ≠ 0 := fun u v => by rw [map_log_jacobian_det, z]
+  have hNonzeroIff : ∀ (u : Fin p → K) (v : Fin p → Fin p → K), base_scale_input (φ ∘ u) (fun a i => φ (v a i)) ≠ 0 ↔ base_scale_input u v ≠ 0 := fun u v => by rw [map_log_jacobian_det, z]
   have e1 : ∀ (u τ : Fin p → K) (v : Fin p → Fin p → K) (m : ℕ) (f : K) (i : Option (Fin p)),
       base_scale_input (φ ∘ u) (fun a i => φ (v a i)) ^ m / φ f / i.elim 1 (φ ∘ τ) = φ (base_scale_input u v ^ m / f / i.elim 1 τ) := fun u τ v m f i => by
     rw [map_log_jacobian_det]
@@ -92,27 +92,27 @@ theorem field_embedding_transfer : HeightTransfer2 := by
   have e2 : ∀ (u τ : Fin p → K) (v : Fin p → Fin p → K) (m : ℕ) (f ξ : K) k,
       hundred_le_lam ((base_scale_input (φ ∘ u) (fun a i => φ (v a i)) * φ ξ) ^ m / φ f) (φ ∘ τ) (φ ∘ u) (φ ξ) k = φ (hundred_le_lam ((base_scale_input u v * ξ) ^ m / f) τ u ξ k) := fun u τ v m f ξ k => by
     rw [map_log_jacobian_det, ← map_mul, ← map_pow, ← map_div₀, implicit_derivative_input_map]
-  have e3 : ∀ (ξ : K) (k : Option (Fin p) ⊕ Option (Fin p ⊕ Fin p)),
+  have hCoordEq : ∀ (ξ : K) (k : Option (Fin p) ⊕ Option (Fin p ⊕ Fin p)),
       Sum.elim (fun _ => 0) (fun _ => (φ ξ)⁻¹) k = φ (Sum.elim (fun _ => 0) (fun _ => ξ⁻¹) k) := fun ξ k => by cases k <;> simp
-  refine ⟨isAlgebraic_transfer φ, fun τ' => ⟨fun ⟨c, lc, m, lm, u', v', combined, f', h1, h2, h3, h4, h5, hEval56, h7⟩ => ?_, ?_⟩⟩
+  refine ⟨isAlgebraic_transfer φ, fun τ' => ⟨fun ⟨c, lc, m, lm, u', v', hUV, f', h1, h2, h3, h4, h5, hEval56, h7⟩ => ?_, ?_⟩⟩
   · choose τ hτ using fun a => bounded_rational_value_in_range φ (h4 a).2
     obtain rfl : φ ∘ τ = τ' := _root_.funext hτ
     obtain ⟨f, rfl⟩ := bounded_rational_value_in_range φ h3
     choose ξ hξ using fun j => bounded_rational_value_in_range φ (h5 j).2.2.1
-    obtain rfl : (fun j => φ (ξ j)) = combined := _root_.funext hξ
+    obtain rfl : (fun j => φ (ξ j)) = hUV := _root_.funext hξ
     choose u hu using fun j i => bounded_rational_value_in_range φ ((h5 j).2.2.2 i).1
     obtain rfl : (fun j => φ ∘ u j) = u' := _root_.funext fun j => _root_.funext (hu j)
     choose v hWitness using fun j a i => hHalfSqLeSqrt φ (u := u j i) ((h5 j).2.2.2 i).2 a
     obtain rfl : (fun j a i => φ (v j a i)) = v' := _root_.funext fun j => _root_.funext fun a => _root_.funext (hWitness j a)
     exact ⟨τ, rfl, c, lc, m, lm, u, v, ξ, f, (grid_boundary_comp_iff φ).1 h1, z.1 h2, (has_bounded_rational_expression_map_iff φ).1 h3, fun a => ⟨z.1 (h4 a).1, (has_bounded_rational_expression_map_iff φ).1 (h4 a).2⟩,
-      fun j => ⟨z.1 (h5 j).1, (hInvJNonneg _ _).1 (h5 j).2.1, (has_bounded_rational_expression_map_iff φ).1 (h5 j).2.2.1, fun i => ⟨(has_bounded_rational_expression_map_iff φ).1 ((h5 j).2.2.2 i).1, (has_bounded_implicit_derivative_map_iff φ).1 ((h5 j).2.2.2 i).2⟩⟩,
+      fun j => ⟨z.1 (h5 j).1, (hNonzeroIff _ _).1 (h5 j).2.1, (has_bounded_rational_expression_map_iff φ).1 (h5 j).2.2.1, fun i => ⟨(has_bounded_rational_expression_map_iff φ).1 ((h5 j).2.2.2 i).1, (has_bounded_implicit_derivative_map_iff φ).1 ((h5 j).2.2.2 i).2⟩⟩,
       (cast_val_of_dvd φ (fun _ => (map_zero φ).symm) (fun j => e1 (u j) τ (v j) m f) fun _ _ => (map_zero φ).symm).1 hEval56,
-      (cast_val_of_dvd φ (fun _ => rfl) (fun j => e2 (u j) τ (v j) m f (ξ j)) fun j => e3 (ξ j)).1 h7⟩
+      (cast_val_of_dvd φ (fun _ => rfl) (fun j => e2 (u j) τ (v j) m f (ξ j)) fun j => hCoordEq (ξ j)).1 h7⟩
   · rintro ⟨τ, rfl, c, lc, m, lm, u, v, ξ, f, h1, h2, h3, h4, h5, hEval56, h7⟩
     exact ⟨c, lc, m, lm, fun j => φ ∘ u j, fun j a i => φ (v j a i), fun j => φ (ξ j), φ f, (grid_boundary_comp_iff φ).2 h1, z.2 h2, (has_bounded_rational_expression_map_iff φ).2 h3,
       fun a => ⟨z.2 (h4 a).1, (has_bounded_rational_expression_map_iff φ).2 (h4 a).2⟩,
-      fun j => ⟨z.2 (h5 j).1, (hInvJNonneg _ _).2 (h5 j).2.1, (has_bounded_rational_expression_map_iff φ).2 (h5 j).2.2.1, fun i => ⟨(has_bounded_rational_expression_map_iff φ).2 ((h5 j).2.2.2 i).1, (has_bounded_implicit_derivative_map_iff φ).2 ((h5 j).2.2.2 i).2⟩⟩,
+      fun j => ⟨z.2 (h5 j).1, (hNonzeroIff _ _).2 (h5 j).2.1, (has_bounded_rational_expression_map_iff φ).2 (h5 j).2.2.1, fun i => ⟨(has_bounded_rational_expression_map_iff φ).2 ((h5 j).2.2.2 i).1, (has_bounded_implicit_derivative_map_iff φ).2 ((h5 j).2.2.2 i).2⟩⟩,
       (cast_val_of_dvd φ (fun _ => (map_zero φ).symm) (fun j => e1 (u j) τ (v j) m f) fun _ _ => (map_zero φ).symm).2 hEval56,
-      (cast_val_of_dvd φ (fun _ => rfl) (fun j => e2 (u j) τ (v j) m f (ξ j)) fun j => e3 (ξ j)).2 h7⟩
+      (cast_val_of_dvd φ (fun _ => rfl) (fun j => e2 (u j) τ (v j) m f (ξ j)) fun j => hCoordEq (ξ j)).2 h7⟩
 
 end SmoothHypersurfaces2.Vojta

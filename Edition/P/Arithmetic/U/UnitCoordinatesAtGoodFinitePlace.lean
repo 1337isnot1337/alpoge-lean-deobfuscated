@@ -20,7 +20,7 @@ private theorem val_zero8 {K F' : Type} [Field K] [Field F'] (z : RationalPoint2
   simp only [RationalPoint2.val, z.A.zero_mem, ↓reduceDIte]
   exact map_zero z.φ
 
-theorem exists_jacobian_unit_coords (hG : Good G) (hWeightEq3 : HeightTransfer2.ValuationToAbsoluteValueTransfer G)
+theorem exists_jacobian_unit_coords (hG : Good G) (hTransfer62 : HeightTransfer2.ValuationToAbsoluteValueTransfer G)
     (hind : AlgebraicIndependent ℚ (P.x ∘ T)) {g₁ m k t N : ℕ} {u : Fin t → P.K} {f : Fin N → P.K}
     (hF : IsGaussianWitness P m k u f) (hSystem10 : Sized2 P T g₁ m k u f) {F : Type} [Field F] [NumberField F]
     (z : RationalPoint2 P.K F) (hz : ContainsAlgebraicElementsOfSize (G g₁) (P.x ∘ T) z) (w : FinitePlace F)
@@ -71,28 +71,28 @@ theorem exists_jacobian_unit_coords (hG : Good G) (hWeightEq3 : HeightTransfer2.
       split_ifs
       · exact (hSystem10.unit l).1
       · exact (hSystem10.unit l).2
-  have hVal2 : ∀ O : ValuationSubring (AlgebraicClosure P.K),
+  have hValSubAll : ∀ O : ValuationSubring (AlgebraicClosure P.K),
       (∀ q : ℚ, (q : AlgebraicClosure P.K) ∈ O) → (∀ i, algebraMap P.K _ (a i) ∈ O) →
       ∃ k, 1 ≤ O.valuation (algebraMap P.K _ (c k)) := by
     intro O hQ ha
-    let valSub : ValuationSubring P.K := O.comap (algebraMap P.K (AlgebraicClosure P.K))
-    have hmem : ∀ d : P.K, d ∈ valSub ↔ algebraMap P.K _ d ∈ O := fun d => ValuationSubring.mem_comap
-    have hQ3 : ∀ q : ℚ, (q : P.K) ∈ valSub := fun q => by
+    let subringK : ValuationSubring P.K := O.comap (algebraMap P.K (AlgebraicClosure P.K))
+    have hmem : ∀ d : P.K, d ∈ subringK ↔ algebraMap P.K _ d ∈ O := fun d => ValuationSubring.mem_comap
+    have hRatMem : ∀ q : ℚ, (q : P.K) ∈ subringK := fun q => by
       rw [hmem, map_ratCast]
       exact hQ q
-    have hb₀ : ∀ i, P.x i / P.x b ∈ valSub := fun i => (hmem _).2 (ha (Sum.inl i))
-    have hjZero : (aeval (fun i => P.x i / P.x b) (P.g j))⁻¹ ∈ valSub :=
+    have hb₀ : ∀ i, P.x i / P.x b ∈ subringK := fun i => (hmem _).2 (ha (Sum.inl i))
+    have hInvEvalMem : (aeval (fun i => P.x i / P.x b) (P.g j))⁻¹ ∈ subringK :=
       (hmem _).2 (ha (Sum.inr (Sum.inl ())))
-    obtain ⟨l, hDimComparison, hLowerBound, hLamBound2, hLogTwo3⟩ := exists_unit_outside_of_vanishing hF valSub hQ3 b hb₀ j hj0 hjZero U hU
-    have key : ∀ d : P.K, d ≠ 0 → d ∈ valSub → d⁻¹ ∈ valSub → 1 ≤ O.valuation (algebraMap P.K _ d) := by
+    obtain ⟨l, hDimCompare, hulNe, hLamBound, hAddPowTwoLe⟩ := exists_unit_outside_of_vanishing hF subringK hRatMem b hb₀ j hj0 hInvEvalMem U hU
+    have key : ∀ d : P.K, d ≠ 0 → d ∈ subringK → d⁻¹ ∈ subringK → 1 ≤ O.valuation (algebraMap P.K _ d) := by
       intro d hd h1 h2
       rw [valuation_eq_one_of_mem_of_inv_mem13 O ((map_ne_zero _).2 hd) ((hmem _).1 h1)
         (by rw [← map_inv₀ (algebraMap P.K _)]; exact (hmem _).1 h2)]
-    refine ⟨⟨l, hDimComparison⟩, ?_⟩
+    refine ⟨⟨l, hDimCompare⟩, ?_⟩
     change 1 ≤ O.valuation (algebraMap P.K _ (if w (z.val (u l)) < 1 then u l else (u l)⁻¹))
     split_ifs
-    · exact key _ hLowerBound hLamBound2 hLogTwo3
-    · exact key _ (inv_ne_zero hLowerBound) hLogTwo3 (by rwa [inv_inv])
+    · exact key _ hulNe hLamBound hAddPowTwoLe
+    · exact key _ (inv_ne_zero hulNe) hAddPowTwoLe (by rwa [inv_inv])
   have ha : ∀ i, w.1 (z.val (a i)) ≤ 1 := by
     rintro (i | _ | l | l)
     · change w (z.val (P.x i / P.x b)) ≤ 1
@@ -104,29 +104,29 @@ theorem exists_jacobian_unit_coords (hG : Good G) (hWeightEq3 : HeightTransfer2.
         exact div_le_one_of_le₀ (hb i) (apply_nonneg w _)
     · exact hj1
     · exact (show w (z.val (u l)) = 1 from l.2).le
-    · have hLowerBound : u l ≠ 0 := by
+    · have hulNe : u l ≠ 0 := by
         intro h
         have h1 : w (z.val (u l)) = 1 := l.2
         rw [h, val_zero8, map_zero] at h1
         exact zero_ne_one h1
       change w (z.val (u l)⁻¹) ≤ 1
-      rw [(val_inv_of_bounded z hG hz (hSystem10.unit l).1 (hSystem10.unit l).2 hLowerBound).1, map_inv₀,
+      rw [(val_inv_of_bounded z hG hz (hSystem10.unit l).1 (hSystem10.unit l).2 hulNe).1, map_inv₀,
         show w (z.val (u l)) = 1 from l.2, inv_one]
-  obtain ⟨N₀, hN₀, hNZeroNe, k, hk⟩ := hWeightEq3 (coordinateParameterField P T hind) g₁ _ _ a c hFa hFc hVal2 F z w.1 hz ha
+  obtain ⟨N₀, hN₀, hN0Bound, k, hk⟩ := hTransfer62 (coordinateParameterField P T hind) g₁ _ _ a c hFa hFc hValSubAll F z w.1 hz ha
   rw [component_entropy_finite_place, one_mul] at hk
   have h1 : 1 ≤ w (z.val (if w (z.val (u k)) < 1 then u k else (u k)⁻¹)) := by
-    have hN1 : w.1 (N₀ : F) = 1 := hN N₀ hNZeroNe hN₀
+    have hN1 : w.1 (N₀ : F) = 1 := hN N₀ hN0Bound hN₀
     rw [hN1] at hk
     exact hk
-  have hkBound5 : w (z.val (u k)) ≠ 1 := k.2
+  have hValNeOne : w (z.val (u k)) ≠ 1 := k.2
   split_ifs at h1 with hlt
   · linarith
-  · have hgt : 1 < w (z.val (u k)) := lt_of_le_of_ne (not_lt.1 hlt) (Ne.symm hkBound5)
-    have hkReal : u k ≠ 0 := by
+  · have hgt : 1 < w (z.val (u k)) := lt_of_le_of_ne (not_lt.1 hlt) (Ne.symm hValNeOne)
+    have hukNeZero : u k ≠ 0 := by
       intro h
       rw [h, val_zero8, map_zero] at hgt
       linarith
-    rw [(val_inv_of_bounded z hG hz (hSystem10.unit k).1 (hSystem10.unit k).2 hkReal).1, map_inv₀] at h1
+    rw [(val_inv_of_bounded z hG hz (hSystem10.unit k).1 (hSystem10.unit k).2 hukNeZero).1, map_inv₀] at h1
     exact absurd h1 (not_le.2 (inv_lt_one_of_one_lt₀ hgt))
 
 end ArithmeticCore.EffectiveHeights.GaussianChartsFromTransfer

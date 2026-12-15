@@ -34,8 +34,7 @@ end Quotient
 section PointDifferenceCriterion
 variable {K : Type} [Field K]
 
-theorem inner_derivative_mul4 (u v : K[X][X]) : D.coeffwiseDerivative2 (u * v) = D.coeffwiseDerivative2 u *
-    v + u * D.coeffwiseDerivative2 v :=
+theorem inner_derivative_mul4 (u v : K[X][X]) : D.coeffwiseDerivative2 (u * v) = D.coeffwiseDerivative2 u * v + u * D.coeffwiseDerivative2 v :=
   Polynomial.ext fun n => by
     simp only [coeff_add, D.coeff_inner_derivative, coeff_mul, derivative_sum, derivative_mul, Finset.sum_add_distrib]
 
@@ -45,8 +44,7 @@ theorem coeff_deriv_X2 : D.coeffwiseDerivative2 (X : K[X][X]) = 0 := by
 
 theorem coeff_deriv_taylor (u : K[X]) (G : K[X][X]) :
     D.coeffwiseDerivative2 (taylor u G) = taylor u (D.coeffwiseDerivative2 G) + C (derivative u) * taylor u (derivative G) := by
-  have hY : D.coeffwiseDerivative2 (X + C u : K[X][X]) = C (derivative u) := by rw [D.coeffDeriv_add,
-      coeff_deriv_X2, D.coeffDeriv_C, zero_add]
+  have hY : D.coeffwiseDerivative2 (X + C u : K[X][X]) = C (derivative u) := by rw [D.coeffDeriv_add, coeff_deriv_X2, D.coeffDeriv_C, zero_add]
   refine Polynomial.induction_on G (fun b => ?_) (fun p q hp hq => ?_) (fun n b h => ?_)
   · rw [taylor_C, D.coeffDeriv_C, taylor_C, derivative_C, map_zero, mul_zero, add_zero]
   · rw [map_add, D.coeffDeriv_add, hp, hq, D.coeffDeriv_add, map_add, derivative_add, map_add]
@@ -104,17 +102,14 @@ theorem shear_coeff_nat_degree_le {a N : ℕ} (ha : 1 ≤ a) {G : K[X][X]} (hS :
   · rw [coeff_eq_zero_of_natDegree_lt (by rw [hS.deg]; omega), mul_zero, zero_mul, natDegree_zero]
     exact Nat.zero_le _
 
-theorem rectangle_representation_shear {a N : ℕ} (ha : 1 ≤ a) {G : K[X][X]} (hS : RectangleRepresentation a N G)
-    (l : K) : RectangleRepresentation a N (shearMatrix l G) :=
+theorem rectangle_representation_shear {a N : ℕ} (ha : 1 ≤ a) {G : K[X][X]} (hS : RectangleRepresentation a N G) (l : K) : RectangleRepresentation a N (shearMatrix l G) :=
   ⟨by rw [Monic, shearMatrix, leadingCoeff_taylor]; exact hS.monic, by rw [shearMatrix, natDegree_taylor]; exact hS.deg,
     shear_coeff_nat_degree_le ha hS l⟩
 
-theorem data_shear_zero {a N l : ℕ} {G : K[X][X]} (hD : MonicRelationDegreeConditions a N l G) :
-    MonicRelationDegreeConditions a N 0 (shearMatrix (l : K) G) := by
+theorem data_shear_zero {a N l : ℕ} {G : K[X][X]} (hD : MonicRelationDegreeConditions a N l G) : MonicRelationDegreeConditions a N 0 (shearMatrix (l : K) G) := by
   have e1 : norm2 (shearMatrix (l : K) G) (derivative (shearMatrix (l : K) G)) = norm2 G (derivative G) := by
     rw [derivative_shear, norm_from_zero_shear]
-  have e2 : norm2 (shearMatrix (l : K) G) (((0 : ℕ) : K[X][X]) * derivative (shearMatrix (l : K) G) -
-      D.coeffwiseDerivative2 (shearMatrix (l : K) G)) =
+  have e2 : norm2 (shearMatrix (l : K) G) (((0 : ℕ) : K[X][X]) * derivative (shearMatrix (l : K) G) - D.coeffwiseDerivative2 (shearMatrix (l : K) G)) =
       norm2 G ((l : K[X][X]) * derivative G - D.coeffwiseDerivative2 G) := by
     rw [← norm_from_zero_shear (l : K) G ((l : K[X][X]) * derivative G - D.coeffwiseDerivative2 G)]
     congr 1
@@ -148,28 +143,28 @@ theorem eval_shear_shift (l : K) (G : K[X][X]) (s t : K) : D.evalBivariate8 (she
 
 theorem data_zero_scale_roots {a N : ℕ} {c : K} {G : K[X][X]} (hD : MonicRelationDegreeConditions a N 0 G) (hc : c ≠ 0) :
     MonicRelationDegreeConditions a N 0 (G.scaleRoots (C c)) := by
-  have hMon := hD.shape.monic
-  have hdeg := hD.shape.deg
+  have hMonic := hD.shape.monic
+  have hDeg := hD.shape.deg
   have hN : 1 ≤ N := by have := hD.N2; omega
   have hk : IsUnit (C c) := Polynomial.isUnit_C.2 (Ne.isUnit hc)
   have e1 : norm2 (G.scaleRoots (C c)) (derivative (G.scaleRoots (C c))) =
       Algebra.norm K[X] (AdjoinRoot.of G (C c ^ (N - 1))) * norm2 G (derivative G) := by
     show Algebra.norm K[X] _ = _
-    rw [norm_mk_scaleRoots G _ hk, derivative_scaleRoots_comp hdeg, norm_mk_C_mul]
+    rw [norm_mk_scaleRoots G _ hk, derivative_scaleRoots_comp hDeg, norm_mk_C_mul]
     rfl
   have e2 : norm2 (G.scaleRoots (C c)) (((0 : ℕ) : K[X][X]) * derivative (G.scaleRoots (C c)) -
       D.coeffwiseDerivative2 (G.scaleRoots (C c))) =
       Algebra.norm K[X] (AdjoinRoot.of G (C c ^ N)) * norm2 G (((0 : ℕ) : K[X][X]) * derivative G - D.coeffwiseDerivative2 G) := by
     simp only [Nat.cast_zero, zero_mul, zero_sub]
     show Algebra.norm K[X] _ = _
-    rw [norm_mk_scaleRoots G _ hk, neg_comp, coeffDeriv_scaleRoots_comp hdeg, ← mul_neg, norm_mk_C_mul]
+    rw [norm_mk_scaleRoots G _ hk, neg_comp, coeffDeriv_scaleRoots_comp hDeg, ← mul_neg, norm_mk_C_mul]
     rfl
   have hu1 := isUnit_norm_of_unit G (hk.pow (N - 1))
   have hu2 := isUnit_norm_of_unit G (hk.pow N)
-  have hUnitAux8 : ∀ {v : K[X]} (x : K[X]), IsUnit v → (v * x).natDegree = x.natDegree := fun x hWitness => by
-    obtain ⟨e, he, rfl⟩ := Polynomial.isUnit_iff.1 hWitness
+  have hUnitDeg : ∀ {v : K[X]} (x : K[X]), IsUnit v → (v * x).natDegree = x.natDegree := fun x hv => by
+    obtain ⟨e, he, rfl⟩ := Polynomial.isUnit_iff.1 hv
     exact natDegree_C_mul he.ne_zero
-  refine ⟨hD.a1, hD.N2, ⟨(monic_scaleRoots_iff _).2 hMon, by rw [natDegree_scaleRoots, hdeg], fun i => ?_⟩,
+  refine ⟨hD.a1, hD.N2, ⟨(monic_scaleRoots_iff _).2 hMonic, by rw [natDegree_scaleRoots, hDeg], fun i => ?_⟩,
     ?_, fun h h1 h2 => ?_⟩
   · rw [coeff_scaleRoots, ← C_pow]
     exact (natDegree_mul_C_le _ _).trans (hD.shape.wt i)
@@ -177,7 +172,7 @@ theorem data_zero_scale_roots {a N : ℕ} {c : K} {G : K[X][X]} (hD : MonicRelat
     exact mul_ne_zero hu1.ne_zero hD.ne
   · rw [e1] at h1 ⊢
     rw [e2] at h2
-    rw [hUnitAux8 _ hu1]
+    rw [hUnitDeg _ hu1]
     exact hD.R h (hu1.dvd_mul_left.1 h1) (hu2.dvd_mul_left.1 h2)
 
 end PointDifferenceCriterion
@@ -191,7 +186,7 @@ theorem shear_coeff_mem_and_house_le (S : Subring F) {G : F[X][X]} {N l : ℕ} (
       house (((shearMatrix (l : F) G).coeff i).coeff k) ≤ (N + 1) * ((2 * (l + 1)) ^ N * B) := by
   have hlt : (hasseDeriv i G).natDegree < N + 1 :=
     Nat.lt_succ_of_le ((natDegree_hasseDeriv_le G i).trans ((Nat.sub_le _ _).trans hG))
-  have hPointwise : ∀ m, ((hasseDeriv i G).coeff m * (-(C (l : F) * X)) ^ m).coeff k =
+  have hCoeffEq : ∀ m, ((hasseDeriv i G).coeff m * (-(C (l : F) * X)) ^ m).coeff k =
       (((m + i).choose i : ℕ) : F) * (-(l : F)) ^ m * (if m ≤ k then (G.coeff (m + i)).coeff (k - m) else 0) := by
     intro m
     have hc : ((((m + i).choose i : ℕ)) : F[X]) = C ((((m + i).choose i : ℕ)) : F) := (map_natCast C _).symm
@@ -203,12 +198,12 @@ theorem shear_coeff_mem_and_house_le (S : Subring F) {G : F[X][X]} {N l : ℕ} (
   have hsum : ((shearMatrix (l : F) G).coeff i).coeff k = ∑ m ∈ Finset.range (N + 1),
       (((m + i).choose i : ℕ) : F) * (-(l : F)) ^ m * (if m ≤ k then (G.coeff (m + i)).coeff (k - m) else 0) := by
     rw [shearMatrix, taylor_coeff, eval_eq_sum_range' hlt, finsetSum_coeff]
-    exact Finset.sum_congr rfl fun m _ => hPointwise m
+    exact Finset.sum_congr rfl fun m _ => hCoeffEq m
   have hl : house (-(l : F)) = l := by
     rw [show -(l : F) = ((-(l : ℤ) : ℤ) : F) by push_cast; ring, house_intCast]
     simp
   have h0 : house (0 : F) = 0 := by simpa using house_intCast (K := F) 0
-  have hReal : (0 : ℝ) ≤ l := Nat.cast_nonneg _
+  have hlNonneg : (0 : ℝ) ≤ l := Nat.cast_nonneg _
   rw [hsum]
   refine ⟨S.sum_mem fun m _ => S.mul_mem (S.mul_mem (natCast_mem S _) (S.pow_mem (S.neg_mem (natCast_mem S l)) _))
     (by split_ifs; exacts [hS _ _, S.zero_mem]), ?_⟩
@@ -221,12 +216,12 @@ theorem shear_coeff_mem_and_house_le (S : Subring F) {G : F[X][X]} {N l : ℕ} (
         push_cast
         ring
   rw [Finset.mem_range] at hm
-  by_cases hAuxBound6 : m ≤ k ∧ m + i ≤ N
-  · simp only [hAuxBound6.1, ↓reduceIte]
+  by_cases hRange39 : m ≤ k ∧ m + i ≤ N
+  · simp only [hRange39.1, ↓reduceIte]
     have h1 : (((m + i).choose i : ℕ) : ℝ) ≤ 2 ^ N := by
-      exact_mod_cast (Nat.choose_le_two_pow _ _).trans (Nat.pow_le_pow_right (by norm_num) hAuxBound6.2)
+      exact_mod_cast (Nat.choose_le_two_pow _ _).trans (Nat.pow_le_pow_right (by norm_num) hRange39.2)
     have h2 : (l : ℝ) ^ m ≤ ((l : ℝ) + 1) ^ N :=
-      (pow_le_pow_left₀ hReal (by linarith) m).trans (pow_le_pow_right₀ (by linarith) (by omega))
+      (pow_le_pow_left₀ hlNonneg (by linarith) m).trans (pow_le_pow_right₀ (by linarith) (by omega))
     calc house ((((m + i).choose i : ℕ) : F) * (-(l : F)) ^ m * (G.coeff (m + i)).coeff (k - m))
         ≤ house ((((m + i).choose i : ℕ) : F) * (-(l : F)) ^ m) * house ((G.coeff (m + i)).coeff (k - m)) :=
           house_mul_le _ _
@@ -239,7 +234,7 @@ theorem shear_coeff_mem_and_house_le (S : Subring F) {G : F[X][X]} {N l : ℕ} (
       _ = (2 * ((l : ℝ) + 1)) ^ N * B := by rw [mul_pow]
   · have hz : (if m ≤ k then (G.coeff (m + i)).coeff (k - m) else 0) = 0 := by
       split_ifs with h
-      · have h' := not_and.1 hAuxBound6 h
+      · have h' := not_and.1 hRange39 h
         rw [coeff_eq_zero_of_natDegree_lt (p := G) (n := m + i) (by omega), coeff_zero]
       · rfl
     rw [hz, mul_zero, h0]

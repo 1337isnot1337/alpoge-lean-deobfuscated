@@ -48,7 +48,7 @@ private lemma coeff_aeval_trunc_at_mul_degree {K : Type} [Field K] (k : ℕ) (U 
 
 theorem coeff_integral_of_trunc_substitution {K : Type} [Field K] [NumberField K]
     (w : HeightOneSpectrum (𝓞 K)) {k : ℕ} (hk : 0 < k) {S U F G : K⟦X⟧} (hS : S = X ^ k * U)
-    (hU : ∀ n, w.valuation K (coeff n U) ≤ 1) (hU3 : w.valuation K (constantCoeff U) = 1)
+    (hU : ∀ n, w.valuation K (coeff n U) ≤ 1) (hConstVal3 : w.valuation K (constantCoeff U) = 1)
     (hG : ∀ n, w.valuation K (coeff n G) ≤ 1)
     (hdvd : ∀ μ, X ^ (k * μ) ∣ G - Polynomial.aeval S (trunc μ F)) :
     ∀ n, w.valuation K (coeff n F) ≤ 1 := by
@@ -59,15 +59,15 @@ theorem coeff_integral_of_trunc_substitution {K : Type} [Field K] [NumberField K
     have h0 : coeff (k * n) (G - Polynomial.aeval (X ^ k * U) (trunc (n + 1) F)) = 0 :=
       X_pow_dvd_iff.mp (hdvd (n + 1)) _ (by rw [mul_add_one]; omega)
     rw [map_sub, coeff_aeval_trunc_at_mul_degree k] at h0
-    have hAux : coeff n F * constantCoeff U ^ n =
+    have hCoeffRecursion : coeff n F * constantCoeff U ^ n =
         coeff (k * n) G - ∑ m ∈ Finset.range n, coeff m F * coeff (k * n - k * m) (U ^ m) := by
       linear_combination (-1 : K) * h0
     have hle : w.valuation K (coeff n F * constantCoeff U ^ n) ≤ 1 := by
-      rw [hAux]
+      rw [hCoeffRecursion]
       refine Valuation.map_sub_le _ (hG _) (Valuation.map_sum_le _ fun m hm => ?_)
       rw [map_mul]
       exact mul_le_one' (ih m (Finset.mem_range.mp hm)) (valuation_coeff_pow_le_one w hU m _)
-    rwa [map_mul, map_pow, hU3, one_pow, mul_one] at hle
+    rwa [map_mul, map_pow, hConstVal3, one_pow, mul_one] at hle
 
 theorem pow_dvd_sub_aeval_trunc_of_subst {K : Type} [Field K] {S F G : K⟦X⟧}
     (hS : constantCoeff S = 0) (h : PowerSeries.subst S F = G) (μ : ℕ) :
@@ -76,8 +76,8 @@ theorem pow_dvd_sub_aeval_trunc_of_subst {K : Type} [Field K] {S F G : K⟦X⟧}
   obtain ⟨H, hH⟩ : X ^ μ ∣ F - (trunc μ F : K⟦X⟧) := by
     refine X_pow_dvd_iff.mpr fun m hm => ?_
     rw [map_sub, Polynomial.coeff_coe, coeff_trunc, ite_eq_left hm, sub_self]
-  have hSContains : (X : K⟦X⟧) ∣ S := X_dvd_iff.mpr hS
+  have hXDvdS : (X : K⟦X⟧) ∣ S := X_dvd_iff.mpr hS
   rw [← h, ← subst_coe hsub, ← subst_sub hsub, hH, subst_mul hsub, subst_pow hsub, subst_X hsub]
-  exact Dvd.dvd.mul_right (pow_dvd_pow_of_dvd hSContains μ) _
+  exact Dvd.dvd.mul_right (pow_dvd_pow_of_dvd hXDvdS μ) _
 
 end ArithmeticResults

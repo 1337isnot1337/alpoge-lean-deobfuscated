@@ -53,25 +53,25 @@ private theorem finite_place_prod_max_eq_abs_norm {K : Type} [Field K] [NumberFi
     ∏ᶠ v : FinitePlace K, max (v x) 1 =
       ((Ideal.span (Set.range ![(n : 𝓞 K), a])).absNorm : ℝ)⁻¹ /
         ∏ᶠ v : FinitePlace K, v (n : K) := by
-  have hNCast2 : (n : K) ≠ 0 := Nat.cast_ne_zero.mpr hn
-  have haK : (a : K) ≠ 0 := by rw [← ha]; exact mul_ne_zero hNCast2 hx
-  have hWitness : ∀ i, ((![(n : 𝓞 K), a] i : 𝓞 K) : K) ≠ 0 := fun i => by
+  have hnCastNe : (n : K) ≠ 0 := Nat.cast_ne_zero.mpr hn
+  have haK : (a : K) ≠ 0 := by rw [← ha]; exact mul_ne_zero hnCastNe hx
+  have hEntriesNe : ∀ i, ((![(n : 𝓞 K), a] i : 𝓞 K) : K) ≠ 0 := fun i => by
     fin_cases i
-    · simpa using hNCast2
+    · simpa using hnCastNe
     · simpa using haK
-  have hNonzero : ![(n : 𝓞 K), a] ≠ 0 := fun h => hWitness 0 (by rw [h]; simp)
-  have hProdBound := absNorm_mul_finprod_finitePlace_eq_one hNonzero
-  have hPoint4 : ∀ v : FinitePlace K, max (v x) 1 =
+  have hVecNe : ![(n : 𝓞 K), a] ≠ 0 := fun h => hEntriesNe 0 (by rw [h]; simp)
+  have hProdFormula := absNorm_mul_finprod_finitePlace_eq_one hVecNe
+  have hMaxEq : ∀ v : FinitePlace K, max (v x) 1 =
       (⨆ i, v ((![(n : 𝓞 K), a] i : 𝓞 K) : K)) / v (n : K) := fun v => by
-    have hpos : 0 < v (n : K) := FinitePlace.pos_iff.mpr hNCast2
+    have hpos : 0 < v (n : K) := FinitePlace.pos_iff.mpr hnCastNe
     rw [iSup_fin_two, eq_div_iff hpos.ne']
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
     rw [← ha, map_mul]
     push_cast
     rw [mul_comm, mul_max_of_nonneg _ _ hpos.le, mul_one, max_comm]
-  simp_rw [hPoint4]
-  rw [finprod_div_distrib (.iSup fun i => FinitePlace.hasFiniteMulSupport (hWitness i))
-    (FinitePlace.hasFiniteMulSupport hNCast2), eq_inv_of_mul_eq_one_right hProdBound]
+  simp_rw [hMaxEq]
+  rw [finprod_div_distrib (.iSup fun i => FinitePlace.hasFiniteMulSupport (hEntriesNe i))
+    (FinitePlace.hasFiniteMulSupport hnCastNe), eq_inv_of_mul_eq_one_right hProdFormula]
 
 private theorem abs_norm_span_map_ring_equiv {K : Type} [Field K] [NumberField K] (e : K ≃+* K)
     (s : Set (𝓞 K)) :
@@ -87,7 +87,7 @@ private theorem mulHeight_ringEquiv_apply {K : Type} [Field K] [NumberField K] (
   · simp
   obtain ⟨n, hn, a, hna, -⟩ := exists_nat_ne_zero_exists_integer_mul_eq_and_absNorm_span_eq_pow x
   set a' : 𝓞 K := RingOfIntegers.mapRingEquiv e a
-  have hScaleAux3 : (n : K) * e x = a' := by
+  have hnaImage : (n : K) * e x = a' := by
     rw [← map_natCast e n, ← map_mul, hna]
     rfl
   have hex : e x ≠ 0 := (map_ne_zero e).mpr hx
@@ -100,8 +100,7 @@ private theorem mulHeight_ringEquiv_apply {K : Type} [Field K] [NumberField K] (
     · simp
     · rfl
   rw [NumberField.mulHeight₁_eq, NumberField.mulHeight₁_eq, infinite_place_prod_ring_equiv,
-    finite_place_prod_max_eq_abs_norm hex hn hScaleAux3, finite_place_prod_max_eq_abs_norm hx hn hna, hrange,
-        abs_norm_span_map_ring_equiv]
+    finite_place_prod_max_eq_abs_norm hex hn hnaImage, finite_place_prod_max_eq_abs_norm hx hn hna, hrange, abs_norm_span_map_ring_equiv]
 
 private theorem height_ring_hom_invariant (hB : NormalizedHeightIdentities) {K : Type} [Field K] [NumberField K]
     (τ : K →+* K) (y : K) : scalarHeight (τ y) = scalarHeight y := by
@@ -116,29 +115,29 @@ private theorem one_lt_log_three : 1 < Real.log 3 := by
   linarith
 
 theorem conjugate_norm_gap : EmbeddingNormSeparation := by
-  intro K _ _ σ τ hστ a b h ha hb hDegAux hBridge hlt
+  intro K _ _ σ τ hστ a b h ha hb hANonneg hABound hlt
   have hB := normalized_log_height_identities
-  have hAddBound2 := scalar_height_bounds_of_identities hB K
-  have hDataZ := height_zpow_of_logHeight_bridge hB K
+  have hHeightProps := scalar_height_bounds_of_identities hB K
+  have hZpowHeight := height_zpow_of_logHeight_bridge hB K
   have hτ : ∀ y : K, scalarHeight (τ y) = scalarHeight y := height_ring_hom_invariant hB τ
   have hinv : ∀ y : K, scalarHeight y⁻¹ = scalarHeight y := fun y => by
-    have := hDataZ y (-1)
+    have := hZpowHeight y (-1)
     simpa using this
-  have hBase4 : scalarHeight (1 : K) = 0 := by
-    have := hDataZ (1 : K) 0
+  have hHeightOne : scalarHeight (1 : K) = 0 := by
+    have := hZpowHeight (1 : K) 0
     simpa using this
   have hHeightNegOne2 : scalarHeight (-1 : K) = 0 := by
-    have := hDataZ (-1 : K) 2
-    norm_num [hBase4] at this
+    have := hZpowHeight (-1 : K) 2
+    norm_num [hHeightOne] at this
     linarith
   set d : ℕ := Module.finrank ℚ K
   set x : K := a * τ a * (b * τ b)⁻¹ with hxDef
   set β : K := x + -1 with hBetaDef
-  have hBetaScaleLeH : scalarHeight β ≤ 4 * h + Real.log 2 := by
-    have h1 := (hAddBound2 x (-1)).2
-    have h2 := (hAddBound2 (a * τ a) (b * τ b)⁻¹).1
-    have h3 := (hAddBound2 a (τ a)).1
-    have h4 := (hAddBound2 b (τ b)).1
+  have hBetaHeight : scalarHeight β ≤ 4 * h + Real.log 2 := by
+    have h1 := (hHeightProps x (-1)).2
+    have h2 := (hHeightProps (a * τ a) (b * τ b)⁻¹).1
+    have h3 := (hHeightProps a (τ a)).1
+    have h4 := (hHeightProps b (τ b)).1
     rw [hinv] at h2
     rw [hτ] at h3 h4
     rw [hHeightNegOne2] at h1
@@ -149,7 +148,7 @@ theorem conjugate_norm_gap : EmbeddingNormSeparation := by
   have hBPos : 0 < B := lt_of_le_of_lt hA hlt
   have hsq : ∀ y : K, σ (y * τ y) = ((‖σ y‖ ^ 2 : ℝ) : ℂ) := fun y => by
     rw [map_mul, hστ, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-  have hSigmaBeta2 : σ β = ((A ^ 2 / B ^ 2 - 1 : ℝ) : ℂ) := by
+  have hSigmaBeta : σ β = ((A ^ 2 / B ^ 2 - 1 : ℝ) : ℂ) := by
     rw [hBetaDef, hxDef, map_add, map_mul, map_inv₀, hsq, hsq, map_neg, map_one]
     push_cast
     ring
@@ -157,7 +156,7 @@ theorem conjugate_norm_gap : EmbeddingNormSeparation := by
     rw [div_lt_one (by positivity)]
     exact pow_lt_pow_left₀ hlt hA two_ne_zero
   have hNormSigmaBeta : ‖σ β‖ = 1 - A ^ 2 / B ^ 2 := by
-    rw [hSigmaBeta2, Complex.norm_real, Real.norm_eq_abs, abs_of_neg (by linarith)]
+    rw [hSigmaBeta, Complex.norm_real, Real.norm_eq_abs, abs_of_neg (by linarith)]
     ring
   have hBetaNeZero : β ≠ 0 := by
     intro h0
@@ -165,15 +164,15 @@ theorem conjugate_norm_gap : EmbeddingNormSeparation := by
     linarith
   have hL := exp_neg_degree_mul_height_le_norm K σ β hBetaNeZero
   change Real.exp (-((d : ℝ) * scalarHeight β)) ≤ ‖σ β‖ at hL
-  set N : ℕ := d * (4 * h + 1) with hNSpec
+  set N : ℕ := d * (4 * h + 1) with hNDef10
   have hThreePow : (3 : ℝ) ^ N = Real.exp (N * Real.log 3) := by
     rw [Real.exp_nat_mul, Real.exp_log (by norm_num)]
-  have hBeta15 : (d : ℝ) * scalarHeight β ≤ N * Real.log 3 := by
-    have hLogTwo3 := Real.log_two_lt_d9
-    have hLogBound9 := one_lt_log_three
+  have hDegHeight : (d : ℝ) * scalarHeight β ≤ N * Real.log 3 := by
+    have hLogTwoLt := Real.log_two_lt_d9
+    have hLogThreeGt := one_lt_log_three
     have hd : (0 : ℝ) ≤ d := Nat.cast_nonneg d
     have hh : (0 : ℝ) ≤ h := Nat.cast_nonneg h
-    have hN : (N : ℝ) = d * (4 * h + 1) := by rw [hNSpec]; push_cast; ring
+    have hN : (N : ℝ) = d * (4 * h + 1) := by rw [hNDef10]; push_cast; ring
     rw [hN]
     have : scalarHeight β ≤ (4 * h + 1) * Real.log 3 := by nlinarith
     calc (d : ℝ) * scalarHeight β ≤ d * ((4 * h + 1) * Real.log 3) :=
@@ -181,10 +180,10 @@ theorem conjugate_norm_gap : EmbeddingNormSeparation := by
       _ = d * (4 * h + 1) * Real.log 3 := by ring
   have hε : 1 / (3 : ℝ) ^ N ≤ 1 - A ^ 2 / B ^ 2 := by
     rw [← hNormSigmaBeta, hThreePow, one_div, ← Real.exp_neg]
-    exact le_trans (Real.exp_le_exp.mpr (neg_le_neg hBeta15)) hL
+    exact le_trans (Real.exp_le_exp.mpr (neg_le_neg hDegHeight)) hL
   set t : ℝ := 1 / (3 : ℝ) ^ N with htDef2
   have htPos : 0 < t := by positivity
-  have htLower : t ≤ 1 := by
+  have htLeOne : t ≤ 1 := by
     rw [htDef2, div_le_one (by positivity)]
     exact one_le_pow₀ (by norm_num)
   have hA2 : A ^ 2 ≤ (1 - t) * B ^ 2 := by

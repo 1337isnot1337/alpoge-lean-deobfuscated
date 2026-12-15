@@ -51,30 +51,30 @@ theorem adjoin_chart_ratios_eq_top (Φ : ω.GenericFrame o ξ) {b : Fin (r + 1)}
   exact div_mem (IntermediateField.subset_adjoin _ _ ⟨l, rfl⟩) (IntermediateField.subset_adjoin _ _ ⟨o, rfl⟩)
 
 theorem exists_multiplier_of_minimal_prime {S : Type} [CommRing S] [IsNoetherianRing S] {J p : Ideal S}
-    (hMemRadical : J.IsRadical) (hp : p ∈ J.minimalPrimes) : ∃ c, c ∉ p ∧ ∀ y ∈ p, c * y ∈ J := by
+    (hRadical13 : J.IsRadical) (hp : p ∈ J.minimalPrimes) : ∃ c, c ∉ p ∧ ∀ y ∈ p, c * y ∈ J := by
   classical
   haveI : p.IsPrime := hp.1.1
   have hfin := Ideal.finite_minimalPrimes_of_isNoetherianRing S J
   have hc : ∃ c, c ∉ p ∧ ∀ q ∈ J.minimalPrimes, q ≠ p → c ∈ q := by
     by_contra hno
     push_neg at hno
-    have hle : (hfin.toFinset.erase p).inf id ≤ p := fun c hExpFactor => by
+    have hle : (hfin.toFinset.erase p).inf id ≤ p := fun c hcMem => by
       by_contra hcp
-      obtain ⟨q, hq, hqp, hcAux⟩ := hno c hcp
-      exact hcAux ((Finset.inf_le (Finset.mem_erase.2 ⟨hqp, hfin.mem_toFinset.2 hq⟩) : _ ≤ id q) hExpFactor)
+      obtain ⟨q, hq, hqp, hcNotMem5⟩ := hno c hcp
+      exact hcNotMem5 ((Finset.inf_le (Finset.mem_erase.2 ⟨hqp, hfin.mem_toFinset.2 hq⟩) : _ ≤ id q) hcMem)
     obtain ⟨q, hq, hqp⟩ := (Ideal.IsPrime.inf_le' ‹p.IsPrime›).1 hle
-    obtain ⟨hqNe2, hqm⟩ := Finset.mem_erase.1 hq
+    obtain ⟨hqNeP, hqm⟩ := Finset.mem_erase.1 hq
     have hqMem8 := hfin.mem_toFinset.1 hqm
-    exact hqNe2 (le_antisymm hqp (hp.2 hqMem8.1 hqp))
-  obtain ⟨c, hcp, hcAux⟩ := hc
+    exact hqNeP (le_antisymm hqp (hp.2 hqMem8.1 hqp))
+  obtain ⟨c, hcp, hcNotMem5⟩ := hc
   refine ⟨c, hcp, fun y hy => ?_⟩
-  have e : J = sInf J.minimalPrimes := by rw [Ideal.sInf_minimalPrimes, hMemRadical.radical]
+  have e : J = sInf J.minimalPrimes := by rw [Ideal.sInf_minimalPrimes, hRadical13.radical]
   rw [e, Submodule.mem_sInf]
   intro q hq
   by_cases hqp : q = p
   · subst hqp
     exact Ideal.mul_mem_left _ _ hy
-  · exact Ideal.mul_mem_right _ _ (hcAux q hq hqp)
+  · exact Ideal.mul_mem_right _ _ (hcNotMem5 q hq hqp)
 
 private theorem derivation_mem_prime_of_mul_mem {S : Type} [CommRing S] [Algebra k S] (δ : Derivation k S S) {p : Ideal S}
     [p.IsPrime] {c y : S} (hc : c ∉ p) (hy : y ∈ p) (h : δ (c * y) ∈ p) : δ y ∈ p := by
@@ -84,34 +84,34 @@ private theorem derivation_mem_prime_of_mul_mem {S : Type} [CommRing S] [Algebra
   exact (‹p.IsPrime›.mem_or_mem h3).resolve_left hc
 
 theorem derivation_preserves_minimal_prime {S : Type} [CommRing S] [IsNoetherianRing S] [Algebra k S]
-    (δ : Derivation k S S) {J p : Ideal S} (hIndexJ : ∀ y ∈ J, δ y ∈ J) (hMemRadical : J.IsRadical)
+    (δ : Derivation k S S) {J p : Ideal S} (hIndexJ : ∀ y ∈ J, δ y ∈ J) (hRadical13 : J.IsRadical)
     (hp : p ∈ J.minimalPrimes) : ∀ y ∈ p, δ y ∈ p := by
   haveI : p.IsPrime := hp.1.1
-  obtain ⟨c, hcp, hc⟩ := exists_multiplier_of_minimal_prime hMemRadical hp
+  obtain ⟨c, hcp, hc⟩ := exists_multiplier_of_minimal_prime hRadical13 hp
   exact fun y hy => derivation_mem_prime_of_mul_mem δ hcp hy (hp.1.2 (hIndexJ _ (hc y hy)))
 
 theorem preserves_minimal_prime_of_deriv_mem {S : Type} [CommRing S] [IsNoetherianRing S] [Algebra k S]
-    (δ : Derivation k S S) {P p : Ideal S} {s : S} (hP : ∀ y ∈ P, δ y ∈ P) (hMemRadical : (P ⊔ Ideal.span {s}).IsRadical)
+    (δ : Derivation k S S) {P p : Ideal S} {s : S} (hP : ∀ y ∈ P, δ y ∈ P) (hRadical13 : (P ⊔ Ideal.span {s}).IsRadical)
     (hp : p ∈ (P ⊔ Ideal.span {s}).minimalPrimes) (hs : δ s ∈ p) : ∀ y ∈ p, δ y ∈ p := by
   haveI : p.IsPrime := hp.1.1
-  have hJPrime : P ⊔ Ideal.span {s} ≤ p := hp.1.2
-  obtain ⟨c, hcp, hc⟩ := exists_multiplier_of_minimal_prime hMemRadical hp
+  have hSupLeP : P ⊔ Ideal.span {s} ≤ p := hp.1.2
+  obtain ⟨c, hcp, hc⟩ := exists_multiplier_of_minimal_prime hRadical13 hp
   intro y hy
   obtain ⟨a, ha, t', ht', hat⟩ := Submodule.mem_sup.1 (hc y hy)
   obtain ⟨t, rfl⟩ := Ideal.mem_span_singleton'.1 ht'
-  have homogeneous_eq_span_variable_pow : s ∈ p := hJPrime (Ideal.mem_sup_right (Ideal.mem_span_singleton_self s))
+  have hSMem10 : s ∈ p := hSupLeP (Ideal.mem_sup_right (Ideal.mem_span_singleton_self s))
   refine derivation_mem_prime_of_mul_mem δ hcp hy ?_
   rw [← hat, map_add, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
-  exact add_mem (hJPrime (Ideal.mem_sup_left (hP a ha)))
-    (add_mem (Ideal.mul_mem_left _ _ hs) (Ideal.mul_mem_right _ _ homogeneous_eq_span_variable_pow))
+  exact add_mem (hSupLeP (Ideal.mem_sup_left (hP a ha)))
+    (add_mem (Ideal.mul_mem_left _ _ hs) (Ideal.mul_mem_right _ _ hSMem10))
 
 theorem trdeg_add_two_le_of_derivatives_vanish [CharZero k] (hρ : Homogeneous2 ρ) (Φ : ω.GenericFrame o ξ) {b : Fin (r + 1)}
     (hb : ω.Λ b = ∅) (hXiAux2 : ξ b ≠ 0) {h : Fin Φ.n → Fin (r + 1) → MvPolynomial (Fin (r + 1)) k}
     (hh : ∀ i l, aeval (fun j => ξ j / ξ b) (h i l) = Φ.D i (ξ l / ξ b))
     {s : MvPolynomial (Fin (r + 1)) k} (hs : aeval (fun l => ξ l / ξ b) s ≠ 0)
-    (hMemRadical : (RingHom.ker (aeval fun l => ξ l / ξ b : _ →ₐ[k] K) ⊔ Ideal.span {s}).IsRadical)
+    (hRadical13 : (RingHom.ker (aeval fun l => ξ l / ξ b : _ →ₐ[k] K) ⊔ Ideal.span {s}).IsRadical)
     (L : Type) [Field L] [Algebra k L] (x : Fin (r + 1) → L) (hx : SpecializesPolynomialRelations k (fun l => ξ l / ξ b) x)
-    (hs0 : aeval x s = 0) (hDeltaNonneg : ∀ i, aeval x (polynomialVectorField (h i) s) = 0) :
+    (hs0 : aeval x s = 0) (hDerivZero16 : ∀ i, aeval x (polynomialVectorField (h i) s) = 0) :
     Algebra.trdeg k (IntermediateField.adjoin k (Set.range x)) + 2 ≤ Φ.n := by
   classical
   have hδ : ∀ i y, aeval (fun l => ξ l / ξ b) (polynomialVectorField (h i) y) =
@@ -122,21 +122,21 @@ theorem trdeg_add_two_le_of_derivatives_vanish [CharZero k] (hρ : Homogeneous2 
     rw [RingHom.mem_ker] at hy ⊢
     rw [hδ, hy, map_zero]
   haveI : (RingHom.ker (aeval x : MvPolynomial (Fin (r + 1)) k →ₐ[k] L)).IsPrime := RingHom.ker_isPrime _
-  have hJQ : RingHom.ker (aeval fun l => ξ l / ξ b : _ →ₐ[k] K) ⊔ Ideal.span {s} ≤
+  have hKerSupLe : RingHom.ker (aeval fun l => ξ l / ξ b : _ →ₐ[k] K) ⊔ Ideal.span {s} ≤
       RingHom.ker (aeval x : MvPolynomial (Fin (r + 1)) k →ₐ[k] L) :=
     sup_le (fun y hy => RingHom.mem_ker.2 (hx y (RingHom.mem_ker.1 hy)))
       ((Ideal.span_singleton_le_iff_mem _).2 (RingHom.mem_ker.2 hs0))
-  obtain ⟨p, hp, hpQ⟩ := Ideal.exists_minimalPrimes_le hJQ
+  obtain ⟨p, hp, hpQ⟩ := Ideal.exists_minimalPrimes_le hKerSupLe
   haveI : p.IsPrime := hp.1.1
-  have hKerLe4 : RingHom.ker (aeval fun l => ξ l / ξ b : _ →ₐ[k] K) ≤ p := le_sup_left.trans hp.1.2
-  have homogeneous_eq_span_variable_pow : s ∈ p := hp.1.2 (Ideal.mem_sup_right (Ideal.mem_span_singleton_self s))
+  have hKerLeP : RingHom.ker (aeval fun l => ξ l / ξ b : _ →ₐ[k] K) ≤ p := le_sup_left.trans hp.1.2
+  have hSMem10 : s ∈ p := hp.1.2 (Ideal.mem_sup_right (Ideal.mem_span_singleton_self s))
   have hsNotKer : s ∉ RingHom.ker (aeval fun l => ξ l / ξ b : _ →ₐ[k] K) := fun h' => hs (RingHom.mem_ker.1 h')
   have hnot : ¬ ∀ i, polynomialVectorField (h i) s ∈ p := by
-    intro imported_bound_spec
+    intro hpProp
     have hst : ∀ i, ∀ y ∈ p, ∑ l, h i l * pderiv l y ∈ p := fun i y hy => by
       rw [← polynomial_vector_field_apply]
-      exact preserves_minimal_prime_of_deriv_mem (polynomialVectorField (h i)) (hKerRelations i) hMemRadical hp (imported_bound_spec i) y hy
-    exact hsNotKer (GenericFrameRigidity.stable_prime_le_chart_kernel hρ Φ hb hXiAux2 (fun i l => (hh i l).symm) p hKerLe4 hst homogeneous_eq_span_variable_pow)
+      exact preserves_minimal_prime_of_deriv_mem (polynomialVectorField (h i)) (hKerRelations i) hRadical13 hp (hpProp i) y hy
+    exact hsNotKer (GenericFrameRigidity.stable_prime_le_chart_kernel hρ Φ hb hXiAux2 (fun i l => (hh i l).symm) p hKerLeP hst hSMem10)
   have h1 : Algebra.trdeg k (IntermediateField.adjoin k (Set.range x)) <
       Algebra.trdeg k (IntermediateField.adjoin k (Set.range (GenericFrameRigidity.genericCoords p))) := by
     by_contra hle
@@ -144,7 +144,7 @@ theorem trdeg_add_two_le_of_derivatives_vanish [CharZero k] (hρ : Homogeneous2 
     apply hnot
     intro i
     have e := SpecialisationsClosedUnderSubAdd.aeval_eq_zero_of_transfer_of_trdeg_le (GenericFrameRigidity.genericCoords p) x
-      (fun q hq => RingHom.mem_ker.1 (hpQ ((GenericFrameRigidity.aeval_generic_point_zero_iff_mem p q).1 hq))) hle _ (hDeltaNonneg i)
+      (fun q hq => RingHom.mem_ker.1 (hpQ ((GenericFrameRigidity.aeval_generic_point_zero_iff_mem p q).1 hq))) hle _ (hDerivZero16 i)
     exact (GenericFrameRigidity.aeval_generic_point_zero_iff_mem p _).1 e
   have h2 : Algebra.trdeg k (IntermediateField.adjoin k (Set.range (GenericFrameRigidity.genericCoords p))) <
       Algebra.trdeg k (IntermediateField.adjoin k (Set.range fun l => ξ l / ξ b)) := by
@@ -152,22 +152,22 @@ theorem trdeg_add_two_le_of_derivatives_vanish [CharZero k] (hρ : Homogeneous2 
     push_neg at hle
     exact hsNotKer (RingHom.mem_ker.2 (SpecialisationsClosedUnderSubAdd.aeval_eq_zero_of_transfer_of_trdeg_le (fun l => ξ l / ξ b)
       (GenericFrameRigidity.genericCoords p)
-      (fun q hq => (GenericFrameRigidity.aeval_generic_point_zero_iff_mem p q).2 (hKerLe4 (RingHom.mem_ker.2 hq))) hle s
-      ((GenericFrameRigidity.aeval_generic_point_zero_iff_mem p s).2 homogeneous_eq_span_variable_pow)))
+      (fun q hq => (GenericFrameRigidity.aeval_generic_point_zero_iff_mem p q).2 (hKerLeP (RingHom.mem_ker.2 hq))) hle s
+      ((GenericFrameRigidity.aeval_generic_point_zero_iff_mem p s).2 hSMem10)))
   have h3 : Algebra.trdeg k (IntermediateField.adjoin k (Set.range fun l => ξ l / ξ b)) = Φ.n := by
     obtain ⟨t, y', hy'⟩ := FieldDerivations.exists_finite_transcendence_basis (C := K) Φ.adjoin
     obtain ⟨b', -⟩ := FieldDerivations.exists_dual_derivation_basis2 (K := K) hy'
-    have htBound6 : t = Φ.n := by
+    have htEqN : t = Φ.n := by
       have := (Module.finrank_eq_card_basis b').symm.trans (Module.finrank_eq_card_basis Φ.D)
       simpa using this
     rw [adjoin_chart_ratios_eq_top Φ hXiAux2, IntermediateField.topEquiv.trdeg_eq, ← hy'.cardinalMk_eq_trdeg, Cardinal.mk_fin,
-      htBound6]
+      htEqN]
   rw [h3] at h2
   obtain ⟨B, hB⟩ := Cardinal.lt_aleph0.1 (h2.trans Cardinal.natCast_lt_aleph0)
   obtain ⟨A, hA⟩ := Cardinal.lt_aleph0.1 (h1.trans (h2.trans Cardinal.natCast_lt_aleph0))
   rw [hB] at h1 h2
   rw [hA] at h1 ⊢
-  have hFirst : A < B := by exact_mod_cast h1
+  have hALtB : A < B := by exact_mod_cast h1
   have h2' : B < Φ.n := by exact_mod_cast h2
   exact_mod_cast (show A + 2 ≤ Φ.n by omega)
 

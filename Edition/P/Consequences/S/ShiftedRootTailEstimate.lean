@@ -37,7 +37,7 @@ private theorem card_shifted_root_hits_le (f : ℤ[X]) (hf : f ≠ 0) (s : Finse
 private theorem six_mul_card_le_of_window_bound {s L J j l d b : ℕ}
     (hIndexJ : J = 12 * (j + 1) * (b + 1)) (hL : 12 * (b + 1) * (j * l + d * J) ≤ L)
     (hs : J * s ≤ j * (L + J * l) + J * (d * J)) : 6 * (b + 1) * s ≤ L := by
-  have hJNonneg : 0 < J := by rw [hIndexJ]; positivity
+  have hJPos : 0 < J := by rw [hIndexJ]; positivity
   have h2 : J * (12 * (b + 1) * s) ≤ J * (2 * L) := by
     calc J * (12 * (b + 1) * s) = 12 * (b + 1) * (J * s) := by ring
       _ ≤ 12 * (b + 1) * (j * (L + J * l) + J * (d * J)) := Nat.mul_le_mul_left _ hs
@@ -48,14 +48,14 @@ private theorem six_mul_card_le_of_window_bound {s L J j l d b : ℕ}
             rw [hIndexJ]
             exact Nat.mul_le_mul_right _ (by nlinarith)
           linarith
-  have h3 := Nat.le_of_mul_le_mul_left h2 hJNonneg
+  have h3 := Nat.le_of_mul_le_mul_left h2 hJPos
   linarith
 
-private theorem sq_abs_add_one_le_nine_sq {m : ℤ} {N L orderIdeal3 : ℕ} (hJLog : orderIdeal3 ≤ N) (hLocalData8 : L ≤ N)
-    (hN : 1 ≤ N) (hm1 : (N : ℤ) - (orderIdeal3 : ℤ) < m) (hHalfBound : m ≤ (N : ℤ) + L) :
+private theorem sq_abs_add_one_le_nine_sq {m : ℤ} {N L leftWidth : ℕ} (hJLeN : leftWidth ≤ N) (hLLeN : L ≤ N)
+    (hN : 1 ≤ N) (hm1 : (N : ℤ) - (leftWidth : ℤ) < m) (hmUpper3 : m ≤ (N : ℤ) + L) :
     (|(m : ℝ)| + 1) ^ 2 ≤ 9 * (N : ℝ) ^ 2 := by
-  have hJLeNInt : (orderIdeal3 : ℤ) ≤ N := by exact_mod_cast hJLog
-  have hLocal36 : (L : ℤ) ≤ N := by exact_mod_cast hLocalData8
+  have hJLeNInt : (leftWidth : ℤ) ≤ N := by exact_mod_cast hJLeN
+  have hLLeN2 : (L : ℤ) ≤ N := by exact_mod_cast hLLeN
   have hm0 : (0 : ℝ) ≤ m := by exact_mod_cast (by omega : (0 : ℤ) ≤ m)
   have hm : (m : ℝ) ≤ 2 * N := by exact_mod_cast (by omega : m ≤ 2 * (N : ℤ))
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
@@ -63,7 +63,7 @@ private theorem sq_abs_add_one_le_nine_sq {m : ℤ} {N L orderIdeal3 : ℕ} (hJL
   nlinarith
 
 private theorem false_of_power_ratio_bound {L N z C a : ℕ} (hz : 0 < z) (hL : 1 ≤ L)
-    (hNLe : N ≤ L ^ (a + 1)) (hConeValue : 9 * C * z ^ (4 * a + 5) < N)
+    (hNLeLPow : N ≤ L ^ (a + 1)) (hThresholdLtN : 9 * C * z ^ (4 * a + 5) < N)
     (h : ((L : ℝ) / z) ^ (4 * a + 5) ≤ C * (9 * (N : ℝ) ^ 2)) : False := by
   have hzr : (0 : ℝ) < z := by exact_mod_cast hz
   have h1 : (L : ℝ) ^ (4 * a + 5) ≤ C * (9 * (N : ℝ) ^ 2) * (z : ℝ) ^ (4 * a + 5) := by
@@ -71,42 +71,42 @@ private theorem false_of_power_ratio_bound {L N z C a : ℕ} (hz : 0 < z) (hL : 
     rwa [← mul_pow, div_mul_cancel₀ _ hzr.ne'] at this
   have h2 : L ^ (4 * a + 5) ≤ C * (9 * N ^ 2) * z ^ (4 * a + 5) := by exact_mod_cast h1
   have h3 : N ^ 4 ≤ L ^ (4 * a + 5) :=
-    calc N ^ 4 ≤ (L ^ (a + 1)) ^ 4 := Nat.pow_le_pow_left hNLe 4
+    calc N ^ 4 ≤ (L ^ (a + 1)) ^ 4 := Nat.pow_le_pow_left hNLeLPow 4
       _ = L ^ (4 * a + 4) := by rw [← pow_mul]; ring_nf
       _ ≤ L ^ (4 * a + 5) := Nat.pow_le_pow_right hL (by omega)
   have hN1 : 1 ≤ N := by omega
   have h4 : 9 * C * z ^ (4 * a + 5) * N ^ 2 < N * N ^ 2 :=
-    Nat.mul_lt_mul_of_pos_right hConeValue (by positivity)
+    Nat.mul_lt_mul_of_pos_right hThresholdLtN (by positivity)
   have h5 : N * N ^ 2 ≤ N ^ 4 := by
     calc N * N ^ 2 = N ^ 3 := by ring
       _ ≤ N ^ 4 := Nat.pow_le_pow_right hN1 (by omega)
-  have h6 : C * (9 * N ^ 2) * z ^ (4 * a + 5) = 9 * C * z ^ (4 * a + 5) * N ^ 2 := by ring
+  have hRearrange : C * (9 * N ^ 2) * z ^ (4 * a + 5) = 9 * C * z ^ (4 * a + 5) * N ^ 2 := by ring
   omega
 
 open scoped Classical in
 theorem tail_count_bound : LargeSquareBoundFromShiftEstimates := by
-  intro hBezoutAux hMid hConjEq hPrimeBound8 K hK f hf H hH a b N L hN hNLe hLocalData8
-  obtain ⟨u, v, D, hD, hDBound2, huv⟩ := hBezoutAux f hf H hH
+  intro hBezoutAux hMid hConjEq hPrimeBound K hK f hf H hH a b N L hN hNLeLPow hLLeN
+  obtain ⟨u, v, D, hD, hBezoutEq, huv⟩ := hBezoutAux f hf H hH
   have hfNe : f ≠ 0 := by
     rintro rfl
     exact not_separable_zero (by simpa using hf)
   have hT : univariateIntervalScale f.natDegree H a b ^ (a + 1) ≤ N :=
     le_trans (by unfold univariateSquareTailThreshold; omega) hN
-  have hAbsNormNeZero : translationCount a b * translationStep H ≤ N :=
+  have hTransLe : translationCount a b * translationStep H ≤ N :=
     le_trans (by unfold univariateSquareTailThreshold; omega) hN
-  have hConeValue : 9 * translatedProductRadicalConstant K f.natDegree H (translationCount a b) *
+  have hThresholdLtN : 9 * translatedProductRadicalConstant K f.natDegree H (translationCount a b) *
       univariatePrimeCutoff f.natDegree H b ^ (4 * a + 5) < N :=
     lt_of_lt_of_le (by unfold univariateSquareTailThreshold; omega) hN
-  have hTLe4 : univariateIntervalScale f.natDegree H a b ≤ L :=
-    (Nat.pow_le_pow_iff_left (by omega)).mp (hT.trans hNLe)
-  have hLinearAux2 : univariatePrimeCutoff f.natDegree H b ≤ L := le_trans (by unfold univariateIntervalScale; omega) hTLe4
-  have hTwelveLe : 12 * (b + 1) * (shiftMultiplicityBound a * translationStep H +
-      f.natDegree * translationCount a b) ≤ L := le_trans (by unfold univariateIntervalScale; omega) hTLe4
-  have hDepthLower4 : 18 * (f.natDegree + 1) * (b + 1) ≤ univariatePrimeCutoff f.natDegree H b := by
+  have hTLe : univariateIntervalScale f.natDegree H a b ≤ L :=
+    (Nat.pow_le_pow_iff_left (by omega)).mp (hT.trans hNLeLPow)
+  have hCutoffLe : univariatePrimeCutoff f.natDegree H b ≤ L := le_trans (by unfold univariateIntervalScale; omega) hTLe
+  have hWindowLe : 12 * (b + 1) * (shiftMultiplicityBound a * translationStep H +
+      f.natDegree * translationCount a b) ≤ L := le_trans (by unfold univariateIntervalScale; omega) hTLe
+  have hCutoffLower : 18 * (f.natDegree + 1) * (b + 1) ≤ univariatePrimeCutoff f.natDegree H b := by
     unfold univariatePrimeCutoff; omega
-  have hDV : D.natAbs ≤ univariatePrimeCutoff f.natDegree H b := by
+  have hDLeCutoff : D.natAbs ≤ univariatePrimeCutoff f.natDegree H b := by
     have h1 : ((D.natAbs : ℕ) : ℤ) ≤ univariateBezoutBound f.natDegree H := by
-      rw [Int.natCast_natAbs]; exact hDBound2
+      rw [Int.natCast_natAbs]; exact hBezoutEq
     have h2 : D.natAbs ≤ univariateBezoutBound f.natDegree H := by exact_mod_cast h1
     unfold univariatePrimeCutoff; omega
   have hj1 : shiftMultiplicityBound a + 1 = 4 * a + 5 := by unfold shiftMultiplicityBound; ring
@@ -116,76 +116,76 @@ theorem tail_count_bound : LargeSquareBoundFromShiftEstimates := by
   set j := shiftMultiplicityBound a with hj
   set J := translationCount a b with hIndexJ
   set C := translatedProductRadicalConstant K d H J with hC
-  have hLowerBound : 0 < l := by rw [hl]; unfold translationStep; omega
+  have hLPos : 0 < l := by rw [hl]; unfold translationStep; omega
   have hJEq : J = 12 * (j + 1) * (b + 1) := by rw [hIndexJ, hj]; rfl
-  have hLt : 1 ≤ z := le_trans (Nat.succ_le_of_lt (by positivity)) hDepthLower4
+  have hOneLeZ : 1 ≤ z := le_trans (Nat.succ_le_of_lt (by positivity)) hCutoffLower
   have hN1 : 1 ≤ N := by omega
-  have hzpos : (0 : ℝ) < z := by exact_mod_cast hLt
+  have hzpos : (0 : ℝ) < z := by exact_mod_cast hOneLeZ
   set P : ℝ := (L : ℝ) / z with hP
   have hP1 : 1 ≤ P := by
     rw [hP, le_div_iff₀ hzpos, one_mul]
-    exact_mod_cast hLinearAux2
-  set hBOne := {m ∈ Ioc (N : ℤ) (N + L) | ∃ p : ℕ, p.Prime ∧ z < p ∧ p * z ≤ L ∧
+    exact_mod_cast hCutoffLe
+  set largePrimeMultiples := {m ∈ Ioc (N : ℤ) (N + L) | ∃ p : ℕ, p.Prime ∧ z < p ∧ p * z ≤ L ∧
       ¬ (p : ℤ) ∣ D ∧ (p : ℤ) ^ 2 ∣ f.eval m} with hB1
   set S := {m ∈ Ioc (N : ℤ) (N + L) | ∃ p : ℕ, p.Prime ∧ P < p ∧ (p : ℤ) ^ 2 ∣ f.eval m}
     with hS
   have hsplit : #{m ∈ Ioc (N : ℤ) (N + L) | ∃ p : ℕ, p.Prime ∧ z < p ∧
-      (p : ℤ) ^ 2 ∣ f.eval m} ≤ #hBOne + #S := by
+      (p : ℤ) ^ 2 ∣ f.eval m} ≤ #largePrimeMultiples + #S := by
     refine (card_le_card ?_).trans (card_union_le _ _)
     intro m hm
-    obtain ⟨hm, p, hp, hFAux6, hdvd⟩ := mem_filter.mp hm
+    obtain ⟨hm, p, hp, hZLtP, hdvd⟩ := mem_filter.mp hm
     rw [mem_union]
     by_cases hpz : p * z ≤ L
     · left
-      refine mem_filter.mpr ⟨hm, p, hp, hFAux6, hpz, fun hD' => ?_, hdvd⟩
+      refine mem_filter.mpr ⟨hm, p, hp, hZLtP, hpz, fun hD' => ?_, hdvd⟩
       have h := Nat.le_of_dvd (Int.natAbs_pos.mpr hD) (Int.natCast_dvd.mp hD')
       omega
     · right
       refine mem_filter.mpr ⟨hm, p, hp, ?_, hdvd⟩
       rw [hP, div_lt_iff₀ hzpos]
       exact_mod_cast not_le.mp hpz
-  have hMinorsCard : (#hBOne : ℝ) ≤ L / (6 * ((b : ℝ) + 1)) := by
-    refine (hMid f u v D huv N L z hLt).trans ?_
+  have hBadCardLe : (#largePrimeMultiples : ℝ) ≤ L / (6 * ((b : ℝ) + 1)) := by
+    refine (hMid f u v D huv N L z hOneLeZ).trans ?_
     rw [div_le_div_iff₀ hzpos (by positivity)]
-    have hPow18 : (18 * ((d : ℝ) + 1) * ((b : ℝ) + 1)) ≤ z := by exact_mod_cast hDepthLower4
-    have hLBound : (0 : ℝ) ≤ L := by positivity
-    have hNonneg6 : (0 : ℝ) ≤ b := by positivity
-    have hdNonneg : (0 : ℝ) ≤ d := by positivity
-    nlinarith [mul_le_mul_of_nonneg_right hPow18 hLBound, mul_nonneg hNonneg6 hLBound]
-  have hE := hConjEq S N L l J j hLowerBound (filter_subset _ _)
-  have hELe : #{m ∈ Ioc ((N : ℤ) - ((J * l : ℕ) : ℤ)) ((N : ℤ) + (L : ℤ)) |
+    have hZLower : (18 * ((d : ℝ) + 1) * ((b : ℝ) + 1)) ≤ z := by exact_mod_cast hCutoffLower
+    have hLNonneg : (0 : ℝ) ≤ L := by positivity
+    have hBNonneg : (0 : ℝ) ≤ b := by positivity
+    have hDNonneg : (0 : ℝ) ≤ d := by positivity
+    nlinarith [mul_le_mul_of_nonneg_right hZLower hLNonneg, mul_nonneg hBNonneg hLNonneg]
+  have hE := hConjEq S N L l J j hLPos (filter_subset _ _)
+  have hCountBound : #{m ∈ Ioc ((N : ℤ) - ((J * l : ℕ) : ℤ)) ((N : ℤ) + (L : ℤ)) |
       j < #{i ∈ range J | m + ((i * l : ℕ) : ℤ) ∈ S}} ≤ d * J := by
     refine le_trans (card_le_card fun m hm => ?_) (card_shifted_root_hits_le f hfNe
       (Ioc ((N : ℤ) - ((J * l : ℕ) : ℤ)) ((N : ℤ) + (L : ℤ))) l J)
-    obtain ⟨hIntegralAux, hMJ⟩ := mem_filter.mp hm
-    refine mem_filter.mpr ⟨hIntegralAux, ?_⟩
+    obtain ⟨hMemIoc, hMemProp⟩ := mem_filter.mp hm
+    refine mem_filter.mpr ⟨hMemIoc, ?_⟩
     by_contra hZeroTerm
     push Not at hZeroTerm
-    obtain ⟨hm1, hHalfBound⟩ := mem_Ioc.mp hIntegralAux
-    have hk := hPrimeBound8 K hK f hf H hH J m P hP1 hZeroTerm
+    obtain ⟨hm1, hmUpper3⟩ := mem_Ioc.mp hMemIoc
+    have hk := hPrimeBound K hK f hf H hH J m P hP1 hZeroTerm
     have hsub : #{i ∈ range J | m + ((i * l : ℕ) : ℤ) ∈ S} ≤
         #{i ∈ range J | ∃ p : ℕ, p.Prime ∧ P < p ∧
           (p : ℤ) ^ 2 ∣ f.eval (m + ((i * l : ℕ) : ℤ))} := by
       refine card_le_card fun i hi => ?_
       obtain ⟨hi, hiS⟩ := mem_filter.mp hi
       exact mem_filter.mpr ⟨hi, (mem_filter.mp hiS).2⟩
-    have hPowBound8 : P ^ (4 * a + 5) ≤ P ^ #{i ∈ range J | ∃ p : ℕ, p.Prime ∧ P < p ∧
+    have hPowLeCard : P ^ (4 * a + 5) ≤ P ^ #{i ∈ range J | ∃ p : ℕ, p.Prime ∧ P < p ∧
         (p : ℤ) ^ 2 ∣ f.eval (m + ((i * l : ℕ) : ℤ))} :=
       pow_le_pow_right₀ hP1 (by omega)
-    have hsq := sq_abs_add_one_le_nine_sq hAbsNormNeZero hLocalData8 hN1 hm1 hHalfBound
+    have hsq := sq_abs_add_one_le_nine_sq hTransLe hLLeN hN1 hm1 hmUpper3
     have hCNonneg : (0 : ℝ) ≤ C := by positivity
-    exact false_of_power_ratio_bound (by omega) (by omega) hNLe hConeValue
-      (hPowBound8.trans (hk.trans (mul_le_mul_of_nonneg_left hsq hCNonneg)))
-  have hSumBound2 : (#S : ℝ) ≤ L / (6 * ((b : ℝ) + 1)) := by
-    have h := six_mul_card_le_of_window_bound hJEq hTwelveLe
-      (hE.trans (Nat.add_le_add_left (Nat.mul_le_mul_left _ hELe) _))
+    exact false_of_power_ratio_bound (by omega) (by omega) hNLeLPow hThresholdLtN
+      (hPowLeCard.trans (hk.trans (mul_le_mul_of_nonneg_left hsq hCNonneg)))
+  have hSCardLe : (#S : ℝ) ≤ L / (6 * ((b : ℝ) + 1)) := by
+    have h := six_mul_card_le_of_window_bound hJEq hWindowLe
+      (hE.trans (Nat.add_le_add_left (Nat.mul_le_mul_left _ hCountBound) _))
     rw [le_div_iff₀ (by positivity)]
     have h' : ((6 * (b + 1) * #S : ℕ) : ℝ) ≤ L := by exact_mod_cast h
     push_cast at h'
     linarith
   calc (#{m ∈ Ioc (N : ℤ) (N + L) | ∃ p : ℕ, p.Prime ∧ z < p ∧ (p : ℤ) ^ 2 ∣ f.eval m} : ℝ)
-      ≤ #hBOne + #S := by exact_mod_cast hsplit
-    _ ≤ L / (6 * ((b : ℝ) + 1)) + L / (6 * ((b : ℝ) + 1)) := add_le_add hMinorsCard hSumBound2
+      ≤ #largePrimeMultiples + #S := by exact_mod_cast hsplit
+    _ ≤ L / (6 * ((b : ℝ) + 1)) + L / (6 * ((b : ℝ) + 1)) := add_le_add hBadCardLe hSCardLe
     _ = L / (3 * ((b : ℝ) + 1)) := by field_simp; ring
 
 end ArithmeticResults.PolynomialSieveBounds

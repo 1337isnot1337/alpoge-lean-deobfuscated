@@ -292,12 +292,12 @@ lemma cleared_evaluation_coeff_mem {p : ℕ} [Fact p.Prime] {m : ℕ} {K ι κ :
       exact (hu1 _).add h
     · simp only [unitPerturbationFamily, Sum.elim_inr]
       refine WittAuxiliary.HasWittDegreeBound.teichmuller2 ?_
-      have hPos12 : (univ (.inl (.inr l))).coeff 0 ∈ wittWeightAtMost2 p (fun _ : ζ => m + 1) K 1 := by
+      have hCoeffZeroMem : (univ (.inl (.inr l))).coeff 0 ∈ wittWeightAtMost2 p (fun _ : ζ => m + 1) K 1 := by
         have := witt_variables_coeff_mem_weight_bound (p := p) (K := K) (m := m) (Sum.inl (Sum.inr l) : ζ) 0
           (Nat.zero_le m)
         simp only [pow_zero, Nat.cast_one] at this
         exact this
-      have ht : C ((univ (.inl (.inr l))).coeff 0) ∈ Φ.F 1 := C_mem_weight_filtration hPos12
+      have ht : C ((univ (.inl (.inr l))).coeff 0) ∈ Φ.F 1 := C_mem_weight_filtration hCoeffZeroMem
       have hs : ∑ i ∈ Finset.range (b + 1), (-zerothVariable m (some l)) ^ i ∈ Φ.F 0 :=
         AddSubgroup.sum_mem _ fun i _ => pow_mem_filtration_zero _ (AddSubgroup.neg_mem _ (zerothVariable_mem_filtration_zero _)) i
       simpa [scaledGeometricSeries] using Φ.mul ht hs
@@ -339,7 +339,7 @@ lemma cleared_evaluation_coeff_mem {p : ℕ} [Fact p.Prime] {m : ℕ} {K ι κ :
   have hPowPos7 : (0 : ℝ) < (p : ℝ) ^ m := by
     have := (Fact.out : p.Prime).pos; positivity
   change indexWeight p 1 a ≤ ((k + θ + 1 : ℕ) : ℝ)
-  have hFirst : (wittWeight2 p a : ℝ) ≤ k * (p : ℝ) ^ m + wittWeight2 p J := by exact_mod_cast h1
+  have hWeightLe : (wittWeight2 p a : ℝ) ≤ k * (p : ℝ) ^ m + wittWeight2 p J := by exact_mod_cast h1
   have hJ' : (wittWeight2 p J : ℝ) ≤ (θ + 1) * (p : ℝ) ^ m := by exact_mod_cast hIndexJ.le
   have : indexWeight p 1 a * (p : ℝ) ^ m ≤ ((k + θ + 1 : ℕ) : ℝ) * (p : ℝ) ^ m := by
     push_cast; nlinarith
@@ -353,9 +353,9 @@ lemma pPowWeight_le_index {p : ℕ} {m Γ : ℕ} {μ : Type} (hΓ : 2 * m + 2 �
   simp only [Finsupp.weight_apply, Finsupp.sum]
   refine Finset.sum_le_sum fun v _ => ?_
   simp only [smul_eq_mul]
-  have hWitness := v.2
+  have hV := v.2
   refine Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_right _ ?_)
-  simp at hWitness; omega
+  simp at hV; omega
 
 lemma index_add_single_zeroth {p : ℕ} {m Γ : ℕ} {ι : Type} (J : WittMultiIndex fun _ : Option ι => m + 1)
     (n : ℕ) : index p m Γ (J + Finsupp.single (firstWittIdx m none) n) = index p m Γ J + n * Γ := by

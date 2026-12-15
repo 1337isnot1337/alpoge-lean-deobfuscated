@@ -84,8 +84,8 @@ private lemma duplication_iterate_primitive_factor (hD : shortDiscriminantFactor
     refine ⟨1, v, by simp, one_ne_zero, hWitness, ⟨s, hs, by simpa using hvs⟩, fun p hp _ _ h ↦ ?_⟩
     exact hp.one_lt.ne' (by exact_mod_cast Int.eq_one_of_dvd_one (by positivity) h)
   | succ m ih =>
-    obtain ⟨g, w, hMain, hg0, hw, ⟨r, hr, hwr⟩, hgp⟩ := ih
-    obtain ⟨t, ht, hQLe2⟩ := hF A B hD ((2 ^ m) • P)
+    obtain ⟨g, w, hProp22, hg0, hw, ⟨r, hr, hwr⟩, hgp⟩ := ih
+    obtain ⟨t, ht, hTEq⟩ := hF A B hD ((2 ^ m) • P)
     have hcast : ∀ i, ((duplicationForms A B w i : ℤ) : ℚ) = r ^ 4 * duplicationForms A B ((2 ^ m) • P).xRep i := by
       intro i
       have := congrFun (duplication_cast_rat A B w) i
@@ -109,32 +109,31 @@ private lemma duplication_iterate_primitive_factor (hD : shortDiscriminantFactor
       intro i; fin_cases i
       · exact Int.gcd_dvd_left ..
       · exact Int.gcd_dvd_right ..
-    have hhNonneg2 : (h : ℚ) ≠ 0 := by exact_mod_cast hpos.ne'
+    have hHNeZero : (h : ℚ) ≠ 0 := by exact_mod_cast hpos.ne'
     refine ⟨g ^ 4 * h, fun i ↦ u i / h, ?_,
       mul_ne_zero (pow_ne_zero _ hg0) (by exact_mod_cast hpos.ne'), ?_, ?_, ?_⟩
-    · rw [Function.iterate_succ_apply', hMain, duplication_smul]
+    · rw [Function.iterate_succ_apply', hProp22, duplication_smul]
       ext i
       simp only [Pi.smul_apply, smul_eq_mul]
       rw [mul_assoc, Int.mul_ediv_cancel' (hdvd i)]
     · exact Int.isCoprime_iff_gcd_eq_one.mpr (Int.gcd_div_gcd_div_gcd hpos)
-    · refine ⟨(h : ℚ)⁻¹ * r ^ 4 * t⁻¹, by simp [hhNonneg2, hr, ht], ?_⟩
+    · refine ⟨(h : ℚ)⁻¹ * r ^ 4 * t⁻¹, by simp [hHNeZero, hr, ht], ?_⟩
       have h2 : (2 ^ (m + 1)) • P = 2 • (2 ^ m) • P := by rw [pow_succ', mul_smul]
-      rw [h2, hQLe2]
+      rw [h2, hTEq]
       ext i
       simp only [Pi.smul_apply, smul_eq_mul]
-      rw [Int.cast_div (hdvd i) hhNonneg2, hcast i, Int.cast_natCast]
+      rw [Int.cast_div (hdvd i) hHNeZero, hcast i, Int.cast_natCast]
       field_simp
-    · intro p hp hFifth hSingle4 hpg
+    · intro p hp hpMem25 hNotDvd30 hpg
       have hpPrimeInt : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
       rcases hpPrimeInt.dvd_or_dvd hpg with h1 | h1
-      · exact hgp p hp hFifth hSingle4 (hpPrimeInt.dvd_of_dvd_pow h1)
-      · refine hN A B hD p hp hFifth ((2 ^ m) • P) (hSingle4 m) (w 0) (w 1) hw ⟨r, ?_⟩ ?_
+      · exact hgp p hp hpMem25 hNotDvd30 (hpPrimeInt.dvd_of_dvd_pow h1)
+      · refine hN A B hD p hp hpMem25 ((2 ^ m) • P) (hNotDvd30 m) (w 0) (w 1) hw ⟨r, ?_⟩ ?_
         · rw [← hwr]; ext i; fin_cases i <;> rfl
         · rw [show ![w 0, w 1] = w by ext i; fin_cases i <;> rfl]
           exact h1
 
-private lemma duplication_iterate_gcd_height (hD : shortDiscriminantFactor A B ≠ 0) (hF : DuplicationXRepFormula)
-    (hN : NonsingularDuplicationGcdUnit)
+private lemma duplication_iterate_gcd_height (hD : shortDiscriminantFactor A B ≠ 0) (hF : DuplicationXRepFormula) (hN : NonsingularDuplicationGcdUnit)
     (P : ShortCurvePoint A B) (v : Fin 2 → ℤ) (hWitness : IsCoprime (v 0) (v 1)) (s : ℚ) (hs : s ≠ 0)
     (hvs : (fun i ↦ (v i : ℚ)) = s • P.xRep) (m : ℕ) :
     Int.gcd ((duplicationForms A B)^[m] v 0) ((duplicationForms A B)^[m] v 1) ≠ 0 ∧
@@ -143,20 +142,20 @@ private lemma duplication_iterate_gcd_height (hD : shortDiscriminantFactor A B �
         ((2 ^ m) • P).naiveHeight ∧
     ∀ p : ℕ, p.Prime → 5 ≤ p → (∀ i : ℕ, ¬ hasSingularReduction p ((2 ^ i) • P)) →
       padicValNat p (Int.gcd ((duplicationForms A B)^[m] v 0) ((duplicationForms A B)^[m] v 1)) = 0 := by
-  obtain ⟨g, w, hMain, hg0, hw, ⟨r, hr, hwr⟩, hgp⟩ := duplication_iterate_primitive_factor hD hF hN P v hWitness s hs hvs m
+  obtain ⟨g, w, hProp22, hg0, hw, ⟨r, hr, hwr⟩, hgp⟩ := duplication_iterate_primitive_factor hD hF hN P v hWitness s hs hvs m
   have hc : Int.gcd ((duplicationForms A B)^[m] v 0) ((duplicationForms A B)^[m] v 1) = g.natAbs := by
-    rw [hMain, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, Int.gcd_mul_left,
+    rw [hProp22, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, Int.gcd_mul_left,
       Int.isCoprime_iff_gcd_eq_one.mp hw, mul_one]
   have hw0 : w ≠ 0 := by
     rintro rfl
     exact not_isCoprime_zero_zero hw
   rw [hc]
-  refine ⟨Int.natAbs_ne_zero.mpr hg0, ?_, fun p hp hFifth hSingle4 ↦ padicValNat.eq_zero_of_not_dvd ?_⟩
-  · rw [hMain, norm_smul, Real.log_mul (norm_ne_zero_iff.mpr hg0) (norm_ne_zero_iff.mpr hw0),
+  refine ⟨Int.natAbs_ne_zero.mpr hg0, ?_, fun p hp hpMem25 hNotDvd30 ↦ padicValNat.eq_zero_of_not_dvd ?_⟩
+  · rw [hProp22, norm_smul, Real.log_mul (norm_ne_zero_iff.mpr hg0) (norm_ne_zero_iff.mpr hw0),
       naiveHeight_eq_log_primitive_norm _ w hw r hr hwr, Int.norm_eq_abs]
     simp
   · intro hdvd
-    exact hgp p hp hFifth hSingle4 (Int.natCast_dvd.mpr hdvd)
+    exact hgp p hp hpMem25 hNotDvd30 (Int.natCast_dvd.mpr hdvd)
 
 private lemma log_eq_sum_padicVal_mul_log {n : ℕ} (hn : n ≠ 0) {S : Finset ℕ}
     (hS : n.primeFactors ⊆ S) (hp : ∀ p ∈ S, p.Prime) :
@@ -192,7 +191,7 @@ private lemma log_four_disc_le_eight_coeff_height (A B : ℤ) :
   have hM : ((4 * shortDiscriminantFactor A B).natAbs : ℝ) ≤ 2 ^ 7 * X := by
     rw [Nat.cast_natAbs, Int.cast_abs]
     push_cast [shortDiscriminantFactor]
-    obtain ⟨hLeAux2, h1b⟩ := abs_le.mp h1
+    obtain ⟨h1Lower, h1b⟩ := abs_le.mp h1
     rw [abs_le]
     constructor <;> nlinarith [sq_nonneg (B : ℝ)]
   rcases eq_or_ne (4 * shortDiscriminantFactor A B).natAbs 0 with h0 | h0
@@ -222,12 +221,12 @@ private lemma log_factorial_four_pow_le (A B : ℤ) (j : ℕ) :
     _ = 2 * 4 ^ j * j * shortCurveHeight A B := by ring
 
 private lemma height_bound_with_constant_26_add (C : ℝ) (hC : CanonicalHeightConvergence) (hF : DuplicationXRepFormula)
-    (hN : NonsingularDuplicationGcdUnit) (hFamilyAux4 : IteratedDeterminantBound C) (hL : DuplicationDetValuationLowerBound)
-    (hNAux2 : DuplicationDeterminantNonzero) (hDiv : BadPrimeDeterminantDivisibility) :
+    (hN : NonsingularDuplicationGcdUnit) (hBound144 : IteratedDeterminantBound C) (hL : DuplicationDetValuationLowerBound)
+    (hDet35 : DuplicationDeterminantNonzero) (hDiv : BadPrimeDeterminantDivisibility) :
     BadPrimeSumBound (26 + 3 * C) := by
   intro A B hD j hj P hP hinj T hT
-  choose v hJmBound s hs hvs using fun b ↦ exists_coprime_rep (P b)
-  have hNz2 : ∀ b, v b ≠ 0 := fun b h0 ↦ not_isCoprime_zero_zero (by simpa [h0] using hJmBound b)
+  choose v hCoprime36 s hs hvs using fun b ↦ exists_coprime_rep (P b)
+  have hVNeZero : ∀ b, v b ≠ 0 := fun b h0 ↦ not_isCoprime_zero_zero (by simpa [h0] using hCoprime36 b)
   have hnp : ∀ b b', b ≠ b' → v b 0 * v b' 1 ≠ v b' 0 * v b 1 := by
     intro b b' hbb' heq
     apply hbb'
@@ -236,13 +235,13 @@ private lemma height_bound_with_constant_26_add (C : ℝ) (hC : CanonicalHeightC
     obtain ⟨x', hx'⟩ := xRep_eq_of_point_ne_zero (hP b')
     have e0 := congrFun (hvs b) 0
     have e1 := congrFun (hvs b) 1
-    have hNormEq17 := congrFun (hvs b') 0
-    have e1_2 := congrFun (hvs b') 1
-    simp only [hx, hx', Pi.smul_apply, smul_eq_mul] at e0 e1 hNormEq17 e1_2
-    simp at e0 e1 hNormEq17 e1_2
+    have hComp0 := congrFun (hvs b') 0
+    have hComp1 := congrFun (hvs b') 1
+    simp only [hx, hx', Pi.smul_apply, smul_eq_mul] at e0 e1 hComp0 hComp1
+    simp at e0 e1 hComp0 hComp1
     have hq : ((v b 0 * v b' 1 : ℤ) : ℚ) = ((v b' 0 * v b 1 : ℤ) : ℚ) := by rw [heq]
     push_cast at hq
-    rw [e0, e1, hNormEq17, e1_2] at hq
+    rw [e0, e1, hComp0, hComp1] at hq
     have hxx : x = x' :=
       mul_left_cancel₀ (mul_ne_zero (hs b) (hs b')) (by linear_combination hq)
     show (P b).xRep = (P b').xRep
@@ -254,19 +253,19 @@ private lemma height_bound_with_constant_26_add (C : ℝ) (hC : CanonicalHeightC
           3 * j * 4 ^ j * C * shortCurveHeight A B +
           ∑ b, ((4 : ℝ) ^ j - 1) * (((2 ^ m) • P b).naiveHeight / 4 ^ m) := by
     intro m hjm
-    have hcf := fun b ↦ duplication_iterate_gcd_height hD hF hN (P b) (v b) (hJmBound b) (s b) (hs b) (hvs b) m
+    have hcf := fun b ↦ duplication_iterate_gcd_height hD hF hN (P b) (v b) (hCoprime36 b) (s b) (hs b) (hvs b) m
     set c : (Fin j → Fin 4) → ℕ :=
       fun b ↦ Int.gcd ((duplicationForms A B)^[m] (v b) 0) ((duplicationForms A B)^[m] (v b) 1) with hc
-    have hDetAux4 := hNAux2 A B hD j v hNz2 hnp
-    have hInd2 := hFamilyAux4 A B hD j m v hjm hNz2
-    have hLow4 := fun p hp ↦ hL A B hD p hp j m v hjm hJmBound hDetAux4
-    set IsDeterministic := (duplicationEvaluationMatrix A B j v).det with hDet6
+    have hDetNe71 := hDet35 A B hD j v hVNeZero hnp
+    have hDivBound := hBound144 A B hD j m v hjm hVNeZero
+    have hLocalBound := fun p hp ↦ hL A B hD p hp j m v hjm hCoprime36 hDetNe71
+    set detM := (duplicationEvaluationMatrix A B j v).det with hDet6
     set α : ℝ := ((4 : ℝ) ^ j - 1) / 4 ^ m with hα
     set nn : ℝ := (4 ^ (j - 1) : ℝ) * (4 ^ (j - 1) - 1) / 2 with hnn
-    set N := IsDeterministic.natAbs with hNSpec
+    set N := detM.natAbs with hNSpec
     set M := (4 * shortDiscriminantFactor A B).natAbs with hMDef
-    have hMBound : M ≠ 0 := by simp [M, hD]
-    have hNBound : N ≠ 0 := Int.natAbs_ne_zero.mpr hDetAux4
+    have hMNeZero : M ≠ 0 := by simp [M, hD]
+    have hNNeZero : N ≠ 0 := Int.natAbs_ne_zero.mpr hDetNe71
     set S : Finset ℕ := N.primeFactors ∪ M.primeFactors ∪ T ∪
       Finset.univ.biUnion (fun b ↦ (c b).primeFactors) with hS
     have hSp : ∀ p ∈ S, p.Prime := by
@@ -278,41 +277,41 @@ private lemma height_bound_with_constant_26_add (C : ℝ) (hC : CanonicalHeightC
       · exact (hT p h).1
       · exact Nat.prime_of_mem_primeFactors h
     have hTS : T ⊆ S := fun p hp ↦ by simp [S, hp]
-    have hLevelParam := log_eq_sum_padicVal_mul_log hNBound (fun p hp ↦ by simp [S, hp]) hSp
-    have hLogMax := log_eq_sum_padicVal_mul_log hMBound (fun p hp ↦ by simp [S, hp]) hSp
+    have hLogN := log_eq_sum_padicVal_mul_log hNNeZero (fun p hp ↦ by simp [S, hp]) hSp
+    have hLogM := log_eq_sum_padicVal_mul_log hMNeZero (fun p hp ↦ by simp [S, hp]) hSp
     have hlc : ∀ b, Real.log (c b) = ∑ p ∈ S, (padicValNat p (c b) : ℝ) * Real.log p :=
       fun b ↦ log_eq_sum_padicVal_mul_log (hcf b).1 (fun p hp ↦ Finset.mem_union_right _
         (Finset.mem_biUnion.mpr ⟨b, Finset.mem_univ b, hp⟩)) hSp
     have hcard : (Finset.univ : Finset (Fin j → Fin 4)).card = 4 ^ j := by simp
-    have hValEq : ∀ p ∈ S, ((if p ∈ T then nn else 0) + ∑ b, α * (padicValNat p (c b) : ℝ) -
+    have hLocalIneq : ∀ p ∈ S, ((if p ∈ T then nn else 0) + ∑ b, α * (padicValNat p (c b) : ℝ) -
         3 * j * 4 ^ j * (padicValNat p M : ℝ)) ≤ (padicValNat p N : ℝ) := by
       intro p hpS
       have hp := hSp p hpS
       have hM' : (0 : ℝ) ≤ 3 * j * 4 ^ j * (padicValNat p M : ℝ) := by positivity
       by_cases hpT : p ∈ T
-      · obtain ⟨-, hFifth, hpAux, hSingle4⟩ := hT p hpT
-        have hz : ∀ b, padicValNat p (c b) = 0 := fun b ↦ (hcf b).2.2 p hp hFifth (hSingle4 b)
-        have hDivEq2 := hDiv A B hD p hp hFifth hpAux j hj v
+      · obtain ⟨-, hpMem25, hpAux, hNotDvd30⟩ := hT p hpT
+        have hz : ∀ b, padicValNat p (c b) = 0 := fun b ↦ (hcf b).2.2 p hp hpMem25 (hNotDvd30 b)
+        have hDivAux := hDiv A B hD p hp hpMem25 hpAux j hj v
         have := Fact.mk hp
         have he : 4 ^ (j - 1) * (4 ^ (j - 1) - 1) / 2 ≤ padicValNat p N := by
-          rw [← padicValNat_dvd_iff_le hNBound]
-          have := Int.natAbs_dvd_natAbs.mpr hDivEq2
+          rw [← padicValNat_dvd_iff_le hNNeZero]
+          have := Int.natAbs_dvd_natAbs.mpr hDivAux
           simpa [Int.natAbs_pow] using this
-        have heBound2 : nn ≤ (padicValNat p N : ℝ) := by
+        have hNnLe : nn ≤ (padicValNat p N : ℝ) := by
           rw [hnn, ← cast_four_pow_choose_two]; exact_mod_cast he
         simp only [hpT, ↓reduceIte, hz, Nat.cast_zero, mul_zero, Finset.sum_const_zero, add_zero]
         linarith
-      · have h1 := hLow4 p hp
+      · have h1 := hLocalBound p hp
         rw [Finset.sum_sub_distrib, Finset.sum_const, hcard, nsmul_eq_mul] at h1
         simp only [hpT, ↓reduceIte, zero_add]
-        have e1 : (padicValInt p IsDeterministic : ℝ) = padicValNat p N := rfl
+        have e1 : (padicValInt p detM : ℝ) = padicValNat p N := rfl
         have e2 : (padicValInt p (4 * shortDiscriminantFactor A B) : ℝ) = padicValNat p M := rfl
         rw [e1, e2] at h1
         push_cast at h1
         linarith
-    have hLogP3 : ∀ p ∈ S, 0 ≤ Real.log p := fun p _ ↦ Real.log_natCast_nonneg p
-    have hsum := Finset.sum_le_sum fun p hp ↦ mul_le_mul_of_nonneg_right (hValEq p hp) (hLogP3 p hp)
-    have hKPow : ∑ p ∈ S, (if p ∈ T then nn else 0) * Real.log p = nn * ∑ p ∈ T, Real.log p := by
+    have hLogNonneg : ∀ p ∈ S, 0 ≤ Real.log p := fun p _ ↦ Real.log_natCast_nonneg p
+    have hsum := Finset.sum_le_sum fun p hp ↦ mul_le_mul_of_nonneg_right (hLocalIneq p hp) (hLogNonneg p hp)
+    have hSumT : ∑ p ∈ S, (if p ∈ T then nn else 0) * Real.log p = nn * ∑ p ∈ T, Real.log p := by
       simp_rw [ite_mul, zero_mul]
       rw [Finset.sum_ite_mem, Finset.inter_eq_right.mpr hTS, Finset.mul_sum]
     have E2 : ∑ p ∈ S, (∑ b, α * (padicValNat p (c b) : ℝ)) * Real.log p =
@@ -322,19 +321,19 @@ private lemma height_bound_with_constant_26_add (C : ℝ) (hC : CanonicalHeightC
       refine Finset.sum_congr rfl fun b _ ↦ ?_
       rw [hlc b, Finset.mul_sum]
       exact Finset.sum_congr rfl fun p _ ↦ by ring
-    have GeometricPointStabilizers : ∑ p ∈ S, (3 * j * 4 ^ j * (padicValNat p M : ℝ)) * Real.log p =
+    have hSumM : ∑ p ∈ S, (3 * j * 4 ^ j * (padicValNat p M : ℝ)) * Real.log p =
         3 * j * 4 ^ j * Real.log M := by
-      rw [hLogMax, Finset.mul_sum]
+      rw [hLogM, Finset.mul_sum]
       exact Finset.sum_congr rfl fun p _ ↦ by ring
     have hsplit : ∑ p ∈ S, ((if p ∈ T then nn else 0) + ∑ b, α * (padicValNat p (c b) : ℝ) -
         3 * j * 4 ^ j * (padicValNat p M : ℝ)) * Real.log p =
         nn * ∑ p ∈ T, Real.log p + ∑ b, α * Real.log (c b) - 3 * j * 4 ^ j * Real.log M := by
-      rw [← hKPow, ← E2, ← GeometricPointStabilizers, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+      rw [← hSumT, ← E2, ← hSumM, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun p _ ↦ by ring
-    rw [hsplit, ← hLevelParam] at hsum
-    have hLogAbsEq2 : Real.log |(IsDeterministic : ℝ)| = Real.log N := by
+    rw [hsplit, ← hLogN] at hsum
+    have hLogAbsEq : Real.log |(detM : ℝ)| = Real.log N := by
       rw [hNSpec, Nat.cast_natAbs, Int.cast_abs]
-    have hEAux7 : ∑ b, (α * Real.log ‖(duplicationForms A B)^[m] (v b)‖ + 3 * j * C * shortCurveHeight A B) =
+    have hSumEq : ∑ b, (α * Real.log ‖(duplicationForms A B)^[m] (v b)‖ + 3 * j * C * shortCurveHeight A B) =
         ∑ b, α * Real.log (c b) +
           ∑ b, ((4 : ℝ) ^ j - 1) * (((2 ^ m) • P b).naiveHeight / 4 ^ m) +
           3 * j * 4 ^ j * C * shortCurveHeight A B := by
@@ -345,7 +344,7 @@ private lemma height_bound_with_constant_26_add (C : ℝ) (hC : CanonicalHeightC
       refine Finset.sum_congr rfl fun b _ ↦ ?_
       rw [(hcf b).2.1, hα]
       ring
-    rw [hLogAbsEq2, hEAux7] at hInd2
+    rw [hLogAbsEq, hSumEq] at hDivBound
     linarith
   have hlim := tendsto_finsetSum (Finset.univ : Finset (Fin j → Fin 4))
     fun b _ ↦ (hC A B hD (P b)).const_mul ((4 : ℝ) ^ j - 1)
@@ -357,12 +356,12 @@ private lemma height_bound_with_constant_26_add (C : ℝ) (hC : CanonicalHeightC
   have hM' : 3 * (j : ℝ) * 4 ^ j * Real.log ((4 * shortDiscriminantFactor A B).natAbs : ℝ) ≤
       3 * j * 4 ^ j * (8 * shortCurveHeight A B) :=
     mul_le_mul_of_nonneg_left hM (by positivity)
-  have hFactor2 := log_factorial_four_pow_le A B j
+  have hAux := log_factorial_four_pow_le A B j
   linarith
 
 theorem height_bound_of_duplication_estimates : BadPrimeSumStep := by
-  intro hC hF _ hU hL hNAux2 hDiv hN
-  have h := height_bound_with_constant_26_add _ hC hF hN hU hL hNAux2 hDiv
+  intro hC hF _ hU hL hDet35 hDiv hN
+  have h := height_bound_with_constant_26_add _ hC hF hN hU hL hDet35 hDiv
   have e : ((baseExponent2 : ℕ) : ℝ) = 26 + 3 * (duplicationConstant : ℝ) := by
     norm_num [baseExponent2, duplicationConstant]
   rw [e]

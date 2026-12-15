@@ -19,11 +19,11 @@ theorem injOn_drop_last (q' D : ℕ) :
   intro v hWitness w hw hvw
   simp only [Finset.mem_coe, Finset.Nat.mem_antidiagonalTuple,
     Fin.sum_univ_castSucc] at hWitness hw
-  have hPrefixEq : ∀ i : Fin q', v i.castSucc = w i.castSucc := fun i => congrFun hvw i
+  have hCastSucc : ∀ i : Fin q', v i.castSucc = w i.castSucc := fun i => congrFun hvw i
   have hsum : ∑ i : Fin q', v i.castSucc = ∑ i : Fin q', w i.castSucc :=
-    Finset.sum_congr rfl fun i _ => hPrefixEq i
+    Finset.sum_congr rfl fun i _ => hCastSucc i
   funext i
-  refine Fin.lastCases ?_ (fun j => hPrefixEq j) i
+  refine Fin.lastCases ?_ (fun j => hCastSucc j) i
   omega
 
 theorem card_antidiagonalTuple_le (q' D : ℕ) :

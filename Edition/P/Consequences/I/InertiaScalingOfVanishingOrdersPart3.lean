@@ -18,8 +18,8 @@ variable {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algeb
 omit [NumberField L] in
 theorem exists_height_one_prime_over (v : HeightOneSpectrum (𝓞 F)) :
     ∃ P : HeightOneSpectrum (𝓞 L), P.asIdeal.comap (algebraMap (𝓞 F) (𝓞 L)) = v.asIdeal := by
-  obtain ⟨Q, hQ, hQAux2⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 L) v.asIdeal
-  exact ⟨⟨Q, hQ.isPrime, Ideal.ne_bot_of_liesOver_of_ne_bot v.ne_bot Q⟩, hQAux2.over.symm⟩
+  obtain ⟨Q, hQ, hQLies⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 L) v.asIdeal
+  exact ⟨⟨Q, hQ.isPrime, Ideal.ne_bot_of_liesOver_of_ne_bot v.ne_bot Q⟩, hQLies.over.symm⟩
 
 omit [NumberField F] in
 private theorem valuation_inertia_sub_lt_one (P : HeightOneSpectrum (𝓞 L))
@@ -32,7 +32,7 @@ private theorem valuation_inertia_sub_lt_one (P : HeightOneSpectrum (𝓞 L))
   obtain ⟨n, d, hnd⟩ := P.exists_primeCompl_mul_eq_of_integer y hy
   have hd : P.valuation L ((d : 𝓞 L) : L) = 1 :=
     (P.valuation_eq_one_iff_notMem (K := L)).2 d.prop
-  have hSigmaEq : P.valuation L (σ ((d : 𝓞 L) : L)) = 1 := by
+  have hValSigma : P.valuation L (σ ((d : 𝓞 L) : L)) = 1 := by
     have h : σ ((d : 𝓞 L) : L) = ((d : 𝓞 L) : L) + (σ ((d : 𝓞 L) : L) - (d : 𝓞 L)) := by ring
     rw [h, Valuation.map_add_eq_of_lt_left _ (by rw [hd]; exact hint _), hd]
   have hSigmaMulDen : σ y * σ ((d : 𝓞 L) : L) = σ ((n : 𝓞 L) : L) := by
@@ -48,7 +48,7 @@ private theorem valuation_inertia_sub_lt_one (P : HeightOneSpectrum (𝓞 L))
     calc P.valuation L y * P.valuation L (σ ((d : 𝓞 L) : L) - (d : 𝓞 L))
         ≤ 1 * P.valuation L (σ ((d : 𝓞 L) : L) - (d : 𝓞 L)) := by gcongr
       _ < 1 := by rw [one_mul]; exact hint d
-  rwa [map_mul, hSigmaEq, mul_one] at hlt
+  rwa [map_mul, hValSigma, mul_one] at hlt
 
 omit [NumberField F] in
 private theorem inertia_subgroup_eq_ideal_inertia (P : HeightOneSpectrum (𝓞 L)) :
@@ -62,14 +62,14 @@ private theorem inertia_subgroup_eq_ideal_inertia (P : HeightOneSpectrum (𝓞 L
 
 theorem vanishing_order_map_eq_card_inertia_mul [IsGalois F L] (v : HeightOneSpectrum (𝓞 F))
     (P : HeightOneSpectrum (𝓞 L))
-    (hPApply : P.asIdeal.comap (algebraMap (𝓞 F) (𝓞 L)) = v.asIdeal) (r : F) :
+    (hComap5 : P.asIdeal.comap (algebraMap (𝓞 F) (𝓞 L)) = v.asIdeal) (r : F) :
     projectiveVanishingOrder P (algebraMap F L r) = Nat.card (inertiaSubgroup2 F P) * projectiveVanishingOrder v r := by
-  have : P.asIdeal.LiesOver v.asIdeal := ⟨hPApply.symm⟩
-  have hValEq :
+  have : P.asIdeal.LiesOver v.asIdeal := ⟨hComap5.symm⟩
+  have hValMap :
       projectiveVanishingOrder P (algebraMap F L r) = (v.asIdeal.ramificationIdx' P.asIdeal : ℤ) * projectiveVanishingOrder v r := by
     simp only [projectiveVanishingOrder, ← HeightOneSpectrum.valuation_liesOver L v P r, WithZero.log_pow,
       nsmul_eq_mul, mul_neg]
-  rw [hValEq, inertia_subgroup_eq_ideal_inertia, Ideal.card_inertia_eq_ramificationIdxIn v.asIdeal P.asIdeal,
+  rw [hValMap, inertia_subgroup_eq_ideal_inertia, Ideal.card_inertia_eq_ramificationIdxIn v.asIdeal P.asIdeal,
     Ideal.ramificationIdxIn_eq_ramificationIdx v.asIdeal P.asIdeal (L ≃ₐ[F] L),
     Ideal.ramificationIdx'_eq_ramificationIdx v.asIdeal P.asIdeal v.ne_bot]
 

@@ -61,23 +61,23 @@ theorem chart_transition_valuation_eq_one {A : Divisor3 k L} {s s' : Fin 3 → L
     P.1 (aevalAeval (chartX s) (chartY s) (derivative G) *
       (s' 0 / s 0 * aevalAeval (chartX s) (chartY s) (derivative G)) ^ 2 * derivativeWrt k (chartX s) (chartX s')) = 1 := by
   have e0 := (h.valuation_le_one_iff_nonvanishing P).1 hP.1
-  have hNormEq17 := (h'.valuation_le_one_iff_nonvanishing P).1 hP'.1
+  have hPVal := (h'.valuation_le_one_iff_nonvanishing P).1 hP'.1
   have hr : P.1 (s' 0 / s 0) = 1 := by
-    rw [map_div₀, e0, hNormEq17]
+    rw [map_div₀, e0, hPVal]
     exact div_self WithZero.exp_ne_zero
   have hsep := h.is_separating_parameter2
-  have hDerivNe3 := h'.is_separating_parameter2
-  have one_le_I_one := hP.differentialOrder_eq_zero h.importedPlaneHeightTheorem.monic h.importedPlaneHeightTheorem.aeval_eq_zero h.importedPlaneHeightTheorem.heightBound22
-  have three_le_two_pow_I_one := hP'.differentialOrder_eq_zero h'.importedPlaneHeightTheorem.monic h'.importedPlaneHeightTheorem.aeval_eq_zero h'.importedPlaneHeightTheorem.heightBound22
+  have hRingProp := h'.is_separating_parameter2
+  have hOrderZero := hP.differentialOrder_eq_zero h.importedPlaneHeightTheorem.monic h.importedPlaneHeightTheorem.aeval_eq_zero h.importedPlaneHeightTheorem.heightBound22
+  have hOrderZeroPrime := hP'.differentialOrder_eq_zero h'.importedPlaneHeightTheorem.monic h'.importedPlaneHeightTheorem.aeval_eq_zero h'.importedPlaneHeightTheorem.heightBound22
   have u1 := right_ne_zero_of_mul_eq_one (differential_mul_reciprocal_eq_one hsep P)
-  have hLeMul3 := right_ne_zero_of_mul_eq_one (differential_mul_reciprocal_eq_one hDerivNe3 P)
+  have hRightNe := right_ne_zero_of_mul_eq_one (differential_mul_reciprocal_eq_one hRingProp P)
   have hc := derivative_chain_rule2 (uniformizer_isSeparating P) hsep (chartX s')
-  have hNonzero : derivativeWrt k (chartX s) (chartX s') ≠ 0 := fun h0 => hLeMul3 (by rw [hc, h0, mul_zero])
-  have ho := P.order_mul3 u1 hNonzero
+  have hPairingNe : derivativeWrt k (chartX s) (chartX s') ≠ 0 := fun h0 => hRightNe (by rw [hc, h0, mul_zero])
+  have ho := P.order_mul3 u1 hPairingNe
   rw [← hc] at ho
-  unfold differentialOrder at one_le_I_one three_le_two_pow_I_one
+  unfold differentialOrder at hOrderZero hOrderZeroPrime
   have hd : P.1 (derivativeWrt k (chartX s) (chartX s')) = 1 := by
-    rw [P.v_eq_sum_V hNonzero, show P.ord2 (derivativeWrt k (chartX s) (chartX s')) = 0 by omega, neg_zero, WithZero.exp_zero]
+    rw [P.v_eq_sum_V hPairingNe, show P.ord2 (derivativeWrt k (chartX s) (chartX s')) = 0 by omega, neg_zero, WithZero.exp_zero]
   rw [map_mul, map_mul, map_pow, map_mul, hP.2, hr, hd]
   simp
 
@@ -92,10 +92,10 @@ variable {F K : Type} (k L : Type) [Field F] [Field K] [Field k] [Field L] [Alge
 private theorem is_integral_of_monic_of_integral_coeffs {R E : Type*} [CommRing R] [Field E] [Algebra R E] {p : E[X]}
     (hp : p.Monic) (hc : ∀ i, IsIntegral R (p.coeff i)) {v : E} (hWitness : p.eval₂ (RingHom.id E) v = 0) :
     IsIntegral R v := by
-  obtain ⟨q, hq, -, mul_le_shifted_ack_pow⟩ := lifts_and_natDegree_eq_and_monic (f := algebraMap (integralClosure R E) E)
+  obtain ⟨q, hq, -, hqMonic⟩ := lifts_and_natDegree_eq_and_monic (f := algebraMap (integralClosure R E) E)
     ((lifts_iff_coeff_lifts p).2 fun n => ⟨⟨_, hc n⟩, rfl⟩) hp
   rw [← hq, eval₂_map, RingHom.id_comp] at hWitness
-  exact isIntegral_trans v ⟨q, mul_le_shifted_ack_pow, hWitness⟩
+  exact isIntegral_trans v ⟨q, hqMonic, hWitness⟩
 
 theorem integral_of_nonneg_orders_base_change {z u : K} (hz : Transcendental F z)
     (h : ∀ P : Place2 k L, 0 ≤ P.ord2 (algebraMap K L z) → 0 ≤ P.ord2 (algebraMap K L u)) :

@@ -62,12 +62,12 @@ theorem det_fiber_card_mul_prime_le (s : ZMod p) (h : s ≠ 0 ∨ ∃ B ∈ W, B
   have := card_le_mul_card_image_of_maps_to (s := ({A | A ∈ W ∧ A.det = s} : Finset _) ×ˢ (univ : Finset (ZMod p)))
     (t := {A | A ∈ W}) (f := fun z => z.1 - z.2 • B) (fun z a' => by
       simpa using W.sub_mem (mem_filter.1 (mem_product.1 a').1).2.1 (W.smul_mem _ a)) 2 fun A _ => not_lt.1 fun l => by
-    obtain ⟨⟨_, u⟩, ⟨_, v⟩, ⟨_, w⟩, hu, hWitness, hw, n1, hFirstBound4, sampleDegrees⟩ := two_lt_card_iff.1 l
+    obtain ⟨⟨_, u⟩, ⟨_, v⟩, ⟨_, w⟩, hu, hWitness, hw, n1, hUNeW, hVNeW⟩ := two_lt_card_iff.1 l
     simp only [mem_filter, mem_product, mem_univ, true_and, and_true, sub_eq_iff_eq_add] at hu hWitness hw
     obtain ⟨⟨-, hu⟩, rfl⟩ := hu; obtain ⟨⟨-, hWitness⟩, rfl⟩ := hWitness; obtain ⟨⟨-, hw⟩, rfl⟩ := hw
     rw [det_add_smul] at hu hWitness hw
     refine mul_ne_zero (mul_ne_zero (mul_ne_zero e (sub_ne_zero.2 fun k : u = v => n1 (k ▸ rfl)))
-      (sub_ne_zero.2 fun k : u = w => hFirstBound4 (k ▸ rfl))) (sub_ne_zero.2 fun k : v = w => sampleDegrees (k ▸ rfl)) ?_
+      (sub_ne_zero.2 fun k : u = w => hUNeW (k ▸ rfl))) (sub_ne_zero.2 fun k : v = w => hVNeW (k ▸ rfl)) ?_
     linear_combination (v - w) * hu - (u - w) * hWitness + (u - v) * hw
   rw [card_product, card_univ, ZMod.card, mul_comm 2] at this
   exact_mod_cast this
@@ -152,7 +152,7 @@ theorem rank_one_kernel_determines_chart {u : Fin 2 → ZMod p} (h : u ≠ 0) (l
   have := a ![cuspMatrix l' 1 1, -cuspMatrix l' 1 0] (.inl (by simp [dotProduct]; ring))
   cases l <;> cases l' <;> simp_all [cuspMatrix, dotProduct, add_neg_eq_zero]
 
-theorem weighted_triangular_orbit_sum_le {v ρ : ℝ} (hWitness : 0 < v) (hRhoPositive : 0 ≤ ρ) (M : ℕ)
+theorem weighted_triangular_orbit_sum_le {v ρ : ℝ} (hWitness : 0 < v) (hRhoNonneg24 : 0 ≤ ρ) (M : ℕ)
     (hρ : ∀ u, u ≠ 0 → o153732 W (cuspRankOne 0 none u) ≤ Fintype.card SL(2, ZMod p) * ρ) :
     ∑ a ∈ Icc 1 M, ∑ d ∈ Icc 1 M, ∑ b, (a : ℝ) * (exp (-(v * (a * d))) * o153732 W (upperTriangular a b d)) ≤
       Fintype.card SL(2, ZMod p) / v ^ 2 * (12 * p ^ finrank (ZMod p) W / p ^ 3 + 2 * ρ + 2 / p ^ 3) := by
@@ -163,13 +163,13 @@ theorem weighted_triangular_orbit_sum_le {v ρ : ℝ} (hWitness : 0 < v) (hRhoPo
   have s2 : ∑ a ∈ Icc 1 M, ∑ d ∈ Icc 1 M, (if p ∣ d then (a : ℝ) * exp (-(v * (a * d))) else 0) ≤ 2 / (v * p) ^ 2 :=
     (sum_le_sum fun a _ => (sum_dvd_le_sum_multiples hp M fun d => by positivity).trans_eq (sum_congr rfl fun d _ => by
       push_cast; ring_nf)).trans (double_sum_mul_exp_neg_le (by positivity) M)
-  have hSumEstimate3 : ∑ a ∈ Icc 1 M, ∑ d ∈ Icc 1 M, (if p ∣ a then (a : ℝ) * exp (-(v * (a * d))) else 0) ≤ p * (2 / (v * p) ^ 2) := by
+  have hDivSumLe : ∑ a ∈ Icc 1 M, ∑ d ∈ Icc 1 M, (if p ∣ a then (a : ℝ) * exp (-(v * (a * d))) else 0) ≤ p * (2 / (v * p) ^ 2) := by
     simp only [sum_ite_irrel, sum_const_zero]
     refine ((sum_dvd_le_sum_multiples hp M fun a => by positivity).trans_eq ?_).trans
       (mul_le_mul_of_nonneg_left (double_sum_mul_exp_neg_le (by positivity) M) (by positivity))
     simp only [mul_sum]
     exact sum_congr rfl fun a _ => sum_congr rfl fun d _ => by push_cast; ring_nf
-  have hFrame6 : ∑ a ∈ Icc 1 M, ∑ d ∈ Icc 1 M, (if p ∣ a ∧ p ∣ d then (a : ℝ) * exp (-(v * (a * d))) else 0) ≤
+  have hBothDivSumLe : ∑ a ∈ Icc 1 M, ∑ d ∈ Icc 1 M, (if p ∣ a ∧ p ∣ d then (a : ℝ) * exp (-(v * (a * d))) else 0) ≤
       p * (2 / (v * p ^ 2) ^ 2) := by
     refine ((double_sum_dvd_le_sum_multiples hp M fun a d => by positivity).trans_eq ?_).trans
       (mul_le_mul_of_nonneg_left (double_sum_mul_exp_neg_le (by positivity) M) (by positivity))
@@ -203,16 +203,16 @@ theorem weighted_triangular_orbit_sum_le {v ρ : ℝ} (hWitness : 0 < v) (hRhoPo
   simp only [← mul_assoc _ _ (o153732 W _), ← mul_sum _ _ (_ * exp _)]
   refine (sum_le_sum fun a _ => sum_le_sum fun d _ => mul_le_mul_of_nonneg_left (key a d) (by positivity)).trans ?_
   generalize (Fintype.card SL(2, ZMod p) : ℝ) = G at *
-  have hG7 : 0 ≤ G := by linarith [pow_nonneg (zero_le_one.trans p1) 3]
-  have w0 : (0 : ℝ) ≤ p ^ finrank (ZMod p) W := by positivity
+  have hGNonneg : 0 ≤ G := by linarith [pow_nonneg (zero_le_one.trans p1) 3]
+  have hCardNonneg : (0 : ℝ) ≤ p ^ finrank (ZMod p) W := by positivity
   generalize (p : ℝ) ^ finrank (ZMod p) W = w at *
   refine le_trans (le_of_eq ?_) ((add_le_add (add_le_add (add_le_add (mul_le_mul_of_nonneg_left s1 (a := 2 * w) (by positivity))
-    (mul_le_mul_of_nonneg_left s2 (a := w * (2 * G / p ^ 2)) (by positivity))) (mul_le_mul_of_nonneg_left hSumEstimate3 (a := p * (G * ρ))
-    (by positivity))) (mul_le_mul_of_nonneg_left hFrame6 hG7)).trans ?_)
+    (mul_le_mul_of_nonneg_left s2 (a := w * (2 * G / p ^ 2)) (by positivity))) (mul_le_mul_of_nonneg_left hDivSumLe (a := p * (G * ρ))
+    (by positivity))) (mul_le_mul_of_nonneg_left hBothDivSumLe hGNonneg)).trans ?_)
   · simp only [mul_sum, ← sum_add_distrib]
     exact sum_congr rfl fun a _ => sum_congr rfl fun d _ => by split_ifs <;> ring
   · field_simp
-    nlinarith [mul_le_mul_of_nonneg_left hG (mul_nonneg w0 (zero_le_one.trans p1)), mul_le_mul_of_nonneg_left p1 (mul_nonneg w0 hG7)]
+    nlinarith [mul_le_mul_of_nonneg_left hG (mul_nonneg hCardNonneg (zero_le_one.trans p1)), mul_le_mul_of_nonneg_left p1 (mul_nonneg hCardNonneg hGNonneg)]
 
 theorem sum_weight_eq {κ : Type} [Fintype κ] (f : κ → ModMatrix p) (x : ℝ) : ∑ z, wt i y U (f z) x =
     exp (-(2 * π / √y * x)) * #{z | f z ∈ U} + y / p ^ (4 - i) * (exp (-(2 * π * √y / p ^ 2 * x)) * #{z | f z ∈ SubmoduleModel U}) := by

@@ -15,16 +15,16 @@ namespace ArithmeticResults.LogCotangent2.FramePeriodReduction
 open MvPolynomial ArithmeticCore.V.Vojta
 
 theorem eq_algebraMap_of_exceptional_coord {E Ω ι : Type} [Field E] [IsAlgClosed E] [CharZero E] [Field Ω] [Algebra E Ω]
-    (W : ι → Ω) (modularRelationBound : ι → E) (hspec : SpecializesPolynomialRelations E W modularRelationBound) {M : ℕ}
-    (hrel : ∀ h : MvPolynomial ι ℤ, Bounded2 M h → aeval modularRelationBound h = 0 → aeval W h = 0) (j : ι)
-    (hj : Exceptional2 M fun _ : Unit => modularRelationBound j) : W j = algebraMap E Ω (modularRelationBound j) := by
-  obtain ⟨H, hHNonneg, hErrorBound, hEstimate11⟩ := hj
+    (W : ι → Ω) (specialization6 : ι → E) (hspec : SpecializesPolynomialRelations E W specialization6) {M : ℕ}
+    (hrel : ∀ h : MvPolynomial ι ℤ, Bounded2 M h → aeval specialization6 h = 0 → aeval W h = 0) (j : ι)
+    (hj : Exceptional2 M fun _ : Unit => specialization6 j) : W j = algebraMap E Ω (specialization6 j) := by
+  obtain ⟨H, hHNeZero, hHEval, hHSpec⟩ := hj
   have h1 : aeval W (rename (fun _ : Unit => j) H) = 0 :=
-    hrel _ (hErrorBound.rename _) (by rw [aeval_rename]; exact hEstimate11)
+    hrel _ (hHEval.rename _) (by rw [aeval_rename]; exact hHSpec)
   rw [aeval_rename] at h1
   have hint : IsIntegral E (W j) := by
-    refine IsAlgebraic.isIntegral (not_not.1 fun hStepError => hHNonneg ?_)
-    have hind : AlgebraicIndependent E fun _ : Unit => W j := algebraicIndependent_unique_type_iff.2 hStepError
+    refine IsAlgebraic.isIntegral (not_not.1 fun hNotAlg => hHNeZero ?_)
+    have hind : AlgebraicIndependent E fun _ : Unit => W j := algebraicIndependent_unique_type_iff.2 hNotAlg
     have h2 : aeval (fun _ : Unit => W j) (MvPolynomial.map (algebraMap ℤ E) H) = 0 := by
       rw [aeval_map_algebraMap]; exact h1
     have h3 := algebraicIndependent_iff.1 hind _ h2
@@ -62,8 +62,7 @@ theorem arithmetic_action_pow_eq_action_pow (S : ProductCompatibility) (σ : S.E
   | zero => rw [pow_zero, pow_zero, S.arithmeticAction_one_apply]
   | succ j ih => rw [pow_succ, ih, pow_succ, S.arithmeticAction_mul_apply]
 
-theorem has_arithmetic_action (S : ProductCompatibility) (σ : S.E ≃ₐ[S.k] S.E) {x : S.G.RationalPoint2 S.E} {w :
-    Fin (S.r + 1) → S.E} (h : x.Has2 w) :
+theorem has_arithmetic_action (S : ProductCompatibility) (σ : S.E ≃ₐ[S.k] S.E) {x : S.G.RationalPoint2 S.E} {w : Fin (S.r + 1) → S.E} (h : x.Has2 w) :
     (S.act2 σ x).Has2 fun l => σ (w l) :=
   S.G.map_has_coords S.homogeneous (σ : S.E →ₐ[S.k] S.E) h
 
@@ -74,26 +73,25 @@ theorem in_chart_map_aut (S : ProductCompatibility) (σ : S.E ≃ₐ[S.k] S.E) {
   exact (congrArg σ (ho.2.2 i)).trans (map_zero σ)
 
 theorem in_chart_of_bounded_relations (S : ProductCompatibility) {g : ℕ} {θ : S.k} (hS : S.DataAndLawsOfSize g θ) {Ω₁ ι : Type} [Field Ω₁]
-    [Algebra S.k Ω₁] (W : ι → Ω₁) (modularRelationBound : ι → S.E) {M : ℕ} (hMemSpan : 2 + g ≤ M)
-    (hrel : ∀ h : MvPolynomial ι ℤ, Bounded2 M h → aeval modularRelationBound h = 0 → aeval W h = 0) (baseCoord2 : ι)
-    (hWNone : W baseCoord2 = algebraMap S.k Ω₁ θ) (hLogXLe3 : modularRelationBound baseCoord2 =
-        algebraMap S.k S.E θ) (boxCoord : Fin (S.r + 1) → ι)
-    {o : Fin (S.r + 1)} (ho : S.ω.InChart2 o fun l => modularRelationBound (boxCoord l)) : S.ω.InChart2 o fun l => W (boxCoord l) := by
-  obtain ⟨_, ⟨-, -, -, -, -, -, hRhoAux5, -⟩, -⟩ := hS
+    [Algebra S.k Ω₁] (W : ι → Ω₁) (specialization6 : ι → S.E) {M : ℕ} (hMGe : 2 + g ≤ M)
+    (hrel : ∀ h : MvPolynomial ι ℤ, Bounded2 M h → aeval specialization6 h = 0 → aeval W h = 0) (thetaIdx3 : ι)
+    (hWNone : W thetaIdx3 = algebraMap S.k Ω₁ θ) (hBaseTheta : specialization6 thetaIdx3 = algebraMap S.k S.E θ) (coordIdx4 : Fin (S.r + 1) → ι)
+    {o : Fin (S.r + 1)} (ho : S.ω.InChart2 o fun l => specialization6 (coordIdx4 l)) : S.ω.InChart2 o fun l => W (coordIdx4 l) := by
+  obtain ⟨_, ⟨-, -, -, -, -, -, hSPart, -⟩, -⟩ := hS
   refine ⟨ho.1, ?_, fun i => ?_⟩
-  · have h1 : modularRelationBound (boxCoord o) = 1 := ho.2.1
-    have h := hrel (X (boxCoord o) - 1) (((bounded_X _).sub2 (bounded_one _)).mono (by omega))
+  · have h1 : specialization6 (coordIdx4 o) = 1 := ho.2.1
+    have h := hrel (X (coordIdx4 o) - 1) (((bounded_X _).sub2 (bounded_one _)).mono (by omega))
       (by rw [map_sub, aeval_X, map_one, h1, sub_self])
     rwa [map_sub, aeval_X, map_one, sub_eq_zero] at h
-  · obtain ⟨q, hq, hqBound2⟩ := hRhoAux5 i
-    let f : Option (Fin (S.r + 1)) → ι := fun o' => o'.elim baseCoord2 boxCoord
-    have e : ∀ {L : Type} [Field L] [Algebra S.k L] (v : ι → L), v baseCoord2 = algebraMap S.k L θ →
-        aeval v (rename f q) = aeval (fun l => v (boxCoord l)) (S.ρ i) := by
-      intro L _ _ v hWitness
-      rw [aeval_rename, ← hqBound2, aeval_specialise2]
+  · obtain ⟨q, hq, hqSpec⟩ := hSPart i
+    let f : Option (Fin (S.r + 1)) → ι := fun o' => o'.elim thetaIdx3 coordIdx4
+    have e : ∀ {L : Type} [Field L] [Algebra S.k L] (v : ι → L), v thetaIdx3 = algebraMap S.k L θ →
+        aeval v (rename f q) = aeval (fun l => v (coordIdx4 l)) (S.ρ i) := by
+      intro L _ _ v hEval
+      rw [aeval_rename, ← hqSpec, aeval_specialise2]
       refine congrArg (fun y => aeval y q) (funext fun o' => ?_)
-      cases o' <;> simp [f, hWitness]
-    have h := hrel (rename f q) ((hq.rename f).mono (by omega)) (by rw [e modularRelationBound hLogXLe3, ho.2.2 i])
+      cases o' <;> simp [f, hEval]
+    have h := hrel (rename f q) ((hq.rename f).mono (by omega)) (by rw [e specialization6 hBaseTheta, ho.2.2 i])
     rwa [e W hWNone] at h
 
 end ArithmeticResults.LogCotangent2.FramePeriodReduction

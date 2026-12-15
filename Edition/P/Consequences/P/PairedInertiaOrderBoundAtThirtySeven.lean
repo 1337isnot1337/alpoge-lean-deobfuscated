@@ -24,48 +24,47 @@ variable {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algeb
   [FiniteDimensional F L] [IsGalois F L]
 
 theorem order_bound_of_traceless_inertia_relation
-    (hW8 : frickeInvariance) (hWBound : frickeIntegralExpansion) (hGAuxiliary2 : frickeGaloisAction) (hWAux4 : frickeRelations)
-    (hScale : wpDifferenceUnits) (hTranslate2 : orbitPolynomialIntegral) (hHoms : matrixAgreementRigidity) (hGen4 : jSurjectiveOrbits)
-    (hJsubO : jRamificationOrder) (hIndexJ : latticeJEqJ) (hSubset2 : puiseuxRootBound) (hQLower : QExpansionPolynomialInJ)
-    (hQProp : SymmetricFunctionsPolynomialInJ) (hQBound : TwoVariableQExpansionPolynomialInJ)
-    {W₁ W₂ : WeierstrassCurve F} (hΔ₁ : W₁.Δ ≠ 0) (hDisc : W₂.Δ ≠ 0) {p : ℕ} [Fact p.Prime]
+    (hFrickeInv : frickeInvariance) (hFrickeExp : frickeIntegralExpansion) (hFrickeAux : frickeGaloisAction) (hFricke3 : frickeRelations)
+    (hWpUnits : wpDifferenceUnits) (hOrbitPoly : orbitPolynomialIntegral) (hRigidity7 : matrixAgreementRigidity) (hSurjective7 : jSurjectiveOrbits)
+    (hJRamification : jRamificationOrder) (hIndexJ : latticeJEqJ) (hPuiseux : puiseuxRootBound) (hQExpPoly : QExpansionPolynomialInJ)
+    (hSymmPoly : SymmetricFunctionsPolynomialInJ) (hTwoVarQExp : TwoVariableQExpansionPolynomialInJ)
+    {W₁ W₂ : WeierstrassCurve F} (hΔ₁ : W₁.Δ ≠ 0) (hDiscTwo : W₂.Δ ≠ 0) {p : ℕ} [Fact p.Prime]
     (hp : 37 ≤ p) {ι : L →+* ℂ} {ζ : L} (hζ : IsPrimitiveRoot ζ p) (P₁ : CompatibleTorsionBasis F L W₁ p ι ζ)
     (P₂ : CompatibleTorsionBasis F L W₂ p ι ζ) {t : ZMod p} {N A r : ℕ} {b : Fin r → ℍ → ℂ}
     {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}
     {m : Matrix (Fin 2) (Fin 2) (ZMod p) → Fin r → Fin r → cyclotomicIntegers p}
     {R : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℍ → ℂ} (hR : ModularExpansionData t N A r b β n m R)
-    (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (hψ : ψ.det = t) (ht : t ≠ 0) (ρ : L) (hρ : ι ρ = R ψ P₁.τ P₂.τ) (hRhoPos : ρ ≠ 0)
+    (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (hψ : ψ.det = t) (ht : t ≠ 0) (ρ : L) (hρ : ι ρ = R ψ P₁.τ P₂.τ) (hRhoNeZero6 : ρ ≠ 0)
     {w : HeightOneSpectrum (𝓞 L)} {v : HeightOneSpectrum (𝓞 F)} (hwv : LiesAbovePrime2 w v)
-    (hvSix : projectiveVanishingOrder v (6 * p : F) = 0)
+    (hOrdZero3 : projectiveVanishingOrder v (6 * p : F) = 0)
     (M : ℕ) (hM : M ^ 2 ≤ p) (h₁ : 0 < -projectiveVanishingOrder v (jInv2 W₁) ∧ -projectiveVanishingOrder v (jInv2 W₁) < M)
     (h₂ : 0 < -projectiveVanishingOrder v (jInv2 W₂) ∧ -projectiveVanishingOrder v (jInv2 W₂) < M)
-    (hMapCompat : ∃ (σ : L ≃ₐ[F] L) (M₁ M₂ : Matrix (Fin 2) (Fin 2) (ZMod p)), IsInertiaAt2 w σ ∧
+    (hExistsSigma2 : ∃ (σ : L ≃ₐ[F] L) (M₁ M₂ : Matrix (Fin 2) (Fin 2) (ZMod p)), IsInertiaAt2 w σ ∧
       RepresentsTorsionAction P₁.e σ M₁ ∧ RepresentsTorsionAction P₂.e σ M₂ ∧ (∀ s : ZMod p, M₁ ≠ s • 1) ∧
       IntertwinesOrScalesTracelessPart ψ M₁ M₂) :
     WeightedJOrderBound p A N ρ (algebraMap F L (jInv2 W₁)) (algebraMap F L (jInv2 W₂)) w
       (relativeRamificationIndex (F := F) w * squareRootThreshold p) := by
-  obtain ⟨σ, M₁, M₂, hσ, hM₁, hM₂, hns, hc⟩ := hMapCompat
+  obtain ⟨σ, M₁, M₂, hσ, hM₁, hM₂, hns, hc⟩ := hExistsSigma2
   have hpP : p.Prime := Fact.out
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hpP.pos
   obtain ⟨n₁, hn₁⟩ := Int.eq_ofNat_of_zero_le h₁.1.le
   obtain ⟨n₂, hn₂⟩ := Int.eq_ofNat_of_zero_le h₂.1.le
-  have hN1Pos : 0 < n₁ := by have := h₁.1; rw [hn₁] at this; exact_mod_cast this
-  have hN2Pos2 : 0 < n₂ := by have := h₂.1; rw [hn₂] at this; exact_mod_cast this
-  have hN1Lt : n₁ < M := by have := h₁.2; rw [hn₁] at this; exact_mod_cast this
-  have hN2Lt : n₂ < M := by have := h₂.2; rw [hn₂] at this; exact_mod_cast this
-  have hN1Sq : n₁ ^ 2 < p := lt_of_lt_of_le (Nat.pow_lt_pow_left hN1Lt two_ne_zero) hM
-  have hN2Sq : n₂ ^ 2 < p := lt_of_lt_of_le (Nat.pow_lt_pow_left hN2Lt two_ne_zero) hM
+  have hn1Pos : 0 < n₁ := by have := h₁.1; rw [hn₁] at this; exact_mod_cast this
+  have hn2Pos : 0 < n₂ := by have := h₂.1; rw [hn₂] at this; exact_mod_cast this
+  have hn1LtM : n₁ < M := by have := h₁.2; rw [hn₁] at this; exact_mod_cast this
+  have hn2LtM : n₂ < M := by have := h₂.2; rw [hn₂] at this; exact_mod_cast this
+  have hn1SqLtP : n₁ ^ 2 < p := lt_of_lt_of_le (Nat.pow_lt_pow_left hn1LtM two_ne_zero) hM
+  have hn2SqLtP : n₂ ^ 2 < p := lt_of_lt_of_le (Nat.pow_lt_pow_left hn2LtM two_ne_zero) hM
   have hMp : M ≤ p := le_trans (Nat.le_self_pow two_ne_zero M) hM
-  have hnOneLtP : n₁ < p := by nlinarith
-  have hnTwoLtP : n₂ < p := by nlinarith
+  have hn1LtP : n₁ < p := by nlinarith
+  have hn2LtP : n₂ < p := by nlinarith
   have he : 0 < relativeRamificationIndex (F := F) w := w.asIdeal.ramificationIdx_pos (𝓞 F)
   set e := relativeRamificationIndex (F := F) w with heDef2
-  obtain ⟨K, hK, hsum⟩ := exists_cutoff_with_weighted_sum_lower_bound hp hN1Pos hN2Pos2 hN1Sq hN2Sq
+  obtain ⟨K, hK, hsum⟩ := exists_cutoff_with_weighted_sum_lower_bound hp hn1Pos hn2Pos hn1SqLtP hn2SqLtP
   set Λ : ℝ := (projectiveVanishingOrder w (n : L) : ℝ) + N * (e * squareRootThreshold p) with hΛ
   obtain ⟨Ω, _, _, ν, κ, x₁, x₂, g₁, g₂, ε₁, ε₂, r₁, r₂, D₁, hν, hκ, hx₁, hx₂, hg₁, hg₂, hε₁, hε₂,
-    hApproxOne2, hApproxTwo, hr, hDBound⟩ := exists_valuation_and_cusp_data hW8 hWBound hGAuxiliary2 hWAux4
-        hScale hTranslate2 hHoms hGen4 hJsubO hIndexJ hSubset2 hQLower
-      hQProp hQBound hΔ₁ hDisc hp hζ P₁ P₂ hR ψ hψ ρ hρ hwv hvSix
+    hFirstBound25, hApproxTwo, hr, hDBound⟩ := exists_valuation_and_cusp_data hFrickeInv hFrickeExp hFrickeAux hFricke3 hWpUnits hOrbitPoly hRigidity7 hSurjective7 hJRamification hIndexJ hPuiseux hQExpPoly
+      hSymmPoly hTwoVarQExp hΔ₁ hDiscTwo hp hζ P₁ P₂ hR ψ hψ ρ hρ hwv hOrdZero3
       h₁.1 h₂.1
       σ M₁ M₂ hσ hM₁ hM₂ Λ
   set ψ' := g₂⁻¹ * ψ * g₁ with hψ'
@@ -75,36 +74,36 @@ theorem order_bound_of_traceless_inertia_relation
   have hr₁ : r₁ ≠ 0 := by
     rintro rfl
     apply hns ε₁
-    rw [hApproxOne2]
+    rw [hFirstBound25]
     have h1 : !![(1 : ZMod p), 0; 0, 1] = 1 := by
       ext i j
       fin_cases i <;> fin_cases j <;> rfl
     rw [h1, mul_one, Matrix.mul_nonsing_inv _ (by rw [hg₁]; exact isUnit_one)]
-  have hNAux5 : ∀ k : ℕ, 0 < k → k < p → (k : ZMod p) ≠ 0 := by
+  have hCastNeZero : ∀ k : ℕ, 0 < k → k < p → (k : ZMod p) ≠ 0 := by
     intro k hk hkp h
     rw [ZMod.natCast_eq_zero_iff] at h
     exact absurd (Nat.le_of_dvd hk h) (not_le.2 hkp)
-  have hRankLe2 : r₁ * (n₂ : ZMod p) = r₂ * n₁ := by
+  have hCrossEq : r₁ * (n₂ : ZMod p) = r₂ * n₁ := by
     rw [hn₁, hn₂] at hr
     simpa using hr
-  obtain ⟨hAux2, hKey6⟩ := conjugated_intertwiner_upper_triangular (by omega) hg₁ hg₂ hε₁ hε₂ hApproxOne2 hApproxTwo
-    (hNAux5 n₁ hN1Pos hnOneLtP) (hNAux5 n₂ hN2Pos2 hnTwoLtP) hRankLe2 hr₁ (hψ ▸ ht) hc
+  obtain ⟨hIntertwinerTri, hIntertwinerEq⟩ := conjugated_intertwiner_upper_triangular (by omega) hg₁ hg₂ hε₁ hε₂ hFirstBound25 hApproxTwo
+    (hCastNeZero n₁ hn1Pos hn1LtP) (hCastNeZero n₂ hn2Pos hn2LtP) hCrossEq hr₁ (hψ ▸ ht) hc
   let f : ℕ → ℕ × ZMod p × ℕ := fun k => (k * n₂, ((k * n₂ : ℕ) : ZMod p) / ψ' 0 0 * ψ' 0 1, k * n₁)
   let s : Finset (ℕ × ZMod p × ℕ) := (Finset.Icc 1 K).image f
   have hf : Set.InjOn f (Finset.Icc 1 K : Set ℕ) := by
     intro k _ k' _ h
-    exact Nat.eq_of_mul_eq_mul_right hN2Pos2 (congrArg Prod.fst h)
-  have hSetProp : ∀ z ∈ s, IsSmallModularWitness ψ' !![(z.1 : ℤ), (z.2.1.val : ℤ); 0, (z.2.2 : ℤ)] := by
+    exact Nat.eq_of_mul_eq_mul_right hn2Pos (congrArg Prod.fst h)
+  have hUpperTriMem : ∀ z ∈ s, IsSmallModularWitness ψ' !![(z.1 : ℤ), (z.2.1.val : ℤ); 0, (z.2.2 : ℤ)] := by
     intro z hz
     obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hz
-    exact triangular_matrix_spec_of_small (hdet' ▸ ht) hAux2 hKey6 (Finset.mem_Icc.1 hk).1 hN1Pos hN2Pos2
+    exact triangular_matrix_spec_of_small (hdet' ▸ ht) hIntertwinerTri hIntertwinerEq (Finset.mem_Icc.1 hk).1 hn1Pos hn2Pos
       (hK k hk).1 (hK k hk).2
-  obtain ⟨zeta6, G, -, hcusp⟩ := hR.cusp_of_orders_11223 ψ' s hdet' hSetProp
+  obtain ⟨cuspWitness, G, -, hcusp⟩ := hR.compatibility5 ψ' s hdet' hUpperTriMem
   set l₁ : ℝ := e * n₁ / p with hl₁
   set l₂ : ℝ := e * n₂ / p with hl₂
-  have hlOnePos : 0 < l₁ := by positivity
-  have hlTwoPos : 0 < l₂ := by positivity
-  have hx1Le : ν x₁ = l₁ := by rw [hx₁, hn₁]; simp [hl₁]; rfl
+  have hl1Pos : 0 < l₁ := by positivity
+  have hl2Pos : 0 < l₂ := by positivity
+  have hNuX1 : ν x₁ = l₁ := by rw [hx₁, hn₁]; simp [hl₁]; rfl
   have hx₂' : ν x₂ = l₂ := by rw [hx₂, hn₂]; simp [hl₂]; rfl
   have hs : ∀ z ∈ s, (z.1 : ℝ) * l₁ = z.2.2 * l₂ := by
     intro z hz
@@ -112,12 +111,12 @@ theorem order_bound_of_traceless_inertia_relation
     simp only [f, hl₁, hl₂]
     push_cast
     ring
-  obtain ⟨D₂, hNondeg3⟩ := balanced_binomial_truncation_bound ν κ hκ hlOnePos hlTwoPos hx1Le hx₂' zeta6 G N s hs
+  obtain ⟨D₂, hD2Spec⟩ := balanced_binomial_truncation_bound ν κ hκ hl1Pos hl2Pos hNuX1 hx₂' cuspWitness G N s hs
   set D := max D₁ D₂
   set g : ℕ → ℕ → cyclotomicIntegers p := fun a b => MvPowerSeries.coeff
     (Finsupp.single 0 a + Finsupp.single 1 b) (G * ∏ z ∈ s, (MvPowerSeries.X 1 ^ z.2.2 -
-      MvPowerSeries.C (zeta6 ^ z.2.1.val) * MvPowerSeries.X 0 ^ z.1) ^ N) with hg
-  have hTruncEq : cyclotomicSquareTruncation κ (fun a b => ∑ i, ∑ i', m ψ' i i' * β i a * β i' b) x₁ x₂ D =
+      MvPowerSeries.C (cuspWitness ^ z.2.1.val) * MvPowerSeries.X 0 ^ z.1) ^ N) with hg
+  have hFormEval : cyclotomicSquareTruncation κ (fun a b => ∑ i, ∑ i', m ψ' i i' * β i a * β i' b) x₁ x₂ D =
       (n : Ω) * cyclotomicSquareTruncation κ g x₁ x₂ D := by
     unfold cyclotomicSquareTruncation
     rw [Finset.mul_sum]
@@ -130,12 +129,12 @@ theorem order_bound_of_traceless_inertia_relation
     dsimp only [g]
     rw [h, map_mul, map_natCast]
     ring
-  have hnBound : (n : L) ≠ 0 := by exact_mod_cast hR.pos.2.ne'
-  have hRhoLe8 : ν (algebraMap L Ω (n : L)) = ((projectiveVanishingOrder w (n : L) : ℝ) : WithTop ℝ) := hν _ hnBound
+  have hnNeZero : (n : L) ≠ 0 := by exact_mod_cast hR.pos.2.ne'
+  have hNuN : ν (algebraMap L Ω (n : L)) = ((projectiveVanishingOrder w (n : L) : ℝ) : WithTop ℝ) := hν _ hnNeZero
   have hT : (((projectiveVanishingOrder w (n : L) : ℝ) + N * (e * squareRootThreshold p) : ℝ) : WithTop ℝ) ≤
       ν (cyclotomicSquareTruncation κ (fun a b => ∑ i, ∑ i', m ψ' i i' * β i a * β i' b) x₁ x₂ D) := by
-    rw [hTruncEq, AddValuation.map_mul, ← map_natCast (algebraMap L Ω), hRhoLe8, WithTop.coe_add]
-    refine add_le_add le_rfl (le_trans ?_ (hNondeg3 D (le_max_right _ _)))
+    rw [hFormEval, AddValuation.map_mul, ← map_natCast (algebraMap L Ω), hNuN, WithTop.coe_add]
+    refine add_le_add le_rfl (le_trans ?_ (hD2Spec D (le_max_right _ _)))
     refine WithTop.coe_le_coe.2 ?_
     have hsum' : ∑ z ∈ s, (z.1 : ℝ) * l₁ = e * ∑ k ∈ Finset.Icc 1 K, (k : ℝ) * n₂ * n₁ / p := by
       rw [Finset.sum_image hf, Finset.mul_sum]
@@ -144,9 +143,9 @@ theorem order_bound_of_traceless_inertia_relation
       push_cast
       ring
     rw [hsum']
-    have heBound2 : (0 : ℝ) ≤ e := by positivity
+    have heNonneg : (0 : ℝ) ≤ e := by positivity
     unfold squareRootThreshold
-    have := mul_le_mul_of_nonneg_left hsum heBound2
+    have := mul_le_mul_of_nonneg_left hsum heNonneg
     have hN : (0 : ℝ) ≤ N := by positivity
     nlinarith [mul_le_mul_of_nonneg_left this hN]
   have hX := AddValuation.map_add ν
@@ -154,14 +153,14 @@ theorem order_bound_of_traceless_inertia_relation
       cyclotomicSquareTruncation κ (fun a b => ∑ i, ∑ i', m ψ' i i' * β i a * β i' b) x₁ x₂ D)
     (cyclotomicSquareTruncation κ (fun a b => ∑ i, ∑ i', m ψ' i i' * β i a * β i' b) x₁ x₂ D)
   rw [sub_add_cancel] at hX
-  have hLowerBound23 : ((Λ : ℝ) : WithTop ℝ) ≤ ν (algebraMap L Ω ((n : L) * ρ) * x₁ ^ A * x₂ ^ A) :=
+  have hLambdaLeNu : ((Λ : ℝ) : WithTop ℝ) ≤ ν (algebraMap L Ω ((n : L) * ρ) * x₁ ^ A * x₂ ^ A) :=
     le_trans (le_min (hDBound D (le_max_left _ _)) hT) hX
   rw [AddValuation.map_mul, AddValuation.map_mul, AddValuation.map_pow, AddValuation.map_pow,
-    map_mul, AddValuation.map_mul, hRhoLe8, hν ρ hRhoPos, hx1Le, hx₂'] at hLowerBound23
+    map_mul, AddValuation.map_mul, hNuN, hν ρ hRhoNeZero6, hNuX1, hx₂'] at hLambdaLeNu
   have key : Λ ≤ (projectiveVanishingOrder w (n : L) : ℝ) + projectiveVanishingOrder w ρ + A * l₁ + A * l₂ := by
     rw [← WithTop.coe_nsmul, ← WithTop.coe_nsmul, ← WithTop.coe_add, ← WithTop.coe_add,
-      ← WithTop.coe_add, WithTop.coe_le_coe, nsmul_eq_mul, nsmul_eq_mul] at hLowerBound23
-    exact hLowerBound23
+      ← WithTop.coe_add, WithTop.coe_le_coe, nsmul_eq_mul, nsmul_eq_mul] at hLambdaLeNu
+    exact hLambdaLeNu
   unfold WeightedJOrderBound weightedNegativeJOrders
   rw [vanishing_order_algebraMap_eq_mul_ramification hwv, vanishing_order_algebraMap_eq_mul_ramification hwv]
   have hv₁ : projectiveVanishingOrder v (jInv2 W₁) = -(n₁ : ℤ) := by omega
@@ -169,11 +168,11 @@ theorem order_bound_of_traceless_inertia_relation
   rw [hv₁, hv₂]
   have hm₁ : min 0 (((e : ℤ) * -(n₁ : ℤ) : ℤ) : ℝ) = -(e * n₁ : ℝ) := by
     push_cast
-    rw [min_eq_right (by nlinarith [he, hN1Pos])]
+    rw [min_eq_right (by nlinarith [he, hn1Pos])]
     ring
   have hm₂ : min 0 (((e : ℤ) * -(n₂ : ℤ) : ℤ) : ℝ) = -(e * n₂ : ℝ) := by
     push_cast
-    rw [min_eq_right (by nlinarith [he, hN2Pos2])]
+    rw [min_eq_right (by nlinarith [he, hn2Pos])]
     ring
   rw [hm₁, hm₂]
   rw [hΛ, hl₁, hl₂] at key

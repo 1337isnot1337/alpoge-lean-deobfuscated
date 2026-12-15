@@ -94,7 +94,7 @@ theorem finrank_jacobian_add_kaehler_eq {S F : Type} [CommRing S] [Algebra k S] 
       (Set.range fun j => evaluatedGradient ((IsScalarTower.toAlgHom k S F).comp π) (g j))) =
       Module.finrank F (LinearMap.ker m) by omega
   rw [LinearMap.exact_iff.mp hex']
-  have hSpan : LinearMap.range f₁ = Submodule.span F (Set.range fun j =>
+  have hRangeEq : LinearMap.range f₁ = Submodule.span F (Set.range fun j =>
       (1 : F) ⊗ₜ[S] ((1 : S) ⊗ₜ[MvPolynomial (Fin N) k] KaehlerDifferential.D k _ (g j))) := by
     apply le_antisymm
     · rintro _ ⟨x, rfl⟩
@@ -112,7 +112,7 @@ theorem finrank_jacobian_add_kaehler_eq {S F : Type} [CommRing S] [Algebra k S] 
     · rw [Submodule.span_le]
       rintro _ ⟨j, rfl⟩
       exact ⟨1 ⊗ₜ Finsupp.single j 1, by simp [hf₁]⟩
-  have hCompat : Submodule.map B.equivFun.toLinearMap (Submodule.span F (Set.range fun j =>
+  have hMapSpan : Submodule.map B.equivFun.toLinearMap (Submodule.span F (Set.range fun j =>
       (1 : F) ⊗ₜ[S] ((1 : S) ⊗ₜ[MvPolynomial (Fin N) k] KaehlerDifferential.D k _ (g j)))) =
       Submodule.span F
         (Set.range fun j => evaluatedGradient ((IsScalarTower.toAlgHom k S F).comp π) (g j)) := by
@@ -120,6 +120,6 @@ theorem finrank_jacobian_add_kaehler_eq {S F : Type} [CommRing S] [Algebra k S] 
     refine congrArg (fun f => Submodule.span F (Set.range f))
       (_root_.funext fun j => _root_.funext fun i => ?_)
     simp [B, evaluatedGradient, Module.Basis.equivFun_apply, RingHom.algebraMap_toAlgebra]
-  rw [hSpan, ← hCompat, LinearEquiv.finrank_map_eq]
+  rw [hRangeEq, ← hMapSpan, LinearEquiv.finrank_map_eq]
 
 end ArithmeticCore.Hyperbolic2.JacobianRankCriterion

@@ -15,13 +15,13 @@ open Polynomial
 
 theorem nonsquare_bound_of_separable_bound {M : ℕ → ℕ} (hM : Monotone M)
     (h : SeparableSquareValueObstruction M) : NonsquareValueObstruction fun r => (r + 1) * (M r + 1) := by
-  intro r f hf hr imported_bound_spec
+  intro r f hf hr hfNe
   set L := M r + 1 with hL
   obtain ⟨e, d, rfl, hd⟩ := exists_sq_mul_squarefree f
   have he : e ≠ 0 := by rintro rfl; simp at hf
-  have hdNonneg : d ≠ 0 := hd.ne_zero
-  rw [natDegree_mul (pow_ne_zero _ he) hdNonneg, natDegree_pow] at hr
-  obtain ⟨j, hj, hUniform2⟩ : ∃ j < r + 1, ∀ i < L, e.eval ((j * L + i : ℕ) : ℚ) ≠ 0 := by
+  have hdNe : d ≠ 0 := hd.ne_zero
+  rw [natDegree_mul (pow_ne_zero _ he) hdNe, natDegree_pow] at hr
+  obtain ⟨j, hj, hjNonzero⟩ : ∃ j < r + 1, ∀ i < L, e.eval ((j * L + i : ℕ) : ℚ) ≠ 0 := by
     by_contra hc
     push Not at hc
     choose! t ht ht' using hc
@@ -40,8 +40,8 @@ theorem nonsquare_bound_of_separable_bound {M : ℕ → ℕ} (hM : Monotone M)
     have h2 := (Multiset.toFinset_card_le _).trans (card_roots' e)
     simp at this; omega
   have hsq : ∀ i < L, IsSquare (d.eval ((j * L + i : ℕ) : ℚ)) := fun i hi => by
-    obtain ⟨y, hy⟩ := imported_bound_spec (j * L + i) (by nlinarith)
-    have := hUniform2 i hi
+    obtain ⟨y, hy⟩ := hfNe (j * L + i) (by nlinarith)
+    have := hjNonzero i hi
     refine ⟨y / e.eval ((j * L + i : ℕ) : ℚ), ?_⟩
     rw [eval_mul, eval_pow] at hy
     field_simp

@@ -45,13 +45,13 @@ theorem defect_diagonal_mul (u : AbsoluteValue K ℝ) {B : Matrix (Fin r) (Fin r
     logDetDefect u (Matrix.diagonal c * B) = logDetDefect u B := by
   rw [Matrix.det_mul, Matrix.det_diagonal] at h
   have c0 : ∀ i, u (c i) ≠ 0 := fun i => u.ne_zero (Finset.prod_ne_zero_iff.1 (left_ne_zero_of_mul h) i (Finset.mem_univ i))
-  have prodB := right_ne_zero_of_mul h
+  have hRightNeZero := right_ne_zero_of_mul h
   have e : ∀ i, log (⨆ j, u ((Matrix.diagonal c * B) i j)) = log (u (c i)) + log (⨆ j, u (B i j)) := fun i => by
-    rw [← log_mul (c0 i) (row_abs_sup_pos_of_det_ne_zero u prodB i).ne', mul_iSup_of_nonneg (u.nonneg _)]
+    rw [← log_mul (c0 i) (row_abs_sup_pos_of_det_ne_zero u hRightNeZero i).ne', mul_iSup_of_nonneg (u.nonneg _)]
     simp only [Matrix.diagonal_mul, map_mul]
   unfold logDetDefect
   rw [Finset.sum_congr rfl fun i _ => e i, Finset.sum_add_distrib, Matrix.det_mul, Matrix.det_diagonal, map_mul, map_prod,
-    log_mul (Finset.prod_ne_zero_iff.2 fun i _ => c0 i) (u.ne_zero prodB), log_prod fun i _ => c0 i]
+    log_mul (Finset.prod_ne_zero_iff.2 fun i _ => c0 i) (u.ne_zero hRightNeZero), log_prod fun i _ => c0 i]
   ring
 theorem defect_le_of_abs_value_pow {u w : AbsoluteValue K ℝ} {θ : ℝ} (t0 : 0 < θ) (e : ∀ x, w x ^ θ = u x) {B : Matrix (Fin r) (Fin r) K} (h : B.det ≠ 0) :
     logDetDefect u B ≤ θ * logDetDefect w B := by
@@ -100,49 +100,49 @@ theorem exists_finite_place_of_normalized_abs (hI : IntegralNonarchimedeanBound 
         rw [smul_eq_mul, map_mul, map_mul]
         exact (mul_le_of_le_one_left (v.nonneg _) (le a)).trans_lt h }
   have mem : ∀ x, x ∈ I ↔ v (algebraMap _ F x) < 1 := fun _ => Iff.rfl
-  have hFactorPos2 : (p : 𝓞 F) ∈ I := by rwa [mem, map_natCast]
+  have hpMemI : (p : 𝓞 F) ∈ I := by rwa [mem, map_natCast]
   have pr : I.IsPrime := ⟨(Ideal.ne_top_iff_one I).2 (by rw [mem, map_one, v.map_one]; exact lt_irrefl _), fun {a b} h => by
     rw [mem, map_mul, map_mul] at h
     by_contra g
     rw [not_or, mem, mem, not_lt, not_lt] at g
     exact h.not_ge (one_le_mul_of_one_le_of_one_le g.1 g.2)⟩
-  have tailIndices : I ≠ ⊥ := fun e => hp.ne_zero (Nat.cast_eq_zero.1 (Ideal.mem_bot.1 (e ▸ hFactorPos2)))
-  let P : HeightOneSpectrum (𝓞 F) := ⟨I, pr, tailIndices⟩
+  have hINeBot : I ≠ ⊥ := fun e => hp.ne_zero (Nat.cast_eq_zero.1 (Ideal.mem_bot.1 (e ▸ hpMemI)))
+  let P : HeightOneSpectrum (𝓞 F) := ⟨I, pr, hINeBot⟩
   obtain ⟨w, hw⟩ : ∃ w : FinitePlace F, ∀ x, w.1 x = ‖FinitePlace.embedding P x‖ := ⟨FinitePlace.mk P, FinitePlace.mk_apply P⟩
   have N : (p : ℝ) ≤ Ideal.absNorm I := by
     have := (mem _).1 (Ideal.absNorm_mem I)
     rw [map_natCast] at this
-    exact_mod_cast Nat.le_of_dvd (Nat.pos_of_ne_zero (Ideal.absNorm_eq_zero_iff.not.2 tailIndices)) (prime_dvd_of_abs_values_lt_one hI n hp vp this)
-  have hNPos4 := p1.trans_le N
+    exact_mod_cast Nat.le_of_dvd (Nat.pos_of_ne_zero (Ideal.absNorm_eq_zero_iff.not.2 hINeBot)) (prime_dvd_of_abs_values_lt_one hI n hp vp this)
+  have hTransLe := p1.trans_le N
   have val : ∀ x (k : ℤ), P.valuation F x = WithZero.exp k → w.1 x = (Ideal.absNorm I : ℝ) ^ k := fun x k e => by
     rw [hw, FinitePlace.norm_embedding, NumberField.HeightOneSpectrum.adicAbv_def, e]
     show ((WithZeroMulInt.toNNReal _ ((Multiplicative.ofAdd k : Multiplicative ℤ) : WithZero _) : NNReal) : ℝ) = _
     rw [WithZeroMulInt.toNNReal_neg_apply _ WithZero.coe_ne_zero, WithZero.unzero_coe, toAdd_ofAdd, NNReal.coe_zpow, NNReal.coe_natCast]
-  have evalCoeffs : ∀ x ≠ 0, ∃ k : ℤ, w.1 x = (Ideal.absNorm I : ℝ) ^ k := fun x h =>
+  have hPlaceIntPow : ∀ x ≠ 0, ∃ k : ℤ, w.1 x = (Ideal.absNorm I : ℝ) ^ k := fun x h =>
     ⟨_, val x _ (WithZero.exp_log ((Valuation.ne_zero_iff _).2 h)).symm⟩
   have hValGap : ∀ x, w.1 x < 1 → w.1 x ≤ (p : ℝ)⁻¹ := fun x h => by
     by_cases z : x = 0
     · rw [z, map_zero]
       positivity
-    · obtain ⟨k, e⟩ := evalCoeffs x z
-      rw [e, zpow_lt_one_iff_right₀ hNPos4] at h
-      refine (e.trans_le (zpow_le_zpow_right₀ hNPos4.le (show k ≤ -1 by omega))).trans ?_
+    · obtain ⟨k, e⟩ := hPlaceIntPow x z
+      rw [e, zpow_lt_one_iff_right₀ hTransLe] at h
+      refine (e.trans_le (zpow_le_zpow_right₀ hTransLe.le (show k ≤ -1 by omega))).trans ?_
       rw [zpow_neg_one]
       exact inv_anti₀ (one_pos.trans p1) N
-  have hWidthBound : ∀ x : 𝓞 F, w.1 (algebraMap _ F x) = 1 ↔ x ∉ I := fun x => by rw [hw, FinitePlace.norm_eq_one_iff_notMem]
+  have hNormOneIff : ∀ x : 𝓞 F, w.1 (algebraMap _ F x) = 1 ↔ x ∉ I := fun x => by rw [hw, FinitePlace.norm_eq_one_iff_notMem]
   have wl : ∀ x : 𝓞 F, w.1 (algebraMap _ F x) ≤ 1 := fun x => by rw [hw]; exact FinitePlace.norm_le_one F P x
   have wp : w.1 p < 1 := by
-    have := (wl p).lt_of_ne fun e => (hWidthBound p).1 e hFactorPos2
+    have := (wl p).lt_of_ne fun e => (hNormOneIff p).1 e hpMemI
     rwa [map_natCast] at this
   obtain ⟨θ, t0, e⟩ := AbsoluteValue.isEquiv_iff_exists_rpow_eq.1 (AbsoluteValue.isEquiv_of_lt_one_imp (v := w.1) (w := v) ⟨p, p0, wp.ne⟩ fun x h => by
     obtain ⟨a, ⟨d, hd⟩, e | e⟩ := P.exists_primeCompl_mul_eq_or_mul_eq x
     · have a1 : a ∈ I := by
         by_contra g
-        rw [← hWidthBound, ← e, map_mul, (hWidthBound d).2 hd, mul_one] at g
+        rw [← hNormOneIff, ← e, map_mul, (hNormOneIff d).2 hd, mul_one] at g
         exact h.ne g
       rw [mem, ← e, map_mul] at a1
       exact (le_mul_of_one_le_right (v.nonneg _) (not_lt.1 hd)).trans_lt a1
-    · have := (hWidthBound d).2 hd
+    · have := (hNormOneIff d).2 hd
       rw [← e, map_mul] at this
       exact absurd this ((mul_le_of_le_one_right (w.1.nonneg _) (wl a)).trans_lt h).ne)
   replace e := congrFun e
@@ -153,10 +153,10 @@ theorem exists_finite_place_of_normalized_abs (hI : IntegralNonarchimedeanBound 
     rw [rpow_one, e, hWitness] at this
     exact this.not_ge (hValGap _ wp)
   · rw [z, map_zero] at hVarpiVal2
-    exact (zpow_pos (one_pos.trans hNPos4) _).ne hVarpiVal2
-  · rw [hVarpiVal2, zpow_lt_one_iff_right₀ hNPos4]
+    exact (zpow_pos (one_pos.trans hTransLe) _).ne hVarpiVal2
+  · rw [hVarpiVal2, zpow_lt_one_iff_right₀ hTransLe]
     omega
-  · obtain ⟨k, e⟩ := evalCoeffs z h
+  · obtain ⟨k, e⟩ := hPlaceIntPow z h
     exact ⟨-k, by rw [e, hVarpiVal2, ← zpow_mul, neg_mul_neg, one_mul]⟩
 def HasPlaceSum (Φ : AbsoluteValue F ℝ → ℝ) (H : ℝ) : Prop := (Function.support fun w : FinitePlace F => Φ w.1).Finite ∧
   H = ∑ v : InfinitePlace F, v.mult * Φ v.1 + ∑ᶠ w : FinitePlace F, Φ w.1
@@ -222,11 +222,11 @@ theorem matrix_construction_of_height_formula (hI : IntegralNonarchimedeanBound 
   exact k.2 _
 theorem val (hI : IntegralNonarchimedeanBound F) (hL : LogHeightPlaceSum F) {D : ℕ} (hD : finrank ℚ F ≤ D) {p : ℕ} {v : AbsoluteValue L ℝ} (h : p.Prime ∧ IsNonarchimedean v ∧ v p = (p : ℝ)⁻¹) :
     (∀ z, v (f z) < 1 → v (f z) ^ D ≤ (p : ℝ)⁻¹) ∧ ∃ ϖ ≠ 0, v (f ϖ) < 1 ∧ ∀ z ≠ 0, ∃ k : ℤ, v (f z) = v (f ϖ) ^ k := by
-  obtain ⟨w, θ, t0, -, e, -, hValGap, ϖ, uniformizer2, hUniformizerSpec, hϖ⟩ := exists_finite_place_of_normalized_abs hI h.1 (normalized_nonarchimedean_comp f h).2.1 (normalized_nonarchimedean_comp f h).2.2
+  obtain ⟨w, θ, t0, -, e, -, hValGap, ϖ, hVarpiMem, hVarpiNorm, hϖ⟩ := exists_finite_place_of_normalized_abs hI h.1 (normalized_nonarchimedean_comp f h).2.1 (normalized_nonarchimedean_comp f h).2.2
   replace e : ∀ x, v (f x) = w.1 x ^ θ := fun x => (e x).symm
   have p0 : (p : F) ≠ 0 := Nat.cast_ne_zero.2 h.1.ne_zero
   have pp : (0 : ℝ) < p := by exact_mod_cast h.1.pos
-  refine ⟨fun z g => (pow_le_pow_of_le_one (v.nonneg _) g.le hD).trans ?_, ϖ, uniformizer2, ?_, fun z z0 => ?_⟩
+  refine ⟨fun z g => (pow_le_pow_of_le_one (v.nonneg _) g.le hD).trans ?_, ϖ, hVarpiMem, ?_, fun z z0 => ?_⟩
   · have k := ((HasPlaceSum.zero10.sub2 (pairing5 hL p0)).finite_sum_and_infinite_value_le (log_natCast_nonneg p) (fun w => ?_) fun u => ?_).1 {w}
     · rw [Finset.sum_singleton, sub_zero, zero_add, zero_sub, neg_le, ← mul_neg, ← log_inv, ← log_pow,
         log_le_log_iff (by positivity) (w.1.pos p0)] at k
@@ -238,7 +238,7 @@ theorem val (hI : IntegralNonarchimedeanBound F) (hL : LogHeightPlaceSum F) {D :
       show _ ≤ 0 - log ‖φ p‖
       rw [map_natCast, Complex.norm_natCast, zero_sub]
   · rw [e]
-    exact rpow_lt_one (w.1.nonneg _) hUniformizerSpec t0
+    exact rpow_lt_one (w.1.nonneg _) hVarpiNorm t0
   · obtain ⟨k, g⟩ := hϖ z z0
     exact ⟨k, by rw [← map_zpow₀, ← map_zpow₀, e, e, g, map_zpow₀]⟩
 theorem sum_abs_log_le_twice_height (hI : IntegralNonarchimedeanBound F) (hL : LogHeightPlaceSum F) {z : F} (h : z ≠ 0) (P : Finset ℕ) (v : ℕ → AbsoluteValue L ℝ)

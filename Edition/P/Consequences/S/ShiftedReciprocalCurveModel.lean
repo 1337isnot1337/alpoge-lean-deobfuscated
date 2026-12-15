@@ -12,8 +12,7 @@ public import P.Consequences.S.ShiftedIntegralBasisExpansion
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
-    ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
 
 namespace MonicModelReduction
 
@@ -54,12 +53,12 @@ private theorem degree_compatible_of_rescaled_y {t t₀ y₀ : K} {e : F} {a : F
     (hα : aeval t₀ a ≠ 0) (hWitness : ∀ m : ℕ, m ≤ 1 → ht (m : F) ≤ J)
     (hB : ∀ j, ht ((shiftedReciprocal g e a).coeff j) ≤ J) : DegreeCompatible F t (aeval t₀ a * y₀ * t ^ g) b J y₀ := by
   have hx : t * t₀ = algebraMap F K e * t + 1 := by linear_combination hte
-  have hPos12 : t ≠ 0 := left_ne_zero_of_mul_eq_one hte
-  have hRealization := aeval_shifted_reciprocal hx ha
+  have htNe18 : t ≠ 0 := left_ne_zero_of_mul_eq_one hte
+  have hMemAux := aeval_shifted_reciprocal hx ha
   refine ⟨(X : F[X][X]), shiftedReciprocal g e a, fun h => ?_, ⟨natDegree_X_le.trans hgb.1, fun i => ?_⟩,
     (nat_degree_shifted_reciprocal_le _ ha).trans hgb.2, fun i j => ?_, hB, ?_⟩
-  · rw [h, map_zero] at hRealization
-    exact mul_ne_zero (pow_ne_zero _ hPos12) hα hRealization.symm
+  · rw [h, map_zero] at hMemAux
+    exact mul_ne_zero (pow_ne_zero _ htNe18) hα hMemAux.symm
   · rw [coeff_X]
     split_ifs <;> simp
   · rw [coeff_X]
@@ -69,7 +68,7 @@ private theorem degree_compatible_of_rescaled_y {t t₀ y₀ : K} {e : F} {a : F
       · simpa using hWitness 1 le_rfl
       · simpa using hWitness 0 (by omega)
     · simpa using hWitness 0 (by omega)
-  · rw [hRealization, eval₂_X]
+  · rw [hMemAux, eval₂_X]
     ring
 
 private theorem shifted_model_height_bounds (G : ℕ → ℕ) (hG : Good G) {P₀ : F[X][X]} {g e : ℕ}
@@ -77,7 +76,7 @@ private theorem shifted_model_height_bounds (G : ℕ → ℕ) (hG : Good G) {P�
     height2 (monicReciprocalModel P₀ g (e : F)) ≤ G^[3] g * (1 + H) ∧
       ∀ j, ht ((shiftedReciprocal g (e : F) P₀.leadingCoeff).coeff j) ≤ G^[3] g * (1 + H) := by
   have hHNonneg : 0 ≤ H := (height_nonneg14 P₀).trans hH
-  have hOneH : (0 : ℝ) ≤ 1 + H := by linarith
+  have hOneAddH : (0 : ℝ) ≤ 1 + H := by linarith
   set x := G^[2] g + 2 with hxDef
   have hw : (g + 2) ^ 2 ≤ G g := (Nat.pow_le_pow_right (by omega) (by omega)).trans (hG.2 g)
   have h2 : G^[2] g = G (G g) := Function.iterate_succ_apply' G 1 g
@@ -85,13 +84,13 @@ private theorem shifted_model_height_bounds (G : ℕ → ℕ) (hG : Good G) {P�
     rw [h2]; exact (Nat.pow_le_pow_right (by omega) (by omega)).trans (hG.2 (G g))
   have hxx : x ^ x ≤ G^[3] g := by
     rw [Function.iterate_succ_apply' G 2 g]; exact hG.2 _
-  have hPowLe : 3 * g * g + 2 * g + 7 ≤ x := by nlinarith
+  have hxLower : 3 * g * g + 2 * g + 7 ≤ x := by nlinarith
   have hx3 : 3 ≤ x := by omega
   have hD : 2 * (g * g) + 1 ≤ x := by nlinarith
   have hex : e ≤ x := by omega
   have hgg : g ≤ g * g := Nat.le_mul_of_pos_left g hg
   have hfin : ∀ k, k ≤ x → ((x : ℝ) ^ k) * (1 + H) ≤ G^[3] g * (1 + H) := fun k hk => by
-    refine mul_le_mul_of_nonneg_right ?_ hOneH
+    refine mul_le_mul_of_nonneg_right ?_ hOneAddH
     exact_mod_cast (Nat.pow_le_pow_right (by omega) hk).trans hxx
   have hbase : ∀ i, CoeffHeightBound (P₀.coeff i) ((x : ℝ) ^ 0 * (1 + H)) := fun i j => by
     simpa using (coeff_height_le_family_height P₀ i j).trans (by linarith)
@@ -110,15 +109,14 @@ private theorem shifted_model_height_bounds (G : ℕ → ℕ) (hG : Good G) {P�
       · simpa [ht] using h0
     · rw [zero_add]
       have hm : P₀.natDegree - 1 - i ≤ g := by have := hIndexWeightEq.1; omega
-      have hPowBound8 := coeff_height_bound_pow hHNonneg hx3 hD hlead (hIndexWeightEq.2 _) (P₀.natDegree - 1 - i)
+      have hCoeffBound := coeff_height_bound_pow hHNonneg hx3 hD hlead (hIndexWeightEq.2 _) (P₀.natDegree - 1 - i)
         (Nat.mul_le_mul_right _ hm) hgg
-      have hr := coeff_height_bound_mul hHNonneg hx3 hD (hbase i) hPowBound8 ((hIndexWeightEq.2 i).trans hgg)
+      have hr := coeff_height_bound_mul hHNonneg hx3 hD (hbase i) hCoeffBound ((hIndexWeightEq.2 i).trans hgg)
         (natDegree_pow_le.trans (Nat.mul_le_mul hm (hIndexWeightEq.2 _)))
       have hN : g * (P₀.natDegree - i) ≤ g * g := Nat.mul_le_mul_left _ (by have := hIndexWeightEq.1; omega)
       have hN1 : 1 ≤ g * (P₀.natDegree - i) := Nat.one_le_iff_ne_zero.mpr
         (Nat.mul_ne_zero (by omega) (by omega))
-      have hs := coeff_height_bound_shifted_reciprocal hHNonneg hx3 (by omega) hex hN1 hr
-          (scaled_coeff_nat_degree_le P₀ hIndexWeightEq ‹_›)
+      have hs := coeff_height_bound_shifted_reciprocal hHNonneg hx3 (by omega) hex hN1 hr (scaled_coeff_nat_degree_le P₀ hIndexWeightEq ‹_›)
       refine coeff_height_bound_mono_exponent hHNonneg (by omega) ?_ hs
       generalize g * (P₀.natDegree - i) = N at hN hN1
       generalize P₀.natDegree - 1 - i = M at hm
@@ -132,14 +130,14 @@ private theorem shifted_model_height_bounds (G : ℕ → ℕ) (hG : Good G) {P�
       rw [(monic_reciprocal_model_degree P₀ g (e : F)).2] at this
       have := hIndexWeightEq.1
       omega
-    have hCardCast : ∀ i, ((monicReciprocalModel P₀ g (e : F)).coeff i).support.card ≤ x := fun i =>
+    have hSupportCard : ∀ i, ((monicReciprocalModel P₀ g (e : F)).coeff i).support.card ≤ x := fun i =>
       (hsupp _).trans (by have := monic_model_coeff_nat_degree_le hIndexWeightEq (e : F) i; omega)
     unfold height2
     calc _ ≤ ∑ i ∈ (monicReciprocalModel P₀ g (e : F)).support, (x : ℝ) * ((x : ℝ) ^ E * (1 + H)) := by
           refine Finset.sum_le_sum fun i _ => ?_
           refine (Finset.sum_le_sum fun j _ => hcoeff i j).trans ?_
           rw [Finset.sum_const, nsmul_eq_mul]
-          exact mul_le_mul_of_nonneg_right (by exact_mod_cast hCardCast i) (by positivity)
+          exact mul_le_mul_of_nonneg_right (by exact_mod_cast hSupportCard i) (by positivity)
       _ ≤ (x : ℝ) * ((x : ℝ) * ((x : ℝ) ^ E * (1 + H))) := by
           rw [Finset.sum_const, nsmul_eq_mul]
           exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity)
@@ -161,13 +159,13 @@ private theorem leading_coeff_mul_y_integral {P₀ : F[X][X]} {t₀ y₀ u : K} 
   have hα : aeval t₀ P₀.leadingCoeff ≠ 0 := fun h =>
     hP₀.transcendental ⟨_, leadingCoeff_ne_zero.mpr hP0, h⟩
   have hφa : φ P₀.leadingCoeff ≠ 0 := fun h => hα (by rw [← hφ, h, map_zero])
-  have hRoot5 : aeval y₀ (P₀.map φ.toRingHom) = 0 := by
+  have hAevalZero : aeval y₀ (P₀.map φ.toRingHom) = 0 := by
     rw [aeval_def, eval₂_map]
     convert hP₀.root using 2
     ext r
     · exact hφ (C r)
     · exact hφ X
-  have h := isIntegral_leadingCoeff_smul (P₀.map φ.toRingHom) y₀ hRoot5
+  have h := isIntegral_leadingCoeff_smul (P₀.map φ.toRingHom) y₀ hAevalZero
   rw [leadingCoeff_map_of_leadingCoeff_ne_zero _ hφa, Algebra.smul_def] at h
   rwa [show algebraMap R K (φ.toRingHom P₀.leadingCoeff) = aeval t₀ P₀.leadingCoeff from hφ _] at h
 
@@ -185,7 +183,7 @@ theorem exists_shifted_reciprocal_model : MonicModelReduction := by
   have hmono : ∀ i j, i ≤ j → G^[i] g ≤ G^[j] g := fun i j hij =>
     hG.1.monotone_iterate_of_le_map (hlt g).le hij
   obtain ⟨e, he, hloc⟩ := exists_good_shift_integral_expansion G hG hP₀ hIndexWeightEq
-  obtain ⟨hModelBound6, hHeightBound36⟩ := shifted_model_height_bounds G hG
+  obtain ⟨hModelBound, hModelHeight⟩ := shifted_model_height_bounds G hG
     (by have := hP₀.natDegree_pos; have := hIndexWeightEq.1; omega) hIndexWeightEq hH he
   have hHNonneg : 0 ≤ H := (height_nonneg14 P₀).trans hH
   have hn := hP₀.natDegree_pos
@@ -196,41 +194,41 @@ theorem exists_shifted_reciprocal_model : MonicModelReduction := by
       (Nat.mul_le_mul (Nat.le_add_right g 2) (Nat.le_add_right g 2)).trans
         (by rw [← pow_two]; exact Nat.pow_le_pow_right (by omega) (by omega))
     exact h1.trans ((hG.2 g).trans (hmono 1 3 (by norm_num)))
-  have hSmallE : e + 1 ≤ G^[3] g := by
+  have heLe : e + 1 ≤ G^[3] g := by
     have h3 : G^[3] g = G (G^[2] g) := Function.iterate_succ_apply' G 2 g
     have := hlt (G^[2] g)
     omega
-  have hIndexJ : ((G^[3] g : ℕ) : ℝ) ≤ G^[3] g * (1 + H) :=
+  have hCastLe : ((G^[3] g : ℕ) : ℝ) ≤ G^[3] g * (1 + H) :=
     le_mul_of_one_le_right (by positivity) (by linarith)
   have hWitness : ∀ m : ℕ, m ≤ e + 1 → ht (m : F) ≤ G^[3] g * (1 + H) := fun m hm =>
-    (ht_nat_cast_le11 m).trans ((by exact_mod_cast hm.trans hSmallE : (m : ℝ) ≤ G^[3] g).trans hIndexJ)
-  have hNonzero : t₀ - algebraMap F K e ≠ 0 := fun h =>
+    (ht_nat_cast_le11 m).trans ((by exact_mod_cast hm.trans heLe : (m : ℝ) ≤ G^[3] g).trans hCastLe)
+  have hShiftNe : t₀ - algebraMap F K e ≠ 0 := fun h =>
     hP₀.transcendental (by rw [sub_eq_zero.mp h]; exact isAlgebraic_algebraMap _)
   set t := (t₀ - algebraMap F K e)⁻¹ with htDef
-  have hte : t * (t₀ - algebraMap F K e) = 1 := inv_mul_cancel₀ hNonzero
-  have hPos12 : t ≠ 0 := inv_ne_zero hNonzero
+  have hte : t * (t₀ - algebraMap F K e) = 1 := inv_mul_cancel₀ hShiftNe
+  have htNe18 : t ≠ 0 := inv_ne_zero hShiftNe
   have hP0 : P₀ ≠ 0 := fun h => by simp [h] at hn
   have hα : aeval t₀ P₀.leadingCoeff ≠ 0 := fun h =>
     hP₀.transcendental ⟨_, leadingCoeff_ne_zero.mpr hP0, h⟩
-  have hInvPow2 : t⁻¹ = t₀ - algebraMap F K e := inv_inv _
-  have hDenom2 : aeval t₀ P₀.leadingCoeff * y₀ * t ^ g / t ^ g = aeval t₀ P₀.leadingCoeff * y₀ := by
+  have htInv : t⁻¹ = t₀ - algebraMap F K e := inv_inv _
+  have hDivCancel : aeval t₀ P₀.leadingCoeff * y₀ * t ^ g / t ^ g = aeval t₀ P₀.leadingCoeff * y₀ := by
     field_simp
-  obtain ⟨hMon, hDegreeEq3⟩ := monic_reciprocal_model_degree P₀ g (e : F)
+  obtain ⟨hDegEq, hModelProp⟩ := monic_reciprocal_model_degree P₀ g (e : F)
   refine ⟨t, aeval t₀ P₀.leadingCoeff * y₀ * t ^ g, monicReciprocalModel P₀ g e, g,
-    is_model_monic_reciprocal hP₀ hIndexWeightEq hte, hMon,
-    ⟨hDegreeEq3.le.trans (hng.trans hg3),
+    is_model_monic_reciprocal hP₀ hIndexWeightEq hte, hDegEq,
+    ⟨hModelProp.le.trans (hng.trans hg3),
       fun i => (monic_model_coeff_nat_degree_le hIndexWeightEq _ i).trans hgg⟩,
-    hModelBound6, hg3, degree_compatible_of_reciprocal_shift hte (by omega) hWitness,
-    degree_compatible_of_rescaled_y hte (hIndexWeightEq.2 _) (by omega) hα (fun m hm => hWitness m (by omega)) hHeightBound36, ?_, ?_⟩
-  · rw [hDenom2, hInvPow2]
+    hModelBound, hg3, degree_compatible_of_reciprocal_shift hte (by omega) hWitness,
+    degree_compatible_of_rescaled_y hte (hIndexWeightEq.2 _) (by omega) hα (fun m hm => hWitness m (by omega)) hModelHeight, ?_, ?_⟩
+  · rw [hDivCancel, htInv]
     refine leading_coeff_mul_y_integral hP₀ ?_
     have h := add_mem (Algebra.self_mem_adjoin_singleton F (t₀ - algebraMap F K e))
       (Subalgebra.algebraMap_mem (Algebra.adjoin F {t₀ - algebraMap F K e}) (e : F))
     rwa [sub_add_cancel] at h
   · intro f hf
-    rw [hInvPow2] at hf ⊢
+    rw [htInv] at hf ⊢
     obtain ⟨q, c, hq, hqf⟩ := hloc f hf
     refine ⟨q, c, hq, ?_⟩
-    rw [hqf, hDegreeEq3, hDenom2]
+    rw [hqf, hModelProp, hDivCancel]
 
 end ArithmeticResults.Curves2

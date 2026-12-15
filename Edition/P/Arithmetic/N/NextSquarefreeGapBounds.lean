@@ -11,13 +11,13 @@ public section
 namespace ArithmeticCore.ExplicitTowerInstances.ExplicitInequalities2
 
 theorem gap_bounds_of_squarefree_free_length : GapBoundsFromShortRuns := by
-  intro hApplication m hm
-  obtain ⟨i, hi, hMapAux4, hsq⟩ : ∃ i, 1 ≤ i ∧ i ≤ m ∧ Squarefree (m + i) := by
+  intro hBase m hm
+  obtain ⟨i, hi, himLe, hsq⟩ : ∃ i, 1 ≤ i ∧ i ≤ m ∧ Squarefree (m + i) := by
     by_contra h
     push Not at h
-    exact lt_irrefl m (hApplication m m hm h)
+    exact lt_irrefl m (hBase m m hm h)
   have hmem : i ∈ {g : ℕ | 1 ≤ g ∧ Squarefree (m + g)} := ⟨hi, hsq⟩
   unfold nextSquarefreeGap
-  exact ⟨(Nat.sInf_mem ⟨i, hmem⟩).1, (Nat.sInf_le hmem).trans hMapAux4⟩
+  exact ⟨(Nat.sInf_mem ⟨i, hmem⟩).1, (Nat.sInf_le hmem).trans himLe⟩
 
 end ArithmeticCore.ExplicitTowerInstances.ExplicitInequalities2

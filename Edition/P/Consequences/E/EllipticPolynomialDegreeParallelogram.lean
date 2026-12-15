@@ -12,7 +12,7 @@ namespace ArithmeticResults
 
 open Polynomial WeierstrassCurve
 
-section Polarization
+section AuxLemmas26
 
 variable {k : Type} [Field k]
 
@@ -107,8 +107,8 @@ private lemma coprime_top_coeff_ne_zero {N D : k[X]} (h : IsCoprime N D) :
     rw [hN, hD] at h
     exact not_isCoprime_zero_zero h
   obtain ⟨i, hi⟩ := exists_triple_top_coeff_ne_zero hWitness
-  have hdeg : tripleDegree ![N, D, 0] = max N.natDegree D.natDegree := by simp [tripleDegree]
-  rw [hdeg] at hi
+  have hDegEq33 : tripleDegree ![N, D, 0] = max N.natDegree D.natDegree := by simp [tripleDegree]
+  rw [hDegEq33] at hi
   fin_cases i
   · exact Or.inl hi
   · exact Or.inr hi
@@ -179,13 +179,13 @@ private lemma add_sub_span_eq_top {W : WeierstrassCurve k} [W.IsElliptic] {T : F
     Ideal.span (Set.range fun i => evalQuadraticForm (addSubCoefficients W i) T) = ⊤ := by
   set J := Ideal.span (Set.range fun i => evalQuadraticForm (addSubCoefficients W i) T)
   have : (W.baseChange k[X]).IsElliptic := inferInstanceAs (W.map _).IsElliptic
-  have hPowBound8 : ∀ i, T i ^ 4 ∈ J := by
+  have hPowMem : ∀ i, T i ^ 4 ∈ J := by
     intro i
     rw [← addSubMapCoeff_condition (W.baseChange k[X]) T i]
     refine Ideal.sum_mem _ fun j _ => Ideal.mul_mem_left _ _ ?_
     rw [eval_add_sub_base_change]
     exact Ideal.subset_span ⟨j, rfl⟩
-  have hle : ⊤ ≤ J.radical := hT ▸ Ideal.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact ⟨4, hPowBound8 i⟩)
+  have hle : ⊤ ≤ J.radical := hT ▸ Ideal.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact ⟨4, hPowMem i⟩)
   exact Ideal.radical_eq_top.mp (top_le_iff.mp hle)
 
 private lemma add_sub_triple_degree {W : WeierstrassCurve k} [W.IsElliptic] {T : Fin 3 → k[X]}
@@ -232,11 +232,11 @@ private lemma triple_degree_eq_of_proportional {A S : Fin 3 → k[X]} (hA : Idea
   have hlm : (∑ j, c j * A j) * (∑ j, e j * S j) = 1 := by
     refine mul_right_cancel₀ hi ?_
     rw [one_mul, mul_assoc, ← hS' i, ← hA' i]
-  obtain ⟨r, hr, hrAux⟩ := Polynomial.isUnit_iff.mp (IsUnit.of_mul_eq_one _ hlm)
-  have hdeg : ∀ i, (A i).natDegree = (S i).natDegree := by
+  obtain ⟨r, hr, hEqC⟩ := Polynomial.isUnit_iff.mp (IsUnit.of_mul_eq_one _ hlm)
+  have hDegEq33 : ∀ i, (A i).natDegree = (S i).natDegree := by
     intro i
-    rw [hA' i, ← hrAux, natDegree_C_mul hr.ne_zero]
-  simp only [tripleDegree, hdeg]
+    rw [hA' i, ← hEqC, natDegree_C_mul hr.ne_zero]
+  simp only [tripleDegree, hDegEq33]
 
 private lemma exists_x_rep_scale {K : Type} [Field K] [Algebra k K] {W : WeierstrassCurve k}
     {ξ : K} (hξ : Transcendental k ξ) {Q : (W.baseChange K).toAffine.Point} {N D : k[X]}
@@ -244,18 +244,18 @@ private lemma exists_x_rep_scale {K : Type} [Field K] [Algebra k K] {W : Weierst
     ∃ c : K, c ≠ 0 ∧ aeval ξ N = c * Q.xRep 0 ∧ aeval ξ D = c * Q.xRep 1 := by
   obtain ⟨hcop, heq⟩ := h
   have hinj := transcendental_iff_injective.mp hξ
-  have hND : ¬ (N = 0 ∧ D = 0) := by
+  have hNotBothZero : ¬ (N = 0 ∧ D = 0) := by
     rintro ⟨rfl, rfl⟩
     exact not_isCoprime_zero_zero hcop
   cases Q with
   | zero =>
     simp [Affine.Point.xRep] at heq
     have hD : D = 0 := hinj (by simpa using heq)
-    refine ⟨aeval ξ N, fun hN => hND ⟨hinj (by simpa using hN), hD⟩, ?_, ?_⟩ <;>
+    refine ⟨aeval ξ N, fun hN => hNotBothZero ⟨hinj (by simpa using hN), hD⟩, ?_, ?_⟩ <;>
       simp [Affine.Point.xRep, heq]
   | some hxy =>
     simp [Affine.Point.xRep] at heq
-    refine ⟨aeval ξ D, fun hD => hND ⟨hinj ?_, hinj (by simpa using hD)⟩, ?_, ?_⟩
+    refine ⟨aeval ξ D, fun hD => hNotBothZero ⟨hinj ?_, hinj (by simpa using hD)⟩, ?_, ?_⟩
     · simp [← heq, hD]
     · simp [Affine.Point.xRep, ← heq, mul_comm]
     · simp [Affine.Point.xRep]
@@ -268,7 +268,7 @@ private lemma aeval_symmetric_pair_triple {K : Type} [Field K] [Algebra k K] {W 
   fin_cases i <;>
     simp [symmetricPairTriple, Affine.Point.sym2x_eq, hQ.1, hQ.2, hR.1, hR.2] <;> ring
 
-end Polarization
+end AuxLemmas26
 
 public theorem x_degree_parallelogram_identity : RationalXDegreeParallelogram := by
   intro k K _ _ _ W hΔ ξ hξ Q R N D h0 h1 h2 h3
@@ -276,37 +276,37 @@ public theorem x_degree_parallelogram_identity : RationalXDegreeParallelogram :=
   have : W.IsElliptic := ⟨isUnit_iff_ne_zero.mpr hΔ⟩
   obtain ⟨c0, hc0, e0⟩ := exists_x_rep_scale hξ h0
   obtain ⟨c1, hc1, e1⟩ := exists_x_rep_scale hξ h1
-  obtain ⟨c2, hcBound3, e2⟩ := exists_x_rep_scale hξ h2
-  obtain ⟨finiteness_branch_of_auxiliary_results, hc3, e3⟩ := exists_x_rep_scale hξ h3
-  obtain ⟨t, -, htSpec⟩ := Affine.Point.sym2x_add_sub_eq_addSubMap_sym2x Q R
+  obtain ⟨c2, hc2, e2⟩ := exists_x_rep_scale hξ h2
+  obtain ⟨scaleThree, hc3, hScaleThree⟩ := exists_x_rep_scale hξ h3
+  obtain ⟨t, -, hSym⟩ := Affine.Point.sym2x_add_sub_eq_addSubMap_sym2x Q R
   set T := symmetricPairTriple (N 0) (D 0) (N 1) (D 1)
   set S := symmetricPairTriple (N 2) (D 2) (N 3) (D 3)
-  have hAux : ∀ i, aeval ξ (evalQuadraticForm (addSubCoefficients W i) T) =
-      (c0 * c1) ^ 2 * t * (c2 * finiteness_branch_of_auxiliary_results)⁻¹ * aeval ξ (S i) := by
+  have hAevalEq : ∀ i, aeval ξ (evalQuadraticForm (addSubCoefficients W i) T) =
+      (c0 * c1) ^ 2 * t * (c2 * scaleThree)⁻¹ * aeval ξ (S i) := by
     intro i
     have hi : (addSubMap (W.baseChange K) i).eval (Q.sym2x R) =
         t * (Q + R).sym2x (Q - R) i := by
-      have := congrFun htSpec i
+      have := congrFun hSym i
       simp only [Pi.smul_apply, smul_eq_mul] at this
       exact this.symm
     rw [aeval_quadratic_form, funext (aeval_symmetric_pair_triple e0 e1), eval_quadratic_form_scale,
-      ← eval_add_sub_base_change, hi, aeval_symmetric_pair_triple e2 e3]
+      ← eval_add_sub_base_change, hi, aeval_symmetric_pair_triple e2 hScaleThree]
     field_simp
-  have hIdem : ∀ i j, evalQuadraticForm (addSubCoefficients W i) T * S j =
+  have hCross : ∀ i j, evalQuadraticForm (addSubCoefficients W i) T * S j =
       evalQuadraticForm (addSubCoefficients W j) T * S i := by
     intro i j
     apply transcendental_iff_injective.mp hξ
-    simp only [map_mul, hAux]
+    simp only [map_mul, hAevalEq]
     ring
-  have hSpan6 : Ideal.span (Set.range T) = ⊤ := symmetric_pair_span_eq_top h0.1 h1.1
-  have hT0 : T ≠ 0 := by
+  have hSpanTop : Ideal.span (Set.range T) = ⊤ := symmetric_pair_span_eq_top h0.1 h1.1
+  have hTNe : T ≠ 0 := by
     intro hz
-    rw [hz] at hSpan6
-    simp at hSpan6
-  have hdeg := triple_degree_eq_of_proportional (add_sub_span_eq_top (W := W) hSpan6)
-    (symmetric_pair_span_eq_top h2.1 h3.1) hIdem
-  rw [add_sub_triple_degree hT0, symmetric_pair_triple_degree h0.1 h1.1,
-    symmetric_pair_triple_degree h2.1 h3.1] at hdeg
+    rw [hz] at hSpanTop
+    simp at hSpanTop
+  have hDegEq33 := triple_degree_eq_of_proportional (add_sub_span_eq_top (W := W) hSpanTop)
+    (symmetric_pair_span_eq_top h2.1 h3.1) hCross
+  rw [add_sub_triple_degree hTNe, symmetric_pair_triple_degree h0.1 h1.1,
+    symmetric_pair_triple_degree h2.1 h3.1] at hDegEq33
   omega
 
 end ArithmeticResults

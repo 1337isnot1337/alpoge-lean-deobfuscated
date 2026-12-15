@@ -81,8 +81,8 @@ private lemma column_poly_total_degree_le {F : Type} [Field F] {r n : ℕ} (f : 
     (c : (Fin r → Fin (degreeBound13 r n + 1)) × Fin (degreeBound13 r n + 1)) :
     (columnPoly f j c).totalDegree ≤ rowDegreeBound r n := by
   unfold columnPoly rowDegreeBound
-  have hcBound3 : (c.2 : ℕ) ≤ degreeBound13 r n := Nat.lt_succ_iff.mp c.2.isLt
-  have hProdBound : (∏ i, f i ^ (c.1 i : ℕ)).totalDegree ≤ r * (degreeBound13 r n * n) := by
+  have hDegLe : (c.2 : ℕ) ≤ degreeBound13 r n := Nat.lt_succ_iff.mp c.2.isLt
+  have hTotalDegLe : (∏ i, f i ^ (c.1 i : ℕ)).totalDegree ≤ r * (degreeBound13 r n * n) := by
     refine (totalDegree_finsetProd _ _).trans ?_
     have : ∀ i ∈ (Finset.univ : Finset (Fin r)), (f i ^ (c.1 i : ℕ)).totalDegree ≤ degreeBound13 r n * n := by
       intro i _
@@ -90,10 +90,10 @@ private lemma column_poly_total_degree_le {F : Type} [Field F] {r n : ℕ} (f : 
         (Nat.mul_le_mul (Nat.lt_succ_iff.mp (c.1 i).isLt) (hdeg i))
     simpa using Finset.sum_le_sum this
   have hX : (X j ^ (c.2 : ℕ) : MvPolynomial (Fin r) F).totalDegree ≤ degreeBound13 r n := by
-    rw [totalDegree_X_pow]; exact hcBound3
+    rw [totalDegree_X_pow]; exact hDegLe
   have hD : degreeBound13 r n ≤ n * degreeBound13 r n := Nat.le_mul_of_pos_left _ hn
   refine (totalDegree_mul _ _).trans ?_
-  calc _ ≤ r * (degreeBound13 r n * n) + n * degreeBound13 r n := Nat.add_le_add hProdBound (hX.trans hD)
+  calc _ ≤ r * (degreeBound13 r n * n) + n * degreeBound13 r n := Nat.add_le_add hTotalDegLe (hX.trans hD)
     _ = (r + 1) * n * degreeBound13 r n := by ring
 
 private lemma column_poly_coeff_eq_zero_of_large {F : Type} [Field F] {r n : ℕ} (f : Fin r → MvPolynomial (Fin r) F)
@@ -108,38 +108,38 @@ private lemma column_poly_coeff_eq_zero_of_large {F : Type} [Field F] {r n : ℕ
 private lemma column_combination_eq_zero_of_kernel {F : Type} [Field F] {r n : ℕ} (f : Fin r → MvPolynomial (Fin r) F)
     (j : Fin r) (hn : 1 ≤ n) (hdeg : ∀ i, (f i).totalDegree ≤ n)
     (u : (Fin r → Fin (degreeBound13 r n + 1)) × Fin (degreeBound13 r n + 1) → F)
-    (hMAux3 : (eliminationMatrix3 f j (degreeBound13 r n) (rowDegreeBound r n)).mulVec u = 0) :
+    (hMulVec11 : (eliminationMatrix3 f j (degreeBound13 r n) (rowDegreeBound r n)).mulVec u = 0) :
     ∑ c, C (u c) * columnPoly f j c = 0 := by
   ext γ
   simp only [coeff_sum, coeff_C_mul]
   suffices hs : ∑ c, u c * (columnPoly f j c).coeff γ = 0 by rw [hs]; simp
-  by_cases hProduct3 : ∀ i, γ i ≤ rowDegreeBound r n
-  · let γ' : Fin r → Fin (rowDegreeBound r n + 1) := fun i => ⟨γ i, Nat.lt_succ_of_le (hProduct3 i)⟩
+  by_cases hLe66 : ∀ i, γ i ≤ rowDegreeBound r n
+  · let γ' : Fin r → Fin (rowDegreeBound r n + 1) := fun i => ⟨γ i, Nat.lt_succ_of_le (hLe66 i)⟩
     have hγ : Finsupp.equivFunOnFinite.symm (fun i => (γ' i : ℕ)) = γ := by
       ext i; simp [γ']
-    have h := congrFun hMAux3 γ'
+    have h := congrFun hMulVec11 γ'
     simp only [Matrix.mulVec, dotProduct, eliminationMatrix3, Matrix.of_apply, Pi.zero_apply, hγ] at h
     rw [← h]
     refine Finset.sum_congr rfl fun c _ => ?_
     rw [mul_comm]; rfl
-  · push Not at hProduct3
-    obtain ⟨i, hi⟩ := hProduct3
+  · push Not at hLe66
+    obtain ⟨i, hi⟩ := hLe66
     exact Finset.sum_eq_zero fun c _ => by rw [column_poly_coeff_eq_zero_of_large f j hn hdeg c γ i hi, mul_zero]
 
 theorem elimination_polynomial_reduction_holds : EliminationPolynomialReduction := by
-  intro hTrans hKM hL4 F _ r n f a j hn hdeg hRealization hJac
+  intro hTrans hKM hL F _ r n f a j hn hdeg hEval hJac
   have hcard : Fintype.card (Fin r → Fin (rowDegreeBound r n + 1)) = minorSizeBound r n := by
     simp [minorSizeBound]
-  obtain ⟨m, u, hm, hu, hMAux3, hMin2⟩ := hKM _ _ F (eliminationMatrix3 f j (degreeBound13 r n) (rowDegreeBound r n)) (hTrans r n hn)
+  obtain ⟨m, u, hm, hu, hMulVec11, hmBound⟩ := hKM _ _ F (eliminationMatrix3 f j (degreeBound13 r n) (rowDegreeBound r n)) (hTrans r n hn)
   have hP : eval₂ (Polynomial.aeval (X j)).toRingHom f (liftedPolynomial u) = 0 := by
-    rw [eval_lifted_eq_sum_columns]; exact column_combination_eq_zero_of_kernel f j hn hdeg u hMAux3
-  obtain ⟨α, hα, hRoot5⟩ := hL4 (Fin r) F f (X j) a (liftedPolynomial u) (lifted_ne_zero_of_ne_zero u hu) hRealization hJac hP
-  refine ⟨(liftedPolynomial u).coeff α, hα, by simpa using hRoot5, fun k => ?_⟩
+    rw [eval_lifted_eq_sum_columns]; exact column_combination_eq_zero_of_kernel f j hn hdeg u hMulVec11
+  obtain ⟨α, hα, hAlpha⟩ := hL (Fin r) F f (X j) a (liftedPolynomial u) (lifted_ne_zero_of_ne_zero u hu) hEval hJac hP
+  refine ⟨(liftedPolynomial u).coeff α, hα, by simpa using hAlpha, fun k => ?_⟩
   rcases lifted_coeff_zero_or_entry u α k with h | ⟨c, hc⟩
   · exact Or.inl h
   · rw [hc]
-    rcases hMin2 c with h | ⟨importedIteratedJumpAckermannBound, sigmaMatrices, h⟩
+    rcases hmBound c with h | ⟨rows, cols, h⟩
     · exact Or.inl h
-    · exact Or.inr ⟨m, importedIteratedJumpAckermannBound, sigmaMatrices, hcard ▸ hm, h⟩
+    · exact Or.inr ⟨m, rows, cols, hcard ▸ hm, h⟩
 
 end ArithmeticCore.WeightedCopyFamily.IsolatedPointHeightBound

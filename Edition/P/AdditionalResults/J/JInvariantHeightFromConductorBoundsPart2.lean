@@ -38,8 +38,8 @@ theorem height_j_le {κ c : ℝ} (habc : HeightRadicalBound F κ c) (hκ : 0 ≤
   have h3 : ht j ≤ ht x + log 1728 := by
     have := ht_le_ht_div_natCast_add j (n := 1728) (by norm_num)
     simpa using this
-  have hInt2 : 0 < 1 - κ * (5 / 6 + 1 / M + η) := by linarith
-  rw [le_div_iff₀ hInt2]
+  have hMarginPos : 0 < 1 - κ * (5 / 6 + 1 / M + η) := by linarith
+  rw [le_div_iff₀ hMarginPos]
   nlinarith [mul_le_mul_of_nonneg_left h2 hκ, mul_le_mul_of_nonneg_left hE hκ]
 
 noncomputable def poleCutoff (κ : ℝ) : ℕ := ⌈36 * κ / (6 - 5 * κ)⌉₊ + 1
@@ -52,12 +52,12 @@ theorem poleCutoff_spec {κ : ℝ} (h0 : 0 ≤ κ) (h1 : κ < 6 / 5) :
     unfold poleCutoff
     push_cast
     linarith [Nat.le_ceil (36 * κ / (6 - 5 * κ))]
-  have hMPos : (0 : ℝ) < poleCutoff κ :=
+  have hKappaBoundPos : (0 : ℝ) < poleCutoff κ :=
     lt_of_le_of_lt (div_nonneg (by linarith) hpos.le) hM
-  refine ⟨by exact_mod_cast hMPos, ?_⟩
+  refine ⟨by exact_mod_cast hKappaBoundPos, ?_⟩
   have hlt : 36 * κ < poleCutoff κ * (6 - 5 * κ) := by rwa [div_lt_iff₀ hpos] at hM
   have key : 3 * κ / poleCutoff κ < (6 - 5 * κ) / 12 := by
-    rw [div_lt_div_iff₀ hMPos (by norm_num)]
+    rw [div_lt_div_iff₀ hKappaBoundPos (by norm_num)]
     nlinarith
   have e : κ * (5 / 6 + 1 / (poleCutoff κ : ℝ) + 2 / poleCutoff κ) =
       5 * κ / 6 + 3 * κ / poleCutoff κ := by ring

@@ -56,12 +56,12 @@ theorem affine_partition_of_unity : AffinePartitionOfUnity := by
   have hex : ∀ x : U.1, ∃ s : Γ(V.X, U.1), V.X.basicOpen s ≤ W x ∧ (x : V.X) ∈ V.X.basicOpen s :=
     fun x => hU.exists_basicOpen_le (V := W x) ⟨x, hW x⟩ x.2
   choose σ hCover56 hMemBasic2 using hex
-  have hSpan : Ideal.span (Set.range σ) = ⊤ := by
+  have hSpanTop : Ideal.span (Set.range σ) = ⊤ := by
     rw [← hU.self_le_iSup_basicOpen_iff]
     intro y hy
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨σ ⟨y, hy⟩, ⟨y, hy⟩, rfl⟩, hMemBasic2 ⟨y, hy⟩⟩
   obtain ⟨n, c, s, hcs⟩ := Submodule.mem_span_set'.1
-    (hSpan ▸ Submodule.mem_top : (1 : Γ(V.X, U.1)) ∈ Ideal.span (Set.range σ))
+    (hSpanTop ▸ Submodule.mem_top : (1 : Γ(V.X, U.1)) ∈ Ideal.span (Set.range σ))
   choose p hp using fun a => (s a).2
   refine ⟨n, fun a => (p a : V.X), fun a => V.X.germToFunctionField U.1 (σ (p a)),
     fun a => V.X.germToFunctionField U.1 (c a),

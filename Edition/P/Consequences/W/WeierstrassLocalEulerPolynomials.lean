@@ -158,54 +158,54 @@ theorem local_polynomial_eq_prime_formula (W : WeierstrassCurve ℤ) (hΔ : W.Δ
   set g := ZMod.castHom (dvd_refl p) (ResidueField R)
   have hg : Function.Bijective g := (Fintype.bijective_iff_injective_and_card g).2
     ⟨g.injective, by rw [ZMod.card, ← Nat.card_eq_fintype_card, hcard]⟩
-  set EffectiveAlgebra := W.map (algebraMap ℤ K)
-  have : EffectiveAlgebra.IsElliptic := ⟨by
+  set baseCurve := W.map (algebraMap ℤ K)
+  have : baseCurve.IsElliptic := ⟨by
     rw [map_Δ]
     exact isUnit_iff_ne_zero.2 ((map_ne_zero_iff _ (algebraMap ℤ K).injective_int).2 hΔ)⟩
-  obtain ⟨⟨ApproximableFamily, hStd⟩, -, -⟩ := minimal_reduction_invariant R EffectiveAlgebra
+  obtain ⟨⟨hMinLeft, hMinRight⟩, -, -⟩ := minimal_reduction_invariant R baseCurve
   have hV := reduction_eq_map_zmod R (K := K) W g
-  set Vfin := (EffectiveAlgebra.minimal R).reduction R
-  have hN : Nat.card {z : ResidueField R × ResidueField R // Vfin.toAffine.Equation z.1 z.2} =
+  set reducedCurve := (baseCurve.minimal R).reduction R
+  have hN : Nat.card {z : ResidueField R × ResidueField R // reducedCurve.toAffine.Equation z.1 z.2} =
       Nat.card {z : ZMod p × ZMod p //
         (W.map (Int.castRingHom (ZMod p))).toAffine.Equation z.1 z.2} := by
-    rw [hStd, card_affine_variable_change, hV]
+    rw [hMinRight, card_affine_variable_change, hV]
     exact card_affine_map_field_equiv (RingEquiv.ofBijective g hg) _
-  have hStepError : primeTrace W p = p - Nat.card {z : ZMod p × ZMod p //
+  have hTraceEq : primeTrace W p = p - Nat.card {z : ZMod p × ZMod p //
       (W.map (Int.castRingHom (ZMod p))).toAffine.Equation z.1 z.2} := rfl
-  have hdvd : (p : ℤ) ∣ W.Δ ↔ Vfin.Δ = 0 := by
-    rw [hStd, variableChange_Δ, hV, map_Δ, mul_eq_zero, or_iff_right (pow_ne_zero _ (by simp)),
+  have hdvd : (p : ℤ) ∣ W.Δ ↔ reducedCurve.Δ = 0 := by
+    rw [hMinRight, variableChange_Δ, hV, map_Δ, mul_eq_zero, or_iff_right (pow_ne_zero _ (by simp)),
       map_eq_zero_iff g hg.1, map_Δ, eq_intCast, ZMod.intCast_zmod_eq_zero_iff_dvd]
   rw [localPolynomial]
   split_ifs with h1 h2 h3
-  · have hDeltaAux : Vfin.Δ ≠ 0 :=
+  · have hDiscNe : reducedCurve.Δ ≠ 0 :=
       ((hasGoodReduction_iff_isElliptic_reduction (R := R)).1 h1).isUnit.ne_zero
-    rw [card_points_eq_card_affine_add_one _ hDeltaAux, hN, hcard, hStepError, goodReductionIndicator, ite_eq_right (mt hdvd.1 hDeltaAux),
+    rw [card_points_eq_card_affine_add_one _ hDiscNe, hN, hcard, hTraceEq, goodReductionIndicator, ite_eq_right (mt hdvd.1 hDiscNe),
       one_mul, show ((p : ℕ) : ℤ) + 1 - ((Nat.card {z : ZMod p × ZMod p //
         (W.map (Int.castRingHom (ZMod p))).toAffine.Equation z.1 z.2} + 1 : ℕ) : ℤ) =
         p - Nat.card {z : ZMod p × ZMod p //
           (W.map (Int.castRingHom (ZMod p))).toAffine.Equation z.1 z.2} by push_cast; ring]
   all_goals
-    have hDiscNeZero : Vfin.Δ = 0 := by
+    have hDiscZero : reducedCurve.Δ = 0 := by
       by_contra h
       exact h1 ((hasGoodReduction_iff_isElliptic_reduction (R := R)).2 ⟨isUnit_iff_ne_zero.2 h⟩)
-    have hGood : goodReductionIndicator W p = 0 := by rw [goodReductionIndicator, ite_eq_left (hdvd.2 hDiscNeZero)]
-    have hCount := card_affine_of_discr_zero Vfin hDiscNeZero
-    rw [hN, ← Nat.card_eq_fintype_card, hcard] at hCount
-    have hm := multiplicative_iff_c4_ne_zero_of_bad R (EffectiveAlgebra.minimal R) h1
-    have hs := split_mult_iff_tangent_splits R (EffectiveAlgebra.minimal R)
-    rw [hGood, zero_mul, map_zero, zero_mul, add_zero]
-  · obtain ⟨hm', homogeneous_eq_span_variable_pow⟩ := hs.1 h2
+    have hIndicatorZero : goodReductionIndicator W p = 0 := by rw [goodReductionIndicator, ite_eq_left (hdvd.2 hDiscZero)]
+    have hCardEq := card_affine_of_discr_zero reducedCurve hDiscZero
+    rw [hN, ← Nat.card_eq_fintype_card, hcard] at hCardEq
+    have hm := multiplicative_iff_c4_ne_zero_of_bad R (baseCurve.minimal R) h1
+    have hs := split_mult_iff_tangent_splits R (baseCurve.minimal R)
+    rw [hIndicatorZero, zero_mul, map_zero, zero_mul, add_zero]
+  · obtain ⟨hm', hCond27⟩ := hs.1 h2
     have hc := hm.1 hm'
-    rw [ite_eq_right hc, ite_eq_left homogeneous_eq_span_variable_pow] at hCount
-    rw [show primeTrace W p = 1 by rw [hStepError]; linarith, map_one, one_mul]
+    rw [ite_eq_right hc, ite_eq_left hCond27] at hCardEq
+    rw [show primeTrace W p = 1 by rw [hTraceEq]; linarith, map_one, one_mul]
   · have hc := hm.1 h3
-    have homogeneous_eq_span_variable_pow : ¬ _ := fun homogeneous_eq_span_variable_pow ↦ h2 (hs.2 ⟨h3, homogeneous_eq_span_variable_pow⟩)
-    rw [ite_eq_right hc, ite_eq_right homogeneous_eq_span_variable_pow] at hCount
-    rw [show primeTrace W p = -1 by rw [hStepError]; linarith, map_neg, map_one]
+    have hCond27 : ¬ _ := fun hCond27 ↦ h2 (hs.2 ⟨h3, hCond27⟩)
+    rw [ite_eq_right hc, ite_eq_right hCond27] at hCardEq
+    rw [show primeTrace W p = -1 by rw [hTraceEq]; linarith, map_neg, map_one]
     ring
-  · have hc : Vfin.c₄ = 0 := not_not.1 (mt hm.2 h3)
-    rw [ite_eq_left hc] at hCount
-    rw [show primeTrace W p = 0 by rw [hStepError]; linarith, map_zero, zero_mul, sub_zero]
+  · have hc : reducedCurve.c₄ = 0 := not_not.1 (mt hm.2 h3)
+    rw [ite_eq_left hc] at hCardEq
+    rw [show primeTrace W p = 0 by rw [hTraceEq]; linarith, map_zero, zero_mul, sub_zero]
 
 end RationalBounds
 
@@ -237,7 +237,7 @@ open Polynomial WeierstrassCurve WeierstrassLFunction
 
 open IsDedekindDomain NumberField Rat.HeightOneSpectrum in
 theorem weierstrass_lfunction_formula : WeierstrassLFunction := by
-  intro W hΔ hMin2
+  intro W hΔ hCurveProp
   have hL : (W.baseChange ℚ).LFunction = ArithmeticFunction.eulerProduct fun v : HeightOneSpectrum (𝓞 ℚ) ↦
       ArithmeticFunction.ofPowerSeries (primesEquiv v : ℕ) (PowerSeries.invOfUnit
         ((1 - C (primeTrace W (primesEquiv v)) * X + C (goodReductionIndicator W (primesEquiv v) *
@@ -245,7 +245,7 @@ theorem weierstrass_lfunction_formula : WeierstrassLFunction := by
     rw [LFunction]
     congr 1
     funext v
-    have hm := local_minimal_of_global_minimal W hΔ hMin2 v
+    have hm := local_minimal_of_global_minimal W hΔ hCurveProp v
     have : CharZero (v.adicCompletion ℚ) :=
       charZero_of_injective_algebraMap (algebraMap ℚ (v.adicCompletion ℚ)).injective
     rw [base_change_rat_eq_int_map] at hm

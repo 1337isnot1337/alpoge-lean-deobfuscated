@@ -18,21 +18,21 @@ private lemma normalized_pair_pos_and_coprime {A B : ℤ} (hA : A ≠ 0) (hB : B
     0 < (normalizedAbcPair A B).1 ∧ 0 < (normalizedAbcPair A B).2 ∧
       (normalizedAbcPair A B).1.Coprime (normalizedAbcPair A B).2 := by
   have hg0 : 0 < discriminantTermGcd A B := Nat.gcd_pos_of_pos_right _ (by positivity)
-  have hIneq2 : (4 * A ^ 3).natAbs = 4 * A.natAbs ^ 3 := by simp [Int.natAbs_mul, Int.natAbs_pow]
+  have hNatAbs : (4 * A ^ 3).natAbs = 4 * A.natAbs ^ 3 := by simp [Int.natAbs_mul, Int.natAbs_pow]
   have hsq : (27 * B ^ 2).natAbs = 27 * B.natAbs ^ 2 := by simp [Int.natAbs_mul, Int.natAbs_pow]
   have hu : reducedCubicTerm A B * discriminantTermGcd A B = 4 * A ^ 3 :=
-    Int.ediv_mul_cancel (Int.natCast_dvd.mpr (hIneq2 ▸ Nat.gcd_dvd_left _ _))
-  have hWitness : reducedSquareTerm A B * discriminantTermGcd A B = 27 * B ^ 2 :=
+    Int.ediv_mul_cancel (Int.natCast_dvd.mpr (hNatAbs ▸ Nat.gcd_dvd_left _ _))
+  have hMulEq : reducedSquareTerm A B * discriminantTermGcd A B = 27 * B ^ 2 :=
     Int.ediv_mul_cancel (Int.natCast_dvd.mpr (hsq ▸ Nat.gcd_dvd_right _ _))
   have hw : reducedDiscriminant A B * discriminantTermGcd A B = discriminantForm A B := by
-    rw [reducedDiscriminant, add_mul, hu, hWitness, discriminantForm]
+    rw [reducedDiscriminant, add_mul, hu, hMulEq, discriminantForm]
   have hu0 : reducedCubicTerm A B ≠ 0 := left_ne_zero_of_mul (by rw [hu]; positivity)
-  have hNz2 : reducedSquareTerm A B ≠ 0 := left_ne_zero_of_mul (by rw [hWitness]; positivity)
+  have hReducedNeZero : reducedSquareTerm A B ≠ 0 := left_ne_zero_of_mul (by rw [hMulEq]; positivity)
   have hw0 : reducedDiscriminant A B ≠ 0 := left_ne_zero_of_mul (by rw [hw]; exact hD)
   have hcop : IsCoprime (reducedCubicTerm A B) (reducedSquareTerm A B) := by
     rw [Int.isCoprime_iff_gcd_eq_one]
     have h := Int.gcd_mul_right (reducedCubicTerm A B) (discriminantTermGcd A B) (reducedSquareTerm A B)
-    rw [hu, hWitness, Int.natAbs_natCast, Int.gcd_eq_natAbs, hIneq2, hsq] at h
+    rw [hu, hMulEq, Int.natAbs_natCast, Int.gcd_eq_natAbs, hNatAbs, hsq] at h
     exact (Nat.mul_eq_right hg0.ne').mp h.symm
   obtain ⟨x, y, hxy⟩ := hcop
   have hwu : IsCoprime (reducedDiscriminant A B) (reducedCubicTerm A B) :=
@@ -41,10 +41,10 @@ private lemma normalized_pair_pos_and_coprime {A B : ℤ} (hA : A ≠ 0) (hB : B
     ⟨y - x, x, by rw [reducedDiscriminant]; linear_combination hxy⟩
   unfold normalizedAbcPair
   split_ifs
-  · exact ⟨Int.natAbs_pos.mpr hu0, Int.natAbs_pos.mpr hNz2,
+  · exact ⟨Int.natAbs_pos.mpr hu0, Int.natAbs_pos.mpr hReducedNeZero,
       Int.isCoprime_iff_nat_coprime.mp ⟨x, y, hxy⟩⟩
   · exact ⟨Int.natAbs_pos.mpr hw0, Int.natAbs_pos.mpr hu0, Int.isCoprime_iff_nat_coprime.mp hwu⟩
-  · exact ⟨Int.natAbs_pos.mpr hNz2, Int.natAbs_pos.mpr hw0, Int.isCoprime_iff_nat_coprime.mp hvw⟩
+  · exact ⟨Int.natAbs_pos.mpr hReducedNeZero, Int.natAbs_pos.mpr hw0, Int.isCoprime_iff_nat_coprime.mp hvw⟩
 
 private lemma curve_gives_abc_triple (hPR : HeightScaledAbcRadicalBound) {K : ℕ → ℕ}
     (hH : AbcPairSumBound K) {X Z : ℝ} (hX : 1 ≤ X) (hDataZ : 1 ≤ Z) {s : ℕ} (hs : 1 ≤ s)
@@ -56,18 +56,18 @@ private lemma curve_gives_abc_triple (hPR : HeightScaledAbcRadicalBound) {K : �
           ℝ) ≤
         (((normalizedAbcPair A B).1 + (normalizedAbcPair A B).2 : ℕ) : ℝ) *
           (twoThreePowerFactor * X * Z ^ (-(1 : ℝ) / 6) / s) := by
-  obtain ⟨hReductionBound, hA, hB, hD, hN, hHZ⟩ := hAB
+  obtain ⟨hPrim5, hA, hB, hD, hN, hLast⟩ := hAB
   obtain ⟨ha, hb, hab⟩ := normalized_pair_pos_and_coprime hA hB hD
-  obtain ⟨h1, h2⟩ := hPR A B hReductionBound hA hB hD
+  obtain ⟨h1, h2⟩ := hPR A B hPrim5 hA hB hD
   rw [hst] at h1
   set a := (normalizedAbcPair A B).1
   set b := (normalizedAbcPair A B).2
-  have hcHAux : ((a + b : ℕ) : ℝ) ≤ 31 * (coefficientHeight A B : ℝ) := by exact_mod_cast h2
+  have hSumLe : ((a + b : ℕ) : ℝ) ≤ 31 * (coefficientHeight A B : ℝ) := by exact_mod_cast h2
   set r : ℝ := (abcRadical (a * b * (a + b)) : ℝ)
-  set c : ℝ := ((a + b : ℕ) : ℝ) with hcDef
+  set c : ℝ := ((a + b : ℕ) : ℝ) with hcEq16
   set H : ℝ := (coefficientHeight A B : ℝ)
   have hs' : (1 : ℝ) ≤ s := by exact_mod_cast hs
-  have hc : 0 < c := by rw [hcDef]; exact_mod_cast Nat.add_pos_left ha b
+  have hc : 0 < c := by rw [hcEq16]; exact_mod_cast Nat.add_pos_left ha b
   have hr : 0 ≤ r := Nat.cast_nonneg _
   have hR : (1 : ℝ) ≤ twoThreePowerFactor := by unfold twoThreePowerFactor; norm_num
   have key : r * s ≤ twoThreePowerFactor * X * c * H ^ (-(1 : ℝ) / 6) := by
@@ -76,7 +76,7 @@ private lemma curve_gives_abc_triple (hPR : HeightScaledAbcRadicalBound) {K : �
   have hCPos4 : 0 < c / 31 := by positivity
   have hRpowAnti : H ^ (-(1 : ℝ) / 6) ≤ (c / 31) ^ (-(1 : ℝ) / 6) :=
     Real.rpow_le_rpow_of_nonpos hCPos4 (by linarith) (by norm_num)
-  have hFiveLeSix : c * (c / 31) ^ (-(1 : ℝ) / 6) ≤ 31 * c ^ ((5 : ℝ) / 6) := by
+  have hRpowBound : c * (c / 31) ^ (-(1 : ℝ) / 6) ≤ 31 * c ^ ((5 : ℝ) / 6) := by
     calc c * (c / 31) ^ (-(1 : ℝ) / 6)
         = 31 * ((c / 31) ^ (1 : ℝ) * (c / 31) ^ (-(1 : ℝ) / 6)) := by rw [Real.rpow_one]; ring
       _ = 31 * (c / 31) ^ ((5 : ℝ) / 6) := by rw [← Real.rpow_add hCPos4]; norm_num
@@ -89,9 +89,9 @@ private lemma curve_gives_abc_triple (hPR : HeightScaledAbcRadicalBound) {K : �
           exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hRpowAnti hc.le) (by positivity)
       _ ≤ twoThreePowerFactor * X * (31 * c ^ ((5 : ℝ) / 6)) := by gcongr
       _ = 31 * twoThreePowerFactor * X * c ^ ((5 : ℝ) / 6) := by ring
-  have hLBound2 : (1 : ℝ) ≤ 31 * twoThreePowerFactor * X := by nlinarith
+  have hOneLe : (1 : ℝ) ≤ 31 * twoThreePowerFactor * X := by nlinarith
   refine ⟨ha, hb, hab, ?_, ?_⟩
-  · calc c ≤ (K 34 : ℝ) ^ 7 * (31 * twoThreePowerFactor * X) ^ 8 := hH _ hLBound2 a b ha hb hab hL
+  · calc c ≤ (K 34 : ℝ) ^ 7 * (31 * twoThreePowerFactor * X) ^ 8 := hH _ hOneLe a b ha hb hab hL
       _ = ((K 34 ^ 7 * (31 * twoThreePowerFactor) ^ 8 : ℕ) : ℝ) * X ^ 8 := by push_cast; ring
       _ ≤ abcPairSizeConstant K * X ^ 8 := by
           gcongr
@@ -100,7 +100,7 @@ private lemma curve_gives_abc_triple (hPR : HeightScaledAbcRadicalBound) {K : �
   · rw [mul_div_assoc', le_div_iff₀ (by positivity)]
     calc r * s ≤ twoThreePowerFactor * X * c * H ^ (-(1 : ℝ) / 6) := key
       _ ≤ twoThreePowerFactor * X * c * Z ^ (-(1 : ℝ) / 6) :=
-          mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos (by linarith) hHZ (by norm_num))
+          mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos (by linarith) hLast (by norm_num))
             (by positivity)
       _ = c * (twoThreePowerFactor * X * Z ^ (-(1 : ℝ) / 6)) := by ring
 
@@ -110,15 +110,15 @@ private lemma radical_ratio_le_bound {K : ℕ → ℕ} (hK : ReciprocalNaturalIn
     max 1 Y ≤ max 1 (K m : ℝ) * X₁ ^ (1 / ((m : ℝ) + 1)) * Y := by
   set d : ℝ := 1 / ((m : ℝ) + 1)
   have hd : 0 ≤ d := by positivity
-  have hdStep : 1 ≤ X₁ ^ d := Real.one_le_rpow hX₁ hd
+  have hOneLePow : 1 ≤ X₁ ^ d := Real.one_le_rpow hX₁ hd
   have hM : 1 ≤ max 1 (K m : ℝ) := le_max_left _ _
   rcases le_total 1 Y with h | h
   · rw [max_eq_right h]
     calc Y = 1 * 1 * Y := by ring
       _ ≤ max 1 (K m : ℝ) * X₁ ^ d * Y := by gcongr
   rw [max_eq_left h]
-  set c : ℝ := ((a + b : ℕ) : ℝ) with hcDef
-  have hc0 : 0 < c := by rw [hcDef]; exact_mod_cast Nat.add_pos_left ha b
+  set c : ℝ := ((a + b : ℕ) : ℝ) with hcEq16
+  have hc0 : 0 < c := by rw [hcEq16]; exact_mod_cast Nat.add_pos_left ha b
   have habc : c ≤ K m * (abcRadical (a * b * (a + b)) : ℝ) ^ (1 + d) := hK m a b (a + b) ha hb hab rfl
   have h1 : (abcRadical (a * b * (a + b)) : ℝ) ^ (1 + d) ≤ (c * Y) ^ (1 + d) :=
     Real.rpow_le_rpow (Nat.cast_nonneg _) hr (by positivity)
@@ -128,7 +128,7 @@ private lemma radical_ratio_le_bound {K : ℕ → ℕ} (hK : ReciprocalNaturalIn
     calc Y ^ (1 + d) ≤ Y ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_ge hY h (by linarith)
       _ = Y := Real.rpow_one Y
   have h4 : c ^ d ≤ X₁ ^ d := Real.rpow_le_rpow hc0.le hc hd
-  have hKRelation : (K m : ℝ) ≤ max 1 (K m : ℝ) := le_max_right _ _
+  have hKLeMax : (K m : ℝ) ≤ max 1 (K m : ℝ) := le_max_right _ _
   refine le_of_mul_le_mul_left ?_ hc0
   calc c * 1 = c := mul_one c
     _ ≤ K m * (abcRadical (a * b * (a + b)) : ℝ) ^ (1 + d) := habc
@@ -142,11 +142,11 @@ private lemma omega_factor_le (hO : DistinctPrimePowerBound) (m : ℕ) {X₁ : �
       36 * primeFactorPowerConstant m * X₁ ^ (3 * (1 / ((m : ℝ) + 1))) := by
   set d : ℝ := 1 / ((m : ℝ) + 1)
   have hdNonneg : 0 ≤ d := by positivity
-  have hBasicBound : d ≤ 1 := by
+  have hdLeOne : d ≤ 1 := by
     rw [div_le_one (by positivity)]
     linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
   have hN : 1 ≤ 6 * a * b * (a + b) := Nat.one_le_iff_ne_zero.mpr (by positivity)
-  have hContN : ((6 * a * b * (a + b) : ℕ) : ℝ) ≤ 6 * ((a + b : ℕ) : ℝ) ^ 3 := by
+  have hProdLe : ((6 * a * b * (a + b) : ℕ) : ℝ) ≤ 6 * ((a + b : ℕ) : ℝ) ^ 3 := by
     have hab : a * b ≤ (a + b) ^ 2 := by nlinarith
     have : 6 * a * b * (a + b) ≤ 6 * (a + b) ^ 3 := by
       calc 6 * a * b * (a + b) = 6 * (a * b) * (a + b) := by ring
@@ -154,12 +154,12 @@ private lemma omega_factor_le (hO : DistinctPrimePowerBound) (m : ℕ) {X₁ : �
         _ = 6 * (a + b) ^ 3 := by ring
     exact_mod_cast this
   have hc0 : (0 : ℝ) ≤ ((a + b : ℕ) : ℝ) := Nat.cast_nonneg _
-  have h6 : (6 : ℝ) ^ d ≤ 6 := by
-    calc (6 : ℝ) ^ d ≤ 6 ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) hBasicBound
+  have hSixPow : (6 : ℝ) ^ d ≤ 6 := by
+    calc (6 : ℝ) ^ d ≤ 6 ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) hdLeOne
       _ = 6 := Real.rpow_one 6
-  have hPowBound8 : (((a + b : ℕ) : ℝ) ^ 3) ^ d ≤ (X₁ ^ 3) ^ d :=
+  have hRpowMono : (((a + b : ℕ) : ℝ) ^ 3) ^ d ≤ (X₁ ^ 3) ^ d :=
     Real.rpow_le_rpow (by positivity) (pow_le_pow_left₀ hc0 hc 3) hdNonneg
-  have hCubeMono : X₁ ^ (3 * d) = (X₁ ^ 3) ^ d := by
+  have hRpowMul : X₁ ^ (3 * d) = (X₁ ^ 3) ^ d := by
     rw [Real.rpow_mul (by linarith), show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
   calc 6 * (2 : ℝ) ^ (6 * a * b * (a + b)).primeFactors.card
       ≤ 6 * (primeFactorPowerConstant m * ((6 * a * b * (a + b) : ℕ) : ℝ) ^ d) := by gcongr; exact hO m _ hN
@@ -167,7 +167,7 @@ private lemma omega_factor_le (hO : DistinctPrimePowerBound) (m : ℕ) {X₁ : �
     _ = 6 * primeFactorPowerConstant m * (6 ^ d * (((a + b : ℕ) : ℝ) ^ 3) ^ d) := by
         rw [Real.mul_rpow (by norm_num) (by positivity)]; ring
     _ ≤ 6 * primeFactorPowerConstant m * (6 * (X₁ ^ 3) ^ d) := by gcongr
-    _ = 36 * primeFactorPowerConstant m * X₁ ^ (3 * d) := by rw [hCubeMono]; ring
+    _ = 36 * primeFactorPowerConstant m * X₁ ^ (3 * d) := by rw [hRpowMul]; ring
 
 theorem conductor_count_from_triples : FixedPrimeProductCountReduction := by
   intro hPR hF hO K C hK hH hC n X Z hX hDataZ s hs S hS
@@ -179,7 +179,7 @@ theorem conductor_count_from_triples : FixedPrimeProductCountReduction := by
   have hTwoLe13 : 2 ≤ X₁ := by
     calc (2 : ℝ) = 2 * 1 := by ring
       _ ≤ abcPairSizeConstant K * X ^       8 := mul_le_mul hA1 (one_le_pow₀ hX) zero_le_one (by positivity)
-  have hYNonneg : 0 < Y := by
+  have hYPos : 0 < Y := by
     have : (0 : ℝ) < twoThreePowerFactor := by unfold twoThreePowerFactor; positivity
     have : (0 : ℝ) < s := by exact_mod_cast hs
     have : (0 : ℝ) < Z := by linarith
@@ -195,39 +195,39 @@ theorem conductor_count_from_triples : FixedPrimeProductCountReduction := by
   · simp only [Finset.card_empty, Nat.cast_zero]
     exact div_nonneg (mul_nonneg (mul_nonneg (Nat.cast_nonneg _)
       (Real.rpow_nonneg (by linarith) _)) (Real.rpow_nonneg (by linarith) _)) (Nat.cast_nonneg _)
-  have hMaxLe4 : max 1 Y ≤ max 1 (K (80 * n + 79) : ℝ) * X₁ ^ d * Y := by
+  have hMaxLe : max 1 Y ≤ max 1 (K (80 * n + 79) : ℝ) * X₁ ^ d * Y := by
     obtain ⟨ha, hb, hab, hc, hr⟩ := hT _ (Finset.mem_image_of_mem _ hq₀)
-    exact radical_ratio_le_bound hK _ (by linarith) hYNonneg ha hb hab hc hr
+    exact radical_ratio_le_bound hK _ (by linarith) hYPos ha hb hab hc hr
   have hcell : (T.card : ℝ) ≤ C (80 * n + 79) * max 1 Y * X₁ ^ d := by
     refine hC _ X₁ (max 1 Y) hTwoLe13 (le_max_left _ _) T fun t ht ↦ ?_
     obtain ⟨ha, hb, hab, hc, hr⟩ := hT t ht
     exact ⟨ha, hb, hab, hc, hr.trans (by gcongr; exact le_max_right _ _)⟩
-  have hFiberSum : ∀ t ∈ T, ((S.filter fun q ↦ normalizedAbcPair q.1 q.2 = t).card : ℝ) ≤
+  have hFiberCard : ∀ t ∈ T, ((S.filter fun q ↦ normalizedAbcPair q.1 q.2 = t).card : ℝ) ≤
       36 * primeFactorPowerConstant (80 * n + 79) * X₁ ^ (3 * d) := by
     intro t ht
     obtain ⟨ha, hb, -, hc, -⟩ := hT t ht
     have h := hF t.1 t.2 s (S.filter fun q ↦ normalizedAbcPair q.1 q.2 = t) fun q hq ↦ by
       rw [Finset.mem_filter] at hq
-      obtain ⟨⟨hReductionBound, hA, hB, hD, -, -⟩, htSpec⟩ := hS q hq.1
-      exact ⟨hReductionBound, hA, hB, hD, hq.2, htSpec⟩
+      obtain ⟨⟨hPrim5, hA, hB, hD, -, -⟩, hqRest⟩ := hS q hq.1
+      exact ⟨hPrim5, hA, hB, hD, hq.2, hqRest⟩
     calc ((S.filter fun q ↦ normalizedAbcPair q.1 q.2 = t).card : ℝ)
         ≤ 6 * (2 : ℝ) ^ (6 * t.1 * t.2 * (t.1 + t.2)).primeFactors.card := by exact_mod_cast h
       _ ≤ _ := omega_factor_le hO _ (by linarith) ha hb hc
   have hcard : (S.card : ℝ) ≤ T.card * (36 * primeFactorPowerConstant (80 * n + 79) * X₁ ^ (3 * d)) := by
     calc (S.card : ℝ) = ∑ t ∈ T, ((S.filter fun q ↦ normalizedAbcPair q.1 q.2 = t).card : ℝ) := by
           exact_mod_cast Finset.card_eq_sum_card_image (fun q : ℤ × ℤ ↦ normalizedAbcPair q.1 q.2) S
-      _ ≤ ∑ _t ∈ T, (36 * primeFactorPowerConstant (80 * n + 79) * X₁ ^ (3 * d)) := Finset.sum_le_sum hFiberSum
+      _ ≤ ∑ _t ∈ T, (36 * primeFactorPowerConstant (80 * n + 79) * X₁ ^ (3 * d)) := Finset.sum_le_sum hFiberCard
       _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
   have hX1Pos : 0 < X₁ := by linarith
   have hm : ((80 * n + 79 : ℕ) : ℝ) + 1 = 80 * ((n : ℝ) + 1) := by push_cast; ring
-  have hBound5 : X₁ ^ (5 * d) ≤ abcPairSizeConstant K * X ^ (1 / (2 * ((n : ℝ) + 1))) := by
-    have hdFive : 5 * d ≤ 1 := by
+  have hX1Pow : X₁ ^ (5 * d) ≤ abcPairSizeConstant K * X ^ (1 / (2 * ((n : ℝ) + 1))) := by
+    have hFiveDLe : 5 * d ≤ 1 := by
       rw [hd, hm, mul_one_div, div_le_one (by positivity)]
       linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
     rw [hX₁, Real.mul_rpow (by linarith) (by positivity)]
     refine mul_le_mul ?_ (le_of_eq ?_) (by positivity) (by linarith)
     · calc (abcPairSizeConstant K : ℝ) ^ (5 * d) ≤ (abcPairSizeConstant K : ℝ) ^ (1 : ℝ) :=
-            Real.rpow_le_rpow_of_exponent_le (by linarith) hdFive
+            Real.rpow_le_rpow_of_exponent_le (by linarith) hFiveDLe
         _ = abcPairSizeConstant K := Real.rpow_one _
     · rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith), hd, hm]
       congr 1
@@ -235,22 +235,22 @@ theorem conductor_count_from_triples : FixedPrimeProductCountReduction := by
       norm_num
   have hF0 : 0 ≤ 36 * (primeFactorPowerConstant (80 * n + 79) : ℝ) * X₁ ^ (3 * d) :=
     mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg _)) (Real.rpow_nonneg hX1Pos.le _)
-  have hCardT2 : (T.card : ℝ) ≤ C (80 * n + 79) * (max 1 (K (80 * n + 79) : ℝ) * X₁ ^ d * Y) *
+  have hTCard : (T.card : ℝ) ≤ C (80 * n + 79) * (max 1 (K (80 * n + 79) : ℝ) * X₁ ^ d * Y) *
       X₁ ^ d :=
-    hcell.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hMaxLe4 (Nat.cast_nonneg _))
+    hcell.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hMaxLe (Nat.cast_nonneg _))
       (Real.rpow_nonneg hX1Pos.le _))
   calc (S.card : ℝ) ≤ T.card * (36 * primeFactorPowerConstant (80 * n + 79) * X₁ ^ (3 * d)) := hcard
     _ ≤ C (80 * n + 79) * (max 1 (K (80 * n + 79) : ℝ) * X₁ ^ d * Y) * X₁ ^ d *
-          (36 * primeFactorPowerConstant (80 * n + 79) * X₁ ^ (3 * d)) := mul_le_mul_of_nonneg_right hCardT2 hF0
+          (36 * primeFactorPowerConstant (80 * n + 79) * X₁ ^ (3 * d)) := mul_le_mul_of_nonneg_right hTCard hF0
     _ = 36 * primeFactorPowerConstant (80 * n + 79) * C (80 * n + 79) * max 1 (K (80 * n + 79) : ℝ) * Y *
           X₁ ^ (5 * d) := by
         rw [show 5 * d = d + d + 3 * d by ring, Real.rpow_add hX1Pos, Real.rpow_add hX1Pos]
         ring
     _ ≤ 36 * primeFactorPowerConstant (80 * n + 79) * C (80 * n + 79) * max 1 (K (80 * n + 79) : ℝ) * Y *
           (abcPairSizeConstant K * X ^ (1 / (2 * ((n : ℝ) + 1)))) :=
-        mul_le_mul_of_nonneg_left hBound5 <| mul_nonneg (mul_nonneg (mul_nonneg
+        mul_le_mul_of_nonneg_left hX1Pow <| mul_nonneg (mul_nonneg (mul_nonneg
           (mul_nonneg (by norm_num) (Nat.cast_nonneg _)) (Nat.cast_nonneg _))
-          (zero_le_one.trans (le_max_left _ _))) hYNonneg.le
+          (zero_le_one.trans (le_max_left _ _))) hYPos.le
     _ = fixedPrimeProductConstant K C n * X ^ (1 + 1 / (2 * ((n : ℝ) + 1))) * Z ^ (-(1 : ℝ) / 6) / s := by
         rw [Real.rpow_add (by linarith), Real.rpow_one, hY]
         unfold fixedPrimeProductConstant

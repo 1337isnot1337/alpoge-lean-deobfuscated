@@ -36,13 +36,13 @@ private lemma rat_finite_place_sum_eq_prime_sum (e : FinitePlace ℚ ≃ Nat.Pri
           Real.log (q : ℕ) else 0) := by
   rw [← finsum_comp_equiv e]
   refine finsum_congr fun w => ?_
-  have hVal2 : ∀ t : ℚ, w t = ((padicNorm (e w) t : ℚ) : ℝ) := (he w).2
-  simp only [hVal2, importedCharts.logNorm2, (he w).1]
-  have hCompare : ((∀ j, z j ≠ 0 → ((padicNorm (e w) (z j) : ℚ) : ℝ) = 1) ∧
+  have hNormEq : ∀ t : ℚ, w t = ((padicNorm (e w) t : ℚ) : ℝ) := (he w).2
+  simp only [hNormEq, importedCharts.logNorm2, (he w).1]
+  have hUnitNorm : ((∀ j, z j ≠ 0 → ((padicNorm (e w) (z j) : ℚ) : ℝ) = 1) ∧
       ∃ s, ((padicNorm (e w) (x (b (e w) s)) : ℚ) : ℝ) ≠ 1) ↔
       ((∀ j, z j ≠ 0 → padicNorm (e w) (z j) = 1) ∧ ∃ s, padicNorm (e w) (x (b (e w) s)) ≠ 1) := by
     norm_cast
-  rw [if_congr hCompare rfl rfl]
+  rw [if_congr hUnitNorm rfl rfl]
 
 theorem frame_place_bound_iff_prime_bound : frameHeightCharacterization := by
   intro Z σ ν _ _ _ _ z x v E

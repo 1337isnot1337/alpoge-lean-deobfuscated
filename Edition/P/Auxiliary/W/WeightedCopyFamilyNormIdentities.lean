@@ -1,0 +1,223 @@
+/- Reading edition
+Shows sums of partition paths commute with scaling, moves and reindexing, computes norms
+of disjointly supported sums, and builds basis and power families of weighted copies for
+weight systems.
+-/
+
+module
+public import P.Auxiliary.L.LocalCopyRenamingCombination
+
+@[expose] public section
+
+open Finset
+noncomputable section
+namespace AuxiliaryTheory.SigmaProd
+set_option warn.classDefReducibility false
+
+section Sum
+variable {A A' : Type} (s : Finset A) (y : A → PartitionPath CoordSlot)
+
+theorem scale_sum {ξ : ℝ} (hξ : 0 < ξ) : (PartitionPath.sum2 s y).scale_transfer_props ξ = PartitionPath.sum2 s fun a => (y a).scale_transfer_props ξ := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => rw [PartitionPath.sum_empty2, PartitionPath.sum_empty2, PartitionPath.scale_zero2 hξ]
+  | @insert a s ha ih => rw [PartitionPath.sum_insert2, PartitionPath.sum_insert2, PartitionPath.scale_add hξ, ih]
+
+theorem move_sum (g : Equiv.Perm (Config CoordSlot)) : (PartitionPath.sum2 s y).move g = PartitionPath.sum2 s fun a => (y a).move g := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => rw [PartitionPath.sum_empty2, PartitionPath.sum_empty2, PartitionPath.move_zero]
+  | @insert a s ha ih => rw [PartitionPath.sum_insert2, PartitionPath.sum_insert2, PartitionPath.move_add, ih]
+
+theorem sum_congr2 {s : Finset A} {y y' : A → PartitionPath CoordSlot} (h : ∀ a ∈ s, y a = y' a) :
+    PartitionPath.sum2 s y = PartitionPath.sum2 s y' := by
+  funext τ
+  simp only [PartitionPath.sum2]
+  rw [Finset.sup_congr rfl fun a ha => congrFun (h a ha) τ, Finset.inf_congr rfl fun a ha => congrFun (h a ha) τ]
+
+theorem sum_union2 [DecidableEq A] (s' : Finset A) :
+    PartitionPath.sum2 (s ∪ s') y = (PartitionPath.sum2 s y).add (PartitionPath.sum2 s' y) := by
+  funext τ
+  by_cases hτ : τ ≤ 0 <;> simp [PartitionPath.sum2, PartitionPath.add, hτ, Finset.sup_union, Finset.inf_union]
+
+theorem sum_image2 [DecidableEq A'] (e : A → A') (y : A' → PartitionPath CoordSlot) :
+    PartitionPath.sum2 (s.image e) y = PartitionPath.sum2 s fun a => y (e a) := by
+  funext τ
+  by_cases hτ : τ ≤ 0 <;> simp [PartitionPath.sum2, hτ, Finset.sup_image, Finset.inf_image, Function.comp_def]
+
+theorem sum_sigma2 {T : A → Type} (t : ∀ a, Finset (T a)) (y : Sigma T → PartitionPath CoordSlot) :
+    PartitionPath.sum2 (s.sigma t) y = PartitionPath.sum2 s fun a => PartitionPath.sum2 (t a) fun b => y ⟨a, b⟩ := by
+  funext τ
+  by_cases hτ : τ ≤ 0 <;> simp [PartitionPath.sum2, hτ, Finset.sup_sigma, Finset.inf_sigma]
+
+theorem sum_product2 (t : Finset A') (y : A × A' → PartitionPath CoordSlot) :
+    PartitionPath.sum2 (s ×ˢ t) y = PartitionPath.sum2 s fun a => PartitionPath.sum2 t fun b => y (a, b) := by
+  funext τ
+  by_cases hτ : τ ≤ 0 <;> simp [PartitionPath.sum2, hτ, Finset.sup_product_left, Finset.inf_product_left]
+
+variable {s y} {B : A → Finset CoordSlot}
+
+theorem norm_sq_sum_of_pairwise_disjoint (h : ∀ a ∈ s, (y a).Adapted2 (B a)) (hd : (s : Set A).PairwiseDisjoint B) :
+    (PartitionPath.sum2 s y).norm ^ 2 = ∑ a ∈ s, (y a).norm ^ 2 := PartitionPath.norm_sq_sum_of_pairwise_disjoint s y B h hd
+
+theorem weighted_copies_sum_of_disjoint (W : SystemTransform) (h : ∀ a ∈ s, (y a).Adapted2 (B a)) (hd : (s : Set A).PairwiseDisjoint B) :
+    W.weightedCopies (PartitionPath.sum2 s y) = PartitionPath.sum2 s fun a => W.weightedCopies (y a) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => rw [PartitionPath.sum_empty2, PartitionPath.sum_empty2, W.weighted_copies_zero]
+  | @insert a s ha ih =>
+    have h' : ∀ b ∈ s, (y b).Adapted2 (B b) := fun b hb => h b (mem_insert_of_mem hb)
+    have hd' : (s : Set A).PairwiseDisjoint B := hd.subset (by simp)
+    have hdis : Disjoint (B a) (s.biUnion B) := (disjoint_biUnion_right _ _ _).2 fun b hb =>
+      hd (by simp) (by simp [hb]) fun hab => ha (hab ▸ hb)
+    rw [PartitionPath.sum_insert2, PartitionPath.sum_insert2, W.weighted_copies_add_of_disjoint (h a (mem_insert_self a s)) (PartitionPath.supported_sum_of_pairwise_disjoint s y B h' hd') hdis,
+      ih h' hd']
+end Sum
+
+variable {m : ℕ}
+
+structure WeightedCopyFamily (I : Fin m → Finset CoordSlot) (A : Type) where
+  s : Finset A
+  j : A → Fin m
+  w : A → ℝ
+  φ : A → PartitionPath CoordSlot → PartitionPath CoordSlot
+  B : A → Finset CoordSlot
+  pos : ∀ a ∈ s, 0 < w a
+  copy : ∀ a ∈ s, IsLocalCopy (φ a) (I (j a)) (B a)
+  hDisjoint7 : (s : Set A).PairwiseDisjoint B
+
+namespace WeightedCopyFamily
+variable {I : Fin m → Finset CoordSlot} {A A' : Type} (𝓕 : WeightedCopyFamily I A) {t : Finset A} {x : Fin m → PartitionPath CoordSlot}
+
+def weightedCopies (t : Finset A) (x : Fin m → PartitionPath CoordSlot) : PartitionPath CoordSlot :=
+  PartitionPath.sum2 t fun a => (𝓕.φ a (x (𝓕.j a))).scale_transfer_props (𝓕.w a)
+
+private theorem scaled_copy_adapted (hx : ∀ j, (x j).Adapted2 (I j)) {a : A} (ha : a ∈ 𝓕.s) :
+    ((𝓕.φ a (x (𝓕.j a))).scale_transfer_props (𝓕.w a)).Adapted2 (𝓕.B a) :=
+  ((𝓕.copy a ha).adapted2 (hx _)).scale_transfer_props (𝓕.pos a ha)
+
+theorem supported_weighted_copies (hx : ∀ j, (x j).Adapted2 (I j)) (ht : t ⊆ 𝓕.s) : (𝓕.weightedCopies t x).Adapted2 (t.biUnion 𝓕.B) :=
+  PartitionPath.supported_sum_of_pairwise_disjoint t _ 𝓕.B (fun _ ha => 𝓕.scaled_copy_adapted hx (ht ha)) (𝓕.hDisjoint7.subset (coe_subset.2 ht))
+
+theorem norm_sq_weighted_copies (hx : ∀ j, (x j).Adapted2 (I j)) (ht : t ⊆ 𝓕.s) :
+    (𝓕.weightedCopies t x).norm ^ 2 = ∑ a ∈ t, 𝓕.w a ^ 2 * (x (𝓕.j a)).norm ^ 2 := by
+  unfold weightedCopies
+  rw [norm_sq_sum_of_pairwise_disjoint (fun _ ha => 𝓕.scaled_copy_adapted hx (ht ha)) (𝓕.hDisjoint7.subset (coe_subset.2 ht))]
+  refine Finset.sum_congr rfl fun a ha => ?_
+  have hc := 𝓕.copy a (ht ha)
+  rw [PartitionPath.IsAdapted2.norm_scale ⟨_, hc.adapted2 (hx _)⟩ (𝓕.pos a (ht ha)), hc.norm (hx _), mul_pow]
+
+theorem weighted_copies_split [DecidableEq A] (ht : t ⊆ 𝓕.s) (x : Fin m → PartitionPath CoordSlot) :
+    𝓕.weightedCopies 𝓕.s x = (𝓕.weightedCopies t x).add (𝓕.weightedCopies (𝓕.s \ t) x) := by
+  unfold weightedCopies
+  rw [← SigmaProd.sum_union2, union_sdiff_of_subset ht]
+
+theorem disjoint_supports_sdiff [DecidableEq A] (ht : t ⊆ 𝓕.s) : Disjoint (t.biUnion 𝓕.B) ((𝓕.s \ t).biUnion 𝓕.B) := by
+  refine (disjoint_biUnion_left _ _ _).2 fun a ha => (disjoint_biUnion_right _ _ _).2 fun b hb => ?_
+  have hb' := mem_sdiff.1 hb
+  exact 𝓕.hDisjoint7 (ht ha) hb'.1 fun hab => hb'.2 (hab ▸ ha)
+
+theorem exists_renaming_of_perm [DecidableEq A'] (𝓖 : WeightedCopyFamily I A') (ht : t ⊆ 𝓕.s) {e : A → A'} (inj : Function.Injective e)
+    (mem : t.image e ⊆ 𝓖.s) (hj : ∀ a ∈ t, 𝓖.j (e a) = 𝓕.j a) (hw : ∀ a ∈ t, 𝓖.w (e a) = 𝓕.w a) :
+    ∃ g, IsLocalRenaming g ∧ ∀ x : Fin m → PartitionPath CoordSlot, (∀ j, (x j).Adapted2 (I j)) →
+      (𝓕.weightedCopies t x).move g = 𝓖.weightedCopies (t.image e) x := by
+  have he : ∀ a ∈ t, e a ∈ 𝓖.s := fun a ha => mem (mem_image_of_mem e ha)
+  obtain ⟨g, hg, hφ⟩ := exists_renaming_between_copy_families (s := t) (I := fun a => I (𝓕.j a)) (φ := 𝓕.φ)
+    (φ' := fun a => 𝓖.φ (e a)) (B := 𝓕.B) (B' := fun a => 𝓖.B (e a))
+    (fun a ha => 𝓕.copy a (ht ha))
+    (fun a ha => by rw [← hj a ha]; exact 𝓖.copy (e a) (he a ha))
+    (𝓕.hDisjoint7.subset (coe_subset.2 ht))
+    (fun a ha b hb hab => 𝓖.hDisjoint7 (he a ha) (he b hb) (inj.ne hab))
+  refine ⟨g, hg, fun x hx => ?_⟩
+  unfold weightedCopies
+  rw [move_sum, SigmaProd.sum_image2]
+  refine SigmaProd.sum_congr2 fun a ha => ?_
+  rw [PartitionPath.scale_transfer, hφ a ha _ (hx _), hj a ha, hw a ha]
+end WeightedCopyFamily
+
+private theorem disjoint_copy_index_images {I I' : Finset CoordSlot} {c c' : ℕ} (h : Disjoint I I' ∨ c ≠ c') :
+    Disjoint (I.image (CoordSlot.copyIndex c)) (I'.image (CoordSlot.copyIndex c')) := by
+  rw [disjoint_left]
+  rintro _ hz hz'
+  obtain ⟨n, hn, rfl⟩ := mem_image.1 hz
+  obtain ⟨n', hn', he⟩ := mem_image.1 hz'
+  have hEncodedPairEq : ((n'.1, Nat.pair c' n'.2) : ℕ × ℕ) = (n.1, Nat.pair c n.2) := he
+  obtain ⟨h1, h2⟩ := Prod.mk.inj hEncodedPairEq
+  obtain ⟨rfl, h3⟩ := Nat.pair_eq_pair.1 h2
+  obtain rfl : n' = n := @Prod.ext ℕ ℕ n' n h1 h3
+  rcases h with h | h
+  · exact disjoint_left.1 h hn hn'
+  · exact h rfl
+
+variable (W : SystemTransform) (c : DisjointCopySystem m) {x : Fin m → PartitionPath CoordSlot}
+
+theorem pairwise_disjoint_basis_supports : ((univ ×ˢ W.s : Finset (Fin m × ℕ)) : Set (Fin m × ℕ)).PairwiseDisjoint
+    fun a => (c.I a.1).image (CoordSlot.copyIndex a.2) := by
+  intro a _ b _ hab
+  by_cases h : a.2 = b.2
+  · exact disjoint_copy_index_images (Or.inl (c.hDisjoint7 fun h1 => hab (Prod.ext h1 h)))
+  · exact disjoint_copy_index_images (Or.inr h)
+
+def basis2 : WeightedCopyFamily c.I (Fin m × ℕ) where
+  s := univ ×ˢ W.s
+  j a := a.1
+  w a := W.w a.2
+  φ a := PartitionPath.copyFiltration a.2
+  B a := (c.I a.1).image (CoordSlot.copyIndex a.2)
+  pos _ ha := W.pos _ (mem_product.1 ha).2
+  copy _ _ := copy_filtration _ _
+  hDisjoint7 := pairwise_disjoint_basis_supports W c
+
+theorem weighted_copies_list_sum_eq_basis (hx : ∀ j, (x j).Adapted2 (c.I j)) :
+    W.weightedCopies (PartitionPath.listSum2 (List.ofFn x)) = (basis2 W c).weightedCopies (basis2 W c).s x := by
+  rw [PartitionPath.list_sum_of_fn_eq_sum, weighted_copies_sum_of_disjoint W (B := c.I) (fun j _ => hx j) (fun _ _ _ _ hab => c.hDisjoint7 hab)]
+  unfold WeightedCopyFamily.weightedCopies
+  rw [show (basis2 W c).s = univ ×ˢ W.s from rfl, SigmaProd.sum_product2]
+  rfl
+
+theorem pairwise_disjoint_power_supports (s : Set (Σ j, Fin (c.q j) × ℕ)) :
+    s.PairwiseDisjoint fun a => (c.I' a.1 a.2.1).image (CoordSlot.copyIndex a.2.2) := by
+  rintro ⟨j, k, n⟩ _ ⟨j', k', n'⟩ _ hab
+  by_cases hn : n = n'
+  · subst hn
+    refine disjoint_copy_index_images (Or.inl (@c.hDisjoint3 ⟨j, k⟩ ⟨j', k'⟩ ?_))
+    rintro ⟨⟩
+    exact hab rfl
+  · exact disjoint_copy_index_images (Or.inr hn)
+
+theorem inv_sqrt_copy_count_pos (j : Fin m) : 0 < 1 / √(c.q j) :=
+  one_div_pos.2 (Real.sqrt_pos.2 (Nat.cast_pos.2 (c.pos j)))
+
+def power2 : WeightedCopyFamily c.I (Σ j, Fin (c.q j) × ℕ) where
+  s := univ.sigma fun _ => univ ×ˢ W.s
+  j a := a.1
+  w a := W.w a.2.2 * (1 / √(c.q a.1))
+  φ a x := (x.move (c.g a.1 a.2.1).1).copyFiltration a.2.2
+  B a := (c.I' a.1 a.2.1).image (CoordSlot.copyIndex a.2.2)
+  pos _ ha := mul_pos (W.pos _ (mem_product.1 (mem_sigma.1 ha).2).2) (inv_sqrt_copy_count_pos c _)
+  copy a _ := (copy_filtration a.2.2 _).comp (disjoint_copy_move c a.1 a.2.1)
+  hDisjoint7 := pairwise_disjoint_power_supports c _
+
+theorem weighted_copies_pow_eq_power (hx : ∀ j, (x j).Adapted2 (c.I j)) : W.weightedCopies (c.pow x) = (power2 W c).weightedCopies (power2 W c).s x := by
+  have hy : ∀ a ∈ (univ : Finset (Σ j, Fin (c.q j))),
+      (((x a.1).move (c.g a.1 a.2).1).scale_transfer_props (1 / √(c.q a.1))).Adapted2 (c.I' a.1 a.2) :=
+    fun a _ => ((disjoint_copy_move c a.1 a.2).adapted2 (hx a.1)).scale_transfer_props (inv_sqrt_copy_count_pos c a.1)
+  have hPowEqSigma : c.pow x = PartitionPath.sum2 univ fun a : Σ j, Fin (c.q j) =>
+      ((x a.1).move (c.g a.1 a.2).1).scale_transfer_props (1 / √(c.q a.1)) := by
+    unfold DisjointCopySystem.pow
+    rw [PartitionPath.list_sum_of_fn_eq_sum, ← univ_sigma_univ, SigmaProd.sum_sigma2]
+    refine SigmaProd.sum_congr2 fun j _ => ?_
+    rw [PartitionPath.list_sum_of_fn_eq_sum, scale_sum _ _ (inv_sqrt_copy_count_pos c j)]
+  rw [hPowEqSigma, weighted_copies_sum_of_disjoint W hy fun _ _ _ _ hab => c.hDisjoint3 hab]
+  unfold WeightedCopyFamily.weightedCopies
+  rw [show (power2 W c).s = univ.sigma fun _ => univ ×ˢ W.s from rfl, SigmaProd.sum_sigma2, ← univ_sigma_univ,
+    SigmaProd.sum_sigma2]
+  refine SigmaProd.sum_congr2 fun j _ => ?_
+  rw [SigmaProd.sum_product2]
+  refine SigmaProd.sum_congr2 fun k _ => ?_
+  rw [W.weighted_copies_scale (inv_sqrt_copy_count_pos c j), SystemTransform.weightedCopies, scale_sum _ _ (inv_sqrt_copy_count_pos c j)]
+  refine SigmaProd.sum_congr2 fun n _ => ?_
+  rw [PartitionPath.scale_scale, mul_comm]
+  rfl
+
+end AuxiliaryTheory.SigmaProd

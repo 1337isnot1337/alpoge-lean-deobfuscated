@@ -82,22 +82,22 @@ private lemma annulus_cauchy_integral_formula [CompleteSpace E] {F : ℂ → E} 
   have hcont : ∀ t : ℝ, r < t → t < R → ContinuousOn F (sphere (0 : ℂ) t) := fun t h1 h2 =>
     hF.continuousOn.mono fun w hw => by
       rw [mem_sphere_zero_iff_norm] at hw; exact ⟨hw ▸ h1, hw ▸ h2⟩
-  have hNonzero : ∀ t : ℝ, t ≠ ‖z‖ → ∀ w ∈ sphere (0 : ℂ) t, w - z ≠ 0 := by
+  have hSubNe : ∀ t : ℝ, t ≠ ‖z‖ → ∀ w ∈ sphere (0 : ℂ) t, w - z ≠ 0 := by
     intro t ht w hw h
     rw [sub_eq_zero] at h; rw [mem_sphere_zero_iff_norm, h] at hw; exact ht hw.symm
   have hsplit : ∀ t : ℝ, 0 < t → r < t → t < R → t ≠ ‖z‖ →
       (∮ ζ in C(0, t), dslope F z ζ) =
         (∮ ζ in C(0, t), (ζ - z)⁻¹ • F ζ) - (∮ ζ in C(0, t), (ζ - z)⁻¹) • F z := by
-    intro t hPos12 htLower hSq hStable
+    intro t htNorm htLower htUpper hStable
     have hinv : ContinuousOn (fun ζ : ℂ => (ζ - z)⁻¹) (sphere (0 : ℂ) t) :=
-      (continuousOn_id.sub continuousOn_const).inv₀ (hNonzero t hStable)
+      (continuousOn_id.sub continuousOn_const).inv₀ (hSubNe t hStable)
     have h1 : CircleIntegrable (fun ζ => (ζ - z)⁻¹ • F ζ) 0 t :=
-      ContinuousOn.circleIntegrable hPos12.le (hinv.smul (hcont t htLower hSq))
+      ContinuousOn.circleIntegrable htNorm.le (hinv.smul (hcont t htLower htUpper))
     have h2 : CircleIntegrable (fun ζ => (ζ - z)⁻¹ • F z) 0 t :=
-      ContinuousOn.circleIntegrable hPos12.le (hinv.smul continuousOn_const)
+      ContinuousOn.circleIntegrable htNorm.le (hinv.smul continuousOn_const)
     rw [← circleIntegral.integral_smul_const, ← circleIntegral.integral_sub h1 h2]
-    refine circleIntegral.integral_congr hPos12.le fun w hw => ?_
-    rw [dslope_of_ne _ (sub_ne_zero.mp (hNonzero t hStable w hw)), slope_def_module, smul_sub]
+    refine circleIntegral.integral_congr htNorm.le fun w hw => ?_
+    rw [dslope_of_ne _ (sub_ne_zero.mp (hSubNe t hStable w hw)), slope_def_module, smul_sub]
   rw [hsplit ρ hRhoPos (hs.trans (hMidLt.trans hzρ)) hρ hzρ.ne', hsplit s hs0 hs
     ((hMidLt.trans hzρ).trans hρ) hMidLt.ne, circleIntegral.integral_sub_inv_of_mem_ball
     (mem_ball_zero_iff.2 hzρ)] at key
@@ -121,23 +121,23 @@ theorem exists_extension_of_vanishing_moments {E : Type*} [NormedAddCommGroup E]
   rcases lt_or_ge r 0 with hr0 | hr0
   · exact ⟨F, hF.mono fun z hz => ⟨hr0.trans_le (norm_nonneg z), mem_ball_zero_iff.1 hz⟩,
       fun z _ => rfl⟩
-  have hSphereBound : ∀ t : ℝ, r < t → t < R → sphere (0 : ℂ) t ⊆ {z : ℂ | r < ‖z‖ ∧ ‖z‖ < R} :=
+  have hSphereSub : ∀ t : ℝ, r < t → t < R → sphere (0 : ℂ) t ⊆ {z : ℂ | r < ‖z‖ ∧ ‖z‖ < R} :=
     fun t h1 h2 w hw => by rw [mem_sphere_zero_iff_norm] at hw; exact ⟨hw ▸ h1, hw ▸ h2⟩
-  have hEvalZero : ∀ s, r < s → s < R → ∀ n : ℕ, (∮ ζ in C(0, s), ζ ^ n • F ζ) = 0 := by
-    intro s hs1 hSqrtLe4 n
+  have hIntegralZero : ∀ s, r < s → s < R → ∀ n : ℕ, (∮ ζ in C(0, s), ζ ^ n • F ζ) = 0 := by
+    intro s hs1 hsR n
     have hd : DifferentiableOn ℂ (fun ζ => ζ ^ n • F ζ) {z : ℂ | r < ‖z‖ ∧ ‖z‖ < R} :=
       DifferentiableOn.smul (by fun_prop) hF
     have hs0 : 0 < s := hr0.trans_lt hs1
     rcases le_total s 1 with hs | hs
     · rw [← circle_integral_eq_on_annulus hd hs1 hs0 hR hs]; exact h n
-    · rw [circle_integral_eq_on_annulus hd hr one_pos hSqrtLe4 hs]; exact h n
+    · rw [circle_integral_eq_on_annulus hd hr one_pos hsR hs]; exact h n
   set ρ : ℂ → ℝ := fun z => (max ‖z‖ 1 + R) / 2 with hRhoDef
   have hmax : ∀ z : ℂ, ‖z‖ < R → max ‖z‖ 1 < R := fun z hz => max_lt hz hR
-  have hRhoIneq : ∀ z : ℂ, ‖z‖ < R → 1 < ρ z := fun z hz => by
+  have hRhoGtOne : ∀ z : ℂ, ‖z‖ < R → 1 < ρ z := fun z hz => by
     have := hmax z hz; have := le_max_right ‖z‖ 1; simp only [hRhoDef]; linarith
-  have hRhoAux : ∀ z : ℂ, ‖z‖ < R → ρ z < R := fun z hz => by
+  have hRhoLtR : ∀ z : ℂ, ‖z‖ < R → ρ z < R := fun z hz => by
     have := hmax z hz; simp only [hRhoDef]; linarith
-  have hRhoBound17 : ∀ z : ℂ, ‖z‖ < R → ‖z‖ < ρ z := fun z hz => by
+  have hNormLtRho : ∀ z : ℂ, ‖z‖ < R → ‖z‖ < ρ z := fun z hz => by
     have := hmax z hz; have := le_max_left ‖z‖ 1; simp only [hRhoDef]; linarith
   have hindep : ∀ z : ℂ, ∀ a b : ℝ, ‖z‖ < a → 1 < a → a ≤ b → b < R →
       (∮ ζ in C(0, b), (ζ - z)⁻¹ • F ζ) = ∮ ζ in C(0, a), (ζ - z)⁻¹ • F ζ := by
@@ -151,33 +151,33 @@ theorem exists_extension_of_vanishing_moments {E : Type*} [NormedAddCommGroup E]
   refine ⟨fun z => (2 * π * I : ℂ)⁻¹ • ∮ ζ in C(0, ρ z), (ζ - z)⁻¹ • F ζ, ?_, ?_⟩
   · intro z0 hzNeZero3
     rw [mem_ball_zero_iff] at hzNeZero3
-    have hRhoPos : 0 < ρ z0 := zero_lt_one.trans (hRhoIneq z0 hzNeZero3)
+    have hRhoPos : 0 < ρ z0 := zero_lt_one.trans (hRhoGtOne z0 hzNeZero3)
     have hci : CircleIntegrable F 0 (ρ z0) := ContinuousOn.circleIntegrable hRhoPos.le
-      (hF.continuousOn.mono (hSphereBound _ (hr.trans (hRhoIneq z0 hzNeZero3)) (hRhoAux z0 hzNeZero3)))
+      (hF.continuousOn.mono (hSphereSub _ (hr.trans (hRhoGtOne z0 hzNeZero3)) (hRhoLtR z0 hzNeZero3)))
     have hc0 : (((ρ z0).toNNReal : NNReal) : ℝ) = ρ z0 := Real.coe_toNNReal _ hRhoPos.le
     have hps := hasFPowerSeriesOn_cauchy_integral (c := 0) (R := (ρ z0).toNNReal)
       (by rw [hc0]; exact hci) (by rwa [Real.toNNReal_pos])
     have hd := (hps.analyticAt_of_mem (by
-      rw [Metric.eball_coe, hc0]; exact mem_ball_zero_iff.2 (hRhoBound17 z0 hzNeZero3))).differentiableAt
+      rw [Metric.eball_coe, hc0]; exact mem_ball_zero_iff.2 (hNormLtRho z0 hzNeZero3))).differentiableAt
     rw [hc0] at hd
     refine (hd.congr_of_eventuallyEq ?_).differentiableWithinAt
     have hnhds : {w : ℂ | ‖w‖ < ρ z0 ∧ ‖w‖ < R} ∈ 𝓝 z0 :=
       ((isOpen_lt continuous_norm continuous_const).inter
-        (isOpen_lt continuous_norm continuous_const)).mem_nhds ⟨hRhoBound17 z0 hzNeZero3, hzNeZero3⟩
+        (isOpen_lt continuous_norm continuous_const)).mem_nhds ⟨hNormLtRho z0 hzNeZero3, hzNeZero3⟩
     filter_upwards [hnhds] with w hw
     congr 1
     rcases le_total (ρ w) (ρ z0) with hle | hle
-    · exact (hindep w _ _ (hRhoBound17 w hw.2) (hRhoIneq w hw.2) hle (hRhoAux z0 hzNeZero3)).symm
-    · exact hindep w _ _ hw.1 (hRhoIneq z0 hzNeZero3) hle (hRhoAux w hw.2)
+    · exact (hindep w _ _ (hNormLtRho w hw.2) (hRhoGtOne w hw.2) hle (hRhoLtR z0 hzNeZero3)).symm
+    · exact hindep w _ _ hw.1 (hRhoGtOne z0 hzNeZero3) hle (hRhoLtR w hw.2)
   · intro z hz
     obtain ⟨h1, h2⟩ := hz
     have hs : r < (r + ‖z‖) / 2 := by linarith
     have hs0 : 0 < (r + ‖z‖) / 2 := by linarith
     have hMidLt : (r + ‖z‖) / 2 < ‖z‖ := by linarith
-    have key := annulus_cauchy_integral_formula hF hs hs0 hMidLt (hRhoBound17 z h2) (hRhoAux z h2)
+    have key := annulus_cauchy_integral_formula hF hs hs0 hMidLt (hNormLtRho z h2) (hRhoLtR z h2)
     have hci : CircleIntegrable F 0 ((r + ‖z‖) / 2) := ContinuousOn.circleIntegrable hs0.le
-      (hF.continuousOn.mono (hSphereBound _ hs (hMidLt.trans h2)))
-    rw [exterior_integral_zero_of_moments hci hs0 hMidLt (hEvalZero _ hs (hMidLt.trans h2)), sub_zero] at key
+      (hF.continuousOn.mono (hSphereSub _ hs (hMidLt.trans h2)))
+    rw [exterior_integral_zero_of_moments hci hs0 hMidLt (hIntegralZero _ hs (hMidLt.trans h2)), sub_zero] at key
     show (2 * π * I : ℂ)⁻¹ • _ = F z
     rw [← key, smul_smul, inv_mul_cancel₀ two_pi_I_ne_zero, one_smul]
 

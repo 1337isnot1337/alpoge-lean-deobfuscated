@@ -17,12 +17,12 @@ open CategoryTheory AlgebraicGeometry
 namespace SchemeGeometry
 
 private theorem transition_refl4 {X : Scheme.{u}} (u : BlowupSequence2 X) {a : ℕ}
-    (h : a ≤ a) : u.dropUnit h = 𝟙 (u.modelOver a) := by
+    (h : a ≤ a) : u.dropUnit h = 𝟙 (u.obj2 a) := by
   have h0 : (CategoryTheory.homOfLE h).op = 𝟙 (Opposite.op a) := rfl
   rw [u.transition_eq_tower_map, h0, CategoryTheory.Functor.map_id]
 
 theorem BlowupSequence2.iso_commutes_transition {X : Scheme.{u}} (s t : BlowupSequence2 X) (L : ℕ)
-    (e : ∀ i : ℕ, i ≤ L → (s.modelOver i ≅ t.modelOver i))
+    (e : ∀ i : ℕ, i ≤ L → (s.obj2 i ≅ t.obj2 i))
     (hIndexLe9 : ∀ i : ℕ, ∀ hi : i < L,
       (e (i + 1) hi).hom ≫ t.stepMap2 i = s.stepMap2 i ≫ (e i hi.le).hom) :
     ∀ a b : ℕ, ∀ hab : a ≤ b, ∀ hb : b ≤ L,
@@ -31,8 +31,8 @@ theorem BlowupSequence2.iso_commutes_transition {X : Scheme.{u}} (s t : BlowupSe
   induction b, hab using Nat.le_induction with
   | base =>
       intro hb
-      have ht : t.dropUnit (le_refl a) = 𝟙 (t.modelOver a) := transition_refl4 t (le_refl a)
-      have hs : s.dropUnit (le_refl a) = 𝟙 (s.modelOver a) := transition_refl4 s (le_refl a)
+      have ht : t.dropUnit (le_refl a) = 𝟙 (t.obj2 a) := transition_refl4 t (le_refl a)
+      have hs : s.dropUnit (le_refl a) = 𝟙 (s.obj2 a) := transition_refl4 s (le_refl a)
       rw [ht, hs, Category.comp_id, Category.id_comp]
   | succ n hn ih =>
       intro hb
@@ -43,7 +43,7 @@ theorem BlowupSequence2.iso_commutes_transition {X : Scheme.{u}} (s t : BlowupSe
       simp
 
 theorem BlowupSequence2.iso_commutes_projection {X : Scheme.{u}} (s t : BlowupSequence2 X) (L : ℕ)
-    (e : ∀ i : ℕ, i ≤ L → (s.modelOver i ≅ t.modelOver i))
+    (e : ∀ i : ℕ, i ≤ L → (s.obj2 i ≅ t.obj2 i))
     (hIndexLe9 : ∀ i : ℕ, ∀ hi : i < L,
       (e (i + 1) hi).hom ≫ t.stepMap2 i = s.stepMap2 i ≫ (e i hi.le).hom)
     (hResidualZero : (e 0 (Nat.zero_le _)).hom ≫ t.isoZero.hom = s.isoZero.hom) :
@@ -56,7 +56,7 @@ theorem BlowupSequence2.iso_commutes_projection {X : Scheme.{u}} (s t : BlowupSe
 
 theorem isPullback_transition {X' X : Scheme.{u}}
     (t : BlowupSequence2 X') (s : BlowupSequence2 X) (L : ℕ)
-    (σ : ∀ i : ℕ, i ≤ L → (t.modelOver i ⟶ s.modelOver i))
+    (σ : ∀ i : ℕ, i ≤ L → (t.obj2 i ⟶ s.obj2 i))
     (hIndexLe9 : ∀ i : ℕ, ∀ hi : i < L,
       IsPullback (σ (i + 1) hi) (t.stepMap2 i) (s.stepMap2 i) (σ i hi.le)) :
     ∀ a b : ℕ, ∀ hab : a ≤ b, ∀ hb : b ≤ L,
@@ -80,7 +80,7 @@ theorem isPullback_transition {X' X : Scheme.{u}}
 
 theorem isPullback_projection {X' X : Scheme.{u}} (g : X' ⟶ X)
     (t : BlowupSequence2 X') (s : BlowupSequence2 X) (L : ℕ)
-    (σ : ∀ i : ℕ, i ≤ L → (t.modelOver i ⟶ s.modelOver i))
+    (σ : ∀ i : ℕ, i ≤ L → (t.obj2 i ⟶ s.obj2 i))
     (hResidualZero : σ 0 (Nat.zero_le _) ≫ s.isoZero.hom = t.isoZero.hom ≫ g)
     (hIndexLe9 : ∀ i : ℕ, ∀ hi : i < L,
       IsPullback (σ (i + 1) hi) (t.stepMap2 i) (s.stepMap2 i) (σ i hi.le)) :
@@ -98,7 +98,7 @@ theorem isPullback_projection {X' X : Scheme.{u}} (g : X' ⟶ X)
 theorem surjective_stage_of_surjective_base {X' X : Scheme.{u}} (g : X' ⟶ X)
     [AlgebraicGeometry.Surjective g]
     (t : BlowupSequence2 X') (s : BlowupSequence2 X) (L : ℕ)
-    (σ : ∀ i : ℕ, i ≤ L → (t.modelOver i ⟶ s.modelOver i))
+    (σ : ∀ i : ℕ, i ≤ L → (t.obj2 i ⟶ s.obj2 i))
     (hResidualZero : σ 0 (Nat.zero_le _) ≫ s.isoZero.hom = t.isoZero.hom ≫ g)
     (hIndexLe9 : ∀ i : ℕ, ∀ hi : i < L,
       IsPullback (σ (i + 1) hi) (t.stepMap2 i) (s.stepMap2 i) (σ i hi.le)) :
@@ -183,7 +183,7 @@ private theorem step_comp_projection {X : Scheme.{u}} (s : BlowupSequence2 X) (i
     s.stepMap2 i ≫ s.structureMap2 i = s.structureMap2 (i + 1) := by
   rw [BlowupSequence2.step_eq_transition, BlowupSequence2.transition_comp_structure_map]
 
-theorem unique2 {X' X : Scheme.{u}} {g : X' ⟶ X}
+theorem unique_up_to_iso {X' X : Scheme.{u}} {g : X' ⟶ X}
     {t t' : BlowupSequence2 X'} {s : BlowupSequence2 X}
     (h : IsSequencePullback g t s) (h' : IsSequencePullback g t' s) :
     t.IsSequenceIso t' := by
@@ -196,7 +196,7 @@ theorem unique2 {X' X : Scheme.{u}} {g : X' ⟶ X}
   have hB : ∀ i : ℕ, ∀ hi : i ≤ t'.length,
       IsPullback (τ i hi) (t'.structureMap2 i) (s.structureMap2 i) g :=
     isPullback_projection g t' s t'.length τ hz' hp'
-  have key : ∀ i : ℕ, ∀ hi : i ≤ t.length, ∃ e : t.modelOver i ≅ t'.modelOver i,
+  have key : ∀ i : ℕ, ∀ hi : i ≤ t.length, ∃ e : t.obj2 i ≅ t'.obj2 i,
       e.hom ≫ τ i (hi.trans hlen) = σ i hi ∧ e.hom ≫ t'.structureMap2 i = t.structureMap2 i :=
     fun i hi =>
       ⟨(hA i hi).isoIsPullback _ _ (hB i (hi.trans hlen)),
@@ -209,12 +209,12 @@ theorem unique2 {X' X : Scheme.{u}} {g : X' ⟶ X}
   · intro i hi
     have hiLt5 : i < t'.length := lt_of_lt_of_le hi hlen
     refine (hB i (hi.le.trans hlen)).hom_ext ?_ ?_
-    · have hWidthBound : τ (i + 1) hiLt5 ≫ s.stepMap2 i = t'.stepMap2 i ≫ τ i hiLt5.le :=
+    · have hSquareTau : τ (i + 1) hiLt5 ≫ s.stepMap2 i = t'.stepMap2 i ≫ τ i hiLt5.le :=
         (hp' i hiLt5).w
-      have two_mul_dist_le_of_geodesics : σ (i + 1) hi ≫ s.stepMap2 i = t.stepMap2 i ≫ σ i hi.le := (hp i hi).w
-      rw [Category.assoc, Category.assoc, ← hWidthBound, he1 i hi.le, ← Category.assoc,
+      have hSquareSigma : σ (i + 1) hi ≫ s.stepMap2 i = t.stepMap2 i ≫ σ i hi.le := (hp i hi).w
+      rw [Category.assoc, Category.assoc, ← hSquareTau, he1 i hi.le, ← Category.assoc,
         he1 (i + 1) hi]
-      exact two_mul_dist_le_of_geodesics
+      exact hSquareSigma
     · rw [Category.assoc, Category.assoc, step_comp_projection t' i,
         hProjEq10 (i + 1) hi, hProjEq10 i hi.le, step_comp_projection t i]
   · intro i hi

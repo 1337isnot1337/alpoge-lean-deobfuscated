@@ -10,8 +10,7 @@ import P.Arithmetic.S.SquarefreeFormHeightAndShearStatements
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField
-    ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.Poly3
 
 def GraphWittFamilyMap : Prop :=
   ∀ (R S : Type) [CommRing R] [CommRing S] (f : R →+* S) (r K : ℕ) (G : MvPolynomial (Fin 2) R)
@@ -31,34 +30,33 @@ def LogHouseProductAndNormBounds : Prop :=
 def FrobeniusPowerNonvanishing : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] {ι : Type} (n : ℕ) (z : ι → ResidueClosureWittVectors p) (a : ι) (E : ℕ), 0 < n →
       IsUnit (z a) →
-    ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) z (wittFrobeniusSubstitution p (fun _ : ι =>
-        n) (PrimeCoordinates.PrimeFieldClosure p) (X a ^ E)) ≠ 0
+    ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) z (wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (X a ^ E)) ≠ 0
 
 def BoundedShearBezout : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (q j : ℕ) (G : MvPolynomial (Fin 2) (𝓞 F)) (B : ℝ), 1 ≤ q →
       G.IsHomogeneous q →
     Squarefree (map (algebraMap (𝓞 F) F) G) → eval ![0, 1] (shearPolynomial j G) ≠ 0 → 0 ≤ B →
     (∀ i, logHouse ((shearPolynomial j G).coeff i) ≤ B) →
-    ∃ (Target2 : 𝓞 F) (u w : Polynomial (𝓞 F)), Target2 ≠ 0 ∧
+    ∃ (disc2 : 𝓞 F) (u w : Polynomial (𝓞 F)), disc2 ≠ 0 ∧
       u * dehomogenizeAtFirstOne (shearPolynomial j G) + w * Polynomial.derivative (dehomogenizeAtFirstOne (shearPolynomial j G)) =
-          Polynomial.C Target2 ∧
-      logHouse Target2 ≤ 8 * q ^ 2 * (B + 1)
+          Polynomial.C disc2 ∧
+      logHouse disc2 ≤ 8 * q ^ 2 * (B + 1)
 
 def WittFactorizationOfBezout : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* ResidueClosureWittVectors p) (q : ℕ)
-    (G : MvPolynomial (Fin 2) (𝓞 F)) (Target2 : 𝓞 F) (u w : Polynomial (𝓞 F)), 1 ≤ q →
+    (G : MvPolynomial (Fin 2) (𝓞 F)) (disc2 : 𝓞 F) (u w : Polynomial (𝓞 F)), 1 ≤ q →
         G.IsHomogeneous q →
-    u * dehomogenizeAtFirstOne G + w * Polynomial.derivative (dehomogenizeAtFirstOne G) = Polynomial.C Target2 →
+    u * dehomogenizeAtFirstOne G + w * Polynomial.derivative (dehomogenizeAtFirstOne G) = Polynomial.C disc2 →
         IsUnit (σ (eval ![0, 1] G)) →
-    IsUnit (σ Target2) → ∃ θ : Fin q → ResidueClosureWittVectors p, Function.Injective (fun v => (θ v).coeff 0) ∧
+    IsUnit (σ disc2) → ∃ θ : Fin q → ResidueClosureWittVectors p, Function.Injective (fun v => (θ v).coeff 0) ∧
       map σ G = splitBinaryForm (σ (eval ![0, 1] G)) θ
 
-def radicalInstanceSize (s : ℕ) (nf kf : ℕ → ℕ) (q n : ℕ) : ℕ :=
-  requiredInstanceSize s (nf (auxiliaryLength s q n)) (kf (auxiliaryLength s q n)) 1 q n
+def radicalInstanceSize (s : ℕ) (kb2 kf : ℕ → ℕ) (q n : ℕ) : ℕ :=
+  requiredInstanceSize s (kb2 (auxiliaryLength s q n)) (kf (auxiliaryLength s q n)) 1 q n
 
-def radicalBoundParameter (B : ℕ → ℕ) (s : ℕ) (nf kf : ℕ → ℕ) (q n : ℕ) : ℕ :=
-  100 * (q + exponentR2 q n) ^ 5 * (3 * initialNumeratorDegree q s (auxiliaryLength s q n) (nf (auxiliaryLength s q n)) + 9 + B
-      (radicalInstanceSize s nf kf q n)) +
-    B (radicalInstanceSize s nf kf q n)
+def radicalBoundParameter (B : ℕ → ℕ) (s : ℕ) (kb2 kf : ℕ → ℕ) (q n : ℕ) : ℕ :=
+  100 * (q + exponentR2 q n) ^ 5 * (3 * initialNumeratorDegree q s (auxiliaryLength s q n) (kb2 (auxiliaryLength s q n)) + 9 + B
+      (radicalInstanceSize s kb2 kf q n)) +
+    B (radicalInstanceSize s kb2 kf q n)
 
 end ArithmeticCore.NumberFields.CoordDual

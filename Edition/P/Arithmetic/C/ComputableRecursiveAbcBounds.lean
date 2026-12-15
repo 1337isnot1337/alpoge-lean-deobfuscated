@@ -107,8 +107,8 @@ theorem computable_minimum_size : Computable uniformSizeBound := by
   have field : Computable (FactorizationLift.liftedSizeBound primitiveElementSizeBound) := computable_nat_add ((computable_partial_sum hP).comp hI) hI
   have values : Computable orbitQuotientSize := hF.comp (computable_nat_add (computable_nat_add (computable_nat_mul (computable_nat_const 2) comp_same_of_exactWeight) (computable_nat_const 1)) hS)
   have u₁ : Computable fun b => orbitQuotientSize b + 2 * b + 2 := computable_nat_add (computable_nat_add values (computable_nat_mul (computable_nat_const 2) comp_same_of_exactWeight)) (computable_nat_const 2)
-  have secondVolume := computable_nat_add (hF.comp u₁) u₁
-  have family : Computable (SlotSmallness.slotSizeBound DerivationBounds.combinedDerivationBound orbitQuotientSize) := computable_nat_add (hF.comp secondVolume) secondVolume
+  have hU1Comp := computable_nat_add (hF.comp u₁) u₁
+  have family : Computable (SlotSmallness.slotSizeBound DerivationBounds.combinedDerivationBound orbitQuotientSize) := computable_nat_add (hF.comp hU1Comp) hU1Comp
   have v₀ : Computable fun b : ℕ => 2 * (b * b + b) := computable_nat_mul (computable_nat_const 2) (computable_nat_add (computable_nat_mul comp_same_of_exactWeight comp_same_of_exactWeight) comp_same_of_exactWeight)
   have v₁ := computable_nat_add (computable_nat_add comp_same_of_exactWeight v₀) (computable_nat_mul comp_same_of_exactWeight v₀)
   have v₂ := computable_nat_add (hC.comp v₁) v₁
@@ -125,10 +125,10 @@ theorem computable_minimum_size : Computable uniformSizeBound := by
 
 theorem computable_abc_bound {ackermannBound2 : ℕ → ℕ} {dyadicThreshold : ℕ → ℕ → ℕ} (hk : Computable ackermannBound2) (ht : Computable₂ dyadicThreshold) :
     Computable₂ (sharpHeightThreshold ackermannBound2 dyadicThreshold) := by
-  obtain ⟨hDataZ, hH, hD, -, -, -, -, -, -, -, hF⟩ := computable_auxiliary_height_bounds
+  obtain ⟨hA, hH, hD, -, -, -, -, -, -, -, hF⟩ := computable_auxiliary_height_bounds
   have hG : Computable (cumulativeBound3 QuantitativeMatrixDescent.relationHeightExponent HeightBounds8.coordinateHeightFactor2 uniformSizeBound
       fun b => ackermannBound2 (modelTranslationInputSize b)) :=
-    computable_partial_sum (computable_nat_add (computable_nat_add (computable_nat_add (computable_nat_add (computable_nat_add hD hDataZ) hH) computable_minimum_size) (hk.comp hF))
+    computable_partial_sum (computable_nat_add (computable_nat_add (computable_nat_add (computable_nat_add (computable_nat_add hD hA) hH) computable_minimum_size) (hk.comp hF))
       (computable_nat_mul (computable_nat_const 100) (computable_nat_pow (computable_nat_add comp_same_of_exactWeight (computable_nat_const 1)) (computable_nat_const 5))))
   have hF₁ : Computable fun p : ℕ × ℕ => modelTranslationInputSize p.1 := hF.comp Computable.fst
   have hT : Computable₂ fun b m => 2 * rescaledThreshold modelTranslationInputSize dyadicThreshold b m :=

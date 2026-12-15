@@ -177,7 +177,7 @@ theorem log_house_mul_charpoly_coeff_le {δ m : ℕ} {Λ L : ℝ} (M : ImportedM
             · simpa [hs, Units.smul_def, house_sum_neg] using hCharmatrixProdSizeBound
       _ = N.factorial * (1 + E) ^ N := by simp [hN, Fintype.card_perm, Fintype.card_fin]
   have hδ : (N : ℝ) ≤ δ := by exact_mod_cast M.degree
-  have hAddOneLeExp : ∀ x : ℝ, 0 ≤ x → x + 1 ≤ Real.exp x := fun x _ => by linarith [Real.add_one_le_exp x]
+  have hExpGe : ∀ x : ℝ, 0 ≤ x → x + 1 ≤ Real.exp x := fun x _ => by linarith [Real.add_one_le_exp x]
   have hHLeExp : H ≤ Real.exp (2 + 6 * δ + Λ) := by
     have hs := house_sum_le_of_sized M.sized.1
     push_cast at hs
@@ -185,7 +185,7 @@ theorem log_house_mul_charpoly_coeff_le {δ m : ℕ} {Λ L : ℝ} (M : ImportedM
       have h2 : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
       have hDeltaAddOneCubeLeExp : ((δ : ℝ) + 1) ^ 3 ≤ Real.exp (3 * δ) := by
         rw [show (3 : ℝ) * δ = ((3 : ℕ) : ℝ) * δ by norm_num, Real.exp_nat_mul]
-        exact pow_le_pow_left₀ (by positivity) (hAddOneLeExp _ (by positivity)) 3
+        exact pow_le_pow_left₀ (by positivity) (hExpGe _ (by positivity)) 3
       calc (2 : ℝ) * δ ^ 3 + 1 ≤ 2 * (δ + 1) ^ 3 := by
             rw [← sub_nonneg]; ring_nf; positivity
         _ ≤ Real.exp 1 * Real.exp (3 * δ) := mul_le_mul h2 hDeltaAddOneCubeLeExp (by positivity) (by positivity)
@@ -196,7 +196,7 @@ theorem log_house_mul_charpoly_coeff_le {δ m : ℕ} {Λ L : ℝ} (M : ImportedM
         rw [← Real.exp_nat_mul, ← Real.exp_add]; push_cast; ring_nf
   have hSizeALeExp : houseSum A ≤ Real.exp (2 * m + L) := by
     calc houseSum A ≤ ((m : ℝ) + 1) ^ 2 * Real.exp L := by exact_mod_cast house_sum_le_of_sized hA
-      _ ≤ Real.exp m ^ 2 * Real.exp L := by gcongr; exact hAddOneLeExp _ (by positivity)
+      _ ≤ Real.exp m ^ 2 * Real.exp L := by gcongr; exact hExpGe _ (by positivity)
       _ = Real.exp (2 * m + L) := by
         rw [← Real.exp_nat_mul, ← Real.exp_add]; push_cast; ring_nf
   set c : ℝ := 3 + 6 * δ + Λ with hc
@@ -214,7 +214,7 @@ theorem log_house_mul_charpoly_coeff_le {δ m : ℕ} {Λ L : ℝ} (M : ImportedM
         rw [← Real.exp_nat_mul, ← Real.exp_add]; push_cast; ring_nf
   have hFactorialLeExp : (N.factorial : ℝ) ≤ Real.exp (N * N) := by
     calc (N.factorial : ℝ) ≤ (N : ℝ) ^ N := by exact_mod_cast Nat.factorial_le_pow N
-      _ ≤ Real.exp N ^ N := pow_le_pow_left₀ (by positivity) (by linarith [hAddOneLeExp N (by positivity)]) N
+      _ ≤ Real.exp N ^ N := pow_le_pow_left₀ (by positivity) (by linarith [hExpGe N (by positivity)]) N
       _ = Real.exp (N * N) := by rw [← Real.exp_nat_mul]
   have hFactorialMulPowLeExp : (N.factorial : ℝ) * (1 + E) ^ N ≤ Real.exp ((m + δ + 2) ^ 5 * (L + Λ + 1)) := by
     calc (N.factorial : ℝ) * (1 + E) ^ N ≤ Real.exp (N * N) * Real.exp F ^ N :=

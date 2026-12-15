@@ -56,30 +56,30 @@ theorem exists_gluing_of_open_immersions [IsOpenImmersion (hFixPair R φ)] [IsOp
   · change Set.range (colimit.ι (span (hFixPair R φ) (overlapToInverseChart R φ)) WalkingSpan.left) ∪
       Set.range (colimit.ι (span (hFixPair R φ) (overlapToInverseChart R φ)) WalkingSpan.right) = Set.univ
     refine Set.eq_univ_of_forall fun x ↦ ?_
-    obtain ⟨i, residue_partition_sum_mem, rfl⟩ :=
+    obtain ⟨i, preimagePt2, rfl⟩ :=
       Scheme.IsLocallyDirected.ι_jointly_surjective (span (hFixPair R φ) (overlapToInverseChart R φ)) x
     rcases i with _ | _ | _
-    · refine Or.inl ⟨hFixPair R φ residue_partition_sum_mem, ?_⟩
+    · refine Or.inl ⟨hFixPair R φ preimagePt2, ?_⟩
       rw [← Scheme.Hom.comp_apply]
-      exact congrArg (fun h ↦ h residue_partition_sum_mem) (colimit.w (span (hFixPair R φ) (overlapToInverseChart R φ))
+      exact congrArg (fun h ↦ h preimagePt2) (colimit.w (span (hFixPair R φ) (overlapToInverseChart R φ))
         (WidePushoutShape.Hom.init WalkingPair.left))
-    · exact Or.inl ⟨residue_partition_sum_mem, rfl⟩
-    · exact Or.inr ⟨residue_partition_sum_mem, rfl⟩
+    · exact Or.inl ⟨preimagePt2, rfl⟩
+    · exact Or.inr ⟨preimagePt2, rfl⟩
   · refine IsOpenImmersion.isPullback (hFixPair R φ) (overlapToInverseChart R φ) _ _ pushout.condition.symm ?_
     ext x
     rw [SetLike.mem_coe, SetLike.mem_coe, Scheme.Hom.mem_preimage,
       Scheme.Hom.mem_opensRange, Scheme.Hom.mem_opensRange]
     constructor
     · rintro ⟨y, hy⟩
-      obtain ⟨k, bounds_pull, fj, z, rfl, rfl⟩ := (Scheme.IsLocallyDirected.ι_eq_ι_iff
+      obtain ⟨k, hik, fj, z, rfl, rfl⟩ := (Scheme.IsLocallyDirected.ι_eq_ι_iff
         (span (hFixPair R φ) (overlapToInverseChart R φ)) (i := WalkingSpan.left) (j := WalkingSpan.right)).mp hy
       rcases k with _ | _ | _
-      · change WidePushoutShape.Hom _ _ at bounds_pull fj
-        cases bounds_pull; cases fj; exact ⟨z, rfl⟩
+      · change WidePushoutShape.Hom _ _ at hik fj
+        cases hik; cases fj; exact ⟨z, rfl⟩
       · change WidePushoutShape.Hom _ _ at fj
         cases fj
-      · change WidePushoutShape.Hom _ _ at bounds_pull
-        cases bounds_pull
+      · change WidePushoutShape.Hom _ _ at hik
+        cases hik
     · rintro ⟨y, rfl⟩
       refine ⟨hFixPair R φ y, ?_⟩
       rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, pushout.condition]
@@ -87,8 +87,8 @@ theorem exists_gluing_of_open_immersions [IsOpenImmersion (hFixPair R φ)] [IsOp
 end presentation_exists
 
 theorem presentation_exists : PresentationImplication := by
-  intro closure_chart_facts R K _ _ _ φ hφ
-  obtain ⟨-, h1, h2⟩ := closure_chart_facts R K φ hφ
+  intro hAll R K _ _ _ φ hφ
+  obtain ⟨-, h1, h2⟩ := hAll R K φ hφ
   open ArithmeticCore.SmoothCurveData.presentation_exists in exact exists_gluing_of_open_immersions R φ
 
 end ArithmeticCore.SmoothCurveData

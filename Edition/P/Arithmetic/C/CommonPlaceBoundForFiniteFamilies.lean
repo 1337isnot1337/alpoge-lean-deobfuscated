@@ -30,13 +30,13 @@ private lemma exists_pos_nat_mul_isIntegral (x : F) : ∃ D : ℕ, 0 < D ∧ IsI
 
 private lemma exists_denominator_and_infinite_bound (x : F) :
     ∃ K : ℕ, 0 < K ∧ IsIntegral ℤ ((K : F) * x) ∧ ∀ v : InfinitePlace F, v x ≤ K := by
-  obtain ⟨D, hD, hCoeff2⟩ := exists_pos_nat_mul_isIntegral x
+  obtain ⟨D, hD, hDx⟩ := exists_pos_nat_mul_isIntegral x
   obtain ⟨M, hM⟩ := exists_nat_ge (∑ v : InfinitePlace F, v x)
   refine ⟨D * (M + 1), Nat.mul_pos hD M.succ_pos, ?_, fun v => ?_⟩
   · have h : ((D * (M + 1) : ℕ) : F) * x = (((M + 1 : ℕ) : ℤ) : F) * ((D : F) * x) := by
       push_cast; ring
     rw [h]
-    exact (is_integral_int_cast _).mul hCoeff2
+    exact (is_integral_int_cast _).mul hDx
   · have h1 : v x ≤ M :=
       (Finset.single_le_sum (fun u _ => apply_nonneg u x) (Finset.mem_univ v)).trans hM
     have h2 : (M : ℝ) ≤ ((D * (M + 1) : ℕ) : ℝ) := by

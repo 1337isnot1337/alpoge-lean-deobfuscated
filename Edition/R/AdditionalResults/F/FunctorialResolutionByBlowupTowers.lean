@@ -36,18 +36,18 @@ namespace BlowupSequence2
 
 variable {X : Scheme.{u}}
 
-abbrev modelOver (s : BlowupSequence2 X) (i : ℕ) : Scheme.{u} := s.expTower.obj (op i)
+abbrev obj2 (s : BlowupSequence2 X) (i : ℕ) : Scheme.{u} := s.expTower.obj (op i)
 
-def dropUnit (s : BlowupSequence2 X) {i i' : ℕ} (h : i ≤ i') : s.modelOver i' ⟶ s.modelOver i :=
+def dropUnit (s : BlowupSequence2 X) {i i' : ℕ} (h : i ≤ i') : s.obj2 i' ⟶ s.obj2 i :=
   s.expTower.map (homOfLE h).op
 
-def stepMap2 (s : BlowupSequence2 X) (i : ℕ) : s.modelOver (i + 1) ⟶ s.modelOver i :=
+def stepMap2 (s : BlowupSequence2 X) (i : ℕ) : s.obj2 (i + 1) ⟶ s.obj2 i :=
   s.dropUnit (Nat.le_succ i)
 
-def structureMap2 (s : BlowupSequence2 X) (i : ℕ) : s.modelOver i ⟶ X :=
+def structureMap2 (s : BlowupSequence2 X) (i : ℕ) : s.obj2 i ⟶ X :=
   s.dropUnit (Nat.zero_le i) ≫ s.isoZero.hom
 
-abbrev top (s : BlowupSequence2 X) : Scheme.{u} := s.modelOver s.length
+abbrev top (s : BlowupSequence2 X) : Scheme.{u} := s.obj2 s.length
 
 def finalMap (s : BlowupSequence2 X) : s.top ⟶ X := s.structureMap2 s.length
 
@@ -93,7 +93,7 @@ def isPullbackAfterOmittingEmptyCenters {X X' : Scheme.{u}} (φ : X' ⟶ X) (s' 
     Prop :=
   ∃ (r : ℕ → ℕ)
     (e : ∀ i, i ≤ s'.length →
-      @CategoryTheory.Iso Scheme.{u} _ (s'.modelOver i) (pullback φ (s.structureMap2 (r i)))),
+      @CategoryTheory.Iso Scheme.{u} _ (s'.obj2 i) (pullback φ (s.structureMap2 (r i)))),
     (∀ i, i < s'.length → r i < s.length) ∧
     (∀ i j, j ≤ s'.length → i < j → r i < r j) ∧
     r s'.length = s.length ∧

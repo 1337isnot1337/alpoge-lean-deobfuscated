@@ -48,8 +48,8 @@ private theorem primitive_model_of_integral_short (A B : ℤ) (h : discriminantF
     exact lt_mul_left (Int.natAbs_pos.2 h') (Nat.one_lt_pow (by norm_num) hp.one_lt)
   obtain ⟨A'', B'', hr, hd, hc⟩ := ih _ hlt A' B' h' rfl
   refine ⟨A'', B'', hr, hd, hc.trans ?_⟩
-  have hScale9 := short_curve_class_scale (A' : ℚ) (B' : ℚ) (d := (p : ℚ)) (by exact_mod_cast hp.ne_zero)
-  simpa [shortWeierstrassCurve] using hScale9.symm
+  have hScaled := short_curve_class_scale (A' : ℚ) (B' : ℚ) (d := (p : ℚ)) (by exact_mod_cast hp.ne_zero)
+  simpa [shortWeierstrassCurve] using hScaled.symm
 
 theorem primitive_short_model_exists : PrimitiveShortModelExistence := by
   intro E hE
@@ -68,7 +68,7 @@ theorem primitive_short_model_exists : PrimitiveShortModelExistence := by
     rw [h0, mul_zero, eq_comm] at hΔ
     exact hE ((mul_eq_zero.1 hΔ).resolve_left (pow_ne_zero _ (Units.ne_zero _)))
   set d : ℚ := a.den * b.den with hd
-  have hdNonneg : d ≠ 0 := by positivity
+  have hdNeZero : d ≠ 0 := by positivity
   have hA : ((a.num * a.den ^ 3 * b.den ^ 4 : ℤ) : ℚ) = d ^ 4 * a := by
     have ha : (a.num : ℚ) = a * a.den := (Rat.mul_den_eq_num a).symm
     push_cast
@@ -87,10 +87,10 @@ theorem primitive_short_model_exists : PrimitiveShortModelExistence := by
       push_cast
       rw [hA, hB]
       ring
-    exact_mod_cast this ▸ mul_ne_zero (pow_ne_zero _ hdNonneg) hab
+    exact_mod_cast this ▸ mul_ne_zero (pow_ne_zero _ hdNeZero) hab
   obtain ⟨A', B', hr, hd', hc⟩ := primitive_model_of_integral_short A B hAB
   refine ⟨A', B', hr, hd', hc.trans ?_⟩
-  rw [← curve_class_variable_change C E, hW, ← short_curve_class_scale a b hdNonneg, ← hA, ← hB]
+  rw [← curve_class_variable_change C E, hW, ← short_curve_class_scale a b hdNeZero, ← hA, ← hB]
   rfl
 
 end ArithmeticResults.ConductorCount2

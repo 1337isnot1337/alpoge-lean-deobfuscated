@@ -122,7 +122,7 @@ private theorem linearIndependent_derivations (S : GaussianRayAgreement) : Linea
   exact h
 
 theorem derivation_combination_bounds : BracketBasisStatement := by
-  intro hComp12 hBAux4 _ G G' hL hSL hDL S g n r' v f γ hS hWitness hn hfGamma hinv hGamma2 hsurj hinj
+  intro hComp hBAux _ G G' hL hSL hDL S g n r' v f γ hS hWitness hn hfGamma hinv hGamma hsurj hinj
   classical
   have hG : Good G := hL.1
   obtain ⟨hA, hR, -⟩ := hSL
@@ -156,72 +156,72 @@ theorem derivation_combination_bounds : BracketBasisStatement := by
     rw [← hsucc]; exact algOfSize_sum hR hind t ht (by simpa using hcard hi hk)
   have hZeroSize : AlgOfSize2 (G^[1] g) S.y 0 :=
     algOfSize_mono6 (by have := hG.add_le_iterate 1 g; omega) (algOfSize_zero3 S.y)
-  have main_theorem4 : AlgOfSize2 (G^[2] g) S.y 1 := by
+  have hSizeOne : AlgOfSize2 (G^[2] g) S.y 1 := by
     have h := (hA (independentFieldOf S hind) _ _ _ hZeroSize hZeroSize).2.2.2.2.2 1 (by simpa using Nat.one_le_two_pow)
     rw [hsucc] at h
     simpa using h
   have hDTSize : ∀ j i, AlgOfSize2 (G^[2] g) S.y (S.D j (S.T i)) := fun j i => by
     rw [S.dual]
     split_ifs
-    · exact main_theorem4
+    · exact hSizeOne
     · exact up (by norm_num) hZeroSize
-  have hDerivations2 : S.IndependentVerticalDerivations (G^[2] g) S.D :=
+  have hBoundedDer : S.IndependentVerticalDerivations (G^[2] g) S.D :=
     ⟨fun a x hx => S.vertical a x hx, linearIndependent_derivations S, hDTSize⟩
-  have hSizeAux5 : ∀ i, S.Size2 (G^[i] g) := fun i => size_mono15 (hG.le_growth_iterate i g) hS
-  have hVSpec3 : S.IndependentVerticalDerivations (G^[2] g) v := bounded_independent_derivations_mono (hG.le_growth_iterate 2 g) hWitness
+  have hIterProp : ∀ i, S.Size2 (G^[i] g) := fun i => size_mono15 (hG.le_growth_iterate i g) hS
+  have hBoundedV : S.IndependentVerticalDerivations (G^[2] g) v := bounded_independent_derivations_mono (hG.le_growth_iterate 2 g) hWitness
   have expand : ∀ d : Derivation ℚ S.K S.K, (∀ x ∈ S.κ, d x = 0) → d = ∑ j, d (S.T j) • S.D j :=
-    fun d hd => hComp12 S.K S.κ S.s S.T S.D S.basis ⟨fun i x hx => S.vertical i x hx, S.dual⟩ d hd
-  obtain ⟨-, -, -, hcFour⟩ := hDL S g (Fin r') v hS hWitness
-  obtain ⟨nu, u, hChangeMono, hSpanIff⟩ := hcFour Empty (fun e => e.elim) (fun m => m.elim) (fun m => m.elim)
+    fun d hd => hComp S.K S.κ S.s S.T S.D S.basis ⟨fun i x hx => S.vertical i x hx, S.dual⟩ d hd
+  obtain ⟨-, -, -, hDLast⟩ := hDL S g (Fin r') v hS hWitness
+  obtain ⟨nu, u, hUProp, hUExtra⟩ := hDLast Empty (fun e => e.elim) (fun m => m.elim) (fun m => m.elim)
   set V := Sum.elim v u with hVDef
   have hV2 : S.IndependentVerticalDerivations (G^[2] g) V := bounded_independent_derivations_mono (hG.iterate_growth_le_tower (i :=
-      1) (by norm_num) le_rfl) hChangeMono
-  obtain ⟨-, -, hc3, -⟩ := hDL S (G^[2] g) _ V (hSizeAux5 2) hV2
-  have hMemAux : ∀ j, S.D j ∈ Submodule.span S.K (Set.range V) := fun j =>
-    (hSpanIff (S.D j)).2 ⟨fun x hx => S.vertical j x hx, fun m => m.elim⟩
-  choose cf hcf using fun j => (Submodule.mem_span_range_iff_exists_fun S.K).1 (hMemAux j)
-  have hCoeffBound21 : ∀ j a, AlgOfSize2 (G^[3] g) S.y (cf j a) := fun j a => by
+      1) (by norm_num) le_rfl) hUProp
+  obtain ⟨-, -, hc3, -⟩ := hDL S (G^[2] g) _ V (hIterProp 2) hV2
+  have hDSpan : ∀ j, S.D j ∈ Submodule.span S.K (Set.range V) := fun j =>
+    (hUExtra (S.D j)).2 ⟨fun x hx => S.vertical j x hx, fun m => m.elim⟩
+  choose cf hcf using fun j => (Submodule.mem_span_range_iff_exists_fun S.K).1 (hDSpan j)
+  have hCfSize : ∀ j a, AlgOfSize2 (G^[3] g) S.y (cf j a) := fun j a => by
     rw [← hsucc]; exact hc3 (cf j) (fun i => by rw [hcf j]; exact hDTSize j i) a
-  obtain ⟨-, hvBound5, -, -⟩ := hDL S (G^[2] g) _ v (hSizeAux5 2) hVSpec3
-  obtain ⟨-, hDBound19, -, -⟩ := hDL S (G^[2] g) _ S.D (hSizeAux5 2) hDerivations2
+  obtain ⟨-, hvBound5, -, -⟩ := hDL S (G^[2] g) _ v (hIterProp 2) hBoundedV
+  obtain ⟨-, hDBound19, -, -⟩ := hDL S (G^[2] g) _ S.D (hIterProp 2) hBoundedDer
   have hf2 : ∀ i, AlgOfSize2 (G^[2] g) S.y (f i) := fun i => up (Nat.zero_le 2) (hfGamma i).1
-  have hGammaBound2 : ∀ i, AlgOfSize2 (G^[2] g) S.y (γ i) := fun i => up (Nat.zero_le 2) (hfGamma i).2
+  have hGammaSize : ∀ i, AlgOfSize2 (G^[2] g) S.y (γ i) := fun i => up (Nat.zero_le 2) (hfGamma i).2
   have hvf : ∀ a i, AlgOfSize2 (G^[3] g) S.y (v a (f i)) := fun a i =>
       by rw [← hsucc]; exact hvBound5 a _ (hf2 i)
-  have hvGamma : ∀ a i, AlgOfSize2 (G^[3] g) S.y (v a (γ i)) := fun a i =>
-      by rw [← hsucc]; exact hvBound5 a _ (hGammaBound2 i)
+  have hVGammaSize : ∀ a i, AlgOfSize2 (G^[3] g) S.y (v a (γ i)) := fun a i =>
+      by rw [← hsucc]; exact hvBound5 a _ (hGammaSize i)
   have hDf : ∀ j i, AlgOfSize2 (G^[3] g) S.y (S.D j (f i)) := fun j i => by
     rw [← hsucc]; exact hDBound19 j _ (hf2 i)
-  have hDGamma : ∀ j i, AlgOfSize2 (G^[3] g) S.y (S.D j (γ i)) := fun j i => by
-    rw [← hsucc]; exact hDBound19 j _ (hGammaBound2 i)
+  have hDGammaSize : ∀ j i, AlgOfSize2 (G^[3] g) S.y (S.D j (γ i)) := fun j i => by
+    rw [← hsucc]; exact hDBound19 j _ (hGammaSize i)
   have hq : ∀ (d : Derivation ℚ S.K S.K) i, AlgOfSize2 (G^[3] g) S.y (d (f i)) →
       AlgOfSize2 (G^[5] g) S.y (d (f i) / f i) := fun d i h => div' h (up (by norm_num) (hf2 i))
-  have hDerivBound2 : ∀ d : Derivation ℚ S.K S.K, (∀ i, AlgOfSize2 (G^[3] g) S.y (d (f i))) →
+  have hDerivSize : ∀ d : Derivation ℚ S.K S.K, (∀ i, AlgOfSize2 (G^[3] g) S.y (d (f i))) →
       AlgOfSize2 (G^[7] g) S.y (logDerivPairing f γ d) := fun d h =>
     sum' (fun i => γ i * (d (f i) / f i)) (by norm_num) hn fun i =>
-        mul' (up (by norm_num) (hGammaBound2 i)) (hq d i (h i))
-  have hDerivation2 : ∀ j a, AlgOfSize2 (G^[9] g) S.y (logDifferentialPairing f γ (S.D j) (v a)) := fun j a =>
+        mul' (up (by norm_num) (hGammaSize i)) (hq d i (h i))
+  have hPairingSize : ∀ j a, AlgOfSize2 (G^[9] g) S.y (logDifferentialPairing f γ (S.D j) (v a)) := fun j a =>
     sum' (fun i => v a (γ i) * (S.D j (f i) / f i) - S.D j (γ i) *
         (v a (f i) / f i)) (by norm_num) hn fun i =>
-      sub' (mul' (up (by norm_num) (hvGamma a i)) (hq _ i (hDf j i))) (mul' (up (by norm_num) (hDGamma j i))
+      sub' (mul' (up (by norm_num) (hVGammaSize a i)) (hq _ i (hDf j i))) (mul' (up (by norm_num) (hDGammaSize j i))
           (hq _ i (hvf a i)))
-  obtain ⟨spanCondition, hBD⟩ : ∃ spanCondition : Fin S.s → Fin r' → S.K, ∀ j a,
-      spanCondition j a = logDifferentialPairing f γ (S.D j) (v a) :=
+  obtain ⟨dCoeff, hBD⟩ : ∃ dCoeff : Fin S.s → Fin r' → S.K, ∀ j a,
+      dCoeff j a = logDifferentialPairing f γ (S.D j) (v a) :=
     ⟨_, fun _ _ => rfl⟩
-  obtain ⟨sizeTerm, hSizeTermEq⟩ : ∃ sizeTerm : Fin nu → Fin S.s → S.K, ∀ k j, sizeTerm k j = cf j (.inr k) := ⟨_,
+  obtain ⟨sizeTerm, hSizeTermDef⟩ : ∃ sizeTerm : Fin nu → Fin S.s → S.K, ∀ k j, sizeTerm k j = cf j (.inr k) := ⟨_,
       fun _ _ => rfl⟩
-  obtain ⟨hPowers, hPowersEq⟩ : ∃ hPowers : Fin S.s → S.K, ∀ j, hPowers j = logDerivPairing f γ (S.D j) := ⟨_, fun _ => rfl⟩
-  obtain ⟨pairCoeff2, hPairCoeffEq⟩ : ∃ pairCoeff2 : Fin r' × Fin r' → Fin S.s → S.K, ∀ p j,
-      pairCoeff2 p j = spanCondition j p.1 * logDerivPairing f γ (v p.2) - spanCondition j p.2 * logDerivPairing f γ (v p.1) := ⟨_, fun _ _ =>
+  obtain ⟨powers, hPowersDef⟩ : ∃ powers : Fin S.s → S.K, ∀ j, powers j = logDerivPairing f γ (S.D j) := ⟨_, fun _ => rfl⟩
+  obtain ⟨pairCoeff, hPairCoeffDef⟩ : ∃ pairCoeff : Fin r' × Fin r' → Fin S.s → S.K, ∀ p j,
+      pairCoeff p j = dCoeff j p.1 * logDerivPairing f γ (v p.2) - dCoeff j p.2 * logDerivPairing f γ (v p.1) := ⟨_, fun _ _ =>
           rfl⟩
-  have hAAux4 : ∀ k j, AlgOfSize2 (G^[12] g) S.y (sizeTerm k j) := fun k j => by
-    rw [hSizeTermEq]; exact up (by norm_num) (hCoeffBound21 j _)
-  have hPowersBound : ∀ j, AlgOfSize2 (G^[12] g) S.y (hPowers j) := fun j => by
-    rw [hPowersEq]; exact up (by norm_num) (hDerivBound2 _ (hDf j))
-  have hALe : ∀ p j, AlgOfSize2 (G^[12] g) S.y (pairCoeff2 p j) := fun p j => by
-    rw [hPairCoeffEq, hBD, hBD]
-    exact sub' (mul' (hDerivation2 j p.1) (up (by norm_num) (hDerivBound2 _ (hvf p.2))))
-      (mul' (hDerivation2 j p.2) (up (by norm_num) (hDerivBound2 _ (hvf p.1))))
+  have hSizeTermSize : ∀ k j, AlgOfSize2 (G^[12] g) S.y (sizeTerm k j) := fun k j => by
+    rw [hSizeTermDef]; exact up (by norm_num) (hCfSize j _)
+  have hPowersSize : ∀ j, AlgOfSize2 (G^[12] g) S.y (powers j) := fun j => by
+    rw [hPowersDef]; exact up (by norm_num) (hDerivSize _ (hDf j))
+  have hPairCoeffSize : ∀ p j, AlgOfSize2 (G^[12] g) S.y (pairCoeff p j) := fun p j => by
+    rw [hPairCoeffDef, hBD, hBD]
+    exact sub' (mul' (hPairingSize j p.1) (up (by norm_num) (hDerivSize _ (hvf p.2))))
+      (mul' (hPairingSize j p.2) (up (by norm_num) (hDerivSize _ (hvf p.1))))
 
   have hDerivExpand : ∀ d : Derivation ℚ S.K S.K, (∀ x ∈ S.κ, d x = 0) →
       d = ∑ a, (∑ j, cf j a * d (S.T j)) • V a := fun d hd => by
@@ -230,12 +230,12 @@ theorem derivation_combination_bounds : BracketBasisStatement := by
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun j _ => by rw [mul_comm]
   have hVanishOnKappa : ∀ d ∈ W, ∀ x ∈ S.κ, d x = 0 := fun d hd =>
-    ((hSpanIff d).1 (Submodule.span_mono
+    ((hUExtra d).1 (Submodule.span_mono
       (Set.range_subset_iff.2 fun a => ⟨Sum.inl a, rfl⟩ : Set.range v ⊆ Set.range V) hd)).1
-  have hMemW7 : ∀ d : Derivation ℚ S.K S.K, (∀ x ∈ S.κ, d x = 0) →
+  have hDerivExpand3 : ∀ d : Derivation ℚ S.K S.K, (∀ x ∈ S.κ, d x = 0) →
       (d ∈ W ↔ ∀ k, ∑ j, sizeTerm k j * d (S.T j) = 0) := by
     intro d hd
-    simp only [hSizeTermEq]
+    simp only [hSizeTermDef]
     constructor
     · intro hW k
       obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun S.K).1 hW
@@ -243,50 +243,50 @@ theorem derivation_combination_bounds : BracketBasisStatement := by
         simp_rw [sub_smul]
         rw [Finset.sum_sub_distrib, ← hDerivExpand d hd, Fintype.sum_sum_type]
         simp [hVDef, hc]
-      have := Fintype.linearIndependent_iff.1 hChangeMono.2.1 _ h0 (.inr k)
+      have := Fintype.linearIndependent_iff.1 hUProp.2.1 _ h0 (.inr k)
       simpa [sub_eq_zero] using this
     · intro h
       rw [hDerivExpand d hd, Fintype.sum_sum_type]
       refine Submodule.add_mem _ (Submodule.sum_mem _ fun a _ =>
         Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, rfl⟩)) ?_
       simp [h]
-  have hDerivF : ∀ d : Derivation ℚ S.K S.K, (∀ x ∈ S.κ, d x = 0) →
-      logDerivPairing f γ d = ∑ j, hPowers j * d (S.T j) := by
+  have hDerivExpand4 : ∀ d : Derivation ℚ S.K S.K, (∀ x ∈ S.κ, d x = 0) →
+      logDerivPairing f γ d = ∑ j, powers j * d (S.T j) := by
     intro d hd
     conv_lhs => rw [expand d hd]
     rw [← pairingMap_apply, map_sum]
     simp only [map_smul, pairingMap_apply, smul_eq_mul]
-    exact Finset.sum_congr rfl fun j _ => by rw [hPowersEq, mul_comm]
-  have hDerivPair : ∀ d : Derivation ℚ S.K S.K, (∀ x ∈ S.κ, d x = 0) → ∀ a,
-      bracketCorrectionForm f γ d (v a) = ∑ j, spanCondition j a * d (S.T j) := by
+    exact Finset.sum_congr rfl fun j _ => by rw [hPowersDef, mul_comm]
+  have hDerivCoeff : ∀ d : Derivation ℚ S.K S.K, (∀ x ∈ S.κ, d x = 0) → ∀ a,
+      bracketCorrectionForm f γ d (v a) = ∑ j, dCoeff j a * d (S.T j) := by
     intro d hd a
     conv_lhs => rw [expand d hd]
     rw [map_sum, LinearMap.sum_apply]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [map_smul, LinearMap.smul_apply, smul_eq_mul, bracketCorrectionForm_apply, hBD, mul_comm]
-  have hSumSmul2 : ∀ c : Fin r' → S.K, logDerivPairing f γ (∑ a, c a • v a) = ∑ a, c a * logDerivPairing f γ (v a) :=
+  have hPairingLinear : ∀ c : Fin r' → S.K, logDerivPairing f γ (∑ a, c a • v a) = ∑ a, c a * logDerivPairing f γ (v a) :=
       fun c => by
     rw [← pairingMap_apply, map_sum]
     simp only [map_smul, pairingMap_apply, smul_eq_mul]
-  obtain ⟨i₀, hi₀⟩ := hGamma2
-  obtain ⟨w₀, hPreimage, hw₀⟩ := hsurj (Pi.single i₀ 1)
-  have hwZeroValue : logDerivPairing f γ w₀ = 1 := by
+  obtain ⟨i₀, hi₀⟩ := hGamma
+  obtain ⟨w₀, hwZeroMem2, hw₀⟩ := hsurj (Pi.single i₀ 1)
+  have hPairingOne : logDerivPairing f γ w₀ = 1 := by
     simp only [logDerivPairing, hw₀]
     simp [Pi.single_apply, hi₀]
   obtain ⟨a₀, ha₀⟩ : ∃ a, logDerivPairing f γ (v a) ≠ 0 := by
     by_contra hcon
     push Not at hcon
-    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun S.K).1 hPreimage
-    rw [← hc, hSumSmul2] at hwZeroValue
-    simp [hcon] at hwZeroValue
-  have hPairFormula : ∀ d : Derivation ℚ S.K S.K, (∀ x ∈ S.κ, d x = 0) → ∀ a b,
-      ∑ j, pairCoeff2 (a, b) j * d (S.T j) =
+    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun S.K).1 hwZeroMem2
+    rw [← hc, hPairingLinear] at hPairingOne
+    simp [hcon] at hPairingOne
+  have hDerivPair2 : ∀ d : Derivation ℚ S.K S.K, (∀ x ∈ S.κ, d x = 0) → ∀ a b,
+      ∑ j, pairCoeff (a, b) j * d (S.T j) =
         bracketCorrectionForm f γ d (v a) * logDerivPairing f γ (v b) - bracketCorrectionForm f γ d (v b) * logDerivPairing f γ (v a) :=
             by
     intro d hd a b
-    rw [hDerivPair d hd a, hDerivPair d hd b, Finset.sum_mul, Finset.sum_mul, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun j _ => by rw [hPairCoeffEq]; ring
-  have hMemRadical : ∀ d ∈ pairingKernel W f γ, ((∀ x ∈ pairingKernel W f γ, bracketCorrectionForm f γ d x = 0) ↔
+    rw [hDerivCoeff d hd a, hDerivCoeff d hd b, Finset.sum_mul, Finset.sum_mul, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun j _ => by rw [hPairCoeffDef]; ring
+  have hKernelIff : ∀ d ∈ pairingKernel W f γ, ((∀ x ∈ pairingKernel W f γ, bracketCorrectionForm f γ d x = 0) ↔
       ∀ a b, bracketCorrectionForm f γ d (v a) * logDerivPairing f γ (v b) - bracketCorrectionForm f γ d (v b) *
           logDerivPairing f γ (v a) = 0) := by
     intro d _
@@ -305,7 +305,7 @@ theorem derivation_combination_bounds : BracketBasisStatement := by
     · intro h x hx
       obtain ⟨hxW, hx0⟩ := mem_pairingKernel.1 hx
       obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun S.K).1 hxW
-      rw [hSumSmul2] at hx0
+      rw [hPairingLinear] at hx0
       have key : logDerivPairing f γ (v a₀) * bracketCorrectionForm f γ d (∑ a, c a • v a) = 0 := by
         rw [map_sum, Finset.mul_sum]
         calc ∑ a, logDerivPairing f γ (v a₀) * bracketCorrectionForm f γ d (c a • v a)
@@ -315,120 +315,120 @@ theorem derivation_combination_bounds : BracketBasisStatement := by
                 linear_combination c a * h a a₀
           _ = 0 := by rw [← Finset.mul_sum, hx0, mul_zero]
       exact (mul_eq_zero.1 key).resolve_left ha₀
-  have hMemIff4 : ∀ d : Derivation ℚ S.K S.K, (∀ x ∈ S.κ, d x = 0) → (d ∈ pairingKernel W f γ ↔
-      (∀ k, ∑ j, sizeTerm k j * d (S.T j) = 0) ∧ ∑ j, hPowers j * d (S.T j) = 0) := fun d hd => by
-    rw [mem_pairingKernel, hMemW7 d hd, hDerivF d hd]
-  have hMemIff : ∀ d : Derivation ℚ S.K S.K, (∀ x ∈ S.κ, d x = 0) →
+  have hKernelMem : ∀ d : Derivation ℚ S.K S.K, (∀ x ∈ S.κ, d x = 0) → (d ∈ pairingKernel W f γ ↔
+      (∀ k, ∑ j, sizeTerm k j * d (S.T j) = 0) ∧ ∑ j, powers j * d (S.T j) = 0) := fun d hd => by
+    rw [mem_pairingKernel, hDerivExpand3 d hd, hDerivExpand4 d hd]
+  have hDerivExpand2 : ∀ d : Derivation ℚ S.K S.K, (∀ x ∈ S.κ, d x = 0) →
       (d ∈ bilinearRadical (pairingKernel W f γ) (bracketCorrectionForm f γ) ↔ ((∀ k, ∑ j, sizeTerm k j * d (S.T j) = 0) ∧
-        ∑ j, hPowers j * d (S.T j) = 0) ∧ ∀ p, ∑ j, pairCoeff2 p j * d (S.T j) = 0) := fun d hd => by
-    rw [mem_bilinearRadical, ← hMemIff4 d hd]
+        ∑ j, powers j * d (S.T j) = 0) ∧ ∀ p, ∑ j, pairCoeff p j * d (S.T j) = 0) := fun d hd => by
+    rw [mem_bilinearRadical, ← hKernelMem d hd]
     constructor
     · rintro ⟨hH, h⟩
-      exact ⟨hH, fun ⟨a, b⟩ => by rw [hPairFormula d hd]; exact (hMemRadical d hH).1 h a b⟩
+      exact ⟨hH, fun ⟨a, b⟩ => by rw [hDerivPair2 d hd]; exact (hKernelIff d hH).1 h a b⟩
     · rintro ⟨hH, h⟩
-      exact ⟨hH, (hMemRadical d hH).2 fun a b => by rw [← hPairFormula d hd]; exact h (a, b)⟩
+      exact ⟨hH, (hKernelIff d hH).2 fun a b => by rw [← hDerivPair2 d hd]; exact h (a, b)⟩
 
-  obtain ⟨-, -, -, hSizeBound23⟩ := hDL S (G^[12] g) (Fin 0) (fun a => a.elim0) (hSizeAux5 12)
+  obtain ⟨-, -, -, hDLastZero⟩ := hDL S (G^[12] g) (Fin 0) (fun a => a.elim0) (hIterProp 12)
     ⟨fun a => a.elim0, linearIndependent_empty_type, fun a => a.elim0⟩
-  obtain ⟨nR, hJoint4, hJointSpec, hRowSpan⟩ := hSizeBound23 ((Fin nu ⊕ Unit) ⊕ (Fin r' × Fin r'))
-    (Sum.elim (Sum.elim sizeTerm fun _ => hPowers) pairCoeff2)
-    (by rintro ((k | _) | p) i; exacts [hAAux4 k i, hPowersBound i, hALe p i]) (fun _ a => a.elim0)
-  have hInclusion : Submodule.span S.K (Set.range hJoint4) = bilinearRadical (pairingKernel W f γ) (bracketCorrectionForm f γ) := by
-    have hr : Set.range (Sum.elim (fun a : Fin 0 => a.elim0) hJoint4) = Set.range hJoint4 := by
+  obtain ⟨nR, coords, hCoordSpec, hCoordSize⟩ := hDLastZero ((Fin nu ⊕ Unit) ⊕ (Fin r' × Fin r'))
+    (Sum.elim (Sum.elim sizeTerm fun _ => powers) pairCoeff)
+    (by rintro ((k | _) | p) i; exacts [hSizeTermSize k i, hPowersSize i, hPairCoeffSize p i]) (fun _ a => a.elim0)
+  have hCoordSpan : Submodule.span S.K (Set.range coords) = bilinearRadical (pairingKernel W f γ) (bracketCorrectionForm f γ) := by
+    have hr : Set.range (Sum.elim (fun a : Fin 0 => a.elim0) coords) = Set.range coords := by
       rw [Set.Sum.elim_range]
       simp
     ext d
-    rw [← hr, hRowSpan]
+    rw [← hr, hCoordSize]
     constructor
     · rintro ⟨hd, h⟩
-      exact (hMemIff d hd).2 ⟨⟨fun k => h (.inl (.inl k)), h (.inl (.inr ()))⟩, fun p => h (.inr p)⟩
+      exact (hDerivExpand2 d hd).2 ⟨⟨fun k => h (.inl (.inl k)), h (.inl (.inr ()))⟩, fun p => h (.inr p)⟩
     · intro hd
-      have hWeightEq : ∀ x ∈ S.κ, d x = 0 := hVanishOnKappa d (mem_pairingKernel.1 (mem_bilinearRadical.1 hd).1).1
-      obtain ⟨⟨h1, h2⟩, h3⟩ := (hMemIff d hWeightEq).1 hd
-      exact ⟨hWeightEq, by rintro ((k | _) | p); exacts [h1 k, h2, h3 p]⟩
-  have huReal : S.IndependentVerticalDerivations (G^[13] g) hJoint4 := by
-    have hli : LinearIndependent S.K hJoint4 := by
-      have := (linearIndependent_sum.1 hJointSpec.2.1).2.1
+      have hVanish65 : ∀ x ∈ S.κ, d x = 0 := hVanishOnKappa d (mem_pairingKernel.1 (mem_bilinearRadical.1 hd).1).1
+      obtain ⟨⟨h1, h2⟩, h3⟩ := (hDerivExpand2 d hVanish65).1 hd
+      exact ⟨hVanish65, by rintro ((k | _) | p); exacts [h1 k, h2, h3 p]⟩
+  have hCoordBounded : S.IndependentVerticalDerivations (G^[13] g) coords := by
+    have hli : LinearIndependent S.K coords := by
+      have := (linearIndependent_sum.1 hCoordSpec.2.1).2.1
       rwa [Sum.elim_comp_inr] at this
-    have : S.IndependentVerticalDerivations (G (G^[12] g)) hJoint4 := ⟨fun a => hJointSpec.1 (.inr a), hli, fun a i =>
-        hJointSpec.2.2 (.inr a) i⟩
+    have : S.IndependentVerticalDerivations (G (G^[12] g)) coords := ⟨fun a => hCoordSpec.1 (.inr a), hli, fun a i =>
+        hCoordSpec.2.2 (.inr a) i⟩
     rwa [hsucc] at this
-  have hJointMem2 : ∀ a, hJoint4 a ∈ bilinearRadical (pairingKernel W f γ) (bracketCorrectionForm f γ) := fun a =>
-    hInclusion ▸ Submodule.subset_span ⟨a, rfl⟩
-  obtain ⟨-, -, -, exists_bounded_complement⟩ := hDL S (G^[13] g) _ hJoint4 (hSizeAux5 13) huReal
-  obtain ⟨hPolar2, h, hFamilySpec12, hHSpec⟩ := exists_bounded_complement (Fin nu ⊕ Unit) (Sum.elim sizeTerm fun _ => hPowers)
-    (by rintro (k | _) i; exacts [up (by norm_num) (hAAux4 k i), up (by norm_num) (hPowersBound i)])
+  have hJointMem2 : ∀ a, coords a ∈ bilinearRadical (pairingKernel W f γ) (bracketCorrectionForm f γ) := fun a =>
+    hCoordSpan ▸ Submodule.subset_span ⟨a, rfl⟩
+  obtain ⟨-, -, -, exists_bounded_complement⟩ := hDL S (G^[13] g) _ coords (hIterProp 13) hCoordBounded
+  obtain ⟨compBasis, h, hFamilySpec, hCompExtra⟩ := exists_bounded_complement (Fin nu ⊕ Unit) (Sum.elim sizeTerm fun _ => powers)
+    (by rintro (k | _) i; exacts [up (by norm_num) (hSizeTermSize k i), up (by norm_num) (hPowersSize i)])
     (by
       intro m a
-      have := (hMemIff4 (hJoint4 a) (huReal.1 a)).1 (mem_bilinearRadical.1 (hJointMem2 a)).1
+      have := (hKernelMem (coords a) (hCoordBounded.1 a)).1 (mem_bilinearRadical.1 (hJointMem2 a)).1
       rcases m with k | _
       exacts [this.1 k, this.2])
-  have hSpanH : Submodule.span S.K (Set.range (Sum.elim hJoint4 h)) = pairingKernel W f γ := by
+  have hSpanKernel : Submodule.span S.K (Set.range (Sum.elim coords h)) = pairingKernel W f γ := by
     ext d
-    rw [hHSpec]
+    rw [hCompExtra]
     constructor
     · rintro ⟨hd, hm⟩
-      exact (hMemIff4 d hd).2 ⟨fun k => hm (.inl k), hm (.inr ())⟩
+      exact (hKernelMem d hd).2 ⟨fun k => hm (.inl k), hm (.inr ())⟩
     · intro hd
-      have hWeightEq := hVanishOnKappa d (mem_pairingKernel.1 hd).1
-      obtain ⟨h1, h2⟩ := (hMemIff4 d hWeightEq).1 hd
-      exact ⟨hWeightEq, by rintro (k | _); exacts [h1 k, h2]⟩
-  have hF0 : S.IndependentVerticalDerivations (G^[14] g) (Sum.elim hJoint4 h) := by
-    rwa [hsucc] at hFamilySpec12
-  have hCombinedMem2 : ∀ x, Sum.elim hJoint4 h x ∈ pairingKernel W f γ := fun x =>
-      hSpanH ▸ Submodule.subset_span ⟨x, rfl⟩
-  obtain ⟨-, -, -, exists_bounded_family⟩ := hDL S (G^[14] g) _ (Sum.elim hJoint4 h) (hSizeAux5 14) hF0
-  obtain ⟨ne, e, heBound5, heSpan⟩ := exists_bounded_family (Fin nu) sizeTerm (fun k i => up (by norm_num) (hAAux4 k i))
-    (fun k x => (hMemW7 _ (hF0.1 x)).1 (mem_pairingKernel.1 (hCombinedMem2 x)).1 k)
-  have hWRange : Submodule.span S.K (Set.range (Sum.elim (Sum.elim hJoint4 h) e)) = W := by
+      have hVanish65 := hVanishOnKappa d (mem_pairingKernel.1 hd).1
+      obtain ⟨h1, h2⟩ := (hKernelMem d hVanish65).1 hd
+      exact ⟨hVanish65, by rintro (k | _); exacts [h1 k, h2]⟩
+  have hF0 : S.IndependentVerticalDerivations (G^[14] g) (Sum.elim coords h) := by
+    rwa [hsucc] at hFamilySpec
+  have hCombinedMem2 : ∀ x, Sum.elim coords h x ∈ pairingKernel W f γ := fun x =>
+      hSpanKernel ▸ Submodule.subset_span ⟨x, rfl⟩
+  obtain ⟨-, -, -, exists_bounded_family⟩ := hDL S (G^[14] g) _ (Sum.elim coords h) (hIterProp 14) hF0
+  obtain ⟨ne, e, heBound5, heSpan⟩ := exists_bounded_family (Fin nu) sizeTerm (fun k i => up (by norm_num) (hSizeTermSize k i))
+    (fun k x => (hDerivExpand3 _ (hF0.1 x)).1 (mem_pairingKernel.1 (hCombinedMem2 x)).1 k)
+  have hSpanW : Submodule.span S.K (Set.range (Sum.elim (Sum.elim coords h) e)) = W := by
     ext d
     rw [heSpan]
-    exact ⟨fun ⟨hd, hm⟩ => (hMemW7 d hd).2 hm, fun hd => ⟨hVanishOnKappa d hd, (hMemW7 d (hVanishOnKappa d hd)).1 hd⟩⟩
+    exact ⟨fun ⟨hd, hm⟩ => (hDerivExpand3 d hd).2 hm, fun hd => ⟨hVanishOnKappa d hd, (hDerivExpand3 d (hVanishOnKappa d hd)).1 hd⟩⟩
   have hDisjointE : Disjoint (pairingKernel W f γ) (Submodule.span S.K (Set.range e)) := by
     have := (linearIndependent_sum.1 heBound5.2.1).2.2
-    rwa [Sum.elim_comp_inl, Sum.elim_comp_inr, hSpanH] at this
-  have hIndependent7 : LinearIndependent S.K e := by
+    rwa [Sum.elim_comp_inl, Sum.elim_comp_inr, hSpanKernel] at this
+  have hEIndep : LinearIndependent S.K e := by
     have := (linearIndependent_sum.1 heBound5.2.1).2.1
     rwa [Sum.elim_comp_inr] at this
-  have heAux5 : ∀ k, e k ∈ W := fun k => hWRange ▸ Submodule.subset_span ⟨.inr k, rfl⟩
+  have hEMem : ∀ k, e k ∈ W := fun k => hSpanW ▸ Submodule.subset_span ⟨.inr k, rfl⟩
   have hne1 : ne ≤ 1 := by
     let φ : (Fin ne → S.K) →ₗ[S.K] S.K := pairingMap f γ ∘ₗ Fintype.linearCombination S.K e
     have hφ : Function.Injective φ := by
       rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
       intro t ht
       have hmem : ∑ k, t k • e k ∈ pairingKernel W f γ :=
-        mem_pairingKernel.2 ⟨W.sum_mem fun k _ => W.smul_mem _ (heAux5 k), by
+        mem_pairingKernel.2 ⟨W.sum_mem fun k _ => W.smul_mem _ (hEMem k), by
           rw [← pairingMap_apply]; exact ht⟩
-      have hMem7 : ∑ k, t k • e k ∈ Submodule.span S.K (Set.range e) :=
+      have hSumMem : ∑ k, t k • e k ∈ Submodule.span S.K (Set.range e) :=
         Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, rfl⟩)
-      exact funext (Fintype.linearIndependent_iff.1 hIndependent7 t
-          (Submodule.disjoint_def.1 hDisjointE _ hmem hMem7))
+      exact funext (Fintype.linearIndependent_iff.1 hEIndep t
+          (Submodule.disjoint_def.1 hDisjointE _ hmem hSumMem))
     have := LinearMap.finrank_le_finrank_of_injective hφ
     simpa using this
-  have hNeZero : ne ≠ 0 := by
+  have hNeNeZero : ne ≠ 0 := by
     rintro rfl
-    have hr : Set.range (Sum.elim (Sum.elim hJoint4 h) e) = Set.range (Sum.elim hJoint4 h) := by
-      rw [Set.Sum.elim_range (Sum.elim hJoint4 h) e]
+    have hr : Set.range (Sum.elim (Sum.elim coords h) e) = Set.range (Sum.elim coords h) := by
+      rw [Set.Sum.elim_range (Sum.elim coords h) e]
       simp
     have hwZeroMem : w₀ ∈ pairingKernel W f γ := by
-      rw [← hSpanH, ← hr, hWRange]
-      exact hPreimage
-    rw [(mem_pairingKernel.1 hwZeroMem).2] at hwZeroValue
-    exact zero_ne_one hwZeroValue
+      rw [← hSpanKernel, ← hr, hSpanW]
+      exact hwZeroMem2
+    rw [(mem_pairingKernel.1 hwZeroMem).2] at hPairingOne
+    exact zero_ne_one hPairingOne
   obtain rfl : ne = 1 := by omega
-  let b : (Fin nR ⊕ Fin hPolar2) ⊕ Unit → Derivation ℚ S.K S.K := Sum.elim (Sum.elim hJoint4 h) fun _ => e 0
-  have hbEq2 : b = Sum.elim (Sum.elim hJoint4 h) e ∘ Sum.map id (fun _ => (0 : Fin 1)) := by
+  let b : (Fin nR ⊕ Fin compBasis) ⊕ Unit → Derivation ℚ S.K S.K := Sum.elim (Sum.elim coords h) fun _ => e 0
+  have hbEq2 : b = Sum.elim (Sum.elim coords h) e ∘ Sum.map id (fun _ => (0 : Fin 1)) := by
     funext x
     rcases x with x | _ <;> rfl
-  have hEmbedding : Function.Injective (Sum.map id (fun _ : Unit =>
-      (0 : Fin 1)) : (Fin nR ⊕ Fin hPolar2) ⊕ Unit → _) :=
+  have hInjMap : Function.Injective (Sum.map id (fun _ : Unit =>
+      (0 : Fin 1)) : (Fin nR ⊕ Fin compBasis) ⊕ Unit → _) :=
     Sum.map_injective.2 ⟨Function.injective_id, fun _ _ _ => rfl⟩
-  have hbDerivations : S.IndependentVerticalDerivations (G^[15] g) b := by
+  have hBBounded : S.IndependentVerticalDerivations (G^[15] g) b := by
     have : S.IndependentVerticalDerivations (G (G^[14] g)) b := by
       rw [hbEq2]
-      exact ⟨fun x => heBound5.1 _, heBound5.2.1.comp _ hEmbedding, fun x i => heBound5.2.2 _ i⟩
+      exact ⟨fun x => heBound5.1 _, heBound5.2.1.comp _ hInjMap, fun x i => heBound5.2.2 _ i⟩
     rwa [hsucc] at this
-  have hrange : Set.range b = Set.range (Sum.elim (Sum.elim hJoint4 h) e) := by
+  have hrange : Set.range b = Set.range (Sum.elim (Sum.elim coords h) e) := by
     ext x
     constructor
     · rintro ⟨y, rfl⟩
@@ -438,38 +438,38 @@ theorem derivation_combination_bounds : BracketBasisStatement := by
       rcases y with y | k
       · exact ⟨.inl y, rfl⟩
       · exact ⟨.inr (), by rw [Subsingleton.elim k 0]; rfl⟩
-  obtain ⟨-, hDimensionBound3⟩ := radical_finrank_lt_card hi₀ hsurj hinj
-  have hCAux4 : Submodule.span S.K (Set.range h) ≤ pairingKernel W f γ :=
-    hSpanH ▸ Submodule.span_mono (Set.range_subset_iff.2 fun a => ⟨.inr a, rfl⟩)
-  obtain ⟨-, hIndependentAux⟩ := finrank_add_two_le hi₀ hinj hCAux4
-  have hLinearIndependent4 : LinearIndependent S.K h := by
-    have := (linearIndependent_sum.1 hFamilySpec12.2.1).2.1
+  obtain ⟨-, hRangeAux⟩ := radical_finrank_lt_card hi₀ hsurj hinj
+  have hRangeLe : Submodule.span S.K (Set.range h) ≤ pairingKernel W f γ :=
+    hSpanKernel ▸ Submodule.span_mono (Set.range_subset_iff.2 fun a => ⟨.inr a, rfl⟩)
+  obtain ⟨-, hIndepAux⟩ := finrank_add_two_le hi₀ hinj hRangeLe
+  have hHIndep : LinearIndependent S.K h := by
+    have := (linearIndependent_sum.1 hFamilySpec.2.1).2.1
     rwa [Sum.elim_comp_inr] at this
-  rw [← hInclusion, finrank_span_eq_card huReal.2.1, Fintype.card_fin, Fintype.card_fin] at hDimensionBound3
-  rw [finrank_span_eq_card hLinearIndependent4, Fintype.card_fin, Fintype.card_fin] at hIndependentAux
+  rw [← hCoordSpan, finrank_span_eq_card hCoordBounded.2.1, Fintype.card_fin, Fintype.card_fin] at hRangeAux
+  rw [finrank_span_eq_card hHIndep, Fintype.card_fin, Fintype.card_fin] at hIndepAux
   have hDisjointH : Disjoint (bilinearRadical (pairingKernel W f γ) (bracketCorrectionForm f γ)) (Submodule.span S.K
       (Set.range h)) := by
-    have := (linearIndependent_sum.1 hFamilySpec12.2.1).2.2
-    rwa [Sum.elim_comp_inl, Sum.elim_comp_inr, hInclusion] at this
+    have := (linearIndependent_sum.1 hFamilySpec.2.1).2.2
+    rwa [Sum.elim_comp_inl, Sum.elim_comp_inr, hCoordSpan] at this
   have hHLeSup : pairingKernel W f γ ≤
       bilinearRadical (pairingKernel W f γ) (bracketCorrectionForm f γ) ⊔ Submodule.span S.K (Set.range h) := by
     intro x hx
-    rw [← hSpanH, Set.Sum.elim_range, Submodule.span_union, hInclusion] at hx
+    rw [← hSpanKernel, Set.Sum.elim_range, Submodule.span_union, hCoordSpan] at hx
     exact hx
   have he0 : logDerivPairing f γ (e 0) ≠ 0 := fun h0 =>
-    hIndependent7.ne_zero 0 (Submodule.disjoint_def.1 hDisjointE _ (mem_pairingKernel.2 ⟨heAux5 0, h0⟩)
+    hEIndep.ne_zero 0 (Submodule.disjoint_def.1 hDisjointE _ (mem_pairingKernel.2 ⟨hEMem 0, h0⟩)
       (Submodule.subset_span ⟨0, rfl⟩))
-  refine ⟨nR, hPolar2, b, hDimensionBound3, hIndependentAux, bounded_independent_derivations_mono ?_ hbDerivations, ?_, ?_, ?_, he0, ?_, ?_⟩
+  refine ⟨nR, compBasis, b, hRangeAux, hIndepAux, bounded_independent_derivations_mono ?_ hBBounded, ?_, ?_, ?_, he0, ?_, ?_⟩
   · exact (hG.iterate_growth_le_tower (by norm_num : 15 ≤ 99) le_rfl).trans (hL.2 g)
-  · rw [hrange, hWRange]
-  · show IsLieClosed (Submodule.span S.K (Set.range hJoint4))
-    rw [hInclusion]
-    exact radical_bracket_closed hBAux4 hinv
+  · rw [hrange, hSpanW]
+  · show IsLieClosed (Submodule.span S.K (Set.range coords))
+    rw [hCoordSpan]
+    exact radical_bracket_closed hBAux hinv
   · intro x
     exact (mem_pairingKernel.1 (hCombinedMem2 x)).2
   · intro a x
-    exact (pairing_bracket_eq_form hBAux4 (mem_bilinearRadical.1 (hJointMem2 a)).1 (hCombinedMem2 x)).trans
+    exact (pairing_bracket_eq_form hBAux (mem_bilinearRadical.1 (hJointMem2 a)).1 (hCombinedMem2 x)).trans
       ((mem_bilinearRadical.1 (hJointMem2 a)).2 _ (hCombinedMem2 x))
-  · exact chartMatrix_det_ne_zero hBAux4 hCAux4 hDisjointH hHLeSup hLinearIndependent4 rfl
+  · exact chartMatrix_det_ne_zero hBAux hRangeLe hDisjointH hHLeSup hHIndep rfl
 
 end ArithmeticCore.V.Main7.stages2

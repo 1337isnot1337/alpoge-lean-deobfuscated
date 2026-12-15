@@ -12,8 +12,8 @@ open scoped Classical
 
 variable {K : Type} [Field K] [Algebra ℂ K]
 
-theorem derivation_aeval_fin_two (right2 : Derivation ℂ K K) (x : Fin 2 → K) (p : MvPolynomial (Fin 2) ℂ) :
-    right2 (aeval x p) = aeval x (pderiv 0 p) * right2 (x 0) + aeval x (pderiv 1 p) * right2 (x 1) := by
+theorem derivation_aeval_fin_two (derivation8 : Derivation ℂ K K) (x : Fin 2 → K) (p : MvPolynomial (Fin 2) ℂ) :
+    derivation8 (aeval x p) = aeval x (pderiv 0 p) * derivation8 (x 0) + aeval x (pderiv 1 p) * derivation8 (x 1) := by
   induction p using MvPolynomial.induction_on with
   | C a => simp
   | add p q hp hq => simp only [map_add, hp, hq]; ring
@@ -40,13 +40,13 @@ theorem coeff_array_pderiv_one (D : ℕ) (y : ℕ × ℕ → ℂ) :
   split_ifs <;> first | omega | (simp; done) | (push_cast; ring)
 
 theorem aeval_pderiv_one_ne_zero (u v : K) (hu : Transcendental ℂ u) {G : MvPolynomial (Fin 2) ℂ} (hG : Irreducible G)
-    (hKer : ∀ q, aeval ![u, v] q = 0 ↔ G ∣ q) : aeval ![u, v] (pderiv 1 G) ≠ 0 := by
+    (hKerDvd : ∀ q, aeval ![u, v] q = 0 ↔ G ∣ q) : aeval ![u, v] (pderiv 1 G) ≠ 0 := by
   have hk : 1 ≤ G.degreeOf 1 := by
     by_contra hk
-    have hkReal : G.degreeOf 1 = 0 := by omega
+    have hDegZero : G.degreeOf 1 = 0 := by omega
     have hd := degreeOf_rename_of_injective (Equiv.injective swapVariables2) (p := G) 1
-    rw [show swapVariables2 1 = 0 from rfl, hkReal, ← natDegree_finSuccEquiv] at hd
-    have h0 := (hKer G).2 dvd_rfl
+    rw [show swapVariables2 1 = 0 from rfl, hDegZero, ← natDegree_finSuccEquiv] at hd
+    have h0 := (hKerDvd G).2 dvd_rfl
     rw [← aeval_rename_swap, aeval_pair_eq_eval_fin_succ_equiv, Polynomial.eq_C_of_natDegree_eq_zero hd, Polynomial.eval₂_C] at h0
     have hinj := (algebraicIndependent_unique_type_iff (ι := Fin 1) (x := fun _ : Fin 1 => u)).2 hu
     have hr : (finSuccEquiv ℂ 1 (rename swapVariables2 G)).coeff 0 = 0 := by
@@ -58,7 +58,7 @@ theorem aeval_pderiv_one_ne_zero (u v : K) (hu : Transcendental ℂ u) {G : MvPo
     have : rename swapVariables2 G = 0 := (finSuccEquiv ℂ 1).injective (by rw [hz, map_zero])
     exact hG.ne_zero (rename_injective _ (Equiv.injective swapVariables2) (by rw [this, map_zero]))
   intro h
-  have hdvd := (hKer _).1 h
+  have hdvd := (hKerDvd _).1 h
   obtain ⟨s, hs, hsk⟩ := Finset.exists_mem_eq_sup G.support (Finset.nonempty_of_ne_empty
     (fun he => hG.ne_zero (support_eq_empty.1 he))) (fun m => m 1)
   have hDegreeOf : s 1 = G.degreeOf 1 := by rw [degreeOf_eq_sup]; exact hsk.symm
@@ -66,7 +66,7 @@ theorem aeval_pderiv_one_ne_zero (u v : K) (hu : Transcendental ℂ u) {G : MvPo
     intro j; fin_cases j
     · simp
     · simp <;> omega
-  have hNonzero : pderiv 1 G ≠ 0 := by
+  have hPderivNe : pderiv 1 G ≠ 0 := by
     intro h0
     have := congrArg (fun p : MvPolynomial (Fin 2) ℂ => p.coeff (s - Finsupp.single 1 1)) h0
     simp only [coeff_pderiv, tsub_add_cancel_of_le hle] at this
@@ -80,7 +80,7 @@ theorem aeval_pderiv_one_ne_zero (u v : K) (hu : Transcendental ℂ u) {G : MvPo
     have := monomial_le_degreeOf 1 hm'
     simp at this
     omega
-  have := degree_of_le_of_dvd2 hdvd hNonzero 1
+  have := degree_of_le_of_dvd2 hdvd hPderivNe 1
   omega
 
 end ArithmeticCore.Vojta.PlaneCurveDerivatives

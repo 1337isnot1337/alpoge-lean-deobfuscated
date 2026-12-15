@@ -134,7 +134,7 @@ def NumberFieldWittVanishingReduction : Prop := heightScaleProperties → Growth
   UniformExplicitBoundsForm.UniformAuxiliaryVanishing fun y => (y + 2) ^ (6 * 10 ^ 18)
 def ForwardChainObstructionReduction : Prop := heightScaleProperties → GrowthIterationProperties → largeNormTranslate → Vojta.TransferCertificate.SpecializationDegreeAndLogHouseBounds (importedProjectiveLevelBound 0 1) →
   (UniformExplicitBoundsForm.UniformAuxiliaryVanishing fun y => (y + 2) ^ (6 * 10 ^ 18)) → ForwardChainDenominatorVanishing → NumberFieldForwardChainObstruction fun y => (y + 2) ^ (2 * 10 ^ 19)
-def FilteredQuotientBound : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittConstruction.HomogeneousClearing → PeriodEncodingForwardChainBound fun g => (g + 2) ^ 20
+def FilteredQuotientBound : Prop := PeriodRepresentation.weightedSpanLawsStatement → Lifts3.HomogeneousClearing → PeriodEncodingForwardChainBound fun g => (g + 2) ^ 20
 def StageChainLocalLogBoundReduction : Prop := heightScaleProperties → GrowthIterationProperties → IntegralScalingEstimates → Vojta.PolynomialBoundProperties →
   ExplicitInequalities2.AuxiliaryLinearCombinationNormBound (importedProjectiveLevelBound 0 1) → Vojta.TransferCertificate.LinearPeriodPolynomialEncodingBound (importedProjectiveLevelBound 0 1) → QuotientHeightBound (importedProjectiveLevelBound 0 1) →
   (PeriodEncodingForwardChainBound fun g => (g + 2) ^ 20) → (NumberFieldForwardChainObstruction fun y => (y + 2) ^ (2 * 10 ^ 19)) →

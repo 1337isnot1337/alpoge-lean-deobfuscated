@@ -88,7 +88,7 @@ theorem trace_multiplier_ideal_of_house_bound : commonTraceDualApproximationRedu
           integral_sub3 (trace_integral_mul_integer2 hWitnessCondition s) (trace_integral_mul_integer2 hη s₀)
         have hrw : (s : F) * num3 - (s₀ : F) * η =
             (s₀ : F) * ((s : F) * g - η) - (s : F) * ((s₀ : F) * g - num3) := by ring
-        have hUpper : house ((s : F) * num3 - (s₀ : F) * η) ≤ 2 * R * ε := by
+        have hSmall49 : house ((s : F) * num3 - (s₀ : F) * η) ≤ 2 * R * ε := by
           rw [hrw]
           calc _ ≤ house ((s₀ : F) * ((s : F) * g - η)) +
                 house ((s : F) * ((s₀ : F) * g - num3)) := house_sub_le _ _
@@ -233,11 +233,11 @@ private lemma kernel_dual_eq_zero_of_norm_lt (hD : integerKernelFunctionalExtens
       ∀ k : Fin N → ℤ, M.mulVec k = 0 → ξ ⬝ᵥ k = 0)
     (y : EuclideanSpace ℝ (Fin N))
     (hy : y ∈ span ℝ (Set.range fun i => WithLp.toLp 2 (fun j => (b i j : ℝ))))
-    (hDual : isTraceFreeDualVector (span ℤ (Set.range fun i => WithLp.toLp 2 (fun j => (b i j : ℝ)))) y)
-    (hUpper : ‖y‖ < ε) : y = 0 := by
+    (hLatticeNe : isTraceFreeDualVector (span ℤ (Set.range fun i => WithLp.toLp 2 (fun j => (b i j : ℝ)))) y)
+    (hSmall49 : ‖y‖ < ε) : y = 0 := by
   have hint : ∀ k : Fin N → ℤ, M.mulVec k = 0 → ∃ m : ℤ, ∑ j, y j * k j = m := by
     intro k hk
-    obtain ⟨m, hm⟩ := hDual _ (toLp_mem_int_span_of_mem_span b k (hSpanInt k hk))
+    obtain ⟨m, hm⟩ := hLatticeNe _ (toLp_mem_int_span_of_mem_span b k (hSpanInt k hk))
     exact ⟨m, by rw [← hm, inner_toLp_eq_sum_mul]⟩
   obtain ⟨ξ, hξ⟩ := hD d N M (fun j => y j) hint
   have hb : ∀ i, ∑ j, ((ξ j : ℝ) - y j) * (b i j : ℝ) = 0 := by
@@ -260,7 +260,7 @@ private lemma kernel_dual_eq_zero_of_norm_lt (hD : integerKernelFunctionalExtens
   obtain ⟨c, hc⟩ := hR d N M _ hKernelCondition
   have hXiAux := H ξ c fun j => by
     rw [← hc j, sub_sub_cancel]
-    exact ((Real.norm_eq_abs _).symm.le.trans (PiLp.norm_apply_le y j)).trans hUpper.le
+    exact ((Real.norm_eq_abs _).symm.le.trans (PiLp.norm_apply_le y j)).trans hSmall49.le
   have hyb : ∀ i, ⟪y, WithLp.toLp 2 (fun j => (b i j : ℝ))⟫_ℝ = 0 := by
     intro i
     rw [inner_toLp_eq_sum_mul, hξ (b i) (hKernel6 i)]
@@ -282,10 +282,10 @@ theorem kernel_bound_of_basis_duality_rounding : integerKernelApproximationReduc
     hli.map' (WithLp.linearEquiv 2 ℝ (Fin N → ℝ)).symm.toLinearMap (LinearEquiv.ker _)
   have hρ : ∀ y ∈ span ℝ (Set.range euclideanRows), y ≠ 0 →
       isTraceFreeDualVector (span ℤ (Set.range euclideanRows)) y → 1 ≤ (1 / ε) * ‖y‖ := by
-    intro y hy hy0 hDual
+    intro y hy hy0 hLatticeNe
     rw [one_div, inv_mul_eq_div, one_le_div hε]
     by_contra hlt
-    exact hy0 (kernel_dual_eq_zero_of_norm_lt hD hR M b hKernel6 hSpanInt hSpanReal ε H y hy hDual (not_le.1 hlt))
+    exact hy0 (kernel_dual_eq_zero_of_norm_lt hD hR M b hKernel6 hSpanInt hSpanReal ε H y hy hLatticeNe (not_le.1 hlt))
   have hmem : WithLp.toLp 2 x ∈ span ℝ (Set.range euclideanRows) := by
     obtain ⟨t, ht⟩ := (mem_span_range_iff_exists_fun ℝ).1 (hSpanReal x hx)
     refine (mem_span_range_iff_exists_fun ℝ).2 ⟨t, ?_⟩

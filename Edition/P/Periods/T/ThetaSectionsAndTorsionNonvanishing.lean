@@ -190,7 +190,7 @@ variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω : Matrix ν ν ℂ} {N M 
 structure IsFirstPeriodicTheta (m : ℕ) (Ω : Matrix ν ν ℂ) (G : RealCoordinatePair ν → ℂ) : Prop where
   hTranslate6 : IsThetaForm Ω 1 G
   period : ∀ l, twisted_translate 1 ((m : ℝ) • integerToRealPair l) G = G
-  hTranslationInvariant : ∀ u, twisted_translate 1 (integerToRealPair (u, 0)) G = G
+  act_one9 : ∀ u, twisted_translate 1 (integerToRealPair (u, 0)) G = G
 
 theorem integral_translations_commute (l l' : (ν → ℤ) × (ν → ℤ)) (G : RealCoordinatePair ν → ℂ) :
     twisted_translate 1 (integerToRealPair l) (twisted_translate 1 (integerToRealPair l') G) = twisted_translate 1
@@ -211,7 +211,7 @@ theorem IsFirstPeriodicTheta.snd_eq_zero_of_coeff_ne_zero [NeZero m] (hG : IsFir
     rw [torsionFourierSum, twisted_translate_sum]
     exact Finset.sum_congr rfl fun c _ => by
       rw [signedLatticeTranslate, twisted_translate_smul, twisted_translate_smul,
-        integral_translations_commute, hG.hTranslationInvariant]
+        integral_translations_commute, hG.act_one9]
   have e₁ := congrFun e w
   rw [hc] at hw e₁
   rw [twisted_translate, Pi.smul_apply, translated_theta_add_lattice h, smul_eq_mul, Pi.smul_apply,

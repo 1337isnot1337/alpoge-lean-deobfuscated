@@ -20,11 +20,11 @@ structure ProjectiveChartModel {O ι : Type} [CommRing O] (I : Ideal (MvPolynomi
   chartEval8 : ∀ k, MvPolynomial ι O →+* ring k
   proper : IsProper space.hom
   cover : ∀ y, ∃ k z, chart_iff_is_unit_and_coords_eq k z = y
-  chartComp : ∀ k, chart_iff_is_unit_and_coords_eq k ≫ space.hom = specMap4 ((chartEval8 k).comp C)
+  chart_comp : ∀ k, chart_iff_is_unit_and_coords_eq k ≫ space.hom = specMap4 ((chartEval8 k).comp C)
   preimage : ∀ k l, chart_iff_is_unit_and_coords_eq l ⁻¹ᵁ (chart_iff_is_unit_and_coords_eq k).opensRange = PrimeSpectrum.basicOpen (chartEval8 l (X k))
   hSurj28 : ∀ k s, ∃ n p, IsHomogeneous p n ∧ chartEval8 k p = s
   evalSelf : ∀ k, chartEval8 k (X k) = 1
-  pull_zero_eq_one : ∀ k, ∀ p ∈ I, chartEval8 k p = 0
+  vanishes3 : ∀ k, ∀ p ∈ I, chartEval8 k p = 0
   lift : ∀ k (R : Type) [CommRing R] (ψ : MvPolynomial ι O →+* R), ψ (X k) = 1 →
     (∀ p ∈ I, ψ p = 0) →
     ∃ α : ring k →+* R, α.comp (chartEval8 k) = ψ
@@ -209,11 +209,11 @@ theorem nonempty_chartModel_of_homogeneous [Finite ι] (I : Ideal (MvPolynomial 
     chartEval8 := awayChartHom h
     proper := isProper_toSpecZero h hπ
     cover := fun y => ?_
-    chartComp := fun k => ?_
+    chart_comp := fun k => ?_
     preimage := fun k l => ?_
     hSurj28 := exists_homogeneous_representative h
     evalSelf := dehomogenize_self_eq_one h
-    pull_zero_eq_one := fun k p hp => dehomogenize_eq_zero_of_mem_kernel h hk k ((h0 p).2 hp)
+    vanishes3 := fun k p hp => dehomogenize_eq_zero_of_mem_kernel h hk k ((h0 p).2 hp)
     lift := fun k R _ ψ h1 hψ => ?_
     glue := fun k l R _ a b u hu hC hX => ?_ }⟩
   · obtain ⟨k, hy⟩ := TopologicalSpace.Opens.mem_iSup.1 ((iSup_coordinate_basicOpen_eq_top h hπ).ge (Set.mem_univ y))

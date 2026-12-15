@@ -163,13 +163,13 @@ theorem inv_ratio_mem_adjoin_of_cover {K : Type} [Field K] [CharZero K] (Λ : Fi
   set S := activeChartIndices Λ ξ
   set z : ChartRatioIndex r N → K := fun b => aeval (withInverses ξ) (chartRatioPolynomial S o ch i b)
   set A := Algebra.adjoin ℚ (Set.range z)
-  have hAnalyticAux : ∀ b, z b ∈ A := fun b => Algebra.subset_adjoin ⟨b, rfl⟩
+  have hzMem : ∀ b, z b ∈ A := fun b => Algebra.subset_adjoin ⟨b, rfl⟩
   have hu : z none = ξ (some i.1, i.2) * (ξ (some i.1, ch i))⁻¹ := by simp [z, chartRatioPolynomial]
-  have hiBound3 : ξ (some i.1, i.2) ≠ 0 := hi.2
+  have hXiNeZero : ξ (some i.1, i.2) ≠ 0 := hi.2
   have hc0 : ξ (some i.1, ch i) ≠ 0 := hch i hi
-  have hu0 : z none ≠ 0 := by rw [hu]; exact mul_ne_zero hiBound3 (inv_ne_zero hc0)
+  have hu0 : z none ≠ 0 := by rw [hu]; exact mul_ne_zero hXiNeZero (inv_ne_zero hc0)
   by_contra hnot
-  let f : A.toSubring := ⟨z none, hAnalyticAux none⟩
+  let f : A.toSubring := ⟨z none, hzMem none⟩
   have hI : Ideal.span {f} ≠ ⊤ := by
     intro htop
     obtain ⟨v, hWitness⟩ := (Ideal.span_singleton_eq_top.mp htop).exists_right_inv
@@ -183,13 +183,13 @@ theorem inv_ratio_mem_adjoin_of_cover {K : Type} [Field K] [CharZero K] (Λ : Fi
     simpa using this
   have hint : HasIntegralChartWithEmptyBoundary Λ V (fun l => ξ (none, l)) := by
     refine ⟨o, ho, hXiNe4, fun l => ?_⟩
-    have := hRangeLe (hAnalyticAux (some (.inl l)))
+    have := hRangeLe (hzMem (some (.inl l)))
     simpa [z, chartRatioPolynomial, div_eq_mul_inv] using this
-  obtain ⟨j, o', ho', hNonzero, imported_bound_spec⟩ := H V hQ hint
+  obtain ⟨j, o', ho', hNonzero, hQMem⟩ := H V hQ hint
   have hk : (j, o') ∈ S := ⟨ho', hNonzero⟩
-  have hHeightBound : ξ (some j, ch (j, o')) ≠ 0 := hch _ hk
-  have h1 : z (some (.inr (j, o'))) ∈ V := hRangeLe (hAnalyticAux _)
-  have h2 : ξ (some j, ch (j, o')) / ξ (some j, o') ∈ V := imported_bound_spec _
+  have hXiChNeZero : ξ (some j, ch (j, o')) ≠ 0 := hch _ hk
+  have h1 : z (some (.inr (j, o'))) ∈ V := hRangeLe (hzMem _)
+  have h2 : ξ (some j, ch (j, o')) / ξ (some j, o') ∈ V := hQMem _
   have h3 : (z none)⁻¹ ∈ V := by
     have e : (z none)⁻¹ = z (some (.inr (j, o'))) * (ξ (some j, ch (j, o')) / ξ (some j, o')) := by
       rw [hu]
@@ -207,16 +207,16 @@ theorem exists_int_eq_factorial_mul_rat {G : ℕ → ℕ} (hBox11 : Size2.BoxEst
     (hy : ∀ l, AlgOfSize2 g E.y (E.y l)) {q : E.K} (hq : q ∈ (⊥ : IntermediateField ℚ E.K))
     (hs : AlgOfSize2 g E.y q) : ∃ n : ℤ, (((2 ^ G g).factorial : ℕ) : E.K) * q = n := by
   classical
-  obtain ⟨a, b, -, hb, hNonneg6, hab⟩ := hBox11.2.2.2.2.1 E g E.τ E.y q ⟨hτ, hτ, hy⟩ hs ((bot_le : (⊥ : IntermediateField ℚ E.K) ≤ gen E.y) hq)
+  obtain ⟨a, b, -, hb, hDegLe, hab⟩ := hBox11.2.2.2.2.1 E g E.τ E.y q ⟨hτ, hτ, hy⟩ hs ((bot_le : (⊥ : IntermediateField ℚ E.K) ≤ gen E.y) hq)
   obtain ⟨q₀, rfl⟩ := IntermediateField.mem_bot.mp hq
-  have hPolyBound4 : C q₀ * map (algebraMap ℤ ℚ) b - map (algebraMap ℤ ℚ) a = 0 := by
+  have hPolyEq : C q₀ * map (algebraMap ℤ ℚ) b - map (algebraMap ℤ ℚ) a = 0 := by
     apply E.indep
     simp only [map_sub, map_mul, aeval_C, aeval_map_algebraMap, map_zero]
     rw [mul_comm, hab, sub_self]
-  have hb' : b ≠ 0 := fun h => hNonneg6 (by simp [h])
+  have hb' : b ≠ 0 := fun h => hDegLe (by simp [h])
   obtain ⟨β, hβ⟩ := (MvPolynomial.ne_zero_iff).mp hb'
   have hcoeff : (b.coeff β : ℚ) * q₀ = a.coeff β := by
-    have := MvPolynomial.eq_zero_iff.mp hPolyBound4 β
+    have := MvPolynomial.eq_zero_iff.mp hPolyEq β
     simp only [coeff_sub, coeff_C_mul, coeff_map, algebraMap_int_eq, eq_intCast] at this
     linear_combination this
   have hle : (b.coeff β).natAbs ≤ 2 ^ G g :=
@@ -226,8 +226,8 @@ theorem exists_int_eq_factorial_mul_rat {G : ℕ → ℕ} (hBox11 : Size2.BoxEst
     Nat.dvd_factorial (Int.natAbs_pos.mpr hβ) hle
   obtain ⟨e, he⟩ := Int.natAbs_dvd.mp (Int.natCast_dvd_natCast.mpr hdvd)
   refine ⟨e * a.coeff β, ?_⟩
-  have heBound2 : (((2 ^ G g).factorial : ℕ) : E.K) = ((b.coeff β * e : ℤ) : E.K) := by exact_mod_cast he
-  rw [heBound2]
+  have hFactorialEq : (((2 ^ G g).factorial : ℕ) : E.K) = ((b.coeff β * e : ℤ) : E.K) := by exact_mod_cast he
+  rw [hFactorialEq]
   have hc : ((b.coeff β : ℤ) : E.K) * ((q₀ : ℚ) : E.K) = ((a.coeff β : ℤ) : E.K) := by
     have := congrArg (algebraMap ℚ E.K) hcoeff
     simpa using this
@@ -297,7 +297,7 @@ theorem exists_chart_denominator_identity (hBox11 : Size2.BoxEstimates G) (hG : 
       simp only [Fintype.card_option, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]; ring
     have := hF.2.1
     omega
-  have hzAux6 : E.StructuralData g₁ z := ⟨hF.1.trans (hgg.le.trans hg₁), hcard, hsize⟩
+  have hDataSpec : E.StructuralData g₁ z := ⟨hF.1.trans (hgg.le.trans hg₁), hcard, hsize⟩
   have hint : IsIntegral (Algebra.adjoin (gen c) (Set.range z)) u⁻¹ := by
     have hle : Algebra.adjoin ℚ (Set.range z) ≤
         (Algebra.adjoin (gen c) (Set.range z)).restrictScalars ℚ :=
@@ -305,16 +305,16 @@ theorem exists_chart_denominator_identity (hBox11 : Size2.BoxEstimates G) (hG : 
     have h2 := isIntegral_algebraMap (R := Algebra.adjoin (gen c) (Set.range z)) (A := E.K)
       (x := ⟨u⁻¹, hle hmem⟩)
     exact h2
-  obtain ⟨W, hMon, -, hValid3, hW⟩ := hBox11.integral2 E g₁ Empty (ChartRatioIndex r N) c z u⁻¹ hc hzAux6 hρ hint
+  obtain ⟨W, hWMonic, -, hWBound, hW⟩ := hBox11.integral2 E g₁ Empty (ChartRatioIndex r N) c z u⁻¹ hc hDataSpec hρ hint
   have hbot : gen c = ⊥ := by rw [gen, Set.range_eq_empty, IntermediateField.adjoin_empty]
   have hy : ∀ l, AlgOfSize2 (G g₁) E.y (E.y l) := fun l =>
     ((hA E g (ξ (none, 0)) (ξ (none, 0)) (hF.2.2 _) (hF.2.2 _)).2.2.2.2.1 l).mono (hG.1 (hgg.le.trans hg₁))
   have hτ : Fintype.card E.τ ≤ G g₁ := hF.1.trans (hgg.le.trans (hg₁.trans (lt_growth hG _).le))
-  have hClosed4 : ∀ k a, ∃ n : ℤ, (chartDenominator G g : E.K) * ((W.coeff k).coeff a : E.K) = n := by
+  have hCoeffInt : ∀ k a, ∃ n : ℤ, (chartDenominator G g : E.K) * ((W.coeff k).coeff a : E.K) = n := by
     intro k a
-    have hMem7 : ((W.coeff k).coeff a : E.K) ∈ (⊥ : IntermediateField ℚ E.K) := hbot ▸ ((W.coeff k).coeff a).2
-    exact exists_int_eq_factorial_mul_rat hBox11 hτ hy hMem7 ((hValid3 k).2 a)
-  choose coeffWitness hPBound4 using fun k => exists_int_poly_of_scaled_coeffs (W.coeff k) (chartDenominator G g) (hClosed4 k)
+    have hCoeffRat : ((W.coeff k).coeff a : E.K) ∈ (⊥ : IntermediateField ℚ E.K) := hbot ▸ ((W.coeff k).coeff a).2
+    exact exists_int_eq_factorial_mul_rat hBox11 hτ hy hCoeffRat ((hWBound k).2 a)
+  choose coeffWitness hPBound4 using fun k => exists_int_poly_of_scaled_coeffs (W.coeff k) (chartDenominator G g) (hCoeffInt k)
   set m := W.natDegree
   refine ⟨-(∑ k ∈ Finset.range m, coeffWitness k * X none ^ (m - 1 - k)), ?_⟩
   have hsum : ∑ k ∈ Finset.range (m + 1), aeval z (W.coeff k) * u⁻¹ ^ k = 0 := by
@@ -327,20 +327,20 @@ theorem exists_chart_denominator_identity (hBox11 : Size2.BoxEstimates G) (hG : 
     refine Finset.sum_congr rfl fun k hk => ?_
     have hkLe18 : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
     have e : u ^ m = u ^ (m - k) * u ^ k := by rw [← pow_add, Nat.sub_add_cancel hkLe18]
-    have huAux4 : u ≠ 0 := hu0
+    have huNeZero : u ≠ 0 := hu0
     rw [e, inv_pow]
     field_simp
   have hlast : aeval z (W.coeff m) = 1 := by
-    rw [show W.coeff m = 1 from hMon.coeff_natDegree, map_one]
+    rw [show W.coeff m = 1 from hWMonic.coeff_natDegree, map_one]
   rw [Finset.sum_range_succ, hlast, Nat.sub_self, pow_zero, mul_one] at hmul
   simp only [map_neg, map_sum, map_mul, map_pow, aeval_X, hPBound4]
-  have hPointwise : ∀ k ∈ Finset.range m, u * ((chartDenominator G g : E.K) * aeval z (W.coeff k) * z none ^ (m - 1 - k)) =
+  have hTermEq : ∀ k ∈ Finset.range m, u * ((chartDenominator G g : E.K) * aeval z (W.coeff k) * z none ^ (m - 1 - k)) =
       (chartDenominator G g : E.K) * (aeval z (W.coeff k) * u ^ (m - k)) := by
     intro k hk
     have hkLe18 : m - k = (m - 1 - k) + 1 := by have := Finset.mem_range.mp hk; omega
     rw [hkLe18, pow_succ]
     ring
-  rw [mul_neg, Finset.mul_sum, Finset.sum_congr rfl hPointwise, ← Finset.mul_sum]
+  rw [mul_neg, Finset.mul_sum, Finset.sum_congr rfl hTermEq, ← Finset.mul_sum]
   have h1 : ∑ k ∈ Finset.range m, aeval z (W.coeff k) * u ^ (m - k) = -1 := by linear_combination hmul
   rw [h1]
   ring
@@ -380,33 +380,33 @@ theorem valuative_chart_bound_holds : FinitePlaceTransferReduction := by
     obtain ⟨o, ho, hxo, hl⟩ := hint
     by_contra hno
     push_neg at hno
-    have hExceptional : ∀ k : Fin N × Fin (r + 1), Λ k.2 = ∅ → x (some k.1, k.2) ≠ 0 →
+    have hEmptyNeZero : ∀ k : Fin N × Fin (r + 1), Λ k.2 = ∅ → x (some k.1, k.2) ≠ 0 →
         ∃ l, w (x (some k.1, k.2)) < w (x (some k.1, l)) := by
       intro k hk hNonzero
       by_contra h
       push_neg at h
       exact hno k.1 ⟨k.2, hk, hNonzero, h⟩
-    choose! ch hch using hExceptional
+    choose! ch hch using hEmptyNeZero
     have hXiNe4 : ξ (none, o) ≠ 0 := (hxv _).2 hxo
     set S := activeChartIndices Λ ξ with hS
-    have hSx : ∀ k ∈ S, Λ k.2 = ∅ ∧ x (some k.1, k.2) ≠ 0 := fun k hk => ⟨hk.1, (hxv _).1 hk.2⟩
+    have hSSpec : ∀ k ∈ S, Λ k.2 = ∅ ∧ x (some k.1, k.2) ≠ 0 := fun k hk => ⟨hk.1, (hxv _).1 hk.2⟩
     have hpos : ∀ a : F, a ≠ 0 → 0 < w a := fun a ha =>
       lt_of_le_of_ne (apply_nonneg w _) (Ne.symm ((map_ne_zero w).mpr ha))
-    have hChoiceNe : ∀ k ∈ S, x (some k.1, ch k) ≠ 0 := by
+    have hxChNeZero : ∀ k ∈ S, x (some k.1, ch k) ≠ 0 := by
       intro k hk h0
-      have := hch k (hSx k hk).1 (hSx k hk).2
+      have := hch k (hSSpec k hk).1 (hSSpec k hk).2
       rw [h0, map_zero] at this
       exact absurd this (not_lt.mpr (apply_nonneg w _))
-    have hProdEstimate : ∀ k ∈ S, ξ (some k.1, ch k) ≠ 0 := fun k hk => (hxv _).2 (hChoiceNe k hk)
+    have hXiChNeZero2 : ∀ k ∈ S, ξ (some k.1, ch k) ≠ 0 := fun k hk => (hxv _).2 (hxChNeZero k hk)
     obtain ⟨j₀, pt0, hZeroChart, hSubNeZero, -⟩ := H ⊤ (fun _ => trivial) ⟨o, ho, hXiNe4, fun _ => trivial⟩
     set T := Finset.univ.filter fun k => k ∈ S with hT
-    have hTNeZero : T.Nonempty := ⟨(j₀, pt0), by simp [hT, hS, activeChartIndices, hZeroChart, hSubNeZero]⟩
-    obtain ⟨i, hiAux2, hmax⟩ :=
-      T.exists_max_image (fun k => w (x (some k.1, k.2) / x (some k.1, ch k))) hTNeZero
-    have hi : i ∈ S := by simpa [hT] using hiAux2
-    have hmem := inv_ratio_mem_adjoin_of_cover Λ ξ H ho hXiNe4 hi hProdEstimate
+    have hTNonempty : T.Nonempty := ⟨(j₀, pt0), by simp [hT, hS, activeChartIndices, hZeroChart, hSubNeZero]⟩
+    obtain ⟨i, hiMem, hmax⟩ :=
+      T.exists_max_image (fun k => w (x (some k.1, k.2) / x (some k.1, ch k))) hTNonempty
+    have hi : i ∈ S := by simpa [hT] using hiMem
+    have hmem := inv_ratio_mem_adjoin_of_cover Λ ξ H ho hXiNe4 hi hXiChNeZero2
     have hu0 : aeval (withInverses ξ) (chartRatioPolynomial S o ch i none) ≠ 0 := by
-      simpa [chartRatioPolynomial] using ⟨hi.2, hProdEstimate i hi⟩
+      simpa [chartRatioPolynomial] using ⟨hi.2, hXiChNeZero2 i hi⟩
     obtain ⟨P, hP⟩ := exists_chart_denominator_identity hBox11 hG hF S o ch i hu0 hmem
     set Q : MvPolynomial (ChartRatioIndex r N) ℤ := C ((chartDenominator G g : ℕ) : ℤ) - X none * P with hQDef
     have hQ : aeval (withInverses ξ) (bind₁ (chartRatioPolynomial S o ch i) Q) = 0 := by
@@ -418,15 +418,15 @@ theorem valuative_chart_bound_holds : FinitePlaceTransferReduction := by
     simp only [hQDef, map_sub, map_mul, aeval_C, aeval_X, algebraMap_int_eq, eq_intCast, Int.cast_natCast, map_natCast,
       sub_eq_zero] at hQx
     set z' : ChartRatioIndex r N → F := fun b => aeval (withInverses x) (chartRatioPolynomial S o ch i b) with hz'
-    have hxi : x (some i.1, i.2) ≠ 0 := (hSx i hi).2
-    have hChoiceNeAt : x (some i.1, ch i) ≠ 0 := hChoiceNe i hi
-    have hwLt : w (z' none) < 1 := by
+    have hxi : x (some i.1, i.2) ≠ 0 := (hSSpec i hi).2
+    have hChoiceNeAt : x (some i.1, ch i) ≠ 0 := hxChNeZero i hi
+    have hNoneLtOne : w (z' none) < 1 := by
       have e : z' none = x (some i.1, i.2) / x (some i.1, ch i) := by simp [hz', chartRatioPolynomial, div_eq_mul_inv]
       rw [e, map_div₀]
-      exact (div_lt_one (hpos _ hChoiceNeAt)).mpr (hch i (hSx i hi).1 hxi)
-    have hLt : ∀ b, w (z' b) ≤ 1 := by
+      exact (div_lt_one (hpos _ hChoiceNeAt)).mpr (hch i (hSSpec i hi).1 hxi)
+    have hAllLeOne : ∀ b, w (z' b) ≤ 1 := by
       rintro (_ | (l | k))
-      · exact hwLt.le
+      · exact hNoneLtOne.le
       · have e : z' (some (.inl l)) = x (none, l) / x (none, o) := by simp [hz', chartRatioPolynomial, div_eq_mul_inv]
         rw [e, map_div₀]
         exact div_le_one_of_le₀ (hl l) (apply_nonneg w _)
@@ -438,10 +438,10 @@ theorem valuative_chart_bound_holds : FinitePlaceTransferReduction := by
           rw [e, map_div₀]
           exact div_le_one_of_le₀ (hmax k (by simpa [hT] using hk)) (apply_nonneg w _)
         · simp [hz', chartRatioPolynomial, hk]
-    have hPBound3 := finite_place_aeval_int_le_one w P z' hLt
+    have hKeyIneq := finite_place_aeval_int_le_one w P z' hAllLeOne
     have hlt : w (chartDenominator G g : F) < 1 := by
       rw [hQx, map_mul]
-      exact (mul_le_of_le_one_right (apply_nonneg w _) hPBound3).trans_lt hwLt
+      exact (mul_le_of_le_one_right (apply_nonneg w _) hKeyIneq).trans_lt hNoneLtOne
     rw [hw] at hlt
     exact lt_irrefl _ hlt
 

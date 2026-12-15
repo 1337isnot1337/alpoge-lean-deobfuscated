@@ -38,7 +38,7 @@ def emptyResolution (T : ResolutionProblem.{u}) : T.Resolution3 :=
 def IsAdaptedCoordinate (k : Type u) [Field k] {X : Scheme.{u}}
     (p : X ⟶ Spec (CommRingCat.of k)) [LocallyOfFiniteType p]
     (I : X.IdealSheafData) (m : ℕ) {U : X.Opens} {n : ℕ}
-    (c : JacobianChart p U n) (j : Fin n) : Prop :=
+    (c : EtaleCoordinateChart p U n) (j : Fin n) : Prop :=
   c.coordinateIdeal {j} ≤ restrictIdeal2 (penultimateIdeal k p I m) U
 
 structure CoordinateCoverData (T : ResolutionProblem.{u}) : Type (u + 1) where
@@ -57,7 +57,7 @@ structure IsAdaptedCoordinateCover (T : ResolutionProblem.{u}) (D : CoordinateCo
   dichotomy : ∀ i : D.idx,
     (Disjoint (orderLocus W μ) ((D.opens i : T.scheme.Opens) : Set ↥T.scheme) ∧
       D.ideals3 i = ⊤) ∨
-    (∃ (n : ℕ) (c : JacobianChart T.structureMap2 (D.opens i) n) (j : Fin n),
+    (∃ (n : ℕ) (c : EtaleCoordinateChart T.structureMap2 (D.opens i) n) (j : Fin n),
       D.ideals3 i = c.coordinateIdeal {j} ∧
         @IsAdaptedCoordinate T.base _ T.scheme T.structureMap2 hft W μ (D.opens i) n c j)
 
@@ -71,28 +71,28 @@ def chooseCoordinateCover (T : ResolutionProblem.{u}) (hft : LocallyOfFiniteType
     (W : T.scheme.IdealSheafData) (μ : ℕ) : CoordinateCoverData T :=
   if h : ∃ D : CoordinateCoverData T, IsAdaptedCoordinateCover T D hft W μ then h.choose else trivialCoordinateCover T
 
-def CoordinateCoverData.total_layout_size_le {T : ResolutionProblem.{u}} (D : CoordinateCoverData T) : Scheme.{u} :=
+def CoordinateCoverData.coverScheme {T : ResolutionProblem.{u}} (D : CoordinateCoverData T) : Scheme.{u} :=
   openCoproduct T.scheme D.opens
 
-def CoordinateCoverData.coverProjection {T : ResolutionProblem.{u}} (D : CoordinateCoverData T) : D.total_layout_size_le ⟶ T.scheme :=
+def CoordinateCoverData.coverProjection {T : ResolutionProblem.{u}} (D : CoordinateCoverData T) : D.coverScheme ⟶ T.scheme :=
   openCoproductMap T.scheme D.opens
 
 def CoordinateCoverData.ι {T : ResolutionProblem.{u}} (D : CoordinateCoverData T) (i : D.idx) :
-    (D.opens i).toScheme ⟶ D.total_layout_size_le :=
+    (D.opens i).toScheme ⟶ D.coverScheme :=
   Sigma.ι (fun i => (D.opens i).toScheme) i
 
-def CoordinateCoverData.coverCoordinateIdeal {T : ResolutionProblem.{u}} (D : CoordinateCoverData T) : D.total_layout_size_le.IdealSheafData :=
+def CoordinateCoverData.coverCoordinateIdeal {T : ResolutionProblem.{u}} (D : CoordinateCoverData T) : D.coverScheme.IdealSheafData :=
   ⨅ i : D.idx, pushforwardIdeal (D.ι i) (D.ideals3 i)
 
 def CoordinateCoverData.coverProblem {T : ResolutionProblem.{u}} (D : CoordinateCoverData T) (W : T.scheme.IdealSheafData)
     (μ : ℕ) : ResolutionProblem.{u} where
   base := T.base
   instField := T.instField
-  scheme := D.total_layout_size_le
+  scheme := D.coverScheme
   structureMap2 := D.coverProjection ≫ T.structureMap2
   ideal := W.comap D.coverProjection
   mult := μ
-  boundary := T.boundary.map (fun placeDividesInt => placeDividesInt.comap D.coverProjection)
+  boundary := T.boundary.map (fun divisor => divisor.comap D.coverProjection)
 
 section ChartCover
 
@@ -175,7 +175,7 @@ def resolveWithCoordinateIdeal (hinv : IsoTransportAxioms.{u}) (T : ResolutionPr
   appendRecursiveResolution hinv T rc S (iterateBoundaryResolution hinv T rc S S.boundary.length)
     [finalTransform (iterateBoundaryResolution hinv T rc S S.boundary.length) H] S.boundary.length 0
 
-def exists_factor_of_surjective (T S : ResolutionProblem.{u}) (φ : S.scheme ⟶ T.scheme)
+def descend5 (T S : ResolutionProblem.{u}) (φ : S.scheme ⟶ T.scheme)
     (s : MarkedBlowupSequenceData S.structureMap2 S.ideal S.mult S.boundary) :
     Option (BlowupSequenceData T.scheme) :=
   if h : ∃ d : BlowupSequenceData T.scheme,
@@ -212,32 +212,32 @@ theorem removeUnitBoundary_boundary (T : ResolutionProblem.{u}) :
     (removeUnitBoundary T).boundary = T.boundary.filter (fun D => decide (D ≠ ⊤)) := rfl
 
 def resolveStandardProblem (hinv : IsoTransportAxioms.{u}) (T : ResolutionProblem.{u})
-    (rc : ∀ S : ResolutionProblem.{u}, S.dim ≤ T.dim → ℕ → S.Resolution3) (hWitness : T.IsStandard) : T.Resolution3 :=
+    (rc : ∀ S : ResolutionProblem.{u}, S.dim ≤ T.dim → ℕ → S.Resolution3) (hWitness : T.Valid3) : T.Resolution3 :=
   have hft : LocallyOfFiniteType (removeUnitBoundary T).structureMap2 := hWitness.locallyOfFiniteType
   let W := auxiliaryIdeal (removeUnitBoundary T) hft
   let μ := coefficientWeight2 (removeUnitBoundary T).mult
   let D := chooseCoordinateCover (removeUnitBoundary T) hft W μ
   let S := D.coverProblem W μ
-  match exists_factor_of_surjective (removeUnitBoundary T) S D.coverProjection (resolveWithCoordinateIdeal hinv (removeUnitBoundary T) rc S D.coverCoordinateIdeal) with
+  match descend5 (removeUnitBoundary T) S D.coverProjection (resolveWithCoordinateIdeal hinv (removeUnitBoundary T) rc S D.coverCoordinateIdeal) with
   | some d => resolutionOfSequence T d
   | none => emptyResolution T
 
-def nodePositions (hinv : IsoTransportAxioms.{u}) (T : ResolutionProblem.{u})
+def resolve2 (hinv : IsoTransportAxioms.{u}) (T : ResolutionProblem.{u})
     (rc : ∀ S : ResolutionProblem.{u}, S.dim ≤ T.dim → ℕ → S.Resolution3) : T.Resolution3 :=
-  if hWitness : T.IsStandard then
+  if hWitness : T.Valid3 then
     if orderLocus T.ideal T.mult = ∅ then emptyResolution T else resolveStandardProblem hinv T rc hWitness
   else
     emptyResolution T
 
 theorem resolution_eq_empty_of_orderLocus_empty (hinv : IsoTransportAxioms.{u}) (T : ResolutionProblem.{u})
-    (rc : ∀ S : ResolutionProblem.{u}, S.dim ≤ T.dim → ℕ → S.Resolution3) (hWitness : T.IsStandard)
-    (h : orderLocus T.ideal T.mult = ∅) : nodePositions hinv T rc = emptyResolution T := by
-  unfold nodePositions
+    (rc : ∀ S : ResolutionProblem.{u}, S.dim ≤ T.dim → ℕ → S.Resolution3) (hWitness : T.Valid3)
+    (h : orderLocus T.ideal T.mult = ∅) : resolve2 hinv T rc = emptyResolution T := by
+  unfold resolve2
   rw [dif_pos hWitness, if_pos h]
 
 def recursiveResolutionStep (hinv : IsoTransportAxioms.{u}) :
     ∀ T : ResolutionProblem.{u}, (∀ S : ResolutionProblem.{u}, S.dim ≤ T.dim → ℕ → S.Resolution3) → T.Resolution3 :=
-  fun T rc => nodePositions hinv T rc
+  fun T rc => resolve2 hinv T rc
 
 end CoordinateCoverResolution
 

@@ -67,10 +67,10 @@ theorem exists_selection_det_ne_zero : ExistsNonsingularSelection2 := by
     rw [Subtype.range_coe, hSpan, span_coeff_functional_eq_top e he, finrank_top, Module.finrank_fintype_fun_eq_card] at h
     exact h
   let σ := Fintype.equivOfCardEq hcard
-  choose selectionMatrix hRep using fun k => hs (σ k).2
-  refine ⟨selectionMatrix, ?_⟩
-  have hcols : LinearIndependent K (homogeneousCoeffMatrix (e ∘ selectionMatrix)).col := by
-    have hcol : (homogeneousCoeffMatrix (e ∘ selectionMatrix)).col = Subtype.val ∘ σ := by
+  choose indexMap19 hRep using fun k => hs (σ k).2
+  refine ⟨indexMap19, ?_⟩
+  have hcols : LinearIndependent K (homogeneousCoeffMatrix (e ∘ indexMap19)).col := by
+    have hcol : (homogeneousCoeffMatrix (e ∘ indexMap19)).col = Subtype.val ∘ σ := by
       funext k μ
       rw [Function.comp_apply, ← hRep k]
       rfl

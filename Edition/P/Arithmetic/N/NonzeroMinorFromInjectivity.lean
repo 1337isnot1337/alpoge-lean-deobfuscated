@@ -23,11 +23,11 @@ end InjectiveMatrixHasNonzeroMinor
 open InjectiveMatrixHasNonzeroMinor in
 theorem injective_matrix_has_nonzero_minor : InjectiveMatrixHasNonzeroMinor := by
   intro L ι _ _ _ n M h
-  obtain ⟨κ, a, ha, hSpan, hli⟩ := exists_linearIndependent' L M.row
-  rw [span_rows_eq_top_of_mulVec_injective M h] at hSpan
+  obtain ⟨κ, a, ha, hSpanEq, hli⟩ := exists_linearIndependent' L M.row
+  rw [span_rows_eq_top_of_mulVec_injective M h] at hSpanEq
   have : Finite κ := Finite.of_injective a ha
   let _ : Fintype κ := Fintype.ofFinite κ
-  let b := Basis.mk hli hSpan.ge
+  let b := Basis.mk hli hSpanEq.ge
   have hcard : Fintype.card κ = n := by
     rw [← Module.finrank_eq_card_basis b, Module.finrank_fin_fun]
   let e := Fintype.equivFinOfCardEq hcard

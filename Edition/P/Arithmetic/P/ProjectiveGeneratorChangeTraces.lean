@@ -62,19 +62,19 @@ private theorem PlaneCoordinateData.dvd_cleared_substitution_iff_eval_eq_zero (h
     {χ : k[X][Y]} (hχ : MonicOfDegree e χ) (c : κ) :
     L.G ∣ ∑ j ∈ Finset.range (e + 1), C ((χ.coeff j).comp L.coordPoly3) * L.num c ^ j *
       C (L.D.comp L.coordPoly3) ^ (L.wt c * (e - j)) ↔ aevalAeval (L.coord2 x) (L.value2 x y c) χ = 0 := by
-  have hCoord : aeval x L.coordPoly3 = L.coord2 x := rfl
+  have hAevalCoord : aeval x L.coordPoly3 = L.coord2 x := rfl
   rw [← h.aeval_aeval_eq_zero_iff_dvd]
   conv_rhs => rw [as_sum_range_C_mul_X_pow' χ (Nat.lt_succ_of_le hχ.2)]
-  simp only [map_sum, map_mul, map_pow, aevalAeval_C, aevalAeval_Y, aeval_comp, hCoord]
+  simp only [map_sum, map_mul, map_pow, aevalAeval_C, aevalAeval_Y, aeval_comp, hAevalCoord]
   suffices hs : (∑ j ∈ Finset.range (e + 1), aeval (L.coord2 x) (χ.coeff j) * aevalAeval x y (L.num c) ^ j *
       aeval (L.coord2 x) L.D ^ (L.wt c * (e - j))) = aeval (L.coord2 x) L.D ^ (L.wt c * e) *
       ∑ j ∈ Finset.range (e + 1), aeval (L.coord2 x) (χ.coeff j) * L.value2 x y c ^ j by
     rw [hs, mul_eq_zero, or_iff_right (pow_ne_zero _ hD)]
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun j hj => ?_
-  have hjProp : j ≤ e := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
-  have hw : L.wt c * e = L.wt c * (e - j) + L.wt c * j := by rw [← mul_add, Nat.sub_add_cancel hjProp]
-  have hDiffAux2 : aeval (L.coord2 x) L.D ^ (L.wt c * j) ≠ 0 := pow_ne_zero _ hD
+  have hJLe : j ≤ e := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
+  have hw : L.wt c * e = L.wt c * (e - j) + L.wt c * j := by rw [← mul_add, Nat.sub_add_cancel hJLe]
+  have hDPowNe : aeval (L.coord2 x) L.D ^ (L.wt c * j) ≠ 0 := pow_ne_zero _ hD
   rw [PlaneCoordinateData.value2, div_pow, ← pow_mul, hw, pow_add]
   field_simp
 
@@ -112,13 +112,13 @@ theorem EquationTraceTable.table_valid_iff (hL : L.GeneratorChangeConditions n m
     (hD : L.D ≠ 0) :
     t.TableCompatibility L n m ↔ (∀ c, MonicOfDegree (n * m) (t.χ c)) ∧ t.RealizesTraceTable (L.coord2 x) (L.value2 x y) := by
   have hT := hL.transcendental_coordinate_substitution hm h
-  have hCoeff2 : aeval (L.coord2 x) L.D ≠ 0 := fun h0 => hD (transcendental_iff.1 hT _ h0)
+  have hDNe : aeval (L.coord2 x) L.D ≠ 0 := fun h0 => hD (transcendental_iff.1 hT _ h0)
   constructor
   · intro hc
-    exact ⟨hc.monic, fun c => (L.dvd_cleared_substitution_iff_eval_eq_zero h hCoeff2 (hc.monic c) c).1 (hc.eqn c),
-      fun γ => (L.trace_poly_iff hL hn hm h hCoeff2 hT (t.τ γ) γ).1 (hc.trace γ)⟩
-  · rintro ⟨hMon, hh⟩
-    exact ⟨hMon, fun c => (L.dvd_cleared_substitution_iff_eval_eq_zero h hCoeff2 (hMon c) c).2 (hh.eqn c),
-      fun γ => (L.trace_poly_iff hL hn hm h hCoeff2 hT (t.τ γ) γ).2 (hh.trace γ)⟩
+    exact ⟨hc.monic, fun c => (L.dvd_cleared_substitution_iff_eval_eq_zero h hDNe (hc.monic c) c).1 (hc.eqn c),
+      fun γ => (L.trace_poly_iff hL hn hm h hDNe hT (t.τ γ) γ).1 (hc.trace γ)⟩
+  · rintro ⟨hDef, hh⟩
+    exact ⟨hDef, fun c => (L.dvd_cleared_substitution_iff_eval_eq_zero h hDNe (hDef c) c).2 (hh.eqn c),
+      fun γ => (L.trace_poly_iff hL hn hm h hDNe hT (t.τ γ) γ).2 (hh.trace γ)⟩
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

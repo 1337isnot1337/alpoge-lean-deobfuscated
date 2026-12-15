@@ -45,7 +45,7 @@ theorem indep_rename_and_pair_restriction : IndepRename := by
   intro Γ E I K K' g hDisjointUnion hKAux hDepthPos hex hind
   classical
   have hIK : Disjoint I K := hDisjointUnion.mono_right Finset.subset_union_left
-  have hNondegenerate5 : rename2 g (restrictTo I) = restrictTo I :=
+  have hRenameRestrict : rename2 g (restrictTo I) = restrictTo I :=
     PrimeCoordinates.Renaming.rename_eq_of_disjoint (PrimeCoordinates.isInvolutiveSwap.renaming hex).1 hDisjointUnion.symm
         (Locality.restrict_dependsOn I)
   have hB : ∀ (b : Γ) (t : (n : I) → Fin (SizedIndex.size (n : CoordSlot))),
@@ -83,7 +83,7 @@ theorem indep_rename_and_pair_restriction : IndepRename := by
     have e1 : prob (fun ω => restrictTo I ω = t ∧ (rename2 g E ω = a ∧ E ω = b)) =
         prob (fun ω => restrictTo I ω = t ∧ (E (replaceCoordinates2 I t ω) = b ∧ rename2 g (fun ω => E (replaceCoordinates2 I t ω) = a) ω)) := by
       refine Locality.prob_congr fun ω => and_congr_right fun x => ?_
-      have x' : restrictTo I (g.1.symm ω) = t := (congrFun hNondegenerate5 ω).trans x
+      have x' : restrictTo I (g.1.symm ω) = t := (congrFun hRenameRestrict ω).trans x
       have s1 : (rename2 g E ω = a) ↔ rename2 g (fun ω => E (replaceCoordinates2 I t ω) = a) ω := by
         show E (g.1.symm ω) = a ↔ E (replaceCoordinates2 I t (g.1.symm ω)) = a
         rw [overwrite_eq_self_of_restrict_eq x']
@@ -107,10 +107,10 @@ theorem indep_rename_and_pair_restriction : IndepRename := by
   have e2 : prob (fun ω => PrimeCoordinates.pair2 (rename2 g E) E ω = (a, b) ∧ restrictTo I ω = t) =
       prob (fun ω => restrictTo I ω = t ∧ (rename2 g E ω = a ∧ E ω = b)) :=
     Locality.prob_congr fun ω => by rw [Prod.ext_iff, and_comm]
-  have e3 : prob (fun ω => PrimeCoordinates.pair2 (rename2 g E) E ω = (a, b)) =
+  have hPairEq : prob (fun ω => PrimeCoordinates.pair2 (rename2 g E) E ω = (a, b)) =
       prob (fun ω => rename2 g E ω = a ∧ E ω = b) :=
     Locality.prob_congr fun ω => Prod.ext_iff
-  rw [e2, e3, triple, hJointValue, mul_comm]
+  rw [e2, hPairEq, triple, hJointValue, mul_comm]
 
 theorem dist_smul_eq_of_indep_renames : IndepDisplacement := by
   intro X _ _ _ Γ E w g g' hfix h1 h2

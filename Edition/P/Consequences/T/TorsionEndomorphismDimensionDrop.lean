@@ -30,7 +30,7 @@ theorem card_prime_power_torsion_le {W : Type} [AddCommGroup W] (hfin : ∀ m : 
     {l : ℕ} (hl : l ≠ 0) (k : ℕ) : Nat.card {w : W | l ^ k • w = 0} ≤ Nat.card {w : W | l • w = 0} ^ k := by
   classical
   have hF : ∀ j, Finite {w : W | l ^ j • w = 0} := fun j => (hfin _ (pow_ne_zero _ hl)).to_subtype
-  have hOneLeF : Finite {w : W | l • w = 0} := (hfin _ hl).to_subtype
+  have hTorsionFinite : Finite {w : W | l • w = 0} := (hfin _ hl).to_subtype
   induction k with
   | zero =>
     haveI := hF 0
@@ -66,7 +66,7 @@ theorem exists_small_annihilating_polynomial {W : Type} [AddCommGroup W] (s : Mo
     (hB : ∀ w ∈ B, s w ∈ B) {w : W} (hw : w ∈ B) (K e : ℕ) (h : Nat.card B < 2 ^ (e * (K + 1))) :
     ∃ φ : Polynomial ℤ, φ ≠ 0 ∧ φ.natDegree ≤ K ∧ (∀ i, |φ.coeff i| < 2 ^ e) ∧ Polynomial.aeval s φ w = 0 := by
   classical
-  have hPowBound8 : ∀ (j : ℕ) (x : W), x ∈ B → (s ^ j) x ∈ B := by
+  have hPowMaps : ∀ (j : ℕ) (x : W), x ∈ B → (s ^ j) x ∈ B := by
     intro j
     induction j with
     | zero => intro x hx; simpa using hx
@@ -77,7 +77,7 @@ theorem exists_small_annihilating_polynomial {W : Type} [AddCommGroup W] (s : Mo
     | add p q hp hq => rw [map_add, LinearMap.add_apply]; exact B.add_mem hp hq
     | monomial j a =>
       rw [Polynomial.aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply]
-      exact B.zsmul_mem (hPowBound8 j w hw) a
+      exact B.zsmul_mem (hPowMaps j w hw) a
   let F : (Fin (K + 1) → Fin (2 ^ e)) → Polynomial ℤ :=
     fun a => ∑ i : Fin (K + 1), Polynomial.C ((a i : ℕ) : ℤ) * Polynomial.X ^ (i : ℕ)
   have hc : ∀ a (i : Fin (K + 1)), (F a).coeff i = ((a i : ℕ) : ℤ) := by
@@ -134,14 +134,14 @@ variable {κ : Type} [Field κ] {r n : ℕ}
 
 theorem exists_polynomial_dim_drop (hIndexWeightEq : rationalSubfieldDegreeBound) {q : ℕ} (π : Module.End ℤ V)
     (hπ : ∀ v x, c.Has v x → c.Has (π v) fun l => x l ^ q) {W : Type} [AddCommGroup W] (s : Module.End ℤ W)
-    (g : W →+ V) (hg : ∀ w, g (s w) = π (g w)) (hDivEq2 : isDivisibleSubgroup (⊤ : AddSubgroup W))
+    (g : W →+ V) (hg : ∀ w, g (s w) = π (g w)) (hDivisible8 : isDivisibleSubgroup (⊤ : AddSubgroup W))
     (hTorsion2 : ∀ w : W, IsOfFinAddOrder w) (hfin : ∀ m : ℕ, m ≠ 0 → {w : W | m • w = 0}.Finite) (hNonzero : ∃ w, g w ≠ 0) :
     ∃ φ : Polynomial ℤ, φ ≠ 0 ∧ dim c (Set.range fun w => Polynomial.aeval π φ (g w)) < dim c (Set.range g) := by
   classical
   by_contra hcon
   push_neg at hcon
   obtain ⟨C, hC⟩ := exists_kernel_translation_card_bound c hIndexWeightEq (Set.range g)
-  obtain ⟨M, hMBound, hM⟩ := polyRepresentable_aeval_endo c π hπ
+  obtain ⟨M, hMPos, hM⟩ := polyRepresentable_aeval_endo c π hπ
   set d := dim c (Set.range g) with hd
   obtain ⟨w, hw⟩ := hNonzero
   have hN := (hTorsion2 w).addOrderOf_pos
@@ -149,26 +149,26 @@ theorem exists_polynomial_dim_drop (hIndexWeightEq : rationalSubfieldDegreeBound
   obtain ⟨l, hl, hlu⟩ := Nat.exists_prime_and_dvd hu1
   obtain ⟨b, m₁, hm₁, hN'⟩ := Nat.exists_eq_pow_mul_and_not_dvd hN.ne' l hl.ne_one
   set w₀ := m₁ • w with hw₀
-  have hTorsion6 : l ^ b • w₀ = 0 := by rw [hw₀, smul_smul, ← hN', addOrderOf_nsmul_eq_zero]
+  have hTorsionZero : l ^ b • w₀ = 0 := by rw [hw₀, smul_smul, ← hN', addOrderOf_nsmul_eq_zero]
   have hgNe2 : g w₀ ≠ 0 := by
     intro h0
     rw [hw₀, map_nsmul] at h0
     exact hm₁ (hlu.trans (addOrderOf_dvd_of_nsmul_eq_zero h0))
-  set hEq7 := Nat.card {x : W | l • x = 0}
-  have hCoeff4 : 0 < hEq7 := by
+  set torsionCard := Nat.card {x : W | l • x = 0}
+  have hCardPos : 0 < torsionCard := by
     haveI := (hfin l hl.ne_zero).to_subtype
     exact Nat.card_pos_iff.2 ⟨⟨⟨0, by simp⟩⟩, inferInstance⟩
   set m := 2 * M ^ d
   have hm : 2 * M ^ d < 2 ^ m := Nat.lt_two_pow_self
-  set K := hEq7 ^ (m + 1)
-  have hK : hEq7 ^ (m + 1) < 2 ^ (K + 1) := (Nat.lt_two_pow_self).trans (Nat.pow_lt_pow_right (by norm_num) (by omega))
+  set K := torsionCard ^ (m + 1)
+  have hK : torsionCard ^ (m + 1) < 2 ^ (K + 1) := (Nat.lt_two_pow_self).trans (Nat.pow_lt_pow_right (by norm_num) (by omega))
   obtain ⟨CK, hCKPos, hCK⟩ := hM K
   set e := b + C * CK ^ d + 1
   have he0 : e ≠ 0 := by omega
   have hbe : b ≤ e := by omega
-  have hESq : C * CK ^ d < 2 ^ e := (Nat.lt_two_pow_self).trans (Nat.pow_lt_pow_right (by norm_num) (by omega))
+  have hLtTwoPow : C * CK ^ d < 2 ^ e := (Nat.lt_two_pow_self).trans (Nat.pow_lt_pow_right (by norm_num) (by omega))
   set k := e * m
-  obtain ⟨theta_transport_of_fixes_level_eight, -, hwk⟩ := hDivEq2 (l ^ k) (pow_ne_zero _ hl.ne_zero) w₀ (AddSubgroup.mem_top _)
+  obtain ⟨torsionPoint, -, hwk⟩ := hDivisible8 (l ^ k) (pow_ne_zero _ hl.ne_zero) w₀ (AddSubgroup.mem_top _)
   let B : AddSubgroup W :=
     { carrier := {x | l ^ (k + b) • x = 0}
       add_mem' := fun {x y} hx hy => by simp_all [smul_add]
@@ -178,23 +178,22 @@ theorem exists_polynomial_dim_drop (hIndexWeightEq : rationalSubfieldDegreeBound
   have hB : ∀ x ∈ B, s x ∈ B := fun x hx => by
     change l ^ (k + b) • s x = 0
     rw [← map_nsmul, show l ^ (k + b) • x = 0 from hx, map_zero]
-  have hThetaMemB : theta_transport_of_fixes_level_eight ∈ B := by
-    change l ^ (k + b) • theta_transport_of_fixes_level_eight = 0
-    rw [pow_add, mul_comm, ← smul_smul, hwk, hTorsion6]
-  have hCard9 : Nat.card B < 2 ^ (e * (K + 1)) := by
-    calc Nat.card B ≤ hEq7 ^ (k + b) := card_prime_power_torsion_le hfin hl.ne_zero (k + b)
-      _ ≤ hEq7 ^ (e * (m + 1)) := Nat.pow_le_pow_right hCoeff4 (by rw [Nat.mul_succ]; omega)
-      _ = (hEq7 ^ (m + 1)) ^ e := by rw [← pow_mul, mul_comm]
+  have hThetaMemB : torsionPoint ∈ B := by
+    change l ^ (k + b) • torsionPoint = 0
+    rw [pow_add, mul_comm, ← smul_smul, hwk, hTorsionZero]
+  have hCardLt : Nat.card B < 2 ^ (e * (K + 1)) := by
+    calc Nat.card B ≤ torsionCard ^ (k + b) := card_prime_power_torsion_le hfin hl.ne_zero (k + b)
+      _ ≤ torsionCard ^ (e * (m + 1)) := Nat.pow_le_pow_right hCardPos (by rw [Nat.mul_succ]; omega)
+      _ = (torsionCard ^ (m + 1)) ^ e := by rw [← pow_mul, mul_comm]
       _ < (2 ^ (K + 1)) ^ e := Nat.pow_lt_pow_left hK he0
       _ = 2 ^ (e * (K + 1)) := by rw [← pow_mul, mul_comm]
-  obtain ⟨φ, hPhiNonneg, hPhi2, hPhiEq3, hφw⟩ := exists_small_annihilating_polynomial s B hB hThetaMemB K e hCard9
-  set t₀ := g theta_transport_of_fixes_level_eight
+  obtain ⟨φ, hPhiNe, hPhiDeg, hPhiEq, hφw⟩ := exists_small_annihilating_polynomial s B hB hThetaMemB K e hCardLt
+  set t₀ := g torsionPoint
   have ht₀ : Polynomial.aeval π φ t₀ = 0 := by rw [aeval_end_commutes_with_add_hom s π g hg, hφw, map_zero]
   have hSmulEq5 : l ^ k • t₀ = g w₀ := by rw [← map_nsmul, hwk]
-  have hValEq : l ^ k < addOrderOf t₀ := by
+  have hOrderGt : l ^ k < addOrderOf t₀ := by
     have hdvd : addOrderOf t₀ ∣ l ^ (k + b) :=
-      addOrderOf_dvd_of_nsmul_eq_zero (by rw [← map_nsmul]; exact (show l ^ (k + b) • theta_transport_of_fixes_level_eight =
-          0 from hThetaMemB).symm ▸ map_zero g)
+      addOrderOf_dvd_of_nsmul_eq_zero (by rw [← map_nsmul]; exact (show l ^ (k + b) • torsionPoint = 0 from hThetaMemB).symm ▸ map_zero g)
     obtain ⟨a, -, ha⟩ := (Nat.dvd_prime_pow hl).1 hdvd
     rw [ha]
     by_contra hle
@@ -221,23 +220,23 @@ theorem exists_polynomial_dim_drop (hIndexWeightEq : rationalSubfieldDegreeBound
       Set.range fun w => Polynomial.aeval π φ (g w) := by
     rw [← Set.range_comp]
     rfl
-  have hGood : polyRepresentable c ⇑(Polynomial.aeval π φ).toAddMonoidHom (CK * M ^ e) := hCK e φ hPhi2 hPhiEq3
-  have hle := hC (CK * M ^ e) (Polynomial.aeval π φ).toAddMonoidHom (Nat.mul_pos hCKPos (pow_pos hMBound _)) hGood
-    (by rw [hrange]; exact hcon φ hPhiNonneg) Θ
+  have hBoundedMap : polyRepresentable c ⇑(Polynomial.aeval π φ).toAddMonoidHom (CK * M ^ e) := hCK e φ hPhiDeg hPhiEq
+  have hle := hC (CK * M ^ e) (Polynomial.aeval π φ).toAddMonoidHom (Nat.mul_pos hCKPos (pow_pos hMPos _)) hBoundedMap
+    (by rw [hrange]; exact hcon φ hPhiNe) Θ
     (by
       intro t ht
       obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 ht
-      refine ⟨⟨j • theta_transport_of_fixes_level_eight, map_nsmul g j theta_transport_of_fixes_level_eight⟩, ?_⟩
+      refine ⟨⟨j • torsionPoint, map_nsmul g j torsionPoint⟩, ?_⟩
       change Polynomial.aeval π φ (j • t₀) = 0
       rw [map_nsmul, ht₀, smul_zero])
     (by
       rintro _ ⟨w', rfl⟩ t ht
       obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 ht
-      exact ⟨w' + j • theta_transport_of_fixes_level_eight, by rw [map_add, map_nsmul]⟩)
+      exact ⟨w' + j • torsionPoint, by rw [map_add, map_nsmul]⟩)
   rw [hΘ] at hle
   have h1 : C * (CK * M ^ e) ^ d < 2 ^ e * M ^ (e * d) := by
     rw [mul_pow, ← pow_mul, ← mul_assoc]
-    exact Nat.mul_lt_mul_of_pos_right hESq (pow_pos hMBound _)
+    exact Nat.mul_lt_mul_of_pos_right hLtTwoPow (pow_pos hMPos _)
   have h2 : 2 ^ e * M ^ (e * d) < 2 ^ k := by
     calc 2 ^ e * M ^ (e * d) = (2 * M ^ d) ^ e := by rw [mul_pow, ← pow_mul, mul_comm d e]
       _ < (2 ^ m) ^ e := Nat.pow_lt_pow_left hm he0
@@ -251,7 +250,7 @@ namespace ArithmeticResults.LogCotangent2
 
 open nonzeroAnnihilatorOfDegreeBound in
 theorem assemble_torsion_dimension_descent : nonzeroAnnihilatorOfDegreeBound := by
-  intro hIndexWeightEq κ _ _ r n law V _ c q π _ hπ W _ s f hf hDivEq2 hTorsion2 hfin
+  intro hIndexWeightEq κ _ _ r n law V _ c q π _ hπ W _ s f hf hDivisible8 hTorsion2 hfin
   suffices h : ∀ (d : ℕ) (F₀ : Polynomial ℤ), F₀ ≠ 0 →
       dim c (Set.range fun w => Polynomial.aeval π F₀ (f w)) = d →
       ∃ F : Polynomial ℤ, F ≠ 0 ∧ ∀ w, Polynomial.aeval π F (f w) = 0 from
@@ -268,7 +267,7 @@ theorem assemble_torsion_dimension_descent : nonzeroAnnihilatorOfDegreeBound := 
     change Polynomial.aeval π F₀ (f (s w)) = π (Polynomial.aeval π F₀ (f w))
     rw [hf]
     exact aeval_end_commutes_with_add_hom π π π.toAddMonoidHom (fun _ => rfl) F₀ (f w)
-  obtain ⟨φ, hφ, hlt⟩ := exists_polynomial_dim_drop c hIndexWeightEq π hπ s g hg hDivEq2 hTorsion2 hfin h0
+  obtain ⟨φ, hφ, hlt⟩ := exists_polynomial_dim_drop c hIndexWeightEq π hπ s g hg hDivisible8 hTorsion2 hfin h0
   have e1 : (Set.range fun w => Polynomial.aeval π (φ * F₀) (f w)) =
       Set.range fun w => Polynomial.aeval π φ (g w) := by
     ext v

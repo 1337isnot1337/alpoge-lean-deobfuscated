@@ -45,13 +45,13 @@ private lemma is_integral_of_mem_cyclotomic_integers3 {p : ℕ} [Fact p.Prime] {
   have hle : cyclotomicIntegers p ≤ (integralClosure ℤ ℂ).toSubring := by
     unfold cyclotomicIntegers
     refine Subring.closure_le.2 (Set.singleton_subset_iff.2 ?_)
-    have hPowBound8 : (ZMod.stdAddChar (1 : ZMod p) : ℂ) ^ p = 1 := by
+    have hCharPow : (ZMod.stdAddChar (1 : ZMod p) : ℂ) ^ p = 1 := by
       rw [← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, mul_one, ZMod.natCast_self,
         AddChar.map_zero_eq_one]
     show IsIntegral ℤ _
     refine ⟨Polynomial.X ^ p - Polynomial.C 1,
       Polynomial.monic_X_pow_sub_C 1 (Fact.out : p.Prime).ne_zero, ?_⟩
-    simp [hPowBound8]
+    simp [hCharPow]
   exact hle hy
 
 private lemma valuation_divisor_eq_one {M : Type} [Field M] [NumberField M] {p : ℕ}
@@ -66,7 +66,7 @@ theorem valuation_fricke_difference_eq_one (hT : KroneckerFrickeInputs) {M : Typ
     [NumberField M] (ιM : M →+* ℂ) (p : ℕ) [Fact p.Prime] (hp : 7 ≤ p)
     (w' : HeightOneSpectrum (𝓞 M)) (hw' : ((6 * p : ℕ) : 𝓞 M) ∉ w'.asIdeal) (c : ℕ)
     (g : SL(2, ℤ)) (Ξ : (Fin 2 → ZMod p) → M)
-    (hXiSpec : ∀ v, v ≠ 0 → ιM (Ξ v) = frickeScale (ellipticFrickeIndex c) p *
+    (hXiEval3 : ∀ v, v ≠ 0 → ιM (Ξ v) = frickeScale (ellipticFrickeIndex c) p *
       frickeFunction (ellipticFrickeIndex c) p v (g • ellipticReferencePoint c))
     (a b : Fin 2 → ZMod p) (ha : a ≠ 0) (hb : b ≠ 0)
     (hab : ∀ U : SL(2, ℤ), U • (g • ellipticReferencePoint c) = g • ellipticReferencePoint c →
@@ -82,71 +82,71 @@ theorem valuation_fricke_difference_eq_one (hT : KroneckerFrickeInputs) {M : Typ
   have ha' : a' ≠ 0 := fun h => ha (by rw [h, Matrix.mulVec_zero])
   have hb' : b' ≠ 0 := fun h => hb (by rw [h, Matrix.mulVec_zero])
   have hab' : ∀ U ∈ ellipticStabilizer c, b' ≠ (U.1.map ((↑) : ℤ → ZMod p)).mulVec a' := by
-    intro U hU hBasicOpenLe
+    intro U hU hUFix
     have hfix : (g * U * g⁻¹) • (g • τ) = g • τ := by
       rw [mul_smul, mul_smul, inv_smul_smul, (fixes_reference_iff_mem_stabilizer c U).2 hU]
     apply hab _ hfix
-    rw [hBasicOpenLe]
+    rw [hUFix]
     simp only [← mulVec_map_mul, inv_mul_cancel_right]
-  obtain ⟨hNonzero, m, hm⟩ :=
+  obtain ⟨aData, m, hm⟩ :=
     elliptic_fricke_orbit_separation exists_polynomial_in_j ha' hb' hab'
-  have hMapXiA : ιM (Ξ ((g.1.map ((↑) : ℤ → ZMod p)).mulVec a')) =
+  have hMapEq : ιM (Ξ ((g.1.map ((↑) : ℤ → ZMod p)).mulVec a')) =
       frickeScale k p * frickeFunction k p a' τ := by
-    rw [hXiSpec _ ha, hT.frickeInvariant]
+    rw [hXiEval3 _ ha, hT.frickeInvariant]
   have hMapXiB : ιM (Ξ ((g.1.map ((↑) : ℤ → ZMod p)).mulVec b')) =
       frickeScale k p * frickeFunction k p b' τ := by
-    rw [hXiSpec _ hb, hT.frickeInvariant]
-  obtain ⟨l, A, hl, hA, hATau⟩ := exists_prime_det_matrix_fixing_point c
-  have hIntegralBound14 : IsIntegral ℤ (modularJ (g • τ)) := by
-    rw [(hT.hReduction7.2 τ (g • τ)).2 ⟨g, rfl⟩ |>.symm]
-    exact is_integral_j_of_prime_det_fixed hT hl hA hATau
+    rw [hXiEval3 _ hb, hT.frickeInvariant]
+  obtain ⟨l, A, hl, hA, hIntegral⟩ := exists_prime_det_matrix_fixing_point c
+  have hJIntegral : IsIntegral ℤ (modularJ (g • τ)) := by
+    rw [(hT.jSurjective.2 τ (g • τ)).2 ⟨g, rfl⟩ |>.symm]
+    exact is_integral_j_of_prime_det_fixed hT hl hA hIntegral
   have hint : ∀ v, v ≠ 0 → w'.valuation M (Ξ v) ≤ 1 := by
-    intro v hWitness
+    intro v hv
     have hC : IsIntegral ℤ (ιM.toIntAlgHom (Ξ v)) := by
-      rw [RingHom.toIntAlgHom_apply, hXiSpec v hWitness]
-      exact scaled_fricke_integral_of_j_integral hT k p hIntegralBound14 hWitness
+      rw [RingHom.toIntAlgHom_apply, hXiEval3 v hv]
+      exact scaled_fricke_integral_of_j_integral hT k p hJIntegral hv
     exact w'.valuation_le_one (K := M)
       (⟨Ξ v, (isIntegral_algHom_iff _ ιM.injective).1 hC⟩ : 𝓞 M)
-  have hValSixPOne : w'.valuation M ((6 * p : ℕ) : M) = 1 := valuation_divisor_eq_one hw' dvd_rfl
-  have hPlaceAux : w'.valuation M (frickeScale k p : M) = 1 := by
+  have hValSixP : w'.valuation M ((6 * p : ℕ) : M) = 1 := valuation_divisor_eq_one hw' dvd_rfl
+  have hValScale : w'.valuation M (frickeScale k p : M) = 1 := by
     rw [frickeScale, Nat.cast_pow, map_pow, show 12 * p = 2 * (6 * p) by ring, Nat.cast_mul,
-      map_mul, valuation_divisor_eq_one hw' (Dvd.dvd.mul_right (by norm_num) p), hValSixPOne,
+      map_mul, valuation_divisor_eq_one hw' (Dvd.dvd.mul_right (by norm_num) p), hValSixP,
       one_mul, one_pow]
   set d : M := Ξ ((g.1.map ((↑) : ℤ → ZMod p)).mulVec b') -
     Ξ ((g.1.map ((↑) : ℤ → ZMod p)).mulVec a') with hd
   have hμ0 : ((frickeScale k p : ℕ) : ℂ) ≠ 0 :=
     Nat.cast_ne_zero.2 (pow_ne_zero _ (by positivity))
-  have hWNeZero : frickeFunction k p b' τ - frickeFunction k p a' τ ≠ 0 := sub_ne_zero.2 hNonzero
-  have hImageEq14 : ιM d = frickeScale k p * (frickeFunction k p b' τ - frickeFunction k p a' τ) := by
-    rw [hd, map_sub, hMapXiA, hMapXiB]
+  have hDiffNe : frickeFunction k p b' τ - frickeFunction k p a' τ ≠ 0 := sub_ne_zero.2 aData
+  have hDEq : ιM d = frickeScale k p * (frickeFunction k p b' τ - frickeFunction k p a' τ) := by
+    rw [hd, map_sub, hMapEq, hMapXiB]
     ring
-  have hdNonneg : d ≠ 0 := fun h => by
-    have h' := hImageEq14
+  have hDNe : d ≠ 0 := fun h => by
+    have h' := hDEq
     rw [h, map_zero] at h'
-    exact mul_ne_zero hμ0 hWNeZero h'.symm
+    exact mul_ne_zero hμ0 hDiffNe h'.symm
   set y : M := (frickeScale k p : M) * ((6 * p : ℕ) : M) ^ m / d with hy
-  have hIotaY2 : ιM y = (6 * p : ℂ) ^ m / (frickeFunction k p b' τ - frickeFunction k p a' τ) := by
-    rw [hy, map_div₀, map_mul, map_pow, map_natCast, map_natCast, hImageEq14]
+  have hYEq : ιM y = (6 * p : ℂ) ^ m / (frickeFunction k p b' τ - frickeFunction k p a' τ) := by
+    rw [hy, map_div₀, map_mul, map_pow, map_natCast, map_natCast, hDEq]
     push_cast
     field_simp
-  have hyIntegral : IsIntegral ℤ (ιM y) := by
+  have hYIntegral : IsIntegral ℤ (ιM y) := by
     have : Algebra.IsIntegral ℤ (cyclotomicIntegers p) := ⟨fun z =>
       (isIntegral_algHom_iff (cyclotomicIntegers p).subtype.toIntAlgHom Subtype.val_injective).1
         (is_integral_of_mem_cyclotomic_integers3 z.2)⟩
-    rw [hIotaY2]
+    rw [hYEq]
     exact isIntegral_trans _ hm
   have hy1 : w'.valuation M y ≤ 1 :=
-    w'.valuation_le_one (K := M) (⟨y, (isIntegral_algHom_iff ιM.toIntAlgHom ιM.injective).1 hyIntegral⟩ : 𝓞 M)
+    w'.valuation_le_one (K := M) (⟨y, (isIntegral_algHom_iff ιM.toIntAlgHom ιM.injective).1 hYIntegral⟩ : 𝓞 M)
   have hdy : d * y = (frickeScale k p : M) * ((6 * p : ℕ) : M) ^ m := by
-    rw [hy, mul_div_cancel₀ _ hdNonneg]
-  have hControl4 : 1 ≤ w'.valuation M d := by
+    rw [hy, mul_div_cancel₀ _ hDNe]
+  have hValD : 1 ≤ w'.valuation M d := by
     refine not_lt.1 fun hlt => ?_
     have h := congrArg (w'.valuation M) hdy
-    rw [map_mul, map_mul, map_pow, hPlaceAux, hValSixPOne, one_pow, one_mul] at h
+    rw [map_mul, map_mul, map_pow, hValScale, hValSixP, one_pow, one_mul] at h
     exact (mul_lt_one_of_lt_of_le hlt hy1).ne h
   have hle : w'.valuation M d ≤ 1 :=
     ((w'.valuation M).map_sub _ _).trans (max_le (hint _ hb) (hint _ ha))
   rw [Valuation.map_sub_swap]
-  exact le_antisymm hle hControl4
+  exact le_antisymm hle hValD
 
 end ArithmeticResults

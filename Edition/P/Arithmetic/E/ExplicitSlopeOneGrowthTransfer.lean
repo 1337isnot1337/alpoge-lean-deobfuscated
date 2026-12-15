@@ -71,11 +71,11 @@ theorem explicit_slope_one_of_growth_bounds (coeff : DiscriminantCoefficientBoun
   intro t F _ _ x h₀ h₁
   obtain ⟨e, c⟩ := slope_one_parameter_bounds coeff (t := t) rfl
   have one : 1 ≤ 1 + Real.log (Module.finrank ℚ F) := le_add_of_nonneg_right (Real.log_natCast_nonneg _)
-  have additional_joint_input_proof : 0 ≤ Real.log |(NumberField.discr F : ℝ)| / Module.finrank ℚ F :=
+  have hLogDiscrNonneg : 0 ≤ Real.log |(NumberField.discr F : ℝ)| / Module.finrank ℚ F :=
     div_nonneg ((Real.log_intCast_nonneg _).trans_eq (Real.log_abs _).symm) (Nat.cast_nonneg _)
   have c' : slopeOneAdditiveConstant t ≤ 2 ^ 2 ^ (2 ^ 16 * (t + 2)) := le_trans c (Nat.pow_le_pow_right two_pos
     (Nat.pow_le_pow_right two_pos (show 36 * (1488 * (t + 2)) + 754 + 10 ≤ _ by omega)))
-  exact (h t F x h₀ h₁).trans (add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (coeff t)) additional_joint_input_proof))
+  exact (h t F x h₀ h₁).trans (add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (coeff t)) hLogDiscrNonneg))
     (mul_le_mul (Nat.cast_le.2 c') (pow_le_pow_right₀ one (e.trans (Nat.pow_le_pow_right two_pos (by omega))))
       (pow_nonneg (zero_le_one.trans one) _) (Nat.cast_nonneg _)))
 

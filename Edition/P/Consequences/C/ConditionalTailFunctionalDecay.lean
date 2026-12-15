@@ -83,36 +83,36 @@ theorem condEntropy_event_pair_eq_sum (μ : FiniteDistribution Ω) (B g : Ω →
     rw [hz _ (fun ω h => h.2), hz _ (fun ω h => h.2)]
     simp [entropyGap]
 
-theorem tailFunctional_decay_on_interval (hL : EntropyBasics) {ε θ : ℝ} (hε : 0 < ε) (hLeOne : ε ≤ 1)
+theorem tailFunctional_decay_on_interval (hL : EntropyBasics) {ε θ : ℝ} (hε : 0 < ε) (hEpsLe15 : ε ≤ 1)
     (hθ : AdmissibleEntropyParameters ε θ) (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (Z V : Ω → ℤ) (lam : Ω → α) (W : Ω → γ)
     (hW : μ.IsDeterminedBy W (fun ω => (lam ω, Z ω + V ω)))
     (hind : ∀ (P : α → ℤ → Prop) (Q : ℤ → Prop), μ.hProb2 (fun ω => P (lam ω) (Z ω) ∧ Q (V ω)) =
       μ.hProb2 (fun ω => P (lam ω) (Z ω)) * μ.hProb2 (fun ω => Q (V ω)))
     (hTail10 : ∀ l, 2 * μ.hProb2 (fun ω => lam ω = l ∧ 0 < Z ω) ≤ μ.hProb2 fun ω => lam ω = l)
-    (hConeValue : ∀ k : ℤ, 0 ≤ k → μ.condEntropy (fun ω => k < Z ω) lam = 0 ∨
+    (hEntropyGap : ∀ k : ℤ, 0 ≤ k → μ.condEntropy (fun ω => k < Z ω) lam = 0 ∨
       ε * μ.condEntropy (fun ω => k < Z ω) lam < μ.condEntropy (fun ω => k < Z ω) W)
-    (R a n r : ℕ) (hBallMem : R ≤ a) (hn : 1 ≤ n) (hr : (r : ℝ) ≤ θ * n)
+    (R a n r : ℕ) (hRLeA2 : R ≤ a) (hn : 1 ≤ n) (hr : (r : ℝ) ≤ θ * n)
     (hV₁ : μ.hProb2 (fun ω => V ω < -(r : ℤ)) ≤ θ) (hV₂ : μ.hProb2 (fun ω => (r : ℤ) < V ω) ≤ θ)
     (hV₃ : μ.hProb2 (fun ω => (a : ℤ) - R < V ω) ≤ θ) :
     tailFunctional μ Z lam ((a + n - 1 : ℕ) : ℝ) ≤
       (tailFunctional μ Z lam R + μ.hProb2 (fun ω => (a : ℤ) - R < V ω)) / 64 := by
   set w := μ.hProb2 (fun ω => (a : ℤ) - R < V ω) with hwInv
-  set negStep := tailFunctional μ Z lam ((a + n - 1 : ℕ) : ℝ) with hTailA
-  set heightBound12 := tailFunctional μ Z lam R with hTailR
+  set weightA := tailFunctional μ Z lam ((a + n - 1 : ℕ) : ℝ) with hTailA
+  set weightR := tailFunctional μ Z lam R with hTailR
   have hw0 : 0 ≤ w := prob_nonneg3 μ hμ _
-  have hFBound : 0 ≤ heightBound12 := tailFunctional_nonneg μ hμ Z lam _
-  have hTheta : 0 < θ := hθ.1
+  have hWNonneg : 0 ≤ weightR := tailFunctional_nonneg μ hμ Z lam _
+  have hThetaPos : 0 < θ := hθ.1
   set s := Finset.Ico (a : ℤ) (a + n) with hsDef2
   have hs : s.card = n := by simp [hsDef2]
   have hmem : ∀ k ∈ s, (a : ℤ) ≤ k ∧ k < a + n := fun k hk => Finset.mem_Ico.mp hk
-  have hR5 : (n : ℝ) * θ + r ≤ 2 * n * θ := by linarith
-  have hPAux3 : ∑ l ∈ μ.supp.image lam, μ.hProb2 (fun ω => lam ω = l) = 1 := by
+  have hLinBound : (n : ℝ) * θ + r ≤ 2 * n * θ := by linarith
+  have hProbSum : ∑ l ∈ μ.supp.image lam, μ.hProb2 (fun ω => lam ω = l) = 1 := by
     have h := sum_prob_event_fibers μ (fun _ => True) lam
     simp only [true_and] at h
     rw [h]
     unfold FiniteDistribution.hProb2
     simpa using hμ.2
-  have hInd2 : ∑ k ∈ s, μ.condEntropy (fun ω => k < Z ω) W ≤ ε / 128 * n * (heightBound12 + w) := by
+  have hTailSum : ∑ k ∈ s, μ.condEntropy (fun ω => k < Z ω) W ≤ ε / 128 * n * (weightR + w) := by
     calc ∑ k ∈ s, μ.condEntropy (fun ω => k < Z ω) W
         ≤ ∑ k ∈ s, ∑ l ∈ μ.supp.image lam,
             (entropyGap (μ.hProb2 fun ω => k < Z ω ∧ k < Z ω + V ω ∧ lam ω = l)
@@ -120,12 +120,12 @@ theorem tailFunctional_decay_on_interval (hL : EntropyBasics) {ε θ : ℝ} (hε
               entropyGap (μ.hProb2 fun ω => k < Z ω ∧ ¬ k < Z ω + V ω ∧ lam ω = l)
                 (μ.hProb2 fun ω => ¬ k < Z ω ∧ ¬ k < Z ω + V ω ∧ lam ω = l)) := by
           refine Finset.sum_le_sum fun k _ => ?_
-          have hDetAux4 : μ.IsDeterminedBy W (fun ω => (k < Z ω + V ω, lam ω)) := by
-            intro ω hω ω' hOmega h
-            have h' := hW ω hω ω' hOmega h
+          have hIndep : μ.IsDeterminedBy W (fun ω => (k < Z ω + V ω, lam ω)) := by
+            intro ω hω ω' hOmegaMem h
+            have h' := hW ω hω ω' hOmegaMem h
             simp only [Prod.mk.injEq] at h' ⊢
             exact ⟨by rw [h'.2], h'.1⟩
-          have h1 := (hL μ (fun ω => k < Z ω) (fun ω => (k < Z ω + V ω, lam ω)) W hμ).2.2.2.1 hDetAux4
+          have h1 := (hL μ (fun ω => k < Z ω) (fun ω => (k < Z ω + V ω, lam ω)) W hμ).2.2.2.1 hIndep
           rw [condEntropy_event_pair_eq_sum] at h1
           exact h1
       _ = ∑ l ∈ μ.supp.image lam, ∑ k ∈ s,
@@ -137,10 +137,10 @@ theorem tailFunctional_decay_on_interval (hL : EntropyBasics) {ε θ : ℝ} (hε
             tailWeight (μ.hProb2 (fun ω => lam ω = l ∧ (R : ℝ) < (Z ω : ℝ)) / μ.hProb2 (fun ω => lam ω = l)) +
             μ.hProb2 (fun ω => lam ω = l) * w) := by
           refine Finset.sum_le_sum fun l _ => ?_
-          have hCompare2 := sum_downward_crossing_prob_le μ hμ Z V lam hind l R a n r hBallMem θ hV₁
+          have hCondBound := sum_downward_crossing_prob_le μ hμ Z V lam hind l R a n r hRLeA2 θ hV₁
           have hTail13 := sum_upward_crossing_prob_le μ hμ Z V lam hind l R a n r θ hV₂
           have hp0 := prob_nonneg3 μ hμ (fun ω => lam ω = l ∧ (R : ℝ) < (Z ω : ℝ))
-          refine sum_paired_entropy_gaps_le hε hLeOne hθ s n hs _ _ _ _ _ _ w
+          refine sum_paired_entropy_gaps_le hε hEpsLe15 hθ s n hs _ _ _ _ _ _ w
             (fun k _ => prob_nonneg3 μ hμ _) (fun k _ => prob_nonneg3 μ hμ _)
             (fun k _ => prob_nonneg3 μ hμ _) (fun k _ => prob_nonneg3 μ hμ _) ?_ ?_ hp0
             (prob_mono3 μ hμ fun ω h => h.1) hw0 hV₃ ?_ ?_
@@ -153,22 +153,22 @@ theorem tailFunctional_decay_on_interval (hL : EntropyBasics) {ε θ : ℝ} (hε
           · calc ∑ k ∈ s, μ.hProb2 (fun ω => k < Z ω ∧ ¬ k < Z ω + V ω ∧ lam ω = l)
                 = ∑ k ∈ s, μ.hProb2 (fun ω => (k < Z ω ∧ ¬ k < Z ω + V ω) ∧ lam ω = l) :=
                   Finset.sum_congr rfl fun k _ => prob_congr2 μ fun ω => and_assoc.symm
-              _ ≤ _ := hCompare2
-              _ ≤ _ := mul_le_mul_of_nonneg_right hR5 hp0
+              _ ≤ _ := hCondBound
+              _ ≤ _ := mul_le_mul_of_nonneg_right hLinBound hp0
           · calc ∑ k ∈ s, μ.hProb2 (fun ω => ¬ k < Z ω ∧ k < Z ω + V ω ∧ lam ω = l)
                 = ∑ k ∈ s, μ.hProb2 (fun ω => (¬ k < Z ω ∧ k < Z ω + V ω) ∧ lam ω = l) :=
                   Finset.sum_congr rfl fun k _ => prob_congr2 μ fun ω => and_assoc.symm
               _ ≤ _ := hTail13
               _ ≤ _ := by
-                have := mul_le_mul_of_nonneg_right hR5 hp0
+                have := mul_le_mul_of_nonneg_right hLinBound hp0
                 nlinarith
-      _ = ε / 128 * n * (heightBound12 + w) := by
-          rw [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.sum_mul, hPAux3, one_mul]
+      _ = ε / 128 * n * (weightR + w) := by
+          rw [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.sum_mul, hProbSum, one_mul]
           rfl
-  have hLow4 : ∀ k ∈ s, negStep / 2 ≤ μ.condEntropy (fun ω => k < Z ω) lam := by
+  have hLowerBound : ∀ k ∈ s, weightA / 2 ≤ μ.condEntropy (fun ω => k < Z ω) lam := by
     intro k hk
-    have hkReal : 0 ≤ k := le_trans (Int.natCast_nonneg a) (hmem k hk).1
-    have hkLeT : k ≤ ((a + n - 1 : ℕ) : ℤ) := by have := (hmem k hk).2; omega
+    have hkNonneg9 : 0 ≤ k := le_trans (Int.natCast_nonneg a) (hmem k hk).1
+    have hkLe : k ≤ ((a + n - 1 : ℕ) : ℤ) := by have := (hmem k hk).2; omega
     refine le_trans ?_ (half_avg_gauge_le_condEntropy μ hμ (fun ω => k < Z ω) lam ?_)
     · apply div_le_div_of_nonneg_right _ (by norm_num : (0 : ℝ) ≤ 2)
       refine Finset.sum_le_sum fun l _ => mul_le_mul_of_nonneg_left ?_ (prob_nonneg3 μ hμ _)
@@ -189,21 +189,21 @@ theorem tailFunctional_decay_on_interval (hL : EntropyBasics) {ε θ : ℝ} (hε
       linarith
   by_contra hCompatibility
   have hcon := not_le.mp hCompatibility
-  have hNormBound3 : 0 < negStep := lt_of_le_of_lt (by positivity) hcon
-  have hNonzero : s.Nonempty := by
+  have hEpsPos : 0 < weightA := lt_of_le_of_lt (by positivity) hcon
+  have hsNonempty : s.Nonempty := by
     rw [← Finset.card_pos, hs]; omega
-  have hstrict : ∀ k ∈ s, ε * (negStep / 2) < μ.condEntropy (fun ω => k < Z ω) W := by
+  have hstrict : ∀ k ∈ s, ε * (weightA / 2) < μ.condEntropy (fun ω => k < Z ω) W := by
     intro k hk
-    have hl := hLow4 k hk
-    have hkReal : 0 ≤ k := le_trans (Int.natCast_nonneg a) (hmem k hk).1
-    rcases hConeValue k hkReal with h0 | h1
+    have hl := hLowerBound k hk
+    have hkNonneg9 : 0 ≤ k := le_trans (Int.natCast_nonneg a) (hmem k hk).1
+    rcases hEntropyGap k hkNonneg9 with h0 | h1
     · linarith
     · exact lt_of_le_of_lt (mul_le_mul_of_nonneg_left hl hε.le) h1
-  have hsum := Finset.sum_lt_sum_of_nonempty hNonzero hstrict
+  have hsum := Finset.sum_lt_sum_of_nonempty hsNonempty hstrict
   rw [Finset.sum_const, hs, nsmul_eq_mul] at hsum
-  have h2 := lt_of_lt_of_le hsum hInd2
-  have e1 : (n : ℝ) * (ε * (negStep / 2)) = (n * ε / 2) * negStep := by ring
-  have e2 : ε / 128 * n * (heightBound12 + w) = (n * ε / 2) * ((heightBound12 + w) / 64) := by ring
+  have h2 := lt_of_lt_of_le hsum hTailSum
+  have e1 : (n : ℝ) * (ε * (weightA / 2)) = (n * ε / 2) * weightA := by ring
+  have e2 : ε / 128 * n * (weightR + w) = (n * ε / 2) * ((weightR + w) / 64) := by ring
   rw [e1, e2] at h2
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have := lt_of_mul_lt_mul_left h2 (by positivity)

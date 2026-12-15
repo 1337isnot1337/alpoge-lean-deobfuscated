@@ -56,16 +56,16 @@ theorem mem_maximalIdeal_of_order_pos (P : Place5 ℂ K) {b : K} (hb : 1 ≤ P.o
   · refine ⟨hbAux2, ?_⟩
     set S := {n : ℕ | ∃ h : b ∈ P.R, (⟨b, h⟩ : P.R) ∈ (maximalIdeal P.R) ^ n}
     have hS : 1 ≤ sSup S := by exact_mod_cast hb
-    have hNonzero : S.Nonempty := by
+    have hSNonempty : S.Nonempty := by
       by_contra h
       rw [Set.not_nonempty_iff_eq_empty] at h
       rw [h] at hS
       simp at hS
-    have hBounded3 : BddAbove S := by
+    have hSBdd : BddAbove S := by
       by_contra h
       rw [Nat.sSup_of_not_bddAbove h] at hS
       omega
-    obtain ⟨h, hm⟩ := Nat.sSup_mem hNonzero hBounded3
+    obtain ⟨h, hm⟩ := Nat.sSup_mem hSNonempty hSBdd
     exact Ideal.pow_le_self (by omega) hm
   · omega
 
@@ -87,9 +87,9 @@ theorem ge_one_of_mem_maximalIdeal (hC : FunctionFieldInputs) [IsCurveFunctionFi
   · apply algebraMap_not_mem_maximalIdeal P hc
     convert hm using 2
     rw [sub_eq_zero] at h1; exact h1.symm
-  · obtain ⟨hb, hSizeEq2⟩ := mem_maximalIdeal_of_order_pos P h1
+  · obtain ⟨hb, hbSpec⟩ := mem_maximalIdeal_of_order_pos P h1
     apply algebraMap_not_mem_maximalIdeal P hc
-    have := (maximalIdeal P.R).sub_mem hm hSizeEq2
+    have := (maximalIdeal P.R).sub_mem hm hbSpec
     convert this using 1
     ext; simp
 

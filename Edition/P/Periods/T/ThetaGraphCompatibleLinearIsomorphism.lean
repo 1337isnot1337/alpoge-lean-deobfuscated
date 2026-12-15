@@ -244,8 +244,8 @@ private theorem eval_cross_mul_eq (h : Y.IsGoodCorrespondence Y' d S) {G H} (hG 
 
 private theorem cover_map_eq_of_two_lifts (h : Y.IsGoodCorrespondence Y' d S) {G H}
     {U W : RealCoordinatePair (Fin g) →ₗ[ℝ] RealCoordinatePair (Fin g)}
-    (hG : Y.IsHomogeneousRelationMap Y' d S G) (hH : Y.IsHomogeneousRelationMap Y' d S H) (hCompat2 : Y.IsHomogeneousRelationMap Y' d (Y.correspondenceGraph2 Y' U) G)
-    (hSecondCoord : Y.IsHomogeneousRelationMap Y' d (Y.correspondenceGraph2 Y' W) H) (a) : Y'.cover.map (U a) = Y'.cover.map (W a) := by
+    (hG : Y.IsHomogeneousRelationMap Y' d S G) (hH : Y.IsHomogeneousRelationMap Y' d S H) (hMatchU : Y.IsHomogeneousRelationMap Y' d (Y.correspondenceGraph2 Y' U) G)
+    (hMatchW : Y.IsHomogeneousRelationMap Y' d (Y.correspondenceGraph2 Y' W) H) (a) : Y'.cover.map (U a) = Y'.cover.map (W a) := by
   obtain ⟨i, hi⟩ := hG.2.1
   obtain ⟨j, hj⟩ := hH.2.1
   refine DFunLike.congr_fun (add_hom_eq_of_eventually_eq_near_zero
@@ -253,8 +253,8 @@ private theorem cover_map_eq_of_two_lifts (h : Y.IsGoodCorrespondence Y' d S) {G
     (v := Y'.cover.map.comp W.toAddMonoidHom) ?_) a
   filter_upwards [eventually_eval_ne_zero hi, eventually_eval_ne_zero hj] with b hb hb'
   change Y'.cover.map (U b) = Y'.cover.map (W b)
-  obtain ⟨c, hc⟩ := hCompat2.2.2 b (U b) ⟨b, rfl⟩
-  obtain ⟨c', hc'⟩ := hSecondCoord.2.2 b (W b) ⟨b, rfl⟩
+  obtain ⟨c, hc⟩ := hMatchU.2.2 b (U b) ⟨b, rfl⟩
+  obtain ⟨c', hc'⟩ := hMatchW.2.2 b (W b) ⟨b, rfl⟩
   refine GaloisThetaCover.map_eq_iff_proportional.2 ((exists_scalar_iff_cross_mul_eq (GaloisThetaCover.coord_ne_zero6 _)).2 fun r
     s => ?_)
   have := eval_cross_mul_eq h hG hH b r s
@@ -264,7 +264,7 @@ private theorem cover_map_eq_of_two_lifts (h : Y.IsGoodCorrespondence Y' d S) {G
 
 theorem GaloisThetaCover.IsGoodCorrespondence.exists_compatible_lift2 (h : Y.IsGoodCorrespondence Y' d S) :
     ∃ U G, Y.IsCompatibleMap Y' U ∧ Y.IsHomogeneousRelationMap Y' d S G ∧ Y.IsHomogeneousRelationMap Y' d (Y.correspondenceGraph2 Y' U) G := by
-  obtain ⟨G, hG⟩ := h.existsImage
+  obtain ⟨G, hG⟩ := h.existsMatch
   obtain ⟨U, lin, ker, hU⟩ := h.exists_linear_transfer hG
   refine ⟨U, G, ⟨lin, ker, fun σ n a a' _ _ k => ?_⟩, hG, hU⟩
   obtain ⟨W, -, -, hW⟩ := h.exists_linear_transfer (matchesPackedMasks_map_conj h hG σ)
@@ -310,8 +310,8 @@ private theorem eq_zero_of_cover_map_vanishes {W : RealCoordinatePair (Fin g) �
 private theorem comp_eq_id2 (h : Y.IsGoodCorrespondence Y' d S) {G H} {U W : RealCoordinatePair (Fin g) →ₗ[ℝ] RealCoordinatePair
     (Fin g)}
     (hG : Y.IsHomogeneousRelationMap Y' d S G) (hH : Y'.IsHomogeneousRelationMap Y d (Prod.swap ⁻¹' S) H)
-      (hCompat2 : Y.IsHomogeneousRelationMap Y' d (Y.correspondenceGraph2 Y' U) G)
-    (hSecondCoord : Y'.IsHomogeneousRelationMap Y d (Y'.correspondenceGraph2 Y W) H) : W ∘ₗ U = LinearMap.id := by
+      (hMatchU : Y.IsHomogeneousRelationMap Y' d (Y.correspondenceGraph2 Y' U) G)
+    (hMatchW : Y'.IsHomogeneousRelationMap Y d (Y'.correspondenceGraph2 Y W) H) : W ∘ₗ U = LinearMap.id := by
   have ev : ∀ (x : Fin m → ℂ) i, eval x (aeval G (H i)) = eval (fun j => eval x (G j)) (H i) :=
     fun x i => by
     rw [aeval_eq_bind₁, ← coe_aeval_eq_eval, ← coe_aeval_eq_eval]
@@ -333,22 +333,22 @@ private theorem comp_eq_id2 (h : Y.IsGoodCorrespondence Y' d S) {G H} {U W : Rea
   obtain ⟨i, hi⟩ := hG.2.1
   obtain ⟨j, hj⟩ := hH.2.1
   have h₀ : eval (Y.coord11 0) (aeval G (H j)) ≠ 0 := by
-    obtain ⟨c, hc⟩ := hCompat2.2.2 0 (U 0) ⟨0, rfl⟩
+    obtain ⟨c, hc⟩ := hMatchU.2.2 0 (U 0) ⟨0, rfl⟩
     simp only [ev, hc, eval_smul_of_isHomogeneous13 (hH.1 _), map_zero]
     exact mul_ne_zero (pow_ne_zero _ (ne_zero_of_eq_mul hc hi)) hj
   have e : Y.cover.map.comp (W ∘ₗ U).toAddMonoidHom = Y.cover.map := by
     refine add_hom_eq_of_eventually_eq_near_zero ?_
     filter_upwards [eventually_eval_ne_zero h₀] with b hb
-    obtain ⟨c, hc⟩ := hCompat2.2.2 b (U b) ⟨b, rfl⟩
-    obtain ⟨c', hc'⟩ := hSecondCoord.2.2 (U b) (W (U b)) ⟨U b, rfl⟩
-    have hWitness : ∀ r, eval (Y.coord11 b) (aeval G (H r)) = c ^ d * c' * Y.coord11
+    obtain ⟨c, hc⟩ := hMatchU.2.2 b (U b) ⟨b, rfl⟩
+    obtain ⟨c', hc'⟩ := hMatchW.2.2 (U b) (W (U b)) ⟨U b, rfl⟩
+    have hEvalCompose : ∀ r, eval (Y.coord11 b) (aeval G (H r)) = c ^ d * c' * Y.coord11
       (W (U b)) r := fun r => by
       simp only [ev, hc, eval_smul_of_isHomogeneous13 (hH.1 _), hc', mul_assoc]
     refine GaloisThetaCover.map_eq_iff_proportional.2 ((exists_scalar_iff_cross_mul_eq (GaloisThetaCover.coord_ne_zero6 _)).2 fun r
       s => ?_)
     have := minor b r s
-    rw [hWitness, hWitness, mul_assoc, mul_assoc _ _ (Y.coord11 b r)] at this
-    exact mul_left_cancel₀ (ne_zero_of_eq_mul hWitness hb) this
+    rw [hEvalCompose, hEvalCompose, mul_assoc, mul_assoc _ _ (Y.coord11 b r)] at this
+    exact mul_left_cancel₀ (ne_zero_of_eq_mul hEvalCompose hb) this
   rw [← sub_eq_zero]
   refine eq_zero_of_cover_map_vanishes (Y := Y) fun a => ?_
   rw [LinearMap.sub_apply, map_sub, sub_eq_zero]
@@ -357,9 +357,9 @@ private theorem comp_eq_id2 (h : Y.IsGoodCorrespondence Y' d S) {G H} {U W : Rea
 theorem GaloisThetaCover.IsGoodCorrespondence.exists_compatible_linearEquiv (h : Y.IsGoodCorrespondence Y' d S) (h' : Y'.IsGoodCorrespondence Y d
     (Prod.swap ⁻¹' S)) :
     ∃ U : RealCoordinatePair (Fin g) ≃ₗ[ℝ] RealCoordinatePair (Fin g), Y.IsCompatibleMap Y' U ∧ Y'.IsCompatibleMap Y U.symm := by
-  obtain ⟨U, G, hU, hG, hCompat2⟩ := h.exists_compatible_lift2
-  obtain ⟨W, H, hW, hH, hSecondCoord⟩ := h'.exists_compatible_lift2
-  exact ⟨LinearEquiv.ofLinearMap U W (comp_eq_id2 h' hH hG hSecondCoord hCompat2) (comp_eq_id2 h hG hH hCompat2 hSecondCoord), hU, hW⟩
+  obtain ⟨U, G, hU, hG, hMatchU⟩ := h.exists_compatible_lift2
+  obtain ⟨W, H, hW, hH, hMatchW⟩ := h'.exists_compatible_lift2
+  exact ⟨LinearEquiv.ofLinearMap U W (comp_eq_id2 h' hH hG hMatchW hMatchU) (comp_eq_id2 h hG hH hMatchU hMatchW), hU, hW⟩
 
 end Reduction24
 

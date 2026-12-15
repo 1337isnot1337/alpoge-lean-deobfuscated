@@ -10,8 +10,7 @@ public import P.Consequences.L.LocalAuxiliaryFunctionBoundStatements
 
 noncomputable section
 namespace ArithmeticResults.Curves2.LocalDerivativeBounds
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
-    ArithmeticResults.RelativeHeightBounds Finset
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds Finset
 
 section Bounds
 variable {F : Type} [Field F] (w : AbsoluteValue F ℝ)
@@ -102,10 +101,10 @@ theorem locally_bounded_eval_double_sum {m n G₃ : ℕ} {ι : Type} [Fintype ι
     (he : ∀ l, IsLocallyBounded w G₃ (e l) (ν ^ G₃)) (hWitness : ∀ i, w (v i) ≤ M) (hM : 0 ≤ M) :
     IsLocallyBounded w ((m + 1) * (Fintype.card ι * ((n + 1) * G₃ * 1))) (∑ l, ∑ i, (c l i).eval z * e l * v i)
       (ν * ν ^ G₃ * M) := by
-  have hSignBound : (0 : ℝ) ≤ ν := zero_le_one.trans hν
+  have hNuNonneg11 : (0 : ℝ) ≤ ν := zero_le_one.trans hν
   have hB : 0 ≤ ν * ν ^ G₃ * M := by positivity
   have := locally_bounded_finset_sum w univ _ hB fun l _ => locally_bounded_finset_sum w univ _ hB fun i _ =>
-    locally_bounded_mul w (locally_bounded_mul w (locally_bounded_poly_eval w (c l i) (hc l i).1 (hc l i).2 hz hSignBound) (he l))
+    locally_bounded_mul w (locally_bounded_mul w (locally_bounded_poly_eval w (c l i) (hc l i).1 (hc l i).2 hz hNuNonneg11) (he l))
       (locally_bounded_one_of_le w (hWitness i))
   simpa using this
 end Bounds
@@ -156,9 +155,9 @@ theorem sum_mem_and_point_eval (hO : HasPointEvaluation O) {ι : Type} (s : Fins
   | empty => simpa using value_zero hO
   | insert a s ha ih =>
     have ih' := ih fun i hi => hf i (mem_insert_of_mem hi)
-    have hfa2 := hf a (mem_insert_self a s)
+    have hFa := hf a (mem_insert_self a s)
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
-    exact ⟨add_mem hfa2 ih'.1, by rw [point_eval_add hO hfa2 ih'.1, ih'.2]⟩
+    exact ⟨add_mem hFa ih'.1, by rw [point_eval_add hO hFa ih'.1, ih'.2]⟩
 
 theorem inv_mem_and_value_inv (hO : HasPointEvaluation O) {f : K} (hf : f ∈ O.1) (h : residueValue O f ≠ 0) :
     f⁻¹ ∈ O.1 ∧ residueValue O f⁻¹ = (residueValue O f)⁻¹ := by
@@ -197,25 +196,25 @@ theorem value_aeval_double_sum (hO : HasPointEvaluation O) {ι : Type} [Fintype 
     (hWitness : ∀ i, v i ∈ O.1) :
     residueValue O (∑ l, ∑ i, aeval x (c l i) * e l * v i) =
       ∑ l, ∑ i, (c l i).eval (residueValue O x) * residueValue O (e l) * residueValue O (v i) := by
-  have hPointwise : ∀ l i, aeval x (c l i) * e l * v i ∈ O.1 ∧
+  have hTermMemAndBound : ∀ l i, aeval x (c l i) * e l * v i ∈ O.1 ∧
       residueValue O (aeval x (c l i) * e l * v i) =
         (c l i).eval (residueValue O x) * residueValue O (e l) * residueValue O (v i) := by
     intro l i
     have h1 := aeval_mem_and_point_eval hO hx (c l i)
     refine ⟨mul_mem (mul_mem h1.1 (he l)) (hWitness i), ?_⟩
     rw [point_eval_mul hO (mul_mem h1.1 (he l)) (hWitness i), point_eval_mul hO h1.1 (he l), h1.2]
-  have hAction4 : ∀ l, (∑ i, aeval x (c l i) * e l * v i) ∈ O.1 ∧
+  have hSumMemAndBound : ∀ l, (∑ i, aeval x (c l i) * e l * v i) ∈ O.1 ∧
       residueValue O (∑ i, aeval x (c l i) * e l * v i) =
         ∑ i, (c l i).eval (residueValue O x) * residueValue O (e l) * residueValue O (v i) := by
     intro l
-    obtain ⟨h1, h2⟩ := sum_mem_and_point_eval hO univ _ fun i _ => (hPointwise l i).1
-    exact ⟨h1, by rw [h2]; exact Finset.sum_congr rfl fun i _ => (hPointwise l i).2⟩
-  obtain ⟨-, h2⟩ := sum_mem_and_point_eval hO univ _ fun l _ => (hAction4 l).1
+    obtain ⟨h1, h2⟩ := sum_mem_and_point_eval hO univ _ fun i _ => (hTermMemAndBound l i).1
+    exact ⟨h1, by rw [h2]; exact Finset.sum_congr rfl fun i _ => (hTermMemAndBound l i).2⟩
+  obtain ⟨-, h2⟩ := sum_mem_and_point_eval hO univ _ fun l _ => (hSumMemAndBound l).1
   rw [h2]
-  exact Finset.sum_congr rfl fun l _ => (hAction4 l).2
+  exact Finset.sum_congr rfl fun l _ => (hSumMemAndBound l).2
 end Values
 
-section scaledCongruence
+section NumberFieldSetup
 variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
 
 theorem ht_nonneg (x : F) : 0 ≤ ht x :=
@@ -227,9 +226,9 @@ theorem ht_le_of_zero_or_one {x : F} {H : ℝ} (hx : x = 0 ∨ x = 1) (hH : 0 �
 
 theorem degree_compatible_mono {t y f : K} {g g' : ℕ} {H H' : ℝ} (h : DegreeCompatible F t y g H f) (hg : g ≤ g')
     (hH : H ≤ H') : DegreeCompatible F t y g' H' f := by
-  obtain ⟨A, B, hB, hA, hBAux, hCeilBound3, hBc, he⟩ := h
+  obtain ⟨A, B, hB, hA, hBAux, hAH, hBc, he⟩ := h
   exact ⟨A, B, hB, ⟨hA.1.trans hg, fun i => (hA.2 i).trans hg⟩, hBAux.trans hg,
-    fun i j => (hCeilBound3 i j).trans hH, fun j => (hBc j).trans hH, he⟩
+    fun i j => (hAH i j).trans hH, fun j => (hBc j).trans hH, he⟩
 
 theorem degree_compatible_parameter {t y : K} {g : ℕ} {H : ℝ} (hg : 1 ≤ g) (hH : 0 ≤ H) : DegreeCompatible F t y g H t := by
   refine ⟨C X, 1, one_ne_zero, ⟨by simp, fun i => ?_⟩, by simp, fun i j => ?_, fun j => ?_, by simp⟩
@@ -245,10 +244,10 @@ theorem degree_compatible_parameter {t y : K} {g : ℕ} {H : ℝ} (hg : 1 ≤ g)
     rw [coeff_one]
     split_ifs <;> simp
 
-theorem degree_compatible_inv_pow {t y : K} {g : ℕ} {H : ℝ} (hPos12 : t ≠ 0) {n : ℕ} (hn : n ≤ g)
+theorem degree_compatible_inv_pow {t y : K} {g : ℕ} {H : ℝ} (htNe19 : t ≠ 0) {n : ℕ} (hn : n ≤ g)
     (hH : 0 ≤ H) : DegreeCompatible F t y g H (t ^ n)⁻¹ := by
   refine ⟨1, X ^ n, pow_ne_zero _ X_ne_zero, ⟨by simp, fun i => ?_⟩, by simpa using hn,
-    fun i j => ?_, fun j => ?_, by simp [hPos12]⟩
+    fun i j => ?_, fun j => ?_, by simp [htNe19]⟩
   · rw [coeff_one]
     split_ifs <;> simp
   · apply ht_le_of_zero_or_one _ hH
@@ -260,7 +259,7 @@ theorem degree_compatible_inv_pow {t y : K} {g : ℕ} {H : ℝ} (hPos12 : t ≠ 
   · apply ht_le_of_zero_or_one _ hH
     rw [coeff_X_pow]
     split_ifs <;> simp
-end scaledCongruence
+end NumberFieldSetup
 
 section Point
 variable {F K : Type} [Field F] [Field K] [Algebra F K]
@@ -272,7 +271,7 @@ theorem exists_generator_derivative_bounds (𝓑 : IntegralBasisData F K) {O : p
     (hgen : ∀ i, gen i ∈ O.1 ∧ 𝓑.D (gen i) ∈ O.1 ∧ IsLocallyBounded w G₃ (residueValue O (gen i)) (ν ^ G₃))
     (hWitness : ∀ i, v i ∈ O.1 ∧ w (residueValue O (v i)) = w (residueValue O r) * w (residueValue O (𝓑.D (gen i))))
     (hpos : ∃ i, residueValue O (𝓑.D (gen i)) ≠ 0) (hNonzero : ∀ i, 𝓑.D (gen i) ≠ 0 → residueValue O (gen i) ≠ 0)
-    (hsMem : ∀ a, 𝓑.s a ∈ O.1) (hWIntegral2 : ∀ a b, 𝓑.wronskian2 a b ∈ O.1)
+    (hsMem : ∀ a, 𝓑.s a ∈ O.1) (hTableMem : ∀ a b, 𝓑.wronskian2 a b ∈ O.1)
     (hs : ∀ a, ∃ c : Fin (𝓑.m + 1) → Option (Fin (𝓑.m + 1)) → F[X],
       (∀ l i, (c l i).natDegree ≤ n ∧ ∀ j, w ((c l i).coeff j) ≤ ν) ∧
         r * 𝓑.s a = ∑ l, ∑ i, aeval x (c l i) * e l * v i)
@@ -297,59 +296,59 @@ theorem exists_generator_derivative_bounds (𝓑 : IntegralBasisData F K) {O : p
     exact lt_irrefl _ hM
   have hg0 := hNonzero i₀ hD0
   have hrw : 0 < w (residueValue O r) := w.pos hr0
-  have hvAux5 : ∀ i, w (residueValue O (v i)) ≤ w (residueValue O r) * w (residueValue O (𝓑.D (gen i₀))) := fun i => by
+  have hValueVLe : ∀ i, w (residueValue O (v i)) ≤ w (residueValue O r) * w (residueValue O (𝓑.D (gen i₀))) := fun i => by
     rw [(hWitness i).2]
     exact mul_le_mul_of_nonneg_left (hmax i (mem_univ _)) hrw.le
-  have hSignBound : (0 : ℝ) ≤ ν := zero_le_one.trans hν
-  have hEvalEq6 : ∀ a, IsLocallyBounded w ((𝓑.m + 1) * ((𝓑.m + 1 + 1) * ((n + 1) * G₃ * 1))) (residueValue O (𝓑.s a))
+  have hNuNonneg11 : (0 : ℝ) ≤ ν := zero_le_one.trans hν
+  have hValueSBound : ∀ a, IsLocallyBounded w ((𝓑.m + 1) * ((𝓑.m + 1 + 1) * ((n + 1) * G₃ * 1))) (residueValue O (𝓑.s a))
       (ν * ν ^ G₃ * w (residueValue O (𝓑.D (gen i₀)))) := by
     intro a
     obtain ⟨c, hc, heq⟩ := hs a
     have h2 := locally_bounded_eval_double_sum w c (fun l => residueValue O (e l)) (fun i => residueValue O (v i)) hxw hν hc
-      (fun l => (he l).2) hvAux5 (by positivity)
+      (fun l => (he l).2) hValueVLe (by positivity)
     rw [← value_aeval_double_sum hO hx c e v (fun l => (he l).1) (fun i => (hWitness i).1), ← heq,
       point_eval_mul hO hr (hsMem a), Fintype.card_option, Fintype.card_fin] at h2
     exact locally_bounded_cancel_left w hr0 h2 (by ring)
   refine ⟨i₀, hD0, fun a => ?_, fun h1 hw => ?_⟩
-  · have := locally_bounded_of_div_factor w (hEvalEq6 a) (hgen i₀).2.2 hg0 (by positivity)
+  · have := locally_bounded_of_div_factor w (hValueSBound a) (hgen i₀).2.2 hg0 (by positivity)
     rw [← point_eval_div hO (hgen i₀).2.1 (hgen i₀).1 hg0] at this
     have hp : ν ^ (1 + G₃ + G₃) = ν * ν ^ G₃ * ν ^ G₃ := by ring
     rw [hp]
     exact this
   · subst h1
-    have hMain : w (residueValue O (gen i₀)) ≤ 1 := by simpa using (hgen i₀).2.2.2 hw
-    have hValLe2 : ∀ a, w (residueValue O (𝓑.s a)) ≤ w (residueValue O (𝓑.D (gen i₀))) := fun a => by
-      simpa using (hEvalEq6 a).2 hw
+    have hGenValueLeOne : w (residueValue O (gen i₀)) ≤ 1 := by simpa using (hgen i₀).2.2.2 hw
+    have hValueSLeDerivative : ∀ a, w (residueValue O (𝓑.s a)) ≤ w (residueValue O (𝓑.D (gen i₀))) := fun a => by
+      simpa using (hValueSBound a).2 hw
     have hwr : ∀ a b, w (residueValue O (𝓑.wronskian2 a b)) ≤ w (residueValue O (𝓑.D (gen i₀))) ^ 3 := by
       intro a b
       obtain ⟨c, hc, heq⟩ := hW a b
       have hX : 0 ≤ w (residueValue O r) * w (residueValue O (𝓑.D (gen i₀))) := by positivity
-      have hStepError : ∀ i, tripleProduct v i ∈ O.1 ∧
+      have hTripleProductMemAndBound : ∀ i, tripleProduct v i ∈ O.1 ∧
           w (residueValue O (tripleProduct v i)) ≤ (w (residueValue O r) * w (residueValue O (𝓑.D (gen i₀)))) ^ 3 := by
         intro i
-        have hPair2 := mul_mem (hWitness i.1).1 (hWitness i.2.1).1
-        refine ⟨mul_mem hPair2 (hWitness i.2.2).1, ?_⟩
+        have hPairProductMem := mul_mem (hWitness i.1).1 (hWitness i.2.1).1
+        refine ⟨mul_mem hPairProductMem (hWitness i.2.2).1, ?_⟩
         simp only [tripleProduct]
-        rw [point_eval_mul hO hPair2 (hWitness i.2.2).1, point_eval_mul hO (hWitness i.1).1 (hWitness i.2.1).1, map_mul,
+        rw [point_eval_mul hO hPairProductMem (hWitness i.2.2).1, point_eval_mul hO (hWitness i.1).1 (hWitness i.2.1).1, map_mul,
           map_mul, pow_three, ← mul_assoc]
-        exact mul_le_mul (mul_le_mul (hvAux5 _) (hvAux5 _) (w.nonneg _) hX) (hvAux5 _) (w.nonneg _)
+        exact mul_le_mul (mul_le_mul (hValueVLe _) (hValueVLe _) (w.nonneg _) hX) (hValueVLe _) (w.nonneg _)
           (mul_nonneg hX hX)
       have h2 := locally_bounded_eval_double_sum w c (fun l => residueValue O (e l))
         (fun i => residueValue O (tripleProduct v i)) hxw le_rfl hc (fun l => (he l).2)
-        (fun i => (hStepError i).2) (by positivity)
-      rw [← value_aeval_double_sum hO hx c e _ (fun l => (he l).1) (fun i => (hStepError i).1), ← heq,
-        point_eval_mul hO (pow_mem hr 3) (hWIntegral2 a b), value_pow hO hr] at h2
+        (fun i => (hTripleProductMemAndBound i).2) (by positivity)
+      rw [← value_aeval_double_sum hO hx c e _ (fun l => (he l).1) (fun i => (hTripleProductMemAndBound i).1), ← heq,
+        point_eval_mul hO (pow_mem hr 3) (hTableMem a b), value_pow hO hr] at h2
       exact (locally_bounded_cancel_left w (pow_ne_zero 3 hr0) h2 (B := w (residueValue O (𝓑.D (gen i₀))) ^ 3)
         (by rw [map_pow]; ring)).2 hw
-    rcases eq_or_lt_of_le hMain with h | h
-    · exact ⟨gen i₀, .inl rfl, h, rfl, fun a b => ⟨hValLe2 a, hwr a b⟩⟩
+    rcases eq_or_lt_of_le hGenValueLeOne with h | h
+    · exact ⟨gen i₀, .inl rfl, h, rfl, fun a b => ⟨hValueSLeDerivative a, hwr a b⟩⟩
     · have hD1 : 𝓑.D (gen i₀ + 1) = 𝓑.D (gen i₀) := by
         rw [map_add, Derivation.map_one_eq_zero, add_zero]
       refine ⟨gen i₀ + 1, .inr rfl, ?_, hD1, fun a b => ?_⟩
       · rw [point_eval_add hO (hgen i₀).1 (one_mem _), value_one hO]
         exact abs_add_one_eq_one_of_lt_one w hw h
       · rw [hD1]
-        exact ⟨hValLe2 a, hwr a b⟩
+        exact ⟨hValueSLeDerivative a, hwr a b⟩
 end Point
 
 end ArithmeticResults.Curves2.LocalDerivativeBounds

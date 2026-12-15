@@ -142,13 +142,13 @@ lemma sum_log_norm_le_smallOrderCount_add_height (s : Fin 4 → F) (hs : ∀ i, 
       smallOrderCount s + 4 / 7 * logHeight s := by
   set S := (finite_places_ne_one s hs).toFinset with hS4
   have hS : ∀ w, (∃ i, w (s i) ≠ 1) → w ∈ S := fun w hw => (Set.Finite.mem_toFinset _).2 hw
-  have hPIn : ∀ w, P w → w ∈ S := by
+  have hPInS : ∀ w, P w → w ∈ S := by
     intro w hw
     obtain ⟨i, hi⟩ := hP w hw
     apply hS
     by_contra! H
     exact hi ((H i).trans (H 0).symm)
-  have hScale : ∀ w : FinitePlace F, hasShallowRatioAt s w.maximalIdeal → w ∈ S := by
+  have hShallowInS : ∀ w : FinitePlace F, hasShallowRatioAt s w.maximalIdeal → w ∈ S := by
     rintro w ⟨i, j, -, hlt, -⟩
     apply hS
     by_contra! H
@@ -161,7 +161,7 @@ lemma sum_log_norm_le_smallOrderCount_add_height (s : Fin 4 → F) (hs : ∀ i, 
       ∑ w ∈ S.filter P, Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) :=
     finsum_cond_eq_sum_of_cond_iff _ fun {w} _ => by
       simp only [Finset.mem_filter]
-      exact ⟨fun h => ⟨hPIn w h, h⟩, fun h => h.2⟩
+      exact ⟨fun h => ⟨hPInS w h, h⟩, fun h => h.2⟩
   have e2 : smallOrderCount s = ∑ w ∈ S.filter (fun w => hasShallowRatioAt s w.maximalIdeal),
       Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) := by
     change primeLogNormSum (hasShallowRatioAt s) = _
@@ -170,10 +170,10 @@ lemma sum_log_norm_le_smallOrderCount_add_height (s : Fin 4 → F) (hs : ∀ i, 
     simp only [FinitePlace.equivHeightOneSpectrum_apply]
     exact finsum_cond_eq_sum_of_cond_iff _ fun {w} _ => by
       simp only [Finset.mem_filter]
-      exact ⟨fun h => ⟨hScale w h, h⟩, fun h => h.2⟩
+      exact ⟨fun h => ⟨hShallowInS w h, h⟩, fun h => h.2⟩
   rw [e1, e2, ← Finset.sum_filter_add_sum_filter_not (S.filter P)
     (fun w => hasShallowRatioAt s w.maximalIdeal)]
-  have one_le_I_two : ∑ w ∈ (S.filter P).filter (fun w => hasShallowRatioAt s w.maximalIdeal),
+  have hShallowSum : ∑ w ∈ (S.filter P).filter (fun w => hasShallowRatioAt s w.maximalIdeal),
       Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤
       ∑ w ∈ S.filter (fun w => hasShallowRatioAt s w.maximalIdeal),
       Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) := by
@@ -181,7 +181,7 @@ lemma sum_log_norm_le_smallOrderCount_add_height (s : Fin 4 → F) (hs : ∀ i, 
     intro w hw
     simp only [Finset.mem_filter] at hw ⊢
     exact ⟨hw.1.1, hw.2⟩
-  have alpha_add_three_le_two_pow_I_two : 7 * ∑ w ∈ (S.filter P).filter (fun w => ¬ hasShallowRatioAt s w.maximalIdeal),
+  have hDeepSum : 7 * ∑ w ∈ (S.filter P).filter (fun w => ¬ hasShallowRatioAt s w.maximalIdeal),
       Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤ 4 * logHeight s := by
     rw [Finset.mul_sum]
     calc _ ≤ ∑ w ∈ (S.filter P).filter (fun w => ¬ hasShallowRatioAt s w.maximalIdeal), ∑ i, compare_of_coordinate_dependence s w i :=
@@ -267,11 +267,11 @@ theorem ratio_place_height_bound : BoundedRelationOrHeightBound := by
     exact_mod_cast Int.one_le_abs (discr_ne_zero F)
   have hD : 0 ≤ (C 3 (finrank ℚ F) : ℝ) * (1 + Real.log |(discr F : ℝ)|) :=
     mul_nonneg (by positivity) (by linarith [Real.log_nonneg hdisc])
-  have hLogBound9 : Real.log 3 < 2 := by
+  have hLog3Lt : Real.log 3 < 2 := by
     have := Real.log_lt_sub_one_of_pos (by norm_num : (0 : ℝ) < 3) (by norm_num)
     linarith
   have hd : (0 : ℝ) ≤ finrank ℚ F := by positivity
-  have hl := mul_le_mul_of_nonneg_left hLogBound9.le hd
+  have hl := mul_le_mul_of_nonneg_left hLog3Lt.le hd
   rw [show (1 + 1 / ((3 : ℕ) + 1 : ℝ)) = 5 / 4 by norm_num] at hB
   linarith
 

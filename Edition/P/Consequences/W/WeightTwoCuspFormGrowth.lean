@@ -45,10 +45,10 @@ private lemma divisor_sum_le_product_sum {p : ℝ} (hp : 0 ≤ p) (N : ℕ) :
     exact ⟨hx.2.1, hx.2.2, hx.1⟩
   have hpos : ∀ x ∈ S, 0 < x.2 ∧ 0 < x.1 / x.2 := by
     intro x hx
-    obtain ⟨hdvd, hnNonneg, -⟩ := hmem x hx
-    have hdNonneg : 0 < x.2 :=
-      Nat.pos_of_ne_zero fun h => hnNonneg (by rw [h] at hdvd; exact zero_dvd_iff.mp hdvd)
-    exact ⟨hdNonneg, Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hnNonneg) hdvd) hdNonneg⟩
+    obtain ⟨hdvd, hSecondNe4, -⟩ := hmem x hx
+    have hSecondPos4 : 0 < x.2 :=
+      Nat.pos_of_ne_zero fun h => hSecondNe4 (by rw [h] at hdvd; exact zero_dvd_iff.mp hdvd)
+    exact ⟨hSecondPos4, Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hSecondNe4) hdvd) hSecondPos4⟩
   set g : (Σ _ : ℕ, ℕ) → ℕ × ℕ := fun x => (x.2 - 1, x.1 / x.2 - 1) with hg
   have h1 : ∑ n ∈ Finset.range N, (n.divisors.card : ℝ) * p ^ n = ∑ x ∈ S, p ^ x.1 := by
     rw [hS, Finset.sum_sigma]
@@ -56,14 +56,14 @@ private lemma divisor_sum_le_product_sum {p : ℝ} (hp : 0 ≤ p) (N : ℕ) :
     simp
   have h2 : ∑ x ∈ S, p ^ x.1 = ∑ x ∈ S, p ^ (((g x).1 + 1) * ((g x).2 + 1)) := by
     refine Finset.sum_congr rfl fun x hx => ?_
-    obtain ⟨hdNonneg, hqPos2⟩ := hpos x hx
+    obtain ⟨hSecondPos4, hxPos⟩ := hpos x hx
     simp only [hg]
-    rw [Nat.sub_add_cancel hdNonneg, Nat.sub_add_cancel hqPos2, Nat.mul_div_cancel' (hmem x hx).1]
+    rw [Nat.sub_add_cancel hSecondPos4, Nat.sub_add_cancel hxPos, Nat.mul_div_cancel' (hmem x hx).1]
   have hinj : ∀ x ∈ S, ∀ y ∈ S, g x = g y → x = y := by
     intro x hx y hy hxy
     simp only [hg, Prod.mk.injEq] at hxy
     obtain ⟨hx0, hxq⟩ := hpos x hx
-    obtain ⟨hy0, hBnd⟩ := hpos y hy
+    obtain ⟨hy0, hyPos⟩ := hpos y hy
     have hd : x.2 = y.2 := by omega
     have hq : x.1 / x.2 = y.1 / y.2 := by omega
     have hn : x.1 = y.1 := by
@@ -78,9 +78,9 @@ private lemma divisor_sum_le_product_sum {p : ℝ} (hp : 0 ≤ p) (N : ℕ) :
   refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun _ _ _ => pow_nonneg hp _
   intro y hy
   obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-  obtain ⟨hdvd, hnNonneg, hN⟩ := hmem x hx
-  have hle : x.2 ≤ x.1 := Nat.le_of_dvd (Nat.pos_of_ne_zero hnNonneg) hdvd
-  have hDivEq2 : x.1 / x.2 ≤ x.1 := Nat.div_le_self _ _
+  obtain ⟨hdvd, hSecondNe4, hN⟩ := hmem x hx
+  have hle : x.2 ≤ x.1 := Nat.le_of_dvd (Nat.pos_of_ne_zero hSecondNe4) hdvd
+  have hDivLe : x.1 / x.2 ≤ x.1 := Nat.div_le_self _ _
   simp only [hg, Finset.mem_product, Finset.mem_range]
   omega
 
@@ -99,11 +99,11 @@ private lemma exp_ratio_le_half_exp_div {w : ℝ} (hw : 0 < w) :
   set h := exp (-(w / 2)) with hh
   have hpos : 0 < h := exp_pos _
   have hsq : exp (-w) = h ^ 2 := by rw [hh, ← exp_nat_mul]; congr 1; push_cast; ring
-  have hBase4 : exp (w / 2) * h = 1 := by rw [hh, ← exp_add]; simp
+  have hExpMul : exp (w / 2) * h = 1 := by rw [hh, ← exp_add]; simp
   have hlt : h < 1 := by rw [hh]; exact exp_lt_one_iff.mpr (by linarith)
-  have hSinhLower : w / 2 ≤ sinh (w / 2) := self_le_sinh_iff.mpr (by linarith)
-  rw [sinh_eq] at hSinhLower
-  have hAux : w * h ≤ 1 - h ^ 2 := by nlinarith
+  have hSinhGe : w / 2 ≤ sinh (w / 2) := self_le_sinh_iff.mpr (by linarith)
+  rw [sinh_eq] at hSinhGe
+  have hWH : w * h ≤ 1 - h ^ 2 := by nlinarith
   rw [hsq, div_le_div_iff₀ (by nlinarith) hw]
   nlinarith
 
@@ -117,13 +117,13 @@ private lemma neg_log_one_sub_exp_le2 {v : ℝ} (hWitness : 0 < v) :
   have he : exp (-v) ≤ 1 / (1 + v) := by
     rw [exp_neg, one_div]
     exact inv_anti₀ (by linarith) (by linarith [add_one_le_exp v])
-  have hLow4 : v / (1 + v) ≤ 1 - exp (-v) := by
+  have hExpLower : v / (1 + v) ≤ 1 - exp (-v) := by
     have : 1 - 1 / (1 + v) = v / (1 + v) := by field_simp; ring
     linarith
   have hpos : 0 < v / (1 + v) := by positivity
   rw [← log_inv]
-  apply log_le_log (inv_pos.mpr (hpos.trans_le hLow4))
-  calc (1 - exp (-v))⁻¹ ≤ (v / (1 + v))⁻¹ := inv_anti₀ hpos hLow4
+  apply log_le_log (inv_pos.mpr (hpos.trans_le hExpLower))
+  calc (1 - exp (-v))⁻¹ ≤ (v / (1 + v))⁻¹ := inv_anti₀ hpos hExpLower
     _ = 1 + 1 / v := by field_simp; ring
 
 private lemma divisor_exp_sum_le_log {Y : ℝ} (hY : 0 < Y) (N : ℕ) :
@@ -133,7 +133,7 @@ private lemma divisor_exp_sum_le_log {Y : ℝ} (hY : 0 < Y) (N : ℕ) :
   set p := exp (-(π * Y)) with hp
   set r := exp (-(π * Y / 2)) with hr
   have hp0 : 0 ≤ p := (exp_pos _).le
-  have hPointwise : ∀ a : ℕ, p ^ (a + 1) / (1 - p ^ (a + 1)) ≤
+  have hTermBound25 : ∀ a : ℕ, p ^ (a + 1) / (1 - p ^ (a + 1)) ≤
       1 / (π * Y) * (r ^ (a + 1) / ((a : ℝ) + 1)) := by
     intro a
     have hw : 0 < ((a : ℝ) + 1) * (π * Y) := by positivity
@@ -157,7 +157,7 @@ private lemma divisor_exp_sum_le_log {Y : ℝ} (hY : 0 < Y) (N : ℕ) :
         refine Finset.sum_le_sum fun a _ => sum_geometric_succ_le_div (pow_nonneg hp0 _) ?_ N
         exact pow_lt_one₀ hp0 (by rw [hp]; exact exp_lt_one_iff.mpr (by linarith)) (by omega)
     _ ≤ ∑ a ∈ Finset.range N, 1 / (π * Y) * (r ^ (a + 1) / ((a : ℝ) + 1)) :=
-        Finset.sum_le_sum fun a _ => hPointwise a
+        Finset.sum_le_sum fun a _ => hTermBound25 a
     _ = 1 / (π * Y) * ∑ a ∈ Finset.range N, r ^ (a + 1) / ((a : ℝ) + 1) := by
         rw [Finset.mul_sum]
     _ ≤ 1 / (π * Y) * -log (1 - r) := by
@@ -181,7 +181,7 @@ theorem cusp_form_norm_le_im_rpow_log {M : ℕ} (f : CuspForm (Gamma0 M) 2) (a :
   set p := exp (-(π * Y)) with hp
   set C := ((1 / 2 : ℝ) / (π * Y)) ^ (1 / 2 : ℝ) with hC
   have hCNonneg : 0 ≤ C := by positivity
-  have hPointwise : ∀ n : ℕ, ‖(a n : ℂ) * Function.Periodic.qParam 1 (τ : ℂ) ^ n‖ ≤
+  have hTermBound25 : ∀ n : ℕ, ‖(a n : ℂ) * Function.Periodic.qParam 1 (τ : ℂ) ^ n‖ ≤
       C * ((n.divisors.card : ℝ) * p ^ n) := by
     intro n
     rw [norm_mul, norm_pow, Function.Periodic.norm_qParam, Complex.norm_intCast]
@@ -192,7 +192,7 @@ theorem cusp_form_norm_le_im_rpow_log {M : ℕ} (f : CuspForm (Gamma0 M) 2) (a :
       ring
     have hsq : (n : ℝ) ^ (1 / 2 : ℝ) ≤ C * exp (n * (π * Y)) :=
       rpow_le_div_rpow_mul_exp (by norm_num) hPiY (Nat.cast_nonneg n)
-    have hExp : exp (n * (π * Y)) * p ^ n = 1 := by
+    have hExpPow : exp (n * (π * Y)) * p ^ n = 1 := by
       rw [hp, ← exp_nat_mul, ← exp_add]; simp
     rw [hq]
     calc |(a n : ℝ)| * (p ^ n * p ^ n)
@@ -200,30 +200,30 @@ theorem cusp_form_norm_le_im_rpow_log {M : ℕ} (f : CuspForm (Gamma0 M) 2) (a :
       _ ≤ ((n.divisors.card : ℝ) * (C * exp (n * (π * Y)))) * (p ^ n * p ^ n) := by
           rw [sqrt_eq_rpow]; gcongr
       _ = C * ((n.divisors.card : ℝ) * p ^ n) := by
-          linear_combination (C * (n.divisors.card : ℝ) * p ^ n) * hExp
-  have hSlice : ∀ N : ℕ, ∑ n ∈ Finset.range N,
+          linear_combination (C * (n.divisors.card : ℝ) * p ^ n) * hExpPow
+  have hPartialSum : ∀ N : ℕ, ∑ n ∈ Finset.range N,
       ‖(a n : ℂ) * Function.Periodic.qParam 1 (τ : ℂ) ^ n‖ ≤
         C * (1 / (π * Y) * log (1 + 2 / (π * Y))) := by
     intro N
     calc _ ≤ ∑ n ∈ Finset.range N, C * ((n.divisors.card : ℝ) * p ^ n) :=
-          Finset.sum_le_sum fun n _ => hPointwise n
+          Finset.sum_le_sum fun n _ => hTermBound25 n
       _ = C * ∑ n ∈ Finset.range N, (n.divisors.card : ℝ) * p ^ n := by rw [Finset.mul_sum]
       _ ≤ _ := by gcongr; exact divisor_exp_sum_le_log hY N
   have hsn : Summable fun n : ℕ => ‖(a n : ℂ) * Function.Periodic.qParam 1 (τ : ℂ) ^ n‖ :=
-    summable_of_sum_range_le (fun _ => norm_nonneg _) hSlice
-  have hlog : log (1 + 2 / (π * Y)) ≤ log (1 + 1 / Y) := by
+    summable_of_sum_range_le (fun _ => norm_nonneg _) hPartialSum
+  have hLogLe : log (1 + 2 / (π * Y)) ≤ log (1 + 1 / Y) := by
     apply log_le_log (by positivity)
     have : 2 / (π * Y) ≤ 1 / Y := by
       rw [div_le_div_iff₀ hPiY hY]; nlinarith [pi_gt_three]
     linarith
   have hLogNonneg : 0 ≤ log (1 + 2 / (π * Y)) :=
     log_nonneg (by linarith [show 0 ≤ 2 / (π * Y) by positivity])
-  have hOneLe2 : C ≤ Y ^ (-(1 / 2) : ℝ) := by
+  have hCLe : C ≤ Y ^ (-(1 / 2) : ℝ) := by
     rw [hC, rpow_neg hY.le, ← inv_rpow hY.le]
     apply rpow_le_rpow (by positivity) _ (by norm_num)
     rw [div_le_iff₀ hPiY, inv_mul_eq_div, le_div_iff₀ hY]
     nlinarith [pi_gt_three]
-  have hPiValue : 1 / (π * Y) ≤ Y ^ (-1 : ℝ) := by
+  have hInvLe : 1 / (π * Y) ≤ Y ^ (-1 : ℝ) := by
     rw [rpow_neg_one, one_div]
     exact inv_anti₀ hY (by nlinarith [pi_gt_three])
   have hsplit : Y ^ (-(3 / 2) : ℝ) = Y ^ (-(1 / 2) : ℝ) * Y ^ (-1 : ℝ) := by
@@ -233,7 +233,7 @@ theorem cusp_form_norm_le_im_rpow_log {M : ℕ} (f : CuspForm (Gamma0 M) 2) (a :
     _ ≤ ∑' n : ℕ, ‖(a n : ℂ) * Function.Periodic.qParam 1 (τ : ℂ) ^ n‖ :=
         norm_tsum_le_tsum_norm hsn
     _ ≤ C * (1 / (π * Y) * log (1 + 2 / (π * Y))) :=
-        Real.tsum_le_of_sum_range_le (fun _ => norm_nonneg _) hSlice
+        Real.tsum_le_of_sum_range_le (fun _ => norm_nonneg _) hPartialSum
     _ ≤ Y ^ (-(1 / 2) : ℝ) * (Y ^ (-1 : ℝ) * log (1 + 1 / Y)) := by
         gcongr
     _ = Y ^ (-(3 / 2) : ℝ) * log (1 + 1 / Y) := by rw [hsplit]; ring

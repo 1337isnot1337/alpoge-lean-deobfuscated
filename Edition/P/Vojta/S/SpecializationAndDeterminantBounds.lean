@@ -48,7 +48,7 @@ theorem val_pow_of_mem4 {u : K} (hu : u ∈ z.A) (n : ℕ) : z.val (u ^ n) = z.v
 
 end ArithmeticCore.V.RationalPoint2
 
-namespace ArithmeticResults.GeneratedCotangent2.Vojta.EvaluationTupleBounds
+namespace ArithmeticResults.GeneratedCotangent2.Vojta.evalLemmas
 open MvPolynomial ArithmeticCore.V.Vojta
 
 theorem abs_sum_le_of_nonarchimedean4 {F ι : Type} [Field F] {v : AbsoluteValue F ℝ}
@@ -66,7 +66,7 @@ theorem abs_int_cast_bounds {F : Type} [Field F] (v : AbsoluteValue F ℝ) (c : 
 theorem abs_aeval_bounds_of_bounded {F σ : Type} [Field F] (v : AbsoluteValue F ℝ) {P : MvPolynomial σ ℤ}
     {g : ℕ} (hP : Bounded2 g P) (x : σ → F) {N : ℝ} (hN : 1 ≤ N) (hx : ∀ i, v (x i) ≤ N) :
     v (aeval x P) ≤ 2 ^ g * N ^ g ∧ (IsNonarchimedean v → v (aeval x P) ≤ N ^ g) := by
-  have hNBound : (0 : ℝ) ≤ N := zero_le_one.trans hN
+  have hNNonneg : (0 : ℝ) ≤ N := zero_le_one.trans hN
   have hmono : ∀ a ∈ P.support, v (a.prod fun i k => x i ^ k) ≤ N ^ g := by
     intro a ha
     rw [Finsupp.prod, map_prod]
@@ -114,11 +114,11 @@ theorem aeval_mem_and_val_aeval10 {K F σ : Type} [Field K] [Field F] (φ : Arit
     exact (congrArg φ.φ (Subtype.ext (by simp))).trans (map_intCast φ.φ a)
   | add p q hp hq =>
     obtain ⟨hp1, hp2⟩ := hp
-    obtain ⟨hqLower, hTwoLe7⟩ := hq
-    rw [map_add, map_add, ← hp2, ← hTwoLe7]
-    refine ⟨φ.A.add_mem hp1 hqLower, ?_⟩
-    rw [φ.val_of_mem3 (φ.A.add_mem hp1 hqLower), φ.val_of_mem3 hp1, φ.val_of_mem3 hqLower]
-    exact map_add φ.φ ⟨_, hp1⟩ ⟨_, hqLower⟩
+    obtain ⟨hqFst, hqSnd⟩ := hq
+    rw [map_add, map_add, ← hp2, ← hqSnd]
+    refine ⟨φ.A.add_mem hp1 hqFst, ?_⟩
+    rw [φ.val_of_mem3 (φ.A.add_mem hp1 hqFst), φ.val_of_mem3 hp1, φ.val_of_mem3 hqFst]
+    exact map_add φ.φ ⟨_, hp1⟩ ⟨_, hqFst⟩
   | mul_X p i hp =>
     obtain ⟨hp1, hp2⟩ := hp
     rw [map_mul, map_mul, aeval_X, aeval_X, ← hp2]
@@ -163,12 +163,12 @@ theorem det_sum_mul_eq_sum_prod_mul_det {R : Type} [CommRing R] {n : ℕ} {κ : 
   rfl
 
 theorem abs_det_row_combinations_le {F κ : Type} [Field F] [Fintype κ] (v : AbsoluteValue F ℝ) {n : ℕ}
-    (α : Fin n → κ → F) (V : κ → Fin n → F) {A weights5 : ℝ} (hNonneg : 0 ≤ A) (hA : ∀ i c, v (α i c) ≤ A)
-    (hMBound : 0 ≤ weights5) (hM : ∀ L : Fin n → κ, v (Matrix.of fun i j => V (L i) j).det ≤ weights5) :
-    v (Matrix.of fun i j => ∑ c, α i c * V c j).det ≤ (Fintype.card κ : ℝ) ^ n * (A ^ n * weights5) ∧
-      (IsNonarchimedean v → v (Matrix.of fun i j => ∑ c, α i c * V c j).det ≤ A ^ n * weights5) := by
+    (α : Fin n → κ → F) (V : κ → Fin n → F) {A detBound3 : ℝ} (hANonneg20 : 0 ≤ A) (hA : ∀ i c, v (α i c) ≤ A)
+    (hBoundNonneg12 : 0 ≤ detBound3) (hM : ∀ L : Fin n → κ, v (Matrix.of fun i j => V (L i) j).det ≤ detBound3) :
+    v (Matrix.of fun i j => ∑ c, α i c * V c j).det ≤ (Fintype.card κ : ℝ) ^ n * (A ^ n * detBound3) ∧
+      (IsNonarchimedean v → v (Matrix.of fun i j => ∑ c, α i c * V c j).det ≤ A ^ n * detBound3) := by
   have hValLe7 : ∀ L : Fin n → κ,
-      v ((∏ i, α i (L i)) * (Matrix.of fun i j => V (L i) j).det) ≤ A ^ n * weights5 := by
+      v ((∏ i, α i (L i)) * (Matrix.of fun i j => V (L i) j).det) ≤ A ^ n * detBound3 := by
     intro L
     rw [map_mul, map_prod]
     refine mul_le_mul ?_ (hM L) (by positivity) (by positivity)
@@ -180,7 +180,7 @@ theorem abs_det_row_combinations_le {F κ : Type} [Field F] [Fintype κ] (v : Ab
   calc v (∑ L : Fin n → κ, (∏ i, α i (L i)) * (Matrix.of fun i j => V (L i) j).det)
       ≤ ∑ L : Fin n → κ, v ((∏ i, α i (L i)) * (Matrix.of fun i j => V (L i) j).det) :=
         v.sum_le _ _
-    _ ≤ ∑ _L : Fin n → κ, A ^ n * weights5 := Finset.sum_le_sum fun L _ => hValLe7 L
-    _ = (Fintype.card κ : ℝ) ^ n * (A ^ n * weights5) := by simp
+    _ ≤ ∑ _L : Fin n → κ, A ^ n * detBound3 := Finset.sum_le_sum fun L _ => hValLe7 L
+    _ = (Fintype.card κ : ℝ) ^ n * (A ^ n * detBound3) := by simp
 
-end ArithmeticResults.GeneratedCotangent2.Vojta.EvaluationTupleBounds
+end ArithmeticResults.GeneratedCotangent2.Vojta.evalLemmas

@@ -59,7 +59,7 @@ private theorem embedded_torsion_basis_is_basis (hU : CompatiblePeriodPairExists
   exact ⟨a, by rw [AddMonoidHom.comp_apply, ha, hP]⟩
 
 theorem exists_compatible_complex_torsion_bases (hU : CompatiblePeriodPairExists) (hF : WeierstrassPFiberDescription) {F : Type}
-    [Field F] [NumberField F] (W₁ W₂ : WeierstrassCurve F) (hΔ₁ : W₁.Δ ≠ 0) (hDisc : W₂.Δ ≠ 0)
+    [Field F] [NumberField F] (W₁ W₂ : WeierstrassCurve F) (hΔ₁ : W₁.Δ ≠ 0) (hDeltaTwoNeZero : W₂.Δ ≠ 0)
     (σ : F →+* ℂ) {p : ℕ} (hp : p.Prime) (h : HasCompatibleTorsionBases W₁ W₂ p) :
     ∃ (e₁ : (Fin 2 → ZMod p) →+ (W₁.map σ).toAffine.Point)
       (e₂ : (Fin 2 → ZMod p) →+ (W₂.map σ).toAffine.Point),
@@ -79,7 +79,7 @@ theorem exists_compatible_complex_torsion_bases (hU : CompatiblePeriodPairExists
     rw [WeierstrassCurve.baseChange, WeierstrassCurve.map_map, hι]
   refine ⟨(mapAffinePointTo ι (hW W₁)).comp e₁, (mapAffinePointTo ι (hW W₂)).comp e₂,
     embedded_torsion_basis_is_basis hU hF W₁ hΔ₁ σ ι (hW W₁) hp e₁ hb₁,
-    embedded_torsion_basis_is_basis hU hF W₂ hDisc σ ι (hW W₂) hp e₂ hb₂, ?_⟩
+    embedded_torsion_basis_is_basis hU hF W₂ hDeltaTwoNeZero σ ι (hW W₂) hp e₂ hb₂, ?_⟩
   intro τ h₁ h₂ hτ a b hab
   obtain ⟨g, hg⟩ := exists_alg_closure_aut_of_complex_aut σ ι hι τ hτ
   simp only [AddMonoidHom.comp_apply] at hab ⊢

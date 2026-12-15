@@ -227,7 +227,7 @@ private theorem differentiableAt_rootSelectionProduct (hm : Q.Monic) {p : (ι �
         fun _ k => ⟨k.1, k.2.1, fun _ => k.2.2⟩
     · exact ⟨fun _ => r, differentiableAt_const _, rfl, fun k => absurd k h⟩
   choose φ f1 f2 hCombined3 using this
-  have hSqTermNonneg : R.card = Q.natDegree := by
+  have hCardEq : R.card = Q.natDegree := by
     rw [hR, Multiset.toFinset_card_of_nodup (Polynomial.nodup_roots hs),
       IsAlgClosed.card_roots_eq_natDegree, hm.natDegree_map]
   have e1 : ∀ᶠ z in 𝓝 x.1, ∀ r ∈ R, (Q.map (eval z)).eval (φ r z) = 0 :=
@@ -239,29 +239,29 @@ private theorem differentiableAt_rootSelectionProduct (hm : Q.Monic) {p : (ι �
       · have := ((f1 r).continuousAt.sub (f1 r').continuousAt).eventually_ne (y := 0)
           (by simpa [f2, sub_eq_zero] using e)
         exact this.mono fun z hz _ => sub_ne_zero.1 hz
-  have e3 : ∀ᶠ z in 𝓝 x.1, ∀ r ∈ R, eval z D ≠ 0 → (Q.map (eval z)).eval (φ r z) = 0 →
+  have hLocalRoots : ∀ᶠ z in 𝓝 x.1, ∀ r ∈ R, eval z D ≠ 0 → (Q.map (eval z)).eval (φ r z) = 0 →
       (p (z, φ r z) ↔ p (x.1, r)) := (eventually_all_finset R).2 fun r hr => by
     have t : Tendsto (fun z => (z, φ r z)) (𝓝 x.1) (𝓝 (x.1, r)) := by
       simpa [f2] using (continuousAt_id.prodMk (f1 r).continuousAt).tendsto
     exact t.eventually (hp r ((mem_roots_toFinset_iff2 hm).1 hr))
-  have hEstimate12 := (contDiff_eval_mvPolynomial D).continuous.continuousAt.eventually_ne hD
-  have hRelBound : ∀ᶠ z in 𝓝 x.1, ∀ t, rootSelectionProduct Q p (z, t) = ∏ r ∈ R with p (x.1, r),
+  have hNeNear := (contDiff_eval_mvPolynomial D).continuous.continuousAt.eventually_ne hD
+  have hProdNear : ∀ᶠ z in 𝓝 x.1, ∀ t, rootSelectionProduct Q p (z, t) = ∏ r ∈ R with p (x.1, r),
     (t - φ r z) := by
-    filter_upwards [e1, e2, e3, hEstimate12] with z a1 a2 a3 hMulLeftLe t
+    filter_upwards [e1, e2, hLocalRoots, hNeNear] with z a1 a2 a3 hl3 t
     have i : Set.InjOn (φ · z) R := fun r hr r' hr' => not_imp_not.1 (a2 r hr r' hr')
     have k : R.image (φ · z) = (Q.map (eval z)).roots.toFinset :=
       Finset.eq_of_subset_of_card_le (fun w hw => by
         obtain ⟨r, hr, rfl⟩ := Finset.mem_image.1 hw
         exact (mem_roots_toFinset_iff2 hm).2 (a1 r hr)) (by
-        rw [Finset.card_image_of_injOn i, hSqTermNonneg]
+        rw [Finset.card_image_of_injOn i, hCardEq]
         exact card_roots_toFinset_le2 hm z)
     rw [rootSelectionProduct]
     dsimp only
     rw [Finset.prod_filter, Finset.prod_filter, ← k, Finset.prod_image i]
-    exact Finset.prod_congr rfl fun r hr => by simp only [a3 r hr hMulLeftLe (a1 r hr)]
+    exact Finset.prod_congr rfl fun r hr => by simp only [a3 r hr hl3 (a1 r hr)]
   refine DifferentiableAt.congr_of_eventuallyEq
     (f := fun z => ∏ r ∈ R with p (x.1, r), (z.2 - φ r z.1)) ?_
-    ((continuous_fst.tendsto x).eventually hRelBound |>.mono fun z hz => hz z.2)
+    ((continuous_fst.tendsto x).eventually hProdNear |>.mono fun z hz => hz z.2)
   exact (HasFDerivAt.finsetProd fun r _ => (differentiableAt_snd.sub
     ((f1 r).comp x differentiableAt_fst)).hasFDerivAt).differentiableAt
 
@@ -305,25 +305,25 @@ private theorem exists_poly_of_locally_constant_selection (hm : Q.Monic) (hs : �
   obtain ⟨B, hB⟩ : ∃ B : (Option ι → ℂ) → ℝ, B = fun x => (‖eval x (X none)‖ +
       (∑ k ∈ Finset.range Q.natDegree, ‖eval x (rename some (Q.coeff k))‖ + 1)) ^ Q.natDegree :=
     ⟨_, rfl⟩
-  have b1 : Continuous B := by
+  have hBCont : Continuous B := by
     rw [hB]
     exact ((c _).add ((continuous_finsetSum _ fun k _ => c _).add continuous_const)).pow _
-  have b2 : polyGrowth B := by
+  have hB2 : polyGrowth B := by
     rw [hB]
     exact ((polyGrowth_norm_eval2 _).add ((polyGrowth.finset_sum7 _ fun k =>
       polyGrowth_norm_eval2 _).add (polyGrowth.const 1))).pow _
-  have first_index_card_le_two_pow_T : Differentiable ℂ fun x : Option ι → ℂ => (x ∘ some, x none) :=
+  have hSplitDiff : Differentiable ℂ fun x : Option ι → ℂ => (x ∘ some, x none) :=
     (differentiable_pi.2 fun i => differentiable_apply (some i)).prodMk (differentiable_apply none)
-  have first_construction_cost_le_size : ∀ x : Option ι → ℂ, eval x (rename some D) ≠ 0 → DifferentiableAt ℂ
+  have hDiffAt : ∀ x : Option ι → ℂ, eval x (rename some D) ≠ 0 → DifferentiableAt ℂ
       (fun x : Option ι → ℂ => eval x (rename some D) * rootSelectionProduct Q p (x ∘ some,
         x none)) x :=
     fun x hx => by
       rw [e] at hx
       have := differentiableAt_rootSelectionProduct (x := (x ∘ some, x none)) hm (hs _ hx) (fun r hr =>
         hp (_, r) hx hr) hx
-      have := this.comp x (first_index_card_le_two_pow_T x)
+      have := this.comp x (hSplitDiff x)
       exact ((contDiff_eval_mvPolynomial _).differentiable one_ne_zero x).mul this
-  obtain ⟨P, hP⟩ := polynomial_of_bounded_by_poly_times_growth b1 b2 first_construction_cost_le_size fun x => by
+  obtain ⟨P, hP⟩ := polynomial_of_bounded_by_poly_times_growth hBCont hB2 hDiffAt fun x => by
     rw [norm_mul, hB]
     refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
     simpa only [e, eval_X] using norm_rootSelectionProduct_le hm p (x ∘ some, x none)
@@ -358,20 +358,20 @@ theorem isPreconnected_regular_zero_locus {κ : Type} [Fintype κ]
     (hs : ∀ y, eval y D ≠ 0 → (Q.map (eval y)).Separable) :
     IsPreconnected {x : (κ → ℂ) × ℂ | eval x.1 D ≠ 0 ∧ Q.eval₂ (eval x.1) x.2 = 0} := by
   simp only [← Polynomial.eval_map]
-  rintro u v hu hWitness h ⟨a, ha, idealUnit⟩ ⟨b, hb, bv⟩
+  rintro u v hu hvOpen h ⟨a, ha, hau⟩ ⟨b, hb, bv⟩
   by_contra hn
-  have disjoint_center : ∀ z : (κ → ℂ) × ℂ, eval z.1 D ≠ 0 → (Q.map (eval z.1)).eval z.2 = 0 → z ∈ v → z ∉ u :=
+  have hDisjoint : ∀ z : (κ → ℂ) × ℂ, eval z.1 D ≠ 0 → (Q.map (eval z.1)).eval z.2 = 0 → z ∈ v → z ∉ u :=
     fun z h1 h2 h3 h4 => hn ⟨z, ⟨h1, h2⟩, h4, h3⟩
   have hp : ∀ x : (κ → ℂ) × ℂ, eval x.1 D ≠ 0 → (Q.map (eval x.1)).eval x.2 = 0 →
       ∀ᶠ z in 𝓝 x, eval z.1 D ≠ 0 → (Q.map (eval z.1)).eval z.2 = 0 → (z ∈ u ↔ x ∈ u) :=
     fun x h1 h2 => by
       rcases h ⟨h1, h2⟩ with e | e
       · exact (hu.eventually_mem e).mono fun z hz _ _ => iff_of_true hz e
-      · exact (hWitness.eventually_mem e).mono fun z hz hOneLeZ2 hMulVec8 =>
-          iff_of_false (disjoint_center z hOneLeZ2 hMulVec8 hz) (disjoint_center x h1 h2 e)
+      · exact (hvOpen.eventually_mem e).mono fun z hz hInCone4 hMulVec8 =>
+          iff_of_false (hDisjoint z hInCone4 hMulVec8 hz) (hDisjoint x h1 h2 e)
   obtain ⟨P, hP⟩ := exists_poly_of_locally_constant_selection hm hs (p := (· ∈ u)) hp
   obtain ⟨P', hP'⟩ := exists_poly_of_locally_constant_selection hm hs (p := (· ∉ u)) fun x h1 h2 =>
-    (hp x h1 h2).mono fun z hz hOneLeZ2 hMulVec8 => (hz hOneLeZ2 hMulVec8).not
+    (hp x h1 h2).mono fun z hz hInCone4 hMulVec8 => (hz hInCone4 hMulVec8).not
   have e : P * P' = Q * .C (D ^ 2) := Polynomial.ext fun n => MvPolynomial.funext fun y => by
     rw [← Polynomial.coeff_map (eval y), ← Polynomial.coeff_map (eval y)]
     refine congrArg (Polynomial.coeff · n) (Polynomial.funext fun t => ?_)
@@ -385,9 +385,9 @@ theorem isPreconnected_regular_zero_locus {κ : Type} [Fintype κ]
     rfl⟩ | ⟨R, rfl⟩
   · have := hP b.1 b.2
     rw [Polynomial.map_mul, Polynomial.eval_mul, hb.2, zero_mul] at this
-    exact mul_ne_zero hb.1 (rootSelectionProduct_ne_zero (disjoint_center b hb.1 hb.2 bv)) this.symm
+    exact mul_ne_zero hb.1 (rootSelectionProduct_ne_zero (hDisjoint b hb.1 hb.2 bv)) this.symm
   · have := hP' a.1 a.2
     rw [Polynomial.map_mul, Polynomial.eval_mul, ha.2, zero_mul] at this
-    exact mul_ne_zero ha.1 (rootSelectionProduct_ne_zero (not_not.2 idealUnit)) this.symm
+    exact mul_ne_zero ha.1 (rootSelectionProduct_ne_zero (not_not.2 hau)) this.symm
 
 end ArithBounds.IsDecidableDiophantine

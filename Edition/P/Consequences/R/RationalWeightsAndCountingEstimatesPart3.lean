@@ -16,7 +16,7 @@ namespace ArithmeticResults
 
 theorem exists_rational_weighted_truncation : RationalWeightApproximation := by
   intro V _ _ _ c₀ c w hw hsum m₁ k hk
-  exact ModularAction.exists_rational_weights_relation c₀ c hw hsum m₁ hk
+  exact Summation.exists_rational_weights_relation c₀ c hw hsum m₁ hk
 
 theorem card_sl_two_linear_fiber_le : SLTwoLinearFiberCardBound := by
   intro F _ _ _ f hf t
